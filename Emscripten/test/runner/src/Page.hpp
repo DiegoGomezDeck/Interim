@@ -34,6 +34,7 @@ public:
 private:
   static const std::string ELEMENT;
   static const std::string PAGE_HOOKS;
+  static const std::string CLICK_POINT;
   static const int         POLL_MILLIS         = 100;
   static const int         SLICE_MILLIS        = 2000;
   static const int         NETWORK_IDLE_MILLIS = 500;

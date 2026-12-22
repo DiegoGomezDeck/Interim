@@ -12,6 +12,16 @@
 
 const std::string Page::ELEMENT = "element-6066-11e4-a52e-4f735466cecf";
 
+const std::string Page::CLICK_POINT = R"(selector => {
+  const element = document.querySelector(selector);
+  element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  const box = element.getBoundingClientRect();
+  const x   = box.left + box.width / 2;
+  const y   = box.top + box.height / 2;
+  const hit = document.elementFromPoint(x, y);
+  return { x, y, hit: hit !== null && (hit === element || element.contains(hit)) };
+})";
+
 const std::string Page::PAGE_HOOKS = R"((() => {
   const post = (path, entry) => {
     try {
@@ -101,7 +111,8 @@ JSON Page::execute(const std::string& script, const JSON& arguments) const {
 }
 
 JSON Page::evaluate(const std::string& function, const JSON& argument) const {
-  return execute("return (" + function + ")(arguments[0]);", JSON::array({ argument }));
+  const JSON value = execute("return Promise.resolve((" + function + ")(arguments[0])).then(value => value === undefined ? null : JSON.stringify(value));", JSON::array({ argument }));
+  return value.isNull() ? value : JSON::parse(value.asString());
 }
 
 JSON Page::waitForFunction(const std::string& function, const JSON& argument, int timeoutMillis) const {
@@ -210,17 +221,23 @@ void Page::click(const std::string& selector) const {
   const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(DEFAULT_TIMEOUT_MILLIS);
   for (;;) {
     waitUntilActionable(selector);
+    JSON point;
     try {
-      _session->command("POST", "/element/" + elementOf(selector).asString() + "/click", JSON::object({}));
-      return;
+      point = evaluate(CLICK_POINT, selector);
     }
     catch (const std::exception& error) {
-      const std::string message = error.what();
-      if (std::chrono::steady_clock::now() > deadline || (message.find("intercepted") == std::string::npos && message.find("not interactable") == std::string::npos && !isNavigating(message))) {
+      if (!isNavigating(error.what())) {
         throw;
       }
-      std::this_thread::sleep_for(std::chrono::milliseconds(POLL_MILLIS));
     }
+    if (!point.isNull() && point["hit"].asBoolean()) {
+      mouseClick(point["x"].asNumber(), point["y"].asNumber());
+      return;
+    }
+    if (std::chrono::steady_clock::now() > deadline) {
+      throw std::runtime_error("page.click: " + selector + " intercepts no pointer events at its middle");
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(POLL_MILLIS));
   }
 }
 
