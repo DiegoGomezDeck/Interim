@@ -39,7 +39,7 @@ class Run;
 
 - (void)showRoomScreens:(RoomScreensView*)roomScreens;
 
-- (void)followScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView;
+- (void)followScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView printTrayView:(PrintTrayView*)printTrayView;
 
 - (void)offerCommandsOf:(const Run&)run;
 

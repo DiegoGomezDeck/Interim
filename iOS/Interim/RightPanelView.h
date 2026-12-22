@@ -18,6 +18,6 @@
 
 - (void)offerOverview;
 
-- (void)showInfoView:(InfoView*)infoView;
+- (void)showInfoView:(InfoView*)infoView printTrayView:(PrintTrayView*)printTrayView;
 
 @end

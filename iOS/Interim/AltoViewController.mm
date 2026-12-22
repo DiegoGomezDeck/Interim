@@ -166,10 +166,10 @@ static NSString* stringOf(const std::string& text) {
   [self.view setNeedsLayout];
 }
 
-- (void)followScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView {
+- (void)followScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView printTrayView:(PrintTrayView*)printTrayView {
   [_touchMouse followScreenView:screenView];
   panelInfoView.delegate = self;
-  [_rightPanel showInfoView:panelInfoView];
+  [_rightPanel showInfoView:panelInfoView printTrayView:printTrayView];
 }
 
 - (void)offerCommandsOf:(const Run&)run {

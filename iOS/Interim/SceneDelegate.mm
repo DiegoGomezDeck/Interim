@@ -118,7 +118,7 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 
 - (void)roomScreensDidChangeFocus:(RoomScreensView*)roomScreens {
   AltoScreenView* focused = _interim->view()->showsOverview() ? nil : _interim->screenView();
-  [_alto followScreenView:focused panelInfoView:_interim->panelInfoView()];
+  [_alto followScreenView:focused panelInfoView:_interim->panelInfoView() printTrayView:_interim->printTrayView()];
   [_pointerMouse followScreenView:focused pointer:_interim->pointer()];
   [_alto offerCommandsOf:_interim->shownMachine()->run()];
 }

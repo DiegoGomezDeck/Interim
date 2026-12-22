@@ -13,6 +13,7 @@
 #import "KeyboardPanelView.h"
 #import "KeysetView.h"
 #import "MouseButtonsView.h"
+#import "PrintTrayView.h"
 #import "RightPanelView.h"
 #import "RoomOfOneFake.hpp"
 #import "RoomScreensView.h"
@@ -470,13 +471,15 @@ static Run greenRun() {
   XCTAssertTrue(_roomView->showsOverview());
 }
 
-- (void)testPutsTheFingersOnTheScreenOfTheAltoFocusedAndShowsItsInfo {
-  InfoView* otherInfo = [[InfoView alloc] initWithRun:blankRun()];
+- (void)testPutsTheFingersOnTheScreenOfTheAltoFocusedAndShowsItsInfoAndItsPrinter {
+  InfoView*      otherInfo    = [[InfoView alloc] initWithRun:blankRun()];
+  PrintTrayView* otherPrinter = [[PrintTrayView alloc] initWithPDFName:@"spruce-print.pdf"];
   [self layOutThePage];
   [_controller showRoomScreens:[self roomScreens]];
-  [_controller followScreenView:_otherScreenView panelInfoView:otherInfo];
+  [_controller followScreenView:_otherScreenView panelInfoView:otherInfo printTrayView:otherPrinter];
   XCTAssertEqual(_otherScreenView.gestureRecognizers.count, 3u);
   XCTAssertEqual(otherInfo.superview, [self rightPanelOf:_controller]);
+  XCTAssertEqual(otherPrinter.superview, [self rightPanelOf:_controller]);
   XCTAssertNil(_panelInfoView.superview);
   [otherInfo showHalt:"the microcode jumped to 0" atCycle:1234];
   XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
@@ -485,8 +488,8 @@ static Run greenRun() {
 - (void)testTakesTheFingersOffEveryScreenBackInTheOverview {
   [self layOutThePage];
   [_controller showRoomScreens:[self roomScreens]];
-  [_controller followScreenView:_otherScreenView panelInfoView:_panelInfoView];
-  [_controller followScreenView:nil panelInfoView:_panelInfoView];
+  [_controller followScreenView:_otherScreenView panelInfoView:_panelInfoView printTrayView:nil];
+  [_controller followScreenView:nil panelInfoView:_panelInfoView printTrayView:nil];
   XCTAssertEqual(_otherScreenView.gestureRecognizers.count, 0u);
   XCTAssertEqual(_panelInfoView.superview, [self rightPanelOf:_controller]);
 }

@@ -82,12 +82,30 @@ static Run blankRun() {
 
 - (void)testShowsTheInfoOfTheAltoTheRoomFocuses {
   InfoView* other = [[InfoView alloc] initWithRun:blankRun()];
-  [_view showInfoView:other];
+  [_view showInfoView:other printTrayView:nil];
   [_view layoutIfNeeded];
   XCTAssertNil(_infoView.superview);
   XCTAssertEqual(other.superview, _view);
   XCTAssertEqual(CGColorGetAlpha(other.backgroundColor.CGColor), 0);
   XCTAssertTrue(CGRectEqualToRect(other.frame, CGRectMake(8, 60, 160, 932)), @"%@", NSStringFromCGRect(other.frame));
+}
+
+- (void)testShowsThePrinterOfTheAltoTheRoomFocusesUnderItsInfo {
+  PrintTrayView* printer = [[PrintTrayView alloc] initWithPDFName:@"spruce-print.pdf"];
+  [_view showInfoView:_infoView printTrayView:printer];
+  [_view layoutIfNeeded];
+  XCTAssertEqual(printer.superview, _view);
+  XCTAssertTrue(CGRectEqualToRect(printer.frame, CGRectMake(8, 792, 160, 200)), @"%@", NSStringFromCGRect(printer.frame));
+  XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 60, 160, 724)), @"%@", NSStringFromCGRect(_infoView.frame));
+}
+
+- (void)testTakesThePrinterAwayWhenTheRoomFocusesAnAltoWithoutOne {
+  PrintTrayView* printer = [[PrintTrayView alloc] initWithPDFName:@"spruce-print.pdf"];
+  [_view showInfoView:_infoView printTrayView:printer];
+  [_view showInfoView:_infoView printTrayView:nil];
+  [_view layoutIfNeeded];
+  XCTAssertNil(printer.superview);
+  XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 60, 160, 932)), @"%@", NSStringFromCGRect(_infoView.frame));
 }
 
 @end

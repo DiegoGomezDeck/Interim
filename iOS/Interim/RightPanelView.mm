@@ -25,11 +25,7 @@
     [_overviewButton setTitle:@"Overview" forState:UIControlStateNormal];
     [self addSubview:_runsButton];
     [self addSubview:_overviewButton];
-    [self showInfoView:infoView];
-    _printTrayView = printTrayView;
-    if (_printTrayView != nil) {
-      [self addSubview:_printTrayView];
-    }
+    [self showInfoView:infoView printTrayView:printTrayView];
   }
   return self;
 }
@@ -39,12 +35,25 @@
   [self setNeedsLayout];
 }
 
+- (void)showInfoView:(InfoView*)infoView printTrayView:(PrintTrayView*)printTrayView {
+  [self showInfoView:infoView];
+  [self showPrintTrayView:printTrayView];
+  [self setNeedsLayout];
+}
+
 - (void)showInfoView:(InfoView*)infoView {
   [_infoView removeFromSuperview];
   _infoView                 = infoView;
   _infoView.backgroundColor = UIColor.clearColor;
   [self addSubview:_infoView];
-  [self setNeedsLayout];
+}
+
+- (void)showPrintTrayView:(PrintTrayView*)printTrayView {
+  [_printTrayView removeFromSuperview];
+  _printTrayView = printTrayView;
+  if (_printTrayView != nil) {
+    [self addSubview:_printTrayView];
+  }
 }
 
 - (void)layoutSubviews {
