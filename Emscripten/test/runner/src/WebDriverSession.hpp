@@ -12,6 +12,8 @@ private:
   const HTTPClient _server;
   std::string      _id;
 
+  JSON valueOfAsking(const HTTPRequest& request) const;
+
   static JSON valueOf(const HTTPResponse& response);
 
 public:

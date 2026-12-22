@@ -1,5 +1,7 @@
 #include "ParallelChecks.hpp"
 
+#include "Interruption.hpp"
+
 #include <algorithm>
 #include <exception>
 #include <thread>
@@ -23,7 +25,7 @@ int ParallelChecks::run(const std::vector<Check*>& checks, const std::vector<Che
   std::mutex                mutex;
   const auto                runner  = [&]() {
     std::unique_lock<std::mutex> lock(mutex);
-    while (next < order.size()) {
+    while (next < order.size() && !Interruption::came()) {
       const size_t index = order[next++];
       lock.unlock();
       runToTheEnd(*checks[index], *reports[index]);
