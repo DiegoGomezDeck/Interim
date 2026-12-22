@@ -168,7 +168,7 @@ unsigned short EthernetController::readInputFIFO() {
     if (_inGone) {
       goInputGone();
     } else {
-      blockEther();
+      removeDataWakeup();
     }
   }
   return word;

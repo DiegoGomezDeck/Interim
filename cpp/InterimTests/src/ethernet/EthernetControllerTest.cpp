@@ -435,6 +435,22 @@ TEST_CASE("EthernetController clears only its countdown wakeup when the Ethernet
   CHECK(wakeups.highestPriorityTask() == Task::ETHER);
 }
 
+TEST_CASE("EthernetController's input keeps the Ethernet task awake for the POST of an SIO's I/O command when EIDFCT takes the FIFO below two words, which ends only the data wakeup (Ethernet schematic 216323E sheet 12: WAKEET = POST or DATA or COLL or OCDW)") {
+  const std::vector<unsigned short> words = {0042001, 0000602, 0123456};
+  Scheduler                         scheduler;
+  PriorityEncoder                   wakeups;
+  EthernetController                controller(&scheduler, &wakeups, HOST_ADDRESS);
+  PacketEncapsulationSpy            hostInterface;
+  controller.reset();
+  controller.connectHostInterface(&hostInterface);
+  controller.startInput();
+  hostInterface.deliver(words);
+  run(scheduler, cyclesUntilWord(2));
+  controller.startf(1);
+  controller.readInputFIFO();
+  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+}
+
 TEST_CASE("EthernetController's countdown wakeup, set by EWFCT, wakes the Ethernet task at the next MRT wakeup it observes, once: the wakeup is cleared when the task next runs (manual 7.2, 7.3 EWFCT; AltoIICode3.mu EOCDWT, EOCDW1)") {
   Scheduler          scheduler;
   PriorityEncoder    wakeups;
