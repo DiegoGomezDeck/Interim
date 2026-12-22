@@ -6,28 +6,20 @@
 #include "activity/DiskActivity.hpp"
 #include "activity/TridentLights.hpp"
 #include "audio/AudioDAC.hpp"
-#include "cpu/NoDispatchPROM.hpp"
-#include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/PackGeometry.hpp"
+#include "fakes/AltoHardwareRig.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/TridentPackFake.hpp"
-#include "fakes/ZeroConstantMemoryFake.hpp"
 #include "input/InputDevices.hpp"
-#include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
 #include "panels/InfoLine.hpp"
 #include "system/AltoHardware.hpp"
-#include "system/AltoIIXMSystemType.hpp"
 
 #include <ostream>
 #include <string>
 #include <vector>
 
-
-static const AltoIIXMSystemType   ALTO_II_XM;
-static const OneKRAMConfiguration ONE_K_RAM;
-static const NoDispatchPROM       NO_DISPATCH_PROM;
 
 static std::string shown(const MarkedRun& run) {
   if (!run.isLamp()) {
@@ -55,20 +47,18 @@ static const std::string NO_CYCLES         = FIGURE_SPACE + FIGURE_SPACE + FIGUR
 
 struct ActivityTextAlto {
   const NOPMicroInstructionMemoryFake microcode;
-  const ZeroConstantMemoryFake        constants;
   InputDevices                        devices;
   AudioDAC                            dac;
-  XMMainMemory                        mainMemory;
+  AltoHardwareRig                     rig;
   AltoHardware                        alto;
   AltoHardwareActivity                activity;
 
   ActivityTextAlto() :
     microcode(),
-    constants(),
     devices(),
     dac(&devices),
-    mainMemory(&dac),
-    alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS),
+    rig(&microcode, &dac),
+    alto(rig.alto()),
     activity(&alto)
   {
   }
@@ -222,7 +212,7 @@ TEST_CASE("ActivityText ends with the samples the DAC took in the frame, as wide
   ActivityTextAlto alto;
   alto.activity.connectAudioSink(&alto.dac, &sink);
   for (int sample = 0; sample < samples; sample++) {
-    alto.mainMemory.write(dacAddress, (unsigned short) sample);
+    alto.rig.mainMemory().write(dacAddress, (unsigned short) sample);
   }
   const std::vector<InfoLine> lines = ActivityText::of(alto.activity, RUNNING);
   REQUIRE(lines.size() == 10);
