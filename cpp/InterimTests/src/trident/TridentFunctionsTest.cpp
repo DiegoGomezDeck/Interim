@@ -226,8 +226,8 @@ TEST_CASE("TridentFunctions take the TriCon microcode's drive select, seek and h
   functions.executeF2(withF2(TridentFunctions::KTAG), SET_CYLINDER | 400, &registers);
   const long long seekStart = scheduler.cycles();
   runUntilWakeup(scheduler, wakeups);
-  CHECK(scheduler.cycles() - seekStart > AltoTiming::clockTime(TridentDrive::seekNanoseconds(400)) / CYCLE_NS);
-  CHECK(scheduler.cycles() - seekStart < AltoTiming::clockTime(TridentDrive::seekNanoseconds(400)) / CYCLE_NS + SECTOR_CYCLES);
+  CHECK(scheduler.cycles() - seekStart > AltoTiming::schedulerNanoseconds(TridentDrive::seekNanoseconds(400)) / CYCLE_NS);
+  CHECK(scheduler.cycles() - seekStart < AltoTiming::schedulerNanoseconds(TridentDrive::seekNanoseconds(400)) / CYCLE_NS + SECTOR_CYCLES);
   CHECK(controller.drive(1)->cylinder() == 400);
   functions.executeF2(withF2(TridentFunctions::EMPTY), 0, &registers);
   CHECK(wakeups.hasWakeup(Task::TRIDENT_OUTPUT));

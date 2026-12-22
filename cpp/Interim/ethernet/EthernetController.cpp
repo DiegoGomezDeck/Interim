@@ -196,7 +196,7 @@ void EthernetController::startTransmitting() {
   }
   if (_transceiver->carrier()) {
     _outputState = EthernetOutputState::TRANSMITTER_DEFERRING;
-    _scheduler->reschedule(&_carrierSense, AltoTiming::CYCLE_NANOSECONDS);
+    _scheduler->reschedule(&_carrierSense, AltoTiming::NOMINAL_CYCLE_NANOSECONDS);
     return;
   }
   _outputState = EthernetOutputState::TRANSMITTING_DATA;

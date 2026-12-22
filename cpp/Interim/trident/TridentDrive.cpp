@@ -85,7 +85,7 @@ void TridentDrive::seek(int cylinder) {
     return;
   }
   _seekEnd.connect(this);
-  _scheduler->reschedule(&_seekEnd, AltoTiming::clockTime(seekNanoseconds(abs(cylinder - _cylinder))));
+  _scheduler->reschedule(&_seekEnd, AltoTiming::schedulerNanoseconds(seekNanoseconds(abs(cylinder - _cylinder))));
   _destinationCylinder = cylinder;
   _seeking             = true;
 }

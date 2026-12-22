@@ -167,7 +167,7 @@ void TTLROSAdapter::scheduleLineSync() {
 }
 
 int TTLROSAdapter::lineCount() const {
-  return Conversions::lowIntOf((_scheduler->cycles() * AltoTiming::CYCLE_NANOSECONDS / _timing->scanLineNanoseconds()) & LINE_COUNT);
+  return Conversions::lowIntOf((_scheduler->cycles() * AltoTiming::NOMINAL_CYCLE_NANOSECONDS / _timing->scanLineNanoseconds()) & LINE_COUNT);
 }
 
 void TTLROSAdapter::registerEvents() {

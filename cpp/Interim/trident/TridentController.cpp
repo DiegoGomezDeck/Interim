@@ -91,7 +91,7 @@ void TridentController::stop() {
 }
 
 void TridentController::sectorPulse(long long skew) {
-  _scheduler->schedule(&_sectorPulse, AltoTiming::clockTime(SECTOR_NANOSECONDS) - skew);
+  _scheduler->schedule(&_sectorPulse, AltoTiming::schedulerNanoseconds(SECTOR_NANOSECONDS) - skew);
   if (isNotOnline()) {
     return;
   }
@@ -164,7 +164,7 @@ void TridentController::loadData(unsigned short word) {
 void TridentController::startOutput() {
   if (!_outputHeld && _transfer != TridentTransfer::WRITE_DATA && _output.count() == 1 && !_scheduler->isWaiting(&_outputWordTime)) {
     _outputWordTime.connect(this);
-    _scheduler->schedule(&_outputWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS));
+    _scheduler->schedule(&_outputWordTime, AltoTiming::schedulerNanoseconds(DISK_WORD_NANOSECONDS));
   }
 }
 
@@ -192,13 +192,13 @@ void TridentController::outputWordTime(long long skew) {
     _waitingForEmpty = false;
   }
   if (wasIdle && isWriting()) {
-    _scheduler->schedule(&_outputWordTime, wordsToCount(writeGapWords()) * AltoTiming::clockTime(DISK_WORD_NANOSECONDS) - skew);
+    _scheduler->schedule(&_outputWordTime, wordsToCount(writeGapWords()) * AltoTiming::schedulerNanoseconds(DISK_WORD_NANOSECONDS) - skew);
   } else if (wasIdle && _transfer == TridentTransfer::READ_COUNT) {
-    _scheduler->schedule(&_outputWordTime, wordsToCount(startBitGapWords()) * AltoTiming::clockTime(DISK_WORD_NANOSECONDS) - skew);
+    _scheduler->schedule(&_outputWordTime, wordsToCount(startBitGapWords()) * AltoTiming::schedulerNanoseconds(DISK_WORD_NANOSECONDS) - skew);
   } else if (wasWriting && !isWriting()) {
-    _scheduler->schedule(&_outputWordTime, wordsToCount(ECC_WORDS) * AltoTiming::clockTime(DISK_WORD_NANOSECONDS) - skew);
+    _scheduler->schedule(&_outputWordTime, wordsToCount(ECC_WORDS) * AltoTiming::schedulerNanoseconds(DISK_WORD_NANOSECONDS) - skew);
   } else if (_transfer == TridentTransfer::WRITE_DATA || (!_output.isEmpty() && !_outputHeld)) {
-    _scheduler->schedule(&_outputWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS) - skew);
+    _scheduler->schedule(&_outputWordTime, AltoTiming::schedulerNanoseconds(DISK_WORD_NANOSECONDS) - skew);
   }
   updateOutputWakeup();
 }
@@ -225,7 +225,7 @@ void TridentController::takeData(unsigned short word, long long skew) {
     _readWords = wordsWithinTheRecord(word - 1);
     _transfer  = TridentTransfer::READ_DATA;
     _readWordTime.connect(this);
-    _scheduler->reschedule(&_readWordTime, wordsToTheFirstDataWord() * AltoTiming::clockTime(DISK_WORD_NANOSECONDS) - skew);
+    _scheduler->reschedule(&_readWordTime, wordsToTheFirstDataWord() * AltoTiming::schedulerNanoseconds(DISK_WORD_NANOSECONDS) - skew);
   } else if (_transfer == TridentTransfer::WRITE_COUNT) {
     _writeWords = wordsWithinTheRecord(word - 1);
     _transfer   = TridentTransfer::WRITE_START_BIT;
@@ -276,7 +276,7 @@ void TridentController::releaseOutput() {
   if (_outputHeld && !_output.isEmpty()) {
     _outputHeld = false;
     _outputWordTime.connect(this);
-    _scheduler->reschedule(&_outputWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS));
+    _scheduler->reschedule(&_outputWordTime, AltoTiming::schedulerNanoseconds(DISK_WORD_NANOSECONDS));
   }
 }
 
@@ -350,7 +350,7 @@ void TridentController::readWordTime(long long skew) {
   _readIndex++;
   _readWords--;
   if (_readWords > -ECC_WORDS) {
-    _scheduler->schedule(&_readWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS) - skew);
+    _scheduler->schedule(&_readWordTime, AltoTiming::schedulerNanoseconds(DISK_WORD_NANOSECONDS) - skew);
   } else {
     endRead();
   }
@@ -379,7 +379,7 @@ void TridentController::endRead() {
   _transfer = TridentTransfer::NONE;
   _record++;
   if (!_output.isEmpty() && !_outputHeld) {
-    _scheduler->reschedule(&_outputWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS));
+    _scheduler->reschedule(&_outputWordTime, AltoTiming::schedulerNanoseconds(DISK_WORD_NANOSECONDS));
   }
 }
 

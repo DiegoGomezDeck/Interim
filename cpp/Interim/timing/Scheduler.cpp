@@ -77,7 +77,7 @@ void Scheduler::remove(ScheduledEvent* event) {
 }
 
 void Scheduler::cycle() {
-  _now += AltoTiming::CYCLE_NANOSECONDS;
+  _now += AltoTiming::NOMINAL_CYCLE_NANOSECONDS;
   while (isDue(_first)) {
     ScheduledEvent* const due = _first;
     _first = due->next();

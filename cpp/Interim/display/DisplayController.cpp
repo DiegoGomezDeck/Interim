@@ -110,7 +110,7 @@ void DisplayController::loadIntermediateBuffer() {
     return;
   }
   if (hadDDR()) {
-    _scheduler->reschedule(&_intermediateBufferLoad, AltoTiming::CYCLE_NANOSECONDS);
+    _scheduler->reschedule(&_intermediateBufferLoad, AltoTiming::NOMINAL_CYCLE_NANOSECONDS);
     return;
   }
   _intermediateBuffer     = _fifo.take();

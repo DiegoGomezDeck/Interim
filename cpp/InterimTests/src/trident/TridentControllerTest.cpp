@@ -50,7 +50,7 @@ static void run(Scheduler& scheduler, int cycles) {
 }
 
 static int pulseCycle(int pulse) {
-  return pulse == 0 ? 1 : (int) ((pulse * AltoTiming::clockTime(SECTOR_NS) + CYCLE_NS - 1) / CYCLE_NS);
+  return pulse == 0 ? 1 : (int) ((pulse * AltoTiming::schedulerNanoseconds(SECTOR_NS) + CYCLE_NS - 1) / CYCLE_NS);
 }
 
 static void runUntil(Scheduler& scheduler, int cycle) {
@@ -58,7 +58,7 @@ static void runUntil(Scheduler& scheduler, int cycle) {
 }
 
 static int wordCycle(int words) {
-  return (int) ((words * AltoTiming::clockTime(WORD_NS) + CYCLE_NS - 1) / CYCLE_NS);
+  return (int) ((words * AltoTiming::schedulerNanoseconds(WORD_NS) + CYCLE_NS - 1) / CYCLE_NS);
 }
 
 static int larger(int words, int otherWords) {
@@ -316,7 +316,7 @@ TEST_CASE("TridentController's Set Cylinder tag seeks the cylinder in its low 10
   controller.loadTag(SET_CYLINDER | 814);
   run(scheduler, WORD_CYCLES);
   CHECK(controller.drive(0)->isNotReady());
-  run(scheduler, (int) (AltoTiming::clockTime(TridentDrive::seekNanoseconds(814)) / CYCLE_NS) + 1);
+  run(scheduler, (int) (AltoTiming::schedulerNanoseconds(TridentDrive::seekNanoseconds(814)) / CYCLE_NS) + 1);
   CHECK(controller.drive(0)->cylinder() == 814);
 }
 
