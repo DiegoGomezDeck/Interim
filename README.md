@@ -15,9 +15,41 @@ Interim boots the Alto OS and its Executive from Diablo packs and runs:
 - Smalltalk-72: the Music System (FM synthesis in microcode, through the audio DAC) and the Animation System, on the Alto I.
 - Smalltalk-76 (`resume xmsmall.boot`) and Smalltalk-80 (with the 3K control RAM), on the Alto II XM.
 - The packs of Bravo X, Laurel and Draw, Mesa, BCPL and the games (`aclock`, Fly, Invaders, Pinball, Trek...).
-- The Xerox diagnostics DMT, MADTEST, DiEx and BFSTest, which pass.
+- Spruce, the print server, whose Dover prints pages the hosts show and save as PDF.
+- Two Altos on one Ethernet cable: Maze War, Trek, Chat, file transfer and printing (see [Rooms](#rooms)).
+- The Mesa Alto Gateway of 1982, a boot and time server.
+- The Xerox diagnostics DMT, MADTEST, DiEx, BFSTest, TriEx (Trident) and OrbitTest, which pass.
 
-The web page and the iPad and iPhone app offer 40 runs, 18 of them featured (see [Hosts](#hosts)).
+The web page and the iPad and iPhone app offer the same runs, one Alto each, and the same rooms, several Altos at once
+(see [Hosts](#hosts)); only the run on the UDP cable, `cable-diag`, is not on the web.
+
+## Demos
+
+Each run and room tells in its help or description what to type.
+
+- What Steve Jobs saw of Smalltalk at PARC in 1979, as Dan Ingalls tells it in The Evolution of Smalltalk (2020), in
+  Smalltalk-76: the run `xmsmall` inverts a rectangle, outlines the text selections and scrolls by the pixel, the
+  last two by changing the running system; the run `st76` has the scrolling too.
+- The network: the rooms with a cable, below.
+- Pictures: the run `st76` shows the five of its disk, an elf and a balloon among them.
+
+## Rooms
+
+A room is a JSON file in `Emscripten/InterimAppEmscripten/html/rooms/` that names the run of each of its Altos. All of
+them run at once; a click or a tap on one gives it the keyboard, the mouse and the sound.
+
+| Room | Altos | Cable |
+|---|---|---|
+| `music-xmsmall` | The Smalltalk-72 Music System on an Alto I, Smalltalk-76 on an Alto II XM | no |
+| `smalltalks` | Smalltalk-72, Smalltalk-76 and Smalltalk-80 | no |
+| `two-stations` | One Alto fetches a file from another with Ftp | yes |
+| `time-server` | An Alto learns the time and its network number from the Mesa Gateway | yes |
+| `network-maze-war` | Maze War for two | yes |
+| `network-trek` | Trek for two | yes |
+| `network-chat` | Two Altos in conversation with Chat | yes |
+| `network-teleswat` | Swat, the debugger, on one Alto debugs the other | yes |
+| `network-print` | An Alto sends a memo to the print server, whose Dover prints it | yes |
+| `network-smalltalk-ftp` | Smalltalk-76 fetches a picture from another Alto and shows it | yes |
 
 ## Emulated hardware
 
@@ -28,10 +60,14 @@ The web page and the iPad and iPhone app offer 40 runs, 18 of them featured (see
 - Audio DAC at 177776B (the Smalltalk-72 Music System)
 - Ethernet controller, word by word at the cable's rate: an in-process `EthernetHub`, a timed cable stepped once per
   microcycle, with carrier, deferral and collisions the microcode backs off from; ContrAlto's UDP encapsulation
-  carries whole packets, without collisions; `./alto-run.sh` plugs a run's Alto into ContrAlto 2's UDP cable
-  (broadcasts on port 42424), the iOS app into a cable of unicast links to the other Interims on its local network,
-  found by Bonjour (see iOS/README.md, Ethernet), the web not yet
-- Trident and Orbit: a STARTF to them answers as an Alto with no such device attached
+  carries whole packets, without collisions. The Altos of a room share an `EthernetHub`, on the web and on iOS.
+  Between computers, `./alto-run.sh` plugs a run's Alto into ContrAlto 2's UDP cable (broadcasts on port 42424) and
+  the iOS app into a cable of unicast links to the other Interims on its local network, found by Bonjour (see
+  [iOS/README.md](iOS/README.md), Ethernet); the web has no cable between computers, as a browser has no UDP
+- Trident board with eight T-80 or T-300 drives, for a run that names a Trident pack, an image or a blank one
+- Orbit board and Dover laser printer, for a run with `"printer": "dover"`
+
+A run that names no Trident pack or no printer is an Alto without that board.
 
 ## Design
 
@@ -46,10 +82,10 @@ The web page and the iPad and iPhone app offer 40 runs, 18 of them featured (see
 | `cpp/Interim` | The core, which Babel converts |
 | [`cpp/InterimShared`](cpp/InterimShared/README.md) | The runs every host and the Java SDK share: the run file, its JSON and the run lists, which Babel converts too |
 | [`cpp/InterimPlatform`](cpp/InterimPlatform/README.md) | File Adapters and platform code the hosts and tests share |
-| [`cpp/InterimHost`](cpp/InterimHost/README.md) | Native C++ every host shares: sessions, input pacing, activity, panel layout |
+| [`cpp/InterimHost`](cpp/InterimHost/README.md) | Native C++ every host shares: sessions, rooms, input pacing, activity, panel layout |
 | [`cpp/InterimTests`](cpp/InterimTests/README.md) | doctest unit and acceptance tests, from the command line or Xcode |
 | `cpp/InterimTools` | Native tools (`dsk-ls`, `alto-run`) |
-| [`Emscripten`](Emscripten/README.md) | The web host and its run files |
+| [`Emscripten`](Emscripten/README.md) | The web host, and the run and room files every host reads |
 | [`iOS`](iOS/README.md) | The iPad and iPhone app |
 | `java/InterimSDK` | The core and the shared runs converted to Java by Babel (`com.consultar.interim`, `com.consultar.interim.shared`) |
 | `java/InterimBabel` | The Babel conversion for Interim |
@@ -59,13 +95,17 @@ The web page and the iPad and iPhone app offer 40 runs, 18 of them featured (see
 ## Hosts
 
 - **Web** ([Emscripten/README.md](Emscripten/README.md)): the core in WebAssembly drawing on a canvas. The launcher at
-  the site's root shows the featured runs as cards, with Show all runs for the rest; `alto.html?run=...` boots one,
-  shows a splash until the first frame, and has the Drives, Status and Mouse panels, the hardware activity panel, the
-  run's help and a button that types its `commands`. A run is a JSON file in
-  `Emscripten/InterimAppEmscripten/html/runs/` naming the system (Alto I or Alto II XM), the control RAM and the packs.
+  the site's root shows the rooms and then the featured runs as cards, with Show all runs for the rest;
+  `alto.html?run=...` boots a run, shows a splash until the first frame, and has the Drives, Status and Mouse panels,
+  the Printer panel of a run with a printer, the hardware activity panel, the run's help and a button that types its
+  `commands`; `room.html?room=...` boots a room, each Alto in a Web Worker of its own and those on the cable together in
+  one. On a touch screen a finger moves the mouse, and the page shows its three buttons. A run is a JSON file in
+  `Emscripten/InterimAppEmscripten/html/runs/` naming the system (Alto I or Alto II XM), the control RAM, the packs, the
+  printer and the background, a color or an image, around the Alto's screen.
 - **iPad and iPhone** ([iOS/README.md](iOS/README.md)): one UIKit app, `iOS/Interim.xcodeproj`, that lists the same
-  runs and bundles their packs locally, with edge panels for the Alto keyboard, the keyset, the mouse buttons and the
-  run's info, a hardware keyboard, a USB or Bluetooth mouse or touch, and landscape on iPad and iPhone.
+  rooms and runs and bundles their packs locally, with edge panels for the Alto keyboard, the keyset, the mouse buttons
+  and the run's info and printed pages, a hardware keyboard, a USB or Bluetooth mouse or touch, and landscape on iPad
+  and iPhone.
 - **InterimHost** ([cpp/InterimHost/README.md](cpp/InterimHost/README.md)): the portable C++ both hosts share, tested
   with the rest.
 - **Java**: only the SDK for now. `./convert.sh` regenerates `java/InterimSDK` from the core and the shared runs and `./java-compile.sh`
@@ -107,7 +147,8 @@ Environment variables:
   the image of `Emscripten/test/runner/Dockerfile`; without it they need `em++`, clang++ with libc++, Chrome and
   chromedriver locally. `apply-patches.sh` uses docker by default.
 - `INTERIM_RESOURCES`: where the tests and `serve-wasm.sh` find `resources/` (by default the checkout's).
-- `INTERIM_LONG_TESTS=1`: also runs the long acceptance tests (MADTEST, BFSTest, the Mesa Gateway).
+- `INTERIM_LONG_TESTS=1`: also runs the long acceptance tests (MADTEST, BFSTest, OrbitTest, the Mesa Gateway,
+  printing, some of the rooms...).
 - `INTERIM_CONCURRENT_CHECKS`: how many browser checks run at once (two a core by default).
 - `BABEL_HOME` and `BROWNIELIBS_HOME`: Babel and the Java formatter, by default next to the checkout.
 
@@ -128,9 +169,10 @@ Tests that need the ROMs or disks are skipped, with a message, when `resources/`
   station per machine can bind port 42424, and ContrAlto drops what comes from its own IP, so a ContrAlto to talk to
   runs on another machine. Give each Alto on the cable its own `hostAddress`.
 - `tools/fetch-preservation.sh`: see [Disk images, ROMs and documents](#disk-images-roms-and-documents).
-- `tools/list-runs.sh runs/` prints the run files of a folder as a JSON list, the web launcher's `runs/index.json`.
-- `tools/bundle-runs.sh runs/ restricted/ bundle/` copies the runs and the packs and screenshots they name into the
-  iOS app's bundle.
+- `tools/list-runs.sh runs/` prints the run or room files of a folder as a JSON list, the web launcher's
+  `runs/index.json` and `rooms/index.json`.
+- `tools/bundle-runs.sh runs/ restricted/ bundle/ rooms/ backgrounds/` copies the runs, the rooms and the packs,
+  screenshots and background images the runs name into the iOS app's bundle.
 
 ## References
 
