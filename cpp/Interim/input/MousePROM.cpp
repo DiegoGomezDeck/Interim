@@ -11,6 +11,12 @@ int MousePROM::phaseAt(int address, int firstA) {
   return line2 == 0 ? line1 : 3 - line1;
 }
 
+int MousePROM::linesOf(int phase, int firstA) {
+  const int line1 = phase == 1 || phase == 2 ? 1 : 0;
+  const int line2 = phase >= 2 ? 1 : 0;
+  return (line1 << firstA) | (line2 << (firstA + 2));
+}
+
 int MousePROM::moveAt(int address, int firstA) {
   const int current  = phaseAt(address, firstA);
   const int previous = phaseAt(address, firstA + 1);

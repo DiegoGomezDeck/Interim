@@ -8,17 +8,11 @@
 
 class AIMMouse : public Mouse {
 private:
-  static const int PHASES    = 4;
-  static const int Y_A_LINES = 0;
-  static const int X_A_LINES = 4;
-
   int _xPhase;
   int _yPhase;
   int _previousLines;
 
   static int turned(int phase, int counts);
-
-  static int linesOf(int phase, int firstA);
 
   int lines() const;
 
