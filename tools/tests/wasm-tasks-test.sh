@@ -196,6 +196,13 @@ WASM_BUILD="${FAKE_BUILD}" INTERIM_RESOURCES="${FAKE_RESOURCES}" runTask serveWa
 assertEquals '["screenshots/games.png"]' "$(cat "${FAKE_BUILD}/release/app/screenshots.json" 2>&1)" \
    "serveWasm writes the page's screenshots.json, the screenshots saved in resources/restricted/screenshots/, so the launcher asks only for those"
 
+mkdir -p "${FAKE_RESOURCES}/restricted/snapshots"
+touch "${FAKE_RESOURCES}/restricted/snapshots/time-server.snapshot"
+
+WASM_BUILD="${FAKE_BUILD}" INTERIM_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm
+assertEquals '["snapshots/time-server.snapshot"]' "$(cat "${FAKE_BUILD}/release/app/snapshots.json" 2>&1)" \
+   "serveWasm writes the page's snapshots.json, the snapshots saved in resources/restricted/snapshots/, so a room offers only those"
+
 FAKE_TRIDENT_PACKS="${FAKE_RESOURCES}/restricted/disks/trident"
 mkdir -p "${FAKE_TRIDENT_PACKS}"
 printf 'T-300 image' > "${FAKE_TRIDENT_PACKS}/spruce-server.dsk300"
