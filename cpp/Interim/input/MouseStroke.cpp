@@ -1,9 +1,5 @@
 #include "MouseStroke.hpp"
 
-#include <algorithm>
-
-
-static const int QUARTERS = 4;
 
 MouseStroke::MouseStroke() :
   _counts(0),
@@ -26,17 +22,21 @@ void MouseStroke::add(int counts, int moveCycles, int shortestTurnCycles, int qu
   _cyclesToTurn      = _turnCycles * quartersToFirstTurn / QUARTERS;
 }
 
+int MouseStroke::larger(int cycles, int otherCycles) {
+  return cycles > otherCycles ? cycles : otherCycles;
+}
+
 bool MouseStroke::isMoving() const {
   return _counts != 0;
 }
 
 int MouseStroke::cyclesToTurn() const {
-  return std::max(_cyclesToTurn, _counts < 0 ? _cyclesToMinus : _cyclesToPlus);
+  return larger(_cyclesToTurn, _counts < 0 ? _cyclesToMinus : _cyclesToPlus);
 }
 
 void MouseStroke::pass(int cycles) {
-  _cyclesToMinus = std::max(_cyclesToMinus - cycles, 0);
-  _cyclesToPlus  = std::max(_cyclesToPlus - cycles, 0);
+  _cyclesToMinus = larger(_cyclesToMinus - cycles, 0);
+  _cyclesToPlus  = larger(_cyclesToPlus - cycles, 0);
   if (_counts != 0) {
     _cyclesToTurn = _cyclesToTurn - cycles;
   }
@@ -54,6 +54,6 @@ int MouseStroke::turnIfDue(int shortestTurnCycles) {
 }
 
 void MouseStroke::holdOff(int minusCycles, int plusCycles) {
-  _cyclesToMinus = std::max(_cyclesToMinus, minusCycles);
-  _cyclesToPlus  = std::max(_cyclesToPlus, plusCycles);
+  _cyclesToMinus = larger(_cyclesToMinus, minusCycles);
+  _cyclesToPlus  = larger(_cyclesToPlus, plusCycles);
 }

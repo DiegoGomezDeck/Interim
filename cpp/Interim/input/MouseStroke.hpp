@@ -7,11 +7,15 @@ public:
   static const int STILL = 2147483647;
 
 private:
+  static const int QUARTERS = 4;
+
   int _counts;
   int _turnCycles;
   int _cyclesToTurn;
   int _cyclesToMinus;
   int _cyclesToPlus;
+
+  static int larger(int cycles, int otherCycles);
 
 public:
   MouseStroke();
