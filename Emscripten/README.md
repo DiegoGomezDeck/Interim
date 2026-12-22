@@ -163,6 +163,7 @@ the click's release, even when Option is let go first. The Mouse panel beside th
 
 On a touch screen the Alto screen is a trackpad (`Trackpad`, in `cpp/InterimHost`): a finger dragged anywhere on it
 moves the cursor from where it is, as far over the screen as the finger goes, and a tap clicks RED where the cursor is.
+A tap while RED is held already clicks nothing, so RED stays down until its button is let go.
 The page neither scrolls nor makes mouse events of those touches, so a tap does not lock the pointer; the Mouse panel
 tells a touch screen this instead of the buttons. In a room only the focused Alto takes the finger, through its Web
 Worker: a tap on an Alto of the overview, or on a thumbnail, focuses it and does not click on it.

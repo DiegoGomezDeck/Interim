@@ -87,6 +87,14 @@ void InputPacer::mouseButtonUp(MouseButton button) {
   changeMouseButton(button, false);
 }
 
+void InputPacer::mouseButtonClicked(MouseButton button) {
+  if (_mouseButtonsDown[(int) button]) {
+    return;
+  }
+  mouseButtonDown(button);
+  mouseButtonUp(button);
+}
+
 void InputPacer::keysetKeyDown(KeysetKey key) {
   changeKeysetKey(key, true);
 }

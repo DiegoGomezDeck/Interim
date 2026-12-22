@@ -79,9 +79,7 @@ void BrowserInput::trackpadMoved(int dx, int dy) {
 }
 
 void BrowserInput::trackpadTapped() {
-  InputPacer* const pacer = _focus->input()->pacer();
-  pacer->mouseButtonDown(MouseButton::RED);
-  pacer->mouseButtonUp(MouseButton::RED);
+  _focus->input()->pacer()->mouseButtonClicked(MouseButton::RED);
 }
 
 void BrowserInput::paste(const std::string& text) {

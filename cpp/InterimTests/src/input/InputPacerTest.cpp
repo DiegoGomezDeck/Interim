@@ -187,6 +187,34 @@ TEST_CASE("InputPacer ignores a mouse button or keyset key pressed again while t
   CHECK(readsAlike(devices, idle));
 }
 
+TEST_CASE("InputPacer clicks a mouse button as a host that presses and releases it at once: down six fields, then up") {
+  const InputDevices idle;
+  InputDevices       redDown;
+  InputDevices       devices;
+  InputPacer         pacer(&devices);
+  redDown.mouseButtonDown(MouseButton::RED);
+  pacer.mouseButtonClicked(MouseButton::RED);
+  CHECK(readsAlike(devices, redDown));
+  pacer.elapse(MOUSE_BUTTON_HOLD_CYCLES - 1);
+  CHECK(readsAlike(devices, redDown));
+  pacer.elapse(1);
+  CHECK(readsAlike(devices, idle));
+}
+
+TEST_CASE("InputPacer ignores a click of a mouse button the host holds down, so the button stays down until the host releases it") {
+  const InputDevices idle;
+  InputDevices       redDown;
+  InputDevices       devices;
+  InputPacer         pacer(&devices);
+  redDown.mouseButtonDown(MouseButton::RED);
+  pacer.mouseButtonDown(MouseButton::RED);
+  pacer.mouseButtonClicked(MouseButton::RED);
+  pacer.elapse(MOUSE_BUTTON_HOLD_CYCLES);
+  CHECK(readsAlike(devices, redDown));
+  pacer.mouseButtonUp(MouseButton::RED);
+  CHECK(readsAlike(devices, idle));
+}
+
 TEST_CASE("InputPacer applies its oldest held change at once when a host makes a change past InputChanges' 64 slots, so it loses no change and keeps their order") {
   const InputDevices idle;
   InputDevices       aDown;

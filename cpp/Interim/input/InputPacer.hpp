@@ -55,6 +55,8 @@ public:
 
   void mouseButtonUp(MouseButton button);
 
+  void mouseButtonClicked(MouseButton button);
+
   void keysetKeyDown(KeysetKey key);
 
   void keysetKeyUp(KeysetKey key);

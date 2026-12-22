@@ -96,6 +96,22 @@ TEST_CASE("BrowserInput clicks RED on the focused Alto for a tap of a finger, he
   CHECK_FALSE(isTouched(only));
 }
 
+TEST_CASE("BrowserInput keeps RED down for a tap of a finger while the page's RED button is held") {
+  FocusableMachineSpy only;
+  NoAudioSink         speaker;
+  RoomFocus           focus({ &only }, &speaker);
+  BrowserInput        input(&focus, NOT_APPLE);
+  InputDevices        expected;
+  expected.mouseButtonDown(MouseButton::RED);
+  input.mouseDown(MouseEventButtons::MAIN, NO_OPTION_KEY);
+  input.touchBegan(FINGER, PLACE, BEGAN);
+  input.touchEnded(FINGER, BEGAN);
+  only.input()->elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES);
+  CHECK(only.devices().read(UTILIN) == expected.read(UTILIN));
+  input.mouseUp(MouseEventButtons::MAIN);
+  CHECK_FALSE(isTouched(only));
+}
+
 TEST_CASE("BrowserInput hands a drag of a finger to the focused Alto's MouseHand, and clicks nothing") {
   FocusableMachineSpy only;
   NoAudioSink         speaker;
