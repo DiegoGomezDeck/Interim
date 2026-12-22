@@ -546,12 +546,6 @@ function keysOf(command) {
 }
 
 const MASTSTLK_COMMAND = 'altost80 altost80feb8.im';
-const MOUSE_HELP       = 'Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE.';
-const BRAVO_X_HELP     = [MOUSE_HELP, 'Save all', 'Documents', 'Get', 'Exec', '`BravoX`'];
-const BRAVO_X_RUNS     = [{ file: 'bravox.json', start: 'Bravo X starts by itself.' }, { file: 'bravox-bfs.json', start: 'Type `BravoX` to start Bravo X.' }, { file: 'bravox54.json', start: 'Type `BravoX` to start Bravo X.' }];
-const BRAVO_HELP       = 'Type `Bravo` to start Bravo. ' + MOUSE_HELP + ' In the text RED selects a character, YELLOW a word, and BLUE extends the selection. Bravo\'s commands are one typed letter: `i` (Insert) types before the selection until ESC, `d` (Delete) deletes it, `p` (Put) saves the document and `g` (Get) opens one, each on the file name typed then ESC, and `q` (Quit) then Return goes back to the Executive.';
-const BRAVO_RUNS       = ['bcpl.json', 'bcplprog.json', 'boggsifsscavdisk.json', 'cable-diag.json', 'diag.json', 'diags.json', 'gamesb.json', 'gsl.json', 'ifs-trident.json', 'ifs.json', 'josh.json', 'mesa5.json', 'mesaprog.json', 'nonprog-bfs.json', 'nonprog.json', 'proofreader.json', 'st76boot.json', 'st76experiment.json', 'tdisk4.json', 'tdisk8.json', 'trident-blank.json', 'xmst76.json'];
-const SMALLTALK_76_RUNS = ['xmsmall.json', 'st76.json', 'xmst76.json', 'diablo44-blank.json', 'st80.json', 'st76-boots.json'];
 const ST80_CYCLE = 230000000;
 const SMALLTALK_80_RUNS = [
   { file: 'st80-asprstlk.json', pack: 'asprstlk.dsk', command: 'fillram;d80load alto.im', cycle: 400000000 },
@@ -733,26 +727,6 @@ async function testLauncherSaysWhatIsWrongWithARoom(report, browser, origin) {
   await context.close();
 }
 
-function testCommittedRunsSayWhatTheyAreAndWhatToDo(report) {
-  const runs        = committedRuns();
-  const unexplained = runs.filter(({ run }) => typeof run.description !== 'string' || run.description === '' || typeof run.help !== 'string' || run.help === '').map(({ file }) => file);
-  report.check('runs: each committed run has a description, what it is, and a help, what the user can type at the Executive', unexplained.length === 0, JSON.stringify(unexplained));
-  const commands  = [{ file: 'st80-maststlk.json', command: MASTSTLK_COMMAND }].concat(SMALLTALK_80_RUNS);
-  const smalltalk = runs.filter(({ file }) => commands.some(command => command.file === file)).map(({ file, run }) => ({ file, controlRAM: run.controlRAM, description: run.description, help: run.help }));
-  const wrong     = smalltalk.filter(({ file, controlRAM, description, help }) => controlRAM !== '3K' || description !== 'Smalltalk-80 (needs the 3K control RAM)' || !help.includes(commands.find(command => command.file === file).command) || !help.includes(MOUSE_HELP));
-  report.check('runs: each Smalltalk-80 run says it needs the 3K control RAM, and its help names the command to type at the Executive and the mouse buttons', smalltalk.length === 3 && wrong.length === 0, JSON.stringify(wrong));
-  const threeK = runs.filter(({ run }) => run.controlRAM === '3K').map(({ file }) => file).sort();
-  report.check('runs: the 3K control RAM is for the Smalltalk-80 runs and the Mesa Alto Gateway, whose GateParameterAlto stops on the 1K RAM', JSON.stringify(threeK) === JSON.stringify(commands.map(({ file }) => file).concat(['gateway.json']).sort()), JSON.stringify(threeK));
-  const unnamed = SMALLTALK_76_RUNS.filter(file => !runs.some(committed => committed.file === file && committed.run.help.includes(MOUSE_HELP)));
-  report.check('runs: the Smalltalk-76 runs, xmsmall, st76, xmst76, diablo44-blank, st80 and st76-boots, name the mouse buttons in their help, as Smalltalk-76 menus need YELLOW', unnamed.length === 0, JSON.stringify(unnamed));
-  const unsaid = BRAVO_X_RUNS.map(({ file, start }) => ({ file, run: runs.find(committed => committed.file === file), texts: [start].concat(BRAVO_X_HELP) }))
-                             .map(({ file, run, texts }) => ({ file, unsaid: texts.filter(text => run === undefined || !run.run.help.includes(text)) }))
-                             .filter(({ unsaid }) => unsaid.length > 0);
-  report.check('runs: the Bravo X runs, bravox, bravox-bfs and bravox54, say in their help how to start Bravo X and how to use it, as the Xerox Document System Editor 5.1 manual tells: the mouse buttons, marking a menu command with RED, inserting, selecting, saving with Save all, opening with Documents and Get, and leaving with Exec', unsaid.length === 0, JSON.stringify(unsaid));
-  const unsaidBravo = BRAVO_RUNS.filter(file => !runs.some(committed => committed.file === file && committed.run.help.includes(BRAVO_HELP)));
-  report.check('runs: nonprog, nonprog-bfs, gsl and the other runs whose packs hold Bravo.run say in their help how to use Bravo, as the Bravo Manual of the Alto User\'s Handbook tells: typing Bravo at the Executive, the mouse buttons, selecting, and the typed commands Insert, Delete, Put, Get and Quit', unsaidBravo.length === 0, JSON.stringify(unsaidBravo));
-}
-
 const MUSIC_STEPS = [
   { cycle: 30000000, keys: keysOf('12/18 1200') },
   { cycle: 60000000, shifted: 'Digit2', keys: keysOf('hh') },
@@ -764,24 +738,6 @@ const MUSIC_SILENCE_CYCLE = 520000000;
 
 function committedMusicRun() {
   return committedRuns().find(({ file }) => file === 'music.json').run;
-}
-
-async function testTheMusicRunIsAnAltoIAndSaysWhatToType(report) {
-  const music  = committedMusicRun();
-  const missed = MUSIC_TYPED.concat(['LF', 'Down arrow', 'Return']).filter(text => !music.help.includes(text));
-  report.check('runs: music.json, the Smalltalk-72 Music System, runs on the Alto I, says so in its description, and its help names what to type: ' + MUSIC_TYPED.join(', ') + ', the LF key (Down arrow) and Return',
-        music.system === 'Alto I' && music.description.includes('Alto I') && missed.length === 0, JSON.stringify({ system: music.system, description: music.description, missed }));
-}
-
-const ANIMATION_TYPED = ['12/18 1200', '@a', 'resume asmall.sv', '3+4'];
-
-const ANIMATION_KEYS = ['LF', 'Down arrow', 'Return', 'Esc', 'Shift+2', 'Left arrow', "Shift+'"];
-
-async function testTheAnimationRunIsAnAltoIAndSaysWhatToType(report) {
-  const animation = committedRuns().find(({ file }) => file === 'animation.json').run;
-  const missed    = ANIMATION_TYPED.concat(ANIMATION_KEYS, ['no music', 'music.json']).filter(text => !animation.help.includes(text));
-  report.check('runs: animation.json, the Smalltalk-72 Animation System, runs on the Alto I, says so in its description, and its help names what to type: ' + ANIMATION_TYPED.join(', ') + ', the keys ' + ANIMATION_KEYS.join(', ') + ', and that its music is on music.json',
-        animation.system === 'Alto I' && animation.description.includes('Alto I') && missed.length === 0, JSON.stringify({ system: animation.system, description: animation.description, missed }));
 }
 
 async function testAppPlaysTheMusicRunAsItsHelpSays(report, browser, origin) {
@@ -809,80 +765,6 @@ async function testAppPlaysTheMusicRunAsItsHelpSays(report, browser, origin) {
         played.samples > 0 && played.cycles <= MUSIC_SILENCE_CYCLE + 1000000 && played.halt === null, JSON.stringify(played));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
-}
-
-function testCommittedRunsMarkTheirCommands(report) {
-  const commands = [{ file: 'xmsmall.json', command: 'resume xmsmall.boot' }, { file: 'st80-maststlk.json', command: MASTSTLK_COMMAND }].concat(SMALLTALK_80_RUNS);
-  const unmarked = committedRuns().filter(({ file, run }) => run.help.includes('Type ?') || commands.some(command => command.file === file && !run.help.includes('`' + command.command + '`')))
-    .map(({ file, run }) => ({ file, help: run.help }));
-  report.check('runs: each committed run marks between backticks the commands its help names, ? and the command that starts its program, so they show in monospace', unmarked.length === 0, JSON.stringify(unmarked));
-}
-
-const GAMES_PACK_COMMANDS = ['aclock', 'BootFrom AstroRoids.boot', 'BattleShip', 'breakout', 'calculator', 'Chess', 'clock', 'cutie', 'dali', 'dance', 'equinox', 'Fly', 'BootFrom galaxian.boot', 'Go9', 'Invaders', 'kal', 'kal60', 'kinetic4', 'Life', 'Life64', 'MasterMind', 'maze', 'mazewar', 'missile', 'MugShot', 'othello', 'pacman7', 'BootFrom Petal.Boot', 'Pinball', 'Pinball-easy', 'polygons', 'pool', 'ppong', 'rubic', 'SpaceWar', 'StarWars', 'Trek'];
-
-const ANIMATION_COMMANDS = ['12/18 1200', '@a', 'resume asmall.sv', '3+4`', 'for i to 4 (@ turn 90 go 100)`', '@ home erase`', 'for i to 120 (@ go i turn 89)`', 'to square size (:size. for i to 4 (@ go size turn 90))`', 'for j to 12 (square 80. @ turn 30)`', '"joe _ turtle`', 'joe turn 45 go 80 turn 90 go 80`', 'repeat (@ goto mx my)`', '"disp _ dispframe 16 480 8 220 string 2000`', 'show for`', 'disp clear`', 'to box : pal size (isnew?("pal _ turtle. "size _ 50. SELF draw. !SELF) %draw?(for i to 4 (pal go size turn 90)) %undraw?(pal white. SELF draw. pal black) %turn?(SELF undraw. pal turn :. SELF draw) %grow?(SELF undraw. "size _ size + :. SELF draw))`', '"joe _ box`', 'joe turn 30`', 'joe grow 20`', '"jill _ box`', 'for k to 10 (joe turn 20. jill turn 340)`', 'repeat (joe turn 11. jill turn 347)`'];
-
-const TYPED_COMMANDS = {
-  'xmsmall.json': ['resume xmsmall.boot', 'Rectangle new fromuser comp.', "ParagraphEditor understands: 'complementfrom: a to: b [super complementfrom: a to: b. super complementfrom: (a origin+2 rect: a corner+2) to: (b origin+2 rect: b corner+2)]'", "ParagraphEditor understands: 'scrollUp: n [self scrollby: n asFloat/self lineheight]'"],
-  'xmst76.json': ['resume xmsmall.boot'],
-  'diablo44-blank.json': ['resume xmsmall.boot'],
-  'st76.json': ['resume release.boot', "ParagraphEditor understands: 'scrollUp: n [self scrollby: n asFloat/self lineheight]'"],
-  'st80.json': ['resume small.boot'],
-  'st80-asprstlk.json': ['fillram;d80load alto.im'],
-  'st80-maststlk.json': [MASTSTLK_COMMAND],
-  'st80-st80src.json': ['fillram;alto80load alto.im', 'fillram;alto80load snapshot.im'],
-  'animation.json': ANIMATION_COMMANDS,
-  'music.json': ['12/18 1200', '@hh', 'resume hh.sv2'],
-  'animbkup.json': ['12/18 1300', '?'],
-  'games.json': GAMES_PACK_COMMANDS,
-  'allgames.json': GAMES_PACK_COMMANDS,
-  'gamesb.json': ['BattleShip', 'Chess', 'Fly', 'Go9', 'Invaders', 'Kinetic4', 'MasterMind', 'maze', 'MugShot', 'Pinball-easy', 'Pool', 'spacewar', 'Trek', 'Turkey', 'Z-PACMAN'],
-  'clark-games.json': ['AClock', 'Dali', 'Equinox', 'Kal', 'Kal60', 'Kinetic4', 'Maze', 'PacMan7', 'Polygons', 'Pool', 'PPong'],
-  'mesa5.json': ['Binder', 'Bravo', 'Compiler', 'Mesa', 'Neptune', 'Mesa tachy'],
-  'st76-boots.json': ['Install', 'resume calendar.boot', 'resume xmcalendar.boot', 'resume QuickSilver.boot'],
-  'alto-boots.json': ['Install', 'BootFrom Boggs.boot', 'BootFrom CRTTest.boot', 'BootFrom DMT.boot', 'BootFrom EDP.boot', 'BootFrom EtherLoad.boot', 'BootFrom FTP.boot', 'BootFrom Invaders.boot', 'BootFrom Kal.boot', 'BootFrom KeyTest.boot', 'BootFrom MadTest.boot', 'BootFrom MissileCommand.boot', 'BootFrom Neptune.boot', 'BootFrom NetExec.boot', 'BootFrom PinBall.boot', 'BootFrom Pool.boot', 'BootFrom Reversi.boot', 'BootFrom StarWars.boot', 'BootFrom Trek.boot', 'BootFrom What.boot'],
-  'netboot-games.json': ['Install', 'BootFrom AstroRoids.boot', 'BootFrom DMT-netboot.boot', 'BootFrom Galaxians.boot', 'BootFrom Invaders-netboot.boot', 'BootFrom IranWars.boot', 'BootFrom Pinball-netboot.boot', 'BootFrom Pool-netboot.boot', 'BootFrom StarTrek.boot', 'BootFrom StarWars-netboot.boot'],
-  'st80-dec80.json': ['Install', 'resume small.boot'],
-  'mesa6.json': ['Install', 'Draw', 'Neptune', 'Mesa PressOut triarithimpl triangles'],
-  'gateway.json': ['Install', 'InstallSwat', 'RunMesa Gateway'],
-  'spruce-server-trident.json': ['spruce'],
-  'ifs-trident.json': ['tfu certify 1', 'tfu erase', 'tfu directory'],
-  'trident-blank.json': ['tfu certify 1', 'tfu erase', 'tfu directory'],
-  'cable-diag.json': ['Ftp', 'Retrieve DIAG.CM', 'Quit'],
-  'spruce-print.json': ['Spruce print align.press'],
-  'orbittest.json': ['orbittest'],
-  'nonprog.json': ['CHAT', 'DRAW', 'Laurel', 'MARKUP'],
-  'gsl.json': ['CHAT', 'DRAW', 'Laurel', 'MARKUP'],
-  'bcpl.json': ['CHAT', 'DRAW', 'MARKUP', 'SCAVENGER']
-};
-
-const SHIFT_LF = '`';
-
-function shownText(command) {
-  return command.text.endsWith(SHIFT_LF) ? command.text.slice(0, -1) : command.text;
-}
-
-function testCommittedRunsGiveTheCommandsTheirHelpNames(report) {
-  const wrong = committedRuns().filter(({ file, run }) => {
-    const commands = run.commands || [];
-    const texts    = commands.map(command => command.text);
-    return JSON.stringify(texts) !== JSON.stringify(TYPED_COMMANDS[file] || []) || commands.some(command => typeof command.label !== 'string' || command.label === '' || !run.help.includes('`' + shownText(command) + '`'));
-  }).map(({ file, run }) => ({ file, commands: run.commands }));
-  report.check('runs: the committed runs whose help names the commands that start their program give them as commands, each labelled and between backticks in the help, without the backquote, Shift+LF, that ends a Smalltalk-72 line to run it, and the other runs give none', wrong.length === 0, JSON.stringify(wrong));
-}
-
-function testCommittedRunsFeatureAFew(report) {
-  const runs     = committedRuns();
-  const featured = runs.filter(({ run }) => run.featured === true).map(({ file }) => file);
-  const wrong    = runs.filter(({ run }) => run.featured !== undefined && run.featured !== true && run.featured !== false).map(({ file, run }) => ({ file, featured: run.featured }));
-  report.check('runs: some committed runs say featured true, not all, so the launcher starts on a few, and none says featured anything but true or false',
-        featured.length > 0 && featured.length < runs.length && wrong.length === 0, JSON.stringify({ featured, wrong }));
-}
-
-function testCommittedRunsNameTheirScreenshots(report) {
-  const runs    = committedRuns();
-  const unnamed = runs.filter(({ file, run }) => run.screenshot !== 'screenshots/' + file.replace(/\.json$/, '.png')).map(({ file, run }) => ({ file, screenshot: run.screenshot }));
-  report.check('runs: each committed run names its screenshot, screenshots/<run>.png under restricted/, the name Screenshot gives it', runs.length === 54 && unnamed.length === 0, JSON.stringify(unnamed));
 }
 
 async function openLauncherWithRuns(browser, origin, runs) {
@@ -3491,8 +3373,6 @@ function longChecks(browser, origin) {
 
 function independentChecks(browser, origin, long) {
   return [
-    report => testTheMusicRunIsAnAltoIAndSaysWhatToType(report),
-    report => testTheAnimationRunIsAnAltoIAndSaysWhatToType(report),
     report => testAppShowsThePackOfEachDrive(report, browser, origin),
     report => testAppGroupsItsControls(report, browser, origin),
     report => testAppFitsTheScreenInAPhoneWindow(report, browser, origin),
@@ -3519,11 +3399,6 @@ function independentChecks(browser, origin, long) {
     report => testAppTypesTheTextPastedWithTheShortcut(report, browser, origin),
     report => testAppWithNoRunBootsNothing(report, browser, origin),
     report => testAppSaysItCannotFetchTheRun(report, browser, origin),
-    report => testCommittedRunsSayWhatTheyAreAndWhatToDo(report),
-    report => testCommittedRunsNameTheirScreenshots(report),
-    report => testCommittedRunsFeatureAFew(report),
-    report => testCommittedRunsMarkTheirCommands(report),
-    report => testCommittedRunsGiveTheCommandsTheirHelpNames(report),
     report => testLauncherListsTheRuns(report, browser, origin),
     report => testLauncherListsTheRoomsBeforeTheRuns(report, browser, origin),
     report => testLauncherSaysWhatIsWrongWithARoom(report, browser, origin),
