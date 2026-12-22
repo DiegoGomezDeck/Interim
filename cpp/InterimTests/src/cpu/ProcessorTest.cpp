@@ -26,6 +26,7 @@
 #include "memory/AltoIMainMemory.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
+#include "microcode/Tasks.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 #include "system/AltoISystemType.hpp"
@@ -49,7 +50,6 @@ static const int          LOAD_T_OFFSET  = 11;
 static const int          LOAD_L_OFFSET  = 10;
 static const int          EMULATOR_START = 0;
 static const int          ORBIT_START    = 1;
-static const int          TASK_COUNT     = 16;
 static const int          KSEC_START     = 4;
 static const int          R0             = 0;
 static const unsigned int NO_OPERATION   = 0;
@@ -795,7 +795,7 @@ TEST_CASE("Processor completes a software boot by starting every task again at i
   CHECK(processor.onDeckAddress() == BOOTING);
   CHECK(processor.mpc(Task::KSEC) == ksecResume);
   processor.cycle();
-  for (int task = 0; task < TASK_COUNT; task++) {
+  for (int task = 0; task < Tasks::COUNT; task++) {
     if (task != (int) Task::EMULATOR) {
       CHECK(processor.mpc((Task) task) == task);
     }
@@ -1406,7 +1406,7 @@ TEST_CASE("Processor starts every task other than the emulator at the location w
   MicroInstructionMemoryFake memory;
   XMMainMemory               mainMemory(&NO_DEVICES);
   Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
-  for (int task = (int) Task::EMULATOR + 1; task < TASK_COUNT; task++) {
+  for (int task = (int) Task::EMULATOR + 1; task < Tasks::COUNT; task++) {
     CHECK(processor.mpc((Task) task) == task);
   }
 }

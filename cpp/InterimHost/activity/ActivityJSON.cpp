@@ -3,6 +3,7 @@
 #include "activity/TaskTitle.hpp"
 #include "cpu/MicrocodeNames.hpp"
 #include "cpu/PriorityEncoder.hpp"
+#include "microcode/Tasks.hpp"
 #include "words/Octal.hpp"
 
 
@@ -20,7 +21,7 @@ std::string ActivityJSON::of(const AltoHardwareActivity& activity, bool halted) 
 
 std::string ActivityJSON::tasks(const AltoHardwareActivity& activity) {
   std::string json;
-  for (int number = 0; number < PriorityEncoder::TASK_COUNT; number++) {
+  for (int number = 0; number < Tasks::COUNT; number++) {
     const Task task = (Task) number;
     if (activity.isShown(task)) {
       json += (json.empty() ? "" : ",") + ActivityJSON::task(activity, task);

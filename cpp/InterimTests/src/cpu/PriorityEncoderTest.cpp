@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "cpu/PriorityEncoder.hpp"
+#include "microcode/Tasks.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 #include "microcode/Task.hpp"
 
@@ -22,7 +23,7 @@ TEST_CASE("PriorityEncoder restored from a snapshot has the wakeups it was saved
   PriorityEncoder restored;
   restored.assertWakeup(Task::MRT);
   SnapshotCopy::copy(saved, &restored);
-  for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
+  for (int task = 0; task < Tasks::COUNT; task++) {
     CHECK(restored.hasWakeup((Task) task) == saved.hasWakeup((Task) task));
   }
   CHECK(restored.hasWakeup(Task::DWT));

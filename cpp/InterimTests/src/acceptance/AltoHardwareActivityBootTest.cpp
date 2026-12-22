@@ -12,6 +12,7 @@
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "microcode/Task.hpp"
+#include "microcode/Tasks.hpp"
 #include "system/Alto.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystem.hpp"
@@ -39,7 +40,7 @@ TEST_CASE("AltoHardwareActivity booting xmsmall.dsk: every frame's task cycles a
     activity.startFrame();
     alto.run(FIELD_CYCLES);
     int cycles = 0;
-    for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
+    for (int task = 0; task < Tasks::COUNT; task++) {
       cycles += activity.taskCycles((Task) task);
     }
     added   = added && cycles == FIELD_CYCLES;

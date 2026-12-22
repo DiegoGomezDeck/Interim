@@ -2,16 +2,14 @@
 #define PriorityEncoder_hpp
 
 #include "microcode/Task.hpp"
+#include "microcode/Tasks.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 
 
 class PriorityEncoder {
-public:
-  static const int TASK_COUNT = 16;
-
 private:
-  bool _wakeup[TASK_COUNT];
+  bool _wakeup[Tasks::COUNT];
 
 public:
   PriorityEncoder();

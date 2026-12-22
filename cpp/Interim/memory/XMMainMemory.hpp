@@ -7,6 +7,7 @@
 #include "memory/MemoryErrorLogic.hpp"
 #include "memory/PARTWakeup.hpp"
 #include "microcode/Task.hpp"
+#include "microcode/Tasks.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 
@@ -15,7 +16,6 @@ class XMMainMemory : public MainMemory {
 private:
   static const int            FIRST_IO_ADDRESS   = 0177000;
   static const int            BANK_WORDS         = 0200000;
-  static const int            TASKS              = 16;
   static const int            FIRST_BANK_ADDRESS = 0177740;
   static const unsigned short BANK_FILL          = 0177760;
   static const int            NORMAL_BANK_SHIFT  = 2;
@@ -27,7 +27,7 @@ private:
   IOArea* const    _ioArea;
   MemoryBoards     _boards;
   MemoryErrorLogic _errorLogic;
-  unsigned short   _bankRegisters[TASKS];
+  unsigned short   _bankRegisters[Tasks::COUNT];
 
   static bool isIOArea(int address);
 

@@ -1,6 +1,7 @@
 #include "SRegisterFunctions.hpp"
 
 #include "cpu/Bus.hpp"
+#include "microcode/Tasks.hpp"
 #include "words/Word16.hpp"
 
 
@@ -27,22 +28,22 @@ void SRegisterFunctions::selectBank(Task task, unsigned short bus) {
 }
 
 void SRegisterFunctions::reset() {
-  for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
+  for (int task = 0; task < Tasks::COUNT; task++) {
     _banks[task] = 0;
   }
 }
 
 void SRegisterFunctions::saveTo(SnapshotWriter* writer) const {
   writer->openBlock("banks");
-  for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
+  for (int task = 0; task < Tasks::COUNT; task++) {
     writer->appendWord(Word16::fromInt(_banks[task]));
   }
   writer->closeBlock();
 }
 
 void SRegisterFunctions::restoreFrom(SnapshotReader* reader) {
-  reader->openBlock("banks", PriorityEncoder::TASK_COUNT);
-  for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
+  reader->openBlock("banks", Tasks::COUNT);
+  for (int task = 0; task < Tasks::COUNT; task++) {
     _banks[task] = reader->nextWord(Word16::fromInt(_banks[task]));
   }
   reader->closeBlock();

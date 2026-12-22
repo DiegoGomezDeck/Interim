@@ -16,7 +16,7 @@ bool XMMainMemory::isIOArea(int address) {
 }
 
 bool XMMainMemory::isBankRegister(int address) {
-  return address >= FIRST_BANK_ADDRESS && address < FIRST_BANK_ADDRESS + TASKS;
+  return address >= FIRST_BANK_ADDRESS && address < FIRST_BANK_ADDRESS + Tasks::COUNT;
 }
 
 int XMMainMemory::bank(Task task, bool extended) const {
@@ -81,7 +81,7 @@ void XMMainMemory::store(int location, unsigned short word) {
 }
 
 void XMMainMemory::clearBankRegisters() {
-  for (int task = 0; task < TASKS; task++) {
+  for (int task = 0; task < Tasks::COUNT; task++) {
     _bankRegisters[task] = 0;
   }
 }
@@ -117,7 +117,7 @@ void XMMainMemory::saveTo(SnapshotWriter* writer) const {
   _boards.saveTo(writer);
   writer->closeSection();
   writer->openBlock("bankRegisters");
-  for (int task = 0; task < TASKS; task++) {
+  for (int task = 0; task < Tasks::COUNT; task++) {
     writer->appendWord(_bankRegisters[task]);
   }
   writer->closeBlock();
@@ -130,8 +130,8 @@ void XMMainMemory::restoreFrom(SnapshotReader* reader) {
   reader->openSection("boards");
   _boards.restoreFrom(reader);
   reader->closeSection();
-  reader->openBlock("bankRegisters", TASKS);
-  for (int task = 0; task < TASKS; task++) {
+  reader->openBlock("bankRegisters", Tasks::COUNT);
+  for (int task = 0; task < Tasks::COUNT; task++) {
     _bankRegisters[task] = reader->nextWord(_bankRegisters[task]);
   }
   reader->closeBlock();

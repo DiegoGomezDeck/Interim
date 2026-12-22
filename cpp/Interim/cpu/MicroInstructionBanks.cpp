@@ -1,5 +1,6 @@
 #include "MicroInstructionBanks.hpp"
 
+#include "microcode/Tasks.hpp"
 #include "words/Word16.hpp"
 
 
@@ -40,7 +41,7 @@ void MicroInstructionBanks::switchMode(Task task, int next) {
 }
 
 void MicroInstructionBanks::reset() {
-  for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
+  for (int task = 0; task < Tasks::COUNT; task++) {
     _banks[task] = (_resetModeRegister & (1 << task)) != 0 ? MicroInstructionBank::ROM0 : MicroInstructionBank::RAM0;
   }
   _resetModeRegister = Word16::ALL_ONES;
@@ -48,7 +49,7 @@ void MicroInstructionBanks::reset() {
 
 void MicroInstructionBanks::saveTo(SnapshotWriter* writer) const {
   writer->openBlock("banks");
-  for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
+  for (int task = 0; task < Tasks::COUNT; task++) {
     writer->appendWord(Word16::fromInt((int) _banks[task]));
   }
   writer->closeBlock();
@@ -56,8 +57,8 @@ void MicroInstructionBanks::saveTo(SnapshotWriter* writer) const {
 }
 
 void MicroInstructionBanks::restoreFrom(SnapshotReader* reader) {
-  reader->openBlock("banks", PriorityEncoder::TASK_COUNT);
-  for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
+  reader->openBlock("banks", Tasks::COUNT);
+  for (int task = 0; task < Tasks::COUNT; task++) {
     const int bank = reader->nextWord(Word16::fromInt((int) _banks[task]));
     _banks[task]   = (MicroInstructionBank) bank;
   }

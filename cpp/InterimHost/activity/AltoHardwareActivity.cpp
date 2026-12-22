@@ -3,6 +3,7 @@
 #include "activity/TaskTitle.hpp"
 #include "cpu/MicrocodeNames.hpp"
 #include "cpu/PriorityEncoder.hpp"
+#include "microcode/Tasks.hpp"
 
 
 AltoHardwareActivity::AltoHardwareActivity(AltoHardware* alto) :
@@ -36,7 +37,7 @@ AltoHardwareActivity::~AltoHardwareActivity() {
 }
 
 void AltoHardwareActivity::countEveryTaskButTheEmulator() {
-  for (int number = (int) Task::EMULATOR + 1; number < PriorityEncoder::TASK_COUNT; number++) {
+  for (int number = (int) Task::EMULATOR + 1; number < Tasks::COUNT; number++) {
     count((Task) number);
   }
 }

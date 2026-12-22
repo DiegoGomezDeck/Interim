@@ -7,6 +7,7 @@
 #include "cpu/PriorityEncoder.hpp"
 #include "cpu/Registers.hpp"
 #include "microcode/Task.hpp"
+#include "microcode/Tasks.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 
@@ -16,7 +17,7 @@ private:
   static const int LREG = 0;
 
   const ControlMemoryConfiguration* const _configuration;
-  int                                     _banks[PriorityEncoder::TASK_COUNT];
+  int                                     _banks[Tasks::COUNT];
 
 public:
   static const BusSource READ_SLOCATION = BusSource::TASK_SPECIFIC_3;

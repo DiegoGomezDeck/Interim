@@ -5,6 +5,7 @@
 #include "cpu/MicrocodeNames.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "disk/DiskUnit.hpp"
+#include "microcode/Tasks.hpp"
 #include "words/Octal.hpp"
 
 
@@ -54,7 +55,7 @@ InfoLine ActivityText::pcs(const AltoHardwareActivity& activity) {
 
 std::vector<std::string> ActivityText::tasks(const AltoHardwareActivity& activity) {
   std::vector<std::string> shown;
-  for (int number = 0; number < PriorityEncoder::TASK_COUNT; number++) {
+  for (int number = 0; number < Tasks::COUNT; number++) {
     const Task task = (Task) number;
     if (activity.isShown(task)) {
       shown.push_back(name(task) + " " + grouped(activity.taskCycles(task), CYCLES_DIGITS));

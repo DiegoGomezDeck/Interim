@@ -8,6 +8,7 @@
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "microcode/Task.hpp"
+#include "microcode/Tasks.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 
@@ -17,7 +18,7 @@ private:
   const MicroInstructionMemory* const     _rom0;
   const ControlRAM* const                 _ram;
   const ControlMemoryConfiguration* const _configuration;
-  MicroInstructionBank                    _banks[PriorityEncoder::TASK_COUNT];
+  MicroInstructionBank                    _banks[Tasks::COUNT];
   unsigned short                          _resetModeRegister;
 
 public:

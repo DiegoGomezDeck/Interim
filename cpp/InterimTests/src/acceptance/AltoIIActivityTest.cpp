@@ -17,6 +17,7 @@
 #include "files/ROMFolderPROMs.hpp"
 #include "hashing/FNV1a.hpp"
 #include "microcode/Task.hpp"
+#include "microcode/Tasks.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
 #include "system/Alto.hpp"
@@ -36,7 +37,7 @@ static const bool WITHOUT_XMSMALL = !AltoIIPROMs::present() || !AltoIIDisks::pre
 
 static std::vector<CountingTaskSpecificFunctions*> countEveryTask(AltoHardware& alto, TaskActivity* activity) {
   std::vector<CountingTaskSpecificFunctions*> counting;
-  for (int number = 0; number < PriorityEncoder::TASK_COUNT; number++) {
+  for (int number = 0; number < Tasks::COUNT; number++) {
     const Task task = (Task) number;
     counting.push_back(new CountingTaskSpecificFunctions(alto.taskSpecificFunctions(task), task, activity));
     alto.connect(task, counting.back());

@@ -2,6 +2,7 @@
 
 #include "cpu/NovaInstruction.hpp"
 #include "cpu/UnemulatedFunctionRefusal.hpp"
+#include "microcode/Tasks.hpp"
 #include "words/Word16.hpp"
 
 
@@ -34,7 +35,7 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _halted(false),
   _haltReason()
 {
-  for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
+  for (int task = 0; task < Tasks::COUNT; task++) {
     _taskSpecificFunctions[task] = &_noDeviceFunctions;
     _ramRelated[task]            = false;
   }
@@ -259,7 +260,7 @@ bool Processor::holdsReset() {
 }
 
 void Processor::startTasksAtTheirNumbers() {
-  for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
+  for (int task = 0; task < Tasks::COUNT; task++) {
     _mpc[task] = task;
   }
 }
@@ -434,7 +435,7 @@ void Processor::saveTo(SnapshotWriter* writer) const {
   _priorityEncoder.saveTo(writer);
   writer->closeSection();
   writer->openBlock("MPC");
-  for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
+  for (int task = 0; task < Tasks::COUNT; task++) {
     writer->appendWord(Word16::fromInt(_mpc[task]));
   }
   writer->closeBlock();
@@ -472,8 +473,8 @@ void Processor::restoreFrom(SnapshotReader* reader) {
   reader->openSection("priority encoder");
   _priorityEncoder.restoreFrom(reader);
   reader->closeSection();
-  reader->openBlock("MPC", PriorityEncoder::TASK_COUNT);
-  for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
+  reader->openBlock("MPC", Tasks::COUNT);
+  for (int task = 0; task < Tasks::COUNT; task++) {
     _mpc[task] = reader->nextWord(Word16::fromInt(_mpc[task]));
   }
   reader->closeBlock();

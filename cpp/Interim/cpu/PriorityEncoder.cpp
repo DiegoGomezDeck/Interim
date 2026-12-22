@@ -1,10 +1,12 @@
 #include "PriorityEncoder.hpp"
 
+#include "microcode/Tasks.hpp"
+
 #include <stdexcept>
 
 
 PriorityEncoder::PriorityEncoder() {
-  for (int task = 0; task < TASK_COUNT; task++) {
+  for (int task = 0; task < Tasks::COUNT; task++) {
     _wakeup[task] = false;
   }
   _wakeup[(int) Task::EMULATOR] = true;
@@ -26,7 +28,7 @@ bool PriorityEncoder::hasWakeup(Task task) const {
 }
 
 Task PriorityEncoder::highestPriorityTask() const {
-  int task = TASK_COUNT - 1;
+  int task = Tasks::COUNT - 1;
   while (!_wakeup[task]) {
     task--;
   }
@@ -35,15 +37,15 @@ Task PriorityEncoder::highestPriorityTask() const {
 
 void PriorityEncoder::saveTo(SnapshotWriter* writer) const {
   writer->openBlock("wakeup");
-  for (int task = 0; task < TASK_COUNT; task++) {
+  for (int task = 0; task < Tasks::COUNT; task++) {
     writer->appendBool(_wakeup[task]);
   }
   writer->closeBlock();
 }
 
 void PriorityEncoder::restoreFrom(SnapshotReader* reader) {
-  reader->openBlock("wakeup", TASK_COUNT);
-  for (int task = 0; task < TASK_COUNT; task++) {
+  reader->openBlock("wakeup", Tasks::COUNT);
+  for (int task = 0; task < Tasks::COUNT; task++) {
     _wakeup[task] = reader->nextBool(_wakeup[task]);
   }
   reader->closeBlock();

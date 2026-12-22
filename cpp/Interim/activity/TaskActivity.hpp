@@ -3,11 +3,12 @@
 
 #include "cpu/PriorityEncoder.hpp"
 #include "microcode/Task.hpp"
+#include "microcode/Tasks.hpp"
 
 
 class TaskActivity {
 private:
-  int _cycles[PriorityEncoder::TASK_COUNT];
+  int _cycles[Tasks::COUNT];
 
 public:
   TaskActivity();

@@ -33,6 +33,7 @@
 #include "memory/MainMemory.hpp"
 #include "memory/MemoryInterface.hpp"
 #include "microcode/Task.hpp"
+#include "microcode/Tasks.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 
@@ -42,7 +43,7 @@
 class Processor {
 private:
   static const BusSource FIRST_MASKED_SOURCE = BusSource::TASK_SPECIFIC_4;
-  static const int       RESET_CYCLES        = PriorityEncoder::TASK_COUNT;
+  static const int       RESET_CYCLES        = Tasks::COUNT;
 
   ControlRAM                          _controlRAM;
   MicroInstructionBanks               _microInstructionBanks;
@@ -55,14 +56,14 @@ private:
   const AddressModifier               _addressModifier;
   EmulatorFunctions                   _emulatorFunctions;
   NoDeviceFunctions                   _noDeviceFunctions;
-  TaskSpecificFunctions*              _taskSpecificFunctions[PriorityEncoder::TASK_COUNT];
-  bool                                _ramRelated[PriorityEncoder::TASK_COUNT];
+  TaskSpecificFunctions*              _taskSpecificFunctions[Tasks::COUNT];
+  bool                                _ramRelated[Tasks::COUNT];
   MainMemory* const                   _mainMemory;
   const SystemType* const             _systemType;
   MemoryInterface* const              _memoryInterface;
   Registers                           _registers;
   const MicroInstruction*             _onDeck;
-  int                                 _mpc[PriorityEncoder::TASK_COUNT];
+  int                                 _mpc[Tasks::COUNT];
   PriorityEncoder                     _priorityEncoder;
   Task                                _currentTask;
   Task                                _onDeckTask;
