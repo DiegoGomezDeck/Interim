@@ -9,6 +9,7 @@
 #include "MusicChecks.hpp"
 #include "ParallelChecks.hpp"
 #include "ProgramChecks.hpp"
+#include "RoomChecks.hpp"
 #include "RunChecks.hpp"
 #include "RunFileChecks.hpp"
 #include "SmalltalkChecks.hpp"
@@ -64,6 +65,7 @@ int main(int argc, char** argv) {
   const MusicChecks     music(tests);
   const SpruceChecks    spruce(tests);
   const CableChecks     cable(tests);
+  const RoomChecks      rooms(tests);
   CheckList             longOnes;
   CheckList             independent;
   smalltalk.addTo(longOnes);
@@ -82,6 +84,7 @@ int main(int argc, char** argv) {
   runs.addTo(independent);
   computer.addTheBootsTo(independent);
   independent.take(std::move(longOnes));
+  rooms.addTo(independent);
   std::mutex                  writing;
   const ParallelChecks::Write write = [&writing](const std::string& line) {
     std::lock_guard<std::mutex> lock(writing);

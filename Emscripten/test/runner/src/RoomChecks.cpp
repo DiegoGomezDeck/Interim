@@ -1,0 +1,240 @@
+#include "RoomChecks.hpp"
+
+#include "AltoKeyboard.hpp"
+#include "Route.hpp"
+
+#include <algorithm>
+
+
+const std::string RoomChecks::RECORD_MOUSE_UPS_AFTER_THE_PAGE    = R"js(() => {
+  window.interimMouseUps = 0;
+  window.addEventListener('mouseup', () => { window.interimMouseUps += 1; }, true);
+})js";
+const std::string RoomChecks::PRESS_AND_RELEASE_IN_THE_MIDDLE_OF = R"js(id => {
+  const canvas = document.getElementById(id);
+  const box    = canvas.getBoundingClientRect();
+  const where  = { bubbles: true, cancelable: true, button: 0, clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 };
+  canvas.dispatchEvent(new MouseEvent('mousedown', where));
+  canvas.dispatchEvent(new MouseEvent('mouseup', where));
+  canvas.dispatchEvent(new MouseEvent('click', where));
+  return { focused: Module.roomFocused(), locks: window.interimPointerLockRequests.slice(), mouseUps: window.interimMouseUps };
+})js";
+const std::string RoomChecks::BLACK_POINTS_OF                    = R"js(([id, top, bottom]) => {
+  const data = document.getElementById(id).getContext('2d').getImageData(0, top, 606, bottom - top).data;
+  let black = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    black += data[i] === 0 ? 1 : 0;
+  }
+  return black;
+})js";
+const std::string RoomChecks::NO_SUCH_RUN_ROOM                   = R"json({"name":"Nowhere","machines":[{"run":"xmsmall","label":"Here"},{"run":"nope","label":"Nowhere"}]})json";
+const std::string RoomChecks::SCREEN_CORNERS                     = "() => Array.from(new Set(Array.from(document.querySelectorAll('canvas')).map(canvas => getComputedStyle(canvas).borderRadius)))";
+
+RoomChecks::RoomChecks(const BrowserTests& tests) :
+  _tests(tests),
+  _resources(tests.build().resources())
+{
+}
+
+void RoomChecks::addTo(CheckList& checks) const {
+  checks.add([this](Report& report) { testRoomPageStartsEveryAltoOfTheRoomInTheOverview(report); });
+  checks.add([this](Report& report) { testRoomPageFocusesTheAltoClickedAndGoesBackToTheOverview(report); });
+  checks.add([this](Report& report) { testRoomPageFocusingClickOnlyFocuses(report); });
+  checks.add([this](Report& report) { testRoomPageFetchesTheTridentPacksThatAreNotBlank(report); });
+  checks.add([this](Report& report) { testRoomPageSaysWhatIsWrongWithTheRoom(report); });
+  checks.add([this](Report& report) { testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(report); });
+  checks.add([this](Report& report) { testRoomPageTypesOnTheFocusedAlto(report); });
+  checks.add([this](Report& report) { testRoomPageRunsTheAltosOnItsCableInOneWorker(report); });
+}
+
+JSON RoomChecks::focusOf(const Room& room) {
+  return room.page().evaluate("() => ({ focused: Module.roomFocused(), overviewButton: document.getElementById('roomOverview').disabled })");
+}
+
+void RoomChecks::testRoomPageStartsEveryAltoOfTheRoomInTheOverview(Report& report) const {
+  if (Room::skipsWithoutItsResources(report, _resources, "the music-xmsmall room starts its Alto I and its Alto II XM")) {
+    return;
+  }
+  const Room room(_tests);
+  const JSON status = room.statusOnceSettled();
+  const JSON name   = room.page().evaluate("() => document.getElementById('roomName') === null ? null : document.getElementById('roomName').textContent");
+  JSON       shown  = JSON::object({ { "name", name } });
+  shown.set("status", status);
+  report.check("room: room.html?room=rooms/music-xmsmall.json shows the room's name and starts it", name == JSON("Alto I Music and Alto II Smalltalk-76 (music-xmsmall)") && status == JSON("Running."), shown.stringify());
+  std::vector<std::string> fetched;
+  for (const std::string& request : room.page().requests()) {
+    if (request.find("/ROM/") != std::string::npos || App::endsWith(request, ".dsk")) {
+      fetched.push_back(request);
+    }
+  }
+  const std::vector<std::string> wanted  = { "/ROM/AltoI/00_23.BIN", "/ROM/AltoII/U55", "/Disks/music.dsk", "/Disks/xmsmall.dsk" };
+  const bool                     allThem = std::all_of(wanted.begin(), wanted.end(), [&fetched](const std::string& wantedFile) {
+    return std::any_of(fetched.begin(), fetched.end(), [&wantedFile](const std::string& request) { return App::endsWith(request, wantedFile); });
+  });
+  report.check("room: the page fetches the PROMs of each kind of Alto of the room, the Alto I's and the Alto II's, and the packs of each machine's run", allThem, BrowserTests::json(fetched));
+  const JSON boxes      = room.screenBoxes();
+  const bool sideBySide = boxes.size() == 2 && boxes[0]["size"] == JSON("606x808") && boxes[1]["size"] == JSON("606x808") && boxes[0]["width"] == boxes[1]["width"] && boxes[0]["height"] == boxes[1]["height"] &&
+                          boxes[0]["y"] == boxes[1]["y"] && boxes[1]["x"].asNumber() > boxes[0]["x"].asNumber() + boxes[0]["width"].asNumber() && boxes[0]["width"].asNumber() > 300;
+  report.check("room: the page shows one canvas of the Alto screen for each Alto of the room, both as big, side by side, in the overview of a 1280 by 800 window", sideBySide, boxes.stringify());
+  const JSON before = room.cycles();
+  room.page().waitForTimeout(Room::RUNNING_MILLIS);
+  const JSON after  = room.cycles();
+  const JSON halts  = room.page().evaluate("() => window.interimHalts");
+  JSON       ran    = JSON::object({ { "before", before } });
+  ran.set("after", after);
+  ran.set("halts", halts);
+  report.check("room: both Altos run, their cycles growing, and neither halts", after[0].asNumber() > before[0].asNumber() && after[1].asNumber() > before[1].asNumber() && halts.size() == 0, ran.stringify());
+  const JSON corners = room.page().evaluate(SCREEN_CORNERS);
+  report.check("room: shows the screens of the Altos with square corners", corners.stringify() == R"json(["0px"])json", corners.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageFocusesTheAltoClickedAndGoesBackToTheOverview(Report& report) const {
+  if (Room::skipsWithoutItsResources(report, _resources, "a click on an Alto of the overview focuses it")) {
+    return;
+  }
+  const Room room(_tests, Room::MUSIC_XMSMALL_ROOM, {}, { { App::RECORD_POINTER_LOCK_REQUESTS, JSON() } });
+  room.statusOnceSettled();
+  const JSON overview = focusOf(room);
+  report.check("room: the page starts in the overview, no Alto focused, its Overview button disabled", overview["focused"] == JSON(-1) && overview["overviewButton"] == JSON(true), overview.stringify());
+  room.clickTheMiddleOf(room.screenBoxes()[1]);
+  const JSON boxes   = room.screenBoxes();
+  JSON       focused = focusOf(room);
+  focused.set("locks", room.page().evaluate("() => window.interimPointerLockRequests"));
+  const bool bigAndThumbnail = boxes.size() == 2 && boxes[1]["height"].asNumber() > 2 * boxes[0]["height"].asNumber() && boxes[0]["x"].asNumber() > boxes[1]["x"].asNumber() + boxes[1]["width"].asNumber();
+  JSON       shown           = JSON::object({ { "focused", focused } });
+  shown.set("boxes", boxes);
+  report.check("room: a click on the second Alto of the overview focuses it: it is shown big, the first as a thumbnail in the strip on its right, and the Overview button is enabled; the click does not lock the pointer",
+               focused["focused"] == JSON(1) && focused["overviewButton"] == JSON(false) && bigAndThumbnail && focused["locks"].size() == 0, shown.stringify());
+  room.page().waitedForFunction("pattern => new RegExp(pattern).test(document.getElementById('roomSpeed').textContent)", App::SPEED_TEXT, App::SPEED_TIMEOUT_MILLIS);
+  const bool speedShown = room.page().evaluate("pattern => new RegExp(pattern).test(document.getElementById('roomSpeed').textContent)", App::SPEED_TEXT).asBoolean();
+  report.check("room: the page shows the speed of the focused Alto", speedShown, JSON(room.page().textContent("#roomSpeed")).stringify());
+  room.clickTheMiddleOf(boxes[1]);
+  const JSON locks = room.page().evaluate("() => window.interimPointerLockRequests");
+  report.check("room: a click on the focused Alto locks the pointer to its screen, as alto.html does, so the Alto takes the mouse", locks.stringify() == R"(["altoScreen1"])", locks.stringify());
+  room.clickTheMiddleOf(boxes[0]);
+  const JSON moved = room.page().evaluate("() => Module.roomFocused()");
+  report.check("room: a click on the thumbnail of the other Alto moves the focus to it", moved == JSON(0), moved.stringify());
+  room.page().click("#roomOverview");
+  JSON back = JSON::object({ { "focused", room.page().evaluate("() => Module.roomFocused()") } });
+  back.set("boxes", room.screenBoxes());
+  back.set("speed", room.page().textContent("#roomSpeed"));
+  report.check("room: the Overview button goes back to the overview: no Alto focused, both screens as big again, no speed shown",
+               back["focused"] == JSON(-1) && back["boxes"][0]["width"] == back["boxes"][1]["width"] && back["boxes"][0]["height"] == back["boxes"][1]["height"] && back["speed"] == JSON(""), back.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageFocusingClickOnlyFocuses(Report& report) const {
+  if (Room::skipsWithoutItsResources(report, _resources, "the click that focuses an Alto only focuses it")) {
+    return;
+  }
+  const Room room(_tests, Room::MUSIC_XMSMALL_ROOM, {}, { { App::RECORD_POINTER_LOCK_REQUESTS, JSON() } });
+  room.statusOnceSettled();
+  room.page().evaluate(RECORD_MOUSE_UPS_AFTER_THE_PAGE);
+  const JSON focusing = room.page().evaluate(PRESS_AND_RELEASE_IN_THE_MIDDLE_OF, "altoScreen1");
+  report.check("room: the click that focuses an Alto only focuses it, even when its click lands on the focused screen: no pointer lock, and its release does not reach the Alto",
+               focusing["focused"] == JSON(1) && focusing["locks"].size() == 0 && focusing["mouseUps"] == JSON(0), focusing.stringify());
+  const JSON locking = room.page().evaluate(PRESS_AND_RELEASE_IN_THE_MIDDLE_OF, "altoScreen1");
+  report.check("room: the next click on the focused Alto locks the pointer to its screen, and its release reaches the Alto",
+               locking["focused"] == JSON(1) && locking["locks"].stringify() == R"(["altoScreen1"])" && locking["mouseUps"] == JSON(1), locking.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageFetchesTheTridentPacksThatAreNotBlank(Report& report) const {
+  if (!_resources.bootXMSMALL()) {
+    report.log("SKIP room: fetches the Trident packs of a run that are not blank (no PROMs or xmsmall.dsk in " + _resources.folder() + "/restricted/contralto2)");
+    return;
+  }
+  const JSON               tridentRoom = JSON::parse(R"json({"name":"Trident room","machines":[{"run":"trident","label":"Trident"}]})json");
+  const JSON               tridentRun  = JSON::parse(R"json({"name":"Trident","drive0":null,"trident0":"blank T-80","trident1":"disks/trident/test.dsk80"})json");
+  const Room               room(_tests, "?room=rooms/trident.json", { { "**/rooms/trident.json", App::servedRun(tridentRoom) }, { "**/runs/trident.json", App::servedRun(tridentRun) }, { "**/restricted/disks/trident/test.dsk80.gz", App::servedT80Image() } });
+  const JSON               status      = room.statusOnceSettled();
+  std::vector<std::string> packs;
+  for (const std::string& request : room.page().requests()) {
+    if (request.find("trident") != std::string::npos && !App::endsWith(request, ".json")) {
+      packs.push_back(request);
+    }
+  }
+  JSON got = JSON::object({ { "status", status } });
+  got.set("packs", JSON::parse(BrowserTests::json(packs)));
+  report.check("room: a room starts a run with Trident drives with the compressed image it fetches of each pack that is not blank", status == JSON("Running.") && BrowserTests::json(packs) == R"(["/app/restricted/disks/trident/test.dsk80.gz"])", got.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageSaysWhatIsWrongWithTheRoom(Report& report) const {
+  const Room room(_tests, "?room=rooms/nowhere.json", App::withoutPROMs({ { "**/rooms/nowhere.json", Route::fulfill(200, "application/json", NO_SUCH_RUN_ROOM) } }));
+  const JSON status = room.statusOnceSettled();
+  report.check("room: the page says why it cannot start a room that names a run with no run file, as Room refuses it",
+               !status.isNull() && status.asString().rfind("Not started: cannot fetch the run runs/nope.json", 0) == 0, status.stringify());
+  const Room unreadable(_tests, "?room=rooms/broken.json", { { "**/rooms/broken.json", Route::fulfill(200, "application/json", R"json({"name": "Broken", "machines": []})json") } });
+  const JSON said = unreadable.statusOnceSettled();
+  report.check("room: the page says what RoomJSON refuses in a room file", !said.isNull() && said.asString().rfind("Not started: ", 0) == 0 && said.asString().find("rooms/broken.json") != std::string::npos, said.stringify());
+  const Room none(_tests, "");
+  const JSON noRoom = none.statusOnceSettled();
+  report.check("room: the page with no room says so", noRoom == JSON("No room: choose one in Runs…."), noRoom.stringify());
+  std::vector<std::string> errors = room.page().errors();
+  for (const Room* other : { &unreadable, &none }) {
+    const std::vector<std::string> more = other->page().errors();
+    errors.insert(errors.end(), more.begin(), more.end());
+  }
+  report.check("room: no page errors", errors.empty(), BrowserTests::json(errors));
+}
+
+void RoomChecks::testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(Report& report) const {
+  if (Room::skipsWithoutItsResources(report, _resources, "each Alto of the music-xmsmall room runs in a Web Worker of its own")) {
+    return;
+  }
+  const Room                     room(_tests);
+  const JSON                     status  = room.statusOnceSettled();
+  const std::vector<std::string> workers = room.page().workers();
+  const bool                     inRoom  = std::all_of(workers.begin(), workers.end(), [](const std::string& worker) { return App::endsWith(worker, "/room-worker.js"); });
+  JSON                           shown   = JSON::object({ { "status", status } });
+  shown.set("workers", JSON::parse(BrowserTests::json(workers)));
+  report.check("room: the page runs each Alto of a room with no cable in a Web Worker of its own, two for music-xmsmall, and starts them", status == JSON("Running.") && workers.size() == 2 && inRoom, shown.stringify());
+  const JSON before = room.cycles();
+  room.page().waitForTimeout(Room::RUNNING_MILLIS);
+  const JSON after  = room.cycles();
+  const JSON drawn  = room.page().evaluate("() => Array.from(document.querySelectorAll('#roomScreens canvas')).map(canvas => !canvas.classList.contains('splash'))");
+  const bool all    = std::all_of(drawn.items().begin(), drawn.items().end(), [](const JSON& one) { return one.asBoolean(); });
+  JSON       ran    = JSON::object({ { "before", before } });
+  ran.set("after", after);
+  ran.set("drawn", drawn);
+  report.check("room: the page draws the frames its Workers send on each Alto's canvas, and counts the cycles they run", after[0].asNumber() > before[0].asNumber() && after[1].asNumber() > before[1].asNumber() && all, ran.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageTypesOnTheFocusedAlto(Report& report) const {
+  if (Room::skipsWithoutItsResources(report, _resources, "a ? typed on the focused Alto reaches it")) {
+    return;
+  }
+  const Room room(_tests);
+  room.statusOnceSettled();
+  room.page().waitedForFunction("cycles => Module.roomCycles(1) > cycles || window.interimHalts.length > 0", JSON(App::EXECUTIVE_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
+  room.clickTheMiddleOf(room.screenBoxes()[1]);
+  const JSON rows   = JSON::array({ "altoScreen1", App::ABOVE_PROMPT.top, App::ABOVE_PROMPT.bottom });
+  const JSON before = room.page().evaluate(BLACK_POINTS_OF, rows);
+  AltoKeyboard(room.page()).typeShifted("Slash");
+  room.page().waitForTimeout(App::ANSWER_MILLIS);
+  const JSON after = room.page().evaluate(BLACK_POINTS_OF, rows);
+  JSON       shown = JSON::object({ { "before", before } });
+  shown.set("after", after);
+  report.check("room: a ? typed on the focused Alto II of the room reaches its Executive, which answers on its screen", before == JSON(0) && after.asNumber() > 0, shown.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageRunsTheAltosOnItsCableInOneWorker(Report& report) const {
+  if (!Room::hasItsRuns(_tests.build(), "two-stations.json")) {
+    report.log("SKIP room: the Altos on the cable of the two-stations room run in one Worker in turns of one cycle (no PROMs or diag.dsk in " + _resources.folder() + "/restricted)");
+    return;
+  }
+  const Room                     room(_tests, Room::TWO_STATIONS_ROOM);
+  const JSON                     status  = room.statusOnceSettled();
+  const std::vector<std::string> workers = room.page().workers();
+  const JSON                     before  = room.cycles();
+  const bool                     inStep  = room.page().waitedForFunction("cycles => Module.roomCycles(0) > cycles && Module.roomCycles(0) === Module.roomCycles(1)", before[0], App::STATUS_TIMEOUT_MILLIS);
+  const JSON                     after   = room.cycles();
+  const JSON                     shown   = JSON::object({ { "status", status }, { "workers", JSON::parse(BrowserTests::json(workers)) }, { "before", before }, { "after", after }, { "inStep", inStep } });
+  report.check("room: the page runs the two Altos on the cable of the two-stations room in one Web Worker, their lane, which steps them in turns of one cycle: the Worker posts the same cycles for both",
+               status == JSON("Running.") && workers.size() == 1 && inStep && after[0].asNumber() > before[0].asNumber(), shown.stringify());
+  room.checkNoPageErrors(report);
+}
