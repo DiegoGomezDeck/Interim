@@ -17,6 +17,7 @@ installRecordingCommand() {
    cat > "${FAKES}/bin/${name}" <<SCRIPT
 #!/bin/bash
 echo "${name} \$*" >> "${RECORDED_COMMANDS}"
+[ "${name} \$*" != "\${FAILING_COMMAND:-}" ]
 SCRIPT
    chmod +x "${FAKES}/bin/${name}"
 }
@@ -124,6 +125,18 @@ assertRecorded "make -C ${ROOT}/Emscripten -j$(getconf _NPROCESSORS_ONLN) MODE=r
 make -C ${ROOT}/Emscripten/test/runner -j$(getconf _NPROCESSORS_ONLN) BUILD_DIR=${FAKE_RUNNER} all unit-test
 interim-browser-tests ${ROOT}/build/InterimEmscripten/release" \
    "testWasm without a CONTAINER_RUNTIME builds with the local em++, builds the native browser tests and their unit tests with the local clang++ and runs them, every browser check among them, and runs no node"
+
+testWasmUnderOr() {
+   local status=0
+   testWasm "$@" || status=$?
+   return "${status}"
+}
+
+FAILING_BUILD="make -C ${ROOT}/Emscripten -j$(getconf _NPROCESSORS_ONLN) MODE=release tests"
+FAILING_COMMAND="${FAILING_BUILD}" CONTAINER_RUNTIME= BROWSER_TESTS_BUILD="${FAKE_RUNNER}" runTask testWasmUnderOr
+assertRecorded "${FAILING_BUILD}
+exit 1" \
+   "testWasm fails and runs no browser test of an earlier build when the wasm build fails, also called where bash ignores set -e"
 
 CONTAINER_RUNTIME= runTask runBrowserTests debug
 assertRecordedLine 1 "make -C ${ROOT}/Emscripten/test/runner -j$(getconf _NPROCESSORS_ONLN) BUILD_DIR=${ROOT}/build/InterimBrowserTests/$(uname -s)-$(uname -m) all unit-test" \

@@ -86,6 +86,7 @@ cp "${SANDBOX}/InterimTests" "${SANDBOX}/repo/build/InterimTests/native-debug/In
 cat > "${SANDBOX}/bin/make" <<SCRIPT
 #!/bin/bash
 echo "\$*" > "${SANDBOX}/make"
+exit "\${MAKE_STATUS:-0}"
 SCRIPT
 chmod +x "${SANDBOX}/bin/make"
 runTask() {
@@ -108,6 +109,16 @@ runTask runTests release
 report "${passed}" "runTests runs the test cases from cpp/InterimTests, where their resources paths start" "ran in: $(cat "${SANDBOX}/directory")"
 [ "$(cat "${SANDBOX}/make")" == "-C ${SANDBOX}/repo/cpp/InterimTests -j$(getconf _NPROCESSORS_ONLN) MODE=release build" ] && [ "$(wc -l < "${RAN}" | tr -d ' ')" == "4" ] && passed=yes || passed=no
 report "${passed}" "runTests builds the unit tests with make on every core, then runs their test cases in parallel" "make: $(cat "${SANDBOX}/make" 2> /dev/null)"
+
+runTestsUnderOr() {
+   local status=0
+   runTests "$@" || status=$?
+   echo "${status}" > "${SANDBOX}/status"
+}
+
+MAKE_STATUS=2 runTask runTestsUnderOr release
+[ "$(cat "${SANDBOX}/status")|$(ranSorted)" == "2|" ] && passed=yes || passed=no
+report "${passed}" "runTests fails and runs no test case of an earlier build when the build fails, also called where bash ignores set -e" "status $(cat "${SANDBOX}/status"), ran: $(ranSorted)"
 
 runTask runUnitTests
 [ "$(ranSorted)" == "ALU fails on purpose|Word16 adds|" ] && passed=yes || passed=no

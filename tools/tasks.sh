@@ -48,7 +48,7 @@ failedNames() {
 runTests() {
    local mode="${1:-debug}"
    shift || true
-   make -C "${TESTS_DIR}" -j"$(processorCount)" MODE="${mode}" build
+   make -C "${TESTS_DIR}" -j"$(processorCount)" MODE="${mode}" build || return
    (cd "${TESTS_DIR}" && runTestCasesInParallel "${ROOT}/build/InterimTests/native-${mode}/InterimTests" "$(processorCount)" "$@")
 }
 
@@ -225,7 +225,7 @@ buildWasmInContainer() {
 
 testWasm() {
    local mode="${1:-release}"
-   buildWasm MODE="${mode}" tests
+   buildWasm MODE="${mode}" tests || return
    if [ -n "${CONTAINER_RUNTIME:-}" ]; then
       runBrowserTestsInContainer "${mode}"
    else
