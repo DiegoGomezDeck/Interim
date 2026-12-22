@@ -132,23 +132,21 @@
         }
       }
 
-      function roomCard(room) {
+      function roomCard(room, saved) {
         var card  = element("li");
         var body  = element("div", "body");
         var title = element("h2");
         var link  = element("a");
-        var frame = element("div", "thumbnail");
         var list  = element("ul", "details");
-        link.href         = ROOM_PAGE + ROOM_FOLDER + room.file;
-        link.textContent  = room.name;
-        frame.textContent = room.details[0];
+        link.href        = ROOM_PAGE + ROOM_FOLDER + room.file;
+        link.textContent = room.name;
         title.append(link);
         body.append(title);
         var description = appendLine(body, "description", room.description);
         link.title      = description ? room.name + "\n" + description.textContent : room.name;
         list.append.apply(list, room.details.map(detail));
         body.append(list);
-        card.append(frame, body);
+        card.append(thumbnail(saved.includes(room.screenshot) ? room.screenshot : null), body);
         paint(card, room);
         return card;
       }
@@ -229,11 +227,11 @@
         toggle.textContent = runs.toggleTitle();
       }
 
-      function showRooms(rooms, fetched) {
+      function showRooms(rooms, fetched, saved) {
         var runFiles  = fetched.map(function(run) { return run.file.substring(RUN_FOLDER.length); });
         var catalogue = new Module.LauncherRooms(rooms.map(function(room) { return room.file; }), rooms.map(function(room) { return room.text; }), runFiles, fetched.map(function(run) { return run.text; }));
         var list      = document.getElementById("rooms");
-        list.replaceChildren.apply(list, catalogue.rooms().map(roomCard));
+        list.replaceChildren.apply(list, catalogue.rooms().map(function(room) { return roomCard(room, saved); }));
         return catalogue.problems();
       }
 
@@ -245,7 +243,7 @@
           showSelection(runs, cards);
         });
         showSelection(runs, cards);
-        document.getElementById("runsStatus").textContent = runs.problems().concat(showRooms(rooms, fetched)).join("\n");
+        document.getElementById("runsStatus").textContent = runs.problems().concat(showRooms(rooms, fetched, saved)).join("\n");
       }
 
       function creditItem(credit) {

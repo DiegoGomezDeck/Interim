@@ -57,7 +57,8 @@ This folder is outside `cpp/`, so Babel never converts it.
     rows shown, featured or all, `toggle()`, `toggleTitle()` and `problems()`.
   - `LauncherRooms_Emscripten`: embind's `LauncherRooms`, the rooms of the launcher: a `RoomCatalogue`
     (`cpp/InterimHost`) of the fetched room files over the fetched runs; `rooms()` as the launcher's objects (file,
-    name, description and the details `RoomText` gives: the number of Altos, then each label) and `problems()`.
+    name, description, the details `RoomText` gives: the number of Altos, then each label, and the screenshot of its
+    first Alto's run) and `problems()`.
   - `Credits_Emscripten`: embind's `credits`, the `introduction` and the `list` of `Credits` (`cpp/InterimHost`) as the
     launcher's objects (name, contribution and link).
   - `MarkedTextElement_Emscripten`: embind's `showMarkedText`, a run's description, help or command in an element of
@@ -126,7 +127,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   Alto I fetches `ROM/AltoI/` and boots, and `runs/music.json` plays its music (DAC samples) when the test types what
   its help says; with or without them, no run, a missing or wrong run, missing
   PROMs, Alto II XM or Alto I, or `ROM/ACSOURCE.OLD` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
-  launcher, its rooms before its runs and the problem of a wrong room, `room.html` (every Alto of the room started in
+  launcher, its rooms before its runs, the screenshot of their first Alto and the problem of a wrong room, `room.html` (every Alto of the room started in
   the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, a ? typed on the focused Alto, the focused Alto's description, help and commands and the command typed on it only, the screens at whole device pixels when their frames are less than a tenth above them, the focused music Alto heard and no other, the problem of a wrong room; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
   thumbnail is a PNG served by a route).
   `interim-browser-tests` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
@@ -371,7 +372,8 @@ each with what it gave and its name linked to its site, in a tab of its own.
 A room is several Altos at once, each a run of `html/runs/` (`cpp/InterimShared`'s `Room`, read by `RoomJSON` from a
 file of `html/rooms/`). The launcher shows the rooms first, as cards over the runs' grid (`#rooms`), each with its
 name linked to `room.html?room=rooms/<file>`, its description and its details: its number of Altos and the label of
-each, in the room's order. A room whose file is wrong, or names a run the launcher does not have, is left out and its
+each, in the room's order. Its thumbnail is the screenshot of its first Alto's run, as on iOS, when `screenshots.json`
+lists it as saved, and "No screenshot" otherwise, as a run's. A room whose file is wrong, or names a run the launcher does not have, is left out and its
 problem shown under the grid, as a run's.
 
 ```
