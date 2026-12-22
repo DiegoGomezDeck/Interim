@@ -7,6 +7,7 @@
 #include "cpu/SpecialFunction1.hpp"
 #include "microcode/Task.hpp"
 #include "snapshot/SnapshotCopy.hpp"
+#include "snapshot/SnapshotEntries.hpp"
 
 
 static const OneKRAMConfiguration ONE_K_RAM;
@@ -95,4 +96,20 @@ TEST_CASE("RAMRelatedFunctions restored from a snapshot completes the RDRAM it w
   CHECK(!restored.stopsNextCycle());
   CHECK(restored.completeRDRAM(bus, mpc) != bus);
   CHECK(restored.stopsNextCycle());
+}
+
+TEST_CASE("RAMRelatedFunctions saves its system clock stop as one state: 0 none, 1 pending for the next cycle, 2 spent in a memory wait") {
+  ControlRAM            rom0(&ONE_K_RAM);
+  ControlRAM            ram0(&ONE_K_RAM);
+  MicroInstructionBanks banks(&rom0, &ram0, &ONE_K_RAM);
+  RAMRelatedFunctions   functions(&ram0, &banks);
+  functions.executeF1(RAMRelatedFunctions::WRTRAM, 0);
+  CHECK(SnapshotEntries::savedBy(functions).at("systemClockStop").number() == 0);
+  REQUIRE(functions.spendsSystemClockStopInMemoryWait());
+  CHECK(SnapshotEntries::savedBy(functions).at("systemClockStop").number() == 2);
+  functions.completeWRTRAM(0, 0);
+  CHECK(SnapshotEntries::savedBy(functions).at("systemClockStop").number() == 0);
+  functions.executeF1(RAMRelatedFunctions::WRTRAM, 0);
+  functions.completeWRTRAM(0, 0);
+  CHECK(SnapshotEntries::savedBy(functions).at("systemClockStop").number() == 1);
 }

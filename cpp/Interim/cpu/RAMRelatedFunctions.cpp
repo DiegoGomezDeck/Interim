@@ -9,8 +9,7 @@ RAMRelatedFunctions::RAMRelatedFunctions(ControlRAM* controlRAM, MicroInstructio
   _switchesMode(false),
   _writesRAM(false),
   _readsRAM(false),
-  _stopsNextCycle(false),
-  _spentSystemClockStop(false)
+  _systemClockStop(SystemClockStop::NONE)
 {
 }
 
@@ -28,24 +27,23 @@ void RAMRelatedFunctions::executeF1(SpecialFunction1 f1, unsigned short aluOutpu
 }
 
 bool RAMRelatedFunctions::stopsNextCycle() const {
-  return _stopsNextCycle;
+  return _systemClockStop == SystemClockStop::PENDING;
 }
 
 void RAMRelatedFunctions::consumeNextCycleStop() {
-  _stopsNextCycle = false;
+  _systemClockStop = SystemClockStop::NONE;
 }
 
 bool RAMRelatedFunctions::spendsSystemClockStopInMemoryWait() {
-  if (!(_readsRAM || _writesRAM) || _spentSystemClockStop) {
+  if (!(_readsRAM || _writesRAM) || _systemClockStop == SystemClockStop::SPENT_IN_MEMORY_WAIT) {
     return false;
   }
-  _spentSystemClockStop = true;
+  _systemClockStop = SystemClockStop::SPENT_IN_MEMORY_WAIT;
   return true;
 }
 
 void RAMRelatedFunctions::stopSystemClock() {
-  _stopsNextCycle       = !_spentSystemClockStop;
-  _spentSystemClockStop = false;
+  _systemClockStop = _systemClockStop == SystemClockStop::SPENT_IN_MEMORY_WAIT ? SystemClockStop::NONE : SystemClockStop::PENDING;
 }
 
 void RAMRelatedFunctions::completeSWMODE(Task task, int next) {
@@ -76,14 +74,12 @@ void RAMRelatedFunctions::saveTo(SnapshotWriter* writer) const {
   writer->writeBool("switchesMode", _switchesMode);
   writer->writeBool("writesRAM", _writesRAM);
   writer->writeBool("readsRAM", _readsRAM);
-  writer->writeBool("stopsSystemClock", _stopsNextCycle);
-  writer->writeBool("spentSystemClockStop", _spentSystemClockStop);
+  writer->writeInt("systemClockStop", (int) _systemClockStop);
 }
 
 void RAMRelatedFunctions::restoreFrom(SnapshotReader* reader) {
-  _switchesMode         = reader->readBool("switchesMode", _switchesMode);
-  _writesRAM            = reader->readBool("writesRAM", _writesRAM);
-  _readsRAM             = reader->readBool("readsRAM", _readsRAM);
-  _stopsNextCycle       = reader->readBool("stopsSystemClock", _stopsNextCycle);
-  _spentSystemClockStop = reader->readBool("spentSystemClockStop", _spentSystemClockStop);
+  _switchesMode    = reader->readBool("switchesMode", _switchesMode);
+  _writesRAM       = reader->readBool("writesRAM", _writesRAM);
+  _readsRAM        = reader->readBool("readsRAM", _readsRAM);
+  _systemClockStop = (SystemClockStop) reader->readInt("systemClockStop", (int) _systemClockStop);
 }

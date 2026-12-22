@@ -4,6 +4,7 @@
 #include "cpu/ControlRAM.hpp"
 #include "cpu/MicroInstructionBanks.hpp"
 #include "cpu/SpecialFunction1.hpp"
+#include "cpu/SystemClockStop.hpp"
 #include "microcode/Task.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
@@ -16,8 +17,7 @@ private:
   bool                         _switchesMode;
   bool                         _writesRAM;
   bool                         _readsRAM;
-  bool                         _stopsNextCycle;
-  bool                         _spentSystemClockStop;
+  SystemClockStop              _systemClockStop;
 
   void stopSystemClock();
 
