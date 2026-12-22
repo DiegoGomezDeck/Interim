@@ -368,6 +368,7 @@ problem shown under the grid, as a run's.
 http://127.0.0.1:8000/room.html?room=rooms/music-xmsmall.json
 http://127.0.0.1:8000/room.html?room=rooms/network-chat.json
 http://127.0.0.1:8000/room.html?room=rooms/network-maze-war.json
+http://127.0.0.1:8000/room.html?room=rooms/network-teleswat.json
 http://127.0.0.1:8000/room.html?room=rooms/network-trek.json
 http://127.0.0.1:8000/room.html?room=rooms/smalltalks.json
 http://127.0.0.1:8000/room.html?room=rooms/time-server.json
@@ -386,7 +387,8 @@ steps in its description. `network-chat.json` puts two Alto IIs on the non-progr
 cable, for a conversation with Chat, `Chat/S/E` on station 102 and `Chat/E/N 102'#` on station 101 (the `'` quotes the
 `#`, a wildcard of the Executive). `network-trek.json` puts two Alto IIs on the games disk on the cable, for a game of
 Trek 2.1, `Trek/B` on station 101 and `Trek/KB` on station 102 (`B` starts a ship in the stellar system Sol, `K` makes
-it a Klingon).
+it a Klingon). `network-teleswat.json` puts two Alto IIs on the non-programmers' disk on the cable, for Swat on station
+101 to debug station 102, whose Swat ESC ESC Ctrl-Y makes a TeleSwat server; its description has the steps.
 `music-xmsmall.json` puts the Smalltalk-72 Music System on an Alto I beside
 Smalltalk-76 on an Alto II XM;
 `smalltalks.json` puts Smalltalk-72's Animation System (`animation`) on an Alto I, Smalltalk-76 (`xmsmall`) on an
