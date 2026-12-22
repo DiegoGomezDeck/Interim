@@ -1,4 +1,5 @@
 #include "BrowserTests.hpp"
+#include "CheckConcurrency.hpp"
 #include "CheckList.hpp"
 #include "BootChecks.hpp"
 #include "CableChecks.hpp"
@@ -33,12 +34,6 @@
 static std::string resourcesOf(const std::string& build) {
   const char* const resources = std::getenv("INTERIM_RESOURCES");
   return resources == nullptr ? build + "/../../../resources" : resources;
-}
-
-static int concurrentChecks() {
-  const char* const concurrent = std::getenv("INTERIM_CONCURRENT_CHECKS");
-  const int         checks     = concurrent == nullptr ? 0 : std::atoi(concurrent);
-  return checks > 0 ? checks : 4;
 }
 
 int main(int argc, char** argv) {
@@ -100,7 +95,7 @@ int main(int argc, char** argv) {
     std::lock_guard<std::mutex> lock(writing);
     std::cout << line << std::endl;
   };
-  const int independentFailures = ParallelChecks(concurrentChecks(), write).run(independent.all(), first);
+  const int independentFailures = ParallelChecks(CheckConcurrency::fromTheEnvironment(), write).run(independent.all(), first);
   const int speedFailures       = ParallelChecks(1, write).run(speedOnes.all());
   const int failures            = independentFailures + speedFailures;
   std::cout << (failures == 0 ? "ALL PASSED" : std::to_string(failures) + " FAILED") << std::endl;
