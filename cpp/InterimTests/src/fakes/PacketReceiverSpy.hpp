@@ -3,7 +3,7 @@
 
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/PacketReceiver.hpp"
-#include "fakes/EthernetPacketWords.hpp"
+#include "EthernetPacketWords.hpp"
 
 #include <vector>
 
