@@ -50,6 +50,8 @@ public:
 
   RoomSnapshot withRoomFile(const RoomFile& file) const;
 
+  const RoomFile& roomFile() const;
+
   RoomFile roomFileOr(const RoomFile& today) const;
 
   Room roomOr(const Room& today) const;

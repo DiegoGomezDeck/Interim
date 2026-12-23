@@ -18,6 +18,9 @@ TEST_CASE("RoomFile reads the room of a room file, or a run file as a room of on
 TEST_CASE("RoomFile at a path is the demo of its folder and its name, as the lobby knows it") {
   CHECK(RoomFile::at("/some/resources/rooms/two.json", ROOM).demo() == "rooms/two.json");
   CHECK(RoomFile::at("two.json", ROOM).demo() == "two.json");
+  CHECK(RoomFile::at("../two.json", ROOM).demo() == "two.json");
+  CHECK(RoomFile::at("rooms/..", ROOM).demo() == "room.json");
+  CHECK(RoomFile::at("", ROOM).demo() == "room.json");
 }
 
 TEST_CASE("RoomFile tells whether this version can read it") {

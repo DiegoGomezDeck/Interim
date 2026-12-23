@@ -192,8 +192,8 @@
             <h2 id="roomPanelName"></h2>
             <p id="roomPanelDescription"></p>
             <p id="roomBackgroundCredit"></p>
-            <button type="button" id="roomOpen">Open a room or run from my computer…</button>
-            <input type="file" id="roomFile" accept=".json" hidden>
+            <button type="button" id="roomOpen">Open a snapshot, room or run from my computer…</button>
+            <input type="file" id="roomFile" hidden>
           </div>
         </details>
         <details name="help" open>
@@ -232,6 +232,7 @@
     <script src="help-panel.js"></script>
     <script src="printed-sheets.js"></script>
     <script src="start-choice.js"></script>
+    <script src="opened-files.js"></script>
     <script>
       var PROM_FOLDER   = "/proms";
       var RESTRICTED    = "restricted/";
@@ -240,7 +241,6 @@
       var NOT_FOCUSED   = -1;
       var NO_CARD       = -1;
       var LOCAL_PACKS   = "from-your-computer/";
-      var OPENED        = "opened/";
       var CARD_MARGINS  = 8;
       var NO_ROOM_TEXT  = "No room: choose one in the Lobby, or open one from your computer in Info.";
       var WORKER_SCRIPT = "room-worker.js";
@@ -940,20 +940,15 @@
         return showTheAltos(url, text).then(showTheAltosThatWaitForTheirButton).then(function() { return fetchTheFilesOf(Array.from(machineRuns.keys())); }).then(startTheWorkers);
       }
 
-      function openFromTheComputer(input) {
-        var file    = input.files[0];
-        input.value = "";
-        if (file) {
-          file.text().then(function(text) {
-            sessionStorage.setItem(OPENED + file.name, text);
-            location.href = "?" + new URLSearchParams({ opened: file.name });
-          });
-        }
-      }
-
-      function readOpened(name) {
-        var text = sessionStorage.getItem(OPENED + name);
-        return text === null ? Promise.reject(new Error(name + " is a file of your computer, and this tab does not have it: open it again from Info.")) : Promise.resolve(text);
+      function openTheSnapshot(reading) {
+        Promise.all([reading, runtime.ready]).then(function(fetched) {
+          var bytes   = fetched[0];
+          var carried = Module.roomCarriedBy(bytes);
+          if (carried.problem !== undefined) {
+            throw new Error(carried.problem);
+          }
+          return startFromSnapshot(carried.file, carried.text, bytes);
+        }).catch(showThatItIsNotStarted);
       }
 
       function introduceTheRoom(url, text) {
@@ -1057,6 +1052,7 @@
       var isPinching             = false;
       var pinchDistance          = 0;
       var help                   = HelpPanel(document.getElementById("roomGuide"), typeOn);
+      var openedFiles            = OpenedFiles();
       var choice                 = StartChoice(document.getElementById("roomChoice"));
       var cycles                 = {};
       var workers                = [];
@@ -1073,7 +1069,10 @@
         loadTheRoom(PARAMETERS.get("room"), fetchText(PARAMETERS.get("room"), "room"));
       }
       else if (PARAMETERS.get("opened")) {
-        loadTheRoom(PARAMETERS.get("opened"), readOpened(PARAMETERS.get("opened")));
+        loadTheRoom(PARAMETERS.get("opened"), openedFiles.readRoom(PARAMETERS.get("opened")));
+      }
+      else if (PARAMETERS.get("snapshot")) {
+        openTheSnapshot(openedFiles.readSnapshot(PARAMETERS.get("snapshot")));
       }
       else {
         showStatus(NO_ROOM_TEXT);
@@ -1083,8 +1082,7 @@
       document.getElementById("roomLobby").addEventListener("click", askToGoBackToTheLobby);
       document.getElementById("lobbyQuestion").addEventListener("close", giveTheAltoTheKeyboard);
       document.getElementById("roomOverview").addEventListener("click", showTheOverview);
-      document.getElementById("roomOpen").addEventListener("click", function() { document.getElementById("roomFile").click(); });
-      document.getElementById("roomFile").addEventListener("change", function(event) { openFromTheComputer(event.target); });
+      openedFiles.openWith(document.getElementById("roomOpen"), document.getElementById("roomFile"), showThatItIsNotStarted);
       document.getElementById("roomPanelToggle").addEventListener("click", toggleThePanel);
       ROOM_BESIDE_THE_PANEL.addEventListener("change", function(event) { showThePanel(event.matches); });
 

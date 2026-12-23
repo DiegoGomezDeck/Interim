@@ -47,6 +47,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 @property(nonatomic, readonly) NSMutableArray<NSNumber*>* chosenRooms;
 @property(nonatomic, readonly) int                        helpRequests;
 @property(nonatomic, readonly) int                        aboutRequests;
+@property(nonatomic, readonly) int                        openRequests;
 
 @end
 
@@ -75,6 +76,10 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 
 - (void)runListDidAskForAbout:(RunListViewController*)runList {
   _aboutRequests++;
+}
+
+- (void)runListDidAskToOpenASnapshot:(RunListViewController*)runList {
+  _openRequests++;
 }
 
 @end
@@ -292,9 +297,17 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   }
 }
 
+- (void)testAsksToOpenASnapshotFromItsBarBesideTheHelp {
+  UIBarButtonItem* open = _controller.navigationItem.rightBarButtonItems.lastObject;
+  XCTAssertEqualObjects(open.accessibilityLabel, @"Open a snapshot");
+  XCTAssertNotNil(open.image);
+  [UIApplication.sharedApplication sendAction:open.action to:open.target from:nil forEvent:nil];
+  XCTAssertEqual(_delegate.openRequests, 1);
+}
+
 - (void)testAsksForTheGeneralHelpFromItsBarBesideTheCredits {
-  UIBarButtonItem* help = _controller.navigationItem.rightBarButtonItems.lastObject;
-  XCTAssertEqual(_controller.navigationItem.rightBarButtonItems.count, 2u);
+  UIBarButtonItem* help = _controller.navigationItem.rightBarButtonItems[1];
+  XCTAssertEqual(_controller.navigationItem.rightBarButtonItems.count, 3u);
   XCTAssertEqualObjects(help.title, @"Help");
   [UIApplication.sharedApplication sendAction:help.action to:help.target from:nil forEvent:nil];
   XCTAssertEqual(_delegate.helpRequests, 1);

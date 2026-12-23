@@ -209,6 +209,10 @@ nothing is saved, and an alert says why. The packs of a run live in memory only,
 written on them. The snapshots are in the app's Documents, in `Snapshots/rooms/<room>/` or `Snapshots/runs/<run>/`
 (`UserSnapshots`), and stay there when the app is updated.
 
+The Files app shows them under On My iPad, Interim (`UIFileSharingEnabled`). The folder button of the lobby, a tap in Files and AirDrop
+open any `.snapshot` file (`com.consultar.interim.snapshot`, declared in `Info.plist`) in the room it carries, though the app does not have it, and never copy or delete the file.
+With a room open the app asks before it leaves it. A file that is damaged, or saved before snapshots carried their room, is not opened, and an alert says why.
+
 They are listed under Your snapshots in `StartChoiceViewController`, which then asks where to start also in a room or run with no
 snapshots of its own. Swipe one to the left to delete it, with no more questions, or to export it with the share sheet (AirDrop, Files).
 A snapshot carries the JSON of its room or run (`RoomFile`), so it goes on in the room it was saved in though a later version of

@@ -72,6 +72,10 @@ included, under the name you give it, and the app offers it the next time you op
 to export it or delete it. An exported one is a file as those of `resources/restricted/snapshots/`: copy it there and name it
 in the `snapshots` of its room or run file, and the web page and the app, built again, offer it as any other.
 
+A snapshot is also a file to hand out, as a Smalltalk image is: Open…, in the lobby of the web, and the folder button in
+that of the app open it in the room it carries, with neither that room nor its packs installed. On the iPad and iPhone a tap on it in Files, or
+AirDrop, opens it too. It holds Xerox software, so mind whom you give it to.
+
 ## Demos
 
 In a room on the web, a click on an Alto focuses it: it grows and takes the keyboard and the mouse. The title of each Alto shows its speed, a bar for each of the last

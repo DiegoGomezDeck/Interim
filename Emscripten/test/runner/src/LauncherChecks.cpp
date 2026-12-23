@@ -3,6 +3,7 @@
 #include "Base64.hpp"
 #include "HTTPClient.hpp"
 #include "Route.hpp"
+#include "TemporaryFolder.hpp"
 
 #include <algorithm>
 #include <sstream>
@@ -244,7 +245,7 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherShowsTheRunsAsAGridOfCards(report); });
   checks.add([this](Report& report) { testLauncherShowsTheCommandsOfARunInMonospace(report); });
   checks.add([this](Report& report) { testAppShowsTheCommandsOfTheRunInMonospace(report); });
-  checks.add([this](Report& report) { testLauncherLinksToOpenRun(report); });
+  checks.add([this](Report& report) { testLauncherOpensAFileFromTheComputer(report); });
   checks.add([this](Report& report) { testAltoPageGoesToTheRunInTheRoomPage(report); });
   checks.add([this](Report& report) { testLauncherShowsTheCredits(report); });
   checks.add([this](Report& report) { testLauncherShowsTheCreditsOnAPhone(report); });
@@ -880,16 +881,14 @@ void LauncherChecks::testLauncherTellsWhatTheAltoWas(Report& report) const {
   checkNoPageErrors(report, page->errors());
 }
 
-void LauncherChecks::testLauncherLinksToOpenRun(Report& report) const {
-  const auto page = openLauncher({});
-  const JSON link = page->evaluate("() => { const openRun = document.getElementById('openRun'); return openRun === null ? null : { href: openRun.getAttribute('href'), text: openRun.textContent }; }");
-  report.check("app: the launcher links to room.html with no room, as Open run…, to open one from the computer", !link.isNull() && link["href"] == JSON("room.html") && link["text"] == JSON("Open run…"), link.stringify());
-  if (!link.isNull()) {
-    page->click("#openRun");
-    page->waitedForFunction("() => window.interimReady === true", JSON(), App::STATUS_TIMEOUT_MILLIS);
-  }
-  const JSON opened = page->evaluate("() => ({ path: location.pathname + location.search, open: document.getElementById('roomOpen') !== null && document.getElementById('roomOpen').checkVisibility() })");
-  report.check("app: the link opens room.html with no room, its button to open one from the computer in view", opened["path"] == JSON("/app/room.html") && opened["open"] == JSON(true), opened.stringify());
+void LauncherChecks::testLauncherOpensAFileFromTheComputer(Report& report) const {
+  const TemporaryFolder folder;
+  const auto            page = openLauncher({});
+  report.check("app: the launcher has a button, Open…, to open a room, a run or a snapshot from the computer", page->textContent("#openRun") == "Open…", page->textContent("#openRun"));
+  page->chooseFile("#openRun", folder.write("mine.json", R"json({"drive0": null, "controlRAM": "2K"})json"));
+  page->waitedForFunction("() => document.getElementById('roomStatus') !== null && document.getElementById('roomStatus').textContent.startsWith('Not started')", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON opened = page->evaluate("() => ({ path: location.pathname + location.search, status: document.getElementById('roomStatus').textContent })");
+  report.check("app: the file chosen in the launcher opens in room.html", opened == JSON::object({ { "path", "/app/room.html?opened=mine.json" }, { "status", "Not started: the run mine.json says controlRAM \"2K\": it is \"1K\" or \"3K\"" } }), opened.stringify());
   checkNoPageErrors(report, page->errors());
 }
 

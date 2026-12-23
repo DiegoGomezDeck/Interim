@@ -39,6 +39,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -112,6 +113,24 @@ static val pictureOf(const FrameBuffer& frame) {
   picture.set("height", screen.height());
   picture.set("rgba", val(emscripten::typed_memory_view((size_t) rgba.byteCount(), rgba.bytes())).call<val>("slice"));
   return picture;
+}
+
+static val roomCarriedBy(const val& bytes) {
+  val carried = val::object();
+  try {
+    const RoomSnapshot snapshot = snapshotIn(bytes);
+    const RoomFile&    file     = snapshot.roomFile();
+    const std::string  refusal  = snapshot.refusalFor(snapshot.roomOr(file.room()));
+    if (!refusal.empty()) {
+      throw std::runtime_error(refusal);
+    }
+    carried.set("file", file.demo());
+    carried.set("text", file.json());
+  }
+  catch (const std::exception& refused) {
+    carried.set("problem", std::string(refused.what()));
+  }
+  return carried;
 }
 
 static val readSnapshot(const std::string& roomFile, const std::string& roomText, const val& bytes) {
@@ -382,6 +401,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("readRoom", &roomPlan);
   emscripten::function("backToLobby", &backToLobby);
   emscripten::function("readSnapshot", &readSnapshot);
+  emscripten::function("roomCarriedBy", &roomCarriedBy);
   emscripten::function("startRoom", &startRoom);
   emscripten::function("roomPlacement", &roomPlacement);
   emscripten::function("roomCard", &roomCard);

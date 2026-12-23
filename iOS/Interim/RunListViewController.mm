@@ -33,6 +33,8 @@ static NSString* const ROOMS_HELP     = @"Spaces with several Altos connected ov
 static NSString* const RUNS_HELP      = @"One Alto";
 static NSString* const CREDITS        = @"Credits";
 static NSString* const HELP           = @"Help";
+static NSString* const OPEN           = @"Open a snapshot";
+static NSString* const OPEN_ICON      = @"folder";
 static NSString* const NONE_FOUND     = @"No demo has that text.";
 static NSString* const TITLE_ICON     = @"TitleIcon";
 static NSString* const OK             = @"OK";
@@ -124,7 +126,7 @@ static NSString* textOf(const std::string& text) {
   self.navigationItem.compactAppearance    = bar;
   self.navigationItem.scrollEdgeAppearance = bar;
   self.navigationItem.leftBarButtonItem    = [self titleIcon];
-  self.navigationItem.rightBarButtonItems  = @[ [self barButton:CREDITS action:@selector(showCredits)], [self barButton:HELP action:@selector(askForHelp)] ];
+  self.navigationItem.rightBarButtonItems  = @[ [self barButton:CREDITS action:@selector(showCredits)], [self barButton:HELP action:@selector(askForHelp)], [self openButton] ];
 }
 
 - (void)offerTheTools {
@@ -176,6 +178,13 @@ static NSString* textOf(const std::string& text) {
   return shown;
 }
 
+- (UIBarButtonItem*)openButton {
+  UIBarButtonItem* button   = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:OPEN_ICON] style:UIBarButtonItemStylePlain target:self action:@selector(askToOpenASnapshot)];
+  button.tintColor          = LobbyPalette.text;
+  button.accessibilityLabel = OPEN;
+  return button;
+}
+
 - (UIBarButtonItem*)barButton:(NSString*)title action:(SEL)action {
   UIBarButtonItem* button = [[UIBarButtonItem alloc] initWithTitle:title style:UIBarButtonItemStylePlain target:self action:action];
   button.tintColor        = LobbyPalette.text;
@@ -193,6 +202,10 @@ static NSString* textOf(const std::string& text) {
 
 - (void)askForAbout {
   [_delegate runListDidAskForAbout:self];
+}
+
+- (void)askToOpenASnapshot {
+  [_delegate runListDidAskToOpenASnapshot:self];
 }
 
 - (void)askForHelp {

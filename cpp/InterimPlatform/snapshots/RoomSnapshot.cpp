@@ -49,7 +49,7 @@ std::optional<RoomFile> RoomSnapshot::roomFileIn(const NamedBlocks& blocks) {
   if (!blocks.has(ROOM_DEMO) || !blocks.has(ROOM_JSON)) {
     return std::nullopt;
   }
-  return RoomFile(textOf(blocks.at(ROOM_DEMO)), textOf(blocks.at(ROOM_JSON)));
+  return RoomFile::at(textOf(blocks.at(ROOM_DEMO)), textOf(blocks.at(ROOM_JSON)));
 }
 
 std::string RoomSnapshot::textOf(const std::vector<unsigned char>& block) {
@@ -64,6 +64,14 @@ RoomSnapshot RoomSnapshot::withRoomFile(const RoomFile& file) const {
   RoomSnapshot autonomous(*this);
   autonomous._roomFile = file;
   return autonomous;
+}
+
+const RoomFile& RoomSnapshot::roomFile() const {
+  if (!_roomFile.has_value()) {
+    throw std::runtime_error("this snapshot does not carry its room: open the room it was saved in and choose it there");
+  }
+  _roomFile->room();
+  return *_roomFile;
 }
 
 RoomFile RoomSnapshot::roomFileOr(const RoomFile& today) const {

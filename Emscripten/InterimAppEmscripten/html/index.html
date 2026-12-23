@@ -98,7 +98,8 @@
       <span class="spacer"></span>
       <button type="button" id="openHelp" class="button" aria-controls="lobbyHelp" aria-expanded="false">Help</button>
       <a id="openCredits" class="button" href="#credits" title="Who made and preserved what Interim runs, and where to download it">Credits</a>
-      <a id="openRun" class="button" href="room.html" title="Open a run file from your computer">Open run…</a>
+      <button type="button" id="openRun" class="button" title="Open a snapshot, a room or a run from your computer">Open…</button>
+      <input type="file" id="openedFile" hidden>
     </header>
     <main>
       <section id="about" class="helpText"></section>
@@ -124,6 +125,7 @@
     </aside>
 
     <script src="help-panel.js"></script>
+    <script src="opened-files.js"></script>
     <script>
       var RUN_FOLDER    = "runs/";
       var RUN_LIST      = RUN_FOLDER + "index.json";
@@ -388,7 +390,12 @@
         document.getElementById("openHelp").setAttribute("aria-expanded", !panel.hidden);
       }
 
+      function showThatItIsNotOpened(failure) {
+        document.getElementById("runsStatus").textContent = "Not opened: " + failure.message;
+      }
+
       document.getElementById("openHelp").addEventListener("click", showOrHideTheHelp);
+      OpenedFiles().openWith(document.getElementById("openRun"), document.getElementById("openedFile"), showThatItIsNotOpened);
 
       var fetchedRuns = fetchRuns();
       fetchedRuns.catch(showThatTheRunsCannotBeListed);

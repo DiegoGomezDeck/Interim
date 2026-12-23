@@ -130,7 +130,7 @@ private:
 
   void testLauncherTellsWhatTheAltoWas(Report& report) const;
 
-  void testLauncherLinksToOpenRun(Report& report) const;
+  void testLauncherOpensAFileFromTheComputer(Report& report) const;
 
   void testAltoPageGoesToTheRunInTheRoomPage(Report& report) const;
 

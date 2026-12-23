@@ -208,3 +208,15 @@ TEST_CASE("RoomSnapshot of a run on the UDP cable opens at the host address it w
   CHECK(room.machine(0).run().hostAddress() == 0123);
   CHECK(opened.refusalFor(room) == "");
 }
+
+TEST_CASE("RoomSnapshot opened with no room at hand, as a file of the user, gives the file of the room it carries, or says why there is none to open") {
+  const RoomSnapshot saved = snapshotOf(PLAIN);
+  CHECK(saved.withRoomFile(RoomFile("rooms/mine.json", PLAIN_ROOM)).roomFile().json() == PLAIN_ROOM);
+  CHECK_THROWS_WITH_AS(saved.roomFile(), "this snapshot does not carry its room: open the room it was saved in and choose it there", std::runtime_error);
+  CHECK_THROWS_WITH_AS(saved.withRoomFile(RoomFile("rooms/mine.json", "{\"machines\": []}")).roomFile(), "the room mine.json has no machines: it is a list of machines, each a label and a run", std::invalid_argument);
+}
+
+TEST_CASE("RoomSnapshot takes from the file it is read from only the folder and the name of its room, as the file may come from anyone") {
+  const RoomSnapshot opened(snapshotOf(PLAIN).withRoomFile(RoomFile("../../../rooms/mine.json", PLAIN_ROOM)).bytes());
+  CHECK(opened.roomFile().demo() == "rooms/mine.json");
+}

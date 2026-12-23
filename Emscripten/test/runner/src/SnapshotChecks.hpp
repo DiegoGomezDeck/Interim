@@ -83,6 +83,12 @@ private:
 
   void testRoomPageOpensASnapshotInTheRoomItCarries(Report& report) const;
 
+  static JSON openedFromTheLobby(const Page& page, const std::string& file);
+
+  void testLobbyOpensASnapshotFromTheComputerWithNoRoomOfItsOnTheServer(Report& report) const;
+
+  void testLobbySaysWhyASnapshotFromTheComputerDoesNotOpen(Report& report) const;
+
   void testRoomPageTakesOneChoiceAtATime(Report& report) const;
 
   void testRoomPanelShowsTheHelpOfTheSnapshotAboveTheRooms(Report& report) const;

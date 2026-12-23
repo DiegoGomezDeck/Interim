@@ -15,6 +15,8 @@
 #import "SaveSnapshotAlert.h"
 #import "StartChoiceViewController.h"
 
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+
 #include "Room.hpp"
 #include "RunCatalogue.hpp"
 #include "RunText.hpp"
@@ -39,10 +41,12 @@
 static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
 static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 static NSString* const SNAPSHOT_FOLDER        = @"Snapshots";
+static NSString* const NOT_SAVED              = @"Not saved";
+static NSString* const NOT_OPENED             = @"Not opened";
 static NSString* const USING_INTERIM          = @"Using Interim";
 static NSString* const THE_ALTO               = @"The Xerox Alto";
 
-@interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate, HostAddressAlertListener, RoomScreensViewDelegate, HelpViewDelegate, StartChoiceDelegate, SaveSnapshotAlertListener>
+@interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate, HostAddressAlertListener, RoomScreensViewDelegate, HelpViewDelegate, UIDocumentPickerDelegate, StartChoiceDelegate, SaveSnapshotAlertListener>
 @end
 
 @implementation SceneDelegate {
@@ -81,6 +85,14 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
   self.window                              = [[UIWindow alloc] initWithWindowScene:windowScene];
   [self showRunList];
   [self.window makeKeyAndVisible];
+  [self scene:scene openURLContexts:connectionOptions.URLContexts];
+}
+
+- (void)scene:(UIScene*)scene openURLContexts:(NSSet<UIOpenURLContext*>*)contexts {
+  UIOpenURLContext* context = contexts.anyObject;
+  if (context != nil) {
+    [self openSnapshotAt:context.URL];
+  }
 }
 
 - (void)showRunList {
@@ -119,6 +131,62 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
 - (void)showPage:(const std::string&)page title:(NSString*)title over:(RunListViewController*)runList {
   HelpPageViewController* controller = [[HelpPageViewController alloc] initWithHelpView:[self helpViewOf:page] title:title];
   [runList.navigationController pushViewController:controller animated:YES];
+}
+
+- (void)runListDidAskToOpenASnapshot:(RunListViewController*)runList {
+  UIDocumentPickerViewController* picker = [[UIDocumentPickerViewController alloc] initForOpeningContentTypes:@[ UTTypeItem ]];
+  picker.delegate                        = self;
+  [runList presentViewController:picker animated:YES completion:nil];
+}
+
+- (void)documentPicker:(UIDocumentPickerViewController*)picker didPickDocumentsAtURLs:(NSArray<NSURL*>*)files {
+  __weak SceneDelegate* weakSelf = self;
+  NSURL* const          file     = files.firstObject;
+  if (picker.presentingViewController == nil) {
+    [self openSnapshotAt:file];
+    return;
+  }
+  [picker dismissViewControllerAnimated:YES completion:^{
+    [weakSelf openSnapshotAt:file];
+  }];
+}
+
+- (void)openSnapshotAt:(NSURL*)file {
+  const bool isOutside = [file startAccessingSecurityScopedResource];
+  try {
+    const RoomSnapshot opened(file.fileSystemRepresentation);
+    opened.machinesFor(opened.roomOr(opened.roomFile().room()));
+    [self leaveAndStart:opened];
+  }
+  catch (const std::exception& refused) {
+    [self tell:NOT_OPENED because:refused.what()];
+  }
+  if (isOutside) {
+    [file stopAccessingSecurityScopedResource];
+  }
+}
+
+- (void)leaveAndStart:(const RoomSnapshot&)opened {
+  if (_alto == nil) {
+    [self startTheRoomOf:opened];
+    return;
+  }
+  const RoomSnapshot    kept     = opened;
+  __weak SceneDelegate* weakSelf = self;
+  [_alto askToLeaveAndThen:^{
+    [weakSelf leaveForTheRoomOf:kept];
+  }];
+}
+
+- (void)leaveForTheRoomOf:(const RoomSnapshot&)opened {
+  [self altoViewControllerDidAskForLobby:_alto];
+  [self startTheRoomOf:opened];
+}
+
+- (void)startTheRoomOf:(const RoomSnapshot&)opened {
+  _chosenFile = std::make_unique<RoomFile>(opened.roomFile());
+  _chosenRoom = std::make_unique<Room>(opened.roomOr(_chosenFile->room()));
+  [self start:StartFromSnapshot(opened) help:HelpPage(_helpFolder.get()).of(*_chosenRoom, _chosenFile->demo())];
 }
 
 - (void)hostAddressAlert:(HostAddressAlert*)alert didChoose:(int)hostAddress {
@@ -291,7 +359,7 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
     _taken = std::make_unique<RoomSnapshot>(_interim->snapshot().withRoomFile(*_chosenFile));
   }
   catch (const std::exception& refused) {
-    [self tellThatNothingWasSaved:refused.what()];
+    [self tell:NOT_SAVED because:refused.what()];
     return;
   }
   _saveSnapshotAlert = [[SaveSnapshotAlert alloc] initWithProposal:[SaveSnapshotAlert proposalOf:[NSString stringWithUTF8String:_chosenFile->demo().c_str()] at:NSDate.date] listener:self];
@@ -303,7 +371,7 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
     [self userSnapshots].save(label.UTF8String, *_taken);
   }
   catch (const std::exception& refused) {
-    [self tellThatNothingWasSaved:refused.what()];
+    [self tell:NOT_SAVED because:refused.what()];
   }
   [self saveSnapshotAlertDidCancel:alert];
 }
@@ -313,10 +381,10 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
   _saveSnapshotAlert = nil;
 }
 
-- (void)tellThatNothingWasSaved:(const char*)reason {
-  UIAlertController* alert = [UIAlertController alertControllerWithTitle:@"Not saved" message:[NSString stringWithUTF8String:reason] preferredStyle:UIAlertControllerStyleAlert];
+- (void)tell:(NSString*)title because:(const char*)reason {
+  UIAlertController* alert = [UIAlertController alertControllerWithTitle:title message:[NSString stringWithUTF8String:reason] preferredStyle:UIAlertControllerStyleAlert];
   [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
-  [_alto presentViewController:alert animated:YES completion:nil];
+  [self.window.rootViewController presentViewController:alert animated:YES completion:nil];
 }
 
 - (void)sceneDidDisconnect:(UIScene*)scene {

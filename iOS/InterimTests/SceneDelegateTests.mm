@@ -9,15 +9,21 @@
 #import "SaveSnapshotAlert.h"
 #import "StartChoiceViewController.h"
 
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import <XCTest/XCTest.h>
 
 #include "RunCatalogue.hpp"
+#include "fakes/MillisClockFake.hpp"
+#include "files/PROMImageFiles.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "panels/Edge.hpp"
 #include "room/RoomCatalogue.hpp"
+#include "running/ConsoleSessionHost.hpp"
+#include "running/RunSession.hpp"
 #include "snapshots/RoomFile.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 
+#include <sstream>
 #include <string>
 
 static const std::string TWO_STATIONS = "two-stations.json";
@@ -154,6 +160,55 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   [(id<HelpViewDelegate>) _scene.delegate helpView:nil didAskToOpen:@"runs/keytest.json"];
   XCTAssertTrue([[self shownController] isKindOfClass:AltoViewController.class]);
   XCTAssertEqual([self roomScreens].titleViews.count, 1u);
+}
+
+- (NSURL*)writeASnapshot:(const RoomFile&)file {
+  const PROMImageFiles proms(InterimBundle::promFolder());
+  std::ostringstream   out;
+  MillisClockFake      clock;
+  ConsoleSessionHost   host(&clock, out);
+  RunSession           session(file.room().machine(0).run(), &proms, "", &host);
+  NSString* const      path = [NSTemporaryDirectory() stringByAppendingPathComponent:@"SceneDelegateTests.snapshot"];
+  RoomSnapshot({ session.snapshot() }).withRoomFile(file).writeTo(path.fileSystemRepresentation);
+  return [NSURL fileURLWithPath:path];
+}
+
+- (NSURL*)aSnapshotOfARoomTheAppDoesNotHave {
+  return [self writeASnapshot:RoomFile("rooms/elsewhere.json", "{\"name\": \"Elsewhere\", \"machines\": [{\"label\": \"Alone\", \"drive0\": null}]}")];
+}
+
+- (void)pick:(NSURL*)file {
+  [(id<UIDocumentPickerDelegate>) _scene.delegate documentPicker:nil didPickDocumentsAtURLs:@[ file ]];
+}
+
+- (void)testOpensASnapshotFromAFileInTheRoomItCarriesThoughTheAppDoesNotHaveIt {
+  [self pick:[self aSnapshotOfARoomTheAppDoesNotHave]];
+  XCTAssertTrue([[self shownController] isKindOfClass:AltoViewController.class]);
+  XCTAssertEqual([self roomScreens].titleViews.count, 1u);
+}
+
+- (void)testAsksBeforeLeavingARoomForASnapshotFromAFile {
+  [self openTheRoom:TWO_STATIONS];
+  [self pick:[self aSnapshotOfARoomTheAppDoesNotHave]];
+  XCTAssertTrue([[self alto].presentedViewController isKindOfClass:UIAlertController.class]);
+  XCTAssertEqual([self roomScreens].titleViews.count, 2u);
+  [[self alto] dismissViewControllerAnimated:NO completion:nil];
+}
+
+- (void)testSaysWhyAFileThatIsNoSnapshotIsNotOpenedAndStaysInTheLobby {
+  NSURL* const file = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:@"SceneDelegateTests.txt"]];
+  [@"no snapshot" writeToURL:file atomically:YES encoding:NSUTF8StringEncoding error:nil];
+  [self pick:file];
+  UIAlertController* const alert = (UIAlertController*) [self shownController].presentedViewController;
+  XCTAssertTrue([[self shownController] isKindOfClass:UINavigationController.class]);
+  XCTAssertEqualObjects(alert.title, @"Not opened");
+  XCTAssertEqualObjects(alert.message, @"this is not a snapshot of Interim");
+  [[self shownController] dismissViewControllerAnimated:NO completion:nil];
+}
+
+- (void)testDeclaresTheSnapshotsAsItsOwnFilesSoThatFilesAndAirDropOpenThemInIt {
+  UTType* const type = [UTType typeWithFilenameExtension:@"snapshot"];
+  XCTAssertEqualObjects(type.identifier, @"com.consultar.interim.snapshot");
 }
 
 - (int)rowOfWhatIsSavedHereIn:(StartChoiceViewController*)choice {

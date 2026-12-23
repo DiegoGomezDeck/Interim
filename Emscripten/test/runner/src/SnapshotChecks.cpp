@@ -3,6 +3,7 @@
 #include "AltoKeyboard.hpp"
 #include "CommittedFiles.hpp"
 #include "Device.hpp"
+#include "TemporaryFolder.hpp"
 
 #include <fstream>
 #include <iterator>
@@ -97,6 +98,8 @@ void SnapshotChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageKeepsTheChoiceWhenASnapshotDoesNotOpen(report); });
   checks.add([this](Report& report) { testRoomPageRefusesTheSnapshotOfAnotherHardware(report); });
   checks.add([this](Report& report) { testRoomPageOpensASnapshotInTheRoomItCarries(report); });
+  checks.add([this](Report& report) { testLobbyOpensASnapshotFromTheComputerWithNoRoomOfItsOnTheServer(report); });
+  checks.add([this](Report& report) { testLobbySaysWhyASnapshotFromTheComputerDoesNotOpen(report); });
   checks.add([this](Report& report) { testRoomPageTakesOneChoiceAtATime(report); });
   checks.add([this](Report& report) { testRoomPanelShowsTheHelpOfTheSnapshotAboveTheRooms(report); });
   checks.add([this](Report& report) { testRoomPageOffersTheStartsWholeOnAPhone(report); });
@@ -327,6 +330,50 @@ void SnapshotChecks::testRoomPageOpensASnapshotInTheRoomItCarries(Report& report
   report.check("room: a snapshot that carries its room opens in it, with its name and its Altos, though today's room has other hardware",
                status == "Running." && runs && shown["name"] == JSON("Carried") && room.screenBoxes().size() == 2, status + shown.stringify());
   room.checkNoPageErrors(report);
+}
+
+JSON SnapshotChecks::openedFromTheLobby(const Page& page, const std::string& file) {
+  page.chooseFile("#openRun", file);
+  page.waitedForFunction("() => document.getElementById('roomStatus') !== null && /^(Running|Not started)/.test(document.getElementById('roomStatus').textContent)", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  return page.evaluate("() => ({ status: document.getElementById('roomStatus').textContent, name: document.getElementById('roomName').textContent, address: location.search, screens: document.querySelectorAll('#roomScreens > canvas').length })");
+}
+
+void SnapshotChecks::testLobbyOpensASnapshotFromTheComputerWithNoRoomOfItsOnTheServer(Report& report) const {
+  if (skipsWithoutTheTimeServerSnapshot(report, "the lobby opens a snapshot of the computer")) {
+    return;
+  }
+  JSON carried = CommittedFiles(_tests.build().app("rooms")).named("time-server.json");
+  carried.set("name", "Mine");
+  const TemporaryFolder folder;
+  const auto            page = _tests.newPage();
+  page->route("**/rooms/time-server.json", Route::notFound());
+  page->route("**/*.dsk*", Route::notFound());
+  page->goTo("/app/index.html");
+  const JSON opened = openedFromTheLobby(*page, folder.write("my gateway.snapshot", timeServerCarrying(carried)));
+  const JSON runs   = page->evaluate("() => Module.roomCycles(0) > 60000000 && Module.roomCycles(1) > 60000000");
+  report.check("lobby: Open… starts a snapshot of the computer where it was saved, in the room it carries, with neither the room nor its packs on the server",
+               opened == JSON::object({ { "status", "Running." }, { "name", "Mine" }, { "address", "?snapshot=my+gateway.snapshot" }, { "screens", 2 } }) && runs == JSON(true), opened.stringify());
+  page->evaluate("() => { document.getElementById('roomStatus').textContent = ''; location.reload(); }");
+  page->waitedForFunction("() => document.getElementById('roomStatus') !== null && document.getElementById('roomStatus').textContent === 'Running.'", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  report.check("room: a page with a snapshot of the computer, loaded again, starts from it again", page->textContent("#roomStatus") == "Running." && page->textContent("#roomName") == "Mine", page->textContent("#roomStatus"));
+}
+
+void SnapshotChecks::testLobbySaysWhyASnapshotFromTheComputerDoesNotOpen(Report& report) const {
+  const TemporaryFolder folder;
+  const auto            page = _tests.newPage();
+  page->goTo("/app/index.html");
+  const JSON damaged = openedFromTheLobby(*page, folder.write("mine.snapshot", "Interim snapshot, but damaged"));
+  report.check("lobby: a damaged snapshot of the computer is not started, and the page says why", damaged["status"] == JSON("Not started: the snapshot is damaged"), damaged.stringify());
+  const Room other(_tests, "?snapshot=other.snapshot");
+  const JSON lost = other.statusOnceSettled();
+  report.check("room: a browser without the snapshot its address names says to open it again", lost == JSON("Not started: other.snapshot is a file of your computer, and this browser does not have it: open it again from Info."), lost.stringify());
+  if (skipsWithoutTheTimeServerSnapshot(report, "a snapshot with no room says where to open it")) {
+    return;
+  }
+  page->goTo("/app/index.html");
+  const JSON roomless = openedFromTheLobby(*page, _resources.file("restricted/" + TIME_SERVER_FILE));
+  report.check("lobby: a snapshot saved before it carried its room is not started, and the page says where to open it",
+               roomless["status"] == JSON("Not started: this snapshot does not carry its room: open the room it was saved in and choose it there"), roomless.stringify());
 }
 
 void SnapshotChecks::testRoomPageTakesOneChoiceAtATime(Report& report) const {
