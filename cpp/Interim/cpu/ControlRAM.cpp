@@ -3,16 +3,14 @@
 #include "words/Word16.hpp"
 
 
+const Word16Field ControlRAM::BANKSEL      = Word16Field(12, 2);
 const Word16Field ControlRAM::RAM_OR_ROM   = Word16Field(11, 1);
 const Word16Field ControlRAM::HALFSEL      = Word16Field(10, 1);
 const Word16Field ControlRAM::WORD_ADDRESS = Word16Field(0, 10);
 
 ControlRAM::ControlRAM(const ControlMemoryConfiguration* configuration) :
   _configuration(configuration),
-  _selectsROM(false),
-  _bank(0),
-  _address(0),
-  _readsHighHalf(false)
+  _addressRegister(0)
 {
   for (int address = 0; address < WORDS; address++) {
     _words[address]        = 0;
@@ -27,21 +25,30 @@ ControlRAM::~ControlRAM() {
 }
 
 void ControlRAM::loadAddress(unsigned short aluOutput) {
-  const int banksel = _configuration->banksel(aluOutput);
-  _selectsROM       = RAM_OR_ROM.isSetIn(aluOutput);
-  _bank             = banksel == BANKSEL_3 ? RAM2 : banksel;
-  _address          = WORD_ADDRESS.extractFrom(aluOutput);
-  _readsHighHalf    = HALFSEL.isSetIn(aluOutput);
+  _addressRegister = aluOutput;
+}
+
+bool ControlRAM::selectsROM() const {
+  return RAM_OR_ROM.isSetIn(_addressRegister);
+}
+
+bool ControlRAM::readsHighHalf() const {
+  return HALFSEL.isSetIn(_addressRegister);
+}
+
+int ControlRAM::bank() const {
+  const int banksel = _configuration->banksel(_addressRegister);
+  return banksel == BANKSEL_3 ? RAM2 : banksel;
 }
 
 unsigned short ControlRAM::readHalfword(const MicroInstructionMemory* rom0, int mpc) const {
-  const unsigned int word      = _selectsROM ? rom0->read(mpc).word() : _words[selectedAddress()];
+  const unsigned int word      = selectsROM() ? rom0->read(mpc).word() : _words[selectedAddress()];
   const unsigned int halfwords = word ^ MicroInstruction::INVERTED_BITS;
-  return Word16::fromUnsignedInt(_readsHighHalf ? halfwords >> HALFWORD_BITS : halfwords);
+  return Word16::fromUnsignedInt(readsHighHalf() ? halfwords >> HALFWORD_BITS : halfwords);
 }
 
 void ControlRAM::write(unsigned short high, unsigned short low) {
-  if (_selectsROM) {
+  if (selectsROM()) {
     return;
   }
   const unsigned int highHalf = high;
@@ -55,7 +62,7 @@ void ControlRAM::store(int address, unsigned int word) {
 }
 
 int ControlRAM::selectedAddress() const {
-  return _bank * BANK_WORDS + _address;
+  return bank() * BANK_WORDS + WORD_ADDRESS.extractFrom(_addressRegister);
 }
 
 const MicroInstruction& ControlRAM::read(int address) const {
@@ -73,10 +80,10 @@ void ControlRAM::saveTo(SnapshotWriter* writer) const {
     writer->appendWord(Word16::fromUnsignedInt(_words[address]));
   }
   writer->closeBlock();
-  writer->writeBool("selectsROM", _selectsROM);
-  writer->writeInt("bank", _bank);
-  writer->writeInt("address", _address);
-  writer->writeBool("readsHighHalf", _readsHighHalf);
+  writer->writeBool("selectsROM", selectsROM());
+  writer->writeInt("bank", bank());
+  writer->writeInt("address", WORD_ADDRESS.extractFrom(_addressRegister));
+  writer->writeBool("readsHighHalf", readsHighHalf());
 }
 
 void ControlRAM::restoreFrom(SnapshotReader* reader) {
@@ -87,8 +94,9 @@ void ControlRAM::restoreFrom(SnapshotReader* reader) {
     store(address, (high << HALFWORD_BITS) | low);
   }
   reader->closeBlock();
-  _selectsROM    = reader->readBool("selectsROM", _selectsROM);
-  _bank          = reader->readInt("bank", _bank);
-  _address       = reader->readInt("address", _address);
-  _readsHighHalf = reader->readBool("readsHighHalf", _readsHighHalf);
+  const bool rom       = reader->readBool("selectsROM", selectsROM());
+  const int  savedBank = reader->readInt("bank", bank());
+  const int  word      = reader->readInt("address", WORD_ADDRESS.extractFrom(_addressRegister));
+  const bool highHalf  = reader->readBool("readsHighHalf", readsHighHalf());
+  _addressRegister     = Word16::fromInt(BANKSEL.wordOf(savedBank) | RAM_OR_ROM.wordOf(Word16::bitOf(rom)) | HALFSEL.wordOf(Word16::bitOf(highHalf)) | WORD_ADDRESS.wordOf(word));
 }

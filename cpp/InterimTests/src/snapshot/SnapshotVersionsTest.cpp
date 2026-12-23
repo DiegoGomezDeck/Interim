@@ -103,17 +103,19 @@ TEST_CASE("Alto saves each name once in its section") {
 TEST_CASE("Alto restores every number and every block of words it saves, under the name it saved it") {
   SnapshotVersionsRig   alto(AltoHardware::DEFAULT_HOST_ADDRESS);
   SnapshotEntries       inverted    = SnapshotEntries::savedBy(alto.alto);
+  const SnapshotEntries onlyBank    = inverted.at("processor").at("control RAM").at("bank");
   const SnapshotEntries scheduler   = inverted.at("scheduler");
   const SnapshotEntries transceiver = inverted.at("Ethernet").at("packet transceiver");
   const SnapshotEntries holdsPage   = inverted.at("Dover").at("holdsPage");
   const SnapshotEntries changes     = inverted.at("paced input").at("pacer").at("changes");
   const SnapshotEntries pastedText  = inverted.at("paced input").at("pasted text");
   inverted.invertLastBits();
-  inverted.at("scheduler")                             = scheduler;
-  inverted.at("Ethernet").at("packet transceiver")     = transceiver;
-  inverted.at("Dover").at("holdsPage")                 = holdsPage;
-  inverted.at("paced input").at("pacer").at("changes") = changes;
-  inverted.at("paced input").at("pasted text")         = pastedText;
+  inverted.at("processor").at("control RAM").at("bank") = onlyBank;
+  inverted.at("scheduler")                              = scheduler;
+  inverted.at("Ethernet").at("packet transceiver")      = transceiver;
+  inverted.at("Dover").at("holdsPage")                  = holdsPage;
+  inverted.at("paced input").at("pacer").at("changes")  = changes;
+  inverted.at("paced input").at("pasted text")          = pastedText;
   inverted.restore(&alto.alto);
   CHECK(SnapshotEntries::savedBy(alto.alto) == inverted);
 }

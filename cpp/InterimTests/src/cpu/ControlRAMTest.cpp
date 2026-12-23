@@ -8,6 +8,7 @@
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
+#include "fakes/ControlMemoryConfigurationSpy.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 
 
@@ -179,6 +180,32 @@ TEST_CASE("ControlRAM in the 3K RAM configuration writes and reads with BANKSEL 
   CHECK(ram.read(MicroInstructionBank::RAM2, word).next() == ram2Next);
   ram.write(high, bank3Low);
   CHECK(ram.read(MicroInstructionBank::RAM2, word).next() == bank3Next);
+}
+
+TEST_CASE("ControlRAM decodes the address of its address register only when RDRAM or WRTRAM uses it, as every load of T loads the register and few are followed by one of them (manual 8.2)") {
+  const unsigned short          ramAddress = 01777;
+  ControlMemoryConfigurationSpy configuration;
+  ControlRAM                    ram(&configuration);
+  ram.loadAddress(ramAddress);
+  ram.loadAddress(ramAddress);
+  CHECK(configuration.bankselDecodings() == 0);
+  ram.readHalfword(&ROM0, MPC);
+  CHECK(configuration.bankselDecodings() == 1);
+}
+
+TEST_CASE("ControlRAM restored from a snapshot with its address register selecting the control ROM reads the ROM0 word at the MPC, the half that HALFSEL selected, as saved (manual 8.2)") {
+  const unsigned short high           = 0132;
+  const unsigned short low            = 0100325;
+  const int            mpc            = 0525;
+  const unsigned short romHighAddress = 06000;
+  ControlRAM           rom0(&ONE_K_RAM);
+  ControlRAM           saved(&ONE_K_RAM);
+  ControlRAM           restored(&ONE_K_RAM);
+  rom0.loadAddress(mpc);
+  rom0.write(high, low);
+  saved.loadAddress(romHighAddress);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.readHalfword(&rom0, mpc) == high);
 }
 
 TEST_CASE("ControlRAM restored from a snapshot holds the words of its three banks, decoded, and the address, bank and half RDRAM reads, as saved") {

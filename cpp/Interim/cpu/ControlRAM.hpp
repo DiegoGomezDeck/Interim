@@ -19,6 +19,7 @@ private:
   static const int         HALFWORD_BITS = 16;
   static const int         BANKSEL_3     = 3;
   static const int         RAM2          = 2;
+  static const Word16Field BANKSEL;
   static const Word16Field RAM_OR_ROM;
   static const Word16Field HALFSEL;
   static const Word16Field WORD_ADDRESS;
@@ -26,10 +27,13 @@ private:
   const ControlMemoryConfiguration* const _configuration;
   unsigned int                            _words[WORDS];
   const MicroInstruction*                 _instructions[WORDS];
-  bool                                    _selectsROM;
-  int                                     _bank;
-  int                                     _address;
-  bool                                    _readsHighHalf;
+  unsigned short                          _addressRegister;
+
+  bool selectsROM() const;
+
+  bool readsHighHalf() const;
+
+  int bank() const;
 
   int selectedAddress() const;
 

@@ -14,6 +14,8 @@ public:
 
   bool isSetIn(unsigned short word) const;
 
+  unsigned short wordOf(int value) const;
+
 };
 
 

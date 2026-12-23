@@ -25,3 +25,8 @@ TEST_CASE("Word16Field is set in a word when any of its bits is one") {
   CHECK(bitFour.isSetIn(0x0800));
   CHECK_FALSE(bitFour.isSetIn(0xF7FF));
 }
+
+TEST_CASE("Word16Field gives the word that holds a value in its bits and zeros in the others") {
+  const Word16Field middleByte = Word16Field(4, 8);
+  CHECK(middleByte.wordOf(0xBC) == 0x0BC0);
+}
