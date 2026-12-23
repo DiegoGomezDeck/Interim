@@ -11,6 +11,17 @@ static const std::string MUSIC_AND_SMALLTALK = "{\"name\": \"Alto I Music and Al
                                                "\"machines\": [{\"label\": \"Alto I\", \"name\": \"Smalltalk-72 Music System\", \"system\": \"Alto I\", \"drive0\": \"contralto2/Disks/music.dsk\"}, "
                                                "{\"label\": \"Alto II XM\", \"drive0\": \"contralto2/Disks/xmsmall.dsk\"}]}";
 
+TEST_CASE("RoomJSON reads the topics of a room, said once for all its Altos, and those of a run it opens as a room of one Alto") {
+  CHECK(RoomJSON::read("x.json", "{\"topics\": [\"games\", \"network\"], \"machines\": [{\"label\": \"One\", \"drive0\": null}]}").topics() == std::vector<std::string>{"games", "network"});
+  CHECK(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"One\", \"drive0\": null}]}").topics().empty());
+  CHECK(RoomJSON::read("x.json", "{\"topics\": [\"demos\"], \"drive0\": null, \"snapshots\": []}").topics() == std::vector<std::string>{"demos"});
+}
+
+TEST_CASE("RoomJSON refuses the topics that RunJSON refuses, naming the room") {
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"topics\": \"games\", \"machines\": [{\"label\": \"One\", \"drive0\": null}]}"),
+                       "the room x.json says topics \"games\": it is a list of topics", std::invalid_argument);
+}
+
 TEST_CASE("RoomJSON reads the name and description of a room, as a run file names them") {
   const Room room = RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK);
   CHECK(room.name() == "Alto I Music and Alto II Smalltalk-76");

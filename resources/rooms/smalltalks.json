@@ -4,6 +4,7 @@
   "backgroundImage": "restricted/backgrounds/byte-1981-08.jpg",
   "backgroundCredit": "BYTE, August 1981. Cover: Robert Tinney",
   "help": "Three Altos with no cable between them. Click or tap an Alto to work on it: the keyboard, the mouse, the sound and its run's help and commands go to that Alto, and Overview shows all three again. On the Alto I, answer the date with `12/18 1200` and Return, then `@a` and Return load the microcode and boot again, and `resume asmall.sv` and Return start the Smalltalk-72 Animation System. On the first Alto II XM, `resume xmsmall.boot` and Return start Smalltalk-76. On the second, with the 3K control RAM, `altost80 altost80feb8.im` and Return start Smalltalk-80.",
+  "topics": ["smalltalk", "programming"],
   "machines": [
     {
       "label": "Alto I: Smalltalk-72 Animation System",
@@ -36,7 +37,6 @@
       ],
       "screenshot": "screenshots/animation.png",
       "system": "Alto I",
-      "topic": "smalltalk",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/animation.dsk",
       "drive1": null
@@ -53,7 +53,6 @@
         {"label": "Jobs demo 3: scroll by the pixel (asFloat)", "text": "ParagraphEditor understands: 'scrollUp: n [self scrollby: n asFloat/self lineheight]'"}
       ],
       "screenshot": "screenshots/xmsmall.png",
-      "topic": "smalltalk",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/xmsmall.dsk",
       "drive1": null
@@ -67,7 +66,6 @@
         {"label": "Start Smalltalk-80", "text": "altost80 altost80feb8.im"}
       ],
       "screenshot": "screenshots/st80-maststlk.png",
-      "topic": "smalltalk",
       "controlRAM": "3K",
       "drive0": "disks/diablo/good/maststlk.dsk",
       "drive1": null

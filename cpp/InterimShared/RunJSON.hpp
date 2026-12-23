@@ -24,7 +24,6 @@ private:
   static const std::string DOVER;
   static const std::string UTILITY_PORT;
   static const std::string LOUDSPEAKER;
-  static const std::string TOPIC;
   static const std::string TRIDENT;
   static const int         TRIDENT_DRIVES;
 
@@ -46,8 +45,6 @@ private:
   static bool hasLoudspeaker(const std::string& owner, const FlatJSONObject& run);
 
   static bool isFitted(const std::string& owner, const FlatJSONObject& run, const std::string& key, const std::string& device);
-
-  static std::string topic(const std::string& owner, const FlatJSONObject& run);
 
   static std::vector<std::string> tridents(const std::string& owner, const FlatJSONObject& run);
 

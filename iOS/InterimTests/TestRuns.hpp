@@ -16,7 +16,7 @@ public:
   }
 
   static Run commanding(const std::vector<RunCommand>& commands) {
-    return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, false, false, "", commands, {}, Background::none(), Run::AUTO_AND_BUTTON);
+    return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, false, false, {}, commands, {}, Background::none(), Run::AUTO_AND_BUTTON);
   }
 
   static Run powered(const std::string& power) {
@@ -24,7 +24,7 @@ public:
   }
 
   static Run on(const Background& background) {
-    return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, false, false, "", {}, {}, background, Run::AUTO_AND_BUTTON);
+    return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, false, false, {}, {}, {}, background, Run::AUTO_AND_BUTTON);
   }
 
 };

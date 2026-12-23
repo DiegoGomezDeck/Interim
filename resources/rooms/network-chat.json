@@ -3,6 +3,7 @@
   "description": "Two Alto IIs with the non-programmers' disk on the room's Ethernet cable, stations 101 and 102, talking with Chat: what is typed on either one shows on both",
   "help": "Stations 101 and 102 talk with Chat over the room's cable. Click or tap an Alto to type on it. On station 102 type `Chat/S/E` and Return, which waits for a connection; once it says Listening for connection, on station 101 type `Chat/E/N 102'#` and Return. When both say Connected to, what is typed on either one shows on both; end each line with Return and then LF, the down arrow.",
   "screenshot": "screenshots/network-chat.png",
+  "topics": ["network"],
   "machines": [
     {
       "label": "101: Chat, calls 102",

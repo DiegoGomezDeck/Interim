@@ -3,6 +3,7 @@
   "description": "Two Alto IIs with the games disk on the room's Ethernet cable, stations 101 and 102, play BattleShip in turns: each one hides a fleet of five ships, fires at the other's and exchanges messages with it",
   "help": "Stations 101 and 102 play BattleShip over the room's cable. Click or tap an Alto to work on it. On both type `BattleShip` and Return. Then click RED (left) in the box under `Opponent` and type the address of the other Alto and Return: `102#` on station 101 and `101#` on station 102. The connection opens and each one gets a fleet, which RED turns and YELLOW moves. Click `Start` on both. The one that says `fire at will` has the turn: click a square of the sea on the left and then `Open Fire`. A letter marks a hit, and gray a miss.",
   "screenshot": "screenshots/network-battleship.png",
+  "topics": ["games", "network"],
   "machines": [
     {
       "label": "101: BattleShip",
@@ -15,7 +16,6 @@
         {"label": "Send a message", "text": "Hello"}
       ],
       "screenshot": "screenshots/games.png",
-      "topic": "games",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/games.dsk",
       "drive1": null,
@@ -31,7 +31,6 @@
         {"label": "The opponent, 101", "text": "101#"}
       ],
       "screenshot": "screenshots/games.png",
-      "topic": "games",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/games.dsk",
       "drive1": null,

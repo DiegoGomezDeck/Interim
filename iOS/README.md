@@ -121,7 +121,7 @@ windows no smaller than 375 by 375 points, the short side of an iPhone SE either
 ## Runs
 
 The app starts on the Interim Alto Lobby, the list of runs, sorted by file name as the web lobby sorts them: screenshot (or "No screenshot"),
-name, description, Alto, control RAM and packs, after the icons of what the demo has, the web's (`LobbyIcons`), drawn with SF Symbols (`LobbyIconImages`): Ready to use, Smalltalk, Games, Demos, Sound and Printer. The screenshots are 160 by 120 points, and 96 by 72 in the compact width of an
+name, description, Alto, control RAM and packs, after the icons of what the demo has, the web's (`LobbyIcons`), drawn with SF Symbols (`LobbyIconImages`): Ready to use, its topics, Sound and Printer. The screenshots are 160 by 120 points, and 96 by 72 in the compact width of an
 iPhone, so the name and details keep most of the row. Like the web lobby, it lists only the runs that say `"featured": true`,
 then a last row, Show all runs (N), that lists them all, and Show featured runs to go back (`RunSelection`); with no
 featured run it lists them all, with no such row. Choosing one boots it with its packs in drives 0 and 1 and its control
@@ -201,7 +201,7 @@ Save, beside Lobby, takes a snapshot of every Alto of the room at the moment of 
 `SaveSnapshotAlert`, which proposes the file name of the room or run, the date and the time, as `network-mail-2026-12-23 17.45`; a name already used gets a number after it, so no snapshot is
 ever written over. The room waits, for a moment too short to see, until no packet is on its cable; with a halted Alto
 nothing is saved, and an alert says why. The packs of a run live in memory only, so this is also the way to keep what was
-written on them. The snapshots are in the app's Documents, in `Snapshots/rooms/<room>/` or `Snapshots/runs/<run>/`
+written on them. The snapshots are in the app's Office, in `Snapshots/rooms/<room>/` or `Snapshots/runs/<run>/`
 (`UserSnapshots`), and stay there when the app is updated.
 
 They are listed under Your snapshots in `StartChoiceViewController`, which then asks where to start also in a room or run with no

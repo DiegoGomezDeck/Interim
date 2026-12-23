@@ -354,8 +354,9 @@ false is left out and its problem shown under the grid (`#runsStatus`), one line
 the iOS app runs it. Each card shows its screenshot
 on top (No screenshot until one is saved), its name, its description, its help, and small details: its system, its control RAM and the file name of each pack (the path relative to `restricted/` on hover). A click
 anywhere on a card opens `room.html?room=runs/<file>`. Before the details each card, a run's or a room's, draws what the demo has (`LobbyIcons` of `cpp/InterimHost`), with its name
-on hover: Ready to use, a room with a snapshot that `snapshots.json` lists as saved; Smalltalk, Games or Demos, the `"topic"` of the run's JSON (`"smalltalk"`, `"games"` or `"demos"`); Sound, a run with
-`"playsAudioDAC": true` (its programs play through the audio DAC) or `"utilityPort": "loudspeaker"`; and Printer, one with `"printer": "dover"`. A new run says its own in its JSON. Open run… in its header opens `room.html` with no run, its Info open;
+on hover: Ready to use, a room with a snapshot that `snapshots.json` lists as saved; its topics, one or several of Smalltalk, Games, Demos, Office, Network, Programming, Tests and System,
+the `"topics"` of the JSON of the run or of the room (`["smalltalk", "programming"]`); Sound, a run with
+`"playsAudioDAC": true` (its programs play through the audio DAC) or `"utilityPort": "loudspeaker"`; and Printer, one with `"printer": "dover"`. A new run or room says its own in its JSON. Open run… in its header opens `room.html` with no run, its Info open;
 `room.html` links back to it as Lobby; once its Altos run, the button first asks in a dialog (`#lobbyQuestion`), as the iOS app does and with the
 same texts (`BackToLobby` of `cpp/InterimHost`), as they are switched off and lose what they had in memory. Closing the tab or going
 Back in the browser asks nothing. The lobby reads `runs/index.json`, the run files as a JSON array, which the build writes with

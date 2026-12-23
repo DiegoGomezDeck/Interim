@@ -2,6 +2,7 @@
   "name": "An Alto finds another by its name (network-names)",
   "description": "The Mesa Alto Gateway of 1982 and two Alto IIs with the diagnostics disk, stations 101 and 102, on the room's Ethernet cable. The Gateway's Pup-Network.directory, compiled by Xerox's own BuildUnivDirectory of 1981, names them Gateway, Alan and Adele: Alan opens an FTP connection to Adele by name",
   "help": "Alan, station 101, opens an FTP connection to Adele, station 102, by the name the Gateway gives it over the room's cable. Click or tap an Alto to type on it. On the Gateway type `Install`, `n`, your name, a disk name and `n`; once the Alto has booted again `RunMesa Gateway`, and wait about two minutes for its last lines, HostWatcher and TimeChecker. On Alan and on Adele type `Ftp`. On Alan type `Adele` and Return instead of `102#`: the Gateway answers which station has that name, and Adele's FTP Server greets. Then `Retrieve DIAG.CM` and Return twice: Adele sends the file over the cable.",
+  "topics": ["network"],
   "machines": [
     {
       "label": "Alto II XM, host 1: Gateway",

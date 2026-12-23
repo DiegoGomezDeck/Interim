@@ -37,14 +37,18 @@ TEST_CASE("LobbyIcons gives a room the icons of all its Altos, each once and alw
         std::vector<std::string>{"Sound", "Printer"});
 }
 
-TEST_CASE("LobbyIcons gives a run the icon of its topic, Smalltalk, Games or Demos, before Sound") {
-  CHECK(titlesOf("{\"topic\": \"smalltalk\", \"playsAudioDAC\": true, \"drive0\": null}") == std::vector<std::string>{"Smalltalk", "Sound"});
-  CHECK(titlesOf("{\"topic\": \"demos\", \"drive0\": null}") == std::vector<std::string>{"Demos"});
-  CHECK(titlesOf("{\"topic\": \"games\", \"utilityPort\": \"loudspeaker\", \"drive0\": null}") == std::vector<std::string>{"Games", "Sound"});
+TEST_CASE("LobbyIcons gives a run the icon of its topic before Sound") {
+  CHECK(titlesOf("{\"topics\": [\"smalltalk\"], \"playsAudioDAC\": true, \"drive0\": null}") == std::vector<std::string>{"Smalltalk", "Sound"});
+  CHECK(titlesOf("{\"topics\": [\"demos\"], \"drive0\": null}") == std::vector<std::string>{"Demos"});
+  CHECK(titlesOf("{\"topics\": [\"games\"], \"utilityPort\": \"loudspeaker\", \"drive0\": null}") == std::vector<std::string>{"Games", "Sound"});
+}
+
+TEST_CASE("LobbyIcons gives a room the icons of all its topics, in the order of RunTopic, however it lists them") {
+  CHECK(titlesOf("{\"topics\": [\"network\", \"games\"], \"machines\": [{\"label\": \"One\", \"drive0\": null}]}") == std::vector<std::string>{"Games", "Network"});
 }
 
 TEST_CASE("LobbyIcons gives Ready to use, first, to a room with a snapshot to start from, and not to one whose snapshots are not there") {
-  const std::string named = "{\"topic\": \"games\", \"drive0\": null, \"snapshots\": [{\"label\": \"Ready\", \"file\": \"snapshots/ready.snapshot\"}]}";
+  const std::string named = "{\"topics\": [\"games\"], \"drive0\": null, \"snapshots\": [{\"label\": \"Ready\", \"file\": \"snapshots/ready.snapshot\"}]}";
   CHECK(titlesOf(named, RoomJSON::read("x.json", named).snapshots()) == std::vector<std::string>{"Ready to use", "Games"});
   CHECK(titlesOf(named) == std::vector<std::string>{"Games"});
 }

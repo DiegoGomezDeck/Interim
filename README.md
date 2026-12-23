@@ -156,7 +156,7 @@ of a run file, so it needs no other file. All of them run at once; a click or a 
 - Power: a run, or a machine of a room, with `"power": "auto+button"`, the default, starts by itself and can be powered off and on;
   `"auto"` starts by itself and has no button, and `"button"` stays off until its button is pressed
 
-The lobby draws on each demo what it has: Ready to use (a prepared snapshot), Smalltalk, Games, Demos, Sound and Printer.
+The lobby draws on each demo what it has: Ready to use (a prepared snapshot), its topics (Smalltalk, Games, Demos, Office, Network, Programming, Tests and System), Sound and Printer.
 
 A run that names no Trident pack or no printer is an Alto without that board.
 

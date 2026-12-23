@@ -3,6 +3,7 @@
   "description": "Two Alto IIs, stations 101 and 102, play Maze War on the room's Ethernet cable, and a third one, station 103, watches their packets with EtherWatch, of 1979, which sends none",
   "help": "Station 103 watches the packets of 101 and 102 on the room's cable. Click or tap an Alto to type on it. On station 103 type `EtherWatch` and Return, and press A. On 101 and 102 type `mazewar`, `n` to skip the help, a name and Return; then Return again on 101, and once it shows its maze Return on 102. On 103 press F and type `12` and Return, and then walk with one of the players, D forward, S left, F right, A back: each key is a packet, and a new line on 103.",
   "screenshot": "screenshots/network-etherwatch.png",
+  "topics": ["games", "network"],
   "machines": [
     {
       "label": "101: Maze War, starts the game",
@@ -14,7 +15,6 @@
         {"label": "Your name", "text": "Alice"}
       ],
       "screenshot": "screenshots/allgames.png",
-      "topic": "games",
       "controlRAM": "1K",
       "drive0": "disks/diablo/good/allgames.dsk",
       "drive1": null,
@@ -30,7 +30,6 @@
         {"label": "Your name", "text": "Bob"}
       ],
       "screenshot": "screenshots/allgames.png",
-      "topic": "games",
       "controlRAM": "1K",
       "drive0": "disks/diablo/good/allgames.dsk",
       "drive1": null,

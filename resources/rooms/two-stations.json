@@ -2,6 +2,7 @@
   "name": "Two Altos on an Ethernet cable (two-stations)",
   "description": "Two Alto IIs with the diagnostics disk on the room's Ethernet cable, stations 101 and 102: station 101 fetches DIAG.CM from station 102 with FTP",
   "help": "Station 101 fetches DIAG.CM from station 102 over the room's cable with FTP. Click or tap an Alto to type on it: Commands offers its steps in order, and Type types the one chosen and Return. On 101 type `Delete DIAG.CM`, so that DIAG.CM comes over as a new file, then `Ftp`. On 102 type `Ftp`: its FTP Server waits for 101. Back on 101, at the `*` of FTP User, type `102#`: FTP answers `< Alto Pup Ftp Server`, and 102 shows `Connection Open with` and 101. Type `Retrieve DIAG.CM`, then Return again to keep the local name: 102 sends DIAG.CM over the cable and both FTP windows count its 2659 bytes. `Quit` returns to the Executive, where `Type DIAG.CM` shows the file that came over.",
+  "topics": ["network"],
   "machines": [
     {
       "label": "101 Alto II XM: FTP User",

@@ -10,6 +10,11 @@ static NSString* const SPACE = @"  ";
     @"smalltalk" : @"balloon",
     @"games" : @"gamecontroller",
     @"demos" : @"sparkles",
+    @"office" : @"doc.text",
+    @"network" : @"network",
+    @"programming" : @"chevron.left.forwardslash.chevron.right",
+    @"tests" : @"checklist",
+    @"system" : @"cpu",
     @"sound" : @"speaker.wave.2",
     @"printer" : @"printer",
   };

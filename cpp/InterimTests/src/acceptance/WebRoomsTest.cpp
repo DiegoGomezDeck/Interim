@@ -4,11 +4,13 @@
 #include "Room.hpp"
 #include "RoomJSON.hpp"
 #include "RoomLane.hpp"
+#include "RunTopic.hpp"
 #include "acceptance/CommittedRuns.hpp"
 #include "acceptance/WebRooms.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "room/RoomCatalogue.hpp"
 
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -122,23 +124,53 @@ TEST_CASE("The web's network-mail room puts the Mesa Alto Gateway, the IFS file 
   CHECK(room.machine(3).run().hostAddress() == 0102);
 }
 
+static const std::map<std::string, std::set<std::string>> ROOMS_ABOUT = {
+  {"smalltalk", {"network-smalltalk-ftp.json", "smalltalks.json"}},
+  {"games", {"network-battleship.json", "network-etherwatch.json", "network-maze-war.json", "network-trek.json"}},
+  {"demos", {}},
+  {"office", {"network-mail.json", "network-print.json"}},
+  {"network", {"network-battleship.json", "network-chat.json", "network-etherwatch.json", "network-mail.json", "network-maze-war.json", "network-names.json", "network-netexec.json", "network-print.json", "network-smalltalk-ftp.json", "network-teleswat.json", "network-trek.json", "time-server.json", "two-stations.json"}},
+  {"programming", {"network-smalltalk-ftp.json", "network-teleswat.json", "smalltalks.json"}},
+  {"tests", {}},
+  {"system", {}}
+};
+
 static std::set<std::string> roomsAbout(const std::string& topic) {
   const RunFolderFiles  folder(CommittedRuns::roomFolder());
   const RoomCatalogue   catalogue(&folder);
   std::set<std::string> rooms;
   for (int index = 0; index < catalogue.size(); index++) {
-    for (int machine = 0; machine < catalogue.room(index).size(); machine++) {
-      if (catalogue.room(index).machine(machine).run().topic() == topic) {
-        rooms.insert(catalogue.file(index));
-      }
+    if (catalogue.room(index).isAbout(topic)) {
+      rooms.insert(catalogue.file(index));
     }
   }
   return rooms;
 }
 
-TEST_CASE("The web rooms with an Alto that runs a Smalltalk say that Smalltalk is its topic, and the rooms where two play that games is") {
-  CHECK(roomsAbout("smalltalk") == std::set<std::string>{"network-smalltalk-ftp.json", "smalltalks.json"});
-  CHECK(roomsAbout("games") == std::set<std::string>{"network-battleship.json", "network-etherwatch.json", "network-maze-war.json", "network-trek.json"});
+TEST_CASE("Each web room says its topics, at least one: several when it is about several things") {
+  const std::vector<RunTopic> topics = RunTopic::all();
+  REQUIRE(topics.size() == ROOMS_ABOUT.size());
+  for (size_t index = 0; index < topics.size(); index++) {
+    INFO(topics[index].name());
+    CHECK(roomsAbout(topics[index].name()) == ROOMS_ABOUT.at(topics[index].name()));
+  }
+  const RunFolderFiles folder(CommittedRuns::roomFolder());
+  const RoomCatalogue  catalogue(&folder);
+  for (int index = 0; index < catalogue.size(); index++) {
+    INFO(catalogue.file(index));
+    CHECK_FALSE(catalogue.room(index).topics().empty());
+  }
+}
+
+TEST_CASE("A web room says its topics once, for all its Altos: the lobby does not read those of a machine") {
+  const RunFolderFiles folder(CommittedRuns::roomFolder());
+  const RoomCatalogue  catalogue(&folder);
+  for (int index = 0; index < catalogue.size(); index++) {
+    for (int machine = 0; machine < catalogue.room(index).size(); machine++) {
+      INFO(catalogue.file(index));
+      CHECK(catalogue.room(index).machine(machine).run().topics().empty());
+    }
+  }
 }
 
 TEST_CASE("Every web room is a room file that RoomJSON reads") {

@@ -3,6 +3,7 @@
   "description": "Two Alto IIs on the room's Ethernet cable: Smalltalk-76 on station 101 and an FTP server on station 102, whose disk has the picture elf.pic, which Smalltalk fetches over the cable and shows",
   "help": "Smalltalk-76 on station 101 fetches the picture elf.pic from the FTP server on station 102 over the room's cable and shows it. Click or tap an Alto to type on it. On station 102 type `Ftp` and Return. On station 101 type `resume xmsmall.boot` and Return; in Smalltalk click RED twice in the big pane of the Classes window and type Return, `FtpDirectory new server: '102''#'; open;` and Return, `retrieve: 'elf.pic';` and Return, `closeThen: 'Resume xmsmall.boot'.` ESC selects what you typed; hold YELLOW and choose doit. Smalltalk saves itself and leaves, Ftp fetches the picture over the cable, which station 102 notes, and Smalltalk comes back, about a minute later. Click RED in the same pane, type `BitRect new filin: 'elf'; show.` and ESC, and choose doit again: about a minute later the elf, once on the disk of station 102, shows on station 101.",
   "screenshot": "screenshots/network-smalltalk-ftp.png",
+  "topics": ["smalltalk", "network", "programming"],
   "machines": [
     {
       "label": "101: Smalltalk-76",
@@ -17,7 +18,6 @@
         {"label": "Show the picture", "text": "BitRect new filin: 'elf'; show."}
       ],
       "screenshot": "screenshots/xmst76.png",
-      "topic": "smalltalk",
       "controlRAM": "1K",
       "drive0": "disks/diablo/good/xmst76.dsk44",
       "drive1": null,

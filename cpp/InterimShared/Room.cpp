@@ -6,12 +6,13 @@
 
 const std::string Room::NONE = "";
 
-Room::Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, const std::vector<RoomMachine>& machines,
-           const std::vector<NamedSnapshot>& snapshots) :
+Room::Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, const std::vector<std::string>& topics,
+           const std::vector<RoomMachine>& machines, const std::vector<NamedSnapshot>& snapshots) :
   _name(name),
   _description(description),
   _help(help),
   _screenshot(screenshotOf(screenshot, machines)),
+  _topics(topics),
   _machines(machines),
   _lanes(lanesOf(machines)),
   _snapshots(snapshots)
@@ -23,6 +24,7 @@ Room::Room(const Run& run) :
   _description(run.description()),
   _help(NONE),
   _screenshot(run.screenshot()),
+  _topics(run.topics()),
   _machines(oneMachineOn(run)),
   _lanes(lanesOf(_machines)),
   _snapshots()
@@ -88,6 +90,14 @@ std::string Room::screenshotIn(const std::string& restricted) const {
   return RestrictedPath::in(restricted, _screenshot);
 }
 
+const std::vector<std::string>& Room::topics() const {
+  return _topics;
+}
+
+bool Room::isAbout(const std::string& topic) const {
+  return includes(_topics, topic);
+}
+
 int Room::size() const {
   return SharedConversions::toInt(_machines.size());
 }
@@ -105,7 +115,7 @@ const std::vector<NamedSnapshot>& Room::snapshots() const {
 }
 
 Room Room::withSnapshots(const std::vector<NamedSnapshot>& snapshots) const {
-  return Room(_name, _description, _help, _screenshot, _machines, snapshots);
+  return Room(_name, _description, _help, _screenshot, _topics, _machines, snapshots);
 }
 
 std::vector<std::string> Room::missingPacksIn(const std::string& restricted, const ResourceFiles* files) const {
@@ -121,9 +131,9 @@ std::vector<std::string> Room::missingPacksIn(const std::string& restricted, con
   return missing;
 }
 
-bool Room::includes(const std::vector<std::string>& packs, const std::string& pack) {
-  for (int index = 0; index < SharedConversions::toInt(packs.size()); index++) {
-    if (packs[SharedConversions::toIndex(index)] == pack) {
+bool Room::includes(const std::vector<std::string>& texts, const std::string& text) {
+  for (int index = 0; index < SharedConversions::toInt(texts.size()); index++) {
+    if (texts[SharedConversions::toIndex(index)] == text) {
       return true;
     }
   }

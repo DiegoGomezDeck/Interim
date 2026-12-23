@@ -2,6 +2,7 @@
 
 #include "RunCatalogue.hpp"
 #include "RunJSON.hpp"
+#include "RunTopic.hpp"
 #include "acceptance/CommittedRuns.hpp"
 #include "files/RunFolderFiles.hpp"
 
@@ -171,21 +172,46 @@ TEST_CASE("Of the web runs only the Smalltalk-72 Music System says that it plays
   }
 }
 
+static const std::map<std::string, std::set<std::string>> RUNS_ABOUT = {
+  {"smalltalk", {"animation.json", "animbkup.json", "diablo44-blank.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
+  {"games", {"allgames.json", "clark-games.json", "games.json", "gamesb.json", "netboot-games.json"}},
+  {"demos", {}},
+  {"office", {"bravox.json", "bravox-bfs.json", "bravox54.json", "gsl.json", "nonprog.json", "nonprog-bfs.json", "proofreader.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json"}},
+  {"network", {"cable-diag.json", "gateway.json", "ifs.json", "ivy.json", "onedisklily.json"}},
+  {"programming", {"animation.json", "animbkup.json", "bcpl.json", "bcplprog.json", "boggsifsscavdisk.json", "diablo44-blank.json", "johnsson-3kramtest.json", "josh.json", "mesa5.json", "mesa6.json", "mesaprog.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
+  {"tests", {"diag.json", "diags.json", "keytest.json", "orbittest.json", "tdisk4.json", "tdisk8.json"}},
+  {"system", {"alto-boots.json", "experimental.json", "ifs-trident.json", "os12.5.empty.json", "os20.16.empty.json", "stancsl.json", "trident-blank.json"}}
+};
+
+static bool includes(const std::vector<std::string>& texts, const std::string& text) {
+  return std::find(texts.begin(), texts.end(), text) != texts.end();
+}
+
 static std::set<std::string> runsAbout(const std::string& topic) {
   const RunFolderFiles  folder(CommittedRuns::runFolder());
   const RunCatalogue    catalogue(&folder);
   std::set<std::string> runs;
   for (int index = 0; index < catalogue.size(); index++) {
-    if (catalogue.run(index).topic() == topic) {
+    if (includes(catalogue.run(index).topics(), topic)) {
       runs.insert(catalogue.run(index).file());
     }
   }
   return runs;
 }
 
-TEST_CASE("The web runs that start a Smalltalk say that Smalltalk is their topic, and the disks of games that games is") {
-  CHECK(runsAbout("smalltalk") == std::set<std::string>{"animation.json", "animbkup.json", "diablo44-blank.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"});
-  CHECK(runsAbout("games") == std::set<std::string>{"allgames.json", "alto-boots.json", "clark-games.json", "games.json", "gamesb.json", "netboot-games.json"});
+TEST_CASE("Each web run says its topics, at least one: several when it is about several things") {
+  const std::vector<RunTopic> topics = RunTopic::all();
+  REQUIRE(topics.size() == RUNS_ABOUT.size());
+  for (size_t index = 0; index < topics.size(); index++) {
+    INFO(topics[index].name());
+    CHECK(runsAbout(topics[index].name()) == RUNS_ABOUT.at(topics[index].name()));
+  }
+  const RunFolderFiles folder(CommittedRuns::runFolder());
+  const RunCatalogue   catalogue(&folder);
+  for (int index = 0; index < catalogue.size(); index++) {
+    INFO(catalogue.run(index).file());
+    CHECK_FALSE(catalogue.run(index).topics().empty());
+  }
 }
 
 static const std::vector<std::string> ANIMATION_COMMANDS = {"12/18 1200", "@a", "resume asmall.sv", "3+4`", "for i to 4 (@ turn 90 go 100)`", "@ home erase`", "for i to 120 (@ go i turn 89)`", "to square size (:size. for i to 4 (@ go size turn 90))`", "for j to 12 (square 80. @ turn 30)`", "\"joe _ turtle`", "joe turn 45 go 80 turn 90 go 80`", "repeat (@ goto mx my)`", "\"disp _ dispframe 16 480 8 220 string 2000`", "show for`", "disp clear`", "to box : pal size (isnew?(\"pal _ turtle. \"size _ 50. SELF draw. !SELF) %draw?(for i to 4 (pal go size turn 90)) %undraw?(pal white. SELF draw. pal black) %turn?(SELF undraw. pal turn :. SELF draw) %grow?(SELF undraw. \"size _ size + :. SELF draw))`", "\"joe _ box`", "joe turn 30`", "joe grow 20`", "\"jill _ box`", "for k to 10 (joe turn 20. jill turn 340)`", "repeat (joe turn 11. jill turn 347)`"};

@@ -16,8 +16,8 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   objects, each with a `label` and a `text`, both strings and not empty, or a `trident0` to `trident7` that is not a
   string or null; a run that names any of them has a Trident board of 8 drives (`tridents()`), one that names none has
   none. It refuses a `utilityPort` other than `"loudspeaker"` (`hasLoudspeaker()`) or null, the default: nothing plugged in, a
-  `playsAudioDAC` other than true or false (the default), which says that its programs play through the audio DAC every Alto has, and a `topic`
-  other than the names of `RunTopic::all()` (none by default); a new topic is one more line there, with its name and its title, and a drawing by that name in each host. A
+  `playsAudioDAC` other than true or false (the default), which says that its programs play through the audio DAC every Alto has, and `topics`
+  that are not a list of the names of `RunTopic::all()` (none by default; `TopicsJSON`), which a room says once, for all its Altos; a new topic is one more line there, with its name and its title, and a drawing by that name in each host. A
   `RunCommand` is one of them: the text it types, its `typed()`, is the `text` and a carriage return, which `PastedText`
   turns into RETURN, so a host types it with its paste.
 - `RoomJSON` reads a room file, several Altos at once, into a `Room`: its `name` (by default its file name without .json,

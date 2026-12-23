@@ -7,7 +7,7 @@ std::vector<LobbyIcon> LobbyIcons::of(const Room& room, const std::vector<NamedS
     icons.push_back(LobbyIcon::ready());
   }
   for (const RunTopic& topic : RunTopic::all()) {
-    if (isAbout(topic, room)) {
+    if (room.isAbout(topic.name())) {
       icons.push_back(LobbyIcon::of(topic));
     }
   }
@@ -18,15 +18,6 @@ std::vector<LobbyIcon> LobbyIcons::of(const Room& room, const std::vector<NamedS
     icons.push_back(LobbyIcon::printer());
   }
   return icons;
-}
-
-bool LobbyIcons::isAbout(const RunTopic& topic, const Room& room) {
-  for (int machine = 0; machine < room.size(); machine++) {
-    if (room.machine(machine).run().topic() == topic.name()) {
-      return true;
-    }
-  }
-  return false;
 }
 
 bool LobbyIcons::hasSound(const Run& run) {

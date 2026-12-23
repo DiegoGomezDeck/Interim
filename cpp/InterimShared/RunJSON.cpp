@@ -4,7 +4,7 @@
 #include "HostAddress.hpp"
 #include "JSONFileName.hpp"
 #include "RunCommandsJSON.hpp"
-#include "RunTopic.hpp"
+#include "TopicsJSON.hpp"
 
 #include <stdexcept>
 
@@ -23,7 +23,6 @@ const std::string RunJSON::PRINTER              = "printer";
 const std::string RunJSON::DOVER                = "dover";
 const std::string RunJSON::UTILITY_PORT         = "utilityPort";
 const std::string RunJSON::LOUDSPEAKER          = "loudspeaker";
-const std::string RunJSON::TOPIC                = "topic";
 const std::string RunJSON::TRIDENT              = "trident";
 const int         RunJSON::TRIDENT_DRIVES       = 8;
 
@@ -54,7 +53,7 @@ Run RunJSON::runOf(const std::string& owner, const std::string& file, const Flat
              printsOnDover(owner, run),
              hasLoudspeaker(owner, run),
              flag(owner, run, "playsAudioDAC"),
-             topic(owner, run),
+             TopicsJSON::read(owner, run),
              RunCommandsJSON::read(owner, run),
              tridents(owner, run),
              BackgroundJSON::read(owner, run),
@@ -132,16 +131,6 @@ bool RunJSON::isFitted(const std::string& owner, const FlatJSONObject& run, cons
     throw std::invalid_argument(owner + " says " + key + " " + run.said(key) + ": it is " + quoted(device) + " or null");
   }
   return true;
-}
-
-std::string RunJSON::topic(const std::string& owner, const FlatJSONObject& run) {
-  if (!run.has(TOPIC)) {
-    return NONE;
-  }
-  if (!run.hasText(TOPIC) || !RunTopic::isNamed(run.text(TOPIC))) {
-    throw std::invalid_argument(owner + " says " + TOPIC + " " + run.said(TOPIC) + ": it is " + RunTopic::namesQuoted());
-  }
-  return run.text(TOPIC);
 }
 
 std::vector<std::string> RunJSON::tridents(const std::string& owner, const FlatJSONObject& run) {

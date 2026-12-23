@@ -6,6 +6,7 @@
 #include "NamedSnapshotsJSON.hpp"
 #include "RunJSON.hpp"
 #include "SharedConversions.hpp"
+#include "TopicsJSON.hpp"
 
 #include <stdexcept>
 
@@ -28,6 +29,7 @@ Room RoomJSON::read(const std::string& file, const std::string& json) {
               room.textOr("description", NONE),
               room.textOr("help", NONE),
               room.textOr("screenshot", NONE),
+              TopicsJSON::read("the room " + file, room),
               placed,
               NamedSnapshotsJSON::read("the room " + file, room));
 }

@@ -2,6 +2,7 @@
 
 #include "Run.hpp"
 #include "RunJSON.hpp"
+#include "RunTopic.hpp"
 
 #include <stdexcept>
 #include <string>
@@ -86,16 +87,19 @@ TEST_CASE("RunJSON reads \"playsAudioDAC\": true as a run whose programs play th
   CHECK_FALSE(RunJSON::read("bare.json", "{\"playsAudioDAC\": false, \"drive0\": null}").playsAudioDAC());
 }
 
-TEST_CASE("RunJSON reads the topic of a run, smalltalk, games or demos; a run without it has none") {
-  CHECK(RunJSON::read("st76.json", "{\"topic\": \"smalltalk\", \"drive0\": null}").topic() == "smalltalk");
-  CHECK(RunJSON::read("games.json", "{\"topic\": \"games\", \"drive0\": null}").topic() == "games");
-  CHECK(RunJSON::read("clock.json", "{\"topic\": \"demos\", \"drive0\": null}").topic() == "demos");
-  CHECK(RunJSON::read("bare.json", BARE_RUN).topic().empty());
+TEST_CASE("RunJSON reads the topics of a run; a run without them, or with an empty list, has none") {
+  CHECK(RunJSON::read("st76.json", "{\"topics\": [\"smalltalk\", \"programming\"], \"drive0\": null}").topics() == std::vector<std::string>{"smalltalk", "programming"});
+  CHECK(RunJSON::read("bare.json", BARE_RUN).topics().empty());
+  CHECK(RunJSON::read("bare.json", "{\"topics\": [], \"drive0\": null}").topics().empty());
 }
 
-TEST_CASE("RunJSON refuses a topic other than smalltalk, games or demos") {
-  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"topic\": \"chess\", \"drive0\": null}"),
-                       "the run x.json says topic \"chess\": it is \"smalltalk\", \"games\" or \"demos\"", std::invalid_argument);
+TEST_CASE("RunJSON refuses topics that are not a list of the names of RunTopic") {
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"topics\": [\"games\", \"chess\"], \"drive0\": null}"),
+                       ("the run x.json has the topic \"chess\": a topic is " + RunTopic::namesQuoted()).c_str(), std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"topics\": \"games\", \"drive0\": null}"),
+                       "the run x.json says topics \"games\": it is a list of topics", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"topics\": [{}], \"drive0\": null}"),
+                       "the run x.json says topics a list: it is a list of topics", std::invalid_argument);
 }
 
 TEST_CASE("RunJSON refuses a playsAudioDAC other than true or false") {

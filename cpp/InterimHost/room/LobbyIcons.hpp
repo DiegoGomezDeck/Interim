@@ -10,8 +10,6 @@
 
 class LobbyIcons {
 private:
-  static bool isAbout(const RunTopic& topic, const Room& room);
-
   static bool hasSound(const Run& run);
 
   static bool hasPrinter(const Run& run);

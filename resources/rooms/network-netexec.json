@@ -3,6 +3,7 @@
   "description": "The Mesa Alto Gateway of 1982, host 1 of net 1, serves its 43 boot files over the room's Ethernet cable, and an Alto II with the diagnostics disk, station 101, loads programs from it with NetExec, the Network Executive, instead of from its own disk",
   "help": "Station 101 loads a program from the Gateway over the room's cable. Click or tap an Alto to type on it. On the Gateway type `Install`, `n`, your name, a disk name and `n`; once the Alto has booted again `RunMesa Gateway`, whose screen goes dark, and wait about two minutes, until its cursor is a G. On station 101 type `NetExec`: the Network Executive comes over the cable. `?`, without Return, lists what the Gateway serves, and a name with Return loads it: `Boggs`, `Kal`, `StarWars` or `PinBall`.",
   "screenshot": "screenshots/network-netexec.png",
+  "topics": ["network"],
   "snapshots": [
     {
       "label": "The Gateway is ready: only NetExec is left",
