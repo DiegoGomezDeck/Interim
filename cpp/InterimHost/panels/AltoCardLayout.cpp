@@ -3,22 +3,22 @@
 #include <algorithm>
 
 
-AltoCardLayout::AltoCardLayout(const PageSize& card, int commands) :
+AltoCardLayout::AltoCardLayout(const PageSize& card, bool hasCommands) :
   _card(card),
-  _commands(commands)
+  _hasCommands(hasCommands)
 {
 }
 
-double AltoCardLayout::heightOf(int commands) {
-  return commands == 0 ? 0 : commands * (COMMAND_HEIGHT + COMMAND_GAP) + PADDING - COMMAND_GAP;
+double AltoCardLayout::commandsHeight(bool hasCommands) {
+  return hasCommands ? COMMAND_HEIGHT + PADDING : 0;
 }
 
-PageSize AltoCardLayout::sizeFor(const PageSize& available, double infoHeight, int commands) {
-  return PageSize(available.width(), std::min(available.height(), HEADER_HEIGHT + infoHeight + heightOf(commands)));
+PageSize AltoCardLayout::sizeFor(const PageSize& available, double infoHeight, bool hasCommands) {
+  return PageSize(available.width(), std::min(available.height(), HEADER_HEIGHT + infoHeight + commandsHeight(hasCommands)));
 }
 
-double AltoCardLayout::commandsHeight() const {
-  return std::min(heightOf(_commands), _card.height() * COMMANDS_SHARE_OF_CARD);
+double AltoCardLayout::commandsTop() const {
+  return _card.height() - commandsHeight(_hasCommands);
 }
 
 PageRect AltoCardLayout::nameFrame() const {
@@ -30,17 +30,13 @@ PageRect AltoCardLayout::closeFrame() const {
 }
 
 PageRect AltoCardLayout::infoFrame() const {
-  return PageRect(0, HEADER_HEIGHT, _card.width(), std::max(0.0, _card.height() - HEADER_HEIGHT - commandsHeight()));
+  return PageRect(0, HEADER_HEIGHT, _card.width(), std::max(0.0, commandsTop() - HEADER_HEIGHT));
 }
 
-PageRect AltoCardLayout::commandsFrame() const {
-  return PageRect(0, _card.height() - commandsHeight(), _card.width(), commandsHeight());
+PageRect AltoCardLayout::commandListFrame() const {
+  return PageRect(PADDING, commandsTop(), typeFrame().minX() - COMMAND_GAP - PADDING, COMMAND_HEIGHT);
 }
 
-PageSize AltoCardLayout::commandsSize() const {
-  return PageSize(_card.width(), heightOf(_commands));
-}
-
-PageRect AltoCardLayout::commandFrame(int command) const {
-  return PageRect(PADDING, command * (COMMAND_HEIGHT + COMMAND_GAP), _card.width() - 2 * PADDING, COMMAND_HEIGHT);
+PageRect AltoCardLayout::typeFrame() const {
+  return PageRect(_card.width() - PADDING - TYPE_WIDTH, commandsTop(), TYPE_WIDTH, COMMAND_HEIGHT);
 }

@@ -42,7 +42,7 @@ static const CGRect CARD = { { 0, 0 }, { 290, 500 } };
 
 - (void)setUp {
   _recorder      = [[AltoCardRecorder alloc] init];
-  _card          = [[AltoCardView alloc] initWithLabel:@"101 Alto II XM" run:TestRuns::commanding({ RunCommand("Ftp", "Ftp"), RunCommand("Chat", "Chat") })];
+  _card          = [[AltoCardView alloc] initWithLabel:@"101 Alto II XM" run:TestRuns::commanding({ RunCommand("Ftp", "Ftp"), RunCommand("Talk to the server", "Chat Ivy") })];
   _card.delegate = _recorder;
   _card.frame    = CARD;
   [_card layoutIfNeeded];
@@ -54,14 +54,51 @@ static const CGRect CARD = { { 0, 0 }, { 290, 500 } };
   XCTAssertTrue([_card.infoView.textView.text containsString:@"DRIVES\nDrive 0: none"], @"%@", _card.infoView.textView.text);
 }
 
-- (void)testAsksToTypeTheCommandWhoseButtonIsTapped {
-  XCTAssertEqual(_card.commandButtons.count, (NSUInteger) 2);
-  [_card.commandButtons[1] sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-  XCTAssertEqualObjects(_recorder.typed, [NSString stringWithUTF8String:RunCommand("Chat", "Chat").typed().c_str()]);
+- (void)testShowsItsFirstCommandByItsLabelOverItsTextInMonospace {
+  UIButtonConfiguration* shown = _card.commandListButton.configuration;
+  XCTAssertEqualObjects(shown.attributedTitle.string, @"Ftp");
+  XCTAssertEqualObjects(shown.attributedSubtitle.string, @"Ftp");
+  UIFont* font = [shown.attributedSubtitle attribute:NSFontAttributeName atIndex:0 effectiveRange:nil];
+  XCTAssertTrue((font.fontDescriptor.symbolicTraits & UIFontDescriptorTraitMonoSpace) != 0);
 }
 
-- (void)testShowsEachCommandByItsLabel {
-  XCTAssertTrue([[_card.commandButtons[0] attributedTitleForState:UIControlStateNormal].string hasPrefix:@"Ftp"]);
+- (void)testListsItsCommandsAsAMenuWithTheChosenOneMarked {
+  XCTAssertTrue(_card.commandListButton.showsMenuAsPrimaryAction);
+  NSArray<UIMenuElement*>* listed = _card.commandListButton.menu.children;
+  XCTAssertEqual(listed.count, (NSUInteger) 2);
+  XCTAssertEqualObjects(listed[1].title, @"Talk to the server");
+  XCTAssertEqual(((UIAction*) listed[0]).state, UIMenuElementStateOn);
+  XCTAssertEqual(((UIAction*) listed[1]).state, UIMenuElementStateOff);
+}
+
+- (void)testShowsAndMarksAnotherCommandChosenAndTypesNothing {
+  [_card chooseCommandAt:1];
+  UIButtonConfiguration* shown = _card.commandListButton.configuration;
+  XCTAssertEqualObjects(shown.attributedTitle.string, @"Talk to the server");
+  XCTAssertEqualObjects(shown.attributedSubtitle.string, @"Chat Ivy");
+  XCTAssertEqual(((UIAction*) _card.commandListButton.menu.children[1]).state, UIMenuElementStateOn);
+  XCTAssertNil(_recorder.typed);
+}
+
+- (void)testAsksToTypeTheCommandChosenWhichStaysChosen {
+  [_card chooseCommandAt:1];
+  [_card.typeButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertEqualObjects(_recorder.typed, [NSString stringWithUTF8String:RunCommand("Talk to the server", "Chat Ivy").typed().c_str()]);
+  XCTAssertEqualObjects(_card.commandListButton.configuration.attributedTitle.string, @"Talk to the server");
+}
+
+- (void)testPutsTheTypeButtonAtTheRightOfTheListAsHighAsIt {
+  const CGRect list = _card.commandListButton.frame;
+  const CGRect type = _card.typeButton.frame;
+  XCTAssertGreaterThan(CGRectGetMinX(type), CGRectGetMaxX(list));
+  XCTAssertEqual(CGRectGetMinY(type), CGRectGetMinY(list));
+  XCTAssertEqual(CGRectGetHeight(type), CGRectGetHeight(list));
+}
+
+- (void)testHidesTheListAndTheTypeButtonOfAnAltoWithNoCommands {
+  AltoCardView* plain = [[AltoCardView alloc] initWithLabel:@"102" run:TestRuns::blank()];
+  XCTAssertTrue(plain.commandListButton.hidden);
+  XCTAssertTrue(plain.typeButton.hidden);
 }
 
 - (void)testAsksToClose {

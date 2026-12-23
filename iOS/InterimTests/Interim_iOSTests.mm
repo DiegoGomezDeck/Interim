@@ -526,7 +526,7 @@ static void untilTheMainQueueIsDrained() {
   for (int machine = 0; machine < room.size(); machine++) {
     AltoCardView* card = interim.machine(machine)->cardView();
     XCTAssertEqualObjects(card.nameLabel.text, [NSString stringWithUTF8String:room.machine(machine).label().c_str()]);
-    XCTAssertEqual(card.commandButtons.count, (NSUInteger) room.machine(machine).run().commands().size());
+    XCTAssertEqual(card.commandListButton.menu.children.count, (NSUInteger) room.machine(machine).run().commands().size());
   }
 }
 

@@ -189,7 +189,7 @@ static const CGFloat  ROUNDING      = 0.01;
 
 - (void)testACommandOfACardFocusesItsAltoAsksToTypeItAndClosesTheCard {
   [self tapTheNameOf:1];
-  [_secondCard.commandButtons[0] sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [_secondCard.typeButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
   XCTAssertEqual(_stage->focused().value_or(-1), 1);
   XCTAssertEqualObjects(_recorder.typed, [NSString stringWithUTF8String:RunCommand("Ftp", "Ftp").typed().c_str()]);
   XCTAssertTrue(_secondCard.hidden);

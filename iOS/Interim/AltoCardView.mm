@@ -1,8 +1,8 @@
 #import "AltoCardView.h"
 
 #import "InfoView.h"
-#import "KeyCapCaption.h"
 #import "PageGeometry.hpp"
+#import "RunCommandsMenu.h"
 
 #include "Run.hpp"
 #include "RunCommand.hpp"
@@ -12,9 +12,14 @@
 #include <string>
 #include <vector>
 
-static const CGFloat ALPHA     = 0.88;
-static const CGFloat RADIUS    = 10;
-static const CGFloat NAME_SIZE = 15;
+static const CGFloat ALPHA         = 0.88;
+static const CGFloat BUTTON_ALPHA  = 0.1;
+static const CGFloat RADIUS        = 10;
+static const CGFloat NAME_SIZE     = 15;
+static const CGFloat LABEL_SIZE    = 13;
+static const CGFloat TEXT_SIZE     = 11;
+static const CGFloat CHEVRON_SIZE  = 11;
+static const CGFloat COMMAND_INSET = 10;
 
 static NSString* stringOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
@@ -24,8 +29,8 @@ static NSString* stringOf(const std::string& text) {
 @end
 
 @implementation AltoCardView {
-  UIScrollView*           _commandsView;
   std::vector<RunCommand> _commands;
+  NSInteger               _chosen;
 }
 
 - (instancetype)initWithLabel:(NSString*)label run:(const Run&)run {
@@ -35,16 +40,15 @@ static NSString* stringOf(const std::string& text) {
     _nameLabel         = [[UILabel alloc] initWithFrame:CGRectZero];
     _closeButton       = [UIButton buttonWithType:UIButtonTypeClose];
     _infoView          = [[InfoView alloc] initWithLines:InfoText::ofAlto(run)];
-    _commandsView      = [[UIScrollView alloc] initWithFrame:CGRectZero];
-    _commandButtons    = [self buttonsOfTheCommands];
+    _commandListButton = [UIButton buttonWithConfiguration:[AltoCardView commandListConfiguration] primaryAction:nil];
+    _typeButton        = [UIButton buttonWithConfiguration:[AltoCardView typeConfiguration] primaryAction:nil];
     _nameLabel.text    = label;
-    _infoView.delegate  = self;
+    _infoView.delegate = self;
     [self styleTheCard];
+    [self offerTheCommands];
     [_closeButton addTarget:self action:@selector(askToClose) forControlEvents:UIControlEventPrimaryActionTriggered];
-    for (UIButton* button in _commandButtons) {
-      [_commandsView addSubview:button];
-    }
-    for (UIView* part in @[_nameLabel, _closeButton, _infoView, _commandsView]) {
+    [_typeButton addTarget:self action:@selector(typeTheChosenCommand) forControlEvents:UIControlEventPrimaryActionTriggered];
+    for (UIView* part in @[_nameLabel, _closeButton, _infoView, _commandListButton, _typeButton]) {
       [self addSubview:part];
     }
   }
@@ -61,28 +65,74 @@ static NSString* stringOf(const std::string& text) {
   _infoView.layer.borderWidth = 0;
 }
 
-- (NSArray<UIButton*>*)buttonsOfTheCommands {
-  NSMutableArray<UIButton*>* buttons = [NSMutableArray array];
-  for (size_t index = 0; index < _commands.size(); index++) {
-    UIButton* button                = [UIButton buttonWithType:UIButtonTypeSystem];
-    button.tag                      = (NSInteger) index;
-    button.backgroundColor          = [UIColor colorWithWhite:1 alpha:0.1];
-    button.layer.cornerRadius       = RADIUS;
-    button.titleLabel.numberOfLines = 2;
-    button.titleLabel.lineBreakMode = NSLineBreakByTruncatingTail;
-    [button setAttributedTitle:[AltoCardView captionOf:_commands[index]] forState:UIControlStateNormal];
-    [button addTarget:self action:@selector(typeTheCommandOf:) forControlEvents:UIControlEventPrimaryActionTriggered];
-    [buttons addObject:button];
++ (UIButtonConfiguration*)commandListConfiguration {
+  UIButtonConfiguration* configuration               = [self commandConfiguration];
+  configuration.image                                = [UIImage systemImageNamed:@"chevron.up.chevron.down"];
+  configuration.imagePlacement                       = NSDirectionalRectEdgeTrailing;
+  configuration.preferredSymbolConfigurationForImage = [UIImageSymbolConfiguration configurationWithPointSize:CHEVRON_SIZE];
+  configuration.titleAlignment                       = UIButtonConfigurationTitleAlignmentLeading;
+  configuration.titleLineBreakMode                   = NSLineBreakByTruncatingTail;
+  configuration.subtitleLineBreakMode                = NSLineBreakByTruncatingTail;
+  configuration.contentInsets                        = NSDirectionalEdgeInsetsMake(0, COMMAND_INSET, 0, COMMAND_INSET);
+  return configuration;
+}
+
++ (UIButtonConfiguration*)typeConfiguration {
+  UIButtonConfiguration* configuration = [self commandConfiguration];
+  configuration.image                  = [UIImage systemImageNamed:@"play.fill"];
+  configuration.contentInsets          = NSDirectionalEdgeInsetsZero;
+  return configuration;
+}
+
++ (UIButtonConfiguration*)commandConfiguration {
+  UIButtonConfiguration* configuration     = [UIButtonConfiguration plainButtonConfiguration];
+  configuration.baseForegroundColor        = UIColor.whiteColor;
+  configuration.cornerStyle                = UIButtonConfigurationCornerStyleFixed;
+  configuration.background.backgroundColor = [UIColor colorWithWhite:1 alpha:BUTTON_ALPHA];
+  configuration.background.cornerRadius    = RADIUS;
+  return configuration;
+}
+
+- (void)offerTheCommands {
+  _commandListButton.contentHorizontalAlignment = UIControlContentHorizontalAlignmentFill;
+  _commandListButton.showsMenuAsPrimaryAction   = YES;
+  _commandListButton.hidden                     = _commands.empty();
+  _typeButton.hidden                            = _commands.empty();
+  _typeButton.accessibilityLabel                = @"Type the command";
+  if (!_commands.empty()) {
+    [self chooseCommandAt:0];
   }
-  return buttons;
 }
 
-+ (NSAttributedString*)captionOf:(const RunCommand&)command {
-  return [KeyCapCaption captionWithTitle:stringOf(command.label()) detail:stringOf(command.text()) color:UIColor.whiteColor detailColor:UIColor.lightGrayColor];
+- (void)chooseCommandAt:(NSInteger)index {
+  _chosen                              = index;
+  const RunCommand&      command       = [self chosenCommand];
+  UIButtonConfiguration* configuration = _commandListButton.configuration;
+  configuration.attributedTitle        = [AltoCardView text:command.label() font:[UIFont boldSystemFontOfSize:LABEL_SIZE] color:UIColor.whiteColor];
+  configuration.attributedSubtitle     = [AltoCardView text:command.text() font:[UIFont monospacedSystemFontOfSize:TEXT_SIZE weight:UIFontWeightRegular] color:UIColor.lightGrayColor];
+  _commandListButton.configuration     = configuration;
+  _commandListButton.menu              = [self commandsMenu];
 }
 
-- (void)typeTheCommandOf:(UIButton*)button {
-  [self.delegate altoCard:self didAskToType:stringOf(_commands.at((size_t) button.tag).typed())];
+- (const RunCommand&)chosenCommand {
+  return _commands.at((size_t) _chosen);
+}
+
+- (UIMenu*)commandsMenu {
+  __weak AltoCardView* weakSelf = self;
+  UIMenu*              menu     = [RunCommandsMenu menuOf:_commands choose:^(NSInteger index) {
+    [weakSelf chooseCommandAt:index];
+  }];
+  ((UIAction*) menu.children[(NSUInteger) _chosen]).state = UIMenuElementStateOn;
+  return menu;
+}
+
++ (NSAttributedString*)text:(const std::string&)text font:(UIFont*)font color:(UIColor*)color {
+  return [[NSAttributedString alloc] initWithString:stringOf(text) attributes:@{ NSFontAttributeName : font, NSForegroundColorAttributeName : color }];
+}
+
+- (void)typeTheChosenCommand {
+  [self.delegate altoCard:self didAskToType:stringOf([self chosenCommand].typed())];
 }
 
 - (void)askToClose {
@@ -95,21 +145,18 @@ static NSString* stringOf(const std::string& text) {
 
 - (CGSize)sizeThatFits:(CGSize)size {
   const CGFloat  infoHeight = [_infoView sizeThatFits:size].height;
-  const PageSize card       = AltoCardLayout::sizeFor(PageGeometry::sizeOf(size), infoHeight, (int) _commands.size());
+  const PageSize card       = AltoCardLayout::sizeFor(PageGeometry::sizeOf(size), infoHeight, !_commands.empty());
   return CGSizeMake(card.width(), card.height());
 }
 
 - (void)layoutSubviews {
   [super layoutSubviews];
-  const AltoCardLayout layout(PageGeometry::sizeOf(self.bounds.size), (int) _commands.size());
-  _nameLabel.frame          = PageGeometry::cgRectOf(layout.nameFrame());
-  _closeButton.frame        = PageGeometry::cgRectOf(layout.closeFrame());
-  _infoView.frame           = PageGeometry::cgRectOf(layout.infoFrame());
-  _commandsView.frame       = PageGeometry::cgRectOf(layout.commandsFrame());
-  _commandsView.contentSize = CGSizeMake(layout.commandsSize().width(), layout.commandsSize().height());
-  for (UIButton* button in _commandButtons) {
-    button.frame = PageGeometry::cgRectOf(layout.commandFrame((int) button.tag));
-  }
+  const AltoCardLayout layout(PageGeometry::sizeOf(self.bounds.size), !_commands.empty());
+  _nameLabel.frame         = PageGeometry::cgRectOf(layout.nameFrame());
+  _closeButton.frame       = PageGeometry::cgRectOf(layout.closeFrame());
+  _infoView.frame          = PageGeometry::cgRectOf(layout.infoFrame());
+  _commandListButton.frame = PageGeometry::cgRectOf(layout.commandListFrame());
+  _typeButton.frame        = PageGeometry::cgRectOf(layout.typeFrame());
 }
 
 @end

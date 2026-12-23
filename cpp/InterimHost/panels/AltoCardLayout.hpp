@@ -7,23 +7,23 @@
 
 class AltoCardLayout {
 private:
-  static constexpr double PADDING                = 14;
-  static constexpr double HEADER_HEIGHT          = 44;
-  static constexpr double COMMAND_HEIGHT         = 44;
-  static constexpr double COMMAND_GAP            = 6;
-  static constexpr double COMMANDS_SHARE_OF_CARD = 0.5;
+  static constexpr double PADDING        = 14;
+  static constexpr double HEADER_HEIGHT  = 44;
+  static constexpr double COMMAND_HEIGHT = 44;
+  static constexpr double COMMAND_GAP    = 6;
+  static constexpr double TYPE_WIDTH     = 44;
 
   const PageSize _card;
-  const int      _commands;
+  const bool     _hasCommands;
 
-  static double heightOf(int commands);
+  static double commandsHeight(bool hasCommands);
 
-  double commandsHeight() const;
+  double commandsTop() const;
 
 public:
-  AltoCardLayout(const PageSize& card, int commands);
+  AltoCardLayout(const PageSize& card, bool hasCommands);
 
-  static PageSize sizeFor(const PageSize& available, double infoHeight, int commands);
+  static PageSize sizeFor(const PageSize& available, double infoHeight, bool hasCommands);
 
   PageRect nameFrame() const;
 
@@ -31,11 +31,9 @@ public:
 
   PageRect infoFrame() const;
 
-  PageRect commandsFrame() const;
+  PageRect commandListFrame() const;
 
-  PageSize commandsSize() const;
-
-  PageRect commandFrame(int command) const;
+  PageRect typeFrame() const;
 
 };
 

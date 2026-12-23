@@ -20,10 +20,13 @@ class Run;
 @property(nonatomic, readonly) UILabel*             nameLabel;
 @property(nonatomic, readonly) UIButton*            closeButton;
 @property(nonatomic, readonly) InfoView*            infoView;
-@property(nonatomic, readonly) NSArray<UIButton*>*  commandButtons;
+@property(nonatomic, readonly) UIButton*            commandListButton;
+@property(nonatomic, readonly) UIButton*            typeButton;
 @property(nonatomic, weak) id<AltoCardViewDelegate> delegate;
 
 - (instancetype)initWithLabel:(NSString*)label run:(const Run&)run NS_DESIGNATED_INITIALIZER;
+
+- (void)chooseCommandAt:(NSInteger)index;
 
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 

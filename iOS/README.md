@@ -48,8 +48,9 @@ room, translucent, without taking the focus; another tap, or its close button, c
 the Alto's status: running, at its speed once a second (in red below real time), or where it halted; under it the hardware
 activity of each frame, as the web shows it (`ActivityText`): the cycles each task ran, the emulator's MPC and the Nova PC, the
 read, write and seek lights of each drive and where its heads are, and the DAC's samples; then its Alto and control RAM, its
-description and help and the packs in its drives (`InfoText::ofAlto`), and a button for each of its `commands`, which focuses the Alto,
-types the command and closes the card. `InterimMachine_iOS` keeps its card up to date.
+description and help and the packs in its drives (`InfoText::ofAlto`), and its `commands` in one row: a list that shows the chosen one, its
+label over its text in monospace, and at its right a ▶ button that focuses the Alto, types the chosen command and closes the card. The
+chosen command stays chosen. `InterimMachine_iOS` keeps its card up to date.
 
 ## Help
 
