@@ -113,6 +113,8 @@ the keyset work. Help in the Lobby shows it, and so does the last part of the pa
   mark; the help of each one says how.
 - Games, each one with its run, its picture and its keys: `pinball`, which sounds, `astro-roids`, `missile-command`, by the later head of software
   at Apple, and `star-wars`, of January 1978, where you fly into the trench of the Death Star. `dali-clock` is a clock whose digits melt.
+  `invaders`, `galaxian`, `breakout`, `pac-man`, version 7, and `pac-man-6`, version 6.2, follow the arcade games of their names; `iran-wars` is
+  Invaders with OPEC tankers and oil wells; `polish-pong` is a Pong with no paddles, and `pool` a pool table, both played with the mouse.
 - Bravo and Draw have each one a run too, `bravo` and `draw`, with a help to learn them.
 - More games and graphics: the runs `games`, `gamesb`, `clark-games` and `netboot-games` start each one with a command.
   Pinball, in `pinball`, `games`, `gamesb`, `netboot-games` and `alto-boots`, sounds through the loudspeaker plugged into the Alto of the run.

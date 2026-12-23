@@ -173,7 +173,7 @@ TEST_CASE("Of the web runs only the Smalltalk-72 Music System says that it plays
 
 static const std::map<std::string, std::set<std::string>> RUNS_ABOUT = {
   {"smalltalk", {"animation.json", "animbkup.json", "diablo44-blank.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
-  {"games", {"astro-roids.json", "clark-games.json", "games.json", "gamesb.json", "missile-command.json", "netboot-games.json", "pinball.json", "star-wars.json"}},
+  {"games", {"astro-roids.json", "breakout.json", "clark-games.json", "galaxian.json", "games.json", "gamesb.json", "invaders.json", "iran-wars.json", "missile-command.json", "netboot-games.json", "pac-man-6.json", "pac-man.json", "pinball.json", "polish-pong.json", "pool.json", "star-wars.json"}},
   {"demos", {"dali-clock.json"}},
   {"office", {"bravo.json", "bravox.json", "bravox-bfs.json", "bravox54.json", "draw.json", "gsl.json", "nonprog.json", "nonprog-bfs.json", "proofreader.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json"}},
   {"network", {"cable-diag.json", "gateway.json", "ifs.json", "ivy.json", "onedisklily.json"}},
@@ -233,6 +233,14 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"missile-command.json", {"missile"}},
   {"pinball.json", {"Pinball", "Pinball-easy"}},
   {"star-wars.json", {"StarWars"}},
+  {"breakout.json", {"breakout"}},
+  {"galaxian.json", {"BootFrom galaxian.boot"}},
+  {"invaders.json", {"Invaders"}},
+  {"iran-wars.json", {"BootFrom IranWars.boot"}},
+  {"pac-man.json", {"pacman7"}},
+  {"pac-man-6.json", {"Z-PACMAN"}},
+  {"polish-pong.json", {"ppong"}},
+  {"pool.json", {"pool"}},
   {"gamesb.json", {"BattleShip", "Chess", "Fly", "Go9", "Invaders", "Kinetic4", "MasterMind", "maze", "MugShot", "Pinball-easy", "Pool", "spacewar", "Trek", "Turkey", "Z-PACMAN"}},
   {"bravo.json", {"Bravo/e"}},
   {"draw.json", {"DRAW"}},

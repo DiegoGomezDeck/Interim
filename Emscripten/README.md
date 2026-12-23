@@ -292,6 +292,9 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `xmsmall.json` | Alto II XM | 1K | `contralto2/Disks/xmsmall.dsk` | `resume xmsmall.boot` for Smalltalk-76, then the demos shown to Steve Jobs in 1979, typed in the Classes window's bottom pane and run with doit |
 | `games.json`, `diag.json`, `bcpl.json`, `nonprog.json`, `bravox54.json` | Alto II XM | 1K | `contralto2/Disks/<name>.dsk` | |
 | `astro-roids.json`, `dali-clock.json`, `missile-command.json`, `pinball.json`, `star-wars.json` | Alto II XM | 1K | `contralto2/Disks/games.dsk`, the pack of `games.json` | `BootFrom AstroRoids.boot`, `dali`, `missile`, `Pinball` and `StarWars` |
+| `breakout.json`, `galaxian.json`, `invaders.json`, `pac-man.json`, `polish-pong.json`, `pool.json` | Alto II XM | 1K | `contralto2/Disks/games.dsk`, the pack of `games.json` | `breakout`, `BootFrom galaxian.boot`, `Invaders`, `pacman7`, `ppong` and `pool` |
+| `iran-wars.json` | Alto II XM | 1K | `disks/diablo/good/netboot-games.dsk44`, the pack of `netboot-games.json` | `BootFrom IranWars.boot` |
+| `pac-man-6.json` | Alto II XM | 1K | `disks/diablo/good/gamesb.dsk`, the pack of `gamesb.json` | `Z-PACMAN` |
 | `bravo.json`, `draw.json` | Alto II XM | 1K | `contralto2/Disks/nonprog.dsk`, the pack of `nonprog.json` | `Bravo/e`, Bravo with its own manual, and `DRAW` |
 | `animation.json` | Alto I | 1K | `contralto2/Disks/animation.dsk` | the date `12/18 1200`, `@a`, then `resume asmall.sv` for Smalltalk-72 |
 | `music.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@hh`, `resume hh.sv2`, then `hh p` and LF (Down arrow) in Smalltalk-72 |
