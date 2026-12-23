@@ -177,10 +177,11 @@ TEST_CASE("FlatJSONObject refuses the list of a key whose value is not one") {
   CHECK_THROWS_AS(object.list("commands"), std::out_of_range);
 }
 
-TEST_CASE("FlatJSONObject refuses a list of anything but objects, and in them what it refuses in the object it reads, saying where it stopped") {
-  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"commands\": [\"?\"]}"), "expected { at character 15", std::invalid_argument);
+TEST_CASE("FlatJSONObject refuses a list of anything but objects or strings, or of both, and in the objects what it refuses in the object it reads, saying where it stopped") {
+  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"topics\": [true]}"), "expected { at character 13", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"topics\": [\"games\", {}]}"), "expected \" at character 22", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"topics\": [{}, \"games\"]}"), "expected { at character 17", std::invalid_argument);
   CHECK_THROWS_WITH_AS(FlatJSONObject("{\"commands\": [{\"text\": 1}]}"), "expected a string, true, false, null or a list at character 24", std::invalid_argument);
-  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"machines\": [{\"commands\": [\"Ftp\"]}]}"), "expected { at character 29", std::invalid_argument);
 }
 
 TEST_CASE("FlatJSONObject reads a list in an object of a list, as a machine of a room lists its commands") {
@@ -191,6 +192,25 @@ TEST_CASE("FlatJSONObject reads a list in an object of a list, as a machine of a
   CHECK(machines[0].list("commands")[1].text("text") == "102#");
   CHECK(machines[0].text("label") == "101");
   CHECK(machines[1].list("commands").empty());
+}
+
+TEST_CASE("FlatJSONObject reads a list of strings, in order, and tells it from a list of objects") {
+  const FlatJSONObject object("{\"topics\": [ \"games\" ,\n\"network\" ], \"commands\": [{}], \"none\": [], \"name\": \"Maze War\"}");
+  CHECK(object.textList("topics") == std::vector<std::string>{"games", "network"});
+  CHECK(object.has("topics"));
+  CHECK(object.isTextList("topics"));
+  CHECK_FALSE(object.isList("topics"));
+  CHECK(object.said("topics") == "a list");
+  CHECK_FALSE(object.isTextList("commands"));
+  CHECK_FALSE(object.isTextList("none"));
+  CHECK_FALSE(object.isTextList("name"));
+  CHECK_FALSE(object.isTextList("help"));
+}
+
+TEST_CASE("FlatJSONObject forgets a list of strings when its key is given again") {
+  const FlatJSONObject object("{\"topics\": [\"games\"], \"topics\": null}");
+  CHECK_FALSE(object.isTextList("topics"));
+  CHECK(object.isNull("topics"));
 }
 
 TEST_CASE("FlatJSONObject refuses a list that does not end or ends in a comma") {

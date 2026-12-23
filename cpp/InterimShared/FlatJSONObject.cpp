@@ -18,7 +18,8 @@ FlatJSONObject::FlatJSONObject(const std::string& json) :
   _texts(),
   _nulls(),
   _booleans(),
-  _lists()
+  _lists(),
+  _textLists()
 {
   readObject();
   expectTheEnd();
@@ -30,7 +31,8 @@ FlatJSONObject::FlatJSONObject(const std::string& json, int at) :
   _texts(),
   _nulls(),
   _booleans(),
-  _lists()
+  _lists(),
+  _textLists()
 {
   readObject();
 }
@@ -106,6 +108,9 @@ void FlatJSONObject::readList(const std::string& key) {
     _at++;
     _lists[key] = std::vector<FlatJSONObject>();
   }
+  else if (isAt('"')) {
+    _textLists[key] = readTexts();
+  }
   else {
     _lists[key] = readElements();
   }
@@ -117,20 +122,31 @@ std::vector<FlatJSONObject> FlatJSONObject::readElements() {
   while (more) {
     skipWhitespace();
     elements.push_back(FlatJSONObject(_json, _at));
-    _at = elements.back()._at;
-    skipWhitespace();
-    if (isAt(',')) {
-      _at++;
-    }
-    else if (isAt(']')) {
-      _at++;
-      more = false;
-    }
-    else {
-      refuse("expected , or ]");
-    }
+    _at  = elements.back()._at;
+    more = readsAnotherElement();
   }
   return elements;
+}
+
+std::vector<std::string> FlatJSONObject::readTexts() {
+  std::vector<std::string> texts;
+  bool                     more = true;
+  while (more) {
+    skipWhitespace();
+    texts.push_back(readString());
+    more = readsAnotherElement();
+  }
+  return texts;
+}
+
+bool FlatJSONObject::readsAnotherElement() {
+  skipWhitespace();
+  const bool another = isAt(',');
+  if (!another && !isAt(']')) {
+    refuse("expected , or ]");
+  }
+  _at++;
+  return another;
 }
 
 void FlatJSONObject::forget(const std::string& key) {
@@ -138,6 +154,7 @@ void FlatJSONObject::forget(const std::string& key) {
   _nulls.erase(key);
   _booleans.erase(key);
   _lists.erase(key);
+  _textLists.erase(key);
 }
 
 std::string FlatJSONObject::readString() {
@@ -287,7 +304,7 @@ void FlatJSONObject::refuseAt(const std::string& reason, int at) const {
 }
 
 bool FlatJSONObject::has(const std::string& key) const {
-  return _texts.count(key) > 0 || isNull(key) || isBoolean(key) || isList(key);
+  return _texts.count(key) > 0 || isNull(key) || isBoolean(key) || isList(key) || isTextList(key);
 }
 
 bool FlatJSONObject::isNull(const std::string& key) const {
@@ -321,12 +338,20 @@ const std::vector<FlatJSONObject>& FlatJSONObject::list(const std::string& key) 
   return _lists.at(key);
 }
 
+bool FlatJSONObject::isTextList(const std::string& key) const {
+  return _textLists.count(key) > 0;
+}
+
+const std::vector<std::string>& FlatJSONObject::textList(const std::string& key) const {
+  return _textLists.at(key);
+}
+
 bool FlatJSONObject::hasText(const std::string& key) const {
   return _texts.count(key) > 0 && !_texts.at(key).empty();
 }
 
 std::string FlatJSONObject::said(const std::string& key) const {
-  if (isList(key)) {
+  if (isList(key) || isTextList(key)) {
     return A_LIST;
   }
   if (isNull(key)) {

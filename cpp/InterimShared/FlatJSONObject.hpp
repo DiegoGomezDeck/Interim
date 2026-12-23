@@ -24,6 +24,7 @@ private:
   std::map<std::string, bool>                        _nulls;
   std::map<std::string, bool>                        _booleans;
   std::map<std::string, std::vector<FlatJSONObject>> _lists;
+  std::map<std::string, std::vector<std::string>>    _textLists;
 
   FlatJSONObject(const std::string& json, int at);
 
@@ -38,6 +39,10 @@ private:
   void readList(const std::string& key);
 
   std::vector<FlatJSONObject> readElements();
+
+  std::vector<std::string> readTexts();
+
+  bool readsAnotherElement();
 
   void forget(const std::string& key);
 
@@ -91,6 +96,10 @@ public:
   bool isList(const std::string& key) const;
 
   const std::vector<FlatJSONObject>& list(const std::string& key) const;
+
+  bool isTextList(const std::string& key) const;
+
+  const std::vector<std::string>& textList(const std::string& key) const;
 
   bool hasText(const std::string& key) const;
 
