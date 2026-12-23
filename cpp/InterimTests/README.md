@@ -62,6 +62,10 @@ C++ unit tests of Interim (`cpp/Interim`), of the runs every host shares (`cpp/I
   checks that both rooms go on the same (state, screen and pack of each Alto). `SnapshotNamesTest` (`src/snapshot/`)
   lists every name an Alto saves in a snapshot: the names are part of the files people keep, so adding one is an edit of
   that list, and a field that changes its shape goes on being read by its old name.
+- `src/host/snapshots/PortsTest.cpp`: a snapshot made in one port opens in the others. Native and WASM both open the
+  same `ReferenceSnapshot`, made by the native port with fake PROMs and a made-up pack, and go on from it as from their own, and both
+  save the same bytes for the same Alto; `SnapshotPortsTests` does it on iOS. A name added to the state changes
+  `ReferenceSnapshot::CONTENT`, never the reference snapshot, which stands for the files people already have.
 - `src/acceptance/WebRunsTest.cpp`: `RunCatalogue` reads every run of `resources/runs/`.
 - `src/acceptance/AltoFileListingDisksTest.cpp`: lists the files of xmsmall.dsk and games.dsk as `./dsk-ls.sh` does
   (`AltoFileListing` over `cpp/Interim/filesystem/`), skipped when the packs are absent.

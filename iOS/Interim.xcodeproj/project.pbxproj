@@ -566,6 +566,7 @@
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)/Interim",
+					"$(PROJECT_DIR)/../cpp/InterimTests/src",
 					"$(PROJECT_DIR)/../cpp/InterimTests/src/fakes",
 				);
 				OTHER_LDFLAGS = (
@@ -592,6 +593,7 @@
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)/Interim",
+					"$(PROJECT_DIR)/../cpp/InterimTests/src",
 					"$(PROJECT_DIR)/../cpp/InterimTests/src/fakes",
 				);
 				OTHER_LDFLAGS = (
