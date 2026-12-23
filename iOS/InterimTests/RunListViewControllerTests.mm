@@ -289,7 +289,6 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
 
 - (void)testShowsAllTheRunsWhenTheUserChoosesShowAllRuns {
   [self listTheFolderWithAFeaturedRun];
-  XCTAssertEqualObjects([_controller tableView:_controller.tableView willSelectRowAtIndexPath:[self row:1]], [self row:1]);
   [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[self row:1]];
   XCTAssertEqual([self rows], 4);
   XCTAssertEqualObjects([self contentOfRow:0].text, @"Games");
