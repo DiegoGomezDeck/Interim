@@ -2,11 +2,8 @@
 
 #include "room/LobbyIcon.hpp"
 
-#include <vector>
-
-
 @interface LobbyIconImages : NSObject
 
-+ (NSAttributedString*)lineOf:(const std::vector<LobbyIcon>&)icons font:(UIFont*)font color:(UIColor*)color;
++ (UIImage*)imageOf:(const LobbyIcon&)icon;
 
 @end

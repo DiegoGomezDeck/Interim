@@ -2,6 +2,7 @@
 
 #include <string>
 
+class Background;
 class Run;
 
 @interface RunBackground : NSObject
@@ -14,8 +15,8 @@ class Run;
 
 + (UIImageView*)imageViewOf:(const Run&)run inFolder:(const std::string&)folder;
 
-+ (UIBackgroundConfiguration*)rowConfigurationOf:(const Run&)run;
++ (UIColor*)cardColorOf:(const Background&)background;
 
-+ (UIUserInterfaceStyle)rowStyleOf:(const Run&)run;
++ (UIColor*)cardTextColorOf:(const Background&)background;
 
 @end

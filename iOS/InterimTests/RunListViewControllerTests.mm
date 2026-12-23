@@ -1,4 +1,8 @@
 #import "CreditsViewController.h"
+#import "LobbyBandView.h"
+#import "LobbyCaptionView.h"
+#import "LobbyCardCell.h"
+#import "LobbyPalette.h"
 #import "ResourceFilesFake.hpp"
 #import "RunFolderFake.hpp"
 #import "RunListViewController.h"
@@ -26,10 +30,10 @@ static const char* const CLOCK                  = "{\"name\": \"Clock\", \"topic
 static const char* const READY                  = "{\"name\": \"Ready\", \"topics\": [\"smalltalk\"], \"snapshots\": [{\"label\": \"Ready\", \"file\": \"snapshots/ready.snapshot\"}], \"machines\": [{\"label\": \"One\", \"printer\": \"dover\", \"drive0\": null}]}";
 static const char* const NOWHERE                = "{\"name\": \"Nowhere\", \"machines\": [{\"label\": \"Nope\"}]}";
 static const char* const MAZE                   = "{\"name\": \"Maze\", \"screenshot\": \"screenshots/maze.png\", \"machines\": [{\"label\": \"101\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
-static const CGSize      THUMBNAIL_SIZE         = {160, 120};
-static const CGSize      COMPACT_THUMBNAIL_SIZE = {96, 72};
-static const CGSize      SCREENSHOT             = {4, 3};
-static const CGSize      ROOM_SCREENSHOT        = {8, 6};
+static const CGSize      IPAD                   = {834, 1210};
+static const CGSize      IPHONE                 = {402, 874};
+static const CGFloat     SCREENSHOT_WHITE       = 1;
+static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 
 @interface RunListDelegateSpy : NSObject <RunListDelegate>
 
@@ -81,6 +85,7 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
   std::unique_ptr<RoomCatalogue> _rooms;
   RunListDelegateSpy*            _delegate;
   RunListViewController*         _controller;
+  UIWindow*                      _window;
 }
 
 - (void)setUp {
@@ -94,11 +99,24 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
   [self listTheFolder];
 }
 
+- (void)tearDown {
+  _window.hidden = YES;
+}
+
 - (void)listTheFolder {
   _catalogue  = std::make_unique<RunCatalogue>(&_folder);
   _rooms      = std::make_unique<RoomCatalogue>(&_roomFolder);
   _controller = [[RunListViewController alloc] initWithCatalogue:_catalogue.get() rooms:_rooms.get() restricted:_restricted files:&_files delegate:_delegate];
-  [_controller loadViewIfNeeded];
+  _window.hidden             = YES;
+  _window                    = [[UIWindow alloc] initWithWindowScene:(UIWindowScene*) UIApplication.sharedApplication.connectedScenes.anyObject];
+  _window.rootViewController = [[UINavigationController alloc] initWithRootViewController:_controller];
+  _window.hidden             = NO;
+  [self showAPageOf:IPAD];
+}
+
+- (void)showAPageOf:(CGSize)size {
+  _window.frame = CGRectMake(0, 0, size.width, size.height);
+  [_window layoutIfNeeded];
 }
 
 - (void)listTheFolderWithRooms {
@@ -108,59 +126,121 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
   [self listTheFolder];
 }
 
-- (UIListContentConfiguration*)contentOfRow:(NSInteger)row inSection:(NSInteger)section {
-  UITableViewCell* cell = [_controller tableView:_controller.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:row inSection:section]];
-  return (UIListContentConfiguration*) cell.contentConfiguration;
-}
-
 - (void)listTheFolderWithAFeaturedRun {
   _folder.add("xmsmall.json", SMALLTALK_76);
   [self listTheFolder];
 }
 
-- (UIWindow*)windowShowingTheList {
-  UIWindowScene* scene  = (UIWindowScene*) UIApplication.sharedApplication.connectedScenes.anyObject;
-  UIWindow*      window = [[UIWindow alloc] initWithWindowScene:scene];
-  window.rootViewController = [[UINavigationController alloc] initWithRootViewController:_controller];
-  window.hidden             = NO;
-  [window layoutIfNeeded];
-  return window;
+- (NSInteger)cardsInSection:(NSInteger)section {
+  return [_controller.collectionView numberOfItemsInSection:section];
 }
 
-- (NSInteger)rows {
-  return [_controller tableView:_controller.tableView numberOfRowsInSection:0];
+- (NSIndexPath*)card:(NSInteger)card inSection:(NSInteger)section {
+  return [NSIndexPath indexPathForItem:card inSection:section];
 }
 
-- (NSIndexPath*)row:(NSInteger)row {
-  return [NSIndexPath indexPathForRow:row inSection:0];
+- (LobbyCardCell*)cardAt:(NSInteger)card inSection:(NSInteger)section {
+  NSIndexPath* place = [self card:card inSection:section];
+  [_controller.collectionView layoutIfNeeded];
+  [_controller.collectionView scrollToItemAtIndexPath:place atScrollPosition:UICollectionViewScrollPositionCenteredVertically animated:NO];
+  [_controller.collectionView layoutIfNeeded];
+  return (LobbyCardCell*) [_controller.collectionView cellForItemAtIndexPath:place];
 }
 
-- (UIListContentConfiguration*)contentOfRow:(NSInteger)row {
-  UITableViewCell* cell = [_controller tableView:_controller.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:row inSection:0]];
-  return (UIListContentConfiguration*) cell.contentConfiguration;
+- (LobbyCardCell*)cardAt:(NSInteger)card {
+  return [self cardAt:card inSection:0];
+}
+
+- (CGRect)frameOfCard:(NSInteger)card {
+  return [_controller.collectionView layoutAttributesForItemAtIndexPath:[self card:card inSection:0]].frame;
+}
+
+- (void)chooseCard:(NSInteger)card inSection:(NSInteger)section {
+  [_controller collectionView:_controller.collectionView didSelectItemAtIndexPath:[self card:card inSection:section]];
+}
+
+- (LobbyBandView*)bandOfKind:(NSString*)kind inSection:(NSInteger)section {
+  NSIndexPath* place = [self card:0 inSection:section];
+  [_controller.collectionView layoutIfNeeded];
+  [_controller.collectionView scrollRectToVisible:[_controller.collectionView layoutAttributesForSupplementaryElementOfKind:kind atIndexPath:place].frame animated:NO];
+  [_controller.collectionView layoutIfNeeded];
+  return (LobbyBandView*) [_controller.collectionView supplementaryViewForElementKind:kind atIndexPath:place];
+}
+
+- (NSArray<UIView*>*)partsOverSection:(NSInteger)section {
+  return [self bandOfKind:UICollectionElementKindSectionHeader inSection:section].parts;
+}
+
+- (NSArray<UIView*>*)partsUnderSection:(NSInteger)section {
+  return [self bandOfKind:UICollectionElementKindSectionFooter inSection:section].parts;
+}
+
+- (NSString*)captionIn:(UIView*)part {
+  return ((LobbyCaptionView*) part).label.text;
+}
+
+- (UIButton*)toggleButton {
+  return (UIButton*) [self partsUnderSection:0].firstObject;
 }
 
 - (void)testListsTheRunsOnTheSmalltalkDesktop {
-  UIWindow* window = [self windowShowingTheList];
-  XCTAssertTrue(CGColorGetPattern(_controller.tableView.backgroundColor.CGColor) != NULL);
-  window.hidden = YES;
+  XCTAssertTrue(CGColorGetPattern(_controller.collectionView.backgroundColor.CGColor) != NULL);
 }
 
-- (void)testShowsTheRowOfARunOnItsBackgroundColorWithItsTextsLegibleOnIt {
+- (void)testPutsTheCardsSideBySideOnAnIPadAllTheOnesOfARowAsTall {
+  const CGRect games     = [self frameOfCard:0];
+  const CGRect smalltalk = [self frameOfCard:1];
+  XCTAssertEqual(games.origin.x, 24);
+  XCTAssertEqual(games.size.width, 383);
+  XCTAssertEqual(smalltalk.origin.x, 24 + 383 + 20);
+  XCTAssertEqual(smalltalk.origin.y, games.origin.y);
+  XCTAssertEqual(smalltalk.size.height, games.size.height);
+}
+
+- (void)testPutsTheCardsOneUnderTheOtherOnAnIPhone {
+  [self showAPageOf:IPHONE];
+  const CGRect games     = [self frameOfCard:0];
+  const CGRect smalltalk = [self frameOfCard:1];
+  XCTAssertEqual(games.size.width, 378);
+  XCTAssertEqual(smalltalk.origin.x, games.origin.x);
+  XCTAssertEqual(smalltalk.origin.y, CGRectGetMaxY(games) + 10);
+}
+
+- (void)testPutsTheScreenshotOverTheTextsOnAnIPadAndAtTheirLeftOnAnIPhone {
+  LobbyCardCell* upright = [self cardAt:0];
+  XCTAssertTrue(CGRectEqualToRect(upright.thumbnailView.frame, CGRectMake(0, 0, 383, 287.25)));
+  XCTAssertGreaterThan(upright.nameLabel.frame.origin.y, CGRectGetMaxY(upright.thumbnailView.frame));
+  [self showAPageOf:IPHONE];
+  LobbyCardCell* lying = [self cardAt:0];
+  XCTAssertTrue(CGRectEqualToRect(lying.thumbnailView.frame, CGRectMake(0, 0, 72, 96)));
+  XCTAssertGreaterThan(lying.nameLabel.frame.origin.x, CGRectGetMaxX(lying.thumbnailView.frame));
+}
+
+- (void)testKeepsEveryPartOfACardInsideIt {
+  for (const CGSize page : { IPAD, IPHONE }) {
+    [self showAPageOf:page];
+    LobbyCardCell* card = [self cardAt:1];
+    XCTAssertGreaterThan(card.nameLabel.frame.size.height, 0);
+    XCTAssertGreaterThan(card.traitsView.frame.size.height, 0);
+    XCTAssertGreaterThan(card.traitsView.frame.origin.y, CGRectGetMaxY(card.noteLabel.frame));
+    XCTAssertLessThanOrEqual(CGRectGetMaxY(card.traitsView.frame), card.bounds.size.height);
+  }
+}
+
+- (void)testShowsTheCardOfARunOnItsBackgroundColorWithItsTextsLegibleOnIt {
   _folder.add("a-green.json", GREEN);
   _folder.add("b-paper.json", PAPER);
   [self listTheFolder];
-  UITableViewCell* green = [_controller tableView:_controller.tableView cellForRowAtIndexPath:[self row:0]];
-  UITableViewCell* paper = [_controller tableView:_controller.tableView cellForRowAtIndexPath:[self row:1]];
-  XCTAssertEqualObjects(green.backgroundConfiguration.backgroundColor, ([UIColor colorWithRed:0x24 / 255.0 green:0x48 / 255.0 blue:0x3e / 255.0 alpha:1]));
-  XCTAssertEqual(green.overrideUserInterfaceStyle, UIUserInterfaceStyleDark);
-  XCTAssertEqual(paper.overrideUserInterfaceStyle, UIUserInterfaceStyleLight);
+  LobbyCardCell* green = [self cardAt:0];
+  LobbyCardCell* paper = [self cardAt:1];
+  XCTAssertEqualObjects(green.contentView.backgroundColor, ([UIColor colorWithRed:0x24 / 255.0 green:0x48 / 255.0 blue:0x3e / 255.0 alpha:1]));
+  XCTAssertEqualObjects(green.nameLabel.textColor, LobbyPalette.text);
+  XCTAssertEqualObjects(paper.nameLabel.textColor, LobbyPalette.background);
 }
 
-- (void)testKeepsThePlainRowOfARunWithNoBackgroundColor {
-  UITableViewCell* games = [_controller tableView:_controller.tableView cellForRowAtIndexPath:[self row:0]];
-  XCTAssertEqualObjects(games.backgroundConfiguration.backgroundColor, UIBackgroundConfiguration.listGroupedCellConfiguration.backgroundColor);
-  XCTAssertEqual(games.overrideUserInterfaceStyle, UIUserInterfaceStyleUnspecified);
+- (void)testShowsTheCardOfARunWithNoBackgroundColorOnTheSurfaceOfTheWeb {
+  XCTAssertEqualObjects([self cardAt:0].contentView.backgroundColor, LobbyPalette.surface);
+  XCTAssertEqualObjects([self cardAt:0].nameLabel.textColor, LobbyPalette.text);
 }
 
 - (void)testKeepsItsTitleOnAnOpaqueBarOverTheDesktop {
@@ -193,7 +273,7 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
 }
 
 - (UIButton*)aboutButton {
-  return (UIButton*) _controller.tableView.tableHeaderView.subviews.firstObject;
+  return (UIButton*) [self partsOverSection:0].firstObject;
 }
 
 - (void)testAsksForTheTextOnTheAltoFromTheTopOfTheList {
@@ -203,16 +283,17 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
 }
 
 - (void)testGivesTheTopOfTheListTheHeightOfItsTextsAtTheWidthOfThePage {
-  UIWindow*    window = [self windowShowingTheList];
-  UIView*      header = _controller.tableView.tableHeaderView;
-  const CGSize wanted = [header systemLayoutSizeFittingSize:CGSizeMake(_controller.tableView.bounds.size.width, 0) withHorizontalFittingPriority:UILayoutPriorityRequired verticalFittingPriority:UILayoutPriorityFittingSizeLevel];
-  XCTAssertGreaterThan(header.frame.size.height, 44);
-  XCTAssertEqualWithAccuracy(header.frame.size.height, wanted.height, 0.5);
-  window.hidden = YES;
+  for (const CGSize page : { IPAD, IPHONE }) {
+    [self showAPageOf:page];
+    UIButton* about = [self aboutButton];
+    XCTAssertGreaterThan(about.frame.size.height, 44);
+    XCTAssertLessThanOrEqual(about.frame.size.width, page.width - 24);
+    XCTAssertLessThan(CGRectGetMaxY([about convertRect:about.bounds toView:_controller.collectionView]), CGRectGetMinY([self frameOfCard:0]));
+  }
 }
 
 - (void)testShowsTheCreditsFromItsBar {
-  UINavigationController* navigation = [[UINavigationController alloc] initWithRootViewController:_controller];
+  UINavigationController* navigation = _controller.navigationController;
   UIBarButtonItem*        credits    = _controller.navigationItem.rightBarButtonItem;
   XCTAssertEqualObjects(credits.title, @"Credits");
   [UIApplication.sharedApplication sendAction:credits.action to:credits.target from:nil forEvent:nil];
@@ -220,257 +301,244 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
 }
 
 - (void)testListsTheRunsOfTheCatalogueInItsOrder {
-  XCTAssertEqual([_controller tableView:_controller.tableView numberOfRowsInSection:0], 2);
-  XCTAssertEqualObjects([self contentOfRow:0].text, @"Games");
-  XCTAssertEqualObjects([self contentOfRow:1].text, @"Smalltalk-80");
+  XCTAssertEqual([self cardsInSection:0], 2);
+  XCTAssertEqualObjects([self cardAt:0].nameLabel.text, @"Games");
+  XCTAssertEqualObjects([self cardAt:1].nameLabel.text, @"Smalltalk-80");
 }
 
 - (void)testDescribesARunAndDetailsItsAltoControlRAMAndPacks {
-  XCTAssertEqualObjects([self contentOfRow:0].secondaryText, @"Alto games\nAlto II XM · 1K control RAM · drive 0: games.dsk");
+  XCTAssertEqualObjects([self cardAt:0].descriptionLabel.text, @"Alto games");
+  XCTAssertEqualObjects([self cardAt:0].traitsView.texts, (@[ @"Alto II XM", @"1K control RAM", @"drive 0: games.dsk" ]));
 }
 
-- (NSArray<NSString*>*)iconsOf:(UIListContentConfiguration*)content {
+- (void)testSpeaksACardAsOneButtonWithAllItsTexts {
+  XCTAssertTrue([self cardAt:0].isAccessibilityElement);
+  XCTAssertEqualObjects([self cardAt:0].accessibilityLabel, @"Games, Alto games, Alto II XM, 1K control RAM, drive 0: games.dsk");
+}
+
+- (NSArray<NSString*>*)iconsOf:(LobbyCardCell*)card {
   NSMutableArray<NSString*>* icons = [NSMutableArray array];
-  NSAttributedString*        text  = content.secondaryAttributedText;
-  [text enumerateAttribute:NSAttachmentAttributeName inRange:NSMakeRange(0, text.length) options:0 usingBlock:^(NSTextAttachment* icon, NSRange range, BOOL* stop) {
-    if (icon != nil) {
-      XCTAssertNotNil(icon.image);
-      [icons addObject:icon.accessibilityLabel];
+  for (UIView* trait in card.traitsView.subviews) {
+    if ([trait isKindOfClass:UIImageView.class]) {
+      XCTAssertNotNil(((UIImageView*) trait).image);
+      [icons addObject:trait.accessibilityLabel];
     }
-  }];
+  }
   return icons;
 }
 
 - (void)testDrawsWhatARunHasBeforeItsDetails {
   _folder.add("a-games.json", GAMES_WITH_SOUND);
   [self listTheFolder];
-  XCTAssertEqualObjects([self iconsOf:[self contentOfRow:0]], (@[ @"Games", @"Sound" ]));
-  XCTAssertTrue([[self contentOfRow:0].secondaryAttributedText.string hasSuffix:@"Alto II XM · 1K control RAM · drive 0: games.dsk"]);
+  XCTAssertEqualObjects([self iconsOf:[self cardAt:0]], (@[ @"Games", @"Sound" ]));
+  XCTAssertEqualObjects([self cardAt:0].traitsView.texts, (@[ @"Games", @"Sound", @"Alto II XM", @"1K control RAM", @"drive 0: games.dsk" ]));
 }
 
 - (void)testDrawsThatARunIsADemo {
   _folder.add("a-clock.json", CLOCK);
   [self listTheFolder];
-  XCTAssertEqualObjects([self iconsOf:[self contentOfRow:0]], @[ @"Demos" ]);
+  XCTAssertEqualObjects([self iconsOf:[self cardAt:0]], @[ @"Demos" ]);
 }
 
 - (void)testDrawsNoIconOnARunThatSaysNothingOfItself {
-  XCTAssertEqualObjects([self iconsOf:[self contentOfRow:0]], @[]);
+  XCTAssertEqualObjects([self iconsOf:[self cardAt:0]], @[]);
 }
 
 - (void)testDrawsThatARoomIsReadyToUseOnlyWhenTheAppHasItsSnapshot {
   _roomFolder.add("ready.json", READY);
   [self listTheFolder];
-  XCTAssertEqualObjects([self iconsOf:[self contentOfRow:0 inSection:0]], (@[ @"Smalltalk", @"Printer" ]));
+  XCTAssertEqualObjects([self iconsOf:[self cardAt:0]], (@[ @"Smalltalk", @"Printer" ]));
   _files.add(_restricted + "/snapshots/ready.snapshot");
-  XCTAssertEqualObjects([self iconsOf:[self contentOfRow:0 inSection:0]], (@[ @"Ready to use", @"Smalltalk", @"Printer" ]));
+  [self listTheFolder];
+  XCTAssertEqualObjects([self iconsOf:[self cardAt:0]], (@[ @"Ready to use", @"Smalltalk", @"Printer" ]));
 }
 
 - (void)testMarksARunWhosePacksTheAppLacksAsUnavailable {
-  XCTAssertTrue([[self contentOfRow:1].secondaryText hasSuffix:@"\nNot in the app: ./fetch-resources.sh, then build again"]);
+  XCTAssertEqualObjects([self cardAt:0].noteLabel.text, @"");
+  XCTAssertEqualObjects([self cardAt:1].noteLabel.text, @"Not in the app: ./fetch-resources.sh, then build again");
 }
 
 - (void)testSendsWhoLacksThePackOfIvyToTheScriptThatBuildsIt {
   _folder.add("a-ivy.json", IVY);
   [self listTheFolder];
-  XCTAssertTrue([[self contentOfRow:0].secondaryText hasSuffix:@"\nNot in the app: ./build-ivy-pack.sh, then build again"]);
+  XCTAssertEqualObjects([self cardAt:0].noteLabel.text, @"Not in the app: ./build-ivy-pack.sh, then build again");
 }
 
 - (void)testExplainsWhichPackTheAppLacksWhenTheUserTapsAnUnavailableRun {
-  UIWindow* window = [self windowShowingTheList];
-  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[self row:1]];
+  [self chooseCard:1 inSection:0];
   UIAlertController* alert = (UIAlertController*) _controller.presentedViewController;
   XCTAssertTrue([alert isKindOfClass:UIAlertController.class]);
   XCTAssertEqualObjects(alert.title, @"Smalltalk-80");
   XCTAssertEqualObjects(alert.message, @"The app was built without maststlk.dsk.\n\nRun ./fetch-resources.sh and, when it ends, build the app again.");
   XCTAssertEqualObjects(_delegate.chosen, @[]);
-  window.hidden = YES;
 }
 
 - (void)testLetsTheUserChooseAnAvailableRun {
-  NSIndexPath* games = [NSIndexPath indexPathForRow:0 inSection:0];
-  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:games];
+  [self chooseCard:0 inSection:0];
   XCTAssertEqualObjects(_delegate.chosen, @[ @0 ]);
 }
 
-- (void)testShowsTheNoScreenshotPlaceholderWhenTheAppLacksTheScreenshot {
-  XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:0].image.size, THUMBNAIL_SIZE));
-  XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:1].image.size, THUMBNAIL_SIZE));
-}
-
-- (void)testShowsTheThumbnailsSmallerInTheCompactWidthOfAnIPhone {
-  _controller.traitOverrides.horizontalSizeClass = UIUserInterfaceSizeClassCompact;
-  [_controller updateTraitsIfNeeded];
-  XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:0].imageProperties.maximumSize, COMPACT_THUMBNAIL_SIZE));
-  XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:0].imageProperties.reservedLayoutSize, COMPACT_THUMBNAIL_SIZE));
-}
-
-- (void)testShowsTheThumbnailsWholeInTheRegularWidthOfAnIPad {
-  _controller.traitOverrides.horizontalSizeClass = UIUserInterfaceSizeClassRegular;
-  [_controller updateTraitsIfNeeded];
-  XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:0].imageProperties.maximumSize, THUMBNAIL_SIZE));
-  XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:0].imageProperties.reservedLayoutSize, THUMBNAIL_SIZE));
-}
-
-- (void)saveScreenshot:(NSString*)name ofSize:(CGSize)size {
+- (void)saveScreenshot:(NSString*)name white:(CGFloat)white {
   NSString* folder = [NSString stringWithUTF8String:(_restricted + "/screenshots").c_str()];
   [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
-  UIGraphicsImageRendererFormat* format = [UIGraphicsImageRendererFormat preferredFormat];
-  format.scale                          = 1;
-  UIImage* screenshot = [[[UIGraphicsImageRenderer alloc] initWithSize:size format:format] imageWithActions:^(UIGraphicsImageRendererContext* context) {
-    [UIColor.whiteColor setFill];
-    [context fillRect:CGRectMake(0, 0, size.width, size.height)];
+  const CGRect page       = CGRectMake(0, 0, 60, 80);
+  UIImage*     screenshot = [[[UIGraphicsImageRenderer alloc] initWithSize:page.size] imageWithActions:^(UIGraphicsImageRendererContext* context) {
+    [[UIColor colorWithWhite:white alpha:1] setFill];
+    [context fillRect:page];
   }];
   [UIImagePNGRepresentation(screenshot) writeToFile:[folder stringByAppendingPathComponent:name] atomically:YES];
   _files.add(_restricted + "/screenshots/" + name.UTF8String);
 }
 
-- (void)testShowsTheScreenshotOfARunWhenTheAppHasIt {
-  [self saveScreenshot:@"games.png" ofSize:SCREENSHOT];
-  XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:0].image.size, SCREENSHOT));
+- (CGFloat)whiteOf:(UIImage*)image {
+  uint8_t         level = 0;
+  CGColorSpaceRef gray  = CGColorSpaceCreateDeviceGray();
+  CGContextRef    point = CGBitmapContextCreate(&level, 1, 1, 8, 1, gray, (CGBitmapInfo) kCGImageAlphaNone);
+  CGContextDrawImage(point, CGRectMake(0, 0, 1, 1), image.CGImage);
+  CGContextRelease(point);
+  CGColorSpaceRelease(gray);
+  return level / 255.0;
+}
+
+- (void)testShowsNoScreenshotWhenTheAppLacksIt {
+  XCTAssertNil([self cardAt:0].thumbnailView.image);
+  XCTAssertFalse([self cardAt:0].noScreenshotLabel.hidden);
+  XCTAssertEqualObjects([self cardAt:0].noScreenshotLabel.text, @"No screenshot");
+}
+
+- (void)testCoversThePlaceOfTheScreenshotOfARunWithItWhenTheAppHasIt {
+  [self saveScreenshot:@"games.png" white:SCREENSHOT_WHITE];
+  [self listTheFolder];
+  LobbyCardCell* games = [self cardAt:0];
+  XCTAssertEqualWithAccuracy(games.thumbnailView.image.size.width, games.thumbnailView.frame.size.width, 1);
+  XCTAssertEqualWithAccuracy(games.thumbnailView.image.size.height, games.thumbnailView.frame.size.height, 1);
+  XCTAssertEqualWithAccuracy([self whiteOf:games.thumbnailView.image], SCREENSHOT_WHITE, 0.05);
+  XCTAssertTrue(games.noScreenshotLabel.hidden);
 }
 
 - (void)testShowsOnARoomThatSaysNoScreenshotTheScreenshotOfItsFirstAlto {
-  [self saveScreenshot:@"games.png" ofSize:SCREENSHOT];
+  [self saveScreenshot:@"games.png" white:SCREENSHOT_WHITE];
   [self listTheFolderWithRooms];
-  XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:0 inSection:0].image.size, SCREENSHOT));
+  XCTAssertEqualWithAccuracy([self whiteOf:[self cardAt:0].thumbnailView.image], SCREENSHOT_WHITE, 0.05);
 }
 
 - (void)testShowsOnARoomThatSaysAScreenshotThatScreenshotInsteadOfItsFirstAlto {
-  [self saveScreenshot:@"games.png" ofSize:SCREENSHOT];
-  [self saveScreenshot:@"maze.png" ofSize:ROOM_SCREENSHOT];
+  [self saveScreenshot:@"games.png" white:SCREENSHOT_WHITE];
+  [self saveScreenshot:@"maze.png" white:ROOM_SCREENSHOT_WHITE];
   _roomFolder.add("maze.json", MAZE);
   [self listTheFolder];
-  XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:0 inSection:0].image.size, ROOM_SCREENSHOT));
+  XCTAssertEqualWithAccuracy([self whiteOf:[self cardAt:0].thumbnailView.image], ROOM_SCREENSHOT_WHITE, 0.05);
 }
 
-- (void)testShowsTheNoScreenshotPlaceholderOnARoomWhoseScreenshotTheAppLacks {
-  [self saveScreenshot:@"games.png" ofSize:SCREENSHOT];
+- (void)testShowsNoScreenshotOnARoomWhoseScreenshotTheAppLacks {
+  [self saveScreenshot:@"games.png" white:SCREENSHOT_WHITE];
   _roomFolder.add("maze.json", MAZE);
   [self listTheFolder];
-  XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:0 inSection:0].image.size, THUMBNAIL_SIZE));
+  XCTAssertNil([self cardAt:0].thumbnailView.image);
 }
 
-- (void)testListsEveryRunWithNoRowToShowAllWhenNoRunIsFeatured {
-  XCTAssertEqual([self rows], 2);
+- (void)testListsEveryRunWithNoButtonToShowAllWhenNoRunIsFeatured {
+  _folder = RunFolderFake();
+  _folder.add("games.json", GAMES);
+  [self listTheFolder];
+  XCTAssertEqual([self cardsInSection:0], 1);
+  XCTAssertEqual([_controller collectionView:_controller.collectionView layout:_controller.collectionViewLayout referenceSizeForFooterInSection:0].height, 0);
 }
 
-- (void)testListsOnlyTheFeaturedRunsThenARowToShowAllTheRuns {
+- (void)testListsOnlyTheFeaturedRunsThenAButtonToShowAllTheRuns {
   [self listTheFolderWithAFeaturedRun];
-  XCTAssertEqual([self rows], 2);
-  XCTAssertEqualObjects([self contentOfRow:0].text, @"Smalltalk-76");
-  XCTAssertEqualObjects([self contentOfRow:1].text, @"Show all runs (3)");
+  XCTAssertEqual([self cardsInSection:0], 1);
+  XCTAssertEqualObjects([self cardAt:0].nameLabel.text, @"Smalltalk-76");
+  XCTAssertEqualObjects([self toggleButton].configuration.title, @"Show all runs (3)");
 }
 
 - (void)testPassesTheCatalogueIndexOfAFeaturedRunChosen {
   [self listTheFolderWithAFeaturedRun];
-  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[self row:0]];
+  [self chooseCard:0 inSection:0];
   XCTAssertEqualObjects(_delegate.chosen, @[ @2 ]);
 }
 
 - (void)testShowsAllTheRunsWhenTheUserChoosesShowAllRuns {
   [self listTheFolderWithAFeaturedRun];
-  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[self row:1]];
-  XCTAssertEqual([self rows], 4);
-  XCTAssertEqualObjects([self contentOfRow:0].text, @"Games");
-  XCTAssertEqualObjects([self contentOfRow:2].text, @"Smalltalk-76");
-  XCTAssertEqualObjects([self contentOfRow:3].text, @"Show featured runs");
-  XCTAssertEqualObjects(_delegate.chosen, @[]);
+  [[self toggleButton] sendActionsForControlEvents:UIControlEventTouchUpInside];
+  XCTAssertEqual([self cardsInSection:0], 3);
+  XCTAssertEqualObjects([self cardAt:0].nameLabel.text, @"Games");
+  XCTAssertEqualObjects([self cardAt:2].nameLabel.text, @"Smalltalk-76");
+  XCTAssertEqualObjects([self toggleButton].configuration.title, @"Show featured runs");
 }
 
 - (void)testShowsTheFeaturedRunsAgainWhenTheUserChoosesShowFeaturedRuns {
   [self listTheFolderWithAFeaturedRun];
-  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[self row:1]];
-  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[self row:3]];
-  XCTAssertEqual([self rows], 2);
-  XCTAssertEqualObjects([self contentOfRow:1].text, @"Show all runs (3)");
+  [[self toggleButton] sendActionsForControlEvents:UIControlEventTouchUpInside];
+  [[self toggleButton] sendActionsForControlEvents:UIControlEventTouchUpInside];
+  XCTAssertEqual([self cardsInSection:0], 1);
+  XCTAssertEqualObjects([self toggleButton].configuration.title, @"Show all runs (3)");
 }
 
 - (void)testTellsWhyItLeavesOutTheRunsItCannotRead {
-  XCTAssertEqualObjects([_controller tableView:_controller.tableView titleForFooterInSection:0],
-                        @"the run broken.json is not JSON (expected a string, true, false, null or a list at character 10)");
+  XCTAssertEqualObjects([self captionIn:[self partsUnderSection:0].lastObject], @"the run broken.json is not JSON (expected a string, true, false, null or a list at character 10)");
 }
 
 - (void)testListsNoRoomSectionWhenTheAppHasNoRoom {
-  XCTAssertEqual([_controller numberOfSectionsInTableView:_controller.tableView], 1);
-  XCTAssertNil([_controller tableView:_controller.tableView titleForHeaderInSection:0]);
+  XCTAssertEqual(_controller.collectionView.numberOfSections, 1);
+  XCTAssertEqual([self partsOverSection:0].count, 1u);
 }
 
 - (void)testListsTheRoomsInASectionBeforeTheRuns {
   [self listTheFolderWithRooms];
-  XCTAssertEqual([_controller numberOfSectionsInTableView:_controller.tableView], 2);
-  XCTAssertEqualObjects([_controller tableView:_controller.tableView titleForHeaderInSection:0], @"Rooms");
-  XCTAssertEqualObjects([_controller tableView:_controller.tableView titleForHeaderInSection:1], @"Runs");
-  XCTAssertEqual([_controller tableView:_controller.tableView numberOfRowsInSection:0], 2);
-  XCTAssertEqualObjects([self contentOfRow:0 inSection:0].text, @"Games twice");
-  XCTAssertEqualObjects([self contentOfRow:1 inSection:0].text, @"Music and games");
-  XCTAssertEqualObjects([self contentOfRow:0 inSection:1].text, @"Games");
+  XCTAssertEqual(_controller.collectionView.numberOfSections, 2);
+  XCTAssertEqual([self cardsInSection:0], 2);
+  XCTAssertEqualObjects([self cardAt:0].nameLabel.text, @"Games twice");
+  XCTAssertEqualObjects([self cardAt:1].nameLabel.text, @"Music and games");
+  XCTAssertEqualObjects([self cardAt:0 inSection:1].nameLabel.text, @"Games");
 }
 
-- (void)testShowsTheRowOfARoomOnItsBackgroundColorAndKeepsThePlainRowOfOneWithNone {
+- (void)testShowsTheCardOfARoomOnItsBackgroundColorAndKeepsThePlainCardOfOneWithNone {
   _roomFolder.add("a-paper.json", PAPER_ROOM);
   [self listTheFolderWithRooms];
-  UITableViewCell* paper = [_controller tableView:_controller.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:0]];
-  UITableViewCell* plain = [_controller tableView:_controller.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:1 inSection:0]];
-  XCTAssertEqualObjects(paper.backgroundConfiguration.backgroundColor, ([UIColor colorWithRed:0xf3 / 255.0 green:0xea / 255.0 blue:0xd2 / 255.0 alpha:1]));
-  XCTAssertEqual(paper.overrideUserInterfaceStyle, UIUserInterfaceStyleLight);
-  XCTAssertEqualObjects(plain.backgroundConfiguration.backgroundColor, UIBackgroundConfiguration.listGroupedCellConfiguration.backgroundColor);
-  XCTAssertEqual(plain.overrideUserInterfaceStyle, UIUserInterfaceStyleUnspecified);
-}
-
-- (UIListContentConfiguration*)headerOfSection:(NSInteger)section {
-  UITableViewHeaderFooterView* header = (UITableViewHeaderFooterView*) [_controller tableView:_controller.tableView viewForHeaderInSection:section];
-  return (UIListContentConfiguration*) header.contentConfiguration;
+  XCTAssertEqualObjects([self cardAt:0].contentView.backgroundColor, ([UIColor colorWithRed:0xf3 / 255.0 green:0xea / 255.0 blue:0xd2 / 255.0 alpha:1]));
+  XCTAssertEqualObjects([self cardAt:1].contentView.backgroundColor, LobbyPalette.surface);
 }
 
 - (void)testShowsBesideTheTitleOfEachSectionAShortHelp {
   [self listTheFolderWithRooms];
-  XCTAssertEqualObjects([self headerOfSection:0].text, @"Rooms");
-  XCTAssertEqualObjects([self headerOfSection:0].secondaryText, @"Spaces with several Altos connected over Ethernet");
-  XCTAssertTrue([self headerOfSection:0].prefersSideBySideTextAndSecondaryText);
-  XCTAssertEqualObjects([self headerOfSection:1].text, @"Runs");
-  XCTAssertEqualObjects([self headerOfSection:1].secondaryText, @"One Alto");
-  XCTAssertTrue([self headerOfSection:1].prefersSideBySideTextAndSecondaryText);
-}
-
-- (void)testShowsNoSectionHeaderWhenTheAppHasNoRoom {
-  XCTAssertNil([_controller tableView:_controller.tableView viewForHeaderInSection:0]);
+  XCTAssertEqualObjects([self captionIn:[self partsOverSection:0].lastObject], @"Rooms  Spaces with several Altos connected over Ethernet");
+  XCTAssertEqualObjects([self captionIn:[self partsOverSection:1].lastObject], @"Runs  One Alto");
 }
 
 - (void)testDescribesARoomAndDetailsItsAltos {
   [self listTheFolderWithRooms];
-  XCTAssertEqualObjects([self contentOfRow:1 inSection:0].secondaryText, @"Side by side\n2 Altos · Alto I · Alto II\nNot in the app: ./fetch-resources.sh, then build again");
-  XCTAssertEqualObjects([self contentOfRow:0 inSection:0].secondaryText, @"2 Altos · One · Two");
+  XCTAssertEqualObjects([self cardAt:1].descriptionLabel.text, @"Side by side");
+  XCTAssertEqualObjects([self cardAt:1].traitsView.texts, (@[ @"2 Altos", @"Alto I", @"Alto II" ]));
+  XCTAssertEqualObjects([self cardAt:1].noteLabel.text, @"Not in the app: ./fetch-resources.sh, then build again");
 }
 
 - (void)testExplainsWhichPackTheAppLacksWhenTheUserTapsAnUnavailableRoom {
   [self listTheFolderWithRooms];
-  UIWindow* window = [self windowShowingTheList];
-  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[self row:1]];
+  [self chooseCard:1 inSection:0];
   UIAlertController* alert = (UIAlertController*) _controller.presentedViewController;
   XCTAssertTrue([alert isKindOfClass:UIAlertController.class]);
   XCTAssertEqualObjects(alert.title, @"Music and games");
   XCTAssertEqualObjects(alert.message, @"The app was built without music.dsk.\n\nRun ./fetch-resources.sh and, when it ends, build the app again.");
   XCTAssertEqualObjects(_delegate.chosenRooms, @[]);
-  window.hidden = YES;
 }
 
 - (void)testLetsTheUserChooseAnAvailableRoom {
   [self listTheFolderWithRooms];
-  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[self row:0]];
+  [self chooseCard:0 inSection:0];
   XCTAssertEqualObjects(_delegate.chosenRooms, @[ @0 ]);
   XCTAssertEqualObjects(_delegate.chosen, @[]);
 }
 
 - (void)testPassesTheCatalogueIndexOfARunChosenUnderTheRooms {
   [self listTheFolderWithRooms];
-  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:1]];
+  [self chooseCard:0 inSection:1];
   XCTAssertEqualObjects(_delegate.chosen, @[ @0 ]);
 }
 
 - (void)testTellsWhyItLeavesOutTheRoomsItCannotRead {
   [self listTheFolderWithRooms];
-  XCTAssertEqualObjects([_controller tableView:_controller.tableView titleForFooterInSection:0],
+  XCTAssertEqualObjects([self captionIn:[self partsUnderSection:0].lastObject],
                         @"machine 1 of the room nowhere.json has no drive0: it names the pack of drive 0, or null");
 }
 

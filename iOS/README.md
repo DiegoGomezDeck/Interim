@@ -36,8 +36,8 @@ points, so on an iPhone SE the keys are about 17 points wide and 27 tall.
 
 ## Info
 
-The room the screen leaves shows the `backgroundImage` of the run or of the room, or its `backgroundColor` (see the web's README; `RunBackground`; over an image each panel has a black rim on its inner edge, `EdgePanelView`), and plain black when it does not say one, so that no dither blurs the edges of the Alto screen (the run list keeps the
-Smalltalk desktop, `DesktopDither`, and shows the row of a run or a room on its `backgroundColor`, `RunBackground`). The right panel shows the room's or the run's name and description,
+The room the screen leaves shows the `backgroundImage` of the run or of the room, or its `backgroundColor` (see the web's README; `RunBackground`; over an image each panel has a black rim on its inner edge, `EdgePanelView`), and plain black when it does not say one, so that no dither blurs the edges of the Alto screen (the lobby keeps the
+Smalltalk desktop, `DesktopDither`, and shows the card of a run or a room on its `backgroundColor`, `RunBackground`). The right panel shows the room's or the run's name and description,
 with the commands between backticks in a monospaced font, and the `backgroundCredit` of its image (`InfoView`, `InfoText::of`). How the
 fingers, a mouse and a keyboard work the Alto is in Using Interim (Help). It scrolls when longer than its room. What belongs to one Alto is in its card.
 
@@ -120,11 +120,15 @@ windows no smaller than 375 by 375 points, the short side of an iPhone SE either
 
 ## Runs
 
-The app starts on the Interim Alto Lobby, the list of runs, sorted by file name as the web lobby sorts them: screenshot (or "No screenshot"),
-name, description, Alto, control RAM and packs, after the icons of what the demo has, the web's (`LobbyIcons`), drawn with SF Symbols (`LobbyIconImages`): Ready to use, its topics, Sound and Printer. The screenshots are 160 by 120 points, and 96 by 72 in the compact width of an
-iPhone, so the name and details keep most of the row. Like the web lobby, it lists only the runs that say `"featured": true`,
-then a last row, Show all runs (N), that lists them all, and Show featured runs to go back (`RunSelection`); with no
-featured run it lists them all, with no such row. Choosing one boots it with its packs in drives 0 and 1 and its control
+The app starts on the Interim Alto Lobby, the runs sorted by file name as the web lobby sorts them, each on a card with the
+look of the web's (`LobbyCardCell`, `LobbyPalette`): its screenshot (or "No screenshot"), its name, its description, the icons of what the
+demo has, the web's (`LobbyIcons`), drawn with SF Symbols (`LobbyIconImages`), Ready to use, its topics, Sound and
+Printer, and its Alto, control RAM and packs. The cards have the sizes of the web lobby's (`LobbyPage`): on an iPad as many as fit side by side, the
+screenshot over the texts, two in portrait on an 11-inch one and four in landscape, all the ones of a row as tall; on an iPhone, or in a narrow window, the
+screenshot, 72 by 96 points, at the left of the texts. A screenshot covers its place from its top, and `LobbyThumbnails` keeps the
+last ones drawn, so that a long lobby scrolls without reading them again. Like the web lobby, it shows only the runs that say `"featured": true`,
+then a button, Show all runs (N), that shows them all, and Show featured runs to go back (`RunSelection`); with no
+featured run it lists them all, with no such button. Choosing one boots it with its packs in drives 0 and 1 and its control
 RAM. To choose another, tap Lobby, at the top of the right panel, and confirm (`BackToLobby` of `cpp/InterimHost`): the Alto, or every Alto of the room, is switched off, whatever it had
 in memory is lost, and the lobby shows again. A run boots the Alto it names, an Alto I or an Alto II XM.
 
@@ -132,8 +136,8 @@ in memory is lost, and the lobby shows again. A run boots the Alto it names, an 
 
 Above the runs the lobby shows the rooms of the bundle's room files, under Rooms, with the short help "Spaces with several Altos connected over Ethernet" beside the title (the runs under Runs, with "One Alto"), sorted by file
 name, network-battleship first: its screenshot (the room's own `screenshot`, or, when it says none, its first Alto's), its name, its description, its number of Altos and the
-label of each (`RoomText`), greyed when the app lacks a pack of one of its runs. A room whose file is wrong is left out
-and the list says why under the rooms.
+label of each (`RoomText`), dimmed, with the script that gets it, when the app lacks a pack of one of its runs. A room whose file is wrong is left out
+and the lobby says why under the rooms.
 
 Choosing a room starts every Alto in it, each with its own screen, placed by a `RoomStage` (`cpp/InterimHost`) in a
 `RoomScreensView` on the page the panels leave free:
@@ -299,12 +303,12 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
 
 ## Layout
 
-- `Interim/`: the app. `SceneDelegate` shows `RunListViewController`, the runs of a `RunCatalogue`
+- `Interim/`: the app. `SceneDelegate` shows `RunListViewController`, a card (`LobbyCard`, `cpp/InterimHost`) for each run of a `RunCatalogue`
   (`cpp/InterimShared`) a `RunSelection` chooses, on the Smalltalk desktop under an opaque bar, and, when one is chosen,
   starts it, after a `HostAddressAlert` asks for the station number of a run on the cable; as the `AltoViewControllerDelegate`
   it switches it off and shows the lobby again when Lobby is confirmed, and saves the room in its `UserSnapshots` (`cpp/InterimPlatform`) under the name a `SaveSnapshotAlert` asks for. Of a room or run with snapshots, its own or the user's (a run is a `RunRoom` of `cpp/InterimHost`) it pushes `StartChoiceViewController`, which shows the `OfferedSnapshots`
   (`cpp/InterimPlatform`) of the room, and starts `Interim_iOS` with the `RoomStart` (Strategy) chosen, `StartFromScratch` or `StartFromSnapshot`; the controller, the `PointerMouse` and the `RoomScreensView`
-  share the `Interim_iOS` whose input, pointer and `RoomStage` they use (Counted Pointer), so it goes with the last of them. The list shows the rooms of a `RoomCatalogue`
+  share the `Interim_iOS` whose input, pointer and `RoomStage` they use (Counted Pointer), so it goes with the last of them. The lobby shows the rooms of a `RoomCatalogue`
   (`cpp/InterimHost`) first, and Credits in its bar pushes `CreditsViewController`, the `Credits` of `cpp/InterimHost`: each
   opens its site in the browser. Above the rooms, A museum you can use opens `resources/help/about.html`, what the Alto was and what was made
   with it, on a `HelpPageViewController`. `Interim_iOS` takes the chosen room, or the chosen run as a `Room` of one

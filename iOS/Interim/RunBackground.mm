@@ -1,5 +1,7 @@
 #import "RunBackground.h"
 
+#import "LobbyPalette.h"
+
 #include "Background.hpp"
 #include "BackgroundColor.hpp"
 #include "Run.hpp"
@@ -9,7 +11,11 @@ static const CGFloat FULL_COMPONENT = 255;
 @implementation RunBackground
 
 + (UIColor*)colorOf:(const Run&)run {
-  const BackgroundColor color(run.background().color());
+  return [self colorIn:run.background()];
+}
+
++ (UIColor*)colorIn:(const Background&)background {
+  const BackgroundColor color(background.color());
   return [UIColor colorWithRed:color.red() / FULL_COMPONENT green:color.green() / FULL_COMPONENT blue:color.blue() / FULL_COMPONENT alpha:1];
 }
 
@@ -45,19 +51,12 @@ static const CGFloat FULL_COMPONENT = 255;
   return [UIImage imageWithContentsOfFile:@((folder + "/" + run.background().image()).c_str())];
 }
 
-+ (UIBackgroundConfiguration*)rowConfigurationOf:(const Run&)run {
-  UIBackgroundConfiguration* configuration = [UIBackgroundConfiguration listGroupedCellConfiguration];
-  if (run.background().hasColor()) {
-    configuration.backgroundColor = [self colorOf:run];
-  }
-  return configuration;
++ (UIColor*)cardColorOf:(const Background&)background {
+  return background.hasColor() ? [self colorIn:background] : LobbyPalette.surface;
 }
 
-+ (UIUserInterfaceStyle)rowStyleOf:(const Run&)run {
-  if (!run.background().hasColor()) {
-    return UIUserInterfaceStyleUnspecified;
-  }
-  return BackgroundColor(run.background().color()).isLight() ? UIUserInterfaceStyleLight : UIUserInterfaceStyleDark;
++ (UIColor*)cardTextColorOf:(const Background&)background {
+  return background.hasColor() && BackgroundColor(background.color()).isLight() ? LobbyPalette.background : LobbyPalette.text;
 }
 
 @end

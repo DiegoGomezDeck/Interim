@@ -20,7 +20,7 @@ class RunCatalogue;
 
 @end
 
-@interface RunListViewController : UITableViewController
+@interface RunListViewController : UICollectionViewController <UICollectionViewDelegateFlowLayout>
 
 - (instancetype)initWithCatalogue:(const RunCatalogue*)catalogue
                             rooms:(const RoomCatalogue*)rooms
@@ -28,7 +28,7 @@ class RunCatalogue;
                             files:(const ResourceFiles*)files
                          delegate:(id<RunListDelegate>)delegate NS_DESIGNATED_INITIALIZER;
 
-- (instancetype)initWithStyle:(UITableViewStyle)style NS_UNAVAILABLE;
+- (instancetype)initWithCollectionViewLayout:(UICollectionViewLayout*)layout NS_UNAVAILABLE;
 
 - (instancetype)initWithNibName:(NSString*)nibName bundle:(NSBundle*)bundle NS_UNAVAILABLE;
 

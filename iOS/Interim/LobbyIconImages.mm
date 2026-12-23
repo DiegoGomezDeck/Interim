@@ -1,6 +1,6 @@
 #import "LobbyIconImages.h"
 
-static NSString* const SPACE = @"  ";
+static const CGFloat POINT_SIZE = 13;
 
 @implementation LobbyIconImages
 
@@ -20,21 +20,9 @@ static NSString* const SPACE = @"  ";
   };
 }
 
-+ (NSAttributedString*)lineOf:(const std::vector<LobbyIcon>&)icons font:(UIFont*)font color:(UIColor*)color {
-  NSMutableAttributedString* line = [[NSMutableAttributedString alloc] init];
-  for (const LobbyIcon& icon : icons) {
-    [line appendAttributedString:[NSAttributedString attributedStringWithAttachment:[self attachmentOf:icon font:font color:color]]];
-    [line appendAttributedString:[[NSAttributedString alloc] initWithString:SPACE]];
-  }
-  return line;
-}
-
-+ (NSTextAttachment*)attachmentOf:(const LobbyIcon&)icon font:(UIFont*)font color:(UIColor*)color {
-  NSString*         symbol     = [self symbols][[NSString stringWithUTF8String:icon.name().c_str()]];
-  UIImage*          image      = [UIImage systemImageNamed:symbol withConfiguration:[UIImageSymbolConfiguration configurationWithFont:font]];
-  NSTextAttachment* attachment = [NSTextAttachment textAttachmentWithImage:[image imageWithTintColor:color]];
-  attachment.accessibilityLabel = [NSString stringWithUTF8String:icon.title().c_str()];
-  return attachment;
++ (UIImage*)imageOf:(const LobbyIcon&)icon {
+  return [UIImage systemImageNamed:[self symbols][[NSString stringWithUTF8String:icon.name().c_str()]]
+                 withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:POINT_SIZE]];
 }
 
 @end
