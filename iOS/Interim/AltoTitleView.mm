@@ -61,6 +61,10 @@ static NSString* const ROOM_ICON  = @"arrow.down.right.and.arrow.up.left";
   [_speedView showSpeed:speed];
 }
 
+- (void)clearSpeed {
+  [_speedView clear];
+}
+
 - (void)layoutSubviews {
   [super layoutSubviews];
   const AltoTitleLayout layout(PageGeometry::sizeOf(self.bounds.size), [self lengthOfTheName]);

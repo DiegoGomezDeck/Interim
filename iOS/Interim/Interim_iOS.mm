@@ -93,6 +93,16 @@ void Interim_iOS::switchOff() {
   _runner->stop();
 }
 
+void Interim_iOS::powerOff(int machine) {
+  const std::lock_guard<RoomLock> locked(_lock);
+  _machines.at((size_t) machine)->powerOff();
+}
+
+void Interim_iOS::powerOn(int machine) {
+  const std::lock_guard<RoomLock> locked(_lock);
+  _machines.at((size_t) machine)->powerOn();
+}
+
 RoomSnapshot Interim_iOS::snapshot() {
   const std::lock_guard<RoomLock> locked(_lock);
   std::vector<MachineSnapshot>    machines;
@@ -106,7 +116,7 @@ RoomSnapshot Interim_iOS::snapshot() {
 
 void Interim_iOS::refuseAHaltedMachine() const {
   for (const std::unique_ptr<InterimMachine_iOS>& machine : _machines) {
-    if (machine->isHalted()) {
+    if (machine->isHalted() && !machine->isOff()) {
       throw std::runtime_error(machine->label() + " has halted");
     }
   }

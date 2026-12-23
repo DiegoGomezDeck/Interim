@@ -24,4 +24,6 @@ class Speed;
 
 - (void)showSpeed:(const Speed&)speed;
 
+- (void)clearSpeed;
+
 @end

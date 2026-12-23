@@ -48,6 +48,7 @@ static const CGFloat        CARD_MARGINS = 8;
       card.hidden   = YES;
     }
     [self listenToTheTitles];
+    [self listenToThePowerOnButtons];
     [self listenWith:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(roomTapped:)]];
     [self listenWith:[[UIPinchGestureRecognizer alloc] initWithTarget:self action:@selector(roomPinched:)]];
   }
@@ -68,6 +69,15 @@ static const CGFloat        CARD_MARGINS = 8;
     [title.nameButton addTarget:self action:@selector(titleTapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
     [title.speedView addTarget:self action:@selector(titleTapped:) forControlEvents:UIControlEventTouchUpInside];
     [title.aloneButton addTarget:self action:@selector(aloneTapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
+  }
+}
+
+- (void)listenToThePowerOnButtons {
+  for (AltoScreenView* screen in _screenViews) {
+    const NSUInteger machine = [_screenViews indexOfObject:screen];
+    screen.powerOnButton.tag                = (NSInteger) machine;
+    screen.powerOnButton.accessibilityLabel = [NSString stringWithFormat:@"Power on, %@", _titleViews[machine].nameButton.accessibilityLabel];
+    [screen.powerOnButton addTarget:self action:@selector(powerOnTapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
   }
 }
 
@@ -139,6 +149,14 @@ static const CGFloat        CARD_MARGINS = 8;
   [self showTheStage];
 }
 
+- (void)powerOnTapped:(UIButton*)powerOn {
+  [self.delegate roomScreens:self didAskForPower:YES ofMachine:powerOn.tag];
+}
+
+- (void)altoCard:(AltoCardView*)card didAskForPower:(BOOL)on {
+  [self.delegate roomScreens:self didAskForPower:on ofMachine:(NSInteger) [_cards indexOfObject:card]];
+}
+
 - (void)altoCard:(AltoCardView*)card didAskToType:(NSString*)text {
   [self showCard:nil];
   [self focusMachine:(NSInteger) [_cards indexOfObject:card]];
@@ -154,7 +172,7 @@ static const CGFloat        CARD_MARGINS = 8;
 }
 
 - (BOOL)gestureRecognizer:(UIGestureRecognizer*)recognizer shouldReceiveTouch:(UITouch*)touch {
-  return ![self isOnATitleOrTheCard:touch.view];
+  return ![self isOnATitleOrTheCard:touch.view] && ![self isOnAPowerOnButton:touch.view];
 }
 
 - (BOOL)isOnATitleOrTheCard:(UIView*)view {
@@ -164,6 +182,15 @@ static const CGFloat        CARD_MARGINS = 8;
     }
   }
   return _openCard != nil && [view isDescendantOfView:_openCard];
+}
+
+- (BOOL)isOnAPowerOnButton:(UIView*)view {
+  for (AltoScreenView* screen in _screenViews) {
+    if ([view isDescendantOfView:screen.powerOnButton]) {
+      return YES;
+    }
+  }
+  return NO;
 }
 
 - (void)roomTapped:(UITapGestureRecognizer*)tap {

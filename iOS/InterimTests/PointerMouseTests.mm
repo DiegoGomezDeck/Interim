@@ -140,6 +140,12 @@ static const CGRect TWICE_THE_ALTO_SCREEN_WIDER = { { 0, 0 }, { 1312, 1616 } };
                         [UIPointerStyle hiddenPointerStyle]);
 }
 
+- (void)testShowsThePointerOfTheIPadOverTheScreenOfAnAltoThatIsOffToReachItsButton {
+  UIPointerInteraction* interaction = (UIPointerInteraction*) _screenView.interactions.lastObject;
+  [_screenView showPower:NO];
+  XCTAssertNil([interaction.delegate pointerInteraction:interaction styleForRegion:[UIPointerRegion regionWithRect:_screenView.bounds identifier:nil]]);
+}
+
 - (void)hoverAt:(CGPoint)location {
   [self hoverAt:location state:UIGestureRecognizerStateChanged];
 }

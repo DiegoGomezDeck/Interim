@@ -571,6 +571,85 @@ static void untilTheMainQueueIsDrained() {
   XCTAssertEqual(again.machine(1)->cycles(), interim.machine(1)->cycles());
 }
 
+- (void)testPowersOneAltoOffAndOnWhileTheOtherOnItsCableGoesOn {
+  SteppedInterim_iOS interim(twoStationsRoom());
+  interim.stepAfter(STEP_MILLIS);
+  interim.stepAfter(STEP_MILLIS);
+  const long long    cycles = interim.machine(1)->cycles();
+  AltoScreenView*    screen = interim.machine(0)->screenView();
+  AltoCardView*      card   = interim.machine(0)->cardView();
+  interim.powerOff(0);
+  untilTheMainQueueIsDrained();
+  XCTAssertTrue(interim.machine(0)->isOff());
+  XCTAssertFalse(screen.powerOnButton.hidden);
+  XCTAssertEqualObjects(card.infoView.statusLabel.text, @"Off.");
+  XCTAssertEqual(card.infoView.activityLabel.text.length, (NSUInteger) 0);
+  XCTAssertNil(interim.machine(0)->titleView().speedView.figureLabel.text);
+  interim.stepAfter(STEP_MILLIS);
+  XCTAssertEqual(interim.machine(0)->cycles(), 0);
+  XCTAssertGreaterThan(interim.machine(1)->cycles(), cycles);
+  interim.powerOn(0);
+  untilTheMainQueueIsDrained();
+  interim.stepAfter(STEP_MILLIS);
+  XCTAssertTrue(screen.powerOnButton.hidden);
+  XCTAssertEqualObjects(card.infoView.statusLabel.text, @"Running.");
+  XCTAssertGreaterThan(interim.machine(0)->cycles(), 0);
+}
+
+- (void)testShowsTheAltoOfARunWhosePowerIsItsButtonOffAndBlackUntilItIsPoweredOn {
+  SteppedInterim_iOS interim(TestRuns::powered(Run::BUTTON));
+  XCTAssertFalse(interim.screenView().powerOnButton.hidden);
+  XCTAssertNotNil(interim.screenView().screenLayer.contents);
+  XCTAssertEqualObjects(interim.shownMachine()->cardView().infoView.statusLabel.text, @"Off.");
+  interim.stepAfter(STEP_MILLIS);
+  XCTAssertEqual(interim.cycles(), 0);
+  interim.powerOn(0);
+  interim.stepAfter(STEP_MILLIS);
+  interim.stepAfter(STEP_MILLIS);
+  XCTAssertGreaterThan(interim.cycles(), 0);
+}
+
+- (void)testShowsNothingRunningOnAnAltoPoweredOffThoughItsLastFrameWasStillOnItsWay {
+  SteppedInterim_iOS  interim(xmsmallRun());
+  SteppedInterim_iOS* stepped = &interim;
+  XCTAssertTrue(onAnotherThreadAndWait(^{
+    stepped->stepAfter(STEP_MILLIS);
+    stepped->shownMachine()->showHalt("Unimplemented task", 1234);
+  }));
+  interim.powerOff(0);
+  untilTheMainQueueIsDrained();
+  XCTAssertEqualObjects(interim.shownMachine()->cardView().infoView.statusLabel.text, @"Off.");
+  XCTAssertEqual(interim.shownMachine()->cardView().infoView.activityLabel.text.length, (NSUInteger) 0);
+  XCTAssertFalse(interim.screenView().powerOnButton.hidden);
+}
+
+- (void)testDropsWhatIsTypedOnAnAltoThatIsOff {
+  SteppedInterim_iOS typed(xmsmallRun());
+  SteppedInterim_iOS plain(xmsmallRun());
+  for (SteppedInterim_iOS* interim : { &typed, &plain }) {
+    interim->powerOff(0);
+    if (interim == &typed) {
+      interim->input()->paste("Ftp");
+    }
+    interim->powerOn(0);
+    interim->step();
+    interim->stepToTheExecutive();
+  }
+  XCTAssertEqual(frameHash(typed.screen()), frameHash(plain.screen()));
+}
+
+- (void)testTakesASnapshotOfARoomWithAnAltoOffWhichOpensOff {
+  const Room         room = twoStationsRoom();
+  SteppedInterim_iOS interim(room);
+  interim.stepAfter(STEP_MILLIS);
+  interim.powerOff(0);
+  const RoomSnapshot taken = interim.snapshot();
+  SteppedInterim_iOS again(room, taken);
+  XCTAssertTrue(again.machine(0)->isOff());
+  XCTAssertFalse(again.machine(0)->screenView().powerOnButton.hidden);
+  XCTAssertFalse(again.machine(1)->isOff());
+}
+
 - (void)testTakesASnapshotOfARoomWhoseLanesRunOnTheirThreads {
   const Room  room = twoStationsRoom();
   Interim_iOS interim(InterimBundle::promFolder(), room, StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES);

@@ -66,6 +66,8 @@ static const CGFloat  ROUNDING      = 0.01;
 
 @property(nonatomic, readonly) NSInteger changes;
 @property(nonatomic, readonly) NSString* typed;
+@property(nonatomic, readonly) NSNumber* power;
+@property(nonatomic, readonly) NSInteger poweredMachine;
 
 @end
 
@@ -77,6 +79,11 @@ static const CGFloat  ROUNDING      = 0.01;
 
 - (void)roomScreens:(RoomScreensView*)roomScreens didAskToType:(NSString*)text {
   _typed = text;
+}
+
+- (void)roomScreens:(RoomScreensView*)roomScreens didAskForPower:(BOOL)on ofMachine:(NSInteger)machine {
+  _power          = @(on);
+  _poweredMachine = machine;
 }
 
 @end
@@ -277,6 +284,25 @@ static const CGFloat  ROUNDING      = 0.01;
 
 - (void)testATapOnTheSpeedOfATitleOpensTheCardOfItsAlto {
   [_view.titleViews[1].speedView sendActionsForControlEvents:UIControlEventTouchUpInside];
+  XCTAssertEqual(_view.openCard, _secondCard);
+}
+
+- (void)testAsksToPowerOnTheAltoWhoseScreenButtonIsTappedWithoutFocusingIt {
+  [_secondScreen showPower:NO];
+  XCTAssertEqualObjects(_secondScreen.powerOnButton.accessibilityLabel, @"Power on, 102 Alto II XM");
+  XCTAssertFalse([self listensToATouchOn:_secondScreen.powerOnButton]);
+  XCTAssertTrue([self listensToATouchOn:_secondScreen]);
+  [_secondScreen.powerOnButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertEqualObjects(_recorder.power, @YES);
+  XCTAssertEqual(_recorder.poweredMachine, 1);
+  XCTAssertEqual(_recorder.changes, 0);
+}
+
+- (void)testAsksToPowerOffTheAltoOfTheCardWhosePowerButtonIsTapped {
+  [self tapTheNameOf:1];
+  [_secondCard.powerButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertEqualObjects(_recorder.power, @NO);
+  XCTAssertEqual(_recorder.poweredMachine, 1);
   XCTAssertEqual(_view.openCard, _secondCard);
 }
 

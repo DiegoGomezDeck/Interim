@@ -38,6 +38,9 @@ InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Room
   if (_run.printsOnDover()) {
     providePrintedPDF(lock);
   }
+  if (isOff()) {
+    showingItsPower()();
+  }
 }
 
 PrintTrayView* InterimMachine_iOS::printTrayViewFor(const Run& run) {
@@ -84,6 +87,34 @@ void InterimMachine_iOS::step() {
 
 bool InterimMachine_iOS::isHalted() const {
   return _runSession.session()->isHalted();
+}
+
+bool InterimMachine_iOS::isOff() const {
+  return _runSession.session()->isOff();
+}
+
+void InterimMachine_iOS::powerOff() {
+  _runSession.session()->powerOff();
+  dispatch_async(dispatch_get_main_queue(), showingItsPower());
+}
+
+void InterimMachine_iOS::powerOn() {
+  _runSession.session()->powerOn();
+  dispatch_async(dispatch_get_main_queue(), showingItsPower());
+}
+
+dispatch_block_t InterimMachine_iOS::showingItsPower() const {
+  AltoScreenView* screen = _screenView;
+  AltoTitleView*  title  = _titleView;
+  AltoCardView*   card   = _cardView;
+  UIImage*        frame  = [screen paintFrame];
+  const BOOL      on     = !isOff();
+  return ^{
+    [screen showPaintedFrame:frame];
+    [screen showPower:on];
+    [title clearSpeed];
+    [card showPower:on];
+  };
 }
 
 CycledMachine* InterimMachine_iOS::cycledMachine() {

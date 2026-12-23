@@ -73,6 +73,10 @@ public:
 
   void switchOff();
 
+  void powerOff(int machine);
+
+  void powerOn(int machine);
+
   RoomSnapshot snapshot();
 
   int size() const;

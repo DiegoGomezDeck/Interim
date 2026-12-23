@@ -68,7 +68,7 @@
 }
 
 - (UIPointerStyle*)pointerInteraction:(UIPointerInteraction*)interaction styleForRegion:(UIPointerRegion*)region {
-  return [UIPointerStyle hiddenPointerStyle];
+  return _screenView.powerOnButton.hidden ? [UIPointerStyle hiddenPointerStyle] : nil;
 }
 
 @end

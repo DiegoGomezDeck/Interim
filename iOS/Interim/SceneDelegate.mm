@@ -262,6 +262,15 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
   [_alto typeText:text];
 }
 
+- (void)roomScreens:(RoomScreensView*)roomScreens didAskForPower:(BOOL)on ofMachine:(NSInteger)machine {
+  if (on) {
+    _interim->powerOn((int) machine);
+  }
+  else {
+    _interim->powerOff((int) machine);
+  }
+}
+
 - (void)altoViewControllerDidAskForLobby:(AltoViewController*)controller {
   [_displayLink invalidate];
   _displayLink  = nil;

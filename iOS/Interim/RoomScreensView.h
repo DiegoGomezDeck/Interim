@@ -17,6 +17,8 @@ class RoomStage;
 
 - (void)roomScreens:(RoomScreensView*)roomScreens didAskToType:(NSString*)text;
 
+- (void)roomScreens:(RoomScreensView*)roomScreens didAskForPower:(BOOL)on ofMachine:(NSInteger)machine;
+
 @end
 
 @interface RoomScreensView : UIView <PlacedInPage>

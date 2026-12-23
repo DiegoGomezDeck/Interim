@@ -57,6 +57,8 @@ private:
 
   static std::unique_ptr<BonjourPeers_iOS> bonjourPeersOf(PeerCable* cable);
 
+  dispatch_block_t showingItsPower() const;
+
   static void onTheMainThread(dispatch_block_t show);
 
 public:
@@ -69,6 +71,12 @@ public:
   void step() override;
 
   bool isHalted() const override;
+
+  bool isOff() const;
+
+  void powerOff();
+
+  void powerOn();
 
   CycledMachine* cycledMachine();
 
