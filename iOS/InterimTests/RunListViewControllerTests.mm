@@ -32,6 +32,7 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
 
 @property(nonatomic, readonly) NSMutableArray<NSNumber*>* chosen;
 @property(nonatomic, readonly) NSMutableArray<NSNumber*>* chosenRooms;
+@property(nonatomic, readonly) int                        helpRequests;
 
 @end
 
@@ -52,6 +53,10 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
 
 - (void)runList:(RunListViewController*)runList didChooseRoomAt:(int)index {
   [_chosenRooms addObject:@(index)];
+}
+
+- (void)runListDidAskForHelp:(RunListViewController*)runList {
+  _helpRequests++;
 }
 
 @end
@@ -169,6 +174,14 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
   if (@available(iOS 26.0, *)) {
     XCTAssertTrue(item.hidesSharedBackground);
   }
+}
+
+- (void)testAsksForTheGeneralHelpFromItsBarBesideTheCredits {
+  UIBarButtonItem* help = _controller.navigationItem.rightBarButtonItems.lastObject;
+  XCTAssertEqual(_controller.navigationItem.rightBarButtonItems.count, 2u);
+  XCTAssertEqualObjects(help.title, @"Help");
+  [UIApplication.sharedApplication sendAction:help.action to:help.target from:nil forEvent:nil];
+  XCTAssertEqual(_delegate.helpRequests, 1);
 }
 
 - (void)testShowsTheCreditsFromItsBar {

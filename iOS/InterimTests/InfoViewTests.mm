@@ -57,7 +57,7 @@ static Run pinballRun() {
 }
 
 - (void)testShowsTheNameOfTheRunFirstAndThenItsDescription {
-  XCTAssertTrue([_view.textView.text hasPrefix:@"Pinball\nBounce the ball off the bumpers. Type Bravo and RETURN.\n"], @"%@", _view.textView.text);
+  XCTAssertTrue([_view.textView.text isEqualToString:@"Pinball\nBounce the ball off the bumpers. Type Bravo and RETURN."], @"%@", _view.textView.text);
 }
 
 - (void)testShowsNoStatusOnceItLeavesItOut {
@@ -86,7 +86,8 @@ static Run pinballRun() {
 }
 
 - (void)testShowsTheHeadingsInCapitals {
-  XCTAssertTrue([_view.textView.text containsString:@"\nMOUSE\n"], @"%@", _view.textView.text);
+  InfoView* view = [[InfoView alloc] initWithLines:{ InfoLine(InfoStyle::NAME, { MarkedRun("Pinball", false) }), InfoLine(InfoStyle::HEADING, { MarkedRun("Drives", false) }) }];
+  XCTAssertEqualObjects(view.textView.text, @"Pinball\nDRIVES");
 }
 
 - (void)testOnlyShowsItsTextAndScrollsItWhenItIsLongerThanItsRoom {

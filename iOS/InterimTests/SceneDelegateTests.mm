@@ -1,11 +1,13 @@
 #import "AltoViewController.h"
 #import "EdgePanelsController.h"
+#import "HelpView.h"
 #import "InterimBundle.hpp"
 #import "KeyboardPanelView.h"
 #import "RoomScreensView.h"
 #import "RunListViewController.h"
 #import "SaveSnapshotAlert.h"
 #import "StartChoiceViewController.h"
+#import "UsingInterimViewController.h"
 
 #import <XCTest/XCTest.h>
 
@@ -115,6 +117,33 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   UINavigationController* navigation = (UINavigationController*) [self shownController];
   XCTAssertTrue([navigation isKindOfClass:UINavigationController.class]);
   XCTAssertTrue([navigation.topViewController isKindOfClass:RunListViewController.class]);
+}
+
+- (void)testShowsTheGeneralHelpOverTheLobby {
+  UINavigationController* navigation = (UINavigationController*) [self shownController];
+  [(id<RunListDelegate>) _scene.delegate runListDidAskForHelp:(RunListViewController*) navigation.topViewController];
+  XCTAssertTrue([navigation.topViewController isKindOfClass:UsingInterimViewController.class]);
+  [navigation popViewControllerAnimated:NO];
+}
+
+- (BOOL)hasThePackOfKeyTest {
+  NSString* restricted = [NSString stringWithUTF8String:InterimBundle::restrictedFolder().c_str()];
+  return [NSFileManager.defaultManager fileExistsAtPath:[restricted stringByAppendingPathComponent:@"disks/diablo/good/alto-boots.dsk44"]];
+}
+
+- (void)testAsksBeforeLeavingARoomForTheDemo {
+  XCTSkipUnless([self hasThePackOfKeyTest], @"no alto-boots.dsk44 in the bundle");
+  [self openTheRun:XMSMALL];
+  [(id<HelpViewDelegate>) _scene.delegate helpView:nil didAskToOpen:@"runs/keytest.json"];
+  XCTAssertTrue([[self alto].presentedViewController isKindOfClass:UIAlertController.class]);
+  [[self alto] dismissViewControllerAnimated:NO completion:nil];
+}
+
+- (void)testOpensTheDemoTheGeneralHelpAsksFor {
+  XCTSkipUnless([self hasThePackOfKeyTest], @"no alto-boots.dsk44 in the bundle");
+  [(id<HelpViewDelegate>) _scene.delegate helpView:nil didAskToOpen:@"runs/keytest.json"];
+  XCTAssertTrue([[self shownController] isKindOfClass:AltoViewController.class]);
+  XCTAssertEqual([self roomScreens].titleViews.count, 1u);
 }
 
 - (int)rowOfWhatIsSavedHereIn:(StartChoiceViewController*)choice {

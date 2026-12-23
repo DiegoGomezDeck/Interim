@@ -3,37 +3,14 @@
 #include "panels/MarkedText.hpp"
 #include "session/SpeedText.hpp"
 
-#include <utility>
-
 
 static const std::string NO_PACK = "none";
 static const std::string RUNNING = "Running";
-
-static const std::vector<std::pair<InfoStyle, std::string>> HOW_TO = {
-  { InfoStyle::HEADING, "Mouse" },
-  { InfoStyle::TEXT,    "Drag a finger on the screen to move the mouse; a tap clicks RED." },
-  { InfoStyle::TEXT,    "RED, YELLOW and BLUE are in the keyboard panel, in the row above its keys: a finger holds each one, several at once, while another drags." },
-  { InfoStyle::TEXT,    "A USB or Bluetooth mouse moves it too: left button RED, middle YELLOW, right BLUE, and Option with the left button YELLOW." },
-  { InfoStyle::HEADING, "Keyboard" },
-  { InfoStyle::TEXT,    "Swipe up from the bottom edge for the Alto's keyboard, or type on a hardware one." },
-  { InfoStyle::TEXT,    "Command-V of a hardware keyboard types the text of the clipboard on the Alto, and so does Paste, at the left of the row above the keys." },
-  { InfoStyle::TEXT,    "SWAT is the bottom blank key. Abort, right of the space bar, holds left SHIFT and SWAT together, which stops the running program and goes back to the Executive." },
-  { InfoStyle::HEADING, "Keyset" },
-  { InfoStyle::TEXT,    "Swipe in from the left edge for the keyset's five keys, 0 to 4: a finger holds each one, several at once for a chord, as F5 to F9 of a hardware keyboard do." },
-  { InfoStyle::HEADING, "Screen" },
-  { InfoStyle::TEXT,    "Tap an Alto of a room to focus it. Its title opens its card, with what it is, what its hardware does and its commands; the icon of the title shows it alone, and brings the room back." },
-  { InfoStyle::TEXT,    "Spread two fingers on an Alto to go, a stop at a time, to whole pixels, to all the free space and to that Alto alone; pinch them to go back." },
-  { InfoStyle::HEADING, "Info" },
-  { InfoStyle::TEXT,    "Swipe in from the right edge to read this info whenever the room around the screen hides it, and for the Lobby button." }
-};
 
 std::vector<InfoLine> InfoText::of(const Room& room) {
   std::vector<InfoLine> lines = { plain(InfoStyle::NAME, room.name()) };
   addMarked(&lines, InfoStyle::DESCRIPTION, room.description());
   addCredit(&lines, room.background().credit());
-  for (const auto& [style, text] : HOW_TO) {
-    lines.push_back(plain(style, text));
-  }
   return lines;
 }
 

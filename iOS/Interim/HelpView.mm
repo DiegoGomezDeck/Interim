@@ -1,6 +1,7 @@
 #import "HelpView.h"
 
 static NSString* const TYPE_MESSAGE = @"type";
+static NSString* const OPEN_MESSAGE = @"open";
 
 @interface HelpMessages : NSObject <WKScriptMessageHandler>
 
@@ -21,6 +22,10 @@ static NSString* const TYPE_MESSAGE = @"type";
 }
 
 - (void)userContentController:(WKUserContentController*)controller didReceiveScriptMessage:(WKScriptMessage*)message {
+  if ([message.name isEqualToString:OPEN_MESSAGE]) {
+    [_helpView takeDemo:message.body];
+    return;
+  }
   [_helpView takeMessage:message.body];
 }
 
@@ -32,7 +37,9 @@ static NSString* const TYPE_MESSAGE = @"type";
   self = [super initWithFrame:CGRectZero];
   if (self) {
     WKWebViewConfiguration* configuration = [[WKWebViewConfiguration alloc] init];
-    [configuration.userContentController addScriptMessageHandler:[[HelpMessages alloc] initWithHelpView:self] name:TYPE_MESSAGE];
+    HelpMessages*           messages      = [[HelpMessages alloc] initWithHelpView:self];
+    [configuration.userContentController addScriptMessageHandler:messages name:TYPE_MESSAGE];
+    [configuration.userContentController addScriptMessageHandler:messages name:OPEN_MESSAGE];
     _webView = [[WKWebView alloc] initWithFrame:CGRectZero configuration:configuration];
     [self letThePanelShowThrough];
     [self addSubview:_webView];
@@ -52,6 +59,10 @@ static NSString* const TYPE_MESSAGE = @"type";
 
 - (void)takeMessage:(id)message {
   [self.delegate helpView:self didAskToType:message[@"typed"] onMachine:[message[@"machine"] integerValue]];
+}
+
+- (void)takeDemo:(NSString*)demo {
+  [self.delegate helpView:self didAskToOpen:demo];
 }
 
 - (void)layoutSubviews {

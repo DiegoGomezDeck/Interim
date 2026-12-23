@@ -11,6 +11,7 @@
 @property(nonatomic, readonly) UIButton* overviewButton;
 @property(nonatomic, readonly) UIButton* infoTitle;
 @property(nonatomic, readonly) UIButton* helpTitle;
+@property(nonatomic, readonly) UIButton* usingInterimTitle;
 
 - (instancetype)initWithInfoView:(InfoView*)infoView printTrayView:(PrintTrayView*)printTrayView NS_DESIGNATED_INITIALIZER;
 
@@ -22,11 +23,13 @@
 
 - (void)offerOverview;
 
-- (void)showHelpView:(HelpView*)helpView;
+- (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView;
 
 - (void)foldOrUnfoldInfo;
 
 - (void)foldOrUnfoldHelp;
+
+- (void)foldOrUnfoldUsingInterim;
 
 - (void)showPrintTrayView:(PrintTrayView*)printTrayView;
 

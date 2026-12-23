@@ -90,6 +90,7 @@ static const char* const FIRST_ROOM          = "music-xmsmall.json";
   for (int index = 0; index < runs.size(); index++) {
     XCTAssertTrue(HelpPage(&help).of(Room(runs.run(index)), "runs/" + runs.run(index).file()).find("<details>") != std::string::npos, @"%s", runs.run(index).file().c_str());
   }
+  XCTAssertTrue(HelpPage(&help).usingInterim().find("<svg") != std::string::npos);
   XCTAssertFalse(help.text("interim.css").empty());
 }
 

@@ -9,6 +9,7 @@ static const NSTimeInterval ANSWER_SECONDS  = 10;
 
 @property(nonatomic, readonly) NSString*     text;
 @property(nonatomic, readonly) NSInteger     machine;
+@property(nonatomic, readonly) NSString*     demo;
 @property(nonatomic) XCTestExpectation*      asked;
 
 @end
@@ -19,6 +20,10 @@ static const NSTimeInterval ANSWER_SECONDS  = 10;
   _text    = text;
   _machine = machine;
   [self.asked fulfill];
+}
+
+- (void)helpView:(HelpView*)helpView didAskToOpen:(NSString*)demo {
+  _demo = demo;
 }
 
 @end
@@ -54,6 +59,11 @@ static const NSTimeInterval ANSWER_SECONDS  = 10;
   [self waitForExpectations:@[_recorder.asked] timeout:ANSWER_SECONDS];
   XCTAssertEqualObjects(_recorder.text, @"Ftp\r");
   XCTAssertEqual(_recorder.machine, 1);
+}
+
+- (void)testAsksToOpenTheDemoTheLinkOfThePageSays {
+  [_view takeDemo:@"runs/keytest.json"];
+  XCTAssertEqualObjects(_recorder.demo, @"runs/keytest.json");
 }
 
 - (void)testLetsGoOfItsPageWithTheRoom {

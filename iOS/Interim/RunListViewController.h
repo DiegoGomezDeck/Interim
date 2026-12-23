@@ -14,6 +14,8 @@ class RunCatalogue;
 
 - (void)runList:(RunListViewController*)runList didChooseRoomAt:(int)index;
 
+- (void)runListDidAskForHelp:(RunListViewController*)runList;
+
 @end
 
 @interface RunListViewController : UITableViewController

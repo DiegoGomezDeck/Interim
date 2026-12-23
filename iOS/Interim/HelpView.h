@@ -9,6 +9,8 @@
 
 - (void)helpView:(HelpView*)helpView didAskToType:(NSString*)text onMachine:(NSInteger)machine;
 
+- (void)helpView:(HelpView*)helpView didAskToOpen:(NSString*)demo;
+
 @end
 
 @interface HelpView : UIView
@@ -23,5 +25,7 @@
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
 
 - (void)takeMessage:(id)message;
+
+- (void)takeDemo:(NSString*)demo;
 
 @end

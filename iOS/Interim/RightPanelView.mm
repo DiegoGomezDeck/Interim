@@ -12,8 +12,10 @@
   InfoView*      _infoView;
   PrintTrayView* _printTrayView;
   HelpView*      _helpView;
+  HelpView*      _usingInterimView;
   BOOL           _infoFolded;
   BOOL           _helpFolded;
+  BOOL           _usingInterimFolded;
 }
 
 - (instancetype)initWithInfoView:(InfoView*)infoView {
@@ -31,6 +33,8 @@
     _overviewButton.hidden    = YES;
     _infoTitle                = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldInfo) of:self];
     _helpTitle                = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldHelp) of:self];
+    _usingInterimTitle        = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldUsingInterim) of:self];
+    _usingInterimFolded       = YES;
     [_lobbyButton setTitle:@"Lobby" forState:UIControlStateNormal];
     [_saveButton setTitle:@"Save" forState:UIControlStateNormal];
     _saveButton.accessibilityLabel = @"Save a snapshot";
@@ -40,6 +44,7 @@
     [self addSubview:_overviewButton];
     [self addSubview:_infoTitle];
     [self addSubview:_helpTitle];
+    [self addSubview:_usingInterimTitle];
     [self addSubview:_infoView];
     [self showPrintTrayView:printTrayView];
   }
@@ -55,12 +60,16 @@
   return title;
 }
 
-- (void)showHelpView:(HelpView*)helpView {
+- (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView {
   [_helpView removeFromSuperview];
-  _helpView         = helpView;
-  _infoTitle.hidden = NO;
-  _helpTitle.hidden = NO;
+  [_usingInterimView removeFromSuperview];
+  _helpView                 = helpView;
+  _usingInterimView         = usingInterimView;
+  _infoTitle.hidden         = NO;
+  _helpTitle.hidden         = NO;
+  _usingInterimTitle.hidden = NO;
   [self addSubview:_helpView];
+  [self addSubview:_usingInterimView];
   [self showTheParts];
 }
 
@@ -70,15 +79,24 @@
 }
 
 - (void)foldOrUnfoldHelp {
-  _helpFolded = !_helpFolded;
+  _helpFolded         = !_helpFolded;
+  _usingInterimFolded = _usingInterimFolded || !_helpFolded;
+  [self showTheParts];
+}
+
+- (void)foldOrUnfoldUsingInterim {
+  _usingInterimFolded = !_usingInterimFolded;
+  _helpFolded         = _helpFolded || !_usingInterimFolded;
   [self showTheParts];
 }
 
 - (void)showTheParts {
   [_infoTitle setTitle:_infoFolded ? @"▶ Info" : @"▼ Info" forState:UIControlStateNormal];
   [_helpTitle setTitle:_helpFolded ? @"▶ Help" : @"▼ Help" forState:UIControlStateNormal];
-  _infoView.hidden = _infoFolded;
-  _helpView.hidden = _helpFolded;
+  [_usingInterimTitle setTitle:_usingInterimFolded ? @"▶ Using Interim" : @"▼ Using Interim" forState:UIControlStateNormal];
+  _infoView.hidden         = _infoFolded;
+  _helpView.hidden         = _helpFolded;
+  _usingInterimView.hidden = _usingInterimFolded;
   [self setNeedsLayout];
 }
 
@@ -116,11 +134,13 @@
     _infoView.frame = PageGeometry::cgRectOf(area);
     return;
   }
-  const PanelPartsLayout parts(area, !_infoFolded, !_helpFolded);
-  _infoTitle.frame = PageGeometry::cgRectOf(parts.infoTitleFrame());
-  _infoView.frame  = PageGeometry::cgRectOf(parts.infoFrame());
-  _helpTitle.frame = PageGeometry::cgRectOf(parts.helpTitleFrame());
-  _helpView.frame  = PageGeometry::cgRectOf(parts.helpFrame());
+  const PanelPartsLayout parts(area, !_infoFolded, !_helpFolded, !_usingInterimFolded);
+  _infoTitle.frame         = PageGeometry::cgRectOf(parts.infoTitleFrame());
+  _infoView.frame          = PageGeometry::cgRectOf(parts.infoFrame());
+  _helpTitle.frame         = PageGeometry::cgRectOf(parts.helpTitleFrame());
+  _helpView.frame          = PageGeometry::cgRectOf(parts.helpFrame());
+  _usingInterimTitle.frame = PageGeometry::cgRectOf(parts.usingInterimTitleFrame());
+  _usingInterimView.frame  = PageGeometry::cgRectOf(parts.usingInterimFrame());
 }
 
 @end

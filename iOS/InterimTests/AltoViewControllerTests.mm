@@ -444,6 +444,20 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertEqualObjects([self tapLobbyInARoom].message, @"The Altos are switched off, and whatever they had in memory is lost.");
 }
 
+- (void)testAsksTheSameBeforeLeavingForADemoAndLeavesOnceConfirmed {
+  __block int left = 0;
+  [self showTheRecorder];
+  [_recorder askToLeaveAndThen:^{
+    left++;
+  }];
+  UIAlertController* alert = (UIAlertController*) _recorder.presented;
+  XCTAssertEqualObjects(alert.title, @"Back to the lobby?");
+  XCTAssertEqual(left, 0);
+  [self choose:@"Back to the lobby" in:alert];
+  XCTAssertEqual(left, 1);
+  XCTAssertEqual(_lobbyRequests.requests, 0);
+}
+
 - (void)testConfirmingTellsTheDelegateToGoBackToTheLobby {
   [self choose:@"Back to the lobby" in:[self tapLobby]];
   XCTAssertEqual(_lobbyRequests.requests, 1);

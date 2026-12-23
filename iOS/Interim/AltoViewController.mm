@@ -187,8 +187,8 @@ static NSString* stringOf(const std::string& text) {
   [_rightPanel showPrintTrayView:printTrayView];
 }
 
-- (void)showHelpView:(HelpView*)helpView {
-  [_rightPanel showHelpView:helpView];
+- (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView {
+  [_rightPanel showHelpView:helpView usingInterimView:usingInterimView];
 }
 
 - (void)typeText:(NSString*)text {
@@ -273,10 +273,16 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)askToGoBackToLobby {
-  UIAlertController*         alert    = [UIAlertController alertControllerWithTitle:stringOf(BackToLobby::question()) message:stringOf(BackToLobby::warning(_altos)) preferredStyle:UIAlertControllerStyleAlert];
   __weak AltoViewController* weakSelf = self;
-  [alert addAction:[UIAlertAction actionWithTitle:stringOf(BackToLobby::confirmation()) style:UIAlertActionStyleDestructive handler:^(UIAlertAction* action) {
+  [self askToLeaveAndThen:^{
     [weakSelf.delegate altoViewControllerDidAskForLobby:weakSelf];
+  }];
+}
+
+- (void)askToLeaveAndThen:(void (^)(void))leave {
+  UIAlertController* alert = [UIAlertController alertControllerWithTitle:stringOf(BackToLobby::question()) message:stringOf(BackToLobby::warning(_altos)) preferredStyle:UIAlertControllerStyleAlert];
+  [alert addAction:[UIAlertAction actionWithTitle:stringOf(BackToLobby::confirmation()) style:UIAlertActionStyleDestructive handler:^(UIAlertAction* action) {
+    leave();
   }]];
   [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
   [self presentViewController:alert animated:YES completion:nil];

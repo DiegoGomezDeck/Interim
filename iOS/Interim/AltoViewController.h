@@ -47,7 +47,9 @@ class RunCommand;
 
 - (void)followScreenView:(AltoScreenView*)screenView printTrayView:(PrintTrayView*)printTrayView;
 
-- (void)showHelpView:(HelpView*)helpView;
+- (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView;
+
+- (void)askToLeaveAndThen:(void (^)(void))leave;
 
 - (void)typeText:(NSString*)text;
 

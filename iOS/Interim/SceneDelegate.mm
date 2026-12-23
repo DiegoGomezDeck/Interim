@@ -13,9 +13,11 @@
 #import "RunListViewController.h"
 #import "SaveSnapshotAlert.h"
 #import "StartChoiceViewController.h"
+#import "UsingInterimViewController.h"
 
 #include "Room.hpp"
 #include "RunCatalogue.hpp"
+#include "RunText.hpp"
 #include "files/LocalResourceFiles.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "help/HelpPage.hpp"
@@ -31,6 +33,7 @@
 #include <exception>
 #include <memory>
 #include <string>
+#include <vector>
 
 static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
 static const CGSize    SMALLEST_PAGE          = { 375, 375 };
@@ -101,6 +104,11 @@ static NSString* const SNAPSHOT_FOLDER        = @"Snapshots";
   [self enter:_rooms->room(index) demo:"rooms/" + _rooms->file(index)];
 }
 
+- (void)runListDidAskForHelp:(RunListViewController*)runList {
+  UsingInterimViewController* help = [[UsingInterimViewController alloc] initWithHelpView:[self helpViewOf:HelpPage(_helpFolder.get()).usingInterim()]];
+  [runList.navigationController pushViewController:help animated:YES];
+}
+
 - (void)hostAddressAlert:(HostAddressAlert*)alert didChoose:(int)hostAddress {
   _hostAddressAlert = nil;
   [self startRun:_catalogue->run(_cabledRun).onHostAddress(hostAddress)];
@@ -154,14 +162,56 @@ static NSString* const SNAPSHOT_FOLDER        = @"Snapshots";
 }
 
 - (void)showHelp:(const std::string&)page {
+  [_alto showHelpView:[self helpViewOf:page] usingInterimView:[self helpViewOf:HelpPage(_helpFolder.get()).usingInterim()]];
+}
+
+- (HelpView*)helpViewOf:(const std::string&)page {
   HelpView* helpView = [[HelpView alloc] initWithPage:page folder:InterimBundle::helpFolder()];
   helpView.delegate  = self;
-  [_alto showHelpView:helpView];
+  return helpView;
 }
 
 - (void)helpView:(HelpView*)helpView didAskToType:(NSString*)text onMachine:(NSInteger)machine {
   [_roomScreens focusMachine:machine];
   [_alto typeText:text];
+}
+
+- (void)helpView:(HelpView*)helpView didAskToOpen:(NSString*)demo {
+  for (int index = 0; index < _catalogue->size(); index++) {
+    if ("runs/" + _catalogue->run(index).file() == demo.UTF8String) {
+      [self openTheDemoAt:index];
+    }
+  }
+}
+
+- (void)openTheDemoAt:(int)index {
+  const Run&                     run     = _catalogue->run(index);
+  const std::vector<std::string> missing = run.missingPacksIn(InterimBundle::restrictedFolder(), &_files);
+  if (!missing.empty()) {
+    [self explain:missing of:run];
+    return;
+  }
+  if (_alto == nil) {
+    [self startRun:run];
+    return;
+  }
+  __weak SceneDelegate* weakSelf = self;
+  [_alto askToLeaveAndThen:^{
+    [weakSelf leaveForTheDemoAt:index];
+  }];
+}
+
+- (void)leaveForTheDemoAt:(int)index {
+  [self altoViewControllerDidAskForLobby:_alto];
+  [self startRun:_catalogue->run(index)];
+}
+
+- (void)explain:(const std::vector<std::string>&)missing of:(const Run&)run {
+  UIAlertController* alert = [UIAlertController alertControllerWithTitle:[NSString stringWithUTF8String:run.name().c_str()]
+                                                                 message:[NSString stringWithUTF8String:RunText::missingPacks(missing).c_str()]
+                                                          preferredStyle:UIAlertControllerStyleAlert];
+  [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+  [self.window.rootViewController presentViewController:alert animated:YES completion:nil];
 }
 
 - (std::shared_ptr<InputDevices_iOS>)input {

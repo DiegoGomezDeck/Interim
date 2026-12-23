@@ -38,8 +38,8 @@ points, so on an iPhone SE the keys are about 17 points wide and 27 tall.
 
 The room the screen leaves shows the `backgroundImage` of the run or of the room, or its `backgroundColor` (see the web's README; `RunBackground`; over an image each panel has a black rim on its inner edge, `EdgePanelView`), and plain black when it does not say one, so that no dither blurs the edges of the Alto screen (the run list keeps the
 Smalltalk desktop, `DesktopDither`, and shows the row of a run or a room on its `backgroundColor`, `RunBackground`). The right panel shows the room's or the run's name and description,
-with the commands between backticks in a monospaced font, the `backgroundCredit` of its image, and how the fingers, a mouse and a
-keyboard work the Alto here (`InfoView`, `InfoText::of`). It scrolls when longer than its room. What belongs to one Alto is in its card.
+with the commands between backticks in a monospaced font, and the `backgroundCredit` of its image (`InfoView`, `InfoText::of`). How the
+fingers, a mouse and a keyboard work the Alto is in Using Interim (Help). It scrolls when longer than its room. What belongs to one Alto is in its card.
 
 ## The card of an Alto
 
@@ -54,8 +54,11 @@ chosen command stays chosen. `InterimMachine_iOS` keeps its card up to date.
 
 ## Help
 
-Under the buttons the right panel has two parts, Info and Help, each with its own scroll; a tap on its title (▼, ▶) folds
-or unfolds it, and the other takes its space (`PanelPartsLayout` of `cpp/InterimHost`). Help is the text of
+Under the buttons the right panel has three parts, Info, Help and Using Interim, each with its own scroll; a tap on its title (▼, ▶) folds
+or unfolds it, and the others take its space (`PanelPartsLayout` of `cpp/InterimHost`). Using Interim starts folded, and it and Help
+fold each other. It is the general help of the apps, `resources/help/using-interim.html`: the drawing of the Alto's keyboard with the key of today for each
+one, the fingers, the mouse, the keyset and how to keep the work. Help in the bar of the lobby shows it too, on a page of its own
+(`UsingInterimViewController`). Its link to the keyboard demo opens the run `keytest`, after asking when a room is open. Help is the text of
 `resources/help/` of the room or the run, the one the web shows: `HelpPage` (`cpp/InterimHost/help`) makes it a page and
 `HelpView` shows it in a `WKWebView` with the web's `interim.css`. "Bundle runs" copies both into the bundle's `help`. A
 button of a step focuses the Alto of the step, types the command on it and gives the hardware keyboard back to it.

@@ -25,6 +25,7 @@ static NSString* const RUNS                   = @"Runs";
 static NSString* const ROOMS_HELP             = @"Spaces with several Altos";
 static NSString* const RUNS_HELP              = @"One Alto";
 static NSString* const CREDITS                = @"Credits";
+static NSString* const HELP                   = @"Help";
 static NSString* const TITLE_ICON             = @"TitleIcon";
 static NSString* const NO_SCREENSHOT          = @"No screenshot";
 static NSString* const OK                     = @"OK";
@@ -73,7 +74,14 @@ static NSString* textOf(const std::string& text) {
   [bar configureWithOpaqueBackground];
   self.navigationItem.scrollEdgeAppearance = bar;
   self.navigationItem.leftBarButtonItem    = [self titleIcon];
-  self.navigationItem.rightBarButtonItem   = [[UIBarButtonItem alloc] initWithTitle:CREDITS style:UIBarButtonItemStylePlain target:self action:@selector(showCredits)];
+  self.navigationItem.rightBarButtonItems  = @[
+    [[UIBarButtonItem alloc] initWithTitle:CREDITS style:UIBarButtonItemStylePlain target:self action:@selector(showCredits)],
+    [[UIBarButtonItem alloc] initWithTitle:HELP style:UIBarButtonItemStylePlain target:self action:@selector(askForHelp)]
+  ];
+}
+
+- (void)askForHelp {
+  [_delegate runListDidAskForHelp:self];
 }
 
 - (void)showCredits {

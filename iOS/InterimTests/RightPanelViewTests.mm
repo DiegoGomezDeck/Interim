@@ -16,6 +16,7 @@ static const CGFloat PLACE_ACCURACY = 0.01;
 @implementation RightPanelViewTests {
   InfoView*       _infoView;
   RightPanelView* _view;
+  HelpView*       _usingInterim;
 }
 
 - (void)setUp {
@@ -100,7 +101,8 @@ static const CGFloat PLACE_ACCURACY = 0.01;
 
 - (HelpView*)shownHelp {
   HelpView* help = [[HelpView alloc] initWithPage:"<p>Help</p>" folder:"/"];
-  [_view showHelpView:help];
+  _usingInterim  = [[HelpView alloc] initWithPage:"<p>Using Interim</p>" folder:"/"];
+  [_view showHelpView:help usingInterimView:_usingInterim];
   [_view layoutIfNeeded];
   return help;
 }
@@ -108,6 +110,7 @@ static const CGFloat PLACE_ACCURACY = 0.01;
 - (void)testShowsNoTitlesWithoutAHelp {
   XCTAssertTrue(_view.infoTitle.hidden);
   XCTAssertTrue(_view.helpTitle.hidden);
+  XCTAssertTrue(_view.usingInterimTitle.hidden);
 }
 
 - (void)testShowsTheHelpUnderTheInfoEachUnderItsTitle {
@@ -119,7 +122,28 @@ static const CGFloat PLACE_ACCURACY = 0.01;
   XCTAssertEqualWithAccuracy(CGRectGetMinY(_infoView.frame), CGRectGetMaxY(_view.infoTitle.frame), PLACE_ACCURACY);
   XCTAssertEqualWithAccuracy(CGRectGetMinY(_view.helpTitle.frame), CGRectGetMaxY(_infoView.frame), PLACE_ACCURACY);
   XCTAssertEqualWithAccuracy(CGRectGetMinY(help.frame), CGRectGetMaxY(_view.helpTitle.frame), PLACE_ACCURACY);
-  XCTAssertEqualWithAccuracy(CGRectGetMaxY(help.frame), 992, PLACE_ACCURACY);
+  XCTAssertEqualWithAccuracy(CGRectGetMaxY(help.frame), CGRectGetMinY(_view.usingInterimTitle.frame), PLACE_ACCURACY);
+}
+
+- (void)testShowsTheTitleOfTheGeneralHelpFoldedAtTheBottom {
+  [self shownHelp];
+  XCTAssertEqual(_usingInterim.superview, _view);
+  XCTAssertTrue(_usingInterim.hidden);
+  XCTAssertEqualObjects([_view.usingInterimTitle titleForState:UIControlStateNormal], @"▶ Using Interim");
+  XCTAssertEqualWithAccuracy(CGRectGetMaxY(_view.usingInterimTitle.frame), 992, PLACE_ACCURACY);
+}
+
+- (void)testUnfoldsTheGeneralHelpInThePlaceOfTheHelpAndBack {
+  HelpView* help = [self shownHelp];
+  [_view.usingInterimTitle sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [_view layoutIfNeeded];
+  XCTAssertTrue(help.hidden);
+  XCTAssertFalse(_usingInterim.hidden);
+  XCTAssertEqualObjects([_view.usingInterimTitle titleForState:UIControlStateNormal], @"▼ Using Interim");
+  XCTAssertEqualWithAccuracy(CGRectGetMaxY(_usingInterim.frame), 992, PLACE_ACCURACY);
+  [_view.helpTitle sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertFalse(help.hidden);
+  XCTAssertTrue(_usingInterim.hidden);
 }
 
 - (void)testFoldsTheInfoAndGivesItsRoomToTheHelp {
