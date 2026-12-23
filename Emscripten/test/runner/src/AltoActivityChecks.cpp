@@ -59,7 +59,7 @@ const std::string AltoActivityChecks::TELL_ACTIVITIES = R"js(([machine, frames])
 const std::string AltoActivityChecks::IDLE_FRAME      = u8R"json({"halted":false,"cycles":1000,"tasks":[{"name":"emulator","title":"emulator","group":"emulator","cycles":1000}],"mpc":"0","pc":"0","pcMoving":false,"drives":[{"name":"DP0","read":false,"write":false,"seek":false,"place":["cylinder   0","head 0","sector  0"]},{"name":"DP1","read":false,"write":false,"seek":false,"place":["cylinder   0","head 1","sector  0"]}],"tridents":[],"dac":0})json";
 const std::string AltoActivityChecks::BUSY_FRAME      = u8R"json({"halted":false,"cycles":100000,"tasks":[{"name":"emulator","title":"emulator","group":"emulator","cycles":50000},{"name":"KSEC","title":"Disk sector","group":"disk","cycles":10000},{"name":"ETHER","title":"Ethernet","group":"Ethernet","cycles":12310},{"name":"KWD","title":"Disk word","group":"disk","cycles":27690}],"mpc":"1777","pc":"177777","pcMoving":true,"drives":[{"name":"DP0","read":true,"write":false,"seek":true,"place":["cylinder  87","head 1","sector  3"]},{"name":"DP1","read":false,"write":true,"seek":false,"place":["cylinder 202","head 0","sector 11"]}],"tridents":[],"dac":217})json";
 const std::string AltoActivityChecks::HALTED_FRAME    = u8R"json({"halted":true,"cycles":0,"tasks":[{"name":"emulator","title":"emulator","group":"emulator","cycles":0}],"mpc":"17","pc":"5","pcMoving":false,"drives":[],"tridents":[],"dac":0})json";
-const std::string AltoActivityChecks::TRIDENT_FRAME   = R"json({"halted":false,"cycles":10,"tasks":[],"mpc":"0","pc":"0","pcMoving":false,"drives":[],"tridents":[{"name":"Trident 0","read":false,"write":true},{"name":"Trident 2","read":true,"write":false}],"dac":0})json";
+const std::string AltoActivityChecks::TRIDENT_FRAME   = R"json({"halted":false,"cycles":10,"tasks":[],"mpc":"0","pc":"0","pcMoving":false,"drives":[{"name":"DP0","read":false,"write":false,"seek":false,"place":["loaded"]},{"name":"DP1","read":false,"write":false,"seek":false,"place":["no pack"]}],"tridents":[{"name":"Trident 0","read":false,"write":true},{"name":"Trident 2","read":true,"write":false}],"dac":0})json";
 
 AltoActivityChecks::AltoActivityChecks(const BrowserTests& tests) :
   _tests(tests),
@@ -166,7 +166,7 @@ void AltoActivityChecks::testCardShowsTheTridentDrivesOfItsAlto(Report& report) 
   room.statusOnceSettled();
   const JSON before = room.page().evaluate("() => [0, 1].map(machine => window.interimActivityOf(machine).drives)");
   room.page().click("#altoTitle1 .name");
-  const JSON shown = told(room, 1, "[" + TRIDENT_FRAME + "]")[0];
+  const JSON shown = told(room, 1, "[" + BUSY_FRAME + "," + TRIDENT_FRAME + "]")[1];
   report.check("room: a card has, before its Alto runs, a row for each Trident drive that holds a pack, and lights its reads and writes",
                before.stringify() == R"([["DP0","DP1"],["DP0","DP1","Trident 0","Trident 2"]])" && shown["lit"].stringify() == R"(["Trident 0 write","Trident 2 read"])", JSON::object({ { "before", before }, { "shown", shown } }).stringify());
   room.checkNoPageErrors(report);

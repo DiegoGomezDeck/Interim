@@ -48,6 +48,7 @@ void SmalltalkChecks::testAppRunsSmalltalk80WithThe3KControlRAM(Report& report) 
   }
   {
     const App         app(_tests, "?run=runs/st80-maststlk.json");
+    app.page().waitedForFunction("() => document.getElementById('altoRun').textContent !== 'none'", JSON(), App::STATUS_TIMEOUT_MILLIS);
     const std::string run = app.page().textContent("#altoRun");
     report.check("app: ?run=runs/st80-maststlk.json shows Smalltalk-80 (maststlk) with the 3K control RAM", run == "Smalltalk-80 (maststlk), Alto II XM, 3K control RAM", JSON(run).stringify());
     app.page().waitedForFunction("cycles => Module.altoCycles() > cycles", JSON(App::RESET_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
