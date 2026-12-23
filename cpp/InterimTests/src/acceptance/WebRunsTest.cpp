@@ -194,9 +194,9 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"cable-diag.json", {"Ftp", "Retrieve DIAG.CM", "Quit"}},
   {"spruce-print.json", {"Spruce print align.press"}},
   {"orbittest.json", {"orbittest"}},
-  {"nonprog.json", {"CHAT", "DRAW", "Laurel", "MARKUP"}},
-  {"gsl.json", {"CHAT", "DRAW", "Laurel", "MARKUP"}},
-  {"bcpl.json", {"CHAT", "DRAW", "MARKUP", "SCAVENGER"}}
+  {"nonprog.json", {"CHAT", "DRAW", "Laurel", "MARKUP", "Neptune"}},
+  {"gsl.json", {"CHAT", "DRAW", "Laurel", "MARKUP", "Neptune"}},
+  {"bcpl.json", {"CHAT", "DRAW", "MARKUP", "Neptune", "SCAVENGER"}}
 };
 
 static const char SHIFT_LF = '`';

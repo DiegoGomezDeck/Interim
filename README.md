@@ -100,6 +100,8 @@ the keyset work. Help in the Lobby shows it, and so does the last part of the pa
 - Printing: the run `spruce-print` prints two sheets on the Dover, to keep as PNG or PDF.
 - The keyboard: the run `keytest` starts KeyTest, which draws the Alto's keyboard and blackens each key you hold; its help
   has the drawing with the key of today for each one of the Alto.
+- Files with the mouse: Neptune, in the runs `nonprog`, `gsl`, `bcpl`, `mesa5`, `mesa6` and `alto-boots`, copies and deletes the files you
+  mark; the help of each one says how.
 - Games and graphics: the runs `games`, `allgames`, `gamesb`, `clark-games` and `netboot-games` start each one with a command.
   Pinball, in `games`, `allgames`, `gamesb`, `netboot-games` and `alto-boots`, sounds through the loudspeaker plugged into the Alto of the run.
 

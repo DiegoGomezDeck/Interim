@@ -2,6 +2,8 @@
 
 #include "Room.hpp"
 #include "RoomMachine.hpp"
+#include "Run.hpp"
+#include "RunCatalogue.hpp"
 #include "RunCommand.hpp"
 #include "acceptance/CommittedRuns.hpp"
 #include "acceptance/WebRooms.hpp"
@@ -200,6 +202,22 @@ static std::vector<std::string> commandsOf(const RoomMachine& machine) {
     commands.push_back(command.text());
   }
   return commands;
+}
+
+static bool startsNeptune(const Run& run) {
+  const std::vector<RunCommand>& commands = run.commands();
+  return std::any_of(commands.begin(), commands.end(), [](const RunCommand& command) { return command.label() == "Neptune"; });
+}
+
+TEST_CASE("The help of every run with a command that starts Neptune says how to use it, and no other run's help does") {
+  const RunFolderFiles runs(CommittedRuns::runFolder());
+  const RunCatalogue   catalogue(&runs);
+  REQUIRE(catalogue.size() > 0);
+  for (int index = 0; index < catalogue.size(); index++) {
+    const Run& run = catalogue.run(index);
+    INFO(run.file());
+    CHECK(includes(folder(HELP / "runs").text(std::filesystem::path(run.file()).stem().string() + ".html"), "neptune") == startsNeptune(run));
+  }
 }
 
 TEST_CASE("The card of each Alto on a room's cable has as commands what the steps of the room's help type on it, in their order") {
