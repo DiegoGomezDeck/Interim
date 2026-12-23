@@ -5,8 +5,8 @@ import com.consultar.interim.disk.DiskRecord;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.timing.AltoTiming;
-import com.consultar.interim.timing.ScheduledEvents;
 import com.consultar.interim.timing.Scheduler;
+import com.consultar.interim.words.Octal;
 
 public class TridentDrive {
 
@@ -35,8 +35,7 @@ public class TridentDrive {
       if (cylinder == _cylinder && !_seeking) {
          return;
       }
-      _seekEnd.connect(this);
-      _scheduler.reschedule(_seekEnd, AltoTiming.clockTime(TridentDrive.seekNanoseconds(Math.abs(cylinder - _cylinder))));
+      _scheduler.reschedule(_seekEnd, AltoTiming.schedulerNanoseconds(TridentDrive.seekNanoseconds(Math.abs(cylinder - _cylinder))));
       _destinationCylinder = cylinder;
       _seeking             = true;
    }
@@ -172,27 +171,30 @@ public class TridentDrive {
       _pack.write(_cylinder, _head, sector, record, word, value);
    }
 
-   public final void addEventsTo(ScheduledEvents events) {
-      events.add(_seekEnd);
+   public final void connectEvents() {
+      _seekEnd.connect(this);
+   }
+
+   public final void registerEvents(int drive) {
+      _scheduler.add("Trident drive " + Octal.text(drive) + " seek end", _seekEnd);
    }
 
    public final void saveTo(SnapshotWriter writer) {
-      writer.writeInt(_cylinder);
-      writer.writeInt(_destinationCylinder);
-      writer.writeBool(_seeking);
-      writer.writeInt(_head);
-      writer.writeBool(_deviceCheck);
-      writer.writeBool(_headOverflow);
+      writer.writeInt("cylinder", _cylinder);
+      writer.writeInt("destinationCylinder", _destinationCylinder);
+      writer.writeBool("seeking", _seeking);
+      writer.writeInt("head", _head);
+      writer.writeBool("deviceCheck", _deviceCheck);
+      writer.writeBool("headOverflow", _headOverflow);
    }
 
    public final void restoreFrom(SnapshotReader reader) {
-      _cylinder            = reader.readInt();
-      _destinationCylinder = reader.readInt();
-      _seeking             = reader.readBool();
-      _head                = reader.readInt();
-      _deviceCheck         = reader.readBool();
-      _headOverflow        = reader.readBool();
-      _seekEnd.connect(this);
+      _cylinder            = reader.readInt("cylinder", _cylinder);
+      _destinationCylinder = reader.readInt("destinationCylinder", _destinationCylinder);
+      _seeking             = reader.readBool("seeking", _seeking);
+      _head                = reader.readInt("head", _head);
+      _deviceCheck         = reader.readBool("deviceCheck", _deviceCheck);
+      _headOverflow        = reader.readBool("headOverflow", _headOverflow);
    }
 
    public void dispose() {

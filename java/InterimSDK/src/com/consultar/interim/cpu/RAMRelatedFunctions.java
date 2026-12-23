@@ -12,12 +12,10 @@ public class RAMRelatedFunctions {
    private boolean                     _switchesMode;
    private boolean                     _writesRAM;
    private boolean                     _readsRAM;
-   private boolean                     _stopsSystemClock;
-   private boolean                     _spentSystemClockStop;
+   private SystemClockStop             _systemClockStop;
 
    private void stopSystemClock() {
-      _stopsSystemClock     = !_spentSystemClockStop;
-      _spentSystemClockStop = false;
+      _systemClockStop = _systemClockStop == SystemClockStop.SPENT_IN_MEMORY_WAIT ? SystemClockStop.NONE : SystemClockStop.PENDING;
    }
 
    public static final SpecialFunction1 SWMODE = SpecialFunction1.TASK_SPECIFIC_10;
@@ -31,8 +29,7 @@ public class RAMRelatedFunctions {
       _switchesMode          = false;
       _writesRAM             = false;
       _readsRAM              = false;
-      _stopsSystemClock      = false;
-      _spentSystemClockStop  = false;
+      _systemClockStop       = SystemClockStop.NONE;
    }
 
    public static boolean isRAMRelated(SpecialFunction1 f1) {
@@ -48,21 +45,19 @@ public class RAMRelatedFunctions {
       }
    }
 
-   public final boolean stopsSystemClock() {
-      return _stopsSystemClock;
+   public final boolean stopsNextCycle() {
+      return _systemClockStop == SystemClockStop.PENDING;
    }
 
-   public final boolean takesSystemClockStop() {
-      final boolean stops = _stopsSystemClock;
-      _stopsSystemClock = false;
-      return stops;
+   public final void consumeNextCycleStop() {
+      _systemClockStop = SystemClockStop.NONE;
    }
 
    public final boolean spendsSystemClockStopInMemoryWait() {
-      if (!(_readsRAM || _writesRAM) || _spentSystemClockStop) {
+      if (!(_readsRAM || _writesRAM) || _systemClockStop == SystemClockStop.SPENT_IN_MEMORY_WAIT) {
          return false;
       }
-      _spentSystemClockStop = true;
+      _systemClockStop = SystemClockStop.SPENT_IN_MEMORY_WAIT;
       return true;
    }
 
@@ -91,19 +86,17 @@ public class RAMRelatedFunctions {
    }
 
    public final void saveTo(SnapshotWriter writer) {
-      writer.writeBool(_switchesMode);
-      writer.writeBool(_writesRAM);
-      writer.writeBool(_readsRAM);
-      writer.writeBool(_stopsSystemClock);
-      writer.writeBool(_spentSystemClockStop);
+      writer.writeBool("switchesMode", _switchesMode);
+      writer.writeBool("writesRAM", _writesRAM);
+      writer.writeBool("readsRAM", _readsRAM);
+      writer.writeInt("systemClockStop", _systemClockStop.getValue());
    }
 
    public final void restoreFrom(SnapshotReader reader) {
-      _switchesMode         = reader.readBool();
-      _writesRAM            = reader.readBool();
-      _readsRAM             = reader.readBool();
-      _stopsSystemClock     = reader.readBool();
-      _spentSystemClockStop = reader.readBool();
+      _switchesMode    = reader.readBool("switchesMode", _switchesMode);
+      _writesRAM       = reader.readBool("writesRAM", _writesRAM);
+      _readsRAM        = reader.readBool("readsRAM", _readsRAM);
+      _systemClockStop = SystemClockStop.forValue(reader.readInt("systemClockStop", _systemClockStop.getValue()));
    }
 
    public void dispose() {

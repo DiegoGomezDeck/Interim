@@ -1,22 +1,18 @@
 package com.consultar.interim.memory;
 
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.microcode.Tasks;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.words.Word16;
 
 public class XMMainMemory implements MainMemory {
 
-   private static final int   FIRST_IO_ADDRESS   = 0177000;
    private static final int   BANK_WORDS         = 0200000;
-   private static final int   TASKS              = 16;
    private static final int   FIRST_BANK_ADDRESS = 0177740;
    private static final short BANK_FILL          = (short) 0177760;
    private static final int   NORMAL_BANK_SHIFT  = 2;
    private static final int   BANK_MASK          = 3;
-   private static final int   MEAR_ADDRESS       = 0177024;
-   private static final int   MESR_ADDRESS       = 0177025;
-   private static final int   MECR_ADDRESS       = 0177026;
    private static final int   ODD_WORD           = 1;
    private static final int   EVEN_WORD_BITS     = 0xFFFF0000;
    private static final int   ODD_WORD_BITS      = 0x0000FFFF;
@@ -26,12 +22,8 @@ public class XMMainMemory implements MainMemory {
    private MemoryErrorLogic _errorLogic;
    private short[]          _bankRegisters = new short[16];
 
-   private static boolean isIOArea(int address) {
-      return address >= XMMainMemory.FIRST_IO_ADDRESS;
-   }
-
    private static boolean isBankRegister(int address) {
-      return address >= XMMainMemory.FIRST_BANK_ADDRESS && address < XMMainMemory.FIRST_BANK_ADDRESS + XMMainMemory.TASKS;
+      return address >= XMMainMemory.FIRST_BANK_ADDRESS && address < XMMainMemory.FIRST_BANK_ADDRESS + Tasks.COUNT;
    }
 
    private int bank(Task task, boolean extended) {
@@ -63,7 +55,7 @@ public class XMMainMemory implements MainMemory {
    }
 
    private void clearBankRegisters() {
-      for (int task = 0; task < XMMainMemory.TASKS; task++) {
+      for (int task = 0; task < Tasks.COUNT; task++) {
          _bankRegisters[task] = (short) 0;
       }
    }
@@ -85,16 +77,13 @@ public class XMMainMemory implements MainMemory {
 
    @Override
    public short read(int address, Task task, boolean extended) {
-      if (address == XMMainMemory.MEAR_ADDRESS) {
-         return _errorLogic.readMEAR();
-      }
-      if (address == XMMainMemory.MESR_ADDRESS) {
-         return _errorLogic.readMESR();
+      if (MemoryErrorLogic.decodes(address)) {
+         return _errorLogic.read(address);
       }
       if (XMMainMemory.isBankRegister(address)) {
          return Word16.fromInt(XMMainMemory.BANK_FILL & 0xFFFF | _bankRegisters[address - XMMainMemory.FIRST_BANK_ADDRESS] & 0xFFFF);
       }
-      if (XMMainMemory.isIOArea(address)) {
+      if (MemoryMap.isIOAddress(address)) {
          return _ioArea.read(address);
       }
       final int location = boardAddress(address, task, extended);
@@ -103,16 +92,13 @@ public class XMMainMemory implements MainMemory {
 
    @Override
    public void write(int address, short word, Task task, boolean extended) {
-      if (address == XMMainMemory.MESR_ADDRESS) {
-         _errorLogic.storeMESR();
-      }
-      else if (address == XMMainMemory.MECR_ADDRESS) {
-         _errorLogic.storeMECR(word);
+      if (MemoryErrorLogic.decodes(address)) {
+         _errorLogic.write(address, word);
       }
       else if (XMMainMemory.isBankRegister(address)) {
          _bankRegisters[address - XMMainMemory.FIRST_BANK_ADDRESS] = word;
       }
-      else if (XMMainMemory.isIOArea(address)) {
+      else if (MemoryMap.isIOAddress(address)) {
          _ioArea.write(address, word);
       }
       else {
@@ -129,7 +115,7 @@ public class XMMainMemory implements MainMemory {
    @Override
    public void reference(int address, Task task, boolean extended, boolean refresh) {
       _errorLogic.clockTESTMODE(task);
-      if (refresh || XMMainMemory.isIOArea(address)) {
+      if (refresh || MemoryMap.isIOAddress(address)) {
          return;
       }
       final int location = boardAddress(address, task, extended);
@@ -152,20 +138,32 @@ public class XMMainMemory implements MainMemory {
 
    @Override
    public void saveTo(SnapshotWriter writer) {
+      writer.openSection("boards");
       _boards.saveTo(writer);
-      for (int task = 0; task < XMMainMemory.TASKS; task++) {
-         writer.writeWord(_bankRegisters[task]);
+      writer.closeSection();
+      writer.openBlock("bankRegisters");
+      for (int task = 0; task < Tasks.COUNT; task++) {
+         writer.appendWord(_bankRegisters[task]);
       }
+      writer.closeBlock();
+      writer.openSection("error logic");
       _errorLogic.saveTo(writer);
+      writer.closeSection();
    }
 
    @Override
    public void restoreFrom(SnapshotReader reader) {
+      reader.openSection("boards");
       _boards.restoreFrom(reader);
-      for (int task = 0; task < XMMainMemory.TASKS; task++) {
-         _bankRegisters[task] = reader.readWord();
+      reader.closeSection();
+      reader.openBlock("bankRegisters", Tasks.COUNT);
+      for (int task = 0; task < Tasks.COUNT; task++) {
+         _bankRegisters[task] = reader.nextWord(_bankRegisters[task]);
       }
+      reader.closeBlock();
+      reader.openSection("error logic");
       _errorLogic.restoreFrom(reader);
+      reader.closeSection();
    }
 
    public void dispose() {

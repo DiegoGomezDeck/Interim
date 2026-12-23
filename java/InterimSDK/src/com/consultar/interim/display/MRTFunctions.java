@@ -1,5 +1,6 @@
 package com.consultar.interim.display;
 
+import com.consultar.interim.cpu.AddressModifier;
 import com.consultar.interim.cpu.MicroInstruction;
 import com.consultar.interim.cpu.SpecialFunction2;
 import com.consultar.interim.microcode.Task;
@@ -13,7 +14,7 @@ public class MRTFunctions extends DisplayTaskFunctions {
 
    @Override
    protected int executeDefinedF2(final MicroInstruction instruction, short bus) {
-      return DisplayTaskFunctions.NO_MODIFIER;
+      return AddressModifier.NONE;
    }
 
    public MRTFunctions(DisplayController controller) {

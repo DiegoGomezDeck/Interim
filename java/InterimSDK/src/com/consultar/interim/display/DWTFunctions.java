@@ -1,5 +1,6 @@
 package com.consultar.interim.display;
 
+import com.consultar.interim.cpu.AddressModifier;
 import com.consultar.interim.cpu.MicroInstruction;
 import com.consultar.interim.cpu.SpecialFunction2;
 import com.consultar.interim.microcode.Task;
@@ -14,7 +15,7 @@ public class DWTFunctions extends DisplayTaskFunctions {
    @Override
    protected int executeDefinedF2(final MicroInstruction instruction, short bus) {
       _controller.loadDDR(bus);
-      return DisplayTaskFunctions.NO_MODIFIER;
+      return AddressModifier.NONE;
    }
 
    public static final SpecialFunction2 LOAD_DDR = SpecialFunction2.TASK_SPECIFIC_10;

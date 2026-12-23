@@ -17,7 +17,7 @@ public class DisplayHorizontalSync extends ScheduledEvent {
 
    @Override
    public void fire(long skew) {
-      _controller.horizontalSyncEnd();
+      _controller.swakmrt();
    }
 
 }

@@ -52,17 +52,21 @@ public class EthernetPacket {
    }
 
    public final void saveTo(SnapshotWriter writer) {
-      writer.writeInt(_length);
+      writer.writeInt("length", _length);
+      writer.openBlock("words");
       for (int index = 0; index < _length; index++) {
-         writer.writeWord(_words[index]);
+         writer.appendWord(_words[index]);
       }
+      writer.closeBlock();
    }
 
    public final void restoreFrom(SnapshotReader reader) {
-      _length = reader.readInt();
+      _length = reader.readInt("length", _length);
+      reader.openBlock("words", _length);
       for (int index = 0; index < _length; index++) {
-         _words[index] = reader.readWord();
+         _words[index] = reader.nextWord(_words[index]);
       }
+      reader.closeBlock();
    }
 
    public void dispose() {

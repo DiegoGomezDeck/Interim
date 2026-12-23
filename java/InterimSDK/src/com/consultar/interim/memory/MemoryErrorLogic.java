@@ -7,6 +7,10 @@ import com.consultar.interim.words.Word16;
 
 public class MemoryErrorLogic {
 
+   private static final int   MEAR               = 0177024;
+   private static final int   MESR               = 0177025;
+   private static final int   MECR               = 0177026;
+   private static final short WRITE_ONLY         = (short) 0;
    private static final short NO_ERROR           = (short) 0;
    private static final int   PARITY_BIT_SIZE    = 1;
    private static final int   PARITY_BIT         = 1;
@@ -14,7 +18,6 @@ public class MemoryErrorLogic {
    private static final int   PARITY_ERROR_SHIFT = 9;
    private static final int   PARITY_BIT_SHIFT   = 8;
    private static final int   SYNDROME_SHIFT     = 2;
-   private static final short ALL_ONES           = (short) 0177777;
    private static final short ERROR_CORRECTION   = (short) 0000002;
    private static final short SINGLE_BIT_WAKEUP  = (short) 0000010;
    private static final short DOUBLE_BIT_WAKEUP  = (short) 0000004;
@@ -24,13 +27,14 @@ public class MemoryErrorLogic {
    private static final int   TEST_BITS_SHIFT    = 5;
    private static final int   CHECK_BITS         = 0177;
 
-   private NoPARTWakeup _noPARTWakeup;
-   private PARTWakeup   _partWakeup;
-   private short        _mear;
-   private short        _mesr;
-   private short        _mecr;
-   private boolean      _tfirst;
-   private boolean      _testMode;
+   private NoPARTWakeup     _noPARTWakeup;
+   private HammingCodeTable _hammingCode;
+   private PARTWakeup       _partWakeup;
+   private short            _mear;
+   private short            _mesr;
+   private short            _mecr;
+   private boolean          _tfirst;
+   private boolean          _testMode;
 
    private static short errorStatus(short checkBits, boolean parityError, int syndrome, int bank) {
       final int hammingCode = (checkBits & 0xFFFF) >> MemoryErrorLogic.PARITY_BIT_SIZE;
@@ -59,10 +63,11 @@ public class MemoryErrorLogic {
 
    public MemoryErrorLogic() {
       _noPARTWakeup = new NoPARTWakeup();
+      _hammingCode  = new HammingCodeTable();
       _partWakeup   = _noPARTWakeup;
       _mear         = (short) 0;
       _mesr         = MemoryErrorLogic.NO_ERROR;
-      _mecr         = MemoryErrorLogic.ALL_ONES;
+      _mecr         = Word16.ALL_ONES;
       _tfirst       = false;
       _testMode     = false;
    }
@@ -83,12 +88,12 @@ public class MemoryErrorLogic {
          return;
       }
       _mear = Word16.fromInt(address);
-      _mesr = MemoryErrorLogic.errorStatus(checkBits, HammingCode.parityError(doubleWord, checkBits), HammingCode.syndrome(doubleWord, checkBits),
+      _mesr = MemoryErrorLogic.errorStatus(checkBits, _hammingCode.parityError(doubleWord, checkBits), _hammingCode.syndrome(doubleWord, checkBits),
                                            bank);
    }
 
    public final short storedCheckBits(int doubleWord) {
-      return _testMode ? testCheckBits() : HammingCode.checkBits(doubleWord);
+      return _testMode ? testCheckBits() : _hammingCode.checkBits(doubleWord);
    }
 
    public final void clockWAKEPART() {
@@ -97,45 +102,49 @@ public class MemoryErrorLogic {
       }
    }
 
-   public final short readMEAR() {
-      return _mear;
+   public static boolean decodes(int address) {
+      return address >= MemoryErrorLogic.MEAR && address <= MemoryErrorLogic.MECR;
    }
 
-   public final short readMESR() {
-      return Word16.complement(_mesr);
+   public final short read(int address) {
+      if (address == MemoryErrorLogic.MEAR) {
+         return _mear;
+      }
+      return address == MemoryErrorLogic.MESR ? Word16.complement(_mesr) : MemoryErrorLogic.WRITE_ONLY;
    }
 
-   public final void storeMESR() {
-      _mesr = MemoryErrorLogic.NO_ERROR;
-   }
-
-   public final void storeMECR(short word) {
-      _mecr   = word;
-      _tfirst = true;
+   public final void write(int address, short word) {
+      if (address == MemoryErrorLogic.MESR) {
+         _mesr = MemoryErrorLogic.NO_ERROR;
+      }
+      else if (address == MemoryErrorLogic.MECR) {
+         _mecr   = word;
+         _tfirst = true;
+      }
    }
 
    public final void bootstrap() {
-      _mecr = MemoryErrorLogic.ALL_ONES;
+      _mecr = Word16.ALL_ONES;
    }
 
    public final int corrected(int doubleWord, short checkBits) {
-      return clocksHLATCH() ? HammingCode.corrected(doubleWord, checkBits) : doubleWord;
+      return clocksHLATCH() ? _hammingCode.corrected(doubleWord, checkBits) : doubleWord;
    }
 
    public final void saveTo(SnapshotWriter writer) {
-      writer.writeWord(_mear);
-      writer.writeWord(_mesr);
-      writer.writeWord(_mecr);
-      writer.writeBool(_tfirst);
-      writer.writeBool(_testMode);
+      writer.writeWord("MEAR", _mear);
+      writer.writeWord("MESR", _mesr);
+      writer.writeWord("MECR", _mecr);
+      writer.writeBool("TFIRST", _tfirst);
+      writer.writeBool("TESTMODE", _testMode);
    }
 
    public final void restoreFrom(SnapshotReader reader) {
-      _mear     = reader.readWord();
-      _mesr     = reader.readWord();
-      _mecr     = reader.readWord();
-      _tfirst   = reader.readBool();
-      _testMode = reader.readBool();
+      _mear     = reader.readWord("MEAR", _mear);
+      _mesr     = reader.readWord("MESR", _mesr);
+      _mecr     = reader.readWord("MECR", _mecr);
+      _tfirst   = reader.readBool("TFIRST", _tfirst);
+      _testMode = reader.readBool("TESTMODE", _testMode);
    }
 
    public void dispose() {

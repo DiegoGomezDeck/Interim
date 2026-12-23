@@ -8,7 +8,6 @@ import com.consultar.interim.words.Word16;
 public class AltoIIMemoryInterface implements MemoryInterface {
 
    private static final short OTHER_WORD         = (short) 1;
-   private static final int   FIRST_IO_ADDRESS   = 0177000;
    private static final int   MAR_CYCLE          = 1;
    private static final int   FIRST_LOAD_MD      = 3;
    private static final int   FIRST_WORD_FETCHED = 3;
@@ -27,34 +26,43 @@ public class AltoIIMemoryInterface implements MemoryInterface {
    private short            _firstWord;
    private short            _otherWord;
    private boolean          _nextIsOtherWord;
-   private boolean          _readsMD;
+   private boolean          _readMDThisMicroinstruction;
 
    private short otherAddress() {
       return Word16.fromInt(_mar & 0xFFFF ^ AltoIIMemoryInterface.OTHER_WORD & 0xFFFF);
    }
 
-   private boolean isIOReference() {
-      return (_mar & 0xFFFF) >= AltoIIMemoryInterface.FIRST_IO_ADDRESS;
+   private short selectedAddress() {
+      return _nextIsOtherWord ? otherAddress() : _mar;
    }
 
-   private boolean takeOtherWord() {
-      final boolean other = _nextIsOtherWord;
+   private short selectedWord() {
+      if (isIOReference()) {
+         return _mainMemory.read(selectedAddress() & 0xFFFF, _task, _extended);
+      }
+      return _nextIsOtherWord ? _otherWord : _firstWord;
+   }
+
+   private void toggleWordSelect() {
       _nextIsOtherWord = !_nextIsOtherWord;
-      return other;
+   }
+
+   private boolean isIOReference() {
+      return MemoryMap.isIOAddress(_mar & 0xFFFF);
    }
 
    public AltoIIMemoryInterface(MainMemory mainMemory) {
-      _mainMemory      = mainMemory;
-      _mar             = (short) 0;
-      _task            = Task.EMULATOR;
-      _extended        = false;
-      _refresh         = false;
-      _referencing     = false;
-      _cycle           = 0;
-      _firstWord       = (short) 0;
-      _otherWord       = (short) 0;
-      _nextIsOtherWord = false;
-      _readsMD         = false;
+      _mainMemory                 = mainMemory;
+      _mar                        = (short) 0;
+      _task                       = Task.EMULATOR;
+      _extended                   = false;
+      _refresh                    = false;
+      _referencing                = false;
+      _cycle                      = 0;
+      _firstWord                  = (short) 0;
+      _otherWord                  = (short) 0;
+      _nextIsOtherWord            = false;
+      _readMDThisMicroinstruction = false;
    }
 
    @Override
@@ -90,7 +98,7 @@ public class AltoIIMemoryInterface implements MemoryInterface {
 
    @Override
    public void cycle() {
-      _readsMD = false;
+      _readMDThisMicroinstruction = false;
       if (!_referencing) {
          return;
       }
@@ -110,49 +118,48 @@ public class AltoIIMemoryInterface implements MemoryInterface {
 
    @Override
    public short readMD() {
-      final boolean other = takeOtherWord();
-      _readsMD = true;
-      if (isIOReference()) {
-         return _mainMemory.read((other ? otherAddress() : _mar) & 0xFFFF, _task, _extended);
-      }
-      return other ? _otherWord : _firstWord;
+      final short word = selectedWord();
+      _readMDThisMicroinstruction = true;
+      toggleWordSelect();
+      return word;
    }
 
    @Override
    public void loadMD(short word) {
-      if (_readsMD) {
-         takeOtherWord();
+      if (_readMDThisMicroinstruction) {
+         toggleWordSelect();
       }
       if (!_referencing || _cycle > AltoIIMemoryInterface.LAST_LOAD_MD) {
          return;
       }
-      _mainMemory.write((takeOtherWord() ? otherAddress() : _mar) & 0xFFFF, word, _task, _extended);
+      _mainMemory.write(selectedAddress() & 0xFFFF, word, _task, _extended);
+      toggleWordSelect();
    }
 
    @Override
    public void saveTo(SnapshotWriter writer) {
-      writer.writeWord(_mar);
-      writer.writeInt(_task.getValue());
-      writer.writeBool(_extended);
-      writer.writeBool(_refresh);
-      writer.writeBool(_referencing);
-      writer.writeInt(_cycle);
-      writer.writeWord(_firstWord);
-      writer.writeWord(_otherWord);
-      writer.writeBool(_nextIsOtherWord);
+      writer.writeWord("MAR", _mar);
+      writer.writeInt("task", _task.getValue());
+      writer.writeBool("extended", _extended);
+      writer.writeBool("refresh", _refresh);
+      writer.writeBool("referencing", _referencing);
+      writer.writeInt("cycle", _cycle);
+      writer.writeWord("firstWord", _firstWord);
+      writer.writeWord("otherWord", _otherWord);
+      writer.writeBool("nextIsOtherWord", _nextIsOtherWord);
    }
 
    @Override
    public void restoreFrom(SnapshotReader reader) {
-      _mar             = reader.readWord();
-      _task            = Task.forValue(reader.readInt());
-      _extended        = reader.readBool();
-      _refresh         = reader.readBool();
-      _referencing     = reader.readBool();
-      _cycle           = reader.readInt();
-      _firstWord       = reader.readWord();
-      _otherWord       = reader.readWord();
-      _nextIsOtherWord = reader.readBool();
+      _mar             = reader.readWord("MAR", _mar);
+      _task            = Task.forValue(reader.readInt("task", _task.getValue()));
+      _extended        = reader.readBool("extended", _extended);
+      _refresh         = reader.readBool("refresh", _refresh);
+      _referencing     = reader.readBool("referencing", _referencing);
+      _cycle           = reader.readInt("cycle", _cycle);
+      _firstWord       = reader.readWord("firstWord", _firstWord);
+      _otherWord       = reader.readWord("otherWord", _otherWord);
+      _nextIsOtherWord = reader.readBool("nextIsOtherWord", _nextIsOtherWord);
    }
 
    public void dispose() {

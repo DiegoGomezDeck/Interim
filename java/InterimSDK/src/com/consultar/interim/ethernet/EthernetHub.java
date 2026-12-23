@@ -4,14 +4,15 @@ import com.consultar.interim.timing.CycleClock;
 
 public class EthernetHub implements CycleClock {
 
-   public static final int  PROPAGATION_CYCLES = 1;
-   private static final int MAX_PORTS          = 256;
+   public static final int MAX_PORTS          = 256;
+   public static final int PROPAGATION_CYCLES = 1;
 
    private EthernetHubPort[] _ports = new EthernetHubPort[256];
    private int               _portCount;
    private long              _cycles;
    private EthernetHubPort   _heard;
    private boolean           _garbled;
+   private boolean           _busy;
 
    private void carryWords() {
       for (int port = 0; port < _portCount; port++) {
@@ -76,6 +77,15 @@ public class EthernetHub implements CycleClock {
       return false;
    }
 
+   private boolean isAnyPortBusy() {
+      for (int port = 0; port < _portCount; port++) {
+         if (_ports[port].isBusyAt(_cycles)) {
+            return true;
+         }
+      }
+      return false;
+   }
+
    private void startCarrierAtReceivers() {
       for (int port = 0; port < _portCount; port++) {
          if (_ports[port] != _heard) {
@@ -105,6 +115,7 @@ public class EthernetHub implements CycleClock {
       _cycles    = 0;
       _heard     = null;
       _garbled   = false;
+      _busy      = false;
       for (int port = 0; port < EthernetHub.MAX_PORTS; port++) {
          _ports[port] = null;
       }
@@ -125,11 +136,23 @@ public class EthernetHub implements CycleClock {
 
    public final void cycle() {
       _cycles++;
+      if (!_busy) {
+         return;
+      }
       carryWords();
       endHeardSignal();
       hearNewSignals();
       endGarbledSignals();
       detectCollisions();
+      _busy = isAnyPortBusy();
+   }
+
+   public final void transmissionStarted() {
+      _busy = true;
+   }
+
+   public final boolean isBusy() {
+      return _busy;
    }
 
    public final boolean carrierAt(EthernetHubPort port) {

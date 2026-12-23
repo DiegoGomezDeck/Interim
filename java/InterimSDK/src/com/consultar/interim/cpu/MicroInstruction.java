@@ -102,8 +102,24 @@ public class MicroInstruction {
       return !readsConstant() && _bs == BusSource.READ_MD;
    }
 
+   public final boolean loadsMD() {
+      return _f2 == SpecialFunction2.LOAD_MD && !startsReference();
+   }
+
+   public final boolean startsReference() {
+      return _f1 == SpecialFunction1.LOAD_MAR;
+   }
+
+   public final boolean startsExtendedReference() {
+      return startsReference() && _f2 == SpecialFunction2.LOAD_MD;
+   }
+
    public final boolean startsRefresh() {
-      return _f1 == SpecialFunction1.LOAD_MAR && _rsel == MicroInstruction.R37;
+      return startsReference() && _rsel == MicroInstruction.R37;
+   }
+
+   public final boolean switchesTask() {
+      return _f1 == SpecialFunction1.TASK;
    }
 
    public final boolean loadTFromALU() {

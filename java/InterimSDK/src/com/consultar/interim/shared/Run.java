@@ -190,14 +190,25 @@ public class Run {
       return RestrictedPath.in(restricted, _screenshot);
    }
 
-   public final boolean isAvailableIn(final String restricted, ResourceFiles files) {
+   public final List<String> missingPacksIn(final String restricted, ResourceFiles files) {
+      ArrayList<String> missing = new ArrayList<>();
+      if (!RestrictedPath.isIn(restricted, _drive0, files)) {
+         missing.add(_drive0);
+      }
+      if (!RestrictedPath.isIn(restricted, _drive1, files)) {
+         missing.add(_drive1);
+      }
       for (int drive = 0; drive < SharedConversions.toInt(_tridents.size()); drive++) {
          final String trident = _tridents.get(SharedConversions.toIndex(drive));
          if (!BlankTridentPack.isNamed(trident) && !RestrictedPath.isIn(restricted, trident, files)) {
-            return false;
+            missing.add(trident);
          }
       }
-      return RestrictedPath.isIn(restricted, _drive0, files) && RestrictedPath.isIn(restricted, _drive1, files);
+      return missing;
+   }
+
+   public final boolean isAvailableIn(final String restricted, ResourceFiles files) {
+      return missingPacksIn(restricted, files).isEmpty();
    }
 
    public final boolean hasScreenshotIn(final String restricted, ResourceFiles files) {

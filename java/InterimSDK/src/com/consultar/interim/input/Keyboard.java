@@ -109,15 +109,19 @@ public class Keyboard {
    }
 
    public final void saveTo(SnapshotWriter writer) {
+      writer.openBlock("depressed");
       for (int word = 0; word < Keyboard.WORDS; word++) {
-         writer.writeWord(_depressed[word]);
+         writer.appendWord(_depressed[word]);
       }
+      writer.closeBlock();
    }
 
    public final void restoreFrom(SnapshotReader reader) {
+      reader.openBlock("depressed", Keyboard.WORDS);
       for (int word = 0; word < Keyboard.WORDS; word++) {
-         _depressed[word] = reader.readWord();
+         _depressed[word] = reader.nextWord(_depressed[word]);
       }
+      reader.closeBlock();
    }
 
    public void dispose() {

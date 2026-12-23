@@ -9,7 +9,6 @@ public class FrameBuffer {
    public static final int    WIDTH          = 606;
    public static final int    HEIGHT         = 808;
    public static final int    SCANLINE_WORDS = 38;
-   private static final int   WORD_BITS      = 16;
    private static final int   WORDS          = FrameBuffer.HEIGHT * FrameBuffer.SCANLINE_WORDS;
    private static final short BLACK          = (short) 0177777;
    private static final short LEFTMOST_BIT   = (short) 0100000;
@@ -49,7 +48,7 @@ public class FrameBuffer {
    }
 
    public final boolean isBlack(int x, int y) {
-      return (word(y, x / FrameBuffer.WORD_BITS) & 0xFFFF & (Word16.shiftRight(FrameBuffer.LEFTMOST_BIT, x % FrameBuffer.WORD_BITS) & 0xFFFF)) != 0;
+      return (word(y, x / Word16.BITS) & 0xFFFF & (Word16.shiftRight(FrameBuffer.LEFTMOST_BIT, x % Word16.BITS) & 0xFFFF)) != 0;
    }
 
    public final void drawWord(int scanline, int word, short black) {
@@ -62,24 +61,28 @@ public class FrameBuffer {
    }
 
    public final void drawCursor(int scanline, int x, short cursor, boolean inverse) {
-      final int word  = x / FrameBuffer.WORD_BITS;
-      final int shift = x % FrameBuffer.WORD_BITS;
+      final int word  = x / Word16.BITS;
+      final int shift = x % Word16.BITS;
       merge(scanline, word, Word16.shiftRight(cursor, shift), inverse);
       if (shift != 0 && word + 1 < FrameBuffer.SCANLINE_WORDS) {
-         merge(scanline, word + 1, Word16.shiftLeft(cursor, FrameBuffer.WORD_BITS - shift), inverse);
+         merge(scanline, word + 1, Word16.shiftLeft(cursor, Word16.BITS - shift), inverse);
       }
    }
 
    public final void saveTo(SnapshotWriter writer) {
+      writer.openBlock("words");
       for (int i = 0; i < FrameBuffer.WORDS; i++) {
-         writer.writeWord(_words[i]);
+         writer.appendWord(_words[i]);
       }
+      writer.closeBlock();
    }
 
    public final void restoreFrom(SnapshotReader reader) {
+      reader.openBlock("words", FrameBuffer.WORDS);
       for (int i = 0; i < FrameBuffer.WORDS; i++) {
-         _words[i] = reader.readWord();
+         _words[i] = reader.nextWord(_words[i]);
       }
+      reader.closeBlock();
    }
 
    public void dispose() {

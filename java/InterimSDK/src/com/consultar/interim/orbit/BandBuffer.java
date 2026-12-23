@@ -8,8 +8,7 @@ public class BandBuffer {
 
    public static final int  SCANLINES      = 16;
    public static final int  SCANLINE_WORDS = 256;
-   public static final int  WORD_BITS      = 16;
-   public static final int  SCANLINE_BITS  = BandBuffer.SCANLINE_WORDS * BandBuffer.WORD_BITS;
+   public static final int  SCANLINE_BITS  = BandBuffer.SCANLINE_WORDS * Word16.BITS;
    private static final int WORDS          = BandBuffer.SCANLINES * BandBuffer.SCANLINE_WORDS;
    private static final int BIT_IN_WORD    = 017;
    private static final int LEFTMOST_BIT   = 0100000;
@@ -33,21 +32,25 @@ public class BandBuffer {
    }
 
    public final void setBit(int x, int y, boolean bit) {
-      final int index = BandBuffer.index(x, y / BandBuffer.WORD_BITS);
+      final int index = BandBuffer.index(x, y / Word16.BITS);
       final int mask  = BandBuffer.LEFTMOST_BIT >> (y & BandBuffer.BIT_IN_WORD);
       _words[index] = Word16.fromInt(bit ? _words[index] & 0xFFFF | mask : _words[index] & 0xFFFF & ~mask);
    }
 
    public final void saveTo(SnapshotWriter writer) {
+      writer.openBlock("words");
       for (int word = 0; word < BandBuffer.WORDS; word++) {
-         writer.writeWord(_words[word]);
+         writer.appendWord(_words[word]);
       }
+      writer.closeBlock();
    }
 
    public final void restoreFrom(SnapshotReader reader) {
+      reader.openBlock("words", BandBuffer.WORDS);
       for (int word = 0; word < BandBuffer.WORDS; word++) {
-         _words[word] = reader.readWord();
+         _words[word] = reader.nextWord(_words[word]);
       }
+      reader.closeBlock();
    }
 
    public void dispose() {

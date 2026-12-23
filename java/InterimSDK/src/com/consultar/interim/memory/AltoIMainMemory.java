@@ -6,31 +6,25 @@ import com.consultar.interim.snapshot.SnapshotWriter;
 
 public class AltoIMainMemory implements MainMemory {
 
-   private static final int FIRST_IO_ADDRESS = 0177000;
-
    private final IOArea _ioArea;
    private short[]      _words = new short[65024];
 
-   private static boolean isIOArea(int address) {
-      return address >= AltoIMainMemory.FIRST_IO_ADDRESS;
-   }
-
    public AltoIMainMemory(IOArea ioArea) {
       _ioArea = ioArea;
-      for (int address = 0; address < AltoIMainMemory.FIRST_IO_ADDRESS; address++) {
+      for (int address = 0; address < MemoryMap.FIRST_IO_ADDRESS; address++) {
          _words[address] = (short) 0;
       }
    }
 
    public final short read(int address) {
-      if (AltoIMainMemory.isIOArea(address)) {
+      if (MemoryMap.isIOAddress(address)) {
          return _ioArea.read(address);
       }
       return _words[address];
    }
 
    public final void write(int address, short word) {
-      if (AltoIMainMemory.isIOArea(address)) {
+      if (MemoryMap.isIOAddress(address)) {
          _ioArea.write(address, word);
       }
       else {
@@ -66,16 +60,20 @@ public class AltoIMainMemory implements MainMemory {
 
    @Override
    public void saveTo(SnapshotWriter writer) {
-      for (int address = 0; address < AltoIMainMemory.FIRST_IO_ADDRESS; address++) {
-         writer.writeWord(_words[address]);
+      writer.openBlock("words");
+      for (int address = 0; address < MemoryMap.FIRST_IO_ADDRESS; address++) {
+         writer.appendWord(_words[address]);
       }
+      writer.closeBlock();
    }
 
    @Override
    public void restoreFrom(SnapshotReader reader) {
-      for (int address = 0; address < AltoIMainMemory.FIRST_IO_ADDRESS; address++) {
-         _words[address] = reader.readWord();
+      reader.openBlock("words", MemoryMap.FIRST_IO_ADDRESS);
+      for (int address = 0; address < MemoryMap.FIRST_IO_ADDRESS; address++) {
+         _words[address] = reader.nextWord(_words[address]);
       }
+      reader.closeBlock();
    }
 
    public void dispose() {

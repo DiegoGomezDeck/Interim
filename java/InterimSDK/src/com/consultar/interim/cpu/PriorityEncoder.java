@@ -1,17 +1,16 @@
 package com.consultar.interim.cpu;
 
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.microcode.Tasks;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
 
 public class PriorityEncoder {
 
-   public static final int TASK_COUNT = 16;
-
    private boolean[] _wakeup = new boolean[16];
 
    public PriorityEncoder() {
-      for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
+      for (int task = 0; task < Tasks.COUNT; task++) {
          _wakeup[task] = false;
       }
       _wakeup[Task.EMULATOR.getValue()] = true;
@@ -33,7 +32,7 @@ public class PriorityEncoder {
    }
 
    public final Task highestPriorityTask() {
-      int task = PriorityEncoder.TASK_COUNT - 1;
+      int task = Tasks.COUNT - 1;
       while (!_wakeup[task]) {
          task--;
       }
@@ -41,15 +40,19 @@ public class PriorityEncoder {
    }
 
    public final void saveTo(SnapshotWriter writer) {
-      for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
-         writer.writeBool(_wakeup[task]);
+      writer.openBlock("wakeup");
+      for (int task = 0; task < Tasks.COUNT; task++) {
+         writer.appendBool(_wakeup[task]);
       }
+      writer.closeBlock();
    }
 
    public final void restoreFrom(SnapshotReader reader) {
-      for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
-         _wakeup[task] = reader.readBool();
+      reader.openBlock("wakeup", Tasks.COUNT);
+      for (int task = 0; task < Tasks.COUNT; task++) {
+         _wakeup[task] = reader.nextBool(_wakeup[task]);
       }
+      reader.closeBlock();
    }
 
    public void dispose() {

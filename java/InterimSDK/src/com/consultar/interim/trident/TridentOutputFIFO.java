@@ -1,8 +1,8 @@
 package com.consultar.interim.trident;
 
+import com.consultar.interim.memory.WordFIFO;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
-import com.consultar.interim.words.WordFIFO;
 
 public class TridentOutputFIFO {
 
@@ -56,13 +56,21 @@ public class TridentOutputFIFO {
    }
 
    public final void saveTo(SnapshotWriter writer) {
-      writer.writeFIFO(_words);
-      writer.writeFIFO(_tagBits);
+      writer.openSection("words");
+      _words.saveTo(writer);
+      writer.closeSection();
+      writer.openSection("tagBits");
+      _tagBits.saveTo(writer);
+      writer.closeSection();
    }
 
    public final void restoreFrom(SnapshotReader reader) {
-      reader.readFIFO(_words);
-      reader.readFIFO(_tagBits);
+      reader.openSection("words");
+      _words.restoreFrom(reader);
+      reader.closeSection();
+      reader.openSection("tagBits");
+      _tagBits.restoreFrom(reader);
+      reader.closeSection();
    }
 
    public void dispose() {

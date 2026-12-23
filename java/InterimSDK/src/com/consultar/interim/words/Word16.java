@@ -2,10 +2,11 @@ package com.consultar.interim.words;
 
 public class Word16 {
 
-   public static final int MASK     = 0xFFFF;
-   public static final int SIGN_BIT = 0x8000;
-   public static final int MODULUS  = 0x10000;
-   public static final int BITS     = 16;
+   public static final int   MASK     = 0xFFFF;
+   public static final int   SIGN_BIT = 0x8000;
+   public static final int   MODULUS  = 0x10000;
+   public static final int   BITS     = 16;
+   public static final short ALL_ONES = (short) 0177777;
 
    public static int bitOf(boolean flag) {
       return flag ? 1 : 0;

@@ -1,5 +1,6 @@
 package com.consultar.interim.trident;
 
+import com.consultar.interim.cpu.AddressModifier;
 import com.consultar.interim.cpu.BusSource;
 import com.consultar.interim.cpu.MicroInstruction;
 import com.consultar.interim.cpu.RAMRelatedFunctions;
@@ -7,11 +8,9 @@ import com.consultar.interim.cpu.Registers;
 import com.consultar.interim.cpu.SpecialFunction1;
 import com.consultar.interim.cpu.SpecialFunction2;
 import com.consultar.interim.cpu.TaskSpecificFunctions;
+import com.consultar.interim.words.Word16;
 
 public abstract class TridentFunctions implements TaskSpecificFunctions {
-
-   private static final short ALL_ONES = (short) 0177777;
-   private static final int   NONE     = 0;
 
    private boolean isEmulated(SpecialFunction1 f1) {
       return RAMRelatedFunctions.isRAMRelated(f1);
@@ -58,7 +57,7 @@ public abstract class TridentFunctions implements TaskSpecificFunctions {
       if (instruction.f2() == SpecialFunction2.LOAD_MD && instruction.bs() == BusSource.NONE) {
          return _controller.takeInput();
       }
-      return TridentFunctions.ALL_ONES;
+      return Word16.ALL_ONES;
    }
 
    @Override
@@ -84,7 +83,7 @@ public abstract class TridentFunctions implements TaskSpecificFunctions {
       if (f2 == TridentFunctions.EMPTY) {
          _controller.waitForEmpty();
       }
-      return TridentFunctions.NONE;
+      return AddressModifier.NONE;
    }
 
    @Override

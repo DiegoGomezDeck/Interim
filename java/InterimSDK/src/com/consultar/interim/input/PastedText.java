@@ -2,6 +2,8 @@ package com.consultar.interim.input;
 
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
+import com.consultar.interim.words.RingIndex;
+import com.consultar.interim.words.Word16;
 
 public class PastedText {
 
@@ -9,6 +11,7 @@ public class PastedText {
    private static final AltoKey SHIFT           = AltoKey.SHIFT_RIGHT;
    private static final int     CARRIAGE_RETURN = 015;
    private static final int     LINE_FEED       = 012;
+   private static final int     KEYSTROKE_WORDS = 2;
 
    private final KeyboardCharacters _characters;
    private AltoKey[]                _keys    = new AltoKey[16384];
@@ -34,6 +37,17 @@ public class PastedText {
       if (shifted) {
          pacer.keyUp(PastedText.SHIFT);
       }
+   }
+
+   private void restoreKeystrokesFrom(SnapshotReader reader) {
+      _ring.clear();
+      final int count = reader.readInt("count", 0);
+      reader.openBlock("keystrokes", PastedText.KEYSTROKE_WORDS * count);
+      for (int index = 0; index < count; index++) {
+         final int key = reader.nextWord((short) 0) & 0xFFFF;
+         addKeystroke(AltoKey.forValue(key), reader.nextBool(false));
+      }
+      reader.closeBlock();
    }
 
    public PastedText() {
@@ -64,23 +78,22 @@ public class PastedText {
    }
 
    public final void saveTo(SnapshotWriter writer) {
-      writer.writeInt(_ring.count());
+      writer.writeInt("count", _ring.count());
+      writer.openBlock("keystrokes");
       for (int index = 0; index < _ring.count(); index++) {
          final int slot = _ring.slot(index);
-         writer.writeInt(_keys[slot].getValue());
-         writer.writeBool(_shifted[slot]);
+         writer.appendWord(Word16.fromInt(_keys[slot].getValue()));
+         writer.appendBool(_shifted[slot]);
       }
-      writer.writeBool(_afterCarriageReturn);
+      writer.closeBlock();
+      writer.writeBool("afterCarriageReturn", _afterCarriageReturn);
    }
 
    public final void restoreFrom(SnapshotReader reader) {
-      _ring.clear();
-      final int count = reader.readInt();
-      for (int index = 0; index < count; index++) {
-         final AltoKey key = AltoKey.forValue(reader.readInt());
-         addKeystroke(key, reader.readBool());
+      if (reader.has("keystrokes")) {
+         restoreKeystrokesFrom(reader);
       }
-      _afterCarriageReturn = reader.readBool();
+      _afterCarriageReturn = reader.readBool("afterCarriageReturn", _afterCarriageReturn);
    }
 
    public void dispose() {

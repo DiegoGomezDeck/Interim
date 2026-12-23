@@ -6,7 +6,6 @@ import com.consultar.interim.words.Word16;
 public class ConstantROM implements ConstantMemory {
 
    private static final int CONSTANTS    = 256;
-   private static final int PROMS        = 4;
    private static final int ADDRESS_BITS = 8;
    private static final int NIBBLE_BITS  = 4;
    private static final int NIBBLE       = 0xF;
@@ -41,6 +40,8 @@ public class ConstantROM implements ConstantMemory {
       }
       return result;
    }
+
+   public static final int PROMS = 4;
 
    public ConstantROM(PROMImages proms) {
       final AltoIIConstantPROMs altoIIConstantPROMs = new AltoIIConstantPROMs();

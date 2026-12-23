@@ -1,13 +1,14 @@
 package com.consultar.interim.disk;
 
+import com.consultar.interim.cpu.AddressModifier;
+
 public class KWDFunctions extends DiskFunctions {
 
    private static final int INIT_MODIFIER = 037;
-   private static final int NO_MODIFIER   = 0;
 
    @Override
    protected int initModifier() {
-      return _controller.wdinit() ? KWDFunctions.INIT_MODIFIER : KWDFunctions.NO_MODIFIER;
+      return _controller.wdinit() ? KWDFunctions.INIT_MODIFIER : AddressModifier.NONE;
    }
 
    public KWDFunctions(DiskController controller) {

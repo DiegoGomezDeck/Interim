@@ -4,8 +4,6 @@ import com.consultar.interim.microcode.Task;
 
 public class PARTFunctions implements TaskSpecificFunctions {
 
-   private static final int NO_MODIFIER = 0;
-
    private final PriorityEncoder _wakeups;
 
    public PARTFunctions(PriorityEncoder wakeups) {
@@ -34,12 +32,12 @@ public class PARTFunctions implements TaskSpecificFunctions {
 
    @Override
    public int executeF1(SpecialFunction1 f1, short bus) {
-      return PARTFunctions.NO_MODIFIER;
+      return AddressModifier.NONE;
    }
 
    @Override
    public int executeF2(final MicroInstruction instruction, short bus, Registers loadableRegisters) {
-      return PARTFunctions.NO_MODIFIER;
+      return AddressModifier.NONE;
    }
 
    @Override

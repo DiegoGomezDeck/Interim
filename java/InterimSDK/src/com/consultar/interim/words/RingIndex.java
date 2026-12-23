@@ -1,4 +1,4 @@
-package com.consultar.interim.input;
+package com.consultar.interim.words;
 
 public class RingIndex {
 
@@ -44,6 +44,10 @@ public class RingIndex {
 
    public final void removeFirst() {
       _first = slot(1);
+      _count--;
+   }
+
+   public final void removeLast() {
       _count--;
    }
 

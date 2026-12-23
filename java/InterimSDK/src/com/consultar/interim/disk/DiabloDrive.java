@@ -6,32 +6,34 @@ import com.consultar.interim.words.Word16;
 
 public class DiabloDrive {
 
-   public static final int    WORD_TIMES                      = DiabloModel44.WORD_TIMES;
+   public static final int    WORD_TIMES                      = DiabloModel.MODEL_44_WORD_TIMES;
    public static final int    HEADER_WORDS                    = 2;
    public static final int    LABEL_WORDS                     = 8;
    public static final int    DATA_WORDS                      = 256;
+   public static final short  SYNC_WORD                       = (short) 1;
    private static final int   HEADER_SYNC                     = 44;
    private static final int   LABEL_SYNC                      = 58;
    private static final int   DATA_SYNC                       = 78;
-   private static final short SYNC_WORD                       = (short) 1;
    private static final short CHECKSUM_SEED                   = (short) 0521;
    private static final short NO_WORD                         = (short) 0;
    private static final long  SEEK_SETTLING_NANOSECONDS       = 15000000;
    private static final long  SEEK_NANOSECONDS_PER_ROOT_TRACK = 8600000;
    private static final int   RECORDS                         = 3;
-   private static final int   DIABLO_31_CYLINDERS             = 203;
 
-   private final DiabloModel31 _model31;
-   private final DiabloModel44 _model44;
-   private DiskPack            _pack;
-   private int                 _cylinder;
-   private int                 _destinationCylinder;
-   private boolean             _seeking;
-   private int                 _head;
-   private int                 _sector;
-   private boolean             _modified;
-   private int[]               _syncWordTimes = new int[3];
-   private short[]             _words         = new short[359];
+   private DiabloModel _model;
+   private DiskPack    _pack;
+   private int         _cylinder;
+   private int         _destinationCylinder;
+   private boolean     _seeking;
+   private int         _head;
+   private int         _sector;
+   private boolean     _modified;
+   private int[]       _syncWordTimes = new int[3];
+   private short[]     _words         = new short[359];
+
+   private static DiabloModel modelFor(DiskPack pack) {
+      return pack != null && pack.geometry().cylinders() > DiabloModel.MODEL_31.cylinders() ? DiabloModel.MODEL_44 : DiabloModel.MODEL_31;
+   }
 
    private boolean isOnPack() {
       return _cylinder < cylinders();
@@ -111,8 +113,7 @@ public class DiabloDrive {
    }
 
    public DiabloDrive() {
-      _model31             = new DiabloModel31();
-      _model44             = new DiabloModel44();
+      _model               = DiabloModel.MODEL_31;
       _pack                = null;
       _cylinder            = 0;
       _destinationCylinder = 0;
@@ -154,6 +155,7 @@ public class DiabloDrive {
    public final void loadPack(DiskPack pack) {
       commitSector();
       _pack     = pack;
+      _model    = DiabloDrive.modelFor(pack);
       _cylinder = 0;
       _head     = 0;
       _sector   = 0;
@@ -169,10 +171,7 @@ public class DiabloDrive {
    }
 
    public final DiabloModel model() {
-      if (isLoaded() && cylinders() > DiabloDrive.DIABLO_31_CYLINDERS) {
-         return _model44;
-      }
-      return _model31;
+      return _model;
    }
 
    public final int cylinder() {
@@ -240,33 +239,41 @@ public class DiabloDrive {
    }
 
    public final void saveTo(SnapshotWriter writer) {
-      writer.writeInt(_cylinder);
-      writer.writeInt(_destinationCylinder);
-      writer.writeBool(_seeking);
-      writer.writeInt(_head);
-      writer.writeInt(_sector);
-      writer.writeBool(_modified);
+      writer.writeInt("cylinder", _cylinder);
+      writer.writeInt("destinationCylinder", _destinationCylinder);
+      writer.writeBool("seeking", _seeking);
+      writer.writeInt("head", _head);
+      writer.writeInt("sector", _sector);
+      writer.writeBool("modified", _modified);
+      writer.openBlock("syncWordTimes");
       for (int record = 0; record < DiabloDrive.RECORDS; record++) {
-         writer.writeInt(_syncWordTimes[record]);
+         writer.appendWord(Word16.fromInt(_syncWordTimes[record]));
       }
+      writer.closeBlock();
+      writer.openBlock("words");
       for (int wordTime = 0; wordTime < DiabloDrive.WORD_TIMES; wordTime++) {
-         writer.writeWord(_words[wordTime]);
+         writer.appendWord(_words[wordTime]);
       }
+      writer.closeBlock();
    }
 
    public final void restoreFrom(SnapshotReader reader) {
-      _cylinder            = reader.readInt();
-      _destinationCylinder = reader.readInt();
-      _seeking             = reader.readBool();
-      _head                = reader.readInt();
-      _sector              = reader.readInt();
-      _modified            = reader.readBool();
+      _cylinder            = reader.readInt("cylinder", _cylinder);
+      _destinationCylinder = reader.readInt("destinationCylinder", _destinationCylinder);
+      _seeking             = reader.readBool("seeking", _seeking);
+      _head                = reader.readInt("head", _head);
+      _sector              = reader.readInt("sector", _sector);
+      _modified            = reader.readBool("modified", _modified);
+      reader.openBlock("syncWordTimes", DiabloDrive.RECORDS);
       for (int record = 0; record < DiabloDrive.RECORDS; record++) {
-         _syncWordTimes[record] = reader.readInt();
+         _syncWordTimes[record] = reader.nextWord(Word16.fromInt(_syncWordTimes[record])) & 0xFFFF;
       }
+      reader.closeBlock();
+      reader.openBlock("words", DiabloDrive.WORD_TIMES);
       for (int wordTime = 0; wordTime < DiabloDrive.WORD_TIMES; wordTime++) {
-         _words[wordTime] = reader.readWord();
+         _words[wordTime] = reader.nextWord(_words[wordTime]);
       }
+      reader.closeBlock();
    }
 
    public void dispose() {

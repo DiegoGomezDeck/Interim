@@ -1,59 +1,59 @@
 package com.consultar.interim.dover;
 
+import com.consultar.interim.orbit.BandBuffer;
 import com.consultar.interim.orbit.EIPInterface;
 import com.consultar.interim.orbit.ROSStatusWords;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.timing.AltoTiming;
-import com.consultar.interim.timing.ScheduledEvents;
 import com.consultar.interim.timing.Scheduler;
 import com.consultar.interim.words.Conversions;
 import com.consultar.interim.words.Word16;
+import com.consultar.interim.words.Word16Field;
 
 public class TTLROSAdapter extends ROSStatusWords {
 
-   private static final int CODE_SHIFT         = 12;
-   private static final int ARGUMENT           = 07777;
-   private static final int BUFFER_RESET       = 0;
-   private static final int SET_SCALES         = 1;
-   private static final int SET_BIT_CLOCK      = 2;
-   private static final int SET_MOTOR_SPEED    = 3;
-   private static final int SET_LINE_SYNC      = 4;
-   private static final int SET_PAGE_SYNC      = 5;
-   private static final int EXTERNAL_COMMAND_1 = 6;
-   private static final int SET_VIDEO_GATE     = 7;
-   private static final int ROS_WORD           = 0;
-   private static final int COMMAND_WORD       = 1;
-   private static final int BIT_CLOCK_WORD     = 2;
-   private static final int MOTOR_SPEED_WORD   = 3;
-   private static final int LINE_SYNC_WORD     = 4;
-   private static final int PAGE_SYNC_WORD     = 5;
-   private static final int EXTERNAL_WORD      = 6;
-   private static final int VIDEO_GATE_WORD    = 7;
-   private static final int SCALE              = 7;
-   private static final int BIT_SCALE_SHIFT    = 9;
-   private static final int MOTOR_SCALE_SHIFT  = 6;
-   private static final int SCALE_STATUS_SHIFT = 12;
-   private static final int EXTEND_VIDEO       = 040;
-   private static final int TEST_PAGE_SYNC     = 010;
-   private static final int COMMAND_LOCAL      = 04;
-   private static final int COMMAND_BEAM_ON    = 02;
-   private static final int TEST_MODE          = 01;
-   private static final int STATUS_BIT_1       = 040000;
-   private static final int PRINT_MODE         = TTLROSAdapter.STATUS_BIT_1;
-   private static final int STATUS_BIT_2       = 020000;
-   private static final int STATUS_BIT_3       = 010000;
-   private static final int BUFFER_UNDERFLOW   = TTLROSAdapter.STATUS_BIT_2;
-   private static final int PACKETS_OK         = TTLROSAdapter.STATUS_BIT_3;
-   private static final int FIRST_ENGINE_WORD  = 8;
-   private static final int SEND_VIDEO         = 0100000;
-   private static final int DELAY_BASE         = 4096;
-   private static final int DOVER_I_LINES      = 4;
-   private static final int NO_PAGE_SYNC       = -1;
-   private static final int NO_VIDEO           = -1;
-   private static final int LINE_COUNT         = 017;
-   private static final int LINE_COUNT_SHIFT   = 12;
-   private static final int SCANLINE_WORDS     = 256;
+   private static final int         BUFFER_RESET       = 0;
+   private static final int         SET_SCALES         = 1;
+   private static final int         SET_BIT_CLOCK      = 2;
+   private static final int         SET_MOTOR_SPEED    = 3;
+   private static final int         SET_LINE_SYNC      = 4;
+   private static final int         SET_PAGE_SYNC      = 5;
+   private static final int         EXTERNAL_COMMAND_1 = 6;
+   private static final int         SET_VIDEO_GATE     = 7;
+   private static final int         ROS_WORD           = 0;
+   private static final int         COMMAND_WORD       = 1;
+   private static final int         BIT_CLOCK_WORD     = 2;
+   private static final int         MOTOR_SPEED_WORD   = 3;
+   private static final int         LINE_SYNC_WORD     = 4;
+   private static final int         PAGE_SYNC_WORD     = 5;
+   private static final int         EXTERNAL_WORD      = 6;
+   private static final int         VIDEO_GATE_WORD    = 7;
+   private static final int         SCALE_STATUS_SHIFT = 12;
+   private static final int         EXTEND_VIDEO       = 040;
+   private static final int         TEST_PAGE_SYNC     = 010;
+   private static final int         COMMAND_LOCAL      = 04;
+   private static final int         COMMAND_BEAM_ON    = 02;
+   private static final int         TEST_MODE          = 01;
+   private static final int         STATUS_BIT_1       = 040000;
+   private static final int         PRINT_MODE         = TTLROSAdapter.STATUS_BIT_1;
+   private static final int         STATUS_BIT_2       = 020000;
+   private static final int         STATUS_BIT_3       = 010000;
+   private static final int         BUFFER_UNDERFLOW   = TTLROSAdapter.STATUS_BIT_2;
+   private static final int         PACKETS_OK         = TTLROSAdapter.STATUS_BIT_3;
+   private static final int         FIRST_ENGINE_WORD  = 8;
+   private static final int         SEND_VIDEO         = 0100000;
+   private static final int         DELAY_BASE         = 4096;
+   private static final int         DOVER_I_LINES      = 4;
+   private static final int         NO_PAGE_SYNC       = -1;
+   private static final int         NO_VIDEO           = -1;
+   private static final int         LINE_COUNT         = 017;
+   private static final int         LINE_COUNT_SHIFT   = 12;
+   private static final int         SCANLINE_WORDS     = BandBuffer.SCANLINE_WORDS;
+   private static final Word16Field CODE               = new Word16Field(12, 4);
+   private static final Word16Field ARGUMENT           = new Word16Field(0, 12);
+   private static final Word16Field BIT_SCALE          = new Word16Field(9, 3);
+   private static final Word16Field MOTOR_SCALE        = new Word16Field(6, 3);
 
    private final PrintingEngine _engine;
    private final Scheduler      _scheduler;
@@ -74,6 +74,10 @@ public class TTLROSAdapter extends ROSStatusWords {
    private int                  _videoLine;
    private short                _lastData;
 
+   private void connectEvents() {
+      _lineSync.connect(this);
+   }
+
    private int scaleBit(int scale, int statusBit) {
       return (_scales & scale) != 0 ? statusBit : 0;
    }
@@ -87,7 +91,6 @@ public class TTLROSAdapter extends ROSStatusWords {
    }
 
    private void scheduleLineSync() {
-      _lineSync.connect(this);
       _scheduler.schedule(_lineSync, _timing.scanLineNanoseconds());
    }
 
@@ -96,7 +99,8 @@ public class TTLROSAdapter extends ROSStatusWords {
    }
 
    private int lineCount() {
-      return Conversions.lowIntOf((_scheduler.cycles() * AltoTiming.CYCLE_NANOSECONDS / _timing.scanLineNanoseconds()) & TTLROSAdapter.LINE_COUNT);
+      return Conversions
+            .lowIntOf((_scheduler.cycles() * AltoTiming.NOMINAL_CYCLE_NANOSECONDS / _timing.scanLineNanoseconds()) & TTLROSAdapter.LINE_COUNT);
    }
 
    private int videoStart() {
@@ -159,15 +163,19 @@ public class TTLROSAdapter extends ROSStatusWords {
       _lastData        = (short) 0;
    }
 
+   public final void reset() {
+      connectEvents();
+   }
+
    public final void connect(EIPInterface eip) {
       _eip = eip;
    }
 
    @Override
    public void command(short word) {
-      final int argument = word & 0xFFFF & TTLROSAdapter.ARGUMENT;
+      final int argument = TTLROSAdapter.ARGUMENT.extractFrom(word);
       _lastCommand = word;
-      switch ((word & 0xFFFF) >> TTLROSAdapter.CODE_SHIFT) {
+      switch (TTLROSAdapter.CODE.extractFrom(word)) {
       case TTLROSAdapter.BUFFER_RESET:
          _bufferUnderflow = false;
          _packetsOK = true;
@@ -209,10 +217,9 @@ public class TTLROSAdapter extends ROSStatusWords {
       case TTLROSAdapter.COMMAND_WORD:
          return _lastCommand;
       case TTLROSAdapter.BIT_CLOCK_WORD:
-         return Word16.fromInt(((_scales >> TTLROSAdapter.BIT_SCALE_SHIFT) & TTLROSAdapter.SCALE) << TTLROSAdapter.SCALE_STATUS_SHIFT | _bitClock);
+         return Word16.fromInt(TTLROSAdapter.BIT_SCALE.extractFrom(Word16.fromInt(_scales)) << TTLROSAdapter.SCALE_STATUS_SHIFT | _bitClock);
       case TTLROSAdapter.MOTOR_SPEED_WORD:
-         return Word16
-               .fromInt(((_scales >> TTLROSAdapter.MOTOR_SCALE_SHIFT) & TTLROSAdapter.SCALE) << TTLROSAdapter.SCALE_STATUS_SHIFT | _motorSpeed);
+         return Word16.fromInt(TTLROSAdapter.MOTOR_SCALE.extractFrom(Word16.fromInt(_scales)) << TTLROSAdapter.SCALE_STATUS_SHIFT | _motorSpeed);
       case TTLROSAdapter.LINE_SYNC_WORD:
          return Word16.fromInt(scaleBit(TTLROSAdapter.EXTEND_VIDEO, TTLROSAdapter.STATUS_BIT_2)
                | scaleBit(TTLROSAdapter.TEST_PAGE_SYNC, TTLROSAdapter.STATUS_BIT_3) | _lineSyncDelay);
@@ -249,39 +256,39 @@ public class TTLROSAdapter extends ROSStatusWords {
       }
    }
 
-   public final void addEventsTo(ScheduledEvents events) {
-      events.add(_lineSync);
+   public final void registerEvents() {
+      _scheduler.add("ROS line sync", _lineSync);
    }
 
    public final void saveTo(SnapshotWriter writer) {
-      writer.writeWord(_lastCommand);
-      writer.writeBool(_bufferUnderflow);
-      writer.writeBool(_packetsOK);
-      writer.writeInt(_scales);
-      writer.writeInt(_bitClock);
-      writer.writeInt(_motorSpeed);
-      writer.writeInt(_lineSyncDelay);
-      writer.writeInt(_pageSyncDelay);
-      writer.writeInt(_videoGate);
-      writer.writeInt(_scanLine);
-      writer.writeInt(_videoLine);
-      writer.writeWord(_lastData);
+      writer.writeWord("lastCommand", _lastCommand);
+      writer.writeBool("bufferUnderflow", _bufferUnderflow);
+      writer.writeBool("packetsOK", _packetsOK);
+      writer.writeInt("scales", _scales);
+      writer.writeInt("bitClock", _bitClock);
+      writer.writeInt("motorSpeed", _motorSpeed);
+      writer.writeInt("lineSyncDelay", _lineSyncDelay);
+      writer.writeInt("pageSyncDelay", _pageSyncDelay);
+      writer.writeInt("videoGate", _videoGate);
+      writer.writeInt("scanLine", _scanLine);
+      writer.writeInt("videoLine", _videoLine);
+      writer.writeWord("lastData", _lastData);
    }
 
    public final void restoreFrom(SnapshotReader reader) {
-      _lastCommand     = reader.readWord();
-      _bufferUnderflow = reader.readBool();
-      _packetsOK       = reader.readBool();
-      _scales          = reader.readInt();
-      _bitClock        = reader.readInt();
-      _motorSpeed      = reader.readInt();
-      _lineSyncDelay   = reader.readInt();
-      _pageSyncDelay   = reader.readInt();
-      _videoGate       = reader.readInt();
-      _scanLine        = reader.readInt();
-      _videoLine       = reader.readInt();
-      _lastData        = reader.readWord();
-      _lineSync.connect(this);
+      _lastCommand     = reader.readWord("lastCommand", _lastCommand);
+      _bufferUnderflow = reader.readBool("bufferUnderflow", _bufferUnderflow);
+      _packetsOK       = reader.readBool("packetsOK", _packetsOK);
+      _scales          = reader.readInt("scales", _scales);
+      _bitClock        = reader.readInt("bitClock", _bitClock);
+      _motorSpeed      = reader.readInt("motorSpeed", _motorSpeed);
+      _lineSyncDelay   = reader.readInt("lineSyncDelay", _lineSyncDelay);
+      _pageSyncDelay   = reader.readInt("pageSyncDelay", _pageSyncDelay);
+      _videoGate       = reader.readInt("videoGate", _videoGate);
+      _scanLine        = reader.readInt("scanLine", _scanLine);
+      _videoLine       = reader.readInt("videoLine", _videoLine);
+      _lastData        = reader.readWord("lastData", _lastData);
+      connectEvents();
    }
 
 }

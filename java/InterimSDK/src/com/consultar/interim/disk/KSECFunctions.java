@@ -1,12 +1,12 @@
 package com.consultar.interim.disk;
 
-public class KSECFunctions extends DiskFunctions {
+import com.consultar.interim.cpu.AddressModifier;
 
-   private static final int NO_MODIFIER = 0;
+public class KSECFunctions extends DiskFunctions {
 
    @Override
    protected int initModifier() {
-      return KSECFunctions.NO_MODIFIER;
+      return AddressModifier.NONE;
    }
 
    public KSECFunctions(DiskController controller) {

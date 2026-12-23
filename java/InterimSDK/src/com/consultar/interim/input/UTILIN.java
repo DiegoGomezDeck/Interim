@@ -64,11 +64,11 @@ public class UTILIN {
    }
 
    public final void saveTo(SnapshotWriter writer) {
-      writer.writeWord(_depressed);
+      writer.writeWord("depressed", _depressed);
    }
 
    public final void restoreFrom(SnapshotReader reader) {
-      _depressed = reader.readWord();
+      _depressed = reader.readWord("depressed", _depressed);
    }
 
    public void dispose() {

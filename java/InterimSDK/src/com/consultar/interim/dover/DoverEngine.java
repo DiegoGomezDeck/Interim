@@ -15,7 +15,7 @@ public class DoverEngine implements PrintingEngine {
    private static final int SPECIAL_16_TO_31 = 9;
    private static final int PRINT_REQUEST    = 1;
    private static final int BEFORE_CS5       = 375;
-   private static final int CYCLE_SCAN_LINES = 3500;
+   private static final int CYCLE_SCAN_LINES = PrintedPage.SCANLINES;
    private static final int COUNT_H_LINE     = 3136;
    private static final int COUNT_H          = 010000;
    private static final int RUNOUT_CYCLES    = 8;
@@ -72,16 +72,20 @@ public class DoverEngine implements PrintingEngine {
    }
 
    private void savePageTo(SnapshotWriter writer) {
-      writer.writeBool(holdsPage());
+      writer.writeBool("holdsPage", holdsPage());
       if (holdsPage()) {
+         writer.openSection("page");
          _page.saveTo(writer);
+         writer.closeSection();
       }
    }
 
    private void restorePageFrom(SnapshotReader reader) {
-      if (reader.readBool()) {
+      if (reader.readBool("holdsPage", holdsPage())) {
          holdPage();
+         reader.openSection("page");
          _page.restoreFrom(reader);
+         reader.closeSection();
       }
       else {
          if (_page != null) {
@@ -140,6 +144,9 @@ public class DoverEngine implements PrintingEngine {
 
    @Override
    public boolean scanLine() {
+      if (!_printMode) {
+         return false;
+      }
       if (_scanLine >= DoverEngine.COUNT_H_LINE && _state.feedsSheet()) {
          _countH = true;
       }
@@ -160,13 +167,17 @@ public class DoverEngine implements PrintingEngine {
 
    @Override
    public void videoOn(int bitClock) {
-      _videoOn = true;
-      _page.setBitsPerInch(bitsPerInch(bitClock));
+      if (_printMode) {
+         _videoOn = true;
+         _page.setBitsPerInch(bitsPerInch(bitClock));
+      }
    }
 
    @Override
    public void video(int scanLine, int word, short data) {
-      _page.setWord(scanLine, word, data);
+      if (_printMode) {
+         _page.setWord(scanLine, word, data);
+      }
    }
 
    @Override
@@ -225,30 +236,30 @@ public class DoverEngine implements PrintingEngine {
    }
 
    public final void saveTo(SnapshotWriter writer) {
-      writer.writeInt(stateNumber());
-      writer.writeInt(_externalCommand1);
-      writer.writeBool(_printMode);
-      writer.writeInt(_scanLine);
-      writer.writeBool(_sheetRequested);
-      writer.writeBool(_countH);
-      writer.writeInt(_runoutCycles);
-      writer.writeBool(_videoOn);
-      writer.writeBool(_cycleEnded);
-      writer.writeBool(_cycleFedSheet);
+      writer.writeInt("state", stateNumber());
+      writer.writeInt("externalCommand1", _externalCommand1);
+      writer.writeBool("printMode", _printMode);
+      writer.writeInt("scanLine", _scanLine);
+      writer.writeBool("sheetRequested", _sheetRequested);
+      writer.writeBool("countH", _countH);
+      writer.writeInt("runoutCycles", _runoutCycles);
+      writer.writeBool("videoOn", _videoOn);
+      writer.writeBool("cycleEnded", _cycleEnded);
+      writer.writeBool("cycleFedSheet", _cycleFedSheet);
       savePageTo(writer);
    }
 
    public final void restoreFrom(SnapshotReader reader) {
-      _state            = _states[reader.readInt()];
-      _externalCommand1 = reader.readInt();
-      _printMode        = reader.readBool();
-      _scanLine         = reader.readInt();
-      _sheetRequested   = reader.readBool();
-      _countH           = reader.readBool();
-      _runoutCycles     = reader.readInt();
-      _videoOn          = reader.readBool();
-      _cycleEnded       = reader.readBool();
-      _cycleFedSheet    = reader.readBool();
+      _state            = _states[reader.readInt("state", stateNumber())];
+      _externalCommand1 = reader.readInt("externalCommand1", _externalCommand1);
+      _printMode        = reader.readBool("printMode", _printMode);
+      _scanLine         = reader.readInt("scanLine", _scanLine);
+      _sheetRequested   = reader.readBool("sheetRequested", _sheetRequested);
+      _countH           = reader.readBool("countH", _countH);
+      _runoutCycles     = reader.readInt("runoutCycles", _runoutCycles);
+      _videoOn          = reader.readBool("videoOn", _videoOn);
+      _cycleEnded       = reader.readBool("cycleEnded", _cycleEnded);
+      _cycleFedSheet    = reader.readBool("cycleFedSheet", _cycleFedSheet);
       restorePageFrom(reader);
    }
 

@@ -108,35 +108,43 @@ public class Registers {
    }
 
    public final void saveTo(SnapshotWriter writer) {
+      writer.openBlock("R");
       for (int rsel = 0; rsel < Registers.R_COUNT; rsel++) {
-         writer.writeWord(_r[rsel]);
+         writer.appendWord(_r[rsel]);
       }
+      writer.closeBlock();
+      writer.openBlock("S");
       for (int s = 0; s < Registers.S_COUNT; s++) {
-         writer.writeWord(_s[s]);
+         writer.appendWord(_s[s]);
       }
-      writer.writeWord(_t);
-      writer.writeWord(_l);
-      writer.writeWord(_m);
-      writer.writeWord(_ir);
-      writer.writeBool(_aluc0);
-      writer.writeBool(_skip);
-      writer.writeBool(_carry);
+      writer.closeBlock();
+      writer.writeWord("T", _t);
+      writer.writeWord("L", _l);
+      writer.writeWord("M", _m);
+      writer.writeWord("IR", _ir);
+      writer.writeBool("ALUC0", _aluc0);
+      writer.writeBool("SKIP", _skip);
+      writer.writeBool("CARRY", _carry);
    }
 
    public final void restoreFrom(SnapshotReader reader) {
+      reader.openBlock("R", Registers.R_COUNT);
       for (int rsel = 0; rsel < Registers.R_COUNT; rsel++) {
-         _r[rsel] = reader.readWord();
+         _r[rsel] = reader.nextWord(_r[rsel]);
       }
+      reader.closeBlock();
+      reader.openBlock("S", Registers.S_COUNT);
       for (int s = 0; s < Registers.S_COUNT; s++) {
-         _s[s] = reader.readWord();
+         _s[s] = reader.nextWord(_s[s]);
       }
-      _t     = reader.readWord();
-      _l     = reader.readWord();
-      _m     = reader.readWord();
-      _ir    = reader.readWord();
-      _aluc0 = reader.readBool();
-      _skip  = reader.readBool();
-      _carry = reader.readBool();
+      reader.closeBlock();
+      _t     = reader.readWord("T", _t);
+      _l     = reader.readWord("L", _l);
+      _m     = reader.readWord("M", _m);
+      _ir    = reader.readWord("IR", _ir);
+      _aluc0 = reader.readBool("ALUC0", _aluc0);
+      _skip  = reader.readBool("SKIP", _skip);
+      _carry = reader.readBool("CARRY", _carry);
    }
 
    public void dispose() {

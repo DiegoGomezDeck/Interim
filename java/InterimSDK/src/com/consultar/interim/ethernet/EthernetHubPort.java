@@ -1,20 +1,22 @@
 package com.consultar.interim.ethernet;
 
+import com.consultar.interim.words.RingIndex;
+
 public class EthernetHubPort implements EthernetTransceiver {
 
    private static final int  WORDS_ON_CABLE = 4;
    private static final long NO_CYCLE       = -1;
 
-   private final EthernetHub           _hub;
-   private EthernetTransceiverObserver _observer;
-   private boolean                     _transmitting;
-   private boolean                     _collisionDetected;
-   private long                        _signalStart;
-   private long                        _signalEnd;
-   private short[]                     _words        = new short[4];
-   private long[]                      _wordArrivals = new long[4];
-   private int                         _firstWord;
-   private int                         _wordCount;
+   private final EthernetHub             _hub;
+   private NoEthernetTransceiverObserver _noObserver;
+   private EthernetTransceiverObserver   _observer;
+   private boolean                       _transmitting;
+   private boolean                       _collisionDetected;
+   private long                          _signalStart;
+   private long                          _signalEnd;
+   private short[]                       _words        = new short[4];
+   private long[]                        _wordArrivals = new long[4];
+   private RingIndex                     _ring;
 
    private void stopTransmitting() {
       _transmitting = false;
@@ -23,20 +25,20 @@ public class EthernetHubPort implements EthernetTransceiver {
    }
 
    private void forgetWordsAfter(long cycle) {
-      while (_wordCount > 0 && _wordArrivals[(_firstWord + _wordCount - 1) % EthernetHubPort.WORDS_ON_CABLE] > cycle) {
-         _wordCount--;
+      while (!_ring.isEmpty() && _wordArrivals[_ring.lastSlot()] > cycle) {
+         _ring.removeLast();
       }
    }
 
    public EthernetHubPort(EthernetHub hub) {
       _hub               = hub;
-      _observer          = null;
+      _noObserver        = new NoEthernetTransceiverObserver();
+      _observer          = _noObserver;
       _transmitting      = false;
       _collisionDetected = false;
       _signalStart       = EthernetHubPort.NO_CYCLE;
       _signalEnd         = EthernetHubPort.NO_CYCLE;
-      _firstWord         = 0;
-      _wordCount         = 0;
+      _ring              = new RingIndex(EthernetHubPort.WORDS_ON_CABLE);
       for (int word = 0; word < EthernetHubPort.WORDS_ON_CABLE; word++) {
          _words[word]        = (short) 0;
          _wordArrivals[word] = EthernetHubPort.NO_CYCLE;
@@ -61,11 +63,11 @@ public class EthernetHubPort implements EthernetTransceiver {
          _collisionDetected = false;
          _signalStart       = cycle;
          _signalEnd         = EthernetHubPort.NO_CYCLE;
+         _hub.transmissionStarted();
       }
-      final int last = (_firstWord + _wordCount) % EthernetHubPort.WORDS_ON_CABLE;
+      final int last = _ring.addSlot();
       _words[last]        = word;
       _wordArrivals[last] = cycle + EthernetTiming.FIRST_WORD_CYCLES;
-      _wordCount++;
    }
 
    @Override
@@ -91,40 +93,37 @@ public class EthernetHubPort implements EthernetTransceiver {
    }
 
    public final boolean hasWordAt(long cycle) {
-      return _wordCount > 0 && _wordArrivals[_firstWord] <= cycle;
+      return !_ring.isEmpty() && _wordArrivals[_ring.firstSlot()] <= cycle;
    }
 
    public final boolean isTransmitting() {
       return _transmitting;
    }
 
+   public final boolean isBusyAt(long cycle) {
+      return _transmitting || !_ring.isEmpty() || cycle < _signalEnd;
+   }
+
    public final short takeWord() {
-      final short word = _words[_firstWord];
-      _firstWord = (_firstWord + 1) % EthernetHubPort.WORDS_ON_CABLE;
-      _wordCount--;
+      final short word = _words[_ring.firstSlot()];
+      _ring.removeFirst();
       return word;
    }
 
    public final void carrierStarted() {
-      if (_observer != null) {
-         _observer.carrierStarted();
-      }
+      _observer.carrierStarted();
    }
 
    public final void wordReceived(short word) {
-      if (_observer != null) {
-         _observer.wordReceived(word);
-      }
+      _observer.wordReceived(word);
    }
 
    public final void carrierEnded() {
-      if (_observer != null) {
-         _observer.carrierEnded();
-      }
+      _observer.carrierEnded();
    }
 
    public final void collisionDetected() {
-      if (!_collisionDetected && _observer != null) {
+      if (!_collisionDetected) {
          _observer.collisionDetected();
       }
       _collisionDetected = true;

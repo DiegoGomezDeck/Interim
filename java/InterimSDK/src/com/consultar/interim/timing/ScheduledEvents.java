@@ -1,11 +1,22 @@
 package com.consultar.interim.timing;
 
+import java.util.Objects;
+
 public class ScheduledEvents {
 
    private static final int CAPACITY = 48;
 
    private ScheduledEvent[] _events = new ScheduledEvent[48];
    private int              _count;
+
+   private boolean has(final String name) {
+      for (int index = 0; index < _count; index++) {
+         if (Objects.equals(_events[index].name(), name)) {
+            return true;
+         }
+      }
+      return false;
+   }
 
    public ScheduledEvents() {
       _count = 0;
@@ -14,21 +25,20 @@ public class ScheduledEvents {
       }
    }
 
-   public final void add(ScheduledEvent event) {
+   public final void add(final String name, ScheduledEvent event) {
       if (_count == ScheduledEvents.CAPACITY) {
          throw new RuntimeException("too many scheduled events");
       }
+      if (has(name)) {
+         throw new RuntimeException("two scheduled events are named " + name);
+      }
+      event.setName(name);
       _events[_count] = event;
       _count++;
    }
 
-   public final int indexOf(ScheduledEvent event) {
-      for (int index = 0; index < _count; index++) {
-         if (_events[index] == event) {
-            return index;
-         }
-      }
-      throw new RuntimeException("the event is not one of the scheduled events");
+   public final int count() {
+      return _count;
    }
 
    public final ScheduledEvent at(int index) {

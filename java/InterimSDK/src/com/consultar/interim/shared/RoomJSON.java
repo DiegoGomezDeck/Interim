@@ -2,15 +2,16 @@ package com.consultar.interim.shared;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class RoomJSON {
 
    private static final String NONE             = "";
    private static final String MACHINES         = "machines";
-   private static final String RUN              = "run";
    private static final String LABEL            = "label";
    private static final String HOST_ADDRESS     = "hostAddress";
-   private static final String LIST_OF_MACHINES = "it is a list of machines, each with a run and a label";
+   private static final String DRIVE_0          = "drive0";
+   private static final String LIST_OF_MACHINES = "it is a list of machines, each a label and a run";
 
    private static FlatJSONObject objectOf(final String file, final String json) {
       try {
@@ -21,7 +22,11 @@ public class RoomJSON {
       }
    }
 
-   private static List<PlannedMachine> machines(final String file, final FlatJSONObject room) {
+   private static boolean isARun(final FlatJSONObject room) {
+      return room.has(RoomJSON.DRIVE_0) && !room.has(RoomJSON.MACHINES);
+   }
+
+   private static List<RoomMachine> machines(final String file, final FlatJSONObject room) {
       if (RoomJSON.hasNoMachine(room)) {
          throw new IllegalArgumentException("the room " + file + " has no " + RoomJSON.MACHINES + ": " + RoomJSON.LIST_OF_MACHINES);
       }
@@ -29,10 +34,11 @@ public class RoomJSON {
          throw new IllegalArgumentException(
                "the room " + file + " says " + RoomJSON.MACHINES + " " + room.said(RoomJSON.MACHINES) + ": " + RoomJSON.LIST_OF_MACHINES);
       }
-      final List<FlatJSONObject> listed   = room.list(RoomJSON.MACHINES);
-      ArrayList<PlannedMachine>  machines = new ArrayList<>();
+      final Background           background = BackgroundJSON.read("the room " + file, room);
+      final List<FlatJSONObject> listed     = room.list(RoomJSON.MACHINES);
+      ArrayList<RoomMachine>     machines   = new ArrayList<>();
       for (int index = 0; index < SharedConversions.toInt(listed.size()); index++) {
-         machines.add(RoomJSON.machine(file, listed.get(SharedConversions.toIndex(index)), index));
+         machines.add(RoomJSON.machine(file, listed.get(SharedConversions.toIndex(index)), index, background));
       }
       return machines;
    }
@@ -41,29 +47,53 @@ public class RoomJSON {
       return !room.has(RoomJSON.MACHINES) || (room.isList(RoomJSON.MACHINES) && room.list(RoomJSON.MACHINES).isEmpty());
    }
 
-   private static PlannedMachine machine(final String file, final FlatJSONObject machine, int index) {
-      if (!machine.hasText(RoomJSON.RUN) || !machine.hasText(RoomJSON.LABEL)) {
-         throw new IllegalArgumentException(
-               "the room " + file + " has machine " + String.valueOf(index + 1) + " without a run or a label: a machine has both, as strings");
+   private static RoomMachine machine(final String file, final FlatJSONObject machine, int index, final Background background) {
+      final String name = RoomJSON.placeOfMachine(file, index);
+      if (!machine.hasText(RoomJSON.LABEL)) {
+         throw new IllegalArgumentException(name + " has no " + RoomJSON.LABEL + ": it is the text the machine shows");
       }
-      if (!machine.has(RoomJSON.HOST_ADDRESS)) {
-         return new PlannedMachine(machine.text(RoomJSON.RUN), machine.text(RoomJSON.LABEL));
-      }
-      return new PlannedMachine(machine.text(RoomJSON.RUN), machine.text(RoomJSON.LABEL), RoomJSON.hostAddress(file, machine, index));
+      return new RoomMachine(machine.text(RoomJSON.LABEL), RunJSON.runOf(name, RoomJSON.runFile(file, index), machine).onBackground(background),
+            machine.has(RoomJSON.HOST_ADDRESS));
    }
 
-   private static int hostAddress(final String file, final FlatJSONObject machine, int index) {
-      if (!machine.hasText(RoomJSON.HOST_ADDRESS) || !HostAddress.isHostAddress(machine.text(RoomJSON.HOST_ADDRESS))) {
-         throw new IllegalArgumentException("the room " + file + " says machine " + String.valueOf(index + 1) + "'s " + RoomJSON.HOST_ADDRESS + " "
-               + HostAddress.complaintAbout(machine.said(RoomJSON.HOST_ADDRESS)));
-      }
-      return HostAddress.of(machine.text(RoomJSON.HOST_ADDRESS));
+   private static String placeOfMachine(final String file, int index) {
+      return "machine " + String.valueOf(index + 1) + " of the room " + file;
    }
 
-   public static RoomPlan read(final String file, final String json) {
+   private static String runFile(final String file, int index) {
+      return JSONFileName.fileOf(JSONFileName.nameOf(file) + "-" + String.valueOf(index + 1));
+   }
+
+   private static void refuseSharedHostAddresses(final String file, final List<RoomMachine> machines) {
+      for (int index = 0; index < SharedConversions.toInt(machines.size()); index++) {
+         final RoomMachine machine = machines.get(SharedConversions.toIndex(index));
+         for (int earlier = 0; earlier < index; earlier++) {
+            if (RoomJSON.shareAHostAddress(machines.get(SharedConversions.toIndex(earlier)), machine)) {
+               throw new IllegalArgumentException(RoomJSON.placeOfMachine(file, index) + " says " + RoomJSON.HOST_ADDRESS + " \""
+                     + HostAddress.textOf(machine.run().hostAddress()) + "\", which machine " + String.valueOf(earlier + 1)
+                     + " has: each Alto on the room's cable has a host address of its own");
+            }
+         }
+      }
+   }
+
+   private static boolean shareAHostAddress(final RoomMachine one, final RoomMachine other) {
+      return one.isOnTheRoomCable() && other.isOnTheRoomCable() && one.run().hostAddress() == other.run().hostAddress();
+   }
+
+   public static Room read(final String file, final String json) {
       final FlatJSONObject room = RoomJSON.objectOf(file, json);
-      return new RoomPlan(file, room.textOr("name", JSONFileName.nameOf(file)), room.textOr("description", RoomJSON.NONE),
-            room.textOr("screenshot", RoomJSON.NONE), RoomJSON.machines(file, room), BackgroundJSON.read("the room " + file, room));
+      if (RoomJSON.isARun(room)) {
+         return new Room(RunJSON.read(file, json)).withSnapshots(NamedSnapshotsJSON.read(RunJSON.nameOf(file), room));
+      }
+      final List<RoomMachine> placed = RoomJSON.machines(file, room);
+      RoomJSON.refuseSharedHostAddresses(file, placed);
+      return new Room(room.textOr("name", JSONFileName.nameOf(file)), room.textOr("description", RoomJSON.NONE), room.textOr("help", RoomJSON.NONE),
+            room.textOr("screenshot", RoomJSON.NONE), placed, NamedSnapshotsJSON.read("the room " + file, room));
+   }
+
+   public static String nameOfMachine(final String file, final Room room, int index) {
+      return Objects.equals(room.machine(index).run().file(), file) ? RunJSON.nameOf(file) : RoomJSON.placeOfMachine(file, index);
    }
 
    public void dispose() {

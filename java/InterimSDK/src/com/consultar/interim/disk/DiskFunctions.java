@@ -1,25 +1,25 @@
 package com.consultar.interim.disk;
 
+import com.consultar.interim.cpu.AddressModifier;
 import com.consultar.interim.cpu.BusSource;
 import com.consultar.interim.cpu.MicroInstruction;
 import com.consultar.interim.cpu.Registers;
 import com.consultar.interim.cpu.SpecialFunction1;
 import com.consultar.interim.cpu.SpecialFunction2;
 import com.consultar.interim.cpu.TaskSpecificFunctions;
+import com.consultar.interim.words.Word16;
 
 public abstract class DiskFunctions implements TaskSpecificFunctions {
 
-   private static final short ALL_ONES = (short) 0177777;
-   private static final int   NONE     = 0;
-   private static final int   ONE      = 1;
+   private static final int ONE = 1;
 
    private int condition(boolean flag) {
-      return flag ? DiskFunctions.ONE : DiskFunctions.NONE;
+      return flag ? DiskFunctions.ONE : AddressModifier.NONE;
    }
 
    private int diskCondition(SpecialFunction2 f2) {
       if (f2 == DiskFunctions.INIT) {
-         return DiskFunctions.NONE;
+         return AddressModifier.NONE;
       }
       if (f2 == DiskFunctions.RWC) {
          return _controller.rwc();
@@ -39,7 +39,7 @@ public abstract class DiskFunctions implements TaskSpecificFunctions {
       if (f2 == DiskFunctions.STROBON) {
          return condition(_controller.strobon());
       }
-      return DiskFunctions.NONE;
+      return AddressModifier.NONE;
    }
 
    protected final DiskController _controller;
@@ -84,7 +84,7 @@ public abstract class DiskFunctions implements TaskSpecificFunctions {
 
    @Override
    public short busAND(final MicroInstruction instruction) {
-      return DiskFunctions.ALL_ONES;
+      return Word16.ALL_ONES;
    }
 
    @Override
@@ -110,7 +110,7 @@ public abstract class DiskFunctions implements TaskSpecificFunctions {
       else if (f1 == DiskFunctions.STROBE) {
          _controller.strobe();
       }
-      return DiskFunctions.NONE;
+      return AddressModifier.NONE;
    }
 
    @Override

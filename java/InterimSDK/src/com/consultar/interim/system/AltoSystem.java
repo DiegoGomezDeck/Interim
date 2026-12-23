@@ -1,6 +1,7 @@
 package com.consultar.interim.system;
 
 import com.consultar.interim.cpu.ConstantPROMs;
+import com.consultar.interim.cpu.ConstantROM;
 import com.consultar.interim.cpu.DispatchPROMChip;
 import com.consultar.interim.cpu.MicrocodePROMs;
 import com.consultar.interim.cpu.SystemType;
@@ -9,8 +10,6 @@ import com.consultar.interim.memory.IOArea;
 import com.consultar.interim.memory.MainMemory;
 
 public abstract class AltoSystem {
-
-   private static final int CONSTANT_PROMS = 4;
 
    public void dispose() {
    }
@@ -30,7 +29,7 @@ public abstract class AltoSystem {
    public abstract String promFolder();
 
    public final int proms() {
-      return microcodePROMs().proms() + AltoSystem.CONSTANT_PROMS;
+      return microcodePROMs().proms() + ConstantROM.PROMS;
    }
 
    public final String prom(int index) {

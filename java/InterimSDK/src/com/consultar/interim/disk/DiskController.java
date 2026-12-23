@@ -5,7 +5,6 @@ import com.consultar.interim.microcode.Task;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.timing.AltoTiming;
-import com.consultar.interim.timing.ScheduledEvents;
 import com.consultar.interim.timing.Scheduler;
 import com.consultar.interim.words.Conversions;
 import com.consultar.interim.words.Word16;
@@ -13,10 +12,9 @@ import com.consultar.interim.words.Word16Field;
 
 public class DiskController {
 
-   private static final int         WORD_BITS           = 16;
-   private static final long        STSKENA_NANOSECONDS = 2 * AltoTiming.CYCLE_NANOSECONDS;
-   private static final long        WAKEKWD_NANOSECONDS = AltoTiming.CYCLE_NANOSECONDS;
-   private static final long        WDALLOW_NANOSECONDS = 2 * AltoTiming.CYCLE_NANOSECONDS;
+   private static final long        STSKENA_NANOSECONDS = 2 * AltoTiming.NOMINAL_CYCLE_NANOSECONDS;
+   private static final long        WAKEKWD_NANOSECONDS = AltoTiming.NOMINAL_CYCLE_NANOSECONDS;
+   private static final long        WDALLOW_NANOSECONDS = 2 * AltoTiming.NOMINAL_CYCLE_NANOSECONDS;
    private static final long        SECLATE_NANOSECONDS = 86000;
    private static final long        READY_NANOSECONDS   = 2070000;
    private static final long        ADDRACK_NANOSECONDS = 35000;
@@ -34,24 +32,8 @@ public class DiskController {
          | DiskController.DATALATE & 0xFFFF);
    private static final short       ERROR_LATCHES       = (short) (DiskController.SEEKFAIL & 0xFFFF | DiskController.NOTRDY & 0xFFFF
          | DiskController.DATALATE & 0xFFFF | DiskController.CHSM & 0xFFFF);
-   private static final short       SYNC_WORD           = (short) 1;
-   private static final short       BUS_8_TO_13         = (short) 0374;
-   private static final short       A36_A37             = (short) 0377;
-   private static final short       RECNO_0             = (short) 01;
-   private static final short       RECNO_1             = (short) 02;
-   private static final int         READ_ACTION         = 0;
-   private static final int         CHECK_ACTION        = 1;
-   private static final int         RWC_READ            = 0;
-   private static final int         RWC_CHECK           = 2;
-   private static final int         RWC_WRITE           = 3;
-   private static final int         RECORD_SHIFT        = 2;
-   private static final int         RECORDS             = 3;
-   private static final int         NEXT_08             = 2;
-   private static final int         NEXT_09             = 1;
    private static final Word16Field A_14                = new Word16Field(1, 1);
    private static final Word16Field A_15                = new Word16Field(0, 1);
-   private static final Word16Field C_8_TO_9            = new Word16Field(6, 2);
-   private static final Word16Field C_14                = new Word16Field(1, 1);
    private static final Word16Field XFEROFF             = new Word16Field(14, 1);
    private static final Word16Field WDINHIB             = new Word16Field(13, 1);
    private static final Word16Field WFFO                = new Word16Field(11, 1);
@@ -89,9 +71,7 @@ public class DiskController {
    private boolean               _syncWordWritten;
    private short                 _inputData;
    private short                 _kdata;
-   private short                 _kadr;
-   private int                   _record;
-   private boolean               _dataTransfer;
+   private KADR                  _kadr;
    private boolean               _strobon;
    private boolean               _restore;
 
@@ -117,7 +97,7 @@ public class DiskController {
    private void triggerReadyOneShot() {
       _readyOneShot = !_selectedDrive.isLoaded();
       if (_readyOneShot) {
-         _scheduler.reschedule(_readyOneShotEnd, AltoTiming.clockTime(DiskController.READY_NANOSECONDS));
+         _scheduler.reschedule(_readyOneShotEnd, AltoTiming.schedulerNanoseconds(DiskController.READY_NANOSECONDS));
       }
    }
 
@@ -141,7 +121,7 @@ public class DiskController {
    private void startWordTimes(long sinceSectorPulse, long skew) {
       _sectorWordTime = Conversions.lowIntOf(sinceSectorPulse / wordNanoseconds());
       _wordTimesLeft  = Conversions.lowIntOf((_selectedDrive.model().sectorNanoseconds() - sinceSectorPulse) / wordNanoseconds());
-      _scheduler.reschedule(_wordTime, AltoTiming.clockTime(wordNanoseconds()) - skew);
+      _scheduler.reschedule(_wordTime, AltoTiming.schedulerNanoseconds(wordNanoseconds()) - skew);
    }
 
    private void spinDisk() {
@@ -164,17 +144,17 @@ public class DiskController {
    private void transferWord() {
       final short word = _selectedDrive.read(_sectorWordTime);
       if (!_seclate && isBitCounting()) {
-         if (!_xferoff && isWrite()) {
+         if (!_xferoff && _kadr.isWrite()) {
             writeWord();
          }
          else if (!_xferoff) {
             _inputData = word;
          }
       }
-      if (!isWrite() && !_wffo && (word & 0xFFFF) == (DiskController.SYNC_WORD & 0xFFFF)) {
+      if (!_kadr.isWrite() && !_wffo && (word & 0xFFFF) == (DiabloDrive.SYNC_WORD & 0xFFFF)) {
          _bitCounterEnabled = true;
       }
-      else if (isWrite() && _wffo && (_kdata & 0xFFFF) == (DiskController.SYNC_WORD & 0xFFFF) && !_syncWordWritten) {
+      else if (_kadr.isWrite() && _wffo && (_kdata & 0xFFFF) == (DiabloDrive.SYNC_WORD & 0xFFFF) && !_syncWordWritten) {
          startRecordWrite();
       }
    }
@@ -191,8 +171,8 @@ public class DiskController {
 
    private void startRecordWrite() {
       _syncWordWritten = true;
-      if (_record < DiskController.RECORDS) {
-         _selectedDrive.startRecord(DiskRecord.forValue(_record), outgoingWordTime());
+      if (_kadr.hasRecord()) {
+         _selectedDrive.startRecord(_kadr.record(), outgoingWordTime());
       }
    }
 
@@ -206,10 +186,6 @@ public class DiskController {
 
    private boolean wdtskena() {
       return !_wdinhib && _wakeups.hasWakeup(Task.KWD);
-   }
-
-   private boolean isWrite() {
-      return rwc() == DiskController.RWC_WRITE;
    }
 
    private boolean isBitCounting() {
@@ -231,13 +207,13 @@ public class DiskController {
          return;
       }
       _scheduler.schedule(seekEndOf(_selectedDrive),
-                          AltoTiming.clockTime(DiabloDrive.seekNanoseconds(Math.abs(cylinder - _selectedDrive.cylinder()))));
+                          AltoTiming.schedulerNanoseconds(DiabloDrive.seekNanoseconds(Math.abs(cylinder - _selectedDrive.cylinder()))));
       _selectedDrive.startSeek(cylinder);
    }
 
    private void holdStrobon(long nanoseconds) {
       _strobon = true;
-      _scheduler.reschedule(_strobonTime, AltoTiming.clockTime(nanoseconds));
+      _scheduler.reschedule(_strobonTime, AltoTiming.schedulerNanoseconds(nanoseconds));
    }
 
    private DiabloDrive drive(DiskUnit unit) {
@@ -257,7 +233,7 @@ public class DiskController {
    }
 
    private long carryNanoseconds() {
-      return wordNanoseconds() - wordNanoseconds() / DiskController.WORD_BITS;
+      return wordNanoseconds() - wordNanoseconds() / Word16.BITS;
    }
 
    public DiskController(Scheduler scheduler, PriorityEncoder wakeups) {
@@ -293,9 +269,7 @@ public class DiskController {
       _syncWordWritten   = false;
       _inputData         = (short) 0;
       _kdata             = (short) 0;
-      _kadr              = (short) 0;
-      _record            = 0;
-      _dataTransfer      = false;
+      _kadr              = new KADR();
       _strobon           = false;
       _restore           = false;
    }
@@ -308,17 +282,17 @@ public class DiskController {
       changed.loadPack(pack);
    }
 
-   public final void addEventsTo(ScheduledEvents events) {
-      events.add(_sectorPulse);
-      events.add(_wordTime);
-      events.add(_carry);
-      events.add(_seclateTime);
-      events.add(_readyOneShotEnd);
-      events.add(_drive0SeekEnd);
-      events.add(_drive1SeekEnd);
-      events.add(_strobonTime);
-      events.add(_stskenaTime);
-      events.add(_wakekwdtTime);
+   public final void registerEvents() {
+      _scheduler.add("disk sector pulse", _sectorPulse);
+      _scheduler.add("disk word time", _wordTime);
+      _scheduler.add("disk carry", _carry);
+      _scheduler.add("disk SECLATE", _seclateTime);
+      _scheduler.add("disk ready one-shot", _readyOneShotEnd);
+      _scheduler.add("disk drive 0 seek end", _drive0SeekEnd);
+      _scheduler.add("disk drive 1 seek end", _drive1SeekEnd);
+      _scheduler.add("disk STROBON", _strobonTime);
+      _scheduler.add("disk STSKENA", _stskenaTime);
+      _scheduler.add("disk WAKEKWDT'", _wakekwdtTime);
    }
 
    public final void reset() {
@@ -351,10 +325,8 @@ public class DiskController {
    }
 
    public final void loadKADR(short bus) {
-      _kadr            = Word16.fromInt(bus & 0xFFFF & (DiskController.BUS_8_TO_13 & 0xFFFF));
-      _record          = 0;
+      _kadr.load(bus);
       _syncWordWritten = false;
-      _dataTransfer    = !DiskController.C_14.isSetIn(bus);
       _selectedDrive   = drive(DiskController.A_14.isSetIn(_kdata) ? DiskUnit.DP1 : DiskUnit.DP0);
       _selectedDrive.selectHead(DiskAddress.fromRDA(_kdata).head());
       _restore = DiskController.A_15.isSetIn(_kdata);
@@ -399,8 +371,8 @@ public class DiskController {
    }
 
    public final void stopKSYSCLK() {
-      _scheduler.postpone(_stskenaTime, AltoTiming.CYCLE_NANOSECONDS);
-      _scheduler.postpone(_wakekwdtTime, AltoTiming.CYCLE_NANOSECONDS);
+      _scheduler.postpone(_stskenaTime, AltoTiming.NOMINAL_CYCLE_NANOSECONDS);
+      _scheduler.postpone(_wakekwdtTime, AltoTiming.NOMINAL_CYCLE_NANOSECONDS);
    }
 
    public final void blockKWD() {
@@ -411,28 +383,19 @@ public class DiskController {
    }
 
    public final boolean xfrdat() {
-      return _dataTransfer;
+      return _kadr.xfrdat();
    }
 
    public final int rwc() {
-      final int action = DiskController.C_8_TO_9.extractFrom(_kadr);
-      if (action == DiskController.READ_ACTION) {
-         return DiskController.RWC_READ;
-      }
-      return action == DiskController.CHECK_ACTION ? DiskController.RWC_CHECK : DiskController.RWC_WRITE;
+      return _kadr.rwc();
    }
 
    public final int recno() {
-      return ((_kadr & 0xFFFF & (DiskController.RECNO_0 & 0xFFFF)) != 0 ? DiskController.NEXT_08 : 0)
-            | ((_kadr & 0xFFFF & (DiskController.RECNO_1 & 0xFFFF)) != 0 ? DiskController.NEXT_09 : 0);
+      return _kadr.recno();
    }
 
    public final void increcno() {
-      final short recno1 = (short) ((_kadr & 0xFFFF & (DiskController.RECNO_0 & 0xFFFF)) != 0 ? DiskController.RECNO_1 & 0xFFFF : 0);
-      final short recno0 = (short) ((_kadr & 0xFFFF & (DiskController.RECNO_1 & 0xFFFF)) != 0 ? 0 : DiskController.RECNO_0 & 0xFFFF);
-      _kadr = Word16.fromInt((Word16.shiftLeft(_kadr, DiskController.RECORD_SHIFT) & 0xFFFF & (DiskController.A36_A37 & 0xFFFF)) | recno1 & 0xFFFF
-            | recno0 & 0xFFFF);
-      _record++;
+      _kadr.increcno();
       _syncWordWritten = false;
    }
 
@@ -458,11 +421,11 @@ public class DiskController {
 
    public final void sectorPulse(long skew) {
       nextSector();
-      _scheduler.schedule(_sectorPulse, AltoTiming.clockTime(_selectedDrive.model().sectorNanoseconds()) - skew);
+      _scheduler.schedule(_sectorPulse, AltoTiming.schedulerNanoseconds(_selectedDrive.model().sectorNanoseconds()) - skew);
       if (_selectedDrive.isLoaded()) {
          _scheduler.reschedule(_stskenaTime, DiskController.STSKENA_NANOSECONDS);
          _seclate = false;
-         _scheduler.schedule(_seclateTime, AltoTiming.clockTime(DiskController.SECLATE_NANOSECONDS) - skew);
+         _scheduler.schedule(_seclateTime, AltoTiming.schedulerNanoseconds(DiskController.SECLATE_NANOSECONDS) - skew);
          return;
       }
       startWordTimes(0, skew);
@@ -473,8 +436,8 @@ public class DiskController {
       _sectorWordTime++;
       _wordTimesLeft--;
       if (_wordTimesLeft > 0) {
-         _scheduler.schedule(_wordTime, AltoTiming.clockTime(wordNanoseconds()) - skew);
-         _scheduler.schedule(_carry, AltoTiming.clockTime(carryNanoseconds()) - skew);
+         _scheduler.schedule(_wordTime, AltoTiming.schedulerNanoseconds(wordNanoseconds()) - skew);
+         _scheduler.schedule(_carry, AltoTiming.schedulerNanoseconds(carryNanoseconds()) - skew);
       }
    }
 
@@ -514,59 +477,63 @@ public class DiskController {
    }
 
    public final void saveTo(SnapshotWriter writer) {
+      writer.openSection("drive 0");
       _drive0.saveTo(writer);
+      writer.closeSection();
+      writer.openSection("drive 1");
       _drive1.saveTo(writer);
-      writer.writeBool(_selectedDrive == _drive1);
-      writer.writeInt(_sector);
-      writer.writeInt(_sectorWordTime);
-      writer.writeInt(_wordTimesLeft);
-      writer.writeWord(_kstat);
-      writer.writeBool(_seclate);
-      writer.writeBool(_readyOneShot);
-      writer.writeBool(_xferoff);
-      writer.writeBool(_wdinhib);
-      writer.writeBool(_wffo);
-      writer.writeBool(_sendadr);
-      writer.writeBool(_bitCounterEnabled);
-      writer.writeBool(_wdinit);
-      writer.writeBool(_wddone);
-      writer.writeBool(_kdataLoaded);
-      writer.writeBool(_syncWordWritten);
-      writer.writeWord(_inputData);
-      writer.writeWord(_kdata);
-      writer.writeWord(_kadr);
-      writer.writeInt(_record);
-      writer.writeBool(_dataTransfer);
-      writer.writeBool(_strobon);
-      writer.writeBool(_restore);
+      writer.closeSection();
+      writer.writeBool("selectsDrive1", _selectedDrive == _drive1);
+      writer.writeInt("sector", _sector);
+      writer.writeInt("sectorWordTime", _sectorWordTime);
+      writer.writeInt("wordTimesLeft", _wordTimesLeft);
+      writer.writeWord("KSTAT", _kstat);
+      writer.writeBool("SECLATE", _seclate);
+      writer.writeBool("readyOneShot", _readyOneShot);
+      writer.writeBool("XFEROFF", _xferoff);
+      writer.writeBool("WDINHIB", _wdinhib);
+      writer.writeBool("WFFO", _wffo);
+      writer.writeBool("SENDADR", _sendadr);
+      writer.writeBool("bitCounterEnabled", _bitCounterEnabled);
+      writer.writeBool("WDINIT", _wdinit);
+      writer.writeBool("WDDONE", _wddone);
+      writer.writeBool("kdataLoaded", _kdataLoaded);
+      writer.writeBool("syncWordWritten", _syncWordWritten);
+      writer.writeWord("inputData", _inputData);
+      writer.writeWord("KDATA", _kdata);
+      _kadr.saveTo(writer);
+      writer.writeBool("STROBON", _strobon);
+      writer.writeBool("restore", _restore);
    }
 
    public final void restoreFrom(SnapshotReader reader) {
+      reader.openSection("drive 0");
       _drive0.restoreFrom(reader);
+      reader.closeSection();
+      reader.openSection("drive 1");
       _drive1.restoreFrom(reader);
-      _selectedDrive     = reader.readBool() ? _drive1 : _drive0;
-      _sector            = reader.readInt();
-      _sectorWordTime    = reader.readInt();
-      _wordTimesLeft     = reader.readInt();
-      _kstat             = reader.readWord();
-      _seclate           = reader.readBool();
-      _readyOneShot      = reader.readBool();
-      _xferoff           = reader.readBool();
-      _wdinhib           = reader.readBool();
-      _wffo              = reader.readBool();
-      _sendadr           = reader.readBool();
-      _bitCounterEnabled = reader.readBool();
-      _wdinit            = reader.readBool();
-      _wddone            = reader.readBool();
-      _kdataLoaded       = reader.readBool();
-      _syncWordWritten   = reader.readBool();
-      _inputData         = reader.readWord();
-      _kdata             = reader.readWord();
-      _kadr              = reader.readWord();
-      _record            = reader.readInt();
-      _dataTransfer      = reader.readBool();
-      _strobon           = reader.readBool();
-      _restore           = reader.readBool();
+      reader.closeSection();
+      _selectedDrive     = reader.readBool("selectsDrive1", _selectedDrive == _drive1) ? _drive1 : _drive0;
+      _sector            = reader.readInt("sector", _sector);
+      _sectorWordTime    = reader.readInt("sectorWordTime", _sectorWordTime);
+      _wordTimesLeft     = reader.readInt("wordTimesLeft", _wordTimesLeft);
+      _kstat             = reader.readWord("KSTAT", _kstat);
+      _seclate           = reader.readBool("SECLATE", _seclate);
+      _readyOneShot      = reader.readBool("readyOneShot", _readyOneShot);
+      _xferoff           = reader.readBool("XFEROFF", _xferoff);
+      _wdinhib           = reader.readBool("WDINHIB", _wdinhib);
+      _wffo              = reader.readBool("WFFO", _wffo);
+      _sendadr           = reader.readBool("SENDADR", _sendadr);
+      _bitCounterEnabled = reader.readBool("bitCounterEnabled", _bitCounterEnabled);
+      _wdinit            = reader.readBool("WDINIT", _wdinit);
+      _wddone            = reader.readBool("WDDONE", _wddone);
+      _kdataLoaded       = reader.readBool("kdataLoaded", _kdataLoaded);
+      _syncWordWritten   = reader.readBool("syncWordWritten", _syncWordWritten);
+      _inputData         = reader.readWord("inputData", _inputData);
+      _kdata             = reader.readWord("KDATA", _kdata);
+      _kadr.restoreFrom(reader);
+      _strobon = reader.readBool("STROBON", _strobon);
+      _restore = reader.readBool("restore", _restore);
    }
 
    public void dispose() {

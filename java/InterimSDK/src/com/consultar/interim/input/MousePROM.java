@@ -2,9 +2,9 @@ package com.consultar.interim.input;
 
 public class MousePROM {
 
-   private static final int PHASES    = 4;
-   private static final int Y_A_LINES = 0;
-   private static final int X_A_LINES = 4;
+   public static final int  PHASES    = 4;
+   public static final int  Y_A_LINES = 0;
+   public static final int  X_A_LINES = 4;
    private static final int Y_MINUS   = 1;
    private static final int Y_PLUS    = 2;
    private static final int X_MINUS   = 3;
@@ -35,6 +35,12 @@ public class MousePROM {
          return minus;
       }
       return move > 0 ? plus : 0;
+   }
+
+   public static int linesOf(int phase, int firstA) {
+      final int line1 = phase == 1 || phase == 2 ? 1 : 0;
+      final int line2 = phase >= 2 ? 1 : 0;
+      return (line1 << firstA) | (line2 << (firstA + 2));
    }
 
    public static int read(int address) {

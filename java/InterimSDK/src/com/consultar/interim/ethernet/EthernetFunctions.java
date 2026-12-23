@@ -1,25 +1,23 @@
 package com.consultar.interim.ethernet;
 
+import com.consultar.interim.cpu.AddressModifier;
 import com.consultar.interim.cpu.BusSource;
 import com.consultar.interim.cpu.MicroInstruction;
 import com.consultar.interim.cpu.Registers;
 import com.consultar.interim.cpu.SpecialFunction1;
 import com.consultar.interim.cpu.SpecialFunction2;
 import com.consultar.interim.cpu.TaskSpecificFunctions;
+import com.consultar.interim.words.Word16;
 
 public class EthernetFunctions implements TaskSpecificFunctions {
 
-   private static final short ALL_ONES    = (short) 0177777;
-   private static final int   NONE        = 0;
-   private static final int   NEXT_7      = 4;
-   private static final int   NEXT_6      = 010;
-   private static final int   IOCMD_SHIFT = 2;
+   private static final int IOCMD_SHIFT = 2;
 
    private final EthernetController _controller;
 
    private int ebfct() {
-      return (_controller.post() ? EthernetFunctions.NEXT_7 : EthernetFunctions.NONE)
-            | (_controller.collision() ? EthernetFunctions.NEXT_6 : EthernetFunctions.NONE);
+      return (_controller.post() ? AddressModifier.NEXT_7 : AddressModifier.NONE)
+            | (_controller.collision() ? AddressModifier.NEXT_6 : AddressModifier.NONE);
    }
 
    public static final BusSource        EIDFCT = BusSource.TASK_SPECIFIC_4;
@@ -61,7 +59,7 @@ public class EthernetFunctions implements TaskSpecificFunctions {
       if (instruction.f1() == EthernetFunctions.EPFCT) {
          return _controller.status();
       }
-      return EthernetFunctions.ALL_ONES;
+      return Word16.ALL_ONES;
    }
 
    @Override
@@ -72,7 +70,7 @@ public class EthernetFunctions implements TaskSpecificFunctions {
       else if (f1 == EthernetFunctions.EWFCT) {
          _controller.enableCountdownWakeup();
       }
-      return EthernetFunctions.NONE;
+      return AddressModifier.NONE;
    }
 
    @Override
@@ -94,12 +92,12 @@ public class EthernetFunctions implements TaskSpecificFunctions {
          return ebfct();
       }
       else if (f2 == EthernetFunctions.ECBFCT) {
-         return _controller.fifoEmpty() ? EthernetFunctions.NONE : EthernetFunctions.NEXT_7;
+         return _controller.fifoEmpty() ? AddressModifier.NONE : AddressModifier.NEXT_7;
       }
       else if (f2 == EthernetFunctions.EISFCT) {
          _controller.startInput();
       }
-      return EthernetFunctions.NONE;
+      return AddressModifier.NONE;
    }
 
    @Override

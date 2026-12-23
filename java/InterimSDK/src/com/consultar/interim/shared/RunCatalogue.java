@@ -33,14 +33,6 @@ public class RunCatalogue {
       }
    }
 
-   private int indexOfFile(final String file) {
-      int index = 0;
-      while (index < size() && !Objects.equals(run(index).file(), file)) {
-         index++;
-      }
-      return index;
-   }
-
    public RunCatalogue(RunFolder folder) {
       _runs     = new ArrayList<>();
       _problems = new ArrayList<>();
@@ -72,14 +64,6 @@ public class RunCatalogue {
 
    public final Run run(int index) {
       return _runs.get(SharedConversions.toIndex(index));
-   }
-
-   public final boolean hasFile(final String file) {
-      return indexOfFile(file) < size();
-   }
-
-   public final Run runOfFile(final String file) {
-      return run(indexOfFile(file));
    }
 
    public final List<String> problems() {

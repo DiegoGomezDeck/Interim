@@ -17,7 +17,6 @@ public class FlatJSONObject {
    private static final char   FIRST_PRINTABLE              = ' ';
 
    private final String                          _json;
-   private final boolean                         _element;
    private int                                   _at;
    private HashMap<String, String>               _texts;
    private HashMap<String, Boolean>              _nulls;
@@ -26,7 +25,6 @@ public class FlatJSONObject {
 
    private FlatJSONObject(final String json, int at) {
       _json     = json;
-      _element  = true;
       _at       = at;
       _texts    = new HashMap<>();
       _nulls    = new HashMap<>();
@@ -90,9 +88,6 @@ public class FlatJSONObject {
       else if (isAtWord(FlatJSONObject.FALSE_WORD)) {
          skip(FlatJSONObject.FALSE_WORD);
          _booleans.put(key, false);
-      }
-      else if (_element) {
-         refuse("expected a string, true, false or null");
       }
       else if (isAt('[')) {
          readList(key);
@@ -295,7 +290,6 @@ public class FlatJSONObject {
 
    public FlatJSONObject(final String json) {
       _json     = json;
-      _element  = false;
       _at       = 0;
       _texts    = new HashMap<>();
       _nulls    = new HashMap<>();

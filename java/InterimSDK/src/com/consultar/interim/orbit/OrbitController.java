@@ -5,30 +5,33 @@ import com.consultar.interim.cpu.SIOBoard;
 import com.consultar.interim.microcode.Task;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
-import com.consultar.interim.timing.ScheduledEvents;
 import com.consultar.interim.timing.Scheduler;
 import com.consultar.interim.words.Word16;
+import com.consultar.interim.words.Word16Field;
 
 public class OrbitController implements SIOBoard {
 
-   private static final int  BEHIND              = 020;
-   private static final int  STABLE_ROS          = 040;
-   private static final int  INCON               = 0100;
-   private static final int  RESET               = 1;
-   private static final int  CLRFRESH            = 2;
-   private static final int  WHICH               = 4;
-   private static final int  SET_GOAWAY          = 010;
-   private static final int  CLR_BEHIND          = 020;
-   private static final int  SLOTTAKE            = 0100;
-   private static final int  ESS                 = 0200;
-   private static final int  AUX_SHIFT           = 8;
-   private static final int  STATUS_ADDRESSES    = 077;
-   private static final int  PRINTERS            = 4;
-   private static final int  SOFTWARE_BOOT       = 0100000;
-   private static final int  XY_X_SHIFT          = 12;
-   private static final int  TWELVE_BITS         = 07777;
-   private static final int  DBC_SHIFT           = 12;
-   private static final long REFRESH_NANOSECONDS = 2000000;
+   private static final int         BEHIND              = 020;
+   private static final int         STABLE_ROS          = 040;
+   private static final int         INCON               = 0100;
+   private static final int         RESET               = 1;
+   private static final int         CLRFRESH            = 2;
+   private static final int         WHICH               = 4;
+   private static final int         SET_GOAWAY          = 010;
+   private static final int         CLR_BEHIND          = 020;
+   private static final int         SLOTTAKE            = 0100;
+   private static final int         ESS                 = 0200;
+   private static final int         AUX_SHIFT           = 8;
+   private static final int         STATUS_ADDRESSES    = 077;
+   private static final int         PRINTERS            = 4;
+   private static final int         SOFTWARE_BOOT       = 0100000;
+   private static final int         DBC_SHIFT           = 12;
+   private static final long        REFRESH_NANOSECONDS = 2000000;
+   private static final Word16Field X                   = new Word16Field(12, 4);
+   private static final Word16Field Y                   = new Word16Field(0, 12);
+   private static final Word16Field MINUS_HEIGHT        = new Word16Field(0, 12);
+   private static final Word16Field DBC                 = new Word16Field(12, 4);
+   private static final Word16Field WIDTH               = new Word16Field(0, 12);
 
    private final Scheduler       _scheduler;
    private final PriorityEncoder _wakeups;
@@ -57,10 +60,14 @@ public class OrbitController implements SIOBoard {
    private int                   _height;
    private int                   _dbc;
    private int                   _width;
-   private boolean               _firstFontWord;
    private int                   _characterX;
    private int                   _characterY;
    private int                   _bitsMerged;
+
+   private void connectEvents() {
+      _refreshTimer.connect(this);
+      _eip.connect(this);
+   }
 
    private void resetOrbit() {
       _iacs       = false;
@@ -110,7 +117,11 @@ public class OrbitController implements SIOBoard {
    }
 
    private boolean inkBit(int x, int y) {
-      return (((_ink[x] & 0xFFFF) >> (BandBuffer.WORD_BITS - 1 - y % BandBuffer.WORD_BITS)) & 1) != 0;
+      return (((_ink[x] & 0xFFFF) >> (Word16.BITS - 1 - y % Word16.BITS)) & 1) != 0;
+   }
+
+   private int fontBit() {
+      return _dbc + _bitsMerged;
    }
 
    private void updateWakeup() {
@@ -154,7 +165,6 @@ public class OrbitController implements SIOBoard {
       _height        = 0;
       _dbc           = 0;
       _width         = 0;
-      _firstFontWord = false;
       _characterX    = 0;
       _characterY    = 0;
       _bitsMerged    = 0;
@@ -164,7 +174,7 @@ public class OrbitController implements SIOBoard {
    }
 
    public final void reset() {
-      _refreshTimer.connect(this);
+      connectEvents();
       _scheduler.schedule(_refreshTimer, OrbitController.REFRESH_NANOSECONDS);
    }
 
@@ -231,27 +241,25 @@ public class OrbitController implements SIOBoard {
    }
 
    public final void xy(short word) {
-      _x = (word & 0xFFFF) >> OrbitController.XY_X_SHIFT;
-      _y = word & 0xFFFF & OrbitController.TWELVE_BITS;
+      _x = OrbitController.X.extractFrom(word);
+      _y = OrbitController.Y.extractFrom(word);
    }
 
    public final void height(short word) {
-      _height = BandBuffer.SCANLINE_BITS - (word & 0xFFFF & OrbitController.TWELVE_BITS);
+      _height = BandBuffer.SCANLINE_BITS - OrbitController.MINUS_HEIGHT.extractFrom(word);
    }
 
    public final void dbcWidthSet(short word) {
-      _dbc           = (word & 0xFFFF) >> OrbitController.DBC_SHIFT;
-      _width         = word & 0xFFFF & OrbitController.TWELVE_BITS;
-      _iacs          = true;
-      _firstFontWord = true;
-      _characterX    = _x;
-      _characterY    = _y;
-      _bitsMerged    = 0;
+      _dbc        = OrbitController.DBC.extractFrom(word);
+      _width      = OrbitController.WIDTH.extractFrom(word);
+      _iacs       = true;
+      _characterX = _x;
+      _characterY = _y;
+      _bitsMerged = 0;
    }
 
    public final void fontData(short word) {
-      int bit = BandBuffer.WORD_BITS - 1 - (_firstFontWord ? _dbc : 0);
-      _firstFontWord = false;
+      int bit = Word16.BITS - 1 - fontBit() % Word16.BITS;
       while (_iacs && bit >= 0) {
          merge((((word & 0xFFFF) >> bit) & 1) != 0);
          bit--;
@@ -263,11 +271,11 @@ public class OrbitController implements SIOBoard {
    }
 
    public final short deltaWC() {
-      return Word16.fromInt((_dbc + _bitsMerged) / BandBuffer.WORD_BITS);
+      return Word16.fromInt(fontBit() / Word16.BITS);
    }
 
    public final short dbcWidthRead() {
-      return Word16.fromInt(((_dbc + _bitsMerged) % BandBuffer.WORD_BITS) << OrbitController.DBC_SHIFT | (_width & OrbitController.TWELVE_BITS));
+      return Word16.fromInt((fontBit() % Word16.BITS) << OrbitController.DBC_SHIFT | OrbitController.WIDTH.extractFrom(Word16.fromInt(_width)));
    }
 
    public final boolean iacs() {
@@ -275,7 +283,6 @@ public class OrbitController implements SIOBoard {
    }
 
    public final EIPInterface eip() {
-      _eip.connect(this);
       return _eip;
    }
 
@@ -305,69 +312,79 @@ public class OrbitController implements SIOBoard {
       _ros = ros;
    }
 
-   public final void addEventsTo(ScheduledEvents events) {
-      events.add(_refreshTimer);
+   public final void registerEvents() {
+      _scheduler.add("Orbit refresh timer", _refreshTimer);
    }
 
    public final void saveTo(SnapshotWriter writer) {
-      writer.writeBool(_run);
-      writer.writeBool(_refresh);
-      writer.writeBool(_iacs);
-      writer.writeBool(_goAway);
-      writer.writeBool(_slotTake);
-      writer.writeInt(_statusAddress);
-      writer.writeInt(_fa);
+      writer.writeBool("RUN", _run);
+      writer.writeBool("REFRESH", _refresh);
+      writer.writeBool("IACS", _iacs);
+      writer.writeBool("GOAWAY", _goAway);
+      writer.writeBool("SLOTTAKE", _slotTake);
+      writer.writeInt("statusAddress", _statusAddress);
+      writer.writeInt("FA", _fa);
+      writer.openSection("band buffer A");
       _bufferA.saveTo(writer);
+      writer.closeSection();
+      writer.openSection("band buffer B");
       _bufferB.saveTo(writer);
-      writer.writeBool(_image == _bufferB);
-      writer.writeBool(_incon);
-      writer.writeBool(_behind);
-      writer.writeInt(_outputX);
-      writer.writeInt(_outputWord);
-      writer.writeWord(_rob);
+      writer.closeSection();
+      writer.writeBool("imagesInBufferB", _image == _bufferB);
+      writer.writeBool("INCON", _incon);
+      writer.writeBool("BEHIND", _behind);
+      writer.writeInt("outputX", _outputX);
+      writer.writeInt("outputWord", _outputWord);
+      writer.writeWord("ROB", _rob);
+      writer.openBlock("INK");
       for (int x = 0; x < BandBuffer.SCANLINES; x++) {
-         writer.writeWord(_ink[x]);
+         writer.appendWord(_ink[x]);
       }
-      writer.writeInt(_x);
-      writer.writeInt(_y);
-      writer.writeInt(_height);
-      writer.writeInt(_dbc);
-      writer.writeInt(_width);
-      writer.writeBool(_firstFontWord);
-      writer.writeInt(_characterX);
-      writer.writeInt(_characterY);
-      writer.writeInt(_bitsMerged);
+      writer.closeBlock();
+      writer.writeInt("x", _x);
+      writer.writeInt("y", _y);
+      writer.writeInt("height", _height);
+      writer.writeInt("DBC", _dbc);
+      writer.writeInt("width", _width);
+      writer.writeInt("characterX", _characterX);
+      writer.writeInt("characterY", _characterY);
+      writer.writeInt("bitsMerged", _bitsMerged);
    }
 
    public final void restoreFrom(SnapshotReader reader) {
-      _run           = reader.readBool();
-      _refresh       = reader.readBool();
-      _iacs          = reader.readBool();
-      _goAway        = reader.readBool();
-      _slotTake      = reader.readBool();
-      _statusAddress = reader.readInt();
-      _fa            = reader.readInt();
+      _run           = reader.readBool("RUN", _run);
+      _refresh       = reader.readBool("REFRESH", _refresh);
+      _iacs          = reader.readBool("IACS", _iacs);
+      _goAway        = reader.readBool("GOAWAY", _goAway);
+      _slotTake      = reader.readBool("SLOTTAKE", _slotTake);
+      _statusAddress = reader.readInt("statusAddress", _statusAddress);
+      _fa            = reader.readInt("FA", _fa);
+      reader.openSection("band buffer A");
       _bufferA.restoreFrom(reader);
+      reader.closeSection();
+      reader.openSection("band buffer B");
       _bufferB.restoreFrom(reader);
-      restoreBuffers(reader.readBool());
-      _incon      = reader.readBool();
-      _behind     = reader.readBool();
-      _outputX    = reader.readInt();
-      _outputWord = reader.readInt();
-      _rob        = reader.readWord();
+      reader.closeSection();
+      restoreBuffers(reader.readBool("imagesInBufferB", _image == _bufferB));
+      _incon      = reader.readBool("INCON", _incon);
+      _behind     = reader.readBool("BEHIND", _behind);
+      _outputX    = reader.readInt("outputX", _outputX);
+      _outputWord = reader.readInt("outputWord", _outputWord);
+      _rob        = reader.readWord("ROB", _rob);
+      reader.openBlock("INK", BandBuffer.SCANLINES);
       for (int x = 0; x < BandBuffer.SCANLINES; x++) {
-         _ink[x] = reader.readWord();
+         _ink[x] = reader.nextWord(_ink[x]);
       }
-      _x             = reader.readInt();
-      _y             = reader.readInt();
-      _height        = reader.readInt();
-      _dbc           = reader.readInt();
-      _width         = reader.readInt();
-      _firstFontWord = reader.readBool();
-      _characterX    = reader.readInt();
-      _characterY    = reader.readInt();
-      _bitsMerged    = reader.readInt();
-      _refreshTimer.connect(this);
+      reader.closeBlock();
+      _x          = reader.readInt("x", _x);
+      _y          = reader.readInt("y", _y);
+      _height     = reader.readInt("height", _height);
+      _dbc        = reader.readInt("DBC", _dbc);
+      _width      = reader.readInt("width", _width);
+      _characterX = reader.readInt("characterX", _characterX);
+      _characterY = reader.readInt("characterY", _characterY);
+      _bitsMerged = reader.readInt("bitsMerged", _bitsMerged);
+      connectEvents();
    }
 
    public void dispose() {

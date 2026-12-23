@@ -1,7 +1,7 @@
 package com.consultar.interim.activity;
 
-import com.consultar.interim.cpu.PriorityEncoder;
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.microcode.Tasks;
 
 public class TaskActivity {
 
@@ -17,7 +17,7 @@ public class TaskActivity {
 
    public final int countedCycles() {
       int counted = 0;
-      for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
+      for (int task = 0; task < Tasks.COUNT; task++) {
          counted += _cycles[task];
       }
       return counted;
@@ -28,7 +28,7 @@ public class TaskActivity {
    }
 
    public final void clear() {
-      for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
+      for (int task = 0; task < Tasks.COUNT; task++) {
          _cycles[task] = 0;
       }
    }

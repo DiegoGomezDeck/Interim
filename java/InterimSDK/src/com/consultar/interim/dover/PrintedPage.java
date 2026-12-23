@@ -1,12 +1,13 @@
 package com.consultar.interim.dover;
 
+import com.consultar.interim.orbit.BandBuffer;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
 
 public class PrintedPage {
 
    public static final int  SCANLINES      = 3500;
-   public static final int  SCANLINE_WORDS = 256;
+   public static final int  SCANLINE_WORDS = BandBuffer.SCANLINE_WORDS;
    private static final int WORDS          = PrintedPage.SCANLINES * PrintedPage.SCANLINE_WORDS;
 
    private short[] _words = new short[896000];
@@ -28,7 +29,9 @@ public class PrintedPage {
    }
 
    public final void setWord(int scanLine, int word, short value) {
-      _words[scanLine * PrintedPage.SCANLINE_WORDS + word] = value;
+      if (scanLine < PrintedPage.SCANLINES) {
+         _words[scanLine * PrintedPage.SCANLINE_WORDS + word] = value;
+      }
    }
 
    public final int bitsPerInch() {
@@ -40,17 +43,21 @@ public class PrintedPage {
    }
 
    public final void saveTo(SnapshotWriter writer) {
+      writer.openBlock("words");
       for (int index = 0; index < PrintedPage.WORDS; index++) {
-         writer.writeWord(_words[index]);
+         writer.appendWord(_words[index]);
       }
-      writer.writeInt(_bitsPerInch);
+      writer.closeBlock();
+      writer.writeInt("bitsPerInch", _bitsPerInch);
    }
 
    public final void restoreFrom(SnapshotReader reader) {
+      reader.openBlock("words", PrintedPage.WORDS);
       for (int index = 0; index < PrintedPage.WORDS; index++) {
-         _words[index] = reader.readWord();
+         _words[index] = reader.nextWord(_words[index]);
       }
-      _bitsPerInch = reader.readInt();
+      reader.closeBlock();
+      _bitsPerInch = reader.readInt("bitsPerInch", _bitsPerInch);
    }
 
    public void dispose() {

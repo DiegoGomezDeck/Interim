@@ -2,18 +2,14 @@ package com.consultar.interim.input;
 
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
-import com.consultar.interim.timing.AltoTiming;
 
 public class InputPacer {
 
-   private static final long HOLD_FIELDS              = 2;
-   private static final long MOUSE_BUTTON_HOLD_FIELDS = 6;
-   private static final long KEYSET_KEY_HOLD_FIELDS   = 6;
-   private static final int  MOUSE_BUTTONS            = 3;
-   private static final int  KEYSET_KEYS              = 5;
-   public static final long  HOLD_CYCLES              = InputPacer.HOLD_FIELDS * AltoTiming.FIELD_CYCLES;
-   public static final long  MOUSE_BUTTON_HOLD_CYCLES = InputPacer.MOUSE_BUTTON_HOLD_FIELDS * AltoTiming.FIELD_CYCLES;
-   public static final long  KEYSET_KEY_HOLD_CYCLES   = InputPacer.KEYSET_KEY_HOLD_FIELDS * AltoTiming.FIELD_CYCLES;
+   private static final int MOUSE_BUTTONS            = 3;
+   private static final int KEYSET_KEYS              = 5;
+   public static final long HOLD_CYCLES              = InputChanges.KEY_HOLD_CYCLES;
+   public static final long MOUSE_BUTTON_HOLD_CYCLES = InputChanges.MOUSE_BUTTON_HOLD_CYCLES;
+   public static final long KEYSET_KEY_HOLD_CYCLES   = InputChanges.KEYSET_KEY_HOLD_CYCLES;
 
    private final InputDevices _devices;
    private InputChanges       _changes;
@@ -27,15 +23,8 @@ public class InputPacer {
       return _heldCycles < _holdCycles;
    }
 
-   private long firstChangeHoldCycles() {
-      if (_changes.isFirstMouseButton()) {
-         return InputPacer.MOUSE_BUTTON_HOLD_CYCLES;
-      }
-      return _changes.isFirstKeysetKey() ? InputPacer.KEYSET_KEY_HOLD_CYCLES : InputPacer.HOLD_CYCLES;
-   }
-
    private void applyFirstChange() {
-      _holdCycles = firstChangeHoldCycles();
+      _holdCycles = _changes.firstHoldCycles();
       _heldCycles = 0;
       _changes.applyFirstTo(_devices);
    }
@@ -115,6 +104,14 @@ public class InputPacer {
       changeMouseButton(button, false);
    }
 
+   public final void mouseButtonClicked(MouseButton button) {
+      if (_mouseButtonsDown[button.getValue()]) {
+         return;
+      }
+      mouseButtonDown(button);
+      mouseButtonUp(button);
+   }
+
    public final void keysetKeyDown(KeysetKey key) {
       changeKeysetKey(key, true);
    }
@@ -136,12 +133,17 @@ public class InputPacer {
    }
 
    public final void elapse(int cycles) {
-      _heldCycles = _heldCycles + cycles;
+      final long heldCycles = _heldCycles + cycles;
+      _heldCycles = heldCycles < _holdCycles ? heldCycles : _holdCycles;
       applyDueChange();
    }
 
    public final boolean hasWaitingChanges() {
       return !_changes.isEmpty();
+   }
+
+   public final boolean isAtRest() {
+      return _changes.isEmpty() && !isHolding();
    }
 
    public final boolean isAnyKeyDown() {
@@ -154,33 +156,49 @@ public class InputPacer {
    }
 
    public final void saveTo(SnapshotWriter writer) {
+      writer.openSection("changes");
       _changes.saveTo(writer);
-      writer.writeLong(_holdCycles);
-      writer.writeLong(_heldCycles);
+      writer.closeSection();
+      writer.writeLong("holdCycles", _holdCycles);
+      writer.writeLong("heldCycles", _heldCycles);
+      writer.openBlock("keysDown");
       for (int key = 0; key < Keyboard.KEY_COUNT; key++) {
-         writer.writeBool(_keysDown[key]);
+         writer.appendBool(_keysDown[key]);
       }
+      writer.closeBlock();
+      writer.openBlock("mouseButtonsDown");
       for (int button = 0; button < InputPacer.MOUSE_BUTTONS; button++) {
-         writer.writeBool(_mouseButtonsDown[button]);
+         writer.appendBool(_mouseButtonsDown[button]);
       }
+      writer.closeBlock();
+      writer.openBlock("keysetKeysDown");
       for (int key = 0; key < InputPacer.KEYSET_KEYS; key++) {
-         writer.writeBool(_keysetKeysDown[key]);
+         writer.appendBool(_keysetKeysDown[key]);
       }
+      writer.closeBlock();
    }
 
    public final void restoreFrom(SnapshotReader reader) {
+      reader.openSection("changes");
       _changes.restoreFrom(reader);
-      _holdCycles = reader.readLong();
-      _heldCycles = reader.readLong();
+      reader.closeSection();
+      _holdCycles = reader.readLong("holdCycles", _holdCycles);
+      _heldCycles = reader.readLong("heldCycles", _heldCycles);
+      reader.openBlock("keysDown", Keyboard.KEY_COUNT);
       for (int key = 0; key < Keyboard.KEY_COUNT; key++) {
-         _keysDown[key] = reader.readBool();
+         _keysDown[key] = reader.nextBool(_keysDown[key]);
       }
+      reader.closeBlock();
+      reader.openBlock("mouseButtonsDown", InputPacer.MOUSE_BUTTONS);
       for (int button = 0; button < InputPacer.MOUSE_BUTTONS; button++) {
-         _mouseButtonsDown[button] = reader.readBool();
+         _mouseButtonsDown[button] = reader.nextBool(_mouseButtonsDown[button]);
       }
+      reader.closeBlock();
+      reader.openBlock("keysetKeysDown", InputPacer.KEYSET_KEYS);
       for (int key = 0; key < InputPacer.KEYSET_KEYS; key++) {
-         _keysetKeysDown[key] = reader.readBool();
+         _keysetKeysDown[key] = reader.nextBool(_keysetKeysDown[key]);
       }
+      reader.closeBlock();
    }
 
    public void dispose() {

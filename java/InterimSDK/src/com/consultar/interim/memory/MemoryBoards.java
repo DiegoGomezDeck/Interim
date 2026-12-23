@@ -51,21 +51,29 @@ public class MemoryBoards {
    }
 
    public final void saveTo(SnapshotWriter writer) {
+      writer.openBlock("words");
       for (int address = 0; address < MemoryBoards.WORDS; address++) {
-         writer.writeWord(_words[address]);
+         writer.appendWord(_words[address]);
       }
+      writer.closeBlock();
+      writer.openBlock("checkBits");
       for (int doubleWord = 0; doubleWord < MemoryBoards.WORDS >> MemoryBoards.DOUBLE_WORD_SHIFT; doubleWord++) {
-         writer.writeWord(_checkBits[doubleWord]);
+         writer.appendWord(_checkBits[doubleWord]);
       }
+      writer.closeBlock();
    }
 
    public final void restoreFrom(SnapshotReader reader) {
+      reader.openBlock("words", MemoryBoards.WORDS);
       for (int address = 0; address < MemoryBoards.WORDS; address++) {
-         _words[address] = reader.readWord();
+         _words[address] = reader.nextWord(_words[address]);
       }
+      reader.closeBlock();
+      reader.openBlock("checkBits", MemoryBoards.WORDS >> MemoryBoards.DOUBLE_WORD_SHIFT);
       for (int doubleWord = 0; doubleWord < MemoryBoards.WORDS >> MemoryBoards.DOUBLE_WORD_SHIFT; doubleWord++) {
-         _checkBits[doubleWord] = reader.readWord();
+         _checkBits[doubleWord] = reader.nextWord(_checkBits[doubleWord]);
       }
+      reader.closeBlock();
    }
 
    public void dispose() {

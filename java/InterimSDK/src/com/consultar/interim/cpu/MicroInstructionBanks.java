@@ -1,12 +1,12 @@
 package com.consultar.interim.cpu;
 
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.microcode.Tasks;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
+import com.consultar.interim.words.Word16;
 
 public class MicroInstructionBanks {
-
-   private static final short ALL_ONES = (short) 0177777;
 
    private final MicroInstructionMemory     _rom0;
    private final ControlRAM                 _ram;
@@ -18,7 +18,7 @@ public class MicroInstructionBanks {
       _rom0              = rom0;
       _ram               = ram;
       _configuration     = configuration;
-      _resetModeRegister = MicroInstructionBanks.ALL_ONES;
+      _resetModeRegister = Word16.ALL_ONES;
       reset();
    }
 
@@ -50,24 +50,29 @@ public class MicroInstructionBanks {
    }
 
    public final void reset() {
-      for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
+      for (int task = 0; task < Tasks.COUNT; task++) {
          _banks[task] = (_resetModeRegister & 0xFFFF & (1 << task)) != 0 ? MicroInstructionBank.ROM0 : MicroInstructionBank.RAM0;
       }
-      _resetModeRegister = MicroInstructionBanks.ALL_ONES;
+      _resetModeRegister = Word16.ALL_ONES;
    }
 
    public final void saveTo(SnapshotWriter writer) {
-      for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
-         writer.writeInt(_banks[task].getValue());
+      writer.openBlock("banks");
+      for (int task = 0; task < Tasks.COUNT; task++) {
+         writer.appendWord(Word16.fromInt(_banks[task].getValue()));
       }
-      writer.writeWord(_resetModeRegister);
+      writer.closeBlock();
+      writer.writeWord("resetModeRegister", _resetModeRegister);
    }
 
    public final void restoreFrom(SnapshotReader reader) {
-      for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
-         _banks[task] = MicroInstructionBank.forValue(reader.readInt());
+      reader.openBlock("banks", Tasks.COUNT);
+      for (int task = 0; task < Tasks.COUNT; task++) {
+         final int bank = reader.nextWord(Word16.fromInt(_banks[task].getValue())) & 0xFFFF;
+         _banks[task] = MicroInstructionBank.forValue(bank);
       }
-      _resetModeRegister = reader.readWord();
+      reader.closeBlock();
+      _resetModeRegister = reader.readWord("resetModeRegister", _resetModeRegister);
    }
 
    public void dispose() {

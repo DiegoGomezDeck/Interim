@@ -2,59 +2,28 @@ package com.consultar.interim.shared;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class Room {
 
+   private static final String  NONE               = "";
    private static final int     NO_CABLE_LANE      = -1;
    private static final boolean ON_THE_ROOM_CABLE  = true;
    private static final boolean OFF_THE_ROOM_CABLE = false;
 
-   private final String                 _name;
-   private final String                 _description;
-   private final String                 _screenshot;
-   private final ArrayList<RoomMachine> _machines;
-   private final ArrayList<RoomLane>    _lanes;
+   private final String                   _name;
+   private final String                   _description;
+   private final String                   _help;
+   private final String                   _screenshot;
+   private final ArrayList<RoomMachine>   _machines;
+   private final ArrayList<RoomLane>      _lanes;
+   private final ArrayList<NamedSnapshot> _snapshots;
 
-   private Room(final String name, final String description, final String screenshot, final List<RoomMachine> machines) {
-      _name        = name;
-      _description = description;
-      _screenshot  = screenshot;
-      _machines    = new ArrayList<>(machines);
-      _lanes       = new ArrayList<>(Room.lanesOf(machines));
-   }
-
-   private static String screenshotOf(final RoomPlan plan, final List<RoomMachine> machines) {
-      if (!plan.screenshot().isEmpty()) {
-         return plan.screenshot();
+   private static String screenshotOf(final String screenshot, final List<RoomMachine> machines) {
+      if (!screenshot.isEmpty()) {
+         return screenshot;
       }
       return machines.get(SharedConversions.toIndex(0)).run().screenshot();
-   }
-
-   private static void refuseSharedHostAddresses(final RoomPlan plan) {
-      for (int index = 0; index < plan.size(); index++) {
-         for (int earlier = 0; earlier < index; earlier++) {
-            if (Room.shareAHostAddress(plan.machine(earlier), plan.machine(index))) {
-               throw new IllegalArgumentException("the room " + plan.file() + " says machine " + String.valueOf(index + 1) + "'s hostAddress \""
-                     + HostAddress.textOf(plan.machine(index).hostAddress()) + "\", which machine " + String.valueOf(earlier + 1)
-                     + " has: each Alto on the room's cable has a host address of its own");
-            }
-         }
-      }
-   }
-
-   private static boolean shareAHostAddress(final PlannedMachine one, final PlannedMachine other) {
-      return one.hasHostAddress() && other.hasHostAddress() && one.hostAddress() == other.hostAddress();
-   }
-
-   private static RoomMachine machineOf(final RoomPlan plan, int index, RunCatalogue catalogue) {
-      final PlannedMachine planned = plan.machine(index);
-      final String         file    = JSONFileName.fileOf(planned.run());
-      if (!catalogue.hasFile(file)) {
-         throw new IllegalArgumentException("the room " + plan.file() + " says machine " + String.valueOf(index + 1) + "'s run \"" + planned.run()
-               + "\": it names a run, and there is no run " + file);
-      }
-      return new RoomMachine(planned.label(), planned.runAsPlanned(catalogue.runOfFile(file)).onBackground(plan.background()),
-            planned.hasHostAddress());
    }
 
    private static List<RoomMachine> oneMachineOn(final Run run) {
@@ -81,21 +50,34 @@ public class Room {
       return lanes;
    }
 
+   private static boolean includes(final List<String> packs, final String pack) {
+      for (int index = 0; index < SharedConversions.toInt(packs.size()); index++) {
+         if (Objects.equals(packs.get(SharedConversions.toIndex(index)), pack)) {
+            return true;
+         }
+      }
+      return false;
+   }
+
+   public Room(final String name, final String description, final String help, final String screenshot, final List<RoomMachine> machines,
+               final List<NamedSnapshot> snapshots) {
+      _name        = name;
+      _description = description;
+      _help        = help;
+      _screenshot  = Room.screenshotOf(screenshot, machines);
+      _machines    = new ArrayList<>(machines);
+      _lanes       = new ArrayList<>(Room.lanesOf(machines));
+      _snapshots   = new ArrayList<>(snapshots);
+   }
+
    public Room(final Run run) {
       _name        = run.name();
       _description = run.description();
+      _help        = Room.NONE;
       _screenshot  = run.screenshot();
       _machines    = new ArrayList<>(Room.oneMachineOn(run));
       _lanes       = new ArrayList<>(Room.lanesOf(_machines));
-   }
-
-   public static Room of(final RoomPlan plan, RunCatalogue catalogue) {
-      Room.refuseSharedHostAddresses(plan);
-      ArrayList<RoomMachine> machines = new ArrayList<>();
-      for (int index = 0; index < plan.size(); index++) {
-         machines.add(Room.machineOf(plan, index, catalogue));
-      }
-      return new Room(plan.name(), plan.description(), Room.screenshotOf(plan, machines), machines);
+      _snapshots   = new ArrayList<>();
    }
 
    public final String name() {
@@ -113,6 +95,10 @@ public class Room {
 
    public final Background background() {
       return machine(0).run().background();
+   }
+
+   public final String help() {
+      return _help;
    }
 
    public final String screenshot() {
@@ -139,13 +125,40 @@ public class Room {
       return _lanes;
    }
 
-   public final boolean isAvailableIn(final String restricted, ResourceFiles files) {
+   public final List<NamedSnapshot> snapshots() {
+      return _snapshots;
+   }
+
+   public final Room withSnapshots(final List<NamedSnapshot> snapshots) {
+      return new Room(_name, _description, _help, _screenshot, _machines, snapshots);
+   }
+
+   public final List<String> missingPacksIn(final String restricted, ResourceFiles files) {
+      ArrayList<String> missing = new ArrayList<>();
       for (int index = 0; index < size(); index++) {
-         if (!machine(index).run().isAvailableIn(restricted, files)) {
-            return false;
+         final List<String> packs = machine(index).run().missingPacksIn(restricted, files);
+         for (int pack = 0; pack < SharedConversions.toInt(packs.size()); pack++) {
+            if (!Room.includes(missing, packs.get(SharedConversions.toIndex(pack)))) {
+               missing.add(packs.get(SharedConversions.toIndex(pack)));
+            }
          }
       }
-      return true;
+      return missing;
+   }
+
+   public final List<NamedSnapshot> snapshotsIn(final String restricted, ResourceFiles files) {
+      ArrayList<NamedSnapshot> there = new ArrayList<>();
+      for (int index = 0; index < SharedConversions.toInt(_snapshots.size()); index++) {
+         final NamedSnapshot snapshot = _snapshots.get(SharedConversions.toIndex(index));
+         if (RestrictedPath.isIn(restricted, snapshot.file(), files)) {
+            there.add(new NamedSnapshot(snapshot));
+         }
+      }
+      return there;
+   }
+
+   public final boolean isAvailableIn(final String restricted, ResourceFiles files) {
+      return missingPacksIn(restricted, files).isEmpty();
    }
 
    public void dispose() {

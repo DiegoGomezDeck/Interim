@@ -5,8 +5,10 @@ import com.consultar.interim.words.Word16Field;
 
 public class AddressModifier {
 
-   private static final int         NONE        = 0;
    private static final Word16Field BUS_6_TO_15 = new Word16Field(0, 10);
+   public static final int          NONE        = 0;
+   public static final int          NEXT_6      = 010;
+   public static final int          NEXT_7      = 4;
 
    public final int modify(SpecialFunction2 f2, short bus, short shifterOutput, boolean aluc0) {
       switch (f2) {

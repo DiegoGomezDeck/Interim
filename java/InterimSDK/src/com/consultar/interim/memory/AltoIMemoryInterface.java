@@ -10,7 +10,6 @@ public class AltoIMemoryInterface implements MemoryInterface {
    private static final short ODD_WORD           = (short) 1;
    private static final short UNSTROBED          = (short) 0;
    private static final short UNSTROBED_ODD_WORD = (short) 0177777;
-   private static final int   FIRST_IO_ADDRESS   = 0177000;
    private static final int   MAR_CYCLE          = 1;
    private static final int   FIRST_WORD_FETCHED = 4;
    private static final int   ODD_WORD_FETCHED   = 5;
@@ -33,7 +32,7 @@ public class AltoIMemoryInterface implements MemoryInterface {
    }
 
    private boolean isIOReference() {
-      return (_mar & 0xFFFF) >= AltoIMemoryInterface.FIRST_IO_ADDRESS;
+      return MemoryMap.isIOAddress(_mar & 0xFFFF);
    }
 
    private boolean isOddMAR() {
@@ -130,24 +129,24 @@ public class AltoIMemoryInterface implements MemoryInterface {
 
    @Override
    public void saveTo(SnapshotWriter writer) {
-      writer.writeWord(_mar);
-      writer.writeInt(_task.getValue());
-      writer.writeBool(_extended);
-      writer.writeBool(_referencing);
-      writer.writeInt(_cycle);
-      writer.writeWord(_firstWord);
-      writer.writeWord(_oddWord);
+      writer.writeWord("MAR", _mar);
+      writer.writeInt("task", _task.getValue());
+      writer.writeBool("extended", _extended);
+      writer.writeBool("referencing", _referencing);
+      writer.writeInt("cycle", _cycle);
+      writer.writeWord("firstWord", _firstWord);
+      writer.writeWord("oddWord", _oddWord);
    }
 
    @Override
    public void restoreFrom(SnapshotReader reader) {
-      _mar         = reader.readWord();
-      _task        = Task.forValue(reader.readInt());
-      _extended    = reader.readBool();
-      _referencing = reader.readBool();
-      _cycle       = reader.readInt();
-      _firstWord   = reader.readWord();
-      _oddWord     = reader.readWord();
+      _mar         = reader.readWord("MAR", _mar);
+      _task        = Task.forValue(reader.readInt("task", _task.getValue()));
+      _extended    = reader.readBool("extended", _extended);
+      _referencing = reader.readBool("referencing", _referencing);
+      _cycle       = reader.readInt("cycle", _cycle);
+      _firstWord   = reader.readWord("firstWord", _firstWord);
+      _oddWord     = reader.readWord("oddWord", _oddWord);
    }
 
    public void dispose() {

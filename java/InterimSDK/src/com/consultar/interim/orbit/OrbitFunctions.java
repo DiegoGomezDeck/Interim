@@ -1,16 +1,15 @@
 package com.consultar.interim.orbit;
 
+import com.consultar.interim.cpu.AddressModifier;
 import com.consultar.interim.cpu.MicroInstruction;
 import com.consultar.interim.cpu.Registers;
 import com.consultar.interim.cpu.SpecialFunction1;
 import com.consultar.interim.cpu.SpecialFunction2;
 import com.consultar.interim.cpu.TaskSpecificFunctions;
+import com.consultar.interim.words.Word16;
 
 public class OrbitFunctions implements TaskSpecificFunctions {
 
-   private static final short            ALL_ONES     = (short) 0177777;
-   private static final int              NONE         = 0;
-   private static final int              NEXT_7       = 4;
    private static final SpecialFunction2 UNDECODED_F2 = SpecialFunction2.TASK_SPECIFIC_17;
 
    private final OrbitController _orbit;
@@ -61,15 +60,15 @@ public class OrbitFunctions implements TaskSpecificFunctions {
       if (f1 == OrbitFunctions.ORBITSTATUS) {
          return _orbit.status();
       }
-      return OrbitFunctions.ALL_ONES;
+      return Word16.ALL_ONES;
    }
 
    @Override
    public int executeF1(SpecialFunction1 f1, short bus) {
       if (f1 == OrbitFunctions.ORBITSTATUS && !_orbit.iacs()) {
-         return OrbitFunctions.NEXT_7;
+         return AddressModifier.NEXT_7;
       }
-      return OrbitFunctions.NONE;
+      return AddressModifier.NONE;
    }
 
    @Override
@@ -83,7 +82,7 @@ public class OrbitFunctions implements TaskSpecificFunctions {
       }
       else if (f2 == OrbitFunctions.ORBITHEIGHT) {
          _orbit.height(bus);
-         return _orbit.refresh() ? OrbitFunctions.NEXT_7 : OrbitFunctions.NONE;
+         return _orbit.refresh() ? AddressModifier.NEXT_7 : AddressModifier.NONE;
       }
       else if (f2 == OrbitFunctions.ORBITFONT) {
          _orbit.fontData(bus);
@@ -97,7 +96,7 @@ public class OrbitFunctions implements TaskSpecificFunctions {
       else if (f2 == OrbitFunctions.ORBITROSCMD) {
          _orbit.rosCommand(bus);
       }
-      return OrbitFunctions.NONE;
+      return AddressModifier.NONE;
    }
 
    @Override

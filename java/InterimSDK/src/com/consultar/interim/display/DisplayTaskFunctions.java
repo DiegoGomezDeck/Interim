@@ -1,5 +1,6 @@
 package com.consultar.interim.display;
 
+import com.consultar.interim.cpu.AddressModifier;
 import com.consultar.interim.cpu.Bus;
 import com.consultar.interim.cpu.MicroInstruction;
 import com.consultar.interim.cpu.Registers;
@@ -7,15 +8,13 @@ import com.consultar.interim.cpu.SpecialFunction1;
 import com.consultar.interim.cpu.SpecialFunction2;
 import com.consultar.interim.cpu.TaskSpecificFunctions;
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.words.Word16;
 
 public abstract class DisplayTaskFunctions implements TaskSpecificFunctions {
 
-   private static final short ALL_ONES = (short) 0177777;
-
    private final Task _task;
 
-   protected static final int NO_MODIFIER = 0;
-   protected static final int ONE         = 1;
+   protected static final int ONE = 1;
 
    protected final DisplayController _controller;
 
@@ -28,7 +27,7 @@ public abstract class DisplayTaskFunctions implements TaskSpecificFunctions {
    }
 
    protected final int condition(boolean flag) {
-      return flag ? DisplayTaskFunctions.ONE : DisplayTaskFunctions.NO_MODIFIER;
+      return flag ? DisplayTaskFunctions.ONE : AddressModifier.NONE;
    }
 
    public DisplayTaskFunctions(DisplayController controller, Task task) {
@@ -53,17 +52,17 @@ public abstract class DisplayTaskFunctions implements TaskSpecificFunctions {
 
    @Override
    public short busAND(final MicroInstruction instruction) {
-      return DisplayTaskFunctions.ALL_ONES;
+      return Word16.ALL_ONES;
    }
 
    @Override
    public int executeF1(SpecialFunction1 f1, short bus) {
-      return DisplayTaskFunctions.NO_MODIFIER;
+      return AddressModifier.NONE;
    }
 
    @Override
    public int executeF2(final MicroInstruction instruction, short bus, Registers loadableRegisters) {
-      return definesF2(instruction.f2()) ? executeDefinedF2(instruction, bus) : DisplayTaskFunctions.NO_MODIFIER;
+      return definesF2(instruction.f2()) ? executeDefinedF2(instruction, bus) : AddressModifier.NONE;
    }
 
    @Override

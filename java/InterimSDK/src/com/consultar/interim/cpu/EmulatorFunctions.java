@@ -8,10 +8,8 @@ import com.consultar.interim.words.Word16Field;
 public class EmulatorFunctions implements TaskSpecificFunctions {
 
    private static final int              ACCUMULATOR_BITS  = 3;
-   private static final int              NONE              = 0;
-   private static final int              NEXT_6            = 010;
    private static final int              IDISP_PAGE        = 0200;
-   private static final int              SH_COMPLEMENT     = 3;
+   private static final int              ACSOURCE_PAGE     = 0;
    private static final short            SOFTWARE_BOOT     = (short) 0100000;
    private static final short            ETHERNET_COMMANDS = (short) 3;
    private static final int              MAX_SIO_BOARDS    = 4;
@@ -19,12 +17,6 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    private static final Word16Field      BUS_0             = new Word16Field(15, 1);
    private static final Word16Field      BUS_5_TO_7        = new Word16Field(8, 3);
    private static final Word16Field      BUS_15            = new Word16Field(0, 1);
-   private static final Word16Field      IR_0              = new Word16Field(15, 1);
-   private static final Word16Field      IR_1_TO_2         = new Word16Field(13, 2);
-   private static final Word16Field      IR_1_TO_7         = new Word16Field(8, 7);
-   private static final Word16Field      IR_3_TO_4         = new Word16Field(11, 2);
-   private static final Word16Field      IR_8_TO_9         = new Word16Field(6, 2);
-   private static final Word16Field      IR_12             = new Word16Field(3, 1);
 
    private final SRegisterFunctions _sRegisters;
    private final Shifter            _shifter;
@@ -44,8 +36,8 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
       return f2 == EmulatorFunctions.ACSOURCE || f2 == EmulatorFunctions.F2_17;
    }
 
-   private int accumulator(final MicroInstruction instruction, int irField) {
-      return (instruction.rsel() & ~EmulatorFunctions.ACCUMULATOR_BITS) | (irField ^ EmulatorFunctions.ACCUMULATOR_BITS);
+   private int accumulator(final MicroInstruction instruction, int number) {
+      return (instruction.rsel() & ~EmulatorFunctions.ACCUMULATOR_BITS) | (number ^ EmulatorFunctions.ACCUMULATOR_BITS);
    }
 
    private void doNovelShifts(final MicroInstruction instruction, Registers registers) {
@@ -53,7 +45,7 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
       final short   result  = _shifter.rotate(instruction.f1(), registers.l(), carryIn);
       final boolean carry   = _shifter.rotatedCarry(instruction.f1(), registers.l(), carryIn);
       registers.loadSKIP(NovaInstruction.skips(registers.ir(), result, carry));
-      if (!EmulatorFunctions.IR_12.isSetIn(registers.ir())) {
+      if (!NovaInstruction.isNoLoad(registers.ir())) {
          registers.loadR(rsel(instruction, registers), result);
          registers.loadCARRY(carry);
       }
@@ -73,35 +65,23 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
          return firstLevelDispatch(bus);
       }
       if (f2 == EmulatorFunctions.IDISP) {
-         return idisp(ir);
+         return dispatch(ir, EmulatorFunctions.IDISP_PAGE);
       }
       if (decodesACSOURCE(f2)) {
-         return acsource(ir);
+         return dispatch(ir, EmulatorFunctions.ACSOURCE_PAGE);
       }
-      return EmulatorFunctions.NONE;
+      return AddressModifier.NONE;
    }
 
    private int firstLevelDispatch(short bus) {
-      return (EmulatorFunctions.BUS_0.isSetIn(bus) ? EmulatorFunctions.NEXT_6 : EmulatorFunctions.NONE)
-            | EmulatorFunctions.BUS_5_TO_7.extractFrom(bus);
+      return (EmulatorFunctions.BUS_0.isSetIn(bus) ? AddressModifier.NEXT_6 : AddressModifier.NONE) | EmulatorFunctions.BUS_5_TO_7.extractFrom(bus);
    }
 
-   private int idisp(short ir) {
-      if (EmulatorFunctions.IR_0.isSetIn(ir)) {
-         return shComplement(ir);
+   private int dispatch(short ir, int page) {
+      if (NovaInstruction.isArithmetic(ir)) {
+         return NovaInstruction.shComplement(ir);
       }
-      return _dispatch.read(EmulatorFunctions.IDISP_PAGE + EmulatorFunctions.IR_1_TO_7.extractFrom(ir));
-   }
-
-   private int shComplement(short ir) {
-      return EmulatorFunctions.SH_COMPLEMENT - EmulatorFunctions.IR_8_TO_9.extractFrom(ir);
-   }
-
-   private int acsource(short ir) {
-      if (EmulatorFunctions.IR_0.isSetIn(ir)) {
-         return shComplement(ir);
-      }
-      return _dispatch.read(EmulatorFunctions.IR_1_TO_7.extractFrom(ir));
+      return _dispatch.read(page + NovaInstruction.dispatchAddress(ir));
    }
 
    private void startf(short bus) {
@@ -116,18 +96,16 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
       }
    }
 
-   public static final SpecialFunction1 ESRB           = SpecialFunction1.TASK_SPECIFIC_15;
-   public static final SpecialFunction1 RSNF           = SpecialFunction1.TASK_SPECIFIC_16;
-   public static final SpecialFunction1 STARTF         = SpecialFunction1.TASK_SPECIFIC_17;
-   public static final BusSource        READ_SLOCATION = BusSource.TASK_SPECIFIC_3;
-   public static final BusSource        LOAD_SLOCATION = BusSource.TASK_SPECIFIC_4;
-   public static final SpecialFunction2 BUSODD         = SpecialFunction2.TASK_SPECIFIC_10;
-   public static final SpecialFunction2 MAGIC          = SpecialFunction2.TASK_SPECIFIC_11;
-   public static final SpecialFunction2 LOAD_DNS       = SpecialFunction2.TASK_SPECIFIC_12;
-   public static final SpecialFunction2 ACDEST         = SpecialFunction2.TASK_SPECIFIC_13;
-   public static final SpecialFunction2 LOAD_IR        = SpecialFunction2.TASK_SPECIFIC_14;
-   public static final SpecialFunction2 IDISP          = SpecialFunction2.TASK_SPECIFIC_15;
-   public static final SpecialFunction2 ACSOURCE       = SpecialFunction2.TASK_SPECIFIC_16;
+   public static final SpecialFunction1 ESRB     = SpecialFunction1.TASK_SPECIFIC_15;
+   public static final SpecialFunction1 RSNF     = SpecialFunction1.TASK_SPECIFIC_16;
+   public static final SpecialFunction1 STARTF   = SpecialFunction1.TASK_SPECIFIC_17;
+   public static final SpecialFunction2 BUSODD   = SpecialFunction2.TASK_SPECIFIC_10;
+   public static final SpecialFunction2 MAGIC    = SpecialFunction2.TASK_SPECIFIC_11;
+   public static final SpecialFunction2 LOAD_DNS = SpecialFunction2.TASK_SPECIFIC_12;
+   public static final SpecialFunction2 ACDEST   = SpecialFunction2.TASK_SPECIFIC_13;
+   public static final SpecialFunction2 LOAD_IR  = SpecialFunction2.TASK_SPECIFIC_14;
+   public static final SpecialFunction2 IDISP    = SpecialFunction2.TASK_SPECIFIC_15;
+   public static final SpecialFunction2 ACSOURCE = SpecialFunction2.TASK_SPECIFIC_16;
 
    public EmulatorFunctions(SRegisterFunctions sRegisters, DispatchMemory dispatch) {
       _sRegisters            = sRegisters;
@@ -159,10 +137,10 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    @Override
    public int rsel(final MicroInstruction instruction, final Registers registers) {
       if (decodesACSOURCE(instruction.f2())) {
-         return accumulator(instruction, EmulatorFunctions.IR_1_TO_2.extractFrom(registers.ir()));
+         return accumulator(instruction, NovaInstruction.acs(registers.ir()));
       }
       if (instruction.f2() == EmulatorFunctions.ACDEST || instruction.f2() == EmulatorFunctions.LOAD_DNS) {
-         return accumulator(instruction, EmulatorFunctions.IR_3_TO_4.extractFrom(registers.ir()));
+         return accumulator(instruction, NovaInstruction.acd(registers.ir()));
       }
       return instruction.rsel();
    }
@@ -185,7 +163,7 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
       if (f1 == EmulatorFunctions.STARTF) {
          startf(bus);
       }
-      return EmulatorFunctions.NONE;
+      return AddressModifier.NONE;
    }
 
    @Override
@@ -230,11 +208,11 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    }
 
    public final void saveTo(SnapshotWriter writer) {
-      writer.writeBool(_softwareBootRequested);
+      writer.writeBool("softwareBootRequested", _softwareBootRequested);
    }
 
    public final void restoreFrom(SnapshotReader reader) {
-      _softwareBootRequested = reader.readBool();
+      _softwareBootRequested = reader.readBool("softwareBootRequested", _softwareBootRequested);
    }
 
    public void dispose() {

@@ -2,7 +2,6 @@ package com.consultar.interim.cpu;
 
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
-import com.consultar.interim.words.Conversions;
 import com.consultar.interim.words.Word16;
 import com.consultar.interim.words.Word16Field;
 
@@ -11,6 +10,7 @@ public class ControlRAM implements MicroInstructionMemory {
    private static final int         BANK_WORDS    = 1024;
    private static final int         BANKS         = 3;
    private static final int         WORDS         = ControlRAM.BANKS * ControlRAM.BANK_WORDS;
+   private static final int         HALFWORDS     = 2;
    private static final int         HALFWORD_BITS = 16;
    private static final int         BANKSEL_3     = 3;
    private static final int         RAM2          = 2;
@@ -90,23 +90,30 @@ public class ControlRAM implements MicroInstructionMemory {
    }
 
    public final void saveTo(SnapshotWriter writer) {
+      writer.openBlock("words");
       for (int address = 0; address < ControlRAM.WORDS; address++) {
-         writer.writeInt(Conversions.toInt(_words[address]));
+         writer.appendWord(Word16.fromUnsignedInt(_words[address] >>> ControlRAM.HALFWORD_BITS));
+         writer.appendWord(Word16.fromUnsignedInt(_words[address]));
       }
-      writer.writeBool(_selectsROM);
-      writer.writeInt(_bank);
-      writer.writeInt(_address);
-      writer.writeBool(_readsHighHalf);
+      writer.closeBlock();
+      writer.writeBool("selectsROM", _selectsROM);
+      writer.writeInt("bank", _bank);
+      writer.writeInt("address", _address);
+      writer.writeBool("readsHighHalf", _readsHighHalf);
    }
 
    public final void restoreFrom(SnapshotReader reader) {
+      reader.openBlock("words", ControlRAM.HALFWORDS * ControlRAM.WORDS);
       for (int address = 0; address < ControlRAM.WORDS; address++) {
-         store(address, Conversions.toUnsignedInt(reader.readInt()));
+         final int high = reader.nextWord(Word16.fromUnsignedInt(_words[address] >>> ControlRAM.HALFWORD_BITS)) & 0xFFFF;
+         final int low  = reader.nextWord(Word16.fromUnsignedInt(_words[address])) & 0xFFFF;
+         store(address, (high << ControlRAM.HALFWORD_BITS) | low);
       }
-      _selectsROM    = reader.readBool();
-      _bank          = reader.readInt();
-      _address       = reader.readInt();
-      _readsHighHalf = reader.readBool();
+      reader.closeBlock();
+      _selectsROM    = reader.readBool("selectsROM", _selectsROM);
+      _bank          = reader.readInt("bank", _bank);
+      _address       = reader.readInt("address", _address);
+      _readsHighHalf = reader.readBool("readsHighHalf", _readsHighHalf);
    }
 
 }

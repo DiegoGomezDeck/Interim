@@ -19,6 +19,9 @@ public class Snapshot {
    }
 
    public final short word(int index) {
+      if (index < 0 || index >= _size) {
+         throw new RuntimeException("the snapshot has no word " + String.valueOf(index));
+      }
       return _words[index];
    }
 
@@ -28,6 +31,10 @@ public class Snapshot {
       }
       _words[_size] = word;
       _size++;
+   }
+
+   public final void replace(int index, short word) {
+      _words[index] = word;
    }
 
    public void dispose() {

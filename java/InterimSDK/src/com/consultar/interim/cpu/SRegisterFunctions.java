@@ -1,8 +1,10 @@
 package com.consultar.interim.cpu;
 
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.microcode.Tasks;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
+import com.consultar.interim.words.Word16;
 
 public class SRegisterFunctions {
 
@@ -36,21 +38,25 @@ public class SRegisterFunctions {
    }
 
    public final void reset() {
-      for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
+      for (int task = 0; task < Tasks.COUNT; task++) {
          _banks[task] = 0;
       }
    }
 
    public final void saveTo(SnapshotWriter writer) {
-      for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
-         writer.writeInt(_banks[task]);
+      writer.openBlock("banks");
+      for (int task = 0; task < Tasks.COUNT; task++) {
+         writer.appendWord(Word16.fromInt(_banks[task]));
       }
+      writer.closeBlock();
    }
 
    public final void restoreFrom(SnapshotReader reader) {
-      for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
-         _banks[task] = reader.readInt();
+      reader.openBlock("banks", Tasks.COUNT);
+      for (int task = 0; task < Tasks.COUNT; task++) {
+         _banks[task] = reader.nextWord(Word16.fromInt(_banks[task])) & 0xFFFF;
       }
+      reader.closeBlock();
    }
 
    public void dispose() {

@@ -5,20 +5,20 @@ import com.consultar.interim.snapshot.SnapshotWriter;
 
 public class DisplayFIFO {
 
-   private static final int RAM_WORDS  = 16;
-   private static final int FULL_WORDS = 12;
+   private static final int RAM_WORDS      = 16;
+   private static final int STOPWAKE_WORDS = 12;
 
    private short[] _ram = new short[16];
-   private int     _readAddress;
-   private int     _writeAddress;
+   private int     _ra;
+   private int     _wa;
 
    private int count() {
-      return (_writeAddress - _readAddress + DisplayFIFO.RAM_WORDS) % DisplayFIFO.RAM_WORDS;
+      return (_wa - _ra + DisplayFIFO.RAM_WORDS) % DisplayFIFO.RAM_WORDS;
    }
 
    public DisplayFIFO() {
-      _readAddress  = 0;
-      _writeAddress = 0;
+      _ra = 0;
+      _wa = 0;
       for (int address = 0; address < DisplayFIFO.RAM_WORDS; address++) {
          _ram[address] = (short) 0;
       }
@@ -28,40 +28,44 @@ public class DisplayFIFO {
       return count() == 0;
    }
 
-   public final boolean isFull() {
-      return count() >= DisplayFIFO.FULL_WORDS;
+   public final boolean stopwake() {
+      return count() >= DisplayFIFO.STOPWAKE_WORDS;
    }
 
    public final void load(short word) {
-      _ram[_writeAddress] = word;
-      _writeAddress       = (_writeAddress + 1) % DisplayFIFO.RAM_WORDS;
+      _ram[_wa] = word;
+      _wa       = (_wa + 1) % DisplayFIFO.RAM_WORDS;
    }
 
    public final short take() {
-      final short word = _ram[_readAddress];
-      _readAddress = (_readAddress + 1) % DisplayFIFO.RAM_WORDS;
+      final short word = _ram[_ra];
+      _ra = (_ra + 1) % DisplayFIFO.RAM_WORDS;
       return word;
    }
 
    public final void clear() {
-      _readAddress  = 0;
-      _writeAddress = 0;
+      _ra = 0;
+      _wa = 0;
    }
 
    public final void saveTo(SnapshotWriter writer) {
+      writer.openBlock("RAM");
       for (int address = 0; address < DisplayFIFO.RAM_WORDS; address++) {
-         writer.writeWord(_ram[address]);
+         writer.appendWord(_ram[address]);
       }
-      writer.writeInt(_readAddress);
-      writer.writeInt(_writeAddress);
+      writer.closeBlock();
+      writer.writeInt("RA", _ra);
+      writer.writeInt("WA", _wa);
    }
 
    public final void restoreFrom(SnapshotReader reader) {
+      reader.openBlock("RAM", DisplayFIFO.RAM_WORDS);
       for (int address = 0; address < DisplayFIFO.RAM_WORDS; address++) {
-         _ram[address] = reader.readWord();
+         _ram[address] = reader.nextWord(_ram[address]);
       }
-      _readAddress  = reader.readInt();
-      _writeAddress = reader.readInt();
+      reader.closeBlock();
+      _ra = reader.readInt("RA", _ra);
+      _wa = reader.readInt("WA", _wa);
    }
 
    public void dispose() {

@@ -2,7 +2,6 @@ package com.consultar.interim.ethernet;
 
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
-import com.consultar.interim.timing.ScheduledEvents;
 import com.consultar.interim.timing.Scheduler;
 
 public class PacketTransceiver implements EthernetTransceiver {
@@ -37,14 +36,17 @@ public class PacketTransceiver implements EthernetTransceiver {
    }
 
    public final void connect(PacketEncapsulation encapsulation) {
-      _packetArrival.connect(this);
-      _wordArrival.connect(this);
       _encapsulation = encapsulation;
       _encapsulation.registerReceiver(_packetArrival);
    }
 
-   public final void addEventsTo(ScheduledEvents events) {
-      events.add(_wordArrival);
+   public final void connectEvents() {
+      _packetArrival.connect(this);
+      _wordArrival.connect(this);
+   }
+
+   public final void registerEvents() {
+      _scheduler.add("Ethernet word arrival", _wordArrival);
    }
 
    @Override
@@ -94,17 +96,25 @@ public class PacketTransceiver implements EthernetTransceiver {
    }
 
    public final void saveTo(SnapshotWriter writer) {
+      writer.openSection("outgoing packet");
       _outgoingPacket.saveTo(writer);
+      writer.closeSection();
+      writer.openSection("incoming packet");
       _incomingPacket.saveTo(writer);
-      writer.writeInt(_incomingWord);
-      writer.writeBool(_carrier);
+      writer.closeSection();
+      writer.writeInt("incomingWord", _incomingWord);
+      writer.writeBool("carrier", _carrier);
    }
 
    public final void restoreFrom(SnapshotReader reader) {
+      reader.openSection("outgoing packet");
       _outgoingPacket.restoreFrom(reader);
+      reader.closeSection();
+      reader.openSection("incoming packet");
       _incomingPacket.restoreFrom(reader);
-      _incomingWord = reader.readInt();
-      _carrier      = reader.readBool();
+      reader.closeSection();
+      _incomingWord = reader.readInt("incomingWord", _incomingWord);
+      _carrier      = reader.readBool("carrier", _carrier);
    }
 
    public void dispose() {

@@ -2,8 +2,6 @@ package com.consultar.interim.cpu;
 
 public class NoDeviceFunctions implements TaskSpecificFunctions {
 
-   private static final int NO_MODIFIER = 0;
-
    @Override
    public boolean isEmulated(final MicroInstruction instruction) {
       return true;
@@ -26,12 +24,12 @@ public class NoDeviceFunctions implements TaskSpecificFunctions {
 
    @Override
    public int executeF1(SpecialFunction1 f1, short bus) {
-      return NoDeviceFunctions.NO_MODIFIER;
+      return AddressModifier.NONE;
    }
 
    @Override
    public int executeF2(final MicroInstruction instruction, short bus, Registers loadableRegisters) {
-      return NoDeviceFunctions.NO_MODIFIER;
+      return AddressModifier.NONE;
    }
 
    @Override

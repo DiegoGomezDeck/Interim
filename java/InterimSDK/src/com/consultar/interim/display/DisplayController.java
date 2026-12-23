@@ -5,7 +5,6 @@ import com.consultar.interim.microcode.Task;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.timing.AltoTiming;
-import com.consultar.interim.timing.ScheduledEvents;
 import com.consultar.interim.timing.Scheduler;
 import com.consultar.interim.words.Word16;
 import com.consultar.interim.words.Word16Field;
@@ -13,30 +12,27 @@ import com.consultar.interim.words.Word16Field;
 public class DisplayController {
 
    private static final long        VERTICAL_BLANK_NANOSECONDS   = 665000;
-   private static final long        SCANLINE_NANOSECONDS         = 38080;
+   private static final long        SCANLINE_NANOSECONDS         = AltoTiming.SCANLINE_NANOSECONDS;
    private static final long        WORD_NANOSECONDS             = 793;
-   private static final int         BITS_PER_WORD                = 16;
    private static final int         LOW_RES_WORD_TIMES           = 2;
    private static final int         EVEN_FIELD_BLANK_SCANLINES   = 33;
    private static final int         ODD_FIELD_BLANK_SCANLINES    = 34;
+   private static final int         EVEN_FIELD_FIRST_SCANLINE    = 0;
+   private static final int         ODD_FIELD_FIRST_SCANLINE     = 1;
    private static final int         FIELD_SCANLINE_STEP          = 2;
    private static final int         SCANLINE_STATES              = 32;
+   private static final long        STATE_NANOSECONDS            = DisplayController.SCANLINE_NANOSECONDS / DisplayController.SCANLINE_STATES;
    private static final int         HORIZONTAL_BLANK_STATES      = 6;
-   private static final long        HORIZONTAL_BLANK_NANOSECONDS = DisplayController.HORIZONTAL_BLANK_STATES * DisplayController.SCANLINE_NANOSECONDS
-         / DisplayController.SCANLINE_STATES;
+   private static final long        HORIZONTAL_BLANK_NANOSECONDS = DisplayController.HORIZONTAL_BLANK_STATES * DisplayController.STATE_NANOSECONDS;
    private static final int         HSYNC_END_STATES             = 4;
-   private static final long        HSYNC_END_NANOSECONDS        = DisplayController.HSYNC_END_STATES * DisplayController.SCANLINE_NANOSECONDS
-         / DisplayController.SCANLINE_STATES;
+   private static final long        HSYNC_END_NANOSECONDS        = DisplayController.HSYNC_END_STATES * DisplayController.STATE_NANOSECONDS;
    private static final int         VBLANK_START_STATES          = 1;
-   private static final long        VBLANK_START_NANOSECONDS     = DisplayController.VBLANK_START_STATES * DisplayController.SCANLINE_NANOSECONDS
-         / DisplayController.SCANLINE_STATES;
+   private static final long        VBLANK_START_NANOSECONDS     = DisplayController.VBLANK_START_STATES * DisplayController.STATE_NANOSECONDS;
    private static final int         VBLANK_END_STATES            = 1;
-   private static final long        VBLANK_END_NANOSECONDS       = DisplayController.VBLANK_END_STATES * DisplayController.SCANLINE_NANOSECONDS
-         / DisplayController.SCANLINE_STATES;
+   private static final long        VBLANK_END_NANOSECONDS       = DisplayController.VBLANK_END_STATES * DisplayController.STATE_NANOSECONDS;
    private static final int         EVENFIELD_STATES_TO_CLRBUF   = 15;
    private static final long        EVENFIELD_NANOSECONDS        = DisplayController.SCANLINE_NANOSECONDS
-         - DisplayController.HORIZONTAL_BLANK_NANOSECONDS
-         - DisplayController.EVENFIELD_STATES_TO_CLRBUF * DisplayController.SCANLINE_NANOSECONDS / DisplayController.SCANLINE_STATES;
+         - DisplayController.HORIZONTAL_BLANK_NANOSECONDS - DisplayController.EVENFIELD_STATES_TO_CLRBUF * DisplayController.STATE_NANOSECONDS;
    private static final Word16Field LOW_RES                      = new Word16Field(15, 1);
    private static final Word16Field WHITE_ON_BLACK               = new Word16Field(14, 1);
    private static final Word16Field XPREG                        = new Word16Field(0, 10);
@@ -82,8 +78,15 @@ public class DisplayController {
       _scheduler.reschedule(_dwtWakeupClock, 0);
    }
 
-   private boolean wantsDWTWakeup() {
-      return !_fifo.isFull() && !_dhtBlock && !_dwtBlock && !_verticalBlank;
+   private boolean preWake() {
+      return !_fifo.stopwake() && !_dhtBlock && !_dwtBlock && !_verticalBlank;
+   }
+
+   private void clrbuf(long skew) {
+      startHorizontalSync(skew);
+      wakeCURT();
+      clearBuffer();
+      latchMode();
    }
 
    private void clearBuffer() {
@@ -116,7 +119,7 @@ public class DisplayController {
 
    private void startField(long skew) {
       _scheduler.schedule(_verticalBlankPulse, DisplayController.VBLANK_START_NANOSECONDS - skew);
-      _scanline       = _evenField ? 0 : 1;
+      _scanline       = _evenField ? DisplayController.EVEN_FIELD_FIRST_SCANLINE : DisplayController.ODD_FIELD_FIRST_SCANLINE;
       _blankScanlines = 0;
       _scheduler.schedule(_verticalBlankScanline, DisplayController.SCANLINE_NANOSECONDS - skew);
    }
@@ -175,7 +178,7 @@ public class DisplayController {
       _evenField              = false;
       _verticalBlank          = true;
       _blankScanlines         = 0;
-      _scanline               = 0;
+      _scanline               = DisplayController.ODD_FIELD_FIRST_SCANLINE;
       _word                   = 0;
       _dwtBlock               = true;
       _dhtBlock               = false;
@@ -212,18 +215,18 @@ public class DisplayController {
       _mrtWakeupObserver = observer;
    }
 
-   public final void addEventsTo(ScheduledEvents events) {
-      events.add(_verticalBlankScanline);
-      events.add(_verticalBlankPulse);
-      events.add(_verticalBlankEnd);
-      events.add(_evenFieldFlip);
-      events.add(_dwtWakeupClock);
-      events.add(_curtWakeupClock);
-      events.add(_horizontalSync);
-      events.add(_horizontalBlank);
-      events.add(_wordTime);
-      events.add(_scanlineEnd);
-      events.add(_intermediateBufferLoad);
+   public final void registerEvents() {
+      _scheduler.add("display vertical blank scanline", _verticalBlankScanline);
+      _scheduler.add("display VBLANKPULSE", _verticalBlankPulse);
+      _scheduler.add("display VBLANK' rise", _verticalBlankEnd);
+      _scheduler.add("display EVENFIELD", _evenFieldFlip);
+      _scheduler.add("display DWT wakeup clock", _dwtWakeupClock);
+      _scheduler.add("display CURT wakeup clock", _curtWakeupClock);
+      _scheduler.add("display HSYNC fall", _horizontalSync);
+      _scheduler.add("display HBLANK", _horizontalBlank);
+      _scheduler.add("display word time", _wordTime);
+      _scheduler.add("display CLRBUF", _scanlineEnd);
+      _scheduler.add("display LOADIB", _intermediateBufferLoad);
    }
 
    public final FrameBuffer frameBuffer() {
@@ -305,7 +308,7 @@ public class DisplayController {
    }
 
    public final void clockDWTWakeup() {
-      if (wantsDWTWakeup()) {
+      if (preWake()) {
          _wakeups.assertWakeup(Task.DWT);
       }
       else {
@@ -327,7 +330,7 @@ public class DisplayController {
          return;
       }
       if (hadDDR()) {
-         _scheduler.reschedule(_intermediateBufferLoad, AltoTiming.CYCLE_NANOSECONDS);
+         _scheduler.reschedule(_intermediateBufferLoad, AltoTiming.NOMINAL_CYCLE_NANOSECONDS);
          return;
       }
       _intermediateBuffer     = _fifo.take();
@@ -337,10 +340,7 @@ public class DisplayController {
 
    public final void verticalBlankScanline(long skew) {
       _blankScanlines++;
-      startHorizontalSync(skew);
-      wakeCURT();
-      clearBuffer();
-      latchMode();
+      clrbuf(skew);
       if (_blankScanlines >= (_evenField ? DisplayController.EVEN_FIELD_BLANK_SCANLINES : DisplayController.ODD_FIELD_BLANK_SCANLINES)) {
          endVerticalBlank(skew);
       }
@@ -349,7 +349,7 @@ public class DisplayController {
       }
    }
 
-   public final void horizontalSyncEnd() {
+   public final void swakmrt() {
       _wakeups.assertWakeup(Task.MRT);
       _mrtWakeupObserver.mrtWakeup();
    }
@@ -359,7 +359,7 @@ public class DisplayController {
       if (_scanline + DisplayController.FIELD_SCANLINE_STEP >= FrameBuffer.HEIGHT) {
          _scheduler.schedule(_evenFieldFlip, DisplayController.EVENFIELD_NANOSECONDS - skew);
       }
-      _scheduler.schedule(_wordTime, wordNanoseconds() / DisplayController.BITS_PER_WORD - skew);
+      _scheduler.schedule(_wordTime, wordNanoseconds() / Word16.BITS - skew);
    }
 
    public final void wordTime(long skew) {
@@ -382,64 +382,69 @@ public class DisplayController {
          _frameBuffer.drawCursor(_scanline, _cursorX, _cursor, _whiteOnBlack);
       }
       _scanline += DisplayController.FIELD_SCANLINE_STEP;
-      startHorizontalSync(skew);
-      wakeCURT();
-      clearBuffer();
+      clrbuf(skew);
       if (_scanline >= FrameBuffer.HEIGHT) {
          startField(skew);
          return;
       }
       _scheduler.schedule(_horizontalBlank, DisplayController.HORIZONTAL_BLANK_NANOSECONDS - skew);
       _scheduler.schedule(_scanlineEnd, DisplayController.SCANLINE_NANOSECONDS - skew);
-      latchMode();
    }
 
    public final void saveTo(SnapshotWriter writer) {
+      writer.openSection("FIFO");
       _fifo.saveTo(writer);
-      writer.writeWord(_intermediateBuffer);
-      writer.writeBool(_intermediateBufferFull);
-      writer.writeLong(_ddrCycle);
+      writer.closeSection();
+      writer.writeWord("intermediateBuffer", _intermediateBuffer);
+      writer.writeBool("intermediateBufferFull", _intermediateBufferFull);
+      writer.writeLong("ddrCycle", _ddrCycle);
+      writer.openSection("frame buffer");
       _frameBuffer.saveTo(writer);
-      writer.writeBool(_evenField);
-      writer.writeBool(_verticalBlank);
-      writer.writeInt(_blankScanlines);
-      writer.writeInt(_scanline);
-      writer.writeInt(_word);
-      writer.writeBool(_dwtBlock);
-      writer.writeBool(_dhtBlock);
-      writer.writeBool(_curtWakeup);
-      writer.writeBool(_curtBlock);
-      writer.writeBool(_lowRes);
-      writer.writeBool(_whiteOnBlack);
-      writer.writeBool(_modeLoaded);
-      writer.writeBool(_lowResLoaded);
-      writer.writeBool(_whiteOnBlackLoaded);
-      writer.writeInt(_cursorX);
-      writer.writeWord(_cursor);
+      writer.closeSection();
+      writer.writeBool("EVENFIELD", _evenField);
+      writer.writeBool("VBLANK", _verticalBlank);
+      writer.writeInt("blankScanlines", _blankScanlines);
+      writer.writeInt("scanline", _scanline);
+      writer.writeInt("word", _word);
+      writer.writeBool("dwtBlock", _dwtBlock);
+      writer.writeBool("dhtBlock", _dhtBlock);
+      writer.writeBool("curtWakeup", _curtWakeup);
+      writer.writeBool("curtBlock", _curtBlock);
+      writer.writeBool("lowRes", _lowRes);
+      writer.writeBool("whiteOnBlack", _whiteOnBlack);
+      writer.writeBool("modeLoaded", _modeLoaded);
+      writer.writeBool("lowResLoaded", _lowResLoaded);
+      writer.writeBool("whiteOnBlackLoaded", _whiteOnBlackLoaded);
+      writer.writeInt("cursorX", _cursorX);
+      writer.writeWord("cursor", _cursor);
    }
 
    public final void restoreFrom(SnapshotReader reader) {
+      reader.openSection("FIFO");
       _fifo.restoreFrom(reader);
-      _intermediateBuffer     = reader.readWord();
-      _intermediateBufferFull = reader.readBool();
-      _ddrCycle               = reader.readLong();
+      reader.closeSection();
+      _intermediateBuffer     = reader.readWord("intermediateBuffer", _intermediateBuffer);
+      _intermediateBufferFull = reader.readBool("intermediateBufferFull", _intermediateBufferFull);
+      _ddrCycle               = reader.readLong("ddrCycle", _ddrCycle);
+      reader.openSection("frame buffer");
       _frameBuffer.restoreFrom(reader);
-      _evenField          = reader.readBool();
-      _verticalBlank      = reader.readBool();
-      _blankScanlines     = reader.readInt();
-      _scanline           = reader.readInt();
-      _word               = reader.readInt();
-      _dwtBlock           = reader.readBool();
-      _dhtBlock           = reader.readBool();
-      _curtWakeup         = reader.readBool();
-      _curtBlock          = reader.readBool();
-      _lowRes             = reader.readBool();
-      _whiteOnBlack       = reader.readBool();
-      _modeLoaded         = reader.readBool();
-      _lowResLoaded       = reader.readBool();
-      _whiteOnBlackLoaded = reader.readBool();
-      _cursorX            = reader.readInt();
-      _cursor             = reader.readWord();
+      reader.closeSection();
+      _evenField          = reader.readBool("EVENFIELD", _evenField);
+      _verticalBlank      = reader.readBool("VBLANK", _verticalBlank);
+      _blankScanlines     = reader.readInt("blankScanlines", _blankScanlines);
+      _scanline           = reader.readInt("scanline", _scanline);
+      _word               = reader.readInt("word", _word);
+      _dwtBlock           = reader.readBool("dwtBlock", _dwtBlock);
+      _dhtBlock           = reader.readBool("dhtBlock", _dhtBlock);
+      _curtWakeup         = reader.readBool("curtWakeup", _curtWakeup);
+      _curtBlock          = reader.readBool("curtBlock", _curtBlock);
+      _lowRes             = reader.readBool("lowRes", _lowRes);
+      _whiteOnBlack       = reader.readBool("whiteOnBlack", _whiteOnBlack);
+      _modeLoaded         = reader.readBool("modeLoaded", _modeLoaded);
+      _lowResLoaded       = reader.readBool("lowResLoaded", _lowResLoaded);
+      _whiteOnBlackLoaded = reader.readBool("whiteOnBlackLoaded", _whiteOnBlackLoaded);
+      _cursorX            = reader.readInt("cursorX", _cursorX);
+      _cursor             = reader.readWord("cursor", _cursor);
    }
 
    public void dispose() {

@@ -2,50 +2,93 @@ package com.consultar.interim.snapshot;
 
 import com.consultar.interim.words.Conversions;
 import com.consultar.interim.words.Word16;
-import com.consultar.interim.words.WordFIFO;
 
 public class SnapshotWriter {
 
-   private static final int LONG_WORDS = 4;
+   private static final int LONG_WORDS   = 4;
+   private static final int LENGTH_WORDS = 2;
+   private static final int MAX_DEPTH    = 8;
 
    private final Snapshot _snapshot;
+   private int[]          _contents = new int[8];
+   private int            _depth;
+
+   private void appendText(final String text) {
+      for (int index = 0; index < Conversions.lengthOf(text); index++) {
+         appendWord(Word16.fromInt(Conversions.codeAt(text, index)));
+      }
+   }
+
+   private void open(final String name) {
+      appendWord(Word16.fromInt(Conversions.lengthOf(name)));
+      appendText(name);
+      appendWord((short) 0);
+      appendWord((short) 0);
+      _contents[_depth] = _snapshot.size();
+      _depth++;
+   }
+
+   private void close() {
+      _depth--;
+      final int content = _contents[_depth];
+      final int length  = _snapshot.size() - content;
+      _snapshot.replace(content - SnapshotWriter.LENGTH_WORDS, Word16.fromInt(length >> Word16.BITS));
+      _snapshot.replace(content - 1, Word16.fromInt(length));
+   }
 
    public SnapshotWriter(Snapshot snapshot) {
       _snapshot = snapshot;
+      _depth    = 0;
    }
 
-   public final void writeWord(short word) {
+   public final void openSection(final String name) {
+      open(name);
+   }
+
+   public final void closeSection() {
+      close();
+   }
+
+   public final void openBlock(final String name) {
+      open(name);
+   }
+
+   public final void appendWord(short word) {
       _snapshot.append(word);
    }
 
-   public final void writeBool(boolean flag) {
-      writeWord(Word16.fromInt(Word16.bitOf(flag)));
+   public final void appendBool(boolean flag) {
+      appendWord(Word16.fromInt(Word16.bitOf(flag)));
    }
 
-   public final void writeInt(int value) {
-      writeWord(Conversions.toUnsignedShort(value >> Word16.BITS));
-      writeWord(Conversions.toUnsignedShort(value));
+   public final void closeBlock() {
+      close();
    }
 
-   public final void writeLong(long value) {
+   public final void writeWord(final String name, short word) {
+      writeInt(name, word & 0xFFFF);
+   }
+
+   public final void writeBool(final String name, boolean flag) {
+      writeLong(name, Word16.bitOf(flag));
+   }
+
+   public final void writeInt(final String name, int value) {
+      writeLong(name, value);
+   }
+
+   public final void writeLong(final String name, long value) {
+      openBlock(name);
       for (int word = SnapshotWriter.LONG_WORDS - 1; word >= 0; word--) {
-         writeWord(Conversions.lowWordOf(value >> (word * Word16.BITS)));
+         appendWord(Conversions.lowWordOf(value >> (word * Word16.BITS)));
       }
+      closeBlock();
    }
 
-   public final void writeText(final String text) {
-      final int length = Conversions.lengthOf(text);
-      writeInt(length);
-      for (int index = 0; index < length; index++) {
-         writeWord(Word16.fromInt(Conversions.codeAt(text, index)));
-      }
-   }
-
-   public final void writeFIFO(final WordFIFO fifo) {
-      writeInt(fifo.count());
-      for (int index = 0; index < WordFIFO.CAPACITY; index++) {
-         writeWord(fifo.word(index));
-      }
+   public final void writeText(final String name, final String text) {
+      openBlock(name);
+      appendText(text);
+      closeBlock();
    }
 
    public void dispose() {
