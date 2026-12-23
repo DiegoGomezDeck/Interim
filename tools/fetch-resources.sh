@@ -486,6 +486,7 @@ changed_files() {
   for tree in restricted gpl; do
     (cd "$RESOURCES" && LC_ALL=C diff -r -q -x .DS_Store "$tree" "$NEXT/$tree") || true
   done | sed \
+    -e "s|'\([^']*\)'|\1|g" \
     -e "s|^Files \(.*\) and $NEXT/.* differ\$|changed \1|" \
     -e "s|^Only in $NEXT/\(.*\): \(.*\)|new \1/\2|" \
     -e "s|^Only in \(.*\): \(.*\)|removed \1/\2|" \

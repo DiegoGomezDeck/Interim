@@ -316,6 +316,14 @@ runInstallNextResourcesWhileFinderWrites() {
    PATH="${SANDBOX}/finder-bin:${PATH}" bash -c 'set -euo pipefail; source "$1"; install_next_resources' runInstallNextResourcesWhileFinderWrites "${SANDBOX}/tools/fetch-resources.sh"
 }
 
+installDiffQuotingNamesWithSpaces() {
+   cat > "${FAKE_BIN}/diff" <<'SCRIPT'
+#!/bin/bash
+/usr/bin/diff "$@" | sed -E "s|: ([^']* [^']*)\$|: '\1'|"
+SCRIPT
+   chmod +x "${FAKE_BIN}/diff"
+}
+
 runMainWithoutMirrors() {
    rm -f "${RECORDED_DOWNLOADS}"
    PATH="${FAKE_BIN}:${PATH}" bash -c '
@@ -744,11 +752,13 @@ assertFails "${STATUS}" "fetch-resources fails when the disks it prepared differ
 assertEquals "Smalltalk-76" "$(cat "${INSTALLED}/disks/xmst76.dsk44" 2>&1)" "fetch-resources leaves restricted/ as it was when the files it prepared differ from the manifest"
 
 rm -f "${DOWNLOADS}/bitsavers/schematics/Tricon.pdf"
+installDiffQuotingNamesWithSpaces
 OUTPUT="$(runMainWithoutMirrors --write-manifest 2>&1)" || true
+rm -f "${FAKE_BIN}/diff"
 assertContains "${OUTPUT}" "fetch-resources: downloaded $(documentUrl Tricon.pdf)" "fetch-resources ends saying what it downloaded"
 assertEquals "fetch-resources: changed restricted/disks/xmst76.dsk44
 fetch-resources: new restricted/disks/laurel mail.dsk
-fetch-resources: removed restricted/disks/games.dsk" "$(grep -E "^fetch-resources: (new|changed|removed) " <<< "${OUTPUT}" | LC_ALL=C sort)" "fetch-resources ends saying which files are new, changed or removed, and not the ones that the user keeps in restricted/"
+fetch-resources: removed restricted/disks/games.dsk" "$(grep -E "^fetch-resources: (new|changed|removed) " <<< "${OUTPUT}" | LC_ALL=C sort)" "fetch-resources ends saying which files are new, changed or removed, and not the ones that the user keeps in restricted/, also with a diff that quotes the names with spaces"
 assertMissing "${INSTALLED}/disks/games.dsk" "fetch-resources removes a disk that it no longer places"
 
 mkdir -p "${INSTALLED}/disks/trident"
