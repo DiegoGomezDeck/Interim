@@ -31,7 +31,7 @@
     _overviewButton.hidden    = YES;
     _infoTitle                = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldInfo) of:self];
     _helpTitle                = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldHelp) of:self];
-    [_runsButton setTitle:@"Runs" forState:UIControlStateNormal];
+    [_runsButton setTitle:@"Lobby" forState:UIControlStateNormal];
     [_saveButton setTitle:@"Save" forState:UIControlStateNormal];
     _saveButton.accessibilityLabel = @"Save a snapshot";
     [_overviewButton setTitle:@"Overview" forState:UIControlStateNormal];

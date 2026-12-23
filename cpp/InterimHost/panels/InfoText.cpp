@@ -24,7 +24,7 @@ static const std::vector<std::pair<InfoStyle, std::string>> HOW_TO = {
   { InfoStyle::TEXT,    "Tap an Alto of a room to focus it. Its title opens its card, with what it is, what its hardware does and its commands; the icon of the title shows it alone, and brings the room back." },
   { InfoStyle::TEXT,    "Spread two fingers on an Alto to go, a stop at a time, to whole pixels, to all the free space and to that Alto alone; pinch them to go back." },
   { InfoStyle::HEADING, "Info" },
-  { InfoStyle::TEXT,    "Swipe in from the right edge to read this info whenever the room around the screen hides it, and for the Runs button." }
+  { InfoStyle::TEXT,    "Swipe in from the right edge to read this info whenever the room around the screen hides it, and for the Lobby button." }
 };
 
 std::vector<InfoLine> InfoText::of(const Room& room) {

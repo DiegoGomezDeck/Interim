@@ -430,13 +430,14 @@ static std::string folderWithTheBackgroundImage() {
   UIAlertController* alert = [self tapRuns];
   XCTAssertTrue([alert isKindOfClass:UIAlertController.class]);
   XCTAssertEqual(alert.preferredStyle, UIAlertControllerStyleAlert);
-  XCTAssertEqualObjects([alert.actions valueForKey:@"title"], (@[ @"Back to runs", @"Cancel" ]));
+  XCTAssertEqualObjects(alert.title, @"Back to the lobby?");
+  XCTAssertEqualObjects([alert.actions valueForKey:@"title"], (@[ @"Back to the lobby", @"Cancel" ]));
   XCTAssertEqual(alert.actions[0].style, UIAlertActionStyleDestructive);
   XCTAssertEqual(alert.actions[1].style, UIAlertActionStyleCancel);
 }
 
 - (void)testConfirmingTellsTheDelegateToGoBackToTheRuns {
-  [self choose:@"Back to runs" in:[self tapRuns]];
+  [self choose:@"Back to the lobby" in:[self tapRuns]];
   XCTAssertEqual(_runsRequests.requests, 1);
 }
 

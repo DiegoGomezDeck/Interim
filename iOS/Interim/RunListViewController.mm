@@ -19,7 +19,7 @@
 static NSString* const CELL                   = @"Run";
 static NSString* const TOGGLE_CELL            = @"Toggle";
 static NSString* const SECTION_HEADER         = @"Section";
-static NSString* const TITLE                  = @"Interim";
+static NSString* const TITLE                  = @"Interim Alto Lobby";
 static NSString* const ROOMS                  = @"Rooms";
 static NSString* const RUNS                   = @"Runs";
 static NSString* const ROOMS_HELP             = @"Spaces with several Altos";

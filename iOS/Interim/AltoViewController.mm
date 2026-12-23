@@ -271,9 +271,9 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)askToGoBackToRuns {
-  UIAlertController*         alert    = [UIAlertController alertControllerWithTitle:@"Back to the runs?" message:SWITCHING_OFF preferredStyle:UIAlertControllerStyleAlert];
+  UIAlertController*         alert    = [UIAlertController alertControllerWithTitle:@"Back to the lobby?" message:SWITCHING_OFF preferredStyle:UIAlertControllerStyleAlert];
   __weak AltoViewController* weakSelf = self;
-  [alert addAction:[UIAlertAction actionWithTitle:@"Back to runs" style:UIAlertActionStyleDestructive handler:^(UIAlertAction* action) {
+  [alert addAction:[UIAlertAction actionWithTitle:@"Back to the lobby" style:UIAlertActionStyleDestructive handler:^(UIAlertAction* action) {
     [weakSelf.delegate altoViewControllerDidAskForRuns:weakSelf];
   }]];
   [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];

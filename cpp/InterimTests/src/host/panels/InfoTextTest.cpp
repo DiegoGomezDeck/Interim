@@ -80,7 +80,7 @@ TEST_CASE("InfoText ends with how the iPad's fingers, mouse, keyboard, clipboard
     "Tap an Alto of a room to focus it. Its title opens its card, with what it is, what its hardware does and its commands; the icon of the title shows it alone, and brings the room back.",
     "Spread two fingers on an Alto to go, a stop at a time, to whole pixels, to all the free space and to that Alto alone; pinch them to go back.",
     "Info",
-    "Swipe in from the right edge to read this info whenever the room around the screen hides it, and for the Runs button."
+    "Swipe in from the right edge to read this info whenever the room around the screen hides it, and for the Lobby button."
   };
   CHECK(textsFrom(InfoText::of(Room(BLANK)), 1) == help);
 }

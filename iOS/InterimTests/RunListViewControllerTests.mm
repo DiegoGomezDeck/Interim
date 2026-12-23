@@ -156,6 +156,10 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
   XCTAssertEqual(CGColorGetAlpha(bar.backgroundColor.CGColor), 1);
 }
 
+- (void)testIsTitledTheLobby {
+  XCTAssertEqualObjects(_controller.title, @"Interim Alto Lobby");
+}
+
 - (void)testShowsTheAppIconBeforeItsTitle {
   UIBarButtonItem* item = _controller.navigationItem.leftBarButtonItem;
   UIImageView*     icon = (UIImageView*) item.customView;

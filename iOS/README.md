@@ -21,7 +21,7 @@ down, and 55 with the 280 point keyboard open. The right panel is an overlay: it
 its size and shows through the panel's dark background at 0.8 alpha, so reading the info never makes the display
 smaller. With the keyboard and the keyset open on an 11-inch iPad in portrait (834 by 1194 points) the antialiased
 screen is 534 points wide, the page the keyset leaves, with the right panel open or not; docked, the right panel left it
-174, about a fifth of the page. The right edge, 360 points wide, has the Runs and Save buttons at its top and the info of the room
+174, about a fifth of the page. The right edge, 360 points wide, has the Lobby and Save buttons at its top and the info of the room
 below it, down to the bottom (`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard with
 Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset. When an Alto halts, its card
 opens by itself to show why.
@@ -111,17 +111,17 @@ windows no smaller than 375 by 375 points, the short side of an iPhone SE either
 
 ## Runs
 
-The app starts on the list of runs, sorted by file name as the web launcher sorts them: screenshot (or "No screenshot"),
+The app starts on the Interim Alto Lobby, the list of runs, sorted by file name as the web lobby sorts them: screenshot (or "No screenshot"),
 name, description, Alto, control RAM and packs. The screenshots are 160 by 120 points, and 96 by 72 in the compact width of an
-iPhone, so the name and details keep most of the row. Like the launcher, it lists only the runs that say `"featured": true`,
+iPhone, so the name and details keep most of the row. Like the web lobby, it lists only the runs that say `"featured": true`,
 then a last row, Show all runs (N), that lists them all, and Show featured runs to go back (`RunSelection`); with no
 featured run it lists them all, with no such row. Choosing one boots it with its packs in drives 0 and 1 and its control
-RAM. To choose another, tap Runs, at the top of the right panel, and confirm: the Alto is switched off, whatever it had
-in memory is lost, and the list shows again. A run boots the Alto it names, an Alto I or an Alto II XM.
+RAM. To choose another, tap Lobby, at the top of the right panel, and confirm: the Alto is switched off, whatever it had
+in memory is lost, and the lobby shows again. A run boots the Alto it names, an Alto I or an Alto II XM.
 
 ## Rooms
 
-Above the runs the list shows the rooms of the bundle's room files, under Rooms, with the short help "Spaces with several Altos" beside the title (the runs under Runs, with "One Alto"), sorted by file
+Above the runs the lobby shows the rooms of the bundle's room files, under Rooms, with the short help "Spaces with several Altos" beside the title (the runs under Runs, with "One Alto"), sorted by file
 name, music-xmsmall first: its screenshot (the room's own `screenshot`, or, when it says none, its first Alto's), its name, its description, its number of Altos and the
 label of each (`RoomText`), greyed when the app lacks a pack of one of its runs. A room whose file is wrong is left out
 and the list says why under the rooms.
@@ -148,7 +148,7 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
 - The Altos move to their places in 0.3 s, unless Reduce Motion is on in Settings > Accessibility.
 - With the keyboard open the room shrinks into the page above it (`PageAboveKeyboard`), unless that is under 40 % of
   the page, as on an iPhone in landscape: there the keyboard covers the room.
-- Overview, under Runs in the right panel of a room, goes back to the overview.
+- Overview, under Lobby in the right panel of a room, goes back to the overview.
 
 A run is a room of one: its Alto is focused from the start and has its title and its card too, and the panel has no Overview button.
 
@@ -180,13 +180,13 @@ press Start and search for `Interim room`.
 When the app has a snapshot that the room or run names, choosing it asks first where to start, in
 `StartChoiceViewController`: from scratch, or from one of the snapshots, each with its help. With none it asks nothing and
 starts from scratch. A snapshot that does not open, as it is damaged or of another hardware than the room's, stays in the
-list, dim, with the reason in red under it, and the others can still be chosen; Back goes to the list of runs. Started from
+list, dim, with the reason in red under it, and the others can still be chosen; Back goes to the lobby. Started from
 a snapshot, every Alto goes on where it was, with the packs of the snapshot, and Help shows the help of the snapshot above
 the room's. The app types nothing for the user. A run on the cable asks for its station number before.
 
 ### Your snapshots
 
-Save, beside Runs, takes a snapshot of every Alto of the room at the moment of the tap and then asks for its name in a
+Save, beside Lobby, takes a snapshot of every Alto of the room at the moment of the tap and then asks for its name in a
 `SaveSnapshotAlert`, which proposes the date and the time; a name already used gets a number after it, so no snapshot is
 ever written over. The room waits, for a moment too short to see, until no packet is on its cable; with a halted Alto
 nothing is saved, and an alert says why. The packs of a run live in memory only, so this is also the way to keep what was
@@ -250,7 +250,7 @@ The fingers move it too: dragging one on the screen moves the cursor (`TouchMous
 in the row above the keyboard (`MouseButtonsView`, laid out by `MouseButtonsLayout`), RED, YELLOW and BLUE from left to
 right as on the Alto's mouse, hold each button while a finger touches it, several at once (`MouseButtonTouches`), while
 another finger drags; a tap while RED is held clicks nothing. They are for fingers only: a touch of the iPad's pointer is left to the mouse, which has buttons
-of its own. Paste and Runs take a click of the pointer too, as they press none of the Alto's buttons. The Alto has one mouse:
+of its own. Paste and Lobby take a click of the pointer too, as they press none of the Alto's buttons. The Alto has one mouse:
 the USB one goes on from where a finger left the cursor, and is under the pointer again once it reaches an edge.
 
 ## Ethernet
@@ -290,7 +290,7 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
 - `Interim/`: the app. `SceneDelegate` shows `RunListViewController`, the runs of a `RunCatalogue`
   (`cpp/InterimShared`) a `RunSelection` chooses, on the Smalltalk desktop under an opaque bar, and, when one is chosen,
   starts it, after a `HostAddressAlert` asks for the station number of a run on the cable; as the `AltoViewControllerDelegate`
-  it switches it off and shows the list again when Runs is confirmed, and saves the room in its `UserSnapshots` (`cpp/InterimPlatform`) under the name a `SaveSnapshotAlert` asks for. Of a room or run with snapshots, its own or the user's (a run is a `RunRoom` of `cpp/InterimHost`) it pushes `StartChoiceViewController`, which shows the `OfferedSnapshots`
+  it switches it off and shows the lobby again when Lobby is confirmed, and saves the room in its `UserSnapshots` (`cpp/InterimPlatform`) under the name a `SaveSnapshotAlert` asks for. Of a room or run with snapshots, its own or the user's (a run is a `RunRoom` of `cpp/InterimHost`) it pushes `StartChoiceViewController`, which shows the `OfferedSnapshots`
   (`cpp/InterimPlatform`) of the room, and starts `Interim_iOS` with the `RoomStart` (Strategy) chosen, `StartFromScratch` or `StartFromSnapshot`; the controller, the `PointerMouse` and the `RoomScreensView`
   share the `Interim_iOS` whose input, pointer and `RoomStage` they use (Counted Pointer), so it goes with the last of them. The list shows the rooms of a `RoomCatalogue`
   (`cpp/InterimHost`) first, and Credits in its bar pushes `CreditsViewController`, the `Credits` of `cpp/InterimHost`: each

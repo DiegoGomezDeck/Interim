@@ -26,7 +26,7 @@ static const CGFloat PLACE_ACCURACY = 0.01;
 }
 
 - (void)testShowsTheRunsAndSaveButtonsSideBySideInAStripAcrossTheTop {
-  XCTAssertEqualObjects([_view.runsButton titleForState:UIControlStateNormal], @"Runs");
+  XCTAssertEqualObjects([_view.runsButton titleForState:UIControlStateNormal], @"Lobby");
   XCTAssertTrue([_view.subviews containsObject:_view.runsButton]);
   XCTAssertTrue(CGRectEqualToRect(_view.runsButton.frame, CGRectMake(8, 8, 76, 44)), @"%@", NSStringFromCGRect(_view.runsButton.frame));
   XCTAssertEqualObjects([_view.saveButton titleForState:UIControlStateNormal], @"Save");
