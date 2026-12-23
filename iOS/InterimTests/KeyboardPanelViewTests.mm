@@ -10,7 +10,8 @@
 #include <string>
 #include <vector>
 
-static const CGRect KEYBOARD_PANEL = { { 0, 0 }, { 684, 256 } };
+static const CGRect  KEYBOARD_PANEL = { { 0, 0 }, { 680, 256 } };
+static const CGFloat ACCURACY       = 0.001;
 
 @interface KeyboardPanelViewTests : XCTestCase
 @end
@@ -32,7 +33,7 @@ static const CGRect KEYBOARD_PANEL = { { 0, 0 }, { 684, 256 } };
 - (void)testShowsPasteAtTheLeftOfTheRowAboveTheKeys {
   XCTAssertTrue([_view.subviews containsObject:_view.pasteButton]);
   XCTAssertEqualObjects([_view.pasteButton attributedTitleForState:UIControlStateNormal].string, @"Paste\ntext → Alto");
-  XCTAssertTrue(CGRectEqualToRect(_view.pasteButton.frame, CGRectMake(4, 4, 96, 44)), @"%@", NSStringFromCGRect(_view.pasteButton.frame));
+  [self expect:_view.pasteButton at:CGRectMake(4, 4, 93.5, 44)];
 }
 
 - (void)testShrinksTheCaptionOfPasteToFitTheNarrowerKeysOfAnIPhone {
@@ -42,7 +43,7 @@ static const CGRect KEYBOARD_PANEL = { { 0, 0 }, { 684, 256 } };
 - (void)testHidesTypeRightOfPasteUntilARunOffersCommands {
   XCTAssertTrue([_view.subviews containsObject:_view.typeButton]);
   XCTAssertTrue(_view.typeButton.hidden);
-  XCTAssertTrue(CGRectEqualToRect(_view.typeButton.frame, CGRectMake(124, 4, 96, 44)), @"%@", NSStringFromCGRect(_view.typeButton.frame));
+  [self expect:_view.typeButton at:CGRectMake(121, 4, 93.5, 44)];
 }
 
 - (void)testShowsTypeCaptionedWithWhatItTypesOnceOffered {
@@ -60,12 +61,12 @@ static const CGRect KEYBOARD_PANEL = { { 0, 0 }, { 684, 256 } };
 
 - (void)testShowsRedYellowAndBlueInTheRestOfTheRow {
   UIView* mouseButtons = [self subviewOfClass:MouseButtonsView.class];
-  XCTAssertTrue(CGRectEqualToRect(mouseButtons.frame, CGRectMake(240, 0, 444, 52)), @"%@", NSStringFromCGRect(mouseButtons.frame));
+  [self expect:mouseButtons at:CGRectMake(234, 0, 446, 52)];
 }
 
 - (void)testShowsTheAltoKeyboardUnderTheRow {
   UIView* keyboard = [self subviewOfClass:AltoKeyboardView.class];
-  XCTAssertTrue(CGRectEqualToRect(keyboard.frame, CGRectMake(0, 52, 684, 204)), @"%@", NSStringFromCGRect(keyboard.frame));
+  XCTAssertTrue(CGRectEqualToRect(keyboard.frame, CGRectMake(0, 52, 680, 204)), @"%@", NSStringFromCGRect(keyboard.frame));
 }
 
 - (void)testHoldsTheMouseButtonsForTheirListener {
@@ -78,8 +79,15 @@ static const CGRect KEYBOARD_PANEL = { { 0, 0 }, { 684, 256 } };
 - (void)testPressesTheAltoKeysForTheirListener {
   AltoKeyboardView* keyboard = (AltoKeyboardView*) [self subviewOfClass:AltoKeyboardView.class];
   NSObject*         finger   = [[NSObject alloc] init];
-  [keyboard touch:finger beganAt:CGPointMake(20, 20)];
+  [keyboard touch:finger beganAt:CGPointMake(60, 20)];
   XCTAssertTrue(_keyListener->events() == std::vector<AltoKeyEvent>{ AltoKeyEvent::down(AltoKey::ESC) });
+}
+
+- (void)expect:(UIView*)view at:(CGRect)frame {
+  XCTAssertEqualWithAccuracy(CGRectGetMinX(view.frame), CGRectGetMinX(frame), ACCURACY);
+  XCTAssertEqualWithAccuracy(CGRectGetMinY(view.frame), CGRectGetMinY(frame), ACCURACY);
+  XCTAssertEqualWithAccuracy(CGRectGetWidth(view.frame), CGRectGetWidth(frame), ACCURACY);
+  XCTAssertEqualWithAccuracy(CGRectGetHeight(view.frame), CGRectGetHeight(frame), ACCURACY);
 }
 
 - (UIView*)subviewOfClass:(Class)viewClass {

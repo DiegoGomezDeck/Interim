@@ -6,37 +6,43 @@
 #include "panels/MouseButtonsLayout.hpp"
 
 
-static const PageRect PANEL(0, 0, 684, 256);
+static const PageRect PANEL(0, 0, 680, 256);
 static const PageRect IPAD_11_PANEL(0, 0, 834, 256);
 static const PageRect IPHONE_SE_PANEL(0, 0, 375, 201);
 
 TEST_CASE("KeyboardPanelLayout gives the keys the panel under a row for Paste, Type and the mouse buttons") {
-  CHECK(KeyboardPanelLayout(PANEL).keysArea() == PageRect(0, 52, 684, 204));
+  CHECK(KeyboardPanelLayout(PANEL).keysArea() == PageRect(0, 52, 680, 204));
 }
 
-TEST_CASE("KeyboardPanelLayout puts Paste at the left of the row, as wide as the left shift under it") {
+TEST_CASE("KeyboardPanelLayout puts Paste at the left of the row, two keys and a half wide") {
   const KeyboardPanelLayout layout(PANEL);
-  CHECK(layout.pasteFrame() == PageRect(4, 4, 96, 44));
-  CHECK(layout.pasteFrame().width() == AltoKeyboardLayout(layout.keysArea()).frameOf(AltoKey::SHIFT_LEFT).width());
+  CHECK(layout.pasteFrame().minX() == 4);
+  CHECK(layout.pasteFrame().minY() == 4);
+  CHECK(layout.pasteFrame().width() == doctest::Approx(93.5));
+  CHECK(layout.pasteFrame().height() == 44);
 }
 
 TEST_CASE("KeyboardPanelLayout puts Type half a key right of Paste, as wide as Paste") {
   const KeyboardPanelLayout layout(PANEL);
-  CHECK(layout.commandFrame() == PageRect(124, 4, 96, 44));
+  CHECK(layout.commandFrame().minX() == doctest::Approx(121));
+  CHECK(layout.commandFrame().width() == doctest::Approx(layout.pasteFrame().width()));
 }
 
 TEST_CASE("KeyboardPanelLayout gives RED, YELLOW and BLUE the rest of the row, half a key away from Type, up to the right edge of the keys") {
   const KeyboardPanelLayout layout(PANEL);
-  CHECK(layout.mouseButtonsArea() == PageRect(240, 0, 444, 52));
+  CHECK(layout.mouseButtonsArea().minX() == doctest::Approx(234));
+  CHECK(layout.mouseButtonsArea().height() == 52);
   CHECK(MouseButtonsLayout(layout.mouseButtonsArea()).frameOf(MouseButton::BLUE).maxX() == doctest::Approx(AltoKeyboardLayout(layout.keysArea()).frameOf(AltoKey::BLANK_TOP).maxX()));
 }
 
 TEST_CASE("KeyboardPanelLayout places the row and the keys from the corner of the panel") {
-  const KeyboardPanelLayout layout(PageRect(100, 300, 684, 256));
-  CHECK(layout.pasteFrame() == PageRect(104, 304, 96, 44));
-  CHECK(layout.commandFrame() == PageRect(224, 304, 96, 44));
-  CHECK(layout.mouseButtonsArea() == PageRect(340, 300, 444, 52));
-  CHECK(layout.keysArea() == PageRect(100, 352, 684, 204));
+  const KeyboardPanelLayout layout(PageRect(100, 300, 680, 256));
+  CHECK(layout.pasteFrame().minX() == 104);
+  CHECK(layout.pasteFrame().minY() == 304);
+  CHECK(layout.commandFrame().minX() == doctest::Approx(221));
+  CHECK(layout.mouseButtonsArea().minX() == doctest::Approx(334));
+  CHECK(layout.mouseButtonsArea().minY() == 300);
+  CHECK(layout.keysArea() == PageRect(100, 352, 680, 204));
 }
 
 TEST_CASE("KeyboardPanelLayout keeps the keys of the 11-inch iPad's panel as wide as they were, and 36 points tall, about 10 less than without the row") {

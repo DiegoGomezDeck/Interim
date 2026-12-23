@@ -32,7 +32,7 @@ narrower page, as an iPhone's, each takes the share of the width it takes on the
 of it, the keyset 0.45 and the right panel 0.9. On an iPhone SE (375 by 667 points) they are 225, 168.75 and 337.5
 points, and the keyboard leaves the antialiased screen 331.5 points of its 375; on an iPhone 15 (393 points wide)
 235.8, 176.85 and 353.7. The row of Paste and the mouse buttons keeps its share of the keyboard panel, 52 of 256
-points, so on an iPhone SE the keys are about 18 points wide and 27 tall.
+points, so on an iPhone SE the keys are about 17 points wide and 27 tall.
 
 ## Info
 
@@ -214,11 +214,12 @@ waits or is held, a line break as RETURN, skipping what the Alto keyboard cannot
 empty clipboard types nothing.
 
 With none, the bottom panel (280 points: its grip and 256 for `KeyboardPanelView`, laid out by `KeyboardPanelLayout`)
-has a row of 52 points with Paste at its left, as wide as the left shift, Type half a key right of it, as wide, and RED,
+has a row of 52 points with Paste at its left, as wide as two and a half keys, Type half a key right of it, as wide, and RED,
 YELLOW and BLUE in the rest, and under
 it the Alto's own keyboard (`AltoKeyboardView`, laid out by `AltoKeyboardLayout`): the 61 keys of the Microswitch
-keyboard in its five rows, the three blank keys too, at the right end of the top, RETURN and right shift rows. The keys
-keep the width they had without the row, 44.8 points on an 11-inch iPad, and are 36 points tall. The bottom blank key is
+keyboard in its five rows, where Xerox's KeyTest draws them for the Alto I: DEL at the right end of the digits, BS right
+of ←, LOCK left of the left shift, and the three blank keys at the right end of the rows of TAB, CTRL and LOCK. The keys
+keep the width they have without the row, 43.9 points on an 11-inch iPad, and are 36 points tall. The bottom blank key is
 SWAT, labelled in red: the Alto OS aborts the running program when it is pressed with left shift, and enters the Swat
 debugger with CTRL and left shift too. Abort, in red right of the space bar, holds left shift and SWAT together while a
 finger touches it. A key is held while a finger touches it, several at once, as shift and a letter (`AltoKeyTouches`),

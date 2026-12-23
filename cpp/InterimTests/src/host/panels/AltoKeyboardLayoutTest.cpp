@@ -11,7 +11,7 @@
 using Keys = std::vector<AltoKey>;
 
 static const int      ALTO_KEYS = 61;
-static const PageRect KEYBOARD(0, 0, 684, 204);
+static const PageRect KEYBOARD(0, 0, 680, 204);
 
 static Keys rowOf(int row) {
   Keys keys;
@@ -43,18 +43,28 @@ static std::string labelOf(AltoKey key) {
   return "no keycap";
 }
 
-TEST_CASE("AltoKeyboardLayout puts ESC, the digits, -, =, \\, LF, BS and the top blank key in the top row, from left to right") {
+static double widthOf(AltoKey key) {
+  for (const AltoKeyCap& keyCap : AltoKeyboardLayout::keyCaps()) {
+    if (keyCap.key == key) {
+      return keyCap.width;
+    }
+  }
+  return 0;
+}
+
+TEST_CASE("AltoKeyboardLayout puts ESC, the digits, -, =, \\, LF and DEL in the top row, from left to right") {
   CHECK(rowOf(0) == Keys{
     AltoKey::ESC, AltoKey::DIGIT_1, AltoKey::DIGIT_2, AltoKey::DIGIT_3, AltoKey::DIGIT_4, AltoKey::DIGIT_5,
     AltoKey::DIGIT_6, AltoKey::DIGIT_7, AltoKey::DIGIT_8, AltoKey::DIGIT_9, AltoKey::DIGIT_0, AltoKey::MINUS,
-    AltoKey::PLUS, AltoKey::BACKSLASH, AltoKey::LF, AltoKey::BS, AltoKey::BLANK_TOP
+    AltoKey::PLUS, AltoKey::BACKSLASH, AltoKey::LF, AltoKey::DEL
   });
 }
 
-TEST_CASE("AltoKeyboardLayout puts TAB, Q to P, [, ], the arrow and DEL in the second row") {
+TEST_CASE("AltoKeyboardLayout puts TAB, Q to P, [, ], the arrow, BS and the top blank key in the second row") {
   CHECK(rowOf(1) == Keys{
     AltoKey::TAB, AltoKey::Q, AltoKey::W, AltoKey::E, AltoKey::R, AltoKey::T, AltoKey::Y, AltoKey::U, AltoKey::I,
-    AltoKey::O, AltoKey::P, AltoKey::LEFT_BRACKET, AltoKey::RIGHT_BRACKET, AltoKey::ARROW, AltoKey::DEL
+    AltoKey::O, AltoKey::P, AltoKey::LEFT_BRACKET, AltoKey::RIGHT_BRACKET, AltoKey::ARROW, AltoKey::BS,
+    AltoKey::BLANK_TOP
   });
 }
 
@@ -65,15 +75,15 @@ TEST_CASE("AltoKeyboardLayout puts CTRL, A to L, ;, ', RETURN and the middle bla
   });
 }
 
-TEST_CASE("AltoKeyboardLayout puts the shifts around Z to / and the bottom blank key right of the right shift in the fourth row") {
+TEST_CASE("AltoKeyboardLayout puts LOCK, the shifts around Z to / and the bottom blank key right of the right shift in the fourth row") {
   CHECK(rowOf(3) == Keys{
-    AltoKey::SHIFT_LEFT, AltoKey::Z, AltoKey::X, AltoKey::C, AltoKey::V, AltoKey::B, AltoKey::N, AltoKey::M,
-    AltoKey::COMMA, AltoKey::PERIOD, AltoKey::SLASH, AltoKey::SHIFT_RIGHT, AltoKey::BLANK_BOTTOM
+    AltoKey::LOCK, AltoKey::SHIFT_LEFT, AltoKey::Z, AltoKey::X, AltoKey::C, AltoKey::V, AltoKey::B, AltoKey::N,
+    AltoKey::M, AltoKey::COMMA, AltoKey::PERIOD, AltoKey::SLASH, AltoKey::SHIFT_RIGHT, AltoKey::BLANK_BOTTOM
   });
 }
 
-TEST_CASE("AltoKeyboardLayout puts LOCK and the space bar in the bottom row") {
-  CHECK(rowOf(4) == Keys{ AltoKey::LOCK, AltoKey::SPACE });
+TEST_CASE("AltoKeyboardLayout puts the space bar alone in the bottom row") {
+  CHECK(rowOf(4) == Keys{ AltoKey::SPACE });
 }
 
 TEST_CASE("AltoKeyboardLayout keeps the keys of a row apart and within the width of the keyboard") {
@@ -85,55 +95,65 @@ TEST_CASE("AltoKeyboardLayout keeps the keys of a row apart and within the width
         right = keyCap.column + keyCap.width;
       }
     }
-    CHECK(right <= AltoKeyboardLayout::COLUMNS);
+    CHECK(right <= doctest::Approx(AltoKeyboardLayout::COLUMNS));
   }
 }
 
-TEST_CASE("AltoKeyboardLayout fills the four upper rows to the right edge of the keyboard") {
-  for (int row = 0; row < 4; row++) {
-    const AltoKey rightmost = rowOf(row).back();
-    for (const AltoKeyCap& keyCap : AltoKeyboardLayout::keyCaps()) {
-      if (keyCap.key == rightmost) {
-        CHECK(keyCap.column + keyCap.width == AltoKeyboardLayout::COLUMNS);
-      }
-    }
+TEST_CASE("AltoKeyboardLayout shifts the rows sideways as the Alto I keyboard Xerox's KeyTest draws") {
+  const AltoKeyboardLayout layout(KEYBOARD);
+  CHECK(layout.frameOf(AltoKey::ESC).minX() == doctest::Approx(43));
+  CHECK(layout.frameOf(AltoKey::TAB).minX() == doctest::Approx(17));
+  CHECK(layout.frameOf(AltoKey::CTRL).minX() == doctest::Approx(30));
+  CHECK(layout.frameOf(AltoKey::LOCK).minX() == doctest::Approx(4));
+  CHECK(layout.frameOf(AltoKey::SPACE).minX() == doctest::Approx(147));
+}
+
+TEST_CASE("AltoKeyboardLayout makes TAB, CTRL, RETURN and the shifts two keys wide and the space bar nine") {
+  for (const AltoKey key : { AltoKey::TAB, AltoKey::CTRL, AltoKey::RETURN, AltoKey::SHIFT_LEFT, AltoKey::SHIFT_RIGHT }) {
+    CHECK(widthOf(key) == 2);
   }
+  CHECK(widthOf(AltoKey::SPACE) == 9);
 }
 
-TEST_CASE("AltoKeyboardLayout spreads the keys over the whole area, a key width the area's width over 17, a row a fifth of its height, with a gap between keys") {
+TEST_CASE("AltoKeyboardLayout spreads the keys over the whole area, a row a fifth of its height, with a gap between keys") {
   const AltoKeyboardLayout layout(KEYBOARD);
-  CHECK(layout.frameOf(AltoKey::ESC) == PageRect(4, 4, 36, 36));
-  CHECK(layout.frameOf(AltoKey::BLANK_TOP) == PageRect(644, 4, 36, 36));
-  CHECK(layout.frameOf(AltoKey::Q) == PageRect(84, 44, 36, 36));
-  CHECK(layout.frameOf(AltoKey::RETURN) == PageRect(524, 84, 116, 36));
-  CHECK(layout.frameOf(AltoKey::SHIFT_LEFT) == PageRect(4, 124, 96, 36));
-  CHECK(layout.frameOf(AltoKey::SPACE) == PageRect(164, 164, 356, 36));
+  CHECK(layout.keyWidth() == doctest::Approx(39));
+  CHECK(layout.frameOf(AltoKey::LOCK).minX() == doctest::Approx(4));
+  CHECK(layout.frameOf(AltoKey::BLANK_TOP).maxX() == doctest::Approx(676));
+  CHECK(layout.frameOf(AltoKey::ESC).width() == doctest::Approx(35));
+  CHECK(layout.frameOf(AltoKey::RETURN).width() == doctest::Approx(74));
+  CHECK(layout.frameOf(AltoKey::ESC).minY() == doctest::Approx(4));
+  CHECK(layout.frameOf(AltoKey::SPACE).minY() == doctest::Approx(164));
+  CHECK(layout.frameOf(AltoKey::SPACE).height() == doctest::Approx(36));
 }
 
-TEST_CASE("AltoKeyboardLayout puts Abort in the bottom row, right of the space bar, as wide as the right shift and against the right edge under SWAT") {
+TEST_CASE("AltoKeyboardLayout puts Abort in the bottom row, right of the space bar and against the right edge") {
   const AltoKeyboardLayout layout(KEYBOARD);
-  CHECK(layout.abortFrame() == PageRect(544, 164, 136, 36));
-  CHECK(layout.abortFrame().width() == layout.frameOf(AltoKey::SHIFT_RIGHT).width());
-  CHECK(layout.abortFrame().maxX() == layout.frameOf(AltoKey::BLANK_BOTTOM).maxX());
+  CHECK(layout.abortFrame().minX() > layout.frameOf(AltoKey::SPACE).maxX());
+  CHECK(layout.abortFrame().maxX() == doctest::Approx(layout.frameOf(AltoKey::BLANK_TOP).maxX()));
+  CHECK(layout.abortFrame().minY() == doctest::Approx(layout.frameOf(AltoKey::SPACE).minY()));
+  CHECK(layout.abortFrame().width() == doctest::Approx(132.5));
 }
 
 TEST_CASE("AltoKeyboardLayout places the keys from the corner of its area") {
-  const AltoKeyboardLayout layout(PageRect(100, 300, 684, 204));
-  CHECK(layout.frameOf(AltoKey::ESC) == PageRect(104, 304, 36, 36));
+  const AltoKeyboardLayout layout(PageRect(100, 300, 680, 204));
+  CHECK(layout.frameOf(AltoKey::ESC).minX() == doctest::Approx(143));
+  CHECK(layout.frameOf(AltoKey::ESC).minY() == doctest::Approx(304));
 }
 
 TEST_CASE("AltoKeyboardLayout finds the key under a point") {
   const AltoKeyboardLayout layout(KEYBOARD);
-  CHECK(layout.keyAt(PagePoint(20, 20)) == AltoKey::ESC);
-  CHECK(layout.keyAt(PagePoint(679, 159)) == AltoKey::BLANK_BOTTOM);
+  CHECK(layout.keyAt(PagePoint(60, 20)) == AltoKey::ESC);
+  CHECK(layout.keyAt(PagePoint(610, 140)) == AltoKey::BLANK_BOTTOM);
   CHECK(layout.keyAt(PagePoint(340, 180)) == AltoKey::SPACE);
-  CHECK(layout.keyAt(PagePoint(600, 100)) == AltoKey::RETURN);
+  CHECK(layout.keyAt(PagePoint(570, 100)) == AltoKey::RETURN);
 }
 
-TEST_CASE("AltoKeyboardLayout finds no key in the gaps between keys, beside the space bar or out of its area") {
+TEST_CASE("AltoKeyboardLayout finds no key in the gaps between keys, beside a row or out of its area") {
   const AltoKeyboardLayout layout(KEYBOARD);
-  CHECK_FALSE(layout.keyAt(PagePoint(42, 20)).has_value());
-  CHECK_FALSE(layout.keyAt(PagePoint(20, 42)).has_value());
+  CHECK_FALSE(layout.keyAt(PagePoint(80, 20)).has_value());
+  CHECK_FALSE(layout.keyAt(PagePoint(20, 20)).has_value());
+  CHECK_FALSE(layout.keyAt(PagePoint(60, 42)).has_value());
   CHECK_FALSE(layout.keyAt(PagePoint(140, 180)).has_value());
   CHECK_FALSE(layout.keyAt(PagePoint(600, 180)).has_value());
   CHECK_FALSE(layout.keyAt(PagePoint(20, 300)).has_value());
@@ -141,10 +161,10 @@ TEST_CASE("AltoKeyboardLayout finds no key in the gaps between keys, beside the 
 
 TEST_CASE("AltoKeyboardLayout tells the keys a touch holds: the key under it, or left shift and SWAT together on Abort, as the Alto OS reads an abort") {
   const AltoKeyboardLayout layout(KEYBOARD);
-  CHECK(layout.keysAt(PagePoint(20, 20)) == Keys{ AltoKey::ESC });
+  CHECK(layout.keysAt(PagePoint(60, 20)) == Keys{ AltoKey::ESC });
   CHECK(layout.keysAt(PagePoint(600, 180)) == Keys{ AltoKey::SHIFT_LEFT, AltoKey::BLANK_BOTTOM });
-  CHECK(layout.keysAt(PagePoint(540, 180)).empty());
-  CHECK(layout.keysAt(PagePoint(42, 20)).empty());
+  CHECK(layout.keysAt(PagePoint(520, 180)).empty());
+  CHECK(layout.keysAt(PagePoint(80, 20)).empty());
 }
 
 TEST_CASE("AltoKeyboardLayout labels the letter keys with their capital") {

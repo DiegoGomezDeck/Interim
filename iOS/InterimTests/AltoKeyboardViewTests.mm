@@ -6,13 +6,13 @@
 #include <memory>
 #include <vector>
 
-static const CGRect     KEYBOARD_PANEL = { { 0, 0 }, { 684, 204 } };
-static const CGPoint    ON_A           = { 100, 100 };
-static const CGPoint    ON_LEFT_SHIFT  = { 50, 140 };
-static const CGPoint    ON_BLANK_TOP   = { 660, 20 };
-static const CGPoint    ON_SWAT        = { 660, 140 };
+static const CGRect     KEYBOARD_PANEL = { { 0, 0 }, { 680, 204 } };
+static const CGPoint    ON_A           = { 125, 100 };
+static const CGPoint    ON_LEFT_SHIFT  = { 80, 140 };
+static const CGPoint    ON_BLANK_TOP   = { 655, 60 };
+static const CGPoint    ON_SWAT        = { 610, 140 };
 static const CGPoint    ON_ABORT       = { 600, 180 };
-static const CGPoint    BETWEEN_KEYS   = { 42, 20 };
+static const CGPoint    BETWEEN_KEYS   = { 80, 20 };
 static const NSUInteger ALTO_KEYS      = 61;
 static const NSUInteger ABORT          = 1;
 

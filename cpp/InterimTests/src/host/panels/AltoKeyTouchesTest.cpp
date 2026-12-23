@@ -6,14 +6,14 @@
 #include <vector>
 
 
-static const AltoKeyboardLayout LAYOUT(PageRect(0, 0, 684, 204));
-static const PagePoint          ON_ESC(20, 20);
-static const PagePoint          ON_A(100, 100);
-static const PagePoint          ON_LEFT_SHIFT(50, 140);
+static const AltoKeyboardLayout LAYOUT(PageRect(0, 0, 680, 204));
+static const PagePoint          ON_ESC(60, 20);
+static const PagePoint          ON_A(125, 100);
+static const PagePoint          ON_LEFT_SHIFT(80, 140);
 static const PagePoint          ON_SPACE(340, 180);
 static const PagePoint          ON_ABORT(600, 180);
-static const PagePoint          ON_SWAT(660, 140);
-static const PagePoint          BETWEEN_KEYS(42, 20);
+static const PagePoint          ON_SWAT(610, 140);
+static const PagePoint          BETWEEN_KEYS(80, 20);
 static const uintptr_t          FIRST_FINGER  = 1;
 static const uintptr_t          SECOND_FINGER = 2;
 static const uintptr_t          THIRD_FINGER  = 3;

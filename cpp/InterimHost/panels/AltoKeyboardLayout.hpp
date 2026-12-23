@@ -25,7 +25,7 @@ private:
 
 public:
   static constexpr int    ROWS    = 5;
-  static constexpr double COLUMNS = 17;
+  static constexpr double COLUMNS = 52.0 / 3;
 
   explicit AltoKeyboardLayout(const PageRect& area);
 
