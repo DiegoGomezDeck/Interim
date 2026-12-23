@@ -26,12 +26,12 @@ bool OverviewArrangement::isWorthTurning(const ScreenPlacement& above, const Scr
 }
 
 ScreenPlacement OverviewArrangement::placedWith(const TitlePlace& titles) const {
-  const ScreenRows        rows    = largestRows(titles);
-  const double            zoom    = _page.zoomFor(AntialiasedScaling(), rows.zoomIn(_page, titles));
-  std::map<int, PageRect> frames;
-  int                     machine = 0;
+  const ScreenRows            rows    = largestRows(titles);
+  const double                zoom    = _page.zoomFor(AntialiasedScaling(), rows.zoomIn(_page, titles));
+  std::map<int, TitledScreen> screens;
+  int                         machine = 0;
   for (const PageRect& frame : rows.spreadIn(_page, zoom)) {
-    frames.insert({ machine++, frame });
+    screens.insert({ machine++, TitledScreen(frame, titles) });
   }
-  return ScreenPlacement(frames, titles, zoom);
+  return ScreenPlacement(screens, zoom);
 }

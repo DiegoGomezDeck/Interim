@@ -2,9 +2,8 @@
 
 static const double SAME_ZOOM = 1e-9;
 
-ScreenPlacement::ScreenPlacement(const std::map<int, PageRect>& frames, const TitlePlace& titles, double zoom) :
-  _frames(frames),
-  _titles(&titles),
+ScreenPlacement::ScreenPlacement(const std::map<int, TitledScreen>& screens, double zoom) :
+  _screens(screens),
   _zoom(zoom)
 {
 }
@@ -14,24 +13,24 @@ double ScreenPlacement::zoom() const {
 }
 
 bool ScreenPlacement::shows(int machine) const {
-  return _frames.count(machine) > 0;
+  return _screens.count(machine) > 0;
 }
 
 PageRect ScreenPlacement::frameOf(int machine) const {
-  return _frames.at(machine);
+  return _screens.at(machine).frame();
 }
 
 PageRect ScreenPlacement::titleOf(int machine) const {
-  return _titles->titleOf(frameOf(machine));
+  return _screens.at(machine).title();
 }
 
-bool ScreenPlacement::hasTurnedTitles() const {
-  return _titles->isTurned();
+bool ScreenPlacement::hasTurnedTitle(int machine) const {
+  return _screens.at(machine).hasTurnedTitle();
 }
 
 std::optional<int> ScreenPlacement::machineAt(const PagePoint& point) const {
-  for (const auto& [machine, frame] : _frames) {
-    if (frame.contains(point)) {
+  for (const auto& [machine, screen] : _screens) {
+    if (screen.frame().contains(point)) {
       return machine;
     }
   }
@@ -43,5 +42,5 @@ bool ScreenPlacement::isLargerThan(const ScreenPlacement& other) const {
 }
 
 bool ScreenPlacement::operator==(const ScreenPlacement& other) const {
-  return _titles == other._titles && _frames == other._frames;
+  return _screens == other._screens;
 }

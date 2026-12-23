@@ -22,15 +22,15 @@ ScreenPlacement FocusArrangement::placedWith(const TitlePlace& titles) const {
   const double                       zoom       = _page.zoomFor(_scaling, largestZoomWithThumbnails(titles));
   const std::optional<ThumbnailRows> thumbnails = ThumbnailRows::largest(_page, zoom, titles, _machines - 1);
   if (!thumbnails.has_value()) {
-    return ScreenPlacement({ { _focused, _page.centred(zoom) } }, titles, zoom);
+    return ScreenPlacement({ { _focused, TitledScreen(_page.centred(zoom), titles) } }, zoom);
   }
   const double                thumbnailZoom = _page.zoomFor(AntialiasedScaling(), std::min(thumbnails->zoom(), zoom));
   const std::vector<PageRect> places        = thumbnails->frames(thumbnailZoom);
-  std::map<int, PageRect>     frames        = { { _focused, thumbnails->focusedFrame(thumbnailZoom) } };
+  std::map<int, TitledScreen> screens       = { { _focused, TitledScreen(thumbnails->focusedFrame(thumbnailZoom), titles) } };
   for (int thumbnail = 0; thumbnail < _machines - 1; thumbnail++) {
-    frames.insert({ machineOfThumbnail(thumbnail), places.at((size_t) thumbnail) });
+    screens.insert({ machineOfThumbnail(thumbnail), TitledScreen(places.at((size_t) thumbnail), titles) });
   }
-  return ScreenPlacement(frames, titles, zoom);
+  return ScreenPlacement(screens, zoom);
 }
 
 double FocusArrangement::largestZoom(const TitlePlace& titles) const {

@@ -103,7 +103,7 @@ static const CGFloat        CARD_MARGINS = 8;
   [title showAlone:[self isAlone]];
   if (shown) {
     screen.frame = PageGeometry::cgRectOf(placement.frameOf((int) machine));
-    [title placeIn:PageGeometry::cgRectOf(placement.titleOf((int) machine)) turned:placement.hasTurnedTitles()];
+    [title placeIn:PageGeometry::cgRectOf(placement.titleOf((int) machine)) turned:placement.hasTurnedTitle((int) machine)];
   }
 }
 

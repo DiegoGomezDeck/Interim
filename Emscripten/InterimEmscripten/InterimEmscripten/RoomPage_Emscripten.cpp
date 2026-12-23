@@ -43,13 +43,13 @@ val RoomPage_Emscripten::placement() const {
     if (placement.shows(machine)) {
       placed.set("screen", RectObject_Emscripten::of(placement.frameOf(machine)));
       placed.set("title", RectObject_Emscripten::of(placement.titleOf(machine)));
+      placed.set("turned", placement.hasTurnedTitle(machine));
     }
     machines.call<void>("push", placed);
   }
   val object = val::object();
   object.set("focused", _stage.focused().value_or(NOT_FOCUSED));
   object.set("alone", _stage.stop() == RoomStop::ALONE);
-  object.set("turnedTitles", placement.hasTurnedTitles());
   object.set("machines", machines);
   return object;
 }

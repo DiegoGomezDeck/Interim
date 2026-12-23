@@ -11,14 +11,14 @@ static const PixelPerfectScaling WHOLE_PIXELS;
 
 TEST_CASE("FocusArrangement shows the focused Alto as large as the page allows and the other in the space left below, at least 100 points tall") {
   const ScreenPlacement placement = FocusArrangement(IPAD_PORTRAIT, 2, 1, FILL).placement();
-  CHECK(placement.hasTurnedTitles());
+  CHECK(placement.hasTurnedTitle(1));
   CHECK(isAt(placement.frameOf(0), 373.25, 1069.33, 87.50, 116.67));
   CHECK(isAt(placement.frameOf(1), 22.00, 8.00, 790.00, 1053.33));
 }
 
 TEST_CASE("FocusArrangement shows the focused Alto at the largest whole scale, the others larger in the space that leaves") {
   const ScreenPlacement placement = FocusArrangement(IPAD_PORTRAIT, 3, 1, WHOLE_PIXELS).placement();
-  CHECK(!placement.hasTurnedTitles());
+  CHECK(!placement.hasTurnedTitle(1));
   CHECK(isAt(placement.frameOf(0), 118.00, 852.00, 240.00, 320.00));
   CHECK(isAt(placement.frameOf(1), 114.00, 22.00, 606.00, 808.00));
   CHECK(isAt(placement.frameOf(2), 476.00, 852.00, 240.00, 320.00));
@@ -26,7 +26,7 @@ TEST_CASE("FocusArrangement shows the focused Alto at the largest whole scale, t
 
 TEST_CASE("FocusArrangement shows the others at the right when that leaves the focused one larger, in two rows") {
   const ScreenPlacement placement = FocusArrangement(IPAD_LANDSCAPE, 3, 1, FILL).placement();
-  CHECK(placement.hasTurnedTitles());
+  CHECK(placement.hasTurnedTitle(1));
   CHECK(isAt(placement.frameOf(0), 796.00, 8.67, 303.00, 404.00));
   CHECK(isAt(placement.frameOf(1), 95.00, 13.00, 606.00, 808.00));
   CHECK(isAt(placement.frameOf(2), 796.00, 421.33, 303.00, 404.00));
@@ -34,7 +34,7 @@ TEST_CASE("FocusArrangement shows the others at the right when that leaves the f
 
 TEST_CASE("FocusArrangement shows four others at the right in two rows of two") {
   const ScreenPlacement placement = FocusArrangement(IPAD_LANDSCAPE, 5, 1, FILL).placement();
-  CHECK(placement.hasTurnedTitles());
+  CHECK(placement.hasTurnedTitle(1));
   CHECK(isAt(placement.frameOf(0), 650.00, 55.78, 250.00, 333.33));
   CHECK(isAt(placement.frameOf(1), 22.00, 13.00, 606.00, 808.00));
   CHECK(isAt(placement.frameOf(2), 922.00, 55.78, 250.00, 333.33));
@@ -44,7 +44,7 @@ TEST_CASE("FocusArrangement shows four others at the right in two rows of two") 
 
 TEST_CASE("FocusArrangement shows the others at the right of a tall page when they are larger there") {
   const ScreenPlacement placement = FocusArrangement(IPAD_PORTRAIT, 5, 1, WHOLE_PIXELS).placement();
-  CHECK(!placement.hasTurnedTitles());
+  CHECK(!placement.hasTurnedTitle(1));
   CHECK(isAt(placement.frameOf(0), 622.50, 22.00, 203.25, 271.00));
   CHECK(isAt(placement.frameOf(1), 8.25, 193.00, 606.00, 808.00));
   CHECK(isAt(placement.frameOf(2), 622.50, 315.00, 203.25, 271.00));
@@ -54,13 +54,13 @@ TEST_CASE("FocusArrangement shows the others at the right of a tall page when th
 
 TEST_CASE("FocusArrangement shows the only Alto of a room in the middle") {
   const ScreenPlacement placement = FocusArrangement(WEB_RETINA, 1, 0, FILL).placement();
-  CHECK(!placement.hasTurnedTitles());
+  CHECK(!placement.hasTurnedTitle(0));
   CHECK(isAt(placement.frameOf(0), 227.00, 70.00, 606.00, 808.00));
 }
 
 TEST_CASE("FocusArrangement shows the others in rows of two and two below on a phone") {
   const ScreenPlacement placement = FocusArrangement(IPHONE_PORTRAIT, 5, 1, WHOLE_PIXELS).placement();
-  CHECK(!placement.hasTurnedTitles());
+  CHECK(!placement.hasTurnedTitle(1));
   CHECK(isAt(placement.frameOf(0), 30.58, 372.33, 150.62, 200.83));
   CHECK(isAt(placement.frameOf(1), 95.50, 81.00, 202.00, 269.33));
   CHECK(isAt(placement.frameOf(2), 211.79, 372.33, 150.62, 200.83));
@@ -70,7 +70,7 @@ TEST_CASE("FocusArrangement shows the others in rows of two and two below on a p
 
 TEST_CASE("FocusArrangement shows the others in a row below on a phone") {
   const ScreenPlacement placement = FocusArrangement(IPHONE_PORTRAIT, 5, 1, FILL).placement();
-  CHECK(!placement.hasTurnedTitles());
+  CHECK(!placement.hasTurnedTitle(1));
   CHECK(isAt(placement.frameOf(0), 8.00, 654.11, 88.25, 117.67));
   CHECK(isAt(placement.frameOf(1), 8.00, 105.22, 377.00, 502.67));
   CHECK(isAt(placement.frameOf(2), 104.25, 654.11, 88.25, 117.67));
@@ -80,7 +80,7 @@ TEST_CASE("FocusArrangement shows the others in a row below on a phone") {
 
 TEST_CASE("FocusArrangement shows the others beside the focused on a low phone page") {
   const ScreenPlacement placement = FocusArrangement(IPHONE_LANDSCAPE, 3, 1, FILL).placement();
-  CHECK(placement.hasTurnedTitles());
+  CHECK(placement.hasTurnedTitle(1));
   CHECK(isAt(placement.frameOf(0), 370.00, 59.67, 189.50, 252.67));
   CHECK(isAt(placement.frameOf(1), 81.00, 8.00, 267.00, 356.00));
   CHECK(isAt(placement.frameOf(2), 581.50, 59.67, 189.50, 252.67));

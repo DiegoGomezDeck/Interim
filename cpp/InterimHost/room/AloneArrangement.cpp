@@ -30,5 +30,5 @@ ScreenPlacement AloneArrangement::placedWith(const TitlePlace& titles) const {
 
 ScreenPlacement AloneArrangement::placed(double fitting, const TitlePlace& titles) const {
   const double zoom = _page.zoomFor(AntialiasedScaling(), fitting);
-  return ScreenPlacement({ { _machine, _page.centred(zoom) } }, titles, zoom);
+  return ScreenPlacement({ { _machine, TitledScreen(_page.centred(zoom), titles) } }, zoom);
 }

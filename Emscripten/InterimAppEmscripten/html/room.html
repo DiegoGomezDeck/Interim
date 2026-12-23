@@ -425,8 +425,8 @@
         }
       }
 
-      function placeTitle(title, placed, isTurned, isFocused, isAlone) {
-        title.show(placed, isTurned, isFocused, isAlone);
+      function placeTitle(title, placed, isFocused, isAlone) {
+        title.show(placed, placed.turned, isFocused, isAlone);
         if (placed.shown) {
           putAt(title.element, placed.title);
         }
@@ -439,7 +439,7 @@
         var screens    = document.getElementById("roomScreens");
         screenCanvases().forEach(function(canvas, machine) {
           placeCanvas(canvas, placement.machines[machine], machine === focused, !isOverview && machine !== focused);
-          placeTitle(titles[machine], placement.machines[machine], placement.turnedTitles, machine === focused, placement.alone);
+          placeTitle(titles[machine], placement.machines[machine], machine === focused, placement.alone);
         });
         screens.classList.toggle("overview", isOverview);
         screens.classList.toggle("alone", placement.alone);

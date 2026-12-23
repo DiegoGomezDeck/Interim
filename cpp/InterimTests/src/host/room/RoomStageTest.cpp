@@ -193,7 +193,7 @@ TEST_CASE("RoomStage shows the focused one of four Altos at two pixels for each 
   putOn(IPAD_LANDSCAPE, 2, &stage);
   CHECK(stage.spread(middleOf(stage.placement().frameOf(0))));
   CHECK(stage.placement().zoom() == 1);
-  CHECK(stage.placement().hasTurnedTitles());
+  CHECK(stage.placement().hasTurnedTitle(0));
 }
 
 TEST_CASE("RoomStage goes from the overview straight to filling the free space when whole pixels show the focused Alto hardly larger than the overview does") {

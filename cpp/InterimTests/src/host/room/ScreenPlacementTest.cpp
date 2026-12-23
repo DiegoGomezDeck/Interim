@@ -8,19 +8,19 @@ static const PageRect LEFT(30, 40, 100, 200);
 static const PageRect RIGHT(180, 40, 100, 200);
 
 TEST_CASE("ScreenPlacement puts the title above the screen, aligned with its left, no wider than it") {
-  const ScreenPlacement placement({ { 0, LEFT } }, TitlePlace::above(), 1);
+  const ScreenPlacement placement({ { 0, TitledScreen(LEFT, TitlePlace::above()) } }, 1);
   CHECK(placement.titleOf(0) == PageRect(30, 18, 100, 20));
-  CHECK_FALSE(placement.hasTurnedTitles());
+  CHECK_FALSE(placement.hasTurnedTitle(0));
 }
 
 TEST_CASE("ScreenPlacement puts a turned title on the left of the screen, aligned with its top, no longer than it") {
-  const ScreenPlacement placement({ { 0, LEFT } }, TitlePlace::turned(), 1);
+  const ScreenPlacement placement({ { 0, TitledScreen(LEFT, TitlePlace::turned()) } }, 1);
   CHECK(placement.titleOf(0) == PageRect(8, 40, 20, 200));
-  CHECK(placement.hasTurnedTitles());
+  CHECK(placement.hasTurnedTitle(0));
 }
 
 TEST_CASE("ScreenPlacement finds the Alto whose screen a point is on, none in a gap nor on a title") {
-  const ScreenPlacement placement({ { 0, LEFT }, { 1, RIGHT } }, TitlePlace::above(), 1);
+  const ScreenPlacement placement({ { 0, TitledScreen(LEFT, TitlePlace::above()) }, { 1, TitledScreen(RIGHT, TitlePlace::above()) } }, 1);
   CHECK(placement.machineAt(PagePoint(31, 41)) == 0);
   CHECK(placement.machineAt(PagePoint(200, 200)) == 1);
   CHECK_FALSE(placement.machineAt(PagePoint(150, 100)).has_value());

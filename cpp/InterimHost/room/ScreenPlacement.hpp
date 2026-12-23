@@ -3,7 +3,7 @@
 
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
-#include "room/TitlePlace.hpp"
+#include "room/TitledScreen.hpp"
 
 #include <map>
 #include <optional>
@@ -11,12 +11,11 @@
 
 class ScreenPlacement {
 private:
-  std::map<int, PageRect> _frames;
-  const TitlePlace*       _titles;
-  double                  _zoom;
+  std::map<int, TitledScreen> _screens;
+  double                      _zoom;
 
 public:
-  ScreenPlacement(const std::map<int, PageRect>& frames, const TitlePlace& titles, double zoom);
+  ScreenPlacement(const std::map<int, TitledScreen>& screens, double zoom);
 
   double zoom() const;
 
@@ -26,7 +25,7 @@ public:
 
   PageRect titleOf(int machine) const;
 
-  bool hasTurnedTitles() const;
+  bool hasTurnedTitle(int machine) const;
 
   std::optional<int> machineAt(const PagePoint& point) const;
 

@@ -83,7 +83,7 @@ This folder is outside `cpp/`, so Babel never converts it.
 - `InterimAppEmscripten/`: `main.cpp` (embind, for `room.html`, `readRoom`, a room or run file read by `RoomJSON`
   as its name, description, help, runs (each the object `RunObject_Emscripten` makes of the `Run`, so no page keeps a copy of the run format), labels and snapshots, or its `problem`, `startRoom`, which makes its `RoomPage_Emscripten`,
   `resizeRoom` (the place of `#roomScreens` and the window in window coordinates, and the device pixel ratio), `roomPlacement` (which Alto is
-  focused, whether it is alone, whether the titles are turned, and for each Alto whether it shows and where its screen and title go), `roomCard` (where a card of a size goes for an Alto),
+  focused, whether it is alone, and for each Alto whether it shows, where its screen and title go and whether its title is turned), `roomCard` (where a card of a size goes for an Alto),
   `roomLanes`, `snapshotRefusal` (why a snapshot does not open in the room, or nothing), `tapRoom`, `focusRoom`, `toggleRoomAlone`, `beginRoomPinch`, `pinchRoom` and `turnRoomWheel` (they answer whether the pinch changed the view), `showRoomOverview`, `roomFocused`
   (-1 in the overview), `playRoomSound`, `takesKey`, `takesMouseButton` and `isPasteShortcut`; for `room-worker.js`
   `startLane` and `startLaneFromSnapshot`, which start one lane of the room in a Web Worker (`LaneWorker_Emscripten`), and `laneFocus`,
