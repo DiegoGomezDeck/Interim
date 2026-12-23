@@ -18,7 +18,8 @@
 #include <vector>
 
 
-static const std::string RESTRICTED  = "restricted";
+static const std::string RESTRICTED     = "restricted";
+static const int         SOME_SCANLINES = 100000;
 static const std::string STATION_101 = "{\"drive0\": null, \"label\": \"One\", \"hostAddress\": \"101\"}";
 static const std::string STATION_102 = "{\"drive0\": null, \"label\": \"Two\", \"hostAddress\": \"102\"}";
 static const std::string STATION_103 = "{\"drive0\": null, \"label\": \"Three\", \"hostAddress\": \"103\"}";
@@ -119,4 +120,28 @@ TEST_CASE("RoomSnapshot names by its place in the room an Alto whose host addres
 
 TEST_CASE("RoomSnapshot is refused by a room of another number of Altos") {
   CHECK(refusal(PLAIN, STATION_101 + ", " + STATION_102) == "this snapshot has 1 Alto, and the room has 2 Altos");
+}
+
+static std::vector<unsigned short> wordsOf(const FrameBuffer& frame) {
+  std::vector<unsigned short> words;
+  for (int scanline = 0; scanline < FrameBuffer::HEIGHT; scanline++) {
+    for (int word = 0; word < FrameBuffer::SCANLINE_WORDS; word++) {
+      words.push_back(frame.word(scanline, word));
+    }
+  }
+  return words;
+}
+
+TEST_CASE("RoomSnapshot gives the screen of every Alto as it was, in the room's order, with no room nor PROMs to run them") {
+  const PROMImagesFake                     proms = AltoIIPROMImagesFake::running();
+  std::ostringstream                       out;
+  MillisClockFake                          clock;
+  ConsoleSessionHost                       host(&clock, out);
+  std::vector<std::unique_ptr<RunSession>> saved = running(roomOf(STATION_101 + ", " + STATION_102), &proms, &host);
+  saved[1]->session()->machine()->run(SOME_SCANLINES);
+  const std::vector<std::unique_ptr<FrameBuffer>> screens = RoomSnapshot(snapshotOf(saved).bytes()).screens();
+  REQUIRE(screens.size() == 2);
+  CHECK(wordsOf(*screens[0]) == wordsOf(saved[0]->session()->machine()->frameBuffer()));
+  CHECK(wordsOf(*screens[1]) == wordsOf(saved[1]->session()->machine()->frameBuffer()));
+  CHECK(wordsOf(*screens[0]) != wordsOf(*screens[1]));
 }

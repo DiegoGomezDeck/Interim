@@ -93,6 +93,14 @@ std::string RoomSnapshot::countOf(int machines) {
   return machines == 1 ? "1 Alto" : std::to_string(machines) + " Altos";
 }
 
+std::vector<std::unique_ptr<FrameBuffer>> RoomSnapshot::screens() const {
+  std::vector<std::unique_ptr<FrameBuffer>> screens;
+  for (const MachineSnapshot& machine : _machines) {
+    screens.push_back(machine.screen());
+  }
+  return screens;
+}
+
 std::string RoomSnapshot::refusalFor(const Room& room) const {
   if ((int) _machines.size() != room.size()) {
     return "this snapshot has " + countOf((int) _machines.size()) + ", and the room has " + countOf(room.size());

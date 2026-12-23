@@ -4,6 +4,7 @@
 #include "Room.hpp"
 #include "snapshots/MachineSnapshot.hpp"
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -36,6 +37,8 @@ public:
   std::vector<unsigned char> bytes() const;
 
   void writeTo(const std::string& path) const;
+
+  std::vector<std::unique_ptr<FrameBuffer>> screens() const;
 
   std::string refusalFor(const Room& room) const;
 

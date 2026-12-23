@@ -7,8 +7,10 @@
 #include "snapshots/CompressedSnapshot.hpp"
 
 
-static const std::string HARDWARE = "hardware";
-static const std::string STATE    = "state";
+static const std::string HARDWARE     = "hardware";
+static const std::string STATE        = "state";
+static const std::string DISPLAY      = "display";
+static const std::string FRAME_BUFFER = "frame buffer";
 
 MachineSnapshot::MachineSnapshot(const MachineHardware& hardware, const InterimSession& session) :
   _blocks(),
@@ -66,6 +68,16 @@ std::unique_ptr<TridentPackFile> MachineSnapshot::tridentPack(int drive) const {
   }
   Inflater image(_blocks.at(name));
   return std::make_unique<TridentPackFile>(_hardware.tridentGeometry(drive), &image, name);
+}
+
+std::unique_ptr<FrameBuffer> MachineSnapshot::screen() const {
+  const std::unique_ptr<Snapshot> state  = CompressedSnapshot::snapshotIn(_blocks.at(STATE));
+  std::unique_ptr<FrameBuffer>    screen = std::make_unique<FrameBuffer>();
+  SnapshotReader                  reader(state.get());
+  reader.openSection(DISPLAY);
+  reader.openSection(FRAME_BUFFER);
+  screen->restoreFrom(&reader);
+  return screen;
 }
 
 void MachineSnapshot::restore(InterimSession* session) const {

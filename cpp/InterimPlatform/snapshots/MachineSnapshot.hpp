@@ -2,6 +2,7 @@
 #define MachineSnapshot_hpp
 
 #include "disk/DiskUnit.hpp"
+#include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/TridentPackFile.hpp"
 #include "session/InterimSession.hpp"
@@ -38,6 +39,8 @@ public:
   std::unique_ptr<DiskPackFile> pack(DiskUnit unit) const;
 
   std::unique_ptr<TridentPackFile> tridentPack(int drive) const;
+
+  std::unique_ptr<FrameBuffer> screen() const;
 
   void restore(InterimSession* session) const;
 
