@@ -7,6 +7,14 @@ LobbyIcon::LobbyIcon(const std::string& name, const std::string& title) :
 {
 }
 
+LobbyIcon LobbyIcon::highlights() {
+  return LobbyIcon("highlights", "Highlights");
+}
+
+LobbyIcon LobbyIcon::all() {
+  return LobbyIcon("all", "All");
+}
+
 LobbyIcon LobbyIcon::ready() {
   return LobbyIcon("ready", "Ready to use");
 }

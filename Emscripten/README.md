@@ -265,7 +265,7 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
   the Alto has a row of lights for each drive with a pack. What the Alto writes on a Trident pack
   lasts until the next reset: there is no Download pack for them yet. Any other value is a problem:
   `the run runs/x.json says trident2 true: it names a Trident pack, or null`.
-- `featured`: optional, `true` for a run the lobby and the iOS app's list show before the user asks for all of them;
+- `featured`: optional, also in a room, `true` for a run the lobby and the iOS app's list show before the user asks for all of them;
   `false` when absent. Any other value is a problem: the lobby and the iOS app leave the run out and say
   `the run runs/x.json says featured "yes": it is true or false`, and `room.html` does not start it, saying the same.
 - `commands`: optional, a list of alternatives the user may type, each `{"label": "Start Smalltalk-76", "text":

@@ -161,7 +161,9 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   runs. `RoomText` gives a room's details, a list, as its card shows them: its number of Altos (`altos`), then each label in the
   room's order. `LobbyIcons` gives the `LobbyIcon`s a list draws on a room or a run (`Room(run)`), in this order: Ready to use when it is
   given snapshots to start it from, its topics, in the order of `RunTopic::all()`, Sound (`playsAudioDAC` or a loudspeaker in the utility port) and Printer (a Dover); a
-  room has its own topics and the sound and printers of all its Altos, and each host draws an icon by its `name`. `Room::isAvailableIn` (`cpp/InterimShared`) says whether the packs of every run of a room are in the
+  room has its own topics and the sound and printers of all its Altos, and each host draws an icon by its `name`. `LobbySelection` says which cards the lobby shows, given a `LobbyEntry` of each room and run: it starts on
+  Highlights, the ones that say `"featured": true`, or on All with none; `filters()` offers those two and each icon that some card has, `choose` takes one by its `name`, and `search` finds the
+  words of a text in the name, the description and the commands of a card, `commandFoundIn` saying in which command. A search leaves the Highlights for All until the text is empty, and choosing them empties it. `Room::isAvailableIn` (`cpp/InterimShared`) says whether the packs of every run of a room are in the
   restricted resources, as `Run` says it of one run. `RunRoom` is the room of a run, as it is now (its host address may have
   been chosen), with the snapshots its file names.
 - Lobby cards (`lobby/`): `LobbyCard` is what the card of a room (`ofRoom`) or of a run (`ofRun`) shows: its name,

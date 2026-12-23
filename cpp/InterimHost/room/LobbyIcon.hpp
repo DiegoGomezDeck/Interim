@@ -14,6 +14,10 @@ private:
   LobbyIcon(const std::string& name, const std::string& title);
 
 public:
+  static LobbyIcon highlights();
+
+  static LobbyIcon all();
+
   static LobbyIcon ready();
 
   static LobbyIcon of(const RunTopic& topic);
