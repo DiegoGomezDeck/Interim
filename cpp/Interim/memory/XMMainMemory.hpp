@@ -30,6 +30,10 @@ private:
 
   static bool isBankRegister(int address);
 
+  unsigned short readIOPage(int address) const;
+
+  void writeIOPage(int address, unsigned short word);
+
   int bank(Task task, bool extended) const;
 
   int boardAddress(int address, Task task, bool extended) const;

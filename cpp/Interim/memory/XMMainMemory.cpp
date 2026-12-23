@@ -34,28 +34,38 @@ void XMMainMemory::write(int address, unsigned short word) {
 }
 
 unsigned short XMMainMemory::read(int address, Task task, bool extended) const {
-  if (MemoryErrorLogic::decodes(address)) {
-    return _errorLogic.read(address);
-  }
-  if (isBankRegister(address)) {
-    return Word16::fromInt(BANK_FILL | _bankRegisters[address - FIRST_BANK_ADDRESS]);
-  }
   if (MemoryMap::isIOAddress(address)) {
-    return _ioArea->read(address);
+    return readIOPage(address);
   }
   const int location = boardAddress(address, task, extended);
   return wordOf(fetchedDoubleWord(location), location);
 }
 
 void XMMainMemory::write(int address, unsigned short word, Task task, bool extended) {
+  if (MemoryMap::isIOAddress(address)) {
+    writeIOPage(address, word);
+  } else {
+    store(boardAddress(address, task, extended), word);
+  }
+}
+
+unsigned short XMMainMemory::readIOPage(int address) const {
+  if (MemoryErrorLogic::decodes(address)) {
+    return _errorLogic.read(address);
+  }
+  if (isBankRegister(address)) {
+    return Word16::fromInt(BANK_FILL | _bankRegisters[address - FIRST_BANK_ADDRESS]);
+  }
+  return _ioArea->read(address);
+}
+
+void XMMainMemory::writeIOPage(int address, unsigned short word) {
   if (MemoryErrorLogic::decodes(address)) {
     _errorLogic.write(address, word);
   } else if (isBankRegister(address)) {
     _bankRegisters[address - FIRST_BANK_ADDRESS] = word;
-  } else if (MemoryMap::isIOAddress(address)) {
-    _ioArea->write(address, word);
   } else {
-    store(boardAddress(address, task, extended), word);
+    _ioArea->write(address, word);
   }
 }
 
