@@ -22,7 +22,8 @@ TEST_CASE("RunTopic has all the topics a run may say, each with a name and a tit
 TEST_CASE("RunTopic tells the names a run may say from the others, and lists them as a problem quotes them") {
   CHECK(RunTopic::isNamed("smalltalk"));
   CHECK(RunTopic::isNamed("games"));
+  CHECK(RunTopic::isNamed("demos"));
   CHECK_FALSE(RunTopic::isNamed("chess"));
   CHECK_FALSE(RunTopic::isNamed(""));
-  CHECK(RunTopic::namesQuoted() == "\"smalltalk\" or \"games\"");
+  CHECK(RunTopic::namesQuoted() == "\"smalltalk\", \"games\" or \"demos\"");
 }

@@ -121,7 +121,7 @@ windows no smaller than 375 by 375 points, the short side of an iPhone SE either
 ## Runs
 
 The app starts on the Interim Alto Lobby, the list of runs, sorted by file name as the web lobby sorts them: screenshot (or "No screenshot"),
-name, description, Alto, control RAM and packs, after the icons of what the demo has, the web's (`LobbyIcons`), drawn with SF Symbols (`LobbyIconImages`): Ready to use, Smalltalk, Games, Sound and Printer. The screenshots are 160 by 120 points, and 96 by 72 in the compact width of an
+name, description, Alto, control RAM and packs, after the icons of what the demo has, the web's (`LobbyIcons`), drawn with SF Symbols (`LobbyIconImages`): Ready to use, Smalltalk, Games, Demos, Sound and Printer. The screenshots are 160 by 120 points, and 96 by 72 in the compact width of an
 iPhone, so the name and details keep most of the row. Like the web lobby, it lists only the runs that say `"featured": true`,
 then a last row, Show all runs (N), that lists them all, and Show featured runs to go back (`RunSelection`); with no
 featured run it lists them all, with no such row. Choosing one boots it with its packs in drives 0 and 1 and its control

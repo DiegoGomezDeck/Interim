@@ -13,6 +13,7 @@ std::vector<RunTopic> RunTopic::all() {
   std::vector<RunTopic> topics;
   topics.push_back(RunTopic("smalltalk", "Smalltalk"));
   topics.push_back(RunTopic("games", "Games"));
+  topics.push_back(RunTopic("demos", "Demos"));
   return topics;
 }
 

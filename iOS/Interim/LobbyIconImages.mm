@@ -9,6 +9,7 @@ static NSString* const SPACE = @"  ";
     @"ready" : @"play.circle",
     @"smalltalk" : @"balloon",
     @"games" : @"gamecontroller",
+    @"demos" : @"sparkles",
     @"sound" : @"speaker.wave.2",
     @"printer" : @"printer",
   };

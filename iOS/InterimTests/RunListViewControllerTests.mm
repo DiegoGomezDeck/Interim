@@ -22,6 +22,7 @@ static const char* const PAPER                  = "{\"name\": \"Paper\", \"backg
 static const char* const IVY                    = "{\"name\": \"Ivy\", \"drive0\": null, \"trident0\": \"disks/trident/ivy.dsk300\"}";
 static const char* const PAPER_ROOM             = "{\"name\": \"Paper room\", \"backgroundColor\": \"#f3ead2\", \"machines\": [{\"label\": \"One\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
 static const char* const GAMES_WITH_SOUND       = "{\"name\": \"Games\", \"topic\": \"games\", \"utilityPort\": \"loudspeaker\", \"drive0\": \"disks/games.dsk\"}";
+static const char* const CLOCK                  = "{\"name\": \"Clock\", \"topic\": \"demos\", \"drive0\": null}";
 static const char* const READY                  = "{\"name\": \"Ready\", \"snapshots\": [{\"label\": \"Ready\", \"file\": \"snapshots/ready.snapshot\"}], \"machines\": [{\"label\": \"One\", \"topic\": \"smalltalk\", \"printer\": \"dover\", \"drive0\": null}]}";
 static const char* const NOWHERE                = "{\"name\": \"Nowhere\", \"machines\": [{\"label\": \"Nope\"}]}";
 static const char* const MAZE                   = "{\"name\": \"Maze\", \"screenshot\": \"screenshots/maze.png\", \"machines\": [{\"label\": \"101\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
@@ -245,6 +246,12 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
   [self listTheFolder];
   XCTAssertEqualObjects([self iconsOf:[self contentOfRow:0]], (@[ @"Games", @"Sound" ]));
   XCTAssertTrue([[self contentOfRow:0].secondaryAttributedText.string hasSuffix:@"Alto II XM · 1K control RAM · drive 0: games.dsk"]);
+}
+
+- (void)testDrawsThatARunIsADemo {
+  _folder.add("a-clock.json", CLOCK);
+  [self listTheFolder];
+  XCTAssertEqualObjects([self iconsOf:[self contentOfRow:0]], @[ @"Demos" ]);
 }
 
 - (void)testDrawsNoIconOnARunThatSaysNothingOfItself {

@@ -37,8 +37,9 @@ TEST_CASE("LobbyIcons gives a room the icons of all its Altos, each once and alw
         std::vector<std::string>{"Sound", "Printer"});
 }
 
-TEST_CASE("LobbyIcons gives a run the icon of its topic, Smalltalk or Games, before Sound") {
+TEST_CASE("LobbyIcons gives a run the icon of its topic, Smalltalk, Games or Demos, before Sound") {
   CHECK(titlesOf("{\"topic\": \"smalltalk\", \"playsAudioDAC\": true, \"drive0\": null}") == std::vector<std::string>{"Smalltalk", "Sound"});
+  CHECK(titlesOf("{\"topic\": \"demos\", \"drive0\": null}") == std::vector<std::string>{"Demos"});
   CHECK(titlesOf("{\"topic\": \"games\", \"utilityPort\": \"loudspeaker\", \"drive0\": null}") == std::vector<std::string>{"Games", "Sound"});
 }
 
