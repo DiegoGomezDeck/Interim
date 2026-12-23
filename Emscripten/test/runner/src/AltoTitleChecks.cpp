@@ -36,7 +36,7 @@ const std::string AltoTitleChecks::READ_TITLES = R"js(() => {
 const std::string AltoTitleChecks::TOLD_TITLE  = "([placed, turned]) => window.interimTitleTold(placed, turned)";
 const std::string AltoTitleChecks::ONE_ALTO    = R"json({"name":"One","machines":[{"label":"101 Alto II XM","drive0":null}]})json";
 const std::string AltoTitleChecks::LONG_TITLE  = R"json([{"width":600,"height":20},false])json";
-const std::string AltoTitleChecks::SHORT_TITLE = R"json([{"width":180,"height":20},false])json";
+const std::string AltoTitleChecks::SHORT_TITLE = R"json([{"width":220,"height":20},false])json";
 const std::string AltoTitleChecks::TURNED      = R"json([{"width":20,"height":600},true])json";
 const std::string AltoTitleChecks::GREEN       = "rgb(87, 208, 107)";
 
@@ -126,7 +126,7 @@ void AltoTitleChecks::testTitleTooShortForTheBarsKeepsTheNameAndTheFigure(Report
   const auto room  = roomOfOne();
   const JSON brief = told(*room, SHORT_TITLE);
   report.check("room: a title too short for the bars shows the whole name and the speed now, without them",
-               brief["chart"]["width"] == JSON(0) && brief["figure"]["width"].asNumber() > 0 && brief["title"]["width"].asNumber() <= 180 && brief["label"]["width"].asNumber() > 60, brief.stringify());
+               brief["chart"]["width"] == JSON(0) && brief["figure"]["width"].asNumber() > 0 && brief["title"]["width"].asNumber() <= 220 && brief["label"]["width"].asNumber() > 60, brief.stringify());
   const JSON again = told(*room, LONG_TITLE);
   report.check("room: the bars come back when the title has room for them", isNear(again["chart"]["width"], 119) && again["label"]["width"] == brief["label"]["width"], again.stringify());
   room->checkNoPageErrors(report);
