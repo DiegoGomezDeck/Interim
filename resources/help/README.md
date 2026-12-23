@@ -32,6 +32,11 @@ Interim is also a museum of the Alto's software: every text ends with the histor
 `shared/history-*.html`, folded. Each is a few sentences and its links: Wikipedia first, then who made it, a video of the time or
 the manual. Say only what the sources linked say.
 
+A history also says when its programs were made, in `<ul class="years">`, each line with what its years rest on: written in the
+program (its banner or its title), the date of its file (the creation date, which the Alto keeps when it copies a file, so it is
+that of this version and the first one can be older) or the date of its manual. Leave out a year with none of them, and the dates of
+the packs that a script of ours makes: 1 January 1980.
+
 A drawing is an SVG of ours, never a screenshot, which would show Xerox software.
 
 The card of each Alto lists its commands, so a text does not list them again: it includes `card-commands`, and its list only

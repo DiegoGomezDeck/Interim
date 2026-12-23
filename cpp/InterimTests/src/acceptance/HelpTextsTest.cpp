@@ -15,6 +15,7 @@
 #include <filesystem>
 #include <map>
 #include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -206,6 +207,50 @@ TEST_CASE("Every help text of a room and of a run tells the history of what it s
     for (const std::string& stem : stemsIn(HELP / kind)) {
       INFO(stem);
       CHECK(tellsHistory(folder(HELP / kind).text(stem + ".html")));
+    }
+  }
+}
+
+static const std::string YEARS = "<ul class=\"years\">\n";
+
+static bool tellsYears(const std::string& text) {
+  const std::vector<std::string> sections = HelpText(text).sections();
+  return std::any_of(sections.begin(), sections.end(), [](const std::string& section) { return folder(HELP / "shared").text(section + ".html").find(YEARS) != std::string::npos; });
+}
+
+TEST_CASE("Every help text of a room and of a run tells in which year its programs were made") {
+  for (const char* kind : { "rooms", "runs" }) {
+    for (const std::string& stem : stemsIn(HELP / kind)) {
+      INFO(stem);
+      CHECK(tellsYears(folder(HELP / kind).text(stem + ".html")));
+    }
+  }
+}
+
+static std::vector<std::string> yearsOf(const std::string& text) {
+  const std::size_t        start = text.find(YEARS) + YEARS.size();
+  std::istringstream       lines(text.substr(start, text.find("</ul>", start) - start));
+  std::vector<std::string> years;
+  for (std::string line; std::getline(lines, line);) {
+    years.push_back(line);
+  }
+  return years;
+}
+
+static bool saysWhatItRestsOn(const std::string& years) {
+  const std::vector<std::string> sources = { "  <li>Written in the program: ", "  <li>Date of the file, and the program can be older: ", "  <li>Date of its manual: " };
+  return std::any_of(sources.begin(), sources.end(), [&years](const std::string& source) { return years.rfind(source, 0) == 0; });
+}
+
+TEST_CASE("The years of the programs say what they rest on: the program itself, the date of its file or its manual") {
+  for (const std::string& stem : stemsIn(HELP / "shared")) {
+    const std::string text = folder(HELP / "shared").text(stem + ".html");
+    if (text.find(YEARS) != std::string::npos) {
+      INFO(stem);
+      for (const std::string& years : yearsOf(text)) {
+        INFO(years);
+        CHECK(saysWhatItRestsOn(years));
+      }
     }
   }
 }
