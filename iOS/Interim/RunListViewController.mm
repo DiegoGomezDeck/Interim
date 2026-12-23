@@ -2,6 +2,7 @@
 
 #import "CreditsViewController.h"
 #import "DesktopDither.h"
+#import "LobbyIconImages.h"
 #import "RunBackground.h"
 
 #include "ResourceFiles.hpp"
@@ -10,6 +11,7 @@
 #include "RunCatalogue.hpp"
 #include "RunSelection.hpp"
 #include "RunText.hpp"
+#include "room/LobbyIcons.hpp"
 #include "room/RoomCatalogue.hpp"
 #include "room/RoomText.hpp"
 
@@ -168,11 +170,11 @@ static NSString* textOf(const std::string& text) {
   UITableViewCell*            cell      = [tableView dequeueReusableCellWithIdentifier:CELL];
   UIListContentConfiguration* content   = [UIListContentConfiguration subtitleCellConfiguration];
   content.text                               = textOf(room.name());
-  content.secondaryText                      = [self lines:room.description() details:details missing:room.missingPacksIn(_restricted, _files)];
   content.image                              = [self thumbnailOf:room];
   content.imageProperties.maximumSize        = [self thumbnailSize];
   content.imageProperties.reservedLayoutSize = [self thumbnailSize];
   content.textProperties.color               = available ? UIColor.labelColor : UIColor.secondaryLabelColor;
+  [self showLinesOf:room details:details in:content];
   cell.contentConfiguration                  = content;
   cell.backgroundConfiguration               = [RunBackground rowConfigurationOf:room.machine(0).run()];
   cell.overrideUserInterfaceStyle            = [RunBackground rowStyleOf:room.machine(0).run()];
@@ -193,6 +195,19 @@ static NSString* textOf(const std::string& text) {
 
 - (CGSize)thumbnailSize {
   return self.traitCollection.horizontalSizeClass == UIUserInterfaceSizeClassCompact ? COMPACT_THUMBNAIL_SIZE : THUMBNAIL_SIZE;
+}
+
+- (void)showLinesOf:(const Room&)room details:(const std::string&)details in:(UIListContentConfiguration*)content {
+  const std::vector<LobbyIcon> icons = LobbyIcons::of(room, room.snapshotsIn(_restricted, _files));
+  NSString* const              lines = [self lines:room.description() details:details missing:room.missingPacksIn(_restricted, _files)];
+  if (icons.empty()) {
+    content.secondaryText = lines;
+    return;
+  }
+  NSMutableAttributedString* text = [[NSMutableAttributedString alloc] initWithString:lines];
+  [text insertAttributedString:[LobbyIconImages lineOf:icons font:content.secondaryTextProperties.font color:UIColor.labelColor]
+                       atIndex:room.description().empty() ? 0 : textOf(room.description()).length + LINE.length];
+  content.secondaryAttributedText = text;
 }
 
 - (NSString*)lines:(const std::string&)description details:(const std::string&)details missing:(const std::vector<std::string>&)missing {

@@ -21,6 +21,8 @@ static const char* const GREEN                  = "{\"name\": \"Green\", \"backg
 static const char* const PAPER                  = "{\"name\": \"Paper\", \"backgroundColor\": \"#f3ead2\", \"drive0\": null}";
 static const char* const IVY                    = "{\"name\": \"Ivy\", \"drive0\": null, \"trident0\": \"disks/trident/ivy.dsk300\"}";
 static const char* const PAPER_ROOM             = "{\"name\": \"Paper room\", \"backgroundColor\": \"#f3ead2\", \"machines\": [{\"label\": \"One\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
+static const char* const GAMES_WITH_SOUND       = "{\"name\": \"Games\", \"topic\": \"games\", \"utilityPort\": \"loudspeaker\", \"drive0\": \"disks/games.dsk\"}";
+static const char* const READY                  = "{\"name\": \"Ready\", \"snapshots\": [{\"label\": \"Ready\", \"file\": \"snapshots/ready.snapshot\"}], \"machines\": [{\"label\": \"One\", \"topic\": \"smalltalk\", \"printer\": \"dover\", \"drive0\": null}]}";
 static const char* const NOWHERE                = "{\"name\": \"Nowhere\", \"machines\": [{\"label\": \"Nope\"}]}";
 static const char* const MAZE                   = "{\"name\": \"Maze\", \"screenshot\": \"screenshots/maze.png\", \"machines\": [{\"label\": \"101\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
 static const CGSize      THUMBNAIL_SIZE         = {160, 120};
@@ -200,6 +202,37 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
 
 - (void)testDescribesARunAndDetailsItsAltoControlRAMAndPacks {
   XCTAssertEqualObjects([self contentOfRow:0].secondaryText, @"Alto games\nAlto II XM · 1K control RAM · drive 0: games.dsk");
+}
+
+- (NSArray<NSString*>*)iconsOf:(UIListContentConfiguration*)content {
+  NSMutableArray<NSString*>* icons = [NSMutableArray array];
+  NSAttributedString*        text  = content.secondaryAttributedText;
+  [text enumerateAttribute:NSAttachmentAttributeName inRange:NSMakeRange(0, text.length) options:0 usingBlock:^(NSTextAttachment* icon, NSRange range, BOOL* stop) {
+    if (icon != nil) {
+      XCTAssertNotNil(icon.image);
+      [icons addObject:icon.accessibilityLabel];
+    }
+  }];
+  return icons;
+}
+
+- (void)testDrawsWhatARunHasBeforeItsDetails {
+  _folder.add("a-games.json", GAMES_WITH_SOUND);
+  [self listTheFolder];
+  XCTAssertEqualObjects([self iconsOf:[self contentOfRow:0]], (@[ @"Games", @"Sound" ]));
+  XCTAssertTrue([[self contentOfRow:0].secondaryAttributedText.string hasSuffix:@"Alto II XM · 1K control RAM · drive 0: games.dsk"]);
+}
+
+- (void)testDrawsNoIconOnARunThatSaysNothingOfItself {
+  XCTAssertEqualObjects([self iconsOf:[self contentOfRow:0]], @[]);
+}
+
+- (void)testDrawsThatARoomIsReadyToUseOnlyWhenTheAppHasItsSnapshot {
+  _roomFolder.add("ready.json", READY);
+  [self listTheFolder];
+  XCTAssertEqualObjects([self iconsOf:[self contentOfRow:0 inSection:0]], (@[ @"Smalltalk", @"Printer" ]));
+  _files.add(_restricted + "/snapshots/ready.snapshot");
+  XCTAssertEqualObjects([self iconsOf:[self contentOfRow:0 inSection:0]], (@[ @"Ready to use", @"Smalltalk", @"Printer" ]));
 }
 
 - (void)testMarksARunWhosePacksTheAppLacksAsUnavailable {
