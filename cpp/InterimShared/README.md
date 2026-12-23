@@ -53,7 +53,9 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   fourth, `time-server.json`, puts the Mesa Alto Gateway (the run `gateway`) and an Alto II on the diagnostics disk on
   the cable as hosts 1 and 101, for `SetTime` to learn the date and the net from the Gateway; the fifth,
   `network-names.json`, puts the Gateway and two Alto IIs on the diagnostics disk on the cable as hosts 1, 101 and 102,
-  for `Ftp` to reach 102 by its name, Adele, which the Gateway looks up in its `Pup-Network.directory`.
+  for `Ftp` to reach 102 by its name, Adele, which the Gateway looks up in its `Pup-Network.directory`;
+  `network-netexec.json` puts the Gateway and an Alto II on the diagnostics disk on the cable as hosts 1 and 101, for
+  `NetExec` to load the boot files that the Gateway serves.
 - `RunSelection` is the rows a list of runs shows: the featured runs of a `RunCatalogue`, in its order, or all of them
   once toggled (`toggleTitle()`: `Show all runs (N)`, then `Show featured runs`), each with its catalogue index; with no
   featured run it shows them all and there is nothing to toggle. `RunSelection::withoutTheUDPCable` is the same rows

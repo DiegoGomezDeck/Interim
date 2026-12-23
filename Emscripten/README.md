@@ -416,6 +416,7 @@ http://127.0.0.1:8000/room.html?room=rooms/network-chat.json
 http://127.0.0.1:8000/room.html?room=rooms/network-mail.json
 http://127.0.0.1:8000/room.html?room=rooms/network-maze-war.json
 http://127.0.0.1:8000/room.html?room=rooms/network-names.json
+http://127.0.0.1:8000/room.html?room=rooms/network-netexec.json
 http://127.0.0.1:8000/room.html?room=rooms/network-print.json
 http://127.0.0.1:8000/room.html?room=rooms/network-smalltalk-ftp.json
 http://127.0.0.1:8000/room.html?room=rooms/network-teleswat.json
@@ -447,6 +448,12 @@ station 102, on the cable: `Empress` sends it a memo, and its Dover's 2 sheets s
 `network-names.json` puts the Gateway and two Alto IIs on the diagnostics disk, stations 101 and 102, on the cable: with
 the Gateway in operation and `Ftp` on both, `Adele` and RETURN at 101's FTP User opens the connection that `102#` opens,
 as the Gateway looks the name up in the `Pup-Network.directory` of its pack.
+`network-netexec.json` puts the Gateway and an Alto II on the diagnostics disk, station 101, on the cable: with the
+Gateway in operation, `NetExec` brings the Network Executive over the cable, `?` lists the Gateway's boot files and
+`Boggs` and RETURN loads one of them. Its Gateway's pack, `gateway-display-off.dsk44`, is that of the run `gateway` with
+the parameter file `tools/gateway-pack/display-off/NewGateway.txt`, which turns the display off as Xerox's own
+`NewGateway.txt` does: with the display on, reading a boot file from the Diablo 44 leaves the Ethernet's microcode without
+time, some packets go out cut short, and NetExec, which does not check them, loads a broken program.
 `network-mail.json` puts the Gateway, the IFS file server Ivy (the run `ivy`), host 3, and two Alto IIs on the
 non-programmers' disk, Alan's and Adele's, on the cable: Alan writes to Adele with Laurel, Ivy keeps the message and
 Adele reads it. Laurel 6 speaks to Ivy's own mail server (MTP), not to Grapevine, because the Gateway's directory gives

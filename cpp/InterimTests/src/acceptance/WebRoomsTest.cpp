@@ -73,6 +73,25 @@ TEST_CASE("The web's network-names room puts the Mesa Alto Gateway, the host 1 o
   CHECK(room.machine(2).run().hostAddress() == 0102);
 }
 
+TEST_CASE("The web's network-netexec room puts the Mesa Alto Gateway, the boot server at host 1, on its pack that turns the display off, and an Alto II on the diagnostics disk, whose Executive has NetExec, on the room's cable as station 101") {
+  const Room room = WebRooms::room("network-netexec.json");
+  REQUIRE(room.size() == 2);
+  REQUIRE(room.lanes().size() == 1);
+  CHECK(room.lanes()[0].isOnTheRoomCable());
+  CHECK(room.machine(0).run().drive0() == "disks/diablo/good/gateway-display-off.dsk44");
+  CHECK(room.machine(0).run().controlRAM() == "3K");
+  CHECK(room.machine(0).run().hostAddress() == 1);
+  CHECK(room.machine(1).run().drive0() == "contralto2/Disks/diag.dsk");
+  CHECK(room.machine(1).run().hostAddress() == 0101);
+}
+
+TEST_CASE("The web's network-netexec room can start from a snapshot with its Gateway in operation, and its help says to start NetExec at station 101 (rooms/network-netexec.json)") {
+  const Room room = WebRooms::room("network-netexec.json");
+  REQUIRE(room.snapshots().size() == 1);
+  CHECK(room.snapshots()[0].file() == "snapshots/network-netexec.snapshot");
+  CHECK(room.snapshots()[0].help().find("On station 101 type `NetExec`") != std::string::npos);
+}
+
 TEST_CASE("The web's network-mail room puts the Mesa Alto Gateway, the IFS file server at host 3, Ivy, whose mail server the Gateway's Pup-Network.txt names PA, the registry of Laurel's users, and two Alto IIs on the non-programmers' disk, which has Laurel, as the hosts it names Alan and Adele, on the room's cable") {
   const Room room = WebRooms::room("network-mail.json");
   REQUIRE(room.size() == 4);
@@ -133,6 +152,13 @@ TEST_CASE("The web's network-names room gives Alan the steps of its demo as comm
   CHECK(typedBy(room.machine(2)) == std::vector<std::string>{ "Ftp\r" });
   CHECK(room.machine(1).run().help().find("`Adele`") != std::string::npos);
   CHECK(room.machine(2).run().help().find("`Ftp`") != std::string::npos);
+}
+
+TEST_CASE("The web's network-netexec room gives the Gateway its installation and its start as commands, and station 101 NetExec and the four programs its demo offers to load (rooms/network-netexec.json)") {
+  const Room room = WebRooms::room("network-netexec.json");
+  REQUIRE(room.size() == 2);
+  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Install\r", "museum\r", "Gateway\r", "RunMesa Gateway\r" });
+  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "NetExec\r", "Boggs\r", "Kal\r", "StarWars\r", "PinBall\r" });
 }
 
 TEST_CASE("The web's network-mail room gives each Alto the steps of its mail demo as commands, in their order: the Gateway its installation and its start, Ivy a date near 1984 and IFS, and Alan and Adele their Login and Laurel (rooms/network-mail.json)") {

@@ -1,0 +1,40 @@
+<p>An Alto could work without a disk: a Gateway kept programs for the whole network, and NetExec, the Network Executive, loaded them over the cable. Here the original Gateway of 1982 serves 43 files to station 101.</p>
+<details data-include="disks"></details>
+<ol>
+  <li data-machine="0">
+    <h3>Install the Alto system</h3>
+    <p>This disk is as new, and asks for its owner once.</p>
+    <p><code class="type">Install</code></p>
+    <p>To <samp>Do you want the long installation dialog?</samp> press <kbd>N</kbd>, without Return. At <samp>What is your name:</samp></p>
+    <p><code class="type">museum</code></p>
+    <p>At <samp>Please give your disk a name:</samp></p>
+    <p><code class="type">Gateway</code></p>
+    <p>To <samp>Do you wish to give the disk a password?</samp> press <kbd>N</kbd>.</p>
+    <p class="see">The Alto starts again, in about 20 seconds, with both names in its header.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Start the Gateway</h3>
+    <p><code class="type">RunMesa Gateway</code></p>
+    <p class="see">In less than a minute the screen goes dark, as Xerox left its Gateways: with no screen to draw, the Alto has time for the network. In about two minutes the arrow becomes a <samp>G</samp> that slides down: the Gateway is ready.</p>
+  </li>
+  <li data-machine="1">
+    <h3>Bring the Network Executive</h3>
+    <p><code class="type">NetExec</code></p>
+    <p class="see">In a few seconds, <samp>BCPL Net Executive/13</samp> in the header, with <samp>[1#101#]</samp>, station 101 of net 1, and then <samp>[Alan]</samp>, the name that the Gateway gives that address. This program too came over the cable.</p>
+  </li>
+  <li data-machine="1">
+    <h3>See what the network offers</h3>
+    <p>Wait about five seconds, while NetExec asks who has files to give: it loses what you type before. Then press <kbd>?</kbd>, without Return.</p>
+    <p class="see">The 43 files of the Gateway, which end in <samp>.boot</samp>, and among them NetExec's own commands, as <samp>FileStat</samp> and <samp>Probe</samp>.</p>
+  </li>
+  <li data-machine="1">
+    <h3>Load one of them</h3>
+    <p>Choose one: it takes the whole Alto.</p>
+    <p><code class="type">Boggs</code> a portrait.</p>
+    <p><code class="type">Kal</code> a kaleidoscope.</p>
+    <p><code class="type">StarWars</code> a flight over the Death Star.</p>
+    <p><code class="type">PinBall</code> a pinball machine. It shows its keys, and any key draws the machine.</p>
+    <p class="see">In about ten seconds the program is running. The disk of station 101 does not have it.</p>
+    <p>To load another one, open the room again.</p>
+  </li>
+</ol>

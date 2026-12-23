@@ -1,0 +1,50 @@
+{
+  "name": "An Alto loads programs from the network (network-netexec)",
+  "description": "The Mesa Alto Gateway of 1982, host 1 of net 1, serves its 43 boot files over the room's Ethernet cable, and an Alto II with the diagnostics disk, station 101, loads programs from it with NetExec, the Network Executive, instead of from its own disk",
+  "help": "Station 101 loads a program from the Gateway over the room's cable. Click or tap an Alto to type on it. On the Gateway type `Install`, `n`, your name, a disk name and `n`; once the Alto has booted again `RunMesa Gateway`, whose screen goes dark, and wait about two minutes, until its cursor is a G. On station 101 type `NetExec`: the Network Executive comes over the cable. `?`, without Return, lists what the Gateway serves, and a name with Return loads it: `Boggs`, `Kal`, `StarWars` or `PinBall`.",
+  "screenshot": "screenshots/network-netexec.png",
+  "snapshots": [
+    {
+      "label": "The Gateway is ready: only NetExec is left",
+      "file": "snapshots/network-netexec.snapshot",
+      "help": "The Gateway is in operation: its installation and its start are done. Click or tap station 101 to type on it. On station 101 type `NetExec`: the Network Executive comes over the cable. `?`, without Return, lists what the Gateway serves, and `Boggs` and Return loads a portrait."
+    }
+  ],
+  "machines": [
+    {
+      "label": "Alto II XM, host 1: Mesa Alto Gateway",
+      "name": "Mesa Alto Gateway of 21-Jun-82 (gateway)",
+      "description": "The Mesa Alto Gateway of 21 June 1982 by Murray and HGM, on the Diablo 44 that NewGatewayDisk.cm describes: host 1 on net 1, a boot server for the 43 Alto boot files that Brio served, Breath of Life, gateway information and a time server for Madrid (needs the 3K control RAM). Its parameter file turns the display off, as Xerox's did: to draw and read the disk at once leaves the Ethernet without time, and it sends packets cut short",
+      "help": "The Gateway gives its boot files to the net. The Alto OS of this pack is not installed: type `Install`, answer `n` to the long installation dialog, give your name, as `museum`, and a disk name, as `Gateway`, and answer `n` to the password, and the Alto boots again. Then `RunMesa Gateway` starts the Gateway: in less than a minute its screen goes dark, and after about two its cursor is a G that slides down: it is ready. It reads NewGateway.txt, its parameter file, which says it is host 1, the hostAddress of this run, and gives each boot file its number. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Install the OS", "text": "Install"},
+        {"label": "Your name", "text": "museum"},
+        {"label": "Name of the disk", "text": "Gateway"},
+        {"label": "Start the Gateway", "text": "RunMesa Gateway"}
+      ],
+      "screenshot": "screenshots/gateway.png",
+      "controlRAM": "3K",
+      "hostAddress": "1",
+      "drive0": "disks/diablo/good/gateway-display-off.dsk44",
+      "drive1": null
+    },
+    {
+      "label": "Alto II XM, station 101: diag",
+      "name": "Diagnostics (diag)",
+      "description": "Alto diagnostics disk",
+      "help": "Station 101 loads programs from the Gateway instead of from its disk. Once the Gateway is in operation, type `NetExec` and Return: the Network Executive comes over the cable, and its header says [1#101#], station 101 of net 1, and then [Alan], the name that the Gateway gives that address. There `?`, without Return, lists the boot files of the Gateway beside NetExec's own commands, and a name and Return loads one: `Boggs`, a portrait, `Kal`, a kaleidoscope, `StarWars` or `PinBall`. Each takes the whole Alto, so load one and open the room again for another. `FileStat` and a name say which host serves it, and `BootDP0` goes back to the disk. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start NetExec", "text": "NetExec"},
+        {"label": "Load the portrait", "text": "Boggs"},
+        {"label": "Load the kaleidoscope", "text": "Kal"},
+        {"label": "Load Star Wars", "text": "StarWars"},
+        {"label": "Load the pinball", "text": "PinBall"}
+      ],
+      "screenshot": "screenshots/diag.png",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/diag.dsk",
+      "drive1": null,
+      "hostAddress": "101"
+    }
+  ]
+}

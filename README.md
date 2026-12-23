@@ -61,7 +61,8 @@ The iPad and iPhone app bundles both as it is built.
 so they are not in git and no script downloads them. A room or run file names its own in `snapshots`. With them, `room.html`
 and the iPad and iPhone app ask as they open the room: Start from scratch, or one of the snapshots, each with what is left to do. Without them they
 ask nothing and start from scratch. A snapshot opens as long as the room's hardware is the one it was saved with; if
-not, it says what changed. `time-server.snapshot` is the room `time-server` after the `UseCurrent!` of its help.
+not, it says what changed. `time-server.snapshot` is the room `time-server` after the `UseCurrent!` of its help, and
+`network-netexec.snapshot` the room `network-netexec` with its Gateway ready.
 `./fetch-resources.sh` keeps them, and `./serve-wasm.sh` lists them as it starts, so start it again after adding one; the app takes them in as it is built. They
 cannot be saved from the web.
 
@@ -89,8 +90,8 @@ the keyset work. Help in the Lobby shows it, and so does the last part of the pa
 - What Steve Jobs saw of Smalltalk at PARC in 1979, as Dan Ingalls tells it in The Evolution of Smalltalk (2020), in
   Smalltalk-76: the run `xmsmall` inverts a rectangle, outlines the text selections and scrolls by the pixel, the
   last two by changing the running system; the run `st76` has the scrolling too.
-- The network: the rooms with a cable, below. `time-server` can start from a [snapshot](#snapshots-you-will-not-have)
-  with its Gateway ready.
+- The network: the rooms with a cable, below. `time-server` and `network-netexec` can start from a
+  [snapshot](#snapshots-you-will-not-have) with their Gateway ready.
 - Smalltalk-72: the run `music` plays the Music System; the run `animation` draws with turtles, one of them following the
   mouse, and turns and grows boxes, objects of a class typed there.
 - Smalltalk-76 pictures and programs: the run `st76` shows the five pictures of its disk, an elf and a balloon among them;
@@ -114,6 +115,7 @@ of a run file, so it needs no other file. All of them run at once; a click or a 
 | `two-stations` | One Alto fetches a file from another with Ftp | yes |
 | `time-server` | An Alto learns the time and its network number from the Mesa Gateway | yes |
 | `network-names` | Ftp opens a connection by the other Alto's name, which the Mesa Gateway looks up | yes |
+| `network-netexec` | NetExec loads programs that the Mesa Gateway serves over the cable, not from the Alto's disk | yes |
 | `network-maze-war` | Maze War for two | yes |
 | `network-trek` | Trek for two | yes |
 | `network-chat` | Two Altos in conversation with Chat | yes |
