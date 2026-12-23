@@ -14,10 +14,14 @@
       "label": "Alto II XM, host 1: Mesa Alto Gateway",
       "name": "Mesa Alto Gateway of 21-Jun-82 (gateway)",
       "description": "The Mesa Alto Gateway of 21 June 1982 by Murray and HGM, on the Diablo 44 that NewGatewayDisk.cm describes: host 1 on net 1, a boot server for the 43 Alto boot files that Brio served, Breath of Life, gateway information and a time server for Madrid (needs the 3K control RAM)",
-      "help": "The Alto OS of this pack is not installed: type `Install`, answer `n` to the long installation dialog, give your name and a disk name and answer `n` to the password, and the Alto boots again. Then `InstallSwat` installs Swat, the debugger the Gateway falls into on an error, and `RunMesa Gateway` starts the Gateway: after a minute or two it says it is in operation and lists its 43 boot files. It reads NewGateway.txt, its parameter file, which says it is host 1, the hostAddress of this run. With no other time server on the net the date stays unknown, so its time server does not answer yet. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "help": "The Alto OS of this pack is not installed: type `Install`, answer `n` to the long installation dialog, give your name, as `museum`, and a disk name, as `Gateway`, and answer `n` to the password, and the Alto boots again. Then `InstallSwat` installs Swat, the debugger the Gateway falls into on an error, `SetTime/mz`, the date `22-Dec-82 12:00` and the zone `-1` set its clock, and `RunMesa Gateway` starts the Gateway: after a minute or two it says it is in operation and lists its 43 boot files. It reads NewGateway.txt, its parameter file, which says it is host 1, the hostAddress of this run. Hold YELLOW (middle, or Option+click, Alt+click) on the gray strip at the left of its window, go down to `TimeServer` in the menu and release, and in the window that shows click `UseCurrent!` with RED (left): until then it gives its time to nobody. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
       "commands": [
         {"label": "Install the OS", "text": "Install"},
-        {"label": "Install Swat", "text": "InstallSwat"},
+        {"label": "Your name", "text": "museum"},
+        {"label": "Name of the disk", "text": "Gateway"},
+        {"label": "Set the date", "text": "SetTime/mz"},
+        {"label": "The date", "text": "22-Dec-82 12:00"},
+        {"label": "Time zone", "text": "-1"},
         {"label": "Start the Gateway", "text": "RunMesa Gateway"}
       ],
       "screenshot": "screenshots/gateway.png",
@@ -30,7 +34,10 @@
       "label": "Alto II XM, station 101: diag",
       "name": "Diagnostics (diag)",
       "description": "Alto diagnostics disk",
-      "help": "Type `Bravo` to start Bravo. Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE. In the text RED selects a character, YELLOW a word, and BLUE extends the selection. Bravo's commands are one typed letter: `i` (Insert) types before the selection until ESC, `d` (Delete) deletes it, `p` (Put) saves the document and `g` (Get) opens one, each on the file name typed then ESC, and `q` (Quit) then Return goes back to the Executive. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "help": "Station 101 asks the net for the time. Its header says `Alto 0#101#`, a net it does not know. Once `UseCurrent!` was clicked at the Gateway, type `SetTime` and Return: it answers `Date and time set to 22-Dec-82` and the hour, and the header says `Alto 1#101#`, station 101 of net 1. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Ask for the time", "text": "SetTime"}
+      ],
       "screenshot": "screenshots/diag.png",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/diag.dsk",

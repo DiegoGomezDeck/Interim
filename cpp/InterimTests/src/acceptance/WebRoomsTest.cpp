@@ -122,7 +122,7 @@ TEST_CASE("The web's two-stations room labels each station with its host address
     INFO(room.machine(station).label());
     CHECK(room.machine(station).label().rfind(HostAddress::textOf(room.machine(station).run().hostAddress()) + " ", 0) == 0);
   }
-  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Delete DIAG.CM\r", "Ftp\r", "102#\r", "Retrieve DIAG.CM\r" });
+  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Delete DIAG.CM\r", "Ftp\r", "102#\r", "Retrieve DIAG.CM\r", "Quit\r", "Type DIAG.CM\r" });
   CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "Ftp\r" });
 }
 

@@ -435,12 +435,12 @@ show it.
 station 102, on the cable: `Empress` sends it a memo, and its Dover's 2 sheets show in the card of station 102.
 `network-names.json` puts the Gateway and two Alto IIs on the diagnostics disk, stations 101 and 102, on the cable: with
 the Gateway in operation and `Ftp` on both, `Adele` and RETURN at 101's FTP User opens the connection that `102#` opens,
-as the Gateway looks the name up in the `Pup-Network.directory` of its pack. The card of each Alto
-says what to do there, and its commands type the steps.
+as the Gateway looks the name up in the `Pup-Network.directory` of its pack.
 `network-mail.json` puts the Gateway, the IFS file server Ivy (the run `ivy`), host 3, and two Alto IIs on the
 non-programmers' disk, Alan's and Adele's, on the cable: Alan writes to Adele with Laurel, Ivy keeps the message and
 Adele reads it. Laurel 6 speaks to Ivy's own mail server (MTP), not to Grapevine, because the Gateway's directory gives
-the registry `PA` one address, Ivy's mail socket; its help has the steps, and each Alto's commands type them.
+the registry `PA` one address, Ivy's mail socket. In every room with a cable, the card of each Alto says what that Alto does
+in the demo, and its commands type the steps that the room's help gives it, in their order.
 `music-xmsmall.json` puts the Smalltalk-72 Music System on an Alto I beside
 Smalltalk-76 on an Alto II XM;
 `smalltalks.json` puts Smalltalk-72's Animation System (`animation`) on an Alto I, Smalltalk-76 (`xmsmall`) on an

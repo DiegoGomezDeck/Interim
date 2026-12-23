@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "Room.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/CabledRoomRun.hpp"
@@ -42,7 +43,8 @@ static void strike(CabledRoomRun& roomRun, CabledStation& station, const std::ve
 }
 
 TEST_CASE("The web's network-teleswat room puts two Alto IIs on nonprog.dsk on the room's cable as stations 101 and 102: Swat, called on both, is a TeleSwat server on 102 after ESC ESC CTRL-Y, and CTRL-Z [102#] on 101 shows there the registers of 102's Executive, ink for ink; CTRL-P and Yes on 101 let 102 go on, back at its Executive with the line it had typed; written to build/InterimTests/network-teleswat-101.png and network-teleswat-102.png (Swat, 4.12 Address Spaces, 7 TeleSwat)" * doctest::skip(WITHOUT_NONPROG_PACK) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
-  CabledRoomRun  roomRun(WebRooms::twoStationsOnTheCable("network-teleswat.json"));
+  const Room     room = WebRooms::twoStationsOnTheCable("network-teleswat.json");
+  CabledRoomRun  roomRun(room);
   CabledStation& debugger = roomRun.station(0);
   CabledStation& debuggee = roomRun.station(1);
   roomRun.runUntil(EXECUTIVE_CYCLE);
@@ -60,7 +62,7 @@ TEST_CASE("The web's network-teleswat room puts two Alto IIs on nonprog.dsk on t
   strike(roomRun, debuggee, ESC);
   strike(roomRun, debuggee, CTRL_Y);
   strike(roomRun, debugger, CTRL_Z);
-  debugger.type("[102#]\r");
+  debugger.type(WebRooms::typedBy(room.machine(0), "Take 102"));
   roomRun.runFor(ANSWER_CYCLES);
   const std::string debuggerScreen = debugger.writeScreen("network-teleswat-101.png");
   const std::string debuggeeScreen = debuggee.writeScreen("network-teleswat-102.png");

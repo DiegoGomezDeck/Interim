@@ -1,5 +1,8 @@
 #include "doctest.h"
 
+#include "Room.hpp"
+#include "RoomMachine.hpp"
+#include "RunCommand.hpp"
 #include "acceptance/CommittedRuns.hpp"
 #include "acceptance/WebRooms.hpp"
 #include "files/RunFolderFiles.hpp"
@@ -8,6 +11,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -82,6 +86,29 @@ static size_t lastMachineOf(const std::string& text) {
   return last;
 }
 
+static void addOnce(std::vector<std::string>* texts, const std::string& text) {
+  if (std::find(texts->begin(), texts->end(), text) == texts->end()) {
+    texts->push_back(text);
+  }
+}
+
+static std::map<size_t, std::vector<std::string>> commandsByMachine(const std::string& text) {
+  std::map<size_t, std::vector<std::string>> commands;
+  size_t                                     machine = 0;
+  TextScanner                                scanner(text);
+  scanner.through("<");
+  while (!scanner.atEnd()) {
+    if (scanner.skip("li data-machine=\"")) {
+      machine = (size_t) std::stoul(scanner.upTo("\""));
+    }
+    if (scanner.skip("code class=\"type\">")) {
+      addOnce(&commands[machine], scanner.upTo("<"));
+    }
+    scanner.through("<");
+  }
+  return commands;
+}
+
 TEST_CASE("Every web room and every web run has its help text, and there is none of another") {
   CHECK(stemsIn(HELP / "rooms") == stemsIn(RESOURCES / "rooms"));
   CHECK(stemsIn(HELP / "runs") == stemsIn(RESOURCES / "runs"));
@@ -153,6 +180,42 @@ TEST_CASE("No help text lists commands to type outside its steps, as the card of
     for (const std::string& stem : stemsIn(HELP / kind)) {
       INFO(stem);
       CHECK_FALSE(listsCommandsOutsideTheSteps(folder(HELP / kind).text(stem + ".html")));
+    }
+  }
+}
+
+static std::vector<std::string> commandsOf(const RoomMachine& machine) {
+  std::vector<std::string> commands;
+  for (const RunCommand& command : machine.run().commands()) {
+    commands.push_back(command.text());
+  }
+  return commands;
+}
+
+TEST_CASE("The card of each Alto on a room's cable has as commands what the steps of the room's help type on it, in their order") {
+  for (const std::string& stem : stemsIn(HELP / "rooms")) {
+    const Room                                 room     = WebRooms::room(stem + ".json");
+    std::map<size_t, std::vector<std::string>> commands = commandsByMachine(folder(HELP / "rooms").text(stem + ".html"));
+    for (int machine = 0; machine < room.size(); machine++) {
+      if (room.machine(machine).isOnTheRoomCable()) {
+        INFO(stem, ", ", room.machine(machine).label());
+        CHECK(commandsOf(room.machine(machine)) == commands[(size_t) machine]);
+      }
+    }
+  }
+}
+
+TEST_CASE("The card of each Alto of a room says in its help every command it has, and on a room's cable what the Alto does in the demo, not how to write with Bravo") {
+  for (const std::string& stem : stemsIn(HELP / "rooms")) {
+    const Room room = WebRooms::room(stem + ".json");
+    for (int machine = 0; machine < room.size(); machine++) {
+      INFO(stem, ", ", room.machine(machine).label());
+      const std::string help = room.machine(machine).run().help();
+      for (const std::string& command : commandsOf(room.machine(machine))) {
+        INFO(command);
+        CHECK(help.find(command) != std::string::npos);
+      }
+      CHECK_FALSE((room.machine(machine).isOnTheRoomCable() && help.find("start Bravo") != std::string::npos));
     }
   }
 }

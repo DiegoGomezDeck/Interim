@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "Room.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/CabledRoomRun.hpp"
@@ -73,19 +74,20 @@ static std::string inkBelowTheCursor(const std::vector<unsigned short>& picture)
 }
 
 TEST_CASE("The web's network-smalltalk-ftp room puts Smalltalk-76 on xmst76.dsk44 and an FTP server on st76.dsk on the room's cable as stations 101 and 102: FtpDirectory, asked by a doit on 101 to retrieve elf.pic from 102#, saves Smalltalk, has Ftp fetch the file over the cable and resumes Smalltalk, and 101 has it, word for word; then BitRect new filin: 'elf'; show. draws it, ink for ink; written to build/InterimTests/network-smalltalk-ftp-101.png and network-smalltalk-ftp-102.png (Smalltalk-76, FtpDirectory, UserView quitThen:)" * doctest::skip(LONG_SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
-  CabledRoomRun  roomRun(WebRooms::twoStationsOnTheCable("network-smalltalk-ftp.json"));
+  const Room     room = WebRooms::twoStationsOnTheCable("network-smalltalk-ftp.json");
+  CabledRoomRun  roomRun(room);
   CabledStation& smalltalk = roomRun.station(0);
   CabledStation& server    = roomRun.station(1);
   CHECK(PackFileWords::of(smalltalk.pack(), "elf.pic").empty());
   roomRun.runUntil(EXECUTIVE_CYCLE);
-  smalltalk.type("resume xmsmall.boot\r");
-  server.type("Ftp\r");
+  smalltalk.type(WebRooms::typedBy(room.machine(0), "Start Smalltalk-76"));
+  server.type(WebRooms::typedBy(room.machine(1), "Start the server"));
   roomRun.runUntil(SMALLTALK_CYCLE);
   clickOnTheClassesPane(&roomRun, &smalltalk);
   clickOnTheClassesPane(&roomRun, &smalltalk);
-  typeLine(&roomRun, &smalltalk, "\rFtpDirectory new server: '102''#'; open;");
-  typeLine(&roomRun, &smalltalk, "\rretrieve: 'elf.pic';");
-  typeLine(&roomRun, &smalltalk, "\rcloseThen: 'Resume xmsmall.boot'.");
+  typeLine(&roomRun, &smalltalk, "\r" + WebRooms::typedBy(room.machine(0), "Name the server"));
+  typeLine(&roomRun, &smalltalk, WebRooms::typedBy(room.machine(0), "Name the picture"));
+  typeLine(&roomRun, &smalltalk, WebRooms::typedBy(room.machine(0), "Come back to Smalltalk"));
   doIt(&roomRun, &smalltalk);
   roomRun.runFor(FETCH_CYCLES);
   const std::vector<unsigned short> picture = PackFileWords::of(smalltalk.pack(), "elf.pic");
@@ -95,7 +97,7 @@ TEST_CASE("The web's network-smalltalk-ftp room puts Smalltalk-76 on xmst76.dsk4
   REQUIRE(picture.size() == 5728);
   CHECK(picture == PackFileWords::of(server.pack(), "elf.pic"));
   clickOnTheClassesPane(&roomRun, &smalltalk);
-  typeLine(&roomRun, &smalltalk, "BitRect new filin: 'elf'; show.");
+  typeLine(&roomRun, &smalltalk, WebRooms::typedBy(room.machine(0), "Show the picture"));
   doIt(&roomRun, &smalltalk);
   roomRun.runFor(SHOW_CYCLES);
   const std::string smalltalkScreen = smalltalk.writeScreen("network-smalltalk-ftp-101.png");

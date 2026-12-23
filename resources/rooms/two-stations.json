@@ -7,32 +7,34 @@
       "label": "101 Alto II XM: FTP User",
       "name": "Diagnostics (diag)",
       "description": "Alto diagnostics disk",
-      "help": "Type `Bravo` to start Bravo. Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE. In the text RED selects a character, YELLOW a word, and BLUE extends the selection. Bravo's commands are one typed letter: `i` (Insert) types before the selection until ESC, `d` (Delete) deletes it, `p` (Put) saves the document and `g` (Get) opens one, each on the file name typed then ESC, and `q` (Quit) then Return goes back to the Executive. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
-      "screenshot": "screenshots/diag.png",
-      "controlRAM": "1K",
-      "drive0": "contralto2/Disks/diag.dsk",
-      "drive1": null,
-      "hostAddress": "101",
+      "help": "101 brings a file from 102. Type `Delete DIAG.CM`, so that only 102 has the file, and `Ftp`, which shows a `*` in its FTP User window. Once 102 runs `Ftp` too, type `102#` and Return: the FTP Server there greets. Then `Retrieve DIAG.CM` and Return, and Return again to keep the name: 2659 bytes come over the cable. `Quit` goes back to the Executive, where `Type DIAG.CM` shows the file. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
       "commands": [
         {"label": "Delete DIAG.CM", "text": "Delete DIAG.CM"},
         {"label": "Ftp", "text": "Ftp"},
         {"label": "102#", "text": "102#"},
-        {"label": "Retrieve DIAG.CM", "text": "Retrieve DIAG.CM"}
-      ]
+        {"label": "Retrieve DIAG.CM", "text": "Retrieve DIAG.CM"},
+        {"label": "Quit", "text": "Quit"},
+        {"label": "Type DIAG.CM", "text": "Type DIAG.CM"}
+      ],
+      "screenshot": "screenshots/diag.png",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/diag.dsk",
+      "drive1": null,
+      "hostAddress": "101"
     },
     {
       "label": "102 Alto II XM: FTP Server",
       "name": "Diagnostics (diag)",
       "description": "Alto diagnostics disk",
-      "help": "Type `Bravo` to start Bravo. Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE. In the text RED selects a character, YELLOW a word, and BLUE extends the selection. Bravo's commands are one typed letter: `i` (Insert) types before the selection until ESC, `d` (Delete) deletes it, `p` (Put) saves the document and `g` (Get) opens one, each on the file name typed then ESC, and `q` (Quit) then Return goes back to the Executive. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "help": "102 sends the file. Type `Ftp` and Return, and leave it running: there is nothing else to type here. Its FTP Server window waits for 101, says `Connection Open with` the number of 101 when the call comes, and then the file it sends. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Ftp", "text": "Ftp"}
+      ],
       "screenshot": "screenshots/diag.png",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/diag.dsk",
       "drive1": null,
-      "hostAddress": "102",
-      "commands": [
-        {"label": "Ftp", "text": "Ftp"}
-      ]
+      "hostAddress": "102"
     }
   ]
 }

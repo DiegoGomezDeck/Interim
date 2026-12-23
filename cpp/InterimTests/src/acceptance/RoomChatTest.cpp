@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "Room.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/CabledRoomRun.hpp"
@@ -29,13 +30,14 @@ static void typeLine(CabledStation& station, const std::string& text) {
 }
 
 TEST_CASE("The web's network-chat room puts two Alto IIs on nonprog.dsk on the room's cable as stations 101 and 102: Chat/S/E on 102 listens as a Pup Telnet server, Chat/E/N 102'# on 101 connects to it, and the line typed on each one, ended with RETURN and LF, shows on both, ink for ink; written to build/InterimTests/network-chat-101.png and network-chat-102.png (Alto Subsystems, Chat, 3)" * doctest::skip(WITHOUT_NONPROG_PACK) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
-  CabledRoomRun  roomRun(WebRooms::twoStationsOnTheCable("network-chat.json"));
+  const Room     room = WebRooms::twoStationsOnTheCable("network-chat.json");
+  CabledRoomRun  roomRun(room);
   CabledStation& caller   = roomRun.station(0);
   CabledStation& listener = roomRun.station(1);
   roomRun.runUntil(EXECUTIVE_CYCLE);
-  listener.type("Chat/S/E\r");
+  listener.type(WebRooms::typedBy(room.machine(1), "Wait for the call"));
   roomRun.runUntil(LISTENING_CYCLE);
-  caller.type("Chat/E/N 102'#\r");
+  caller.type(WebRooms::typedBy(room.machine(0), "Call 102"));
   roomRun.runUntil(CONNECTED_CYCLE);
   const std::string silence = caller.ink(CONVERSATION);
   CHECK(listener.ink(CONVERSATION) == silence);

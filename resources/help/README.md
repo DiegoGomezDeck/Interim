@@ -25,3 +25,6 @@ A drawing is an SVG of ours, never a screenshot, which would show Xerox software
 
 The card of each Alto lists its commands, so a text does not list them again: it includes `card-commands`, and its list only
 explains the programs that need it, with no button. The buttons are for the numbered steps.
+
+In a room with a cable, the `commands` of each Alto in the room's JSON are what the steps type on it (`class="type"`), in their
+order, and its `help` says what it does in the demo. A new step needs its command there.
