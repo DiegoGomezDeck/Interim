@@ -26,7 +26,13 @@ runTests() {
    local mode="${1:-debug}"
    shift || true
    make -C "${TESTS_DIR}" -j"$(processorCount)" MODE="${mode}" build || return
-   (cd "${TESTS_DIR}" && runTestCasesInParallel "$(testsExecutable "${mode}")" "$(processorCount)" "$@")
+   (offerPdfimagesInContainer && cd "${TESTS_DIR}" && runTestCasesInParallel "$(testsExecutable "${mode}")" "$(processorCount)" "$@")
+}
+
+offerPdfimagesInContainer() {
+   if [ -n "${CONTAINER_RUNTIME:-}" ]; then
+      export CONTAINER_RUNTIME PATH="${PATH}:${ROOT}/tools/pdfimages-in-container"
+   fi
 }
 
 testsExecutable() {
@@ -34,7 +40,7 @@ testsExecutable() {
 }
 
 releaseTestsMissingSomething() {
-   (cd "${TESTS_DIR}" && testCasesMissingSomething "$(testsExecutable release)")
+   (offerPdfimagesInContainer && cd "${TESTS_DIR}" && testCasesMissingSomething "$(testsExecutable release)")
 }
 
 runUnitTests() {

@@ -13,6 +13,7 @@ installFakeTestExecutable() {
    cat > "${SANDBOX}/InterimTests" <<SCRIPT
 #!/bin/bash
 if [ "\$1" == "-ltc" ]; then
+   echo "\${PATH}" > "${SANDBOX}/path-when-listing"
    echo "[doctest] listing all test case names"
    echo "==============================================================================="
    case "\$2" in
@@ -34,6 +35,8 @@ fi
 name="\${1#--test-case=}"
 echo "\${name}" >> "${RAN}"
 pwd > "${SANDBOX}/directory"
+echo "\${PATH}" > "${SANDBOX}/path"
+echo "\${CONTAINER_RUNTIME:-}" > "${SANDBOX}/container-runtime"
 if [ "\${name}" == "ALU fails on purpose" ]; then
    echo "ALUTest.cpp:12: ERROR: CHECK( 1 == 2 ) is NOT correct!"
    exit 1
@@ -133,6 +136,30 @@ releaseTestsMissing() {
 runTask releaseTestsMissing
 [ "$(cat "${SANDBOX}/missing")" == "Smalltalk-80 boots, with its sources" ] && passed=yes || passed=no
 report "${passed}" "releaseTestsMissingSomething tells the test cases of the release build that something missing skips, not the long ones" "missing: $(cat "${SANDBOX}/missing")"
+
+runReleaseTestsWithRuntime() {
+   export -n CONTAINER_RUNTIME
+   CONTAINER_RUNTIME="$1"
+   runTests release
+}
+
+pathAfterRunTests() {
+   PATH="${SANDBOX}/bin:/usr/bin:/bin" runTask runReleaseTestsWithRuntime "$1"
+   tr ':' '\n' < "${SANDBOX}/path"
+}
+
+assertContains "$(pathAfterRunTests docker)" "${SANDBOX}/repo/tools/pdfimages-in-container" \
+   "runTests offers the test cases the pdfimages in the container when there is a CONTAINER_RUNTIME"
+assertEquals "docker" "$(cat "${SANDBOX}/container-runtime")" \
+   "runTests tells the test cases the CONTAINER_RUNTIME, which that pdfimages needs, also when it is not exported"
+assertEquals "${SANDBOX}/repo/tools/pdfimages-in-container" "$(pathAfterRunTests docker | tail -n 1)" \
+   "runTests offers it last, so a pdfimages installed on this computer comes first"
+assertEquals "" "$(pathAfterRunTests "" | grep pdfimages-in-container || true)" \
+   "runTests offers no pdfimages in a container without a CONTAINER_RUNTIME"
+
+CONTAINER_RUNTIME=docker runTask releaseTestsMissing
+assertContains "$(tr ':' '\n' < "${SANDBOX}/path-when-listing")" "${SANDBOX}/repo/tools/pdfimages-in-container" \
+   "releaseTestsMissingSomething counts the pdfimages in the container as there when there is a CONTAINER_RUNTIME"
 
 runTestsUnderOr() {
    local status=0
