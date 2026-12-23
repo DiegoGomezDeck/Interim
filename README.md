@@ -17,7 +17,7 @@ Interim boots the Alto OS and its Executive from Diablo packs and runs:
 - Smalltalk-76 (`resume xmsmall.boot`) and Smalltalk-80 (with the 3K control RAM), on the Alto II XM.
 - The packs of Bravo X, Laurel and Draw, Mesa, BCPL and the games (`aclock`, Fly, Invaders, Pinball, Trek...).
 - Spruce, the print server, whose Dover prints pages the hosts show and save as PDF.
-- Several Altos on one Ethernet cable: Maze War, Trek, Chat, file transfer, printing and mail (see [Rooms](#rooms)).
+- Several Altos on one Ethernet cable: Maze War, Trek, BattleShip, Chat, file transfer, printing and mail (see [Rooms](#rooms)).
 - The Mesa Alto Gateway of 1982, a boot, name and time server.
 - The Xerox diagnostics DMT, MADTEST, DiEx, BFSTest, TriEx (Trident) and OrbitTest, which pass.
 
@@ -129,6 +129,7 @@ of a run file, so it needs no other file. All of them run at once; a click or a 
 | `network-maze-war` | Maze War for two | yes |
 | `network-etherwatch` | Two Altos play Maze War, and a third one, a silent observer, watches their packets with EtherWatch | yes |
 | `network-trek` | Trek for two | yes |
+| `network-battleship` | BattleShip for two, in turns | yes |
 | `network-chat` | Two Altos in conversation with Chat | yes |
 | `network-teleswat` | Swat, the debugger, on one Alto debugs the other | yes |
 | `network-print` | An Alto sends a memo to the print server, whose Dover prints it | yes |

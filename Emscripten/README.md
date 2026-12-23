@@ -424,6 +424,7 @@ A room whose file is wrong is left out and its
 problem shown under the grid, as a run's.
 
 ```
+http://127.0.0.1:8000/room.html?room=rooms/network-battleship.json
 http://127.0.0.1:8000/room.html?room=rooms/network-chat.json
 http://127.0.0.1:8000/room.html?room=rooms/network-etherwatch.json
 http://127.0.0.1:8000/room.html?room=rooms/network-mail.json
@@ -455,6 +456,8 @@ cable, for a conversation with Chat, `Chat/S/E` on station 102 and `Chat/E/N 102
 Trek 2.1, `Trek/B` on station 101 and `Trek/KB` on station 102 (`B` starts a ship in the stellar system Sol, `K` makes
 it a Klingon). `network-teleswat.json` puts two Alto IIs on the non-programmers' disk on the cable, for Swat on station
 101 to debug station 102, whose Swat ESC ESC Ctrl-Y makes a TeleSwat server; its help has the steps.
+`network-battleship.json` puts two Alto IIs on the games disk (the run `games`) on the cable, for a game of BattleShip: each
+types the address of the other, `102#` and `101#`, in the box under Opponent, so it needs no name server.
 `network-smalltalk-ftp.json` puts Smalltalk-76 (the run `xmst76`), station 101, and an FTP server on the run `st76`'s
 pack, station 102, on the cable: Smalltalk's `FtpDirectory` leaves for `Ftp`, which fetches elf.pic, and comes back to
 show it.

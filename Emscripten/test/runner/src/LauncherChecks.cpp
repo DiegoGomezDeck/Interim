@@ -341,8 +341,8 @@ void LauncherChecks::testLauncherListsTheRoomsBeforeTheRuns(Report& report) cons
   }
   JSON got = JSON::object({ { "before", before } });
   got.set("shown", shown);
-  report.check("app: the launcher shows a card for each room file of rooms/, in order, before the runs, the network-chat room first, titled with its name linked to room.html with room=rooms/<file>, its description, and its number of Altos and their labels as details",
-               !rooms.empty() && rooms[0].file == "network-chat.json" && before.asBoolean() && shown == expected, got.stringify());
+  report.check("app: the launcher shows a card for each room file of rooms/, in order, before the runs, the network-battleship room first, titled with its name linked to room.html with room=rooms/<file>, its description, and its number of Altos and their labels as details",
+               !rooms.empty() && rooms[0].file == "network-battleship.json" && before.asBoolean() && shown == expected, got.stringify());
   report.check("app: the launcher's room cards are cards as the runs' are, of the same width",
                page->evaluate("() => document.querySelector('#rooms > li') !== null && document.querySelector('#rooms > li').getBoundingClientRect().width === document.querySelector('#runs > li').getBoundingClientRect().width").asBoolean(), "widths differ");
   page->click("#rooms > li h2 a");

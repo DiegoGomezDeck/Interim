@@ -17,7 +17,7 @@
 static const char* const ALTOS[]             = { "Alto I", "Alto II XM" };
 static const int         DIABLO_31_CYLINDERS = 203;
 static const char* const XMSMALL_RUN         = "xmsmall.json";
-static const char* const FIRST_ROOM          = "network-chat.json";
+static const char* const FIRST_ROOM          = "network-battleship.json";
 
 @interface InterimBundleTests : XCTestCase
 @end

@@ -138,7 +138,7 @@ static std::set<std::string> roomsAbout(const std::string& topic) {
 
 TEST_CASE("The web rooms with an Alto that runs a Smalltalk say that Smalltalk is its topic, and the rooms where two play that games is") {
   CHECK(roomsAbout("smalltalk") == std::set<std::string>{"network-smalltalk-ftp.json", "smalltalks.json"});
-  CHECK(roomsAbout("games") == std::set<std::string>{"network-etherwatch.json", "network-maze-war.json", "network-trek.json"});
+  CHECK(roomsAbout("games") == std::set<std::string>{"network-battleship.json", "network-etherwatch.json", "network-maze-war.json", "network-trek.json"});
 }
 
 TEST_CASE("Every web room is a room file that RoomJSON reads") {
@@ -201,6 +201,14 @@ TEST_CASE("The web's network-etherwatch room gives the players Maze War and thei
   CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "mazewar\r", "Alice\r" });
   CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "mazewar\r", "Bob\r" });
   CHECK(typedBy(room.machine(2)) == std::vector<std::string>{ "EtherWatch\r", "12\r" });
+}
+
+TEST_CASE("The web's network-battleship room gives each station BattleShip and the address of the other, as its steps type them, station 101 the message of its demo too, and says in the help of each to type them (rooms/network-battleship.json)") {
+  const Room room = WebRooms::twoStationsOnTheCable("network-battleship.json");
+  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "BattleShip\r", "102#\r", "Hello\r" });
+  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "BattleShip\r", "101#\r" });
+  CHECK(room.machine(0).run().help().find("`102#`") != std::string::npos);
+  CHECK(room.machine(1).run().help().find("`101#`") != std::string::npos);
 }
 
 TEST_CASE("The web's network-mail room gives each Alto the steps of its mail demo as commands, in their order: the Gateway its installation and its start, Ivy a date near 1984 and IFS, and Alan and Adele their Login and Laurel (rooms/network-mail.json)") {
