@@ -740,10 +740,10 @@ TEST_CASE("InterimSession powered on again off a cable runs no cycles for the ti
 }
 
 static bool savedOff(const InterimSession& session) {
-  Snapshot       snapshot;
-  SnapshotWriter writer(&snapshot);
+  const auto     snapshot = std::make_unique<Snapshot>();
+  SnapshotWriter writer(snapshot.get());
   session.saveTo(&writer);
-  SnapshotReader reader(&snapshot);
+  SnapshotReader reader(snapshot.get());
   return reader.readBool("off", false);
 }
 
@@ -772,11 +772,11 @@ TEST_CASE("InterimSession opened from a snapshot that does not say whether its A
   InterimSessionHostSpy      host;
   Alto                       before(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   InterimSession             opened(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
-  Snapshot                   snapshot;
-  SnapshotWriter             writer(&snapshot);
+  const auto                 snapshot = std::make_unique<Snapshot>();
+  SnapshotWriter             writer(snapshot.get());
   before.run(CYCLES_IN_TEN_MILLIS);
   before.saveTo(&writer);
-  SnapshotReader reader(&snapshot);
+  SnapshotReader reader(snapshot.get());
   opened.powerOff();
   opened.restoreFrom(&reader);
   CHECK_FALSE(opened.isOff());
