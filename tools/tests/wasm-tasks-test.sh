@@ -152,8 +152,9 @@ assertRecorded "${FAILING_BUILD}
 exit 1" \
    "testWasm fails and runs no browser test of an earlier build when the wasm build fails, also called where bash ignores set -e"
 
-CONTAINER_RUNTIME= runTask runBrowserTests debug
-assertRecordedLine 1 "make -C ${ROOT}/Emscripten/test/runner -j$(getconf _NPROCESSORS_ONLN) BUILD_DIR=${ROOT}/build/InterimBrowserTests/$(uname -s)-$(uname -m) all unit-test" \
+DEFAULT_RUNNER_BUILD="make -C ${ROOT}/Emscripten/test/runner -j$(getconf _NPROCESSORS_ONLN) BUILD_DIR=${ROOT}/build/InterimBrowserTests/$(uname -s)-$(uname -m) all unit-test"
+FAILING_COMMAND="${DEFAULT_RUNNER_BUILD}" CONTAINER_RUNTIME= runTask runBrowserTests debug
+assertRecordedLine 1 "${DEFAULT_RUNNER_BUILD}" \
    "runBrowserTests builds the native browser tests in build/InterimBrowserTests/<system>-<machine> by default, so the host's and a container's builds stay apart"
 
 assertEquals "" "$(grep -lF "node --test \"\${ROOT}\"" "${ROOT}"/tools/tests/*-test.sh || true)" \
