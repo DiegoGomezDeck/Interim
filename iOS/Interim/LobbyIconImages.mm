@@ -6,6 +6,8 @@ static const CGFloat POINT_SIZE = 13;
 
 + (NSDictionary<NSString*, NSString*>*)symbols {
   return @{
+    @"highlights" : @"star",
+    @"all" : @"square.grid.2x2",
     @"ready" : @"play.circle",
     @"smalltalk" : @"balloon",
     @"games" : @"gamecontroller",

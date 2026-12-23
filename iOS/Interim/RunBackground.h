@@ -19,4 +19,6 @@ class Run;
 
 + (UIColor*)cardTextColorOf:(const Background&)background;
 
++ (UIColor*)cardAccentColorOf:(const Background&)background;
+
 @end

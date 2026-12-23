@@ -10,10 +10,11 @@ class LobbyCard;
 @property(nonatomic, readonly) UILabel*         noScreenshotLabel;
 @property(nonatomic, readonly) UILabel*         nameLabel;
 @property(nonatomic, readonly) UILabel*         descriptionLabel;
+@property(nonatomic, readonly) UILabel*         commandLabel;
 @property(nonatomic, readonly) UILabel*         noteLabel;
 @property(nonatomic, readonly) LobbyTraitsView* traitsView;
 
-- (void)showCard:(const LobbyCard&)card shape:(const LobbyCardShape&)shape;
+- (void)showCard:(const LobbyCard&)card command:(const std::string&)command shape:(const LobbyCardShape&)shape;
 
 - (void)showThumbnail:(UIImage*)thumbnail;
 

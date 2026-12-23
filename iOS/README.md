@@ -126,9 +126,10 @@ demo has, the web's (`LobbyIcons`), drawn with SF Symbols (`LobbyIconImages`), R
 Printer, and its Alto, control RAM and packs. The cards have the sizes of the web lobby's (`LobbyPage`): on an iPad as many as fit side by side, the
 screenshot over the texts, two in portrait on an 11-inch one and four in landscape, all the ones of a row as tall; on an iPhone, or in a narrow window, the
 screenshot, 72 by 96 points, at the left of the texts. A screenshot covers its place from its top, and `LobbyThumbnails` keeps the
-last ones drawn, so that a long lobby scrolls without reading them again. Like the web lobby, it shows only the runs that say `"featured": true`,
-then a button, Show all runs (N), that shows them all, and Show featured runs to go back (`RunSelection`); with no
-featured run it lists them all, with no such button. Choosing one boots it with its packs in drives 0 and 1 and its control
+last ones drawn, so that a long lobby scrolls without reading them again. Like the web lobby, it starts on the Highlights, the rooms and runs that say `"featured": true`, or on All with none
+(`LobbySelection` of `cpp/InterimHost`). Over the cards (`LobbyToolsView`), a button for each filter that has some card (`LobbyFiltersView`: Highlights, All,
+Ready to use, each topic, Sound, Printer), in as many rows as they need or, on an iPhone, in one that scrolls sideways, and a field that finds a text in the names, the descriptions and
+the commands, in all the demos when the Highlights are chosen; a card found by one of its commands says which, as `Command: Pinball`. Choosing one boots it with its packs in drives 0 and 1 and its control
 RAM. To choose another, tap Lobby, at the top of the right panel, and confirm (`BackToLobby` of `cpp/InterimHost`): the Alto, or every Alto of the room, is switched off, whatever it had
 in memory is lost, and the lobby shows again. A run boots the Alto it names, an Alto I or an Alto II XM.
 
@@ -290,7 +291,7 @@ from 1 to 375B a `DeviceRandomSource` draws. Start stays off while the field is 
 alert then says why in the words that refuse such a `hostAddress` in a run file (`HostAddress`, `cpp/InterimShared`). The run starts on the
 address chosen (`Run::onHostAddress`); Cancel leaves the list as it was. A run with no cable asks for nothing.
 
-To try the cable: run **Ethernet cable (diag)** (`runs/cable-diag.json`, under Show all runs) on an iPhone and an iPad
+To try the cable: run **Ethernet cable (diag)** (`runs/cable-diag.json`, under All) on an iPhone and an iPad
 on the same Wi-Fi, and allow the local network on both. Keep the station number each one proposes, or type another, as
 long as they differ. On both Altos type `Ftp`. On one, at the `*` of FTP User, type the other's number and `#` (as
 `102#`): it answers `< Alto Pup Ftp Server`. `Retrieve DIAG.CM` and RETURN brings DIAG.CM over the cable. There is no
@@ -304,7 +305,7 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
 ## Layout
 
 - `Interim/`: the app. `SceneDelegate` shows `RunListViewController`, a card (`LobbyCard`, `cpp/InterimHost`) for each run of a `RunCatalogue`
-  (`cpp/InterimShared`) a `RunSelection` chooses, on the Smalltalk desktop under an opaque bar, and, when one is chosen,
+  (`cpp/InterimShared`) and room a `LobbySelection` shows, on the Smalltalk desktop under an opaque bar, and, when one is chosen,
   starts it, after a `HostAddressAlert` asks for the station number of a run on the cable; as the `AltoViewControllerDelegate`
   it switches it off and shows the lobby again when Lobby is confirmed, and saves the room in its `UserSnapshots` (`cpp/InterimPlatform`) under the name a `SaveSnapshotAlert` asks for. Of a room or run with snapshots, its own or the user's (a run is a `RunRoom` of `cpp/InterimHost`) it pushes `StartChoiceViewController`, which shows the `OfferedSnapshots`
   (`cpp/InterimPlatform`) of the room, and starts `Interim_iOS` with the `RoomStart` (Strategy) chosen, `StartFromScratch` or `StartFromSnapshot`; the controller, the `PointerMouse` and the `RoomScreensView`

@@ -12,6 +12,7 @@
 
 static NSString* const NO_SCREENSHOT     = @"No screenshot";
 static NSString* const PAUSE             = @", ";
+static NSString* const COMMAND_FOUND     = @"Command: ";
 static const CGFloat   RADIUS            = 10;
 static const CGFloat   BORDER_WIDTH      = 1;
 static const CGFloat   UNAVAILABLE_ALPHA = 0.5;
@@ -33,13 +34,14 @@ static NSString* textOf(const std::string& text) {
     _noScreenshotLabel = [self labelWithStyle:UIFontTextStyleCaption1 lines:ANY_LINES];
     _nameLabel         = [self labelWithStyle:UIFontTextStyleHeadline lines:MOST_LINES];
     _descriptionLabel  = [self labelWithStyle:UIFontTextStyleSubheadline lines:MOST_LINES];
+    _commandLabel      = [self labelWithStyle:UIFontTextStyleSubheadline lines:MOST_LINES];
     _noteLabel         = [self labelWithStyle:UIFontTextStyleCaption1 lines:ANY_LINES];
     _traitsView        = [[LobbyTraitsView alloc] init];
     _noScreenshotLabel.text          = NO_SCREENSHOT;
     _noScreenshotLabel.textColor     = LobbyPalette.muted;
     _noScreenshotLabel.textAlignment = NSTextAlignmentCenter;
     _thumbnailView.backgroundColor   = LobbyPalette.highSurface;
-    for (UIView* part in @[ _thumbnailView, _noScreenshotLabel, _nameLabel, _descriptionLabel, _noteLabel, _traitsView ]) {
+    for (UIView* part in @[ _thumbnailView, _noScreenshotLabel, _nameLabel, _descriptionLabel, _commandLabel, _noteLabel, _traitsView ]) {
       [self.contentView addSubview:part];
     }
     self.contentView.layer.cornerRadius = RADIUS;
@@ -60,14 +62,16 @@ static NSString* textOf(const std::string& text) {
   return label;
 }
 
-- (void)showCard:(const LobbyCard&)card shape:(const LobbyCardShape&)shape {
+- (void)showCard:(const LobbyCard&)card command:(const std::string&)command shape:(const LobbyCardShape&)shape {
   UIColor* textColor = [RunBackground cardTextColorOf:card.background()];
   _shape                           = shape;
   _nameLabel.text                  = textOf(card.name());
   _descriptionLabel.text           = textOf(card.description());
+  _commandLabel.text               = command.empty() ? nil : [COMMAND_FOUND stringByAppendingString:textOf(command)];
   _noteLabel.text                  = textOf(card.note());
   _nameLabel.textColor             = textColor;
   _descriptionLabel.textColor      = textColor;
+  _commandLabel.textColor          = [RunBackground cardAccentColorOf:card.background()];
   _noteLabel.textColor             = textColor;
   _nameLabel.alpha                 = card.isAvailable() ? 1 : UNAVAILABLE_ALPHA;
   _thumbnailView.alpha             = card.isAvailable() ? 1 : UNAVAILABLE_ALPHA;
@@ -93,7 +97,7 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (NSArray<UILabel*>*)textLabels {
-  return @[ _nameLabel, _descriptionLabel, _noteLabel ];
+  return @[ _nameLabel, _descriptionLabel, _commandLabel, _noteLabel ];
 }
 
 - (LobbyCardLayout)cardLayout {

@@ -26,15 +26,21 @@ static const UILayoutPriority ALMOST_REQUIRED = UILayoutPriorityRequired - 1;
 }
 
 - (void)showParts:(NSArray<UIView*>*)parts insets:(UIEdgeInsets)insets {
+  if (![_stack.arrangedSubviews isEqualToArray:parts]) {
+    [self replacePartsBy:parts];
+  }
+  [NSLayoutConstraint deactivateConstraints:_margins ?: @[]];
+  _margins = [self marginsWith:insets];
+  [NSLayoutConstraint activateConstraints:_margins];
+}
+
+- (void)replacePartsBy:(NSArray<UIView*>*)parts {
   for (UIView* shown in _stack.arrangedSubviews) {
     [shown removeFromSuperview];
   }
   for (UIView* part in parts) {
     [_stack addArrangedSubview:part];
   }
-  [NSLayoutConstraint deactivateConstraints:_margins ?: @[]];
-  _margins = [self marginsWith:insets];
-  [NSLayoutConstraint activateConstraints:_margins];
 }
 
 - (NSArray<NSLayoutConstraint*>*)marginsWith:(UIEdgeInsets)insets {

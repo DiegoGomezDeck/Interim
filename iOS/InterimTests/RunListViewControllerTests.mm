@@ -3,6 +3,7 @@
 #import "LobbyCaptionView.h"
 #import "LobbyCardCell.h"
 #import "LobbyPalette.h"
+#import "LobbyToolsView.h"
 #import "ResourceFilesFake.hpp"
 #import "RunFolderFake.hpp"
 #import "RunListViewController.h"
@@ -30,6 +31,11 @@ static const char* const CLOCK                  = "{\"name\": \"Clock\", \"topic
 static const char* const READY                  = "{\"name\": \"Ready\", \"topics\": [\"smalltalk\"], \"snapshots\": [{\"label\": \"Ready\", \"file\": \"snapshots/ready.snapshot\"}], \"machines\": [{\"label\": \"One\", \"printer\": \"dover\", \"drive0\": null}]}";
 static const char* const NOWHERE                = "{\"name\": \"Nowhere\", \"machines\": [{\"label\": \"Nope\"}]}";
 static const char* const MAZE                   = "{\"name\": \"Maze\", \"screenshot\": \"screenshots/maze.png\", \"machines\": [{\"label\": \"101\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
+static const char* const FEATURED_ROOM          = "{\"name\": \"Trek\", \"featured\": true, \"topics\": [\"games\"], \"machines\": [{\"label\": \"101\", \"drive0\": null}]}";
+static const char* const WITH_PINBALL           = "{\"name\": \"Disk\", \"topics\": [\"games\"], \"commands\": [{\"label\": \"Pinball\", \"text\": \"pinball\"}], \"drive0\": null}";
+static const NSInteger   TOOLS                  = 0;
+static const NSInteger   ROOMS                  = 1;
+static const NSInteger   RUNS                   = 2;
 static const CGSize      IPAD                   = {834, 1210};
 static const CGSize      IPHONE                 = {402, 874};
 static const CGFloat     SCREENSHOT_WHITE       = 1;
@@ -148,11 +154,15 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 }
 
 - (LobbyCardCell*)cardAt:(NSInteger)card {
-  return [self cardAt:card inSection:0];
+  return [self cardAt:card inSection:RUNS];
+}
+
+- (LobbyCardCell*)roomAt:(NSInteger)room {
+  return [self cardAt:room inSection:ROOMS];
 }
 
 - (CGRect)frameOfCard:(NSInteger)card {
-  return [_controller.collectionView layoutAttributesForItemAtIndexPath:[self card:card inSection:0]].frame;
+  return [_controller.collectionView layoutAttributesForItemAtIndexPath:[self card:card inSection:RUNS]].frame;
 }
 
 - (void)chooseCard:(NSInteger)card inSection:(NSInteger)section {
@@ -179,8 +189,26 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   return ((LobbyCaptionView*) part).label.text;
 }
 
-- (UIButton*)toggleButton {
-  return (UIButton*) [self partsUnderSection:0].firstObject;
+- (LobbyToolsView*)tools {
+  return (LobbyToolsView*) [self partsOverSection:TOOLS].firstObject;
+}
+
+- (NSArray<NSString*>*)filters {
+  return [[self tools].filtersView.buttons valueForKeyPath:@"configuration.title"];
+}
+
+- (NSArray<NSString*>*)chosenFilters {
+  return [[[self tools].filtersView.buttons filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"selected == YES"]] valueForKeyPath:@"configuration.title"];
+}
+
+- (void)chooseFilter:(NSString*)title {
+  [[self tools].filtersView.buttons[[[self filters] indexOfObject:title]] sendActionsForControlEvents:UIControlEventTouchUpInside];
+}
+
+- (void)search:(NSString*)text {
+  UISearchTextField* field = [self tools].searchField;
+  field.text = text;
+  [field sendActionsForControlEvents:UIControlEventEditingChanged];
 }
 
 - (void)testListsTheRunsOnTheSmalltalkDesktop {
@@ -273,7 +301,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 }
 
 - (UIButton*)aboutButton {
-  return (UIButton*) [self partsOverSection:0].firstObject;
+  return [self tools].aboutButton;
 }
 
 - (void)testAsksForTheTextOnTheAltoFromTheTopOfTheList {
@@ -301,7 +329,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 }
 
 - (void)testListsTheRunsOfTheCatalogueInItsOrder {
-  XCTAssertEqual([self cardsInSection:0], 2);
+  XCTAssertEqual([self cardsInSection:RUNS], 2);
   XCTAssertEqualObjects([self cardAt:0].nameLabel.text, @"Games");
   XCTAssertEqualObjects([self cardAt:1].nameLabel.text, @"Smalltalk-80");
 }
@@ -347,10 +375,10 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 - (void)testDrawsThatARoomIsReadyToUseOnlyWhenTheAppHasItsSnapshot {
   _roomFolder.add("ready.json", READY);
   [self listTheFolder];
-  XCTAssertEqualObjects([self iconsOf:[self cardAt:0]], (@[ @"Smalltalk", @"Printer" ]));
+  XCTAssertEqualObjects([self iconsOf:[self roomAt:0]], (@[ @"Smalltalk", @"Printer" ]));
   _files.add(_restricted + "/snapshots/ready.snapshot");
   [self listTheFolder];
-  XCTAssertEqualObjects([self iconsOf:[self cardAt:0]], (@[ @"Ready to use", @"Smalltalk", @"Printer" ]));
+  XCTAssertEqualObjects([self iconsOf:[self roomAt:0]], (@[ @"Ready to use", @"Smalltalk", @"Printer" ]));
 }
 
 - (void)testMarksARunWhosePacksTheAppLacksAsUnavailable {
@@ -365,7 +393,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 }
 
 - (void)testExplainsWhichPackTheAppLacksWhenTheUserTapsAnUnavailableRun {
-  [self chooseCard:1 inSection:0];
+  [self chooseCard:1 inSection:RUNS];
   UIAlertController* alert = (UIAlertController*) _controller.presentedViewController;
   XCTAssertTrue([alert isKindOfClass:UIAlertController.class]);
   XCTAssertEqualObjects(alert.title, @"Smalltalk-80");
@@ -374,7 +402,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 }
 
 - (void)testLetsTheUserChooseAnAvailableRun {
-  [self chooseCard:0 inSection:0];
+  [self chooseCard:0 inSection:RUNS];
   XCTAssertEqualObjects(_delegate.chosen, @[ @0 ]);
 }
 
@@ -419,7 +447,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 - (void)testShowsOnARoomThatSaysNoScreenshotTheScreenshotOfItsFirstAlto {
   [self saveScreenshot:@"games.png" white:SCREENSHOT_WHITE];
   [self listTheFolderWithRooms];
-  XCTAssertEqualWithAccuracy([self whiteOf:[self cardAt:0].thumbnailView.image], SCREENSHOT_WHITE, 0.05);
+  XCTAssertEqualWithAccuracy([self whiteOf:[self roomAt:0].thumbnailView.image], SCREENSHOT_WHITE, 0.05);
 }
 
 - (void)testShowsOnARoomThatSaysAScreenshotThatScreenshotInsteadOfItsFirstAlto {
@@ -427,95 +455,146 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   [self saveScreenshot:@"maze.png" white:ROOM_SCREENSHOT_WHITE];
   _roomFolder.add("maze.json", MAZE);
   [self listTheFolder];
-  XCTAssertEqualWithAccuracy([self whiteOf:[self cardAt:0].thumbnailView.image], ROOM_SCREENSHOT_WHITE, 0.05);
+  XCTAssertEqualWithAccuracy([self whiteOf:[self roomAt:0].thumbnailView.image], ROOM_SCREENSHOT_WHITE, 0.05);
 }
 
 - (void)testShowsNoScreenshotOnARoomWhoseScreenshotTheAppLacks {
   [self saveScreenshot:@"games.png" white:SCREENSHOT_WHITE];
   _roomFolder.add("maze.json", MAZE);
   [self listTheFolder];
-  XCTAssertNil([self cardAt:0].thumbnailView.image);
+  XCTAssertNil([self roomAt:0].thumbnailView.image);
 }
 
-- (void)testListsEveryRunWithNoButtonToShowAllWhenNoRunIsFeatured {
-  _folder = RunFolderFake();
-  _folder.add("games.json", GAMES);
-  [self listTheFolder];
-  XCTAssertEqual([self cardsInSection:0], 1);
-  XCTAssertEqual([_controller collectionView:_controller.collectionView layout:_controller.collectionViewLayout referenceSizeForFooterInSection:0].height, 0);
+- (void)testStartsOnAllWhenNoDemoIsFeatured {
+  XCTAssertEqualObjects([self filters], (@[ @"All" ]));
+  XCTAssertEqualObjects([self chosenFilters], (@[ @"All" ]));
+  XCTAssertEqual([self cardsInSection:RUNS], 2);
 }
 
-- (void)testListsOnlyTheFeaturedRunsThenAButtonToShowAllTheRuns {
+- (void)testStartsOnTheHighlightsTheRoomsAndRunsFeatured {
+  _roomFolder.add("trek.json", FEATURED_ROOM);
+  [self listTheFolderWithRooms];
   [self listTheFolderWithAFeaturedRun];
-  XCTAssertEqual([self cardsInSection:0], 1);
+  XCTAssertEqualObjects([self filters], (@[ @"Highlights", @"All", @"Games" ]));
+  XCTAssertEqualObjects([self chosenFilters], (@[ @"Highlights" ]));
+  XCTAssertEqual([self cardsInSection:ROOMS], 1);
+  XCTAssertEqual([self cardsInSection:RUNS], 1);
+  XCTAssertEqualObjects([self roomAt:0].nameLabel.text, @"Trek");
   XCTAssertEqualObjects([self cardAt:0].nameLabel.text, @"Smalltalk-76");
-  XCTAssertEqualObjects([self toggleButton].configuration.title, @"Show all runs (3)");
 }
 
 - (void)testPassesTheCatalogueIndexOfAFeaturedRunChosen {
   [self listTheFolderWithAFeaturedRun];
-  [self chooseCard:0 inSection:0];
+  [self chooseCard:0 inSection:RUNS];
   XCTAssertEqualObjects(_delegate.chosen, @[ @2 ]);
 }
 
-- (void)testShowsAllTheRunsWhenTheUserChoosesShowAllRuns {
-  [self listTheFolderWithAFeaturedRun];
-  [[self toggleButton] sendActionsForControlEvents:UIControlEventTouchUpInside];
-  XCTAssertEqual([self cardsInSection:0], 3);
-  XCTAssertEqualObjects([self cardAt:0].nameLabel.text, @"Games");
-  XCTAssertEqualObjects([self cardAt:2].nameLabel.text, @"Smalltalk-76");
-  XCTAssertEqualObjects([self toggleButton].configuration.title, @"Show featured runs");
+- (void)testPassesTheCatalogueIndexOfAFeaturedRoomChosen {
+  _roomFolder.add("trek.json", FEATURED_ROOM);
+  _files.add(_restricted + "/disks/music.dsk");
+  [self listTheFolderWithRooms];
+  [self chooseCard:0 inSection:ROOMS];
+  XCTAssertEqualObjects(_delegate.chosenRooms, @[ @2 ]);
 }
 
-- (void)testShowsTheFeaturedRunsAgainWhenTheUserChoosesShowFeaturedRuns {
+- (void)testShowsTheCardsOfTheFilterTheUserChooses {
   [self listTheFolderWithAFeaturedRun];
-  [[self toggleButton] sendActionsForControlEvents:UIControlEventTouchUpInside];
-  [[self toggleButton] sendActionsForControlEvents:UIControlEventTouchUpInside];
-  XCTAssertEqual([self cardsInSection:0], 1);
-  XCTAssertEqualObjects([self toggleButton].configuration.title, @"Show all runs (3)");
+  [self chooseFilter:@"All"];
+  XCTAssertEqualObjects([self chosenFilters], (@[ @"All" ]));
+  XCTAssertEqual([self cardsInSection:RUNS], 3);
+  XCTAssertEqualObjects([self cardAt:0].nameLabel.text, @"Games");
+  XCTAssertEqualObjects([self cardAt:2].nameLabel.text, @"Smalltalk-76");
+  [self chooseFilter:@"Highlights"];
+  XCTAssertEqual([self cardsInSection:RUNS], 1);
+}
+
+- (void)testFindsADemoByOneOfItsCommandsAndSaysWhich {
+  _folder.add("disk.json", WITH_PINBALL);
+  [self listTheFolderWithAFeaturedRun];
+  [self search:@"pinball"];
+  XCTAssertEqualObjects([self chosenFilters], (@[ @"All" ]));
+  XCTAssertEqual([self cardsInSection:RUNS], 1);
+  XCTAssertEqualObjects([self cardAt:0].nameLabel.text, @"Disk");
+  XCTAssertEqualObjects([self cardAt:0].commandLabel.text, @"Command: Pinball");
+}
+
+- (void)testKeepsTheSearchFieldInItsPlaceWhileTheUserTypes {
+  UISearchTextField* field = [self tools].searchField;
+  UIView*            place = field.superview;
+  [self search:@"g"];
+  [self search:@"ga"];
+  XCTAssertEqual([self tools].searchField, field);
+  XCTAssertEqual(field.superview, place);
+  XCTAssertNotNil(field.window);
+}
+
+- (void)testEmptiesTheSearchWhenTheUserGoesBackToTheHighlights {
+  [self listTheFolderWithAFeaturedRun];
+  [self search:@"games"];
+  [self chooseFilter:@"Highlights"];
+  XCTAssertEqualObjects([self tools].searchField.text, @"");
+  XCTAssertEqualObjects([self cardAt:0].nameLabel.text, @"Smalltalk-76");
+}
+
+- (void)testSaysThatNoDemoHasTheTextSearched {
+  [self search:@"zzz"];
+  XCTAssertEqual([self cardsInSection:RUNS], 0);
+  XCTAssertEqualObjects([self captionIn:[self partsOverSection:ROOMS].firstObject], @"No demo has that text.");
+}
+
+- (void)testWrapsTheFiltersOnAnIPadAndScrollsThemInOneRowOnAnIPhone {
+  [self chooseFilter:@"All"];
+  XCTAssertLessThanOrEqual([self tools].filtersView.contentSize.width, IPAD.width - 48);
+  [self showAPageOf:IPHONE];
+  for (UIButton* button in [self tools].filtersView.buttons) {
+    XCTAssertEqual(button.frame.origin.y, [self tools].filtersView.buttons.firstObject.frame.origin.y);
+  }
+}
+
+- (void)testMakesTheFiltersTallEnoughForAFinger {
+  XCTAssertGreaterThanOrEqual([self tools].filtersView.buttons.firstObject.frame.size.height, 44);
 }
 
 - (void)testTellsWhyItLeavesOutTheRunsItCannotRead {
-  XCTAssertEqualObjects([self captionIn:[self partsUnderSection:0].lastObject], @"the run broken.json is not JSON (expected a string, true, false, null or a list at character 10)");
+  XCTAssertEqualObjects([self captionIn:[self partsUnderSection:RUNS].lastObject], @"the run broken.json is not JSON (expected a string, true, false, null or a list at character 10)");
 }
 
-- (void)testListsNoRoomSectionWhenTheAppHasNoRoom {
-  XCTAssertEqual(_controller.collectionView.numberOfSections, 1);
-  XCTAssertEqual([self partsOverSection:0].count, 1u);
+- (void)testShowsNoTitleOverTheRunsWhenTheAppHasNoRoom {
+  XCTAssertEqual([self cardsInSection:ROOMS], 0);
+  XCTAssertEqual([self partsOverSection:RUNS].count, 0u);
 }
 
 - (void)testListsTheRoomsInASectionBeforeTheRuns {
   [self listTheFolderWithRooms];
-  XCTAssertEqual(_controller.collectionView.numberOfSections, 2);
-  XCTAssertEqual([self cardsInSection:0], 2);
-  XCTAssertEqualObjects([self cardAt:0].nameLabel.text, @"Games twice");
-  XCTAssertEqualObjects([self cardAt:1].nameLabel.text, @"Music and games");
-  XCTAssertEqualObjects([self cardAt:0 inSection:1].nameLabel.text, @"Games");
+  XCTAssertEqual([self cardsInSection:ROOMS], 2);
+  XCTAssertEqualObjects([self roomAt:0].nameLabel.text, @"Games twice");
+  XCTAssertEqualObjects([self roomAt:1].nameLabel.text, @"Music and games");
+  XCTAssertEqualObjects([self cardAt:0].nameLabel.text, @"Games");
 }
 
 - (void)testShowsTheCardOfARoomOnItsBackgroundColorAndKeepsThePlainCardOfOneWithNone {
   _roomFolder.add("a-paper.json", PAPER_ROOM);
   [self listTheFolderWithRooms];
-  XCTAssertEqualObjects([self cardAt:0].contentView.backgroundColor, ([UIColor colorWithRed:0xf3 / 255.0 green:0xea / 255.0 blue:0xd2 / 255.0 alpha:1]));
-  XCTAssertEqualObjects([self cardAt:1].contentView.backgroundColor, LobbyPalette.surface);
+  XCTAssertEqualObjects([self roomAt:0].contentView.backgroundColor, ([UIColor colorWithRed:0xf3 / 255.0 green:0xea / 255.0 blue:0xd2 / 255.0 alpha:1]));
+  XCTAssertEqualObjects([self roomAt:1].contentView.backgroundColor, LobbyPalette.surface);
 }
 
 - (void)testShowsBesideTheTitleOfEachSectionAShortHelp {
   [self listTheFolderWithRooms];
-  XCTAssertEqualObjects([self captionIn:[self partsOverSection:0].lastObject], @"Rooms  Spaces with several Altos connected over Ethernet");
-  XCTAssertEqualObjects([self captionIn:[self partsOverSection:1].lastObject], @"Runs  One Alto");
+  XCTAssertEqualObjects([self captionIn:[self partsOverSection:ROOMS].lastObject], @"Rooms  Spaces with several Altos connected over Ethernet");
+  XCTAssertEqualObjects([self captionIn:[self partsOverSection:RUNS].lastObject], @"Runs  One Alto");
 }
 
 - (void)testDescribesARoomAndDetailsItsAltos {
   [self listTheFolderWithRooms];
-  XCTAssertEqualObjects([self cardAt:1].descriptionLabel.text, @"Side by side");
-  XCTAssertEqualObjects([self cardAt:1].traitsView.texts, (@[ @"2 Altos", @"Alto I", @"Alto II" ]));
-  XCTAssertEqualObjects([self cardAt:1].noteLabel.text, @"Not in the app: ./fetch-resources.sh, then build again");
+  XCTAssertEqualObjects([self roomAt:1].descriptionLabel.text, @"Side by side");
+  XCTAssertEqualObjects([self roomAt:1].traitsView.texts, (@[ @"2 Altos", @"Alto I", @"Alto II" ]));
+  XCTAssertEqualObjects([self roomAt:1].noteLabel.text, @"Not in the app: ./fetch-resources.sh, then build again");
 }
 
 - (void)testExplainsWhichPackTheAppLacksWhenTheUserTapsAnUnavailableRoom {
   [self listTheFolderWithRooms];
-  [self chooseCard:1 inSection:0];
+  [self chooseCard:1 inSection:ROOMS];
   UIAlertController* alert = (UIAlertController*) _controller.presentedViewController;
   XCTAssertTrue([alert isKindOfClass:UIAlertController.class]);
   XCTAssertEqualObjects(alert.title, @"Music and games");
@@ -525,20 +604,20 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 
 - (void)testLetsTheUserChooseAnAvailableRoom {
   [self listTheFolderWithRooms];
-  [self chooseCard:0 inSection:0];
+  [self chooseCard:0 inSection:ROOMS];
   XCTAssertEqualObjects(_delegate.chosenRooms, @[ @0 ]);
   XCTAssertEqualObjects(_delegate.chosen, @[]);
 }
 
 - (void)testPassesTheCatalogueIndexOfARunChosenUnderTheRooms {
   [self listTheFolderWithRooms];
-  [self chooseCard:0 inSection:1];
+  [self chooseCard:0 inSection:RUNS];
   XCTAssertEqualObjects(_delegate.chosen, @[ @0 ]);
 }
 
 - (void)testTellsWhyItLeavesOutTheRoomsItCannotRead {
   [self listTheFolderWithRooms];
-  XCTAssertEqualObjects([self captionIn:[self partsUnderSection:0].lastObject],
+  XCTAssertEqualObjects([self captionIn:[self partsUnderSection:ROOMS].lastObject],
                         @"machine 1 of the room nowhere.json has no drive0: it names the pack of drive 0, or null");
 }
 

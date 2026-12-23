@@ -7,15 +7,17 @@
 #import "LobbyCardCell.h"
 #import "LobbyPalette.h"
 #import "LobbyThumbnails.h"
+#import "LobbyToolsView.h"
 #import "PageGeometry.hpp"
 
 #include "ResourceFiles.hpp"
 #include "Room.hpp"
 #include "Run.hpp"
 #include "RunCatalogue.hpp"
-#include "RunSelection.hpp"
 #include "lobby/LobbyCard.hpp"
 #include "lobby/LobbyPage.hpp"
+#include "room/LobbyEntry.hpp"
+#include "room/LobbySelection.hpp"
 #include "room/RoomCatalogue.hpp"
 
 #include <algorithm>
@@ -31,17 +33,19 @@ static NSString* const ROOMS_HELP     = @"Spaces with several Altos connected ov
 static NSString* const RUNS_HELP      = @"One Alto";
 static NSString* const CREDITS        = @"Credits";
 static NSString* const HELP           = @"Help";
-static NSString* const ABOUT          = @"A museum you can use";
-static NSString* const ABOUT_HELP     = @"What the Xerox Alto was, who made it and what grew up on it";
-static NSString* const ABOUT_ICON     = @"chevron.forward";
+static NSString* const NONE_FOUND     = @"No demo has that text.";
 static NSString* const TITLE_ICON     = @"TitleIcon";
 static NSString* const OK             = @"OK";
 static NSString* const LINE           = @"\n";
 static NSString* const SPACE          = @"  ";
-static const CGFloat   ABOUT_PADDING  = 12;
-static const CGFloat   WIDEST_ABOUT   = 820;
-static const CGFloat   BORDER_WIDTH   = 1;
 static const CGFloat   BAND_PADDING   = 12;
+
+enum LobbySection : NSInteger {
+  TOOLS_SECTION,
+  ROOMS_SECTION,
+  RUNS_SECTION,
+  SECTIONS
+};
 
 static NSString* textOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
@@ -50,10 +54,13 @@ static NSString* textOf(const std::string& text) {
 @implementation RunListViewController {
   const RunCatalogue*                           _catalogue;
   const RoomCatalogue*                          _rooms;
-  std::unique_ptr<RunSelection>                 _selection;
+  std::unique_ptr<LobbySelection>               _selection;
+  std::vector<int>                              _shownRooms;
+  std::vector<int>                              _shownRuns;
   std::string                                   _restricted;
   const ResourceFiles*                          _files;
   __weak id<RunListDelegate>                    _delegate;
+  LobbyToolsView*                               _tools;
   LobbyThumbnails*                              _thumbnails;
   LobbyCardCell*                                _measuredCard;
   NSMutableDictionary<NSIndexPath*, NSNumber*>* _rowHeights;
@@ -69,9 +76,9 @@ static NSString* textOf(const std::string& text) {
   if (self) {
     _catalogue  = catalogue;
     _rooms      = rooms;
-    _selection  = std::make_unique<RunSelection>(catalogue);
     _restricted = restricted;
     _files      = files;
+    _selection  = std::make_unique<LobbySelection>([self entries]);
     _delegate   = delegate;
     _thumbnails = [[LobbyThumbnails alloc] init];
     _rowHeights = [NSMutableDictionary dictionary];
@@ -80,13 +87,31 @@ static NSString* textOf(const std::string& text) {
   return self;
 }
 
+- (std::vector<LobbyEntry>)entries {
+  std::vector<LobbyEntry> entries;
+  for (int index = 0; index < _rooms->size(); index++) {
+    entries.push_back([self entryOf:_rooms->room(index)]);
+  }
+  for (int index = 0; index < _catalogue->size(); index++) {
+    entries.push_back([self entryOf:Room(_catalogue->run(index))]);
+  }
+  return entries;
+}
+
+- (LobbyEntry)entryOf:(const Room&)room {
+  return LobbyEntry(room, room.snapshotsIn(_restricted, _files));
+}
+
 - (void)viewDidLoad {
   [super viewDidLoad];
   self.collectionView.alwaysBounceVertical = YES;
+  self.collectionView.keyboardDismissMode  = UIScrollViewKeyboardDismissModeOnDrag;
   [self.collectionView registerClass:LobbyCardCell.class forCellWithReuseIdentifier:CARD];
   [self.collectionView registerClass:LobbyBandView.class forSupplementaryViewOfKind:UICollectionElementKindSectionHeader withReuseIdentifier:BAND];
   [self.collectionView registerClass:LobbyBandView.class forSupplementaryViewOfKind:UICollectionElementKindSectionFooter withReuseIdentifier:BAND];
   [self dressTheBar];
+  [self offerTheTools];
+  [self selectTheCards];
   [self registerForTraitChanges:@[ UITraitPreferredContentSizeCategory.class ] withAction:@selector(showTheCardsAgain)];
 }
 
@@ -100,6 +125,55 @@ static NSString* textOf(const std::string& text) {
   self.navigationItem.scrollEdgeAppearance = bar;
   self.navigationItem.leftBarButtonItem    = [self titleIcon];
   self.navigationItem.rightBarButtonItems  = @[ [self barButton:CREDITS action:@selector(showCredits)], [self barButton:HELP action:@selector(askForHelp)] ];
+}
+
+- (void)offerTheTools {
+  __weak RunListViewController* lobby = self;
+  _tools = [[LobbyToolsView alloc] initWithFiltersView:[[LobbyFiltersView alloc] initWithFilters:_selection->filters() onChoice:^(const std::string& filter) {
+    [lobby choose:filter];
+  }]];
+  [_tools.aboutButton addTarget:self action:@selector(askForAbout) forControlEvents:UIControlEventTouchUpInside];
+  [_tools.searchField addTarget:self action:@selector(search) forControlEvents:UIControlEventEditingChanged];
+  [_tools.searchField addTarget:self action:@selector(endTheSearch) forControlEvents:UIControlEventEditingDidEndOnExit];
+}
+
+- (void)choose:(const std::string&)filter {
+  _selection->choose(filter);
+  _tools.searchField.text = textOf(_selection->text());
+  [self showTheSelection];
+}
+
+- (void)search {
+  _selection->search(_tools.searchField.text.UTF8String);
+  [self showTheSelection];
+}
+
+- (void)endTheSearch {
+  [_tools.searchField resignFirstResponder];
+}
+
+- (void)showTheSelection {
+  [self selectTheCards];
+  [_rowHeights removeAllObjects];
+  [UIView performWithoutAnimation:^{
+    [self.collectionView reloadSections:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(ROOMS_SECTION, SECTIONS - ROOMS_SECTION)]];
+  }];
+}
+
+- (void)selectTheCards {
+  _shownRooms = [self shownOf:_rooms->size() from:0];
+  _shownRuns  = [self shownOf:_catalogue->size() from:_rooms->size()];
+  [_tools.filtersView showChosen:_selection->filter()];
+}
+
+- (std::vector<int>)shownOf:(int)size from:(int)first {
+  std::vector<int> shown;
+  for (int index = 0; index < size; index++) {
+    if (_selection->shows(first + index)) {
+      shown.push_back(index);
+    }
+  }
+  return shown;
 }
 
 - (UIBarButtonItem*)barButton:(NSString*)title action:(SEL)action {
@@ -163,32 +237,37 @@ static NSString* textOf(const std::string& text) {
   [self.collectionView reloadData];
 }
 
-- (bool)hasRooms {
-  return _rooms->size() > 0;
-}
-
-- (bool)isRoomSection:(NSInteger)section {
-  return [self hasRooms] && section == 0;
-}
-
 - (NSInteger)numberOfSectionsInCollectionView:(UICollectionView*)collectionView {
-  return [self hasRooms] ? 2 : 1;
+  return SECTIONS;
+}
+
+- (const std::vector<int>&)shownIn:(NSInteger)section {
+  return section == ROOMS_SECTION ? _shownRooms : _shownRuns;
 }
 
 - (NSInteger)collectionView:(UICollectionView*)collectionView numberOfItemsInSection:(NSInteger)section {
-  return [self isRoomSection:section] ? _rooms->size() : _selection->size();
+  return section == TOOLS_SECTION ? 0 : (NSInteger) [self shownIn:section].size();
+}
+
+- (int)indexAt:(NSIndexPath*)indexPath {
+  return [self shownIn:indexPath.section].at((size_t) indexPath.item);
 }
 
 - (LobbyCard)cardAt:(NSIndexPath*)indexPath {
-  const int index = (int) indexPath.item;
-  return [self isRoomSection:indexPath.section] ? LobbyCard::ofRoom(_rooms->room(index), _restricted, _files) : LobbyCard::ofRun(_selection->run(index), _restricted, _files);
+  const int index = [self indexAt:indexPath];
+  return indexPath.section == ROOMS_SECTION ? LobbyCard::ofRoom(_rooms->room(index), _restricted, _files) : LobbyCard::ofRun(_catalogue->run(index), _restricted, _files);
+}
+
+- (std::string)commandFoundAt:(NSIndexPath*)indexPath {
+  const int first = indexPath.section == ROOMS_SECTION ? 0 : _rooms->size();
+  return _selection->commandFoundIn(first + [self indexAt:indexPath]);
 }
 
 - (UICollectionViewCell*)collectionView:(UICollectionView*)collectionView cellForItemAtIndexPath:(NSIndexPath*)indexPath {
   LobbyCardCell*       cell  = [collectionView dequeueReusableCellWithReuseIdentifier:CARD forIndexPath:indexPath];
   const LobbyCard      card  = [self cardAt:indexPath];
   const LobbyCardShape shape = [self page].cardShape();
-  [cell showCard:card shape:shape];
+  [cell showCard:card command:[self commandFoundAt:indexPath] shape:shape];
   [cell showThumbnail:card.hasScreenshot() ? [_thumbnails thumbnailOf:textOf(card.screenshot()) size:PageGeometry::cgRectOf(shape.thumbnailFrame()).size] : nil];
   return cell;
 }
@@ -210,7 +289,8 @@ static NSString* textOf(const std::string& text) {
   const NSInteger end     = std::min(first.item + columns, [self collectionView:self.collectionView numberOfItemsInSection:first.section]);
   CGFloat         tallest = 0;
   for (NSInteger item = first.item; item < end; item++) {
-    [_measuredCard showCard:[self cardAt:[NSIndexPath indexPathForItem:item inSection:first.section]] shape:[self page].cardShape()];
+    NSIndexPath* const place = [NSIndexPath indexPathForItem:item inSection:first.section];
+    [_measuredCard showCard:[self cardAt:place] command:[self commandFoundAt:place] shape:[self page].cardShape()];
     tallest = std::max(tallest, [_measuredCard neededHeight]);
   }
   return tallest;
@@ -234,6 +314,13 @@ static NSString* textOf(const std::string& text) {
   return [self page].gap();
 }
 
+- (CGSize)sizeOfToolsBand {
+  const UIEdgeInsets insets = [self bandInsets];
+  const CGFloat      width  = self.collectionView.bounds.size.width;
+  const CGFloat      height = [_tools heightForWidth:width - insets.left - insets.right compact:[self page].isCompact()];
+  return CGSizeMake(width, insets.top + height + insets.bottom);
+}
+
 - (UIEdgeInsets)bandInsets {
   UIEdgeInsets insets = [self sideInsets];
   insets.top          = [self page].gap();
@@ -247,7 +334,7 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (CGSize)collectionView:(UICollectionView*)collectionView layout:(UICollectionViewLayout*)layout referenceSizeForHeaderInSection:(NSInteger)section {
-  return [self sizeOfBandWith:[self partsOverSection:section]];
+  return section == TOOLS_SECTION ? [self sizeOfToolsBand] : [self sizeOfBandWith:[self partsOverSection:section]];
 }
 
 - (CGSize)collectionView:(UICollectionView*)collectionView layout:(UICollectionViewLayout*)layout referenceSizeForFooterInSection:(NSInteger)section {
@@ -262,60 +349,28 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (NSArray<UIView*>*)partsOverSection:(NSInteger)section {
-  NSMutableArray<UIView*>* parts = [NSMutableArray array];
-  if (section == 0) {
-    [parts addObject:[self aboutButton]];
+  if (section == TOOLS_SECTION) {
+    return @[ _tools ];
   }
-  if ([self hasRooms]) {
-    [parts addObject:[self isRoomSection:section] ? [self titleOf:ROOMS help:ROOMS_HELP] : [self titleOf:RUNS help:RUNS_HELP]];
+  if (section == ROOMS_SECTION && [self findsNothing]) {
+    return @[ [self captionOf:{ NONE_FOUND.UTF8String } color:LobbyPalette.text] ];
   }
-  return parts;
+  if (_rooms->size() == 0 || [self shownIn:section].empty()) {
+    return @[];
+  }
+  return @[ section == ROOMS_SECTION ? [self titleOf:ROOMS help:ROOMS_HELP] : [self titleOf:RUNS help:RUNS_HELP] ];
 }
 
 - (NSArray<UIView*>*)partsUnderSection:(NSInteger)section {
-  const std::vector<std::string>& problems = [self isRoomSection:section] ? _rooms->problems() : _catalogue->problems();
-  NSMutableArray<UIView*>*        parts    = [NSMutableArray array];
-  if (![self isRoomSection:section] && _selection->canToggle()) {
-    [parts addObject:[self toggleButton]];
+  if (section == TOOLS_SECTION) {
+    return @[];
   }
-  if (!problems.empty()) {
-    [parts addObject:[self captionOf:problems]];
-  }
-  return parts;
+  const std::vector<std::string>& problems = section == ROOMS_SECTION ? _rooms->problems() : _catalogue->problems();
+  return problems.empty() ? @[] : @[ [self captionOf:problems color:LobbyPalette.danger] ];
 }
 
-- (UIButton*)aboutButton {
-  UIButtonConfiguration* configuration = [self buttonConfigurationWith:ABOUT color:LobbyPalette.surface];
-  configuration.subtitle       = ABOUT_HELP;
-  configuration.titleAlignment = UIButtonConfigurationTitleAlignmentLeading;
-  configuration.image          = [UIImage systemImageNamed:ABOUT_ICON];
-  configuration.imagePlacement = NSDirectionalRectEdgeTrailing;
-  configuration.imagePadding   = ABOUT_PADDING;
-  UIButton*           button = [self buttonWith:configuration action:@selector(askForAbout)];
-  NSLayoutConstraint* wide   = [button.widthAnchor constraintEqualToConstant:WIDEST_ABOUT];
-  wide.priority              = UILayoutPriorityDefaultHigh;
-  [NSLayoutConstraint activateConstraints:@[ wide, [button.widthAnchor constraintLessThanOrEqualToConstant:WIDEST_ABOUT] ]];
-  return button;
-}
-
-- (UIButton*)toggleButton {
-  return [self buttonWith:[self buttonConfigurationWith:textOf(_selection->toggleTitle()) color:LobbyPalette.highSurface] action:@selector(toggleTheRuns)];
-}
-
-- (UIButtonConfiguration*)buttonConfigurationWith:(NSString*)title color:(UIColor*)color {
-  UIButtonConfiguration* configuration = [UIButtonConfiguration plainButtonConfiguration];
-  configuration.title                      = title;
-  configuration.baseForegroundColor        = LobbyPalette.text;
-  configuration.background.backgroundColor = color;
-  configuration.background.strokeColor     = LobbyPalette.border;
-  configuration.background.strokeWidth     = BORDER_WIDTH;
-  return configuration;
-}
-
-- (UIButton*)buttonWith:(UIButtonConfiguration*)configuration action:(SEL)action {
-  UIButton* button = [UIButton buttonWithConfiguration:configuration primaryAction:nil];
-  [button addTarget:self action:action forControlEvents:UIControlEventTouchUpInside];
-  return button;
+- (bool)findsNothing {
+  return !_selection->text().empty() && _shownRooms.empty() && _shownRuns.empty();
 }
 
 - (LobbyCaptionView*)titleOf:(NSString*)title help:(NSString*)help {
@@ -328,23 +383,18 @@ static NSString* textOf(const std::string& text) {
   return caption;
 }
 
-- (LobbyCaptionView*)captionOf:(const std::vector<std::string>&)problems {
+- (LobbyCaptionView*)captionOf:(const std::vector<std::string>&)texts color:(UIColor*)color {
   LobbyCaptionView*          caption = [[LobbyCaptionView alloc] init];
   NSMutableArray<NSString*>* lines   = [NSMutableArray array];
-  for (const std::string& problem : problems) {
-    [lines addObject:textOf(problem)];
+  for (const std::string& text : texts) {
+    [lines addObject:textOf(text)];
   }
-  caption.label.attributedText = [[NSAttributedString alloc] initWithString:[lines componentsJoinedByString:LINE] attributes:[self attributesOf:UIFontTextStyleFootnote color:LobbyPalette.danger]];
+  caption.label.attributedText = [[NSAttributedString alloc] initWithString:[lines componentsJoinedByString:LINE] attributes:[self attributesOf:UIFontTextStyleFootnote color:color]];
   return caption;
 }
 
 - (NSDictionary<NSAttributedStringKey, id>*)attributesOf:(UIFontTextStyle)style color:(UIColor*)color {
   return @{ NSFontAttributeName : [UIFont preferredFontForTextStyle:style], NSForegroundColorAttributeName : color };
-}
-
-- (void)toggleTheRuns {
-  _selection->toggle();
-  [self showTheCardsAgain];
 }
 
 - (void)collectionView:(UICollectionView*)collectionView didSelectItemAtIndexPath:(NSIndexPath*)indexPath {
@@ -353,11 +403,11 @@ static NSString* textOf(const std::string& text) {
   if (!card.isAvailable()) {
     [self explain:card];
   }
-  else if ([self isRoomSection:indexPath.section]) {
-    [_delegate runList:self didChooseRoomAt:(int) indexPath.item];
+  else if (indexPath.section == ROOMS_SECTION) {
+    [_delegate runList:self didChooseRoomAt:[self indexAt:indexPath]];
   }
   else {
-    [_delegate runList:self didChooseRunAt:_selection->catalogueIndex((int) indexPath.item)];
+    [_delegate runList:self didChooseRunAt:[self indexAt:indexPath]];
   }
 }
 
