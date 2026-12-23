@@ -192,7 +192,7 @@ Run from the repository root:
 | `./benchmark.sh` | Boots xmsmall.dsk for 60M microcycles in release and prints the speed |
 | `./build-wasm.sh MODE=release` | Builds the web page into `build/InterimEmscripten/release/app/` |
 | `./test-wasm.sh [release\|debug]` | Builds and runs the web host's unit and browser tests |
-| `./serve-wasm.sh [release\|debug] [port]` | Serves the page at `http://127.0.0.1:8000/` with the local `resources/restricted` |
+| `./serve-wasm.sh [release\|debug] [port]` | Serves the page at `http://127.0.0.1:8000/` with the local `resources/restricted`; the browser asks for each file before it uses its copy (`Cache-Control: no-cache`), so a reload shows the last build |
 | `./convert.sh` | Converts the core to Java with Babel and formats it |
 | `./java-compile.sh` | Compiles the Java SDK with `-Xlint:all -Werror` |
 | `./update-java-sdk.sh` | When the core has no uncommitted changes, converts it to Java with Babel, compiles it, commits the Java SDK if it changed and pushes |

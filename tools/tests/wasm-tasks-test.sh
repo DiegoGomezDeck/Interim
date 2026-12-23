@@ -177,7 +177,7 @@ assertEquals "went on after status 1" "$(tail -n 1 "${FAKES}/output")" \
 mkdir -p "${FAKE_BUILD}/release/app" "${FAKE_BUILD}/debug/app" "${FAKE_RESOURCES}/restricted"
 
 WASM_BUILD="${FAKE_BUILD}" INTERIM_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm
-assertRecorded "python3 -m http.server 8000 --bind 127.0.0.1 --directory ${FAKE_BUILD}/release/app" \
+assertRecorded "python3 ${ROOT}/tools/serve-page.py 8000 ${FAKE_BUILD}/release/app" \
    "serveWasm serves the release page on 127.0.0.1:8000 with python3"
 assertEquals "${FAKE_RESOURCES}/restricted" "$(readlink "${FAKE_BUILD}/release/app/restricted")" \
    "serveWasm links the page's restricted/ to the checkout's resources/restricted, never copied"
@@ -193,7 +193,7 @@ assertEquals "" "$(find "${FAKE_RESOURCES}" -name index.json)" \
    "serveWasm writes no index.json of packs into the served resources: the page offers no server packs, its run names them"
 
 WASM_BUILD="${FAKE_BUILD}" INTERIM_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm debug 9000
-assertRecorded "python3 -m http.server 9000 --bind 127.0.0.1 --directory ${FAKE_BUILD}/debug/app" \
+assertRecorded "python3 ${ROOT}/tools/serve-page.py 9000 ${FAKE_BUILD}/debug/app" \
    "serveWasm debug 9000 serves the debug page on port 9000"
 
 mkdir -p "${FAKE_RESOURCES}/restricted/screenshots"

@@ -197,7 +197,8 @@ and fail on any error a page throws, when they are installed (on Linux `apt-get 
 `WEBKIT_WEBDRIVER` and `WEBKIT_MINIBROWSER` name others; with no `DISPLAY` they start `Xvfb`); otherwise that check is skipped.
 
 The ROMs and disks are never built in: `serve-wasm.sh` links the checkout's `resources/restricted` into the served
-build folder as `restricted/`.
+build folder as `restricted/`. `tools/serve-page.py` serves that folder with `Cache-Control: no-cache`: the browser asks
+before it uses its copy of a file, and gets the file again only if it has changed.
 
 ## Runs
 
