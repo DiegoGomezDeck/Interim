@@ -63,7 +63,7 @@ assertEquals "- Building the pack of Ivy takes from 10 to 20 minutes, once
 - 2 of 2: an operator enrols Alan and Adele and starts the mail
 - resources/restricted/disks/trident/ivy.dsk300 is ready" "$(cat "${SANDBOX}/output")" "buildIvyPack says how long it takes before it starts, and which of its two parts it is at"
 
-assertEquals "Ivy after 2 scripts" "$( (gzip -dc < "${PACK}.gz") 2> /dev/null || true)" "buildIvyPack compresses the pack once it is ready, as the page of a serve-wasm already running fetches it"
+assertEquals "ivy.dsk300" "$(ls "${PACK%/*}")" "buildIvyPack leaves the pack alone in its folder: serve-page compresses it as it sends it"
 
 answer 0 1
 assertEquals "failed" "$(buildPack)" "buildIvyPack fails when room-operator does"

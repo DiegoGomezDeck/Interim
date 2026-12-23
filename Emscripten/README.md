@@ -260,8 +260,8 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
   relative to `restricted/`, `"blank T-80"` or `"blank T-300"` for a blank pack made in memory, as ContrAlto 2's New
   Trident, or `null` for an empty drive. A run that names any of them has a Trident board (TriCon) with 8 drives; a
   run that names none has no board, as the standard Alto. `room.html` fetches `<pack>.gz`, the image compressed with
-  gzip, which `./serve-wasm.sh` writes next to each Trident pack of `resources/restricted/` (again when the pack is
-  newer), and `TridentPackFile` reads it with zlib: a T-300 pack travels in 15 MB instead of 289 MB, and holds in memory
+  gzip: `./serve-wasm.sh` compresses it as it sends it, in a second or two, again only when the pack has changed, and
+  writes no file for it. `TridentPackFile` reads it with zlib: a T-300 pack travels in 15 MB instead of 289 MB, and holds in memory
   only its headers, labels and the data records that are not all 0 (spruce-server.dsk300: 45 MB). The card of
   the Alto has a row of lights for each drive with a pack. What the Alto writes on a Trident pack
   lasts until the next reset: there is no Download pack for them yet. Any other value is a problem:

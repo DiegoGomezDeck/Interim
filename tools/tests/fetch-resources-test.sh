@@ -817,9 +817,11 @@ echo "the pack of Ivy" > "${INSTALLED}/disks/trident/ivy.dsk300"
 echo "the pack of Ivy, compressed" > "${INSTALLED}/disks/trident/ivy.dsk300.gz"
 OUTPUT="$(runMainWithoutMirrors --write-manifest 2>&1)" || true
 assertEquals "the pack of Ivy" "$(cat "${INSTALLED}/disks/trident/ivy.dsk300" 2>&1)" "fetch-resources keeps the pack of Ivy, which build-ivy-pack builds and nothing fetches"
-assertEquals "the pack of Ivy, compressed" "$(cat "${INSTALLED}/disks/trident/ivy.dsk300.gz" 2>&1)" "fetch-resources keeps the compressed pack of Ivy, which serve-wasm serves"
+assertMissing "${INSTALLED}/disks/trident/ivy.dsk300.gz" "fetch-resources removes the compressed copy of the pack of Ivy that serve-wasm used to write"
 assertEquals "0" "$(grep -c "ivy.dsk300" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of Ivy, which each computer builds"
-assertContains "${OUTPUT}" "fetch-resources: changed nothing in resources" "fetch-resources does not say that it removed the pack of Ivy, as it keeps it"
+assertEquals "fetch-resources: removed restricted/disks/trident/ivy.dsk300.gz" "$(grep "ivy.dsk300" <<< "${OUTPUT}")" "fetch-resources says that it removed that copy, and not the pack of Ivy"
+OUTPUT="$(runMainWithoutMirrors --write-manifest 2>&1)" || true
+assertContains "${OUTPUT}" "fetch-resources: changed nothing in resources" "fetch-resources says that nothing changed when only the pack of Ivy is not a download"
 
 PINNED_REPOSITORY="${SANDBOX}/pinned-repository"
 PINNED_COMMIT="$(installPinnedRepository "${PINNED_REPOSITORY}")"

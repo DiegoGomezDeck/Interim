@@ -215,14 +215,8 @@ mkdir -p "${FAKE_TRIDENT_PACKS}"
 printf 'T-300 image' > "${FAKE_TRIDENT_PACKS}/spruce-server.dsk300"
 printf 'T-80 image' > "${FAKE_TRIDENT_PACKS}/certified.dsk80"
 WASM_BUILD="${FAKE_BUILD}" INTERIM_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm
-assertEquals "T-300 image" "$( (gzip -dc < "${FAKE_TRIDENT_PACKS}/spruce-server.dsk300.gz") 2> /dev/null || true)" \
-   "serveWasm compresses each Trident pack of the served resources with gzip next to it, as the page fetches it"
-assertEquals "T-80 image" "$( (gzip -dc < "${FAKE_TRIDENT_PACKS}/certified.dsk80.gz") 2> /dev/null || true)" \
-   "serveWasm compresses the T-80 packs too"
-printf 'T-300 image, written' > "${FAKE_TRIDENT_PACKS}/spruce-server.dsk300"
-touch -t 203001010000 "${FAKE_TRIDENT_PACKS}/spruce-server.dsk300"
-WASM_BUILD="${FAKE_BUILD}" INTERIM_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm
-assertEquals "T-300 image, written" "$( (gzip -dc < "${FAKE_TRIDENT_PACKS}/spruce-server.dsk300.gz") 2> /dev/null || true)" \
-   "serveWasm compresses a Trident pack again once it is newer than its compressed copy"
+assertEquals "certified.dsk80
+spruce-server.dsk300" "$(ls "${FAKE_TRIDENT_PACKS}")" \
+   "serveWasm writes nothing among the Trident packs of the served resources: serve-page compresses each as it sends it"
 
 [ "${FAILURES}" -eq 0 ]

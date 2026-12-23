@@ -49,15 +49,6 @@ runBrowserTestsInContainer() {
          bash -c "source tools/tasks.sh && runBrowserTests $1"
 }
 
-compressTridentPacks() {
-   local restricted="$1" pack
-   while IFS= read -r -d '' pack; do
-      if [ ! -f "${pack}.gz" ] || [ "${pack}" -nt "${pack}.gz" ]; then
-         gzip -c "${pack}" > "${pack}.gz"
-      fi
-   done < <(find -H "${restricted}" \( -name '*.dsk80' -o -name '*.dsk300' \) -type f -print0)
-}
-
 serveWasm() {
    local mode="${1:-release}" port="${2:-8000}"
    local page="${WASM_BUILD}/${mode}/app"
@@ -68,7 +59,6 @@ serveWasm() {
    ln -sfn "${RESOURCES}/restricted" "${page}/restricted"
    "${ROOT}/tools/list-screenshots.sh" "${RESOURCES}/restricted" > "${page}/screenshots.json"
    "${ROOT}/tools/list-restricted.sh" "${RESOURCES}/restricted" 'snapshots/*.snapshot' > "${page}/snapshots.json"
-   compressTridentPacks "${RESOURCES}/restricted"
    echo "Interim: http://127.0.0.1:${port}/"
    python3 "${ROOT}/tools/serve-page.py" "${port}" "${page}"
 }

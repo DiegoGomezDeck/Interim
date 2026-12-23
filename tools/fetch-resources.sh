@@ -468,13 +468,11 @@ is_kept() {
 }
 
 keep_ivy_pack() {
-  local pack
-  for pack in "$RESOURCES/restricted/$TRIDENT_PACKS/$IVY_PACK"*; do
-    if [ -e "$pack" ]; then
-      mkdir -p "$RESTRICTED/$TRIDENT_PACKS"
-      ln "$pack" "$RESTRICTED/$TRIDENT_PACKS/"
-    fi
-  done
+  local pack="$RESOURCES/restricted/$TRIDENT_PACKS/$IVY_PACK"
+  if [ -e "$pack" ]; then
+    mkdir -p "$RESTRICTED/$TRIDENT_PACKS"
+    ln "$pack" "$RESTRICTED/$TRIDENT_PACKS/"
+  fi
 }
 
 install_next_resources() {

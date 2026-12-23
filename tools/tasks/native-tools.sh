@@ -19,7 +19,6 @@ buildIvyPack() {
    operateIvyRoom initialise || return
    echo "- 2 of 2: an operator enrols Alan and Adele and starts the mail"
    operateIvyRoom enrol || return
-   compressTridentPacks "${RESOURCES}/restricted" || return
    echo "- resources/restricted/disks/trident/ivy.dsk300 is ready"
 }
 
