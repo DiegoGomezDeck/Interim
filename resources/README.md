@@ -55,7 +55,10 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      Each file is a path in `restricted/chm/`, or `disk.dsk:file` in a pack built above, or `file.zip:path` in a zip of
      `restricted/`, or a path in `tools/`, whose `.txt` files get the line ends of the Alto (CR). `=name` after any of them
      gives the file another name in the pack;
-   - `tools/chm-14-sector-copydisks`: the files of 14-sector packs (D-machines emulating an Alto) copied to Diablo 44 packs.
+   - `tools/chm-14-sector-copydisks`: the files of 14-sector packs (D-machines emulating an Alto) copied to Diablo 44 packs;
+   - `tools/pack-repairs`: packs with a damaged sector, whose words come from another version of the same file. One per row:
+     pack, sha256, sector, CHM file, its first word, how many words, and the static addresses (octal) that moved between the
+     two versions. `stancsl.dsk` had garbage in page 14 of `Executive.Run`, so its Executive hung on any command.
 6. Places the disks (see below), downloading `tools/github-disks` (sha256) into `.cache/downloads/` first.
 7. Downloads `tools/bitsavers-documents` (sha1) into `.cache/downloads/` and copies them into `restricted/bitsavers/`.
 8. Verifies `MANIFEST.sha256`, or writes it with `--write-manifest`. If a file differs, it stops here and changes nothing.
@@ -70,7 +73,8 @@ iOS app show.
 
 `restricted/disks/diablo/` holds every distinct Diablo image once (by sha256), `.dsk` for Diablo 31 and `.dsk44` for
 Diablo 44, in `good/`, `repaired/` and `damaged/` as alto_files classifies them; the downloaded and the CHM-built packs
-are in `good/`. An image whose name is taken by a different one gets its origin as a suffix (`xmsmall-alto-files.dsk`);
+are in `good/`, and those of `tools/pack-repairs` in `repaired/`, with the original still in `good/`.
+An image whose name is taken by a different one gets its origin as a suffix (`xmsmall-alto-files.dsk`);
 `.cache/placed-disks.log` lists the copies left out as duplicates. `restricted/disks/trident/` holds the Trident packs.
 One of them, `ivy.dsk300`, comes in no archive: `./build-ivy-pack.sh` builds it, once, after `./fetch-resources.sh`.
 Each build is a new pack, with its own dates, so `MANIFEST.sha256` does not list it, and `./fetch-resources.sh` keeps it.

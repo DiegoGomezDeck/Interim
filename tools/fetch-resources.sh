@@ -34,6 +34,7 @@ readonly PAR_14_SECTORS="$CACHE/par-14-sectors"
 readonly PAR_FS="$CACHE/par-fs"
 readonly PAR_CREATION_TIME="315532800"
 readonly CONVERTED_DISKS="$CACHE/converted-disks"
+readonly REPAIRED_PACKS="$CACHE/repaired-packs"
 readonly OS_FILES="$CACHE/os-files"
 readonly PACK_FILES="$CACHE/pack-files"
 readonly OS_FILE_NAMES="Sys.Boot. Executive.Run. SysFont.Al. Swat. Swatee. SYS.ERRORS. user.cm."
@@ -52,6 +53,8 @@ readonly CHM_TWO_DRIVE_COPYDISKS="$ROOT/tools/chm-two-drive-copydisks"
 readonly SPLIT_TWO_DRIVE_COPYDISK="$ROOT/tools/split-two-drive-copydisk"
 readonly CHM_BOOT_FILE_PACKS="$ROOT/tools/chm-boot-file-packs"
 readonly CHM_14_SECTOR_COPYDISKS="$ROOT/tools/chm-14-sector-copydisks"
+readonly PACK_REPAIRS="$ROOT/tools/pack-repairs"
+readonly REPAIR_PACK_SECTOR="$ROOT/tools/repair-pack-sector"
 readonly DOWNLOADS="$CACHE/downloads"
 readonly DOWNLOAD_OPTIONS="-s -S --retry-delay 5"
 
@@ -339,6 +342,17 @@ free_orphan_pages() {
   done < "$CHM_ORPHAN_PAGES"
 }
 
+repair_packs() {
+  local pack sha256 sector source words image
+  rm -rf "$REPAIRED_PACKS"
+  mkdir -p "$REPAIRED_PACKS"
+  while read -r pack sha256 sector source words; do
+    image="$REPAIRED_PACKS/$(basename "$pack")"
+    "$REPAIR_PACK_SECTOR" "$CACHE/unpacked-disks/$pack" "$image" "$sector" "$RESTRICTED/chm/$source" $words
+    verify_conversion "$pack" "$image" "$sha256" || return 1
+  done < "$PACK_REPAIRS"
+}
+
 verify_conversion() {
   local copydisk="$1" image="$2" sha256="$3"
   if [ "$(sha256_of "$image")" != "$sha256" ]; then
@@ -388,6 +402,7 @@ place_disks() {
   place_disks_from "$CONVERTED_DISKS" good chm
   place_disks_from "$ALTO_FILES/disks/fixed" repaired alto-files
   place_disks_from "$ALTO_FILES/disks/other/fixed" repaired alto-files-other
+  place_disks_from "$REPAIRED_PACKS" repaired chm
   place_disks_from "$ALTO_FILES/disks/bad" damaged alto-files
   place_disks_from "$ALTO_FILES/disks/other/bad" damaged alto-files-other
   mkdir -p "$RESTRICTED/disks/trident"
@@ -530,6 +545,7 @@ main() {
   convert_copydisks
   assemble_boot_file_packs
   copy_14_sector_copydisks
+  repair_packs
   place_disks
   place_bitsavers_documents
   remove_finder_files "$RESTRICTED"

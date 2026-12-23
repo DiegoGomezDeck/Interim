@@ -72,6 +72,14 @@ installSandboxedScript() {
    while read -r name sha256 os_disk copydisk drives; do
       echo "${name} $(fake14SectorPack "${os_disk}" "${copydisk}" "${drives}" | shasum -a 256 | cut -d ' ' -f 1) ${os_disk} ${copydisk} ${drives}"
    done < "${ROOT}/tools/chm-14-sector-copydisks" > "${SANDBOX}/tools/chm-14-sector-copydisks"
+   while read -r pack sha256 repair; do
+      echo "${pack} $(fakeRepairedPack "${pack}" ${repair} | shasum -a 256 | cut -d ' ' -f 1) ${repair}"
+   done < "${ROOT}/tools/pack-repairs" > "${SANDBOX}/tools/pack-repairs"
+   cat > "${SANDBOX}/tools/repair-pack-sector" <<'SCRIPT'
+#!/bin/bash
+echo "$(cat "$1") with $(cat "$4") at sector $3: ${*:5}" > "$2"
+SCRIPT
+   chmod +x "${SANDBOX}/tools/repair-pack-sector"
    touch "${SANDBOX}/tools/chm-copydisk-orphan-pages"
    cat > "${SANDBOX}/tools/split-two-drive-copydisk" <<'SCRIPT'
 #!/bin/bash
@@ -79,6 +87,12 @@ echo "drive 0 of $(cat "$1")" > "$2"
 echo "drive 1 of $(cat "$1")" > "$3"
 SCRIPT
    chmod +x "${SANDBOX}/tools/split-two-drive-copydisk"
+}
+
+fakeRepairedPack() {
+   local pack="$1" sector="$2" source="$3"
+   shift 3
+   echo "damaged ${pack} with undamaged ${source} at sector ${sector}: $*"
 }
 
 fakeBootFilePack() {
@@ -235,6 +249,10 @@ runCopy14SectorCopydisks() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; convert_copydisks; copy_14_sector_copydisks' runCopy14SectorCopydisks "${SANDBOX}/tools/fetch-resources.sh"
 }
 
+runRepairPacks() {
+   bash -c 'source "$1"; repair_packs' runRepairPacks "${SANDBOX}/tools/fetch-resources.sh"
+}
+
 runBuildPar() {
    PATH="${FAKE_BIN}:${PATH}" bash -c '
       source "$1"
@@ -342,6 +360,7 @@ runMainWithoutMirrors() {
       convert_copydisks() { :; }
       assemble_boot_file_packs() { :; }
       copy_14_sector_copydisks() { :; }
+      repair_packs() { :; }
       main "$@"
    ' runMainWithoutMirrors "${SANDBOX}/tools/fetch-resources.sh" "$@"
 }
@@ -470,6 +489,28 @@ assertEquals "a Diablo 31 disk" "$(cat "${RESTRICTED}/disks/diablo/good/only.dsk
 
 CACHE="${SANDBOX}/resources/.cache"
 assertContains "$(cat "${SANDBOX}/placed-from" 2>&1)" "${CACHE}/converted-disks good chm" "place_disks places the disks converted from CHM copydisks with the good Diablo disks"
+
+assertContains "$(cat "${SANDBOX}/placed-from" 2>&1)" "${CACHE}/repaired-packs repaired chm" "place_disks places the packs repaired with files of the CHM archive with the repaired Diablo disks"
+
+assertEachRow "pack-repairs" "[^ /]+/[^ /]+\.dsk ${SHA256} [0-9]+ [^ ]+![0-9]+ [0-9]+ [0-9]+( [0-7]+=[0-7]+)*" \
+   "tools/pack-repairs pins each repaired pack to a sha256 and says the damaged sector, the CHM file that has its words, the first one, how many, and the static addresses that moved"
+assertNoRepeated "pack-repairs" 1 "tools/pack-repairs names no pack twice"
+
+while read -r pack sha256 sector source rest; do
+   mkdir -p "$(dirname "${CACHE}/unpacked-disks/${pack}")" "$(dirname "${RESTRICTED}/chm/${source}")"
+   echo "damaged ${pack}" > "${CACHE}/unpacked-disks/${pack}"
+   echo "undamaged ${source}" > "${RESTRICTED}/chm/${source}"
+done < "${ROOT}/tools/pack-repairs"
+runRepairPacks > /dev/null 2>&1 || true
+while read -r pack sha256 repair; do
+   assertEquals "$(fakeRepairedPack "${pack}" ${repair})" "$(cat "${CACHE}/repaired-packs/$(basename "${pack}")" 2>&1)" "repair_packs repairs ${pack}"
+done < "${ROOT}/tools/pack-repairs"
+
+echo "undamaged by another repair" > "${RESTRICTED}/chm/_cd8_/alto/executive.run!12"
+STATUS=0
+OUTPUT="$(runRepairPacks 2>&1)" || STATUS=$?
+assertFails "${STATUS}" "repair_packs fails when a repaired pack does not have its pinned sha256"
+assertContains "${OUTPUT}" "fetch-resources: bitsavers/stancsl.dsk does not convert to the pinned sha256 $(cut -d ' ' -f 2 "${SANDBOX}/tools/pack-repairs")" "repair_packs names the pack that does not have its pinned sha256"
 
 assertEachRow "chm-copydisks" "[^ ]+![0-9]+ [^ /]+\.dsk ${SHA256}" \
    "tools/chm-copydisks pins each Diablo disk converted from a version of a CHM copydisk to a sha256"
