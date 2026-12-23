@@ -179,7 +179,7 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
   AltoScreenView* focused = _interim->stage()->focused().has_value() ? _interim->screenView() : nil;
   [_alto followScreenView:focused printTrayView:_interim->printTrayView()];
   [_pointerMouse followScreenView:focused pointer:[self pointer]];
-  [_alto offerCommandsOf:_interim->shownMachine()->run()];
+  [_alto offerCommands:_interim->offeredCommands()];
 }
 
 - (void)roomScreens:(RoomScreensView*)roomScreens didAskToType:(NSString*)text {

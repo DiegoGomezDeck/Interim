@@ -485,6 +485,20 @@ static void untilTheMainQueueIsDrained() {
   }
 }
 
+- (void)testOffersTheCommandsOfTheFocusedAltoOnlyAndNoneInTheOverview {
+  SteppedInterim_iOS interim(twoStationsRoom());
+  XCTAssertEqual(interim.offeredCommands().size(), 0u);
+  interim.stage()->resize(IPAD_LANDSCAPE, IPAD_LANDSCAPE, PIXELS_PER_POINT);
+  XCTAssertTrue(interim.stage()->tap(middleOf(interim.stage()->placement().frameOf(1))));
+  const std::vector<RunCommand>& given   = interim.machine(1)->run().commands();
+  const std::vector<RunCommand>  offered = interim.offeredCommands();
+  XCTAssertGreaterThan(given.size(), 0u);
+  XCTAssertEqual(offered.size(), given.size());
+  XCTAssertEqual(offered.at(0).typed(), given.at(0).typed());
+  interim.stage()->showOverview();
+  XCTAssertEqual(interim.offeredCommands().size(), 0u);
+}
+
 - (void)testKnowsTheLabelEachAltoHasInItsRoom {
   const Room         room = twoStationsRoom();
   SteppedInterim_iOS interim(twoStationsRoom());

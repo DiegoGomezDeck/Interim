@@ -106,6 +106,13 @@ InterimMachine_iOS* Interim_iOS::shownMachine() const {
   return machine(_stage.focused().value_or(0));
 }
 
+std::vector<RunCommand> Interim_iOS::offeredCommands() const {
+  if (!_stage.focused().has_value()) {
+    return {};
+  }
+  return shownMachine()->run().commands();
+}
+
 AltoScreenView* Interim_iOS::screenView() const {
   return shownMachine()->screenView();
 }

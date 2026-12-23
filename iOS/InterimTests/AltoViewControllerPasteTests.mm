@@ -21,6 +21,7 @@
 #include "panels/Edge.hpp"
 
 #include <memory>
+#include <vector>
 
 static const int HOLD = (int) InputPacer::HOLD_CYCLES;
 
@@ -80,7 +81,7 @@ static const int HOLD = (int) InputPacer::HOLD_CYCLES;
 }
 
 - (void)testTypesACommandOfTheRunWhenNobodyElseKeepsItsInput {
-  [_controller offerCommandsOf:TestRuns::commanding({ RunCommand("Answer", "a") })];
+  [_controller offerCommands:std::vector<RunCommand>({ RunCommand("Answer", "a") })];
   _input.reset();
   [_controller typeCommandAt:0];
   _paced->elapse(HOLD);
@@ -136,13 +137,13 @@ static const int HOLD = (int) InputPacer::HOLD_CYCLES;
   return nil;
 }
 
-- (void)testHidesTypeForARunWithNoCommands {
-  [_controller offerCommandsOf:TestRuns::blank()];
+- (void)testHidesTypeWhenOfferedNoCommands {
+  [_controller offerCommands:std::vector<RunCommand>()];
   XCTAssertTrue([self keyboardPanel].typeButton.hidden);
 }
 
 - (void)testTypeInTheKeyboardPanelTypesTheOneCommandOfTheRunAndReturnOnTheAlto {
-  [_controller offerCommandsOf:TestRuns::commanding({ RunCommand("Answer", "a") })];
+  [_controller offerCommands:std::vector<RunCommand>({ RunCommand("Answer", "a") })];
   UIButton* type = [self keyboardPanel].typeButton;
   XCTAssertFalse(type.hidden);
   XCTAssertEqualObjects([type attributedTitleForState:UIControlStateNormal].string, @"Type\na");
@@ -153,7 +154,7 @@ static const int HOLD = (int) InputPacer::HOLD_CYCLES;
 }
 
 - (void)testTypeOffersTheCommandsOfTheRunAsAMenuByLabelWithTheirTexts {
-  [_controller offerCommandsOf:TestRuns::commanding({ RunCommand("Answer the date", "12/18 1200"), RunCommand("Load the microcode", "@a") })];
+  [_controller offerCommands:std::vector<RunCommand>({ RunCommand("Answer the date", "12/18 1200"), RunCommand("Load the microcode", "@a") })];
   UIButton* type = [self keyboardPanel].typeButton;
   XCTAssertEqualObjects([type attributedTitleForState:UIControlStateNormal].string, @"Type\n2 commands");
   XCTAssertTrue(type.showsMenuAsPrimaryAction);
@@ -163,7 +164,7 @@ static const int HOLD = (int) InputPacer::HOLD_CYCLES;
 }
 
 - (void)testTypesTheCommandChosenAndReturnOnTheAlto {
-  [_controller offerCommandsOf:TestRuns::commanding({ RunCommand("Answer the date", "12/18 1200"), RunCommand("Answer", "a") })];
+  [_controller offerCommands:std::vector<RunCommand>({ RunCommand("Answer the date", "12/18 1200"), RunCommand("Answer", "a") })];
   [_controller typeCommandAt:1];
   _paced->elapse(HOLD);
   _expected.keyDown(AltoKey::A);
@@ -171,8 +172,8 @@ static const int HOLD = (int) InputPacer::HOLD_CYCLES;
 }
 
 - (void)testOffersTheOneCommandOfAnotherRunInPlaceOfTheMenuOfTheFirst {
-  [_controller offerCommandsOf:TestRuns::commanding({ RunCommand("Answer the date", "12/18 1200"), RunCommand("Load the microcode", "@a") })];
-  [_controller offerCommandsOf:TestRuns::commanding({ RunCommand("Answer", "a") })];
+  [_controller offerCommands:std::vector<RunCommand>({ RunCommand("Answer the date", "12/18 1200"), RunCommand("Load the microcode", "@a") })];
+  [_controller offerCommands:std::vector<RunCommand>({ RunCommand("Answer", "a") })];
   UIButton* type = [self keyboardPanel].typeButton;
   XCTAssertFalse(type.showsMenuAsPrimaryAction);
   XCTAssertNil(type.menu);
@@ -180,9 +181,9 @@ static const int HOLD = (int) InputPacer::HOLD_CYCLES;
   XCTAssertEqual([type actionsForTarget:_controller forControlEvent:UIControlEventPrimaryActionTriggered].count, 1u);
 }
 
-- (void)testHidesTypeOnceOfferedARunWithNoCommandsAfterOneWithCommands {
-  [_controller offerCommandsOf:TestRuns::commanding({ RunCommand("Answer", "a") })];
-  [_controller offerCommandsOf:TestRuns::blank()];
+- (void)testHidesTypeOnceOfferedNoCommandsAfterSome {
+  [_controller offerCommands:std::vector<RunCommand>({ RunCommand("Answer", "a") })];
+  [_controller offerCommands:std::vector<RunCommand>()];
   UIButton* type = [self keyboardPanel].typeButton;
   XCTAssertTrue(type.hidden);
   XCTAssertNil([type actionsForTarget:_controller forControlEvent:UIControlEventPrimaryActionTriggered]);

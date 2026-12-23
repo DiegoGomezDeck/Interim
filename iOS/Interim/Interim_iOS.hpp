@@ -9,6 +9,7 @@
 #include "RoomLog_iOS.hpp"
 #include "RoomRunner_iOS.hpp"
 #include "RoomThreads.hpp"
+#include "RunCommand.hpp"
 #include "input/Pointer.hpp"
 #include "network/PeerCable.hpp"
 #include "room/CycledMachine.hpp"
@@ -76,6 +77,8 @@ public:
   RoomStage* stage();
 
   InterimMachine_iOS* shownMachine() const;
+
+  std::vector<RunCommand> offeredCommands() const;
 
   AltoScreenView* screenView() const;
 

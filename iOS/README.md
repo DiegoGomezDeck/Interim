@@ -131,7 +131,8 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
   keyboard, the fingers, the iPad's pointer and the speaker go to none.
 - A tap on an Alto focuses it: as large as the page allows, the others in the space it leaves below it or on its right. The
   fingers, the iPad's pointer, the keyboard and the speaker follow the focused Alto (`TouchMouse` and `PointerMouse` follow
-  its screen, `RoomFocus` gives it the input, the pointer and the sound), and Type shows its commands. The Alto that loses the
+  its screen, `RoomFocus` gives it the input, the pointer and the sound), and Type shows its commands; in the overview, where no
+  Alto takes them, there is no Type. The Alto that loses the
   focus has every key and button held on it released.
 - Spreading two fingers on an Alto goes one stop on, and pinching them one back: overview, whole pixels, all the free
   space, and that Alto alone, on black. A stop that looks the same as the one before is skipped.

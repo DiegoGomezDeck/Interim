@@ -183,9 +183,9 @@ static NSString* stringOf(const std::string& text) {
   [self becomeFirstResponder];
 }
 
-- (void)offerCommandsOf:(const Run&)run {
+- (void)offerCommands:(const std::vector<RunCommand>&)commands {
   [self withdrawTheCommands];
-  _commands = run.commands();
+  _commands = commands;
   if (_commands.empty()) {
     return;
   }

@@ -5,6 +5,7 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
 @class AltoScreenView;
 @class AltoViewController;
@@ -16,6 +17,7 @@
 
 class InputDevices_iOS;
 class Run;
+class RunCommand;
 
 @protocol AltoViewControllerDelegate <NSObject>
 
@@ -47,7 +49,7 @@ class Run;
 
 - (void)typeText:(NSString*)text;
 
-- (void)offerCommandsOf:(const Run&)run;
+- (void)offerCommands:(const std::vector<RunCommand>&)commands;
 
 - (void)showBackgroundOf:(const Run&)run inFolder:(const std::string&)folder;
 
