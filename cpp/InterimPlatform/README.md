@@ -59,7 +59,7 @@ library (files, exceptions).
   the Diablo packs into drives 0 and 1 and its Trident packs (`TridentPackFiles`) into their drives.
   When the run says `"ethernet": "udp"` it plugs the Alto into the UDP cable on the interface named, or the first that
   broadcasts, through a `PacketTrace`. `ConsoleRun` is the `RunSession` it runs, plugged into that cable, which says how
-  many cycles it ran. `ConsoleSessionHost` is its
+  many cycles it ran and, with no power button to press, powers on the Alto of a run that waits for it. `ConsoleSessionHost` is its
   `InterimSessionHost`: no screen, a line where and why the Alto halted. `SheetLines`
   is the `PageSink` of its Dover: a line for each sheet, none kept.
   `RoomOperator` is the `room-operator` command: it runs the Altos of a room with no screen, as fast as this machine
@@ -73,6 +73,7 @@ library (files, exceptions).
   `RunSession` is a `Run` running: its `InterimSession`, of the run's system, control RAM, host address and Trident
   board, with the run's `RunPacks` in its drives, which outlive it, and the Dover of a run that prints. The host gives the PROMs, where the restricted
   resources are and the `InterimSessionHost`, and may ask for the pack in a Diablo drive, as the web's downloads do; the cable, the displays and the clock stay with it.
+  The Alto of a run whose `power` is `"button"` starts off, until its host calls `powerOn()` of the session.
   `snapshot()` gives its Alto and its packs as they are, and a `RunSession` made from that snapshot is a new Alto that
   runs on from there. `RoomStart` makes the `RunSession` of each Alto of a room, `StartFromScratch` with the packs of its run
   or `StartFromSnapshot` with the Alto of a `RoomSnapshot` (Strategy).

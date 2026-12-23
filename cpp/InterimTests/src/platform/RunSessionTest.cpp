@@ -110,6 +110,22 @@ TEST_CASE("RunSession of a run that does not print runs an Alto without the Orbi
   CHECK_FALSE(hasOrbitBoard("{\"drive0\": null}"));
 }
 
+static bool startsOff(const std::string& json) {
+  const PROMImagesFake proms = AltoIIPROMImagesFake::running();
+  std::ostringstream   out;
+  MillisClockFake      clock;
+  ConsoleSessionHost   host(&clock, out);
+  RunSession           running(RunJSON::read("powered.json", json), &proms, RESTRICTED, &host);
+  return running.session()->isOff();
+}
+
+TEST_CASE("RunSession of a run whose Alto waits for its power button starts with it off, and with it on otherwise") {
+  CHECK(startsOff("{\"drive0\": null, \"power\": \"button\"}"));
+  CHECK_FALSE(startsOff("{\"drive0\": null, \"power\": \"auto\"}"));
+  CHECK_FALSE(startsOff("{\"drive0\": null, \"power\": \"auto+button\"}"));
+  CHECK_FALSE(startsOff("{\"drive0\": null}"));
+}
+
 TEST_CASE("RunSession reads the packs of the run's drives from the restricted resources, and says which it cannot read") {
   const PROMImagesFake proms = AltoIIPROMImagesFake::running();
   const Run            run   = RunJSON::read("missing.json", "{\"drive0\": \"disks/missing.dsk\"}");

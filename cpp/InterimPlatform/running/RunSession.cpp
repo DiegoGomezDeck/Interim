@@ -20,6 +20,9 @@ RunSession::RunSession(const Run& run, const PROMImages* proms, std::unique_ptr<
 RunSession::RunSession(const Run& run, const PROMImages* proms, const std::string& restricted, InterimSessionHost* host) :
   RunSession(run, proms, std::make_unique<const RunPacks>(run, restricted), host)
 {
+  if (!run.startsByItself()) {
+    _session.powerOff();
+  }
 }
 
 RunSession::RunSession(const Run& run, const PROMImages* proms, const MachineSnapshot& snapshot, InterimSessionHost* host) :

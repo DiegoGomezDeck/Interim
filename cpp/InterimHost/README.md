@@ -17,7 +17,13 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `step()` from its frame loop (`CADisplayLink`, the browser's main loop), draws `screen()`, feeds `input()` and connects its audio output with
   `connectAudioSink`. `plugLoudspeaker` plugs its `Loudspeaker` into the Alto's utility port, which has nothing plugged into it until then. `plugIntoCable` plugs the Alto's Ethernet into an `EthernetCable`, a `PacketEncapsulation` whose
   `receivePending()` the session calls before each frame's cycles (`UDPEncapsulation` in `cpp/InterimPlatform` is one);
-  until then it is plugged into `NoEthernetCable` (Null Object). The session is also a `CycledMachine` (`room/`), the
+  until then it is plugged into `NoEthernetCable` (Null Object). `powerOff()` and `powerOn()` turn the Alto off and on alone:
+  off, `isOff()`, it is halted for whoever steps it, its screen is black, the packet it was sending is cut
+  (`PoweredTransceiver`, a Decorator of the cable's) and those sent to it are lost; on, it is a cold start, the
+  way to restart one that hung or halted. What an Alto has only while it is powered, and what follows its cycles, is a
+  `PoweredAlto` the session replaces by a new one each time; the session, its `screen()` (`PoweredScreen`), print tray, packs, cable and audio sink stay,
+  so a host keeps its pointers to them, but it asks for `machine()`, `input()` and `pointer()` each time it uses them. The session does not
+  tell its host it was turned off: the host paints the black screen itself. The session is also a `CycledMachine` (`room/`), the
   three phases of a step apart, for a lane on a cable: `startFrame(startMillis)` (the mouse, the cable's packets),
   `cycle()` (one cycle of the Alto), `endFrame()` (the frame, speed, activity and halt shown), and
   `plugInto` an `EthernetTransceiver`, a port of a room's `EthernetHub`. `saveTo` and `restoreFrom` save and restore

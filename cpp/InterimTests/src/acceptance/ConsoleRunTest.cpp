@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "RunJSON.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/InterimResources.hpp"
@@ -36,6 +37,16 @@ TEST_CASE("ConsoleRun says a line for each sheet the Dover prints and keeps none
   runUntil(run.session(), PRINTED_CYCLE);
   CHECK(out.str() == BOTH_SHEETS);
   CHECK(run.session()->printTray().pages() == 0);
+}
+
+TEST_CASE("ConsoleRun has no power button to press, so it powers on the Alto of a run that waits for it" * doctest::skip(!AltoIIPROMs::present())) {
+  std::ostringstream out;
+  NoEthernetCable    noCable;
+  RunClockFake       clock;
+  ConsoleRun         run(RunJSON::read("waiting.json", "{\"drive0\": null, \"power\": \"button\"}"), InterimResources::folder() + "/restricted", &noCable, &clock, out);
+  CHECK_FALSE(run.session()->isOff());
+  run.runFor(1);
+  CHECK(run.session()->cycles() > 0);
 }
 
 TEST_SUITE_END();

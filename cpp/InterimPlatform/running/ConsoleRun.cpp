@@ -13,6 +13,9 @@ ConsoleRun::ConsoleRun(const Run& run, const std::string& restricted, EthernetCa
   _sheetLines(out),
   _runSession(run, &_proms, restricted, &_host)
 {
+  if (session()->isOff()) {
+    session()->powerOn();
+  }
   session()->plugIntoCable(cable);
   session()->machine()->connectPageSink(&_sheetLines);
 }
