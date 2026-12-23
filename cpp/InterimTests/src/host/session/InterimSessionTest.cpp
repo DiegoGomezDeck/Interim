@@ -1,11 +1,13 @@
 #include "doctest.h"
 
 #include "activity/AltoHardwareActivity.hpp"
+#include "audio/Loudspeaker.hpp"
 #include "cpu/BusSource.hpp"
 #include "cpu/EmulatorFunctions.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
+#include "fakes/AudioSinkSpy.hpp"
 #include "fakes/DiskPackFake.hpp"
 #include "fakes/CycleClockFake.hpp"
 #include "fakes/EthernetCableSpy.hpp"
@@ -13,6 +15,7 @@
 #include "fakes/MicroWords.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/RefusingFunctionsFake.hpp"
+#include "fakes/UTILOUTMicrocodeFake.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputPacer.hpp"
 #include "input/KeysetKey.hpp"
@@ -36,6 +39,8 @@ static const double DRAW_MILLIS          = 4;
 static const int    CYCLES_IN_TEN_MILLIS = 58800;
 static const int    FRAMES_IN_ONE_SECOND = 50;
 
+static const unsigned short UTILOUT_9 = 0000100;
+
 class InterimSessionHostSpy : public InterimSessionHost {
 private:
   double _nowMillis;
@@ -45,6 +50,7 @@ public:
   std::vector<Speed>       speeds;
   std::vector<bool>        drive0Loaded;
   std::vector<int>         frameCycles;
+  std::vector<int>         dacSamples;
   std::string              haltReason;
   long long                haltCycles;
 
@@ -54,6 +60,7 @@ public:
     speeds(),
     drive0Loaded(),
     frameCycles(),
+    dacSamples(),
     haltReason(),
     haltCycles(-1)
   {
@@ -81,6 +88,7 @@ public:
     shown.push_back(halted ? "activity halted" : "activity");
     drive0Loaded.push_back(activity.lights(DiskUnit::DP0).isLoaded());
     frameCycles.push_back(activity.frameCycles());
+    dacSamples.push_back(activity.dacSamples());
   }
 
   void showHalt(const std::string& reason, long long cycles) override {
@@ -136,6 +144,33 @@ TEST_CASE("InterimSession plugs its Alto's Ethernet into the cable it is given, 
   host.setNowMillis(FRAME_MILLIS);
   session.step();
   CHECK(cable.receivePendingCalls() == 2);
+}
+
+TEST_CASE("InterimSession with a loudspeaker plugged into its Alto's utility port is heard through its audio sink, and lights no activity of the Digital-Analog Converter") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::holding(UTILOUTMicrocodeFake());
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  AudioSinkSpy               sink;
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  session.connectAudioSink(&sink);
+  session.plugLoudspeaker();
+  UTILOUTMicrocodeFake::storeAtUTILOUT(session.machine(), UTILOUT_9);
+  session.step();
+  CHECK(sink.samples() == std::vector<unsigned short>({Loudspeaker::PUSHED}));
+  CHECK(host.dacSamples == std::vector<int>({0}));
+}
+
+TEST_CASE("InterimSession with nothing plugged into its Alto's utility port is silent, whatever its program stores there") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::holding(UTILOUTMicrocodeFake());
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  AudioSinkSpy               sink;
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  session.connectAudioSink(&sink);
+  UTILOUTMicrocodeFake::storeAtUTILOUT(session.machine(), UTILOUT_9);
+  CHECK(sink.samples().empty());
 }
 
 TEST_CASE("InterimSession runs an Alto with the Orbit board it is given, and starts with no sheet in its print tray") {

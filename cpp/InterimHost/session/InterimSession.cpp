@@ -8,6 +8,7 @@ InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system
   _mouseLocation(_alto.mainMemory()),
   _screen(&_alto.frameBuffer()),
   _activity(_alto.machine()),
+  _loudspeaker(),
   _pacer(),
   _mouseFollower(&_mouseLocation, _alto.input()),
   _pointer(&_mouseLocation, &_mouseFollower, _screen.width(), _screen.height()),
@@ -36,6 +37,11 @@ void InterimSession::loadTridentPack(int drive, DiskPack* pack) {
 
 void InterimSession::connectAudioSink(AudioSink* sink) {
   _alto.connectAudioSink(_activity.counting(sink));
+  _loudspeaker.connect(sink);
+}
+
+void InterimSession::plugLoudspeaker() {
+  _alto.plugIntoUtilityPort(&_loudspeaker);
 }
 
 void InterimSession::plugIntoCable(EthernetCable* cable) {

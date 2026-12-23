@@ -3,6 +3,7 @@
 
 #include "activity/AltoHardwareActivity.hpp"
 #include "audio/AudioSink.hpp"
+#include "audio/Loudspeaker.hpp"
 #include "cpu/ControlMemoryConfiguration.hpp"
 #include "cpu/PROMImages.hpp"
 #include "disk/DiskPack.hpp"
@@ -37,6 +38,7 @@ private:
   const MouseLocation       _mouseLocation;
   FrameBufferScreen         _screen;
   AltoHardwareActivity      _activity;
+  Loudspeaker               _loudspeaker;
   RealTimePacer             _pacer;
   MouseFollower             _mouseFollower;
   HostPointer               _pointer;
@@ -66,6 +68,8 @@ public:
   void loadTridentPack(int drive, DiskPack* pack);
 
   void connectAudioSink(AudioSink* sink) override;
+
+  void plugLoudspeaker();
 
   void plugIntoCable(EthernetCable* cable);
 

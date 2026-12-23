@@ -15,7 +15,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `PacedInput` between them, then shows the host the frame,
   the speed once a second, the frame's activity and, once, the halt. A host is an Adapter (`InterimMachine_iOS`, `InterimMachine_Emscripten`, one for each Alto of a room): it calls
   `step()` from its frame loop (`CADisplayLink`, the browser's main loop), draws `screen()`, feeds `input()` and connects its audio output with
-  `connectAudioSink`. `plugIntoCable` plugs the Alto's Ethernet into an `EthernetCable`, a `PacketEncapsulation` whose
+  `connectAudioSink`. `plugLoudspeaker` plugs its `Loudspeaker` into the Alto's utility port, which has nothing plugged into it until then. `plugIntoCable` plugs the Alto's Ethernet into an `EthernetCable`, a `PacketEncapsulation` whose
   `receivePending()` the session calls before each frame's cycles (`UDPEncapsulation` in `cpp/InterimPlatform` is one);
   until then it is plugged into `NoEthernetCable` (Null Object). The session is also a `CycledMachine` (`room/`), the
   three phases of a step apart, for a lane on a cable: `startFrame(startMillis)` (the mouse, the cable's packets),
@@ -100,6 +100,9 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `AudioSampleBatch` keeps the samples an Alto writes, each with its cycle, until cleared: a Web Worker running a
   room's focused Alto sends them to the page at the end of each frame, and the page writes them into its
   `ResamplingAudioSink`.
+  `Loudspeaker` is a device to plug into the utility port, a `UtilityPortDevice` of the core: it turns UTILOUT[9], the bit
+  Pinball toggles for each tone, into samples of the sink the DAC writes, one each time the bit changes. The Alto had no
+  loudspeaker of its own; the circuit people built is not documented, so its level (120000B, a quarter of the output's) is a choice.
 - Activity (`activity/`): `AltoHardwareActivity`, `DiabloLights`, `TaskTitle` (the name and the manual's title of each task), `TaskGroup` (emulator, disk, display...), `HeadsPlace` (where the heads of a drive are, as text), `ActivityJSON` (one frame
   for the web panel) and `ActivityText` (the same frame as `InfoLine`s for the iOS info: running or halted, the cycles
   of each task, four a line, the emulator's MPC and the Nova PC, each drive's lit lights and heads, the DAC's samples).
