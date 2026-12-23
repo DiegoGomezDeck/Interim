@@ -1,0 +1,25 @@
+#include "EightPointsRGBA.hpp"
+
+
+EightPointsRGBA::EightPointsRGBA() :
+  _bytes()
+{
+  _bytes.reserve((size_t) (BYTE_VALUES * POINTS * RGBA_BYTES));
+  for (int bits = 0; bits < BYTE_VALUES; bits++) {
+    addPoints(bits);
+  }
+}
+
+void EightPointsRGBA::addPoints(int bits) {
+  for (int x = 0; x < POINTS; x++) {
+    addPoint((bits & (LEFTMOST_BIT >> x)) != 0 ? BLACK : WHITE);
+  }
+}
+
+void EightPointsRGBA::addPoint(unsigned char shade) {
+  _bytes.insert(_bytes.end(), { shade, shade, shade, OPAQUE });
+}
+
+const unsigned char* EightPointsRGBA::of(int bits) const {
+  return &_bytes[(size_t) (bits * POINTS * RGBA_BYTES)];
+}

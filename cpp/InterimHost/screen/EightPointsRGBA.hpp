@@ -1,0 +1,33 @@
+#ifndef EightPointsRGBA_hpp
+#define EightPointsRGBA_hpp
+
+#include <vector>
+
+
+class EightPointsRGBA {
+public:
+  static constexpr int POINTS     = 8;
+  static constexpr int RGBA_BYTES = 4;
+
+private:
+  static const int           BYTE_VALUES  = 256;
+  static const int           LEFTMOST_BIT = 0200;
+  static const unsigned char BLACK        = 0;
+  static const unsigned char WHITE        = 255;
+  static const unsigned char OPAQUE       = 255;
+
+  std::vector<unsigned char> _bytes;
+
+  void addPoints(int bits);
+
+  void addPoint(unsigned char shade);
+
+public:
+  EightPointsRGBA();
+
+  const unsigned char* of(int bits) const;
+
+};
+
+
+#endif
