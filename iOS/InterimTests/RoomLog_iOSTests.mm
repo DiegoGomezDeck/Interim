@@ -20,4 +20,11 @@
   XCTAssertEqualObjects(@(RoomLog_iOS::lineForSpeed("Host 3: Ivy", halfOfRealTime).c_str()), @"Interim room: Host 3: Ivy is late: 2.9 Mcycles/s · 0.50× real time · 50.0 ms/frame");
 }
 
+- (void)testLogsTheThermalStateAndTheLowPowerModeOfTheDevice {
+  XCTAssertEqualObjects(@(RoomLog_iOS::lineForDevice(NSProcessInfoThermalStateNominal, false).c_str()), @"Interim room: the device's thermal state is nominal, Low Power Mode is off");
+  XCTAssertEqualObjects(@(RoomLog_iOS::lineForDevice(NSProcessInfoThermalStateFair, false).c_str()), @"Interim room: the device's thermal state is fair, Low Power Mode is off");
+  XCTAssertEqualObjects(@(RoomLog_iOS::lineForDevice(NSProcessInfoThermalStateSerious, true).c_str()), @"Interim room: the device's thermal state is serious, Low Power Mode is on");
+  XCTAssertEqualObjects(@(RoomLog_iOS::lineForDevice(NSProcessInfoThermalStateCritical, true).c_str()), @"Interim room: the device's thermal state is critical, Low Power Mode is on");
+}
+
 @end

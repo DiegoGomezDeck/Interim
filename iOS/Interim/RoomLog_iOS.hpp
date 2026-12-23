@@ -1,6 +1,8 @@
 #ifndef RoomLog_iOS_hpp
 #define RoomLog_iOS_hpp
 
+#import <Foundation/Foundation.h>
+
 #include "room/RoomLockObserver.hpp"
 #include "session/Speed.hpp"
 
@@ -17,6 +19,10 @@ public:
   static std::string lineForReady(const std::string& alto, double millis);
 
   static std::string lineForSpeed(const std::string& alto, const Speed& speed);
+
+  static std::string lineForDevice(NSProcessInfoThermalState thermalState, bool lowPowerMode);
+
+  static void device(NSProcessInfoThermalState thermalState, bool lowPowerMode);
 
   void hostWaited(double millis) override;
 
