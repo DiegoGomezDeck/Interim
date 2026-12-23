@@ -164,6 +164,12 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   room has its own topics and the sound and printers of all its Altos, and each host draws an icon by its `name`. `Room::isAvailableIn` (`cpp/InterimShared`) says whether the packs of every run of a room are in the
   restricted resources, as `Run` says it of one run. `RunRoom` is the room of a run, as it is now (its host address may have
   been chosen), with the snapshots its file names.
+- Lobby cards (`lobby/`): `LobbyPage` is how many cards a page takes side by side, how wide and how far apart, with the
+  measures of the web lobby's `index.html`: upright cards of at least 260 points, or, on a page no wider than 700 or no
+  taller than 500, as an iPhone's, lying ones of at least 300. `LobbyCardShape` is one of the two shapes, with the
+  screenshot over its texts or at their left, `LobbyCardLayout` stacks the texts and puts the traits at the bottom of a
+  card, `WrappedRows` places the traits in as many rows as they need, and `CoveringPicture` covers the place of the
+  screenshot with it, from its top.
 - Help (`help/`): `HelpText`, the help of a room or a run, an HTML fragment of `resources/help/` that says step by step
   how to do its demo. `sections()` are the names of the shared texts it includes (`resources/help/shared/`), `with` puts
   them inside, and `html` gives what a host shows (`HelpHTML`): each step with the label of its Alto, and each command as a

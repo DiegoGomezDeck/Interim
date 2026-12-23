@@ -1,0 +1,47 @@
+#include "lobby/LobbyPage.hpp"
+
+#include "doctest.h"
+
+
+static const PageSize IPAD_PORTRAIT(834, 1210);
+static const PageSize IPAD_LANDSCAPE(1210, 834);
+static const PageSize IPHONE_PORTRAIT(402, 874);
+static const PageSize IPHONE_LANDSCAPE(750, 402);
+
+TEST_CASE("LobbyPage fits as many upright cards of at least 260 side by side as the page takes, 20 apart and 24 from its sides, as the web lobby does") {
+  const LobbyPage portrait(IPAD_PORTRAIT);
+  const LobbyPage landscape(IPAD_LANDSCAPE);
+  CHECK(portrait.columns() == 2);
+  CHECK(portrait.cardWidth() == 383);
+  CHECK(landscape.columns() == 4);
+  CHECK(landscape.cardWidth() == 275);
+  CHECK(portrait.gap() == 20);
+  CHECK(portrait.sideMargin() == 24);
+  CHECK_FALSE(portrait.isCompact());
+}
+
+TEST_CASE("LobbyPage puts lying cards, 10 apart and 12 from its sides, on a page as narrow or as low as an iPhone's") {
+  const LobbyPage portrait(IPHONE_PORTRAIT);
+  const LobbyPage landscape(IPHONE_LANDSCAPE);
+  CHECK(portrait.isCompact());
+  CHECK(portrait.columns() == 1);
+  CHECK(portrait.cardWidth() == 378);
+  CHECK(portrait.gap() == 10);
+  CHECK(portrait.sideMargin() == 12);
+  CHECK(landscape.isCompact());
+  CHECK(landscape.columns() == 2);
+  CHECK(landscape.cardWidth() == 358);
+}
+
+TEST_CASE("LobbyPage keeps one column on a page narrower than a card") {
+  const LobbyPage page(PageSize(240, 800));
+  CHECK(page.columns() == 1);
+  CHECK(page.cardWidth() == 216);
+}
+
+TEST_CASE("LobbyPage centers its cards on a page wider than 1240, as the web lobby does") {
+  const LobbyPage page(PageSize(1366, 1024));
+  CHECK(page.columns() == 4);
+  CHECK(page.cardWidth() == 283);
+  CHECK(page.sideMargin() == 63 + 24);
+}
