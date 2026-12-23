@@ -436,6 +436,14 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertEqual(alert.actions[1].style, UIAlertActionStyleCancel);
 }
 
+- (void)testWarnsThatTheOnlyAltoIsSwitchedOff {
+  XCTAssertEqualObjects([self tapLobby].message, @"The Alto is switched off, and whatever it had in memory is lost.");
+}
+
+- (void)testWarnsThatEveryAltoOfARoomIsSwitchedOff {
+  XCTAssertEqualObjects([self tapLobbyInARoom].message, @"The Altos are switched off, and whatever they had in memory is lost.");
+}
+
 - (void)testConfirmingTellsTheDelegateToGoBackToTheLobby {
   [self choose:@"Back to the lobby" in:[self tapLobby]];
   XCTAssertEqual(_lobbyRequests.requests, 1);
@@ -570,6 +578,16 @@ static std::string folderWithTheBackgroundImage() {
 
 - (UIAlertController*)tapLobby {
   [self showTheRecorder];
+  return [self alertOfTheLobbyButton];
+}
+
+- (UIAlertController*)tapLobbyInARoom {
+  [self showTheRecorder];
+  [_recorder showRoomScreens:[self roomScreens]];
+  return [self alertOfTheLobbyButton];
+}
+
+- (UIAlertController*)alertOfTheLobbyButton {
   [[self rightPanelOf:_recorder].lobbyButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
   return (UIAlertController*) _recorder.presented;
 }

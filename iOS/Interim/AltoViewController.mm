@@ -16,14 +16,13 @@
 
 #include "Run.hpp"
 #include "RunCommand.hpp"
+#include "panels/BackToLobby.hpp"
 #include "panels/Edge.hpp"
 #include "panels/PageOverHomeIndicator.hpp"
 #include "panels/PanelThicknesses.hpp"
 #include "panels/RunCommandsCaption.hpp"
 
 #include <vector>
-
-static NSString* const SWITCHING_OFF = @"The Alto is switched off, and whatever it had in memory is lost.";
 
 static NSString* stringOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
@@ -38,6 +37,7 @@ static NSString* stringOf(const std::string& text) {
   KeyboardPanelView*                _keyboard;
   KeysetView*                       _keyset;
   std::vector<RunCommand>           _commands;
+  int                               _altos;
 }
 
 - (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(std::shared_ptr<InputDevices_iOS>)input {
@@ -48,6 +48,7 @@ static NSString* stringOf(const std::string& text) {
   self = [super initWithNibName:nil bundle:nil];
   if (self) {
     _screen       = screenView;
+    _altos        = 1;
     _input        = input;
     _mouse        = [[HardwareMouse alloc] initWithListener:self];
     _touchMouse   = [[TouchMouse alloc] initWithScreenView:screenView input:input];
@@ -165,6 +166,7 @@ static NSString* stringOf(const std::string& text) {
     [self showInPlaceOfTheScreen:roomScreens];
   }
   _screen = roomScreens;
+  _altos  = (int) roomScreens.titleViews.count;
   [_touchMouse followScreenView:nil];
   if (roomScreens.hasOverview) {
     [_rightPanel offerOverview];
@@ -271,9 +273,9 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)askToGoBackToLobby {
-  UIAlertController*         alert    = [UIAlertController alertControllerWithTitle:@"Back to the lobby?" message:SWITCHING_OFF preferredStyle:UIAlertControllerStyleAlert];
+  UIAlertController*         alert    = [UIAlertController alertControllerWithTitle:stringOf(BackToLobby::question()) message:stringOf(BackToLobby::warning(_altos)) preferredStyle:UIAlertControllerStyleAlert];
   __weak AltoViewController* weakSelf = self;
-  [alert addAction:[UIAlertAction actionWithTitle:@"Back to the lobby" style:UIAlertActionStyleDestructive handler:^(UIAlertAction* action) {
+  [alert addAction:[UIAlertAction actionWithTitle:stringOf(BackToLobby::confirmation()) style:UIAlertActionStyleDestructive handler:^(UIAlertAction* action) {
     [weakSelf.delegate altoViewControllerDidAskForLobby:weakSelf];
   }]];
   [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];

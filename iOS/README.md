@@ -116,7 +116,7 @@ name, description, Alto, control RAM and packs. The screenshots are 160 by 120 p
 iPhone, so the name and details keep most of the row. Like the web lobby, it lists only the runs that say `"featured": true`,
 then a last row, Show all runs (N), that lists them all, and Show featured runs to go back (`RunSelection`); with no
 featured run it lists them all, with no such row. Choosing one boots it with its packs in drives 0 and 1 and its control
-RAM. To choose another, tap Lobby, at the top of the right panel, and confirm: the Alto is switched off, whatever it had
+RAM. To choose another, tap Lobby, at the top of the right panel, and confirm (`BackToLobby` of `cpp/InterimHost`): the Alto, or every Alto of the room, is switched off, whatever it had
 in memory is lost, and the lobby shows again. A run boots the Alto it names, an Alto I or an Alto II XM.
 
 ## Rooms

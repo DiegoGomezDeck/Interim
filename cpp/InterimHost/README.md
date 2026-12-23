@@ -160,6 +160,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   and the label and help of the snapshot the room starts from, if any, above it.
 - Credits (`credits/`): `Credits` introduces and lists each `Credit`: a site or a person, what it gave and the link to download it from.
   The lobby of the web and the iOS app's `CreditsViewController` show them.
+- Lobby (`panels/`): `BackToLobby` is what both hosts ask before they go back to the lobby and switch off the Alto of a run or the Altos of a
+  room: the question, its warning and the title of its button.
 - Runs: the run files and their lists are in `cpp/InterimShared` (`Run`, `RunJSON`, `RunCatalogue`, `RunSelection`,
   `RunText`). `RunCommandsCaption` (`panels/`) captions the button that types a run's commands: `Type` and the text of the one
   command, or how many there are to choose from in a menu. A run's `system` is kept as a name, which `SystemName` turns
