@@ -99,12 +99,14 @@ the keyset work. Help in the Lobby shows it, and so does the last part of the pa
 - Smalltalk-80: the runs `st80-maststlk`, `st80-asprstlk` and `st80-st80src` start three of its images.
 - Writing: the runs `nonprog`, `nonprog-bfs` and `proofreader` open Bravo's own manual in Bravo, and their help teaches Bravo in it step by step: undo,
   a paragraph turned into Greek, as in the photo of Bravo in BYTE of September 1981, and a window split in two.
-- Drawing: the runs `nonprog`, `gsl`, `bcpl` and `mesa6` have Draw, and their help teaches it with a picture to draw step by step: lines, curves, brushes,
+- The Alto of BYTE's article of September 1981: the run `stancsl` is a disk of Stanford's Computer Science Department of that year, with
+  Neptune, Draw and Icarus, a program to lay out chips. Its Executive asks for a name and a password, and any will do.
+- Drawing: the runs `nonprog`, `gsl`, `bcpl`, `stancsl` and `mesa6` have Draw, and their help teaches it with a picture to draw step by step: lines, curves, brushes,
   dashes and a copy in a mirror, as in the photos of Draw in BYTE of September 1981.
 - Printing: the run `spruce-print` prints two sheets on the Dover, to keep as PNG or PDF.
 - The keyboard: the run `keytest` starts KeyTest, which draws the Alto's keyboard and blackens each key you hold; its help
   has the drawing with the key of today for each one of the Alto.
-- Files with the mouse: Neptune, in the runs `nonprog`, `gsl`, `bcpl`, `mesa5`, `mesa6` and `alto-boots`, copies and deletes the files you
+- Files with the mouse: Neptune, in the runs `nonprog`, `gsl`, `bcpl`, `stancsl`, `mesa5`, `mesa6` and `alto-boots`, copies and deletes the files you
   mark; the help of each one says how.
 - Games and graphics: the runs `games`, `allgames`, `gamesb`, `clark-games` and `netboot-games` start each one with a command.
   Pinball, in `games`, `allgames`, `gamesb`, `netboot-games` and `alto-boots`, sounds through the loudspeaker plugged into the Alto of the run.

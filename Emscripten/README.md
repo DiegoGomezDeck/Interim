@@ -296,6 +296,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `allgames.json`, `gamesb.json`, `clark-games.json`, `josh.json`, `gsl.json`, `experimental.json`, `os20.16.empty.json`, `st76.json`, `tdisk4.json`, `tdisk8.json`, `diags.json`, `spruce-server.json` | Alto II XM | 1K | `disks/diablo/good/<pack>.dsk` | |
 | `bcplprog.json`, `nonprog-bfs.json`, `bravox-bfs.json`, `mesaprog.json`, `proofreader.json`, `ifs.json`, `boggsifsscavdisk.json`, `onedisklily.json` | Alto II XM | 1K | `disks/diablo/good/<pack>.dsk`, converted from the CHM copydisks | |
 | `st76boot.json`, `st76experiment.json`, `os12.5.empty.json` | Alto II XM | 1K | `disks/diablo/repaired/<pack>.dsk` | |
+| `stancsl.json` | Alto II XM | 1K | `disks/diablo/repaired/stancsl.dsk`, with a damaged page of its Executive repaired by `fetch-resources.sh` | a user name and a password, any of them, then a program |
 | `st80.json` | Alto II XM | 1K | `disks/diablo/good/st80.dsk` | `resume small.boot` |
 | `animbkup.json` | Alto II XM | 1K | `disks/diablo/good/animbkup.dsk` | the date and time, `12/18 1300`, then `?` |
 | `bravox.json` | Alto II XM | 1K | `disks/diablo/good/bravox.dsk` | Bravo X starts by itself |
