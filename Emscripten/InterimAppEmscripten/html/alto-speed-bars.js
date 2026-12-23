@@ -28,6 +28,11 @@ function AltoSpeedBars() {
     figure.classList.toggle("slow", speed.belowRealTime);
   }
 
+  function clear() {
+    bars.replaceChildren();
+    figure.textContent = "";
+  }
+
   element.append(bars, figure);
-  return { element: element, show: show };
+  return { element: element, show: show, clear: clear };
 }

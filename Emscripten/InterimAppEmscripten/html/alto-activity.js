@@ -144,6 +144,17 @@ function AltoActivity(tridents) {
     latest = json;
   }
 
+  function showOff() {
+    latest = null;
+    setText(state, "Off");
+    drawTheBar({ cycles: 0, tasks: [] });
+    drawTheTasks([]);
+    element.querySelectorAll(".light").forEach(function(light) { light.classList.remove("lit"); });
+    setText(mpc, "-");
+    setText(pc, "-");
+    setText(dac, "0");
+  }
+
   function draw() {
     if (latest === null) {
       return;
@@ -165,5 +176,5 @@ function AltoActivity(tridents) {
   element.append(heading(), bar, diabloRow("DP0"), diabloRow("DP1"));
   element.append.apply(element, tridentRows());
   element.append(row(part("span", "name", "Ether"), ether, " cycles"), details());
-  return { element: element, keep: keep, draw: draw };
+  return { element: element, keep: keep, draw: draw, showOff: showOff };
 }

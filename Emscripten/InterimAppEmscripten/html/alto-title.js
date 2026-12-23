@@ -52,5 +52,5 @@ function AltoTitle(machine, label, toggleCard, toggleAlone) {
   showCard(false);
   name.addEventListener("click", function() { toggleCard(machine); });
   alone.addEventListener("click", function() { toggleAlone(machine); });
-  return { element: element, show: show, showCard: showCard, showSpeed: speed.show };
+  return { element: element, show: show, showCard: showCard, showSpeed: speed.show, clearSpeed: speed.clear };
 }
