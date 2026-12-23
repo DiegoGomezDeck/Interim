@@ -13,6 +13,7 @@
 #include "ProgramChecks.hpp"
 #include "RoomChecks.hpp"
 #include "RoomDriveChecks.hpp"
+#include "RoomFileChecks.hpp"
 #include "RunChecks.hpp"
 #include "RunFileChecks.hpp"
 #include "SmalltalkChecks.hpp"
@@ -70,6 +71,7 @@ int main(int argc, char** argv) {
   const RoomChecks         rooms(tests);
   const AltoActivityChecks activity(tests);
   const RoomDriveChecks    roomDrives(tests);
+  const RoomFileChecks     roomFiles(tests);
   const SnapshotChecks     snapshots(tests);
   const WebKitChecks       inWebKit(tests);
   const SpeedChecks        speed(tests);
@@ -96,6 +98,7 @@ int main(int argc, char** argv) {
   rooms.addTo(independent);
   activity.addTo(independent);
   roomDrives.addTo(independent);
+  roomFiles.addTo(independent);
   snapshots.addTo(independent);
   inWebKit.addTo(independent);
   speed.addTo(speedOnes);

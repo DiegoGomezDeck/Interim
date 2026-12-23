@@ -4,7 +4,9 @@ function AltoCard(machine, label, run, controls) {
   var activity = AltoActivity(run.tridents);
   var buttons  = run.commands.map(buttonOf);
   var drives   = AltoDrives(run, ask, function(unit, file) { controls.changePack(machine, unit, file); });
-  var printer  = AltoPrinter(run, ask);
+  var fileName = run.file.split("/").pop().replace(/\.json$/, "");
+  var printer  = AltoPrinter(run, fileName, ask);
+  var shot     = screenshotButton();
 
   function part(tag, className, text) {
     var made         = document.createElement(tag);
@@ -39,6 +41,14 @@ function AltoCard(machine, label, run, controls) {
     return button;
   }
 
+  function screenshotButton() {
+    var button      = part("button", "screenshot", "Screenshot");
+    button.type     = "button";
+    button.disabled = true;
+    button.addEventListener("click", function() { controls.saveTheScreen(machine, fileName + ".png"); });
+    return button;
+  }
+
   function ask(question) {
     controls.ask(machine, question);
   }
@@ -67,6 +77,7 @@ function AltoCard(machine, label, run, controls) {
 
   function enable(isRunning) {
     buttons.forEach(function(button) { button.disabled = !isRunning; });
+    shot.disabled = !isRunning;
     drives.enable(isRunning);
   }
 
@@ -84,7 +95,7 @@ function AltoCard(machine, label, run, controls) {
     element.append(part("h3", "", "Commands"));
   }
   element.append.apply(element, buttons);
-  element.append(printer.element, drives.element);
+  element.append(printer.element, shot, drives.element);
   if (run.help) {
     element.append(helpFold());
   }

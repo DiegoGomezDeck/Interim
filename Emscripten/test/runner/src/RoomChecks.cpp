@@ -439,7 +439,7 @@ void RoomChecks::testRoomPageFetchesTheTridentPacksThatAreNotBlank(Report& repor
   }
   JSON got = JSON::object({ { "status", status } });
   got.set("packs", JSON::parse(BrowserTests::json(packs)));
-  report.check("room: a room starts an Alto with Trident drives with the compressed image it fetches of each pack that is not blank", status == JSON("Running.") && BrowserTests::json(packs) == R"(["/app/restricted/disks/trident/test.dsk80.gz"])", got.stringify());
+  report.check("room: a room starts an Alto with Trident drives with the compressed image it fetches of each pack that is not blank", status.asString().rfind("Running.", 0) == 0 && BrowserTests::json(packs) == R"(["/app/restricted/disks/trident/test.dsk80.gz"])", got.stringify());
   room.checkNoPageErrors(report);
 }
 

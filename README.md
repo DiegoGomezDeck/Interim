@@ -48,7 +48,7 @@ git, and no script downloads them. Without them a card says No screenshot, and t
 color; all the rest works. To have them, save your own in `resources/restricted/`, which `./fetch-resources.sh` keeps:
 
 - `screenshots/<name>.png`, as the `screenshot` of the run or room file says: the Screenshot button of `alto.html`
-  saves the one of a run. `./serve-wasm.sh` lists them as it starts, so start it again.
+  saves the one of a run, and the one in the card of an Alto, that of a room. `./serve-wasm.sh` lists them as it starts, so start it again.
 - `backgrounds/<name>.jpg`, as the `backgroundImage` of the file says; its `backgroundCredit` tells where the image
   comes from.
 
@@ -68,9 +68,9 @@ cannot be saved from the web.
 
 In a room on the web, a click on an Alto focuses it: it grows and takes the keyboard and the mouse. The title of each Alto opens its card,
 with its description, its speed, what its hardware does (disks, tasks, network), a button for each command, which types it on that Alto, the sheets it prints on a Dover, and its
-drives, to download a pack with what the Alto wrote or to start it with a `.dsk` of your computer; the icon of the title shows that Alto alone in
+drives, to download a pack with what the Alto wrote or to start it with a `.dsk` of your computer, and Screenshot; the icon of the title shows that Alto alone in
 the window, and brings the room back. Pinching on a trackpad or a touch screen goes, a stop at a time, from the overview to whole
-pixels, to all the free space and to one Alto alone, and back.
+pixels, to all the free space and to one Alto alone, and back. Info, in the panel at the right, opens a room or run JSON of your computer.
 
 The help of each run and room says step by step what to do, what to see after each step and which disks to get or make first
 (the texts are in [resources/help](resources/help/README.md)). In `room.html` it stays open at the right of the room, or

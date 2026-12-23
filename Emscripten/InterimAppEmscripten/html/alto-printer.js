@@ -1,10 +1,9 @@
-function AltoPrinter(run, ask) {
+function AltoPrinter(run, name, ask) {
   var element = document.createElement("section");
   var heading = document.createElement("h3");
   var empty   = document.createElement("p");
   var sheets  = document.createElement("div");
   var pdf     = document.createElement("button");
-  var name    = run.file.split("/").pop().replace(/\.json$/, "");
 
   function addSheet(pages, png) {
     sheets.append(sheetFigure(pages, png, name + "-page-" + pages + ".png"));

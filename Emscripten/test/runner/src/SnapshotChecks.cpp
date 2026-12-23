@@ -173,7 +173,7 @@ void SnapshotChecks::testRoomPageStartsFromScratchWhenTheUserChoosesIt(Report& r
   const JSON        shown   = room.page().evaluate(SHOWN_CHOICE);
   const std::string fetched = fetchedOf(room).stringify();
   report.check("room: Start from scratch, chosen with the keyboard, starts every Alto of the room in the place of the choice, and fetches no snapshot",
-               status == "Running." && running && shown["shown"] == JSON(false) && room.screenBoxes().size() == 2 && fetched.find(".snapshot") == std::string::npos, shown.stringify() + fetched);
+               status == "Running. No pack in drive 0 of Here, There: nothing boots, so the screen stays blank." && running && shown["shown"] == JSON(false) && room.screenBoxes().size() == 2 && fetched.find(".snapshot") == std::string::npos, shown.stringify() + fetched);
   room.checkNoPageErrors(report);
 }
 

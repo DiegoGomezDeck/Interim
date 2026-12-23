@@ -58,6 +58,7 @@
       .altoCard .machine, .altoCard .help { color: var(--muted); }
       .altoCard .help { margin-top: 8px; }
       .altoCard summary { cursor: pointer; }
+      .altoCard .screenshot { margin-top: 8px; min-height: 28px; font-size: 12px; }
       .altoCard .drives { margin-top: 8px; color: var(--muted); }
       .altoCard .drive { margin-top: 6px; }
       .altoCard .drive .label { margin-inline-end: 6px; }
@@ -110,6 +111,15 @@
       @media (min-width: 1100px) and (min-aspect-ratio: 1/1) {
         #roomPanel { position: static; }
       }
+      @media (max-width: 700px), (max-height: 500px) {
+        .altoCard button, .altoCard .drive button, .altoCard .screenshot { min-height: 44px; }
+        .altoCard summary { line-height: 44px; }
+        .altoCard .close { top: 0; right: 0; width: 44px; min-height: 44px; }
+        .altoCard h2 { margin-right: 36px; }
+      }
+      @media (max-width: 700px) {
+        .masthead .brand { display: none; }
+      }
       @media (max-height: 500px) {
         #roomDesk { flex-direction: row; }
         #roomDesk .mouseButtons { flex-direction: column; margin: 8px 8px 8px 0; }
@@ -148,6 +158,8 @@
             <h2 id="roomPanelName"></h2>
             <p id="roomPanelDescription"></p>
             <p id="roomBackgroundCredit"></p>
+            <button type="button" id="roomOpen">Open a room or run from my computer…</button>
+            <input type="file" id="roomFile" accept=".json" hidden>
           </div>
         </details>
         <details open>
@@ -179,6 +191,7 @@
       var NOT_FOCUSED   = -1;
       var NO_CARD       = -1;
       var LOCAL_PACKS   = "from-your-computer/";
+      var OPENED        = "opened/";
       var CARD_MARGINS  = 8;
       var NO_ROOM_TEXT  = "No room: choose one in Runs….";
       var WORKER_SCRIPT = "room-worker.js";
@@ -305,7 +318,7 @@
           canvas.width     = 606;
           canvas.height    = 808;
           titles[machine]  = AltoTitle(machine, labels[machine], toggleCard, toggleAlone);
-          cards[machine]   = AltoCard(machine, labels[machine], machineRuns[machine], { type: typeOn, ask: askTheAlto, changePack: changePack, close: closeTheCard });
+          cards[machine]   = AltoCard(machine, labels[machine], machineRuns[machine], { type: typeOn, ask: askTheAlto, changePack: changePack, saveTheScreen: saveTheScreen, close: closeTheCard });
           screens.append(canvas, titles[machine].element, cards[machine].element);
         }
       }
@@ -425,6 +438,10 @@
         typeOnTheFocusedAlto(typed);
       }
 
+      function saveTheScreen(machine, name) {
+        document.getElementById("altoScreen" + machine).toBlob(function(blob) { download(blob, name); }, "image/png");
+      }
+
       function askTheAlto(machine, question) {
         workerOf[machine].postMessage(Object.assign({ machine: machine }, question));
       }
@@ -495,10 +512,15 @@
         worker.postMessage({ kind: "frame", machine: message.machine, buffer: message.buffer }, [message.buffer]);
       }
 
+      function blankScreensText() {
+        var blank = labels.filter(function(label, machine) { return drives[machine][0] === null; });
+        return blank.length === 0 ? "" : " No pack in drive 0 of " + blank.join(", ") + ": nothing boots, so the screen stays blank.";
+      }
+
       function workerStarted(message, worker) {
         started.add(worker);
         if (started.size === workers.length) {
-          showStatus("Running.");
+          showStatus("Running." + blankScreensText());
           cards.forEach(function(card) { card.enable(true); });
           help.enable(true);
         }
@@ -798,8 +820,24 @@
         return fetchTheFilesOf(Array.from(machineRuns.keys())).then(function(fetched) { start(url, text, fetched); });
       }
 
-      function loadTheRoom(url) {
-        Promise.all([fetchText(url, "room"), runtime.ready]).then(function(fetched) {
+      function openFromTheComputer(input) {
+        var file    = input.files[0];
+        input.value = "";
+        if (file) {
+          file.text().then(function(text) {
+            sessionStorage.setItem(OPENED + file.name, text);
+            location.href = "?" + new URLSearchParams({ opened: file.name });
+          });
+        }
+      }
+
+      function readOpened(name) {
+        var text = sessionStorage.getItem(OPENED + name);
+        return text === null ? Promise.reject(new Error(name + " is a file of your computer, and this tab does not have it: open it again from Info.")) : Promise.resolve(text);
+      }
+
+      function loadTheRoom(url, reading) {
+        Promise.all([reading, runtime.ready]).then(function(fetched) {
           var text    = fetched[0];
           var plan    = readRoom(url, text);
           room        = { url: url, text: text };
@@ -891,13 +929,18 @@
       window.interimSoundSamples = {};
 
       if (PARAMETERS.get("room")) {
-        loadTheRoom(PARAMETERS.get("room"));
+        loadTheRoom(PARAMETERS.get("room"), fetchText(PARAMETERS.get("room"), "room"));
+      }
+      else if (PARAMETERS.get("opened")) {
+        loadTheRoom(PARAMETERS.get("opened"), readOpened(PARAMETERS.get("opened")));
       }
       else {
         showStatus(NO_ROOM_TEXT);
       }
 
       document.getElementById("roomOverview").addEventListener("click", showTheOverview);
+      document.getElementById("roomOpen").addEventListener("click", function() { document.getElementById("roomFile").click(); });
+      document.getElementById("roomFile").addEventListener("change", function(event) { openFromTheComputer(event.target); });
       document.getElementById("roomPanelToggle").addEventListener("click", toggleThePanel);
       ROOM_BESIDE_THE_PANEL.addEventListener("change", function(event) { showThePanel(event.matches); });
       showThePanel(ROOM_BESIDE_THE_PANEL.matches);
