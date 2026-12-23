@@ -178,7 +178,8 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
 }
 
 - (void)pick:(NSURL*)file {
-  [(id<UIDocumentPickerDelegate>) _scene.delegate documentPicker:nil didPickDocumentsAtURLs:@[ file ]];
+  UIDocumentPickerViewController* picker = [[UIDocumentPickerViewController alloc] initForOpeningContentTypes:@[ UTTypeItem ]];
+  [(id<UIDocumentPickerDelegate>) _scene.delegate documentPicker:picker didPickDocumentsAtURLs:@[ file ]];
 }
 
 - (void)testOpensASnapshotFromAFileInTheRoomItCarriesThoughTheAppDoesNotHaveIt {

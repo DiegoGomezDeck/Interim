@@ -525,6 +525,8 @@
 					"-framework",
 					AVFoundation,
 					"-framework",
+					UniformTypeIdentifiers,
+					"-framework",
 					WebKit,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.consultar.interim.iOS;
@@ -551,6 +553,8 @@
 					"-lz",
 					"-framework",
 					AVFoundation,
+					"-framework",
+					UniformTypeIdentifiers,
 					"-framework",
 					WebKit,
 				);
@@ -579,6 +583,8 @@
 					QuartzCore,
 					"-framework",
 					UIKit,
+					"-framework",
+					UniformTypeIdentifiers,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.consultar.interim.iOSTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -606,6 +612,8 @@
 					QuartzCore,
 					"-framework",
 					UIKit,
+					"-framework",
+					UniformTypeIdentifiers,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.consultar.interim.iOSTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
