@@ -7,16 +7,24 @@
 #include "TestSite.hpp"
 
 
-const std::string RoomDriveChecks::DRIVES_OF    = R"js(machine => Array.from(document.querySelectorAll('#altoCard' + machine + ' .drives .drive')).map(drive => ({
+const std::string RoomDriveChecks::DRIVES_OF            = R"js(machine => Array.from(document.querySelectorAll('#altoCard' + machine + ' .drives .drive')).map(drive => ({
   label:    drive.querySelector('.label').textContent,
   pack:     drive.querySelector('.pack').textContent,
   download: !drive.querySelector('.downloadPack').disabled
 })))js";
-const std::string RoomDriveChecks::PRINTER_OF   = R"js(machine => {
+const std::string RoomDriveChecks::PRINTER_OF           = R"js(machine => {
   const printer = document.querySelector('#altoCard' + machine + ' .printer');
   return printer === null ? null : { shown: !printer.hidden, empty: !printer.querySelector('p').hidden, sheets: printer.querySelectorAll('img').length, pdf: !printer.querySelector('.downloadPDF').disabled };
 })js";
-const std::string RoomDriveChecks::COMMAND_LINE = "new.txt _ user.cm\r";
+const std::string RoomDriveChecks::RECORD_LOWEST_CYCLES = R"js(() => {
+  window.interimLowest = [0, 1, 2].map(machine => Module.roomCycles(machine));
+  const watch = () => {
+    window.interimLowest = window.interimLowest.map((lowest, machine) => Math.min(lowest, Module.roomCycles(machine)));
+    requestAnimationFrame(watch);
+  };
+  watch();
+})js";
+const std::string RoomDriveChecks::COMMAND_LINE         = "new.txt _ user.cm\r";
 
 RoomDriveChecks::RoomDriveChecks(const BrowserTests& tests) :
   _tests(tests),
@@ -26,6 +34,8 @@ RoomDriveChecks::RoomDriveChecks(const BrowserTests& tests) :
 
 void RoomDriveChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testCardDownloadsThePackOfADrive(report); });
+  checks.add([this](Report& report) { testCardBootsAPackFromTheComputer(report); });
+  checks.add([this](Report& report) { testCardRestartsOnlyTheAltosOnTheCableOfItsAlto(report); });
   checks.add([this](Report& report) { testCardShowsTheSheetsItsAltoPrints(report); });
 }
 
@@ -56,6 +66,52 @@ void RoomDriveChecks::testCardDownloadsThePackOfADrive(Report& report) const {
   room.page().click("#altoCard0 .drives summary");
   const Page::Download idle = room.page().download("#altoCard0 .drive .downloadPack");
   report.check("room: Download pack of another Alto gives its own pack, without what the first one wrote", idle.bytes.size() == original.size() && PackText::of(idle.bytes).find(COMMAND_LINE) == std::string::npos, JSON(idle.name).stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomDriveChecks::testCardBootsAPackFromTheComputer(Report& report) const {
+  if (Room::skipsWithoutItsResources(report, _resources, "an Alto boots a pack from the computer chosen in its card")) {
+    return;
+  }
+  const Room room(_tests, Room::XMSMALL_RUN);
+  room.statusOnceSettled();
+  room.page().click("#altoTitle0 .name");
+  room.page().click("#altoCard0 .drives summary");
+  const Page::FileChooser chooser = room.page().chooseFile("#altoCard0 .drive .choosePack", _resources.file(Resources::GAMES));
+  report.check("room: From my computer… opens a file chooser for one .dsk", !chooser.multiple && chooser.accept == ".dsk", chooser.accept);
+  room.page().waitedForFunction("() => document.querySelector('#altoCard0 .downloadPack').disabled === false && document.getElementById('roomStatus').textContent === 'Running.' && document.querySelector('#altoCard0 .pack').textContent.startsWith('games.dsk')", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON drives = room.page().evaluate(DRIVES_OF, JSON(0));
+  report.check("room: the card shows that the pack of the drive is from the computer", drives[0]["pack"] == JSON("games.dsk (from your computer)"), drives.stringify());
+  const bool executive = room.page().waitedForFunction("cycles => Module.roomCycles(0) > cycles || window.interimHalts.length > 0", JSON(App::EXECUTIVE_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
+  const JSON halts     = room.page().evaluate("() => window.interimHalts");
+  report.check("room: the Alto starts again with the pack from the computer, and runs past its Executive with no halt", executive && halts.size() == 0, halts.stringify());
+  room.saveThePage(_tests.build().output("room-pack-from-the-computer.png"));
+  const std::string    games = TestSite::readFile(_resources.file(Resources::GAMES));
+  const Page::Download pack  = room.page().download("#altoCard0 .drive .downloadPack");
+  report.check("room: Download pack gives the pack from the computer under its own name", pack.name == "games.dsk" && pack.bytes.size() == games.size() && PackText::of(pack.bytes) != PackText::of(TestSite::readFile(_resources.file(Resources::XMSMALL))), JSON(pack.name).stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomDriveChecks::testCardRestartsOnlyTheAltosOnTheCableOfItsAlto(Report& report) const {
+  if (Room::skipsWithoutItsResources(report, _resources, "a pack from the computer restarts only the Altos on the cable of its Alto")) {
+    return;
+  }
+  const JSON three = JSON::parse(R"json({"machines":[{"label":"Alone","drive0":"contralto2/Disks/xmsmall.dsk"},
+                                         {"label":"Client","hostAddress":"101","drive0":"contralto2/Disks/xmsmall.dsk"},
+                                         {"label":"Server","hostAddress":"102","drive0":"contralto2/Disks/xmsmall.dsk"}]})json");
+  const Room room(_tests, "?room=rooms/three.json", { { "**/rooms/three.json", App::servedRun(three) } });
+  room.statusOnceSettled();
+  room.page().waitedForFunction("cycles => [0, 1, 2].every(machine => Module.roomCycles(machine) > cycles)", JSON(RUNNING_CYCLES), App::EXECUTIVE_TIMEOUT_MILLIS);
+  room.page().evaluate(RECORD_LOWEST_CYCLES);
+  room.page().click("#altoTitle2 .name");
+  room.page().click("#altoCard2 .drives summary");
+  room.page().chooseFile("#altoCard2 .drive .choosePack", _resources.file(Resources::GAMES));
+  room.page().waitedForFunction("cycles => window.interimLowest[2] < cycles && Module.roomCycles(2) > cycles", JSON(RUNNING_CYCLES), App::EXECUTIVE_TIMEOUT_MILLIS);
+  const JSON lowest = room.page().evaluate("() => window.interimLowest");
+  report.check("room: a pack from the computer restarts its Alto and the one on its cable, and the others go on",
+               lowest[0].asNumber() >= RUNNING_CYCLES && lowest[1].asNumber() < RUNNING_CYCLES && lowest[2].asNumber() < RUNNING_CYCLES, lowest.stringify());
+  const JSON packs = room.page().evaluate("() => [0, 1, 2].map(machine => document.querySelector('#altoCard' + machine + ' .pack').textContent)");
+  report.check("room: only the Alto whose drive was changed holds the pack from the computer", packs.stringify() == R"json(["contralto2/Disks/xmsmall.dsk","contralto2/Disks/xmsmall.dsk","games.dsk (from your computer)"])json", packs.stringify());
   room.checkNoPageErrors(report);
 }
 

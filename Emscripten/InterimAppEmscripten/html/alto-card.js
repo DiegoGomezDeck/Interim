@@ -1,9 +1,9 @@
-function AltoCard(machine, label, run, typeOnTheAlto, askTheAlto, close) {
+function AltoCard(machine, label, run, controls) {
   var element  = document.createElement("section");
   var speed    = part("span", "speed", "");
   var activity = AltoActivity(run.tridents);
   var buttons  = run.commands.map(buttonOf);
-  var drives   = AltoDrives(run, ask);
+  var drives   = AltoDrives(run, ask, function(unit, file) { controls.changePack(machine, unit, file); });
   var printer  = AltoPrinter(run, ask);
 
   function part(tag, className, text) {
@@ -23,7 +23,7 @@ function AltoCard(machine, label, run, typeOnTheAlto, askTheAlto, close) {
     var button  = part("button", "close", "×");
     button.type = "button";
     button.setAttribute("aria-label", "Close");
-    button.addEventListener("click", close);
+    button.addEventListener("click", controls.close);
     return button;
   }
 
@@ -35,12 +35,12 @@ function AltoCard(machine, label, run, typeOnTheAlto, askTheAlto, close) {
     if (command.text !== command.label) {
       button.append(part("code", "", command.text));
     }
-    button.addEventListener("click", function() { typeOnTheAlto(machine, command.typed); });
+    button.addEventListener("click", function() { controls.type(machine, command.typed); });
     return button;
   }
 
   function ask(question) {
-    askTheAlto(machine, question);
+    controls.ask(machine, question);
   }
 
   function helpFold() {
@@ -88,5 +88,5 @@ function AltoCard(machine, label, run, typeOnTheAlto, askTheAlto, close) {
   if (run.help) {
     element.append(helpFold());
   }
-  return { element: element, show: show, enable: enable, showSpeed: showSpeed, showActivity: showActivity, addSheet: printer.addSheet, savePDF: printer.savePDF, savePack: drives.savePack };
+  return { element: element, show: show, enable: enable, showSpeed: showSpeed, showActivity: showActivity, addSheet: printer.addSheet, clearSheets: printer.clear, savePDF: printer.savePDF, savePack: drives.savePack };
 }

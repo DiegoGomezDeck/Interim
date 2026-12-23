@@ -11,9 +11,9 @@ static void LaneWorker_Emscripten_step(void* userData) {
   ((LaneWorker_Emscripten*) userData)->step();
 }
 
-LaneWorker_Emscripten::LaneWorker_Emscripten(const std::string& promFolder, const Room& room, const RoomLane& lane, bool applePlatform) :
-  LaneWorker_Emscripten(lane, applePlatform, [&promFolder, &room](int machine, const MachineDisplays* displays) {
-    return std::make_unique<InterimMachine_Emscripten>(machine, displays, promFolder, room.machine(machine).run());
+LaneWorker_Emscripten::LaneWorker_Emscripten(const std::string& promFolder, const std::vector<Run>& runs, const RoomLane& lane, bool applePlatform) :
+  LaneWorker_Emscripten(lane, applePlatform, [&promFolder, &runs](int machine, const MachineDisplays* displays) {
+    return std::make_unique<InterimMachine_Emscripten>(machine, displays, promFolder, runs[(size_t) machine]);
   })
 {
 }

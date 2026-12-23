@@ -14,13 +14,19 @@ class RoomDriveChecks {
 private:
   static const std::string DRIVES_OF;
   static const std::string PRINTER_OF;
+  static const std::string RECORD_LOWEST_CYCLES;
   static const std::string COMMAND_LINE;
+  static const int         RUNNING_CYCLES = 10000000;
   static const int         COMMAND_CYCLES = 60000000;
 
   const BrowserTests& _tests;
   const Resources     _resources;
 
   void testCardDownloadsThePackOfADrive(Report& report) const;
+
+  void testCardBootsAPackFromTheComputer(Report& report) const;
+
+  void testCardRestartsOnlyTheAltosOnTheCableOfItsAlto(Report& report) const;
 
   void testCardShowsTheSheetsItsAltoPrints(Report& report) const;
 

@@ -12,6 +12,12 @@ function AltoPrinter(run, ask) {
     pdf.disabled = false;
   }
 
+  function clear() {
+    sheets.replaceChildren();
+    empty.hidden = false;
+    pdf.disabled = true;
+  }
+
   function savePDF(bytes) {
     download(new Blob([bytes], { type: "application/pdf" }), name + ".pdf");
   }
@@ -27,5 +33,5 @@ function AltoPrinter(run, ask) {
   element.className   = "printer";
   element.hidden      = !run.printsOnDover;
   element.append(heading, empty, sheets, pdf);
-  return { element: element, addSheet: addSheet, savePDF: savePDF };
+  return { element: element, addSheet: addSheet, clear: clear, savePDF: savePDF };
 }

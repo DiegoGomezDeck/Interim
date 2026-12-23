@@ -6,6 +6,7 @@
 #include "PostedDisplays_Emscripten.hpp"
 #include "Room.hpp"
 #include "RoomLane.hpp"
+#include "Run.hpp"
 #include "audio/AudioSampleBatch.hpp"
 #include "disk/DiskUnit.hpp"
 #include "room/CycledMachine.hpp"
@@ -57,7 +58,7 @@ private:
 public:
   static constexpr int NOT_FOCUSED = -1;
 
-  LaneWorker_Emscripten(const std::string& promFolder, const Room& room, const RoomLane& lane, bool applePlatform);
+  LaneWorker_Emscripten(const std::string& promFolder, const std::vector<Run>& runs, const RoomLane& lane, bool applePlatform);
 
   LaneWorker_Emscripten(const std::string& promFolder, const Room& room, const RoomSnapshot& snapshot, const RoomLane& lane, bool applePlatform);
 

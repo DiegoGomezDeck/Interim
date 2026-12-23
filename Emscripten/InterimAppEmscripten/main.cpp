@@ -15,6 +15,7 @@
 #include "RoomLane.hpp"
 #include "RectObject_Emscripten.hpp"
 #include "RoomPage_Emscripten.hpp"
+#include "Run.hpp"
 #include "RunJSON.hpp"
 #include "RunObject_Emscripten.hpp"
 #include "RunText.hpp"
@@ -223,10 +224,19 @@ static std::string startLaneMadeBy(const std::function<std::unique_ptr<LaneWorke
   return "";
 }
 
-static std::string startLane(const std::string& promFolder, const std::string& roomFile, const std::string& roomText, int lane, int focused) {
+static std::vector<Run> runsWithTheirPacks(const Room& room, const val& drives) {
+  std::vector<Run> runs;
+  for (int machine = 0; machine < room.size(); machine++) {
+    const val packs = drives[machine];
+    runs.push_back(room.machine(machine).run().withPacks(packs[0].as<std::string>(), packs[1].as<std::string>()));
+  }
+  return runs;
+}
+
+static std::string startLane(const std::string& promFolder, const std::string& roomFile, const std::string& roomText, int lane, int focused, const val& drives) {
   return startLaneMadeBy([&]() {
     const Room room = RoomJSON::read(roomFile, roomText);
-    return std::make_unique<LaneWorker_Emscripten>(promFolder, room, room.lanes().at((size_t) lane), isApplePlatform());
+    return std::make_unique<LaneWorker_Emscripten>(promFolder, runsWithTheirPacks(room, drives), room.lanes().at((size_t) lane), isApplePlatform());
   }, focused);
 }
 

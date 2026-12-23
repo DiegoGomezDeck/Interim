@@ -13,7 +13,7 @@ function startLane(message) {
   if (message.snapshot) {
     return Module.startLaneFromSnapshot(message.promFolder, message.url, message.text, message.lane, message.focused, message.snapshot);
   }
-  return Module.startLane(message.promFolder, message.url, message.text, message.lane, message.focused);
+  return Module.startLane(message.promFolder, message.url, message.text, message.lane, message.focused, message.drives);
 }
 
 function start(message) {

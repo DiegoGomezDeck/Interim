@@ -1,7 +1,8 @@
-function AltoDrives(run, ask) {
-  var NO_PACK = "none";
-  var element = made("details", "drives", "");
-  var drives  = [run.drive0, run.drive1].map(driveOf);
+function AltoDrives(run, ask, changePack) {
+  var NO_PACK            = "none";
+  var FROM_YOUR_COMPUTER = " (from your computer)";
+  var element            = made("details", "drives", "");
+  var drives             = [run.drive0, run.drive1].map(driveOf);
 
   function made(tag, className, text) {
     var part         = document.createElement(tag);
@@ -18,15 +19,42 @@ function AltoDrives(run, ask) {
     return button;
   }
 
+  function chooserOf(unit) {
+    var input    = made("input", "", "");
+    input.type   = "file";
+    input.accept = ".dsk";
+    input.hidden = true;
+    input.addEventListener("change", function() {
+      var file    = input.files[0];
+      input.value = "";
+      if (file) {
+        showPackFromTheComputer(unit, file.name);
+        changePack(unit, file);
+      }
+    });
+    return input;
+  }
+
   function driveOf(pack, unit) {
     var row      = made("div", "drive", "");
+    var shown    = made("span", "pack", pack || NO_PACK);
+    var input    = chooserOf(unit);
+    var choose   = buttonOf("choosePack", "From my computer…", function() { input.click(); });
     var download = buttonOf("downloadPack", "Download pack", function() { ask({ kind: "pack", unit: unit }); });
-    row.append(made("span", "label", "Drive " + unit), made("span", "pack", pack || NO_PACK), download);
-    return { row: row, pack: pack, download: download };
+    row.append(made("span", "label", "Drive " + unit), shown, choose, download, input);
+    return { row: row, pack: pack, shown: shown, choose: choose, download: download };
+  }
+
+  function showPackFromTheComputer(unit, name) {
+    drives[unit].pack              = name;
+    drives[unit].shown.textContent = name + FROM_YOUR_COMPUTER;
   }
 
   function enable(isRunning) {
-    drives.forEach(function(drive) { drive.download.disabled = !isRunning || !drive.pack; });
+    drives.forEach(function(drive) {
+      drive.choose.disabled   = !isRunning;
+      drive.download.disabled = !isRunning || !drive.pack;
+    });
   }
 
   function savePack(unit, bytes) {
@@ -35,5 +63,6 @@ function AltoDrives(run, ask) {
 
   element.append(made("summary", "", "Drives"));
   element.append.apply(element, drives.map(function(drive) { return drive.row; }));
+  element.append(made("p", "note", "A pack from your computer starts the Alto again, with the others on its cable. The page's address does not keep it."));
   return { element: element, enable: enable, savePack: savePack };
 }

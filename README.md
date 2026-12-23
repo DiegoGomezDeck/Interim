@@ -67,7 +67,8 @@ cannot be saved from the web.
 ## Demos
 
 In a room on the web, a click on an Alto focuses it: it grows and takes the keyboard and the mouse. The title of each Alto opens its card,
-with its description, its speed, what its hardware does (disks, tasks, network) and a button for each command, which types it on that Alto; the icon of the title shows that Alto alone in
+with its description, its speed, what its hardware does (disks, tasks, network), a button for each command, which types it on that Alto, the sheets it prints on a Dover, and its
+drives, to download a pack with what the Alto wrote or to start it with a `.dsk` of your computer; the icon of the title shows that Alto alone in
 the window, and brings the room back. Pinching on a trackpad or a touch screen goes, a stop at a time, from the overview to whole
 pixels, to all the free space and to one Alto alone, and back.
 

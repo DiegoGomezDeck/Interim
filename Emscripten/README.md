@@ -503,7 +503,8 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   started, closes the card, focuses its Alto, types the command on it only, through its Worker, as a paste, and gives
   `#roomScreens` the keyboard. The keys, clicks and moves on titles and cards do not reach the Alto.
 - Drives, in the card, shows the pack of each Diablo drive. Download pack asks its Worker for the pack as the Alto has it now, with what it wrote
-  (`lanePackImage`).
+  (`lanePackImage`). From my computer… puts a `.dsk` of the computer in the drive and starts the Alto's lane again in a new Worker: that Alto,
+  and those on its cable. The other Altos go on. The page's address does not keep that pack.
 - The Altos move to their new places in 0.3 s when the focus or the stop changes, at once when the window changes its size or the browser asks for reduced motion.
 - Each Alto's halt stops only that Alto, and the page keeps the halts in `window.interimHalts`.
 - The panel at the right (`#roomPanel`) has two parts that fold, each with its own scroll: Info, the room's name,
