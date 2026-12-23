@@ -442,37 +442,14 @@
           .catch(function(failure) { if (latest()) { showStatus("Not started: " + failure.message); } });
       }
 
-      var EMULATOR_GROUP = { name: "emulator", colour: "#338ced" };
-      var DISK_GROUP     = { name: "disk", colour: "#e76624" };
-      var ETHERNET_GROUP = { name: "Ethernet", colour: "#00a888" };
-      var REFRESH_GROUP  = { name: "memory refresh", colour: "#d28e05" };
-      var DISPLAY_GROUP  = { name: "display", colour: "#e24d8b" };
-      var OTHER_GROUP    = { name: "other", colour: "#9887ef" };
-      var TASK_GROUPS    = {
-        emulator: EMULATOR_GROUP,
-        KSEC: DISK_GROUP,
-        KWD: DISK_GROUP,
-        "TRIDENT OUT": DISK_GROUP,
-        "TRIDENT IN": DISK_GROUP,
-        ETHER: ETHERNET_GROUP,
-        MRT: REFRESH_GROUP,
-        DWT: DISPLAY_GROUP,
-        DHT: DISPLAY_GROUP,
-        DVT: DISPLAY_GROUP,
-        CURT: DISPLAY_GROUP
+      var GROUP_COLOURS = {
+        emulator: "#338ced",
+        disk: "#e76624",
+        Ethernet: "#00a888",
+        "memory refresh": "#d28e05",
+        display: "#e24d8b",
+        other: "#9887ef"
       };
-
-      var FIGURE_SPACE    = "\u2007";
-      var CYLINDER_DIGITS = 3;
-      var SECTOR_DIGITS   = 2;
-
-      function groupOf(task) {
-        return TASK_GROUPS[task.name] || OTHER_GROUP;
-      }
-
-      function taskKey(task) {
-        return task.name === "unused" ? task.title : task.name;
-      }
 
       function grouped(cycles) {
         return String(cycles).replace(/\B(?=(\d{3})+$)/g, ",");
@@ -489,16 +466,15 @@
       }
 
       function showTaskRow(task) {
-        var key = taskKey(task);
-        var row = document.querySelector('#activityTasks [data-task="' + key + '"]');
+        var row = document.querySelector('#activityTasks [data-task="' + task.name + '"]');
         if (row === null) {
           row = document.createElement("div");
-          row.dataset.task = key;
-          row.style.setProperty("--group", groupOf(task).colour);
+          row.dataset.task = task.name;
+          row.style.setProperty("--group", GROUP_COLOURS[task.group]);
           var name = document.createElement("span");
           name.className = "name";
-          name.textContent = task.name === "unused" ? task.title : task.name;
-          name.title = task.title + " task (" + groupOf(task).name + ")";
+          name.textContent = task.name;
+          name.title = task.title + " task (" + task.group + ")";
           var cycles = document.createElement("span");
           cycles.className = "cycles";
           row.append(name, cycles);
@@ -510,7 +486,7 @@
       function groupCycles(activity) {
         var groups = [];
         activity.tasks.forEach(function(task) {
-          var group = groupOf(task);
+          var group = task.group;
           var shown = groups.find(function(other) { return other.group === group; });
           if (shown === undefined) {
             shown = { group: group, cycles: 0 };
@@ -523,11 +499,11 @@
 
       function segmentOf(group) {
         var bar = document.getElementById("activityBar");
-        var segment = bar.querySelector('[data-group="' + group.name + '"]');
+        var segment = bar.querySelector('[data-group="' + group + '"]');
         if (segment === null) {
           segment = document.createElement("span");
-          segment.dataset.group = group.name;
-          segment.style.background = group.colour;
+          segment.dataset.group = group;
+          segment.style.background = GROUP_COLOURS[group];
           bar.append(segment);
         }
         return segment;
@@ -539,7 +515,7 @@
           var share = activity.cycles > 0 ? shown.cycles / activity.cycles : 0;
           segment.hidden = shown.cycles === 0;
           segment.style.width = (100 * share).toFixed(1) + "%";
-          segment.title = shown.group.name + ": " + grouped(shown.cycles) + " cycles, " + (100 * share).toFixed(1) + "%";
+          segment.title = shown.group + ": " + grouped(shown.cycles) + " cycles, " + (100 * share).toFixed(1) + "%";
         });
       }
 
@@ -547,26 +523,12 @@
         document.getElementById(id).classList.toggle("lit", lit);
       }
 
-      function rightAligned(number, digits) {
-        return String(number).padStart(digits, FIGURE_SPACE);
-      }
-
-      function placeOf(drive) {
-        if (!drive.loaded) {
-          return "no pack";
-        }
-        if (drive.cylinder < 0) {
-          return "loaded";
-        }
-        return "cylinder " + rightAligned(drive.cylinder, CYLINDER_DIGITS) + " · head " + drive.head + " · sector " + rightAligned(drive.sector, SECTOR_DIGITS);
-      }
-
       function showDriveActivity(drive) {
         var id = drive.name.toLowerCase();
         light(id + "Read", drive.read);
         light(id + "Write", drive.write);
         light(id + "Seek", drive.seek);
-        showText(id + "Place", placeOf(drive));
+        showText(id + "Place", drive.place.join(" · "));
       }
 
       function tridentRowOf(drive) {

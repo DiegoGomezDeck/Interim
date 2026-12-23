@@ -22,6 +22,8 @@ private:
 
   static std::string drive(const std::string& name, const DiabloLights& lights);
 
+  static std::string place(const DiabloLights& lights);
+
   static std::string tridents(const AltoHardwareActivity& activity);
 
   static std::string trident(int drive, const TridentLights& lights);

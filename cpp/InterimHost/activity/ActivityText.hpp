@@ -21,8 +21,6 @@ private:
 
   static void addTasks(std::vector<InfoLine>* lines, const AltoHardwareActivity& activity);
 
-  static std::string name(Task task);
-
   static InfoLine pcs(const AltoHardwareActivity& activity);
 
   static std::string grouped(int number, size_t digitsWide);

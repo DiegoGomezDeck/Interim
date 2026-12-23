@@ -10,6 +10,8 @@ class TaskTitle {
 public:
   static std::string of(Task task);
 
+  static std::string nameOf(Task task);
+
   static bool isNamed(Task task);
 
 };

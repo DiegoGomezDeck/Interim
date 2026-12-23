@@ -1,7 +1,8 @@
 #include "ActivityJSON.hpp"
 
+#include "activity/HeadsPlace.hpp"
+#include "activity/TaskGroup.hpp"
 #include "activity/TaskTitle.hpp"
-#include "cpu/MicrocodeNames.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "microcode/Tasks.hpp"
 #include "words/Octal.hpp"
@@ -31,18 +32,23 @@ std::string ActivityJSON::tasks(const AltoHardwareActivity& activity) {
 }
 
 std::string ActivityJSON::task(const AltoHardwareActivity& activity, Task task) {
-  return "{\"name\":" + text(MicrocodeNames::task(task)) + ",\"title\":" + text(TaskTitle::of(task)) + ",\"cycles\":" + std::to_string(activity.taskCycles(task)) + "}";
+  return "{\"name\":" + text(TaskTitle::nameOf(task)) + ",\"title\":" + text(TaskTitle::of(task)) + ",\"group\":" + text(TaskGroup::of(task)) + ",\"cycles\":" + std::to_string(activity.taskCycles(task)) + "}";
 }
 
 std::string ActivityJSON::drive(const std::string& name, const DiabloLights& lights) {
   return "{\"name\":" + text(name) +
-         ",\"loaded\":" + boolean(lights.isLoaded()) +
          ",\"read\":" + boolean(lights.isReading()) +
          ",\"write\":" + boolean(lights.isWriting()) +
          ",\"seek\":" + boolean(lights.isSeeking()) +
-         ",\"cylinder\":" + std::to_string(lights.cylinder()) +
-         ",\"head\":" + std::to_string(lights.head()) +
-         ",\"sector\":" + std::to_string(lights.sector()) + "}";
+         ",\"place\":[" + place(lights) + "]}";
+}
+
+std::string ActivityJSON::place(const DiabloLights& lights) {
+  std::string json;
+  for (const std::string& part : HeadsPlace::of(lights)) {
+    json += (json.empty() ? "" : ",") + text(part);
+  }
+  return json;
 }
 
 std::string ActivityJSON::tridents(const AltoHardwareActivity& activity) {

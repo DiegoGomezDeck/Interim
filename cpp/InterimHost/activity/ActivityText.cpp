@@ -3,7 +3,6 @@
 #include "activity/HeadsPlace.hpp"
 #include "activity/RightAlignedDigits.hpp"
 #include "activity/TaskTitle.hpp"
-#include "cpu/MicrocodeNames.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "disk/DiskUnit.hpp"
 #include "microcode/Tasks.hpp"
@@ -56,14 +55,10 @@ std::vector<std::string> ActivityText::tasks(const AltoHardwareActivity& activit
   for (int number = 0; number < Tasks::COUNT; number++) {
     const Task task = (Task) number;
     if (activity.isShown(task)) {
-      shown.push_back(name(task) + " " + grouped(activity.taskCycles(task), CYCLES_DIGITS));
+      shown.push_back(TaskTitle::nameOf(task) + " " + grouped(activity.taskCycles(task), CYCLES_DIGITS));
     }
   }
   return shown;
-}
-
-std::string ActivityText::name(Task task) {
-  return TaskTitle::isNamed(task) ? MicrocodeNames::task(task) : TaskTitle::of(task);
 }
 
 InfoLine ActivityText::drive(const std::string& name, const DiabloLights& lights) {

@@ -8,6 +8,10 @@ bool TaskTitle::isNamed(Task task) {
   return MicrocodeNames::task(task) != "unused";
 }
 
+std::string TaskTitle::nameOf(Task task) {
+  return isNamed(task) ? MicrocodeNames::task(task) : of(task);
+}
+
 std::string TaskTitle::of(Task task) {
   switch (task) {
     case Task::EMULATOR:
