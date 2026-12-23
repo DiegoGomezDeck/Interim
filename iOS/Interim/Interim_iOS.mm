@@ -8,6 +8,9 @@
 
 #import <QuartzCore/QuartzCore.h>
 
+#include <mutex>
+#include <stdexcept>
+
 
 static const double   MILLIS_PER_SECOND      = 1000;
 static const int      LANE_FRAMES_PER_SECOND = 60;
@@ -88,6 +91,25 @@ void Interim_iOS::step() {
 
 void Interim_iOS::switchOff() {
   _runner->stop();
+}
+
+RoomSnapshot Interim_iOS::snapshot() {
+  const std::lock_guard<RoomLock> locked(_lock);
+  std::vector<MachineSnapshot>    machines;
+  refuseAHaltedMachine();
+  _runner->awaitSilence();
+  for (const std::unique_ptr<InterimMachine_iOS>& machine : _machines) {
+    machines.push_back(machine->snapshot());
+  }
+  return RoomSnapshot(machines);
+}
+
+void Interim_iOS::refuseAHaltedMachine() const {
+  for (const std::unique_ptr<InterimMachine_iOS>& machine : _machines) {
+    if (machine->isHalted()) {
+      throw std::runtime_error(machine->label() + " has halted");
+    }
+  }
 }
 
 int Interim_iOS::size() const {

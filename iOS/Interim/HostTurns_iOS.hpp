@@ -25,6 +25,8 @@ public:
 
   void frame() override;
 
+  void awaitSilence() override;
+
   void stop() override;
 
 };

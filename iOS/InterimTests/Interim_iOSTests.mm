@@ -545,4 +545,27 @@ static void untilTheMainQueueIsDrained() {
   XCTAssertGreaterThan(interim.machine(1)->cycles(), SAVED_CYCLES * 2);
 }
 
+- (void)testTakesASnapshotOfTheRoomFromWhichItGoesOnWhereItWas {
+  const Room         room = twoStationsRoom();
+  SteppedInterim_iOS interim(room);
+  interim.stepAfter(STEP_MILLIS);
+  interim.stepAfter(STEP_MILLIS);
+  const RoomSnapshot taken = interim.snapshot();
+  SteppedInterim_iOS again(room, taken);
+  XCTAssertEqual(taken.refusalFor(room), "");
+  XCTAssertGreaterThan(again.machine(0)->cycles(), 0);
+  XCTAssertEqual(again.machine(0)->cycles(), interim.machine(0)->cycles());
+  XCTAssertEqual(again.machine(1)->cycles(), interim.machine(1)->cycles());
+}
+
+- (void)testTakesASnapshotOfARoomWhoseLanesRunOnTheirThreads {
+  const Room  room = twoStationsRoom();
+  Interim_iOS interim(InterimBundle::promFolder(), room, StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES);
+  [NSThread sleepForTimeInterval:SECONDS_OF_SOME_FRAMES];
+  XCTAssertEqual(interim.snapshot().refusalFor(room), "");
+  const long long cycles = interim.machine(0)->cycles();
+  [NSThread sleepForTimeInterval:SECONDS_OF_SOME_FRAMES];
+  XCTAssertGreaterThan(interim.machine(0)->cycles(), cycles);
+}
+
 @end

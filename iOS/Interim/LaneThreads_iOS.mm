@@ -28,6 +28,12 @@ void LaneThreads_iOS::start(const std::vector<SteppedMachine*>& stepped, const s
 void LaneThreads_iOS::frame() {
 }
 
+void LaneThreads_iOS::awaitSilence() {
+  for (const std::unique_ptr<LaneThread_iOS>& thread : _threads) {
+    thread->awaitSilence();
+  }
+}
+
 void LaneThreads_iOS::stop() {
   for (const std::unique_ptr<LaneThread_iOS>& thread : _threads) {
     thread->stop();

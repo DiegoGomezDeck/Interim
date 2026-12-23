@@ -29,6 +29,10 @@ void LaneThread_iOS::start() {
   dispatch_resume(_timer);
 }
 
+void LaneThread_iOS::awaitSilence() {
+  _turns.awaitSilence();
+}
+
 void LaneThread_iOS::stop() {
   dispatch_source_cancel(_timer);
   dispatch_sync(_queue, ^{

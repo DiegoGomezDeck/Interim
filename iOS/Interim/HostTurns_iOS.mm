@@ -26,5 +26,11 @@ void HostTurns_iOS::frame() {
   }
 }
 
+void HostTurns_iOS::awaitSilence() {
+  for (const std::unique_ptr<LaneTurns>& turns : _turns) {
+    turns->awaitSilence();
+  }
+}
+
 void HostTurns_iOS::stop() {
 }

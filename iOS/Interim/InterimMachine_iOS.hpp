@@ -19,6 +19,7 @@
 #include "running/RunSession.hpp"
 #include "session/InterimSessionHost.hpp"
 #include "session/MillisClock.hpp"
+#include "snapshots/MachineSnapshot.hpp"
 
 #include <atomic>
 #include <dispatch/dispatch.h>
@@ -84,6 +85,8 @@ public:
   const PeerCable* peerCable() const;
 
   long long cycles() const;
+
+  MachineSnapshot snapshot() const;
 
   PacedInput* input() override;
 

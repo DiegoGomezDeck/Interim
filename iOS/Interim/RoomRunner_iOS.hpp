@@ -20,6 +20,8 @@ public:
 
   virtual void frame() = 0;
 
+  virtual void awaitSilence() = 0;
+
   virtual void stop() = 0;
 
 };

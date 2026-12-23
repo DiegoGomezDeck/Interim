@@ -30,6 +30,8 @@ public:
 
   void start();
 
+  void awaitSilence();
+
   void stop();
 
 };

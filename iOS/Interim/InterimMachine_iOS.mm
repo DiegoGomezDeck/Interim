@@ -120,6 +120,10 @@ long long InterimMachine_iOS::cycles() const {
   return _runSession.session()->cycles();
 }
 
+MachineSnapshot InterimMachine_iOS::snapshot() const {
+  return _runSession.snapshot();
+}
+
 PacedInput* InterimMachine_iOS::input() {
   return _runSession.session()->input();
 }

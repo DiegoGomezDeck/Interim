@@ -22,6 +22,7 @@
 #include "running/RoomStart.hpp"
 #include "screen/AltoScreen.hpp"
 #include "session/MillisClock.hpp"
+#include "snapshots/RoomSnapshot.hpp"
 
 #include <memory>
 #include <string>
@@ -57,6 +58,8 @@ private:
 
   std::vector<CycledMachine*> cycledMachines() const;
 
+  void refuseAHaltedMachine() const;
+
 public:
   Interim_iOS(const std::string& promFolder, const Room& room, const RoomStart& start, RoomThreads threads);
 
@@ -69,6 +72,8 @@ public:
   void step();
 
   void switchOff();
+
+  RoomSnapshot snapshot();
 
   int size() const;
 
