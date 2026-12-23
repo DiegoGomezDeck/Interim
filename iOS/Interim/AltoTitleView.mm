@@ -1,8 +1,11 @@
 #import "AltoTitleView.h"
 
-static const CGFloat   PADDING    = 6;
-static const CGFloat   ICON_WIDTH = 24;
-static const CGFloat   TEXT_SIZE  = 12;
+#import "AltoSpeedView.h"
+#import "PageGeometry.hpp"
+
+#include "panels/AltoTitleLayout.hpp"
+
+static const CGFloat   NAME_SIZE  = 13;
 static const CGFloat   ICON_SIZE  = 9;
 static NSString* const ALONE_ICON = @"arrow.up.left.and.arrow.down.right";
 static NSString* const ROOM_ICON  = @"arrow.down.right.and.arrow.up.left";
@@ -13,14 +16,16 @@ static NSString* const ROOM_ICON  = @"arrow.down.right.and.arrow.up.left";
   self = [super initWithFrame:CGRectZero];
   if (self) {
     _nameButton                          = [UIButton buttonWithType:UIButtonTypeCustom];
+    _speedView                           = [[AltoSpeedView alloc] init];
     _aloneButton                         = [UIButton buttonWithType:UIButtonTypeCustom];
-    _nameButton.titleLabel.font          = [UIFont systemFontOfSize:TEXT_SIZE weight:UIFontWeightSemibold];
+    _nameButton.titleLabel.font          = [UIFont systemFontOfSize:NAME_SIZE weight:UIFontWeightBold];
     _nameButton.titleLabel.lineBreakMode = NSLineBreakByTruncatingTail;
     _nameButton.accessibilityLabel       = label;
     _aloneButton.tintColor               = UIColor.whiteColor;
     [_nameButton setTitle:[@"▾ " stringByAppendingString:label] forState:UIControlStateNormal];
     [_nameButton setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
     [self addSubview:_nameButton];
+    [self addSubview:_speedView];
     [self addSubview:_aloneButton];
     [self showFocused:NO];
     [self showAlone:NO];
@@ -28,13 +33,13 @@ static NSString* const ROOM_ICON  = @"arrow.down.right.and.arrow.up.left";
   return self;
 }
 
-- (CGFloat)lengthOfTheTitle {
-  return ceil([_nameButton sizeThatFits:CGSizeZero].width) + 2 * PADDING + ICON_WIDTH;
+- (CGFloat)lengthOfTheName {
+  return ceil([_nameButton sizeThatFits:CGSizeZero].width);
 }
 
 - (void)placeIn:(CGRect)title turned:(BOOL)turned {
   const CGFloat thickness = turned ? title.size.width : title.size.height;
-  const CGFloat length    = MIN([self lengthOfTheTitle], turned ? title.size.height : title.size.width);
+  const CGFloat length    = AltoTitleLayout::lengthFor([self lengthOfTheName], turned ? title.size.height : title.size.width);
   const CGFloat across    = (turned ? thickness : length) / 2;
   const CGFloat down      = (turned ? length : thickness) / 2;
   self.transform = turned ? CGAffineTransformMakeRotation(-M_PI_2) : CGAffineTransformIdentity;
@@ -52,12 +57,17 @@ static NSString* const ROOM_ICON  = @"arrow.down.right.and.arrow.up.left";
   _aloneButton.accessibilityLabel = alone ? @"Show the room again" : @"Show only this Alto";
 }
 
+- (void)showSpeed:(const Speed&)speed {
+  [_speedView showSpeed:speed];
+}
+
 - (void)layoutSubviews {
   [super layoutSubviews];
-  const CGFloat length    = self.bounds.size.width;
-  const CGFloat thickness = self.bounds.size.height;
-  _nameButton.frame  = CGRectMake(PADDING, 0, MAX(0, length - 2 * PADDING - ICON_WIDTH), thickness);
-  _aloneButton.frame = CGRectMake(length - ICON_WIDTH, 0, ICON_WIDTH, thickness);
+  const AltoTitleLayout layout(PageGeometry::sizeOf(self.bounds.size), [self lengthOfTheName]);
+  _nameButton.frame  = PageGeometry::cgRectOf(layout.nameFrame());
+  _speedView.frame   = PageGeometry::cgRectOf(layout.speedFrame());
+  _aloneButton.frame = PageGeometry::cgRectOf(layout.aloneFrame());
+  [_speedView placeBarsIn:PageGeometry::cgRectOf(layout.barsFrame()) figureIn:PageGeometry::cgRectOf(layout.figureFrame())];
 }
 
 @end

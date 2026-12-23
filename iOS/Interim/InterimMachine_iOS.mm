@@ -164,10 +164,12 @@ void InterimMachine_iOS::showFrame() {
 }
 
 void InterimMachine_iOS::showSpeed(const Speed& speed) {
-  InfoView*   view     = _cardView.infoView;
-  const Speed measured = speed;
+  AltoTitleView* title    = _titleView;
+  InfoView*      view     = _cardView.infoView;
+  const Speed    measured = speed;
   _roomLog.ran(_label, speed);
   onTheMainThread(^{
+    [title showSpeed:measured];
     [view showSpeed:measured];
   });
 }

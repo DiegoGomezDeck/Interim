@@ -1,6 +1,7 @@
 #import "AltoCardView.h"
 #import "AltoScreenFake.hpp"
 #import "AltoScreenView.h"
+#import "AltoSpeedView.h"
 #import "AltoTitleView.h"
 #import "AudioSinkSpy.hpp"
 #import "FocusableMachineSpy.hpp"
@@ -270,7 +271,13 @@ static const CGFloat  ROUNDING      = 0.01;
   [self tapTheNameOf:0];
   XCTAssertTrue([self listensToATouchOn:_firstScreen]);
   XCTAssertFalse([self listensToATouchOn:_view.titleViews[1].nameButton]);
+  XCTAssertFalse([self listensToATouchOn:_view.titleViews[1].speedView]);
   XCTAssertFalse([self listensToATouchOn:_firstCard.infoView]);
+}
+
+- (void)testATapOnTheSpeedOfATitleOpensTheCardOfItsAlto {
+  [_view.titleViews[1].speedView sendActionsForControlEvents:UIControlEventTouchUpInside];
+  XCTAssertEqual(_view.openCard, _secondCard);
 }
 
 - (void)testHasAnOverviewOnlyWithSeveralAltos {

@@ -2,6 +2,7 @@
 
 #import "AltoCardView.h"
 #import "AltoScreenView.h"
+#import "AltoSpeedView.h"
 #import "AltoTitleView.h"
 #import "PageGeometry.hpp"
 
@@ -62,8 +63,10 @@ static const CGFloat        CARD_MARGINS = 8;
   for (AltoTitleView* title in _titleViews) {
     const NSInteger machine = (NSInteger) [_titleViews indexOfObject:title];
     title.nameButton.tag  = machine;
+    title.speedView.tag   = machine;
     title.aloneButton.tag = machine;
-    [title.nameButton addTarget:self action:@selector(nameTapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [title.nameButton addTarget:self action:@selector(titleTapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [title.speedView addTarget:self action:@selector(titleTapped:) forControlEvents:UIControlEventTouchUpInside];
     [title.aloneButton addTarget:self action:@selector(aloneTapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
   }
 }
@@ -126,8 +129,8 @@ static const CGFloat        CARD_MARGINS = 8;
   [self setNeedsLayout];
 }
 
-- (void)nameTapped:(UIButton*)name {
-  AltoCardView* card = _cards[(NSUInteger) name.tag];
+- (void)titleTapped:(UIControl*)part {
+  AltoCardView* card = _cards[(NSUInteger) part.tag];
   [self showCard:card == _openCard ? nil : card];
 }
 

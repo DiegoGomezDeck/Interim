@@ -2,6 +2,8 @@
 #import "Interim_iOS.hpp"
 #import "AltoCardView.h"
 #import "AltoScreenView.h"
+#import "AltoSpeedView.h"
+#import "AltoTitleView.h"
 #import "InfoView.h"
 #import "PrintTrayView.h"
 #import "MillisClockFake.hpp"
@@ -226,6 +228,16 @@ static void untilTheMainQueueIsDrained() {
     interim.stepAfter(STEP_MILLIS);
   }
   XCTAssertTrue([interim.shownMachine()->cardView().infoView.statusLabel.text hasPrefix:@"Running at "], @"%@", interim.shownMachine()->cardView().infoView.statusLabel.text);
+}
+
+- (void)testShowsTheSpeedOfTheAltoInItsTitleOnceItIsMeasured {
+  SteppedInterim_iOS interim(xmsmallRun());
+  interim.step();
+  XCTAssertNil(interim.shownMachine()->titleView().speedView.figureLabel.text);
+  for (int step = 0; step < STEPS_TO_MEASURE; step++) {
+    interim.stepAfter(STEP_MILLIS);
+  }
+  XCTAssertTrue([interim.shownMachine()->titleView().speedView.figureLabel.text hasSuffix:@"×"], @"%@", interim.shownMachine()->titleView().speedView.figureLabel.text);
 }
 
 - (void)testShowsTheActivityOfEachFrameInTheCardOfTheAlto {

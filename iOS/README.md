@@ -137,7 +137,9 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
 - Spreading two fingers on an Alto goes one stop on, and pinching them one back: overview, whole pixels, all the free
   space, and that Alto alone, on black. A stop that looks the same as the one before is skipped.
 - Each Alto has a title (`AltoTitleView`) with its `label`, which opens its card, and an icon that shows it alone and brings the room
-  back. It is above the screen, or turned on its left, whichever leaves larger screens; blue on the focused Alto. Every
+  back. Between them it shows the speed of the Alto (`AltoSpeedView`), focused or not: a bar for each of the last 40 seconds, green at real
+  time and red below it, dots at their average, and the speed now, alone where the title is too short for the bars. A tap on it opens the card too.
+  It is above the screen, or turned on its left, whichever leaves larger screens; blue on the focused Alto. Every
   screen but the focused one has a thin gray border (1 pt, `AltoScreenView`'s `borderLayer`).
 - The Altos move to their places in 0.3 s, unless Reduce Motion is on in Settings > Accessibility.
 - With the keyboard open the room shrinks into the page above it (`PageAboveKeyboard`), unless that is under 40 % of

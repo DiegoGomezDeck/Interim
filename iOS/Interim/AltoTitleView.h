@@ -1,9 +1,14 @@
 #import <UIKit/UIKit.h>
 
+@class AltoSpeedView;
+
+class Speed;
+
 @interface AltoTitleView : UIView
 
-@property(nonatomic, readonly) UIButton* nameButton;
-@property(nonatomic, readonly) UIButton* aloneButton;
+@property(nonatomic, readonly) UIButton*      nameButton;
+@property(nonatomic, readonly) AltoSpeedView* speedView;
+@property(nonatomic, readonly) UIButton*      aloneButton;
 
 - (instancetype)initWithLabel:(NSString*)label NS_DESIGNATED_INITIALIZER;
 
@@ -16,5 +21,7 @@
 - (void)showFocused:(BOOL)focused;
 
 - (void)showAlone:(BOOL)alone;
+
+- (void)showSpeed:(const Speed&)speed;
 
 @end

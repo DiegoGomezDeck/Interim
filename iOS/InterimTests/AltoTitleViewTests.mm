@@ -1,6 +1,9 @@
+#import "AltoSpeedView.h"
 #import "AltoTitleView.h"
 
 #import <XCTest/XCTest.h>
+
+#include "session/Speed.hpp"
 
 static const CGRect  ABOVE    = { { 100, 50 }, { 400, 22 } };
 static const CGRect  ON_LEFT  = { { 100, 50 }, { 22, 400 } };
@@ -47,6 +50,35 @@ static const CGFloat ROUNDING = 0.01;
   const CGRect name  = [_title convertRect:_title.nameButton.frame toView:page];
   const CGRect alone = [_title convertRect:_title.aloneButton.frame toView:page];
   XCTAssertGreaterThan(CGRectGetMidY(name), CGRectGetMidY(alone));
+}
+
+- (void)testKeepsTheSpeedBetweenTheNameAndTheIconTurnedWithThem {
+  [_title placeIn:ON_LEFT turned:YES];
+  [_title layoutIfNeeded];
+  XCTAssertGreaterThanOrEqual(CGRectGetMinX(_title.speedView.frame), CGRectGetMaxX(_title.nameButton.frame));
+  XCTAssertEqualWithAccuracy(CGRectGetMaxX(_title.speedView.frame), CGRectGetMinX(_title.aloneButton.frame), ROUNDING);
+}
+
+- (void)testCutsTheNameAndNotTheSpeedWhereBothDoNotFit {
+  [_title placeIn:CGRectMake(100, 50, 100, 22) turned:NO];
+  [_title layoutIfNeeded];
+  XCTAssertLessThan(CGRectGetWidth(_title.nameButton.frame), [_title.nameButton sizeThatFits:CGSizeZero].width);
+  XCTAssertTrue(CGRectContainsRect(_title.speedView.bounds, _title.speedView.figureLabel.frame));
+}
+
+- (void)testShowsTheNameBoldAndBiggerThanTheSpeed {
+  UIFont* name = _title.nameButton.titleLabel.font;
+  XCTAssertTrue((name.fontDescriptor.symbolicTraits & UIFontDescriptorTraitBold) != 0);
+  XCTAssertGreaterThan(name.pointSize, _title.speedView.figureLabel.font.pointSize);
+}
+
+- (void)testShowsTheSpeedNowInAnotherColourBelowRealTime {
+  [_title showSpeed:Speed(4821600, 1000, 60, 600)];
+  XCTAssertEqualObjects(_title.speedView.figureLabel.text, @"0.82×");
+  UIColor* late = _title.speedView.figureLabel.textColor;
+  [_title showSpeed:Speed(5880000, 1000, 60, 600)];
+  XCTAssertEqualObjects(_title.speedView.figureLabel.text, @"1.00×");
+  XCTAssertNotEqualObjects(_title.speedView.figureLabel.textColor, late);
 }
 
 - (void)testStandsUprightAgainAboveItsScreen {
