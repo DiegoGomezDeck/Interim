@@ -24,7 +24,6 @@ private:
   static const std::string SLASH_WITH_SHIFT;
   static const std::string SLASH_WITHOUT_SHIFT;
   static const std::string NO_DRIVE_ROOM;
-  static const std::string PRINTER;
   static const std::string BACKGROUND_PATH;
   static const std::string SHOWN_BACKGROUND;
   static const std::string RECORD_PASTES_TO_THE_WORKERS;
@@ -69,7 +68,6 @@ private:
 
   void testRoomPageSaysWhatIsWrongWithTheRoom(Report& report) const;
 
-  void testRoomPageShowsTheSheetsAnAltoPrints(Report& report) const;
   void testRoomPageShowsTheBackgroundOfTheRoom(Report& report) const;
 
   void testRoomPageShowsNoBackgroundOfTheRunsOfARoomThatSaysNone(Report& report) const;

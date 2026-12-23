@@ -7,6 +7,7 @@
 #include "Room.hpp"
 #include "RoomLane.hpp"
 #include "audio/AudioSampleBatch.hpp"
+#include "disk/DiskUnit.hpp"
 #include "room/CycledMachine.hpp"
 #include "room/FocusableMachine.hpp"
 #include "room/LaneTurns.hpp"
@@ -47,6 +48,8 @@ private:
 
   int laneIndexOf(int roomMachine) const;
 
+  const InterimMachine_Emscripten& machine(int roomMachine) const;
+
   void sendCycles() const;
 
   void sendSound();
@@ -71,6 +74,10 @@ public:
   void focus(int roomMachine);
 
   BrowserInput* input();
+
+  const std::vector<unsigned char>& packImage(int roomMachine, DiskUnit unit) const;
+
+  std::vector<unsigned char> printedPagesPDF(int roomMachine) const;
 
 };
 

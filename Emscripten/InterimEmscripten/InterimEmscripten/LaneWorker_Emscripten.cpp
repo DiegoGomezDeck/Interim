@@ -139,3 +139,15 @@ void LaneWorker_Emscripten::focus(int roomMachine) {
 BrowserInput* LaneWorker_Emscripten::input() {
   return &_input;
 }
+
+const InterimMachine_Emscripten& LaneWorker_Emscripten::machine(int roomMachine) const {
+  return *_machines[(size_t) laneIndexOf(roomMachine)];
+}
+
+const std::vector<unsigned char>& LaneWorker_Emscripten::packImage(int roomMachine, DiskUnit unit) const {
+  return machine(roomMachine).pack(unit)->bytes();
+}
+
+std::vector<unsigned char> LaneWorker_Emscripten::printedPagesPDF(int roomMachine) const {
+  return machine(roomMachine).printedPagesPDF();
+}

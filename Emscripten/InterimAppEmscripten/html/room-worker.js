@@ -24,6 +24,10 @@ function start(message) {
   postMessage(failure === "" ? { kind: "started" } : { kind: "failure", text: failure });
 }
 
+function answer(message, bytes) {
+  postMessage({ kind: message.kind, machine: message.machine, unit: message.unit, bytes: bytes }, [bytes.buffer]);
+}
+
 function freeBuffersOf(machine) {
   if (!frameBuffers[machine]) {
     frameBuffers[machine] = { free: [], made: 0 };
@@ -45,7 +49,9 @@ var HANDLERS = {
   touchMoved: function(message) { Module.laneTouchMoved(message.finger, message.x, message.y, message.millis); },
   touchEnded: function(message) { Module.laneTouchEnded(message.finger, message.millis); },
   touchCancelled: function(message) { Module.laneTouchCancelled(message.finger); },
-  paste: function(message) { Module.lanePaste(message.text); }
+  paste: function(message) { Module.lanePaste(message.text); },
+  pack: function(message) { answer(message, Module.lanePackImage(message.machine, message.unit)); },
+  printedPagesPDF: function(message) { answer(message, Module.lanePrintedPagesPDF(message.machine)); }
 };
 
 function handle(message) {

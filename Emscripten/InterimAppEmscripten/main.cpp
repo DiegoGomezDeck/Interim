@@ -315,6 +315,22 @@ static void lanePaste(const std::string& text) {
   }
 }
 
+static val bytesOf(const std::vector<unsigned char>& bytes) {
+  return val(emscripten::typed_memory_view(bytes.size(), bytes.data())).call<val>("slice");
+}
+
+static DiskUnit diskUnit(int unit) {
+  return unit == 0 ? DiskUnit::DP0 : DiskUnit::DP1;
+}
+
+static val lanePackImage(int machine, int unit) {
+  return laneWorker == nullptr ? val::null() : bytesOf(laneWorker->packImage(machine, diskUnit(unit)));
+}
+
+static val lanePrintedPagesPDF(int machine) {
+  return laneWorker == nullptr ? val::null() : bytesOf(laneWorker->printedPagesPDF(machine));
+}
+
 static val systemPROMs(const std::string& name) {
   const AltoSystem& system = SystemName::named(name);
   val               names  = val::array();
@@ -351,20 +367,18 @@ static void releaseMouseButton(int button) {
 }
 
 static val packImage(int unit) {
-  const DiskPackFile* pack = interim == NULL ? NULL : interim->pack(RUN_ALTO, unit == 0 ? DiskUnit::DP0 : DiskUnit::DP1);
+  const DiskPackFile* pack = interim == NULL ? NULL : interim->pack(RUN_ALTO, diskUnit(unit));
   if (pack == NULL) {
     return val::null();
   }
-  const std::vector<unsigned char>& image = pack->bytes();
-  return val(emscripten::typed_memory_view(image.size(), image.data())).call<val>("slice");
+  return bytesOf(pack->bytes());
 }
 
 static val printedPagesPDF() {
   if (interim == NULL) {
     return val::null();
   }
-  const std::vector<unsigned char> pdf = interim->printedPagesPDF(RUN_ALTO);
-  return val(emscripten::typed_memory_view(pdf.size(), pdf.data())).call<val>("slice");
+  return bytesOf(interim->printedPagesPDF(RUN_ALTO));
 }
 
 EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
@@ -403,6 +417,8 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("laneTouchEnded", &laneTouchEnded);
   emscripten::function("laneTouchCancelled", &laneTouchCancelled);
   emscripten::function("lanePaste", &lanePaste);
+  emscripten::function("lanePackImage", &lanePackImage);
+  emscripten::function("lanePrintedPagesPDF", &lanePrintedPagesPDF);
   emscripten::function("systemPROMs", &systemPROMs);
   emscripten::function("altoCycles", &altoCycles);
   emscripten::function("packImage", &packImage);

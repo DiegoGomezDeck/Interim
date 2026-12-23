@@ -12,6 +12,7 @@
 #include "ParallelChecks.hpp"
 #include "ProgramChecks.hpp"
 #include "RoomChecks.hpp"
+#include "RoomDriveChecks.hpp"
 #include "RunChecks.hpp"
 #include "RunFileChecks.hpp"
 #include "SmalltalkChecks.hpp"
@@ -68,6 +69,7 @@ int main(int argc, char** argv) {
   const CableChecks        cable(tests);
   const RoomChecks         rooms(tests);
   const AltoActivityChecks activity(tests);
+  const RoomDriveChecks    roomDrives(tests);
   const SnapshotChecks     snapshots(tests);
   const WebKitChecks       inWebKit(tests);
   const SpeedChecks        speed(tests);
@@ -93,6 +95,7 @@ int main(int argc, char** argv) {
   independent.take(std::move(longOnes));
   rooms.addTo(independent);
   activity.addTo(independent);
+  roomDrives.addTo(independent);
   snapshots.addTo(independent);
   inWebKit.addTo(independent);
   speed.addTo(speedOnes);

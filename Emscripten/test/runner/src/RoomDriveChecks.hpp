@@ -1,0 +1,35 @@
+#ifndef RoomDriveChecks_hpp
+#define RoomDriveChecks_hpp
+
+#include "BrowserTests.hpp"
+#include "CheckList.hpp"
+#include "JSON.hpp"
+#include "Report.hpp"
+#include "Resources.hpp"
+
+#include <string>
+
+
+class RoomDriveChecks {
+private:
+  static const std::string DRIVES_OF;
+  static const std::string PRINTER_OF;
+  static const std::string COMMAND_LINE;
+  static const int         COMMAND_CYCLES = 60000000;
+
+  const BrowserTests& _tests;
+  const Resources     _resources;
+
+  void testCardDownloadsThePackOfADrive(Report& report) const;
+
+  void testCardShowsTheSheetsItsAltoPrints(Report& report) const;
+
+public:
+  explicit RoomDriveChecks(const BrowserTests& tests);
+
+  void addTo(CheckList& checks) const;
+
+};
+
+
+#endif

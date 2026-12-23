@@ -19,7 +19,7 @@
       "label": "102: Spruce print server and Dover",
       "name": "Spruce prints align.press (spruce-print)",
       "description": "Spruce print server on two Diablo packs, with the Orbit board and a Dover printer",
-      "help": "Type `Spruce print align.press` and Return at the Executive: Spruce prints the alignment cross and its break page, 2 sheets the Printer panel shows, to keep as PNG or PDF. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "help": "Type `Spruce print align.press` and Return at the Executive: Spruce prints the alignment cross and its break page, 2 sheets its card shows on the web and the Printer panel on iOS, to keep as PNG or PDF. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
       "commands": [
         {"label": "Print align.press", "text": "Spruce print align.press"}
       ],

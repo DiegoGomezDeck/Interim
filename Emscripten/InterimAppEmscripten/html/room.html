@@ -31,8 +31,6 @@
       #roomScreens canvas.splash { background: #fff url(splash.png) center / contain no-repeat; }
       #roomScreens canvas.focused { box-shadow: none; }
       #roomScreens.overview canvas, #roomScreens canvas.thumbnail { cursor: pointer; }
-      #roomPrinter { padding: 8px 24px; background: var(--surface); }
-      #roomPrinter .printedSheets { max-height: 140px; margin: 0; overflow-y: auto; }
       #roomScreens .away { visibility: hidden; }
       #roomBackdrop { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; }
       #roomScreens.alone { z-index: 5; }
@@ -59,7 +57,12 @@
       .altoCard p:empty { display: none; }
       .altoCard .machine, .altoCard .help { color: var(--muted); }
       .altoCard .help { margin-top: 8px; }
-      .altoCard .help summary { cursor: pointer; }
+      .altoCard summary { cursor: pointer; }
+      .altoCard .drives { margin-top: 8px; color: var(--muted); }
+      .altoCard .drive { margin-top: 6px; }
+      .altoCard .drive .label { margin-inline-end: 6px; }
+      .altoCard .drive .pack { color: var(--text); }
+      .altoCard .drive button { display: flex; min-height: 28px; margin-top: 4px; font-size: 12px; }
       .altoCard .speed { display: block; font-size: 11px; letter-spacing: -0.2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
       .altoCard .speed::before { content: "\200b"; }
       .altoCard .speed.slow { color: var(--danger); }
@@ -78,7 +81,6 @@
       .altoCard .light.lit { background: var(--text); color: var(--background); }
       .altoCard .activity .place, .altoCard .activity .cycles, .altoCard .activity details { color: var(--muted); }
       .altoCard .activity details { margin-top: 6px; }
-      .altoCard .activity summary { cursor: pointer; }
       .altoCard .activity code { display: inline-block; width: 6ch; margin-inline-end: 6px; padding: 0; border: 0; background: none; text-align: right; }
       .altoCard .activity .dac { display: inline-block; width: 6ch; text-align: right; }
       .altoCard .tasks { display: grid; grid-template-columns: repeat(2, auto 7ch); gap: 2px 10px; justify-content: start; }
@@ -157,14 +159,13 @@
         </details>
       </aside>
     </div>
-    <section id="roomPrinter" aria-label="Printer" hidden>
-      <div id="roomPrinterSheets" class="printedSheets"></div>
-    </section>
 
     <script src="background.js"></script>
     <script src="mouse-buttons.js"></script>
     <script src="alto-title.js"></script>
     <script src="alto-activity.js"></script>
+    <script src="alto-drives.js"></script>
+    <script src="alto-printer.js"></script>
     <script src="alto-card.js"></script>
     <script src="help-panel.js"></script>
     <script src="printed-sheets.js"></script>
@@ -279,7 +280,7 @@
           canvas.width     = 606;
           canvas.height    = 808;
           titles[machine]  = AltoTitle(machine, labels[machine], toggleCard, toggleAlone);
-          cards[machine]   = AltoCard(machine, labels[machine], machineRuns[machine], typeOn, closeTheCard);
+          cards[machine]   = AltoCard(machine, labels[machine], machineRuns[machine], typeOn, askTheAlto, closeTheCard);
           screens.append(canvas, titles[machine].element, cards[machine].element);
         }
       }
@@ -399,6 +400,10 @@
         typeOnTheFocusedAlto(typed);
       }
 
+      function askTheAlto(machine, question) {
+        workerOf[machine].postMessage(Object.assign({ machine: machine }, question));
+      }
+
       function typeOnTheFocusedAlto(typed) {
         sendToTheFocusedAlto({ kind: "paste", text: typed });
         document.getElementById("roomScreens").focus({ preventScroll: true });
@@ -467,6 +472,8 @@
         activity: function(message) { Module.onAltoActivity(message.machine, message.json); },
         halted: function(message) { Module.onAltoHalted(message.machine, message.reason, message.cycles); },
         pagePrinted: function(message) { Module.onAltoPagePrinted(message.machine, message.pages, message.png); },
+        printedPagesPDF: function(message) { cards[message.machine].savePDF(message.bytes); },
+        pack: function(message) { cards[message.machine].savePack(message.unit, message.bytes); },
         sound: playSound
       };
 
@@ -864,8 +871,8 @@
           showStatus((labels[machine] || "Alto " + (machine + 1)) + " halted at cycle " + cycles + ": " + reason);
         },
         onAltoPagePrinted: function(machine, pages, png) {
-          document.getElementById("roomPrinterSheets").append(sheetFigure(pages, png, "page-" + pages + ".png"));
-          document.getElementById("roomPrinter").hidden = false;
+          cards[machine].addSheet(pages, png);
+          showStatus("Page " + pages + " of the Dover is in the card of " + labels[machine] + ".");
         },
         onRoomFocus: function(machine) {
           workers.forEach(function(worker) { worker.postMessage({ kind: "focus", machine: machine }); });
