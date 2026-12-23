@@ -12,6 +12,9 @@ RunSession::RunSession(const Run& run, const PROMImages* proms, std::unique_ptr<
   _session(proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), _hardware.boards(), host)
 {
   _packs->loadInto(&_session);
+  if (run.hasLoudspeaker()) {
+    _session.plugLoudspeaker();
+  }
 }
 
 RunSession::RunSession(const Run& run, const PROMImages* proms, const std::string& restricted, InterimSessionHost* host) :

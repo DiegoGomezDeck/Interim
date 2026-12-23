@@ -136,6 +136,8 @@ of a run file, so it needs no other file. All of them run at once; a click or a 
   [iOS/README.md](iOS/README.md), Ethernet); the web has no cable between computers, as a browser has no UDP
 - Trident board with eight T-80 or T-300 drives, for a run that names a Trident pack, an image or a blank one
 - Orbit board and Dover laser printer, for a run with `"printer": "dover"`
+- Utility port: the 16 output signals of UTILOUT at 177016B. A run, or a machine of a room, with `"utilityPort": "loudspeaker"`
+  has a loudspeaker plugged into it, as Pinball, Chat and Laurel expect; it is a device outside the Alto, and without the key nothing is plugged in
 
 A run that names no Trident pack or no printer is an Alto without that board.
 

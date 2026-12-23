@@ -26,6 +26,7 @@ private:
   const std::string              _drive1;
   const bool                     _featured;
   const bool                     _printsOnDover;
+  const bool                     _hasLoudspeaker;
   const std::vector<RunCommand>  _commands;
   const std::vector<std::string> _tridents;
   const Background               _background;
@@ -33,8 +34,8 @@ private:
 public:
   Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
       const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,
-      const std::string& drive1, bool featured, bool printsOnDover, const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents,
-      const Background& background);
+      const std::string& drive1, bool featured, bool printsOnDover, bool hasLoudspeaker, const std::vector<RunCommand>& commands,
+      const std::vector<std::string>& tridents, const Background& background);
 
   explicit Run(const Run& other);
 
@@ -77,6 +78,8 @@ public:
   bool featured() const;
 
   bool printsOnDover() const;
+
+  bool hasLoudspeaker() const;
 
   const std::vector<RunCommand>& commands() const;
 

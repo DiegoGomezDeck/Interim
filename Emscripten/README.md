@@ -634,6 +634,10 @@ for instance, stores a sample every 449 cycles on average (13.1 kHz, not 13), fr
 13 kHz it would sound 13 cents flat and drift 77 ms every 10 s. `InterimSession` connects
 the Alto's DAC to an `AudioOutput_Emscripten` through the counter of its `AltoHardwareActivity` and with the Alto's clock; it plays through Web Audio:
 
+An Alto whose run has `"utilityPort": "loudspeaker"` is heard through the same output: the `Loudspeaker` plugged into its
+utility port writes a sample each time UTILOUT[9] changes. The two are not mixed: the last sample written, by the DAC or the
+loudspeaker, is the one that sounds; no known program uses both.
+
 - `ResamplingAudioSink` (Adapter: `AudioSink` -> levels for the audio device) queues `StampedSample`s (cycle and word)
   in an `AudioSampleQueue`. Unsigned 16-bit mono, 100000B is silence, as ContrAlto 2. `nextLevel()` gives one frame
   of the device, a float in [-1, 1): the newest sample stored by the frame's cycle, held until a later frame reaches

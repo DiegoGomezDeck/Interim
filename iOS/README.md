@@ -75,7 +75,8 @@ In a room the strip is the focused Alto's and goes away when that Alto has no pr
 
 ## Sound
 
-The app plays what the Alto stores at 177776B, the audio DAC, as the web page does: `Interim_iOS` connects an
+The app plays what the Alto stores at 177776B, the audio DAC, and the loudspeaker in the utility port of an Alto whose run
+has `"utilityPort": "loudspeaker"`, as the web page does: `Interim_iOS` connects an
 `AudioOutput_iOS` (Adapter over `AVAudioEngine`) to its `InterimSession`, and the Alto writes
 to it, through the counter of the session's `AltoHardwareActivity`, every sample stamped with the cycle it stored it in. Its `ResamplingAudioSink` (`cpp/InterimHost`, the same the
 web plays) runs at the rate of the engine's output, and an `AVAudioSourceNode` renders it, through a `LockedAudioSink`,

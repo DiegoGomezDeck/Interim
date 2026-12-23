@@ -2,14 +2,17 @@
 
 #include "Run.hpp"
 #include "RunJSON.hpp"
+#include "audio/Loudspeaker.hpp"
 #include "cpu/BusSource.hpp"
 #include "cpu/EmulatorFunctions.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
+#include "fakes/AudioSinkSpy.hpp"
 #include "fakes/MicroWords.hpp"
 #include "fakes/MillisClockFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/TridentMicroInstructionMemoryFake.hpp"
+#include "fakes/UTILOUTMicrocodeFake.hpp"
 #include "microcode/Task.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
@@ -69,6 +72,25 @@ TEST_CASE("RunSession of a run without Trident drives runs an Alto without the T
   ConsoleSessionHost   host(&clock, out);
   RunSession           running(run, &proms, RESTRICTED, &host);
   CHECK(running.session()->machine()->lacksBoardOf(Task::TRIDENT_OUTPUT));
+}
+
+static std::vector<unsigned short> heardFromUTILOUT(const std::string& json) {
+  const unsigned short utilout9 = 0000100;
+  const PROMImagesFake proms    = AltoIIPROMImagesFake::holding(UTILOUTMicrocodeFake());
+  const Run            run      = RunJSON::read("pinball.json", json);
+  std::ostringstream   out;
+  MillisClockFake      clock;
+  ConsoleSessionHost   host(&clock, out);
+  AudioSinkSpy         sink;
+  RunSession           running(run, &proms, RESTRICTED, &host);
+  running.session()->connectAudioSink(&sink);
+  UTILOUTMicrocodeFake::storeAtUTILOUT(running.session()->machine(), utilout9);
+  return sink.samples();
+}
+
+TEST_CASE("RunSession plugs a loudspeaker into the utility port of the Alto of a run that says so, and nothing into another's") {
+  CHECK(heardFromUTILOUT("{\"drive0\": null, \"utilityPort\": \"loudspeaker\"}") == std::vector<unsigned short>({Loudspeaker::PUSHED}));
+  CHECK(heardFromUTILOUT("{\"drive0\": null}").empty());
 }
 
 static bool hasOrbitBoard(const std::string& json) {

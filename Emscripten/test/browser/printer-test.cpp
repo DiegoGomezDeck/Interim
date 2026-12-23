@@ -71,9 +71,10 @@ static Run altoIIPrintingOnDover() {
   const std::string              none;
   const std::vector<RunCommand>  noCommands;
   const std::vector<std::string> noTridents;
-  const bool                     featured      = false;
-  const bool                     printsOnDover = true;
-  return Run(none, none, none, none, none, "Alto II XM", "1K", AltoHardware::DEFAULT_HOST_ADDRESS, none, none, none, featured, printsOnDover, noCommands, noTridents, Background::none());
+  const bool                     featured       = false;
+  const bool                     printsOnDover  = true;
+  const bool                     hasLoudspeaker = false;
+  return Run(none, none, none, none, none, "Alto II XM", "1K", AltoHardware::DEFAULT_HOST_ADDRESS, none, none, none, featured, printsOnDover, hasLoudspeaker, noCommands, noTridents, Background::none());
 }
 
 static std::string bytesText(const val& bytes, int from, int count) {

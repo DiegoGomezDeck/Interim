@@ -19,6 +19,8 @@ const std::string RunJSON::HOST_ADDRESS         = "hostAddress";
 const int         RunJSON::DEFAULT_HOST_ADDRESS = 042;
 const std::string RunJSON::PRINTER              = "printer";
 const std::string RunJSON::DOVER                = "dover";
+const std::string RunJSON::UTILITY_PORT         = "utilityPort";
+const std::string RunJSON::LOUDSPEAKER          = "loudspeaker";
 const std::string RunJSON::TRIDENT              = "trident";
 const int         RunJSON::TRIDENT_DRIVES       = 8;
 
@@ -47,6 +49,7 @@ Run RunJSON::runOf(const std::string& owner, const std::string& file, const Flat
              pack(owner, run, "drive1", "the pack of drive 1"),
              flag(owner, run, "featured"),
              printsOnDover(owner, run),
+             hasLoudspeaker(owner, run),
              RunCommandsJSON::read(owner, run),
              tridents(owner, run),
              BackgroundJSON::read(owner, run));
@@ -94,11 +97,19 @@ bool RunJSON::flag(const std::string& owner, const FlatJSONObject& run, const st
 }
 
 bool RunJSON::printsOnDover(const std::string& owner, const FlatJSONObject& run) {
-  if (!run.has(PRINTER) || run.isNull(PRINTER)) {
+  return isFitted(owner, run, PRINTER, DOVER);
+}
+
+bool RunJSON::hasLoudspeaker(const std::string& owner, const FlatJSONObject& run) {
+  return isFitted(owner, run, UTILITY_PORT, LOUDSPEAKER);
+}
+
+bool RunJSON::isFitted(const std::string& owner, const FlatJSONObject& run, const std::string& key, const std::string& device) {
+  if (!run.has(key) || run.isNull(key)) {
     return false;
   }
-  if (run.said(PRINTER) != quoted(DOVER)) {
-    throw std::invalid_argument(owner + " says " + PRINTER + " " + run.said(PRINTER) + ": it is " + quoted(DOVER) + " or null");
+  if (run.said(key) != quoted(device)) {
+    throw std::invalid_argument(owner + " says " + key + " " + run.said(key) + ": it is " + quoted(device) + " or null");
   }
   return true;
 }

@@ -67,6 +67,19 @@ TEST_CASE("RunJSON refuses a printer other than the Dover") {
                        "the run x.json says printer true: it is \"dover\" or null", std::invalid_argument);
 }
 
+TEST_CASE("RunJSON reads \"utilityPort\": \"loudspeaker\" as a run whose Alto has a loudspeaker plugged into its utility port; runs without it, or with null, have nothing there") {
+  CHECK(RunJSON::read("games.json", "{\"utilityPort\": \"loudspeaker\", \"drive0\": null}").hasLoudspeaker());
+  CHECK_FALSE(RunJSON::read("bare.json", BARE_RUN).hasLoudspeaker());
+  CHECK_FALSE(RunJSON::read("bare.json", "{\"utilityPort\": null, \"drive0\": null}").hasLoudspeaker());
+}
+
+TEST_CASE("RunJSON refuses a device other than the loudspeaker in the utility port") {
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"utilityPort\": \"diablo\", \"drive0\": null}"),
+                       "the run x.json says utilityPort \"diablo\": it is \"loudspeaker\" or null", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"utilityPort\": true, \"drive0\": null}"),
+                       "the run x.json says utilityPort true: it is \"loudspeaker\" or null", std::invalid_argument);
+}
+
 TEST_CASE("RunJSON reads the Ethernet host address of a run's Alto in octal, as the manual writes it") {
   CHECK(RunJSON::read("ftp-server.json", "{\"hostAddress\": \"123\", \"drive0\": null}").hostAddress() == 0123);
   CHECK(RunJSON::read("ftp-user.json", "{\"hostAddress\": \"1\", \"drive0\": null}").hostAddress() == 01);
