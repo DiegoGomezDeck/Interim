@@ -4,7 +4,7 @@
 #include "Waiting.hpp"
 
 
-const std::vector<std::string> ProgramChecks::PROGRAM_TESTS = { "display-test", "input-test", "audio-test", "alto-test", "printer-test" };
+const std::vector<std::string> ProgramChecks::PROGRAM_TESTS = { "display-test", "audio-test", "alto-test", "printer-test" };
 
 ProgramChecks::ProgramChecks(const BrowserTests& tests) :
   _tests(tests)

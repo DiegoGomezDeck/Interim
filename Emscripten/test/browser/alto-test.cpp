@@ -1,7 +1,8 @@
-#include "Interim_Emscripten.hpp"
-#include "Room.hpp"
-#include "RoomJSON.hpp"
 #include "Background.hpp"
+#include "InterimMachine_Emscripten.hpp"
+#include "LaneWorker_Emscripten.hpp"
+#include "PostedDisplays_Emscripten.hpp"
+#include "RoomLane.hpp"
 #include "Run.hpp"
 #include "RunCommand.hpp"
 #include "TestReport.hpp"
@@ -24,7 +25,6 @@
 using emscripten::val;
 
 
-static const char* const CANVAS_ID         = "altoScreen";
 static const char* const ERASED_PROMS      = "/erased-proms";
 static const char* const REFUSING_PROMS    = "/refusing-proms";
 static const char* const MICROCODE_PROMS[] = { "U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62" };
@@ -34,16 +34,19 @@ static const int         MICROCODE_WORDS   = 1024;
 static const int         CONSTANT_WORDS    = 256;
 static const int         DISPATCH_WORDS    = 256;
 static const int         WAIT_MILLIS       = 300;
+static const int         THIRD             = 2;
+static const bool        NOT_APPLE         = false;
+static const bool        OFF_THE_CABLE     = false;
 static const char* const REFUSAL           = "task 0 (emulator) mpc 0: F2 17 not emulated yet";
 static const mode_t      FOLDER_MODE       = 0755;
 
-static PROMImagesFake        erasedPROMs;
-static PROMImagesFake        refusingPROMs         = AltoIIPROMImagesFake::refusing();
-static RefusingFunctionsFake refusing;
-static int                   framesRequestedBefore = 0;
-static Interim_Emscripten*   haltingAlto           = NULL;
-static Interim_Emscripten*   haltingRoom           = NULL;
-static long long             goingOnCycles         = 0;
+static PROMImagesFake             erasedPROMs;
+static PROMImagesFake             refusingPROMs = AltoIIPROMImagesFake::refusing();
+static RefusingFunctionsFake      refusing;
+static PostedDisplays_Emscripten  displays;
+static LaneWorker_Emscripten*     lane                  = NULL;
+static InterimMachine_Emscripten* haltingAlto           = NULL;
+static int                        framesRequestedBefore = 0;
 
 EM_JS(void, countFramesRequested, (), {
   window.interimFramesRequested = 0;
@@ -52,6 +55,11 @@ EM_JS(void, countFramesRequested, (), {
     window.interimFramesRequested++;
     return requestAnimationFrame.apply(window, parameters);
   };
+});
+
+EM_JS(void, postNothing, (), {
+  Module.takeAltoFrameBuffer = function() { return null; };
+  Module.onAltoCycles        = function() {};
 });
 
 EM_JS(void, recordHalts, (), {
@@ -63,13 +71,6 @@ EM_JS(void, recordHalts, (), {
 
 static int framesRequested() {
   return val::global("interimFramesRequested").as<int>();
-}
-
-static void createCanvas() {
-  val document = val::global("document");
-  val canvas   = document.call<val>("createElement", std::string("canvas"));
-  canvas.set("id", std::string(CANVAS_ID));
-  document["body"].call<void>("appendChild", canvas);
 }
 
 static void erasePROMs() {
@@ -113,63 +114,28 @@ static std::string halts() {
   return val::global("JSON").call<std::string>("stringify", val::global("interimHalts"));
 }
 
-static Room twoAltoIIsWithNoPacks() {
-  return RoomJSON::read("two.json", "{\"machines\": [{\"label\": \"Halting\", \"drive0\": null}, {\"label\": \"Going on\", \"drive0\": null}]}");
-}
-
-static void checkTheOtherAltoGoesOn(void*) {
-  const int  requested = framesRequested() - framesRequestedBefore;
-  const bool goesOn    = requested > 0 && haltingRoom->cycles(1) > goingOnCycles;
-  TestReport::check("Interim_Emscripten keeps running the other Altos of a room when one halts: its main loop goes on and the second Alto's cycles grow", goesOn,
-                    std::to_string(requested) + " frames, " + std::to_string(goingOnCycles) + " then " + std::to_string(haltingRoom->cycles(1)) + " cycles");
-  const long long halted = haltingRoom->cycles(0);
-  TestReport::check("Interim_Emscripten runs no more the Alto of a room that halted: its cycles stay at the halt's", halted == 0, std::to_string(halted));
-  delete haltingRoom;
-  TestReport::done();
-}
-
-static void checkTheRoomsHaltTold(void*) {
-  const bool once = val::global("interimHalts")["length"].as<int>() == 1 && val::global("interimHalts")[0]["machine"].as<int>() == 0;
-  TestReport::check("Interim_Emscripten tells the page once that the first Alto of a room of two halted, and no more", once, halts());
-  framesRequestedBefore = framesRequested();
-  goingOnCycles         = haltingRoom->cycles(1);
-  emscripten_async_call(checkTheOtherAltoGoesOn, NULL, WAIT_MILLIS);
-}
-
-static void runARoomWhoseFirstAltoHalts() {
-  recordHalts();
-  haltingRoom = new Interim_Emscripten(CANVAS_ID, { CANVAS_ID, CANVAS_ID }, REFUSING_PROMS, twoAltoIIsWithNoPacks());
-  haltingRoom->machine(0)->connect(Task::EMULATOR, &refusing);
-  haltingRoom->start();
-  emscripten_async_call(checkTheRoomsHaltTold, NULL, WAIT_MILLIS);
-}
-
-static void checkNoFrameRequestedAfterTheHalt(void*) {
-  const int requested = framesRequested() - framesRequestedBefore;
-  TestReport::check("Interim_Emscripten stops its main loop when the Alto halts: no frame requested after it", requested == 0, std::to_string(requested));
-  delete haltingAlto;
-  runARoomWhoseFirstAltoHalts();
-}
-
 static void checkTheHaltToldOnce(void*) {
+  haltingAlto->step();
+  haltingAlto->step();
   const val  told    = val::global("interimHalts");
-  const bool onceWhy = told["length"].as<int>() == 1 && told[0]["machine"].isNumber() && told[0]["machine"].as<int>() == 0 && told[0]["reason"].as<std::string>() == REFUSAL && told[0]["cycles"].as<double>() == 0;
-  TestReport::check("Interim_Emscripten tells the page once, with Module.onAltoHalted, that the Alto halted, which Alto of the room, the first, why and at which cycle: PROMs whose every microinstruction is the emulator's F2 17B, refused by a RefusingFunctionsFake connected as the emulator's task-specific functions, halt it at cycle 0 with that refusal", onceWhy, halts());
-  framesRequestedBefore = framesRequested();
-  emscripten_async_call(checkNoFrameRequestedAfterTheHalt, NULL, WAIT_MILLIS);
+  const bool onceWhy = told["length"].as<int>() == 1 && told[0]["machine"].isNumber() && told[0]["machine"].as<int>() == THIRD && told[0]["reason"].as<std::string>() == REFUSAL && told[0]["cycles"].as<double>() == 0;
+  TestReport::check("InterimMachine_Emscripten tells the page once, with Module.onAltoHalted, that the Alto halted, which Alto of the room, the third, why and at which cycle: PROMs whose every microinstruction is the emulator's F2 17B, refused by a RefusingFunctionsFake connected as the emulator's task-specific functions, halt it at cycle 0 with that refusal", onceWhy, halts());
+  TestReport::check("InterimMachine_Emscripten says it is halted, so its lane steps it no more", haltingAlto->isHalted(), haltingAlto->isHalted() ? "halted" : "running");
+  delete haltingAlto;
+  TestReport::done();
 }
 
 static void runAnAltoThatHalts() {
   recordHalts();
-  haltingAlto = new Interim_Emscripten(CANVAS_ID, { CANVAS_ID }, REFUSING_PROMS, Room(altoIIWithNoPacks()));
-  haltingAlto->machine(0)->connect(Task::EMULATOR, &refusing);
-  haltingAlto->start();
+  haltingAlto = new InterimMachine_Emscripten(THIRD, &displays, REFUSING_PROMS, altoIIWithNoPacks());
+  haltingAlto->machine()->connect(Task::EMULATOR, &refusing);
+  haltingAlto->step();
   emscripten_async_call(checkTheHaltToldOnce, NULL, WAIT_MILLIS);
 }
 
 static void checkNoMoreFramesRequested(void*) {
   const int requested = framesRequested() - framesRequestedBefore;
-  TestReport::check("Interim_Emscripten stops its main loop when it is deleted: no frame requested once it is gone, so a new Alto can run alone", requested == 0, std::to_string(requested));
+  TestReport::check("LaneWorker_Emscripten stops its main loop when it is deleted: no frame requested once it is gone, so a new lane can run alone", requested == 0, std::to_string(requested));
   runAnAltoThatHalts();
 }
 
@@ -178,15 +144,21 @@ static void countFramesAfterTheDeletion(void*) {
   emscripten_async_call(checkNoMoreFramesRequested, NULL, WAIT_MILLIS);
 }
 
+static void deleteTheLane(void*) {
+  const int requested = framesRequested();
+  TestReport::check("LaneWorker_Emscripten runs its lane from the browser's main loop: a frame requested after each frame", requested > 1, std::to_string(requested));
+  delete lane;
+  emscripten_async_call(countFramesAfterTheDeletion, NULL, WAIT_MILLIS);
+}
+
 int main() {
   countFramesRequested();
-  createCanvas();
+  postNothing();
   erasePROMs();
   writePROMs(ERASED_PROMS, &erasedPROMs);
   writePROMs(REFUSING_PROMS, &refusingPROMs);
-  Interim_Emscripten* alto = new Interim_Emscripten(CANVAS_ID, { CANVAS_ID }, ERASED_PROMS, Room(altoIIWithNoPacks()));
-  alto->start();
-  delete alto;
-  emscripten_async_call(countFramesAfterTheDeletion, NULL, WAIT_MILLIS);
+  lane = new LaneWorker_Emscripten(ERASED_PROMS, { altoIIWithNoPacks() }, RoomLane(0, OFF_THE_CABLE), NOT_APPLE);
+  lane->start();
+  emscripten_async_call(deleteTheLane, NULL, WAIT_MILLIS);
   return 0;
 }

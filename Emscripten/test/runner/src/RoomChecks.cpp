@@ -172,6 +172,28 @@ const std::string RoomChecks::MOUSE_HELP                         = R"js(() => {
   document.getElementById('roomPanel').hidden = false;
   return Array.from(document.querySelectorAll('#roomMouse p, #roomMouse li')).filter(line => line.checkVisibility()).map(line => line.textContent);
 })js";
+const std::string RoomChecks::BROWSER_EVENTS_ON_THE_SCREEN       = R"js(() => {
+  const sent      = [];
+  const clipboard = new DataTransfer();
+  const taken     = event => !document.getElementById('altoScreen0').dispatchEvent(event);
+  const init      = options => ({ bubbles: true, cancelable: true, ...options });
+  clipboard.setData('text/plain', 'Hi');
+  workerOf[0] = { postMessage: message => sent.push([message.kind, message.code || message.text || message.button, message.optionKey || false]) };
+  return {
+    taken: {
+      key:           taken(new KeyboardEvent('keydown', init({ code: 'KeyA', key: 'a' }))),
+      keyUp:         taken(new KeyboardEvent('keyup', init({ code: 'KeyA', key: 'a' }))),
+      keysetKey:     taken(new KeyboardEvent('keydown', init({ code: 'F5', key: 'F5' }))),
+      keyItLacks:    taken(new KeyboardEvent('keydown', init({ code: 'F12', key: 'F12' }))),
+      pasteShortcut: taken(new KeyboardEvent('keydown', init({ code: 'KeyV', key: 'v', ctrlKey: true, metaKey: true }))),
+      paste:         taken(new ClipboardEvent('paste', init({ clipboardData: clipboard }))),
+      optionClick:   taken(new MouseEvent('mousedown', init({ button: 0, altKey: true }))),
+      backButton:    taken(new MouseEvent('mousedown', init({ button: 3 }))),
+      contextMenu:   taken(new MouseEvent('contextmenu', init({ button: 2 })))
+    },
+    sent
+  };
+})js";
 const std::string RoomChecks::BACKGROUND_PATH                    = "restricted/backgrounds/parc.png";
 const std::string RoomChecks::SHOWN_BACKGROUND                   = R"js(() => {
   const style  = getComputedStyle(document.getElementById('roomBackground'));
@@ -223,6 +245,7 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageShowsItsAltosWhileItFetchesTheirPROMs(report); });
   checks.add([this](Report& report) { testRoomPageForgetsThePackFilesOnceItsAltosHoldThem(report); });
   checks.add([this](Report& report) { testRoomPageSaysHowTheMouseWorks(report); });
+  checks.add([this](Report& report) { testRoomPageTakesFromTheBrowserOnlyWhatAnAltoTakes(report); });
   checks.add([this](Report& report) { testRoomPageSaysWhichScriptMakesThePackItCannotFetch(report); });
   checks.add([this](Report& report) { testRoomPageSaysWhatIsWrongWithTheRoom(report); });
   checks.add([this](Report& report) { testRoomPageShowsTheBackgroundOfTheRoom(report); });
@@ -510,6 +533,17 @@ void RoomChecks::testRoomPageSaysHowTheMouseWorks(Report& report) const {
   report.check("room: the page with no room or run says to choose one in Runs… or to open one from the computer in Info, which is open also on a phone, and fetches no PROM nor pack",
                opening.stringify() == R"json({"status":"No room: choose one in Runs…, or open one from your computer in Info.","panel":true})json" && std::none_of(fetched.begin(), fetched.end(), [](const std::string& request) { return request.find("restricted/") != std::string::npos; }), opening.stringify());
   phone.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageTakesFromTheBrowserOnlyWhatAnAltoTakes(Report& report) const {
+  const Room room(_tests, Room::XMSMALL_RUN, { { "**/ROM/AltoII/*", Route::neverAnswered() } });
+  room.page().waitedForFunction("() => document.getElementById('altoScreen0') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON events = room.page().evaluate(BROWSER_EVENTS_ON_THE_SCREEN);
+  report.check("room: the focused Alto takes from the browser its keys, its keyset keys, a pasted text, its mouse buttons and the context menu, and leaves it the keys and buttons the Alto lacks and the paste shortcut",
+               events["taken"].stringify() == R"json({"key":true,"keyUp":true,"keysetKey":true,"keyItLacks":false,"pasteShortcut":false,"paste":true,"optionClick":true,"backButton":false,"contextMenu":true})json", events["taken"].stringify());
+  report.check("room: the page sends the focused Alto the code of a key, the text of a paste and the button of a click, with its Option key",
+               events["sent"].stringify() == R"json([["keyDown","KeyA",false],["keyUp","KeyA",false],["keyDown","F5",false],["paste","Hi",false],["mouseDown",0,true]])json", events["sent"].stringify());
+  room.checkNoPageErrors(report);
 }
 
 void RoomChecks::testRoomPageSaysWhichScriptMakesThePackItCannotFetch(Report& report) const {

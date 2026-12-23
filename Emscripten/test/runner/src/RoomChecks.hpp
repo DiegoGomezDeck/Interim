@@ -28,6 +28,7 @@ private:
   static const std::string SAY_THE_PACK_FILES;
   static const std::string ASK_THE_PACK_FILES;
   static const std::string MOUSE_HELP;
+  static const std::string BROWSER_EVENTS_ON_THE_SCREEN;
   static const std::string BACKGROUND_PATH;
   static const std::string SHOWN_BACKGROUND;
   static const std::string RECORD_PASTES_TO_THE_WORKERS;
@@ -65,6 +66,8 @@ private:
   void testRoomPageForgetsThePackFilesOnceItsAltosHoldThem(Report& report) const;
 
   void testRoomPageSaysHowTheMouseWorks(Report& report) const;
+
+  void testRoomPageTakesFromTheBrowserOnlyWhatAnAltoTakes(Report& report) const;
 
   void testRoomPageStartsTheAltosWithNoOtherFileThanTheRoom(Report& report) const;
 

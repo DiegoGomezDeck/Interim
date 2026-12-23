@@ -1,8 +1,6 @@
-#include "CanvasDisplays_Emscripten.hpp"
-#include "InterimMachine_Emscripten.hpp"
-#include "Interim_Emscripten.hpp"
-#include "Room.hpp"
 #include "Background.hpp"
+#include "InterimMachine_Emscripten.hpp"
+#include "PostedDisplays_Emscripten.hpp"
 #include "Run.hpp"
 #include "RunCommand.hpp"
 #include "TestReport.hpp"
@@ -24,7 +22,6 @@
 using emscripten::val;
 
 
-static const char* const CANVAS_ID         = "altoScreen";
 static const char* const ERASED_PROMS      = "/erased-proms";
 static const char* const MICROCODE_PROMS[] = { "U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62" };
 static const char* const CONSTANT_PROMS[]  = { "C0", "C1", "C2", "C3" };
@@ -71,13 +68,6 @@ static void writePROMs(const std::string& folder, const PROMImages* proms) {
   write(folder, proms, DISPATCH_PROM);
 }
 
-static void createCanvas() {
-  val document = val::global("document");
-  val canvas   = document.call<val>("createElement", std::string("canvas"));
-  canvas.set("id", std::string(CANVAS_ID));
-  document["body"].call<void>("appendChild", canvas);
-}
-
 static Run altoIIPrintingOnDover() {
   const std::string              none;
   const std::vector<RunCommand>  noCommands;
@@ -101,7 +91,7 @@ static int bigEndian(const val& bytes, int at) {
 
 static void checkPagePrinted() {
   const int                       third = 2;
-  const CanvasDisplays_Emscripten displays({ CANVAS_ID, CANVAS_ID, CANVAS_ID });
+  const PostedDisplays_Emscripten displays;
   InterimMachine_Emscripten       machine(third, &displays, ERASED_PROMS, altoIIPrintingOnDover());
   std::unique_ptr<PrintedPage>    page(new PrintedPage());
   page->setBitsPerInch(384);
@@ -117,16 +107,17 @@ static void checkPagePrinted() {
 }
 
 static void checkPagesPDF() {
-  Interim_Emscripten               alto(CANVAS_ID, { CANVAS_ID }, ERASED_PROMS, Room(altoIIPrintingOnDover()));
-  const std::vector<unsigned char> pdf   = alto.printedPagesPDF(0);
+  const int                        first = 0;
+  const PostedDisplays_Emscripten  displays;
+  const InterimMachine_Emscripten  machine(first, &displays, ERASED_PROMS, altoIIPrintingOnDover());
+  const std::vector<unsigned char> pdf   = machine.printedPagesPDF();
   const std::string                text(pdf.begin(), pdf.end());
   const std::string                start = text.substr(0, 5);
-  TestReport::check("Interim_Emscripten writes the pages its first Alto's Dover printed as a PDF, one page each, none before it prints", start == "%PDF-" && text.find("/Count 0") != std::string::npos, start);
+  TestReport::check("InterimMachine_Emscripten writes the pages its Dover printed as a PDF, one page each, none before it prints", start == "%PDF-" && text.find("/Count 0") != std::string::npos, start);
 }
 
 int main() {
   listenToPagesPrinted();
-  createCanvas();
   erasePROMs();
   writePROMs(ERASED_PROMS, &erasedPROMs);
   checkPagePrinted();
