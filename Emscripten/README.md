@@ -316,6 +316,9 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `gateway.json` | Alto II XM | 3K | `disks/diablo/good/gateway.dsk44`, Diablo 44, formatted by par with the Alto OS of `os20.16.empty.dsk`, the Mesa Alto Gateway's `Gateway.image` of `Ibis/AltoGateway/Fixed`, `RunMesa.run` and `MesaFont.strike` of `MesaProg.dsk`, `InstallSwat.run`, the 43 Alto boot files of `Io/Murray` and the parameter file `tools/gateway-pack/NewGateway.txt` and the names it answers, `tools/gateway-pack/Pup-Network.directory`; its `hostAddress` is 1, the host the parameter file gives | |
 | `cable-diag.json` | Alto II XM | 1K | `contralto2/Disks/diag.dsk` on the UDP cable with no `hostAddress`, so the iOS app asks each device for its station number, for the iOS app only (iOS/README.md, Ethernet) | `Ftp` on both, then on one the other's number and `#`, as `102#`, and `Retrieve DIAG.CM` |
 
+The runs with Pinball (`games.json`, `allgames.json`, `gamesb.json`, `netboot-games.json` and `alto-boots.json`) also have
+`"utilityPort": "loudspeaker"`, the loudspeaker Pinball sounds through (see "Sound").
+
 The PROMs always come from `restricted/contralto2/ROM/`: the system's folder (`AltoII/U55`... `C3`, or
 `AltoI/00_23.BIN`... `37_23.BIN` and `C0_23.BIN`... `C3_23.BIN`, as `Module.systemPROMs` names them) and the dispatch
 PROM it names as `dispatch`: `ACSOURCE.OLD`, the Alto II 2KCTL.U3, for the Alto II XM, and `ACSOURCE.NEW`, the Alto I's DP14,

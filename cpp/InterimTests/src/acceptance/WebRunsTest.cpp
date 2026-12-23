@@ -137,6 +137,30 @@ TEST_CASE("RunCatalogue reads the web's cable run as the iOS app plugs it into i
 
 static const std::vector<std::string> GAMES_PACK_COMMANDS = {"aclock", "BootFrom AstroRoids.boot", "BattleShip", "breakout", "calculator", "Chess", "clock", "cutie", "dali", "dance", "equinox", "Fly", "BootFrom galaxian.boot", "Go9", "Invaders", "kal", "kal60", "kinetic4", "Life", "Life64", "MasterMind", "maze", "mazewar", "missile", "MugShot", "othello", "pacman7", "BootFrom Petal.Boot", "Pinball", "Pinball-easy", "polygons", "pool", "ppong", "rubic", "SpaceWar", "StarWars", "Trek"};
 
+static bool startsPinball(const Run& run) {
+  for (const RunCommand& command : run.commands()) {
+    if (command.label().rfind("Pin", 0) == 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+TEST_CASE("The web runs with a command that starts Pinball, at least one, have a loudspeaker plugged into their Alto's utility port, where Pinball sounds") {
+  const RunFolderFiles folder(CommittedRuns::runFolder());
+  const RunCatalogue   catalogue(&folder);
+  int                  pinballs = 0;
+  for (int index = 0; index < catalogue.size(); index++) {
+    const Run& run = catalogue.run(index);
+    CAPTURE(run.file());
+    if (startsPinball(run)) {
+      CHECK(run.hasLoudspeaker());
+      pinballs++;
+    }
+  }
+  CHECK(pinballs > 0);
+}
+
 static const std::vector<std::string> ANIMATION_COMMANDS = {"12/18 1200", "@a", "resume asmall.sv", "3+4`", "for i to 4 (@ turn 90 go 100)`", "@ home erase`", "for i to 120 (@ go i turn 89)`", "to square size (:size. for i to 4 (@ go size turn 90))`", "for j to 12 (square 80. @ turn 30)`", "\"joe _ turtle`", "joe turn 45 go 80 turn 90 go 80`", "repeat (@ goto mx my)`", "\"disp _ dispframe 16 480 8 220 string 2000`", "show for`", "disp clear`", "to box : pal size (isnew?(\"pal _ turtle. \"size _ 50. SELF draw. !SELF) %draw?(for i to 4 (pal go size turn 90)) %undraw?(pal white. SELF draw. pal black) %turn?(SELF undraw. pal turn :. SELF draw) %grow?(SELF undraw. \"size _ size + :. SELF draw))`", "\"joe _ box`", "joe turn 30`", "joe grow 20`", "\"jill _ box`", "for k to 10 (joe turn 20. jill turn 340)`", "repeat (joe turn 11. jill turn 347)`"};
 
 static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {

@@ -100,6 +100,7 @@ the keyset work. Help in the Lobby shows it, and so does the last part of the pa
 - The keyboard: the run `keytest` starts KeyTest, which draws the Alto's keyboard and blackens each key you hold; its help
   has the drawing with the key of today for each one of the Alto.
 - Games and graphics: the runs `games`, `allgames`, `gamesb`, `clark-games` and `netboot-games` start each one with a command.
+  Pinball, in `games`, `allgames`, `gamesb`, `netboot-games` and `alto-boots`, sounds through the loudspeaker plugged into the Alto of the run.
 
 ## Rooms
 
