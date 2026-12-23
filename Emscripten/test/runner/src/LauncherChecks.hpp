@@ -54,6 +54,8 @@ private:
   static const std::string              GRID_OF_CARDS;
   static const std::string              LIST_OF_ROWS;
   static const std::string              ICON_LINKS;
+  static const std::string              HELP_IS_SHOWN;
+  static const std::string              HELP_PANEL;
   static const std::string              ICON_LINKS_OF;
   static const std::string              DESKTOP_CORNER_PIXELS;
   static const std::string              NOT_BLACK_PIXELS;
@@ -111,6 +113,8 @@ private:
   void testLauncherShowsTheCredits(Report& report) const;
 
   void testLauncherShowsTheCreditsOnAPhone(Report& report) const;
+
+  void testLauncherShowsTheGeneralHelp(Report& report) const;
 
   void testLauncherLinksToOpenRun(Report& report) const;
 

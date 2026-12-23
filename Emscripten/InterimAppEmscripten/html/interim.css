@@ -151,3 +151,4 @@ button:disabled { color: var(--faint); cursor: default; }
 .helpText summary { cursor: pointer; }
 .helpText figure { margin: 0 0 8px; }
 .helpText svg { display: block; width: 100%; }
+html:not(.ios) .onlyIOS, html.ios .onlyWeb { display: none; }

@@ -38,8 +38,11 @@
       #runsToggle[hidden] { display: none; }
       #runsStatus:empty { display: none; }
       #runsStatus { color: var(--danger); white-space: pre-line; }
+      .masthead { position: sticky; z-index: 2; top: 0; }
       .masthead .button { white-space: nowrap; }
-      #credits { margin-top: 40px; }
+      #lobbyHelp { position: fixed; z-index: 1; top: 0; right: 0; bottom: 0; overflow-y: auto; padding-top: 64px; background: var(--surface); }
+      #lobbyHelp[hidden] { display: none; }
+      #credits { margin-top: 40px; scroll-margin-top: 72px; }
       #credits h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
       #creditsIntroduction { margin: 0 0 12px; color: var(--muted); }
       #creditsList { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
@@ -61,6 +64,7 @@
     <header class="masthead">
       <h1 class="brand">Interim Alto Lobby</h1>
       <span class="spacer"></span>
+      <button type="button" id="openHelp" class="button" aria-controls="lobbyHelp" aria-expanded="false">Help</button>
       <a id="openCredits" class="button" href="#credits" title="Who made and preserved what Interim runs, and where to download it">Credits</a>
       <a id="openRun" class="button" href="room.html" title="Open a run file from your computer">Open run…</a>
     </header>
@@ -78,7 +82,11 @@
         <ul id="creditsList"></ul>
       </section>
     </main>
+    <aside id="lobbyHelp" class="helpPanel" aria-label="Using Interim" hidden>
+      <div id="lobbyUsingInterim" class="helpPanelPart helpText"></div>
+    </aside>
 
+    <script src="help-panel.js"></script>
     <script>
       var RUN_FOLDER    = "runs/";
       var RUN_LIST      = RUN_FOLDER + "index.json";
@@ -266,12 +274,21 @@
         document.getElementById("runsStatus").textContent = "Cannot list the runs: " + failure.message;
       }
 
+      function showOrHideTheHelp() {
+        var panel    = document.getElementById("lobbyHelp");
+        panel.hidden = !panel.hidden;
+        document.getElementById("openHelp").setAttribute("aria-expanded", !panel.hidden);
+      }
+
+      document.getElementById("openHelp").addEventListener("click", showOrHideTheHelp);
+
       var fetchedRuns = fetchRuns();
       fetchedRuns.catch(showThatTheRunsCannotBeListed);
 
       var Module = {
         onRuntimeInitialized: function() {
           showCredits(Module.credits());
+          HelpPanel(document.getElementById("lobbyUsingInterim"), function() {}).showUsingInterim();
           fetchedRuns.then(function(runs) { showRuns(runs.fetched, runs.saved, runs.rooms); }).catch(showThatTheRunsCannotBeListed);
         }
       };

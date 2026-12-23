@@ -73,7 +73,7 @@ const std::string RoomChecks::HELP_SCROLLED_TO_ITS_END           = R"js(() => {
   const panel   = document.getElementById('roomPanel').getBoundingClientRect();
   const visible = element => { const box = element.getBoundingClientRect(); return box.height > 0 && box.top >= panel.top - 1 && box.bottom <= panel.bottom + 1; };
   document.querySelector('#roomGuide > ol > li:last-child').scrollIntoView({ block: 'end' });
-  return { info: visible(document.getElementById('roomPanelName')), help: visible(document.querySelector('#roomPanel > details:last-child > summary')),
+  return { info: visible(document.getElementById('roomPanelName')), help: visible(document.querySelector('#roomPanel > details:nth-child(2) > summary')),
            lastStep: visible(document.querySelector('#roomGuide > ol > li:last-child > :last-child')), pageScroll: window.scrollY };
 })js";
 const std::string RoomChecks::PANEL_PLACE                        = R"js(() => {
@@ -182,10 +182,15 @@ const std::string RoomChecks::ASK_THE_PACK_FILES                 = R"js(() => ne
   WORKER_MESSAGES.packFiles = message => resolve(message.files);
   workers[0].postMessage({ kind: 'packFiles' });
 }))js";
-const std::string RoomChecks::MOUSE_HELP                         = R"js(() => {
+const std::string RoomChecks::GENERAL_HELP                       = R"js(() => {
+  const part = document.querySelector('#roomPanel > details:last-child');
+  const read = () => Array.from(part.querySelectorAll('#roomUsingInterim > details')).filter(section => section.checkVisibility()).map(section => section.querySelector('summary').textContent);
   document.getElementById('roomPanel').hidden = false;
-  return Array.from(document.querySelectorAll('#roomMouse p, #roomMouse li')).filter(line => line.checkVisibility()).map(line => line.textContent);
+  const folded = !part.open;
+  part.open    = true;
+  return { title: part.querySelector('summary').textContent, folded, sections: read(), drawing: part.querySelector('svg').checkVisibility(), helpOpen: document.querySelector('#roomPanel > details:nth-child(2)').open, text: part.textContent };
 })js";
+const std::string RoomChecks::GENERAL_HELP_IS_SHOWN              = "() => document.querySelector('#roomUsingInterim svg') !== null";
 const std::string RoomChecks::BROWSER_EVENTS_ON_THE_SCREEN       = R"js(() => {
   const sent      = [];
   const clipboard = new DataTransfer();
@@ -273,7 +278,7 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageTakesAClickBeforeTheRuntimeIsReady(report); });
   checks.add([this](Report& report) { testRoomPageShowsItsAltosWhileItFetchesTheirPROMs(report); });
   checks.add([this](Report& report) { testRoomPageForgetsThePackFilesOnceItsAltosHoldThem(report); });
-  checks.add([this](Report& report) { testRoomPageSaysHowTheMouseWorks(report); });
+  checks.add([this](Report& report) { testRoomPanelHasTheGeneralHelp(report); });
   checks.add([this](Report& report) { testRoomPageTakesFromTheBrowserOnlyWhatAnAltoTakes(report); });
   checks.add([this](Report& report) { testRoomPageSaysWhichScriptMakesThePackItCannotFetch(report); });
   checks.add([this](Report& report) { testRoomPageSaysWhatIsWrongWithTheRoom(report); });
@@ -552,16 +557,19 @@ void RoomChecks::testRoomPageForgetsThePackFilesOnceItsAltosHoldThem(Report& rep
   room.checkNoPageErrors(report);
 }
 
-void RoomChecks::testRoomPageSaysHowTheMouseWorks(Report& report) const {
+void RoomChecks::testRoomPanelHasTheGeneralHelp(Report& report) const {
   const Room desktop(_tests, "");
-  const JSON pointer = desktop.page().evaluate(MOUSE_HELP);
-  report.check("room: the help says how the mouse of the computer is the Alto's: what captures and releases it, and which button is RED, YELLOW and BLUE",
-               pointer.stringify() == R"json(["Click the screen to capture the mouse; Esc releases it.","Left button: RED","Middle button or Option+click (Alt+click): YELLOW","Right button or two-finger click: BLUE"])json", pointer.stringify());
+  desktop.page().waitedForFunction(GENERAL_HELP_IS_SHOWN, JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON shown = desktop.page().evaluate(GENERAL_HELP);
+  report.check("room: the last part of the panel, folded until the user opens it, is the general help, with the drawing of the Alto's keyboard and only what is for the web",
+               shown["title"] == JSON("Using Interim") && shown["folded"] == JSON(true) && shown["drawing"] == JSON(true) &&
+               shown["sections"] == JSON::array({ "Start", "Keyboard", "Mouse", "Touch screen", "Keyset", "Several Altos", "Keep your work" }), shown.stringify());
+  report.check("room: opening the general help folds the help of the room, which leaves it its space", shown["helpOpen"] == JSON(false), shown.stringify());
+  report.check("room: the general help says what captures and releases the mouse, and how a finger moves it",
+               shown["text"].asString().find("the Alto takes the mouse. Esc gives it back") != std::string::npos && shown["text"].asString().find("Drag a finger anywhere on the screen to move the cursor") != std::string::npos, shown.stringify());
+  desktop.checkNoPageErrors(report);
   const Room phone(_tests, "", {}, {}, Device::IPHONE_15_PORTRAIT);
   const JSON opening = phone.page().evaluate("() => ({ status: document.getElementById('roomStatus').textContent, panel: document.getElementById('roomOpen').checkVisibility() })");
-  const JSON finger = phone.page().evaluate(MOUSE_HELP);
-  report.check("room: on a touch screen the help says how a finger is the mouse, and nothing of a mouse to capture",
-               finger.stringify() == R"json(["Drag a finger on the screen, anywhere, to move the cursor, as on a trackpad.","Tap: RED","Buttons RED, YELLOW and BLUE: hold one while another finger drags, to select or to choose in a menu"])json", finger.stringify());
   const auto fetched = phone.page().requests();
   report.check("room: the page with no room or run says to choose one in the Lobby or to open one from the computer in Info, which is open also on a phone, and fetches no PROM nor pack",
                opening.stringify() == R"json({"status":"No room: choose one in the Lobby, or open one from your computer in Info.","panel":true})json" && std::none_of(fetched.begin(), fetched.end(), [](const std::string& request) { return request.find("restricted/") != std::string::npos; }), opening.stringify());
@@ -974,8 +982,8 @@ void RoomChecks::testRoomPageShowsTheHelpOfTheRoom(Report& report) const {
   const Room room(_tests, Room::TWO_STATIONS_ROOM);
   room.statusOnceSettled();
   const JSON shown = room.page().evaluate(SHOWN_ROOM_PANEL);
-  report.check("room: the panel has two parts, Info with the name and the description of the room, and Help",
-               shown["shown"] == JSON(true) && shown["parts"] == JSON::array({ "Info", "Help" }) && shown["name"] == given["name"] && shown["description"] == JSON(withoutBackquotes(given["description"].asString())), shown.stringify());
+  report.check("room: the panel has three parts, Info with the name and the description of the room, Help and Using Interim",
+               shown["shown"] == JSON(true) && shown["parts"] == JSON::array({ "Info", "Help", "Using Interim" }) && shown["name"] == given["name"] && shown["description"] == JSON(withoutBackquotes(given["description"].asString())), shown.stringify());
   report.check("room: the panel shows the steps of help/rooms/two-stations.html, each with the Alto it is for",
                shown["steps"].size() == 6 && shown["steps"][0] == JSON("Delete the local copy") && shown["machines"] == JSON::array({ labels[0], labels[1], labels[0], labels[0], labels[0], labels[0] }), shown.stringify());
   report.check("room: the panel offers a button for each command to type, enabled once the room runs",

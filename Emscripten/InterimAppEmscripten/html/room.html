@@ -25,8 +25,6 @@
       #roomPanel { position: absolute; z-index: 4; top: 0; right: 0; bottom: 0; }
       #roomPanel[hidden] { display: none; }
       #roomSnapshot { border-bottom: 1px solid var(--border); background: var(--surface-high); }
-      #roomMouse { border-top: 1px solid var(--border); }
-      #roomMouse .finger { display: none; }
       #roomDesk .mouseButtons { margin: 0 8px 8px; }
       #roomScreens { position: relative; flex: 1; min-width: 0; min-height: 0; outline: none; touch-action: none; }
       #roomScreens canvas { position: absolute; display: block; image-rendering: pixelated; cursor: none; background: #fff; box-shadow: 0 0 0 1px var(--thumbnail-border); }
@@ -140,10 +138,6 @@
         .altoCard .close { top: 0; right: 0; width: 44px; min-height: 44px; }
         .altoCard h2 { margin-right: 36px; }
       }
-      @media (pointer: coarse) {
-        #roomMouse .pointer { display: none; }
-        #roomMouse .finger { display: block; }
-      }
       @media (max-width: 700px) {
         .masthead .brand { display: none; }
       }
@@ -189,30 +183,17 @@
             <input type="file" id="roomFile" accept=".json" hidden>
           </div>
         </details>
-        <details open>
+        <details name="help" open>
           <summary>Help</summary>
           <div id="roomSnapshot" class="helpPanelPart helpText" hidden>
             <h3 id="roomSnapshotLabel"></h3>
             <p id="roomSnapshotHelp"></p>
           </div>
           <div id="roomGuide" class="helpPanelPart helpText"></div>
-          <div id="roomMouse" class="helpPanelPart helpText">
-            <div class="pointer">
-              <p>Click the screen to capture the mouse; Esc releases it.</p>
-              <ul>
-                <li>Left button: RED</li>
-                <li>Middle button or Option+click (Alt+click): YELLOW</li>
-                <li>Right button or two-finger click: BLUE</li>
-              </ul>
-            </div>
-            <div class="finger">
-              <p>Drag a finger on the screen, anywhere, to move the cursor, as on a trackpad.</p>
-              <ul>
-                <li>Tap: RED</li>
-                <li>Buttons RED, YELLOW and BLUE: hold one while another finger drags, to select or to choose in a menu</li>
-              </ul>
-            </div>
-          </div>
+        </details>
+        <details name="help">
+          <summary>Using Interim</summary>
+          <div id="roomUsingInterim" class="helpPanelPart helpText"></div>
         </details>
       </aside>
     </div>
@@ -1019,6 +1000,7 @@
         onRuntimeInitialized: function() {
           window.interimReady = true;
           runtime.started();
+          HelpPanel(document.getElementById("roomUsingInterim"), typeOn).showUsingInterim();
         },
         onAltoSpeed: function(machine, text, belowRealTime) {
           cards[machine].showSpeed(text, belowRealTime);

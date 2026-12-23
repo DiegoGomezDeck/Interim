@@ -116,6 +116,16 @@ const std::string LauncherChecks::CREDITS_AND_HEADER_LINKS = R"js(() => ({
   overflows:   document.documentElement.scrollWidth > innerWidth,
   linkHeights: Array.from(document.querySelectorAll('.masthead .button')).map(link => link.offsetHeight)
 }))js";
+const std::string LauncherChecks::HELP_IS_SHOWN = "() => document.querySelector('#lobbyUsingInterim svg') !== null";
+const std::string LauncherChecks::HELP_PANEL = R"js(() => {
+  const demo = document.querySelector('#lobbyUsingInterim a.demo');
+  return {
+    shown:    document.getElementById('lobbyHelp').checkVisibility(),
+    expanded: document.getElementById('openHelp').getAttribute('aria-expanded'),
+    drawing:  document.querySelector('#lobbyUsingInterim svg').checkVisibility(),
+    demo:     { href: demo.getAttribute('href'), target: demo.target }
+  };
+})js";
 const std::string LauncherChecks::ICON_LINKS_OF = R"js(() => Array.from(document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]'))
   .map(link => ({ rel: link.rel, sizes: link.getAttribute('sizes'), href: link.getAttribute('href'), url: link.href })))js";
 const std::string LauncherChecks::DESKTOP_CORNER_PIXELS = R"js(async ([base64, ratio]) => {
@@ -200,6 +210,7 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testAltoPageGoesToTheRunInTheRoomPage(report); });
   checks.add([this](Report& report) { testLauncherShowsTheCredits(report); });
   checks.add([this](Report& report) { testLauncherShowsTheCreditsOnAPhone(report); });
+  checks.add([this](Report& report) { testLauncherShowsTheGeneralHelp(report); });
   checks.add([this](Report& report) { testAppLinksToTheLauncher(report); });
   checks.add([this](Report& report) { testEveryPageLinksTheInterimIcons(report); });
   checks.add([this](Report& report) { testLauncherShowsTheSmalltalkDesktopDither(report); });
@@ -727,6 +738,22 @@ void LauncherChecks::testLauncherShowsTheCreditsOnAPhone(Report& report) const {
   const std::vector<JSON>& heights = shown["linkHeights"].items();
   report.check("app: on a phone-wide window the credits and the links of the header, each on one line, fit with no sideways scrolling",
                shown["credits"].asNumber() > 0 && !shown["overflows"].asBoolean() && std::all_of(heights.begin(), heights.end(), [](const JSON& height) { return height == JSON(Device::TAP_TARGET_PIXELS); }), shown.stringify());
+  checkNoPageErrors(report, page->errors());
+}
+
+void LauncherChecks::testLauncherShowsTheGeneralHelp(Report& report) const {
+  const auto page = openLauncherWithARun();
+  page->waitedForFunction(HELP_IS_SHOWN, JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON before = page->evaluate(HELP_PANEL);
+  page->click("#openHelp");
+  const JSON opened = page->evaluate(HELP_PANEL);
+  page->click("#openHelp");
+  const JSON closed = page->evaluate(HELP_PANEL);
+  const JSON shown  = JSON::object({ { "before", before }, { "opened", opened }, { "closed", closed } });
+  report.check("app: Help, in the header of the launcher, shows the general help with the drawing of the Alto's keyboard, and hides it again",
+               before["shown"] == JSON(false) && before["expanded"] == JSON("false") && opened["shown"] == JSON(true) && opened["expanded"] == JSON("true") && opened["drawing"] == JSON(true) && closed["shown"] == JSON(false), shown.stringify());
+  report.check("app: the general help opens the keyboard demo in a tab of its own, so a room keeps running",
+               opened["demo"] == JSON::object({ { "href", "room.html?room=runs/keytest.json" }, { "target", "_blank" } }), shown.stringify());
   checkNoPageErrors(report, page->errors());
 }
 

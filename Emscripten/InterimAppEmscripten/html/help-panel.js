@@ -1,8 +1,9 @@
 function HelpPanel(element, typeOnTheAlto) {
-  var HELP_FOLDER = "help/";
-  var SHARED      = "shared/";
-  var DEMO_FILE   = /^(rooms|runs)\/([^\/]+)\.json$/;
-  var running     = false;
+  var HELP_FOLDER   = "help/";
+  var SHARED        = "shared/";
+  var USING_INTERIM = "using-interim";
+  var DEMO_FILE     = /^(rooms|runs)\/([^\/]+)\.json$/;
+  var running       = false;
 
   function fetchHelp(name) {
     return fetch(HELP_FOLDER + name + ".html").then(function(response) {
@@ -40,6 +41,10 @@ function HelpPanel(element, typeOnTheAlto) {
     return demo === null ? Promise.resolve() : fetchHelp(demo[1] + "/" + demo[2]).then(function(fragment) { return showSteps(fragment, labels); }).catch(function() {});
   }
 
+  function showUsingInterim() {
+    return fetchHelp(USING_INTERIM).then(function(fragment) { return showSteps(fragment, []); }).catch(function() {});
+  }
+
   function enable(isRunning) {
     running = isRunning;
     enableButtons();
@@ -51,5 +56,5 @@ function HelpPanel(element, typeOnTheAlto) {
       typeOnTheAlto(Number(button.dataset.machine), button.dataset.typed);
     }
   });
-  return { show: show, enable: enable };
+  return { show: show, showUsingInterim: showUsingInterim, enable: enable };
 }

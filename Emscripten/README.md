@@ -149,13 +149,13 @@ with the pointer locked does the Alto cursor follow it to every edge of the scre
 
 The left, middle and right buttons are the Alto's RED, YELLOW and BLUE. An Option+click (Alt+click outside a Mac) of
 the left button is YELLOW, so a trackpad or a one- or two-button mouse gives all three: the button stays YELLOW until
-the click's release, even when Option is let go first. The Mouse panel beside the screen says so for every run.
+the click's release, even when Option is let go first. Using Interim, the last part of the panel of a room, says so.
 
 On a touch screen the Alto screen is a trackpad (`Trackpad`, in `cpp/InterimHost`): a finger dragged anywhere on it
 moves the cursor from where it is, as far over the screen as the finger goes, and a tap clicks RED where the cursor is.
 A tap while RED is held already clicks nothing, so RED stays down until its button is let go.
-The page neither scrolls nor makes mouse events of those touches, so a tap does not lock the pointer; the end of the
-help (`#roomMouse`) tells a touch screen this instead of the buttons of a mouse. In a room only the focused Alto takes the finger, through its Web
+The page neither scrolls nor makes mouse events of those touches, so a tap does not lock the pointer; Using
+Interim tells it under Touch screen. In a room only the focused Alto takes the finger, through its Web
 Worker: a tap on an Alto of the overview, or on a thumbnail, focuses it and does not click on it.
 
 A touch screen, `(hover: none) and (pointer: coarse)`, also shows the buttons RED, YELLOW and BLUE
@@ -354,6 +354,13 @@ Back in the browser asks nothing. The lobby reads `runs/index.json`, the run fil
 `tools/list-runs.sh` from `resources/runs/*.json`: a new run file shows up at the next build, with any server,
 and the runs and rooms that no longer exist leave the built page.
 
+### General help
+
+Help in the lobby's header (`#openHelp`) shows and hides a panel (`#lobbyHelp`) with `help/using-interim.html`, the general
+help of the apps: the drawing of the Alto's keyboard with the key of today for each one, the mouse, the touch screen, the keyset, the rooms and how to keep the work.
+A room has it in its panel. Its link to the keyboard demo opens the run `keytest` in a tab of its own, so a room keeps
+running. `interim.css` hides what is only for the iOS app (`.onlyIOS`).
+
 ### Credits
 
 Credits in the lobby's header (`#openCredits`) goes to the section under the runs (`#credits`) that lists who wrote,
@@ -505,11 +512,11 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
 - On a phone every control of the page and the card is at least 44 px tall, and the masthead is one line with the name of the room.
 - The Altos move to their new places in 0.3 s when the focus or the stop changes, at once when the window changes its size or the browser asks for reduced motion.
 - Each Alto's halt stops only that Alto, and the page keeps the halts in `window.interimHalts`.
-- The panel at the right (`#roomPanel`) has two parts that fold, each with its own scroll: Info, the room's name,
-  description and background credit, and Help (`html/help-panel.js`), the text of `help/rooms/<file>.html`, or of
+- The panel at the right (`#roomPanel`) has three parts that fold, each with its own scroll: Info, the room's name,
+  description and background credit, Help (`html/help-panel.js`), the text of `help/rooms/<file>.html`, or of
   `help/runs/<file>.html` for a run. Each step names the Alto it is for, and its buttons, enabled once every Worker has
   started, focus that Alto, type the command on it and give it the keyboard. A room or run without a text there shows the
-  `help` of its JSON. Help ends with how the mouse, or a finger on a touch screen, is the Alto's. In a window at least 1100 pixels wide and wider than tall the panel stays open beside the room; in a
+  `help` of its JSON. The last part, Using Interim, is the general help (below), folded until the user opens it, which folds Help. In a window at least 1100 pixels wide and wider than tall the panel stays open beside the room; in a
   smaller one it is closed, but with no room to start, and the button Help opens it over the room, translucent.
 - The focused screen has no border; every other screen has a thin gray one.
 - The page shows behind the Altos the room's `backgroundColor`, `backgroundImage` and `backgroundFit`, keys a room file

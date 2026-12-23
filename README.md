@@ -83,6 +83,9 @@ The help of each run and room says step by step what to do, what to see after ea
 (the texts are in [resources/help](resources/help/README.md)). In `room.html` it stays open at the right of the room, or
 the button Help opens it, and its buttons type each command on the Alto of the step.
 
+Using Interim is the help of the page and the app themselves: which key of today is each key of the Alto, in a drawing, and how the mouse, the fingers and
+the keyset work. Help in the Lobby shows it, and so does the last part of the panel of a room, folded, on the web and on the iPad and iPhone.
+
 - What Steve Jobs saw of Smalltalk at PARC in 1979, as Dan Ingalls tells it in The Evolution of Smalltalk (2020), in
   Smalltalk-76: the run `xmsmall` inverts a rectangle, outlines the text selections and scrolls by the pixel, the
   last two by changing the running system; the run `st76` has the scrolling too.
