@@ -18,17 +18,17 @@ RightPanelLayout RightPanelLayout::withOverviewButton(const PageRect& area) {
 }
 
 PageRect RightPanelLayout::buttonFrame(int button) const {
-  return PageRect(_area.minX() + SPACING, _area.minY() + SPACING + button * (RUNS_HEIGHT + SPACING), _area.width() - 2 * SPACING, RUNS_HEIGHT);
+  return PageRect(_area.minX() + SPACING, _area.minY() + SPACING + button * (BUTTON_HEIGHT + SPACING), _area.width() - 2 * SPACING, BUTTON_HEIGHT);
 }
 
-PageRect RightPanelLayout::runsButtonFrame() const {
+PageRect RightPanelLayout::lobbyButtonFrame() const {
   const PageRect strip = buttonFrame(0);
   return PageRect(strip.minX(), strip.minY(), (strip.width() - SPACING) / 2, strip.height());
 }
 
 PageRect RightPanelLayout::saveButtonFrame() const {
-  const PageRect runs = runsButtonFrame();
-  return PageRect(runs.minX() + runs.width() + SPACING, runs.minY(), runs.width(), runs.height());
+  const PageRect lobby = lobbyButtonFrame();
+  return PageRect(lobby.minX() + lobby.width() + SPACING, lobby.minY(), lobby.width(), lobby.height());
 }
 
 PageRect RightPanelLayout::overviewButtonFrame() const {
@@ -36,7 +36,7 @@ PageRect RightPanelLayout::overviewButtonFrame() const {
 }
 
 PageRect RightPanelLayout::infoFrame() const {
-  const double top = SPACING + _buttons * (RUNS_HEIGHT + SPACING);
+  const double top = SPACING + _buttons * (BUTTON_HEIGHT + SPACING);
   return PageRect(_area.minX() + SPACING, _area.minY() + top, _area.width() - 2 * SPACING, _area.height() - top - SPACING);
 }
 

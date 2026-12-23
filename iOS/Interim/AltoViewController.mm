@@ -55,7 +55,7 @@ static NSString* stringOf(const std::string& text) {
     _keyboard     = [[KeyboardPanelView alloc] initWithKeyListener:input mouseButtonListener:input];
     _keyset       = [[KeysetView alloc] initWithListener:input];
     _clipboard    = [[PasteboardTextSource alloc] init];
-    [_rightPanel.runsButton addTarget:self action:@selector(askToGoBackToRuns) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [_rightPanel.lobbyButton addTarget:self action:@selector(askToGoBackToLobby) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.saveButton addTarget:self action:@selector(askToSave) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_keyboard.pasteButton addTarget:self action:@selector(pasteFromClipboard) forControlEvents:UIControlEventPrimaryActionTriggered];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(releaseTheInput) name:UIApplicationWillResignActiveNotification object:nil];
@@ -270,11 +270,11 @@ static NSString* stringOf(const std::string& text) {
   }
 }
 
-- (void)askToGoBackToRuns {
+- (void)askToGoBackToLobby {
   UIAlertController*         alert    = [UIAlertController alertControllerWithTitle:@"Back to the lobby?" message:SWITCHING_OFF preferredStyle:UIAlertControllerStyleAlert];
   __weak AltoViewController* weakSelf = self;
   [alert addAction:[UIAlertAction actionWithTitle:@"Back to the lobby" style:UIAlertActionStyleDestructive handler:^(UIAlertAction* action) {
-    [weakSelf.delegate altoViewControllerDidAskForRuns:weakSelf];
+    [weakSelf.delegate altoViewControllerDidAskForLobby:weakSelf];
   }]];
   [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
   [self presentViewController:alert animated:YES completion:nil];

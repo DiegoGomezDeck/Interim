@@ -6,31 +6,31 @@
 
 static const PageRect AREA(0, 0, 176, 1000);
 
-TEST_CASE("RightPanelLayout puts the Runs and Save buttons side by side in a strip across the top of the area") {
-  CHECK(RightPanelLayout(AREA).runsButtonFrame() == PageRect(8, 8, 76, 44));
+TEST_CASE("RightPanelLayout puts the Lobby and Save buttons side by side in a strip across the top of the area") {
+  CHECK(RightPanelLayout(AREA).lobbyButtonFrame() == PageRect(8, 8, 76, 44));
   CHECK(RightPanelLayout(AREA).saveButtonFrame() == PageRect(92, 8, 76, 44));
 }
 
-TEST_CASE("RightPanelLayout gives the info of the run the room under the Runs button down to the bottom of the area, within the margin of the Runs button") {
+TEST_CASE("RightPanelLayout gives the info of the run the room under the Lobby button down to the bottom of the area, within the margin of the Lobby button") {
   CHECK(RightPanelLayout(AREA).infoFrame() == PageRect(8, 60, 160, 932));
 }
 
 TEST_CASE("RightPanelLayout places all in an area anywhere on the page") {
   const RightPanelLayout layout(PageRect(20, 30, 176, 1000));
-  CHECK(layout.runsButtonFrame() == PageRect(28, 38, 76, 44));
+  CHECK(layout.lobbyButtonFrame() == PageRect(28, 38, 76, 44));
   CHECK(layout.saveButtonFrame() == PageRect(112, 38, 76, 44));
   CHECK(layout.infoFrame() == PageRect(28, 90, 160, 932));
 }
 
-TEST_CASE("RightPanelLayout gives the printer of a run that prints on the Dover a strip of 200 points across the bottom of the area, and the info the room between the Runs button and it, within the same margins") {
+TEST_CASE("RightPanelLayout gives the printer of a run that prints on the Dover a strip of 200 points across the bottom of the area, and the info the room between the Lobby button and it, within the same margins") {
   const RightPanelLayout layout(PageRect(20, 30, 176, 1000));
   CHECK(layout.printerFrame() == PageRect(28, 822, 160, 200));
   CHECK(layout.infoFrameAbovePrinter() == PageRect(28, 90, 160, 724));
 }
 
-TEST_CASE("RightPanelLayout of a room's Alto puts the Overview button under the Runs button, and the info of the run under both") {
+TEST_CASE("RightPanelLayout of a room's Alto puts the Overview button under the Lobby button, and the info of the run under both") {
   const RightPanelLayout layout = RightPanelLayout::withOverviewButton(AREA);
-  CHECK(layout.runsButtonFrame() == PageRect(8, 8, 76, 44));
+  CHECK(layout.lobbyButtonFrame() == PageRect(8, 8, 76, 44));
   CHECK(layout.overviewButtonFrame() == PageRect(8, 60, 160, 44));
   CHECK(layout.infoFrame() == PageRect(8, 112, 160, 880));
 }

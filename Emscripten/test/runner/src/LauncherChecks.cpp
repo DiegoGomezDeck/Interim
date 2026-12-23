@@ -760,10 +760,10 @@ void LauncherChecks::testAltoPageGoesToTheRunInTheRoomPage(Report& report) const
 
 void LauncherChecks::testAppLinksToTheLauncher(Report& report) const {
   const App  app(_tests, "", App::withoutPROMs());
-  const JSON link = app.page().evaluate("() => { const runs = document.getElementById('roomRuns'); return runs === null ? null : { href: runs.getAttribute('href'), text: runs.textContent }; }");
+  const JSON link = app.page().evaluate("() => { const lobby = document.getElementById('roomLobby'); return lobby === null ? null : { href: lobby.getAttribute('href'), text: lobby.textContent }; }");
   report.check("app: links to the lobby, the root page of the site", !link.isNull() && link["href"] == JSON("./") && link["text"] == JSON("Lobby"), link.stringify());
   if (!link.isNull()) {
-    app.page().click("#roomRuns");
+    app.page().click("#roomLobby");
     app.page().waitedForFunction("() => location.pathname === '/app/'", JSON(), App::STATUS_TIMEOUT_MILLIS);
     app.page().waitForLoad();
   }

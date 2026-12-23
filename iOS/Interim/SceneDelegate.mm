@@ -198,7 +198,7 @@ static NSString* const SNAPSHOT_FOLDER        = @"Snapshots";
   [_alto typeText:text];
 }
 
-- (void)altoViewControllerDidAskForRuns:(AltoViewController*)controller {
+- (void)altoViewControllerDidAskForLobby:(AltoViewController*)controller {
   [_displayLink invalidate];
   _displayLink  = nil;
   _interim->switchOff();

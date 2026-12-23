@@ -26,9 +26,9 @@ static const CGFloat PLACE_ACCURACY = 0.01;
 }
 
 - (void)testShowsTheRunsAndSaveButtonsSideBySideInAStripAcrossTheTop {
-  XCTAssertEqualObjects([_view.runsButton titleForState:UIControlStateNormal], @"Lobby");
-  XCTAssertTrue([_view.subviews containsObject:_view.runsButton]);
-  XCTAssertTrue(CGRectEqualToRect(_view.runsButton.frame, CGRectMake(8, 8, 76, 44)), @"%@", NSStringFromCGRect(_view.runsButton.frame));
+  XCTAssertEqualObjects([_view.lobbyButton titleForState:UIControlStateNormal], @"Lobby");
+  XCTAssertTrue([_view.subviews containsObject:_view.lobbyButton]);
+  XCTAssertTrue(CGRectEqualToRect(_view.lobbyButton.frame, CGRectMake(8, 8, 76, 44)), @"%@", NSStringFromCGRect(_view.lobbyButton.frame));
   XCTAssertEqualObjects([_view.saveButton titleForState:UIControlStateNormal], @"Save");
   XCTAssertEqualObjects(_view.saveButton.accessibilityLabel, @"Save a snapshot");
   XCTAssertTrue([_view.subviews containsObject:_view.saveButton]);
@@ -39,7 +39,7 @@ static const CGFloat PLACE_ACCURACY = 0.01;
   XCTAssertNil([self mouseButtons]);
 }
 
-- (void)testShowsTheInfoOfTheRunUnderTheRunsButtonDownToTheBottom {
+- (void)testShowsTheInfoOfTheRunUnderTheLobbyButtonDownToTheBottom {
   XCTAssertEqual(_infoView.superview, _view);
   XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 60, 160, 932)), @"%@", NSStringFromCGRect(_infoView.frame));
 }
@@ -71,7 +71,7 @@ static const CGFloat PLACE_ACCURACY = 0.01;
   XCTAssertTrue(_view.overviewButton.hidden);
 }
 
-- (void)testOffersTheOverviewButtonOfARoomUnderTheRunsButtonAndTheInfoUnderBoth {
+- (void)testOffersTheOverviewButtonOfARoomUnderTheLobbyButtonAndTheInfoUnderBoth {
   [_view offerOverview];
   [_view layoutIfNeeded];
   XCTAssertFalse(_view.overviewButton.hidden);

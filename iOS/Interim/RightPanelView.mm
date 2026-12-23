@@ -25,17 +25,17 @@
   if (self) {
     _infoView                 = infoView;
     _infoView.backgroundColor = UIColor.clearColor;
-    _runsButton               = [UIButton buttonWithType:UIButtonTypeSystem];
+    _lobbyButton              = [UIButton buttonWithType:UIButtonTypeSystem];
     _saveButton               = [UIButton buttonWithType:UIButtonTypeSystem];
     _overviewButton           = [UIButton buttonWithType:UIButtonTypeSystem];
     _overviewButton.hidden    = YES;
     _infoTitle                = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldInfo) of:self];
     _helpTitle                = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldHelp) of:self];
-    [_runsButton setTitle:@"Lobby" forState:UIControlStateNormal];
+    [_lobbyButton setTitle:@"Lobby" forState:UIControlStateNormal];
     [_saveButton setTitle:@"Save" forState:UIControlStateNormal];
     _saveButton.accessibilityLabel = @"Save a snapshot";
     [_overviewButton setTitle:@"Overview" forState:UIControlStateNormal];
-    [self addSubview:_runsButton];
+    [self addSubview:_lobbyButton];
     [self addSubview:_saveButton];
     [self addSubview:_overviewButton];
     [self addSubview:_infoTitle];
@@ -100,7 +100,7 @@
   [super layoutSubviews];
   const PageRect         area   = PageGeometry::rectOf(self.bounds);
   const RightPanelLayout layout = _overviewButton.hidden ? RightPanelLayout(area) : RightPanelLayout::withOverviewButton(area);
-  _runsButton.frame     = PageGeometry::cgRectOf(layout.runsButtonFrame());
+  _lobbyButton.frame    = PageGeometry::cgRectOf(layout.lobbyButtonFrame());
   _saveButton.frame     = PageGeometry::cgRectOf(layout.saveButtonFrame());
   _overviewButton.frame = PageGeometry::cgRectOf(layout.overviewButtonFrame());
   if (_printTrayView == nil) {

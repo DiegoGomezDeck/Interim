@@ -21,7 +21,7 @@ class RunCommand;
 
 @protocol AltoViewControllerDelegate <NSObject>
 
-- (void)altoViewControllerDidAskForRuns:(AltoViewController*)controller;
+- (void)altoViewControllerDidAskForLobby:(AltoViewController*)controller;
 
 - (void)altoViewControllerDidAskToSave:(AltoViewController*)controller;
 

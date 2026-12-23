@@ -80,14 +80,14 @@ static std::string folderWithTheBackgroundImage() {
 
 @end
 
-@interface RunsRequestCounter : NSObject <AltoViewControllerDelegate>
+@interface LobbyRequestCounter : NSObject <AltoViewControllerDelegate>
 @property(nonatomic) int requests;
 @property(nonatomic) int saves;
 @end
 
-@implementation RunsRequestCounter
+@implementation LobbyRequestCounter
 
-- (void)altoViewControllerDidAskForRuns:(AltoViewController*)controller {
+- (void)altoViewControllerDidAskForLobby:(AltoViewController*)controller {
   self.requests++;
 }
 
@@ -111,7 +111,7 @@ static std::string folderWithTheBackgroundImage() {
   AltoViewController*               _controller;
   NSSet<UIPress*>*                  _pressesOfA;
   PresentationRecorder*             _recorder;
-  RunsRequestCounter*               _runsRequests;
+  LobbyRequestCounter*              _lobbyRequests;
   FocusableMachineSpy               _firstMachine;
   FocusableMachineSpy               _secondMachine;
   AudioSinkSpy                      _speaker;
@@ -259,7 +259,7 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertTrue(CGRectEqualToRect(_screenView.frame, IPAD_11_PRO_PAGE), @"%@", NSStringFromCGRect(_screenView.frame));
 }
 
-- (void)testShowsTheRunsButtonInThePanelOfTheRightEdge {
+- (void)testShowsTheLobbyButtonInThePanelOfTheRightEdge {
   [self layOutThePage];
   XCTAssertNotNil([self rightPanelOf:_controller]);
 }
@@ -426,8 +426,8 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertEqual((NSUInteger) _controller.preferredScreenEdgesDeferringSystemGestures, (NSUInteger) (UIRectEdgeBottom | UIRectEdgeLeft | UIRectEdgeRight));
 }
 
-- (void)testTappingRunsAsksBeforeSwitchingTheAltoOff {
-  UIAlertController* alert = [self tapRuns];
+- (void)testTappingLobbyAsksBeforeSwitchingTheAltoOff {
+  UIAlertController* alert = [self tapLobby];
   XCTAssertTrue([alert isKindOfClass:UIAlertController.class]);
   XCTAssertEqual(alert.preferredStyle, UIAlertControllerStyleAlert);
   XCTAssertEqualObjects(alert.title, @"Back to the lobby?");
@@ -436,20 +436,20 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertEqual(alert.actions[1].style, UIAlertActionStyleCancel);
 }
 
-- (void)testConfirmingTellsTheDelegateToGoBackToTheRuns {
-  [self choose:@"Back to the lobby" in:[self tapRuns]];
-  XCTAssertEqual(_runsRequests.requests, 1);
+- (void)testConfirmingTellsTheDelegateToGoBackToTheLobby {
+  [self choose:@"Back to the lobby" in:[self tapLobby]];
+  XCTAssertEqual(_lobbyRequests.requests, 1);
 }
 
 - (void)testCancellingKeepsTheAltoRunning {
-  [self choose:@"Cancel" in:[self tapRuns]];
-  XCTAssertEqual(_runsRequests.requests, 0);
+  [self choose:@"Cancel" in:[self tapLobby]];
+  XCTAssertEqual(_lobbyRequests.requests, 0);
 }
 
 - (void)testTheSaveButtonAsksTheDelegateToSaveAtOnce {
   [self showTheRecorder];
   [[self rightPanelOf:_recorder].saveButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-  XCTAssertEqual(_runsRequests.saves, 1);
+  XCTAssertEqual(_lobbyRequests.saves, 1);
   XCTAssertNil(_recorder.presented);
 }
 
@@ -562,15 +562,15 @@ static std::string folderWithTheBackgroundImage() {
 
 - (void)showTheRecorder {
   _recorder            = [[PresentationRecorder alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input];
-  _runsRequests        = [[RunsRequestCounter alloc] init];
-  _recorder.delegate   = _runsRequests;
+  _lobbyRequests       = [[LobbyRequestCounter alloc] init];
+  _recorder.delegate   = _lobbyRequests;
   _recorder.view.frame = IPAD_11_PRO_PAGE;
   [_recorder.view layoutIfNeeded];
 }
 
-- (UIAlertController*)tapRuns {
+- (UIAlertController*)tapLobby {
   [self showTheRecorder];
-  [[self rightPanelOf:_recorder].runsButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [[self rightPanelOf:_recorder].lobbyButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
   return (UIAlertController*) _recorder.presented;
 }
 

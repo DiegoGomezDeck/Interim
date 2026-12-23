@@ -34,7 +34,7 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
 
 - (void)tearDown {
   if ([[self shownController] isKindOfClass:AltoViewController.class]) {
-    [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskForRuns:[self alto]];
+    [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskForLobby:[self alto]];
   }
 }
 
@@ -111,7 +111,7 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
 
 - (void)testShowsTheListAgainWhenTheUserAsksForTheRuns {
   [self openTheRun:XMSMALL];
-  [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskForRuns:[self alto]];
+  [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskForLobby:[self alto]];
   UINavigationController* navigation = (UINavigationController*) [self shownController];
   XCTAssertTrue([navigation isKindOfClass:UINavigationController.class]);
   XCTAssertTrue([navigation.topViewController isKindOfClass:RunListViewController.class]);
@@ -142,7 +142,7 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskToSave:[self alto]];
   [(id<SaveSnapshotAlertListener>) _scene.delegate saveSnapshotAlert:nil didChoose:SAVED_HERE];
   [[self alto] dismissViewControllerAnimated:NO completion:nil];
-  [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskForRuns:[self alto]];
+  [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskForLobby:[self alto]];
   [self openTheRun:XMSMALL];
   StartChoiceViewController* choice = (StartChoiceViewController*) ((UINavigationController*) [self shownController]).topViewController;
   XCTAssertTrue([choice isKindOfClass:StartChoiceViewController.class]);

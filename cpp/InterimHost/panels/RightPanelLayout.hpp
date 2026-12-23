@@ -7,7 +7,7 @@
 class RightPanelLayout {
 private:
   static constexpr double SPACING        = 8;
-  static constexpr double RUNS_HEIGHT    = 44;
+  static constexpr double BUTTON_HEIGHT  = 44;
   static constexpr double PRINTER_HEIGHT = 200;
 
   const PageRect _area;
@@ -22,7 +22,7 @@ public:
 
   static RightPanelLayout withOverviewButton(const PageRect& area);
 
-  PageRect runsButtonFrame() const;
+  PageRect lobbyButtonFrame() const;
 
   PageRect saveButtonFrame() const;
 
