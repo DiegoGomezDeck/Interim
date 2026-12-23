@@ -1,0 +1,39 @@
+{
+  "name": "Go for two (network-go)",
+  "description": "Two Alto IIs with the games disk on the room's Ethernet cable, stations 101 and 102, play Go on a small board of nine by nine lines: each stone shows on both, and the program takes the captured ones",
+  "help": "Stations 101 and 102 play Go over the room's cable. Click or tap an Alto to work on it. On both type `Go9` and Return. On 101 click `Connect` and type `102#` and Return; on 102 press Return to accept. Then on 101 click `NewGame` and `0`, no stones of advantage: 101 has the black stones and plays first. RED (left) on a crossing of the board puts a stone there.",
+  "screenshot": "screenshots/network-go.png",
+  "topics": ["games", "network"],
+  "machines": [
+    {
+      "label": "101: Go, the black stones",
+      "name": "Games (games)",
+      "description": "Alto games disk",
+      "help": "101 plays against 102. Type `Go9` and Return: the board shows in about 15 seconds. Click `Connect`, type `102#`, the address of the other Alto, and Return. Once 102 accepts, click `NewGame` and then `0`, no stones of advantage. `Your turn` says when to play: RED (left) on a crossing of the board puts a stone there. `Pass` gives up a turn. What you type, as `Hello`, goes to 102 with Return. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start Go", "text": "Go9"},
+        {"label": "The opponent, 102", "text": "102#"},
+        {"label": "Send a message", "text": "Hello"}
+      ],
+      "screenshot": "screenshots/games.png",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/games.dsk",
+      "drive1": null,
+      "hostAddress": "101"
+    },
+    {
+      "label": "102: Go, the white stones",
+      "name": "Games (games)",
+      "description": "Alto games disk",
+      "help": "102 waits for 101. Type `Go9` and Return: the board shows in about 15 seconds. When it says `Connection from NoName`, press Return to accept. 101 starts the game, and `Your turn` says when to play: RED (left) on a crossing of the board puts a stone there. `Pass` gives up a turn. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start Go", "text": "Go9"}
+      ],
+      "screenshot": "screenshots/games.png",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/games.dsk",
+      "drive1": null,
+      "hostAddress": "102"
+    }
+  ]
+}

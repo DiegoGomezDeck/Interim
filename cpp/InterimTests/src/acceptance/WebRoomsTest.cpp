@@ -126,10 +126,10 @@ TEST_CASE("The web's network-mail room puts the Mesa Alto Gateway, the IFS file 
 
 static const std::map<std::string, std::set<std::string>> ROOMS_ABOUT = {
   {"smalltalk", {"network-smalltalk-ftp.json", "smalltalks.json"}},
-  {"games", {"network-battleship.json", "network-etherwatch.json", "network-maze-war.json", "network-trek.json"}},
+  {"games", {"network-battleship.json", "network-chess.json", "network-etherwatch.json", "network-go.json", "network-maze-war.json", "network-trek.json"}},
   {"demos", {}},
   {"office", {"network-mail.json", "network-print.json"}},
-  {"network", {"network-battleship.json", "network-chat.json", "network-etherwatch.json", "network-mail.json", "network-maze-war.json", "network-names.json", "network-netexec.json", "network-print.json", "network-smalltalk-ftp.json", "network-teleswat.json", "network-trek.json", "time-server.json", "two-stations.json"}},
+  {"network", {"network-battleship.json", "network-chat.json", "network-chess.json", "network-etherwatch.json", "network-go.json", "network-mail.json", "network-maze-war.json", "network-names.json", "network-netexec.json", "network-print.json", "network-smalltalk-ftp.json", "network-teleswat.json", "network-trek.json", "time-server.json", "two-stations.json"}},
   {"programming", {"network-smalltalk-ftp.json", "network-teleswat.json", "smalltalks.json"}},
   {"tests", {}},
   {"system", {}}
@@ -253,6 +253,19 @@ TEST_CASE("The web's network-battleship room gives each station BattleShip and t
   CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "BattleShip\r", "101#\r" });
   CHECK(room.machine(0).run().help().find("`102#`") != std::string::npos);
   CHECK(room.machine(1).run().help().find("`101#`") != std::string::npos);
+}
+
+TEST_CASE("The web's network-chess room gives each station Chess to start it, and says in the help of 101 the address of the other, to type by hand, as Chess loses letters typed as fast as a command (rooms/network-chess.json)") {
+  const Room room = WebRooms::twoStationsOnTheCable("network-chess.json");
+  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Chess\r" });
+  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "Chess\r" });
+  CHECK(room.machine(0).run().help().find("`102#`") != std::string::npos);
+}
+
+TEST_CASE("The web's network-go room gives each station Go, and 101 the address of the other and a message, as its steps type them (rooms/network-go.json)") {
+  const Room room = WebRooms::twoStationsOnTheCable("network-go.json");
+  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Go9\r", "102#\r", "Hello\r" });
+  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "Go9\r" });
 }
 
 TEST_CASE("The web's network-mail room gives each Alto the steps of its mail demo as commands, in their order: the Gateway its installation and its start, Ivy a date near 1984 and IFS, and Alan and Adele their Login and Laurel (rooms/network-mail.json)") {

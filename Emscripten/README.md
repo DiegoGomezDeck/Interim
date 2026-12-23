@@ -439,6 +439,8 @@ problem shown under the grid, as a run's.
 http://127.0.0.1:8000/room.html?room=rooms/network-battleship.json
 http://127.0.0.1:8000/room.html?room=rooms/network-chat.json
 http://127.0.0.1:8000/room.html?room=rooms/network-etherwatch.json
+http://127.0.0.1:8000/room.html?room=rooms/network-chess.json
+http://127.0.0.1:8000/room.html?room=rooms/network-go.json
 http://127.0.0.1:8000/room.html?room=rooms/network-mail.json
 http://127.0.0.1:8000/room.html?room=rooms/network-maze-war.json
 http://127.0.0.1:8000/room.html?room=rooms/network-names.json
@@ -470,6 +472,9 @@ it a Klingon). `network-teleswat.json` puts two Alto IIs on the non-programmers'
 101 to debug station 102, whose Swat ESC ESC Ctrl-Y makes a TeleSwat server; its help has the steps.
 `network-battleship.json` puts two Alto IIs on the games disk (the run `games`) on the cable, for a game of BattleShip: each
 types the address of the other, `102#` and `101#`, in the box under Opponent, so it needs no name server.
+`network-chess.json` and `network-go.json` put two Alto IIs on the games disk (the run `games`) on the cable, for a game of Chess or
+of Go: station 101 gives the address of the other, `102#`, so neither needs a name server. Chess loses letters typed as fast as
+a command, so its address is typed by hand and is not a command of the card.
 `network-smalltalk-ftp.json` puts Smalltalk-76 (the run `xmst76`), station 101, and an FTP server on the run `st76`'s
 pack, station 102, on the cable: Smalltalk's `FtpDirectory` leaves for `Ftp`, which fetches elf.pic, and comes back to
 show it.
