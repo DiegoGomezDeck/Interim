@@ -209,6 +209,27 @@ TEST_CASE("SnapshotReader refuses a number saved with another count of words, an
   CHECK_THROWS_WITH_AS(reader.readWord("KSTAT", 0), "the snapshot has 0 words of disk/KSTAT, not 4", std::logic_error);
 }
 
+TEST_CASE("SnapshotWriter saves and SnapshotReader reads a number 8 names deep, and each refuses to open a ninth") {
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  for (int depth = 1; depth < 8; depth++) {
+    writer.openSection("in");
+  }
+  writer.writeInt("IR", 5);
+  writer.openSection("in");
+  CHECK_THROWS_WITH_AS(writer.openSection("in"), "the snapshot has sections too deep", std::logic_error);
+  for (int depth = 1; depth <= 8; depth++) {
+    writer.closeSection();
+  }
+  SnapshotReader reader(snapshot.get());
+  for (int depth = 1; depth < 8; depth++) {
+    reader.openSection("in");
+  }
+  CHECK(reader.readInt("IR", 0) == 5);
+  reader.openSection("in");
+  CHECK_THROWS_WITH_AS(reader.openSection("in"), "the snapshot has sections too deep", std::logic_error);
+}
+
 TEST_CASE("SnapshotReader reads back a block of words and flags SnapshotWriter appended under one name, in order") {
   const std::unique_ptr<Snapshot> snapshot(new Snapshot());
   SnapshotWriter                  writer(snapshot.get());

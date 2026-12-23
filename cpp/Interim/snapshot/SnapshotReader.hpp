@@ -14,10 +14,10 @@ private:
   static const int NONE         = -1;
 
   const Snapshot* const _snapshot;
-  int                   _entries[MAX_DEPTH];
-  int                   _starts[MAX_DEPTH];
-  int                   _nexts[MAX_DEPTH];
-  int                   _ends[MAX_DEPTH];
+  int                   _entries[MAX_DEPTH + 1];
+  int                   _starts[MAX_DEPTH + 1];
+  int                   _nexts[MAX_DEPTH + 1];
+  int                   _ends[MAX_DEPTH + 1];
   int                   _depth;
 
   bool isNamed(int entry, const std::string& name) const;

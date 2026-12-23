@@ -83,6 +83,9 @@ std::string SnapshotReader::path() const {
 }
 
 void SnapshotReader::open(const std::string& name) {
+  if (_depth == MAX_DEPTH) {
+    throw std::logic_error("the snapshot has sections too deep");
+  }
   const int entry   = entryNamed(name);
   const int content = entry == NONE ? _nexts[_depth] : contentOf(entry);
   const int end     = entry == NONE ? _nexts[_depth] : endOf(entry);

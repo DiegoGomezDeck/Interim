@@ -3,6 +3,8 @@
 #include "words/Conversions.hpp"
 #include "words/Word16.hpp"
 
+#include <stdexcept>
+
 
 SnapshotWriter::SnapshotWriter(Snapshot* snapshot) :
   _snapshot(snapshot),
@@ -17,6 +19,9 @@ void SnapshotWriter::appendText(const std::string& text) {
 }
 
 void SnapshotWriter::open(const std::string& name) {
+  if (_depth == MAX_DEPTH) {
+    throw std::logic_error("the snapshot has sections too deep");
+  }
   appendWord(Word16::fromInt(Conversions::lengthOf(name)));
   appendText(name);
   appendWord(0);
