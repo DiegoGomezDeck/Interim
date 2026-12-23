@@ -151,7 +151,7 @@ A run that names no Trident pack or no printer is an Alto without that board.
 
 ## Hosts
 
-- **Web** ([Emscripten/README.md](Emscripten/README.md)): the core in WebAssembly drawing on a canvas. The launcher at
+- **Web** ([Emscripten/README.md](Emscripten/README.md)): the core in WebAssembly drawing on a canvas. The Interim Alto Lobby at
   the site's root shows the rooms and then the featured runs as cards, with Show all runs for the rest;
   `room.html?room=...` boots a room or a run, which is a room of one Alto, shows a splash until the first frame, and has a
   panel with its help and a card for each Alto with its speed, the activity of its hardware, a list of its
@@ -242,7 +242,7 @@ Tests that need the ROMs or disks are skipped, with a message, when `resources/`
   on from there. Both files are in the restricted resources: like the packs, they hold Xerox software. Give a
   snapshot made again a new name: a web server may let browsers keep the old file, as genesis does for a day.
 - `tools/fetch-preservation.sh`: see [Disk images, ROMs and documents](#disk-images-roms-and-documents).
-- `tools/list-runs.sh runs/` prints the run or room files of a folder as a JSON list, the web launcher's
+- `tools/list-runs.sh runs/` prints the run or room files of a folder as a JSON list, the web lobby's
   `runs/index.json` and `rooms/index.json`.
 - `tools/bundle-runs.sh runs/ restricted/ bundle/ rooms/ backgrounds/` copies the runs, the rooms and the packs,
   screenshots, snapshots and background images the runs and the rooms name into the iOS app's bundle.

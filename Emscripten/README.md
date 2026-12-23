@@ -49,18 +49,18 @@ This folder is outside `cpp/`, so Babel never converts it.
     hands it the events the page posts.
   - `MonospaceConsoleText`: a text as one `console.log` format, `%c` and its `%` signs doubled, with the monospace style
     that keeps its columns.
-  - `FetchedRunFolder`: the `RunFolder` of the run files the launcher fetched, each named with its folder
+  - `FetchedRunFolder`: the `RunFolder` of the run files the lobby fetched, each named with its folder
     (`runs/games.json`), so a `RunCatalogue` reads them and says what is wrong with one as `room.html` does.
-  - `LauncherRuns_Emscripten`: embind's `LauncherRuns`, the runs of the launcher: a `RunCatalogue` of a
+  - `LauncherRuns_Emscripten`: embind's `LauncherRuns`, the runs of the lobby: a `RunCatalogue` of a
     `FetchedRunFolder` and its `RunSelection` without the runs on the UDP cable, which the web cannot run; `runs()` as
     the pages' objects, `shown()` the catalogue indexes of the
     rows shown, featured or all, `toggle()`, `toggleTitle()` and `problems()`.
-  - `LauncherRooms_Emscripten`: embind's `LauncherRooms`, the rooms of the launcher: a `RoomCatalogue`
-    (`cpp/InterimHost`) of the fetched room files; `rooms()` as the launcher's objects (file,
+  - `LauncherRooms_Emscripten`: embind's `LauncherRooms`, the rooms of the lobby: a `RoomCatalogue`
+    (`cpp/InterimHost`) of the fetched room files; `rooms()` as the lobby's objects (file,
     name, description, the details `RoomText` gives: the number of Altos, then each label, and the screenshot of the
     room) and `problems()`.
   - `Credits_Emscripten`: embind's `credits`, the `introduction` and the `list` of `Credits` (`cpp/InterimHost`) as the
-    launcher's objects (name, contribution and link).
+    lobby's objects (name, contribution and link).
   - `HelpText_Emscripten`: embind's `helpSections` and `helpHTML`, a text of `resources/help/` with its shared sections and the labels of the room's Altos as the HTML of the panel (`HelpText` of InterimHost)
   - `MarkedTextElement_Emscripten`: embind's `showMarkedText`, a run's description, help or command in an element of
     either page, as `MarkedText` (`cpp/InterimHost`) splits it: its commands, between backticks, in `<code>`, the rest
@@ -88,10 +88,10 @@ This folder is outside `cpp/`, so Babel never converts it.
   (-1 in the overview), `playRoomSound`, `takesKey`, `takesMouseButton` and `isPasteShortcut`; for `room-worker.js`
   `startLane` and `startLaneFromSnapshot`, which start one lane of the room in a Web Worker (`LaneWorker_Emscripten`), and `laneFocus`,
   `laneKeyDown`, `laneKeyUp`, `laneMouseDown`, `laneMouseUp`, `laneMouseMoved`, `laneTouchBegan`, `laneTouchMoved`, `laneTouchEnded`, `laneTouchCancelled` and `lanePaste`; and `systemPROMs`; logs the `AltoBanner` as one monospace message
-  to the console, on a page, not in a Worker), `html/index.html` (the launcher, the root of the site, which loads the same wasm to read the runs),
+  to the console, on a page, not in a Worker), `html/index.html` (the lobby, the root of the site, which loads the same wasm to read the runs),
   `html/room.html` (the page that runs the Altos of a room or a run; each canvas shows `html/splash.png`, the iOS launch splash, pixelated,
   while the page fetches and until its first `Module.onAltoActivity`, the first frame, and keeps it when the Alto cannot start; the page around them is
-  plain black, or the `backgroundColor` of the room or run, so no dither blurs the edges of the Alto screen), `html/alto.html` (the address of a run before it opened in `room.html`: it goes there, so a saved link works), `html/interim.css` (the dark look both pages share, the launcher on the
+  plain black, or the `backgroundColor` of the room or run, so no dither blurs the edges of the Alto screen), `html/alto.html` (the address of a run before it opened in `room.html`: it goes there, so a saved link works), `html/interim.css` (the dark look both pages share, the lobby on the
   Smalltalk desktop: the 50% black and white dither, a 2 by 2 PNG drawn pixelated with one CSS pixel per check, the
   size of an Alto pixel on the canvas: one device pixel at 1x, 2 by 2 at 2x, and still black and white at 1.25x, where
   checks of 1 and 2 device pixels alternate (a CSS gradient turns gray there); the root draws it, the body draws its
@@ -118,8 +118,8 @@ This folder is outside `cpp/`, so Babel never converts it.
   Alto I fetches `ROM/AltoI/` and boots, and `runs/music.json` plays its music (DAC samples) when the test types what
   its help says; with or without them, no run, a missing or wrong run, missing
   PROMs, Alto II XM or Alto I, or `ROM/ACSOURCE.OLD` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
-  launcher, its rooms before its runs, the screenshot of their first Alto and the problem of a wrong room, `room.html` (every Alto of the room started in
-  the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, a ? typed on the focused Alto, the panel with the help of a room, of a run and of a room with none, beside the room or over it, and the command of a step typed on its Alto, each Alto's title and the card it opens with its description, speed, hardware activity, drives, printed sheets, screenshot, help and commands, a run and a room opened from the computer, a run in a phone, the command typed on it only, one Alto alone, a stop for each pinch on the trackpad and with two fingers, the Altos moving to their places, or at once with reduced motion, which every other check asks for, the screens at whole device pixels when there is room for less than a tenth above them, the focused music Alto heard and no other, the problem of a wrong room, the choice between starting from scratch and a snapshot, and `SetTime` on the `time-server` room opened from its snapshot, when it is there; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time, and the one of `runs/xmsmall.json`, which starts focused, with the keyboard and no Overview button), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
+  lobby, its rooms before its runs, the screenshot of their first Alto and the problem of a wrong room, `room.html` (every Alto of the room started in
+  the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, a ? typed on the focused Alto, the panel with the help of a room, of a run and of a room with none, beside the room or over it, and the command of a step typed on its Alto, each Alto's title and the card it opens with its description, speed, hardware activity, drives, printed sheets, screenshot, help and commands, a run and a room opened from the computer, a run in a phone, the command typed on it only, one Alto alone, a stop for each pinch on the trackpad and with two fingers, the Altos moving to their places, or at once with reduced motion, which every other check asks for, the screens at whole device pixels when there is room for less than a tenth above them, the focused music Alto heard and no other, the problem of a wrong room, the choice between starting from scratch and a snapshot, and `SetTime` on the `time-server` room opened from its snapshot, when it is there; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time, and the one of `runs/xmsmall.json`, which starts focused, with the keyboard and no Overview button), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the lobby's
   thumbnail is a PNG served by a route).
   `interim-browser-tests` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
   It runs its independent checks one a core at a time, each in a browser session of its own (`INTERIM_CONCURRENT_CHECKS` sets
@@ -202,20 +202,20 @@ build folder as `restricted/`.
 ## Runs
 
 A run names what the Alto runs. It is a JSON file, which both pages read with the C++ of `cpp/InterimShared`, as the
-iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Alto, through the wasm's `readRoom`, and the launcher with `RunCatalogue` and
+iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Alto, through the wasm's `readRoom`, and the lobby with `RunCatalogue` and
 `RunSelection`, through the wasm's `LauncherRuns`:
 
 ```
 {"name": "Smalltalk-80 (maststlk)", "description": "Smalltalk-80 (needs the 3K control RAM)", "help": "At the Executive type: `altost80 altost80feb8.im` · Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE.", "screenshot": "screenshots/st80-maststlk.png", "controlRAM": "3K", "drive0": "disks/diablo/good/maststlk.dsk", "drive1": null}
 ```
 
-- `name`: shown in the header of `room.html` and as the title of its card in the launcher.
+- `name`: shown in the header of `room.html` and as the title of its card in the lobby.
 - `description`, `help`: optional, one line each: what the run is, and what the user can type at the Executive. Shown
-  in the panel of `room.html` and in the card of its Alto, and the description in the run's card in the launcher; nothing is shown when absent. The page
+  in the panel of `room.html` and in the card of its Alto, and the description in the run's card in the lobby; nothing is shown when absent. The page
   never types the help: the user does. A command between backticks (`` `resume xmsmall.boot` ``) shows in monospace,
   without them; the rest is plain text, never HTML.
-- `screenshot`: optional, a PNG of the run's screen, path relative to `restricted/`. The launcher shows it as the
-  thumbnail on top of the run's card; No screenshot when absent, not saved or when it cannot be fetched. The launcher
+- `screenshot`: optional, a PNG of the run's screen, path relative to `restricted/`. The lobby shows it as the
+  thumbnail on top of the run's card; No screenshot when absent, not saved or when it cannot be fetched. The lobby
   asks only for the screenshots listed in the page's `screenshots.json`, which `./serve-wasm.sh` writes at start from
   `resources/restricted/screenshots/` (`tools/list-screenshots.sh`, every PNG there, a room's as a run's), so a run with
   no saved screenshot causes no 404.
@@ -223,7 +223,7 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
   `resources/restricted/`, which git ignores, and `./fetch-resources.sh` keeps `screenshots/` there.
   Each committed run names `screenshots/<run>.png`.
 - `system`: `"Alto II XM"`, the default when absent, or `"Alto I"`, which the Smalltalk-72 Music System needs.
-  Explicit, never guessed from the pack. Shown next to the name and in the launcher.
+  Explicit, never guessed from the pack. Shown next to the name and in the lobby.
 - `controlRAM`: `"1K"`, the Alto II's standard control RAM and the default when absent, or `"3K"`, the 3K RAM option
   Smalltalk-80 needs. Explicit, never guessed from the pack.
 - `hostAddress`: optional, the Ethernet host address of the run's Alto, the one wired on its backplane that RSNF reads
@@ -236,11 +236,11 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
   `"udp"`, ContrAlto 2's UDP cable (one broadcast datagram per packet on port 42424 of a subnet), which only the
   native `./alto-run.sh` plugs into. A browser has no UDP, so the page refuses a `"udp"` run, saying
   `the run runs/x.json says ethernet "udp": a browser has no UDP, so the web cannot plug its Alto into the UDP cable`,
-  and the launcher leaves it out; the iOS app plugs it into its cable of unicast links to the other iOS Interims (iOS/README.md, Ethernet). Any other value is refused: `it is "none" or "udp"`.
+  and the lobby leaves it out; the iOS app plugs it into its cable of unicast links to the other iOS Interims (iOS/README.md, Ethernet). Any other value is refused: `it is "none" or "udp"`.
 - `backgroundColor`: optional, the color of the page around the run's Alto, as `"#24483e"`: a # and six hexadecimal digits,
   red, green and blue. Black when absent. Any other value is a problem, which `room.html` and the iOS app say as for the
   other fields: `the run runs/x.json says backgroundColor "green": it is a color written "#rrggbb", in hexadecimal`.
-  The launcher paints the run's card with it, its texts dark on a light color (`BackgroundColor::isLight`); a run in
+  The lobby paints the run's card with it, its texts dark on a light color (`BackgroundColor::isLight`); a run in
   black, said or not, keeps the plain card. A room shows its own, not those of its runs.
 - `backgroundImage`: optional, an image behind the run's Alto, over its `backgroundColor`, shown as it is: the path of a
   JPEG or PNG in `backgrounds/` (`html/backgrounds/`, in git and published: ours, or with a licence that lets us) or in
@@ -262,8 +262,8 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
   the Alto has a row of lights for each drive with a pack. What the Alto writes on a Trident pack
   lasts until the next reset: there is no Download pack for them yet. Any other value is a problem:
   `the run runs/x.json says trident2 true: it names a Trident pack, or null`.
-- `featured`: optional, `true` for a run the launcher and the iOS app's list show before the user asks for all of them;
-  `false` when absent. Any other value is a problem: the launcher and the iOS app leave the run out and say
+- `featured`: optional, `true` for a run the lobby and the iOS app's list show before the user asks for all of them;
+  `false` when absent. Any other value is a problem: the lobby and the iOS app leave the run out and say
   `the run runs/x.json says featured "yes": it is true or false`, and `room.html` does not start it, saying the same.
 - `commands`: optional, a list of alternatives the user may type, each `{"label": "Start Smalltalk-76", "text":
   "resume xmsmall.boot"}`, both strings and not empty; none when absent. `room.html` shows them in one row
@@ -328,7 +328,7 @@ relative to the page:
 http://127.0.0.1:8000/room.html?room=runs/st80-maststlk.json
 ```
 
-With no `room` it boots nothing and fetches nothing: its status says to choose one in Runs… or to open one from the
+With no `room` it boots nothing and fetches nothing: its status says to choose one in the Lobby or to open one from the
 computer in Info, which it opens. `alto.html?run=runs/<file>`, the address of a run before, goes to `room.html?room=runs/<file>`.
 
 The page fetches the run, then its PROMs and packs, and starts the Alto of the run's system with its control RAM.
@@ -336,9 +336,9 @@ A run that cannot be fetched, is not JSON, names a system other than the Alto I 
 a control RAM other than 1K or 3K is refused before anything
 else is fetched; a missing PROM or pack is named with its folder.
 
-### The launcher
+### The Interim Alto Lobby
 
-`index.html`, the root of the site (`http://127.0.0.1:8000/`), shows the featured runs (`"featured": true`) as cards
+`index.html`, the lobby, the root of the site (`http://127.0.0.1:8000/`), shows the featured runs (`"featured": true`) as cards
 in a grid (one column on a phone), then a Show all runs (N) button (`#runsToggle`) that shows every run, and Show
 featured runs to go back; with no featured run it shows every run and no button. A run whose `featured` is not true or
 false is left out and its problem shown under the grid (`#runsStatus`), one line a run. A run on the UDP cable
@@ -346,13 +346,13 @@ false is left out and its problem shown under the grid (`#runsStatus`), one line
 the iOS app runs it. Each card shows its screenshot
 on top (No screenshot until one is saved), its name, its description, its help, and small details: its system, its control RAM and the file name of each pack (the path relative to `restricted/` on hover). A click
 anywhere on a card opens `room.html?room=runs/<file>`. Open run… in its header opens `room.html` with no run, its Info open;
-`room.html` links back to it as Runs…. It reads `runs/index.json`, the run files as a JSON array, which the build writes with
+`room.html` links back to it as Lobby. It reads `runs/index.json`, the run files as a JSON array, which the build writes with
 `tools/list-runs.sh` from `resources/runs/*.json`: a new run file shows up at the next build, with any server,
 and the runs and rooms that no longer exist leave the built page.
 
 ### Credits
 
-Credits in the launcher's header (`#openCredits`) goes to the section under the runs (`#credits`) that lists who wrote,
+Credits in the lobby's header (`#openCredits`) goes to the section under the runs (`#credits`) that lists who wrote,
 preserved and published the PROMs, packs and manuals: the `Credits` of `cpp/InterimHost`, through the wasm's `credits`,
 each with what it gave and its name linked to its site, in a tab of its own.
 
@@ -386,7 +386,7 @@ chooses again. Then the page fetches the PROMs, not the packs, which the snapsho
 Altos of its lane with `startLaneFromSnapshot`, at the cycle they were saved at. The panel shows the help of that
 snapshot above the room's. The page types nothing for the user.
 
-The launcher shows the rooms first, under the title Rooms with the short help "Spaces with several Altos" beside it, as
+The lobby shows the rooms first, under the title Rooms with the short help "Spaces with several Altos" beside it, as
 cards over the runs' grid (`#rooms`), the runs under Runs with "One Alto", as the iOS app's sections; with no room it
 shows neither title. Each room card has its
 name linked to `room.html?room=rooms/<file>`, its description and its details: its number of Altos and the label of
@@ -457,7 +457,7 @@ servers. Run it once, after `./fetch-resources.sh`; it takes from 10 to 20 minut
 
 A run file is a room of one Alto too: `room.html` starts it focused and with the keyboard, under the run's name, with
 no Overview button, its commands offered from the start and its description and help in the panel. What is wrong with it is
-said in the words of `RunJSON`. The launcher opens the runs there:
+said in the words of `RunJSON`. The lobby opens the runs there:
 
 ```
 http://127.0.0.1:8000/room.html?room=runs/xmsmall.json
@@ -510,7 +510,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
 - The focused screen has no border; every other screen has a thin gray one.
 - The page shows behind the Altos the room's `backgroundColor`, `backgroundImage` and `backgroundFit`, keys a room file
   says as a run file does (`html/background.js`), and its `backgroundCredit` in the bar under
-  the masthead. The launcher paints the room's card with its `backgroundColor`. What the runs say of a background does
+  the masthead. The lobby paints the room's card with its `backgroundColor`. What the runs say of a background does
   not show in a room.
 - A screen with room for less than a tenth above whole device pixels for each Alto point shows them pixel for pixel; any other fills its room.
 
@@ -556,7 +556,7 @@ has cores falls below real time again, each Alto on its own, and its card shows 
   its own with the same arguments. The Worker posts each machine's cycles every frame (`Module.roomCycles` on the
   page).
 
-To add the screenshot of a run or room to its card in the launcher, press Screenshot in the card of the Alto when its screen shows what you want and save
+To add the screenshot of a run or room to its card in the lobby, press Screenshot in the card of the Alto when its screen shows what you want and save
 the PNG as `resources/restricted/screenshots/<name>.png`, the `screenshot` of its file, then restart `./serve-wasm.sh` (it lists the saved
 screenshots) and reload; no build needed.
 

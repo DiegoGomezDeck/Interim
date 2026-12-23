@@ -147,7 +147,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   which the web's wasm, with no threads, leaves out.
 - Room lists (`room/`): `RoomCatalogue` reads the room files of a `RunFolder` (sorted and filtered as
   `RunCatalogue::catalogueFiles` lists run files), each with `RoomJSON`, and leaves
-  out, saying why, a room it refuses; the web launcher and the iOS app's list show its rooms before the
+  out, saying why, a room it refuses; the web lobby and the iOS app's list show its rooms before the
   runs. `RoomText` gives a room's details as a list shows them: its number of Altos (`altos`), then each label in the
   room's order. `Room::isAvailableIn` (`cpp/InterimShared`) says whether the packs of every run of a room are in the
   restricted resources, as `Run` says it of one run. `RunRoom` is the room of a run, as it is now (its host address may have
@@ -159,7 +159,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `HelpPage` makes it a whole page for a host with a web view, with the `help` of the JSON when there is no text,
   and the label and help of the snapshot the room starts from, if any, above it.
 - Credits (`credits/`): `Credits` introduces and lists each `Credit`: a site or a person, what it gave and the link to download it from.
-  The launcher of the web and the iOS app's `CreditsViewController` show them.
+  The lobby of the web and the iOS app's `CreditsViewController` show them.
 - Runs: the run files and their lists are in `cpp/InterimShared` (`Run`, `RunJSON`, `RunCatalogue`, `RunSelection`,
   `RunText`). `RunCommandsCaption` (`panels/`) captions the button that types a run's commands: `Type` and the text of the one
   command, or how many there are to choose from in a menu. A run's `system` is kept as a name, which `SystemName` turns

@@ -761,14 +761,16 @@ void LauncherChecks::testAltoPageGoesToTheRunInTheRoomPage(Report& report) const
 void LauncherChecks::testAppLinksToTheLauncher(Report& report) const {
   const App  app(_tests, "", App::withoutPROMs());
   const JSON link = app.page().evaluate("() => { const runs = document.getElementById('roomRuns'); return runs === null ? null : { href: runs.getAttribute('href'), text: runs.textContent }; }");
-  report.check("app: links to the launcher of runs, the root page of the site", !link.isNull() && link["href"] == JSON("./") && link["text"] == JSON("Runs…"), link.stringify());
+  report.check("app: links to the lobby, the root page of the site", !link.isNull() && link["href"] == JSON("./") && link["text"] == JSON("Lobby"), link.stringify());
   if (!link.isNull()) {
     app.page().click("#roomRuns");
     app.page().waitedForFunction("() => location.pathname === '/app/'", JSON(), App::STATUS_TIMEOUT_MILLIS);
     app.page().waitForLoad();
   }
   const std::string title = app.page().title();
-  report.check("app: the link opens the launcher", title == "Interim runs", JSON(title).stringify());
+  report.check("app: the link opens the lobby", title == "Interim Alto Lobby", JSON(title).stringify());
+  const JSON heading = app.page().evaluate("() => document.querySelector('h1').textContent");
+  report.check("app: the lobby shows its name in its header", heading == JSON("Interim Alto Lobby"), heading.stringify());
   app.checkNoPageErrors(report);
 }
 

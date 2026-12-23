@@ -545,8 +545,8 @@ void RoomChecks::testRoomPageSaysHowTheMouseWorks(Report& report) const {
   report.check("room: on a touch screen the help says how a finger is the mouse, and nothing of a mouse to capture",
                finger.stringify() == R"json(["Drag a finger on the screen, anywhere, to move the cursor, as on a trackpad.","Tap: RED","Buttons RED, YELLOW and BLUE: hold one while another finger drags, to select or to choose in a menu"])json", finger.stringify());
   const auto fetched = phone.page().requests();
-  report.check("room: the page with no room or run says to choose one in Runs… or to open one from the computer in Info, which is open also on a phone, and fetches no PROM nor pack",
-               opening.stringify() == R"json({"status":"No room: choose one in Runs…, or open one from your computer in Info.","panel":true})json" && std::none_of(fetched.begin(), fetched.end(), [](const std::string& request) { return request.find("restricted/") != std::string::npos; }), opening.stringify());
+  report.check("room: the page with no room or run says to choose one in the Lobby or to open one from the computer in Info, which is open also on a phone, and fetches no PROM nor pack",
+               opening.stringify() == R"json({"status":"No room: choose one in the Lobby, or open one from your computer in Info.","panel":true})json" && std::none_of(fetched.begin(), fetched.end(), [](const std::string& request) { return request.find("restricted/") != std::string::npos; }), opening.stringify());
   phone.checkNoPageErrors(report);
 }
 
@@ -647,7 +647,7 @@ void RoomChecks::testRoomPageSaysWhatIsWrongWithTheRoom(Report& report) const {
   report.check("room: the page says what RunJSON refuses in a run file, in its words", refused == JSON("Not started: the run runs/nowhere.json says controlRAM \"2K\": it is \"1K\" or \"3K\""), refused.stringify());
   const Room none(_tests, "");
   const JSON noRoom = none.statusOnceSettled();
-  report.check("room: the page with no room says so", noRoom == JSON("No room: choose one in Runs…, or open one from your computer in Info."), noRoom.stringify());
+  report.check("room: the page with no room says so", noRoom == JSON("No room: choose one in the Lobby, or open one from your computer in Info."), noRoom.stringify());
   std::vector<std::string> errors = room.page().errors();
   for (const Room* other : { &unreadable, &run, &none }) {
     const std::vector<std::string> more = other->page().errors();

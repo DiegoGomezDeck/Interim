@@ -5,7 +5,7 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
 `com.consultar.interim.shared`; it includes nothing from the core, the platform code or the hosts.
 
 - `RunCatalogue`: the runs of a `RunFolder` (Strategy; `RunFolderFiles` in `cpp/InterimPlatform` reads a folder on the
-  device), sorted by file name as `tools/list-runs.sh` lists them for the web launcher, without `index.json`; a run it
+  device), sorted by file name as `tools/list-runs.sh` lists them for the web lobby, without `index.json`; a run it
   cannot read is left out and its reason is in `problems()`.
 - `RunJSON` reads a run file (`FlatJSONObject`: an object of strings, booleans, null or lists of such objects, whose objects may have lists too)
   into a `Run` with the defaults of every host (`Alto II XM`, `1K`, host address 42B, no cable, not featured) and
@@ -57,13 +57,13 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
 - `RunSelection` is the rows a list of runs shows: the featured runs of a `RunCatalogue`, in its order, or all of them
   once toggled (`toggleTitle()`: `Show all runs (N)`, then `Show featured runs`), each with its catalogue index; with no
   featured run it shows them all and there is nothing to toggle. `RunSelection::withoutTheUDPCable` is the same rows
-  without the runs on the UDP cable, neither shown nor counted: the web launcher asks for it, as a browser has no UDP,
+  without the runs on the UDP cable, neither shown nor counted: the web lobby asks for it, as a browser has no UDP,
   while the iOS app, which plugs such a run into its own cable, shows the whole catalogue.
 - A `Run` finds its packs and screenshot in the restricted resources folder (`drive0In`, `tridentsIn`, `screenshotIn`;
   a blank Trident pack needs no file; `RestrictedPath` puts a path the run gives in that folder and tells whether it is there) and asks `ResourceFiles` (Strategy; `LocalResourceFiles` looks at the device)
   whether it is available. It keeps its `system`
   and `controlRAM` as the names the file gives; `SystemName` and `ControlRAMSize` in `cpp/InterimHost` turn them into
-  the core's objects. `RunText` details a run as the web launcher's chips do, and says which script
+  the core's objects. `RunText` details a run as the web lobby's chips do, and says which script
   makes the packs an app or a server lacks.
 - `BlankTridentPack`: the names a run gives the blank packs it puts in a Trident drive, `blank T-80` and `blank T-300`,
   as ContrAlto 2's New Trident makes them; `BlankTridentGeometry` in `cpp/InterimHost` turns them into the core's
