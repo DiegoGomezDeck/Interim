@@ -1,0 +1,55 @@
+{
+  "name": "A silent observer on the cable (network-etherwatch)",
+  "description": "Two Alto IIs, stations 101 and 102, play Maze War on the room's Ethernet cable, and a third one, station 103, watches their packets with EtherWatch, of 1979, which sends none",
+  "help": "Station 103 watches the packets of 101 and 102 on the room's cable. Click or tap an Alto to type on it. On station 103 type `EtherWatch` and Return, and press A. On 101 and 102 type `mazewar`, `n` to skip the help, a name and Return; then Return again on 101, and once it shows its maze Return on 102. On 103 press F and type `12` and Return, and then walk with one of the players, D forward, S left, F right, A back: each key is a packet, and a new line on 103.",
+  "screenshot": "screenshots/network-etherwatch.png",
+  "machines": [
+    {
+      "label": "101: Maze War, starts the game",
+      "name": "All games (allgames)",
+      "description": "Alto games disk, a fuller copy of games",
+      "help": "Alice starts the game. Type `mazewar` and Return, press N at `Want help?`, without Return, and at `Your Name:` type `Alice` and Return. At `Duke Host` press Return: in about 10 seconds a corridor shows, and under it the map of the maze, with an arrow where Alice is. Keys: D one step forward, Space one step back, S turns left, F right and A back. The other player is an eye in the corridor: YELLOW (middle, or Option+click, Alt+click) shoots it, for 10 points. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start Maze War", "text": "mazewar"},
+        {"label": "Your name", "text": "Alice"}
+      ],
+      "screenshot": "screenshots/allgames.png",
+      "topic": "games",
+      "controlRAM": "1K",
+      "drive0": "disks/diablo/good/allgames.dsk",
+      "drive1": null,
+      "hostAddress": "101"
+    },
+    {
+      "label": "102: Maze War, joins the game",
+      "name": "All games (allgames)",
+      "description": "Alto games disk, a fuller copy of games",
+      "help": "Bob joins the game of Alice. Type `mazewar` and Return, press N at `Want help?`, without Return, and at `Your Name:` type `Bob` and Return. At `Duke Host` wait until Alice has a maze, and then press Return: in about 15 seconds both screens list Alice and Bob. Keys: D one step forward, Space one step back, S turns left, F right and A back. The other player is an eye in the corridor: YELLOW (middle, or Option+click, Alt+click) shoots it, for 10 points. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start Maze War", "text": "mazewar"},
+        {"label": "Your name", "text": "Bob"}
+      ],
+      "screenshot": "screenshots/allgames.png",
+      "topic": "games",
+      "controlRAM": "1K",
+      "drive0": "disks/diablo/good/allgames.dsk",
+      "drive1": null,
+      "hostAddress": "102"
+    },
+    {
+      "label": "103: EtherWatch, the silent observer",
+      "name": "Diagnostics (diag)",
+      "description": "Alto diagnostics disk",
+      "help": "103 watches the cable and says nothing on it. Type `EtherWatch` and Return, and then press A, without Return: `Watching Good and Bad Packets`. From then on each packet of the others is a line: who it is for, `To`, with 0 for everybody, who sends it, `From`, its length and six of its words, all but the length in octal. Once Alice and Bob are in one game press F, and at `First Word to Display:` type `12` and Return: word 12 is where the player is in the maze, 13 where they look and 14 their points. H and an address watches one Alto, and Return alone all of them; C and then Y clears the lines, and Q quits. It may miss a packet that comes right behind another. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start EtherWatch", "text": "EtherWatch"},
+        {"label": "First word: 12", "text": "12"}
+      ],
+      "screenshot": "screenshots/diag.png",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/diag.dsk",
+      "drive1": null,
+      "hostAddress": "103"
+    }
+  ]
+}

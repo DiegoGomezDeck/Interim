@@ -425,6 +425,7 @@ problem shown under the grid, as a run's.
 
 ```
 http://127.0.0.1:8000/room.html?room=rooms/network-chat.json
+http://127.0.0.1:8000/room.html?room=rooms/network-etherwatch.json
 http://127.0.0.1:8000/room.html?room=rooms/network-mail.json
 http://127.0.0.1:8000/room.html?room=rooms/network-maze-war.json
 http://127.0.0.1:8000/room.html?room=rooms/network-names.json
@@ -446,7 +447,9 @@ both FTP windows count its 2659 bytes. `time-server.json` puts the Mesa Alto Gat
 and `UseCurrent!` clicked in its TimeServer window (YELLOW on the gray background, menu Inactive), `SetTime` on station
 101 gets the date over the cable and its header's `Alto 0#101#` becomes `Alto 1#101#`. `network-maze-war.json` puts two
 Alto IIs on the games disk (the run `allgames`) on the cable, as stations 101 and 102, for a game of Maze War, with its
-steps in its help. `network-chat.json` puts two Alto IIs on the non-programmers' disk (the run `nonprog`) on the
+steps in its help. `network-etherwatch.json` puts the same two and an Alto II on the diagnostics disk, station 103, on the
+cable: `EtherWatch` on 103, then `A`, lists the packets of the game, one for each step of a player, and sends none.
+`network-chat.json` puts two Alto IIs on the non-programmers' disk (the run `nonprog`) on the
 cable, for a conversation with Chat, `Chat/S/E` on station 102 and `Chat/E/N 102'#` on station 101 (the `'` quotes the
 `#`, a wildcard of the Executive). `network-trek.json` puts two Alto IIs on the games disk on the cable, for a game of
 Trek 2.1, `Trek/B` on station 101 and `Trek/KB` on station 102 (`B` starts a ship in the stellar system Sol, `K` makes

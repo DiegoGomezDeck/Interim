@@ -1,0 +1,60 @@
+<p>On an Ethernet every Alto hears every packet, also those for others. EtherWatch, of 1979, shows them all and sends none: BYTE wrote in 1981 that such a silent observer watches the network without ever affecting its performance. Here it watches two players of Maze War.</p>
+<details data-include="disks"></details>
+<ol>
+  <li data-machine="2">
+    <h3>Start to watch</h3>
+    <p><code class="type">EtherWatch</code></p>
+    <p class="see"><samp>Watching Bad Packets on All Hosts</samp>, at the bottom.</p>
+    <p>Bad packets are rare. Press <kbd>A</kbd>, without Return, to see them all.</p>
+    <p class="see"><samp>Watching Good and Bad Packets</samp></p>
+  </li>
+  <li data-machine="0">
+    <h3>Alice looks for a game</h3>
+    <p><code class="type">mazewar</code></p>
+    <p>To <samp>Want help?</samp> press <kbd>N</kbd>, without Return. At <samp>Your Name:</samp></p>
+    <p><code class="type">Alice</code></p>
+    <p>At <samp>Duke Host</samp> press <kbd>Return</kbd>.</p>
+    <p class="see">On 103, a line for each packet: <samp>From</samp> 101, <samp>To</samp> 0, which is everybody. The last one, longer, asks who has a game. Nobody answers, and Alice opens her own.</p>
+  </li>
+  <li data-machine="1">
+    <h3>Bob joins her</h3>
+    <p><code class="type">mazewar</code></p>
+    <p>Press <kbd>N</kbd>, and at <samp>Your Name:</samp></p>
+    <p><code class="type">Bob</code></p>
+    <p>Once Alice has her maze, press <kbd>Return</kbd>.</p>
+    <p class="see">On 103, the same questions from 102, and then the first packets from one player to the other: 101 to 102 and 102 to 101. It takes about 20 seconds.</p>
+  </li>
+  <li data-machine="2">
+    <h3>Look inside the packets</h3>
+    <p>Each line shows six words of its packet. Press <kbd>F</kbd>, without Return. At <samp>First Word to Display:</samp></p>
+    <p><code class="type">12</code></p>
+    <p class="see">The columns are now 12 to 17, and the lines start again.</p>
+  </li>
+  <li data-machine="1">
+    <h3>Walk, and be watched</h3>
+    <p>Press <kbd>D</kbd> to go forward, <kbd>S</kbd> and <kbd>F</kbd> to turn left and right, and <kbd>A</kbd> to turn back, one at a time.</p>
+    <p class="see">On 103, a new line for each key that moves Bob:</p>
+    <table>
+      <tr><td>12</td><td>where he is in the maze</td></tr>
+      <tr><td>13</td><td>which way he looks</td></tr>
+      <tr><td>14</td><td>his points</td></tr>
+    </table>
+    <p>Take your hands off the keys, and the lines stop: when nobody moves, Maze War says nothing.</p>
+    <details><summary>Why such odd numbers?</summary><p>EtherWatch writes the words of a packet in octal, as the Alto's programmers did: 10 is <samp>12</samp>, and -5, in 16 bits, <samp>177773</samp>. A word that a packet does not have is left blank.</p></details>
+  </li>
+  <li data-machine="0">
+    <h3>Shoot</h3>
+    <p>Walk until Alice sees Bob, an eye in the corridor, and click <b class="yellow">YELLOW</b>. The map under each maze shows where its player is.</p>
+    <p class="see">On 103, a <samp>12</samp> in column 14 of Alice's packet and a <samp>177773</samp> in Bob's: 10 points for her, and -5 for him.</p>
+  </li>
+  <li data-machine="2">
+    <h3>Look for the observer</h3>
+    <p class="see">No line says <samp>From</samp> 103. The players cannot tell that it is there.</p>
+    <p>It pays for it too: it may miss a packet that comes right behind another, and nobody sends it again.</p>
+  </li>
+  <li data-machine="2">
+    <h3>Go on</h3>
+    <p>Press <kbd>H</kbd>, an address, as 102, and <kbd>Return</kbd> to watch only that Alto, or <kbd>H</kbd> and <kbd>Return</kbd> to watch all. <kbd>C</kbd> and then <kbd>Y</kbd> clears the lines, and <kbd>Q</kbd> quits.</p>
+  </li>
+</ol>
+<details data-include="history-network"></details>

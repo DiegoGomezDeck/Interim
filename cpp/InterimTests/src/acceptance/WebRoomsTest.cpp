@@ -94,6 +94,19 @@ TEST_CASE("The web's network-netexec room can start from a snapshot with its Gat
   CHECK(room.snapshots()[0].help().find("On station 101 type `NetExec`") != std::string::npos);
 }
 
+TEST_CASE("The web's network-etherwatch room puts two Alto IIs on the games disk, which has Maze War, and a third one on the diagnostics disk, which has EtherWatch, on the room's cable as stations 101, 102 and 103") {
+  const Room room = WebRooms::room("network-etherwatch.json");
+  REQUIRE(room.size() == 3);
+  REQUIRE(room.lanes().size() == 1);
+  CHECK(room.lanes()[0].isOnTheRoomCable());
+  CHECK(room.machine(0).run().drive0() == "disks/diablo/good/allgames.dsk");
+  CHECK(room.machine(0).run().hostAddress() == 0101);
+  CHECK(room.machine(1).run().drive0() == "disks/diablo/good/allgames.dsk");
+  CHECK(room.machine(1).run().hostAddress() == 0102);
+  CHECK(room.machine(2).run().drive0() == "contralto2/Disks/diag.dsk");
+  CHECK(room.machine(2).run().hostAddress() == 0103);
+}
+
 TEST_CASE("The web's network-mail room puts the Mesa Alto Gateway, the IFS file server at host 3, Ivy, whose mail server the Gateway's Pup-Network.txt names PA, the registry of Laurel's users, and two Alto IIs on the non-programmers' disk, which has Laurel, as the hosts it names Alan and Adele, on the room's cable") {
   const Room room = WebRooms::room("network-mail.json");
   REQUIRE(room.size() == 4);
@@ -125,7 +138,7 @@ static std::set<std::string> roomsAbout(const std::string& topic) {
 
 TEST_CASE("The web rooms with an Alto that runs a Smalltalk say that Smalltalk is its topic, and the rooms where two play that games is") {
   CHECK(roomsAbout("smalltalk") == std::set<std::string>{"network-smalltalk-ftp.json", "smalltalks.json"});
-  CHECK(roomsAbout("games") == std::set<std::string>{"network-maze-war.json", "network-trek.json"});
+  CHECK(roomsAbout("games") == std::set<std::string>{"network-etherwatch.json", "network-maze-war.json", "network-trek.json"});
 }
 
 TEST_CASE("Every web room is a room file that RoomJSON reads") {
@@ -180,6 +193,14 @@ TEST_CASE("The web's network-netexec room gives the Gateway its installation and
   REQUIRE(room.size() == 2);
   CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Install\r", "museum\r", "Gateway\r", "RunMesa Gateway\r" });
   CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "NetExec\r", "Boggs\r", "Kal\r", "StarWars\r", "PinBall\r" });
+}
+
+TEST_CASE("The web's network-etherwatch room gives the players Maze War and their names as commands, and the observer EtherWatch and the first word to display, where a player's packet tells where they are (rooms/network-etherwatch.json)") {
+  const Room room = WebRooms::room("network-etherwatch.json");
+  REQUIRE(room.size() == 3);
+  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "mazewar\r", "Alice\r" });
+  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "mazewar\r", "Bob\r" });
+  CHECK(typedBy(room.machine(2)) == std::vector<std::string>{ "EtherWatch\r", "12\r" });
 }
 
 TEST_CASE("The web's network-mail room gives each Alto the steps of its mail demo as commands, in their order: the Gateway its installation and its start, Ivy a date near 1984 and IFS, and Alan and Adele their Login and Laurel (rooms/network-mail.json)") {

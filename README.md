@@ -127,6 +127,7 @@ of a run file, so it needs no other file. All of them run at once; a click or a 
 | `network-names` | Ftp opens a connection by the other Alto's name, which the Mesa Gateway looks up | yes |
 | `network-netexec` | NetExec loads programs that the Mesa Gateway serves over the cable, not from the Alto's disk | yes |
 | `network-maze-war` | Maze War for two | yes |
+| `network-etherwatch` | Two Altos play Maze War, and a third one, a silent observer, watches their packets with EtherWatch | yes |
 | `network-trek` | Trek for two | yes |
 | `network-chat` | Two Altos in conversation with Chat | yes |
 | `network-teleswat` | Swat, the debugger, on one Alto debugs the other | yes |
