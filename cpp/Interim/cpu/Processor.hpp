@@ -108,6 +108,8 @@ private:
 
   void loadR(const MicroInstruction& instruction, unsigned short shifterOutput, Task task);
 
+  bool replacesLoadR(const MicroInstruction& instruction, Task task) const;
+
   void loadT(const MicroInstruction& instruction, unsigned short busWord, unsigned short aluWord);
 
   void loadControlRAMAddressRegister(unsigned short aluWord);

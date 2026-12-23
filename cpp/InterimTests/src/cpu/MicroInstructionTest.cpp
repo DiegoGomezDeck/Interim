@@ -5,6 +5,7 @@
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
+#include "fakes/MicroWords.hpp"
 
 
 TEST_CASE("MicroInstruction keeps the 32-bit word it decodes, which RDRAM reads a half of (manual 8.5)") {
@@ -58,6 +59,15 @@ TEST_CASE("MicroInstruction has a task-specific F2 when F2 is 10B or more: the f
   for (int f2 = 0; f2 < functions; f2++) {
     CHECK(MicroInstruction((unsigned int) f2 << f2Offset).hasTaskSpecificF2() == (f2 >= firstTaskSpecific));
   }
+}
+
+TEST_CASE("MicroInstruction concerns its task when its F1, F2 or BS is task-specific, or when its F2 is MD_, which the Trident decodes to gate its input onto the BUS; not when a CONSTANT leaves BS undecoded (manual 2.1; TriConBody.mu)") {
+  CHECK(MicroInstruction(MicroWords::f1(SpecialFunction1::TASK_SPECIFIC_10)).concernsItsTask());
+  CHECK(MicroInstruction(MicroWords::f2(SpecialFunction2::TASK_SPECIFIC_10)).concernsItsTask());
+  CHECK(MicroInstruction(MicroWords::bs(BusSource::TASK_SPECIFIC_3)).concernsItsTask());
+  CHECK(MicroInstruction(MicroWords::f2(SpecialFunction2::LOAD_MD)).concernsItsTask());
+  CHECK_FALSE(MicroInstruction(MicroWords::bs(BusSource::TASK_SPECIFIC_3) | MicroWords::f1(SpecialFunction1::CONSTANT)).concernsItsTask());
+  CHECK_FALSE(MicroInstruction(MicroWords::bs(BusSource::READ_MD) | MicroWords::f1(SpecialFunction1::BLOCK) | MicroWords::f2(SpecialFunction2::BUS_EQUALS_ZERO)).concernsItsTask());
 }
 
 TEST_CASE("MicroInstruction LoadT is bit 11, the one after F2") {

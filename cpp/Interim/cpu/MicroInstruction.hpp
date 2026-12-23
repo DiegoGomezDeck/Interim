@@ -70,6 +70,8 @@ public:
 
   bool hasTaskSpecificBS() const;
 
+  bool concernsItsTask() const;
+
   bool loadsR() const;
 
   bool readsMD() const;

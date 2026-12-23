@@ -75,6 +75,10 @@ bool MicroInstruction::hasTaskSpecificBS() const {
   return !readsConstant() && (_bs == BusSource::TASK_SPECIFIC_3 || _bs == BusSource::TASK_SPECIFIC_4);
 }
 
+bool MicroInstruction::concernsItsTask() const {
+  return hasTaskSpecificF1() || hasTaskSpecificF2() || hasTaskSpecificBS() || _f2 == SpecialFunction2::LOAD_MD;
+}
+
 bool MicroInstruction::loadsR() const {
   return !readsConstant() && _bs == BusSource::LOAD_R;
 }

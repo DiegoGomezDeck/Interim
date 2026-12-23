@@ -16,6 +16,7 @@ private:
   int              _blocks;
   int              _switches;
   int              _executions;
+  mutable int      _questions;
 
 public:
   explicit TaskSpecificFunctionsSpy(unsigned short busSource) :
@@ -26,8 +27,13 @@ public:
   _f1Modifier(0),
   _blocks(0),
   _switches(0),
-  _executions(0)
+  _executions(0),
+  _questions(0)
   {
+  }
+
+  int questions() const {
+    return _questions;
   }
 
   int switches() const {
@@ -71,6 +77,7 @@ public:
   }
 
   unsigned short busAND(const MicroInstruction& instruction) override {
+    _questions++;
     return _busAND;
   }
 
@@ -81,10 +88,12 @@ public:
   }
 
   bool isEmulated(const MicroInstruction& instruction) const override {
+    _questions++;
     return true;
   }
 
   int rsel(const MicroInstruction& instruction, const Registers& registers) const override {
+    _questions++;
     return instruction.rsel();
   }
 
@@ -97,6 +106,7 @@ public:
   }
 
   bool replacesLoadR(const MicroInstruction& instruction) const override {
+    _questions++;
     return false;
   }
 };

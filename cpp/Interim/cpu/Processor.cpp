@@ -193,7 +193,7 @@ bool Processor::haltsAt(const MicroInstruction& instruction, Task task) {
 }
 
 bool Processor::refuses(const MicroInstruction& instruction, Task task) const {
-  return !taskSpecificFunctions(task)->isEmulated(instruction);
+  return instruction.concernsItsTask() && !taskSpecificFunctions(task)->isEmulated(instruction);
 }
 
 void Processor::halt(const std::string& reason) {
@@ -315,7 +315,7 @@ int Processor::nextModifier(const MicroInstruction& instruction, unsigned short 
 
 unsigned short Processor::bus(const MicroInstruction& instruction, Task task) {
   const unsigned short word = gatedSources(instruction, task);
-  return Word16::fromInt(word & taskSpecificFunctions(task)->busAND(instruction));
+  return instruction.concernsItsTask() ? Word16::fromInt(word & taskSpecificFunctions(task)->busAND(instruction)) : word;
 }
 
 unsigned short Processor::gatedSources(const MicroInstruction& instruction, Task task) {
@@ -330,7 +330,7 @@ unsigned short Processor::gatedSources(const MicroInstruction& instruction, Task
 }
 
 int Processor::rsel(const MicroInstruction& instruction, Task task) const {
-  return taskSpecificFunctions(task)->rsel(instruction, _registers);
+  return instruction.hasTaskSpecificF2() ? taskSpecificFunctions(task)->rsel(instruction, _registers) : instruction.rsel();
 }
 
 unsigned short Processor::constant(const MicroInstruction& instruction) const {
@@ -362,9 +362,13 @@ ALUOutput Processor::alu(const MicroInstruction& instruction, unsigned short bus
 }
 
 void Processor::loadR(const MicroInstruction& instruction, unsigned short shifterOutput, Task task) {
-  if (instruction.loadsR() && !taskSpecificFunctions(task)->replacesLoadR(instruction)) {
+  if (instruction.loadsR() && !replacesLoadR(instruction, task)) {
     _registers.loadR(rsel(instruction, task), shifterOutput);
   }
+}
+
+bool Processor::replacesLoadR(const MicroInstruction& instruction, Task task) const {
+  return instruction.hasTaskSpecificF2() && taskSpecificFunctions(task)->replacesLoadR(instruction);
 }
 
 void Processor::loadT(const MicroInstruction& instruction, unsigned short busWord, unsigned short aluWord) {
@@ -404,7 +408,7 @@ void Processor::block(const MicroInstruction& instruction, Task task) {
   if (instruction.f1() == SpecialFunction1::BLOCK) {
     taskSpecificFunctions(task)->block();
   }
-  if (_systemType->clearsWAKEMRT(instruction)) {
+  if (instruction.startsRefresh() && _systemType->clearsWAKEMRT(instruction)) {
     taskSpecificFunctions(Task::MRT)->block();
   }
 }

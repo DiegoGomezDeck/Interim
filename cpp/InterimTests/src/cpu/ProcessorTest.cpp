@@ -1612,7 +1612,21 @@ TEST_CASE("Processor gives a task-specific F1 and the BUS to the running task's 
   CHECK(functions.f1Bus() == word);
 }
 
-TEST_CASE("Processor ANDs the running task's busAND onto the BUS for every instruction, not only a task-specific F1: the Trident's STATUS is F2 10B and ANDs its status before the ALU (TriConBody.mu STATUS, nSTATUS 'for Bus ANDing'; manual 2.1)") {
+TEST_CASE("Processor asks the running task's functions nothing for a microinstruction that uses none of them, as most do: it reads R, loads R and carries on") {
+  const int                r5 = 5;
+  ProcessorRig             rig;
+  TaskSpecificFunctionsSpy functions(0);
+  rig.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_100B));
+  rig.store(MI_100B, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, KEEP), MI_101B));
+  Processor processor = rig.processor();
+  processor.connect(Task::EMULATOR, &functions);
+  processor.cycle();
+  processor.cycle();
+  CHECK(functions.executions() == 2);
+  CHECK(functions.questions()  == 0);
+}
+
+TEST_CASE("Processor ANDs the running task's busAND onto the BUS for a task-specific F2 too, not only a task-specific F1: the Trident's STATUS is F2 10B and ANDs its status before the ALU (TriConBody.mu STATUS, nSTATUS 'for Bus ANDing'; manual 2.1)") {
   const int              r5     = 5;
   const unsigned short   word   = 0123456;
   const unsigned short   status = 0070707;
