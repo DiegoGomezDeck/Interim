@@ -296,7 +296,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `iran-wars.json` | Alto II XM | 1K | `disks/diablo/good/netboot-games.dsk44`, the pack of `netboot-games.json` | `BootFrom IranWars.boot` |
 | `pac-man-6.json` | Alto II XM | 1K | `disks/diablo/good/gamesb.dsk`, the pack of `gamesb.json` | `Z-PACMAN` |
 | `cutie.json`, `life.json`, `mastermind.json`, `maze.json`, `mugshot.json`, `othello.json`, `rubic.json`, `trek-79.json` | Alto II XM | 1K | `contralto2/Disks/games.dsk`, the pack of `games.json` | `cutie`, `Life64`, `MasterMind`, `maze`, `MugShot`, `othello`, `rubic` and `SpaceWar` |
-| `turkey.json` | Alto II XM | 1K | `contralto2/Disks/gamesb.dsk`, the pack of `gamesb.json` | `Turkey` |
+| `turkey.json` | Alto II XM | 1K | `disks/diablo/good/gamesb.dsk`, the pack of `gamesb.json` | `Turkey` |
 | `reversi.json` | Alto II XM | 1K | `disks/diablo/good/alto-boots.dsk44`, the pack of `alto-boots.json` | `BootFrom Reversi.boot` |
 | `alto-clock.json`, `calculator.json`, `dancing-cube.json`, `globe.json`, `kaleidoscope.json`, `kinetic.json`, `petal.json`, `polygons.json` | Alto II XM | 1K | `contralto2/Disks/games.dsk`, the pack of `games.json` | `aclock`, `calculator`, `dance`, `equinox`, `kal` and `kal60`, `kinetic4`, `BootFrom Petal.Boot` and `polygons` |
 | `bravo.json`, `draw.json` | Alto II XM | 1K | `contralto2/Disks/nonprog.dsk`, the pack of `nonprog.json` | `Bravo/e`, Bravo with its own manual, and `DRAW` |
