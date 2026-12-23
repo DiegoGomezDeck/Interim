@@ -11,6 +11,7 @@
 #import "RightPanelView.h"
 #import "RoomScreensView.h"
 #import "RunBackground.h"
+#import "RunCommandsMenu.h"
 #import "TouchMouse.h"
 
 #include "Run.hpp"
@@ -229,16 +230,10 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (UIMenu*)commandsMenu {
-  NSMutableArray<UIAction*>* actions  = [NSMutableArray array];
   __weak AltoViewController* weakSelf = self;
-  for (size_t index = 0; index < _commands.size(); index++) {
-    UIAction* action = [UIAction actionWithTitle:stringOf(_commands[index].label()) image:nil identifier:nil handler:^(UIAction* chosen) {
-      [weakSelf typeCommandAt:(NSInteger) index];
-    }];
-    action.subtitle = stringOf(_commands[index].text());
-    [actions addObject:action];
-  }
-  return [UIMenu menuWithChildren:actions];
+  return [RunCommandsMenu menuOf:_commands choose:^(NSInteger index) {
+    [weakSelf typeCommandAt:index];
+  }];
 }
 
 - (void)typeTheCommand {
