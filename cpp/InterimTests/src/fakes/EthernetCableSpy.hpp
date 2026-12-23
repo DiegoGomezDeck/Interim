@@ -40,6 +40,10 @@ public:
     return _receiver != NULL;
   }
 
+  PacketReceiver* receiver() const {
+    return _receiver;
+  }
+
   int receivePendingCalls() const {
     return _receivePendingCalls;
   }

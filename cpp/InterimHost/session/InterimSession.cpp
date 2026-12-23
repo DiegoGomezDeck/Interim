@@ -1,41 +1,107 @@
 #include "InterimSession.hpp"
 
+#include <utility>
+
 
 InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress, const AltoBoards& boards, InterimSessionHost* host) :
-  _powered(proms, system, controlMemory, hostAddress, boards),
+  _proms(proms),
+  _system(system),
+  _controlMemory(controlMemory),
+  _hostAddress(hostAddress),
+  _boards(boards),
+  _powered(coldAlto()),
+  _screen(_powered->screen()),
+  _packs(),
+  _tridentPacks(),
+  _noAudioSink(),
+  _audioSink(&_noAudioSink),
+  _hasLoudspeaker(false),
   _noCable(),
   _cable(&_noCable),
+  _transceiver(),
   _printTray(host),
   _host(host),
+  _isOff(false),
   _haltedAtFrameStart(false),
   _frameStartMillis(0)
 {
-  _powered.alto()->connectPageSink(&_printTray);
+  connect(_powered.get());
+}
+
+std::unique_ptr<PoweredAlto> InterimSession::coldAlto() const {
+  return std::make_unique<PoweredAlto>(_proms, _system, _controlMemory, _hostAddress, _boards);
+}
+
+void InterimSession::startCold() {
+  std::unique_ptr<PoweredAlto> cold = coldAlto();
+  connect(cold.get());
+  _screen.show(cold->screen());
+  _powered = std::move(cold);
+}
+
+void InterimSession::connect(PoweredAlto* powered) {
+  for (const auto& [unit, pack] : _packs) {
+    powered->loadPack(unit, pack);
+  }
+  for (const auto& [drive, pack] : _tridentPacks) {
+    powered->loadTridentPack(drive, pack);
+  }
+  powered->connectAudioSink(_audioSink);
+  if (_hasLoudspeaker) {
+    powered->plugLoudspeaker();
+  }
+  powered->alto()->connectPageSink(&_printTray);
+  powered->alto()->connectHostInterface(_cable);
+  if (_transceiver != nullptr) {
+    powered->alto()->plugInto(_transceiver.get());
+  }
+}
+
+void InterimSession::powerOff() {
+  if (_transceiver != nullptr) {
+    _transceiver->powerOff();
+  }
+  startCold();
+  _isOff = true;
+}
+
+void InterimSession::powerOn() {
+  _cable->receivePending();
+  startCold();
+  _isOff = false;
+}
+
+bool InterimSession::isOff() const {
+  return _isOff;
 }
 
 AltoHardware* InterimSession::machine() {
-  return _powered.alto()->machine();
+  return _powered->alto()->machine();
 }
 
 void InterimSession::loadPack(DiskUnit unit, DiskPack* pack) {
-  _powered.loadPack(unit, pack);
+  _packs[unit] = pack;
+  _powered->loadPack(unit, pack);
 }
 
 void InterimSession::loadTridentPack(int drive, DiskPack* pack) {
-  _powered.loadTridentPack(drive, pack);
+  _tridentPacks[drive] = pack;
+  _powered->loadTridentPack(drive, pack);
 }
 
 void InterimSession::connectAudioSink(AudioSink* sink) {
-  _powered.connectAudioSink(sink);
+  _audioSink = sink;
+  _powered->connectAudioSink(sink);
 }
 
 void InterimSession::plugLoudspeaker() {
-  _powered.plugLoudspeaker();
+  _hasLoudspeaker = true;
+  _powered->plugLoudspeaker();
 }
 
 void InterimSession::plugIntoCable(EthernetCable* cable) {
   _cable = cable;
-  _powered.alto()->connectHostInterface(cable);
+  _powered->alto()->connectHostInterface(cable);
 }
 
 const PrintTray& InterimSession::printTray() const {
@@ -43,76 +109,80 @@ const PrintTray& InterimSession::printTray() const {
 }
 
 const AltoScreen* InterimSession::screen() const {
-  return _powered.screen();
+  return &_screen;
 }
 
 PacedInput* InterimSession::input() {
-  return _powered.alto()->input();
+  return _powered->alto()->input();
 }
 
 HostPointer* InterimSession::pointer() {
-  return _powered.pointer();
+  return _powered->pointer();
 }
 
 void InterimSession::step() {
+  if (_isOff) {
+    return;
+  }
   startFrame(_host->nowMillis());
-  _powered.alto()->run(_powered.pacer()->cyclesFor(_frameStartMillis));
+  _powered->alto()->run(_powered->pacer()->cyclesFor(_frameStartMillis));
   endFrame();
 }
 
 void InterimSession::startFrame(double startMillis) {
-  _haltedAtFrameStart = _powered.alto()->isHalted();
+  _haltedAtFrameStart = _powered->alto()->isHalted();
   _frameStartMillis   = startMillis;
-  _powered.mouseFollower()->step();
+  _powered->mouseFollower()->step();
   _cable->receivePending();
 }
 
 void InterimSession::plugInto(EthernetTransceiver* transceiver) {
-  _powered.alto()->plugInto(transceiver);
+  _transceiver = std::make_unique<PoweredTransceiver>(transceiver);
+  _powered->alto()->plugInto(_transceiver.get());
 }
 
 void InterimSession::cycle() {
-  _powered.alto()->cycle();
+  _powered->alto()->cycle();
 }
 
 void InterimSession::endFrame() {
   _host->showFrame();
   measureSpeed(_frameStartMillis);
-  _host->showActivity(*_powered.activity(), _powered.alto()->isHalted());
-  _powered.activity()->startFrame();
+  _host->showActivity(*_powered->activity(), _powered->alto()->isHalted());
+  _powered->activity()->startFrame();
   showHaltOnce(_haltedAtFrameStart);
 }
 
 void InterimSession::measureSpeed(double startMillis) {
-  if (_powered.speedMeter()->frameRan(_powered.alto()->cycles(), startMillis, _host->nowMillis())) {
-    _host->showSpeed(_powered.speedMeter()->speed());
+  if (_powered->speedMeter()->frameRan(_powered->alto()->cycles(), startMillis, _host->nowMillis())) {
+    _host->showSpeed(_powered->speedMeter()->speed());
   }
 }
 
 void InterimSession::showHaltOnce(bool wasHalted) {
-  if (!wasHalted && _powered.alto()->isHalted()) {
-    _host->showHalt(_powered.alto()->haltReason(), _powered.alto()->cycles());
+  if (!wasHalted && _powered->alto()->isHalted()) {
+    _host->showHalt(_powered->alto()->haltReason(), _powered->alto()->cycles());
   }
 }
 
 long long InterimSession::cycles() const {
-  return _powered.alto()->cycles();
+  return _powered->alto()->cycles();
 }
 
 bool InterimSession::isHalted() const {
-  return _powered.alto()->isHalted();
+  return _isOff || _powered->alto()->isHalted();
 }
 
 const std::string& InterimSession::haltReason() const {
-  return _powered.alto()->haltReason();
+  return _powered->alto()->haltReason();
 }
 
 void InterimSession::saveTo(SnapshotWriter* writer) const {
-  _powered.alto()->saveTo(writer);
+  _powered->alto()->saveTo(writer);
 }
 
 void InterimSession::restoreFrom(SnapshotReader* reader) {
-  _powered.alto()->restoreFrom(reader);
-  _powered.alto()->input()->pacer()->releaseAll();
-  _powered.activity()->startFrame();
+  _powered->alto()->restoreFrom(reader);
+  _powered->alto()->input()->pacer()->releaseAll();
+  _powered->activity()->startFrame();
 }

@@ -2,6 +2,7 @@
 #define InterimSession_hpp
 
 #include "audio/AudioSink.hpp"
+#include "audio/NoAudioSink.hpp"
 #include "cpu/ControlMemoryConfiguration.hpp"
 #include "cpu/PROMImages.hpp"
 #include "disk/DiskPack.hpp"
@@ -16,6 +17,8 @@
 #include "session/InterimSessionHost.hpp"
 #include "session/NoEthernetCable.hpp"
 #include "session/PoweredAlto.hpp"
+#include "session/PoweredScreen.hpp"
+#include "session/PoweredTransceiver.hpp"
 #include "session/PrintTray.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
@@ -23,18 +26,39 @@
 #include "system/AltoHardware.hpp"
 #include "system/AltoSystem.hpp"
 
+#include <map>
+#include <memory>
 #include <string>
 
 
 class InterimSession : public FocusableMachine, public CycledMachine {
 private:
-  PoweredAlto               _powered;
-  NoEthernetCable           _noCable;
-  EthernetCable*            _cable;
-  PrintTray                 _printTray;
-  InterimSessionHost* const _host;
-  bool                      _haltedAtFrameStart;
-  double                    _frameStartMillis;
+  const PROMImages* const                 _proms;
+  const AltoSystem* const                 _system;
+  const ControlMemoryConfiguration* const _controlMemory;
+  const int                               _hostAddress;
+  const AltoBoards                        _boards;
+  std::unique_ptr<PoweredAlto>            _powered;
+  PoweredScreen                           _screen;
+  std::map<DiskUnit, DiskPack*>           _packs;
+  std::map<int, DiskPack*>                _tridentPacks;
+  NoAudioSink                             _noAudioSink;
+  AudioSink*                              _audioSink;
+  bool                                    _hasLoudspeaker;
+  NoEthernetCable                         _noCable;
+  EthernetCable*                          _cable;
+  std::unique_ptr<PoweredTransceiver>     _transceiver;
+  PrintTray                               _printTray;
+  InterimSessionHost* const               _host;
+  bool                                    _isOff;
+  bool                                    _haltedAtFrameStart;
+  double                                  _frameStartMillis;
+
+  std::unique_ptr<PoweredAlto> coldAlto() const;
+
+  void startCold();
+
+  void connect(PoweredAlto* powered);
 
   void measureSpeed(double startMillis);
 
@@ -46,6 +70,12 @@ public:
   InterimSession(const InterimSession&) = delete;
 
   InterimSession& operator=(const InterimSession&) = delete;
+
+  void powerOff();
+
+  void powerOn();
+
+  bool isOff() const;
 
   AltoHardware* machine();
 

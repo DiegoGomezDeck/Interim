@@ -2,14 +2,18 @@
 
 #include "activity/AltoHardwareActivity.hpp"
 #include "audio/Loudspeaker.hpp"
+#include "cpu/AddressModifier.hpp"
 #include "cpu/BusSource.hpp"
 #include "cpu/EmulatorFunctions.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
+#include "dover/PrintedPage.hpp"
+#include "ethernet/EthernetFunctions.hpp"
+#include "ethernet/EthernetTiming.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/AudioSinkSpy.hpp"
-#include "fakes/DiskPackFake.hpp"
 #include "fakes/CycleClockFake.hpp"
+#include "fakes/DiskPackFake.hpp"
 #include "fakes/EthernetCableSpy.hpp"
 #include "fakes/EthernetTransceiverSpy.hpp"
 #include "fakes/MicroWords.hpp"
@@ -21,6 +25,7 @@
 #include "input/KeysetKey.hpp"
 #include "input/MouseButton.hpp"
 #include "microcode/Task.hpp"
+#include "room/CableLane.hpp"
 #include "room/CycledMachine.hpp"
 #include "session/InterimSession.hpp"
 #include "session/InterimSessionHost.hpp"
@@ -29,7 +34,9 @@
 #include "snapshot/SnapshotCopy.hpp"
 #include "system/AltoBoards.hpp"
 #include "system/AltoIIXMSystem.hpp"
+#include "timing/AltoTiming.hpp"
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -49,6 +56,7 @@ public:
   std::vector<std::string> shown;
   std::vector<Speed>       speeds;
   std::vector<bool>        drive0Loaded;
+  std::vector<bool>        trident3Loaded;
   std::vector<int>         frameCycles;
   std::vector<int>         dacSamples;
   std::string              haltReason;
@@ -59,6 +67,7 @@ public:
     shown(),
     speeds(),
     drive0Loaded(),
+    trident3Loaded(),
     frameCycles(),
     dacSamples(),
     haltReason(),
@@ -87,6 +96,7 @@ public:
   void showActivity(const AltoHardwareActivity& activity, bool halted) override {
     shown.push_back(halted ? "activity halted" : "activity");
     drive0Loaded.push_back(activity.lights(DiskUnit::DP0).isLoaded());
+    trident3Loaded.push_back(activity.tridentLights(3).isLoaded());
     frameCycles.push_back(activity.frameCycles());
     dacSamples.push_back(activity.dacSamples());
   }
@@ -429,4 +439,298 @@ TEST_CASE("InterimSession opened from a snapshot types the rest of a text half p
   SnapshotCopy::restore(saved, &restored);
   CHECK(shows(typed, &restored));
   CHECK_FALSE(shows(typed, &saved));
+}
+
+static const int R5        = 5;
+static const int AUDIO_DAC = 0177776;
+
+static void writeInMemory(InterimSession* session, int address, unsigned short word) {
+  const_cast<MainMemory&>(session->machine()->mainMemory()).write(address, word, Task::EMULATOR, false);
+}
+
+static unsigned short readFromMemory(InterimSession* session, int address) {
+  return session->machine()->mainMemory().read(address, Task::EMULATOR, false);
+}
+
+static int executeEtherF2(InterimSession* session, SpecialFunction2 f2, unsigned short bus) {
+  return session->machine()->taskSpecificFunctions(Task::ETHER)->executeF2(MicroInstruction(MicroWords::f2(f2)), bus, &session->machine()->loadableRegisters());
+}
+
+static void startTransmitting(InterimSession* session) {
+  const int wordsToStart = 15;
+  executeEtherF2(session, EthernetFunctions::EOSFCT, 0);
+  for (int word = 0; word < wordsToStart; word++) {
+    executeEtherF2(session, EthernetFunctions::EODFCT, 0123);
+  }
+}
+
+static void startReceiving(InterimSession* session) {
+  executeEtherF2(session, EthernetFunctions::EISFCT, 0);
+}
+
+static bool hasReceived(InterimSession* session) {
+  return executeEtherF2(session, EthernetFunctions::ECBFCT, 0) != AddressModifier::NONE;
+}
+
+TEST_CASE("InterimSession powered off runs no cycle and shows its host nothing, and its screen is black") {
+  const unsigned short       allBlack = 0177777;
+  const PROMImagesFake       proms    = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  const AltoScreen*          screen = session.screen();
+  CHECK_FALSE(session.isOff());
+  session.step();
+  host.setNowMillis(FRAME_MILLIS);
+  session.step();
+  host.shown.clear();
+  session.powerOff();
+  host.setNowMillis(2 * FRAME_MILLIS);
+  session.step();
+  CHECK(session.isOff());
+  CHECK(session.isHalted());
+  CHECK(session.cycles() == 0);
+  CHECK(host.shown.empty());
+  CHECK(session.screen() == screen);
+  CHECK(screen->word(0, 0) == allBlack);
+}
+
+TEST_CASE("InterimSession powered on again starts cold: at cycle 0, with neither the memory nor the registers of before, on the host address its backplane has") {
+  const int                  address     = 01000;
+  const int                  hostAddress = 0123;
+  const PROMImagesFake       proms       = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  InterimSessionHostSpy      coldHost;
+  InterimSession             session(&proms, &system, &controlRAM, hostAddress, AltoBoards::none(), &host);
+  const InterimSession       cold(&proms, &system, &controlRAM, hostAddress, AltoBoards::none(), &coldHost);
+  session.machine()->run(CYCLES_IN_TEN_MILLIS);
+  session.machine()->loadableRegisters().loadR(R5, 0123);
+  writeInMemory(&session, address, 0123);
+  REQUIRE(readFromMemory(&session, address) == 0123);
+  session.powerOff();
+  session.powerOn();
+  CHECK_FALSE(session.isOff());
+  CHECK_FALSE(session.isHalted());
+  CHECK(readFromMemory(&session, address) == 0);
+  CHECK(SnapshotCopy::savesTheSame(session, cold));
+}
+
+TEST_CASE("InterimSession powered on again has the same packs in its drives, with what was written on them") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::withTrident(), &host);
+  DiskPackFake               diablo;
+  DiskPackFake               trident(815);
+  session.loadPack(DiskUnit::DP0, &diablo);
+  session.loadTridentPack(3, &trident);
+  diablo.write(0, 1, 11, DiskRecord::DATA, 255, 0x9ABC);
+  session.powerOff();
+  session.powerOn();
+  session.startFrame(0);
+  session.endFrame();
+  CHECK(host.drive0Loaded == std::vector<bool>({ true }));
+  CHECK(host.trident3Loaded == std::vector<bool>({ true }));
+  CHECK(diablo.read(0, 1, 11, DiskRecord::DATA, 255) == 0x9ABC);
+}
+
+TEST_CASE("InterimSession powered on again runs an Alto that had halted") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::refusing();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  RefusingFunctionsFake      refusing;
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  session.machine()->connect(Task::EMULATOR, &refusing);
+  session.cycle();
+  REQUIRE(session.isHalted());
+  session.powerOff();
+  session.powerOn();
+  CHECK_FALSE(session.isHalted());
+  CHECK(session.haltReason().empty());
+}
+
+TEST_CASE("InterimSession powered on again holds no key held before, and types nothing that was left to type or typed while it was off") {
+  const long long                   threeHolds = 3 * InputPacer::MOUSE_BUTTON_HOLD_CYCLES;
+  const PROMImagesFake              proms      = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem              system;
+  const OneKRAMConfiguration        controlRAM;
+  InterimSessionHostSpy             host;
+  InterimSession                    session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  const std::vector<unsigned short> idle = inputWordsOf(&session);
+  session.input()->pacer()->keyDown(AltoKey::A);
+  session.input()->paste("before");
+  run(&session, threeHolds);
+  REQUIRE(inputWordsOf(&session) != idle);
+  session.powerOff();
+  session.input()->pacer()->keyDown(AltoKey::B);
+  session.input()->paste("while off");
+  session.powerOn();
+  for (int hold = 0; hold < 10; hold++) {
+    CHECK(inputWordsOf(&session) == idle);
+    run(&session, InputPacer::HOLD_CYCLES);
+  }
+}
+
+TEST_CASE("InterimSession powered on again sounds on the speaker its host connected") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  AudioSinkSpy               speaker;
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  session.connectAudioSink(&speaker);
+  session.powerOff();
+  session.powerOn();
+  writeInMemory(&session, AUDIO_DAC, 0123);
+  CHECK(speaker.samples() == std::vector<unsigned short>({ 0123 }));
+}
+
+TEST_CASE("InterimSession powered on again has the loudspeaker still plugged into its Alto's utility port, at rest, silent while the Alto was off") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::holding(UTILOUTMicrocodeFake());
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  AudioSinkSpy               sink;
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  session.connectAudioSink(&sink);
+  session.plugLoudspeaker();
+  UTILOUTMicrocodeFake::storeAtUTILOUT(session.machine(), UTILOUT_9);
+  session.powerOff();
+  session.step();
+  CHECK(sink.samples() == std::vector<unsigned short>({Loudspeaker::PUSHED}));
+  session.powerOn();
+  UTILOUTMicrocodeFake::storeAtUTILOUT(session.machine(), UTILOUT_9);
+  CHECK(sink.samples() == std::vector<unsigned short>({Loudspeaker::PUSHED, Loudspeaker::PUSHED}));
+}
+
+TEST_CASE("InterimSession powered off and on again keeps the sheets printed before in its print tray") {
+  const PROMImagesFake               proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem               system;
+  const OneKRAMConfiguration         controlRAM;
+  InterimSessionHostSpy              host;
+  InterimSession                     session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::withOrbit(), &host);
+  const PrintTray* const             tray  = &session.printTray();
+  const std::unique_ptr<PrintedPage> sheet(new PrintedPage());
+  const_cast<PrintTray*>(tray)->pagePrinted(*sheet);
+  session.powerOff();
+  session.powerOn();
+  CHECK(&session.printTray() == tray);
+  CHECK(tray->pages() == 1);
+}
+
+TEST_CASE("InterimSession powered on again is on the cable of its host, whose packets sent to it while it was off are lost") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  EthernetCableSpy           cable;
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  session.plugIntoCable(&cable);
+  session.powerOff();
+  PacketReceiver* const whileOff = cable.receiver();
+  session.powerOn();
+  CHECK(cable.receivePendingCalls() == 1);
+  CHECK(cable.receiver() != whileOff);
+}
+
+TEST_CASE("InterimSession powered off cuts the packet it was sending: the cable falls silent and the others on it go on, and once powered on again it hears them") {
+  const unsigned int         neverTouchesTheEthernet = 0;
+  const double               threeWordsMillis        = 0.02;
+  const PROMImagesFake       proms                   = AltoIIPROMImagesFake::repeating(neverTouchesTheEthernet);
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      firstHost;
+  InterimSessionHostSpy      secondHost;
+  InterimSessionHostSpy      clock;
+  InterimSession             first(&proms, &system, &controlRAM, 0101, AltoBoards::none(), &firstHost);
+  InterimSession             second(&proms, &system, &controlRAM, 0102, AltoBoards::none(), &secondHost);
+  CableLane                  lane({ &first, &second }, &clock);
+  lane.step();
+  startTransmitting(&first);
+  clock.setNowMillis(threeWordsMillis);
+  lane.step();
+  const long long cut = lane.cycles();
+  first.powerOff();
+  lane.awaitSilence();
+  CHECK(lane.cycles() > cut);
+  CHECK(lane.cycles() < cut + EthernetTiming::WORD_CYCLES);
+  CHECK(first.cycles() == 0);
+  CHECK(second.cycles() == lane.cycles());
+  first.powerOn();
+  startReceiving(&first);
+  startTransmitting(&second);
+  lane.awaitSilence();
+  CHECK(hasReceived(&first));
+}
+
+TEST_CASE("InterimSession powered on again on a cable runs the cycles of its lane from then on, and no more for the time it was off") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      firstHost;
+  InterimSessionHostSpy      secondHost;
+  InterimSessionHostSpy      clock;
+  InterimSession             first(&proms, &system, &controlRAM, 0101, AltoBoards::none(), &firstHost);
+  InterimSession             second(&proms, &system, &controlRAM, 0102, AltoBoards::none(), &secondHost);
+  CableLane                  lane({ &first, &second }, &clock);
+  lane.step();
+  first.powerOff();
+  clock.setNowMillis(FRAME_MILLIS);
+  lane.step();
+  const long long laneCycles = lane.cycles();
+  CHECK(second.cycles() == laneCycles);
+  first.powerOn();
+  clock.setNowMillis(2 * FRAME_MILLIS);
+  lane.step();
+  CHECK(first.cycles() == lane.cycles() - laneCycles);
+  CHECK(second.cycles() == lane.cycles());
+}
+
+TEST_CASE("InterimSession powered on on a cable whose Altos were all off runs at once, and catches up no more than a paused frame") {
+  const double               tenMinutes  = 600000;
+  const long long            fiftyMillis = 50 * (long long) AltoTiming::CYCLES_PER_SECOND / 1000;
+  const PROMImagesFake       proms       = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  InterimSessionHostSpy      clock;
+  InterimSession             session(&proms, &system, &controlRAM, 0101, AltoBoards::none(), &host);
+  CableLane                  lane({ &session }, &clock);
+  lane.step();
+  session.powerOff();
+  CHECK(lane.isHalted());
+  clock.setNowMillis(tenMinutes);
+  session.powerOn();
+  CHECK_FALSE(lane.isHalted());
+  lane.step();
+  CHECK(session.cycles() > 0);
+  CHECK(session.cycles() <= fiftyMillis + 1);
+}
+
+TEST_CASE("InterimSession powered on again off a cable runs no cycles for the time it was off, and measures its speed from then on") {
+  const double               tenMinutes = 600000;
+  const PROMImagesFake       proms      = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  session.step();
+  host.setNowMillis(FRAME_MILLIS);
+  session.step();
+  session.powerOff();
+  host.setNowMillis(tenMinutes);
+  session.powerOn();
+  session.step();
+  CHECK(session.cycles() == 0);
+  for (int frame = 1; frame <= FRAMES_IN_ONE_SECOND; frame++) {
+    host.setNowMillis(tenMinutes + frame * FRAME_MILLIS);
+    session.step();
+  }
+  REQUIRE(host.speeds.size() == 1);
+  CHECK(host.speeds[0].realTimeRatio() == doctest::Approx(1.0).epsilon(0.001));
 }
