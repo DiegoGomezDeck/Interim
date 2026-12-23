@@ -9,6 +9,8 @@ class Run;
 
 - (void)altoCard:(AltoCardView*)card didAskToType:(NSString*)text;
 
+- (void)altoCard:(AltoCardView*)card didAskForPower:(BOOL)on;
+
 - (void)altoCardDidAskToClose:(AltoCardView*)card;
 
 - (void)altoCardDidShowHalt:(AltoCardView*)card;
@@ -18,6 +20,7 @@ class Run;
 @interface AltoCardView : UIView
 
 @property(nonatomic, readonly) UILabel*             nameLabel;
+@property(nonatomic, readonly) UIButton*            powerButton;
 @property(nonatomic, readonly) UIButton*            closeButton;
 @property(nonatomic, readonly) InfoView*            infoView;
 @property(nonatomic, readonly) UIButton*            commandListButton;
@@ -25,6 +28,8 @@ class Run;
 @property(nonatomic, weak) id<AltoCardViewDelegate> delegate;
 
 - (instancetype)initWithLabel:(NSString*)label run:(const Run&)run NS_DESIGNATED_INITIALIZER;
+
+- (void)showPower:(BOOL)on;
 
 - (void)chooseCommandAt:(NSInteger)index;
 

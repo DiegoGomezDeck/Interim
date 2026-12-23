@@ -11,6 +11,7 @@ static const CGRect CARD = { { 0, 0 }, { 290, 500 } };
 @interface AltoCardRecorder : NSObject <AltoCardViewDelegate>
 
 @property(nonatomic, readonly) NSString* typed;
+@property(nonatomic, readonly) NSNumber* power;
 @property(nonatomic, readonly) NSInteger closes;
 @property(nonatomic, readonly) NSInteger halts;
 
@@ -20,6 +21,10 @@ static const CGRect CARD = { { 0, 0 }, { 290, 500 } };
 
 - (void)altoCard:(AltoCardView*)card didAskToType:(NSString*)text {
   _typed = text;
+}
+
+- (void)altoCard:(AltoCardView*)card didAskForPower:(BOOL)on {
+  _power = @(on);
 }
 
 - (void)altoCardDidAskToClose:(AltoCardView*)card {
@@ -99,6 +104,36 @@ static const CGRect CARD = { { 0, 0 }, { 290, 500 } };
   AltoCardView* plain = [[AltoCardView alloc] initWithLabel:@"102" run:TestRuns::blank()];
   XCTAssertTrue(plain.commandListButton.hidden);
   XCTAssertTrue(plain.typeButton.hidden);
+}
+
+- (void)testPutsThePowerButtonBesideTheName {
+  XCTAssertFalse(_card.powerButton.hidden);
+  XCTAssertGreaterThanOrEqual(CGRectGetMinX(_card.powerButton.frame), CGRectGetMaxX(_card.nameLabel.frame));
+  XCTAssertLessThanOrEqual(CGRectGetMaxX(_card.powerButton.frame), CGRectGetMinX(_card.closeButton.frame));
+}
+
+- (void)testAsksToPowerItsAltoOffAndOnceItIsOffOnAgain {
+  XCTAssertEqualObjects(_card.powerButton.configuration.attributedTitle.string, @"Power off");
+  XCTAssertEqualObjects(_card.powerButton.accessibilityLabel, @"Power off, 101 Alto II XM");
+  [_card.powerButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertEqualObjects(_recorder.power, @NO);
+  [_card showPower:NO];
+  XCTAssertEqualObjects(_card.powerButton.configuration.attributedTitle.string, @"Power on");
+  [_card.powerButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertEqualObjects(_recorder.power, @YES);
+}
+
+- (void)testTypesNoCommandOnAnAltoThatIsOff {
+  [_card showPower:NO];
+  XCTAssertFalse(_card.typeButton.enabled);
+  XCTAssertEqualObjects(_card.infoView.statusLabel.text, @"Off.");
+  [_card showPower:YES];
+  XCTAssertTrue(_card.typeButton.enabled);
+}
+
+- (void)testHasNoPowerButtonForAnAltoWhosePowerIsAuto {
+  AltoCardView* automatic = [[AltoCardView alloc] initWithLabel:@"103" run:TestRuns::powered(Run::AUTO)];
+  XCTAssertTrue(automatic.powerButton.hidden);
 }
 
 - (void)testAsksToClose {

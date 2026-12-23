@@ -6,9 +6,10 @@ class AltoScreen;
 
 @interface AltoScreenView : UIView <PlacedInPage>
 
-@property(nonatomic, readonly) CALayer* screenLayer;
-@property(nonatomic, readonly) CALayer* borderLayer;
-@property(nonatomic, readonly) CGFloat  altoPointsPerPoint;
+@property(nonatomic, readonly) CALayer*  screenLayer;
+@property(nonatomic, readonly) CALayer*  borderLayer;
+@property(nonatomic, readonly) CGFloat   altoPointsPerPoint;
+@property(nonatomic, readonly) UIButton* powerOnButton;
 
 - (instancetype)initWithScreen:(const AltoScreen*)screen NS_DESIGNATED_INITIALIZER;
 
@@ -23,6 +24,8 @@ class AltoScreen;
 - (UIImage*)paintFrame;
 
 - (void)showPaintedFrame:(UIImage*)frame;
+
+- (void)showPower:(BOOL)on;
 
 - (void)showPixelPerfect;
 

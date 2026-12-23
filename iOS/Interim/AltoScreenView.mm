@@ -4,13 +4,17 @@
 #import "PageGeometry.hpp"
 
 #include "panels/PageSize.hpp"
+#include "panels/PowerOnButtonLayout.hpp"
 #include "screen/AntialiasedScaling.hpp"
 #include "screen/PixelPerfectScaling.hpp"
 
 #include <cmath>
 #include <memory>
 
-static const CGFloat BORDER_WIDTH = 1;
+static const CGFloat BORDER_WIDTH   = 1;
+static const CGFloat POWER_RADIUS   = 10;
+static const CGFloat POWER_SIZE     = 15;
+static const CGFloat POWER_SMALLEST = 0.5;
 
 @implementation AltoScreenView {
   CGSize                           _size;
@@ -35,8 +39,27 @@ static const CGFloat BORDER_WIDTH = 1;
     _borderLayer.borderWidth         = 0;
     [self.layer addSublayer:_screenLayer];
     [self.layer addSublayer:_borderLayer];
+    [self addThePowerOnButton];
   }
   return self;
+}
+
+- (void)addThePowerOnButton {
+  _powerOnButton                                      = [UIButton buttonWithType:UIButtonTypeSystem];
+  _powerOnButton.hidden                               = YES;
+  _powerOnButton.pointerInteractionEnabled            = YES;
+  _powerOnButton.tintColor                            = UIColor.whiteColor;
+  _powerOnButton.backgroundColor                      = [UIColor colorWithRed:0.14 green:0.32 blue:0.66 alpha:1];
+  _powerOnButton.layer.cornerRadius                   = POWER_RADIUS;
+  _powerOnButton.titleLabel.font                      = [UIFont boldSystemFontOfSize:POWER_SIZE];
+  _powerOnButton.titleLabel.adjustsFontSizeToFitWidth = YES;
+  _powerOnButton.titleLabel.minimumScaleFactor        = POWER_SMALLEST;
+  [_powerOnButton setTitle:@"Power on" forState:UIControlStateNormal];
+  [self addSubview:_powerOnButton];
+}
+
+- (void)showPower:(BOOL)on {
+  _powerOnButton.hidden = on;
 }
 
 - (CGFloat)altoPointsPerPoint {
@@ -108,6 +131,7 @@ static const CGFloat BORDER_WIDTH = 1;
   const PageRect screen = _scaling->screenInView(PageGeometry::rectOf(self.bounds), alto, pixelsPerPoint);
   _screenLayer.affineTransform = CGAffineTransformMakeScale(_pointsPerAltoPoint, _pointsPerAltoPoint);
   _screenLayer.position        = CGPointMake(screen.midX(), screen.midY());
+  _powerOnButton.frame         = PageGeometry::cgRectOf(PowerOnButtonLayout::frameIn(screen));
   _borderLayer.frame           = CGRectInset(PageGeometry::cgRectOf(screen), -BORDER_WIDTH, -BORDER_WIDTH);
 }
 

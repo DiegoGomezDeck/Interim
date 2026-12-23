@@ -31,6 +31,7 @@ static NSString* stringOf(const std::string& text) {
 @implementation AltoCardView {
   std::vector<RunCommand> _commands;
   NSInteger               _chosen;
+  BOOL                    _isOn;
 }
 
 - (instancetype)initWithLabel:(NSString*)label run:(const Run&)run {
@@ -38,6 +39,7 @@ static NSString* stringOf(const std::string& text) {
   if (self) {
     _commands          = run.commands();
     _nameLabel         = [[UILabel alloc] initWithFrame:CGRectZero];
+    _powerButton       = [UIButton buttonWithConfiguration:[AltoCardView commandConfiguration] primaryAction:nil];
     _closeButton       = [UIButton buttonWithType:UIButtonTypeClose];
     _infoView          = [[InfoView alloc] initWithLines:InfoText::ofAlto(run)];
     _commandListButton = [UIButton buttonWithConfiguration:[AltoCardView commandListConfiguration] primaryAction:nil];
@@ -46,9 +48,12 @@ static NSString* stringOf(const std::string& text) {
     _infoView.delegate = self;
     [self styleTheCard];
     [self offerTheCommands];
+    _powerButton.hidden = !run.hasPowerButton();
+    [self showPower:YES];
+    [_powerButton addTarget:self action:@selector(askForPower) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_closeButton addTarget:self action:@selector(askToClose) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_typeButton addTarget:self action:@selector(typeTheChosenCommand) forControlEvents:UIControlEventPrimaryActionTriggered];
-    for (UIView* part in @[_nameLabel, _closeButton, _infoView, _commandListButton, _typeButton]) {
+    for (UIView* part in @[_nameLabel, _powerButton, _closeButton, _infoView, _commandListButton, _typeButton]) {
       [self addSubview:part];
     }
   }
@@ -93,6 +98,18 @@ static NSString* stringOf(const std::string& text) {
   return configuration;
 }
 
+- (void)showPower:(BOOL)on {
+  _isOn                                = on;
+  NSString*              asked         = on ? @"Power off" : @"Power on";
+  UIButtonConfiguration* configuration = _powerButton.configuration;
+  configuration.contentInsets          = NSDirectionalEdgeInsetsZero;
+  configuration.attributedTitle        = [AltoCardView text:asked.UTF8String font:[UIFont boldSystemFontOfSize:LABEL_SIZE] color:UIColor.whiteColor];
+  _powerButton.configuration           = configuration;
+  _powerButton.accessibilityLabel      = [NSString stringWithFormat:@"%@, %@", asked, _nameLabel.text];
+  _typeButton.enabled                  = on;
+  [_infoView showPower:on];
+}
+
 - (void)offerTheCommands {
   _commandListButton.contentHorizontalAlignment = UIControlContentHorizontalAlignmentFill;
   _commandListButton.showsMenuAsPrimaryAction   = YES;
@@ -135,6 +152,10 @@ static NSString* stringOf(const std::string& text) {
   [self.delegate altoCard:self didAskToType:stringOf([self chosenCommand].typed())];
 }
 
+- (void)askForPower {
+  [self.delegate altoCard:self didAskForPower:!_isOn];
+}
+
 - (void)askToClose {
   [self.delegate altoCardDidAskToClose:self];
 }
@@ -151,8 +172,9 @@ static NSString* stringOf(const std::string& text) {
 
 - (void)layoutSubviews {
   [super layoutSubviews];
-  const AltoCardLayout layout(PageGeometry::sizeOf(self.bounds.size), !_commands.empty());
+  const AltoCardLayout layout(PageGeometry::sizeOf(self.bounds.size), !_commands.empty(), !_powerButton.hidden);
   _nameLabel.frame         = PageGeometry::cgRectOf(layout.nameFrame());
+  _powerButton.frame       = PageGeometry::cgRectOf(layout.powerFrame());
   _closeButton.frame       = PageGeometry::cgRectOf(layout.closeFrame());
   _infoView.frame          = PageGeometry::cgRectOf(layout.infoFrame());
   _commandListButton.frame = PageGeometry::cgRectOf(layout.commandListFrame());

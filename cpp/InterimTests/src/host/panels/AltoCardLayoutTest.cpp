@@ -12,7 +12,7 @@ TEST_CASE("AltoCardLayout makes the card as tall as its header, its info and the
 }
 
 TEST_CASE("AltoCardLayout puts the name and the button that closes the card at its top, then the info, and at its bottom the list of commands with the button that types the chosen one at its right, as high as it") {
-  const AltoCardLayout layout(PageSize(290, 302), true);
+  const AltoCardLayout layout(PageSize(290, 302), true, false);
   CHECK(layout.nameFrame() == PageRect(14, 0, 232, 44));
   CHECK(layout.closeFrame() == PageRect(246, 0, 44, 44));
   CHECK(layout.infoFrame() == PageRect(0, 44, 290, 200));
@@ -21,6 +21,13 @@ TEST_CASE("AltoCardLayout puts the name and the button that closes the card at i
 }
 
 TEST_CASE("AltoCardLayout of an Alto with no commands leaves the card to its info") {
-  const AltoCardLayout layout(PageSize(290, 400), false);
+  const AltoCardLayout layout(PageSize(290, 400), false, false);
   CHECK(layout.infoFrame() == PageRect(0, 44, 290, 356));
+}
+
+TEST_CASE("AltoCardLayout puts the power button between the name, which gives it its room, and the button that closes the card") {
+  const AltoCardLayout layout(PageSize(290, 302), true, true);
+  CHECK(layout.nameFrame() == PageRect(14, 0, 142, 44));
+  CHECK(layout.powerFrame() == PageRect(162, 6, 84, 32));
+  CHECK(layout.closeFrame() == PageRect(246, 0, 44, 44));
 }

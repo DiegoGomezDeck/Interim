@@ -3,9 +3,10 @@
 #include <algorithm>
 
 
-AltoCardLayout::AltoCardLayout(const PageSize& card, bool hasCommands) :
+AltoCardLayout::AltoCardLayout(const PageSize& card, bool hasCommands, bool hasPowerButton) :
   _card(card),
-  _hasCommands(hasCommands)
+  _hasCommands(hasCommands),
+  _hasPowerButton(hasPowerButton)
 {
 }
 
@@ -21,8 +22,16 @@ double AltoCardLayout::commandsTop() const {
   return _card.height() - commandsHeight(_hasCommands);
 }
 
+double AltoCardLayout::nameRight() const {
+  return _hasPowerButton ? powerFrame().minX() - POWER_GAP : closeFrame().minX();
+}
+
 PageRect AltoCardLayout::nameFrame() const {
-  return PageRect(PADDING, 0, _card.width() - PADDING - HEADER_HEIGHT, HEADER_HEIGHT);
+  return PageRect(PADDING, 0, nameRight() - PADDING, HEADER_HEIGHT);
+}
+
+PageRect AltoCardLayout::powerFrame() const {
+  return PageRect(closeFrame().minX() - POWER_WIDTH, (HEADER_HEIGHT - POWER_HEIGHT) / 2, POWER_WIDTH, POWER_HEIGHT);
 }
 
 PageRect AltoCardLayout::closeFrame() const {

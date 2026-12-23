@@ -69,6 +69,18 @@ static const NSTimeInterval SLIDE_SECONDS       = 0.25;
   [self checkScreenFrameIs:CGRectMake(0, 70.5, 744, 992)];
 }
 
+- (void)testShowsTheButtonThatPowersTheAltoOnInTheMiddleOfItsScreenOnlyWhileItIsOff {
+  [_view layoutIfNeeded];
+  XCTAssertTrue(_view.powerOnButton.hidden);
+  [_view showPower:NO];
+  XCTAssertFalse(_view.powerOnButton.hidden);
+  XCTAssertEqualObjects([_view.powerOnButton titleForState:UIControlStateNormal], @"Power on");
+  XCTAssertEqualWithAccuracy(CGRectGetMidX(_view.powerOnButton.frame), CGRectGetMidX(_view.screenLayer.frame), ROUNDING);
+  XCTAssertEqualWithAccuracy(CGRectGetMidY(_view.powerOnButton.frame), CGRectGetMidY(_view.screenLayer.frame), ROUNDING);
+  [_view showPower:YES];
+  XCTAssertTrue(_view.powerOnButton.hidden);
+}
+
 - (void)testDrawsNoBorderAtFirst {
   [_view layoutIfNeeded];
   XCTAssertEqual(_view.borderLayer.borderWidth, 0);
