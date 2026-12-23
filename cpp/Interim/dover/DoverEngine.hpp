@@ -62,6 +62,8 @@ private:
 
   int stateNumber() const;
 
+  DoverEngineState* stateNumbered(int number) const;
+
   void savePageTo(SnapshotWriter* writer) const;
 
   void restorePageFrom(SnapshotReader* reader);

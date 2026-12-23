@@ -7,6 +7,7 @@
 #include "fakes/EIPFake.hpp"
 #include "fakes/PageSinkSpy.hpp"
 #include "snapshot/SnapshotCopy.hpp"
+#include "snapshot/SnapshotEntries.hpp"
 #include "timing/Scheduler.hpp"
 
 
@@ -337,4 +338,13 @@ TEST_CASE("DoverEngine restored from a snapshot of an engine that never printed 
   printRequest(restored);
   CHECK(restored.holdsPage());
   CHECK(restored.printMode());
+}
+
+TEST_CASE("DoverEngine refuses to be restored to a state it does not have, as the snapshot is damaged: it has 4, from 0 to 3") {
+  DoverEngine     engine;
+  SnapshotEntries saved = SnapshotEntries::savedBy(engine);
+  saved.at("state")     = SnapshotEntries::number(3);
+  CHECK_NOTHROW(saved.restore(&engine));
+  saved.at("state") = SnapshotEntries::number(4);
+  CHECK_THROWS_WITH_AS(saved.restore(&engine), "the snapshot has no state 4 of a DoverEngine", std::logic_error);
 }

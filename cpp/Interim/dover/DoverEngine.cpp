@@ -3,6 +3,8 @@
 #include "words/Word16.hpp"
 
 #include <stddef.h>
+#include <stdexcept>
+#include <string>
 
 
 DoverEngine::DoverEngine() :
@@ -171,7 +173,7 @@ void DoverEngine::saveTo(SnapshotWriter* writer) const {
 }
 
 void DoverEngine::restoreFrom(SnapshotReader* reader) {
-  _state            = _states[reader->readInt("state", stateNumber())];
+  _state            = stateNumbered(reader->readInt("state", stateNumber()));
   _externalCommand1 = reader->readInt("externalCommand1", _externalCommand1);
   _printMode        = reader->readBool("printMode", _printMode);
   _scanLine         = reader->readInt("scanLine", _scanLine);
@@ -190,6 +192,13 @@ int DoverEngine::stateNumber() const {
     number++;
   }
   return number;
+}
+
+DoverEngineState* DoverEngine::stateNumbered(int number) const {
+  if (number < 0 || number >= STATES) {
+    throw std::logic_error("the snapshot has no state " + std::to_string(number) + " of a DoverEngine");
+  }
+  return _states[number];
 }
 
 void DoverEngine::savePageTo(SnapshotWriter* writer) const {
