@@ -61,6 +61,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   its kind and control RAM, its description and help, and its drives. `AltoCardLayout` places the parts of the card and `PageAboveKeyboard` is the page a room has with the
   keyboard open. `AltoStatus` keeps the status of the
   Alto: running, at the speed its `SpeedMeter` measures, with a warning below real time, or where it halted.
+  `SpeedBars` keeps the last 40 `Speed`s of an Alto, one a second, for the graph in its title: a bar each, as high as its
+  part of real time, whether it is below real time, and the average of the bars.
 - Running (`session/`): `RealTimePacer` (the cycles a real Alto runs in the time since the previous frame), which the session asks
   the `Alto` to run; the `Alto` halts at what is not emulated yet, or at what its microcode does wrong (an undefined
   ALUF, BANKSEL 3, the disk's STROBE without SENDADR or INCRECNO past the last record), and keeps why: running it throws

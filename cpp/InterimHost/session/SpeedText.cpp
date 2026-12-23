@@ -9,7 +9,13 @@ static const int TEXT_SIZE = 64;
 
 std::string SpeedText::of(const Speed& speed) {
   char text[TEXT_SIZE];
-  snprintf(text, sizeof(text), "%.1f Mcycles/s · %.2f× real time", speed.cyclesPerSecond() / MILLION, speed.realTimeRatio());
+  snprintf(text, sizeof(text), "%.1f Mcycles/s · ", speed.cyclesPerSecond() / MILLION);
+  return text + ratio(speed) + " real time";
+}
+
+std::string SpeedText::ratio(const Speed& speed) {
+  char text[TEXT_SIZE];
+  snprintf(text, sizeof(text), "%.2f×", speed.realTimeRatio());
   return text;
 }
 
