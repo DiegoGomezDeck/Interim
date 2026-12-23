@@ -19,6 +19,25 @@ TEST_CASE("OverviewArrangement shows three Altos in a row, with even gaps") {
   CHECK(isAt(placement.frameOf(2), 798.67, 158.78, 387.33, 516.44));
 }
 
+TEST_CASE("OverviewArrangement shows four Altos in a row on a wide page, the titles above, as two rows with turned titles show them hardly larger") {
+  const ScreenPlacement placement = OverviewArrangement(IPAD_LANDSCAPE, 4).placement();
+  CHECK(!placement.hasTurnedTitles());
+  CHECK(isAt(placement.frameOf(0), 8.00, 224.67, 288.50, 384.67));
+  CHECK(isAt(placement.frameOf(1), 304.50, 224.67, 288.50, 384.67));
+  CHECK(isAt(placement.frameOf(2), 601.00, 224.67, 288.50, 384.67));
+  CHECK(isAt(placement.frameOf(3), 897.50, 224.67, 288.50, 384.67));
+  const ScreenPlacement aboveTheHomeIndicator = OverviewArrangement(AltoPage(PageRect(0, 0, 1194, 814), ALTO, 2), 4).placement();
+  CHECK(!aboveTheHomeIndicator.hasTurnedTitles());
+  CHECK(aboveTheHomeIndicator.zoom() == placement.zoom());
+}
+
+TEST_CASE("OverviewArrangement changes the rows for turned titles that show the Altos much larger") {
+  const ScreenPlacement placement = OverviewArrangement(AltoPage(PageRect(0, 0, 1024, 1366), ALTO, 2), 6).placement();
+  CHECK(placement.hasTurnedTitles());
+  CHECK(placement.frameOf(0).minY() < placement.frameOf(2).minY());
+  CHECK(placement.frameOf(2).minY() < placement.frameOf(4).minY());
+}
+
 TEST_CASE("OverviewArrangement shows five Altos in rows of three and two, the longer row above, each row spread on the page, the titles turned because that keeps whole pixels") {
   const ScreenPlacement placement = OverviewArrangement(IPAD_LANDSCAPE, 5).placement();
   CHECK(placement.hasTurnedTitles());

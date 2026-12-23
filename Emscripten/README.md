@@ -480,7 +480,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   stop that looks the same as the one it leaves is skipped, and so are whole pixels that show the focused Alto less than 1.2
   times as large as the overview does.
 - Each Alto has a title (`html/alto-title.js`), the `label` the room file gives it, blue when it is focused and gray otherwise, as short as its text: above its screen or turned on
-  its left, whichever leaves the screens larger. Its name opens and closes the Alto's card; its icon shows the Alto alone, filling the window
+  its left, whichever leaves the screens larger; in the overview, turned titles change the rows of the screens only when they are at least 1.1 times as large. Its name opens and closes the Alto's card; its icon shows the Alto alone, filling the window
   over the masthead and the panel (not the browser's full screen, which Esc leaves and Bravo needs), and brings the room back.
 - The title of each Alto, focused or not, shows its speed (`html/alto-speed-bars.js`): a bar for each of the last 40 seconds, as high as
   its part of real time, green at real time and red below it, a dotted line at the average of the bars and the speed now. It

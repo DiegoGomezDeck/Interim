@@ -1,6 +1,5 @@
 #include "OverviewArrangement.hpp"
 
-#include "room/ScreenRows.hpp"
 #include "screen/AntialiasedScaling.hpp"
 
 #include <algorithm>
@@ -14,14 +13,23 @@ OverviewArrangement::OverviewArrangement(const AltoPage& page, int machines) :
 {
 }
 
-ScreenPlacement OverviewArrangement::placedWith(const TitlePlace& titles) const {
+ScreenRows OverviewArrangement::largestRows(const TitlePlace& titles) const {
   const std::vector<ScreenRows> candidates = ScreenRows::of(_machines);
-  const ScreenRows              rows       = *std::max_element(candidates.begin(), candidates.end(), [this, &titles](const ScreenRows& one, const ScreenRows& other) {
+  return *std::max_element(candidates.begin(), candidates.end(), [this, &titles](const ScreenRows& one, const ScreenRows& other) {
     return one.zoomIn(_page, titles) < other.zoomIn(_page, titles);
   });
-  const double                  zoom       = _page.zoomFor(AntialiasedScaling(), rows.zoomIn(_page, titles));
-  std::map<int, PageRect>       frames;
-  int                           machine    = 0;
+}
+
+bool OverviewArrangement::isWorthTurning(const ScreenPlacement& above, const ScreenPlacement& turned) const {
+  const bool keepsTheRows = largestRows(TitlePlace::above()).rows() == largestRows(TitlePlace::turned()).rows();
+  return keepsTheRows ? turned.isLargerThan(above) : turned.zoom() >= LEAST_GROWTH_FOR_OTHER_ROWS * above.zoom();
+}
+
+ScreenPlacement OverviewArrangement::placedWith(const TitlePlace& titles) const {
+  const ScreenRows        rows    = largestRows(titles);
+  const double            zoom    = _page.zoomFor(AntialiasedScaling(), rows.zoomIn(_page, titles));
+  std::map<int, PageRect> frames;
+  int                     machine = 0;
   for (const PageRect& frame : rows.spreadIn(_page, zoom)) {
     frames.insert({ machine++, frame });
   }
