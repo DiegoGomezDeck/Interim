@@ -2,7 +2,6 @@
 
 #include "OperatorScript.hpp"
 #include "ProgressRoom.hpp"
-#include "RoomJSON.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 
 #include <filesystem>
@@ -21,7 +20,7 @@ int RoomOperator::run(const std::vector<std::string>& arguments, std::ostream& o
     return FAILURE;
   }
   try {
-    const Room                          room = roomOf(arguments[1]);
+    const RoomFile                      room = roomFileAt(arguments[1]);
     const OperatorScript                script(textOf(arguments[2]));
     const std::unique_ptr<HeadlessRoom> running = roomRunning(room, arguments, out);
     ProgressRoom                        progress(running.get(), script.cycles(), out);
@@ -34,7 +33,7 @@ int RoomOperator::run(const std::vector<std::string>& arguments, std::ostream& o
   }
 }
 
-std::unique_ptr<HeadlessRoom> RoomOperator::roomRunning(const Room& room, const std::vector<std::string>& arguments, std::ostream& out) {
+std::unique_ptr<HeadlessRoom> RoomOperator::roomRunning(const RoomFile& room, const std::vector<std::string>& arguments, std::ostream& out) {
   if (arguments.size() == FROM_SCRATCH) {
     return std::make_unique<HeadlessRoom>(room, arguments[0], out);
   }
@@ -49,6 +48,6 @@ std::string RoomOperator::textOf(const std::string& path) {
   return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
 }
 
-Room RoomOperator::roomOf(const std::string& path) {
-  return RoomJSON::read(std::filesystem::path(path).filename().string(), textOf(path));
+RoomFile RoomOperator::roomFileAt(const std::string& path) {
+  return RoomFile::at(path, textOf(path));
 }

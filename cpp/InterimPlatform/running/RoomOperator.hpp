@@ -1,8 +1,8 @@
 #ifndef RoomOperator_hpp
 #define RoomOperator_hpp
 
-#include "Room.hpp"
 #include "running/HeadlessRoom.hpp"
+#include "snapshots/RoomFile.hpp"
 
 #include <memory>
 #include <ostream>
@@ -17,9 +17,9 @@ private:
 
   static std::string textOf(const std::string& path);
 
-  static Room roomOf(const std::string& path);
+  static RoomFile roomFileAt(const std::string& path);
 
-  static std::unique_ptr<HeadlessRoom> roomRunning(const Room& room, const std::vector<std::string>& arguments, std::ostream& out);
+  static std::unique_ptr<HeadlessRoom> roomRunning(const RoomFile& room, const std::vector<std::string>& arguments, std::ostream& out);
 
 public:
   static int run(const std::vector<std::string>& arguments, std::ostream& out, std::ostream& err);

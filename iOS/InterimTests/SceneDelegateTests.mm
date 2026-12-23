@@ -15,6 +15,8 @@
 #include "files/RunFolderFiles.hpp"
 #include "panels/Edge.hpp"
 #include "room/RoomCatalogue.hpp"
+#include "snapshots/RoomFile.hpp"
+#include "snapshots/RoomSnapshot.hpp"
 
 #include <string>
 
@@ -174,7 +176,7 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   [[self alto] dismissViewControllerAnimated:NO completion:nil];
 }
 
-- (void)testOffersWhatTheUserSavedTheNextTimeTheRunIsOpened {
+- (void)testOffersWhatTheUserSavedWithTheFileOfTheRunInsideTheNextTimeTheRunIsOpened {
   [self openTheRun:XMSMALL];
   [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskToSave:[self alto]];
   [(id<SaveSnapshotAlertListener>) _scene.delegate saveSnapshotAlert:nil didChoose:SAVED_HERE];
@@ -185,6 +187,9 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   XCTAssertTrue([choice isKindOfClass:StartChoiceViewController.class]);
   const int row = [self rowOfWhatIsSavedHereIn:choice];
   XCTAssertNotEqual(row, NOT_THERE);
+  const RoomFile     today("runs/" + XMSMALL, "{}");
+  const RoomSnapshot saved([choice fileOfSnapshotAt:row].fileSystemRepresentation);
+  XCTAssertEqual(saved.roomFileOr(today).json(), RunFolderFiles(InterimBundle::runFolder()).text(XMSMALL));
   [choice deleteSnapshotAt:row];
   XCTAssertEqual([self rowOfWhatIsSavedHereIn:choice], NOT_THERE);
 }

@@ -898,7 +898,7 @@
             fetching.abort();
             choice.close();
             showTheHelpOf(snapshot);
-            startFromSnapshot(url, text, opened.bytes).catch(showThatItIsNotStarted);
+            startFromSnapshot(url, opened.text, opened.bytes).catch(showThatItIsNotStarted);
           }, function(failure) {
             refuse(failure.message);
             showStatus("That snapshot does not open. Choose another start.");
@@ -920,11 +920,12 @@
           if (read.refusal !== "") {
             throw new Error(read.refusal);
           }
-          return { bytes: bytes, screens: read.screens };
+          return { bytes: bytes, text: read.roomText, screens: read.screens };
         });
       }
 
       function startFromSnapshot(url, text, bytes) {
+        introduceTheRoom(url, text);
         showStatus("Fetching the PROMs ...");
         return showTheAltos(url, text).then(function() { return fetchPROMsOf(machineRuns); }).then(function(proms) {
           startTheWorkers({ proms: proms, packs: [], snapshot: bytes });
@@ -955,18 +956,22 @@
         return text === null ? Promise.reject(new Error(name + " is a file of your computer, and this tab does not have it: open it again from Info.")) : Promise.resolve(text);
       }
 
+      function introduceTheRoom(url, text) {
+        var plan    = readRoom(url, text);
+        room        = { url: url, text: text };
+        labels      = plan.labels;
+        machineRuns = plan.runs.map(readable);
+        drives      = machineRuns.map(drivesOf);
+        document.getElementById("roomName").textContent = plan.name;
+        showBackgroundOf(plan);
+        showTheRoom(url, plan);
+        return plan;
+      }
+
       function loadTheRoom(url, reading) {
         Promise.all([reading, runtime.ready]).then(function(fetched) {
-          var text    = fetched[0];
-          var plan    = readRoom(url, text);
-          room        = { url: url, text: text };
-          labels      = plan.labels;
-          machineRuns = plan.runs.map(readable);
-          drives      = machineRuns.map(drivesOf);
-          document.getElementById("roomName").textContent = plan.name;
-          showBackgroundOf(plan);
-          showTheRoom(url, plan);
-          return onlyTheSaved(plan.snapshots).then(function(snapshots) {
+          var text = fetched[0];
+          return onlyTheSaved(introduceTheRoom(url, text).snapshots).then(function(snapshots) {
             if (snapshots.length === 0) {
               return startFromScratch(url, text);
             }

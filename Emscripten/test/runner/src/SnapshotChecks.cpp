@@ -4,6 +4,10 @@
 #include "CommittedFiles.hpp"
 #include "Device.hpp"
 
+#include <fstream>
+#include <iterator>
+#include <zlib.h>
+
 
 const std::string SnapshotChecks::TIME_SERVER_ROOM       = "?room=rooms/time-server.json";
 const std::string SnapshotChecks::TIME_SERVER_FILE       = "snapshots/time-server.snapshot";
@@ -31,6 +35,7 @@ const std::string SnapshotChecks::SHOWN_CHOICE           = R"js(() => {
 })js";
 const std::string SnapshotChecks::IS_CHOOSING            = "() => document.getElementById('roomStatus').textContent.startsWith('Choose')";
 const std::string SnapshotChecks::SECOND_START           = "#roomChoice li:nth-child(2) button";
+const std::string SnapshotChecks::HAS_TWO_SCREENS        = "() => document.querySelectorAll('#roomChoice li:nth-child(2) canvas').length === 2";
 const std::string SnapshotChecks::THIRD_START            = "#roomChoice li:nth-child(3) button";
 const std::string SnapshotChecks::IS_REFUSED             = "start => document.querySelectorAll('#roomChoice li')[start].querySelector('.startRefusal') !== null";
 const std::string SnapshotChecks::SHOWN_SNAPSHOT_HELP    = R"js(() => {
@@ -91,6 +96,7 @@ void SnapshotChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageOpensTheSnapshotTheUserChooses(report); });
   checks.add([this](Report& report) { testRoomPageKeepsTheChoiceWhenASnapshotDoesNotOpen(report); });
   checks.add([this](Report& report) { testRoomPageRefusesTheSnapshotOfAnotherHardware(report); });
+  checks.add([this](Report& report) { testRoomPageOpensASnapshotInTheRoomItCarries(report); });
   checks.add([this](Report& report) { testRoomPageTakesOneChoiceAtATime(report); });
   checks.add([this](Report& report) { testRoomPanelShowsTheHelpOfTheSnapshotAboveTheRooms(report); });
   checks.add([this](Report& report) { testRoomPageOffersTheStartsWholeOnAPhone(report); });
@@ -122,6 +128,26 @@ bool SnapshotChecks::skipsWithoutTheTimeServerSnapshot(Report& report, const std
   }
   report.log("SKIP room: " + what + " (no PROMs or " + TIME_SERVER_FILE + " in " + _resources.folder() + "/restricted)");
   return true;
+}
+
+std::string SnapshotChecks::bigEndian(unsigned long value, int bytes) {
+  std::string written;
+  for (int shift = (bytes - 1) * 8; shift >= 0; shift -= 8) {
+    written.push_back((char) (value >> shift));
+  }
+  return written;
+}
+
+std::string SnapshotChecks::block(const std::string& name, const std::string& content) {
+  return bigEndian(name.size(), 4) + name + bigEndian(content.size(), 4) + content;
+}
+
+std::string SnapshotChecks::timeServerCarrying(const JSON& room) const {
+  std::ifstream     file(_resources.file("restricted/" + TIME_SERVER_FILE), std::ios::binary);
+  const std::string saved((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+  const std::string signature = saved.substr(0, 16);
+  const std::string blocks    = saved.substr(20) + block("room file", "rooms/time-server.json") + block("room JSON", room.stringify());
+  return signature + bigEndian(crc32(0, (const Bytef*) blocks.data(), (uInt) blocks.size()), 4) + blocks;
 }
 
 std::string SnapshotChecks::inkOf(const Room& room, const Rectangle& rectangle) {
@@ -276,6 +302,30 @@ void SnapshotChecks::testRoomPageRefusesTheSnapshotOfAnotherHardware(Report& rep
   const JSON refused = room.page().evaluate(SHOWN_CHOICE);
   report.check("room: a snapshot of another hardware than the room's says how it differs under it, with no Worker started",
                refused["starts"][1]["refusal"] == JSON("Not opened: the Alto 101 of this snapshot has 1K of control RAM, and the room's has 3K of control RAM") && refused["starts"][1]["enabled"] == JSON(false) && room.page().workers().empty(), refused.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void SnapshotChecks::testRoomPageOpensASnapshotInTheRoomItCarries(Report& report) const {
+  if (skipsWithoutTheTimeServerSnapshot(report, "a snapshot opens in the room it carries")) {
+    return;
+  }
+  JSON carried = CommittedFiles(_tests.build().app("rooms")).named("time-server.json");
+  carried.set("name", "Carried");
+  const JSON today = JSON::parse(R"json({"name":"Today","machines":[{"label":"Alone","controlRAM":"3K","drive0":null}],"snapshots":[{"label":"Ready","file":"snapshots/time-server.snapshot"}]})json");
+  const Room room(_tests, "?room=rooms/changed.json", { { "**/rooms/changed.json", App::servedRun(today) }, { "**/app/snapshots.json", timeServerSaved() },
+                                                        { "**/" + TIME_SERVER_FILE, Route::fulfill(200, "application/octet-stream", timeServerCarrying(carried)) } });
+  choiceOf(room);
+  room.page().waitedForFunction(HAS_TWO_SCREENS, JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON offered = room.page().evaluate(SHOWN_CHOICE);
+  const JSON names   = room.page().evaluate("() => Array.from(document.querySelectorAll('#roomChoice li:nth-child(2) canvas')).map(canvas => canvas.title)");
+  report.check("room: a snapshot that carries a room of more Altos than today's shows the screens of all of them",
+               offered["name"] == JSON("Today") && names == JSON::array({ "Alone", "Alto 2" }), names.stringify());
+  room.page().click(SECOND_START);
+  const std::string status = statusOnceNotFetching(room);
+  const bool        runs   = room.page().waitedForFunction("() => Module.roomCycles(0) > 0 && Module.roomCycles(1) > 0", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON        shown  = room.page().evaluate(SHOWN_CHOICE);
+  report.check("room: a snapshot that carries its room opens in it, with its name and its Altos, though today's room has other hardware",
+               status == "Running." && runs && shown["name"] == JSON("Carried") && room.screenBoxes().size() == 2, status + shown.stringify());
   room.checkNoPageErrors(report);
 }
 

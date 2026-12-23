@@ -9,6 +9,7 @@
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
 #include "snapshot/SnapshotCopy.hpp"
+#include "snapshots/RoomFile.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 
 #include <memory>
@@ -161,4 +162,49 @@ TEST_CASE("RoomSnapshot gives the screen of every Alto as it was, in the room's 
   CHECK(wordsOf(*screens[0]) == wordsOf(saved[0]->session()->machine()->frameBuffer()));
   CHECK(wordsOf(*screens[1]) == wordsOf(saved[1]->session()->machine()->frameBuffer()));
   CHECK(wordsOf(*screens[0]) != wordsOf(*screens[1]));
+}
+
+static const std::string PLAIN_ROOM = "{\"name\": \"Mine\", \"machines\": [" + PLAIN + "]}";
+
+static std::string nameOpenedBy(const RoomSnapshot& snapshot) {
+  return snapshot.roomOr(roomOf(STATION_101)).name();
+}
+
+TEST_CASE("RoomSnapshot carries the file of its room, and opens in that room and not in today's, whatever its hardware") {
+  const RoomSnapshot saved = snapshotOf(PLAIN).withRoomFile(RoomFile("rooms/mine.json", PLAIN_ROOM));
+  const RoomSnapshot opened(saved.bytes());
+  const Room         room = opened.roomOr(roomOf(THREE_K_101 + ", " + STATION_102));
+  const RoomFile     file = opened.roomFileOr(RoomFile("rooms/today.json", "{}"));
+  CHECK(room.name() == "Mine");
+  CHECK(opened.refusalFor(room) == "");
+  CHECK(file.demo() == "rooms/mine.json");
+  CHECK(file.json() == PLAIN_ROOM);
+}
+
+TEST_CASE("RoomSnapshot saved before it carried the file of its room opens in today's") {
+  const RoomFile     today("rooms/today.json", PLAIN_ROOM);
+  const RoomSnapshot opened(snapshotOf(PLAIN).bytes());
+  CHECK(nameOpenedBy(opened) == "some");
+  CHECK(opened.roomFileOr(today).demo() == "rooms/today.json");
+}
+
+TEST_CASE("RoomSnapshot whose room says what this version cannot read opens in today's") {
+  const RoomFile     today("rooms/today.json", PLAIN_ROOM);
+  const RoomSnapshot opened(snapshotOf(PLAIN).withRoomFile(RoomFile("rooms/mine.json", "{\"machines\": 7}")).bytes());
+  CHECK(nameOpenedBy(opened) == "some");
+  CHECK(opened.roomFileOr(today).demo() == "rooms/today.json");
+}
+
+TEST_CASE("RoomSnapshot of a run on the UDP cable opens at the host address it was saved with, which its user chose and its file does not say") {
+  const std::string    json = "{\"drive0\": null, \"ethernet\": \"udp\"}";
+  const RoomFile       file("runs/cabled.json", json);
+  const Room           saved(file.room().machine(0).run().onHostAddress(0123));
+  const PROMImagesFake proms = AltoIIPROMImagesFake::running();
+  std::ostringstream   out;
+  MillisClockFake      clock;
+  ConsoleSessionHost   host(&clock, out);
+  const RoomSnapshot   opened(snapshotOf(running(saved, &proms, &host)).withRoomFile(file).bytes());
+  const Room           room = opened.roomOr(file.room());
+  CHECK(room.machine(0).run().hostAddress() == 0123);
+  CHECK(opened.refusalFor(room) == "");
 }

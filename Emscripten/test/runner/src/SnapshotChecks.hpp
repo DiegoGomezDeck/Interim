@@ -30,6 +30,7 @@ private:
   static const std::string SHOWN_CHOICE;
   static const std::string IS_CHOOSING;
   static const std::string SECOND_START;
+  static const std::string HAS_TWO_SCREENS;
   static const std::string THIRD_START;
   static const std::string IS_REFUSED;
   static const std::string SHOWN_SNAPSHOT_HELP;
@@ -56,6 +57,12 @@ private:
 
   static JSON fetchedOf(const Room& room);
 
+  static std::string bigEndian(unsigned long value, int bytes);
+
+  static std::string block(const std::string& name, const std::string& content);
+
+  std::string timeServerCarrying(const JSON& room) const;
+
   static std::string inkOf(const Room& room, const Rectangle& rectangle);
 
   bool skipsWithoutTheTimeServerSnapshot(Report& report, const std::string& what) const;
@@ -73,6 +80,8 @@ private:
   void testRoomPageKeepsTheChoiceWhenASnapshotDoesNotOpen(Report& report) const;
 
   void testRoomPageRefusesTheSnapshotOfAnotherHardware(Report& report) const;
+
+  void testRoomPageOpensASnapshotInTheRoomItCarries(Report& report) const;
 
   void testRoomPageTakesOneChoiceAtATime(Report& report) const;
 

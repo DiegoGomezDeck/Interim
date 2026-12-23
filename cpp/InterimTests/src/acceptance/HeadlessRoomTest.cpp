@@ -1,13 +1,12 @@
 #include "doctest.h"
 
-#include "Room.hpp"
-#include "RoomJSON.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/InterimResources.hpp"
 #include "files/TridentPackFile.hpp"
 #include "running/HeadlessRoom.hpp"
 #include "running/OperatorScript.hpp"
+#include "snapshots/RoomFile.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 
 #include <filesystem>
@@ -17,8 +16,8 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static Room tridentRoom() {
-  return RoomJSON::read("trident.json", "{\"machines\": [{\"label\": \"IFS\", \"hostAddress\": \"3\", \"controlRAM\": \"1K\", \"drive0\": \"disks/diablo/good/IFS.dsk\", \"trident0\": \"blank T-300\"}]}");
+static RoomFile tridentRoom() {
+  return RoomFile("trident.json", "{\"machines\": [{\"label\": \"IFS\", \"hostAddress\": \"3\", \"controlRAM\": \"1K\", \"drive0\": \"disks/diablo/good/IFS.dsk\", \"trident0\": \"blank T-300\"}]}");
 }
 
 TEST_CASE("A HeadlessRoom runs the Altos of a room with no screen as an operator script says: TFU, typed at the Executive of IFS.dsk, starts to certify the blank T-300, and the pack saved in a file has what it wrote" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::goodDiabloPresent("IFS.dsk"))) {
@@ -33,12 +32,12 @@ TEST_CASE("A HeadlessRoom runs the Altos of a room with no screen as an operator
 
 static const std::string DIAG = "{\"label\": \"Alone\", \"controlRAM\": \"1K\", \"drive0\": \"contralto2/Disks/diag.dsk\"}";
 
-static Room roomOf(const std::string& machines) {
-  return RoomJSON::read("diag.json", "{\"machines\": [" + machines + "]}");
+static RoomFile roomOf(const std::string& machines) {
+  return RoomFile("diag.json", "{\"machines\": [" + machines + "]}");
 }
 
 TEST_CASE("A HeadlessRoom saves a snapshot of its room in a file as an operator script says, with a command still being typed, and another opened from the file runs on as it does" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("diag.dsk"))) {
-  const Room        room      = roomOf(DIAG);
+  const RoomFile    room      = roomOf(DIAG);
   const std::string resources = InterimResources::folder() + "/restricted";
   const std::string saved     = (std::filesystem::temp_directory_path() / "InterimTests-HeadlessRoom.snapshot").string();
   std::ostringstream out;
@@ -53,11 +52,20 @@ TEST_CASE("A HeadlessRoom saves a snapshot of its room in a file as an operator 
   CHECK((opened.snapshot().bytes() == running.snapshot().bytes()));
 }
 
+TEST_CASE("A HeadlessRoom saves the file of its room in the snapshot, and one opened from it is in that room, whatever today's file says" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("diag.dsk"))) {
+  const std::string  resources = InterimResources::folder() + "/restricted";
+  const RoomFile     today("diag.json", "{\"name\": \"Today\", \"machines\": [{\"label\": \"Alone\", \"controlRAM\": \"3K\", \"drive0\": null}]}");
+  std::ostringstream out;
+  HeadlessRoom       running(roomOf(DIAG), resources, out);
+  HeadlessRoom       opened(today, running.snapshot(), resources, out);
+  CHECK(opened.snapshot().roomFileOr(today).json() == roomOf(DIAG).json());
+}
+
 TEST_CASE("A HeadlessRoom keeps apart the Altos off the room's cable, which may share a host address: each runs as it does alone in a room, and hears nothing of the others" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("diag.dsk"))) {
   const int          booted    = 60000000;
   const std::string  resources = InterimResources::folder() + "/restricted";
-  const Room         roomOfOne = roomOf(DIAG);
-  const Room         roomOfTwo = roomOf(DIAG + ", " + DIAG);
+  const RoomFile     roomOfOne = roomOf(DIAG);
+  const RoomFile     roomOfTwo = roomOf(DIAG + ", " + DIAG);
   std::ostringstream out;
   HeadlessRoom       one(roomOfOne, resources, out);
   HeadlessRoom       two(roomOfTwo, resources, out);
@@ -65,8 +73,8 @@ TEST_CASE("A HeadlessRoom keeps apart the Altos off the room's cable, which may 
   two.runFor(booted);
   const RoomSnapshot alone = one.snapshot();
   const RoomSnapshot both  = two.snapshot();
-  CHECK((both.machinesFor(roomOfTwo)[0].bytes() == alone.machinesFor(roomOfOne)[0].bytes()));
-  CHECK((both.machinesFor(roomOfTwo)[1].bytes() == alone.machinesFor(roomOfOne)[0].bytes()));
+  CHECK((both.machinesFor(roomOfTwo.room())[0].bytes() == alone.machinesFor(roomOfOne.room())[0].bytes()));
+  CHECK((both.machinesFor(roomOfTwo.room())[1].bytes() == alone.machinesFor(roomOfOne.room())[0].bytes()));
 }
 
 TEST_SUITE_END();

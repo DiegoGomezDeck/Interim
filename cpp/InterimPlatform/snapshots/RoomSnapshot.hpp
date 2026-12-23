@@ -3,8 +3,11 @@
 
 #include "Room.hpp"
 #include "snapshots/MachineSnapshot.hpp"
+#include "snapshots/NamedBlocks.hpp"
+#include "snapshots/RoomFile.hpp"
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -12,16 +15,27 @@
 class RoomSnapshot {
 private:
   std::vector<MachineSnapshot> _machines;
+  std::optional<RoomFile>      _roomFile;
 
   static std::string nameOf(size_t machine);
 
   static std::string countOf(int machines);
+
+  static std::optional<RoomFile> roomFileIn(const NamedBlocks& blocks);
+
+  static std::string textOf(const std::vector<unsigned char>& block);
+
+  static std::vector<unsigned char> blockOf(const std::string& text);
 
   static std::vector<unsigned char> checksumOf(const std::vector<unsigned char>& bytes);
 
   static std::vector<unsigned char> blocksIn(const std::vector<unsigned char>& bytes);
 
   static std::vector<unsigned char> bytesOf(const std::string& path);
+
+  bool opensInItsOwnRoom() const;
+
+  Room atTheSavedAddress(const Room& room) const;
 
   bool isOnlyOneOnItsAddress(size_t machine) const;
 
@@ -33,6 +47,12 @@ public:
   explicit RoomSnapshot(const std::vector<unsigned char>& bytes);
 
   explicit RoomSnapshot(const std::string& path);
+
+  RoomSnapshot withRoomFile(const RoomFile& file) const;
+
+  RoomFile roomFileOr(const RoomFile& today) const;
+
+  Room roomOr(const Room& today) const;
 
   std::vector<unsigned char> bytes() const;
 

@@ -22,6 +22,7 @@ static NSString* const EXPORT       = @"Export";
 static NSString* const DELETE       = @"Delete";
 static NSString* const NOT_OPENED   = @"Not opened: ";
 static NSString* const SCREEN_OF    = @"Screen of ";
+static NSString* const ALTO         = @"Alto ";
 static NSString* const LINE         = @"\n";
 static NSString* const SPACE        = @" ";
 static const char* const QUEUE      = "Interim.snapshotScreens";
@@ -87,7 +88,7 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (void)showScreens:(NSArray<UIImage*>*)screens ofFile:(NSString*)file {
-  if ((int) screens.count == _room->size()) {
+  if (screens.count > 0) {
     _screens[file] = screens;
     [self.tableView reconfigureRowsAtIndexPaths:self.tableView.indexPathsForVisibleRows ?: @[]];
   }
@@ -161,13 +162,18 @@ static NSString* textOf(const std::string& text) {
 - (NSAttributedString*)screensOf:(const std::string&)file {
   NSArray<UIImage*>* const         images = _screens[textOf(file)];
   NSMutableAttributedString* const line   = [[NSMutableAttributedString alloc] init];
-  for (int machine = 0; machine < _room->size(); machine++) {
+  const int                        altos  = images == nil ? _room->size() : (int) images.count;
+  for (int machine = 0; machine < altos; machine++) {
     NSTextAttachment* const screen = [NSTextAttachment textAttachmentWithImage:images == nil ? SnapshotScreenImages::blank() : images[(NSUInteger) machine]];
-    screen.accessibilityLabel      = [SCREEN_OF stringByAppendingString:textOf(_room->machine(machine).label())];
+    screen.accessibilityLabel      = [SCREEN_OF stringByAppendingString:[self labelOf:machine]];
     [line appendAttributedString:[NSAttributedString attributedStringWithAttachment:screen]];
     [line appendAttributedString:[[NSAttributedString alloc] initWithString:SPACE]];
   }
   return line;
+}
+
+- (NSString*)labelOf:(int)machine {
+  return machine < _room->size() ? textOf(_room->machine(machine).label()) : [ALTO stringByAppendingFormat:@"%d", machine + 1];
 }
 
 - (NSMutableAttributedString*)helpOf:(const NamedSnapshot&)snapshot font:(UIFont*)font {

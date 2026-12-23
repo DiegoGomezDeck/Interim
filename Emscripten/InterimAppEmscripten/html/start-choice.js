@@ -55,9 +55,10 @@ function StartChoice(element) {
   }
 
   function showScreens(snapshot, pictures) {
-    var canvases = items.get(snapshot).querySelectorAll("canvas");
+    var screens = items.get(snapshot).querySelector(".startScreens");
+    screens.replaceChildren.apply(screens, pictures.map(function(picture, machine) { return screens.children[machine] || blankScreenOf("Alto " + (machine + 1)); }));
     pictures.forEach(function(picture, machine) {
-      canvases[machine].getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(picture.rgba.buffer), picture.width, picture.height), 0, 0);
+      screens.children[machine].getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(picture.rgba.buffer), picture.width, picture.height), 0, 0);
     });
   }
 

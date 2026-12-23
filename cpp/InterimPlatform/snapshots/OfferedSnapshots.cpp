@@ -34,7 +34,7 @@ const std::string& OfferedSnapshots::refusal(int index) const {
 std::unique_ptr<RoomSnapshot> OfferedSnapshots::open(int index) {
   try {
     std::unique_ptr<RoomSnapshot> opened = std::make_unique<RoomSnapshot>(file(index));
-    opened->machinesFor(_room);
+    opened->machinesFor(opened->roomOr(_room));
     return opened;
   }
   catch (const std::exception& refused) {

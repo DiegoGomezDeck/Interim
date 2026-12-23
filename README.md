@@ -60,8 +60,9 @@ The iPad and iPhone app bundles both as it is built.
 `resources/restricted/snapshots/` holds rooms saved once their demo was prepared. They have the packs of the room inside,
 so they are not in git and no script downloads them. A room or run file names its own in `snapshots`. With them, `room.html`
 and the iPad and iPhone app ask as they open the room: Start from scratch, or one of the snapshots, each with what is left to do and the screen of every Alto. Without them they
-ask nothing and start from scratch. A snapshot opens as long as the room's hardware is the one it was saved with; if
-not, it says what changed. `time-server.snapshot` is the room `time-server` after the `UseCurrent!` of its help, and
+ask nothing and start from scratch. A snapshot carries the JSON of its room or run and opens in that room, though today's
+file says something else. One saved before it did opens as long as the room's hardware is the one it was saved with; if
+not, it says what changed. The help and the PROMs are not in it. `time-server.snapshot` is the room `time-server` after the `UseCurrent!` of its help, and
 `network-netexec.snapshot` the room `network-netexec` with its Gateway ready.
 `./fetch-resources.sh` keeps them, and `./serve-wasm.sh` lists them as it starts, so start it again after adding one; the app takes them in as it is built. They
 cannot be saved from the web.
@@ -284,8 +285,8 @@ Tests that need the ROMs or disks are skipped, with a message, when `resources/`
 - `build/InterimTools/room-operator restricted/ room.json script [snapshot]`, built by `make -C cpp/InterimTools`,
   runs a room with no screen, as fast as the computer can, while a script works at it, a step on each line:
   `run 60000000` cycles, `type 0 Trek/B\r` at the first Alto, `save 0 file`, its Trident pack, or `snapshot file`, the
-  whole room as it is at that moment, its packs included. Given that file as `snapshot`, a room of the same hardware goes
-  on from there. Both files are in the restricted resources: like the packs, they hold Xerox software. Give a
+  whole room as it is at that moment, its packs included. Given that file as `snapshot`, the room it carries goes
+  on from there, whatever `room.json` says today. Both files are in the restricted resources: like the packs, they hold Xerox software. Give a
   snapshot made again a new name: a web server may let browsers keep the old file, as genesis does for a day.
 - `tools/fetch-preservation.sh`: see [Disk images, ROMs and documents](#disk-images-roms-and-documents).
 - `tools/list-runs.sh runs/` prints the run or room files of a folder as a JSON list, the web lobby's

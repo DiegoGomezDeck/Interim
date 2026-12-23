@@ -5,17 +5,19 @@
 #include <filesystem>
 
 
-HeadlessRoom::HeadlessRoom(const Room& room, const std::string& restricted, std::ostream& out) :
+HeadlessRoom::HeadlessRoom(const RoomFile& file, const std::string& restricted, std::ostream& out) :
+  _file(file),
   _restricted(restricted),
-  _stations(stationsOf(room, restricted, out)),
-  _lanes(lanesOf(room, machinesOf(_stations)))
+  _stations(stationsOf(file.room(), restricted, out)),
+  _lanes(lanesOf(file.room(), machinesOf(_stations)))
 {
 }
 
-HeadlessRoom::HeadlessRoom(const Room& room, const RoomSnapshot& snapshot, const std::string& restricted, std::ostream& out) :
+HeadlessRoom::HeadlessRoom(const RoomFile& today, const RoomSnapshot& snapshot, const std::string& restricted, std::ostream& out) :
+  _file(snapshot.roomFileOr(today)),
   _restricted(restricted),
-  _stations(stationsOf(room, snapshot, restricted, out)),
-  _lanes(lanesOf(room, machinesOf(_stations)))
+  _stations(stationsOf(snapshot.roomOr(today.room()), snapshot, restricted, out)),
+  _lanes(lanesOf(_file.room(), machinesOf(_stations)))
 {
 }
 
@@ -82,5 +84,5 @@ RoomSnapshot HeadlessRoom::snapshot() {
   for (const std::unique_ptr<HeadlessStation>& station : _stations) {
     machines.push_back(station->snapshot());
   }
-  return RoomSnapshot(machines);
+  return RoomSnapshot(machines).withRoomFile(_file);
 }

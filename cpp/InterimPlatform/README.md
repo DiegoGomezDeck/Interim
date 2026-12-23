@@ -66,7 +66,7 @@ library (files, exceptions).
   can, those with a host address in the room on its cable and each of the others apart, a `HeadlessLane` each, while an
   `OperatorScript` works at them: each line is a step (Command) performed on the `OperatedRoom`, `run 60000000` cycles,
   `type 0 IFS\r` at the first Alto, `save 0 file`, its Trident pack, or `snapshot file`, the whole room once its cable
-  is silent, both in the restricted resources. Given such a file after the script, it starts from it:
+  is silent, both in the restricted resources. Given such a file after the script, it starts from it, in the room the file carries:
   `room-operator <restricted> <room.json> <script> [<snapshot>]`.
   `HeadlessRoom` is that room running, and `ProgressRoom`, its Decorator, says each 5% of the script's cycles that it has
   run. `./build-ivy-pack.sh` builds the IFS pack with it.
@@ -84,7 +84,9 @@ library (files, exceptions).
   and its packs whole, as they are at that moment, so opening it needs no pack file. `RoomSnapshot` is the file: every
   Alto of a room, from bytes or a path, to bytes or a path. It refuses bytes that are not a snapshot or are damaged;
   `refusalFor(room)` says why a room cannot open it, empty when it can, and `machinesFor(room)` gives its Altos only to
-  a room that can. `screens()` gives the `FrameBuffer` of each Alto as it was saved, with no Alto built, for a host to show. Names, texts and pack files are not hardware and never keep a snapshot from opening. A step that
+  a room that can. `screens()` gives the `FrameBuffer` of each Alto as it was saved, with no Alto built, for a host to show. Names, texts and pack files are not hardware and never keep a snapshot from opening. `withRoomFile` puts in it the `RoomFile` it was saved in, its demo (`rooms/x.json` or `runs/x.json`) and its JSON, and
+  `roomFileOr(today)` and `roomOr(today)` give that file and its `Room`, a run on the UDP cable at the host address it was saved with. They give today's
+  for a snapshot that carries none, or one this version cannot read. A step that
   changes the shape of a field the core saves goes on reading its old name (`SnapshotNamesTest` lists the names).
   `OfferedSnapshots` are the snapshots a room names whose file is there, for a host to offer: it opens one, or keeps why it was refused.
   `UserSnapshots` are those a user saves of a demo, each a file named by its label in the demo's own folder: it lists, saves and

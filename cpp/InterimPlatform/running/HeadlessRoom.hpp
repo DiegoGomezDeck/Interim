@@ -6,6 +6,7 @@
 #include "running/HeadlessLane.hpp"
 #include "running/HeadlessStation.hpp"
 #include "running/OperatedRoom.hpp"
+#include "snapshots/RoomFile.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 
 #include <memory>
@@ -16,6 +17,7 @@
 
 class HeadlessRoom : public OperatedRoom {
 private:
+  const RoomFile                                      _file;
   const std::string                                   _restricted;
   const std::vector<std::unique_ptr<HeadlessStation>> _stations;
   const std::vector<std::unique_ptr<HeadlessLane>>    _lanes;
@@ -31,9 +33,9 @@ private:
   HeadlessStation& station(int index) const;
 
 public:
-  HeadlessRoom(const Room& room, const std::string& restricted, std::ostream& out);
+  HeadlessRoom(const RoomFile& file, const std::string& restricted, std::ostream& out);
 
-  HeadlessRoom(const Room& room, const RoomSnapshot& snapshot, const std::string& restricted, std::ostream& out);
+  HeadlessRoom(const RoomFile& today, const RoomSnapshot& snapshot, const std::string& restricted, std::ostream& out);
 
   HeadlessRoom(const HeadlessRoom&) = delete;
 

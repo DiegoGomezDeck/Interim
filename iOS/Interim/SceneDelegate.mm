@@ -28,6 +28,7 @@
 #include "running/StartFromSnapshot.hpp"
 #include "session/DeviceRandomSource.hpp"
 #include "session/HostAddressProposal.hpp"
+#include "snapshots/RoomFile.hpp"
 #include "snapshots/UserSnapshots.hpp"
 
 #include <exception>
@@ -60,7 +61,7 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
   HostAddressAlert*               _hostAddressAlert;
   int                             _cabledRun;
   std::unique_ptr<Room>           _chosenRoom;
-  std::string                     _chosenDemo;
+  std::unique_ptr<RoomFile>       _chosenFile;
   std::unique_ptr<RoomSnapshot>   _taken;
   SaveSnapshotAlert*              _saveSnapshotAlert;
 }
@@ -103,7 +104,8 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
 }
 
 - (void)runList:(RunListViewController*)runList didChooseRoomAt:(int)index {
-  [self enter:_rooms->room(index) demo:"rooms/" + _rooms->file(index)];
+  const std::string& file = _rooms->file(index);
+  [self enter:_rooms->room(index) file:RoomFile("rooms/" + file, _roomFolder->text(file))];
 }
 
 - (void)runListDidAskForHelp:(RunListViewController*)runList {
@@ -125,12 +127,12 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
 }
 
 - (void)startRun:(const Run&)run {
-  [self enter:RunRoom::of(_runFolder.get(), run) demo:"runs/" + run.file()];
+  [self enter:RunRoom::of(_runFolder.get(), run) file:RoomFile("runs/" + run.file(), _runFolder->text(run.file()))];
 }
 
-- (void)enter:(const Room&)room demo:(const std::string&)demo {
+- (void)enter:(const Room&)room file:(const RoomFile&)file {
   _chosenRoom = std::make_unique<Room>(room);
-  _chosenDemo = demo;
+  _chosenFile = std::make_unique<RoomFile>(file);
   if (room.snapshotsIn(InterimBundle::restrictedFolder(), &_files).empty() && [self userSnapshots].all().empty()) {
     [self startFromScratch];
     return;
@@ -141,7 +143,7 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
 
 - (UserSnapshots)userSnapshots {
   NSString* documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
-  return UserSnapshots([documents stringByAppendingPathComponent:SNAPSHOT_FOLDER].fileSystemRepresentation, _chosenDemo);
+  return UserSnapshots([documents stringByAppendingPathComponent:SNAPSHOT_FOLDER].fileSystemRepresentation, _chosenFile->demo());
 }
 
 - (void)startChoiceDidChooseScratch:(StartChoiceViewController*)choice {
@@ -149,11 +151,13 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
 }
 
 - (void)startChoice:(StartChoiceViewController*)choice didOpen:(const RoomSnapshot&)opened of:(const NamedSnapshot&)snapshot {
-  [self start:StartFromSnapshot(opened) help:HelpPage(_helpFolder.get()).of(*_chosenRoom, _chosenDemo, snapshot)];
+  _chosenRoom = std::make_unique<Room>(opened.roomOr(*_chosenRoom));
+  _chosenFile = std::make_unique<RoomFile>(_chosenFile->demo(), opened.roomFileOr(*_chosenFile).json());
+  [self start:StartFromSnapshot(opened) help:HelpPage(_helpFolder.get()).of(*_chosenRoom, _chosenFile->demo(), snapshot)];
 }
 
 - (void)startFromScratch {
-  [self start:StartFromScratch(InterimBundle::restrictedFolder()) help:HelpPage(_helpFolder.get()).of(*_chosenRoom, _chosenDemo)];
+  [self start:StartFromScratch(InterimBundle::restrictedFolder()) help:HelpPage(_helpFolder.get()).of(*_chosenRoom, _chosenFile->demo())];
 }
 
 - (void)start:(const RoomStart&)start help:(const std::string&)help {
@@ -284,13 +288,13 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
 
 - (void)altoViewControllerDidAskToSave:(AltoViewController*)controller {
   try {
-    _taken = std::make_unique<RoomSnapshot>(_interim->snapshot());
+    _taken = std::make_unique<RoomSnapshot>(_interim->snapshot().withRoomFile(*_chosenFile));
   }
   catch (const std::exception& refused) {
     [self tellThatNothingWasSaved:refused.what()];
     return;
   }
-  _saveSnapshotAlert = [[SaveSnapshotAlert alloc] initWithProposal:[SaveSnapshotAlert proposalOf:[NSString stringWithUTF8String:_chosenDemo.c_str()] at:NSDate.date] listener:self];
+  _saveSnapshotAlert = [[SaveSnapshotAlert alloc] initWithProposal:[SaveSnapshotAlert proposalOf:[NSString stringWithUTF8String:_chosenFile->demo().c_str()] at:NSDate.date] listener:self];
   [_alto presentViewController:_saveSnapshotAlert.controller animated:YES completion:nil];
 }
 

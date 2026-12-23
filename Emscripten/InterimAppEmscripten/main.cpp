@@ -29,6 +29,7 @@
 #include "screen/FrameBufferScreen.hpp"
 #include "screen/ScreenRGBA.hpp"
 #include "session/SystemName.hpp"
+#include "snapshots/RoomFile.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 
 #include <emscripten/bind.h>
@@ -118,7 +119,9 @@ static val readSnapshot(const std::string& roomFile, const std::string& roomText
   val screens = val::array();
   try {
     const RoomSnapshot snapshot = snapshotIn(bytes);
-    read.set("refusal", snapshot.refusalFor(RoomJSON::read(roomFile, roomText)));
+    const RoomFile     today(roomFile, roomText);
+    read.set("refusal", snapshot.refusalFor(snapshot.roomOr(today.room())));
+    read.set("roomText", snapshot.roomFileOr(today).json());
     for (const std::unique_ptr<FrameBuffer>& screen : snapshot.screens()) {
       screens.call<void>("push", pictureOf(*screen));
     }
@@ -250,8 +253,9 @@ static std::string startLane(const std::string& promFolder, const std::string& r
 
 static std::string startLaneFromSnapshot(const std::string& promFolder, const std::string& roomFile, const std::string& roomText, int lane, int focused, const val& snapshot) {
   return startLaneMadeBy([&]() {
-    const Room room = RoomJSON::read(roomFile, roomText);
-    return std::make_unique<LaneWorker_Emscripten>(promFolder, room, snapshotIn(snapshot), room.lanes().at((size_t) lane), isApplePlatform());
+    const RoomSnapshot saved = snapshotIn(snapshot);
+    const Room         room  = saved.roomOr(RoomJSON::read(roomFile, roomText));
+    return std::make_unique<LaneWorker_Emscripten>(promFolder, room, saved, room.lanes().at((size_t) lane), isApplePlatform());
   }, focused);
 }
 

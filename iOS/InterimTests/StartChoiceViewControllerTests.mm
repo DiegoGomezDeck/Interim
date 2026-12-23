@@ -12,6 +12,7 @@
 #include "files/PROMImageFiles.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
+#include "snapshots/RoomFile.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 #include "snapshots/UserSnapshots.hpp"
 
@@ -146,6 +147,21 @@ static const char* const ONE = "{\"name\": \"One\", \"drive0\": null, \"snapshot
   XCTAssertTrue(CGSizeEqualToSize([self screenOfRow:1].size, blank.size));
   XCTAssertNotEqualObjects(UIImagePNGRepresentation([self screenOfRow:1]), UIImagePNGRepresentation(blank));
   XCTAssertEqualObjects(UIImagePNGRepresentation([self screenOfRow:2]), UIImagePNGRepresentation(blank));
+}
+
+- (void)testShowsTheScreenOfEveryAltoOfASnapshotThatCarriesARoomOfMoreAltosThanTodays {
+  NSString* const    path = [_folder stringByAppendingPathComponent:@"ready.snapshot"];
+  const RoomSnapshot one(path.UTF8String);
+  const RoomFile     two("rooms/two.json", "{\"machines\": [{\"label\": \"Here\", \"drive0\": null}, {\"label\": \"There\", \"drive0\": null}]}");
+  const std::vector<MachineSnapshot>& alto = one.machinesFor(RoomJSON::read("one.json", ONE));
+  RoomSnapshot({ alto[0], alto[0] }).withRoomFile(two).writeTo(path.UTF8String);
+  [self ask];
+  NSString* const expected = [@"Only SetTime is left\n" stringByAppendingFormat:@"%@%@", ONE_SCREEN, ONE_SCREEN];
+  NSDate* const   giveUp   = [NSDate dateWithTimeIntervalSinceNow:READING_SECONDS];
+  while (![[self contentOfRow:1].secondaryAttributedText.string isEqualToString:expected] && giveUp.timeIntervalSinceNow > 0) {
+    [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:POLL_SECONDS]];
+  }
+  XCTAssertEqualObjects([self contentOfRow:1].secondaryAttributedText.string, expected);
 }
 
 - (void)testStartsFromScratch {

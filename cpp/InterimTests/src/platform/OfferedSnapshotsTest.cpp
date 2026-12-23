@@ -10,6 +10,7 @@
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
 #include "snapshots/OfferedSnapshots.hpp"
+#include "snapshots/RoomFile.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 
 #include <memory>
@@ -20,8 +21,12 @@
 
 static const std::string SNAPSHOTS = R"json("snapshots": [{"label": "Absent", "file": "absent.snapshot"}, {"label": "Ready", "file": "ready.snapshot"}, {"label": "Damaged", "file": "damaged.snapshot"}])json";
 
+static std::string jsonWith(const std::string& controlRAM) {
+  return "{\"drive0\": null, \"controlRAM\": \"" + controlRAM + "\", " + SNAPSHOTS + "}";
+}
+
 static Room roomWith(const std::string& controlRAM) {
-  return RoomJSON::read("one.json", "{\"drive0\": null, \"controlRAM\": \"" + controlRAM + "\", " + SNAPSHOTS + "}");
+  return RoomJSON::read("one.json", jsonWith(controlRAM));
 }
 
 static void saveSnapshotsIn(const TemporaryFolder& folder) {
@@ -75,4 +80,14 @@ TEST_CASE("OfferedSnapshots refuses a snapshot of another hardware than the room
   OfferedSnapshots      offered = offeredTo(roomWith("3K"), folder);
   CHECK((offered.open(0) == nullptr));
   CHECK(offered.refusal(0) == "the Alto 42 of this snapshot has 1K of control RAM, and the room's has 3K of control RAM");
+}
+
+TEST_CASE("OfferedSnapshots opens a snapshot that carries its room though the hardware of today's is another") {
+  const TemporaryFolder folder;
+  OfferedSnapshots      offered = offeredTo(roomWith("3K"), folder);
+  RoomSnapshot(folder.file("ready.snapshot")).withRoomFile(RoomFile("runs/one.json", jsonWith("1K"))).writeTo(folder.file("ready.snapshot"));
+  const std::unique_ptr<RoomSnapshot> opened = offered.open(0);
+  REQUIRE((opened != nullptr));
+  CHECK(opened->roomOr(roomWith("3K")).machine(0).run().controlRAM() == "1K");
+  CHECK_FALSE(offered.isRefused(0));
 }

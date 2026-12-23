@@ -1,6 +1,6 @@
 #include "RoomSnapshot.hpp"
 
-#include "snapshots/NamedBlocks.hpp"
+#include "HostAddress.hpp"
 
 #include <algorithm>
 #include <fstream>
@@ -10,18 +10,23 @@
 
 
 static const std::string SIGNATURE      = "Interim snapshot";
+static const std::string ROOM_DEMO      = "room file";
+static const std::string ROOM_JSON      = "room JSON";
 static const size_t      CHECKSUM_BYTES = 4;
 static const int         BYTE_BITS      = 8;
 
 RoomSnapshot::RoomSnapshot(const std::vector<MachineSnapshot>& machines) :
-  _machines(machines)
+  _machines(machines),
+  _roomFile()
 {
 }
 
 RoomSnapshot::RoomSnapshot(const std::vector<unsigned char>& bytes) :
-  _machines()
+  _machines(),
+  _roomFile()
 {
   const NamedBlocks blocks(blocksIn(bytes));
+  _roomFile = roomFileIn(blocks);
   while (blocks.has(nameOf(_machines.size()))) {
     _machines.push_back(MachineSnapshot(blocks.at(nameOf(_machines.size()))));
   }
@@ -38,6 +43,47 @@ std::vector<unsigned char> RoomSnapshot::bytesOf(const std::string& path) {
     throw std::runtime_error("no snapshot file " + path);
   }
   return std::vector<unsigned char>((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+}
+
+std::optional<RoomFile> RoomSnapshot::roomFileIn(const NamedBlocks& blocks) {
+  if (!blocks.has(ROOM_DEMO) || !blocks.has(ROOM_JSON)) {
+    return std::nullopt;
+  }
+  return RoomFile(textOf(blocks.at(ROOM_DEMO)), textOf(blocks.at(ROOM_JSON)));
+}
+
+std::string RoomSnapshot::textOf(const std::vector<unsigned char>& block) {
+  return std::string(block.begin(), block.end());
+}
+
+std::vector<unsigned char> RoomSnapshot::blockOf(const std::string& text) {
+  return std::vector<unsigned char>(text.begin(), text.end());
+}
+
+RoomSnapshot RoomSnapshot::withRoomFile(const RoomFile& file) const {
+  RoomSnapshot autonomous(*this);
+  autonomous._roomFile = file;
+  return autonomous;
+}
+
+RoomFile RoomSnapshot::roomFileOr(const RoomFile& today) const {
+  return opensInItsOwnRoom() ? *_roomFile : today;
+}
+
+Room RoomSnapshot::roomOr(const Room& today) const {
+  return opensInItsOwnRoom() ? atTheSavedAddress(_roomFile->room()) : today;
+}
+
+bool RoomSnapshot::opensInItsOwnRoom() const {
+  return _roomFile.has_value() && _roomFile->isReadable();
+}
+
+Room RoomSnapshot::atTheSavedAddress(const Room& room) const {
+  const Run& run = room.machine(0).run();
+  if (!run.isOnUDPCable() || room.size() != 1 || _machines.size() != 1) {
+    return room;
+  }
+  return Room(run.onHostAddress(HostAddress::of(_machines[0].hardware().hostAddress()))).withSnapshots(room.snapshots());
 }
 
 std::string RoomSnapshot::nameOf(size_t machine) {
@@ -70,6 +116,10 @@ std::vector<unsigned char> RoomSnapshot::bytes() const {
   NamedBlocks blocks;
   for (size_t machine = 0; machine < _machines.size(); machine++) {
     blocks.add(nameOf(machine), _machines[machine].bytes());
+  }
+  if (_roomFile.has_value()) {
+    blocks.add(ROOM_DEMO, blockOf(_roomFile->demo()));
+    blocks.add(ROOM_JSON, blockOf(_roomFile->json()));
   }
   const std::vector<unsigned char> written  = blocks.bytes();
   const std::vector<unsigned char> checksum = checksumOf(written);

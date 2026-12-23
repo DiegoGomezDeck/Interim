@@ -85,7 +85,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   as its name, description, help, runs (each the object `RunObject_Emscripten` makes of the `Run`, so no page keeps a copy of the run format), labels and snapshots, or its `problem`, `startRoom`, which makes its `RoomPage_Emscripten`,
   `resizeRoom` (the place of `#roomScreens` and the window in window coordinates, and the device pixel ratio), `roomPlacement` (which Alto is
   focused, whether it is alone, and for each Alto whether it shows, where its screen and title go and whether its title is turned), `roomCard` (where a card of a size goes for an Alto),
-  `roomLanes`, `readSnapshot` (why a snapshot does not open in the room, or nothing, and the screen of each of its Altos as RGBA bytes), `tapRoom`, `focusRoom`, `toggleRoomAlone`, `beginRoomPinch`, `pinchRoom` and `turnRoomWheel` (they answer whether the pinch changed the view), `showRoomOverview`, `roomFocused`
+  `roomLanes`, `readSnapshot` (why a snapshot does not open in the room, or nothing, and the screen of each of its Altos as RGBA bytes, and the JSON of the room it opens in, its own or the page's), `tapRoom`, `focusRoom`, `toggleRoomAlone`, `beginRoomPinch`, `pinchRoom` and `turnRoomWheel` (they answer whether the pinch changed the view), `showRoomOverview`, `roomFocused`
   (-1 in the overview), `playRoomSound`, `takesKey`, `takesMouseButton` and `isPasteShortcut`; for `room-worker.js`
   `startLane` and `startLaneFromSnapshot`, which start one lane of the room in a Web Worker (`LaneWorker_Emscripten`), and `laneFocus`,
   `laneKeyDown`, `laneKeyUp`, `laneMouseDown`, `laneMouseUp`, `laneMouseMoved`, `laneTouchBegan`, `laneTouchMoved`, `laneTouchEnded`, `laneTouchCancelled`, `lanePaste`, `lanePowerOff` and `lanePowerOn`; and `systemPROMs`; logs the `AltoBanner` as one monospace message
@@ -419,8 +419,10 @@ With one or more, before it fetches any PROM or pack, the page shows where the A
 `html/start-choice.js`) Start from scratch and each snapshot with its help. With none it asks nothing and starts from
 scratch. While the user chooses, the page fetches the snapshots offered, and shows in each the screen every Alto had as it was
 saved (`RoomSnapshot::screens`), black until it arrives; once the user chooses, it drops the others.
+A snapshot that carries the JSON of its room opens in that room, and the page takes its name, help, background and Altos; one
+that carries none, in the room of the page.
 The page's `readSnapshot` (`RoomSnapshot::refusalFor`) says
-whether it opens: one of other hardware, damaged or not fetched is disabled with the reason under it, and the user
+whether it opens: one of other hardware than its room, damaged or not fetched is disabled with the reason under it, and the user
 chooses again. Then the page fetches the PROMs, not the packs, which the snapshot has inside, and each Worker opens the
 Altos of its lane with `startLaneFromSnapshot`, at the cycle they were saved at. The panel shows the help of that
 snapshot above the room's. The page types nothing for the user.
