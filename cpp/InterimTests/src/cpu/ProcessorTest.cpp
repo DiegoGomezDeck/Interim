@@ -1626,6 +1626,24 @@ TEST_CASE("Processor asks the running task's functions nothing for a microinstru
   CHECK(functions.questions()  == 0);
 }
 
+TEST_CASE("Processor asks the running task's functions once for all their answers to a microinstruction that uses an F1, an F2 and the R register of its task, and not while it waits for memory") {
+  const int                r5 = 5;
+  ProcessorRig             rig;
+  TaskSpecificFunctionsSpy functions(0);
+  rig.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  rig.store(MI_100B, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::TASK_SPECIFIC_17, SpecialFunction2::TASK_SPECIFIC_10, KEEP, KEEP), MI_101B));
+  Processor processor = rig.processor();
+  processor.connect(Task::EMULATOR, &functions);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.stoppedSystemClockThisCycle());
+  CHECK(functions.questions() == 0);
+  while (functions.f1() == SpecialFunction1::NONE) {
+    processor.cycle();
+  }
+  CHECK(functions.questions() == 1);
+}
+
 TEST_CASE("Processor ANDs the running task's busAND onto the BUS for a task-specific F2 too, not only a task-specific F1: the Trident's STATUS is F2 10B and ANDs its status before the ALU (TriConBody.mu STATUS, nSTATUS 'for Bus ANDing'; manual 2.1)") {
   const int              r5     = 5;
   const unsigned short   word   = 0123456;

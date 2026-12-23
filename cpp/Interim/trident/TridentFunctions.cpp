@@ -17,16 +17,20 @@ bool TridentFunctions::isEmulated(const MicroInstruction& instruction) const {
   return (!instruction.hasTaskSpecificF1() || isEmulated(instruction.f1())) && (!instruction.hasTaskSpecificF2() || isEmulated(instruction.f2()));
 }
 
+void TridentFunctions::answer(const MicroInstruction& instruction, const Registers& registers, TaskAnswers* answers) {
+  if (!isEmulated(instruction)) {
+    answers->refuse();
+    return;
+  }
+  answers->andOntoTheBUS(busAND(instruction));
+}
+
 bool TridentFunctions::isEmulated(SpecialFunction1 f1) const {
   return RAMRelatedFunctions::isRAMRelated(f1);
 }
 
 bool TridentFunctions::isEmulated(SpecialFunction2 f2) const {
   return f2 != SpecialFunction2::TASK_SPECIFIC_11;
-}
-
-int TridentFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {
-  return instruction.rsel();
 }
 
 unsigned short TridentFunctions::executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) {
@@ -65,10 +69,6 @@ int TridentFunctions::executeF2(const MicroInstruction& instruction, unsigned sh
     _controller->waitForEmpty();
   }
   return AddressModifier::NONE;
-}
-
-bool TridentFunctions::replacesLoadR(const MicroInstruction& instruction) const {
-  return false;
 }
 
 void TridentFunctions::switchedTo() {

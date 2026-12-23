@@ -3,6 +3,7 @@
 
 #include "cpu/BusSource.hpp"
 #include "cpu/SpecialFunction1.hpp"
+#include "cpu/TaskAnswers.hpp"
 #include "cpu/TaskSpecificFunctions.hpp"
 
 
@@ -16,7 +17,7 @@ private:
   int              _blocks;
   int              _switches;
   int              _executions;
-  mutable int      _questions;
+  int              _questions;
 
 public:
   explicit TaskSpecificFunctionsSpy(unsigned short busSource) :
@@ -76,9 +77,9 @@ public:
     _busAND = word;
   }
 
-  unsigned short busAND(const MicroInstruction& instruction) override {
+  void answer(const MicroInstruction& instruction, const Registers& registers, TaskAnswers* answers) override {
     _questions++;
-    return _busAND;
+    answers->andOntoTheBUS(_busAND);
   }
 
   int executeF1(SpecialFunction1 f1, unsigned short bus) override {
@@ -88,13 +89,7 @@ public:
   }
 
   bool isEmulated(const MicroInstruction& instruction) const override {
-    _questions++;
     return true;
-  }
-
-  int rsel(const MicroInstruction& instruction, const Registers& registers) const override {
-    _questions++;
-    return instruction.rsel();
   }
 
   unsigned short executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) override {
@@ -103,11 +98,6 @@ public:
 
   int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) override {
     return 0;
-  }
-
-  bool replacesLoadR(const MicroInstruction& instruction) const override {
-    _questions++;
-    return false;
   }
 };
 

@@ -22,6 +22,7 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _systemType(systemType),
   _memoryInterface(systemType->newMemoryInterface(mainMemory)),
   _registers(),
+  _taskAnswers(),
   _onDeck(NULL),
   _priorityEncoder(),
   _currentTask(Task::EMULATOR),
@@ -152,13 +153,14 @@ void Processor::cycle() {
     completeTASK();
     return;
   }
-  if (haltsAt(instruction, executingTask)) {
-    return;
-  }
   taskSpecificFunctions(executingTask)->executing();
   if (isSuspended(instruction)) {
     _stoppedSystemClockThisCycle = true;
     spendClockStopInMemoryWait(executingTask);
+    return;
+  }
+  askTask(instruction, executingTask);
+  if (haltsAt(instruction, executingTask)) {
     return;
   }
   completeSWMODE(executingTask);
@@ -185,15 +187,18 @@ void Processor::completeTASK() {
   }
 }
 
+void Processor::askTask(const MicroInstruction& instruction, Task task) {
+  _taskAnswers.startFor(instruction);
+  if (instruction.concernsItsTask()) {
+    taskSpecificFunctions(task)->answer(instruction, _registers, &_taskAnswers);
+  }
+}
+
 bool Processor::haltsAt(const MicroInstruction& instruction, Task task) {
-  if (refuses(instruction, task)) {
+  if (!_taskAnswers.isEmulated()) {
     halt(UnemulatedFunctionRefusal(taskSpecificFunctions(task), task, _onDeckAddress).message(instruction));
   }
   return _halted;
-}
-
-bool Processor::refuses(const MicroInstruction& instruction, Task task) const {
-  return instruction.concernsItsTask() && !taskSpecificFunctions(task)->isEmulated(instruction);
 }
 
 void Processor::halt(const std::string& reason) {
@@ -276,7 +281,7 @@ int Processor::execute(const MicroInstruction& instruction, Task task, int addre
   _ramRelatedFunctions.completeWRTRAM(_registers.m(), aluOutput.word());
   const int f1Modifier = executeF1(instruction, busWord, aluOutput.word(), task);
   const int modifier   = f1Modifier | nextModifier(instruction, busWord, shifterOutput, task);
-  loadR(instruction, shifterOutput, task);
+  loadR(instruction, shifterOutput);
   loadT(instruction, busWord, aluOutput.word());
   loadL(instruction, aluOutput, task);
   startMemoryReference(instruction, aluOutput.word(), task);
@@ -315,7 +320,7 @@ int Processor::nextModifier(const MicroInstruction& instruction, unsigned short 
 
 unsigned short Processor::bus(const MicroInstruction& instruction, Task task) {
   const unsigned short word = gatedSources(instruction, task);
-  return instruction.concernsItsTask() ? Word16::fromInt(word & taskSpecificFunctions(task)->busAND(instruction)) : word;
+  return Word16::fromInt(word & _taskAnswers.busAND());
 }
 
 unsigned short Processor::gatedSources(const MicroInstruction& instruction, Task task) {
@@ -327,10 +332,6 @@ unsigned short Processor::gatedSources(const MicroInstruction& instruction, Task
     return Word16::fromInt(source & constant(instruction));
   }
   return source;
-}
-
-int Processor::rsel(const MicroInstruction& instruction, Task task) const {
-  return instruction.hasTaskSpecificF2() ? taskSpecificFunctions(task)->rsel(instruction, _registers) : instruction.rsel();
 }
 
 unsigned short Processor::constant(const MicroInstruction& instruction) const {
@@ -347,7 +348,7 @@ unsigned short Processor::busSource(const MicroInstruction& instruction, Task ta
   if (instruction.bs() == BusSource::READ_DISP) {
     return NovaInstruction::disp(_registers.ir());
   }
-  return _bus.drive(instruction.bs(), _registers.r(rsel(instruction, task)));
+  return _bus.drive(instruction.bs(), _registers.r(_taskAnswers.rsel()));
 }
 
 unsigned short Processor::taskSpecificBusSource(const MicroInstruction& instruction, Task task) {
@@ -361,14 +362,10 @@ ALUOutput Processor::alu(const MicroInstruction& instruction, unsigned short bus
   return _alu.execute(instruction.aluf(), busWord, _registers.t(), _registers.skip());
 }
 
-void Processor::loadR(const MicroInstruction& instruction, unsigned short shifterOutput, Task task) {
-  if (instruction.loadsR() && !replacesLoadR(instruction, task)) {
-    _registers.loadR(rsel(instruction, task), shifterOutput);
+void Processor::loadR(const MicroInstruction& instruction, unsigned short shifterOutput) {
+  if (instruction.loadsR() && !_taskAnswers.replacesLoadR()) {
+    _registers.loadR(_taskAnswers.rsel(), shifterOutput);
   }
-}
-
-bool Processor::replacesLoadR(const MicroInstruction& instruction, Task task) const {
-  return instruction.hasTaskSpecificF2() && taskSpecificFunctions(task)->replacesLoadR(instruction);
 }
 
 void Processor::loadT(const MicroInstruction& instruction, unsigned short busWord, unsigned short aluWord) {

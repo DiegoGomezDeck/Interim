@@ -29,6 +29,7 @@
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
 #include "cpu/SystemType.hpp"
+#include "cpu/TaskAnswers.hpp"
 #include "cpu/TaskSpecificFunctions.hpp"
 #include "memory/MainMemory.hpp"
 #include "memory/MemoryInterface.hpp"
@@ -62,6 +63,7 @@ private:
   const SystemType* const             _systemType;
   MemoryInterface* const              _memoryInterface;
   Registers                           _registers;
+  TaskAnswers                         _taskAnswers;
   const MicroInstruction*             _onDeck;
   int                                 _mpc[Tasks::COUNT];
   PriorityEncoder                     _priorityEncoder;
@@ -78,7 +80,7 @@ private:
 
   bool haltsAt(const MicroInstruction& instruction, Task task);
 
-  bool refuses(const MicroInstruction& instruction, Task task) const;
+  void askTask(const MicroInstruction& instruction, Task task);
 
   void halt(const std::string& reason);
 
@@ -102,13 +104,9 @@ private:
 
   unsigned short constant(const MicroInstruction& instruction) const;
 
-  int rsel(const MicroInstruction& instruction, Task task) const;
-
   ALUOutput alu(const MicroInstruction& instruction, unsigned short busWord) const;
 
-  void loadR(const MicroInstruction& instruction, unsigned short shifterOutput, Task task);
-
-  bool replacesLoadR(const MicroInstruction& instruction, Task task) const;
+  void loadR(const MicroInstruction& instruction, unsigned short shifterOutput);
 
   void loadT(const MicroInstruction& instruction, unsigned short busWord, unsigned short aluWord);
 

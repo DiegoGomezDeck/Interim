@@ -1,7 +1,6 @@
 #include "DiskFunctions.hpp"
 
 #include "cpu/AddressModifier.hpp"
-#include "words/Word16.hpp"
 
 
 DiskFunctions::DiskFunctions(DiskController* controller) :
@@ -13,16 +12,11 @@ bool DiskFunctions::isEmulated(const MicroInstruction& instruction) const {
   return true;
 }
 
-int DiskFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {
-  return instruction.rsel();
+void DiskFunctions::answer(const MicroInstruction& instruction, const Registers& registers, TaskAnswers* answers) {
 }
 
 unsigned short DiskFunctions::executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) {
   return instruction.bs() == READ_KSTAT ? _controller->kstat() : _controller->kdata();
-}
-
-unsigned short DiskFunctions::busAND(const MicroInstruction& instruction) {
-  return Word16::ALL_ONES;
 }
 
 int DiskFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
@@ -46,10 +40,6 @@ int DiskFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
 
 int DiskFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
   return initModifier() | diskCondition(instruction.f2());
-}
-
-bool DiskFunctions::replacesLoadR(const MicroInstruction& instruction) const {
-  return false;
 }
 
 int DiskFunctions::diskCondition(SpecialFunction2 f2) const {

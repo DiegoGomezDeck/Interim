@@ -12,16 +12,12 @@ bool CountingTaskSpecificFunctions::isEmulated(const MicroInstruction& instructi
   return _functions->isEmulated(instruction);
 }
 
-int CountingTaskSpecificFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {
-  return _functions->rsel(instruction, registers);
+void CountingTaskSpecificFunctions::answer(const MicroInstruction& instruction, const Registers& registers, TaskAnswers* answers) {
+  _functions->answer(instruction, registers, answers);
 }
 
 unsigned short CountingTaskSpecificFunctions::executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) {
   return _functions->executeBS(instruction, loadableRegisters);
-}
-
-unsigned short CountingTaskSpecificFunctions::busAND(const MicroInstruction& instruction) {
-  return _functions->busAND(instruction);
 }
 
 int CountingTaskSpecificFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
@@ -30,10 +26,6 @@ int CountingTaskSpecificFunctions::executeF1(SpecialFunction1 f1, unsigned short
 
 int CountingTaskSpecificFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
   return _functions->executeF2(instruction, bus, loadableRegisters);
-}
-
-bool CountingTaskSpecificFunctions::replacesLoadR(const MicroInstruction& instruction) const {
-  return _functions->replacesLoadR(instruction);
 }
 
 void CountingTaskSpecificFunctions::block() {

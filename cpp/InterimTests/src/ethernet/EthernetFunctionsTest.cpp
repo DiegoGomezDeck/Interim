@@ -8,6 +8,7 @@
 #include "cpu/SpecialFunction2.hpp"
 #include "ethernet/EthernetController.hpp"
 #include "ethernet/EthernetFunctions.hpp"
+#include "fakes/AnswersOf.hpp"
 #include "fakes/EthernetTransceiverSpy.hpp"
 #include "fakes/MicroWords.hpp"
 #include "microcode/Task.hpp"
@@ -56,7 +57,7 @@ TEST_CASE("EthernetFunctions executes the undefined Ethernet F1 10B to 12B, 16B 
   const unsigned short status = controller.status();
   for (const SpecialFunction1 f1 : undefinedF1) {
     CHECK(functions.isEmulated(withF1(f1)));
-    CHECK(functions.busAND(withF1(f1)) == 0177777);
+    CHECK(AnswersOf::task(&functions, withF1(f1)).busAND() == 0177777);
     functions.executeF1(f1, 0177777);
   }
   CHECK(functions.isEmulated(withF2(undefinedF2)));
@@ -82,10 +83,10 @@ TEST_CASE("EthernetFunctions EIDFCT puts the FIFO's first word on the BUS and ta
   controller.reset();
   controller.writeOutputFIFO(first);
   controller.writeOutputFIFO(second);
-  CHECK(functions.busAND(withF1(EthernetFunctions::EILFCT)) == first);
-  CHECK(functions.busAND(withF1(SpecialFunction1::NONE)) == allOnes);
+  CHECK(AnswersOf::task(&functions, withF1(EthernetFunctions::EILFCT)).busAND() == first);
+  CHECK(AnswersOf::task(&functions, withF1(SpecialFunction1::NONE)).busAND() == allOnes);
   CHECK(functions.executeBS(withBS(EthernetFunctions::EIDFCT), &registers) == first);
-  CHECK(functions.busAND(withF1(EthernetFunctions::EILFCT)) == second);
+  CHECK(AnswersOf::task(&functions, withF1(EthernetFunctions::EILFCT)).busAND() == second);
 }
 
 TEST_CASE("EthernetFunctions EPFCT gates the interface status as it is before the reset onto the BUS, 371B after a reset command, then resets the interface (manual 7.3 EPFCT; AltoIICode3.mu ERBRES, EPOST)") {
@@ -96,7 +97,7 @@ TEST_CASE("EthernetFunctions EPFCT gates the interface status as it is before th
   EthernetFunctions    functions(&controller);
   controller.reset();
   controller.startf(3);
-  CHECK(functions.busAND(withF1(EthernetFunctions::EPFCT)) == status);
+  CHECK(AnswersOf::task(&functions, withF1(EthernetFunctions::EPFCT)).busAND() == status);
   functions.executeF1(EthernetFunctions::EPFCT, status);
   CHECK(controller.iocmd() == 0);
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);

@@ -6,6 +6,7 @@
 #include "cpu/Registers.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
+#include "fakes/AnswersOf.hpp"
 #include "fakes/MicroWords.hpp"
 #include "microcode/Task.hpp"
 #include "fakes/ROSAdapterFake.hpp"
@@ -75,7 +76,7 @@ TEST_CASE("OrbitFunctions puts OrbitStatus, F1 17B, on the BUS by AND and answer
   OrbitController      orbit(&scheduler, &wakeups, &ros);
   OrbitFunctions       functions(&orbit);
   orbit.control(RESET);
-  CHECK(functions.busAND(withF1(OrbitFunctions::ORBITSTATUS)) == stableROS);
+  CHECK(AnswersOf::task(&functions, withF1(OrbitFunctions::ORBITSTATUS)).busAND() == stableROS);
   CHECK(functions.executeF1(OrbitFunctions::ORBITSTATUS, bus) == NEXT_7);
   orbit.dbcWidthSet(0);
   CHECK(functions.executeF1(OrbitFunctions::ORBITSTATUS, bus) == NONE);
@@ -98,13 +99,13 @@ TEST_CASE("OrbitFunctions puts OrbitDeltaWC (F1 14B), OrbitDBCWidthRead (F1 15B)
   orbit.height(minusHeight1);
   orbit.dbcWidthSet(dbc15Width1);
   orbit.fontData(lastBit);
-  CHECK(functions.busAND(withF1(OrbitFunctions::ORBITDWC)) == oneWord);
-  CHECK(functions.busAND(withF1(OrbitFunctions::ORBITDBCWID)) == widthRunOut);
+  CHECK(AnswersOf::task(&functions, withF1(OrbitFunctions::ORBITDWC)).busAND() == oneWord);
+  CHECK(AnswersOf::task(&functions, withF1(OrbitFunctions::ORBITDBCWID)).busAND() == widthRunOut);
   for (int word = 0; word < wordsOfFA0 - 1; word++) {
-    functions.busAND(withF1(OrbitFunctions::ORBITDATA));
+    AnswersOf::task(&functions, withF1(OrbitFunctions::ORBITDATA)).busAND();
   }
   CHECK((orbit.status() & incon) == 0);
-  functions.busAND(withF1(OrbitFunctions::ORBITDATA));
+  AnswersOf::task(&functions, withF1(OrbitFunctions::ORBITDATA)).busAND();
   CHECK((orbit.status() & incon) != 0);
 }
 

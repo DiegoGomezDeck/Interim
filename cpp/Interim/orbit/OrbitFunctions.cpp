@@ -15,8 +15,12 @@ bool OrbitFunctions::isEmulated(const MicroInstruction& instruction) const {
   return !instruction.hasTaskSpecificF2() || instruction.f2() != UNDECODED_F2;
 }
 
-int OrbitFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {
-  return instruction.rsel();
+void OrbitFunctions::answer(const MicroInstruction& instruction, const Registers& registers, TaskAnswers* answers) {
+  if (!isEmulated(instruction)) {
+    answers->refuse();
+    return;
+  }
+  answers->andOntoTheBUS(busAND(instruction));
 }
 
 unsigned short OrbitFunctions::executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) {
@@ -66,10 +70,6 @@ int OrbitFunctions::executeF2(const MicroInstruction& instruction, unsigned shor
     _orbit->rosCommand(bus);
   }
   return AddressModifier::NONE;
-}
-
-bool OrbitFunctions::replacesLoadR(const MicroInstruction& instruction) const {
-  return false;
 }
 
 void OrbitFunctions::block() {

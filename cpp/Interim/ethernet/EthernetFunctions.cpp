@@ -13,8 +13,12 @@ bool EthernetFunctions::isEmulated(const MicroInstruction& instruction) const {
   return !instruction.hasTaskSpecificBS() || instruction.bs() == EIDFCT;
 }
 
-int EthernetFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {
-  return instruction.rsel();
+void EthernetFunctions::answer(const MicroInstruction& instruction, const Registers& registers, TaskAnswers* answers) {
+  if (!isEmulated(instruction)) {
+    answers->refuse();
+    return;
+  }
+  answers->andOntoTheBUS(busAND(instruction));
 }
 
 unsigned short EthernetFunctions::executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) {
@@ -62,10 +66,6 @@ int EthernetFunctions::executeF2(const MicroInstruction& instruction, unsigned s
 
 int EthernetFunctions::ebfct() const {
   return (_controller->post() ? AddressModifier::NEXT_7 : AddressModifier::NONE) | (_controller->collision() ? AddressModifier::NEXT_6 : AddressModifier::NONE);
-}
-
-bool EthernetFunctions::replacesLoadR(const MicroInstruction& instruction) const {
-  return false;
 }
 
 void EthernetFunctions::block() {

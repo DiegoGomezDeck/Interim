@@ -13,6 +13,7 @@
 #include "display/DisplayTaskFunctions.hpp"
 #include "display/DisplayController.hpp"
 #include "display/MRTFunctions.hpp"
+#include "fakes/AnswersOf.hpp"
 #include "fakes/MicroWords.hpp"
 #include "microcode/Task.hpp"
 #include "timing/Scheduler.hpp"
@@ -104,14 +105,14 @@ TEST_CASE("Display task functions read R by the instruction's RSELECT") {
   const int           rsel = 7;
   DisplayFunctionsRig rig;
   DWTFunctions        dwt(&rig.controller);
-  CHECK(dwt.rsel(MicroInstruction(MicroWords::rsel(rsel)), rig.registers) == rsel);
+  CHECK(AnswersOf::task(&dwt, MicroInstruction(MicroWords::rsel(rsel))).rsel() == rsel);
 }
 
 TEST_CASE("Display task functions gate no F1 source onto the BUS: all ones, which the AND of the sources leaves as it is") {
   const unsigned short allOnes = 0177777;
   DisplayFunctionsRig  rig;
   CURTFunctions        curt(&rig.controller);
-  CHECK(curt.busAND(instruction(BusSource::READ_R, SpecialFunction1::TASK, CURTFunctions::LOAD_XPREG)) == allOnes);
+  CHECK(AnswersOf::task(&curt, instruction(BusSource::READ_R, SpecialFunction1::TASK, CURTFunctions::LOAD_XPREG)).busAND() == allOnes);
 }
 
 TEST_CASE("DWTFunctions DDR_ loads the BUS into the display FIFO: FIFOFULL removes DWT's wakeup after 15 words, at the DCARC that ends the microcycle (216339G sheet 7 a18b)") {

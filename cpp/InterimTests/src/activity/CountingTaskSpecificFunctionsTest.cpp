@@ -5,13 +5,13 @@
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/Registers.hpp"
 #include "cpu/SpecialFunction1.hpp"
+#include "cpu/TaskAnswers.hpp"
 #include "cpu/TaskSpecificFunctions.hpp"
 #include "microcode/Task.hpp"
 
 
 static const int            RSEL         = 013;
 static const unsigned short BUS_SOURCE   = 0123456;
-static const unsigned short F1_MASK      = 0177400;
 static const int            F1_NEXT_BITS = 4;
 static const int            NEXT_BITS    = 2;
 static const unsigned short BUS          = 0054321;
@@ -20,7 +20,7 @@ static const unsigned int   INSTRUCTION  = 0;
 class TaskSpecificFunctionsRecorder : public TaskSpecificFunctions {
 private:
   mutable const MicroInstruction* _instruction;
-  mutable const Registers*        _readRegisters;
+  const Registers*                _readRegisters;
   Registers*                      _loadableRegisters;
   SpecialFunction1                _f1;
   unsigned short                  _bus;
@@ -78,21 +78,16 @@ public:
     return false;
   }
 
-  int rsel(const MicroInstruction& instruction, const Registers& registers) const override {
+  void answer(const MicroInstruction& instruction, const Registers& registers, TaskAnswers* answers) override {
     _instruction   = &instruction;
     _readRegisters = &registers;
-    return RSEL;
+    answers->selectR(RSEL);
   }
 
   unsigned short executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) override {
     _instruction       = &instruction;
     _loadableRegisters = loadableRegisters;
     return BUS_SOURCE;
-  }
-
-  unsigned short busAND(const MicroInstruction& instruction) override {
-    _instruction = &instruction;
-    return F1_MASK;
   }
 
   int executeF1(SpecialFunction1 f1, unsigned short bus) override {
@@ -106,11 +101,6 @@ public:
     _bus               = bus;
     _loadableRegisters = loadableRegisters;
     return NEXT_BITS;
-  }
-
-  bool replacesLoadR(const MicroInstruction& instruction) const override {
-    _instruction = &instruction;
-    return true;
   }
 
   void block() override {
@@ -132,12 +122,12 @@ TEST_CASE("CountingTaskSpecificFunctions passes each decoding question to the fu
   TaskSpecificFunctionsRecorder functions;
   TaskActivity                  activity;
   CountingTaskSpecificFunctions counting(&functions, Task::KWD, &activity);
+  TaskAnswers                   answers;
   CHECK(counting.isEmulated(instruction) == false);
   CHECK(functions.instruction() == &instruction);
-  CHECK(counting.rsel(instruction, registers) == RSEL);
+  counting.answer(instruction, registers, &answers);
+  CHECK(answers.rsel() == RSEL);
   CHECK(functions.readRegisters() == &registers);
-  CHECK(counting.busAND(instruction) == F1_MASK);
-  CHECK(counting.replacesLoadR(instruction) == true);
   CHECK(activity.countedCycles() == 0);
 }
 

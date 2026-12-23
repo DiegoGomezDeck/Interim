@@ -9,6 +9,7 @@
 #include "cpu/SpecialFunction2.hpp"
 #include "disk/DiskRecord.hpp"
 #include "disk/PackGeometry.hpp"
+#include "fakes/AnswersOf.hpp"
 #include "fakes/MicroWords.hpp"
 #include "fakes/TridentPackFake.hpp"
 #include "microcode/Task.hpp"
@@ -63,9 +64,9 @@ TEST_CASE("TridentFunctions STATUS ANDs the controller's status onto the BUS bef
   TridentOutputFunctions functions(&controller);
   controller.reset();
   controller.startf(RUN_ENABLE_ON);
-  CHECK(functions.busAND(withF2(TridentFunctions::STATUS))     == (NOT_ON_LINE | NOT_READY));
-  CHECK(functions.busAND(withF2(SpecialFunction2::NONE))       == ALL_ONES);
-  CHECK(functions.busAND(withF2(TridentFunctions::WAIT))       == ALL_ONES);
+  CHECK(AnswersOf::task(&functions, withF2(TridentFunctions::STATUS)).busAND()     == (NOT_ON_LINE | NOT_READY));
+  CHECK(AnswersOf::task(&functions, withF2(SpecialFunction2::NONE)).busAND()       == ALL_ONES);
+  CHECK(AnswersOf::task(&functions, withF2(TridentFunctions::WAIT)).busAND()       == ALL_ONES);
 }
 
 TEST_CASE("TridentFunctions WAIT, F2 14B or 15B, removes the output task's wakeup and modifies no NEXT, as WAIT 'IS IDENTICAL TO BLOCK' (TriConBody.mu)") {
@@ -219,7 +220,7 @@ TEST_CASE("TridentFunctions take the TriCon microcode's drive select, seek and h
   run(scheduler, WORD_CYCLES);
   CHECK_FALSE(wakeups.hasWakeup(Task::TRIDENT_OUTPUT));
   runUntilWakeup(scheduler, wakeups);
-  CHECK(functions.busAND(withF2(TridentFunctions::STATUS)) == 1);
+  CHECK(AnswersOf::task(&functions, withF2(TridentFunctions::STATUS)).busAND() == 1);
   functions.executeF2(withF2(TridentFunctions::WAIT), 0, &registers);
   functions.executeF2(withF2(TridentFunctions::KTAG), SET_CYLINDER | 400, &registers);
   const long long seekStart = scheduler.cycles();
@@ -232,7 +233,7 @@ TEST_CASE("TridentFunctions take the TriCon microcode's drive select, seek and h
   functions.executeF2(withF2(TridentFunctions::KTAG), SET_HEAD | 18, &registers);
   run(scheduler, WORD_CYCLES);
   CHECK(controller.drive(1)->head() == 18);
-  CHECK((functions.busAND(withF2(TridentFunctions::STATUS)) & ~017) == 0);
+  CHECK((AnswersOf::task(&functions, withF2(TridentFunctions::STATUS)).busAND() & ~017) == 0);
 }
 
 TEST_CASE("TridentFunctions _KDTA, F2 6 (MD<-) with BS 2, ANDs a word taken from the input FIFO onto the BUS, once a microinstruction; MD<- with another bus source leaves the FIFO alone (TriConBody.mu '\"MD_ KDTA\" READS A DATA WORD F2 = 06,BUS = 2'; ContrAlto 2)") {
@@ -249,8 +250,8 @@ TEST_CASE("TridentFunctions _KDTA, F2 6 (MD<-) with BS 2, ANDs a word taken from
   controller.loadTag(CONTROL | READ);
   controller.loadData(3);
   run(scheduler, (TridentController::FIRST_READ_GAP_WORDS + 9) * WORD_CYCLES);
-  CHECK(functions.busAND(microInstruction(BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD)) == ALL_ONES);
-  CHECK(functions.busAND(microInstruction(BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD))   == 0123);
-  CHECK(functions.busAND(microInstruction(BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD))   == 0456);
+  CHECK(AnswersOf::task(&functions, microInstruction(BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD)).busAND() == ALL_ONES);
+  CHECK(AnswersOf::task(&functions, microInstruction(BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD)).busAND()   == 0123);
+  CHECK(AnswersOf::task(&functions, microInstruction(BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD)).busAND()   == 0456);
   CHECK(controller.inputCount() == 4);
 }

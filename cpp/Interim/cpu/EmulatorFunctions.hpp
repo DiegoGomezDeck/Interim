@@ -11,6 +11,7 @@
 #include "cpu/Shifter.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
+#include "cpu/TaskAnswers.hpp"
 #include "cpu/TaskSpecificFunctions.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
@@ -57,6 +58,12 @@ private:
 
   void startf(unsigned short bus);
 
+  int rsel(const MicroInstruction& instruction, const Registers& registers) const;
+
+  unsigned short busAND(const MicroInstruction& instruction);
+
+  bool replacesLoadR(const MicroInstruction& instruction) const;
+
 public:
   static const SpecialFunction1 ESRB     = SpecialFunction1::TASK_SPECIFIC_15;
   static const SpecialFunction1 RSNF     = SpecialFunction1::TASK_SPECIFIC_16;
@@ -77,17 +84,13 @@ public:
 
   bool isEmulated(const MicroInstruction& instruction) const;
 
-  int rsel(const MicroInstruction& instruction, const Registers& registers) const;
+  void answer(const MicroInstruction& instruction, const Registers& registers, TaskAnswers* answers);
 
   unsigned short executeBS(const MicroInstruction& instruction, Registers* loadableRegisters);
-
-  unsigned short busAND(const MicroInstruction& instruction);
 
   int executeF1(SpecialFunction1 f1, unsigned short bus);
 
   int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters);
-
-  bool replacesLoadR(const MicroInstruction& instruction) const;
 
   void block();
 

@@ -4,7 +4,6 @@
 #include "cpu/Bus.hpp"
 #include "cpu/NovaInstruction.hpp"
 #include "microcode/Task.hpp"
-#include "words/Word16.hpp"
 
 #include <stdexcept>
 
@@ -38,6 +37,18 @@ void EmulatorFunctions::connectSIOBoard(SIOBoard* board) {
 
 bool EmulatorFunctions::isEmulated(const MicroInstruction& instruction) const {
   return !instruction.hasTaskSpecificF2() || isEmulated(instruction.f2());
+}
+
+void EmulatorFunctions::answer(const MicroInstruction& instruction, const Registers& registers, TaskAnswers* answers) {
+  if (!isEmulated(instruction)) {
+    answers->refuse();
+    return;
+  }
+  answers->andOntoTheBUS(busAND(instruction));
+  answers->selectR(rsel(instruction, registers));
+  if (replacesLoadR(instruction)) {
+    answers->replaceLoadR();
+  }
 }
 
 int EmulatorFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {
