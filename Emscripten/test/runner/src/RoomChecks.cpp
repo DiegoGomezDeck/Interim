@@ -208,6 +208,21 @@ const std::string RoomChecks::BROWSER_EVENTS_ON_THE_SCREEN       = R"js(() => {
     sent
   };
 })js";
+const std::string RoomChecks::SHOWN_LOBBY_QUESTION               = R"js(() => {
+  const question = document.getElementById('lobbyQuestion');
+  if (question === null || !question.checkVisibility()) {
+    return { shown: false };
+  }
+  const box = question.getBoundingClientRect();
+  return {
+    shown:     true,
+    question:  question.querySelector('h2').textContent,
+    warning:   question.querySelector('p').textContent,
+    buttons:   Array.from(question.querySelectorAll('button, .button')).map(button => button.textContent),
+    focused:   document.activeElement.textContent,
+    inThePage: box.left >= 0 && box.top >= 0 && box.right <= window.innerWidth && box.bottom <= window.innerHeight
+  };
+})js";
 const std::string RoomChecks::BACKGROUND_PATH                    = "restricted/backgrounds/parc.png";
 const std::string RoomChecks::SHOWN_BACKGROUND                   = R"js(() => {
   const style  = getComputedStyle(document.getElementById('roomBackground'));
@@ -267,6 +282,9 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(report); });
   checks.add([this](Report& report) { testRoomPageTypesOnTheFocusedAlto(report); });
   checks.add([this](Report& report) { testRoomPageReleasesTheKeysLetGoOutOfThePage(report); });
+  checks.add([this](Report& report) { testRoomPageAsksBeforeGoingBackToTheLobby(report); });
+  checks.add([this](Report& report) { testRoomPageAsksForTheOnlyAltoOfARun(report); });
+  checks.add([this](Report& report) { testRoomPageReleasesTheKeysHeldWhenItAsksForTheLobby(report); });
   checks.add([this](Report& report) { testRoomPageOpensTheCardOfAnAltoByItsTitle(report); });
   checks.add([this](Report& report) { testRoomPageTypesTheCommandOfACardOnItsAltoOnly(report); });
   checks.add([this](Report& report) { testRoomPageTypesTheCommandChosenInTheListOfACard(report); });
@@ -736,6 +754,60 @@ void RoomChecks::testRoomPageReleasesTheKeysLetGoOutOfThePage(Report& report) co
   room.page().evaluate(SHIFT_DOWN);
   const double held = answerTo(room, SLASH_WITH_SHIFT);
   report.check("room: the page keeps Shift down on the focused Alto while its events say it is, so a / typed with it is the ? its Executive answers", held > 0, JSON(held).stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageAsksBeforeGoingBackToTheLobby(Report& report) const {
+  if (Room::skipsWithoutItsResources(report, _resources, "the Lobby button asks before it switches the Altos off")) {
+    return;
+  }
+  const Room room(_tests);
+  room.statusOnceSettled();
+  room.clickTheMiddleOf(room.screenBoxes()[1]);
+  room.page().click("#roomLobby");
+  const JSON asked = room.page().evaluate(SHOWN_LOBBY_QUESTION);
+  report.check("room: the Lobby button of a room asks, with the texts of the iOS app, before it switches its Altos off, and Return cancels",
+               asked.stringify() == R"json({"shown":true,"question":"Back to the lobby?","warning":"The Altos are switched off, and whatever they had in memory is lost.","buttons":["Cancel","Back to the lobby"],"focused":"Cancel","inThePage":true})json", asked.stringify());
+  room.page().click("#lobbyCancel");
+  const bool toTheAlto = room.page().waitedForFunction("() => document.activeElement.id === 'roomScreens'", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON cancelled = room.page().evaluate("() => ({ asking: document.getElementById('lobbyQuestion').checkVisibility(), page: location.pathname, status: document.getElementById('roomStatus').textContent })");
+  report.check("room: Cancel keeps the Altos running and gives the keyboard back to the focused one",
+               toTheAlto && cancelled.stringify() == R"json({"asking":false,"page":"/app/room.html","status":"Running."})json", cancelled.stringify());
+  room.page().click("#roomLobby");
+  room.page().click("#lobbyConfirmation");
+  const bool inTheLobby = room.page().waitedForFunction("() => location.pathname === '/app/'", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  report.check("room: Back to the lobby goes to it", inTheLobby, room.page().evaluate("() => location.pathname").stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageAsksForTheOnlyAltoOfARun(Report& report) const {
+  if (!_resources.bootXMSMALL()) {
+    report.log("SKIP room: the Lobby button of a run asks for its only Alto (no PROMs or xmsmall.dsk in " + _resources.folder() + "/restricted/contralto2)");
+    return;
+  }
+  const Room phone(_tests, Room::XMSMALL_RUN, {}, {}, Device::IPHONE_15_PORTRAIT);
+  phone.statusOnceSettled();
+  phone.page().click("#roomLobby");
+  const JSON asked = phone.page().evaluate(SHOWN_LOBBY_QUESTION);
+  report.check("room: the Lobby button of a run says that its only Alto is switched off, whole on a phone",
+               asked["warning"] == JSON("The Alto is switched off, and whatever it had in memory is lost.") && asked["inThePage"] == JSON(true), asked.stringify());
+  phone.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageReleasesTheKeysHeldWhenItAsksForTheLobby(Report& report) const {
+  if (!_resources.bootXMSMALL()) {
+    report.log("SKIP room: releases the keys held when it asks for the lobby (no PROMs or xmsmall.dsk in " + _resources.folder() + "/restricted/contralto2)");
+    return;
+  }
+  const Room room(_tests, Room::XMSMALL_RUN);
+  room.statusOnceSettled();
+  const JSON sent = room.page().evaluate(R"js(() => {
+    const sent  = [];
+    workerOf[0] = { postMessage: message => sent.push(message.kind) };
+    document.getElementById('roomLobby').click();
+    return sent;
+  })js");
+  report.check("room: the page releases the keys held on the focused Alto when it asks to go back to the lobby, as the question takes the keyboard", sent.stringify() == R"(["releaseAll"])", sent.stringify());
   room.checkNoPageErrors(report);
 }
 

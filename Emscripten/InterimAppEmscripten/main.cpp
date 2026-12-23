@@ -20,6 +20,7 @@
 #include "banner/AltoBanner.hpp"
 #include "disk/DiskUnit.hpp"
 #include "input/MouseEventButtons.hpp"
+#include "panels/BackToLobby.hpp"
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
@@ -83,6 +84,14 @@ static val roomPlan(const std::string& file, const std::string& text) {
     plan.set("problem", std::string(refused.what()));
   }
   return plan;
+}
+
+static val backToLobby(int altos) {
+  val asked = val::object();
+  asked.set("question", BackToLobby::question());
+  asked.set("warning", BackToLobby::warning(altos));
+  asked.set("confirmation", BackToLobby::confirmation());
+  return asked;
 }
 
 static RoomSnapshot snapshotIn(const val& bytes) {
@@ -332,6 +341,7 @@ static val systemPROMs(const std::string& name) {
 
 EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("readRoom", &roomPlan);
+  emscripten::function("backToLobby", &backToLobby);
   emscripten::function("snapshotRefusal", &snapshotRefusal);
   emscripten::function("startRoom", &startRoom);
   emscripten::function("roomPlacement", &roomPlacement);

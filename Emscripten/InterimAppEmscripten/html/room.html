@@ -125,6 +125,12 @@
       #roomChoice .startHelp:empty { display: none; }
       #roomChoice button:disabled span, #roomChoice button:disabled code { color: inherit; }
       #roomChoice .startRefusal { margin: 4px 0 0; padding: 6px 16px; border-radius: 7px; background: var(--surface); color: var(--danger); overflow-wrap: anywhere; }
+      #lobbyQuestion { width: min(420px, calc(100% - 32px)); padding: 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+      #lobbyQuestion::backdrop { background: rgba(0, 0, 0, 0.5); }
+      #lobbyQuestion h2 { margin: 0 0 6px; font-size: 16px; }
+      #lobbyQuestion p { margin: 0 0 20px; color: var(--muted); }
+      #lobbyQuestion form { display: flex; justify-content: flex-end; gap: 8px; }
+      #lobbyConfirmation { color: var(--danger); }
       @media (min-width: 1100px) and (min-aspect-ratio: 1/1) {
         #roomPanel { position: static; }
       }
@@ -210,6 +216,14 @@
         </details>
       </aside>
     </div>
+    <dialog id="lobbyQuestion" aria-labelledby="lobbyTitle" aria-describedby="lobbyWarning">
+      <h2 id="lobbyTitle"></h2>
+      <p id="lobbyWarning"></p>
+      <form method="dialog">
+        <button id="lobbyCancel">Cancel</button>
+        <a id="lobbyConfirmation" class="button" href="./"></a>
+      </form>
+    </dialog>
 
     <script src="background.js"></script>
     <script src="mouse-buttons.js"></script>
@@ -943,6 +957,19 @@
         moveTheRoom();
       }
 
+      function askToGoBackToTheLobby(event) {
+        if (started.size === 0) {
+          return;
+        }
+        var asked = Module.backToLobby(labels.length);
+        document.getElementById("lobbyTitle").textContent        = asked.question;
+        document.getElementById("lobbyWarning").textContent      = asked.warning;
+        document.getElementById("lobbyConfirmation").textContent = asked.confirmation;
+        document.getElementById("lobbyQuestion").showModal();
+        event.preventDefault();
+        releaseAll();
+      }
+
       var PARAMETERS             = new URLSearchParams(location.search);
       var labels                 = [];
       var machineRuns            = [];
@@ -980,6 +1007,8 @@
         showThePanel(true);
       }
 
+      document.getElementById("roomLobby").addEventListener("click", askToGoBackToTheLobby);
+      document.getElementById("lobbyQuestion").addEventListener("close", giveTheAltoTheKeyboard);
       document.getElementById("roomOverview").addEventListener("click", showTheOverview);
       document.getElementById("roomOpen").addEventListener("click", function() { document.getElementById("roomFile").click(); });
       document.getElementById("roomFile").addEventListener("change", function(event) { openFromTheComputer(event.target); });

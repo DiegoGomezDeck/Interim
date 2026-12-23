@@ -30,6 +30,7 @@ private:
   static const std::string MOUSE_HELP;
   static const std::string BROWSER_EVENTS_ON_THE_SCREEN;
   static const std::string BACKGROUND_PATH;
+  static const std::string SHOWN_LOBBY_QUESTION;
   static const std::string SHOWN_BACKGROUND;
   static const std::string RECORD_PASTES_TO_THE_WORKERS;
   static const std::string ONE_ALTO;
@@ -91,6 +92,12 @@ private:
   void testRoomPageTypesOnTheFocusedAlto(Report& report) const;
 
   void testRoomPageReleasesTheKeysLetGoOutOfThePage(Report& report) const;
+
+  void testRoomPageAsksBeforeGoingBackToTheLobby(Report& report) const;
+
+  void testRoomPageAsksForTheOnlyAltoOfARun(Report& report) const;
+
+  void testRoomPageReleasesTheKeysHeldWhenItAsksForTheLobby(Report& report) const;
 
   static double answerTo(const Room& room, const std::string& keys);
 
