@@ -58,7 +58,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
 - Info (`panels/`): `InfoText` gives the `InfoLine`s the iOS app shows: of a room (`of`), for its right panel, its name and description
   (`MarkedText` splits them into `MarkedRun`s, plain or code, the commands between backticks, which the web pages
   show through `MarkedTextElement_Emscripten`) and how the iPad's fingers, mouse and keyboard work the Alto; of one Alto (`ofAlto`), for its card,
-  its kind and control RAM, its description and help, and its drives. `AltoCardLayout` places the parts of the card and `PageAboveKeyboard` is the page a room has with the
+  its kind and control RAM, its description and help, and its drives. `AltoCardLayout` places the parts of the card and `PageOverHomeIndicator` gives a room the whole height of a wide page, and `PageAboveKeyboard` is the page a room has with the
   keyboard open. `AltoStatus` keeps the status of the
   Alto: running, at the speed its `SpeedMeter` measures, with a warning below real time, or where it halted.
   `SpeedBars` keeps the last 40 `Speed`s of an Alto, one a second, for the graph in its title: a bar each, as high as its

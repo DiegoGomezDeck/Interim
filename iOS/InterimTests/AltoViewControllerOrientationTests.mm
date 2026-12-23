@@ -17,6 +17,8 @@
 #include <memory>
 
 static const CGRect  IPAD_11_PRO_WIDE = { { 0, 0 }, { 1194, 834 } };
+static const CGRect  IPAD_11_PRO_TALL = { { 0, 0 }, { 834, 1194 } };
+static const CGFloat HOME_INDICATOR   = 20;
 static const CGRect  IPHONE_SE_WIDE   = { { 0, 0 }, { 667, 375 } };
 static const CGFloat RIGHT_PANEL      = 360;
 
@@ -56,6 +58,19 @@ static const CGFloat RIGHT_PANEL      = 360;
     XCTAssertEqual(CGRectGetMinX([_controller.panels panelAtEdge:Edge::RIGHT].frame), page.size.width - RIGHT_PANEL);
     XCTAssertTrue(CGRectEqualToRect(_screenView.frame, page), @"%@", NSStringFromCGRect(_screenView.frame));
   }
+}
+
+- (void)testGivesTheScreenTheWholeHeightInLandscapeOverTheHomeIndicatorButNotInPortrait {
+  _controller.additionalSafeAreaInsets = UIEdgeInsetsMake(0, 0, HOME_INDICATOR, 0);
+  UIWindow* window                     = [[UIWindow alloc] initWithFrame:IPAD_11_PRO_WIDE];
+  window.rootViewController            = _controller;
+  window.hidden                        = NO;
+  [self layOutThePage:IPAD_11_PRO_WIDE];
+  XCTAssertLessThan(CGRectGetMaxY(_controller.panels.pageRect), CGRectGetMaxY(IPAD_11_PRO_WIDE));
+  XCTAssertEqual(CGRectGetMaxY(_screenView.frame), CGRectGetMaxY(IPAD_11_PRO_WIDE));
+  [self layOutThePage:IPAD_11_PRO_TALL];
+  XCTAssertEqual(CGRectGetMaxY(_screenView.frame), CGRectGetMaxY(_controller.panels.pageRect));
+  window.hidden = YES;
 }
 
 - (void)layOutThePage:(CGRect)page {

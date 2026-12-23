@@ -16,6 +16,7 @@
 #include "Run.hpp"
 #include "RunCommand.hpp"
 #include "panels/Edge.hpp"
+#include "panels/PageOverHomeIndicator.hpp"
 #include "panels/PanelThicknesses.hpp"
 #include "panels/RunCommandsCaption.hpp"
 
@@ -79,7 +80,11 @@ static NSString* stringOf(const std::string& text) {
 - (void)viewDidLayoutSubviews {
   [super viewDidLayoutSubviews];
   [self fitThePanelsToThePage];
-  _screen.frame = [_screen frameInPage:_panels.pageRect free:_panels.freeRect];
+  _screen.frame = [_screen frameInPage:[self overTheHomeIndicator:_panels.pageRect] free:[self overTheHomeIndicator:_panels.freeRect]];
+}
+
+- (CGRect)overTheHomeIndicator:(CGRect)free {
+  return PageGeometry::cgRectOf(PageOverHomeIndicator::of(PageGeometry::rectOf(self.view.bounds), PageGeometry::rectOf(_panels.pageRect), PageGeometry::rectOf(free)));
 }
 
 - (void)fitThePanelsToThePage {

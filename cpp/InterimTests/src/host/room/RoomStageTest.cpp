@@ -186,3 +186,12 @@ TEST_CASE("RoomStage turns apart as a spread, together as a pinch, and does noth
   CHECK(stage.turn(PinchTurn::TOGETHER, fingers));
   CHECK(stage.stop() == RoomStop::OVERVIEW);
 }
+
+TEST_CASE("RoomStage shows the focused one of four Altos at two pixels for each Alto point, its title turned, on the whole height of an 11-inch iPad in landscape") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 4, ALTO);
+  putOn(IPAD_LANDSCAPE, 2, &stage);
+  CHECK(stage.spread(middleOf(stage.placement().frameOf(0))));
+  CHECK(stage.placement().zoom() == 1);
+  CHECK(stage.placement().hasTurnedTitles());
+}
