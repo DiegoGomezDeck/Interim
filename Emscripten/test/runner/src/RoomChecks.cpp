@@ -938,8 +938,8 @@ void RoomChecks::testRoomPageKeepsTheInputOnTitlesAndCardsFromTheAlto(Report& re
   room.page().evaluate("() => { window.interimInput = []; }");
   room.page().click("#altoTitle1 .name");
   room.page().focus("#altoCard1 .close");
-  room.page().keyDown("ArrowDown");
-  room.page().keyUp("ArrowDown");
+  room.page().keyDown("KeyA");
+  room.page().keyUp("KeyA");
   room.page().click("#altoCard1 button.type");
   const JSON input = room.page().evaluate("() => window.interimInput");
   report.check("room: the clicks on an Alto's title and card and the keys on the card do not reach it: a command sends it only its paste",
