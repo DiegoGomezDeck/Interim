@@ -351,7 +351,7 @@ void LauncherChecks::testLauncherTitlesTheRoomsAndTheRunsWithAShortHelp(Report& 
 }
 
 void LauncherChecks::testLauncherSaysWhatIsWrongWithARoom(Report& report) const {
-  const auto page = openLauncher(App::withoutPROMs({ { "**/rooms/index.json", servedJSON(R"json(["music-xmsmall.json","nowhere.json"])json") }, { "**/rooms/nowhere.json", servedJSON(R"json({"name":"Nowhere","machines":[{"label":"Nope"}]})json") } }));
+  const auto page = openLauncher(App::withoutPROMs({ { "**/rooms/index.json", servedJSON(R"json(["two-stations.json","nowhere.json"])json") }, { "**/rooms/nowhere.json", servedJSON(R"json({"name":"Nowhere","machines":[{"label":"Nope"}]})json") } }));
   page->waitedForFunction("() => document.getElementById('runsStatus').textContent !== ''", JSON(), App::STATUS_TIMEOUT_MILLIS);
   JSON names = JSON::array({});
   const JSON cards = page->evaluate(LAUNCHER_ROOM_CARDS);

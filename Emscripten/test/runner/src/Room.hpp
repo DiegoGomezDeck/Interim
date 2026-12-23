@@ -26,8 +26,11 @@ public:
 private:
   static const std::string SCREEN_BOXES;
   static const std::string CYCLES;
+  static const std::string MUSIC_XMSMALL_FILE;
 
   std::unique_ptr<Page> _page;
+
+  static JSON labelled(const std::string& label, JSON run);
 
 public:
   Room(const BrowserTests& tests, const std::string& query = MUSIC_XMSMALL_ROOM, const App::Routes& routes = {}, const App::InitScripts& initScripts = {}, const Device& device = WINDOW);
@@ -47,6 +50,8 @@ public:
   void saveThePage(const std::string& file) const;
 
   void checkNoPageErrors(Report& report) const;
+
+  static JSON musicAndXmsmall(const TestBuild& build);
 
   static std::string screenOf(int machine);
 

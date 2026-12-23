@@ -13,6 +13,7 @@
 
 #include "Room.hpp"
 #include "RoomJSON.hpp"
+#include "RoomMachine.hpp"
 #include "Background.hpp"
 #include "Run.hpp"
 #include "RunJSON.hpp"
@@ -72,7 +73,7 @@ static Run printerRun() {
 }
 
 static Room musicAndXmsmallRoom() {
-  return RoomJSON::read("music-xmsmall.json", RunFolderFiles(InterimBundle::roomFolder()).text("music-xmsmall.json"));
+  return Room("Music and Smalltalk-76", "", "", "", { RoomMachine("Alto I", bundledRun(MUSIC_RUN), false), RoomMachine("Alto II XM", xmsmallRun(), false) }, {});
 }
 
 static Room twoStationsRoom() {

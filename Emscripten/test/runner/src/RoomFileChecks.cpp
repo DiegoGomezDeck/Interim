@@ -68,7 +68,8 @@ void RoomFileChecks::testRoomPageOpensARunAndARoomFromTheComputer(Report& report
   if (Room::skipsWithoutItsResources(report, _resources, "Open… starts a run and a room from the computer")) {
     return;
   }
-  const Room room(_tests, Room::XMSMALL_RUN);
+  const Room            room(_tests, Room::XMSMALL_RUN);
+  const TemporaryFolder folder;
   room.statusOnceSettled();
   openFromTheComputer(room.page(), _tests.build().app("runs/games.json"));
   const JSON run = room.page().evaluate(OPENED);
@@ -77,7 +78,7 @@ void RoomFileChecks::testRoomPageOpensARunAndARoomFromTheComputer(Report& report
   room.page().click("#altoTitle0 .name");
   const Page::Download shot = room.page().download("#altoCard0 .screenshot");
   report.check("room: the screenshot of a run from the computer is named after its file", shot.name == "games.png", shot.name);
-  openFromTheComputer(room.page(), _tests.build().app("rooms/music-xmsmall.json"));
+  openFromTheComputer(room.page(), folder.write("music-xmsmall.json", Room::musicAndXmsmall(_tests.build()).stringify()));
   const JSON opened = room.page().evaluate(OPENED);
   report.check("room: the button Open a room or run from my computer… starts the room of a JSON file of the computer too", opened["status"] == JSON("Running.") && opened["screens"] == JSON(2) && opened["opened"] == JSON("music-xmsmall.json"), opened.stringify());
   room.checkNoPageErrors(report);

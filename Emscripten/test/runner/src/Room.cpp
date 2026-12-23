@@ -1,5 +1,7 @@
 #include "Room.hpp"
 
+#include "CommittedFiles.hpp"
+#include "Route.hpp"
 #include "TestSite.hpp"
 
 #include <algorithm>
@@ -15,10 +17,12 @@ const std::string Room::SCREEN_BOXES       = R"js(() => Array.from(document.quer
   return { id: canvas.id, size: canvas.width + 'x' + canvas.height, x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) };
 }))js";
 const std::string Room::CYCLES             = "() => Array.from(document.querySelectorAll('#roomScreens canvas')).map((canvas, machine) => Module.roomCycles(machine))";
+const std::string Room::MUSIC_XMSMALL_FILE = "**/rooms/music-xmsmall.json";
 
 Room::Room(const BrowserTests& tests, const std::string& query, const App::Routes& routes, const App::InitScripts& initScripts, const Device& device) :
   _page(tests.newPage(device))
 {
+  _page->route(MUSIC_XMSMALL_FILE, Route::fulfill(200, "application/json", musicAndXmsmall(tests.build()).stringify()));
   for (const auto& [glob, route] : routes) {
     _page->route(glob, route);
   }
@@ -60,6 +64,18 @@ void Room::saveThePage(const std::string& file) const {
 
 void Room::checkNoPageErrors(Report& report) const {
   report.check("room: no page errors", _page->errors().empty(), BrowserTests::json(_page->errors()));
+}
+
+JSON Room::musicAndXmsmall(const TestBuild& build) {
+  const CommittedFiles runs(build.app("runs"));
+  JSON                 room = JSON::object({ { "name", "Alto I Music and Alto II Smalltalk-76 (music-xmsmall)" } });
+  room.set("machines", JSON::array({ labelled("Alto I: Smalltalk-72 Music System", runs.named("music.json")), labelled("Alto II XM: Smalltalk-76", runs.named("xmsmall.json")) }));
+  return room;
+}
+
+JSON Room::labelled(const std::string& label, JSON run) {
+  run.set("label", label);
+  return run;
 }
 
 std::string Room::screenOf(int machine) {

@@ -823,7 +823,7 @@ void RoomChecks::testRoomPageOpensTheCardOfAnAltoByItsTitle(Report& report) cons
   if (Room::skipsWithoutItsResources(report, _resources, "the title of an Alto opens its card")) {
     return;
   }
-  const JSON music = _rooms.named("music-xmsmall.json");
+  const JSON music = Room::musicAndXmsmall(_tests.build());
   const JSON given = music["machines"];
   const Room room(_tests);
   room.statusOnceSettled();
