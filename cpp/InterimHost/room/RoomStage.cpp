@@ -48,13 +48,21 @@ std::unique_ptr<RoomArrangement> RoomStage::arrangementAt(RoomStop stop) const {
     case RoomStop::OVERVIEW:
       return std::make_unique<OverviewArrangement>(_page, _machines);
     case RoomStop::WHOLE_PIXELS:
-      return std::make_unique<FocusArrangement>(_page, _machines, _focused.value(), WHOLE);
+      return growsAtWholePixels() ? focusedIn(WHOLE) : focusedIn(FILLING);
     case RoomStop::FILL:
-      return std::make_unique<FocusArrangement>(_page, _machines, _focused.value(), FILLING);
+      return focusedIn(FILLING);
     case RoomStop::ALONE:
       return std::make_unique<AloneArrangement>(_window, _focused.value());
   }
   return nullptr;
+}
+
+std::unique_ptr<RoomArrangement> RoomStage::focusedIn(const ScreenScaling& scaling) const {
+  return std::make_unique<FocusArrangement>(_page, _machines, _focused.value(), scaling);
+}
+
+bool RoomStage::growsAtWholePixels() const {
+  return isRoomOfOne() || focusedIn(WHOLE)->placement().zoom() >= LEAST_FOCUS_GROWTH * arrangementAt(RoomStop::OVERVIEW)->placement().zoom();
 }
 
 ScreenPlacement RoomStage::placement() const {

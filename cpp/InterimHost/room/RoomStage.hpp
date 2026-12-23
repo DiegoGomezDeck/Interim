@@ -10,6 +10,7 @@
 #include "room/RoomArrangement.hpp"
 #include "room/RoomStop.hpp"
 #include "room/ScreenPlacement.hpp"
+#include "screen/ScreenScaling.hpp"
 
 #include <memory>
 #include <optional>
@@ -17,7 +18,8 @@
 
 class RoomStage {
 private:
-  static constexpr double CARD_INSET = 4;
+  static constexpr double CARD_INSET         = 4;
+  static constexpr double LEAST_FOCUS_GROWTH = 1.2;
 
   MachineFocus* const _focus;
   const int           _machines;
@@ -33,6 +35,10 @@ private:
   bool hasMachine(int machine) const;
 
   std::unique_ptr<RoomArrangement> arrangementAt(RoomStop stop) const;
+
+  std::unique_ptr<RoomArrangement> focusedIn(const ScreenScaling& scaling) const;
+
+  bool growsAtWholePixels() const;
 
   bool hasStop(int stop) const;
 

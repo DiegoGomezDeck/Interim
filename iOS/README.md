@@ -136,7 +136,8 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
   Alto takes them, there is no Type. The Alto that loses the
   focus has every key and button held on it released.
 - Spreading two fingers on an Alto goes one stop on, and pinching them one back: overview, whole pixels, all the free
-  space, and that Alto alone, on black. A stop that looks the same as the one before is skipped.
+  space, and that Alto alone, on black. A stop that looks the same as the one before is skipped,
+  and so are whole pixels when they do not show the focused Alto at least 1.2 times as large as the overview does, as on an iPhone.
 - Each Alto has a title (`AltoTitleView`) with its `label`, which opens its card, and an icon that shows it alone and brings the room
   back. Between them it shows the speed of the Alto (`AltoSpeedView`), focused or not: a bar for each of the last 40 seconds, green at real
   time and red below it, dots at their average, and the speed now, alone where the title is too short for the bars. A tap on it opens the card too.

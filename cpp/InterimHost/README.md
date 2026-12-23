@@ -114,7 +114,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   focused Alto's `input()` at each event; the iPad's `PointerMouse` moves the `RoomFocus`'s `pointer()`.
 - Room stage (`room/`): `RoomStage` holds what the web's `room.html` and the iOS app's `RoomScreensView` show of a room: the `RoomStop` (overview, whole pixels, fill, alone) and the
   focused Alto. A tap focuses an Alto and does nothing on the focused one or a gap; `spread` and `pinch` go one stop, skipping one that shows
-  the same as the stop they leave; `toggleAlone` shows one Alto alone and comes back; a room of one has no overview. It tells the room's
+  the same as the stop they leave, as whole pixels do where they would not show the focused Alto 1.2 times as large as the overview: they fill the space there; `toggleAlone` shows one Alto alone and comes back; a room of one has no overview. It tells the room's
   `MachineFocus` of each change of focus. `placement()` is the `ScreenPlacement` of the stop, the frame and title of each Alto it shows, made by a
   `RoomArrangement` (Template Method: it tries the two `TitlePlace`s, `TitleAbove` and `TurnedTitle`, and keeps the one with larger screens, above
   on a tie): `OverviewArrangement` (`ScreenRows`, the largest screens that all fit), `FocusArrangement` (the focused one as large as its

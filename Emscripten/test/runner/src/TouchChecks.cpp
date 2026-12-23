@@ -212,13 +212,13 @@ void TouchChecks::testRoomPageGoesAStopWithEachPinch(Report& report) const {
     touch.end();
     return shown();
   };
-  const JSON focused = pinch(20, 60);
-  const JSON filling = pinch(20, 60);
-  const JSON alone   = pinch(20, 60);
-  const JSON back    = pinch(60, 20);
-  const JSON all     = JSON::array({ focused, filling, alone, back });
-  report.check("room: on a phone two fingers that spread over an Alto of the overview focus it at whole pixels, spreading again fills the free space and then leaves it alone, and together bring the room back; the page does not zoom",
-               focused["focused"] == JSON(1) && filling["width"].asNumber() > focused["width"].asNumber() && filling["alone"] == JSON(false) && alone["alone"] == JSON(true) && back["alone"] == JSON(false) && back["width"] == filling["width"] && back["scale"] == JSON(1), all.stringify());
+  const double overview = room.screenBoxes()[1]["width"].asNumber();
+  const JSON   filling  = pinch(20, 60);
+  const JSON   alone    = pinch(20, 60);
+  const JSON   back     = pinch(60, 20);
+  const JSON   all      = JSON::array({ overview, filling, alone, back });
+  report.check("room: on a phone, where whole pixels show an Alto smaller than the overview does, two fingers that spread over it fill the free space with it, spreading again leaves it alone, and together bring the room back; the page does not zoom",
+               filling["focused"] == JSON(1) && filling["width"].asNumber() > overview && filling["alone"] == JSON(false) && alone["alone"] == JSON(true) && back["alone"] == JSON(false) && back["width"] == filling["width"] && back["scale"] == JSON(1), all.stringify());
   const auto& touches = back["touches"].items();
   report.check("room: the fingers of a pinch leave the Alto: what it saw begin is cancelled, and it sees no move nor end",
                std::none_of(touches.begin(), touches.end(), [](const JSON& kind) { return kind == JSON("touchMoved") || kind == JSON("touchEnded"); }), back["touches"].stringify());

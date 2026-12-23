@@ -978,7 +978,7 @@ void RoomChecks::testRoomPageGoesAStopWithEachPinchOnTheTrackpad(Report& report)
   if (Room::skipsWithoutItsResources(report, _resources, "a pinch on the trackpad goes one stop")) {
     return;
   }
-  const Room room(_tests, Room::MUSIC_XMSMALL_ROOM, {}, {}, Device::window(1900, 1200));
+  const Room room(_tests, Room::MUSIC_XMSMALL_ROOM, {}, {}, Device::window(1000, 1150));
   room.statusOnceSettled();
   const JSON overview = room.screenBoxes();
   const auto pinch    = [&room](double delta) {

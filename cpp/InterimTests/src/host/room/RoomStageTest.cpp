@@ -195,3 +195,26 @@ TEST_CASE("RoomStage shows the focused one of four Altos at two pixels for each 
   CHECK(stage.placement().zoom() == 1);
   CHECK(stage.placement().hasTurnedTitles());
 }
+
+TEST_CASE("RoomStage goes from the overview straight to filling the free space when whole pixels show the focused Alto hardly larger than the overview does") {
+  const AltoPage  aboveTheHomeIndicator(PageRect(0, 0, 1194, 814), ALTO, 2);
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 4, ALTO);
+  putOn(aboveTheHomeIndicator, 2, &stage);
+  const PagePoint fingers = middleOf(stage.placement().frameOf(0));
+  CHECK(stage.spread(fingers));
+  CHECK(stage.placement() == FocusArrangement(aboveTheHomeIndicator, 4, 0, FILL).placement());
+  CHECK(stage.spread(fingers));
+  CHECK(stage.stop() == RoomStop::ALONE);
+  CHECK(stage.pinch());
+  CHECK(stage.pinch());
+  CHECK(stage.stop() == RoomStop::OVERVIEW);
+}
+
+TEST_CASE("RoomStage keeps whole pixels for a room of one, however small") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 1, ALTO);
+  putOn(IPHONE_LANDSCAPE, 3, &stage);
+  CHECK(stage.pinch());
+  CHECK(stage.placement() == FocusArrangement(IPHONE_LANDSCAPE, 1, 0, WHOLE_PIXELS).placement());
+}

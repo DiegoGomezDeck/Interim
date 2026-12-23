@@ -477,7 +477,8 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
 - The Overview button in the masthead (`#roomOverview`, disabled in the overview and hidden in a room of one Alto) goes back to the overview.
 - A pinch, with two fingers on a touch screen or on a trackpad, goes one stop, and does not zoom the page: from the overview,
   spreading over an Alto shows it at whole device pixels, then filling the free space, then alone; pinching together goes back. A
-  stop that looks the same as the one it leaves is skipped.
+  stop that looks the same as the one it leaves is skipped, and so are whole pixels that show the focused Alto less than 1.2
+  times as large as the overview does.
 - Each Alto has a title (`html/alto-title.js`), the `label` the room file gives it, blue when it is focused and gray otherwise, as short as its text: above its screen or turned on
   its left, whichever leaves the screens larger. Its name opens and closes the Alto's card; its icon shows the Alto alone, filling the window
   over the masthead and the panel (not the browser's full screen, which Esc leaves and Bravo needs), and brings the room back.
