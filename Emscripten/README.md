@@ -78,7 +78,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `RoomPage_Emscripten` (`room.html`'s room: its `RoomStage`, the pinches of its touch screen and trackpad, its lanes, the page's speaker, a `MachineFocus` that
     tells the page which Alto is focused) and `LaneWorker_Emscripten` (the Facade of one lane of a room in a Web
     Worker: its machines, a `RoomFocus` over them whose speaker is an `AudioSampleBatch`, their `BrowserInput`, their
-    `LaneTurns` stepped from the Worker's main loop, which it cancels once every Alto of the lane has halted, and the cycles and sound it posts to the page each frame); see
+    `LaneTurns` stepped from the Worker's main loop, and the cycles and sound it posts to the page each frame); see
     "Rooms".
 - `InterimAppEmscripten/`: `main.cpp` (embind, for `room.html`, `readRoom`, a room or run file read by `RoomJSON`
   as its name, description, help, runs (each the object `RunObject_Emscripten` makes of the `Run`, so no page keeps a copy of the run format), labels and snapshots, or its `problem`, `startRoom`, which makes its `RoomPage_Emscripten`,

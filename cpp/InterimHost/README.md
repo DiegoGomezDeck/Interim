@@ -133,7 +133,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `WheelPinch` does it with the wheel steps a trackpad sends.
 - Room turns (`room/`): `MachineTurns` advances the machines of one `RoomLane` (`cpp/InterimShared`) on one thread:
   each `step()` steps every `SteppedMachine` of the lane that has not halted, once, in the lane's order, each with
-  its own pacer; `isOver()` once every one has halted, so the host stops calling it. A host runs one `MachineTurns`
+  its own pacer. A host calls it on once every one has halted, as one may be turned off and on again. A host runs one `MachineTurns`
   for each lane, on its own thread or Web Worker, so Altos with no cable between them run in parallel, while the
   Altos on the room's cable take turns on one.
 - Room cable (`room/`): `CableLane` (Composite, a `SteppedMachine` for `MachineTurns`) is the lane of the room's

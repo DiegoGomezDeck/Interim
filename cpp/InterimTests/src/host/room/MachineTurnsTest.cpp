@@ -29,14 +29,14 @@ TEST_CASE("MachineTurns steps no machine that has halted, and the others on") {
   CHECK(steps == std::vector<std::string>{ "first", "second", "second" });
 }
 
-TEST_CASE("MachineTurns is over once every machine of its lane has halted, so its host stops calling it") {
+TEST_CASE("MachineTurns whose machines have all halted steps one again once it runs, as an Alto turned on") {
   std::vector<std::string> steps;
   SteppedMachineSpy        first("first", &steps, 1);
-  SteppedMachineSpy        second("second", &steps, 2);
+  SteppedMachineSpy        second("second", &steps, 1);
   MachineTurns             turns({ &first, &second });
-  CHECK_FALSE(turns.isOver());
   turns.step();
-  CHECK_FALSE(turns.isOver());
   turns.step();
-  CHECK(turns.isOver());
+  second.runAgain();
+  turns.step();
+  CHECK(steps == std::vector<std::string>{ "first", "second", "second" });
 }

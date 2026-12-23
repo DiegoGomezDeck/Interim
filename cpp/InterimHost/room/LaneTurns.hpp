@@ -30,8 +30,6 @@ public:
 
   void step();
 
-  bool isOver() const;
-
   void awaitSilence();
 
 };

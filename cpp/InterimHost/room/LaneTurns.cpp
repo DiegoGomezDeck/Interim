@@ -25,10 +25,6 @@ void LaneTurns::step() {
   _turns.step();
 }
 
-bool LaneTurns::isOver() const {
-  return _turns.isOver();
-}
-
 void LaneTurns::awaitSilence() {
   if (_cableLane != nullptr) {
     _cableLane->awaitSilence();

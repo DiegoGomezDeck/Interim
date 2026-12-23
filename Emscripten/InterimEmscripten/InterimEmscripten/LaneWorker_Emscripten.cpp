@@ -91,9 +91,6 @@ void LaneWorker_Emscripten::step() {
   _turns.step();
   sendCycles();
   sendSound();
-  if (_turns.isOver()) {
-    emscripten_cancel_main_loop();
-  }
 }
 
 void LaneWorker_Emscripten::sendCycles() const {

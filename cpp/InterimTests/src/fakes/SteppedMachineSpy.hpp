@@ -26,6 +26,10 @@ public:
     _stepsBeforeHalting--;
   }
 
+  void runAgain() {
+    _stepsBeforeHalting = 1;
+  }
+
   bool isHalted() const override {
     return _stepsBeforeHalting <= 0;
   }

@@ -13,12 +13,3 @@ void MachineTurns::step() {
     }
   }
 }
-
-bool MachineTurns::isOver() const {
-  for (const SteppedMachine* machine : _machines) {
-    if (!machine->isHalted()) {
-      return false;
-    }
-  }
-  return true;
-}

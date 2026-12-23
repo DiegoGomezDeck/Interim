@@ -57,26 +57,6 @@ TEST_CASE("LaneTurns runs the machines of the lane of the room's cable as one Ca
   CHECK(events[7] == "second cycles");
 }
 
-TEST_CASE("LaneTurns is over once every machine of the lane has halted, on the cable or off it") {
-  std::vector<std::string> steps;
-  std::vector<std::string> events;
-  MillisClockFake          clock;
-  SteppedMachineSpy        first("first", &steps, 1);
-  SteppedMachineSpy        second("second", &steps, 1);
-  CycledMachineSpy         firstCycled("first", &events, 1);
-  CycledMachineSpy         secondCycled("second", &events, 1);
-  LaneTurns                offTheCable(laneOfTwo(OFF_THE_CABLE), { &first, &second }, { &firstCycled, &secondCycled }, &clock);
-  CHECK_FALSE(offTheCable.isOver());
-  offTheCable.step();
-  CHECK(offTheCable.isOver());
-  LaneTurns                onTheCable(laneOfTwo(ON_THE_CABLE), { &first, &second }, { &firstCycled, &secondCycled }, &clock);
-  CHECK_FALSE(onTheCable.isOver());
-  onTheCable.step();
-  clock.setNowMillis(ONE_MILLI);
-  onTheCable.step();
-  CHECK(onTheCable.isOver());
-}
-
 TEST_CASE("LaneTurns awaits the silence of its lane's cable for a snapshot, and runs no cycle of a lane off the cable, which has none to wait for") {
   std::vector<std::string> steps;
   std::vector<std::string> events;
