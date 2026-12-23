@@ -76,7 +76,7 @@ in the `snapshots` of its room or run file, and the web page and the app, built 
 In a room on the web, a click on an Alto focuses it: it grows and takes the keyboard and the mouse. The title of each Alto shows its speed, a bar for each of the last
 40 seconds, green at real time and red below it, with dots at their average, and opens its card,
 with its description, its speed, what its hardware does (disks, tasks, network), its commands in a list with a ▶ button that types the chosen one on that Alto, the sheets it prints on a Dover, and its
-drives, to download a pack with what the Alto wrote or to start it with a `.dsk` of your computer, and Screenshot; the icon of the title shows that Alto alone in
+drives, to download a pack with what the Alto wrote or to start it with a `.dsk` of your computer, Screenshot, and Power off, which leaves it black with a Power on button in its middle, to start again one that hangs; the icon of the title shows that Alto alone in
 the window, and brings the room back. Pinching on a trackpad or a touch screen goes, a stop at a time, from the overview to whole
 pixels, to all the free space and to one Alto alone, and back. Info, in the panel at the right, opens a room or run JSON of your computer.
 
@@ -151,6 +151,8 @@ of a run file, so it needs no other file. All of them run at once; a click or a 
 - Orbit board and Dover laser printer, for a run with `"printer": "dover"`
 - Utility port: the 16 output signals of UTILOUT at 177016B. A run, or a machine of a room, with `"utilityPort": "loudspeaker"`
   has a loudspeaker plugged into it, as Pinball, Chat and Laurel expect; it is a device outside the Alto, and without the key nothing is plugged in
+- Power: a run, or a machine of a room, with `"power": "auto+button"`, the default, starts by itself and can be powered off and on;
+  `"auto"` starts by itself and has no button, and `"button"` stays off until its button is pressed
 
 The lobby draws on each demo what it has: Ready to use (a prepared snapshot), Smalltalk, Games, Sound and Printer.
 

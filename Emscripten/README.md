@@ -87,7 +87,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   `roomLanes`, `readSnapshot` (why a snapshot does not open in the room, or nothing, and the screen of each of its Altos as RGBA bytes), `tapRoom`, `focusRoom`, `toggleRoomAlone`, `beginRoomPinch`, `pinchRoom` and `turnRoomWheel` (they answer whether the pinch changed the view), `showRoomOverview`, `roomFocused`
   (-1 in the overview), `playRoomSound`, `takesKey`, `takesMouseButton` and `isPasteShortcut`; for `room-worker.js`
   `startLane` and `startLaneFromSnapshot`, which start one lane of the room in a Web Worker (`LaneWorker_Emscripten`), and `laneFocus`,
-  `laneKeyDown`, `laneKeyUp`, `laneMouseDown`, `laneMouseUp`, `laneMouseMoved`, `laneTouchBegan`, `laneTouchMoved`, `laneTouchEnded`, `laneTouchCancelled` and `lanePaste`; and `systemPROMs`; logs the `AltoBanner` as one monospace message
+  `laneKeyDown`, `laneKeyUp`, `laneMouseDown`, `laneMouseUp`, `laneMouseMoved`, `laneTouchBegan`, `laneTouchMoved`, `laneTouchEnded`, `laneTouchCancelled`, `lanePaste`, `lanePowerOff` and `lanePowerOn`; and `systemPROMs`; logs the `AltoBanner` as one monospace message
   to the console, on a page, not in a Worker), `html/index.html` (the lobby, the root of the site, which loads the same wasm to read the runs),
   `html/room.html` (the page that runs the Altos of a room or a run; each canvas shows `html/splash.png`, the iOS launch splash, pixelated,
   while the page fetches and until its first `Module.onAltoActivity`, the first frame, and keeps it when the Alto cannot start; the page around them is
@@ -119,7 +119,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   its help says; with or without them, no run, a missing or wrong run, missing
   PROMs, Alto II XM or Alto I, or `ROM/ACSOURCE.OLD` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
   lobby, its rooms before its runs, the screenshot of their first Alto and the problem of a wrong room, `room.html` (every Alto of the room started in
-  the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, a ? typed on the focused Alto, the panel with the help of a room, of a run and of a room with none, beside the room or over it, and the command of a step typed on its Alto, each Alto's title and the card it opens with its description, speed, hardware activity, drives, printed sheets, screenshot, help and commands, a run and a room opened from the computer, a run in a phone, the command typed on it only, one Alto alone, a stop for each pinch on the trackpad and with two fingers, the Altos moving to their places, or at once with reduced motion, which every other check asks for, the screens at whole device pixels when there is room for less than a tenth above them, the focused music Alto heard and no other, the problem of a wrong room, the choice between starting from scratch and a snapshot, and `SetTime` on the `time-server` room opened from its snapshot, when it is there; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time, and the one of `runs/xmsmall.json`, which starts focused, with the keyboard and no Overview button), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the lobby's
+  the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, a ? typed on the focused Alto, the panel with the help of a room, of a run and of a room with none, beside the room or over it, and the command of a step typed on its Alto, each Alto's title and the card it opens with its description, speed, hardware activity, drives, printed sheets, screenshot, help and commands, a run and a room opened from the computer, a run in a phone, the command typed on it only, one Alto alone, a stop for each pinch on the trackpad and with two fingers, the Altos moving to their places, or at once with reduced motion, which every other check asks for, the screens at whole device pixels when there is room for less than a tenth above them, the focused music Alto heard and no other, the power button of a room with an Alto of each `power`, the problem of a wrong room, the choice between starting from scratch and a snapshot, and `SetTime` on the `time-server` room opened from its snapshot, when it is there; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time, and the one of `runs/xmsmall.json`, which starts focused, with the keyboard and no Overview button), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the lobby's
   thumbnail is a PNG served by a route).
   `interim-browser-tests` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
   It runs its independent checks one a core at a time, each in a browser session of its own (`INTERIM_CONCURRENT_CHECKS` sets
@@ -233,6 +233,8 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
   Ethernet booting, so they are refused, as are numbers, other strings and null, saying
   `the run runs/x.json says hostAddress "0": it is the Alto's Ethernet host address in octal, "1" to "375"`.
   Two Altos on one cable need different addresses.
+- `power`: optional, how the run's Alto is powered: `"auto+button"`, the default when absent, starts by itself and has a power
+  button in its card; `"auto"` starts by itself and has no button; `"button"` stays off until its button is pressed (see "Power").
 - `ethernet`: optional, the cable the run's Alto's Ethernet is plugged into: `"none"`, the default when absent, or
   `"udp"`, ContrAlto 2's UDP cable (one broadcast datagram per packet on port 42424 of a subnet), which only the
   native `./alto-run.sh` plugs into. A browser has no UDP, so the page refuses a `"udp"` run, saying
@@ -520,6 +522,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   the activity of its hardware (`html/alto-activity.js`, see "Hardware activity"), its commands (`html/alto-commands.js`: a list that shows the chosen one, its label over its text in monospace, and a ▶ button as high as both that types it; the chosen one stays chosen), the sheets of its Dover (`html/alto-printer.js`), its drives (`html/alto-drives.js`) and its help, the last two folded. It opens for any Alto without moving the focus. A command, enabled once every Worker has
   started, closes the card, focuses its Alto, types the command on it only, through its Worker, as a paste, and gives
   `#roomScreens` the keyboard. The keys, clicks and moves on titles and cards do not reach the Alto.
+- Power off, in the card of an Alto whose run has a power button, turns that Alto off, as its switch did: it loses its memory and keeps its packs. See "Power".
 - Drives, in the card, shows the pack of each Diablo drive. Download pack asks its Worker for the pack as the Alto has it now, with what it wrote
   (`lanePackImage`). From my computer… puts a `.dsk` of the computer in the drive and starts the Alto's lane again in a new Worker: that Alto,
   and those on its cable. The other Altos go on. The page's address does not keep that pack.
@@ -600,6 +603,18 @@ Download PDF writes every sheet the Alto printed so far as `<run>.pdf` or `<room
 A run with another printer is refused, as `RunJSON` refuses it. `test/browser/printer-test.cpp` and the checks of `interim-browser-tests` test it with a
 page made by the test, not a Xerox sheet.
 
+### Power
+
+- The button in the header of the card (`html/alto-card.js`), beside the Alto's name, says Power off, or Power on when the Alto is off. It is there only when
+  `Run::hasPowerButton()`.
+- An Alto that is off is black, with a Power on button in its middle (`html/alto-off.js`), over its canvas. Any Alto that is off shows it, even one whose
+  `power` is `"auto"`, as a snapshot may open one off. A `"button"` Alto shows it from the opening of the room, in place of the splash.
+- While it is off, the keys, clicks and commands do not reach it, its activity says Off and its title shows no speed. Power on boots it from its packs and
+  removes the message of an Alto that halted.
+- `room-worker.js` passes `powerOff` and `powerOn` to `lanePowerOff` and `lanePowerOn`; the other Altos of the lane go on. `Module.onAltoPower` tells the page each Alto's power as
+  its lane starts and at each change.
+- A pack changed in Drives starts the lane in a new Worker, where each Alto keeps its power: one that was off is still off, with the new pack.
+
 ## Hardware activity
 
 `room.html` shows, in the card of each Alto, once a frame, what the hardware did in that frame. It answers "is it running or
@@ -637,7 +652,7 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
   - The DAC's samples per frame.
 - **One source:** `ActivityJSON` gives each task its group (`TaskGroup`) and each drive the place of its heads as text
   (`HeadsPlace`), which the pages show as they come. The iOS app's `ActivityText` takes the place from `HeadsPlace` too.
-- **In the card of an Alto** (`html/alto-activity.js`): Running / Halted, the bar, the lights and cylinder of DP0 and DP1,
+- **In the card of an Alto** (`html/alto-activity.js`): Running / Halted / Off, the bar, the lights and cylinder of DP0 and DP1,
   a row for each Trident drive of its run and the Ethernet task's cycles; "Details", folded, has each task's cycles, the
   MPC, the Nova PC, the head and sector of each drive and the DAC. Every Alto of a room shows its own, focused or not. A closed card draws nothing; one
   that opens draws the last frame, so an Alto that halted says Halted.
