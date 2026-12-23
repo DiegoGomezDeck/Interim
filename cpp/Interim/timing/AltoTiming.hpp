@@ -10,10 +10,10 @@ public:
   static const long long CYCLE_OSCILLATIONS        = 5;
   static const long long CYCLES_PER_SECOND         = OSCILLATOR_HERTZ / CYCLE_OSCILLATIONS;
   static const long long NOMINAL_CYCLE_NANOSECONDS = 170;
-  static const long long FIELD_NANOSECONDS         = 16660000;
-  static const long long FIELD_CYCLES              = FIELD_NANOSECONDS / NOMINAL_CYCLE_NANOSECONDS;
-  static const long long SCANLINE_NANOSECONDS      = 38080;
-  static const int       MRT_WAKEUP_CYCLES         = (int) (SCANLINE_NANOSECONDS / NOMINAL_CYCLE_NANOSECONDS);
+  static const int       MRT_WAKEUP_CYCLES         = 224;
+  static const long long SCANLINE_NANOSECONDS      = MRT_WAKEUP_CYCLES * NOMINAL_CYCLE_NANOSECONDS;
+  static const int       FRAME_SCANLINES           = 875;
+  static const int       FIELD_CYCLES              = FRAME_SCANLINES * MRT_WAKEUP_CYCLES / 2;
 
   static long long cyclesIn(long long nanoseconds);
 

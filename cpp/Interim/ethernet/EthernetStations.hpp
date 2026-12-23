@@ -21,10 +21,6 @@ private:
 public:
   EthernetStations();
 
-  EthernetStations(const EthernetStations&) = delete;
-
-  EthernetStations& operator=(const EthernetStations&) = delete;
-
   ~EthernetStations();
 
   void add(EthernetStation* station);
