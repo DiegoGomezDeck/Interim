@@ -143,7 +143,8 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
   back. Between them it shows the speed of the Alto (`AltoSpeedView`), focused or not: a bar for each of the last 40 seconds, green at real
   time and red below it, dots at their average, and the speed now, alone where the title is too short for the bars. A tap on it opens the card too.
   It is above the screen, or turned on its left, whichever leaves larger screens (in the overview, turned titles
-  change the rows of the screens only when they are at least 1.1 times as large: four Altos stay in a row on an iPad in landscape); blue on the focused Alto. Every
+  change the rows of the screens only when they are at least 1.1 times as large: four Altos stay in a row on an iPad in landscape); with focus, first the title of the focused Alto and then those of the others, all alike,
+  each where it leaves larger screens; blue on the focused Alto. Every
   screen but the focused one has a thin gray border (1 pt, `AltoScreenView`'s `borderLayer`).
 - The Altos move to their places in 0.3 s, unless Reduce Motion is on in Settings > Accessibility.
 - With the keyboard open the room shrinks into the page above it (`PageAboveKeyboard`), unless that is under 40 % of

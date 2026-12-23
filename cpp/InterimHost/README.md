@@ -118,7 +118,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `MachineFocus` of each change of focus. `placement()` is the `ScreenPlacement` of the stop, the frame and title of each Alto it shows, made by a
   `RoomArrangement` (Template Method: it tries the two `TitlePlace`s, `TitleAbove` and `TurnedTitle`, and keeps the one with larger screens, above
   on a tie): `OverviewArrangement` (`ScreenRows`, the largest screens that all fit; turned titles change the rows only for screens at least 1.1 times as large), `FocusArrangement` (the focused one as large as its
-  `ScreenScaling` lets it, the others in the `ThumbnailRows` below or on its right that leave it larger) and `AloneArrangement` (the whole window). The
+  `ScreenScaling` lets it, the others in the `ThumbnailRows` below or on its right that leave it larger, their titles all in the place that shows them larger, whatever the focused one's) and `AloneArrangement` (the whole window). The
   black gaps are even on each axis. `cardOf` places an Alto's card. `PinchGesture` makes one turn, apart or together, of the scale of a pinch;
   `WheelPinch` does it with the wheel steps a trackpad sends.
 - Room turns (`room/`): `MachineTurns` advances the machines of one `RoomLane` (`cpp/InterimShared`) on one thread:

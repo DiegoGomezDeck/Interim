@@ -14,6 +14,7 @@ class ThumbnailRows {
 private:
   AltoPage          _page;
   double            _focusedZoom;
+  const TitlePlace* _focusedTitle;
   const TitlePlace* _titles;
   ScreenRows        _rows;
   bool              _isBelow;
@@ -22,14 +23,18 @@ private:
 
   double evenGap(double zoom) const;
 
+  double gapOfTheFocused(double black, int gapsOfTheThumbnails, double leastOfTheFocused, double leastOfAThumbnail) const;
+
   bool followsTheShapeOfThePage() const;
 
 public:
-  ThumbnailRows(const AltoPage& page, double focusedZoom, const TitlePlace& titles, const ScreenRows& rows, bool isBelow);
+  ThumbnailRows(const AltoPage& page, double focusedZoom, const TitlePlace& focusedTitle, const TitlePlace& titles, const ScreenRows& rows, bool isBelow);
 
-  static std::optional<ThumbnailRows> largest(const AltoPage& page, double focusedZoom, const TitlePlace& titles, int thumbnails);
+  static std::optional<ThumbnailRows> largest(const AltoPage& page, double focusedZoom, const TitlePlace& focusedTitle, int thumbnails);
 
   double zoom() const;
+
+  const TitlePlace& titles() const;
 
   bool isBetterThan(const ThumbnailRows& other) const;
 

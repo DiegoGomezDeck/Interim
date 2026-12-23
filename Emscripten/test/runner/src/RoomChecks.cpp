@@ -472,7 +472,7 @@ void RoomChecks::testRoomPageFocusesTheAltoClickedAndGoesBackToTheOverview(Repor
   const JSON boxes   = room.screenBoxes();
   JSON       focused = focusOf(room);
   focused.set("locks", room.page().evaluate("() => window.interimPointerLockRequests"));
-  const bool bigAndThumbnail = boxes.size() == 2 && boxes[1]["height"].asNumber() > 1.5 * boxes[0]["height"].asNumber() && boxes[0]["x"].asNumber() > boxes[1]["x"].asNumber() + boxes[1]["width"].asNumber();
+  const bool bigAndThumbnail = boxes.size() == 2 && boxes[1]["height"].asNumber() > 1.4 * boxes[0]["height"].asNumber() && boxes[0]["x"].asNumber() > boxes[1]["x"].asNumber() + boxes[1]["width"].asNumber();
   JSON       shown           = JSON::object({ { "focused", focused } });
   shown.set("boxes", boxes);
   report.check("room: a click on the second Alto of the overview focuses it: it is shown big, the first as a thumbnail in the strip on its right, and the Overview button is enabled; the click does not lock the pointer",

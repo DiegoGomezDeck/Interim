@@ -1,27 +1,31 @@
 #include "ThumbnailRows.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <tuple>
 
 
 static const double SAME_ZOOMS = 10000;
 
-ThumbnailRows::ThumbnailRows(const AltoPage& page, double focusedZoom, const TitlePlace& titles, const ScreenRows& rows, bool isBelow) :
+ThumbnailRows::ThumbnailRows(const AltoPage& page, double focusedZoom, const TitlePlace& focusedTitle, const TitlePlace& titles, const ScreenRows& rows, bool isBelow) :
   _page(page),
   _focusedZoom(focusedZoom),
+  _focusedTitle(&focusedTitle),
   _titles(&titles),
   _rows(rows),
   _isBelow(isBelow)
 {
 }
 
-std::optional<ThumbnailRows> ThumbnailRows::largest(const AltoPage& page, double focusedZoom, const TitlePlace& titles, int thumbnails) {
+std::optional<ThumbnailRows> ThumbnailRows::largest(const AltoPage& page, double focusedZoom, const TitlePlace& focusedTitle, int thumbnails) {
   std::optional<ThumbnailRows> largest;
   for (const ScreenRows& rows : ScreenRows::of(thumbnails)) {
     for (const bool isBelow : { true, false }) {
-      const ThumbnailRows candidate(page, focusedZoom, titles, rows, isBelow);
-      if (candidate.zoom() > 0 && (!largest.has_value() || candidate.isBetterThan(*largest))) {
-        largest.emplace(candidate);
+      for (const TitlePlace* titles : { &TitlePlace::above(), &TitlePlace::turned() }) {
+        const ThumbnailRows candidate(page, focusedZoom, focusedTitle, *titles, rows, isBelow);
+        if (candidate.zoom() > 0 && (!largest.has_value() || candidate.isBetterThan(*largest))) {
+          largest.emplace(candidate);
+        }
       }
     }
   }
@@ -29,12 +33,16 @@ std::optional<ThumbnailRows> ThumbnailRows::largest(const AltoPage& page, double
 }
 
 double ThumbnailRows::zoom() const {
-  return _rows.zoomIn(areaBeyond(_isBelow ? _titles->gapAbove() : _titles->gapBeside()), *_titles);
+  return _rows.zoomIn(areaBeyond(_isBelow ? _focusedTitle->gapAbove() : _focusedTitle->gapBeside()), *_titles);
+}
+
+const TitlePlace& ThumbnailRows::titles() const {
+  return *_titles;
 }
 
 bool ThumbnailRows::isBetterThan(const ThumbnailRows& other) const {
   const auto rankOf = [](const ThumbnailRows& thumbnails) {
-    return std::make_tuple(std::round(thumbnails.zoom() * SAME_ZOOMS), thumbnails.followsTheShapeOfThePage(), -thumbnails._rows.rows());
+    return std::make_tuple(std::round(std::min(thumbnails.zoom(), thumbnails._focusedZoom) * SAME_ZOOMS), !thumbnails._titles->isTurned(), thumbnails.followsTheShapeOfThePage(), -thumbnails._rows.rows());
   };
   return rankOf(*this) > rankOf(other);
 }
@@ -55,9 +63,14 @@ double ThumbnailRows::evenGap(double zoom) const {
   const PageSize focused   = _page.screenAt(_focusedZoom);
   const PageSize thumbnail = _page.screenAt(zoom);
   if (_isBelow) {
-    return (_page.rect().height() - focused.height() - _rows.rows() * thumbnail.height()) / (_rows.rows() + 2);
+    return gapOfTheFocused(_page.rect().height() - focused.height() - _rows.rows() * thumbnail.height(), _rows.rows() + 1, _focusedTitle->gapAbove(), _titles->gapAbove());
   }
-  return (_page.rect().width() - focused.width() - _rows.widest() * thumbnail.width()) / (_rows.widest() + 2);
+  return gapOfTheFocused(_page.rect().width() - focused.width() - _rows.widest() * thumbnail.width(), _rows.widest() + 1, _focusedTitle->gapBeside(), _titles->gapBeside());
+}
+
+double ThumbnailRows::gapOfTheFocused(double black, int gapsOfTheThumbnails, double leastOfTheFocused, double leastOfAThumbnail) const {
+  const double even = black / (gapsOfTheThumbnails + 1);
+  return std::max(leastOfTheFocused, std::min(even, black - gapsOfTheThumbnails * leastOfAThumbnail));
 }
 
 PageRect ThumbnailRows::focusedFrame(double zoom) const {

@@ -28,7 +28,7 @@ ScreenPlacement FocusArrangement::placedWith(const TitlePlace& titles) const {
   const std::vector<PageRect> places        = thumbnails->frames(thumbnailZoom);
   std::map<int, TitledScreen> screens       = { { _focused, TitledScreen(thumbnails->focusedFrame(thumbnailZoom), titles) } };
   for (int thumbnail = 0; thumbnail < _machines - 1; thumbnail++) {
-    screens.insert({ machineOfThumbnail(thumbnail), TitledScreen(places.at((size_t) thumbnail), titles) });
+    screens.insert({ machineOfThumbnail(thumbnail), TitledScreen(places.at((size_t) thumbnail), thumbnails->titles()) });
   }
   return ScreenPlacement(screens, zoom);
 }
