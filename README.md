@@ -115,6 +115,8 @@ the keyset work. Help in the Lobby shows it, and so does the last part of the pa
   at Apple, and `star-wars`, of January 1978, where you fly into the trench of the Death Star. `dali-clock` is a clock whose digits melt.
   `invaders`, `galaxian`, `breakout`, `pac-man`, version 7, and `pac-man-6`, version 6.2, follow the arcade games of their names; `iran-wars` is
   Invaders with OPEC tankers and oil wells; `polish-pong` is a Pong with no paddles, and `pool` a pool table, both played with the mouse.
+  `trek-79` is the Star Trek of the 70s for one player; `othello`, `reversi` and `mastermind` play against you; `life` is the Game of Life of
+  Conway, `rubic` the cube of Rubik, `cutie` and `turkey` two sliding puzzles, `mugshot` faces in pieces, and `maze` draws mazes and solves them.
 - Bravo and Draw have each one a run too, `bravo` and `draw`, with a help to learn them.
 - More games and graphics: the runs `games`, `gamesb`, `clark-games` and `netboot-games` start each one with a command.
   Pinball, in `pinball`, `games`, `gamesb`, `netboot-games` and `alto-boots`, sounds through the loudspeaker plugged into the Alto of the run.

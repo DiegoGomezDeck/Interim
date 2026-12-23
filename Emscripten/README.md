@@ -295,6 +295,9 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `breakout.json`, `galaxian.json`, `invaders.json`, `pac-man.json`, `polish-pong.json`, `pool.json` | Alto II XM | 1K | `contralto2/Disks/games.dsk`, the pack of `games.json` | `breakout`, `BootFrom galaxian.boot`, `Invaders`, `pacman7`, `ppong` and `pool` |
 | `iran-wars.json` | Alto II XM | 1K | `disks/diablo/good/netboot-games.dsk44`, the pack of `netboot-games.json` | `BootFrom IranWars.boot` |
 | `pac-man-6.json` | Alto II XM | 1K | `disks/diablo/good/gamesb.dsk`, the pack of `gamesb.json` | `Z-PACMAN` |
+| `cutie.json`, `life.json`, `mastermind.json`, `maze.json`, `mugshot.json`, `othello.json`, `rubic.json`, `trek-79.json` | Alto II XM | 1K | `contralto2/Disks/games.dsk`, the pack of `games.json` | `cutie`, `Life64`, `MasterMind`, `maze`, `MugShot`, `othello`, `rubic` and `SpaceWar` |
+| `turkey.json` | Alto II XM | 1K | `contralto2/Disks/gamesb.dsk`, the pack of `gamesb.json` | `Turkey` |
+| `reversi.json` | Alto II XM | 1K | `disks/diablo/good/alto-boots.dsk44`, the pack of `alto-boots.json` | `BootFrom Reversi.boot` |
 | `bravo.json`, `draw.json` | Alto II XM | 1K | `contralto2/Disks/nonprog.dsk`, the pack of `nonprog.json` | `Bravo/e`, Bravo with its own manual, and `DRAW` |
 | `animation.json` | Alto I | 1K | `contralto2/Disks/animation.dsk` | the date `12/18 1200`, `@a`, then `resume asmall.sv` for Smalltalk-72 |
 | `music.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@hh`, `resume hh.sv2`, then `hh p` and LF (Down arrow) in Smalltalk-72 |
