@@ -49,6 +49,7 @@ std::string RunText::notInTheApp(const std::vector<std::string>& packs) {
 }
 
 std::string RunText::notOnTheServer(const std::string& pack) {
-  const std::vector<std::string> packs(1, pack);
+  std::vector<std::string> packs;
+  packs.push_back(pack);
   return "Run " + scriptsFor(packs) + " and then ./serve-wasm.sh again.";
 }
