@@ -700,7 +700,7 @@ double RoomChecks::answerTo(const Room& room, const std::string& keys) {
   const JSON   rows   = JSON::array({ "altoScreen1", App::ABOVE_PROMPT.top, App::ABOVE_PROMPT.bottom });
   const double before = room.page().evaluate(BLACK_POINTS_OF, rows).asNumber();
   room.page().evaluate(keys);
-  room.page().waitForTimeout(App::ANSWER_MILLIS);
+  App::waitForTheAnswerOf(room.page(), 1);
   return room.page().evaluate(BLACK_POINTS_OF, rows).asNumber() - before;
 }
 

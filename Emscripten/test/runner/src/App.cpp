@@ -237,6 +237,15 @@ JSON App::halt() const {
   return halted.isNull() ? halted : halted["halt"];
 }
 
+void App::waitForTheAnswerOf(const Page& page, int machine) {
+  waitForCycles(page, machine, ANSWER_CYCLES, EXECUTIVE_TIMEOUT_MILLIS);
+}
+
+void App::waitForCycles(const Page& page, int machine, long long cycles, int timeoutMillis) {
+  const double from = page.evaluate("machine => Module.roomCycles(machine)", machine).asNumber();
+  page.waitForFunction("([machine, until]) => Module.roomCycles(machine) >= until || window.interimHalts.length > 0", JSON::array({ machine, from + cycles }), timeoutMillis);
+}
+
 bool App::skipsWithoutXMSMALL(Report& report, const Resources& resources, const std::string& what) {
   if (resources.bootXMSMALL()) {
     return false;

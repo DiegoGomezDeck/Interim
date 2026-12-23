@@ -186,7 +186,7 @@ void RunChecks::testAppAnswersTheKeysAfterAPackIsChosenInDrive1(Report& report) 
   const int before = app.blackPoints(App::ABOVE_PROMPT);
   app.page().click("#altoScreen0");
   app.typeShifted("Slash");
-  app.page().waitForTimeout(App::ANSWER_MILLIS);
+  App::waitForTheAnswerOf(app.page(), 0);
   const int after = app.blackPoints(App::ABOVE_PROMPT);
   report.check("app: the Alto started again takes the keys: its Executive answers a ? typed on the canvas", before == 0 && after > 0, JSON::object({ { "before", before }, { "after", after } }).stringify());
   app.checkNoPageErrors(report);

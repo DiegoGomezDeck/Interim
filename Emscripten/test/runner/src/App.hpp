@@ -40,10 +40,10 @@ public:
   static const long long   EXECUTIVE_CYCLE          = 60000000;
   static const int         EXECUTIVE_TIMEOUT_MILLIS = 180000;
   static const int         STATUS_TIMEOUT_MILLIS    = 5000;
-  static const int         ANSWER_MILLIS            = 2000;
   static const int         SPEED_TIMEOUT_MILLIS     = 3000;
 
 private:
+  static const long long   ANSWER_CYCLES      = 12000000;
   static const std::string BANNER_MARK;
   static const std::string SHOWN_RATIO;
   static const std::string MONOSPACE;
@@ -101,6 +101,10 @@ public:
   bool runsPastTheExecutive() const;
 
   JSON halt() const;
+
+  static void waitForTheAnswerOf(const Page& page, int machine);
+
+  static void waitForCycles(const Page& page, int machine, long long cycles, int timeoutMillis);
 
   static void write(const std::string& file, const std::string& bytes);
 

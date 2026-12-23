@@ -84,7 +84,7 @@ void BootChecks::testAppBootsXMSMALL(Report& report) const {
   page.focus("#roomPanelToggle");
   page.click("#altoScreen0");
   app.typeShifted("Slash");
-  page.waitForTimeout(App::ANSWER_MILLIS);
+  App::waitForTheAnswerOf(page, 0);
   const int after = app.blackPoints(App::ABOVE_PROMPT);
   report.check("app: the Executive answers a ? typed after clicking back on the canvas: it scrolls up and lists its files above the new prompt", before == 0 && after > 0, JSON::object({ { "before", before }, { "after", after } }).stringify());
   app.saveTheScreen(_tests.build().output("xmsmall-question.png"));
@@ -142,7 +142,7 @@ void BootChecks::testAppAnswersAKeyTypedBetweenTwoFrames(Report& report) const {
   dispatch('keyup', code, true);
   dispatch('keyup', 'ShiftLeft', false);
 })", "Slash");
-  app.page().waitForTimeout(App::ANSWER_MILLIS);
+  App::waitForTheAnswerOf(app.page(), 0);
   const int after = app.blackPoints(App::ABOVE_PROMPT);
   report.check("app: the Executive answers a ? whose shift and slash go down and up between two frames, in one JavaScript task", before == 0 && after > 0, JSON::object({ { "before", before }, { "after", after } }).stringify());
   app.checkNoPageErrors(report);
@@ -193,7 +193,7 @@ void BootChecks::testAppTypesTheTextPastedWithTheShortcut(Report& report) const 
   app.page().focus("#roomPanelToggle");
   app.page().click("#altoScreen0");
   typeKeys(app, PASTED_TEXT_KEYS);
-  app.page().waitForTimeout(App::ANSWER_MILLIS);
+  App::waitForTheAnswerOf(app.page(), 0);
   const int typed = app.blackPoints(PASTED_LINES);
   app.page().evaluate("text => navigator.clipboard.writeText(text)", PASTED_TEXT);
 #ifdef __APPLE__

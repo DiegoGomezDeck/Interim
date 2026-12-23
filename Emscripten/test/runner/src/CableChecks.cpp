@@ -27,7 +27,7 @@ void CableChecks::addTo(CheckList& checks) const {
 
 void CableChecks::focus(const Room& room, int machine) {
   room.clickTheMiddleOf(room.screenBoxes()[static_cast<size_t>(machine)]);
-  room.page().waitForTimeout(App::ANSWER_MILLIS);
+  App::waitForTheAnswerOf(room.page(), machine);
 }
 
 void CableChecks::paste(const Room& room, const std::string& text) {
@@ -35,8 +35,7 @@ void CableChecks::paste(const Room& room, const std::string& text) {
 }
 
 void CableChecks::runOnFor(const Room& room, long long cycles) {
-  const long long from = static_cast<long long>(room.cycles()[FIRST_STATION].asNumber());
-  room.page().waitForFunction("([machine, until]) => Module.roomCycles(machine) >= until || window.interimHalts.length > 0", JSON::array({ FIRST_STATION, from + cycles }), CABLE_TIMEOUT_MILLIS);
+  App::waitForCycles(room.page(), FIRST_STATION, cycles, CABLE_TIMEOUT_MILLIS);
 }
 
 std::string CableChecks::inkOf(const Room& room, int machine, const Line& line) {
