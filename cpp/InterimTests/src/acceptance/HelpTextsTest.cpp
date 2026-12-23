@@ -135,4 +135,26 @@ TEST_CASE("Every step of a room's help is on an Alto of the room, and a run's he
   }
 }
 
+static bool listsCommandsOutsideTheSteps(const std::string& text) {
+  int stepLists  = 0;
+  int unnumbered = 0;
+  for (const std::string& tag : tagsOf(text)) {
+    stepLists  += (tag == "ol") - (tag == "/ol");
+    unnumbered += (tag == "ul") - (tag == "/ul");
+    if (tag == "code class=\"type\"" && unnumbered > 0 && stepLists == 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+TEST_CASE("No help text lists commands to type outside its steps, as the card of the Alto has the list") {
+  for (const char* kind : { "rooms", "runs" }) {
+    for (const std::string& stem : stemsIn(HELP / kind)) {
+      INFO(stem);
+      CHECK_FALSE(listsCommandsOutsideTheSteps(folder(HELP / kind).text(stem + ".html")));
+    }
+  }
+}
+
 TEST_SUITE_END();

@@ -22,3 +22,6 @@ how to fetch the disks, before its steps. A demo that needs a disk no script fet
 includes a section that says how to make it, as `ivy-pack` does.
 
 A drawing is an SVG of ours, never a screenshot, which would show Xerox software.
+
+The card of each Alto lists its commands, so a text does not list them again: it includes `card-commands`, and its list only
+explains the programs that need it, with no button. The buttons are for the numbered steps.
