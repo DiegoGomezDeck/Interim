@@ -136,6 +136,21 @@ static Run pinballRun() {
   XCTAssertEqualObjects(_view.statusLabel.text, @"Halted at cycle 1234: the microcode jumped to 0");
 }
 
+- (void)testShowsAnAltoThatIsOffWithNoActivityThoughItHadHalted {
+  [_view showActivity:activityLines()];
+  [_view showHalt:"the microcode jumped to 0" atCycle:1234];
+  [_view showPower:NO];
+  XCTAssertEqualObjects(_view.statusLabel.text, @"Off.");
+  XCTAssertEqual(_view.activityLabel.text.length, (NSUInteger) 0);
+}
+
+- (void)testShowsAnAltoPoweredOnAgainRunningThoughItHadHalted {
+  [_view showHalt:"the microcode jumped to 0" atCycle:1234];
+  [_view showPower:NO];
+  [_view showPower:YES];
+  XCTAssertEqualObjects(_view.statusLabel.text, @"Running.");
+}
+
 - (void)testShowsNoActivityBeforeTheFirstFrame {
   XCTAssertEqual(_view.activityLabel.text.length, (NSUInteger) 0);
 }

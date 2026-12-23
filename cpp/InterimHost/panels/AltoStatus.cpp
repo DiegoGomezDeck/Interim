@@ -10,6 +10,12 @@ AltoStatus::AltoStatus() :
 {
 }
 
+void AltoStatus::showPower(bool on) {
+  _text      = on ? InfoText::running() : InfoText::off();
+  _isWarning = false;
+  _isHalted  = false;
+}
+
 void AltoStatus::showSpeed(const Speed& speed) {
   if (_isHalted) {
     return;

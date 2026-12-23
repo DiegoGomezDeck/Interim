@@ -15,6 +15,8 @@ private:
 public:
   AltoStatus();
 
+  void showPower(bool on);
+
   void showSpeed(const Speed& speed);
 
   void showHalt(const std::string& reason, long long cycles);

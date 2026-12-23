@@ -69,3 +69,12 @@ TEST_CASE("SpeedBars averages the heights of the bars it keeps") {
 
   CHECK(bars.averageHeight() == doctest::Approx(0.75));
 }
+
+TEST_CASE("SpeedBars has no bar once cleared, and starts again with the next speed") {
+  SpeedBars bars;
+  bars.add(Speed(5880000, 1000, 60, 600));
+  bars.clear();
+  CHECK(bars.size() == 0);
+  bars.add(Speed(5880000, 1000, 60, 600));
+  CHECK(bars.size() == 1);
+}

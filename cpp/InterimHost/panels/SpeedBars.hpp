@@ -20,6 +20,8 @@ public:
 
   void add(const Speed& speed);
 
+  void clear();
+
   int size() const;
 
   double heightOf(int bar) const;

@@ -43,6 +43,12 @@ static const size_t  DOTS_IN_PATTERN = 2;
   [self setNeedsDisplay];
 }
 
+- (void)clear {
+  _bars.clear();
+  _figureLabel.text = nil;
+  [self setNeedsDisplay];
+}
+
 + (UIColor*)colorBelowRealTime:(BOOL)belowRealTime {
   return belowRealTime ? [UIColor colorWithRed:1 green:0.4 blue:0.4 alpha:1] : [UIColor colorWithRed:0.34 green:0.82 blue:0.42 alpha:1];
 }

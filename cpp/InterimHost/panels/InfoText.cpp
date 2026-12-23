@@ -24,6 +24,10 @@ std::vector<InfoLine> InfoText::ofAlto(const Run& run) {
   return lines;
 }
 
+std::string InfoText::off() {
+  return "Off.";
+}
+
 std::string InfoText::running() {
   return RUNNING + ".";
 }

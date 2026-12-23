@@ -15,6 +15,10 @@ void SpeedBars::add(const Speed& speed) {
   }
 }
 
+void SpeedBars::clear() {
+  _speeds.clear();
+}
+
 int SpeedBars::size() const {
   return static_cast<int>(_speeds.size());
 }

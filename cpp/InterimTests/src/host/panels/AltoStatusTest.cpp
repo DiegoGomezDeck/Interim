@@ -30,3 +30,21 @@ TEST_CASE("AltoStatus warns where the Alto halted, and keeps it when its speed c
   CHECK(status.text() == "Halted at cycle 1234: the microcode jumped to 0");
   CHECK(status.isWarning());
 }
+
+TEST_CASE("AltoStatus says that the Alto is off, with no warning, though it had halted") {
+  AltoStatus status;
+  status.showHalt("the microcode jumped to 0", 1234);
+  status.showPower(false);
+  CHECK(status.text() == "Off.");
+  CHECK_FALSE(status.isWarning());
+}
+
+TEST_CASE("AltoStatus of an Alto powered on again starts running, and tells its speed though it had halted before") {
+  AltoStatus status;
+  status.showHalt("the microcode jumped to 0", 1234);
+  status.showPower(false);
+  status.showPower(true);
+  CHECK(status.text() == "Running.");
+  status.showSpeed(IN_REAL_TIME);
+  CHECK(status.text() == "Running at 5.9 Mcycles/s · 1.00× real time");
+}

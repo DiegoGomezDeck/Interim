@@ -33,6 +33,8 @@ class Speed;
 
 - (void)leaveOutTheStatus;
 
+- (void)showPower:(BOOL)on;
+
 - (void)showSpeed:(const Speed&)speed;
 
 - (void)showHalt:(const std::string&)reason atCycle:(long long)cycles;

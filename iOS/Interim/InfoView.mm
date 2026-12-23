@@ -208,6 +208,12 @@ static NSString* stringOf(const std::string& text) {
   [self setNeedsLayout];
 }
 
+- (void)showPower:(BOOL)on {
+  _status.showPower(on);
+  [self showStatus];
+  [self showActivity:std::vector<InfoLine>()];
+}
+
 - (void)showSpeed:(const Speed&)speed {
   _status.showSpeed(speed);
   [self showStatus];

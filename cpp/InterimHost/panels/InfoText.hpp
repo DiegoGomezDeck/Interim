@@ -25,6 +25,8 @@ public:
 
   static std::vector<InfoLine> ofAlto(const Run& run);
 
+  static std::string off();
+
   static std::string running();
 
   static std::string runningAt(const Speed& speed);

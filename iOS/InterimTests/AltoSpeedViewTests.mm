@@ -48,6 +48,13 @@ static const CGFloat OLDER_BAR  = 119.5;
   XCTAssertFalse([self isLit:GREEN x:NEWEST_BAR y:15]);
 }
 
+- (void)testClearsItsBarsAndItsFigure {
+  [_speedView showSpeed:REAL_TIME];
+  [_speedView clear];
+  XCTAssertNil(_speedView.figureLabel.text);
+  XCTAssertFalse([self isLit:GREEN x:NEWEST_BAR y:15]);
+}
+
 - (BOOL)isLit:(size_t)channel x:(CGFloat)x y:(CGFloat)y {
   unsigned char   pixel[CHANNELS] = { 0, 0, 0, 0 };
   CGColorSpaceRef colors          = CGColorSpaceCreateDeviceRGB();
