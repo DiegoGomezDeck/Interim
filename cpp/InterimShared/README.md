@@ -59,10 +59,6 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   `NetExec` to load the boot files that the Gateway serves; `network-etherwatch.json` puts two Alto IIs on the games disk
   and one on the diagnostics disk on the cable as hosts 101, 102 and 103, for `EtherWatch` on 103 to watch the packets of
   the Maze War of the other two.
-- `RunSelection` is the rows a list of runs shows: the featured runs of a `RunCatalogue`, in its order, or all of them
-  once toggled (`toggleTitle()`: `Show all runs (N)`, then `Show featured runs`), each with its catalogue index; with no
-  featured run it shows them all and there is nothing to toggle. The iOS app's list uses it;
-  the web lobby uses `LobbySelection` of `cpp/InterimHost`.
 - A `Run` finds its packs and screenshot in the restricted resources folder (`drive0In`, `tridentsIn`, `screenshotIn`;
   a blank Trident pack needs no file; `RestrictedPath` puts a path the run gives in that folder and tells whether it is there) and asks `ResourceFiles` (Strategy; `LocalResourceFiles` looks at the device)
   whether it is available. It keeps its `system`

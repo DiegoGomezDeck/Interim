@@ -186,7 +186,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   The lobby of the web and the iOS app's `CreditsViewController` show them.
 - Lobby (`panels/`): `BackToLobby` is what both hosts ask before they go back to the lobby and switch off the Alto of a run or the Altos of a
   room: the question, its warning and the title of its button.
-- Runs: the run files and their lists are in `cpp/InterimShared` (`Run`, `RunJSON`, `RunCatalogue`, `RunSelection`,
+- Runs: the run files and their lists are in `cpp/InterimShared` (`Run`, `RunJSON`, `RunCatalogue`,
   `RunText`). `RunCommandsCaption` (`panels/`) captions the button that types a run's commands: `Type` and the text of the one
   command, or how many there are to choose from in a menu. A run's `system` is kept as a name, which `SystemName` turns
   into the `AltoSystem` the session builds its `Alto` from, and its `controlRAM` too, which `ControlRAMSize` turns into
