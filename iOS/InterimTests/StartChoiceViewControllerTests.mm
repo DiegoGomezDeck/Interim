@@ -13,6 +13,7 @@
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
 #include "snapshots/RoomSnapshot.hpp"
+#include "snapshots/UserSnapshots.hpp"
 
 #include <sstream>
 #include <string>
@@ -46,18 +47,40 @@ static const char* const ONE = "{\"name\": \"One\", \"drive0\": null, \"snapshot
 
 @implementation StartChoiceViewControllerTests {
   LocalResourceFiles         _files;
+  NSString*                  _folder;
   StartChoiceDelegateSpy*    _delegate;
   StartChoiceViewController* _controller;
 }
 
 - (void)setUp {
   NSString* folder = [NSTemporaryDirectory() stringByAppendingPathComponent:@"InterimTests-StartChoice"];
+  _folder          = folder;
+  [NSFileManager.defaultManager removeItemAtPath:folder error:nil];
   [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
   [self saveTheRoomAt:[folder stringByAppendingPathComponent:@"ready.snapshot"]];
   [@"Interim snapshot, but damaged" writeToFile:[folder stringByAppendingPathComponent:@"damaged.snapshot"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
   _delegate   = [[StartChoiceDelegateSpy alloc] init];
-  _controller = [[StartChoiceViewController alloc] initWithRoom:RoomJSON::read("one.json", ONE) restricted:folder.UTF8String files:&_files delegate:_delegate];
+  [self ask];
+}
+
+- (void)ask {
+  _controller = [[StartChoiceViewController alloc] initWithRoom:RoomJSON::read("one.json", ONE) restricted:_folder.UTF8String user:[self user] files:&_files delegate:_delegate];
   [_controller loadViewIfNeeded];
+}
+
+- (UserSnapshots)user {
+  return UserSnapshots(_folder.UTF8String, "runs/one.json");
+}
+
+- (void)saveAsTheUser:(const std::vector<std::string>&)labels {
+  for (const std::string& label : labels) {
+    [self user].save(label, RoomSnapshot([_folder stringByAppendingPathComponent:@"ready.snapshot"].UTF8String));
+  }
+  [self ask];
+}
+
+- (NSIndexPath*)userRow:(NSInteger)row {
+  return [NSIndexPath indexPathForRow:row inSection:1];
 }
 
 - (void)saveTheRoomAt:(NSString*)path {
@@ -129,6 +152,52 @@ static const char* const ONE = "{\"name\": \"One\", \"drive0\": null, \"snapshot
   [self choose:2];
   [self choose:0];
   XCTAssertEqual(_delegate.fromScratch, 1);
+}
+
+- (void)testShowsNoSnapshotsOfTheUserUntilOneIsSaved {
+  XCTAssertEqual([_controller numberOfSectionsInTableView:_controller.tableView], 1);
+}
+
+- (void)testOffersTheSnapshotsOfTheUserUnderThoseOfTheRoom {
+  [self saveAsTheUser:{ "First", "Second" }];
+  UITableViewCell* second = [_controller tableView:_controller.tableView cellForRowAtIndexPath:[self userRow:1]];
+  XCTAssertEqual([_controller numberOfSectionsInTableView:_controller.tableView], 2);
+  XCTAssertEqualObjects([_controller tableView:_controller.tableView titleForHeaderInSection:1], @"Your snapshots");
+  XCTAssertEqual([_controller tableView:_controller.tableView numberOfRowsInSection:1], 2);
+  XCTAssertEqualObjects(((UIListContentConfiguration*) second.contentConfiguration).text, @"Second");
+}
+
+- (void)testOpensTheSnapshotOfTheUserChosen {
+  [self saveAsTheUser:{ "First", "Second" }];
+  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[self userRow:0]];
+  XCTAssertEqualObjects(_delegate.opened, @"First");
+  XCTAssertEqual(_delegate.fromScratch, 0);
+}
+
+- (void)testOffersToDeleteOrExportOnlyTheSnapshotsOfTheUserAndNotWithAFullSwipe {
+  [self saveAsTheUser:{ "First" }];
+  UISwipeActionsConfiguration* own  = [_controller tableView:_controller.tableView trailingSwipeActionsConfigurationForRowAtIndexPath:[self userRow:0]];
+  UISwipeActionsConfiguration* room = [_controller tableView:_controller.tableView trailingSwipeActionsConfigurationForRowAtIndexPath:[self row:1]];
+  XCTAssertEqualObjects([own.actions valueForKey:@"title"], (@[ @"Delete", @"Export" ]));
+  XCTAssertFalse(own.performsFirstActionWithFullSwipe);
+  XCTAssertEqual(room.actions.count, 0u);
+}
+
+- (void)testDeletesASnapshotOfTheUserAndKeepsTheOthers {
+  [self saveAsTheUser:{ "First", "Second" }];
+  [_controller deleteSnapshotAt:0];
+  XCTAssertEqual([_controller tableView:_controller.tableView numberOfRowsInSection:1], 1);
+  XCTAssertEqual([self user].all().size(), 1u);
+  XCTAssertEqual([self user].all().at(0).label(), "Second");
+  [_controller deleteSnapshotAt:0];
+  XCTAssertEqual([_controller numberOfSectionsInTableView:_controller.tableView], 1);
+}
+
+- (void)testExportsTheFileOfTheSnapshotUnderItsName {
+  [self saveAsTheUser:{ "First" }];
+  NSURL* file = [_controller fileOfSnapshotAt:0];
+  XCTAssertEqualObjects(file.lastPathComponent, @"First.snapshot");
+  XCTAssertTrue([NSFileManager.defaultManager fileExistsAtPath:file.path]);
 }
 
 @end

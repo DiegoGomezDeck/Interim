@@ -64,6 +64,11 @@ not, it says what changed. `time-server.snapshot` is the room `time-server` afte
 `./fetch-resources.sh` keeps them, and `./serve-wasm.sh` lists them as it starts, so start it again after adding one; the app takes them in as it is built. They
 cannot be saved from the web.
 
+You can make your own on the iPad and iPhone: Save, in the right panel, keeps every Alto as it is at that moment, packs
+included, under the name you give it, and the app offers it the next time you open that room or run. Swipe it to the left
+to export it or delete it. An exported one is a file as those of `resources/restricted/snapshots/`: copy it there and name it
+in the `snapshots` of its room or run file, and the web page and the app, built again, offer it as any other.
+
 ## Demos
 
 In a room on the web, a click on an Alto focuses it: it grows and takes the keyboard and the mouse. The title of each Alto opens its card,

@@ -73,16 +73,25 @@ static std::string folderWithTheBackgroundImage() {
   self.presented = controller;
 }
 
+- (UIViewController*)presentedViewController {
+  return self.presented;
+}
+
 @end
 
 @interface RunsRequestCounter : NSObject <AltoViewControllerDelegate>
 @property(nonatomic) int requests;
+@property(nonatomic) int saves;
 @end
 
 @implementation RunsRequestCounter
 
 - (void)altoViewControllerDidAskForRuns:(AltoViewController*)controller {
   self.requests++;
+}
+
+- (void)altoViewControllerDidAskToSave:(AltoViewController*)controller {
+  self.saves++;
 }
 
 @end
@@ -435,6 +444,23 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertEqual(_runsRequests.requests, 0);
 }
 
+- (void)testTheSaveButtonAsksTheDelegateToSaveAtOnce {
+  [self showTheRecorder];
+  [[self rightPanelOf:_recorder].saveButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertEqual(_runsRequests.saves, 1);
+  XCTAssertNil(_recorder.presented);
+}
+
+- (void)testLeavesTheKeysToWhatItPresents {
+  [self showTheRecorder];
+  _recorder.presented = [[UIViewController alloc] init];
+  [_recorder pressesBegan:_pressesOfA withEvent:nil];
+  XCTAssertFalse(_paced->pacer()->isAnyKeyDown());
+  _recorder.presented = nil;
+  [_recorder pressesBegan:_pressesOfA withEvent:nil];
+  XCTAssertTrue(_paced->pacer()->isAnyKeyDown());
+}
+
 - (void)testShowsTheScreensOfARoomInPlaceOfTheScreenOnThePageFreeOfThePanels {
   RoomScreensView* roomScreens = [self roomScreens];
   [_controller showRoomScreens:roomScreens];
@@ -532,12 +558,16 @@ static std::string folderWithTheBackgroundImage() {
   return [[AltoCardView alloc] initWithLabel:@"One" run:TestRuns::blank()];
 }
 
-- (UIAlertController*)tapRuns {
+- (void)showTheRecorder {
   _recorder            = [[PresentationRecorder alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input];
   _runsRequests        = [[RunsRequestCounter alloc] init];
   _recorder.delegate   = _runsRequests;
   _recorder.view.frame = IPAD_11_PRO_PAGE;
   [_recorder.view layoutIfNeeded];
+}
+
+- (UIAlertController*)tapRuns {
+  [self showTheRecorder];
   [[self rightPanelOf:_recorder].runsButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
   return (UIAlertController*) _recorder.presented;
 }

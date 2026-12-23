@@ -54,6 +54,7 @@ static NSString* stringOf(const std::string& text) {
     _keyset       = [[KeysetView alloc] initWithListener:input];
     _clipboard    = [[PasteboardTextSource alloc] init];
     [_rightPanel.runsButton addTarget:self action:@selector(askToGoBackToRuns) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [_rightPanel.saveButton addTarget:self action:@selector(askToSave) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_keyboard.pasteButton addTarget:self action:@selector(pasteFromClipboard) forControlEvents:UIControlEventPrimaryActionTriggered];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(releaseTheInput) name:UIApplicationWillResignActiveNotification object:nil];
   }
@@ -98,6 +99,10 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)pressesBegan:(NSSet<UIPress*>*)presses withEvent:(UIPressesEvent*)event {
+  if (self.presentedViewController != nil) {
+    [super pressesBegan:presses withEvent:event];
+    return;
+  }
   NSSet<UIPress*>* unhandled = [presses objectsPassingTest:^BOOL(UIPress* press, BOOL* stop) {
     return press.key == nil || !self->_input->keyDown((int) press.key.keyCode);
   }];
@@ -273,6 +278,10 @@ static NSString* stringOf(const std::string& text) {
   }]];
   [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
   [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (void)askToSave {
+  [self.delegate altoViewControllerDidAskToSave:self];
 }
 
 - (UIRectEdge)preferredScreenEdgesDeferringSystemGestures {

@@ -10,6 +10,7 @@
 #import "PointerMouse.h"
 #import "RoomScreensView.h"
 #import "RunListViewController.h"
+#import "SaveSnapshotAlert.h"
 #import "StartChoiceViewController.h"
 
 #include "Room.hpp"
@@ -24,14 +25,17 @@
 #include "running/StartFromSnapshot.hpp"
 #include "session/DeviceRandomSource.hpp"
 #include "session/HostAddressProposal.hpp"
+#include "snapshots/UserSnapshots.hpp"
 
+#include <exception>
 #include <memory>
 #include <string>
 
 static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
 static const CGSize    SMALLEST_PAGE          = { 375, 375 };
+static NSString* const SNAPSHOT_FOLDER        = @"Snapshots";
 
-@interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate, HostAddressAlertListener, RoomScreensViewDelegate, HelpViewDelegate, StartChoiceDelegate>
+@interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate, HostAddressAlertListener, RoomScreensViewDelegate, HelpViewDelegate, StartChoiceDelegate, SaveSnapshotAlertListener>
 @end
 
 @implementation SceneDelegate {
@@ -51,6 +55,8 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
   int                             _cabledRun;
   std::unique_ptr<Room>           _chosenRoom;
   std::string                     _chosenDemo;
+  std::unique_ptr<RoomSnapshot>   _taken;
+  SaveSnapshotAlert*              _saveSnapshotAlert;
 }
 
 @synthesize window = _window;
@@ -106,12 +112,17 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 - (void)enter:(const Room&)room demo:(const std::string&)demo {
   _chosenRoom = std::make_unique<Room>(room);
   _chosenDemo = demo;
-  if (room.snapshotsIn(InterimBundle::restrictedFolder(), &_files).empty()) {
+  if (room.snapshotsIn(InterimBundle::restrictedFolder(), &_files).empty() && [self userSnapshots].all().empty()) {
     [self startFromScratch];
     return;
   }
-  StartChoiceViewController* choice = [[StartChoiceViewController alloc] initWithRoom:room restricted:InterimBundle::restrictedFolder() files:&_files delegate:self];
+  StartChoiceViewController* choice = [[StartChoiceViewController alloc] initWithRoom:room restricted:InterimBundle::restrictedFolder() user:[self userSnapshots] files:&_files delegate:self];
   [(UINavigationController*) self.window.rootViewController pushViewController:choice animated:YES];
+}
+
+- (UserSnapshots)userSnapshots {
+  NSString* documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+  return UserSnapshots([documents stringByAppendingPathComponent:SNAPSHOT_FOLDER].fileSystemRepresentation, _chosenDemo);
 }
 
 - (void)startChoiceDidChooseScratch:(StartChoiceViewController*)choice {
@@ -195,6 +206,39 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
   _roomScreens  = nil;
   [self showRunList];
   _interim = nullptr;
+}
+
+- (void)altoViewControllerDidAskToSave:(AltoViewController*)controller {
+  try {
+    _taken = std::make_unique<RoomSnapshot>(_interim->snapshot());
+  }
+  catch (const std::exception& refused) {
+    [self tellThatNothingWasSaved:refused.what()];
+    return;
+  }
+  _saveSnapshotAlert = [[SaveSnapshotAlert alloc] initWithProposal:[SaveSnapshotAlert proposalAt:NSDate.date] listener:self];
+  [_alto presentViewController:_saveSnapshotAlert.controller animated:YES completion:nil];
+}
+
+- (void)saveSnapshotAlert:(SaveSnapshotAlert*)alert didChoose:(NSString*)label {
+  try {
+    [self userSnapshots].save(label.UTF8String, *_taken);
+  }
+  catch (const std::exception& refused) {
+    [self tellThatNothingWasSaved:refused.what()];
+  }
+  [self saveSnapshotAlertDidCancel:alert];
+}
+
+- (void)saveSnapshotAlertDidCancel:(SaveSnapshotAlert*)alert {
+  _taken             = nullptr;
+  _saveSnapshotAlert = nil;
+}
+
+- (void)tellThatNothingWasSaved:(const char*)reason {
+  UIAlertController* alert = [UIAlertController alertControllerWithTitle:@"Not saved" message:[NSString stringWithUTF8String:reason] preferredStyle:UIAlertControllerStyleAlert];
+  [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+  [_alto presentViewController:alert animated:YES completion:nil];
 }
 
 - (void)sceneDidDisconnect:(UIScene*)scene {

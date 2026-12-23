@@ -24,6 +24,8 @@ public:
 
   PageRect runsButtonFrame() const;
 
+  PageRect saveButtonFrame() const;
+
   PageRect overviewButtonFrame() const;
 
   PageRect infoFrame() const;

@@ -6,6 +6,7 @@ class NamedSnapshot;
 class ResourceFiles;
 class Room;
 class RoomSnapshot;
+class UserSnapshots;
 
 @class StartChoiceViewController;
 
@@ -21,8 +22,13 @@ class RoomSnapshot;
 
 - (instancetype)initWithRoom:(const Room&)room
                   restricted:(const std::string&)restricted
+                        user:(const UserSnapshots&)user
                        files:(const ResourceFiles*)files
                     delegate:(id<StartChoiceDelegate>)delegate NS_DESIGNATED_INITIALIZER;
+
+- (void)deleteSnapshotAt:(int)index;
+
+- (NSURL*)fileOfSnapshotAt:(int)index;
 
 - (instancetype)initWithStyle:(UITableViewStyle)style NS_UNAVAILABLE;
 

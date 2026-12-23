@@ -23,6 +23,8 @@ class RunCommand;
 
 - (void)altoViewControllerDidAskForRuns:(AltoViewController*)controller;
 
+- (void)altoViewControllerDidAskToSave:(AltoViewController*)controller;
+
 @end
 
 @interface AltoViewController : UIViewController <HardwareMouseListener>

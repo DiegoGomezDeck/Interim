@@ -6,17 +6,19 @@
 
 static const PageRect AREA(0, 0, 176, 1000);
 
-TEST_CASE("RightPanelLayout puts the Runs button in a strip across the top of the area") {
-  CHECK(RightPanelLayout(AREA).runsButtonFrame() == PageRect(8, 8, 160, 44));
+TEST_CASE("RightPanelLayout puts the Runs and Save buttons side by side in a strip across the top of the area") {
+  CHECK(RightPanelLayout(AREA).runsButtonFrame() == PageRect(8, 8, 76, 44));
+  CHECK(RightPanelLayout(AREA).saveButtonFrame() == PageRect(92, 8, 76, 44));
 }
 
 TEST_CASE("RightPanelLayout gives the info of the run the room under the Runs button down to the bottom of the area, within the margin of the Runs button") {
   CHECK(RightPanelLayout(AREA).infoFrame() == PageRect(8, 60, 160, 932));
 }
 
-TEST_CASE("RightPanelLayout places both in an area anywhere on the page") {
+TEST_CASE("RightPanelLayout places all in an area anywhere on the page") {
   const RightPanelLayout layout(PageRect(20, 30, 176, 1000));
-  CHECK(layout.runsButtonFrame() == PageRect(28, 38, 160, 44));
+  CHECK(layout.runsButtonFrame() == PageRect(28, 38, 76, 44));
+  CHECK(layout.saveButtonFrame() == PageRect(112, 38, 76, 44));
   CHECK(layout.infoFrame() == PageRect(28, 90, 160, 932));
 }
 
@@ -28,7 +30,7 @@ TEST_CASE("RightPanelLayout gives the printer of a run that prints on the Dover 
 
 TEST_CASE("RightPanelLayout of a room's Alto puts the Overview button under the Runs button, and the info of the run under both") {
   const RightPanelLayout layout = RightPanelLayout::withOverviewButton(AREA);
-  CHECK(layout.runsButtonFrame() == PageRect(8, 8, 160, 44));
+  CHECK(layout.runsButtonFrame() == PageRect(8, 8, 76, 44));
   CHECK(layout.overviewButtonFrame() == PageRect(8, 60, 160, 44));
   CHECK(layout.infoFrame() == PageRect(8, 112, 160, 880));
 }

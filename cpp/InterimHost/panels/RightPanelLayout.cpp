@@ -22,7 +22,13 @@ PageRect RightPanelLayout::buttonFrame(int button) const {
 }
 
 PageRect RightPanelLayout::runsButtonFrame() const {
-  return buttonFrame(0);
+  const PageRect strip = buttonFrame(0);
+  return PageRect(strip.minX(), strip.minY(), (strip.width() - SPACING) / 2, strip.height());
+}
+
+PageRect RightPanelLayout::saveButtonFrame() const {
+  const PageRect runs = runsButtonFrame();
+  return PageRect(runs.minX() + runs.width() + SPACING, runs.minY(), runs.width(), runs.height());
 }
 
 PageRect RightPanelLayout::overviewButtonFrame() const {

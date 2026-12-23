@@ -25,10 +25,14 @@ static const CGFloat PLACE_ACCURACY = 0.01;
   [_view layoutIfNeeded];
 }
 
-- (void)testShowsTheRunsButtonInAStripAcrossTheTop {
+- (void)testShowsTheRunsAndSaveButtonsSideBySideInAStripAcrossTheTop {
   XCTAssertEqualObjects([_view.runsButton titleForState:UIControlStateNormal], @"Runs");
   XCTAssertTrue([_view.subviews containsObject:_view.runsButton]);
-  XCTAssertTrue(CGRectEqualToRect(_view.runsButton.frame, CGRectMake(8, 8, 160, 44)), @"%@", NSStringFromCGRect(_view.runsButton.frame));
+  XCTAssertTrue(CGRectEqualToRect(_view.runsButton.frame, CGRectMake(8, 8, 76, 44)), @"%@", NSStringFromCGRect(_view.runsButton.frame));
+  XCTAssertEqualObjects([_view.saveButton titleForState:UIControlStateNormal], @"Save");
+  XCTAssertEqualObjects(_view.saveButton.accessibilityLabel, @"Save a snapshot");
+  XCTAssertTrue([_view.subviews containsObject:_view.saveButton]);
+  XCTAssertTrue(CGRectEqualToRect(_view.saveButton.frame, CGRectMake(92, 8, 76, 44)), @"%@", NSStringFromCGRect(_view.saveButton.frame));
 }
 
 - (void)testLeavesTheMouseButtonsToTheKeyboardPanel {

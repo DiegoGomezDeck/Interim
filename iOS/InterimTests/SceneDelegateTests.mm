@@ -4,6 +4,8 @@
 #import "KeyboardPanelView.h"
 #import "RoomScreensView.h"
 #import "RunListViewController.h"
+#import "SaveSnapshotAlert.h"
+#import "StartChoiceViewController.h"
 
 #import <XCTest/XCTest.h>
 
@@ -17,6 +19,7 @@
 static const std::string TWO_STATIONS = "two-stations.json";
 static const std::string XMSMALL      = "xmsmall.json";
 static const int         NOT_THERE    = -1;
+static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
 
 @interface SceneDelegateTests : XCTestCase
 @end
@@ -112,6 +115,41 @@ static const int         NOT_THERE    = -1;
   UINavigationController* navigation = (UINavigationController*) [self shownController];
   XCTAssertTrue([navigation isKindOfClass:UINavigationController.class]);
   XCTAssertTrue([navigation.topViewController isKindOfClass:RunListViewController.class]);
+}
+
+- (int)rowOfWhatIsSavedHereIn:(StartChoiceViewController*)choice {
+  const NSInteger saved = [choice numberOfSectionsInTableView:choice.tableView] > 1 ? [choice tableView:choice.tableView numberOfRowsInSection:1] : 0;
+  for (int row = 0; row < saved; row++) {
+    if ([[choice fileOfSnapshotAt:row].lastPathComponent hasPrefix:SAVED_HERE]) {
+      return row;
+    }
+  }
+  return NOT_THERE;
+}
+
+- (void)testAsksForANameWhenTheUserSaves {
+  [self openTheRun:XMSMALL];
+  [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskToSave:[self alto]];
+  UIAlertController* alert = (UIAlertController*) [self alto].presentedViewController;
+  XCTAssertTrue([alert isKindOfClass:UIAlertController.class]);
+  XCTAssertEqualObjects(alert.title, @"Save a snapshot");
+  [(id<SaveSnapshotAlertListener>) _scene.delegate saveSnapshotAlertDidCancel:nil];
+  [[self alto] dismissViewControllerAnimated:NO completion:nil];
+}
+
+- (void)testOffersWhatTheUserSavedTheNextTimeTheRunIsOpened {
+  [self openTheRun:XMSMALL];
+  [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskToSave:[self alto]];
+  [(id<SaveSnapshotAlertListener>) _scene.delegate saveSnapshotAlert:nil didChoose:SAVED_HERE];
+  [[self alto] dismissViewControllerAnimated:NO completion:nil];
+  [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskForRuns:[self alto]];
+  [self openTheRun:XMSMALL];
+  StartChoiceViewController* choice = (StartChoiceViewController*) ((UINavigationController*) [self shownController]).topViewController;
+  XCTAssertTrue([choice isKindOfClass:StartChoiceViewController.class]);
+  const int row = [self rowOfWhatIsSavedHereIn:choice];
+  XCTAssertNotEqual(row, NOT_THERE);
+  [choice deleteSnapshotAt:row];
+  XCTAssertEqual([self rowOfWhatIsSavedHereIn:choice], NOT_THERE);
 }
 
 @end

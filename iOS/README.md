@@ -21,7 +21,7 @@ down, and 55 with the 280 point keyboard open. The right panel is an overlay: it
 its size and shows through the panel's dark background at 0.8 alpha, so reading the info never makes the display
 smaller. With the keyboard and the keyset open on an 11-inch iPad in portrait (834 by 1194 points) the antialiased
 screen is 534 points wide, the page the keyset leaves, with the right panel open or not; docked, the right panel left it
-174, about a fifth of the page. The right edge, 360 points wide, has the Runs button at its top and the info of the room
+174, about a fifth of the page. The right edge, 360 points wide, has the Runs and Save buttons at its top and the info of the room
 below it, down to the bottom (`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard with
 Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset. When an Alto halts, its card
 opens by itself to show why.
@@ -178,6 +178,21 @@ list, dim, with the reason in red under it, and the others can still be chosen; 
 a snapshot, every Alto goes on where it was, with the packs of the snapshot, and Help shows the help of the snapshot above
 the room's. The app types nothing for the user. A run on the cable asks for its station number before.
 
+### Your snapshots
+
+Save, beside Runs, takes a snapshot of every Alto of the room at the moment of the tap and then asks for its name in a
+`SaveSnapshotAlert`, which proposes the date and the time; a name already used gets a number after it, so no snapshot is
+ever written over. The room waits, for a moment too short to see, until no packet is on its cable; with a halted Alto
+nothing is saved, and an alert says why. The packs of a run live in memory only, so this is also the way to keep what was
+written on them. The snapshots are in the app's Documents, in `Snapshots/rooms/<room>/` or `Snapshots/runs/<run>/`
+(`UserSnapshots`), and stay there when the app is updated.
+
+They are listed under Your snapshots in `StartChoiceViewController`, which then asks where to start also in a room or run with no
+snapshots of its own. Swipe one to the left to delete it, with no more questions, or to export it with the share sheet (AirDrop, Files).
+A run on the UDP cable goes on only with the station number it was saved with, so choose that number again to open it;
+with another one its snapshot is dim and says so. The packs are compressed as the snapshot is taken, on the main thread, so a room with a
+Trident pack, as the mail room, stops for that long.
+
 ## Keyboard
 
 A Bluetooth or USB keyboard types on the Alto's, mapped by `HIDKeyCodes` (`cpp/InterimHost`): the left arrow is ←, the
@@ -269,7 +284,7 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
 - `Interim/`: the app. `SceneDelegate` shows `RunListViewController`, the runs of a `RunCatalogue`
   (`cpp/InterimShared`) a `RunSelection` chooses, on the Smalltalk desktop under an opaque bar, and, when one is chosen,
   starts it, after a `HostAddressAlert` asks for the station number of a run on the cable; as the `AltoViewControllerDelegate`
-  it switches it off and shows the list again when Runs is confirmed. Of a room or run with snapshots (a run is a `RunRoom` of `cpp/InterimHost`) it pushes `StartChoiceViewController`, which shows the `OfferedSnapshots`
+  it switches it off and shows the list again when Runs is confirmed, and saves the room in its `UserSnapshots` (`cpp/InterimPlatform`) under the name a `SaveSnapshotAlert` asks for. Of a room or run with snapshots, its own or the user's (a run is a `RunRoom` of `cpp/InterimHost`) it pushes `StartChoiceViewController`, which shows the `OfferedSnapshots`
   (`cpp/InterimPlatform`) of the room, and starts `Interim_iOS` with the `RoomStart` (Strategy) chosen, `StartFromScratch` or `StartFromSnapshot`; the controller, the `PointerMouse` and the `RoomScreensView`
   share the `Interim_iOS` whose input, pointer and `RoomStage` they use (Counted Pointer), so it goes with the last of them. The list shows the rooms of a `RoomCatalogue`
   (`cpp/InterimHost`) first, and Credits in its bar pushes `CreditsViewController`, the `Credits` of `cpp/InterimHost`: each
