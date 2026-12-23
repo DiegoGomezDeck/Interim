@@ -838,6 +838,7 @@ void LauncherChecks::testAppShowsPlainBlackAroundTheAltoScreen(Report& report) c
   for (const double deviceScaleFactor : DEVICE_PIXEL_RATIOS) {
     auto page = _tests.newPage(Device::window(1280, 800, deviceScaleFactor));
     page->route("**/ROM/AltoII/*", Route::notFound());
+    page->route("**/restricted/backgrounds/*", Route::notFound());
     page->goTo("/app/room.html" + App::XMSMALL_RUN);
     page->waitedForFunction("() => document.getElementById('altoScreen0') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
     const JSON screen  = page->boundingBox("#altoScreen0");
