@@ -3,14 +3,19 @@
 #include "SharedConversions.hpp"
 
 
-const std::string RunText::SEPARATOR       = " · ";
 const std::string RunText::IVY_PACK        = "ivy.dsk300";
 const std::string RunText::FETCH_RESOURCES = "./fetch-resources.sh";
 const std::string RunText::BUILD_IVY_PACK  = "./build-ivy-pack.sh";
 
-std::string RunText::details(const Run& run) {
-  const std::string drive1 = run.hasDrive1() ? SEPARATOR + pack(1, run.drive1()) : "";
-  return run.systemName() + SEPARATOR + run.controlRAM() + " control RAM" + SEPARATOR + pack(0, run.drive0()) + drive1;
+std::vector<std::string> RunText::details(const Run& run) {
+  std::vector<std::string> details;
+  details.push_back(run.systemName());
+  details.push_back(run.controlRAM() + " control RAM");
+  details.push_back(pack(0, run.drive0()));
+  if (run.hasDrive1()) {
+    details.push_back(pack(1, run.drive1()));
+  }
+  return details;
 }
 
 std::string RunText::pack(int unit, const std::string& path) {

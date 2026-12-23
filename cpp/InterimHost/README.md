@@ -158,13 +158,15 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
 - Room lists (`room/`): `RoomCatalogue` reads the room files of a `RunFolder` (sorted and filtered as
   `RunCatalogue::catalogueFiles` lists run files), each with `RoomJSON`, and leaves
   out, saying why, a room it refuses; the web lobby and the iOS app's list show its rooms before the
-  runs. `RoomText` gives a room's details as a list shows them: its number of Altos (`altos`), then each label in the
+  runs. `RoomText` gives a room's details, a list, as its card shows them: its number of Altos (`altos`), then each label in the
   room's order. `LobbyIcons` gives the `LobbyIcon`s a list draws on a room or a run (`Room(run)`), in this order: Ready to use when it is
   given snapshots to start it from, its topics, in the order of `RunTopic::all()`, Sound (`playsAudioDAC` or a loudspeaker in the utility port) and Printer (a Dover); a
   room has its own topics and the sound and printers of all its Altos, and each host draws an icon by its `name`. `Room::isAvailableIn` (`cpp/InterimShared`) says whether the packs of every run of a room are in the
   restricted resources, as `Run` says it of one run. `RunRoom` is the room of a run, as it is now (its host address may have
   been chosen), with the snapshots its file names.
-- Lobby cards (`lobby/`): `LobbyPage` is how many cards a page takes side by side, how wide and how far apart, with the
+- Lobby cards (`lobby/`): `LobbyCard` is what the card of a room (`ofRoom`) or of a run (`ofRun`) shows: its name,
+  description, `LobbyIcon`s, details, background and screenshot, and, when the app lacks one of its packs, the `note` on
+  it and the `explanation` for who chooses it. `LobbyPage` is how many cards a page takes side by side, how wide and how far apart, with the
   measures of the web lobby's `index.html`: upright cards of at least 260 points, or, on a page no wider than 700 or no
   taller than 500, as an iPhone's, lying ones of at least 300. `LobbyCardShape` is one of the two shapes, with the
   screenshot over its texts or at their left, `LobbyCardLayout` stacks the texts and puts the traits at the bottom of a

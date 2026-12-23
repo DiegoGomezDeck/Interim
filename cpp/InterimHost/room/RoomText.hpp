@@ -4,16 +4,14 @@
 #include "Room.hpp"
 
 #include <string>
+#include <vector>
 
 
 class RoomText {
-private:
-  static const std::string SEPARATOR;
-
 public:
   static std::string altos(const Room& room);
 
-  static std::string details(const Room& room);
+  static std::vector<std::string> details(const Room& room);
 
 };
 

@@ -35,6 +35,7 @@ static NSString* const TITLE_ICON             = @"TitleIcon";
 static NSString* const NO_SCREENSHOT          = @"No screenshot";
 static NSString* const OK                     = @"OK";
 static NSString* const LINE                   = @"\n";
+static NSString* const SEPARATOR              = @" · ";
 static const CGFloat   ABOUT_PADDING          = 12;
 static const CGSize    THUMBNAIL_SIZE         = {160, 120};
 static const CGSize    COMPACT_THUMBNAIL_SIZE = {96, 72};
@@ -201,7 +202,7 @@ static NSString* textOf(const std::string& text) {
   return [self isRoomSection:indexPath.section] ? _rooms->room((int) indexPath.row) : Room(_selection->run((int) indexPath.row));
 }
 
-- (std::string)detailsOfRow:(NSIndexPath*)indexPath {
+- (std::vector<std::string>)detailsOfRow:(NSIndexPath*)indexPath {
   return [self isRoomSection:indexPath.section] ? RoomText::details(_rooms->room((int) indexPath.row)) : RunText::details(_selection->run((int) indexPath.row));
 }
 
@@ -212,7 +213,7 @@ static NSString* textOf(const std::string& text) {
   return [self cellIn:tableView of:[self roomOfRow:indexPath] details:[self detailsOfRow:indexPath]];
 }
 
-- (UITableViewCell*)cellIn:(UITableView*)tableView of:(const Room&)room details:(const std::string&)details {
+- (UITableViewCell*)cellIn:(UITableView*)tableView of:(const Room&)room details:(const std::vector<std::string>&)details {
   const bool                  available = room.isAvailableIn(_restricted, _files);
   UITableViewCell*            cell      = [tableView dequeueReusableCellWithIdentifier:CELL];
   UIListContentConfiguration* content   = [UIListContentConfiguration subtitleCellConfiguration];
@@ -244,7 +245,7 @@ static NSString* textOf(const std::string& text) {
   return self.traitCollection.horizontalSizeClass == UIUserInterfaceSizeClassCompact ? COMPACT_THUMBNAIL_SIZE : THUMBNAIL_SIZE;
 }
 
-- (void)showLinesOf:(const Room&)room details:(const std::string&)details in:(UIListContentConfiguration*)content {
+- (void)showLinesOf:(const Room&)room details:(const std::vector<std::string>&)details in:(UIListContentConfiguration*)content {
   const std::vector<LobbyIcon> icons = LobbyIcons::of(room, room.snapshotsIn(_restricted, _files));
   NSString* const              lines = [self lines:room.description() details:details missing:room.missingPacksIn(_restricted, _files)];
   if (icons.empty()) {
@@ -257,16 +258,24 @@ static NSString* textOf(const std::string& text) {
   content.secondaryAttributedText = text;
 }
 
-- (NSString*)lines:(const std::string&)description details:(const std::string&)details missing:(const std::vector<std::string>&)missing {
+- (NSString*)lines:(const std::string&)description details:(const std::vector<std::string>&)details missing:(const std::vector<std::string>&)missing {
   NSMutableArray<NSString*>* lines = [NSMutableArray array];
   if (!description.empty()) {
     [lines addObject:textOf(description)];
   }
-  [lines addObject:textOf(details)];
+  [lines addObject:[self lineOf:details]];
   if (!missing.empty()) {
     [lines addObject:textOf(RunText::notInTheApp(missing))];
   }
   return [lines componentsJoinedByString:LINE];
+}
+
+- (NSString*)lineOf:(const std::vector<std::string>&)details {
+  NSMutableArray<NSString*>* shown = [NSMutableArray array];
+  for (const std::string& detail : details) {
+    [shown addObject:textOf(detail)];
+  }
+  return [shown componentsJoinedByString:SEPARATOR];
 }
 
 - (UIImage*)thumbnailOf:(const Room&)room {
