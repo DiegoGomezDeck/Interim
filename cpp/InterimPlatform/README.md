@@ -83,7 +83,7 @@ library (files, exceptions).
   and its packs whole, as they are at that moment, so opening it needs no pack file. `RoomSnapshot` is the file: every
   Alto of a room, from bytes or a path, to bytes or a path. It refuses bytes that are not a snapshot or are damaged;
   `refusalFor(room)` says why a room cannot open it, empty when it can, and `machinesFor(room)` gives its Altos only to
-  a room that can. Names, texts and pack files are not hardware and never keep a snapshot from opening. A step that
+  a room that can. `screens()` gives the `FrameBuffer` of each Alto as it was saved, with no Alto built, for a host to show. Names, texts and pack files are not hardware and never keep a snapshot from opening. A step that
   changes the shape of a field the core saves goes on reading its old name (`SnapshotNamesTest` lists the names).
   `OfferedSnapshots` are the snapshots a room names whose file is there, for a host to offer: it opens one, or keeps why it was refused.
   `UserSnapshots` are those a user saves of a demo, each a file named by its label in the demo's own folder: it lists, saves and

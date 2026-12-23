@@ -19,11 +19,14 @@
 #include "RunText.hpp"
 #include "banner/AltoBanner.hpp"
 #include "disk/DiskUnit.hpp"
+#include "display/FrameBuffer.hpp"
 #include "input/MouseEventButtons.hpp"
 #include "panels/BackToLobby.hpp"
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
+#include "screen/FrameBufferScreen.hpp"
+#include "screen/ScreenRGBA.hpp"
 #include "session/SystemName.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 
@@ -98,13 +101,32 @@ static RoomSnapshot snapshotIn(const val& bytes) {
   return RoomSnapshot(emscripten::convertJSArrayToNumberVector<unsigned char>(bytes));
 }
 
-static std::string snapshotRefusal(const std::string& roomFile, const std::string& roomText, const val& snapshot) {
+static val pictureOf(const FrameBuffer& frame) {
+  const FrameBufferScreen screen(&frame);
+  ScreenRGBA              rgba(&screen);
+  val                     picture = val::object();
+  rgba.paint();
+  picture.set("width", screen.width());
+  picture.set("height", screen.height());
+  picture.set("rgba", val(emscripten::typed_memory_view((size_t) rgba.byteCount(), rgba.bytes())).call<val>("slice"));
+  return picture;
+}
+
+static val readSnapshot(const std::string& roomFile, const std::string& roomText, const val& bytes) {
+  val read    = val::object();
+  val screens = val::array();
   try {
-    return snapshotIn(snapshot).refusalFor(RoomJSON::read(roomFile, roomText));
+    const RoomSnapshot snapshot = snapshotIn(bytes);
+    read.set("refusal", snapshot.refusalFor(RoomJSON::read(roomFile, roomText)));
+    for (const std::unique_ptr<FrameBuffer>& screen : snapshot.screens()) {
+      screens.call<void>("push", pictureOf(*screen));
+    }
   }
   catch (const std::exception& failure) {
-    return failure.what();
+    read.set("refusal", std::string(failure.what()));
   }
+  read.set("screens", screens);
+  return read;
 }
 
 static std::string startRoom(const std::string& roomFile, const std::string& roomText) {
@@ -342,7 +364,7 @@ static val systemPROMs(const std::string& name) {
 EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("readRoom", &roomPlan);
   emscripten::function("backToLobby", &backToLobby);
-  emscripten::function("snapshotRefusal", &snapshotRefusal);
+  emscripten::function("readSnapshot", &readSnapshot);
   emscripten::function("startRoom", &startRoom);
   emscripten::function("roomPlacement", &roomPlacement);
   emscripten::function("roomCard", &roomCard);

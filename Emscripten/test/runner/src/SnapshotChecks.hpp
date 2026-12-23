@@ -35,6 +35,8 @@ private:
   static const std::string SHOWN_SNAPSHOT_HELP;
   static const std::string LAST_START_SCROLLED_TO;
   static const std::string INK;
+  static const std::string SHOWN_SCREENS;
+  static const std::string ARE_SCREENS_DRAWN;
   static const Rectangle   NET;
   static const Rectangle   FIRST_DIGIT_OF_THE_HOST;
   static const Rectangle   DATE_LINE;
@@ -61,6 +63,8 @@ private:
   void testRoomPageOffersToStartFromScratchOrFromASnapshotOnTheServer(Report& report) const;
 
   void testRoomPageAsksNothingWithoutASnapshotOnTheServer(Report& report) const;
+
+  void testRoomPageShowsTheScreenOfEveryAltoOfASnapshot(Report& report) const;
 
   void testRoomPageStartsFromScratchWhenTheUserChoosesIt(Report& report) const;
 

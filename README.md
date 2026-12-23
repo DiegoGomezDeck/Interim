@@ -59,7 +59,7 @@ The iPad and iPhone app bundles both as it is built.
 
 `resources/restricted/snapshots/` holds rooms saved once their demo was prepared. They have the packs of the room inside,
 so they are not in git and no script downloads them. A room or run file names its own in `snapshots`. With them, `room.html`
-and the iPad and iPhone app ask as they open the room: Start from scratch, or one of the snapshots, each with what is left to do. Without them they
+and the iPad and iPhone app ask as they open the room: Start from scratch, or one of the snapshots, each with what is left to do and the screen of every Alto. Without them they
 ask nothing and start from scratch. A snapshot opens as long as the room's hardware is the one it was saved with; if
 not, it says what changed. `time-server.snapshot` is the room `time-server` after the `UseCurrent!` of its help, and
 `network-netexec.snapshot` the room `network-netexec` with its Gateway ready.

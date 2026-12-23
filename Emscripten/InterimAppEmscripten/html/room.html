@@ -27,17 +27,17 @@
       #roomSnapshot { border-bottom: 1px solid var(--border); background: var(--surface-high); }
       #roomDesk .mouseButtons { margin: 0 8px 8px; }
       #roomScreens { position: relative; flex: 1; min-width: 0; min-height: 0; outline: none; touch-action: none; }
-      #roomScreens canvas { position: absolute; display: block; image-rendering: pixelated; cursor: none; background: #fff; box-shadow: 0 0 0 1px var(--thumbnail-border); }
-      #roomScreens canvas.splash { background: #fff url(splash.png) center / contain no-repeat; }
-      #roomScreens canvas.focused { box-shadow: none; }
-      #roomScreens.overview canvas, #roomScreens canvas.thumbnail { cursor: pointer; }
+      #roomScreens > canvas { position: absolute; display: block; image-rendering: pixelated; cursor: none; background: #fff; box-shadow: 0 0 0 1px var(--thumbnail-border); }
+      #roomScreens > canvas.splash { background: #fff url(splash.png) center / contain no-repeat; }
+      #roomScreens > canvas.focused { box-shadow: none; }
+      #roomScreens.overview > canvas, #roomScreens > canvas.thumbnail { cursor: pointer; }
       #roomScreens .away { visibility: hidden; }
       #roomBackdrop { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; }
       #roomScreens.alone { z-index: 5; }
       #roomScreens.alone #roomBackdrop { z-index: 1; opacity: 1; pointer-events: auto; }
-      #roomScreens canvas.focused { z-index: 2; }
+      #roomScreens > canvas.focused { z-index: 2; }
       #roomScreens.alone ~ .mouseButtons { position: relative; z-index: 6; }
-      #roomScreens.moving canvas, #roomScreens.moving .altoTitle { transition: left 0.3s, top 0.3s, width 0.3s, height 0.3s, visibility 0.3s; }
+      #roomScreens.moving > canvas, #roomScreens.moving .altoTitle { transition: left 0.3s, top 0.3s, width 0.3s, height 0.3s, visibility 0.3s; }
       #roomScreens.moving #roomBackdrop { transition: opacity 0.3s; }
       .altoTitle { position: absolute; z-index: 2; display: flex; width: fit-content; height: 20px; background: #3a3f4a; color: #fff; font-size: 12px; font-weight: 600; line-height: 20px; cursor: default; }
       .altoTitle.focused { background: #2452a8; }
@@ -112,7 +112,7 @@
       [data-task-group="display"]        { --task-group: #e24d8b; }
       [data-task-group="other"]          { --task-group: #9887ef; }
       @media (prefers-reduced-motion: reduce) {
-        #roomScreens.moving canvas, #roomScreens.moving .altoTitle, #roomScreens.moving #roomBackdrop { transition: none; }
+        #roomScreens.moving > canvas, #roomScreens.moving .altoTitle, #roomScreens.moving #roomBackdrop { transition: none; }
       }
       #roomChoice { position: absolute; inset: 0; width: min(560px, 100%); height: fit-content; max-height: 100%; margin: auto; padding: 0; overflow-y: auto; list-style: none; }
       #roomChoice[hidden] { display: none; }
@@ -121,6 +121,9 @@
       #roomChoice .startLabel { display: block; font-size: 16px; font-weight: 600; }
       #roomChoice .startHelp { display: block; margin-top: 4px; color: var(--muted); }
       #roomChoice .startHelp:empty { display: none; }
+      #roomChoice .startScreens { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+      #roomChoice .startScreens canvas { image-rendering: auto; width: 120px; height: 160px; border: 1px solid var(--thumbnail-border); background: #000; }
+      #roomChoice li.refused .startScreens { display: none; }
       #roomChoice button:disabled span, #roomChoice button:disabled code { color: inherit; }
       #roomChoice .startRefusal { margin: 4px 0 0; padding: 6px 16px; border-radius: 7px; background: var(--surface); color: var(--danger); overflow-wrap: anywhere; }
       #lobbyQuestion { width: min(420px, calc(100% - 32px)); padding: 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); }
@@ -239,8 +242,8 @@
         document.getElementById("roomStatus").textContent = text;
       }
 
-      function fetchResponse(url) {
-        return fetch(url).then(function(response) {
+      function fetchResponse(url, signal) {
+        return fetch(url, { signal: signal }).then(function(response) {
           if (!response.ok) {
             throw new Error(url + ": " + response.status);
           }
@@ -248,8 +251,8 @@
         });
       }
 
-      function fetchBuffer(url) {
-        return fetchResponse(url).then(function(response) { return response.arrayBuffer(); });
+      function fetchBuffer(url, signal) {
+        return fetchResponse(url, signal).then(function(response) { return response.arrayBuffer(); });
       }
 
       function fetchText(url, what) {
@@ -363,7 +366,7 @@
       }
 
       function screenCanvases() {
-        return Array.from(document.querySelectorAll("#roomScreens canvas"));
+        return Array.from(document.querySelectorAll("#roomScreens > canvas"));
       }
 
       function rectOf(element) {
@@ -813,34 +816,41 @@
       }
 
       function offerTheStarts(url, text, snapshots) {
-        choice.offer(snapshots, function() {
+        var fetching = new AbortController();
+        var fetched  = new Map(snapshots.map(function(snapshot) { return [snapshot, fetchSnapshot(url, text, snapshot, fetching.signal)]; }));
+        choice.offer(snapshots, labels, function() {
+          fetching.abort();
           choice.close();
           startFromScratch(url, text).catch(showThatItIsNotStarted);
         }, function(snapshot, refuse) {
           showStatus("Fetching the snapshot ...");
-          fetchSnapshot(url, text, snapshot).then(function(bytes) {
+          fetched.get(snapshot).then(function(opened) {
+            fetching.abort();
             choice.close();
             showTheHelpOf(snapshot);
-            startFromSnapshot(url, text, bytes).catch(showThatItIsNotStarted);
+            startFromSnapshot(url, text, opened.bytes).catch(showThatItIsNotStarted);
           }, function(failure) {
             refuse(failure.message);
             showStatus("That snapshot does not open. Choose another start.");
           });
         });
+        fetched.forEach(function(opening, snapshot) {
+          opening.then(function(opened) { choice.showScreens(snapshot, opened.screens); }, function() {});
+        });
         showStatus("Choose where to start.");
       }
 
-      function fetchSnapshot(url, text, snapshot) {
+      function fetchSnapshot(url, text, snapshot, signal) {
         var path = RESTRICTED + snapshot.file;
-        return fetchBuffer(path).catch(function(failure) {
+        return fetchBuffer(path, signal).catch(function(failure) {
           throw new Error("cannot fetch the snapshot " + path + " (" + failure.message + ")");
         }).then(function(buffer) {
-          var bytes   = new Uint8Array(buffer);
-          var refusal = Module.snapshotRefusal(url, text, bytes);
-          if (refusal !== "") {
-            throw new Error(refusal);
+          var bytes = new Uint8Array(buffer);
+          var read  = Module.readSnapshot(url, text, bytes);
+          if (read.refusal !== "") {
+            throw new Error(read.refusal);
           }
-          return bytes;
+          return { bytes: bytes, screens: read.screens };
         });
       }
 
