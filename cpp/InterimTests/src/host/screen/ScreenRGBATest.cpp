@@ -57,3 +57,10 @@ TEST_CASE("ScreenRGBA paints the screen as it is when painted again") {
   image.paint();
   checkPoint(image, 0, 0, WHITE);
 }
+
+TEST_CASE("ScreenRGBA reads each word of the screen once to paint it") {
+  AltoScreenFake screen;
+  ScreenRGBA     image(&screen);
+  image.paint();
+  CHECK(screen.wordsRead() == AltoScreenFake::HEIGHT * AltoScreenFake::SCANLINE_WORDS);
+}

@@ -25,7 +25,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   and a print tray of its own, which start at the snapshot's cycle. It lets go of the keys and buttons the saved one's
   host held down, as its own host holds none. `MillisClock` is the host's time, which
   `InterimSessionHost` extends.
-- Screen (`screen/`): `AltoScreen` (interface), `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`), `ScreenRGBA`.
+- Screen (`screen/`): `AltoScreen` (interface), `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`), `ScreenRGBA`, which
+  paints it eight points at a time from `EightPointsRGBA`, a table with the RGBA bytes of the 256 values of a byte.
   `ScreenScaling` (Strategy) sizes the screen on a page: `AntialiasedScaling` fills it, `PixelPerfectScaling` gives
   every Alto point the same whole number of pixels. Each also places the screen's view in the page that panels leave
   free: the first fills it, the second keeps the size it has on the whole page, centred in the free page, at its top

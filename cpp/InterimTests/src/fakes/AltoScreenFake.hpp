@@ -12,10 +12,12 @@ public:
 
 private:
   unsigned short _words[HEIGHT][SCANLINE_WORDS];
+  mutable int    _wordsRead;
 
 public:
   AltoScreenFake() :
-    _words()
+    _words(),
+    _wordsRead(0)
   {
   }
 
@@ -32,7 +34,12 @@ public:
   }
 
   unsigned short word(int scanline, int word) const override {
+    _wordsRead++;
     return _words[scanline][word];
+  }
+
+  int wordsRead() const {
+    return _wordsRead;
   }
 
   void draw(int scanline, int word, unsigned short bits) {
