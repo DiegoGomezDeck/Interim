@@ -1,6 +1,7 @@
 # Interim
 
-A Xerox Alto emulator, named for Alan Kay, aiming to run all Alto software and every Smalltalk from 72 to 80.
+A Xerox Alto emulator that aims to run all Alto software and every Smalltalk from 72 to 80. It is named in honour of
+Alan Kay, who called the Alto the "interim Dynabook".
 
 ## Goals
 
