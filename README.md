@@ -97,6 +97,8 @@ the keyset work. Help in the Lobby shows it, and so does the last part of the pa
 - Smalltalk-76 pictures and programs: the run `st76` shows the five pictures of its disk, an elf and a balloon among them;
   the run `st76-boots` starts QuickSilver, a publication layout system, and two calendars.
 - Smalltalk-80: the runs `st80-maststlk`, `st80-asprstlk` and `st80-st80src` start three of its images.
+- Writing: the runs `nonprog`, `nonprog-bfs` and `proofreader` open Bravo's own manual in Bravo, and their help teaches Bravo in it step by step: undo,
+  a paragraph turned into Greek, as in the photo of Bravo in BYTE of September 1981, and a window split in two.
 - Drawing: the runs `nonprog`, `gsl`, `bcpl` and `mesa6` have Draw, and their help teaches it with a picture to draw step by step: lines, curves, brushes,
   dashes and a copy in a mirror, as in the photos of Draw in BYTE of September 1981.
 - Printing: the run `spruce-print` prints two sheets on the Dover, to keep as PNG or PDF.

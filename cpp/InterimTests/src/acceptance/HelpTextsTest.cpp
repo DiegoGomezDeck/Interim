@@ -213,10 +213,10 @@ static std::string helpOf(const Run& run) {
   return folder(HELP / "runs").text(std::filesystem::path(run.file()).stem().string() + ".html");
 }
 
-TEST_CASE("The help of every run with a command that starts Draw or Neptune says how to use it, and no other run's help does") {
+TEST_CASE("The help of every run with a command that starts Draw or Neptune, or opens Bravo's own manual, says how to use it, and no other run's help does") {
   const RunFolderFiles                     runs(CommittedRuns::runFolder());
   const RunCatalogue                       catalogue(&runs);
-  const std::map<std::string, std::string> sections = { { "Draw", "draw" }, { "Neptune", "neptune" } };
+  const std::map<std::string, std::string> sections = { { "Bravo's manual", "bravo-lesson" }, { "Draw", "draw" }, { "Neptune", "neptune" } };
   REQUIRE(catalogue.size() > 0);
   for (int index = 0; index < catalogue.size(); index++) {
     const Run& run = catalogue.run(index);

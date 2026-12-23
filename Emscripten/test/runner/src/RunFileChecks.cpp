@@ -48,7 +48,9 @@ const std::map<std::string, std::vector<std::string>>         RunFileChecks::TYP
   { "cable-diag.json", { "Ftp", "Retrieve DIAG.CM", "Quit" } },
   { "spruce-print.json", { "Spruce print align.press" } },
   { "orbittest.json", { "orbittest" } },
-  { "nonprog.json", { "CHAT", "DRAW", "Laurel", "MARKUP", "Neptune" } },
+  { "nonprog.json", { "Bravo/e", "CHAT", "DRAW", "Laurel", "MARKUP", "Neptune" } },
+  { "nonprog-bfs.json", { "Bravo/e" } },
+  { "proofreader.json", { "Bravo/e" } },
   { "gsl.json", { "CHAT", "DRAW", "Laurel", "MARKUP", "Neptune" } },
   { "bcpl.json", { "CHAT", "DRAW", "MARKUP", "Neptune", "SCAVENGER" } }
 };
