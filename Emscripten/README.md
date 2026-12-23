@@ -402,9 +402,9 @@ chooses again. Then the page fetches the PROMs, not the packs, which the snapsho
 Altos of its lane with `startLaneFromSnapshot`, at the cycle they were saved at. The panel shows the help of that
 snapshot above the room's. The page types nothing for the user.
 
-The lobby shows the rooms first, under the title Rooms with the short help "Spaces with several Altos" beside it, as
-cards over the runs' grid (`#rooms`), the runs under Runs with "One Alto", as the iOS app's sections; with no room it
-shows neither title. Each room card has its
+The lobby shows the rooms first, under the title Rooms with the short help "Spaces with several Altos
+connected over Ethernet" beside it, as cards over the runs' grid (`#rooms`), the runs under Runs with
+"One Alto", as the iOS app's sections; with no room it shows neither title. Each room card has its
 name linked to `room.html?room=rooms/<file>`, its description and its details: its number of Altos and the label of
 each, in the room's order. Its thumbnail is the room's `screenshot`, a path in `restricted/` as a run's (for example
 `screenshots/network-maze-war.png`), or, when the room says none, the screenshot of its first Alto, as on iOS

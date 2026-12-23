@@ -362,7 +362,7 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
 - (void)testShowsBesideTheTitleOfEachSectionAShortHelp {
   [self listTheFolderWithRooms];
   XCTAssertEqualObjects([self headerOfSection:0].text, @"Rooms");
-  XCTAssertEqualObjects([self headerOfSection:0].secondaryText, @"Spaces with several Altos");
+  XCTAssertEqualObjects([self headerOfSection:0].secondaryText, @"Spaces with several Altos connected over Ethernet");
   XCTAssertTrue([self headerOfSection:0].prefersSideBySideTextAndSecondaryText);
   XCTAssertEqualObjects([self headerOfSection:1].text, @"Runs");
   XCTAssertEqualObjects([self headerOfSection:1].secondaryText, @"One Alto");

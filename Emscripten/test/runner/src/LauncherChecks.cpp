@@ -342,8 +342,8 @@ JSON LauncherChecks::launcherTitlesWith(const App::Routes& routes, std::vector<s
 void LauncherChecks::testLauncherTitlesTheRoomsAndTheRunsWithAShortHelp(Report& report) const {
   std::vector<std::string> errors;
   const JSON               withRooms = launcherTitlesWith({}, errors);
-  report.check("app: the launcher titles its rooms Rooms, with the short help Spaces with several Altos beside the title, and its runs Runs, with One Alto, each title over its cards, as the iOS app titles its sections",
-               withRooms.stringify() == R"json({"rooms":{"title":"Rooms","help":"Spaces with several Altos","visible":true},"runs":{"title":"Runs","help":"One Alto","visible":true},"inOrder":true})json", withRooms.stringify());
+  report.check("app: the launcher titles its rooms Rooms, with the short help Spaces with several Altos connected over Ethernet beside the title, and its runs Runs, with One Alto, each title over its cards, as the iOS app titles its sections",
+               withRooms.stringify() == R"json({"rooms":{"title":"Rooms","help":"Spaces with several Altos connected over Ethernet","visible":true},"runs":{"title":"Runs","help":"One Alto","visible":true},"inOrder":true})json", withRooms.stringify());
   const JSON withoutRooms = launcherTitlesWith({ { "**/rooms/index.json", servedJSON("[]") } }, errors);
   report.check("app: with no room the launcher shows neither title, as the iOS app shows no section titles without rooms",
                !withoutRooms["rooms"].isNull() && !withoutRooms["rooms"]["visible"].asBoolean() && !withoutRooms["runs"]["visible"].asBoolean(), withoutRooms.stringify());
