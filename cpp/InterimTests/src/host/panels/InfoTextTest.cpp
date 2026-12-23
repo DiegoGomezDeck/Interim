@@ -14,8 +14,8 @@ static std::ostream& operator<<(std::ostream& stream, const InfoLine& line) {
   return stream << (int) line.style() << " \"" << line.text() << "\"";
 }
 
-static const Run PINBALL("pinball.json", "Pinball", "Bounce the ball off `Pinball`'s bumpers.", "Type `Pinball` and RETURN.", "", "Alto II XM", "1K", 042, "none", "contralto2/Disks/games.dsk", "", false, false, false, false, "", {}, {}, Background::none());
-static const Run BLANK("blank.json", "Blank", "", "", "", "Alto I", "3K", 042, "none", "", "", false, false, false, false, "", {}, {}, Background::none());
+static const Run PINBALL("pinball.json", "Pinball", "Bounce the ball off `Pinball`'s bumpers.", "Type `Pinball` and RETURN.", "", "Alto II XM", "1K", 042, "none", "contralto2/Disks/games.dsk", "", false, false, false, false, "", {}, {}, Background::none(), Run::AUTO_AND_BUTTON);
+static const Run BLANK("blank.json", "Blank", "", "", "", "Alto I", "3K", 042, "none", "", "", false, false, false, false, "", {}, {}, Background::none(), Run::AUTO_AND_BUTTON);
 
 static Room twoStations() {
   return RoomJSON::read("two-stations.json", "{\"name\": \"Two stations\", \"description\": \"On a `cable`\", "
@@ -48,7 +48,7 @@ TEST_CASE("InfoText of an Alto leaves out the description and the help it does n
 }
 
 TEST_CASE("InfoText says whose the image of the background is, under a heading, when the room says it") {
-  const Run                   parc("parc.json", "PARC", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, false, false, "", {}, {}, Background("#000000", "backgrounds/parc.jpg", "fill", "PARC, 2006"));
+  const Run                   parc("parc.json", "PARC", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, false, false, "", {}, {}, Background("#000000", "backgrounds/parc.jpg", "fill", "PARC, 2006"), Run::AUTO_AND_BUTTON);
   const std::vector<InfoLine> lines = InfoText::of(Room(parc));
   REQUIRE(lines.size() >= 3);
   CHECK(lines[1] == InfoLine(InfoStyle::HEADING, { MarkedRun("Background", false) }));

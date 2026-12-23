@@ -44,6 +44,14 @@ TEST_CASE("RoomJSON reads the help and the commands of a machine as a run's") {
   CHECK(room.machine(0).run().commands()[1].typed() == "102#\r");
 }
 
+TEST_CASE("RoomJSON reads how each machine of a room is powered, as a run's") {
+  const Room room = RoomJSON::read("two.json", "{\"machines\": [{\"label\": \"Server\", \"drive0\": null}, {\"label\": \"User\", \"power\": \"button\", \"drive0\": null}]}");
+  CHECK(room.machine(0).run().startsByItself());
+  CHECK_FALSE(room.machine(1).run().startsByItself());
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"One\", \"power\": \"off\", \"drive0\": null}]}"),
+                       "machine 1 of the room x.json says power \"off\": it is \"auto+button\", \"auto\" or \"button\"", std::invalid_argument);
+}
+
 TEST_CASE("RoomJSON names a room that says no name by its file name without .json, and gives it no description and no help, as RunJSON does a run") {
   const Room room = RoomJSON::read("music-xmsmall.json", "{\"machines\": [{\"label\": \"Alto I\", \"drive0\": null}]}");
   CHECK(room.name() == "music-xmsmall");

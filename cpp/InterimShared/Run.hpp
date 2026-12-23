@@ -32,12 +32,17 @@ private:
   const std::vector<RunCommand>  _commands;
   const std::vector<std::string> _tridents;
   const Background               _background;
+  const std::string              _power;
 
 public:
+  static const std::string AUTO_AND_BUTTON;
+  static const std::string AUTO;
+  static const std::string BUTTON;
+
   Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
       const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,
       const std::string& drive1, bool featured, bool printsOnDover, bool hasLoudspeaker, bool playsAudioDAC, const std::string& topic,
-      const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents, const Background& background);
+      const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents, const Background& background, const std::string& power);
 
   explicit Run(const Run& other);
 
@@ -90,6 +95,10 @@ public:
   const std::vector<RunCommand>& commands() const;
 
   const Background& background() const;
+
+  bool startsByItself() const;
+
+  bool hasPowerButton() const;
 
   bool hasTridentBoard() const;
 

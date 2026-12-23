@@ -17,6 +17,7 @@ const std::string RunJSON::NO_CABLE             = "none";
 const std::string RunJSON::UDP_CABLE            = "udp";
 const std::string RunJSON::HOST_ADDRESS         = "hostAddress";
 const int         RunJSON::DEFAULT_HOST_ADDRESS = 042;
+const std::string RunJSON::POWER                = "power";
 const std::string RunJSON::PRINTER              = "printer";
 const std::string RunJSON::DOVER                = "dover";
 const std::string RunJSON::UTILITY_PORT         = "utilityPort";
@@ -56,7 +57,8 @@ Run RunJSON::runOf(const std::string& owner, const std::string& file, const Flat
              choice(owner, run, "topic", SMALLTALK, GAMES, NONE),
              RunCommandsJSON::read(owner, run),
              tridents(owner, run),
-             BackgroundJSON::read(owner, run));
+             BackgroundJSON::read(owner, run),
+             power(owner, run));
 }
 
 FlatJSONObject RunJSON::objectOf(const std::string& file, const std::string& json) {
@@ -88,6 +90,20 @@ int RunJSON::hostAddress(const std::string& owner, const FlatJSONObject& run) {
     throw std::invalid_argument(owner + " says " + HOST_ADDRESS + " " + HostAddress::complaintAbout(run.said(HOST_ADDRESS)));
   }
   return HostAddress::of(run.text(HOST_ADDRESS));
+}
+
+std::string RunJSON::power(const std::string& owner, const FlatJSONObject& run) {
+  if (!run.has(POWER)) {
+    return Run::AUTO_AND_BUTTON;
+  }
+  if (!run.hasText(POWER) || !isPower(run.text(POWER))) {
+    throw std::invalid_argument(owner + " says " + POWER + " " + run.said(POWER) + ": it is " + quoted(Run::AUTO_AND_BUTTON) + ", " + quoted(Run::AUTO) + " or " + quoted(Run::BUTTON));
+  }
+  return run.text(POWER);
+}
+
+bool RunJSON::isPower(const std::string& text) {
+  return text == Run::AUTO_AND_BUTTON || text == Run::AUTO || text == Run::BUTTON;
 }
 
 bool RunJSON::flag(const std::string& owner, const FlatJSONObject& run, const std::string& key) {

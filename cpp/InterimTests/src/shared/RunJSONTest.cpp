@@ -130,6 +130,32 @@ TEST_CASE("RunJSON refuses a hostAddress that is not a string, as it does a syst
                        "the run x.json says hostAddress a list: it is the Alto's Ethernet host address in octal, \"1\" to \"375\"", std::invalid_argument);
 }
 
+TEST_CASE("RunJSON reads whether a run's Alto starts by itself and whether it has a power button") {
+  const Run both     = RunJSON::read("x.json", "{\"power\": \"auto+button\", \"drive0\": null}");
+  const Run noButton = RunJSON::read("x.json", "{\"power\": \"auto\", \"drive0\": null}");
+  const Run waiting  = RunJSON::read("x.json", "{\"power\": \"button\", \"drive0\": null}");
+  CHECK(both.startsByItself());
+  CHECK(both.hasPowerButton());
+  CHECK(noButton.startsByItself());
+  CHECK_FALSE(noButton.hasPowerButton());
+  CHECK_FALSE(waiting.startsByItself());
+  CHECK(waiting.hasPowerButton());
+}
+
+TEST_CASE("RunJSON gives a run that does not say power an Alto that starts by itself and has a power button") {
+  const Run run = RunJSON::read("bare.json", BARE_RUN);
+  CHECK(run.startsByItself());
+  CHECK(run.hasPowerButton());
+}
+
+TEST_CASE("RunJSON refuses a power it does not know: an Alto that neither starts by itself nor has a button could never start") {
+  const std::vector<std::string> refused = { "\"off\"", "\"button+auto\"", "\"\"", "null", "true" };
+  for (const std::string& said : refused) {
+    CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"power\": " + said + ", \"drive0\": null}"),
+                         ("the run x.json says power " + said + ": it is \"auto+button\", \"auto\" or \"button\"").c_str(), std::invalid_argument);
+  }
+}
+
 TEST_CASE("RunJSON reads the color of the page around a run's Alto") {
   CHECK(RunJSON::read("st76.json", "{\"backgroundColor\": \"#24483e\", \"drive0\": null}").background().color() == "#24483e");
 }

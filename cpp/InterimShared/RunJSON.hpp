@@ -19,6 +19,7 @@ private:
   static const std::string UDP_CABLE;
   static const std::string HOST_ADDRESS;
   static const int         DEFAULT_HOST_ADDRESS;
+  static const std::string POWER;
   static const std::string PRINTER;
   static const std::string DOVER;
   static const std::string UTILITY_PORT;
@@ -34,6 +35,10 @@ private:
                             const std::string& standard);
 
   static int hostAddress(const std::string& owner, const FlatJSONObject& run);
+
+  static std::string power(const std::string& owner, const FlatJSONObject& run);
+
+  static bool isPower(const std::string& text);
 
   static bool flag(const std::string& owner, const FlatJSONObject& run, const std::string& key);
 

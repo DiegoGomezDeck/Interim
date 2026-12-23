@@ -107,7 +107,7 @@ static Run altoIIWithNoPacks() {
   const bool                     printsOnDover  = false;
   const bool                     hasLoudspeaker = false;
   const bool                     playsAudioDAC  = false;
-  return Run(none, none, none, none, none, "Alto II XM", "1K", AltoHardware::DEFAULT_HOST_ADDRESS, none, none, none, featured, printsOnDover, hasLoudspeaker, playsAudioDAC, none, noCommands, noTridents, Background::none());
+  return Run(none, none, none, none, none, "Alto II XM", "1K", AltoHardware::DEFAULT_HOST_ADDRESS, none, none, none, featured, printsOnDover, hasLoudspeaker, playsAudioDAC, none, noCommands, noTridents, Background::none(), Run::AUTO_AND_BUTTON);
 }
 
 static std::string halts() {

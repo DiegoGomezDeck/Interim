@@ -5,12 +5,15 @@
 #include "SharedConversions.hpp"
 
 
-const std::string Run::UDP_CABLE = "udp";
+const std::string Run::UDP_CABLE       = "udp";
+const std::string Run::AUTO_AND_BUTTON = "auto+button";
+const std::string Run::AUTO            = "auto";
+const std::string Run::BUTTON          = "button";
 
 Run::Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
          const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,
          const std::string& drive1, bool featured, bool printsOnDover, bool hasLoudspeaker, bool playsAudioDAC, const std::string& topic,
-         const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents, const Background& background) :
+         const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents, const Background& background, const std::string& power) :
   _file(file),
   _name(name),
   _description(description),
@@ -29,7 +32,8 @@ Run::Run(const std::string& file, const std::string& name, const std::string& de
   _topic(topic),
   _commands(commands),
   _tridents(tridents),
-  _background(background)
+  _background(background),
+  _power(power)
 {
 }
 
@@ -52,7 +56,8 @@ Run::Run(const Run& other) :
   _topic(other._topic),
   _commands(other._commands),
   _tridents(other._tridents),
-  _background(other._background)
+  _background(other._background),
+  _power(other._power)
 {
 }
 
@@ -93,11 +98,11 @@ int Run::hostAddress() const {
 }
 
 Run Run::onHostAddress(int hostAddress) const {
-  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topic, _commands, _tridents, _background);
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topic, _commands, _tridents, _background, _power);
 }
 
 Run Run::onBackground(const Background& background) const {
-  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topic, _commands, _tridents, background);
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topic, _commands, _tridents, background, _power);
 }
 
 const std::string& Run::ethernet() const {
@@ -125,7 +130,7 @@ bool Run::hasDrive1() const {
 }
 
 Run Run::withPacks(const std::string& drive0, const std::string& drive1) const {
-  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, drive0, drive1, _featured, _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topic, _commands, _tridents, _background);
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, drive0, drive1, _featured, _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topic, _commands, _tridents, _background, _power);
 }
 
 bool Run::featured() const {
@@ -154,6 +159,14 @@ const std::vector<RunCommand>& Run::commands() const {
 
 const Background& Run::background() const {
   return _background;
+}
+
+bool Run::startsByItself() const {
+  return _power != BUTTON;
+}
+
+bool Run::hasPowerButton() const {
+  return _power != AUTO;
 }
 
 bool Run::hasTridentBoard() const {
