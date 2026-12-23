@@ -17,6 +17,9 @@ Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const 
   _audioOutput(),
   _runner(runnerOf(room, threads)),
   _log(),
+  _deviceConditions(^(NSProcessInfoThermalState thermalState, bool lowPowerMode) {
+    RoomLog_iOS::device(thermalState, lowPowerMode);
+  }),
   _lock(_runner->lock(), this, &_log),
   _machines(machinesOf(promFolder, room, start, this, &_lock, &_log)),
   _focus(focusableMachines(), _audioOutput.sink()),

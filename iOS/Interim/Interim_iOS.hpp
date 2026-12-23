@@ -2,6 +2,7 @@
 #define Interim_iOS_hpp
 
 #include "AudioOutput_iOS.hpp"
+#include "DeviceConditions_iOS.hpp"
 #include "InputDevices_iOS.hpp"
 #include "InterimMachine_iOS.hpp"
 #include "Room.hpp"
@@ -35,6 +36,7 @@ private:
   AudioOutput_iOS                                        _audioOutput;
   const std::unique_ptr<RoomRunner_iOS>                  _runner;
   RoomLog_iOS                                            _log;
+  DeviceConditions_iOS                                   _deviceConditions;
   TimedRoomLock                                          _lock;
   const std::vector<std::unique_ptr<InterimMachine_iOS>> _machines;
   RoomFocus                                              _focus;
