@@ -45,7 +45,7 @@ TEST_CASE("RunJSON reads a run that does not say featured as not featured") {
   CHECK_FALSE(RunJSON::read("bare.json", BARE_RUN).featured());
 }
 
-TEST_CASE("RunJSON refuses a featured that is not true or false, as alto.html says what is wrong with a run") {
+TEST_CASE("RunJSON refuses a featured that is not true or false") {
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"featured\": \"yes\", \"drive0\": null}"),
                        "the run x.json says featured \"yes\": it is true or false", std::invalid_argument);
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"featured\": \"true\", \"drive0\": null}"),
@@ -60,7 +60,7 @@ TEST_CASE("RunJSON reads \"printer\": \"dover\" as a run whose Alto has an Orbit
   CHECK_FALSE(RunJSON::read("bare.json", "{\"printer\": null, \"drive0\": null}").printsOnDover());
 }
 
-TEST_CASE("RunJSON refuses a printer other than the Dover, as alto.html says what is wrong with a run") {
+TEST_CASE("RunJSON refuses a printer other than the Dover") {
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"printer\": \"sprint\", \"drive0\": null}"),
                        "the run x.json says printer \"sprint\": it is \"dover\" or null", std::invalid_argument);
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"printer\": true, \"drive0\": null}"),
@@ -182,17 +182,17 @@ TEST_CASE("RunJSON reads the Alto I a run names, which the host does not build y
   CHECK(RunJSON::read("music.json", "{\"system\": \"Alto I\", \"drive0\": \"disks/music.dsk\"}").systemName() == "Alto I");
 }
 
-TEST_CASE("RunJSON refuses a run that is not JSON, as alto.html does, saying why") {
+TEST_CASE("RunJSON refuses a run that is not JSON, saying why") {
   CHECK_THROWS_WITH_AS(RunJSON::read("broken.json", "{\"drive0\": "),
                        "the run broken.json is not JSON (expected a string, true, false, null or a list at character 12)", std::invalid_argument);
 }
 
-TEST_CASE("RunJSON refuses a run with no drive0, as alto.html does") {
+TEST_CASE("RunJSON refuses a run with no drive0") {
   CHECK_THROWS_WITH_AS(RunJSON::read("empty.json", "{\"name\": \"Empty\"}"),
                        "the run empty.json has no drive0: it names the pack of drive 0, or null", std::invalid_argument);
 }
 
-TEST_CASE("RunJSON refuses a system it does not know, null or empty, as alto.html does") {
+TEST_CASE("RunJSON refuses a system it does not know, null or empty") {
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"system\": \"Alto III\", \"drive0\": null}"),
                        "the run x.json says system \"Alto III\": it is \"Alto I\" or \"Alto II XM\"", std::invalid_argument);
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"system\": null, \"drive0\": null}"),
@@ -201,14 +201,14 @@ TEST_CASE("RunJSON refuses a system it does not know, null or empty, as alto.htm
                        "the run x.json says system \"\": it is \"Alto I\" or \"Alto II XM\"", std::invalid_argument);
 }
 
-TEST_CASE("RunJSON refuses a system or a control RAM that is a boolean, as alto.html does") {
+TEST_CASE("RunJSON refuses a system or a control RAM that is a boolean") {
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"system\": true, \"drive0\": null}"),
                        "the run x.json says system true: it is \"Alto I\" or \"Alto II XM\"", std::invalid_argument);
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"controlRAM\": false, \"drive0\": null}"),
                        "the run x.json says controlRAM false: it is \"1K\" or \"3K\"", std::invalid_argument);
 }
 
-TEST_CASE("RunJSON refuses a control RAM it does not know, as alto.html does") {
+TEST_CASE("RunJSON refuses a control RAM it does not know") {
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"controlRAM\": \"2K\", \"drive0\": null}"),
                        "the run x.json says controlRAM \"2K\": it is \"1K\" or \"3K\"", std::invalid_argument);
 }
@@ -233,14 +233,14 @@ TEST_CASE("RunJSON ignores the keys of a command it does not know") {
   CHECK(run.commands()[0].text() == "?");
 }
 
-TEST_CASE("RunJSON refuses commands that are not a list, as alto.html does") {
+TEST_CASE("RunJSON refuses commands that are not a list") {
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"drive0\": null, \"commands\": \"?\"}"),
                        "the run x.json says commands \"?\": it is a list of commands, each with a label and a text", std::invalid_argument);
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"drive0\": null, \"commands\": null}"),
                        "the run x.json says commands null: it is a list of commands, each with a label and a text", std::invalid_argument);
 }
 
-TEST_CASE("RunJSON refuses a command with no label or no text, or one that is not a string or is empty, as alto.html does") {
+TEST_CASE("RunJSON refuses a command with no label or no text, or one that is not a string or is empty") {
   const std::string refusal = "the run x.json has command 2 without a label or a text: a command has both, as strings";
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"drive0\": null, \"commands\": [{\"label\": \"Help\", \"text\": \"?\"}, {\"text\": \"?\"}]}"), refusal.c_str(), std::invalid_argument);
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"drive0\": null, \"commands\": [{\"label\": \"Help\", \"text\": \"?\"}, {\"label\": \"Help\"}]}"), refusal.c_str(), std::invalid_argument);

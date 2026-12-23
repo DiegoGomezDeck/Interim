@@ -62,7 +62,7 @@ TEST_CASE("RunCatalogue leaves out the web launcher's index.json, the files that
   CHECK(catalogue.problems().empty());
 }
 
-TEST_CASE("RunCatalogue leaves out a run it cannot read and tells why, as alto.html refuses it") {
+TEST_CASE("RunCatalogue leaves out a run it cannot read and tells why") {
   RunFolderFake folder;
   folder.add("broken.json", "{\"name\": ");
   folder.add("empty.json", "{\"name\": \"Empty\"}");
