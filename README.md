@@ -125,6 +125,9 @@ the keyset work. Help in the Lobby shows it, and so does the last part of the pa
 - Demos to look at: `globe` is the Earth turning, `alto-clock` a clock with hands, `dancing-cube` a cube of lines, and `kaleidoscope`, `kinetic`, `petal` and
   `polygons` draw figures without end. `calculator` is a pocket calculator of 1975 whose keys you press with the mouse.
 - Bravo and Draw have each one a run too, `bravo` and `draw`, with a help to learn them.
+- More programs with a run each: `markup` paints, with what was almost certainly the first pop-up menu; `sil` draws circuits and `icarus` chips, and their
+  help makes an adder and a transistor step by step; `neptune` copies and deletes files.
+- The tests of Xerox: `dmt` tests the memory, `madtest` the microcode and the arithmetic, and `crttest` shows the grids that adjusted the screen.
 - More games and graphics: the runs `games`, `gamesb`, `clark-games` and `netboot-games` start each one with a command.
   Pinball, in `pinball`, `games`, `gamesb`, `netboot-games` and `alto-boots`, sounds through the loudspeaker plugged into the Alto of the run.
 
