@@ -114,7 +114,6 @@ of a run file, so it needs no other file. All of them run at once; a click or a 
 
 | Room | Altos | Cable |
 |---|---|---|
-| `music-xmsmall` | The Smalltalk-72 Music System on an Alto I, Smalltalk-76 on an Alto II XM | no |
 | `smalltalks` | Smalltalk-72, Smalltalk-76 and Smalltalk-80 | no |
 | `two-stations` | One Alto fetches a file from another with Ftp | yes |
 | `time-server` | An Alto learns the time and its network number from the Mesa Gateway | yes |

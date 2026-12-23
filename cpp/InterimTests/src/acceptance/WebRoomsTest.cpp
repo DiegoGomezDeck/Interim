@@ -14,15 +14,15 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-TEST_CASE("The web's first room puts the Smalltalk-72 Music System on an Alto I and Smalltalk-76 on an Alto II XM side by side") {
-  const Room room = WebRooms::room("music-xmsmall.json");
-  REQUIRE(room.size() == 2);
-  CHECK(room.machine(0).label() == "Alto I: Smalltalk-72 Music System");
-  CHECK(room.machine(0).run().drive0() == "contralto2/Disks/music.dsk");
-  CHECK(room.machine(0).run().systemName() == "Alto I");
-  CHECK(room.machine(1).label() == "Alto II XM: Smalltalk-76");
-  CHECK(room.machine(1).run().drive0() == "contralto2/Disks/xmsmall.dsk");
-  CHECK(room.machine(1).run().systemName() == "Alto II XM");
+TEST_CASE("The web's rooms connect their Altos with the room's cable, but for the three Smalltalks side by side") {
+  std::vector<std::string> withNoCable;
+  for (const std::string& file : RunFolderFiles(CommittedRuns::roomFolder()).fileNames()) {
+    const std::vector<RoomLane> lanes = WebRooms::room(file).lanes();
+    if (lanes.size() != 1 || !lanes[0].isOnTheRoomCable()) {
+      withNoCable.push_back(file);
+    }
+  }
+  CHECK(withNoCable == std::vector<std::string>{ "smalltalks.json" });
 }
 
 TEST_CASE("The web's Smalltalk room puts Smalltalk-72 on an Alto I, Smalltalk-76 on an Alto II XM and Smalltalk-80 on an Alto II XM with the 3K control RAM side by side") {

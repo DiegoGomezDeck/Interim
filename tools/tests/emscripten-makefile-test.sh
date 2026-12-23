@@ -68,12 +68,12 @@ assertEquals "cp ../resources/runs/xmsmall.json ${BUILD}/app/runs/xmsmall.json" 
    "app copies the run files of resources/runs/, as the page's runs/"
 assertEquals "../tools/list-runs.sh ../resources/runs > ${BUILD}/app/runs/index.json" "$(grep -e 'list-runs.sh .*runs/index.json' "${FAKES}/plan")" \
    "app lists the run files in runs/index.json, for the launcher, with tools/list-runs.sh"
-assertEquals "cp ../resources/rooms/music-xmsmall.json ${BUILD}/app/rooms/music-xmsmall.json" "$(grep -e '^cp .*rooms/music-xmsmall.json' "${FAKES}/plan")" \
+assertEquals "cp ../resources/rooms/two-stations.json ${BUILD}/app/rooms/two-stations.json" "$(grep -e '^cp .*rooms/two-stations.json' "${FAKES}/plan")" \
    "app copies the room files of resources/rooms/, as the page's rooms/"
 assertEquals "../tools/list-runs.sh ../resources/rooms > ${BUILD}/app/rooms/index.json" "$(grep -e 'list-runs.sh .*rooms/index.json' "${FAKES}/plan")" \
    "app lists the room files in rooms/index.json, for the launcher, with tools/list-runs.sh, which lists the .json files of a folder"
 
-assertEquals "cp ../resources/help/rooms/music-xmsmall.html ${BUILD}/app/help/rooms/music-xmsmall.html" "$(grep -e '^cp .*help/rooms/music-xmsmall.html' "${FAKES}/plan")" \
+assertEquals "cp ../resources/help/rooms/two-stations.html ${BUILD}/app/help/rooms/two-stations.html" "$(grep -e '^cp .*help/rooms/two-stations.html' "${FAKES}/plan")" \
    "app copies the help texts of resources/help/, as the page's help/"
 
 makeRunAndRoomLists() {

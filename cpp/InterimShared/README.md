@@ -46,12 +46,11 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   host may run on its own thread or Web Worker, with its own pacer, and the machines on the cable one lane, where the
   first of them is, that take turns on one thread, the lane that `RoomLane::isOnTheRoomCable`.
   The rooms are in `resources/rooms/`, beside the runs. The first,
-  `music-xmsmall.json`, puts the Smalltalk-72 Music System on an Alto I beside Smalltalk-76 on an Alto II XM; the
-  second, `smalltalks.json`, puts Smalltalk-72's Animation System on an Alto I, Smalltalk-76 on an Alto II XM and
-  Smalltalk-80 on an Alto II XM with the 3K control RAM side by side; the third, `two-stations.json`, puts two Alto IIs
+  `smalltalks.json`, the only one with no cable, puts Smalltalk-72's Animation System on an Alto I, Smalltalk-76 on an
+  Alto II XM and Smalltalk-80 on an Alto II XM with the 3K control RAM side by side; the second, `two-stations.json`, puts two Alto IIs
   on the diagnostics disk (the run `diag`) on the room's cable as stations 101 and 102, for FTP between them; the
-  fourth, `time-server.json`, puts the Mesa Alto Gateway (the run `gateway`) and an Alto II on the diagnostics disk on
-  the cable as hosts 1 and 101, for `SetTime` to learn the date and the net from the Gateway; the fifth,
+  third, `time-server.json`, puts the Mesa Alto Gateway (the run `gateway`) and an Alto II on the diagnostics disk on
+  the cable as hosts 1 and 101, for `SetTime` to learn the date and the net from the Gateway; the fourth,
   `network-names.json`, puts the Gateway and two Alto IIs on the diagnostics disk on the cable as hosts 1, 101 and 102,
   for `Ftp` to reach 102 by its name, Adele, which the Gateway looks up in its `Pup-Network.directory`;
   `network-netexec.json` puts the Gateway and an Alto II on the diagnostics disk on the cable as hosts 1 and 101, for
