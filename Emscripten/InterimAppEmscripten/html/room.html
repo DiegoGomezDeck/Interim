@@ -25,6 +25,8 @@
       #roomPanel { position: absolute; z-index: 4; top: 0; right: 0; bottom: 0; }
       #roomPanel[hidden] { display: none; }
       #roomSnapshot { border-bottom: 1px solid var(--border); background: var(--surface-high); }
+      #roomMouse { border-top: 1px solid var(--border); }
+      #roomMouse .finger { display: none; }
       #roomDesk .mouseButtons { margin: 0 8px 8px; }
       #roomScreens { position: relative; flex: 1; min-width: 0; min-height: 0; outline: none; touch-action: none; }
       #roomScreens canvas { position: absolute; display: block; image-rendering: pixelated; cursor: none; background: #fff; box-shadow: 0 0 0 1px var(--thumbnail-border); }
@@ -117,6 +119,10 @@
         .altoCard .close { top: 0; right: 0; width: 44px; min-height: 44px; }
         .altoCard h2 { margin-right: 36px; }
       }
+      @media (pointer: coarse) {
+        #roomMouse .pointer { display: none; }
+        #roomMouse .finger { display: block; }
+      }
       @media (max-width: 700px) {
         .masthead .brand { display: none; }
       }
@@ -169,6 +175,23 @@
             <p id="roomSnapshotHelp"></p>
           </div>
           <div id="roomGuide" class="helpPanelPart helpText"></div>
+          <div id="roomMouse" class="helpPanelPart helpText">
+            <div class="pointer">
+              <p>Click the screen to capture the mouse; Esc releases it.</p>
+              <ul>
+                <li>Left button: RED</li>
+                <li>Middle button or Option+click (Alt+click): YELLOW</li>
+                <li>Right button or two-finger click: BLUE</li>
+              </ul>
+            </div>
+            <div class="finger">
+              <p>Drag a finger on the screen, anywhere, to move the cursor, as on a trackpad.</p>
+              <ul>
+                <li>Tap: RED</li>
+                <li>Buttons RED, YELLOW and BLUE: hold one while another finger drags, to select or to choose in a menu</li>
+              </ul>
+            </div>
+          </div>
         </details>
       </aside>
     </div>
@@ -193,7 +216,7 @@
       var LOCAL_PACKS   = "from-your-computer/";
       var OPENED        = "opened/";
       var CARD_MARGINS  = 8;
-      var NO_ROOM_TEXT  = "No room: choose one in Runs….";
+      var NO_ROOM_TEXT  = "No room: choose one in Runs…, or open one from your computer in Info.";
       var WORKER_SCRIPT = "room-worker.js";
       var SNAPSHOTS     = "snapshots.json";
       var NONE_SAVED    = [];
@@ -451,17 +474,15 @@
         document.getElementById("roomScreens").focus({ preventScroll: true });
       }
 
-      function start(url, text, fetched) {
+      function showTheAltos(url, text) {
         createScreens(labels.length);
         document.getElementById("roomOverview").hidden = labels.length < 2;
         var screens = document.getElementById("roomScreens");
         var failure = Module.startRoom(url, text);
         if (failure !== "") {
-          showStatus("Not started: " + failure);
-          return;
+          return Promise.reject(new Error(failure));
         }
         resizeTheRoom();
-        startTheWorkers(fetched);
         listenToTheTaps(screens);
         listenToThePinches(screens);
         listenToTheInput(screens);
@@ -470,6 +491,7 @@
           giveTheAltoTheKeyboard();
         }
         new ResizeObserver(resizeTheRoom).observe(screens);
+        return Promise.resolve();
       }
 
       function startTheWorkers(fetched) {
@@ -811,13 +833,13 @@
 
       function startFromSnapshot(url, text, bytes) {
         showStatus("Fetching the PROMs ...");
-        return fetchPROMsOf(machineRuns).then(function(proms) {
-          start(url, text, { proms: proms, packs: [], snapshot: bytes });
+        return showTheAltos(url, text).then(function() { return fetchPROMsOf(machineRuns); }).then(function(proms) {
+          startTheWorkers({ proms: proms, packs: [], snapshot: bytes });
         });
       }
 
       function startFromScratch(url, text) {
-        return fetchTheFilesOf(Array.from(machineRuns.keys())).then(function(fetched) { start(url, text, fetched); });
+        return showTheAltos(url, text).then(function() { return fetchTheFilesOf(Array.from(machineRuns.keys())); }).then(startTheWorkers);
       }
 
       function openFromTheComputer(input) {
@@ -928,6 +950,7 @@
       window.interimHalts        = [];
       window.interimSoundSamples = {};
 
+      showThePanel(ROOM_BESIDE_THE_PANEL.matches);
       if (PARAMETERS.get("room")) {
         loadTheRoom(PARAMETERS.get("room"), fetchText(PARAMETERS.get("room"), "room"));
       }
@@ -936,6 +959,7 @@
       }
       else {
         showStatus(NO_ROOM_TEXT);
+        showThePanel(true);
       }
 
       document.getElementById("roomOverview").addEventListener("click", showTheOverview);
@@ -943,7 +967,6 @@
       document.getElementById("roomFile").addEventListener("change", function(event) { openFromTheComputer(event.target); });
       document.getElementById("roomPanelToggle").addEventListener("click", toggleThePanel);
       ROOM_BESIDE_THE_PANEL.addEventListener("change", function(event) { showThePanel(event.matches); });
-      showThePanel(ROOM_BESIDE_THE_PANEL.matches);
 
       var Module = {
         onRuntimeInitialized: function() {

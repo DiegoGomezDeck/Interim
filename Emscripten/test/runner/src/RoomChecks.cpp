@@ -145,6 +145,33 @@ const std::string RoomChecks::ONE_ALTO                           = R"js(() => ({
   overview: document.getElementById('roomOverview').checkVisibility(),
   keyboard: document.activeElement.id
 }))js";
+const std::string RoomChecks::ALTOS_BEFORE_THEY_START             = R"js(() => {
+  const screen = document.getElementById('altoScreen0');
+  const box    = screen.getBoundingClientRect();
+  return {
+    status:  document.getElementById('roomStatus').textContent,
+    splash:  screen.classList.contains('splash'),
+    inView:  box.width > 0 && box.top >= 0 && box.bottom <= window.innerHeight,
+    enabled: document.querySelectorAll('#altoCard0 button:not(.close):not([disabled])').length
+  };
+})js";
+const std::string RoomChecks::SAY_THE_PACK_FILES                 = R"js(
+HANDLERS.packFiles = function() {
+  var filesIn = function(folder) {
+    return Module.FS.readdir(folder).filter(function(name) { return !['.', '..', 'dev', 'proc', 'proms'].includes(name); }).flatMap(function(name) {
+      return Module.FS.isDir(Module.FS.stat(folder + name).mode) ? filesIn(folder + name + '/') : [folder + name];
+    });
+  };
+  postMessage({ kind: 'packFiles', files: filesIn('/') });
+};)js";
+const std::string RoomChecks::ASK_THE_PACK_FILES                 = R"js(() => new Promise(resolve => {
+  WORKER_MESSAGES.packFiles = message => resolve(message.files);
+  workers[0].postMessage({ kind: 'packFiles' });
+}))js";
+const std::string RoomChecks::MOUSE_HELP                         = R"js(() => {
+  document.getElementById('roomPanel').hidden = false;
+  return Array.from(document.querySelectorAll('#roomMouse p, #roomMouse li')).filter(line => line.checkVisibility()).map(line => line.textContent);
+})js";
 const std::string RoomChecks::BACKGROUND_PATH                    = "restricted/backgrounds/parc.png";
 const std::string RoomChecks::SHOWN_BACKGROUND                   = R"js(() => {
   const style  = getComputedStyle(document.getElementById('roomBackground'));
@@ -193,6 +220,9 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageRefusesTheUDPCable(report); });
   checks.add([this](Report& report) { testRoomPageShowsTheScreensAtWholePixelsWhenThereIsRoomForLessThanATenthAboveThem(report); });
   checks.add([this](Report& report) { testRoomPageTakesAClickBeforeTheRuntimeIsReady(report); });
+  checks.add([this](Report& report) { testRoomPageShowsItsAltosWhileItFetchesTheirPROMs(report); });
+  checks.add([this](Report& report) { testRoomPageForgetsThePackFilesOnceItsAltosHoldThem(report); });
+  checks.add([this](Report& report) { testRoomPageSaysHowTheMouseWorks(report); });
   checks.add([this](Report& report) { testRoomPageSaysWhichScriptMakesThePackItCannotFetch(report); });
   checks.add([this](Report& report) { testRoomPageSaysWhatIsWrongWithTheRoom(report); });
   checks.add([this](Report& report) { testRoomPageShowsTheBackgroundOfTheRoom(report); });
@@ -443,6 +473,45 @@ void RoomChecks::testRoomPageFetchesTheTridentPacksThatAreNotBlank(Report& repor
   room.checkNoPageErrors(report);
 }
 
+void RoomChecks::testRoomPageShowsItsAltosWhileItFetchesTheirPROMs(Report& report) const {
+  const Room room(_tests, Room::XMSMALL_RUN, { { "**/ROM/AltoII/*", Route::neverAnswered() } });
+  room.page().waitedForFunction("() => document.getElementById('altoScreen0') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON shown = room.page().evaluate(ALTOS_BEFORE_THEY_START);
+  report.check("room: while the page fetches the PROMs of its Altos it shows their screens, with the Interim splash, and their cards, with no button that needs an Alto running",
+               shown.stringify() == R"json({"status":"Fetching the PROMs and the packs ...","splash":true,"inView":true,"enabled":0})json", shown.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageForgetsThePackFilesOnceItsAltosHoldThem(Report& report) const {
+  if (!_resources.bootXMSMALL()) {
+    report.log("SKIP room: forgets the pack files once its Altos hold them (no PROMs or xmsmall.dsk in " + _resources.folder() + "/restricted/contralto2)");
+    return;
+  }
+  const std::string worker  = TestSite::readFile(_tests.build().app("room-worker.js")) + SAY_THE_PACK_FILES;
+  const JSON        trident = JSON::parse(R"json({"machines":[{"label":"One","drive0":"contralto2/Disks/xmsmall.dsk","trident1":"disks/trident/test.dsk80"},{"label":"Two","hostAddress":"102","drive0":"contralto2/Disks/xmsmall.dsk"}]})json");
+  const Room        room(_tests, "?room=rooms/trident.json", { { "**/rooms/trident.json", App::servedRun(trident) }, { "**/room-worker.js", Route::fulfill(200, "text/javascript", worker) }, { "**/restricted/disks/trident/test.dsk80.gz", App::servedT80Image() } });
+  room.statusOnceSettled();
+  const JSON files = room.page().evaluate(ASK_THE_PACK_FILES);
+  report.check("room: once the Altos of a Worker hold their packs, Diablo and Trident, their files leave its memory", files.stringify() == "[]", files.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageSaysHowTheMouseWorks(Report& report) const {
+  const Room desktop(_tests, "");
+  const JSON pointer = desktop.page().evaluate(MOUSE_HELP);
+  report.check("room: the help says how the mouse of the computer is the Alto's: what captures and releases it, and which button is RED, YELLOW and BLUE",
+               pointer.stringify() == R"json(["Click the screen to capture the mouse; Esc releases it.","Left button: RED","Middle button or Option+click (Alt+click): YELLOW","Right button or two-finger click: BLUE"])json", pointer.stringify());
+  const Room phone(_tests, "", {}, {}, Device::IPHONE_15_PORTRAIT);
+  const JSON opening = phone.page().evaluate("() => ({ status: document.getElementById('roomStatus').textContent, panel: document.getElementById('roomOpen').checkVisibility() })");
+  const JSON finger = phone.page().evaluate(MOUSE_HELP);
+  report.check("room: on a touch screen the help says how a finger is the mouse, and nothing of a mouse to capture",
+               finger.stringify() == R"json(["Drag a finger on the screen, anywhere, to move the cursor, as on a trackpad.","Tap: RED","Buttons RED, YELLOW and BLUE: hold one while another finger drags, to select or to choose in a menu"])json", finger.stringify());
+  const auto fetched = phone.page().requests();
+  report.check("room: the page with no room or run says to choose one in Runs… or to open one from the computer in Info, which is open also on a phone, and fetches no PROM nor pack",
+               opening.stringify() == R"json({"status":"No room: choose one in Runs…, or open one from your computer in Info.","panel":true})json" && std::none_of(fetched.begin(), fetched.end(), [](const std::string& request) { return request.find("restricted/") != std::string::npos; }), opening.stringify());
+  phone.checkNoPageErrors(report);
+}
+
 void RoomChecks::testRoomPageSaysWhichScriptMakesThePackItCannotFetch(Report& report) const {
   if (!_resources.bootXMSMALL()) {
     report.log("SKIP room: says which script makes the pack it cannot fetch (no PROMs or xmsmall.dsk in " + _resources.folder() + "/restricted/contralto2)");
@@ -529,7 +598,7 @@ void RoomChecks::testRoomPageSaysWhatIsWrongWithTheRoom(Report& report) const {
   report.check("room: the page says what RunJSON refuses in a run file, in its words", refused == JSON("Not started: the run runs/nowhere.json says controlRAM \"2K\": it is \"1K\" or \"3K\""), refused.stringify());
   const Room none(_tests, "");
   const JSON noRoom = none.statusOnceSettled();
-  report.check("room: the page with no room says so", noRoom == JSON("No room: choose one in Runs…."), noRoom.stringify());
+  report.check("room: the page with no room says so", noRoom == JSON("No room: choose one in Runs…, or open one from your computer in Info."), noRoom.stringify());
   std::vector<std::string> errors = room.page().errors();
   for (const Room* other : { &unreadable, &run, &none }) {
     const std::vector<std::string> more = other->page().errors();

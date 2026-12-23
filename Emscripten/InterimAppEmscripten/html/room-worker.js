@@ -21,6 +21,7 @@ function start(message) {
   message.proms.forEach(function(prom) { writeFile(message.promFolder + "/" + prom.name, prom.buffer); });
   message.packs.forEach(function(pack) { writeFile(pack.path, pack.buffer); });
   var failure = startLane(message);
+  message.packs.forEach(function(pack) { Module.FS.unlink(pack.path); });
   postMessage(failure === "" ? { kind: "started" } : { kind: "failure", text: failure });
 }
 
