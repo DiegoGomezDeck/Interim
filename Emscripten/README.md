@@ -432,7 +432,8 @@ show it.
 station 102, on the cable: `Empress` sends it a memo, and its Dover's 2 sheets show in the card of station 102.
 `network-names.json` puts the Gateway and two Alto IIs on the diagnostics disk, stations 101 and 102, on the cable: with
 the Gateway in operation and `Ftp` on both, `Adele` and RETURN at 101's FTP User opens the connection that `102#` opens,
-as the Gateway looks the name up in the `Pup-Network.directory` of its pack.
+as the Gateway looks the name up in the `Pup-Network.directory` of its pack. The card of each Alto
+says what to do there, and its commands type the steps.
 `network-mail.json` puts the Gateway, the IFS file server Ivy (the run `ivy`), host 3, and two Alto IIs on the
 non-programmers' disk, Alan's and Adele's, on the cable: Alan writes to Adele with Laurel, Ivy keeps the message and
 Adele reads it. Laurel 6 speaks to Ivy's own mail server (MTP), not to Grapevine, because the Gateway's directory gives

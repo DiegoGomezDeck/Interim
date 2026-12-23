@@ -126,6 +126,15 @@ TEST_CASE("The web's two-stations room labels each station with its host address
   CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "Ftp\r" });
 }
 
+TEST_CASE("The web's network-names room gives Alan the steps of its demo as commands, in their order, and Adele Ftp, and says in the help of each what to do there (rooms/network-names.json)") {
+  const Room room = WebRooms::room("network-names.json");
+  REQUIRE(room.size() == 3);
+  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "Delete DIAG.CM\r", "Ftp\r", "Adele\r", "Retrieve DIAG.CM\r" });
+  CHECK(typedBy(room.machine(2)) == std::vector<std::string>{ "Ftp\r" });
+  CHECK(room.machine(1).run().help().find("`Adele`") != std::string::npos);
+  CHECK(room.machine(2).run().help().find("`Ftp`") != std::string::npos);
+}
+
 TEST_CASE("The web's network-mail room gives each Alto the steps of its mail demo as commands, in their order: the Gateway its installation and its start, Ivy a date near 1984 and IFS, and Alan and Adele their Login and Laurel (rooms/network-mail.json)") {
   const Room room = WebRooms::room("network-mail.json");
   REQUIRE(room.size() == 4);

@@ -23,7 +23,13 @@
       "label": "Alto II XM, station 101: Alan",
       "name": "Diagnostics (diag)",
       "description": "Alto diagnostics disk",
-      "help": "Type `Bravo` to start Bravo. Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE. In the text RED selects a character, YELLOW a word, and BLUE extends the selection. Bravo's commands are one typed letter: `i` (Insert) types before the selection until ESC, `d` (Delete) deletes it, `p` (Put) saves the document and `g` (Get) opens one, each on the file name typed then ESC, and `q` (Quit) then Return goes back to the Executive. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "help": "Alan brings a file from Adele, calling Adele by name. Type `Delete DIAG.CM`, so that only Adele has the file, and `Ftp`, which shows a `*` in its FTP User window. Once the Gateway is in operation and Adele runs `Ftp` too, type `Adele` and Return: the Gateway says that Adele is station 102, and the FTP Server there greets. Then `Retrieve DIAG.CM` and Return, and Return again to keep the name: 2659 bytes come over the cable. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Delete Alan's copy", "text": "Delete DIAG.CM"},
+        {"label": "Start FTP", "text": "Ftp"},
+        {"label": "Call Adele by name", "text": "Adele"},
+        {"label": "Bring the file", "text": "Retrieve DIAG.CM"}
+      ],
       "screenshot": "screenshots/diag.png",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/diag.dsk",
@@ -34,7 +40,10 @@
       "label": "Alto II XM, station 102: Adele",
       "name": "Diagnostics (diag)",
       "description": "Alto diagnostics disk",
-      "help": "Type `Bravo` to start Bravo. Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE. In the text RED selects a character, YELLOW a word, and BLUE extends the selection. Bravo's commands are one typed letter: `i` (Insert) types before the selection until ESC, `d` (Delete) deletes it, `p` (Put) saves the document and `g` (Get) opens one, each on the file name typed then ESC, and `q` (Quit) then Return goes back to the Executive. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "help": "Adele sends the file. Type `Ftp` and Return, and leave it running: there is nothing else to type here. Its FTP Server window waits for Alan, says `Connection Open with` Alan's number when the call comes, and then the file it sends. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start FTP and wait for Alan", "text": "Ftp"}
+      ],
       "screenshot": "screenshots/diag.png",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/diag.dsk",
