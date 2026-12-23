@@ -1,5 +1,6 @@
 #include "ComputerChecks.hpp"
 
+#include "PNGSize.hpp"
 #include "PackText.hpp"
 #include "Route.hpp"
 #include "TemporaryFolder.hpp"
@@ -25,7 +26,6 @@ const std::string              ComputerChecks::RECORD_THE_BANNER_WHEN_A_SCREENSH
     return toBlob.apply(this, callbackAndType);
   };
 })js";
-const std::string              ComputerChecks::PNG_SIGNATURE = std::string("\x89PNG\r\n\x1A\n", 8);
 const std::string              ComputerChecks::BACKGROUND_PATH  = "restricted/backgrounds/parc.png";
 const std::string              ComputerChecks::PAGE_IMAGE       = R"js(() => {
   const style  = getComputedStyle(document.getElementById('altoBackground'));
@@ -106,22 +106,11 @@ Page::Download ComputerChecks::downloadedPack(const App& app, int unit) {
   return app.page().download("#altoDownload" + std::to_string(unit));
 }
 
-std::string ComputerChecks::pngSize(const std::string& bytes) {
-  const auto bigEnd32 = [&bytes](size_t at) {
-    unsigned long value = 0;
-    for (size_t index = at; index < at + 4; index++) {
-      value = value * 256 + static_cast<unsigned char>(bytes[index]);
-    }
-    return std::to_string(value);
-  };
-  return bytes.size() >= 24 && bytes.compare(0, 8, PNG_SIGNATURE) == 0 && bytes.compare(12, 4, "IHDR") == 0 ? bigEnd32(16) + "x" + bigEnd32(20) : "";
-}
-
 ComputerChecks::Screenshot ComputerChecks::downloadedScreenshot(const App& app) {
   app.page().evaluate("() => document.exitPointerLock()");
   app.page().waitedForFunction("() => !document.getElementById('altoScreenshot').disabled", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const Page::Download download = app.page().download("#altoScreenshot");
-  return Screenshot{ download.name, pngSize(download.bytes), download.bytes };
+  return Screenshot{ download.name, PNGSize::of(download.bytes), download.bytes };
 }
 
 void ComputerChecks::testAppSaysWhatIsWrongWithARunFromTheUsersComputer(Report& report) const {

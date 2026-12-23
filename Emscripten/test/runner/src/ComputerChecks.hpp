@@ -26,7 +26,6 @@ private:
   static const std::string              URL_PARAMETERS;
   static const std::string              DOWNLOAD_BUTTONS;
   static const std::string              RECORD_THE_BANNER_WHEN_A_SCREENSHOT_IS_TAKEN;
-  static const std::string              PNG_SIGNATURE;
   static const std::string              BACKGROUND_PATH;
   static const std::string              PAGE_IMAGE;
   static const std::string              PANEL_BORDERS;
@@ -73,8 +72,6 @@ private:
   static Page::Download downloadedPack(const App& app, int unit);
 
   static Screenshot downloadedScreenshot(const App& app);
-
-  static std::string pngSize(const std::string& bytes);
 
 public:
   explicit ComputerChecks(const BrowserTests& tests);
