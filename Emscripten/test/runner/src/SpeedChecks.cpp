@@ -8,22 +8,15 @@
 #include <cmath>
 
 
-const std::vector<int> SpeedChecks::DISPLAY_REFRESH_RATES  = { 30, 60, 144, 240 };
-const std::string      SpeedChecks::REFRESH_AT             = R"js((hertz) => {
-  const refreshMillis = 1000 / hertz;
-  window.requestAnimationFrame = callback => {
-    const nowMillis = performance.now();
-    setTimeout(() => callback(performance.now()), (Math.floor(nowMillis / refreshMillis) + 1) * refreshMillis - nowMillis);
+const std::string SpeedChecks::SLOW_SPEED             = R"js(() => {
+  const colors = belowRealTime => {
+    Module.onAltoSpeed(0, '4.0 Mcycles/s · 0.68× real time · 8.3 ms/frame', belowRealTime);
+    return getComputedStyle(document.querySelector('#altoCard0 .speed')).color;
   };
+  return { slow: colors(true), atRealTime: colors(false) };
 })js";
-const std::string      SpeedChecks::CYCLES_PER_SECOND      = R"js(async millis => {
-  const startCycles = Module.altoCycles();
-  const startMillis = performance.now();
-  await new Promise(resolve => setTimeout(resolve, millis));
-  return (Module.altoCycles() - startCycles) * 1000 / (performance.now() - startMillis);
-})js";
-const std::string      SpeedChecks::SMALLTALKS_ROOM        = "?room=rooms/smalltalks.json";
-const double           SpeedChecks::REAL_CYCLES_PER_SECOND = 29.4e6 / 5;
+const std::string SpeedChecks::SMALLTALKS_ROOM        = "?room=rooms/smalltalks.json";
+const double      SpeedChecks::REAL_CYCLES_PER_SECOND = 29.4e6 / 5;
 
 SpeedChecks::SpeedChecks(const BrowserTests& tests) :
   _tests(tests),
@@ -37,9 +30,6 @@ SpeedChecks::RealTimeRatios SpeedChecks::realTimeRatiosOf(bool debug) {
 }
 
 void SpeedChecks::addTo(CheckList& checks) const {
-  for (const int hertz : DISPLAY_REFRESH_RATES) {
-    checks.add([this, hertz](Report& report) { testAppRunsAtRealTime(report, hertz); });
-  }
   checks.add([this](Report& report) { testAppShowsItsSpeedInRedBelowRealTime(report); });
   checks.add([this](Report& report) { testRoomPageRunsARunAtRealTime(report); });
   checks.add([this](Report& report) { testRoomPageRunsEveryAltoAtRealTime(report); });
@@ -50,33 +40,14 @@ std::string SpeedChecks::ratiosRange() const {
   return JSON(_ratios.lowest).stringify() + ".." + JSON(_ratios.highest).stringify();
 }
 
-void SpeedChecks::testAppRunsAtRealTime(Report& report, int hertz) const {
-  if (App::skipsWithoutXMSMALL(report, _resources, "runs xmsmall.dsk " + _ratios.pace + " on a " + std::to_string(hertz) + " Hz display")) {
-    return;
-  }
-  const App    app(_tests, App::XMSMALL_RUN, {}, App::recordingCompiledFunctions(hertz == BROWSER_REFRESH_RATE ? App::InitScripts() : App::InitScripts({ { REFRESH_AT, JSON(hertz) } })));
-  app.page().waitForTimeout(REAL_TIME_WARM_UP_MILLIS);
-  const double ratio = app.page().evaluate(CYCLES_PER_SECOND, JSON(REAL_TIME_MEASURE_MILLIS)).asNumber() / REAL_CYCLES_PER_SECOND;
-  const JSON   halt  = app.halt();
-  JSON         got   = JSON::object({ { "ratio", std::round(ratio * 1000) / 1000 } });
-  if (!halt.isNull()) {
-    got.set("halt", halt);
-  }
-  report.check("app: runs xmsmall.dsk " + _ratios.pace + " on a " + std::to_string(hertz) + " Hz display, " + ratiosRange() + "× an Alto's 5.88 M cycles/s, with no halt",
-               ratio >= _ratios.lowest && ratio <= _ratios.highest && halt.isNull(), got.stringify());
-  app.checkNoPageErrors(report);
-}
-
 void SpeedChecks::testAppShowsItsSpeedInRedBelowRealTime(Report& report) const {
   if (App::skipsWithoutXMSMALL(report, _resources, "shows its speed in red below real time")) {
     return;
   }
-  const App app(_tests, App::XMSMALL_RUN, {}, App::recordingCompiledFunctions({ { REFRESH_AT, JSON(SLOW_DISPLAY_HERTZ) } }));
-  app.page().waitedForFunction("pattern => new RegExp(pattern).test(document.getElementById('altoSpeed').textContent)", App::SPEED_TEXT, SLOW_SPEED_TIMEOUT_MILLIS);
-  const JSON shown = app.shownSpeed();
-  report.check("app: shows its speed in red when it runs below real time, as on a " + std::to_string(SLOW_DISPLAY_HERTZ) + " Hz display, where a frame runs at most 50 ms of cycles",
-               !shown["ratio"].isNull() && shown["ratio"].asNumber() < 1 && shown["colour"] == JSON(App::LIGHT_RED), shown.stringify());
-  app.saveThePage(_tests.build().output("speed-red.png"));
+  const App app(_tests);
+  app.statusOnceSettled();
+  const JSON shown = app.page().evaluate(SLOW_SPEED);
+  report.check("app: shows in red the speed that its Worker says is below real time, and not the others", shown["slow"] == JSON(App::LIGHT_RED) && shown["atRealTime"] != JSON(App::LIGHT_RED), shown.stringify());
   app.checkNoPageErrors(report);
 }
 
@@ -102,7 +73,7 @@ void SpeedChecks::testRoomPageRunsARunAtRealTime(Report& report) const {
   const Room room(_tests, Room::XMSMALL_RUN);
   room.statusOnceSettled();
   const std::vector<double> speeds = speedsOf(room);
-  report.check("room: the Alto of a run, in its Worker, runs xmsmall.dsk " + _ratios.pace + ", " + ratiosRange() + "× an Alto's 5.88 M cycles/s, as in alto.html",
+  report.check("room: the Alto of a run, in its Worker, runs xmsmall.dsk " + _ratios.pace + ", " + ratiosRange() + "× an Alto's 5.88 M cycles/s",
                speeds.size() == 1 && speeds[0] >= _ratios.lowest && speeds[0] <= _ratios.highest, JSON::array(std::vector<JSON>(speeds.begin(), speeds.end())).stringify());
   room.checkNoPageErrors(report);
 }

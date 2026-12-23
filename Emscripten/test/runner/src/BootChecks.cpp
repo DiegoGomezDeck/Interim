@@ -6,57 +6,8 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
-#include <regex>
-#include <set>
 
 
-const std::string BootChecks::RECORD_ACTIVITY_PANEL = R"js((sampleMillis) => {
-  window.interimActivity = { samples: 0, emulator: 0, tasks: {}, pcs: [], pcMoving: false, lights: {}, places: {}, states: [], dac: [], widths: {} };
-  const text = id => { const element = document.getElementById(id); return element === null ? null : element.textContent; };
-  const lit = id => { const element = document.getElementById(id); return element !== null && element.classList.contains('lit'); };
-  const measure = (key, element) => {
-    const widths = window.interimActivity.widths;
-    const width  = Math.round(element.getBoundingClientRect().width * 100) / 100;
-    widths[key] = widths[key] || [];
-    if (!widths[key].includes(width)) {
-      widths[key].push(width);
-    }
-  };
-  setInterval(() => {
-    const seen = window.interimActivity;
-    if (document.getElementById('altoActivity') === null || performance.getEntriesByType('paint').length === 0) {
-      return;
-    }
-    seen.samples++;
-    for (const row of document.querySelectorAll('#activityTasks [data-task]')) {
-      const cycles = Number(row.querySelector('.cycles').textContent.replace(/,/g, ''));
-      seen.tasks[row.dataset.task] = Math.max(seen.tasks[row.dataset.task] || 0, cycles);
-      measure(row.dataset.task, row.querySelector('.cycles'));
-    }
-    const pc = text('activityPC');
-    if (seen.pcs[seen.pcs.length - 1] !== pc) {
-      seen.pcs.push(pc);
-    }
-    seen.pcMoving = seen.pcMoving || lit('activityPCMoving');
-    for (const light of ['dp0Read', 'dp0Write', 'dp0Seek', 'dp1Read', 'dp1Write', 'dp1Seek']) {
-      seen.lights[light] = seen.lights[light] || lit(light);
-    }
-    seen.places.dp0 = text('dp0Place');
-    seen.places.dp1 = text('dp1Place');
-    for (const id of ['activityMPC', 'activityPC', 'activityDAC']) {
-      measure(id, document.getElementById(id));
-    }
-    if (seen.places.dp0.startsWith('cylinder')) {
-      measure('dp0Place', document.getElementById('dp0Place'));
-    }
-    const state = text('activityState');
-    if (seen.states[seen.states.length - 1] !== state) {
-      seen.states.push(state);
-    }
-    seen.dac.push(text('activityDAC'));
-    seen.dac = seen.dac.slice(-5);
-  }, sampleMillis);
-})js";
 const std::string BootChecks::SCRIPTS_THE_PAGE_COMPILED = R"js(() => {
   const inlineScripts = Array.from(document.querySelectorAll('script:not([src])')).map(script => script.textContent);
   const handlers = Array.from(document.querySelectorAll('*')).flatMap(element => Array.from(element.attributes))
@@ -89,7 +40,6 @@ void BootChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testAppBootsXMSMALL(report); });
   checks.add([this](Report& report) { testAppAnswersAKeyTypedBetweenTwoFrames(report); });
   checks.add([this](Report& report) { testAppTypesTheTextPastedWithTheShortcut(report); });
-  checks.add([this](Report& report) { testAppWithNoRunBootsNothing(report); });
   checks.add([this](Report& report) { testAppSaysItCannotFetchTheRun(report); });
 }
 
@@ -97,32 +47,31 @@ void BootChecks::testAppBootsXMSMALL(Report& report) const {
   if (App::skipsWithoutXMSMALL(report, _resources, "boots xmsmall.dsk")) {
     return;
   }
-  const App  app(_tests, App::XMSMALL_RUN, {}, App::recordingCompiledFunctions({ { App::RECORD_AUDIO_CONTEXTS, JSON() }, { RECORD_ACTIVITY_PANEL, ACTIVITY_SAMPLE_MILLIS } }));
+  const App  app(_tests, App::XMSMALL_RUN, {}, App::recordingCompiledFunctions({ { App::RECORD_AUDIO_CONTEXTS, JSON() } }));
   Page&      page      = app.page();
   const auto started   = std::chrono::steady_clock::now();
-  const bool executive = page.waitedForFunction("cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined", JSON(App::EXECUTIVE_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
+  const bool executive = page.waitedForFunction("cycles => Module.roomCycles(0) > cycles || window.interimHalts.length > 0", JSON(App::EXECUTIVE_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
   const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
-  const JSON   cycles  = page.evaluate("() => Module.altoCycles()");
-  const JSON   halt    = page.evaluate("() => window.interimHalt === undefined ? null : { halt: window.interimHalt }");
+  const JSON   cycles  = page.evaluate("() => Module.roomCycles(0)");
+  const JSON   halt    = page.evaluate("() => window.interimHalts.length === 0 ? null : { halt: window.interimHalts[0] }");
   JSON         booted  = JSON::object({ { "cycles", cycles } });
   if (!halt.isNull()) {
     booted.set("halt", halt["halt"]);
   }
-  report.check("app: boots xmsmall.dsk by itself, with run=runs/xmsmall.json, from the restricted/contralto2 served next to the page, and runs it past cycle " + std::to_string(App::EXECUTIVE_CYCLE) + ", the Alto Executive, with no halt", executive && halt.isNull(), booted.stringify());
+  report.check("app: boots xmsmall.dsk by itself, with room=runs/xmsmall.json, from the restricted/contralto2 served next to the page, and runs it past cycle " + std::to_string(App::EXECUTIVE_CYCLE) + ", the Alto Executive, with no halt", executive && halt.isNull(), booted.stringify());
   char info[160];
   std::snprintf(info, sizeof info, " cycles in %.1f s, %.2f M cycles/s (an Alto runs 5.88 M)", seconds, cycles.asNumber() / seconds / 1e6);
   report.log("INFO app: " + cycles.stringify() + info);
-  const std::string status = page.textContent("#altoStatus");
+  const std::string status = page.textContent("#roomStatus");
   report.check("app: says it is running", status.rfind("Running", 0) == 0, JSON(status).stringify());
-  const std::string              run      = page.textContent("#altoRun");
+  const std::string              run      = app.run();
   const std::vector<std::string> requests = page.requests();
   const bool                     fetched  = std::find(requests.begin(), requests.end(), "/app/runs/xmsmall.json") != requests.end();
-  report.check("app: run=runs/xmsmall.json runs the Executive, with Smalltalk-76 a resume away", run == "Executive and Smalltalk-76, resume xmsmall.boot (xmsmall), Alto II XM, 1K control RAM" && fetched, JSON(run).stringify());
-  const bool speed     = page.waitedForFunction("pattern => new RegExp(pattern).test(document.getElementById('altoSpeed').textContent)", App::SPEED_TEXT, App::SPEED_TIMEOUT_MILLIS);
-  const JSON speedText = page.evaluate("() => { const element = document.getElementById('altoSpeed'); return element === null ? null : element.textContent; }");
-  report.check("app: shows its speed under the canvas, as \"7.1 Mcycles/s · 1.21× real time · 8.3 ms/frame\"", speed, speedText.stringify());
+  report.check("app: room=runs/xmsmall.json runs the Executive, with Smalltalk-76 a resume away", run == "Executive and Smalltalk-76, resume xmsmall.boot (xmsmall), Alto II XM, 1K control RAM" && fetched, JSON(run).stringify());
+  const bool speed     = page.waitedForFunction("pattern => new RegExp(pattern).test(document.querySelector('#altoCard0 .speed').textContent)", App::SPEED_TEXT, App::SPEED_TIMEOUT_MILLIS);
+  const JSON speedText = page.evaluate("() => { const element = document.querySelector('#altoCard0 .speed'); return element === null ? null : element.textContent; }");
+  report.check("app: shows its speed in the card of its Alto, as \"7.1 Mcycles/s · 1.21× real time · 8.3 ms/frame\"", speed, speedText.stringify());
   checkSpeedColourAgreesWithItsRatio(report, app);
-  checkActivityPanel(report, app);
   const std::string cursorTip = app.pointAt(0, CURSOR_TOP);
   const std::string middle    = app.pointAt(303, 404);
   report.check("app: shows the cursor arrow, at Y 0, on the top scanline, its tip at 0," + std::to_string(CURSOR_TOP) + ", as the Alto does (manual 4.4): DVT sets YPOS to BIAS-Y, BIAS 177700 (AltoIICode3.mu, AltoConsts23.mu), at the beginning of vertical retrace (manual 4.2), with VBLANKPULSE as the last visible scanline ends (216339G sheet 7 a19d), and MRT adds 2 once a scanline, 34 times before the even field's first visible scanline, so YPOS reaches 0, row 0 of the cursor, on its first scanline (Interim 685c2bc 4 scanlines down)", cursorTip == BLACK, JSON::object({ { "cursorTip", cursorTip } }).stringify());
@@ -132,8 +81,8 @@ void BootChecks::testAppBootsXMSMALL(Report& report) const {
   app.saveTheScreen(_tests.build().output("xmsmall-screen.png"));
   app.saveThePage(_tests.build().output("xmsmall-page.png"));
   const int before = app.blackPoints(App::ABOVE_PROMPT);
-  page.focus("#altoChoose1");
-  page.click("#altoScreen");
+  page.focus("#roomPanelToggle");
+  page.click("#altoScreen0");
   app.typeShifted("Slash");
   page.waitForTimeout(App::ANSWER_MILLIS);
   const int after = app.blackPoints(App::ABOVE_PROMPT);
@@ -149,66 +98,6 @@ void BootChecks::testAppBootsXMSMALL(Report& report) const {
 void BootChecks::checkSpeedColourAgreesWithItsRatio(Report& report, const App& app) const {
   const JSON shown = app.shownSpeed();
   report.check("app: shows its speed in red only when the ratio it shows is below 1.00× real time", !shown["ratio"].isNull() && (shown["colour"] == JSON(App::LIGHT_RED)) == (shown["ratio"].asNumber() < 1), shown.stringify());
-}
-
-void BootChecks::checkActivityPanel(Report& report, const App& app) const {
-  const JSON seen = app.page().evaluate("() => window.interimActivity");
-  JSON       pcs  = JSON::array({});
-  bool       octal = true;
-  for (const JSON& pc : seen["pcs"].items()) {
-    if (!pc.isNull() && pc != JSON("-")) {
-      pcs.add(pc);
-      octal = octal && std::regex_match(pc.asString(), std::regex("[0-7]+"));
-    }
-  }
-  const JSON& tasks = seen["tasks"];
-  const auto  ran   = [&tasks](const std::string& task) { return tasks.has(task) && tasks[task].asNumber() > 0; };
-  JSON        first = JSON::object({ { "samples", seen["samples"] } });
-  if (tasks.has("emulator")) {
-    first.set("emulator", tasks["emulator"]);
-  }
-  report.check("app: the activity panel shows the emulator's cycles each frame while xmsmall.dsk boots", seen["samples"].asNumber() > 0 && ran("emulator"), first.stringify());
-  bool every = true;
-  for (const std::string& task : { "KSEC", "MRT", "CURT", "DWT", "DHT", "DVT", "KWD" }) {
-    every = every && ran(task);
-  }
-  report.check("app: the activity panel shows the disk sector, memory refresh, cursor, display and disk word tasks running", every, tasks.stringify());
-  JSON firstPCs = JSON::array({});
-  for (size_t pc = 0; pc < pcs.items().size() && pc < 5; pc++) {
-    firstPCs.add(pcs.items()[pc]);
-  }
-  JSON shownPCs = JSON::object({ { "pcs", firstPCs } });
-  shownPCs.set("moving", seen["pcMoving"]);
-  report.check("app: the activity panel shows the Nova PC in octal, changing, with its moving light lit", pcs.items().size() > 1 && octal && seen["pcMoving"].asBoolean(), shownPCs.stringify());
-  const JSON& lights = seen["lights"];
-  const auto  lit    = [&lights](const std::string& light) { return lights.has(light) && lights[light].asBoolean(); };
-  report.check("app: the activity panel lights DP0's read and seek lights while xmsmall.dsk boots, and none of DP1, which has no pack", lit("dp0Read") && lit("dp0Seek") && !lit("dp1Read") && !lit("dp1Write") && !lit("dp1Seek"), lights.stringify());
-  const JSON&       places = seen["places"];
-  const std::string dp0    = places["dp0"].kind() == JSON::Kind::STRING ? places["dp0"].asString() : "";
-  const std::regex  place(u8"^cylinder (?:\u2007)*\\d+ · head [01] · sector (?:\u2007)*\\d+$");
-  report.check("app: the activity panel shows where DP0's heads are, and that DP1 has no pack", std::regex_match(dp0, place) && places["dp1"] == JSON("no pack"), places.stringify());
-  const std::vector<JSON>& states = seen["states"].items();
-  report.check("app: the activity panel says the Alto is running", !states.empty() && states.back() == JSON("Running"), seen["states"].stringify());
-  const JSON            bar = app.page().evaluate("() => Array.from(document.querySelectorAll('#activityBar span:not([hidden])')).map(segment => segment.style.background)");
-  std::set<std::string> colours;
-  for (const JSON& segment : bar.items()) {
-    colours.insert(segment.asString());
-  }
-  report.check("app: the activity panel's bar has one segment per group of tasks that ran (emulator, disk, Ethernet, memory refresh, display, other), each its own colour", bar.items().size() > 1 && bar.items().size() <= 6 && colours.size() == bar.items().size(), bar.stringify());
-  bool silent = !seen["dac"].items().empty();
-  for (const JSON& samples : seen["dac"].items()) {
-    silent = silent && samples == JSON("0");
-  }
-  report.check("app: the activity panel shows the DAC's samples per frame, none from the Executive", silent, seen["dac"].stringify());
-  const JSON& widths = seen["widths"];
-  bool        steady = true;
-  for (const std::string& key : { "emulator", "KSEC", "activityMPC", "activityPC", "dp0Place", "activityDAC" }) {
-    steady = steady && widths.has(key);
-  }
-  for (const std::string& key : widths.keys()) {
-    steady = steady && widths[key].items().size() == 1;
-  }
-  report.check("app: the activity panel keeps each changing number (task cycles, emulator MPC, Nova PC, DP0's cylinder, head and sector, DAC samples) one width, so the labels and numbers after it do not shift", steady, widths.stringify());
 }
 
 void BootChecks::checkAudio(Report& report, const App& app) const {
@@ -242,16 +131,16 @@ void BootChecks::testAppAnswersAKeyTypedBetweenTwoFrames(Report& report) const {
     return;
   }
   const App app(_tests);
-  app.page().waitForFunction("cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined", JSON(App::EXECUTIVE_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
+  app.page().waitForFunction("cycles => Module.roomCycles(0) > cycles || window.interimHalts.length > 0", JSON(App::EXECUTIVE_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
   const int before = app.blackPoints(App::ABOVE_PROMPT);
-  app.page().click("#altoScreen");
+  app.page().click("#altoScreen0");
   app.page().evaluate(R"(code => {
-  const canvas = document.getElementById('altoScreen');
-  const dispatch = (type, keyCode) => canvas.dispatchEvent(new KeyboardEvent(type, { code: keyCode, bubbles: true, cancelable: true }));
-  dispatch('keydown', 'ShiftLeft');
-  dispatch('keydown', code);
-  dispatch('keyup', code);
-  dispatch('keyup', 'ShiftLeft');
+  const canvas = document.getElementById('altoScreen0');
+  const dispatch = (type, keyCode, shiftKey) => canvas.dispatchEvent(new KeyboardEvent(type, { code: keyCode, shiftKey, bubbles: true, cancelable: true }));
+  dispatch('keydown', 'ShiftLeft', true);
+  dispatch('keydown', code, true);
+  dispatch('keyup', code, true);
+  dispatch('keyup', 'ShiftLeft', false);
 })", "Slash");
   app.page().waitForTimeout(App::ANSWER_MILLIS);
   const int after = app.blackPoints(App::ABOVE_PROMPT);
@@ -272,7 +161,7 @@ void BootChecks::typeKeys(const App& app, const std::vector<std::pair<std::strin
 
 int BootChecks::differingPoints(const App& app, const App::Rows& rows, const App::Rows& expectedRows) const {
   return static_cast<int>(app.page().evaluate(R"(([rows, expectedRows]) => {
-  const context  = document.getElementById('altoScreen').getContext('2d');
+  const context  = document.getElementById('altoScreen0').getContext('2d');
   const height   = rows.bottom - rows.top;
   const data     = context.getImageData(0, rows.top, 606, height).data;
   const expected = context.getImageData(0, expectedRows.top, 606, height).data;
@@ -300,9 +189,9 @@ void BootChecks::testAppTypesTheTextPastedWithTheShortcut(Report& report) const 
   }
   const App app(_tests);
   app.page().grantClipboard();
-  app.page().waitForFunction("cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined", JSON(App::EXECUTIVE_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
-  app.page().focus("#altoChoose1");
-  app.page().click("#altoScreen");
+  app.page().waitForFunction("cycles => Module.roomCycles(0) > cycles || window.interimHalts.length > 0", JSON(App::EXECUTIVE_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
+  app.page().focus("#roomPanelToggle");
+  app.page().click("#altoScreen0");
   typeKeys(app, PASTED_TEXT_KEYS);
   app.page().waitForTimeout(App::ANSWER_MILLIS);
   const int typed = app.blackPoints(PASTED_LINES);
@@ -325,20 +214,9 @@ void BootChecks::testAppTypesTheTextPastedWithTheShortcut(Report& report) const 
   app.checkNoPageErrors(report);
 }
 
-void BootChecks::testAppWithNoRunBootsNothing(Report& report) const {
-  const App app(_tests, "");
-  const JSON shown = app.page().evaluate("() => ({ run: document.getElementById('altoRun').textContent, status: document.getElementById('altoStatus').textContent, openRun: !document.getElementById('altoOpenRun').disabled })");
-  const std::vector<std::string> fetched = app.requestsWhere([](const std::string& request) { return App::endsWith(request, ".json") || App::endsWith(request, ".dsk") || request.find("/ROM/") != std::string::npos; });
-  JSON got = JSON::object({ { "shown", shown } });
-  got.set("fetched", JSON::parse(BrowserTests::json(fetched)));
-  report.check("app: alto.html with no run boots nothing: it fetches no run, PROM nor pack, and says to choose a run in Runs… or to open one with Open run…",
-               shown["run"] == JSON("none") && shown["status"] == JSON("No run: choose one in Runs…, or open one from your computer with Open run….") && shown["openRun"].asBoolean() && fetched.empty(), got.stringify());
-  app.checkNoPageErrors(report);
-}
-
 void BootChecks::testAppSaysItCannotFetchTheRun(Report& report) const {
-  const App         app(_tests, "?run=runs/nope.json");
+  const App         app(_tests, "?room=runs/nope.json");
   const std::string status = app.statusOnceSettled();
-  report.check("app: says it cannot fetch the run of the URL when it is not on the server", status == "Not started: cannot fetch the run runs/nope.json (runs/nope.json: 404)", JSON(status).stringify());
+  report.check("app: says it cannot fetch the run of the URL when it is not on the server", status == "Not started: cannot fetch the room runs/nope.json (runs/nope.json: 404)", JSON(status).stringify());
   app.checkNoPageErrors(report);
 }

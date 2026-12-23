@@ -30,7 +30,6 @@ public:
   static const std::string XMSMALL_RUN;
   static const std::string RECORD_COMPILED_FUNCTIONS;
   static const std::string RECORD_AUDIO_CONTEXTS;
-  static const std::string DRIVES;
   static const std::string RECORD_POINTER_LOCK_REQUESTS;
   static const std::string SPEED_TEXT;
   static const std::string LIGHT_RED;
@@ -63,13 +62,15 @@ public:
 
   std::string statusOnceSettled() const;
 
-  JSON shownMouseHelp() const;
+  std::string run() const;
+
+  void openTheCard() const;
+
+  void closeTheCard() const;
+
+  void chooseThePack(int unit, const std::string& file) const;
 
   JSON scrolledAndFocused() const;
-
-  void waitForTheStatusIncluding(const std::string& text) const;
-
-  void chooseFromMyComputer(int unit, const std::string& file) const;
 
   int inkOnTheScreen() const;
 

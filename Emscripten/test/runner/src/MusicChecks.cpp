@@ -6,17 +6,13 @@
 #include "Room.hpp"
 
 
-const std::vector<std::string> MusicChecks::MUSIC_TYPED = { "12/18 1200", "@hh", "resume hh.sv2", "hh p" };
-
 MusicChecks::MusicChecks(const BrowserTests& tests) :
   _tests(tests),
-  _resources(tests.build().resources()),
-  _runs(tests.build().app("runs"))
+  _resources(tests.build().resources())
 {
 }
 
 void MusicChecks::addTo(CheckList& checks) const {
-  checks.add([this](Report& report) { testAppPlaysTheMusicRunAsItsHelpSays(report); });
   checks.add([this](Report& report) { testRoomPageHearsTheFocusedAltoOnly(report); });
 }
 
@@ -41,34 +37,6 @@ void MusicChecks::typeTheStep(const Page& page, const Step& step) {
     keyboard.typeShifted(step.shifted);
   }
   keyboard.type(step.keys);
-}
-
-void MusicChecks::testAppPlaysTheMusicRunAsItsHelpSays(Report& report) const {
-  if (!_resources.bootTheAltoI()) {
-    report.log("SKIP app: the run music.json plays Smalltalk-72 music on the Alto I when typed what its help says (no Alto I PROMs or no music.dsk in " + _resources.folder() + "/restricted/contralto2)");
-    return;
-  }
-  const App         app(_tests, "?run=runs/music.json");
-  const std::string run = app.page().textContent("#altoRun");
-  report.check("app: ?run=runs/music.json shows the Smalltalk-72 Music System on the Alto I with the 1K control RAM", run == _runs.named("music.json")["name"].asString() + ", Alto I, 1K control RAM", JSON(run).stringify());
-  const std::vector<Step> steps = musicSteps();
-  for (const Step& step : steps) {
-    app.page().waitedForFunction("cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined", JSON(step.cycle), MUSIC_TIMEOUT_MILLIS);
-    if (&step == &steps.front()) {
-      app.page().click("#altoScreen");
-    }
-    typeTheStep(app.page(), step);
-  }
-  app.page().waitedForFunction("cycles => Number(document.getElementById('activityDAC').textContent) > 0 || Module.altoCycles() > cycles || window.interimHalt !== undefined", JSON(MUSIC_SILENCE_CYCLE), MUSIC_TIMEOUT_MILLIS);
-  const JSON played = app.page().evaluate("() => ({ samples: Number(document.getElementById('activityDAC').textContent), cycles: Module.altoCycles(), halt: window.interimHalt === undefined ? null : window.interimHalt })");
-  app.saveTheScreen(_tests.build().output("music-screen.png"));
-  std::string typed;
-  for (const std::string& text : MUSIC_TYPED) {
-    typed += (typed.empty() ? "" : ", ") + text;
-  }
-  report.check("app: the run music.json plays: typed what its help says (" + typed + ", then LF), the Alto I sends samples to the DAC before cycle " + std::to_string(MUSIC_SILENCE_CYCLE) + ", with no halt",
-               played["samples"].asNumber() > 0 && played["cycles"].asNumber() <= MUSIC_SILENCE_CYCLE + 1000000 && played["halt"].isNull(), played.stringify());
-  app.checkNoPageErrors(report);
 }
 
 void MusicChecks::testRoomPageHearsTheFocusedAltoOnly(Report& report) const {

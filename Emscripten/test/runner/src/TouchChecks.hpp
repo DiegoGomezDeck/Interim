@@ -17,23 +17,16 @@
 class TouchChecks {
 private:
   static const Device      IPAD_LANDSCAPE;
-  static const std::string TOUCH_HELP_LINES;
   static const std::string SHOWN_MOUSE_BUTTONS;
-  static const std::string RECORD_MOUSE_BUTTONS_OF_THE_ALTO;
   static const std::string RECORD_TOUCHES_SENT_TO_THE_ALTOS;
   static const std::string INK_CORNER;
   static const int         DRAG_STEP_PIXELS   = 100;
   static const int         DRAG_STEPS         = 2;
-  static const int         DRAG_START_PIXELS  = 200;
   static const int         DRAG_ERROR_POINTS  = 3;
   static const int         CURSOR_MOVE_MILLIS = 500;
 
   const BrowserTests& _tests;
   const Resources     _resources;
-
-  void testAppShowsATouchScreenHowAFingerIsTheMouse(Report& report) const;
-
-  void testAppTakesAFingerAsATrackpad(Report& report) const;
 
   void testAppShowsTheMouseButtonsOnATouchScreen(Report& report) const;
 

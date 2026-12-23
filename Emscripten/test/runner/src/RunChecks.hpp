@@ -14,57 +14,29 @@
 
 class RunChecks {
 private:
-  struct WrongRun {
-    std::string file;
-    std::string body;
-    std::string status;
-    std::string what;
-  };
-
-  static const std::vector<WrongRun> WRONG_RUNS;
-  static const std::string           SHOWN_COMMANDS;
-  static const std::string           LONG_COMMANDS_KEPT_INSIDE;
-  static const std::string           TWO_COMMANDS;
-  static const std::string           PRINTER_PANEL;
-  static const std::string           PRINTED_PAGE;
-  static const std::string           PACK_FILES_IN_THE_WASM;
+  static const std::string LONG_COMMANDS_KEPT_INSIDE;
+  static const std::string RECORD_THE_BANNER_WHEN_A_SCREENSHOT_IS_TAKEN;
 
   const BrowserTests& _tests;
   const Resources     _resources;
 
-  void testAppSaysWhatIsWrongWithARun(Report& report) const;
-
-  void testAppShowsThePrinterOnlyForARunThatPrintsOnTheDover(Report& report) const;
-
-  void testAppShowsEachPagePrintedInThePrinterPanel(Report& report) const;
+  void testAppFetchesNothingForAWrongRun(Report& report) const;
 
   void testAppBootsTheRunOfTheURL(Report& report) const;
 
-  void testAppShowsTheDescriptionAndHelpOfTheRun(Report& report) const;
-
-  void testAppShowsTheCommandsOfTheRun(Report& report) const;
-
-  void testAppTypesTheTextOfTheCommandChosen(Report& report) const;
-
   void testAppWrapsTheLongCommandsOfARun(Report& report) const;
 
-  void testAppTypesTheCommandOnTheAlto(Report& report) const;
-
-  void testAppIgnoresTheOldDiskParameters(Report& report) const;
-
   void testAppBootsARunWithAPackInDrive1(Report& report) const;
-
-  void testAppSaysItBootsNothingWithNoPackInDrive0(Report& report) const;
 
   void testAppSaysItCannotFetchThePack(Report& report) const;
 
   void testAppConnectsATridentBoardForARunWithTridentDrives(Report& report) const;
 
-  void testAppReadsWhichTridentPacksOfARunAreBlank(Report& report) const;
-
   void testAppSaysItCannotFetchATridentPack(Report& report) const;
 
-  App openPrinterRun() const;
+  void testAppAnswersTheKeysAfterAPackIsChosenInDrive1(Report& report) const;
+
+  void testAppTakesAScreenshotOfWhatItsScreenShows(Report& report) const;
 
   static JSON runWith(const JSON& drive0, const JSON& drive1);
 

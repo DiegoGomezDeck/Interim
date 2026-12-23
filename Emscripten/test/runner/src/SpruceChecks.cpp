@@ -12,7 +12,7 @@
 const App::Rows   SpruceChecks::SPRUCE_BANNER_ROWS    = { 25, 35 };
 const App::Rows   SpruceChecks::EXECUTIVE_HEADER_ROWS = { 80, 105 };
 const std::string SpruceChecks::SPRUCE_SHOWN          = R"js(([banner, points, header, cycles]) => {
-  const canvas = document.getElementById('altoScreen');
+  const canvas = document.getElementById('altoScreen0');
   const black  = rows => {
     const data = canvas.getContext('2d').getImageData(0, rows.top, canvas.width, rows.bottom - rows.top).data;
     let points = 0;
@@ -22,8 +22,8 @@ const std::string SpruceChecks::SPRUCE_SHOWN          = R"js(([banner, points, h
     return points;
   };
   const shown = black(banner) === points && black(header) === 0;
-  const over  = Module.altoCycles() > cycles || window.interimHalt !== undefined;
-  return shown || over ? { banner: shown, cycles: Module.altoCycles(), halt: window.interimHalt === undefined ? null : window.interimHalt, screen: canvas.toDataURL() } : false;
+  const over  = Module.roomCycles(0) > cycles || window.interimHalts.length > 0;
+  return shown || over ? { banner: shown, cycles: Module.roomCycles(0), halt: window.interimHalts.length === 0 ? null : window.interimHalts[0], screen: canvas.toDataURL() } : false;
 })js";
 
 SpruceChecks::SpruceChecks(const BrowserTests& tests) :
@@ -55,13 +55,13 @@ void SpruceChecks::testAppRunsSpruceWithItsTridentPack(Report& report) const {
     return;
   }
   const std::string trident = Gzip::of(TestSite::readFile(_resources.file(Resources::SPRUCE_SERVER_T300)));
-  const App         app(_tests, "?run=runs/spruce-server-trident.json", { { "**/restricted/disks/trident/spruce-server.dsk300.gz", Route::fulfill(200, "application/gzip", trident) } });
-  app.page().waitedForFunction("() => !document.getElementById('altoStatus').textContent.startsWith('Fetching')", JSON(), SPRUCE_TIMEOUT_MILLIS);
-  const std::string status = app.page().textContent("#altoStatus");
+  const App         app(_tests, "?room=runs/spruce-server-trident.json", { { "**/restricted/disks/trident/spruce-server.dsk300.gz", Route::fulfill(200, "application/gzip", trident) } });
+  app.page().waitedForFunction("() => !document.getElementById('roomStatus').textContent.startsWith('Fetching')", JSON(), SPRUCE_TIMEOUT_MILLIS);
+  const std::string status = app.page().textContent("#roomStatus");
   report.check("app: the spruce-server-trident run fetches spruce-server.dsk300.gz and runs spruce-server.dsk with spruce-server.dsk300 in Trident drive 0",
-               status == "Running. Drive 0: disks/diablo/good/spruce-server.dsk. Drive 1: none. Trident 0: disks/trident/spruce-server.dsk300.", JSON(status).stringify());
-  app.page().waitedForFunction("cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined", JSON(SPRUCE_TYPED_CYCLE), SPRUCE_TIMEOUT_MILLIS);
-  app.page().evaluate("() => Module.typeOnAlto('spruce\\r')");
+               status == "Running.", JSON(status).stringify());
+  app.page().waitedForFunction("cycles => Module.roomCycles(0) > cycles || window.interimHalts.length > 0", JSON(SPRUCE_TYPED_CYCLE), SPRUCE_TIMEOUT_MILLIS);
+  app.page().evaluate("() => typeOn(0, 'spruce\\r')");
   const JSON        shown  = spruceShown(app);
   const std::string png    = _tests.build().output("spruce-server-trident.png");
   const std::string screen = shown["screen"].asString();

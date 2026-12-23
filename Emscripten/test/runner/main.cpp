@@ -5,7 +5,6 @@
 #include "BootChecks.hpp"
 #include "CableChecks.hpp"
 #include "ChromeDriver.hpp"
-#include "ComputerChecks.hpp"
 #include "LauncherChecks.hpp"
 #include "LayoutChecks.hpp"
 #include "MusicChecks.hpp"
@@ -63,7 +62,6 @@ int main(int argc, char** argv) {
   const BootChecks         boot(tests);
   const LauncherChecks     launcher(tests);
   const RunChecks          runs(tests);
-  const ComputerChecks     computer(tests);
   const SmalltalkChecks    smalltalk(tests);
   const MusicChecks        music(tests);
   const SpruceChecks       spruce(tests);
@@ -91,9 +89,7 @@ int main(int argc, char** argv) {
   boot.addTo(independent);
   runFiles.addTo(independent);
   launcher.addTo(independent);
-  computer.addTheRunsOpenedTo(independent);
   runs.addTo(independent);
-  computer.addTheBootsTo(independent);
   independent.take(std::move(longOnes));
   rooms.addTo(independent);
   activity.addTo(independent);

@@ -7,16 +7,10 @@
 
 
 const Device      TouchChecks::IPAD_LANDSCAPE      = Device("iPad landscape", 1180, 746, 2, true);
-const std::string TouchChecks::TOUCH_HELP_LINES    = R"json(["Drag a finger on the screen, anywhere, to move the cursor, as on a trackpad.","Tap: RED","Buttons RED, YELLOW and BLUE: hold one while another finger drags, to select or to choose in a menu"])json";
 const std::string TouchChecks::SHOWN_MOUSE_BUTTONS = R"js(() => Array.from(document.querySelectorAll('.mouseButtons button')).filter(button => button.checkVisibility()).map(button => {
   const box = button.getBoundingClientRect();
   return { title: button.textContent, x: box.x, y: box.y, width: box.width, height: box.height, disabled: button.disabled };
 }))js";
-const std::string TouchChecks::RECORD_MOUSE_BUTTONS_OF_THE_ALTO = R"js(() => {
-  window.interimMouseButtons = [];
-  Module.pressMouseButton    = button => window.interimMouseButtons.push(button + ' down');
-  Module.releaseMouseButton  = button => window.interimMouseButtons.push(button + ' up');
-})js";
 const std::string TouchChecks::RECORD_TOUCHES_SENT_TO_THE_ALTOS = R"js(() => {
   window.interimTouches = [];
   const post = Worker.prototype.postMessage;
@@ -45,8 +39,6 @@ TouchChecks::TouchChecks(const BrowserTests& tests) :
 }
 
 void TouchChecks::addTo(CheckList& checks) const {
-  checks.add([this](Report& report) { testAppShowsATouchScreenHowAFingerIsTheMouse(report); });
-  checks.add([this](Report& report) { testAppTakesAFingerAsATrackpad(report); });
   checks.add([this](Report& report) { testAppShowsTheMouseButtonsOnATouchScreen(report); });
   checks.add([this](Report& report) { testAppShowsNoMouseButtonsOnTheDesktop(report); });
   checks.add([this](Report& report) { testAppHoldsAMouseButtonWhileAnotherFingerDrags(report); });
@@ -110,14 +102,6 @@ void TouchChecks::waitForTheRoomLaidOutWithItsSpeed(const Room& room) {
   room.page().evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(null))))");
 }
 
-void TouchChecks::testAppShowsATouchScreenHowAFingerIsTheMouse(Report& report) const {
-  const App app = openAppWithoutPROMs(Device::IPHONE_15_PORTRAIT);
-  app.statusOnceSettled();
-  const JSON help = app.shownMouseHelp();
-  report.check("app: on a touch screen the mouse help says how a finger is the mouse, and nothing of a mouse to capture", help.stringify() == TOUCH_HELP_LINES, help.stringify());
-  app.checkNoPageErrors(report);
-}
-
 void TouchChecks::testAppShowsTheMouseButtonsOnATouchScreen(Report& report) const {
   std::vector<Device> devices = Device::PHONES;
   devices.push_back(IPAD_LANDSCAPE);
@@ -126,7 +110,7 @@ void TouchChecks::testAppShowsTheMouseButtonsOnATouchScreen(Report& report) cons
     app.statusOnceSettled();
     const bool isPortrait = device.height() > device.width();
     const JSON buttons    = shownMouseButtons(app.page());
-    const JSON screen     = app.page().boundingBox("#altoScreen");
+    const JSON screen     = app.page().boundingBox("#altoScreen0");
     report.check("app: on an " + device.name() + " window the buttons RED, YELLOW and BLUE show below or beside the Alto screen, at least " + std::to_string(Device::TAP_TARGET_PIXELS) + " px each way, all in one window with it" + (isPortrait ? ", in view with no scrolling" : ""),
                  areInReach(buttons, screen, device) && (!isPortrait || areInViewWithNoScrolling(buttons, device)), JSON::object({ { "buttons", buttons }, { "screen", screen } }).stringify());
     app.checkNoPageErrors(report);
@@ -142,13 +126,15 @@ void TouchChecks::testAppShowsNoMouseButtonsOnTheDesktop(Report& report) const {
 }
 
 void TouchChecks::testAppHoldsAMouseButtonWhileAnotherFingerDrags(Report& report) const {
-  const App app = openAppWithoutPROMs(Device::IPHONE_15_PORTRAIT);
+  if (App::skipsWithoutXMSMALL(report, _resources, "holds a mouse button while another finger drags")) {
+    return;
+  }
+  const App app(_tests, App::XMSMALL_RUN, {}, { { RECORD_TOUCHES_SENT_TO_THE_ALTOS, JSON() } }, Device::IPHONE_15_PORTRAIT);
   app.statusOnceSettled();
-  app.page().evaluate(RECORD_MOUSE_BUTTONS_OF_THE_ALTO);
   const TouchScreen         touch(app.page());
   const JSON                buttons  = shownMouseButtons(app.page());
-  const TouchScreen::Finger dragging = TouchScreen::middleOf(app.page().boundingBox("#altoScreen"), 2);
-  const auto                recorded = [&app]() { return app.page().evaluate("() => window.interimMouseButtons.join(', ')"); };
+  const TouchScreen::Finger dragging = TouchScreen::middleOf(app.page().boundingBox("#altoScreen0"), 2);
+  const auto                recorded = [&app]() { return app.page().evaluate("() => window.interimTouches.filter(kind => kind.startsWith('mouse')).join(', ')"); };
   JSON                      held     = JSON::array({});
   for (const JSON& button : buttons.items()) {
     const TouchScreen::Finger holding = TouchScreen::middleOf(button, 1);
@@ -161,35 +147,7 @@ void TouchChecks::testAppHoldsAMouseButtonWhileAnotherFingerDrags(Report& report
   }
   const JSON all = recorded();
   report.check("app: on a phone each of the buttons RED, YELLOW and BLUE holds its mouse button from the touch until the finger lifts, while another finger drags on the screen",
-               held.stringify() == R"json(["0 down","0 down, 0 up, 1 down","0 down, 0 up, 1 down, 1 up, 2 down"])json" && all == JSON("0 down, 0 up, 1 down, 1 up, 2 down, 2 up"), JSON::object({ { "held", held }, { "all", all } }).stringify());
-  app.checkNoPageErrors(report);
-}
-
-void TouchChecks::testAppTakesAFingerAsATrackpad(Report& report) const {
-  if (App::skipsWithoutXMSMALL(report, _resources, "a finger dragged on the screen moves the Alto cursor")) {
-    return;
-  }
-  const App app(_tests, App::XMSMALL_RUN, {}, {}, Device::IPHONE_15_PORTRAIT);
-  app.page().evaluate(App::RECORD_POINTER_LOCK_REQUESTS);
-  app.runsPastTheExecutive();
-  const TouchScreen         touch(app.page());
-  const JSON                screen = app.page().boundingBox("#altoScreen");
-  const TouchScreen::Finger finger = { screen["x"].asNumber() + DRAG_START_PIXELS, screen["y"].asNumber() + DRAG_START_PIXELS };
-  const JSON                before = inkCorner(app.page(), "altoScreen");
-  touch.drag(finger, DRAG_STEP_PIXELS, DRAG_STEPS);
-  app.page().waitForTimeout(CURSOR_MOVE_MILLIS);
-  const JSON after = inkCorner(app.page(), "altoScreen");
-  const int  place = draggedTo(screen, DRAG_STEP_PIXELS);
-  report.check("app: on a phone a finger dragged over the Alto screen moves the cursor from where it was, not to the finger, as far over the screen as the finger goes",
-               before.isNull() && isCursorAt(after, place), JSON::object({ { "before", before }, { "after", after }, { "place", place } }).stringify());
-  app.page().evaluate("() => document.activeElement.blur()");
-  touch.tap(finger);
-  app.page().waitForTimeout(CURSOR_MOVE_MILLIS);
-  const JSON cursor = inkCorner(app.page(), "altoScreen");
-  const JSON locks  = app.page().evaluate("() => window.interimPointerLockRequests");
-  const JSON page   = app.scrolledAndFocused();
-  report.check("app: on a phone neither the drag scrolls the page nor the tap locks the pointer or moves the cursor, and the Alto takes the keyboard",
-               isCursorAt(cursor, place) && locks.size() == 0 && page.stringify() == R"json({"scrollY":0,"focused":"altoScreen"})json", JSON::object({ { "cursor", cursor }, { "locks", locks }, { "page", page } }).stringify());
+               held.stringify() == R"json(["mouseDown 0","mouseDown 0, mouseUp 0, mouseDown 1","mouseDown 0, mouseUp 0, mouseDown 1, mouseUp 1, mouseDown 2"])json" && all == JSON("mouseDown 0, mouseUp 0, mouseDown 1, mouseUp 1, mouseDown 2, mouseUp 2"), JSON::object({ { "held", held }, { "all", all } }).stringify());
   app.checkNoPageErrors(report);
 }
 

@@ -521,9 +521,9 @@ void LauncherChecks::testLauncherShowsTheCommandsOfARunInMonospace(Report& repor
 }
 
 void LauncherChecks::testAppShowsTheCommandsOfTheRunInMonospace(Report& report) const {
-  const App app(_tests, "?run=runs/marked.json", App::withoutPROMs({ { "**/runs/marked.json", App::servedRun(JSON::object({ { "name", "Marked" }, { "description", MARKED_HELP }, { "help", MARKED_HELP }, { "drive0", JSON() } })) } }));
+  const App app(_tests, "?room=runs/marked.json", App::withoutPROMs({ { "**/runs/marked.json", App::servedRun(JSON::object({ { "name", "Marked" }, { "description", MARKED_HELP }, { "help", MARKED_HELP }, { "drive0", JSON() } })) } }));
   app.statusOnceSettled();
-  const JSON shown    = JSON::array({ app.page().evaluate(SHOWN_MARKED_TEXT, "#altoDescription"), app.page().evaluate(SHOWN_MARKED_TEXT, "#altoHelp") });
+  const JSON shown    = JSON::array({ app.page().evaluate(SHOWN_MARKED_TEXT, "#roomPanelDescription"), app.page().evaluate(SHOWN_MARKED_TEXT, "#roomGuide") });
   const JSON expected = JSON::array({ JSON::parse(EXPECTED_MARKED_TEXT), JSON::parse(EXPECTED_MARKED_TEXT) });
   report.check("app: shows each command of the run's description or help, between backticks in the run, in monospace with no backticks, and the rest as plain text, never as HTML",
                shown == expected, shown.stringify());
@@ -745,10 +745,10 @@ void LauncherChecks::testLauncherLinksToOpenRun(Report& report) const {
 
 void LauncherChecks::testAppLinksToTheLauncher(Report& report) const {
   const App  app(_tests, "", App::withoutPROMs());
-  const JSON link = app.page().evaluate("() => { const runs = document.getElementById('altoRuns'); return runs === null ? null : { href: runs.getAttribute('href'), text: runs.textContent }; }");
+  const JSON link = app.page().evaluate("() => { const runs = document.getElementById('roomRuns'); return runs === null ? null : { href: runs.getAttribute('href'), text: runs.textContent }; }");
   report.check("app: links to the launcher of runs, the root page of the site", !link.isNull() && link["href"] == JSON("./") && link["text"] == JSON("Runs…"), link.stringify());
   if (!link.isNull()) {
-    app.page().click("#altoRuns");
+    app.page().click("#roomRuns");
     app.page().waitedForFunction("() => location.pathname === '/app/'", JSON(), App::STATUS_TIMEOUT_MILLIS);
     app.page().waitForLoad();
   }

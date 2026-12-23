@@ -8,8 +8,8 @@
 #include <fstream>
 
 
-const std::string App::APP_PAGE                  = "/app/alto.html";
-const std::string App::XMSMALL_RUN               = "?run=runs/xmsmall.json";
+const std::string App::APP_PAGE                  = "/app/room.html";
+const std::string App::XMSMALL_RUN               = "?room=runs/xmsmall.json";
 const std::string App::BANNER_MARK               = "[XEROX]";
 const std::string App::MONOSPACE                 = "font-family: monospace; white-space: pre";
 const std::string App::RECORD_COMPILED_FUNCTIONS = R"(() => {
@@ -32,12 +32,6 @@ const std::string App::RECORD_AUDIO_CONTEXTS = R"(() => {
     }
   };
 })";
-const std::string App::DRIVES = R"(() => [0, 1].map(unit => {
-  const pack   = document.getElementById('altoPack' + unit);
-  const choose = document.getElementById('altoChoose' + unit);
-  const drive  = pack === null ? null : pack.closest('.drive');
-  return { label: drive === null ? null : drive.querySelector('.label').textContent, pack: pack === null ? null : pack.textContent, choose: choose === null ? null : choose.textContent };
-}))";
 const std::string App::RECORD_POINTER_LOCK_REQUESTS = R"(() => {
   window.interimPointerLockRequests = [];
   HTMLCanvasElement.prototype.requestPointerLock = function() {
@@ -69,30 +63,39 @@ Page& App::page() const {
 }
 
 std::string App::statusOnceSettled() const {
-  _page->waitedForFunction("() => !document.getElementById('altoStatus').textContent.startsWith('Fetching')", JSON(), STATUS_TIMEOUT_MILLIS);
-  return _page->textContent("#altoStatus");
+  _page->waitedForFunction("() => !/^(Loading|Fetching)/.test(document.getElementById('roomStatus').textContent)", JSON(), STATUS_TIMEOUT_MILLIS);
+  return _page->textContent("#roomStatus");
 }
 
-JSON App::shownMouseHelp() const {
-  return _page->evaluate("() => { const help = document.getElementById('altoMouseHelp'); return help === null ? null : Array.from(help.querySelectorAll('li, p')).filter(line => line.checkVisibility()).map(line => line.textContent); }");
+std::string App::run() const {
+  return _page->evaluate("() => document.getElementById('roomName').textContent + ', ' + document.querySelector('#altoCard0 .machine').textContent").asString();
+}
+
+void App::openTheCard() const {
+  _page->click("#altoTitle0 .name");
+}
+
+void App::closeTheCard() const {
+  _page->click("#altoCard0 .close");
+}
+
+void App::chooseThePack(int unit, const std::string& file) const {
+  _page->waitedForFunction("cycles => Module.roomCycles(0) > cycles", JSON(RESET_CYCLE), EXECUTIVE_TIMEOUT_MILLIS);
+  openTheCard();
+  _page->click("#altoCard0 .drives summary");
+  _page->evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(null))))");
+  _page->chooseFile("#altoCard0 .drive:nth-of-type(" + std::to_string(unit + 1) + ") .choosePack", file);
+  _page->waitedForFunction("cycles => Module.roomCycles(0) < cycles", JSON(RESET_CYCLE), STATUS_TIMEOUT_MILLIS);
+  closeTheCard();
 }
 
 JSON App::scrolledAndFocused() const {
   return _page->evaluate("() => ({ scrollY: Math.round(window.scrollY), focused: document.activeElement.id })");
 }
 
-void App::waitForTheStatusIncluding(const std::string& text) const {
-  _page->waitedForFunction("text => document.getElementById('altoStatus').textContent.includes(text)", JSON(text), STATUS_TIMEOUT_MILLIS);
-}
-
-void App::chooseFromMyComputer(int unit, const std::string& file) const {
-  _page->evaluate("() => document.exitPointerLock()");
-  _page->chooseFile("#altoChoose" + std::to_string(unit), file);
-}
-
 int App::inkOnTheScreen() const {
-  const double height = _page->boundingBox("#altoScreen")["height"].asNumber();
-  return blackPointsOfThePNG(_page->screenshotOf("#altoScreen"), { SCREEN_CORNER_ROWS, static_cast<int>(height) - SCREEN_CORNER_ROWS });
+  const double height = _page->boundingBox("#altoScreen0")["height"].asNumber();
+  return blackPointsOfThePNG(_page->screenshotOf("#altoScreen0"), { SCREEN_CORNER_ROWS, static_cast<int>(height) - SCREEN_CORNER_ROWS });
 }
 
 int App::inkOnTheScreenOnceDrawn() const {
@@ -106,7 +109,7 @@ int App::inkOnTheScreenOnceDrawn() const {
 
 int App::blackPoints(const Rows& rows) const {
   return static_cast<int>(_page->evaluate(R"(([top, bottom]) => {
-  const data = document.getElementById('altoScreen').getContext('2d').getImageData(0, top, 606, bottom - top).data;
+  const data = document.getElementById('altoScreen0').getContext('2d').getImageData(0, top, 606, bottom - top).data;
   let black = 0;
   for (let i = 0; i < data.length; i += 4) {
     black += data[i] === 0 ? 1 : 0;
@@ -134,12 +137,12 @@ void App::write(const std::string& file, const std::string& bytes) {
 }
 
 std::string App::pointAt(int x, int y) const {
-  return _page->evaluate("([x, y]) => Array.from(document.getElementById('altoScreen').getContext('2d').getImageData(x, y, 1, 1).data).join(',')", JSON::array({ x, y })).asString();
+  return _page->evaluate("([x, y]) => Array.from(document.getElementById('altoScreen0').getContext('2d').getImageData(x, y, 1, 1).data).join(',')", JSON::array({ x, y })).asString();
 }
 
 JSON App::shownSpeed() const {
   return _page->evaluate(R"(pattern => {
-  const element = document.getElementById('altoSpeed');
+  const element = document.querySelector('#altoCard0 .speed');
   const ratio   = element.textContent.match(new RegExp(pattern));
   return { text: element.textContent, ratio: ratio === null ? null : Number(ratio[1]), colour: getComputedStyle(element).color };
 })", SHOWN_RATIO);
@@ -154,7 +157,7 @@ void App::typeShifted(const std::string& code) const {
 }
 
 void App::saveTheScreen(const std::string& file) const {
-  write(file, _page->screenshotOf("#altoScreen"));
+  write(file, _page->screenshotOf("#altoScreen0"));
 }
 
 void App::saveThePage(const std::string& file) const {
@@ -225,12 +228,12 @@ std::vector<std::string> App::requestsWhere(const std::function<bool(const std::
 }
 
 bool App::runsPastTheExecutive() const {
-  const bool executive = _page->waitedForFunction("cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined", JSON(EXECUTIVE_CYCLE), EXECUTIVE_TIMEOUT_MILLIS);
+  const bool executive = _page->waitedForFunction("cycles => Module.roomCycles(0) > cycles || window.interimHalts.length > 0", JSON(EXECUTIVE_CYCLE), EXECUTIVE_TIMEOUT_MILLIS);
   return executive && halt().isNull();
 }
 
 JSON App::halt() const {
-  const JSON halted = _page->evaluate("() => window.interimHalt === undefined ? null : { halt: window.interimHalt }");
+  const JSON halted = _page->evaluate("() => window.interimHalts.length === 0 ? null : { halt: window.interimHalts[0] }");
   return halted.isNull() ? halted : halted["halt"];
 }
 
