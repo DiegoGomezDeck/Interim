@@ -41,6 +41,8 @@ static NSString* const OK             = @"OK";
 static NSString* const LINE           = @"\n";
 static NSString* const SPACE          = @"  ";
 static const CGFloat   BAND_PADDING   = 12;
+static const CGFloat   TITLE_SIZE     = 17;
+static const CGFloat   SMALLEST_TITLE = 0.6;
 
 enum LobbySection : NSInteger {
   TOOLS_SECTION,
@@ -121,10 +123,10 @@ static NSString* textOf(const std::string& text) {
   UINavigationBarAppearance* bar = [[UINavigationBarAppearance alloc] init];
   [bar configureWithOpaqueBackground];
   bar.backgroundColor                      = LobbyPalette.surface;
-  bar.titleTextAttributes                  = @{ NSForegroundColorAttributeName : LobbyPalette.text };
   self.navigationItem.standardAppearance   = bar;
   self.navigationItem.compactAppearance    = bar;
   self.navigationItem.scrollEdgeAppearance = bar;
+  self.navigationItem.titleView            = [self titleLabel];
   self.navigationItem.leftBarButtonItem    = [self titleIcon];
   self.navigationItem.rightBarButtonItems  = @[ [self barButton:CREDITS action:@selector(showCredits)], [self barButton:HELP action:@selector(askForHelp)], [self openButton] ];
 }
@@ -182,21 +184,38 @@ static NSString* textOf(const std::string& text) {
   UIBarButtonItem* button   = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:OPEN_ICON] style:UIBarButtonItemStylePlain target:self action:@selector(askToOpenASnapshot)];
   button.tintColor          = LobbyPalette.text;
   button.accessibilityLabel = OPEN;
+  [self hideTheGlassUnder:button];
   return button;
 }
 
 - (UIBarButtonItem*)barButton:(NSString*)title action:(SEL)action {
   UIBarButtonItem* button = [[UIBarButtonItem alloc] initWithTitle:title style:UIBarButtonItemStylePlain target:self action:action];
   button.tintColor        = LobbyPalette.text;
+  [self hideTheGlassUnder:button];
   return button;
+}
+
+- (UILabel*)titleLabel {
+  UILabel* label                  = [[UILabel alloc] init];
+  label.text                      = TITLE;
+  label.font                      = [UIFont systemFontOfSize:TITLE_SIZE weight:UIFontWeightSemibold];
+  label.textColor                 = LobbyPalette.text;
+  label.adjustsFontSizeToFitWidth = YES;
+  label.minimumScaleFactor        = SMALLEST_TITLE;
+  label.accessibilityTraits       = UIAccessibilityTraitHeader;
+  return label;
+}
+
+- (void)hideTheGlassUnder:(UIBarButtonItem*)item {
+  if (@available(iOS 26.0, *)) {
+    item.hidesSharedBackground = YES;
+  }
 }
 
 - (UIBarButtonItem*)titleIcon {
   UIImageView*     icon = [[UIImageView alloc] initWithImage:[UIImage imageNamed:TITLE_ICON]];
   UIBarButtonItem* item = [[UIBarButtonItem alloc] initWithCustomView:icon];
-  if (@available(iOS 26.0, *)) {
-    item.hidesSharedBackground = YES;
-  }
+  [self hideTheGlassUnder:item];
   return item;
 }
 

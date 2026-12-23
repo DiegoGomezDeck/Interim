@@ -286,6 +286,23 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   XCTAssertEqualObjects(_controller.title, @"Interim Alto Lobby");
 }
 
+- (void)testShrinksItsTitleInsteadOfCuttingItWhenTheBarIsNarrow {
+  UILabel* title = (UILabel*) _controller.navigationItem.titleView;
+  XCTAssertTrue([title isKindOfClass:UILabel.class]);
+  XCTAssertEqualObjects(title.text, @"Interim Alto Lobby");
+  XCTAssertTrue(title.adjustsFontSizeToFitWidth);
+  XCTAssertLessThan(title.minimumScaleFactor, 1);
+}
+
+- (void)testShowsTheButtonsOfItsBarWithNoGlassUnderTheirLightText {
+  for (UIBarButtonItem* button in _controller.navigationItem.rightBarButtonItems) {
+    XCTAssertEqualObjects(button.tintColor, LobbyPalette.text);
+    if (@available(iOS 26.0, *)) {
+      XCTAssertTrue(button.hidesSharedBackground);
+    }
+  }
+}
+
 - (void)testShowsTheAppIconBeforeItsTitle {
   UIBarButtonItem* item = _controller.navigationItem.leftBarButtonItem;
   UIImageView*     icon = (UIImageView*) item.customView;
@@ -331,6 +348,22 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
     XCTAssertLessThanOrEqual(about.frame.size.width, page.width - 24);
     XCTAssertLessThan(CGRectGetMaxY([about convertRect:about.bounds toView:_controller.collectionView]), CGRectGetMinY([self frameOfCard:0]));
   }
+}
+
+- (void)testPutsTheTextOnTheAltoAtTheLeftOfItsCardAndTheArrowAtTheRight {
+  for (const CGSize page : { IPAD, IPHONE }) {
+    [self showAPageOf:page];
+    UIButton* about = [self aboutButton];
+    [about layoutIfNeeded];
+    XCTAssertLessThan(CGRectGetMinX([about.titleLabel convertRect:about.titleLabel.bounds toView:about]), 24);
+    XCTAssertGreaterThan(CGRectGetMaxX([about.imageView convertRect:about.imageView.bounds toView:about]), about.bounds.size.width - 24);
+  }
+}
+
+- (void)testShowsTheHintOfTheSearchFieldInAColorThatReadsOnIt {
+  UISearchTextField* field = [self tools].searchField;
+  XCTAssertEqualObjects(field.attributedPlaceholder.string, @"Search demos and their programs");
+  XCTAssertEqualObjects([field.attributedPlaceholder attribute:NSForegroundColorAttributeName atIndex:0 effectiveRange:nil], LobbyPalette.muted);
 }
 
 - (void)testShowsTheCreditsFromItsBar {

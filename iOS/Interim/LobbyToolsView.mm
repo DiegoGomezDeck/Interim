@@ -53,7 +53,9 @@ static const CGFloat   GAP           = 12;
   configuration.background.backgroundColor = LobbyPalette.surface;
   configuration.background.strokeColor     = LobbyPalette.border;
   configuration.background.strokeWidth     = BORDER_WIDTH;
-  return [UIButton buttonWithConfiguration:configuration primaryAction:nil];
+  UIButton* button = [UIButton buttonWithConfiguration:configuration primaryAction:nil];
+  button.contentHorizontalAlignment = UIControlContentHorizontalAlignmentFill;
+  return button;
 }
 
 + (UISearchTextField*)newSearchField {
@@ -61,7 +63,7 @@ static const CGFloat   GAP           = 12;
   field.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
   field.backgroundColor            = LobbyPalette.surface;
   field.textColor                  = LobbyPalette.text;
-  field.placeholder                = SEARCH;
+  field.attributedPlaceholder      = [[NSAttributedString alloc] initWithString:SEARCH attributes:@{ NSForegroundColorAttributeName : LobbyPalette.muted }];
   field.accessibilityLabel         = SEARCH;
   field.autocapitalizationType     = UITextAutocapitalizationTypeNone;
   field.autocorrectionType         = UITextAutocorrectionTypeNo;
