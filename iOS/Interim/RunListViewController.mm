@@ -5,6 +5,7 @@
 #import "RunBackground.h"
 
 #include "ResourceFiles.hpp"
+#include "Room.hpp"
 #include "Run.hpp"
 #include "RunCatalogue.hpp"
 #include "RunSelection.hpp"
@@ -16,7 +17,6 @@
 #include <vector>
 
 static NSString* const CELL                   = @"Run";
-static NSString* const ROOM_CELL              = @"Room";
 static NSString* const TOGGLE_CELL            = @"Toggle";
 static NSString* const SECTION_HEADER         = @"Section";
 static NSString* const TITLE                  = @"Interim";
@@ -67,7 +67,6 @@ static NSString* textOf(const std::string& text) {
 - (void)viewDidLoad {
   [super viewDidLoad];
   [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:CELL];
-  [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:ROOM_CELL];
   [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:TOGGLE_CELL];
   [self.tableView registerClass:UITableViewHeaderFooterView.class forHeaderFooterViewReuseIdentifier:SECTION_HEADER];
   UINavigationBarAppearance* bar = [[UINavigationBarAppearance alloc] init];
@@ -141,20 +140,28 @@ static NSString* textOf(const std::string& text) {
   return ![self isRoomSection:indexPath.section] && indexPath.row == _selection->size();
 }
 
-- (UITableViewCell*)tableView:(UITableView*)tableView cellForRowAtIndexPath:(NSIndexPath*)indexPath {
-  if ([self isRoomSection:indexPath.section]) {
-    return [self roomCellIn:tableView of:_rooms->room((int) indexPath.row)];
-  }
-  return [self isToggleRow:indexPath] ? [self toggleCellIn:tableView] : [self runCellIn:tableView of:_selection->run((int) indexPath.row)];
+- (Room)roomOfRow:(NSIndexPath*)indexPath {
+  return [self isRoomSection:indexPath.section] ? _rooms->room((int) indexPath.row) : Room(_selection->run((int) indexPath.row));
 }
 
-- (UITableViewCell*)roomCellIn:(UITableView*)tableView of:(const Room&)room {
+- (std::string)detailsOfRow:(NSIndexPath*)indexPath {
+  return [self isRoomSection:indexPath.section] ? RoomText::details(_rooms->room((int) indexPath.row)) : RunText::details(_selection->run((int) indexPath.row));
+}
+
+- (UITableViewCell*)tableView:(UITableView*)tableView cellForRowAtIndexPath:(NSIndexPath*)indexPath {
+  if ([self isToggleRow:indexPath]) {
+    return [self toggleCellIn:tableView];
+  }
+  return [self cellIn:tableView of:[self roomOfRow:indexPath] details:[self detailsOfRow:indexPath]];
+}
+
+- (UITableViewCell*)cellIn:(UITableView*)tableView of:(const Room&)room details:(const std::string&)details {
   const bool                  available = room.isAvailableIn(_restricted, _files);
-  UITableViewCell*            cell      = [tableView dequeueReusableCellWithIdentifier:ROOM_CELL];
+  UITableViewCell*            cell      = [tableView dequeueReusableCellWithIdentifier:CELL];
   UIListContentConfiguration* content   = [UIListContentConfiguration subtitleCellConfiguration];
   content.text                               = textOf(room.name());
-  content.secondaryText                      = [self lines:room.description() details:RoomText::details(room) missing:room.missingPacksIn(_restricted, _files)];
-  content.image                              = [self thumbnailOfRoom:room];
+  content.secondaryText                      = [self lines:room.description() details:details missing:room.missingPacksIn(_restricted, _files)];
+  content.image                              = [self thumbnailOf:room];
   content.imageProperties.maximumSize        = [self thumbnailSize];
   content.imageProperties.reservedLayoutSize = [self thumbnailSize];
   content.textProperties.color               = available ? UIColor.labelColor : UIColor.secondaryLabelColor;
@@ -176,30 +183,8 @@ static NSString* textOf(const std::string& text) {
   return cell;
 }
 
-- (UITableViewCell*)runCellIn:(UITableView*)tableView of:(const Run&)run {
-  const bool                  available = run.isAvailableIn(_restricted, _files);
-  UITableViewCell*            cell      = [tableView dequeueReusableCellWithIdentifier:CELL];
-  UIListContentConfiguration* content   = [UIListContentConfiguration subtitleCellConfiguration];
-  content.text                               = textOf(run.name());
-  content.secondaryText                      = [self detailsOf:run missing:run.missingPacksIn(_restricted, _files)];
-  content.image                              = [self thumbnailOf:run];
-  content.imageProperties.maximumSize        = [self thumbnailSize];
-  content.imageProperties.reservedLayoutSize = [self thumbnailSize];
-  content.textProperties.color               = available ? UIColor.labelColor : UIColor.secondaryLabelColor;
-  cell.contentConfiguration                  = content;
-  cell.backgroundConfiguration               = [RunBackground rowConfigurationOf:run];
-  cell.overrideUserInterfaceStyle            = [RunBackground rowStyleOf:run];
-  cell.selectionStyle                        = available ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
-  cell.accessoryType                         = available ? UITableViewCellAccessoryDisclosureIndicator : UITableViewCellAccessoryNone;
-  return cell;
-}
-
 - (CGSize)thumbnailSize {
   return self.traitCollection.horizontalSizeClass == UIUserInterfaceSizeClassCompact ? COMPACT_THUMBNAIL_SIZE : THUMBNAIL_SIZE;
-}
-
-- (NSString*)detailsOf:(const Run&)run missing:(const std::vector<std::string>&)missing {
-  return [self lines:run.description() details:RunText::details(run) missing:missing];
 }
 
 - (NSString*)lines:(const std::string&)description details:(const std::string&)details missing:(const std::vector<std::string>&)missing {
@@ -214,16 +199,8 @@ static NSString* textOf(const std::string& text) {
   return [lines componentsJoinedByString:LINE];
 }
 
-- (UIImage*)thumbnailOf:(const Run&)run {
-  return [self thumbnailAt:run.screenshotIn(_restricted) saved:run.hasScreenshotIn(_restricted, _files)];
-}
-
-- (UIImage*)thumbnailOfRoom:(const Room&)room {
-  return [self thumbnailAt:room.screenshotIn(_restricted) saved:room.hasScreenshotIn(_restricted, _files)];
-}
-
-- (UIImage*)thumbnailAt:(const std::string&)path saved:(bool)saved {
-  UIImage* screenshot = saved ? [UIImage imageWithContentsOfFile:textOf(path)] : nil;
+- (UIImage*)thumbnailOf:(const Room&)room {
+  UIImage* screenshot = room.hasScreenshotIn(_restricted, _files) ? [UIImage imageWithContentsOfFile:textOf(room.screenshotIn(_restricted))] : nil;
   return screenshot != nil ? screenshot : [self noScreenshot];
 }
 
@@ -244,21 +221,14 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (std::vector<std::string>)missingPacksOfRow:(NSIndexPath*)indexPath {
-  if ([self isRoomSection:indexPath.section]) {
-    return _rooms->room((int) indexPath.row).missingPacksIn(_restricted, _files);
-  }
   if ([self isToggleRow:indexPath]) {
     return {};
   }
-  return _selection->run((int) indexPath.row).missingPacksIn(_restricted, _files);
-}
-
-- (NSString*)nameOfRow:(NSIndexPath*)indexPath {
-  return textOf([self isRoomSection:indexPath.section] ? _rooms->room((int) indexPath.row).name() : _selection->run((int) indexPath.row).name());
+  return [self roomOfRow:indexPath].missingPacksIn(_restricted, _files);
 }
 
 - (void)explain:(const std::vector<std::string>&)missing ofRow:(NSIndexPath*)indexPath {
-  UIAlertController* alert = [UIAlertController alertControllerWithTitle:[self nameOfRow:indexPath] message:textOf(RunText::missingPacks(missing)) preferredStyle:UIAlertControllerStyleAlert];
+  UIAlertController* alert = [UIAlertController alertControllerWithTitle:textOf([self roomOfRow:indexPath].name()) message:textOf(RunText::missingPacks(missing)) preferredStyle:UIAlertControllerStyleAlert];
   [alert addAction:[UIAlertAction actionWithTitle:OK style:UIAlertActionStyleDefault handler:nil]];
   [self presentViewController:alert animated:YES completion:nil];
 }
