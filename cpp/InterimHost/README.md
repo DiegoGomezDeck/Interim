@@ -96,7 +96,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `AudioSampleBatch` keeps the samples an Alto writes, each with its cycle, until cleared: a Web Worker running a
   room's focused Alto sends them to the page at the end of each frame, and the page writes them into its
   `ResamplingAudioSink`.
-- Activity (`activity/`): `AltoHardwareActivity`, `DiabloLights`, `TaskTitle` (the manual's title of each task), `ActivityJSON` (one frame
+- Activity (`activity/`): `AltoHardwareActivity`, `DiabloLights`, `TaskTitle` (the name and the manual's title of each task), `TaskGroup` (emulator, disk, display...), `HeadsPlace` (where the heads of a drive are, as text), `ActivityJSON` (one frame
   for the web panel) and `ActivityText` (the same frame as `InfoLine`s for the iOS info: running or halted, the cycles
   of each task, four a line, the emulator's MPC and the Nova PC, each drive's lit lights and heads, the DAC's samples).
 - Room (`room/`): `FocusableMachine`, what the focus of a room needs of each of its Altos: the `PacedInput` a host's

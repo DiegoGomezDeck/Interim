@@ -1,7 +1,8 @@
 function AltoCard(machine, label, run, typeOnTheAlto, close) {
-  var element = document.createElement("section");
-  var speed   = part("span", "speed", "");
-  var buttons = run.commands.map(buttonOf);
+  var element  = document.createElement("section");
+  var speed    = part("span", "speed", "");
+  var activity = AltoActivity(run.tridents);
+  var buttons  = run.commands.map(buttonOf);
 
   function part(tag, className, text) {
     var made         = document.createElement(tag);
@@ -44,6 +45,18 @@ function AltoCard(machine, label, run, typeOnTheAlto, close) {
 
   function show(isOpen) {
     element.hidden = !isOpen;
+    drawTheActivity();
+  }
+
+  function drawTheActivity() {
+    if (!element.hidden) {
+      activity.draw();
+    }
+  }
+
+  function showActivity(json) {
+    activity.keep(json);
+    drawTheActivity();
   }
 
   function enable(isRunning) {
@@ -59,7 +72,7 @@ function AltoCard(machine, label, run, typeOnTheAlto, close) {
   element.className = "altoCard";
   element.hidden    = true;
   element.setAttribute("aria-label", label);
-  element.append(part("h2", "", label), closeButton(), part("p", "machine", run.system + ", " + run.controlRAM + " control RAM"), speed, marked("description", run.description));
+  element.append(part("h2", "", label), closeButton(), part("p", "machine", run.system + ", " + run.controlRAM + " control RAM"), speed, marked("description", run.description), activity.element);
   if (buttons.length > 0) {
     element.append(part("h3", "", "Commands"));
   }
@@ -67,5 +80,5 @@ function AltoCard(machine, label, run, typeOnTheAlto, close) {
   if (run.help) {
     element.append(helpFold());
   }
-  return { element: element, show: show, enable: enable, showSpeed: showSpeed };
+  return { element: element, show: show, enable: enable, showSpeed: showSpeed, showActivity: showActivity };
 }

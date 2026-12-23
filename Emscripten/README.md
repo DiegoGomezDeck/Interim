@@ -129,7 +129,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   its help says; with or without them, no run, a missing or wrong run, missing
   PROMs, Alto II XM or Alto I, or `ROM/ACSOURCE.OLD` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
   launcher, its rooms before its runs, the screenshot of their first Alto and the problem of a wrong room, `room.html` (every Alto of the room started in
-  the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, a ? typed on the focused Alto, the panel with the help of a room, of a run and of a room with none, beside the room or over it, and the command of a step typed on its Alto, each Alto's title and the card it opens with its description, speed, help and commands, the command typed on it only, one Alto alone, a stop for each pinch on the trackpad and with two fingers, the Altos moving to their places, or at once with reduced motion, which every other check asks for, the screens at whole device pixels when there is room for less than a tenth above them, the focused music Alto heard and no other, the problem of a wrong room, the choice between starting from scratch and a snapshot, and `SetTime` on the `time-server` room opened from its snapshot, when it is there; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time, and the one of `runs/xmsmall.json`, which starts focused, with the keyboard and no Overview button), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
+  the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, a ? typed on the focused Alto, the panel with the help of a room, of a run and of a room with none, beside the room or over it, and the command of a step typed on its Alto, each Alto's title and the card it opens with its description, speed, hardware activity, help and commands, the command typed on it only, one Alto alone, a stop for each pinch on the trackpad and with two fingers, the Altos moving to their places, or at once with reduced motion, which every other check asks for, the screens at whole device pixels when there is room for less than a tenth above them, the focused music Alto heard and no other, the problem of a wrong room, the choice between starting from scratch and a snapshot, and `SetTime` on the `time-server` room opened from its snapshot, when it is there; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time, and the one of `runs/xmsmall.json`, which starts focused, with the keyboard and no Overview button), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
   thumbnail is a PNG served by a route).
   `interim-browser-tests` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
   It runs its independent checks one a core at a time, each in a browser session of its own (`INTERIM_CONCURRENT_CHECKS` sets
@@ -498,8 +498,8 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
 - Each Alto has a title (`html/alto-title.js`), the `label` the room file gives it, blue when it is focused and gray otherwise, as short as its text: above its screen or turned on
   its left, whichever leaves the screens larger. Its name opens and closes the Alto's card; its icon shows the Alto alone, filling the window
   over the masthead and the panel (not the browser's full screen, which Esc leaves and Bravo needs), and brings the room back.
-- The card of an Alto (`html/alto-card.js`), translucent, over its screen's corner, one open at a time, shows its machine, speed, red below real time, description, a
-  button for each of its commands and its help, folded. It opens for any Alto without moving the focus. A command, enabled once every Worker has
+- The card of an Alto (`html/alto-card.js`), translucent, over its screen's corner, one open at a time, shows its machine, speed, red below real time, description,
+  the activity of its hardware (`html/alto-activity.js`, see "Hardware activity"), a button for each of its commands and its help, folded. It opens for any Alto without moving the focus. A command, enabled once every Worker has
   started, closes the card, focuses its Alto, types the command on it only, through its Worker, as a paste, and gives
   `#roomScreens` the keyboard. The keys, clicks and moves on titles and cards do not reach the Alto.
 - The Altos move to their new places in 0.3 s when the focus or the stop changes, at once when the window changes its size or the browser asks for reduced motion.
@@ -603,7 +603,7 @@ page made by the test, not a Xerox sheet.
 
 ## Hardware activity
 
-Under the speed line the page shows, once a frame, what the hardware did in that frame. It answers "is it running or
+`alto.html`, under the speed line, and `room.html`, in the card of each Alto, show, once a frame, what the hardware did in that frame. It answers "is it running or
 hung?" when the screen shows nothing new. Its lights are an emulator aid: a real Alto has no such lamps.
 
 - **Counting in the core, by Decorators** (`cpp/Interim/activity/`): `CountingTaskSpecificFunctions`,
@@ -636,6 +636,12 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
     reads its pack only while it transfers, so read needs no task's cycles. There are no cylinder, head or sector
     lights for Trident drives.
   - The DAC's samples per frame.
+- **One source:** `ActivityJSON` gives each task its group (`TaskGroup`) and each drive the place of its heads as text
+  (`HeadsPlace`), which the pages show as they come. The iOS app's `ActivityText` takes the place from `HeadsPlace` too.
+- **In the card of an Alto** (`html/alto-activity.js`): Running / Halted, the bar, the lights and cylinder of DP0 and DP1,
+  a row for each Trident drive of its run and the Ethernet task's cycles; "Details", folded, has each task's cycles, the
+  MPC, the Nova PC, the head and sector of each drive and the DAC. Every Alto of a room shows its own, focused or not. A closed card draws nothing; one
+  that opens draws the last frame, so an Alto that halted says Halted.
 
 ## Sound
 

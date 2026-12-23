@@ -1,3 +1,4 @@
+#include "AltoActivityChecks.hpp"
 #include "BrowserTests.hpp"
 #include "CheckConcurrency.hpp"
 #include "CheckList.hpp"
@@ -51,27 +52,28 @@ int main(int argc, char** argv) {
     return 1;
   }
   chrome->start();
-  const BrowserTests    tests(TestBuild(argv[1], resourcesOf(argv[1])), *chrome, *webKit);
-  const ProgramChecks   programs(tests);
-  const StartChecks     start(tests);
-  const RunFileChecks   runFiles(tests);
-  const LayoutChecks    layout(tests);
-  const TouchChecks     touch(tests);
-  const BootChecks      boot(tests);
-  const LauncherChecks  launcher(tests);
-  const RunChecks       runs(tests);
-  const ComputerChecks  computer(tests);
-  const SmalltalkChecks smalltalk(tests);
-  const MusicChecks     music(tests);
-  const SpruceChecks    spruce(tests);
-  const CableChecks     cable(tests);
-  const RoomChecks      rooms(tests);
-  const SnapshotChecks  snapshots(tests);
-  const WebKitChecks    inWebKit(tests);
-  const SpeedChecks     speed(tests);
-  CheckList             longOnes;
-  CheckList             independent;
-  CheckList             speedOnes;
+  const BrowserTests       tests(TestBuild(argv[1], resourcesOf(argv[1])), *chrome, *webKit);
+  const ProgramChecks      programs(tests);
+  const StartChecks        start(tests);
+  const RunFileChecks      runFiles(tests);
+  const LayoutChecks       layout(tests);
+  const TouchChecks        touch(tests);
+  const BootChecks         boot(tests);
+  const LauncherChecks     launcher(tests);
+  const RunChecks          runs(tests);
+  const ComputerChecks     computer(tests);
+  const SmalltalkChecks    smalltalk(tests);
+  const MusicChecks        music(tests);
+  const SpruceChecks       spruce(tests);
+  const CableChecks        cable(tests);
+  const RoomChecks         rooms(tests);
+  const AltoActivityChecks activity(tests);
+  const SnapshotChecks     snapshots(tests);
+  const WebKitChecks       inWebKit(tests);
+  const SpeedChecks        speed(tests);
+  CheckList                longOnes;
+  CheckList                independent;
+  CheckList                speedOnes;
   smalltalk.addTo(longOnes);
   music.addTo(longOnes);
   spruce.addTo(longOnes);
@@ -90,6 +92,7 @@ int main(int argc, char** argv) {
   computer.addTheBootsTo(independent);
   independent.take(std::move(longOnes));
   rooms.addTo(independent);
+  activity.addTo(independent);
   snapshots.addTo(independent);
   inWebKit.addTo(independent);
   speed.addTo(speedOnes);

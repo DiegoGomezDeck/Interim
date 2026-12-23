@@ -66,6 +66,32 @@
       .altoCard .close { position: absolute; top: 4px; right: 4px; justify-content: center; width: 28px; min-height: 28px; padding: 0; border: 0; background: none; }
       .altoCard .type { display: flex; flex-wrap: wrap; gap: 2px 8px; width: 100%; min-height: 0; margin-bottom: 4px; padding: 5px 10px; text-align: start; }
       .altoCard .type code { padding: 0; border: 0; background: none; color: var(--muted); }
+      .altoCard .activity { font-size: 12px; font-variant-numeric: tabular-nums; }
+      .altoCard .activity h3 { display: flex; justify-content: space-between; }
+      .altoCard .state { color: var(--text); text-transform: none; }
+      .altoCard .bar { display: flex; gap: 2px; height: 8px; margin-bottom: 6px; overflow: hidden; border-radius: 4px; background: var(--surface-high); }
+      .altoCard .bar span { min-width: 0; background: var(--task-group); }
+      .altoCard .bar span[hidden] { display: none; }
+      .altoCard .row { margin-top: 3px; white-space: nowrap; }
+      .altoCard .row > .name { display: inline-block; min-width: 30px; }
+      .altoCard .light { display: inline-block; margin-inline-end: 4px; padding: 0 5px; border-radius: 4px; background: var(--surface-high); color: var(--faint); }
+      .altoCard .light.lit { background: var(--text); color: var(--background); }
+      .altoCard .activity .place, .altoCard .activity .cycles, .altoCard .activity details { color: var(--muted); }
+      .altoCard .activity details { margin-top: 6px; }
+      .altoCard .activity summary { cursor: pointer; }
+      .altoCard .activity code { display: inline-block; width: 6ch; margin-inline-end: 6px; padding: 0; border: 0; background: none; text-align: right; }
+      .altoCard .activity .dac { display: inline-block; width: 6ch; text-align: right; }
+      .altoCard .tasks { display: grid; grid-template-columns: repeat(2, auto 7ch); gap: 2px 10px; justify-content: start; }
+      .altoCard .task { display: contents; }
+      .altoCard .task .name::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 4px; border-radius: 2px; background: var(--task-group); }
+      .altoCard .row > .cycles { display: inline-block; width: 7ch; }
+      .altoCard .activity .cycles { text-align: right; }
+      [data-task-group="emulator"]       { --task-group: #338ced; }
+      [data-task-group="disk"]           { --task-group: #e76624; }
+      [data-task-group="Ethernet"]       { --task-group: #00a888; }
+      [data-task-group="memory refresh"] { --task-group: #d28e05; }
+      [data-task-group="display"]        { --task-group: #e24d8b; }
+      [data-task-group="other"]          { --task-group: #9887ef; }
       @media (prefers-reduced-motion: reduce) {
         #roomScreens.moving canvas, #roomScreens.moving .altoTitle, #roomScreens.moving #roomBackdrop { transition: none; }
       }
@@ -138,6 +164,7 @@
     <script src="background.js"></script>
     <script src="mouse-buttons.js"></script>
     <script src="alto-title.js"></script>
+    <script src="alto-activity.js"></script>
     <script src="alto-card.js"></script>
     <script src="help-panel.js"></script>
     <script src="printed-sheets.js"></script>
@@ -830,6 +857,7 @@
         },
         onAltoActivity: function(machine, json) {
           document.getElementById("altoScreen" + machine).classList.remove("splash");
+          cards[machine].showActivity(json);
         },
         onAltoHalted: function(machine, reason, cycles) {
           window.interimHalts.push({ machine: machine, reason: reason, cycles: cycles });
