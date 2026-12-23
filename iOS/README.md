@@ -192,7 +192,7 @@ the room's. The app types nothing for the user. A run on the cable asks for its 
 ### Your snapshots
 
 Save, beside Lobby, takes a snapshot of every Alto of the room at the moment of the tap and then asks for its name in a
-`SaveSnapshotAlert`, which proposes the date and the time; a name already used gets a number after it, so no snapshot is
+`SaveSnapshotAlert`, which proposes the file name of the room or run, the date and the time, as `network-mail-2026-12-23 17.45`; a name already used gets a number after it, so no snapshot is
 ever written over. The room waits, for a moment too short to see, until no packet is on its cable; with a halted Alto
 nothing is saved, and an alert says why. The packs of a run live in memory only, so this is also the way to keep what was
 written on them. The snapshots are in the app's Documents, in `Snapshots/rooms/<room>/` or `Snapshots/runs/<run>/`

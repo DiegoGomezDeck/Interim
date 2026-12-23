@@ -11,11 +11,11 @@ static NSString* const FIXED_LOCALE    = @"en_US_POSIX";
   __weak id<SaveSnapshotAlertListener> _listener;
 }
 
-+ (NSString*)proposalAt:(NSDate*)date {
++ (NSString*)proposalOf:(NSString*)demo at:(NSDate*)date {
   NSDateFormatter* formatter = [[NSDateFormatter alloc] init];
   formatter.locale     = [NSLocale localeWithLocaleIdentifier:FIXED_LOCALE];
   formatter.dateFormat = PROPOSAL_FORMAT;
-  return [formatter stringFromDate:date];
+  return [NSString stringWithFormat:@"%@-%@", demo.lastPathComponent.stringByDeletingPathExtension, [formatter stringFromDate:date]];
 }
 
 - (instancetype)initWithProposal:(NSString*)proposal listener:(id<SaveSnapshotAlertListener>)listener {

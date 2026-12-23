@@ -62,7 +62,7 @@
   XCTAssertEqual(_listener.cancelled, 1);
 }
 
-- (void)testProposesTheDateAndTimeAsAFileNameCanHaveThem {
+- (void)testProposesTheNameOfTheRoomOrRunThenTheDateAndTimeAsAFileNameCanHaveThem {
   NSDateComponents* parts = [[NSDateComponents alloc] init];
   parts.year   = 2026;
   parts.month  = 12;
@@ -70,7 +70,9 @@
   parts.hour   = 9;
   parts.minute = 5;
   NSCalendar* calendar = [NSCalendar calendarWithIdentifier:NSCalendarIdentifierGregorian];
-  XCTAssertEqualObjects([SaveSnapshotAlert proposalAt:[calendar dateFromComponents:parts]], @"2026-12-23 09.05");
+  NSDate* date = [calendar dateFromComponents:parts];
+  XCTAssertEqualObjects([SaveSnapshotAlert proposalOf:@"rooms/network-mail.json" at:date], @"network-mail-2026-12-23 09.05");
+  XCTAssertEqualObjects([SaveSnapshotAlert proposalOf:@"runs/xmsmall.json" at:date], @"xmsmall-2026-12-23 09.05");
 }
 
 @end

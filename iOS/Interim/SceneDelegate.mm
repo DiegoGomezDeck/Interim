@@ -267,7 +267,7 @@ static NSString* const SNAPSHOT_FOLDER        = @"Snapshots";
     [self tellThatNothingWasSaved:refused.what()];
     return;
   }
-  _saveSnapshotAlert = [[SaveSnapshotAlert alloc] initWithProposal:[SaveSnapshotAlert proposalAt:NSDate.date] listener:self];
+  _saveSnapshotAlert = [[SaveSnapshotAlert alloc] initWithProposal:[SaveSnapshotAlert proposalOf:[NSString stringWithUTF8String:_chosenDemo.c_str()] at:NSDate.date] listener:self];
   [_alto presentViewController:_saveSnapshotAlert.controller animated:YES completion:nil];
 }
 

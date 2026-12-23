@@ -14,7 +14,7 @@
 
 @property(nonatomic, readonly) UIAlertController* controller;
 
-+ (NSString*)proposalAt:(NSDate*)date;
++ (NSString*)proposalOf:(NSString*)demo at:(NSDate*)date;
 
 - (instancetype)initWithProposal:(NSString*)proposal listener:(id<SaveSnapshotAlertListener>)listener NS_DESIGNATED_INITIALIZER;
 
