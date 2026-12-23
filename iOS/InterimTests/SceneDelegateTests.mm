@@ -29,6 +29,8 @@
 static const std::string TWO_STATIONS = "two-stations.json";
 static const std::string XMSMALL      = "xmsmall.json";
 static const int         NOT_THERE    = -1;
+static const double      LIMIT        = 10;
+static const double      TRY_SECONDS  = 0.01;
 static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
 
 @interface SceneDelegateTests : XCTestCase
@@ -127,19 +129,37 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   XCTAssertTrue([navigation.topViewController isKindOfClass:RunListViewController.class]);
 }
 
+- (BOOL)isSettledOn:(Class)pageClass {
+  UINavigationController* navigation = (UINavigationController*) [self shownController];
+  UIViewController*       page       = navigation.topViewController;
+  return [page isKindOfClass:pageClass] && page.viewIfLoaded.window != nil && navigation.transitionCoordinator == nil;
+}
+
+- (void)waitForTheNavigationToSettleOn:(Class)pageClass {
+  NSDate* const limit = [NSDate dateWithTimeIntervalSinceNow:LIMIT];
+  while (![self isSettledOn:pageClass] && limit.timeIntervalSinceNow > 0) {
+    [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:TRY_SECONDS]];
+  }
+  XCTAssertTrue([self isSettledOn:pageClass]);
+}
+
 - (void)testShowsTheGeneralHelpOverTheLobby {
   UINavigationController* navigation = (UINavigationController*) [self shownController];
+  [self waitForTheNavigationToSettleOn:RunListViewController.class];
   [(id<RunListDelegate>) _scene.delegate runListDidAskForHelp:(RunListViewController*) navigation.topViewController];
-  XCTAssertTrue([navigation.topViewController isKindOfClass:HelpPageViewController.class]);
+  [self waitForTheNavigationToSettleOn:HelpPageViewController.class];
   [navigation popViewControllerAnimated:NO];
+  [self waitForTheNavigationToSettleOn:RunListViewController.class];
 }
 
 - (void)testShowsTheTextOnTheAltoOverTheLobby {
   UINavigationController* navigation = (UINavigationController*) [self shownController];
+  [self waitForTheNavigationToSettleOn:RunListViewController.class];
   [(id<RunListDelegate>) _scene.delegate runListDidAskForAbout:(RunListViewController*) navigation.topViewController];
-  XCTAssertTrue([navigation.topViewController isKindOfClass:HelpPageViewController.class]);
+  [self waitForTheNavigationToSettleOn:HelpPageViewController.class];
   XCTAssertEqualObjects(navigation.topViewController.title, @"The Xerox Alto");
   [navigation popViewControllerAnimated:NO];
+  [self waitForTheNavigationToSettleOn:RunListViewController.class];
 }
 
 - (BOOL)hasThePackOfKeyTest {
