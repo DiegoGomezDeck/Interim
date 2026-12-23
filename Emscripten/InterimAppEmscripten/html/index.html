@@ -112,21 +112,31 @@
         return created;
       }
 
-      function runCard(run, saved) {
+      function cardOf(shown, file, details, saved) {
         var card  = element("li");
         var body  = element("div", "body");
         var title = element("h2");
         var link  = element("a");
-        link.href        = ROOM_PAGE + run.file;
-        link.textContent = run.name;
+        var list  = element("ul", "details");
+        link.href        = ROOM_PAGE + file;
+        link.textContent = shown.name;
         title.append(link);
         body.append(title);
-        var description = appendLine(body, "description", run.description);
-        link.title      = description ? run.name + "\n" + description.textContent : run.name;
-        body.append(details(run));
-        card.append(thumbnail(saved.includes(run.screenshot) ? run.screenshot : null), body);
-        paint(card, run);
+        var description = appendLine(body, "description", shown.description);
+        link.title      = description ? shown.name + "\n" + description.textContent : shown.name;
+        list.append.apply(list, details);
+        body.append(list);
+        card.append(thumbnail(saved.includes(shown.screenshot) ? shown.screenshot : null), body);
+        paint(card, shown);
         return card;
+      }
+
+      function runCard(run, saved) {
+        return cardOf(run, run.file, detailsOf(run), saved);
+      }
+
+      function roomCard(room, saved) {
+        return cardOf(room, ROOM_FOLDER + room.file, room.details.map(detail), saved);
       }
 
       function paint(card, shown) {
@@ -134,25 +144,6 @@
           card.style.backgroundColor = shown.backgroundColor;
           card.classList.toggle("onLight", shown.onLightBackground);
         }
-      }
-
-      function roomCard(room, saved) {
-        var card  = element("li");
-        var body  = element("div", "body");
-        var title = element("h2");
-        var link  = element("a");
-        var list  = element("ul", "details");
-        link.href        = ROOM_PAGE + ROOM_FOLDER + room.file;
-        link.textContent = room.name;
-        title.append(link);
-        body.append(title);
-        var description = appendLine(body, "description", room.description);
-        link.title      = description ? room.name + "\n" + description.textContent : room.name;
-        list.append.apply(list, room.details.map(detail));
-        body.append(list);
-        card.append(thumbnail(saved.includes(room.screenshot) ? room.screenshot : null), body);
-        paint(card, room);
-        return card;
       }
 
       function thumbnail(path) {
@@ -167,13 +158,9 @@
         return frame;
       }
 
-      function details(run) {
-        var list = element("ul", "details");
-        list.append(detail(run.system), detail(run.controlRAM + " control RAM"), packDetail(0, run.drive0));
-        if (run.drive1) {
-          list.append(packDetail(1, run.drive1));
-        }
-        return list;
+      function detailsOf(run) {
+        var details = [detail(run.system), detail(run.controlRAM + " control RAM"), packDetail(0, run.drive0)];
+        return run.drive1 ? details.concat(packDetail(1, run.drive1)) : details;
       }
 
       function packDetail(unit, path) {
