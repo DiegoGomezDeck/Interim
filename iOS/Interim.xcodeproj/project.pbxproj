@@ -571,6 +571,8 @@
 				OTHER_LDFLAGS = (
 					"-lz",
 					"-framework",
+					AVFoundation,
+					"-framework",
 					CoreGraphics,
 					"-framework",
 					QuartzCore,
@@ -594,6 +596,8 @@
 				);
 				OTHER_LDFLAGS = (
 					"-lz",
+					"-framework",
+					AVFoundation,
 					"-framework",
 					CoreGraphics,
 					"-framework",
