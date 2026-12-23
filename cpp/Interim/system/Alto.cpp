@@ -7,7 +7,8 @@ Alto::Alto(const PROMImages* proms, const AltoSystem* system, const ControlMemor
   _dispatch(proms, &system->dispatchPROMChip()),
   _devices(system->newInputDevices()),
   _input(_devices),
-  _dac(_devices),
+  _utilout(_devices),
+  _dac(&_utilout),
   _mainMemory(system->newMainMemory(&_dac)),
   _machine(&_microcode, &_constants, _mainMemory, &system->systemType(), controlMemory, &_dispatch, hostAddress, boards)
 {
@@ -49,6 +50,10 @@ void Alto::plugInto(EthernetTransceiver* transceiver) {
 
 void Alto::connectAudioSink(AudioSink* sink) {
   _dac.connect(sink, _machine.clock());
+}
+
+void Alto::plugIntoUtilityPort(UtilityPortDevice* device) {
+  _utilout.plug(device, _machine.clock());
 }
 
 void Alto::connectPageSink(PageSink* pageSink) {

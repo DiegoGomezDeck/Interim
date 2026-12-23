@@ -22,6 +22,7 @@
 #include "fakes/RefusingFunctionsFake.hpp"
 #include "fakes/TridentMicroInstructionMemoryFake.hpp"
 #include "fakes/TridentPackFake.hpp"
+#include "fakes/UtilityPortDeviceSpy.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputPacer.hpp"
 #include "input/Keyboard.hpp"
@@ -340,4 +341,33 @@ TEST_CASE("Alto connects an AudioSink to its Digital-Analog Converter: the sink 
   REQUIRE(sink.cycles().size() == 1);
   CHECK(sink.cycles().front() > 0);
   CHECK(sink.cycles().front() < cycles);
+}
+
+TEST_CASE("Alto plugs a device into its utility port: the device gets the word its microcode stores at 177016B, stamped with the cycle of the store (manual 5.4)") {
+  const unsigned int         readR6      = MicroWords::rsel(6);
+  const unsigned int         readR7      = MicroWords::rsel(7);
+  const unsigned int         f1LoadMAR   = MicroWords::f1(SpecialFunction1::LOAD_MAR);
+  const unsigned int         f2LoadMD    = MicroWords::f2(SpecialFunction2::LOAD_MD);
+  const unsigned short       utilout     = 0177016;
+  const unsigned short       word        = 0000100;
+  const int                  waitMemory  = 020;
+  const int                  storeWord   = 021;
+  const int                  loop        = 022;
+  const int                  cycles      = 10;
+  MicroInstructionMemoryFake microcode;
+  UtilityPortDeviceSpy       device;
+  microcode.store(0, readR6 | f1LoadMAR | waitMemory);
+  microcode.store(waitMemory, storeWord);
+  microcode.store(storeWord, readR7 | f2LoadMD | loop);
+  microcode.store(loop, loop);
+  const AltoRig rig(microcode);
+  Alto          alto = rig.alto();
+  alto.plugIntoUtilityPort(&device);
+  alto.machine()->loadableRegisters().loadR(6, utilout);
+  alto.machine()->loadableRegisters().loadR(7, word);
+  alto.run(cycles);
+  CHECK(device.words() == std::vector<unsigned short>({word}));
+  REQUIRE(device.cycles().size() == 1);
+  CHECK(device.cycles().front() > 0);
+  CHECK(device.cycles().front() < cycles);
 }

@@ -23,6 +23,8 @@
 #include "system/AltoBoards.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoSystem.hpp"
+#include "utilityport/UTILOUT.hpp"
+#include "utilityport/UtilityPortDevice.hpp"
 
 #include <string>
 
@@ -36,6 +38,7 @@ private:
   const DispatchPROM        _dispatch;
   InputDevices* const       _devices;
   PacedInput                _input;
+  UTILOUT                   _utilout;
   AudioDAC                  _dac;
   MainMemory* const         _mainMemory;
   AltoHardware              _machine;
@@ -60,6 +63,8 @@ public:
   void plugInto(EthernetTransceiver* transceiver);
 
   void connectAudioSink(AudioSink* sink);
+
+  void plugIntoUtilityPort(UtilityPortDevice* device);
 
   void connectPageSink(PageSink* pageSink);
 
