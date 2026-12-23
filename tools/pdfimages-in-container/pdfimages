@@ -1,0 +1,14 @@
+#!/bin/bash
+
+set -euo pipefail
+
+PDFIMAGES_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PDFIMAGES_IMAGE="interim-pdfimages"
+EXTRACT_IMAGES='cd "$(mktemp -d)" && cat > document.pdf && mkdir images && cd images && pdfimages ../document.pdf "$1" && tar -c *'
+
+pdf="$1"
+prefix="$2"
+
+"${CONTAINER_RUNTIME}" build -q -t "${PDFIMAGES_IMAGE}" - < "${PDFIMAGES_HOME}/Dockerfile" > /dev/null
+"${CONTAINER_RUNTIME}" run --rm -i "${PDFIMAGES_IMAGE}" sh -c "${EXTRACT_IMAGES}" pdfimages "$(basename "${prefix}")" < "${pdf}" \
+   | tar -x -C "$(dirname "${prefix}")"
