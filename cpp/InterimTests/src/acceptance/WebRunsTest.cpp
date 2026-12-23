@@ -174,9 +174,9 @@ TEST_CASE("Of the web runs only the Smalltalk-72 Music System says that it plays
 
 static const std::map<std::string, std::set<std::string>> RUNS_ABOUT = {
   {"smalltalk", {"animation.json", "animbkup.json", "diablo44-blank.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
-  {"games", {"allgames.json", "clark-games.json", "games.json", "gamesb.json", "netboot-games.json"}},
-  {"demos", {}},
-  {"office", {"bravox.json", "bravox-bfs.json", "bravox54.json", "gsl.json", "nonprog.json", "nonprog-bfs.json", "proofreader.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json"}},
+  {"games", {"astro-roids.json", "clark-games.json", "games.json", "gamesb.json", "missile-command.json", "netboot-games.json", "pinball.json", "star-wars.json"}},
+  {"demos", {"dali-clock.json"}},
+  {"office", {"bravo.json", "bravox.json", "bravox-bfs.json", "bravox54.json", "draw.json", "gsl.json", "nonprog.json", "nonprog-bfs.json", "proofreader.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json"}},
   {"network", {"cable-diag.json", "gateway.json", "ifs.json", "ivy.json", "onedisklily.json"}},
   {"programming", {"animation.json", "animbkup.json", "bcpl.json", "bcplprog.json", "boggsifsscavdisk.json", "diablo44-blank.json", "johnsson-3kramtest.json", "josh.json", "mesa5.json", "mesa6.json", "mesaprog.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
   {"tests", {"diag.json", "diags.json", "keytest.json", "orbittest.json", "tdisk4.json", "tdisk8.json"}},
@@ -229,8 +229,14 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"music.json", {"12/18 1200", "@hh", "resume hh.sv2"}},
   {"animbkup.json", {"12/18 1300", "?"}},
   {"games.json", GAMES_PACK_COMMANDS},
-  {"allgames.json", GAMES_PACK_COMMANDS},
+  {"astro-roids.json", {"BootFrom AstroRoids.boot"}},
+  {"dali-clock.json", {"dali"}},
+  {"missile-command.json", {"missile"}},
+  {"pinball.json", {"Pinball", "Pinball-easy"}},
+  {"star-wars.json", {"StarWars"}},
   {"gamesb.json", {"BattleShip", "Chess", "Fly", "Go9", "Invaders", "Kinetic4", "MasterMind", "maze", "MugShot", "Pinball-easy", "Pool", "spacewar", "Trek", "Turkey", "Z-PACMAN"}},
+  {"bravo.json", {"Bravo/e"}},
+  {"draw.json", {"DRAW"}},
   {"clark-games.json", {"AClock", "Dali", "Equinox", "Kal", "Kal60", "Kinetic4", "Maze", "PacMan7", "Polygons", "Pool", "PPong"}},
   {"mesa5.json", {"Binder", "Bravo", "Compiler", "Mesa", "Neptune", "Mesa tachy"}},
   {"st76-boots.json", {"Install", "resume calendar.boot", "resume xmcalendar.boot", "resume QuickSilver.boot"}},
@@ -290,9 +296,9 @@ TEST_CASE("The web runs whose help names the commands that start their program g
 
 static const std::map<std::string, size_t> PROGRAM_LIST_SETUP_STEPS = {
   {"games.json", 0},
-  {"allgames.json", 0},
   {"gamesb.json", 0},
   {"clark-games.json", 0},
+  {"pinball.json", 0},
   {"mesa5.json", 0},
   {"alto-boots.json", 1},
   {"netboot-games.json", 1},
@@ -335,7 +341,7 @@ TEST_CASE("The web runs whose commands are a list of programs give them in the a
   CHECK(found == PROGRAM_LIST_SETUP_STEPS.size());
 }
 
-static const std::set<std::string> HELP_IN_COMMAND_ORDER = {"games.json", "allgames.json", "gamesb.json", "clark-games.json", "mesa5.json", "mesa6.json", "st76-boots.json", "nonprog.json", "gsl.json", "stancsl.json", "bcpl.json", "netboot-games.json"};
+static const std::set<std::string> HELP_IN_COMMAND_ORDER = {"games.json", "gamesb.json", "clark-games.json", "pinball.json", "mesa5.json", "mesa6.json", "st76-boots.json", "nonprog.json", "gsl.json", "stancsl.json", "bcpl.json", "netboot-games.json"};
 
 static std::vector<size_t> helpPositionsOf(const Run& run) {
   std::vector<size_t> positions;

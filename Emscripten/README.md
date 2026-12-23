@@ -280,7 +280,7 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
   gives them, and only them. A text that ends in a backquote, as the Smalltalk-72 lines of `animation` do, types
   Shift+LF before the RETURN: LF runs a Smalltalk-72 line, RETURN only starts a new one. The help names such a
   command without its backquote.
-  The games runs (`games`, `allgames`, `gamesb`, `clark-games`) give one command per game or demo on their pack, as
+  The games runs (`games`, `gamesb`, `clark-games`) give one command per game or demo on their pack, as
   `dsk-ls.sh` lists it: its name, as `Chess`, or `BootFrom AstroRoids.boot` for a `.boot` file (Executive User's
   Guide, `BootFrom.~`).
 
@@ -290,12 +290,14 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 |---|---|---|---|---|
 | `xmsmall.json` | Alto II XM | 1K | `contralto2/Disks/xmsmall.dsk` | `resume xmsmall.boot` for Smalltalk-76, then the demos shown to Steve Jobs in 1979, typed in the Classes window's bottom pane and run with doit |
 | `games.json`, `diag.json`, `bcpl.json`, `nonprog.json`, `bravox54.json` | Alto II XM | 1K | `contralto2/Disks/<name>.dsk` | |
+| `astro-roids.json`, `dali-clock.json`, `missile-command.json`, `pinball.json`, `star-wars.json` | Alto II XM | 1K | `contralto2/Disks/games.dsk`, the pack of `games.json` | `BootFrom AstroRoids.boot`, `dali`, `missile`, `Pinball` and `StarWars` |
+| `bravo.json`, `draw.json` | Alto II XM | 1K | `contralto2/Disks/nonprog.dsk`, the pack of `nonprog.json` | `Bravo/e`, Bravo with its own manual, and `DRAW` |
 | `animation.json` | Alto I | 1K | `contralto2/Disks/animation.dsk` | the date `12/18 1200`, `@a`, then `resume asmall.sv` for Smalltalk-72 |
 | `music.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@hh`, `resume hh.sv2`, then `hh p` and LF (Down arrow) in Smalltalk-72 |
 | `st80-maststlk.json` | Alto II XM | 3K | `disks/diablo/good/maststlk.dsk` | `altost80 altost80feb8.im` |
 | `st80-asprstlk.json` | Alto II XM | 3K | `disks/diablo/good/asprstlk.dsk` | `fillram;d80load alto.im` |
 | `st80-st80src.json` | Alto II XM | 3K | `disks/diablo/good/st80src.dsk` | `fillram;alto80load alto.im`, or `fillram;alto80load snapshot.im` for its 19-Jan-1981 snapshot |
-| `allgames.json`, `gamesb.json`, `clark-games.json`, `josh.json`, `gsl.json`, `experimental.json`, `os20.16.empty.json`, `st76.json`, `tdisk4.json`, `tdisk8.json`, `diags.json`, `spruce-server.json` | Alto II XM | 1K | `disks/diablo/good/<pack>.dsk` | |
+| `gamesb.json`, `clark-games.json`, `josh.json`, `gsl.json`, `experimental.json`, `os20.16.empty.json`, `st76.json`, `tdisk4.json`, `tdisk8.json`, `diags.json`, `spruce-server.json` | Alto II XM | 1K | `disks/diablo/good/<pack>.dsk` | |
 | `bcplprog.json`, `nonprog-bfs.json`, `bravox-bfs.json`, `mesaprog.json`, `proofreader.json`, `ifs.json`, `boggsifsscavdisk.json`, `onedisklily.json` | Alto II XM | 1K | `disks/diablo/good/<pack>.dsk`, converted from the CHM copydisks | |
 | `st76boot.json`, `st76experiment.json`, `os12.5.empty.json` | Alto II XM | 1K | `disks/diablo/repaired/<pack>.dsk` | |
 | `stancsl.json` | Alto II XM | 1K | `disks/diablo/repaired/stancsl.dsk`, with a damaged page of its Executive repaired by `fetch-resources.sh` | a user name and a password, any of them, then a program |
@@ -319,7 +321,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `gateway.json` | Alto II XM | 3K | `disks/diablo/good/gateway.dsk44`, Diablo 44, formatted by par with the Alto OS of `os20.16.empty.dsk`, the Mesa Alto Gateway's `Gateway.image` of `Ibis/AltoGateway/Fixed`, `RunMesa.run` and `MesaFont.strike` of `MesaProg.dsk`, `InstallSwat.run`, the 43 Alto boot files of `Io/Murray` and the parameter file `tools/gateway-pack/NewGateway.txt` and the names it answers, `tools/gateway-pack/Pup-Network.directory`; its `hostAddress` is 1, the host the parameter file gives | |
 | `cable-diag.json` | Alto II XM | 1K | `contralto2/Disks/diag.dsk` on the UDP cable with no `hostAddress`, so the iOS app asks each device for its station number, for the iOS app only (iOS/README.md, Ethernet) | `Ftp` on both, then on one the other's number and `#`, as `102#`, and `Retrieve DIAG.CM` |
 
-The runs with Pinball (`games.json`, `allgames.json`, `gamesb.json`, `netboot-games.json` and `alto-boots.json`) also have
+The runs with Pinball (`pinball.json`, `games.json`, `gamesb.json`, `netboot-games.json` and `alto-boots.json`) also have
 `"utilityPort": "loudspeaker"`, the loudspeaker Pinball sounds through (see "Sound").
 
 The PROMs always come from `restricted/contralto2/ROM/`: the system's folder (`AltoII/U55`... `C3`, or
@@ -448,7 +450,7 @@ both FTP windows count its 2659 bytes. `time-server.json` puts the Mesa Alto Gat
 1, and the diagnostics disk, station 101, on the cable: with the Gateway in operation on a date `SetTime/mz` gave it,
 and `UseCurrent!` clicked in its TimeServer window (YELLOW on the gray background, menu Inactive), `SetTime` on station
 101 gets the date over the cable and its header's `Alto 0#101#` becomes `Alto 1#101#`. `network-maze-war.json` puts two
-Alto IIs on the games disk (the run `allgames`) on the cable, as stations 101 and 102, for a game of Maze War, with its
+Alto IIs on the games disk (the pack `allgames.dsk`) on the cable, as stations 101 and 102, for a game of Maze War, with its
 steps in its help. `network-etherwatch.json` puts the same two and an Alto II on the diagnostics disk, station 103, on the
 cable: `EtherWatch` on 103, then `A`, lists the packets of the game, one for each step of a player, and sends none.
 `network-chat.json` puts two Alto IIs on the non-programmers' disk (the run `nonprog`) on the

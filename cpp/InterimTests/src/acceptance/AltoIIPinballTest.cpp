@@ -110,8 +110,8 @@ TEST_CASE("Alto II XM of games.json sounds through its loudspeaker, at 469 Hz, w
   CHECK(medianHertz(sink) == doctest::Approx(469).epsilon(0.02));
 }
 
-TEST_CASE("Alto II XM of allgames.json sounds through its loudspeaker, at 469 Hz, when Pinball-easy's ball hits a bumper" * doctest::skip(lacksPack("allgames.json") || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
-  const AudioSinkSpy sink = firstBallsOf("allgames.json", "Pinball-easy");
+TEST_CASE("Alto II XM of pinball.json sounds through its loudspeaker, at 469 Hz, when Pinball-easy's ball hits a bumper" * doctest::skip(lacksPack("pinball.json") || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+  const AudioSinkSpy sink = firstBallsOf("pinball.json", "Pinball-easy");
   REQUIRE(sink.cycles().size() > 100);
   CHECK(medianHertz(sink) == doctest::Approx(469).epsilon(0.02));
 }

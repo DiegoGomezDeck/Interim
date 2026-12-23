@@ -111,8 +111,11 @@ the keyset work. Help in the Lobby shows it, and so does the last part of the pa
   has the drawing with the key of today for each one of the Alto.
 - Files with the mouse: Neptune, in the runs `nonprog`, `gsl`, `bcpl`, `stancsl`, `mesa5`, `mesa6` and `alto-boots`, copies and deletes the files you
   mark; the help of each one says how.
-- Games and graphics: the runs `games`, `allgames`, `gamesb`, `clark-games` and `netboot-games` start each one with a command.
-  Pinball, in `games`, `allgames`, `gamesb`, `netboot-games` and `alto-boots`, sounds through the loudspeaker plugged into the Alto of the run.
+- Games, each one with its run, its picture and its keys: `pinball`, which sounds, `astro-roids`, `missile-command`, by the later head of software
+  at Apple, and `star-wars`, of January 1978, where you fly into the trench of the Death Star. `dali-clock` is a clock whose digits melt.
+- Bravo and Draw have each one a run too, `bravo` and `draw`, with a help to learn them.
+- More games and graphics: the runs `games`, `gamesb`, `clark-games` and `netboot-games` start each one with a command.
+  Pinball, in `pinball`, `games`, `gamesb`, `netboot-games` and `alto-boots`, sounds through the loudspeaker plugged into the Alto of the run.
 
 ## Rooms
 
