@@ -10,6 +10,13 @@ NamedSnapshot::NamedSnapshot(const std::string& label, const std::string& file, 
 {
 }
 
+NamedSnapshot::NamedSnapshot(const NamedSnapshot& other) :
+  _label(other._label),
+  _file(other._file),
+  _help(other._help)
+{
+}
+
 const std::string& NamedSnapshot::label() const {
   return _label;
 }

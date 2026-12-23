@@ -13,6 +13,8 @@ private:
 public:
   NamedSnapshot(const std::string& label, const std::string& file, const std::string& help);
 
+  explicit NamedSnapshot(const NamedSnapshot& other);
+
   const std::string& label() const;
 
   const std::string& file() const;
