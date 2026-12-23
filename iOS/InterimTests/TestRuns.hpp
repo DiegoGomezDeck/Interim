@@ -20,7 +20,7 @@ public:
   }
 
   static Run powered(const std::string& power) {
-    return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, false, {}, {}, Background::none(), power);
+    return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, false, false, {}, {}, {}, Background::none(), power);
   }
 
   static Run on(const Background& background) {

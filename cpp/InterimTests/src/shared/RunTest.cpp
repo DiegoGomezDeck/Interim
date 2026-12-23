@@ -52,7 +52,7 @@ TEST_CASE("Run on another host address is the same run on an Alto wired with tha
 }
 
 TEST_CASE("Run keeps how its Alto is powered on another host address, on another background and with other packs") {
-  const Run waiting("waiting.json", "Waiting", "", "", "", "Alto II XM", "1K", 0101, "none", "", "", false, false, false, false, "", {}, {}, Background::none(), Run::BUTTON);
+  const Run waiting("waiting.json", "Waiting", "", "", "", "Alto II XM", "1K", 0101, "none", "", "", false, false, false, false, {}, {}, {}, Background::none(), Run::BUTTON);
   CHECK_FALSE(waiting.startsByItself());
   CHECK_FALSE(Run(waiting).startsByItself());
   CHECK_FALSE(waiting.onHostAddress(0102).startsByItself());
