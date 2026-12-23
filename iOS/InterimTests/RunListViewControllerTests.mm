@@ -286,19 +286,53 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   XCTAssertEqualObjects(_controller.title, @"Interim Alto Lobby");
 }
 
-- (void)testShrinksItsTitleInsteadOfCuttingItWhenTheBarIsNarrow {
-  UILabel* title = (UILabel*) _controller.navigationItem.titleView;
-  XCTAssertTrue([title isKindOfClass:UILabel.class]);
-  XCTAssertEqualObjects(title.text, @"Interim Alto Lobby");
-  XCTAssertTrue(title.adjustsFontSizeToFitWidth);
-  XCTAssertLessThan(title.minimumScaleFactor, 1);
+- (void)testShowsItsWholeTitleInTheBarOfAnIPadAndOfAnIPhone {
+  for (const CGSize page : { IPAD, IPHONE }) {
+    [self showAPageOf:page];
+    [_controller.navigationController.navigationBar layoutIfNeeded];
+    UILabel* title = (UILabel*) _controller.navigationItem.titleView;
+    XCTAssertEqualObjects(title.text, @"Interim Alto Lobby");
+    XCTAssertNotNil(title.window);
+    XCTAssertGreaterThanOrEqual(title.bounds.size.width, title.intrinsicContentSize.width - 0.5);
+  }
+}
+
+- (NSArray<UIAction*>*)menuActions {
+  return (NSArray<UIAction*>*) _controller.navigationItem.rightBarButtonItem.menu.children;
+}
+
+- (void)testPutsTheButtonsOfItsBarInAMenuOnAnIPhone {
+  [self showAPageOf:IPHONE];
+  XCTAssertEqual(_controller.navigationItem.rightBarButtonItems.count, 1u);
+  XCTAssertEqualObjects(_controller.navigationItem.rightBarButtonItem.accessibilityLabel, @"More");
+  XCTAssertEqualObjects([[self menuActions] valueForKey:@"title"], (@[ @"Open a snapshot", @"Help", @"Credits" ]));
+}
+
+- (void)testDoesWhatItsMenuSays {
+  UINavigationController* navigation = _controller.navigationController;
+  [self showAPageOf:IPHONE];
+  [[self menuActions][0] performWithSender:nil target:nil];
+  XCTAssertEqual(_delegate.openRequests, 1);
+  [[self menuActions][1] performWithSender:nil target:nil];
+  XCTAssertEqual(_delegate.helpRequests, 1);
+  [[self menuActions][2] performWithSender:nil target:nil];
+  XCTAssertTrue([navigation.viewControllers.lastObject isKindOfClass:CreditsViewController.class]);
+}
+
+- (void)testShowsTheButtonsOfItsBarAgainWhenThePageGetsWide {
+  [self showAPageOf:IPHONE];
+  [self showAPageOf:IPAD];
+  XCTAssertEqual(_controller.navigationItem.rightBarButtonItems.count, 3u);
 }
 
 - (void)testShowsTheButtonsOfItsBarWithNoGlassUnderTheirLightText {
-  for (UIBarButtonItem* button in _controller.navigationItem.rightBarButtonItems) {
-    XCTAssertEqualObjects(button.tintColor, LobbyPalette.text);
-    if (@available(iOS 26.0, *)) {
-      XCTAssertTrue(button.hidesSharedBackground);
+  for (const CGSize page : { IPAD, IPHONE }) {
+    [self showAPageOf:page];
+    for (UIBarButtonItem* button in _controller.navigationItem.rightBarButtonItems) {
+      XCTAssertEqualObjects(button.tintColor, LobbyPalette.text);
+      if (@available(iOS 26.0, *)) {
+        XCTAssertTrue(button.hidesSharedBackground);
+      }
     }
   }
 }

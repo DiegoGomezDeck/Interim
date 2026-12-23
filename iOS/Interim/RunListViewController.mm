@@ -35,6 +35,8 @@ static NSString* const CREDITS        = @"Credits";
 static NSString* const HELP           = @"Help";
 static NSString* const OPEN           = @"Open a snapshot";
 static NSString* const OPEN_ICON      = @"folder";
+static NSString* const MORE           = @"More";
+static NSString* const MORE_ICON      = @"ellipsis.circle";
 static NSString* const NONE_FOUND     = @"No demo has that text.";
 static NSString* const TITLE_ICON     = @"TitleIcon";
 static NSString* const OK             = @"OK";
@@ -42,7 +44,6 @@ static NSString* const LINE           = @"\n";
 static NSString* const SPACE          = @"  ";
 static const CGFloat   BAND_PADDING   = 12;
 static const CGFloat   TITLE_SIZE     = 17;
-static const CGFloat   SMALLEST_TITLE = 0.6;
 
 enum LobbySection : NSInteger {
   TOOLS_SECTION,
@@ -128,7 +129,6 @@ static NSString* textOf(const std::string& text) {
   self.navigationItem.scrollEdgeAppearance = bar;
   self.navigationItem.titleView            = [self titleLabel];
   self.navigationItem.leftBarButtonItem    = [self titleIcon];
-  self.navigationItem.rightBarButtonItems  = @[ [self barButton:CREDITS action:@selector(showCredits)], [self barButton:HELP action:@selector(askForHelp)], [self openButton] ];
 }
 
 - (void)offerTheTools {
@@ -180,29 +180,53 @@ static NSString* textOf(const std::string& text) {
   return shown;
 }
 
+- (NSArray<UIBarButtonItem*>*)barButtons {
+  if ([self page].isCompact()) {
+    return @[ [self moreButton] ];
+  }
+  return @[ [self barButton:CREDITS action:@selector(showCredits)], [self barButton:HELP action:@selector(askForHelp)], [self openButton] ];
+}
+
+- (UIBarButtonItem*)moreButton {
+  UIMenu* menu = [UIMenu menuWithChildren:@[
+    [self menuAction:OPEN action:@selector(askToOpenASnapshot)],
+    [self menuAction:HELP action:@selector(askForHelp)],
+    [self menuAction:CREDITS action:@selector(showCredits)]
+  ]];
+  UIBarButtonItem* button   = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:MORE_ICON] menu:menu];
+  button.accessibilityLabel = MORE;
+  return [self dressed:button];
+}
+
+- (UIAction*)menuAction:(NSString*)title action:(SEL)action {
+  __weak RunListViewController* lobby = self;
+  return [UIAction actionWithTitle:title image:nil identifier:nil handler:^(UIAction* chosen) {
+    [UIApplication.sharedApplication sendAction:action to:lobby from:nil forEvent:nil];
+  }];
+}
+
 - (UIBarButtonItem*)openButton {
   UIBarButtonItem* button   = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:OPEN_ICON] style:UIBarButtonItemStylePlain target:self action:@selector(askToOpenASnapshot)];
-  button.tintColor          = LobbyPalette.text;
   button.accessibilityLabel = OPEN;
-  [self hideTheGlassUnder:button];
-  return button;
+  return [self dressed:button];
 }
 
 - (UIBarButtonItem*)barButton:(NSString*)title action:(SEL)action {
-  UIBarButtonItem* button = [[UIBarButtonItem alloc] initWithTitle:title style:UIBarButtonItemStylePlain target:self action:action];
-  button.tintColor        = LobbyPalette.text;
+  return [self dressed:[[UIBarButtonItem alloc] initWithTitle:title style:UIBarButtonItemStylePlain target:self action:action]];
+}
+
+- (UIBarButtonItem*)dressed:(UIBarButtonItem*)button {
+  button.tintColor = LobbyPalette.text;
   [self hideTheGlassUnder:button];
   return button;
 }
 
 - (UILabel*)titleLabel {
-  UILabel* label                  = [[UILabel alloc] init];
-  label.text                      = TITLE;
-  label.font                      = [UIFont systemFontOfSize:TITLE_SIZE weight:UIFontWeightSemibold];
-  label.textColor                 = LobbyPalette.text;
-  label.adjustsFontSizeToFitWidth = YES;
-  label.minimumScaleFactor        = SMALLEST_TITLE;
-  label.accessibilityTraits       = UIAccessibilityTraitHeader;
+  UILabel* label            = [[UILabel alloc] init];
+  label.text                = TITLE;
+  label.font                = [UIFont systemFontOfSize:TITLE_SIZE weight:UIFontWeightSemibold];
+  label.textColor           = LobbyPalette.text;
+  label.accessibilityTraits = UIAccessibilityTraitHeader;
   return label;
 }
 
@@ -247,7 +271,8 @@ static NSString* textOf(const std::string& text) {
   [super viewWillLayoutSubviews];
   const CGSize page = [self pageSize];
   if (!CGSizeEqualToSize(page, _laidOutPage)) {
-    _laidOutPage = page;
+    _laidOutPage                            = page;
+    self.navigationItem.rightBarButtonItems = [self barButtons];
     [self showTheCardsAgain];
   }
 }
