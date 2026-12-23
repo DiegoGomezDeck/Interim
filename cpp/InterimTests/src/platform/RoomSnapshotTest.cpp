@@ -5,12 +5,12 @@
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/MillisClockFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
+#include "platform/TemporaryFolder.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 
-#include <filesystem>
 #include <memory>
 #include <sstream>
 #include <stdexcept>
@@ -86,11 +86,10 @@ TEST_CASE("RoomSnapshot starts with its signature and the checksum of the rest, 
 }
 
 TEST_CASE("RoomSnapshot is written to a file and read from it, and says which file it cannot read or write") {
-  const std::filesystem::path folder   = std::filesystem::temp_directory_path() / "InterimTests-RoomSnapshot";
-  const RoomSnapshot          snapshot = snapshotOf(PLAIN);
-  std::filesystem::create_directories(folder);
-  snapshot.writeTo((folder / "one.snapshot").string());
-  CHECK(RoomSnapshot((folder / "one.snapshot").string()).bytes() == snapshot.bytes());
+  const TemporaryFolder folder;
+  const RoomSnapshot    snapshot = snapshotOf(PLAIN);
+  snapshot.writeTo(folder.file("one.snapshot"));
+  CHECK(RoomSnapshot(folder.file("one.snapshot")).bytes() == snapshot.bytes());
   CHECK_THROWS_WITH_AS(RoomSnapshot("/nonexistent/one.snapshot"), "no snapshot file /nonexistent/one.snapshot", std::runtime_error);
   CHECK_THROWS_WITH_AS(snapshot.writeTo("/nonexistent/one.snapshot"), "cannot write the snapshot /nonexistent/one.snapshot", std::runtime_error);
 }
