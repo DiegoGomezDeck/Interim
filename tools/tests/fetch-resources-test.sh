@@ -566,6 +566,12 @@ assertEquals "" "$(cmp "${CACHE}/converted-disks/Johnsson-3KRamTest-DP1.dsk" "${
 assertEachRow "chm-boot-file-packs" "[^ /]+\.dsk44 ${SHA256} disks/[^ ]+\.dsk( [^ ]+)+" \
    "tools/chm-boot-file-packs pins each Diablo 44 pack built from an OS disk and boot files to a sha256"
 assertNoRepeated "chm-boot-file-packs" 1 "tools/chm-boot-file-packs names nothing twice"
+assertEquals "$(grep '^gateway.dsk44 ' "${ROOT}/tools/chm-boot-file-packs" | cut -d ' ' -f 3- | sed 's|tools/gateway-pack/NewGateway.txt|tools/gateway-pack/display-off/NewGateway.txt|')" \
+   "$(grep '^gateway-display-off.dsk44 ' "${ROOT}/tools/chm-boot-file-packs" | cut -d ' ' -f 3-)" \
+   "gateway-display-off.dsk44 is gateway.dsk44 with the parameter file of display-off"
+assertEquals "$(sed 's/^TURN OFF DISPLAY: FALSE$/TURN OFF DISPLAY: TRUE/' "${ROOT}/tools/gateway-pack/NewGateway.txt")" \
+   "$(cat "${ROOT}/tools/gateway-pack/display-off/NewGateway.txt" 2>&1)" \
+   "the parameter file of display-off is that of gateway.dsk44 with TURN OFF DISPLAY: TRUE, as in Xerox's own NewGateway.txt"
 
 installFakeCopydisks
 rm -f "${SANDBOX}/par-diablo44-calls" "${SANDBOX}/par-calls"
