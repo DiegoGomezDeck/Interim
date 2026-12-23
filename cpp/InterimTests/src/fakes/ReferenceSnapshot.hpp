@@ -6,13 +6,13 @@
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/ReferenceSnapshotBytes.hpp"
 #include "files/Inflater.hpp"
+#include "platform/TemporaryFolder.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
 #include "snapshots/NamedBlocks.hpp"
 #include "snapshots/RoomFile.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 
-#include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -28,17 +28,12 @@ private:
   static const int PATTERN_STEP = 99991;
   static const int HEX_RADIX    = 16;
 
-  static std::string folder() {
-    return (std::filesystem::temp_directory_path() / "InterimTests-ReferenceSnapshot").string();
-  }
-
-  static void savePack() {
-    std::filesystem::create_directories(folder());
+  static void savePackIn(const std::string& folder) {
     std::vector<char> image((size_t) PACK_BYTES);
     for (size_t byte = 0; byte < image.size(); byte += PATTERN_STEP) {
       image[byte] = (char) byte;
     }
-    std::ofstream(folder() + "/reference.dsk", std::ios::binary).write(image.data(), (std::streamsize) image.size());
+    std::ofstream(folder + "/reference.dsk", std::ios::binary).write(image.data(), (std::streamsize) image.size());
   }
 
   static std::string goneOn(const MachineSnapshot& saved) {
@@ -63,9 +58,9 @@ public:
     std::ostringstream   out;
     MillisClockFake      clock;
     ConsoleSessionHost   host(&clock, out);
-    savePack();
-    RunSession session(file().room().machine(0).run(), &proms, folder(), &host);
-    std::filesystem::remove_all(folder());
+    const TemporaryFolder folder;
+    savePackIn(folder.path());
+    RunSession session(file().room().machine(0).run(), &proms, folder.path(), &host);
     session.session()->machine()->run(SAVED_CYCLES);
     return RoomSnapshot({ session.snapshot() }).withRoomFile(file());
   }
