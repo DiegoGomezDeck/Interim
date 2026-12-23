@@ -1,5 +1,6 @@
 #include "ComputerChecks.hpp"
 
+#include "PackText.hpp"
 #include "Route.hpp"
 #include "TemporaryFolder.hpp"
 #include "TestSite.hpp"
@@ -121,15 +122,6 @@ ComputerChecks::Screenshot ComputerChecks::downloadedScreenshot(const App& app) 
   app.page().waitedForFunction("() => !document.getElementById('altoScreenshot').disabled", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const Page::Download download = app.page().download("#altoScreenshot");
   return Screenshot{ download.name, pngSize(download.bytes), download.bytes };
-}
-
-std::string ComputerChecks::packText(const std::string& bytes) {
-  std::string swapped(bytes.size(), '\0');
-  for (size_t index = 0; index + 1 < bytes.size(); index += 2) {
-    swapped[index]     = bytes[index + 1];
-    swapped[index + 1] = bytes[index];
-  }
-  return swapped;
 }
 
 void ComputerChecks::testAppSaysWhatIsWrongWithARunFromTheUsersComputer(Report& report) const {
@@ -313,15 +305,15 @@ void ComputerChecks::testAppDownloadsThePackOfADrive(Report& report) const {
   const std::string    original = TestSite::readFile(_resources.file(Resources::XMSMALL));
   const Page::Download pack     = downloadedPack(app, 0);
   report.check("app: Download pack downloads the pack of drive 0 as xmsmall.dsk, the size of the pack", pack.name == "xmsmall.dsk" && pack.bytes.size() == original.size(), JSON::object({ { "name", pack.name }, { "size", pack.bytes.size() } }).stringify());
-  const bool downloaded = packText(pack.bytes).find(COMMAND_LINE) != std::string::npos;
-  const bool served     = packText(original).find(COMMAND_LINE) != std::string::npos;
+  const bool downloaded = PackText::of(pack.bytes).find(COMMAND_LINE) != std::string::npos;
+  const bool served     = PackText::of(original).find(COMMAND_LINE) != std::string::npos;
   report.check("app: the downloaded pack holds what the Alto wrote into it: the command line the Executive wrote into Com.cm, which the served pack does not hold",
                downloaded && !served, JSON::object({ { "downloaded", downloaded }, { "served", served } }).stringify());
   app.chooseFromMyComputer(0, pack.file);
   app.waitForTheStatusIncluding("from your computer");
   const bool           rebooted = app.runsPastTheExecutive();
   const Page::Download again    = downloadedPack(app, 0);
-  const bool           holds    = packText(again.bytes).find(COMMAND_LINE) != std::string::npos;
+  const bool           holds    = PackText::of(again.bytes).find(COMMAND_LINE) != std::string::npos;
   report.check("app: the downloaded pack, chosen From my computer…, boots past cycle " + std::to_string(App::EXECUTIVE_CYCLE) + " with no halt and still holds the command line",
                rebooted && holds, JSON::object({ { "rebooted", rebooted }, { "holds", holds } }).stringify());
   app.checkNoPageErrors(report);

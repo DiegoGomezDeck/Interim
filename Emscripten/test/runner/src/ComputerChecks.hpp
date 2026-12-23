@@ -76,8 +76,6 @@ private:
 
   static std::string pngSize(const std::string& bytes);
 
-  static std::string packText(const std::string& bytes);
-
 public:
   explicit ComputerChecks(const BrowserTests& tests);
 
