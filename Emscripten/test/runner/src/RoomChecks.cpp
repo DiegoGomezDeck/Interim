@@ -48,7 +48,7 @@ const std::string RoomChecks::TITLES_AND_SCREENS                 = R"js(() => {
     const box = element.getBoundingClientRect();
     return { x: box.x, y: box.y, width: box.width, height: box.height, shown: element.checkVisibility({ visibilityProperty: true }) };
   };
-  const titled = title => Object.assign(placed(title), { text: title.querySelector('.name').textContent, turned: title.classList.contains('turned'), colour: getComputedStyle(title).backgroundColor });
+  const titled = title => Object.assign(placed(title), { text: title.querySelector('.label').textContent, turned: title.classList.contains('turned'), colour: getComputedStyle(title).backgroundColor });
   return { titles:  Array.from(document.querySelectorAll('#roomScreens .altoTitle')).map(titled),
            screens: Array.from(document.querySelectorAll('#roomScreens canvas')).map(canvas => Object.assign(placed(canvas), { border: getComputedStyle(canvas).boxShadow })) };
 })js";

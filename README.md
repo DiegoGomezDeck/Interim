@@ -71,7 +71,8 @@ in the `snapshots` of its room or run file, and the web page and the app, built 
 
 ## Demos
 
-In a room on the web, a click on an Alto focuses it: it grows and takes the keyboard and the mouse. The title of each Alto opens its card,
+In a room on the web, a click on an Alto focuses it: it grows and takes the keyboard and the mouse. The title of each Alto shows its speed, a bar for each of the last
+40 seconds, green at real time and red below it, with dots at their average, and opens its card,
 with its description, its speed, what its hardware does (disks, tasks, network), a button for each command, which types it on that Alto, the sheets it prints on a Dover, and its
 drives, to download a pack with what the Alto wrote or to start it with a `.dsk` of your computer, and Screenshot; the icon of the title shows that Alto alone in
 the window, and brings the room back. Pinching on a trackpad or a touch screen goes, a stop at a time, from the overview to whole

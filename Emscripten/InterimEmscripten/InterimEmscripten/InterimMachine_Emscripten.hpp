@@ -10,6 +10,7 @@
 #include "files/PROMImageFiles.hpp"
 #include "input/HostPointer.hpp"
 #include "input/PacedInput.hpp"
+#include "panels/SpeedBars.hpp"
 #include "room/CycledMachine.hpp"
 #include "room/FocusableMachine.hpp"
 #include "room/SteppedMachine.hpp"
@@ -30,6 +31,7 @@ private:
   const PROMImageFiles     _proms;
   RunSession               _runSession;
   PostedDisplay_Emscripten _display;
+  SpeedBars                _speedBars;
 
 public:
   InterimMachine_Emscripten(int index, const std::string& promFolder, const Run& run);

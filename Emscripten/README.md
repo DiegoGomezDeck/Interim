@@ -72,7 +72,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `AudioOutput_Emscripten` (the page's speaker), `InterimMachine_Emscripten` (one Alto
     of a room, in its Web Worker: its PROMs, read from the PROM folder, the `RunSession` of `cpp/InterimPlatform` that runs its `Run` with
     the packs at the run's paths, and the `InterimSessionHost` Adapter of it, as `Interim_iOS`'s machines are; it knows
-    its index in the room and passes it first to `Module.onAltoSpeed`, `onAltoActivity`, `onAltoPagePrinted` and
+    its index in the room and passes it first to `Module.onAltoSpeed`, `onAltoSpeedBars`, `onAltoActivity`, `onAltoPagePrinted` and
     `onAltoHalted`, and its halt stops only it; a `FocusableMachine`), and its `PostedDisplay_Emscripten`, which posts each
     frame to the page.
   - `RoomPage_Emscripten` (`room.html`'s room: its `RoomStage`, the pinches of its touch screen and trackpad, its lanes, the page's speaker, a `MachineFocus` that
@@ -481,6 +481,10 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
 - Each Alto has a title (`html/alto-title.js`), the `label` the room file gives it, blue when it is focused and gray otherwise, as short as its text: above its screen or turned on
   its left, whichever leaves the screens larger. Its name opens and closes the Alto's card; its icon shows the Alto alone, filling the window
   over the masthead and the panel (not the browser's full screen, which Esc leaves and Bravo needs), and brings the room back.
+- The title of each Alto, focused or not, shows its speed (`html/alto-speed-bars.js`): a bar for each of the last 40 seconds, as high as
+  its part of real time, green at real time and red below it, a dotted line at the average of the bars and the speed now. It
+  turns with the title, and a title too short for the bars keeps the name and the speed now. The Worker of the Alto keeps its
+  `SpeedBars` (`cpp/InterimHost`) and `SpeedBarsObject_Emscripten` gives them to `Module.onAltoSpeedBars` once a second; the page draws them.
 - The card of an Alto (`html/alto-card.js`), translucent, over its screen's corner, one open at a time, shows its machine, speed, red below real time, description,
   the activity of its hardware (`html/alto-activity.js`, see "Hardware activity"), a button for each of its commands, the sheets of its Dover (`html/alto-printer.js`), its drives (`html/alto-drives.js`) and its help, the last two folded. It opens for any Alto without moving the focus. A command, enabled once every Worker has
   started, closes the card, focuses its Alto, types the command on it only, through its Worker, as a paste, and gives

@@ -97,6 +97,9 @@ var Module = {
   onAltoSpeed: function(machine, text, belowRealTime) {
     postMessage({ kind: "speed", machine: machine, text: text, belowRealTime: belowRealTime });
   },
+  onAltoSpeedBars: function(machine, speed) {
+    postMessage({ kind: "speedBars", machine: machine, speed: speed });
+  },
   onAltoActivity: function(machine, json) {
     postMessage({ kind: "activity", machine: machine, json: json });
   },

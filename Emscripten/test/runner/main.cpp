@@ -1,4 +1,5 @@
 #include "AltoActivityChecks.hpp"
+#include "AltoTitleChecks.hpp"
 #include "BrowserTests.hpp"
 #include "CheckConcurrency.hpp"
 #include "CheckList.hpp"
@@ -68,6 +69,7 @@ int main(int argc, char** argv) {
   const CableChecks        cable(tests);
   const RoomChecks         rooms(tests);
   const AltoActivityChecks activity(tests);
+  const AltoTitleChecks    altoTitles(tests);
   const RoomDriveChecks    roomDrives(tests);
   const RoomFileChecks     roomFiles(tests);
   const SnapshotChecks     snapshots(tests);
@@ -93,6 +95,7 @@ int main(int argc, char** argv) {
   independent.take(std::move(longOnes));
   rooms.addTo(independent);
   activity.addTo(independent);
+  altoTitles.addTo(independent);
   roomDrives.addTo(independent);
   roomFiles.addTo(independent);
   snapshots.addTo(independent);

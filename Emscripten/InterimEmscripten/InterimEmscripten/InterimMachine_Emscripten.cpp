@@ -1,5 +1,6 @@
 #include "InterimMachine_Emscripten.hpp"
 
+#include "SpeedBarsObject_Emscripten.hpp"
 #include "activity/ActivityJSON.hpp"
 #include "printing/PrintedPagePNG.hpp"
 #include "printing/PrintedPagesPDF.hpp"
@@ -17,7 +18,8 @@ InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::strin
   _index(index),
   _proms(promFolder),
   _runSession(run, &_proms, NO_FOLDER, this),
-  _display(index, _runSession.session()->screen())
+  _display(index, _runSession.session()->screen()),
+  _speedBars()
 {
 }
 
@@ -25,7 +27,8 @@ InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::strin
   _index(index),
   _proms(promFolder),
   _runSession(run, &_proms, snapshot, this),
-  _display(index, _runSession.session()->screen())
+  _display(index, _runSession.session()->screen()),
+  _speedBars()
 {
 }
 
@@ -77,6 +80,11 @@ void InterimMachine_Emscripten::showSpeed(const Speed& speed) {
   val onSpeed = val::module_property("onAltoSpeed");
   if (!onSpeed.isUndefined()) {
     onSpeed(_index, SpeedText::withFrameTime(speed), speed.isBelowRealTime());
+  }
+  _speedBars.add(speed);
+  val onSpeedBars = val::module_property("onAltoSpeedBars");
+  if (!onSpeedBars.isUndefined()) {
+    onSpeedBars(_index, SpeedBarsObject_Emscripten::of(_speedBars, speed));
   }
 }
 
