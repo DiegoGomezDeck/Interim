@@ -13,6 +13,7 @@ class HelpPage {
 private:
   static const std::string HEAD;
   static const std::string TAIL;
+  static const std::string USING_INTERIM;
   static const std::string TEXT_EXTENSION;
 
   const RunFolder* const _help;
@@ -35,6 +36,8 @@ public:
   std::string of(const Room& room, const std::string& demo) const;
 
   std::string of(const Room& room, const std::string& demo, const NamedSnapshot& snapshot) const;
+
+  std::string usingInterim() const;
 
 };
 

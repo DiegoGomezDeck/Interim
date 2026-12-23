@@ -33,6 +33,7 @@ echo '["games.json"]' > "${RUNS}/index.json"
 echo 'runs' > "${RUNS}/README"
 echo 'two' > "${HELP}/rooms/two.html"
 echo 'disks' > "${HELP}/shared/disks.html"
+echo 'using' > "${HELP}/using-interim.html"
 echo 'format' > "${HELP}/README.md"
 echo 'body {}' > "${STYLE}"
 echo 'games' > "${RESTRICTED}/disks/games.dsk"
@@ -142,12 +143,12 @@ assertEquals "warning: the run missing.json names disks/missing.dsk, which is no
    "bundle-runs.sh does not warn of a missing snapshot, as of a missing screenshot"
 rm "${ROOMS}/demo.json" "${RUNS}/play.json"
 
-assertEquals "help/interim.css help/rooms/two.html help/shared/disks.html " "$(cd "${APP}" && find help -type f 2> /dev/null | LC_ALL=C sort | tr '\n' ' ')" \
-   "bundle-runs.sh bundles the help texts, not their README, in their folders under help, beside the web's style sheet"
+assertEquals "help/interim.css help/rooms/two.html help/shared/disks.html help/using-interim.html " "$(cd "${APP}" && find help -type f 2> /dev/null | LC_ALL=C sort | tr '\n' ' ')" \
+   "bundle-runs.sh bundles the help texts, not their README, in their folders under help, the general one beside the web's style sheet"
 echo 'new' > "${HELP}/rooms/new.html"
 rm "${HELP}/rooms/two.html"
 bundle || true
-assertEquals "help/interim.css help/rooms/new.html help/shared/disks.html " "$(cd "${APP}" && find help -type f 2> /dev/null | LC_ALL=C sort | tr '\n' ' ')" \
+assertEquals "help/interim.css help/rooms/new.html help/shared/disks.html help/using-interim.html " "$(cd "${APP}" && find help -type f 2> /dev/null | LC_ALL=C sort | tr '\n' ' ')" \
    "bundle-runs.sh bundles the help texts again from nothing"
 
 PHASE='"${PROJECT_DIR}/../tools/bundle-runs.sh" "${PROJECT_DIR}/../resources/runs" "${PROJECT_DIR}/../resources/restricted" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}" "${PROJECT_DIR}/../resources/rooms" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/backgrounds" "${PROJECT_DIR}/../resources/help" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/interim.css"'

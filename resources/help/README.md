@@ -1,7 +1,9 @@
 # Help texts
 
 How to do the demo of each room (`rooms/`) and each run (`runs/`), from start to end. Each text has the name of its JSON
-file. `shared/` has the sections that several texts include. We write them, so they are in git.
+file. `using-interim.html` is the general help of the apps: the keyboard, the mouse, the fingers and the rest that every room
+shares. The lobby shows it, and the panel of every room, under Using Interim. `shared/` has the sections that several texts
+include. We write them, so they are in git.
 
 A text is a fragment of HTML with every tag closed. `HelpText` (`cpp/InterimHost/help/`) turns it into what the web page and
 the iOS app show.
@@ -16,6 +18,9 @@ the iOS app show.
 | `<b class="red">`, `<b class="yellow">`, `<b class="blue">` | A mouse button |
 | `<details data-include="bravo"></details>` | `shared/bravo.html`, folded |
 | `<figure data-include="st76-pane"></figure>` | `shared/st76-pane.html`, always open |
+| `<div data-include="keyboard"></div>` | `shared/keyboard.html`, the Alto's keyboard with the key of today for each one: in the general help and in that of `keytest` |
+| `class="onlyWeb"`, `class="onlyIOS"` | What only one of the apps shows (`interim.css`) |
+| `<a class="demo" href="room.html?room=runs/keytest.json" target="_blank">` | Opens a demo: the web in another tab, the iOS app in place of the room, after asking |
 
 The page shows the `description` of the JSON above the text, so the text does not repeat it. Every text includes `disks`,
 how to fetch the disks, before its steps. A demo that needs a disk no script fetches

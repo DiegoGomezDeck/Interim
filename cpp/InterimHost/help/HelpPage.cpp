@@ -9,7 +9,7 @@
 
 
 const std::string HelpPage::HEAD = R"html(<!DOCTYPE html>
-<html>
+<html class="ios">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,14 +22,20 @@ const std::string HelpPage::TAIL = R"html(
 <script>
 document.addEventListener("click", function(event) {
   var button = event.target.closest("button.type");
+  var link   = event.target.closest("a.demo");
   if (button !== null) {
     window.webkit.messageHandlers.type.postMessage({ machine: Number(button.dataset.machine), typed: button.dataset.typed });
+  }
+  if (link !== null) {
+    event.preventDefault();
+    window.webkit.messageHandlers.open.postMessage(new URLSearchParams(link.search).get("room"));
   }
 });
 </script>
 </body>
 </html>
 )html";
+const std::string HelpPage::USING_INTERIM  = "using-interim";
 const std::string HelpPage::TEXT_EXTENSION = ".html";
 
 HelpPage::HelpPage(const RunFolder* help) :
@@ -43,6 +49,10 @@ std::string HelpPage::of(const Room& room, const std::string& demo) const {
 
 std::string HelpPage::of(const Room& room, const std::string& demo, const NamedSnapshot& snapshot) const {
   return HEAD + helpOf(snapshot) + "<hr>" + fragmentOf(room, demo) + TAIL;
+}
+
+std::string HelpPage::usingInterim() const {
+  return HEAD + withItsSections(_help->text(USING_INTERIM + TEXT_EXTENSION), {}) + TAIL;
 }
 
 std::string HelpPage::fragmentOf(const Room& room, const std::string& demo) const {

@@ -52,3 +52,27 @@ TEST_CASE("HelpPage of a room started from a snapshot shows the label and the he
   CHECK(html.find("<!DOCTYPE html>") == 0);
   CHECK(contains(html, "<h3>Ready &amp; waiting</h3><p>Only <code>&lt;Ftp></code> is left.</p><hr><p>Type <code>"));
 }
+
+static std::string usingInterim() {
+  RunFolderFake help;
+  help.add("using-interim.html", "<div data-include=\"keyboard\"></div><p class=\"onlyIOS\">Swipe</p>");
+  help.add("shared/keyboard.html", "<svg/>");
+  return HelpPage(&help).usingInterim();
+}
+
+TEST_CASE("HelpPage using Interim is the general help with its shared sections, a whole page as that of a room") {
+  const std::string html = usingInterim();
+  CHECK(html.find("<!DOCTYPE html>") == 0);
+  CHECK(contains(html, "class=\"helpPanelPart helpText\""));
+  CHECK(contains(html, "<div><svg/></div><p class=\"onlyIOS\">Swipe</p>"));
+}
+
+TEST_CASE("HelpPage says it is of the iOS app, so the style sheet hides what is only for the web") {
+  CHECK(contains(usingInterim(), "<html class=\"ios\">"));
+  CHECK(contains(helpOf("two.json"), "<html class=\"ios\">"));
+}
+
+TEST_CASE("HelpPage asks the host, as the message open, for the demo of a link instead of going to the web's page") {
+  CHECK(contains(usingInterim(), "event.preventDefault();"));
+  CHECK(contains(usingInterim(), "window.webkit.messageHandlers.open.postMessage(new URLSearchParams(link.search).get(\"room\"))"));
+}

@@ -35,7 +35,7 @@ static std::set<std::string> stemsIn(const std::filesystem::path& path) {
 }
 
 static std::vector<std::string> allHelpTexts() {
-  std::vector<std::string> texts;
+  std::vector<std::string> texts = { folder(HELP).text("using-interim.html") };
   for (const char* kind : { "rooms", "runs", "shared" }) {
     for (const std::string& file : folder(HELP / kind).fileNames()) {
       texts.push_back(folder(HELP / kind).text(file));
@@ -164,6 +164,12 @@ TEST_CASE("Every step of a room's help is on an Alto of the room, and a run's he
 
 TEST_CASE("The help of the keyboard demo shows the drawing of the Alto's keyboard") {
   CHECK(includes(folder(HELP / "runs").text("keytest.html"), "keyboard"));
+}
+
+TEST_CASE("The general help has the drawing of the Alto's keyboard and suggests the keyboard demo") {
+  const std::string text = folder(HELP).text("using-interim.html");
+  CHECK(includes(text, "keyboard"));
+  CHECK(text.find("href=\"room.html?room=runs/keytest.json\"") != std::string::npos);
 }
 
 static bool listsCommandsOutsideTheSteps(const std::string& text) {

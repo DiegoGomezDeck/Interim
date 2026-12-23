@@ -58,7 +58,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `KeysetListener`.
 - Info (`panels/`): `InfoText` gives the `InfoLine`s the iOS app shows: of a room (`of`), for its right panel, its name and description
   (`MarkedText` splits them into `MarkedRun`s, plain or code, the commands between backticks, which the web pages
-  show through `MarkedTextElement_Emscripten`) and how the iPad's fingers, mouse and keyboard work the Alto; of one Alto (`ofAlto`), for its card,
+  show through `MarkedTextElement_Emscripten`); of one Alto (`ofAlto`), for its card,
   its kind and control RAM, its description and help, and its drives. `AltoCardLayout` places the parts of the card and `PageOverHomeIndicator` gives a room the whole height of a wide page, and `PageAboveKeyboard` is the page a room has with the
   keyboard open. `AltoStatus` keeps the status of the
   Alto: running, at the speed its `SpeedMeter` measures, with a warning below real time, or where it halted.
@@ -158,7 +158,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   them inside, and `html` gives what a host shows (`HelpHTML`): each step with the label of its Alto, and each command as a
   button with the machine it is for and what it types. The format is in `resources/help/README.md`.
   `HelpPage` makes it a whole page for a host with a web view, with the `help` of the JSON when there is no text,
-  and the label and help of the snapshot the room starts from, if any, above it.
+  and the label and help of the snapshot the room starts from, if any, above it. `usingInterim()` is the page of the general help,
+  `resources/help/using-interim.html`.
 - Credits (`credits/`): `Credits` introduces and lists each `Credit`: a site or a person, what it gave and the link to download it from.
   The lobby of the web and the iOS app's `CreditsViewController` show them.
 - Lobby (`panels/`): `BackToLobby` is what both hosts ask before they go back to the lobby and switch off the Alto of a run or the Altos of a
