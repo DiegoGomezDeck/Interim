@@ -204,19 +204,26 @@ static std::vector<std::string> commandsOf(const RoomMachine& machine) {
   return commands;
 }
 
-static bool startsNeptune(const Run& run) {
+static bool hasCommandLabelled(const Run& run, const std::string& label) {
   const std::vector<RunCommand>& commands = run.commands();
-  return std::any_of(commands.begin(), commands.end(), [](const RunCommand& command) { return command.label() == "Neptune"; });
+  return std::any_of(commands.begin(), commands.end(), [&label](const RunCommand& command) { return command.label() == label; });
 }
 
-TEST_CASE("The help of every run with a command that starts Neptune says how to use it, and no other run's help does") {
-  const RunFolderFiles runs(CommittedRuns::runFolder());
-  const RunCatalogue   catalogue(&runs);
+static std::string helpOf(const Run& run) {
+  return folder(HELP / "runs").text(std::filesystem::path(run.file()).stem().string() + ".html");
+}
+
+TEST_CASE("The help of every run with a command that starts Draw or Neptune says how to use it, and no other run's help does") {
+  const RunFolderFiles                     runs(CommittedRuns::runFolder());
+  const RunCatalogue                       catalogue(&runs);
+  const std::map<std::string, std::string> sections = { { "Draw", "draw" }, { "Neptune", "neptune" } };
   REQUIRE(catalogue.size() > 0);
   for (int index = 0; index < catalogue.size(); index++) {
     const Run& run = catalogue.run(index);
-    INFO(run.file());
-    CHECK(includes(folder(HELP / "runs").text(std::filesystem::path(run.file()).stem().string() + ".html"), "neptune") == startsNeptune(run));
+    for (const auto& [label, section] : sections) {
+      INFO(run.file(), ", ", label);
+      CHECK(includes(helpOf(run), section) == hasCommandLabelled(run, label));
+    }
   }
 }
 

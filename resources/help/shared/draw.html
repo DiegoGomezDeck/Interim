@@ -1,0 +1,143 @@
+<summary>Draw, step by step</summary>
+<p>This draws a boat on the waves and its reflection sailing the other way. Click the points of the picture in their order:</p>
+<svg viewBox="0 0 464 256" role="img" aria-label="The picture of the steps: a boat with its points numbered 1 to 7, waves with the points 8 to 13, and its smaller copy, in a mirror, with the points A, B and C of both">
+  <defs><pattern id="drawGrid" x="0" y="0" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="7.5" y="7.5" width="1.2" height="1.2" fill="#777"/></pattern></defs>
+  <rect width="464" height="256" fill="#fff"/>
+  <rect width="464" height="256" fill="url(#drawGrid)"/>
+  <g fill="none" stroke="#000" stroke-width="1.5">
+    <path d="M120 24L120 152" stroke-width="4.5"/>
+    <path d="M120 24C152 46.7 184 69.3 184 88C184 106.7 152 121.3 120 136"/>
+    <path d="M56 152C76 176 96 200 120 200C144 200 172 176 200 152"/>
+    <path d="M56 152L200 152"/>
+    <path d="M8 216C24 225.2 40 234.4 56 232C72 229.6 88 215.5 104 216C120 216.5 136 231.5 152 232C168 232.5 184 218.4 200 216C216 213.6 232 222.8 248 232" stroke-dasharray="14 7"/>
+    <path d="M392.0 40.0L397.3 152.0" stroke-width="4.5"/>
+    <path d="M392.0 40.0C371.6 59.8 351.2 79.7 352.0 96.0C352.8 112.3 374.7 125.2 396.7 138.0"/>
+    <path d="M440.0 152.0C427.6 173 415.3 194 399.3 194.0C383.3 194 363.6 173 344.0 152.0"/>
+    <path d="M440.0 152.0L344.0 152.0"/>
+  </g>
+  <g fill="#c00000" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle">
+    <circle cx="120" cy="24" r="3.5"/><text x="108" y="26">1</text>
+    <circle cx="120" cy="152" r="3.5"/><text x="129" y="167">2</text>
+    <circle cx="184" cy="88" r="3.5"/><text x="197" y="93">3</text>
+    <circle cx="120" cy="136" r="3.5"/><text x="110" y="139">4</text>
+    <circle cx="56" cy="152" r="3.5"/><text x="53" y="171">5</text>
+    <circle cx="120" cy="200" r="3.5"/><text x="120" y="192">6</text>
+    <circle cx="200" cy="152" r="3.5"/><text x="203" y="171">7</text>
+    <circle cx="8" cy="216" r="3.5"/><text x="8" y="208">8</text>
+    <circle cx="56" cy="232" r="3.5"/><text x="56" y="250">9</text>
+    <circle cx="104" cy="216" r="3.5"/><text x="104" y="208">10</text>
+    <circle cx="152" cy="232" r="3.5"/><text x="152" y="250">11</text>
+    <circle cx="200" cy="216" r="3.5"/><text x="200" y="208">12</text>
+    <circle cx="248" cy="232" r="3.5"/><text x="248" y="250">13</text>
+  </g>
+  <g fill="#0050c8" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle">
+    <text x="44" y="152">A</text>
+    <text x="212" y="152">B</text>
+    <text x="132" y="22">C</text>
+    <circle cx="440" cy="152" r="3.5"/><text x="450" y="168">A</text>
+    <circle cx="344" cy="152" r="3.5"/><text x="334" y="168">B</text>
+    <circle cx="392" cy="40" r="3.5"/><text x="404" y="38">C</text>
+  </g>
+</svg>
+<p>These are the tools, at the left of Draw's screen. A click picks one, and the cursor takes its shape:</p>
+<svg viewBox="0 0 320 216" role="img" aria-label="The tools at the left of Draw's screen, in their two columns, and what each one does">
+  <rect x="122" y="2" width="76" height="212" rx="3" fill="#fff"/>
+  <g fill="none" stroke="#000" stroke-width="1.2">
+    <path d="M146 9l-8 16" stroke-width="3"/>
+    <circle cx="178" cy="17" r="4" fill="#000"/>
+    <path d="M152 35h16v16h-16z"/><circle cx="160" cy="43" r="1.5" fill="#000"/>
+    <path d="M137 61l9 11M147 61l-9 11"/><circle cx="137" cy="75" r="2.5"/><circle cx="147" cy="75" r="2.5"/>
+    <path d="M178 61v7M174 69h10l-2 7h-10z" fill="#000"/>
+    <circle cx="142" cy="95" r="7"/><path d="M135 95h14M142 88v14"/>
+    <path d="M171 95h14M178 88v14" stroke-width="2"/>
+    <path d="M135 114l14 14m0 -14l-14 14" stroke-width="2"/>
+    <path d="M171 114h14v14h-14z" stroke-width="2"/>
+    <path d="M142 139l8 8h-4v6h-8v-6h-4z"/><path d="M142 144l6 6h-3v5h-6v-5h-3z" fill="#000"/>
+    <path d="M178 140l7 7h-4v7h-6v-7h-4z" fill="#000"/>
+    <path d="M142 165l8 16h-16z"/><path d="M142 170l5 10h-10z" fill="#000"/>
+    <path d="M178 166l7 14h-14z" fill="#000"/>
+    <path d="M142 191l8 16h-16z"/><path d="M142 196l5 10h-10zM142 196v10"/>
+    <path d="M178 192l7 14h-14zM178 192v14M174.5 201h7"/>
+  </g>
+  <g fill="currentColor" font-family="Helvetica, Arial, sans-serif" font-size="13">
+    <text x="114" y="21" text-anchor="end">line widths</text><text x="206" y="21">brush shapes</text>
+    <text x="114" y="47" text-anchor="end">freehand</text>
+    <text x="114" y="73" text-anchor="end">scissors: dashes</text><text x="206" y="73">brush: repaint</text>
+    <text x="114" y="99" text-anchor="end">closed curve</text><text x="206" y="99">line or curve</text>
+    <text x="114" y="125" text-anchor="end">delete</text><text x="206" y="125">select</text>
+    <text x="114" y="151" text-anchor="end">copy</text><text x="206" y="151">move</text>
+    <text x="114" y="177" text-anchor="end">copy, other size</text><text x="206" y="177">other size</text>
+    <text x="114" y="203" text-anchor="end">copy and turn</text><text x="206" y="203">turn or stretch</text>
+  </g>
+</svg>
+<ol>
+  <li>
+    <h3>Start Draw</h3>
+    <p>At the Executive: <code class="type">Draw</code></p>
+    <p class="see">The tools at the left, and an empty square.</p>
+  </li>
+  <li>
+    <h3>Show the grid</h3>
+    <p>Press <kbd>Ctrl</kbd>+<kbd>G</kbd>. <b class="blue">BLUE</b> marks the nearest point of the grid, and <b class="red">RED</b> the exact place of the cursor.</p>
+    <p class="see">Rows of dots.</p>
+  </li>
+  <li>
+    <h3>Draw the mast, a straight line</h3>
+    <p>The cursor is a cross. Click <b class="blue">BLUE</b> at 1 and at 2, and press <kbd>Esc</kbd>.</p>
+    <p class="see">Two points give a straight line.</p>
+  </li>
+  <li>
+    <h3>Draw the sail, a curve</h3>
+    <p>Click 1, 3 and 4, and press <kbd>Esc</kbd>.</p>
+    <p class="see">With three points or more, Draw passes a curve through them.</p>
+  </li>
+  <li>
+    <h3>Draw the hull and the waves</h3>
+    <p>Click 5 and 7, <kbd>Esc</kbd>. Then 5, 6 and 7, <kbd>Esc</kbd>. Then the waves, from 8 to 13, <kbd>Esc</kbd>.</p>
+  </li>
+  <li>
+    <h3>Paint the mast thicker</h3>
+    <p>Click the thickest of the four lines, at the top left, then the brush, and then the mast.</p>
+    <p class="see">The mast is thick. The brush paints any line you click with the width and the shape chosen.</p>
+  </li>
+  <li>
+    <h3>Cut the waves with the scissors</h3>
+    <p>Click the scissors, and then the waves, right on the line.</p>
+    <p class="see">A dashed line. Another click makes it whole again.</p>
+  </li>
+  <li>
+    <h3>Select the boat</h3>
+    <p>Click the empty box. Hold <b class="red">RED</b> above and to the left of the boat, move to below and to the right of the hull, and let go.</p>
+    <p class="see">A small square on each line of the boat. The waves have none, as they do not fit whole in the frame.</p>
+  </li>
+  <li>
+    <h3>Copy it in a mirror</h3>
+    <p>Click the tool copy and turn. With <b class="blue">BLUE</b> and the tip of the cursor, click A, B and C on the boat, and then A, B and C on the right.</p>
+    <p class="see">A smaller boat that looks the other way: the three points say where the copy goes, how large it is and how it leans. Put them elsewhere to turn it or stretch it.</p>
+  </li>
+  <li>
+    <h3>Write a title</h3>
+    <p>Press <kbd>Ctrl</kbd>+<kbd>S</kbd> to select nothing. Type <code>Two boats</code> and <kbd>Return</kbd>, and click where it goes.</p>
+  </li>
+  <li>
+    <h3>Save it</h3>
+    <p>Press <kbd>Ctrl</kbd>+<kbd>W</kbd> (Write), and type <code>boats.draw</code> and <kbd>Return</kbd>.</p>
+    <p class="see"><samp>Done!</samp> at the top.</p>
+    <p class="onlyWeb">On Windows and Linux, Ctrl+W closes the browser's tab, and the drawing with it: skip this step and the next there.</p>
+  </li>
+  <li>
+    <h3>Clear the screen and open it again</h3>
+    <p>Press <kbd>Ctrl</kbd>+<kbd>E</kbd> (Everything) and <kbd>Ctrl</kbd>+<kbd>D</kbd> (Delete). Then <kbd>Ctrl</kbd>+<kbd>R</kbd> (Read), <code>boats.draw</code> and <kbd>Return</kbd>.</p>
+    <p class="see">The two boats again.</p>
+  </li>
+  <li>
+    <h3>Leave</h3>
+    <p>Press <kbd>Ctrl</kbd>+<kbd>Q</kbd> (Quit) and <kbd>y</kbd>: it goes back to the Executive.</p>
+  </li>
+</ol>
+<p>If something goes wrong:</p>
+<ul>
+  <li><kbd>Ctrl</kbd>+<kbd>A</kbd> takes away the last point you marked, before <kbd>Esc</kbd></li>
+  <li>The large X deletes the line you click, and <kbd>Ctrl</kbd>+<kbd>U</kbd> (Undo) brings it back</li>
+  <li><kbd>Tab</kbd> draws the whole picture again, clean</li>
+</ul>
