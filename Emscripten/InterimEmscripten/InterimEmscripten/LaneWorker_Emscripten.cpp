@@ -82,6 +82,9 @@ std::vector<SteppedMachine*> LaneWorker_Emscripten::steppedMachines() const {
 }
 
 void LaneWorker_Emscripten::start() {
+  for (const std::unique_ptr<InterimMachine_Emscripten>& machine : _machines) {
+    machine->showPower();
+  }
   const int  browserFrameRate = 0;
   const bool simulateInfinite = false;
   emscripten_set_main_loop_arg(LaneWorker_Emscripten_step, this, browserFrameRate, simulateInfinite);
@@ -132,11 +135,19 @@ void LaneWorker_Emscripten::focus(int roomMachine) {
   _focus.focus(laneIndex);
 }
 
+void LaneWorker_Emscripten::powerOff(int roomMachine) {
+  machine(roomMachine).powerOff();
+}
+
+void LaneWorker_Emscripten::powerOn(int roomMachine) {
+  machine(roomMachine).powerOn();
+}
+
 BrowserInput* LaneWorker_Emscripten::input() {
   return &_input;
 }
 
-const InterimMachine_Emscripten& LaneWorker_Emscripten::machine(int roomMachine) const {
+InterimMachine_Emscripten& LaneWorker_Emscripten::machine(int roomMachine) const {
   return *_machines[(size_t) laneIndexOf(roomMachine)];
 }
 

@@ -47,7 +47,7 @@ private:
 
   int laneIndexOf(int roomMachine) const;
 
-  const InterimMachine_Emscripten& machine(int roomMachine) const;
+  InterimMachine_Emscripten& machine(int roomMachine) const;
 
   void sendCycles() const;
 
@@ -71,6 +71,10 @@ public:
   void step();
 
   void focus(int roomMachine);
+
+  void powerOff(int roomMachine);
+
+  void powerOn(int roomMachine);
 
   BrowserInput* input();
 

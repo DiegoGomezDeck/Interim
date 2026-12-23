@@ -29,6 +29,8 @@ val RunObject_Emscripten::of(const Run& run) {
   object.set("drive1", run.drive1());
   object.set("featured", run.featured());
   object.set("printsOnDover", run.printsOnDover());
+  object.set("startsByItself", run.startsByItself());
+  object.set("hasPowerButton", run.hasPowerButton());
   object.set("tridents", tridentsOf(run.tridents()));
   object.set("commands", commandsOf(run.commands()));
   BackgroundObject_Emscripten::addTo(&object, run.background());

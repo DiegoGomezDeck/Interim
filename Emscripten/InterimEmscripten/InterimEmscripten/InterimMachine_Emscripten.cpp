@@ -32,6 +32,24 @@ InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::strin
 {
 }
 
+void InterimMachine_Emscripten::powerOff() {
+  _runSession.session()->powerOff();
+  showPower();
+}
+
+void InterimMachine_Emscripten::powerOn() {
+  _runSession.session()->powerOn();
+  _speedBars = SpeedBars();
+  showPower();
+}
+
+void InterimMachine_Emscripten::showPower() const {
+  val onPower = val::module_property("onAltoPower");
+  if (!onPower.isUndefined()) {
+    onPower(_index, _runSession.session()->isOff());
+  }
+}
+
 void InterimMachine_Emscripten::step() {
   _runSession.session()->step();
 }

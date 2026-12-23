@@ -42,6 +42,12 @@ public:
 
   InterimMachine_Emscripten& operator=(const InterimMachine_Emscripten&) = delete;
 
+  void powerOff();
+
+  void powerOn();
+
+  void showPower() const;
+
   void step() override;
 
   bool isHalted() const override;

@@ -260,6 +260,18 @@ static void laneFocus(int machine) {
   }
 }
 
+static void lanePowerOff(int machine) {
+  if (laneWorker != nullptr) {
+    laneWorker->powerOff(machine);
+  }
+}
+
+static void lanePowerOn(int machine) {
+  if (laneWorker != nullptr) {
+    laneWorker->powerOn(machine);
+  }
+}
+
 static void laneKeyDown(const std::string& code) {
   if (laneWorker != nullptr) {
     laneWorker->input()->keyDown(code);
@@ -385,6 +397,8 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("startLane", &startLane);
   emscripten::function("startLaneFromSnapshot", &startLaneFromSnapshot);
   emscripten::function("laneFocus", &laneFocus);
+  emscripten::function("lanePowerOff", &lanePowerOff);
+  emscripten::function("lanePowerOn", &lanePowerOn);
   emscripten::function("laneKeyDown", &laneKeyDown);
   emscripten::function("laneKeyUp", &laneKeyUp);
   emscripten::function("laneMouseDown", &laneMouseDown);
