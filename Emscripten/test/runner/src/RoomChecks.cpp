@@ -128,7 +128,7 @@ const std::string RoomChecks::COMMAND_TOPS_AS_THE_SPEED_SHOWS    = R"js(() => {
     Module.onAltoSpeed(1, text, false);
     return document.querySelector('#altoCard1 button.type').getBoundingClientRect().top;
   };
-  return [topAt(''), topAt('5.9 Mcycles/s · 1.00× real time')];
+  return [topAt(''), topAt('15.9 Mcycles/s · 1.00× real time · 17.1 ms/frame')];
 })js";
 const std::string RoomChecks::RECORD_INPUT_TO_THE_WORKERS        = R"js(() => {
   window.interimInput = [];
