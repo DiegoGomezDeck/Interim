@@ -89,7 +89,8 @@ public class RoomJSON {
       final List<RoomMachine> placed = RoomJSON.machines(file, room);
       RoomJSON.refuseSharedHostAddresses(file, placed);
       return new Room(room.textOr("name", JSONFileName.nameOf(file)), room.textOr("description", RoomJSON.NONE), room.textOr("help", RoomJSON.NONE),
-            room.textOr("screenshot", RoomJSON.NONE), placed, NamedSnapshotsJSON.read("the room " + file, room));
+            room.textOr("screenshot", RoomJSON.NONE), FlagJSON.read("the room " + file, room, "featured"), TopicsJSON.read("the room " + file, room),
+            placed, NamedSnapshotsJSON.read("the room " + file, room));
    }
 
    public static String nameOfMachine(final String file, final Room room, int index) {

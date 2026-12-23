@@ -15,6 +15,8 @@ public class Room {
    private final String                   _description;
    private final String                   _help;
    private final String                   _screenshot;
+   private final boolean                  _featured;
+   private final ArrayList<String>        _topics;
    private final ArrayList<RoomMachine>   _machines;
    private final ArrayList<RoomLane>      _lanes;
    private final ArrayList<NamedSnapshot> _snapshots;
@@ -50,21 +52,23 @@ public class Room {
       return lanes;
    }
 
-   private static boolean includes(final List<String> packs, final String pack) {
-      for (int index = 0; index < SharedConversions.toInt(packs.size()); index++) {
-         if (Objects.equals(packs.get(SharedConversions.toIndex(index)), pack)) {
+   private static boolean includes(final List<String> texts, final String text) {
+      for (int index = 0; index < SharedConversions.toInt(texts.size()); index++) {
+         if (Objects.equals(texts.get(SharedConversions.toIndex(index)), text)) {
             return true;
          }
       }
       return false;
    }
 
-   public Room(final String name, final String description, final String help, final String screenshot, final List<RoomMachine> machines,
-               final List<NamedSnapshot> snapshots) {
+   public Room(final String name, final String description, final String help, final String screenshot, boolean featured, final List<String> topics,
+               final List<RoomMachine> machines, final List<NamedSnapshot> snapshots) {
       _name        = name;
       _description = description;
       _help        = help;
       _screenshot  = Room.screenshotOf(screenshot, machines);
+      _featured    = featured;
+      _topics      = new ArrayList<>(topics);
       _machines    = new ArrayList<>(machines);
       _lanes       = new ArrayList<>(Room.lanesOf(machines));
       _snapshots   = new ArrayList<>(snapshots);
@@ -75,6 +79,8 @@ public class Room {
       _description = run.description();
       _help        = Room.NONE;
       _screenshot  = run.screenshot();
+      _featured    = run.featured();
+      _topics      = new ArrayList<>(run.topics());
       _machines    = new ArrayList<>(Room.oneMachineOn(run));
       _lanes       = new ArrayList<>(Room.lanesOf(_machines));
       _snapshots   = new ArrayList<>();
@@ -113,6 +119,18 @@ public class Room {
       return RestrictedPath.in(restricted, _screenshot);
    }
 
+   public final boolean featured() {
+      return _featured;
+   }
+
+   public final List<String> topics() {
+      return _topics;
+   }
+
+   public final boolean isAbout(final String topic) {
+      return Room.includes(_topics, topic);
+   }
+
    public final int size() {
       return SharedConversions.toInt(_machines.size());
    }
@@ -130,7 +148,7 @@ public class Room {
    }
 
    public final Room withSnapshots(final List<NamedSnapshot> snapshots) {
-      return new Room(_name, _description, _help, _screenshot, _machines, snapshots);
+      return new Room(_name, _description, _help, _screenshot, _featured, _topics, _machines, snapshots);
    }
 
    public final List<String> missingPacksIn(final String restricted, ResourceFiles files) {

@@ -23,15 +23,20 @@ public class Run {
    private final boolean               _printsOnDover;
    private final boolean               _hasLoudspeaker;
    private final boolean               _playsAudioDAC;
-   private final String                _topic;
+   private final ArrayList<String>     _topics;
    private final ArrayList<RunCommand> _commands;
    private final ArrayList<String>     _tridents;
    private final Background            _background;
+   private final String                _power;
+
+   public static final String AUTO_AND_BUTTON = "auto+button";
+   public static final String AUTO            = "auto";
+   public static final String BUTTON          = "button";
 
    public Run(final String file, final String name, final String description, final String help, final String screenshot, final String systemName,
               final String controlRAM, int hostAddress, final String ethernet, final String drive0, final String drive1, boolean featured,
-              boolean printsOnDover, boolean hasLoudspeaker, boolean playsAudioDAC, final String topic, final List<RunCommand> commands,
-              final List<String> tridents, final Background background) {
+              boolean printsOnDover, boolean hasLoudspeaker, boolean playsAudioDAC, final List<String> topics, final List<RunCommand> commands,
+              final List<String> tridents, final Background background, final String power) {
       _file           = file;
       _name           = name;
       _description    = description;
@@ -47,10 +52,11 @@ public class Run {
       _printsOnDover  = printsOnDover;
       _hasLoudspeaker = hasLoudspeaker;
       _playsAudioDAC  = playsAudioDAC;
-      _topic          = topic;
+      _topics         = new ArrayList<>(topics);
       _commands       = new ArrayList<>(commands);
       _tridents       = new ArrayList<>(tridents);
       _background     = background;
+      _power          = power;
    }
 
    public Run(final Run other) {
@@ -69,10 +75,11 @@ public class Run {
       _printsOnDover  = other._printsOnDover;
       _hasLoudspeaker = other._hasLoudspeaker;
       _playsAudioDAC  = other._playsAudioDAC;
-      _topic          = other._topic;
+      _topics         = new ArrayList<>(other._topics);
       _commands       = new ArrayList<>(other._commands);
       _tridents       = new ArrayList<>(other._tridents);
       _background     = other._background;
+      _power          = other._power;
    }
 
    public final String file() {
@@ -118,12 +125,12 @@ public class Run {
 
    public final Run onHostAddress(int hostAddress) {
       return new Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured,
-            _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topic, _commands, _tridents, _background);
+            _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topics, _commands, _tridents, _background, _power);
    }
 
    public final Run onBackground(final Background background) {
       return new Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, _drive0, _drive1, _featured,
-            _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topic, _commands, _tridents, background);
+            _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topics, _commands, _tridents, background, _power);
    }
 
    public final String ethernet() {
@@ -152,7 +159,7 @@ public class Run {
 
    public final Run withPacks(final String drive0, final String drive1) {
       return new Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, drive0, drive1, _featured,
-            _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topic, _commands, _tridents, _background);
+            _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topics, _commands, _tridents, _background, _power);
    }
 
    public final boolean featured() {
@@ -171,8 +178,8 @@ public class Run {
       return _playsAudioDAC;
    }
 
-   public final String topic() {
-      return _topic;
+   public final List<String> topics() {
+      return _topics;
    }
 
    public final List<RunCommand> commands() {
@@ -181,6 +188,14 @@ public class Run {
 
    public final Background background() {
       return _background;
+   }
+
+   public final boolean startsByItself() {
+      return !Objects.equals(_power, Run.BUTTON);
+   }
+
+   public final boolean hasPowerButton() {
+      return !Objects.equals(_power, Run.AUTO);
    }
 
    public final boolean hasTridentBoard() {

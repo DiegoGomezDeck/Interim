@@ -22,14 +22,16 @@ public class FlatJSONObject {
    private HashMap<String, Boolean>              _nulls;
    private HashMap<String, Boolean>              _booleans;
    private HashMap<String, List<FlatJSONObject>> _lists;
+   private HashMap<String, List<String>>         _textLists;
 
    private FlatJSONObject(final String json, int at) {
-      _json     = json;
-      _at       = at;
-      _texts    = new HashMap<>();
-      _nulls    = new HashMap<>();
-      _booleans = new HashMap<>();
-      _lists    = new HashMap<>();
+      _json      = json;
+      _at        = at;
+      _texts     = new HashMap<>();
+      _nulls     = new HashMap<>();
+      _booleans  = new HashMap<>();
+      _lists     = new HashMap<>();
+      _textLists = new HashMap<>();
       readObject();
    }
 
@@ -104,6 +106,9 @@ public class FlatJSONObject {
          _at++;
          _lists.put(key, new ArrayList<>());
       }
+      else if (isAt('"')) {
+         _textLists.put(key, readTexts());
+      }
       else {
          _lists.put(key, readElements());
       }
@@ -115,20 +120,31 @@ public class FlatJSONObject {
       while (more) {
          skipWhitespace();
          elements.add(new FlatJSONObject(_json, _at));
-         _at = elements.get(elements.size() - 1)._at;
-         skipWhitespace();
-         if (isAt(',')) {
-            _at++;
-         }
-         else if (isAt(']')) {
-            _at++;
-            more = false;
-         }
-         else {
-            refuse("expected , or ]");
-         }
+         _at  = elements.get(elements.size() - 1)._at;
+         more = readsAnotherElement();
       }
       return elements;
+   }
+
+   private List<String> readTexts() {
+      ArrayList<String> texts = new ArrayList<>();
+      boolean           more  = true;
+      while (more) {
+         skipWhitespace();
+         texts.add(readString());
+         more = readsAnotherElement();
+      }
+      return texts;
+   }
+
+   private boolean readsAnotherElement() {
+      skipWhitespace();
+      final boolean another = isAt(',');
+      if (!another && !isAt(']')) {
+         refuse("expected , or ]");
+      }
+      _at++;
+      return another;
    }
 
    private void forget(final String key) {
@@ -136,6 +152,7 @@ public class FlatJSONObject {
       _nulls.remove(key);
       _booleans.remove(key);
       _lists.remove(key);
+      _textLists.remove(key);
    }
 
    private String readString() {
@@ -289,18 +306,19 @@ public class FlatJSONObject {
    }
 
    public FlatJSONObject(final String json) {
-      _json     = json;
-      _at       = 0;
-      _texts    = new HashMap<>();
-      _nulls    = new HashMap<>();
-      _booleans = new HashMap<>();
-      _lists    = new HashMap<>();
+      _json      = json;
+      _at        = 0;
+      _texts     = new HashMap<>();
+      _nulls     = new HashMap<>();
+      _booleans  = new HashMap<>();
+      _lists     = new HashMap<>();
+      _textLists = new HashMap<>();
       readObject();
       expectTheEnd();
    }
 
    public final boolean has(final String key) {
-      return _texts.containsKey(key) || isNull(key) || isBoolean(key) || isList(key);
+      return _texts.containsKey(key) || isNull(key) || isBoolean(key) || isList(key) || isTextList(key);
    }
 
    public final boolean isNull(final String key) {
@@ -334,12 +352,20 @@ public class FlatJSONObject {
       return _lists.get(key);
    }
 
+   public final boolean isTextList(final String key) {
+      return _textLists.containsKey(key);
+   }
+
+   public final List<String> textList(final String key) {
+      return _textLists.get(key);
+   }
+
    public final boolean hasText(final String key) {
       return _texts.containsKey(key) && !_texts.get(key).isEmpty();
    }
 
    public final String said(final String key) {
-      if (isList(key)) {
+      if (isList(key) || isTextList(key)) {
          return FlatJSONObject.A_LIST;
       }
       if (isNull(key)) {

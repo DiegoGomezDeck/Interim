@@ -6,7 +6,6 @@ import java.util.Objects;
 
 public class RunText {
 
-   private static final String SEPARATOR       = " \u00b7 ";
    private static final String IVY_PACK        = "ivy.dsk300";
    private static final String FETCH_RESOURCES = "./fetch-resources.sh";
    private static final String BUILD_IVY_PACK  = "./build-ivy-pack.sh";
@@ -34,9 +33,15 @@ public class RunText {
       return isIvyMissing ? RunText.BUILD_IVY_PACK : RunText.FETCH_RESOURCES;
    }
 
-   public static String details(final Run run) {
-      final String drive1 = run.hasDrive1() ? RunText.SEPARATOR + RunText.pack(1, run.drive1()) : "";
-      return run.systemName() + RunText.SEPARATOR + run.controlRAM() + " control RAM" + RunText.SEPARATOR + RunText.pack(0, run.drive0()) + drive1;
+   public static List<String> details(final Run run) {
+      ArrayList<String> details = new ArrayList<>();
+      details.add(run.systemName());
+      details.add(run.controlRAM() + " control RAM");
+      details.add(RunText.pack(0, run.drive0()));
+      if (run.hasDrive1()) {
+         details.add(RunText.pack(1, run.drive1()));
+      }
+      return details;
    }
 
    public static String missingPacks(final List<String> packs) {

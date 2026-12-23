@@ -15,12 +15,11 @@ public class RunJSON {
    private static final String UDP_CABLE            = "udp";
    private static final String HOST_ADDRESS         = "hostAddress";
    private static final int    DEFAULT_HOST_ADDRESS = 042;
+   private static final String POWER                = "power";
    private static final String PRINTER              = "printer";
    private static final String DOVER                = "dover";
    private static final String UTILITY_PORT         = "utilityPort";
    private static final String LOUDSPEAKER          = "loudspeaker";
-   private static final String SMALLTALK            = "smalltalk";
-   private static final String GAMES                = "games";
    private static final String TRIDENT              = "trident";
    private static final int    TRIDENT_DRIVES       = 8;
 
@@ -57,14 +56,19 @@ public class RunJSON {
       return HostAddress.of(run.text(RunJSON.HOST_ADDRESS));
    }
 
-   private static boolean flag(final String owner, final FlatJSONObject run, final String key) {
-      if (!run.has(key)) {
-         return false;
+   private static String power(final String owner, final FlatJSONObject run) {
+      if (!run.has(RunJSON.POWER)) {
+         return Run.AUTO_AND_BUTTON;
       }
-      if (!run.isBoolean(key)) {
-         throw new IllegalArgumentException(owner + " says " + key + " " + run.said(key) + ": it is true or false");
+      if (!run.hasText(RunJSON.POWER) || !RunJSON.isPower(run.text(RunJSON.POWER))) {
+         throw new IllegalArgumentException(owner + " says " + RunJSON.POWER + " " + run.said(RunJSON.POWER) + ": it is "
+               + RunJSON.quoted(Run.AUTO_AND_BUTTON) + ", " + RunJSON.quoted(Run.AUTO) + " or " + RunJSON.quoted(Run.BUTTON));
       }
-      return run.flag(key);
+      return run.text(RunJSON.POWER);
+   }
+
+   private static boolean isPower(final String text) {
+      return Objects.equals(text, Run.AUTO_AND_BUTTON) || Objects.equals(text, Run.AUTO) || Objects.equals(text, Run.BUTTON);
    }
 
    private static boolean printsOnDover(final String owner, final FlatJSONObject run) {
@@ -133,9 +137,9 @@ public class RunJSON {
             RunJSON.choice(owner, run, "controlRAM", RunJSON.ONE_K, RunJSON.THREE_K, RunJSON.ONE_K), RunJSON.hostAddress(owner, run),
             RunJSON.choice(owner, run, "ethernet", RunJSON.NO_CABLE, RunJSON.UDP_CABLE, RunJSON.NO_CABLE),
             RunJSON.pack(owner, run, "drive0", "the pack of drive 0"), RunJSON.pack(owner, run, "drive1", "the pack of drive 1"),
-            RunJSON.flag(owner, run, "featured"), RunJSON.printsOnDover(owner, run), RunJSON.hasLoudspeaker(owner, run),
-            RunJSON.flag(owner, run, "playsAudioDAC"), RunJSON.choice(owner, run, "topic", RunJSON.SMALLTALK, RunJSON.GAMES, RunJSON.NONE),
-            RunCommandsJSON.read(owner, run), RunJSON.tridents(owner, run), BackgroundJSON.read(owner, run));
+            FlagJSON.read(owner, run, "featured"), RunJSON.printsOnDover(owner, run), RunJSON.hasLoudspeaker(owner, run),
+            FlagJSON.read(owner, run, "playsAudioDAC"), TopicsJSON.read(owner, run), RunCommandsJSON.read(owner, run), RunJSON.tridents(owner, run),
+            BackgroundJSON.read(owner, run), RunJSON.power(owner, run));
    }
 
    public void dispose() {
