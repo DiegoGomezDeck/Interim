@@ -35,10 +35,17 @@
       #roomBackdrop { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; }
       #roomScreens.alone { z-index: 5; }
       #roomScreens.alone #roomBackdrop { z-index: 1; opacity: 1; pointer-events: auto; }
-      #roomScreens > canvas.focused { z-index: 2; }
+      #roomScreens > canvas.focused, .altoOff.focused { z-index: 2; }
       #roomScreens.alone ~ .mouseButtons { position: relative; z-index: 6; }
-      #roomScreens.moving > canvas, #roomScreens.moving .altoTitle { transition: left 0.3s, top 0.3s, width 0.3s, height 0.3s, visibility 0.3s; }
+      #roomScreens.moving > canvas, #roomScreens.moving .altoTitle, #roomScreens.moving .altoOff { transition: left 0.3s, top 0.3s, width 0.3s, height 0.3s, visibility 0.3s; }
       #roomScreens.moving #roomBackdrop { transition: opacity 0.3s; }
+      .altoOff { position: absolute; display: flex; align-items: center; justify-content: center; background: #000; container-type: inline-size; pointer-events: none; }
+      .altoOff[hidden] { display: none; }
+      .altoOff button { min-width: 44px; min-height: 44px; justify-content: center; max-width: 100%; white-space: nowrap; pointer-events: auto; }
+      .altoOff svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+      @container (max-width: 120px) {
+        .altoOff span { display: none; }
+      }
       .altoTitle { position: absolute; z-index: 2; display: flex; width: fit-content; height: 20px; background: #3a3f4a; color: #fff; font-size: 12px; font-weight: 600; line-height: 20px; cursor: default; }
       .altoTitle.focused { background: #2452a8; }
       .altoTitle.turned { width: 20px; height: fit-content; writing-mode: vertical-rl; text-orientation: sideways; transform: rotate(180deg); }
@@ -59,7 +66,10 @@
       .altoTitle svg { width: 12px; height: 12px; fill: none; stroke: currentColor; }
       .altoCard { position: absolute; z-index: 3; width: min(290px, calc(100% - 8px)); padding: 10px 14px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius); background: rgba(27, 30, 35, 0.88); overflow-wrap: anywhere; cursor: default; }
       .altoCard[hidden] { display: none; }
-      .altoCard h2 { margin: 0 24px 2px 0; font-size: 14px; }
+      .altoCard .header { display: flex; align-items: center; gap: 8px; margin: 0 24px 2px 0; }
+      .altoCard h2 { flex: 1; min-width: 0; margin: 0; font-size: 14px; }
+      .altoCard .power { flex: none; min-height: 28px; padding: 0 8px; font-size: 12px; }
+      .altoCard .power[hidden] { display: none; }
       .altoCard h3 { margin: 10px 0 4px; color: var(--muted); font-size: 11px; text-transform: uppercase; }
       .altoCard p { margin: 0 0 6px; }
       .altoCard p:empty { display: none; }
@@ -112,7 +122,7 @@
       [data-task-group="display"]        { --task-group: #e24d8b; }
       [data-task-group="other"]          { --task-group: #9887ef; }
       @media (prefers-reduced-motion: reduce) {
-        #roomScreens.moving > canvas, #roomScreens.moving .altoTitle, #roomScreens.moving #roomBackdrop { transition: none; }
+        #roomScreens.moving > canvas, #roomScreens.moving .altoTitle, #roomScreens.moving .altoOff, #roomScreens.moving #roomBackdrop { transition: none; }
       }
       #roomChoice { position: absolute; inset: 0; width: min(560px, 100%); height: fit-content; max-height: 100%; margin: auto; padding: 0; overflow-y: auto; list-style: none; }
       #roomChoice[hidden] { display: none; }
@@ -136,10 +146,10 @@
         #roomPanel { position: static; }
       }
       @media (max-width: 700px), (max-height: 500px) {
-        .altoCard button, .altoCard .drive button, .altoCard .screenshot { min-height: 44px; }
+        .altoCard button, .altoCard .power, .altoCard .drive button, .altoCard .screenshot { min-height: 44px; }
         .altoCard summary { line-height: 44px; }
         .altoCard .close { top: 0; right: 0; width: 44px; min-height: 44px; }
-        .altoCard h2 { margin-right: 36px; }
+        .altoCard .header { margin-right: 36px; }
       }
       @media (max-width: 700px) {
         .masthead .brand { display: none; }
@@ -213,6 +223,7 @@
     <script src="mouse-buttons.js"></script>
     <script src="alto-speed-bars.js"></script>
     <script src="alto-title.js"></script>
+    <script src="alto-off.js"></script>
     <script src="alto-activity.js"></script>
     <script src="alto-drives.js"></script>
     <script src="alto-printer.js"></script>
@@ -233,6 +244,7 @@
       var CARD_MARGINS  = 8;
       var NO_ROOM_TEXT  = "No room: choose one in the Lobby, or open one from your computer in Info.";
       var WORKER_SCRIPT = "room-worker.js";
+      var NOT_HALTED    = { machine: -1, text: "" };
       var SNAPSHOTS     = "snapshots.json";
       var NONE_SAVED    = [];
 
@@ -356,13 +368,14 @@
           canvas.width     = 606;
           canvas.height    = 808;
           titles[machine]  = AltoTitle(machine, labels[machine], toggleCard, toggleAlone);
-          cards[machine]   = AltoCard(machine, labels[machine], machineRuns[machine], { type: typeOn, ask: askTheAlto, changePack: changePack, saveTheScreen: saveTheScreen, close: closeTheCard });
-          screens.append(canvas, titles[machine].element, cards[machine].element);
+          cards[machine]   = AltoCard(machine, labels[machine], machineRuns[machine], { type: typeOn, power: setThePower, ask: askTheAlto, changePack: changePack, saveTheScreen: saveTheScreen, close: closeTheCard });
+          offs[machine]    = AltoOff(machine, labels[machine], powerOn);
+          screens.append(canvas, offs[machine].element, titles[machine].element, cards[machine].element);
         }
       }
 
       function isInTheControls(element) {
-        return element instanceof Element && element.closest(".altoTitle, .altoCard") !== null;
+        return element instanceof Element && element.closest(".altoTitle, .altoOff, .altoCard") !== null;
       }
 
       function screenCanvases() {
@@ -416,6 +429,13 @@
         }
       }
 
+      function placeOff(off, placed, isFocused) {
+        off.place(placed, isFocused);
+        if (placed.shown) {
+          putAt(off.element, placed.screen);
+        }
+      }
+
       function placeTheRoom() {
         var placement  = Module.roomPlacement();
         var focused    = placement.focused;
@@ -424,6 +444,7 @@
         screenCanvases().forEach(function(canvas, machine) {
           placeCanvas(canvas, placement.machines[machine], machine === focused, !isOverview && machine !== focused);
           placeTitle(titles[machine], placement.machines[machine], machine === focused, placement.alone);
+          placeOff(offs[machine], placement.machines[machine], machine === focused);
         });
         screens.classList.toggle("overview", isOverview);
         screens.classList.toggle("alone", placement.alone);
@@ -484,6 +505,40 @@
         workerOf[machine].postMessage(Object.assign({ machine: machine }, question));
       }
 
+      function setThePower(machine, isOn) {
+        askTheAlto(machine, { kind: isOn ? "powerOn" : "powerOff" });
+      }
+
+      function powerOn(machine) {
+        setThePower(machine, true);
+        giveTheAltoTheKeyboard();
+      }
+
+      function showThePower(machine, isOff) {
+        isAltoOff[machine] = isOff;
+        offs[machine].show(isOff);
+        cards[machine].showPower(isOff);
+        if (isOff) {
+          titles[machine].clearSpeed();
+          blacken(document.getElementById("altoScreen" + machine));
+        }
+        if (halted.machine === machine) {
+          forgetTheHalt();
+        }
+      }
+
+      function blacken(canvas) {
+        canvas.classList.remove("splash");
+        canvas.getContext("2d").fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      function forgetTheHalt() {
+        if (document.getElementById("roomStatus").textContent === halted.text) {
+          showThatItRuns();
+        }
+        halted = NOT_HALTED;
+      }
+
       function typeOnTheFocusedAlto(typed) {
         sendToTheFocusedAlto({ kind: "paste", text: typed });
         document.getElementById("roomScreens").focus({ preventScroll: true });
@@ -521,7 +576,7 @@
         lanes[lane].forEach(function(machine) { workerOf[machine] = worker; });
         workers[lane] = worker;
         worker.postMessage({ kind: "start", promFolder: PROM_FOLDER, url: room.url, text: room.text, lane: lane, focused: Module.roomFocused(), drives: drives.map(pathsOf),
-                             proms: fetched.proms, packs: fetched.packs, snapshot: fetched.snapshot });
+                             proms: fetched.proms, packs: fetched.packs, snapshot: fetched.snapshot, powers: fetched.powers });
       }
 
       function pathsOf(packs) {
@@ -534,13 +589,22 @@
       }
 
       function restartTheLane(lane) {
-        lanes[lane].forEach(function(machine) { cards[machine].enable(false); });
+        lanes[lane].forEach(function(machine) { enableTheAlto(machine, false); });
         fetchTheFilesOf(lanes[lane]).then(function(fetched) {
           workers[lane].terminate();
           started.delete(workers[lane]);
           lanes[lane].forEach(function(machine) { cards[machine].clearSheets(); });
-          startTheLane(lane, fetched);
+          startTheLane(lane, Object.assign({ powers: powersOf(lanes[lane]) }, fetched));
         }).catch(showThatItIsNotStarted);
+      }
+
+      function powersOf(machines) {
+        return machines.map(function(machine) { return { machine: machine, isOff: isAltoOff[machine] }; });
+      }
+
+      function enableTheAlto(machine, isStarted) {
+        cards[machine].enable(isStarted);
+        offs[machine].enable(isStarted);
       }
 
       function drawFrame(message, worker) {
@@ -554,11 +618,15 @@
         return blank.length === 0 ? "" : " No pack in drive 0 of " + blank.join(", ") + ": nothing boots, so the screen stays blank.";
       }
 
+      function showThatItRuns() {
+        showStatus("Running." + blankScreensText());
+      }
+
       function workerStarted(message, worker) {
         started.add(worker);
         if (started.size === workers.length) {
-          showStatus("Running." + blankScreensText());
-          cards.forEach(function(card) { card.enable(true); });
+          showThatItRuns();
+          machineRuns.forEach(function(run, machine) { enableTheAlto(machine, true); });
           help.enable(true);
         }
       }
@@ -576,6 +644,7 @@
         speed: function(message) { Module.onAltoSpeed(message.machine, message.text, message.belowRealTime); },
         speedBars: function(message) { Module.onAltoSpeedBars(message.machine, message.speed); },
         activity: function(message) { Module.onAltoActivity(message.machine, message.json); },
+        power: function(message) { showThePower(message.machine, message.isOff); },
         halted: function(message) { Module.onAltoHalted(message.machine, message.reason, message.cycles); },
         pagePrinted: function(message) { Module.onAltoPagePrinted(message.machine, message.pages, message.png); },
         printedPagesPDF: function(message) { cards[message.machine].savePDF(message.bytes); },
@@ -584,8 +653,9 @@
       };
 
       function sendToTheFocusedAlto(message) {
-        var worker = workerOf[Module.roomFocused()];
-        if (worker) {
+        var focused = Module.roomFocused();
+        var worker  = workerOf[focused];
+        if (worker && !isAltoOff[focused]) {
           worker.postMessage(message);
         }
       }
@@ -861,8 +931,12 @@
         });
       }
 
+      function showTheAltosThatWaitForTheirButton() {
+        machineRuns.forEach(function(run, machine) { showThePower(machine, !run.startsByItself); });
+      }
+
       function startFromScratch(url, text) {
-        return showTheAltos(url, text).then(function() { return fetchTheFilesOf(Array.from(machineRuns.keys())); }).then(startTheWorkers);
+        return showTheAltos(url, text).then(showTheAltosThatWaitForTheirButton).then(function() { return fetchTheFilesOf(Array.from(machineRuns.keys())); }).then(startTheWorkers);
       }
 
       function openFromTheComputer(input) {
@@ -934,7 +1008,7 @@
       }
 
       function lockThePointerOnTheFocusedAlto(event) {
-        if (!focusingPress && isTheFocusedScreen(event.target)) {
+        if (!focusingPress && isTheFocusedScreen(event.target) && !isAltoOff[Module.roomFocused()]) {
           giveTheAltoTheKeyboard();
           event.target.requestPointerLock();
         }
@@ -969,6 +1043,9 @@
       var room                   = null;
       var titles                 = [];
       var cards                  = [];
+      var offs                   = [];
+      var isAltoOff              = [];
+      var halted                 = NOT_HALTED;
       var cardShown              = NO_CARD;
       var roomRect               = null;
       var roomWindow             = null;
@@ -1024,7 +1101,8 @@
         },
         onAltoHalted: function(machine, reason, cycles) {
           window.interimHalts.push({ machine: machine, reason: reason, cycles: cycles });
-          showStatus((labels[machine] || "Alto " + (machine + 1)) + " halted at cycle " + cycles + ": " + reason);
+          halted = { machine: machine, text: (labels[machine] || "Alto " + (machine + 1)) + " halted at cycle " + cycles + ": " + reason };
+          showStatus(halted.text);
         },
         onAltoPagePrinted: function(machine, pages, png) {
           cards[machine].addSheet(pages, png);

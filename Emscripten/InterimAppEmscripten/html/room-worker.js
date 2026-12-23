@@ -16,11 +16,23 @@ function startLane(message) {
   return Module.startLane(message.promFolder, message.url, message.text, message.lane, message.focused, message.drives);
 }
 
+function setPower(power) {
+  if (power.isOff) {
+    Module.lanePowerOff(power.machine);
+  }
+  else {
+    Module.lanePowerOn(power.machine);
+  }
+}
+
 function start(message) {
   Module.FS.mkdirTree(message.promFolder);
   message.proms.forEach(function(prom) { writeFile(message.promFolder + "/" + prom.name, prom.buffer); });
   message.packs.forEach(function(pack) { writeFile(pack.path, pack.buffer); });
   var failure = startLane(message);
+  if (failure === "" && message.powers) {
+    message.powers.forEach(setPower);
+  }
   message.packs.forEach(function(pack) { Module.FS.unlink(pack.path); });
   postMessage(failure === "" ? { kind: "started" } : { kind: "failure", text: failure });
 }
@@ -40,6 +52,8 @@ var HANDLERS = {
   start: start,
   frame: function(message) { freeBuffersOf(message.machine).free.push(message.buffer); },
   focus: function(message) { Module.laneFocus(message.machine); },
+  powerOff: function(message) { Module.lanePowerOff(message.machine); },
+  powerOn: function(message) { Module.lanePowerOn(message.machine); },
   keyDown: function(message) { Module.laneKeyDown(message.code); },
   keyUp: function(message) { Module.laneKeyUp(message.code); },
   mouseDown: function(message) { Module.laneMouseDown(message.button, message.optionKey); },
@@ -102,6 +116,9 @@ var Module = {
   },
   onAltoActivity: function(machine, json) {
     postMessage({ kind: "activity", machine: machine, json: json });
+  },
+  onAltoPower: function(machine, isOff) {
+    postMessage({ kind: "power", machine: machine, isOff: isOff });
   },
   onAltoHalted: function(machine, reason, cycles) {
     postMessage({ kind: "halted", machine: machine, reason: reason, cycles: cycles });

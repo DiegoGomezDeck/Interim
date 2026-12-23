@@ -10,6 +10,7 @@
 #include "LayoutChecks.hpp"
 #include "MusicChecks.hpp"
 #include "ParallelChecks.hpp"
+#include "PowerChecks.hpp"
 #include "ProgramChecks.hpp"
 #include "RoomChecks.hpp"
 #include "RoomDriveChecks.hpp"
@@ -72,6 +73,7 @@ int main(int argc, char** argv) {
   const AltoTitleChecks    altoTitles(tests);
   const RoomDriveChecks    roomDrives(tests);
   const RoomFileChecks     roomFiles(tests);
+  const PowerChecks        power(tests);
   const SnapshotChecks     snapshots(tests);
   const WebKitChecks       inWebKit(tests);
   const SpeedChecks        speed(tests);
@@ -98,6 +100,7 @@ int main(int argc, char** argv) {
   altoTitles.addTo(independent);
   roomDrives.addTo(independent);
   roomFiles.addTo(independent);
+  power.addTo(independent);
   snapshots.addTo(independent);
   inWebKit.addTo(independent);
   speed.addTo(speedOnes);

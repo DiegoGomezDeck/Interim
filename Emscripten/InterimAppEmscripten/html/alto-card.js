@@ -7,6 +7,9 @@ function AltoCard(machine, label, run, controls) {
   var fileName = run.file.split("/").pop().replace(/\.json$/, "");
   var printer  = AltoPrinter(run, fileName, ask);
   var shot     = screenshotButton();
+  var power    = powerButton();
+  var started  = false;
+  var off      = false;
 
   function part(tag, className, text) {
     var made         = document.createElement(tag);
@@ -27,6 +30,21 @@ function AltoCard(machine, label, run, controls) {
     button.setAttribute("aria-label", "Close");
     button.addEventListener("click", controls.close);
     return button;
+  }
+
+  function powerButton() {
+    var button      = part("button", "power", "Power off");
+    button.type     = "button";
+    button.disabled = true;
+    button.hidden   = !run.hasPowerButton;
+    button.addEventListener("click", function() { controls.power(machine, off); });
+    return button;
+  }
+
+  function header() {
+    var made = part("div", "header", "");
+    made.append(part("h2", "", label), power);
+    return made;
   }
 
   function screenshotButton() {
@@ -64,9 +82,21 @@ function AltoCard(machine, label, run, controls) {
   }
 
   function enable(isRunning) {
-    commands.enable(isRunning);
-    shot.disabled = !isRunning;
+    started        = isRunning;
+    shot.disabled  = !isRunning;
+    power.disabled = !isRunning;
     drives.enable(isRunning);
+    commands.enable(isRunning && !off);
+  }
+
+  function showPower(isOff) {
+    off               = isOff;
+    power.textContent = isOff ? "Power on" : "Power off";
+    commands.enable(started && !off);
+    if (off) {
+      showSpeed("", false);
+      activity.showOff();
+    }
   }
 
   function showSpeed(text, belowRealTime) {
@@ -78,10 +108,10 @@ function AltoCard(machine, label, run, controls) {
   element.className = "altoCard";
   element.hidden    = true;
   element.setAttribute("aria-label", label);
-  element.append(part("h2", "", label), closeButton(), part("p", "machine", run.system + ", " + run.controlRAM + " control RAM"), speed, marked("description", run.description), activity.element, commands.element);
+  element.append(header(), closeButton(), part("p", "machine", run.system + ", " + run.controlRAM + " control RAM"), speed, marked("description", run.description), activity.element, commands.element);
   element.append(printer.element, shot, drives.element);
   if (run.help) {
     element.append(helpFold());
   }
-  return { element: element, show: show, enable: enable, showSpeed: showSpeed, showActivity: showActivity, addSheet: printer.addSheet, clearSheets: printer.clear, savePDF: printer.savePDF, savePack: drives.savePack };
+  return { element: element, show: show, enable: enable, showPower: showPower, showSpeed: showSpeed, showActivity: showActivity, addSheet: printer.addSheet, clearSheets: printer.clear, savePDF: printer.savePDF, savePack: drives.savePack };
 }
