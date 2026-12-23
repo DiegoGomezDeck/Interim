@@ -11,10 +11,10 @@ public class SnapshotReader {
    private static final int NONE         = -1;
 
    private final Snapshot _snapshot;
-   private int[]          _entries = new int[8];
-   private int[]          _starts  = new int[8];
-   private int[]          _nexts   = new int[8];
-   private int[]          _ends    = new int[8];
+   private int[]          _entries = new int[9];
+   private int[]          _starts  = new int[9];
+   private int[]          _nexts   = new int[9];
+   private int[]          _ends    = new int[9];
    private int            _depth;
 
    private boolean isNamed(int entry, final String name) {
@@ -80,6 +80,9 @@ public class SnapshotReader {
    }
 
    private void open(final String name) {
+      if (_depth == SnapshotReader.MAX_DEPTH) {
+         throw new RuntimeException("the snapshot has sections too deep");
+      }
       final int entry   = entryNamed(name);
       final int content = entry == SnapshotReader.NONE ? _nexts[_depth] : contentOf(entry);
       final int end     = entry == SnapshotReader.NONE ? _nexts[_depth] : endOf(entry);

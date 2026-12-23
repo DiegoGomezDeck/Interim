@@ -20,6 +20,9 @@ public class SnapshotWriter {
    }
 
    private void open(final String name) {
+      if (_depth == SnapshotWriter.MAX_DEPTH) {
+         throw new RuntimeException("the snapshot has sections too deep");
+      }
       appendWord(Word16.fromInt(Conversions.lengthOf(name)));
       appendText(name);
       appendWord((short) 0);

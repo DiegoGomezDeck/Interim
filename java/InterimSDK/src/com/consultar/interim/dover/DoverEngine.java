@@ -71,6 +71,13 @@ public class DoverEngine implements PrintingEngine {
       return number;
    }
 
+   private DoverEngineState stateNumbered(int number) {
+      if (number < 0 || number >= DoverEngine.STATES) {
+         throw new RuntimeException("the snapshot has no state " + String.valueOf(number) + " of a DoverEngine");
+      }
+      return _states[number];
+   }
+
    private void savePageTo(SnapshotWriter writer) {
       writer.writeBool("holdsPage", holdsPage());
       if (holdsPage()) {
@@ -250,7 +257,7 @@ public class DoverEngine implements PrintingEngine {
    }
 
    public final void restoreFrom(SnapshotReader reader) {
-      _state            = _states[reader.readInt("state", stateNumber())];
+      _state            = stateNumbered(reader.readInt("state", stateNumber()));
       _externalCommand1 = reader.readInt("externalCommand1", _externalCommand1);
       _printMode        = reader.readBool("printMode", _printMode);
       _scanLine         = reader.readInt("scanLine", _scanLine);
