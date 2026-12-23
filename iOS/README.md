@@ -58,7 +58,7 @@ Under the buttons the right panel has three parts, Info, Help and Using Interim,
 or unfolds it, and the others take its space (`PanelPartsLayout` of `cpp/InterimHost`). Using Interim starts folded, and it and Help
 fold each other. It is the general help of the apps, `resources/help/using-interim.html`: the drawing of the Alto's keyboard with the key of today for each
 one, the fingers, the mouse, the keyset and how to keep the work. Help in the bar of the lobby shows it too, on a page of its own
-(`UsingInterimViewController`). Its link to the keyboard demo opens the run `keytest`, after asking when a room is open. Help is the text of
+(`HelpPageViewController`). Its link to the keyboard demo opens the run `keytest`, after asking when a room is open. Help is the text of
 `resources/help/` of the room or the run, the one the web shows: `HelpPage` (`cpp/InterimHost/help`) makes it a page and
 `HelpView` shows it in a `WKWebView` with the web's `interim.css`. "Bundle runs" copies both into the bundle's `help`. A
 button of a step focuses the Alto of the step, types the command on it and gives the hardware keyboard back to it.

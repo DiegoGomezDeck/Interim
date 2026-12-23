@@ -1,18 +1,16 @@
-#import "UsingInterimViewController.h"
+#import "HelpPageViewController.h"
 
 #import "HelpView.h"
 
-static NSString* const TITLE = @"Using Interim";
-
-@implementation UsingInterimViewController {
+@implementation HelpPageViewController {
   HelpView* _helpView;
 }
 
-- (instancetype)initWithHelpView:(HelpView*)helpView {
+- (instancetype)initWithHelpView:(HelpView*)helpView title:(NSString*)title {
   self = [super initWithNibName:nil bundle:nil];
   if (self) {
     _helpView  = helpView;
-    self.title = TITLE;
+    self.title = title;
   }
   return self;
 }

@@ -1,5 +1,6 @@
 #import "AltoViewController.h"
 #import "EdgePanelsController.h"
+#import "HelpPageViewController.h"
 #import "HelpView.h"
 #import "InterimBundle.hpp"
 #import "KeyboardPanelView.h"
@@ -7,7 +8,6 @@
 #import "RunListViewController.h"
 #import "SaveSnapshotAlert.h"
 #import "StartChoiceViewController.h"
-#import "UsingInterimViewController.h"
 
 #import <XCTest/XCTest.h>
 
@@ -122,7 +122,7 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
 - (void)testShowsTheGeneralHelpOverTheLobby {
   UINavigationController* navigation = (UINavigationController*) [self shownController];
   [(id<RunListDelegate>) _scene.delegate runListDidAskForHelp:(RunListViewController*) navigation.topViewController];
-  XCTAssertTrue([navigation.topViewController isKindOfClass:UsingInterimViewController.class]);
+  XCTAssertTrue([navigation.topViewController isKindOfClass:HelpPageViewController.class]);
   [navigation popViewControllerAnimated:NO];
 }
 

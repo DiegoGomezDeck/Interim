@@ -6,6 +6,7 @@
 #import "AltoScreenView.h"
 #import "AltoTitleView.h"
 #import "AltoViewController.h"
+#import "HelpPageViewController.h"
 #import "HelpView.h"
 #import "HostAddressAlert.h"
 #import "PointerMouse.h"
@@ -13,7 +14,6 @@
 #import "RunListViewController.h"
 #import "SaveSnapshotAlert.h"
 #import "StartChoiceViewController.h"
-#import "UsingInterimViewController.h"
 
 #include "Room.hpp"
 #include "RunCatalogue.hpp"
@@ -38,6 +38,7 @@
 static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
 static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 static NSString* const SNAPSHOT_FOLDER        = @"Snapshots";
+static NSString* const USING_INTERIM          = @"Using Interim";
 
 @interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate, HostAddressAlertListener, RoomScreensViewDelegate, HelpViewDelegate, StartChoiceDelegate, SaveSnapshotAlertListener>
 @end
@@ -105,8 +106,12 @@ static NSString* const SNAPSHOT_FOLDER        = @"Snapshots";
 }
 
 - (void)runListDidAskForHelp:(RunListViewController*)runList {
-  UsingInterimViewController* help = [[UsingInterimViewController alloc] initWithHelpView:[self helpViewOf:HelpPage(_helpFolder.get()).usingInterim()]];
-  [runList.navigationController pushViewController:help animated:YES];
+  [self showPage:HelpPage(_helpFolder.get()).usingInterim() title:USING_INTERIM over:runList];
+}
+
+- (void)showPage:(const std::string&)page title:(NSString*)title over:(RunListViewController*)runList {
+  HelpPageViewController* controller = [[HelpPageViewController alloc] initWithHelpView:[self helpViewOf:page] title:title];
+  [runList.navigationController pushViewController:controller animated:YES];
 }
 
 - (void)hostAddressAlert:(HostAddressAlert*)alert didChoose:(int)hostAddress {
