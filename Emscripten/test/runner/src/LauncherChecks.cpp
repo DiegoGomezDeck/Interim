@@ -126,6 +126,20 @@ const std::string LauncherChecks::HELP_PANEL = R"js(() => {
     demo:     { href: demo.getAttribute('href'), target: demo.target }
   };
 })js";
+const std::string LauncherChecks::ABOUT_IS_SHOWN = "() => document.querySelector('#about h2') !== null";
+const std::string LauncherChecks::ABOUT = R"js(() => {
+  const about = document.getElementById('about');
+  const links = Array.from(about.querySelectorAll('a'));
+  return {
+    title:      about.querySelector('h2').textContent,
+    lead:       about.querySelector('p').checkVisibility(),
+    rest:       about.querySelector('details li').checkVisibility(),
+    alto:       links[0].href,
+    ownTabs:    links.every(link => link.target === '_blank'),
+    aboveRooms: Boolean(about.compareDocumentPosition(document.getElementById('roomsTitle')) & Node.DOCUMENT_POSITION_FOLLOWING),
+    overflows:  document.documentElement.scrollWidth > innerWidth
+  };
+})js";
 const std::string LauncherChecks::ICON_LINKS_OF = R"js(() => Array.from(document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]'))
   .map(link => ({ rel: link.rel, sizes: link.getAttribute('sizes'), href: link.getAttribute('href'), url: link.href })))js";
 const std::string LauncherChecks::DESKTOP_CORNER_PIXELS = R"js(async ([base64, ratio]) => {
@@ -219,6 +233,7 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherShowsTheCredits(report); });
   checks.add([this](Report& report) { testLauncherShowsTheCreditsOnAPhone(report); });
   checks.add([this](Report& report) { testLauncherShowsTheGeneralHelp(report); });
+  checks.add([this](Report& report) { testLauncherTellsWhatTheAltoWas(report); });
   checks.add([this](Report& report) { testAppLinksToTheLauncher(report); });
   checks.add([this](Report& report) { testEveryPageLinksTheInterimIcons(report); });
   checks.add([this](Report& report) { testLauncherShowsTheSmalltalkDesktopDither(report); });
@@ -786,6 +801,20 @@ void LauncherChecks::testLauncherShowsTheGeneralHelp(Report& report) const {
                before["shown"] == JSON(false) && before["expanded"] == JSON("false") && opened["shown"] == JSON(true) && opened["expanded"] == JSON("true") && opened["drawing"] == JSON(true) && closed["shown"] == JSON(false), shown.stringify());
   report.check("app: the general help opens the keyboard demo in a tab of its own, so a room keeps running",
                opened["demo"] == JSON::object({ { "href", "room.html?room=runs/keytest.json" }, { "target", "_blank" } }), shown.stringify());
+  checkNoPageErrors(report, page->errors());
+}
+
+void LauncherChecks::testLauncherTellsWhatTheAltoWas(Report& report) const {
+  const auto page = openLauncherWithARun();
+  page->waitedForFunction(ABOUT_IS_SHOWN, JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON folded = page->evaluate(ABOUT);
+  page->click("#about summary");
+  const JSON unfolded = page->evaluate(ABOUT);
+  const JSON shown    = JSON::object({ { "folded", folded }, { "unfolded", unfolded } });
+  report.check("app: the launcher tells above the rooms what the Alto was, its first paragraph in sight and the rest when the user unfolds it",
+               folded["title"] == JSON("A museum you can use") && folded["aboveRooms"] == JSON(true) && folded["lead"] == JSON(true) && folded["rest"] == JSON(false) && unfolded["rest"] == JSON(true) && unfolded["overflows"] == JSON(false), shown.stringify());
+  report.check("app: the text on the Alto links to its article in Wikipedia, and every link of it opens in a tab of its own",
+               folded["alto"] == JSON("https://en.wikipedia.org/wiki/Xerox_Alto") && folded["ownTabs"] == JSON(true), shown.stringify());
   checkNoPageErrors(report, page->errors());
 }
 

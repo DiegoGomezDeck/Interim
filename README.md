@@ -84,6 +84,9 @@ The help of each run and room says step by step what to do, what to see after ea
 (the texts are in [resources/help](resources/help/README.md)). In `room.html` it stays open at the right of the room, or
 the button Help opens it, and its buttons type each command on the Alto of the step.
 
+Interim is also a small museum of the Alto's software. The Lobby tells what the Alto was and who made it, and each help ends with the history
+of what it shows, folded, with links to its sources: Wikipedia, those who made it, videos of the time and manuals.
+
 Using Interim is the help of the page and the app themselves: which key of today is each key of the Alto, in a drawing, and how the mouse, the fingers and
 the keyset work. Help in the Lobby shows it, and so does the last part of the panel of a room, folded, on the web and on the iPad and iPhone.
 

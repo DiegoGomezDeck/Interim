@@ -367,6 +367,12 @@ help of the apps: the drawing of the Alto's keyboard with the key of today for e
 A room has it in its panel. Its link to the keyboard demo opens the run `keytest` in a tab of its own, so a room keeps
 running. `interim.css` hides what is only for the iOS app (`.onlyIOS`).
 
+### What the Alto was
+
+Above the rooms the lobby tells what the Alto was and what was made with it (`#about`), the text `help/about.html`: its first
+paragraph in sight, the rest when the user unfolds it. Its links, as those of the history each help ends with, open in a tab of
+their own, so a room keeps running.
+
 ### Credits
 
 Credits in the lobby's header (`#openCredits`) goes to the section under the runs (`#credits`) that lists who wrote,

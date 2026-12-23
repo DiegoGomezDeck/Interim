@@ -56,6 +56,8 @@ private:
   static const std::string              ICON_LINKS;
   static const std::string              HELP_IS_SHOWN;
   static const std::string              HELP_PANEL;
+  static const std::string              ABOUT_IS_SHOWN;
+  static const std::string              ABOUT;
   static const std::string              ICON_LINKS_OF;
   static const std::string              DESKTOP_CORNER_PIXELS;
   static const std::string              NOT_BLACK_PIXELS;
@@ -118,6 +120,8 @@ private:
   void testLauncherShowsTheCreditsOnAPhone(Report& report) const;
 
   void testLauncherShowsTheGeneralHelp(Report& report) const;
+
+  void testLauncherTellsWhatTheAltoWas(Report& report) const;
 
   void testLauncherLinksToOpenRun(Report& report) const;
 
