@@ -440,7 +440,7 @@ static void untilTheMainQueueIsDrained() {
 - (void)testStopsTheThreadsOfTheLanesOnceItIsSwitchedOff {
   Interim_iOS interim(InterimBundle::promFolder(), musicAndXmsmallRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES);
   NSDate*     giveUp = [NSDate dateWithTimeIntervalSinceNow:LANE_SECONDS];
-  while (interim.machine(0)->screenView().screenLayer.contents == nil && giveUp.timeIntervalSinceNow > 0) {
+  while (![interim.machine(0)->cardView().infoView.statusLabel.text hasPrefix:@"Running at "] && giveUp.timeIntervalSinceNow > 0) {
     [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:MAIN_QUEUE_POLL_SECONDS]];
   }
   interim.switchOff();
