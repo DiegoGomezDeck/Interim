@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string>
 #include <system_error>
+#include <unistd.h>
 
 
 class TemporaryFolder {
