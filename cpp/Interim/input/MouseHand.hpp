@@ -2,7 +2,9 @@
 #define MouseHand_hpp
 
 #include "input/AIMMouse.hpp"
+#include "input/InputObserver.hpp"
 #include "input/MouseStroke.hpp"
+#include "input/NoInputObserver.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "system/AltoHardware.hpp"
@@ -20,6 +22,8 @@ private:
   MouseStroke     _x;
   MouseStroke     _y;
   bool            _xTurnedLast;
+  NoInputObserver _noObserver;
+  InputObserver*  _observer;
 
   void turnX();
 
@@ -27,6 +31,8 @@ private:
 
 public:
   explicit MouseHand(AIMMouse* mouse);
+
+  void connect(InputObserver* observer);
 
   void move(int dx, int dy);
 

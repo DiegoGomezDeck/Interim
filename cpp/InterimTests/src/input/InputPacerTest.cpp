@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "fakes/InputObserverSpy.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/InputPacer.hpp"
@@ -335,4 +336,20 @@ TEST_CASE("InputPacer at rest saves the same however long it has been so") {
   longAtRest.elapse(3 * HOLD_CYCLES);
   longAtRest.elapse(HOLD_CYCLES);
   CHECK(SnapshotCopy::savesTheSame(justAtRest, longAtRest));
+}
+
+TEST_CASE("InputPacer tells its observer of every key, mouse button and keyset key that changes, and not of one that is already down") {
+  InputDevices     devices;
+  InputPacer       pacer(&devices);
+  InputObserverSpy observer;
+  pacer.connect(&observer);
+  pacer.keyDown(AltoKey::A);
+  pacer.keyDown(AltoKey::A);
+  CHECK(observer.arrivals() == 1);
+  pacer.mouseButtonDown(MouseButton::RED);
+  CHECK(observer.arrivals() == 2);
+  pacer.keysetKeyDown(KeysetKey::KEY_0);
+  CHECK(observer.arrivals() == 3);
+  pacer.keyUp(AltoKey::A);
+  CHECK(observer.arrivals() == 4);
 }

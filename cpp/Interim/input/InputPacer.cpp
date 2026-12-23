@@ -5,7 +5,9 @@ InputPacer::InputPacer(InputDevices* devices) :
   _devices(devices),
   _changes(),
   _holdCycles(HOLD_CYCLES),
-  _heldCycles(HOLD_CYCLES)
+  _heldCycles(HOLD_CYCLES),
+  _noObserver(),
+  _observer(&_noObserver)
 {
   for (int key = 0; key < Keyboard::KEY_COUNT; key++) {
     _keysDown[key] = false;
@@ -16,6 +18,10 @@ InputPacer::InputPacer(InputDevices* devices) :
   for (int key = 0; key < KEYSET_KEYS; key++) {
     _keysetKeysDown[key] = false;
   }
+}
+
+void InputPacer::connect(InputObserver* observer) {
+  _observer = observer;
 }
 
 bool InputPacer::isHolding() const {
@@ -46,6 +52,7 @@ void InputPacer::changeKey(AltoKey key, bool down) {
     return;
   }
   _keysDown[(int) key] = down;
+  _observer->inputArrived();
   makeRoom();
   _changes.addKey(key, down);
   applyDueChange();
@@ -56,6 +63,7 @@ void InputPacer::changeMouseButton(MouseButton button, bool down) {
     return;
   }
   _mouseButtonsDown[(int) button] = down;
+  _observer->inputArrived();
   makeRoom();
   _changes.addMouseButton(button, down);
   applyDueChange();
@@ -66,6 +74,7 @@ void InputPacer::changeKeysetKey(KeysetKey key, bool down) {
     return;
   }
   _keysetKeysDown[(int) key] = down;
+  _observer->inputArrived();
   makeRoom();
   _changes.addKeysetKey(key, down);
   applyDueChange();

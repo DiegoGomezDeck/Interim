@@ -82,7 +82,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   (Strategy; `DeviceRandomSource` draws from the device's entropy) draws when the run is on the default 42B, so two
   devices that start the same run propose different stations.
 - Speed (`session/`): `Speed`, `SpeedMeter`, `SpeedText`.
-- Input (`input/`): the core has the `PacedInput` of an Alto, which `input()` gives (its `InputPacer` and `PastedText`, and a `MouseHand`), `MouseHand` (the hand on the core's
+- Input (`input/`): the core has the `PacedInput` of an Alto, which `input()` gives (its `InputPacer` and `PastedText`, and a `MouseHand`; its `InputRest` is their `InputObserver`, so that an Alto nobody touches does not ask them every cycle whether they are at rest), `MouseHand` (the hand on the core's
   `AIMMouse`, whose two encoders MADR.A32 decodes on every MOUSE read with no pacing of its own: it turns them count by
   count, a host move spread over half a field, never faster than a count every two MRT wakeups, 448 cycles, so that
   no count is lost, and an encoder no sooner than an MRT wakeup after the other, or those 448 cycles between a count

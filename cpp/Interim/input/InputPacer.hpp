@@ -4,9 +4,11 @@
 #include "input/AltoKey.hpp"
 #include "input/InputChanges.hpp"
 #include "input/InputDevices.hpp"
+#include "input/InputObserver.hpp"
 #include "input/Keyboard.hpp"
 #include "input/KeysetKey.hpp"
 #include "input/MouseButton.hpp"
+#include "input/NoInputObserver.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 
@@ -29,6 +31,8 @@ private:
   bool                _keysDown[Keyboard::KEY_COUNT];
   bool                _mouseButtonsDown[MOUSE_BUTTONS];
   bool                _keysetKeysDown[KEYSET_KEYS];
+  NoInputObserver     _noObserver;
+  InputObserver*      _observer;
 
   bool isHolding() const;
 
@@ -46,6 +50,8 @@ private:
 
 public:
   explicit InputPacer(InputDevices* devices);
+
+  void connect(InputObserver* observer);
 
   void keyDown(AltoKey key);
 

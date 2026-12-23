@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "fakes/InputObserverSpy.hpp"
 #include "input/AIMMouse.hpp"
 #include "input/MouseHand.hpp"
 #include "timing/AltoTiming.hpp"
@@ -211,4 +212,13 @@ TEST_CASE("MouseHand is at rest once it has ended its move and kept off the turn
   CHECK_FALSE(hand.isAtRest());
   hand.elapse(1);
   CHECK(hand.isAtRest());
+}
+
+TEST_CASE("MouseHand tells its observer of the counts it is given to move") {
+  AIMMouse         mouse;
+  MouseHand        hand(&mouse);
+  InputObserverSpy observer;
+  hand.connect(&observer);
+  hand.move(1, 0);
+  CHECK(observer.arrivals() == 1);
 }

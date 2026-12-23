@@ -3,6 +3,7 @@
 
 #include "input/InputDevices.hpp"
 #include "input/InputPacer.hpp"
+#include "input/InputRest.hpp"
 #include "input/MouseHand.hpp"
 #include "input/PastedText.hpp"
 #include "snapshot/SnapshotReader.hpp"
@@ -17,6 +18,9 @@ private:
   InputPacer _pacer;
   PastedText _pastedText;
   MouseHand  _mouseHand;
+  InputRest  _rest;
+
+  bool staysAtRest();
 
 public:
   explicit PacedInput(InputDevices* devices);

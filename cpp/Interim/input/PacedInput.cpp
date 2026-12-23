@@ -6,8 +6,11 @@
 PacedInput::PacedInput(InputDevices* devices) :
   _pacer(devices),
   _pastedText(),
-  _mouseHand(devices->mouse())
+  _mouseHand(devices->mouse()),
+  _rest()
 {
+  _pacer.connect(&_rest);
+  _mouseHand.connect(&_rest);
 }
 
 InputPacer* PacedInput::pacer() {
@@ -23,6 +26,7 @@ void PacedInput::mouseMoved(int dx, int dy) {
 }
 
 void PacedInput::paste(const std::string& text) {
+  _rest.inputArrived();
   for (int index = 0; index < Conversions::lengthOf(text); index++) {
     _pastedText.add(Conversions::codeAt(text, index));
   }
@@ -32,13 +36,20 @@ bool PacedInput::isAtRest() const {
   return _pastedText.isEmpty() && _pacer.isAtRest() && _mouseHand.isAtRest();
 }
 
+bool PacedInput::staysAtRest() {
+  if (!_rest.isKnown() && isAtRest()) {
+    _rest.remember();
+  }
+  return _rest.isKnown();
+}
+
 void PacedInput::elapse(int cycles) {
   _pacer.elapse(cycles);
   _pastedText.typeOn(&_pacer);
 }
 
 void PacedInput::run(AltoHardware* machine, int cycles) {
-  if (isAtRest()) {
+  if (staysAtRest()) {
     machine->run(cycles);
     return;
   }
@@ -59,6 +70,7 @@ void PacedInput::saveTo(SnapshotWriter* writer) const {
 }
 
 void PacedInput::restoreFrom(SnapshotReader* reader) {
+  _rest.inputArrived();
   reader->openSection("pacer");
   _pacer.restoreFrom(reader);
   reader->closeSection();

@@ -5,11 +5,18 @@ MouseHand::MouseHand(AIMMouse* mouse) :
   _mouse(mouse),
   _x(),
   _y(),
-  _xTurnedLast(false)
+  _xTurnedLast(false),
+  _noObserver(),
+  _observer(&_noObserver)
 {
 }
 
+void MouseHand::connect(InputObserver* observer) {
+  _observer = observer;
+}
+
 void MouseHand::move(int dx, int dy) {
+  _observer->inputArrived();
   if (dx != 0) {
     _x.add(dx, MOVE_CYCLES, SHORTEST_TURN_CYCLES, X_QUARTERS_TO_TURN);
   }

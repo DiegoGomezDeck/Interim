@@ -1,10 +1,14 @@
 #include "doctest.h"
 
+#include "fakes/AltoHardwareRig.hpp"
+#include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/InputPacer.hpp"
 #include "input/Keyboard.hpp"
 #include "input/PacedInput.hpp"
+#include "snapshot/SnapshotCopy.hpp"
+#include "system/AltoHardware.hpp"
 
 #include <vector>
 
@@ -95,4 +99,51 @@ TEST_CASE("PacedInput is at rest with no text to type, no change of a key waitin
   CHECK(input.isAtRest());
   input.mouseMoved(1, 0);
   CHECK_FALSE(input.isAtRest());
+}
+
+TEST_CASE("PacedInput, run at rest, takes the next key, count of the mouse and pasted text, from a pacer and a hand its host kept too") {
+  const NOPMicroInstructionMemoryFake microcode;
+  AltoHardwareRig                     rig(&microcode);
+  AltoHardware                        machine = rig.alto();
+  InputDevices                        devices;
+  PacedInput                          input(&devices);
+  InputPacer* const                   pacer = input.pacer();
+  MouseHand* const                    hand  = input.mouseHand();
+  InputDevices                        released;
+  InputDevices                        pressed;
+  pressed.keyDown(AltoKey::A);
+  input.run(&machine, 1);
+  pacer->keyDown(AltoKey::A);
+  pacer->keyUp(AltoKey::A);
+  CHECK(keyboardOf(devices) == keyboardOf(pressed));
+  input.run(&machine, HOLD);
+  CHECK(keyboardOf(devices) == keyboardOf(released));
+  input.run(&machine, HOLD);
+  REQUIRE(input.isAtRest());
+  input.run(&machine, 1);
+  hand->move(1, 0);
+  input.run(&machine, HOLD);
+  CHECK_FALSE(hand->isMoving());
+  REQUIRE(input.isAtRest());
+  input.run(&machine, 1);
+  input.paste("a");
+  input.run(&machine, HOLD);
+  CHECK(keyboardOf(devices) == keyboardOf(pressed));
+}
+
+TEST_CASE("PacedInput, run at rest, goes on with the change that the snapshot it is restored from was holding") {
+  const NOPMicroInstructionMemoryFake microcode;
+  AltoHardwareRig                     rig(&microcode);
+  AltoHardware                        machine = rig.alto();
+  InputDevices                        savedDevices;
+  PacedInput                          saved(&savedDevices);
+  InputDevices                        devices;
+  PacedInput                          restored(&devices);
+  saved.pacer()->keyDown(AltoKey::A);
+  saved.pacer()->keyUp(AltoKey::A);
+  restored.run(&machine, 1);
+  SnapshotCopy::copy(saved, &restored);
+  restored.run(&machine, HOLD);
+  restored.run(&machine, HOLD);
+  CHECK(restored.isAtRest());
 }
