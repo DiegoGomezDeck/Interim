@@ -14,6 +14,9 @@ private:
   static const std::string HEAD;
   static const std::string TAIL;
   static const std::string USING_INTERIM;
+  static const std::string ABOUT;
+  static const std::string FOLDED;
+  static const std::string UNFOLDED;
   static const std::string TEXT_EXTENSION;
 
   const RunFolder* const _help;
@@ -21,6 +24,8 @@ private:
   std::string fragmentOf(const Room& room, const std::string& demo) const;
 
   std::string withItsSections(const std::string& fragment, const std::vector<std::string>& labels) const;
+
+  static std::string unfolded(const std::string& fragment);
 
   static std::string helpOfItsJSON(const Room& room);
 
@@ -38,6 +43,8 @@ public:
   std::string of(const Room& room, const std::string& demo, const NamedSnapshot& snapshot) const;
 
   std::string usingInterim() const;
+
+  std::string about() const;
 
 };
 

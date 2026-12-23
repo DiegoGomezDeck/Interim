@@ -2,6 +2,7 @@
 
 #include "help/HelpHTML.hpp"
 #include "help/HelpText.hpp"
+#include "help/TextScanner.hpp"
 #include "panels/MarkedText.hpp"
 
 #include <map>
@@ -23,6 +24,7 @@ const std::string HelpPage::TAIL = R"html(
 document.addEventListener("click", function(event) {
   var button = event.target.closest("button.type");
   var link   = event.target.closest("a.demo");
+  var site   = event.target.closest("a[href^='https:']");
   if (button !== null) {
     window.webkit.messageHandlers.type.postMessage({ machine: Number(button.dataset.machine), typed: button.dataset.typed });
   }
@@ -30,12 +32,19 @@ document.addEventListener("click", function(event) {
     event.preventDefault();
     window.webkit.messageHandlers.open.postMessage(new URLSearchParams(link.search).get("room"));
   }
+  if (site !== null) {
+    event.preventDefault();
+    window.webkit.messageHandlers.browse.postMessage(site.href);
+  }
 });
 </script>
 </body>
 </html>
 )html";
 const std::string HelpPage::USING_INTERIM  = "using-interim";
+const std::string HelpPage::ABOUT          = "about";
+const std::string HelpPage::FOLDED         = "<details>";
+const std::string HelpPage::UNFOLDED       = "<details open>";
 const std::string HelpPage::TEXT_EXTENSION = ".html";
 
 HelpPage::HelpPage(const RunFolder* help) :
@@ -53,6 +62,19 @@ std::string HelpPage::of(const Room& room, const std::string& demo, const NamedS
 
 std::string HelpPage::usingInterim() const {
   return HEAD + withItsSections(_help->text(USING_INTERIM + TEXT_EXTENSION), {}) + TAIL;
+}
+
+std::string HelpPage::about() const {
+  return HEAD + unfolded(_help->text(ABOUT + TEXT_EXTENSION)) + TAIL;
+}
+
+std::string HelpPage::unfolded(const std::string& fragment) {
+  TextScanner scanner(fragment);
+  std::string whole = scanner.upTo(FOLDED);
+  while (scanner.skip(FOLDED)) {
+    whole += UNFOLDED + scanner.upTo(FOLDED);
+  }
+  return whole;
 }
 
 std::string HelpPage::fragmentOf(const Room& room, const std::string& demo) const {
