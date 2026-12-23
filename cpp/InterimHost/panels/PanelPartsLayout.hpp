@@ -6,8 +6,8 @@
 
 class PanelPartsLayout {
 private:
-  static constexpr double TITLE_HEIGHT        = 44;
-  static constexpr double INFO_SHARE_OF_PANEL = 0.4;
+  static constexpr double TITLE_HEIGHT          = 44;
+  static constexpr double PANEL_HEIGHTS_OF_INFO = 2.5;
 
   const PageRect _area;
   const bool     _infoOpen;

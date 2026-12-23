@@ -16,7 +16,7 @@ double PanelPartsLayout::infoHeight() const {
   if (!_infoOpen) {
     return 0;
   }
-  return _helpOpen ? _area.height() * INFO_SHARE_OF_PANEL - TITLE_HEIGHT : partsHeight();
+  return _helpOpen ? _area.height() / PANEL_HEIGHTS_OF_INFO - TITLE_HEIGHT : partsHeight();
 }
 
 double PanelPartsLayout::helpHeight() const {
