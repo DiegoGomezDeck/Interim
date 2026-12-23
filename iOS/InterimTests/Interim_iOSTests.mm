@@ -418,7 +418,7 @@ static void untilTheMainQueueIsDrained() {
 }
 
 - (void)testRunsEachAltoOfARoomWithNoCableOnTheThreadOfItsLaneWithNoStepOfTheHost {
-  Interim_iOS interim(InterimBundle::promFolder(), musicAndXmsmallRoom(), InterimBundle::restrictedFolder(), RoomThreads::LANES);
+  Interim_iOS interim(InterimBundle::promFolder(), musicAndXmsmallRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES);
   NSDate*     giveUp = [NSDate dateWithTimeIntervalSinceNow:LANE_SECONDS];
   while ((interim.machine(0)->screenView().screenLayer.contents == nil || interim.machine(1)->screenView().screenLayer.contents == nil) && giveUp.timeIntervalSinceNow > 0) {
     [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:MAIN_QUEUE_POLL_SECONDS]];
@@ -428,7 +428,7 @@ static void untilTheMainQueueIsDrained() {
 }
 
 - (void)testRunsTheAltosOnTheCableOfARoomOnTheThreadOfTheirOneLaneWithNoStepOfTheHost {
-  Interim_iOS interim(InterimBundle::promFolder(), twoStationsRoom(), InterimBundle::restrictedFolder(), RoomThreads::LANES);
+  Interim_iOS interim(InterimBundle::promFolder(), twoStationsRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES);
   NSDate*     giveUp = [NSDate dateWithTimeIntervalSinceNow:LANE_SECONDS];
   while ((interim.machine(0)->screenView().screenLayer.contents == nil || interim.machine(1)->screenView().screenLayer.contents == nil) && giveUp.timeIntervalSinceNow > 0) {
     [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:MAIN_QUEUE_POLL_SECONDS]];
@@ -438,7 +438,7 @@ static void untilTheMainQueueIsDrained() {
 }
 
 - (void)testStopsTheThreadsOfTheLanesOnceItIsSwitchedOff {
-  Interim_iOS interim(InterimBundle::promFolder(), musicAndXmsmallRoom(), InterimBundle::restrictedFolder(), RoomThreads::LANES);
+  Interim_iOS interim(InterimBundle::promFolder(), musicAndXmsmallRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES);
   NSDate*     giveUp = [NSDate dateWithTimeIntervalSinceNow:LANE_SECONDS];
   while (interim.machine(0)->screenView().screenLayer.contents == nil && giveUp.timeIntervalSinceNow > 0) {
     [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:MAIN_QUEUE_POLL_SECONDS]];
@@ -459,7 +459,7 @@ static void untilTheMainQueueIsDrained() {
 }
 
 - (void)testStepsARoomOfOneOnTheHostThreadThoughAskedForLaneThreads {
-  Interim_iOS interim(InterimBundle::promFolder(), Room(xmsmallRun()), InterimBundle::restrictedFolder(), RoomThreads::LANES);
+  Interim_iOS interim(InterimBundle::promFolder(), Room(xmsmallRun()), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES);
   untilTheMainQueueIsDrained();
   XCTAssertNil(interim.screenView().screenLayer.contents);
   interim.step();
