@@ -86,6 +86,8 @@ library (files, exceptions).
   a room that can. Names, texts and pack files are not hardware and never keep a snapshot from opening. A step that
   changes the shape of a field the core saves goes on reading its old name (`SnapshotNamesTest` lists the names).
   `OfferedSnapshots` are the snapshots a room names whose file is there, for a host to offer: it opens one, or keeps why it was refused.
+  `UserSnapshots` are those a user saves of a demo, each a file named by its label in the demo's own folder: it lists, saves and
+  removes them, and never writes one over another.
 
 Used by `cpp/InterimTests` (its tests are in `src/platform/`), by the Emscripten host and by `cpp/InterimTools`. Include root: this folder
 (`-I cpp/InterimPlatform`), as `cpp/Interim` for the core: `#include "files/DiskPackFile.hpp"`. The run files include the
