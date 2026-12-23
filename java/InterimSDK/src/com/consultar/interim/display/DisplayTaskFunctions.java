@@ -6,9 +6,9 @@ import com.consultar.interim.cpu.MicroInstruction;
 import com.consultar.interim.cpu.Registers;
 import com.consultar.interim.cpu.SpecialFunction1;
 import com.consultar.interim.cpu.SpecialFunction2;
+import com.consultar.interim.cpu.TaskAnswers;
 import com.consultar.interim.cpu.TaskSpecificFunctions;
 import com.consultar.interim.microcode.Task;
-import com.consultar.interim.words.Word16;
 
 public abstract class DisplayTaskFunctions implements TaskSpecificFunctions {
 
@@ -41,18 +41,12 @@ public abstract class DisplayTaskFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public int rsel(final MicroInstruction instruction, final Registers registers) {
-      return instruction.rsel();
+   public void answer(final MicroInstruction instruction, final Registers registers, TaskAnswers answers) {
    }
 
    @Override
    public short executeBS(final MicroInstruction instruction, Registers loadableRegisters) {
       return Bus.UNDRIVEN;
-   }
-
-   @Override
-   public short busAND(final MicroInstruction instruction) {
-      return Word16.ALL_ONES;
    }
 
    @Override
@@ -63,11 +57,6 @@ public abstract class DisplayTaskFunctions implements TaskSpecificFunctions {
    @Override
    public int executeF2(final MicroInstruction instruction, short bus, Registers loadableRegisters) {
       return definesF2(instruction.f2()) ? executeDefinedF2(instruction, bus) : AddressModifier.NONE;
-   }
-
-   @Override
-   public boolean replacesLoadR(final MicroInstruction instruction) {
-      return false;
    }
 
    @Override

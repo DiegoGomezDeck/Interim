@@ -12,10 +12,12 @@ public class MouseHand {
    private static final int X_QUARTERS_TO_TURN   = 1;
    private static final int Y_QUARTERS_TO_TURN   = 3;
 
-   private final AIMMouse _mouse;
-   private MouseStroke    _x;
-   private MouseStroke    _y;
-   private boolean        _xTurnedLast;
+   private final AIMMouse  _mouse;
+   private MouseStroke     _x;
+   private MouseStroke     _y;
+   private boolean         _xTurnedLast;
+   private NoInputObserver _noObserver;
+   private InputObserver   _observer;
 
    private void turnX() {
       final int dx = _x.turnIfDue(MouseHand.SHORTEST_TURN_CYCLES);
@@ -40,9 +42,16 @@ public class MouseHand {
       _x           = new MouseStroke();
       _y           = new MouseStroke();
       _xTurnedLast = false;
+      _noObserver  = new NoInputObserver();
+      _observer    = _noObserver;
+   }
+
+   public final void connect(InputObserver observer) {
+      _observer = observer;
    }
 
    public final void move(int dx, int dy) {
+      _observer.inputArrived();
       if (dx != 0) {
          _x.add(dx, MouseHand.MOVE_CYCLES, MouseHand.SHORTEST_TURN_CYCLES, MouseHand.X_QUARTERS_TO_TURN);
       }

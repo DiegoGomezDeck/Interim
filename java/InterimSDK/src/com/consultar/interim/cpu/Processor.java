@@ -30,6 +30,7 @@ public class Processor {
    private final SystemType        _systemType;
    private final MemoryInterface   _memoryInterface;
    private Registers               _registers;
+   private TaskAnswers             _taskAnswers;
    private MicroInstruction        _onDeck;
    private int[]                   _mpc                   = new int[16];
    private PriorityEncoder         _priorityEncoder;
@@ -45,14 +46,17 @@ public class Processor {
    private String                  _haltReason;
 
    private boolean haltsAt(final MicroInstruction instruction, Task task) {
-      if (refuses(instruction, task)) {
+      if (!_taskAnswers.isEmulated()) {
          halt(new UnemulatedFunctionRefusal(taskSpecificFunctions(task), task, _onDeckAddress).message(instruction));
       }
       return _halted;
    }
 
-   private boolean refuses(final MicroInstruction instruction, Task task) {
-      return !taskSpecificFunctions(task).isEmulated(instruction);
+   private void askTask(final MicroInstruction instruction, Task task) {
+      _taskAnswers.startFor(instruction);
+      if (instruction.concernsItsTask()) {
+         taskSpecificFunctions(task).answer(instruction, _registers, _taskAnswers);
+      }
    }
 
    private void halt(final String reason) {
@@ -92,7 +96,7 @@ public class Processor {
 
    private short bus(final MicroInstruction instruction, Task task) {
       final short word = gatedSources(instruction, task);
-      return Word16.fromInt(word & 0xFFFF & (taskSpecificFunctions(task).busAND(instruction) & 0xFFFF));
+      return Word16.fromInt(word & 0xFFFF & (_taskAnswers.busAND() & 0xFFFF));
    }
 
    private short gatedSources(final MicroInstruction instruction, Task task) {
@@ -122,7 +126,7 @@ public class Processor {
       if (instruction.bs() == BusSource.READ_DISP) {
          return NovaInstruction.disp(_registers.ir());
       }
-      return _bus.drive(instruction.bs(), _registers.r(rsel(instruction, task)));
+      return _bus.drive(instruction.bs(), _registers.r(_taskAnswers.rsel()));
    }
 
    private short taskSpecificBusSource(final MicroInstruction instruction, Task task) {
@@ -136,17 +140,13 @@ public class Processor {
       return _constantMemory.read(instruction.constantAddress());
    }
 
-   private int rsel(final MicroInstruction instruction, Task task) {
-      return taskSpecificFunctions(task).rsel(instruction, _registers);
-   }
-
    private ALUOutput alu(final MicroInstruction instruction, short busWord) {
       return _alu.execute(instruction.aluf(), busWord, _registers.t(), _registers.skip());
    }
 
-   private void loadR(final MicroInstruction instruction, short shifterOutput, Task task) {
-      if (instruction.loadsR() && !taskSpecificFunctions(task).replacesLoadR(instruction)) {
-         _registers.loadR(rsel(instruction, task), shifterOutput);
+   private void loadR(final MicroInstruction instruction, short shifterOutput) {
+      if (instruction.loadsR() && !_taskAnswers.replacesLoadR()) {
+         _registers.loadR(_taskAnswers.rsel(), shifterOutput);
       }
    }
 
@@ -187,7 +187,7 @@ public class Processor {
       if (instruction.f1() == SpecialFunction1.BLOCK) {
          taskSpecificFunctions(task).block();
       }
-      if (_systemType.clearsWAKEMRT(instruction)) {
+      if (instruction.startsRefresh() && _systemType.clearsWAKEMRT(instruction)) {
          taskSpecificFunctions(Task.MRT).block();
       }
    }
@@ -221,7 +221,7 @@ public class Processor {
       _ramRelatedFunctions.completeWRTRAM(_registers.m(), aluOutput.word());
       final int f1Modifier = executeF1(instruction, busWord, aluOutput.word(), task);
       final int modifier   = f1Modifier | nextModifier(instruction, busWord, shifterOutput, task);
-      loadR(instruction, shifterOutput, task);
+      loadR(instruction, shifterOutput);
       loadT(instruction, busWord, aluOutput.word());
       loadL(instruction, aluOutput, task);
       startMemoryReference(instruction, aluOutput.word(), task);
@@ -288,6 +288,7 @@ public class Processor {
       _systemType                  = systemType;
       _memoryInterface             = systemType.newMemoryInterface(mainMemory);
       _registers                   = new Registers();
+      _taskAnswers                 = new TaskAnswers();
       _onDeck                      = null;
       _priorityEncoder             = new PriorityEncoder();
       _currentTask                 = Task.EMULATOR;
@@ -423,13 +424,14 @@ public class Processor {
          completeTASK();
          return;
       }
-      if (haltsAt(instruction, executingTask)) {
-         return;
-      }
       taskSpecificFunctions(executingTask).executing();
       if (isSuspended(instruction)) {
          _stoppedSystemClockThisCycle = true;
          spendClockStopInMemoryWait(executingTask);
+         return;
+      }
+      askTask(instruction, executingTask);
+      if (haltsAt(instruction, executingTask)) {
          return;
       }
       completeSWMODE(executingTask);

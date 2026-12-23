@@ -7,6 +7,7 @@ import com.consultar.interim.cpu.RAMRelatedFunctions;
 import com.consultar.interim.cpu.Registers;
 import com.consultar.interim.cpu.SpecialFunction1;
 import com.consultar.interim.cpu.SpecialFunction2;
+import com.consultar.interim.cpu.TaskAnswers;
 import com.consultar.interim.cpu.TaskSpecificFunctions;
 import com.consultar.interim.words.Word16;
 
@@ -21,6 +22,16 @@ public abstract class TridentFunctions implements TaskSpecificFunctions {
    }
 
    protected final TridentController _controller;
+
+   protected final short busAND(final MicroInstruction instruction) {
+      if (instruction.f2() == TridentFunctions.STATUS) {
+         return _controller.status();
+      }
+      if (instruction.f2() == SpecialFunction2.LOAD_MD && instruction.bs() == BusSource.NONE) {
+         return _controller.takeInput();
+      }
+      return Word16.ALL_ONES;
+   }
 
    public static final SpecialFunction2 STATUS  = SpecialFunction2.TASK_SPECIFIC_10;
    public static final SpecialFunction2 KTAG    = SpecialFunction2.TASK_SPECIFIC_12;
@@ -40,24 +51,17 @@ public abstract class TridentFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public int rsel(final MicroInstruction instruction, final Registers registers) {
-      return instruction.rsel();
+   public void answer(final MicroInstruction instruction, final Registers registers, TaskAnswers answers) {
+      if (!isEmulated(instruction)) {
+         answers.refuse();
+         return;
+      }
+      answers.andOntoTheBUS(busAND(instruction));
    }
 
    @Override
    public short executeBS(final MicroInstruction instruction, Registers loadableRegisters) {
       throw new RuntimeException("the RAM board's S registers are the Trident tasks' task-specific bus sources, as they are RAM-related tasks");
-   }
-
-   @Override
-   public short busAND(final MicroInstruction instruction) {
-      if (instruction.f2() == TridentFunctions.STATUS) {
-         return _controller.status();
-      }
-      if (instruction.f2() == SpecialFunction2.LOAD_MD && instruction.bs() == BusSource.NONE) {
-         return _controller.takeInput();
-      }
-      return Word16.ALL_ONES;
    }
 
    @Override
@@ -84,11 +88,6 @@ public abstract class TridentFunctions implements TaskSpecificFunctions {
          _controller.waitForEmpty();
       }
       return AddressModifier.NONE;
-   }
-
-   @Override
-   public boolean replacesLoadR(final MicroInstruction instruction) {
-      return false;
    }
 
    @Override

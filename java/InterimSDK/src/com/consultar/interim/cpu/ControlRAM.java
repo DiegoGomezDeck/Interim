@@ -14,6 +14,7 @@ public class ControlRAM implements MicroInstructionMemory {
    private static final int         HALFWORD_BITS = 16;
    private static final int         BANKSEL_3     = 3;
    private static final int         RAM2          = 2;
+   private static final Word16Field BANKSEL       = new Word16Field(12, 2);
    private static final Word16Field RAM_OR_ROM    = new Word16Field(11, 1);
    private static final Word16Field HALFSEL       = new Word16Field(10, 1);
    private static final Word16Field WORD_ADDRESS  = new Word16Field(0, 10);
@@ -21,13 +22,23 @@ public class ControlRAM implements MicroInstructionMemory {
    private final ControlMemoryConfiguration _configuration;
    private int[]                            _words        = new int[3072];
    private MicroInstruction[]               _instructions = new MicroInstruction[3072];
-   private boolean                          _selectsROM;
-   private int                              _bank;
-   private int                              _address;
-   private boolean                          _readsHighHalf;
+   private short                            _addressRegister;
+
+   private boolean selectsROM() {
+      return ControlRAM.RAM_OR_ROM.isSetIn(_addressRegister);
+   }
+
+   private boolean readsHighHalf() {
+      return ControlRAM.HALFSEL.isSetIn(_addressRegister);
+   }
+
+   private int bank() {
+      final int banksel = _configuration.banksel(_addressRegister);
+      return banksel == ControlRAM.BANKSEL_3 ? ControlRAM.RAM2 : banksel;
+   }
 
    private int selectedAddress() {
-      return _bank * ControlRAM.BANK_WORDS + _address;
+      return bank() * ControlRAM.BANK_WORDS + ControlRAM.WORD_ADDRESS.extractFrom(_addressRegister);
    }
 
    private void store(int address, int word) {
@@ -39,11 +50,8 @@ public class ControlRAM implements MicroInstructionMemory {
    }
 
    public ControlRAM(ControlMemoryConfiguration configuration) {
-      _configuration = configuration;
-      _selectsROM    = false;
-      _bank          = 0;
-      _address       = 0;
-      _readsHighHalf = false;
+      _configuration   = configuration;
+      _addressRegister = (short) 0;
       for (int address = 0; address < ControlRAM.WORDS; address++) {
          _words[address]        = 0;
          _instructions[address] = new MicroInstruction(_words[address]);
@@ -59,21 +67,17 @@ public class ControlRAM implements MicroInstructionMemory {
    }
 
    public final void loadAddress(short aluOutput) {
-      final int banksel = _configuration.banksel(aluOutput);
-      _selectsROM    = ControlRAM.RAM_OR_ROM.isSetIn(aluOutput);
-      _bank          = banksel == ControlRAM.BANKSEL_3 ? ControlRAM.RAM2 : banksel;
-      _address       = ControlRAM.WORD_ADDRESS.extractFrom(aluOutput);
-      _readsHighHalf = ControlRAM.HALFSEL.isSetIn(aluOutput);
+      _addressRegister = aluOutput;
    }
 
    public final short readHalfword(MicroInstructionMemory rom0, int mpc) {
-      final int word      = _selectsROM ? rom0.read(mpc).word() : _words[selectedAddress()];
+      final int word      = selectsROM() ? rom0.read(mpc).word() : _words[selectedAddress()];
       final int halfwords = word ^ MicroInstruction.INVERTED_BITS;
-      return Word16.fromUnsignedInt(_readsHighHalf ? halfwords >>> ControlRAM.HALFWORD_BITS : halfwords);
+      return Word16.fromUnsignedInt(readsHighHalf() ? halfwords >>> ControlRAM.HALFWORD_BITS : halfwords);
    }
 
    public final void write(short high, short low) {
-      if (_selectsROM) {
+      if (selectsROM()) {
          return;
       }
       final int highHalf = high & 0xFFFF;
@@ -96,10 +100,10 @@ public class ControlRAM implements MicroInstructionMemory {
          writer.appendWord(Word16.fromUnsignedInt(_words[address]));
       }
       writer.closeBlock();
-      writer.writeBool("selectsROM", _selectsROM);
-      writer.writeInt("bank", _bank);
-      writer.writeInt("address", _address);
-      writer.writeBool("readsHighHalf", _readsHighHalf);
+      writer.writeBool("selectsROM", selectsROM());
+      writer.writeInt("bank", bank());
+      writer.writeInt("address", ControlRAM.WORD_ADDRESS.extractFrom(_addressRegister));
+      writer.writeBool("readsHighHalf", readsHighHalf());
    }
 
    public final void restoreFrom(SnapshotReader reader) {
@@ -110,10 +114,12 @@ public class ControlRAM implements MicroInstructionMemory {
          store(address, (high << ControlRAM.HALFWORD_BITS) | low);
       }
       reader.closeBlock();
-      _selectsROM    = reader.readBool("selectsROM", _selectsROM);
-      _bank          = reader.readInt("bank", _bank);
-      _address       = reader.readInt("address", _address);
-      _readsHighHalf = reader.readBool("readsHighHalf", _readsHighHalf);
+      final boolean rom       = reader.readBool("selectsROM", selectsROM());
+      final int     savedBank = reader.readInt("bank", bank());
+      final int     word      = reader.readInt("address", ControlRAM.WORD_ADDRESS.extractFrom(_addressRegister));
+      final boolean highHalf  = reader.readBool("readsHighHalf", readsHighHalf());
+      _addressRegister = Word16.fromInt(ControlRAM.BANKSEL.wordOf(savedBank) & 0xFFFF | ControlRAM.RAM_OR_ROM.wordOf(Word16.bitOf(rom)) & 0xFFFF
+            | ControlRAM.HALFSEL.wordOf(Word16.bitOf(highHalf)) & 0xFFFF | ControlRAM.WORD_ADDRESS.wordOf(word) & 0xFFFF);
    }
 
 }

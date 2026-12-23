@@ -18,6 +18,8 @@ public class InputPacer {
    private boolean[]          _keysDown         = new boolean[61];
    private boolean[]          _mouseButtonsDown = new boolean[3];
    private boolean[]          _keysetKeysDown   = new boolean[5];
+   private NoInputObserver    _noObserver;
+   private InputObserver      _observer;
 
    private boolean isHolding() {
       return _heldCycles < _holdCycles;
@@ -47,6 +49,7 @@ public class InputPacer {
          return;
       }
       _keysDown[key.getValue()] = down;
+      _observer.inputArrived();
       makeRoom();
       _changes.addKey(key, down);
       applyDueChange();
@@ -57,6 +60,7 @@ public class InputPacer {
          return;
       }
       _mouseButtonsDown[button.getValue()] = down;
+      _observer.inputArrived();
       makeRoom();
       _changes.addMouseButton(button, down);
       applyDueChange();
@@ -67,6 +71,7 @@ public class InputPacer {
          return;
       }
       _keysetKeysDown[key.getValue()] = down;
+      _observer.inputArrived();
       makeRoom();
       _changes.addKeysetKey(key, down);
       applyDueChange();
@@ -77,6 +82,8 @@ public class InputPacer {
       _changes    = new InputChanges();
       _holdCycles = InputPacer.HOLD_CYCLES;
       _heldCycles = InputPacer.HOLD_CYCLES;
+      _noObserver = new NoInputObserver();
+      _observer   = _noObserver;
       for (int key = 0; key < Keyboard.KEY_COUNT; key++) {
          _keysDown[key] = false;
       }
@@ -86,6 +93,10 @@ public class InputPacer {
       for (int key = 0; key < InputPacer.KEYSET_KEYS; key++) {
          _keysetKeysDown[key] = false;
       }
+   }
+
+   public final void connect(InputObserver observer) {
+      _observer = observer;
    }
 
    public final void keyDown(AltoKey key) {

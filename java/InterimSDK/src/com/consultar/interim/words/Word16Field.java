@@ -18,6 +18,10 @@ public class Word16Field {
       return extractFrom(word) != 0;
    }
 
+   public final short wordOf(int value) {
+      return Word16.fromInt(value << _offset);
+   }
+
    public void dispose() {
    }
 

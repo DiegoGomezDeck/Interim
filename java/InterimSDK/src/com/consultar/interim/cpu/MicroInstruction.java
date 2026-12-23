@@ -94,6 +94,10 @@ public class MicroInstruction {
       return !readsConstant() && (_bs == BusSource.TASK_SPECIFIC_3 || _bs == BusSource.TASK_SPECIFIC_4);
    }
 
+   public final boolean concernsItsTask() {
+      return hasTaskSpecificF1() || hasTaskSpecificF2() || hasTaskSpecificBS() || _f2 == SpecialFunction2.LOAD_MD;
+   }
+
    public final boolean loadsR() {
       return !readsConstant() && _bs == BusSource.LOAD_R;
    }

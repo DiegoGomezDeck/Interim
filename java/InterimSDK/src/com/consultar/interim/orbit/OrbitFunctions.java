@@ -5,6 +5,7 @@ import com.consultar.interim.cpu.MicroInstruction;
 import com.consultar.interim.cpu.Registers;
 import com.consultar.interim.cpu.SpecialFunction1;
 import com.consultar.interim.cpu.SpecialFunction2;
+import com.consultar.interim.cpu.TaskAnswers;
 import com.consultar.interim.cpu.TaskSpecificFunctions;
 import com.consultar.interim.words.Word16;
 
@@ -13,6 +14,23 @@ public class OrbitFunctions implements TaskSpecificFunctions {
    private static final SpecialFunction2 UNDECODED_F2 = SpecialFunction2.TASK_SPECIFIC_17;
 
    private final OrbitController _orbit;
+
+   private short busAND(final MicroInstruction instruction) {
+      final SpecialFunction1 f1 = instruction.f1();
+      if (f1 == OrbitFunctions.ORBITDWC) {
+         return _orbit.deltaWC();
+      }
+      if (f1 == OrbitFunctions.ORBITDBCWID) {
+         return _orbit.dbcWidthRead();
+      }
+      if (f1 == OrbitFunctions.ORBITDATA) {
+         return _orbit.outputData();
+      }
+      if (f1 == OrbitFunctions.ORBITSTATUS) {
+         return _orbit.status();
+      }
+      return Word16.ALL_ONES;
+   }
 
    public static final SpecialFunction1 ORBITDWC       = SpecialFunction1.TASK_SPECIFIC_14;
    public static final SpecialFunction1 ORBITDBCWID    = SpecialFunction1.TASK_SPECIFIC_15;
@@ -36,31 +54,17 @@ public class OrbitFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public int rsel(final MicroInstruction instruction, final Registers registers) {
-      return instruction.rsel();
+   public void answer(final MicroInstruction instruction, final Registers registers, TaskAnswers answers) {
+      if (!isEmulated(instruction)) {
+         answers.refuse();
+         return;
+      }
+      answers.andOntoTheBUS(busAND(instruction));
    }
 
    @Override
    public short executeBS(final MicroInstruction instruction, Registers loadableRegisters) {
       throw new RuntimeException("the RAM board's S registers are the Orbit task's task-specific bus sources, as it is a RAM-related task");
-   }
-
-   @Override
-   public short busAND(final MicroInstruction instruction) {
-      final SpecialFunction1 f1 = instruction.f1();
-      if (f1 == OrbitFunctions.ORBITDWC) {
-         return _orbit.deltaWC();
-      }
-      if (f1 == OrbitFunctions.ORBITDBCWID) {
-         return _orbit.dbcWidthRead();
-      }
-      if (f1 == OrbitFunctions.ORBITDATA) {
-         return _orbit.outputData();
-      }
-      if (f1 == OrbitFunctions.ORBITSTATUS) {
-         return _orbit.status();
-      }
-      return Word16.ALL_ONES;
    }
 
    @Override
@@ -97,11 +101,6 @@ public class OrbitFunctions implements TaskSpecificFunctions {
          _orbit.rosCommand(bus);
       }
       return AddressModifier.NONE;
-   }
-
-   @Override
-   public boolean replacesLoadR(final MicroInstruction instruction) {
-      return false;
    }
 
    @Override

@@ -6,17 +6,13 @@ public interface TaskSpecificFunctions {
 
    boolean isEmulated(final MicroInstruction instruction);
 
-   int rsel(final MicroInstruction instruction, final Registers registers);
+   void answer(final MicroInstruction instruction, final Registers registers, TaskAnswers answers);
 
    short executeBS(final MicroInstruction instruction, Registers loadableRegisters);
-
-   short busAND(final MicroInstruction instruction);
 
    int executeF1(SpecialFunction1 f1, short bus);
 
    int executeF2(final MicroInstruction instruction, short bus, Registers loadableRegisters);
-
-   boolean replacesLoadR(final MicroInstruction instruction);
 
    void block();
 

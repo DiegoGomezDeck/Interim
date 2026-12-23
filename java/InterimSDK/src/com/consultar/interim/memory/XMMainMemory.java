@@ -26,6 +26,28 @@ public class XMMainMemory implements MainMemory {
       return address >= XMMainMemory.FIRST_BANK_ADDRESS && address < XMMainMemory.FIRST_BANK_ADDRESS + Tasks.COUNT;
    }
 
+   private short readIOPage(int address) {
+      if (MemoryErrorLogic.decodes(address)) {
+         return _errorLogic.read(address);
+      }
+      if (XMMainMemory.isBankRegister(address)) {
+         return Word16.fromInt(XMMainMemory.BANK_FILL & 0xFFFF | _bankRegisters[address - XMMainMemory.FIRST_BANK_ADDRESS] & 0xFFFF);
+      }
+      return _ioArea.read(address);
+   }
+
+   private void writeIOPage(int address, short word) {
+      if (MemoryErrorLogic.decodes(address)) {
+         _errorLogic.write(address, word);
+      }
+      else if (XMMainMemory.isBankRegister(address)) {
+         _bankRegisters[address - XMMainMemory.FIRST_BANK_ADDRESS] = word;
+      }
+      else {
+         _ioArea.write(address, word);
+      }
+   }
+
    private int bank(Task task, boolean extended) {
       final int bankRegister = _bankRegisters[task.getValue()] & 0xFFFF;
       return extended ? bankRegister & XMMainMemory.BANK_MASK : (bankRegister >> XMMainMemory.NORMAL_BANK_SHIFT) & XMMainMemory.BANK_MASK;
@@ -77,14 +99,8 @@ public class XMMainMemory implements MainMemory {
 
    @Override
    public short read(int address, Task task, boolean extended) {
-      if (MemoryErrorLogic.decodes(address)) {
-         return _errorLogic.read(address);
-      }
-      if (XMMainMemory.isBankRegister(address)) {
-         return Word16.fromInt(XMMainMemory.BANK_FILL & 0xFFFF | _bankRegisters[address - XMMainMemory.FIRST_BANK_ADDRESS] & 0xFFFF);
-      }
       if (MemoryMap.isIOAddress(address)) {
-         return _ioArea.read(address);
+         return readIOPage(address);
       }
       final int location = boardAddress(address, task, extended);
       return XMMainMemory.wordOf(fetchedDoubleWord(location), location);
@@ -92,14 +108,8 @@ public class XMMainMemory implements MainMemory {
 
    @Override
    public void write(int address, short word, Task task, boolean extended) {
-      if (MemoryErrorLogic.decodes(address)) {
-         _errorLogic.write(address, word);
-      }
-      else if (XMMainMemory.isBankRegister(address)) {
-         _bankRegisters[address - XMMainMemory.FIRST_BANK_ADDRESS] = word;
-      }
-      else if (MemoryMap.isIOAddress(address)) {
-         _ioArea.write(address, word);
+      if (MemoryMap.isIOAddress(address)) {
+         writeIOPage(address, word);
       }
       else {
          store(boardAddress(address, task, extended), word);

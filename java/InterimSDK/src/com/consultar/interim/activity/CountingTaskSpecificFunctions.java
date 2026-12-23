@@ -3,6 +3,7 @@ package com.consultar.interim.activity;
 import com.consultar.interim.cpu.MicroInstruction;
 import com.consultar.interim.cpu.Registers;
 import com.consultar.interim.cpu.SpecialFunction1;
+import com.consultar.interim.cpu.TaskAnswers;
 import com.consultar.interim.cpu.TaskSpecificFunctions;
 import com.consultar.interim.microcode.Task;
 
@@ -24,18 +25,13 @@ public class CountingTaskSpecificFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public int rsel(final MicroInstruction instruction, final Registers registers) {
-      return _functions.rsel(instruction, registers);
+   public void answer(final MicroInstruction instruction, final Registers registers, TaskAnswers answers) {
+      _functions.answer(instruction, registers, answers);
    }
 
    @Override
    public short executeBS(final MicroInstruction instruction, Registers loadableRegisters) {
       return _functions.executeBS(instruction, loadableRegisters);
-   }
-
-   @Override
-   public short busAND(final MicroInstruction instruction) {
-      return _functions.busAND(instruction);
    }
 
    @Override
@@ -46,11 +42,6 @@ public class CountingTaskSpecificFunctions implements TaskSpecificFunctions {
    @Override
    public int executeF2(final MicroInstruction instruction, short bus, Registers loadableRegisters) {
       return _functions.executeF2(instruction, bus, loadableRegisters);
-   }
-
-   @Override
-   public boolean replacesLoadR(final MicroInstruction instruction) {
-      return _functions.replacesLoadR(instruction);
    }
 
    @Override

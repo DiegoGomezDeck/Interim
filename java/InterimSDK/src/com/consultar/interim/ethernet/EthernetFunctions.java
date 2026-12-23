@@ -6,6 +6,7 @@ import com.consultar.interim.cpu.MicroInstruction;
 import com.consultar.interim.cpu.Registers;
 import com.consultar.interim.cpu.SpecialFunction1;
 import com.consultar.interim.cpu.SpecialFunction2;
+import com.consultar.interim.cpu.TaskAnswers;
 import com.consultar.interim.cpu.TaskSpecificFunctions;
 import com.consultar.interim.words.Word16;
 
@@ -18,6 +19,16 @@ public class EthernetFunctions implements TaskSpecificFunctions {
    private int ebfct() {
       return (_controller.post() ? AddressModifier.NEXT_7 : AddressModifier.NONE)
             | (_controller.collision() ? AddressModifier.NEXT_6 : AddressModifier.NONE);
+   }
+
+   private short busAND(final MicroInstruction instruction) {
+      if (instruction.f1() == EthernetFunctions.EILFCT) {
+         return _controller.lookInputFIFO();
+      }
+      if (instruction.f1() == EthernetFunctions.EPFCT) {
+         return _controller.status();
+      }
+      return Word16.ALL_ONES;
    }
 
    public static final BusSource        EIDFCT = BusSource.TASK_SPECIFIC_4;
@@ -42,24 +53,17 @@ public class EthernetFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public int rsel(final MicroInstruction instruction, final Registers registers) {
-      return instruction.rsel();
+   public void answer(final MicroInstruction instruction, final Registers registers, TaskAnswers answers) {
+      if (!isEmulated(instruction)) {
+         answers.refuse();
+         return;
+      }
+      answers.andOntoTheBUS(busAND(instruction));
    }
 
    @Override
    public short executeBS(final MicroInstruction instruction, Registers loadableRegisters) {
       return _controller.readInputFIFO();
-   }
-
-   @Override
-   public short busAND(final MicroInstruction instruction) {
-      if (instruction.f1() == EthernetFunctions.EILFCT) {
-         return _controller.lookInputFIFO();
-      }
-      if (instruction.f1() == EthernetFunctions.EPFCT) {
-         return _controller.status();
-      }
-      return Word16.ALL_ONES;
    }
 
    @Override
@@ -98,11 +102,6 @@ public class EthernetFunctions implements TaskSpecificFunctions {
          _controller.startInput();
       }
       return AddressModifier.NONE;
-   }
-
-   @Override
-   public boolean replacesLoadR(final MicroInstruction instruction) {
-      return false;
    }
 
    @Override

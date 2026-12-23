@@ -16,17 +16,11 @@ public class PARTFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public int rsel(final MicroInstruction instruction, final Registers registers) {
-      return instruction.rsel();
+   public void answer(final MicroInstruction instruction, final Registers registers, TaskAnswers answers) {
    }
 
    @Override
    public short executeBS(final MicroInstruction instruction, Registers loadableRegisters) {
-      return Bus.UNDRIVEN;
-   }
-
-   @Override
-   public short busAND(final MicroInstruction instruction) {
       return Bus.UNDRIVEN;
    }
 
@@ -38,11 +32,6 @@ public class PARTFunctions implements TaskSpecificFunctions {
    @Override
    public int executeF2(final MicroInstruction instruction, short bus, Registers loadableRegisters) {
       return AddressModifier.NONE;
-   }
-
-   @Override
-   public boolean replacesLoadR(final MicroInstruction instruction) {
-      return false;
    }
 
    @Override

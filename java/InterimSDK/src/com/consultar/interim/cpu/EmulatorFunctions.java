@@ -96,6 +96,24 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
       }
    }
 
+   private int rsel(final MicroInstruction instruction, final Registers registers) {
+      if (decodesACSOURCE(instruction.f2())) {
+         return accumulator(instruction, NovaInstruction.acs(registers.ir()));
+      }
+      if (instruction.f2() == EmulatorFunctions.ACDEST || instruction.f2() == EmulatorFunctions.LOAD_DNS) {
+         return accumulator(instruction, NovaInstruction.acd(registers.ir()));
+      }
+      return instruction.rsel();
+   }
+
+   private short busAND(final MicroInstruction instruction) {
+      return instruction.f1() == EmulatorFunctions.RSNF ? _ethernet.rsnf() : Bus.UNDRIVEN;
+   }
+
+   private boolean replacesLoadR(final MicroInstruction instruction) {
+      return instruction.f2() == EmulatorFunctions.LOAD_DNS || instruction.f2() == EmulatorFunctions.MAGIC;
+   }
+
    public static final SpecialFunction1 ESRB     = SpecialFunction1.TASK_SPECIFIC_15;
    public static final SpecialFunction1 RSNF     = SpecialFunction1.TASK_SPECIFIC_16;
    public static final SpecialFunction1 STARTF   = SpecialFunction1.TASK_SPECIFIC_17;
@@ -135,24 +153,21 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public int rsel(final MicroInstruction instruction, final Registers registers) {
-      if (decodesACSOURCE(instruction.f2())) {
-         return accumulator(instruction, NovaInstruction.acs(registers.ir()));
+   public void answer(final MicroInstruction instruction, final Registers registers, TaskAnswers answers) {
+      if (!isEmulated(instruction)) {
+         answers.refuse();
+         return;
       }
-      if (instruction.f2() == EmulatorFunctions.ACDEST || instruction.f2() == EmulatorFunctions.LOAD_DNS) {
-         return accumulator(instruction, NovaInstruction.acd(registers.ir()));
+      answers.andOntoTheBUS(busAND(instruction));
+      answers.selectR(rsel(instruction, registers));
+      if (replacesLoadR(instruction)) {
+         answers.replaceLoadR();
       }
-      return instruction.rsel();
    }
 
    @Override
    public short executeBS(final MicroInstruction instruction, Registers loadableRegisters) {
       throw new RuntimeException("the RAM board's S registers are the emulator's task-specific bus sources, as it is a RAM-related task");
-   }
-
-   @Override
-   public short busAND(final MicroInstruction instruction) {
-      return instruction.f1() == EmulatorFunctions.RSNF ? _ethernet.rsnf() : Bus.UNDRIVEN;
    }
 
    @Override
@@ -180,11 +195,6 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
          doMagicShifts(instruction, loadableRegisters);
       }
       return modifier;
-   }
-
-   @Override
-   public boolean replacesLoadR(final MicroInstruction instruction) {
-      return instruction.f2() == EmulatorFunctions.LOAD_DNS || instruction.f2() == EmulatorFunctions.MAGIC;
    }
 
    @Override
