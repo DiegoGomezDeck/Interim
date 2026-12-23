@@ -158,6 +158,7 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"mesa5.json", {"Binder", "Bravo", "Compiler", "Mesa", "Neptune", "Mesa tachy"}},
   {"st76-boots.json", {"Install", "resume calendar.boot", "resume xmcalendar.boot", "resume QuickSilver.boot"}},
   {"alto-boots.json", {"Install", "BootFrom Boggs.boot", "BootFrom CRTTest.boot", "BootFrom DMT.boot", "BootFrom EDP.boot", "BootFrom EtherLoad.boot", "BootFrom FTP.boot", "BootFrom Invaders.boot", "BootFrom Kal.boot", "BootFrom KeyTest.boot", "BootFrom MadTest.boot", "BootFrom MissileCommand.boot", "BootFrom Neptune.boot", "BootFrom NetExec.boot", "BootFrom PinBall.boot", "BootFrom Pool.boot", "BootFrom Reversi.boot", "BootFrom StarWars.boot", "BootFrom Trek.boot", "BootFrom What.boot"}},
+  {"keytest.json", {"BootFrom KeyTest.boot"}},
   {"netboot-games.json", {"Install", "BootFrom AstroRoids.boot", "BootFrom DMT-netboot.boot", "BootFrom Galaxians.boot", "BootFrom Invaders-netboot.boot", "BootFrom IranWars.boot", "BootFrom Pinball-netboot.boot", "BootFrom Pool-netboot.boot", "BootFrom StarTrek.boot", "BootFrom StarWars-netboot.boot"}},
   {"st80-dec80.json", {"Install", "resume small.boot"}},
   {"mesa6.json", {"Install", "Draw", "Neptune", "Mesa PressOut triarithimpl triangles"}},

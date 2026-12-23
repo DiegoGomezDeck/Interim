@@ -162,6 +162,10 @@ TEST_CASE("Every step of a room's help is on an Alto of the room, and a run's he
   }
 }
 
+TEST_CASE("The help of the keyboard demo shows the drawing of the Alto's keyboard") {
+  CHECK(includes(folder(HELP / "runs").text("keytest.html"), "keyboard"));
+}
+
 static bool listsCommandsOutsideTheSteps(const std::string& text) {
   int stepLists  = 0;
   int unnumbered = 0;

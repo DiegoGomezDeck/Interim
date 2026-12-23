@@ -94,6 +94,8 @@ the button Help opens it, and its buttons type each command on the Alto of the s
   the run `st76-boots` starts QuickSilver, a publication layout system, and two calendars.
 - Smalltalk-80: the runs `st80-maststlk`, `st80-asprstlk` and `st80-st80src` start three of its images.
 - Printing: the run `spruce-print` prints two sheets on the Dover, to keep as PNG or PDF.
+- The keyboard: the run `keytest` starts KeyTest, which draws the Alto's keyboard and blackens each key you hold; its help
+  has the drawing with the key of today for each one of the Alto.
 - Games and graphics: the runs `games`, `allgames`, `gamesb`, `clark-games` and `netboot-games` start each one with a command.
 
 ## Rooms
