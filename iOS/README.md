@@ -52,6 +52,10 @@ description and help and the packs in its drives (`InfoText::ofAlto`), and its `
 label over its text in monospace, and at its right a ▶ button that focuses the Alto, types the chosen command and closes the card. The
 chosen command stays chosen. `InterimMachine_iOS` keeps its card up to date.
 
+Beside its name the card has Power off / Power on, unless the `power` of its run or machine is `"auto"`. An Alto that is off has a black
+screen with Power on in its middle, whatever its `power` says. Powering it off loses its memory and keeps its packs, its host address and
+its printed pages; the other Altos go on. A room with an Alto off can be saved, one with a halted Alto cannot.
+
 ## Help
 
 Under the buttons the right panel has three parts, Info, Help and Using Interim, each with its own scroll; a tap on its title (▼, ▶) folds
