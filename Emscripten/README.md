@@ -370,7 +370,7 @@ on top (No screenshot until one is saved), its name, its description, its help, 
 anywhere on a card opens `room.html?room=runs/<file>`. Before the details each card, a run's or a room's, draws what the demo has (`LobbyIcons` of `cpp/InterimHost`), with its name
 on hover: Ready to use, a room with a snapshot that `snapshots.json` lists as saved; its topics, one or several of Smalltalk, Games, Demos, Office, Network, Programming, Tests and System,
 the `"topics"` of the JSON of the run or of the room (`["smalltalk", "programming"]`); Sound, a run with
-`"playsAudioDAC": true` (its programs play through the audio DAC) or `"utilityPort": "loudspeaker"`; and Printer, one with `"printer": "dover"`. A new run or room says its own in its JSON. Open run… in its header opens `room.html` with no run, its Info open;
+`"playsAudioDAC": true` (its programs play through the audio DAC) or `"utilityPort": "loudspeaker"`; and Printer, one with `"printer": "dover"`. A new run or room says its own in its JSON. Open… in its header opens a file of the computer, and `room.html` with no run has its Info open;
 `room.html` links back to it as Lobby; once its Altos run, the button first asks in a dialog (`#lobbyQuestion`), as the iOS app does and with the
 same texts (`BackToLobby` of `cpp/InterimHost`), as they are switched off and lose what they had in memory. Closing the tab or going
 Back in the browser asks nothing. The lobby reads `runs/index.json`, the run files as a JSON array, which the build writes with
@@ -426,7 +426,7 @@ A snapshot that carries the JSON of its room opens in that room, and the page ta
 that carries none, in the room of the page.
 The page's `readSnapshot` (`RoomSnapshot::refusalFor`) says
 whether it opens: one of other hardware than its room, damaged or not fetched is disabled with the reason under it, and the user
-chooses again. Then the page fetches the PROMs, not the packs, which the snapshot has inside, and each Worker opens the
+chooses again. Then the page fetches no pack, and the PROMs only for a snapshot saved before it had them inside, and each Worker opens the
 Altos of its lane with `startLaneFromSnapshot`, at the cycle they were saved at. The panel shows the help of that
 snapshot above the room's. The page types nothing for the user.
 
@@ -557,8 +557,8 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
 - Screenshot, in the card, saves the Alto's screen as a PNG named after its run (`<run>.png`, `<room>-<n>.png` in a room).
 - Open a snapshot, room or run from my computer…, in Info, and Open…, in the lobby, open a file of the computer (`html/opened-files.js`). A JSON, room or run, starts with its packs from the server. The page keeps its text in
   the tab's `sessionStorage` and loads itself again as `room.html?opened=<file>`, so a reload keeps it; another tab says to open it again.
-  A snapshot, known by its first bytes, starts where it was saved in the room it carries (`roomCarriedBy`), which the server need not have, nor its packs;
-  only the PROMs come from it. The browser keeps the last one opened in its `indexedDB`, as it takes megabytes, and the page is `room.html?snapshot=<file>`.
+  A snapshot, known by its first bytes, starts where it was saved in the room it carries (`roomCarriedBy`), which the server need not have, nor its packs, nor the PROMs;
+  one saved before snapshots had their PROMs takes them from it. The browser keeps the last one opened in its `indexedDB`, as it takes megabytes, and the page is `room.html?snapshot=<file>`.
   One that is damaged, or was saved before snapshots carried their room, is not started, and the status says why.
 - The status says why a room is not started ("Not started: ...") and which Altos have no pack in drive 0, so nothing boots on them.
 - On a phone every control of the page and the card is at least 44 px tall, and the masthead is one line with the name of the room.

@@ -2,6 +2,7 @@
 
 #include "files/Deflater.hpp"
 #include "files/Inflater.hpp"
+#include "session/SystemName.hpp"
 #include "snapshot/Snapshot.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshots/CompressedSnapshot.hpp"
@@ -9,6 +10,7 @@
 
 static const std::string HARDWARE     = "hardware";
 static const std::string STATE        = "state";
+static const std::string PROMS        = "PROMs";
 static const std::string DISPLAY      = "display";
 static const std::string FRAME_BUFFER = "frame buffer";
 
@@ -48,6 +50,18 @@ void MachineSnapshot::addTridentPack(int drive, const TridentPackFile& pack) {
   Deflater image;
   pack.addTo(&image);
   _blocks.add(nameOfTrident(drive), image.finish());
+}
+
+void MachineSnapshot::addPROMs(const KeptPROMs& proms) {
+  _blocks.add(PROMS, Deflater::compressed(proms.bytes()));
+}
+
+bool MachineSnapshot::hasPROMs() const {
+  return _blocks.has(PROMS);
+}
+
+KeptPROMs MachineSnapshot::promsOr(const PROMImages& installed) const {
+  return hasPROMs() ? KeptPROMs(Inflater::inflated(_blocks.at(PROMS))) : KeptPROMs(SystemName::named(_hardware.systemName()), installed);
 }
 
 const MachineHardware& MachineSnapshot::hardware() const {

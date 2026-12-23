@@ -126,6 +126,7 @@ static val roomCarriedBy(const val& bytes) {
     }
     carried.set("file", file.demo());
     carried.set("text", file.json());
+    carried.set("hasPROMs", snapshot.hasPROMs());
   }
   catch (const std::exception& refused) {
     carried.set("problem", std::string(refused.what()));
@@ -141,6 +142,7 @@ static val readSnapshot(const std::string& roomFile, const std::string& roomText
     const RoomFile     today(roomFile, roomText);
     read.set("refusal", snapshot.refusalFor(snapshot.roomOr(today.room())));
     read.set("roomText", snapshot.roomFileOr(today).json());
+    read.set("hasPROMs", snapshot.hasPROMs());
     for (const std::unique_ptr<FrameBuffer>& screen : snapshot.screens()) {
       screens.call<void>("push", pictureOf(*screen));
     }

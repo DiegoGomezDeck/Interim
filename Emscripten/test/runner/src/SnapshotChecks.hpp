@@ -9,7 +9,9 @@
 #include "Resources.hpp"
 #include "Room.hpp"
 #include "Route.hpp"
+#include "SnapshotFile.hpp"
 
+#include <map>
 #include <memory>
 #include <string>
 
@@ -57,11 +59,11 @@ private:
 
   static JSON fetchedOf(const Room& room);
 
-  static std::string bigEndian(unsigned long value, int bytes);
+  std::string bytesIn(const std::string& resource) const;
 
-  static std::string block(const std::string& name, const std::string& content);
+  SnapshotFile timeServerCarrying(const JSON& room) const;
 
-  std::string timeServerCarrying(const JSON& room) const;
+  std::map<std::string, std::string> proms() const;
 
   static std::string inkOf(const Room& room, const Rectangle& rectangle);
 
@@ -85,7 +87,7 @@ private:
 
   static JSON openedFromTheLobby(const Page& page, const std::string& file);
 
-  void testLobbyOpensASnapshotFromTheComputerWithNoRoomOfItsOnTheServer(Report& report) const;
+  void testLobbyOpensASnapshotFromTheComputerWithNothingOfItsOnTheServer(Report& report) const;
 
   void testLobbySaysWhyASnapshotFromTheComputerDoesNotOpen(Report& report) const;
 

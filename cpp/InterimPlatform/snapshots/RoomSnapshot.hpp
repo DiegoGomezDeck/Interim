@@ -62,6 +62,8 @@ public:
 
   std::vector<std::unique_ptr<FrameBuffer>> screens() const;
 
+  bool hasPROMs() const;
+
   std::string refusalFor(const Room& room) const;
 
   const std::vector<MachineSnapshot>& machinesFor(const Room& room) const;

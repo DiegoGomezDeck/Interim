@@ -47,7 +47,7 @@ private:
   }
 
 public:
-  static constexpr const char* CONTENT = "hardware 518 b8c84778\nstate 891556 db7b659e\ndrive 0 2601648 c6df0ee9\n";
+  static constexpr const char* CONTENT = "hardware 518 b8c84778\nstate 891556 db7b659e\ndrive 0 2601648 c6df0ee9\nPROMs 9620 6c9b809d\n";
 
   static RoomFile file() {
     return RoomFile("rooms/reference.json", R"json({"name": "Reference", "machines": [{"label": "Alto", "hostAddress": "123", "controlRAM": "1K", "drive0": "reference.dsk"}]})json");
@@ -77,7 +77,7 @@ public:
   static std::string contentOf(const RoomSnapshot& snapshot) {
     std::ostringstream content;
     const NamedBlocks  blocks(snapshot.machinesFor(file().room())[0].bytes());
-    for (const std::string& name : { "hardware", "state", "drive 0" }) {
+    for (const std::string& name : { "hardware", "state", "drive 0", "PROMs" }) {
       const std::vector<unsigned char> bytes = Inflater::inflated(blocks.at(name));
       content << name << " " << bytes.size() << " " << std::hex << crc32(0, bytes.data(), (unsigned int) bytes.size()) << std::dec << "\n";
     }

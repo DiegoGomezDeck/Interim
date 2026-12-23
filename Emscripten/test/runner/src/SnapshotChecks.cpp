@@ -7,7 +7,6 @@
 
 #include <fstream>
 #include <iterator>
-#include <zlib.h>
 
 
 const std::string SnapshotChecks::TIME_SERVER_ROOM       = "?room=rooms/time-server.json";
@@ -98,7 +97,7 @@ void SnapshotChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageKeepsTheChoiceWhenASnapshotDoesNotOpen(report); });
   checks.add([this](Report& report) { testRoomPageRefusesTheSnapshotOfAnotherHardware(report); });
   checks.add([this](Report& report) { testRoomPageOpensASnapshotInTheRoomItCarries(report); });
-  checks.add([this](Report& report) { testLobbyOpensASnapshotFromTheComputerWithNoRoomOfItsOnTheServer(report); });
+  checks.add([this](Report& report) { testLobbyOpensASnapshotFromTheComputerWithNothingOfItsOnTheServer(report); });
   checks.add([this](Report& report) { testLobbySaysWhyASnapshotFromTheComputerDoesNotOpen(report); });
   checks.add([this](Report& report) { testRoomPageTakesOneChoiceAtATime(report); });
   checks.add([this](Report& report) { testRoomPanelShowsTheHelpOfTheSnapshotAboveTheRooms(report); });
@@ -133,24 +132,25 @@ bool SnapshotChecks::skipsWithoutTheTimeServerSnapshot(Report& report, const std
   return true;
 }
 
-std::string SnapshotChecks::bigEndian(unsigned long value, int bytes) {
-  std::string written;
-  for (int shift = (bytes - 1) * 8; shift >= 0; shift -= 8) {
-    written.push_back((char) (value >> shift));
+std::string SnapshotChecks::bytesIn(const std::string& resource) const {
+  std::ifstream file(_resources.file(resource), std::ios::binary);
+  return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+}
+
+SnapshotFile SnapshotChecks::timeServerCarrying(const JSON& room) const {
+  SnapshotFile snapshot(bytesIn("restricted/" + TIME_SERVER_FILE));
+  snapshot.carryRoom("rooms/time-server.json", room.stringify());
+  return snapshot;
+}
+
+std::map<std::string, std::string> SnapshotChecks::proms() const {
+  std::map<std::string, std::string> proms;
+  for (const std::string& file : _resources.unitTestFiles()) {
+    if (file.find("/ROM/") != std::string::npos) {
+      proms[file.substr(file.rfind('/') + 1)] = bytesIn(file);
+    }
   }
-  return written;
-}
-
-std::string SnapshotChecks::block(const std::string& name, const std::string& content) {
-  return bigEndian(name.size(), 4) + name + bigEndian(content.size(), 4) + content;
-}
-
-std::string SnapshotChecks::timeServerCarrying(const JSON& room) const {
-  std::ifstream     file(_resources.file("restricted/" + TIME_SERVER_FILE), std::ios::binary);
-  const std::string saved((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-  const std::string signature = saved.substr(0, 16);
-  const std::string blocks    = saved.substr(20) + block("room file", "rooms/time-server.json") + block("room JSON", room.stringify());
-  return signature + bigEndian(crc32(0, (const Bytef*) blocks.data(), (uInt) blocks.size()), 4) + blocks;
+  return proms;
 }
 
 std::string SnapshotChecks::inkOf(const Room& room, const Rectangle& rectangle) {
@@ -316,7 +316,7 @@ void SnapshotChecks::testRoomPageOpensASnapshotInTheRoomItCarries(Report& report
   carried.set("name", "Carried");
   const JSON today = JSON::parse(R"json({"name":"Today","machines":[{"label":"Alone","controlRAM":"3K","drive0":null}],"snapshots":[{"label":"Ready","file":"snapshots/time-server.snapshot"}]})json");
   const Room room(_tests, "?room=rooms/changed.json", { { "**/rooms/changed.json", App::servedRun(today) }, { "**/app/snapshots.json", timeServerSaved() },
-                                                        { "**/" + TIME_SERVER_FILE, Route::fulfill(200, "application/octet-stream", timeServerCarrying(carried)) } });
+                                                        { "**/" + TIME_SERVER_FILE, Route::fulfill(200, "application/octet-stream", timeServerCarrying(carried).bytes()) } });
   choiceOf(room);
   room.page().waitedForFunction(HAS_TWO_SCREENS, JSON(), App::STATUS_TIMEOUT_MILLIS);
   const JSON offered = room.page().evaluate(SHOWN_CHOICE);
@@ -338,21 +338,24 @@ JSON SnapshotChecks::openedFromTheLobby(const Page& page, const std::string& fil
   return page.evaluate("() => ({ status: document.getElementById('roomStatus').textContent, name: document.getElementById('roomName').textContent, address: location.search, screens: document.querySelectorAll('#roomScreens > canvas').length })");
 }
 
-void SnapshotChecks::testLobbyOpensASnapshotFromTheComputerWithNoRoomOfItsOnTheServer(Report& report) const {
+void SnapshotChecks::testLobbyOpensASnapshotFromTheComputerWithNothingOfItsOnTheServer(Report& report) const {
   if (skipsWithoutTheTimeServerSnapshot(report, "the lobby opens a snapshot of the computer")) {
     return;
   }
   JSON carried = CommittedFiles(_tests.build().app("rooms")).named("time-server.json");
   carried.set("name", "Mine");
+  SnapshotFile image = timeServerCarrying(carried);
+  image.carryPROMs(proms());
   const TemporaryFolder folder;
   const auto            page = _tests.newPage();
+  page->route("**/ROM/**", Route::notFound());
   page->route("**/rooms/time-server.json", Route::notFound());
   page->route("**/*.dsk*", Route::notFound());
   page->goTo("/app/index.html");
-  const JSON opened = openedFromTheLobby(*page, folder.write("my gateway.snapshot", timeServerCarrying(carried)));
-  const JSON runs   = page->evaluate("() => Module.roomCycles(0) > 60000000 && Module.roomCycles(1) > 60000000");
-  report.check("lobby: Open… starts a snapshot of the computer where it was saved, in the room it carries, with neither the room nor its packs on the server",
-               opened == JSON::object({ { "status", "Running." }, { "name", "Mine" }, { "address", "?snapshot=my+gateway.snapshot" }, { "screens", 2 } }) && runs == JSON(true), opened.stringify());
+  const JSON opened = openedFromTheLobby(*page, folder.write("my gateway.snapshot", image.bytes()));
+  const bool runs   = page->waitedForFunction("() => Module.roomCycles(0) > 60000000 && Module.roomCycles(1) > 60000000", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  report.check("lobby: Open… starts a snapshot of the computer where it was saved, in the room it carries, with neither the room, nor its packs, nor any PROM on the server",
+               opened == JSON::object({ { "status", "Running." }, { "name", "Mine" }, { "address", "?snapshot=my+gateway.snapshot" }, { "screens", 2 } }) && runs, opened.stringify());
   page->evaluate("() => { document.getElementById('roomStatus').textContent = ''; location.reload(); }");
   page->waitedForFunction("() => document.getElementById('roomStatus') !== null && document.getElementById('roomStatus').textContent === 'Running.'", JSON(), App::STATUS_TIMEOUT_MILLIS);
   report.check("room: a page with a snapshot of the computer, loaded again, starts from it again", page->textContent("#roomStatus") == "Running." && page->textContent("#roomName") == "Mine", page->textContent("#roomStatus"));

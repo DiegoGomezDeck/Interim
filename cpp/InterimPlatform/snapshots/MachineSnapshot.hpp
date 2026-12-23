@@ -6,6 +6,7 @@
 #include "files/DiskPackFile.hpp"
 #include "files/TridentPackFile.hpp"
 #include "session/InterimSession.hpp"
+#include "snapshots/KeptPROMs.hpp"
 #include "snapshots/MachineHardware.hpp"
 #include "snapshots/NamedBlocks.hpp"
 
@@ -33,6 +34,12 @@ public:
   void addPack(DiskUnit unit, const DiskPackFile& pack);
 
   void addTridentPack(int drive, const TridentPackFile& pack);
+
+  void addPROMs(const KeptPROMs& proms);
+
+  bool hasPROMs() const;
+
+  KeptPROMs promsOr(const PROMImages& installed) const;
 
   const MachineHardware& hardware() const;
 

@@ -81,7 +81,7 @@ library (files, exceptions).
 - `snapshots/`: `NamedBlocks` are bytes that name each of their blocks, so a later version finds what it knows and leaves
   the rest; `CompressedSnapshot` keeps a core `Snapshot` as compressed bytes. `MachineHardware` is what a snapshot
   needs an Alto to have, and says in words how another differs. `MachineSnapshot` is one Alto: its hardware, its state
-  and its packs whole, as they are at that moment, so opening it needs no pack file. `RoomSnapshot` is the file: every
+  its packs whole, as they are at that moment, and its PROMs (`KeptPROMs`), so opening it needs no file; one saved before it had them opens with the PROMs of the host. `RoomSnapshot` is the file: every
   Alto of a room, from bytes or a path, to bytes or a path. It refuses bytes that are not a snapshot or are damaged;
   `refusalFor(room)` says why a room cannot open it, empty when it can, and `machinesFor(room)` gives its Altos only to
   a room that can. `screens()` gives the `FrameBuffer` of each Alto as it was saved, with no Alto built, for a host to show. Names, texts and pack files are not hardware and never keep a snapshot from opening. `withRoomFile` puts in it the `RoomFile` it was saved in, its demo (`rooms/x.json` or `runs/x.json`) and its JSON, and

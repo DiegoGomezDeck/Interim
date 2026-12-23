@@ -6,10 +6,11 @@
 #include <utility>
 
 
-RunSession::RunSession(const Run& run, const PROMImages* proms, std::unique_ptr<const RunPacks> packs, InterimSessionHost* host) :
+RunSession::RunSession(const Run& run, const KeptPROMs& proms, std::unique_ptr<const RunPacks> packs, InterimSessionHost* host) :
   _hardware(run),
+  _proms(proms),
   _packs(std::move(packs)),
-  _session(proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), _hardware.boards(), host)
+  _session(&_proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), _hardware.boards(), host)
 {
   _packs->loadInto(&_session);
   if (run.hasLoudspeaker()) {
@@ -18,7 +19,7 @@ RunSession::RunSession(const Run& run, const PROMImages* proms, std::unique_ptr<
 }
 
 RunSession::RunSession(const Run& run, const PROMImages* proms, const std::string& restricted, InterimSessionHost* host) :
-  RunSession(run, proms, std::make_unique<const RunPacks>(run, restricted), host)
+  RunSession(run, KeptPROMs(SystemName::named(run.systemName()), *proms), std::make_unique<const RunPacks>(run, restricted), host)
 {
   if (!run.startsByItself()) {
     _session.powerOff();
@@ -26,7 +27,7 @@ RunSession::RunSession(const Run& run, const PROMImages* proms, const std::strin
 }
 
 RunSession::RunSession(const Run& run, const PROMImages* proms, const MachineSnapshot& snapshot, InterimSessionHost* host) :
-  RunSession(run, proms, std::make_unique<const RunPacks>(snapshot), host)
+  RunSession(run, snapshot.promsOr(*proms), std::make_unique<const RunPacks>(snapshot), host)
 {
   snapshot.restore(&_session);
 }
@@ -50,5 +51,6 @@ const TridentPackFile* RunSession::tridentPack(int drive) const {
 MachineSnapshot RunSession::snapshot() const {
   MachineSnapshot snapshot(_hardware, _session);
   _packs->saveIn(&snapshot);
+  snapshot.addPROMs(_proms);
   return snapshot;
 }

@@ -12,6 +12,11 @@ TEST_CASE("Every port opens the snapshot the native one saved, in the room it ca
   CHECK(ReferenceSnapshot::goneOnFrom(native) == ReferenceSnapshot::goneOnFrom(here));
 }
 
+TEST_CASE("Every port opens with the PROMs it has a snapshot saved before it carried its own") {
+  CHECK_FALSE(ReferenceSnapshot::savedByNative().hasPROMs());
+  CHECK(ReferenceSnapshot::savedHere().hasPROMs());
+}
+
 TEST_CASE("Every port saves the same bytes for the same Alto after the same cycles, so each opens what any other saves") {
   CHECK(ReferenceSnapshot::contentOf(ReferenceSnapshot::savedHere()) == ReferenceSnapshot::CONTENT);
 }

@@ -62,7 +62,7 @@ so they are not in git and no script downloads them. A room or run file names it
 and the iPad and iPhone app ask as they open the room: Start from scratch, or one of the snapshots, each with what is left to do and the screen of every Alto. Without them they
 ask nothing and start from scratch. A snapshot carries the JSON of its room or run and opens in that room, though today's
 file says something else. One saved before it did opens as long as the room's hardware is the one it was saved with; if
-not, it says what changed. The help and the PROMs are not in it. `time-server.snapshot` is the room `time-server` after the `UseCurrent!` of its help, and
+not, it says what changed. It has the PROMs too, so it opens where there are none, but not the help nor the background image. `time-server.snapshot` is the room `time-server` after the `UseCurrent!` of its help, and
 `network-netexec.snapshot` the room `network-netexec` with its Gateway ready.
 `./fetch-resources.sh` keeps them, and `./serve-wasm.sh` lists them as it starts, so start it again after adding one; the app takes them in as it is built. They
 cannot be saved from the web.
@@ -73,7 +73,7 @@ to export it or delete it. An exported one is a file as those of `resources/rest
 in the `snapshots` of its room or run file, and the web page and the app, built again, offer it as any other.
 
 A snapshot is also a file to hand out, as a Smalltalk image is: Open…, in the lobby of the web, and the folder button in
-that of the app open it in the room it carries, with neither that room nor its packs installed. On the iPad and iPhone a tap on it in Files, or
+that of the app open it in the room it carries, with neither that room, nor its packs, nor the PROMs installed. On the iPad and iPhone a tap on it in Files, or
 AirDrop, opens it too. It holds Xerox software, so mind whom you give it to.
 
 ## Demos

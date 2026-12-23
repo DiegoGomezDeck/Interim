@@ -39,6 +39,8 @@ public:
 
   void saveTo(SnapshotWriter* writer) const;
 
+  const std::string& systemName() const;
+
   std::string hostAddress() const;
 
   const AltoBoards& boards() const;

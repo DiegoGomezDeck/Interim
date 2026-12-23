@@ -159,6 +159,10 @@ std::vector<std::unique_ptr<FrameBuffer>> RoomSnapshot::screens() const {
   return screens;
 }
 
+bool RoomSnapshot::hasPROMs() const {
+  return std::all_of(_machines.begin(), _machines.end(), [](const MachineSnapshot& machine) { return machine.hasPROMs(); });
+}
+
 std::string RoomSnapshot::refusalFor(const Room& room) const {
   if ((int) _machines.size() != room.size()) {
     return "this snapshot has " + countOf((int) _machines.size()) + ", and the room has " + countOf(room.size());

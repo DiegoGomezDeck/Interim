@@ -197,7 +197,7 @@ When the app has a snapshot that the room or run names, choosing it asks first w
 screen every Alto had as it was saved (`SnapshotScreenImages`), black until it is read, in the background. With none it asks nothing and
 starts from scratch. A snapshot that does not open, as it is damaged or carries no room and is of another hardware than today's, stays in the
 list, dim, with the reason in red under it, and the others can still be chosen; Back goes to the lobby. Started from
-a snapshot, every Alto goes on where it was, with the packs of the snapshot, and Help shows the help of the snapshot above
+a snapshot, every Alto goes on where it was, with the packs and the PROMs of the snapshot, and Help shows the help of the snapshot above
 the room's. The app types nothing for the user. A run on the cable asks for its station number before.
 
 ### Your snapshots

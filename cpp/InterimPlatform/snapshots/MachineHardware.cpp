@@ -72,6 +72,10 @@ std::string MachineHardware::tridentPackOf(const std::string& source) {
   return TridentPackFiles::geometryOf(source).heads() == PackGeometry::T80.heads() ? T80 : T300;
 }
 
+const std::string& MachineHardware::systemName() const {
+  return _systemName;
+}
+
 std::string MachineHardware::hostAddress() const {
   return HostAddress::textOf(_hostAddress);
 }

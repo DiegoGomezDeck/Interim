@@ -220,3 +220,17 @@ TEST_CASE("RoomSnapshot takes from the file it is read from only the folder and 
   const RoomSnapshot opened(snapshotOf(PLAIN).withRoomFile(RoomFile("../../../rooms/mine.json", PLAIN_ROOM)).bytes());
   CHECK(opened.roomFile().demo() == "rooms/mine.json");
 }
+
+TEST_CASE("RoomSnapshot has the PROMs of every Alto, so it opens where there are none, with the microcode it was saved with, and a snapshot of it has them too") {
+  const PROMImagesFake none;
+  const Room           room = roomOf(STATION_101 + ", " + STATION_102);
+  std::ostringstream   out;
+  MillisClockFake      clock;
+  ConsoleSessionHost   host(&clock, out);
+  const RoomSnapshot   saved(snapshotOf(STATION_101 + ", " + STATION_102).bytes());
+  RunSession           opened(room.machine(1).run(), &none, saved.machinesFor(room)[1], &host);
+  opened.session()->machine()->run(SOME_SCANLINES);
+  CHECK(saved.hasPROMs());
+  CHECK(opened.session()->cycles() == 2000 + SOME_SCANLINES);
+  CHECK(opened.snapshot().hasPROMs());
+}
