@@ -6,15 +6,28 @@ TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${TESTS_HOME}/assertions.sh"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 
+REPOSITORY="$(mktemp -d)"
+trap 'rm -rf "${REPOSITORY}"' EXIT
+
+makeARepositoryWithAnIgnoredReadme() {
+   git -C "${REPOSITORY}" init -q
+   mkdir "${REPOSITORY}/tmp"
+   echo "/tmp/" > "${REPOSITORY}/.gitignore"
+   echo "npm install" | tee "${REPOSITORY}/README.md" > "${REPOSITORY}/tmp/README.md"
+   git -C "${REPOSITORY}" add .
+}
+
 scriptsMakefilesAndImagesNaming() {
-   find "${ROOT}" \( -path "${ROOT}/.git" -o -path "${ROOT}/build" -o -path "${ROOT}/resources" -o -path "${ROOT}/tools/tests" \) -prune \
-      -o -type f \( -name '*.sh' -o -name 'Makefile' -o -name '*.mk' -o -name 'Dockerfile' \) -exec grep -n -w "$@" {} + || true
+   git -C "${ROOT}" grep -n -w "$@" -- '*.sh' '*Makefile' '*.mk' '*Dockerfile' ':!resources' ':!tools/tests' || true
 }
 
 readmesNaming() {
-   find "${ROOT}" \( -path "${ROOT}/.git" -o -path "${ROOT}/build" -o -path "${ROOT}/resources" \) -prune \
-      -o -type f -name 'README.md' -exec grep -n "$@" {} + || true
+   git -C "${ROOT}" grep -n "$@" -- '*README.md' ':!resources' || true
 }
+
+makeARepositoryWithAnIgnoredReadme
+assertEquals "README.md:1:npm install" "$(ROOT="${REPOSITORY}" readmesNaming -e npm)" \
+   "only the files that git tracks are searched, not the ones that each computer keeps in tmp/"
 
 assertEquals "" "$(scriptsMakefilesAndImagesNaming -e node -e nodejs -e npm -e npx -e playwright -e playwright-core)" \
    "no script, Makefile or Dockerfile of the repository runs node, npm or Playwright"
