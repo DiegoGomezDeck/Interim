@@ -220,9 +220,9 @@ TEST_CASE("The help of every run with a command that starts Draw or Neptune, or 
   REQUIRE(catalogue.size() > 0);
   for (int index = 0; index < catalogue.size(); index++) {
     const Run& run = catalogue.run(index);
-    for (const auto& [label, section] : sections) {
-      INFO(run.file(), ", ", label);
-      CHECK(includes(helpOf(run), section) == hasCommandLabelled(run, label));
+    for (const std::pair<const std::string, std::string>& section : sections) {
+      INFO(run.file(), ", ", section.first);
+      CHECK(includes(helpOf(run), section.second) == hasCommandLabelled(run, section.first));
     }
   }
 }
