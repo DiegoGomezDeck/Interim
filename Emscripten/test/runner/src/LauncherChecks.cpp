@@ -30,7 +30,21 @@ const std::string LauncherChecks::EXPECTED_LAUNCHER_CARDS = R"js(runs => {
   });
   return { read: read.map(({ system, controlRAM }) => ({ system, controlRAM })), cards };
 })js";
-const std::string LauncherChecks::RUNS_TOGGLE         = "() => { const toggle = document.getElementById('runsToggle'); return toggle === null ? null : { visible: toggle.offsetParent !== null, text: toggle.textContent }; }";
+const std::string LauncherChecks::FILTERS            = R"js(() => {
+  const texts = selector => Array.from(document.querySelectorAll(selector)).map(button => button.textContent);
+  return { offered: texts('#filters button'), chosen: texts('#filters button[aria-pressed=true]'), drawn: Array.from(document.querySelectorAll('#filters button')).every(button => getComputedStyle(button.querySelector('[role=img]'), '::before').maskImage.startsWith('url(')) };
+})js";
+const std::string LauncherChecks::FOUND              = R"js(() => ({
+  rooms:  Array.from(document.querySelectorAll('#rooms > li h2')).map(title => title.textContent),
+  runs:   Array.from(document.querySelectorAll('#runs > li h2')).map(title => title.textContent),
+  titles: ['roomsTitle', 'runsTitle'].map(id => document.getElementById(id).offsetParent !== null),
+  found:  Array.from(document.querySelectorAll('.cards .found')).filter(found => found.offsetParent !== null).map(found => found.textContent),
+  chosen: document.querySelector('#filters button[aria-pressed=true]').textContent,
+  text:   document.getElementById('search').value,
+  none:   document.getElementById('noneFound').offsetParent !== null
+}))js";
+const std::string LauncherChecks::SEARCH             = "text => { const search = document.getElementById('search'); search.value = text; search.dispatchEvent(new Event('input')); }";
+const std::string LauncherChecks::ALL                = "#filters button[data-filter=all]";
 const std::string LauncherChecks::LAUNCHER_ROOM_CARDS = R"js(() => Array.from(document.querySelectorAll('#rooms > li')).map(card => {
   const shown = selector => card.querySelector(selector) === null ? null : card.querySelector(selector).textContent;
   return { href: card.querySelector('h2 a').getAttribute('href'), name: shown('h2 a'), details: Array.from(card.querySelectorAll('.details li')).map(detail => detail.textContent), description: shown('.description') };
@@ -214,7 +228,9 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherSaysWhatIsWrongWithARoom(report); });
   checks.add([this](Report& report) { testLauncherShowsTheDescriptionButNotTheHelpOfARun(report); });
   checks.add([this](Report& report) { testLauncherClampsTheTitleAndDescriptionOfACardToTwoLines(report); });
-  checks.add([this](Report& report) { testLauncherShowsTheFeaturedRunsThenAll(report); });
+  checks.add([this](Report& report) { testLauncherStartsOnTheHighlightsAndFiltersByIcon(report); });
+  checks.add([this](Report& report) { testLauncherFindsATextInTheCommandsToo(report); });
+  checks.add([this](Report& report) { testLauncherKeepsItsFiltersInThePhone(report); });
   checks.add([this](Report& report) { testLauncherShowsTheBackgroundColorOfARunOnItsCard(report); });
   checks.add([this](Report& report) { testLauncherShowsTheBackgroundColorOfARoomOnItsCard(report); });
   checks.add([this](Report& report) { testLauncherShowsWhatADemoHasAsIconsOnItsCard(report); });
@@ -273,12 +289,9 @@ std::vector<CommittedFiles::File> LauncherChecks::webRunsOf(const std::vector<Co
   return web;
 }
 
-void LauncherChecks::showAllRuns(const Page& page, size_t count) const {
-  const JSON toggle = page.evaluate(RUNS_TOGGLE);
-  if (!toggle.isNull() && toggle["visible"].asBoolean()) {
-    page.click("#runsToggle");
-  }
-  page.waitedForFunction("count => document.querySelectorAll('#runs > li').length >= count", JSON(count), App::STATUS_TIMEOUT_MILLIS);
+void LauncherChecks::showAll(const Page& page) {
+  page.waitedForFunction("all => document.querySelector(all) !== null", JSON(ALL), App::STATUS_TIMEOUT_MILLIS);
+  page.click(ALL);
 }
 
 void LauncherChecks::testLauncherListsTheRuns(Report& report) const {
@@ -307,7 +320,7 @@ void LauncherChecks::testLauncherListsTheRuns(Report& report) const {
   }
   report.check("app: the launcher, the root page of the site, shows first the committed runs that say featured, in order, or every run when none does",
                shownFirst == first, hrefs.stringify());
-  showAllRuns(*page, runs.size());
+  showAll(*page);
   const JSON shown = page->evaluate(LAUNCHER_CARDS);
   report.check("app: the launcher, once it shows all the runs, shows a card for each run file of runs/, in order, titled with its name linked to room.html with room=runs/<file>, its description, and small details: its Alto, its control RAM and the file name of each pack, the path relative to restricted/ as its title, drive 1 only when it holds one",
                shown == expected["cards"], shown.stringify());
@@ -322,7 +335,7 @@ void LauncherChecks::testLauncherListsTheRuns(Report& report) const {
 void LauncherChecks::testLauncherListsTheRoomsBeforeTheRuns(Report& report) const {
   const std::vector<CommittedFiles::File> rooms = _rooms.all();
   const auto                              page  = openLauncher(App::withoutPROMs());
-  page->waitedForFunction("count => document.querySelectorAll('#rooms > li').length >= count && document.querySelectorAll('#runs > li').length > 0", JSON(rooms.size()), App::STATUS_TIMEOUT_MILLIS);
+  showAll(*page);
   const JSON shown    = page->evaluate(LAUNCHER_ROOM_CARDS);
   const JSON before   = page->evaluate("() => document.getElementById('rooms') !== null && (document.getElementById('rooms').compareDocumentPosition(document.getElementById('runs')) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0");
   JSON       expected = JSON::array({});
@@ -376,6 +389,7 @@ void LauncherChecks::testLauncherTitlesTheRoomsAndTheRunsWithAShortHelp(Report& 
 void LauncherChecks::testLauncherSaysWhatIsWrongWithARoom(Report& report) const {
   const auto page = openLauncher(App::withoutPROMs({ { "**/rooms/index.json", servedJSON(R"json(["two-stations.json","nowhere.json"])json") }, { "**/rooms/nowhere.json", servedJSON(R"json({"name":"Nowhere","machines":[{"label":"Nope"}]})json") } }));
   page->waitedForFunction("() => document.getElementById('runsStatus').textContent !== ''", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  showAll(*page);
   JSON names = JSON::array({});
   const JSON cards = page->evaluate(LAUNCHER_ROOM_CARDS);
   for (const JSON& card : cards.items()) {
@@ -411,29 +425,69 @@ JSON LauncherChecks::launcherNames(const Page& page) {
   return names;
 }
 
-JSON LauncherChecks::namesAndToggle(const Page& page) {
+JSON LauncherChecks::namesAndFilters(const Page& page) {
   JSON shown = JSON::object({ { "names", launcherNames(page) } });
-  shown.set("toggle", page.evaluate(RUNS_TOGGLE));
+  shown.set("filters", page.evaluate(FILTERS));
   return shown;
 }
 
-void LauncherChecks::testLauncherShowsTheFeaturedRunsThenAll(Report& report) const {
-  const auto page = openLauncherWithRuns({
-    { "animation.json", JSON::parse(R"json({"name":"Animation","featured":false,"drive0":null})json") },
-    { "games.json", JSON::parse(R"json({"name":"Games","featured":true,"drive0":null})json") },
-    { "josh.json", JSON::parse(R"json({"name":"Josh","drive0":null})json") },
-    { "xmsmall.json", JSON::parse(R"json({"name":"Smalltalk-76","featured":true,"drive0":null})json") }
-  });
-  const JSON featured = namesAndToggle(*page);
-  report.check("app: the launcher shows only the runs that say featured true, sorted by file name as RunCatalogue sorts them and runs/index.json lists them, and a Show all runs button that counts every run",
-               featured.stringify() == R"json({"names":["Games","Smalltalk-76"],"toggle":{"visible":true,"text":"Show all runs (4)"}})json", featured.stringify());
-  page->click("#runsToggle");
-  const JSON all = namesAndToggle(*page);
-  report.check("app: Show all runs shows every run in order, and the button turns into Show featured runs",
-               all.stringify() == R"json({"names":["Animation","Games","Josh","Smalltalk-76"],"toggle":{"visible":true,"text":"Show featured runs"}})json", all.stringify());
-  page->click("#runsToggle");
-  const JSON again = namesAndToggle(*page);
-  report.check("app: Show featured runs shows only the featured runs again", again == featured, again.stringify());
+std::unique_ptr<Page> LauncherChecks::openLauncherWithAMailRoomAndTwoRuns(const Device& device) const {
+  auto page = openLauncher(App::withoutPROMs({
+    { "**/runs/index.json", servedJSON(R"json(["games.json","xmsmall.json"])json") },
+    { "**/runs/games.json", App::servedRun(JSON::parse(R"json({"name":"Games","description":"Alto games disk","topics":["games"],"commands":[{"label":"Maze War","text":"MazeWar"},{"label":"pinball","text":"pinball"}],"drive0":null})json")) },
+    { "**/runs/xmsmall.json", App::servedRun(JSON::parse(R"json({"name":"Smalltalk-76","featured":true,"topics":["smalltalk","programming"],"drive0":null})json")) },
+    { "**/rooms/index.json", servedJSON(R"json(["mail.json"])json") },
+    { "**/rooms/mail.json", servedJSON(R"json({"name":"Mail","featured":true,"topics":["network"],"machines":[{"label":"One","drive0":null}]})json") }
+  }), device);
+  page->waitedForFunction("() => document.querySelectorAll('#rooms > li').length > 0", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  return page;
+}
+
+void LauncherChecks::testLauncherStartsOnTheHighlightsAndFiltersByIcon(Report& report) const {
+  const auto page  = openLauncherWithAMailRoomAndTwoRuns();
+  const JSON offered = page->evaluate(FILTERS);
+  report.check("app: the launcher offers above its cards Highlights, chosen, All, and each icon that some card has, a button with its drawing and its name",
+               offered.stringify() == R"json({"offered":["Highlights","All","Smalltalk","Games","Network","Programming"],"chosen":["Highlights"],"drawn":true})json", offered.stringify());
+  const JSON first = page->evaluate(FOUND);
+  report.check("app: the launcher shows first only the rooms and runs that say featured true",
+               first.stringify() == R"json({"rooms":["Mail"],"runs":["Smalltalk-76"],"titles":[true,true],"found":[],"chosen":"Highlights","text":"","none":false})json", first.stringify());
+  page->click("#filters button[data-filter=games]");
+  const JSON games = page->evaluate(FOUND);
+  report.check("app: a click on the button of an icon shows only the cards that have it, and the title of the rooms or of the runs only over some card",
+               games.stringify() == R"json({"rooms":[],"runs":["Games"],"titles":[false,true],"found":[],"chosen":"Games","text":"","none":false})json", games.stringify());
+  page->click(ALL);
+  const JSON all = page->evaluate(FOUND);
+  report.check("app: All shows every room and every run",
+               all.stringify() == R"json({"rooms":["Mail"],"runs":["Games","Smalltalk-76"],"titles":[true,true],"found":[],"chosen":"All","text":"","none":false})json", all.stringify());
+  checkNoPageErrors(report, page->errors());
+}
+
+void LauncherChecks::testLauncherFindsATextInTheCommandsToo(Report& report) const {
+  const auto page = openLauncherWithAMailRoomAndTwoRuns();
+  page->evaluate(SEARCH, "Pinball");
+  const JSON pinball = page->evaluate(FOUND);
+  report.check("app: a text searched in the launcher leaves the Highlights and finds the run with a command that has it, and its card says which",
+               pinball.stringify() == R"json({"rooms":[],"runs":["Games"],"titles":[false,true],"found":["Command: pinball"],"chosen":"All","text":"Pinball","none":false})json", pinball.stringify());
+  page->evaluate(SEARCH, "small");
+  const JSON small = page->evaluate(FOUND);
+  report.check("app: a text searched in the launcher finds the card whose name has it, with no command said",
+               small.stringify() == R"json({"rooms":[],"runs":["Smalltalk-76"],"titles":[false,true],"found":[],"chosen":"All","text":"small","none":false})json", small.stringify());
+  page->evaluate(SEARCH, "chess");
+  const JSON chess = page->evaluate(FOUND);
+  report.check("app: the launcher says that nothing is found when no card has the text",
+               chess.stringify() == R"json({"rooms":[],"runs":[],"titles":[false,false],"found":[],"chosen":"All","text":"chess","none":true})json", chess.stringify());
+  page->click("#filters button[data-filter=highlights]");
+  const JSON highlights = page->evaluate(FOUND);
+  report.check("app: a click on Highlights empties the text and shows them again",
+               highlights.stringify() == R"json({"rooms":["Mail"],"runs":["Smalltalk-76"],"titles":[true,true],"found":[],"chosen":"Highlights","text":"","none":false})json", highlights.stringify());
+  checkNoPageErrors(report, page->errors());
+}
+
+void LauncherChecks::testLauncherKeepsItsFiltersInThePhone(Report& report) const {
+  const auto page = openLauncherWithAMailRoomAndTwoRuns(Device::IPHONE_15_PORTRAIT);
+  const JSON fits = page->evaluate("() => { const button = document.querySelector('#filters button').getBoundingClientRect(); return { page: document.documentElement.scrollWidth <= window.innerWidth, tall: button.height >= 44, large: parseFloat(getComputedStyle(document.getElementById('search')).fontSize) >= 16 }; }");
+  report.check("app: on a phone the filters scroll in their line and do not widen the page, their buttons are tall enough for a finger, and the text is large enough for iOS not to zoom in",
+               fits.stringify() == R"json({"page":true,"tall":true,"large":true})json", fits.stringify());
   checkNoPageErrors(report, page->errors());
 }
 
@@ -461,6 +515,7 @@ void LauncherChecks::testLauncherShowsTheBackgroundColorOfARoomOnItsCard(Report&
     { "**/rooms/paper.json", servedJSON(R"json({"name":"Paper","description":"Light, type `?`","backgroundColor":"#f3ead2","machines":[{"label":"One","drive0":null}]})json") },
     { "**/rooms/plain.json", servedJSON(R"json({"name":"Plain","description":"No color, type `?`","machines":[{"label":"One","drive0":null}]})json") }
   }));
+  showAll(*page);
   page->waitedForFunction("() => document.querySelectorAll('#rooms > li').length >= 2", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const std::string light  = "rgb(230, 232, 235)";
   const std::string dark   = "rgb(18, 20, 23)";
@@ -499,9 +554,9 @@ void LauncherChecks::testLauncherShowsWhatADemoHasAsIconsOnItsCard(Report& repor
 
 void LauncherChecks::testLauncherShowsEveryRunWhenNoneIsFeatured(Report& report) const {
   const auto page  = openLauncherWithRuns({ { "games.json", JSON::parse(R"json({"name":"Games","drive0":null})json") }, { "josh.json", JSON::parse(R"json({"name":"Josh","featured":false,"drive0":null})json") } });
-  const JSON shown = namesAndToggle(*page);
-  report.check("app: the launcher shows every run, and no Show all runs button, when no run says featured true",
-               shown["names"].stringify() == R"json(["Games","Josh"])json" && !shown["toggle"].isNull() && !shown["toggle"]["visible"].asBoolean(), shown.stringify());
+  const JSON shown = namesAndFilters(*page);
+  report.check("app: the launcher shows every run, and offers no Highlights, when no run says featured true",
+               shown["names"].stringify() == R"json(["Games","Josh"])json" && shown["filters"]["offered"].stringify() == R"json(["All"])json", shown.stringify());
   checkNoPageErrors(report, page->errors());
 }
 
@@ -512,10 +567,10 @@ void LauncherChecks::testLauncherSaysWhatIsWrongWithAFeatured(Report& report) co
     { "nulled.json", JSON::parse(R"json({"name":"Nulled","featured":null,"drive0":null})json") },
     { "said.json", JSON::parse(R"json({"name":"Said","featured":"yes","drive0":null})json") }
   });
-  JSON shown = namesAndToggle(*page);
+  JSON shown = namesAndFilters(*page);
   shown.set("status", page->textContent("#runsStatus"));
   report.check("app: the launcher leaves out a run whose featured is not true or false and says why, as room.html says what is wrong with a run, one line a run",
-               shown.stringify() == R"json({"names":["Games"],"toggle":{"visible":true,"text":"Show all runs (2)"},"status":"the run runs/nulled.json says featured null: it is true or false\nthe run runs/said.json says featured \"yes\": it is true or false"})json", shown.stringify());
+               shown.stringify() == R"json({"names":["Games"],"filters":{"offered":["Highlights","All"],"chosen":["Highlights"],"drawn":true},"status":"the run runs/nulled.json says featured null: it is true or false\nthe run runs/said.json says featured \"yes\": it is true or false"})json", shown.stringify());
   const JSON lines = page->evaluate("() => getComputedStyle(document.getElementById('runsStatus')).whiteSpace");
   report.check("app: the launcher shows each problem on a line of its own", lines == JSON("pre-line"), lines.stringify());
   checkNoPageErrors(report, page->errors());
@@ -527,13 +582,13 @@ void LauncherChecks::testLauncherLeavesOutTheRunsOnTheUDPCable(Report& report) c
     { "games.json", JSON::parse(R"json({"name":"Games","featured":true,"drive0":null})json") },
     { "josh.json", JSON::parse(R"json({"name":"Josh","ethernet":"none","drive0":null})json") }
   });
-  JSON featured = namesAndToggle(*page);
+  JSON featured = namesAndFilters(*page);
   featured.set("status", page->textContent("#runsStatus"));
-  report.check("app: the launcher leaves out a run whose Alto is plugged into the UDP cable, which room.html refuses, does not count it and says nothing about it: the iOS app runs it",
-               featured.stringify() == R"json({"names":["Games"],"toggle":{"visible":true,"text":"Show all runs (2)"},"status":""})json", featured.stringify());
-  page->click("#runsToggle");
+  report.check("app: the launcher leaves out a run whose Alto is plugged into the UDP cable, which room.html refuses and says nothing about it: the iOS app runs it",
+               featured.stringify() == R"json({"names":["Games"],"filters":{"offered":["Highlights","All"],"chosen":["Highlights"],"drawn":true},"status":""})json", featured.stringify());
+  page->click(ALL);
   const JSON all = launcherNames(*page);
-  report.check("app: Show all runs leaves out the runs on the UDP cable too", all.stringify() == R"json(["Games","Josh"])json", all.stringify());
+  report.check("app: All leaves out the runs on the UDP cable too", all.stringify() == R"json(["Games","Josh"])json", all.stringify());
   checkNoPageErrors(report, page->errors());
 }
 
@@ -549,6 +604,7 @@ void LauncherChecks::testLauncherSaysWhatIsWrongWithARun(Report& report) const {
 void LauncherChecks::testLauncherShowsTheDescriptionButNotTheHelpOfARun(Report& report) const {
   const JSON described = JSON::parse(R"json({"name":"Described","description":"What this run is","help":"Type ? at the Executive.","drive0":null})json");
   const auto page      = openLauncher({ { "**/runs/index.json", servedJSON(R"json(["described.json","plain.json"])json") }, { "**/runs/described.json", App::servedRun(described) }, { "**/runs/plain.json", App::servedRun(JSON::parse(R"json({"name":"Plain","drive0":null})json")) } });
+  showAll(*page);
   page->waitedForFunction("() => document.querySelectorAll('#runs > li').length >= 2", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const JSON shown = page->evaluate("help => Array.from(document.querySelectorAll('#runs > li')).map(card => ({ description: card.querySelector('.description') === null ? null : card.querySelector('.description').textContent, help: card.textContent.includes(help) }))", described["help"]);
   report.check("app: the launcher shows the description of a run under its link, and nothing for a run with none, but not its help, which only the page of the run shows",
@@ -559,6 +615,7 @@ void LauncherChecks::testLauncherShowsTheDescriptionButNotTheHelpOfARun(Report& 
 void LauncherChecks::testLauncherClampsTheTitleAndDescriptionOfACardToTwoLines(Report& report) const {
   const std::string description = _runs.named("animation.json")["description"].asString();
   const auto        page        = openLauncher({ { "**/runs/index.json", servedJSON(R"json(["long.json"])json") }, { "**/runs/long.json", App::servedRun(JSON::object({ { "name", LONG_NAME }, { "description", description }, { "drive0", JSON() } })) } }, Device::window(1440, 900));
+  showAll(*page);
   page->waitedForFunction("() => document.querySelector('#runs .description') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const JSON  shown    = page->evaluate(SHOWN_LINES_OF_THE_FIRST_CARD);
   std::string unmarked = description;
@@ -572,6 +629,7 @@ void LauncherChecks::testLauncherClampsTheTitleAndDescriptionOfACardToTwoLines(R
 
 void LauncherChecks::testLauncherShowsTheCommandsOfARunInMonospace(Report& report) const {
   const auto page = openLauncher({ { "**/runs/index.json", servedJSON(R"json(["marked.json"])json") }, { "**/runs/marked.json", App::servedRun(JSON::object({ { "name", "Marked" }, { "description", MARKED_HELP }, { "drive0", JSON() } })) } });
+  showAll(*page);
   page->waitedForFunction("() => document.querySelector('#runs .description') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const JSON shown = page->evaluate(SHOWN_MARKED_TEXT, "#runs .description");
   report.check("app: the launcher shows each command of a description, between backticks in the run, in monospace with no backticks, and the rest as plain text, never as HTML",
@@ -601,6 +659,7 @@ LauncherChecks::Thumbnails LauncherChecks::launcherThumbnails(const std::vector<
   }
   allRoutes.insert(allRoutes.end(), routes.begin(), routes.end());
   const auto page = openLauncher(allRoutes);
+  showAll(*page);
   page->waitedForFunction("count => document.querySelectorAll('#runs > li').length >= count", JSON(runs.size()), App::STATUS_TIMEOUT_MILLIS);
   page->waitForNetworkIdle();
   const JSON               shown = page->evaluate(LAUNCHER_THUMBNAILS);
@@ -659,6 +718,7 @@ LauncherChecks::RoomThumbnails LauncherChecks::launcherRoomThumbnails(const std:
   }
   allRoutes.insert(allRoutes.end(), routes.begin(), routes.end());
   const auto page = openLauncher(allRoutes);
+  showAll(*page);
   page->waitedForFunction("count => document.querySelectorAll('#rooms > li').length >= count", JSON(rooms.size()), App::STATUS_TIMEOUT_MILLIS);
   page->waitForNetworkIdle();
   const JSON shown = page->evaluate(LAUNCHER_ROOM_THUMBNAILS);
@@ -730,6 +790,7 @@ void LauncherChecks::testLauncherShowsOnARoomTheScreenshotTheRoomSays(Report& re
 
 LauncherChecks::Boxes LauncherChecks::launcherBoxesAt(int width, const App::Routes& routes, const std::string& layout) const {
   const auto page = openLauncher(routes, Device::window(width, 900));
+  showAll(*page);
   page->waitedForFunction("() => document.querySelectorAll('#runs > li').length >= 5 && document.querySelector('#runs .thumbnail img') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const JSON boxes = page->evaluate(CARD_BOXES);
   return { boxes, page->evaluate(layout, JSON::array({ boxes, SMALL_THUMBNAIL_PIXELS })).asBoolean(), page->errors() };

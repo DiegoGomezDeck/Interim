@@ -130,30 +130,3 @@ TEST_CASE("RunSelection of a catalogue keeps the runs on the UDP cable, as a hos
   selection.toggle();
   CHECK(selection.size() == 4);
 }
-
-TEST_CASE("RunSelection without the UDP cable leaves out the runs on the UDP cable, featured or not, and does not count them") {
-  RunFolderFake folder;
-  addFourRunsTwoOnTheUDPCable(folder);
-  const RunCatalogue catalogue(&folder);
-  RunSelection       selection = RunSelection::withoutTheUDPCable(&catalogue);
-  REQUIRE(selection.size() == 1);
-  CHECK(selection.run(0).name() == "Games");
-  CHECK(selection.catalogueIndex(0) == 2);
-  CHECK(selection.toggleTitle() == "Show all runs (2)");
-  selection.toggle();
-  REQUIRE(selection.size() == 2);
-  CHECK(selection.run(1).name() == "Josh");
-  CHECK(selection.catalogueIndex(1) == 3);
-}
-
-TEST_CASE("RunSelection without the UDP cable of a catalogue whose only featured run is on the cable shows every other run and offers nothing to toggle") {
-  RunFolderFake folder;
-  folder.add("cabled.json", runOnTheUDPCableNamed("Cabled", true));
-  folder.add("games.json", runNamed("Games"));
-  const RunCatalogue catalogue(&folder);
-  const RunSelection selection = RunSelection::withoutTheUDPCable(&catalogue);
-  CHECK(selection.showsAll());
-  REQUIRE(selection.size() == 1);
-  CHECK(selection.run(0).name() == "Games");
-  CHECK_FALSE(selection.canToggle());
-}

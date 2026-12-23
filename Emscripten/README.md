@@ -52,9 +52,10 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `FetchedRunFolder`: the `RunFolder` of the run files the lobby fetched, each named with its folder
     (`runs/games.json`), so a `RunCatalogue` reads them and says what is wrong with one as `room.html` does.
   - `LauncherRuns_Emscripten`: embind's `LauncherRuns`, the runs of the lobby: a `RunCatalogue` of a
-    `FetchedRunFolder` and its `RunSelection` without the runs on the UDP cable, which the web cannot run; `runs()` as
-    the pages' objects, `shown()` the catalogue indexes of the
-    rows shown, featured or all, `toggle()`, `toggleTitle()` and `problems()`.
+    `FetchedRunFolder` without the runs on the UDP cable, which the web cannot run; `runs()` as
+    the pages' objects and `problems()`.
+  - `LobbySelection_Emscripten`: embind's `LobbySelection`, which cards the lobby shows (`LobbySelection` of `cpp/InterimHost`), the
+    rooms numbered first and then the runs: `filters()`, `filter()`, `choose(name)`, `search(text)`, `text()`, `shows(card)` and `commandFoundIn(card)`.
   - `LauncherRooms_Emscripten`: embind's `LauncherRooms`, the rooms of the lobby: a `RoomCatalogue`
     (`cpp/InterimHost`) of the fetched room files; `rooms()` as the lobby's objects (file,
     name, description, the details `RoomText` gives: the number of Altos, then each label, and the screenshot of the
@@ -204,7 +205,7 @@ before it uses its copy of a file, and gets the file again only if it has change
 
 A run names what the Alto runs. It is a JSON file, which both pages read with the C++ of `cpp/InterimShared`, as the
 iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Alto, through the wasm's `readRoom`, and the lobby with `RunCatalogue` and
-`RunSelection`, through the wasm's `LauncherRuns`:
+`LobbySelection`, through the wasm's `LauncherRuns` and `LobbySelection`:
 
 ```
 {"name": "Smalltalk-80 (maststlk)", "description": "Smalltalk-80 (needs the 3K control RAM)", "help": "At the Executive type: `altost80 altost80feb8.im` · Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE.", "screenshot": "screenshots/st80-maststlk.png", "controlRAM": "3K", "drive0": "disks/diablo/good/maststlk.dsk", "drive1": null}
@@ -348,11 +349,12 @@ else is fetched; a missing PROM or pack is named with its folder.
 
 ### The Interim Alto Lobby
 
-`index.html`, the lobby, the root of the site (`http://127.0.0.1:8000/`), shows the featured runs (`"featured": true`) as cards
-in a grid (one column on a phone), then a Show all runs (N) button (`#runsToggle`) that shows every run, and Show
-featured runs to go back; with no featured run it shows every run and no button. A run whose `featured` is not true or
+`index.html`, the lobby, the root of the site (`http://127.0.0.1:8000/`), shows rooms and runs as cards
+in a grid (one column on a phone). It starts on the Highlights, the rooms and runs that say `"featured": true`; the buttons above the cards
+(`#filters`) show All, or those with one icon, and there is a button only for the icons that some card has. `#search` finds the words of a text in the names, the
+descriptions and the commands; a card found by a command says which. From the Highlights a search looks in All, until its text is empty; Highlights empties it. A run whose `featured` is not true or
 false is left out and its problem shown under the grid (`#runsStatus`), one line a run. A run on the UDP cable
-(`"ethernet": "udp"`, which `room.html` refuses) is left out with nothing said, nor counted (`RunSelection::withoutTheUDPCable`, which `LauncherRuns` asks for):
+(`"ethernet": "udp"`, which `room.html` refuses) is left out with nothing said (`LauncherRuns`):
 the iOS app runs it. Each card shows its screenshot
 on top (No screenshot until one is saved), its name, its description, its help, and small details: its system, its control RAM and the file name of each pack (the path relative to `restricted/` on hover). A click
 anywhere on a card opens `room.html?room=runs/<file>`. Before the details each card, a run's or a room's, draws what the demo has (`LobbyIcons` of `cpp/InterimHost`), with its name

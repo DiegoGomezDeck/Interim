@@ -32,30 +32,40 @@
       .cards h2 a { color: var(--text); }
       .cards h2 a::after { content: ""; position: absolute; inset: 0; }
       .cards .description { color: var(--text); }
-      .cards .onLight h2 a, .cards .onLight .description { color: var(--background); }
+      .cards .found { color: var(--accent); }
+      .cards .onLight h2 a, .cards .onLight .description, .cards .onLight .found { color: var(--background); }
       .cards .traits { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: auto 0 0; padding: 8px 0 0; }
       .cards .icons, .cards .details { display: contents; list-style: none; }
-      .cards .icons span { position: relative; z-index: 1; display: flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 999px; background: var(--surface-high); color: var(--text); }
-      .cards .icons span::before { content: ""; width: 18px; height: 18px; background: currentColor; mask-size: contain; }
-      .cards .icons .ready::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 .01 0zM10 8.5v7l5.5-3.5z'/%3E%3C/svg%3E"); }
-      .cards .icons .smalltalk::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a6 6 0 0 1 6 6c0 3.5-3 6-4.5 7.5h-3C9 15 6 12.5 6 9a6 6 0 0 1 6-6zM12 3c-3 4-3 9-.8 13.5M12 3c3 4 3 9 .8 13.5M10.5 19h3v2h-3zM10.5 16.5v2.5M13.5 16.5v2.5'/%3E%3C/svg%3E"); }
-      .cards .icons .games::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.5 8h9a4.5 4.5 0 0 1 4.4 5.5l-.7 2.8a2 2 0 0 1-3.5.8L14.5 15h-5l-2.2 2.1a2 2 0 0 1-3.5-.8l-.7-2.8A4.5 4.5 0 0 1 7.5 8zM8.5 10v3M7 11.5h3M15.5 10.5v.01M17.5 12.5v.01'/%3E%3C/svg%3E"); }
-      .cards .icons .demos::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 4l1.8 5.2L17 11l-5.2 1.8L10 18l-1.8-5.2L3 11l5.2-1.8zM18.5 3v4M16.5 5h4M18.5 16v4M16.5 18h4'/%3E%3C/svg%3E"); }
-      .cards .icons .office::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7'/%3E%3C/svg%3E"); }
-      .cards .icons .network::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4'/%3E%3C/svg%3E"); }
-      .cards .icons .programming::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16'/%3E%3C/svg%3E"); }
-      .cards .icons .tests::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4H5v17h14V4h-4M9 2h6v4H9zM8.5 13.5l2.5 2.5 4.5-5'/%3E%3C/svg%3E"); }
-      .cards .icons .system::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4'/%3E%3C/svg%3E"); }
-      .cards .icons .sound::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15 9a4.5 4.5 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11'/%3E%3C/svg%3E"); }
-      .cards .icons .printer::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z'/%3E%3C/svg%3E"); }
+      .icons span { position: relative; z-index: 1; display: flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 999px; background: var(--surface-high); color: var(--text); }
+      .icons span::before { content: ""; width: 18px; height: 18px; background: currentColor; mask-size: contain; }
+      .icons .highlights::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z'/%3E%3C/svg%3E"); }
+      .icons .all::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'/%3E%3C/svg%3E"); }
+      .icons .ready::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 .01 0zM10 8.5v7l5.5-3.5z'/%3E%3C/svg%3E"); }
+      .icons .smalltalk::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a6 6 0 0 1 6 6c0 3.5-3 6-4.5 7.5h-3C9 15 6 12.5 6 9a6 6 0 0 1 6-6zM12 3c-3 4-3 9-.8 13.5M12 3c3 4 3 9 .8 13.5M10.5 19h3v2h-3zM10.5 16.5v2.5M13.5 16.5v2.5'/%3E%3C/svg%3E"); }
+      .icons .games::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.5 8h9a4.5 4.5 0 0 1 4.4 5.5l-.7 2.8a2 2 0 0 1-3.5.8L14.5 15h-5l-2.2 2.1a2 2 0 0 1-3.5-.8l-.7-2.8A4.5 4.5 0 0 1 7.5 8zM8.5 10v3M7 11.5h3M15.5 10.5v.01M17.5 12.5v.01'/%3E%3C/svg%3E"); }
+      .icons .demos::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 4l1.8 5.2L17 11l-5.2 1.8L10 18l-1.8-5.2L3 11l5.2-1.8zM18.5 3v4M16.5 5h4M18.5 16v4M16.5 18h4'/%3E%3C/svg%3E"); }
+      .icons .office::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7'/%3E%3C/svg%3E"); }
+      .icons .network::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4'/%3E%3C/svg%3E"); }
+      .icons .programming::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16'/%3E%3C/svg%3E"); }
+      .icons .tests::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4H5v17h14V4h-4M9 2h6v4H9zM8.5 13.5l2.5 2.5 4.5-5'/%3E%3C/svg%3E"); }
+      .icons .system::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4'/%3E%3C/svg%3E"); }
+      .icons .sound::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15 9a4.5 4.5 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11'/%3E%3C/svg%3E"); }
+      .icons .printer::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z'/%3E%3C/svg%3E"); }
       .cards .details li { padding: 1px 8px; border-radius: 999px; background: var(--surface-high); color: var(--muted); font-size: 12px; }
       .section { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 12px; font-size: 18px; font-weight: 600; }
       .section .help { color: var(--muted); font-size: 13px; font-weight: 400; }
       .section[hidden] { display: none; }
       #rooms { margin-bottom: 20px; }
       #rooms:empty { display: none; }
-      .toggle { display: flex; justify-content: center; margin: 20px 0 0; }
-      #runsToggle[hidden] { display: none; }
+      #selection { margin: 0 0 20px; }
+      #selection[hidden], #noneFound[hidden] { display: none; }
+      #search { box-sizing: border-box; width: 100%; max-width: 420px; min-height: 36px; margin: 0 0 12px; padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-size: 16px; }
+      #filters { display: flex; flex-wrap: wrap; gap: 8px; }
+      #filters button { display: flex; flex: none; align-items: center; gap: 4px; padding: 3px 12px 3px 4px; border-radius: 999px; }
+      #filters button[aria-pressed=true] { border-color: var(--accent); background: var(--accent); color: var(--background); }
+      #filters .icons { display: contents; }
+      #filters .icons span { background: none; color: inherit; }
+      .cards .found[hidden] { display: none; }
       #runsStatus:empty { display: none; }
       #runsStatus { color: var(--danger); white-space: pre-line; }
       .masthead { position: sticky; z-index: 2; top: 0; }
@@ -76,7 +86,9 @@
         .cards > li { flex-direction: row; }
         .cards .thumbnail { flex: none; align-self: flex-start; width: 72px; aspect-ratio: 3 / 4; border-bottom: 0; border-right: 1px solid var(--border); font-size: 11px; text-align: center; }
         .cards .body { min-width: 0; padding: 10px 12px; }
-        .toggle { margin-top: 12px; }
+        #selection { margin-bottom: 12px; }
+        #search { max-width: none; min-height: 44px; }
+        #filters { flex-wrap: nowrap; overflow-x: auto; }
       }
     </style>
   </head>
@@ -91,11 +103,15 @@
     <main>
       <section id="about" class="helpText"></section>
       <p class="intro caption">Choose a room of Altos side by side, or a run: an Alto with its packs and its control RAM.</p>
+      <section id="selection" hidden>
+        <input id="search" type="search" placeholder="Search demos and their programs" aria-label="Search demos and their programs" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div id="filters" role="group" aria-label="Show"></div>
+      </section>
+      <p id="noneFound" class="caption" hidden>No demo has that text.</p>
       <h2 id="roomsTitle" class="section caption" hidden><span class="title">Rooms</span> <span class="help">Spaces with several Altos connected over Ethernet</span></h2>
       <ul id="rooms" class="cards"></ul>
       <h2 id="runsTitle" class="section caption" hidden><span class="title">Runs</span> <span class="help">One Alto</span></h2>
       <ul id="runs" class="cards"></ul>
-      <p class="toggle"><button id="runsToggle" type="button" hidden></button></p>
       <p id="runsStatus" class="caption"></p>
       <section id="credits">
         <h2 class="caption">Credits</h2>
@@ -120,6 +136,7 @@
       var SCREENSHOTS   = "screenshots.json";
       var SNAPSHOTS     = "snapshots.json";
       var NONE_SAVED    = [];
+      var COMMAND_FOUND = "Command: ";
 
       function fetchResponse(url) {
         return fetch(url).then(function(response) {
@@ -155,12 +172,25 @@
         body.append(title);
         var description = appendLine(body, "description", shown.description);
         link.title      = description ? shown.name + "\n" + description.textContent : shown.name;
+        body.append(foundLine());
         list.append.apply(list, details);
         traits.append(iconsOf(shown), list);
         body.append(traits);
         card.append(thumbnail(saved.includes(shown.screenshot) ? shown.screenshot : null), body);
         paint(card, shown);
         return card;
+      }
+
+      function foundLine() {
+        var found    = element("div", "found");
+        found.hidden = true;
+        return found;
+      }
+
+      function showTheCommandFound(card, command) {
+        var found         = card.querySelector(".found");
+        found.hidden      = command === "";
+        found.textContent = COMMAND_FOUND + command;
       }
 
       function iconsOf(shown) {
@@ -256,37 +286,77 @@
         });
       }
 
-      function showSelection(runs, cards) {
-        var list   = document.getElementById("runs");
-        var toggle = document.getElementById("runsToggle");
-        list.replaceChildren.apply(list, runs.shown().map(function(index) { return cards[index]; }));
-        toggle.hidden      = !runs.canToggle();
-        toggle.textContent = runs.toggleTitle();
-      }
-
-      function showRooms(rooms, saved, savedSnapshots) {
-        var catalogue = new Module.LauncherRooms(rooms.map(function(room) { return room.file; }), rooms.map(function(room) { return room.text; }), savedSnapshots);
-        var list      = document.getElementById("rooms");
-        var shown     = catalogue.rooms();
-        list.replaceChildren.apply(list, shown.map(function(room) { return roomCard(room, saved); }));
-        showSectionTitles(shown.length > 0);
-        return catalogue.problems();
-      }
-
-      function showSectionTitles(shown) {
-        document.getElementById("roomsTitle").hidden = !shown;
-        document.getElementById("runsTitle").hidden  = !shown;
-      }
-
-      function showRuns(fetched, saved, rooms, savedSnapshots) {
-        var runs  = new Module.LauncherRuns(fetched.map(function(run) { return run.file; }), fetched.map(function(run) { return run.text; }));
-        var cards = runs.runs().map(function(run) { return runCard(run, saved); });
-        document.getElementById("runsToggle").addEventListener("click", function() {
-          runs.toggle();
-          showSelection(runs, cards);
+      function cardsShown(selection, cards, first) {
+        return cards.filter(function(card, index) {
+          showTheCommandFound(card, selection.commandFoundIn(first + index));
+          return selection.shows(first + index);
         });
-        showSelection(runs, cards);
-        document.getElementById("runsStatus").textContent = runs.problems().concat(showRooms(rooms, saved, savedSnapshots)).join("\n");
+      }
+
+      function showCards(kind, cards, hasTitle) {
+        var list = document.getElementById(kind);
+        list.replaceChildren.apply(list, cards);
+        document.getElementById(kind + "Title").hidden = !hasTitle || cards.length === 0;
+      }
+
+      function showSelection(selection, rooms, runs) {
+        var shownRooms = cardsShown(selection, rooms, 0);
+        var shownRuns  = cardsShown(selection, runs, rooms.length);
+        var hasTitles  = rooms.length > 0;
+        showCards("rooms", shownRooms, hasTitles);
+        showCards("runs", shownRuns, hasTitles);
+        document.getElementById("noneFound").hidden = selection.text() === "" || shownRooms.length + shownRuns.length > 0;
+        document.querySelectorAll("#filters button").forEach(function(button) {
+          button.setAttribute("aria-pressed", button.dataset.filter === selection.filter());
+        });
+      }
+
+      function filterButton(filter, choose) {
+        var button = element("button");
+        var icons  = element("span", "icons");
+        var icon   = iconOf(filter);
+        icon.setAttribute("aria-hidden", "true");
+        icons.append(icon);
+        button.type           = "button";
+        button.dataset.filter = filter.name;
+        button.append(icons, filter.title);
+        button.addEventListener("click", function() { choose(filter.name); });
+        return button;
+      }
+
+      function offerTheSelection(selection, rooms, runs) {
+        var search  = document.getElementById("search");
+        var filters = document.getElementById("filters");
+        var choose  = function(filter) {
+          selection.choose(filter);
+          search.value = selection.text();
+          showSelection(selection, rooms, runs);
+        };
+        filters.replaceChildren.apply(filters, selection.filters().map(function(filter) { return filterButton(filter, choose); }));
+        search.addEventListener("input", function() {
+          selection.search(search.value);
+          showSelection(selection, rooms, runs);
+        });
+        document.getElementById("selection").hidden = rooms.length + runs.length === 0;
+      }
+
+      function filesOf(fetched) {
+        return fetched.map(function(read) { return read.file; });
+      }
+
+      function textsOf(fetched) {
+        return fetched.map(function(read) { return read.text; });
+      }
+
+      function showDemos(fetchedRuns, saved, fetchedRooms, savedSnapshots) {
+        var runs      = new Module.LauncherRuns(filesOf(fetchedRuns), textsOf(fetchedRuns));
+        var rooms     = new Module.LauncherRooms(filesOf(fetchedRooms), textsOf(fetchedRooms), savedSnapshots);
+        var selection = new Module.LobbySelection(rooms, runs);
+        var roomCards = rooms.rooms().map(function(room) { return roomCard(room, saved); });
+        var runCards  = runs.runs().map(function(run) { return runCard(run, saved); });
+        offerTheSelection(selection, roomCards, runCards);
+        showSelection(selection, roomCards, runCards);
+        document.getElementById("runsStatus").textContent = runs.problems().concat(rooms.problems()).join("\n");
       }
 
       function creditItem(credit) {
@@ -328,7 +398,7 @@
           showCredits(Module.credits());
           HelpPanel(document.getElementById("lobbyUsingInterim"), function() {}).showUsingInterim();
           HelpPanel(document.getElementById("about"), function() {}).showAbout();
-          fetchedRuns.then(function(runs) { showRuns(runs.fetched, runs.saved, runs.rooms, runs.savedSnapshots); }).catch(showThatTheRunsCannotBeListed);
+          fetchedRuns.then(function(runs) { showDemos(runs.fetched, runs.saved, runs.rooms, runs.savedSnapshots); }).catch(showThatTheRunsCannotBeListed);
         }
       };
     </script>

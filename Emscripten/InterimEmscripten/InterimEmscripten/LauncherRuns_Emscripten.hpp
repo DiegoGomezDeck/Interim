@@ -3,20 +3,21 @@
 
 #include "FetchedRunFolder.hpp"
 #include "RunCatalogue.hpp"
-#include "RunSelection.hpp"
+#include "room/LobbyEntry.hpp"
 
 #include <emscripten/val.h>
 
-#include <string>
+#include <vector>
 
 
 class LauncherRuns_Emscripten {
 private:
   const FetchedRunFolder _folder;
   const RunCatalogue     _catalogue;
-  RunSelection           _selection;
 
   static FetchedRunFolder folderOf(const emscripten::val& files, const emscripten::val& texts);
+
+  std::vector<Run> runsOffTheUDPCable() const;
 
 public:
   LauncherRuns_Emscripten(const emscripten::val& files, const emscripten::val& texts);
@@ -27,13 +28,7 @@ public:
 
   emscripten::val runs() const;
 
-  emscripten::val shown() const;
-
-  bool canToggle() const;
-
-  std::string toggleTitle() const;
-
-  void toggle();
+  std::vector<LobbyEntry> entries() const;
 
   emscripten::val problems() const;
 

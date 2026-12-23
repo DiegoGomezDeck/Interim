@@ -12,30 +12,14 @@ RunSelection::RunSelection(const RunCatalogue* catalogue) :
   _all(),
   _showsAll(false)
 {
-  select(true);
+  select();
 }
 
-RunSelection::RunSelection(const RunCatalogue* catalogue, bool keepsTheUDPCable) :
-  _catalogue(catalogue),
-  _featured(),
-  _all(),
-  _showsAll(false)
-{
-  select(keepsTheUDPCable);
-}
-
-RunSelection RunSelection::withoutTheUDPCable(const RunCatalogue* catalogue) {
-  return RunSelection(catalogue, false);
-}
-
-void RunSelection::select(bool keepsTheUDPCable) {
+void RunSelection::select() {
   for (int index = 0; index < _catalogue->size(); index++) {
-    const Run& run = _catalogue->run(index);
-    if (keepsTheUDPCable || !run.isOnUDPCable()) {
-      _all.push_back(index);
-      if (run.featured()) {
-        _featured.push_back(index);
-      }
+    _all.push_back(index);
+    if (_catalogue->run(index).featured()) {
+      _featured.push_back(index);
     }
   }
   _showsAll = !canToggle();

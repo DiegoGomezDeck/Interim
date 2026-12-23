@@ -50,9 +50,21 @@ val LauncherRooms_Emscripten::roomOf(int index) const {
   shown.set("description", room.description());
   shown.set("details",     details);
   shown.set("screenshot",  room.screenshot());
-  shown.set("icons",       LobbyIconObjects_Emscripten::of(LobbyIcons::of(room, room.snapshotsIn(SavedResourceFiles::RESTRICTED, &_saved))));
+  shown.set("icons",       LobbyIconObjects_Emscripten::of(LobbyIcons::of(room, readyIn(room))));
   BackgroundObject_Emscripten::addTo(&shown, room.background());
   return shown;
+}
+
+std::vector<NamedSnapshot> LauncherRooms_Emscripten::readyIn(const Room& room) const {
+  return room.snapshotsIn(SavedResourceFiles::RESTRICTED, &_saved);
+}
+
+std::vector<LobbyEntry> LauncherRooms_Emscripten::entries() const {
+  std::vector<LobbyEntry> entries;
+  for (int index = 0; index < _rooms.size(); index++) {
+    entries.push_back(LobbyEntry(_rooms.room(index), readyIn(_rooms.room(index))));
+  }
+  return entries;
 }
 
 val LauncherRooms_Emscripten::problems() const {

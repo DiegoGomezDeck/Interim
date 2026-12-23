@@ -5,6 +5,7 @@
 #include "LaneWorker_Emscripten.hpp"
 #include "LauncherRooms_Emscripten.hpp"
 #include "LauncherRuns_Emscripten.hpp"
+#include "LobbySelection_Emscripten.hpp"
 #include "MarkedTextElement_Emscripten.hpp"
 #include "MonospaceConsoleText.hpp"
 #include "NamedSnapshot.hpp"
@@ -422,15 +423,20 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::class_<LauncherRuns_Emscripten>("LauncherRuns")
     .constructor<const val&, const val&>()
     .function("runs", &LauncherRuns_Emscripten::runs)
-    .function("shown", &LauncherRuns_Emscripten::shown)
-    .function("canToggle", &LauncherRuns_Emscripten::canToggle)
-    .function("toggleTitle", &LauncherRuns_Emscripten::toggleTitle)
-    .function("toggle", &LauncherRuns_Emscripten::toggle)
     .function("problems", &LauncherRuns_Emscripten::problems);
   emscripten::class_<LauncherRooms_Emscripten>("LauncherRooms")
     .constructor<const val&, const val&, const val&>()
     .function("rooms", &LauncherRooms_Emscripten::rooms)
     .function("problems", &LauncherRooms_Emscripten::problems);
+  emscripten::class_<LobbySelection_Emscripten>("LobbySelection")
+    .constructor<const LauncherRooms_Emscripten&, const LauncherRuns_Emscripten&>()
+    .function("filters", &LobbySelection_Emscripten::filters)
+    .function("filter", &LobbySelection_Emscripten::filter)
+    .function("choose", &LobbySelection_Emscripten::choose)
+    .function("text", &LobbySelection_Emscripten::text)
+    .function("search", &LobbySelection_Emscripten::search)
+    .function("shows", &LobbySelection_Emscripten::shows)
+    .function("commandFoundIn", &LobbySelection_Emscripten::commandFoundIn);
 }
 
 static void logBanner(const std::string& banner) {

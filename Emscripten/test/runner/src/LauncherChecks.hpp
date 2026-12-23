@@ -39,7 +39,10 @@ private:
   static const std::vector<double>      DEVICE_PIXEL_RATIOS;
   static const std::string              LAUNCHER_CARDS;
   static const std::string              EXPECTED_LAUNCHER_CARDS;
-  static const std::string              RUNS_TOGGLE;
+  static const std::string              FILTERS;
+  static const std::string              FOUND;
+  static const std::string              SEARCH;
+  static const std::string              ALL;
   static const std::string              LAUNCHER_ROOM_CARDS;
   static const std::string              LAUNCHER_SECTION_TITLES;
   static const std::string              SHOWN_LINES_OF_THE_FIRST_CARD;
@@ -87,7 +90,11 @@ private:
 
   void testLauncherClampsTheTitleAndDescriptionOfACardToTwoLines(Report& report) const;
 
-  void testLauncherShowsTheFeaturedRunsThenAll(Report& report) const;
+  void testLauncherStartsOnTheHighlightsAndFiltersByIcon(Report& report) const;
+
+  void testLauncherFindsATextInTheCommandsToo(Report& report) const;
+
+  void testLauncherKeepsItsFiltersInThePhone(Report& report) const;
 
   void testLauncherShowsTheBackgroundColorOfARunOnItsCard(Report& report) const;
 
@@ -159,7 +166,9 @@ private:
 
   JSON servedIcon(Page& page, const std::string& url) const;
 
-  void showAllRuns(const Page& page, size_t count) const;
+  static void showAll(const Page& page);
+
+  std::unique_ptr<Page> openLauncherWithAMailRoomAndTwoRuns(const Device& device = Device::window(1280, 720)) const;
 
   std::unique_ptr<Page> openLauncherWithARun(const Device& device = Device::window(1280, 720)) const;
 
@@ -167,7 +176,7 @@ private:
 
   static JSON launcherNames(const Page& page);
 
-  static JSON namesAndToggle(const Page& page);
+  static JSON namesAndFilters(const Page& page);
 
   static std::vector<CommittedFiles::File> webRunsOf(const std::vector<CommittedFiles::File>& runs);
 
