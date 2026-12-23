@@ -39,6 +39,7 @@ static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
 static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 static NSString* const SNAPSHOT_FOLDER        = @"Snapshots";
 static NSString* const USING_INTERIM          = @"Using Interim";
+static NSString* const THE_ALTO               = @"The Xerox Alto";
 
 @interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate, HostAddressAlertListener, RoomScreensViewDelegate, HelpViewDelegate, StartChoiceDelegate, SaveSnapshotAlertListener>
 @end
@@ -107,6 +108,10 @@ static NSString* const USING_INTERIM          = @"Using Interim";
 
 - (void)runListDidAskForHelp:(RunListViewController*)runList {
   [self showPage:HelpPage(_helpFolder.get()).usingInterim() title:USING_INTERIM over:runList];
+}
+
+- (void)runListDidAskForAbout:(RunListViewController*)runList {
+  [self showPage:HelpPage(_helpFolder.get()).about() title:THE_ALTO over:runList];
 }
 
 - (void)showPage:(const std::string&)page title:(NSString*)title over:(RunListViewController*)runList {
@@ -187,6 +192,10 @@ static NSString* const USING_INTERIM          = @"Using Interim";
       [self openTheDemoAt:index];
     }
   }
+}
+
+- (void)helpView:(HelpView*)helpView didAskToBrowse:(NSURL*)site {
+  [UIApplication.sharedApplication openURL:site options:@{} completionHandler:nil];
 }
 
 - (void)openTheDemoAt:(int)index {

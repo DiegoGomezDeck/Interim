@@ -61,7 +61,8 @@ one, the fingers, the mouse, the keyset and how to keep the work. Help in the ba
 (`HelpPageViewController`). Its link to the keyboard demo opens the run `keytest`, after asking when a room is open. Help is the text of
 `resources/help/` of the room or the run, the one the web shows: `HelpPage` (`cpp/InterimHost/help`) makes it a page and
 `HelpView` shows it in a `WKWebView` with the web's `interim.css`. "Bundle runs" copies both into the bundle's `help`. A
-button of a step focuses the Alto of the step, types the command on it and gives the hardware keyboard back to it.
+button of a step focuses the Alto of the step, types the command on it and gives the hardware keyboard back to it. A site a text
+links to opens in the browser, and the room stays in the app.
 
 ## Printer
 
@@ -301,7 +302,8 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
   (`cpp/InterimPlatform`) of the room, and starts `Interim_iOS` with the `RoomStart` (Strategy) chosen, `StartFromScratch` or `StartFromSnapshot`; the controller, the `PointerMouse` and the `RoomScreensView`
   share the `Interim_iOS` whose input, pointer and `RoomStage` they use (Counted Pointer), so it goes with the last of them. The list shows the rooms of a `RoomCatalogue`
   (`cpp/InterimHost`) first, and Credits in its bar pushes `CreditsViewController`, the `Credits` of `cpp/InterimHost`: each
-  opens its site in the browser. `Interim_iOS` takes the chosen room, or the chosen run as a `Room` of one
+  opens its site in the browser. Above the rooms, A museum you can use opens `resources/help/about.html`, what the Alto was and what was made
+  with it, on a `HelpPageViewController`. `Interim_iOS` takes the chosen room, or the chosen run as a `Room` of one
   (`cpp/InterimShared`), keeps its `RoomStage` and the room's `InfoView` for the right panel and, through the `RoomRunner_iOS` (Strategy) it chooses for the room, `HostTurns_iOS` at each
   step of the `CADisplayLink` in `SceneDelegate` or `LaneThreads_iOS` on a thread for each lane (Rooms), steps one `InterimMachine_iOS` for
   each machine of the room: the `InterimSessionHost` that runs the `RunSession` (`cpp/InterimPlatform`) of the machine's

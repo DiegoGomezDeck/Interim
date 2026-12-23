@@ -16,6 +16,8 @@ class RunCatalogue;
 
 - (void)runListDidAskForHelp:(RunListViewController*)runList;
 
+- (void)runListDidAskForAbout:(RunListViewController*)runList;
+
 @end
 
 @interface RunListViewController : UITableViewController

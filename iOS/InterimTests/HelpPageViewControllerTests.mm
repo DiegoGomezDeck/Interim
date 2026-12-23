@@ -1,5 +1,5 @@
-#import "HelpView.h"
 #import "HelpPageViewController.h"
+#import "HelpView.h"
 
 #import <XCTest/XCTest.h>
 

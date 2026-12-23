@@ -126,6 +126,14 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   [navigation popViewControllerAnimated:NO];
 }
 
+- (void)testShowsTheTextOnTheAltoOverTheLobby {
+  UINavigationController* navigation = (UINavigationController*) [self shownController];
+  [(id<RunListDelegate>) _scene.delegate runListDidAskForAbout:(RunListViewController*) navigation.topViewController];
+  XCTAssertTrue([navigation.topViewController isKindOfClass:HelpPageViewController.class]);
+  XCTAssertEqualObjects(navigation.topViewController.title, @"The Xerox Alto");
+  [navigation popViewControllerAnimated:NO];
+}
+
 - (BOOL)hasThePackOfKeyTest {
   NSString* restricted = [NSString stringWithUTF8String:InterimBundle::restrictedFolder().c_str()];
   return [NSFileManager.defaultManager fileExistsAtPath:[restricted stringByAppendingPathComponent:@"disks/diablo/good/alto-boots.dsk44"]];

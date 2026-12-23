@@ -28,10 +28,14 @@ static NSString* const ROOMS_HELP             = @"Spaces with several Altos conn
 static NSString* const RUNS_HELP              = @"One Alto";
 static NSString* const CREDITS                = @"Credits";
 static NSString* const HELP                   = @"Help";
+static NSString* const ABOUT                  = @"A museum you can use";
+static NSString* const ABOUT_HELP             = @"What the Xerox Alto was, who made it and what grew up on it";
+static NSString* const ABOUT_ICON             = @"chevron.forward";
 static NSString* const TITLE_ICON             = @"TitleIcon";
 static NSString* const NO_SCREENSHOT          = @"No screenshot";
 static NSString* const OK                     = @"OK";
 static NSString* const LINE                   = @"\n";
+static const CGFloat   ABOUT_PADDING          = 12;
 static const CGSize    THUMBNAIL_SIZE         = {160, 120};
 static const CGSize    COMPACT_THUMBNAIL_SIZE = {96, 72};
 
@@ -80,6 +84,49 @@ static NSString* textOf(const std::string& text) {
     [[UIBarButtonItem alloc] initWithTitle:CREDITS style:UIBarButtonItemStylePlain target:self action:@selector(showCredits)],
     [[UIBarButtonItem alloc] initWithTitle:HELP style:UIBarButtonItemStylePlain target:self action:@selector(askForHelp)]
   ];
+  self.tableView.tableHeaderView = [self headerWith:[self aboutButton]];
+}
+
+- (UIButton*)aboutButton {
+  UIButtonConfiguration* configuration = [UIButtonConfiguration grayButtonConfiguration];
+  configuration.title                      = ABOUT;
+  configuration.subtitle                   = ABOUT_HELP;
+  configuration.titleAlignment             = UIButtonConfigurationTitleAlignmentLeading;
+  configuration.image                      = [UIImage systemImageNamed:ABOUT_ICON];
+  configuration.imagePlacement             = NSDirectionalRectEdgeTrailing;
+  configuration.imagePadding               = ABOUT_PADDING;
+  configuration.background.backgroundColor = UIColor.secondarySystemGroupedBackgroundColor;
+  UIButton* button = [UIButton buttonWithConfiguration:configuration primaryAction:nil];
+  [button addTarget:self action:@selector(askForAbout) forControlEvents:UIControlEventTouchUpInside];
+  return button;
+}
+
+- (UIView*)headerWith:(UIButton*)button {
+  UIView* header = [[UIView alloc] init];
+  button.translatesAutoresizingMaskIntoConstraints = NO;
+  [header addSubview:button];
+  [NSLayoutConstraint activateConstraints:@[
+    [button.leadingAnchor constraintEqualToAnchor:header.layoutMarginsGuide.leadingAnchor],
+    [button.trailingAnchor constraintEqualToAnchor:header.layoutMarginsGuide.trailingAnchor],
+    [button.topAnchor constraintEqualToAnchor:header.topAnchor constant:ABOUT_PADDING],
+    [button.bottomAnchor constraintEqualToAnchor:header.bottomAnchor constant:-ABOUT_PADDING]
+  ]];
+  return header;
+}
+
+- (void)viewDidLayoutSubviews {
+  [super viewDidLayoutSubviews];
+  UIView*       header = self.tableView.tableHeaderView;
+  const CGFloat width  = self.tableView.bounds.size.width;
+  const CGFloat height = [header systemLayoutSizeFittingSize:CGSizeMake(width, 0) withHorizontalFittingPriority:UILayoutPriorityRequired verticalFittingPriority:UILayoutPriorityFittingSizeLevel].height;
+  if (header.frame.size.height != height) {
+    header.frame                   = CGRectMake(0, 0, width, height);
+    self.tableView.tableHeaderView = header;
+  }
+}
+
+- (void)askForAbout {
+  [_delegate runListDidAskForAbout:self];
 }
 
 - (void)askForHelp {

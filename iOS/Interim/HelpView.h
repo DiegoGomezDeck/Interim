@@ -11,6 +11,8 @@
 
 - (void)helpView:(HelpView*)helpView didAskToOpen:(NSString*)demo;
 
+- (void)helpView:(HelpView*)helpView didAskToBrowse:(NSURL*)site;
+
 @end
 
 @interface HelpView : UIView
@@ -27,5 +29,7 @@
 - (void)takeMessage:(id)message;
 
 - (void)takeDemo:(NSString*)demo;
+
+- (void)takeSite:(NSString*)site;
 
 @end

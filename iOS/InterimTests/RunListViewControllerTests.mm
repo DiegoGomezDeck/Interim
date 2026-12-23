@@ -35,6 +35,7 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
 @property(nonatomic, readonly) NSMutableArray<NSNumber*>* chosen;
 @property(nonatomic, readonly) NSMutableArray<NSNumber*>* chosenRooms;
 @property(nonatomic, readonly) int                        helpRequests;
+@property(nonatomic, readonly) int                        aboutRequests;
 
 @end
 
@@ -59,6 +60,10 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
 
 - (void)runListDidAskForHelp:(RunListViewController*)runList {
   _helpRequests++;
+}
+
+- (void)runListDidAskForAbout:(RunListViewController*)runList {
+  _aboutRequests++;
 }
 
 @end
@@ -184,6 +189,25 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
   XCTAssertEqualObjects(help.title, @"Help");
   [UIApplication.sharedApplication sendAction:help.action to:help.target from:nil forEvent:nil];
   XCTAssertEqual(_delegate.helpRequests, 1);
+}
+
+- (UIButton*)aboutButton {
+  return (UIButton*) _controller.tableView.tableHeaderView.subviews.firstObject;
+}
+
+- (void)testAsksForTheTextOnTheAltoFromTheTopOfTheList {
+  XCTAssertEqualObjects([self aboutButton].configuration.title, @"A museum you can use");
+  [[self aboutButton] sendActionsForControlEvents:UIControlEventTouchUpInside];
+  XCTAssertEqual(_delegate.aboutRequests, 1);
+}
+
+- (void)testGivesTheTopOfTheListTheHeightOfItsTextsAtTheWidthOfThePage {
+  UIWindow*    window = [self windowShowingTheList];
+  UIView*      header = _controller.tableView.tableHeaderView;
+  const CGSize wanted = [header systemLayoutSizeFittingSize:CGSizeMake(_controller.tableView.bounds.size.width, 0) withHorizontalFittingPriority:UILayoutPriorityRequired verticalFittingPriority:UILayoutPriorityFittingSizeLevel];
+  XCTAssertGreaterThan(header.frame.size.height, 44);
+  XCTAssertEqualWithAccuracy(header.frame.size.height, wanted.height, 0.5);
+  window.hidden = YES;
 }
 
 - (void)testShowsTheCreditsFromItsBar {

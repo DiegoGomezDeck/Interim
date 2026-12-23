@@ -95,7 +95,7 @@ bundleHelp() {
       mkdir -p "${bundle}/help/$(basename "${kind}")"
       cp "${kind}"*.html "${bundle}/help/$(basename "${kind}")/"
    done
-   cp "${help}/using-interim.html" "${style}" "${bundle}/help/"
+   cp "${help}"/*.html "${style}" "${bundle}/help/"
 }
 
 rm -rf "${bundle}/help" "${bundle}/runs" "${bundle}/rooms" "${bundle}/restricted" "${bundle}/backgrounds"

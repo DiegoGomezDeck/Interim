@@ -1,15 +1,21 @@
 #import "HelpView.h"
+#import "RunFolderFake.hpp"
 
 #import <XCTest/XCTest.h>
 
+#include "help/HelpPage.hpp"
+
 static NSString* const      PRESS_THE_BUTTON = @"document.querySelector('button.type').click()";
-static const NSTimeInterval ANSWER_SECONDS  = 10;
+static NSString* const      FOLLOW_THE_LINK  = @"document.querySelector('a').click()";
+static NSString* const      ALTO_ARTICLE     = @"https://en.wikipedia.org/wiki/Xerox_Alto";
+static const NSTimeInterval ANSWER_SECONDS   = 10;
 
 @interface HelpTypingRecorder : NSObject <HelpViewDelegate>
 
 @property(nonatomic, readonly) NSString*     text;
 @property(nonatomic, readonly) NSInteger     machine;
 @property(nonatomic, readonly) NSString*     demo;
+@property(nonatomic, readonly) NSURL*        site;
 @property(nonatomic) XCTestExpectation*      asked;
 
 @end
@@ -24,6 +30,11 @@ static const NSTimeInterval ANSWER_SECONDS  = 10;
 
 - (void)helpView:(HelpView*)helpView didAskToOpen:(NSString*)demo {
   _demo = demo;
+}
+
+- (void)helpView:(HelpView*)helpView didAskToBrowse:(NSURL*)site {
+  _site = site;
+  [self.asked fulfill];
 }
 
 @end
@@ -64,6 +75,21 @@ static const NSTimeInterval ANSWER_SECONDS  = 10;
 - (void)testAsksToOpenTheDemoTheLinkOfThePageSays {
   [_view takeDemo:@"runs/keytest.json"];
   XCTAssertEqualObjects(_recorder.demo, @"runs/keytest.json");
+}
+
+- (void)testAsksToBrowseTheSiteOfALinkAndKeepsItsPage {
+  RunFolderFake help;
+  help.add("about.html", "<a href=\"https://en.wikipedia.org/wiki/Xerox_Alto\" target=\"_blank\" rel=\"noopener\">Xerox Alto</a>");
+  HelpView* view = [[HelpView alloc] initWithPage:HelpPage(&help).about() folder:"/"];
+  view.delegate  = _recorder;
+  XCTNSPredicateExpectation* loaded = [[XCTNSPredicateExpectation alloc] initWithPredicate:[NSPredicate predicateWithFormat:@"loading == NO"] object:view.webView];
+  [self waitForExpectations:@[loaded] timeout:ANSWER_SECONDS];
+  NSURL* page     = view.webView.URL;
+  _recorder.asked = [self expectationWithDescription:@"asked to browse"];
+  [view.webView evaluateJavaScript:FOLLOW_THE_LINK completionHandler:nil];
+  [self waitForExpectations:@[_recorder.asked] timeout:ANSWER_SECONDS];
+  XCTAssertEqualObjects(_recorder.site.absoluteString, ALTO_ARTICLE);
+  XCTAssertEqualObjects(view.webView.URL, page);
 }
 
 - (void)testLetsGoOfItsPageWithTheRoom {
