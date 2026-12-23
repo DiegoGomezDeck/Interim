@@ -19,6 +19,8 @@ public class RunJSON {
    private static final String DOVER                = "dover";
    private static final String UTILITY_PORT         = "utilityPort";
    private static final String LOUDSPEAKER          = "loudspeaker";
+   private static final String SMALLTALK            = "smalltalk";
+   private static final String GAMES                = "games";
    private static final String TRIDENT              = "trident";
    private static final int    TRIDENT_DRIVES       = 8;
 
@@ -132,6 +134,7 @@ public class RunJSON {
             RunJSON.choice(owner, run, "ethernet", RunJSON.NO_CABLE, RunJSON.UDP_CABLE, RunJSON.NO_CABLE),
             RunJSON.pack(owner, run, "drive0", "the pack of drive 0"), RunJSON.pack(owner, run, "drive1", "the pack of drive 1"),
             RunJSON.flag(owner, run, "featured"), RunJSON.printsOnDover(owner, run), RunJSON.hasLoudspeaker(owner, run),
+            RunJSON.flag(owner, run, "playsAudioDAC"), RunJSON.choice(owner, run, "topic", RunJSON.SMALLTALK, RunJSON.GAMES, RunJSON.NONE),
             RunCommandsJSON.read(owner, run), RunJSON.tridents(owner, run), BackgroundJSON.read(owner, run));
    }
 
