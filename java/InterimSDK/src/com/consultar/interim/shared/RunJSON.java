@@ -17,6 +17,8 @@ public class RunJSON {
    private static final int    DEFAULT_HOST_ADDRESS = 042;
    private static final String PRINTER              = "printer";
    private static final String DOVER                = "dover";
+   private static final String UTILITY_PORT         = "utilityPort";
+   private static final String LOUDSPEAKER          = "loudspeaker";
    private static final String TRIDENT              = "trident";
    private static final int    TRIDENT_DRIVES       = 8;
 
@@ -64,12 +66,19 @@ public class RunJSON {
    }
 
    private static boolean printsOnDover(final String owner, final FlatJSONObject run) {
-      if (!run.has(RunJSON.PRINTER) || run.isNull(RunJSON.PRINTER)) {
+      return RunJSON.isFitted(owner, run, RunJSON.PRINTER, RunJSON.DOVER);
+   }
+
+   private static boolean hasLoudspeaker(final String owner, final FlatJSONObject run) {
+      return RunJSON.isFitted(owner, run, RunJSON.UTILITY_PORT, RunJSON.LOUDSPEAKER);
+   }
+
+   private static boolean isFitted(final String owner, final FlatJSONObject run, final String key, final String device) {
+      if (!run.has(key) || run.isNull(key)) {
          return false;
       }
-      if (!Objects.equals(run.said(RunJSON.PRINTER), RunJSON.quoted(RunJSON.DOVER))) {
-         throw new IllegalArgumentException(
-               owner + " says " + RunJSON.PRINTER + " " + run.said(RunJSON.PRINTER) + ": it is " + RunJSON.quoted(RunJSON.DOVER) + " or null");
+      if (!Objects.equals(run.said(key), RunJSON.quoted(device))) {
+         throw new IllegalArgumentException(owner + " says " + key + " " + run.said(key) + ": it is " + RunJSON.quoted(device) + " or null");
       }
       return true;
    }
@@ -122,8 +131,8 @@ public class RunJSON {
             RunJSON.choice(owner, run, "controlRAM", RunJSON.ONE_K, RunJSON.THREE_K, RunJSON.ONE_K), RunJSON.hostAddress(owner, run),
             RunJSON.choice(owner, run, "ethernet", RunJSON.NO_CABLE, RunJSON.UDP_CABLE, RunJSON.NO_CABLE),
             RunJSON.pack(owner, run, "drive0", "the pack of drive 0"), RunJSON.pack(owner, run, "drive1", "the pack of drive 1"),
-            RunJSON.flag(owner, run, "featured"), RunJSON.printsOnDover(owner, run), RunCommandsJSON.read(owner, run), RunJSON.tridents(owner, run),
-            BackgroundJSON.read(owner, run));
+            RunJSON.flag(owner, run, "featured"), RunJSON.printsOnDover(owner, run), RunJSON.hasLoudspeaker(owner, run),
+            RunCommandsJSON.read(owner, run), RunJSON.tridents(owner, run), BackgroundJSON.read(owner, run));
    }
 
    public void dispose() {

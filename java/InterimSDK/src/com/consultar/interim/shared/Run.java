@@ -21,48 +21,52 @@ public class Run {
    private final String                _drive1;
    private final boolean               _featured;
    private final boolean               _printsOnDover;
+   private final boolean               _hasLoudspeaker;
    private final ArrayList<RunCommand> _commands;
    private final ArrayList<String>     _tridents;
    private final Background            _background;
 
    public Run(final String file, final String name, final String description, final String help, final String screenshot, final String systemName,
               final String controlRAM, int hostAddress, final String ethernet, final String drive0, final String drive1, boolean featured,
-              boolean printsOnDover, final List<RunCommand> commands, final List<String> tridents, final Background background) {
-      _file          = file;
-      _name          = name;
-      _description   = description;
-      _help          = help;
-      _screenshot    = screenshot;
-      _systemName    = systemName;
-      _controlRAM    = controlRAM;
-      _hostAddress   = hostAddress;
-      _ethernet      = ethernet;
-      _drive0        = drive0;
-      _drive1        = drive1;
-      _featured      = featured;
-      _printsOnDover = printsOnDover;
-      _commands      = new ArrayList<>(commands);
-      _tridents      = new ArrayList<>(tridents);
-      _background    = background;
+              boolean printsOnDover, boolean hasLoudspeaker, final List<RunCommand> commands, final List<String> tridents,
+              final Background background) {
+      _file           = file;
+      _name           = name;
+      _description    = description;
+      _help           = help;
+      _screenshot     = screenshot;
+      _systemName     = systemName;
+      _controlRAM     = controlRAM;
+      _hostAddress    = hostAddress;
+      _ethernet       = ethernet;
+      _drive0         = drive0;
+      _drive1         = drive1;
+      _featured       = featured;
+      _printsOnDover  = printsOnDover;
+      _hasLoudspeaker = hasLoudspeaker;
+      _commands       = new ArrayList<>(commands);
+      _tridents       = new ArrayList<>(tridents);
+      _background     = background;
    }
 
    public Run(final Run other) {
-      _file          = other._file;
-      _name          = other._name;
-      _description   = other._description;
-      _help          = other._help;
-      _screenshot    = other._screenshot;
-      _systemName    = other._systemName;
-      _controlRAM    = other._controlRAM;
-      _hostAddress   = other._hostAddress;
-      _ethernet      = other._ethernet;
-      _drive0        = other._drive0;
-      _drive1        = other._drive1;
-      _featured      = other._featured;
-      _printsOnDover = other._printsOnDover;
-      _commands      = new ArrayList<>(other._commands);
-      _tridents      = new ArrayList<>(other._tridents);
-      _background    = other._background;
+      _file           = other._file;
+      _name           = other._name;
+      _description    = other._description;
+      _help           = other._help;
+      _screenshot     = other._screenshot;
+      _systemName     = other._systemName;
+      _controlRAM     = other._controlRAM;
+      _hostAddress    = other._hostAddress;
+      _ethernet       = other._ethernet;
+      _drive0         = other._drive0;
+      _drive1         = other._drive1;
+      _featured       = other._featured;
+      _printsOnDover  = other._printsOnDover;
+      _hasLoudspeaker = other._hasLoudspeaker;
+      _commands       = new ArrayList<>(other._commands);
+      _tridents       = new ArrayList<>(other._tridents);
+      _background     = other._background;
    }
 
    public final String file() {
@@ -108,12 +112,12 @@ public class Run {
 
    public final Run onHostAddress(int hostAddress) {
       return new Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured,
-            _printsOnDover, _commands, _tridents, _background);
+            _printsOnDover, _hasLoudspeaker, _commands, _tridents, _background);
    }
 
    public final Run onBackground(final Background background) {
       return new Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, _drive0, _drive1, _featured,
-            _printsOnDover, _commands, _tridents, background);
+            _printsOnDover, _hasLoudspeaker, _commands, _tridents, background);
    }
 
    public final String ethernet() {
@@ -142,7 +146,7 @@ public class Run {
 
    public final Run withPacks(final String drive0, final String drive1) {
       return new Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, drive0, drive1, _featured,
-            _printsOnDover, _commands, _tridents, _background);
+            _printsOnDover, _hasLoudspeaker, _commands, _tridents, _background);
    }
 
    public final boolean featured() {
@@ -151,6 +155,10 @@ public class Run {
 
    public final boolean printsOnDover() {
       return _printsOnDover;
+   }
+
+   public final boolean hasLoudspeaker() {
+      return _hasLoudspeaker;
    }
 
    public final List<RunCommand> commands() {
