@@ -79,8 +79,15 @@
       .altoCard .speed::before { content: "\200b"; }
       .altoCard .speed.slow { color: var(--danger); }
       .altoCard .close { position: absolute; top: 4px; right: 4px; justify-content: center; width: 28px; min-height: 28px; padding: 0; border: 0; background: none; }
-      .altoCard .type { display: flex; flex-wrap: wrap; gap: 2px 8px; width: 100%; min-height: 0; margin-bottom: 4px; padding: 5px 10px; text-align: start; }
-      .altoCard .type code { padding: 0; border: 0; background: none; color: var(--muted); }
+      .altoCard .commands { display: flex; gap: 6px; margin-top: 10px; }
+      .altoCard .commands[hidden] { display: none; }
+      .altoCard .choice { position: relative; flex: 1; min-width: 0; padding: 4px 28px 4px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-high); }
+      .altoCard .choice:hover, .altoCard .choice:focus-within { border-color: var(--accent); }
+      .altoCard .choice::after { content: "\25BE"; position: absolute; top: 50%; right: 10px; color: var(--muted); transform: translateY(-50%); }
+      .altoCard .choice .label, .altoCard .choice code { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .altoCard .choice code { padding: 0; border: 0; background: none; color: var(--muted); }
+      .altoCard .choice select { position: absolute; z-index: 1; inset: 0; width: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+      .altoCard .type { flex: none; justify-content: center; width: 44px; padding: 0; font-size: 16px; }
       .altoCard .activity { font-size: 12px; font-variant-numeric: tabular-nums; }
       .altoCard .activity h3 { display: flex; justify-content: space-between; }
       .altoCard .state { color: var(--text); text-transform: none; }
@@ -211,6 +218,7 @@
     <script src="alto-activity.js"></script>
     <script src="alto-drives.js"></script>
     <script src="alto-printer.js"></script>
+    <script src="alto-commands.js"></script>
     <script src="alto-card.js"></script>
     <script src="help-panel.js"></script>
     <script src="printed-sheets.js"></script>

@@ -41,6 +41,7 @@ private:
   static const std::string OPEN_CARDS;
   static const std::string WIDTHS_WHILE_THE_FOCUS_GOES_TO;
   static const std::string COMMAND_TOPS_AS_THE_SPEED_SHOWS;
+  static const std::string COMMAND_CHOSEN_IN_THE_CARD;
   static const std::string RECORD_INPUT_TO_THE_WORKERS;
   static const int         JUST_ABOVE_THE_ALTO_HEIGHT = 870;
   static const int         NOT_FOCUSED                = -1;
@@ -96,6 +97,8 @@ private:
   void testRoomPageOpensTheCardOfAnAltoByItsTitle(Report& report) const;
 
   void testRoomPageTypesTheCommandOfACardOnItsAltoOnly(Report& report) const;
+
+  void testRoomPageTypesTheCommandChosenInTheListOfACard(Report& report) const;
 
   void testRoomPageShowsOneAltoAlone(Report& report) const;
 

@@ -2,7 +2,7 @@ function AltoCard(machine, label, run, controls) {
   var element  = document.createElement("section");
   var speed    = part("span", "speed", "");
   var activity = AltoActivity(run.tridents);
-  var buttons  = run.commands.map(buttonOf);
+  var commands = AltoCommands(run.commands, function(typed) { controls.type(machine, typed); });
   var drives   = AltoDrives(run, ask, function(unit, file) { controls.changePack(machine, unit, file); });
   var fileName = run.file.split("/").pop().replace(/\.json$/, "");
   var printer  = AltoPrinter(run, fileName, ask);
@@ -26,18 +26,6 @@ function AltoCard(machine, label, run, controls) {
     button.type = "button";
     button.setAttribute("aria-label", "Close");
     button.addEventListener("click", controls.close);
-    return button;
-  }
-
-  function buttonOf(command) {
-    var button      = part("button", "type", "");
-    button.type     = "button";
-    button.disabled = true;
-    button.append(part("span", "label", command.label));
-    if (command.text !== command.label) {
-      button.append(part("code", "", command.text));
-    }
-    button.addEventListener("click", function() { controls.type(machine, command.typed); });
     return button;
   }
 
@@ -76,7 +64,7 @@ function AltoCard(machine, label, run, controls) {
   }
 
   function enable(isRunning) {
-    buttons.forEach(function(button) { button.disabled = !isRunning; });
+    commands.enable(isRunning);
     shot.disabled = !isRunning;
     drives.enable(isRunning);
   }
@@ -90,11 +78,7 @@ function AltoCard(machine, label, run, controls) {
   element.className = "altoCard";
   element.hidden    = true;
   element.setAttribute("aria-label", label);
-  element.append(part("h2", "", label), closeButton(), part("p", "machine", run.system + ", " + run.controlRAM + " control RAM"), speed, marked("description", run.description), activity.element);
-  if (buttons.length > 0) {
-    element.append(part("h3", "", "Commands"));
-  }
-  element.append.apply(element, buttons);
+  element.append(part("h2", "", label), closeButton(), part("p", "machine", run.system + ", " + run.controlRAM + " control RAM"), speed, marked("description", run.description), activity.element, commands.element);
   element.append(printer.element, shot, drives.element);
   if (run.help) {
     element.append(helpFold());

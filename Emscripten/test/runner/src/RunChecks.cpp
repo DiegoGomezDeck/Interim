@@ -110,8 +110,8 @@ void RunChecks::testAppWrapsTheLongCommandsOfARun(Report& report) const {
       app.page().click("#roomPanelToggle");
     }
     const JSON kept = app.page().evaluate(LONG_COMMANDS_KEPT_INSIDE);
-    report.check("app: on the " + device.name() + " window the commands too long for a line wrap inside the help and inside their buttons in the card, with no sideways scrolling",
-                 kept["codes"].asNumber() >= 4 && kept["panel"].asBoolean() && kept["card"].asBoolean() && !kept["overflows"].asBoolean(), kept.stringify());
+    report.check("app: on the " + device.name() + " window the commands too long for a line wrap inside the help and are cut inside the list in the card, with no sideways scrolling",
+                 kept["codes"].asNumber() >= 3 && kept["panel"].asBoolean() && kept["card"].asBoolean() && !kept["overflows"].asBoolean(), kept.stringify());
     app.checkNoPageErrors(report);
   }
 }

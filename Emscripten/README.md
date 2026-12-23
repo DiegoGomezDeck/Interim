@@ -266,8 +266,8 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
   `false` when absent. Any other value is a problem: the launcher and the iOS app leave the run out and say
   `the run runs/x.json says featured "yes": it is true or false`, and `room.html` does not start it, saying the same.
 - `commands`: optional, a list of alternatives the user may type, each `{"label": "Start Smalltalk-76", "text":
-  "resume xmsmall.boot"}`, both strings and not empty; none when absent. `room.html` shows a button for each
-  in the card of the Alto, with its label and its text. The button, enabled once the Altos run, types the text and
+  "resume xmsmall.boot"}`, both strings and not empty; none when absent. `room.html` shows them in one row
+  of the card of the Alto: a list with the chosen one, its label over its text, and a ▶ button. The button, enabled once the Altos run, types the text and
   RETURN through the paste (`PastedText`) and gives the Alto the keyboard. The user presses it
   when the Alto is ready for it: the page never types by itself, nor tells whether the Alto is ready. Other values are a
   problem, which `room.html` and the iOS app say as for the other fields:
@@ -487,7 +487,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   turns with the title, and a title too short for the bars keeps the name and the speed now. The Worker of the Alto keeps its
   `SpeedBars` (`cpp/InterimHost`) and `SpeedBarsObject_Emscripten` gives them to `Module.onAltoSpeedBars` once a second; the page draws them.
 - The card of an Alto (`html/alto-card.js`), translucent, over its screen's corner, one open at a time, shows its machine, speed, red below real time, description,
-  the activity of its hardware (`html/alto-activity.js`, see "Hardware activity"), a button for each of its commands, the sheets of its Dover (`html/alto-printer.js`), its drives (`html/alto-drives.js`) and its help, the last two folded. It opens for any Alto without moving the focus. A command, enabled once every Worker has
+  the activity of its hardware (`html/alto-activity.js`, see "Hardware activity"), its commands (`html/alto-commands.js`: a list that shows the chosen one, its label over its text in monospace, and a ▶ button as high as both that types it; the chosen one stays chosen), the sheets of its Dover (`html/alto-printer.js`), its drives (`html/alto-drives.js`) and its help, the last two folded. It opens for any Alto without moving the focus. A command, enabled once every Worker has
   started, closes the card, focuses its Alto, types the command on it only, through its Worker, as a paste, and gives
   `#roomScreens` the keyboard. The keys, clicks and moves on titles and cards do not reach the Alto.
 - Drives, in the card, shows the pack of each Diablo drive. Download pack asks its Worker for the pack as the Alto has it now, with what it wrote

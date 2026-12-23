@@ -100,8 +100,8 @@ const std::string RoomChecks::OPEN_CARDS                         = R"js(() => Ar
     description: card.querySelector('.description').textContent,
     help:        help === null ? '' : help.textContent,
     helpCodes:   help === null ? [] : Array.from(help.querySelectorAll('code')).map(code => code.textContent),
-    commands:    Array.from(card.querySelectorAll('button.type .label')).map(label => label.textContent),
-    disabled:    card.querySelectorAll('button.type:disabled').length,
+    commands:    Array.from(card.querySelectorAll('.commands option')).map(option => option.textContent),
+    disabled:    card.querySelectorAll('.commands :disabled').length,
     inTheRoom:   box.left >= desk.left && box.top >= desk.top && box.right <= desk.right && box.bottom <= desk.bottom,
     translucent: /rgba\(.*, 0\.\d+\)/.test(getComputedStyle(card).backgroundColor)
   };
@@ -124,6 +124,20 @@ const std::string RoomChecks::COMMAND_TOPS_AS_THE_SPEED_SHOWS    = R"js(() => {
     return document.querySelector('#altoCard1 button.type').getBoundingClientRect().top;
   };
   return [topAt(''), topAt('15.9 Mcycles/s · 1.00× real time · 17.1 ms/frame')];
+})js";
+const std::string RoomChecks::COMMAND_CHOSEN_IN_THE_CARD         = R"js(() => {
+  const card = document.getElementById('altoCard1');
+  const box  = selector => card.querySelector(selector).getBoundingClientRect();
+  const type = box('button.type');
+  return {
+    label:       card.querySelector('.commands .label').textContent,
+    text:        card.querySelector('.commands code').textContent,
+    buttons:     card.querySelectorAll('button.type').length,
+    monospace:   /mono/.test(getComputedStyle(card.querySelector('.commands code')).fontFamily),
+    textUnder:   box('.commands code').top >= box('.commands .label').bottom - 1,
+    atTheRight:  type.left >= box('.commands .choice').right,
+    asHighAsTwo: type.top <= box('.commands .label').top && type.bottom >= box('.commands code').bottom
+  };
 })js";
 const std::string RoomChecks::RECORD_INPUT_TO_THE_WORKERS        = R"js(() => {
   window.interimInput = [];
@@ -255,6 +269,7 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageReleasesTheKeysLetGoOutOfThePage(report); });
   checks.add([this](Report& report) { testRoomPageOpensTheCardOfAnAltoByItsTitle(report); });
   checks.add([this](Report& report) { testRoomPageTypesTheCommandOfACardOnItsAltoOnly(report); });
+  checks.add([this](Report& report) { testRoomPageTypesTheCommandChosenInTheListOfACard(report); });
   checks.add([this](Report& report) { testRoomPageShowsOneAltoAlone(report); });
   checks.add([this](Report& report) { testRoomPageGoesAStopWithEachPinchOnTheTrackpad(report); });
   checks.add([this](Report& report) { testRoomPageMovesTheAltosWhenTheFocusChanges(report); });
@@ -736,7 +751,7 @@ void RoomChecks::testRoomPageOpensTheCardOfAnAltoByItsTitle(Report& report) cons
   room.page().click("#altoTitle0 .name");
   const JSON first   = openCards(room);
   const JSON focused = room.page().evaluate("() => Module.roomFocused()");
-  report.check("room: a click on the title of an Alto of the overview opens its card, translucent, whole over the room, with its name, machine, description, help and a button for each command, and focuses no Alto",
+  report.check("room: a click on the title of an Alto of the overview opens its card, translucent, whole over the room, with its name, machine, description, help and a list of its commands, and focuses no Alto",
                closed.size() == 0 && isTheOnlyCard(first, 0, given[0]["label"], given[0]) && focused == JSON(NOT_FOCUSED), JSON::object({ { "closed", closed }, { "first", first }, { "focused", focused } }).stringify());
   room.page().click("#altoCard0 .close");
   room.clickTheMiddleOf(room.screenBoxes()[0]);
@@ -772,6 +787,33 @@ void RoomChecks::testRoomPageTypesTheCommandOfACardOnItsAltoOnly(Report& report)
   const JSON focused = room.page().evaluate("() => ({ focused: Module.roomFocused(), keyboard: document.activeElement.id, cards: Array.from(document.querySelectorAll('.altoCard')).filter(card => card.checkVisibility()).length })");
   report.check("room: a command of the card of an Alto focuses it, closes the card, gives it the keyboard and types the command and RETURN on it only, through its Worker, as a paste: its Executive answers ?",
                before == JSON(0) && after.asNumber() > 0 && pastes.stringify() == R"json([{"worker":1,"text":"?\r"}])json" && focused == JSON::object({ { "focused", 1 }, { "keyboard", "roomScreens" }, { "cards", 0 } }), JSON::object({ { "before", before }, { "after", after }, { "pastes", pastes }, { "focused", focused } }).stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageTypesTheCommandChosenInTheListOfACard(Report& report) const {
+  if (Room::skipsWithoutItsResources(report, _resources, "the card of an Alto types the command chosen in its list")) {
+    return;
+  }
+  const JSON choosing = JSON::parse(R"json({"machines":[{"label":"Idle","drive0":"contralto2/Disks/xmsmall.dsk"},
+                                            {"label":"Choosing","drive0":"contralto2/Disks/xmsmall.dsk","commands":[{"label":"Install the OS","text":"Install"},{"label":"Start the Gateway","text":"RunMesa Gateway"}]}]})json");
+  const Room room(_tests, "?room=rooms/choosing.json", { { "**/rooms/choosing.json", App::servedRun(choosing) } }, { { RECORD_PASTES_TO_THE_WORKERS, JSON() } });
+  room.statusOnceSettled();
+  room.page().click("#altoTitle1 .name");
+  const JSON first = room.page().evaluate(COMMAND_CHOSEN_IN_THE_CARD);
+  report.check("room: the card of an Alto shows its first command, its label over its text in monospace, and at their right one button as high as both",
+               first.stringify() == R"json({"label":"Install the OS","text":"Install","buttons":1,"monospace":true,"textUnder":true,"atTheRight":true,"asHighAsTwo":true})json", first.stringify());
+  room.page().selectOption("#altoCard1 .commands select", 1);
+  const JSON chosen = room.page().evaluate(COMMAND_CHOSEN_IN_THE_CARD);
+  const JSON quiet  = room.page().evaluate("() => window.interimPastes");
+  report.check("room: another command chosen in the list of a card shows in place of the first, and types nothing",
+               chosen["label"] == JSON("Start the Gateway") && chosen["text"] == JSON("RunMesa Gateway") && quiet.size() == 0, JSON::object({ { "chosen", chosen }, { "quiet", quiet } }).stringify());
+  room.saveThePage(_tests.build().output("room-card-command.png"));
+  room.page().click("#altoCard1 button.type");
+  room.page().click("#altoTitle1 .name");
+  const JSON kept   = room.page().evaluate(COMMAND_CHOSEN_IN_THE_CARD);
+  const JSON pastes = room.page().evaluate("() => window.interimPastes");
+  report.check("room: the button of a card types the command chosen in its list, which stays chosen",
+               pastes.stringify() == R"json([{"worker":1,"text":"RunMesa Gateway\r"}])json" && kept["label"] == JSON("Start the Gateway"), JSON::object({ { "kept", kept }, { "pastes", pastes } }).stringify());
   room.checkNoPageErrors(report);
 }
 

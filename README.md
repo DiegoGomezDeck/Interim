@@ -73,7 +73,7 @@ in the `snapshots` of its room or run file, and the web page and the app, built 
 
 In a room on the web, a click on an Alto focuses it: it grows and takes the keyboard and the mouse. The title of each Alto shows its speed, a bar for each of the last
 40 seconds, green at real time and red below it, with dots at their average, and opens its card,
-with its description, its speed, what its hardware does (disks, tasks, network), a button for each command, which types it on that Alto, the sheets it prints on a Dover, and its
+with its description, its speed, what its hardware does (disks, tasks, network), its commands in a list with a ▶ button that types the chosen one on that Alto, the sheets it prints on a Dover, and its
 drives, to download a pack with what the Alto wrote or to start it with a `.dsk` of your computer, and Screenshot; the icon of the title shows that Alto alone in
 the window, and brings the room back. Pinching on a trackpad or a touch screen goes, a stop at a time, from the overview to whole
 pixels, to all the free space and to one Alto alone, and back. Info, in the panel at the right, opens a room or run JSON of your computer.
@@ -154,8 +154,8 @@ A run that names no Trident pack or no printer is an Alto without that board.
 - **Web** ([Emscripten/README.md](Emscripten/README.md)): the core in WebAssembly drawing on a canvas. The launcher at
   the site's root shows the rooms and then the featured runs as cards, with Show all runs for the rest;
   `room.html?room=...` boots a room or a run, which is a room of one Alto, shows a splash until the first frame, and has a
-  panel with its help and a card for each Alto with its speed, the activity of its hardware, a button that types each of its
-  `commands`, its drives and the sheets of its printer. Each Alto runs in a Web Worker of its own and those on the cable together in
+  panel with its help and a card for each Alto with its speed, the activity of its hardware, a list of its
+  `commands` with a ▶ button that types the chosen one, its drives and the sheets of its printer. Each Alto runs in a Web Worker of its own and those on the cable together in
   one. On a touch screen a finger moves the mouse, and the page shows its three buttons. A run is a JSON file in
   `resources/runs/` naming the system (Alto I or Alto II XM), the control RAM, the packs, the
   printer and the background, a color or an image, around the Alto's screen.
