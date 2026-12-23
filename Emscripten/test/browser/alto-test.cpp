@@ -1,7 +1,6 @@
 #include "Background.hpp"
 #include "InterimMachine_Emscripten.hpp"
 #include "LaneWorker_Emscripten.hpp"
-#include "PostedDisplays_Emscripten.hpp"
 #include "RoomLane.hpp"
 #include "Run.hpp"
 #include "RunCommand.hpp"
@@ -43,7 +42,6 @@ static const mode_t      FOLDER_MODE       = 0755;
 static PROMImagesFake             erasedPROMs;
 static PROMImagesFake             refusingPROMs = AltoIIPROMImagesFake::refusing();
 static RefusingFunctionsFake      refusing;
-static PostedDisplays_Emscripten  displays;
 static LaneWorker_Emscripten*     lane                  = NULL;
 static InterimMachine_Emscripten* haltingAlto           = NULL;
 static int                        framesRequestedBefore = 0;
@@ -127,7 +125,7 @@ static void checkTheHaltToldOnce(void*) {
 
 static void runAnAltoThatHalts() {
   recordHalts();
-  haltingAlto = new InterimMachine_Emscripten(THIRD, &displays, REFUSING_PROMS, altoIIWithNoPacks());
+  haltingAlto = new InterimMachine_Emscripten(THIRD, REFUSING_PROMS, altoIIWithNoPacks());
   haltingAlto->machine()->connect(Task::EMULATOR, &refusing);
   haltingAlto->step();
   emscripten_async_call(checkTheHaltToldOnce, NULL, WAIT_MILLIS);

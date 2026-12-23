@@ -1,8 +1,7 @@
 #ifndef InterimMachine_Emscripten_hpp
 #define InterimMachine_Emscripten_hpp
 
-#include "MachineDisplay.hpp"
-#include "MachineDisplays.hpp"
+#include "PostedDisplay_Emscripten.hpp"
 #include "Run.hpp"
 #include "activity/AltoHardwareActivity.hpp"
 #include "audio/AudioSink.hpp"
@@ -21,22 +20,21 @@
 #include "snapshots/MachineSnapshot.hpp"
 #include "system/AltoHardware.hpp"
 
-#include <memory>
 #include <string>
 #include <vector>
 
 
 class InterimMachine_Emscripten : public InterimSessionHost, public FocusableMachine, public SteppedMachine {
 private:
-  const int                             _index;
-  const PROMImageFiles                  _proms;
-  RunSession                            _runSession;
-  const std::unique_ptr<MachineDisplay> _display;
+  const int                _index;
+  const PROMImageFiles     _proms;
+  RunSession               _runSession;
+  PostedDisplay_Emscripten _display;
 
 public:
-  InterimMachine_Emscripten(int index, const MachineDisplays* displays, const std::string& promFolder, const Run& run);
+  InterimMachine_Emscripten(int index, const std::string& promFolder, const Run& run);
 
-  InterimMachine_Emscripten(int index, const MachineDisplays* displays, const std::string& promFolder, const Run& run, const MachineSnapshot& snapshot);
+  InterimMachine_Emscripten(int index, const std::string& promFolder, const Run& run, const MachineSnapshot& snapshot);
 
   InterimMachine_Emscripten(const InterimMachine_Emscripten&) = delete;
 

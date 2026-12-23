@@ -1,6 +1,5 @@
 #include "Background.hpp"
 #include "InterimMachine_Emscripten.hpp"
-#include "PostedDisplays_Emscripten.hpp"
 #include "Run.hpp"
 #include "RunCommand.hpp"
 #include "TestReport.hpp"
@@ -90,10 +89,9 @@ static int bigEndian(const val& bytes, int at) {
 }
 
 static void checkPagePrinted() {
-  const int                       third = 2;
-  const PostedDisplays_Emscripten displays;
-  InterimMachine_Emscripten       machine(third, &displays, ERASED_PROMS, altoIIPrintingOnDover());
-  std::unique_ptr<PrintedPage>    page(new PrintedPage());
+  const int                    third = 2;
+  InterimMachine_Emscripten    machine(third, ERASED_PROMS, altoIIPrintingOnDover());
+  std::unique_ptr<PrintedPage> page(new PrintedPage());
   page->setBitsPerInch(384);
   page->setWord(0, 0, 0100000);
   PrintTray tray(&machine);
@@ -108,8 +106,7 @@ static void checkPagePrinted() {
 
 static void checkPagesPDF() {
   const int                        first = 0;
-  const PostedDisplays_Emscripten  displays;
-  const InterimMachine_Emscripten  machine(first, &displays, ERASED_PROMS, altoIIPrintingOnDover());
+  const InterimMachine_Emscripten  machine(first, ERASED_PROMS, altoIIPrintingOnDover());
   const std::vector<unsigned char> pdf   = machine.printedPagesPDF();
   const std::string                text(pdf.begin(), pdf.end());
   const std::string                start = text.substr(0, 5);

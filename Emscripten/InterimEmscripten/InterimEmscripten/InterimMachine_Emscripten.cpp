@@ -13,19 +13,19 @@ using emscripten::val;
 
 static const std::string NO_FOLDER = "";
 
-InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const MachineDisplays* displays, const std::string& promFolder, const Run& run) :
+InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::string& promFolder, const Run& run) :
   _index(index),
   _proms(promFolder),
   _runSession(run, &_proms, NO_FOLDER, this),
-  _display(displays->displayOf(index, _runSession.session()->screen()))
+  _display(index, _runSession.session()->screen())
 {
 }
 
-InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const MachineDisplays* displays, const std::string& promFolder, const Run& run, const MachineSnapshot& snapshot) :
+InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::string& promFolder, const Run& run, const MachineSnapshot& snapshot) :
   _index(index),
   _proms(promFolder),
   _runSession(run, &_proms, snapshot, this),
-  _display(displays->displayOf(index, _runSession.session()->screen()))
+  _display(index, _runSession.session()->screen())
 {
 }
 
@@ -70,7 +70,7 @@ double InterimMachine_Emscripten::nowMillis() {
 }
 
 void InterimMachine_Emscripten::showFrame() {
-  _display->show();
+  _display.show();
 }
 
 void InterimMachine_Emscripten::showSpeed(const Speed& speed) {

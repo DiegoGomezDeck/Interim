@@ -1,12 +1,11 @@
 #ifndef PostedDisplay_Emscripten_hpp
 #define PostedDisplay_Emscripten_hpp
 
-#include "MachineDisplay.hpp"
 #include "screen/AltoScreen.hpp"
 #include "screen/ScreenRGBA.hpp"
 
 
-class PostedDisplay_Emscripten : public MachineDisplay {
+class PostedDisplay_Emscripten {
 private:
   const int         _machine;
   const AltoScreen* _screen;
@@ -15,7 +14,7 @@ private:
 public:
   PostedDisplay_Emscripten(int machine, const AltoScreen* screen);
 
-  void show() override;
+  void show();
 
 };
 

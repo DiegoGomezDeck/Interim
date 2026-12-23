@@ -12,23 +12,22 @@ static void LaneWorker_Emscripten_step(void* userData) {
 }
 
 LaneWorker_Emscripten::LaneWorker_Emscripten(const std::string& promFolder, const std::vector<Run>& runs, const RoomLane& lane, bool applePlatform) :
-  LaneWorker_Emscripten(lane, applePlatform, [&promFolder, &runs](int machine, const MachineDisplays* displays) {
-    return std::make_unique<InterimMachine_Emscripten>(machine, displays, promFolder, runs[(size_t) machine]);
+  LaneWorker_Emscripten(lane, applePlatform, [&promFolder, &runs](int machine) {
+    return std::make_unique<InterimMachine_Emscripten>(machine, promFolder, runs[(size_t) machine]);
   })
 {
 }
 
 LaneWorker_Emscripten::LaneWorker_Emscripten(const std::string& promFolder, const Room& room, const RoomSnapshot& snapshot, const RoomLane& lane, bool applePlatform) :
-  LaneWorker_Emscripten(lane, applePlatform, [&promFolder, &room, &snapshot](int machine, const MachineDisplays* displays) {
-    return std::make_unique<InterimMachine_Emscripten>(machine, displays, promFolder, room.machine(machine).run(), snapshot.machinesFor(room).at((size_t) machine));
+  LaneWorker_Emscripten(lane, applePlatform, [&promFolder, &room, &snapshot](int machine) {
+    return std::make_unique<InterimMachine_Emscripten>(machine, promFolder, room.machine(machine).run(), snapshot.machinesFor(room).at((size_t) machine));
   })
 {
 }
 
 LaneWorker_Emscripten::LaneWorker_Emscripten(const RoomLane& lane, bool applePlatform, const MachineMaker& make) :
   _roomMachines(roomMachinesOf(lane)),
-  _displays(),
-  _machines(machinesOf(_roomMachines, &_displays, make)),
+  _machines(machinesOf(_roomMachines, make)),
   _sound(),
   _focus(focusableMachines(), &_sound),
   _input(&_focus, applePlatform),
@@ -50,10 +49,10 @@ std::vector<int> LaneWorker_Emscripten::roomMachinesOf(const RoomLane& lane) {
   return machines;
 }
 
-std::vector<std::unique_ptr<InterimMachine_Emscripten>> LaneWorker_Emscripten::machinesOf(const std::vector<int>& roomMachines, const MachineDisplays* displays, const MachineMaker& make) {
+std::vector<std::unique_ptr<InterimMachine_Emscripten>> LaneWorker_Emscripten::machinesOf(const std::vector<int>& roomMachines, const MachineMaker& make) {
   std::vector<std::unique_ptr<InterimMachine_Emscripten>> machines;
   for (const int machine : roomMachines) {
-    machines.push_back(make(machine, displays));
+    machines.push_back(make(machine));
   }
   return machines;
 }

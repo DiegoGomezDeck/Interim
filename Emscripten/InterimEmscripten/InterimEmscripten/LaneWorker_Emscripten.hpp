@@ -3,7 +3,6 @@
 
 #include "BrowserInput.hpp"
 #include "InterimMachine_Emscripten.hpp"
-#include "PostedDisplays_Emscripten.hpp"
 #include "Room.hpp"
 #include "RoomLane.hpp"
 #include "Run.hpp"
@@ -24,10 +23,9 @@
 
 class LaneWorker_Emscripten {
 private:
-  using MachineMaker = std::function<std::unique_ptr<InterimMachine_Emscripten>(int machine, const MachineDisplays* displays)>;
+  using MachineMaker = std::function<std::unique_ptr<InterimMachine_Emscripten>(int machine)>;
 
   const std::vector<int>                                        _roomMachines;
-  const PostedDisplays_Emscripten                               _displays;
   const std::vector<std::unique_ptr<InterimMachine_Emscripten>> _machines;
   AudioSampleBatch                                              _sound;
   RoomFocus                                                     _focus;
@@ -37,7 +35,7 @@ private:
 
   static std::vector<int> roomMachinesOf(const RoomLane& lane);
 
-  static std::vector<std::unique_ptr<InterimMachine_Emscripten>> machinesOf(const std::vector<int>& roomMachines, const MachineDisplays* displays, const MachineMaker& make);
+  static std::vector<std::unique_ptr<InterimMachine_Emscripten>> machinesOf(const std::vector<int>& roomMachines, const MachineMaker& make);
 
   LaneWorker_Emscripten(const RoomLane& lane, bool applePlatform, const MachineMaker& make);
 
