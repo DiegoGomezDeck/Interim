@@ -1,6 +1,7 @@
 #include "ActivityText.hpp"
 
-#include "activity/DiskActivity.hpp"
+#include "activity/HeadsPlace.hpp"
+#include "activity/RightAlignedDigits.hpp"
 #include "activity/TaskTitle.hpp"
 #include "cpu/MicrocodeNames.hpp"
 #include "cpu/PriorityEncoder.hpp"
@@ -10,15 +11,12 @@
 
 
 static const std::string SEPARATOR         = " · ";
-static const std::string FIGURE_SPACE      = "\u2007";
 static const std::string PUNCTUATION_SPACE = "\u2008";
 static const int         GROUP             = 3;
 static const size_t      CYCLES_DIGITS     = 6;
 static const size_t      SAMPLES_DIGITS    = CYCLES_DIGITS;
 static const size_t      MPC_DIGITS        = 4;
 static const size_t      NOVA_PC_DIGITS    = 6;
-static const size_t      CYLINDER_DIGITS   = 3;
-static const size_t      SECTOR_DIGITS     = 2;
 
 std::vector<InfoLine> ActivityText::of(const AltoHardwareActivity& activity, bool halted) {
   std::vector<InfoLine> lines = {
@@ -48,7 +46,7 @@ void ActivityText::addTasks(std::vector<InfoLine>* lines, const AltoHardwareActi
 
 InfoLine ActivityText::pcs(const AltoHardwareActivity& activity) {
   return InfoLine(InfoStyle::TEXT, {
-    MarkedRun("Emulator MPC " + rightAligned(Octal::text(activity.emulatorMPC()), MPC_DIGITS) + SEPARATOR + "Nova PC " + rightAligned(Octal::text(activity.novaPC()), NOVA_PC_DIGITS) + " ", false),
+    MarkedRun("Emulator MPC " + RightAlignedDigits::of(Octal::text(activity.emulatorMPC()), MPC_DIGITS) + SEPARATOR + "Nova PC " + RightAlignedDigits::of(Octal::text(activity.novaPC()), NOVA_PC_DIGITS) + " ", false),
     MarkedRun::lamp("moving", activity.isNovaPCMoving())
   });
 }
@@ -98,13 +96,11 @@ void ActivityText::addTridents(std::vector<InfoLine>* lines, const AltoHardwareA
 }
 
 std::string ActivityText::place(const DiabloLights& lights) {
-  if (!lights.isLoaded()) {
-    return "no pack";
+  std::string joined;
+  for (const std::string& part : HeadsPlace::of(lights)) {
+    joined += (joined.empty() ? "" : SEPARATOR) + part;
   }
-  if (lights.cylinder() == DiskActivity::UNKNOWN) {
-    return "loaded";
-  }
-  return "cylinder " + rightAligned(std::to_string(lights.cylinder()), CYLINDER_DIGITS) + SEPARATOR + "head " + std::to_string(lights.head()) + SEPARATOR + "sector " + rightAligned(std::to_string(lights.sector()), SECTOR_DIGITS);
+  return joined;
 }
 
 std::string ActivityText::grouped(int number, size_t digitsWide) {
@@ -118,21 +114,13 @@ std::string ActivityText::grouped(int number, size_t digitsWide) {
       text += place > firstDigit ? "," : PUNCTUATION_SPACE;
     }
     if (place < firstDigit) {
-      text += FIGURE_SPACE;
+      text += RightAlignedDigits::FIGURE_SPACE;
     }
     else {
       text += digits[place - firstDigit];
     }
   }
   return text;
-}
-
-std::string ActivityText::rightAligned(const std::string& digits, size_t digitsWide) {
-  std::string text;
-  for (size_t place = digits.size(); place < digitsWide; place++) {
-    text += FIGURE_SPACE;
-  }
-  return text + digits;
 }
 
 InfoLine ActivityText::plain(InfoStyle style, const std::string& text) {
