@@ -36,14 +36,16 @@ static const CGFloat ROUNDING = 0.01;
 }
 
 - (void)testTurnsOnTheLeftOfItsScreenFromTheTopReadingUpwards {
+  UIView* page = [[UIView alloc] initWithFrame:CGRectZero];
+  [page addSubview:_title];
   [_title placeIn:ON_LEFT turned:YES];
   XCTAssertEqualWithAccuracy(CGRectGetMinX(_title.frame), 100, ROUNDING);
   XCTAssertEqualWithAccuracy(CGRectGetMinY(_title.frame), 50, ROUNDING);
   XCTAssertEqualWithAccuracy(CGRectGetWidth(_title.frame), 22, ROUNDING);
   XCTAssertLessThan(CGRectGetHeight(_title.frame), 400);
   [_title layoutIfNeeded];
-  const CGRect name  = [_title convertRect:_title.nameButton.frame toView:nil];
-  const CGRect alone = [_title convertRect:_title.aloneButton.frame toView:nil];
+  const CGRect name  = [_title convertRect:_title.nameButton.frame toView:page];
+  const CGRect alone = [_title convertRect:_title.aloneButton.frame toView:page];
   XCTAssertGreaterThan(CGRectGetMidY(name), CGRectGetMidY(alone));
 }
 
