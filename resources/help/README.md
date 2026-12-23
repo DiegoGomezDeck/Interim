@@ -2,7 +2,8 @@
 
 How to do the demo of each room (`rooms/`) and each run (`runs/`), from start to end. Each text has the name of its JSON
 file. `using-interim.html` is the general help of the apps: the keyboard, the mouse, the fingers and the rest that every room
-shares. The lobby shows it, and the panel of every room, under Using Interim. `shared/` has the sections that several texts
+shares. The lobby shows it, and the panel of every room, under Using Interim. `about.html` is the text of the lobby on the
+Alto and what was made with it. `shared/` has the sections that several texts
 include. We write them, so they are in git.
 
 A text is a fragment of HTML with every tag closed. `HelpText` (`cpp/InterimHost/help/`) turns it into what the web page and
@@ -21,10 +22,15 @@ the iOS app show.
 | `<div data-include="keyboard"></div>` | `shared/keyboard.html`, the Alto's keyboard with the key of today for each one: in the general help and in that of `keytest` |
 | `class="onlyWeb"`, `class="onlyIOS"` | What only one of the apps shows (`interim.css`) |
 | `<a class="demo" href="room.html?room=runs/keytest.json" target="_blank">` | Opens a demo: the web in another tab, the iOS app in place of the room, after asking |
+| `<a href="https://..." target="_blank" rel="noopener">` | Opens a site: the web in another tab, the iOS app in the browser. Only https |
 
 The page shows the `description` of the JSON above the text, so the text does not repeat it. Every text includes `disks`,
 how to fetch the disks, before its steps. A demo that needs a disk no script fetches
 includes a section that says how to make it, as `ivy-pack` does.
+
+Interim is also a museum of the Alto's software: every text ends with the history of what it shows, one or more of
+`shared/history-*.html`, folded. Each is a few sentences and its links: Wikipedia first, then who made it, a video of the time or
+the manual. Say only what the sources linked say.
 
 A drawing is an SVG of ours, never a screenshot, which would show Xerox software.
 

@@ -37,7 +37,7 @@ static std::set<std::string> stemsIn(const std::filesystem::path& path) {
 }
 
 static std::vector<std::string> allHelpTexts() {
-  std::vector<std::string> texts = { folder(HELP).text("using-interim.html") };
+  std::vector<std::string> texts = { folder(HELP).text("using-interim.html"), folder(HELP).text("about.html") };
   for (const char* kind : { "rooms", "runs", "shared" }) {
     for (const std::string& file : folder(HELP / kind).fileNames()) {
       texts.push_back(folder(HELP / kind).text(file));
@@ -193,6 +193,52 @@ TEST_CASE("No help text lists commands to type outside its steps, as the card of
       INFO(stem);
       CHECK_FALSE(listsCommandsOutsideTheSteps(folder(HELP / kind).text(stem + ".html")));
     }
+  }
+}
+
+static bool tellsHistory(const std::string& text) {
+  const std::vector<std::string> sections = HelpText(text).sections();
+  return std::any_of(sections.begin(), sections.end(), [](const std::string& section) { return section.rfind("history-", 0) == 0; });
+}
+
+TEST_CASE("Every help text of a room and of a run tells the history of what it shows") {
+  for (const char* kind : { "rooms", "runs" }) {
+    for (const std::string& stem : stemsIn(HELP / kind)) {
+      INFO(stem);
+      CHECK(tellsHistory(folder(HELP / kind).text(stem + ".html")));
+    }
+  }
+}
+
+static bool isSite(const std::string& tag) {
+  return nameOf(tag) == "a" && tag.find("href=\"http") != std::string::npos;
+}
+
+static bool opensASecureSiteOutsideTheRoom(const std::string& tag) {
+  return tag.rfind("a href=\"https://", 0) == 0 && tag.find("\" target=\"_blank\" rel=\"noopener\"") != std::string::npos;
+}
+
+TEST_CASE("Every site a help text links to is https and opens outside the room, which keeps running") {
+  for (const std::string& text : allHelpTexts()) {
+    for (const std::string& tag : tagsOf(text)) {
+      INFO(tag);
+      CHECK((!isSite(tag) || opensASecureSiteOutsideTheRoom(tag)));
+    }
+  }
+}
+
+TEST_CASE("Every history links to where it comes from, and so does the text of the lobby on the Alto") {
+  std::vector<std::string> texts = { folder(HELP).text("about.html") };
+  for (const std::string& stem : stemsIn(HELP / "shared")) {
+    if (stem.rfind("history-", 0) == 0) {
+      texts.push_back(folder(HELP / "shared").text(stem + ".html"));
+    }
+  }
+  CHECK(texts.size() > 1);
+  for (const std::string& text : texts) {
+    const std::vector<std::string> tags = tagsOf(text);
+    INFO(text);
+    CHECK(std::any_of(tags.begin(), tags.end(), isSite));
   }
 }
 
