@@ -3,15 +3,15 @@
 
 #include "disk/DiabloDrive.hpp"
 #include "disk/DiskAddress.hpp"
-#include "disk/DiskPack.hpp"
 #include "disk/DiskRecord.hpp"
 #include "disk/PackGeometry.hpp"
+#include "files/PackImage.hpp"
 
 #include <string>
 #include <vector>
 
 
-class DiskPackFile : public DiskPack {
+class DiskPackFile : public PackImage {
 private:
   static const int WORD_BYTES     = 2;
   static const int SKIPPED_BYTES  = 2;
@@ -41,6 +41,10 @@ public:
   unsigned short read(int cylinder, int head, int sector, DiskRecord record, int word) const override;
 
   void write(int cylinder, int head, int sector, DiskRecord record, int word, unsigned short value) override;
+
+  std::vector<unsigned char> imageOf(int sector) const override;
+
+  void replace(int sector, const std::vector<unsigned char>& image) override;
 
   const std::vector<unsigned char>& bytes() const;
 

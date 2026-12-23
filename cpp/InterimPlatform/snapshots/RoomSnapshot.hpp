@@ -50,6 +50,10 @@ public:
 
   RoomSnapshot withRoomFile(const RoomFile& file) const;
 
+  RoomSnapshot withMachines(const std::vector<MachineSnapshot>& machines) const;
+
+  RoomSnapshot withoutPROMs() const;
+
   const RoomFile& roomFile() const;
 
   RoomFile roomFileOr(const RoomFile& today) const;
@@ -63,6 +67,8 @@ public:
   std::vector<std::unique_ptr<FrameBuffer>> screens() const;
 
   bool hasPROMs() const;
+
+  void requirePROMs(const PROMImages& installed) const;
 
   std::string refusalFor(const Room& room) const;
 

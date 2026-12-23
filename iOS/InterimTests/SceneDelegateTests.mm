@@ -6,7 +6,7 @@
 #import "KeyboardPanelView.h"
 #import "RoomScreensView.h"
 #import "RunListViewController.h"
-#import "SaveSnapshotAlert.h"
+#import "SaveSnapshotViewController.h"
 #import "SceneDelegate.h"
 #import "SoundEngineFake.h"
 #import "StartChoiceViewController.h"
@@ -22,6 +22,7 @@
 #include "room/RoomCatalogue.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
+#include "snapshots/OriginalPacks.hpp"
 #include "snapshots/RoomFile.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 
@@ -30,6 +31,7 @@
 
 static const std::string TWO_STATIONS = "two-stations.json";
 static const std::string XMSMALL      = "xmsmall.json";
+static const NSUInteger  PACK_BYTES   = 203 * 24 * 534;
 static const int         NOT_THERE    = -1;
 static const double      LIMIT        = 10;
 static const double      TRY_SECONDS  = 0.01;
@@ -196,13 +198,17 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
 }
 
 - (NSURL*)writeASnapshot:(const RoomFile&)file {
+  return [self writeASnapshot:file withoutTheDisksOf:""];
+}
+
+- (NSURL*)writeASnapshot:(const RoomFile&)file withoutTheDisksOf:(const std::string&)restricted {
   const PROMImageFiles proms(InterimBundle::promFolder());
   std::ostringstream   out;
   MillisClockFake      clock;
   ConsoleSessionHost   host(&clock, out);
-  RunSession           session(file.room().machine(0).run(), &proms, "", &host);
+  RunSession           session(file.room().machine(0).run(), &proms, restricted, &host);
   NSString* const      path = [NSTemporaryDirectory() stringByAppendingPathComponent:@"SceneDelegateTests.snapshot"];
-  RoomSnapshot({ session.snapshot() }).withRoomFile(file).writeTo(path.fileSystemRepresentation);
+  OriginalPacks(restricted).takenOutOf(RoomSnapshot({ session.snapshot() }).withRoomFile(file), file.room()).writeTo(path.fileSystemRepresentation);
   return [NSURL fileURLWithPath:path];
 }
 
@@ -240,6 +246,15 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   [[self shownController] dismissViewControllerAnimated:NO completion:nil];
 }
 
+- (void)testSaysWhichDiskASnapshotDoesNotCarryIsNotInTheApp {
+  NSString* const folder = NSTemporaryDirectory();
+  [[NSMutableData dataWithLength:PACK_BYTES] writeToFile:[folder stringByAppendingPathComponent:@"nowhere.dsk"] atomically:YES];
+  [self pick:[self writeASnapshot:RoomFile("rooms/light.json", "{\"machines\": [{\"label\": \"Alone\", \"drive0\": \"nowhere.dsk\"}]}") withoutTheDisksOf:folder.fileSystemRepresentation]];
+  UIAlertController* const alert = (UIAlertController*) [self shownController].presentedViewController;
+  XCTAssertEqualObjects(alert.message, @"the disk nowhere.dsk is not here, and this snapshot does not carry it whole");
+  [[self shownController] dismissViewControllerAnimated:NO completion:nil];
+}
+
 - (void)testDeclaresTheSnapshotsAsItsOwnFilesSoThatFilesAndAirDropOpenThemInIt {
   UTType* const type = [UTType typeWithFilenameExtension:@"snapshot"];
   XCTAssertEqualObjects(type.identifier, @"com.consultar.interim.snapshot");
@@ -258,21 +273,38 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
 - (void)testAsksForANameWhenTheUserSaves {
   [self openTheRun:XMSMALL];
   [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskToSave:[self alto]];
-  UIAlertController* alert = (UIAlertController*) [self alto].presentedViewController;
-  XCTAssertTrue([alert isKindOfClass:UIAlertController.class]);
-  XCTAssertEqualObjects(alert.title, @"Save a snapshot");
-  [(id<SaveSnapshotAlertListener>) _scene.delegate saveSnapshotAlertDidCancel:nil];
+  UINavigationController* sheet = (UINavigationController*) [self alto].presentedViewController;
+  XCTAssertTrue([sheet.topViewController isKindOfClass:SaveSnapshotViewController.class]);
+  [(id<SaveSnapshotViewControllerDelegate>) _scene.delegate saveSnapshotDidCancel:nil];
   [[self alto] dismissViewControllerAnimated:NO completion:nil];
 }
 
-- (void)testOffersWhatTheUserSavedWithTheFileOfTheRunInsideTheNextTimeTheRunIsOpened {
+- (StartChoiceViewController*)choiceAfterSavingWithDisks:(BOOL)disks withROMs:(BOOL)roms {
   [self openTheRun:XMSMALL];
   [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskToSave:[self alto]];
-  [(id<SaveSnapshotAlertListener>) _scene.delegate saveSnapshotAlert:nil didChoose:SAVED_HERE];
+  [(id<SaveSnapshotViewControllerDelegate>) _scene.delegate saveSnapshot:nil didChoose:SAVED_HERE withDisks:disks withROMs:roms];
   [[self alto] dismissViewControllerAnimated:NO completion:nil];
   [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskForLobby:[self alto]];
   [self openTheRun:XMSMALL];
-  StartChoiceViewController* choice = (StartChoiceViewController*) ((UINavigationController*) [self shownController]).topViewController;
+  return (StartChoiceViewController*) ((UINavigationController*) [self shownController]).topViewController;
+}
+
+- (void)testSavesWithoutTheDisksNorTheROMsWhenTheUserSaysSo {
+  StartChoiceViewController* choice = [self choiceAfterSavingWithDisks:NO withROMs:NO];
+  XCTAssertTrue([choice isKindOfClass:StartChoiceViewController.class]);
+  const int row = [self rowOfWhatIsSavedHereIn:choice];
+  XCTAssertNotEqual(row, NOT_THERE);
+  const RoomSnapshot saved([choice fileOfSnapshotAt:row].fileSystemRepresentation);
+  const Room         room = saved.roomFile().room();
+  XCTAssertFalse(saved.hasPROMs());
+  XCTAssertEqual(OriginalPacks::neededBy(saved, room).size(), 1u);
+  [self pick:[choice fileOfSnapshotAt:row]];
+  XCTAssertTrue([[self shownController] isKindOfClass:AltoViewController.class]);
+  [NSFileManager.defaultManager removeItemAtURL:[choice fileOfSnapshotAt:row] error:nil];
+}
+
+- (void)testOffersWhatTheUserSavedWithTheFileOfTheRunInsideTheNextTimeTheRunIsOpened {
+  StartChoiceViewController* choice = [self choiceAfterSavingWithDisks:YES withROMs:YES];
   XCTAssertTrue([choice isKindOfClass:StartChoiceViewController.class]);
   const int row = [self rowOfWhatIsSavedHereIn:choice];
   XCTAssertNotEqual(row, NOT_THERE);

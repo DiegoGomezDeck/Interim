@@ -208,11 +208,16 @@ the room's. The app types nothing for the user. A run on the cable asks for its 
 ### Your snapshots
 
 Save, beside Lobby, takes a snapshot of every Alto of the room at the moment of the tap and then asks for its name in a
-`SaveSnapshotAlert`, which proposes the file name of the room or run, the date and the time, as `network-mail-2026-12-23 17.45`; a name already used gets a number after it, so no snapshot is
+`SaveSnapshotViewController`, which proposes the file name of the room or run, the date and the time, as `network-mail-2026-12-23 17.45`; a name already used gets a number after it, so no snapshot is
 ever written over. The room waits, for a moment too short to see, until no packet is on its cable; with a halted Alto
 nothing is saved, and an alert says why. The packs of a run live in memory only, so this is also the way to keep what was
 written on them. The snapshots are in the app's Documents, in `Snapshots/rooms/<room>/` or `Snapshots/runs/<run>/`
 (`UserSnapshots`), and stay there when the app is updated.
+
+Disks and ROMs, both on, are what else goes in. With Disks off the snapshot has only the sectors that changed in each disk and the checksum
+of the disk in the app (`OriginalPacks`, `cpp/InterimPlatform`): much smaller, it opens only in an Interim with those same disks. A disk the app does
+not have goes in whole. With ROMs off it opens with the ROMs of the app that opens it. The room and the state of its Altos always go in. When
+something is missing or is another one, the snapshot is not opened and the app says which disk or ROMs.
 
 The Files app shows them under On My iPad, Interim (`UIFileSharingEnabled`). The folder button of the lobby, a tap in Files and AirDrop
 open any `.snapshot` file (`com.consultar.interim.snapshot`, declared in `Info.plist`) in the room it carries, though the app does not have it, and never copy or delete the file.
@@ -317,7 +322,7 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
 - `Interim/`: the app. `SceneDelegate` shows `RunListViewController`, a card (`LobbyCard`, `cpp/InterimHost`) for each run of a `RunCatalogue`
   (`cpp/InterimShared`) and room a `LobbySelection` shows, on the Smalltalk desktop under an opaque bar, and, when one is chosen,
   starts it, after a `HostAddressAlert` asks for the station number of a run on the cable; as the `AltoViewControllerDelegate`
-  it switches it off and shows the lobby again when Lobby is confirmed, and saves the room in its `UserSnapshots` (`cpp/InterimPlatform`) under the name a `SaveSnapshotAlert` asks for. Of a room or run with snapshots, its own or the user's (a run is a `RunRoom` of `cpp/InterimHost`) it pushes `StartChoiceViewController`, which shows the `OfferedSnapshots`
+  it switches it off and shows the lobby again when Lobby is confirmed, and saves the room in its `UserSnapshots` (`cpp/InterimPlatform`) under the name, and with the contents, a `SaveSnapshotViewController` asks for. Of a room or run with snapshots, its own or the user's (a run is a `RunRoom` of `cpp/InterimHost`) it pushes `StartChoiceViewController`, which shows the `OfferedSnapshots`
   (`cpp/InterimPlatform`) of the room, and starts `Interim_iOS` with the `RoomStart` (Strategy) chosen, `StartFromScratch` or `StartFromSnapshot`; the controller, the `PointerMouse` and the `RoomScreensView`
   share the `Interim_iOS` whose input, pointer and `RoomStage` they use (Counted Pointer), so it goes with the last of them. The lobby shows the rooms of a `RoomCatalogue`
   (`cpp/InterimHost`) first, and Credits in its bar pushes `CreditsViewController`, the `Credits` of `cpp/InterimHost`: each

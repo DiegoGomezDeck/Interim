@@ -27,6 +27,7 @@ private:
 
   static const std::string TIME_SERVER_ROOM;
   static const std::string TIME_SERVER_FILE;
+  static const std::string GATEWAY_PACK;
   static const std::string PREPARED_ROOM;
   static const std::string PREPARED;
   static const std::string SHOWN_CHOICE;
@@ -88,6 +89,8 @@ private:
   static JSON openedFromTheLobby(const Page& page, const std::string& file);
 
   void testLobbyOpensASnapshotFromTheComputerWithNothingOfItsOnTheServer(Report& report) const;
+
+  void testRoomPageTakesFromTheServerTheDisksASnapshotDoesNotCarry(Report& report) const;
 
   void testLobbySaysWhyASnapshotFromTheComputerDoesNotOpen(Report& report) const;
 

@@ -7,6 +7,8 @@
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshots/CompressedSnapshot.hpp"
 
+#include <stdexcept>
+
 
 static const std::string HARDWARE     = "hardware";
 static const std::string STATE        = "state";
@@ -43,17 +45,61 @@ std::string MachineSnapshot::nameOfTrident(int drive) {
 }
 
 void MachineSnapshot::addPack(DiskUnit unit, const DiskPackFile& pack) {
+  _blocks.remove(changesOf(nameOf(unit)));
   _blocks.add(nameOf(unit), Deflater::compressed(pack.bytes()));
 }
 
 void MachineSnapshot::addTridentPack(int drive, const TridentPackFile& pack) {
   Deflater image;
   pack.addTo(&image);
+  _blocks.remove(changesOf(nameOfTrident(drive)));
   _blocks.add(nameOfTrident(drive), image.finish());
+}
+
+std::string MachineSnapshot::changesOf(const std::string& pack) {
+  return pack + " changes";
+}
+
+void MachineSnapshot::addChanges(const std::string& pack, const PackChanges& changes) {
+  _blocks.remove(pack);
+  _blocks.add(changesOf(pack), Deflater::compressed(changes.bytes()));
+}
+
+std::unique_ptr<PackChanges> MachineSnapshot::changesIn(const std::string& pack) const {
+  if (!_blocks.has(changesOf(pack))) {
+    return nullptr;
+  }
+  return std::make_unique<PackChanges>(Inflater::inflated(_blocks.at(changesOf(pack))));
+}
+
+void MachineSnapshot::keepOnlyChangesOf(DiskUnit unit, const DiskPackFile& original) {
+  const std::unique_ptr<DiskPackFile> whole = pack(unit);
+  if (whole != nullptr && whole->bytes().size() == original.bytes().size()) {
+    addChanges(nameOf(unit), PackChanges(original, *whole));
+  }
+}
+
+void MachineSnapshot::keepOnlyChangesOfTrident(int drive, const TridentPackFile& original) {
+  const std::unique_ptr<TridentPackFile> whole = tridentPack(drive);
+  if (whole != nullptr && whole->geometry().sectorCount() == original.geometry().sectorCount()) {
+    addChanges(nameOfTrident(drive), PackChanges(original, *whole));
+  }
+}
+
+std::unique_ptr<PackChanges> MachineSnapshot::changesOf(DiskUnit unit) const {
+  return changesIn(nameOf(unit));
+}
+
+std::unique_ptr<PackChanges> MachineSnapshot::changesOfTrident(int drive) const {
+  return changesIn(nameOfTrident(drive));
 }
 
 void MachineSnapshot::addPROMs(const KeptPROMs& proms) {
   _blocks.add(PROMS, Deflater::compressed(proms.bytes()));
+}
+
+void MachineSnapshot::removePROMs() {
+  _blocks.remove(PROMS);
 }
 
 bool MachineSnapshot::hasPROMs() const {
@@ -61,7 +107,15 @@ bool MachineSnapshot::hasPROMs() const {
 }
 
 KeptPROMs MachineSnapshot::promsOr(const PROMImages& installed) const {
-  return hasPROMs() ? KeptPROMs(Inflater::inflated(_blocks.at(PROMS))) : KeptPROMs(SystemName::named(_hardware.systemName()), installed);
+  if (hasPROMs()) {
+    return KeptPROMs(Inflater::inflated(_blocks.at(PROMS)));
+  }
+  try {
+    return KeptPROMs(SystemName::named(_hardware.systemName()), installed);
+  }
+  catch (const std::exception&) {
+    throw std::runtime_error("the ROMs of the " + _hardware.systemName() + " are not here, and this snapshot does not carry them");
+  }
 }
 
 const MachineHardware& MachineSnapshot::hardware() const {

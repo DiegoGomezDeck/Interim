@@ -1,5 +1,6 @@
 #include "DiskPackFile.hpp"
 
+#include <algorithm>
 #include <fstream>
 #include <iterator>
 #include <stdexcept>
@@ -49,6 +50,15 @@ void DiskPackFile::write(int cylinder, int head, int sector, DiskRecord record, 
   const size_t low = offset(cylinder, head, sector, record, word);
   _bytes.at(low)     = (unsigned char) (value & 0xFF);
   _bytes.at(low + 1) = (unsigned char) (value >> 8);
+}
+
+std::vector<unsigned char> DiskPackFile::imageOf(int sector) const {
+  const auto first = _bytes.begin() + (long) sector * SECTOR_BYTES;
+  return std::vector<unsigned char>(first, first + SECTOR_BYTES);
+}
+
+void DiskPackFile::replace(int sector, const std::vector<unsigned char>& image) {
+  std::copy(image.begin(), image.end(), _bytes.begin() + (long) sector * SECTOR_BYTES);
 }
 
 const std::vector<unsigned char>& DiskPackFile::bytes() const {

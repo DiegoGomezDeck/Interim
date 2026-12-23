@@ -1,6 +1,7 @@
 #include "HeadlessRoom.hpp"
 
 #include "room/LaneMachines.hpp"
+#include "snapshots/OriginalPacks.hpp"
 
 #include <filesystem>
 
@@ -30,7 +31,8 @@ std::vector<std::unique_ptr<HeadlessStation>> HeadlessRoom::stationsOf(const Roo
 }
 
 std::vector<std::unique_ptr<HeadlessStation>> HeadlessRoom::stationsOf(const Room& room, const RoomSnapshot& snapshot, const std::string& restricted, std::ostream& out) {
-  const std::vector<MachineSnapshot>&           machines = snapshot.machinesFor(room);
+  const RoomSnapshot                            whole    = OriginalPacks(restricted).putBackIn(snapshot, room);
+  const std::vector<MachineSnapshot>&           machines = whole.machinesFor(room);
   std::vector<std::unique_ptr<HeadlessStation>> stations;
   for (int index = 0; index < room.size(); index++) {
     stations.push_back(std::make_unique<HeadlessStation>(room.machine(index).run(), machines[(size_t) index], restricted, out));

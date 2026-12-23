@@ -5,6 +5,7 @@
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/MillisClockFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
+#include "files/PROMImageFiles.hpp"
 #include "platform/TemporaryFolder.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
@@ -233,4 +234,13 @@ TEST_CASE("RoomSnapshot has the PROMs of every Alto, so it opens where there are
   CHECK(saved.hasPROMs());
   CHECK(opened.session()->cycles() == 2000 + SOME_SCANLINES);
   CHECK(opened.snapshot().hasPROMs());
+}
+
+TEST_CASE("RoomSnapshot saved without the PROMs says so when they are not here either") {
+  const RoomSnapshot   light = RoomSnapshot(snapshotOf(PLAIN).withoutPROMs().bytes());
+  const PROMImagesFake here  = AltoIIPROMImagesFake::running();
+  CHECK_FALSE(light.hasPROMs());
+  CHECK_NOTHROW(light.requirePROMs(here));
+  CHECK_NOTHROW(snapshotOf(PLAIN).requirePROMs(PROMImageFiles("nowhere")));
+  CHECK_THROWS_WITH_AS(light.requirePROMs(PROMImageFiles("nowhere")), "the ROMs of the Alto II XM are not here, and this snapshot does not carry them", std::runtime_error);
 }

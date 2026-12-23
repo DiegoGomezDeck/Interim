@@ -49,7 +49,7 @@ void TridentPackFile::readImage(ByteSource* image, const std::string& name) {
   std::vector<unsigned char> bytes(SECTOR_BYTES);
   size_t                     read = 0;
   for (int sector = 0; sector < _geometry.sectorCount() && image->read(bytes.data(), SECTOR_BYTES) == SECTOR_BYTES; sector++) {
-    readSector(sector, bytes);
+    replace(sector, bytes);
     read += SECTOR_BYTES;
   }
   read += bytesLeftIn(image);
@@ -69,12 +69,13 @@ size_t TridentPackFile::bytesLeftIn(ByteSource* image) {
   return left;
 }
 
-void TridentPackFile::readSector(int sector, const std::vector<unsigned char>& bytes) {
+void TridentPackFile::replace(int sector, const std::vector<unsigned char>& image) {
   const size_t headerAndLabel = SKIPPED_BYTES;
   const size_t data           = SKIPPED_BYTES + HEADER_AND_LABEL_BYTES;
-  std::copy(bytes.begin() + headerAndLabel, bytes.begin() + data, _headersAndLabels.begin() + (long) sector * HEADER_AND_LABEL_BYTES);
-  if (!isZero(bytes, data, DATA_BYTES)) {
-    _data[(size_t) sector].assign(bytes.begin() + data, bytes.end());
+  std::copy(image.begin() + headerAndLabel, image.begin() + data, _headersAndLabels.begin() + (long) sector * HEADER_AND_LABEL_BYTES);
+  _data[(size_t) sector].clear();
+  if (!isZero(image, data, DATA_BYTES)) {
+    _data[(size_t) sector].assign(image.begin() + data, image.end());
   }
 }
 

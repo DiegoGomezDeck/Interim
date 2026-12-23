@@ -8,6 +8,7 @@
 #include "Room.hpp"
 #include "panels/MarkedText.hpp"
 #include "snapshots/OfferedSnapshots.hpp"
+#include "snapshots/OriginalPacks.hpp"
 #include "snapshots/UserSnapshots.hpp"
 
 #include <exception>
@@ -37,6 +38,7 @@ static NSString* textOf(const std::string& text) {
   std::unique_ptr<const Room>          _room;
   std::unique_ptr<const UserSnapshots> _user;
   const ResourceFiles*                 _files;
+  std::unique_ptr<const OriginalPacks> _packs;
   std::unique_ptr<OfferedSnapshots>    _named;
   std::unique_ptr<OfferedSnapshots>    _saved;
   __weak id<StartChoiceDelegate>       _delegate;
@@ -54,7 +56,8 @@ static NSString* textOf(const std::string& text) {
     _room      = std::make_unique<const Room>(room);
     _user      = std::make_unique<const UserSnapshots>(user);
     _files     = files;
-    _named     = std::make_unique<OfferedSnapshots>(room, restricted, files);
+    _packs     = std::make_unique<const OriginalPacks>(restricted);
+    _named     = std::make_unique<OfferedSnapshots>(room, restricted, *_packs, files);
     _delegate  = delegate;
     _reading   = dispatch_queue_create(QUEUE, dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INITIATED, 0));
     _screens   = [NSMutableDictionary dictionary];
@@ -95,7 +98,7 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (void)listTheUsers {
-  _saved = std::make_unique<OfferedSnapshots>(_room->withSnapshots(_user->all()), _user->folder(), _files);
+  _saved = std::make_unique<OfferedSnapshots>(_room->withSnapshots(_user->all()), _user->folder(), *_packs, _files);
 }
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView*)tableView {

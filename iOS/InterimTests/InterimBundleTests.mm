@@ -11,6 +11,7 @@
 #include "room/RoomCatalogue.hpp"
 #include "session/SystemName.hpp"
 #include "snapshots/OfferedSnapshots.hpp"
+#include "snapshots/OriginalPacks.hpp"
 
 #include <string>
 
@@ -71,7 +72,7 @@ static const char* const FIRST_ROOM          = "network-battleship.json";
   const RoomCatalogue      rooms(&roomFolder);
   const LocalResourceFiles files;
   for (int index = 0; index < rooms.size(); index++) {
-    OfferedSnapshots offered(rooms.room(index), InterimBundle::restrictedFolder(), &files);
+    OfferedSnapshots offered(rooms.room(index), InterimBundle::restrictedFolder(), OriginalPacks(InterimBundle::restrictedFolder()), &files);
     for (int snapshot = 0; snapshot < offered.size(); snapshot++) {
       XCTAssertTrue(offered.open(snapshot) != nullptr, @"%s: %s", rooms.file(index).c_str(), offered.refusal(snapshot).c_str());
     }

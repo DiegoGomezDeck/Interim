@@ -7,6 +7,7 @@
 #include "running/HeadlessRoom.hpp"
 #include "running/OperatorScript.hpp"
 #include "snapshots/RoomFile.hpp"
+#include "snapshots/OriginalPacks.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 
 #include <filesystem>
@@ -59,6 +60,20 @@ TEST_CASE("A HeadlessRoom saves the file of its room in the snapshot, and one op
   HeadlessRoom       running(roomOf(DIAG), resources, out);
   HeadlessRoom       opened(today, running.snapshot(), resources, out);
   CHECK(opened.snapshot().roomFileOr(today).json() == roomOf(DIAG).json());
+}
+
+TEST_CASE("A HeadlessRoom opened from a snapshot without its disks nor its PROMs takes them from the folder of the others" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("diag.dsk"))) {
+  const std::string  resources = InterimResources::folder() + "/restricted";
+  const RoomFile     room      = roomOf(DIAG);
+  std::ostringstream out;
+  HeadlessRoom       running(room, resources, out);
+  running.runFor(60000000);
+  const RoomSnapshot whole = running.snapshot();
+  const RoomSnapshot light = OriginalPacks(resources).takenOutOf(whole, room.room()).withoutPROMs();
+  HeadlessRoom       opened(room, light, resources, out);
+  CHECK(light.bytes().size() < whole.bytes().size() / 2);
+  CHECK_FALSE(light.hasPROMs());
+  CHECK((opened.snapshot().bytes() == whole.bytes()));
 }
 
 TEST_CASE("A HeadlessRoom keeps apart the Altos off the room's cable, which may share a host address: each runs as it does alone in a room, and hears nothing of the others" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("diag.dsk"))) {

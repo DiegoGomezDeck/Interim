@@ -29,6 +29,7 @@
 #include "screen/FrameBufferScreen.hpp"
 #include "screen/ScreenRGBA.hpp"
 #include "session/SystemName.hpp"
+#include "snapshots/OriginalPacks.hpp"
 #include "snapshots/RoomFile.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 
@@ -46,8 +47,9 @@
 using emscripten::val;
 
 
-static const int      NOT_FOCUSED = -1;
-static const PageSize ALTO_SCREEN(606, 808);
+static const int         NOT_FOCUSED  = -1;
+static const PageSize    ALTO_SCREEN(606, 808);
+static const std::string MODULE_FILES = "";
 
 static std::unique_ptr<RoomPage_Emscripten>   roomPage;
 static std::unique_ptr<LaneWorker_Emscripten> laneWorker;
@@ -104,6 +106,10 @@ static RoomSnapshot snapshotIn(const val& bytes) {
   return RoomSnapshot(emscripten::convertJSArrayToNumberVector<unsigned char>(bytes));
 }
 
+static val bytesOf(const std::vector<unsigned char>& bytes) {
+  return val(emscripten::typed_memory_view(bytes.size(), bytes.data())).call<val>("slice");
+}
+
 static val pictureOf(const FrameBuffer& frame) {
   const FrameBufferScreen screen(&frame);
   ScreenRGBA              rgba(&screen);
@@ -127,6 +133,7 @@ static val roomCarriedBy(const val& bytes) {
     carried.set("file", file.demo());
     carried.set("text", file.json());
     carried.set("hasPROMs", snapshot.hasPROMs());
+    carried.set("packs", val::array(OriginalPacks::neededBy(snapshot, snapshot.roomOr(file.room()))));
   }
   catch (const std::exception& refused) {
     carried.set("problem", std::string(refused.what()));
@@ -146,12 +153,25 @@ static val readSnapshot(const std::string& roomFile, const std::string& roomText
     for (const std::unique_ptr<FrameBuffer>& screen : snapshot.screens()) {
       screens.call<void>("push", pictureOf(*screen));
     }
+    read.set("packs", val::array(OriginalPacks::neededBy(snapshot, snapshot.roomOr(today.room()))));
   }
   catch (const std::exception& failure) {
     read.set("refusal", std::string(failure.what()));
   }
   read.set("screens", screens);
   return read;
+}
+
+static val wholeSnapshot(const std::string& roomFile, const std::string& roomText, const val& bytes) {
+  val whole = val::object();
+  try {
+    const RoomSnapshot snapshot = snapshotIn(bytes);
+    whole.set("bytes", bytesOf(OriginalPacks(MODULE_FILES).putBackIn(snapshot, snapshot.roomOr(RoomJSON::read(roomFile, roomText))).bytes()));
+  }
+  catch (const std::exception& refused) {
+    whole.set("problem", std::string(refused.what()));
+  }
+  return whole;
 }
 
 static std::string startRoom(const std::string& roomFile, const std::string& roomText) {
@@ -370,10 +390,6 @@ static void lanePaste(const std::string& text) {
   }
 }
 
-static val bytesOf(const std::vector<unsigned char>& bytes) {
-  return val(emscripten::typed_memory_view(bytes.size(), bytes.data())).call<val>("slice");
-}
-
 static DiskUnit diskUnit(int unit) {
   return unit == 0 ? DiskUnit::DP0 : DiskUnit::DP1;
 }
@@ -404,6 +420,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("backToLobby", &backToLobby);
   emscripten::function("readSnapshot", &readSnapshot);
   emscripten::function("roomCarriedBy", &roomCarriedBy);
+  emscripten::function("wholeSnapshot", &wholeSnapshot);
   emscripten::function("startRoom", &startRoom);
   emscripten::function("roomPlacement", &roomPlacement);
   emscripten::function("roomCard", &roomCard);

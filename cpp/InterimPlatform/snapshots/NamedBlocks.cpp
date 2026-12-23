@@ -39,6 +39,10 @@ void NamedBlocks::add(const std::string& name, const std::vector<unsigned char>&
   _blocks[name] = block;
 }
 
+void NamedBlocks::remove(const std::string& name) {
+  _blocks.erase(name);
+}
+
 bool NamedBlocks::has(const std::string& name) const {
   return _blocks.count(name) != 0;
 }

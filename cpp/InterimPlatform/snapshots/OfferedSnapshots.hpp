@@ -4,6 +4,7 @@
 #include "NamedSnapshot.hpp"
 #include "ResourceFiles.hpp"
 #include "Room.hpp"
+#include "snapshots/OriginalPacks.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 
 #include <memory>
@@ -15,11 +16,12 @@ class OfferedSnapshots {
 private:
   const Room                       _room;
   const std::string                _restricted;
+  const OriginalPacks              _packs;
   const std::vector<NamedSnapshot> _snapshots;
   std::vector<std::string>         _refusals;
 
 public:
-  OfferedSnapshots(const Room& room, const std::string& restricted, const ResourceFiles* files);
+  OfferedSnapshots(const Room& room, const std::string& restricted, const OriginalPacks& packs, const ResourceFiles* files);
 
   int size() const;
 

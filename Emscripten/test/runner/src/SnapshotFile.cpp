@@ -6,6 +6,7 @@
 static const std::string SIGNATURE    = "Interim snapshot";
 static const size_t      NUMBER_BYTES = 4;
 static const int         BYTE_BITS    = 8;
+static const size_t      SECTOR_BYTES = 534;
 
 SnapshotFile::SnapshotFile(const std::string& bytes) :
   _blocks(blocksIn(bytes.substr(SIGNATURE.size() + NUMBER_BYTES)))
@@ -54,6 +55,30 @@ std::string SnapshotFile::compressed(const std::string& bytes) {
   compress((Bytef*) written.data(), &size, (const Bytef*) bytes.data(), bytes.size());
   written.resize(size);
   return written;
+}
+
+std::string SnapshotFile::inflated(const std::string& bytes, size_t size) {
+  uLongf      read = size;
+  std::string written(size, '\0');
+  uncompress((Bytef*) written.data(), &read, (const Bytef*) bytes.data(), bytes.size());
+  return written;
+}
+
+SnapshotFile::Blocks SnapshotFile::changesOf(const std::string& pack, const std::string& original) {
+  Blocks changes = { { "original", std::to_string(crc32(0, (const Bytef*) original.data(), (uInt) original.size())) } };
+  for (size_t at = 0; at < original.size(); at += SECTOR_BYTES) {
+    if (pack.compare(at, SECTOR_BYTES, original, at, SECTOR_BYTES) != 0) {
+      changes[std::to_string(at / SECTOR_BYTES)] = pack.substr(at, SECTOR_BYTES);
+    }
+  }
+  return changes;
+}
+
+void SnapshotFile::keepOnlyChangesOf(const std::string& alto, const std::string& drive, const std::string& original) {
+  Blocks machine              = blocksIn(_blocks.at(alto));
+  machine[drive + " changes"] = compressed(bytesOf(changesOf(inflated(machine.at(drive), original.size()), original)));
+  machine.erase(drive);
+  _blocks[alto] = bytesOf(machine);
 }
 
 void SnapshotFile::carryRoom(const std::string& demo, const std::string& json) {

@@ -12,7 +12,7 @@
 #import "PointerMouse.h"
 #import "RoomScreensView.h"
 #import "RunListViewController.h"
-#import "SaveSnapshotAlert.h"
+#import "SaveSnapshotViewController.h"
 #import "SpeakerEngine.h"
 #import "StartChoiceViewController.h"
 
@@ -22,6 +22,7 @@
 #include "RunCatalogue.hpp"
 #include "RunText.hpp"
 #include "files/LocalResourceFiles.hpp"
+#include "files/PROMImageFiles.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "help/HelpPage.hpp"
 #include "room/RoomCatalogue.hpp"
@@ -31,6 +32,7 @@
 #include "running/StartFromSnapshot.hpp"
 #include "session/DeviceRandomSource.hpp"
 #include "session/HostAddressProposal.hpp"
+#include "snapshots/OriginalPacks.hpp"
 #include "snapshots/RoomFile.hpp"
 #include "snapshots/UserSnapshots.hpp"
 
@@ -47,7 +49,7 @@ static NSString* const NOT_OPENED             = @"Not opened";
 static NSString* const USING_INTERIM          = @"Using Interim";
 static NSString* const THE_ALTO               = @"The Xerox Alto";
 
-@interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate, HostAddressAlertListener, RoomScreensViewDelegate, HelpViewDelegate, UIDocumentPickerDelegate, StartChoiceDelegate, SaveSnapshotAlertListener>
+@interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate, HostAddressAlertListener, RoomScreensViewDelegate, HelpViewDelegate, UIDocumentPickerDelegate, StartChoiceDelegate, SaveSnapshotViewControllerDelegate>
 @end
 
 @implementation SceneDelegate {
@@ -68,7 +70,6 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
   std::unique_ptr<Room>           _chosenRoom;
   std::unique_ptr<RoomFile>       _chosenFile;
   std::unique_ptr<RoomSnapshot>   _taken;
-  SaveSnapshotAlert*              _saveSnapshotAlert;
 }
 
 @synthesize window = _window;
@@ -165,8 +166,9 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
 - (void)openSnapshotAt:(NSURL*)file {
   const bool isOutside = [file startAccessingSecurityScopedResource];
   try {
-    const RoomSnapshot opened(file.fileSystemRepresentation);
-    opened.machinesFor(opened.roomOr(opened.roomFile().room()));
+    const RoomSnapshot saved(file.fileSystemRepresentation);
+    const RoomSnapshot opened = OriginalPacks(InterimBundle::restrictedFolder()).putBackIn(saved, saved.roomOr(saved.roomFile().room()));
+    opened.requirePROMs(PROMImageFiles(InterimBundle::promFolder()));
     [self leaveAndStart:opened];
   }
   catch (const std::exception& refused) {
@@ -373,23 +375,37 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
     [self tell:NOT_SAVED because:refused.what()];
     return;
   }
-  _saveSnapshotAlert = [[SaveSnapshotAlert alloc] initWithProposal:[SaveSnapshotAlert proposalOf:[NSString stringWithUTF8String:_chosenFile->demo().c_str()] at:NSDate.date] listener:self];
-  [_alto presentViewController:_saveSnapshotAlert.controller animated:YES completion:nil];
+  NSString* const             proposal = [SaveSnapshotViewController proposalOf:[NSString stringWithUTF8String:_chosenFile->demo().c_str()] at:NSDate.date];
+  SaveSnapshotViewController* question = [[SaveSnapshotViewController alloc] initWithProposal:proposal delegate:self];
+  UINavigationController*     sheet    = [[UINavigationController alloc] initWithRootViewController:question];
+  sheet.modalPresentationStyle         = UIModalPresentationFormSheet;
+  [_alto presentViewController:sheet animated:YES completion:nil];
 }
 
-- (void)saveSnapshotAlert:(SaveSnapshotAlert*)alert didChoose:(NSString*)label {
+- (void)saveSnapshot:(SaveSnapshotViewController*)controller didChoose:(NSString*)label withDisks:(BOOL)disks withROMs:(BOOL)roms {
+  if (_taken == nullptr) {
+    return;
+  }
+  const std::unique_ptr<RoomSnapshot> taken    = std::move(_taken);
+  __weak SceneDelegate* const         weakSelf = self;
+  NSString*                           refusal  = nil;
   try {
-    [self userSnapshots].save(label.UTF8String, *_taken);
+    const RoomSnapshot chosen = disks ? *taken : OriginalPacks(InterimBundle::restrictedFolder()).takenOutOf(*taken, *_chosenRoom);
+    [self userSnapshots].save(label.UTF8String, roms ? chosen : chosen.withoutPROMs());
   }
   catch (const std::exception& refused) {
-    [self tell:NOT_SAVED because:refused.what()];
+    refusal = [NSString stringWithUTF8String:refused.what()];
   }
-  [self saveSnapshotAlertDidCancel:alert];
+  [_alto dismissViewControllerAnimated:YES completion:^{
+    if (refusal != nil) {
+      [weakSelf tell:NOT_SAVED because:refusal.UTF8String];
+    }
+  }];
 }
 
-- (void)saveSnapshotAlertDidCancel:(SaveSnapshotAlert*)alert {
-  _taken             = nullptr;
-  _saveSnapshotAlert = nil;
+- (void)saveSnapshotDidCancel:(SaveSnapshotViewController*)controller {
+  _taken = nullptr;
+  [_alto dismissViewControllerAnimated:YES completion:nil];
 }
 
 - (void)tell:(NSString*)title because:(const char*)reason {

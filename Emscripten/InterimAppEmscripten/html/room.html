@@ -233,6 +233,7 @@
     <script src="printed-sheets.js"></script>
     <script src="start-choice.js"></script>
     <script src="opened-files.js"></script>
+    <script src="module-files.js"></script>
     <script>
       var PROM_FOLDER   = "/proms";
       var RESTRICTED    = "restricted/";
@@ -348,14 +349,14 @@
         });
       }
 
-      function readPacksOf(machines) {
+      function readPacksOf(machines, isWanted) {
         var packs = machines.reduce(function(all, machine) { return all.concat(packsOf(machine)); }, []);
-        return Promise.all(distinctPacks(packs).map(readPack));
+        return Promise.all(distinctPacks(packs).filter(isWanted).map(readPack));
       }
 
       function fetchTheFilesOf(machines) {
         showStatus("Fetching the PROMs and the packs ...");
-        return Promise.all([fetchPROMsOf(machines.map(function(machine) { return machineRuns[machine]; })), readPacksOf(machines)]).then(function(fetched) {
+        return Promise.all([fetchPROMsOf(machines.map(function(machine) { return machineRuns[machine]; })), readPacksOf(machines, function() { return true; })]).then(function(fetched) {
           return { proms: fetched[0], packs: fetched[1] };
         });
       }
@@ -921,15 +922,30 @@
           if (read.refusal !== "") {
             throw new Error(read.refusal);
           }
-          return { bytes: bytes, text: read.roomText, hasPROMs: read.hasPROMs, screens: read.screens };
+          return { bytes: bytes, text: read.roomText, hasPROMs: read.hasPROMs, packs: read.packs, screens: read.screens };
         });
       }
 
       function startFromSnapshot(url, opened) {
         introduceTheRoom(url, opened.text);
         showStatus("Starting from the snapshot ...");
-        return showTheAltos(url, opened.text).then(function() { return opened.hasPROMs ? NO_PROMS : fetchPROMsOf(machineRuns); }).then(function(proms) {
-          startTheWorkers({ proms: proms, packs: [], snapshot: opened.bytes });
+        return showTheAltos(url, opened.text).then(function() {
+          return Promise.all([opened.hasPROMs ? NO_PROMS : fetchPROMsOf(machineRuns), wholeSnapshot(url, opened)]);
+        }).then(function(fetched) {
+          startTheWorkers({ proms: fetched[0], packs: [], snapshot: fetched[1] });
+        });
+      }
+
+      function wholeSnapshot(url, opened) {
+        if (opened.packs.length === 0) {
+          return Promise.resolve(opened.bytes);
+        }
+        return readPacksOf(Array.from(machineRuns.keys()), function(pack) { return opened.packs.includes(pack.path); }).then(function(packs) {
+          var whole = withFiles(packs, function() { return Module.wholeSnapshot(url, opened.text, opened.bytes); });
+          if (whole.problem !== undefined) {
+            throw new Error(whole.problem);
+          }
+          return whole.bytes;
         });
       }
 
@@ -948,7 +964,7 @@
           if (carried.problem !== undefined) {
             throw new Error(carried.problem);
           }
-          return startFromSnapshot(carried.file, { bytes: bytes, text: carried.text, hasPROMs: carried.hasPROMs });
+          return startFromSnapshot(carried.file, { bytes: bytes, text: carried.text, hasPROMs: carried.hasPROMs, packs: carried.packs });
         }).catch(showThatItIsNotStarted);
       }
 

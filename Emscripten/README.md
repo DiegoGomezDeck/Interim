@@ -85,7 +85,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   as its name, description, help, runs (each the object `RunObject_Emscripten` makes of the `Run`, so no page keeps a copy of the run format), labels and snapshots, or its `problem`, `startRoom`, which makes its `RoomPage_Emscripten`,
   `resizeRoom` (the place of `#roomScreens` and the window in window coordinates, and the device pixel ratio), `roomPlacement` (which Alto is
   focused, whether it is alone, and for each Alto whether it shows, where its screen and title go and whether its title is turned), `roomCard` (where a card of a size goes for an Alto),
-  `roomLanes`, `readSnapshot` (why a snapshot does not open in the room, or nothing, and the screen of each of its Altos as RGBA bytes, and the JSON of the room it opens in, its own or the page's), `roomCarriedBy` (the file name and the JSON of the room a snapshot carries, or the `problem` that keeps it from opening), `tapRoom`, `focusRoom`, `toggleRoomAlone`, `beginRoomPinch`, `pinchRoom` and `turnRoomWheel` (they answer whether the pinch changed the view), `showRoomOverview`, `roomFocused`
+  `roomLanes`, `readSnapshot` (why a snapshot does not open in the room, or nothing, and the screen of each of its Altos as RGBA bytes, and the JSON of the room it opens in, its own or the page's), `roomCarriedBy` (the file name and the JSON of the room a snapshot carries, or the `problem` that keeps it from opening), `wholeSnapshot` (the bytes of a snapshot with its disks back in it, or the `problem`), `tapRoom`, `focusRoom`, `toggleRoomAlone`, `beginRoomPinch`, `pinchRoom` and `turnRoomWheel` (they answer whether the pinch changed the view), `showRoomOverview`, `roomFocused`
   (-1 in the overview), `playRoomSound`, `takesKey`, `takesMouseButton` and `isPasteShortcut`; for `room-worker.js`
   `startLane` and `startLaneFromSnapshot`, which start one lane of the room in a Web Worker (`LaneWorker_Emscripten`), and `laneFocus`,
   `laneKeyDown`, `laneKeyUp`, `laneMouseDown`, `laneMouseUp`, `laneMouseMoved`, `laneTouchBegan`, `laneTouchMoved`, `laneTouchEnded`, `laneTouchCancelled`, `lanePaste`, `lanePowerOff` and `lanePowerOn`; and `systemPROMs`; logs the `AltoBanner` as one monospace message
@@ -426,7 +426,7 @@ A snapshot that carries the JSON of its room opens in that room, and the page ta
 that carries none, in the room of the page.
 The page's `readSnapshot` (`RoomSnapshot::refusalFor`) says
 whether it opens: one of other hardware than its room, damaged or not fetched is disabled with the reason under it, and the user
-chooses again. Then the page fetches no pack, and the PROMs only for a snapshot saved before it had them inside, and each Worker opens the
+chooses again. Then the page fetches the PROMs and the packs only if they are not inside the snapshot, and each Worker opens the
 Altos of its lane with `startLaneFromSnapshot`, at the cycle they were saved at. The panel shows the help of that
 snapshot above the room's. The page types nothing for the user.
 
@@ -558,7 +558,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
 - Open a snapshot, room or run from my computer…, in Info, and Open…, in the lobby, open a file of the computer (`html/opened-files.js`). A JSON, room or run, starts with its packs from the server. The page keeps its text in
   the tab's `sessionStorage` and loads itself again as `room.html?opened=<file>`, so a reload keeps it; another tab says to open it again.
   A snapshot, known by its first bytes, starts where it was saved in the room it carries (`roomCarriedBy`), which the server need not have, nor its packs, nor the PROMs;
-  one saved before snapshots had their PROMs takes them from it. The browser keeps the last one opened in its `indexedDB`, as it takes megabytes, and the page is `room.html?snapshot=<file>`.
+  one saved without its disks or its PROMs takes from it those it lacks, and the page puts the disks back in it (`wholeSnapshot`) before the Workers start. The browser keeps the last one opened in its `indexedDB`, as it takes megabytes, and the page is `room.html?snapshot=<file>`.
   One that is damaged, or was saved before snapshots carried their room, is not started, and the status says why.
 - The status says why a room is not started ("Not started: ...") and which Altos have no pack in drive 0, so nothing boots on them.
 - On a phone every control of the page and the card is at least 44 px tall, and the masthead is one line with the name of the room.

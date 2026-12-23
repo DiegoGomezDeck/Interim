@@ -66,6 +66,20 @@ RoomSnapshot RoomSnapshot::withRoomFile(const RoomFile& file) const {
   return autonomous;
 }
 
+RoomSnapshot RoomSnapshot::withMachines(const std::vector<MachineSnapshot>& machines) const {
+  RoomSnapshot changed(machines);
+  changed._roomFile = _roomFile;
+  return changed;
+}
+
+RoomSnapshot RoomSnapshot::withoutPROMs() const {
+  std::vector<MachineSnapshot> machines = _machines;
+  for (MachineSnapshot& machine : machines) {
+    machine.removePROMs();
+  }
+  return withMachines(machines);
+}
+
 const RoomFile& RoomSnapshot::roomFile() const {
   if (!_roomFile.has_value()) {
     throw std::runtime_error("this snapshot does not carry its room: open the room it was saved in and choose it there");
@@ -161,6 +175,12 @@ std::vector<std::unique_ptr<FrameBuffer>> RoomSnapshot::screens() const {
 
 bool RoomSnapshot::hasPROMs() const {
   return std::all_of(_machines.begin(), _machines.end(), [](const MachineSnapshot& machine) { return machine.hasPROMs(); });
+}
+
+void RoomSnapshot::requirePROMs(const PROMImages& installed) const {
+  for (const MachineSnapshot& machine : _machines) {
+    machine.promsOr(installed);
+  }
 }
 
 std::string RoomSnapshot::refusalFor(const Room& room) const {

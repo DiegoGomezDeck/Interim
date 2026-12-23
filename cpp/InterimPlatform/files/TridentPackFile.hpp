@@ -1,11 +1,11 @@
 #ifndef TridentPackFile_hpp
 #define TridentPackFile_hpp
 
-#include "disk/DiskPack.hpp"
 #include "disk/DiskRecord.hpp"
 #include "disk/PackGeometry.hpp"
 #include "files/ByteSource.hpp"
 #include "files/Deflater.hpp"
+#include "files/PackImage.hpp"
 #include "trident/TridentDrive.hpp"
 
 #include <stddef.h>
@@ -13,7 +13,7 @@
 #include <vector>
 
 
-class TridentPackFile : public DiskPack {
+class TridentPackFile : public PackImage {
 private:
   static const int WORD_BYTES             = 2;
   static const int SKIPPED_BYTES          = 2;
@@ -41,10 +41,6 @@ private:
 
   void readImage(ByteSource* image, const std::string& name);
 
-  void readSector(int sector, const std::vector<unsigned char>& bytes);
-
-  std::vector<unsigned char> imageOf(int sector) const;
-
   size_t headerAndLabelOffset(int sector, DiskRecord record, int word) const;
 
 public:
@@ -63,6 +59,10 @@ public:
   unsigned short read(int cylinder, int head, int sector, DiskRecord record, int word) const override;
 
   void write(int cylinder, int head, int sector, DiskRecord record, int word, unsigned short value) override;
+
+  std::vector<unsigned char> imageOf(int sector) const override;
+
+  void replace(int sector, const std::vector<unsigned char>& image) override;
 
   std::vector<unsigned char> bytes() const;
 

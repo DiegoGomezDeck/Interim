@@ -9,6 +9,7 @@
 #include "snapshots/KeptPROMs.hpp"
 #include "snapshots/MachineHardware.hpp"
 #include "snapshots/NamedBlocks.hpp"
+#include "snapshots/PackChanges.hpp"
 
 #include <memory>
 #include <string>
@@ -26,6 +27,12 @@ private:
 
   static std::string nameOfTrident(int drive);
 
+  static std::string changesOf(const std::string& pack);
+
+  void addChanges(const std::string& pack, const PackChanges& changes);
+
+  std::unique_ptr<PackChanges> changesIn(const std::string& pack) const;
+
 public:
   MachineSnapshot(const MachineHardware& hardware, const InterimSession& session);
 
@@ -35,7 +42,17 @@ public:
 
   void addTridentPack(int drive, const TridentPackFile& pack);
 
+  void keepOnlyChangesOf(DiskUnit unit, const DiskPackFile& original);
+
+  void keepOnlyChangesOfTrident(int drive, const TridentPackFile& original);
+
+  std::unique_ptr<PackChanges> changesOf(DiskUnit unit) const;
+
+  std::unique_ptr<PackChanges> changesOfTrident(int drive) const;
+
   void addPROMs(const KeptPROMs& proms);
+
+  void removePROMs();
 
   bool hasPROMs() const;
 

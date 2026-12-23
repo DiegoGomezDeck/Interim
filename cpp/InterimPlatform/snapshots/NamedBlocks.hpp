@@ -27,6 +27,8 @@ public:
 
   void add(const std::string& name, const std::vector<unsigned char>& block);
 
+  void remove(const std::string& name);
+
   bool has(const std::string& name) const;
 
   const std::vector<unsigned char>& at(const std::string& name) const;

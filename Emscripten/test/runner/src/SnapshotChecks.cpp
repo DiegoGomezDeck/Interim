@@ -11,6 +11,7 @@
 
 const std::string SnapshotChecks::TIME_SERVER_ROOM       = "?room=rooms/time-server.json";
 const std::string SnapshotChecks::TIME_SERVER_FILE       = "snapshots/time-server.snapshot";
+const std::string SnapshotChecks::GATEWAY_PACK           = "disks/diablo/good/gateway.dsk44";
 const std::string SnapshotChecks::PREPARED_ROOM          = "?room=rooms/prepared.json";
 const std::string SnapshotChecks::PREPARED               = R"json({"name":"Prepared","help":"Type `Ftp` here.","machines":[{"label":"Here","drive0":null},{"label":"There","drive0":null}],
   "snapshots":[{"label":"Both ready","file":"snapshots/ready.snapshot","help":"Type `102#` <b>here</b>"},{"label":"Not saved","file":"snapshots/missing.snapshot"},{"label":"Half ready","file":"snapshots/half.snapshot"}]})json";
@@ -98,6 +99,7 @@ void SnapshotChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageRefusesTheSnapshotOfAnotherHardware(report); });
   checks.add([this](Report& report) { testRoomPageOpensASnapshotInTheRoomItCarries(report); });
   checks.add([this](Report& report) { testLobbyOpensASnapshotFromTheComputerWithNothingOfItsOnTheServer(report); });
+  checks.add([this](Report& report) { testRoomPageTakesFromTheServerTheDisksASnapshotDoesNotCarry(report); });
   checks.add([this](Report& report) { testLobbySaysWhyASnapshotFromTheComputerDoesNotOpen(report); });
   checks.add([this](Report& report) { testRoomPageTakesOneChoiceAtATime(report); });
   checks.add([this](Report& report) { testRoomPanelShowsTheHelpOfTheSnapshotAboveTheRooms(report); });
@@ -359,6 +361,32 @@ void SnapshotChecks::testLobbyOpensASnapshotFromTheComputerWithNothingOfItsOnThe
   page->evaluate("() => { document.getElementById('roomStatus').textContent = ''; location.reload(); }");
   page->waitedForFunction("() => document.getElementById('roomStatus') !== null && document.getElementById('roomStatus').textContent === 'Running.'", JSON(), App::STATUS_TIMEOUT_MILLIS);
   report.check("room: a page with a snapshot of the computer, loaded again, starts from it again", page->textContent("#roomStatus") == "Running." && page->textContent("#roomName") == "Mine", page->textContent("#roomStatus"));
+}
+
+void SnapshotChecks::testRoomPageTakesFromTheServerTheDisksASnapshotDoesNotCarry(Report& report) const {
+  if (skipsWithoutTheTimeServerSnapshot(report, "a snapshot without its disks opens with those of the server")) {
+    return;
+  }
+  const std::string gateway = bytesIn("restricted/" + GATEWAY_PACK);
+  SnapshotFile      light   = timeServerCarrying(CommittedFiles(_tests.build().app("rooms")).named("time-server.json"));
+  light.keepOnlyChangesOf("Alto 1", "drive 0", gateway);
+  const App::Routes served = { { "**/" + TIME_SERVER_FILE, Route::fulfill(200, "application/octet-stream", light.bytes()) } };
+  const Room        room(_tests, TIME_SERVER_ROOM, served);
+  choiceOf(room);
+  room.page().click(SECOND_START);
+  const std::string status = statusOnceNotFetching(room);
+  const bool        runs   = room.page().waitedForFunction("() => Module.roomCycles(0) > 60000000 && Module.roomCycles(1) > 60000000", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const std::string packs  = fetchedOf(room).stringify();
+  report.check("room: a snapshot that has only what changed in a disk takes that disk from the server, and no other",
+               status == "Running." && runs && packs.find(GATEWAY_PACK) != std::string::npos && packs.find("diag.dsk") == std::string::npos, status + packs);
+  room.checkNoPageErrors(report);
+  App::Routes changed = served;
+  changed.push_back({ "**/" + GATEWAY_PACK, Route::fulfill(200, "application/octet-stream", "x" + gateway.substr(1)) });
+  const Room other(_tests, TIME_SERVER_ROOM, changed);
+  choiceOf(other);
+  other.page().click(SECOND_START);
+  report.check("room: a snapshot without a disk that is another on the server is not started, and the page says which",
+               statusOnceNotFetching(other) == "Not started: the disk gateway.dsk44 here is not the one this snapshot was saved with", statusOnceNotFetching(other));
 }
 
 void SnapshotChecks::testLobbySaysWhyASnapshotFromTheComputerDoesNotOpen(Report& report) const {

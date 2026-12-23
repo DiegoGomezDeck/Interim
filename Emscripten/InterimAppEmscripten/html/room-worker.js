@@ -4,11 +4,6 @@ var frameBuffers = {};
 var waiting      = [];
 var ready        = false;
 
-function writeFile(path, buffer) {
-  Module.FS.mkdirTree(path.substring(0, path.lastIndexOf("/")) || "/");
-  Module.FS.writeFile(path, new Uint8Array(buffer));
-}
-
 function startLane(message) {
   if (message.snapshot) {
     return Module.startLaneFromSnapshot(message.promFolder, message.url, message.text, message.lane, message.focused, message.snapshot);
@@ -28,12 +23,10 @@ function setPower(power) {
 function start(message) {
   Module.FS.mkdirTree(message.promFolder);
   message.proms.forEach(function(prom) { writeFile(message.promFolder + "/" + prom.name, prom.buffer); });
-  message.packs.forEach(function(pack) { writeFile(pack.path, pack.buffer); });
-  var failure = startLane(message);
+  var failure = withFiles(message.packs, function() { return startLane(message); });
   if (failure === "" && message.powers) {
     message.powers.forEach(setPower);
   }
-  message.packs.forEach(function(pack) { Module.FS.unlink(pack.path); });
   postMessage(failure === "" ? { kind: "started" } : { kind: "failure", text: failure });
 }
 
@@ -131,4 +124,4 @@ var Module = {
   }
 };
 
-importScripts("InterimAppEmscripten.js");
+importScripts("module-files.js", "InterimAppEmscripten.js");
