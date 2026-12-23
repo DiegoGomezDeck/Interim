@@ -22,7 +22,7 @@ const std::string LauncherChecks::LAUNCHER_CARDS = R"js(() => Array.from(documen
 }))js";
 const std::string LauncherChecks::EXPECTED_LAUNCHER_CARDS = R"js(runs => {
   const packDetail = (unit, path) => ({ text: 'drive ' + unit + ': ' + (path ? path.split('/').pop() : 'none'), title: path || null });
-  const read       = runs.map(({ file, text }) => Module.readRun('runs/' + file, text));
+  const read       = runs.map(({ file, text }) => Module.readRoom('runs/' + file, text).runs[0]);
   const cards      = runs.map(({ file, text }, index) => {
     const run    = JSON.parse(text);
     const drives = [packDetail(0, run.drive0)].concat(run.drive1 ? [packDetail(1, run.drive1)] : []);

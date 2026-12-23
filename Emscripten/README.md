@@ -34,7 +34,7 @@ This folder is outside `cpp/`, so Babel never converts it.
     new main memory (`AltoIMainMemory`, 64K, or `XMMainMemory`) and the ContrAlto 2 ROM folder of its PROM files
     (`AltoI` or `AltoII`); any other system is refused with the systems it knows.
   - `ControlRAMSize`: the control RAM a run names, `1K` or `3K`, as the core's `ControlMemoryConfiguration` (the
-    Strategy `OneKRAMConfiguration` or `ThreeKRAMConfiguration`) that `Interim_Emscripten`'s session builds its `Alto` with;
+    Strategy `OneKRAMConfiguration` or `ThreeKRAMConfiguration`) that the session of an `InterimMachine_Emscripten` builds its `Alto` with;
     any other size is refused with the sizes it knows.
 - `InterimEmscripten/InterimEmscripten/`: the browser host. Files named `*_Emscripten.cpp` use Emscripten's APIs; the
   rest is plain C++ in the browser's own terms, tested natively and in Chrome (`test/unit/`).
@@ -45,8 +45,8 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `BrowserInput`: a browser's keyboard and mouse events, by their `code`, `key` and `button`, on the Alto a
     `RoomFocus` focuses: the Alto key or keyset key of a code (`KeyboardEventCodes`), the Alto mouse button of a
     button (`MouseEventButtons`), a move, a pasted text; each event answers whether it took it, and `isPaste` tells
-    the platform's paste shortcut (`PasteShortcut`), which it leaves to the browser. `InputDevices_Emscripten` hands
-    it the events of the page's element.
+    the platform's paste shortcut (`PasteShortcut`), which it leaves to the browser. `room-worker.js`
+    hands it the events the page posts.
   - `MonospaceConsoleText`: a text as one `console.log` format, `%c` and its `%` signs doubled, with the monospace style
     that keeps its columns.
   - `FetchedRunFolder`: the `RunFolder` of the run files the launcher fetched, each named with its folder
@@ -67,36 +67,27 @@ This folder is outside `cpp/`, so Babel never converts it.
     as text nodes, never HTML.
   - `RunObject_Emscripten`: a `Run` as the JavaScript object the pages show (its fields with the defaults `RunJSON`
     gives, each command's `label`, `text` and `typed()`, and each Trident pack's `name` and whether it is `blank`, one
-    `BlankTridentPack` names, which is not fetched), or the `problem` that kept `RunJSON` from reading it, or
+    `BlankTridentPack` names, which is not fetched), or the `problem`
     that keeps the web from running it: a run on the UDP cable, as a browser has no UDP.
-  - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `InterimMachine_Emscripten` (one Alto
-    of the page: its PROMs, read from the PROM folder, the `RunSession` of `cpp/InterimPlatform` that runs its `Run` with
+  - `AudioOutput_Emscripten` (the page's speaker), `InterimMachine_Emscripten` (one Alto
+    of a room, in its Web Worker: its PROMs, read from the PROM folder, the `RunSession` of `cpp/InterimPlatform` that runs its `Run` with
     the packs at the run's paths, and the `InterimSessionHost` Adapter of it, as `Interim_iOS`'s machines are; it knows
     its index in the room and passes it first to `Module.onAltoSpeed`, `onAltoActivity`, `onAltoPagePrinted` and
-    `onAltoHalted`, and its halt stops only it; a `FocusableMachine`), `Interim_Emscripten` (the Facade a page starts
-    with a `Room`, the id of the element its input listens on and one canvas id for each Alto; no page uses it since the runs open in `room.html`, only the test programs; one `InterimMachine_Emscripten` for each machine of the room, those that have not
-    halted stepped through `MachineTurns` from the browser's main loop, which it cancels once every Alto has halted,
-    and the host's audio
-    output and input, which a `RoomFocus` gives to the focused Alto). `InputDevices_Emscripten` asks the `RoomFocus` for the focused Alto's `PacedInput` at each event and
-    hands a mousemove's movement to its `MouseHand` (`cpp/Interim`), which turns the core's `AIMMouse` count by
-    count as the session runs the Alto through it. A machine shows its frames on the `MachineDisplay` its
-    `MachineDisplays` (Abstract Factory) makes: `CanvasDisplays_Emscripten`, a `Display_Emscripten` on its canvas, or,
-    in a Web Worker, `PostedDisplays_Emscripten`, a `PostedDisplay_Emscripten` that posts each frame to the page.
+    `onAltoHalted`, and its halt stops only it; a `FocusableMachine`), and its `PostedDisplay_Emscripten`, which posts each
+    frame to the page.
   - `RoomPage_Emscripten` (`room.html`'s room: its `RoomStage`, the pinches of its touch screen and trackpad, its lanes, the page's speaker, a `MachineFocus` that
     tells the page which Alto is focused) and `LaneWorker_Emscripten` (the Facade of one lane of a room in a Web
     Worker: its machines, a `RoomFocus` over them whose speaker is an `AudioSampleBatch`, their `BrowserInput`, their
-    `MachineTurns` stepped from the Worker's main loop, and the cycles and sound it posts to the page each frame); see
+    `LaneTurns` stepped from the Worker's main loop, which it cancels once every Alto of the lane has halted, and the cycles and sound it posts to the page each frame); see
     "Rooms".
-- `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`; for `room.html` `readRoom`, a room file read by `RoomJSON`
-  as its name, description, help, runs (as `readRun` gives one), labels and snapshots, or its `problem`, `startRoom`, which makes its `RoomPage_Emscripten`,
+- `InterimAppEmscripten/`: `main.cpp` (embind, for `room.html`, `readRoom`, a room or run file read by `RoomJSON`
+  as its name, description, help, runs (each the object `RunObject_Emscripten` makes of the `Run`, so no page keeps a copy of the run format), labels and snapshots, or its `problem`, `startRoom`, which makes its `RoomPage_Emscripten`,
   `resizeRoom` (the place of `#roomScreens` and the window in window coordinates, and the device pixel ratio), `roomPlacement` (which Alto is
   focused, whether it is alone, whether the titles are turned, and for each Alto whether it shows and where its screen and title go), `roomCard` (where a card of a size goes for an Alto),
   `roomLanes`, `snapshotRefusal` (why a snapshot does not open in the room, or nothing), `tapRoom`, `focusRoom`, `toggleRoomAlone`, `beginRoomPinch`, `pinchRoom` and `turnRoomWheel` (they answer whether the pinch changed the view), `showRoomOverview`, `roomFocused`
   (-1 in the overview), `playRoomSound`, `takesKey`, `takesMouseButton` and `isPasteShortcut`; for `room-worker.js`
   `startLane` and `startLaneFromSnapshot`, which start one lane of the room in a Web Worker (`LaneWorker_Emscripten`), and `laneFocus`,
-  `laneKeyDown`, `laneKeyUp`, `laneMouseDown`, `laneMouseUp`, `laneMouseMoved`, `laneTouchBegan`, `laneTouchMoved`, `laneTouchEnded`, `laneTouchCancelled` and `lanePaste`; `systemPROMs`, `packImage`, `typeOnAlto`, which pastes a text on the running Alto,
-  and `readRun`, a run file read by `RunJSON` as the object `RunObject_Emscripten` makes of the `Run`, or its
-  `problem`, so no page keeps a copy of the run format; logs the `AltoBanner` as one monospace message
+  `laneKeyDown`, `laneKeyUp`, `laneMouseDown`, `laneMouseUp`, `laneMouseMoved`, `laneTouchBegan`, `laneTouchMoved`, `laneTouchEnded`, `laneTouchCancelled` and `lanePaste`; and `systemPROMs`; logs the `AltoBanner` as one monospace message
   to the console, on a page, not in a Worker), `html/index.html` (the launcher, the root of the site, which loads the same wasm to read the runs),
   `html/room.html` (the page that runs the Altos of a room or a run; each canvas shows `html/splash.png`, the iOS launch splash, pixelated,
   while the page fetches and until its first `Module.onAltoActivity`, the first frame, and keeps it when the Alto cannot start; the page around them is
@@ -111,7 +102,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   apple-touch-icon), `html/room.html` (the page of a room) and `html/room-worker.js` (the Web Worker of each lane of a room, see "Rooms"); the build copies
   `resources/runs/` (the run files), `resources/rooms/` (the room files) and `resources/help/` (their helps, as `help/`), which every host reads, next to the page, and writes
   `runs/index.json` and `rooms/index.json` with `tools/list-runs.sh` (see "Runs").
-- `test/unit/`: doctest suite of the plain C++ host, built with the shared host's tests (`cpp/InterimTests/src/host/`). `test/browser/`: test programs (display, input, audio, alto: a deleted `Interim_Emscripten` requests no more frames, one whose Alto halts tells the page once and requests no more, and in a room of two the second Alto runs on after the first halts). `test/runner/` builds
+- `test/unit/`: doctest suite of the plain C++ host, built with the shared host's tests (`cpp/InterimTests/src/host/`). `test/browser/`: test programs (display, audio, printer, alto: a deleted `LaneWorker_Emscripten` requests no more frames, and an `InterimMachine_Emscripten` whose Alto halts tells the page once). `test/runner/` builds
   `interim-browser-tests`, a native C++ program that drives headless Chrome through chromedriver and WebKit through
   `WebKitWebDriver` with the W3C WebDriver protocol, and Chrome's DevTools commands through chromedriver; it runs both in
   headless Chrome, the doctest suite with the PROMs and xmsmall.dsk fetched into its MEMFS, so it boots xmsmall.dsk
@@ -173,7 +164,7 @@ tall, beside it. Each holds its mouse button from the touch until the last finge
 button while another drags, to select or to choose in a menu: they are the Web Worker's `mouseDown` and
 `mouseUp` on the focused Alto, and are disabled in the overview.
 
-`InputDevices_Emscripten` hands every key, mouse button and keyset key event to the core's `InputPacer`, through the
+`BrowserInput` hands every key, mouse button and keyset key event to the core's `InputPacer`, through the
 `PacedInput` (in `cpp/Interim`) of the focused Alto, which `Alto::run` elapses by the cycles it runs. When a room's focus moves, the Alto that loses it has every key, mouse button and keyset key the host held down released, paced the same way. The Alto has no input latches: software reads UTILIN (177030B)
 and KBDAD (177034B-177037B) when it likes, and the Alto OS keyboard handler takes one key transition per 60 Hz field.
 So the `InputPacer` applies one change at a time, each held before the next: a key two fields of 98000 cycles, a mouse
@@ -182,8 +173,8 @@ keydown and keyup in one JavaScript task) reach the Alto. The browser tests type
 
 Cmd+V on a Mac, Ctrl+V elsewhere, types the clipboard's text into the Alto while the canvas has the focus (a click on
 it gives it). The shortcut's keydown is left to the browser, neither pressed on the Alto nor prevented, so the browser
-fires its `paste` event on the canvas; `InputDevices_Emscripten` takes the event's `text/plain` (no permission asked)
-and hands it to the `PacedInput`'s `PastedText`, which types it through the `InputPacer` as each frame elapses: each
+fires its `paste` event on the canvas; the page takes the event's `text/plain` (no permission asked)
+and `BrowserInput` hands it to the `PacedInput`'s `PastedText`, which types it through the `InputPacer` as each frame elapses: each
 character's key down and up, with SHIFT_RIGHT down around it when the character is shifted, one change each two
 fields, about 15 characters a second, half that for shifted ones. `KeyboardCharacters` gives each character its key
 from the Alto OS's own table; a carriage return, a line feed or both type RETURN, a tab TAB, and characters the Alto
@@ -540,12 +531,12 @@ has cores falls below real time again, each Alto on its own, and its card shows 
   (`startLane`, a `LaneWorker_Emscripten`): an `InterimMachine_Emscripten` for each machine of the lane, stepped
   through `MachineTurns` from the Worker's own main loop (`requestAnimationFrame` where the Worker has it, else
   Emscripten's timer).
-- Frames (`PostedDisplay_Emscripten`, the `MachineDisplays` of the Worker): at the end of a frame the machine paints
+- Frames (`PostedDisplay_Emscripten`): at the end of a frame the machine paints
   its screen as RGBA into an `ArrayBuffer` and posts it to the page as a transferable, so no copy crosses threads; the
   page puts it on the machine's canvas and posts the buffer back. Each machine has two buffers: when neither is back,
   the Worker skips painting that frame, so frames go no faster than the page draws them, at the display's rate. No
   `SharedArrayBuffer`, so the page needs no COOP/COEP headers.
-- Input: the page listens on `#roomScreens` as `InputDevices_Emscripten` does on the canvas of a test program, takes (prevents the
+- Input: the page listens on `#roomScreens`, takes (prevents the
   browser's default of) what an Alto takes (`takesKey`, `takesMouseButton`, never the paste shortcut,
   `isPasteShortcut`) and posts each key, button, move and paste to the Worker of the focused Alto, whose
   `BrowserInput` gives it to that Alto through the Worker's `RoomFocus`. A click that focuses posts the focus to
@@ -588,7 +579,7 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
   counter for each pack and audio sink (`counting`, `countingTrident`), which `InterimSession` loads into and connects to its `Alto`. The emulator's functions are built inside `Processor`, so the
   emulator's cycles are the frame's cycles minus the other tasks' counted ones; Processor calls `executing()` once a
   cycle for the executing task, so that is exact (the core acceptance test `AltoIIActivityTest` counts all 16 and gets
-  every cycle once). After each frame `InterimSession` shows the activity to `Interim_Emscripten`, which hands
+  every cycle once). After each frame `InterimSession` shows the activity to its `InterimMachine_Emscripten`, which hands
   `ActivityJSON` to `Module.onAltoActivity` (one call a frame), and calls `startFrame()`, the one modifier: every other method is a query.
 - **What it shows:**
   - Running / Halted (`Alto::isHalted`).

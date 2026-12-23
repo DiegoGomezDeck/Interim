@@ -2,23 +2,11 @@
 
 #include "BackgroundObject_Emscripten.hpp"
 #include "BlankTridentPack.hpp"
-#include "RunJSON.hpp"
-
-#include <exception>
 
 using emscripten::val;
 
 
 const std::string RunObject_Emscripten::NO_UDP = ": a browser has no UDP, so the web cannot plug its Alto into the UDP cable";
-
-val RunObject_Emscripten::read(const std::string& file, const std::string& json) {
-  try {
-    return inTheBrowser(RunJSON::nameOf(file), RunJSON::read(file, json));
-  }
-  catch (const std::exception& unreadable) {
-    return problem(unreadable.what());
-  }
-}
 
 val RunObject_Emscripten::inTheBrowser(const std::string& owner, const Run& run) {
   if (run.isOnUDPCable()) {

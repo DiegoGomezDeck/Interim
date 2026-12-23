@@ -1,7 +1,6 @@
 #include "BackgroundObject_Emscripten.hpp"
 #include "Credits_Emscripten.hpp"
 #include "HelpText_Emscripten.hpp"
-#include "Interim_Emscripten.hpp"
 #include "KeyboardEventCodes.hpp"
 #include "LaneWorker_Emscripten.hpp"
 #include "LauncherRooms_Emscripten.hpp"
@@ -16,12 +15,10 @@
 #include "RectObject_Emscripten.hpp"
 #include "RoomPage_Emscripten.hpp"
 #include "Run.hpp"
-#include "RunJSON.hpp"
 #include "RunObject_Emscripten.hpp"
 #include "RunText.hpp"
 #include "banner/AltoBanner.hpp"
 #include "disk/DiskUnit.hpp"
-#include "files/DiskPackFile.hpp"
 #include "input/MouseEventButtons.hpp"
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
@@ -42,35 +39,14 @@
 using emscripten::val;
 
 
-static const char* const CANVAS_ID    = "altoScreen";
-static const int         RUN_ALTO     = 0;
-static const int         NOT_FOCUSED  = -1;
-static const PageSize    ALTO_SCREEN(606, 808);
+static const int      NOT_FOCUSED = -1;
+static const PageSize ALTO_SCREEN(606, 808);
 
-static Interim_Emscripten*                    interim = NULL;
 static std::unique_ptr<RoomPage_Emscripten>   roomPage;
 static std::unique_ptr<LaneWorker_Emscripten> laneWorker;
 
-static void forgetAlto() {
-  delete interim;
-  interim = NULL;
-}
-
 static bool isApplePlatform() {
   return PasteShortcut::isApplePlatform(val::global("navigator")["platform"].as<std::string>());
-}
-
-static std::string startAlto(const std::string& promFolder, const std::string& runFile, const std::string& runText, const std::string& pack0, const std::string& pack1) {
-  forgetAlto();
-  try {
-    interim = new Interim_Emscripten(CANVAS_ID, { CANVAS_ID }, promFolder, Room(RunJSON::read(runFile, runText).withPacks(pack0, pack1)));
-  }
-  catch (const std::exception& failure) {
-    forgetAlto();
-    return failure.what();
-  }
-  interim->start();
-  return "";
 }
 
 static val snapshotsOf(const Room& room) {
@@ -354,45 +330,7 @@ static val systemPROMs(const std::string& name) {
   return proms;
 }
 
-static double altoCycles() {
-  return interim == NULL ? 0 : (double) interim->cycles(RUN_ALTO);
-}
-
-static void typeOnAlto(const std::string& text) {
-  if (interim != NULL) {
-    interim->paste(text);
-  }
-}
-
-static void pressMouseButton(int button) {
-  if (interim != NULL) {
-    interim->mouseButtonDown(button);
-  }
-}
-
-static void releaseMouseButton(int button) {
-  if (interim != NULL) {
-    interim->mouseButtonUp(button);
-  }
-}
-
-static val packImage(int unit) {
-  const DiskPackFile* pack = interim == NULL ? NULL : interim->pack(RUN_ALTO, diskUnit(unit));
-  if (pack == NULL) {
-    return val::null();
-  }
-  return bytesOf(pack->bytes());
-}
-
-static val printedPagesPDF() {
-  if (interim == NULL) {
-    return val::null();
-  }
-  return bytesOf(interim->printedPagesPDF(RUN_ALTO));
-}
-
 EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
-  emscripten::function("startAlto", &startAlto);
   emscripten::function("readRoom", &roomPlan);
   emscripten::function("snapshotRefusal", &snapshotRefusal);
   emscripten::function("startRoom", &startRoom);
@@ -430,14 +368,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("lanePackImage", &lanePackImage);
   emscripten::function("lanePrintedPagesPDF", &lanePrintedPagesPDF);
   emscripten::function("systemPROMs", &systemPROMs);
-  emscripten::function("altoCycles", &altoCycles);
-  emscripten::function("packImage", &packImage);
-  emscripten::function("typeOnAlto", &typeOnAlto);
-  emscripten::function("pressMouseButton", &pressMouseButton);
-  emscripten::function("releaseMouseButton", &releaseMouseButton);
-  emscripten::function("printedPagesPDF", &printedPagesPDF);
   emscripten::function("notOnTheServer", &RunText::notOnTheServer);
-  emscripten::function("readRun", &RunObject_Emscripten::read);
   emscripten::function("credits", &Credits_Emscripten::credits);
   emscripten::function("helpSections", &HelpText_Emscripten::sections);
   emscripten::function("helpHTML", &HelpText_Emscripten::html);
