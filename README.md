@@ -47,8 +47,8 @@ The screenshots on the cards and three background images show Xerox software or 
 git, and no script downloads them. Without them a card says No screenshot, and the page around the Alto keeps its plain
 color; all the rest works. To have them, save your own in `resources/restricted/`, which `./fetch-resources.sh` keeps:
 
-- `screenshots/<name>.png`, as the `screenshot` of the run or room file says: the Screenshot button of `alto.html`
-  saves the one of a run, and the one in the card of an Alto, that of a room. `./serve-wasm.sh` lists them as it starts, so start it again.
+- `screenshots/<name>.png`, as the `screenshot` of the run or room file says: the Screenshot button in the card of an Alto saves
+  the one of its run or room. `./serve-wasm.sh` lists them as it starts, so start it again.
 - `backgrounds/<name>.jpg`, as the `backgroundImage` of the file says; its `backgroundCredit` tells where the image
   comes from.
 
@@ -147,10 +147,10 @@ A run that names no Trident pack or no printer is an Alto without that board.
 
 - **Web** ([Emscripten/README.md](Emscripten/README.md)): the core in WebAssembly drawing on a canvas. The launcher at
   the site's root shows the rooms and then the featured runs as cards, with Show all runs for the rest;
-  `alto.html?run=...` boots a run, shows a splash until the first frame, and has the Drives, Status and Mouse panels,
-  the Printer panel of a run with a printer, the hardware activity panel, the run's help and a button that types its
-  `commands`; `room.html?room=...` boots a room, each Alto in a Web Worker of its own and those on the cable together in
-  one, and `room.html?room=runs/...` a run, as a room of one Alto. On a touch screen a finger moves the mouse, and the page shows its three buttons. A run is a JSON file in
+  `room.html?room=...` boots a room or a run, which is a room of one Alto, shows a splash until the first frame, and has a
+  panel with its help and a card for each Alto with its speed, the activity of its hardware, a button that types each of its
+  `commands`, its drives and the sheets of its printer. Each Alto runs in a Web Worker of its own and those on the cable together in
+  one. On a touch screen a finger moves the mouse, and the page shows its three buttons. A run is a JSON file in
   `resources/runs/` naming the system (Alto I or Alto II XM), the control RAM, the packs, the
   printer and the background, a color or an image, around the Alto's screen.
 - **iPad and iPhone** ([iOS/README.md](iOS/README.md)): one UIKit app, `iOS/Interim.xcodeproj`, that lists the same

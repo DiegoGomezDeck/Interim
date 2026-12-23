@@ -114,6 +114,8 @@ private:
 
   void testLauncherLinksToOpenRun(Report& report) const;
 
+  void testAltoPageGoesToTheRunInTheRoomPage(Report& report) const;
+
   void testAppLinksToTheLauncher(Report& report) const;
 
   void testEveryPageLinksTheInterimIcons(Report& report) const;

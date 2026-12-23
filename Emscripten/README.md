@@ -50,7 +50,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `MonospaceConsoleText`: a text as one `console.log` format, `%c` and its `%` signs doubled, with the monospace style
     that keeps its columns.
   - `FetchedRunFolder`: the `RunFolder` of the run files the launcher fetched, each named with its folder
-    (`runs/games.json`), so a `RunCatalogue` reads them and says what is wrong with one as `alto.html` does.
+    (`runs/games.json`), so a `RunCatalogue` reads them and says what is wrong with one as `room.html` does.
   - `LauncherRuns_Emscripten`: embind's `LauncherRuns`, the runs of the launcher: a `RunCatalogue` of a
     `FetchedRunFolder` and its `RunSelection` without the runs on the UDP cable, which the web cannot run; `runs()` as
     the pages' objects, `shown()` the catalogue indexes of the
@@ -74,8 +74,7 @@ This folder is outside `cpp/`, so Babel never converts it.
     the packs at the run's paths, and the `InterimSessionHost` Adapter of it, as `Interim_iOS`'s machines are; it knows
     its index in the room and passes it first to `Module.onAltoSpeed`, `onAltoActivity`, `onAltoPagePrinted` and
     `onAltoHalted`, and its halt stops only it; a `FocusableMachine`), `Interim_Emscripten` (the Facade a page starts
-    with a `Room`, the id of the element its input listens on and one canvas id for each Alto: `alto.html`'s run as a
-    room of one on its one canvas; one `InterimMachine_Emscripten` for each machine of the room, those that have not
+    with a `Room`, the id of the element its input listens on and one canvas id for each Alto; no page uses it since the runs open in `room.html`, only the test programs; one `InterimMachine_Emscripten` for each machine of the room, those that have not
     halted stepped through `MachineTurns` from the browser's main loop, which it cancels once every Alto has halted,
     and the host's audio
     output and input, which a `RoomFocus` gives to the focused Alto). `InputDevices_Emscripten` asks the `RoomFocus` for the focused Alto's `PacedInput` at each event and
@@ -97,11 +96,11 @@ This folder is outside `cpp/`, so Babel never converts it.
   `startLane` and `startLaneFromSnapshot`, which start one lane of the room in a Web Worker (`LaneWorker_Emscripten`), and `laneFocus`,
   `laneKeyDown`, `laneKeyUp`, `laneMouseDown`, `laneMouseUp`, `laneMouseMoved`, `laneTouchBegan`, `laneTouchMoved`, `laneTouchEnded`, `laneTouchCancelled` and `lanePaste`; `systemPROMs`, `packImage`, `typeOnAlto`, which pastes a text on the running Alto,
   and `readRun`, a run file read by `RunJSON` as the object `RunObject_Emscripten` makes of the `Run`, or its
-  `problem`, so `alto.html` keeps no copy of the run format; logs the `AltoBanner` as one monospace message
+  `problem`, so no page keeps a copy of the run format; logs the `AltoBanner` as one monospace message
   to the console, on a page, not in a Worker), `html/index.html` (the launcher, the root of the site, which loads the same wasm to read the runs),
-  `html/alto.html` (the page that runs the Alto; its canvas shows `html/splash.png`, the iOS launch splash, pixelated,
-  until the first `Module.onAltoActivity`, the first frame, and keeps it when the Alto cannot start; the page around it is
-  plain black, or the `backgroundColor` of the run in `alto.html` and of the room in `room.html`, so no dither blurs the edges of the Alto screen), `html/interim.css` (the dark look both pages share, the launcher on the
+  `html/room.html` (the page that runs the Altos of a room or a run; each canvas shows `html/splash.png`, the iOS launch splash, pixelated,
+  while the page fetches and until its first `Module.onAltoActivity`, the first frame, and keeps it when the Alto cannot start; the page around them is
+  plain black, or the `backgroundColor` of the room or run, so no dither blurs the edges of the Alto screen), `html/alto.html` (the address of a run before it opened in `room.html`: it goes there, so a saved link works), `html/interim.css` (the dark look both pages share, the launcher on the
   Smalltalk desktop: the 50% black and white dither, a 2 by 2 PNG drawn pixelated with one CSS pixel per check, the
   size of an Alto pixel on the canvas: one device pixel at 1x, 2 by 2 at 2x, and still black and white at 1.25x, where
   checks of 1 and 2 device pixels alternate (a CSS gradient turns gray there); the root draws it, the body draws its
@@ -164,16 +163,15 @@ the click's release, even when Option is let go first. The Mouse panel beside th
 On a touch screen the Alto screen is a trackpad (`Trackpad`, in `cpp/InterimHost`): a finger dragged anywhere on it
 moves the cursor from where it is, as far over the screen as the finger goes, and a tap clicks RED where the cursor is.
 A tap while RED is held already clicks nothing, so RED stays down until its button is let go.
-The page neither scrolls nor makes mouse events of those touches, so a tap does not lock the pointer; the Mouse panel
-tells a touch screen this instead of the buttons. In a room only the focused Alto takes the finger, through its Web
+The page neither scrolls nor makes mouse events of those touches, so a tap does not lock the pointer; the end of the
+help (`#roomMouse`) tells a touch screen this instead of the buttons of a mouse. In a room only the focused Alto takes the finger, through its Web
 Worker: a tap on an Alto of the overview, or on a thumbnail, focuses it and does not click on it.
 
 A touch screen, `(hover: none) and (pointer: coarse)`, also shows the buttons RED, YELLOW and BLUE
-(`html/mouse-buttons.js`, shared by `alto.html` and `room.html`), below the Alto screen or, in a window at most 500 px
+(`html/mouse-buttons.js`), below the Alto screen or, in a window at most 500 px
 tall, beside it. Each holds its mouse button from the touch until the last finger on it lifts, so one finger holds a
-button while another drags, to select or to choose in a menu: `Module.pressMouseButton` and `releaseMouseButton` in a
-run, the Web Worker's `mouseDown` and `mouseUp` in a room, where they are the focused Alto's and are disabled in the
-overview.
+button while another drags, to select or to choose in a menu: they are the Web Worker's `mouseDown` and
+`mouseUp` on the focused Alto, and are disabled in the overview.
 
 `InputDevices_Emscripten` hands every key, mouse button and keyset key event to the core's `InputPacer`, through the
 `PacedInput` (in `cpp/Interim`) of the focused Alto, which `Alto::run` elapses by the cycles it runs. When a room's focus moves, the Alto that loses it has every key, mouse button and keyset key the host held down released, paced the same way. The Alto has no input latches: software reads UTILIN (177030B)
@@ -203,7 +201,7 @@ The browser tests also run every script the page compiled (inline scripts and ha
 with `new Function`) through JavaScriptCore's `checkSyntax`, Safari's engine, when `jsc` is on the PATH
 (`JSC_EXECUTABLE` names another; on Linux `apt-get install libjavascriptcoregtk-bin`); without it the check is skipped.
 
-They also open `alto.html` and `room.html` in WebKit itself, WebKitGTK's MiniBrowser driven by `WebKitWebDriver`, boot `runs/xmsmall.json` in each
+They also open `room.html` in WebKit itself, WebKitGTK's MiniBrowser driven by `WebKitWebDriver`, boot `runs/xmsmall.json`
 and fail on any error a page throws, when they are installed (on Linux `apt-get install webkit2gtk-driver xvfb`;
 `WEBKIT_WEBDRIVER` and `WEBKIT_MINIBROWSER` name others; with no `DISPLAY` they start `Xvfb`); otherwise that check is skipped.
 
@@ -213,16 +211,16 @@ build folder as `restricted/`.
 ## Runs
 
 A run names what the Alto runs. It is a JSON file, which both pages read with the C++ of `cpp/InterimShared`, as the
-iOS app does: `alto.html` with `RunJSON`, through the wasm's `readRun`, and the launcher with `RunCatalogue` and
+iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Alto, through the wasm's `readRoom`, and the launcher with `RunCatalogue` and
 `RunSelection`, through the wasm's `LauncherRuns`:
 
 ```
 {"name": "Smalltalk-80 (maststlk)", "description": "Smalltalk-80 (needs the 3K control RAM)", "help": "At the Executive type: `altost80 altost80feb8.im` · Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE.", "screenshot": "screenshots/st80-maststlk.png", "controlRAM": "3K", "drive0": "disks/diablo/good/maststlk.dsk", "drive1": null}
 ```
 
-- `name`: shown in the header of `alto.html` and as the title of its card in the launcher.
+- `name`: shown in the header of `room.html` and as the title of its card in the launcher.
 - `description`, `help`: optional, one line each: what the run is, and what the user can type at the Executive. Shown
-  under the header of `alto.html` and in the run's card in the launcher; nothing is shown when absent. The page
+  in the panel of `room.html` and in the card of its Alto, and the description in the run's card in the launcher; nothing is shown when absent. The page
   never types the help: the user does. A command between backticks (`` `resume xmsmall.boot` ``) shows in monospace,
   without them; the rest is plain text, never HTML.
 - `screenshot`: optional, a PNG of the run's screen, path relative to `restricted/`. The launcher shows it as the
@@ -249,14 +247,14 @@ iOS app does: `alto.html` with `RunJSON`, through the wasm's `readRun`, and the 
   `the run runs/x.json says ethernet "udp": a browser has no UDP, so the web cannot plug its Alto into the UDP cable`,
   and the launcher leaves it out; the iOS app plugs it into its cable of unicast links to the other iOS Interims (iOS/README.md, Ethernet). Any other value is refused: `it is "none" or "udp"`.
 - `backgroundColor`: optional, the color of the page around the run's Alto, as `"#24483e"`: a # and six hexadecimal digits,
-  red, green and blue. Black when absent. Any other value is a problem, which `alto.html` and the iOS app say as for the
+  red, green and blue. Black when absent. Any other value is a problem, which `room.html` and the iOS app say as for the
   other fields: `the run runs/x.json says backgroundColor "green": it is a color written "#rrggbb", in hexadecimal`.
   The launcher paints the run's card with it, its texts dark on a light color (`BackgroundColor::isLight`); a run in
   black, said or not, keeps the plain card. A room shows its own, not those of its runs.
 - `backgroundImage`: optional, an image behind the run's Alto, over its `backgroundColor`, shown as it is: the path of a
   JPEG or PNG in `backgrounds/` (`html/backgrounds/`, in git and published: ours, or with a licence that lets us) or in
   `restricted/` (`resources/restricted/`, never in git nor published), as `"restricted/backgrounds/byte-1981-08.jpg"`.
-  Any other value is refused. An image that is missing leaves the color. Over an image the panels have a black border, as thick as the blue one of the screen in focus. A room shows its own, not those of its runs.
+  Any other value is refused. An image that is missing leaves the color. A room shows its own, not those of its runs.
 - `backgroundFit`: optional, how the image takes the page: `"fill"`, the default, covers it and may cut the image;
   `"fit"` shows it whole; `"tile"` repeats it at its own size. Any other value is refused.
 - `backgroundCredit`: optional, whose the image is and its licence, a text the side panel shows.
@@ -266,23 +264,22 @@ iOS app does: `alto.html` with `RunJSON`, through the wasm's `readRun`, and the 
 - `trident0` ... `trident7`: optional, the packs of the Trident drives: a `.dsk80` (T-80) or `.dsk300` (T-300) image
   relative to `restricted/`, `"blank T-80"` or `"blank T-300"` for a blank pack made in memory, as ContrAlto 2's New
   Trident, or `null` for an empty drive. A run that names any of them has a Trident board (TriCon) with 8 drives; a
-  run that names none has no board, as the standard Alto. `alto.html` fetches `<pack>.gz`, the image compressed with
+  run that names none has no board, as the standard Alto. `room.html` fetches `<pack>.gz`, the image compressed with
   gzip, which `./serve-wasm.sh` writes next to each Trident pack of `resources/restricted/` (again when the pack is
   newer), and `TridentPackFile` reads it with zlib: a T-300 pack travels in 15 MB instead of 289 MB, and holds in memory
-  only its headers, labels and the data records that are not all 0 (spruce-server.dsk300: 45 MB). The status says
-  `Trident 0: disks/trident/spruce-server.dsk300.` for each drive with a pack. What the Alto writes on a Trident pack
+  only its headers, labels and the data records that are not all 0 (spruce-server.dsk300: 45 MB). The card of
+  the Alto has a row of lights for each drive with a pack. What the Alto writes on a Trident pack
   lasts until the next reset: there is no Download pack for them yet. Any other value is a problem:
   `the run runs/x.json says trident2 true: it names a Trident pack, or null`.
 - `featured`: optional, `true` for a run the launcher and the iOS app's list show before the user asks for all of them;
   `false` when absent. Any other value is a problem: the launcher and the iOS app leave the run out and say
-  `the run runs/x.json says featured "yes": it is true or false`, and `alto.html` does not start it, saying the same.
+  `the run runs/x.json says featured "yes": it is true or false`, and `room.html` does not start it, saying the same.
 - `commands`: optional, a list of alternatives the user may type, each `{"label": "Start Smalltalk-76", "text":
-  "resume xmsmall.boot"}`, both strings and not empty; none when absent. `alto.html` shows them in a Commands panel
-  beside the screen: one as its label and a button `Type resume xmsmall.boot`, several as a list to choose one from, by
-  label, and the button with the text of the one chosen. The button, enabled while an Alto runs, types the text and
-  RETURN through the paste (`typeOnAlto`, `PastedText`) and gives the screen the keyboard back. The user presses it
+  "resume xmsmall.boot"}`, both strings and not empty; none when absent. `room.html` shows a button for each
+  in the card of the Alto, with its label and its text. The button, enabled once the Altos run, types the text and
+  RETURN through the paste (`PastedText`) and gives the Alto the keyboard. The user presses it
   when the Alto is ready for it: the page never types by itself, nor tells whether the Alto is ready. Other values are a
-  problem, which `alto.html` and the iOS app say as for the other fields:
+  problem, which `room.html` and the iOS app say as for the other fields:
   `the run runs/x.json says commands "?": it is a list of commands, each with a label and a text` or
   `the run runs/x.json has command 2 without a label or a text: a command has both, as strings`. A key of a command
   other than `label` and `text` is ignored. Each committed run whose help names the commands that start its program
@@ -333,24 +330,20 @@ for the Alto I.
 
 ### The URL
 
-`alto.html` reads its URL once and boots by itself, with no Start button. Its only parameter is `run`, the run file
+`room.html` reads its URL once and boots by itself, with no Start button. Its parameter `room` is the run or room file
 relative to the page:
 
 ```
-http://127.0.0.1:8000/alto.html?run=runs/st80-maststlk.json
+http://127.0.0.1:8000/room.html?room=runs/st80-maststlk.json
 ```
 
-With no `run` it boots nothing and fetches nothing: its status says to choose a run in Runs… or to open one with
-Open run….
+With no `room` it boots nothing and fetches nothing: its status says to choose one in Runs… or to open one from the
+computer in Info, which it opens. `alto.html?run=runs/<file>`, the address of a run before, goes to `room.html?room=runs/<file>`.
 
-The page fetches the run, then the PROMs, then the packs, and starts the Alto of the run's system with its control RAM.
-A run that cannot be fetched, is not JSON, has no `drive0`, names a system other than the Alto I or the Alto II XM or
+The page fetches the run, then its PROMs and packs, and starts the Alto of the run's system with its control RAM.
+A run that cannot be fetched, is not JSON, names a system other than the Alto I or the Alto II XM or
 a control RAM other than 1K or 3K is refused before anything
 else is fetched; a missing PROM or pack is named with its folder.
-
-`startAlto` takes the run itself, its file and its text, as `startRoom` takes a room's, and the path of the pack in each
-Diablo drive, the run's or one from the computer (`Run::withPacks`). The page writes each pack at its run's path in
-MEMFS, one from the computer under `from-your-computer/`, and deletes them once the Alto has read them.
 
 ### The launcher
 
@@ -358,11 +351,11 @@ MEMFS, one from the computer under `from-your-computer/`, and deletes them once 
 in a grid (one column on a phone), then a Show all runs (N) button (`#runsToggle`) that shows every run, and Show
 featured runs to go back; with no featured run it shows every run and no button. A run whose `featured` is not true or
 false is left out and its problem shown under the grid (`#runsStatus`), one line a run. A run on the UDP cable
-(`"ethernet": "udp"`, which `alto.html` refuses) is left out with nothing said, nor counted (`RunSelection::withoutTheUDPCable`, which `LauncherRuns` asks for):
+(`"ethernet": "udp"`, which `room.html` refuses) is left out with nothing said, nor counted (`RunSelection::withoutTheUDPCable`, which `LauncherRuns` asks for):
 the iOS app runs it. Each card shows its screenshot
 on top (No screenshot until one is saved), its name, its description, its help, and small details: its system, its control RAM and the file name of each pack (the path relative to `restricted/` on hover). A click
-anywhere on a card opens `alto.html?run=runs/<file>`. Open run… in its header opens `alto.html` with no run;
-`alto.html` links back to it as Runs…. It reads `runs/index.json`, the run files as a JSON array, which the build writes with
+anywhere on a card opens `room.html?room=runs/<file>`. Open run… in its header opens `room.html` with no run, its Info open;
+`room.html` links back to it as Runs…. It reads `runs/index.json`, the run files as a JSON array, which the build writes with
 `tools/list-runs.sh` from `resources/runs/*.json`: a new run file shows up at the next build, with any server,
 and the runs and rooms that no longer exist leave the built page.
 
@@ -472,14 +465,13 @@ servers. Run it once, after `./fetch-resources.sh`; it takes from 10 to 20 minut
 
 A run file is a room of one Alto too: `room.html` starts it focused and with the keyboard, under the run's name, with
 no Overview button, its commands offered from the start and its description and help in the panel. What is wrong with it is
-said in the words of `RunJSON` (`the run runs/x.json has no drive0: ...`). The launcher still opens the runs in
-`alto.html`:
+said in the words of `RunJSON`. The launcher opens the runs there:
 
 ```
 http://127.0.0.1:8000/room.html?room=runs/xmsmall.json
 ```
 
-From scratch, `room.html` fetches the room, the PROMs of every kind of Alto in it and their packs, and
+From scratch, `room.html` fetches the room, shows its Altos with the splash while it fetches the PROMs of every kind of Alto in it and their packs, and
 starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStage` (`cpp/InterimHost`):
 
 - A room of two or more starts in the overview (`OverviewArrangement`): every Alto the same size, as large as they all can, with even black gaps, none focused, so no Alto
@@ -488,7 +480,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   when its window loses the focus, and Shift and Ctrl when a key or mouse event says they are up (`modifiersSeen`), as
   after a screenshot's Cmd+Shift+4 that keeps the focus.
 - A click on an Alto focuses it (`FocusArrangement`): as large as it can, the others live below it or on its right; a click on another
-  moves the focus there; a click on the focused screen locks the pointer on it, as `alto.html`'s does. A click that
+  moves the focus there; a click on the focused screen locks the pointer on it, and Esc releases it. A click that
   focuses only focuses: its press, its release and its click reach no Alto and lock no pointer, even when the focused
   screen grows under the mouse.
 - The Overview button in the masthead (`#roomOverview`, disabled in the overview and hidden in a room of one Alto) goes back to the overview.
@@ -516,11 +508,11 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   description and background credit, and Help (`html/help-panel.js`), the text of `help/rooms/<file>.html`, or of
   `help/runs/<file>.html` for a run. Each step names the Alto it is for, and its buttons, enabled once every Worker has
   started, focus that Alto, type the command on it and give it the keyboard. A room or run without a text there shows the
-  `help` of its JSON. In a window at least 1100 pixels wide and wider than tall the panel stays open beside the room; in a
-  smaller one it is closed, and the button Help opens it over the room, translucent.
+  `help` of its JSON. Help ends with how the mouse, or a finger on a touch screen, is the Alto's. In a window at least 1100 pixels wide and wider than tall the panel stays open beside the room; in a
+  smaller one it is closed, but with no room to start, and the button Help opens it over the room, translucent.
 - The focused screen has no border; every other screen has a thin gray one.
 - The page shows behind the Altos the room's `backgroundColor`, `backgroundImage` and `backgroundFit`, keys a room file
-  says as a run file does (`html/background.js`, which `alto.html` uses too), and its `backgroundCredit` in the bar under
+  says as a run file does (`html/background.js`), and its `backgroundCredit` in the bar under
   the masthead. The launcher paints the room's card with its `backgroundColor`. What the runs say of a background does
   not show in a room.
 - A screen with room for less than a tenth above whole device pixels for each Alto point shows them pixel for pixel; any other fills its room.
@@ -543,7 +535,7 @@ has cores falls below real time again, each Alto on its own, and its card shows 
 
 - The page (`main.cpp`'s `startRoom`, a `RoomPage_Emscripten`) keeps the `RoomStage`, the room's `lanes()` and the
   speaker; it runs no Alto. For each lane it starts a `room-worker.js` and posts it the room, the lane's
-  index, the focused Alto, the PROMs and the packs, copied into the Worker's own MEMFS.
+  index, the focused Alto, the PROMs and the packs, copied into the Worker's own MEMFS, which forgets the pack files once its Altos hold them.
 - Each Worker loads its own `InterimAppEmscripten.js` and wasm instance (the same files, cached) and starts its lane
   (`startLane`, a `LaneWorker_Emscripten`): an `InterimMachine_Emscripten` for each machine of the lane, stepped
   through `MachineTurns` from the Worker's own main loop (`requestAnimationFrame` where the Worker has it, else
@@ -553,7 +545,7 @@ has cores falls below real time again, each Alto on its own, and its card shows 
   page puts it on the machine's canvas and posts the buffer back. Each machine has two buffers: when neither is back,
   the Worker skips painting that frame, so frames go no faster than the page draws them, at the display's rate. No
   `SharedArrayBuffer`, so the page needs no COOP/COEP headers.
-- Input: the page listens on `#roomScreens` as `InputDevices_Emscripten` does on `alto.html`, takes (prevents the
+- Input: the page listens on `#roomScreens` as `InputDevices_Emscripten` does on the canvas of a test program, takes (prevents the
   browser's default of) what an Alto takes (`takesKey`, `takesMouseButton`, never the paste shortcut,
   `isPasteShortcut`) and posts each key, button, move and paste to the Worker of the focused Alto, whose
   `BrowserInput` gives it to that Alto through the Worker's `RoomFocus`. A click that focuses posts the focus to
@@ -567,52 +559,24 @@ has cores falls below real time again, each Alto on its own, and its card shows 
   its own with the same arguments. The Worker posts each machine's cycles every frame (`Module.roomCycles` on the
   page).
 
-`alto.html` also runs a run as a room of one Alto, but on the page's thread, by `Interim_Emscripten`, whose
-`MachineTurns` steps its one Alto from the browser's main loop. In headless Chrome on 4 cores, `xmsmall.json` runs at
-1.00× on both pages and its renderer holds about 100 MB on both.
-
-### Open run…, From my computer… and resets
-
-Open run… opens a file chooser for a run `.json` from the computer and boots it; its packs still come from the server.
-Each drive shows its pack and has From my computer…, which opens a file chooser for a `.dsk` and boots it in that
-drive. Neither can go in the URL, and the status says so. Each boots by resetting the Alto: the page deletes the
-running `Interim_Emscripten` (its main loop, `AudioContext` and listeners stop) and starts a new one with the run's
-control RAM, the PROMs and both drives' packs, as they were fetched, so what the Alto wrote on them is lost. The
-buttons cannot be used until the runtime is ready.
-
-### Download pack
-
-Each drive has a Download pack button, enabled while an Alto runs with a pack in that drive. It downloads the pack as
-the Alto has it then, what it wrote included, named as the pack (`xmsmall.dsk`, or the name of the file from the
-computer): `DiskPackFile` keeps the Alto's writes in its copy of the image, never in its file, so `packImage(unit)`
-(embind) asks it for that copy, `bytes()`, already in the `.dsk` format, and the page saves it with a `Blob` and an
-`<a download>`. Nothing is kept in the browser: a reset or a reload goes back to the served or chosen pack, and the
-downloaded one boots again through From my computer…. While the canvas holds the pointer, Esc frees it to reach the
-button.
-
-### Screenshot
-
-The Screenshot button, enabled while an Alto runs, downloads the Alto screen (the canvas, 606x808) as a PNG named
-after the run file (`st80-maststlk.png`, `alto.png` with no run). Like Download pack it is outside the canvas: Esc
-frees the pointer to reach it. To add a run's screenshot, press Screenshot when the screen shows what you want and save
-the PNG as `resources/restricted/screenshots/<run>.png`, then restart `./serve-wasm.sh` (it lists the saved
+To add the screenshot of a run or room to its card in the launcher, press Screenshot in the card of the Alto when its screen shows what you want and save
+the PNG as `resources/restricted/screenshots/<name>.png`, the `screenshot` of its file, then restart `./serve-wasm.sh` (it lists the saved
 screenshots) and reload; no build needed.
 
 ### Printer
 
-A run with `"printer": "dover"` (`spruce-print.json`, `orbittest.json`) gets the Orbit board and a Dover, and the
-page shows the Printer panel. `Interim_Emscripten` keeps the sheets in a `PrintTray` (`cpp/InterimHost`) and hands the
+An Alto with `"printer": "dover"` (`spruce-print.json`, `orbittest.json`) gets the Orbit board and a Dover, and its card
+shows the Printer. Its machine keeps the sheets in a `PrintTray` (`cpp/InterimHost`) and hands the
 page each one as a PNG (`PrintedPagePNG`, `cpp/InterimPlatform/printing`) through `Module.onAltoPagePrinted(machine,
-pages, png)`, `machine` the index of the Alto in its room, 0 for the run's: the panel adds a thumbnail, stood up as
-the sheet comes out of the Dover, with Download PNG (`<run>-page-<n>.png`). Download PDF writes every sheet the run's
-Alto printed so far (`Module.printedPagesPDF`, `PrintedPagesPDF`) as `<run>.pdf`. A room shows the same in the card of the Alto, named after
-its run (`<room>-<n>-page-<p>.png`, `<room>-<n>.pdf`, the PDF asked to its Worker, `lanePrintedPagesPDF`), and its status says whose card has the new sheet. A run with another printer is
-refused, as `RunJSON` refuses it. `test/browser/printer-test.cpp` and the app checks of `interim-browser-tests` test it with a
+pages, png)`, `machine` the index of the Alto in its room, 0 for a run's: the card adds a thumbnail, stood up as
+the sheet comes out of the Dover, with Download PNG (`<run>-page-<n>.png`, `<room>-<n>-page-<p>.png` in a room), and the status says whose card has it.
+Download PDF writes every sheet the Alto printed so far as `<run>.pdf` or `<room>-<n>.pdf`, asked to its Worker (`lanePrintedPagesPDF`, `PrintedPagesPDF`).
+A run with another printer is refused, as `RunJSON` refuses it. `test/browser/printer-test.cpp` and the checks of `interim-browser-tests` test it with a
 page made by the test, not a Xerox sheet.
 
 ## Hardware activity
 
-`alto.html`, under the speed line, and `room.html`, in the card of each Alto, show, once a frame, what the hardware did in that frame. It answers "is it running or
+`room.html` shows, in the card of each Alto, once a frame, what the hardware did in that frame. It answers "is it running or
 hung?" when the screen shows nothing new. Its lights are an emulator aid: a real Alto has no such lamps.
 
 - **Counting in the core, by Decorators** (`cpp/Interim/activity/`): `CountingTaskSpecificFunctions`,

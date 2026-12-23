@@ -25,7 +25,6 @@ namespace {
       build.makeFolder("app/runs");
       build.makeFolder("test");
       resources.makeFolder("restricted/contralto2/Disks");
-      write(build.path() + "/app/alto.html", "<html><head><title>Interim</title></head></html>");
       write(build.path() + "/app/room.html", "<html><head><title>Interim room</title></head></html>");
       write(build.path() + "/app/index.html", "launcher");
       write(build.path() + "/app/runs/games.json", "{\"name\":\"Games\"}");
@@ -46,7 +45,7 @@ TEST_CASE("TestSite serves the page of the build under /app/, index.html for a f
   const TestSite site(checkout.build.path(), checkout.resources.path());
   CHECK(get(site, "/app/runs/games.json?x=1").body() == "{\"name\":\"Games\"}");
   CHECK(get(site, "/app/runs/games.json").header("Content-Type") == "application/octet-stream");
-  CHECK(get(site, "/app/alto.html").header("Content-Type") == "text/html");
+  CHECK(get(site, "/app/room.html").header("Content-Type") == "text/html");
   CHECK(get(site, "/app/").body() == "launcher");
   CHECK(get(site, "/app/restricted/contralto2/Disks/xmsmall.dsk").body() == "pack");
   CHECK(get(site, "/resources/README.md").body() == "readme");
@@ -62,20 +61,12 @@ TEST_CASE("TestSite serves a test program as a page that loads its script, and t
   CHECK(get(site, "/display-test.js").body() == "console.log('DONE');");
 }
 
-TEST_CASE("TestSite serves alto.html as webkit.html, a script that records what the page throws and compiles first in its head") {
-  const Checkout    checkout;
-  const TestSite    site(checkout.build.path(), checkout.resources.path());
-  const std::string page = get(site, "/app/webkit.html").body();
-  CHECK(page.find("<head>\n    <script>(function recordWhatThePageThrowsAndCompiles()") != std::string::npos);
-  CHECK(page.find("window.interimCompiled") != std::string::npos);
-  CHECK(page.find("<title>Interim</title>") != std::string::npos);
-}
-
-TEST_CASE("TestSite serves room.html as webkit-room.html, with that script too") {
+TEST_CASE("TestSite serves room.html as webkit-room.html, a script that records what the page throws and compiles first in its head") {
   const Checkout    checkout;
   const TestSite    site(checkout.build.path(), checkout.resources.path());
   const std::string page = get(site, "/app/webkit-room.html").body();
   CHECK(page.find("<head>\n    <script>(function recordWhatThePageThrowsAndCompiles()") != std::string::npos);
+  CHECK(page.find("window.interimCompiled") != std::string::npos);
   CHECK(page.find("<title>Interim room</title>") != std::string::npos);
 }
 

@@ -17,11 +17,7 @@ WebKitChecks::WebKitChecks(const BrowserTests& tests) :
 }
 
 void WebKitChecks::addTo(CheckList& checks) const {
-  checks.add([this](Report& report) { testPagesInWebKit(report); });
-}
-
-WebKitChecks::WebKitPage WebKitChecks::app() {
-  return { "alto.html", TestSite::WEBKIT_PAGE + App::XMSMALL_RUN, "Module.altoCycles()", "[window.interimHalt].filter(Boolean)" };
+  checks.add([this](Report& report) { testRunInWebKit(report); });
 }
 
 WebKitChecks::WebKitPage WebKitChecks::runInRoom() {
@@ -43,19 +39,17 @@ bool WebKitChecks::waitInWebKit(const WebDriverSession& webKit, const std::strin
   return true;
 }
 
-void WebKitChecks::testPagesInWebKit(Report& report) const {
+void WebKitChecks::testRunInWebKit(Report& report) const {
   BrowserDriver&    driver  = _tests.webKit();
   const std::string missing = driver.missing();
   if (!missing.empty()) {
-    report.log("SKIP webkit: alto.html and a run in room.html run in WebKit, Safari's engine, with no errors and no JavaScript compiled at run time (" + missing + ")");
+    report.log("SKIP webkit: a run in room.html runs in WebKit, Safari's engine, with no errors and no JavaScript compiled at run time (" + missing + ")");
     return;
   }
   driver.start();
   const TemporaryFolder downloads;
   const TestSite        site(_tests.build().build(), _tests.build().resources());
-  for (const WebKitPage& page : { app(), runInRoom() }) {
-    checkInWebKit(report, *driver.openSession(SessionOptions(downloads.path(), "normal")), site.origin(), page);
-  }
+  checkInWebKit(report, *driver.openSession(SessionOptions(downloads.path(), "normal")), site.origin(), runInRoom());
 }
 
 void WebKitChecks::checkInWebKit(Report& report, const WebDriverSession& webKit, const std::string& origin, const WebKitPage& page) const {

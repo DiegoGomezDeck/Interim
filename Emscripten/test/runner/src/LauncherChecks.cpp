@@ -8,7 +8,7 @@
 #include <sstream>
 
 
-const std::vector<std::string> LauncherChecks::SITE_PAGES          = { "/app/", "/app/alto.html", "/app/room.html" };
+const std::vector<std::string> LauncherChecks::SITE_PAGES          = { "/app/", "/app/room.html" };
 const std::vector<double>      LauncherChecks::DEVICE_PIXEL_RATIOS = { 1, 1.25, 2 };
 const JSON                     LauncherChecks::DESKTOP_CORNER      = JSON::object({ { "x", 0 }, { "y", 792 }, { "width", 8 }, { "height", 8 } });
 const std::string              LauncherChecks::LONG_NAME           = "A run with a name long enough to take more than two lines in a card of the launcher";
@@ -26,7 +26,7 @@ const std::string LauncherChecks::EXPECTED_LAUNCHER_CARDS = R"js(runs => {
   const cards      = runs.map(({ file, text }, index) => {
     const run    = JSON.parse(text);
     const drives = [packDetail(0, run.drive0)].concat(run.drive1 ? [packDetail(1, run.drive1)] : []);
-    return { href: 'alto.html?run=runs/' + file, name: run.name, details: [{ text: read[index].system, title: null }, { text: read[index].controlRAM + ' control RAM', title: null }].concat(drives), description: run.description ? run.description.replace(/`/g, '') : null };
+    return { href: 'room.html?room=runs/' + file, name: run.name, details: [{ text: read[index].system, title: null }, { text: read[index].controlRAM + ' control RAM', title: null }].concat(drives), description: run.description ? run.description.replace(/`/g, '') : null };
   });
   return { read: read.map(({ system, controlRAM }) => ({ system, controlRAM })), cards };
 })js";
@@ -197,6 +197,7 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherShowsTheCommandsOfARunInMonospace(report); });
   checks.add([this](Report& report) { testAppShowsTheCommandsOfTheRunInMonospace(report); });
   checks.add([this](Report& report) { testLauncherLinksToOpenRun(report); });
+  checks.add([this](Report& report) { testAltoPageGoesToTheRunInTheRoomPage(report); });
   checks.add([this](Report& report) { testLauncherShowsTheCredits(report); });
   checks.add([this](Report& report) { testLauncherShowsTheCreditsOnAPhone(report); });
   checks.add([this](Report& report) { testAppLinksToTheLauncher(report); });
@@ -274,14 +275,13 @@ void LauncherChecks::testLauncherListsTheRuns(Report& report) const {
                shownFirst == first, hrefs.stringify());
   showAllRuns(*page, runs.size());
   const JSON shown = page->evaluate(LAUNCHER_CARDS);
-  report.check("app: the launcher, once it shows all the runs, shows a card for each run file of runs/, in order, titled with its name linked to the page with run=runs/<file>, its description, and small details: its Alto, its control RAM and the file name of each pack, the path relative to restricted/ as its title, drive 1 only when it holds one",
+  report.check("app: the launcher, once it shows all the runs, shows a card for each run file of runs/, in order, titled with its name linked to room.html with room=runs/<file>, its description, and small details: its Alto, its control RAM and the file name of each pack, the path relative to restricted/ as its title, drive 1 only when it holds one",
                shown == expected["cards"], shown.stringify());
   const JSON thumbnail = page->evaluate("() => { const thumbnail = document.querySelector('#runs > li .thumbnail'); thumbnail.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const box = thumbnail.getBoundingClientRect(); return { x: box.x, y: box.y, width: box.width, height: box.height }; }");
   page->mouseClick(thumbnail["x"].asNumber() + thumbnail["width"].asNumber() / 2, thumbnail["y"].asNumber() + thumbnail["height"].asNumber() / 2);
-  page->waitedForFunction("() => document.getElementById('altoRun') !== null && document.getElementById('altoRun').textContent !== 'none'", JSON(), App::STATUS_TIMEOUT_MILLIS);
-  const JSON  opened = page->evaluate("() => ({ search: location.search, run: document.getElementById('altoRun') === null ? null : document.getElementById('altoRun').textContent })");
-  const JSON& read   = expected["read"][0];
-  report.check("app: a click anywhere on a card of the launcher, its thumbnail too, opens the page with its run", opened["search"] == JSON("?run=runs/" + runs[0].file) && opened["run"] == JSON(runs[0].json["name"].asString() + ", " + read["system"].asString() + ", " + read["controlRAM"].asString() + " control RAM"), opened.stringify());
+  page->waitedForFunction("() => document.getElementById('roomName') !== null && document.getElementById('roomName').textContent !== 'none'", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON  opened = page->evaluate("() => ({ search: location.search, run: document.getElementById('roomName') === null ? null : document.getElementById('roomName').textContent })");
+  report.check("app: a click anywhere on a card of the launcher, its thumbnail too, opens the page with its run", opened["search"] == JSON("?room=runs/" + runs[0].file) && opened["run"] == JSON(runs[0].json["name"].asString()), opened.stringify());
   checkNoPageErrors(report, page->errors());
 }
 
@@ -455,7 +455,7 @@ void LauncherChecks::testLauncherSaysWhatIsWrongWithAFeatured(Report& report) co
   });
   JSON shown = namesAndToggle(*page);
   shown.set("status", page->textContent("#runsStatus"));
-  report.check("app: the launcher leaves out a run whose featured is not true or false and says why, as alto.html says what is wrong with a run, one line a run",
+  report.check("app: the launcher leaves out a run whose featured is not true or false and says why, as room.html says what is wrong with a run, one line a run",
                shown.stringify() == R"json({"names":["Games"],"toggle":{"visible":true,"text":"Show all runs (2)"},"status":"the run runs/nulled.json says featured null: it is true or false\nthe run runs/said.json says featured \"yes\": it is true or false"})json", shown.stringify());
   const JSON lines = page->evaluate("() => getComputedStyle(document.getElementById('runsStatus')).whiteSpace");
   report.check("app: the launcher shows each problem on a line of its own", lines == JSON("pre-line"), lines.stringify());
@@ -470,7 +470,7 @@ void LauncherChecks::testLauncherLeavesOutTheRunsOnTheUDPCable(Report& report) c
   });
   JSON featured = namesAndToggle(*page);
   featured.set("status", page->textContent("#runsStatus"));
-  report.check("app: the launcher leaves out a run whose Alto is plugged into the UDP cable, which alto.html refuses, does not count it and says nothing about it: the iOS app runs it",
+  report.check("app: the launcher leaves out a run whose Alto is plugged into the UDP cable, which room.html refuses, does not count it and says nothing about it: the iOS app runs it",
                featured.stringify() == R"json({"names":["Games"],"toggle":{"visible":true,"text":"Show all runs (2)"},"status":""})json", featured.stringify());
   page->click("#runsToggle");
   const JSON all = launcherNames(*page);
@@ -482,7 +482,7 @@ void LauncherChecks::testLauncherSaysWhatIsWrongWithARun(Report& report) const {
   const auto page  = openLauncherWithRuns({ { "games.json", JSON::parse(R"json({"name":"Games","featured":true,"drive0":null})json") }, { "typed.json", JSON::parse(R"json({"name":"Typed","drive0":null,"commands":"?"})json") } });
   JSON       shown = JSON::object({ { "names", launcherNames(*page) } });
   shown.set("status", page->textContent("#runsStatus"));
-  report.check("app: the launcher leaves out a run that RunJSON refuses, as one whose commands are not a list, and says why, as alto.html does",
+  report.check("app: the launcher leaves out a run that RunJSON refuses, as one whose commands are not a list, and says why, as room.html does",
                shown.stringify() == R"json({"names":["Games"],"status":"the run runs/typed.json says commands \"?\": it is a list of commands, each with a label and a text"})json", shown.stringify());
   checkNoPageErrors(report, page->errors());
 }
@@ -733,14 +733,29 @@ void LauncherChecks::testLauncherShowsTheCreditsOnAPhone(Report& report) const {
 void LauncherChecks::testLauncherLinksToOpenRun(Report& report) const {
   const auto page = openLauncher({});
   const JSON link = page->evaluate("() => { const openRun = document.getElementById('openRun'); return openRun === null ? null : { href: openRun.getAttribute('href'), text: openRun.textContent }; }");
-  report.check("app: the launcher links to alto.html with no run, as Open run…, to open a run from the computer", !link.isNull() && link["href"] == JSON("alto.html") && link["text"] == JSON("Open run…"), link.stringify());
+  report.check("app: the launcher links to room.html with no room, as Open run…, to open one from the computer", !link.isNull() && link["href"] == JSON("room.html") && link["text"] == JSON("Open run…"), link.stringify());
   if (!link.isNull()) {
     page->click("#openRun");
     page->waitedForFunction("() => window.interimReady === true", JSON(), App::STATUS_TIMEOUT_MILLIS);
   }
-  const JSON opened = page->evaluate("() => ({ path: location.pathname + location.search, openRun: document.getElementById('altoOpenRun') !== null && !document.getElementById('altoOpenRun').disabled })");
-  report.check("app: the link opens alto.html with no run, its Open run… ready", opened["path"] == JSON("/app/alto.html") && opened["openRun"].asBoolean(), opened.stringify());
+  const JSON opened = page->evaluate("() => ({ path: location.pathname + location.search, open: document.getElementById('roomOpen') !== null && document.getElementById('roomOpen').checkVisibility() })");
+  report.check("app: the link opens room.html with no room, its button to open one from the computer in view", opened["path"] == JSON("/app/room.html") && opened["open"] == JSON(true), opened.stringify());
   checkNoPageErrors(report, page->errors());
+}
+
+void LauncherChecks::testAltoPageGoesToTheRunInTheRoomPage(Report& report) const {
+  const std::vector<std::pair<std::string, std::string>> addresses = { { "/app/alto.html?run=runs/games.json", "/app/room.html?room=runs/games.json" }, { "/app/alto.html", "/app/room.html" } };
+  for (const auto& [old, address] : addresses) {
+    const auto page = _tests.newPage();
+    page->route("**/ROM/AltoII/*", Route::notFound());
+    page->goTo("/app/");
+    const JSON launcher = page->evaluate("() => history.length");
+    page->goTo(old);
+    page->waitedForFunction("() => location.pathname === '/app/room.html' && window.interimReady === true", JSON(), App::STATUS_TIMEOUT_MILLIS);
+    const JSON shown = page->evaluate("() => ({ address: location.pathname + location.search, history: history.length })");
+    report.check("app: " + old + ", an address saved before the runs opened in room.html, goes to " + address + ", and Back does not return to it", shown["address"] == JSON(address) && shown["history"] == JSON(launcher.asNumber() + 1), shown.stringify());
+    checkNoPageErrors(report, page->errors());
+  }
 }
 
 void LauncherChecks::testAppLinksToTheLauncher(Report& report) const {
@@ -823,16 +838,17 @@ void LauncherChecks::testAppShowsPlainBlackAroundTheAltoScreen(Report& report) c
   for (const double deviceScaleFactor : DEVICE_PIXEL_RATIOS) {
     auto page = _tests.newPage(Device::window(1280, 800, deviceScaleFactor));
     page->route("**/ROM/AltoII/*", Route::notFound());
-    page->goTo("/app/alto.html");
-    const JSON screen = page->boundingBox("#altoScreen");
-    const JSON leftOf = page->evaluate(NOT_BLACK_PIXELS, Base64::encoded(page->screenshot(JSON::object({ { "x", screen["x"].asNumber() - 16 }, { "y", screen["y"].asNumber() + 16 }, { "width", 8 }, { "height", 8 } }))));
-    const JSON corner = page->evaluate(NOT_BLACK_PIXELS, Base64::encoded(page->screenshot(DESKTOP_CORNER)));
-    JSON       got    = JSON::object({ { "leftOf", leftOf } });
+    page->goTo("/app/room.html" + App::XMSMALL_RUN);
+    page->waitedForFunction("() => document.getElementById('altoScreen0') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
+    const JSON screen  = page->boundingBox("#altoScreen0");
+    const JSON rightOf = page->evaluate(NOT_BLACK_PIXELS, Base64::encoded(page->screenshot(JSON::object({ { "x", screen["x"].asNumber() + screen["width"].asNumber() + 8 }, { "y", screen["y"].asNumber() + 16 }, { "width", 8 }, { "height", 8 } }))));
+    const JSON corner  = page->evaluate(NOT_BLACK_PIXELS, Base64::encoded(page->screenshot(DESKTOP_CORNER)));
+    JSON       got     = JSON::object({ { "rightOf", rightOf } });
     got.set("corner", corner);
     std::ostringstream ratio;
     ratio << deviceScaleFactor;
-    report.check("app: /app/alto.html at " + ratio.str() + "x shows plain black around the Alto screen, not the Smalltalk desktop",
-                 leftOf["wrong"].items().empty() && corner["wrong"].items().empty(), got.stringify());
+    report.check("app: a run in room.html at " + ratio.str() + "x shows plain black around the Alto screen, not the Smalltalk desktop",
+                 rightOf["wrong"].items().empty() && corner["wrong"].items().empty(), got.stringify());
   }
 }
 
@@ -850,7 +866,7 @@ void LauncherChecks::testEveryPageKeepsItsTextsOffTheDesktop(Report& report) con
   const std::vector<std::tuple<std::string, std::string, App::Routes>> pages = {
     { "the launcher", "/app/", App::withoutPROMs() },
     { "the launcher that cannot fetch the runs", "/app/", App::withoutPROMs({ { "**/runs/index.json", Route::notFound() } }) },
-    { "the app showing a run and its speed", "/app/alto.html?run=runs/described.json", App::withoutPROMs({ { "**/runs/described.json", App::servedRun(JSON::parse(R"json({"name":"Described","description":"What this run is","help":"Type ? at the Executive.","drive0":null})json")) } }) }
+    { "the app showing a run and its speed", "/app/room.html?room=runs/described.json", App::withoutPROMs({ { "**/runs/described.json", App::servedRun(JSON::parse(R"json({"name":"Described","description":"What this run is","help":"Type ? at the Executive.","drive0":null})json")) } }) }
   };
   for (const auto& [name, sitePage, routes] : pages) {
     auto page = _tests.newPage();

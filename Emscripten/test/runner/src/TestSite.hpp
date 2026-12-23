@@ -17,7 +17,6 @@
 
 class TestSite {
 public:
-  static const std::string WEBKIT_PAGE;
   static const std::string WEBKIT_ROOM_PAGE;
 
 private:

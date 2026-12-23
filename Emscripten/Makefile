@@ -2,7 +2,7 @@
 # (cpp/InterimShared), the platform code (cpp/InterimPlatform), the host code every host shares (cpp/InterimHost), the
 # browser host (InterimEmscripten) and the page.
 #
-#   make MODE=release                              the page, in build/InterimEmscripten/release/app/ (alto.html, and
+#   make MODE=release                              the page, in build/InterimEmscripten/release/app/ (room.html, and
 #                                                  index.html, the launcher, with runs/ and rooms/ and their index.json)
 #   make MODE=release tests                        the browser test programs (test/browser/*.cpp) and the host's
 #                                                  doctest suite (test/unit and the tests of the shared host and

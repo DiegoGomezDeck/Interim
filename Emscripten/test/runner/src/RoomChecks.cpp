@@ -425,7 +425,7 @@ void RoomChecks::testRoomPageFocusesTheAltoClickedAndGoesBackToTheOverview(Repor
   report.check("room: the card of each Alto shows its speed", speedShown, JSON(room.page().textContent("#altoCard1 .speed")).stringify());
   room.clickTheMiddleOf(boxes[1]);
   const JSON locks = room.page().evaluate("() => window.interimPointerLockRequests");
-  report.check("room: a click on the focused Alto locks the pointer to its screen, as alto.html does, so the Alto takes the mouse", locks.stringify() == R"(["altoScreen1"])", locks.stringify());
+  report.check("room: a click on the focused Alto locks the pointer to its screen, so the Alto takes the mouse", locks.stringify() == R"(["altoScreen1"])", locks.stringify());
   room.clickTheMiddleOf(boxes[0]);
   const JSON moved = room.page().evaluate("() => Module.roomFocused()");
   report.check("room: a click on the thumbnail of the other Alto moves the focus to it", moved == JSON(0), moved.stringify());

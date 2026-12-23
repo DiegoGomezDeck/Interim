@@ -62,7 +62,7 @@
       <h1 class="brand">Interim <span>· Xerox Alto runs</span></h1>
       <span class="spacer"></span>
       <a id="openCredits" class="button" href="#credits" title="Who made and preserved what Interim runs, and where to download it">Credits</a>
-      <a id="openRun" class="button" href="alto.html" title="Open a run file from your computer">Open run…</a>
+      <a id="openRun" class="button" href="room.html" title="Open a run file from your computer">Open run…</a>
     </header>
     <main>
       <p class="intro caption">Choose a room of Altos side by side, or a run: an Alto with its packs and its control RAM.</p>
@@ -85,7 +85,6 @@
       var ROOM_FOLDER   = "rooms/";
       var ROOM_LIST     = ROOM_FOLDER + "index.json";
       var NO_ROOMS      = [];
-      var PAGE          = "alto.html?run=";
       var ROOM_PAGE     = "room.html?room=";
       var RESTRICTED    = "restricted/";
       var NO_SCREENSHOT = "No screenshot";
@@ -118,7 +117,7 @@
         var body  = element("div", "body");
         var title = element("h2");
         var link  = element("a");
-        link.href        = PAGE + run.file;
+        link.href        = ROOM_PAGE + run.file;
         link.textContent = run.name;
         title.append(link);
         body.append(title);

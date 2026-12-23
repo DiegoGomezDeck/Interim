@@ -13,9 +13,9 @@ namespace {
 
 TEST_CASE("RequestLog gives the path of each request the page sent, in the order the page sent them, without the query") {
   RequestLog log;
-  log.add(JSON::array({ entry("Network.requestWillBeSent", "http://127.0.0.1:8000/app/alto.html?run=runs/xmsmall.json"), entry("Network.responseReceived", "http://127.0.0.1:8000/ignored"), entry("Network.requestWillBeSent", "http://127.0.0.1:8000/b") }));
+  log.add(JSON::array({ entry("Network.requestWillBeSent", "http://127.0.0.1:8000/app/room.html?room=runs/xmsmall.json"), entry("Network.responseReceived", "http://127.0.0.1:8000/ignored"), entry("Network.requestWillBeSent", "http://127.0.0.1:8000/b") }));
   log.add(JSON::array({ entry("Network.requestWillBeSent", "http://127.0.0.1:8000/a#top") }));
-  CHECK(log.paths({}) == std::vector<std::string>({ "/app/alto.html", "/b", "/a" }));
+  CHECK(log.paths({}) == std::vector<std::string>({ "/app/room.html", "/b", "/a" }));
 }
 
 TEST_CASE("RequestLog leaves out the requests of the page hooks and those that are not HTTP") {

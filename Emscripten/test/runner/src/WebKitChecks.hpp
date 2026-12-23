@@ -26,11 +26,9 @@ private:
   const BrowserTests& _tests;
   const Resources     _resources;
 
-  static WebKitPage app();
-
   static WebKitPage runInRoom();
 
-  void testPagesInWebKit(Report& report) const;
+  void testRunInWebKit(Report& report) const;
 
   void checkInWebKit(Report& report, const WebDriverSession& webKit, const std::string& origin, const WebKitPage& page) const;
 
