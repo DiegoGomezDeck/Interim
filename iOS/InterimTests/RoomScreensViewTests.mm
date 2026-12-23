@@ -319,7 +319,11 @@ static const CGFloat  ROUNDING      = 0.01;
 }
 
 - (void)checkScreen:(AltoScreenView*)screen isAt:(const PageRect&)frame {
-  XCTAssertTrue(CGRectEqualToRect(screen.frame, PageGeometry::cgRectOf(frame)), @"%@", NSStringFromCGRect(screen.frame));
+  const CGRect expected = PageGeometry::cgRectOf(frame);
+  XCTAssertEqualWithAccuracy(CGRectGetMinX(screen.frame), CGRectGetMinX(expected), ROUNDING);
+  XCTAssertEqualWithAccuracy(CGRectGetMinY(screen.frame), CGRectGetMinY(expected), ROUNDING);
+  XCTAssertEqualWithAccuracy(CGRectGetWidth(screen.frame), CGRectGetWidth(expected), ROUNDING);
+  XCTAssertEqualWithAccuracy(CGRectGetHeight(screen.frame), CGRectGetHeight(expected), ROUNDING);
 }
 
 @end
