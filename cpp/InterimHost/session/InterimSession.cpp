@@ -3,6 +3,8 @@
 #include <utility>
 
 
+static const std::string OFF = "off";
+
 InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress, const AltoBoards& boards, InterimSessionHost* host) :
   _proms(proms),
   _system(system),
@@ -179,10 +181,12 @@ const std::string& InterimSession::haltReason() const {
 
 void InterimSession::saveTo(SnapshotWriter* writer) const {
   _powered->alto()->saveTo(writer);
+  writer->writeBool(OFF, _isOff);
 }
 
 void InterimSession::restoreFrom(SnapshotReader* reader) {
   _powered->alto()->restoreFrom(reader);
+  _isOff = reader->readBool(OFF, false);
   _powered->alto()->input()->pacer()->releaseAll();
   _powered->activity()->startFrame();
 }

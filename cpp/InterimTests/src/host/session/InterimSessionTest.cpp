@@ -31,7 +31,11 @@
 #include "session/InterimSessionHost.hpp"
 #include "session/RealTimePacer.hpp"
 #include "session/Speed.hpp"
+#include "snapshot/Snapshot.hpp"
 #include "snapshot/SnapshotCopy.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+#include "system/Alto.hpp"
 #include "system/AltoBoards.hpp"
 #include "system/AltoIIXMSystem.hpp"
 #include "timing/AltoTiming.hpp"
@@ -733,4 +737,48 @@ TEST_CASE("InterimSession powered on again off a cable runs no cycles for the ti
   }
   REQUIRE(host.speeds.size() == 1);
   CHECK(host.speeds[0].realTimeRatio() == doctest::Approx(1.0).epsilon(0.001));
+}
+
+static bool savedOff(const InterimSession& session) {
+  Snapshot       snapshot;
+  SnapshotWriter writer(&snapshot);
+  session.saveTo(&writer);
+  SnapshotReader reader(&snapshot);
+  return reader.readBool("off", false);
+}
+
+TEST_CASE("InterimSession saves in a snapshot, by the name off, whether its Alto was off, and one opened from it is as it was") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      savedHost;
+  InterimSessionHostSpy      openedHost;
+  InterimSession             saved(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &savedHost);
+  InterimSession             opened(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &openedHost);
+  CHECK_FALSE(savedOff(saved));
+  saved.powerOff();
+  CHECK(savedOff(saved));
+  SnapshotCopy::copy(saved, &opened);
+  CHECK(opened.isOff());
+  saved.powerOn();
+  SnapshotCopy::copy(saved, &opened);
+  CHECK_FALSE(opened.isOff());
+}
+
+TEST_CASE("InterimSession opened from a snapshot that does not say whether its Alto was off, as those saved before Altos had a power button, is on") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  Alto                       before(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
+  InterimSession             opened(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  Snapshot                   snapshot;
+  SnapshotWriter             writer(&snapshot);
+  before.run(CYCLES_IN_TEN_MILLIS);
+  before.saveTo(&writer);
+  SnapshotReader reader(&snapshot);
+  opened.powerOff();
+  opened.restoreFrom(&reader);
+  CHECK_FALSE(opened.isOff());
+  CHECK(opened.cycles() == CYCLES_IN_TEN_MILLIS);
 }

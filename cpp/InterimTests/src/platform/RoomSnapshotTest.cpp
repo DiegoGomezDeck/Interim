@@ -80,6 +80,23 @@ TEST_CASE("RoomSnapshot holds every Alto of a room in bytes, and gives them back
   }
 }
 
+TEST_CASE("RoomSnapshot keeps which Altos of the room were off, and an Alto opened from it is as it was saved, whatever the room's file says of its power") {
+  const std::string                              button = "{\"drive0\": null, \"label\": \"One\", \"hostAddress\": \"101\", \"power\": \"button\"}";
+  const PROMImagesFake                           proms  = AltoIIPROMImagesFake::running();
+  const Room                                     room   = roomOf(button + ", " + STATION_102);
+  std::ostringstream                             out;
+  MillisClockFake                                clock;
+  ConsoleSessionHost                             host(&clock, out);
+  const std::vector<std::unique_ptr<RunSession>> saved  = running(room, &proms, &host);
+  saved[0]->session()->powerOn();
+  saved[1]->session()->powerOff();
+  const RoomSnapshot snapshot(snapshotOf(saved).bytes());
+  RunSession         first(room.machine(0).run(), &proms, snapshot.machinesFor(room)[0], &host);
+  RunSession         second(room.machine(1).run(), &proms, snapshot.machinesFor(room)[1], &host);
+  CHECK_FALSE(first.session()->isOff());
+  CHECK(second.session()->isOff());
+}
+
 TEST_CASE("RoomSnapshot starts with its signature and the checksum of the rest, which every later version has to read") {
   const std::vector<unsigned char> bytes = snapshotOf(PLAIN).bytes();
   CHECK(std::string(bytes.begin(), bytes.begin() + 16) == "Interim snapshot");
