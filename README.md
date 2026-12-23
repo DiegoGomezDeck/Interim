@@ -117,6 +117,8 @@ the keyset work. Help in the Lobby shows it, and so does the last part of the pa
   Invaders with OPEC tankers and oil wells; `polish-pong` is a Pong with no paddles, and `pool` a pool table, both played with the mouse.
   `trek-79` is the Star Trek of the 70s for one player; `othello`, `reversi` and `mastermind` play against you; `life` is the Game of Life of
   Conway, `rubic` the cube of Rubik, `cutie` and `turkey` two sliding puzzles, `mugshot` faces in pieces, and `maze` draws mazes and solves them.
+- Demos to look at: `globe` is the Earth turning, `alto-clock` a clock with hands, `dancing-cube` a cube of lines, and `kaleidoscope`, `kinetic`, `petal` and
+  `polygons` draw figures without end. `calculator` is a pocket calculator of 1975 whose keys you press with the mouse.
 - Bravo and Draw have each one a run too, `bravo` and `draw`, with a help to learn them.
 - More games and graphics: the runs `games`, `gamesb`, `clark-games` and `netboot-games` start each one with a command.
   Pinball, in `pinball`, `games`, `gamesb`, `netboot-games` and `alto-boots`, sounds through the loudspeaker plugged into the Alto of the run.

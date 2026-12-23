@@ -174,8 +174,8 @@ TEST_CASE("Of the web runs only the Smalltalk-72 Music System says that it plays
 static const std::map<std::string, std::set<std::string>> RUNS_ABOUT = {
   {"smalltalk", {"animation.json", "animbkup.json", "diablo44-blank.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
   {"games", {"astro-roids.json", "breakout.json", "clark-games.json", "cutie.json", "galaxian.json", "games.json", "gamesb.json", "invaders.json", "iran-wars.json", "life.json", "mastermind.json", "maze.json", "missile-command.json", "mugshot.json", "netboot-games.json", "othello.json", "pac-man-6.json", "pac-man.json", "pinball.json", "polish-pong.json", "pool.json", "reversi.json", "rubic.json", "star-wars.json", "trek-79.json", "turkey.json"}},
-  {"demos", {"dali-clock.json"}},
-  {"office", {"bravo.json", "bravox.json", "bravox-bfs.json", "bravox54.json", "draw.json", "gsl.json", "nonprog.json", "nonprog-bfs.json", "proofreader.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json"}},
+  {"demos", {"alto-clock.json", "dali-clock.json", "dancing-cube.json", "globe.json", "kaleidoscope.json", "kinetic.json", "petal.json", "polygons.json"}},
+  {"office", {"bravo.json", "bravox.json", "bravox-bfs.json", "bravox54.json", "calculator.json", "draw.json", "gsl.json", "nonprog.json", "nonprog-bfs.json", "proofreader.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json"}},
   {"network", {"cable-diag.json", "gateway.json", "ifs.json", "ivy.json", "onedisklily.json"}},
   {"programming", {"animation.json", "animbkup.json", "bcpl.json", "bcplprog.json", "boggsifsscavdisk.json", "diablo44-blank.json", "johnsson-3kramtest.json", "josh.json", "mesa5.json", "mesa6.json", "mesaprog.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
   {"tests", {"diag.json", "diags.json", "keytest.json", "orbittest.json", "tdisk4.json", "tdisk8.json"}},
@@ -230,6 +230,14 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"games.json", GAMES_PACK_COMMANDS},
   {"astro-roids.json", {"BootFrom AstroRoids.boot"}},
   {"dali-clock.json", {"dali"}},
+  {"alto-clock.json", {"aclock"}},
+  {"calculator.json", {"calculator"}},
+  {"dancing-cube.json", {"dance"}},
+  {"globe.json", {"equinox"}},
+  {"kaleidoscope.json", {"kal", "kal60"}},
+  {"kinetic.json", {"kinetic4"}},
+  {"petal.json", {"BootFrom Petal.Boot"}},
+  {"polygons.json", {"polygons"}},
   {"missile-command.json", {"missile"}},
   {"pinball.json", {"Pinball", "Pinball-easy"}},
   {"star-wars.json", {"StarWars"}},
@@ -316,6 +324,7 @@ static const std::map<std::string, size_t> PROGRAM_LIST_SETUP_STEPS = {
   {"gamesb.json", 0},
   {"clark-games.json", 0},
   {"pinball.json", 0},
+  {"kaleidoscope.json", 0},
   {"mesa5.json", 0},
   {"alto-boots.json", 1},
   {"netboot-games.json", 1},
@@ -358,7 +367,7 @@ TEST_CASE("The web runs whose commands are a list of programs give them in the a
   CHECK(found == PROGRAM_LIST_SETUP_STEPS.size());
 }
 
-static const std::set<std::string> HELP_IN_COMMAND_ORDER = {"games.json", "gamesb.json", "clark-games.json", "pinball.json", "mesa5.json", "mesa6.json", "st76-boots.json", "nonprog.json", "gsl.json", "stancsl.json", "bcpl.json", "netboot-games.json"};
+static const std::set<std::string> HELP_IN_COMMAND_ORDER = {"games.json", "gamesb.json", "clark-games.json", "pinball.json", "kaleidoscope.json", "mesa5.json", "mesa6.json", "st76-boots.json", "nonprog.json", "gsl.json", "stancsl.json", "bcpl.json", "netboot-games.json"};
 
 static std::vector<size_t> helpPositionsOf(const Run& run) {
   std::vector<size_t> positions;

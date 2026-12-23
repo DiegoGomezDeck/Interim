@@ -298,6 +298,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `cutie.json`, `life.json`, `mastermind.json`, `maze.json`, `mugshot.json`, `othello.json`, `rubic.json`, `trek-79.json` | Alto II XM | 1K | `contralto2/Disks/games.dsk`, the pack of `games.json` | `cutie`, `Life64`, `MasterMind`, `maze`, `MugShot`, `othello`, `rubic` and `SpaceWar` |
 | `turkey.json` | Alto II XM | 1K | `contralto2/Disks/gamesb.dsk`, the pack of `gamesb.json` | `Turkey` |
 | `reversi.json` | Alto II XM | 1K | `disks/diablo/good/alto-boots.dsk44`, the pack of `alto-boots.json` | `BootFrom Reversi.boot` |
+| `alto-clock.json`, `calculator.json`, `dancing-cube.json`, `globe.json`, `kaleidoscope.json`, `kinetic.json`, `petal.json`, `polygons.json` | Alto II XM | 1K | `contralto2/Disks/games.dsk`, the pack of `games.json` | `aclock`, `calculator`, `dance`, `equinox`, `kal` and `kal60`, `kinetic4`, `BootFrom Petal.Boot` and `polygons` |
 | `bravo.json`, `draw.json` | Alto II XM | 1K | `contralto2/Disks/nonprog.dsk`, the pack of `nonprog.json` | `Bravo/e`, Bravo with its own manual, and `DRAW` |
 | `animation.json` | Alto I | 1K | `contralto2/Disks/animation.dsk` | the date `12/18 1200`, `@a`, then `resume asmall.sv` for Smalltalk-72 |
 | `music.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@hh`, `resume hh.sv2`, then `hh p` and LF (Down arrow) in Smalltalk-72 |
