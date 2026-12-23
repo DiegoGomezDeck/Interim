@@ -3,6 +3,7 @@
   "description": "Two Alto IIs with the games disk on the room's Ethernet cable, stations 101 and 102, in one galaxy of Trek 2.1: a Terran and a Klingon see each other and exchange messages",
   "help": "Stations 101 and 102 play one galaxy of Trek 2.1 over the room's cable. Click or tap an Alto to type on it. On station 101 type `Trek/B` and Return, a Terran, and then on station 102 `Trek/KB` and Return, a Klingon. Both start in Sol, T and K in the long range scan, top left: how far apart depends on when each one starts. A line typed on either one, ended with Return, reaches the other. The mouse does the rest: click the circle to turn, the Accel bar to move, its bottom to stop accelerating, and FIRE Phasers or FIRE Torpedoes; ESC and then `Q` quits.",
   "screenshot": "screenshots/network-trek.png",
+  "featured": true,
   "topics": ["games", "network"],
   "machines": [
     {

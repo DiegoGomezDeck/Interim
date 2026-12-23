@@ -17,6 +17,14 @@ TEST_CASE("RoomJSON reads the topics of a room, said once for all its Altos, and
   CHECK(RoomJSON::read("x.json", "{\"topics\": [\"demos\"], \"drive0\": null, \"snapshots\": []}").topics() == std::vector<std::string>{"demos"});
 }
 
+TEST_CASE("RoomJSON reads whether a room is featured, as RunJSON does of a run: it is not unless it says so") {
+  CHECK(RoomJSON::read("x.json", "{\"featured\": true, \"machines\": [{\"label\": \"One\", \"drive0\": null}]}").featured());
+  CHECK_FALSE(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"One\", \"drive0\": null}]}").featured());
+  CHECK(RoomJSON::read("x.json", "{\"featured\": true, \"drive0\": null, \"snapshots\": []}").featured());
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"featured\": \"yes\", \"machines\": [{\"label\": \"One\", \"drive0\": null}]}"),
+                       "the room x.json says featured \"yes\": it is true or false", std::invalid_argument);
+}
+
 TEST_CASE("RoomJSON refuses the topics that RunJSON refuses, naming the room") {
   CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"topics\": \"games\", \"machines\": [{\"label\": \"One\", \"drive0\": null}]}"),
                        "the room x.json says topics \"games\": it is a list of topics", std::invalid_argument);

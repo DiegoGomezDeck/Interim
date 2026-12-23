@@ -6,12 +6,13 @@
 
 const std::string Room::NONE = "";
 
-Room::Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, const std::vector<std::string>& topics,
-           const std::vector<RoomMachine>& machines, const std::vector<NamedSnapshot>& snapshots) :
+Room::Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, bool featured,
+           const std::vector<std::string>& topics, const std::vector<RoomMachine>& machines, const std::vector<NamedSnapshot>& snapshots) :
   _name(name),
   _description(description),
   _help(help),
   _screenshot(screenshotOf(screenshot, machines)),
+  _featured(featured),
   _topics(topics),
   _machines(machines),
   _lanes(lanesOf(machines)),
@@ -24,6 +25,7 @@ Room::Room(const Run& run) :
   _description(run.description()),
   _help(NONE),
   _screenshot(run.screenshot()),
+  _featured(run.featured()),
   _topics(run.topics()),
   _machines(oneMachineOn(run)),
   _lanes(lanesOf(_machines)),
@@ -90,6 +92,10 @@ std::string Room::screenshotIn(const std::string& restricted) const {
   return RestrictedPath::in(restricted, _screenshot);
 }
 
+bool Room::featured() const {
+  return _featured;
+}
+
 const std::vector<std::string>& Room::topics() const {
   return _topics;
 }
@@ -115,7 +121,7 @@ const std::vector<NamedSnapshot>& Room::snapshots() const {
 }
 
 Room Room::withSnapshots(const std::vector<NamedSnapshot>& snapshots) const {
-  return Room(_name, _description, _help, _screenshot, _topics, _machines, snapshots);
+  return Room(_name, _description, _help, _screenshot, _featured, _topics, _machines, snapshots);
 }
 
 std::vector<std::string> Room::missingPacksIn(const std::string& restricted, const ResourceFiles* files) const {

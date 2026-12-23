@@ -1,6 +1,7 @@
 #include "RunJSON.hpp"
 
 #include "BackgroundJSON.hpp"
+#include "FlagJSON.hpp"
 #include "HostAddress.hpp"
 #include "JSONFileName.hpp"
 #include "RunCommandsJSON.hpp"
@@ -49,10 +50,10 @@ Run RunJSON::runOf(const std::string& owner, const std::string& file, const Flat
              choice(owner, run, "ethernet", NO_CABLE, UDP_CABLE, NO_CABLE),
              pack(owner, run, "drive0", "the pack of drive 0"),
              pack(owner, run, "drive1", "the pack of drive 1"),
-             flag(owner, run, "featured"),
+             FlagJSON::read(owner, run, "featured"),
              printsOnDover(owner, run),
              hasLoudspeaker(owner, run),
-             flag(owner, run, "playsAudioDAC"),
+             FlagJSON::read(owner, run, "playsAudioDAC"),
              TopicsJSON::read(owner, run),
              RunCommandsJSON::read(owner, run),
              tridents(owner, run),
@@ -103,16 +104,6 @@ std::string RunJSON::power(const std::string& owner, const FlatJSONObject& run) 
 
 bool RunJSON::isPower(const std::string& text) {
   return text == Run::AUTO_AND_BUTTON || text == Run::AUTO || text == Run::BUTTON;
-}
-
-bool RunJSON::flag(const std::string& owner, const FlatJSONObject& run, const std::string& key) {
-  if (!run.has(key)) {
-    return false;
-  }
-  if (!run.isBoolean(key)) {
-    throw std::invalid_argument(owner + " says " + key + " " + run.said(key) + ": it is true or false");
-  }
-  return run.flag(key);
 }
 
 bool RunJSON::printsOnDover(const std::string& owner, const FlatJSONObject& run) {

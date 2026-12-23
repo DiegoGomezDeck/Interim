@@ -38,8 +38,6 @@ private:
 
   static bool isPower(const std::string& text);
 
-  static bool flag(const std::string& owner, const FlatJSONObject& run, const std::string& key);
-
   static bool printsOnDover(const std::string& owner, const FlatJSONObject& run);
 
   static bool hasLoudspeaker(const std::string& owner, const FlatJSONObject& run);

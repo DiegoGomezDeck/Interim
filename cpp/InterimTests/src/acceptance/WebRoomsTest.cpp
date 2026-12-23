@@ -162,6 +162,18 @@ TEST_CASE("Each web room says its topics, at least one: several when it is about
   }
 }
 
+TEST_CASE("The web rooms featured are the ones chosen for the Highlights of the lobby") {
+  const RunFolderFiles  folder(CommittedRuns::roomFolder());
+  const RoomCatalogue   catalogue(&folder);
+  std::set<std::string> featured;
+  for (int index = 0; index < catalogue.size(); index++) {
+    if (catalogue.room(index).featured()) {
+      featured.insert(catalogue.file(index));
+    }
+  }
+  CHECK(featured == std::set<std::string>{"network-chat.json", "network-mail.json", "network-maze-war.json", "network-print.json", "network-teleswat.json", "network-trek.json", "smalltalks.json"});
+}
+
 TEST_CASE("A web room says its topics once, for all its Altos: the lobby does not read those of a machine") {
   const RunFolderFiles folder(CommittedRuns::roomFolder());
   const RoomCatalogue  catalogue(&folder);

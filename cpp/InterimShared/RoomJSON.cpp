@@ -1,6 +1,7 @@
 #include "RoomJSON.hpp"
 
 #include "BackgroundJSON.hpp"
+#include "FlagJSON.hpp"
 #include "HostAddress.hpp"
 #include "JSONFileName.hpp"
 #include "NamedSnapshotsJSON.hpp"
@@ -29,6 +30,7 @@ Room RoomJSON::read(const std::string& file, const std::string& json) {
               room.textOr("description", NONE),
               room.textOr("help", NONE),
               room.textOr("screenshot", NONE),
+              FlagJSON::read("the room " + file, room, "featured"),
               TopicsJSON::read("the room " + file, room),
               placed,
               NamedSnapshotsJSON::read("the room " + file, room));

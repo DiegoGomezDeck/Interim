@@ -67,17 +67,16 @@ TEST_CASE("Every web run that boots into the Alto Executive ends its help with t
   CHECK(found == elsewhere.size());
 }
 
-TEST_CASE("RunCatalogue features some of the web's runs, not all, so the iOS app's list starts on a few") {
-  const RunFolderFiles folder(CommittedRuns::runFolder());
-  const RunCatalogue   catalogue(&folder);
-  int                  featured = 0;
+TEST_CASE("The web runs featured are the ones chosen for the Highlights of the lobby") {
+  const RunFolderFiles  folder(CommittedRuns::runFolder());
+  const RunCatalogue    catalogue(&folder);
+  std::set<std::string> featured;
   for (int index = 0; index < catalogue.size(); index++) {
     if (catalogue.run(index).featured()) {
-      featured++;
+      featured.insert(catalogue.run(index).file());
     }
   }
-  CHECK(featured > 0);
-  CHECK(featured < catalogue.size());
+  CHECK(featured == std::set<std::string>{"animation.json", "astro-roids.json", "bravo.json", "bravox.json", "dali-clock.json", "draw.json", "keytest.json", "missile-command.json", "music.json", "pinball.json", "st80-maststlk.json", "star-wars.json", "xmsmall.json"});
 }
 
 TEST_CASE("RunCatalogue reads the web's xmsmall run as the iOS app boots it: the Executive and Smalltalk-76 from xmsmall.dsk on the 1K control RAM") {

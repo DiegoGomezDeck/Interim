@@ -22,6 +22,7 @@ private:
   const std::string                _description;
   const std::string                _help;
   const std::string                _screenshot;
+  const bool                       _featured;
   const std::vector<std::string>   _topics;
   const std::vector<RoomMachine>   _machines;
   const std::vector<RoomLane>      _lanes;
@@ -36,8 +37,8 @@ private:
   static bool includes(const std::vector<std::string>& texts, const std::string& text);
 
 public:
-  Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, const std::vector<std::string>& topics,
-       const std::vector<RoomMachine>& machines, const std::vector<NamedSnapshot>& snapshots);
+  Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, bool featured,
+       const std::vector<std::string>& topics, const std::vector<RoomMachine>& machines, const std::vector<NamedSnapshot>& snapshots);
 
   explicit Room(const Run& run);
 
@@ -54,6 +55,8 @@ public:
   bool hasScreenshotIn(const std::string& restricted, const ResourceFiles* files) const;
 
   std::string screenshotIn(const std::string& restricted) const;
+
+  bool featured() const;
 
   const std::vector<std::string>& topics() const;
 

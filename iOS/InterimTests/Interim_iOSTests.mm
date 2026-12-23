@@ -73,7 +73,7 @@ static Run printerRun() {
 }
 
 static Room musicAndXmsmallRoom() {
-  return Room("Music and Smalltalk-76", "", "", "", {}, { RoomMachine("Alto I", bundledRun(MUSIC_RUN), false), RoomMachine("Alto II XM", xmsmallRun(), false) }, {});
+  return Room("Music and Smalltalk-76", "", "", "", false, {}, { RoomMachine("Alto I", bundledRun(MUSIC_RUN), false), RoomMachine("Alto II XM", xmsmallRun(), false) }, {});
 }
 
 static Room twoStationsRoom() {
