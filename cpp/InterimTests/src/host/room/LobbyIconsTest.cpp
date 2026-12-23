@@ -51,7 +51,6 @@ TEST_CASE("LobbyIcons gives Ready to use, first, to a room with a snapshot to st
 TEST_CASE("LobbyIcon has a name of its own, by which each host knows its drawing") {
   CHECK(LobbyIcon::sound().name() == "sound");
   CHECK(LobbyIcon::printer().name() == "printer");
-  CHECK(LobbyIcon::smalltalk().name() == "smalltalk");
-  CHECK(LobbyIcon::games().name() == "games");
+  CHECK(LobbyIcon::of(RunTopic("games", "Games")).name() == "games");
   CHECK(LobbyIcon::ready().name() == "ready");
 }

@@ -10,9 +10,7 @@
 
 class LobbyIcons {
 private:
-  static bool isAboutSmalltalk(const Run& run);
-
-  static bool isAboutGames(const Run& run);
+  static bool isAbout(const RunTopic& topic, const Room& room);
 
   static bool hasSound(const Run& run);
 

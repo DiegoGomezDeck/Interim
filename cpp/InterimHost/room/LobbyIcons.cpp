@@ -6,11 +6,10 @@ std::vector<LobbyIcon> LobbyIcons::of(const Room& room, const std::vector<NamedS
   if (!ready.empty()) {
     icons.push_back(LobbyIcon::ready());
   }
-  if (anyOf(room, isAboutSmalltalk)) {
-    icons.push_back(LobbyIcon::smalltalk());
-  }
-  if (anyOf(room, isAboutGames)) {
-    icons.push_back(LobbyIcon::games());
+  for (const RunTopic& topic : RunTopic::all()) {
+    if (isAbout(topic, room)) {
+      icons.push_back(LobbyIcon::of(topic));
+    }
   }
   if (anyOf(room, hasSound)) {
     icons.push_back(LobbyIcon::sound());
@@ -21,12 +20,13 @@ std::vector<LobbyIcon> LobbyIcons::of(const Room& room, const std::vector<NamedS
   return icons;
 }
 
-bool LobbyIcons::isAboutSmalltalk(const Run& run) {
-  return run.topic() == "smalltalk";
-}
-
-bool LobbyIcons::isAboutGames(const Run& run) {
-  return run.topic() == "games";
+bool LobbyIcons::isAbout(const RunTopic& topic, const Room& room) {
+  for (int machine = 0; machine < room.size(); machine++) {
+    if (room.machine(machine).run().topic() == topic.name()) {
+      return true;
+    }
+  }
+  return false;
 }
 
 bool LobbyIcons::hasSound(const Run& run) {

@@ -1,6 +1,8 @@
 #ifndef LobbyIcon_hpp
 #define LobbyIcon_hpp
 
+#include "RunTopic.hpp"
+
 #include <string>
 
 
@@ -14,9 +16,7 @@ private:
 public:
   static LobbyIcon ready();
 
-  static LobbyIcon smalltalk();
-
-  static LobbyIcon games();
+  static LobbyIcon of(const RunTopic& topic);
 
   static LobbyIcon sound();
 

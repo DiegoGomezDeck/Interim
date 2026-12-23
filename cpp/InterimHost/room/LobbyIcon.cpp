@@ -11,12 +11,8 @@ LobbyIcon LobbyIcon::ready() {
   return LobbyIcon("ready", "Ready to use");
 }
 
-LobbyIcon LobbyIcon::smalltalk() {
-  return LobbyIcon("smalltalk", "Smalltalk");
-}
-
-LobbyIcon LobbyIcon::games() {
-  return LobbyIcon("games", "Games");
+LobbyIcon LobbyIcon::of(const RunTopic& topic) {
+  return LobbyIcon(topic.name(), topic.title());
 }
 
 LobbyIcon LobbyIcon::sound() {
