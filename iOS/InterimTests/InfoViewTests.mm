@@ -80,7 +80,7 @@ static Run pinballRun() {
   XCTAssertEqualObjects(view.textView.text, @"Two stations\n101 Alto II XM");
 }
 
-- (void)testShowsTheCommandsOfTheHelpInAMonospacedFont {
+- (void)testShowsTheCommandsOfTheDescriptionInAMonospacedFont {
   XCTAssertTrue([self isMonospacedAt:@"Bravo"]);
   XCTAssertFalse([self isMonospacedAt:@"Type"]);
 }

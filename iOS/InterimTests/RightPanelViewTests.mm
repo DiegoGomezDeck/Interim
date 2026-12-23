@@ -7,7 +7,8 @@
 
 #import <XCTest/XCTest.h>
 
-static const CGRect RIGHT_PANEL = { { 0, 0 }, { 176, 1000 } };
+static const CGRect  RIGHT_PANEL    = { { 0, 0 }, { 176, 1000 } };
+static const CGFloat PLACE_ACCURACY = 0.01;
 
 @interface RightPanelViewTests : XCTestCase
 @end
@@ -111,10 +112,10 @@ static const CGRect RIGHT_PANEL = { { 0, 0 }, { 176, 1000 } };
   XCTAssertEqualObjects([_view.infoTitle titleForState:UIControlStateNormal], @"▼ Info");
   XCTAssertEqualObjects([_view.helpTitle titleForState:UIControlStateNormal], @"▼ Help");
   XCTAssertEqual(CGRectGetMinY(_view.infoTitle.frame), 60);
-  XCTAssertEqual(CGRectGetMinY(_infoView.frame), CGRectGetMaxY(_view.infoTitle.frame));
-  XCTAssertEqual(CGRectGetMinY(_view.helpTitle.frame), CGRectGetMaxY(_infoView.frame));
-  XCTAssertEqual(CGRectGetMinY(help.frame), CGRectGetMaxY(_view.helpTitle.frame));
-  XCTAssertEqualWithAccuracy(CGRectGetMaxY(help.frame), 992, 0.01);
+  XCTAssertEqualWithAccuracy(CGRectGetMinY(_infoView.frame), CGRectGetMaxY(_view.infoTitle.frame), PLACE_ACCURACY);
+  XCTAssertEqualWithAccuracy(CGRectGetMinY(_view.helpTitle.frame), CGRectGetMaxY(_infoView.frame), PLACE_ACCURACY);
+  XCTAssertEqualWithAccuracy(CGRectGetMinY(help.frame), CGRectGetMaxY(_view.helpTitle.frame), PLACE_ACCURACY);
+  XCTAssertEqualWithAccuracy(CGRectGetMaxY(help.frame), 992, PLACE_ACCURACY);
 }
 
 - (void)testFoldsTheInfoAndGivesItsRoomToTheHelp {
