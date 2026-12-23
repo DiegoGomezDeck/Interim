@@ -183,7 +183,8 @@ press Start and search for `Interim room`.
 ### Where to start
 
 When the app has a snapshot that the room or run names, choosing it asks first where to start, in
-`StartChoiceViewController`: from scratch, or from one of the snapshots, each with its help. With none it asks nothing and
+`StartChoiceViewController`: from scratch, or from one of the snapshots, each with its help and the
+screen every Alto had as it was saved (`SnapshotScreenImages`), black until it is read, in the background. With none it asks nothing and
 starts from scratch. A snapshot that does not open, as it is damaged or of another hardware than the room's, stays in the
 list, dim, with the reason in red under it, and the others can still be chosen; Back goes to the lobby. Started from
 a snapshot, every Alto goes on where it was, with the packs of the snapshot, and Help shows the help of the snapshot above

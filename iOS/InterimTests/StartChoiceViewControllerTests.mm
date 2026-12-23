@@ -19,6 +19,11 @@
 #include <string>
 #include <vector>
 
+static const int            SOME_SCANLINES  = 100000;
+static const NSTimeInterval READING_SECONDS = 10;
+static const NSTimeInterval POLL_SECONDS    = 0.02;
+static NSString* const      ONE_SCREEN      = @"\uFFFC ";
+
 static const char* const ONE = "{\"name\": \"One\", \"drive0\": null, \"snapshots\": [{\"label\": \"Ready\", \"file\": \"ready.snapshot\", \"help\": \"Only `SetTime` is left\"}, {\"label\": \"Damaged\", \"file\": \"damaged.snapshot\"}]}";
 
 @interface StartChoiceDelegateSpy : NSObject <StartChoiceDelegate>
@@ -88,7 +93,8 @@ static const char* const ONE = "{\"name\": \"One\", \"drive0\": null, \"snapshot
   std::ostringstream   out;
   MillisClockFake      clock;
   ConsoleSessionHost   host(&clock, out);
-  const RunSession     session(RoomJSON::read("one.json", ONE).machine(0).run(), &proms, "", &host);
+  RunSession           session(RoomJSON::read("one.json", ONE).machine(0).run(), &proms, "", &host);
+  session.session()->machine()->run(SOME_SCANLINES);
   RoomSnapshot(std::vector<MachineSnapshot>{ session.snapshot() }).writeTo(path.UTF8String);
 }
 
@@ -117,13 +123,29 @@ static const char* const ONE = "{\"name\": \"One\", \"drive0\": null, \"snapshot
   XCTAssertEqual([_controller tableView:_controller.tableView numberOfRowsInSection:0], 3);
   XCTAssertEqualObjects([self contentOfRow:0].text, @"Start from scratch");
   XCTAssertEqualObjects([self contentOfRow:1].text, @"Ready");
-  XCTAssertEqualObjects([self contentOfRow:1].secondaryAttributedText.string, @"Only SetTime is left");
+  XCTAssertEqualObjects([self contentOfRow:1].secondaryAttributedText.string, [@"Only SetTime is left\n" stringByAppendingString:ONE_SCREEN]);
   XCTAssertEqualObjects([self contentOfRow:2].text, @"Damaged");
 }
 
 - (void)testShowsTheCommandsOfTheHelpInTheFontOfCode {
   UIFont* command = [[self contentOfRow:1].secondaryAttributedText attribute:NSFontAttributeName atIndex:[@"Only " length] effectiveRange:nil];
   XCTAssertTrue(command.fontDescriptor.symbolicTraits & UIFontDescriptorTraitMonoSpace);
+}
+
+- (UIImage*)screenOfRow:(NSInteger)row {
+  NSAttributedString* details = [self contentOfRow:row].secondaryAttributedText;
+  return ((NSTextAttachment*) [details attribute:NSAttachmentAttributeName atIndex:details.length - ONE_SCREEN.length effectiveRange:nil]).image;
+}
+
+- (void)testShowsTheScreenOfTheAltoOfASnapshotOnceItIsReadInThePlaceKeptForIt {
+  UIImage* blank  = [self screenOfRow:1];
+  NSDate*  giveUp = [NSDate dateWithTimeIntervalSinceNow:READING_SECONDS];
+  while ([UIImagePNGRepresentation([self screenOfRow:1]) isEqual:UIImagePNGRepresentation(blank)] && giveUp.timeIntervalSinceNow > 0) {
+    [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:POLL_SECONDS]];
+  }
+  XCTAssertTrue(CGSizeEqualToSize([self screenOfRow:1].size, blank.size));
+  XCTAssertNotEqualObjects(UIImagePNGRepresentation([self screenOfRow:1]), UIImagePNGRepresentation(blank));
+  XCTAssertEqualObjects(UIImagePNGRepresentation([self screenOfRow:2]), UIImagePNGRepresentation(blank));
 }
 
 - (void)testStartsFromScratch {

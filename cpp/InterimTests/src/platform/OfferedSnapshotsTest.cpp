@@ -46,6 +46,7 @@ TEST_CASE("OfferedSnapshots are the snapshots of a room whose file is there, in 
   REQUIRE(offered.size() == 2);
   CHECK(offered.snapshot(0).label() == "Ready");
   CHECK(offered.snapshot(1).label() == "Damaged");
+  CHECK(offered.file(1) == folder.file("damaged.snapshot"));
   CHECK_FALSE(offered.isRefused(0));
   CHECK_FALSE(offered.isRefused(1));
 }

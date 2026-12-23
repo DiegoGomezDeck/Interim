@@ -1,5 +1,9 @@
 #import "StartChoiceViewController.h"
 
+#import "SnapshotScreenImages.hpp"
+
+#import <dispatch/dispatch.h>
+
 #include "ResourceFiles.hpp"
 #include "Room.hpp"
 #include "panels/MarkedText.hpp"
@@ -17,7 +21,10 @@ static NSString* const HOW_TO_CARE  = @"Swipe one to the left to export or delet
 static NSString* const EXPORT       = @"Export";
 static NSString* const DELETE       = @"Delete";
 static NSString* const NOT_OPENED   = @"Not opened: ";
+static NSString* const SCREEN_OF    = @"Screen of ";
 static NSString* const LINE         = @"\n";
+static NSString* const SPACE        = @" ";
+static const char* const QUEUE      = "Interim.snapshotScreens";
 static const NSInteger SCRATCH_ROW  = 0;
 static const NSInteger USER_SECTION = 1;
 
@@ -32,6 +39,8 @@ static NSString* textOf(const std::string& text) {
   std::unique_ptr<OfferedSnapshots>    _named;
   std::unique_ptr<OfferedSnapshots>    _saved;
   __weak id<StartChoiceDelegate>       _delegate;
+  dispatch_queue_t                     _reading;
+  NSMutableDictionary<NSString*, NSArray<UIImage*>*>* _screens;
 }
 
 - (instancetype)initWithRoom:(const Room&)room
@@ -46,6 +55,8 @@ static NSString* textOf(const std::string& text) {
     _files     = files;
     _named     = std::make_unique<OfferedSnapshots>(room, restricted, files);
     _delegate  = delegate;
+    _reading   = dispatch_queue_create(QUEUE, dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INITIATED, 0));
+    _screens   = [NSMutableDictionary dictionary];
     [self listTheUsers];
     self.title = textOf(room.name());
   }
@@ -55,6 +66,31 @@ static NSString* textOf(const std::string& text) {
 - (void)viewDidLoad {
   [super viewDidLoad];
   [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:CELL];
+  [self readTheScreensOf:*_named];
+  [self readTheScreensOf:*_saved];
+}
+
+- (void)readTheScreensOf:(const OfferedSnapshots&)offered {
+  __weak StartChoiceViewController* const weakSelf = self;
+  for (int index = 0; index < offered.size(); index++) {
+    const std::string file = offered.file(index);
+    dispatch_async(_reading, ^{
+      if (weakSelf == nil) {
+        return;
+      }
+      NSArray<UIImage*>* const screens = SnapshotScreenImages::of(file);
+      dispatch_async(dispatch_get_main_queue(), ^{
+        [weakSelf showScreens:screens ofFile:textOf(file)];
+      });
+    });
+  }
+}
+
+- (void)showScreens:(NSArray<UIImage*>*)screens ofFile:(NSString*)file {
+  if ((int) screens.count == _room->size()) {
+    _screens[file] = screens;
+    [self.tableView reconfigureRowsAtIndexPaths:self.tableView.indexPathsForVisibleRows ?: @[]];
+  }
 }
 
 - (void)listTheUsers {
@@ -111,12 +147,27 @@ static NSString* textOf(const std::string& text) {
 
 - (NSAttributedString*)detailsOf:(int)index of:(const OfferedSnapshots&)offered font:(UIFont*)font {
   NSMutableAttributedString* details = [self helpOf:offered.snapshot(index) font:font];
+  [details appendAttributedString:[[NSAttributedString alloc] initWithString:details.length > 0 ? LINE : @""]];
   if (offered.isRefused(index)) {
-    [details appendAttributedString:[[NSAttributedString alloc] initWithString:details.length > 0 ? LINE : @""]];
     [details appendAttributedString:[[NSAttributedString alloc] initWithString:[NOT_OPENED stringByAppendingString:textOf(offered.refusal(index))]
                                                                     attributes:@{ NSForegroundColorAttributeName : UIColor.systemRedColor }]];
   }
-  return details.length > 0 ? details : nil;
+  else {
+    [details appendAttributedString:[self screensOf:offered.file(index)]];
+  }
+  return details;
+}
+
+- (NSAttributedString*)screensOf:(const std::string&)file {
+  NSArray<UIImage*>* const         images = _screens[textOf(file)];
+  NSMutableAttributedString* const line   = [[NSMutableAttributedString alloc] init];
+  for (int machine = 0; machine < _room->size(); machine++) {
+    NSTextAttachment* const screen = [NSTextAttachment textAttachmentWithImage:images == nil ? SnapshotScreenImages::blank() : images[(NSUInteger) machine]];
+    screen.accessibilityLabel      = [SCREEN_OF stringByAppendingString:textOf(_room->machine(machine).label())];
+    [line appendAttributedString:[NSAttributedString attributedStringWithAttachment:screen]];
+    [line appendAttributedString:[[NSAttributedString alloc] initWithString:SPACE]];
+  }
+  return line;
 }
 
 - (NSMutableAttributedString*)helpOf:(const NamedSnapshot&)snapshot font:(UIFont*)font {
@@ -178,7 +229,7 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (NSURL*)fileOfSnapshotAt:(int)index {
-  return [NSURL fileURLWithPath:textOf(_saved->snapshot(index).fileIn(_user->folder()))];
+  return [NSURL fileURLWithPath:textOf(_saved->file(index))];
 }
 
 - (void)exportSnapshotAt:(int)index from:(UIView*)view {

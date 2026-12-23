@@ -25,6 +25,8 @@ public:
 
   const NamedSnapshot& snapshot(int index) const;
 
+  std::string file(int index) const;
+
   bool isRefused(int index) const;
 
   const std::string& refusal(int index) const;
