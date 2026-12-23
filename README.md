@@ -147,6 +147,8 @@ of a run file, so it needs no other file. All of them run at once; a click or a 
 - Utility port: the 16 output signals of UTILOUT at 177016B. A run, or a machine of a room, with `"utilityPort": "loudspeaker"`
   has a loudspeaker plugged into it, as Pinball, Chat and Laurel expect; it is a device outside the Alto, and without the key nothing is plugged in
 
+The lobby draws on each demo what it has: Ready to use (a prepared snapshot), Smalltalk, Games, Sound and Printer.
+
 A run that names no Trident pack or no printer is an Alto without that board.
 
 ## Design

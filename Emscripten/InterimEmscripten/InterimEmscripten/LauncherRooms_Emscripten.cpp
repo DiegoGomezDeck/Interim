@@ -1,7 +1,9 @@
 #include "LauncherRooms_Emscripten.hpp"
 
 #include "BackgroundObject_Emscripten.hpp"
+#include "LobbyIconObjects_Emscripten.hpp"
 #include "Room.hpp"
+#include "room/LobbyIcons.hpp"
 #include "room/RoomText.hpp"
 
 #include <string>
@@ -10,9 +12,10 @@
 using emscripten::val;
 
 
-LauncherRooms_Emscripten::LauncherRooms_Emscripten(const val& roomFiles, const val& roomTexts) :
+LauncherRooms_Emscripten::LauncherRooms_Emscripten(const val& roomFiles, const val& roomTexts, const val& savedSnapshots) :
   _roomFolder(folderOf(roomFiles, roomTexts)),
-  _rooms(&_roomFolder)
+  _rooms(&_roomFolder),
+  _saved(emscripten::vecFromJSArray<std::string>(savedSnapshots))
 {
 }
 
@@ -47,6 +50,7 @@ val LauncherRooms_Emscripten::roomOf(int index) const {
   shown.set("description", room.description());
   shown.set("details",     details);
   shown.set("screenshot",  room.screenshot());
+  shown.set("icons",       LobbyIconObjects_Emscripten::of(LobbyIcons::of(room, room.snapshotsIn(SavedResourceFiles::RESTRICTED, &_saved))));
   BackgroundObject_Emscripten::addTo(&shown, room.background());
   return shown;
 }

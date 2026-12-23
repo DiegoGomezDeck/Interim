@@ -414,7 +414,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
     .function("toggle", &LauncherRuns_Emscripten::toggle)
     .function("problems", &LauncherRuns_Emscripten::problems);
   emscripten::class_<LauncherRooms_Emscripten>("LauncherRooms")
-    .constructor<const val&, const val&>()
+    .constructor<const val&, const val&, const val&>()
     .function("rooms", &LauncherRooms_Emscripten::rooms)
     .function("problems", &LauncherRooms_Emscripten::problems);
 }

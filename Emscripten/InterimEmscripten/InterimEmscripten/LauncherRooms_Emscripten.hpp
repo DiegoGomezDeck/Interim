@@ -2,6 +2,7 @@
 #define LauncherRooms_Emscripten_hpp
 
 #include "FetchedRunFolder.hpp"
+#include "SavedResourceFiles.hpp"
 #include "room/RoomCatalogue.hpp"
 
 #include <emscripten/val.h>
@@ -9,15 +10,16 @@
 
 class LauncherRooms_Emscripten {
 private:
-  const FetchedRunFolder _roomFolder;
-  const RoomCatalogue    _rooms;
+  const FetchedRunFolder   _roomFolder;
+  const RoomCatalogue      _rooms;
+  const SavedResourceFiles _saved;
 
   static FetchedRunFolder folderOf(const emscripten::val& files, const emscripten::val& texts);
 
   emscripten::val roomOf(int index) const;
 
 public:
-  LauncherRooms_Emscripten(const emscripten::val& roomFiles, const emscripten::val& roomTexts);
+  LauncherRooms_Emscripten(const emscripten::val& roomFiles, const emscripten::val& roomTexts, const emscripten::val& savedSnapshots);
 
   LauncherRooms_Emscripten(const LauncherRooms_Emscripten&) = delete;
 

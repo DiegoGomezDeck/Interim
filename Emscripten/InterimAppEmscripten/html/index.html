@@ -27,7 +27,15 @@
       .cards h2 a::after { content: ""; position: absolute; inset: 0; }
       .cards .description { color: var(--text); }
       .cards .onLight h2 a, .cards .onLight .description { color: var(--background); }
-      .cards .details { display: flex; flex-wrap: wrap; gap: 6px; margin: auto 0 0; padding: 8px 0 0; list-style: none; }
+      .cards .traits { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: auto 0 0; padding: 8px 0 0; }
+      .cards .icons, .cards .details { display: contents; list-style: none; }
+      .cards .icons span { position: relative; z-index: 1; display: flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 999px; background: var(--surface-high); color: var(--text); }
+      .cards .icons span::before { content: ""; width: 18px; height: 18px; background: currentColor; mask-size: contain; }
+      .cards .icons .ready::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 .01 0zM10 8.5v7l5.5-3.5z'/%3E%3C/svg%3E"); }
+      .cards .icons .smalltalk::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a6 6 0 0 1 6 6c0 3.5-3 6-4.5 7.5h-3C9 15 6 12.5 6 9a6 6 0 0 1 6-6zM12 3c-3 4-3 9-.8 13.5M12 3c3 4 3 9 .8 13.5M10.5 19h3v2h-3zM10.5 16.5v2.5M13.5 16.5v2.5'/%3E%3C/svg%3E"); }
+      .cards .icons .games::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.5 8h9a4.5 4.5 0 0 1 4.4 5.5l-.7 2.8a2 2 0 0 1-3.5.8L14.5 15h-5l-2.2 2.1a2 2 0 0 1-3.5-.8l-.7-2.8A4.5 4.5 0 0 1 7.5 8zM8.5 10v3M7 11.5h3M15.5 10.5v.01M17.5 12.5v.01'/%3E%3C/svg%3E"); }
+      .cards .icons .sound::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15 9a4.5 4.5 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11'/%3E%3C/svg%3E"); }
+      .cards .icons .printer::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z'/%3E%3C/svg%3E"); }
       .cards .details li { padding: 1px 8px; border-radius: 999px; background: var(--surface-high); color: var(--muted); font-size: 12px; }
       .section { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 12px; font-size: 18px; font-weight: 600; }
       .section .help { color: var(--muted); font-size: 13px; font-weight: 400; }
@@ -97,6 +105,7 @@
       var RESTRICTED    = "restricted/";
       var NO_SCREENSHOT = "No screenshot";
       var SCREENSHOTS   = "screenshots.json";
+      var SNAPSHOTS     = "snapshots.json";
       var NONE_SAVED    = [];
 
       function fetchResponse(url) {
@@ -121,11 +130,12 @@
       }
 
       function cardOf(shown, file, details, saved) {
-        var card  = element("li");
-        var body  = element("div", "body");
-        var title = element("h2");
-        var link  = element("a");
-        var list  = element("ul", "details");
+        var card   = element("li");
+        var body   = element("div", "body");
+        var title  = element("h2");
+        var link   = element("a");
+        var traits = element("div", "traits");
+        var list   = element("ul", "details");
         link.href        = ROOM_PAGE + file;
         link.textContent = shown.name;
         title.append(link);
@@ -133,10 +143,25 @@
         var description = appendLine(body, "description", shown.description);
         link.title      = description ? shown.name + "\n" + description.textContent : shown.name;
         list.append.apply(list, details);
-        body.append(list);
+        traits.append(iconsOf(shown), list);
+        body.append(traits);
         card.append(thumbnail(saved.includes(shown.screenshot) ? shown.screenshot : null), body);
         paint(card, shown);
         return card;
+      }
+
+      function iconsOf(shown) {
+        var icons = element("div", "icons");
+        icons.append.apply(icons, shown.icons.map(iconOf));
+        return icons;
+      }
+
+      function iconOf(icon) {
+        var drawn   = element("span", icon.name);
+        drawn.title = icon.title;
+        drawn.setAttribute("role", "img");
+        drawn.setAttribute("aria-label", icon.title);
+        return drawn;
       }
 
       function runCard(run, saved) {
@@ -208,13 +233,13 @@
         return fetchJSON(ROOM_LIST).catch(function() { return NO_ROOMS; }).then(function(files) { return Promise.all(files.map(fetchRoom)); });
       }
 
-      function fetchSavedScreenshots() {
-        return fetchJSON(SCREENSHOTS).catch(function() { return NONE_SAVED; });
+      function fetchSaved(list) {
+        return fetchJSON(list).catch(function() { return NONE_SAVED; });
       }
 
       function fetchRuns() {
-        return Promise.all([fetchJSON(RUN_LIST), fetchSavedScreenshots(), fetchRooms()]).then(function(lists) {
-          return Promise.all(lists[0].map(fetchRun)).then(function(fetched) { return { fetched: fetched, saved: lists[1], rooms: lists[2] }; });
+        return Promise.all([fetchJSON(RUN_LIST), fetchSaved(SCREENSHOTS), fetchRooms(), fetchSaved(SNAPSHOTS)]).then(function(lists) {
+          return Promise.all(lists[0].map(fetchRun)).then(function(fetched) { return { fetched: fetched, saved: lists[1], rooms: lists[2], savedSnapshots: lists[3] }; });
         });
       }
 
@@ -226,8 +251,8 @@
         toggle.textContent = runs.toggleTitle();
       }
 
-      function showRooms(rooms, saved) {
-        var catalogue = new Module.LauncherRooms(rooms.map(function(room) { return room.file; }), rooms.map(function(room) { return room.text; }));
+      function showRooms(rooms, saved, savedSnapshots) {
+        var catalogue = new Module.LauncherRooms(rooms.map(function(room) { return room.file; }), rooms.map(function(room) { return room.text; }), savedSnapshots);
         var list      = document.getElementById("rooms");
         var shown     = catalogue.rooms();
         list.replaceChildren.apply(list, shown.map(function(room) { return roomCard(room, saved); }));
@@ -240,7 +265,7 @@
         document.getElementById("runsTitle").hidden  = !shown;
       }
 
-      function showRuns(fetched, saved, rooms) {
+      function showRuns(fetched, saved, rooms, savedSnapshots) {
         var runs  = new Module.LauncherRuns(fetched.map(function(run) { return run.file; }), fetched.map(function(run) { return run.text; }));
         var cards = runs.runs().map(function(run) { return runCard(run, saved); });
         document.getElementById("runsToggle").addEventListener("click", function() {
@@ -248,7 +273,7 @@
           showSelection(runs, cards);
         });
         showSelection(runs, cards);
-        document.getElementById("runsStatus").textContent = runs.problems().concat(showRooms(rooms, saved)).join("\n");
+        document.getElementById("runsStatus").textContent = runs.problems().concat(showRooms(rooms, saved, savedSnapshots)).join("\n");
       }
 
       function creditItem(credit) {
@@ -289,7 +314,7 @@
         onRuntimeInitialized: function() {
           showCredits(Module.credits());
           HelpPanel(document.getElementById("lobbyUsingInterim"), function() {}).showUsingInterim();
-          fetchedRuns.then(function(runs) { showRuns(runs.fetched, runs.saved, runs.rooms); }).catch(showThatTheRunsCannotBeListed);
+          fetchedRuns.then(function(runs) { showRuns(runs.fetched, runs.saved, runs.rooms, runs.savedSnapshots); }).catch(showThatTheRunsCannotBeListed);
         }
       };
     </script>

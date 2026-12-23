@@ -178,6 +178,13 @@ const std::string LauncherChecks::CARD_COLORS = R"js(cards => Array.from(documen
   description: getComputedStyle(card.querySelector('.description')).color,
   code: getComputedStyle(card.querySelector('.description code')).color
 })))js";
+const std::string LauncherChecks::CARD_ICONS = R"js(cards => Array.from(document.querySelectorAll(cards)).map(card => ({
+  icons: Array.from(card.querySelectorAll('.icons [role=img]')).map(icon => {
+    const box = icon.getBoundingClientRect();
+    return { title: icon.title, label: icon.getAttribute('aria-label'), drawn: getComputedStyle(icon, '::before').maskImage.startsWith('url('), square: box.width > 0 && box.width === box.height };
+  }),
+  beforeTheDetails: card.querySelector('.icons') === null || card.querySelector('.icons').nextElementSibling === card.querySelector('.details')
+})))js";
 
 LauncherChecks::LauncherChecks(const BrowserTests& tests) :
   _tests(tests),
@@ -196,6 +203,7 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherShowsTheFeaturedRunsThenAll(report); });
   checks.add([this](Report& report) { testLauncherShowsTheBackgroundColorOfARunOnItsCard(report); });
   checks.add([this](Report& report) { testLauncherShowsTheBackgroundColorOfARoomOnItsCard(report); });
+  checks.add([this](Report& report) { testLauncherShowsWhatADemoHasAsIconsOnItsCard(report); });
   checks.add([this](Report& report) { testLauncherShowsEveryRunWhenNoneIsFeatured(report); });
   checks.add([this](Report& report) { testLauncherSaysWhatIsWrongWithAFeatured(report); });
   checks.add([this](Report& report) { testLauncherLeavesOutTheRunsOnTheUDPCable(report); });
@@ -446,6 +454,30 @@ void LauncherChecks::testLauncherShowsTheBackgroundColorOfARoomOnItsCard(Report&
   const JSON        colors = page->evaluate(CARD_COLORS, "#rooms > li");
   report.check("app: the launcher paints the card of a room with its backgroundColor, as a run's, and leaves the card of a room with none as it was",
                colors.size() == 2 && colors[0] == paper && colors[1] == plain, colors.stringify());
+  checkNoPageErrors(report, page->errors());
+}
+
+void LauncherChecks::testLauncherShowsWhatADemoHasAsIconsOnItsCard(Report& report) const {
+  const auto page = openLauncher(App::withoutPROMs({
+    { "**/runs/index.json", servedJSON(R"json(["games.json","music.json","plain.json","spruce.json"])json") },
+    { "**/runs/games.json", App::servedRun(JSON::parse(R"json({"name":"Games","topic":"games","utilityPort":"loudspeaker","drive0":null})json")) },
+    { "**/runs/music.json", App::servedRun(JSON::parse(R"json({"name":"Music","topic":"smalltalk","playsAudioDAC":true,"drive0":null})json")) },
+    { "**/runs/plain.json", App::servedRun(JSON::parse(R"json({"name":"Plain","drive0":null})json")) },
+    { "**/runs/spruce.json", App::servedRun(JSON::parse(R"json({"name":"Spruce","printer":"dover","drive0":null})json")) },
+    { "**/app/snapshots.json", servedJSON(R"json(["snapshots/ready.snapshot"])json") },
+    { "**/rooms/index.json", servedJSON(R"json(["both.json","lost.json"])json") },
+    { "**/rooms/both.json", servedJSON(R"json({"name":"Both","snapshots":[{"label":"Ready","file":"snapshots/ready.snapshot"}],"machines":[{"label":"One","printer":"dover","drive0":null},{"label":"Two","playsAudioDAC":true,"drive0":null}]})json") },
+    { "**/rooms/lost.json", servedJSON(R"json({"name":"Lost","snapshots":[{"label":"Lost","file":"snapshots/lost.snapshot"}],"machines":[{"label":"One","drive0":null}]})json") }
+  }));
+  page->waitedForFunction("() => document.querySelectorAll('#rooms > li').length >= 2 && document.querySelectorAll('#runs > li').length >= 4", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const auto icon = [](const std::string& title) { return R"json({"title":")json" + title + R"json(","label":")json" + title + R"json(","drawn":true,"square":true})json"; };
+  const auto card = [](const std::string& icons) { return R"json({"icons":[)json" + icons + R"json(],"beforeTheDetails":true})json"; };
+  const JSON runs = page->evaluate(CARD_ICONS, "#runs > li");
+  report.check("app: the launcher draws on the card of a run, before its details, its topic, Smalltalk or Games, a loudspeaker when it has sound, through the audio DAC or the utility port, and a printer when it has a Dover, each with its name as tooltip and label, and nothing when it has none of them",
+               runs.stringify() == "[" + card(icon("Games") + "," + icon("Sound")) + "," + card(icon("Smalltalk") + "," + icon("Sound")) + "," + card("") + "," + card(icon("Printer")) + "]", runs.stringify());
+  const JSON rooms = page->evaluate(CARD_ICONS, "#rooms > li");
+  report.check("app: the launcher draws on the card of a room the icons of all its Altos, and Ready to use only when snapshots.json lists one of its snapshots as saved",
+               rooms.stringify() == "[" + card(icon("Ready to use") + "," + icon("Sound") + "," + icon("Printer")) + "," + card("") + "]", rooms.stringify());
   checkNoPageErrors(report, page->errors());
 }
 

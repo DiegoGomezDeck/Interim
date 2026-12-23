@@ -1,6 +1,9 @@
 #include "LauncherRuns_Emscripten.hpp"
 
+#include "LobbyIconObjects_Emscripten.hpp"
+#include "Room.hpp"
 #include "RunObject_Emscripten.hpp"
+#include "room/LobbyIcons.hpp"
 
 #include <vector>
 
@@ -27,7 +30,10 @@ FetchedRunFolder LauncherRuns_Emscripten::folderOf(const val& files, const val& 
 val LauncherRuns_Emscripten::runs() const {
   val runs = val::array();
   for (int index = 0; index < _catalogue.size(); index++) {
-    runs.call<void>("push", RunObject_Emscripten::of(_catalogue.run(index)));
+    const Run& run    = _catalogue.run(index);
+    val        object = RunObject_Emscripten::of(run);
+    object.set("icons", LobbyIconObjects_Emscripten::of(LobbyIcons::of(Room(run), {})));
+    runs.call<void>("push", object);
   }
   return runs;
 }
