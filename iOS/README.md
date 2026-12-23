@@ -292,7 +292,7 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
   (`cpp/InterimShared`), keeps its `RoomStage` and the room's `InfoView` for the right panel and, through the `RoomRunner_iOS` (Strategy) it chooses for the room, `HostTurns_iOS` at each
   step of the `CADisplayLink` in `SceneDelegate` or `LaneThreads_iOS` on a thread for each lane (Rooms), steps one `InterimMachine_iOS` for
   each machine of the room: the `InterimSessionHost` that runs the `RunSession` (`cpp/InterimPlatform`) of the machine's
-  `Run` with its PROMs and cable, and keeps its `AltoScreenView` and its `AltoCardView`; `Interim_iOS` is the `MillisClock`
+  `Run` with its PROMs and cable, and keeps its `AltoScreenView`, its `AltoTitleView` and its `AltoCardView`; `Interim_iOS` is the `MillisClock`
   they ask the time, shows the machine its `RoomStage` focuses, the first in the overview, and gives the host's audio output and `InputDevices_iOS` to the Alto its
   `RoomFocus` focuses, a room of one's only Alto. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
   `AltoViewController` places the `RoomScreensView` of every Alto's screen, whose

@@ -26,7 +26,7 @@ class RoomStage;
 @property(nonatomic, readonly) AltoCardView*            openCard;
 @property(nonatomic, readonly) BOOL                     hasOverview;
 
-- (instancetype)initWithScreenViews:(NSArray<AltoScreenView*>*)screenViews labels:(NSArray<NSString*>*)labels cards:(NSArray<AltoCardView*>*)cards stage:(std::shared_ptr<RoomStage>)stage NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithScreenViews:(NSArray<AltoScreenView*>*)screenViews titles:(NSArray<AltoTitleView*>*)titles cards:(NSArray<AltoCardView*>*)cards stage:(std::shared_ptr<RoomStage>)stage NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 

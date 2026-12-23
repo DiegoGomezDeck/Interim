@@ -2,6 +2,7 @@
 
 #import "AltoCardView.h"
 #import "AltoScreenView.h"
+#import "AltoTitleView.h"
 #import "InfoView.h"
 #import "PrintTrayView.h"
 #import "PrintedPageImage.hpp"
@@ -26,6 +27,7 @@ InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Room
   _bonjourPeers(bonjourPeersOf(_peerCable.get())),
   _runSession(start.sessionOf(room, machine, &_proms, this)),
   _screenView([[AltoScreenView alloc] initWithScreen:_runSession.session()->screen()]),
+  _titleView([[AltoTitleView alloc] initWithLabel:[NSString stringWithUTF8String:_label.c_str()]]),
   _cardView([[AltoCardView alloc] initWithLabel:[NSString stringWithUTF8String:_label.c_str()] run:_run]),
   _printTrayView(printTrayViewFor(_run)),
   _frameOnItsWay(std::make_shared<std::atomic<bool>>(false))
@@ -98,6 +100,10 @@ const std::string& InterimMachine_iOS::label() const {
 
 AltoScreenView* InterimMachine_iOS::screenView() const {
   return _screenView;
+}
+
+AltoTitleView* InterimMachine_iOS::titleView() const {
+  return _titleView;
 }
 
 AltoCardView* InterimMachine_iOS::cardView() const {

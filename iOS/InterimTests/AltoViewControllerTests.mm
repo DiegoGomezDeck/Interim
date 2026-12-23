@@ -2,6 +2,7 @@
 #import "AltoCardView.h"
 #import "AltoScreenFake.hpp"
 #import "AltoScreenView.h"
+#import "AltoTitleView.h"
 #import "AltoViewController.h"
 #import "AudioSinkSpy.hpp"
 #import "EdgePanelView.h"
@@ -521,7 +522,7 @@ static std::string folderWithTheBackgroundImage() {
   [self layOutThePage];
   _roomFocus = std::make_unique<RoomFocus>(std::vector<FocusableMachine*>{ &_firstMachine }, &_speaker);
   _stage     = std::make_shared<RoomStage>(_roomFocus.get(), 1, PageSize(606, 808));
-  [_controller showRoomScreens:[[RoomScreensView alloc] initWithScreenViews:@[_screenView] labels:@[@"One"] cards:@[[self card]] stage:_stage]];
+  [_controller showRoomScreens:[[RoomScreensView alloc] initWithScreenViews:@[_screenView] titles:@[[[AltoTitleView alloc] initWithLabel:@"One"]] cards:@[[self card]] stage:_stage]];
   XCTAssertTrue([self rightPanelOf:_controller].overviewButton.hidden);
 }
 
@@ -551,7 +552,7 @@ static std::string folderWithTheBackgroundImage() {
   _roomFocus       = std::make_unique<RoomFocus>(std::vector<FocusableMachine*>{ &_firstMachine, &_secondMachine }, &_speaker);
   _stage           = std::make_shared<RoomStage>(_roomFocus.get(), 2, PageSize(606, 808));
   _otherScreenView = [[AltoScreenView alloc] initWithScreen:&_screen];
-  return [[RoomScreensView alloc] initWithScreenViews:@[_screenView, _otherScreenView] labels:@[@"One", @"Two"] cards:@[[self card], [self card]] stage:_stage];
+  return [[RoomScreensView alloc] initWithScreenViews:@[_screenView, _otherScreenView] titles:@[[[AltoTitleView alloc] initWithLabel:@"One"], [[AltoTitleView alloc] initWithLabel:@"Two"]] cards:@[[self card], [self card]] stage:_stage];
 }
 
 - (AltoCardView*)card {

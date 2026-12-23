@@ -28,6 +28,7 @@
 
 @class AltoCardView;
 @class AltoScreenView;
+@class AltoTitleView;
 @class PrintTrayView;
 
 
@@ -43,6 +44,7 @@ private:
   const std::unique_ptr<BonjourPeers_iOS>  _bonjourPeers;
   RunSession                               _runSession;
   AltoScreenView* const                    _screenView;
+  AltoTitleView* const                     _titleView;
   AltoCardView* const                      _cardView;
   PrintTrayView* const                     _printTrayView;
   const std::shared_ptr<std::atomic<bool>> _frameOnItsWay;
@@ -75,6 +77,8 @@ public:
   const std::string& label() const;
 
   AltoScreenView* screenView() const;
+
+  AltoTitleView* titleView() const;
 
   AltoCardView* cardView() const;
 

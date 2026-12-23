@@ -106,7 +106,7 @@ static const CGFloat  ROUNDING      = 0.01;
   _firstCard     = [[AltoCardView alloc] initWithLabel:@"101 Alto II XM" run:TestRuns::blank()];
   _secondCard    = [[AltoCardView alloc] initWithLabel:@"102 Alto II XM" run:TestRuns::commanding({ RunCommand("Ftp", "Ftp") })];
   _recorder      = [[RoomScreensFocusRecorder alloc] init];
-  _view          = [[RoomScreensView alloc] initWithScreenViews:@[_firstScreen, _secondScreen] labels:@[@"101 Alto II XM", @"102 Alto II XM"] cards:@[_firstCard, _secondCard] stage:_stage];
+  _view          = [[RoomScreensView alloc] initWithScreenViews:@[_firstScreen, _secondScreen] titles:@[[[AltoTitleView alloc] initWithLabel:@"101 Alto II XM"], [[AltoTitleView alloc] initWithLabel:@"102 Alto II XM"]] cards:@[_firstCard, _secondCard] stage:_stage];
   _view.delegate = _recorder;
   _view.frame    = IPAD_11_PAGE;
   [_view layoutIfNeeded];

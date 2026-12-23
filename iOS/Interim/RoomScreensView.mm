@@ -28,14 +28,14 @@ static const CGFloat        CARD_MARGINS = 8;
   std::optional<int>         _toldFocus;
 }
 
-- (instancetype)initWithScreenViews:(NSArray<AltoScreenView*>*)screenViews labels:(NSArray<NSString*>*)labels cards:(NSArray<AltoCardView*>*)cards stage:(std::shared_ptr<RoomStage>)stage {
+- (instancetype)initWithScreenViews:(NSArray<AltoScreenView*>*)screenViews titles:(NSArray<AltoTitleView*>*)titles cards:(NSArray<AltoCardView*>*)cards stage:(std::shared_ptr<RoomStage>)stage {
   self = [super initWithFrame:CGRectZero];
   if (self) {
     _screenViews         = screenViews;
     _cards               = cards;
     _stage               = stage;
     _toldFocus           = stage->focused();
-    _titleViews          = [self titleViewsOf:labels];
+    _titleViews          = titles;
     self.backgroundColor = UIColor.clearColor;
     for (NSArray<UIView*>* views in @[screenViews, _titleViews, cards]) {
       for (UIView* view in views) {
@@ -46,6 +46,7 @@ static const CGFloat        CARD_MARGINS = 8;
       card.delegate = self;
       card.hidden   = YES;
     }
+    [self listenToTheTitles];
     [self listenWith:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(roomTapped:)]];
     [self listenWith:[[UIPinchGestureRecognizer alloc] initWithTarget:self action:@selector(roomPinched:)]];
   }
@@ -57,17 +58,14 @@ static const CGFloat        CARD_MARGINS = 8;
   [self addGestureRecognizer:recognizer];
 }
 
-- (NSArray<AltoTitleView*>*)titleViewsOf:(NSArray<NSString*>*)labels {
-  NSMutableArray<AltoTitleView*>* titles = [NSMutableArray array];
-  for (NSString* label in labels) {
-    AltoTitleView* title  = [[AltoTitleView alloc] initWithLabel:label];
-    title.nameButton.tag  = (NSInteger) titles.count;
-    title.aloneButton.tag = (NSInteger) titles.count;
+- (void)listenToTheTitles {
+  for (AltoTitleView* title in _titleViews) {
+    const NSInteger machine = (NSInteger) [_titleViews indexOfObject:title];
+    title.nameButton.tag  = machine;
+    title.aloneButton.tag = machine;
     [title.nameButton addTarget:self action:@selector(nameTapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
     [title.aloneButton addTarget:self action:@selector(aloneTapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
-    [titles addObject:title];
   }
-  return titles;
 }
 
 - (BOOL)hasOverview {

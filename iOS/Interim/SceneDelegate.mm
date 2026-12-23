@@ -4,6 +4,7 @@
 #import "Interim_iOS.hpp"
 #import "AltoCardView.h"
 #import "AltoScreenView.h"
+#import "AltoTitleView.h"
 #import "AltoViewController.h"
 #import "HelpView.h"
 #import "HostAddressAlert.h"
@@ -173,14 +174,14 @@ static NSString* const SNAPSHOT_FOLDER        = @"Snapshots";
 
 - (void)showTheRoom {
   NSMutableArray<AltoScreenView*>* screenViews = [NSMutableArray array];
-  NSMutableArray<NSString*>*       labels      = [NSMutableArray array];
+  NSMutableArray<AltoTitleView*>*  titles      = [NSMutableArray array];
   NSMutableArray<AltoCardView*>*   cards       = [NSMutableArray array];
   for (int machine = 0; machine < _interim->size(); machine++) {
     [screenViews addObject:_interim->machine(machine)->screenView()];
-    [labels addObject:[NSString stringWithUTF8String:_interim->machine(machine)->label().c_str()]];
+    [titles addObject:_interim->machine(machine)->titleView()];
     [cards addObject:_interim->machine(machine)->cardView()];
   }
-  _roomScreens          = [[RoomScreensView alloc] initWithScreenViews:screenViews labels:labels cards:cards stage:std::shared_ptr<RoomStage>(_interim, _interim->stage())];
+  _roomScreens          = [[RoomScreensView alloc] initWithScreenViews:screenViews titles:titles cards:cards stage:std::shared_ptr<RoomStage>(_interim, _interim->stage())];
   _roomScreens.delegate = self;
   [_alto showRoomScreens:_roomScreens];
   [self roomScreensDidChangeFocus:_roomScreens];
