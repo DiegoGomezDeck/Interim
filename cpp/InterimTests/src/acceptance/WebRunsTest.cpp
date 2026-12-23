@@ -161,6 +161,33 @@ TEST_CASE("The web runs with a command that starts Pinball, at least one, have a
   CHECK(pinballs > 0);
 }
 
+TEST_CASE("Of the web runs only the Smalltalk-72 Music System says that it plays through the audio DAC") {
+  const RunFolderFiles folder(CommittedRuns::runFolder());
+  const RunCatalogue   catalogue(&folder);
+  for (int index = 0; index < catalogue.size(); index++) {
+    const Run& run = catalogue.run(index);
+    CAPTURE(run.file());
+    CHECK(run.playsAudioDAC() == (run.file() == "music.json"));
+  }
+}
+
+static std::set<std::string> runsAbout(const std::string& topic) {
+  const RunFolderFiles  folder(CommittedRuns::runFolder());
+  const RunCatalogue    catalogue(&folder);
+  std::set<std::string> runs;
+  for (int index = 0; index < catalogue.size(); index++) {
+    if (catalogue.run(index).topic() == topic) {
+      runs.insert(catalogue.run(index).file());
+    }
+  }
+  return runs;
+}
+
+TEST_CASE("The web runs that start a Smalltalk say that Smalltalk is their topic, and the disks of games that games is") {
+  CHECK(runsAbout("smalltalk") == std::set<std::string>{"animation.json", "animbkup.json", "diablo44-blank.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"});
+  CHECK(runsAbout("games") == std::set<std::string>{"allgames.json", "alto-boots.json", "clark-games.json", "games.json", "gamesb.json", "netboot-games.json"});
+}
+
 static const std::vector<std::string> ANIMATION_COMMANDS = {"12/18 1200", "@a", "resume asmall.sv", "3+4`", "for i to 4 (@ turn 90 go 100)`", "@ home erase`", "for i to 120 (@ go i turn 89)`", "to square size (:size. for i to 4 (@ go size turn 90))`", "for j to 12 (square 80. @ turn 30)`", "\"joe _ turtle`", "joe turn 45 go 80 turn 90 go 80`", "repeat (@ goto mx my)`", "\"disp _ dispframe 16 480 8 220 string 2000`", "show for`", "disp clear`", "to box : pal size (isnew?(\"pal _ turtle. \"size _ 50. SELF draw. !SELF) %draw?(for i to 4 (pal go size turn 90)) %undraw?(pal white. SELF draw. pal black) %turn?(SELF undraw. pal turn :. SELF draw) %grow?(SELF undraw. \"size _ size + :. SELF draw))`", "\"joe _ box`", "joe turn 30`", "joe grow 20`", "\"jill _ box`", "for k to 10 (joe turn 20. jill turn 340)`", "repeat (joe turn 11. jill turn 347)`"};
 
 static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {

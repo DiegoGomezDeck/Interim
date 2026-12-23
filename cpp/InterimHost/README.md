@@ -153,7 +153,9 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `RunCatalogue::catalogueFiles` lists run files), each with `RoomJSON`, and leaves
   out, saying why, a room it refuses; the web lobby and the iOS app's list show its rooms before the
   runs. `RoomText` gives a room's details as a list shows them: its number of Altos (`altos`), then each label in the
-  room's order. `Room::isAvailableIn` (`cpp/InterimShared`) says whether the packs of every run of a room are in the
+  room's order. `LobbyIcons` gives the `LobbyIcon`s a list draws on a room or a run (`Room(run)`), in this order: Ready to use when it is
+  given snapshots to start it from, its topic, Smalltalk or Games, Sound (`playsAudioDAC` or a loudspeaker in the utility port) and Printer (a Dover); a
+  room has those of all its Altos, and each host draws an icon by its `name`. `Room::isAvailableIn` (`cpp/InterimShared`) says whether the packs of every run of a room are in the
   restricted resources, as `Run` says it of one run. `RunRoom` is the room of a run, as it is now (its host address may have
   been chosen), with the snapshots its file names.
 - Help (`help/`): `HelpText`, the help of a room or a run, an HTML fragment of `resources/help/` that says step by step

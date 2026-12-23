@@ -36,6 +36,7 @@
       ],
       "screenshot": "screenshots/animation.png",
       "system": "Alto I",
+      "topic": "smalltalk",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/animation.dsk",
       "drive1": null
@@ -52,6 +53,7 @@
         {"label": "Jobs demo 3: scroll by the pixel (asFloat)", "text": "ParagraphEditor understands: 'scrollUp: n [self scrollby: n asFloat/self lineheight]'"}
       ],
       "screenshot": "screenshots/xmsmall.png",
+      "topic": "smalltalk",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/xmsmall.dsk",
       "drive1": null
@@ -65,6 +67,7 @@
         {"label": "Start Smalltalk-80", "text": "altost80 altost80feb8.im"}
       ],
       "screenshot": "screenshots/st80-maststlk.png",
+      "topic": "smalltalk",
       "controlRAM": "3K",
       "drive0": "disks/diablo/good/maststlk.dsk",
       "drive1": null

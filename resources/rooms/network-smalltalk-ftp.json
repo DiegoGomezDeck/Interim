@@ -17,6 +17,7 @@
         {"label": "Show the picture", "text": "BitRect new filin: 'elf'; show."}
       ],
       "screenshot": "screenshots/xmst76.png",
+      "topic": "smalltalk",
       "controlRAM": "1K",
       "drive0": "disks/diablo/good/xmst76.dsk44",
       "drive1": null,

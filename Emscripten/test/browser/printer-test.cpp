@@ -74,7 +74,8 @@ static Run altoIIPrintingOnDover() {
   const bool                     featured       = false;
   const bool                     printsOnDover  = true;
   const bool                     hasLoudspeaker = false;
-  return Run(none, none, none, none, none, "Alto II XM", "1K", AltoHardware::DEFAULT_HOST_ADDRESS, none, none, none, featured, printsOnDover, hasLoudspeaker, noCommands, noTridents, Background::none());
+  const bool                     playsAudioDAC  = false;
+  return Run(none, none, none, none, none, "Alto II XM", "1K", AltoHardware::DEFAULT_HOST_ADDRESS, none, none, none, featured, printsOnDover, hasLoudspeaker, playsAudioDAC, none, noCommands, noTridents, Background::none());
 }
 
 static std::string bytesText(const val& bytes, int from, int count) {

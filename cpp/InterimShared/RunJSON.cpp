@@ -21,6 +21,8 @@ const std::string RunJSON::PRINTER              = "printer";
 const std::string RunJSON::DOVER                = "dover";
 const std::string RunJSON::UTILITY_PORT         = "utilityPort";
 const std::string RunJSON::LOUDSPEAKER          = "loudspeaker";
+const std::string RunJSON::SMALLTALK            = "smalltalk";
+const std::string RunJSON::GAMES                = "games";
 const std::string RunJSON::TRIDENT              = "trident";
 const int         RunJSON::TRIDENT_DRIVES       = 8;
 
@@ -50,6 +52,8 @@ Run RunJSON::runOf(const std::string& owner, const std::string& file, const Flat
              flag(owner, run, "featured"),
              printsOnDover(owner, run),
              hasLoudspeaker(owner, run),
+             flag(owner, run, "playsAudioDAC"),
+             choice(owner, run, "topic", SMALLTALK, GAMES, NONE),
              RunCommandsJSON::read(owner, run),
              tridents(owner, run),
              BackgroundJSON::read(owner, run));

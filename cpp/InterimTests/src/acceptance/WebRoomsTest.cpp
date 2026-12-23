@@ -7,7 +7,9 @@
 #include "acceptance/CommittedRuns.hpp"
 #include "acceptance/WebRooms.hpp"
 #include "files/RunFolderFiles.hpp"
+#include "room/RoomCatalogue.hpp"
 
+#include <set>
 #include <string>
 #include <vector>
 
@@ -105,6 +107,25 @@ TEST_CASE("The web's network-mail room puts the Mesa Alto Gateway, the IFS file 
   CHECK(room.machine(2).run().hostAddress() == 0101);
   CHECK(room.machine(3).run().drive0() == "contralto2/Disks/nonprog.dsk");
   CHECK(room.machine(3).run().hostAddress() == 0102);
+}
+
+static std::set<std::string> roomsAbout(const std::string& topic) {
+  const RunFolderFiles  folder(CommittedRuns::roomFolder());
+  const RoomCatalogue   catalogue(&folder);
+  std::set<std::string> rooms;
+  for (int index = 0; index < catalogue.size(); index++) {
+    for (int machine = 0; machine < catalogue.room(index).size(); machine++) {
+      if (catalogue.room(index).machine(machine).run().topic() == topic) {
+        rooms.insert(catalogue.file(index));
+      }
+    }
+  }
+  return rooms;
+}
+
+TEST_CASE("The web rooms with an Alto that runs a Smalltalk say that Smalltalk is its topic, and the rooms where two play that games is") {
+  CHECK(roomsAbout("smalltalk") == std::set<std::string>{"network-smalltalk-ftp.json", "smalltalks.json"});
+  CHECK(roomsAbout("games") == std::set<std::string>{"network-maze-war.json", "network-trek.json"});
 }
 
 TEST_CASE("Every web room is a room file that RoomJSON reads") {

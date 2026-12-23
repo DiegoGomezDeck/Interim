@@ -69,7 +69,7 @@ static Run xmsmallRun() {
 }
 
 static Run printerRun() {
-  return Run("printer.json", "Printer", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, true, false, {}, {}, Background::none());
+  return Run("printer.json", "Printer", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, true, false, false, "", {}, {}, Background::none());
 }
 
 static Room musicAndXmsmallRoom() {
@@ -88,7 +88,7 @@ static const PageRect IPAD_LANDSCAPE(0, 0, 1194, 834);
 static const double   PIXELS_PER_POINT = 2;
 
 static Run runOnTheCable() {
-  return Run("cable.json", "On the cable", "", "", "", "Alto II XM", "1K", 0101, "udp", "", "", false, false, false, {}, {}, Background::none());
+  return Run("cable.json", "On the cable", "", "", "", "Alto II XM", "1K", 0101, "udp", "", "", false, false, false, false, "", {}, {}, Background::none());
 }
 
 static const int          STEPS_TO_MEASURE      = 21;

@@ -80,6 +80,28 @@ TEST_CASE("RunJSON refuses a device other than the loudspeaker in the utility po
                        "the run x.json says utilityPort true: it is \"loudspeaker\" or null", std::invalid_argument);
 }
 
+TEST_CASE("RunJSON reads \"playsAudioDAC\": true as a run whose programs play through the audio DAC every Alto has; runs without it, or with false, play nothing there") {
+  CHECK(RunJSON::read("music.json", "{\"playsAudioDAC\": true, \"drive0\": null}").playsAudioDAC());
+  CHECK_FALSE(RunJSON::read("bare.json", BARE_RUN).playsAudioDAC());
+  CHECK_FALSE(RunJSON::read("bare.json", "{\"playsAudioDAC\": false, \"drive0\": null}").playsAudioDAC());
+}
+
+TEST_CASE("RunJSON reads the topic of a run, smalltalk or games; a run without it has none") {
+  CHECK(RunJSON::read("st76.json", "{\"topic\": \"smalltalk\", \"drive0\": null}").topic() == "smalltalk");
+  CHECK(RunJSON::read("games.json", "{\"topic\": \"games\", \"drive0\": null}").topic() == "games");
+  CHECK(RunJSON::read("bare.json", BARE_RUN).topic().empty());
+}
+
+TEST_CASE("RunJSON refuses a topic other than smalltalk or games") {
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"topic\": \"chess\", \"drive0\": null}"),
+                       "the run x.json says topic \"chess\": it is \"smalltalk\" or \"games\"", std::invalid_argument);
+}
+
+TEST_CASE("RunJSON refuses a playsAudioDAC other than true or false") {
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"playsAudioDAC\": \"loud\", \"drive0\": null}"),
+                       "the run x.json says playsAudioDAC \"loud\": it is true or false", std::invalid_argument);
+}
+
 TEST_CASE("RunJSON reads the Ethernet host address of a run's Alto in octal, as the manual writes it") {
   CHECK(RunJSON::read("ftp-server.json", "{\"hostAddress\": \"123\", \"drive0\": null}").hostAddress() == 0123);
   CHECK(RunJSON::read("ftp-user.json", "{\"hostAddress\": \"1\", \"drive0\": null}").hostAddress() == 01);

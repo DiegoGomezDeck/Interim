@@ -23,6 +23,8 @@ private:
   static const std::string DOVER;
   static const std::string UTILITY_PORT;
   static const std::string LOUDSPEAKER;
+  static const std::string SMALLTALK;
+  static const std::string GAMES;
   static const std::string TRIDENT;
   static const int         TRIDENT_DRIVES;
 

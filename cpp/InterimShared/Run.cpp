@@ -9,8 +9,8 @@ const std::string Run::UDP_CABLE = "udp";
 
 Run::Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
          const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,
-         const std::string& drive1, bool featured, bool printsOnDover, bool hasLoudspeaker, const std::vector<RunCommand>& commands,
-         const std::vector<std::string>& tridents, const Background& background) :
+         const std::string& drive1, bool featured, bool printsOnDover, bool hasLoudspeaker, bool playsAudioDAC, const std::string& topic,
+         const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents, const Background& background) :
   _file(file),
   _name(name),
   _description(description),
@@ -25,6 +25,8 @@ Run::Run(const std::string& file, const std::string& name, const std::string& de
   _featured(featured),
   _printsOnDover(printsOnDover),
   _hasLoudspeaker(hasLoudspeaker),
+  _playsAudioDAC(playsAudioDAC),
+  _topic(topic),
   _commands(commands),
   _tridents(tridents),
   _background(background)
@@ -46,6 +48,8 @@ Run::Run(const Run& other) :
   _featured(other._featured),
   _printsOnDover(other._printsOnDover),
   _hasLoudspeaker(other._hasLoudspeaker),
+  _playsAudioDAC(other._playsAudioDAC),
+  _topic(other._topic),
   _commands(other._commands),
   _tridents(other._tridents),
   _background(other._background)
@@ -89,11 +93,11 @@ int Run::hostAddress() const {
 }
 
 Run Run::onHostAddress(int hostAddress) const {
-  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _hasLoudspeaker, _commands, _tridents, _background);
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topic, _commands, _tridents, _background);
 }
 
 Run Run::onBackground(const Background& background) const {
-  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _hasLoudspeaker, _commands, _tridents, background);
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topic, _commands, _tridents, background);
 }
 
 const std::string& Run::ethernet() const {
@@ -121,7 +125,7 @@ bool Run::hasDrive1() const {
 }
 
 Run Run::withPacks(const std::string& drive0, const std::string& drive1) const {
-  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, drive0, drive1, _featured, _printsOnDover, _hasLoudspeaker, _commands, _tridents, _background);
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, drive0, drive1, _featured, _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topic, _commands, _tridents, _background);
 }
 
 bool Run::featured() const {
@@ -134,6 +138,14 @@ bool Run::printsOnDover() const {
 
 bool Run::hasLoudspeaker() const {
   return _hasLoudspeaker;
+}
+
+bool Run::playsAudioDAC() const {
+  return _playsAudioDAC;
+}
+
+const std::string& Run::topic() const {
+  return _topic;
 }
 
 const std::vector<RunCommand>& Run::commands() const {

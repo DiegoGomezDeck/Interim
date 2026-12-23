@@ -15,7 +15,9 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   than `none` (the default) or `udp`, says a `featured` other than true or false, or `commands` that are not a list of
   objects, each with a `label` and a `text`, both strings and not empty, or a `trident0` to `trident7` that is not a
   string or null; a run that names any of them has a Trident board of 8 drives (`tridents()`), one that names none has
-  none. It refuses a `utilityPort` other than `"loudspeaker"` (`hasLoudspeaker()`) or null, the default: nothing plugged in. A
+  none. It refuses a `utilityPort` other than `"loudspeaker"` (`hasLoudspeaker()`) or null, the default: nothing plugged in, a
+  `playsAudioDAC` other than true or false (the default), which says that its programs play through the audio DAC every Alto has, and a `topic`
+  other than `"smalltalk"` or `"games"` (none by default). A
   `RunCommand` is one of them: the text it types, its `typed()`, is the `text` and a carriage return, which `PastedText`
   turns into RETURN, so a host types it with its paste.
 - `RoomJSON` reads a room file, several Altos at once, into a `Room`: its `name` (by default its file name without .json,

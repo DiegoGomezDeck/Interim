@@ -14,6 +14,7 @@
         {"label": "Send a message", "text": "Hello"}
       ],
       "screenshot": "screenshots/allgames.png",
+      "topic": "games",
       "controlRAM": "1K",
       "drive0": "disks/diablo/good/allgames.dsk",
       "drive1": null,
@@ -28,6 +29,7 @@
         {"label": "A Klingon ship", "text": "Trek/KB"}
       ],
       "screenshot": "screenshots/allgames.png",
+      "topic": "games",
       "controlRAM": "1K",
       "drive0": "disks/diablo/good/allgames.dsk",
       "drive1": null,
