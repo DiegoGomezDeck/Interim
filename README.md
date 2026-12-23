@@ -17,7 +17,7 @@ Interim boots the Alto OS and its Executive from Diablo packs and runs:
 - Smalltalk-76 (`resume xmsmall.boot`) and Smalltalk-80 (with the 3K control RAM), on the Alto II XM.
 - The packs of Bravo X, Laurel and Draw, Mesa, BCPL and the games (`aclock`, Fly, Invaders, Pinball, Trek...).
 - Spruce, the print server, whose Dover prints pages the hosts show and save as PDF.
-- Two Altos on one Ethernet cable: Maze War, Trek, Chat, file transfer and printing (see [Rooms](#rooms)).
+- Several Altos on one Ethernet cable: Maze War, Trek, Chat, file transfer, printing and mail (see [Rooms](#rooms)).
 - The Mesa Alto Gateway of 1982, a boot, name and time server.
 - The Xerox diagnostics DMT, MADTEST, DiEx, BFSTest, TriEx (Trident) and OrbitTest, which pass.
 
@@ -86,8 +86,15 @@ the button Help opens it, and its buttons type each command on the Alto of the s
 - What Steve Jobs saw of Smalltalk at PARC in 1979, as Dan Ingalls tells it in The Evolution of Smalltalk (2020), in
   Smalltalk-76: the run `xmsmall` inverts a rectangle, outlines the text selections and scrolls by the pixel, the
   last two by changing the running system; the run `st76` has the scrolling too.
-- The network: the rooms with a cable, below.
-- Pictures: the run `st76` shows the five of its disk, an elf and a balloon among them.
+- The network: the rooms with a cable, below. `time-server` can start from a [snapshot](#snapshots-you-will-not-have)
+  with its Gateway ready.
+- Smalltalk-72: the run `music` plays the Music System; the run `animation` draws with turtles, one of them following the
+  mouse, and turns and grows boxes, objects of a class typed there.
+- Smalltalk-76 pictures and programs: the run `st76` shows the five pictures of its disk, an elf and a balloon among them;
+  the run `st76-boots` starts QuickSilver, a publication layout system, and two calendars.
+- Smalltalk-80: the runs `st80-maststlk`, `st80-asprstlk` and `st80-st80src` start three of its images.
+- Printing: the run `spruce-print` prints two sheets on the Dover, to keep as PNG or PDF.
+- Games and graphics: the runs `games`, `allgames`, `gamesb`, `clark-games` and `netboot-games` start each one with a command.
 
 ## Rooms
 
