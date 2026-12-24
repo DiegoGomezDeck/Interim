@@ -23,6 +23,10 @@ public:
     return Run("spruce-print.json", "Printer", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, true, "", false, {}, {}, {}, Background::none(), Run::AUTO_AND_BUTTON);
   }
 
+  static Run printingOnHyType() {
+    return Run("gypsy.json", "Gypsy", "", "", "", "Alto I", "1K", 042, "none", "", "", false, false, "hytype", false, {}, {}, {}, Background::none(), Run::AUTO_AND_BUTTON);
+  }
+
   static Run powered(const std::string& power) {
     return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, "", false, {}, {}, {}, Background::none(), power);
   }

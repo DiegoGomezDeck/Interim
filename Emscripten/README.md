@@ -372,7 +372,7 @@ on top (No screenshot until one is saved), its name, its description, its help, 
 anywhere on a card opens `room.html?room=runs/<file>`. Before the details each card, a run's or a room's, draws what the demo has (`LobbyIcons` of `cpp/InterimHost`), with its name
 on hover: Ready to use, a room with a snapshot that `snapshots.json` lists as saved; its topics, one or several of Smalltalk, Games, Demos, Office, Network, Programming, Tests and System,
 the `"topics"` of the JSON of the run or of the room (`["smalltalk", "programming"]`); Sound, a run with
-`"playsAudioDAC": true` (its programs play through the audio DAC) or `"utilityPort": "loudspeaker"`; and Printer, one with `"printer": "dover"`. A new run or room says its own in its JSON. Open… in its header opens a file of the computer, and `room.html` with no run has its Info open;
+`"playsAudioDAC": true` (its programs play through the audio DAC) or `"utilityPort": "loudspeaker"`; and Printer, one with `"printer": "dover"` or `"utilityPort": "hytype"`. A new run or room says its own in its JSON. Open… in its header opens a file of the computer, and `room.html` with no run has its Info open;
 `room.html` links back to it as Lobby; once its Altos run, the button first asks in a dialog (`#lobbyQuestion`), as the iOS app does and with the
 same texts (`BackToLobby` of `cpp/InterimHost`), as they are switched off and lose what they had in memory. Closing the tab or going
 Back in the browser asks nothing. The lobby reads `runs/index.json`, the run files as a JSON array, which the build writes with
@@ -637,13 +637,13 @@ screenshots) and reload; no build needed.
 
 ### Printer
 
-An Alto with `"printer": "dover"` (`spruce-print.json`, `orbittest.json`) gets the Orbit board and a Dover, and its card
-shows the Printer. Its machine keeps the sheets in a `PrintTray` (`cpp/InterimHost`) and hands the
+An Alto with `"printer": "dover"` (`spruce-print.json`, `orbittest.json`) gets the Orbit board and a Dover, and one with `"utilityPort": "hytype"` (`gypsy.json`)
+the HyType daisy-wheel printer; the card of either shows the Printer. Its machine keeps the sheets in a `PrintTray` (`cpp/InterimHost`) and hands the
 page each one as a PNG (`PrintedPagePNG`, `cpp/InterimPlatform/printing`) through `Module.onAltoPagePrinted(machine,
 pages, png)`, `machine` the index of the Alto in its room, 0 for a run's: the card adds a thumbnail, stood up as
-the sheet comes out of the Dover, with Download PNG (`<run>-page-<n>.png`, `<room>-<n>-page-<p>.png` in a room), and the status says whose card has it.
+the sheet comes out of the printer, with Download PNG (`<run>-page-<n>.png`, `<room>-<n>-page-<p>.png` in a room), and the status says whose card has it.
 Download PDF writes every sheet the Alto printed so far as `<run>.pdf` or `<room>-<n>.pdf`, asked to its Worker (`lanePrintedPagesPDF`, `PrintedPagesPDF`).
-A run with another printer is refused, as `RunJSON` refuses it. `test/browser/printer-test.cpp` and the checks of `interim-browser-tests` test it with a
+A run with another printer, or another device in its utility port, is refused, as `RunJSON` refuses it. `test/browser/printer-test.cpp` and the checks of `interim-browser-tests` test it with a
 page made by the test, not a Xerox sheet.
 
 ### Power

@@ -119,20 +119,21 @@ void RoomDriveChecks::testCardShowsTheSheetsItsAltoPrints(Report& report) const 
   if (Room::skipsWithoutItsResources(report, _resources, "the card of an Alto shows the sheets it prints")) {
     return;
   }
-  const JSON printing = JSON::parse(R"json({"machines":[{"label":"Client","drive0":null},{"label":"Server","printer":"dover","drive0":null}]})json");
+  const JSON printing = JSON::parse(R"json({"machines":[{"label":"Client","drive0":null},{"label":"Server","printer":"dover","drive0":null},{"label":"Writer","utilityPort":"hytype","drive0":null}]})json");
   const Room room(_tests, "?room=rooms/printing.json", { { "**/rooms/printing.json", App::servedRun(printing) } });
   room.statusOnceSettled();
   const JSON client = room.page().evaluate(PRINTER_OF, JSON(0));
   const JSON server = room.page().evaluate(PRINTER_OF, JSON(1));
-  report.check("room: only the card of an Alto with a Dover shows the Printer, with no page yet and Download PDF disabled",
-               client["shown"] == JSON(false) && server == JSON::object({ { "shown", true }, { "empty", true }, { "sheets", 0 }, { "pdf", false } }), JSON::object({ { "client", client }, { "server", server } }).stringify());
+  const JSON writer = room.page().evaluate(PRINTER_OF, JSON(2));
+  report.check("room: only the cards of an Alto with a Dover and of one with a HyType show the Printer, with no page yet and Download PDF disabled",
+               client["shown"] == JSON(false) && server == JSON::object({ { "shown", true }, { "empty", true }, { "sheets", 0 }, { "pdf", false } }) && writer == server, JSON::object({ { "client", client }, { "server", server }, { "writer", writer } }).stringify());
   for (const int pages : { 1, 2 }) {
     room.page().evaluate("([pages, bytes]) => Module.onAltoPagePrinted(1, pages, new Uint8Array(bytes))", JSON::array({ pages, SheetPNG::byteList() }));
   }
   const JSON printed = room.page().evaluate(PRINTER_OF, JSON(1));
   const JSON status  = room.page().textContent("#roomStatus");
-  report.check("room: the card shows a thumbnail of each sheet its Dover prints, and the status says whose card has them",
-               printed == JSON::object({ { "shown", true }, { "empty", false }, { "sheets", 2 }, { "pdf", true } }) && status == JSON("Page 2 of the Dover is in the card of Server."), JSON::object({ { "printed", printed }, { "status", status } }).stringify());
+  report.check("room: the card shows a thumbnail of each sheet its Alto prints, and the status says whose card has them",
+               printed == JSON::object({ { "shown", true }, { "empty", false }, { "sheets", 2 }, { "pdf", true } }) && status == JSON("Page 2 is in the card of Server."), JSON::object({ { "printed", printed }, { "status", status } }).stringify());
   room.page().click("#altoTitle1 .name");
   room.saveThePage(_tests.build().output("room-printer.png"));
   const Page::Download png = room.page().download("#altoCard1 .printer figure:nth-child(2) button");

@@ -15,7 +15,7 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
 }
 
 + (instancetype)trayOf:(const Run&)run {
-  if (!run.printsOnDover()) {
+  if (!run.prints()) {
     return nil;
   }
   NSString* name = [NSString stringWithUTF8String:run.file().c_str()];

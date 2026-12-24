@@ -22,7 +22,7 @@ function AltoPrinter(run, name, ask) {
   }
 
   heading.textContent = "Printer";
-  empty.textContent   = "No pages yet: the Dover's sheets show here as they come out.";
+  empty.textContent   = "No pages yet: the printer's sheets show here as they come out.";
   sheets.className    = "printedSheets";
   pdf.type            = "button";
   pdf.className       = "downloadPDF";
@@ -30,7 +30,7 @@ function AltoPrinter(run, name, ask) {
   pdf.textContent     = "Download PDF";
   pdf.addEventListener("click", function() { ask({ kind: "printedPagesPDF" }); });
   element.className   = "printer";
-  element.hidden      = !run.printsOnDover;
+  element.hidden      = !run.prints;
   element.append(heading, empty, sheets, pdf);
   return { element: element, addSheet: addSheet, clear: clear, savePDF: savePDF };
 }

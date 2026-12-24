@@ -34,7 +34,7 @@ InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Room
   if (_peerCable != nullptr) {
     _runSession.session()->plugIntoCable(_peerCable.get());
   }
-  if (_run.printsOnDover()) {
+  if (_run.prints()) {
     providePrintedSheets(lock);
   }
   if (isOff()) {

@@ -1227,7 +1227,7 @@
         },
         onAltoPagePrinted: function(machine, pages, png) {
           cards[machine].addSheet(pages, png);
-          showStatus("Page " + pages + " of the Dover is in the card of " + labels[machine] + ".");
+          showStatus("Page " + pages + " is in the card of " + labels[machine] + ".");
         },
         onRoomFocus: function(machine) {
           workers.forEach(function(worker) { worker.postMessage({ kind: "focus", machine: machine }); });

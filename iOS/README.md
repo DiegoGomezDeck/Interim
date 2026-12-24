@@ -71,9 +71,9 @@ links to opens in the browser, and the room stays in the app.
 ## Printer
 
 A run with `"printer": "dover"` (`spruce-print.json`, `orbittest.json`) gets the Orbit board and a Dover
-(`RunSession` gives its `InterimSession` the board), and its card a strip of 200 points between its info and its commands (`AltoCardLayout`) for the
+(`RunSession` gives its `InterimSession` the board), one with `"utilityPort": "hytype"` (`gypsy.json`) the HyType printer, and its card a strip of 200 points between its info and its commands (`AltoCardLayout`) for the
 `PrintTrayView`: a thumbnail of each sheet printed, 444 pixels tall and the only picture of the sheet it keeps, stood up as it comes
-out of the Dover (`PrintedPageImage`, 1-bit gray from `PrintedPageRows`), and Share PDF, which offers the share sheet with `<run>.pdf`, every sheet printed so far
+out of the printer (`PrintedPageImage`, 1-bit gray from `PrintedPageRows`), and Share PDF, which offers the share sheet with `<run>.pdf`, every sheet printed so far
 (`PrintedPagesPDF`). A tap on a thumbnail opens its whole sheet over the screen (`PrintedSheetViewController`), painted again from the page the
 `PrintTray` keeps: two fingers zoom it until a dot of the Dover is a point, and the button at its top right closes it. `InterimMachine_iOS`, one Alto of the room, is its session's `PrintTrayListener`.
 An Alto without a printer has no strip in its card, and the right panel, which is the room's, shows no sheets.

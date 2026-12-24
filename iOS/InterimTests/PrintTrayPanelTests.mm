@@ -145,6 +145,10 @@ static NSArray<NSNumber*>* grayAt(UIImage* image, size_t x, size_t y) {
   XCTAssertNil([PrintTrayView trayOf:TestRuns::blank()]);
 }
 
+- (void)testIsThereForAnAltoWithAHyTypePrinterToo {
+  XCTAssertNotNil([PrintTrayView trayOf:TestRuns::printingOnHyType()]);
+}
+
 - (void)testOffersToShareThePDFOnlyOnceAPageIsPrinted {
   XCTAssertFalse(_view.shareButton.enabled);
   [_view addPage:blankSheet()];
