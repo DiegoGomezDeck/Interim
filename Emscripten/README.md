@@ -443,6 +443,7 @@ problem shown under the grid, as a run's.
 
 ```
 http://127.0.0.1:8000/room.html?room=rooms/network-battleship.json
+http://127.0.0.1:8000/room.html?room=rooms/network-bravo-print.json
 http://127.0.0.1:8000/room.html?room=rooms/network-chat.json
 http://127.0.0.1:8000/room.html?room=rooms/network-etherwatch.json
 http://127.0.0.1:8000/room.html?room=rooms/network-chess.json
@@ -486,6 +487,9 @@ pack, station 102, on the cable: Smalltalk's `FtpDirectory` leaves for `Ftp`, wh
 show it.
 `network-print.json` puts the diagnostics disk, station 101, and the print server of the run `spruce-print`,
 station 102, on the cable: `Empress` sends it a memo, and its Dover's 2 sheets show in the card of station 102.
+`network-bravo-print.json` puts Bravo, on the non-programmers' disk (the run `bravo`), station 101, and the same print
+server, station 102, on the cable: `Bravo/e` opens Bravo's manual, and `h`, `@`, `102#`, Esc and RETURN print its 4 pages. These
+keys are no command of the card, as Bravo falls into Swat when it gets them before it says `READY`.
 `network-names.json` puts the Gateway and two Alto IIs on the diagnostics disk, stations 101 and 102, on the cable: with
 the Gateway in operation and `Ftp` on both, `Adele` and RETURN at 101's FTP User opens the connection that `102#` opens,
 as the Gateway looks the name up in the `Pup-Network.directory` of its pack.

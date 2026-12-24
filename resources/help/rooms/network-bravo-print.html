@@ -1,0 +1,37 @@
+<p>Bravo was made to put on paper what the screen shows. 101 has Bravo, with its own manual, and 102 is the print server, Spruce, with the Dover. You write a line in the manual and print it.</p>
+<details data-include="disks"></details>
+<ol>
+  <li data-machine="1">
+    <h3>Start the print server</h3>
+    <p><code class="type">Spruce Server</code></p>
+    <p class="see"><samp>Spooling and Printing</samp> and <samp>0 files received</samp>.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Open a document in Bravo</h3>
+    <p><code class="type">Bravo/e</code></p>
+    <p class="see">The first page of Bravo's manual and, about half a minute later, <samp>READY</samp> at the top. Wait for it: Bravo can stop with an error if you type before.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Write your line</h3>
+    <p>Type <kbd>i</kbd> (Insert), a line of yours, <kbd>Return</kbd> and <kbd>Esc</kbd>.</p>
+    <p class="onlyWeb">While the Alto has your mouse, the browser takes the first <kbd>Esc</kbd> to give it back: press it again.</p>
+    <p class="see">Your line over <samp>Preface</samp>, in bold as the title, and <samp>Last command was INSERT</samp>.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Print it</h3>
+    <p>Type <kbd>h</kbd> (Hardcopy) and <kbd>@</kbd>, then <code>102#</code> and <kbd>Esc</kbd>.</p>
+    <p class="see"><samp>Send to 102#</samp>.</p>
+    <p>Press <kbd>Return</kbd>.</p>
+    <p class="see">The screen turns black while Bravo prints, with the number of the page in place of the cursor. Then the text comes back, with <samp>Last page printed: 4</samp>.</p>
+    <details><summary>What do the keys say?</summary><p>@ asks for another printer than that of the disk, which has none written, and 102# is the address of 102 on the cable. <kbd>c</kbd> in place of @ asks for the number of copies.</p></details>
+  </li>
+  <li data-machine="1">
+    <h3>Wait for the paper</h3>
+    <p class="see">In about a minute, <samp>Printing Complete</samp> and <samp>1 files received</samp>.</p>
+    <p>The Dover has printed 5 sheets: the four pages, the last one first, so the pile is in order, and Spruce's break page, with the name of the file. Your line is on the fourth sheet. Click or tap the name of 102: its card has them. Keep them as PDF, or as PNG on the web. <span class="onlyIOS">Tap a sheet to see it large.</span></p>
+  </li>
+</ol>
+<details><summary>Is the paper the same as the screen?</summary><p>The words, the bold and the italic are. The lines are not: the paper has more words on each one, as the Alto's points are much larger than the Dover's.</p></details>
+<details data-include="bravo"></details>
+<details data-include="history-bravo"></details>
+<details data-include="history-printing"></details>
