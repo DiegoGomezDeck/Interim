@@ -23,7 +23,6 @@ private:
   static const std::string PRINTER;
   static const std::string DOVER;
   static const std::string UTILITY_PORT;
-  static const std::string LOUDSPEAKER;
   static const std::string TRIDENT;
   static const int         TRIDENT_DRIVES;
 
@@ -40,7 +39,7 @@ private:
 
   static bool printsOnDover(const std::string& owner, const FlatJSONObject& run);
 
-  static bool hasLoudspeaker(const std::string& owner, const FlatJSONObject& run);
+  static std::string utilityPort(const std::string& owner, const FlatJSONObject& run);
 
   static bool isFitted(const std::string& owner, const FlatJSONObject& run, const std::string& key, const std::string& device);
 

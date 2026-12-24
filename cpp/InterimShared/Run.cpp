@@ -9,10 +9,11 @@ const std::string Run::UDP_CABLE       = "udp";
 const std::string Run::AUTO_AND_BUTTON = "auto+button";
 const std::string Run::AUTO            = "auto";
 const std::string Run::BUTTON          = "button";
+const std::string Run::LOUDSPEAKER     = "loudspeaker";
 
 Run::Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
          const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,
-         const std::string& drive1, bool featured, bool printsOnDover, bool hasLoudspeaker, bool playsAudioDAC, const std::vector<std::string>& topics,
+         const std::string& drive1, bool featured, bool printsOnDover, const std::string& utilityPort, bool playsAudioDAC, const std::vector<std::string>& topics,
          const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents, const Background& background, const std::string& power) :
   _file(file),
   _name(name),
@@ -27,7 +28,7 @@ Run::Run(const std::string& file, const std::string& name, const std::string& de
   _drive1(drive1),
   _featured(featured),
   _printsOnDover(printsOnDover),
-  _hasLoudspeaker(hasLoudspeaker),
+  _utilityPort(utilityPort),
   _playsAudioDAC(playsAudioDAC),
   _topics(topics),
   _commands(commands),
@@ -51,7 +52,7 @@ Run::Run(const Run& other) :
   _drive1(other._drive1),
   _featured(other._featured),
   _printsOnDover(other._printsOnDover),
-  _hasLoudspeaker(other._hasLoudspeaker),
+  _utilityPort(other._utilityPort),
   _playsAudioDAC(other._playsAudioDAC),
   _topics(other._topics),
   _commands(other._commands),
@@ -98,11 +99,11 @@ int Run::hostAddress() const {
 }
 
 Run Run::onHostAddress(int hostAddress) const {
-  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topics, _commands, _tridents, _background, _power);
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, _background, _power);
 }
 
 Run Run::onBackground(const Background& background) const {
-  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topics, _commands, _tridents, background, _power);
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, background, _power);
 }
 
 const std::string& Run::ethernet() const {
@@ -130,7 +131,7 @@ bool Run::hasDrive1() const {
 }
 
 Run Run::withPacks(const std::string& drive0, const std::string& drive1) const {
-  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, drive0, drive1, _featured, _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topics, _commands, _tridents, _background, _power);
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, drive0, drive1, _featured, _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, _background, _power);
 }
 
 bool Run::featured() const {
@@ -142,7 +143,7 @@ bool Run::printsOnDover() const {
 }
 
 bool Run::hasLoudspeaker() const {
-  return _hasLoudspeaker;
+  return _utilityPort == LOUDSPEAKER;
 }
 
 bool Run::playsAudioDAC() const {

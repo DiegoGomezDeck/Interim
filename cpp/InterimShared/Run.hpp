@@ -26,7 +26,7 @@ private:
   const std::string              _drive1;
   const bool                     _featured;
   const bool                     _printsOnDover;
-  const bool                     _hasLoudspeaker;
+  const std::string              _utilityPort;
   const bool                     _playsAudioDAC;
   const std::vector<std::string> _topics;
   const std::vector<RunCommand>  _commands;
@@ -38,10 +38,11 @@ public:
   static const std::string AUTO_AND_BUTTON;
   static const std::string AUTO;
   static const std::string BUTTON;
+  static const std::string LOUDSPEAKER;
 
   Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
       const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,
-      const std::string& drive1, bool featured, bool printsOnDover, bool hasLoudspeaker, bool playsAudioDAC, const std::vector<std::string>& topics,
+      const std::string& drive1, bool featured, bool printsOnDover, const std::string& utilityPort, bool playsAudioDAC, const std::vector<std::string>& topics,
       const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents, const Background& background, const std::string& power);
 
   explicit Run(const Run& other);

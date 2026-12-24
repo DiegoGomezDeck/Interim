@@ -23,7 +23,6 @@ const std::string RunJSON::POWER                = "power";
 const std::string RunJSON::PRINTER              = "printer";
 const std::string RunJSON::DOVER                = "dover";
 const std::string RunJSON::UTILITY_PORT         = "utilityPort";
-const std::string RunJSON::LOUDSPEAKER          = "loudspeaker";
 const std::string RunJSON::TRIDENT              = "trident";
 const int         RunJSON::TRIDENT_DRIVES       = 8;
 
@@ -52,7 +51,7 @@ Run RunJSON::runOf(const std::string& owner, const std::string& file, const Flat
              pack(owner, run, "drive1", "the pack of drive 1"),
              FlagJSON::read(owner, run, "featured"),
              printsOnDover(owner, run),
-             hasLoudspeaker(owner, run),
+             utilityPort(owner, run),
              FlagJSON::read(owner, run, "playsAudioDAC"),
              TopicsJSON::read(owner, run),
              RunCommandsJSON::read(owner, run),
@@ -110,8 +109,8 @@ bool RunJSON::printsOnDover(const std::string& owner, const FlatJSONObject& run)
   return isFitted(owner, run, PRINTER, DOVER);
 }
 
-bool RunJSON::hasLoudspeaker(const std::string& owner, const FlatJSONObject& run) {
-  return isFitted(owner, run, UTILITY_PORT, LOUDSPEAKER);
+std::string RunJSON::utilityPort(const std::string& owner, const FlatJSONObject& run) {
+  return isFitted(owner, run, UTILITY_PORT, Run::LOUDSPEAKER) ? Run::LOUDSPEAKER : NONE;
 }
 
 bool RunJSON::isFitted(const std::string& owner, const FlatJSONObject& run, const std::string& key, const std::string& device) {
