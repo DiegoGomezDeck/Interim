@@ -67,7 +67,7 @@ bool SaveSnapshotChecks::isTaken(const Room& room) {
 JSON SaveSnapshotChecks::openedFromTheLobby(const Page& page, const Page::Download& snapshot) {
   page.goTo("/app/index.html");
   page.chooseFile("#openRun", snapshot.file);
-  page.waitedForFunction(IS_SETTLED, JSON(), App::STATUS_TIMEOUT_MILLIS);
+  page.waitedForFunction(IS_SETTLED, JSON(), App::EXECUTIVE_TIMEOUT_MILLIS);
   return page.evaluate(OPENED);
 }
 
@@ -143,7 +143,7 @@ void SaveSnapshotChecks::testRoomPageShowsTheNotesOfWhoeverSavedASnapshot(Report
   offered.saveThePage(_tests.build().output("room-snapshot-notes.png"));
   report.check("room: each snapshot offered shows its notes, and one without them nothing (screenshot room-snapshot-notes.png)", offers == JSON::array({ "", notes, "" }), offers.stringify());
   offered.page().click("#roomChoice li:nth-child(2) button");
-  offered.page().waitedForFunction(IS_SETTLED, JSON(), App::STATUS_TIMEOUT_MILLIS);
+  offered.page().waitedForFunction(IS_SETTLED, JSON(), App::EXECUTIVE_TIMEOUT_MILLIS);
   const JSON chosen = offered.page().evaluate(OPENED_NOTES);
   report.check("room: the snapshot chosen shows its notes under its label and its help", chosen == JSON::object({ { "shown", true }, { "label", "Noted" }, { "notes", notes } }), chosen.stringify());
   room.checkNoPageErrors(report);
