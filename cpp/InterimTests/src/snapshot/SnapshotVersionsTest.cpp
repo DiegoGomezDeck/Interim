@@ -109,13 +109,17 @@ TEST_CASE("Alto restores every number and every block of words it saves, under t
   const SnapshotEntries holdsPage   = inverted.at("Dover").at("holdsPage");
   const SnapshotEntries changes     = inverted.at("paced input").at("pacer").at("changes");
   const SnapshotEntries pastedText  = inverted.at("paced input").at("pasted text");
+  const SnapshotEntries referencing = inverted.at("processor").at("memory interface").at("referencing");
+  const SnapshotEntries memoryCycle = inverted.at("processor").at("memory interface").at("cycle");
   inverted.invertLastBits();
-  inverted.at("processor").at("control RAM").at("bank") = onlyBank;
-  inverted.at("scheduler")                              = scheduler;
-  inverted.at("Ethernet").at("packet transceiver")      = transceiver;
-  inverted.at("Dover").at("holdsPage")                  = holdsPage;
-  inverted.at("paced input").at("pacer").at("changes")  = changes;
-  inverted.at("paced input").at("pasted text")          = pastedText;
+  inverted.at("processor").at("control RAM").at("bank")             = onlyBank;
+  inverted.at("processor").at("memory interface").at("referencing") = referencing;
+  inverted.at("processor").at("memory interface").at("cycle")       = memoryCycle;
+  inverted.at("scheduler")                                          = scheduler;
+  inverted.at("Ethernet").at("packet transceiver")                  = transceiver;
+  inverted.at("Dover").at("holdsPage")                              = holdsPage;
+  inverted.at("paced input").at("pacer").at("changes")              = changes;
+  inverted.at("paced input").at("pasted text")                      = pastedText;
   inverted.restore(&alto.alto);
   CHECK(SnapshotEntries::savedBy(alto.alto) == inverted);
 }

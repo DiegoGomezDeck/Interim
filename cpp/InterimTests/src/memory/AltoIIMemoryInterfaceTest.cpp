@@ -309,6 +309,24 @@ TEST_CASE("AltoIIMemoryInterface restored from a snapshot in the middle of a ref
   CHECK(MemoryOperations::allows(restored.cycle(), MemoryOperation::LOAD_MAR));
 }
 
+TEST_CASE("AltoIIMemoryInterface restored from a snapshot that says no reference is going on, as those of an Alto that had started none yet say in cycle 0, is ready for MAR_ and stores no MD_") {
+  const unsigned short            address    = 0;
+  const unsigned short            word       = 0123456;
+  const int                       notStarted = 0;
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  XMMainMemory                    memory(&NO_DEVICES);
+  AltoIIMemoryInterface           memoryInterface(&memory);
+  writer.writeBool("referencing", false);
+  writer.writeInt("cycle", notStarted);
+  SnapshotReader reader(snapshot.get());
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memoryInterface.restoreFrom(&reader);
+  memoryInterface.loadMD(word);
+  CHECK(memory.read(address) == 0);
+  CHECK(memoryInterface.cycle() == MemoryOperation::LOAD_MAR);
+}
+
 TEST_CASE("AltoIIMemoryInterface restored from a snapshot between the two MD<- of a double word store writes the other word next") {
   const unsigned short  address = 01234;
   const unsigned short  other   = 01235;

@@ -24,12 +24,12 @@ private:
   Task              _task;
   bool              _extended;
   bool              _refresh;
-  bool              _referencing;
   int               _cycle;
   unsigned short    _firstWord;
   unsigned short    _otherWord;
   bool              _nextIsOtherWord;
   bool              _readMDThisMicroinstruction;
+  MemoryOperation   _ready[REFERENCE_ENDED + 1];
 
   unsigned short otherAddress() const;
 
@@ -41,7 +41,11 @@ private:
 
   bool isIOReference() const;
 
-  MemoryOperation ready() const;
+  bool isReferencing() const;
+
+  static MemoryOperation readyIn(int cycle);
+
+  static int restoredCycle(int cycle);
 
 public:
   explicit AltoIIMemoryInterface(MainMemory* mainMemory);

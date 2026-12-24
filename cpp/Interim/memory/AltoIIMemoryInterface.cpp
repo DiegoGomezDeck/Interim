@@ -10,13 +10,15 @@ AltoIIMemoryInterface::AltoIIMemoryInterface(MainMemory* mainMemory) :
   _task(Task::EMULATOR),
   _extended(false),
   _refresh(false),
-  _referencing(false),
-  _cycle(0),
+  _cycle(REFERENCE_ENDED),
   _firstWord(0),
   _otherWord(0),
   _nextIsOtherWord(false),
   _readMDThisMicroinstruction(false)
 {
+  for (int cycle = 0; cycle <= REFERENCE_ENDED; cycle++) {
+    _ready[cycle] = readyIn(cycle);
+  }
 }
 
 unsigned short AltoIIMemoryInterface::mar() const {
@@ -28,37 +30,35 @@ void AltoIIMemoryInterface::loadMAR(unsigned short address, Task task, bool exte
   _task            = task;
   _extended        = extended;
   _refresh         = refresh;
-  _referencing     = true;
   _cycle           = MAR_CYCLE;
   _nextIsOtherWord = false;
 }
 
 MemoryOperation AltoIIMemoryInterface::cycle() {
   _readMDThisMicroinstruction = false;
-  if (!_referencing) {
-    return MemoryOperation::LOAD_MAR;
-  }
-  _cycle++;
+  _cycle = isReferencing() ? _cycle + 1 : REFERENCE_ENDED;
   if (_cycle == FIRST_WORD_FETCHED) {
     _mainMemory->reference(_mar, _task, _extended, _refresh);
     _firstWord = _mainMemory->read(_mar, _task, _extended);
   } else if (_cycle == OTHER_WORD_FETCHED) {
     _otherWord = _mainMemory->read(otherAddress(), _task, _extended);
     _mainMemory->clockWAKEPART();
-  } else if (_cycle == REFERENCE_ENDED) {
-    _referencing = false;
   }
-  return ready();
+  return _ready[_cycle];
 }
 
-MemoryOperation AltoIIMemoryInterface::ready() const {
-  if (_cycle >= REFERENCE_ENDED) {
+bool AltoIIMemoryInterface::isReferencing() const {
+  return _cycle < REFERENCE_ENDED;
+}
+
+MemoryOperation AltoIIMemoryInterface::readyIn(int cycle) {
+  if (cycle >= REFERENCE_ENDED) {
     return MemoryOperation::LOAD_MAR;
   }
-  if (_cycle >= FIRST_READ_MD) {
+  if (cycle >= FIRST_READ_MD) {
     return MemoryOperation::READ_MD;
   }
-  return _cycle >= FIRST_LOAD_MD ? MemoryOperation::LOAD_MD : MemoryOperation::NONE;
+  return cycle >= FIRST_LOAD_MD ? MemoryOperation::LOAD_MD : MemoryOperation::NONE;
 }
 
 unsigned short AltoIIMemoryInterface::otherAddress() const {
@@ -95,7 +95,7 @@ void AltoIIMemoryInterface::loadMD(unsigned short word) {
   if (_readMDThisMicroinstruction) {
     toggleWordSelect();
   }
-  if (!_referencing || _cycle > LAST_LOAD_MD) {
+  if (_cycle > LAST_LOAD_MD) {
     return;
   }
   _mainMemory->write(selectedAddress(), word, _task, _extended);
@@ -107,11 +107,15 @@ void AltoIIMemoryInterface::saveTo(SnapshotWriter* writer) const {
   writer->writeInt("task", (int) _task);
   writer->writeBool("extended", _extended);
   writer->writeBool("refresh", _refresh);
-  writer->writeBool("referencing", _referencing);
+  writer->writeBool("referencing", isReferencing());
   writer->writeInt("cycle", _cycle);
   writer->writeWord("firstWord", _firstWord);
   writer->writeWord("otherWord", _otherWord);
   writer->writeBool("nextIsOtherWord", _nextIsOtherWord);
+}
+
+int AltoIIMemoryInterface::restoredCycle(int cycle) {
+  return cycle >= MAR_CYCLE && cycle < REFERENCE_ENDED ? cycle : REFERENCE_ENDED;
 }
 
 void AltoIIMemoryInterface::restoreFrom(SnapshotReader* reader) {
@@ -119,8 +123,7 @@ void AltoIIMemoryInterface::restoreFrom(SnapshotReader* reader) {
   _task            = (Task) reader->readInt("task", (int) _task);
   _extended        = reader->readBool("extended", _extended);
   _refresh         = reader->readBool("refresh", _refresh);
-  _referencing     = reader->readBool("referencing", _referencing);
-  _cycle           = reader->readInt("cycle", _cycle);
+  _cycle           = restoredCycle(reader->readInt("cycle", _cycle));
   _firstWord       = reader->readWord("firstWord", _firstWord);
   _otherWord       = reader->readWord("otherWord", _otherWord);
   _nextIsOtherWord = reader->readBool("nextIsOtherWord", _nextIsOtherWord);
