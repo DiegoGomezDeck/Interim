@@ -126,6 +126,8 @@ the keyset work. Help in the Lobby shows it, and so does the last part of the pa
   Conway, `rubic` the cube of Rubik, `cutie` and `turkey` two sliding puzzles, `mugshot` faces in pieces, and `maze` draws mazes and solves them.
 - Demos to look at: `globe` is the Earth turning, `alto-clock` a clock with hands, `dancing-cube` a cube of lines, and `kaleidoscope`, `kinetic`, `petal` and
   `polygons` draw figures without end. `calculator` is a pocket calculator of 1975 whose keys you press with the mouse.
+- Cut and paste: the run `gypsy` is the editor of 1975 where they took the form of today, by Larry Tesler and Timothy Mott. It runs on the Alto I, on a pack that
+  `./fetch-resources.sh` builds from its files in the second archive of the Computer History Museum, as no image of its own is known.
 - Bravo and Draw have each one a run too, `bravo` and `draw`, with a help to learn them.
 - More programs with a run each: `markup` paints, with what was almost certainly the first pop-up menu; `sil` draws circuits and `icarus` chips, and their
   help makes an adder and a transistor step by step; `neptune` copies and deletes files.
@@ -310,6 +312,7 @@ In order of authority, when they disagree:
 1. The original ROMs and PROMs, and the original disk packs with their software and diagnostics:
    [bitsavers Alto firmware and disk images](http://www.bitsavers.org/bits/Xerox/Alto/),
    [CHM Xerox Alto file system archive](https://xeroxalto.computerhistory.org/),
+   [CHM Xerox PARC file system archive](https://xeroxparcarchive.computerhistory.org/),
    [alto_files](https://github.com/hsnaves/alto_files) (a mirror of both).
 2. The original documentation: the Alto Hardware Manual, schematics and microcode sources
    ([bitsavers Alto documentation](http://www.bitsavers.org/pdf/xerox/alto/)).

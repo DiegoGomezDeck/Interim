@@ -16,7 +16,7 @@ TEST_CASE("Credits names who wrote, preserved and published the Alto's PROMs, pa
   for (const Credit& credit : Credits::all()) {
     names.push_back(credit.name());
   }
-  CHECK(names == std::vector<std::string>({ "Xerox PARC", "Computer History Museum", "Bitsavers: PROMs and packs", "Bitsavers: manuals and schematics",
+  CHECK(names == std::vector<std::string>({ "Xerox PARC", "Computer History Museum", "Computer History Museum: PARC archive", "Bitsavers: PROMs and packs", "Bitsavers: manuals and schematics",
                                             "alto_files", "ContrAlto 2", "ContrAlto", "palo" }));
 }
 

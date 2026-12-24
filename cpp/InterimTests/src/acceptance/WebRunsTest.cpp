@@ -46,8 +46,8 @@ TEST_CASE("RunJSON reads every JSON file of the web's runs folder into a Run, ea
 
 static const std::string EXECUTIVE_HELP = "Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.";
 
-TEST_CASE("Every web run that boots into the Alto Executive ends its help with the Executive's commands (Executive User's Guide, version 11), and the runs that boot elsewhere do not: bravox boots straight into Bravo X, animation, animbkup and music boot the 1975 OS, whose command processor is the file command, with no Name.~ commands") {
-  const std::set<std::string> elsewhere = {"bravox.json", "animation.json", "animbkup.json", "music.json"};
+TEST_CASE("Every web run that boots into the Alto Executive ends its help with the Executive's commands (Executive User's Guide, version 11), and the runs that boot elsewhere do not: bravox boots straight into Bravo X, animation, animbkup, gypsy and music boot the 1975 OS, whose command processor is the file command, with no Name.~ commands") {
+  const std::set<std::string> elsewhere = {"bravox.json", "animation.json", "animbkup.json", "gypsy.json", "music.json"};
   const RunFolderFiles        folder(CommittedRuns::runFolder());
   const RunCatalogue          catalogue(&folder);
   size_t                      found     = 0;
@@ -175,7 +175,7 @@ static const std::map<std::string, std::set<std::string>> RUNS_ABOUT = {
   {"smalltalk", {"animation.json", "animbkup.json", "diablo44-blank.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
   {"games", {"astro-roids.json", "breakout.json", "clark-games.json", "cutie.json", "galaxian.json", "games.json", "gamesb.json", "invaders.json", "iran-wars.json", "life.json", "mastermind.json", "maze.json", "missile-command.json", "mugshot.json", "netboot-games.json", "othello.json", "pac-man-6.json", "pac-man.json", "pinball.json", "polish-pong.json", "pool.json", "reversi.json", "rubic.json", "star-wars.json", "trek-79.json", "turkey.json"}},
   {"demos", {"alto-clock.json", "dali-clock.json", "dancing-cube.json", "globe.json", "kaleidoscope.json", "kinetic.json", "petal.json", "polygons.json"}},
-  {"office", {"bravo.json", "bravox.json", "bravox-bfs.json", "bravox54.json", "calculator.json", "draw.json", "gsl.json", "icarus.json", "markup.json", "nonprog.json", "nonprog-bfs.json", "proofreader.json", "sil.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json"}},
+  {"office", {"bravo.json", "bravox.json", "bravox-bfs.json", "bravox54.json", "calculator.json", "draw.json", "gsl.json", "gypsy.json", "icarus.json", "markup.json", "nonprog.json", "nonprog-bfs.json", "proofreader.json", "sil.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json"}},
   {"network", {"cable-diag.json", "gateway.json", "ifs.json", "ivy.json", "onedisklily.json"}},
   {"programming", {"animation.json", "animbkup.json", "bcpl.json", "bcplprog.json", "boggsifsscavdisk.json", "diablo44-blank.json", "johnsson-3kramtest.json", "josh.json", "mesa5.json", "mesa6.json", "mesaprog.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
   {"tests", {"crttest.json", "diag.json", "diags.json", "dmt.json", "keytest.json", "madtest.json", "orbittest.json", "tdisk4.json", "tdisk8.json"}},
@@ -262,6 +262,7 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"gamesb.json", {"BattleShip", "Chess", "Fly", "Go9", "Invaders", "Kinetic4", "MasterMind", "maze", "MugShot", "Pinball-easy", "Pool", "spacewar", "Trek", "Turkey", "Z-PACMAN"}},
   {"bravo.json", {"Bravo/e"}},
   {"draw.json", {"DRAW"}},
+  {"gypsy.json", {"12/18 1200", "gypsy"}},
   {"crttest.json", {"CRTTEST"}},
   {"dmt.json", {"BootFrom DMT.BOOT"}},
   {"icarus.json", {"icarus2"}},

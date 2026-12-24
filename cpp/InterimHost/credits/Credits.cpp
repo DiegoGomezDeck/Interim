@@ -15,6 +15,10 @@ std::vector<Credit> Credits::all() {
            "The Xerox PARC Alto file system archive: sources, documents, boot files and the CopyDisk images that several packs are built from. "
            "For private individuals and non-profit institutions.",
            "https://xeroxalto.computerhistory.org/"),
+    Credit("Computer History Museum: PARC archive",
+           "The Xerox PARC file system archive, a second one: the files of Gypsy, the editor of 1975, which its pack is built from. "
+           "For non-commercial use only.",
+           "https://xeroxparcarchive.computerhistory.org/"),
     Credit("Bitsavers: PROMs and packs",
            "Al Kossow's archive: the PROM dumps of the Alto I and Alto II (firmware), disk pack images and the network boot games.",
            "http://www.bitsavers.org/bits/Xerox/Alto/"),

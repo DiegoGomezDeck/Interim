@@ -42,6 +42,7 @@ const std::map<std::string, std::vector<std::string>>         RunFileChecks::TYP
   { "petal.json", { "BootFrom Petal.Boot" } },
   { "polygons.json", { "polygons" } },
   { "draw.json", { "DRAW" } },
+  { "gypsy.json", { "12/18 1200", "gypsy" } },
   { "crttest.json", { "CRTTEST" } },
   { "dmt.json", { "BootFrom DMT.BOOT" } },
   { "icarus.json", { "icarus2" } },
