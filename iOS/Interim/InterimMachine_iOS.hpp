@@ -29,7 +29,6 @@
 @class AltoCardView;
 @class AltoScreenView;
 @class AltoTitleView;
-@class PrintTrayView;
 
 
 class InterimMachine_iOS : public InterimSessionHost, public FocusableMachine, public SteppedMachine {
@@ -46,10 +45,7 @@ private:
   AltoScreenView* const                    _screenView;
   AltoTitleView* const                     _titleView;
   AltoCardView* const                      _cardView;
-  PrintTrayView* const                     _printTrayView;
   const std::shared_ptr<std::atomic<bool>> _frameOnItsWay;
-
-  static PrintTrayView* printTrayViewFor(const Run& run);
 
   void providePrintedSheets(RoomLock* lock);
 
@@ -89,8 +85,6 @@ public:
   AltoTitleView* titleView() const;
 
   AltoCardView* cardView() const;
-
-  PrintTrayView* printTrayView() const;
 
   const AltoScreen* screen() const;
 

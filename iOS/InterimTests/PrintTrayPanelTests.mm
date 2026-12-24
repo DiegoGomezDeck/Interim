@@ -1,6 +1,7 @@
 #import "PrintTrayView.h"
 #import "PrintedSheetViewController.h"
 #import "PrintedPageImage.hpp"
+#import "TestRuns.hpp"
 
 #import <XCTest/XCTest.h>
 
@@ -133,6 +134,15 @@ static NSArray<NSNumber*>* grayAt(UIImage* image, size_t x, size_t y) {
   NSData* pdf  = [NSData dataWithContentsOfURL:file];
   XCTAssertEqualObjects(file.lastPathComponent, @"spruce-print.pdf");
   XCTAssertEqualObjects([[NSString alloc] initWithData:[pdf subdataWithRange:NSMakeRange(0, 5)] encoding:NSASCIIStringEncoding], @"%PDF-");
+}
+
+- (void)testNamesThePDFOfAnAltoWithAPrinterAfterItsRunAndIsNotThereWithoutOne {
+  PrintTrayView* tray = [PrintTrayView trayOf:TestRuns::printing()];
+  tray.pdfProvider    = ^NSData* {
+    return [NSData data];
+  };
+  XCTAssertEqualObjects(((NSURL*) [tray sharedItems].firstObject).lastPathComponent, @"spruce-print.pdf");
+  XCTAssertNil([PrintTrayView trayOf:TestRuns::blank()]);
 }
 
 - (void)testOffersToShareThePDFOnlyOnceAPageIsPrinted {

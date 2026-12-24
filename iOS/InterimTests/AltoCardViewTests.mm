@@ -1,5 +1,6 @@
 #import "AltoCardView.h"
 #import "InfoView.h"
+#import "PrintTrayView.h"
 #import "TestRuns.hpp"
 
 #import <XCTest/XCTest.h>
@@ -106,6 +107,19 @@ static const CGRect CARD = { { 0, 0 }, { 290, 500 } };
   XCTAssertTrue(plain.typeButton.hidden);
 }
 
+- (void)testShowsThePrintedSheetsOfAnAltoWithAPrinterUnderItsInfo {
+  AltoCardView* printing = [[AltoCardView alloc] initWithLabel:@"102" run:TestRuns::printing()];
+  printing.frame         = CARD;
+  [printing layoutIfNeeded];
+  XCTAssertEqual(printing.printTrayView.superview, printing);
+  XCTAssertEqual(CGRectGetMinY(printing.printTrayView.frame), CGRectGetMaxY(printing.infoView.frame));
+  XCTAssertLessThan(CGRectGetMaxY(printing.printTrayView.frame), CGRectGetMaxY(CARD));
+}
+
+- (void)testHasNoPrintedSheetsForAnAltoWithoutAPrinter {
+  XCTAssertNil(_card.printTrayView);
+}
+
 - (void)testPutsThePowerButtonBesideTheName {
   XCTAssertFalse(_card.powerButton.hidden);
   XCTAssertGreaterThanOrEqual(CGRectGetMinX(_card.powerButton.frame), CGRectGetMaxX(_card.nameLabel.frame));
@@ -152,6 +166,13 @@ static const CGRect CARD = { { 0, 0 }, { 290, 500 } };
   XCTAssertGreaterThan([_card sizeThatFits:room].height, [plain sizeThatFits:room].height);
   XCTAssertLessThan([_card sizeThatFits:room].height, 2000);
   XCTAssertEqual([_card sizeThatFits:CGSizeMake(290, 120)].height, 120);
+}
+
+- (void)testIsHigherWithAPrinter {
+  AltoCardView* plain    = [[AltoCardView alloc] initWithLabel:@"102" run:TestRuns::blank()];
+  AltoCardView* printing = [[AltoCardView alloc] initWithLabel:@"102" run:TestRuns::printing()];
+  const CGSize  room     = CGSizeMake(290, 2000);
+  XCTAssertGreaterThan([printing sizeThatFits:room].height, [plain sizeThatFits:room].height);
 }
 
 - (void)testLetsTheRoomShowThrough {

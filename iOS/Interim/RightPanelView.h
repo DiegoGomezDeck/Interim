@@ -2,7 +2,6 @@
 
 @class HelpView;
 @class InfoView;
-@class PrintTrayView;
 
 @interface RightPanelView : UIView
 
@@ -13,9 +12,7 @@
 @property(nonatomic, readonly) UIButton* helpTitle;
 @property(nonatomic, readonly) UIButton* usingInterimTitle;
 
-- (instancetype)initWithInfoView:(InfoView*)infoView printTrayView:(PrintTrayView*)printTrayView NS_DESIGNATED_INITIALIZER;
-
-- (instancetype)initWithInfoView:(InfoView*)infoView;
+- (instancetype)initWithInfoView:(InfoView*)infoView NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 
@@ -30,7 +27,5 @@
 - (void)foldOrUnfoldHelp;
 
 - (void)foldOrUnfoldUsingInterim;
-
-- (void)showPrintTrayView:(PrintTrayView*)printTrayView;
 
 @end

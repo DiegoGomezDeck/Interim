@@ -251,8 +251,7 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
 
 - (void)start:(const RoomStart&)start help:(const std::string&)help {
   _interim                       = std::make_shared<Interim_iOS>(InterimBundle::promFolder(), *_chosenRoom, start, RoomThreads::LANES, _soundEngineMaker());
-  _alto                          = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView()
-                                                                     printTrayView:_interim->printTrayView() input:[self input]];
+  _alto                          = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView() input:[self input]];
   _alto.delegate                 = self;
   [self showHelp:help];
   self.window.rootViewController = _alto;
@@ -346,7 +345,7 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
 
 - (void)roomScreensDidChangeFocus:(RoomScreensView*)roomScreens {
   AltoScreenView* focused = _interim->stage()->focused().has_value() ? _interim->screenView() : nil;
-  [_alto followScreenView:focused printTrayView:_interim->printTrayView()];
+  [_alto followScreenView:focused];
   [_pointerMouse followScreenView:focused pointer:[self pointer]];
   [_alto offerCommands:_interim->offeredCommands()];
 }

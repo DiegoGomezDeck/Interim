@@ -22,12 +22,6 @@ TEST_CASE("RightPanelLayout places all in an area anywhere on the page") {
   CHECK(layout.infoFrame() == PageRect(28, 90, 160, 932));
 }
 
-TEST_CASE("RightPanelLayout gives the printer of a run that prints on the Dover a strip of 200 points across the bottom of the area, and the info the room between the Lobby button and it, within the same margins") {
-  const RightPanelLayout layout(PageRect(20, 30, 176, 1000));
-  CHECK(layout.printerFrame() == PageRect(28, 822, 160, 200));
-  CHECK(layout.infoFrameAbovePrinter() == PageRect(28, 90, 160, 724));
-}
-
 TEST_CASE("RightPanelLayout of a room's Alto puts the Overview button under the Lobby button, and the info of the run under both") {
   const RightPanelLayout layout = RightPanelLayout::withOverviewButton(AREA);
   CHECK(layout.lobbyButtonFrame() == PageRect(8, 8, 76, 44));

@@ -15,7 +15,6 @@
 #import "KeyboardPanelView.h"
 #import "KeysetView.h"
 #import "MouseButtonsView.h"
-#import "PrintTrayView.h"
 #import "RightPanelView.h"
 #import "RoomOfOneFake.hpp"
 #import "RoomScreensView.h"
@@ -549,21 +548,19 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertTrue([self rightPanelOf:_controller].overviewButton.hidden);
 }
 
-- (void)testPutsTheFingersOnTheScreenOfTheAltoFocusedAndShowsItsPrinterUnderTheInfoOfTheRoom {
-  PrintTrayView* otherPrinter = [[PrintTrayView alloc] initWithPDFName:@"spruce-print.pdf"];
+- (void)testPutsTheFingersOnTheScreenOfTheAltoFocused {
   [self layOutThePage];
   [_controller showRoomScreens:[self roomScreens]];
-  [_controller followScreenView:_otherScreenView printTrayView:otherPrinter];
+  [_controller followScreenView:_otherScreenView];
   XCTAssertEqual(_otherScreenView.gestureRecognizers.count, 2u);
-  XCTAssertEqual(otherPrinter.superview, [self rightPanelOf:_controller]);
   XCTAssertEqual(_panelInfoView.superview, [self rightPanelOf:_controller]);
 }
 
 - (void)testTakesTheFingersOffEveryScreenBackInTheOverview {
   [self layOutThePage];
   [_controller showRoomScreens:[self roomScreens]];
-  [_controller followScreenView:_otherScreenView printTrayView:nil];
-  [_controller followScreenView:nil printTrayView:nil];
+  [_controller followScreenView:_otherScreenView];
+  [_controller followScreenView:nil];
   XCTAssertEqual(_otherScreenView.gestureRecognizers.count, 0u);
 }
 

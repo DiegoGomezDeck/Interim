@@ -19,6 +19,10 @@ public:
     return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, false, false, {}, commands, {}, Background::none(), Run::AUTO_AND_BUTTON);
   }
 
+  static Run printing() {
+    return Run("spruce-print.json", "Printer", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, true, false, false, {}, {}, {}, Background::none(), Run::AUTO_AND_BUTTON);
+  }
+
   static Run powered(const std::string& power) {
     return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, false, false, {}, {}, {}, Background::none(), power);
   }

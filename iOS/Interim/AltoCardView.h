@@ -2,6 +2,7 @@
 
 @class AltoCardView;
 @class InfoView;
+@class PrintTrayView;
 
 class Run;
 
@@ -23,6 +24,7 @@ class Run;
 @property(nonatomic, readonly) UIButton*            powerButton;
 @property(nonatomic, readonly) UIButton*            closeButton;
 @property(nonatomic, readonly) InfoView*            infoView;
+@property(nonatomic, readonly) PrintTrayView*       printTrayView;
 @property(nonatomic, readonly) UIButton*            commandListButton;
 @property(nonatomic, readonly) UIButton*            typeButton;
 @property(nonatomic, weak) id<AltoCardViewDelegate> delegate;

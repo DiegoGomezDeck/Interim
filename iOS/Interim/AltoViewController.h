@@ -12,7 +12,6 @@
 @class EdgePanelsController;
 @class HelpView;
 @class InfoView;
-@class PrintTrayView;
 @class RoomScreensView;
 
 class InputDevices_iOS;
@@ -33,9 +32,7 @@ class RunCommand;
 @property(nonatomic, weak) id<AltoViewControllerDelegate> delegate;
 @property(nonatomic) id<TextSource>                       clipboard;
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView printTrayView:(PrintTrayView*)printTrayView input:(std::shared_ptr<InputDevices_iOS>)input NS_DESIGNATED_INITIALIZER;
-
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(std::shared_ptr<InputDevices_iOS>)input;
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(std::shared_ptr<InputDevices_iOS>)input NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithNibName:(NSString*)nibName bundle:(NSBundle*)bundle NS_UNAVAILABLE;
 
@@ -45,7 +42,7 @@ class RunCommand;
 
 - (void)showRoomScreens:(RoomScreensView*)roomScreens;
 
-- (void)followScreenView:(AltoScreenView*)screenView printTrayView:(PrintTrayView*)printTrayView;
+- (void)followScreenView:(AltoScreenView*)screenView;
 
 - (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView;
 

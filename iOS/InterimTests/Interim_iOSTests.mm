@@ -69,10 +69,6 @@ static Run xmsmallRun() {
   return bundledRun(XMSMALL_RUN);
 }
 
-static Run printerRun() {
-  return Run("printer.json", "Printer", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, true, false, false, {}, {}, {}, Background::none(), Run::AUTO_AND_BUTTON);
-}
-
 static Room musicAndXmsmallRoom() {
   return Room("Music and Smalltalk-76", "", "", "", false, {}, { RoomMachine("Alto I", bundledRun(MUSIC_RUN), false), RoomMachine("Alto II XM", xmsmallRun(), false) }, {});
 }
@@ -179,18 +175,13 @@ static void untilTheMainQueueIsDrained() {
 
 @implementation Interim_iOSTests
 
-- (void)testShowsEachPageItsDoverPrintsInItsPrintTrayView {
-  SteppedInterim_iOS interim(printerRun());
+- (void)testShowsEachPageItsDoverPrintsInTheCardOfItsAlto {
+  SteppedInterim_iOS interim(TestRuns::printing());
   PrintTray          tray(interim.shownMachine());
   const std::unique_ptr<PrintedPage> page(new PrintedPage());
   tray.pagePrinted(*page);
   tray.pagePrinted(*page);
-  XCTAssertEqual(interim.printTrayView().pageImages.count, (NSUInteger) 2);
-}
-
-- (void)testHasNoPrintTrayViewForARunWithoutAPrinter {
-  SteppedInterim_iOS interim(TestRuns::blank());
-  XCTAssertNil(interim.printTrayView());
+  XCTAssertEqual(interim.shownMachine()->cardView().printTrayView.pageImages.count, (NSUInteger) 2);
 }
 
 - (void)testShowsTheFrameInItsScreenViewAtEachStep {

@@ -48,7 +48,7 @@ room, translucent, without taking the focus; another tap, or its close button, c
 the Alto's status: running, at its speed once a second (in red below real time), or where it halted; under it the hardware
 activity of each frame, as the web shows it (`ActivityText`): the cycles each task ran, the emulator's MPC and the Nova PC, the
 read, write and seek lights of each drive and where its heads are, and the DAC's samples; then its Alto and control RAM, its
-description and help and the packs in its drives (`InfoText::ofAlto`), and its `commands` in one row: a list that shows the chosen one, its
+description and help and the packs in its drives (`InfoText::ofAlto`), the sheets its Dover printed (Printer), and its `commands` in one row: a list that shows the chosen one, its
 label over its text in monospace, and at its right a ▶ button that focuses the Alto, types the chosen command and closes the card. The
 chosen command stays chosen. `InterimMachine_iOS` keeps its card up to date.
 
@@ -71,12 +71,12 @@ links to opens in the browser, and the room stays in the app.
 ## Printer
 
 A run with `"printer": "dover"` (`spruce-print.json`, `orbittest.json`) gets the Orbit board and a Dover
-(`RunSession` gives its `InterimSession` the board), and the right panel a strip of 200 points at its bottom (`RightPanelLayout`) for the
+(`RunSession` gives its `InterimSession` the board), and its card a strip of 200 points between its info and its commands (`AltoCardLayout`) for the
 `PrintTrayView`: a thumbnail of each sheet printed, 444 pixels tall and the only picture of the sheet it keeps, stood up as it comes
 out of the Dover (`PrintedPageImage`, 1-bit gray from `PrintedPageRows`), and Share PDF, which offers the share sheet with `<run>.pdf`, every sheet printed so far
 (`PrintedPagesPDF`). A tap on a thumbnail opens its whole sheet over the screen (`PrintedSheetViewController`), painted again from the page the
 `PrintTray` keeps: two fingers zoom it until a dot of the Dover is a point, and the button at its top right closes it. `InterimMachine_iOS`, one Alto of the room, is its session's `PrintTrayListener`.
-In a room the strip is the focused Alto's and goes away when that Alto has no printer.
+An Alto without a printer has no strip in its card, and the right panel, which is the room's, shows no sheets.
 `PrintTrayPanelTests` and `PrintedSheetViewControllerTests` test it with a page made by the test; the screenshot of a printed run is taken on a Mac.
 
 ## Sound

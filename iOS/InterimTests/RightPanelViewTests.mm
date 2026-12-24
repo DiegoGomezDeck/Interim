@@ -1,7 +1,6 @@
 #import "HelpView.h"
 #import "InfoView.h"
 #import "MouseButtonsView.h"
-#import "PrintTrayView.h"
 #import "RightPanelView.h"
 #import "TestRuns.hpp"
 
@@ -45,16 +44,6 @@ static const CGFloat PLACE_ACCURACY = 0.01;
   XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 60, 160, 932)), @"%@", NSStringFromCGRect(_infoView.frame));
 }
 
-- (void)testGivesThePrinterOfARunThatPrintsOnTheDoverAStripAtTheBottomAndTheInfoTheRoomAboveIt {
-  PrintTrayView*  printer = [[PrintTrayView alloc] initWithPDFName:@"spruce-print.pdf"];
-  RightPanelView* panel   = [[RightPanelView alloc] initWithInfoView:_infoView printTrayView:printer];
-  panel.frame             = RIGHT_PANEL;
-  [panel layoutIfNeeded];
-  XCTAssertEqual(printer.superview, panel);
-  XCTAssertTrue(CGRectEqualToRect(printer.frame, CGRectMake(8, 792, 160, 200)), @"%@", NSStringFromCGRect(printer.frame));
-  XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 60, 160, 724)), @"%@", NSStringFromCGRect(_infoView.frame));
-}
-
 - (void)testLetsThePanelShowThroughTheInfoOfTheRun {
   XCTAssertEqual(CGColorGetAlpha(_infoView.backgroundColor.CGColor), 0);
 }
@@ -79,24 +68,6 @@ static const CGFloat PLACE_ACCURACY = 0.01;
   XCTAssertEqualObjects([_view.overviewButton titleForState:UIControlStateNormal], @"Overview");
   XCTAssertTrue(CGRectEqualToRect(_view.overviewButton.frame, CGRectMake(8, 60, 160, 44)), @"%@", NSStringFromCGRect(_view.overviewButton.frame));
   XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 112, 160, 880)), @"%@", NSStringFromCGRect(_infoView.frame));
-}
-
-- (void)testShowsThePrinterOfTheAltoTheRoomFocusesUnderItsInfo {
-  PrintTrayView* printer = [[PrintTrayView alloc] initWithPDFName:@"spruce-print.pdf"];
-  [_view showPrintTrayView:printer];
-  [_view layoutIfNeeded];
-  XCTAssertEqual(printer.superview, _view);
-  XCTAssertTrue(CGRectEqualToRect(printer.frame, CGRectMake(8, 792, 160, 200)), @"%@", NSStringFromCGRect(printer.frame));
-  XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 60, 160, 724)), @"%@", NSStringFromCGRect(_infoView.frame));
-}
-
-- (void)testTakesThePrinterAwayWhenTheRoomFocusesAnAltoWithoutOne {
-  PrintTrayView* printer = [[PrintTrayView alloc] initWithPDFName:@"spruce-print.pdf"];
-  [_view showPrintTrayView:printer];
-  [_view showPrintTrayView:nil];
-  [_view layoutIfNeeded];
-  XCTAssertNil(printer.superview);
-  XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 60, 160, 932)), @"%@", NSStringFromCGRect(_infoView.frame));
 }
 
 - (HelpView*)shownHelp {
@@ -157,12 +128,11 @@ static const CGFloat PLACE_ACCURACY = 0.01;
   XCTAssertFalse(_infoView.hidden);
 }
 
-- (void)testFoldsTheHelpAndKeepsTheInfoFoldedAsTheFocusMoves {
+- (void)testFoldsTheHelpAndTheInfo {
   HelpView* help = [self shownHelp];
   [_view.helpTitle sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
   XCTAssertTrue(help.hidden);
   [_view foldOrUnfoldInfo];
-  [_view showPrintTrayView:nil];
   XCTAssertTrue(_infoView.hidden);
 }
 

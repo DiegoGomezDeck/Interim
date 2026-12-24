@@ -3,14 +3,12 @@
 #import "HelpView.h"
 #import "InfoView.h"
 #import "PageGeometry.hpp"
-#import "PrintTrayView.h"
 
 #include "panels/PanelPartsLayout.hpp"
 #include "panels/RightPanelLayout.hpp"
 
 @implementation RightPanelView {
   InfoView*      _infoView;
-  PrintTrayView* _printTrayView;
   HelpView*      _helpView;
   HelpView*      _usingInterimView;
   BOOL           _infoFolded;
@@ -19,10 +17,6 @@
 }
 
 - (instancetype)initWithInfoView:(InfoView*)infoView {
-  return [self initWithInfoView:infoView printTrayView:nil];
-}
-
-- (instancetype)initWithInfoView:(InfoView*)infoView printTrayView:(PrintTrayView*)printTrayView {
   self = [super initWithFrame:CGRectZero];
   if (self) {
     _infoView                 = infoView;
@@ -46,7 +40,6 @@
     [self addSubview:_helpTitle];
     [self addSubview:_usingInterimTitle];
     [self addSubview:_infoView];
-    [self showPrintTrayView:printTrayView];
   }
   return self;
 }
@@ -105,15 +98,6 @@
   [self setNeedsLayout];
 }
 
-- (void)showPrintTrayView:(PrintTrayView*)printTrayView {
-  [_printTrayView removeFromSuperview];
-  _printTrayView = printTrayView;
-  if (_printTrayView != nil) {
-    [self addSubview:_printTrayView];
-  }
-  [self setNeedsLayout];
-}
-
 - (void)layoutSubviews {
   [super layoutSubviews];
   const PageRect         area   = PageGeometry::rectOf(self.bounds);
@@ -121,12 +105,7 @@
   _lobbyButton.frame    = PageGeometry::cgRectOf(layout.lobbyButtonFrame());
   _saveButton.frame     = PageGeometry::cgRectOf(layout.saveButtonFrame());
   _overviewButton.frame = PageGeometry::cgRectOf(layout.overviewButtonFrame());
-  if (_printTrayView == nil) {
-    [self placeThePartsIn:layout.infoFrame()];
-  } else {
-    [self placeThePartsIn:layout.infoFrameAbovePrinter()];
-    _printTrayView.frame = PageGeometry::cgRectOf(layout.printerFrame());
-  }
+  [self placeThePartsIn:layout.infoFrame()];
 }
 
 - (void)placeThePartsIn:(const PageRect&)area {

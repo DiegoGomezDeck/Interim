@@ -24,7 +24,7 @@
       "label": "102: Spruce print server and Dover",
       "name": "Spruce prints align.press (spruce-print)",
       "description": "Spruce print server on two Diablo packs, with the Orbit board and a Dover printer",
-      "help": "102 is the print server. Type `Spruce Server` and Return, and leave it running: there is nothing else to type here. It says `Spooling and Printing`, and about a minute after 101 sends the memo, `Printing Complete`. The Dover prints 2 sheets, the memo and Spruce's break page, which this card shows on the web and the Printer panel on iOS, to keep as PDF, or as PNG on the web. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "help": "102 is the print server. Type `Spruce Server` and Return, and leave it running: there is nothing else to type here. It says `Spooling and Printing`, and about a minute after 101 sends the memo, `Printing Complete`. The Dover prints 2 sheets, the memo and Spruce's break page, which this card shows, to keep as PDF, or as PNG on the web. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
       "commands": [
         {"label": "Start the print server", "text": "Spruce Server"}
       ],

@@ -2,6 +2,8 @@
 
 #import "PrintedSheetViewController.h"
 
+#include "Run.hpp"
+
 static const CGFloat SPACING          = 8;
 static const CGFloat BUTTON_HEIGHT    = 44;
 static const CGFloat THUMBNAIL_PIXELS = 444;
@@ -10,6 +12,14 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
   NSString*                     _pdfName;
   UIScrollView*                 _pages;
   NSMutableArray<UIImageView*>* _thumbnails;
+}
+
++ (instancetype)trayOf:(const Run&)run {
+  if (!run.printsOnDover()) {
+    return nil;
+  }
+  NSString* name = [NSString stringWithUTF8String:run.file().c_str()];
+  return [[PrintTrayView alloc] initWithPDFName:[name.stringByDeletingPathExtension stringByAppendingPathExtension:@"pdf"]];
 }
 
 - (instancetype)initWithPDFName:(NSString*)pdfName {

@@ -30,7 +30,6 @@
 
 @class AltoScreenView;
 @class InfoView;
-@class PrintTrayView;
 @protocol SoundEngine;
 
 
@@ -93,8 +92,6 @@ public:
   AltoScreenView* screenView() const;
 
   InfoView* panelInfoView() const;
-
-  PrintTrayView* printTrayView() const;
 
   InputDevices_iOS* input();
 

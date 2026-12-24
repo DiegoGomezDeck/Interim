@@ -29,7 +29,6 @@ InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Room
   _screenView([[AltoScreenView alloc] initWithScreen:_runSession.session()->screen()]),
   _titleView([[AltoTitleView alloc] initWithLabel:[NSString stringWithUTF8String:_label.c_str()]]),
   _cardView([[AltoCardView alloc] initWithLabel:[NSString stringWithUTF8String:_label.c_str()] run:_run]),
-  _printTrayView(printTrayViewFor(_run)),
   _frameOnItsWay(std::make_shared<std::atomic<bool>>(false))
 {
   if (_peerCable != nullptr) {
@@ -43,22 +42,14 @@ InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Room
   }
 }
 
-PrintTrayView* InterimMachine_iOS::printTrayViewFor(const Run& run) {
-  if (!run.printsOnDover()) {
-    return nil;
-  }
-  NSString* name = [NSString stringWithUTF8String:run.file().c_str()];
-  return [[PrintTrayView alloc] initWithPDFName:[name.stringByDeletingPathExtension stringByAppendingPathExtension:@"pdf"]];
-}
-
 void InterimMachine_iOS::providePrintedSheets(RoomLock* lock) {
   const PrintTray* tray = &_runSession.session()->printTray();
-  _printTrayView.pdfProvider = ^NSData* {
+  _cardView.printTrayView.pdfProvider = ^NSData* {
     const std::lock_guard<RoomLock>  locked(*lock);
     const std::vector<unsigned char> pdf = PrintedPagesPDF::encode(tray->sheets());
     return [NSData dataWithBytes:pdf.data() length:pdf.size()];
   };
-  _printTrayView.sheetProvider = ^UIImage*(NSUInteger page) {
+  _cardView.printTrayView.sheetProvider = ^UIImage*(NSUInteger page) {
     const std::lock_guard<RoomLock> locked(*lock);
     return PrintedPageImage::of(tray->page((int) page));
   };
@@ -145,10 +136,6 @@ AltoCardView* InterimMachine_iOS::cardView() const {
   return _cardView;
 }
 
-PrintTrayView* InterimMachine_iOS::printTrayView() const {
-  return _printTrayView;
-}
-
 const AltoScreen* InterimMachine_iOS::screen() const {
   return _runSession.session()->screen();
 }
@@ -227,7 +214,7 @@ void InterimMachine_iOS::showHalt(const std::string& reason, long long cycles) {
 }
 
 void InterimMachine_iOS::pagePrinted(const PrintTray& tray) {
-  PrintTrayView* view  = _printTrayView;
+  PrintTrayView* view  = _cardView.printTrayView;
   UIImage*       sheet = PrintedPageImage::of(tray.page(tray.pages() - 1));
   onTheMainThread(^{
     [view addPage:sheet];

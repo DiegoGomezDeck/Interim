@@ -2,6 +2,7 @@
 
 #import "InfoView.h"
 #import "PageGeometry.hpp"
+#import "PrintTrayView.h"
 #import "RunCommandsMenu.h"
 
 #include "Run.hpp"
@@ -42,6 +43,7 @@ static NSString* stringOf(const std::string& text) {
     _powerButton       = [UIButton buttonWithConfiguration:[AltoCardView commandConfiguration] primaryAction:nil];
     _closeButton       = [UIButton buttonWithType:UIButtonTypeClose];
     _infoView          = [[InfoView alloc] initWithLines:InfoText::ofAlto(run)];
+    _printTrayView     = [PrintTrayView trayOf:run];
     _commandListButton = [UIButton buttonWithConfiguration:[AltoCardView commandListConfiguration] primaryAction:nil];
     _typeButton        = [UIButton buttonWithConfiguration:[AltoCardView typeConfiguration] primaryAction:nil];
     _nameLabel.text    = label;
@@ -56,8 +58,15 @@ static NSString* stringOf(const std::string& text) {
     for (UIView* part in @[_nameLabel, _powerButton, _closeButton, _infoView, _commandListButton, _typeButton]) {
       [self addSubview:part];
     }
+    if ([self hasPrinter]) {
+      [self addSubview:_printTrayView];
+    }
   }
   return self;
+}
+
+- (BOOL)hasPrinter {
+  return _printTrayView != nil;
 }
 
 - (void)styleTheCard {
@@ -166,17 +175,18 @@ static NSString* stringOf(const std::string& text) {
 
 - (CGSize)sizeThatFits:(CGSize)size {
   const CGFloat  infoHeight = [_infoView sizeThatFits:size].height;
-  const PageSize card       = AltoCardLayout::sizeFor(PageGeometry::sizeOf(size), infoHeight, !_commands.empty());
+  const PageSize card       = AltoCardLayout::sizeFor(PageGeometry::sizeOf(size), infoHeight, !_commands.empty(), [self hasPrinter]);
   return CGSizeMake(card.width(), card.height());
 }
 
 - (void)layoutSubviews {
   [super layoutSubviews];
-  const AltoCardLayout layout(PageGeometry::sizeOf(self.bounds.size), !_commands.empty(), !_powerButton.hidden);
+  const AltoCardLayout layout(PageGeometry::sizeOf(self.bounds.size), !_commands.empty(), !_powerButton.hidden, [self hasPrinter]);
   _nameLabel.frame         = PageGeometry::cgRectOf(layout.nameFrame());
   _powerButton.frame       = PageGeometry::cgRectOf(layout.powerFrame());
   _closeButton.frame       = PageGeometry::cgRectOf(layout.closeFrame());
   _infoView.frame          = PageGeometry::cgRectOf(layout.infoFrame());
+  _printTrayView.frame     = PageGeometry::cgRectOf(layout.printerFrame());
   _commandListButton.frame = PageGeometry::cgRectOf(layout.commandListFrame());
   _typeButton.frame        = PageGeometry::cgRectOf(layout.typeFrame());
 }

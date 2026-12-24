@@ -362,13 +362,25 @@ static std::vector<std::string> allCardHelps() {
   return helps;
 }
 
-TEST_CASE("A help that says the printed sheets can be kept as PNG says that it is on the web, as the iOS app keeps them only as PDF") {
-  const std::string        png   = "as PNG";
+static std::vector<std::string> allHelps() {
   std::vector<std::string> helps = allCardHelps();
   for (const std::string& text : allHelpTexts()) {
     helps.push_back(text);
   }
-  for (const std::string& help : helps) {
+  return helps;
+}
+
+TEST_CASE("No help sends to a panel of the printer, as the printed sheets are in the card of the Alto that prints") {
+  for (const std::string& help : allHelps()) {
+    INFO(help);
+    CHECK(help.find("Printer panel") == std::string::npos);
+    CHECK(help.find("right panel has them") == std::string::npos);
+  }
+}
+
+TEST_CASE("A help that says the printed sheets can be kept as PNG says that it is on the web, as the iOS app keeps them only as PDF") {
+  const std::string png = "as PNG";
+  for (const std::string& help : allHelps()) {
     for (std::size_t at = help.find(png); at != std::string::npos; at = help.find(png, at + 1)) {
       INFO(help);
       CHECK(help.compare(at, png.size() + 11, "as PNG on the web") == 0);

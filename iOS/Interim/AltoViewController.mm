@@ -41,10 +41,6 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(std::shared_ptr<InputDevices_iOS>)input {
-  return [self initWithScreenView:screenView panelInfoView:panelInfoView printTrayView:nil input:input];
-}
-
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView printTrayView:(PrintTrayView*)printTrayView input:(std::shared_ptr<InputDevices_iOS>)input {
   self = [super initWithNibName:nil bundle:nil];
   if (self) {
     _screen       = screenView;
@@ -52,7 +48,7 @@ static NSString* stringOf(const std::string& text) {
     _input        = input;
     _mouse        = [[HardwareMouse alloc] initWithListener:self];
     _touchMouse   = [[TouchMouse alloc] initWithScreenView:screenView input:input];
-    _rightPanel   = [[RightPanelView alloc] initWithInfoView:panelInfoView printTrayView:printTrayView];
+    _rightPanel   = [[RightPanelView alloc] initWithInfoView:panelInfoView];
     _keyboard     = [[KeyboardPanelView alloc] initWithKeyListener:input mouseButtonListener:input];
     _keyset       = [[KeysetView alloc] initWithListener:input];
     _clipboard    = [[PasteboardTextSource alloc] init];
@@ -182,9 +178,8 @@ static NSString* stringOf(const std::string& text) {
   [self.view setNeedsLayout];
 }
 
-- (void)followScreenView:(AltoScreenView*)screenView printTrayView:(PrintTrayView*)printTrayView {
+- (void)followScreenView:(AltoScreenView*)screenView {
   [_touchMouse followScreenView:screenView];
-  [_rightPanel showPrintTrayView:printTrayView];
 }
 
 - (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView {
