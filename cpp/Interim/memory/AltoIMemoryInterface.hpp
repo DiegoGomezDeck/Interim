@@ -34,26 +34,20 @@ private:
 
   bool isIOReference() const;
 
+  MemoryOperation ready() const;
+
   bool isOddMAR() const;
 
   unsigned short unstrobedMD() const;
-
-  bool isReadyForMD() const;
 
 public:
   explicit AltoIMemoryInterface(MainMemory* mainMemory);
 
   unsigned short mar() const;
 
-  bool isReadyForMAR() const;
-
-  bool isReadyForReadMD() const;
-
-  bool isReadyForLoadMD() const;
-
   void loadMAR(unsigned short address, Task task, bool extended, bool refresh);
 
-  void cycle();
+  MemoryOperation cycle();
 
   unsigned short readMD();
 

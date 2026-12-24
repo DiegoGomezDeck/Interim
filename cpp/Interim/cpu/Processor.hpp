@@ -84,8 +84,6 @@ private:
 
   void halt(const std::string& reason);
 
-  bool isSuspended(const MicroInstruction& instruction) const;
-
   void spendClockStopInMemoryWait(Task task);
 
   void fetch();

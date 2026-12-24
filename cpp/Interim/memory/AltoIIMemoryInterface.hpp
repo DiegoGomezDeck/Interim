@@ -41,20 +41,16 @@ private:
 
   bool isIOReference() const;
 
+  MemoryOperation ready() const;
+
 public:
   explicit AltoIIMemoryInterface(MainMemory* mainMemory);
 
   unsigned short mar() const;
 
-  bool isReadyForMAR() const;
-
-  bool isReadyForReadMD() const;
-
-  bool isReadyForLoadMD() const;
-
   void loadMAR(unsigned short address, Task task, bool extended, bool refresh);
 
-  void cycle();
+  MemoryOperation cycle();
 
   unsigned short readMD();
 

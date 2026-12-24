@@ -20,22 +20,6 @@ unsigned short AltoIMemoryInterface::mar() const {
   return _mar;
 }
 
-bool AltoIMemoryInterface::isReadyForMAR() const {
-  return !_referencing || _cycle >= NEXT_REFERENCE;
-}
-
-bool AltoIMemoryInterface::isReadyForReadMD() const {
-  return isReadyForMD();
-}
-
-bool AltoIMemoryInterface::isReadyForLoadMD() const {
-  return isReadyForMD();
-}
-
-bool AltoIMemoryInterface::isReadyForMD() const {
-  return !_referencing || _cycle >= FIRST_WORD_MD;
-}
-
 void AltoIMemoryInterface::loadMAR(unsigned short address, Task task, bool extended, bool refresh) {
   _mar         = address;
   _task        = task;
@@ -44,9 +28,9 @@ void AltoIMemoryInterface::loadMAR(unsigned short address, Task task, bool exten
   _cycle       = MAR_CYCLE;
 }
 
-void AltoIMemoryInterface::cycle() {
+MemoryOperation AltoIMemoryInterface::cycle() {
   if (!_referencing) {
-    return;
+    return MemoryOperation::LOAD_MAR;
   }
   _cycle++;
   if (_cycle == FIRST_WORD_FETCHED) {
@@ -56,6 +40,14 @@ void AltoIMemoryInterface::cycle() {
   } else if (_cycle == REFERENCE_ENDED) {
     _referencing = false;
   }
+  return ready();
+}
+
+MemoryOperation AltoIMemoryInterface::ready() const {
+  if (_cycle >= NEXT_REFERENCE) {
+    return MemoryOperation::LOAD_MAR;
+  }
+  return _cycle >= FIRST_WORD_MD ? MemoryOperation::READ_MD : MemoryOperation::NONE;
 }
 
 unsigned short AltoIMemoryInterface::oddAddress() const {

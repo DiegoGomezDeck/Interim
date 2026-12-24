@@ -2,6 +2,7 @@
 
 #include "cpu/NovaInstruction.hpp"
 #include "cpu/UnemulatedFunctionRefusal.hpp"
+#include "memory/MemoryOperations.hpp"
 #include "microcode/Tasks.hpp"
 #include "words/Word16.hpp"
 
@@ -143,7 +144,7 @@ void Processor::cycle() {
   const int               executingAddress = _onDeckAddress;
   const Task              fetchingTask     = _currentTask;
   _stoppedSystemClockThisCycle = false;
-  _memoryInterface->cycle();
+  const MemoryOperation ready = _memoryInterface->cycle();
   if (holdsReset()) {
     return;
   }
@@ -154,7 +155,7 @@ void Processor::cycle() {
     return;
   }
   taskSpecificFunctions(executingTask)->executing();
-  if (isSuspended(instruction)) {
+  if (!MemoryOperations::allows(ready, instruction.memoryOperation())) {
     _stoppedSystemClockThisCycle = true;
     spendClockStopInMemoryWait(executingTask);
     return;
@@ -208,19 +209,6 @@ void Processor::halt(const std::string& reason) {
 
 TaskSpecificFunctions* Processor::taskSpecificFunctions(Task task) const {
   return _taskSpecificFunctions[(int) task];
-}
-
-bool Processor::isSuspended(const MicroInstruction& instruction) const {
-  if (instruction.startsReference()) {
-    return !_memoryInterface->isReadyForMAR();
-  }
-  if (instruction.readsMD()) {
-    return !_memoryInterface->isReadyForReadMD();
-  }
-  if (instruction.loadsMD()) {
-    return !_memoryInterface->isReadyForLoadMD();
-  }
-  return false;
 }
 
 void Processor::spendClockStopInMemoryWait(Task task) {

@@ -9,6 +9,7 @@
 #include "fakes/MicroWords.hpp"
 #include "memory/AltoIMainMemory.hpp"
 #include "memory/MemoryInterface.hpp"
+#include "memory/MemoryOperations.hpp"
 #include "microcode/Task.hpp"
 #include "system/AltoISystemType.hpp"
 
@@ -31,11 +32,9 @@ TEST_CASE("AltoISystemType makes the Alto I memory interface: MAR_ waits for cyc
   CHECK(memoryInterface->readMD() == zero);
   memoryInterface->loadMAR(0, Task::EMULATOR, false, false);
   for (int cycle = 2; cycle < ended; cycle++) {
-    memoryInterface->cycle();
-    CHECK_FALSE(memoryInterface->isReadyForMAR());
+    CHECK_FALSE(MemoryOperations::allows(memoryInterface->cycle(), MemoryOperation::LOAD_MAR));
   }
-  memoryInterface->cycle();
-  CHECK(memoryInterface->isReadyForMAR());
+  CHECK(MemoryOperations::allows(memoryInterface->cycle(), MemoryOperation::LOAD_MAR));
   delete memoryInterface;
 }
 

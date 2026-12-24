@@ -23,18 +23,6 @@ unsigned short AltoIIMemoryInterface::mar() const {
   return _mar;
 }
 
-bool AltoIIMemoryInterface::isReadyForMAR() const {
-  return !_referencing;
-}
-
-bool AltoIIMemoryInterface::isReadyForReadMD() const {
-  return !_referencing || _cycle >= FIRST_READ_MD;
-}
-
-bool AltoIIMemoryInterface::isReadyForLoadMD() const {
-  return !_referencing || _cycle >= FIRST_LOAD_MD;
-}
-
 void AltoIIMemoryInterface::loadMAR(unsigned short address, Task task, bool extended, bool refresh) {
   _mar             = address;
   _task            = task;
@@ -45,10 +33,10 @@ void AltoIIMemoryInterface::loadMAR(unsigned short address, Task task, bool exte
   _nextIsOtherWord = false;
 }
 
-void AltoIIMemoryInterface::cycle() {
+MemoryOperation AltoIIMemoryInterface::cycle() {
   _readMDThisMicroinstruction = false;
   if (!_referencing) {
-    return;
+    return MemoryOperation::LOAD_MAR;
   }
   _cycle++;
   if (_cycle == FIRST_WORD_FETCHED) {
@@ -60,6 +48,17 @@ void AltoIIMemoryInterface::cycle() {
   } else if (_cycle == REFERENCE_ENDED) {
     _referencing = false;
   }
+  return ready();
+}
+
+MemoryOperation AltoIIMemoryInterface::ready() const {
+  if (_cycle >= REFERENCE_ENDED) {
+    return MemoryOperation::LOAD_MAR;
+  }
+  if (_cycle >= FIRST_READ_MD) {
+    return MemoryOperation::READ_MD;
+  }
+  return _cycle >= FIRST_LOAD_MD ? MemoryOperation::LOAD_MD : MemoryOperation::NONE;
 }
 
 unsigned short AltoIIMemoryInterface::otherAddress() const {

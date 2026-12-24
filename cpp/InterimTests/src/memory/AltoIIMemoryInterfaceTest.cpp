@@ -3,6 +3,7 @@
 #include "fakes/IOAreaFake.hpp"
 #include "fakes/PARTWakeupSpy.hpp"
 #include "memory/AltoIIMemoryInterface.hpp"
+#include "memory/MemoryOperations.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
 #include "snapshot/SnapshotCopy.hpp"
@@ -125,14 +126,12 @@ TEST_CASE("AltoIIMemoryInterface is not ready for MAR_ until cycle 6 of the refe
   const int             ready   = 6;
   XMMainMemory          memory(&NO_DEVICES);
   AltoIIMemoryInterface memoryInterface(&memory);
-  CHECK(memoryInterface.isReadyForMAR());
+  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MAR));
   memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
   for (int cycle = 2; cycle < ready; cycle++) {
-    memoryInterface.cycle();
-    CHECK_FALSE(memoryInterface.isReadyForMAR());
+    CHECK_FALSE(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MAR));
   }
-  memoryInterface.cycle();
-  CHECK(memoryInterface.isReadyForMAR());
+  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MAR));
 }
 
 TEST_CASE("AltoIIMemoryInterface is not ready for _MD in cycles 1 to 4 of a reference: the processor suspends until cycle 5 (manual 2.3 rules b and g)") {
@@ -140,15 +139,12 @@ TEST_CASE("AltoIIMemoryInterface is not ready for _MD in cycles 1 to 4 of a refe
   const int             fetch   = 5;
   XMMainMemory          memory(&NO_DEVICES);
   AltoIIMemoryInterface memoryInterface(&memory);
-  CHECK(memoryInterface.isReadyForReadMD());
+  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::READ_MD));
   memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
-  CHECK_FALSE(memoryInterface.isReadyForReadMD());
   for (int cycle = 2; cycle < fetch; cycle++) {
-    memoryInterface.cycle();
-    CHECK_FALSE(memoryInterface.isReadyForReadMD());
+    CHECK_FALSE(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::READ_MD));
   }
-  memoryInterface.cycle();
-  CHECK(memoryInterface.isReadyForReadMD());
+  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::READ_MD));
 }
 
 TEST_CASE("AltoIIMemoryInterface is not ready for MD_ in cycles 1 and 2 of a reference: the processor suspends until cycle 3 (manual 2.3 rules b and f, Alto II)") {
@@ -156,15 +152,12 @@ TEST_CASE("AltoIIMemoryInterface is not ready for MD_ in cycles 1 and 2 of a ref
   const int             firstStore = 3;
   XMMainMemory          memory(&NO_DEVICES);
   AltoIIMemoryInterface memoryInterface(&memory);
-  CHECK(memoryInterface.isReadyForLoadMD());
+  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MD));
   memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
-  CHECK_FALSE(memoryInterface.isReadyForLoadMD());
   for (int cycle = 2; cycle < firstStore; cycle++) {
-    memoryInterface.cycle();
-    CHECK_FALSE(memoryInterface.isReadyForLoadMD());
+    CHECK_FALSE(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MD));
   }
-  memoryInterface.cycle();
-  CHECK(memoryInterface.isReadyForLoadMD());
+  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MD));
 }
 
 TEST_CASE("AltoIIMemoryInterface MD_ later than cycle 4 stores nothing (manual 2.3 rule f, Alto II), as ContrAlto ignores it in cycle 5 and after the reference") {
@@ -298,7 +291,6 @@ TEST_CASE("AltoIIMemoryInterface restored from a snapshot in the middle of a ref
   const int             dwtBank      = 0177740 + 011;
   const unsigned short  extendedBank = 1;
   const int             saving       = 4;
-  const int             fetch        = 5;
   XMMainMemory          memory(&NO_DEVICES);
   AltoIIMemoryInterface saved(&memory);
   AltoIIMemoryInterface restored(&memory);
@@ -310,14 +302,11 @@ TEST_CASE("AltoIIMemoryInterface restored from a snapshot in the middle of a ref
   memory.write(address, 0, Task::DWT, EXTENDED);
   SnapshotCopy::copy(saved, &restored);
   CHECK(restored.mar() == address);
-  CHECK(!restored.isReadyForMAR());
-  CHECK(!restored.isReadyForReadMD());
-  advance(restored, fetch - saving);
+  CHECK(restored.cycle() == MemoryOperation::READ_MD);
   CHECK(restored.readMD() == first);
   restored.cycle();
   CHECK(restored.readMD() == second);
-  restored.cycle();
-  CHECK(restored.isReadyForMAR());
+  CHECK(MemoryOperations::allows(restored.cycle(), MemoryOperation::LOAD_MAR));
 }
 
 TEST_CASE("AltoIIMemoryInterface restored from a snapshot between the two MD<- of a double word store writes the other word next") {

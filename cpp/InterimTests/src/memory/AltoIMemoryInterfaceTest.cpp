@@ -3,6 +3,7 @@
 #include "fakes/IOAreaFake.hpp"
 #include "memory/AltoIMainMemory.hpp"
 #include "memory/AltoIMemoryInterface.hpp"
+#include "memory/MemoryOperations.hpp"
 #include "microcode/Task.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 
@@ -95,15 +96,12 @@ TEST_CASE("AltoIMemoryInterface is not ready for MD_ in cycles 1 to 4 of a refer
   const int            store   = 5;
   AltoIMainMemory      memory(&NO_DEVICES);
   AltoIMemoryInterface memoryInterface(&memory);
-  CHECK(memoryInterface.isReadyForLoadMD());
+  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MD));
   memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
-  CHECK_FALSE(memoryInterface.isReadyForLoadMD());
   for (int cycle = 2; cycle < store; cycle++) {
-    memoryInterface.cycle();
-    CHECK_FALSE(memoryInterface.isReadyForLoadMD());
+    CHECK_FALSE(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MD));
   }
-  memoryInterface.cycle();
-  CHECK(memoryInterface.isReadyForLoadMD());
+  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MD));
 }
 
 TEST_CASE("AltoIMemoryInterface is not ready for _MD in cycles 1 to 4 of a reference: the processor suspends until cycle 5 (manual 2.3 rule g and the Alto I simple fetch example)") {
@@ -111,15 +109,12 @@ TEST_CASE("AltoIMemoryInterface is not ready for _MD in cycles 1 to 4 of a refer
   const int            fetch   = 5;
   AltoIMainMemory      memory(&NO_DEVICES);
   AltoIMemoryInterface memoryInterface(&memory);
-  CHECK(memoryInterface.isReadyForReadMD());
+  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::READ_MD));
   memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
-  CHECK_FALSE(memoryInterface.isReadyForReadMD());
   for (int cycle = 2; cycle < fetch; cycle++) {
-    memoryInterface.cycle();
-    CHECK_FALSE(memoryInterface.isReadyForReadMD());
+    CHECK_FALSE(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::READ_MD));
   }
-  memoryInterface.cycle();
-  CHECK(memoryInterface.isReadyForReadMD());
+  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::READ_MD));
 }
 
 TEST_CASE("AltoIMemoryInterface is not ready for MAR_ until cycle 6 of the reference before, as manual 2.3 rule b gives memory cycles of 5 microcycles and the Alto I \"simple store, followed immediately by another memory cycle\" runs MAR_ in cycle 6; ContrAlto 2 waits for cycle 7 (MemoryBus.ClockAltoI)") {
@@ -127,14 +122,12 @@ TEST_CASE("AltoIMemoryInterface is not ready for MAR_ until cycle 6 of the refer
   const int            ready   = 6;
   AltoIMainMemory      memory(&NO_DEVICES);
   AltoIMemoryInterface memoryInterface(&memory);
-  CHECK(memoryInterface.isReadyForMAR());
+  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MAR));
   memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
   for (int cycle = 2; cycle < ready; cycle++) {
-    memoryInterface.cycle();
-    CHECK_FALSE(memoryInterface.isReadyForMAR());
+    CHECK_FALSE(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MAR));
   }
-  memoryInterface.cycle();
-  CHECK(memoryInterface.isReadyForMAR());
+  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MAR));
   CHECK(memoryInterface.mar() == address);
 }
 
