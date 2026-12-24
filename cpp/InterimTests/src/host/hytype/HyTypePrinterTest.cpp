@@ -1,0 +1,192 @@
+#include "doctest.h"
+
+#include "fakes/InkedSheets.hpp"
+#include "hytype/HyTypePrinter.hpp"
+#include "snapshot/Snapshot.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+
+#include <memory>
+
+
+static const int PAPER_STROBE    = 0100000;
+static const int RESTORE         = 0040000;
+static const int RIBBON_UP       = 0020000;
+static const int DAISY_STROBE    = 0010000;
+static const int CARRIAGE_STROBE = 0004000;
+static const int NEGATIVE        = 0002000;
+
+static const int INCH_OF_CARRIAGE = 60;
+static const int INCH_OF_PAPER    = 48;
+static const int SHEET            = 11 * INCH_OF_PAPER;
+static const int DOTS_PER_INCH    = 350;
+static const int CELL_WIDTH       = 35;
+static const int CELL_HEIGHT      = 58;
+static const int FIRST_CELL       = 431;
+
+static void latch(HyTypePrinter* printer, int word) {
+  printer->outputLatched(0, (unsigned short) word);
+}
+
+static void toggle(HyTypePrinter* printer, int argument, int strobe) {
+  latch(printer, argument);
+  latch(printer, argument | strobe);
+  latch(printer, argument);
+}
+
+static void moveCarriage(HyTypePrinter* printer, int displacement) {
+  toggle(printer, displacement < 0 ? NEGATIVE - displacement : displacement, CARRIAGE_STROBE);
+}
+
+static void feedPaper(HyTypePrinter* printer, int displacement) {
+  toggle(printer, displacement < 0 ? NEGATIVE - displacement : displacement, PAPER_STROBE);
+}
+
+static void print(HyTypePrinter* printer, int character) {
+  toggle(printer, RIBBON_UP | character, DAISY_STROBE);
+}
+
+static bool isOnlyInkOf(const InkedSheets& sheets, int sheet, int top, int left) {
+  return sheets.ink(sheet) > 0 && sheets.inkIn(sheet, top, left, CELL_HEIGHT, CELL_WIDTH) == sheets.ink(sheet);
+}
+
+static int inkOf(int character, int strikes) {
+  InkedSheets   sheets;
+  HyTypePrinter printer;
+  printer.connect(&sheets);
+  moveCarriage(&printer, 3 * INCH_OF_CARRIAGE);
+  for (int strike = 0; strike < strikes; strike++) {
+    print(&printer, character);
+  }
+  feedPaper(&printer, SHEET);
+  return sheets.ink(0);
+}
+
+TEST_CASE("HyTypePrinter is always ready, with no check, and leaves the lines of the mouse, the keyset and the memory switch alone (manual 5.4.1)") {
+  HyTypePrinter printer;
+  CHECK(printer.inputLines() == 0061777);
+}
+
+TEST_CASE("HyTypePrinter prints a character where the carriage and the paper are, and the sheet comes out once 11 inches of paper have gone by: the carriage's first inch is off the sheet and its first line an inch down") {
+  InkedSheets   sheets;
+  HyTypePrinter printer;
+  printer.connect(&sheets);
+  moveCarriage(&printer, 3 * INCH_OF_CARRIAGE);
+  print(&printer, 'H');
+  feedPaper(&printer, SHEET - INCH_OF_PAPER - 1);
+  CHECK(sheets.count() == 0);
+  feedPaper(&printer, 1);
+  REQUIRE(sheets.count() == 1);
+  CHECK(sheets.bitsPerInch(0) == DOTS_PER_INCH);
+  CHECK(isOnlyInkOf(sheets, 0, FIRST_CELL, 2 * DOTS_PER_INCH));
+}
+
+TEST_CASE("HyTypePrinter moves the carriage by 1/60 inch and the paper by 1/48 inch, forward or, with UTILOUT[5], back") {
+  InkedSheets   sheets;
+  HyTypePrinter printer;
+  printer.connect(&sheets);
+  moveCarriage(&printer, 4 * INCH_OF_CARRIAGE);
+  moveCarriage(&printer, -INCH_OF_CARRIAGE);
+  feedPaper(&printer, 3 * INCH_OF_PAPER);
+  feedPaper(&printer, -INCH_OF_PAPER);
+  print(&printer, 'H');
+  feedPaper(&printer, SHEET);
+  REQUIRE(sheets.count() == 1);
+  CHECK(isOnlyInkOf(sheets, 0, FIRST_CELL + 2 * DOTS_PER_INCH, 2 * DOTS_PER_INCH));
+}
+
+TEST_CASE("HyTypePrinter goes back to its left margin when it is restored") {
+  InkedSheets   sheets;
+  HyTypePrinter printer;
+  printer.connect(&sheets);
+  moveCarriage(&printer, 5 * INCH_OF_CARRIAGE);
+  toggle(&printer, 0, RESTORE);
+  moveCarriage(&printer, 2 * INCH_OF_CARRIAGE);
+  print(&printer, 'H');
+  feedPaper(&printer, SHEET);
+  CHECK(isOnlyInkOf(sheets, 0, FIRST_CELL, DOTS_PER_INCH));
+}
+
+TEST_CASE("HyTypePrinter strikes each time the strobe goes from 0 to 1, not for each word stored with it at 1") {
+  InkedSheets   sheets;
+  HyTypePrinter printer;
+  printer.connect(&sheets);
+  latch(&printer, CARRIAGE_STROBE | 2 * INCH_OF_CARRIAGE);
+  latch(&printer, CARRIAGE_STROBE | 2 * INCH_OF_CARRIAGE);
+  print(&printer, 'H');
+  feedPaper(&printer, SHEET);
+  CHECK(isOnlyInkOf(sheets, 0, FIRST_CELL, DOTS_PER_INCH));
+}
+
+TEST_CASE("HyTypePrinter prints every code below 40B as a lower case w") {
+  CHECK(inkOf(037, 1) == inkOf('w', 1));
+  CHECK(inkOf(040, 1) == 0);
+}
+
+TEST_CASE("HyTypePrinter prints bolder a character struck several times in one place, as Gypsy does with bold") {
+  const int bold = inkOf('H', 8);
+  CHECK(bold > inkOf('H', 1) * 5 / 4);
+  CHECK(bold < inkOf('H', 1) * 3);
+}
+
+TEST_CASE("HyTypePrinter leaves no ink with the ribbon down") {
+  InkedSheets   sheets;
+  HyTypePrinter printer;
+  printer.connect(&sheets);
+  moveCarriage(&printer, 2 * INCH_OF_CARRIAGE);
+  toggle(&printer, 'H', DAISY_STROBE);
+  feedPaper(&printer, SHEET);
+  REQUIRE(sheets.count() == 1);
+  CHECK(sheets.ink(0) == 0);
+}
+
+TEST_CASE("HyTypePrinter prints nothing off the sides of the sheet") {
+  InkedSheets   sheets;
+  HyTypePrinter printer;
+  printer.connect(&sheets);
+  print(&printer, 'H');
+  moveCarriage(&printer, 12 * INCH_OF_CARRIAGE);
+  print(&printer, 'H');
+  feedPaper(&printer, SHEET);
+  REQUIRE(sheets.count() == 1);
+  CHECK(sheets.ink(0) == 0);
+}
+
+TEST_CASE("HyTypePrinter prints on continuous paper: the next sheet is clean and starts where the last one ended") {
+  InkedSheets   sheets;
+  HyTypePrinter printer;
+  printer.connect(&sheets);
+  moveCarriage(&printer, 2 * INCH_OF_CARRIAGE);
+  print(&printer, 'H');
+  feedPaper(&printer, SHEET + INCH_OF_PAPER);
+  print(&printer, 'H');
+  feedPaper(&printer, SHEET);
+  REQUIRE(sheets.count() == 2);
+  CHECK(isOnlyInkOf(sheets, 0, FIRST_CELL, DOTS_PER_INCH));
+  CHECK(isOnlyInkOf(sheets, 1, FIRST_CELL + DOTS_PER_INCH, DOTS_PER_INCH));
+}
+
+TEST_CASE("HyTypePrinter restored from a snapshot goes on with the sheet, the carriage and the paper it was saved with") {
+  const std::unique_ptr<Snapshot> snapshot = std::make_unique<Snapshot>();
+  SnapshotWriter                  writer(snapshot.get());
+  InkedSheets                     saved;
+  InkedSheets                     restored;
+  HyTypePrinter                   first;
+  HyTypePrinter                   second;
+  first.connect(&saved);
+  second.connect(&restored);
+  moveCarriage(&first, 2 * INCH_OF_CARRIAGE);
+  print(&first, 'H');
+  feedPaper(&first, INCH_OF_PAPER);
+  latch(&first, CARRIAGE_STROBE | INCH_OF_CARRIAGE);
+  first.saveTo(&writer);
+  SnapshotReader reader(snapshot.get());
+  second.restoreFrom(&reader);
+  for (HyTypePrinter* printer : { &first, &second }) {
+    latch(printer, CARRIAGE_STROBE | INCH_OF_CARRIAGE);
+    print(printer, 'x');
+    feedPaper(printer, SHEET);
+  }
+  REQUIRE(restored.count() == 1);
+  CHECK(restored.rows(0) == saved.rows(0));
+}

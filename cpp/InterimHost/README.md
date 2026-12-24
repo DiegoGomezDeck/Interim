@@ -109,6 +109,14 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `Loudspeaker` is a device to plug into the utility port, a `UtilityPortDevice` of the core: it turns UTILOUT[9], the bit
   Pinball toggles for each tone, into samples of the sink the DAC writes, one each time the bit changes. The Alto had no
   loudspeaker of its own; the circuit people built is not documented, so its level (120000B, a quarter of the output's) is a choice.
+- Daisy-wheel printer (`hytype/`): `HyTypePrinter` is the Diablo HyType of the Hardware Manual (5.4.1), a `UtilityPortDevice`: each strobe of UTILOUT moves
+  its carriage by 1/60 inch, feeds its paper by 1/48 inch, prints a character or restores it. `HyTypePaper` is its continuous
+  paper: it draws on a `PrintedPage` at 350 dots an inch, gives a sheet to a `PageSink` each time 11 inches have gone by, and a
+  character struck again in the same place spreads by a dot, so what Gypsy strikes eight times comes out bold. `DaisyWheel` has
+  the characters, 10 to the inch, from Courier 10 Pitch, "(c) Copyright 1989-1992, Bitstream Inc., Cambridge, MA.".
+  The manual does not say where the paper sits or how long an operation takes. The choices: the carriage's left margin is an inch to
+  the left of the sheet, which centres Gypsy's text; the first line is an inch below its top; and the printer is always ready, so it prints as fast as
+  the program asks, faster than the real one.
 - Activity (`activity/`): `AltoHardwareActivity`, `DiabloLights`, `TaskTitle` (the name and the manual's title of each task), `TaskGroup` (emulator, disk, display...), `HeadsPlace` (where the heads of a drive are, as text), `ActivityJSON` (one frame
   for the web panel) and `ActivityText` (the same frame as `InfoLine`s for the iOS info: running or halted, the cycles
   of each task, four a line, the emulator's MPC and the Nova PC, each drive's lit lights and heads, the DAC's samples).
