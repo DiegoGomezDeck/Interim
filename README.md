@@ -132,6 +132,8 @@ the keyset work. Help in the Lobby shows it, and so does the last part of the pa
   HyType daisy-wheel printer plugged into its Alto: Printer and then Start, and the sheet shows in the card of the Alto.
 - Fonts: in the run `fred` you draw a letter with curves in FRED, PrePress turns it into dots and Bravo writes with it. Its help goes step by step, and
   `./fetch-resources.sh` builds its pack from the programs in the archive of the Computer History Museum.
+- Drawings: `jam` is JaM, the language that PostScript comes from: you type a line and it draws. `griffin` makes illustrations of lines, curves and filled areas, and
+  has eight of PARC to open. `./fetch-resources.sh` builds the pack of each from its files in the second archive of the Computer History Museum.
 - Bravo and Draw have each one a run too, `bravo` and `draw`, with a help to learn them.
 - More programs with a run each: `markup` paints, with what was almost certainly the first pop-up menu; `sil` draws circuits and `icarus` chips, and their
   help makes an adder and a transistor step by step; `neptune` copies and deletes files.

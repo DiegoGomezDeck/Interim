@@ -175,9 +175,9 @@ static const std::map<std::string, std::set<std::string>> RUNS_ABOUT = {
   {"smalltalk", {"animation.json", "animbkup.json", "diablo44-blank.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
   {"games", {"astro-roids.json", "breakout.json", "clark-games.json", "cutie.json", "galaxian.json", "games.json", "gamesb.json", "invaders.json", "iran-wars.json", "life.json", "mastermind.json", "maze.json", "missile-command.json", "mugshot.json", "netboot-games.json", "othello.json", "pac-man-6.json", "pac-man.json", "pinball.json", "polish-pong.json", "pool.json", "reversi.json", "rubic.json", "star-wars.json", "trek-79.json", "turkey.json"}},
   {"demos", {"alto-clock.json", "dali-clock.json", "dancing-cube.json", "globe.json", "kaleidoscope.json", "kinetic.json", "petal.json", "polygons.json"}},
-  {"office", {"bravo.json", "bravox.json", "bravox-bfs.json", "bravox54.json", "calculator.json", "draw.json", "fred.json", "gsl.json", "gypsy.json", "icarus.json", "markup.json", "nonprog.json", "nonprog-bfs.json", "proofreader.json", "sil.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json"}},
+  {"office", {"bravo.json", "bravox.json", "bravox-bfs.json", "bravox54.json", "calculator.json", "draw.json", "fred.json", "griffin.json", "gsl.json", "gypsy.json", "icarus.json", "markup.json", "nonprog.json", "nonprog-bfs.json", "proofreader.json", "sil.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json"}},
   {"network", {"cable-diag.json", "gateway.json", "ifs.json", "ivy.json", "onedisklily.json"}},
-  {"programming", {"animation.json", "animbkup.json", "bcpl.json", "bcplprog.json", "boggsifsscavdisk.json", "diablo44-blank.json", "johnsson-3kramtest.json", "josh.json", "mesa5.json", "mesa6.json", "mesaprog.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
+  {"programming", {"animation.json", "animbkup.json", "bcpl.json", "bcplprog.json", "boggsifsscavdisk.json", "diablo44-blank.json", "jam.json", "johnsson-3kramtest.json", "josh.json", "mesa5.json", "mesa6.json", "mesaprog.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
   {"tests", {"crttest.json", "diag.json", "diags.json", "dmt.json", "keytest.json", "madtest.json", "orbittest.json", "tdisk4.json", "tdisk8.json"}},
   {"system", {"alto-boots.json", "experimental.json", "ifs-trident.json", "neptune.json", "os12.5.empty.json", "os20.16.empty.json", "stancsl.json", "trident-blank.json"}}
 };
@@ -263,7 +263,9 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"bravo.json", {"Bravo/e"}},
   {"draw.json", {"DRAW"}},
   {"fred.json", {"Fred", "PrePress ReadSF LETTER.SF", "PrePress Convert 36/P 720/D 0/R", "PrePress Show", "PrePress MakeAL ACTemp/S LETTER36.AL/O", "Bravo/i"}},
+  {"griffin.json", {"Griffin"}},
   {"gypsy.json", {"12/18 1200", "gypsy"}},
+  {"jam.json", {"JaM", "300 300 .translate 120 (0 0 .moveto 250 0 .drawto 3 .rotate) .cvx .rept -300 -300 .translate", ".erase", "(util.jam) .run", "(tree.jam) .run", "20 230 .translate 2 2 .scale 6 tree", ".quit"}},
   {"crttest.json", {"CRTTEST"}},
   {"dmt.json", {"BootFrom DMT.BOOT"}},
   {"icarus.json", {"icarus2"}},

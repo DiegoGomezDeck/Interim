@@ -1,0 +1,41 @@
+<details data-include="disks"></details>
+<p>In JaM you write first the numbers and then what to do with them, and everything waits its turn on a stack. If you know PostScript, you can already read it: only the dot before each command is new.</p>
+<ol>
+  <li>
+    <h3>Start JaM</h3>
+    <p><code class="type">JaM</code></p>
+    <p class="see"><samp>JaM of 10-Feb-81</samp>, and half a minute after you typed, a <samp>*</samp>. Do not type before it: some letters would get lost.</p>
+  </li>
+  <li>
+    <h3>Draw 120 rays</h3>
+    <p><code class="type">300 300 .translate 120 (0 0 .moveto 250 0 .drawto 3 .rotate) .cvx .rept -300 -300 .translate</code></p>
+    <p>It moves the origin to the point 300 300. What is in parentheses draws a line of 250 dots and turns the paper 3 degrees, <code>.cvx</code> makes a program of it and <code>.rept</code> repeats it 120 times. The last part puts the origin back.</p>
+    <p class="see">The rays, one after another, for a little over a minute, and then a new <samp>*</samp>.</p>
+  </li>
+  <li>
+    <h3>Clean the drawing</h3>
+    <p><code class="type">.erase</code></p>
+  </li>
+  <li>
+    <h3>Load the tools of JaM</h3>
+    <p><code class="type">(util.jam) .run</code></p>
+    <p class="see">A <samp>*</samp> for each line it reads, for about a minute. Wait until they stop.</p>
+  </li>
+  <li>
+    <h3>Load a program of PARC</h3>
+    <p><code class="type">(tree.jam) .run</code></p>
+    <p class="see">About half a line of <samp>*</samp>, in less than half a minute.</p>
+  </li>
+  <li>
+    <h3>Draw the tree</h3>
+    <p><code class="type">20 230 .translate 2 2 .scale 6 tree</code></p>
+    <p class="see">The word TREE, where each E is the T of a smaller TREE, turned on its side. It takes about two and a half minutes.</p>
+  </li>
+  <li>
+    <h3>Leave JaM</h3>
+    <p><code class="type">.quit</code></p>
+    <p class="see">The Executive again.</p>
+  </li>
+</ol>
+<details data-include="executive"></details>
+<details data-include="history-jam"></details>

@@ -43,7 +43,9 @@ const std::map<std::string, std::vector<std::string>>         RunFileChecks::TYP
   { "polygons.json", { "polygons" } },
   { "draw.json", { "DRAW" } },
   { "fred.json", { "Fred", "PrePress ReadSF LETTER.SF", "PrePress Convert 36/P 720/D 0/R", "PrePress Show", "PrePress MakeAL ACTemp/S LETTER36.AL/O", "Bravo/i" } },
+  { "griffin.json", { "Griffin" } },
   { "gypsy.json", { "12/18 1200", "gypsy" } },
+  { "jam.json", { "JaM", "300 300 .translate 120 (0 0 .moveto 250 0 .drawto 3 .rotate) .cvx .rept -300 -300 .translate", ".erase", "(util.jam) .run", "(tree.jam) .run", "20 230 .translate 2 2 .scale 6 tree", ".quit" } },
   { "crttest.json", { "CRTTEST" } },
   { "dmt.json", { "BootFrom DMT.BOOT" } },
   { "icarus.json", { "icarus2" } },
@@ -201,9 +203,9 @@ void RunFileChecks::testCommittedFilesSayWhatTheyAreAndWhatToDo(Report& report) 
   }
   std::sort(threeK.begin(), threeK.end());
   std::vector<std::string> wanted = commanded;
-  wanted.push_back("gateway.json");
+  wanted.insert(wanted.end(), { "gateway.json", "griffin.json", "jam.json" });
   std::sort(wanted.begin(), wanted.end());
-  report.check("runs: the 3K control RAM is for the Smalltalk-80 runs and the Mesa Alto Gateway, whose GateParameterAlto stops on the 1K RAM", threeK == wanted, strings(threeK).stringify());
+  report.check("runs: the 3K control RAM is for the Smalltalk-80 runs, the Mesa Alto Gateway, whose GateParameterAlto stops on the 1K RAM, and Griffin and JaM, written in Mesa 6, whose screen stays blank on it", threeK == wanted, strings(threeK).stringify());
   const auto helpOf = [&runs](const std::string& file) {
     for (const CommittedFiles::File& run : runs) {
       if (run.file == file) {
