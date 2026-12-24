@@ -19,7 +19,8 @@ MicroInstruction::MicroInstruction(unsigned int word) :
   _f2((SpecialFunction2) F2.extractFrom(word)),
   _loadT(LOAD_T.isSetIn(word)),
   _loadL(LOAD_L.isSetIn(word)),
-  _next(NEXT.extractFrom(word))
+  _next(NEXT.extractFrom(word)),
+  _memoryOperation(memoryOperationOf(_f1, _f2, _bs))
 {
 }
 
@@ -67,8 +68,12 @@ bool MicroInstruction::hasTaskSpecificF2() const {
   return (int) _f2 >= (int) FIRST_TASK_SPECIFIC_F2;
 }
 
+bool MicroInstruction::decodesConstant(SpecialFunction1 f1, SpecialFunction2 f2) {
+  return f1 == SpecialFunction1::CONSTANT || f2 == SpecialFunction2::CONSTANT;
+}
+
 bool MicroInstruction::readsConstant() const {
-  return _f1 == SpecialFunction1::CONSTANT || _f2 == SpecialFunction2::CONSTANT;
+  return decodesConstant(_f1, _f2);
 }
 
 bool MicroInstruction::hasTaskSpecificBS() const {
@@ -101,6 +106,20 @@ bool MicroInstruction::startsExtendedReference() const {
 
 bool MicroInstruction::startsRefresh() const {
   return startsReference() && _rsel == R37;
+}
+
+MemoryOperation MicroInstruction::memoryOperationOf(SpecialFunction1 f1, SpecialFunction2 f2, BusSource bs) {
+  if (f1 == SpecialFunction1::LOAD_MAR) {
+    return MemoryOperation::LOAD_MAR;
+  }
+  if (bs == BusSource::READ_MD && !decodesConstant(f1, f2)) {
+    return MemoryOperation::READ_MD;
+  }
+  return f2 == SpecialFunction2::LOAD_MD ? MemoryOperation::LOAD_MD : MemoryOperation::NONE;
+}
+
+MemoryOperation MicroInstruction::memoryOperation() const {
+  return _memoryOperation;
 }
 
 bool MicroInstruction::switchesTask() const {

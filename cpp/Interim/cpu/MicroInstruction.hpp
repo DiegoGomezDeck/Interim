@@ -6,6 +6,7 @@
 #include "cpu/MicroInstructionField.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
+#include "memory/MemoryOperation.hpp"
 
 
 class MicroInstruction {
@@ -40,6 +41,11 @@ private:
   const bool             _loadT;
   const bool             _loadL;
   const int              _next;
+  const MemoryOperation  _memoryOperation;
+
+  static bool decodesConstant(SpecialFunction1 f1, SpecialFunction2 f2);
+
+  static MemoryOperation memoryOperationOf(SpecialFunction1 f1, SpecialFunction2 f2, BusSource bs);
 
 public:
   explicit MicroInstruction(unsigned int word);
@@ -83,6 +89,8 @@ public:
   bool startsExtendedReference() const;
 
   bool startsRefresh() const;
+
+  MemoryOperation memoryOperation() const;
 
   bool switchesTask() const;
 

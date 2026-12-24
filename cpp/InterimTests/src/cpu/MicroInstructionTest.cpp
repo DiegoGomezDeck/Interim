@@ -169,3 +169,27 @@ TEST_CASE("MicroInstruction reads MD for BS ReadMD, unless F1 or F2 is CONSTANT:
   CHECK_FALSE(MicroInstruction(readMDConstantF2).readsMD());
   CHECK_FALSE(MicroInstruction(loadR).readsMD());
 }
+
+TEST_CASE("MicroInstruction needs the memory for MAR_, _MD and MD_, and for the last of them to get ready when it does two: MAR_ before _MD, _MD before MD_ (manual 2.3 rules b, f and g)") {
+  const unsigned int none       = MicroWords::bs(BusSource::READ_R);
+  const unsigned int loadMD     = MicroWords::bs(BusSource::READ_R) | MicroWords::f2(SpecialFunction2::LOAD_MD);
+  const unsigned int readMD     = MicroWords::bs(BusSource::READ_MD);
+  const unsigned int readLoadMD = MicroWords::bs(BusSource::READ_MD) | MicroWords::f2(SpecialFunction2::LOAD_MD);
+  const unsigned int loadMAR    = MicroWords::bs(BusSource::READ_R) | MicroWords::f1(SpecialFunction1::LOAD_MAR);
+  const unsigned int loadXMAR   = loadMAR | MicroWords::f2(SpecialFunction2::LOAD_MD);
+  const unsigned int readMDMAR  = MicroWords::bs(BusSource::READ_MD) | MicroWords::f1(SpecialFunction1::LOAD_MAR);
+  CHECK(MicroInstruction(none).memoryOperation() == MemoryOperation::NONE);
+  CHECK(MicroInstruction(loadMD).memoryOperation() == MemoryOperation::LOAD_MD);
+  CHECK(MicroInstruction(readMD).memoryOperation() == MemoryOperation::READ_MD);
+  CHECK(MicroInstruction(readLoadMD).memoryOperation() == MemoryOperation::READ_MD);
+  CHECK(MicroInstruction(loadMAR).memoryOperation() == MemoryOperation::LOAD_MAR);
+  CHECK(MicroInstruction(loadXMAR).memoryOperation() == MemoryOperation::LOAD_MAR);
+  CHECK(MicroInstruction(readMDMAR).memoryOperation() == MemoryOperation::LOAD_MAR);
+}
+
+TEST_CASE("MicroInstruction needs no memory for BS ReadMD when F1 or F2 is CONSTANT: then the bus source is not decoded (manual 2.1)") {
+  const unsigned int constantF1 = MicroWords::bs(BusSource::READ_MD) | MicroWords::f1(SpecialFunction1::CONSTANT);
+  const unsigned int constantF2 = MicroWords::bs(BusSource::READ_MD) | MicroWords::f2(SpecialFunction2::CONSTANT);
+  CHECK(MicroInstruction(constantF1).memoryOperation() == MemoryOperation::NONE);
+  CHECK(MicroInstruction(constantF2).memoryOperation() == MemoryOperation::NONE);
+}
