@@ -75,6 +75,16 @@ installSandboxedScript() {
    while read -r pack sha256 repair; do
       echo "${pack} $(fakeRepairedPack "${pack}" ${repair} | shasum -a 256 | cut -d ' ' -f 1) ${repair}"
    done < "${ROOT}/tools/pack-repairs" > "${SANDBOX}/tools/pack-repairs"
+   mkdir -p "${SANDBOX}/tools/gypsy-pack"
+   while read -r url name sha256; do
+      echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
+   done < "${ROOT}/tools/gypsy-pack/files" > "${SANDBOX}/tools/gypsy-pack/files"
+   echo "gypsy.dsk $(fakeGypsyPack | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/gypsy-pack/pack"
+   cat > "${SANDBOX}/tools/prepare-pack-for-1975-os" <<'SCRIPT'
+#!/bin/bash
+echo "prepared for the OS of 1975" >> "$1"
+SCRIPT
+   chmod +x "${SANDBOX}/tools/prepare-pack-for-1975-os"
    cat > "${SANDBOX}/tools/repair-pack-sector" <<'SCRIPT'
 #!/bin/bash
 echo "$(cat "$1") with $(cat "$4") at sector $3: ${*:5}" > "$2"
@@ -87,6 +97,16 @@ echo "drive 0 of $(cat "$1")" > "$2"
 echo "drive 1 of $(cat "$1")" > "$3"
 SCRIPT
    chmod +x "${SANDBOX}/tools/split-two-drive-copydisk"
+}
+
+fakeGypsyPack() {
+   local url name sha256
+   echo "the pack of the Music System"
+   printf 'converted\n%.0s' 1 2 3 4 5
+   while read -r url name sha256; do
+      echo "${name} from document at ${url}"
+   done < "${ROOT}/tools/gypsy-pack/files"
+   echo "prepared for the OS of 1975"
 }
 
 fakeRepairedPack() {
@@ -249,6 +269,10 @@ runCopy14SectorCopydisks() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; convert_copydisks; copy_14_sector_copydisks' runCopy14SectorCopydisks "${SANDBOX}/tools/fetch-resources.sh"
 }
 
+runBuildGypsyPack() {
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_gypsy_pack' runBuildGypsyPack "${SANDBOX}/tools/fetch-resources.sh"
+}
+
 runRepairPacks() {
    bash -c 'source "$1"; repair_packs' runRepairPacks "${SANDBOX}/tools/fetch-resources.sh"
 }
@@ -360,6 +384,7 @@ runMainWithoutMirrors() {
       convert_copydisks() { :; }
       assemble_boot_file_packs() { :; }
       copy_14_sector_copydisks() { :; }
+      build_gypsy_pack() { :; }
       repair_packs() { :; }
       main "$@"
    ' runMainWithoutMirrors "${SANDBOX}/tools/fetch-resources.sh" "$@"
@@ -741,6 +766,30 @@ OUTPUT="$(runCopy14SectorCopydisks 2>&1)" || STATUS=$?
 assertFails "${STATUS}" "copy_14_sector_copydisks fails when a pack does not have its pinned sha256"
 assertContains "${OUTPUT}" "fetch-resources: st80-dec80.dsk44 does not convert to the pinned sha256 $(head -1 "${SANDBOX}/tools/chm-14-sector-copydisks" | cut -d ' ' -f 2)" "copy_14_sector_copydisks names the pack that does not have its pinned sha256"
 installFakeCopydisks
+
+assertEachRow "gypsy-pack/files" "https://xeroxparcarchive\.computerhistory\.org/[^ ]+ [^ /]+\. ${SHA256}" \
+   "tools/gypsy-pack/files pins each file of Gypsy in the second PARC archive to a sha256, with its name in the pack"
+assertNoRepeated "gypsy-pack/files" 2 "tools/gypsy-pack/files names nothing twice"
+assertEachRow "gypsy-pack/pack" "gypsy\.dsk ${SHA256}" "tools/gypsy-pack/pack pins the pack of Gypsy to a sha256"
+
+MUSIC_PACK="${SANDBOX}/resources/.cache/Contralto2/Contralto/Disks/music.dsk"
+mkdir -p "$(dirname "${MUSIC_PACK}")"
+echo "the pack of the Music System" > "${MUSIC_PACK}"
+rm -f "${SANDBOX}/par-calls" "${RECORDED_DOWNLOADS}"
+STATUS=0
+runBuildGypsyPack > /dev/null 2>&1 || STATUS=$?
+PACK="${CACHE}/converted-disks/gypsy.dsk"
+assertEquals "0" "${STATUS}" "build_gypsy_pack builds the pack of Gypsy to its pinned sha256"
+assertEquals "$(fakeGypsyPack)" "$(cat "${PACK}" 2>&1)" "build_gypsy_pack takes the pack of the Music System, which has the OS of 1975, adds the files of Gypsy and prepares it for that OS"
+assertEquals "chrisrock.sv2. emusic.sv2. fbrand3.sv2. feasting.sv2. ftest.sv2." "$(grep -F -- "-1 ${PACK} -r " "${SANDBOX}/par-calls" 2>&1 | cut -d ' ' -f 4 | tr '\n' ' ' | sed 's/ $//')" "build_gypsy_pack removes Smalltalk-72 snapshots of the Music System to make room for Gypsy"
+assertEquals "the pack of the Music System" "$(cat "${MUSIC_PACK}")" "build_gypsy_pack leaves the pack of the Music System as it is"
+assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/gypsy-pack/files" | LC_ALL=C sort)" "$(downloadedUrls)" "build_gypsy_pack downloads the files of Gypsy from the archive of the Computer History Museum"
+
+echo "a different pack" > "${MUSIC_PACK}"
+STATUS=0
+OUTPUT="$(runBuildGypsyPack 2>&1)" || STATUS=$?
+assertFails "${STATUS}" "build_gypsy_pack fails when the pack does not have its pinned sha256"
+assertContains "${OUTPUT}" "fetch-resources: gypsy.dsk does not convert to the pinned sha256 $(cut -d ' ' -f 2 "${SANDBOX}/tools/gypsy-pack/pack")" "build_gypsy_pack names the pack that does not have its pinned sha256"
 
 echo "${XMST76_URL}" > "${DIFFERENT_URLS}"
 rm -f "${DOWNLOADS}/github/xmst76.dsk44"

@@ -59,6 +59,11 @@ Every source is pinned, by commit or by digest, so every run produces the same f
    - `tools/pack-repairs`: packs with a damaged sector, whose words come from another version of the same file. One per row:
      pack, sha256, sector, CHM file, its first word, how many words, and the static addresses (octal) that moved between the
      two versions. `stancsl.dsk` had garbage in page 14 of `Executive.Run`, so its Executive hung on any command.
+   - `tools/gypsy-pack/`: `gypsy.dsk`, with Gypsy (1975). No image of its pack is known, but its files are in the museum's
+     [second archive](https://xeroxparcarchive.computerhistory.org/ivy/fiala/bitblt/mott/.index.html). `files` has one per row:
+     URL, name in the pack and sha256; `pack` has the name of the pack and its sha256. They go into a copy of ContrAlto's `music.dsk`,
+     whose OS is that of April 15, 1975: Gypsy does not start on the later ones. `tools/prepare-pack-for-1975-os` then does what
+     `par` does not: that OS reads the free pages in `sys.stat`, and Gypsy wants the spare word of every file in `SysDir` to be 0.
 6. Places the disks (see below), downloading `tools/github-disks` (sha256) into `.cache/downloads/` first.
 7. Downloads `tools/bitsavers-documents` (sha1) into `.cache/downloads/` and copies them into `restricted/bitsavers/`.
 8. Verifies `MANIFEST.sha256`, or writes it with `--write-manifest`. If a file differs, it stops here and changes nothing.

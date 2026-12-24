@@ -55,6 +55,11 @@ readonly CHM_BOOT_FILE_PACKS="$ROOT/tools/chm-boot-file-packs"
 readonly CHM_14_SECTOR_COPYDISKS="$ROOT/tools/chm-14-sector-copydisks"
 readonly PACK_REPAIRS="$ROOT/tools/pack-repairs"
 readonly REPAIR_PACK_SECTOR="$ROOT/tools/repair-pack-sector"
+readonly GYPSY_FILES="$ROOT/tools/gypsy-pack/files"
+readonly GYPSY_PACK="$ROOT/tools/gypsy-pack/pack"
+readonly GYPSY_BASE_PACK="$CONTRALTO2/Contralto/Disks/music.dsk"
+readonly FILES_GYPSY_REPLACES="chrisrock.sv2. emusic.sv2. fbrand3.sv2. feasting.sv2. ftest.sv2."
+readonly PREPARE_PACK_FOR_1975_OS="$ROOT/tools/prepare-pack-for-1975-os"
 readonly DOWNLOADS="$CACHE/downloads"
 readonly DOWNLOAD_OPTIONS="-s -S --retry-delay 5"
 
@@ -342,6 +347,36 @@ free_orphan_pages() {
   done < "$CHM_ORPHAN_PAGES"
 }
 
+build_gypsy_pack() {
+  local name sha256 image
+  read -r name sha256 < "$GYPSY_PACK"
+  image="$CONVERTED_DISKS/$name"
+  cp "$GYPSY_BASE_PACK" "$image"
+  : > "$image.log"
+  remove_files "$image" $FILES_GYPSY_REPLACES
+  insert_gypsy_files "$image" || return 1
+  "$PREPARE_PACK_FOR_1975_OS" "$image"
+  verify_conversion "$name" "$image" "$sha256"
+}
+
+remove_files() {
+  local image="$1"
+  local file
+  shift
+  for file in "$@"; do
+    "$PAR" -1 "$image" -r "$file" -rw >> "$image.log"
+  done
+}
+
+insert_gypsy_files() {
+  local image="$1"
+  local url name sha256
+  while read -r url name sha256; do
+    download "$url" "$DOWNLOADS/gypsy/$name" 256 "$sha256" || return 1
+    "$PAR" -1 "$image" -i "$DOWNLOADS/gypsy/$name" "$name" -rw >> "$image.log"
+  done < "$GYPSY_FILES"
+}
+
 repair_packs() {
   local pack sha256 sector source words image
   rm -rf "$REPAIRED_PACKS"
@@ -543,6 +578,7 @@ main() {
   convert_copydisks
   assemble_boot_file_packs
   copy_14_sector_copydisks
+  build_gypsy_pack
   repair_packs
   place_disks
   place_bitsavers_documents
