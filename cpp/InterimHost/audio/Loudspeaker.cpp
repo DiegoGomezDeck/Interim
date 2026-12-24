@@ -19,3 +19,7 @@ void Loudspeaker::outputLatched(long long cycle, unsigned short word) {
     _audioSink->writeSample(cycle, isPushed ? PUSHED : AT_REST);
   }
 }
+
+unsigned short Loudspeaker::inputLines() const {
+  return UNDRIVEN;
+}

@@ -60,3 +60,8 @@ TEST_CASE("Loudspeaker is heard only through the sink it is connected to last, a
   CHECK(firstSink.cycles() == first);
   CHECK(secondSink.cycles() == second);
 }
+
+TEST_CASE("Loudspeaker only listens to the utility port: it drives none of its input lines") {
+  Loudspeaker loudspeaker;
+  CHECK(loudspeaker.inputLines() == 0177777);
+}

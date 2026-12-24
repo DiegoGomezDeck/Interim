@@ -60,3 +60,35 @@ TEST_CASE("The utility port passes the reads, and the writes of the rest of the 
   CHECK(port.read(UTILOUT_ADDRESS) == word);
   CHECK(device.words().empty());
 }
+
+TEST_CASE("The utility port reads at 177030B to 177033B the lines its device pulls to 0 together with those the mouse and the keyset pull, and nowhere else (manual 5.4.1)") {
+  const int            beforeUTILIN = 0177027;
+  const int            firstUTILIN  = 0177030;
+  const int            lastUTILIN   = 0177033;
+  const int            afterUTILIN  = 0177034;
+  const unsigned short mouseDown    = 0177773;
+  const unsigned short ready        = 0061777;
+  const unsigned short both         = 0061773;
+  IOAreaFake           devices;
+  CycleClockFake       clock;
+  UtilityPortDeviceSpy device;
+  UtilityPort          port(&devices);
+  port.plug(&device, &clock);
+  device.drive(ready);
+  for (int address = beforeUTILIN; address <= afterUTILIN; address++) {
+    devices.write(address, mouseDown);
+  }
+  CHECK(port.read(beforeUTILIN) == mouseDown);
+  CHECK(port.read(firstUTILIN) == both);
+  CHECK(port.read(lastUTILIN) == both);
+  CHECK(port.read(afterUTILIN) == mouseDown);
+}
+
+TEST_CASE("The utility port with nothing plugged into it leaves the lines of UTILIN to the mouse and the keyset") {
+  const int            firstUTILIN = 0177030;
+  const unsigned short mouseDown   = 0177773;
+  IOAreaFake           devices;
+  UtilityPort          port(&devices);
+  devices.write(firstUTILIN, mouseDown);
+  CHECK(port.read(firstUTILIN) == mouseDown);
+}

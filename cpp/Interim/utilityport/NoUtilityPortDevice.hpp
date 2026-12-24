@@ -8,6 +8,8 @@ class NoUtilityPortDevice : public UtilityPortDevice {
 public:
   void outputLatched(long long cycle, unsigned short word);
 
+  unsigned short inputLines() const;
+
 };
 
 

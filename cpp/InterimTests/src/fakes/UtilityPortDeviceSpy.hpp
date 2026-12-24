@@ -10,12 +10,18 @@ class UtilityPortDeviceSpy : public UtilityPortDevice {
 private:
   std::vector<long long>      _cycles;
   std::vector<unsigned short> _words;
+  unsigned short              _inputLines;
 
 public:
   UtilityPortDeviceSpy() :
     _cycles(),
-    _words()
+    _words(),
+    _inputLines(0177777)
   {
+  }
+
+  void drive(unsigned short inputLines) {
+    _inputLines = inputLines;
   }
 
   const std::vector<long long>& cycles() const {
@@ -29,6 +35,10 @@ public:
   void outputLatched(long long cycle, unsigned short word) override {
     _cycles.push_back(cycle);
     _words.push_back(word);
+  }
+
+  unsigned short inputLines() const override {
+    return _inputLines;
   }
 
 };

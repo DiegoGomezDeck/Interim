@@ -1,5 +1,8 @@
 #include "UtilityPort.hpp"
 
+#include "input/UTILIN.hpp"
+#include "words/Word16.hpp"
+
 
 UtilityPort::UtilityPort(IOArea* devices) :
   _devices(devices),
@@ -20,7 +23,8 @@ void UtilityPort::plug(UtilityPortDevice* device, const CycleClock* clock) {
 }
 
 unsigned short UtilityPort::read(int address) const {
-  return _devices->read(address);
+  const unsigned short word = _devices->read(address);
+  return UTILIN::isUTILIN(address) ? Word16::fromInt(word & _device->inputLines()) : word;
 }
 
 void UtilityPort::write(int address, unsigned short word) {
