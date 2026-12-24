@@ -35,6 +35,13 @@ public class AltoIMemoryInterface implements MemoryInterface {
       return MemoryMap.isIOAddress(_mar & 0xFFFF);
    }
 
+   private MemoryOperation ready() {
+      if (_cycle >= AltoIMemoryInterface.NEXT_REFERENCE) {
+         return MemoryOperation.LOAD_MAR;
+      }
+      return _cycle >= AltoIMemoryInterface.FIRST_WORD_MD ? MemoryOperation.READ_MD : MemoryOperation.NONE;
+   }
+
    private boolean isOddMAR() {
       return (_mar & 0xFFFF & (AltoIMemoryInterface.ODD_WORD & 0xFFFF)) != 0;
    }
@@ -44,10 +51,6 @@ public class AltoIMemoryInterface implements MemoryInterface {
          return _mainMemory.read(_mar & 0xFFFF, _task, _extended);
       }
       return isOddMAR() ? AltoIMemoryInterface.UNSTROBED_ODD_WORD : AltoIMemoryInterface.UNSTROBED;
-   }
-
-   private boolean isReadyForMD() {
-      return !_referencing || _cycle >= AltoIMemoryInterface.FIRST_WORD_MD;
    }
 
    public AltoIMemoryInterface(MainMemory mainMemory) {
@@ -67,21 +70,6 @@ public class AltoIMemoryInterface implements MemoryInterface {
    }
 
    @Override
-   public boolean isReadyForMAR() {
-      return !_referencing || _cycle >= AltoIMemoryInterface.NEXT_REFERENCE;
-   }
-
-   @Override
-   public boolean isReadyForReadMD() {
-      return isReadyForMD();
-   }
-
-   @Override
-   public boolean isReadyForLoadMD() {
-      return isReadyForMD();
-   }
-
-   @Override
    public void loadMAR(short address, Task task, boolean extended, boolean refresh) {
       _mar         = address;
       _task        = task;
@@ -91,9 +79,9 @@ public class AltoIMemoryInterface implements MemoryInterface {
    }
 
    @Override
-   public void cycle() {
+   public MemoryOperation cycle() {
       if (!_referencing) {
-         return;
+         return MemoryOperation.LOAD_MAR;
       }
       _cycle++;
       if (_cycle == AltoIMemoryInterface.FIRST_WORD_FETCHED) {
@@ -105,6 +93,7 @@ public class AltoIMemoryInterface implements MemoryInterface {
       else if (_cycle == AltoIMemoryInterface.REFERENCE_ENDED) {
          _referencing = false;
       }
+      return ready();
    }
 
    @Override

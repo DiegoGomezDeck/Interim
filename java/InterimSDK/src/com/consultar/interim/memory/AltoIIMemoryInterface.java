@@ -16,17 +16,17 @@ public class AltoIIMemoryInterface implements MemoryInterface {
    private static final int   FIRST_READ_MD      = 5;
    private static final int   REFERENCE_ENDED    = 6;
 
-   private final MainMemory _mainMemory;
-   private short            _mar;
-   private Task             _task;
-   private boolean          _extended;
-   private boolean          _refresh;
-   private boolean          _referencing;
-   private int              _cycle;
-   private short            _firstWord;
-   private short            _otherWord;
-   private boolean          _nextIsOtherWord;
-   private boolean          _readMDThisMicroinstruction;
+   private final MainMemory  _mainMemory;
+   private short             _mar;
+   private Task              _task;
+   private boolean           _extended;
+   private boolean           _refresh;
+   private int               _cycle;
+   private short             _firstWord;
+   private short             _otherWord;
+   private boolean           _nextIsOtherWord;
+   private boolean           _readMDThisMicroinstruction;
+   private MemoryOperation[] _ready = new MemoryOperation[7];
 
    private short otherAddress() {
       return Word16.fromInt(_mar & 0xFFFF ^ AltoIIMemoryInterface.OTHER_WORD & 0xFFFF);
@@ -51,18 +51,39 @@ public class AltoIIMemoryInterface implements MemoryInterface {
       return MemoryMap.isIOAddress(_mar & 0xFFFF);
    }
 
+   private boolean isReferencing() {
+      return _cycle < AltoIIMemoryInterface.REFERENCE_ENDED;
+   }
+
+   private static MemoryOperation readyIn(int cycle) {
+      if (cycle >= AltoIIMemoryInterface.REFERENCE_ENDED) {
+         return MemoryOperation.LOAD_MAR;
+      }
+      if (cycle >= AltoIIMemoryInterface.FIRST_READ_MD) {
+         return MemoryOperation.READ_MD;
+      }
+      return cycle >= AltoIIMemoryInterface.FIRST_LOAD_MD ? MemoryOperation.LOAD_MD : MemoryOperation.NONE;
+   }
+
+   private static int restoredCycle(int cycle) {
+      return cycle >= AltoIIMemoryInterface.MAR_CYCLE && cycle < AltoIIMemoryInterface.REFERENCE_ENDED ? cycle
+            : AltoIIMemoryInterface.REFERENCE_ENDED;
+   }
+
    public AltoIIMemoryInterface(MainMemory mainMemory) {
       _mainMemory                 = mainMemory;
       _mar                        = (short) 0;
       _task                       = Task.EMULATOR;
       _extended                   = false;
       _refresh                    = false;
-      _referencing                = false;
-      _cycle                      = 0;
+      _cycle                      = AltoIIMemoryInterface.REFERENCE_ENDED;
       _firstWord                  = (short) 0;
       _otherWord                  = (short) 0;
       _nextIsOtherWord            = false;
       _readMDThisMicroinstruction = false;
+      for (int cycle = 0; cycle <= AltoIIMemoryInterface.REFERENCE_ENDED; cycle++) {
+         _ready[cycle] = AltoIIMemoryInterface.readyIn(cycle);
+      }
    }
 
    @Override
@@ -71,38 +92,19 @@ public class AltoIIMemoryInterface implements MemoryInterface {
    }
 
    @Override
-   public boolean isReadyForMAR() {
-      return !_referencing;
-   }
-
-   @Override
-   public boolean isReadyForReadMD() {
-      return !_referencing || _cycle >= AltoIIMemoryInterface.FIRST_READ_MD;
-   }
-
-   @Override
-   public boolean isReadyForLoadMD() {
-      return !_referencing || _cycle >= AltoIIMemoryInterface.FIRST_LOAD_MD;
-   }
-
-   @Override
    public void loadMAR(short address, Task task, boolean extended, boolean refresh) {
       _mar             = address;
       _task            = task;
       _extended        = extended;
       _refresh         = refresh;
-      _referencing     = true;
       _cycle           = AltoIIMemoryInterface.MAR_CYCLE;
       _nextIsOtherWord = false;
    }
 
    @Override
-   public void cycle() {
+   public MemoryOperation cycle() {
       _readMDThisMicroinstruction = false;
-      if (!_referencing) {
-         return;
-      }
-      _cycle++;
+      _cycle                      = isReferencing() ? _cycle + 1 : AltoIIMemoryInterface.REFERENCE_ENDED;
       if (_cycle == AltoIIMemoryInterface.FIRST_WORD_FETCHED) {
          _mainMemory.reference(_mar & 0xFFFF, _task, _extended, _refresh);
          _firstWord = _mainMemory.read(_mar & 0xFFFF, _task, _extended);
@@ -111,9 +113,7 @@ public class AltoIIMemoryInterface implements MemoryInterface {
          _otherWord = _mainMemory.read(otherAddress() & 0xFFFF, _task, _extended);
          _mainMemory.clockWAKEPART();
       }
-      else if (_cycle == AltoIIMemoryInterface.REFERENCE_ENDED) {
-         _referencing = false;
-      }
+      return _ready[_cycle];
    }
 
    @Override
@@ -129,7 +129,7 @@ public class AltoIIMemoryInterface implements MemoryInterface {
       if (_readMDThisMicroinstruction) {
          toggleWordSelect();
       }
-      if (!_referencing || _cycle > AltoIIMemoryInterface.LAST_LOAD_MD) {
+      if (_cycle > AltoIIMemoryInterface.LAST_LOAD_MD) {
          return;
       }
       _mainMemory.write(selectedAddress() & 0xFFFF, word, _task, _extended);
@@ -142,7 +142,7 @@ public class AltoIIMemoryInterface implements MemoryInterface {
       writer.writeInt("task", _task.getValue());
       writer.writeBool("extended", _extended);
       writer.writeBool("refresh", _refresh);
-      writer.writeBool("referencing", _referencing);
+      writer.writeBool("referencing", isReferencing());
       writer.writeInt("cycle", _cycle);
       writer.writeWord("firstWord", _firstWord);
       writer.writeWord("otherWord", _otherWord);
@@ -155,8 +155,7 @@ public class AltoIIMemoryInterface implements MemoryInterface {
       _task            = Task.forValue(reader.readInt("task", _task.getValue()));
       _extended        = reader.readBool("extended", _extended);
       _refresh         = reader.readBool("refresh", _refresh);
-      _referencing     = reader.readBool("referencing", _referencing);
-      _cycle           = reader.readInt("cycle", _cycle);
+      _cycle           = AltoIIMemoryInterface.restoredCycle(reader.readInt("cycle", _cycle));
       _firstWord       = reader.readWord("firstWord", _firstWord);
       _otherWord       = reader.readWord("otherWord", _otherWord);
       _nextIsOtherWord = reader.readBool("nextIsOtherWord", _nextIsOtherWord);

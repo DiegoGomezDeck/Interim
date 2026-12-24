@@ -2,6 +2,8 @@ package com.consultar.interim.cpu;
 
 import com.consultar.interim.memory.MainMemory;
 import com.consultar.interim.memory.MemoryInterface;
+import com.consultar.interim.memory.MemoryOperation;
+import com.consultar.interim.memory.MemoryOperations;
 import com.consultar.interim.microcode.Task;
 import com.consultar.interim.microcode.Tasks;
 import com.consultar.interim.snapshot.SnapshotReader;
@@ -62,19 +64,6 @@ public class Processor {
    private void halt(final String reason) {
       _halted     = true;
       _haltReason = reason;
-   }
-
-   private boolean isSuspended(final MicroInstruction instruction) {
-      if (instruction.startsReference()) {
-         return !_memoryInterface.isReadyForMAR();
-      }
-      if (instruction.readsMD()) {
-         return !_memoryInterface.isReadyForReadMD();
-      }
-      if (instruction.loadsMD()) {
-         return !_memoryInterface.isReadyForLoadMD();
-      }
-      return false;
    }
 
    private void spendClockStopInMemoryWait(Task task) {
@@ -414,7 +403,7 @@ public class Processor {
       final int              executingAddress = _onDeckAddress;
       final Task             fetchingTask     = _currentTask;
       _stoppedSystemClockThisCycle = false;
-      _memoryInterface.cycle();
+      final MemoryOperation ready = _memoryInterface.cycle();
       if (holdsReset()) {
          return;
       }
@@ -425,7 +414,7 @@ public class Processor {
          return;
       }
       taskSpecificFunctions(executingTask).executing();
-      if (isSuspended(instruction)) {
+      if (!MemoryOperations.allows(ready, instruction.memoryOperation())) {
          _stoppedSystemClockThisCycle = true;
          spendClockStopInMemoryWait(executingTask);
          return;

@@ -1,5 +1,7 @@
 package com.consultar.interim.cpu;
 
+import com.consultar.interim.memory.MemoryOperation;
+
 public class MicroInstruction {
 
    private static final int                   F1_HIGH_ORDER_BIT      = 0x00080000;
@@ -29,17 +31,33 @@ public class MicroInstruction {
    private final boolean          _loadT;
    private final boolean          _loadL;
    private final int              _next;
+   private final MemoryOperation  _memoryOperation;
+
+   private static boolean decodesConstant(SpecialFunction1 f1, SpecialFunction2 f2) {
+      return f1 == SpecialFunction1.CONSTANT || f2 == SpecialFunction2.CONSTANT;
+   }
+
+   private static MemoryOperation memoryOperationOf(SpecialFunction1 f1, SpecialFunction2 f2, BusSource bs) {
+      if (f1 == SpecialFunction1.LOAD_MAR) {
+         return MemoryOperation.LOAD_MAR;
+      }
+      if (bs == BusSource.READ_MD && !MicroInstruction.decodesConstant(f1, f2)) {
+         return MemoryOperation.READ_MD;
+      }
+      return f2 == SpecialFunction2.LOAD_MD ? MemoryOperation.LOAD_MD : MemoryOperation.NONE;
+   }
 
    public MicroInstruction(int word) {
-      _word  = word;
-      _rsel  = MicroInstruction.RSEL.extractFrom(word);
-      _aluf  = ALUFunction.forValue(MicroInstruction.ALUF.extractFrom(word));
-      _bs    = BusSource.forValue(MicroInstruction.BS.extractFrom(word));
-      _f1    = SpecialFunction1.forValue(MicroInstruction.F1.extractFrom(word));
-      _f2    = SpecialFunction2.forValue(MicroInstruction.F2.extractFrom(word));
-      _loadT = MicroInstruction.LOAD_T.isSetIn(word);
-      _loadL = MicroInstruction.LOAD_L.isSetIn(word);
-      _next  = MicroInstruction.NEXT.extractFrom(word);
+      _word            = word;
+      _rsel            = MicroInstruction.RSEL.extractFrom(word);
+      _aluf            = ALUFunction.forValue(MicroInstruction.ALUF.extractFrom(word));
+      _bs              = BusSource.forValue(MicroInstruction.BS.extractFrom(word));
+      _f1              = SpecialFunction1.forValue(MicroInstruction.F1.extractFrom(word));
+      _f2              = SpecialFunction2.forValue(MicroInstruction.F2.extractFrom(word));
+      _loadT           = MicroInstruction.LOAD_T.isSetIn(word);
+      _loadL           = MicroInstruction.LOAD_L.isSetIn(word);
+      _next            = MicroInstruction.NEXT.extractFrom(word);
+      _memoryOperation = MicroInstruction.memoryOperationOf(_f1, _f2, _bs);
    }
 
    public final int word() {
@@ -87,7 +105,7 @@ public class MicroInstruction {
    }
 
    public final boolean readsConstant() {
-      return _f1 == SpecialFunction1.CONSTANT || _f2 == SpecialFunction2.CONSTANT;
+      return MicroInstruction.decodesConstant(_f1, _f2);
    }
 
    public final boolean hasTaskSpecificBS() {
@@ -120,6 +138,10 @@ public class MicroInstruction {
 
    public final boolean startsRefresh() {
       return startsReference() && _rsel == MicroInstruction.R37;
+   }
+
+   public final MemoryOperation memoryOperation() {
+      return _memoryOperation;
    }
 
    public final boolean switchesTask() {

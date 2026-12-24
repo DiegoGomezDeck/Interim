@@ -10,15 +10,9 @@ public interface MemoryInterface {
 
    short mar();
 
-   boolean isReadyForMAR();
-
-   boolean isReadyForReadMD();
-
-   boolean isReadyForLoadMD();
-
    void loadMAR(short address, Task task, boolean extended, boolean refresh);
 
-   void cycle();
+   MemoryOperation cycle();
 
    short readMD();
 
