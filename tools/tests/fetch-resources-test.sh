@@ -50,7 +50,7 @@ SCRIPT
 installSandboxedScript() {
    mkdir -p "${SANDBOX}/tools"
    cp "${ROOT}/tools/fetch-resources.sh" "${ROOT}/tools/download.sh" "${SANDBOX}/tools/"
-   cp -R "${ROOT}/tools/gateway-pack" "${SANDBOX}/tools/"
+   cp -R "${ROOT}/tools/gateway-pack" "${ROOT}/tools/fred-pack" "${SANDBOX}/tools/"
    while read -r url path sha1; do
       echo "${url} ${path} $(echo "document at ${url}" | shasum -a 1 | cut -d ' ' -f 1)"
    done < "${ROOT}/tools/bitsavers-documents" > "${SANDBOX}/tools/bitsavers-documents"
@@ -69,6 +69,14 @@ installSandboxedScript() {
    while read -r name sha256 os_disk boot_files; do
       echo "${name} $(fakeBootFilePack "${os_disk}" ${boot_files} | shasum -a 256 | cut -d ' ' -f 1) ${os_disk} ${boot_files}"
    done < "${ROOT}/tools/chm-boot-file-packs" > "${SANDBOX}/tools/chm-boot-file-packs"
+   while read -r name sha256 os_disk files; do
+      echo "${name} $(fakeProgramPack ${files} | shasum -a 256 | cut -d ' ' -f 1) ${os_disk} ${files}"
+   done < "${ROOT}/tools/chm-program-packs" > "${SANDBOX}/tools/chm-program-packs"
+   cat > "${SANDBOX}/tools/extract-from-dump" <<'SCRIPT'
+#!/bin/bash
+echo "$2 of $(cat "$1")" > "$3"
+SCRIPT
+   chmod +x "${SANDBOX}/tools/extract-from-dump"
    while read -r name sha256 os_disk copydisk drives; do
       echo "${name} $(fake14SectorPack "${os_disk}" "${copydisk}" "${drives}" | shasum -a 256 | cut -d ' ' -f 1) ${os_disk} ${copydisk} ${drives}"
    done < "${ROOT}/tools/chm-14-sector-copydisks" > "${SANDBOX}/tools/chm-14-sector-copydisks"
@@ -116,20 +124,31 @@ fakeRepairedPack() {
 }
 
 fakeBootFilePack() {
-   local os_disk="$1" os_file boot_file name
+   local os_disk="$1" os_file
    shift
    echo converted
    for os_file in Sys.Boot. Executive.Run. SysFont.Al. Swat. Swatee. SYS.ERRORS. user.cm.; do
       echo "${os_file} from ${os_file} of ${SANDBOX}/resources/.cache/alto_files/${os_disk}"
    done
    echo converted
+   fakeInsertedFiles "$@"
+}
+
+fakeProgramPack() {
+   echo "an Alto OS disk"
+   fakeInsertedFiles "$@"
+}
+
+fakeInsertedFiles() {
+   local boot_file name
    for boot_file in "$@"; do
       name="$(basename "${boot_file}")"
+      name="${name#*:}"
       name="${name%!*}"
       if [[ "${boot_file}" == *=* ]]; then
          name="${boot_file#*=}"
       fi
-      echo "${name#*:}. from $(fakePackFile "${boot_file%%=*}")"
+      echo "${name}. from $(fakePackFile "${boot_file%%=*}")"
    done
 }
 
@@ -137,6 +156,10 @@ fakePackFile() {
    local source="$1"
    if [[ "${source}" == *.zip:* ]]; then
       echo "${source#*:} of ${source%%:*}"
+      return
+   fi
+   if [[ "${source}" == *.dm!*:* ]]; then
+      echo "${source#*:} of copydisk ${source%%:*}"
       return
    fi
    if [[ "${source}" == *.dsk:* ]]; then
@@ -241,6 +264,13 @@ installFakeCopydisks() {
          echo "copydisk ${boot_file}" > "${RESTRICTED}/chm/${boot_file}"
       done
    done < "${SANDBOX}/tools/chm-boot-file-packs"
+   while read -r name sha256 os_disk files; do
+      for file in ${files}; do
+         file="${file%%[:=]*}"
+         mkdir -p "$(dirname "${RESTRICTED}/chm/${file}")"
+         echo "copydisk ${file}" > "${RESTRICTED}/chm/${file}"
+      done
+   done < "${SANDBOX}/tools/chm-program-packs"
    while read -r name sha256 os_disk copydisk drives; do
       mkdir -p "$(dirname "${SANDBOX}/resources/.cache/alto_files/${os_disk}")" "$(dirname "${RESTRICTED}/chm/${copydisk}")"
       echo "an Alto OS disk" > "${SANDBOX}/resources/.cache/alto_files/${os_disk}"
@@ -263,6 +293,10 @@ runConvertCopydisks() {
 
 runAssembleBootFilePacks() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; convert_copydisks; assemble_boot_file_packs' runAssembleBootFilePacks "${SANDBOX}/tools/fetch-resources.sh"
+}
+
+runAssembleProgramPacks() {
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; assemble_program_packs' runAssembleProgramPacks "${SANDBOX}/tools/fetch-resources.sh"
 }
 
 runCopy14SectorCopydisks() {
@@ -383,6 +417,7 @@ runMainWithoutMirrors() {
       build_par() { :; }
       convert_copydisks() { :; }
       assemble_boot_file_packs() { :; }
+      assemble_program_packs() { :; }
       copy_14_sector_copydisks() { :; }
       build_gypsy_pack() { :; }
       repair_packs() { :; }
@@ -765,6 +800,27 @@ STATUS=0
 OUTPUT="$(runCopy14SectorCopydisks 2>&1)" || STATUS=$?
 assertFails "${STATUS}" "copy_14_sector_copydisks fails when a pack does not have its pinned sha256"
 assertContains "${OUTPUT}" "fetch-resources: st80-dec80.dsk44 does not convert to the pinned sha256 $(head -1 "${SANDBOX}/tools/chm-14-sector-copydisks" | cut -d ' ' -f 2)" "copy_14_sector_copydisks names the pack that does not have its pinned sha256"
+installFakeCopydisks
+
+assertEachRow "chm-program-packs" "[^ /]+\.dsk ${SHA256} disks/[^ ]+\.dsk( [^ ]+)+" \
+   "tools/chm-program-packs pins each Diablo 31 pack built from an OS disk and programs to a sha256"
+assertNoRepeated "chm-program-packs" 1 "tools/chm-program-packs names nothing twice"
+
+rm -f "${SANDBOX}/par-calls"
+STATUS=0
+runAssembleProgramPacks > /dev/null 2>&1 || STATUS=$?
+PACK="${CACHE}/converted-disks/fred.dsk"
+FRED_FILES="$(grep '^fred.dsk ' "${ROOT}/tools/chm-program-packs" 2>&1 | cut -d ' ' -f 4-)"
+assertEquals "0" "${STATUS}" "assemble_program_packs builds each pack to its pinned sha256"
+assertEquals "$(fakeProgramPack ${FRED_FILES})" "$(cat "${PACK}" 2>&1)" "assemble_program_packs copies the OS disk of a pack and inserts its files, those of a CHM dump too, named by the dump, a colon and their name in it"
+assertContains "$(cat "${SANDBOX}/par-calls" 2>&1)" "-1 ${PACK} -i ${CACHE}/pack-files/Fred.Run Fred.Run. -rw" "assemble_program_packs asks the par for the Diablo 31 to insert a file of a CHM dump with its own name"
+assertEquals "an Alto OS disk" "$(cat "${CACHE}/alto_files/disks/good/os20.16.empty.dsk")" "assemble_program_packs leaves the OS disk as it is"
+
+echo "a different program" > "${RESTRICTED}/chm/_cd8_/alto/prepress.run!2"
+STATUS=0
+OUTPUT="$(runAssembleProgramPacks 2>&1)" || STATUS=$?
+assertFails "${STATUS}" "assemble_program_packs fails when a pack does not have its pinned sha256"
+assertContains "${OUTPUT}" "fetch-resources: fred.dsk does not convert to the pinned sha256 $(cut -d ' ' -f 2 "${SANDBOX}/tools/chm-program-packs")" "assemble_program_packs names the pack that does not have its pinned sha256"
 installFakeCopydisks
 
 assertEachRow "gypsy-pack/files" "https://xeroxparcarchive\.computerhistory\.org/[^ ]+ [^ /]+\. ${SHA256}" \

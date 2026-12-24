@@ -55,6 +55,10 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      Each file is a path in `restricted/chm/`, or `disk.dsk:file` in a pack built above, or `file.zip:path` in a zip of
      `restricted/`, or a path in `tools/`, whose `.txt` files get the line ends of the Alto (CR). `=name` after any of them
      gives the file another name in the pack;
+   - `tools/chm-program-packs`: Diablo 31 packs made by adding programs to a copy of an OS disk, one per row: name, sha256, disk
+     and the files to add, named as in `tools/chm-boot-file-packs`. A file inside a CHM dump is `dump.dm!version:file`, and
+     `tools/extract-from-dump` takes it out. `fred.dsk` has FRED, PrePress and Bravo, with our `tools/fred-pack/user.txt`, which gives
+     Bravo the letter that the run `fred` makes;
    - `tools/chm-14-sector-copydisks`: the files of 14-sector packs (D-machines emulating an Alto) copied to Diablo 44 packs;
    - `tools/pack-repairs`: packs with a damaged sector, whose words come from another version of the same file. One per row:
      pack, sha256, sector, CHM file, its first word, how many words, and the static addresses (octal) that moved between the

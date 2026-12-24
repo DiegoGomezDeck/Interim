@@ -52,6 +52,8 @@ readonly CHM_ORPHAN_PAGES="$ROOT/tools/chm-copydisk-orphan-pages"
 readonly CHM_TWO_DRIVE_COPYDISKS="$ROOT/tools/chm-two-drive-copydisks"
 readonly SPLIT_TWO_DRIVE_COPYDISK="$ROOT/tools/split-two-drive-copydisk"
 readonly CHM_BOOT_FILE_PACKS="$ROOT/tools/chm-boot-file-packs"
+readonly CHM_PROGRAM_PACKS="$ROOT/tools/chm-program-packs"
+readonly EXTRACT_FROM_DUMP="$ROOT/tools/extract-from-dump"
 readonly CHM_14_SECTOR_COPYDISKS="$ROOT/tools/chm-14-sector-copydisks"
 readonly PACK_REPAIRS="$ROOT/tools/pack-repairs"
 readonly REPAIR_PACK_SECTOR="$ROOT/tools/repair-pack-sector"
@@ -216,7 +218,7 @@ assemble_boot_file_packs() {
   while read -r name sha256 os_disk boot_files; do
     image="$CONVERTED_DISKS/$name"
     format_pack_with_os "$ALTO_FILES/$os_disk" "$image"
-    insert_boot_files "$image" $boot_files
+    insert_pack_files "$PAR_DIABLO44" "$image" $boot_files
     verify_conversion "$name" "$image" "$sha256" || return 1
   done < "$CHM_BOOT_FILE_PACKS"
 }
@@ -234,17 +236,33 @@ format_pack_with_os() {
   "$PAR_DIABLO44" -1 "$image" -b Sys.Boot. -rw >> "$image.log"
 }
 
-insert_boot_files() {
-  local image="$1"
-  local boot_file
-  shift
-  for boot_file in "$@"; do
-    "$PAR_DIABLO44" -1 "$image" -i "$(pack_file "${boot_file%%=*}" "$image")" "$(boot_file_name "$boot_file")." -rw >> "$image.log"
+assemble_program_packs() {
+  local name sha256 os_disk files image
+  while read -r name sha256 os_disk files; do
+    image="$CONVERTED_DISKS/$name"
+    cp "$ALTO_FILES/$os_disk" "$image"
+    insert_pack_files "$PAR" "$image" $files
+    verify_conversion "$name" "$image" "$sha256" || return 1
+  done < "$CHM_PROGRAM_PACKS"
+}
+
+insert_pack_files() {
+  local par="$1" image="$2"
+  local file
+  shift 2
+  for file in "$@"; do
+    "$par" -1 "$image" -i "$(pack_file "${file%%=*}" "$image")" "$(pack_file_name "$file")." -rw >> "$image.log"
   done
 }
 
 pack_file() {
   local source="$1" image="$2"
+  if [[ "$source" == *.dm!*:* ]]; then
+    mkdir -p "$PACK_FILES"
+    "$EXTRACT_FROM_DUMP" "$RESTRICTED/chm/${source%%:*}" "${source#*:}" "$PACK_FILES/${source#*:}"
+    echo "$PACK_FILES/${source#*:}"
+    return
+  fi
   if [[ "$source" == *.dsk:* ]]; then
     mkdir -p "$PACK_FILES"
     "$PAR" -1 "$CONVERTED_DISKS/${source%%:*}" -e "${source#*:}." "$PACK_FILES/${source#*:}." >> "$image.log"
@@ -270,16 +288,16 @@ pack_file() {
   echo "$RESTRICTED/chm/$source"
 }
 
-boot_file_name() {
-  local boot_file="$1"
+pack_file_name() {
+  local file="$1"
   local name
-  if [[ "$boot_file" == *=* ]]; then
-    echo "${boot_file#*=}"
+  if [[ "$file" == *=* ]]; then
+    echo "${file#*=}"
     return
   fi
-  name="$(basename "$boot_file")"
-  name="${name%!*}"
-  echo "${name#*:}"
+  name="$(basename "$file")"
+  name="${name#*:}"
+  echo "${name%!*}"
 }
 
 copy_14_sector_copydisks() {
@@ -577,6 +595,7 @@ main() {
   build_par
   convert_copydisks
   assemble_boot_file_packs
+  assemble_program_packs
   copy_14_sector_copydisks
   build_gypsy_pack
   repair_packs
