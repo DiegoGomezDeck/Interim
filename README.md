@@ -113,7 +113,7 @@ the keyset work. Help in the Lobby shows it, and so does the last part of the pa
   Neptune, Draw and Icarus, a program to lay out chips. Its Executive asks for a name and a password, and any will do.
 - Drawing: the runs `nonprog`, `gsl`, `bcpl`, `stancsl` and `mesa6` have Draw, and their help teaches it with a picture to draw step by step: lines, curves, brushes,
   dashes and a copy in a mirror, as in the photos of Draw in BYTE of September 1981.
-- Printing: the run `spruce-print` prints two sheets on the Dover, to keep as PNG or PDF.
+- Printing: the run `spruce-print` prints two sheets on the Dover, to keep as PDF, or as PNG on the web.
 - The keyboard: the run `keytest` starts KeyTest, which draws the Alto's keyboard and blackens each key you hold; its help
   has the drawing with the key of today for each one of the Alto.
 - Files with the mouse: Neptune, in the runs `nonprog`, `gsl`, `bcpl`, `stancsl`, `mesa5`, `mesa6` and `alto-boots`, copies and deletes the files you

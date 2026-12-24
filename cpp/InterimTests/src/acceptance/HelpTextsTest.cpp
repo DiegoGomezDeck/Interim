@@ -346,4 +346,34 @@ TEST_CASE("The card of each Alto of a room says in its help every command it has
   }
 }
 
+static std::vector<std::string> allCardHelps() {
+  std::vector<std::string> helps;
+  const RunFolderFiles     runs(CommittedRuns::runFolder());
+  const RunCatalogue       catalogue(&runs);
+  for (int index = 0; index < catalogue.size(); index++) {
+    helps.push_back(catalogue.run(index).help());
+  }
+  for (const std::string& stem : stemsIn(HELP / "rooms")) {
+    const Room room = WebRooms::room(stem + ".json");
+    for (int machine = 0; machine < room.size(); machine++) {
+      helps.push_back(room.machine(machine).run().help());
+    }
+  }
+  return helps;
+}
+
+TEST_CASE("A help that says the printed sheets can be kept as PNG says that it is on the web, as the iOS app keeps them only as PDF") {
+  const std::string        png   = "as PNG";
+  std::vector<std::string> helps = allCardHelps();
+  for (const std::string& text : allHelpTexts()) {
+    helps.push_back(text);
+  }
+  for (const std::string& help : helps) {
+    for (std::size_t at = help.find(png); at != std::string::npos; at = help.find(png, at + 1)) {
+      INFO(help);
+      CHECK(help.compare(at, png.size() + 11, "as PNG on the web") == 0);
+    }
+  }
+}
+
 TEST_SUITE_END();
