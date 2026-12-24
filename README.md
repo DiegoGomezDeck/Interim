@@ -64,7 +64,8 @@ ask nothing and start from scratch. A snapshot carries the JSON of its room or r
 file says something else. One saved before it did opens as long as the room's hardware is the one it was saved with; if
 not, it says what changed. It has the PROMs too, so it opens where there are none, but not the help nor the background image. One saved in the app without its disks has only what changed in each, and one without its PROMs has none: they open
 only where those same disks, or the PROMs, are installed, and otherwise say which is missing. `time-server.snapshot` is the room `time-server` after the `UseCurrent!` of its help, and
-`network-netexec.snapshot` the room `network-netexec` with its Gateway ready.
+`network-netexec.snapshot` the room `network-netexec` with its Gateway ready. `network-mail.snapshot` is the room `network-mail` with its mail server and its
+Gateway in operation, and Laurel open for Alan and Adele: only the letter is left to write.
 `./fetch-resources.sh` keeps them, and `./serve-wasm.sh` lists them as it starts, so start it again after adding one; the app takes them in as it is built. They
 cannot be saved from the web.
 
@@ -99,8 +100,8 @@ the keyset work. Help in the Lobby shows it, and so does the last part of the pa
 - What Steve Jobs saw of Smalltalk at PARC in 1979, as Dan Ingalls tells it in The Evolution of Smalltalk (2020), in
   Smalltalk-76: the run `xmsmall` inverts a rectangle, outlines the text selections and scrolls by the pixel, the
   last two by changing the running system; the run `st76` has the scrolling too.
-- The network: the rooms with a cable, below. `time-server` and `network-netexec` can start from a
-  [snapshot](#snapshots-you-will-not-have) with their Gateway ready.
+- The network: the rooms with a cable, below. `time-server`, `network-netexec` and `network-mail` can start from a
+  [snapshot](#snapshots-you-will-not-have) with their servers ready.
 - Smalltalk-72: the run `music` plays the Music System; the run `animation` draws with turtles, one of them following the
   mouse, and turns and grows boxes, objects of a class typed there.
 - Smalltalk-76 pictures and programs: the run `st76` shows the five pictures of its disk, an elf and a balloon among them;

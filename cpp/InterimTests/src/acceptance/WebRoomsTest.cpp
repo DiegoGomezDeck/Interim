@@ -89,6 +89,15 @@ TEST_CASE("The web's network-netexec room puts the Mesa Alto Gateway, the boot s
   CHECK(room.machine(1).run().hostAddress() == 0101);
 }
 
+TEST_CASE("The web's network-mail room can start from a snapshot with its servers in operation and Laurel open for both, and its help says to write the letter as Alan") {
+  const Room room = WebRooms::room("network-mail.json");
+  REQUIRE(room.snapshots().size() == 1);
+  CHECK(room.snapshots()[0].file() == "snapshots/network-mail.snapshot");
+  CHECK(room.snapshots()[0].help().find("On Alan click New form") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("Click CopiesTo with YELLOW and type `d`, to delete it") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("On Adele click New mail") != std::string::npos);
+}
+
 TEST_CASE("The web's network-netexec room can start from a snapshot with its Gateway in operation, and its help says to start NetExec at station 101 (rooms/network-netexec.json)") {
   const Room room = WebRooms::room("network-netexec.json");
   REQUIRE(room.snapshots().size() == 1);
