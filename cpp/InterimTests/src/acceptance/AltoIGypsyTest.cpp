@@ -10,10 +10,12 @@
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "acceptance/PackFileWords.hpp"
 #include "acceptance/ScreenPoint.hpp"
+#include "acceptance/UprightSheet.hpp"
 #include "acceptance/WebRooms.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "input/AltoKey.hpp"
 #include "input/MouseButton.hpp"
+#include "session/PrintTray.hpp"
 
 #include <string>
 
@@ -31,6 +33,11 @@ static const ScreenPoint WORD_START    = { 24, 99 };
 static const ScreenPoint WORD_END      = { 50, 99 };
 static const ScreenPoint AFTER_TEXT    = { 200, 99 };
 static const ScreenPoint FILE_IT       = { 432, 66 };
+static const ScreenPoint SECOND_WORD   = { 73, 99 };
+static const ScreenPoint THIRD_WORD    = { 119, 99 };
+static const ScreenPoint PRINTER       = { 432, 66 };
+static const ScreenPoint START         = { 432, 66 };
+static const long long   PRINT_CYCLES  = 200000000;
 static const std::string DOCUMENT      = "gypsy-s2-v0.file";
 
 static Room gypsy() {
@@ -77,6 +84,18 @@ static void paste(CabledRoomRun* roomRun) {
   roomRun->runFor(CLICK_CYCLES);
 }
 
+static void embolden(CabledRoomRun* roomRun) {
+  InputPacer* pacer = roomRun->station(0).session()->input()->pacer();
+  pacer->keyDown(AltoKey::CTRL);
+  roomRun->runFor(CLICK_CYCLES);
+  pacer->keyDown(AltoKey::B);
+  roomRun->runFor(CLICK_CYCLES);
+  pacer->keyUp(AltoKey::B);
+  roomRun->runFor(CLICK_CYCLES);
+  pacer->keyUp(AltoKey::CTRL);
+  roomRun->runFor(TYPING_CYCLES);
+}
+
 static std::string textOf(const CabledStation& alto, const std::string& file) {
   std::string text;
   for (const unsigned short word : PackFileWords::of(alto.pack(), file)) {
@@ -101,6 +120,30 @@ TEST_CASE("Gypsy, started by the commands of gypsy.json, cuts a word with ESC, p
   paste(&roomRun);
   click(&roomRun, FILE_IT, ANSWER_CYCLES);
   CHECK(textOf(roomRun.station(0), DOCUMENT).find("and pastecut ") != std::string::npos);
+}
+
+TEST_CASE("Gypsy, in the run gypsy.json, prints its document from its Printer menu on the HyType in the Alto's utility port: one sheet, with the two lines written; written to build/InterimTests/gypsy-print-screen.png and gypsy-print-sheet.png" * doctest::skip(WITHOUT_PACK || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+  const Room    room = gypsy();
+  CabledRoomRun roomRun(room);
+  roomRun.runFor(BOOT_CYCLES);
+  type(&roomRun, WebRooms::typedBy(room.machine(0), "Answer the date"), ANSWER_CYCLES);
+  type(&roomRun, WebRooms::typedBy(room.machine(0), "Gypsy"), ANSWER_CYCLES);
+  click(&roomRun, FIND, ANSWER_CYCLES);
+  click(&roomRun, FETCH, ANSWER_CYCLES);
+  type(&roomRun, "Gypsy prints this on a HyType,\rat 10 characters to the inch.", 2 * TYPING_CYCLES);
+  drag(&roomRun, SECOND_WORD, THIRD_WORD);
+  embolden(&roomRun);
+  click(&roomRun, FILE_IT, ANSWER_CYCLES);
+  click(&roomRun, PRINTER, ANSWER_CYCLES);
+  click(&roomRun, START, PRINT_CYCLES);
+  const PrintTray&  tray   = roomRun.station(0).session()->printTray();
+  const std::string screen = roomRun.station(0).writeScreen("gypsy-print-screen.png");
+  INFO(screen);
+  REQUIRE(tray.pages() == 1);
+  const UprightSheet sheet(tray.page(0));
+  const std::string  file = sheet.writeTo("gypsy-print-sheet.png");
+  INFO(file);
+  CHECK(sheet.linesOfText() == 2);
 }
 
 TEST_SUITE_END();

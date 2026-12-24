@@ -113,7 +113,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   its carriage by 1/60 inch, feeds its paper by 1/48 inch, prints a character or restores it. `HyTypePaper` is its continuous
   paper: it draws on a `PrintedPage` at 350 dots an inch, gives a sheet to a `PageSink` each time 11 inches have gone by, and a
   character struck again in the same place spreads by a dot, so what Gypsy strikes eight times comes out bold. `DaisyWheel` has
-  the characters, 10 to the inch, from Courier 10 Pitch, "(c) Copyright 1989-1992, Bitstream Inc., Cambridge, MA.".
+  the characters, 10 to the inch, from Courier 10 Pitch, under the notice in `COURIER-NOTICE.txt`.
   The manual does not say where the paper sits or how long an operation takes. The choices: the carriage's left margin is an inch to
   the left of the sheet, which centres Gypsy's text; the first line is an inch below its top; and the printer is always ready, so it prints as fast as
   the program asks, faster than the real one.

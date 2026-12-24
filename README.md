@@ -128,7 +128,8 @@ the keyset work. Help in the Lobby shows it, and so does the last part of the pa
 - Demos to look at: `globe` is the Earth turning, `alto-clock` a clock with hands, `dancing-cube` a cube of lines, and `kaleidoscope`, `kinetic`, `petal` and
   `polygons` draw figures without end. `calculator` is a pocket calculator of 1975 whose keys you press with the mouse.
 - Cut and paste: the run `gypsy` is the editor of 1975 where they took the form of today, by Larry Tesler and Timothy Mott. It runs on the Alto I, on a pack that
-  `./fetch-resources.sh` builds from its files in the second archive of the Computer History Museum, as no image of its own is known.
+  `./fetch-resources.sh` builds from its files in the second archive of the Computer History Museum, as no image of its own is known. It prints, too, on the
+  HyType daisy-wheel printer plugged into its Alto: Printer and then Start, and the sheet shows in the card of the Alto.
 - Fonts: in the run `fred` you draw a letter with curves in FRED, PrePress turns it into dots and Bravo writes with it. Its help goes step by step, and
   `./fetch-resources.sh` builds its pack from the programs in the archive of the Computer History Museum.
 - Bravo and Draw have each one a run too, `bravo` and `draw`, with a help to learn them.
