@@ -175,6 +175,23 @@ TEST_CASE("The general help has the drawing of the Alto's keyboard and suggests 
   CHECK(text.find("href=\"room.html?room=runs/keytest.json\"") != std::string::npos);
 }
 
+static const std::string DEMO = "a class=\"demo\" href=\"room.html?room=runs/";
+
+static bool opensADemoThatIsThere(const std::string& tag) {
+  const std::set<std::string> runs = stemsIn(HELP.parent_path() / "runs");
+  const std::string           run  = tag.substr(DEMO.size(), tag.find(".json\"") - DEMO.size());
+  return runs.count(run) == 1;
+}
+
+TEST_CASE("Every demo a help text opens is a run that is there, which the web and the iOS app open") {
+  for (const std::string& text : allHelpTexts()) {
+    for (const std::string& tag : tagsOf(text)) {
+      INFO(tag);
+      CHECK((tag.rfind("a class=\"demo\"", 0) != 0 || (tag.rfind(DEMO, 0) == 0 && opensADemoThatIsThere(tag))));
+    }
+  }
+}
+
 static bool listsCommandsOutsideTheSteps(const std::string& text) {
   int stepLists  = 0;
   int unnumbered = 0;
@@ -283,6 +300,29 @@ TEST_CASE("Every history links to where it comes from, and so does the text of t
   for (const std::string& text : texts) {
     const std::vector<std::string> tags = tagsOf(text);
     INFO(text);
+    CHECK(std::any_of(tags.begin(), tags.end(), isSite));
+  }
+}
+
+static const std::string INVENTIONS = "<ul class=\"inventions\">\n";
+
+static std::vector<std::string> inventionsIn(const std::string& text) {
+  const std::size_t        start = text.find(INVENTIONS) + INVENTIONS.size();
+  std::istringstream       lines(text.substr(start, text.find("</ul>", start) - start));
+  std::vector<std::string> inventions;
+  for (std::string line; std::getline(lines, line) && line.find("<li>") != std::string::npos;) {
+    inventions.push_back(line);
+  }
+  return inventions;
+}
+
+TEST_CASE("The text of the lobby tells what was invented on the Alto, each with a link to its source, and has demos to try it") {
+  const std::string text = folder(HELP).text("about.html");
+  REQUIRE(text.find(INVENTIONS) != std::string::npos);
+  CHECK(text.find(DEMO) != std::string::npos);
+  for (const std::string& invention : inventionsIn(text)) {
+    INFO(invention);
+    const std::vector<std::string> tags = tagsOf(invention);
     CHECK(std::any_of(tags.begin(), tags.end(), isSite));
   }
 }

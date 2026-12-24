@@ -37,6 +37,10 @@ program (its banner or its title), the date of its file (the creation date, whic
 that of this version and the first one can be older) or the date of its manual. Leave out a year with none of them, and the dates of
 the packs that a script of ours makes: 1 January 1980.
 
+`about.html`, the text of the lobby, lists in `<ul class="inventions">` what was invented on the Alto, one line each: who, when, a link
+to the source and, where a run shows it, its demo. If something came before, the line says so. A demo link opens a run, not a room,
+as the iOS app only opens those.
+
 A drawing is an SVG of ours, never a screenshot, which would show Xerox software.
 
 The card of each Alto lists its commands, so a text does not list them again: it includes `card-commands`, and its list only
