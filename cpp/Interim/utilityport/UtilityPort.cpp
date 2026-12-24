@@ -1,7 +1,7 @@
-#include "UTILOUT.hpp"
+#include "UtilityPort.hpp"
 
 
-UTILOUT::UTILOUT(IOArea* devices) :
+UtilityPort::UtilityPort(IOArea* devices) :
   _devices(devices),
   _noDevice(),
   _noCycleClock(),
@@ -10,20 +10,20 @@ UTILOUT::UTILOUT(IOArea* devices) :
 {
 }
 
-bool UTILOUT::isUTILOUT(int address) {
+bool UtilityPort::isUTILOUT(int address) {
   return address == ADDRESS;
 }
 
-void UTILOUT::plug(UtilityPortDevice* device, const CycleClock* clock) {
+void UtilityPort::plug(UtilityPortDevice* device, const CycleClock* clock) {
   _device = device;
   _clock  = clock;
 }
 
-unsigned short UTILOUT::read(int address) const {
+unsigned short UtilityPort::read(int address) const {
   return _devices->read(address);
 }
 
-void UTILOUT::write(int address, unsigned short word) {
+void UtilityPort::write(int address, unsigned short word) {
   if (isUTILOUT(address)) {
     _device->outputLatched(_clock->cycles(), word);
   } else {

@@ -1,5 +1,5 @@
-#ifndef UTILOUT_hpp
-#define UTILOUT_hpp
+#ifndef UtilityPort_hpp
+#define UtilityPort_hpp
 
 #include "memory/IOArea.hpp"
 #include "timing/CycleClock.hpp"
@@ -8,7 +8,7 @@
 #include "utilityport/UtilityPortDevice.hpp"
 
 
-class UTILOUT : public IOArea {
+class UtilityPort : public IOArea {
 private:
   static const int ADDRESS = 0177016;
 
@@ -21,7 +21,7 @@ private:
   static bool isUTILOUT(int address);
 
 public:
-  explicit UTILOUT(IOArea* devices);
+  explicit UtilityPort(IOArea* devices);
 
   void plug(UtilityPortDevice* device, const CycleClock* clock);
 

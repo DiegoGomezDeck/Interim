@@ -23,7 +23,7 @@
 #include "system/AltoBoards.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoSystem.hpp"
-#include "utilityport/UTILOUT.hpp"
+#include "utilityport/UtilityPort.hpp"
 #include "utilityport/UtilityPortDevice.hpp"
 
 #include <string>
@@ -38,7 +38,7 @@ private:
   const DispatchPROM        _dispatch;
   InputDevices* const       _devices;
   PacedInput                _input;
-  UTILOUT                   _utilout;
+  UtilityPort               _utilityPort;
   AudioDAC                  _dac;
   MainMemory* const         _mainMemory;
   AltoHardware              _machine;
