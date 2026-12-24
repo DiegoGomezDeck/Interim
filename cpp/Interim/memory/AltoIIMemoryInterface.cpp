@@ -36,7 +36,7 @@ void AltoIIMemoryInterface::loadMAR(unsigned short address, Task task, bool exte
 
 MemoryOperation AltoIIMemoryInterface::cycle() {
   _readMDThisMicroinstruction = false;
-  _cycle = isReferencing() ? _cycle + 1 : REFERENCE_ENDED;
+  _cycle += Word16::bitOf(isReferencing());
   if (_cycle == FIRST_WORD_FETCHED) {
     _mainMemory->reference(_mar, _task, _extended, _refresh);
     _firstWord = _mainMemory->read(_mar, _task, _extended);
