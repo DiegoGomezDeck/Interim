@@ -68,6 +68,18 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   return (AltoViewController*) [self shownController];
 }
 
+- (void)dismissWhatIsPresented {
+  UIViewController* shown  = [self shownController];
+  NSDate*           giveUp = [NSDate dateWithTimeIntervalSinceNow:LIMIT];
+  while (shown.presentedViewController != nil && giveUp.timeIntervalSinceNow > 0) {
+    if (!shown.presentedViewController.isBeingPresented && !shown.presentedViewController.isBeingDismissed) {
+      [shown dismissViewControllerAnimated:NO completion:nil];
+    }
+    [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:TRY_SECONDS]];
+  }
+  XCTAssertNil(shown.presentedViewController);
+}
+
 - (void)openTheRun:(const std::string&)file {
   const RunFolderFiles folder(InterimBundle::runFolder());
   const RunCatalogue   runs(&folder);
@@ -187,7 +199,7 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   [self openTheRun:XMSMALL];
   [(id<HelpViewDelegate>) _scene.delegate helpView:nil didAskToOpen:@"runs/keytest.json"];
   XCTAssertTrue([[self alto].presentedViewController isKindOfClass:UIAlertController.class]);
-  [[self alto] dismissViewControllerAnimated:NO completion:nil];
+  [self dismissWhatIsPresented];
 }
 
 - (void)testOpensTheDemoTheGeneralHelpAsksFor {
@@ -232,7 +244,7 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   [self pick:[self aSnapshotOfARoomTheAppDoesNotHave]];
   XCTAssertTrue([[self alto].presentedViewController isKindOfClass:UIAlertController.class]);
   XCTAssertEqual([self roomScreens].titleViews.count, 2u);
-  [[self alto] dismissViewControllerAnimated:NO completion:nil];
+  [self dismissWhatIsPresented];
 }
 
 - (void)testSaysWhyAFileThatIsNoSnapshotIsNotOpenedAndStaysInTheLobby {
@@ -243,7 +255,7 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   XCTAssertTrue([[self shownController] isKindOfClass:UINavigationController.class]);
   XCTAssertEqualObjects(alert.title, @"Not opened");
   XCTAssertEqualObjects(alert.message, @"this is not a snapshot of Interim");
-  [[self shownController] dismissViewControllerAnimated:NO completion:nil];
+  [self dismissWhatIsPresented];
 }
 
 - (void)testSaysWhichDiskASnapshotDoesNotCarryIsNotInTheApp {
@@ -252,7 +264,7 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   [self pick:[self writeASnapshot:RoomFile("rooms/light.json", "{\"machines\": [{\"label\": \"Alone\", \"drive0\": \"nowhere.dsk\"}]}") withoutTheDisksOf:folder.fileSystemRepresentation]];
   UIAlertController* const alert = (UIAlertController*) [self shownController].presentedViewController;
   XCTAssertEqualObjects(alert.message, @"the disk nowhere.dsk is not here, and this snapshot does not carry it whole");
-  [[self shownController] dismissViewControllerAnimated:NO completion:nil];
+  [self dismissWhatIsPresented];
 }
 
 - (void)testDeclaresTheSnapshotsAsItsOwnFilesSoThatFilesAndAirDropOpenThemInIt {
@@ -276,14 +288,14 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   UINavigationController* sheet = (UINavigationController*) [self alto].presentedViewController;
   XCTAssertTrue([sheet.topViewController isKindOfClass:SaveSnapshotViewController.class]);
   [(id<SaveSnapshotViewControllerDelegate>) _scene.delegate saveSnapshotDidCancel:nil];
-  [[self alto] dismissViewControllerAnimated:NO completion:nil];
+  [self dismissWhatIsPresented];
 }
 
 - (StartChoiceViewController*)choiceAfterSavingWithDisks:(BOOL)disks withROMs:(BOOL)roms {
   [self openTheRun:XMSMALL];
   [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskToSave:[self alto]];
   [(id<SaveSnapshotViewControllerDelegate>) _scene.delegate saveSnapshot:nil didChoose:SAVED_HERE withDisks:disks withROMs:roms];
-  [[self alto] dismissViewControllerAnimated:NO completion:nil];
+  [self dismissWhatIsPresented];
   [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskForLobby:[self alto]];
   [self openTheRun:XMSMALL];
   return (StartChoiceViewController*) ((UINavigationController*) [self shownController]).topViewController;
