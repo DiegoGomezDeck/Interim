@@ -103,8 +103,8 @@ public class AltoIIMemoryInterface implements MemoryInterface {
 
    @Override
    public MemoryOperation cycle() {
-      _readMDThisMicroinstruction = false;
-      _cycle                      = isReferencing() ? _cycle + 1 : AltoIIMemoryInterface.REFERENCE_ENDED;
+      _readMDThisMicroinstruction  = false;
+      _cycle                      += Word16.bitOf(isReferencing());
       if (_cycle == AltoIIMemoryInterface.FIRST_WORD_FETCHED) {
          _mainMemory.reference(_mar & 0xFFFF, _task, _extended, _refresh);
          _firstWord = _mainMemory.read(_mar & 0xFFFF, _task, _extended);
