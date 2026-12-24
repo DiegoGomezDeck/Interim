@@ -1,4 +1,5 @@
 #import "AudioOutput_iOS.hpp"
+#import "SoundEngineFake.h"
 
 #import <AVFoundation/AVFoundation.h>
 #import <XCTest/XCTest.h>
@@ -11,20 +12,7 @@ static const int            FRAMES    = 4;
 static const unsigned short HALF_UP   = 0140000;
 static const float          UNTOUCHED = 2.0f;
 
-@interface AVAudioEngineSpy : AVAudioEngine
-@property(atomic, readonly) int starts;
-@end
-
-@implementation AVAudioEngineSpy
-
-- (BOOL)startAndReturnError:(NSError**)error {
-  _starts++;
-  return [super startAndReturnError:error];
-}
-
-@end
-
-static int startsOnceItsQueueIsDone(AVAudioEngineSpy* engine, const AudioOutput_iOS& output) {
+static int startsOnceItsQueueIsDone(SoundEngineFake* engine, const AudioOutput_iOS& output) {
   output.isPlaying();
   return engine.starts;
 }
@@ -33,22 +21,22 @@ static int startsOnceItsQueueIsDone(AVAudioEngineSpy* engine, const AudioOutput_
 @end
 
 @implementation AudioOutput_iOSTests {
-  AVAudioEngineSpy*     _engine;
+  SoundEngineFake*      _engine;
   NSNotificationCenter* _notifications;
 }
 
 - (void)setUp {
-  _engine        = [[AVAudioEngineSpy alloc] init];
+  _engine        = [[SoundEngineFake alloc] init];
   _notifications = [[NSNotificationCenter alloc] init];
 }
 
-- (void)testPlaysAtTheSampleRateOfTheDeviceOutput {
-  AudioOutput_iOS output;
-  XCTAssertGreaterThan(output.framesPerSecond(), 0);
+- (void)testPlaysAtTheRateOfItsEngine {
+  AudioOutput_iOS output(_engine, _notifications);
+  XCTAssertEqual(output.framesPerSecond(), SOUND_ENGINE_FAKE_FRAMES_PER_SECOND);
 }
 
 - (void)testPlaysOnceItsQueueHasStartedTheEngine {
-  AudioOutput_iOS output;
+  AudioOutput_iOS output(_engine, _notifications);
   XCTAssertTrue(output.isPlaying());
 }
 
@@ -68,22 +56,30 @@ static int startsOnceItsQueueIsDone(AVAudioEngineSpy* engine, const AudioOutput_
 }
 
 - (void)interruption:(AVAudioSessionInterruptionType)type {
-  [_notifications postNotificationName:AVAudioSessionInterruptionNotification object:AVAudioSession.sharedInstance userInfo:@{ AVAudioSessionInterruptionTypeKey : @(type) }];
+  [_notifications postNotificationName:AVAudioSessionInterruptionNotification object:nil userInfo:@{ AVAudioSessionInterruptionTypeKey : @(type) }];
+}
+
+- (void)testStopsItsEngineOnceItIsGone {
+  {
+    AudioOutput_iOS output(_engine, _notifications);
+    XCTAssertTrue(output.isPlaying());
+  }
+  XCTAssertFalse(_engine.isRunning);
 }
 
 - (void)testRendersSilenceBeforeTheAltoWritesASample {
-  AudioOutput_iOS    output;
+  AudioOutput_iOS    output(_engine, _notifications);
   std::vector<float> levels(FRAMES, UNTOUCHED);
-  output.sink()->render(levels.data(), FRAMES);
+  _engine.render(levels.data(), FRAMES);
   XCTAssertTrue(levels == std::vector<float>(FRAMES, 0.0f));
 }
 
 - (void)testRendersTheSamplesTheAltoWritesOnceTheirLatencyHasPassed {
-  AudioOutput_iOS    output;
+  AudioOutput_iOS    output(_engine, _notifications);
   const int          latencyFrames = output.framesPerSecond() / 10;
   std::vector<float> levels((size_t) latencyFrames + FRAMES, UNTOUCHED);
   output.sink()->writeSample(ResamplingAudioSink::LATENCY_CYCLES, HALF_UP);
-  output.sink()->render(levels.data(), (int) levels.size());
+  _engine.render(levels.data(), (int) levels.size());
   XCTAssertEqual(levels.back(), 0.5f);
 }
 

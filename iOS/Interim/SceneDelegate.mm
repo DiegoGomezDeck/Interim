@@ -13,6 +13,7 @@
 #import "RoomScreensView.h"
 #import "RunListViewController.h"
 #import "SaveSnapshotAlert.h"
+#import "SpeakerEngine.h"
 #import "StartChoiceViewController.h"
 
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
@@ -71,6 +72,16 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
 }
 
 @synthesize window = _window;
+
+- (instancetype)init {
+  self = [super init];
+  if (self != nil) {
+    _soundEngineMaker = ^{
+      return (id<SoundEngine>) [SpeakerEngine engineOverOtherSounds];
+    };
+  }
+  return self;
+}
 
 - (void)scene:(UIScene*)scene
     willConnectToSession:(UISceneSession*)session
@@ -229,7 +240,7 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
 }
 
 - (void)start:(const RoomStart&)start help:(const std::string&)help {
-  _interim                       = std::make_shared<Interim_iOS>(InterimBundle::promFolder(), *_chosenRoom, start, RoomThreads::LANES);
+  _interim                       = std::make_shared<Interim_iOS>(InterimBundle::promFolder(), *_chosenRoom, start, RoomThreads::LANES, _soundEngineMaker());
   _alto                          = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView()
                                                                      printTrayView:_interim->printTrayView() input:[self input]];
   _alto.delegate                 = self;

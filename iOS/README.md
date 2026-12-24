@@ -82,14 +82,19 @@ In a room the strip is the focused Alto's and goes away when that Alto has no pr
 
 The app plays what the Alto stores at 177776B, the audio DAC, and the loudspeaker in the utility port of an Alto whose run
 has `"utilityPort": "loudspeaker"`, as the web page does: `Interim_iOS` connects an
-`AudioOutput_iOS` (Adapter over `AVAudioEngine`) to its `InterimSession`, and the Alto writes
+`AudioOutput_iOS`, over a `SoundEngine`, to its `InterimSession`, and the Alto writes
 to it, through the counter of the session's `AltoHardwareActivity`, every sample stamped with the cycle it stored it in. Its `ResamplingAudioSink` (`cpp/InterimHost`, the same the
-web plays) runs at the rate of the engine's output, and an `AVAudioSourceNode` renders it, through a `LockedAudioSink`,
-on the engine's thread while the display link's steps write to it. The audio session is ambient: the Alto's sound
+web plays) runs at the rate of the engine's output, and the engine renders it, through a `LockedAudioSink`,
+on a thread of its own while the display link's steps write to it. The audio session is ambient: the Alto's sound
 mixes with other apps' and the silent switch silences it. It starts again when the configuration of the engine changes, as
 when headphones come out, and once an interruption ends, as a call or Siri. The acceptance test `AltoIMusicSessionTest`
 (`cpp/InterimTests`) plays the Smalltalk-72 Music System from music.dsk through a session and checks that the iOS
 output and the web's get the same stamped samples and render the same levels.
+
+The engine of the app is `SpeakerEngine`, an `AVAudioEngine` that plays through an `AVAudioSourceNode`. The tests give
+`Interim_iOS`, and the `soundEngineMaker` of `SceneDelegate`, a `SoundEngineFake`: in the simulator, `AVAudioEngine` ends the
+app when the sound server of the Mac does not answer. For that reason `SpeakerEngineTests` run on a device only, and are
+skipped in the simulator.
 
 ## Landscape
 

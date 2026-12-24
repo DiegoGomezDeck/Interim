@@ -31,6 +31,7 @@
 @class AltoScreenView;
 @class InfoView;
 @class PrintTrayView;
+@protocol SoundEngine;
 
 
 class Interim_iOS : public MillisClock {
@@ -61,7 +62,7 @@ private:
   void refuseAHaltedMachine() const;
 
 public:
-  Interim_iOS(const std::string& promFolder, const Room& room, const RoomStart& start, RoomThreads threads);
+  Interim_iOS(const std::string& promFolder, const Room& room, const RoomStart& start, RoomThreads threads, id<SoundEngine> soundEngine);
 
   ~Interim_iOS() override;
 

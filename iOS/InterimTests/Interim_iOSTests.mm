@@ -6,6 +6,7 @@
 #import "AltoTitleView.h"
 #import "InfoView.h"
 #import "PrintTrayView.h"
+#import "SoundEngineFake.h"
 #import "MillisClockFake.hpp"
 #import "TestRuns.hpp"
 
@@ -105,19 +106,19 @@ private:
 
 public:
   explicit SteppedInterim_iOS(const Run& run) :
-    Interim_iOS(InterimBundle::promFolder(), Room(run), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST),
+    Interim_iOS(InterimBundle::promFolder(), Room(run), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST, [[SoundEngineFake alloc] init]),
     _nowMillis(0)
   {
   }
 
   explicit SteppedInterim_iOS(const Room& room) :
-    Interim_iOS(InterimBundle::promFolder(), room, StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST),
+    Interim_iOS(InterimBundle::promFolder(), room, StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST, [[SoundEngineFake alloc] init]),
     _nowMillis(0)
   {
   }
 
   SteppedInterim_iOS(const Room& room, const RoomSnapshot& snapshot) :
-    Interim_iOS(InterimBundle::promFolder(), room, StartFromSnapshot(snapshot), RoomThreads::HOST),
+    Interim_iOS(InterimBundle::promFolder(), room, StartFromSnapshot(snapshot), RoomThreads::HOST, [[SoundEngineFake alloc] init]),
     _nowMillis(0)
   {
   }
@@ -357,13 +358,13 @@ static void untilTheMainQueueIsDrained() {
 }
 
 - (void)testPlugsTheAltoOfARunOnTheUDPCableIntoAPeerCableOnAPortOfItsOwn {
-  Interim_iOS interim(InterimBundle::promFolder(), Room(runOnTheCable()), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST);
+  Interim_iOS interim(InterimBundle::promFolder(), Room(runOnTheCable()), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST, [[SoundEngineFake alloc] init]);
   XCTAssertTrue(interim.peerCable() != nullptr);
   XCTAssertGreaterThan(interim.peerCable()->localPort(), 0);
 }
 
 - (void)testLeavesTheAltoOfARunOnNoCableUnplugged {
-  Interim_iOS interim(InterimBundle::promFolder(), Room(TestRuns::blank()), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST);
+  Interim_iOS interim(InterimBundle::promFolder(), Room(TestRuns::blank()), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST, [[SoundEngineFake alloc] init]);
   XCTAssertTrue(interim.peerCable() == nullptr);
 }
 
@@ -431,7 +432,7 @@ static void untilTheMainQueueIsDrained() {
 }
 
 - (void)testRunsEachAltoOfARoomWithNoCableOnTheThreadOfItsLaneWithNoStepOfTheHost {
-  Interim_iOS interim(InterimBundle::promFolder(), musicAndXmsmallRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES);
+  Interim_iOS interim(InterimBundle::promFolder(), musicAndXmsmallRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, [[SoundEngineFake alloc] init]);
   NSDate*     giveUp = [NSDate dateWithTimeIntervalSinceNow:LANE_SECONDS];
   while ((interim.machine(0)->screenView().screenLayer.contents == nil || interim.machine(1)->screenView().screenLayer.contents == nil) && giveUp.timeIntervalSinceNow > 0) {
     [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:MAIN_QUEUE_POLL_SECONDS]];
@@ -441,7 +442,7 @@ static void untilTheMainQueueIsDrained() {
 }
 
 - (void)testRunsTheAltosOnTheCableOfARoomOnTheThreadOfTheirOneLaneWithNoStepOfTheHost {
-  Interim_iOS interim(InterimBundle::promFolder(), twoStationsRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES);
+  Interim_iOS interim(InterimBundle::promFolder(), twoStationsRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, [[SoundEngineFake alloc] init]);
   NSDate*     giveUp = [NSDate dateWithTimeIntervalSinceNow:LANE_SECONDS];
   while ((interim.machine(0)->screenView().screenLayer.contents == nil || interim.machine(1)->screenView().screenLayer.contents == nil) && giveUp.timeIntervalSinceNow > 0) {
     [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:MAIN_QUEUE_POLL_SECONDS]];
@@ -451,7 +452,7 @@ static void untilTheMainQueueIsDrained() {
 }
 
 - (void)testStopsTheThreadsOfTheLanesOnceItIsSwitchedOff {
-  Interim_iOS interim(InterimBundle::promFolder(), musicAndXmsmallRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES);
+  Interim_iOS interim(InterimBundle::promFolder(), musicAndXmsmallRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, [[SoundEngineFake alloc] init]);
   NSDate*     giveUp = [NSDate dateWithTimeIntervalSinceNow:LANE_SECONDS];
   while (![interim.machine(0)->cardView().infoView.statusLabel.text hasPrefix:@"Running at "] && giveUp.timeIntervalSinceNow > 0) {
     [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:MAIN_QUEUE_POLL_SECONDS]];
@@ -472,7 +473,7 @@ static void untilTheMainQueueIsDrained() {
 }
 
 - (void)testStepsARoomOfOneOnTheHostThreadThoughAskedForLaneThreads {
-  Interim_iOS interim(InterimBundle::promFolder(), Room(xmsmallRun()), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES);
+  Interim_iOS interim(InterimBundle::promFolder(), Room(xmsmallRun()), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, [[SoundEngineFake alloc] init]);
   untilTheMainQueueIsDrained();
   XCTAssertNil(interim.screenView().screenLayer.contents);
   interim.step();
@@ -652,7 +653,7 @@ static void untilTheMainQueueIsDrained() {
 
 - (void)testTakesASnapshotOfARoomWhoseLanesRunOnTheirThreads {
   const Room  room = twoStationsRoom();
-  Interim_iOS interim(InterimBundle::promFolder(), room, StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES);
+  Interim_iOS interim(InterimBundle::promFolder(), room, StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, [[SoundEngineFake alloc] init]);
   [NSThread sleepForTimeInterval:SECONDS_OF_SOME_FRAMES];
   XCTAssertEqual(interim.snapshot().refusalFor(room), "");
   const long long cycles = interim.machine(0)->cycles();

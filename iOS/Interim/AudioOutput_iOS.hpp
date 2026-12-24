@@ -6,14 +6,14 @@
 
 #include <dispatch/dispatch.h>
 
-@class AVAudioEngine;
 @class NSNotificationCenter;
+@protocol SoundEngine;
 
 
 class AudioOutput_iOS {
 private:
   const dispatch_queue_t      _playback;
-  AVAudioEngine* const        _engine;
+  const id<SoundEngine>       _engine;
   NSNotificationCenter* const _notifications;
   id                          _configurationChanges;
   id                          _interruptions;
@@ -30,9 +30,7 @@ private:
   void restartAfterInterruptions();
 
 public:
-  AudioOutput_iOS();
-
-  AudioOutput_iOS(AVAudioEngine* engine, NSNotificationCenter* notifications);
+  AudioOutput_iOS(id<SoundEngine> engine, NSNotificationCenter* notifications);
 
   AudioOutput_iOS(const AudioOutput_iOS&) = delete;
 

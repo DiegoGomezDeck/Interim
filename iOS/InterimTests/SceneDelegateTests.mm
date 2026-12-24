@@ -7,6 +7,8 @@
 #import "RoomScreensView.h"
 #import "RunListViewController.h"
 #import "SaveSnapshotAlert.h"
+#import "SceneDelegate.h"
+#import "SoundEngineFake.h"
 #import "StartChoiceViewController.h"
 
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
@@ -37,11 +39,17 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
 @end
 
 @implementation SceneDelegateTests {
-  UIWindowScene* _scene;
+  UIWindowScene*   _scene;
+  SoundEngineFake* _soundEngine;
 }
 
 - (void)setUp {
-  _scene = (UIWindowScene*) UIApplication.sharedApplication.connectedScenes.anyObject;
+  SoundEngineFake* soundEngine = [[SoundEngineFake alloc] init];
+  _scene                       = (UIWindowScene*) UIApplication.sharedApplication.connectedScenes.anyObject;
+  _soundEngine                 = soundEngine;
+  ((SceneDelegate*) _scene.delegate).soundEngineMaker = ^{
+    return (id<SoundEngine>) soundEngine;
+  };
 }
 
 - (void)tearDown {
@@ -101,6 +109,11 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   XCTAssertTrue([[self shownController] isKindOfClass:AltoViewController.class]);
   XCTAssertEqual([self roomScreens].titleViews.count, 1u);
   XCTAssertFalse([self roomScreens].hasOverview);
+}
+
+- (void)testPlaysTheSoundOfTheRoomOnTheEngineItsMakerGives {
+  [self openTheRun:XMSMALL];
+  XCTAssertTrue(_soundEngine.render != nil);
 }
 
 - (void)testOpensARoomWithEveryAltoOfIt {

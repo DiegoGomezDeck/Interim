@@ -16,8 +16,8 @@ static const double   MILLIS_PER_SECOND      = 1000;
 static const int      LANE_FRAMES_PER_SECOND = 60;
 static const PageSize ALTO_SCREEN(606, 808);
 
-Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const RoomStart& start, RoomThreads threads) :
-  _audioOutput(),
+Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const RoomStart& start, RoomThreads threads, id<SoundEngine> soundEngine) :
+  _audioOutput(soundEngine, NSNotificationCenter.defaultCenter),
   _runner(runnerOf(room, threads)),
   _log(),
   _deviceConditions(^(NSProcessInfoThermalState thermalState, bool lowPowerMode) {
