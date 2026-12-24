@@ -547,6 +547,8 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   its part of real time, green at real time and red below it, a dotted line at the average of the bars and the speed now. It
   turns with the title, and a title too short for the bars keeps the name and the speed now. The Worker of the Alto keeps its
   `SpeedBars` (`cpp/InterimHost`) and `SpeedBarsObject_Emscripten` gives them to `Module.onAltoSpeedBars` once a second; the page draws them.
+- Show the title bars, in Info, checked at first, hides or shows the titles of all the Altos, for a picture of the room without them. The screens stay where they
+  are. A hidden title shows while the pointer is over its place, so its icon still brings the room back from an Alto alone.
 - The card of an Alto (`html/alto-card.js`), translucent, over its screen's corner, one open at a time, shows its machine, speed, red below real time, description,
   the activity of its hardware (`html/alto-activity.js`, see "Hardware activity"), its commands (`html/alto-commands.js`: a list that shows the chosen one, its label over its text in monospace, and a ▶ button as high as both that types it; the chosen one stays chosen), the sheets of its Dover (`html/alto-printer.js`), its drives (`html/alto-drives.js`) and its help, the last two folded. It opens for any Alto without moving the focus. A command, enabled once every Worker has
   started, closes the card, focuses its Alto, types the command on it only, through its Worker, as a paste, and gives

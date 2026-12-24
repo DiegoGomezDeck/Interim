@@ -35,6 +35,8 @@ const std::string AltoTitleChecks::READ_TITLES = R"js(() => {
 })js";
 const std::string AltoTitleChecks::TOLD_TITLE  = "([placed, turned]) => window.interimTitleTold(placed, turned)";
 const std::string AltoTitleChecks::ONE_ALTO    = R"json({"name":"One","machines":[{"label":"101 Alto II XM","drive0":null}]})json";
+const std::string AltoTitleChecks::TWO_ALTOS   = R"json({"name":"Two","machines":[{"label":"101 Alto II XM","drive0":null},{"label":"102 Alto II XM","drive0":null}]})json";
+const std::string AltoTitleChecks::SHOWN       = "() => Array.from(document.querySelectorAll('.altoTitle')).map(title => title.checkVisibility({ opacityProperty: true, visibilityProperty: true }))";
 const std::string AltoTitleChecks::LONG_TITLE  = R"json([{"width":600,"height":20},false])json";
 const std::string AltoTitleChecks::SHORT_TITLE = R"json([{"width":220,"height":20},false])json";
 const std::string AltoTitleChecks::TURNED      = R"json([{"width":20,"height":600},true])json";
@@ -53,10 +55,16 @@ void AltoTitleChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testTitleTooShortForTheBarsKeepsTheNameAndTheFigure(report); });
   checks.add([this](Report& report) { testTitleSetsTheNameApartFromTheSpeed(report); });
   checks.add([this](Report& report) { testSpeedInTheTitleOpensTheCard(report); });
+  checks.add([this](Report& report) { testPanelHidesAndShowsTheTitlesOfAllTheAltos(report); });
+  checks.add([this](Report& report) { testHiddenTitleShowsUnderThePointer(report); });
 }
 
 std::unique_ptr<Room> AltoTitleChecks::roomOfOne() const {
-  auto room = std::make_unique<Room>(_tests, "?room=rooms/one.json", App::withoutPROMs({ { "**/rooms/one.json", Route::fulfill(200, "application/json", ONE_ALTO) } }), App::InitScripts{ { READ_TITLES, JSON() } });
+  return roomOf(ONE_ALTO);
+}
+
+std::unique_ptr<Room> AltoTitleChecks::roomOf(const std::string& altos) const {
+  auto room = std::make_unique<Room>(_tests, "?room=rooms/titled.json", App::withoutPROMs({ { "**/rooms/titled.json", Route::fulfill(200, "application/json", altos) } }), App::InitScripts{ { READ_TITLES, JSON() } });
   room->statusOnceSettled();
   return room;
 }
@@ -145,5 +153,36 @@ void AltoTitleChecks::testSpeedInTheTitleOpensTheCard(Report& report) const {
   room->page().click("#altoTitle0 .bars");
   const JSON open = room->page().evaluate("() => document.getElementById('altoCard0').checkVisibility()");
   report.check("room: a click on the speed in a title opens the card of its Alto, as one on the name", open == JSON(true), open.stringify());
+  room->checkNoPageErrors(report);
+}
+
+void AltoTitleChecks::testPanelHidesAndShowsTheTitlesOfAllTheAltos(Report& report) const {
+  const auto room    = roomOf(TWO_ALTOS);
+  const JSON both    = JSON::array({ true, true });
+  const JSON neither = JSON::array({ false, false });
+  const JSON atStart = room->page().evaluate(SHOWN);
+  const JSON screens = room->screenBoxes();
+  room->page().click("#roomTitles");
+  const JSON hidden = room->page().evaluate(SHOWN);
+  report.check("room: the title bars show until the panel hides them all, with the screens where they were", atStart == both && hidden == neither && room->screenBoxes() == screens, JSON::array({ atStart, hidden }).stringify());
+  room->page().click("#roomTitles");
+  const JSON again = room->page().evaluate(SHOWN);
+  report.check("room: the panel shows the title bars again", again == both, again.stringify());
+  room->checkNoPageErrors(report);
+}
+
+void AltoTitleChecks::testHiddenTitleShowsUnderThePointer(Report& report) const {
+  const auto room = roomOfOne();
+  room->page().click("#roomTitles");
+  const JSON away = room->page().evaluate(SHOWN);
+  room->page().click("#altoTitle0 .label");
+  const JSON underThePointer = room->page().evaluate(SHOWN);
+  report.check("room: a hidden title bar shows only while the pointer is over its place", away == JSON::array({ false }) && underThePointer == JSON::array({ true }), JSON::array({ away, underThePointer }).stringify());
+  const std::string isAlone = "() => Module.roomPlacement().alone";
+  room->page().click("#altoTitle0 .alone");
+  const JSON alone = room->page().evaluate(isAlone);
+  room->page().click("#altoTitle0 .alone");
+  const JSON back = room->page().evaluate(isAlone);
+  report.check("room: the icon of a hidden title bar leaves its Alto alone and brings the room back", alone == JSON(true) && back == JSON(false), JSON::array({ alone, back }).stringify());
   room->checkNoPageErrors(report);
 }

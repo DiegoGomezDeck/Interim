@@ -63,6 +63,10 @@
       .altoTitle .figure.slow { color: var(--danger); }
       .altoTitle .alone { flex: none; justify-content: center; width: 24px; height: 20px; }
       .altoTitle.turned .alone { width: 20px; height: 24px; }
+      #roomScreens.withoutTitles .altoTitle:not(:hover, :focus-within) { opacity: 0; }
+      @media (hover: none) {
+        #roomScreens.withoutTitles .altoTitle { pointer-events: none; }
+      }
       .altoTitle svg { width: 12px; height: 12px; fill: none; stroke: currentColor; }
       .altoCard { position: absolute; z-index: 3; width: min(290px, calc(100% - 8px)); padding: 10px 14px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius); background: rgba(27, 30, 35, 0.88); overflow-wrap: anywhere; cursor: default; }
       .altoCard[hidden] { display: none; }
@@ -145,6 +149,8 @@
       #lobbyQuestion form { display: flex; justify-content: flex-end; gap: 8px; }
       #lobbyConfirmation { color: var(--danger); }
       #roomSave { margin-bottom: 8px; }
+      #roomPanel label { display: flex; align-items: center; gap: 8px; min-height: 36px; margin-bottom: 8px; }
+      #roomTitles { width: 18px; height: 18px; }
       #saveQuestion label { display: flex; align-items: center; gap: 8px; min-height: 28px; }
       #saveQuestion form p { margin: 0 0 12px; font-size: 13px; }
       #saveQuestion .saveText { display: grid; grid-template-columns: 84px 1fr; margin-bottom: 12px; }
@@ -161,7 +167,7 @@
         .altoCard summary { line-height: 44px; }
         .altoCard .close { top: 0; right: 0; width: 44px; min-height: 44px; }
         .altoCard .header { margin-right: 36px; }
-        #saveQuestion label, #saveQuestion button { min-height: 44px; }
+        #saveQuestion label, #saveQuestion button, #roomPanel label { min-height: 44px; }
       }
       @media (max-width: 700px) {
         .masthead .brand { display: none; }
@@ -204,6 +210,7 @@
             <h2 id="roomPanelName"></h2>
             <p id="roomPanelDescription"></p>
             <p id="roomBackgroundCredit"></p>
+            <label><input type="checkbox" id="roomTitles" autocomplete="off" checked> Show the title bars</label>
             <button type="button" id="roomSave" disabled>Save a snapshot…</button>
             <button type="button" id="roomOpen">Open a snapshot, room or run from my computer…</button>
             <input type="file" id="roomFile" hidden>
@@ -953,6 +960,10 @@
         document.getElementById("roomPanelToggle").setAttribute("aria-expanded", shown);
       }
 
+      function showOrHideTheTitles(event) {
+        document.getElementById("roomScreens").classList.toggle("withoutTitles", !event.target.checked);
+      }
+
       function toggleThePanel() {
         showThePanel(document.getElementById("roomPanel").hidden);
       }
@@ -1186,6 +1197,7 @@
       document.getElementById("roomLobby").addEventListener("click", askToGoBackToTheLobby);
       document.getElementById("lobbyQuestion").addEventListener("close", giveTheAltoTheKeyboard);
       document.getElementById("saveQuestion").addEventListener("close", giveTheAltoTheKeyboard);
+      document.getElementById("roomTitles").addEventListener("change", showOrHideTheTitles);
       document.getElementById("roomSave").addEventListener("click", askWhatToSave);
       document.getElementById("roomOverview").addEventListener("click", showTheOverview);
       openedFiles.openWith(document.getElementById("roomOpen"), document.getElementById("roomFile"), showThatItIsNotStarted);

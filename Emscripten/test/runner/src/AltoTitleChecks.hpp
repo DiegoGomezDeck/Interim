@@ -17,6 +17,8 @@ private:
   static const std::string READ_TITLES;
   static const std::string TOLD_TITLE;
   static const std::string ONE_ALTO;
+  static const std::string TWO_ALTOS;
+  static const std::string SHOWN;
   static const std::string LONG_TITLE;
   static const std::string SHORT_TITLE;
   static const std::string TURNED;
@@ -26,6 +28,8 @@ private:
   const Resources     _resources;
 
   std::unique_ptr<Room> roomOfOne() const;
+
+  std::unique_ptr<Room> roomOf(const std::string& altos) const;
 
   void testTitleShowsTheSpeedOfEveryAltoFocusedOrNot(Report& report) const;
 
@@ -38,6 +42,10 @@ private:
   void testTitleSetsTheNameApartFromTheSpeed(Report& report) const;
 
   void testSpeedInTheTitleOpensTheCard(Report& report) const;
+
+  void testPanelHidesAndShowsTheTitlesOfAllTheAltos(Report& report) const;
+
+  void testHiddenTitleShowsUnderThePointer(Report& report) const;
 
   static JSON told(const Room& room, const std::string& place);
 
