@@ -3,7 +3,9 @@
 #include <utility>
 
 
-static const std::string OFF = "off";
+static const std::string    OFF         = "off";
+static const std::string    HYTYPE      = "HyType";
+static const unsigned short NO_CURRENT  = 0;
 
 InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress, const AltoBoards& boards, InterimSessionHost* host) :
   _proms(proms),
@@ -18,6 +20,7 @@ InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system
   _noAudioSink(),
   _audioSink(&_noAudioSink),
   _hasLoudspeaker(false),
+  _hyTypePrinter(),
   _noCable(),
   _cable(&_noCable),
   _transceiver(),
@@ -51,6 +54,9 @@ void InterimSession::connect(PoweredAlto* powered) {
   powered->connectAudioSink(_audioSink);
   if (_hasLoudspeaker) {
     powered->plugLoudspeaker();
+  }
+  if (_hyTypePrinter != nullptr) {
+    plugHyTypePrinterInto(powered);
   }
   powered->alto()->connectPageSink(&_printTray);
   powered->alto()->connectHostInterface(_cable);
@@ -99,6 +105,17 @@ void InterimSession::connectAudioSink(AudioSink* sink) {
 void InterimSession::plugLoudspeaker() {
   _hasLoudspeaker = true;
   _powered->plugLoudspeaker();
+}
+
+void InterimSession::plugHyTypePrinter() {
+  _hyTypePrinter = std::make_unique<HyTypePrinter>();
+  _hyTypePrinter->connect(&_printTray);
+  plugHyTypePrinterInto(_powered.get());
+}
+
+void InterimSession::plugHyTypePrinterInto(PoweredAlto* powered) {
+  _hyTypePrinter->outputLatched(powered->alto()->cycles(), NO_CURRENT);
+  powered->alto()->plugIntoUtilityPort(_hyTypePrinter.get());
 }
 
 void InterimSession::plugIntoCable(EthernetCable* cable) {
@@ -182,11 +199,21 @@ const std::string& InterimSession::haltReason() const {
 void InterimSession::saveTo(SnapshotWriter* writer) const {
   _powered->alto()->saveTo(writer);
   writer->writeBool(OFF, _isOff);
+  if (_hyTypePrinter != nullptr) {
+    writer->openSection(HYTYPE);
+    _hyTypePrinter->saveTo(writer);
+    writer->closeSection();
+  }
 }
 
 void InterimSession::restoreFrom(SnapshotReader* reader) {
   _powered->alto()->restoreFrom(reader);
   _isOff = reader->readBool(OFF, false);
+  if (_hyTypePrinter != nullptr && reader->has(HYTYPE)) {
+    reader->openSection(HYTYPE);
+    _hyTypePrinter->restoreFrom(reader);
+    reader->closeSection();
+  }
   _powered->alto()->input()->pacer()->releaseAll();
   _powered->activity()->startFrame();
 }

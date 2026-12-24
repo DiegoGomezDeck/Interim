@@ -10,6 +10,7 @@ const std::string Run::AUTO_AND_BUTTON = "auto+button";
 const std::string Run::AUTO            = "auto";
 const std::string Run::BUTTON          = "button";
 const std::string Run::LOUDSPEAKER     = "loudspeaker";
+const std::string Run::HYTYPE          = "hytype";
 
 Run::Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
          const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,
@@ -144,6 +145,14 @@ bool Run::printsOnDover() const {
 
 bool Run::hasLoudspeaker() const {
   return _utilityPort == LOUDSPEAKER;
+}
+
+bool Run::printsOnHyType() const {
+  return _utilityPort == HYTYPE;
+}
+
+bool Run::prints() const {
+  return printsOnDover() || printsOnHyType();
 }
 
 bool Run::playsAudioDAC() const {

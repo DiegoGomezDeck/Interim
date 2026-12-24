@@ -8,6 +8,7 @@
 #include "disk/DiskPack.hpp"
 #include "disk/DiskUnit.hpp"
 #include "ethernet/EthernetTransceiver.hpp"
+#include "hytype/HyTypePrinter.hpp"
 #include "input/HostPointer.hpp"
 #include "input/PacedInput.hpp"
 #include "room/CycledMachine.hpp"
@@ -45,6 +46,7 @@ private:
   NoAudioSink                             _noAudioSink;
   AudioSink*                              _audioSink;
   bool                                    _hasLoudspeaker;
+  std::unique_ptr<HyTypePrinter>          _hyTypePrinter;
   NoEthernetCable                         _noCable;
   EthernetCable*                          _cable;
   std::unique_ptr<PoweredTransceiver>     _transceiver;
@@ -59,6 +61,8 @@ private:
   void startCold();
 
   void connect(PoweredAlto* powered);
+
+  void plugHyTypePrinterInto(PoweredAlto* powered);
 
   void measureSpeed(double startMillis);
 
@@ -86,6 +90,8 @@ public:
   void connectAudioSink(AudioSink* sink) override;
 
   void plugLoudspeaker();
+
+  void plugHyTypePrinter();
 
   void plugIntoCable(EthernetCable* cable);
 

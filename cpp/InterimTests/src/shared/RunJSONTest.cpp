@@ -74,11 +74,21 @@ TEST_CASE("RunJSON reads \"utilityPort\": \"loudspeaker\" as a run whose Alto ha
   CHECK_FALSE(RunJSON::read("bare.json", "{\"utilityPort\": null, \"drive0\": null}").hasLoudspeaker());
 }
 
-TEST_CASE("RunJSON refuses a device other than the loudspeaker in the utility port") {
+TEST_CASE("RunJSON reads \"utilityPort\": \"hytype\" as a run whose Alto has a HyType printer plugged into its utility port, and so no loudspeaker; a run with it, or with a Dover, prints") {
+  const Run hyType = RunJSON::read("gypsy.json", "{\"utilityPort\": \"hytype\", \"drive0\": null}");
+  CHECK(hyType.printsOnHyType());
+  CHECK_FALSE(hyType.hasLoudspeaker());
+  CHECK(hyType.prints());
+  CHECK_FALSE(RunJSON::read("games.json", "{\"utilityPort\": \"loudspeaker\", \"drive0\": null}").printsOnHyType());
+  CHECK_FALSE(RunJSON::read("games.json", "{\"utilityPort\": \"loudspeaker\", \"drive0\": null}").prints());
+  CHECK(RunJSON::read("spruce-print.json", "{\"printer\": \"dover\", \"drive0\": null}").prints());
+}
+
+TEST_CASE("RunJSON refuses a device other than the loudspeaker and the HyType printer in the utility port") {
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"utilityPort\": \"diablo\", \"drive0\": null}"),
-                       "the run x.json says utilityPort \"diablo\": it is \"loudspeaker\" or null", std::invalid_argument);
+                       "the run x.json says utilityPort \"diablo\": it is \"loudspeaker\", \"hytype\" or null", std::invalid_argument);
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"utilityPort\": true, \"drive0\": null}"),
-                       "the run x.json says utilityPort true: it is \"loudspeaker\" or null", std::invalid_argument);
+                       "the run x.json says utilityPort true: it is \"loudspeaker\", \"hytype\" or null", std::invalid_argument);
 }
 
 TEST_CASE("RunJSON reads \"playsAudioDAC\": true as a run whose programs play through the audio DAC every Alto has; runs without it, or with false, play nothing there") {

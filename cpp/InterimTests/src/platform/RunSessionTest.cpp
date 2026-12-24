@@ -93,6 +93,22 @@ TEST_CASE("RunSession plugs a loudspeaker into the utility port of the Alto of a
   CHECK(heardFromUTILOUT("{\"drive0\": null}").empty());
 }
 
+static int sheetsFedFromUTILOUT(const std::string& json) {
+  const unsigned short feed1023 = 0101777;
+  const PROMImagesFake proms    = AltoIIPROMImagesFake::holding(UTILOUTMicrocodeFake());
+  std::ostringstream   out;
+  MillisClockFake      clock;
+  ConsoleSessionHost   host(&clock, out);
+  RunSession           running(RunJSON::read("gypsy.json", json), &proms, RESTRICTED, &host);
+  UTILOUTMicrocodeFake::storeAtUTILOUT(running.session()->machine(), feed1023);
+  return running.session()->printTray().pages();
+}
+
+TEST_CASE("RunSession plugs a HyType printer into the utility port of the Alto of a run that says so, and its sheets fall into the session's print tray") {
+  CHECK(sheetsFedFromUTILOUT("{\"drive0\": null, \"utilityPort\": \"hytype\"}") == 2);
+  CHECK(sheetsFedFromUTILOUT("{\"drive0\": null, \"utilityPort\": \"loudspeaker\"}") == 0);
+}
+
 static bool hasOrbitBoard(const std::string& json) {
   const PROMImagesFake proms = AltoIIPROMImagesFake::running();
   std::ostringstream   out;

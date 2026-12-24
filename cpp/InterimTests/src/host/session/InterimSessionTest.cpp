@@ -782,3 +782,54 @@ TEST_CASE("InterimSession opened from a snapshot that does not say whether its A
   CHECK_FALSE(opened.isOff());
   CHECK(opened.cycles() == CYCLES_IN_TEN_MILLIS);
 }
+
+static const unsigned short FEED_300 = 0100454;
+
+TEST_CASE("InterimSession keeps the paper of the HyType printer plugged into its Alto where it was when the Alto is powered off and on: the printer has a power supply of its own (manual 5.4.1)") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::holding(UTILOUTMicrocodeFake());
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  session.plugHyTypePrinter();
+  UTILOUTMicrocodeFake::storeAtUTILOUT(session.machine(), FEED_300);
+  CHECK(session.printTray().pages() == 0);
+  session.powerOff();
+  session.powerOn();
+  UTILOUTMicrocodeFake::storeAtUTILOUT(session.machine(), FEED_300);
+  CHECK(session.printTray().pages() == 1);
+}
+
+TEST_CASE("InterimSession opened from a snapshot has the paper of its HyType printer where it was") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::holding(UTILOUTMicrocodeFake());
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  InterimSession             saved(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  InterimSession             opened(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  saved.plugHyTypePrinter();
+  opened.plugHyTypePrinter();
+  UTILOUTMicrocodeFake::storeAtUTILOUT(saved.machine(), FEED_300);
+  SnapshotCopy::copy(saved, &opened);
+  opened.powerOff();
+  opened.powerOn();
+  UTILOUTMicrocodeFake::storeAtUTILOUT(opened.machine(), FEED_300);
+  CHECK(opened.printTray().pages() == 1);
+}
+
+TEST_CASE("InterimSession opened from a snapshot saved without a HyType printer has the paper of its own as it was") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::holding(UTILOUTMicrocodeFake());
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  InterimSession             saved(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  InterimSession             opened(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  const auto                 snapshot = std::make_unique<Snapshot>();
+  SnapshotWriter             writer(snapshot.get());
+  saved.saveTo(&writer);
+  SnapshotReader reader(snapshot.get());
+  opened.plugHyTypePrinter();
+  opened.restoreFrom(&reader);
+  UTILOUTMicrocodeFake::storeAtUTILOUT(opened.machine(), FEED_300);
+  CHECK(opened.printTray().pages() == 0);
+}

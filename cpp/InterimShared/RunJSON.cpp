@@ -110,7 +110,14 @@ bool RunJSON::printsOnDover(const std::string& owner, const FlatJSONObject& run)
 }
 
 std::string RunJSON::utilityPort(const std::string& owner, const FlatJSONObject& run) {
-  return isFitted(owner, run, UTILITY_PORT, Run::LOUDSPEAKER) ? Run::LOUDSPEAKER : NONE;
+  if (!run.has(UTILITY_PORT) || run.isNull(UTILITY_PORT)) {
+    return NONE;
+  }
+  const std::string said = run.said(UTILITY_PORT);
+  if (said != quoted(Run::LOUDSPEAKER) && said != quoted(Run::HYTYPE)) {
+    throw std::invalid_argument(owner + " says " + UTILITY_PORT + " " + said + ": it is " + quoted(Run::LOUDSPEAKER) + ", " + quoted(Run::HYTYPE) + " or null");
+  }
+  return run.text(UTILITY_PORT);
 }
 
 bool RunJSON::isFitted(const std::string& owner, const FlatJSONObject& run, const std::string& key, const std::string& device) {

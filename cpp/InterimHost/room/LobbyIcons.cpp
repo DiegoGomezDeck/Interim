@@ -25,7 +25,7 @@ bool LobbyIcons::hasSound(const Run& run) {
 }
 
 bool LobbyIcons::hasPrinter(const Run& run) {
-  return run.printsOnDover();
+  return run.prints();
 }
 
 bool LobbyIcons::anyOf(const Room& room, bool (*has)(const Run& run)) {

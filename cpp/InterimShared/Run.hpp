@@ -39,6 +39,7 @@ public:
   static const std::string AUTO;
   static const std::string BUTTON;
   static const std::string LOUDSPEAKER;
+  static const std::string HYTYPE;
 
   Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
       const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,
@@ -88,6 +89,10 @@ public:
   bool printsOnDover() const;
 
   bool hasLoudspeaker() const;
+
+  bool printsOnHyType() const;
+
+  bool prints() const;
 
   bool playsAudioDAC() const;
 

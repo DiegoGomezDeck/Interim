@@ -16,6 +16,9 @@ RunSession::RunSession(const Run& run, const KeptPROMs& proms, std::unique_ptr<c
   if (run.hasLoudspeaker()) {
     _session.plugLoudspeaker();
   }
+  if (run.printsOnHyType()) {
+    _session.plugHyTypePrinter();
+  }
 }
 
 RunSession::RunSession(const Run& run, const PROMImages* proms, const std::string& restricted, InterimSessionHost* host) :

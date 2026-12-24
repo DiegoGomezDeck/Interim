@@ -28,8 +28,9 @@ TEST_CASE("LobbyIcons gives Sound to a run with a loudspeaker in its utility por
   CHECK(titlesOf("{\"playsAudioDAC\": true, \"drive0\": null}") == std::vector<std::string>{"Sound"});
 }
 
-TEST_CASE("LobbyIcons gives Printer to a run with a Dover") {
+TEST_CASE("LobbyIcons gives Printer to a run with a Dover and to one with a HyType printer") {
   CHECK(titlesOf("{\"printer\": \"dover\", \"drive0\": null}") == std::vector<std::string>{"Printer"});
+  CHECK(titlesOf("{\"utilityPort\": \"hytype\", \"drive0\": null}") == std::vector<std::string>{"Printer"});
 }
 
 TEST_CASE("LobbyIcons gives a room the icons of all its Altos, each once and always in the same order") {
