@@ -76,7 +76,7 @@ TEST_CASE("The web runs featured are the ones chosen for the Highlights of the l
       featured.insert(catalogue.run(index).file());
     }
   }
-  CHECK(featured == std::set<std::string>{"animation.json", "astro-roids.json", "bravo.json", "bravox.json", "dali-clock.json", "draw.json", "keytest.json", "missile-command.json", "music.json", "pinball.json", "st80-maststlk.json", "star-wars.json", "xmsmall.json"});
+  CHECK(featured == std::set<std::string>{"animation.json", "astro-roids.json", "bravo.json", "bravox.json", "dali-clock.json", "draw.json", "gypsy.json", "keytest.json", "missile-command.json", "music.json", "pinball.json", "st80-maststlk.json", "star-wars.json", "xmsmall.json"});
 }
 
 TEST_CASE("RunCatalogue reads the web's xmsmall run as the iOS app boots it: the Executive and Smalltalk-76 from xmsmall.dsk on the 1K control RAM") {
