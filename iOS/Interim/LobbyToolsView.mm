@@ -14,6 +14,7 @@ static const CGFloat   BORDER_WIDTH  = 1;
 static const CGFloat   GAP           = 12;
 
 @implementation LobbyToolsView {
+  UIStackView*        _stack;
   NSLayoutConstraint* _aboutWidth;
   NSLayoutConstraint* _searchWidth;
   NSLayoutConstraint* _filtersWidth;
@@ -26,19 +27,32 @@ static const CGFloat   GAP           = 12;
     _aboutButton   = [LobbyToolsView newAboutButton];
     _searchField   = [LobbyToolsView newSearchField];
     _filtersView   = filtersView;
-    self.axis      = UILayoutConstraintAxisVertical;
-    self.alignment = UIStackViewAlignmentLeading;
-    self.spacing   = GAP;
-    for (UIView* tool in @[ _aboutButton, _searchField, _filtersView ]) {
-      [self addArrangedSubview:tool];
-    }
+    _stack         = [LobbyToolsView newStackOf:@[ _aboutButton, _searchField, _filtersView ]];
+    [self addSubview:_stack];
     _aboutWidth    = [_aboutButton.widthAnchor constraintEqualToConstant:0];
     _searchWidth   = [_searchField.widthAnchor constraintEqualToConstant:0];
     _filtersWidth  = [_filtersView.widthAnchor constraintEqualToConstant:0];
     _filtersHeight = [_filtersView.heightAnchor constraintEqualToConstant:0];
-    [NSLayoutConstraint activateConstraints:@[ _aboutWidth, _searchWidth, _filtersWidth, _filtersHeight, [_searchField.heightAnchor constraintEqualToConstant:SEARCH_HEIGHT] ]];
+    [NSLayoutConstraint activateConstraints:@[
+      _aboutWidth,
+      _searchWidth,
+      _filtersWidth,
+      _filtersHeight,
+      [_searchField.heightAnchor constraintEqualToConstant:SEARCH_HEIGHT],
+      [_stack.topAnchor constraintEqualToAnchor:self.topAnchor],
+      [_stack.leadingAnchor constraintEqualToAnchor:self.leadingAnchor]
+    ]];
   }
   return self;
+}
+
++ (UIStackView*)newStackOf:(NSArray<UIView*>*)tools {
+  UIStackView* stack = [[UIStackView alloc] initWithArrangedSubviews:tools];
+  stack.translatesAutoresizingMaskIntoConstraints = NO;
+  stack.axis                                      = UILayoutConstraintAxisVertical;
+  stack.alignment                                 = UIStackViewAlignmentLeading;
+  stack.spacing                                   = GAP;
+  return stack;
 }
 
 + (UIButton*)newAboutButton {
@@ -76,7 +90,7 @@ static const CGFloat   GAP           = 12;
   _searchWidth.constant   = compact ? width : MIN(width, WIDEST_SEARCH);
   _filtersWidth.constant  = width;
   _filtersHeight.constant = [_filtersView placeButtonsInWidth:width wrapped:!compact];
-  return ceil([self systemLayoutSizeFittingSize:UILayoutFittingCompressedSize].height);
+  return ceil([_stack systemLayoutSizeFittingSize:UILayoutFittingCompressedSize].height);
 }
 
 @end

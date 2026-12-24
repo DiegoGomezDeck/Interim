@@ -1,6 +1,6 @@
 #import "LobbyFiltersView.h"
 
-@interface LobbyToolsView : UIStackView
+@interface LobbyToolsView : UIView
 
 @property(nonatomic, readonly) UIButton*          aboutButton;
 @property(nonatomic, readonly) UISearchTextField* searchField;
