@@ -1,0 +1,122 @@
+<details data-include="disks"></details>
+<p>You draw the edge of a letter D with curves, PrePress turns it into dots, and Bravo writes with it. Click the red points of the picture in their order. They need not be exact:</p>
+<svg viewBox="55 95 530 530" role="img" aria-label="The square of FRED with the letter D: the points 1 to 7 of its outer edge, 8 to 14 of its inner edge, and the four sides, L, R, T and B">
+  <rect x="55" y="95" width="530" height="530" fill="#fff"/>
+  <rect x="65" y="105" width="510" height="510" fill="none" stroke="#000" stroke-width="1.5"/>
+  <g fill="none" stroke="#0050c8" stroke-width="1.5" stroke-dasharray="8 6">
+    <path d="M130 105V615"/>
+    <path d="M490 105V615"/>
+    <path d="M65 180H575"/>
+    <path d="M65 540H575"/>
+  </g>
+  <g fill="none" stroke="#000" stroke-width="2.5">
+    <path d="M160 540L160 180"/>
+    <path d="M160 180C200 180 237 177 280 190C323 203 390 232 420 260C450 288 460 327 460 360C460 393 450 432 420 460C390 488 323 517 280 530C237 543 200 540 160 540"/>
+    <path d="M240 500L240 220"/>
+    <path d="M240 220C263 220 288 223 310 235C332 247 358 269 370 290C382 311 385 337 385 360C385 383 382 409 370 430C358 451 332 473 310 485C288 497 263 500 240 500"/>
+  </g>
+  <g fill="#c00000" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle">
+    <circle cx="160" cy="540" r="5"/><text x="140" y="548">1</text>
+    <circle cx="160" cy="180" r="5"/><text x="140" y="182">2</text>
+    <circle cx="280" cy="190" r="5"/><text x="282" y="176">3</text>
+    <circle cx="420" cy="260" r="5"/><text x="436" y="254">4</text>
+    <circle cx="460" cy="360" r="5"/><text x="480" y="366">5</text>
+    <circle cx="420" cy="460" r="5"/><text x="438" y="476">6</text>
+    <circle cx="280" cy="530" r="5"/><text x="284" y="556">7</text>
+    <circle cx="240" cy="500" r="5"/><text x="260" y="486">8</text>
+    <circle cx="240" cy="220" r="5"/><text x="260" y="244">9</text>
+    <circle cx="310" cy="235" r="5"/><text x="304" y="261">10</text>
+    <circle cx="370" cy="290" r="5"/><text x="352" y="304">11</text>
+    <circle cx="385" cy="360" r="5"/><text x="365" y="366">12</text>
+    <circle cx="370" cy="430" r="5"/><text x="352" y="432">13</text>
+    <circle cx="310" cy="485" r="5"/><text x="302" y="473">14</text>
+  </g>
+  <g fill="#0050c8" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle">
+    <text x="118" y="366">L</text>
+    <text x="504" y="366">R</text>
+    <text x="548" y="172">T</text>
+    <text x="548" y="562">B</text>
+  </g>
+</svg>
+<ol>
+  <li>
+    <h3>Start FRED</h3>
+    <p><code class="type">Fred</code></p>
+    <p class="see">An empty square, and under it a menu.</p>
+  </li>
+  <li>
+    <h3>Draw the stem, a straight line</h3>
+    <p>With the cursor in the square, click <b class="blue">BLUE</b> to start a curve: the menu changes to <samp>MAKE</samp>. Click <b class="red">RED</b> at 1 and at 2, and <b class="blue">BLUE</b> to finish.</p>
+    <p class="see">A line from 1 to 2. Wait about 3 seconds, until the first menu is back, before each new curve: FRED loses the clicks it gets before.</p>
+  </li>
+  <li>
+    <h3>Draw the outer edge, a curve</h3>
+    <p>Click <b class="blue">BLUE</b> to start. <b class="yellow">YELLOW</b> at 2, which joins the curve to the end of the line; <b class="red">RED</b> at 3, 4, 5, 6 and 7; <b class="yellow">YELLOW</b> at 1. <b class="blue">BLUE</b> to finish.</p>
+    <p class="see">A smooth curve through all the points. The edge has to be closed, so the two joints go with <b class="yellow">YELLOW</b>.</p>
+  </li>
+  <li>
+    <h3>Draw the inner edge</h3>
+    <p>The same again: the line with <b class="blue">BLUE</b>, <b class="red">RED</b> at 8 and 9, <b class="blue">BLUE</b>. Then the curve with <b class="blue">BLUE</b>, <b class="yellow">YELLOW</b> at 9, <b class="red">RED</b> from 10 to 14, <b class="yellow">YELLOW</b> at 8, <b class="blue">BLUE</b>.</p>
+    <p class="see">The outline of a D.</p>
+  </li>
+  <li>
+    <h3>Open a file for the letter</h3>
+    <p>Click <b class="red">RED</b> on <samp>FONT</samp>, in the menu, and then on <samp>Get SF file</samp>. Type <code>LETTER.SF</code> and <kbd>Return</kbd>, and <kbd>Y</kbd> to create it.</p>
+  </li>
+  <li>
+    <h3>Say where the letter begins and ends</h3>
+    <p>Click <b class="red">RED</b> on <samp>Define &amp; Write</samp>. Click <b class="red">RED</b> on <samp>Left &amp; Right</samp>, <b class="red">RED</b> on the line L of the picture and <b class="yellow">YELLOW</b> on the line R. Click <b class="red">RED</b> on <samp>Top &amp; Bottom</samp>, <b class="red">RED</b> on the line T and <b class="yellow">YELLOW</b> on the line B, the one the letter stands on. Wait a second or two after each click, until its line appears: FRED loses the next one if it comes before. Then <b class="red">RED</b> on <samp>OK</samp>.</p>
+    <p class="see">A frame with its four sides around the letter, a little wider than it. If one is missing, click again what it lacks, or the letter will lie over its neighbors in the text.</p>
+  </li>
+  <li>
+    <h3>Say how large the letter is</h3>
+    <p>Click <b class="red">RED</b> on <samp>Width &amp; Height</samp>. Type <code>500</code> and <kbd>Return</kbd>, twice, and click <b class="red">RED</b> on <samp>OK</samp>. The height of the square is then the size of the font, and the letter takes about two thirds of it.</p>
+  </li>
+  <li>
+    <h3>Name the font and the letter</h3>
+    <p>Press <kbd>F</kbd>, type <code>LETTER</code> and <kbd>Return</kbd>, and <kbd>Return</kbd> again to accept. At <samp>Character:</samp> press <kbd>Shift+D</kbd>.</p>
+    <p class="see"><samp>Outline composed of 2 closed curve(s)</samp>. Any other number means that a joint is not closed.</p>
+  </li>
+  <li>
+    <h3>Leave FRED</h3>
+    <p>Click <b class="red">RED</b> on <samp>Main Menu</samp> and on <samp>Quit</samp>. Press <kbd>Y</kbd>, and <kbd>Return</kbd> after <samp>closing file LETTER.SF</samp>.</p>
+    <p class="see">The Executive again.</p>
+  </li>
+  <li>
+    <h3>Give the curves to PrePress</h3>
+    <p><code class="type">PrePress ReadSF LETTER.SF</code></p>
+  </li>
+  <li>
+    <h3>Turn them into dots</h3>
+    <p><code class="type">PrePress Convert 36/P 720/D 0/R</code></p>
+    <p class="see">PrePress works out which dots of the screen fall inside the edge, for a font of 36 points on a screen of 72 dots per inch. The curves have no size: the same ones give any other.</p>
+  </li>
+  <li>
+    <h3>Look at the dots</h3>
+    <p><code class="type">PrePress Show</code></p>
+    <p class="see">Your letter, larger. The space bar goes back to the Executive.</p>
+  </li>
+  <li>
+    <h3>Make the font of the Alto</h3>
+    <p><code class="type">PrePress MakeAL ACTemp/S LETTER36.AL/O</code></p>
+  </li>
+  <li>
+    <h3>Start Bravo with it</h3>
+    <p><code class="type">Bravo/i</code></p>
+    <p class="see">A blank screen for nearly a minute, as Bravo reads its fonts again, and then <samp>READY</samp>. Do not type before.</p>
+  </li>
+  <li>
+    <h3>Write</h3>
+    <p>Press <kbd>i</kbd> (Insert), type <code>Design</code> and press <kbd>Esc</kbd>.</p>
+    <p class="onlyWeb">While the Alto has your mouse, the browser takes the first <kbd>Esc</kbd> to give it back: press it again.</p>
+  </li>
+  <li>
+    <h3>Put your letter in the text</h3>
+    <p>Click <b class="red">RED</b> on the D. Press <kbd>l</kbd> (Look) and <kbd>2</kbd>, the number of your font.</p>
+    <p class="see">The D you drew, among the letters of Times Roman. Give this look only to letters you have drawn: the others are empty in this font, and vanish.</p>
+  </li>
+</ol>
+<details data-include="mouse"></details>
+<details data-include="executive"></details>
+<details data-include="history-fonts"></details>
+<details data-include="history-bravo"></details>
