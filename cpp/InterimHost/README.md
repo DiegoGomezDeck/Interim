@@ -179,7 +179,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   them inside, and `html` gives what a host shows (`HelpHTML`): each step with the label of its Alto, and each command as a
   button with the machine it is for and what it types. The format is in `resources/help/README.md`.
   `HelpPage` makes it a whole page for a host with a web view, with the `help` of the JSON when there is no text,
-  and the label and help of the snapshot the room starts from, if any, above it. `usingInterim()` is the page of the general help,
+  and the label, the help and the `SnapshotNotes` (the description and author typed by whoever saved it, shown as typed) of the snapshot the room starts from, if any, above it. `usingInterim()` is the page of the general help,
   `resources/help/using-interim.html`, and `about()` that of the text on the Alto, `resources/help/about.html`, unfolded. The page tells its host
   what to type, which demo to open and which site to browse.
 - Credits (`credits/`): `Credits` introduces and lists each `Credit`: a site or a person, what it gave and the link to download it from.

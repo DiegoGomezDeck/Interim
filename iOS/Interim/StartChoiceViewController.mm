@@ -44,6 +44,7 @@ static NSString* textOf(const std::string& text) {
   __weak id<StartChoiceDelegate>       _delegate;
   dispatch_queue_t                     _reading;
   NSMutableDictionary<NSString*, NSArray<UIImage*>*>* _screens;
+  NSMutableDictionary<NSString*, NSString*>*          _notes;
 }
 
 - (instancetype)initWithRoom:(const Room&)room
@@ -61,6 +62,7 @@ static NSString* textOf(const std::string& text) {
     _delegate  = delegate;
     _reading   = dispatch_queue_create(QUEUE, dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INITIATED, 0));
     _screens   = [NSMutableDictionary dictionary];
+    _notes     = [NSMutableDictionary dictionary];
     [self listTheUsers];
     self.title = textOf(room.name());
   }
@@ -70,31 +72,42 @@ static NSString* textOf(const std::string& text) {
 - (void)viewDidLoad {
   [super viewDidLoad];
   [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:CELL];
-  [self readTheScreensOf:*_named];
-  [self readTheScreensOf:*_saved];
+  [self readEachOf:*_named];
+  [self readEachOf:*_saved];
 }
 
-- (void)readTheScreensOf:(const OfferedSnapshots&)offered {
+- (void)readEachOf:(const OfferedSnapshots&)offered {
   __weak StartChoiceViewController* const weakSelf = self;
   for (int index = 0; index < offered.size(); index++) {
     const std::string file = offered.file(index);
     dispatch_async(_reading, ^{
-      if (weakSelf == nil) {
-        return;
+      if (weakSelf != nil) {
+        [StartChoiceViewController read:file for:weakSelf];
       }
-      NSArray<UIImage*>* const screens = SnapshotScreenImages::of(file);
-      dispatch_async(dispatch_get_main_queue(), ^{
-        [weakSelf showScreens:screens ofFile:textOf(file)];
-      });
     });
   }
 }
 
-- (void)showScreens:(NSArray<UIImage*>*)screens ofFile:(NSString*)file {
-  if (screens.count > 0) {
-    _screens[file] = screens;
-    [self.tableView reconfigureRowsAtIndexPaths:self.tableView.indexPathsForVisibleRows ?: @[]];
++ (void)read:(const std::string&)file for:(StartChoiceViewController*)choice {
+  try {
+    const RoomSnapshot                      saved(file);
+    NSArray<UIImage*>* const                screens  = SnapshotScreenImages::of(saved);
+    NSString* const                         notes    = textOf(saved.notes().text());
+    NSString* const                         name     = textOf(file);
+    __weak StartChoiceViewController* const weakSelf = choice;
+    dispatch_async(dispatch_get_main_queue(), ^{
+      [weakSelf showScreens:screens notes:notes ofFile:name];
+    });
   }
+  catch (const std::exception& refused) {
+    NSLog(@"%s: %s", file.c_str(), refused.what());
+  }
+}
+
+- (void)showScreens:(NSArray<UIImage*>*)screens notes:(NSString*)notes ofFile:(NSString*)file {
+  _screens[file] = screens;
+  _notes[file]   = notes;
+  [self.tableView reconfigureRowsAtIndexPaths:self.tableView.indexPathsForVisibleRows ?: @[]];
 }
 
 - (void)listTheUsers {
@@ -151,7 +164,9 @@ static NSString* textOf(const std::string& text) {
 
 - (NSAttributedString*)detailsOf:(int)index of:(const OfferedSnapshots&)offered font:(UIFont*)font {
   NSMutableAttributedString* details = [self helpOf:offered.snapshot(index) font:font];
-  [details appendAttributedString:[[NSAttributedString alloc] initWithString:details.length > 0 ? LINE : @""]];
+  [self endTheLineOf:details];
+  [details appendAttributedString:[[NSAttributedString alloc] initWithString:_notes[textOf(offered.file(index))] ?: @""]];
+  [self endTheLineOf:details];
   if (offered.isRefused(index)) {
     [details appendAttributedString:[[NSAttributedString alloc] initWithString:[NOT_OPENED stringByAppendingString:textOf(offered.refusal(index))]
                                                                     attributes:@{ NSForegroundColorAttributeName : UIColor.systemRedColor }]];
@@ -160,6 +175,12 @@ static NSString* textOf(const std::string& text) {
     [details appendAttributedString:[self screensOf:offered.file(index)]];
   }
   return details;
+}
+
+- (void)endTheLineOf:(NSMutableAttributedString*)details {
+  if (details.length > 0 && ![details.string hasSuffix:LINE]) {
+    [details appendAttributedString:[[NSAttributedString alloc] initWithString:LINE]];
+  }
 }
 
 - (NSAttributedString*)screensOf:(const std::string&)file {

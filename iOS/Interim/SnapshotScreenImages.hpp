@@ -3,7 +3,7 @@
 
 #import <UIKit/UIKit.h>
 
-#include <string>
+#include "snapshots/RoomSnapshot.hpp"
 
 
 class SnapshotScreenImages {
@@ -11,7 +11,7 @@ private:
   static UIImage* framed(UIImage* screen);
 
 public:
-  static NSArray<UIImage*>* of(const std::string& file);
+  static NSArray<UIImage*>* of(const RoomSnapshot& snapshot);
 
   static UIImage* blank();
 

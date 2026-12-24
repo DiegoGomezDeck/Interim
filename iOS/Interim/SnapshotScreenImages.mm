@@ -4,23 +4,16 @@
 
 #include "display/FrameBuffer.hpp"
 #include "screen/FrameBufferScreen.hpp"
-#include "snapshots/RoomSnapshot.hpp"
 
-#include <exception>
 #include <memory>
 
 static const CGRect AREA = { { 0, 0 }, { 90, 120 } };
 
-NSArray<UIImage*>* SnapshotScreenImages::of(const std::string& file) {
+NSArray<UIImage*>* SnapshotScreenImages::of(const RoomSnapshot& snapshot) {
   NSMutableArray<UIImage*>* images = [NSMutableArray array];
-  try {
-    for (const std::unique_ptr<FrameBuffer>& frame : RoomSnapshot(file).screens()) {
-      const FrameBufferScreen screen(frame.get());
-      [images addObject:framed(AltoScreenImage(&screen).paint())];
-    }
-  }
-  catch (const std::exception& refused) {
-    [images removeAllObjects];
+  for (const std::unique_ptr<FrameBuffer>& frame : snapshot.screens()) {
+    const FrameBufferScreen screen(frame.get());
+    [images addObject:framed(AltoScreenImage(&screen).paint())];
   }
   return images;
 }

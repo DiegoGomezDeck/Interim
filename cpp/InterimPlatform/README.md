@@ -85,7 +85,7 @@ library (files, exceptions).
   and the sectors that changed), and puts it back from the same packs; a pack not installed stays whole, and one missing or changed is refused by name. `RoomSnapshot` is the file: every
   Alto of a room, from bytes or a path, to bytes or a path. It refuses bytes that are not a snapshot or are damaged;
   `refusalFor(room)` says why a room cannot open it, empty when it can, and `machinesFor(room)` gives its Altos only to
-  a room that can. `screens()` gives the `FrameBuffer` of each Alto as it was saved, with no Alto built, for a host to show. Names, texts and pack files are not hardware and never keep a snapshot from opening. `withRoomFile` puts in it the `RoomFile` it was saved in, its demo (`rooms/x.json` or `runs/x.json`) and its JSON, and
+  a room that can. `screens()` gives the `FrameBuffer` of each Alto as it was saved, with no Alto built, for a host to show. `withNotes` puts in it the `SnapshotNotes` of whoever saves it, a description and an author, each written only if there is one. Names, texts and pack files are not hardware and never keep a snapshot from opening. `withRoomFile` puts in it the `RoomFile` it was saved in, its demo (`rooms/x.json` or `runs/x.json`) and its JSON, and
   `roomFileOr(today)` and `roomOr(today)` give that file and its `Room`, a run on the UDP cable at the host address it was saved with. They give today's
   for a snapshot that carries none, or one this version cannot read. A step that
   changes the shape of a field the core saves goes on reading its old name (`SnapshotNamesTest` lists the names).

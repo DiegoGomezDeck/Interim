@@ -4,6 +4,7 @@
 #include "NamedSnapshot.hpp"
 #include "Room.hpp"
 #include "RunFolder.hpp"
+#include "help/SnapshotNotes.hpp"
 
 #include <string>
 #include <vector>
@@ -31,6 +32,8 @@ private:
 
   static std::string helpOf(const NamedSnapshot& snapshot);
 
+  static std::string paragraphOf(const SnapshotNotes& notes);
+
   static std::string paragraphOf(const std::string& marked);
 
   static std::vector<std::string> labelsOf(const Room& room);
@@ -40,7 +43,7 @@ public:
 
   std::string of(const Room& room, const std::string& demo) const;
 
-  std::string of(const Room& room, const std::string& demo, const NamedSnapshot& snapshot) const;
+  std::string of(const Room& room, const std::string& demo, const NamedSnapshot& snapshot, const SnapshotNotes& notes) const;
 
   std::string usingInterim() const;
 

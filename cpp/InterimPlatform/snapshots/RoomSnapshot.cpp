@@ -13,21 +13,26 @@
 static const std::string SIGNATURE      = "Interim snapshot";
 static const std::string ROOM_DEMO      = "room file";
 static const std::string ROOM_JSON      = "room JSON";
+static const std::string DESCRIPTION    = "description";
+static const std::string AUTHOR         = "author";
 static const size_t      CHECKSUM_BYTES = 4;
 static const int         BYTE_BITS      = 8;
 
 RoomSnapshot::RoomSnapshot(const std::vector<MachineSnapshot>& machines) :
   _machines(machines),
-  _roomFile()
+  _roomFile(),
+  _notes()
 {
 }
 
 RoomSnapshot::RoomSnapshot(const std::vector<unsigned char>& bytes) :
   _machines(),
-  _roomFile()
+  _roomFile(),
+  _notes()
 {
   const NamedBlocks blocks(blocksIn(bytes));
   _roomFile = roomFileIn(blocks);
+  _notes    = notesIn(blocks);
   while (blocks.has(nameOf(_machines.size()))) {
     _machines.push_back(MachineSnapshot(blocks.at(nameOf(_machines.size()))));
   }
@@ -67,6 +72,14 @@ std::optional<RoomFile> RoomSnapshot::roomFileIn(const NamedBlocks& blocks) {
   return RoomFile::at(textOf(blocks.at(ROOM_DEMO)), textOf(blocks.at(ROOM_JSON)));
 }
 
+SnapshotNotes RoomSnapshot::notesIn(const NamedBlocks& blocks) {
+  return SnapshotNotes(textIn(blocks, DESCRIPTION), textIn(blocks, AUTHOR));
+}
+
+std::string RoomSnapshot::textIn(const NamedBlocks& blocks, const std::string& name) {
+  return blocks.has(name) ? textOf(blocks.at(name)) : "";
+}
+
 std::string RoomSnapshot::textOf(const std::vector<unsigned char>& block) {
   return std::string(block.begin(), block.end());
 }
@@ -81,9 +94,20 @@ RoomSnapshot RoomSnapshot::withRoomFile(const RoomFile& file) const {
   return autonomous;
 }
 
+RoomSnapshot RoomSnapshot::withNotes(const SnapshotNotes& notes) const {
+  RoomSnapshot noted(*this);
+  noted._notes = notes;
+  return noted;
+}
+
+const SnapshotNotes& RoomSnapshot::notes() const {
+  return _notes;
+}
+
 RoomSnapshot RoomSnapshot::withMachines(const std::vector<MachineSnapshot>& machines) const {
   RoomSnapshot changed(machines);
   changed._roomFile = _roomFile;
+  changed._notes    = _notes;
   return changed;
 }
 
@@ -157,6 +181,12 @@ std::vector<unsigned char> RoomSnapshot::bytes() const {
   if (_roomFile.has_value()) {
     blocks.add(ROOM_DEMO, blockOf(_roomFile->demo()));
     blocks.add(ROOM_JSON, blockOf(_roomFile->json()));
+  }
+  if (!_notes.description().empty()) {
+    blocks.add(DESCRIPTION, blockOf(_notes.description()));
+  }
+  if (!_notes.author().empty()) {
+    blocks.add(AUTHOR, blockOf(_notes.author()));
   }
   const std::vector<unsigned char> written  = blocks.bytes();
   const std::vector<unsigned char> checksum = checksumOf(written);

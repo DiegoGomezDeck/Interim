@@ -199,7 +199,7 @@ press Start and search for `Interim room`.
 
 When the app has a snapshot that the room or run names, choosing it asks first where to start, in
 `StartChoiceViewController`: from scratch, or from one of the snapshots, each with its help and the
-screen every Alto had as it was saved (`SnapshotScreenImages`), black until it is read, in the background. With none it asks nothing and
+screen every Alto had as it was saved (`SnapshotScreenImages`), black until it is read, in the background, and the description and author it was saved with, if any. With none it asks nothing and
 starts from scratch. A snapshot that does not open, as it is damaged or carries no room and is of another hardware than today's, stays in the
 list, dim, with the reason in red under it, and the others can still be chosen; Back goes to the lobby. Started from
 a snapshot, every Alto goes on where it was, with the packs and the PROMs of the snapshot, and Help shows the help of the snapshot above
@@ -208,7 +208,7 @@ the room's. The app types nothing for the user. A run on the cable asks for its 
 ### Your snapshots
 
 Save, beside Lobby, takes a snapshot of every Alto of the room at the moment of the tap and then asks for its name in a
-`SaveSnapshotViewController`, which proposes the file name of the room or run, the date and the time, as `network-mail-2026-12-23 17.45`; a name already used gets a number after it, so no snapshot is
+`SaveSnapshotViewController`, which proposes the file name of the room or run, the date and the time, as `network-mail-2026-12-23 17.45`; a description and an author may be typed too, and show where the snapshot is chosen, and in Help once it is opened; a name already used gets a number after it, so no snapshot is
 ever written over. The room waits, for a moment too short to see, until no packet is on its cable; with a halted Alto
 nothing is saved, and an alert says why. The packs of a run live in memory only, so this is also the way to keep what was
 written on them. The snapshots are in the app's Documents, in `Snapshots/rooms/<room>/` or `Snapshots/runs/<run>/`

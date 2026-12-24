@@ -132,6 +132,7 @@ static val roomCarriedBy(const val& bytes) {
     }
     carried.set("file", file.demo());
     carried.set("text", file.json());
+    carried.set("notes", snapshot.notes().text());
     carried.set("hasPROMs", snapshot.hasPROMs());
     carried.set("packs", val::array(OriginalPacks::neededBy(snapshot, snapshot.roomOr(file.room()))));
   }
@@ -150,6 +151,7 @@ static val readSnapshot(const std::string& roomFile, const std::string& roomText
     read.set("refusal", snapshot.refusalFor(snapshot.roomOr(today.room())));
     read.set("roomText", snapshot.roomFileOr(today).json());
     read.set("hasPROMs", snapshot.hasPROMs());
+    read.set("notes", snapshot.notes().text());
     for (const std::unique_ptr<FrameBuffer>& screen : snapshot.screens()) {
       screens.call<void>("push", pictureOf(*screen));
     }
@@ -162,7 +164,7 @@ static val readSnapshot(const std::string& roomFile, const std::string& roomText
   return read;
 }
 
-static val snapshotToSave(const std::string& roomFile, const std::string& roomText, const val& lanes, bool withDisks, bool withPROMs) {
+static val snapshotToSave(const std::string& roomFile, const std::string& roomText, const val& lanes, const val& notes, bool withDisks, bool withPROMs) {
   val saved = val::object();
   try {
     const RoomFile            file(roomFile, roomText);
@@ -171,7 +173,7 @@ static val snapshotToSave(const std::string& roomFile, const std::string& roomTe
     for (const val& lane : emscripten::vecFromJSArray<val>(lanes)) {
       taken.push_back(snapshotIn(lane));
     }
-    const RoomSnapshot whole   = RoomSnapshot::ofLanes(room, taken).withRoomFile(file);
+    const RoomSnapshot whole   = RoomSnapshot::ofLanes(room, taken).withRoomFile(file).withNotes(SnapshotNotes(notes["description"].as<std::string>(), notes["author"].as<std::string>()));
     const std::string  refusal = whole.refusalFor(room);
     if (!refusal.empty()) {
       throw std::runtime_error(refusal);

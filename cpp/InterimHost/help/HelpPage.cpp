@@ -56,8 +56,8 @@ std::string HelpPage::of(const Room& room, const std::string& demo) const {
   return HEAD + fragmentOf(room, demo) + TAIL;
 }
 
-std::string HelpPage::of(const Room& room, const std::string& demo, const NamedSnapshot& snapshot) const {
-  return HEAD + helpOf(snapshot) + "<hr>" + fragmentOf(room, demo) + TAIL;
+std::string HelpPage::of(const Room& room, const std::string& demo, const NamedSnapshot& snapshot, const SnapshotNotes& notes) const {
+  return HEAD + helpOf(snapshot) + paragraphOf(notes) + "<hr>" + fragmentOf(room, demo) + TAIL;
 }
 
 std::string HelpPage::usingInterim() const {
@@ -103,6 +103,10 @@ std::string HelpPage::helpOfItsJSON(const Room& room) {
 
 std::string HelpPage::helpOf(const NamedSnapshot& snapshot) {
   return "<h3>" + HelpHTML::escaped(snapshot.label()) + "</h3>" + paragraphOf(snapshot.help());
+}
+
+std::string HelpPage::paragraphOf(const SnapshotNotes& notes) {
+  return notes.isEmpty() ? "" : "<p class=\"snapshotNotes\">" + HelpHTML::escaped(notes.text()) + "</p>";
 }
 
 std::string HelpPage::paragraphOf(const std::string& marked) {

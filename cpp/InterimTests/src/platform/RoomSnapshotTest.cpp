@@ -6,6 +6,7 @@
 #include "fakes/MillisClockFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "files/PROMImageFiles.hpp"
+#include "help/SnapshotNotes.hpp"
 #include "platform/TemporaryFolder.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
@@ -230,6 +231,15 @@ TEST_CASE("RoomSnapshot of a run on the UDP cable opens at the host address it w
   const Room           room = opened.roomOr(file.room());
   CHECK(room.machine(0).run().hostAddress() == 0123);
   CHECK(opened.refusalFor(room) == "");
+}
+
+TEST_CASE("RoomSnapshot carries the notes of who saved it, also without its PROMs and with other Altos in it, and one saved without them or before there were any has none") {
+  const SnapshotNotes notes("The Gateway knows the net.\nType `SetTime` on 101.", "Ada");
+  const RoomSnapshot  saved = snapshotOf(PLAIN).withNotes(notes);
+  CHECK(RoomSnapshot(saved.bytes()).notes().text() == notes.text());
+  CHECK(RoomSnapshot(saved.withoutPROMs().bytes()).notes().text() == notes.text());
+  CHECK(RoomSnapshot(snapshotOf(PLAIN).withNotes(SnapshotNotes("", "")).bytes()).notes().isEmpty());
+  CHECK(snapshotOf(PLAIN).withNotes(SnapshotNotes("", "")).bytes() == snapshotOf(PLAIN).bytes());
 }
 
 TEST_CASE("RoomSnapshot opened with no room at hand, as a file of the user, gives the file of the room it carries, or says why there is none to open") {

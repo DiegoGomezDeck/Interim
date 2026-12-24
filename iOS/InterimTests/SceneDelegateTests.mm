@@ -18,6 +18,7 @@
 #include "fakes/MillisClockFake.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "files/RunFolderFiles.hpp"
+#include "help/SnapshotNotes.hpp"
 #include "panels/Edge.hpp"
 #include "room/RoomCatalogue.hpp"
 #include "running/ConsoleSessionHost.hpp"
@@ -294,7 +295,7 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
 - (StartChoiceViewController*)choiceAfterSavingWithDisks:(BOOL)disks withROMs:(BOOL)roms {
   [self openTheRun:XMSMALL];
   [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskToSave:[self alto]];
-  [(id<SaveSnapshotViewControllerDelegate>) _scene.delegate saveSnapshot:nil didChoose:SAVED_HERE withDisks:disks withROMs:roms];
+  [(id<SaveSnapshotViewControllerDelegate>) _scene.delegate saveSnapshot:nil didChoose:SAVED_HERE withNotes:SnapshotNotes("One Alto", "Ada") withDisks:disks withROMs:roms];
   [self dismissWhatIsPresented];
   [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskForLobby:[self alto]];
   [self openTheRun:XMSMALL];
@@ -309,6 +310,7 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   const RoomSnapshot saved([choice fileOfSnapshotAt:row].fileSystemRepresentation);
   const Room         room = saved.roomFile().room();
   XCTAssertFalse(saved.hasPROMs());
+  XCTAssertEqual(saved.notes().text(), "One Alto\nBy Ada");
   XCTAssertEqual(OriginalPacks::neededBy(saved, room).size(), 1u);
   [self pick:[choice fileOfSnapshotAt:row]];
   XCTAssertTrue([[self shownController] isKindOfClass:AltoViewController.class]);
@@ -323,6 +325,7 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   const RoomFile     today("runs/" + XMSMALL, "{}");
   const RoomSnapshot saved([choice fileOfSnapshotAt:row].fileSystemRepresentation);
   XCTAssertEqual(saved.roomFileOr(today).json(), RunFolderFiles(InterimBundle::runFolder()).text(XMSMALL));
+  XCTAssertEqual(saved.notes().text(), "One Alto\nBy Ada");
   [choice deleteSnapshotAt:row];
   XCTAssertEqual([self rowOfWhatIsSavedHereIn:choice], NOT_THERE);
 }

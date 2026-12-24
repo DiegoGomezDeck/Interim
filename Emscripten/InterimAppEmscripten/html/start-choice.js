@@ -26,6 +26,10 @@ function StartChoice(element) {
     return item;
   }
 
+  function showNotes(snapshot, text) {
+    items.get(snapshot).querySelector(".snapshotNotes").textContent = text;
+  }
+
   function refuse(item, reason) {
     var refusal         = document.createElement("p");
     refusal.className   = "startRefusal";
@@ -47,10 +51,12 @@ function StartChoice(element) {
     var item          = addStart(snapshot.label, snapshot.help, function() {
       startFromSnapshot(snapshot, function(reason) { refuse(item, reason); });
     });
+    var notes         = document.createElement("span");
     var screens       = document.createElement("span");
+    notes.className   = "snapshotNotes";
     screens.className = "startScreens";
     screens.append.apply(screens, labels.map(blankScreenOf));
-    item.querySelector("button").append(screens);
+    item.querySelector("button").append(notes, screens);
     items.set(snapshot, item);
   }
 
@@ -74,5 +80,5 @@ function StartChoice(element) {
     items.clear();
   }
 
-  return { offer: offer, showScreens: showScreens, close: close };
+  return { offer: offer, showNotes: showNotes, showScreens: showScreens, close: close };
 }

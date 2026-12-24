@@ -131,6 +131,8 @@
       #roomChoice .startLabel { display: block; font-size: 16px; font-weight: 600; }
       #roomChoice .startHelp { display: block; margin-top: 4px; color: var(--muted); }
       #roomChoice .startHelp:empty { display: none; }
+      #roomChoice .snapshotNotes { display: block; margin-top: 4px; }
+      #roomChoice .snapshotNotes:empty { display: none; }
       #roomChoice .startScreens { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
       #roomChoice .startScreens canvas { image-rendering: auto; width: 120px; height: 160px; border: 1px solid var(--thumbnail-border); background: #000; }
       #roomChoice li.refused .startScreens { display: none; }
@@ -145,8 +147,8 @@
       #roomSave { margin-bottom: 8px; }
       #saveQuestion label { display: flex; align-items: center; gap: 8px; min-height: 28px; }
       #saveQuestion form p { margin: 0 0 12px; font-size: 13px; }
-      #saveQuestion .saveText { margin-bottom: 12px; }
-      #saveQuestion .saveText input { flex: 1; min-width: 0; min-height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-high); color: var(--text); font: inherit; font-size: 16px; }
+      #saveQuestion .saveText { display: grid; grid-template-columns: 84px 1fr; margin-bottom: 12px; }
+      #saveQuestion .saveText input, #saveQuestion textarea { flex: 1; min-width: 0; min-height: 36px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-high); color: var(--text); font: inherit; font-size: 16px; }
       #saveQuestion input[type="checkbox"] { width: 18px; height: 18px; }
       #saveQuestion #saveProblem { color: var(--danger); overflow-wrap: anywhere; }
       #saveQuestion #saveProblem:empty { display: none; }
@@ -212,6 +214,7 @@
           <div id="roomSnapshot" class="helpPanelPart helpText" hidden>
             <h3 id="roomSnapshotLabel"></h3>
             <p id="roomSnapshotHelp"></p>
+            <p id="roomSnapshotNotes" class="snapshotNotes"></p>
           </div>
           <div id="roomGuide" class="helpPanelPart helpText"></div>
         </details>
@@ -235,6 +238,8 @@
       <p>Everything here as it was when you chose Save a snapshot. Your browser downloads it as a file, and Interim keeps no copy. To start from it use Open a snapshot, here or in the app, or send it to someone.</p>
       <form method="dialog">
         <label class="saveText">Name <input type="text" id="saveName" autocomplete="off" spellcheck="false"></label>
+        <label class="saveText">Description <textarea id="saveDescription" rows="3" placeholder="What this snapshot is, if you want to say it"></textarea></label>
+        <label class="saveText">Author <input type="text" id="saveAuthor" autocomplete="name" placeholder="Who made it, if you want to say it"></label>
         <label><input type="checkbox" id="saveDisks"> Disks</label>
         <p>Whole, as they are now. Without them the snapshot has only what changed in each disk, and opens only where Interim has the same disks.</p>
         <label><input type="checkbox" id="saveROMs"> ROMs</label>
@@ -667,9 +672,9 @@
         return made.bytes;
       }
 
-      function snapshotToSave(taken, withDisks, withROMs) {
+      function snapshotToSave(taken, notes, withDisks, withROMs) {
         return (withDisks ? Promise.resolve([]) : readOriginalPacks()).then(function(packs) {
-          return bytesOrProblem(withFiles(packs, function() { return Module.snapshotToSave(room.url, room.text, taken, withDisks, withROMs); }));
+          return bytesOrProblem(withFiles(packs, function() { return Module.snapshotToSave(room.url, room.text, taken, notes, withDisks, withROMs); }));
         });
       }
 
@@ -936,9 +941,10 @@
         help.show(url, plan.labels, isOneAlto ? machineRuns[0].help : plan.help);
       }
 
-      function showTheHelpOf(snapshot) {
+      function showTheHelpOf(snapshot, notes) {
         Module.showMarkedText(document.getElementById("roomSnapshotLabel"), snapshot.label);
         Module.showMarkedText(document.getElementById("roomSnapshotHelp"), snapshot.help);
+        document.getElementById("roomSnapshotNotes").textContent = notes;
         document.getElementById("roomSnapshot").hidden = false;
       }
 
@@ -976,7 +982,7 @@
           fetched.get(snapshot).then(function(opened) {
             fetching.abort();
             choice.close();
-            showTheHelpOf(snapshot);
+            showTheHelpOf(snapshot, opened.notes);
             startFromSnapshot(url, opened).catch(showThatItIsNotStarted);
           }, function(failure) {
             refuse(failure.message);
@@ -984,7 +990,10 @@
           });
         });
         fetched.forEach(function(opening, snapshot) {
-          opening.then(function(opened) { choice.showScreens(snapshot, opened.screens); }, function() {});
+          opening.then(function(opened) {
+            choice.showNotes(snapshot, opened.notes);
+            choice.showScreens(snapshot, opened.screens);
+          }, function() {});
         });
         showStatus("Choose where to start.");
       }
@@ -999,7 +1008,7 @@
           if (read.refusal !== "") {
             throw new Error(read.refusal);
           }
-          return { bytes: bytes, text: read.roomText, hasPROMs: read.hasPROMs, packs: read.packs, screens: read.screens };
+          return { bytes: bytes, text: read.roomText, hasPROMs: read.hasPROMs, packs: read.packs, notes: read.notes, screens: read.screens };
         });
       }
 
@@ -1030,12 +1039,15 @@
         return showTheAltos(url, text).then(showTheAltosThatWaitForTheirButton).then(function() { return fetchTheFilesOf(Array.from(machineRuns.keys())); }).then(startTheWorkers);
       }
 
-      function openTheSnapshot(reading) {
+      function openTheSnapshot(name, reading) {
         Promise.all([reading, runtime.ready]).then(function(fetched) {
           var bytes   = fetched[0];
           var carried = Module.roomCarriedBy(bytes);
           if (carried.problem !== undefined) {
             throw new Error(carried.problem);
+          }
+          if (carried.notes !== "") {
+            showTheHelpOf({ label: name.replace(/\.snapshot$/, ""), help: "" }, carried.notes);
           }
           return startFromSnapshot(carried.file, { bytes: bytes, text: carried.text, hasPROMs: carried.hasPROMs, packs: carried.packs });
         }).catch(showThatItIsNotStarted);
@@ -1164,7 +1176,7 @@
         loadTheRoom(PARAMETERS.get("opened"), openedFiles.readRoom(PARAMETERS.get("opened")));
       }
       else if (PARAMETERS.get("snapshot")) {
-        openTheSnapshot(openedFiles.readSnapshot(PARAMETERS.get("snapshot")));
+        openTheSnapshot(PARAMETERS.get("snapshot"), openedFiles.readSnapshot(PARAMETERS.get("snapshot")));
       }
       else {
         showStatus(NO_ROOM_TEXT);

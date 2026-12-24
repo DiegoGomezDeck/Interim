@@ -1,10 +1,12 @@
 #import <UIKit/UIKit.h>
 
+#include "help/SnapshotNotes.hpp"
+
 @class SaveSnapshotViewController;
 
 @protocol SaveSnapshotViewControllerDelegate <NSObject>
 
-- (void)saveSnapshot:(SaveSnapshotViewController*)controller didChoose:(NSString*)label withDisks:(BOOL)disks withROMs:(BOOL)roms;
+- (void)saveSnapshot:(SaveSnapshotViewController*)controller didChoose:(NSString*)label withNotes:(const SnapshotNotes&)notes withDisks:(BOOL)disks withROMs:(BOOL)roms;
 
 - (void)saveSnapshotDidCancel:(SaveSnapshotViewController*)controller;
 
@@ -13,6 +15,8 @@
 @interface SaveSnapshotViewController : UITableViewController
 
 @property(nonatomic, readonly) UITextField* nameField;
+@property(nonatomic, readonly) UITextView*  descriptionView;
+@property(nonatomic, readonly) UITextField* authorField;
 @property(nonatomic, readonly) UISwitch*    disksSwitch;
 @property(nonatomic, readonly) UISwitch*    romsSwitch;
 

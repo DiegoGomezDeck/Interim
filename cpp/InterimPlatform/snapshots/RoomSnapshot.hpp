@@ -2,6 +2,7 @@
 #define RoomSnapshot_hpp
 
 #include "Room.hpp"
+#include "help/SnapshotNotes.hpp"
 #include "snapshots/MachineSnapshot.hpp"
 #include "snapshots/NamedBlocks.hpp"
 #include "snapshots/RoomFile.hpp"
@@ -16,12 +17,17 @@ class RoomSnapshot {
 private:
   std::vector<MachineSnapshot> _machines;
   std::optional<RoomFile>      _roomFile;
+  SnapshotNotes                _notes;
 
   static std::string nameOf(size_t machine);
 
   static std::string countOf(int machines);
 
   static std::optional<RoomFile> roomFileIn(const NamedBlocks& blocks);
+
+  static SnapshotNotes notesIn(const NamedBlocks& blocks);
+
+  static std::string textIn(const NamedBlocks& blocks, const std::string& name);
 
   static std::string textOf(const std::vector<unsigned char>& block);
 
@@ -52,9 +58,13 @@ public:
 
   RoomSnapshot withRoomFile(const RoomFile& file) const;
 
+  RoomSnapshot withNotes(const SnapshotNotes& notes) const;
+
   RoomSnapshot withMachines(const std::vector<MachineSnapshot>& machines) const;
 
   RoomSnapshot withoutPROMs() const;
+
+  const SnapshotNotes& notes() const;
 
   const RoomFile& roomFile() const;
 

@@ -169,7 +169,7 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
     const RoomSnapshot saved(file.fileSystemRepresentation);
     const RoomSnapshot opened = OriginalPacks(InterimBundle::restrictedFolder()).putBackIn(saved, saved.roomOr(saved.roomFile().room()));
     opened.requirePROMs(PROMImageFiles(InterimBundle::promFolder()));
-    [self leaveAndStart:opened];
+    [self leaveAndStart:opened named:file.lastPathComponent.stringByDeletingPathExtension];
   }
   catch (const std::exception& refused) {
     [self tell:NOT_OPENED because:refused.what()];
@@ -179,27 +179,35 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
   }
 }
 
-- (void)leaveAndStart:(const RoomSnapshot&)opened {
+- (void)leaveAndStart:(const RoomSnapshot&)opened named:(NSString*)name {
   if (_alto == nil) {
-    [self startTheRoomOf:opened];
+    [self startTheRoomOf:opened named:name];
     return;
   }
   const RoomSnapshot    kept     = opened;
   __weak SceneDelegate* weakSelf = self;
   [_alto askToLeaveAndThen:^{
-    [weakSelf leaveForTheRoomOf:kept];
+    [weakSelf leaveForTheRoomOf:kept named:name];
   }];
 }
 
-- (void)leaveForTheRoomOf:(const RoomSnapshot&)opened {
+- (void)leaveForTheRoomOf:(const RoomSnapshot&)opened named:(NSString*)name {
   [self altoViewControllerDidAskForLobby:_alto];
-  [self startTheRoomOf:opened];
+  [self startTheRoomOf:opened named:name];
 }
 
-- (void)startTheRoomOf:(const RoomSnapshot&)opened {
+- (void)startTheRoomOf:(const RoomSnapshot&)opened named:(NSString*)name {
   _chosenFile = std::make_unique<RoomFile>(opened.roomFile());
   _chosenRoom = std::make_unique<Room>(opened.roomOr(_chosenFile->room()));
-  [self start:StartFromSnapshot(opened) help:HelpPage(_helpFolder.get()).of(*_chosenRoom, _chosenFile->demo())];
+  [self start:StartFromSnapshot(opened) help:[self helpOf:opened named:name]];
+}
+
+- (std::string)helpOf:(const RoomSnapshot&)opened named:(NSString*)name {
+  const HelpPage page(_helpFolder.get());
+  if (opened.notes().isEmpty()) {
+    return page.of(*_chosenRoom, _chosenFile->demo());
+  }
+  return page.of(*_chosenRoom, _chosenFile->demo(), NamedSnapshot(name.UTF8String, name.UTF8String, ""), opened.notes());
 }
 
 - (void)hostAddressAlert:(HostAddressAlert*)alert didChoose:(int)hostAddress {
@@ -234,7 +242,7 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
 - (void)startChoice:(StartChoiceViewController*)choice didOpen:(const RoomSnapshot&)opened of:(const NamedSnapshot&)snapshot {
   _chosenRoom = std::make_unique<Room>(opened.roomOr(*_chosenRoom));
   _chosenFile = std::make_unique<RoomFile>(_chosenFile->demo(), opened.roomFileOr(*_chosenFile).json());
-  [self start:StartFromSnapshot(opened) help:HelpPage(_helpFolder.get()).of(*_chosenRoom, _chosenFile->demo(), snapshot)];
+  [self start:StartFromSnapshot(opened) help:HelpPage(_helpFolder.get()).of(*_chosenRoom, _chosenFile->demo(), snapshot, opened.notes())];
 }
 
 - (void)startFromScratch {
@@ -382,7 +390,7 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
   [_alto presentViewController:sheet animated:YES completion:nil];
 }
 
-- (void)saveSnapshot:(SaveSnapshotViewController*)controller didChoose:(NSString*)label withDisks:(BOOL)disks withROMs:(BOOL)roms {
+- (void)saveSnapshot:(SaveSnapshotViewController*)controller didChoose:(NSString*)label withNotes:(const SnapshotNotes&)notes withDisks:(BOOL)disks withROMs:(BOOL)roms {
   if (_taken == nullptr) {
     return;
   }
@@ -391,7 +399,7 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
   NSString*                           refusal  = nil;
   try {
     const RoomSnapshot chosen = disks ? *taken : OriginalPacks(InterimBundle::restrictedFolder()).takenOutOf(*taken, *_chosenRoom);
-    [self userSnapshots].save(label.UTF8String, roms ? chosen : chosen.withoutPROMs());
+    [self userSnapshots].save(label.UTF8String, (roms ? chosen : chosen.withoutPROMs()).withNotes(notes));
   }
   catch (const std::exception& refused) {
     refusal = [NSString stringWithUTF8String:refused.what()];

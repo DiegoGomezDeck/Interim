@@ -5,6 +5,7 @@
 @interface SaveSnapshotDelegateSpy : NSObject <SaveSnapshotViewControllerDelegate>
 
 @property(nonatomic, readonly) NSString* chosen;
+@property(nonatomic, readonly) NSString* notes;
 @property(nonatomic, readonly) BOOL      disks;
 @property(nonatomic, readonly) BOOL      roms;
 @property(nonatomic, readonly) int       cancelled;
@@ -13,8 +14,9 @@
 
 @implementation SaveSnapshotDelegateSpy
 
-- (void)saveSnapshot:(SaveSnapshotViewController*)controller didChoose:(NSString*)label withDisks:(BOOL)disks withROMs:(BOOL)roms {
+- (void)saveSnapshot:(SaveSnapshotViewController*)controller didChoose:(NSString*)label withNotes:(const SnapshotNotes&)notes withDisks:(BOOL)disks withROMs:(BOOL)roms {
   _chosen = label;
+  _notes  = [NSString stringWithUTF8String:notes.text().c_str()];
   _disks  = disks;
   _roms   = roms;
 }
@@ -49,9 +51,28 @@
 }
 
 - (void)testAsksWhetherTheDisksAndTheROMsGoInAndSaysWhatItMeans {
-  XCTAssertEqual([_controller numberOfSectionsInTableView:_controller.tableView], 3);
-  XCTAssertTrue([[self footerOf:1] containsString:@"only what changed in each disk"]);
-  XCTAssertTrue([[self footerOf:2] containsString:@"opens only where Interim has them"]);
+  XCTAssertEqual([_controller numberOfSectionsInTableView:_controller.tableView], 5);
+  XCTAssertTrue([[self footerOf:3] containsString:@"only what changed in each disk"]);
+  XCTAssertTrue([[self footerOf:4] containsString:@"opens only where Interim has them"]);
+}
+
+- (void)testAsksForADescriptionAndAnAuthorAndSaysThatTheyAreOptional {
+  XCTAssertEqualObjects([_controller tableView:_controller.tableView titleForHeaderInSection:1], @"Description");
+  XCTAssertEqualObjects([_controller tableView:_controller.tableView titleForHeaderInSection:2], @"Author");
+  XCTAssertNil([_controller tableView:_controller.tableView titleForHeaderInSection:0]);
+  XCTAssertTrue([[self footerOf:2] containsString:@"if you want to say it"]);
+}
+
+- (void)testTellsTheDescriptionAndTheAuthorTyped {
+  _controller.descriptionView.text = @"One Alto\nat rest";
+  _controller.authorField.text     = @"Ada";
+  [_controller choose];
+  XCTAssertEqualObjects(_delegate.notes, @"One Alto\nat rest\nBy Ada");
+}
+
+- (void)testTellsNoNotesWhenNothingWasTyped {
+  [_controller choose];
+  XCTAssertEqualObjects(_delegate.notes, @"");
 }
 
 - (void)testSavesTheDisksAndTheROMsUnlessTheUserSaysNot {

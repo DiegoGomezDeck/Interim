@@ -21,6 +21,15 @@ const std::string SaveSnapshotChecks::SHOWN_QUESTION = R"js(() => {
     keyboard:  document.activeElement.id
   };
 })js";
+const std::string SaveSnapshotChecks::WRITE_NOTES    = R"js(() => {
+  document.getElementById('saveDescription').value = '<b>Three</b> Altos\nat rest ';
+  document.getElementById('saveAuthor').value      = 'Ada';
+})js";
+const std::string SaveSnapshotChecks::OPENED_NOTES   = R"js(() => {
+  const part = document.getElementById('roomSnapshot');
+  return { shown: part.checkVisibility(), label: part.querySelector('h3').textContent, notes: part.querySelector('.snapshotNotes').innerText };
+})js";
+const std::string SaveSnapshotChecks::OFFERED_NOTES  = "() => Array.from(document.querySelectorAll('#roomChoice li')).map(start => { const notes = start.querySelector('.snapshotNotes'); return notes === null || !notes.checkVisibility() ? '' : notes.innerText; })";
 const std::string SaveSnapshotChecks::CAN_DOWNLOAD   = "() => !document.getElementById('saveDownload').disabled";
 const std::string SaveSnapshotChecks::OPENED         = "() => ({ status: document.getElementById('roomStatus').textContent, name: document.getElementById('roomName').textContent })";
 const std::string SaveSnapshotChecks::IS_SETTLED     = "() => document.getElementById('roomStatus') !== null && /^(Running|Not started)/.test(document.getElementById('roomStatus').textContent)";
@@ -33,6 +42,7 @@ SaveSnapshotChecks::SaveSnapshotChecks(const BrowserTests& tests) :
 
 void SaveSnapshotChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageDownloadsASnapshotThatOpensWithNothingOnTheServer(report); });
+  checks.add([this](Report& report) { testRoomPageShowsTheNotesOfWhoeverSavedASnapshot(report); });
   checks.add([this](Report& report) { testRoomPageLeavesOutOfASnapshotTheDisksAndTheROMs(report); });
   checks.add([this](Report& report) { testRoomPageSaysWhyItSavesNoSnapshot(report); });
   checks.add([this](Report& report) { testRoomPageAsksWhatToSaveWholeOnAPhone(report); });
@@ -96,6 +106,48 @@ void SaveSnapshotChecks::testRoomPageDownloadsASnapshotThatOpensWithNothingOnThe
   const JSON opened = openedFromTheLobby(*page, snapshot);
   report.check("lobby: a snapshot the web saved, of Altos on two lanes, starts every Alto where it was, with neither its room, nor its packs, nor any PROM on the server",
                opened.stringify() == R"({"status":"Running.","name":"Three"})" && isRunningFrom(*page, cycles), opened.stringify());
+}
+
+void SaveSnapshotChecks::testRoomPageShowsTheNotesOfWhoeverSavedASnapshot(Report& report) const {
+  if (skipsWithoutXmsmall(report, "a snapshot shows the notes of whoever saved it")) {
+    return;
+  }
+  const std::string notes = "<b>Three</b> Altos\nat rest\nBy Ada";
+  const Room        room  = threeAltosRunning();
+  room.page().click("#roomSave");
+  isTaken(room);
+  room.page().evaluate(WRITE_NOTES);
+  const Page::Download noted = room.page().download("#saveDownload");
+  room.page().click("#roomSave");
+  isTaken(room);
+  const JSON           asked = room.page().evaluate("() => [document.getElementById('saveDescription').value, document.getElementById('saveAuthor').value]");
+  const Page::Download plain = room.page().download("#saveDownload");
+  report.check("room: Save a snapshot… asks for no notes twice: a new question has them empty", asked == JSON::array({ "", "" }), asked.stringify());
+  const auto page = _tests.newPage();
+  openedFromTheLobby(*page, noted);
+  const JSON opened = page->evaluate(OPENED_NOTES);
+  report.check("lobby: a snapshot of the computer opens with its name and its notes, as they were typed, above the help",
+               opened == JSON::object({ { "shown", true }, { "label", noted.name.substr(0, noted.name.rfind('.')) }, { "notes", notes } }), opened.stringify());
+  const auto quiet = _tests.newPage();
+  openedFromTheLobby(*quiet, plain);
+  const JSON without = quiet->evaluate(OPENED_NOTES);
+  report.check("lobby: a snapshot of the computer without notes shows nothing above the help", without["shown"] == JSON(false), without.stringify());
+  JSON offering = JSON::parse(THREE_ALTOS);
+  offering.set("snapshots", JSON::parse(R"json([{"label":"Noted","file":"snapshots/noted.snapshot","help":"Type `Ftp`"},{"label":"Plain","file":"snapshots/plain.snapshot"}])json"));
+  const Room offered(_tests, "?room=rooms/three.json", { { "**/rooms/three.json", App::servedRun(offering) },
+                                                         { "**/app/snapshots.json", Route::fulfill(200, "application/json", R"(["snapshots/noted.snapshot","snapshots/plain.snapshot"])") },
+                                                         { "**/snapshots/noted.snapshot", Route::fulfill(200, "application/octet-stream", noted.bytes) },
+                                                         { "**/snapshots/plain.snapshot", Route::fulfill(200, "application/octet-stream", plain.bytes) } });
+  offered.page().waitedForFunction("() => Array.from(document.querySelectorAll('#roomChoice .startScreens canvas')).length === 6 && Array.from(document.querySelectorAll('#roomChoice .startScreens canvas')).every(canvas => canvas.getContext('2d').getImageData(0, 0, 1, 1).data[3] !== 0)", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON offers = offered.page().evaluate(OFFERED_NOTES);
+  offered.saveThePage(_tests.build().output("room-snapshot-notes.png"));
+  report.check("room: each snapshot offered shows its notes, and one without them nothing (screenshot room-snapshot-notes.png)", offers == JSON::array({ "", notes, "" }), offers.stringify());
+  offered.page().click("#roomChoice li:nth-child(2) button");
+  offered.page().waitedForFunction(IS_SETTLED, JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON chosen = offered.page().evaluate(OPENED_NOTES);
+  report.check("room: the snapshot chosen shows its notes under its label and its help", chosen == JSON::object({ { "shown", true }, { "label", "Noted" }, { "notes", notes } }), chosen.stringify());
+  room.checkNoPageErrors(report);
+  offered.checkNoPageErrors(report);
 }
 
 void SaveSnapshotChecks::testRoomPageLeavesOutOfASnapshotTheDisksAndTheROMs(Report& report) const {

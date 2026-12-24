@@ -127,6 +127,7 @@ button:disabled { color: var(--faint); cursor: default; }
 .helpPanelPart h2 { margin: 0 0 6px; font-size: 16px; }
 .helpPanelPart p { margin: 0 0 8px; }
 .helpPanelPart p:empty { display: none; }
+.snapshotNotes { white-space: pre-line; }
 
 .helpText > ol { margin: 16px 0 0; padding: 0; list-style: none; counter-reset: step; }
 .helpText > ol > li { position: relative; padding: 0 0 14px 34px; counter-increment: step; }

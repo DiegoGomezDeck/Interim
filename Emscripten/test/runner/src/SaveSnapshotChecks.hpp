@@ -16,6 +16,9 @@ class SaveSnapshotChecks {
 private:
   static const std::string THREE_ALTOS;
   static const std::string SHOWN_QUESTION;
+  static const std::string WRITE_NOTES;
+  static const std::string OPENED_NOTES;
+  static const std::string OFFERED_NOTES;
   static const std::string CAN_DOWNLOAD;
   static const std::string OPENED;
   static const std::string IS_SETTLED;
@@ -37,6 +40,8 @@ private:
   Room threeAltosRunning() const;
 
   void testRoomPageDownloadsASnapshotThatOpensWithNothingOnTheServer(Report& report) const;
+
+  void testRoomPageShowsTheNotesOfWhoeverSavedASnapshot(Report& report) const;
 
   void testRoomPageLeavesOutOfASnapshotTheDisksAndTheROMs(Report& report) const;
 

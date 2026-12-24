@@ -1,6 +1,8 @@
 function SaveSnapshot(question, take, snapshotToSave) {
   var EXTENSION = ".snapshot";
   var name      = question.querySelector("#saveName");
+  var details   = question.querySelector("#saveDescription");
+  var author    = question.querySelector("#saveAuthor");
   var disks     = question.querySelector("#saveDisks");
   var roms      = question.querySelector("#saveROMs");
   var problem   = question.querySelector("#saveProblem");
@@ -30,6 +32,8 @@ function SaveSnapshot(question, take, snapshotToSave) {
   function ask(demo) {
     proposal            = proposalOf(demo, new Date());
     name.value          = proposal;
+    details.value       = "";
+    author.value        = "";
     disks.checked       = true;
     roms.checked        = true;
     problem.textContent = "";
@@ -45,7 +49,7 @@ function SaveSnapshot(question, take, snapshotToSave) {
     event.preventDefault();
     button.disabled     = true;
     problem.textContent = "";
-    snapshotToSave(taken, disks.checked, roms.checked).then(function(bytes) {
+    snapshotToSave(taken, { description: details.value, author: author.value }, disks.checked, roms.checked).then(function(bytes) {
       download(new Blob([bytes], { type: "application/octet-stream" }), fileName());
       question.close();
     }).catch(refuse);
