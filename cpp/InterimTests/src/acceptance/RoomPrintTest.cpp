@@ -5,17 +5,12 @@
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/CabledRoomRun.hpp"
 #include "acceptance/CabledStation.hpp"
-#include "acceptance/InterimOutputs.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
+#include "acceptance/UprightSheet.hpp"
 #include "acceptance/WebRooms.hpp"
-#include "printing/PrintedPagePNG.hpp"
-#include "printing/PrintedPageRows.hpp"
 #include "session/PrintTray.hpp"
 
-#include <algorithm>
-#include <fstream>
 #include <string>
-#include <vector>
 
 
 TEST_SUITE_BEGIN("acceptance");
@@ -29,40 +24,6 @@ static const int       MEMO_LINES          = 46;
 static const int       HEADING_LINES       = 1;
 static const int       BREAK_PAGE_BARS     = 12;
 static const int       BARS_ONLY_ROW       = 800;
-
-static bool isBlack(const std::vector<unsigned char>& rows, int row, int column) {
-  return (rows[(size_t) (row * PrintedPageRows::ROW_BYTES + column / 8)] & (0x80 >> (column % 8))) == 0;
-}
-
-static bool hasInk(const std::vector<unsigned char>& rows, int row) {
-  const auto start = rows.begin() + row * PrintedPageRows::ROW_BYTES;
-  return std::any_of(start, start + PrintedPageRows::ROW_BYTES, [](unsigned char points) { return points != 0xFF; });
-}
-
-static int linesOfText(const PrintedPage& page) {
-  const std::vector<unsigned char> rows  = PrintedPageRows::of(page);
-  int                              lines = 0;
-  for (int row = 1; row < PrintedPageRows::HEIGHT; row++) {
-    lines += hasInk(rows, row) && !hasInk(rows, row - 1) ? 1 : 0;
-  }
-  return lines;
-}
-
-static int barsAcross(const PrintedPage& page, int row) {
-  const std::vector<unsigned char> rows = PrintedPageRows::of(page);
-  int                              bars = 0;
-  for (int column = 1; column < PrintedPageRows::WIDTH; column++) {
-    bars += isBlack(rows, row, column) && !isBlack(rows, row, column - 1) ? 1 : 0;
-  }
-  return bars;
-}
-
-static std::string writeSheet(const PrintedPage& page, const std::string& file) {
-  const std::string                path = InterimOutputs::path(file);
-  const std::vector<unsigned char> png  = PrintedPagePNG::encode(page);
-  std::ofstream(path, std::ios::binary).write((const char*) png.data(), (std::streamsize) png.size());
-  return path;
-}
 
 TEST_CASE("The web's network-print room puts an Alto II on diag.dsk and a print server on spruce-server-1/-2, with an Orbit and a Dover, on the room's cable as stations 101 and 102: Empress 102'#/H SysGrp.memo on 101 sends the memo to Spruce Server on 102, whose Dover prints 2 sheets, the memo's 46 lines under its heading and Spruce's break page with its 12 bars; written to build/InterimTests/network-print-101.png, network-print-102.png and network-print-sheet-1.png and -2.png (Alto Subsystems, Empress)" * doctest::skip(LONG_SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const Room     room = WebRooms::twoStationsOnTheCable("network-print.json");
@@ -80,12 +41,14 @@ TEST_CASE("The web's network-print room puts an Alto II on diag.dsk and a print 
   INFO(printerScreen);
   const PrintTray& tray = printer.session()->printTray();
   REQUIRE(tray.pages() == 2);
-  const std::string memo      = writeSheet(tray.page(0), "network-print-sheet-1.png");
-  const std::string breakPage = writeSheet(tray.page(1), "network-print-sheet-2.png");
-  INFO(memo);
-  INFO(breakPage);
-  CHECK(linesOfText(tray.page(0)) == HEADING_LINES + MEMO_LINES);
-  CHECK(barsAcross(tray.page(1), BARS_ONLY_ROW) == BREAK_PAGE_BARS);
+  const UprightSheet memo(tray.page(0));
+  const UprightSheet breakPage(tray.page(1));
+  const std::string  memoFile      = memo.writeTo("network-print-sheet-1.png");
+  const std::string  breakPageFile = breakPage.writeTo("network-print-sheet-2.png");
+  INFO(memoFile);
+  INFO(breakPageFile);
+  CHECK(memo.linesOfText() == HEADING_LINES + MEMO_LINES);
+  CHECK(breakPage.barsAcross(BARS_ONLY_ROW) == BREAK_PAGE_BARS);
 }
 
 TEST_SUITE_END();
