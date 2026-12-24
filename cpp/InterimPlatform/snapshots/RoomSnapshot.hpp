@@ -48,6 +48,8 @@ public:
 
   explicit RoomSnapshot(const std::string& path);
 
+  static RoomSnapshot ofLanes(const Room& room, const std::vector<RoomSnapshot>& lanes);
+
   RoomSnapshot withRoomFile(const RoomFile& file) const;
 
   RoomSnapshot withMachines(const std::vector<MachineSnapshot>& machines) const;

@@ -136,12 +136,21 @@
       #roomChoice li.refused .startScreens { display: none; }
       #roomChoice button:disabled span, #roomChoice button:disabled code { color: inherit; }
       #roomChoice .startRefusal { margin: 4px 0 0; padding: 6px 16px; border-radius: 7px; background: var(--surface); color: var(--danger); overflow-wrap: anywhere; }
-      #lobbyQuestion { width: min(420px, calc(100% - 32px)); padding: 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); }
-      #lobbyQuestion::backdrop { background: rgba(0, 0, 0, 0.5); }
-      #lobbyQuestion h2 { margin: 0 0 6px; font-size: 16px; }
-      #lobbyQuestion p { margin: 0 0 20px; color: var(--muted); }
+      dialog { width: min(420px, calc(100% - 32px)); padding: 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+      dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+      dialog h2 { margin: 0 0 6px; font-size: 16px; }
+      dialog p { margin: 0 0 20px; color: var(--muted); }
       #lobbyQuestion form { display: flex; justify-content: flex-end; gap: 8px; }
       #lobbyConfirmation { color: var(--danger); }
+      #roomSave { margin-bottom: 8px; }
+      #saveQuestion label { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+      #saveQuestion form p { margin: 0 0 12px; font-size: 13px; }
+      #saveQuestion .saveText { margin-bottom: 12px; }
+      #saveQuestion .saveText input { flex: 1; min-width: 0; min-height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-high); color: var(--text); font: inherit; font-size: 16px; }
+      #saveQuestion input[type="checkbox"] { width: 18px; height: 18px; }
+      #saveQuestion #saveProblem { color: var(--danger); overflow-wrap: anywhere; }
+      #saveQuestion #saveProblem:empty { display: none; }
+      #saveQuestion .answers { display: flex; justify-content: flex-end; gap: 8px; }
       @media (min-width: 1100px) and (min-aspect-ratio: 1/1) {
         #roomPanel { position: static; }
       }
@@ -150,6 +159,7 @@
         .altoCard summary { line-height: 44px; }
         .altoCard .close { top: 0; right: 0; width: 44px; min-height: 44px; }
         .altoCard .header { margin-right: 36px; }
+        #saveQuestion label, #saveQuestion button { min-height: 44px; }
       }
       @media (max-width: 700px) {
         .masthead .brand { display: none; }
@@ -192,6 +202,7 @@
             <h2 id="roomPanelName"></h2>
             <p id="roomPanelDescription"></p>
             <p id="roomBackgroundCredit"></p>
+            <button type="button" id="roomSave" disabled>Save a snapshot…</button>
             <button type="button" id="roomOpen">Open a snapshot, room or run from my computer…</button>
             <input type="file" id="roomFile" hidden>
           </div>
@@ -219,6 +230,23 @@
       </form>
     </dialog>
 
+    <dialog id="saveQuestion" aria-labelledby="saveTitle">
+      <h2 id="saveTitle">Save a snapshot</h2>
+      <p>Everything here as it was when you chose Save a snapshot. Your browser downloads it as a file, and Interim keeps no copy. To start from it use Open a snapshot, here or in the app, or send it to someone.</p>
+      <form method="dialog">
+        <label class="saveText">Name <input type="text" id="saveName" autocomplete="off" spellcheck="false"></label>
+        <label><input type="checkbox" id="saveDisks"> Disks</label>
+        <p>Whole, as they are now. Without them the snapshot has only what changed in each disk, and opens only where Interim has the same disks.</p>
+        <label><input type="checkbox" id="saveROMs"> ROMs</label>
+        <p>Those of its Altos. Without them the snapshot opens only where Interim has them.</p>
+        <p id="saveProblem" role="alert"></p>
+        <div class="answers">
+          <button type="button" id="saveCancel">Cancel</button>
+          <button id="saveDownload">Download</button>
+        </div>
+      </form>
+    </dialog>
+
     <script src="background.js"></script>
     <script src="mouse-buttons.js"></script>
     <script src="alto-speed-bars.js"></script>
@@ -233,6 +261,7 @@
     <script src="printed-sheets.js"></script>
     <script src="start-choice.js"></script>
     <script src="opened-files.js"></script>
+    <script src="save-snapshot.js"></script>
     <script src="module-files.js"></script>
     <script>
       var PROM_FOLDER   = "/proms";
@@ -249,6 +278,7 @@
       var SNAPSHOTS     = "snapshots.json";
       var NO_PROMS      = [];
       var NONE_SAVED    = [];
+      var NOT_HERE      = null;
 
       var ROOM_BESIDE_THE_PANEL = window.matchMedia("(min-width: 1100px) and (min-aspect-ratio: 1/1)");
 
@@ -325,8 +355,12 @@
       }
 
       function packsOf(machine) {
-        var tridents = machineRuns[machine].tridents.filter(isFetched).map(function(trident) { return serverPack(trident.name, RESTRICTED + trident.name + COMPRESSED); });
-        return drives[machine].filter(Boolean).concat(tridents);
+        return packsIn(drives[machine], machineRuns[machine]);
+      }
+
+      function packsIn(diablos, run) {
+        var tridents = run.tridents.filter(isFetched).map(function(trident) { return serverPack(trident.name, RESTRICTED + trident.name + COMPRESSED); });
+        return diablos.filter(Boolean).concat(tridents);
       }
 
       function readPack(pack) {
@@ -606,7 +640,49 @@
 
       function enableTheAlto(machine, isStarted) {
         cards[machine].enable(isStarted);
+        document.getElementById("roomSave").disabled = !isStarted;
         offs[machine].enable(isStarted);
+      }
+
+      function takeTheSnapshot() {
+        return Promise.all(workers.map(function(worker) {
+          return new Promise(function(resolve) {
+            snapshotTakers.set(worker, resolve);
+            worker.postMessage({ kind: "snapshot" });
+          });
+        })).then(function(lanesTaken) { return lanesTaken.map(bytesTaken); });
+      }
+
+      function bytesTaken(taken) {
+        if (taken.halted !== undefined) {
+          throw new Error(labels[taken.halted] + " has halted");
+        }
+        return bytesOrProblem(taken);
+      }
+
+      function bytesOrProblem(made) {
+        if (made.problem !== undefined) {
+          throw new Error(made.problem);
+        }
+        return made.bytes;
+      }
+
+      function snapshotToSave(taken, withDisks, withROMs) {
+        return (withDisks ? Promise.resolve([]) : readOriginalPacks()).then(function(packs) {
+          return bytesOrProblem(withFiles(packs, function() { return Module.snapshotToSave(room.url, room.text, taken, withDisks, withROMs); }));
+        });
+      }
+
+      function readOriginalPacks() {
+        var original = machineRuns.reduce(function(all, run) { return all.concat(packsIn(drivesOf(run), run)); }, []);
+        return Promise.all(distinctPacks(original).map(function(pack) { return readPack(pack).catch(function() { return NOT_HERE; }); })).then(function(packs) {
+          return packs.filter(function(pack) { return pack !== NOT_HERE; });
+        });
+      }
+
+      function askWhatToSave() {
+        releaseAll();
+        saving.ask(room.url);
       }
 
       function drawFrame(message, worker) {
@@ -651,6 +727,7 @@
         pagePrinted: function(message) { Module.onAltoPagePrinted(message.machine, message.pages, message.png); },
         printedPagesPDF: function(message) { cards[message.machine].savePDF(message.bytes); },
         pack: function(message) { cards[message.machine].savePack(message.unit, message.bytes); },
+        snapshot: function(message, worker) { snapshotTakers.get(worker)(message); },
         sound: playSound
       };
 
@@ -941,11 +1018,7 @@
           return Promise.resolve(opened.bytes);
         }
         return readPacksOf(Array.from(machineRuns.keys()), function(pack) { return opened.packs.includes(pack.path); }).then(function(packs) {
-          var whole = withFiles(packs, function() { return Module.wholeSnapshot(url, opened.text, opened.bytes); });
-          if (whole.problem !== undefined) {
-            throw new Error(whole.problem);
-          }
-          return whole.bytes;
+          return bytesOrProblem(withFiles(packs, function() { return Module.wholeSnapshot(url, opened.text, opened.bytes); }));
         });
       }
 
@@ -1075,6 +1148,8 @@
       var workers                = [];
       var workerOf               = {};
       var started                = new Set();
+      var snapshotTakers         = new Map();
+      var saving                 = SaveSnapshot(document.getElementById("saveQuestion"), takeTheSnapshot, snapshotToSave);
       var focusingPress          = false;
       var runtime                = {};
       runtime.ready              = new Promise(function(resolve) { runtime.started = resolve; });
@@ -1098,6 +1173,8 @@
 
       document.getElementById("roomLobby").addEventListener("click", askToGoBackToTheLobby);
       document.getElementById("lobbyQuestion").addEventListener("close", giveTheAltoTheKeyboard);
+      document.getElementById("saveQuestion").addEventListener("close", giveTheAltoTheKeyboard);
+      document.getElementById("roomSave").addEventListener("click", askWhatToSave);
       document.getElementById("roomOverview").addEventListener("click", showTheOverview);
       openedFiles.openWith(document.getElementById("roomOpen"), document.getElementById("roomFile"), showThatItIsNotStarted);
       document.getElementById("roomPanelToggle").addEventListener("click", toggleThePanel);

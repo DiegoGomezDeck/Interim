@@ -1,0 +1,58 @@
+function SaveSnapshot(question, take, snapshotToSave) {
+  var EXTENSION = ".snapshot";
+  var name      = question.querySelector("#saveName");
+  var disks     = question.querySelector("#saveDisks");
+  var roms      = question.querySelector("#saveROMs");
+  var problem   = question.querySelector("#saveProblem");
+  var button    = question.querySelector("#saveDownload");
+  var proposal  = "";
+  var taken     = null;
+
+  function twoDigits(number) {
+    return String(number).padStart(2, "0");
+  }
+
+  function proposalOf(demo, date) {
+    var file = demo.substring(demo.lastIndexOf("/") + 1).replace(/\.[^.]*$/, "");
+    var day  = [date.getFullYear(), twoDigits(date.getMonth() + 1), twoDigits(date.getDate())].join("-");
+    return file + "-" + day + " " + twoDigits(date.getHours()) + "." + twoDigits(date.getMinutes());
+  }
+
+  function fileName() {
+    return (name.value.trim() || proposal).replace(/[/:]/g, "-") + EXTENSION;
+  }
+
+  function refuse(failure) {
+    problem.textContent = "Not saved: " + failure.message;
+    button.disabled     = taken === null;
+  }
+
+  function ask(demo) {
+    proposal            = proposalOf(demo, new Date());
+    name.value          = proposal;
+    disks.checked       = true;
+    roms.checked        = true;
+    problem.textContent = "";
+    button.disabled     = true;
+    question.showModal();
+    take().then(function(lanes) {
+      taken           = lanes;
+      button.disabled = false;
+    }).catch(refuse);
+  }
+
+  function save(event) {
+    event.preventDefault();
+    button.disabled     = true;
+    problem.textContent = "";
+    snapshotToSave(taken, disks.checked, roms.checked).then(function(bytes) {
+      download(new Blob([bytes], { type: "application/octet-stream" }), fileName());
+      question.close();
+    }).catch(refuse);
+  }
+
+  question.querySelector("form").addEventListener("submit", save);
+  question.querySelector("#saveCancel").addEventListener("click", function() { question.close(); });
+  question.addEventListener("close", function() { taken = null; });
+  return { ask: ask };
+}

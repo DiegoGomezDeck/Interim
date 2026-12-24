@@ -99,6 +99,28 @@ TEST_CASE("RoomSnapshot keeps which Altos of the room were off, and an Alto open
   CHECK(second.session()->isOff());
 }
 
+TEST_CASE("RoomSnapshot of the lanes of a room, each saved where it runs, has every Alto in the room's place, not in the order of the lanes") {
+  const PROMImagesFake                           proms = AltoIIPROMImagesFake::running();
+  const Room                                     room  = roomOf(STATION_101 + ", " + PLAIN + ", " + STATION_103);
+  std::ostringstream                             out;
+  MillisClockFake                                clock;
+  ConsoleSessionHost                             host(&clock, out);
+  const std::vector<std::unique_ptr<RunSession>> saved = running(room, &proms, &host);
+  std::vector<RoomSnapshot>                      lanes;
+  for (const RoomLane& lane : room.lanes()) {
+    std::vector<MachineSnapshot> machines;
+    for (int index = 0; index < lane.size(); index++) {
+      machines.push_back(saved[(size_t) lane.machine(index)]->snapshot());
+    }
+    lanes.push_back(RoomSnapshot(machines));
+  }
+  REQUIRE(lanes.size() == 2);
+  const std::vector<MachineSnapshot> joined = RoomSnapshot::ofLanes(room, lanes).machinesFor(room);
+  for (int machine = 0; machine < room.size(); machine++) {
+    CHECK(joined[(size_t) machine].bytes() == saved[(size_t) machine]->snapshot().bytes());
+  }
+}
+
 TEST_CASE("RoomSnapshot starts with its signature and the checksum of the rest, which every later version has to read") {
   const std::vector<unsigned char> bytes = snapshotOf(PLAIN).bytes();
   CHECK(std::string(bytes.begin(), bytes.begin() + 16) == "Interim snapshot");

@@ -41,6 +41,11 @@ function freeBuffersOf(machine) {
   return frameBuffers[machine];
 }
 
+function takeSnapshot() {
+  var taken = Module.laneSnapshot();
+  postMessage(Object.assign({ kind: "snapshot" }, taken), taken.bytes ? [taken.bytes.buffer] : []);
+}
+
 var HANDLERS = {
   start: start,
   frame: function(message) { freeBuffersOf(message.machine).free.push(message.buffer); },
@@ -58,6 +63,7 @@ var HANDLERS = {
   touchEnded: function(message) { Module.laneTouchEnded(message.finger, message.millis); },
   touchCancelled: function(message) { Module.laneTouchCancelled(message.finger); },
   paste: function(message) { Module.lanePaste(message.text); },
+  snapshot: takeSnapshot,
   pack: function(message) { answer(message, Module.lanePackImage(message.machine, message.unit)); },
   printedPagesPDF: function(message) { answer(message, Module.lanePrintedPagesPDF(message.machine)); }
 };

@@ -62,16 +62,16 @@ so they are not in git and no script downloads them. A room or run file names it
 and the iPad and iPhone app ask as they open the room: Start from scratch, or one of the snapshots, each with what is left to do and the screen of every Alto. Without them they
 ask nothing and start from scratch. A snapshot carries the JSON of its room or run and opens in that room, though today's
 file says something else. One saved before it did opens as long as the room's hardware is the one it was saved with; if
-not, it says what changed. It has the PROMs too, so it opens where there are none, but not the help nor the background image. One saved in the app without its disks has only what changed in each, and one without its PROMs has none: they open
+not, it says what changed. It has the PROMs too, so it opens where there are none, but not the help nor the background image. One saved without its disks has only what changed in each, and one without its PROMs has none: they open
 only where those same disks, or the PROMs, are installed, and otherwise say which is missing. `time-server.snapshot` is the room `time-server` after the `UseCurrent!` of its help, and
 `network-netexec.snapshot` the room `network-netexec` with its Gateway ready. `network-mail.snapshot` is the room `network-mail` with its mail server and its
 Gateway in operation, and Laurel open for Alan and Adele: only the letter is left to write.
-`./fetch-resources.sh` keeps them, and `./serve-wasm.sh` lists them as it starts, so start it again after adding one; the app takes them in as it is built. They
-cannot be saved from the web.
+`./fetch-resources.sh` keeps them, and `./serve-wasm.sh` lists them as it starts, so start it again after adding one; the app takes them in as it is built.
 
 You can make your own on the iPad and iPhone: Save, in the right panel, keeps every Alto as it is at that moment, packs
 included, under the name you give it, and the app offers it the next time you open that room or run. Swipe it to the left
-to export it or delete it. An exported one is a file as those of `resources/restricted/snapshots/`: copy it there and name it
+to export it or delete it. On the web: Save a snapshot…, in Info, asks what it carries, its disks and its PROMs, and the browser
+downloads it; neither the page nor the server keeps it, and Open a snapshot… starts from it. An exported or downloaded one is a file as those of `resources/restricted/snapshots/`: copy it there and name it
 in the `snapshots` of its room or run file, and the web page and the app, built again, offer it as any other.
 
 A snapshot is also a file to hand out, as a Smalltalk image is: Open…, in the lobby of the web, and the folder button in

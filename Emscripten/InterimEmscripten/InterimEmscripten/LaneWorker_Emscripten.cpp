@@ -143,6 +143,24 @@ void LaneWorker_Emscripten::powerOn(int roomMachine) {
   machine(roomMachine).powerOn();
 }
 
+std::optional<int> LaneWorker_Emscripten::haltedMachine() const {
+  for (size_t index = 0; index < _machines.size(); index++) {
+    if (_machines[index]->isHalted() && !_machines[index]->isOff()) {
+      return _roomMachines[index];
+    }
+  }
+  return std::nullopt;
+}
+
+RoomSnapshot LaneWorker_Emscripten::snapshot() {
+  std::vector<MachineSnapshot> machines;
+  _turns.awaitSilence();
+  for (const std::unique_ptr<InterimMachine_Emscripten>& machine : _machines) {
+    machines.push_back(machine->snapshot());
+  }
+  return RoomSnapshot(machines);
+}
+
 BrowserInput* LaneWorker_Emscripten::input() {
   return &_input;
 }

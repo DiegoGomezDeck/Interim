@@ -52,6 +52,10 @@ public:
 
   bool isHalted() const override;
 
+  bool isOff() const;
+
+  MachineSnapshot snapshot() const;
+
   CycledMachine* cycledMachine();
 
   AltoHardware* machine();

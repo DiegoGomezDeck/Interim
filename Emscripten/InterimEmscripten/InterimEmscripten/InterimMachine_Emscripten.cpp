@@ -58,6 +58,14 @@ bool InterimMachine_Emscripten::isHalted() const {
   return _runSession.session()->isHalted();
 }
 
+bool InterimMachine_Emscripten::isOff() const {
+  return _runSession.session()->isOff();
+}
+
+MachineSnapshot InterimMachine_Emscripten::snapshot() const {
+  return _runSession.snapshot();
+}
+
 CycledMachine* InterimMachine_Emscripten::cycledMachine() {
   return _runSession.session();
 }

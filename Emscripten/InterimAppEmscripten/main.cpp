@@ -162,6 +162,29 @@ static val readSnapshot(const std::string& roomFile, const std::string& roomText
   return read;
 }
 
+static val snapshotToSave(const std::string& roomFile, const std::string& roomText, const val& lanes, bool withDisks, bool withPROMs) {
+  val saved = val::object();
+  try {
+    const RoomFile            file(roomFile, roomText);
+    const Room                room = file.room();
+    std::vector<RoomSnapshot> taken;
+    for (const val& lane : emscripten::vecFromJSArray<val>(lanes)) {
+      taken.push_back(snapshotIn(lane));
+    }
+    const RoomSnapshot whole   = RoomSnapshot::ofLanes(room, taken).withRoomFile(file);
+    const std::string  refusal = whole.refusalFor(room);
+    if (!refusal.empty()) {
+      throw std::runtime_error(refusal);
+    }
+    const RoomSnapshot chosen = withDisks ? whole : OriginalPacks(MODULE_FILES).takenOutOf(whole, room);
+    saved.set("bytes", bytesOf((withPROMs ? chosen : chosen.withoutPROMs()).bytes()));
+  }
+  catch (const std::exception& refused) {
+    saved.set("problem", std::string(refused.what()));
+  }
+  return saved;
+}
+
 static val wholeSnapshot(const std::string& roomFile, const std::string& roomText, const val& bytes) {
   val whole = val::object();
   try {
@@ -402,6 +425,22 @@ static val lanePrintedPagesPDF(int machine) {
   return laneWorker == nullptr ? val::null() : bytesOf(laneWorker->printedPagesPDF(machine));
 }
 
+static val laneSnapshot() {
+  val                      taken  = val::object();
+  const std::optional<int> halted = laneWorker->haltedMachine();
+  if (halted.has_value()) {
+    taken.set("halted", *halted);
+    return taken;
+  }
+  try {
+    taken.set("bytes", bytesOf(laneWorker->snapshot().bytes()));
+  }
+  catch (const std::exception& refused) {
+    taken.set("problem", std::string(refused.what()));
+  }
+  return taken;
+}
+
 static val systemPROMs(const std::string& name) {
   const AltoSystem& system = SystemName::named(name);
   val               names  = val::array();
@@ -421,6 +460,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("readSnapshot", &readSnapshot);
   emscripten::function("roomCarriedBy", &roomCarriedBy);
   emscripten::function("wholeSnapshot", &wholeSnapshot);
+  emscripten::function("snapshotToSave", &snapshotToSave);
   emscripten::function("startRoom", &startRoom);
   emscripten::function("roomPlacement", &roomPlacement);
   emscripten::function("roomCard", &roomCard);
@@ -455,6 +495,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("laneTouchEnded", &laneTouchEnded);
   emscripten::function("laneTouchCancelled", &laneTouchCancelled);
   emscripten::function("lanePaste", &lanePaste);
+  emscripten::function("laneSnapshot", &laneSnapshot);
   emscripten::function("lanePackImage", &lanePackImage);
   emscripten::function("lanePrintedPagesPDF", &lanePrintedPagesPDF);
   emscripten::function("systemPROMs", &systemPROMs);

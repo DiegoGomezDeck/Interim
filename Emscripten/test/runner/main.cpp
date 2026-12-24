@@ -17,6 +17,7 @@
 #include "RoomFileChecks.hpp"
 #include "RunChecks.hpp"
 #include "RunFileChecks.hpp"
+#include "SaveSnapshotChecks.hpp"
 #include "SmalltalkChecks.hpp"
 #include "SnapshotChecks.hpp"
 #include "SpeedChecks.hpp"
@@ -75,6 +76,7 @@ int main(int argc, char** argv) {
   const RoomFileChecks     roomFiles(tests);
   const PowerChecks        power(tests);
   const SnapshotChecks     snapshots(tests);
+  const SaveSnapshotChecks saveSnapshots(tests);
   const WebKitChecks       inWebKit(tests);
   const SpeedChecks        speed(tests);
   CheckList                longOnes;
@@ -102,6 +104,7 @@ int main(int argc, char** argv) {
   roomFiles.addTo(independent);
   power.addTo(independent);
   snapshots.addTo(independent);
+  saveSnapshots.addTo(independent);
   inWebKit.addTo(independent);
   speed.addTo(speedOnes);
   std::mutex                  writing;

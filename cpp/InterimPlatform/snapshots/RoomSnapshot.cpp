@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <fstream>
 #include <iterator>
+#include <map>
 #include <stdexcept>
 #include <zlib.h>
 
@@ -35,6 +36,20 @@ RoomSnapshot::RoomSnapshot(const std::vector<unsigned char>& bytes) :
 RoomSnapshot::RoomSnapshot(const std::string& path) :
   RoomSnapshot(bytesOf(path))
 {
+}
+
+RoomSnapshot RoomSnapshot::ofLanes(const Room& room, const std::vector<RoomSnapshot>& lanes) {
+  std::map<int, const MachineSnapshot*> places;
+  for (size_t lane = 0; lane < lanes.size(); lane++) {
+    for (int index = 0; index < room.lanes().at(lane).size(); index++) {
+      places[room.lanes()[lane].machine(index)] = &lanes[lane]._machines.at((size_t) index);
+    }
+  }
+  std::vector<MachineSnapshot> machines;
+  for (const auto& [place, machine] : places) {
+    machines.push_back(*machine);
+  }
+  return RoomSnapshot(machines);
 }
 
 std::vector<unsigned char> RoomSnapshot::bytesOf(const std::string& path) {

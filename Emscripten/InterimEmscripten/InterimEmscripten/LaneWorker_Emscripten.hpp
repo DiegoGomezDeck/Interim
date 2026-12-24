@@ -17,6 +17,7 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -75,6 +76,10 @@ public:
   void powerOff(int roomMachine);
 
   void powerOn(int roomMachine);
+
+  std::optional<int> haltedMachine() const;
+
+  RoomSnapshot snapshot();
 
   BrowserInput* input();
 
