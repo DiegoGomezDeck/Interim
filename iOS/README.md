@@ -74,9 +74,10 @@ A run with `"printer": "dover"` (`spruce-print.json`, `orbittest.json`) gets the
 (`RunSession` gives its `InterimSession` the board), and the right panel a strip of 200 points at its bottom (`RightPanelLayout`) for the
 `PrintTrayView`: a thumbnail of each sheet printed, 444 pixels tall and the only picture of the sheet it keeps, stood up as it comes
 out of the Dover (`PrintedPageImage`, 1-bit gray from `PrintedPageRows`), and Share PDF, which offers the share sheet with `<run>.pdf`, every sheet printed so far
-(`PrintedPagesPDF`). `InterimMachine_iOS`, one Alto of the room, is its session's `PrintTrayListener`.
+(`PrintedPagesPDF`). A tap on a thumbnail opens its whole sheet over the screen (`PrintedSheetViewController`), painted again from the page the
+`PrintTray` keeps: two fingers zoom it until a dot of the Dover is a point, and the button at its top right closes it. `InterimMachine_iOS`, one Alto of the room, is its session's `PrintTrayListener`.
 In a room the strip is the focused Alto's and goes away when that Alto has no printer.
-`PrintTrayPanelTests` test it with a page made by the test; the screenshot of a printed run is taken on a Mac.
+`PrintTrayPanelTests` and `PrintedSheetViewControllerTests` test it with a page made by the test; the screenshot of a printed run is taken on a Mac.
 
 ## Sound
 
@@ -181,7 +182,7 @@ at a time; the lane of the room's cable (`two-stations`'s stations) is one `Cabl
 `EthernetHub`, in turns of one microcycle, with one pacer. A run, and the tests' `RoomThreads::HOST`, run with
 `HostTurns_iOS`, the `LaneTurns` of every lane in turn at each step of the `CADisplayLink`, with a `NoRoomLock`. The main thread touches an Alto only with the room locked: `LockedMachineFocus`
 moves the focus and the speaker, `LockedRoomPointer` moves the mouse, `InputDevices_iOS` hands over the keys, buttons,
-motion and pastes, and the print tray's PDF reads the printed pages. An Alto stepped off the main thread paints its
+motion and pastes, and the print tray's PDF and its large sheet read the printed pages. An Alto stepped off the main thread paints its
 frame where it steps and sends it to the main queue, one on its way at a time, with its speed, activity, halt and
 printed pages (`InterimMachine_iOS`).
 

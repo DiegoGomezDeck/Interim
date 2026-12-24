@@ -1,4 +1,5 @@
 #import "PrintTrayView.h"
+#import "PrintedSheetViewController.h"
 #import "PrintedPageImage.hpp"
 
 #import <XCTest/XCTest.h>
@@ -79,6 +80,44 @@ static NSArray<NSNumber*>* grayAt(UIImage* image, size_t x, size_t y) {
   UIImage* thumbnail = _view.pageImages.firstObject;
   XCTAssertLessThanOrEqual(CGImageGetHeight(thumbnail.CGImage), PIXELS_OF_THE_TALLEST_TRAY);
   XCTAssertEqualWithAccuracy(thumbnail.size.width / thumbnail.size.height, 3500.0 / 4096, 0.01);
+}
+
+- (void)testOpensTheWholeSheetOfTheThumbnailTapped {
+  UIImage*  whole           = blankSheet();
+  UIWindow* window          = [[UIWindow alloc] initWithWindowScene:(UIWindowScene*) UIApplication.sharedApplication.connectedScenes.anyObject];
+  window.rootViewController = [[UIViewController alloc] init];
+  window.hidden             = NO;
+  [window.rootViewController.view addSubview:_view];
+  __block NSUInteger asked = NSNotFound;
+  _view.sheetProvider = ^UIImage*(NSUInteger page) {
+    asked = page;
+    return whole;
+  };
+  [_view addPage:blankSheet()];
+  [_view addPage:blankSheet()];
+  [_view openSheetOfPage:1];
+  PrintedSheetViewController* opened = (PrintedSheetViewController*) window.rootViewController.presentedViewController;
+  XCTAssertTrue([opened isKindOfClass:PrintedSheetViewController.class]);
+  XCTAssertEqual(asked, (NSUInteger) 1);
+  XCTAssertEqual(opened.sheetView.image, whole);
+  XCTAssertEqualObjects(opened.sheetView.accessibilityLabel, @"Page 2");
+}
+
+- (void)testListensToATapOnEachThumbnail {
+  [_view addPage:blankSheet()];
+  UIView* thumbnail = [self thumbnailOfPage:@"Page 1"];
+  XCTAssertTrue(thumbnail.userInteractionEnabled);
+  XCTAssertTrue([thumbnail.gestureRecognizers.firstObject isKindOfClass:UITapGestureRecognizer.class]);
+  XCTAssertTrue((thumbnail.accessibilityTraits & UIAccessibilityTraitButton) != 0);
+}
+
+- (UIView*)thumbnailOfPage:(NSString*)title {
+  for (UIView* thumbnail in _view.subviews.firstObject.subviews) {
+    if ([thumbnail.accessibilityLabel isEqualToString:title]) {
+      return thumbnail;
+    }
+  }
+  return nil;
 }
 
 - (void)testSharesThePagesPrintedAsAPDFFileNamedAfterTheRun {

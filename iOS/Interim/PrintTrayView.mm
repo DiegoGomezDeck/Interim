@@ -1,5 +1,7 @@
 #import "PrintTrayView.h"
 
+#import "PrintedSheetViewController.h"
+
 static const CGFloat SPACING          = 8;
 static const CGFloat BUTTON_HEIGHT    = 44;
 static const CGFloat THUMBNAIL_PIXELS = 444;
@@ -49,11 +51,31 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
   UIImageView* thumbnail       = [[UIImageView alloc] initWithImage:[PrintTrayView thumbnailOf:image]];
   thumbnail.contentMode        = UIViewContentModeScaleAspectFit;
   thumbnail.backgroundColor    = UIColor.whiteColor;
-  thumbnail.accessibilityLabel = [NSString stringWithFormat:@"Page %lu", (unsigned long) (_thumbnails.count + 1)];
+  thumbnail.accessibilityLabel = [PrintTrayView titleOfPage:_thumbnails.count];
+  [PrintTrayView makeAButtonOf:thumbnail];
+  [thumbnail addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(thumbnailTapped:)]];
   [_thumbnails addObject:thumbnail];
   [_pages addSubview:thumbnail];
   _shareButton.enabled = YES;
   [self setNeedsLayout];
+}
+
++ (NSString*)titleOfPage:(NSUInteger)page {
+  return [NSString stringWithFormat:@"Page %lu", (unsigned long) (page + 1)];
+}
+
++ (void)makeAButtonOf:(UIImageView*)thumbnail {
+  thumbnail.userInteractionEnabled = YES;
+  thumbnail.isAccessibilityElement = YES;
+  thumbnail.accessibilityTraits    = UIAccessibilityTraitImage | UIAccessibilityTraitButton;
+}
+
+- (void)thumbnailTapped:(UITapGestureRecognizer*)tap {
+  [self openSheetOfPage:[_thumbnails indexOfObject:(UIImageView*) tap.view]];
+}
+
+- (void)openSheetOfPage:(NSUInteger)page {
+  [self present:[[PrintedSheetViewController alloc] initWithSheet:self.sheetProvider(page) title:[PrintTrayView titleOfPage:page]]];
 }
 
 - (void)layoutSubviews {
@@ -81,11 +103,15 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
   UIActivityViewController* share = [[UIActivityViewController alloc] initWithActivityItems:[self sharedItems] applicationActivities:nil];
   share.popoverPresentationController.sourceView = _shareButton;
   share.popoverPresentationController.sourceRect = _shareButton.bounds;
+  [self present:share];
+}
+
+- (void)present:(UIViewController*)presented {
   UIViewController* presenter = self.window.rootViewController;
   while (presenter.presentedViewController != nil) {
     presenter = presenter.presentedViewController;
   }
-  [presenter presentViewController:share animated:YES completion:nil];
+  [presenter presentViewController:presented animated:YES completion:nil];
 }
 
 @end

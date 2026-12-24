@@ -36,7 +36,7 @@ InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Room
     _runSession.session()->plugIntoCable(_peerCable.get());
   }
   if (_run.printsOnDover()) {
-    providePrintedPDF(lock);
+    providePrintedSheets(lock);
   }
   if (isOff()) {
     showingItsPower()();
@@ -51,12 +51,16 @@ PrintTrayView* InterimMachine_iOS::printTrayViewFor(const Run& run) {
   return [[PrintTrayView alloc] initWithPDFName:[name.stringByDeletingPathExtension stringByAppendingPathExtension:@"pdf"]];
 }
 
-void InterimMachine_iOS::providePrintedPDF(RoomLock* lock) {
+void InterimMachine_iOS::providePrintedSheets(RoomLock* lock) {
   const PrintTray* tray = &_runSession.session()->printTray();
   _printTrayView.pdfProvider = ^NSData* {
     const std::lock_guard<RoomLock>  locked(*lock);
     const std::vector<unsigned char> pdf = PrintedPagesPDF::encode(tray->sheets());
     return [NSData dataWithBytes:pdf.data() length:pdf.size()];
+  };
+  _printTrayView.sheetProvider = ^UIImage*(NSUInteger page) {
+    const std::lock_guard<RoomLock> locked(*lock);
+    return PrintedPageImage::of(tray->page((int) page));
   };
 }
 

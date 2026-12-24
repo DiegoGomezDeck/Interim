@@ -51,7 +51,7 @@ private:
 
   static PrintTrayView* printTrayViewFor(const Run& run);
 
-  void providePrintedPDF(RoomLock* lock);
+  void providePrintedSheets(RoomLock* lock);
 
   static std::unique_ptr<PeerCable> peerCableFor(const Run& run, CableObserver* observer);
 
