@@ -1,10 +1,12 @@
 package com.consultar.interim.utilityport;
 
+import com.consultar.interim.input.UTILIN;
 import com.consultar.interim.memory.IOArea;
 import com.consultar.interim.timing.CycleClock;
 import com.consultar.interim.timing.NoCycleClock;
+import com.consultar.interim.words.Word16;
 
-public class UTILOUT implements IOArea {
+public class UtilityPort implements IOArea {
 
    private static final int ADDRESS = 0177016;
 
@@ -15,10 +17,10 @@ public class UTILOUT implements IOArea {
    private CycleClock          _clock;
 
    private static boolean isUTILOUT(int address) {
-      return address == UTILOUT.ADDRESS;
+      return address == UtilityPort.ADDRESS;
    }
 
-   public UTILOUT(IOArea devices) {
+   public UtilityPort(IOArea devices) {
       _devices      = devices;
       _noDevice     = new NoUtilityPortDevice();
       _noCycleClock = new NoCycleClock();
@@ -33,12 +35,13 @@ public class UTILOUT implements IOArea {
 
    @Override
    public short read(int address) {
-      return _devices.read(address);
+      final short word = _devices.read(address);
+      return UTILIN.isUTILIN(address) ? Word16.fromInt(word & 0xFFFF & (_device.inputLines() & 0xFFFF)) : word;
    }
 
    @Override
    public void write(int address, short word) {
-      if (UTILOUT.isUTILOUT(address)) {
+      if (UtilityPort.isUTILOUT(address)) {
          _device.outputLatched(_clock.cycles(), word);
       }
       else {

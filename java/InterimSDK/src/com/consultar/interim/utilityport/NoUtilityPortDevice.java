@@ -6,6 +6,11 @@ public class NoUtilityPortDevice implements UtilityPortDevice {
    public void outputLatched(long cycle, short word) {
    }
 
+   @Override
+   public short inputLines() {
+      return UtilityPortDevice.UNDRIVEN;
+   }
+
    public void dispose() {
    }
 

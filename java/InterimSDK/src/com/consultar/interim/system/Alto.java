@@ -19,7 +19,7 @@ import com.consultar.interim.input.PacedInput;
 import com.consultar.interim.memory.MainMemory;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
-import com.consultar.interim.utilityport.UTILOUT;
+import com.consultar.interim.utilityport.UtilityPort;
 import com.consultar.interim.utilityport.UtilityPortDevice;
 
 public class Alto implements EthernetStation {
@@ -31,21 +31,21 @@ public class Alto implements EthernetStation {
    private final DispatchPROM        _dispatch;
    private final InputDevices        _devices;
    private PacedInput                _input;
-   private UTILOUT                   _utilout;
+   private UtilityPort               _utilityPort;
    private AudioDAC                  _dac;
    private final MainMemory          _mainMemory;
    private AltoHardware              _machine;
 
    public Alto(PROMImages proms, AltoSystem system, ControlMemoryConfiguration controlMemory, int hostAddress, final AltoBoards boards) {
-      _microcode  = new MicroInstructionROM(proms, system.microcodePROMs());
-      _constants  = new ConstantROM(proms, system.constantPROMs());
-      _dispatch   = new DispatchPROM(proms, system.dispatchPROMChip());
-      _devices    = system.newInputDevices();
-      _input      = new PacedInput(_devices);
-      _utilout    = new UTILOUT(_devices);
-      _dac        = new AudioDAC(_utilout);
-      _mainMemory = system.newMainMemory(_dac);
-      _machine    = new AltoHardware(_microcode, _constants, _mainMemory, system.systemType(), controlMemory, _dispatch, hostAddress, boards);
+      _microcode   = new MicroInstructionROM(proms, system.microcodePROMs());
+      _constants   = new ConstantROM(proms, system.constantPROMs());
+      _dispatch    = new DispatchPROM(proms, system.dispatchPROMChip());
+      _devices     = system.newInputDevices();
+      _input       = new PacedInput(_devices);
+      _utilityPort = new UtilityPort(_devices);
+      _dac         = new AudioDAC(_utilityPort);
+      _mainMemory  = system.newMainMemory(_dac);
+      _machine     = new AltoHardware(_microcode, _constants, _mainMemory, system.systemType(), controlMemory, _dispatch, hostAddress, boards);
       _machine.connectMouse(_devices.mouse());
    }
 
@@ -92,7 +92,7 @@ public class Alto implements EthernetStation {
    }
 
    public final void plugIntoUtilityPort(UtilityPortDevice device) {
-      _utilout.plug(device, _machine.clock());
+      _utilityPort.plug(device, _machine.clock());
    }
 
    public final void connectPageSink(PageSink pageSink) {

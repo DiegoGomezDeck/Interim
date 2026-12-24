@@ -21,7 +21,7 @@ public class Run {
    private final String                _drive1;
    private final boolean               _featured;
    private final boolean               _printsOnDover;
-   private final boolean               _hasLoudspeaker;
+   private final String                _utilityPort;
    private final boolean               _playsAudioDAC;
    private final ArrayList<String>     _topics;
    private final ArrayList<RunCommand> _commands;
@@ -32,54 +32,56 @@ public class Run {
    public static final String AUTO_AND_BUTTON = "auto+button";
    public static final String AUTO            = "auto";
    public static final String BUTTON          = "button";
+   public static final String LOUDSPEAKER     = "loudspeaker";
+   public static final String HYTYPE          = "hytype";
 
    public Run(final String file, final String name, final String description, final String help, final String screenshot, final String systemName,
               final String controlRAM, int hostAddress, final String ethernet, final String drive0, final String drive1, boolean featured,
-              boolean printsOnDover, boolean hasLoudspeaker, boolean playsAudioDAC, final List<String> topics, final List<RunCommand> commands,
+              boolean printsOnDover, final String utilityPort, boolean playsAudioDAC, final List<String> topics, final List<RunCommand> commands,
               final List<String> tridents, final Background background, final String power) {
-      _file           = file;
-      _name           = name;
-      _description    = description;
-      _help           = help;
-      _screenshot     = screenshot;
-      _systemName     = systemName;
-      _controlRAM     = controlRAM;
-      _hostAddress    = hostAddress;
-      _ethernet       = ethernet;
-      _drive0         = drive0;
-      _drive1         = drive1;
-      _featured       = featured;
-      _printsOnDover  = printsOnDover;
-      _hasLoudspeaker = hasLoudspeaker;
-      _playsAudioDAC  = playsAudioDAC;
-      _topics         = new ArrayList<>(topics);
-      _commands       = new ArrayList<>(commands);
-      _tridents       = new ArrayList<>(tridents);
-      _background     = background;
-      _power          = power;
+      _file          = file;
+      _name          = name;
+      _description   = description;
+      _help          = help;
+      _screenshot    = screenshot;
+      _systemName    = systemName;
+      _controlRAM    = controlRAM;
+      _hostAddress   = hostAddress;
+      _ethernet      = ethernet;
+      _drive0        = drive0;
+      _drive1        = drive1;
+      _featured      = featured;
+      _printsOnDover = printsOnDover;
+      _utilityPort   = utilityPort;
+      _playsAudioDAC = playsAudioDAC;
+      _topics        = new ArrayList<>(topics);
+      _commands      = new ArrayList<>(commands);
+      _tridents      = new ArrayList<>(tridents);
+      _background    = background;
+      _power         = power;
    }
 
    public Run(final Run other) {
-      _file           = other._file;
-      _name           = other._name;
-      _description    = other._description;
-      _help           = other._help;
-      _screenshot     = other._screenshot;
-      _systemName     = other._systemName;
-      _controlRAM     = other._controlRAM;
-      _hostAddress    = other._hostAddress;
-      _ethernet       = other._ethernet;
-      _drive0         = other._drive0;
-      _drive1         = other._drive1;
-      _featured       = other._featured;
-      _printsOnDover  = other._printsOnDover;
-      _hasLoudspeaker = other._hasLoudspeaker;
-      _playsAudioDAC  = other._playsAudioDAC;
-      _topics         = new ArrayList<>(other._topics);
-      _commands       = new ArrayList<>(other._commands);
-      _tridents       = new ArrayList<>(other._tridents);
-      _background     = other._background;
-      _power          = other._power;
+      _file          = other._file;
+      _name          = other._name;
+      _description   = other._description;
+      _help          = other._help;
+      _screenshot    = other._screenshot;
+      _systemName    = other._systemName;
+      _controlRAM    = other._controlRAM;
+      _hostAddress   = other._hostAddress;
+      _ethernet      = other._ethernet;
+      _drive0        = other._drive0;
+      _drive1        = other._drive1;
+      _featured      = other._featured;
+      _printsOnDover = other._printsOnDover;
+      _utilityPort   = other._utilityPort;
+      _playsAudioDAC = other._playsAudioDAC;
+      _topics        = new ArrayList<>(other._topics);
+      _commands      = new ArrayList<>(other._commands);
+      _tridents      = new ArrayList<>(other._tridents);
+      _background    = other._background;
+      _power         = other._power;
    }
 
    public final String file() {
@@ -125,12 +127,12 @@ public class Run {
 
    public final Run onHostAddress(int hostAddress) {
       return new Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured,
-            _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topics, _commands, _tridents, _background, _power);
+            _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, _background, _power);
    }
 
    public final Run onBackground(final Background background) {
       return new Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, _drive0, _drive1, _featured,
-            _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topics, _commands, _tridents, background, _power);
+            _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, background, _power);
    }
 
    public final String ethernet() {
@@ -159,7 +161,7 @@ public class Run {
 
    public final Run withPacks(final String drive0, final String drive1) {
       return new Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, drive0, drive1, _featured,
-            _printsOnDover, _hasLoudspeaker, _playsAudioDAC, _topics, _commands, _tridents, _background, _power);
+            _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, _background, _power);
    }
 
    public final boolean featured() {
@@ -171,7 +173,15 @@ public class Run {
    }
 
    public final boolean hasLoudspeaker() {
-      return _hasLoudspeaker;
+      return Objects.equals(_utilityPort, Run.LOUDSPEAKER);
+   }
+
+   public final boolean printsOnHyType() {
+      return Objects.equals(_utilityPort, Run.HYTYPE);
+   }
+
+   public final boolean prints() {
+      return printsOnDover() || printsOnHyType();
    }
 
    public final boolean playsAudioDAC() {

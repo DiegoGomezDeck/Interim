@@ -19,7 +19,6 @@ public class RunJSON {
    private static final String PRINTER              = "printer";
    private static final String DOVER                = "dover";
    private static final String UTILITY_PORT         = "utilityPort";
-   private static final String LOUDSPEAKER          = "loudspeaker";
    private static final String TRIDENT              = "trident";
    private static final int    TRIDENT_DRIVES       = 8;
 
@@ -75,8 +74,16 @@ public class RunJSON {
       return RunJSON.isFitted(owner, run, RunJSON.PRINTER, RunJSON.DOVER);
    }
 
-   private static boolean hasLoudspeaker(final String owner, final FlatJSONObject run) {
-      return RunJSON.isFitted(owner, run, RunJSON.UTILITY_PORT, RunJSON.LOUDSPEAKER);
+   private static String utilityPort(final String owner, final FlatJSONObject run) {
+      if (!run.has(RunJSON.UTILITY_PORT) || run.isNull(RunJSON.UTILITY_PORT)) {
+         return RunJSON.NONE;
+      }
+      final String said = run.said(RunJSON.UTILITY_PORT);
+      if (!Objects.equals(said, RunJSON.quoted(Run.LOUDSPEAKER)) && !Objects.equals(said, RunJSON.quoted(Run.HYTYPE))) {
+         throw new IllegalArgumentException(owner + " says " + RunJSON.UTILITY_PORT + " " + said + ": it is " + RunJSON.quoted(Run.LOUDSPEAKER) + ", "
+               + RunJSON.quoted(Run.HYTYPE) + " or null");
+      }
+      return run.text(RunJSON.UTILITY_PORT);
    }
 
    private static boolean isFitted(final String owner, final FlatJSONObject run, final String key, final String device) {
@@ -137,7 +144,7 @@ public class RunJSON {
             RunJSON.choice(owner, run, "controlRAM", RunJSON.ONE_K, RunJSON.THREE_K, RunJSON.ONE_K), RunJSON.hostAddress(owner, run),
             RunJSON.choice(owner, run, "ethernet", RunJSON.NO_CABLE, RunJSON.UDP_CABLE, RunJSON.NO_CABLE),
             RunJSON.pack(owner, run, "drive0", "the pack of drive 0"), RunJSON.pack(owner, run, "drive1", "the pack of drive 1"),
-            FlagJSON.read(owner, run, "featured"), RunJSON.printsOnDover(owner, run), RunJSON.hasLoudspeaker(owner, run),
+            FlagJSON.read(owner, run, "featured"), RunJSON.printsOnDover(owner, run), RunJSON.utilityPort(owner, run),
             FlagJSON.read(owner, run, "playsAudioDAC"), TopicsJSON.read(owner, run), RunCommandsJSON.read(owner, run), RunJSON.tridents(owner, run),
             BackgroundJSON.read(owner, run), RunJSON.power(owner, run));
    }
