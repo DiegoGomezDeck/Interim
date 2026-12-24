@@ -8,6 +8,7 @@
 @property(nonatomic, readonly) UIButton* lobbyButton;
 @property(nonatomic, readonly) UIButton* saveButton;
 @property(nonatomic, readonly) UIButton* overviewButton;
+@property(nonatomic, readonly) UIButton* titleBarsButton;
 @property(nonatomic, readonly) UIButton* infoTitle;
 @property(nonatomic, readonly) UIButton* helpTitle;
 @property(nonatomic, readonly) UIButton* usingInterimTitle;

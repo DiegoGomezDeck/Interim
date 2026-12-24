@@ -50,8 +50,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   button and when the last lifts.
   `MouseButtonsLayout` puts RED, YELLOW and BLUE side by side in an area, apart by the gaps of the keyboard's keys, and
   finds the button under a point; `MouseButtonTouches` holds the button each finger touches and tells its
-  `MouseButtonListener`. `RightPanelLayout` puts the Runs and Save buttons side by side in a strip across the top of the right panel and the
-  info of the run under it, down to the bottom.
+  `MouseButtonListener`. `RightPanelLayout` puts the Runs and Save buttons side by side in a strip across the top of the right panel, the box of the
+  title bars under it, or under the Overview button of a room, and the info of the run under both, down to the bottom.
   `AltoKeyboardLayout` lays the 61 `AltoKeyCap`s of the Alto's Microswitch keyboard out in its five rows,
   each key where Xerox's KeyTest draws it for the Alto I (`KeyTestAlto1.asm` of `Indigo/AltoSource/KEYTEST.DM!1` in the CHM archive), the bottom blank key labelled SWAT, frames Abort right of the space bar and tells the keys a
   point holds: the key under it, or left shift and SWAT together on Abort, the chord the Alto OS reads as an abort.

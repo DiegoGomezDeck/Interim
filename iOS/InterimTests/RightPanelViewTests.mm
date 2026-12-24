@@ -39,9 +39,19 @@ static const CGFloat PLACE_ACCURACY = 0.01;
   XCTAssertNil([self mouseButtons]);
 }
 
-- (void)testShowsTheInfoOfTheRunUnderTheLobbyButtonDownToTheBottom {
+- (void)testOffersACheckedBoxForTheTitleBarsUnderTheLobbyButton {
+  UIButton* titleBars = _view.titleBarsButton;
+  XCTAssertTrue([_view.subviews containsObject:titleBars]);
+  XCTAssertEqualObjects([titleBars titleForState:UIControlStateNormal], @"Title bars");
+  XCTAssertTrue(titleBars.selected);
+  XCTAssertEqualObjects([titleBars imageForState:UIControlStateSelected], [UIImage systemImageNamed:@"checkmark.square"]);
+  XCTAssertEqualObjects([titleBars imageForState:UIControlStateNormal], [UIImage systemImageNamed:@"square"]);
+  XCTAssertTrue(CGRectEqualToRect(titleBars.frame, CGRectMake(8, 60, 160, 44)), @"%@", NSStringFromCGRect(titleBars.frame));
+}
+
+- (void)testShowsTheInfoOfTheRunUnderTheTitleBarsBoxDownToTheBottom {
   XCTAssertEqual(_infoView.superview, _view);
-  XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 60, 160, 932)), @"%@", NSStringFromCGRect(_infoView.frame));
+  XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 112, 160, 880)), @"%@", NSStringFromCGRect(_infoView.frame));
 }
 
 - (void)testLetsThePanelShowThroughTheInfoOfTheRun {
@@ -61,13 +71,14 @@ static const CGFloat PLACE_ACCURACY = 0.01;
   XCTAssertTrue(_view.overviewButton.hidden);
 }
 
-- (void)testOffersTheOverviewButtonOfARoomUnderTheLobbyButtonAndTheInfoUnderBoth {
+- (void)testOffersTheOverviewButtonOfARoomUnderTheLobbyButtonAndTheRestUnderBoth {
   [_view offerOverview];
   [_view layoutIfNeeded];
   XCTAssertFalse(_view.overviewButton.hidden);
   XCTAssertEqualObjects([_view.overviewButton titleForState:UIControlStateNormal], @"Overview");
   XCTAssertTrue(CGRectEqualToRect(_view.overviewButton.frame, CGRectMake(8, 60, 160, 44)), @"%@", NSStringFromCGRect(_view.overviewButton.frame));
-  XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 112, 160, 880)), @"%@", NSStringFromCGRect(_infoView.frame));
+  XCTAssertTrue(CGRectEqualToRect(_view.titleBarsButton.frame, CGRectMake(8, 112, 160, 44)), @"%@", NSStringFromCGRect(_view.titleBarsButton.frame));
+  XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 164, 160, 828)), @"%@", NSStringFromCGRect(_infoView.frame));
 }
 
 - (HelpView*)shownHelp {
@@ -89,7 +100,7 @@ static const CGFloat PLACE_ACCURACY = 0.01;
   XCTAssertEqual(help.superview, _view);
   XCTAssertEqualObjects([_view.infoTitle titleForState:UIControlStateNormal], @"▼ Info");
   XCTAssertEqualObjects([_view.helpTitle titleForState:UIControlStateNormal], @"▼ Help");
-  XCTAssertEqual(CGRectGetMinY(_view.infoTitle.frame), 60);
+  XCTAssertEqual(CGRectGetMinY(_view.infoTitle.frame), 112);
   XCTAssertEqualWithAccuracy(CGRectGetMinY(_infoView.frame), CGRectGetMaxY(_view.infoTitle.frame), PLACE_ACCURACY);
   XCTAssertEqualWithAccuracy(CGRectGetMinY(_view.helpTitle.frame), CGRectGetMaxY(_infoView.frame), PLACE_ACCURACY);
   XCTAssertEqualWithAccuracy(CGRectGetMinY(help.frame), CGRectGetMaxY(_view.helpTitle.frame), PLACE_ACCURACY);
@@ -123,7 +134,7 @@ static const CGFloat PLACE_ACCURACY = 0.01;
   [_view layoutIfNeeded];
   XCTAssertTrue(_infoView.hidden);
   XCTAssertEqualObjects([_view.infoTitle titleForState:UIControlStateNormal], @"▶ Info");
-  XCTAssertEqual(CGRectGetMinY(help.frame), 148);
+  XCTAssertEqual(CGRectGetMinY(help.frame), 200);
   [_view foldOrUnfoldInfo];
   XCTAssertFalse(_infoView.hidden);
 }

@@ -25,6 +25,7 @@
     _saveButton               = [UIButton buttonWithType:UIButtonTypeSystem];
     _overviewButton           = [UIButton buttonWithType:UIButtonTypeSystem];
     _overviewButton.hidden    = YES;
+    _titleBarsButton          = [RightPanelView titleBarsCheckbox];
     _infoTitle                = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldInfo) of:self];
     _helpTitle                = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldHelp) of:self];
     _usingInterimTitle        = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldUsingInterim) of:self];
@@ -36,12 +37,23 @@
     [self addSubview:_lobbyButton];
     [self addSubview:_saveButton];
     [self addSubview:_overviewButton];
+    [self addSubview:_titleBarsButton];
     [self addSubview:_infoTitle];
     [self addSubview:_helpTitle];
     [self addSubview:_usingInterimTitle];
     [self addSubview:_infoView];
   }
   return self;
+}
+
++ (UIButton*)titleBarsCheckbox {
+  UIButton* checkbox = [UIButton buttonWithType:UIButtonTypeCustom];
+  checkbox.selected  = YES;
+  [checkbox setTitle:@"Title bars" forState:UIControlStateNormal];
+  [checkbox setTitleColor:checkbox.tintColor forState:UIControlStateNormal];
+  [checkbox setImage:[UIImage systemImageNamed:@"square"] forState:UIControlStateNormal];
+  [checkbox setImage:[UIImage systemImageNamed:@"checkmark.square"] forState:UIControlStateSelected];
+  return checkbox;
 }
 
 + (UIButton*)titleOfAPartTapping:(SEL)action of:(RightPanelView*)panel {
@@ -102,9 +114,10 @@
   [super layoutSubviews];
   const PageRect         area   = PageGeometry::rectOf(self.bounds);
   const RightPanelLayout layout = _overviewButton.hidden ? RightPanelLayout(area) : RightPanelLayout::withOverviewButton(area);
-  _lobbyButton.frame    = PageGeometry::cgRectOf(layout.lobbyButtonFrame());
-  _saveButton.frame     = PageGeometry::cgRectOf(layout.saveButtonFrame());
-  _overviewButton.frame = PageGeometry::cgRectOf(layout.overviewButtonFrame());
+  _lobbyButton.frame     = PageGeometry::cgRectOf(layout.lobbyButtonFrame());
+  _saveButton.frame      = PageGeometry::cgRectOf(layout.saveButtonFrame());
+  _overviewButton.frame  = PageGeometry::cgRectOf(layout.overviewButtonFrame());
+  _titleBarsButton.frame = PageGeometry::cgRectOf(layout.titleBarsFrame());
   [self placeThePartsIn:layout.infoFrame()];
 }
 

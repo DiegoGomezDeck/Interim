@@ -35,7 +35,11 @@ PageRect RightPanelLayout::overviewButtonFrame() const {
   return buttonFrame(1);
 }
 
+PageRect RightPanelLayout::titleBarsFrame() const {
+  return buttonFrame(_buttons);
+}
+
 PageRect RightPanelLayout::infoFrame() const {
-  const double top = SPACING + _buttons * (BUTTON_HEIGHT + SPACING);
+  const double top = SPACING + (_buttons + 1) * (BUTTON_HEIGHT + SPACING);
   return PageRect(_area.minX() + SPACING, _area.minY() + top, _area.width() - 2 * SPACING, _area.height() - top - SPACING);
 }

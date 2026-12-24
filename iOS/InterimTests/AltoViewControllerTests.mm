@@ -540,6 +540,20 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertFalse(_stage->focused().has_value());
 }
 
+- (void)testTheTitleBarsBoxHidesTheTitlesOfAllTheAltosAndShowsThemAgain {
+  RoomScreensView* roomScreens = [self roomScreens];
+  [self layOutThePage];
+  [_controller showRoomScreens:roomScreens];
+  UIButton* titleBars = [self rightPanelOf:_controller].titleBarsButton;
+  XCTAssertTrue(roomScreens.showsTitles);
+  [titleBars sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertFalse(roomScreens.showsTitles);
+  XCTAssertFalse(titleBars.selected);
+  [titleBars sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertTrue(roomScreens.showsTitles);
+  XCTAssertTrue(titleBars.selected);
+}
+
 - (void)testOffersNoOverviewForARoomOfOne {
   [self layOutThePage];
   _roomFocus = std::make_unique<RoomFocus>(std::vector<FocusableMachine*>{ &_firstMachine }, &_speaker);

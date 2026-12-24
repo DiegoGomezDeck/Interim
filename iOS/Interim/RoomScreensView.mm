@@ -37,6 +37,7 @@ static const CGFloat        CARD_MARGINS = 8;
     _stage               = stage;
     _toldFocus           = stage->focused();
     _titleViews          = titles;
+    _showsTitles         = YES;
     self.backgroundColor = UIColor.clearColor;
     for (NSArray<UIView*>* views in @[screenViews, _titleViews, cards]) {
       for (UIView* view in views) {
@@ -85,6 +86,11 @@ static const CGFloat        CARD_MARGINS = 8;
   return _screenViews.count > 1;
 }
 
+- (void)setShowsTitles:(BOOL)showsTitles {
+  _showsTitles = showsTitles;
+  [self setNeedsLayout];
+}
+
 - (void)layoutSubviews {
   [super layoutSubviews];
   const PageRect page = PageGeometry::rectOf(self.bounds);
@@ -107,7 +113,7 @@ static const CGFloat        CARD_MARGINS = 8;
   const BOOL      shown   = placement.shows((int) machine);
   const BOOL      focused = _stage->focused() == (int) machine;
   screen.alpha = shown ? 1 : 0;
-  title.alpha  = shown ? 1 : 0;
+  title.alpha  = shown && _showsTitles ? 1 : 0;
   [screen showBorder:!focused];
   [title showFocused:focused];
   [title showAlone:[self isAlone]];

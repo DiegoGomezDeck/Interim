@@ -27,6 +27,8 @@ public:
 
   PageRect overviewButtonFrame() const;
 
+  PageRect titleBarsFrame() const;
+
   PageRect infoFrame() const;
 
 };

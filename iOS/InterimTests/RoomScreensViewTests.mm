@@ -352,4 +352,26 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertEqualWithAccuracy(CGRectGetHeight(screen.frame), CGRectGetHeight(expected), ROUNDING);
 }
 
+- (void)testHidesTheTitlesOfAllTheAltosAndLeavesTheirScreensWhereTheyWere {
+  const CGRect firstFrame  = _firstScreen.frame;
+  const CGRect secondFrame = _secondScreen.frame;
+  _view.showsTitles = NO;
+  [_view layoutIfNeeded];
+  for (AltoTitleView* title in _view.titleViews) {
+    XCTAssertEqual(title.alpha, 0);
+  }
+  XCTAssertTrue(CGRectEqualToRect(_firstScreen.frame, firstFrame), @"%@", NSStringFromCGRect(_firstScreen.frame));
+  XCTAssertTrue(CGRectEqualToRect(_secondScreen.frame, secondFrame), @"%@", NSStringFromCGRect(_secondScreen.frame));
+}
+
+- (void)testShowsTheHiddenTitlesAgain {
+  _view.showsTitles = NO;
+  [_view layoutIfNeeded];
+  _view.showsTitles = YES;
+  [_view layoutIfNeeded];
+  for (AltoTitleView* title in _view.titleViews) {
+    XCTAssertEqual(title.alpha, 1);
+  }
+}
+
 @end

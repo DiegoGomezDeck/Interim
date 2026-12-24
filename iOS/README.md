@@ -21,8 +21,8 @@ down, and 55 with the 280 point keyboard open. The right panel is an overlay: it
 its size and shows through the panel's dark background at 0.8 alpha, so reading the info never makes the display
 smaller. With the keyboard and the keyset open on an 11-inch iPad in portrait (834 by 1194 points) the antialiased
 screen is 534 points wide, the page the keyset leaves, with the right panel open or not; docked, the right panel left it
-174, about a fifth of the page. The right edge, 360 points wide, has the Lobby and Save buttons at its top and the info of the room
-below it, down to the bottom (`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard with
+174, about a fifth of the page. The right edge, 360 points wide, has the Lobby and Save buttons at its top, the Title bars box and the info of the room
+below them, down to the bottom (`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard with
 Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset. When an Alto halts, its card
 opens by itself to show why.
 
@@ -166,6 +166,8 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
   change the rows of the screens only when they are at least 1.1 times as large: four Altos stay in a row on an iPad in landscape); with focus, first the title of the focused Alto and then those of the others, all alike,
   each where it leaves larger screens; blue on the focused Alto. Every
   screen but the focused one has a thin gray border (1 pt, `AltoScreenView`'s `borderLayer`).
+- Title bars, a box in the right panel, checked at first, hides or shows the titles of all the Altos, for a picture of the room without them. The
+  screens stay where they are, and pinching two fingers together still brings the room back from an Alto alone.
 - The Altos move to their places in 0.3 s, unless Reduce Motion is on in Settings > Accessibility.
 - With the keyboard open the room shrinks into the page above it (`PageAboveKeyboard`), unless that is under 40 % of
   the page, as on an iPhone in landscape: there the keyboard covers the room.

@@ -34,6 +34,7 @@ static NSString* stringOf(const std::string& text) {
   HardwareMouse*                    _mouse;
   TouchMouse*                       _touchMouse;
   RightPanelView*                   _rightPanel;
+  RoomScreensView*                  _roomScreens;
   KeyboardPanelView*                _keyboard;
   KeysetView*                       _keyset;
   std::vector<RunCommand>           _commands;
@@ -54,6 +55,7 @@ static NSString* stringOf(const std::string& text) {
     _clipboard    = [[PasteboardTextSource alloc] init];
     [_rightPanel.lobbyButton addTarget:self action:@selector(askToGoBackToLobby) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.saveButton addTarget:self action:@selector(askToSave) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [_rightPanel.titleBarsButton addTarget:self action:@selector(showOrHideTheTitles) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_keyboard.pasteButton addTarget:self action:@selector(pasteFromClipboard) forControlEvents:UIControlEventPrimaryActionTriggered];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(releaseTheInput) name:UIApplicationWillResignActiveNotification object:nil];
   }
@@ -161,13 +163,21 @@ static NSString* stringOf(const std::string& text) {
   if (self.isViewLoaded) {
     [self showInPlaceOfTheScreen:roomScreens];
   }
-  _screen = roomScreens;
-  _altos  = (int) roomScreens.titleViews.count;
+  _screen                  = roomScreens;
+  _roomScreens             = roomScreens;
+  _roomScreens.showsTitles = _rightPanel.titleBarsButton.selected;
+  _altos                   = (int) roomScreens.titleViews.count;
   [_touchMouse followScreenView:nil];
   if (roomScreens.hasOverview) {
     [_rightPanel offerOverview];
     [_rightPanel.overviewButton addTarget:roomScreens action:@selector(showOverview) forControlEvents:UIControlEventPrimaryActionTriggered];
   }
+}
+
+- (void)showOrHideTheTitles {
+  UIButton* titleBars      = _rightPanel.titleBarsButton;
+  titleBars.selected       = !titleBars.selected;
+  _roomScreens.showsTitles = titleBars.selected;
 }
 
 - (void)showInPlaceOfTheScreen:(UIView*)roomScreens {

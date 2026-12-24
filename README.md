@@ -85,7 +85,8 @@ In a room on the web, a click on an Alto focuses it: it grows and takes the keyb
 with its description, its speed, what its hardware does (disks, tasks, network), its commands in a list with a ▶ button that types the chosen one on that Alto, the sheets it prints on a Dover, and its
 drives, to download a pack with what the Alto wrote or to start it with a `.dsk` of your computer, Screenshot, and Power off, which leaves it black with a Power on button in its middle, to start again one that hangs; the icon of the title shows that Alto alone in
 the window, and brings the room back. Pinching on a trackpad or a touch screen goes, a stop at a time, from the overview to whole
-pixels, to all the free space and to one Alto alone, and back. Info, in the panel at the right, opens a room or run JSON of your computer.
+pixels, to all the free space and to one Alto alone, and back. Info, in the panel at the right, opens a room or run JSON of your computer. The same panel, on the web and on
+the iPad and iPhone, has a box that hides the title bars of all the Altos, for a clean screenshot, and shows them again.
 
 The help of each run and room says step by step what to do, what to see after each step and which disks to get or make first
 (the texts are in [resources/help](resources/help/README.md)). In `room.html` it stays open at the right of the room, or
