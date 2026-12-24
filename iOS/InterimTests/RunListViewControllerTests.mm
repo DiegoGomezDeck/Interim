@@ -33,9 +33,9 @@ static const char* const NOWHERE                = "{\"name\": \"Nowhere\", \"mac
 static const char* const MAZE                   = "{\"name\": \"Maze\", \"screenshot\": \"screenshots/maze.png\", \"machines\": [{\"label\": \"101\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
 static const char* const FEATURED_ROOM          = "{\"name\": \"Trek\", \"featured\": true, \"topics\": [\"games\"], \"machines\": [{\"label\": \"101\", \"drive0\": null}]}";
 static const char* const WITH_PINBALL           = "{\"name\": \"Disk\", \"topics\": [\"games\"], \"commands\": [{\"label\": \"Pinball\", \"text\": \"pinball\"}], \"drive0\": null}";
-static const NSInteger   TOOLS                  = 0;
 static const NSInteger   ROOMS                  = 1;
 static const NSInteger   RUNS                   = 2;
+static const int         MANY                   = 40;
 static const CGSize      IPAD                   = {834, 1210};
 static const CGSize      IPHONE                 = {402, 874};
 static const CGFloat     SCREENSHOT_WHITE       = 1;
@@ -195,7 +195,12 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 }
 
 - (LobbyToolsView*)tools {
-  return (LobbyToolsView*) [self partsOverSection:TOOLS].firstObject;
+  for (UIView* view in _controller.collectionView.subviews) {
+    if ([view isKindOfClass:LobbyToolsView.class]) {
+      return (LobbyToolsView*) view;
+    }
+  }
+  return nil;
 }
 
 - (NSArray<NSString*>*)filters {
@@ -596,6 +601,44 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   XCTAssertEqual([self cardsInSection:RUNS], 1);
   XCTAssertEqualObjects([self cardAt:0].nameLabel.text, @"Disk");
   XCTAssertEqualObjects([self cardAt:0].commandLabel.text, @"Command: Pinball");
+}
+
+- (void)listManyRuns {
+  for (int index = 0; index < MANY; index++) {
+    _folder.add("clock-" + std::to_string(index) + ".json", CLOCK);
+  }
+  [self listTheFolder];
+}
+
+- (void)scrollTo:(CGFloat)top {
+  _controller.collectionView.contentOffset = CGPointMake(0, top);
+  [_window layoutIfNeeded];
+}
+
+- (void)testKeepsTheKeyboardWhenTheSearchFieldScrollsOutAndTheCardsChange {
+  [self listManyRuns];
+  [_window makeKeyAndVisible];
+  UISearchTextField* field = [self tools].searchField;
+  XCTAssertTrue([field becomeFirstResponder]);
+  for (NSString* text in @[ @"c", @"cl", @"zzz", @"", @"clock" ]) {
+    [self scrollTo:MAX(0, _controller.collectionView.contentSize.height - IPAD.height)];
+    [self search:text];
+    [_window layoutIfNeeded];
+    [self scrollTo:0];
+    XCTAssertTrue(field.isFirstResponder);
+    XCTAssertEqual([self tools].searchField, field);
+  }
+  [field resignFirstResponder];
+}
+
+- (void)testPutsTheRoomsUnderTheToolsWithNoneOfTheirSpaceTaken {
+  [self listTheFolderWithRooms];
+  for (const CGSize page : { IPAD, IPHONE }) {
+    [self showAPageOf:page];
+    LobbyBandView* title = [self bandOfKind:UICollectionElementKindSectionHeader inSection:ROOMS];
+    XCTAssertGreaterThan([self tools].frame.size.height, 100);
+    XCTAssertGreaterThanOrEqual(CGRectGetMinY(title.frame), CGRectGetMaxY([self tools].frame));
+  }
 }
 
 - (void)testKeepsTheSearchFieldInItsPlaceWhileTheUserTypes {

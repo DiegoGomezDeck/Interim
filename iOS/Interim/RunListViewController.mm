@@ -136,6 +136,7 @@ static NSString* textOf(const std::string& text) {
   _tools = [[LobbyToolsView alloc] initWithFiltersView:[[LobbyFiltersView alloc] initWithFilters:_selection->filters() onChoice:^(const std::string& filter) {
     [lobby choose:filter];
   }]];
+  [self.collectionView addSubview:_tools];
   [_tools.aboutButton addTarget:self action:@selector(askForAbout) forControlEvents:UIControlEventTouchUpInside];
   [_tools.searchField addTarget:self action:@selector(search) forControlEvents:UIControlEventEditingChanged];
   [_tools.searchField addTarget:self action:@selector(endTheSearch) forControlEvents:UIControlEventEditingDidEndOnExit];
@@ -288,6 +289,7 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (void)showTheCardsAgain {
+  [self placeTheTools];
   _measuredCard = [[LobbyCardCell alloc] initWithFrame:CGRectZero];
   [_rowHeights removeAllObjects];
   [self.collectionViewLayout invalidateLayout];
@@ -360,7 +362,11 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (UIEdgeInsets)collectionView:(UICollectionView*)collectionView layout:(UICollectionViewLayout*)layout insetForSectionAtIndex:(NSInteger)section {
-  return [self sideInsets];
+  return section == TOOLS_SECTION ? [self spaceOfTheTools] : [self sideInsets];
+}
+
+- (UIEdgeInsets)spaceOfTheTools {
+  return UIEdgeInsetsMake(CGRectGetMaxY(_tools.frame) + BAND_PADDING, 0, 0, 0);
 }
 
 - (CGFloat)collectionView:(UICollectionView*)collectionView layout:(UICollectionViewLayout*)layout minimumLineSpacingForSectionAtIndex:(NSInteger)section {
@@ -371,11 +377,10 @@ static NSString* textOf(const std::string& text) {
   return [self page].gap();
 }
 
-- (CGSize)sizeOfToolsBand {
+- (void)placeTheTools {
   const UIEdgeInsets insets = [self bandInsets];
-  const CGFloat      width  = self.collectionView.bounds.size.width;
-  const CGFloat      height = [_tools heightForWidth:width - insets.left - insets.right compact:[self page].isCompact()];
-  return CGSizeMake(width, insets.top + height + insets.bottom);
+  const CGFloat      width  = self.collectionView.bounds.size.width - insets.left - insets.right;
+  _tools.frame              = CGRectMake(insets.left, insets.top, width, [_tools heightForWidth:width compact:[self page].isCompact()]);
 }
 
 - (UIEdgeInsets)bandInsets {
@@ -391,7 +396,7 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (CGSize)collectionView:(UICollectionView*)collectionView layout:(UICollectionViewLayout*)layout referenceSizeForHeaderInSection:(NSInteger)section {
-  return section == TOOLS_SECTION ? [self sizeOfToolsBand] : [self sizeOfBandWith:[self partsOverSection:section]];
+  return [self sizeOfBandWith:[self partsOverSection:section]];
 }
 
 - (CGSize)collectionView:(UICollectionView*)collectionView layout:(UICollectionViewLayout*)layout referenceSizeForFooterInSection:(NSInteger)section {
@@ -407,7 +412,7 @@ static NSString* textOf(const std::string& text) {
 
 - (NSArray<UIView*>*)partsOverSection:(NSInteger)section {
   if (section == TOOLS_SECTION) {
-    return @[ _tools ];
+    return @[];
   }
   if (section == ROOMS_SECTION && [self findsNothing]) {
     return @[ [self captionOf:{ NONE_FOUND.UTF8String } color:LobbyPalette.text] ];

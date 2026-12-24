@@ -132,7 +132,7 @@ Printer, and its Alto, control RAM and packs. The cards have the sizes of the we
 screenshot over the texts, two in portrait on an 11-inch one and four in landscape, all the ones of a row as tall; on an iPhone, or in a narrow window, the
 screenshot, 72 by 96 points, at the left of the texts. A screenshot covers its place from its top, and `LobbyThumbnails` keeps the
 last ones drawn, so that a long lobby scrolls without reading them again. Like the web lobby, it starts on the Highlights, the rooms and runs that say `"featured": true`, or on All with none
-(`LobbySelection` of `cpp/InterimHost`). Over the cards (`LobbyToolsView`), a button for each filter that has some card (`LobbyFiltersView`: Highlights, All,
+(`LobbySelection` of `cpp/InterimHost`). Over the cards (`LobbyToolsView`, a view of the list itself and not one of its reusable headers, so that the keyboard stays while the cards change), a button for each filter that has some card (`LobbyFiltersView`: Highlights, All,
 Ready to use, each topic, Sound, Printer), in as many rows as they need or, on an iPhone, in one that scrolls sideways, and a field that finds a text in the names, the descriptions and
 the commands, in all the demos when the Highlights are chosen; a card found by one of its commands says which, as `Command: Pinball`. Choosing one boots it with its packs in drives 0 and 1 and its control
 RAM. To choose another, tap Lobby, at the top of the right panel, and confirm (`BackToLobby` of `cpp/InterimHost`): the Alto, or every Alto of the room, is switched off, whatever it had
