@@ -58,7 +58,9 @@ Every source is pinned, by commit or by digest, so every run produces the same f
    - `tools/chm-program-packs`: Diablo 31 packs made by adding programs to a copy of an OS disk, one per row: name, sha256, disk
      and the files to add, named as in `tools/chm-boot-file-packs`. A file inside a CHM dump is `dump.dm!version:file`, and
      `tools/extract-from-dump` takes it out. `fred.dsk` has FRED, PrePress and Bravo, with our `tools/fred-pack/user.txt`, which gives
-     Bravo the letter that the run `fred` makes;
+     Bravo the letter that the run `fred` makes. `griffin.dsk` and `jam.dsk` have Griffin and JaM, whose files are in the museum's
+     [second archive](https://xeroxparcarchive.computerhistory.org/): `parc-archive/name` is a file of `tools/parc-archive-files`, which
+     has one per row: URL, name and sha256;
    - `tools/chm-14-sector-copydisks`: the files of 14-sector packs (D-machines emulating an Alto) copied to Diablo 44 packs;
    - `tools/pack-repairs`: packs with a damaged sector, whose words come from another version of the same file. One per row:
      pack, sha256, sector, CHM file, its first word, how many words, and the static addresses (octal) that moved between the

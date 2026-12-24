@@ -69,6 +69,9 @@ installSandboxedScript() {
    while read -r name sha256 os_disk boot_files; do
       echo "${name} $(fakeBootFilePack "${os_disk}" ${boot_files} | shasum -a 256 | cut -d ' ' -f 1) ${os_disk} ${boot_files}"
    done < "${ROOT}/tools/chm-boot-file-packs" > "${SANDBOX}/tools/chm-boot-file-packs"
+   while read -r url name sha256; do
+      echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
+   done < "${ROOT}/tools/parc-archive-files" > "${SANDBOX}/tools/parc-archive-files"
    while read -r name sha256 os_disk files; do
       echo "${name} $(fakeProgramPack ${files} | shasum -a 256 | cut -d ' ' -f 1) ${os_disk} ${files}"
    done < "${ROOT}/tools/chm-program-packs" > "${SANDBOX}/tools/chm-program-packs"
@@ -166,12 +169,20 @@ fakePackFile() {
       echo "${source#*:}. of ${SANDBOX}/resources/.cache/converted-disks/${source%%:*}"
       return
    fi
+   if [[ "${source}" == parc-archive/* ]]; then
+      echo "document at $(parcArchiveUrl "${source#parc-archive/}")"
+      return
+   fi
    if [[ "${source}" == tools/* ]]; then
       tr '\n' '\r' < "${SANDBOX}/${source}"
       echo
       return
    fi
    echo "copydisk ${source}"
+}
+
+parcArchiveUrl() {
+   grep -F " $1 " "${ROOT}/tools/parc-archive-files" | cut -d ' ' -f 1
 }
 
 fake14SectorPack() {
@@ -802,11 +813,16 @@ assertFails "${STATUS}" "copy_14_sector_copydisks fails when a pack does not hav
 assertContains "${OUTPUT}" "fetch-resources: st80-dec80.dsk44 does not convert to the pinned sha256 $(head -1 "${SANDBOX}/tools/chm-14-sector-copydisks" | cut -d ' ' -f 2)" "copy_14_sector_copydisks names the pack that does not have its pinned sha256"
 installFakeCopydisks
 
+assertEachRow "parc-archive-files" "https://xeroxparcarchive\.computerhistory\.org/[^ ]+ [^ /]+ ${SHA256}" \
+   "tools/parc-archive-files pins each file of the second PARC archive to a sha256, with its name in the packs"
+assertNoRepeated "parc-archive-files" 2 "tools/parc-archive-files names nothing twice"
+assertEquals "$(cut -d ' ' -f 2 "${ROOT}/tools/parc-archive-files" 2>&1 | LC_ALL=C sort)" "$(grep -o 'parc-archive/[^ =]*' "${ROOT}/tools/chm-program-packs" | cut -d / -f 2 | LC_ALL=C sort -u)" \
+   "tools/chm-program-packs uses every file of tools/parc-archive-files, and no other"
 assertEachRow "chm-program-packs" "[^ /]+\.dsk ${SHA256} disks/[^ ]+\.dsk( [^ ]+)+" \
    "tools/chm-program-packs pins each Diablo 31 pack built from an OS disk and programs to a sha256"
 assertNoRepeated "chm-program-packs" 1 "tools/chm-program-packs names nothing twice"
 
-rm -f "${SANDBOX}/par-calls"
+rm -f "${SANDBOX}/par-calls" "${RECORDED_DOWNLOADS}"
 STATUS=0
 runAssembleProgramPacks > /dev/null 2>&1 || STATUS=$?
 PACK="${CACHE}/converted-disks/fred.dsk"
@@ -814,13 +830,16 @@ FRED_FILES="$(grep '^fred.dsk ' "${ROOT}/tools/chm-program-packs" 2>&1 | cut -d 
 assertEquals "0" "${STATUS}" "assemble_program_packs builds each pack to its pinned sha256"
 assertEquals "$(fakeProgramPack ${FRED_FILES})" "$(cat "${PACK}" 2>&1)" "assemble_program_packs copies the OS disk of a pack and inserts its files, those of a CHM dump too, named by the dump, a colon and their name in it"
 assertContains "$(cat "${SANDBOX}/par-calls" 2>&1)" "-1 ${PACK} -i ${CACHE}/pack-files/Fred.Run Fred.Run. -rw" "assemble_program_packs asks the par for the Diablo 31 to insert a file of a CHM dump with its own name"
+JAM_FILES="$(grep '^jam.dsk ' "${ROOT}/tools/chm-program-packs" | cut -d ' ' -f 4-)"
+assertEquals "$(fakeProgramPack ${JAM_FILES})" "$(cat "${CACHE}/converted-disks/jam.dsk" 2>&1)" "assemble_program_packs inserts in a pack the files of the second PARC archive, named parc-archive, a slash and their name"
+assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/parc-archive-files" 2>&1 | LC_ALL=C sort)" "$(downloadedUrls)" "assemble_program_packs downloads the files of the second PARC archive"
 assertEquals "an Alto OS disk" "$(cat "${CACHE}/alto_files/disks/good/os20.16.empty.dsk")" "assemble_program_packs leaves the OS disk as it is"
 
 echo "a different program" > "${RESTRICTED}/chm/_cd8_/alto/prepress.run!2"
 STATUS=0
 OUTPUT="$(runAssembleProgramPacks 2>&1)" || STATUS=$?
 assertFails "${STATUS}" "assemble_program_packs fails when a pack does not have its pinned sha256"
-assertContains "${OUTPUT}" "fetch-resources: fred.dsk does not convert to the pinned sha256 $(cut -d ' ' -f 2 "${SANDBOX}/tools/chm-program-packs")" "assemble_program_packs names the pack that does not have its pinned sha256"
+assertContains "${OUTPUT}" "fetch-resources: fred.dsk does not convert to the pinned sha256 $(grep '^fred.dsk ' "${SANDBOX}/tools/chm-program-packs" | cut -d ' ' -f 2)" "assemble_program_packs names the pack that does not have its pinned sha256"
 installFakeCopydisks
 
 assertEachRow "gypsy-pack/files" "https://xeroxparcarchive\.computerhistory\.org/[^ ]+ [^ /]+\. ${SHA256}" \

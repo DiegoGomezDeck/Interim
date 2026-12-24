@@ -53,6 +53,7 @@ readonly CHM_TWO_DRIVE_COPYDISKS="$ROOT/tools/chm-two-drive-copydisks"
 readonly SPLIT_TWO_DRIVE_COPYDISK="$ROOT/tools/split-two-drive-copydisk"
 readonly CHM_BOOT_FILE_PACKS="$ROOT/tools/chm-boot-file-packs"
 readonly CHM_PROGRAM_PACKS="$ROOT/tools/chm-program-packs"
+readonly PARC_ARCHIVE_FILES="$ROOT/tools/parc-archive-files"
 readonly EXTRACT_FROM_DUMP="$ROOT/tools/extract-from-dump"
 readonly CHM_14_SECTOR_COPYDISKS="$ROOT/tools/chm-14-sector-copydisks"
 readonly PACK_REPAIRS="$ROOT/tools/pack-repairs"
@@ -238,12 +239,20 @@ format_pack_with_os() {
 
 assemble_program_packs() {
   local name sha256 os_disk files image
+  download_parc_archive_files || return 1
   while read -r name sha256 os_disk files; do
     image="$CONVERTED_DISKS/$name"
     cp "$ALTO_FILES/$os_disk" "$image"
     insert_pack_files "$PAR" "$image" $files
     verify_conversion "$name" "$image" "$sha256" || return 1
   done < "$CHM_PROGRAM_PACKS"
+}
+
+download_parc_archive_files() {
+  local url name sha256
+  while read -r url name sha256; do
+    download "$url" "$DOWNLOADS/parc-archive/$name" 256 "$sha256" || return 1
+  done < "$PARC_ARCHIVE_FILES"
 }
 
 insert_pack_files() {
@@ -273,6 +282,10 @@ pack_file() {
     mkdir -p "$PACK_FILES"
     unzip -p "$RESTRICTED/${source%%:*}" "${source#*:}" > "$PACK_FILES/$(basename "${source#*:}")"
     echo "$PACK_FILES/$(basename "${source#*:}")"
+    return
+  fi
+  if [[ "$source" == parc-archive/* ]]; then
+    echo "$DOWNLOADS/$source"
     return
   fi
   if [[ "$source" == tools/*.txt ]]; then
