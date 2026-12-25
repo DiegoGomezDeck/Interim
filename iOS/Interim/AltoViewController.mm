@@ -218,6 +218,13 @@ static NSString* stringOf(const std::string& text) {
   [_rightPanel showHelpView:helpView usingInterimView:usingInterimView];
 }
 
+- (void)openTheHelpOnAnIPad {
+  if (self.traitCollection.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
+    [self.view layoutIfNeeded];
+    [_panels openAtEdge:Edge::RIGHT];
+  }
+}
+
 - (void)typeText:(NSString*)text {
   _input->paste(text.UTF8String);
   [self becomeFirstResponder];

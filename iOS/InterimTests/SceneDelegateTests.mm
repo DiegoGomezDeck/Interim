@@ -138,6 +138,32 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   XCTAssertTrue([self roomScreens].hasOverview);
 }
 
+- (BOOL)isOnAnIPad {
+  return UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad;
+}
+
+- (void)testOpensTheHelpByItselfOnAnIPadEachTimeARunOrARoomStarts {
+  XCTSkipUnless([self isOnAnIPad], @"the help opens by itself only on an iPad");
+  [self openTheRun:XMSMALL];
+  XCTAssertTrue([[self alto].panels isOpenAtEdge:Edge::RIGHT]);
+  [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskForLobby:[self alto]];
+  [self openTheRoom:TWO_STATIONS];
+  XCTAssertTrue([[self alto].panels isOpenAtEdge:Edge::RIGHT]);
+}
+
+- (void)testKeepsTheScreensStillWhileTheHelpSlidesInOnAnIPad {
+  XCTSkipUnless([self isOnAnIPad], @"the help opens by itself only on an iPad");
+  [self openTheRoom:TWO_STATIONS];
+  XCTAssertFalse(CGRectIsEmpty([self roomScreens].frame));
+  XCTAssertEqual([self roomScreens].layer.animationKeys.count, 0u);
+}
+
+- (void)testLeavesTheHelpClosedOnAnIPhone {
+  XCTSkipIf([self isOnAnIPad], @"the help opens by itself on an iPad");
+  [self openTheRun:XMSMALL];
+  XCTAssertFalse([[self alto].panels isOpenAtEdge:Edge::RIGHT]);
+}
+
 - (void)testOffersTypeForTheFocusedAltoOfARoomAndNotInItsOverview {
   [self openTheRoom:TWO_STATIONS];
   UIButton* type = [self typeButton];

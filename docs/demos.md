@@ -7,7 +7,7 @@ Everything that Interim runs, in two kinds:
 
 The help of each one says step by step what to do, what to see after each step and which disks to get or make first
 (the texts are in [resources/help](../resources/help/README.md)). In `room.html` it stays open at the right of the room, or
-the button Help opens it, and its buttons type each command on the Alto of the step.
+the button Help opens it; on the iPad it opens by itself. Its buttons type each command on the Alto of the step.
 
 Interim is also a small museum of the Alto's software. The Lobby tells what the Alto was and who made it, and each help ends with the history
 of what it shows, folded, with links to its sources: Wikipedia, those who made it, videos of the time and manuals.

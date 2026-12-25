@@ -46,6 +46,8 @@ class RunCommand;
 
 - (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView;
 
+- (void)openTheHelpOnAnIPad;
+
 - (void)askToLeaveAndThen:(void (^)(void))leave;
 
 - (void)typeText:(NSString*)text;

@@ -23,7 +23,9 @@ smaller. With the keyboard and the keyset open on an 11-inch iPad in portrait (8
 screen is 534 points wide, the page the keyset leaves, with the right panel open or not; docked, the right panel left it
 174, about a fifth of the page. The right edge, 360 points wide, has the Lobby and Save buttons at its top, the Title bars box, the choices of Background and Border side by side, and the info of the room
 below them, down to the bottom (`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard with
-Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset. When an Alto halts, its card
+Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset. On an iPad the right panel opens by itself,
+with the help in it, each time a run, a room or a snapshot starts, and covers part of the screen until it is swiped away; on an
+iPhone it waits for the swipe. When an Alto halts, its card
 opens by itself to show why.
 
 The panels fit the page at each layout (`PanelThicknesses`): on every iPad, from the iPad mini (744 points wide) up,
