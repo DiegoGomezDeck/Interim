@@ -263,10 +263,10 @@ void RunFileChecks::testTheAnimationRunIsAnAltoIAndSaysWhatToType(Report& report
   texts.insert(texts.end(), ANIMATION_KEYS.begin(), ANIMATION_KEYS.end());
   texts.insert(texts.end(), { "no music", "music.json" });
   const std::vector<std::string> missed = missedIn(animation["help"], texts);
-  JSON got = JSON::object({ { "system", animation["system"] }, { "description", animation["description"] } });
+  JSON got = JSON::object({ { "system", animation["system"] } });
   got.set("missed", strings(missed));
-  report.check("runs: animation.json, the Smalltalk-72 Animation System, runs on the Alto I, says so in its description, and its help names what to type: " + joined(ANIMATION_TYPED) + ", the keys " + joined(ANIMATION_KEYS) + ", and that its music is on music.json",
-               animation["system"] == JSON("Alto I") && includes(animation["description"], "Alto I") && missed.empty(), got.stringify());
+  report.check("runs: animation.json, the Smalltalk-72 Animation System, runs on the Alto I, and its help names what to type: " + joined(ANIMATION_TYPED) + ", the keys " + joined(ANIMATION_KEYS) + ", and that its music is on music.json",
+               animation["system"] == JSON("Alto I") && missed.empty(), got.stringify());
 }
 
 void RunFileChecks::testCommittedFilesMarkTheirCommands(Report& report) const {

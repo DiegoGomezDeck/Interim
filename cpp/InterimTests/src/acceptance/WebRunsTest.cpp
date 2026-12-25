@@ -439,6 +439,40 @@ static Room roomOfRun(const std::string& file) {
   return RoomJSON::read(file, folder.text(file));
 }
 
+struct HighlightCard {
+  std::string file;
+  std::string name;
+  std::string description;
+  std::string screenshot;
+};
+
+static const std::vector<HighlightCard> HIGHLIGHT_CARDS = {
+  {"animation.json", "Smalltalk-72 Animation", "Draw with a turtle by typing its orders, and make Alan Kay's class box, in the Smalltalk of 1975", "screenshots/smalltalk-72-rosette-of-squares.png"},
+  {"bravox.json", "Bravo X", "The editor with menus and a ruler, led by Charles Simonyi at Xerox before he went to Microsoft, where he led the making of Word", "screenshots/bravo-x-centered-title.png"},
+  {"music.json", "Smalltalk-72 Music", "An Alto I plays music, with the sound made by FM synthesis in its microcode", "screenshots/smalltalk-72-music-ready-to-play.png"},
+  {"st80-maststlk.json", "Smalltalk-80", "The Smalltalk that left PARC for the rest of the world: windows, a workspace and a browser", "screenshots/smalltalk-80-turtle-spiral.png"},
+};
+
+TEST_CASE("The cards of these Highlights say in their name, their description and their screenshot what each one shows") {
+  for (const HighlightCard& card : HIGHLIGHT_CARDS) {
+    INFO(card.file);
+    const Room room = roomOfRun(card.file);
+    CHECK(room.name() == card.name);
+    CHECK(room.description() == card.description);
+    CHECK(room.screenshot() == card.screenshot);
+  }
+}
+
+TEST_CASE("No two web runs have the same name") {
+  const RunFolderFiles  folder(CommittedRuns::runFolder());
+  const RunCatalogue    catalogue(&folder);
+  std::set<std::string> names;
+  for (int index = 0; index < catalogue.size(); index++) {
+    INFO(catalogue.run(index).file());
+    CHECK(names.insert(catalogue.run(index).name()).second);
+  }
+}
+
 TEST_CASE("The web run xmsmall can start from a snapshot with Smalltalk-76 open and the three Jobs demos written, and its help says to choose doit in the YELLOW menu and what each demo does") {
   const Room room = roomOfRun("xmsmall.json");
   REQUIRE(room.snapshots().size() == 1);
