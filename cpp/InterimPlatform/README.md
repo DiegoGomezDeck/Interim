@@ -71,7 +71,7 @@ library (files, exceptions).
   can, those with a host address in the room on its cable and each of the others apart, a `HeadlessLane` each, while an
   `OperatorScript` works at them: each line is a step (Command) performed on the `OperatedRoom`, `run 60000000` cycles,
   `type 0 IFS\r` at the first Alto, `save 0 file`, its Trident pack, `picture 0 file.png`, its screen, `await 0 900000000 Alto Executive/`,
-  which runs the room until that Alto shows the text and fails if it has not in those cycles or it is in Swat, the debugger, or `snapshot file`, the whole room
+  which runs the room until the text comes onto that Alto's screen and fails if it has not in those cycles or it is in Swat, the debugger, or `snapshot file`, the whole room
   once its cable is silent, all files in the restricted resources. Given such a file after the script, it starts from it, in the room the file carries:
   `room-operator <restricted> <room.json> <script> [<snapshot>]`.
   `HeadlessRoom` is that room running, and `ProgressRoom`, its Decorator, says each 5% of the script's cycles that it has

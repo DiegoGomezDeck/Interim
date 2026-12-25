@@ -12,9 +12,9 @@ private:
   const long long   _cycles;
   const std::string _text;
 
-  std::string alto() const;
+  void runWhile(OperatedRoom* room, bool isShown, const std::string& complaint, long long* ran) const;
 
-  std::string complaint() const;
+  std::string quotedText() const;
 
 public:
   AwaitStep(int station, long long cycles, const std::string& text);

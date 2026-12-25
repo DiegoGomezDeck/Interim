@@ -3,6 +3,7 @@
 
 #include "running/OperatedRoom.hpp"
 
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -10,14 +11,15 @@
 class OperatedRoomSpy : public OperatedRoom {
 private:
   std::vector<std::string> _steps;
-  long long                _ran = 0;
+  long long                _ran         = 0;
   std::string              _shown;
-  long long                _shownAfter = 0;
-  bool                     _inSwat     = false;
+  long long                _shownAfter  = std::numeric_limits<long long>::max();
+  long long                _shownUntil  = 0;
+  long long                _inSwatAfter = std::numeric_limits<long long>::max();
 
 public:
-  void fallIntoSwat() {
-    _inSwat = true;
+  void fallIntoSwatAfter(long long cycles) {
+    _inSwatAfter = cycles;
   }
 
   void showAfter(long long cycles, const std::string& text) {
@@ -46,12 +48,17 @@ public:
     _steps.push_back("picture " + path + " of " + std::to_string(station));
   }
 
+  void showUntil(long long cycles, const std::string& text) {
+    _shown      = text;
+    _shownUntil = cycles;
+  }
+
   bool shows(int, const std::string& text) override {
-    return text == _shown && _ran >= _shownAfter;
+    return text == _shown && (_ran >= _shownAfter || _ran < _shownUntil);
   }
 
   bool isInSwat(int) override {
-    return _inSwat;
+    return _ran >= _inSwatAfter;
   }
 
   long long ran() const {

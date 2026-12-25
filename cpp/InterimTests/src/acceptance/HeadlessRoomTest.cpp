@@ -134,6 +134,13 @@ TEST_CASE("A HeadlessRoom tells whether the screen of an Alto shows a text, in t
   CHECK_FALSE(room.shows(0, "Smalltalk"));
 }
 
+TEST_CASE("A HeadlessRoom waits, as an operator script says, until a program typed at the Executive has ended: Asm, on bcpl.dsk, has said by then how many code words DMTMain.asm has" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("bcpl.dsk"))) {
+  std::ostringstream out;
+  HeadlessRoom       room(roomOf("{\"label\": \"Alone\", \"controlRAM\": \"1K\", \"drive0\": \"contralto2/Disks/bcpl.dsk\"}"), InterimResources::folder() + "/restricted", out);
+  OperatorScript("await 0 100000000 Alto Executive/\ntype 0 Asm DMTMain.asm\\r\nawait 0 900000000 Alto Executive/\n").performOn(&room);
+  CHECK(room.shows(0, "3255 CODE WORDS"));
+}
+
 TEST_CASE("A HeadlessRoom tells when an Alto is in Swat, by the title of its screen, white on black: diag.dsk is there once the Executive has run Swat, a file that is no program" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("diag.dsk"))) {
   std::ostringstream out;
   HeadlessRoom       room(roomOf(DIAG), InterimResources::folder() + "/restricted", out);

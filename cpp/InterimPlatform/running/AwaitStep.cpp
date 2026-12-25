@@ -21,23 +21,25 @@ long long AwaitStep::cycles() const {
 
 void AwaitStep::performOn(OperatedRoom* room) const {
   long long ran = 0;
-  while (!room->shows(_station, _text)) {
+  runWhile(room, true, "still shows " + quotedText() + " from before the wait", &ran);
+  runWhile(room, false, "does not show " + quotedText(), &ran);
+}
+
+void AwaitStep::runWhile(OperatedRoom* room, bool isShown, const std::string& complaint, long long* ran) const {
+  const std::string alto = "Alto " + std::to_string(_station);
+  while (room->shows(_station, _text) == isShown) {
     if (room->isInSwat(_station)) {
-      throw std::runtime_error(alto() + " is in Swat and " + complaint());
+      throw std::runtime_error(alto + " is in Swat and " + complaint);
     }
-    if (ran == _cycles) {
-      throw std::runtime_error("after " + std::to_string(ran) + " cycles " + alto() + " " + complaint());
+    if (*ran == _cycles) {
+      throw std::runtime_error("after " + std::to_string(*ran) + " cycles " + alto + " " + complaint);
     }
-    const long long turn = std::min(LOOK_CYCLES, _cycles - ran);
+    const long long turn = std::min(LOOK_CYCLES, _cycles - *ran);
     room->runFor(turn);
-    ran += turn;
+    *ran += turn;
   }
 }
 
-std::string AwaitStep::alto() const {
-  return "Alto " + std::to_string(_station);
-}
-
-std::string AwaitStep::complaint() const {
-  return "does not show \"" + _text + "\"";
+std::string AwaitStep::quotedText() const {
+  return "\"" + _text + "\"";
 }
