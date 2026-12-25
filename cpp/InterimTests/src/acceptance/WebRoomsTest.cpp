@@ -337,4 +337,13 @@ TEST_CASE("The web's rooms with the server Ivy say in their help the scripts tha
   }
 }
 
+TEST_CASE("The web's network-poppy room can start from a snapshot with its servers in operation and Poppy open for both, and its help says to click Info, to add a link and to share it") {
+  const Room room = WebRooms::room("network-poppy.json");
+  REQUIRE(room.snapshots().size() == 1);
+  CHECK(room.snapshots()[0].file() == "snapshots/network-poppy.snapshot");
+  CHECK(room.snapshots()[0].help().find("On Alan click Info with RED") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("click Directories, which has a line about fonts, and then AsHere") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("On Adele, only now, click Info with RED") != std::string::npos);
+}
+
 TEST_SUITE_END();
