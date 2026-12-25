@@ -63,7 +63,8 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      `tools/extract-from-dump` takes it out. `fred.dsk` has FRED, PrePress and Bravo, with our `tools/fred-pack/user.txt`, which gives
      Bravo the letter that the run `fred` makes. `griffin.dsk` and `jam.dsk` have Griffin and JaM, whose files are in the museum's
      [second archive](https://xeroxparcarchive.computerhistory.org/): `parc-archive/name` is a file of `tools/parc-archive-files`, which
-     has one per row: URL, name and sha256;
+     has one per row: URL, name and sha256. `poppy.dsk` has Poppy and its net of documents: `local-links/` before a file takes
+     `[ivy]<poppy>`, the server and directory that its links name, out of it, so that they open the copies on the pack;
    - `tools/chm-14-sector-copydisks`: the files of 14-sector packs (D-machines emulating an Alto) copied to Diablo 44 packs;
    - `tools/pack-repairs`: packs with a damaged sector, whose words come from another version of the same file. One per row:
      pack, sha256, sector, CHM file, its first word, how many words, and the static addresses (octal) that moved between the

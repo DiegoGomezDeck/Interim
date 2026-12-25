@@ -169,8 +169,8 @@ fakePackFile() {
       echo "${source#*:}. of ${SANDBOX}/resources/.cache/converted-disks/${source%%:*}"
       return
    fi
-   if [[ "${source}" == parc-archive/* ]]; then
-      echo "document at $(parcArchiveUrl "${source#parc-archive/}")"
+   if [[ "${source}" == *parc-archive/* ]]; then
+      echo "document at $(parcArchiveUrl "${source##*parc-archive/}")"
       return
    fi
    if [[ "${source}" == tools/* ]]; then
@@ -308,6 +308,10 @@ runAssembleBootFilePacks() {
 
 runAssembleProgramPacks() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; assemble_program_packs' runAssembleProgramPacks "${SANDBOX}/tools/fetch-resources.sh"
+}
+
+runPackFile() {
+   bash -c 'source "$1"; pack_file "$2" a-pack.dsk' runPackFile "${SANDBOX}/tools/fetch-resources.sh" "$1"
 }
 
 runCopy14SectorCopydisks() {
@@ -833,6 +837,9 @@ assertContains "$(cat "${SANDBOX}/par-calls" 2>&1)" "-1 ${PACK} -i ${CACHE}/pack
 JAM_FILES="$(grep '^jam.dsk ' "${ROOT}/tools/chm-program-packs" | cut -d ' ' -f 4-)"
 assertEquals "$(fakeProgramPack ${JAM_FILES})" "$(cat "${CACHE}/converted-disks/jam.dsk" 2>&1)" "assemble_program_packs inserts in a pack the files of the second PARC archive, named parc-archive, a slash and their name"
 assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/parc-archive-files" 2>&1 | LC_ALL=C sort)" "$(downloadedUrls)" "assemble_program_packs downloads the files of the second PARC archive"
+
+printf 'Poppy\r[ivy]<poppy>poppy.doc\rAlto\r[maxc]<alto>alto.doc\r\351' > "${DOWNLOADS}/parc-archive/Net.Root+"
+assertEquals "$(printf 'Poppy\rpoppy.doc\rAlto\r[maxc]<alto>alto.doc\r\351' | od -c)" "$(od -c "$(runPackFile local-links/parc-archive/Net.Root+)" 2>&1)" "pack_file takes the server Ivy and its directory Poppy out of the links of a file named local-links, a slash and its source, and leaves the rest as it is, bytes that are no text too"
 assertEquals "an Alto OS disk" "$(cat "${CACHE}/alto_files/disks/good/os20.16.empty.dsk")" "assemble_program_packs leaves the OS disk as it is"
 
 echo "a different program" > "${RESTRICTED}/chm/_cd8_/alto/prepress.run!2"

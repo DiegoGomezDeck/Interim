@@ -266,6 +266,13 @@ insert_pack_files() {
 
 pack_file() {
   local source="$1" image="$2"
+  if [[ "$source" == local-links/* ]]; then
+    source="$(pack_file "${source#local-links/}" "$image")"
+    mkdir -p "$PACK_FILES"
+    LC_ALL=C perl -pe 's/\[ivy\]<poppy>//g' "$source" > "$PACK_FILES/$(basename "$source")"
+    echo "$PACK_FILES/$(basename "$source")"
+    return
+  fi
   if [[ "$source" == *.dm!*:* ]]; then
     mkdir -p "$PACK_FILES"
     "$EXTRACT_FROM_DUMP" "$RESTRICTED/chm/${source%%:*}" "${source#*:}" "$PACK_FILES/${source#*:}"
