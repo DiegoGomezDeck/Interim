@@ -55,9 +55,6 @@ installSandboxedScript() {
    mkdir -p "${SANDBOX}/tools"
    cp "${ROOT}/tools/fetch-resources.sh" "${ROOT}/tools/download.sh" "${SANDBOX}/tools/"
    cp -R "${ROOT}/tools/gateway-pack" "${ROOT}/tools/fred-pack" "${SANDBOX}/tools/"
-   while read -r url path sha1; do
-      echo "${url} ${path} $(echo "document at ${url}" | shasum -a 1 | cut -d ' ' -f 1)"
-   done < "${ROOT}/tools/bitsavers-documents" > "${SANDBOX}/tools/bitsavers-documents"
    while read -r url name sha256; do
       echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
    done < "${ROOT}/tools/github-disks" > "${SANDBOX}/tools/github-disks"
@@ -367,11 +364,6 @@ runPlaceGitHubDisks() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CACHE"; place_github_disks' runPlaceGitHubDisks "${SANDBOX}/tools/fetch-resources.sh"
 }
 
-runPlaceBitsaversDocuments() {
-   rm -f "${RECORDED_DOWNLOADS}"
-   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; place_bitsavers_documents' runPlaceBitsaversDocuments "${SANDBOX}/tools/fetch-resources.sh"
-}
-
 runPlaceMirrors() {
    bash -c 'source "$1"; place_mirrors' runPlaceMirrors "${SANDBOX}/tools/fetch-resources.sh"
 }
@@ -432,6 +424,8 @@ runMainWithoutMirrors() {
          cat "$ROOT/resources/restricted/disks/xmst76.dsk44" > "$ROOT/disk-while-fetching" 2>&1 || true
          mkdir -p "$RESTRICTED/disks"
          cp "$ROOT"/disks-of-this-fetch/* "$RESTRICTED/disks/" 2>/dev/null || true
+         rm -f "$CACHE/placed-disks"
+         place_github_disks
       }
       build_par() { :; }
       convert_copydisks() { :; }
@@ -457,11 +451,6 @@ installPinnedRepository() {
    git -C "${repository}" rev-parse HEAD
 }
 
-assertPlaced() {
-   local path="$1" url="$2" test="$3"
-   assertEquals "document at ${url}" "$(cat "${RESTRICTED}/${path}" 2>&1)" "${test}"
-}
-
 SHA256="[0-9a-f]{64}"
 
 assertEachRow() {
@@ -472,99 +461,52 @@ assertNoRepeated() {
    assertEquals "" "$(cut -d ' ' -f "$2" "${ROOT}/tools/$1" | LC_ALL=C sort | uniq -d)" "$3"
 }
 
-documentUrl() {
-   grep -F "/$1 " <<< "${DOCUMENTS}" | cut -d ' ' -f 1
-}
-
 downloadedUrls() {
    cut -d ' ' -f 1 "${RECORDED_DOWNLOADS}" 2>/dev/null | LC_ALL=C sort
 }
 
-DOCUMENTS="$(cat "${ROOT}/tools/bitsavers-documents")"
-EXPECTED_URLS="$(cut -d ' ' -f 1 <<< "${DOCUMENTS}" | LC_ALL=C sort)"
-
-assertEachRow "bitsavers-documents" "https://archive\.org/download/[^ ]+ bitsavers/(schematics|manuals)/[^ /]+ [0-9a-f]{40}" \
-   "tools/bitsavers-documents pins each document of the archive.org mirror to a sha1"
-assertNoRepeated "bitsavers-documents" 2 "tools/bitsavers-documents names nothing twice"
-
 installRecordingCurl
 installSandboxedScript
-
-runPlaceBitsaversDocuments > /dev/null
-assertEquals "${EXPECTED_URLS}" "$(downloadedUrls)" "place_bitsavers_documents downloads the pinned schematics and Hardware Manuals from the archive.org mirror of bitsavers"
-assertContains "$(cat "${RECORDED_DOWNLOADS}")" "$(documentUrl 216389H_Disk_Control_May78.pdf) -f -L --retry 3 --connect-timeout 20 --speed-time 60 -s -S --retry-delay 5" "place_bitsavers_documents fails on HTTP errors, follows redirects, retries, and does not wait forever for a site that does not answer or stops sending"
-while read -r url path sha1; do
-   assertPlaced "${path}" "${url}" "place_bitsavers_documents places $(basename "${path}") in restricted/$(dirname "${path}")"
-done <<< "${DOCUMENTS}"
-
-rm -rf "${RESTRICTED}"
-runPlaceBitsaversDocuments > /dev/null
-assertEquals "" "$(downloadedUrls)" "place_bitsavers_documents does not download again the documents it already downloaded"
-assertPlaced "bitsavers/schematics/AltoIIMaintSchem_1978.pdf" "$(documentUrl AltoIIMaintSchem_1978.pdf)" "place_bitsavers_documents places the documents it already downloaded"
-
-FAILING_URL="$(documentUrl 216389H_Disk_Control_May78.pdf)"
-echo "${FAILING_URL}" > "${FAILING_URLS}"
-rm -rf "${RESTRICTED}"
-rm -f "${DOWNLOADS}/bitsavers/schematics/216389H_Disk_Control_May78.pdf"
-STATUS=0
-OUTPUT="$(runPlaceBitsaversDocuments 2>&1)" || STATUS=$?
-assertEquals "0" "${STATUS}" "place_bitsavers_documents goes on when a download fails"
-assertPlaced "bitsavers/manuals/AltoHWRef.part2.pdf" "$(documentUrl AltoHWRef.part2.pdf)" "place_bitsavers_documents places the documents after one it could not download"
-assertContains "${OUTPUT}" "fetch-resources: could not download ${FAILING_URL}" "place_bitsavers_documents names the URL it could not download"
-assertMissing "${DOWNLOADS}/bitsavers/schematics/216389H_Disk_Control_May78.pdf" "place_bitsavers_documents keeps no part of a failed download, so the next run downloads it again"
-rm -f "${FAILING_URLS}"
-
-DIFFERENT_URL="$(documentUrl 216389D_Disk_Control_Oct76.pdf)"
-DIFFERENT_SHA1="$(grep -F "${DIFFERENT_URL} " "${SANDBOX}/tools/bitsavers-documents" | cut -d ' ' -f 3)"
-echo "${DIFFERENT_URL}" > "${DIFFERENT_URLS}"
-rm -rf "${RESTRICTED}"
-rm -f "${DOWNLOADS}/bitsavers/schematics/216389D_Disk_Control_Oct76.pdf"
-STATUS=0
-OUTPUT="$(runPlaceBitsaversDocuments 2>&1)" || STATUS=$?
-assertEquals "0" "${STATUS}" "place_bitsavers_documents goes on when a downloaded document does not have its pinned sha1"
-assertMissing "${RESTRICTED}/bitsavers/schematics/216389D_Disk_Control_Oct76.pdf" "place_bitsavers_documents does not place a document that does not have its pinned sha1"
-assertContains "${OUTPUT}" "fetch-resources: ${DIFFERENT_URL} does not have the pinned sha1 ${DIFFERENT_SHA1}" "place_bitsavers_documents names the document that does not have its pinned sha1"
-assertMissing "${DOWNLOADS}/bitsavers/schematics/216389D_Disk_Control_Oct76.pdf" "place_bitsavers_documents keeps nothing of a document that does not have its pinned sha1"
-assertMissing "${DOWNLOADS}/bitsavers/schematics/216389D_Disk_Control_Oct76.pdf.part" "place_bitsavers_documents keeps no part of a document that does not have its pinned sha1"
-rm -f "${DIFFERENT_URLS}"
-
-head -1 <<< "${DOCUMENTS}" | cut -d ' ' -f 1 > "${UNANSWERED_URLS}"
-rm -rf "${RESTRICTED}" "${DOWNLOADS}"
-OUTPUT="$(runPlaceBitsaversDocuments 2>&1)" || true
-assertEquals "$(cat "${UNANSWERED_URLS}")" "$(downloadedUrls)" "place_bitsavers_documents asks a site that does not answer only once"
-assertContains "${OUTPUT}" "fetch-resources: archive.org does not answer: leaving out $(documentUrl Tricon.pdf)" "place_bitsavers_documents names each document it does not ask for, as its site does not answer"
-OUTPUT="$(PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CACHE"; place_bitsavers_documents; place_github_disks' unansweredSite "${SANDBOX}/tools/fetch-resources.sh" 2>&1)" || true
-assertEquals "3" "$(ls "${DOWNLOADS}/github" 2>/dev/null | wc -l | tr -d ' ')" "fetch-resources still downloads from the other sites when one does not answer"
-rm -rf "${UNANSWERED_URLS}" "${DOWNLOADS}/github" "${RESTRICTED}/disks" "${SANDBOX}/resources/.cache/placed-disks"
-runPlaceBitsaversDocuments > /dev/null 2>&1
-
-MAINTENANCE_SCHEMATICS_DIGEST="$(shasum -a 256 < "${DOWNLOADS}/bitsavers/schematics/AltoIIMaintSchem_1978.pdf" | cut -d ' ' -f 1)"
-runMainWithoutMirrors --write-manifest > /dev/null 2>&1 || true
-assertContains "$(cat "${MANIFEST}" 2>&1)" "${MAINTENANCE_SCHEMATICS_DIGEST}  restricted/bitsavers/schematics/AltoIIMaintSchem_1978.pdf" "fetch-resources --write-manifest records the bitsavers documents"
-
-STATUS=0
-runMainWithoutMirrors > /dev/null 2>&1 || STATUS=$?
-assertEquals "0" "${STATUS}" "fetch-resources verifies the bitsavers documents it recorded"
-
-echo "a different scan" > "${DOWNLOADS}/bitsavers/schematics/AltoIIMaintSchem_1978.pdf"
-STATUS=0
-runMainWithoutMirrors > /dev/null 2>&1 || STATUS=$?
-assertFails "${STATUS}" "fetch-resources fails when a bitsavers document differs from the manifest"
 
 GITHUB_DISKS="$(cat "${ROOT}/tools/github-disks")"
 GITHUB_DISK_URLS="$(cut -d ' ' -f 1 <<< "${GITHUB_DISKS}" | LC_ALL=C sort)"
 XMST76_URL="$(grep -F " xmst76.dsk44 " <<< "${GITHUB_DISKS}" | cut -d ' ' -f 1)"
+SPRUCE_URL="$(grep -F " spruce-server.dsk " <<< "${GITHUB_DISKS}" | cut -d ' ' -f 1)"
+SPRUCE="disks/diablo/good/spruce-server.dsk"
 
 assertEachRow "github-disks" "https://raw\.githubusercontent\.com/[^/ ]+/[^/ ]+/[0-9a-f]{40}/[^ ]+ [^ /]+\.dsk(44)? ${SHA256}" \
    "tools/github-disks pins each disk deleted from a GitHub repository to a commit and a sha256"
 assertNoRepeated "github-disks" 2 "tools/github-disks names nothing twice"
 
-rm -rf "${RESTRICTED}"
 runPlaceGitHubDisks > /dev/null 2>&1 || true
 assertEquals "${GITHUB_DISK_URLS}" "$(downloadedUrls)" "place_github_disks downloads the pinned disks from GitHub"
+assertContains "$(cat "${RECORDED_DOWNLOADS}")" "${XMST76_URL} -f -L --retry 3 --connect-timeout 20 --speed-time 60 -s -S --retry-delay 5" "place_github_disks fails on HTTP errors, follows redirects, retries, and does not wait forever for a site that does not answer or stops sending"
 while read -r url name sha256; do
    assertEquals "document at ${url}" "$(cat "${RESTRICTED}/disks/diablo/good/${name}" 2>&1)" "place_github_disks places ${name} with the good Diablo disks"
 done <<< "${GITHUB_DISKS}"
+
+rm -rf "${RESTRICTED}" "${SANDBOX}/resources/.cache/placed-disks"
+runPlaceGitHubDisks > /dev/null 2>&1 || true
+assertEquals "" "$(downloadedUrls)" "place_github_disks does not download again the disks it already downloaded"
+assertEquals "document at ${SPRUCE_URL}" "$(cat "${RESTRICTED}/${SPRUCE}" 2>&1)" "place_github_disks places the disks it already downloaded"
+
+rm -rf "${RESTRICTED}" "${SANDBOX}/resources/.cache/placed-disks"
+echo "${XMST76_URL}" > "${FAILING_URLS}"
+rm -f "${DOWNLOADS}/github/xmst76.dsk44"
+STATUS=0
+OUTPUT="$(runPlaceGitHubDisks 2>&1)" || STATUS=$?
+assertEquals "0" "${STATUS}" "place_github_disks goes on when a download fails"
+assertEquals "document at ${SPRUCE_URL}" "$(cat "${RESTRICTED}/${SPRUCE}" 2>&1)" "place_github_disks places the disks after one it could not download"
+assertContains "${OUTPUT}" "fetch-resources: could not download ${XMST76_URL}" "place_github_disks names the URL it could not download"
+assertMissing "${DOWNLOADS}/github/xmst76.dsk44" "place_github_disks keeps no part of a failed download, so the next run downloads it again"
+rm -f "${FAILING_URLS}"
+
+echo "${XMST76_URL}" > "${UNANSWERED_URLS}"
+rm -rf "${RESTRICTED}" "${DOWNLOADS}/github" "${SANDBOX}/resources/.cache/placed-disks"
+OUTPUT="$(runPlaceGitHubDisks 2>&1)" || true
+assertEquals "${XMST76_URL}" "$(downloadedUrls)" "place_github_disks asks a site that does not answer only once"
+assertContains "${OUTPUT}" "fetch-resources: could not download ${SPRUCE_URL}" "place_github_disks names each disk it does not ask for, as its site does not answer"
+rm -f "${UNANSWERED_URLS}"
 
 rm -rf "${RESTRICTED}"
 runPlaceDisksWithoutMirrors > /dev/null 2>&1 || true
@@ -965,15 +907,14 @@ assertEquals "Smalltalk-76" "$(cat "${INSTALLED}/disks/xmst76.dsk44" 2>&1)" "fet
 assertContains "${OUTPUT}" "fetch-resources: downloaded nothing: everything was already in resources/.cache" "fetch-resources says that it downloaded nothing when everything was already downloaded"
 assertContains "${OUTPUT}" "fetch-resources: changed nothing in resources" "fetch-resources says that nothing changed when it prepared the same files"
 
-TRICON="bitsavers/schematics/Tricon.pdf"
-documentUrl Tricon.pdf > "${FAILING_URLS}"
-rm -rf "${INSTALLED}" "${DOWNLOADS}/${TRICON}"
+echo "${SPRUCE_URL}" > "${FAILING_URLS}"
+rm -rf "${INSTALLED}" "${DOWNLOADS}/github/spruce-server.dsk"
 STATUS=0
 OUTPUT="$(runMainWithoutMirrors 2>&1)" || STATUS=$?
 assertFails "${STATUS}" "fetch-resources fails when it could not download everything"
-assertEquals "Smalltalk-76" "$(cat "${INSTALLED}/disks/xmst76.dsk44" 2>&1)" "fetch-resources installs the disks it has when it could not download a document"
-assertEquals "fetch-resources: could not get $(documentUrl Tricon.pdf)
-fetch-resources: left out restricted/${TRICON}
+assertEquals "Smalltalk-76" "$(cat "${INSTALLED}/disks/xmst76.dsk44" 2>&1)" "fetch-resources installs the disks it has when it could not download another"
+assertEquals "fetch-resources: could not get ${SPRUCE_URL}
+fetch-resources: left out restricted/${SPRUCE}
 fetch-resources: installed everything else: run ./fetch-resources.sh again to get what is left out" "$(tail -3 <<< "${OUTPUT}")" "fetch-resources ends saying what it could not download, which files it left out, and to run it again"
 
 MANIFEST_OF_ALL="$(cat "${MANIFEST}")"
@@ -985,15 +926,15 @@ assertEquals "${MANIFEST_OF_ALL}" "$(cat "${MANIFEST}")" "fetch-resources --writ
 rm -f "${FAILING_URLS}"
 runMainWithoutMirrors > /dev/null 2>&1 && STATUS=0 || STATUS=$?
 assertEquals "0" "${STATUS}" "fetch-resources, run again, succeeds once the site answers"
-documentUrl Tricon.pdf > "${FAILING_URLS}"
-rm -f "${DOWNLOADS}/${TRICON}"
+echo "${SPRUCE_URL}" > "${FAILING_URLS}"
+rm -f "${DOWNLOADS}/github/spruce-server.dsk"
 OUTPUT="$(runMainWithoutMirrors 2>&1)" && STATUS=0 || STATUS=$?
-assertEquals "document at $(documentUrl Tricon.pdf)" "$(cat "${INSTALLED}/${TRICON}" 2>&1)" "fetch-resources keeps the file it installed before when it could not download it again"
+assertEquals "document at ${SPRUCE_URL}" "$(cat "${INSTALLED}/${SPRUCE}" 2>&1)" "fetch-resources keeps the file it installed before when it could not download it again"
 assertEquals "0" "${STATUS}" "fetch-resources succeeds when it could not download again a file it had installed"
-rm -f "${DOWNLOADS}/${TRICON}"
-echo "an older scan" > "${INSTALLED}/${TRICON}"
+rm -f "${DOWNLOADS}/github/spruce-server.dsk"
+echo "an older pack" > "${INSTALLED}/${SPRUCE}"
 runMainWithoutMirrors > /dev/null 2>&1 || true
-assertMissing "${INSTALLED}/${TRICON}" "fetch-resources does not keep an installed file that differs from the manifest"
+assertMissing "${INSTALLED}/${SPRUCE}" "fetch-resources does not keep an installed file that differs from the manifest"
 echo "a changed disk" > "${FETCHED_DISKS}/xmst76.dsk44"
 OUTPUT="$(runMainWithoutMirrors 2>&1)" && STATUS=0 || STATUS=$?
 assertEquals "Smalltalk-76" "$(cat "${INSTALLED}/disks/xmst76.dsk44" 2>&1)" "fetch-resources installs nothing when a file it prepared differs from the manifest, though it could not download another"
@@ -1001,18 +942,18 @@ echo "Smalltalk-76" > "${FETCHED_DISKS}/xmst76.dsk44"
 rm -f "${FAILING_URLS}"
 runMainWithoutMirrors > /dev/null 2>&1 || true
 
-rm -f "${FETCHED_DISKS}/games.dsk" "${DOWNLOADS}/bitsavers/schematics/Tricon.pdf"
+rm -f "${FETCHED_DISKS}/games.dsk" "${DOWNLOADS}/github/spruce-server.dsk"
 echo "Smalltalk-76, resumed" > "${FETCHED_DISKS}/xmst76.dsk44"
 echo "Laurel" > "${FETCHED_DISKS}/laurel mail.dsk"
 OUTPUT="$(runMainWithoutMirrors 2>&1)" && STATUS=0 || STATUS=$?
 assertFails "${STATUS}" "fetch-resources fails when the disks it prepared differ from the manifest"
 assertEquals "Smalltalk-76" "$(cat "${INSTALLED}/disks/xmst76.dsk44" 2>&1)" "fetch-resources leaves restricted/ as it was when the files it prepared differ from the manifest"
 
-rm -f "${DOWNLOADS}/bitsavers/schematics/Tricon.pdf"
+rm -f "${DOWNLOADS}/github/spruce-server.dsk"
 installDiffQuotingNamesWithSpaces
 OUTPUT="$(runMainWithoutMirrors --write-manifest 2>&1)" || true
 rm -f "${FAKE_BIN}/diff"
-assertContains "${OUTPUT}" "fetch-resources: downloaded $(documentUrl Tricon.pdf)" "fetch-resources ends saying what it downloaded"
+assertContains "${OUTPUT}" "fetch-resources: downloaded ${SPRUCE_URL}" "fetch-resources ends saying what it downloaded"
 assertEquals "fetch-resources: changed restricted/disks/xmst76.dsk44
 fetch-resources: new restricted/disks/laurel mail.dsk
 fetch-resources: removed restricted/disks/games.dsk" "$(grep -E "^fetch-resources: (new|changed|removed) " <<< "${OUTPUT}" | LC_ALL=C sort)" "fetch-resources ends saying which files are new, changed or removed, and not the ones that the user keeps in restricted/, also with a diff that quotes the names with spaces"

@@ -66,6 +66,8 @@ None are in git (see [resources/README.md](../resources/README.md)).
 - `./build-ivy-pack.sh`, after it, builds the one disk that no archive has, that of the server Ivy, which the rooms
   `network-mail` and `network-poppy` use (see [Tools](#tools)). Run it once, if you want those rooms: it takes from 10 to
   20 minutes. To a pack made before it had the documents of `network-poppy` it adds only them, in about 5 minutes.
+- `./fetch-documentation.sh` downloads the schematics and manuals, about 400 MB, into
+  `resources/restricted/preservation/schematics-manuals/`. Using Interim does not need them; working on its hardware does.
 - `tools/fetch-preservation.sh [group...]` downloads the Alto material kept for preservation (Smalltalk software,
   schematics and manuals, magazines) into `resources/restricted/preservation/<group>/`, resuming partial downloads and
   checking size, SHA-1 and MD5. With no group it fetches every group in `tools/preservation-files`.

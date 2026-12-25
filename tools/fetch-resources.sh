@@ -44,7 +44,6 @@ readonly FOURTEEN_SECTOR_DRIVE1="$FOURTEEN_SECTOR_DISKS/drive1"
 readonly FOURTEEN_SECTOR_FILES="$CACHE/14-sector-files"
 readonly UNCOPIED_FILE_NAMES=">SysDir. DiskDescriptor. Sys.Boot. Swat. Swatee."
 
-readonly BITSAVERS_DOCUMENTS="$ROOT/tools/bitsavers-documents"
 readonly GITHUB_DISKS="$ROOT/tools/github-disks"
 readonly CHM_COPYDISKS="$ROOT/tools/chm-copydisks"
 readonly CHM_COPYDISK_PAIRS="$ROOT/tools/chm-copydisk-pairs"
@@ -70,7 +69,6 @@ source "$ROOT/tools/download.sh"
 
 DOWNLOADED=""
 NOT_DOWNLOADED=""
-SITES_THAT_DO_NOT_ANSWER=" "
 
 log() {
   echo "fetch-resources: $*"
@@ -525,19 +523,10 @@ download() {
     log "$url already downloaded"
     return
   fi
-  local site failure=0
-  site="$(cut -d / -f 3 <<< "$url")"
-  if [[ "$SITES_THAT_DO_NOT_ANSWER" == *" $site "* ]]; then
-    log "$site does not answer: leaving out $url" >&2
-    note_not_downloaded "$url"
-    return 1
-  fi
   log "downloading $url"
+  local failure=0
   download_verified "$url" "$target" has_digest "$algorithm" "$digest" || failure=$?
-  if [ "$failure" -eq "$SITE_DOES_NOT_ANSWER" ]; then
-    SITES_THAT_DO_NOT_ANSWER="$SITES_THAT_DO_NOT_ANSWER$site "
-  fi
-  if [ "$failure" -eq "$COULD_NOT_DOWNLOAD" ] || [ "$failure" -eq "$SITE_DOES_NOT_ANSWER" ]; then
+  if [ "$failure" -eq "$COULD_NOT_DOWNLOAD" ]; then
     rm -f "$target.part"
     log "could not download $url" >&2
     note_not_downloaded "$url"
@@ -549,15 +538,6 @@ download() {
     return 1
   fi
   note_download "$url"
-}
-
-place_bitsavers_documents() {
-  local url path sha1
-  while read -r url path sha1; do
-    download "$url" "$DOWNLOADS/$path" 1 "$sha1" || continue
-    mkdir -p "$(dirname "$RESTRICTED/$path")"
-    cp "$DOWNLOADS/$path" "$RESTRICTED/$path"
-  done < "$BITSAVERS_DOCUMENTS"
 }
 
 place_github_disks() {
@@ -717,7 +697,6 @@ main() {
   build_gypsy_pack
   repair_packs
   place_disks
-  place_bitsavers_documents
   remove_finder_files "$RESTRICTED"
   remove_finder_files "$GPL"
   if [ "${1:-}" = "--write-manifest" ]; then

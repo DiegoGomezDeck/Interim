@@ -5,10 +5,12 @@ The run files (`runs/`) and the room files (`rooms/`), which the web and the iOS
 not ours to license, are the pictures of the lobby (`screenshots/`) and two of the images behind the Altos (`backgrounds/`).
 
 The rest is historical Alto material: microcode PROMs, disk images, microcode sources, documents and the CHM and
-bitsavers archives. None of it is in git. Two scripts download it on each machine:
+bitsavers archives. None of it is in git. These scripts download it on each machine. To use Interim only the first is needed:
 
 - `./fetch-resources.sh` (`tools/fetch-resources.sh`): everything the emulator, its tests and its runs need. It checks every
   file against `MANIFEST.sha256`; `./fetch-resources.sh --write-manifest` rewrites the manifest instead.
+- `./fetch-documentation.sh`: the schematics and manuals, to work on Interim, about 400 MB: the group `schematics-manuals` of
+  `tools/fetch-preservation.sh`.
 - `tools/fetch-preservation.sh [group...]`: the documents and software kept for reference, into `restricted/preservation/`.
 
 ## What may be published
@@ -24,7 +26,7 @@ on each machine and stays out of git, so the repository can be made public at an
 | `restricted/disks/` | Diablo and Trident images from ContrAlto 2, alto_files, bitsavers, the LCM and GitHub, and packs built from the CHM archive | Xerox/PARC software: private use, never redistributed |
 | `restricted/microcode/` | Alto microcode sources, via alto_files | Xerox material: private use |
 | `restricted/chm/` | Computer History Museum Xerox Alto file system archive, via alto_files | CHM terms: private individuals and non-profit institutions only |
-| `restricted/bitsavers/` | bitsavers.org firmware, disk images, tools and the Ethernet boot files of 11 games (`Alto_Netboot_Files.zip`) via alto_files; schematics and manuals from bitsavers' mirror on archive.org | no license stated: private use |
+| `restricted/bitsavers/` | bitsavers.org firmware, disk images, tools and the Ethernet boot files of 11 games (`Alto_Netboot_Files.zip`) via alto_files | no license stated: private use |
 | `restricted/contralto2/` | ROMs and disks bundled with ContrAlto 2 | the BSD-3 license covers ContrAlto's code, not the Xerox material it bundles |
 | `restricted/preservation/` | `tools/fetch-preservation.sh` | as each origin states: private use |
 | `screenshots/` | Taken with Interim, one PNG per run or room | in git; they show historical software, which Interim's license does not cover |
@@ -47,7 +49,7 @@ Every source is pinned, by commit or by digest, so every run produces the same f
 1. Clones [alto_files](https://github.com/hsnaves/alto_files) and [Contralto2](https://github.com/jdersch/Contralto2)
    into `.cache/` at pinned commits.
 2. Starts the next `restricted/` and `gpl/` in `.cache/next/` and copies the mirrors into them. The ones in use stay as
-   they are until step 9, so an app built meanwhile has its disks.
+   they are until step 8, so an app built meanwhile has its disks.
 3. Unzips the PROMs into `restricted/roms/` and unpacks the compressed bitsavers and ContrAlto disk images.
 4. Clones [palo](https://github.com/hsnaves/palo) at a pinned commit and builds `par` three times: for Diablo 31 packs,
    for Diablo 44 packs and for 14-sector packs, with a fixed creation time so the packs it writes are reproducible.
@@ -77,16 +79,15 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      whose OS is that of April 15, 1975: Gypsy does not start on the later ones. `tools/prepare-pack-for-1975-os` then does what
      `par` does not: that OS reads the free pages in `sys.stat`, and Gypsy wants the spare word of every file in `SysDir` to be 0.
 6. Places the disks (see below), downloading `tools/github-disks` (sha256) into `.cache/downloads/` first.
-7. Downloads `tools/bitsavers-documents` (sha1) into `.cache/downloads/` and copies them into `restricted/bitsavers/`.
-8. Verifies `MANIFEST.sha256`, or writes it with `--write-manifest`. If a file differs, it stops here and changes nothing.
+7. Verifies `MANIFEST.sha256`, or writes it with `--write-manifest`. If a file differs, it stops here and changes nothing.
    What could not be downloaded, or is no longer the pinned file, is left out, with the packs that need it, unless the file
    installed before is still good. `--write-manifest` needs every file.
-9. Replaces `restricted/` and `gpl/` with the next ones, except `restricted/screenshots/`, `restricted/preservation/`,
+8. Replaces `restricted/` and `gpl/` with the next ones, except `restricted/screenshots/`, `restricted/preservation/`,
    `restricted/backgrounds/`, `restricted/snapshots/` and the pack of Ivy, and says what it downloaded and which files are new, changed or removed.
    If it left anything out, it ends with status 1 and a list of what: every other run and room works. Run it again later to get the rest:
    it downloads only what is missing. A site that does not answer is asked once each time.
 
-A new disk or document means a new line in its `tools/` file, then `./fetch-resources.sh --write-manifest` and a commit
+A new disk means a new line in its `tools/` file, then `./fetch-resources.sh --write-manifest` and a commit
 of the manifest. A new site it comes from means a new `Credit` in `cpp/InterimHost/credits/Credits.cpp`, which the web page and the
 iOS app show. A new pack that a run or a room names means a new `Origin` in `cpp/InterimHost/credits/Origins.cpp`, which says where that pack comes from:
 `PackOriginsTest` fails without it.
@@ -111,5 +112,3 @@ leaves its file on disk until removed by hand. The groups keep only what documen
 - `schematics-manuals`: schematics, manuals, memos, microcode listings, patents and board photos;
 - `software-smalltalk`: Smalltalk software and sources from the CHM archive;
 - `magazines`: the BYTE issues of August 1981 (Smalltalk-80) and September 1981 ("The Xerox Alto Computer").
-
-A document `fetch-resources.sh` already downloads is not listed again.

@@ -34,6 +34,10 @@ fetchResources() {
    "${ROOT}/tools/fetch-resources.sh" "$@"
 }
 
+fetchDocumentation() {
+   "${ROOT}/tools/fetch-preservation.sh" schematics-manuals
+}
+
 clean() {
    local attempt
    for attempt in 1 2 3 4 5; do
