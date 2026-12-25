@@ -178,6 +178,7 @@ script downloads them, as they have the packs inside; without its file a room or
 | `network-netexec.snapshot` | The room `network-netexec` with its Gateway ready |
 | `network-mail.snapshot` | The room `network-mail` with its mail server and its Gateway in operation, and Laurel open for Alan and Adele: only the letter is left to write |
 | `xmsmall.snapshot` | The run `xmsmall` with Smalltalk-76 open and the three demos Steve Jobs saw written, the first one selected: only `doit` is left |
+| `griffin.snapshot` | The run `griffin` with the three Altos of AltoCover drawn, which takes ten minutes, to draw on top of them |
 
 To offer one of yours, copy the exported or downloaded file to that folder and name it in the `snapshots` of its room or run file. Build the web page
 or the app again, and start `./serve-wasm.sh` again, as it lists them as it starts. `./fetch-resources.sh` keeps them.

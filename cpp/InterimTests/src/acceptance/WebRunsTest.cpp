@@ -449,4 +449,13 @@ TEST_CASE("The web run xmsmall can start from a snapshot with Smalltalk-76 open 
   CHECK(room.snapshots()[0].help().find("not by whole lines") != std::string::npos);
 }
 
+TEST_CASE("The web run griffin can start from a snapshot with the three Altos of AltoCover drawn, and its help says how to draw a star on top of them") {
+  const Room room = roomOfRun("griffin.json");
+  REQUIRE(room.snapshots().size() == 1);
+  CHECK(room.snapshots()[0].file() == "snapshots/griffin.snapshot");
+  CHECK(room.snapshots()[0].help().find("RED on Edit, and wait until its two menus show") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("in the order of the picture that the steps below show") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("RED on Close") != std::string::npos);
+}
+
 TEST_SUITE_END();
