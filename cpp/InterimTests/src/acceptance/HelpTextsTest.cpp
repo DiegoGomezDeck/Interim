@@ -363,6 +363,14 @@ TEST_CASE("The help of every run with a command that starts Draw or Neptune, or 
   }
 }
 
+TEST_CASE("The help of every run that has the menus of Bravo X starts with a letter to write, dress and save with them") {
+  for (const std::string& stem : stemsIn(HELP / "runs")) {
+    INFO(stem);
+    const std::string text = folder(HELP / "runs").text(stem + ".html");
+    CHECK(includes(text, "bravox-lesson") == includes(text, "bravox"));
+  }
+}
+
 TEST_CASE("The card of each Alto on a room's cable has as commands what the steps of the room's help type on it, in their order") {
   for (const std::string& stem : stemsIn(HELP / "rooms")) {
     const Room                                 room     = WebRooms::room(stem + ".json");

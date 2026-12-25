@@ -261,6 +261,8 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"turkey.json", {"Turkey"}},
   {"gamesb.json", {"BattleShip", "Chess", "Fly", "Go9", "Invaders", "Kinetic4", "MasterMind", "maze", "MugShot", "Pinball-easy", "Pool", "spacewar", "Trek", "Turkey", "Z-PACMAN"}},
   {"bravo.json", {"Bravo/e"}},
+  {"bravox-bfs.json", {"BravoX"}},
+  {"bravox54.json", {"BravoX"}},
   {"draw.json", {"DRAW"}},
   {"fred.json", {"Fred", "PrePress ReadSF LETTER.SF", "PrePress Convert 36/P 720/D 0/R", "PrePress Show", "PrePress MakeAL ACTemp/S LETTER36.AL/O", "Bravo/i"}},
   {"griffin.json", {"Griffin"}},

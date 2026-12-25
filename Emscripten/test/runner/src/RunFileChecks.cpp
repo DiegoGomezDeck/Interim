@@ -34,6 +34,8 @@ const std::map<std::string, std::vector<std::string>>         RunFileChecks::TYP
   { "games.json", GAMES_PACK_COMMANDS },
   { "astro-roids.json", { "BootFrom AstroRoids.boot" } },
   { "bravo.json", { "Bravo/e" } },
+  { "bravox-bfs.json", { "BravoX" } },
+  { "bravox54.json", { "BravoX" } },
   { "dali-clock.json", { "dali" } },
   { "alto-clock.json", { "aclock" } },
   { "calculator.json", { "calculator" } },
