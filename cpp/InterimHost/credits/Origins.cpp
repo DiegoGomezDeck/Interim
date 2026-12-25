@@ -91,7 +91,7 @@ std::vector<Origin> Origins::packs() {
     assembledFrom("gateway-display-off.dsk44", CHM, "the files of gateway.dsk44, with a configuration of Interim that turns the display off", CHM_SITE + "Ibis/AltoGateway/.index.html"),
     assembledFrom("st76-boots.dsk44", CHM, "boot files of Smalltalk-76 and of two calendars", CHM_SITE + "Filene/Smalltalk-76/.index.html"),
     assembledFrom("viewdata.dsk", CHM, "ViewData, with a table of Interim for it to draw", CHM_SITE + "_cd8_/alto/.index.html"),
-    pack(TRIDENT_PACKS + "ivy.dsk300", CHM, "Made by Interim: a blank pack that Xerox's own TFU and IFS, on IFS.dsk, certified and initialized, where the users of the demos were created and the documents of Poppy, from the PARC archive, were stored.",
+    pack(TRIDENT_PACKS + "ivy.dsk300", CHM, "Made by Interim: a blank pack that Xerox's own TFU and IFS, on IFS.dsk, certified and initialized, where the users of the demos were created and the documents of Poppy and the photographs, from the PARC archive, were stored.",
          CHM_SITE + "Indigo/BasicDisks/IFS.BFS!3" + FILES_OF_A_PACK),
     assembledFrom("griffin.dsk", PARC_ARCHIVE, "Griffin, its fonts and its drawings", PARC_ARCHIVE_SITE + "indigo/griffin/.index.html"),
     assembledFrom("jam.dsk", PARC_ARCHIVE, "JaM, its font and its programs", PARC_ARCHIVE_SITE + "indigo/jam/.index.html"),

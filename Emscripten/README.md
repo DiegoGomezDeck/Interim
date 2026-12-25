@@ -526,12 +526,12 @@ again after changing a name, put both files on a copy of `os20.16.empty.dsk`, on
 that already has a directory: the compiler asks the net for the current version, gives the file the next one, and
 without an answer writes nothing.
 
-`./build-ivy-pack.sh` builds `ivy.dsk300`, Ivy's Trident T-300, which no archive has: three scripts in `tools/ivy-pack/`
+`./build-ivy-pack.sh` builds `ivy.dsk300`, Ivy's Trident T-300, which no archive has: four scripts in `tools/ivy-pack/`
 type at emulated Altos with no screen what an operator of 1984 typed. TFU certifies a blank pack and IFS makes its file
 system on it; then, from another Alto's Chat, the user System enrols Alan and Adele and starts the mail, name and time
-servers; last, System creates the directory `<Poppy>`, which anyone may read and write, and Ftp stores there the documents of
-`poppy-net.dsk`. Run it once, after `./fetch-resources.sh`; it takes from 7 to 25 minutes. A pack that lacks only the
-documents gets only them.
+servers; then System creates the directory `<Poppy>`, which anyone may read and write, and Ftp stores there the documents of
+`poppy-net.dsk`; last, and in the same way, the directory `<AIS>` with the photographs of `photos-net.dsk`. Run it once, after `./fetch-resources.sh`; it takes from 7 to 25 minutes. A pack that lacks only the
+documents or the photographs gets only them.
 
 A run file is a room of one Alto too: `room.html` starts it focused and with the keyboard, under the run's name, with
 no Overview button, its commands offered from the start and its description and help in the panel. What is wrong with it is

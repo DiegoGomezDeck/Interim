@@ -64,8 +64,9 @@ None are in git (see [resources/README.md](../resources/README.md)).
 - `./fetch-resources.sh` downloads the PROMs, the disk packs, the microcode sources and the CHM and bitsavers archives
   into `resources/` from pinned commits and URLs, and checks every file against `resources/MANIFEST.sha256`.
 - `./build-ivy-pack.sh`, after it, builds the one disk that no archive has, that of the server Ivy, which the rooms
-  `network-mail` and `network-poppy` use (see [Tools](#tools)). Run it once, if you want those rooms: it takes from 7 to
-  25 minutes. To a pack made before it had the documents of `network-poppy` it adds only them, in about 5 minutes.
+  `network-mail`, `network-poppy` and `network-photos` use (see [Tools](#tools)). Run it once, if you want those rooms: it takes from 7 to
+  25 minutes. To a pack made before it had the documents of `network-poppy` or the photographs of `network-photos` it adds only
+  what it lacks, in about 5 minutes each.
 - `./fetch-documentation.sh` downloads the schematics and manuals, about 400 MB, into
   `resources/restricted/preservation/schematics-manuals/`. Using Interim does not need them; working on its hardware does.
 - `tools/fetch-preservation.sh [group...]` downloads the Alto material kept for preservation (Smalltalk software,
@@ -89,10 +90,10 @@ None are in git (see [resources/README.md](../resources/README.md)).
   can bind port 42424, and ContrAlto drops what comes from its own IP, so a ContrAlto to talk to runs on another
   machine. Give each Alto on the cable its own `hostAddress`.
 - `./build-ivy-pack.sh` builds `disks/trident/ivy.dsk300` in the restricted resources, the pack of the IFS file and mail
-  server of the rooms `network-mail` and `network-poppy`: the original TFU and IFS make it from a blank T-300 on emulated Altos with no
+  server of the rooms `network-mail`, `network-poppy` and `network-photos`: the original TFU and IFS make it from a blank T-300 on emulated Altos with no
   screen, typed at by the scripts of `tools/ivy-pack/`. No archive has this pack, and without it the rooms do not
   start. Run it once, after `./fetch-resources.sh`; it takes from 7 to 25 minutes, depending on the computer. Run again, it
-  leaves a complete pack as it is, and adds the documents of Poppy, in about 5 minutes, to one that lacks them. To make the
+  leaves a complete pack as it is, and adds the documents of Poppy and the photographs, in about 5 minutes each, to one that lacks them. To make the
   pack again from nothing, delete it first.
 - `build/InterimTools/room-operator restricted/ room.json script [snapshot]`, built by `make -C cpp/InterimTools`,
   runs a room with no screen, as fast as the computer can, while a script works at it, a step on each line:

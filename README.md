@@ -47,8 +47,8 @@ Both platforms need them. The repository has no ROMs and no disks, as they are X
 2. Clone this repository and, in its folder, run `./fetch-resources.sh`. It downloads the PROMs and the disk packs, checks each one, and builds the packs that no site
    has whole. They take about 2 GB. When all is well it ends by saying how many files it verified; when a site does not answer, run it again.
    The messages `fs: check_disk_descriptor: DiskDescriptor. not found` on the way are normal.
-3. Only if you want the mail room, `network-mail`, or the documents on a server, `network-poppy`: run `./build-ivy-pack.sh`, which makes the disk of their server in
-   7 to 25 minutes. Every other demo works without it.
+3. Only if you want the mail room, `network-mail`, the documents on a server, `network-poppy`, or the photographs on it, `network-photos`: run
+   `./build-ivy-pack.sh`, which makes the disk of their server in 7 to 25 minutes. Every other demo works without it.
 
 ### Run it on the web
 

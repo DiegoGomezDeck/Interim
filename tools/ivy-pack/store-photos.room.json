@@ -1,0 +1,19 @@
+{
+  "machines": [
+    {
+      "label": "Ivy",
+      "controlRAM": "1K",
+      "drive0": "disks/diablo/good/IFS.dsk",
+      "drive1": null,
+      "trident0": "disks/trident/ivy.dsk300",
+      "hostAddress": "3"
+    },
+    {
+      "label": "The operator, with Chat, Ftp and the photographs",
+      "controlRAM": "1K",
+      "drive0": "disks/diablo/good/photos-net.dsk",
+      "drive1": null,
+      "hostAddress": "101"
+    }
+  ]
+}

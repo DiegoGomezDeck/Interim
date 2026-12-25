@@ -15,19 +15,22 @@ runAltoWithNoScreen() {
 buildIvyPack() {
    if [ ! -e "${IVY}" ]; then
       buildIvyWithItsUsers || return
-      echo "- 3 of 3: an operator stores the documents of Poppy"
+      echo "- 3 of 4: an operator stores the documents of Poppy"
       storeInIvy "${POPPY_ON_IVY[@]}" || return
+      echo "- 4 of 4: an operator stores the photographs"
+      storeInIvy "${PHOTOS_ON_IVY[@]}" || return
    fi
    addToIvy "${POPPY_ON_IVY[@]}" || return
+   addToIvy "${PHOTOS_ON_IVY[@]}" || return
    echo "- resources/restricted/disks/trident/ivy.dsk300 is ready"
 }
 
 buildIvyWithItsUsers() {
    echo "- Building the pack of Ivy takes from 7 to 25 minutes, once"
    buildTools || return
-   echo "- 1 of 3: TFU certifies a blank T-300 and IFS makes its file system"
+   echo "- 1 of 4: TFU certifies a blank T-300 and IFS makes its file system"
    operateIvyRoom initialise || return
-   echo "- 2 of 3: an operator enrols Alan and Adele and starts the mail"
+   echo "- 2 of 4: an operator enrols Alan and Adele and starts the mail"
    operateIvyRoom enrol || return
    mv "${IVY_IN_PROGRESS}" "${IVY}"
 }
