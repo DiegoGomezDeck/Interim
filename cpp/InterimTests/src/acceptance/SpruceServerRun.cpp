@@ -7,7 +7,7 @@
 #include "acceptance/InterimOutputs.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
-#include "platform/FrameBufferPNGFile.hpp"
+#include "images/FrameBufferPNGFile.hpp"
 #include "system/AltoBoards.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystem.hpp"

@@ -10,7 +10,7 @@
 #include "fakes/MillisClockFake.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
-#include "platform/FrameBufferPNGFile.hpp"
+#include "images/FrameBufferPNGFile.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "session/InterimSession.hpp"
 #include "system/AltoBoards.hpp"

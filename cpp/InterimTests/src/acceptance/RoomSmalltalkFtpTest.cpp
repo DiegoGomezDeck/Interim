@@ -1,12 +1,12 @@
 #include "doctest.h"
 
+#include "files/PackFileWords.hpp"
 #include "Room.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/CabledRoomRun.hpp"
 #include "acceptance/CabledStation.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
-#include "acceptance/PackFileWords.hpp"
 #include "acceptance/ScreenArea.hpp"
 #include "acceptance/ScreenPoint.hpp"
 #include "acceptance/WebRooms.hpp"

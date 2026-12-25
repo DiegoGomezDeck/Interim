@@ -4,8 +4,8 @@
 #include "acceptance/InterimOutputs.hpp"
 #include "acceptance/InterimResources.hpp"
 #include "disk/DiskUnit.hpp"
+#include "images/FrameBufferPNGFile.hpp"
 #include "input/MouseLocation.hpp"
-#include "platform/FrameBufferPNGFile.hpp"
 #include "session/SystemName.hpp"
 
 

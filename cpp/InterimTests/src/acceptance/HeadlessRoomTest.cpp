@@ -3,7 +3,7 @@
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/InterimResources.hpp"
-#include "acceptance/PackFileWords.hpp"
+#include "files/PackFileWords.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/TridentPackFile.hpp"
 #include "running/HeadlessRoom.hpp"

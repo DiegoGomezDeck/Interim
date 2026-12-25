@@ -24,8 +24,7 @@ C++ unit tests of Interim (`cpp/Interim`), of the runs every host shares (`cpp/I
 
 - `src/<folder>/<Class>Test.cpp`: the tests, mirroring the folders of `cpp/Interim`.
 - `src/fakes/`: test doubles shared by several tests. `src/platform/`: the tests of `cpp/InterimPlatform`
-  (`PROMImageFiles`, `DiskPackFile`, `UDPEncapsulation` over 127.0.0.1, `PNGEncoder`), and the PNG file the acceptance
-  tests write (`FrameBufferPNGFile`). A test that writes files does it in a `TemporaryFolder`, its own and gone at its end, as
+  (`PROMImageFiles`, `DiskPackFile`, `UDPEncapsulation` over 127.0.0.1, `PNGEncoder`, `FrameBufferPNGFile`). A test that writes files does it in a `TemporaryFolder`, its own and gone at its end, as
   the tests run in parallel.
 - `src/host/`: the tests of `cpp/InterimHost`, and `src/shared/` those of `cpp/InterimShared`. The Emscripten host's
   doctest suite builds both, so they also run in Chrome (`./test-wasm.sh`).
@@ -35,10 +34,10 @@ C++ unit tests of Interim (`cpp/Interim`), of the runs every host shares (`cpp/I
   (found from the path of `AltoIIPROMs.cpp` as compiled, or from the `INTERIM_RESOURCES` environment variable) and are
   skipped, with a message, when the images are absent. The acceptance tests check results an Alto shows, never the
   hashes or cycles of an emulator, ContrAlto 2 or Interim itself: text on the screen, which `ScreenText`
-  (`src/screen/`) finds by drawing it with the program's .AL font, values in memory, sector data, samples, the
+  (`cpp/InterimPlatform/screen/`) finds by drawing it with the program's .AL font, values in memory, sector data, samples, the
   microcode a program loads, and the Xerox diagnostics' own verdicts. Their expected values name their source: the
   Hardware Manual, the PROMs and the microcode listings, the programs' files and manuals. `AltoIIDisplayTest` writes
-  the Alto screen it boots to as `build/InterimTests/display.png` (`FrameBufferPNGFile` in `src/platform/`).
+  the Alto screen it boots to as `build/InterimTests/display.png` (`FrameBufferPNGFile` in `cpp/InterimPlatform/images/`).
   `AltoIISmalltalk76Test` types `resume xmsmall.boot` at that Executive through `InputDevices` with a `KeySchedule`,
   boots Smalltalk-76 and writes its screen as `build/InterimTests/smalltalk-76.png`; then it moves the mouse and clicks
   RED and YELLOW, and writes the screen as `build/InterimTests/smalltalk-76-mouse.png`. The boots of tens of millions
@@ -70,7 +69,7 @@ C++ unit tests of Interim (`cpp/Interim`), of the runs every host shares (`cpp/I
 - `src/acceptance/AltoFileListingDisksTest.cpp`: lists the files of xmsmall.dsk and games.dsk as `./dsk-ls.sh` does
   (`AltoFileListing` over `cpp/Interim/filesystem/`), skipped when the packs are absent.
 - `src/acceptance/AltoIIDiagnosticsTest.cpp`: Xerox diagnostics run from `diag.dsk` (DMT, DiEx, MADTEST, BFSTest), each
-  judged by its own verdict on the screen, not by an emulator: `ScreenText` (`src/screen/`) draws the expected words with
+  judged by its own verdict on the screen, not by an emulator: `ScreenText` (`cpp/InterimPlatform/screen/`) draws the expected words with
   the diagnostic's .AL font (`ALFont`, the format of the manual's CONVERT instruction, read from the CHM font files under
   `resources/`) and looks for them in the frame buffer. MADTEST (1.4 billion microcycles) and BFSTest (0.9 billion) run
   only with `INTERIM_LONG_TESTS` set: `INTERIM_LONG_TESTS=1 make MODE=release test ARGS='-sf="*Diagnostics*"'`.

@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "files/PackFileWords.hpp"
 #include "Room.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
@@ -8,7 +9,6 @@
 #include "acceptance/GatewayOperator.hpp"
 #include "acceptance/InterimResources.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
-#include "acceptance/PackFileWords.hpp"
 #include "acceptance/PoppyUser.hpp"
 #include "acceptance/WebRooms.hpp"
 #include "snapshots/RoomSnapshot.hpp"

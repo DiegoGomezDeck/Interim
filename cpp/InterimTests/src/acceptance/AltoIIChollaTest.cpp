@@ -8,7 +8,7 @@
 #include "acceptance/CabledStation.hpp"
 #include "acceptance/CommittedRuns.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
-#include "acceptance/PackFileWords.hpp"
+#include "files/PackFileWords.hpp"
 #include "acceptance/ScreenPoint.hpp"
 #include "acceptance/WebRooms.hpp"
 #include "files/RunFolderFiles.hpp"

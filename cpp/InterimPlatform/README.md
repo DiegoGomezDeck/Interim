@@ -14,12 +14,16 @@ library (files, exceptions).
   memory; `Inflater` is a `ByteSource`.
   `RunFolderFiles` is the `RunFolder` of a folder of run files and `LocalResourceFiles` the
   `ResourceFiles` that look at the device's files (`cpp/InterimShared`'s `RunCatalogue`, `Run`).
+  `PackFileWords` gives the data words of a file of an Alto pack, by its name.
 - `listing/`: `AltoFileListing` writes the files of an `AltoFileSystem` (`cpp/Interim/filesystem/`) one per line,
   `name,bytes,created,written`, the times as ISO 8601 in UTC or empty when never set, in SysDir's order. `DskLs` is
   the `dsk-ls` command: it lists the `.dsk` it is given, or tells on its error stream how to use it or why it cannot.
 - `hashing/`: `FNV1a`, the hash that compares a run with ContrAlto 2's (memory, frames); `CRC32` (ISO 3309) and
   `Adler32` (RFC 1950), the checksums of PNG chunks and zlib streams.
 - `images/`: `PNGEncoder` writes a 1-bit grayscale PNG with stored deflate blocks, no compression library needed.
+  `FrameBufferPNGFile` writes the Alto's screen with it.
+- `screen/`: `ScreenText` finds a text on the Alto's screen by drawing it with an `ALFont`, a font in the .AL format of the
+  Hardware Manual's CONVERT instruction, as a `TextImage`.
 - `printing/`: `PrintedPageRows` stands a Dover sheet (`cpp/Interim/dover/PrintedPage`) up as the paper comes out,
   1-bit rows with 0 for black: the first scan-line is the leftmost column and its first bit the bottom pixel.
   `PrintedPagePNG` writes those rows as a PNG, with the sheet's bits per inch in `pHYs`. `PrintedPagesPDF` writes sheets as

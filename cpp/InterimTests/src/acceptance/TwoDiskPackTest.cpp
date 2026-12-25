@@ -1,10 +1,10 @@
 #include "doctest.h"
 
-#include "acceptance/PackFileWords.hpp"
 #include "acceptance/TwoDiskPack.hpp"
 #include "disk/DiskRecord.hpp"
 #include "fakes/AltoPackBuilder.hpp"
 #include "fakes/DiskPackFake.hpp"
+#include "files/PackFileWords.hpp"
 
 #include <vector>
 

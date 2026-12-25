@@ -2,10 +2,10 @@
 
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
-#include "acceptance/PackFileWords.hpp"
 #include "acceptance/SpruceServerRun.hpp"
 #include "acceptance/TwoDiskPack.hpp"
 #include "files/DiskPackFile.hpp"
+#include "files/PackFileWords.hpp"
 #include "press/PressFile.hpp"
 #include "press/PressPage.hpp"
 #include "press/PressSheetCheck.hpp"

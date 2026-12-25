@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "files/PackFileWords.hpp"
 #include "Room.hpp"
 #include "RunJSON.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
@@ -8,7 +9,6 @@
 #include "acceptance/CommittedRuns.hpp"
 #include "acceptance/InterimResources.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
-#include "acceptance/PackFileWords.hpp"
 #include "files/RunFolderFiles.hpp"
 
 #include <filesystem>

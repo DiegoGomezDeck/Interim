@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "images/FrameBufferPNGFile.hpp"
 #include "RunCatalogue.hpp"
 #include "acceptance/AltoFonts.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
@@ -13,7 +14,6 @@
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "files/RunFolderFiles.hpp"
-#include "platform/FrameBufferPNGFile.hpp"
 #include "screen/ALFont.hpp"
 #include "screen/ALFontFile.hpp"
 #include "screen/ScreenText.hpp"

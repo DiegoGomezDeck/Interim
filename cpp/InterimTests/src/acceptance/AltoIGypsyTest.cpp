@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "files/PackFileWords.hpp"
 #include "Room.hpp"
 #include "RunJSON.hpp"
 #include "acceptance/AltoIIDisks.hpp"
@@ -8,7 +9,6 @@
 #include "acceptance/CabledStation.hpp"
 #include "acceptance/CommittedRuns.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
-#include "acceptance/PackFileWords.hpp"
 #include "acceptance/ScreenPoint.hpp"
 #include "acceptance/UprightSheet.hpp"
 #include "acceptance/WebRooms.hpp"

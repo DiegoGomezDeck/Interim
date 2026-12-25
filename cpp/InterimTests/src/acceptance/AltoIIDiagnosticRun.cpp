@@ -3,7 +3,7 @@
 #include "acceptance/AltoPROMs.hpp"
 #include "acceptance/InterimOutputs.hpp"
 #include "disk/DiskUnit.hpp"
-#include "platform/FrameBufferPNGFile.hpp"
+#include "images/FrameBufferPNGFile.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystem.hpp"
 

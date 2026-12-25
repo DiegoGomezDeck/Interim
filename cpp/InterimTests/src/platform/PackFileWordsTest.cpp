@@ -1,13 +1,11 @@
 #include "doctest.h"
 
-#include "acceptance/PackFileWords.hpp"
 #include "fakes/AltoPackBuilder.hpp"
 #include "fakes/DiskPackFake.hpp"
+#include "files/PackFileWords.hpp"
 
 #include <vector>
 
-
-TEST_SUITE_BEGIN("acceptance");
 
 static const int            SYSDIR_DATA_VDA  = 2;
 static const int            FIRST_LEADER_VDA = 100;
@@ -37,5 +35,3 @@ TEST_CASE("PackFileWords gives no words for a file SysDir does not name") {
   builder.writeLeader(FIRST_LEADER_VDA, "first.run", 0, 0);
   CHECK(PackFileWords::of(pack, "other.run").empty());
 }
-
-TEST_SUITE_END();
