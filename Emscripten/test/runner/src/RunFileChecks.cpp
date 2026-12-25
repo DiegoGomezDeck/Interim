@@ -96,6 +96,7 @@ const std::map<std::string, std::vector<std::string>>         RunFileChecks::TYP
   { "nonprog.json", { "Bravo/e", "CHAT", "DRAW", "Laurel", "MARKUP", "Neptune" } },
   { "stancsl.json", { "Draw", "icarus2", "Laurel", "Markup", "Neptune", "Sil" } },
   { "nonprog-bfs.json", { "Bravo/e" } },
+  { "poppy.json", { "RunMesa Poppy.image" } },
   { "proofreader.json", { "Bravo/e" } },
   { "gsl.json", { "CHAT", "DRAW", "Laurel", "MARKUP", "Neptune" } },
   { "bcpl.json", { "CHAT", "DRAW", "MARKUP", "Neptune", "SCAVENGER" } }

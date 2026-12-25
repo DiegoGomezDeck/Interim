@@ -134,6 +134,8 @@ the keyset work. Help in the Lobby shows it, and so does the last part of the pa
   `./fetch-resources.sh` builds its pack from the programs in the archive of the Computer History Museum.
 - Drawings: `jam` is JaM, the language that PostScript comes from: you type a line and it draws. `griffin` makes illustrations of lines, curves and filled areas, and
   has eight of PARC to open. `./fetch-resources.sh` builds the pack of each from its files in the second archive of the Computer History Museum.
+- Links: in `poppy`, a program of 1978, you click a term in bold to jump to where it is defined, in the same document or in another, Back returns, and you can add a
+  link of your own. `./fetch-resources.sh` builds its pack from the files in the same archive.
 - Bravo and Draw have each one a run too, `bravo` and `draw`, with a help to learn them.
 - More programs with a run each: `markup` paints, with what was almost certainly the first pop-up menu; `sil` draws circuits and `icarus` chips, and their
   help makes an adder and a transistor step by step; `neptune` copies and deletes files.

@@ -308,6 +308,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `griffin.json` | Alto II XM | 3K | `disks/diablo/good/griffin.dsk`, built by `fetch-resources.sh` | `Griffin` |
 | `gypsy.json` | Alto I | 1K | `disks/diablo/good/gypsy.dsk`, built by `fetch-resources.sh`; `"utilityPort": "hytype"`: the HyType printer | the date `12/18 1200` and `gypsy`; Printer and Start print |
 | `jam.json` | Alto II XM | 3K | `disks/diablo/good/jam.dsk`, built by `fetch-resources.sh` | `JaM`, then its lines, such as `(util.jam) .run` |
+| `poppy.json` | Alto II XM | 1K | `disks/diablo/good/poppy.dsk`, built by `fetch-resources.sh` | `RunMesa Poppy.image` |
 | `animation.json` | Alto I | 1K | `contralto2/Disks/animation.dsk` | the date `12/18 1200`, `@a`, then `resume asmall.sv` for Smalltalk-72 |
 | `music.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@hh`, `resume hh.sv2`, then `hh p` and LF (Down arrow) in Smalltalk-72 |
 | `st80-maststlk.json` | Alto II XM | 3K | `disks/diablo/good/maststlk.dsk` | `altost80 altost80feb8.im` |
