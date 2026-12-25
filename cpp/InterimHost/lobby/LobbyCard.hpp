@@ -24,7 +24,7 @@ private:
 public:
   static LobbyCard ofRoom(const Room& room, const std::string& folder, const std::string& restricted, const ResourceFiles* files);
 
-  static LobbyCard ofRun(const Run& run, const std::string& folder, const std::string& restricted, const ResourceFiles* files);
+  static LobbyCard ofRun(const Room& run, const std::string& folder, const std::string& restricted, const ResourceFiles* files);
 
   const std::string& name() const;
 

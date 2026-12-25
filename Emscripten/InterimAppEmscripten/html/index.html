@@ -358,7 +358,7 @@
       }
 
       function showDemos(fetchedRuns, saved, fetchedRooms, savedSnapshots) {
-        var runs      = new Module.LauncherRuns(filesOf(fetchedRuns), textsOf(fetchedRuns));
+        var runs      = new Module.LauncherRuns(filesOf(fetchedRuns), textsOf(fetchedRuns), savedSnapshots);
         var rooms     = new Module.LauncherRooms(filesOf(fetchedRooms), textsOf(fetchedRooms), savedSnapshots);
         var selection = new Module.LobbySelection(rooms, runs);
         var roomCards = rooms.rooms().map(function(room) { return roomCard(room, saved); });

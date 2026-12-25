@@ -1,5 +1,7 @@
 #include "RunCatalogue.hpp"
 
+#include "FlatJSONObject.hpp"
+#include "NamedSnapshotsJSON.hpp"
 #include "RunJSON.hpp"
 #include "SharedConversions.hpp"
 
@@ -12,6 +14,7 @@ const std::string RunCatalogue::LAUNCHER_INDEX  = "index.json";
 
 RunCatalogue::RunCatalogue(const RunFolder* folder) :
   _runs(),
+  _rooms(),
   _problems()
 {
   try {
@@ -54,11 +57,18 @@ bool RunCatalogue::isRunFile(const std::string& fileName) {
 
 void RunCatalogue::add(const RunFolder* folder, const std::string& fileName) {
   try {
-    _runs.push_back(RunJSON::read(fileName, folder->text(fileName)));
+    const std::string text = folder->text(fileName);
+    const Run         run  = RunJSON::read(fileName, text);
+    _rooms.push_back(roomOf(run, text));
+    _runs.push_back(run);
   }
   catch (const std::exception& unreadable) {
     _problems.push_back(unreadable.what());
   }
+}
+
+Room RunCatalogue::roomOf(const Run& run, const std::string& text) {
+  return Room(run).withSnapshots(NamedSnapshotsJSON::read(RunJSON::nameOf(run.file()), FlatJSONObject(text)));
 }
 
 int RunCatalogue::size() const {
@@ -67,6 +77,10 @@ int RunCatalogue::size() const {
 
 const Run& RunCatalogue::run(int index) const {
   return _runs.at(SharedConversions::toIndex(index));
+}
+
+const Room& RunCatalogue::room(int index) const {
+  return _rooms.at(SharedConversions::toIndex(index));
 }
 
 const std::vector<std::string>& RunCatalogue::problems() const {

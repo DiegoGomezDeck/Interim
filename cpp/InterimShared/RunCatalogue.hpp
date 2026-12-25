@@ -1,6 +1,7 @@
 #ifndef RunCatalogue_hpp
 #define RunCatalogue_hpp
 
+#include "Room.hpp"
 #include "Run.hpp"
 #include "RunFolder.hpp"
 
@@ -14,7 +15,10 @@ private:
   static const std::string LAUNCHER_INDEX;
 
   std::vector<Run>         _runs;
+  std::vector<Room>        _rooms;
   std::vector<std::string> _problems;
+
+  static Room roomOf(const Run& run, const std::string& text);
 
   static bool isRunFile(const std::string& fileName);
 
@@ -30,6 +34,8 @@ public:
   int size() const;
 
   const Run& run(int index) const;
+
+  const Room& room(int index) const;
 
   const std::vector<std::string>& problems() const;
 

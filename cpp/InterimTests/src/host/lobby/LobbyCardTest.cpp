@@ -1,6 +1,5 @@
 #include "fakes/ResourceFilesFake.hpp"
 #include "RoomJSON.hpp"
-#include "RunJSON.hpp"
 #include "lobby/LobbyCard.hpp"
 
 #include "doctest.h"
@@ -17,7 +16,7 @@ static const std::string TWO        = "{\"name\": \"Two\", \"machines\": [{\"lab
                                       "\"snapshots\": [{\"label\": \"Ready\", \"file\": \"snapshots/ready.snapshot\"}]}";
 
 static LobbyCard gamesWith(const ResourceFilesFake& files) {
-  return LobbyCard::ofRun(RunJSON::read("games.json", GAMES), ROOT, RESTRICTED, &files);
+  return LobbyCard::ofRun(RoomJSON::read("games.json", GAMES), ROOT, RESTRICTED, &files);
 }
 
 static LobbyCard twoWith(const ResourceFilesFake& files) {
@@ -48,6 +47,14 @@ TEST_CASE("LobbyCard of a room says how many Altos it has and the label of each,
   CHECK(titlesOf(twoWith(files)) == std::vector<std::string>{"Ready to use", "Printer"});
 }
 
+TEST_CASE("LobbyCard of a run is ready to use when the snapshot its file names is there") {
+  const Room        drawn = RoomJSON::read("drawn.json", "{\"drive0\": null, \"snapshots\": [{\"label\": \"Drawn\", \"file\": \"snapshots/drawn.snapshot\"}]}");
+  ResourceFilesFake files;
+  CHECK(titlesOf(LobbyCard::ofRun(drawn, ROOT, RESTRICTED, &files)).empty());
+  files.add("app/restricted/snapshots/drawn.snapshot");
+  CHECK(titlesOf(LobbyCard::ofRun(drawn, ROOT, RESTRICTED, &files)) == std::vector<std::string>{"Ready to use"});
+}
+
 TEST_CASE("LobbyCard is available, with nothing to note, when every pack is there") {
   ResourceFilesFake files;
   files.add("app/restricted/disks/games.dsk");
@@ -71,7 +78,7 @@ TEST_CASE("LobbyCard has the path of its screenshot, outside the restricted reso
 }
 
 TEST_CASE("LobbyCard has the background color its run or its room says") {
-  const LobbyCard paper = LobbyCard::ofRun(RunJSON::read("paper.json", "{\"backgroundColor\": \"#f3ead2\", \"drive0\": null}"), ROOT, RESTRICTED, &NOTHING);
+  const LobbyCard paper = LobbyCard::ofRun(RoomJSON::read("paper.json", "{\"backgroundColor\": \"#f3ead2\", \"drive0\": null}"), ROOT, RESTRICTED, &NOTHING);
   CHECK(paper.background().color() == "#f3ead2");
   CHECK_FALSE(gamesWith(NOTHING).background().hasColor());
 }

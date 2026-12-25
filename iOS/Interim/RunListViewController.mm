@@ -101,7 +101,7 @@ static NSString* textOf(const std::string& text) {
     entries.push_back([self entryOf:_rooms->room(index)]);
   }
   for (int index = 0; index < _catalogue->size(); index++) {
-    entries.push_back([self entryOf:Room(_catalogue->run(index))]);
+    entries.push_back([self entryOf:_catalogue->room(index)]);
   }
   return entries;
 }
@@ -317,7 +317,7 @@ static NSString* textOf(const std::string& text) {
 
 - (LobbyCard)cardAt:(NSIndexPath*)indexPath {
   const int index = [self indexAt:indexPath];
-  return indexPath.section == ROOMS_SECTION ? LobbyCard::ofRoom(_rooms->room(index), _folder, _restricted, _files) : LobbyCard::ofRun(_catalogue->run(index), _folder, _restricted, _files);
+  return indexPath.section == ROOMS_SECTION ? LobbyCard::ofRoom(_rooms->room(index), _folder, _restricted, _files) : LobbyCard::ofRun(_catalogue->room(index), _folder, _restricted, _files);
 }
 
 - (std::string)commandFoundAt:(NSIndexPath*)indexPath {

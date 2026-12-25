@@ -510,7 +510,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("helpHTML", &HelpText_Emscripten::html);
   emscripten::function("showMarkedText", &MarkedTextElement_Emscripten::show);
   emscripten::class_<LauncherRuns_Emscripten>("LauncherRuns")
-    .constructor<const val&, const val&>()
+    .constructor<const val&, const val&, const val&>()
     .function("runs", &LauncherRuns_Emscripten::runs)
     .function("problems", &LauncherRuns_Emscripten::problems);
   emscripten::class_<LauncherRooms_Emscripten>("LauncherRooms")

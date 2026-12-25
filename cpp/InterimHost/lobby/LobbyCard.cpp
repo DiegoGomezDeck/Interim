@@ -18,8 +18,8 @@ LobbyCard LobbyCard::ofRoom(const Room& room, const std::string& folder, const s
   return LobbyCard(room, RoomText::details(room), folder, restricted, files);
 }
 
-LobbyCard LobbyCard::ofRun(const Run& run, const std::string& folder, const std::string& restricted, const ResourceFiles* files) {
-  return LobbyCard(Room(run), RunText::details(run), folder, restricted, files);
+LobbyCard LobbyCard::ofRun(const Room& run, const std::string& folder, const std::string& restricted, const ResourceFiles* files) {
+  return LobbyCard(run, RunText::details(run.machine(0).run()), folder, restricted, files);
 }
 
 const std::string& LobbyCard::name() const {

@@ -53,7 +53,7 @@ This folder is outside `cpp/`, so Babel never converts it.
     (`runs/games.json`), so a `RunCatalogue` reads them and says what is wrong with one as `room.html` does.
   - `LauncherRuns_Emscripten`: embind's `LauncherRuns`, the runs of the lobby: a `RunCatalogue` of a
     `FetchedRunFolder` without the runs on the UDP cable, which the web cannot run; `runs()` as
-    the pages' objects and `problems()`.
+    the pages' objects, each with its icons, Ready to use if the server has one of its snapshots, and `problems()`.
   - `LobbySelection_Emscripten`: embind's `LobbySelection`, which cards the lobby shows (`LobbySelection` of `cpp/InterimHost`), the
     rooms numbered first and then the runs: `filters()`, `filter()`, `choose(name)`, `search(text)`, `text()`, `shows(card)` and `commandFoundIn(card)`.
   - `LauncherRooms_Emscripten`: embind's `LauncherRooms`, the rooms of the lobby: a `RoomCatalogue`
@@ -374,7 +374,7 @@ false is left out and its problem shown under the grid (`#runsStatus`), one line
 the iOS app runs it. Each card shows its screenshot
 on top (No screenshot until one is saved), its name, its description, its help, and small details: its system, its control RAM and the file name of each pack (the path relative to `restricted/` on hover). A click
 anywhere on a card opens `room.html?room=runs/<file>`. Before the details each card, a run's or a room's, draws what the demo has (`LobbyIcons` of `cpp/InterimHost`), with its name
-on hover: Ready to use, a room with a snapshot that `snapshots.json` lists as saved; its topics, one or several of Smalltalk, Games, Demos, Office, Network, Programming, Tests and System,
+on hover: Ready to use, a room or a run with a snapshot that `snapshots.json` lists as saved; its topics, one or several of Smalltalk, Games, Demos, Office, Network, Programming, Tests and System,
 the `"topics"` of the JSON of the run or of the room (`["smalltalk", "programming"]`); Sound, a run with
 `"playsAudioDAC": true` (its programs play through the audio DAC) or `"utilityPort": "loudspeaker"`; and Printer, one with `"printer": "dover"` or `"utilityPort": "hytype"`. A new run or room says its own in its JSON. Open… in its header opens a file of the computer, and `room.html` with no run has its Info open;
 `room.html` links back to it as Lobby; once its Altos run, the button first asks in a dialog (`#lobbyQuestion`), as the iOS app does and with the

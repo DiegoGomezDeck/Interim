@@ -28,6 +28,7 @@ static const char* const IVY                    = "{\"name\": \"Ivy\", \"drive0\
 static const char* const PAPER_ROOM             = "{\"name\": \"Paper room\", \"backgroundColor\": \"#f3ead2\", \"machines\": [{\"label\": \"One\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
 static const char* const GAMES_WITH_SOUND       = "{\"name\": \"Games\", \"topics\": [\"games\"], \"utilityPort\": \"loudspeaker\", \"drive0\": \"disks/games.dsk\"}";
 static const char* const CLOCK                  = "{\"name\": \"Clock\", \"topics\": [\"demos\"], \"drive0\": null}";
+static const char* const DRAWN                  = "{\"name\": \"Drawn\", \"snapshots\": [{\"label\": \"Drawn\", \"file\": \"snapshots/drawn.snapshot\"}], \"drive0\": null}";
 static const char* const READY                  = "{\"name\": \"Ready\", \"topics\": [\"smalltalk\"], \"snapshots\": [{\"label\": \"Ready\", \"file\": \"snapshots/ready.snapshot\"}], \"machines\": [{\"label\": \"One\", \"printer\": \"dover\", \"drive0\": null}]}";
 static const char* const NOWHERE                = "{\"name\": \"Nowhere\", \"machines\": [{\"label\": \"Nope\"}]}";
 static const char* const MAZE                   = "{\"name\": \"Maze\", \"screenshot\": \"screenshots/maze.png\", \"machines\": [{\"label\": \"101\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
@@ -466,6 +467,15 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   _files.add(_restricted + "/snapshots/ready.snapshot");
   [self listTheFolder];
   XCTAssertEqualObjects([self iconsOf:[self roomAt:0]], (@[ @"Ready to use", @"Smalltalk", @"Printer" ]));
+}
+
+- (void)testDrawsThatARunIsReadyToUseOnlyWhenTheAppHasItsSnapshot {
+  _folder.add("a-drawn.json", DRAWN);
+  [self listTheFolder];
+  XCTAssertEqualObjects([self iconsOf:[self cardAt:0]], @[]);
+  _files.add(_restricted + "/snapshots/drawn.snapshot");
+  [self listTheFolder];
+  XCTAssertEqualObjects([self iconsOf:[self cardAt:0]], @[ @"Ready to use" ]);
 }
 
 - (void)testMarksARunWhosePacksTheAppLacksAsUnavailable {

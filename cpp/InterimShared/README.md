@@ -6,7 +6,8 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
 
 - `RunCatalogue`: the runs of a `RunFolder` (Strategy; `RunFolderFiles` in `cpp/InterimPlatform` reads a folder on the
   device), sorted by file name as `tools/list-runs.sh` lists them for the web lobby, without `index.json`; a run it
-  cannot read is left out and its reason is in `problems()`.
+  cannot read is left out and its reason is in `problems()`. `room(index)` is the run as a room of one Alto, with the snapshots its
+  file names, for the lists that say which demos are ready to use.
 - `RunJSON` reads a run file (`FlatJSONObject`: an object of strings, booleans, null or lists of such objects, whose objects may have lists too)
   into a `Run` with the defaults of every host (`Alto II XM`, `1K`, host address 42B, no cable, not featured) and
   refuses, in the words both web pages and the iOS app show, one that is not JSON, has no `drive0`, names an unknown

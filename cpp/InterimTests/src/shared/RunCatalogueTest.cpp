@@ -19,6 +19,27 @@ TEST_CASE("RunCatalogue has the runs of its folder's run files, each with its fi
   CHECK(catalogue.run(0).file() == "games.json");
 }
 
+TEST_CASE("RunCatalogue has each run as a room of one Alto, with the snapshots its file names") {
+  RunFolderFake folder;
+  folder.add("games.json", runNamed("Games"));
+  folder.add("ready.json", "{\"name\": \"Ready\", \"drive0\": null, \"snapshots\": [{\"label\": \"Drawn\", \"file\": \"snapshots/drawn.snapshot\"}]}");
+  const RunCatalogue catalogue(&folder);
+  REQUIRE(catalogue.size() == 2);
+  CHECK(catalogue.room(0).name() == "Games");
+  CHECK(catalogue.room(0).snapshots().empty());
+  CHECK(catalogue.room(1).size() == 1);
+  REQUIRE(catalogue.room(1).snapshots().size() == 1);
+  CHECK(catalogue.room(1).snapshots()[0].file() == "snapshots/drawn.snapshot");
+}
+
+TEST_CASE("RunCatalogue leaves out a run whose snapshots are wrong and says so") {
+  RunFolderFake folder;
+  folder.add("ready.json", "{\"drive0\": null, \"snapshots\": [{\"label\": \"Drawn\"}]}");
+  const RunCatalogue catalogue(&folder);
+  CHECK(catalogue.size() == 0);
+  CHECK(catalogue.problems().size() == 1);
+}
+
 TEST_CASE("RunCatalogue sorts the runs by file name, as tools/list-runs.sh lists them for the web launcher") {
   RunFolderFake folder;
   folder.add("xmsmall.json", runNamed("Executive and Smalltalk-76"));

@@ -540,10 +540,10 @@ void LauncherChecks::testLauncherShowsTheBackgroundColorOfARoomOnItsCard(Report&
 void LauncherChecks::testLauncherShowsWhatADemoHasAsIconsOnItsCard(Report& report) const {
   const auto page = openLauncher(App::withoutPROMs({
     { "**/runs/index.json", servedJSON(R"json(["clock.json","games.json","music.json","plain.json","spruce.json"])json") },
-    { "**/runs/clock.json", App::servedRun(JSON::parse(R"json({"name":"Clock","topics":["demos"],"drive0":null})json")) },
+    { "**/runs/clock.json", App::servedRun(JSON::parse(R"json({"name":"Clock","topics":["demos"],"snapshots":[{"label":"Ready","file":"snapshots/ready.snapshot"}],"drive0":null})json")) },
     { "**/runs/games.json", App::servedRun(JSON::parse(R"json({"name":"Games","topics":["games"],"utilityPort":"loudspeaker","drive0":null})json")) },
     { "**/runs/music.json", App::servedRun(JSON::parse(R"json({"name":"Music","topics":["smalltalk","programming"],"playsAudioDAC":true,"drive0":null})json")) },
-    { "**/runs/plain.json", App::servedRun(JSON::parse(R"json({"name":"Plain","drive0":null})json")) },
+    { "**/runs/plain.json", App::servedRun(JSON::parse(R"json({"name":"Plain","snapshots":[{"label":"Lost","file":"snapshots/lost.snapshot"}],"drive0":null})json")) },
     { "**/runs/spruce.json", App::servedRun(JSON::parse(R"json({"name":"Spruce","printer":"dover","drive0":null})json")) },
     { "**/app/snapshots.json", servedJSON(R"json(["snapshots/ready.snapshot"])json") },
     { "**/rooms/index.json", servedJSON(R"json(["both.json","lost.json"])json") },
@@ -554,8 +554,8 @@ void LauncherChecks::testLauncherShowsWhatADemoHasAsIconsOnItsCard(Report& repor
   const auto icon = [](const std::string& title) { return R"json({"title":")json" + title + R"json(","label":")json" + title + R"json(","drawn":true,"square":true})json"; };
   const auto card = [](const std::string& icons) { return R"json({"icons":[)json" + icons + R"json(],"beforeTheDetails":true})json"; };
   const JSON runs = page->evaluate(CARD_ICONS, "#runs > li");
-  report.check("app: the launcher draws on the card of a run, before its details, its topics, one or several, a loudspeaker when it has sound, through the audio DAC or the utility port, and a printer when it has a Dover, each with its name as tooltip and label, and nothing when it has none of them",
-               runs.stringify() == "[" + card(icon("Demos")) + "," + card(icon("Games") + "," + icon("Sound")) + "," + card(icon("Smalltalk") + "," + icon("Programming") + "," + icon("Sound")) + "," + card("") + "," + card(icon("Printer")) + "]", runs.stringify());
+  report.check("app: the launcher draws on the card of a run, before its details, its topics, one or several, a loudspeaker when it has sound, through the audio DAC or the utility port, and a printer when it has a Dover, each with its name as tooltip and label, Ready to use only when snapshots.json lists one of its snapshots as saved, and nothing when it has none of them",
+               runs.stringify() == "[" + card(icon("Ready to use") + "," + icon("Demos")) + "," + card(icon("Games") + "," + icon("Sound")) + "," + card(icon("Smalltalk") + "," + icon("Programming") + "," + icon("Sound")) + "," + card("") + "," + card(icon("Printer")) + "]", runs.stringify());
   const JSON rooms = page->evaluate(CARD_ICONS, "#rooms > li");
   report.check("app: the launcher draws on the card of a room its topics, in their order however its file lists them, the icons of all its Altos, and Ready to use only when snapshots.json lists one of its snapshots as saved",
                rooms.stringify() == "[" + card(icon("Ready to use") + "," + icon("Office") + "," + icon("Network") + "," + icon("Tests") + "," + icon("System") + "," + icon("Sound") + "," + icon("Printer")) + "," + card("") + "]", rooms.stringify());
