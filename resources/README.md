@@ -84,6 +84,7 @@ Every source is pinned, by commit or by digest, so every run produces the same f
    installed before is still good. `--write-manifest` needs every file.
 8. Replaces `restricted/` and `gpl/` with the next ones, except `restricted/screenshots/`, `restricted/preservation/`,
    `restricted/backgrounds/`, `restricted/snapshots/` and the pack of Ivy, and says what it downloaded and which files are new, changed or removed.
+   Schematics and manuals that an earlier version placed in `restricted/bitsavers/` move to where `./fetch-documentation.sh` keeps them.
    If it left anything out, it ends with status 1 and a list of what: every other run and room works. Run it again later to get the rest:
    it downloads only what is missing. A site that does not answer is asked once each time.
 

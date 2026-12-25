@@ -13,6 +13,7 @@ readonly REPLACED="$CACHE/replaced"
 readonly MANIFEST="$RESOURCES/MANIFEST.sha256"
 readonly SCREENSHOTS="screenshots"
 readonly PRESERVATION="preservation"
+readonly DOCUMENTS="$PRESERVATION/schematics-manuals"
 readonly BACKGROUNDS="backgrounds"
 readonly SNAPSHOTS="snapshots"
 readonly TRIDENT_PACKS="disks/trident"
@@ -572,6 +573,27 @@ keep_ivy_pack() {
   fi
 }
 
+move_documents_to_preservation() {
+  local installed="$RESOURCES/restricted"
+  if [ -d "$installed/bitsavers/schematics" ] || [ -d "$installed/bitsavers/manuals" ]; then
+    move_missing_files "$installed/bitsavers/schematics" "$installed/$DOCUMENTS/bitsavers/pdf/schematics"
+    move_missing_files "$installed/bitsavers/manuals" "$installed/$DOCUMENTS/bitsavers/pdf"
+    log "moved the schematics and manuals to resources/restricted/$DOCUMENTS"
+  fi
+}
+
+move_missing_files() {
+  local source="$1" target="$2"
+  local file
+  mkdir -p "$target"
+  for file in "$source"/*; do
+    if [ -e "$file" ] && [ ! -e "$target/$(basename "$file")" ]; then
+      mv "$file" "$target/"
+    fi
+  done
+  rmdir "$source" 2> /dev/null || true
+}
+
 install_next_resources() {
   local entry
   mkdir -p "$REPLACED" "$RESOURCES/restricted" "$RESOURCES/gpl"
@@ -706,6 +728,7 @@ main() {
   fi
   left_out="$(files_left_out)"
   keep_ivy_pack
+  move_documents_to_preservation
   changes="$(changed_files)"
   install_next_resources
   log_news "$changes"

@@ -970,6 +970,21 @@ assertEquals "fetch-resources: removed restricted/disks/trident/ivy.dsk300.gz" "
 OUTPUT="$(runMainWithoutMirrors --write-manifest 2>&1)" || true
 assertContains "${OUTPUT}" "fetch-resources: changed nothing in resources" "fetch-resources says that nothing changed when only the pack of Ivy is not a download"
 
+DOCUMENTS="${INSTALLED}/preservation/schematics-manuals/bitsavers/pdf"
+mkdir -p "${INSTALLED}/bitsavers/schematics" "${INSTALLED}/bitsavers/manuals" "${DOCUMENTS}"
+echo "a schematic" > "${INSTALLED}/bitsavers/schematics/Tricon.pdf"
+echo "a manual" > "${INSTALLED}/bitsavers/manuals/AltoHWRef.part1.pdf"
+echo "a manual downloaded before" > "${INSTALLED}/bitsavers/manuals/AltoHWRef.part2.pdf"
+echo "a manual downloaded by fetch-documentation" > "${DOCUMENTS}/AltoHWRef.part2.pdf"
+bash -c 'source "$1"; move_documents_to_preservation' moveDocuments "${SANDBOX}/tools/fetch-resources.sh" > /dev/null
+assertMissing "${INSTALLED}/bitsavers/schematics" "move_documents_to_preservation removes the folder it empties, so that fetch-resources does not say that it removed the schematics"
+OUTPUT="$(runMainWithoutMirrors 2>&1)" || true
+assertEquals "a schematic" "$(cat "${DOCUMENTS}/schematics/Tricon.pdf" 2>&1)" "fetch-resources moves the schematics it used to download to where fetch-documentation keeps them"
+assertEquals "a manual" "$(cat "${DOCUMENTS}/AltoHWRef.part1.pdf" 2>&1)" "fetch-resources moves the manuals it used to download to where fetch-documentation keeps them"
+assertEquals "a manual downloaded by fetch-documentation" "$(cat "${DOCUMENTS}/AltoHWRef.part2.pdf")" "fetch-resources does not replace a document that fetch-documentation already downloaded"
+assertMissing "${INSTALLED}/bitsavers/schematics" "fetch-resources leaves no schematics in their old folder"
+assertContains "${OUTPUT}" "fetch-resources: moved the schematics and manuals to resources/restricted/preservation/schematics-manuals" "fetch-resources says where it moved the documents"
+
 PINNED_REPOSITORY="${SANDBOX}/pinned-repository"
 PINNED_COMMIT="$(installPinnedRepository "${PINNED_REPOSITORY}")"
 CHECKOUT="${SANDBOX}/resources/.cache/Contralto2"
