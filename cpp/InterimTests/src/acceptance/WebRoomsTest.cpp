@@ -148,12 +148,23 @@ TEST_CASE("The web's network-poppy room puts the Gateway, which knows the name I
   CHECK(room.machine(3).run().hostAddress() == 0102);
 }
 
+TEST_CASE("The web's network-photos room puts the IFS file server Ivy, whose pack has the photographs, and an Alto II with the boot files, one of them ShowAIS, on the room's cable") {
+  const Room room = WebRooms::room("network-photos.json");
+  REQUIRE(room.size() == 2);
+  REQUIRE(room.lanes().size() == 1);
+  CHECK(room.lanes()[0].isOnTheRoomCable());
+  CHECK(room.machine(0).run().drive0() == "disks/diablo/good/IFS.dsk");
+  CHECK(room.machine(0).run().hostAddress() == 3);
+  CHECK(room.machine(1).run().drive0() == "disks/diablo/good/alto-boots.dsk44");
+  CHECK(room.machine(1).run().hostAddress() == 0101);
+}
+
 static const std::map<std::string, std::set<std::string>> ROOMS_ABOUT = {
   {"smalltalk", {"network-smalltalk-ftp.json", "smalltalks.json"}},
   {"games", {"network-battleship.json", "network-chess.json", "network-etherwatch.json", "network-go.json", "network-maze-war.json", "network-trek.json"}},
   {"demos", {}},
   {"office", {"network-bravo-print.json", "network-mail.json", "network-poppy.json", "network-print.json"}},
-  {"network", {"network-battleship.json", "network-bravo-print.json", "network-chat.json", "network-chess.json", "network-etherwatch.json", "network-go.json", "network-mail.json", "network-maze-war.json", "network-names.json", "network-netexec.json", "network-poppy.json", "network-print.json", "network-smalltalk-ftp.json", "network-teleswat.json", "network-trek.json", "time-server.json", "two-stations.json"}},
+  {"network", {"network-battleship.json", "network-bravo-print.json", "network-chat.json", "network-chess.json", "network-etherwatch.json", "network-go.json", "network-mail.json", "network-maze-war.json", "network-names.json", "network-netexec.json", "network-photos.json", "network-poppy.json", "network-print.json", "network-smalltalk-ftp.json", "network-teleswat.json", "network-trek.json", "time-server.json", "two-stations.json"}},
   {"programming", {"network-smalltalk-ftp.json", "network-teleswat.json", "smalltalks.json"}},
   {"tests", {}},
   {"system", {}}
@@ -323,8 +334,15 @@ TEST_CASE("The web's network-poppy room gives each Alto the steps of its demo as
   CHECK(typedBy(room.machine(3)) == std::vector<std::string>{ "Login\r", "Adele\r", "alto\r", "RunMesa Poppy.image\r", "Ftp Ivy Login/c Adele alto Store/s IvyPoppyDocumentation.Root$+ <Poppy>Documentation.Root+\r" });
 }
 
+TEST_CASE("The web's network-photos room gives each Alto the steps of its demo as commands, in their order: Ivy a date near 1984 and IFS, and Alan ShowAIS, his connection to Ivy and the names of the photographs (rooms/network-photos.json)") {
+  const Room room = WebRooms::room("network-photos.json");
+  REQUIRE(room.size() == 2);
+  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "SetTime/mz\r", "22-Dec-84 12:00\r", "-1\r", "IFS\r" });
+  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "BootFrom ShowAIS.boot\r", "3#\r", "Alan\r", "alto\r", "<AIS>reducedparc.ais\r", "<AIS>Baboon-green.ais\r", "<AIS>Peppers-green.ais\r", "<AIS>Milk-green.ais\r", "<AIS>uscmoon.ais\r", "<AIS>parc.ais\r" });
+}
+
 TEST_CASE("The web's rooms with the server Ivy say in their help the scripts that make the disks they need, as Ivy's comes in no archive: fetch-resources.sh and then build-ivy-pack.sh, before their first step") {
-  for (const char* file : { "network-mail.json", "network-poppy.json" }) {
+  for (const char* file : { "network-mail.json", "network-photos.json", "network-poppy.json" }) {
     INFO(file);
     const std::string help      = WebRooms::room(file).help();
     const size_t      fetch     = help.find("`./fetch-resources.sh`");

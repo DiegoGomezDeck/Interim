@@ -514,7 +514,8 @@ non-programmers' disk, Alan's and Adele's, on the cable: Alan writes to Adele wi
 Adele reads it. Laurel 6 speaks to Ivy's own mail server (MTP), not to Grapevine, because the Gateway's directory gives
 the registry `PA` one address, Ivy's mail socket. `network-poppy.json` has the same Gateway and Ivy, and two Alto IIs with the pack of the run `poppy`: Info
 brings `[Ivy]<Poppy>Documentation.Root` over the cable, and its links name other files of Ivy. Poppy writes a new link only in
-the local copy of the index, `IvyPoppyDocumentation.Root$+`, and `Ftp` stores that one on Ivy. In every room with a cable, the card of each Alto says what that Alto does
+the local copy of the index, `IvyPoppyDocumentation.Root$+`, and `Ftp` stores that one on Ivy. `network-photos.json` has Ivy with no Gateway, and an Alto II with the pack of the run `alto-boots`, whose
+`ShowAIS.boot` reads `[Ivy]<AIS>parc.ais` and the other photographs from Ivy as it draws them: with no Gateway there are no names, so it connects to the address, `3#`. In every room with a cable, the card of each Alto says what that Alto does
 in the demo, and its commands type the steps that the room's help gives it, in their order.
 `smalltalks.json`, the only room with no cable, puts Smalltalk-72's Animation System (`animation`) on an Alto I,
 Smalltalk-76 (`xmsmall`) on an Alto II XM and Smalltalk-80 (`st80-maststlk`) on an Alto II XM with the 3K control RAM. Each Alto boots its run's

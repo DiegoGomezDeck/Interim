@@ -1,0 +1,50 @@
+{
+  "name": "Photographs from a file server, with ShowAIS (network-photos)",
+  "description": "Alan looks with ShowAIS at photographs of the archive of PARC, kept on Ivy, an IFS file server of 1984: each one comes over the cable and appears in dots of black and white",
+  "help": "Alan, station 101, looks with ShowAIS at the photographs of Ivy, a file server. Before the first time, make Ivy's disk in the repository, as no archive has it: run `./fetch-resources.sh` and then `./build-ivy-pack.sh`, once. The second one takes from 10 to 20 minutes, or about 5 if you made the disk before it had the photographs: run it again then. Click or tap an Alto to type on it: Commands offers its steps in order, and Type types the one chosen and Return. 1. On Ivy type `SetTime/mz`, the date `22-Dec-84 12:00` and the zone `-1`, as IFS wants a clock near its own year, 1984. Then type `IFS`: the screen goes black, and Ivy serves with nothing more to show. 2. On Alan type `BootFrom ShowAIS.boot`. Some two minutes after Ivy starts, at `Connect to:` type `3#`, its address, then the user name `Alan` and the password `alto`. 3. At `AIS file name:` type `<AIS>reducedparc.ais` and, at `Command --`, press P, without Return: the building of PARC appears line by line as it comes from Ivy. 4. Press Z, hold RED at one corner of what you want to see closer, drag to the opposite corner and release. P brings the whole picture back, and I turns black into white. 5. Q asks for another photograph: `<AIS>Baboon-green.ais`, `<AIS>Peppers-green.ais`, `<AIS>Milk-green.ais`, `<AIS>uscmoon.ais` or `<AIS>parc.ais`, and P again.",
+  "screenshot": "screenshots/network-photos.png",
+  "topics": ["network"],
+  "machines": [
+    {
+      "label": "Host 3: Ivy, the file server",
+      "name": "IFS file and mail server Ivy (ivy)",
+      "description": "The Interim File System 1.38.1 of 1984, a file and mail server on a Trident T-300, as host 3: its directory <AIS> has the photographs",
+      "help": "Type `SetTime/mz`, the date `22-Dec-84 12:00` and the zone `-1`: IFS runs only with a clock near its own year, 1984. Then type `IFS`: the screen goes black, with IFS in the cursor, and it serves files, mail, names and the time to the other Altos on its cable, with nothing to show here. Its users are System, with the password IFS, and Alan and Adele, with the password alto. No archive has its pack: before the first time run `./fetch-resources.sh` and then `./build-ivy-pack.sh` in the repository, once, from 10 to 20 minutes, where the original TFU and IFS certify a blank T-300 and make its file system. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Set the date", "text": "SetTime/mz"},
+        {"label": "A date near 1984", "text": "22-Dec-84 12:00"},
+        {"label": "Time zone", "text": "-1"},
+        {"label": "Start IFS", "text": "IFS"}
+      ],
+      "screenshot": "screenshots/ivy.png",
+      "controlRAM": "1K",
+      "hostAddress": "3",
+      "drive0": "disks/diablo/good/IFS.dsk",
+      "drive1": null,
+      "trident0": "disks/trident/ivy.dsk300"
+    },
+    {
+      "label": "101: Alan, who looks at the photographs",
+      "name": "Alto boot files (alto-boots)",
+      "description": "ShowAIS, of 1979 and 1980, which shows on the Alto a photograph kept on a file server, on the disk of the run alto-boots",
+      "help": "Alan looks at the photographs of Ivy. Type `BootFrom ShowAIS.boot`. Some two minutes after Ivy starts, at `Connect to:` type `3#`, the address of Ivy, at `User name:` `Alan` and at `Password:` `alto`, with Return after each. At `AIS file name:` type the name of a photograph: `<AIS>reducedparc.ais`, `<AIS>Baboon-green.ais`, `<AIS>Peppers-green.ais`, `<AIS>Milk-green.ais`, `<AIS>uscmoon.ais` or `<AIS>parc.ais`. At `Command --` the keys go without Return: P prints the picture on the screen, Z zooms on the window that you mark with RED (left) held, I turns black into white, S says the settings, `?` lists the commands, and Q leaves the photograph and asks for another. To come back to the Executive, boot the Alto again. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start ShowAIS", "text": "BootFrom ShowAIS.boot"},
+        {"label": "Address of Ivy", "text": "3#"},
+        {"label": "User name", "text": "Alan"},
+        {"label": "Password", "text": "alto"},
+        {"label": "The building of PARC, small", "text": "<AIS>reducedparc.ais"},
+        {"label": "A mandrill", "text": "<AIS>Baboon-green.ais"},
+        {"label": "Peppers", "text": "<AIS>Peppers-green.ais"},
+        {"label": "A drop of milk", "text": "<AIS>Milk-green.ais"},
+        {"label": "The Moon", "text": "<AIS>uscmoon.ais"},
+        {"label": "The building of PARC, large", "text": "<AIS>parc.ais"}
+      ],
+      "screenshot": "screenshots/network-photos.png",
+      "controlRAM": "1K",
+      "drive0": "disks/diablo/good/alto-boots.dsk44",
+      "drive1": null,
+      "hostAddress": "101"
+    }
+  ]
+}

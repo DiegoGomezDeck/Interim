@@ -82,6 +82,8 @@ of what it shows, folded, with links to its sources: Wikipedia, those who made i
   has eight of PARC to open. `./fetch-resources.sh` builds the pack of each from its files in the second archive of the Computer History Museum.
 - `viewdata` draws a table of numbers as a surface in three dimensions, that you turn and zoom in on with the mouse: ViewData, of 1977, with a table of ours.
   `./fetch-resources.sh` builds its pack from the program in the archive of the Computer History Museum.
+- Photographs: in the room `network-photos` an Alto shows with ShowAIS, of 1980, photographs of PARC's archive that Ivy, a file server, keeps: the building of PARC, a mandrill,
+  peppers. They come over the cable and appear in dots; the mouse marks what to see closer.
 - `markup` paints, with what was almost certainly the first pop-up menu.
 - `sil` draws circuits and `icarus` chips, and their help makes an adder and a transistor step by step.
 - The Alto of BYTE's article of September 1981: the run `stancsl` is a disk of Stanford's Computer Science Department of that year, with
@@ -154,6 +156,7 @@ of a run file, so it needs no other file. All of them run at once; a click or a 
 | `network-bravo-print` | You write a line in Bravo and print the document on the Dover | yes |
 | `network-mail` | Alan writes to Adele with Laurel, through an IFS file server. Make its disk first, once: `./fetch-resources.sh` and then `./build-ivy-pack.sh` | yes |
 | `network-poppy` | Alan and Adele read with Poppy the documents of an IFS file server, and share a link. Make the server's disk first, once, as for `network-mail`; if you made it before it had these documents, run `./build-ivy-pack.sh` again | yes |
+| `network-photos` | An Alto shows with ShowAIS the photographs of an IFS file server. Make the server's disk first, once, as for `network-mail`; if you made it before it had the photographs, run `./build-ivy-pack.sh` again | yes |
 | `network-smalltalk-ftp` | Smalltalk-76 fetches a picture from another Alto and shows it | yes |
 
 `time-server`, `network-netexec`, `network-mail` and `network-poppy` can start from a [snapshot](#snapshots) with their servers ready, and `smalltalks` with its three Smalltalks open.
