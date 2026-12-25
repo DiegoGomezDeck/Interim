@@ -70,7 +70,13 @@ SCRIPT
    chmod +x "${FAKES}/bin/mktemp"
 }
 
+takingCommitsOfTheRemote() {
+   echo "git -C ${ROOT} fetch
+git -C ${ROOT} merge --ff-only @{upstream}"
+}
+
 landingOf() {
+   takingCommitsOfTheRemote
    echo "git -C ${ROOT} worktree add --detach ${WORKTREE} HEAD
 git -C ${WORKTREE} am ${ROOT}/$1
 git -C ${ROOT} merge --ff-only commit-of-the-patches
@@ -175,7 +181,7 @@ assertEquals "no" "$(cat "${FAKES}/warnings-stop-later-builds")" \
    "applyPatches leaves the builds that come after it as they were, going on after a warning"
 
 CONTAINER_RUNTIME=podman runApplyPatches tmp/input-queue.mbox
-assertEquals "CONTAINER_RUNTIME=podman buildWasm" "$(sed -n 7p "${RECORDED_COMMANDS}")" \
+assertEquals "CONTAINER_RUNTIME=podman buildWasm" "$(sed -n 9p "${RECORDED_COMMANDS}")" \
    "applyPatches keeps a CONTAINER_RUNTIME already set"
 
 assertRunsOnlyToolsTestsFor() {
@@ -222,21 +228,24 @@ git -C ${ROOT} push" \
 
 CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox
 assertTimes "apply-patches: all steps started at epoch 1000
-apply-patches: git am started at epoch 1010
-apply-patches: git am took 10 s (0m10s), ended at epoch 1020
-apply-patches: tools tests started at epoch 1030
-apply-patches: tools tests took 10 s (0m10s), ended at epoch 1040
-apply-patches: git push started at epoch 1050
-apply-patches: git push took 10 s (0m10s), ended at epoch 1060
-apply-patches: all steps took 70 s (1m10s), ended at epoch 1070" \
+apply-patches: git fetch started at epoch 1010
+apply-patches: git fetch took 10 s (0m10s), ended at epoch 1020
+apply-patches: git am started at epoch 1030
+apply-patches: git am took 10 s (0m10s), ended at epoch 1040
+apply-patches: tools tests started at epoch 1050
+apply-patches: tools tests took 10 s (0m10s), ended at epoch 1060
+apply-patches: git push started at epoch 1070
+apply-patches: git push took 10 s (0m10s), ended at epoch 1080
+apply-patches: all steps took 90 s (1m30s), ended at epoch 1090" \
    "applyPatches logs the epoch when each step and the whole run start and end, and how long they took"
 
 CLOCK_STEP=377 CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox
-assertEquals "apply-patches: all steps took 2639 s (43m59s), ended at epoch 3639" "$(grep '^apply-patches: all steps took' "${FAKES}/output")" \
+assertEquals "apply-patches: all steps took 3393 s (56m33s), ended at epoch 4393" "$(grep '^apply-patches: all steps took' "${FAKES}/output")" \
    "applyPatches tells long durations in minutes and seconds too"
 
 runApplyPatches tmp/input-queue.mbox
-assertTimedSteps "git am
+assertTimedSteps "git fetch
+git am
 release tests
 tools tests
 wasm build
@@ -246,24 +255,26 @@ all steps" \
    "applyPatches times each step it runs"
 
 FAILING_STEP="runToolsTests" CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox
-assertEquals "apply-patches: tools tests FAILED after 10 s (0m10s), ended at epoch 1040
-apply-patches: all steps FAILED after 50 s (0m50s), ended at epoch 1050" \
+assertEquals "apply-patches: tools tests FAILED after 10 s (0m10s), ended at epoch 1060
+apply-patches: all steps FAILED after 70 s (1m10s), ended at epoch 1070" \
    "$(grep '^apply-patches: .*FAILED after' "${FAKES}/output")" \
    "applyPatches logs how long the failing step and the whole run took"
 
 CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox
-assertSummary "apply-patches summary: git am took 10 s (0m10s)
+assertSummary "apply-patches summary: git fetch took 10 s (0m10s)
+apply-patches summary: git am took 10 s (0m10s)
 apply-patches summary: tools tests took 10 s (0m10s)
 apply-patches summary: git push took 10 s (0m10s)
-apply-patches summary: all steps took 70 s (1m10s)" \
+apply-patches summary: all steps took 90 s (1m30s)" \
    "applyPatches ends with a summary of how long each step took, easy to find in a long output"
-assertEquals "apply-patches summary: all steps took 70 s (1m10s)" "$(tail -n 1 "${FAKES}/output")" \
+assertEquals "apply-patches summary: all steps took 90 s (1m30s)" "$(tail -n 1 "${FAKES}/output")" \
    "applyPatches prints the summary last"
 
 FAILING_STEP="runToolsTests" CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox
-assertSummary "apply-patches summary: git am took 10 s (0m10s)
+assertSummary "apply-patches summary: git fetch took 10 s (0m10s)
+apply-patches summary: git am took 10 s (0m10s)
 apply-patches summary: tools tests FAILED after 10 s (0m10s)
-apply-patches summary: all steps FAILED after 50 s (0m50s)" \
+apply-patches summary: all steps FAILED after 70 s (1m10s)" \
    "applyPatches ends with the summary also when a step fails"
 
 runApplyPatches
@@ -281,7 +292,8 @@ TAKEN_BACK="git -C ${ROOT} reset --keep commit-before-the-patches
 exit 1"
 
 FAILING_STEP="git -C ${WORKTREE} am ${ROOT}/tmp/input-queue.mbox" runApplyPatches tmp/input-queue.mbox
-assertRecorded "git -C ${ROOT} worktree add --detach ${WORKTREE} HEAD
+assertRecorded "$(takingCommitsOfTheRemote)
+git -C ${ROOT} worktree add --detach ${WORKTREE} HEAD
 git -C ${WORKTREE} am ${ROOT}/tmp/input-queue.mbox
 git -C ${WORKTREE} am --abort
 git -C ${ROOT} worktree remove --force ${WORKTREE}
@@ -294,7 +306,8 @@ exit 1" \
    "applyPatches removes the worktree and fails when the checkout cannot fast forward to the patches"
 
 FAILING_STEP="git -C ${ROOT} worktree add --detach ${WORKTREE} HEAD" runApplyPatches tmp/input-queue.mbox
-assertRecorded "git -C ${ROOT} worktree add --detach ${WORKTREE} HEAD
+assertRecorded "$(takingCommitsOfTheRemote)
+git -C ${ROOT} worktree add --detach ${WORKTREE} HEAD
 git -C ${ROOT} worktree remove --force ${WORKTREE}
 exit 1" \
    "applyPatches fails when it cannot add the worktree"
@@ -311,6 +324,7 @@ assertEquals "runTests release
 runToolsTests" "$(grep '^run' "${RECORDED_COMMANDS}" | sort)" \
    "applyPatches runs the tools tests and the release tests once each"
 assertEquals "git am
+git fetch
 git push
 release tests
 tools tests
@@ -582,5 +596,59 @@ writeMbox core.mbox cpp/core.cpp "Change the core"
 runApplyPatchesInSandbox "${SANDBOX}/core.mbox"
 assertEquals "ran the release tests" "$(grep '^ran the release' "${SANDBOX}/output" || true)" \
    "applyPatches checks the changes of the patches in a branch that follows no remote"
+
+mergeAPullRequestOnTheRemote() {
+   git clone -q "${SANDBOX}/origin.git" "${SANDBOX}/contributor"
+   echo "a line of a contributor" >> "${SANDBOX}/contributor/cpp/core.cpp"
+   git -C "${SANDBOX}/contributor" -c user.name=Contributor -c user.email=contributor@example.com \
+      commit -q -a -m "Merge a pull request"
+   git -C "${SANDBOX}/contributor" push -q 2> /dev/null
+}
+
+remoteSubjects() {
+   git -C "${SANDBOX}/origin.git" log --format=%s
+}
+
+makeSandbox
+writeMbox readme.mbox README.md "Add a line"
+mergeAPullRequestOnTheRemote
+runApplyPatchesInSandbox "${SANDBOX}/readme.mbox"
+assertEquals "exit 0
+Add a line
+Merge a pull request
+Start the sandbox" "$(cat "${SANDBOX}/status"; remoteSubjects)" \
+   "applyPatches lands the patches on top of a pull request merged on the remote"
+assertEquals "ran the release tests" "$(grep '^ran the release' "${SANDBOX}/output" || true)" \
+   "applyPatches checks the commits it takes from the remote, as this computer has the ROMs and disks that the checks of a pull request lack"
+
+makeSandbox
+sandboxGit commit -q --allow-empty -m "Commit without pushing"
+writeMbox readme.mbox README.md "Add a line"
+mergeAPullRequestOnTheRemote
+runApplyPatchesInSandbox "${SANDBOX}/readme.mbox"
+assertEquals "exit 1
+Commit without pushing
+Start the sandbox" "$(cat "${SANDBOX}/status"; sandboxSubjects)" \
+   "applyPatches applies nothing when both the branch and the remote have commits that the other lacks"
+assertEquals "The branch could not take the commits of the remote: no patch was applied." "$(grep '^The branch could not' "${SANDBOX}/output" || true)" \
+   "applyPatches says that it applied nothing, as the branch could not take the commits of the remote"
+
+makeSandbox
+writeMbox readme.mbox README.md "Add a line"
+mv "${SANDBOX}/origin.git" "${SANDBOX}/unreachable.git"
+runApplyPatchesInSandbox "${SANDBOX}/readme.mbox"
+assertEquals "exit 1
+Start the sandbox" "$(cat "${SANDBOX}/status"; sandboxSubjects)" \
+   "applyPatches applies nothing when it cannot reach the remote, as it could not push at the end"
+
+makeSandbox
+sandboxGit commit -q --allow-empty -m "Commit without pushing"
+writeMbox readme.mbox README.md "Add a line"
+runApplyPatchesInSandbox "${SANDBOX}/readme.mbox"
+assertEquals "exit 0
+Add a line
+Commit without pushing
+Start the sandbox" "$(cat "${SANDBOX}/status"; remoteSubjects)" \
+   "applyPatches lands the patches on commits that were not pushed when the remote has nothing new"
 
 [ "${FAILURES}" -eq 0 ]

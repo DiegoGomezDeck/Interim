@@ -17,10 +17,11 @@ landPatches() {
    local CONTAINER_RUNTIME="${CONTAINER_RUNTIME:-docker}"
    local -x INTERIM_WARNINGS_STOP_THE_BUILD=yes
    local commitBeforeThePatches commitOfThePatches checkedCommit changedFiles
-   commitBeforeThePatches="$(git -C "${ROOT}" rev-parse HEAD)" \
+   checkedCommit="$(pushedCommitOr HEAD)" \
+      && timedStep "git fetch" takeCommitsOfTheRemote \
+      && commitBeforeThePatches="$(git -C "${ROOT}" rev-parse HEAD)" \
       && timedStep "git am" applyMboxInAWorktree "${mbox}" \
       && commitOfThePatches="$(git -C "${ROOT}" rev-parse HEAD)" \
-      && checkedCommit="$(pushedCommitOr "${commitBeforeThePatches}")" \
       && changedFiles="$(git -C "${ROOT}" diff --name-only "${checkedCommit}" HEAD)" \
       && { checkUnlessVerified "${changedFiles}" "${checkedCommit}" || takeBack "${commitOfThePatches}" "${commitBeforeThePatches}"; } \
       && timedStep "git push" git -C "${ROOT}" push
@@ -39,7 +40,18 @@ takeBack() {
 }
 
 pushedCommitOr() {
-   git -C "${ROOT}" rev-parse --verify --quiet '@{upstream}' || echo "$1"
+   pushedCommit || git -C "${ROOT}" rev-parse "$1"
+}
+
+pushedCommit() {
+   git -C "${ROOT}" rev-parse --verify --quiet '@{upstream}'
+}
+
+takeCommitsOfTheRemote() {
+   pushedCommit > /dev/null || return 0
+   git -C "${ROOT}" fetch && fastForwardTo '@{upstream}' && return
+   echo "The branch could not take the commits of the remote: no patch was applied."
+   return 1
 }
 
 checkUnlessVerified() {
