@@ -236,6 +236,12 @@ static std::vector<std::string> typedBy(const RoomMachine& machine) {
   return typed;
 }
 
+TEST_CASE("The web's Smalltalk room gives its Smalltalk-80 its start and two things to ask it as commands (rooms/smalltalks.json)") {
+  const Room room = WebRooms::room("smalltalks.json");
+  REQUIRE(room.size() == 3);
+  CHECK(typedBy(room.machine(2)) == std::vector<std::string>{ "altost80 altost80feb8.im\r", "3+4\r", "100 factorial\r" });
+}
+
 TEST_CASE("The web's two-stations room labels each station with its host address first, and gives station 101 the steps of its FTP demo as commands, in their order, and station 102 Ftp (rooms/two-stations.json; c-room-cable demo)") {
   const Room room = WebRooms::room("two-stations.json");
   REQUIRE(room.size() == 2);
