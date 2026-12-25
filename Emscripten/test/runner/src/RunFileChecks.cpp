@@ -103,6 +103,7 @@ const std::map<std::string, std::vector<std::string>>         RunFileChecks::TYP
   { "basic.json", { "Laurel", "Basic", "DEG", "10 FOR A=0 TO 360 STEP 30", "20 PRINT TAB(30+25*SIN(A));\"*\"", "30 NEXT A", "RUN", "PRINT SQR(2)", "HELP", "QUIT" } },
   { "kal.json", { "Laurel", "Kal", "1 5 1 100 12000 1 3 7", "1 7 3 10000 5000 1 9 5", "q" } },
   { "josh.json", { "Calculator", "hello" } },
+  { "viewdata.json", { "ViewData" } },
   { "proofreader.json", { "Bravo/e", "ProofReader typo.txt", "Type QSpell.Tx" } },
   { "ugh.json", { "UGH" } },
   { "gsl.json", { "CHAT", "DRAW", "Laurel", "MARKUP", "Neptune" } },
