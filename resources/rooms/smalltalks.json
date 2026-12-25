@@ -7,6 +7,13 @@
   "screenshot": "screenshots/smalltalks.png",
   "featured": true,
   "topics": ["smalltalk", "programming"],
+  "snapshots": [
+    {
+      "label": "The three Smalltalks are open",
+      "file": "snapshots/smalltalks.snapshot",
+      "help": "The three are open. Click or tap an Alto to use it. Smalltalk-72: type `for i to 4 (@ turn 90 go 100)` and press LF, the Down arrow key: the turtle draws a square; `@ home erase` and LF clear the screen. Smalltalk-76: the three demos of Steve Jobs' visit are written in the bottom pane of the Classes window, the first already selected: hold YELLOW over the text, move down to doit and release; then press RED at a corner, drag and release, and the rectangle inverts. Smalltalk-80: `3+4` is written and selected: hold YELLOW over the pane, move to doit and release, and 7 shows beside it."
+    }
+  ],
   "machines": [
     {
       "label": "Alto I: Smalltalk-72 Animation System",

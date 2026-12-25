@@ -346,4 +346,13 @@ TEST_CASE("The web's network-poppy room can start from a snapshot with its serve
   CHECK(room.snapshots()[0].help().find("On Adele, only now, click Info with RED") != std::string::npos);
 }
 
+TEST_CASE("The web's Smalltalk room can start from a snapshot with the three Smalltalks open, and its help says one thing to do in each") {
+  const Room room = WebRooms::room("smalltalks.json");
+  REQUIRE(room.snapshots().size() == 1);
+  CHECK(room.snapshots()[0].file() == "snapshots/smalltalks.snapshot");
+  CHECK(room.snapshots()[0].help().find("`for i to 4 (@ turn 90 go 100)`") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("press RED at a corner, drag and release, and the rectangle inverts") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("`3+4` is written and selected") != std::string::npos);
+}
+
 TEST_SUITE_END();
