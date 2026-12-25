@@ -1,0 +1,187 @@
+#include "Origins.hpp"
+
+#include <algorithm>
+
+
+const std::string Origins::ALTO_FILES   = "alto_files";
+const std::string Origins::BITSAVERS    = "Bitsavers: PROMs and packs";
+const std::string Origins::CHM          = "Computer History Museum";
+const std::string Origins::CONTRALTO    = "ContrAlto";
+const std::string Origins::CONTRALTO_2  = "ContrAlto 2";
+const std::string Origins::PARC_ARCHIVE = "Computer History Museum: PARC archive";
+
+static const std::string GOOD_PACKS        = "disks/diablo/good/";
+static const std::string REPAIRED_PACKS    = "disks/diablo/repaired/";
+static const std::string TRIDENT_PACKS     = "disks/trident/";
+static const std::string CONTRALTO_2_PACKS = "contralto2/Disks/";
+static const std::string FILES_OF_A_PACK   = "_/.index.html";
+static const std::string ALTO_I            = "Alto I";
+static const std::string ALTO_II_XM        = "Alto II XM";
+static const std::string AS_IT_IS          = "The disk image, as it is there.";
+
+static const std::string CHM_SITE          = "https://xeroxalto.computerhistory.org/";
+static const std::string PARC_ARCHIVE_SITE = "https://xeroxparcarchive.computerhistory.org/";
+static const std::string ALTO_FILES_SITE   = "https://github.com/hsnaves/alto_files/blob/04de73a891b9ff0d2f9b8d4824d3349e50c86ca5/";
+static const std::string CONTRALTO_SITE    = "https://github.com/livingcomputermuseum/ContrAlto/blob/9d1cd933382458c38ab19830fcf66efb6d4fc5bf/Contralto/Disk/";
+static const std::string CONTRALTO_2_DISKS = "https://github.com/jdersch/Contralto2/blob/e3681fbc30d129172b4c306aaee8c4e71ae1a458/Contralto/Disks/";
+static const std::string CONTRALTO_2_ROMS  = "https://github.com/jdersch/Contralto2/tree/e3681fbc30d129172b4c306aaee8c4e71ae1a458/ContraltoLib/ROM/";
+static const std::string SPRUCE_SERVER     = "https://github.com/jdersch/Contralto2/blob/158729572672b2c39f45021a352ae6a5a37c71a2/Contralto/Disks/spruce-server.dsk";
+
+std::string Origins::introduction() {
+  return "Interim runs a copy of each of these packs and PROMs. This is where each one was taken from, and what was done to it. "
+         "They are the work of Xerox PARC, not of Interim, and its license does not cover them.";
+}
+
+std::vector<Origin> Origins::packs() {
+  return {
+    fromContrAlto2("animation.dsk"),
+    fromContrAlto2("bcpl.dsk"),
+    fromContrAlto2("bravox54.dsk"),
+    fromContrAlto2("diag.dsk"),
+    fromContrAlto2("games.dsk"),
+    fromContrAlto2("music.dsk"),
+    fromContrAlto2("nonprog.dsk"),
+    fromContrAlto2("xmsmall.dsk"),
+    good("spruce-server.dsk", CONTRALTO_2, AS_IT_IS, SPRUCE_SERVER),
+    pack(TRIDENT_PACKS + "spruce-server.dsk300", CONTRALTO_2, "The disk image, unzipped.", CONTRALTO_2_DISKS + "spruce-server-t300.zip"),
+    fromContrAlto("diablo44-blank.dsk44"),
+    fromContrAlto("xmst76.dsk44"),
+    fromAltoFiles("allgames.dsk"),
+    fromAltoFiles("bravox.dsk"),
+    fromAltoFiles("Clark-Games.dsk"),
+    fromAltoFiles("experimental.dsk"),
+    fromAltoFiles("gamesb.dsk"),
+    fromAltoFiles("gsl.dsk"),
+    fromAltoFiles("Josh.dsk"),
+    fromAltoFiles("os20.16.empty.dsk"),
+    fromAltoFiles("st76.dsk"),
+    fromAltoFiles("st80.dsk"),
+    fromAltoFiles("tdisk4.dsk"),
+    fromAltoFiles("tdisk8.dsk"),
+    repairedByAltoFiles("os12.5.empty.dsk"),
+    repairedByAltoFiles("st76boot.dsk"),
+    repairedByAltoFiles("st76experiment.dsk"),
+    fromBitsavers("animbkup.dsk", "lcm/animbkup.zip"),
+    fromBitsavers("asprstlk.dsk", "asprstlk.dsk.Z"),
+    fromBitsavers("diags.dsk", "chm/diags.zip"),
+    fromBitsavers("maststlk.dsk", "maststlk.dsk.Z"),
+    fromBitsavers("spruce-server-1.dsk", "lcm/spruce-server-dp0.dsk"),
+    fromBitsavers("spruce-server-2.dsk", "lcm/spruce-server-dp1.dsk"),
+    fromBitsavers("st80src.dsk", "st80src.dsk.Z"),
+    pack(REPAIRED_PACKS + "stancsl.dsk", BITSAVERS, "The disk image, from alto_files' copy of Bitsavers, with a damaged sector of its Executive repaired from the museum's copy of that program.",
+         ALTO_FILES_SITE + "bitsavers/disk_images/stancsl.dsk.Z"),
+    assembledFrom("netboot-games.dsk44", BITSAVERS, "the boot files of the games in Alto_Netboot_Files.zip, from alto_files' copy of Bitsavers", ALTO_FILES_SITE + "bitsavers/Alto_Netboot_Files.zip"),
+    convertedFromCHM("BcplProg.dsk", "Indigo/BasicDisks/BcplProg.BFS!13"),
+    convertedFromCHM("BoggsIFSScavDisk.dsk", "Indigo/IFS/BoggsIFSScavDisk.copydisk!1"),
+    convertedFromCHM("BravoX-BFS.dsk", "Indigo/BasicDisks/BravoX.BFS!2"),
+    convertedFromCHM("IFS.dsk", "Indigo/BasicDisks/IFS.BFS!3"),
+    good("Johnsson-3KRamTest-DP0.dsk", CHM, "Converted from the CopyDisk image Johnsson-3KRamTest-DP0.altodisk!1.", CHM_SITE + "Indigo/CSLCopyDisk/.index.html"),
+    convertedFromCHM("Johnsson-3KRamTest-DP1.dsk", "Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1"),
+    convertedFromCHM("Mesa5-DP0.dsk44", "Indigo/BasicDisks/Mesa5.bfs!1"),
+    convertedFromCHM("Mesa5-DP1.dsk44", "Indigo/BasicDisks/Mesa5.bfs!1"),
+    convertedFromCHM("MesaProg.dsk", "Indigo/BasicDisks/MesaProg.BFS!12"),
+    convertedFromCHM("NonProg-BFS.dsk", "Indigo/BasicDisks/NonProg.BFS!16"),
+    convertedFromCHM("OneDiskLily.dsk", "_cd8_/grapevine/onedisklily.bfs!1"),
+    convertedFromCHM("ProofReader.dsk", "Indigo/BasicDisks/ProofReader.BFS!12"),
+    copiedFromCHM("mesa6.dsk44", "Indigo/BasicDisks/Mesa6-14.bfs!4"),
+    copiedFromCHM("st80-dec80.dsk44", "Indigo/BasicDisks/Smalltalk14.bfs!1"),
+    assembledFrom("alto-boots.dsk44", CHM, "boot files, most of them of Io/Murray", CHM_SITE + "Io/Murray/.index.html"),
+    assembledFrom("fred.dsk", CHM, "FRED, PrePress, Bravo and three fonts, with a user.cm of Interim", CHM_SITE + "_cd8_/alto/.index.html"),
+    assembledFrom("gateway.dsk44", CHM, "the Alto Gateway, Mesa and the boot files of Io/Murray, with a configuration and a directory of names of Interim", CHM_SITE + "Ibis/AltoGateway/.index.html"),
+    assembledFrom("gateway-display-off.dsk44", CHM, "the files of gateway.dsk44, with a configuration of Interim that turns the display off", CHM_SITE + "Ibis/AltoGateway/.index.html"),
+    assembledFrom("st76-boots.dsk44", CHM, "boot files of Smalltalk-76 and of two calendars", CHM_SITE + "Filene/Smalltalk-76/.index.html"),
+    pack(TRIDENT_PACKS + "ivy.dsk300", CHM, "Made by Interim: a blank pack that Xerox's own TFU and IFS, on IFS.dsk, certified and initialized, and where the users of the demo were created.",
+         CHM_SITE + "Indigo/BasicDisks/IFS.BFS!3" + FILES_OF_A_PACK),
+    assembledFrom("griffin.dsk", PARC_ARCHIVE, "Griffin, its fonts and its drawings", PARC_ARCHIVE_SITE + "indigo/griffin/.index.html"),
+    assembledFrom("jam.dsk", PARC_ARCHIVE, "JaM, its font and its programs", PARC_ARCHIVE_SITE + "indigo/jam/.index.html"),
+    good("gypsy.dsk", PARC_ARCHIVE, "Assembled by Interim: the files of Gypsy, on a copy of ContrAlto 2's music.dsk, whose OS is of 1975.", PARC_ARCHIVE_SITE + "ivy/fiala/bitblt/mott/.index.html")
+  };
+}
+
+std::vector<Origin> Origins::proms() {
+  return {
+    Origin(ALTO_II_XM, "PROMs of the Alto II XM", CONTRALTO_2,
+           "The microcode PROMs U52 to U75, the constant PROMs C0 to C3 and the dispatch PROM ACSOURCE.OLD, as they are there. All but U70 are, byte for byte, dumps that Bitsavers has too.",
+           CONTRALTO_2_ROMS + "AltoII"),
+    Origin(ALTO_I, "PROMs of the Alto I", CONTRALTO_2,
+           "The 32 microcode PROMs, the 4 constant PROMs and the dispatch PROM ACSOURCE.NEW, as they are there. All but ACSOURCE.NEW are, byte for byte, the dumps that Bitsavers has.",
+           CONTRALTO_2_ROMS + "AltoI")
+  };
+}
+
+std::vector<Origin> Origins::all() {
+  std::vector<Origin>       origins = packs();
+  const std::vector<Origin> proms   = Origins::proms();
+  origins.insert(origins.end(), proms.begin(), proms.end());
+  return origins;
+}
+
+std::vector<Origin> Origins::of(const Room& room) {
+  const std::vector<Origin> known = all();
+  std::vector<Origin>       origins;
+  for (int machine = 0; machine < room.size(); machine++) {
+    for (const std::string& pack : packsOf(room.machine(machine).run())) {
+      addOnce(&origins, known, pack);
+    }
+  }
+  for (int machine = 0; machine < room.size(); machine++) {
+    addOnce(&origins, known, room.machine(machine).run().systemName());
+  }
+  return origins;
+}
+
+std::vector<std::string> Origins::packsOf(const Run& run) {
+  std::vector<std::string>       packs    = { run.drive0(), run.drive1() };
+  const std::vector<std::string> tridents = run.tridents();
+  packs.insert(packs.end(), tridents.begin(), tridents.end());
+  return packs;
+}
+
+void Origins::addOnce(std::vector<Origin>* origins, const std::vector<Origin>& known, const std::string& path) {
+  const auto isOfThePath = [&path](const Origin& origin) { return origin.path() == path; };
+  const auto found       = std::find_if(known.begin(), known.end(), isOfThePath);
+  if (found != known.end() && std::none_of(origins->begin(), origins->end(), isOfThePath)) {
+    origins->push_back(*found);
+  }
+}
+
+Origin Origins::pack(const std::string& path, const std::string& site, const std::string& account, const std::string& link) {
+  return Origin(path, path.substr(path.rfind('/') + 1), site, account, link);
+}
+
+Origin Origins::good(const std::string& name, const std::string& site, const std::string& account, const std::string& link) {
+  return pack(GOOD_PACKS + name, site, account, link);
+}
+
+Origin Origins::fromContrAlto2(const std::string& name) {
+  return pack(CONTRALTO_2_PACKS + name, CONTRALTO_2, AS_IT_IS, CONTRALTO_2_DISKS + name);
+}
+
+Origin Origins::fromContrAlto(const std::string& name) {
+  return good(name, CONTRALTO, AS_IT_IS, CONTRALTO_SITE + name);
+}
+
+Origin Origins::fromAltoFiles(const std::string& name) {
+  return good(name, ALTO_FILES, AS_IT_IS, ALTO_FILES_SITE + "disks/good/" + name);
+}
+
+Origin Origins::repairedByAltoFiles(const std::string& name) {
+  return pack(REPAIRED_PACKS + name, ALTO_FILES, "The disk image that alto_files repaired, as it is there.", ALTO_FILES_SITE + "disks/fixed/" + name);
+}
+
+Origin Origins::fromBitsavers(const std::string& name, const std::string& file) {
+  return good(name, BITSAVERS, "The disk image, from alto_files' copy of Bitsavers.", ALTO_FILES_SITE + "bitsavers/disk_images/" + file);
+}
+
+Origin Origins::convertedFromCHM(const std::string& name, const std::string& image) {
+  return good(name, CHM, "Converted from the CopyDisk image " + image.substr(image.rfind('/') + 1) + ".", CHM_SITE + image + FILES_OF_A_PACK);
+}
+
+Origin Origins::copiedFromCHM(const std::string& name, const std::string& image) {
+  return good(name, CHM, "Assembled by Interim: the files of the CopyDisk image " + image.substr(image.rfind('/') + 1) + ", which is of 14 sectors, on a pack with the OS of alto_files' os20.16.empty.dsk.",
+              CHM_SITE + image + FILES_OF_A_PACK);
+}
+
+Origin Origins::assembledFrom(const std::string& name, const std::string& site, const std::string& files, const std::string& link) {
+  return good(name, site, "Assembled by Interim: " + files + ", on a pack with the OS of alto_files' os20.16.empty.dsk.", link);
+}

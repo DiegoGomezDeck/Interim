@@ -191,7 +191,10 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `resources/help/using-interim.html`, and `about()` that of the text on the Alto, `resources/help/about.html`, unfolded. The page tells its host
   what to type, which demo to open and which site to browse.
 - Credits (`credits/`): `Credits` introduces and lists each `Credit`: a site or a person, what it gave and the link to download it from.
-  The lobby of the web and the iOS app's `CreditsViewController` show them.
+  The lobby of the web and the iOS app's `CreditsViewController` show them. `Origins` says of each pack and of the PROMs where that
+  very one was taken from (`Origin`): a site of the `Credits`, a link to the file or folder, and what was done to it. Both hosts list them under the
+  credits, and `Origins::of(room)`, those of the packs and PROMs of a room, with the room's name and description. A pack that a run or a room
+  names and `Origins` does not know fails `PackOriginsTest`.
 - Lobby (`panels/`): `BackToLobby` is what both hosts ask before they go back to the lobby and switch off the Alto of a run or the Altos of a
   room: the question, its warning and the title of its button.
 - Runs: the run files and their lists are in `cpp/InterimShared` (`Run`, `RunJSON`, `RunCatalogue`,
@@ -209,7 +212,7 @@ folder is split into subfolders by the decision each hides, as the core is:
 - `input/`: what a host's keyboard, mouse and pointer press and move, paced.
 - `activity/`: what the Alto's tasks, drives and DAC did in a frame, as a host shows it.
 - `room/`: which Alto of a room a host's input goes to and is heard, and where each Alto of a room is on a page.
-- `credits/`: who wrote, preserved and published the PROMs, packs and manuals, as every host shows it.
+- `credits/`: who wrote, preserved and published the PROMs, packs and manuals, and where each pack and PROM comes from, as every host shows it.
 - `panels/`: the panels and what they show; only iOS lays them out, the web shows `MarkedText` too.
 
 The include root is the folder itself (`-I cpp/InterimHost`): `#include "panels/EdgePanels.hpp"`. The host's `audio/`,

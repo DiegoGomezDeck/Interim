@@ -81,7 +81,8 @@ Every source is pinned, by commit or by digest, so every run produces the same f
 
 A new disk or document means a new line in its `tools/` file, then `./fetch-resources.sh --write-manifest` and a commit
 of the manifest. A new site it comes from means a new `Credit` in `cpp/InterimHost/credits/Credits.cpp`, which the web page and the
-iOS app show.
+iOS app show. A new pack that a run or a room names means a new `Origin` in `cpp/InterimHost/credits/Origins.cpp`, which says where that pack comes from:
+`PackOriginsTest` fails without it.
 
 ## Disks
 
