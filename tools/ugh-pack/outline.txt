@@ -1,0 +1,16 @@
+The Alto, year by year
+  1973
+    The first Altos work
+    Smalltalk-72 runs on them
+    Ethernet, in a memo by Bob Metcalfe
+  1975
+    Gypsy, with cut and paste and no modes
+  1974
+    Bravo shows the page as it will print
+  1976
+    Smalltalk-76, with classes and windows
+    The manual of UGH
+  1978
+    Poppy, documents joined by links
+  1979
+    Steve Jobs visits PARC
