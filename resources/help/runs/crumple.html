@@ -1,0 +1,49 @@
+<details data-include="disks"></details>
+<p>The disk has a letter, <samp>Secret.txt</samp>. You make it smaller, you lock it with a key, you see what happens to who tries another key, and you read it at the end in Bravo.</p>
+<ol>
+  <li>
+    <h3>Compress the letter</h3>
+    <p><code class="type">Crumple Secret.txt</code></p>
+    <p class="see"><samp>File is compressed to 57.7% of original size</samp>, in a new file, <samp>Secret.txt-CR</samp>. Return leaves Crumple.</p>
+  </li>
+  <li>
+    <h3>Lock it with a key</h3>
+    <p><code class="type">Crumple/c Secret.txt</code></p>
+    <p class="see"><samp>ARE YOU ABSOLUTELY SURE ABOUT ENCRYPTION? [YES]</samp></p>
+    <p>Press Return, and type a key of nine characters, such as <kbd>alto-1973</kbd>, by hand and with no Return: it starts at the ninth.</p>
+    <p class="see">The new file is <samp>Secret.txt-CY</samp>. Return leaves Crumple.</p>
+  </li>
+  <li>
+    <h3>Look at the locked letter</h3>
+    <p><code class="type">Type Secret.txt-CY</code></p>
+    <p class="see">Nothing that anybody could read. Press the space bar at <samp>More?</samp></p>
+  </li>
+  <li>
+    <h3>Delete the original</h3>
+    <p><code class="type">Delete Secret.txt</code></p>
+  </li>
+  <li>
+    <h3>Try a wrong key</h3>
+    <p><code class="type">Crumple Secret.txt-CY</code></p>
+    <p>When it asks for the key, type nine other characters, such as <kbd>alto-1974</kbd>.</p>
+    <p class="see">What a program answered in 1977 to who lost a file: <samp>MY GOD! YOU CAN'T BELIEVE HOW SORRY I AM but I can't uncrumple Secret.txt-CY</samp></p>
+  </li>
+  <li>
+    <h3>Open it with your key</h3>
+    <p><code class="type">Crumple Secret.txt-CY</code></p>
+    <p>Now with the key of step 2.</p>
+    <p class="see"><samp>The file has been successfully un-crumpled</samp>, and <samp>Do you want to call BRAVO? [YES]</samp></p>
+  </li>
+  <li>
+    <h3>Read the letter</h3>
+    <p>Press Return.</p>
+    <p class="see">The letter in Bravo, the editor, after a minute and a half with the screen blank.</p>
+  </li>
+</ol>
+<h3>More to try</h3>
+<ul>
+  <li><code>Crumple/d</code> also deletes the original, once it asks you, and <code>Crumple/n</code> lets you name the new file.</li>
+  <li>Try it on another file: <samp>Bravo.Error</samp> is long.</li>
+</ul>
+<details data-include="executive"></details>
+<details data-include="history-crumple"></details>

@@ -1,0 +1,48 @@
+<details data-include="disks"></details>
+<p>You draw a menu with the mouse, MenuEdit writes the BCPL that shows it, and a small program of ours, <samp>Lamp.bcpl</samp>, uses it to switch the light of the screen on and off.</p>
+<ol>
+  <li>
+    <h3>Start MenuEdit</h3>
+    <p><code class="type">MenuEdit</code></p>
+    <p>Click RED, the left button, to begin.</p>
+  </li>
+  <li>
+    <h3>Draw two boxes</h3>
+    <p>Drag RED from a corner of the box to the opposite one, wide enough for a few words. Then another box beside it, not on top.</p>
+  </li>
+  <li>
+    <h3>Write in the first box</h3>
+    <p>Click RED in it, which selects it. Type <kbd>i</kbd>, what the box will say, <kbd>Switch the lamp</kbd>, and Return.</p>
+    <p>Type <kbd>n</kbd>, the name the program knows it by, <kbd>lamp</kbd>, and Return. The name has to be that one. Click RED in the box again to leave it.</p>
+  </li>
+  <li>
+    <h3>Write in the second one</h3>
+    <p>The same: RED in it, <kbd>i</kbd>, <kbd>Quit</kbd>, Return, <kbd>n</kbd>, <kbd>quit</kbd>, Return.</p>
+  </li>
+  <li>
+    <h3>Write the menu on the disk</h3>
+    <p>Type <kbd>w</kbd> and Return, the name <kbd>Lamp</kbd> and Return. Then <kbd>q</kbd> and Return leave MenuEdit.</p>
+    <p class="see">Two new files: <samp>LampNames.d</samp>, with the names of the boxes, and <samp>LampTables.bcpl</samp>, with the menu itself.</p>
+  </li>
+  <li>
+    <h3>Compile and join</h3>
+    <p><code class="type">Bcpl Lamp.bcpl</code></p>
+    <p><code class="type">Bcpl LampTables.bcpl</code></p>
+    <p><code class="type">Bldr Lamp LampTables Menu MenuBox MenuBoxUtils</code></p>
+    <p class="see">Each one takes about half a minute. Wait for the <samp>&gt;</samp> before the next.</p>
+  </li>
+  <li>
+    <h3>Use your menu</h3>
+    <p><code class="type">Lamp</code></p>
+    <p>Click RED on <samp>Switch the lamp</samp>.</p>
+    <p class="see">The screen turns black, and white with another click. <samp>Quit</samp> goes back to the Executive.</p>
+  </li>
+</ol>
+<h3>More to try</h3>
+<ul>
+  <li>In MenuEdit, YELLOW takes the nearest box somewhere else, and BLUE changes its size.</li>
+  <li><code>Type Lamp.bcpl</code> shows the program: under <samp>switchon box into</samp> there is a line for each name.</li>
+</ul>
+<details data-include="mouse"></details>
+<details data-include="executive"></details>
+<details data-include="history-menuedit"></details>

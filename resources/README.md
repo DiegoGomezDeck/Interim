@@ -63,7 +63,7 @@ Every source is pinned, by commit or by digest, so every run produces the same f
    - `tools/chm-program-packs`: Diablo 31 packs made by adding programs to a copy of an OS disk, one per row: name, sha256, disk
      and the files to add, named as in `tools/chm-boot-file-packs`. A file inside a CHM dump is `dump.dm!version:file`, and
      `tools/extract-from-dump` takes it out. `fred.dsk` has FRED, PrePress and Bravo, with our `tools/fred-pack/user.txt`, which gives
-     Bravo the letter that the run `fred` makes. `griffin.dsk` and `jam.dsk` have Griffin and JaM, whose files are in the museum's
+     Bravo the letter that the run `fred` makes. `dds.dsk` has DDS and Bravo, with the memos and recipes of our `tools/dds-pack`, `crumple.dsk` has Crumple and Bravo, with the letter of `tools/crumple-pack`, and `menuedit.dsk` has MenuEdit on a disk with BCPL, with the program of `tools/menuedit-pack`. `griffin.dsk` and `jam.dsk` have Griffin and JaM, whose files are in the museum's
      [second archive](https://xeroxparcarchive.computerhistory.org/): `parc-archive/name` is a file of `tools/parc-archive-files`, which
      has one per row: URL, name and sha256. `poppy.dsk` has Poppy and its net of documents: `local-links/` before a file takes
      `[ivy]<poppy>`, the server and directory that its links name, out of it, so that they open the copies on the pack.

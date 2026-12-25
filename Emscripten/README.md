@@ -304,6 +304,8 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `icarus.json`, `sil.json` | Alto II XM | 1K | `disks/diablo/repaired/stancsl.dsk`, the pack of `stancsl.json` | any name and password, then `icarus2` and `Sil` |
 | `crttest.json`, `dmt.json`, `madtest.json` | Alto II XM | 1K | `contralto2/Disks/diag.dsk`, the pack of `diag.json` | `CRTTEST`, `BootFrom DMT.BOOT` and `MADTEST` |
 | `bravo.json`, `draw.json` | Alto II XM | 1K | `contralto2/Disks/nonprog.dsk`, the pack of `nonprog.json` | `Bravo/e`, Bravo with its own manual, and `DRAW` |
+| `crumple.json` | Alto II XM | 1K | `disks/diablo/good/crumple.dsk`, built by `fetch-resources.sh` | `Crumple Secret.txt`, `Crumple/c Secret.txt`, `Type Secret.txt-CY`, `Delete Secret.txt` and `Crumple Secret.txt-CY` |
+| `dds.json` | Alto II XM | 1K | `disks/diablo/good/dds.dsk`, built by `fetch-resources.sh` | `Dds`, and `*.memo` after a click on Selspec |
 | `fred.json` | Alto II XM | 1K | `disks/diablo/good/fred.dsk`, built by `fetch-resources.sh` | `Fred`, four commands of PrePress, and `Bravo/i` |
 | `griffin.json` | Alto II XM | 3K | `disks/diablo/good/griffin.dsk`, built by `fetch-resources.sh` | `Griffin` |
 | `gypsy.json` | Alto I | 1K | `disks/diablo/good/gypsy.dsk`, built by `fetch-resources.sh`; `"utilityPort": "hytype"`: the HyType printer | the date `12/18 1200` and `gypsy`; Printer and Start print |
@@ -313,6 +315,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `cholla.json` | Alto II XM | 3K | `disks/diablo/good/cholla.dsk`, built by `fetch-resources.sh` | `Login`, `Alan`, `alto` and `RunMesa Cholla.image`; on 1K it misses clicks |
 | `ugh.json` | Alto II XM | 1K | `disks/diablo/good/ugh.dsk`, built by `fetch-resources.sh` | `UGH`, then its commands: letters typed or chords of the keyset |
 | `viewdata.json` | Alto II XM | 1K | `disks/diablo/good/viewdata.dsk`, built by `fetch-resources.sh` | `ViewData`, then RETURN four times |
+| `menuedit.json` | Alto II XM | 1K | `disks/diablo/good/menuedit.dsk`, built by `fetch-resources.sh` | `MenuEdit`, two `Bcpl`, `Bldr` and `Lamp` |
 | `animation.json` | Alto I | 1K | `contralto2/Disks/animation.dsk` | the date `12/18 1200`, `@a`, then `resume asmall.sv` for Smalltalk-72 |
 | `music.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@hh`, `resume hh.sv2`, then `hh p` and LF (Down arrow) in Smalltalk-72 |
 | `st80-maststlk.json` | Alto II XM | 3K | `disks/diablo/good/maststlk.dsk` | `altost80 altost80feb8.im` |

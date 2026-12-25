@@ -86,6 +86,7 @@ of what it shows, folded, with links to its sources: Wikipedia, those who made i
   peppers. They come over the cable and appear in dots; the mouse marks what to see closer.
 - `markup` paints, with what was almost certainly the first pop-up menu.
 - `sil` draws circuits and `icarus` chips, and their help makes an adder and a transistor step by step.
+- `menuedit` draws the menu of a program with the mouse, in 1978: its help compiles it with a small program of ours in BCPL and uses it.
 - The Alto of BYTE's article of September 1981: the run `stancsl` is a disk of Stanford's Computer Science Department of that year, with
   Neptune, Draw and Icarus. Its Executive asks for a name and a password, and any will do.
 
@@ -93,6 +94,10 @@ of what it shows, folded, with links to its sources: Wikipedia, those who made i
 
 - Files with the mouse: Neptune, in the runs `neptune`, `nonprog`, `gsl`, `bcpl`, `stancsl`, `mesa5`, `mesa6` and `alto-boots`, copies and deletes the files you
   mark; the help of each one says how.
+- DDS, in the run `dds`, sorts the files of a disk, chooses them by a part of their name, shows what they say and draws what fills the disk. Its help goes step by
+  step with memos of ours, and `./fetch-resources.sh` builds its pack.
+- Crumple, in the run `crumple`, makes a file smaller and locks it with a key, in 1977. Its help locks a letter of ours, tries a wrong key and opens it with the
+  right one.
 - Printing: the run `spruce-print` prints two sheets on the Dover, to keep as PDF, or as PNG on the web.
 - The keyboard: the run `keytest` starts KeyTest, which draws the Alto's keyboard and blackens each key you hold; its help
   has the drawing with the key of today for each one of the Alto.

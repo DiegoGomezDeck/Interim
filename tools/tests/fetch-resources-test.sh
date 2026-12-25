@@ -296,6 +296,8 @@ installFakeCopydisks() {
       done
    done < "${SANDBOX}/tools/chm-boot-file-packs"
    while read -r name sha256 os_disk files; do
+      mkdir -p "$(dirname "${SANDBOX}/resources/.cache/alto_files/${os_disk}")"
+      echo "an Alto OS disk" > "${SANDBOX}/resources/.cache/alto_files/${os_disk}"
       for file in ${files}; do
          file="${file%%[:=]*}"
          mkdir -p "$(dirname "${RESTRICTED}/chm/${file}")"
