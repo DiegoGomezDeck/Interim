@@ -59,7 +59,7 @@
         {"label": "Password", "text": "alto"},
         {"label": "Start Laurel", "text": "Laurel"}
       ],
-      "screenshot": "screenshots/nonprog.png",
+      "screenshot": "screenshots/non-programmer-disk.png",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/nonprog.dsk",
       "drive1": null,
@@ -76,7 +76,7 @@
         {"label": "Password", "text": "alto"},
         {"label": "Start Laurel", "text": "Laurel"}
       ],
-      "screenshot": "screenshots/nonprog.png",
+      "screenshot": "screenshots/non-programmer-disk.png",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/nonprog.dsk",
       "drive1": null,

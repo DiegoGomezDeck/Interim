@@ -17,7 +17,7 @@
         {"label": "Quit", "text": "Quit"},
         {"label": "Type DIAG.CM", "text": "Type DIAG.CM"}
       ],
-      "screenshot": "screenshots/diag.png",
+      "screenshot": "screenshots/diagnostics.png",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/diag.dsk",
       "drive1": null,
@@ -31,7 +31,7 @@
       "commands": [
         {"label": "Ftp", "text": "Ftp"}
       ],
-      "screenshot": "screenshots/diag.png",
+      "screenshot": "screenshots/diagnostics.png",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/diag.dsk",
       "drive1": null,

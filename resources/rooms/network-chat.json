@@ -14,7 +14,7 @@
       "commands": [
         {"label": "Call 102", "text": "Chat/E/N 102'#"}
       ],
-      "screenshot": "screenshots/nonprog.png",
+      "screenshot": "screenshots/non-programmer-disk.png",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/nonprog.dsk",
       "drive1": null,
@@ -28,7 +28,7 @@
       "commands": [
         {"label": "Wait for the call", "text": "Chat/S/E"}
       ],
-      "screenshot": "screenshots/nonprog.png",
+      "screenshot": "screenshots/non-programmer-disk.png",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/nonprog.dsk",
       "drive1": null,

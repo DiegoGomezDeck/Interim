@@ -14,7 +14,7 @@
       "commands": [
         {"label": "Take 102", "text": "[102#]"}
       ],
-      "screenshot": "screenshots/nonprog.png",
+      "screenshot": "screenshots/non-programmer-disk.png",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/nonprog.dsk",
       "drive1": null,
@@ -25,7 +25,7 @@
       "name": "Non-programmers' disk (nonprog)",
       "description": "Non-programmer disk",
       "help": "102 lets 101 debug it. First type some words, without Return, which will still be there at the end. Hold Ctrl and the left Shift, and press SWAT, the F3 key, to stop this Alto in Swat, and then press Esc, Esc and Ctrl+Y: it says `This Swat is being remotely controlled`, and there is nothing else to type here. When 101 lets it go on, 102 is back at its Executive, with your words. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
-      "screenshot": "screenshots/nonprog.png",
+      "screenshot": "screenshots/non-programmer-disk.png",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/nonprog.dsk",
       "drive1": null,

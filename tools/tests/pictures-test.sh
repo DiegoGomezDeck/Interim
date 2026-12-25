@@ -25,6 +25,10 @@ uncredited() {
 
 assertEquals "" "$(comm -13 <(namedPictures screenshot) <(picturesIn screenshots png))" \
    "resources/screenshots/ has only screenshots that a run or a room names"
+assertEquals "" "$(namedPictures screenshot | grep -v -E -e '^screenshots/[a-z0-9]+(-[a-z0-9]+)*\.png$' || true)" \
+   "each run and each room names a screenshot with words in lowercase joined by dashes"
+assertEquals "" "$(grep -ohE '"screenshot" *: *"[^"]+"' "${RESOURCES}"/runs/*.json | sort | uniq -d)" \
+   "each run names a screenshot of its own"
 assertEquals "$(namedPictures backgroundImage | grep -e '^backgrounds/')" "$(picturesIn backgrounds jpg)" \
    "resources/backgrounds/ has each background image the runs and the rooms name in backgrounds/, and no other"
 assertEquals "" "$(uncredited)" \

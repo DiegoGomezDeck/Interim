@@ -208,7 +208,7 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
 `LobbySelection`, through the wasm's `LauncherRuns` and `LobbySelection`:
 
 ```
-{"name": "Smalltalk-80 (maststlk)", "description": "Smalltalk-80 (needs the 3K control RAM)", "help": "At the Executive type: `altost80 altost80feb8.im` · Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE.", "screenshot": "screenshots/st80-maststlk.png", "controlRAM": "3K", "drive0": "disks/diablo/good/maststlk.dsk", "drive1": null}
+{"name": "Smalltalk-80 (maststlk)", "description": "Smalltalk-80 (needs the 3K control RAM)", "help": "At the Executive type: `altost80 altost80feb8.im` · Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE.", "screenshot": "screenshots/smalltalk-80-maststlk.png", "controlRAM": "3K", "drive0": "disks/diablo/good/maststlk.dsk", "drive1": null}
 ```
 
 - `name`: shown in the header of `room.html` and as the title of its card in the lobby.
@@ -221,7 +221,8 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
   asks only for the screenshots listed in the page's `screenshots.json`, which the build writes from
   `resources/screenshots/` (`tools/list-screenshots.sh`, every PNG there, a room's as a run's) as it copies them into the page, so a
   run with no saved screenshot causes no 404. They are in git, but Interim's license does not cover them (`resources/screenshots/README.md`).
-  Each committed run names `screenshots/<run>.png`.
+  Its name says what the picture shows, in lowercase words joined by dashes, not the name of the run file: `st80-maststlk.json` names
+  `screenshots/smalltalk-80-maststlk.png`. Each run has its own.
 - `system`: `"Alto II XM"`, the default when absent, or `"Alto I"`, which the Smalltalk-72 Music System needs.
   Explicit, never guessed from the pack. Shown next to the name and in the lobby.
 - `controlRAM`: `"1K"`, the Alto II's standard control RAM and the default when absent, or `"3K"`, the 3K RAM option

@@ -14,7 +14,7 @@
       "commands": [
         {"label": "Send the memo", "text": "Empress 102'#/H SysGrp.memo"}
       ],
-      "screenshot": "screenshots/diag.png",
+      "screenshot": "screenshots/diagnostics.png",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/diag.dsk",
       "drive1": null,

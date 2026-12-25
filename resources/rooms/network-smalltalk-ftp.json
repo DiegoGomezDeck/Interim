@@ -17,7 +17,7 @@
         {"label": "Come back to Smalltalk", "text": "closeThen: 'Resume xmsmall.boot'."},
         {"label": "Show the picture", "text": "BitRect new filin: 'elf'; show."}
       ],
-      "screenshot": "screenshots/xmst76.png",
+      "screenshot": "screenshots/smalltalk-76-bcpl-diablo-44.png",
       "controlRAM": "1K",
       "drive0": "disks/diablo/good/xmst76.dsk44",
       "drive1": null,
@@ -31,7 +31,7 @@
       "commands": [
         {"label": "Start the server", "text": "Ftp"}
       ],
-      "screenshot": "screenshots/st76.png",
+      "screenshot": "screenshots/smalltalk-76-release.png",
       "controlRAM": "1K",
       "drive0": "disks/diablo/good/st76.dsk",
       "drive1": null,

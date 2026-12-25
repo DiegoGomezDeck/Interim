@@ -44,7 +44,7 @@
         {"label": "Start EtherWatch", "text": "EtherWatch"},
         {"label": "First word: 12", "text": "12"}
       ],
-      "screenshot": "screenshots/diag.png",
+      "screenshot": "screenshots/diagnostics.png",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/diag.dsk",
       "drive1": null,

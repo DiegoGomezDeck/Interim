@@ -1,5 +1,7 @@
 #include "RunFileChecks.hpp"
 
+#include "Glob.hpp"
+
 #include <algorithm>
 
 
@@ -330,8 +332,8 @@ void RunFileChecks::testCommittedFilesNameTheirScreenshots(Report& report) const
   const std::vector<CommittedFiles::File> runs    = _runs.all();
   JSON                                  unnamed = JSON::array({});
   for (const CommittedFiles::File& run : runs) {
-    const std::string screenshot = "screenshots/" + run.file.substr(0, run.file.size() - 5) + ".png";
-    if (run.json["screenshot"] != JSON(screenshot)) {
+    const bool isNamed = run.json.has("screenshot") && Glob("screenshots/*.png").matches(run.json["screenshot"].asString());
+    if (!isNamed) {
       JSON shown = JSON::object({ { "file", run.file } });
       if (run.json.has("screenshot")) {
         shown.set("screenshot", run.json["screenshot"]);
@@ -339,5 +341,5 @@ void RunFileChecks::testCommittedFilesNameTheirScreenshots(Report& report) const
       unnamed.add(shown);
     }
   }
-  report.check("runs: each committed run names its screenshot, screenshots/<run>.png, the name Screenshot gives it", runs.size() == COMMITTED_RUN_COUNT && unnamed.items().empty(), unnamed.stringify());
+  report.check("runs: each committed run names its screenshot, a PNG of screenshots/", runs.size() == COMMITTED_RUN_COUNT && unnamed.items().empty(), unnamed.stringify());
 }
