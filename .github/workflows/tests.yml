@@ -1,0 +1,47 @@
+name: Tests
+
+on: pull_request
+
+permissions: { contents: read }
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  cpp:
+    name: C++ unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install libc++, zlib and poppler
+        run: sudo apt-get update && sudo apt-get install -y libc++-dev libc++abi-dev zlib1g-dev poppler-utils
+      - name: Build and run
+        run: ./test.sh release
+
+  tools:
+    name: Script tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install libc++, zlib and poppler
+        run: sudo apt-get update && sudo apt-get install -y libc++-dev libc++abi-dev zlib1g-dev poppler-utils
+      - name: Run
+        run: source tools/tasks.sh && runToolsTests
+
+  web:
+    name: Web build and browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CONTAINER_RUNTIME: docker
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and run
+        run: ./test-wasm.sh release
