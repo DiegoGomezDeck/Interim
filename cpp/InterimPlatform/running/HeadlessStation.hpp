@@ -6,6 +6,7 @@
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
 #include "running/SteadyRunClock.hpp"
+#include "screen/ALFont.hpp"
 #include "session/InterimSession.hpp"
 #include "snapshots/MachineSnapshot.hpp"
 
@@ -24,6 +25,8 @@ private:
 
   std::vector<unsigned char> packBytes() const;
 
+  ALFont sysFont() const;
+
 public:
   HeadlessStation(const Run& run, const std::string& restricted, std::ostream& out);
 
@@ -40,6 +43,8 @@ public:
   void savePack(const std::string& path) const;
 
   void savePicture(const std::string& path);
+
+  bool shows(const std::string& text);
 
   MachineSnapshot snapshot() const;
 

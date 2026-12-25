@@ -101,9 +101,13 @@ None are in git (see [resources/README.md](../resources/README.md)).
 - `build/InterimTools/room-operator restricted/ room.json script [snapshot]`, built by `make -C cpp/InterimTools`,
   runs a room with no screen, as fast as the computer can, while a script works at it, a step on each line:
   `run 60000000` cycles, `type 0 Trek/B\r` at the first Alto, `save 0 file`, its Trident pack, `picture 0 file.png`, its
-  screen, or `snapshot file`, the whole room as it is at that moment, its packs included. Given that file as `snapshot`, the room it carries goes
+  screen, `await 0 900000000 Alto Executive/`, which runs until its screen shows that text and fails if it has not in those cycles,
+  or `snapshot file`, the whole room as it is at that moment, its packs included. Given that file as `snapshot`, the room it carries goes
   on from there, whatever `room.json` says today. The files are in the restricted resources: packs and snapshots hold Xerox software. Give a
   snapshot made again a new name: a web server may let browsers keep the old file.
+  A wait looks at the screen each second of Alto time and reads it with the `SysFont.Al` of the pack in drive 0. After typing a
+  command, `run` some 30 million cycles before you wait for the Executive to come back, as its line is still on the screen.
+  The progress is of the longest the script can last, so a script that waits may end before 100%.
 - `tools/fetch-preservation.sh`: see [Disk images, ROMs and documents](#disk-images-roms-and-documents).
 - `tools/list-runs.sh runs/` prints the run or room files of a folder as a JSON list, the web lobby's
   `runs/index.json` and `rooms/index.json`.

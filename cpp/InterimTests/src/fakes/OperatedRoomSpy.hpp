@@ -10,9 +10,18 @@
 class OperatedRoomSpy : public OperatedRoom {
 private:
   std::vector<std::string> _steps;
+  long long                _ran = 0;
+  std::string              _shown;
+  long long                _shownAfter = 0;
 
 public:
+  void showAfter(long long cycles, const std::string& text) {
+    _shown      = text;
+    _shownAfter = cycles;
+  }
+
   void runFor(long long cycles) override {
+    _ran += cycles;
     _steps.push_back("ran " + std::to_string(cycles));
   }
 
@@ -30,6 +39,14 @@ public:
 
   void savePicture(int station, const std::string& path) override {
     _steps.push_back("picture " + path + " of " + std::to_string(station));
+  }
+
+  bool shows(int, const std::string& text) override {
+    return text == _shown && _ran >= _shownAfter;
+  }
+
+  long long ran() const {
+    return _ran;
   }
 
   const std::vector<std::string>& steps() const {

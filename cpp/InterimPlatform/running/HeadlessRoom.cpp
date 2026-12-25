@@ -92,3 +92,7 @@ RoomSnapshot HeadlessRoom::snapshot() {
 void HeadlessRoom::savePicture(int station, const std::string& path) {
   this->station(station).savePicture(path);
 }
+
+bool HeadlessRoom::shows(int station, const std::string& text) {
+  return this->station(station).shows(text);
+}

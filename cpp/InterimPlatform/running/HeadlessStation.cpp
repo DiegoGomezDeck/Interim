@@ -1,6 +1,8 @@
 #include "HeadlessStation.hpp"
 
+#include "files/PackFileWords.hpp"
 #include "images/FrameBufferPNGFile.hpp"
+#include "screen/ScreenText.hpp"
 #include "session/SystemName.hpp"
 
 #include <filesystem>
@@ -10,6 +12,7 @@
 
 
 static const std::string ROM_FOLDER    = "/contralto2/ROM";
+static const std::string SYS_FONT      = "SysFont.Al";
 static const int         TRIDENT_DRIVE = 0;
 
 HeadlessStation::HeadlessStation(const Run& run, const std::string& restricted, std::ostream& out) :
@@ -56,6 +59,20 @@ std::vector<unsigned char> HeadlessStation::packBytes() const {
 
 void HeadlessStation::savePicture(const std::string& path) {
   FrameBufferPNGFile::write((std::filesystem::path(_restricted) / path).string(), session()->machine()->frameBuffer());
+}
+
+bool HeadlessStation::shows(const std::string& text) {
+  const ALFont font = sysFont();
+  return ScreenText(session()->machine()->frameBuffer(), font).shows(text);
+}
+
+ALFont HeadlessStation::sysFont() const {
+  const DiskPackFile* const         pack  = _session.pack(DiskUnit::DP0);
+  const std::vector<unsigned short> words = pack == nullptr ? std::vector<unsigned short>() : PackFileWords::of(*pack, SYS_FONT);
+  if (words.empty()) {
+    throw std::runtime_error("no " + SYS_FONT + " in the pack of drive 0, to read the screen with");
+  }
+  return ALFont(words);
 }
 
 MachineSnapshot HeadlessStation::snapshot() const {

@@ -19,6 +19,8 @@ public:
 
   virtual void savePicture(int station, const std::string& path) = 0;
 
+  virtual bool shows(int station, const std::string& text) = 0;
+
 };
 
 

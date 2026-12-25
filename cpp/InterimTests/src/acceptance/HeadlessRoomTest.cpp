@@ -17,6 +17,7 @@
 #include <fstream>
 #include <iterator>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 
 
@@ -122,6 +123,21 @@ TEST_CASE("A HeadlessRoom saves the picture of the screen of an Alto in a file a
   CHECK(start.substr(1, 3) == "PNG");
   CHECK(textOf(folder.file("executive.png")).size() == start.size());
   CHECK(textOf(folder.file("executive.png")) != start);
+}
+
+TEST_CASE("A HeadlessRoom tells whether the screen of an Alto shows a text, in the letters of the SysFont.Al of its own pack: the Executive's line does, once diag.dsk has booted" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("diag.dsk"))) {
+  std::ostringstream out;
+  HeadlessRoom       room(roomOf(DIAG), InterimResources::folder() + "/restricted", out);
+  CHECK_FALSE(room.shows(0, "Alto Executive/"));
+  OperatorScript("await 0 100000000 Alto Executive/\n").performOn(&room);
+  CHECK(room.shows(0, "Alto Executive/"));
+  CHECK_FALSE(room.shows(0, "Smalltalk"));
+}
+
+TEST_CASE("A HeadlessRoom cannot tell the text on the screen of an Alto whose pack has no SysFont.Al, as animation.dsk, and says so" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("animation.dsk"))) {
+  std::ostringstream out;
+  HeadlessRoom       room(roomOf("{\"label\": \"Alone\", \"controlRAM\": \"1K\", \"drive0\": \"contralto2/Disks/animation.dsk\"}"), InterimResources::folder() + "/restricted", out);
+  CHECK_THROWS_WITH_AS(room.shows(0, "Alto"), "no SysFont.Al in the pack of drive 0, to read the screen with", std::runtime_error);
 }
 
 TEST_SUITE_END();

@@ -45,3 +45,12 @@ TEST_CASE("ProgressRoom types at its room and saves its packs, its snapshot and 
   CHECK(room.steps() == std::vector<std::string>({"typed IFS\r at 1", "saved ivy.dsk300 of 0", "snapshot in mail.snapshot", "picture ivy.png of 1"}));
   CHECK(out.str() == "");
 }
+
+TEST_CASE("ProgressRoom tells whether a station of its room shows a text") {
+  OperatedRoomSpy    room;
+  std::ostringstream out;
+  ProgressRoom       progress(&room, 40, out);
+  room.showAfter(0, "IFS");
+  CHECK(progress.shows(0, "IFS"));
+  CHECK_FALSE(progress.shows(0, "Trek"));
+}

@@ -49,3 +49,7 @@ void ProgressRoom::saveSnapshot(const std::string& path) {
 void ProgressRoom::savePicture(int station, const std::string& path) {
   _room->savePicture(station, path);
 }
+
+bool ProgressRoom::shows(int station, const std::string& text) {
+  return _room->shows(station, text);
+}

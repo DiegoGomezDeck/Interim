@@ -39,6 +39,8 @@ public:
 
   void savePicture(int station, const std::string& path) override;
 
+  bool shows(int station, const std::string& text) override;
+
 };
 
 
