@@ -39,6 +39,8 @@ public:
 
   void savePack(const std::string& path) const;
 
+  void savePicture(const std::string& path);
+
   MachineSnapshot snapshot() const;
 
 };

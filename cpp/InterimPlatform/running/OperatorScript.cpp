@@ -1,5 +1,6 @@
 #include "OperatorScript.hpp"
 
+#include "PictureStep.hpp"
 #include "RunStep.hpp"
 #include "SaveStep.hpp"
 #include "SnapshotStep.hpp"
@@ -14,6 +15,7 @@ static const std::regex RUN("run ([0-9]+)");
 static const std::regex TYPE("type ([0-9]+) (.+)");
 static const std::regex SAVE("save ([0-9]+) (.+)");
 static const std::regex SNAPSHOT("snapshot (.+)");
+static const std::regex PICTURE("picture ([0-9]+) (.+)");
 static const std::regex RETURN(R"(\\r)");
 
 OperatorScript::OperatorScript(const std::string& text) :
@@ -25,7 +27,7 @@ OperatorScript::OperatorScript(const std::string& text) :
     if (!line.empty()) {
       std::unique_ptr<OperatorStep> step = stepOf(line);
       if (step == nullptr) {
-        throw std::invalid_argument("line " + std::to_string(number) + " of the operator script, \"" + line + "\", is no run, type, save or snapshot");
+        throw std::invalid_argument("line " + std::to_string(number) + " of the operator script, \"" + line + "\", is no run, type, save, snapshot or picture");
       }
       _steps.push_back(std::move(step));
     }
@@ -45,6 +47,9 @@ std::unique_ptr<OperatorStep> OperatorScript::stepOf(const std::string& line) {
   }
   if (std::regex_match(line, part, SNAPSHOT)) {
     return std::make_unique<SnapshotStep>(part[1]);
+  }
+  if (std::regex_match(line, part, PICTURE)) {
+    return std::make_unique<PictureStep>(std::stoi(part[1]), part[2]);
   }
   return nullptr;
 }

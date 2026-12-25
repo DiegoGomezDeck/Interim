@@ -80,5 +80,9 @@ assertEquals "1" "$(roomOperatorLinkCommand | grep -c -e 'running/RoomOperator.o
    "room-operator links the platform's command"
 assertEquals "1" "$(roomOperatorLinkCommand | grep -c -e 'snapshots/NamedBlocks.o' || true)" \
    "room-operator links the snapshots it saves and opens"
+assertEquals "1" "$(roomOperatorLinkCommand | grep -c -e 'images/FrameBufferPNGFile.o' || true)" \
+   "room-operator links the pictures it saves"
+assertEquals "1" "$(roomOperatorLinkCommand | grep -c -e 'hashing/CRC32.o' || true)" \
+   "room-operator links the checksums of its pictures"
 
 [ "${FAILURES}" -eq 0 ]

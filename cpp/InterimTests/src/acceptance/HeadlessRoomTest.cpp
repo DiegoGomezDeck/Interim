@@ -6,6 +6,7 @@
 #include "files/PackFileWords.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/TridentPackFile.hpp"
+#include "platform/TemporaryFolder.hpp"
 #include "running/HeadlessRoom.hpp"
 #include "running/OperatorScript.hpp"
 #include "snapshots/RoomFile.hpp"
@@ -13,6 +14,8 @@
 #include "snapshots/RoomSnapshot.hpp"
 
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <sstream>
 #include <string>
 
@@ -34,6 +37,11 @@ TEST_CASE("A HeadlessRoom runs the Altos of a room with no screen as an operator
 }
 
 static const std::string DIAG = "{\"label\": \"Alone\", \"controlRAM\": \"1K\", \"drive0\": \"contralto2/Disks/diag.dsk\"}";
+
+static std::string textOf(const std::string& path) {
+  std::ifstream file(path, std::ios::binary);
+  return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+}
 
 static RoomFile roomOf(const std::string& machines) {
   return RoomFile("diag.json", "{\"machines\": [" + machines + "]}");
@@ -103,6 +111,17 @@ TEST_CASE("A HeadlessRoom keeps apart the Altos off the room's cable, which may 
   const RoomSnapshot both  = two.snapshot();
   CHECK((both.machinesFor(roomOfTwo.room())[0].bytes() == alone.machinesFor(roomOfOne.room())[0].bytes()));
   CHECK((both.machinesFor(roomOfTwo.room())[1].bytes() == alone.machinesFor(roomOfOne.room())[0].bytes()));
+}
+
+TEST_CASE("A HeadlessRoom saves the picture of the screen of an Alto in a file as an operator script says: the Executive of diag.dsk is not the black screen it starts with" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("diag.dsk"))) {
+  const TemporaryFolder folder;
+  std::ostringstream    out;
+  HeadlessRoom          room(roomOf(DIAG), InterimResources::folder() + "/restricted", out);
+  OperatorScript("picture 0 " + folder.file("start.png") + "\nrun 60000000\npicture 0 " + folder.file("executive.png") + "\n").performOn(&room);
+  const std::string start = textOf(folder.file("start.png"));
+  CHECK(start.substr(1, 3) == "PNG");
+  CHECK(textOf(folder.file("executive.png")).size() == start.size());
+  CHECK(textOf(folder.file("executive.png")) != start);
 }
 
 TEST_SUITE_END();

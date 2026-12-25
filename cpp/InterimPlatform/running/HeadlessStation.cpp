@@ -1,5 +1,6 @@
 #include "HeadlessStation.hpp"
 
+#include "images/FrameBufferPNGFile.hpp"
 #include "session/SystemName.hpp"
 
 #include <filesystem>
@@ -51,6 +52,10 @@ std::vector<unsigned char> HeadlessStation::packBytes() const {
     return _session.pack(DiskUnit::DP0)->bytes();
   }
   return _session.tridentPack(TRIDENT_DRIVE)->bytes();
+}
+
+void HeadlessStation::savePicture(const std::string& path) {
+  FrameBufferPNGFile::write((std::filesystem::path(_restricted) / path).string(), session()->machine()->frameBuffer());
 }
 
 MachineSnapshot HeadlessStation::snapshot() const {

@@ -100,9 +100,9 @@ None are in git (see [resources/README.md](../resources/README.md)).
   pack again from nothing, delete it first.
 - `build/InterimTools/room-operator restricted/ room.json script [snapshot]`, built by `make -C cpp/InterimTools`,
   runs a room with no screen, as fast as the computer can, while a script works at it, a step on each line:
-  `run 60000000` cycles, `type 0 Trek/B\r` at the first Alto, `save 0 file`, its Trident pack, or `snapshot file`, the
-  whole room as it is at that moment, its packs included. Given that file as `snapshot`, the room it carries goes
-  on from there, whatever `room.json` says today. Both files are in the restricted resources: like the packs, they hold Xerox software. Give a
+  `run 60000000` cycles, `type 0 Trek/B\r` at the first Alto, `save 0 file`, its Trident pack, `picture 0 file.png`, its
+  screen, or `snapshot file`, the whole room as it is at that moment, its packs included. Given that file as `snapshot`, the room it carries goes
+  on from there, whatever `room.json` says today. The files are in the restricted resources: packs and snapshots hold Xerox software. Give a
   snapshot made again a new name: a web server may let browsers keep the old file.
 - `tools/fetch-preservation.sh`: see [Disk images, ROMs and documents](#disk-images-roms-and-documents).
 - `tools/list-runs.sh runs/` prints the run or room files of a folder as a JSON list, the web lobby's

@@ -45,3 +45,7 @@ void ProgressRoom::savePack(int station, const std::string& path) {
 void ProgressRoom::saveSnapshot(const std::string& path) {
   _room->saveSnapshot(path);
 }
+
+void ProgressRoom::savePicture(int station, const std::string& path) {
+  _room->savePicture(station, path);
+}

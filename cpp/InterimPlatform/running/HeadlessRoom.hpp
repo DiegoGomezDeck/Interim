@@ -49,6 +49,8 @@ public:
 
   void saveSnapshot(const std::string& path) override;
 
+  void savePicture(int station, const std::string& path) override;
+
   RoomSnapshot snapshot();
 
 };

@@ -17,6 +17,8 @@ public:
 
   virtual void saveSnapshot(const std::string& path) = 0;
 
+  virtual void savePicture(int station, const std::string& path) = 0;
+
 };
 
 

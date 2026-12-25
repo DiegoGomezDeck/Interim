@@ -34,13 +34,14 @@ TEST_CASE("ProgressRoom ends at 100% when its cycles are no multiple of twenty")
   CHECK(out.str().find(" 95%\n100%\n") != std::string::npos);
 }
 
-TEST_CASE("ProgressRoom types at its room and saves its packs and its snapshot") {
+TEST_CASE("ProgressRoom types at its room and saves its packs, its snapshot and its pictures") {
   OperatedRoomSpy    room;
   std::ostringstream out;
   ProgressRoom       progress(&room, 40, out);
   progress.type(1, "IFS\r");
   progress.savePack(0, "ivy.dsk300");
   progress.saveSnapshot("mail.snapshot");
-  CHECK(room.steps() == std::vector<std::string>({"typed IFS\r at 1", "saved ivy.dsk300 of 0", "snapshot in mail.snapshot"}));
+  progress.savePicture(1, "ivy.png");
+  CHECK(room.steps() == std::vector<std::string>({"typed IFS\r at 1", "saved ivy.dsk300 of 0", "snapshot in mail.snapshot", "picture ivy.png of 1"}));
   CHECK(out.str() == "");
 }

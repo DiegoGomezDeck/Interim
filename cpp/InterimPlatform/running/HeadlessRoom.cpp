@@ -88,3 +88,7 @@ RoomSnapshot HeadlessRoom::snapshot() {
   }
   return RoomSnapshot(machines).withRoomFile(_file);
 }
+
+void HeadlessRoom::savePicture(int station, const std::string& path) {
+  this->station(station).savePicture(path);
+}

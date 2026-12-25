@@ -30,7 +30,7 @@ TEST_CASE("RoomOperator tells which file it cannot read, and fails") {
 TEST_CASE("RoomOperator refuses a script that is no operator script, with its words, before it builds any Alto") {
   const TemporaryFolder folder;
   const std::string     room = folder.write("misdirected.room", "{\"machines\": [{\"label\": \"One\", \"drive0\": null}]}");
-  CHECK(complaintAbout({folder.path(), room, folder.write("bad.operator", "jump\n")}) == "room-operator: line 1 of the operator script, \"jump\", is no run, type, save or snapshot\n");
+  CHECK(complaintAbout({folder.path(), room, folder.write("bad.operator", "jump\n")}) == "room-operator: line 1 of the operator script, \"jump\", is no run, type, save, snapshot or picture\n");
 }
 
 TEST_CASE("RoomOperator tells when the PROMs of an Alto of its room are not in the restricted resources") {
