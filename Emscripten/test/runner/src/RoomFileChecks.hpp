@@ -29,6 +29,8 @@ private:
 
   void testRoomPageFitsARunInAPhone(Report& report) const;
 
+  static bool keepsTheNameInView(const JSON& layout);
+
   static void openFromTheComputer(const Page& page, const std::string& file);
 
 public:

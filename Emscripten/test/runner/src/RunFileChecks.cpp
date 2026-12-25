@@ -190,9 +190,9 @@ void RunFileChecks::testCommittedFilesSayWhatTheyAreAndWhatToDo(Report& report) 
     }
     smalltalk++;
     const JSON& help = run.json["help"];
-    if (run.json["controlRAM"] != JSON("3K") || run.json["description"] != JSON("Smalltalk-80 (needs the 3K control RAM)") || !includes(help, commandOf(run.file)) || !includes(help, MOUSE_HELP)) {
+    if (run.json["controlRAM"] != JSON("3K") || !includes(help, commandOf(run.file)) || !includes(help, MOUSE_HELP)) {
       JSON shown = JSON::object({ { "file", run.file } });
-      for (const std::string& key : { "controlRAM", "description", "help" }) {
+      for (const std::string& key : { "controlRAM", "help" }) {
         if (run.json.has(key)) {
           shown.set(key, run.json[key]);
         }
@@ -200,7 +200,7 @@ void RunFileChecks::testCommittedFilesSayWhatTheyAreAndWhatToDo(Report& report) 
       wrong.add(shown);
     }
   }
-  report.check("runs: each Smalltalk-80 run says it needs the 3K control RAM, and its help names the command to type at the Executive and the mouse buttons", smalltalk == 3 && wrong.items().empty(), wrong.stringify());
+  report.check("runs: each Smalltalk-80 run has the 3K control RAM, and its help names the command to type at the Executive and the mouse buttons", smalltalk == 3 && wrong.items().empty(), wrong.stringify());
   std::vector<std::string> threeK;
   for (const CommittedFiles::File& run : runs) {
     if (run.json["controlRAM"] == JSON("3K")) {

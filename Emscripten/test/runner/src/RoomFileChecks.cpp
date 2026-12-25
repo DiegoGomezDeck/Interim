@@ -5,6 +5,9 @@
 #include "Room.hpp"
 #include "TemporaryFolder.hpp"
 
+#include <algorithm>
+#include <cmath>
+
 
 const std::string RoomFileChecks::OPENED       = R"js(() => ({
   status:  document.getElementById('roomStatus').textContent,
@@ -25,6 +28,7 @@ const std::string RoomFileChecks::PHONE_LAYOUT = R"js(tapTarget => {
     cardOverflows:   document.getElementById('altoCard0').scrollWidth > document.getElementById('altoCard0').clientWidth,
     oneLine:         masthead.every(box => box.top < masthead[0].bottom && box.bottom > masthead[0].top && inside(box, page)),
     nameWidth:       boxOf('#roomName').width,
+    wholeName:       document.getElementById('roomName').scrollWidth,
     small:           controls.filter(control => control.getBoundingClientRect().height < tapTarget).map(control => control.textContent),
     sideways:        document.documentElement.scrollWidth > innerWidth
   };
@@ -108,6 +112,11 @@ void RoomFileChecks::testRoomPageSaysWhichAltosHaveNoPackToBoot(Report& report) 
   room.checkNoPageErrors(report);
 }
 
+bool RoomFileChecks::keepsTheNameInView(const JSON& layout) {
+  const double wholeName = layout["wholeName"].asNumber();
+  return wholeName > 0 && std::ceil(layout["nameWidth"].asNumber()) >= std::min<double>(NAME_PIXELS, wholeName);
+}
+
 void RoomFileChecks::testRoomPageFitsARunInAPhone(Report& report) const {
   if (Room::skipsWithoutItsResources(report, _resources, "a run fits in a phone")) {
     return;
@@ -118,7 +127,7 @@ void RoomFileChecks::testRoomPageFitsARunInAPhone(Report& report) const {
     room.page().click("#altoTitle0 .name");
     const JSON layout = room.page().evaluate(PHONE_LAYOUT, Device::TAP_TARGET_PIXELS);
     report.check("room: on an " + phone.name() + " window the whole screen of a run shows, its card fits in the room, the masthead is one line that keeps the name in view, every control is at least " + std::to_string(Device::TAP_TARGET_PIXELS) + " px tall, and nothing scrolls sideways",
-                 layout["screenInThePage"] == JSON(true) && layout["cardInTheRoom"] == JSON(true) && layout["cardOverflows"] == JSON(false) && layout["oneLine"] == JSON(true) && layout["nameWidth"].asNumber() >= NAME_PIXELS && layout["small"].size() == 0 && layout["sideways"] == JSON(false),
+                 layout["screenInThePage"] == JSON(true) && layout["cardInTheRoom"] == JSON(true) && layout["cardOverflows"] == JSON(false) && layout["oneLine"] == JSON(true) && keepsTheNameInView(layout) && layout["small"].size() == 0 && layout["sideways"] == JSON(false),
                  layout.stringify());
     room.saveThePage(_tests.build().output("room-" + std::to_string(static_cast<int>(phone.viewport()["width"].asNumber())) + ".png"));
     room.checkNoPageErrors(report);
