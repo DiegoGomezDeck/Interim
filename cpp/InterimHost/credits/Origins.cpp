@@ -97,6 +97,7 @@ std::vector<Origin> Origins::packs() {
     assembledFrom("laurel-programs.dsk", PARC_ARCHIVE, "Laurel 6.1, BASIC and Kal, with a Laurel.Profile of Interim", PARC_ARCHIVE_SITE + "indigo/dms/laurel/6.1/user/.index.html"),
     assembledFrom("poppy.dsk", PARC_ARCHIVE, "Poppy, its font and its documents", PARC_ARCHIVE_SITE + "ivy/poppy/.index.html"),
     assembledFrom("cholla.dsk", PARC_ARCHIVE, "Cholla and an original recipe of its furnaces, with a lot of wafers and a form invented for Interim", PARC_ARCHIVE_SITE + "cherry/cholla/2.0/c/.index.html"),
+    assembledFrom("ugh.dsk", PARC_ARCHIVE, "UGH, and an outline of ours", PARC_ARCHIVE_SITE + "ivy/sweet/alto/.index.html"),
     good("gypsy.dsk", PARC_ARCHIVE, "Assembled by Interim: the files of Gypsy, on a copy of ContrAlto 2's music.dsk, whose OS is of 1975.", PARC_ARCHIVE_SITE + "ivy/fiala/bitblt/mott/.index.html")
   };
 }

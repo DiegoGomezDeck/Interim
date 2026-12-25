@@ -104,6 +104,7 @@ const std::map<std::string, std::vector<std::string>>         RunFileChecks::TYP
   { "kal.json", { "Laurel", "Kal", "1 5 1 100 12000 1 3 7", "1 7 3 10000 5000 1 9 5", "q" } },
   { "josh.json", { "Calculator", "hello" } },
   { "proofreader.json", { "Bravo/e", "ProofReader typo.txt", "Type QSpell.Tx" } },
+  { "ugh.json", { "UGH" } },
   { "gsl.json", { "CHAT", "DRAW", "Laurel", "MARKUP", "Neptune" } },
   { "bcpl.json", { "CHAT", "DRAW", "MARKUP", "Neptune", "SCAVENGER" } }
 };

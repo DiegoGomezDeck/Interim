@@ -66,6 +66,8 @@ of what it shows, folded, with links to its sources: Wikipedia, those who made i
 - Links: in `poppy`, a program of 1978, you click a term in bold to jump to where it is defined, in the same document or in another, Back returns, and you can add a
   link of your own. `./fetch-resources.sh` builds its pack from the files in the same archive. In the room `network-poppy` the same documents are on
   Ivy, a file server, as in 1978, and a link that Alan adds shows for Adele.
+- Outlines: in `ugh`, an editor in the style of Engelbart's NLS, you fold an outline, move a section with all it hides and unfold it, with one hand on the mouse and the
+  other on the keyset, or on the keyboard. `./fetch-resources.sh` builds its pack from the program, in the same archive, and an outline of ours.
 - Fonts: in the run `fred` you draw a letter with curves in FRED, PrePress turns it into dots and Bravo writes with it. Its help goes step by step, and
   `./fetch-resources.sh` builds its pack from the programs in the archive of the Computer History Museum.
 - Work without paper: `cholla` is what PARC used in the clean room where it made chips. You take a lot of wafers through a step: its bulletin board, its steps,
