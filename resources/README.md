@@ -67,6 +67,8 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      [second archive](https://xeroxparcarchive.computerhistory.org/): `parc-archive/name` is a file of `tools/parc-archive-files`, which
      has one per row: URL, name and sha256. `poppy.dsk` has Poppy and its net of documents: `local-links/` before a file takes
      `[ivy]<poppy>`, the server and directory that its links name, out of it, so that they open the copies on the pack.
+     `laurel-programs.dsk` has Laurel 6.1 with two of the programs that it runs, BASIC and Kal, and our `tools/laurel-pack/profile.txt`,
+     the `Laurel.Profile` that Laurel asks for before it starts.
      `poppy-net.dsk` has the same documents with their links as they were, and `Chat.run`: `./build-ivy-pack.sh` stores them on Ivy
      from it;
    - `tools/chm-14-sector-copydisks`: the files of 14-sector packs (D-machines emulating an Alto) copied to Diablo 44 packs;

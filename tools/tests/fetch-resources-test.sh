@@ -54,7 +54,7 @@ SCRIPT
 installSandboxedScript() {
    mkdir -p "${SANDBOX}/tools"
    cp "${ROOT}/tools/fetch-resources.sh" "${ROOT}/tools/download.sh" "${SANDBOX}/tools/"
-   cp -R "${ROOT}/tools/gateway-pack" "${ROOT}/tools/fred-pack" "${SANDBOX}/tools/"
+   cp -R "${ROOT}/tools/gateway-pack" "${ROOT}/tools/fred-pack" "${ROOT}/tools/laurel-pack" "${SANDBOX}/tools/"
    while read -r url name sha256; do
       echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
    done < "${ROOT}/tools/github-disks" > "${SANDBOX}/tools/github-disks"
