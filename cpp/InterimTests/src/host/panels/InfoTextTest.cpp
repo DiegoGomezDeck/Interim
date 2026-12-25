@@ -25,9 +25,17 @@ static Room twoStations() {
 TEST_CASE("InfoText of a room names it and describes it, with its commands in code, as the web's panel does, and leaves its Altos to their cards and how to use the app to the general help") {
   const Room                  room  = twoStations();
   const std::vector<InfoLine> lines = InfoText::of(room);
-  REQUIRE(lines.size() == 2);
+  REQUIRE(lines.size() >= 2);
   CHECK(lines[0] == InfoLine(InfoStyle::NAME, { MarkedRun("Two stations", false) }));
   CHECK(lines[1] == InfoLine(InfoStyle::DESCRIPTION, { MarkedRun("On a ", false), MarkedRun("cable", true) }));
+}
+
+TEST_CASE("InfoText of a room says under a heading, last, where its packs and the PROMs of its Altos come from: the name, the site and what was done to it") {
+  const std::vector<InfoLine> lines = InfoText::of(Room(PINBALL));
+  REQUIRE(lines.size() == 5);
+  CHECK(lines[2] == InfoLine(InfoStyle::HEADING, { MarkedRun("Where its packs and PROMs come from", false) }));
+  CHECK(lines[3] == InfoLine(InfoStyle::TEXT, { MarkedRun("games.dsk: ContrAlto 2. The disk image, as it is there.", false) }));
+  CHECK(lines[4].text().rfind("PROMs of the Alto II XM: ContrAlto 2. ", 0) == 0);
 }
 
 TEST_CASE("InfoText of an Alto shows its kind and control RAM, its description and its help, with their commands in code, and the pack in each drive, or none") {

@@ -1,26 +1,50 @@
 #import "CreditsViewController.h"
 
 #include "credits/Credits.hpp"
+#include "credits/Origins.hpp"
 
 #include <string>
 #include <vector>
 
-static NSString* const CELL  = @"Credit";
-static NSString* const TITLE = @"Credits";
+static NSString* const CELL    = @"Credit";
+static NSString* const TITLE   = @"Credits";
+static const NSInteger ORIGINS = 1;
+
+struct CreditRow {
+  std::string title;
+  std::string details;
+  std::string link;
+};
 
 static NSString* textOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
 }
 
+static std::vector<CreditRow> rowsOf(const std::vector<Credit>& credits) {
+  std::vector<CreditRow> rows;
+  for (const Credit& credit : credits) {
+    rows.push_back({ credit.name(), credit.contribution() + "\n" + credit.link(), credit.link() });
+  }
+  return rows;
+}
+
+static std::vector<CreditRow> rowsOf(const std::vector<Origin>& origins) {
+  std::vector<CreditRow> rows;
+  for (const Origin& origin : origins) {
+    rows.push_back({ origin.name(), origin.site() + "\n" + origin.account() + "\n" + origin.link(), origin.link() });
+  }
+  return rows;
+}
+
 @implementation CreditsViewController {
-  std::vector<Credit> _credits;
-  LinkOpener          _linkOpener;
+  std::vector<std::vector<CreditRow>> _sections;
+  LinkOpener                          _linkOpener;
 }
 
 - (instancetype)initWithLinkOpener:(LinkOpener)linkOpener {
   self = [super initWithStyle:UITableViewStyleInsetGrouped];
   if (self) {
-    _credits    = Credits::all();
+    _sections   = { rowsOf(Credits::all()), rowsOf(Origins::all()) };
     _linkOpener = [linkOpener copy];
     self.title  = TITLE;
   }
@@ -33,27 +57,35 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (NSString*)tableView:(UITableView*)tableView titleForHeaderInSection:(NSInteger)section {
-  return textOf(Credits::introduction());
+  return textOf(section == ORIGINS ? Origins::introduction() : Credits::introduction());
+}
+
+- (NSInteger)numberOfSectionsInTableView:(UITableView*)tableView {
+  return (NSInteger) _sections.size();
 }
 
 - (NSInteger)tableView:(UITableView*)tableView numberOfRowsInSection:(NSInteger)section {
-  return (NSInteger) _credits.size();
+  return (NSInteger) _sections[(size_t) section].size();
 }
 
 - (UITableViewCell*)tableView:(UITableView*)tableView cellForRowAtIndexPath:(NSIndexPath*)indexPath {
-  const Credit&               credit  = _credits[(size_t) indexPath.row];
+  const CreditRow&            row     = [self rowAt:indexPath];
   UITableViewCell*            cell    = [tableView dequeueReusableCellWithIdentifier:CELL forIndexPath:indexPath];
   UIListContentConfiguration* content = [UIListContentConfiguration subtitleCellConfiguration];
-  content.text                 = textOf(credit.name());
-  content.secondaryText        = textOf(credit.contribution() + "\n" + credit.link());
+  content.text                 = textOf(row.title);
+  content.secondaryText        = textOf(row.details);
   content.textProperties.color = UIColor.tintColor;
   cell.contentConfiguration    = content;
   return cell;
 }
 
+- (const CreditRow&)rowAt:(NSIndexPath*)indexPath {
+  return _sections[(size_t) indexPath.section][(size_t) indexPath.row];
+}
+
 - (void)tableView:(UITableView*)tableView didSelectRowAtIndexPath:(NSIndexPath*)indexPath {
   [tableView deselectRowAtIndexPath:indexPath animated:YES];
-  _linkOpener([NSURL URLWithString:textOf(_credits[(size_t) indexPath.row].link())]);
+  _linkOpener([NSURL URLWithString:textOf([self rowAt:indexPath].link)]);
 }
 
 @end

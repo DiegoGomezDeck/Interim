@@ -38,7 +38,7 @@ points, so on an iPhone SE the keys are about 17 points wide and 27 tall.
 
 The room the screen leaves shows the `backgroundImage` of the run or of the room, or its `backgroundColor` (see the web's README; `RunBackground`; over an image each panel has a black rim on its inner edge, `EdgePanelView`), and plain black when it does not say one, so that no dither blurs the edges of the Alto screen (the lobby keeps the
 Smalltalk desktop, `DesktopDither`, and shows the card of a run or a room on its `backgroundColor`, `RunBackground`). The right panel shows the room's or the run's name and description,
-with the commands between backticks in a monospaced font, and the `backgroundCredit` of its image (`InfoView`, `InfoText::of`). How the
+with the commands between backticks in a monospaced font, the `backgroundCredit` of its image and where its packs and PROMs come from (`InfoView`, `InfoText::of`). How the
 fingers, a mouse and a keyboard work the Alto is in Using Interim (Help). It scrolls when longer than its room. What belongs to one Alto is in its card.
 
 ## The card of an Alto
@@ -328,7 +328,7 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
   it switches it off and shows the lobby again when Lobby is confirmed, and saves the room in its `UserSnapshots` (`cpp/InterimPlatform`) under the name, and with the contents, a `SaveSnapshotViewController` asks for. Of a room or run with snapshots, its own or the user's (a run is a `RunRoom` of `cpp/InterimHost`) it pushes `StartChoiceViewController`, which shows the `OfferedSnapshots`
   (`cpp/InterimPlatform`) of the room, and starts `Interim_iOS` with the `RoomStart` (Strategy) chosen, `StartFromScratch` or `StartFromSnapshot`; the controller, the `PointerMouse` and the `RoomScreensView`
   share the `Interim_iOS` whose input, pointer and `RoomStage` they use (Counted Pointer), so it goes with the last of them. The lobby shows the rooms of a `RoomCatalogue`
-  (`cpp/InterimHost`) first, and Credits in its bar pushes `CreditsViewController`, the `Credits` of `cpp/InterimHost`: each
+  (`cpp/InterimHost`) first, and Credits in its bar pushes `CreditsViewController`, the `Credits` of `cpp/InterimHost` and under them its `Origins`, where each pack and PROM comes from: each
   opens its site in the browser. Above the rooms, A museum you can use opens `resources/help/about.html`, what the Alto was and what was made
   with it, on a `HelpPageViewController`. `Interim_iOS` takes the chosen room, or the chosen run as a `Room` of one
   (`cpp/InterimShared`), keeps its `RoomStage` and the room's `InfoView` for the right panel and, through the `RoomRunner_iOS` (Strategy) it chooses for the room, `HostTurns_iOS` at each

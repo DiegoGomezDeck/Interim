@@ -3,6 +3,7 @@
 
 #include "Room.hpp"
 #include "Run.hpp"
+#include "credits/Origin.hpp"
 #include "panels/InfoLine.hpp"
 #include "session/Speed.hpp"
 
@@ -17,6 +18,8 @@ private:
   static void addMarked(std::vector<InfoLine>* lines, InfoStyle style, const std::string& text);
 
   static void addCredit(std::vector<InfoLine>* lines, const std::string& credit);
+
+  static void addOrigins(std::vector<InfoLine>* lines, const std::vector<Origin>& origins);
 
   static std::string drive(int unit, const std::string& pack);
 

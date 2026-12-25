@@ -1,5 +1,6 @@
 #include "InfoText.hpp"
 
+#include "credits/Origins.hpp"
 #include "panels/MarkedText.hpp"
 #include "session/SpeedText.hpp"
 
@@ -11,6 +12,7 @@ std::vector<InfoLine> InfoText::of(const Room& room) {
   std::vector<InfoLine> lines = { plain(InfoStyle::NAME, room.name()) };
   addMarked(&lines, InfoStyle::DESCRIPTION, room.description());
   addCredit(&lines, room.background().credit());
+  addOrigins(&lines, Origins::of(room));
   return lines;
 }
 
@@ -54,6 +56,13 @@ void InfoText::addCredit(std::vector<InfoLine>* lines, const std::string& credit
   if (!credit.empty()) {
     lines->push_back(plain(InfoStyle::HEADING, "Background"));
     lines->push_back(plain(InfoStyle::TEXT, credit));
+  }
+}
+
+void InfoText::addOrigins(std::vector<InfoLine>* lines, const std::vector<Origin>& origins) {
+  lines->push_back(plain(InfoStyle::HEADING, "Where its packs and PROMs come from"));
+  for (const Origin& origin : origins) {
+    lines->push_back(plain(InfoStyle::TEXT, origin.name() + ": " + origin.site() + ". " + origin.account()));
   }
 }
 

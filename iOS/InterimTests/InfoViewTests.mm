@@ -57,7 +57,11 @@ static Run pinballRun() {
 }
 
 - (void)testShowsTheNameOfTheRunFirstAndThenItsDescription {
-  XCTAssertTrue([_view.textView.text isEqualToString:@"Pinball\nBounce the ball off the bumpers. Type Bravo and RETURN."], @"%@", _view.textView.text);
+  XCTAssertTrue([_view.textView.text hasPrefix:@"Pinball\nBounce the ball off the bumpers. Type Bravo and RETURN.\n"], @"%@", _view.textView.text);
+}
+
+- (void)testSaysWhereThePacksAndThePROMsOfTheRunComeFrom {
+  XCTAssertTrue([_view.textView.text containsString:@"\nWHERE ITS PACKS AND PROMS COME FROM\ngames.dsk: ContrAlto 2. The disk image, as it is there.\nPROMs of the Alto II XM: ContrAlto 2. "], @"%@", _view.textView.text);
 }
 
 - (void)testShowsNoStatusOnceItLeavesItOut {

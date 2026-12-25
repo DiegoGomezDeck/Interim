@@ -3,6 +3,7 @@
 #import <XCTest/XCTest.h>
 
 #include "credits/Credits.hpp"
+#include "credits/Origins.hpp"
 
 #include <string>
 #include <vector>
@@ -28,8 +29,8 @@ static NSString* textOf(const std::string& text) {
   [_controller loadViewIfNeeded];
 }
 
-- (UIListContentConfiguration*)contentOfRow:(NSInteger)row {
-  UITableViewCell* cell = [_controller tableView:_controller.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:row inSection:0]];
+- (UIListContentConfiguration*)contentOfRow:(NSInteger)row inSection:(NSInteger)section {
+  UITableViewCell* cell = [_controller tableView:_controller.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:row inSection:section]];
   return (UIListContentConfiguration*) cell.contentConfiguration;
 }
 
@@ -45,7 +46,7 @@ static NSString* textOf(const std::string& text) {
   const std::vector<Credit> credits = Credits::all();
   XCTAssertEqual([_controller tableView:_controller.tableView numberOfRowsInSection:0], (NSInteger) credits.size());
   for (size_t row = 0; row < credits.size(); row++) {
-    UIListContentConfiguration* content = [self contentOfRow:(NSInteger) row];
+    UIListContentConfiguration* content = [self contentOfRow:(NSInteger) row inSection:0];
     XCTAssertEqualObjects(content.text, textOf(credits[row].name()));
     XCTAssertEqualObjects(content.secondaryText, textOf(credits[row].contribution() + "\n" + credits[row].link()));
   }
@@ -54,6 +55,26 @@ static NSString* textOf(const std::string& text) {
 - (void)testOpensTheLinkOfTheCreditChosen {
   [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[NSIndexPath indexPathForRow:1 inSection:0]];
   XCTAssertEqualObjects(_opened, @[ [NSURL URLWithString:@"https://xeroxalto.computerhistory.org/"] ]);
+}
+
+- (void)testIntroducesUnderTheCreditsWhereEachPackAndPROMComesFrom {
+  XCTAssertEqual([_controller numberOfSectionsInTableView:_controller.tableView], 2);
+  XCTAssertEqualObjects([_controller tableView:_controller.tableView titleForHeaderInSection:1], textOf(Origins::introduction()));
+}
+
+- (void)testListsEachPackAndPROMWithItsSiteAndWhatWasDoneToIt {
+  const std::vector<Origin> origins = Origins::all();
+  XCTAssertEqual([_controller tableView:_controller.tableView numberOfRowsInSection:1], (NSInteger) origins.size());
+  for (size_t row = 0; row < origins.size(); row++) {
+    UIListContentConfiguration* content = [self contentOfRow:(NSInteger) row inSection:1];
+    XCTAssertEqualObjects(content.text, textOf(origins[row].name()));
+    XCTAssertEqualObjects(content.secondaryText, textOf(origins[row].site() + "\n" + origins[row].account() + "\n" + origins[row].link()));
+  }
+}
+
+- (void)testOpensWhereThePackChosenComesFrom {
+  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:1]];
+  XCTAssertEqualObjects(_opened, @[ [NSURL URLWithString:textOf(Origins::all().front().link())] ]);
 }
 
 @end
