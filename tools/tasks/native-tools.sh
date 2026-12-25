@@ -24,7 +24,7 @@ buildIvyPack() {
 }
 
 buildWholeIvy() {
-   echo "- Building the pack of Ivy takes from 10 to 20 minutes, once"
+   echo "- Building the pack of Ivy takes from 7 to 25 minutes, once"
    buildTools || return
    echo "- 1 of 3: TFU certifies a blank T-300 and IFS makes its file system"
    operateIvyRoom initialise || return

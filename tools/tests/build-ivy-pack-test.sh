@@ -67,7 +67,7 @@ assertEquals "${INITIALISE}
 ${ENROL}
 ${STORE_POPPY}" "$(cat "${SANDBOX}/room-operator-arguments")" "buildIvyPack has IFS initialise the pack, an operator enrol its users and another store the documents of Poppy"
 
-assertEquals "- Building the pack of Ivy takes from 10 to 20 minutes, once
+assertEquals "- Building the pack of Ivy takes from 7 to 25 minutes, once
 - 1 of 3: TFU certifies a blank T-300 and IFS makes its file system
 - 2 of 3: an operator enrols Alan and Adele and starts the mail
 - 3 of 3: an operator stores the documents of Poppy

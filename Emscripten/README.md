@@ -526,7 +526,7 @@ without an answer writes nothing.
 type at emulated Altos with no screen what an operator of 1984 typed. TFU certifies a blank pack and IFS makes its file
 system on it; then, from another Alto's Chat, the user System enrols Alan and Adele and starts the mail, name and time
 servers; last, System creates the directory `<Poppy>`, which anyone may read and write, and Ftp stores there the documents of
-`poppy-net.dsk`. Run it once, after `./fetch-resources.sh`; it takes from 10 to 20 minutes. A pack that lacks only the
+`poppy-net.dsk`. Run it once, after `./fetch-resources.sh`; it takes from 7 to 25 minutes. A pack that lacks only the
 documents gets only them.
 
 A run file is a room of one Alto too: `room.html` starts it focused and with the keyboard, under the run's name, with
