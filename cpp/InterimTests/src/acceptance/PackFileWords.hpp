@@ -15,6 +15,8 @@ private:
 public:
   static std::vector<unsigned short> of(const DiskPack& pack, const std::string& name);
 
+  static std::string bytesOf(const DiskPack& pack, const std::string& name);
+
 };
 
 

@@ -28,3 +28,12 @@ std::vector<unsigned short> PackFileWords::of(const DiskPack& pack, const std::s
   }
   return {};
 }
+
+std::string PackFileWords::bytesOf(const DiskPack& pack, const std::string& name) {
+  std::string bytes;
+  for (const unsigned short word : of(pack, name)) {
+    bytes += (char) (word >> 8);
+    bytes += (char) (word & 0377);
+  }
+  return bytes;
+}

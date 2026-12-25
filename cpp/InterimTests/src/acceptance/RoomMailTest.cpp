@@ -15,7 +15,6 @@
 
 #include <filesystem>
 #include <string>
-#include <vector>
 
 
 TEST_SUITE_BEGIN("acceptance");
@@ -45,15 +44,6 @@ static std::string snapshotPath() {
   return InterimResources::folder() + "/restricted/snapshots/network-mail.snapshot";
 }
 
-static std::string bytesOf(const std::vector<unsigned short>& words) {
-  std::string bytes;
-  for (const unsigned short word : words) {
-    bytes += (char) (word >> 8);
-    bytes += (char) (word & 0377);
-  }
-  return bytes;
-}
-
 static void sendAndReadALetter(CabledRoomRun* roomRun) {
   CabledStation& gateway    = roomRun->station(0);
   CabledStation& ivy        = roomRun->station(1);
@@ -81,7 +71,7 @@ static void sendAndReadALetter(CabledRoomRun* roomRun) {
   INFO(ivyScreen);
   INFO(alanScreen);
   INFO(adeleScreen);
-  const std::string mail = bytesOf(PackFileWords::of(adelesAlto.pack(), "Active.mail"));
+  const std::string mail = PackFileWords::bytesOf(adelesAlto.pack(), "Active.mail");
   CHECK(mail.find("From: Alan.PA") != std::string::npos);
   CHECK(mail.find("Hello Adele, this is Alan.") != std::string::npos);
 }
