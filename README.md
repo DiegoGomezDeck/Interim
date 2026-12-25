@@ -26,26 +26,75 @@ Six to start with. Each one has a help that says step by step what to do and wha
 
 ## Get started
 
-The repository has no ROMs and no disks, as they are Xerox's: a fresh clone builds, but has nothing to boot until step 1. You need:
+Interim runs on two platforms, with the same demos. Choose one, or both:
 
-| | To download the disks and run the tests | To build the web page |
+| | [Web](#run-it-on-the-web) | [iPad and iPhone](#run-it-on-an-ipad-or-an-iphone) |
 |---|---|---|
-| **macOS** | The Xcode command line tools | Docker |
-| **Linux** (Ubuntu) | `sudo apt install git curl unzip make clang libc++-dev libc++abi-dev libclang-rt-dev zlib1g-dev` | Docker |
+| **What it is** | A page that your own computer serves to its browser | An app that you build and install with Xcode |
+| **You build it on** | macOS or Linux | macOS |
+| **You need** | Docker and Python 3 | Xcode and, for a real device, an Apple Account; a free one is enough |
+| **Keyboard and mouse** | Those of the computer | An Alto keyboard on the screen and your fingers, or a keyboard and a mouse plugged in |
+| **The Alto's disks** | Read from `resources/` as each demo opens | Copied inside the app as it is built |
+| **Altos on other devices** | No: a room has its cable inside the page | Yes: the run `cable-diag` is on one cable with the other iPads and iPhones of the same Wi-Fi |
 
-The iPad and iPhone app needs a Mac with Xcode. Run from the repository root, in this order:
+### First, the Alto's disks
 
-1. `./fetch-resources.sh` downloads the PROMs and the disk packs and builds the packs that no site has whole. It needs a few GB of disk.
-2. `./build-ivy-pack.sh`, only for the rooms of the server Ivy, `network-mail` and `network-poppy`: it makes the pack of that server from the
-   disks of step 1, in 10 to 20 minutes. Every other room and run works without it.
-3. Then the web page, the iPad and iPhone app, or both:
-   - **Web:** `CONTAINER_RUNTIME=docker ./build-wasm.sh MODE=release` (without the variable it needs `em++`), then
-     `./serve-wasm.sh`, which needs Python 3, and open `http://127.0.0.1:8000/`. A pack built while it serves needs
-     it started again.
-   - **iPad and iPhone:** open `iOS/Interim.xcodeproj` in Xcode, choose a simulator or a device and Run (for a device,
-     name your team first: see [iOS/README.md](iOS/README.md), Build). The app bundles the packs as it is built, so
-     build it again after steps 1 or 2.
-4. Choose a run or a room, and follow its help.
+Both platforms need them. The repository has no ROMs and no disks, as they are Xerox's: a script downloads them to your computer.
+
+1. Install the tools:
+   - **macOS:** `xcode-select --install`, unless you have Xcode.
+   - **Ubuntu:** `sudo apt install git curl unzip make clang libc++-dev libc++abi-dev libclang-rt-dev zlib1g-dev perl python3`
+2. Clone this repository and, in its folder, run `./fetch-resources.sh`. It downloads the PROMs and the disk packs, checks each one, and builds the packs that no site
+   has whole. They take about 2 GB. When all is well it ends by saying how many files it verified; when a site does not answer, run it again.
+   The messages `fs: check_disk_descriptor: DiskDescriptor. not found` on the way are normal.
+3. Only if you want the mail room, `network-mail`, or the documents on a server, `network-poppy`: run `./build-ivy-pack.sh`, which makes the disk of their server in
+   10 to 20 minutes. Every other demo works without it.
+
+### Run it on the web
+
+1. Install [Docker](https://docs.docker.com/get-started/get-docker/) and start it. Python 3 comes with the tools above.
+2. Build the page. The first time, Docker also downloads the Emscripten compiler:
+
+   ```
+   CONTAINER_RUNTIME=docker ./build-wasm.sh MODE=release
+   ```
+
+3. Serve it, and leave that terminal open; Control-C ends it:
+
+   ```
+   ./serve-wasm.sh
+   ```
+
+4. Open `http://127.0.0.1:8000/` in Chrome or Safari, on the same computer. You see the Interim Alto Lobby, a page of cards with the rooms and the runs.
+
+Without Docker, `./build-wasm.sh MODE=release` uses the `em++` of an [emsdk](https://emscripten.org/docs/getting_started/downloads.html) on your PATH.
+
+### Run it on an iPad or an iPhone
+
+The app is not in the App Store: it carries the Alto's disks inside, so each one builds their own and must not distribute it. It needs iOS or iPadOS 17 or later.
+
+**In the simulator**, with no Apple Account:
+
+1. Open `iOS/Interim.xcodeproj` in Xcode.
+2. Choose an iPad or an iPhone simulator at the top of the window, and Product > Run (⌘R).
+3. The app opens on the Interim Alto Lobby, the same cards as on the web.
+
+**On your own iPad or iPhone**, with a free Apple Account:
+
+1. In Xcode, Settings > Accounts, add your Apple Account. It gives you a team with your name and "(Personal Team)".
+2. Select the project Interim, the target Interim and its tab Signing & Capabilities. In Team choose yours, and change Bundle Identifier to
+   one that nobody else uses, such as `com.yourname.interim`, as Apple lets only one team use each identifier. Both changes are for your computer only: leave them out of your commits.
+3. Connect the device with a cable, unlock it and trust the computer. Choose it at the top of the window.
+4. On the device, turn on Settings > Privacy & Security > Developer Mode, and let it restart.
+   The switch shows only once the device has been connected to Xcode.
+5. Product > Run (⌘R). If the device says that the developer is not trusted, trust yourself in Settings > General > VPN & Device Management, and run it again.
+
+With a free account the app stops opening after 7 days: run it from Xcode again. Build it again too after you download or make more disks.
+
+### Your first demo
+
+In the Lobby choose **Pinball**. The Alto starts from its disk and, in a few seconds, shows the Executive, where you type commands. The help has the command to type, `Pinball`, what you will see, and the keys of the game. Using Interim, below the help, says which key of today is each key of the Alto and how to press the three buttons of its mouse.
+The help is on the right; where it does not fit, the button Help opens it on the web, and a swipe from the right edge on the iPad and iPhone.
 
 ## What it emulates
 

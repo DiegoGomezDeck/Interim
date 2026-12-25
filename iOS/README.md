@@ -124,7 +124,8 @@ windows no smaller than 375 by 375 points, the short side of an iPhone SE either
 2. Open `Interim.xcodeproj`, choose an iPad or an iPhone, a simulator or a real one, and Product > Run (⌘R) or Test
    (⌘U). To run on a real iPad or iPhone, or on a Mac as an iPad app (My Mac, Designed for iPad), name your team
    in `iOS/Team.xcconfig`, which git ignores and `Signing.xcconfig` includes: `DEVELOPMENT_TEAM = <team id>`. Leave the
-   team of Signing & Capabilities as it is, as choosing one there writes it in the project. A Personal Team's profile
+   team of Signing & Capabilities as it is, as choosing one there writes it in the project. With a team that is not the maintainer's, change the Bundle
+   Identifier there too, without committing it: the [README](../README.md#run-it-on-an-ipad-or-an-iphone) has every step. A Personal Team's profile
    expires after 7 days, then run the app from Xcode again.
 
 ## Runs
