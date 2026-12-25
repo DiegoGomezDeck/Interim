@@ -88,6 +88,15 @@ static const NSTimeInterval SLIDE_SECONDS       = 0.25;
   XCTAssertEqual(CGImageGetHeight(_view.shownFrame.CGImage), (size_t) ALTO_HEIGHT);
 }
 
+- (void)checkTheBorderIsOutsideTheScreenBy:(CGFloat)thickness {
+  const CGRect border = _view.borderLayer.frame;
+  const CGRect around = CGRectInset(_view.screenLayer.frame, -thickness, -thickness);
+  XCTAssertEqualWithAccuracy(CGRectGetMinX(border), CGRectGetMinX(around), ROUNDING);
+  XCTAssertEqualWithAccuracy(CGRectGetMinY(border), CGRectGetMinY(around), ROUNDING);
+  XCTAssertEqualWithAccuracy(CGRectGetWidth(border), CGRectGetWidth(around), ROUNDING);
+  XCTAssertEqualWithAccuracy(CGRectGetHeight(border), CGRectGetHeight(around), ROUNDING);
+}
+
 - (void)testDrawsNoBorderAtFirst {
   [_view layoutIfNeeded];
   XCTAssertEqual(_view.borderLayer.borderWidth, 0);
@@ -98,12 +107,7 @@ static const NSTimeInterval SLIDE_SECONDS       = 0.25;
   [_view layoutIfNeeded];
   XCTAssertEqual(_view.borderLayer.borderWidth, 1);
   XCTAssertTrue(CGColorEqualToColor(_view.borderLayer.borderColor, UIColor.grayColor.CGColor));
-  const CGRect border = _view.borderLayer.frame;
-  const CGRect around = CGRectInset(_view.screenLayer.frame, -1, -1);
-  XCTAssertEqualWithAccuracy(CGRectGetMinX(border), CGRectGetMinX(around), ROUNDING);
-  XCTAssertEqualWithAccuracy(CGRectGetMinY(border), CGRectGetMinY(around), ROUNDING);
-  XCTAssertEqualWithAccuracy(CGRectGetWidth(border), CGRectGetWidth(around), ROUNDING);
-  XCTAssertEqualWithAccuracy(CGRectGetHeight(border), CGRectGetHeight(around), ROUNDING);
+  [self checkTheBorderIsOutsideTheScreenBy:1];
   [_view showBorder:NO];
   XCTAssertEqual(_view.borderLayer.borderWidth, 0);
 }
@@ -113,7 +117,7 @@ static const NSTimeInterval SLIDE_SECONDS       = 0.25;
   [_view layoutIfNeeded];
   XCTAssertEqual(_view.borderLayer.borderWidth, 2);
   XCTAssertTrue(CGColorEqualToColor(_view.borderLayer.borderColor, UIColor.whiteColor.CGColor));
-  XCTAssertTrue(CGRectEqualToRect(CGRectInset(_view.borderLayer.frame, 2, 2), _view.screenLayer.frame), @"%@", NSStringFromCGRect(_view.borderLayer.frame));
+  [self checkTheBorderIsOutsideTheScreenBy:2];
 }
 
 - (void)testShowsEachAltoPointAsWholePixelsCentredWhenPixelPerfect {

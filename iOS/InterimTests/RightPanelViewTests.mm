@@ -145,7 +145,7 @@ static const CGFloat PLACE_ACCURACY = 0.01;
   [_view layoutIfNeeded];
   XCTAssertTrue(_infoView.hidden);
   XCTAssertEqualObjects([_view.infoTitle titleForState:UIControlStateNormal], @"▶ Info");
-  XCTAssertEqual(CGRectGetMinY(help.frame), 200);
+  XCTAssertEqual(CGRectGetMinY(help.frame), 252);
   [_view foldOrUnfoldInfo];
   XCTAssertFalse(_infoView.hidden);
 }

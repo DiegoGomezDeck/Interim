@@ -37,6 +37,7 @@ static const int         NOT_THERE    = -1;
 static const double      LIMIT        = 10;
 static const double      TRY_SECONDS  = 0.01;
 static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
+static NSString* const   YOURS        = @"Your snapshots";
 
 @interface SceneDelegateTests : XCTestCase
 @end
@@ -81,7 +82,7 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   XCTAssertNil(shown.presentedViewController);
 }
 
-- (void)openTheRun:(const std::string&)file {
+- (void)chooseTheRun:(const std::string&)file {
   const RunFolderFiles folder(InterimBundle::runFolder());
   const RunCatalogue   runs(&folder);
   int                  chosen = NOT_THERE;
@@ -89,6 +90,13 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
     chosen = runs.run(index).file() == file ? index : chosen;
   }
   [(id<RunListDelegate>) _scene.delegate runList:nil didChooseRunAt:chosen];
+}
+
+- (void)openTheRun:(const std::string&)file {
+  [self chooseTheRun:file];
+  if (![[self shownController] isKindOfClass:AltoViewController.class]) {
+    [(id<StartChoiceDelegate>) _scene.delegate startChoiceDidChooseScratch:nil];
+  }
 }
 
 - (void)openTheRoom:(const std::string&)file {
@@ -299,8 +307,13 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   XCTAssertEqualObjects(type.identifier, @"com.consultar.interim.snapshot");
 }
 
+- (NSInteger)rowsOfTheUserIn:(StartChoiceViewController*)choice {
+  const NSInteger last = [choice numberOfSectionsInTableView:choice.tableView] - 1;
+  return [[choice tableView:choice.tableView titleForHeaderInSection:last] isEqualToString:YOURS] ? [choice tableView:choice.tableView numberOfRowsInSection:last] : 0;
+}
+
 - (int)rowOfWhatIsSavedHereIn:(StartChoiceViewController*)choice {
-  const NSInteger saved = [choice numberOfSectionsInTableView:choice.tableView] > 1 ? [choice tableView:choice.tableView numberOfRowsInSection:1] : 0;
+  const NSInteger saved = [self rowsOfTheUserIn:choice];
   for (int row = 0; row < saved; row++) {
     if ([[choice fileOfSnapshotAt:row].lastPathComponent hasPrefix:SAVED_HERE]) {
       return row;
@@ -324,7 +337,7 @@ static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
   [(id<SaveSnapshotViewControllerDelegate>) _scene.delegate saveSnapshot:nil didChoose:SAVED_HERE withNotes:SnapshotNotes("One Alto", "Ada") withDisks:disks withROMs:roms];
   [self dismissWhatIsPresented];
   [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskForLobby:[self alto]];
-  [self openTheRun:XMSMALL];
+  [self chooseTheRun:XMSMALL];
   return (StartChoiceViewController*) ((UINavigationController*) [self shownController]).topViewController;
 }
 
