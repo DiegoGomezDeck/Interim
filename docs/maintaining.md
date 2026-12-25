@@ -1,0 +1,53 @@
+# Maintaining Interim
+
+What whoever merges and publishes changes needs, apart from the [README](../README.md) and [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+- [Land a batch of patches](#land-a-batch-of-patches)
+- [Check everything](#check-everything)
+- [The Java SDK](#the-java-sdk)
+- [Environment variables](#environment-variables)
+- [Pictures](#pictures)
+
+## Land a batch of patches
+
+`./apply-patches.sh tmp/<name>.mbox` applies an mbox, runs the tools tests and only the other checks that what it is about to push needs, and
+pushes. When a check fails, the branch goes back to where it was. The Java SDK follows apart, with `./update-java-sdk.sh`.
+
+When the resulting tree is one that already passed every check on this computer, it only builds the wasm and pushes. Those trees are
+recorded in `~/.cache/interim/verified-trees`, unless something missing on the computer skipped a test.
+
+## Check everything
+
+`./verify.sh` runs all the tests of the scripts (`tools/tests/*-test.sh`, naming the failing ones at the end), then every C++ test, unit and acceptance, in debug and release, then converts, format-checks and compiles the Java SDK and fails if the committed SDK is stale. It needs Babel for that last part.
+
+## The Java SDK
+
+`java/InterimSDK` is generated, never edited by hand. These scripts need Babel, and the formatter's libraries, BrownieLibs, by default next to the checkout:
+
+| Script | What |
+|---|---|
+| `./update-java-sdk.sh` | When the core has no uncommitted changes, converts it to Java with Babel, compiles it, commits the Java SDK if it changed and pushes |
+| `./convert.sh` | Converts the core to Java with Babel and formats it |
+| `./java-compile.sh` | Compiles the Java SDK with `-Xlint:all -Werror` |
+| `./format-java.sh [--check]` | Formats the handwritten Java with the project's Eclipse formatter |
+
+## Environment variables
+
+- `CONTAINER_RUNTIME=docker` (or `podman`): the wasm build runs in the emscripten/emsdk image and the browser tests in
+  the image of `Emscripten/test/runner/Dockerfile`; without it they need `em++`, clang++ with libc++, Chrome and
+  chromedriver locally. With it, the test that reads a printed PDF back with poppler's `pdfimages` runs it in an image of
+  its own (`tools/pdfimages-in-container/`) when this computer has none. `apply-patches.sh` uses docker by default.
+- `INTERIM_RESOURCES`: where the tests and `serve-wasm.sh` find `resources/` (by default the checkout's).
+- `INTERIM_LONG_TESTS=1`: also runs the long acceptance tests (MADTEST, BFSTest, OrbitTest, the Mesa Gateway,
+  printing, some of the rooms...).
+- `INTERIM_WARNINGS_STOP_THE_BUILD=yes`: a warning of the C++ compiler stops the build. `apply-patches.sh` sets it for its
+  checks; what is already compiled is not compiled again for it.
+- `INTERIM_CONCURRENT_CHECKS`: how many browser checks run at once (one a core by default).
+- `BABEL_HOME` and `BROWNIELIBS_HOME`: Babel and the Java formatter, by default next to the checkout.
+
+## Pictures
+
+The screenshots on the cards ([resources/screenshots/](../resources/screenshots/README.md)) and the background images
+([resources/backgrounds/](../resources/backgrounds/README.md)) are in git, and the web page and the iPad and iPhone app take them in as they are built. A run
+with no screenshot yet says No screenshot on its card. To add one, press the Screenshot button in the card of its Alto, save the PNG
+as `resources/screenshots/<name>.png`, as the `screenshot` of the run or room file says, and build again.

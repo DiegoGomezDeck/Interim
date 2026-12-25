@@ -1,0 +1,121 @@
+# Reference
+
+What Interim emulates, the hosts it runs on, its disks and its tools, in detail.
+
+- [Emulated hardware](#emulated-hardware)
+- [Design](#design)
+- [Hosts](#hosts)
+- [Disk images, ROMs and documents](#disk-images-roms-and-documents)
+- [Tools](#tools)
+- [Sources](#sources)
+
+## Emulated hardware
+
+- Alto I and Alto II XM: CPU, microcode PROMs (with the dispatch PROM) and control RAM of 1K or 3K
+- Main memory: one bank on the Alto I, 256 KW in four 64 KW banks on the Alto II XM
+- Two Diablo 31 or 44 drives
+- Display, cursor, keyboard, mouse and keyset
+- Audio DAC at 177776B (the Smalltalk-72 Music System)
+- Ethernet controller, word by word at the cable's rate: an in-process `EthernetHub`, a timed cable stepped once per
+  microcycle, with carrier, deferral and collisions the microcode backs off from; ContrAlto's UDP encapsulation
+  carries whole packets, without collisions. The Altos of a room share an `EthernetHub`, on the web and on iOS.
+  Between computers, `./alto-run.sh` plugs a run's Alto into ContrAlto 2's UDP cable (broadcasts on port 42424) and
+  the iOS app into a cable of unicast links to the other Interims on its local network, found by Bonjour (see
+  [iOS/README.md](../iOS/README.md), Ethernet); the web has no cable between computers, as a browser has no UDP
+- Trident board with eight T-80 or T-300 drives, for a run that names a Trident pack, an image or a blank one
+- Orbit board and Dover laser printer, for a run with `"printer": "dover"`
+- Utility port: the 16 output signals of UTILOUT at 177016B. A run, or a machine of a room, with `"utilityPort": "loudspeaker"`
+  has a loudspeaker plugged into it, as Pinball, Chat and Laurel expect; it is a device outside the Alto, and without the key nothing is plugged in.
+  With `"utilityPort": "hytype"` it has the Diablo HyType daisy-wheel printer, the one Gypsy prints on: its sheets show in the card of the Alto, as the Dover's do
+- Power: a run, or a machine of a room, with `"power": "auto+button"`, the default, starts by itself and can be powered off and on;
+  `"auto"` starts by itself and has no button, and `"button"` stays off until its button is pressed
+
+A run that names no Trident pack or no printer is an Alto without that board.
+
+## Design
+
+- The emulator core is deterministic, platform-free C++, written in the subset Babel converts to Java.
+- Each platform supplies a thin host behind small pure interfaces (display, input, storage, timer, audio) and drives the emulation loop.
+- Test-driven, in small steps, with the simplest design that works.
+
+## Hosts
+
+- **Web** ([Emscripten/README.md](../Emscripten/README.md)): the core in WebAssembly drawing on a canvas. The Interim Alto Lobby at
+  the site's root shows as cards the rooms and then the runs of the Highlights, with a button for All and one for each icon, and a search that also looks in the commands;
+  `room.html?room=...` boots a room or a run, which is a room of one Alto, shows a splash until the first frame, and has a
+  panel with its help and a card for each Alto with its speed, the activity of its hardware, a list of its
+  `commands` with a ▶ button that types the chosen one, its drives and the sheets of its printer. Each Alto runs in a Web Worker of its own and those on the cable together in
+  one. On a touch screen a finger moves the mouse, and the page shows its three buttons. A run is a JSON file in
+  `resources/runs/` naming the system (Alto I or Alto II XM), the control RAM, the packs, the
+  printer and the background, a color or an image, around the Alto's screen.
+- **iPad and iPhone** ([iOS/README.md](../iOS/README.md)): one UIKit app, `iOS/Interim.xcodeproj`, that lists the same
+  rooms and runs and bundles their packs locally, with edge panels for the Alto keyboard, the keyset, the mouse buttons,
+  the room's info and printed pages and a card for each Alto, a hardware keyboard, a USB or Bluetooth mouse or touch, and landscape on iPad
+  and iPhone.
+- **InterimHost** ([cpp/InterimHost/README.md](../cpp/InterimHost/README.md)): the portable C++ both hosts share, tested
+  with the rest.
+- **Java**: only the SDK for now. `./convert.sh` regenerates `java/InterimSDK` from the core and the shared runs and `./java-compile.sh`
+  compiles it; there is no Java host yet.
+
+## Disk images, ROMs and documents
+
+None are in git (see [resources/README.md](../resources/README.md)).
+
+- `./fetch-resources.sh` downloads the PROMs, the disk packs, the microcode sources and the CHM and bitsavers archives
+  into `resources/` from pinned commits and URLs, and checks every file against `resources/MANIFEST.sha256`.
+- `./build-ivy-pack.sh`, after it, builds the one disk that no archive has, that of the server Ivy, which the rooms
+  `network-mail` and `network-poppy` use (see [Tools](#tools)). Run it once, if you want those rooms: it takes from 10 to
+  20 minutes. To a pack made before it had the documents of `network-poppy` it adds only them, in about 5 minutes.
+- `tools/fetch-preservation.sh [group...]` downloads the Alto material kept for preservation (Smalltalk software,
+  schematics and manuals, magazines) into `resources/restricted/preservation/<group>/`, resuming partial downloads and
+  checking size, SHA-1 and MD5. With no group it fetches every group in `tools/preservation-files`.
+
+## Tools
+
+- `./dsk-ls.sh pack.dsk` lists the files of an Alto Diablo pack image in SysDir's order, one per line, for scripts:
+  `name,bytes,created,written`, e.g. `aclock.run,12622,1916-02-10T16:09:23Z,1988-02-15T16:22:13Z` (the times from
+  the leader page, ISO 8601 in UTC, as the Alto counts them from 1901 in GMT; an Alto whose clock was never set
+  counts from 0 at boot, hence the times early in 1901; empty when never set; Alto file names hold only letters,
+  digits and `+-.!$`, never a comma). It builds the native tool (`cpp/InterimTools`) when needed.
+- `./alto-run.sh run.json seconds [interface] [host address]` runs the Alto of a run file with no screen, at real time, for the seconds
+  given, on the Ethernet host address given in octal or else the run's (an empty interface, `""`, is the first that broadcasts), its PROMs and packs, Diablo and Trident, from the restricted resources (`INTERIM_RESOURCES`), and says how many cycles it ran or
+  where it halted, and a line for each sheet its Dover prints (`printed sheet 1`), which it does not keep. A run with `"ethernet": "udp"` is plugged into ContrAlto 2's UDP cable: the Alto's packets go out as
+  broadcasts on port 42424 of the interface's subnet (the one named, or the first that is up and broadcasts) and the
+  packets of the other stations on it come in, a line for each: `sent to 0 from 101, type 1000, 13 words`.
+  A packet this machine cannot send, as when its network is down, is lost, as on a cable, and the Alto goes on: a second
+  line says `lost: could not send it to 192.168.1.255`. Only one station per machine
+  can bind port 42424, and ContrAlto drops what comes from its own IP, so a ContrAlto to talk to runs on another
+  machine. Give each Alto on the cable its own `hostAddress`.
+- `./build-ivy-pack.sh` builds `disks/trident/ivy.dsk300` in the restricted resources, the pack of the IFS file and mail
+  server of the rooms `network-mail` and `network-poppy`: the original TFU and IFS make it from a blank T-300 on emulated Altos with no
+  screen, typed at by the scripts of `tools/ivy-pack/`. No archive has this pack, and without it the rooms do not
+  start. Run it once, after `./fetch-resources.sh`; it takes from 10 to 20 minutes, depending on the computer. Run again, it
+  leaves a complete pack as it is, and adds the documents of Poppy, in about 5 minutes, to one that lacks them. To make the
+  pack again from nothing, delete it first.
+- `build/InterimTools/room-operator restricted/ room.json script [snapshot]`, built by `make -C cpp/InterimTools`,
+  runs a room with no screen, as fast as the computer can, while a script works at it, a step on each line:
+  `run 60000000` cycles, `type 0 Trek/B\r` at the first Alto, `save 0 file`, its Trident pack, or `snapshot file`, the
+  whole room as it is at that moment, its packs included. Given that file as `snapshot`, the room it carries goes
+  on from there, whatever `room.json` says today. Both files are in the restricted resources: like the packs, they hold Xerox software. Give a
+  snapshot made again a new name: a web server may let browsers keep the old file.
+- `tools/fetch-preservation.sh`: see [Disk images, ROMs and documents](#disk-images-roms-and-documents).
+- `tools/list-runs.sh runs/` prints the run or room files of a folder as a JSON list, the web lobby's
+  `runs/index.json` and `rooms/index.json`.
+- `tools/bundle-runs.sh runs/ restricted/ bundle/ rooms/ backgrounds/ help/ style.css screenshots/` copies the runs, the rooms and the packs,
+  screenshots, snapshots and background images the runs and the rooms name into the iOS app's bundle.
+
+## Sources
+
+In order of authority, when they disagree:
+
+1. The original ROMs and PROMs, and the original disk packs with their software and diagnostics:
+   [bitsavers Alto firmware and disk images](http://www.bitsavers.org/bits/Xerox/Alto/),
+   [CHM Xerox Alto file system archive](https://xeroxalto.computerhistory.org/),
+   [CHM Xerox PARC file system archive](https://xeroxparcarchive.computerhistory.org/),
+   [alto_files](https://github.com/hsnaves/alto_files) (a mirror of both).
+2. The original documentation: the Alto Hardware Manual, schematics and microcode sources
+   ([bitsavers Alto documentation](http://www.bitsavers.org/pdf/xerox/alto/)).
+3. Other emulators, none above the others:
+   - [ContrAlto 2](https://github.com/jdersch/Contralto2) by Josh Dersch (BSD-3-Clause), the cycle-exact regression oracle
+   - SALTO, the simulator built from the PROMs and schematics (in alto_files, `bitsavers/simulator/salto`; GPL, read only)
+   - [MAME alto2](https://github.com/mamedev/mame/tree/master/src/devices/cpu/alto2), derived from SALTO

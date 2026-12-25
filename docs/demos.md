@@ -1,0 +1,179 @@
+# Demos
+
+Everything that Interim runs, in two kinds:
+
+- A **run** is one Alto with its disks. Each is a file in [`resources/runs`](../resources/runs), named here without `.json`.
+- A **room** is several Altos at once, most of them on one Ethernet cable. Each is a file in [`resources/rooms`](../resources/rooms).
+
+The help of each one says step by step what to do, what to see after each step and which disks to get or make first
+(the texts are in [resources/help](../resources/help/README.md)). In `room.html` it stays open at the right of the room, or
+the button Help opens it, and its buttons type each command on the Alto of the step.
+
+Interim is also a small museum of the Alto's software. The Lobby tells what the Alto was and who made it, and each help ends with the history
+of what it shows, folded, with links to its sources: Wikipedia, those who made it, videos of the time and manuals.
+
+- [Find your way around](#find-your-way-around)
+- [Smalltalk](#smalltalk)
+- [Writing and fonts](#writing-and-fonts)
+- [Drawing and design](#drawing-and-design)
+- [Files, printing and the keyboard](#files-printing-and-the-keyboard)
+- [Games](#games)
+- [Demos to look at](#demos-to-look-at)
+- [Tests of Xerox](#tests-of-xerox)
+- [The other runs](#the-other-runs)
+- [Rooms](#rooms)
+- [Snapshots](#snapshots)
+
+## Find your way around
+
+- **The Lobby** draws on each demo what it has: Ready to use (a prepared snapshot), its topics (Smalltalk, Games, Demos, Office,
+  Network, Programming, Tests and System), Sound and Printer.
+- **Focus:** in a room on the web, a click on an Alto focuses it: it grows and takes the keyboard and the mouse. Pinching on a trackpad or a
+  touch screen goes, a stop at a time, from the overview to whole pixels, to all the free space and to one Alto alone, and back.
+- **The title of each Alto** shows its speed, a bar for each of the last 40 seconds, green at real time and red below it, with dots at their
+  average. Its icon shows that Alto alone in the window, and brings the room back.
+- **The card of each Alto**, which its title opens, has its description, its speed, what its hardware does (disks, tasks, network), its commands
+  in a list with a ▶ button that types the chosen one on that Alto, the sheets it prints, its drives, to download a pack
+  with what the Alto wrote or to start it with a `.dsk` of your computer, Screenshot, and Power off, which leaves it black with a Power on
+  button in its middle, to start again one that hangs.
+- **The panel at the right:** its Info opens a room or run JSON of your computer. On the web and on the iPad and iPhone it has a box
+  that hides the title bars of all the Altos, for a clean screenshot, and shows them again.
+- **Using Interim** is the help of the page and the app themselves: which key of today is each key of the Alto, in a drawing, and how the mouse,
+  the fingers and the keyset work. Help in the Lobby shows it, and so does the last part of the panel of a room, folded, on the web and on the
+  iPad and iPhone.
+
+## Smalltalk
+
+- What Steve Jobs saw of Smalltalk at PARC in 1979, as Dan Ingalls tells it in The Evolution of Smalltalk (2020), in
+  Smalltalk-76: the run `xmsmall` inverts a rectangle, outlines the text selections and scrolls by the pixel, the
+  last two by changing the running system; the run `st76` has the scrolling too.
+- Smalltalk-72: the run `music` plays the Music System; the run `animation` draws with turtles, one of them following the
+  mouse, and turns and grows boxes, objects of a class typed there.
+- Smalltalk-76 pictures and programs: the run `st76` shows the five pictures of its disk, an elf and a balloon among them;
+  the run `st76-boots` starts QuickSilver, a publication layout system, and two calendars.
+- Smalltalk-80: the runs `st80-maststlk`, `st80-asprstlk` and `st80-st80src` start three of its images.
+
+## Writing and fonts
+
+- Bravo: the runs `nonprog`, `nonprog-bfs` and `proofreader` open Bravo's own manual in Bravo, and their help teaches Bravo in it step by step: undo,
+  a paragraph turned into Greek, as in the photo of Bravo in BYTE of September 1981, and a window split in two. The run `bravo` has a help to learn it too.
+- Cut and paste: the run `gypsy` is the editor of 1975 where they took the form of today, by Larry Tesler and Timothy Mott. It runs on the Alto I, on a pack that
+  `./fetch-resources.sh` builds from its files in the second archive of the Computer History Museum, as no image of its own is known. It prints, too, on the
+  HyType daisy-wheel printer plugged into its Alto: Printer and then Start, and the sheet shows in the card of the Alto.
+- Links: in `poppy`, a program of 1978, you click a term in bold to jump to where it is defined, in the same document or in another, Back returns, and you can add a
+  link of your own. `./fetch-resources.sh` builds its pack from the files in the same archive. In the room `network-poppy` the same documents are on
+  Ivy, a file server, as in 1978, and a link that Alan adds shows for Adele.
+- Fonts: in the run `fred` you draw a letter with curves in FRED, PrePress turns it into dots and Bravo writes with it. Its help goes step by step, and
+  `./fetch-resources.sh` builds its pack from the programs in the archive of the Computer History Museum.
+
+## Drawing and design
+
+- Draw: the runs `draw`, `nonprog`, `gsl`, `bcpl`, `stancsl` and `mesa6` have it. Their help teaches it with a picture to draw step by step: lines, curves, brushes,
+  dashes and a copy in a mirror, as in the photos of Draw in BYTE of September 1981.
+- `jam` is JaM, the language that PostScript comes from: you type a line and it draws. `griffin` makes illustrations of lines, curves and filled areas, and
+  has eight of PARC to open. `./fetch-resources.sh` builds the pack of each from its files in the second archive of the Computer History Museum.
+- `markup` paints, with what was almost certainly the first pop-up menu.
+- `sil` draws circuits and `icarus` chips, and their help makes an adder and a transistor step by step.
+- The Alto of BYTE's article of September 1981: the run `stancsl` is a disk of Stanford's Computer Science Department of that year, with
+  Neptune, Draw and Icarus. Its Executive asks for a name and a password, and any will do.
+
+## Files, printing and the keyboard
+
+- Files with the mouse: Neptune, in the runs `neptune`, `nonprog`, `gsl`, `bcpl`, `stancsl`, `mesa5`, `mesa6` and `alto-boots`, copies and deletes the files you
+  mark; the help of each one says how.
+- Printing: the run `spruce-print` prints two sheets on the Dover, to keep as PDF, or as PNG on the web.
+- The keyboard: the run `keytest` starts KeyTest, which draws the Alto's keyboard and blackens each key you hold; its help
+  has the drawing with the key of today for each one of the Alto.
+
+## Games
+
+Each one of these has its run, its picture and its keys:
+
+- `pinball`, which sounds, `astro-roids`, `missile-command`, by the later head of software at Apple, and `star-wars`, of January 1978, where you
+  fly into the trench of the Death Star.
+- `invaders`, `galaxian`, `breakout`, `pac-man`, version 7, and `pac-man-6`, version 6.2, follow the arcade games of their names; `iran-wars` is
+  Invaders with OPEC tankers and oil wells.
+- `polish-pong` is a Pong with no paddles, and `pool` a pool table, both played with the mouse.
+- `trek-79` is the Star Trek of the 70s for one player; `othello`, `reversi` and `mastermind` play against you.
+- `life` is the Game of Life of Conway, `rubic` the cube of Rubik, `cutie` and `turkey` two sliding puzzles, `mugshot` faces in pieces, and
+  `maze` draws mazes and solves them.
+
+The runs `games`, `gamesb`, `clark-games` and `netboot-games` have more games and graphics, each started with a command.
+Pinball, in `pinball`, `games`, `gamesb`, `netboot-games` and `alto-boots`, sounds through the loudspeaker plugged into the Alto of the run.
+The games for two are [rooms](#rooms).
+
+## Demos to look at
+
+- `globe` is the Earth turning, `alto-clock` a clock with hands, `dali-clock` a clock whose digits melt, `dancing-cube` a cube of lines, and
+  `kaleidoscope`, `kinetic`, `petal` and `polygons` draw figures without end.
+- `calculator` is a pocket calculator of 1975 whose keys you press with the mouse.
+
+## Tests of Xerox
+
+`dmt` tests the memory, `madtest` the microcode and the arithmetic, and `crttest` shows the grids that adjusted the screen.
+
+## The other runs
+
+All, in the Lobby, shows the rest: more packs of Smalltalk, Bravo X, Mesa, BCPL and the Alto OS as they were kept, the print, mail and gateway servers on
+their own, and the diagnostics of the disks and the printer. `cable-diag`, on ContrAlto's UDP cable, is the only run that is not on the web.
+
+## Rooms
+
+A room is a JSON file in `resources/rooms/` that says all of each of its Altos, with the keys
+of a run file, so it needs no other file. All of them run at once; a click or a tap on one gives it the keyboard, the mouse and the sound.
+
+| Room | Altos | Cable |
+|---|---|---|
+| `smalltalks` | Smalltalk-72, Smalltalk-76 and Smalltalk-80 | no |
+| `two-stations` | One Alto fetches a file from another with Ftp | yes |
+| `time-server` | An Alto learns the time and its network number from the Mesa Gateway | yes |
+| `network-names` | Ftp opens a connection by the other Alto's name, which the Mesa Gateway looks up | yes |
+| `network-netexec` | NetExec loads programs that the Mesa Gateway serves over the cable, not from the Alto's disk | yes |
+| `network-maze-war` | Maze War for two | yes |
+| `network-etherwatch` | Two Altos play Maze War, and a third one, a silent observer, watches their packets with EtherWatch | yes |
+| `network-trek` | Trek for two | yes |
+| `network-battleship` | BattleShip for two, in turns | yes |
+| `network-chess` | Chess for two people: each move shows on both boards | yes |
+| `network-go` | Go for two people, on a board of nine by nine | yes |
+| `network-chat` | Two Altos in conversation with Chat | yes |
+| `network-teleswat` | Swat, the debugger, on one Alto debugs the other | yes |
+| `network-print` | An Alto sends a memo to the print server, whose Dover prints it | yes |
+| `network-bravo-print` | You write a line in Bravo and print the document on the Dover | yes |
+| `network-mail` | Alan writes to Adele with Laurel, through an IFS file server. Make its disk first, once: `./fetch-resources.sh` and then `./build-ivy-pack.sh` | yes |
+| `network-poppy` | Alan and Adele read with Poppy the documents of an IFS file server, and share a link. Make the server's disk first, once, as for `network-mail`; if you made it before it had these documents, run `./build-ivy-pack.sh` again | yes |
+| `network-smalltalk-ftp` | Smalltalk-76 fetches a picture from another Alto and shows it | yes |
+
+`time-server`, `network-netexec` and `network-mail` can start from a [snapshot](#snapshots) with their servers ready.
+
+## Snapshots
+
+A snapshot is a room saved as it was at one moment, its packs inside. It is a file to hand out, as a Smalltalk image is, but it holds
+Xerox software, so mind whom you give it to.
+
+**Make one.** On the iPad and iPhone: Save, in the right panel, keeps every Alto as it is at that moment, packs
+included, under the name you give it, and the app offers it the next time you open that room or run. Swipe it to the left
+to export it or delete it. On the web: Save a snapshot…, in Info, asks what it carries, its disks and its PROMs, and the browser
+downloads it; neither the page nor the server keeps it, and Open a snapshot… starts from it. As you save it you can type a description and an
+author, and both show where a snapshot is chosen or opened.
+
+**Open one.** Open…, in the lobby of the web, and the folder button in that of the app open it in the room it carries, with neither that
+room, nor its packs, nor the PROMs installed. On the iPad and iPhone a tap on it in Files, or AirDrop, opens it too.
+
+- It carries the JSON of its room or run and opens in that room, though today's file says something else. One saved before snapshots carried it
+  opens as long as the room's hardware is the one it was saved with; if not, it says what changed.
+- It does not carry the help nor the background image.
+- One saved without its disks has only what changed in each, and one without its PROMs has none: they open only where those same disks, or the
+  PROMs, are installed, and otherwise say which is missing.
+
+**Rooms that start from one.** A room or run file can name its own `snapshots`, and `room.html` and the app then ask as they open the room: Start
+from scratch, set apart at the top, or one of the snapshots, each with what is left to do and the screen of every Alto. These three files are not in git and no
+script downloads them, as they have the packs inside; without them the room asks nothing and starts from scratch:
+
+| File in `resources/restricted/snapshots/` | What is ready |
+|---|---|
+| `time-server.snapshot` | The room `time-server` after the `UseCurrent!` of its help |
+| `network-netexec.snapshot` | The room `network-netexec` with its Gateway ready |
+| `network-mail.snapshot` | The room `network-mail` with its mail server and its Gateway in operation, and Laurel open for Alan and Adele: only the letter is left to write |
+
+To offer one of yours, copy the exported or downloaded file to that folder and name it in the `snapshots` of its room or run file. Build the web page
+or the app again, and start `./serve-wasm.sh` again, as it lists them as it starts. `./fetch-resources.sh` keeps them.
