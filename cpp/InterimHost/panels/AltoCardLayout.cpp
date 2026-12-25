@@ -20,15 +20,19 @@ double AltoCardLayout::printerHeight(bool hasPrinter) {
 }
 
 PageSize AltoCardLayout::sizeFor(const PageSize& available, double infoHeight, bool hasCommands, bool hasPrinter) {
-  return PageSize(available.width(), std::min(available.height(), HEADER_HEIGHT + infoHeight + printerHeight(hasPrinter) + commandsHeight(hasCommands)));
+  return PageSize(available.width(), std::min(available.height(), HEADER_HEIGHT + infoHeight + printerHeight(hasPrinter) + SHOT_HEIGHT + PADDING + commandsHeight(hasCommands)));
 }
 
 double AltoCardLayout::commandsTop() const {
   return _card.height() - commandsHeight(_hasCommands);
 }
 
+double AltoCardLayout::screenshotTop() const {
+  return commandsTop() - PADDING - SHOT_HEIGHT;
+}
+
 double AltoCardLayout::printerTop() const {
-  return commandsTop() - printerHeight(_hasPrinter);
+  return screenshotTop() - printerHeight(_hasPrinter);
 }
 
 double AltoCardLayout::nameRight() const {
@@ -53,6 +57,10 @@ PageRect AltoCardLayout::infoFrame() const {
 
 PageRect AltoCardLayout::printerFrame() const {
   return PageRect(PADDING, printerTop(), _card.width() - 2 * PADDING, PRINTER_HEIGHT);
+}
+
+PageRect AltoCardLayout::screenshotFrame() const {
+  return PageRect(PADDING, screenshotTop(), _card.width() - 2 * PADDING, SHOT_HEIGHT);
 }
 
 PageRect AltoCardLayout::commandListFrame() const {

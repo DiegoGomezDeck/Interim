@@ -4,6 +4,7 @@
 #import "PageGeometry.hpp"
 #import "PrintTrayView.h"
 #import "RunCommandsMenu.h"
+#import "ShareSheet.h"
 
 #include "Run.hpp"
 #include "RunCommand.hpp"
@@ -33,6 +34,7 @@ static NSString* stringOf(const std::string& text) {
   std::vector<RunCommand> _commands;
   NSInteger               _chosen;
   BOOL                    _isOn;
+  NSString*               _screenshotName;
 }
 
 - (instancetype)initWithLabel:(NSString*)label run:(const Run&)run {
@@ -44,6 +46,8 @@ static NSString* stringOf(const std::string& text) {
     _closeButton       = [UIButton buttonWithType:UIButtonTypeClose];
     _infoView          = [[InfoView alloc] initWithLines:InfoText::ofAlto(run)];
     _printTrayView     = [PrintTrayView trayOf:run];
+    _screenshotButton  = [UIButton buttonWithConfiguration:[AltoCardView screenshotConfiguration] primaryAction:nil];
+    _screenshotName    = [stringOf(run.file()).lastPathComponent.stringByDeletingPathExtension stringByAppendingPathExtension:@"png"];
     _commandListButton = [UIButton buttonWithConfiguration:[AltoCardView commandListConfiguration] primaryAction:nil];
     _typeButton        = [UIButton buttonWithConfiguration:[AltoCardView typeConfiguration] primaryAction:nil];
     _nameLabel.text    = label;
@@ -54,8 +58,9 @@ static NSString* stringOf(const std::string& text) {
     [self showPower:YES];
     [_powerButton addTarget:self action:@selector(askForPower) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_closeButton addTarget:self action:@selector(askToClose) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [_screenshotButton addTarget:self action:@selector(shareTheScreenshot) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_typeButton addTarget:self action:@selector(typeTheChosenCommand) forControlEvents:UIControlEventPrimaryActionTriggered];
-    for (UIView* part in @[_nameLabel, _powerButton, _closeButton, _infoView, _commandListButton, _typeButton]) {
+    for (UIView* part in @[_nameLabel, _powerButton, _closeButton, _infoView, _screenshotButton, _commandListButton, _typeButton]) {
       [self addSubview:part];
     }
     if ([self hasPrinter]) {
@@ -95,6 +100,13 @@ static NSString* stringOf(const std::string& text) {
   UIButtonConfiguration* configuration = [self commandConfiguration];
   configuration.image                  = [UIImage systemImageNamed:@"play.fill"];
   configuration.contentInsets          = NSDirectionalEdgeInsetsZero;
+  return configuration;
+}
+
++ (UIButtonConfiguration*)screenshotConfiguration {
+  UIButtonConfiguration* configuration = [self commandConfiguration];
+  configuration.contentInsets          = NSDirectionalEdgeInsetsZero;
+  configuration.attributedTitle        = [self text:"Screenshot" font:[UIFont boldSystemFontOfSize:LABEL_SIZE] color:UIColor.whiteColor];
   return configuration;
 }
 
@@ -161,6 +173,18 @@ static NSString* stringOf(const std::string& text) {
   [self.delegate altoCard:self didAskToType:stringOf([self chosenCommand].typed())];
 }
 
+- (NSURL*)screenshotFile {
+  UIImage* screen = self.screenProvider();
+  return screen == nil ? nil : [ShareSheet write:UIImagePNGRepresentation(screen) named:_screenshotName];
+}
+
+- (void)shareTheScreenshot {
+  NSURL* file = self.screenshotFile;
+  if (file != nil) {
+    [ShareSheet share:@[ file ] from:_screenshotButton];
+  }
+}
+
 - (void)askForPower {
   [self.delegate altoCard:self didAskForPower:!_isOn];
 }
@@ -187,6 +211,7 @@ static NSString* stringOf(const std::string& text) {
   _closeButton.frame       = PageGeometry::cgRectOf(layout.closeFrame());
   _infoView.frame          = PageGeometry::cgRectOf(layout.infoFrame());
   _printTrayView.frame     = PageGeometry::cgRectOf(layout.printerFrame());
+  _screenshotButton.frame  = PageGeometry::cgRectOf(layout.screenshotFrame());
   _commandListButton.frame = PageGeometry::cgRectOf(layout.commandListFrame());
   _typeButton.frame        = PageGeometry::cgRectOf(layout.typeFrame());
 }

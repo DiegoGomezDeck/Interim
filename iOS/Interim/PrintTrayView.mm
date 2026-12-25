@@ -1,6 +1,7 @@
 #import "PrintTrayView.h"
 
 #import "PrintedSheetViewController.h"
+#import "ShareSheet.h"
 
 #include "Run.hpp"
 
@@ -85,7 +86,7 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
 }
 
 - (void)openSheetOfPage:(NSUInteger)page {
-  [self present:[[PrintedSheetViewController alloc] initWithSheet:self.sheetProvider(page) title:[PrintTrayView titleOfPage:page]]];
+  [ShareSheet present:[[PrintedSheetViewController alloc] initWithSheet:self.sheetProvider(page) title:[PrintTrayView titleOfPage:page]] over:self];
 }
 
 - (void)layoutSubviews {
@@ -104,24 +105,11 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
 }
 
 - (NSArray*)sharedItems {
-  NSURL* file = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:_pdfName]];
-  [self.pdfProvider() writeToURL:file atomically:YES];
-  return @[ file ];
+  return @[ [ShareSheet write:self.pdfProvider() named:_pdfName] ];
 }
 
 - (void)sharePDF {
-  UIActivityViewController* share = [[UIActivityViewController alloc] initWithActivityItems:[self sharedItems] applicationActivities:nil];
-  share.popoverPresentationController.sourceView = _shareButton;
-  share.popoverPresentationController.sourceRect = _shareButton.bounds;
-  [self present:share];
-}
-
-- (void)present:(UIViewController*)presented {
-  UIViewController* presenter = self.window.rootViewController;
-  while (presenter.presentedViewController != nil) {
-    presenter = presenter.presentedViewController;
-  }
-  [presenter presentViewController:presented animated:YES completion:nil];
+  [ShareSheet share:[self sharedItems] from:_shareButton];
 }
 
 @end

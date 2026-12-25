@@ -16,6 +16,7 @@ private:
   static constexpr double POWER_HEIGHT   = 32;
   static constexpr double POWER_GAP      = 6;
   static constexpr double PRINTER_HEIGHT = 200;
+  static constexpr double SHOT_HEIGHT    = 32;
 
   const PageSize _card;
   const bool     _hasCommands;
@@ -27,6 +28,8 @@ private:
   static double printerHeight(bool hasPrinter);
 
   double commandsTop() const;
+
+  double screenshotTop() const;
 
   double printerTop() const;
 
@@ -46,6 +49,8 @@ public:
   PageRect infoFrame() const;
 
   PageRect printerFrame() const;
+
+  PageRect screenshotFrame() const;
 
   PageRect commandListFrame() const;
 

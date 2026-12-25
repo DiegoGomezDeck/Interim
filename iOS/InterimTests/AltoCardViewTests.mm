@@ -7,7 +7,8 @@
 
 #include "RunCommand.hpp"
 
-static const CGRect CARD = { { 0, 0 }, { 290, 500 } };
+static const CGRect CARD        = { { 0, 0 }, { 290, 500 } };
+static const CGSize ALTO_SCREEN = { 606, 808 };
 
 @interface AltoCardRecorder : NSObject <AltoCardViewDelegate>
 
@@ -118,6 +119,37 @@ static const CGRect CARD = { { 0, 0 }, { 290, 500 } };
 
 - (void)testHasNoPrintedSheetsForAnAltoWithoutAPrinter {
   XCTAssertNil(_card.printTrayView);
+}
+
+- (void)testSharesTheScreenOfItsAltoPointForPointAsAPNGNamedAfterItsRun {
+  AltoCardView* card = [[AltoCardView alloc] initWithLabel:@"102" run:TestRuns::printing()];
+  UIGraphicsImageRendererFormat* format = [UIGraphicsImageRendererFormat defaultFormat];
+  format.scale = 1;
+  UIImage* screen = [[[UIGraphicsImageRenderer alloc] initWithSize:ALTO_SCREEN format:format] imageWithActions:^(UIGraphicsImageRendererContext* context) {
+    [context fillRect:CGRectMake(0, 0, ALTO_SCREEN.width, ALTO_SCREEN.height)];
+  }];
+  card.screenProvider = ^UIImage* {
+    return screen;
+  };
+  XCTAssertEqualObjects(card.screenshotButton.configuration.attributedTitle.string, @"Screenshot");
+  NSURL* file = card.screenshotFile;
+  XCTAssertEqualObjects(file.lastPathComponent, @"spruce-print.png");
+  const CGImageRef saved = [UIImage imageWithContentsOfFile:file.path].CGImage;
+  XCTAssertEqual(CGImageGetWidth(saved), (size_t) ALTO_SCREEN.width);
+  XCTAssertEqual(CGImageGetHeight(saved), (size_t) ALTO_SCREEN.height);
+}
+
+- (void)testHasNoScreenshotBeforeTheFirstFrameOfItsAlto {
+  _card.screenProvider = ^UIImage* {
+    return nil;
+  };
+  XCTAssertNil(_card.screenshotFile);
+}
+
+- (void)testPutsTheScreenshotButtonBetweenTheInfoAndTheCommands {
+  XCTAssertEqual(_card.screenshotButton.superview, _card);
+  XCTAssertGreaterThanOrEqual(CGRectGetMinY(_card.screenshotButton.frame), CGRectGetMaxY(_card.infoView.frame));
+  XCTAssertLessThan(CGRectGetMaxY(_card.screenshotButton.frame), CGRectGetMinY(_card.typeButton.frame));
 }
 
 - (void)testPutsThePowerButtonBesideTheName {

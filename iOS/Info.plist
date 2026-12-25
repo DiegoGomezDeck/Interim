@@ -45,6 +45,8 @@
 	<array>
 		<string>_interim-alto._udp</string>
 	</array>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Interim saves the screenshots of its Altos in Photos when you choose Save Image.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Interim plugs its Alto into an Ethernet cable made of the other Interims on this network, so the Altos can talk to each other.</string>
 </dict>

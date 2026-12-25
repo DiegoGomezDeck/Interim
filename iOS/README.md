@@ -50,7 +50,8 @@ activity of each frame, as the web shows it (`ActivityText`): the cycles each ta
 read, write and seek lights of each drive and where its heads are, and the DAC's samples; then its Alto and control RAM, its
 description and help and the packs in its drives (`InfoText::ofAlto`), the sheets its Dover printed (Printer), and its `commands` in one row: a list that shows the chosen one, its
 label over its text in monospace, and at its right a ▶ button that focuses the Alto, types the chosen command and closes the card. The
-chosen command stays chosen. `InterimMachine_iOS` keeps its card up to date.
+chosen command stays chosen. Between the info and the commands, Screenshot shares the screen of the Alto as a PNG of 606 x 808, a pixel for each of its points, named after its run
+as on the web (`ShareSheet`): Photos, Files, Copy or another app. `InterimMachine_iOS` keeps its card up to date.
 
 Beside its name the card has Power off / Power on, unless the `power` of its run or machine is `"auto"`. An Alto that is off has a black
 screen with Power on in its middle, whatever its `power` says. Powering it off loses its memory and keeps its packs, its host address and

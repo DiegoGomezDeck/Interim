@@ -86,6 +86,11 @@ static const CGFloat POWER_SMALLEST = 0.5;
   }];
 }
 
+- (UIImage*)shownFrame {
+  const CGImageRef frame = (__bridge CGImageRef) _screenLayer.contents;
+  return frame == nil ? nil : [UIImage imageWithCGImage:frame];
+}
+
 - (void)showPixelPerfect {
   _scaling = std::make_unique<PixelPerfectScaling>();
   [self placeAgain];

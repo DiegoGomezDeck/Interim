@@ -10,6 +10,7 @@ class AltoScreen;
 @property(nonatomic, readonly) CALayer*  borderLayer;
 @property(nonatomic, readonly) CGFloat   altoPointsPerPoint;
 @property(nonatomic, readonly) UIButton* powerOnButton;
+@property(nonatomic, readonly) UIImage*  shownFrame;
 
 - (instancetype)initWithScreen:(const AltoScreen*)screen NS_DESIGNATED_INITIALIZER;
 

@@ -81,6 +81,13 @@ static const NSTimeInterval SLIDE_SECONDS       = 0.25;
   XCTAssertTrue(_view.powerOnButton.hidden);
 }
 
+- (void)testAnswersTheFrameItShowsPointForPoint {
+  XCTAssertNil(_view.shownFrame);
+  [_view showFrame];
+  XCTAssertEqual(CGImageGetWidth(_view.shownFrame.CGImage), (size_t) ALTO_WIDTH);
+  XCTAssertEqual(CGImageGetHeight(_view.shownFrame.CGImage), (size_t) ALTO_HEIGHT);
+}
+
 - (void)testDrawsNoBorderAtFirst {
   [_view layoutIfNeeded];
   XCTAssertEqual(_view.borderLayer.borderWidth, 0);

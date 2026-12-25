@@ -25,9 +25,12 @@ class Run;
 @property(nonatomic, readonly) UIButton*            closeButton;
 @property(nonatomic, readonly) InfoView*            infoView;
 @property(nonatomic, readonly) PrintTrayView*       printTrayView;
+@property(nonatomic, readonly) UIButton*            screenshotButton;
+@property(nonatomic, readonly) NSURL*               screenshotFile;
 @property(nonatomic, readonly) UIButton*            commandListButton;
 @property(nonatomic, readonly) UIButton*            typeButton;
 @property(nonatomic, weak) id<AltoCardViewDelegate> delegate;
+@property(nonatomic, copy) UIImage* (^screenProvider)(void);
 
 - (instancetype)initWithLabel:(NSString*)label run:(const Run&)run NS_DESIGNATED_INITIALIZER;
 

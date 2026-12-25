@@ -191,6 +191,14 @@ static void untilTheMainQueueIsDrained() {
   XCTAssertNotNil(interim.screenView().screenLayer.contents);
 }
 
+- (void)testGivesTheCardOfItsAltoTheScreenItShows {
+  SteppedInterim_iOS interim(xmsmallRun());
+  AltoCardView*      card = interim.shownMachine()->cardView();
+  XCTAssertNil(card.screenProvider());
+  interim.step();
+  XCTAssertNotNil(card.screenProvider());
+}
+
 - (void)testShowsTheFrameActivityAndHaltOfAnAltoSteppedOffTheMainThreadOnTheMainThreadAfterwards {
   SteppedInterim_iOS  interim(xmsmallRun());
   SteppedInterim_iOS* stepped = &interim;

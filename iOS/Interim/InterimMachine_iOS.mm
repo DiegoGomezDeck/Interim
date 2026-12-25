@@ -34,12 +34,20 @@ InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Room
   if (_peerCable != nullptr) {
     _runSession.session()->plugIntoCable(_peerCable.get());
   }
+  provideItsScreen();
   if (_run.prints()) {
     providePrintedSheets(lock);
   }
   if (isOff()) {
     showingItsPower()();
   }
+}
+
+void InterimMachine_iOS::provideItsScreen() {
+  AltoScreenView* screen   = _screenView;
+  _cardView.screenProvider = ^UIImage* {
+    return screen.shownFrame;
+  };
 }
 
 void InterimMachine_iOS::providePrintedSheets(RoomLock* lock) {

@@ -47,6 +47,8 @@ private:
   AltoCardView* const                      _cardView;
   const std::shared_ptr<std::atomic<bool>> _frameOnItsWay;
 
+  void provideItsScreen();
+
   void providePrintedSheets(RoomLock* lock);
 
   static std::unique_ptr<PeerCable> peerCableFor(const Run& run, CableObserver* observer);
