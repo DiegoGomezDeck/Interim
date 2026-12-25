@@ -10,7 +10,12 @@ public class RunCatalogue {
    private static final String LAUNCHER_INDEX  = "index.json";
 
    private ArrayList<Run>    _runs;
+   private ArrayList<Room>   _rooms;
    private ArrayList<String> _problems;
+
+   private static Room roomOf(final Run run, final String text) {
+      return new Room(run).withSnapshots(NamedSnapshotsJSON.read(RunJSON.nameOf(run.file()), new FlatJSONObject(text)));
+   }
 
    private static boolean isRunFile(final String fileName) {
       final boolean endsAsRun = fileName.length() > RunCatalogue.RUN_FILE_SUFFIX.length()
@@ -26,7 +31,10 @@ public class RunCatalogue {
 
    private void add(RunFolder folder, final String fileName) {
       try {
-         _runs.add(RunJSON.read(fileName, folder.text(fileName)));
+         final String text = folder.text(fileName);
+         final Run    run  = RunJSON.read(fileName, text);
+         _rooms.add(RunCatalogue.roomOf(run, text));
+         _runs.add(new Run(run));
       }
       catch (final RuntimeException unreadable) {
          _problems.add(unreadable.getMessage());
@@ -35,6 +43,7 @@ public class RunCatalogue {
 
    public RunCatalogue(RunFolder folder) {
       _runs     = new ArrayList<>();
+      _rooms    = new ArrayList<>();
       _problems = new ArrayList<>();
       try {
          addAll(folder, RunCatalogue.catalogueFiles(folder));
@@ -64,6 +73,10 @@ public class RunCatalogue {
 
    public final Run run(int index) {
       return _runs.get(SharedConversions.toIndex(index));
+   }
+
+   public final Room room(int index) {
+      return _rooms.get(SharedConversions.toIndex(index));
    }
 
    public final List<String> problems() {
