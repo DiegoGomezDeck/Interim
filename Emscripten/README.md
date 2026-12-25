@@ -62,6 +62,8 @@ This folder is outside `cpp/`, so Babel never converts it.
     room) and `problems()`.
   - `Credits_Emscripten`: embind's `credits`, the `introduction` and the `list` of `Credits` (`cpp/InterimHost`) as the
     lobby's objects (name, contribution and link).
+  - `Origins_Emscripten`: embind's `origins`, the `introduction` and the `list` of `Origins` (`cpp/InterimHost`) as objects (name, site,
+    account and link), and the list of those of a room, the `origins` of its plan. `html/origins-list.js` shows a list of them on either page.
   - `HelpText_Emscripten`: embind's `helpSections` and `helpHTML`, a text of `resources/help/` with its shared sections and the labels of the room's Altos as the HTML of the panel (`HelpText` of InterimHost)
   - `MarkedTextElement_Emscripten`: embind's `showMarkedText`, a run's description, help or command in an element of
     either page, as `MarkedText` (`cpp/InterimHost`) splits it: its commands, between backticks, in `<code>`, the rest
@@ -397,7 +399,8 @@ their own, so a room keeps running.
 
 Credits in the lobby's header (`#openCredits`) goes to the section under the runs (`#credits`) that lists who wrote,
 preserved and published the PROMs, packs and manuals: the `Credits` of `cpp/InterimHost`, through the wasm's `credits`,
-each with what it gave and its name linked to its site, in a tab of its own.
+each with what it gave and its name linked to its site, in a tab of its own. Under them (`#originsList`), the `Origins` of
+`cpp/InterimHost` say where each pack and the PROMs come from, one by one: the site, linked to the very file or folder, and what was done to it.
 
 ### Rooms
 
@@ -577,8 +580,8 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
 - On a phone every control of the page and the card is at least 44 px tall, and the masthead is one line with the name of the room.
 - The Altos move to their new places in 0.3 s when the focus or the stop changes, at once when the window changes its size or the browser asks for reduced motion.
 - Each Alto's halt stops only that Alto, and the page keeps the halts in `window.interimHalts`.
-- The panel at the right (`#roomPanel`) has three parts that fold, each with its own scroll: Info, the room's name,
-  description and background credit, Help (`html/help-panel.js`), the text of `help/rooms/<file>.html`, or of
+- The panel at the right (`#roomPanel`) has four parts that fold, each with its own scroll: Info, the room's name,
+  description and background credit, Where its packs and PROMs come from (`#roomOrigins`, folded; unfolding it folds Help), the `Origins` of what its Altos run, Help (`html/help-panel.js`), the text of `help/rooms/<file>.html`, or of
   `help/runs/<file>.html` for a run. Each step names the Alto it is for, and its buttons, enabled once every Worker has
   started, focus that Alto, type the command on it and give it the keyboard. A room or run without a text there shows the
   `help` of its JSON. The last part, Using Interim, is the general help (below), folded until the user opens it, which folds Help. In a window at least 1100 pixels wide and wider than tall the panel stays open beside the room; in a

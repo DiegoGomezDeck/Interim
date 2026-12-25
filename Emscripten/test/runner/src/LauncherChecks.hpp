@@ -66,6 +66,7 @@ private:
   static const std::string              NOT_BLACK_PIXELS;
   static const std::string              TEXTS_ON_THE_DESKTOP;
   static const std::string              CREDITS;
+  static const std::string              ORIGINS;
   static const std::string              CREDITS_AND_HEADER_LINKS;
   static const std::string              LONG_NAME;
   static const std::string              PNG;
@@ -123,6 +124,8 @@ private:
   void testAppShowsTheCommandsOfTheRunInMonospace(Report& report) const;
 
   void testLauncherShowsTheCredits(Report& report) const;
+
+  void testLauncherShowsWhereEachPackAndPROMComesFrom(Report& report) const;
 
   void testLauncherShowsTheCreditsOnAPhone(Report& report) const;
 

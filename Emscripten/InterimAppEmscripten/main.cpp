@@ -9,6 +9,7 @@
 #include "MarkedTextElement_Emscripten.hpp"
 #include "MonospaceConsoleText.hpp"
 #include "NamedSnapshot.hpp"
+#include "Origins_Emscripten.hpp"
 #include "PasteShortcut.hpp"
 #include "Room.hpp"
 #include "RoomJSON.hpp"
@@ -86,6 +87,7 @@ static val roomPlan(const std::string& file, const std::string& text) {
     plan.set("runs", runs);
     plan.set("labels", labels);
     plan.set("snapshots", snapshotsOf(room));
+    plan.set("origins", Origins_Emscripten::of(room));
     BackgroundObject_Emscripten::addTo(&plan, room.background());
   }
   catch (const std::exception& refused) {
@@ -503,6 +505,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("systemPROMs", &systemPROMs);
   emscripten::function("notOnTheServer", &RunText::notOnTheServer);
   emscripten::function("credits", &Credits_Emscripten::credits);
+  emscripten::function("origins", &Origins_Emscripten::origins);
   emscripten::function("helpSections", &HelpText_Emscripten::sections);
   emscripten::function("helpHTML", &HelpText_Emscripten::html);
   emscripten::function("showMarkedText", &MarkedTextElement_Emscripten::show);

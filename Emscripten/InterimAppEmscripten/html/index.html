@@ -79,6 +79,10 @@
       #creditsList > li { padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
       #creditsList a { font-weight: 600; }
       #creditsList .contribution { margin-top: 4px; color: var(--muted); }
+      #credits #originsTitle { margin-top: 28px; }
+      #originsIntroduction { margin: 0 0 12px; color: var(--muted); }
+      #originsList { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+      #originsList > li { padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
       @media (max-width: 700px), (max-height: 500px) {
         main { padding: 12px; }
         .intro { margin-bottom: 12px; }
@@ -118,6 +122,9 @@
         <h2 class="caption">Credits</h2>
         <p id="creditsIntroduction" class="caption"></p>
         <ul id="creditsList"></ul>
+        <h2 id="originsTitle" class="caption">Where each pack and PROM comes from</h2>
+        <p id="originsIntroduction" class="caption"></p>
+        <ul id="originsList" class="origins"></ul>
       </section>
     </main>
     <aside id="lobbyHelp" class="helpPanel" aria-label="Using Interim" hidden>
@@ -125,6 +132,7 @@
     </aside>
 
     <script src="help-panel.js"></script>
+    <script src="origins-list.js"></script>
     <script src="opened-files.js"></script>
     <script>
       var RUN_FOLDER    = "runs/";
@@ -379,6 +387,11 @@
         list.replaceChildren.apply(list, credits.list.map(creditItem));
       }
 
+      function showOrigins(origins) {
+        document.getElementById("originsIntroduction").textContent = origins.introduction;
+        OriginsList(document.getElementById("originsList")).show(origins.list);
+      }
+
       function showThatTheRunsCannotBeListed(failure) {
         document.getElementById("runsStatus").textContent = "Cannot list the runs: " + failure.message;
       }
@@ -402,6 +415,7 @@
       var Module = {
         onRuntimeInitialized: function() {
           showCredits(Module.credits());
+          showOrigins(Module.origins());
           HelpPanel(document.getElementById("lobbyUsingInterim"), function() {}).showUsingInterim();
           HelpPanel(document.getElementById("about"), function() {}).showAbout();
           fetchedRuns.then(function(runs) { showDemos(runs.fetched, runs.saved, runs.rooms, runs.savedSnapshots); }).catch(showThatTheRunsCannotBeListed);

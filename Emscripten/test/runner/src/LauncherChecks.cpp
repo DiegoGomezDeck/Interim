@@ -126,6 +126,14 @@ const std::string LauncherChecks::CREDITS = R"js(() => ({
   inView: document.getElementById('credits').getBoundingClientRect().top < innerHeight,
   path:   location.pathname + location.hash
 }))js";
+const std::string LauncherChecks::ORIGINS = R"js(() => ({
+  title:        document.getElementById('originsTitle').textContent,
+  introduction: document.getElementById('originsIntroduction').textContent,
+  origins:      Array.from(document.querySelectorAll('#originsList > li')).map(origin => {
+    const link = origin.querySelector('a');
+    return { name: origin.querySelector('.name').textContent, site: link.textContent, href: link.getAttribute('href'), target: link.target, rel: link.rel, account: origin.querySelector('.account').textContent };
+  })
+}))js";
 const std::string LauncherChecks::CREDITS_AND_HEADER_LINKS = R"js(() => ({
   credits:     document.querySelectorAll('#creditsList > li').length,
   overflows:   document.documentElement.scrollWidth > innerWidth,
@@ -248,6 +256,7 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherOpensAFileFromTheComputer(report); });
   checks.add([this](Report& report) { testAltoPageGoesToTheRunInTheRoomPage(report); });
   checks.add([this](Report& report) { testLauncherShowsTheCredits(report); });
+  checks.add([this](Report& report) { testLauncherShowsWhereEachPackAndPROMComesFrom(report); });
   checks.add([this](Report& report) { testLauncherShowsTheCreditsOnAPhone(report); });
   checks.add([this](Report& report) { testLauncherShowsTheGeneralHelp(report); });
   checks.add([this](Report& report) { testLauncherTellsWhatTheAltoWas(report); });
@@ -839,6 +848,18 @@ void LauncherChecks::testLauncherShowsTheCredits(Report& report) const {
   report.check("app: each credit names its site, says what it gave and links to it in a tab of its own",
                bitsavers != credits.end() && (*bitsavers)["name"] == JSON("Bitsavers: PROMs and packs") && (*bitsavers)["contribution"].asString().find("PROM dumps") != std::string::npos &&
                std::all_of(credits.begin(), credits.end(), saysWhatItGaveInATabOfItsOwn), shown["credits"].stringify());
+  checkNoPageErrors(report, page->errors());
+}
+
+void LauncherChecks::testLauncherShowsWhereEachPackAndPROMComesFrom(Report& report) const {
+  const auto page = openLauncherWithARun();
+  page->click("#openCredits");
+  const JSON               shown   = page->evaluate(ORIGINS);
+  const std::vector<JSON>& origins = shown["origins"].items();
+  const JSON               gypsy   = JSON::parse(R"json({"name":"gypsy.dsk","site":"Computer History Museum: PARC archive","href":"https://xeroxparcarchive.computerhistory.org/ivy/fiala/bitblt/mott/.index.html","target":"_blank","rel":"noopener","account":"Assembled by Interim: the files of Gypsy, on a copy of ContrAlto 2's music.dsk, whose OS is of 1975."})json");
+  report.check("app: under the credits the launcher says where each pack and PROM comes from: its name, the site, linked in a tab of its own, and what was done to it",
+               shown["title"] == JSON("Where each pack and PROM comes from") && shown["introduction"].asString().find("Xerox PARC") != std::string::npos && std::find(origins.begin(), origins.end(), gypsy) != origins.end() &&
+               std::any_of(origins.begin(), origins.end(), [](const JSON& origin) { return origin["name"] == JSON("PROMs of the Alto II XM"); }), shown.stringify());
   checkNoPageErrors(report, page->errors());
 }
 

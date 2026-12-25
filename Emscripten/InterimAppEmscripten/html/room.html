@@ -221,6 +221,12 @@
             <input type="file" id="roomFile" hidden>
           </div>
         </details>
+        <details id="roomOrigins" name="help">
+          <summary>Where its packs and PROMs come from</summary>
+          <div class="helpPanelPart">
+            <ul id="roomOriginsList" class="origins"></ul>
+          </div>
+        </details>
         <details name="help" open>
           <summary>Help</summary>
           <div id="roomSnapshot" class="helpPanelPart helpText" hidden>
@@ -276,6 +282,7 @@
     <script src="alto-commands.js"></script>
     <script src="alto-card.js"></script>
     <script src="help-panel.js"></script>
+    <script src="origins-list.js"></script>
     <script src="printed-sheets.js"></script>
     <script src="start-choice.js"></script>
     <script src="opened-files.js"></script>
@@ -951,6 +958,7 @@
         var isOneAlto = machineRuns.length === 1;
         document.getElementById("roomPanelName").textContent = plan.name;
         Module.showMarkedText(document.getElementById("roomPanelDescription"), plan.description);
+        OriginsList(document.getElementById("roomOriginsList")).show(plan.origins);
         help.show(url, plan.labels, isOneAlto ? machineRuns[0].help : plan.help);
       }
 

@@ -241,6 +241,14 @@ const std::string RoomChecks::SHOWN_BACKGROUND                   = R"js(() => {
     behind: document.elementFromPoint(desk.left + desk.width / 2, desk.top + desk.height / 2).id === 'roomScreens'
   };
 })js";
+const std::string RoomChecks::SHOWN_ORIGINS                      = R"js(() => {
+  const origins = document.getElementById('roomOrigins');
+  return {
+    summary: origins.querySelector('summary').textContent,
+    folded:  !origins.open,
+    origins: Array.from(origins.querySelectorAll('li')).map(origin => [origin.querySelector('.name').textContent, origin.querySelector('a').textContent, origin.querySelector('a').target])
+  };
+})js";
 const std::string RoomChecks::RECORD_PASTES_TO_THE_WORKERS       = R"js(() => {
   window.interimPastes = [];
   const NativeWorker = window.Worker;
@@ -282,6 +290,7 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageTakesFromTheBrowserOnlyWhatAnAltoTakes(report); });
   checks.add([this](Report& report) { testRoomPageSaysWhichScriptMakesThePackItCannotFetch(report); });
   checks.add([this](Report& report) { testRoomPageSaysWhatIsWrongWithTheRoom(report); });
+  checks.add([this](Report& report) { testRoomPanelSaysWhereThePacksAndPROMsOfTheRoomComeFrom(report); });
   checks.add([this](Report& report) { testRoomPageShowsTheBackgroundOfTheRoom(report); });
   checks.add([this](Report& report) { testRoomPageShowsNoBackgroundOfTheRunsOfARoomThatSaysNone(report); });
   checks.add([this](Report& report) { testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(report); });
@@ -682,6 +691,19 @@ void RoomChecks::testRoomPageSaysWhatIsWrongWithTheRoom(Report& report) const {
   report.check("room: no page errors", errors.empty(), BrowserTests::json(errors));
 }
 
+void RoomChecks::testRoomPanelSaysWhereThePacksAndPROMsOfTheRoomComeFrom(Report& report) const {
+  const std::string room = R"json({"name":"Editors","machines":[{"label":"One","system":"Alto I","drive0":"disks/diablo/good/gypsy.dsk"},{"label":"Two","drive0":"contralto2/Disks/games.dsk"},{"label":"Three","drive0":"contralto2/Disks/games.dsk"}]})json";
+  const Room        page(_tests, "?room=rooms/editors.json", App::withoutPROMs({ { "**/rooms/editors.json", Route::fulfill(200, "application/json", room) } }));
+  page.statusOnceSettled();
+  const JSON shown = page.page().evaluate(SHOWN_ORIGINS);
+  report.check("room: the panel says, folded, where each pack of the room and the PROMs of its Altos come from, each once, with the site linked in a tab of its own",
+               shown == JSON::parse(R"json({"summary":"Where its packs and PROMs come from","folded":true,"origins":[["gypsy.dsk","Computer History Museum: PARC archive","_blank"],["games.dsk","ContrAlto 2","_blank"],["PROMs of the Alto I","ContrAlto 2","_blank"],["PROMs of the Alto II XM","ContrAlto 2","_blank"]]})json"), shown.stringify());
+  page.page().click("#roomOrigins summary");
+  const JSON open = page.page().evaluate("() => Array.from(document.querySelectorAll('#roomPanel > details[open] > summary')).map(summary => summary.textContent)");
+  report.check("room: unfolding where the packs come from folds Help, which leaves it the space", open == JSON::array({ "Info", "Where its packs and PROMs come from" }), open.stringify());
+  page.checkNoPageErrors(report);
+}
+
 void RoomChecks::testRoomPageShowsTheBackgroundOfTheRoom(Report& report) const {
   const JSON machines = JSON::parse(R"json([{"label":"One","backgroundColor":"#24483e","backgroundImage":"backgrounds/green.png","backgroundCredit":"Green","drive0":null},{"label":"Two","backgroundColor":"#24483e","backgroundImage":"backgrounds/green.png","backgroundCredit":"Green","drive0":null}])json");
   const JSON shown    = shownBackgroundOf(JSON::object({ { "name", "Photo" }, { "backgroundColor", "#f3ead2" }, { "backgroundImage", BACKGROUND_PATH }, { "backgroundFit", "fit" }, { "backgroundCredit", "PARC, 2006 <b>" }, { "machines", machines } }), report);
@@ -982,8 +1004,8 @@ void RoomChecks::testRoomPageShowsTheHelpOfTheRoom(Report& report) const {
   const Room room(_tests, Room::TWO_STATIONS_ROOM);
   room.statusOnceSettled();
   const JSON shown = room.page().evaluate(SHOWN_ROOM_PANEL);
-  report.check("room: the panel has three parts, Info with the name and the description of the room, Help and Using Interim",
-               shown["shown"] == JSON(true) && shown["parts"] == JSON::array({ "Info", "Help", "Using Interim" }) && shown["name"] == given["name"] && shown["description"] == JSON(withoutBackquotes(given["description"].asString())), shown.stringify());
+  report.check("room: the panel has four parts, Info with the name and the description of the room, where its packs and PROMs come from, Help and Using Interim",
+               shown["shown"] == JSON(true) && shown["parts"] == JSON::array({ "Info", "Where its packs and PROMs come from", "Help", "Using Interim" }) && shown["name"] == given["name"] && shown["description"] == JSON(withoutBackquotes(given["description"].asString())), shown.stringify());
   report.check("room: the panel shows the steps of help/rooms/two-stations.html, each with the Alto it is for",
                shown["steps"].size() == 6 && shown["steps"][0] == JSON("Delete the local copy") && shown["machines"] == JSON::array({ labels[0], labels[1], labels[0], labels[0], labels[0], labels[0] }), shown.stringify());
   report.check("room: the panel offers a button for each command to type, enabled once the room runs",

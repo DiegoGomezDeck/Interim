@@ -33,6 +33,7 @@ private:
   static const std::string BACKGROUND_PATH;
   static const std::string SHOWN_LOBBY_QUESTION;
   static const std::string SHOWN_BACKGROUND;
+  static const std::string SHOWN_ORIGINS;
   static const std::string RECORD_PASTES_TO_THE_WORKERS;
   static const std::string ONE_ALTO;
   static const std::string TITLES_AND_SCREENS;
@@ -83,6 +84,8 @@ private:
   void testRoomPageSaysWhichScriptMakesThePackItCannotFetch(Report& report) const;
 
   void testRoomPageSaysWhatIsWrongWithTheRoom(Report& report) const;
+
+  void testRoomPanelSaysWhereThePacksAndPROMsOfTheRoomComeFrom(Report& report) const;
 
   void testRoomPageShowsTheBackgroundOfTheRoom(Report& report) const;
 

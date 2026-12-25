@@ -129,6 +129,11 @@ button:disabled { color: var(--faint); cursor: default; }
 .helpPanelPart p:empty { display: none; }
 .snapshotNotes { white-space: pre-line; }
 
+.origins { margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+.origins .name { font-weight: 600; }
+.origins .account { margin-top: 4px; color: var(--muted); }
+.helpPanelPart .origins > li { margin-bottom: 12px; }
+
 .helpText > ol { margin: 16px 0 0; padding: 0; list-style: none; counter-reset: step; }
 .helpText > ol > li { position: relative; padding: 0 0 14px 34px; counter-increment: step; }
 .helpText > ol > li::before { content: counter(step); position: absolute; top: 0; left: 0; width: 24px; height: 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-high); font-size: 12px; line-height: 22px; text-align: center; }
