@@ -53,4 +53,5 @@ recorded in `~/.cache/interim/verified-trees`, unless something missing on the c
 The screenshots on the cards ([resources/screenshots/](../resources/screenshots/README.md)) and the background images
 ([resources/backgrounds/](../resources/backgrounds/README.md)) are in git, and the web page and the iPad and iPhone app take them in as they are built. A run
 with no screenshot yet says No screenshot on its card. To add one, press the Screenshot button in the card of its Alto, save the PNG
-as `resources/screenshots/<name>.png`, as the `screenshot` of the run or room file says, and build again.
+as `resources/screenshots/<name>.png`, as the `screenshot` of the run or room file says, and build again. Every run and every room has
+a screenshot, and `tools/tests/pictures-test.sh` fails when one lacks it.

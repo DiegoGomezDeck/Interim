@@ -16,6 +16,10 @@ picturesIn() {
    (cd "${RESOURCES}" && ls "${folder}"/*.{jpg,png} 2>/dev/null) | LC_ALL=C sort
 }
 
+roomsWithNoScreenshot() {
+   (cd "${RESOURCES}/rooms" && grep -L -e '^  "screenshot": ' -- *.json) || true
+}
+
 uncredited() {
    local picture
    while IFS= read -r picture; do
@@ -25,6 +29,12 @@ uncredited() {
 
 assertEquals "" "$(comm -13 <(namedPictures screenshot) <(picturesIn screenshots))" \
    "resources/screenshots/ has only screenshots that a run or a room names"
+assertEquals "" "$(comm -23 <(namedPictures screenshot) <(picturesIn screenshots))" \
+   "each screenshot that a run or a room names is in resources/screenshots/"
+assertEquals "" "$(grep -L -e '"screenshot": ' "${RESOURCES}"/runs/*.json || true)" \
+   "each run names a screenshot"
+assertEquals "" "$(roomsWithNoScreenshot)" \
+   "each room names a screenshot of its own, apart from those of its machines"
 assertEquals "" "$(namedPictures screenshot | grep -v -E -e '^screenshots/[a-z0-9]+(-[a-z0-9]+)*\.png$' || true)" \
    "each run and each room names a screenshot with words in lowercase joined by dashes"
 assertEquals "" "$(grep -ohE '"screenshot" *: *"[^"]+"' "${RESOURCES}"/runs/*.json | sort | uniq -d)" \

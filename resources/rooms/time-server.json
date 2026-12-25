@@ -2,6 +2,7 @@
   "name": "An Alto learns the time and its network from a Gateway (time-server)",
   "description": "The Mesa Alto Gateway of 1982, host 1 of net 1, and an Alto II with the diagnostics disk, station 101, on the room's Ethernet cable: station 101 learns the date and its net from the Gateway",
   "help": "Station 101 learns the date and its net from the Gateway's Time Server over the room's cable. Click or tap an Alto to type on it. On the Gateway type `Install`, `n`, your name, a disk name and `n`; once the Alto has booted again `SetTime/mz`, a date as `22-Dec-82 12:00` and the zone `-1`; then `RunMesa Gateway`, and wait about two minutes for its last lines, HostWatcher and TimeChecker. Hold YELLOW on the gray background, release it on TimeServer in the menu Inactive, and click UseCurrent! with RED: now the Gateway trusts its clock. On station 101 type `SetTime`: the date comes over the cable, and Alto 0#101# in its header, a net it does not know, becomes Alto 1#101#.",
+  "screenshot": "screenshots/time-server.png",
   "topics": ["network"],
   "snapshots": [
     {
