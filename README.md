@@ -132,7 +132,8 @@ the keyset work. Help in the Lobby shows it, and so does the last part of the pa
 - Drawings: `jam` is JaM, the language that PostScript comes from: you type a line and it draws. `griffin` makes illustrations of lines, curves and filled areas, and
   has eight of PARC to open. `./fetch-resources.sh` builds the pack of each from its files in the second archive of the Computer History Museum.
 - Links: in `poppy`, a program of 1978, you click a term in bold to jump to where it is defined, in the same document or in another, Back returns, and you can add a
-  link of your own. `./fetch-resources.sh` builds its pack from the files in the same archive.
+  link of your own. `./fetch-resources.sh` builds its pack from the files in the same archive. In the room `network-poppy` the same documents are on
+  Ivy, a file server, as in 1978, and a link that Alan adds shows for Adele.
 - Bravo and Draw have each one a run too, `bravo` and `draw`, with a help to learn them.
 - More programs with a run each: `markup` paints, with what was almost certainly the first pop-up menu; `sil` draws circuits and `icarus` chips, and their
   help makes an adder and a transistor step by step; `neptune` copies and deletes files.
@@ -163,6 +164,7 @@ of a run file, so it needs no other file. All of them run at once; a click or a 
 | `network-print` | An Alto sends a memo to the print server, whose Dover prints it | yes |
 | `network-bravo-print` | You write a line in Bravo and print the document on the Dover | yes |
 | `network-mail` | Alan writes to Adele with Laurel, through an IFS file server. Make its disk first, once: `./fetch-resources.sh` and then `./build-ivy-pack.sh` | yes |
+| `network-poppy` | Alan and Adele read with Poppy the documents of an IFS file server, and share a link. Make the server's disk first, once, as for `network-mail`; if you made it before it had these documents, run `./build-ivy-pack.sh` again | yes |
 | `network-smalltalk-ftp` | Smalltalk-76 fetches a picture from another Alto and shows it | yes |
 
 ## Emulated hardware

@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <filesystem>
 #include <map>
+#include <regex>
 #include <set>
 #include <sstream>
 #include <string>
@@ -95,6 +96,10 @@ static void addOnce(std::vector<std::string>* texts, const std::string& text) {
   }
 }
 
+static std::string withAngleBrackets(const std::string& html) {
+  return std::regex_replace(std::regex_replace(html, std::regex("&lt;"), "<"), std::regex("&gt;"), ">");
+}
+
 static std::map<size_t, std::vector<std::string>> commandsByMachine(const std::string& text) {
   std::map<size_t, std::vector<std::string>> commands;
   size_t                                     machine = 0;
@@ -105,7 +110,7 @@ static std::map<size_t, std::vector<std::string>> commandsByMachine(const std::s
       machine = (size_t) std::stoul(scanner.upTo("\""));
     }
     if (scanner.skip("code class=\"type\">")) {
-      addOnce(&commands[machine], scanner.upTo("<"));
+      addOnce(&commands[machine], withAngleBrackets(scanner.upTo("<")));
     }
     scanner.through("<");
   }
