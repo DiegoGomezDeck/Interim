@@ -12,25 +12,27 @@ namedPictures() {
 }
 
 picturesIn() {
-   local folder="$1" extension="$2"
-   (cd "${RESOURCES}" && ls "${folder}"/*."${extension}") | LC_ALL=C sort
+   local folder="$1"
+   (cd "${RESOURCES}" && ls "${folder}"/*.{jpg,png} 2>/dev/null) | LC_ALL=C sort
 }
 
 uncredited() {
    local picture
    while IFS= read -r picture; do
       grep -q -F -e "\`$(basename "${picture}")\`" "${RESOURCES}/backgrounds/README.md" || echo "${picture}"
-   done < <(picturesIn backgrounds jpg)
+   done < <(picturesIn backgrounds)
 }
 
-assertEquals "" "$(comm -13 <(namedPictures screenshot) <(picturesIn screenshots png))" \
+assertEquals "" "$(comm -13 <(namedPictures screenshot) <(picturesIn screenshots))" \
    "resources/screenshots/ has only screenshots that a run or a room names"
 assertEquals "" "$(namedPictures screenshot | grep -v -E -e '^screenshots/[a-z0-9]+(-[a-z0-9]+)*\.png$' || true)" \
    "each run and each room names a screenshot with words in lowercase joined by dashes"
 assertEquals "" "$(grep -ohE '"screenshot" *: *"[^"]+"' "${RESOURCES}"/runs/*.json | sort | uniq -d)" \
    "each run names a screenshot of its own"
-assertEquals "$(namedPictures backgroundImage | grep -e '^backgrounds/')" "$(picturesIn backgrounds jpg)" \
+assertEquals "$(namedPictures backgroundImage | grep -e '^backgrounds/')" "$(picturesIn backgrounds)" \
    "resources/backgrounds/ has each background image the runs and the rooms name in backgrounds/, and no other"
+assertEquals "" "$(namedPictures backgroundImage | grep -v -e '^backgrounds/' || true)" \
+   "each background image that a run or a room names is in git"
 assertEquals "" "$(uncredited)" \
    "resources/backgrounds/README.md says where each background image comes from"
 

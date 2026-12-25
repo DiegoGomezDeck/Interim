@@ -44,14 +44,11 @@ repository root, in this order:
 
 ### Pictures
 
-The screenshots on the cards ([resources/screenshots/](resources/screenshots/README.md)) and two background images
-([resources/backgrounds/](resources/backgrounds/README.md)) are in git, though Interim's license does not cover them. Some runs have
+The screenshots on the cards ([resources/screenshots/](resources/screenshots/README.md)) and the background images
+([resources/backgrounds/](resources/backgrounds/README.md)) are in git. Interim's license covers the two backgrounds with balloons, drawn
+for Interim, and none of the other pictures. Some runs have
 no screenshot yet, and their card says No screenshot. To add one, press the Screenshot button in the card of its Alto, save the PNG
 as `resources/screenshots/<name>.png`, as the `screenshot` of the run or room file says, and build again.
-
-A third background image, the cover of BYTE of August 1981, is not in git, and no script downloads it: without it the page
-around the Alto keeps its plain color, and all the rest works. To have it, save your own as
-`resources/restricted/backgrounds/byte-1981-08.jpg`, which `./fetch-resources.sh` keeps.
 
 The web page and the iPad and iPhone app take the pictures in as they are built.
 

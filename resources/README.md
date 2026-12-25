@@ -2,7 +2,7 @@
 
 The run files (`runs/`) and the room files (`rooms/`), which the web and the iOS app share, are ours and are in git: see
 "Runs" and "Rooms" in `Emscripten/README.md`. So are their help texts (`help/`), which say how to do each demo. In git too, but
-not ours to license, are the pictures of the lobby (`screenshots/`) and two images behind the Altos (`backgrounds/`).
+not ours to license, are the pictures of the lobby (`screenshots/`) and two of the images behind the Altos (`backgrounds/`).
 
 The rest is historical Alto material: microcode PROMs, disk images, microcode sources, documents and the CHM and
 bitsavers archives. None of it is in git. Two scripts download it on each machine:
@@ -13,10 +13,10 @@ bitsavers archives. None of it is in git. Two scripts download it on each machin
 
 ## What may be published
 
-Interim is MIT. Only what we write is published under that license: the code, the tools, the runs, the rooms, their help texts, this README and
-`MANIFEST.sha256`. The pictures in `screenshots/` and `backgrounds/` are in git and outside that license: the README of each folder says
-what they show and where they come from. The rest is fetched on each machine and stays out of git, so the repository can be made
-public at any time.
+Interim is MIT. Only what we write is published under that license: the code, the tools, the runs, the rooms, their help texts,
+the two backgrounds with balloons, this README and `MANIFEST.sha256`. The other pictures in `screenshots/` and `backgrounds/`
+are in git and outside that license: the README of each folder says what they show and where they come from. The rest is fetched
+on each machine and stays out of git, so the repository can be made public at any time.
 
 | Path | Origin | Status |
 |---|---|---|
@@ -28,7 +28,7 @@ public at any time.
 | `restricted/contralto2/` | ROMs and disks bundled with ContrAlto 2 | the BSD-3 license covers ContrAlto's code, not the Xerox material it bundles |
 | `restricted/preservation/` | `tools/fetch-preservation.sh` | as each origin states: private use |
 | `screenshots/` | Taken with Interim, one PNG per run or room | in git; they show historical software, which Interim's license does not cover |
-| `backgrounds/` | Published pictures prepared by hand, each credited in `backgrounds/README.md` | in git; they belong to their authors and publishers, and Interim's license does not cover them |
+| `backgrounds/` | Two drawings with balloons, made for Interim, and published pictures prepared by hand, each credited in `backgrounds/README.md` | in git; Interim's license covers the two drawings; the others belong to their authors and publishers |
 | `restricted/backgrounds/` | Images prepared by hand that stay out of git; the scripts download none | as each image's source states: private use |
 | `restricted/snapshots/` | Made by hand on the developer's machine: a room as it was at one moment, its packs included, which the `snapshots` of its room or run file name | they hold Xerox software: private use, never redistributed |
 | `gpl/salto/` | SALTO simulator | GPL: reading only; no code from it goes into Interim |

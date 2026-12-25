@@ -248,8 +248,8 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
   The lobby paints the run's card with it, its texts dark on a light color (`BackgroundColor::isLight`); a run in
   black, said or not, keeps the plain card. A room shows its own, not those of its runs.
 - `backgroundImage`: optional, an image behind the run's Alto, over its `backgroundColor`, shown as it is: the path of a
-  JPEG in `backgrounds/` (`resources/backgrounds/`, in git, each credited in its README) or of a JPEG or PNG in
-  `restricted/` (`resources/restricted/`, never in git nor published), as `"restricted/backgrounds/byte-1981-08.jpg"`.
+  JPEG or PNG in `backgrounds/` (`resources/backgrounds/`, in git, each credited in its README), as
+  `"backgrounds/balloons-by-day.png"`, or in `restricted/` (`resources/restricted/`, never in git nor published).
   Any other value is refused. An image that is missing leaves the color. A room shows its own, not those of its runs.
 - `backgroundFit`: optional, how the image takes the page: `"fill"`, the default, covers it and may cut the image;
   `"fit"` shows it whole; `"tile"` repeats it at its own size. Any other value is refused.
