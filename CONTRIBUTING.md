@@ -41,5 +41,5 @@ unit tests: `./test.sh`. Those that need them are skipped, with a message.
 ## Send it
 
 `main` takes changes only through pull requests. Fork the repository, make a branch, and open a pull request with one topic in it, that says what
-changes and which of the checks above you ran. GitHub runs the C++ tests and those of the scripts on it, without ROMs or disks; the maintainer runs the rest before
-merging. Your contribution is published under Interim's [MIT license](LICENSE).
+changes and which of the checks above you ran. GitHub runs the C++ unit tests, those of the scripts and the browser tests on it, without ROMs or disks; the
+maintainer runs the rest. Your contribution is published under Interim's [MIT license](LICENSE).

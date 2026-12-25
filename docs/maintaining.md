@@ -14,7 +14,7 @@ What whoever merges and publishes changes needs, apart from the [README](../READ
 pushes. When a check fails, the branch goes back to where it was. The Java SDK follows apart, with `./update-java-sdk.sh`.
 
 It fetches from GitHub first. When `main` is only behind, as after merging a pull request there, it brings `main` up to date and then applies the
-mbox. When both have moved, or the fetch fails, it stops before touching anything and says why.
+mbox; the checks cover the commits it brought too, as GitHub has no ROMs or disks. When both have moved, or the fetch fails, it stops before touching anything and says why.
 
 When the resulting tree is one that already passed every check on this computer, it only builds the wasm and pushes. Those trees are
 recorded in `~/.cache/interim/verified-trees`, unless something missing on the computer skipped a test.
