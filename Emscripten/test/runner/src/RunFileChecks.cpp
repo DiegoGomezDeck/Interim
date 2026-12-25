@@ -10,7 +10,6 @@ const std::string                                             RunFileChecks::MOU
 const std::vector<std::string>                                RunFileChecks::BRAVO_X_HELP         = { MOUSE_HELP, "Save all", "Documents", "Get", "Exec", "`BravoX`" };
 const std::vector<std::pair<std::string, std::string>>        RunFileChecks::BRAVO_X_RUNS         = { { "bravox.json", "Bravo X starts by itself." }, { "bravox-bfs.json", "Type `BravoX` to start Bravo X." }, { "bravox54.json", "Type `BravoX` to start Bravo X." } };
 const std::string                                             RunFileChecks::BRAVO_HELP           = "Type `Bravo` to start Bravo. " + MOUSE_HELP + " In the text RED selects a character, YELLOW a word, and BLUE extends the selection. Bravo's commands are one typed letter: `i` (Insert) types before the selection until ESC, `d` (Delete) deletes it, `p` (Put) saves the document and `g` (Get) opens one, each on the file name typed then ESC, and `q` (Quit) then Return goes back to the Executive.";
-const std::vector<std::string>                                RunFileChecks::BRAVO_RUNS           = { "bcpl.json", "bcplprog.json", "boggsifsscavdisk.json", "bravo.json", "cable-diag.json", "diag.json", "diags.json", "gamesb.json", "gsl.json", "ifs-trident.json", "ifs.json", "josh.json", "mesa5.json", "mesaprog.json", "nonprog-bfs.json", "nonprog.json", "proofreader.json", "st76boot.json", "st76experiment.json", "stancsl.json", "tdisk4.json", "tdisk8.json", "trident-blank.json", "xmst76.json" };
 const std::vector<std::string>                                RunFileChecks::SMALLTALK_76_RUNS    = { "xmsmall.json", "st76.json", "xmst76.json", "diablo44-blank.json", "st80.json", "st76-boots.json" };
 const std::vector<RunFileChecks::Smalltalk80>                 RunFileChecks::SMALLTALK_80_RUNS    = { { "st80-asprstlk.json", "asprstlk.dsk", "fillram;d80load alto.im" }, { "st80-st80src.json", "st80src.dsk", "fillram;alto80load alto.im" } };
 const std::vector<std::string>                                RunFileChecks::MUSIC_TYPED          = { "12/18 1200", "@hh", "resume hh.sv2", "hh p" };
@@ -21,10 +20,10 @@ const std::vector<std::string>                                RunFileChecks::ANI
 const std::string                                             RunFileChecks::SHIFT_LF             = "`";
 const std::map<std::string, std::vector<std::string>>         RunFileChecks::TYPED_COMMANDS       = {
   { "xmsmall.json", { "resume xmsmall.boot", "Rectangle new fromuser comp.", "ParagraphEditor understands: 'complementfrom: a to: b [super complementfrom: a to: b. super complementfrom: (a origin+2 rect: a corner+2) to: (b origin+2 rect: b corner+2)]'", "ParagraphEditor understands: 'scrollUp: n [self scrollby: n asFloat/self lineheight]'" } },
-  { "xmst76.json", { "resume xmsmall.boot" } },
-  { "diablo44-blank.json", { "resume xmsmall.boot" } },
+  { "xmst76.json", { "resume xmsmall.boot", "Rectangle new fromuser comp." } },
+  { "diablo44-blank.json", { "resume xmsmall.boot", "Rectangle new fromuser comp." } },
   { "st76.json", { "resume release.boot", "ParagraphEditor understands: 'scrollUp: n [self scrollby: n asFloat/self lineheight]'", "BitRect new filin: 'actionpic'; show.", "BitRect new filin: 'balloon'; show.", "BitRect new filin: 'defaultpic'; show.", "BitRect new filin: 'elf'; show.", "BitRect new filin: 'toolpic'; show." } },
-  { "st80.json", { "resume small.boot" } },
+  { "st80.json", { "resume small.boot", "Rectangle new fromuser comp." } },
   { "st80-asprstlk.json", { "fillram;d80load alto.im", "3+4", "100 factorial" } },
   { "st80-maststlk.json", { MASTSTLK_COMMAND, "3+4", "100 factorial" } },
   { "st80-st80src.json", { "fillram;alto80load alto.im", "fillram;alto80load snapshot.im", "3+4", "100 factorial" } },
@@ -99,7 +98,7 @@ const std::map<std::string, std::vector<std::string>>         RunFileChecks::TYP
   { "stancsl.json", { "Draw", "icarus2", "Laurel", "Markup", "Neptune", "Sil" } },
   { "nonprog-bfs.json", { "Bravo/e" } },
   { "poppy.json", { "RunMesa Poppy.image" } },
-  { "proofreader.json", { "Bravo/e" } },
+  { "proofreader.json", { "Bravo/e", "ProofReader typo.txt", "Type QSpell.Tx" } },
   { "gsl.json", { "CHAT", "DRAW", "Laurel", "MARKUP", "Neptune" } },
   { "bcpl.json", { "CHAT", "DRAW", "MARKUP", "Neptune", "SCAVENGER" } }
 };

@@ -1,11 +1,30 @@
 <details data-include="disks"></details>
-<h3>Start one</h3>
-<figure data-include="card-commands"></figure>
-<ul>
-  <li><code>resume calendar.boot</code> the Smalltalk-76 calendar for the Alto, on a shorter screen</li>
-  <li><code>resume xmcalendar.boot</code> the calendar for the Alto XM, with a work calendar, a personal calendar, a workspace and a class browser</li>
-  <li><code>resume QuickSilver.boot</code> a publication layout system, with the windows SamplePublication, QuickSilver Demo and UserView workspace</li>
-</ul>
+<p>Start one of the three. To change to another, start the demo again.</p>
+<ol>
+  <li>
+    <h3>QuickSilver, to lay out pages</h3>
+    <p><code class="type">resume QuickSilver.boot</code></p>
+    <p class="see">The tabs <samp>SamplePublication</samp>, <samp>QuickSilver Demo</samp> and <samp>UserView workspace</samp> at the top of a white window.</p>
+    <p>Click <b class="red">RED</b> in the white window.</p>
+    <p class="see">A page with two columns of text, which tell where the name QuickSilver comes from. The ruler and the position of the mouse in points are at the top.</p>
+    <p>Hold <b class="blue">BLUE</b> and release it on <samp>under</samp>.</p>
+    <p class="see">The window goes behind, and the code of QuickSilver shows: the class <samp>PublicationViewer</samp>.</p>
+  </li>
+  <li>
+    <h3>The calendar</h3>
+    <p><code class="type">resume xmcalendar.boot</code></p>
+    <p class="see">The windows <samp>work calendar</samp> and <samp>personal calendar</samp>, still white.</p>
+    <p>Hold <b class="yellow">YELLOW</b> in the work calendar and release it on <samp>enter</samp>.</p>
+    <p class="see">In less than a minute, the calendar of 30 May 1980: a form for an event and, below, a line for each day.</p>
+    <p>Click <b class="red">RED</b> on a day, hold <b class="yellow">YELLOW</b> on it until its menu shows, and release it on <samp>into future a week</samp>.</p>
+    <p class="see">Seven more days at the end of the list.</p>
+  </li>
+  <li>
+    <h3>The calendar for an Alto with less memory</h3>
+    <p><code class="type">resume calendar.boot</code></p>
+    <p class="see">The same two calendars on a shorter screen. It opens as the other one, on 31 May 1979.</p>
+  </li>
+</ol>
 <p>The Alto OS of this pack is not installed. <code>resume</code> works without it, but programs that need the files of the OS, such as Ftp and Swat, fail until it is.</p>
 <details data-include="install"></details>
 <details data-include="mouse"></details>
