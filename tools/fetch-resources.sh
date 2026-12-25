@@ -70,6 +70,7 @@ source "$ROOT/tools/download.sh"
 
 DOWNLOADED=""
 NOT_DOWNLOADED=""
+SITES_THAT_DO_NOT_ANSWER=" "
 
 log() {
   echo "fetch-resources: $*"
@@ -524,10 +525,19 @@ download() {
     log "$url already downloaded"
     return
   fi
+  local site failure=0
+  site="$(cut -d / -f 3 <<< "$url")"
+  if [[ "$SITES_THAT_DO_NOT_ANSWER" == *" $site "* ]]; then
+    log "$site does not answer: leaving out $url" >&2
+    note_not_downloaded "$url"
+    return 1
+  fi
   log "downloading $url"
-  local failure=0
   download_verified "$url" "$target" has_digest "$algorithm" "$digest" || failure=$?
-  if [ "$failure" -eq "$COULD_NOT_DOWNLOAD" ]; then
+  if [ "$failure" -eq "$SITE_DOES_NOT_ANSWER" ]; then
+    SITES_THAT_DO_NOT_ANSWER="$SITES_THAT_DO_NOT_ANSWER$site "
+  fi
+  if [ "$failure" -eq "$COULD_NOT_DOWNLOAD" ] || [ "$failure" -eq "$SITE_DOES_NOT_ANSWER" ]; then
     rm -f "$target.part"
     log "could not download $url" >&2
     note_not_downloaded "$url"

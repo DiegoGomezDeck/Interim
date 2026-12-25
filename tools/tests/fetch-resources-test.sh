@@ -9,6 +9,7 @@ SANDBOX="$(mktemp -d)"
 FAKE_BIN="${SANDBOX}/bin"
 RECORDED_DOWNLOADS="${SANDBOX}/downloads"
 FAILING_URLS="${SANDBOX}/failing-urls"
+UNANSWERED_URLS="${SANDBOX}/unanswered-urls"
 DIFFERENT_URLS="${SANDBOX}/different-urls"
 INSTALLED="${SANDBOX}/resources/restricted"
 RESTRICTED="${SANDBOX}/resources/.cache/next/restricted"
@@ -37,6 +38,9 @@ echo "\${url} \${options[*]}" >> "${RECORDED_DOWNLOADS}"
 if grep -qxF -- "\${url}" "${FAILING_URLS}" 2>/dev/null; then
    echo "part of \${url}" > "\${target}"
    exit 22
+fi
+if grep -qxF -- "\${url}" "${UNANSWERED_URLS}" 2>/dev/null; then
+   exit 28
 fi
 if grep -qxF -- "\${url}" "${DIFFERENT_URLS}" 2>/dev/null; then
    echo "a different scan of \${url}" > "\${target}"
@@ -488,7 +492,7 @@ installSandboxedScript
 
 runPlaceBitsaversDocuments > /dev/null
 assertEquals "${EXPECTED_URLS}" "$(downloadedUrls)" "place_bitsavers_documents downloads the pinned schematics and Hardware Manuals from the archive.org mirror of bitsavers"
-assertContains "$(cat "${RECORDED_DOWNLOADS}")" "$(documentUrl 216389H_Disk_Control_May78.pdf) -f -L --retry 3 -s -S --retry-delay 5" "place_bitsavers_documents fails on HTTP errors, follows redirects and retries"
+assertContains "$(cat "${RECORDED_DOWNLOADS}")" "$(documentUrl 216389H_Disk_Control_May78.pdf) -f -L --retry 3 --connect-timeout 20 --speed-time 60 -s -S --retry-delay 5" "place_bitsavers_documents fails on HTTP errors, follows redirects, retries, and does not wait forever for a site that does not answer or stops sending"
 while read -r url path sha1; do
    assertPlaced "${path}" "${url}" "place_bitsavers_documents places $(basename "${path}") in restricted/$(dirname "${path}")"
 done <<< "${DOCUMENTS}"
@@ -523,6 +527,16 @@ assertContains "${OUTPUT}" "fetch-resources: ${DIFFERENT_URL} does not have the 
 assertMissing "${DOWNLOADS}/bitsavers/schematics/216389D_Disk_Control_Oct76.pdf" "place_bitsavers_documents keeps nothing of a document that does not have its pinned sha1"
 assertMissing "${DOWNLOADS}/bitsavers/schematics/216389D_Disk_Control_Oct76.pdf.part" "place_bitsavers_documents keeps no part of a document that does not have its pinned sha1"
 rm -f "${DIFFERENT_URLS}"
+
+head -1 <<< "${DOCUMENTS}" | cut -d ' ' -f 1 > "${UNANSWERED_URLS}"
+rm -rf "${RESTRICTED}" "${DOWNLOADS}"
+OUTPUT="$(runPlaceBitsaversDocuments 2>&1)" || true
+assertEquals "$(cat "${UNANSWERED_URLS}")" "$(downloadedUrls)" "place_bitsavers_documents asks a site that does not answer only once"
+assertContains "${OUTPUT}" "fetch-resources: archive.org does not answer: leaving out $(documentUrl Tricon.pdf)" "place_bitsavers_documents names each document it does not ask for, as its site does not answer"
+OUTPUT="$(PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CACHE"; place_bitsavers_documents; place_github_disks' unansweredSite "${SANDBOX}/tools/fetch-resources.sh" 2>&1)" || true
+assertEquals "3" "$(ls "${DOWNLOADS}/github" 2>/dev/null | wc -l | tr -d ' ')" "fetch-resources still downloads from the other sites when one does not answer"
+rm -rf "${UNANSWERED_URLS}" "${DOWNLOADS}/github" "${RESTRICTED}/disks" "${SANDBOX}/resources/.cache/placed-disks"
+runPlaceBitsaversDocuments > /dev/null 2>&1
 
 MAINTENANCE_SCHEMATICS_DIGEST="$(shasum -a 256 < "${DOWNLOADS}/bitsavers/schematics/AltoIIMaintSchem_1978.pdf" | cut -d ' ' -f 1)"
 runMainWithoutMirrors --write-manifest > /dev/null 2>&1 || true

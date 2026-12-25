@@ -79,8 +79,12 @@ Every source is pinned, by commit or by digest, so every run produces the same f
 6. Places the disks (see below), downloading `tools/github-disks` (sha256) into `.cache/downloads/` first.
 7. Downloads `tools/bitsavers-documents` (sha1) into `.cache/downloads/` and copies them into `restricted/bitsavers/`.
 8. Verifies `MANIFEST.sha256`, or writes it with `--write-manifest`. If a file differs, it stops here and changes nothing.
+   What could not be downloaded, or is no longer the pinned file, is left out, with the packs that need it, unless the file
+   installed before is still good. `--write-manifest` needs every file.
 9. Replaces `restricted/` and `gpl/` with the next ones, except `restricted/screenshots/`, `restricted/preservation/`,
    `restricted/backgrounds/`, `restricted/snapshots/` and the pack of Ivy, and says what it downloaded and which files are new, changed or removed.
+   If it left anything out, it ends with status 1 and a list of what: every other run and room works. Run it again later to get the rest:
+   it downloads only what is missing. A site that does not answer is asked once each time.
 
 A new disk or document means a new line in its `tools/` file, then `./fetch-resources.sh --write-manifest` and a commit
 of the manifest. A new site it comes from means a new `Credit` in `cpp/InterimHost/credits/Credits.cpp`, which the web page and the

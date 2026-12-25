@@ -52,7 +52,7 @@ fetch_file() {
   log "downloading $url"
   local failure=0
   download_verified "$url" "$target" verifies "$bytes" "$sha1" "$md5" || failure=$?
-  if [ "$failure" -eq "$COULD_NOT_DOWNLOAD" ]; then
+  if [ "$failure" -eq "$COULD_NOT_DOWNLOAD" ] || [ "$failure" -eq "$SITE_DOES_NOT_ANSWER" ]; then
     fail "could not download $url"
     return
   fi

@@ -8,6 +8,7 @@ ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 SANDBOX="$(mktemp -d)"
 FAKE_BIN="${SANDBOX}/bin"
 RECORDED_DOWNLOADS="${SANDBOX}/downloads"
+UNANSWERED_URLS="${SANDBOX}/unanswered-urls"
 INTERRUPTED_URLS="${SANDBOX}/interrupted-urls"
 DIFFERENT_URLS="${SANDBOX}/different-urls"
 PRESERVATION="${SANDBOX}/resources/restricted/preservation"
@@ -39,6 +40,9 @@ remainder="\$(printf 'file at %s\n' "\${url}" | tail -c "+\$((offset + 1))")"
 if grep -qxF -- "\${url}" "${INTERRUPTED_URLS}" 2>/dev/null; then
    printf '%s' "\${remainder:0:10}" >> "\${target}"
    exit 18
+fi
+if grep -qxF -- "\${url}" "${UNANSWERED_URLS}" 2>/dev/null; then
+   exit 7
 fi
 if grep -qxF -- "\${url}" "${DIFFERENT_URLS}" 2>/dev/null; then
    remainder="a different copy of \${url}"
@@ -109,7 +113,7 @@ STATUS=0
 OUTPUT="$(runFetch 2>&1)" || STATUS=$?
 assertEquals "0" "${STATUS}" "fetch-preservation succeeds when every file downloads and verifies"
 assertEquals "$(contentOf "${MANUAL_URL}")" "$(cat "${PRESERVATION}/schematics-manuals/${MANUAL_PATH}" 2>&1)" "fetch-preservation places a file with spaces and ! in restricted/preservation/<group>/<path>"
-assertContains "$(cat "${RECORDED_DOWNLOADS}" 2>&1)" "${MANUAL_URL} -f -L --retry 3 -C -" "fetch-preservation fails on HTTP errors, follows redirects, retries and resumes"
+assertContains "$(cat "${RECORDED_DOWNLOADS}" 2>&1)" "${MANUAL_URL} -f -L --retry 3 --connect-timeout 20 --speed-time 60 -C -" "fetch-preservation fails on HTTP errors, follows redirects, retries and resumes"
 assertMissing "${PRESERVATION}/schematics-manuals/${MANUAL_PATH}.part" "fetch-preservation keeps no .part of a verified download"
 assertContains "${OUTPUT}" "fetch-preservation: 1 downloaded, 0 already present, 0 failed" "fetch-preservation sums up what it did"
 
@@ -126,6 +130,11 @@ assertEquals "file at ht" "$(cat "${SMALLTALK_TARGET}.part" 2>&1)" "fetch-preser
 assertContains "${OUTPUT}" "fetch-preservation: could not download ${SMALLTALK_URL}" "fetch-preservation names the URL it could not download"
 assertContains "${OUTPUT}" "fetch-preservation: 0 downloaded, 0 already present, 1 failed" "fetch-preservation counts an interrupted download as failed"
 rm -f "${INTERRUPTED_URLS}"
+
+echo "${SMALLTALK_URL}" > "${UNANSWERED_URLS}"
+OUTPUT="$(runFetch 2>&1)" || true
+assertContains "${OUTPUT}" "fetch-preservation: could not download ${SMALLTALK_URL}" "fetch-preservation names the URL of a site that does not answer"
+rm -f "${UNANSWERED_URLS}"
 
 STATUS=0
 runFetch > /dev/null 2>&1 || STATUS=$?
@@ -176,7 +185,7 @@ assertEquals "$(contentOf "${FONT_URL}")" "$(cat "${PRESERVATION}/software-small
 
 rm -rf "${PRESERVATION}"
 runFetch software-smalltalk > /dev/null 2>&1 || true
-assertEquals "${FONT_URL} -f -L --retry 3 -C -" "$(recordedDownloads)" "fetch-preservation downloads only the groups it is given"
+assertEquals "${FONT_URL} -f -L --retry 3 --connect-timeout 20 --speed-time 60 -C -" "$(recordedDownloads)" "fetch-preservation downloads only the groups it is given"
 assertMissing "${PRESERVATION}/schematics-manuals" "fetch-preservation leaves alone the groups it is not given"
 
 STATUS=0
