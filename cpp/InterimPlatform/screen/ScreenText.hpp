@@ -3,6 +3,7 @@
 
 #include "display/FrameBuffer.hpp"
 #include "screen/ALFont.hpp"
+#include "screen/ScreenImages.hpp"
 #include "screen/TextImage.hpp"
 
 #include <string>
@@ -10,12 +11,8 @@
 
 class ScreenText {
 private:
-  const FrameBuffer& _frame;
+  const ScreenImages _images;
   const ALFont&      _font;
-
-  bool showsImage(const TextImage& image, bool ink) const;
-
-  bool matchesAt(const TextImage& image, int left, int top, bool ink) const;
 
   bool showsOnLine(const TextImage& image, int left, int top) const;
 
