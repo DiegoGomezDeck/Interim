@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ground="room" data-border="none">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,6 +12,7 @@
     <link rel="icon" type="image/png" href="icons/icon-512.png" sizes="512x512">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
     <link rel="stylesheet" href="interim.css">
+    <link rel="stylesheet" href="room-look.css">
     <style>
       html, body { height: 100%; }
       html { background: #000; --thumbnail-border: #808080; }
@@ -32,7 +33,7 @@
       #roomScreens > canvas.focused { box-shadow: none; }
       #roomScreens.overview > canvas, #roomScreens > canvas.thumbnail { cursor: pointer; }
       #roomScreens .away { visibility: hidden; }
-      #roomBackdrop { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+      #roomBackdrop { position: fixed; inset: 0; background: var(--ground, #000); image-rendering: pixelated; opacity: 0; pointer-events: none; }
       #roomScreens.alone { z-index: 5; }
       #roomScreens.alone #roomBackdrop { z-index: 1; opacity: 1; pointer-events: auto; }
       #roomScreens > canvas.focused, .altoOff.focused { z-index: 2; }
@@ -185,6 +186,7 @@
   </head>
   <body>
     <div id="roomBackground" class="background" aria-hidden="true"></div>
+    <div id="roomGround" aria-hidden="true"></div>
     <header class="masthead">
       <h1 class="brand">Interim</h1>
       <a id="roomLobby" class="button" href="./">Lobby</a>
@@ -216,6 +218,20 @@
             <p id="roomPanelDescription"></p>
             <p id="roomBackgroundCredit"></p>
             <label><input type="checkbox" id="roomTitles" autocomplete="off" checked> Show the title bars</label>
+            <fieldset id="roomGrounds" class="look">
+              <legend>Background</legend>
+              <label><input type="radio" name="roomGround" value="room" autocomplete="off" checked><span class="swatch"></span>Room's</label>
+              <label><input type="radio" name="roomGround" value="black" autocomplete="off"><span class="swatch"></span>Black</label>
+              <label><input type="radio" name="roomGround" value="gray" autocomplete="off"><span class="swatch"></span>Gray</label>
+              <label><input type="radio" name="roomGround" value="white" autocomplete="off"><span class="swatch"></span>White</label>
+              <label><input type="radio" name="roomGround" value="dither" autocomplete="off"><span class="swatch"></span>Dither</label>
+            </fieldset>
+            <fieldset id="roomBorders" class="look">
+              <legend>Border</legend>
+              <label><input type="radio" name="roomBorder" value="none" autocomplete="off" checked><span class="swatch"></span>None</label>
+              <label><input type="radio" name="roomBorder" value="black" autocomplete="off"><span class="swatch"></span>Black</label>
+              <label><input type="radio" name="roomBorder" value="white" autocomplete="off"><span class="swatch"></span>White</label>
+            </fieldset>
             <button type="button" id="roomSave" disabled>Save a snapshot…</button>
             <button type="button" id="roomOpen">Open a snapshot, room or run from my computer…</button>
             <input type="file" id="roomFile" hidden>
@@ -978,6 +994,14 @@
         document.getElementById("roomScreens").classList.toggle("withoutTitles", !event.target.checked);
       }
 
+      function paintTheGround(event) {
+        document.documentElement.dataset.ground = event.target.value;
+      }
+
+      function drawTheBorders(event) {
+        document.documentElement.dataset.border = event.target.value;
+      }
+
       function toggleThePanel() {
         showThePanel(document.getElementById("roomPanel").hidden);
       }
@@ -1212,6 +1236,8 @@
       document.getElementById("lobbyQuestion").addEventListener("close", giveTheAltoTheKeyboard);
       document.getElementById("saveQuestion").addEventListener("close", giveTheAltoTheKeyboard);
       document.getElementById("roomTitles").addEventListener("change", showOrHideTheTitles);
+      document.getElementById("roomGrounds").addEventListener("change", paintTheGround);
+      document.getElementById("roomBorders").addEventListener("change", drawTheBorders);
       document.getElementById("roomSave").addEventListener("click", askWhatToSave);
       document.getElementById("roomOverview").addEventListener("click", showTheOverview);
       openedFiles.openWith(document.getElementById("roomOpen"), document.getElementById("roomFile"), showThatItIsNotStarted);
