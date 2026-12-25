@@ -85,12 +85,18 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      URL, name in the pack and sha256; `pack` has the name of the pack and its sha256. They go into a copy of ContrAlto's `music.dsk`,
      whose OS is that of April 15, 1975: Gypsy does not start on the later ones. `tools/prepare-pack-for-1975-os` then does what
      `par` does not: that OS reads the free pages in `sys.stat`, and Gypsy wants the spare word of every file in `SysDir` to be 0.
+   - `tools/tex-pack/`: `tex-sources.dsk44`, with all that an Alto needs to compile TeX (1980), a Diablo 44 pack, as a Diablo 31
+     fills up before the end. `system-files` has the Mesa 6 compiler and its definitions, `files` the sources in the
+     [museum](https://xeroxparcarchive.computerhistory.org/cyan/tex/mesatex79sources/.index.html), one per row: URL, name and sha256. The three `.patch` files are our changes, with LF where the Alto has CR.
+     TeX reads the widths of the letters in `.tfm` files, and those of 1980 are lost: `tools/tex-metrics` makes them, as `metrics` lists,
+     from the fonts of the Dover called Clover (`clover.fonts`, 38 MB, the same that the Trident `spruce-server.dsk300` has), which print the
+     pages, or from the metrics of Computer Modern of December 1980 in the directory of Tioga. `demo.tex`, `math.tex` and `compile-tex.cm` are ours.
 6. Places the disks (see below), downloading `tools/github-disks` (sha256) into `.cache/downloads/` first.
 7. Verifies `MANIFEST.sha256`, or writes it with `--write-manifest`. If a file differs, it stops here and changes nothing.
    What could not be downloaded, or is no longer the pinned file, is left out, with the packs that need it, unless the file
    installed before is still good. `--write-manifest` needs every file.
 8. Replaces `restricted/` and `gpl/` with the next ones, except `restricted/screenshots/`, `restricted/preservation/`,
-   `restricted/backgrounds/`, `restricted/snapshots/` and the pack of Ivy, and says what it downloaded and which files are new, changed or removed.
+   `restricted/backgrounds/`, `restricted/snapshots/` and the packs of Ivy and TeX, and says what it downloaded and which files are new, changed or removed.
    Schematics and manuals that an earlier version placed in `restricted/bitsavers/` move to where `./fetch-documentation.sh` keeps them.
    If it left anything out, it ends with status 1 and a list of what: every other run and room works. Run it again later to get the rest:
    it downloads only what is missing. A site that does not answer is asked once each time.
@@ -107,9 +113,13 @@ Diablo 44, in `good/`, `repaired/` and `damaged/` as alto_files classifies them;
 are in `good/`, and those of `tools/pack-repairs` in `repaired/`, with the original still in `good/`.
 An image whose name is taken by a different one gets its origin as a suffix (`xmsmall-alto-files.dsk`);
 `.cache/placed-disks.log` lists the copies left out as duplicates. `restricted/disks/trident/` holds the Trident packs.
-One of them, `ivy.dsk300`, comes in no archive: `./build-ivy-pack.sh` builds it, once, after `./fetch-resources.sh`,
+`ivy.dsk300`, comes in no archive: `./build-ivy-pack.sh` builds it, once, after `./fetch-resources.sh`,
 and completes one made before it had the documents of Poppy or the photographs.
 Each build is a new pack, with its own dates, so `MANIFEST.sha256` does not list it, and `./fetch-resources.sh` keeps it.
+
+`restricted/disks/diablo/tex.dsk44`, with TeX (1980) compiled, comes in no archive either. `./build-tex-pack.sh` makes it, once,
+after `./fetch-resources.sh`: an Alto with no screen installs its OS, compiles and binds the sources of `tex-sources.dsk44`, in 10 to 20 minutes.
+It is not in `MANIFEST.sha256`, and `./fetch-resources.sh` keeps it.
 
 ## Preservation
 

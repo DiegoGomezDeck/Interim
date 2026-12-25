@@ -16,8 +16,7 @@ readonly PRESERVATION="preservation"
 readonly DOCUMENTS="$PRESERVATION/schematics-manuals"
 readonly BACKGROUNDS="backgrounds"
 readonly SNAPSHOTS="snapshots"
-readonly TRIDENT_PACKS="disks/trident"
-readonly IVY_PACK="ivy.dsk300"
+readonly BUILT_PACKS="disks/trident/ivy.dsk300 disks/diablo/tex.dsk44"
 
 readonly ALTO_FILES_URL="https://github.com/hsnaves/alto_files.git"
 readonly ALTO_FILES_COMMIT="04de73a891b9ff0d2f9b8d4824d3349e50c86ca5"
@@ -63,8 +62,13 @@ readonly GYPSY_FILES="$ROOT/tools/gypsy-pack/files"
 readonly GYPSY_PACK="$ROOT/tools/gypsy-pack/pack"
 readonly GYPSY_BASE_PACK="$CONTRALTO2/Contralto/Disks/music.dsk"
 readonly FILES_GYPSY_REPLACES="chrisrock.sv2. emusic.sv2. fbrand3.sv2. feasting.sv2. ftest.sv2."
-readonly PREPARE_PACK_FOR_1975_OS="$ROOT/tools/prepare-pack-for-1975-os"
 readonly DOWNLOADS="$CACHE/downloads"
+readonly TEX_PACK="$ROOT/tools/tex-pack"
+readonly TEX_OS_DISK="$ALTO_FILES/disks/good/os20.16.empty.dsk"
+readonly TEX_DOWNLOADS="$DOWNLOADS/tex"
+readonly TEX_FILES="$CACHE/tex-files"
+readonly TEX_METRICS="$ROOT/tools/tex-metrics"
+readonly PREPARE_PACK_FOR_1975_OS="$ROOT/tools/prepare-pack-for-1975-os"
 readonly DOWNLOAD_OPTIONS="-s -S --retry-delay 5"
 
 source "$ROOT/tools/download.sh"
@@ -461,6 +465,63 @@ insert_gypsy_files() {
   done < "$GYPSY_FILES"
 }
 
+build_tex_pack() {
+  local name sha256 image
+  read -r name sha256 < "$TEX_PACK/pack"
+  image="$CONVERTED_DISKS/$name"
+  format_pack_with_os "$TEX_OS_DISK" "$image"
+  rm -rf "$TEX_FILES"
+  mkdir -p "$TEX_FILES"
+  insert_pack_files "$PAR_DIABLO44" "$image" $(cat "$TEX_PACK/system-files")
+  insert_tex_sources "$image" || return 1
+  insert_tex_metrics "$image"
+  insert_our_tex_files "$image"
+  verify_conversion "$name" "$image" "$sha256"
+}
+
+insert_tex_sources() {
+  local image="$1"
+  local url name sha256
+  while read -r url name sha256; do
+    download "$url" "$TEX_DOWNLOADS/$name" 256 "$sha256" || return 1
+    if [ -e "$TEX_PACK/$name.patch" ]; then
+      patch_alto_text "$TEX_DOWNLOADS/$name" "$TEX_PACK/$name.patch" "$TEX_FILES/$name"
+      insert_tex_file "$image" "$TEX_FILES/$name"
+    elif [[ "$name" != *.TFM && "$name" != *.fonts ]]; then
+      insert_tex_file "$image" "$TEX_DOWNLOADS/$name"
+    fi
+  done < "$TEX_PACK/files"
+}
+
+patch_alto_text() {
+  local original="$1" patch="$2" patched="$3"
+  tr '\r' '\n' < "$original" > "$patched.original"
+  patch -s -o "$patched.lines" "$patched.original" "$patch"
+  tr '\n' '\r' < "$patched.lines" > "$patched"
+}
+
+insert_tex_metrics() {
+  local image="$1"
+  local metrics source font
+  while read -r metrics source font; do
+    "$TEX_METRICS" "$TEX_DOWNLOADS/$source" "$TEX_FILES/$metrics" $font
+    insert_tex_file "$image" "$TEX_FILES/$metrics"
+  done < "$TEX_PACK/metrics"
+}
+
+insert_our_tex_files() {
+  local image="$1"
+  local name
+  for name in demo.tex math.tex compile-tex.cm; do
+    tr '\n' '\r' < "$TEX_PACK/$name" > "$TEX_FILES/$name"
+    insert_tex_file "$image" "$TEX_FILES/$name"
+  done
+}
+
+insert_tex_file() {
+  "$PAR_DIABLO44" -1 "$1" -i "$2" "$(basename "$2")." -rw >> "$1.log"
+}
+
 repair_packs() {
   local pack sha256 sector source words image
   rm -rf "$REPAIRED_PACKS"
@@ -583,12 +644,14 @@ is_kept() {
   esac
 }
 
-keep_ivy_pack() {
-  local pack="$RESOURCES/restricted/$TRIDENT_PACKS/$IVY_PACK"
-  if [ -e "$pack" ]; then
-    mkdir -p "$RESTRICTED/$TRIDENT_PACKS"
-    ln "$pack" "$RESTRICTED/$TRIDENT_PACKS/"
-  fi
+keep_built_packs() {
+  local pack
+  for pack in $BUILT_PACKS; do
+    if [ -e "$RESOURCES/restricted/$pack" ]; then
+      mkdir -p "$RESTRICTED/$(dirname "$pack")"
+      ln "$RESOURCES/restricted/$pack" "$RESTRICTED/$pack"
+    fi
+  done
 }
 
 move_documents_to_preservation() {
@@ -735,6 +798,7 @@ main() {
   assemble_program_packs
   copy_14_sector_copydisks
   build_gypsy_pack
+  build_tex_pack
   repair_packs
   place_disks
   remove_finder_files "$RESTRICTED"
@@ -745,7 +809,7 @@ main() {
     verify_manifest
   fi
   left_out="$(files_left_out)"
-  keep_ivy_pack
+  keep_built_packs
   move_documents_to_preservation
   changes="$(changed_files)"
   install_next_resources

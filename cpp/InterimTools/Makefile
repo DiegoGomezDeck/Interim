@@ -3,7 +3,7 @@
 #   make           dsk-ls, which lists the files of an Alto .dsk (./dsk-ls.sh at the repository root runs it),
 #                  alto-run, which runs a run file's Alto with no screen, maybe on the UDP cable (./alto-run.sh runs it), and
 #                  room-operator, which runs a room's Altos with no screen and types on them what a script says
-#                  (./build-ivy-pack.sh runs it)
+#                  (./build-ivy-pack.sh and ./build-tex-pack.sh run it)
 #
 # Linux needs clang with libc++ (Ubuntu: libc++-dev libc++abi-dev), as cpp/InterimTests.
 

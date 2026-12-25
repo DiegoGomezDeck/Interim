@@ -65,3 +65,32 @@ operateIvyRoom() {
       return 1
    fi
 }
+
+buildTexPack() {
+   if [ ! -e "${TEX}" ]; then
+      compileTex || return
+   fi
+   echo "- resources/restricted/disks/diablo/tex.dsk44 is ready"
+}
+
+compileTex() {
+   echo "- Compiling TeX on an Alto takes from 10 to 20 minutes, once"
+   buildTools || return
+   if operateTexRoom && hasTex "${TEX_IN_PROGRESS}"; then
+      mv "${TEX_IN_PROGRESS}" "${TEX}"
+      return
+   fi
+   rm -f "${TEX_IN_PROGRESS}"
+   return 1
+}
+
+operateTexRoom() {
+   "${TOOLS_BUILD}/room-operator" "${RESOURCES}/restricted" "${TEX_PACK}/compile.room.json" "${TEX_PACK}/compile.operator"
+}
+
+hasTex() {
+   if ! "${TOOLS_BUILD}/dsk-ls" "$1" | grep -i -w -F "Tex.bcd" > /dev/null; then
+      echo "- The Alto ended without Tex.bcd"
+      return 1
+   fi
+}

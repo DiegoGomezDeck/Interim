@@ -97,6 +97,16 @@ SCRIPT
       echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
    done < "${ROOT}/tools/gypsy-pack/files" > "${SANDBOX}/tools/gypsy-pack/files"
    echo "gypsy.dsk $(fakeGypsyPack | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/gypsy-pack/pack"
+   cp -R "${ROOT}/tools/tex-pack" "${SANDBOX}/tools/"
+   while read -r url name sha256; do
+      echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
+   done < "${ROOT}/tools/tex-pack/files" > "${SANDBOX}/tools/tex-pack/files"
+   echo "tex-sources.dsk44 $(fakeTexPack | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/tex-pack/pack"
+   cat > "${SANDBOX}/tools/tex-metrics" <<'SCRIPT'
+#!/bin/bash
+echo "metrics of $(cat "$1") as ${*:3}" > "$2"
+SCRIPT
+   chmod +x "${SANDBOX}/tools/tex-metrics"
    cat > "${SANDBOX}/tools/prepare-pack-for-1975-os" <<'SCRIPT'
 #!/bin/bash
 echo "prepared for the OS of 1975" >> "$1"
@@ -124,6 +134,28 @@ fakeGypsyPack() {
       echo "${name} from document at ${url}"
    done < "${ROOT}/tools/gypsy-pack/files"
    echo "prepared for the OS of 1975"
+}
+
+fakeTexPack() {
+   local url name sha256 metrics source font
+   fakeBootFilePack disks/good/os20.16.empty.dsk $(cat "${ROOT}/tools/tex-pack/system-files")
+   while read -r url name sha256; do
+      if [ -e "${ROOT}/tools/tex-pack/${name}.patch" ]; then
+         printf '%s. from document at %s with %s\r\n' "${name}" "${url}" "${name}.patch"
+      elif [[ "${name}" != *.TFM && "${name}" != *.fonts ]]; then
+         echo "${name}. from document at ${url}"
+      fi
+   done < "${ROOT}/tools/tex-pack/files"
+   while read -r metrics source font; do
+      echo "${metrics}. from metrics of $(fakeFontsForTex "${source}") as ${font}"
+   done < "${ROOT}/tools/tex-pack/metrics"
+   for name in demo.tex math.tex compile-tex.cm; do
+      echo "${name}. from $(tr '\n' '\r' < "${ROOT}/tools/tex-pack/${name}")"
+   done
+}
+
+fakeFontsForTex() {
+   echo "document at $(grep -F " $1 " "${ROOT}/tools/tex-pack/files" | cut -d ' ' -f 1)"
 }
 
 fakeRepairedPack() {
@@ -235,6 +267,10 @@ if [ "\$3" == "-i" ]; then
    echo "\$5 from \$(cat "\$4")" >> "\$2"
    exit 0
 fi
+if [ "\$5" == "-e" ]; then
+   echo "\$6 of \$2 and \$4" > "\$7"
+   exit 0
+fi
 echo converted >> "\$2"
 if [ "\$3" == "-2" ]; then
    echo converted >> "\$4"
@@ -342,6 +378,10 @@ runCopy14SectorCopydisks() {
 
 runBuildGypsyPack() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_gypsy_pack' runBuildGypsyPack "${SANDBOX}/tools/fetch-resources.sh"
+}
+
+runBuildTexPack() {
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_tex_pack' runBuildTexPack "${SANDBOX}/tools/fetch-resources.sh"
 }
 
 runRepairPacks() {
@@ -454,6 +494,7 @@ runMainWithoutMirrors() {
       assemble_program_packs() { :; }
       copy_14_sector_copydisks() { :; }
       build_gypsy_pack() { :; }
+      build_tex_pack() { :; }
       repair_packs() { :; }
       main "$@"
    ' runMainWithoutMirrors "${SANDBOX}/tools/fetch-resources.sh" "$@"
@@ -874,6 +915,34 @@ OUTPUT="$(runBuildGypsyPack 2>&1)" || STATUS=$?
 assertFails "${STATUS}" "build_gypsy_pack fails when the pack does not have its pinned sha256"
 assertContains "${OUTPUT}" "fetch-resources: gypsy.dsk does not convert to the pinned sha256 $(cut -d ' ' -f 2 "${SANDBOX}/tools/gypsy-pack/pack")" "build_gypsy_pack names the pack that does not have its pinned sha256"
 
+assertEachRow "tex-pack/files" "https://xeroxparcarchive\.computerhistory\.org/[^ ]+![0-9]+ [^ /]+ ${SHA256}" \
+   "tools/tex-pack/files pins each file of TeX in the second PARC archive to a sha256, with its name"
+assertNoRepeated "tex-pack/files" 2 "tools/tex-pack/files names nothing twice"
+assertEachRow "tex-pack/pack" "tex-sources\.dsk44 ${SHA256}" "tools/tex-pack/pack pins the pack of the sources of TeX to a sha256"
+
+cat > "${FAKE_BIN}/patch" <<'SCRIPT'
+#!/bin/bash
+echo "$(tr -d '\r' < "$4") with $(basename "$5")" > "$3"
+SCRIPT
+chmod +x "${FAKE_BIN}/patch"
+mkdir -p "${RESTRICTED}/chm/_cd8_/alto"
+echo "copydisk _cd8_/alto/empress.run!2" > "${RESTRICTED}/chm/_cd8_/alto/empress.run!2"
+rm -f "${RECORDED_DOWNLOADS}"
+STATUS=0
+runBuildTexPack > /dev/null 2>&1 || STATUS=$?
+PACK="${CACHE}/converted-disks/tex-sources.dsk44"
+assertEquals "$(fakeTexPack)" "$(cat "${PACK}" 2>&1)" "build_tex_pack puts in a Diablo 44 pack with the OS the Mesa compiler, the sources of TeX with our patches, the metrics of the fonts and our own files with the line ends of the Alto"
+assertEquals "0" "${STATUS}" "build_tex_pack builds the pack of the sources of TeX to its pinned sha256"
+assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/tex-pack/files" | LC_ALL=C sort)" "$(downloadedUrls)" "build_tex_pack downloads the files of TeX from the archive of the Computer History Museum"
+
+echo "different fonts" > "${DOWNLOADS}/tex/CMSY10.TFM"
+sed "s|^\(.* CMSY10.TFM\) .*|\1 $(shasum -a 256 < "${DOWNLOADS}/tex/CMSY10.TFM" | cut -d ' ' -f 1)|" "${SANDBOX}/tools/tex-pack/files" > "${SANDBOX}/files-of-tex"
+mv "${SANDBOX}/files-of-tex" "${SANDBOX}/tools/tex-pack/files"
+STATUS=0
+OUTPUT="$(runBuildTexPack 2>&1)" || STATUS=$?
+assertFails "${STATUS}" "build_tex_pack fails when the pack does not have its pinned sha256"
+assertContains "${OUTPUT}" "fetch-resources: tex-sources.dsk44 does not convert to the pinned sha256 $(cut -d ' ' -f 2 "${SANDBOX}/tools/tex-pack/pack")" "build_tex_pack names the pack that does not have its pinned sha256"
+
 echo "${XMST76_URL}" > "${DIFFERENT_URLS}"
 rm -rf "${RESTRICTED}/disks" "${CACHE}/placed-disks"
 rm -f "${DOWNLOADS}/github/xmst76.dsk44"
@@ -984,9 +1053,13 @@ assertMissing "${INSTALLED}/disks/games.dsk" "fetch-resources removes a disk tha
 
 mkdir -p "${INSTALLED}/disks/trident"
 echo "the pack of Ivy" > "${INSTALLED}/disks/trident/ivy.dsk300"
+mkdir -p "${INSTALLED}/disks/diablo"
+echo "the pack of TeX" > "${INSTALLED}/disks/diablo/tex.dsk44"
 echo "the pack of Ivy, compressed" > "${INSTALLED}/disks/trident/ivy.dsk300.gz"
 OUTPUT="$(runMainWithoutMirrors --write-manifest 2>&1)" || true
 assertEquals "the pack of Ivy" "$(cat "${INSTALLED}/disks/trident/ivy.dsk300" 2>&1)" "fetch-resources keeps the pack of Ivy, which build-ivy-pack builds and nothing fetches"
+assertEquals "the pack of TeX" "$(cat "${INSTALLED}/disks/diablo/tex.dsk44" 2>&1)" "fetch-resources keeps the pack of TeX, which build-tex-pack builds and nothing fetches"
+assertEquals "0" "$(grep -c "tex.dsk44" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of TeX, which each computer builds"
 assertMissing "${INSTALLED}/disks/trident/ivy.dsk300.gz" "fetch-resources removes the compressed copy of the pack of Ivy that serve-wasm used to write"
 assertEquals "0" "$(grep -c "ivy.dsk300" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of Ivy, which each computer builds"
 assertEquals "fetch-resources: removed restricted/disks/trident/ivy.dsk300.gz" "$(grep "ivy.dsk300" <<< "${OUTPUT}")" "fetch-resources says that it removed that copy, and not the pack of Ivy"

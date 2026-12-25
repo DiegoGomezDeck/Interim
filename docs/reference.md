@@ -69,6 +69,9 @@ None are in git (see [resources/README.md](../resources/README.md)).
   what it lacks, in about 5 minutes each.
 - `./fetch-documentation.sh` downloads the schematics and manuals, about 400 MB, into
   `resources/restricted/preservation/schematics-manuals/`. Using Interim does not need them; working on its hardware does.
+- `./build-tex-pack.sh`, after `./fetch-resources.sh`, has an emulated Alto with no screen compile TeX, in 10 to 20 minutes, and leaves
+  `disks/diablo/tex.dsk44` in the restricted resources, for the run `tex` and the room `network-tex`. The script that types at that Alto is
+  `tools/tex-pack/compile.operator`. To make the pack again, delete it first.
 - `tools/fetch-preservation.sh [group...]` downloads the Alto material kept for preservation (Smalltalk software,
   schematics and manuals, magazines) into `resources/restricted/preservation/<group>/`, resuming partial downloads and
   checking size, SHA-1 and MD5. With no group it fetches every group in `tools/preservation-files`.
