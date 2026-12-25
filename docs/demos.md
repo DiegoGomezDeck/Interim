@@ -169,14 +169,15 @@ room, nor its packs, nor the PROMs installed. On the iPad and iPhone a tap on it
   PROMs, are installed, and otherwise say which is missing.
 
 **Rooms that start from one.** A room or run file can name its own `snapshots`, and `room.html` and the app then ask as they open the room: Start
-from scratch, set apart at the top, or one of the snapshots, each with what is left to do and the screen of every Alto. These three files are not in git and no
-script downloads them, as they have the packs inside; without them the room asks nothing and starts from scratch:
+from scratch, set apart at the top, or one of the snapshots, each with what is left to do and the screen of every Alto. These files are not in git and no
+script downloads them, as they have the packs inside; without its file a room or run asks nothing and starts from scratch:
 
 | File in `resources/restricted/snapshots/` | What is ready |
 |---|---|
 | `time-server.snapshot` | The room `time-server` after the `UseCurrent!` of its help |
 | `network-netexec.snapshot` | The room `network-netexec` with its Gateway ready |
 | `network-mail.snapshot` | The room `network-mail` with its mail server and its Gateway in operation, and Laurel open for Alan and Adele: only the letter is left to write |
+| `xmsmall.snapshot` | The run `xmsmall` with Smalltalk-76 open and the three demos Steve Jobs saw written, the first one selected: only `doit` is left |
 
 To offer one of yours, copy the exported or downloaded file to that folder and name it in the `snapshots` of its room or run file. Build the web page
 or the app again, and start `./serve-wasm.sh` again, as it lists them as it starts. `./fetch-resources.sh` keeps them.

@@ -1,5 +1,7 @@
 #include "doctest.h"
 
+#include "Room.hpp"
+#include "RoomJSON.hpp"
 #include "RunCatalogue.hpp"
 #include "RunJSON.hpp"
 #include "RunTopic.hpp"
@@ -430,6 +432,21 @@ TEST_CASE("The web runs for the Trident have a Trident board, with spruce-server
     }
   }
   CHECK(found == TRIDENT_DRIVES.size());
+}
+
+static Room roomOfRun(const std::string& file) {
+  const RunFolderFiles folder(CommittedRuns::runFolder());
+  return RoomJSON::read(file, folder.text(file));
+}
+
+TEST_CASE("The web run xmsmall can start from a snapshot with Smalltalk-76 open and the three Jobs demos written, and its help says to choose doit in the YELLOW menu and what each demo does") {
+  const Room room = roomOfRun("xmsmall.json");
+  REQUIRE(room.snapshots().size() == 1);
+  CHECK(room.snapshots()[0].file() == "snapshots/xmsmall.snapshot");
+  CHECK(room.snapshots()[0].help().find("hold YELLOW over the text, move down to doit and release") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("the rectangle inverts") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("shows outlined, not inverted") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("not by whole lines") != std::string::npos);
 }
 
 TEST_SUITE_END();
