@@ -53,6 +53,15 @@ TEST_CASE("TestSite serves the page of the build under /app/, index.html for a f
   CHECK(get(site, "/app/runs").status() == 404);
 }
 
+TEST_CASE("TestSite serves no snapshots.json of the build, which serve-wasm.sh leaves there with the snapshots of the computer, so a room starts from scratch unless a test says which snapshots are saved") {
+  const Checkout checkout;
+  write(checkout.build.path() + "/app/snapshots.json", "[\"snapshots/xmsmall.snapshot\"]");
+  TestSite site(checkout.build.path(), checkout.resources.path());
+  CHECK(get(site, "/app/snapshots.json").status() == 404);
+  site.route("**/app/snapshots.json", Route::fulfill(200, "application/json", "[]"));
+  CHECK(get(site, "/app/snapshots.json").body() == "[]");
+}
+
 TEST_CASE("TestSite serves a test program as a page that loads its script, and the script from the build's test/") {
   const Checkout checkout;
   const TestSite site(checkout.build.path(), checkout.resources.path());

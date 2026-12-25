@@ -9,6 +9,7 @@
 const std::string TestSite::CONSOLE_PATH     = "/__interim/console";
 const std::string TestSite::ERROR_PATH       = "/__interim/error";
 const std::string TestSite::WEBKIT_ROOM_PAGE = "/app/webkit-room.html";
+const std::string TestSite::SAVED_SNAPSHOTS  = "/app/snapshots.json";
 
 const std::string TestSite::RECORD_WHAT_THE_PAGE_THROWS_AND_COMPILES = R"(function recordWhatThePageThrowsAndCompiles() {
   window.interimErrors   = [];
@@ -139,7 +140,7 @@ HTTPResponse TestSite::serve(const HTTPRequest& request) const {
     return HTTPResponse(200, "text/html", programPage(name));
   }
   const std::string file = fileFor(path);
-  if (!std::filesystem::is_regular_file(file)) {
+  if (path == SAVED_SNAPSHOTS || !std::filesystem::is_regular_file(file)) {
     return HTTPResponse(404, "", "");
   }
   return HTTPResponse(200, contentTypeOf(file), readFile(file));

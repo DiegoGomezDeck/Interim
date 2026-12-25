@@ -18,6 +18,7 @@
 class TestSite {
 public:
   static const std::string WEBKIT_ROOM_PAGE;
+  static const std::string SAVED_SNAPSHOTS;
 
 private:
   static const std::string CONSOLE_PATH;

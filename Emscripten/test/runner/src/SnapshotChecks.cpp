@@ -387,7 +387,7 @@ void SnapshotChecks::testRoomPageTakesFromTheServerTheDisksASnapshotDoesNotCarry
   const std::string gateway = bytesIn("restricted/" + GATEWAY_PACK);
   SnapshotFile      light   = timeServerCarrying(CommittedFiles(_tests.build().app("rooms")).named("time-server.json"));
   light.keepOnlyChangesOf("Alto 1", "drive 0", gateway);
-  const App::Routes served = { { "**/" + TIME_SERVER_FILE, Route::fulfill(200, "application/octet-stream", light.bytes()) } };
+  const App::Routes served = { { "**/app/snapshots.json", timeServerSaved() }, { "**/" + TIME_SERVER_FILE, Route::fulfill(200, "application/octet-stream", light.bytes()) } };
   const Room        room(_tests, TIME_SERVER_ROOM, served);
   choiceOf(room);
   room.page().click(SECOND_START);
