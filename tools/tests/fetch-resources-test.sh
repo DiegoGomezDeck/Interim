@@ -189,9 +189,13 @@ fakePackFile() {
       echo "document at $(parcArchiveUrl "${source##*parc-archive/}")"
       return
    fi
-   if [[ "${source}" == tools/* ]]; then
+   if [[ "${source}" == tools/*.txt ]]; then
       tr '\n' '\r' < "${SANDBOX}/${source}"
       echo
+      return
+   fi
+   if [[ "${source}" == tools/* ]]; then
+      echo "$(LC_ALL=C tr -d '\0' < "${SANDBOX}/${source}")"
       return
    fi
    echo "copydisk ${source}"
