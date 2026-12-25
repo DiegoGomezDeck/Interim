@@ -1,0 +1,55 @@
+<details data-include="disks"></details>
+<p>BASIC loses a letter now and then if you type while it is still busy. Wait until each line has done its work before the next one. <kbd>Backspace</kbd> deletes, and a line typed again with its number replaces the old one.</p>
+<ol>
+  <li>
+    <h3>Open Laurel</h3>
+    <p><code class="type">Laurel</code></p>
+    <p class="see">The windows of the mail, in about a minute and a half: the list of letters above, the letter you read in the middle and the one you write below. It says <samp>Login please.</samp>, and you do not need to.</p>
+  </li>
+  <li>
+    <h3>Open BASIC</h3>
+    <p>Click <b class="red">RED</b> on <samp>Run</samp>, the last word of the lower menu.</p>
+    <p class="see"><samp>Program {}</samp>, under the menu.</p>
+    <p><code class="type">Basic</code></p>
+    <p class="see"><samp>Laurel Basic of 10-May-83</samp>, in about half a minute.</p>
+  </li>
+  <li>
+    <h3>Write a program</h3>
+    <p><code class="type">DEG</code></p>
+    <p>From now on the angles are in degrees. A line with no number is done at once; one with a number waits in the program.</p>
+    <p><code class="type">10 FOR A=0 TO 360 STEP 30</code></p>
+    <p><code class="type">20 PRINT TAB(30+25*SIN(A));"*"</code></p>
+    <p><code class="type">30 NEXT A</code></p>
+  </li>
+  <li>
+    <h3>Run it</h3>
+    <p><code class="type">RUN</code></p>
+    <p class="see">Thirteen asterisks, one under another, that draw a sine.</p>
+  </li>
+  <li>
+    <h3>Use it as a calculator</h3>
+    <p><code class="type">PRINT SQR(2)</code></p>
+    <p class="see"><samp>1.414214</samp></p>
+  </li>
+  <li>
+    <h3>Write another one</h3>
+    <p>Type these three lines, with <kbd>Return</kbd> after each. They take the place of the ones before, as they have their numbers.</p>
+    <p><code>10 PRINT "What is your name"</code><br/><code>20 INPUT N$</code><br/><code>30 PRINT "Hello, ";N$</code></p>
+    <p>Then <code>RUN</code>, and answer.</p>
+    <p class="see">BASIC greets you by your name.</p>
+  </li>
+  <li>
+    <h3>See what else it knows</h3>
+    <p><code class="type">HELP</code></p>
+    <p class="see">Its commands and its functions. The list is longer than the window, and only its end stays.</p>
+  </li>
+  <li>
+    <h3>Leave BASIC</h3>
+    <p><code class="type">QUIT</code></p>
+    <p class="see"><samp>End of Message.</samp> You are in Laurel again. <b class="red">RED</b> on its <samp>Quit</samp>, at the top right, and <kbd>Esc</kbd> take you to the Executive.</p>
+  </li>
+</ol>
+<p><kbd>Ctrl</kbd>+<kbd>Delete</kbd> interrupts a program that does not end. No command of this BASIC saves a program: it is lost when you leave.</p>
+<details data-include="mouse"></details>
+<details data-include="executive"></details>
+<details data-include="history-laurel-programs"></details>

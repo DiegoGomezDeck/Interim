@@ -109,6 +109,9 @@ The games for two are [rooms](#rooms).
 
 - `globe` is the Earth turning, `alto-clock` a clock with hands, `dali-clock` a clock whose digits melt, `dancing-cube` a cube of lines, and
   `kaleidoscope`, `kinetic`, `petal` and `polygons` draw figures without end.
+- Programs inside the mail: Laurel, the mail program, has a command, Run, that runs others in its window. In `basic` it is a BASIC, of 1983, and its help writes a
+  program that draws a sine; in `kal`, a kaleidoscope that draws another figure when you give it other numbers. They need no mail server, and
+  `./fetch-resources.sh` builds the pack they share from the files in the second archive of the Computer History Museum.
 - `calculator` is a pocket calculator of 1975 whose keys you press with the mouse.
 
 ## Tests of Xerox
