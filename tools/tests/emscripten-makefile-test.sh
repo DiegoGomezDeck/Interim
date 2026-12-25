@@ -108,11 +108,11 @@ picturesOfThePage() {
 }
 
 mkdir -p "${FAKES}/resources/screenshots" "${FAKES}/resources/backgrounds"
-touch "${FAKES}/resources/screenshots/games.png" "${FAKES}/resources/screenshots/gone.png" "${FAKES}/resources/backgrounds/byte.jpg" "${FAKES}/resources/backgrounds/gone.jpg"
+touch "${FAKES}/resources/screenshots/games.png" "${FAKES}/resources/screenshots/gone.png" "${FAKES}/resources/backgrounds/balloons.png" "${FAKES}/resources/backgrounds/byte.jpg" "${FAKES}/resources/backgrounds/gone.jpg"
 makePictures
 rm "${FAKES}/resources/screenshots/gone.png" "${FAKES}/resources/backgrounds/gone.jpg"
 makePictures
-assertEquals 'backgrounds: byte.jpg screenshots: games.png
+assertEquals 'backgrounds: balloons.png byte.jpg screenshots: games.png
 ["screenshots/games.png"]' "$(picturesOfThePage)" \
    "app deletes the screenshots and background images of a previous build that no longer exist, and lists the screenshots again"
 
