@@ -51,6 +51,7 @@ const std::map<std::string, std::vector<std::string>>         RunFileChecks::TYP
   { "draw.json", { "DRAW" } },
   { "menuedit.json", { "MenuEdit", "Bcpl Lamp.bcpl", "Bcpl LampTables.bcpl", "Bldr Lamp LampTables Menu MenuBox MenuBoxUtils", "Lamp", "Type Lamp.bcpl" } },
   { "fred.json", { "Fred", "PrePress ReadSF LETTER.SF", "PrePress Convert 36/P 720/D 0/R", "PrePress Show", "PrePress MakeAL ACTemp/S LETTER36.AL/O", "Bravo/i" } },
+  { "font-sampler.json", { "Bravo/n Fonts.bravo", "Spruce print Fonts.press", "Spruce print CloverCharactersIntro.press", "Spruce print CloverCharactersC3.press", "Spruce print CloverCharactersMP.press" } },
   { "griffin.json", { "Griffin" } },
   { "gypsy.json", { "12/18 1200", "gypsy" } },
   { "jam.json", { "JaM", "300 300 .translate 120 (0 0 .moveto 250 0 .drawto 3 .rotate) .cvx .rept -300 -300 .translate", ".erase", "(util.jam) .run", "(tree.jam) .run", "20 230 .translate 2 2 .scale 6 tree", ".quit" } },

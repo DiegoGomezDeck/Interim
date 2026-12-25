@@ -98,6 +98,7 @@ std::vector<Origin> Origins::packs() {
     assembledFrom("viewdata.dsk", CHM, "ViewData, with a table of Interim for it to draw", CHM_SITE + "_cd8_/alto/.index.html"),
     pack(TRIDENT_PACKS + "ivy.dsk300", CHM, "Made by Interim: a blank pack that Xerox's own TFU and IFS, on IFS.dsk, certified and initialized, where the users of the demos were created and the documents of Poppy and the photographs, from the PARC archive, were stored.",
          CHM_SITE + "Indigo/BasicDisks/IFS.BFS!3" + FILES_OF_A_PACK),
+    assembledFrom("font-sampler.dsk", PARC_ARCHIVE, "PARC's font sampler and the widths of its fonts, with Bravo and ten fonts from the museum's Alto archive, and a page and a user.cm of Interim, on a copy of spruce-server.dsk without two of its documents", PARC_ARCHIVE_SITE + "indigo/fonts/.index.html"),
     assembledFrom("griffin.dsk", PARC_ARCHIVE, "Griffin, its fonts and its drawings", PARC_ARCHIVE_SITE + "indigo/griffin/.index.html"),
     assembledFrom("jam.dsk", PARC_ARCHIVE, "JaM, its font and its programs", PARC_ARCHIVE_SITE + "indigo/jam/.index.html"),
     assembledFrom("laurel-programs.dsk", PARC_ARCHIVE, "Laurel 6.1, BASIC and Kal, with a Laurel.Profile of Interim", PARC_ARCHIVE_SITE + "indigo/dms/laurel/6.1/user/.index.html"),

@@ -307,6 +307,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `crumple.json` | Alto II XM | 1K | `disks/diablo/good/crumple.dsk`, built by `fetch-resources.sh` | `Crumple Secret.txt`, `Crumple/c Secret.txt`, `Type Secret.txt-CY`, `Delete Secret.txt` and `Crumple Secret.txt-CY` |
 | `dds.json` | Alto II XM | 1K | `disks/diablo/good/dds.dsk`, built by `fetch-resources.sh` | `Dds`, and `*.memo` after a click on Selspec |
 | `fred.json` | Alto II XM | 1K | `disks/diablo/good/fred.dsk`, built by `fetch-resources.sh` | `Fred`, four commands of PrePress, and `Bravo/i` |
+| `font-sampler.json` | Alto II XM | 1K | `disks/diablo/good/font-sampler.dsk`, built by `fetch-resources.sh`, Trident 0 `disks/trident/spruce-server.dsk300`, with the Dover | `Bravo/n Fonts.bravo`, and `Spruce print Fonts.press` or `Spruce print CloverCharactersIntro.press` |
 | `griffin.json` | Alto II XM | 3K | `disks/diablo/good/griffin.dsk`, built by `fetch-resources.sh` | `Griffin` |
 | `gypsy.json` | Alto I | 1K | `disks/diablo/good/gypsy.dsk`, built by `fetch-resources.sh`; `"utilityPort": "hytype"`: the HyType printer | the date `12/18 1200` and `gypsy`; Printer and Start print |
 | `jam.json` | Alto II XM | 3K | `disks/diablo/good/jam.dsk`, built by `fetch-resources.sh` | `JaM`, then its lines, such as `(util.jam) .run` |

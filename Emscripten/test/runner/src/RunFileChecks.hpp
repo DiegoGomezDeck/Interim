@@ -37,7 +37,7 @@ private:
   static const std::vector<std::string>                          ANIMATION_COMMANDS;
   static const std::map<std::string, std::vector<std::string>>   TYPED_COMMANDS;
   static const std::string                                       SHIFT_LF;
-  static const size_t                                            COMMITTED_RUN_COUNT = 110;
+  static const size_t                                            COMMITTED_RUN_COUNT = 111;
 
   const CommittedFiles _runs;
 
