@@ -68,6 +68,9 @@ of what it shows, folded, with links to its sources: Wikipedia, those who made i
   Ivy, a file server, as in 1978, and a link that Alan adds shows for Adele.
 - Fonts: in the run `fred` you draw a letter with curves in FRED, PrePress turns it into dots and Bravo writes with it. Its help goes step by step, and
   `./fetch-resources.sh` builds its pack from the programs in the archive of the Computer History Museum.
+- Work without paper: `cholla` is what PARC used in the clean room where it made chips. You take a lot of wafers through a step: its bulletin board, its steps,
+  the instructions of the furnace, an original recipe of 1983, and a form for the measurements. The lot is invented: `tools/cholla-pack/` has it.
+  `./fetch-resources.sh` builds its pack from the files in the second archive of the Computer History Museum.
 
 ## Drawing and design
 

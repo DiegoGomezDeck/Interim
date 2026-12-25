@@ -16,7 +16,7 @@ std::vector<Credit> Credits::all() {
            "For private individuals and non-profit institutions.",
            "https://xeroxalto.computerhistory.org/"),
     Credit("Computer History Museum: PARC archive",
-           "The Xerox PARC file system archive, a second one: the files of Gypsy, the editor of 1975, of Griffin, of JaM, of Poppy and of Laurel with its BASIC and its kaleidoscope, which their packs are built from. "
+           "The Xerox PARC file system archive, a second one: the files of Gypsy, the editor of 1975, of Griffin, of JaM, of Poppy, of Laurel with its BASIC and its kaleidoscope, and of Cholla, which their packs are built from. "
            "For non-commercial use only.",
            "https://xeroxparcarchive.computerhistory.org/"),
     Credit("Bitsavers: PROMs and packs",

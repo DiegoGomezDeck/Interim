@@ -45,6 +45,7 @@ const std::map<std::string, std::vector<std::string>>         RunFileChecks::TYP
   { "kinetic.json", { "kinetic4" } },
   { "petal.json", { "BootFrom Petal.Boot" } },
   { "polygons.json", { "polygons" } },
+  { "cholla.json", { "Login", "Alan", "alto", "RunMesa Cholla.image" } },
   { "draw.json", { "DRAW" } },
   { "fred.json", { "Fred", "PrePress ReadSF LETTER.SF", "PrePress Convert 36/P 720/D 0/R", "PrePress Show", "PrePress MakeAL ACTemp/S LETTER36.AL/O", "Bravo/i" } },
   { "griffin.json", { "Griffin" } },
@@ -211,9 +212,9 @@ void RunFileChecks::testCommittedFilesSayWhatTheyAreAndWhatToDo(Report& report) 
   }
   std::sort(threeK.begin(), threeK.end());
   std::vector<std::string> wanted = commanded;
-  wanted.insert(wanted.end(), { "basic.json", "gateway.json", "griffin.json", "jam.json", "kal.json" });
+  wanted.insert(wanted.end(), { "basic.json", "cholla.json", "gateway.json", "griffin.json", "jam.json", "kal.json" });
   std::sort(wanted.begin(), wanted.end());
-  report.check("runs: the 3K control RAM is for the Smalltalk-80 runs, the Mesa Alto Gateway, whose GateParameterAlto stops on the 1K RAM, Griffin and JaM, written in Mesa 6, whose screen stays blank on it, and BASIC and Kal, which refuse to run without it", threeK == wanted, strings(threeK).stringify());
+  report.check("runs: the 3K control RAM is for the Smalltalk-80 runs, the Mesa Alto Gateway, whose GateParameterAlto stops on the 1K RAM, Griffin and JaM, written in Mesa 6, whose screen stays blank on it, BASIC and Kal, which refuse to run without it, and Cholla, which misses clicks on it", threeK == wanted, strings(threeK).stringify());
   const auto helpOf = [&runs](const std::string& file) {
     for (const CommittedFiles::File& run : runs) {
       if (run.file == file) {
