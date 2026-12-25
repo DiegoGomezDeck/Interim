@@ -204,8 +204,8 @@ std::vector<std::string> Run::tridentsIn(const std::string& restricted) const {
   return tridents;
 }
 
-std::string Run::screenshotIn(const std::string& restricted) const {
-  return RestrictedPath::in(restricted, _screenshot);
+std::string Run::screenshotIn(const std::string& folder) const {
+  return RestrictedPath::in(folder, _screenshot);
 }
 
 std::vector<std::string> Run::missingPacksIn(const std::string& restricted, const ResourceFiles* files) const {
@@ -229,6 +229,6 @@ bool Run::isAvailableIn(const std::string& restricted, const ResourceFiles* file
   return missingPacksIn(restricted, files).empty();
 }
 
-bool Run::hasScreenshotIn(const std::string& restricted, const ResourceFiles* files) const {
-  return hasScreenshot() && RestrictedPath::isIn(restricted, _screenshot, files);
+bool Run::hasScreenshotIn(const std::string& folder, const ResourceFiles* files) const {
+  return hasScreenshot() && RestrictedPath::isIn(folder, _screenshot, files);
 }

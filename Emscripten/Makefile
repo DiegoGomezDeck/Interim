@@ -56,9 +56,12 @@ HOST_DIR          := InterimEmscripten/InterimEmscripten
 UNIT_TEST_DIR     := test/unit
 BROWSER_TEST_DIR  := test/browser
 APP_DIR           := InterimAppEmscripten
-RUNS_DIR          := $(REPO_DIR)/resources/runs
-ROOMS_DIR         := $(REPO_DIR)/resources/rooms
-HELP_DIR          := $(REPO_DIR)/resources/help
+RESOURCES_DIR     := $(REPO_DIR)/resources
+RUNS_DIR          := $(RESOURCES_DIR)/runs
+ROOMS_DIR         := $(RESOURCES_DIR)/rooms
+HELP_DIR          := $(RESOURCES_DIR)/help
+SCREENSHOTS_DIR   := $(RESOURCES_DIR)/screenshots
+BACKGROUNDS_DIR   := $(RESOURCES_DIR)/backgrounds
 
 WASM_BUILD     ?= $(BUILD_HOME)/InterimEmscripten
 BUILD_DIR      := $(WASM_BUILD)/$(MODE)
@@ -103,9 +106,17 @@ APP_ROOM_FILES       := $(patsubst $(ROOMS_DIR)/%,$(BUILD_DIR)/app/rooms/%,$(ROO
 HELP_FILES           := $(shell find $(HELP_DIR) -name '*.html')
 APP_HELP_FILES       := $(patsubst $(HELP_DIR)/%,$(BUILD_DIR)/app/help/%,$(HELP_FILES))
 ROOM_LIST            := $(BUILD_DIR)/app/rooms/index.json
-staleFiles            = $(filter-out $(2),$(wildcard $(1)/*.json))
+SCREENSHOT_FILES     := $(wildcard $(SCREENSHOTS_DIR)/*.png)
+APP_SCREENSHOT_FILES := $(patsubst $(SCREENSHOTS_DIR)/%,$(BUILD_DIR)/app/screenshots/%,$(SCREENSHOT_FILES))
+SCREENSHOT_LIST      := $(BUILD_DIR)/app/screenshots.json
+BACKGROUND_FILES     := $(wildcard $(BACKGROUNDS_DIR)/*.jpg)
+APP_BACKGROUND_FILES := $(patsubst $(BACKGROUNDS_DIR)/%,$(BUILD_DIR)/app/backgrounds/%,$(BACKGROUND_FILES))
+staleFiles            = $(filter-out $(2),$(wildcard $(1)/*))
 STALE_RUN_FILES      := $(call staleFiles,$(BUILD_DIR)/app/runs,$(APP_RUN_FILES) $(RUN_LIST))
 STALE_ROOM_FILES     := $(call staleFiles,$(BUILD_DIR)/app/rooms,$(APP_ROOM_FILES) $(ROOM_LIST))
+STALE_SCREENSHOTS    := $(call staleFiles,$(BUILD_DIR)/app/screenshots,$(APP_SCREENSHOT_FILES))
+STALE_BACKGROUNDS    := $(call staleFiles,$(BUILD_DIR)/app/backgrounds,$(APP_BACKGROUND_FILES))
+STALE_FILES          := $(STALE_RUN_FILES) $(STALE_ROOM_FILES) $(STALE_SCREENSHOTS) $(STALE_BACKGROUNDS)
 APP_LDFLAGS          := -sFORCE_FILESYSTEM=1 -sEXPORTED_RUNTIME_METHODS=FS
 LIB                  := $(BUILD_DIR)/libInterimEmscripten.a
 BROWSER_TESTS        := $(patsubst $(BROWSER_TEST_DIR)/%.cpp,$(BUILD_DIR)/test/%.js,$(BROWSER_TEST_SOURCES))
@@ -125,9 +136,11 @@ else
 endif
 UNIT_OBJECTS := $(foreach s,$(UNIT_SOURCES),$(call unitObject,$(s)))
 
-.PHONY: app lib tests unit-test $(STALE_RUN_FILES) $(STALE_ROOM_FILES)
+.PHONY: app pictures lib tests unit-test $(STALE_FILES)
 
-app: $(APP_JS) $(APP_FILES) $(APP_RUN_FILES) $(APP_ROOM_FILES) $(APP_HELP_FILES) $(RUN_LIST) $(ROOM_LIST)
+app: $(APP_JS) $(APP_FILES) $(APP_RUN_FILES) $(APP_ROOM_FILES) $(APP_HELP_FILES) $(RUN_LIST) $(ROOM_LIST) pictures
+
+pictures: $(APP_SCREENSHOT_FILES) $(SCREENSHOT_LIST) $(APP_BACKGROUND_FILES) $(STALE_BACKGROUNDS)
 
 lib: $(LIB)
 
@@ -153,7 +166,15 @@ $(BUILD_DIR)/app/help/%: $(HELP_DIR)/%
 	@mkdir -p $(@D)
 	cp $< $@
 
-$(STALE_RUN_FILES) $(STALE_ROOM_FILES):
+$(BUILD_DIR)/app/screenshots/%: $(SCREENSHOTS_DIR)/%
+	@mkdir -p $(@D)
+	cp $< $@
+
+$(BUILD_DIR)/app/backgrounds/%: $(BACKGROUNDS_DIR)/%
+	@mkdir -p $(@D)
+	cp $< $@
+
+$(STALE_FILES):
 	rm $@
 
 $(RUN_LIST): $(STALE_RUN_FILES) $(RUN_FILES) $(REPO_DIR)/tools/list-runs.sh
@@ -163,6 +184,10 @@ $(RUN_LIST): $(STALE_RUN_FILES) $(RUN_FILES) $(REPO_DIR)/tools/list-runs.sh
 $(ROOM_LIST): $(STALE_ROOM_FILES) $(ROOM_FILES) $(REPO_DIR)/tools/list-runs.sh
 	@mkdir -p $(@D)
 	$(REPO_DIR)/tools/list-runs.sh $(ROOMS_DIR) > $@
+
+$(SCREENSHOT_LIST): $(STALE_SCREENSHOTS) $(SCREENSHOT_FILES) $(REPO_DIR)/tools/list-screenshots.sh
+	@mkdir -p $(@D)
+	$(REPO_DIR)/tools/list-screenshots.sh $(RESOURCES_DIR) > $@
 
 $(LIB): $(LIB_OBJECTS)
 	@mkdir -p $(@D)

@@ -339,5 +339,5 @@ void RunFileChecks::testCommittedFilesNameTheirScreenshots(Report& report) const
       unnamed.add(shown);
     }
   }
-  report.check("runs: each committed run names its screenshot, screenshots/<run>.png under restricted/, the name Screenshot gives it", runs.size() == COMMITTED_RUN_COUNT && unnamed.items().empty(), unnamed.stringify());
+  report.check("runs: each committed run names its screenshot, screenshots/<run>.png, the name Screenshot gives it", runs.size() == COMMITTED_RUN_COUNT && unnamed.items().empty(), unnamed.stringify());
 }

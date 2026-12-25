@@ -54,15 +54,15 @@ TEST_CASE("Room shows its own screenshot, and a room that says none, or a room o
   CHECK(Room(RunJSON::read("games.json", "{" + GAMES)).screenshot() == "screenshots/games.png");
 }
 
-TEST_CASE("Room has its screenshot when the restricted resources have it, and finds it there, as a run its own") {
+TEST_CASE("Room has its screenshot when the app has it, and finds it there, as a run its own") {
   ResourceFilesFake files;
-  files.add("/app/restricted/screenshots/games.png");
-  CHECK_FALSE(maze().hasScreenshotIn("/app/restricted", &files));
-  files.add("/app/restricted/screenshots/network-maze-war.png");
-  CHECK(maze().hasScreenshotIn("/app/restricted", &files));
-  CHECK(maze().screenshotIn("/app/restricted") == "/app/restricted/screenshots/network-maze-war.png");
-  CHECK(maze().screenshotIn("/app/restricted/") == "/app/restricted/screenshots/network-maze-war.png");
-  CHECK_FALSE(roomOf("{\"label\": \"One\", " + MUSIC).hasScreenshotIn("/app/restricted", &files));
+  files.add("/app/screenshots/games.png");
+  CHECK_FALSE(maze().hasScreenshotIn("/app", &files));
+  files.add("/app/screenshots/network-maze-war.png");
+  CHECK(maze().hasScreenshotIn("/app", &files));
+  CHECK(maze().screenshotIn("/app") == "/app/screenshots/network-maze-war.png");
+  CHECK(maze().screenshotIn("/app/") == "/app/screenshots/network-maze-war.png");
+  CHECK_FALSE(roomOf("{\"label\": \"One\", " + MUSIC).hasScreenshotIn("/app", &files));
 }
 
 TEST_CASE("Room names once each pack of its machines' runs that the restricted resources lack") {

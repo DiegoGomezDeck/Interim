@@ -57,7 +57,6 @@ serveWasm() {
       return 1
    fi
    ln -sfn "${RESOURCES}/restricted" "${page}/restricted"
-   "${ROOT}/tools/list-screenshots.sh" "${RESOURCES}/restricted" > "${page}/screenshots.json"
    "${ROOT}/tools/list-restricted.sh" "${RESOURCES}/restricted" 'snapshots/*.snapshot' > "${page}/snapshots.json"
    echo "Interim: http://127.0.0.1:${port}/"
    python3 "${ROOT}/tools/serve-page.py" "${port}" "${page}"

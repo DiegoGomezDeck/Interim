@@ -75,6 +75,12 @@ assertEquals "../tools/list-runs.sh ../resources/rooms > ${BUILD}/app/rooms/inde
 
 assertEquals "cp ../resources/help/rooms/two-stations.html ${BUILD}/app/help/rooms/two-stations.html" "$(grep -e '^cp .*help/rooms/two-stations.html' "${FAKES}/plan")" \
    "app copies the help texts of resources/help/, as the page's help/"
+assertEquals "cp ../resources/screenshots/games.png ${BUILD}/app/screenshots/games.png" "$(grep -e '^cp .*screenshots/games.png' "${FAKES}/plan")" \
+   "app copies the screenshots of resources/screenshots/, as the page's screenshots/"
+assertEquals "../tools/list-screenshots.sh ../resources > ${BUILD}/app/screenshots.json" "$(grep -e 'list-screenshots.sh' "${FAKES}/plan")" \
+   "app lists the screenshots in screenshots.json, for the launcher, with tools/list-screenshots.sh"
+assertEquals "cp ../resources/backgrounds/what-steve-jobs-saw.jpg ${BUILD}/app/backgrounds/what-steve-jobs-saw.jpg" "$(grep -e '^cp .*backgrounds/what-steve-jobs-saw.jpg' "${FAKES}/plan")" \
+   "app copies the background images of resources/backgrounds/, as the page's backgrounds/"
 
 makeRunAndRoomLists() {
    make -s -C "${ROOT}/Emscripten" MODE=release BUILD_DIR="${BUILD}" RUNS_DIR="${FAKES}/runs" ROOMS_DIR="${FAKES}/rooms" \
@@ -92,6 +98,23 @@ assertEquals "games.json index.json two.json index.json" "$(cd "${BUILD}/app" &&
    "app deletes the runs and rooms of a previous build that no longer exist, and keeps the others"
 assertEquals '["games.json"] ["two.json"]' "$(cat "${BUILD}/app/runs/index.json") $(cat "${BUILD}/app/rooms/index.json")" \
    "app lists the runs and rooms again once one no longer exists"
+
+makePictures() {
+   make -s -C "${ROOT}/Emscripten" MODE=release BUILD_DIR="${BUILD}" RESOURCES_DIR="${FAKES}/resources" pictures
+}
+
+picturesOfThePage() {
+   (cd "${BUILD}/app" && echo $(ls screenshots backgrounds) && cat screenshots.json)
+}
+
+mkdir -p "${FAKES}/resources/screenshots" "${FAKES}/resources/backgrounds"
+touch "${FAKES}/resources/screenshots/games.png" "${FAKES}/resources/screenshots/gone.png" "${FAKES}/resources/backgrounds/byte.jpg" "${FAKES}/resources/backgrounds/gone.jpg"
+makePictures
+rm "${FAKES}/resources/screenshots/gone.png" "${FAKES}/resources/backgrounds/gone.jpg"
+makePictures
+assertEquals 'backgrounds: byte.jpg screenshots: games.png
+["screenshots/games.png"]' "$(picturesOfThePage)" \
+   "app deletes the screenshots and background images of a previous build that no longer exist, and lists the screenshots again"
 
 planMake MODE=release unit-test PLATFORM=native
 assertEquals "${BUILD}/unit-native/InterimEmscriptenUnitTests" "$(linkCommands | tail -1)" \

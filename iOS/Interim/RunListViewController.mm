@@ -62,6 +62,7 @@ static NSString* textOf(const std::string& text) {
   std::unique_ptr<LobbySelection>               _selection;
   std::vector<int>                              _shownRooms;
   std::vector<int>                              _shownRuns;
+  std::string                                   _folder;
   std::string                                   _restricted;
   const ResourceFiles*                          _files;
   __weak id<RunListDelegate>                    _delegate;
@@ -74,6 +75,7 @@ static NSString* textOf(const std::string& text) {
 
 - (instancetype)initWithCatalogue:(const RunCatalogue*)catalogue
                             rooms:(const RoomCatalogue*)rooms
+                           folder:(const std::string&)folder
                        restricted:(const std::string&)restricted
                             files:(const ResourceFiles*)files
                          delegate:(id<RunListDelegate>)delegate {
@@ -81,6 +83,7 @@ static NSString* textOf(const std::string& text) {
   if (self) {
     _catalogue  = catalogue;
     _rooms      = rooms;
+    _folder     = folder;
     _restricted = restricted;
     _files      = files;
     _selection  = std::make_unique<LobbySelection>([self entries]);
@@ -314,7 +317,7 @@ static NSString* textOf(const std::string& text) {
 
 - (LobbyCard)cardAt:(NSIndexPath*)indexPath {
   const int index = [self indexAt:indexPath];
-  return indexPath.section == ROOMS_SECTION ? LobbyCard::ofRoom(_rooms->room(index), _restricted, _files) : LobbyCard::ofRun(_catalogue->run(index), _restricted, _files);
+  return indexPath.section == ROOMS_SECTION ? LobbyCard::ofRoom(_rooms->room(index), _folder, _restricted, _files) : LobbyCard::ofRun(_catalogue->run(index), _folder, _restricted, _files);
 }
 
 - (std::string)commandFoundAt:(NSIndexPath*)indexPath {

@@ -19,12 +19,12 @@ private:
   const std::vector<std::string> _missingPacks;
   const std::string              _screenshot;
 
-  LobbyCard(const Room& room, const std::vector<std::string>& details, const std::string& restricted, const ResourceFiles* files);
+  LobbyCard(const Room& room, const std::vector<std::string>& details, const std::string& folder, const std::string& restricted, const ResourceFiles* files);
 
 public:
-  static LobbyCard ofRoom(const Room& room, const std::string& restricted, const ResourceFiles* files);
+  static LobbyCard ofRoom(const Room& room, const std::string& folder, const std::string& restricted, const ResourceFiles* files);
 
-  static LobbyCard ofRun(const Run& run, const std::string& restricted, const ResourceFiles* files);
+  static LobbyCard ofRun(const Run& run, const std::string& folder, const std::string& restricted, const ResourceFiles* files);
 
   const std::string& name() const;
 

@@ -9,6 +9,7 @@ rooms="$4"
 backgrounds="$5"
 help="$6"
 style="$7"
+screenshots="$8"
 
 namedPath() {
    local key="$1" run="$2"
@@ -57,6 +58,15 @@ bundleWhenThere() {
    fi
 }
 
+bundleScreenshot() {
+   local path="$1" source
+   source="${screenshots}/${path#screenshots/}"
+   if [ -f "${source}" ]; then
+      mkdir -p "$(dirname "${bundle}/${path}")"
+      cp "${source}" "${bundle}/${path}"
+   fi
+}
+
 backgroundSource() {
    local path="$1"
    case "${path}" in
@@ -83,7 +93,10 @@ bundleNamedFiles() {
    done < <(namedPath drive0 "${file}"; namedPath drive1 "${file}"; tridentPaths "${file}")
    while IFS= read -r path; do
       bundleWhenThere "${path}"
-   done < <(namedPath screenshot "${file}"; namedPath file "${file}")
+   done < <(namedPath file "${file}")
+   while IFS= read -r path; do
+      bundleScreenshot "${path}"
+   done < <(namedPath screenshot "${file}")
    while IFS= read -r path; do
       bundleBackground "${path}" "${owner}"
    done < <(namedPath backgroundImage "${file}")
@@ -98,7 +111,7 @@ bundleHelp() {
    cp "${help}"/*.html "${style}" "${bundle}/help/"
 }
 
-rm -rf "${bundle}/help" "${bundle}/runs" "${bundle}/rooms" "${bundle}/restricted" "${bundle}/backgrounds"
+rm -rf "${bundle}/help" "${bundle}/runs" "${bundle}/rooms" "${bundle}/restricted" "${bundle}/screenshots" "${bundle}/backgrounds"
 mkdir -p "${bundle}/runs" "${bundle}/rooms" "${bundle}/restricted"
 for run in "${runs}"/*.json; do
    if [ -e "${run}" ] && [ "$(basename "${run}")" != "index.json" ]; then

@@ -110,6 +110,7 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
 - (void)showRunList {
   RunListViewController* runList = [[RunListViewController alloc] initWithCatalogue:_catalogue.get()
                                                                                rooms:_rooms.get()
+                                                                              folder:InterimBundle::rootFolder()
                                                                           restricted:InterimBundle::restrictedFolder()
                                                                                files:&_files
                                                                             delegate:self];

@@ -5,21 +5,21 @@
 #include "room/RoomText.hpp"
 
 
-LobbyCard::LobbyCard(const Room& room, const std::vector<std::string>& details, const std::string& restricted, const ResourceFiles* files) :
+LobbyCard::LobbyCard(const Room& room, const std::vector<std::string>& details, const std::string& folder, const std::string& restricted, const ResourceFiles* files) :
   _room(room),
   _details(details),
   _icons(LobbyIcons::of(room, room.snapshotsIn(restricted, files))),
   _missingPacks(room.missingPacksIn(restricted, files)),
-  _screenshot(room.hasScreenshotIn(restricted, files) ? room.screenshotIn(restricted) : "")
+  _screenshot(room.hasScreenshotIn(folder, files) ? room.screenshotIn(folder) : "")
 {
 }
 
-LobbyCard LobbyCard::ofRoom(const Room& room, const std::string& restricted, const ResourceFiles* files) {
-  return LobbyCard(room, RoomText::details(room), restricted, files);
+LobbyCard LobbyCard::ofRoom(const Room& room, const std::string& folder, const std::string& restricted, const ResourceFiles* files) {
+  return LobbyCard(room, RoomText::details(room), folder, restricted, files);
 }
 
-LobbyCard LobbyCard::ofRun(const Run& run, const std::string& restricted, const ResourceFiles* files) {
-  return LobbyCard(Room(run), RunText::details(run), restricted, files);
+LobbyCard LobbyCard::ofRun(const Run& run, const std::string& folder, const std::string& restricted, const ResourceFiles* files) {
+  return LobbyCard(Room(run), RunText::details(run), folder, restricted, files);
 }
 
 const std::string& LobbyCard::name() const {

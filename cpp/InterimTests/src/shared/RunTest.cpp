@@ -9,6 +9,7 @@
 #include <vector>
 
 
+static const std::string APP        = "/app";
 static const std::string RESTRICTED = "/app/restricted";
 
 static Run smalltalk80(const std::string& drive1) {
@@ -27,7 +28,7 @@ TEST_CASE("Run finds its packs and its screenshot in the restricted resources fo
   const Run run = smalltalk80("disks/diablo/good/st80src.dsk");
   CHECK(run.drive0In(RESTRICTED) == "/app/restricted/disks/diablo/good/maststlk.dsk");
   CHECK(run.drive1In(RESTRICTED) == "/app/restricted/disks/diablo/good/st80src.dsk");
-  CHECK(run.screenshotIn(RESTRICTED) == "/app/restricted/screenshots/st80-maststlk.png");
+  CHECK(run.screenshotIn(APP) == "/app/screenshots/st80-maststlk.png");
 }
 
 TEST_CASE("Run gives the Ethernet host address wired on the backplane of the Alto it runs on") {
@@ -153,7 +154,7 @@ TEST_CASE("Run finds no path for a pack or a screenshot it does not name") {
   const Run run = noPacks();
   CHECK(run.drive0In(RESTRICTED).empty());
   CHECK(run.drive1In(RESTRICTED).empty());
-  CHECK(run.screenshotIn(RESTRICTED).empty());
+  CHECK(run.screenshotIn(APP).empty());
 }
 
 TEST_CASE("Run is available when the restricted resources have every pack it names") {
@@ -192,12 +193,12 @@ TEST_CASE("Run names the Trident packs that the restricted resources lack, but n
   CHECK(spruce.missingPacksIn(RESTRICTED, &files) == std::vector<std::string>({"disks/trident/spruce-server.dsk300"}));
 }
 
-TEST_CASE("Run shows its screenshot only when the restricted resources have it") {
+TEST_CASE("Run shows its screenshot only when the app has it") {
   ResourceFilesFake files;
-  CHECK_FALSE(smalltalk80("").hasScreenshotIn(RESTRICTED, &files));
-  files.add("/app/restricted/screenshots/st80-maststlk.png");
-  CHECK(smalltalk80("").hasScreenshotIn(RESTRICTED, &files));
-  CHECK_FALSE(noPacks().hasScreenshotIn(RESTRICTED, &files));
+  CHECK_FALSE(smalltalk80("").hasScreenshotIn(APP, &files));
+  files.add("/app/screenshots/st80-maststlk.png");
+  CHECK(smalltalk80("").hasScreenshotIn(APP, &files));
+  CHECK_FALSE(noPacks().hasScreenshotIn(APP, &files));
 }
 
 TEST_CASE("Run finds the Trident packs it names in the restricted resources folder, and leaves a blank pack and an empty drive as they are") {

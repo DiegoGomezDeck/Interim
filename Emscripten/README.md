@@ -216,13 +216,11 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
   in the panel of `room.html` and in the card of its Alto, and the description in the run's card in the lobby; nothing is shown when absent. The page
   never types the help: the user does. A command between backticks (`` `resume xmsmall.boot` ``) shows in monospace,
   without them; the rest is plain text, never HTML.
-- `screenshot`: optional, a PNG of the run's screen, path relative to `restricted/`. The lobby shows it as the
+- `screenshot`: optional, a PNG of the run's screen, path relative to `resources/`. The lobby shows it as the
   thumbnail on top of the run's card; No screenshot when absent, not saved or when it cannot be fetched. The lobby
-  asks only for the screenshots listed in the page's `screenshots.json`, which `./serve-wasm.sh` writes at start from
-  `resources/restricted/screenshots/` (`tools/list-screenshots.sh`, every PNG there, a room's as a run's), so a run with
-  no saved screenshot causes no 404.
-  A screenshot of Xerox software is restricted material, so it is never committed: it lives in
-  `resources/restricted/`, which git ignores, and `./fetch-resources.sh` keeps `screenshots/` there.
+  asks only for the screenshots listed in the page's `screenshots.json`, which the build writes from
+  `resources/screenshots/` (`tools/list-screenshots.sh`, every PNG there, a room's as a run's) as it copies them into the page, so a
+  run with no saved screenshot causes no 404. They are in git, but Interim's license does not cover them (`resources/screenshots/README.md`).
   Each committed run names `screenshots/<run>.png`.
 - `system`: `"Alto II XM"`, the default when absent, or `"Alto I"`, which the Smalltalk-72 Music System needs.
   Explicit, never guessed from the pack. Shown next to the name and in the lobby.
@@ -247,7 +245,7 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
   The lobby paints the run's card with it, its texts dark on a light color (`BackgroundColor::isLight`); a run in
   black, said or not, keeps the plain card. A room shows its own, not those of its runs.
 - `backgroundImage`: optional, an image behind the run's Alto, over its `backgroundColor`, shown as it is: the path of a
-  JPEG or PNG in `backgrounds/` (`html/backgrounds/`, in git and published: ours, or with a licence that lets us) or in
+  JPEG in `backgrounds/` (`resources/backgrounds/`, in git, each credited in its README) or of a JPEG or PNG in
   `restricted/` (`resources/restricted/`, never in git nor published), as `"restricted/backgrounds/byte-1981-08.jpg"`.
   Any other value is refused. An image that is missing leaves the color. A room shows its own, not those of its runs.
 - `backgroundFit`: optional, how the image takes the page: `"fill"`, the default, covers it and may cut the image;
@@ -438,7 +436,7 @@ The lobby shows the rooms first, under the title Rooms with the short help "Spac
 connected over Ethernet" beside it, as cards over the runs' grid (`#rooms`), the runs under Runs with
 "One Alto", as the iOS app's sections; with no room it shows neither title. Each room card has its
 name linked to `room.html?room=rooms/<file>`, its description and its details: its number of Altos and the label of
-each, in the room's order. Its thumbnail is the room's `screenshot`, a path in `restricted/` as a run's (for example
+each, in the room's order. Its thumbnail is the room's `screenshot`, a path in `resources/` as a run's (for example
 `screenshots/network-maze-war.png`), or, when the room says none, the screenshot of its first Alto, as on iOS
 (`Room::screenshot`), when `screenshots.json` lists it as saved, and "No screenshot" otherwise, as a run's.
 A room whose file is wrong is left out and its
@@ -634,8 +632,8 @@ has cores falls below real time again, each Alto on its own, and its card shows 
   page).
 
 To add the screenshot of a run or room to its card in the lobby, press Screenshot in the card of the Alto when its screen shows what you want and save
-the PNG as `resources/restricted/screenshots/<name>.png`, the `screenshot` of its file, then restart `./serve-wasm.sh` (it lists the saved
-screenshots) and reload; no build needed.
+the PNG as `resources/screenshots/<name>.png`, the `screenshot` of its file, then build again (`./build-wasm.sh`), which copies and lists it, and
+reload.
 
 ### Printer
 

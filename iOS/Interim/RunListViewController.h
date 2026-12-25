@@ -26,6 +26,7 @@ class RunCatalogue;
 
 - (instancetype)initWithCatalogue:(const RunCatalogue*)catalogue
                             rooms:(const RoomCatalogue*)rooms
+                           folder:(const std::string&)folder
                        restricted:(const std::string&)restricted
                             files:(const ResourceFiles*)files
                          delegate:(id<RunListDelegate>)delegate NS_DESIGNATED_INITIALIZER;

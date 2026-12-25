@@ -84,12 +84,12 @@ const std::string& Room::screenshot() const {
   return _screenshot;
 }
 
-bool Room::hasScreenshotIn(const std::string& restricted, const ResourceFiles* files) const {
-  return !_screenshot.empty() && RestrictedPath::isIn(restricted, _screenshot, files);
+bool Room::hasScreenshotIn(const std::string& folder, const ResourceFiles* files) const {
+  return !_screenshot.empty() && RestrictedPath::isIn(folder, _screenshot, files);
 }
 
-std::string Room::screenshotIn(const std::string& restricted) const {
-  return RestrictedPath::in(restricted, _screenshot);
+std::string Room::screenshotIn(const std::string& folder) const {
+  return RestrictedPath::in(folder, _screenshot);
 }
 
 bool Room::featured() const {

@@ -116,13 +116,13 @@ public:
 
   std::vector<std::string> tridentsIn(const std::string& restricted) const;
 
-  std::string screenshotIn(const std::string& restricted) const;
+  std::string screenshotIn(const std::string& folder) const;
 
   std::vector<std::string> missingPacksIn(const std::string& restricted, const ResourceFiles* files) const;
 
   bool isAvailableIn(const std::string& restricted, const ResourceFiles* files) const;
 
-  bool hasScreenshotIn(const std::string& restricted, const ResourceFiles* files) const;
+  bool hasScreenshotIn(const std::string& folder, const ResourceFiles* files) const;
 
 };
 

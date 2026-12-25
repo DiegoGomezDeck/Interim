@@ -133,7 +133,6 @@
       var ROOM_LIST     = ROOM_FOLDER + "index.json";
       var NO_ROOMS      = [];
       var ROOM_PAGE     = "room.html?room=";
-      var RESTRICTED    = "restricted/";
       var NO_SCREENSHOT = "No screenshot";
       var SCREENSHOTS   = "screenshots.json";
       var SNAPSHOTS     = "snapshots.json";
@@ -231,7 +230,7 @@
           var image = new Image();
           image.alt = "";
           image.addEventListener("load", function() { frame.replaceChildren(image); });
-          image.src = RESTRICTED + path;
+          image.src = path;
         }
         return frame;
       }

@@ -666,7 +666,7 @@ LauncherChecks::Thumbnails LauncherChecks::launcherThumbnails(const std::vector<
   const JSON               shown = page->evaluate(LAUNCHER_THUMBNAILS);
   std::vector<std::string> fetched;
   for (const std::string& request : page->requests()) {
-    if (request.find("/restricted/screenshots/") != std::string::npos) {
+    if (request.find("/screenshots/") != std::string::npos) {
       fetched.push_back(request);
     }
   }
@@ -681,15 +681,15 @@ void LauncherChecks::testLauncherShowsTheScreenshotOfARun(Report& report) const 
   const JSON plain    = JSON::parse(R"json({"name":"plain","drive0":null})json");
   const Thumbnails listed = launcherThumbnails({ missing, pictured, plain, unsaved }, {
     { "**/app/screenshots.json", servedJSON(R"json(["screenshots/pictured.png","screenshots/missing.png"])json") },
-    { "**/restricted/screenshots/pictured.png", servedPNG() },
-    { "**/restricted/screenshots/missing.png", Route::notFound() }
+    { "**/screenshots/pictured.png", servedPNG() },
+    { "**/screenshots/missing.png", Route::notFound() }
   });
-  const std::string expected = "[" + NO_SCREENSHOT_CARD + R"json(,{"thumbnailFirst":true,"images":[{"src":"restricted/screenshots/pictured.png","loaded":true,"inThumbnail":true}],"text":""},)json" + NO_SCREENSHOT_CARD + "," + NO_SCREENSHOT_CARD + "]";
-  report.check("app: the launcher shows the screenshot of a run, its path relative to restricted/, as the thumbnail on top of its own card, and \"No screenshot\" there for a run with no screenshot, one not saved or one that cannot be fetched",
+  const std::string expected = "[" + NO_SCREENSHOT_CARD + R"json(,{"thumbnailFirst":true,"images":[{"src":"screenshots/pictured.png","loaded":true,"inThumbnail":true}],"text":""},)json" + NO_SCREENSHOT_CARD + "," + NO_SCREENSHOT_CARD + "]";
+  report.check("app: the launcher shows the screenshot of a run, as the thumbnail on top of its own card, and \"No screenshot\" there for a run with no screenshot, one not saved or one that cannot be fetched",
                listed.shown.stringify() == expected, listed.shown.stringify());
   report.check("app: the launcher asks only for the screenshots that the runs name and screenshots.json lists as saved, so a run whose screenshot is not saved asks for nothing",
-               listed.fetched == std::vector<std::string>({ "/app/restricted/screenshots/missing.png", "/app/restricted/screenshots/pictured.png" }), BrowserTests::json(listed.fetched));
-  const Thumbnails unlisted = launcherThumbnails({ pictured, plain }, { { "**/app/screenshots.json", Route::notFound() }, { "**/restricted/screenshots/pictured.png", servedPNG() } });
+               listed.fetched == std::vector<std::string>({ "/app/screenshots/missing.png", "/app/screenshots/pictured.png" }), BrowserTests::json(listed.fetched));
+  const Thumbnails unlisted = launcherThumbnails({ pictured, plain }, { { "**/app/screenshots.json", Route::notFound() }, { "**/screenshots/pictured.png", servedPNG() } });
   JSON             got      = JSON::object({ { "shown", unlisted.shown } });
   got.set("fetched", JSON::parse(BrowserTests::json(unlisted.fetched)));
   got.set("errors", JSON::parse(BrowserTests::json(unlisted.errors)));
@@ -730,7 +730,7 @@ LauncherChecks::RoomThumbnails LauncherChecks::launcherRoomThumbnails(const std:
 std::vector<std::string> LauncherChecks::screenshotsAskedFor(const Page& page) {
   std::vector<std::string> fetched;
   for (const std::string& request : page.requests()) {
-    if (request.find("/restricted/screenshots/") != std::string::npos && std::find(fetched.begin(), fetched.end(), request) == fetched.end()) {
+    if (request.find("/screenshots/") != std::string::npos && std::find(fetched.begin(), fetched.end(), request) == fetched.end()) {
       fetched.push_back(request);
     }
   }
@@ -756,14 +756,14 @@ void LauncherChecks::testLauncherShowsOnARoomTheScreenshotOfItsFirstAlto(Report&
   const JSON                                      plain    = JSON::parse(R"json({"name":"plain","drive0":null})json");
   const std::vector<JSON>                         runs     = { pictured, unsaved, plain };
   const std::vector<std::pair<std::string, JSON>> rooms    = { roomOf("pictured-first", { pictured, plain }), roomOf("plain-first", { plain, pictured }), roomOf("unsaved-first", { unsaved, pictured }) };
-  const RoomThumbnails                            listed   = launcherRoomThumbnails(runs, rooms, { { "**/app/screenshots.json", servedJSON(R"json(["screenshots/pictured.png"])json") }, { "**/restricted/screenshots/pictured.png", servedPNG() } });
-  const std::string                               expected = R"json([{"thumbnailFirst":true,"images":[{"src":"restricted/screenshots/pictured.png","loaded":true,"inThumbnail":true}],"text":""},)json" + NO_SCREENSHOT_CARD + "," + NO_SCREENSHOT_CARD + "]";
+  const RoomThumbnails                            listed   = launcherRoomThumbnails(runs, rooms, { { "**/app/screenshots.json", servedJSON(R"json(["screenshots/pictured.png"])json") }, { "**/screenshots/pictured.png", servedPNG() } });
+  const std::string                               expected = R"json([{"thumbnailFirst":true,"images":[{"src":"screenshots/pictured.png","loaded":true,"inThumbnail":true}],"text":""},)json" + NO_SCREENSHOT_CARD + "," + NO_SCREENSHOT_CARD + "]";
   report.check("app: the launcher shows on a room's card, as the iOS app does, the screenshot of its first Alto's run as the thumbnail on top of the card, and \"No screenshot\" there for a room whose first Alto's run has no screenshot or one not saved",
                listed.shown.stringify() == expected, listed.shown.stringify());
   report.check("app: the launcher asks for a room's screenshot only when screenshots.json lists it as saved",
-               listed.fetched == std::vector<std::string>({ "/app/restricted/screenshots/pictured.png" }), BrowserTests::json(listed.fetched));
+               listed.fetched == std::vector<std::string>({ "/app/screenshots/pictured.png" }), BrowserTests::json(listed.fetched));
   report.check("app: a room's thumbnail is the size of a run's", listed.sizes["room"] == listed.sizes["run"], listed.sizes.stringify());
-  const RoomThumbnails unlisted = launcherRoomThumbnails(runs, { rooms[0] }, { { "**/app/screenshots.json", Route::notFound() }, { "**/restricted/screenshots/pictured.png", servedPNG() } });
+  const RoomThumbnails unlisted = launcherRoomThumbnails(runs, { rooms[0] }, { { "**/app/screenshots.json", Route::notFound() }, { "**/screenshots/pictured.png", servedPNG() } });
   JSON                 got      = JSON::object({ { "shown", unlisted.shown } });
   got.set("fetched", JSON::parse(BrowserTests::json(unlisted.fetched)));
   report.check("app: with no screenshots.json the launcher asks for no room screenshot and shows No screenshot on every room card",
@@ -782,8 +782,8 @@ std::pair<std::string, JSON> LauncherChecks::roomShownBy(const std::string& file
 void LauncherChecks::testLauncherShowsOnARoomTheScreenshotTheRoomSays(Report& report) const {
   const JSON                                      pictured = JSON::parse(R"json({"name":"pictured","screenshot":"screenshots/pictured.png","drive0":null})json");
   const std::vector<std::pair<std::string, JSON>> rooms    = { roomShownBy("lost", "screenshots/lost.png", { pictured }), roomShownBy("maze", "screenshots/maze.png", { pictured }) };
-  const RoomThumbnails                            listed   = launcherRoomThumbnails({ pictured }, rooms, { { "**/app/screenshots.json", servedJSON(R"json(["screenshots/pictured.png","screenshots/maze.png"])json") }, { "**/restricted/screenshots/*.png", servedPNG() } });
-  const std::string                               expected = "[" + NO_SCREENSHOT_CARD + R"json(,{"thumbnailFirst":true,"images":[{"src":"restricted/screenshots/maze.png","loaded":true,"inThumbnail":true}],"text":""}])json";
+  const RoomThumbnails                            listed   = launcherRoomThumbnails({ pictured }, rooms, { { "**/app/screenshots.json", servedJSON(R"json(["screenshots/pictured.png","screenshots/maze.png"])json") }, { "**/screenshots/*.png", servedPNG() } });
+  const std::string                               expected = "[" + NO_SCREENSHOT_CARD + R"json(,{"thumbnailFirst":true,"images":[{"src":"screenshots/maze.png","loaded":true,"inThumbnail":true}],"text":""}])json";
   report.check("app: the launcher shows on the card of a room that says a screenshot that screenshot, instead of its first Alto's, and \"No screenshot\" when screenshots.json does not list it as saved",
                listed.shown.stringify() == expected, listed.shown.stringify());
   checkNoPageErrors(report, listed.errors);
@@ -799,7 +799,7 @@ LauncherChecks::Boxes LauncherChecks::launcherBoxesAt(int width, const App::Rout
 
 void LauncherChecks::testLauncherShowsTheRunsAsAGridOfCards(Report& report) const {
   const std::vector<std::string> files  = { "a.json", "b.json", "c.json", "d.json", "e.json" };
-  App::Routes                    routes = { { "**/runs/index.json", servedJSON(R"json(["a.json","b.json","c.json","d.json","e.json"])json") }, { "**/app/screenshots.json", servedJSON(R"json(["screenshots/0.png","screenshots/2.png","screenshots/4.png"])json") }, { "**/restricted/screenshots/*.png", servedPNG() } };
+  App::Routes                    routes = { { "**/runs/index.json", servedJSON(R"json(["a.json","b.json","c.json","d.json","e.json"])json") }, { "**/app/screenshots.json", servedJSON(R"json(["screenshots/0.png","screenshots/2.png","screenshots/4.png"])json") }, { "**/screenshots/*.png", servedPNG() } };
   for (size_t index = 0; index < files.size(); index++) {
     JSON run = JSON::object({ { "name", "Run " + std::to_string(index) }, { "description", "A run" }, { "help", index == 0 ? "A longer help that takes more than one line in a card of the grid, to see that the cards stay aligned." : "Type `?`" } });
     if (index % 2 == 0) {
@@ -989,7 +989,7 @@ void LauncherChecks::testAppShowsPlainBlackAroundTheAltoScreen(Report& report) c
   for (const double deviceScaleFactor : DEVICE_PIXEL_RATIOS) {
     auto page = _tests.newPage(Device::window(1280, 800, deviceScaleFactor));
     page->route("**/ROM/AltoII/*", Route::notFound());
-    page->route("**/restricted/backgrounds/*", Route::notFound());
+    page->route("**/backgrounds/*", Route::notFound());
     page->goTo("/app/room.html" + App::XMSMALL_RUN);
     page->waitedForFunction("() => document.getElementById('altoScreen0') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
     const JSON screen  = page->boundingBox("#altoScreen0");

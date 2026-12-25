@@ -42,18 +42,18 @@ repository root, in this order:
      build it again after steps 1 or 2.
 4. Choose a room or a run. Its help says step by step what to do and what to see: the Altos boot to the Executive and wait.
 
-### Pictures you will not have
+### Pictures
 
-The screenshots on the cards and three background images show Xerox software or belong to others, so they are not in
-git, and no script downloads them. Without them a card says No screenshot, and the page around the Alto keeps its plain
-color; all the rest works. To have them, save your own in `resources/restricted/`, which `./fetch-resources.sh` keeps:
+The screenshots on the cards ([resources/screenshots/](resources/screenshots/README.md)) and two background images
+([resources/backgrounds/](resources/backgrounds/README.md)) are in git, though Interim's license does not cover them. Some runs have
+no screenshot yet, and their card says No screenshot. To add one, press the Screenshot button in the card of its Alto, save the PNG
+as `resources/screenshots/<name>.png`, as the `screenshot` of the run or room file says, and build again.
 
-- `screenshots/<name>.png`, as the `screenshot` of the run or room file says: the Screenshot button in the card of an Alto saves
-  the one of its run or room. `./serve-wasm.sh` lists them as it starts, so start it again.
-- `backgrounds/<name>.jpg`, as the `backgroundImage` of the file says; its `backgroundCredit` tells where the image
-  comes from.
+A third background image, the cover of BYTE of August 1981, is not in git, and no script downloads it: without it the page
+around the Alto keeps its plain color, and all the rest works. To have it, save your own as
+`resources/restricted/backgrounds/byte-1981-08.jpg`, which `./fetch-resources.sh` keeps.
 
-The iPad and iPhone app bundles both as it is built.
+The web page and the iPad and iPhone app take the pictures in as they are built.
 
 ### Snapshots you will not have
 
@@ -310,7 +310,7 @@ Tests that need the ROMs or disks are skipped, with a message, when `resources/`
 - `tools/fetch-preservation.sh`: see [Disk images, ROMs and documents](#disk-images-roms-and-documents).
 - `tools/list-runs.sh runs/` prints the run or room files of a folder as a JSON list, the web lobby's
   `runs/index.json` and `rooms/index.json`.
-- `tools/bundle-runs.sh runs/ restricted/ bundle/ rooms/ backgrounds/` copies the runs, the rooms and the packs,
+- `tools/bundle-runs.sh runs/ restricted/ bundle/ rooms/ backgrounds/ help/ style.css screenshots/` copies the runs, the rooms and the packs,
   screenshots, snapshots and background images the runs and the rooms name into the iOS app's bundle.
 
 ## References

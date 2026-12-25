@@ -112,11 +112,11 @@ windows no smaller than 375 by 375 points, the short side of an iPhone SE either
 1. `./fetch-resources.sh`: the app bundles the Alto I and Alto II PROMs and the dispatch PROMs, `ACSOURCE.OLD` for the Alto II
    and `ACSOURCE.NEW` for the Alto I, from `resources/restricted/contralto2/`; the build fails when they are missing.
    Its "Bundle runs" phase runs `tools/bundle-runs.sh`, which bundles the run files of
-   `resources/runs/`, the room files of `resources/rooms/`
-   and the packs, screenshots and snapshots both name from `resources/restricted/`, a Trident pack (`trident0` ... `trident7`) compressed with gzip
+   `resources/runs/`, the room files of `resources/rooms/`,
+   the screenshots both name from `resources/screenshots/`, and the packs and snapshots from `resources/restricted/`, a Trident pack (`trident0` ... `trident7`) compressed with gzip
    under its own name, which `TridentPackFile` reads with zlib (`-lz`); the `backgroundImage` of each run and each room, from
-   `Emscripten/InterimAppEmscripten/html/backgrounds/` or from `resources/restricted/`, goes at the path it says; it warns of each pack or image it lacks, and the list shows that run as
-   unavailable (the app target turns user script sandboxing off for it, as the files it copies vary). None of them go
+   `resources/backgrounds/` or from `resources/restricted/`, goes at the path it says; it warns of each pack or image it lacks, and the list shows that run as
+   unavailable (the app target turns user script sandboxing off for it, as the files it copies vary). The packs, the snapshots and the PROMs never go
    into git, and an app that bundles them must not be distributed.
 2. Open `Interim.xcodeproj`, choose an iPad or an iPhone, a simulator or a real one, and Product > Run (⌘R) or Test
    (⌘U). To run on a real iPad or iPhone, or on a Mac as an iPad app (My Mac, Designed for iPad), name your team

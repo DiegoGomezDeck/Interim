@@ -9,18 +9,19 @@
 #include <vector>
 
 
-static const std::string RESTRICTED = "restricted";
+static const std::string ROOT       = "app";
+static const std::string RESTRICTED = "app/restricted";
 static const ResourceFilesFake NOTHING;
 static const std::string GAMES      = "{\"name\": \"Games\", \"description\": \"Alto games\", \"topics\": [\"games\"], \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}";
 static const std::string TWO        = "{\"name\": \"Two\", \"machines\": [{\"label\": \"101\", \"drive0\": \"disks/games.dsk\"}, {\"label\": \"102\", \"printer\": \"dover\", \"drive0\": null}], "
                                       "\"snapshots\": [{\"label\": \"Ready\", \"file\": \"snapshots/ready.snapshot\"}]}";
 
 static LobbyCard gamesWith(const ResourceFilesFake& files) {
-  return LobbyCard::ofRun(RunJSON::read("games.json", GAMES), RESTRICTED, &files);
+  return LobbyCard::ofRun(RunJSON::read("games.json", GAMES), ROOT, RESTRICTED, &files);
 }
 
 static LobbyCard twoWith(const ResourceFilesFake& files) {
-  return LobbyCard::ofRoom(RoomJSON::read("two.json", TWO), RESTRICTED, &files);
+  return LobbyCard::ofRoom(RoomJSON::read("two.json", TWO), ROOT, RESTRICTED, &files);
 }
 
 static std::vector<std::string> titlesOf(const LobbyCard& card) {
@@ -43,13 +44,13 @@ TEST_CASE("LobbyCard of a room says how many Altos it has and the label of each,
   ResourceFilesFake files;
   CHECK(twoWith(files).details() == std::vector<std::string>{"2 Altos", "101", "102"});
   CHECK(titlesOf(twoWith(files)) == std::vector<std::string>{"Printer"});
-  files.add("restricted/snapshots/ready.snapshot");
+  files.add("app/restricted/snapshots/ready.snapshot");
   CHECK(titlesOf(twoWith(files)) == std::vector<std::string>{"Ready to use", "Printer"});
 }
 
 TEST_CASE("LobbyCard is available, with nothing to note, when every pack is there") {
   ResourceFilesFake files;
-  files.add("restricted/disks/games.dsk");
+  files.add("app/restricted/disks/games.dsk");
   CHECK(gamesWith(files).isAvailable());
   CHECK(gamesWith(files).note() == "");
 }
@@ -61,16 +62,16 @@ TEST_CASE("LobbyCard that lacks a pack notes how to get it, and explains it to w
   CHECK(card.explanation() == "The app was built without games.dsk.\n\nRun ./fetch-resources.sh and, when it ends, build the app again.");
 }
 
-TEST_CASE("LobbyCard has the path of its screenshot only when it is there") {
+TEST_CASE("LobbyCard has the path of its screenshot, outside the restricted resources, only when it is there") {
   ResourceFilesFake files;
   CHECK_FALSE(gamesWith(files).hasScreenshot());
-  files.add("restricted/screenshots/games.png");
+  files.add("app/screenshots/games.png");
   CHECK(gamesWith(files).hasScreenshot());
-  CHECK(gamesWith(files).screenshot() == "restricted/screenshots/games.png");
+  CHECK(gamesWith(files).screenshot() == "app/screenshots/games.png");
 }
 
 TEST_CASE("LobbyCard has the background color its run or its room says") {
-  const LobbyCard paper = LobbyCard::ofRun(RunJSON::read("paper.json", "{\"backgroundColor\": \"#f3ead2\", \"drive0\": null}"), RESTRICTED, &NOTHING);
+  const LobbyCard paper = LobbyCard::ofRun(RunJSON::read("paper.json", "{\"backgroundColor\": \"#f3ead2\", \"drive0\": null}"), ROOT, RESTRICTED, &NOTHING);
   CHECK(paper.background().color() == "#f3ead2");
   CHECK_FALSE(gamesWith(NOTHING).background().hasColor());
 }

@@ -91,6 +91,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   RunFolderFake                  _folder;
   RunFolderFake                  _roomFolder;
   ResourceFilesFake              _files;
+  std::string                    _folder;
   std::string                    _restricted;
   std::unique_ptr<RunCatalogue>  _catalogue;
   std::unique_ptr<RoomCatalogue> _rooms;
@@ -100,7 +101,8 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 }
 
 - (void)setUp {
-  _restricted = std::string(NSTemporaryDirectory().fileSystemRepresentation) + "InterimTests-RunList";
+  _folder     = std::string(NSTemporaryDirectory().fileSystemRepresentation) + "InterimTests-RunList";
+  _restricted = _folder + "/restricted";
   _folder.add("games.json", GAMES);
   _folder.add("st80-maststlk.json", SMALLTALK_80);
   _folder.add("broken.json", BROKEN);
@@ -117,7 +119,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 - (void)listTheFolder {
   _catalogue  = std::make_unique<RunCatalogue>(&_folder);
   _rooms      = std::make_unique<RoomCatalogue>(&_roomFolder);
-  _controller = [[RunListViewController alloc] initWithCatalogue:_catalogue.get() rooms:_rooms.get() restricted:_restricted files:&_files delegate:_delegate];
+  _controller = [[RunListViewController alloc] initWithCatalogue:_catalogue.get() rooms:_rooms.get() folder:_folder restricted:_restricted files:&_files delegate:_delegate];
   _window.hidden             = YES;
   _window                    = [[UIWindow alloc] initWithWindowScene:(UIWindowScene*) UIApplication.sharedApplication.connectedScenes.anyObject];
   _window.rootViewController = [[UINavigationController alloc] initWithRootViewController:_controller];
@@ -492,7 +494,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 }
 
 - (void)saveScreenshot:(NSString*)name white:(CGFloat)white {
-  NSString* folder = [NSString stringWithUTF8String:(_restricted + "/screenshots").c_str()];
+  NSString* folder = [NSString stringWithUTF8String:(_folder + "/screenshots").c_str()];
   [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
   const CGRect page       = CGRectMake(0, 0, 60, 80);
   UIImage*     screenshot = [[[UIGraphicsImageRenderer alloc] initWithSize:page.size] imageWithActions:^(UIGraphicsImageRendererContext* context) {
@@ -500,7 +502,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
     [context fillRect:page];
   }];
   [UIImagePNGRepresentation(screenshot) writeToFile:[folder stringByAppendingPathComponent:name] atomically:YES];
-  _files.add(_restricted + "/screenshots/" + name.UTF8String);
+  _files.add(_folder + "/screenshots/" + name.UTF8String);
 }
 
 - (CGFloat)whiteOf:(UIImage*)image {

@@ -52,9 +52,9 @@ public:
 
   const std::string& screenshot() const;
 
-  bool hasScreenshotIn(const std::string& restricted, const ResourceFiles* files) const;
+  bool hasScreenshotIn(const std::string& folder, const ResourceFiles* files) const;
 
-  std::string screenshotIn(const std::string& restricted) const;
+  std::string screenshotIn(const std::string& folder) const;
 
   bool featured() const;
 

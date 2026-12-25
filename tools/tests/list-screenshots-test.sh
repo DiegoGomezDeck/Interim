@@ -9,13 +9,13 @@ FAKES="$(mktemp -d)"
 
 trap 'rm -rf "${FAKES}"' EXIT
 
-RESTRICTED="${FAKES}/restricted"
-mkdir -p "${RESTRICTED}/screenshots" "${FAKES}/empty"
-touch "${RESTRICTED}/screenshots/xmsmall.png" "${RESTRICTED}/screenshots/games.png" "${RESTRICTED}/screenshots/notes.txt"
+RESOURCES="${FAKES}/resources"
+mkdir -p "${RESOURCES}/screenshots" "${FAKES}/empty"
+touch "${RESOURCES}/screenshots/xmsmall.png" "${RESOURCES}/screenshots/games.png" "${RESOURCES}/screenshots/notes.txt"
 
-assertEquals '["screenshots/games.png","screenshots/xmsmall.png"]' "$("${ROOT}/tools/list-screenshots.sh" "${RESTRICTED}")" \
-   "list-screenshots.sh lists the PNGs of restricted/screenshots/ as a JSON array, sorted, as the runs name them: relative to restricted/"
+assertEquals '["screenshots/games.png","screenshots/xmsmall.png"]' "$("${ROOT}/tools/list-screenshots.sh" "${RESOURCES}")" \
+   "list-screenshots.sh lists the PNGs of resources/screenshots/ as a JSON array, sorted, as the runs name them: relative to resources/"
 assertEquals '[]' "$("${ROOT}/tools/list-screenshots.sh" "${FAKES}/empty")" \
-   "list-screenshots.sh lists no screenshot when restricted/ has no screenshots/"
+   "list-screenshots.sh lists no screenshot when resources/ has no screenshots/"
 
 [ "${FAILURES}" -eq 0 ]

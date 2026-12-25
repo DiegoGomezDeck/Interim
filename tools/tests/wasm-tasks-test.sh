@@ -196,13 +196,6 @@ WASM_BUILD="${FAKE_BUILD}" INTERIM_RESOURCES="${FAKE_RESOURCES}" runTask serveWa
 assertRecorded "python3 ${ROOT}/tools/serve-page.py 9000 ${FAKE_BUILD}/debug/app" \
    "serveWasm debug 9000 serves the debug page on port 9000"
 
-mkdir -p "${FAKE_RESOURCES}/restricted/screenshots"
-touch "${FAKE_RESOURCES}/restricted/screenshots/games.png"
-
-WASM_BUILD="${FAKE_BUILD}" INTERIM_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm
-assertEquals '["screenshots/games.png"]' "$(cat "${FAKE_BUILD}/release/app/screenshots.json" 2>&1)" \
-   "serveWasm writes the page's screenshots.json, the screenshots saved in resources/restricted/screenshots/, so the launcher asks only for those"
-
 mkdir -p "${FAKE_RESOURCES}/restricted/snapshots"
 touch "${FAKE_RESOURCES}/restricted/snapshots/time-server.snapshot"
 
