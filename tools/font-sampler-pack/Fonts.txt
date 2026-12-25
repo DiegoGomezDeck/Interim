@@ -1,0 +1,14 @@
+Fonts of the Altoe12c\f8
+XEROXe12\f9
+Times Roman. The quick brown foxe12
+Times Roman bolde12\b
+Times Roman italice12\i
+Helvetica. The quick brown foxe12\f1
+Helvetica bolde12\f1b
+Cream. The quick brown foxe12\f3
+Cream italice12\f3i
+Old English. The quick brown foxe12\f2
+Gacha. The quick brown foxe12\f4
+Letter Gothic. The quick brown foxe12\f5
+Hippo. abgdezhqiklmncoprstufxywe12\f6
+Kirilli6a. abvgdewziklmnoprstufe12\f7

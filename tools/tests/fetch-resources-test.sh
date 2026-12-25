@@ -74,7 +74,7 @@ installSandboxedScript() {
       echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
    done < "${ROOT}/tools/parc-archive-files" > "${SANDBOX}/tools/parc-archive-files"
    while read -r name sha256 os_disk files; do
-      echo "${name} $(fakeProgramPack ${files} | shasum -a 256 | cut -d ' ' -f 1) ${os_disk} ${files}"
+      echo "${name} $(fakeProgramPack "${os_disk}" ${files} | shasum -a 256 | cut -d ' ' -f 1) ${os_disk} ${files}"
    done < "${ROOT}/tools/chm-program-packs" > "${SANDBOX}/tools/chm-program-packs"
    cat > "${SANDBOX}/tools/extract-from-dump" <<'SCRIPT'
 #!/bin/bash
@@ -176,8 +176,24 @@ fakeBootFilePack() {
 }
 
 fakeProgramPack() {
-   echo "an Alto OS disk"
-   fakeInsertedFiles "$@"
+   local os_disk="$1" file
+   shift
+   fakeOSDisk "${os_disk}"
+   for file in "$@"; do
+      if [[ "${file}" == -* ]]; then
+         echo converted
+      else
+         fakeInsertedFiles "${file}"
+      fi
+   done
+}
+
+fakeOSDisk() {
+   if [[ "$1" == github/* ]]; then
+      echo "document at $(grep -F " ${1#github/} " "${ROOT}/tools/github-disks" | cut -d ' ' -f 1)"
+   else
+      echo "an Alto OS disk"
+   fi
 }
 
 fakeInsertedFiles() {
@@ -335,6 +351,9 @@ installFakeCopydisks() {
       mkdir -p "$(dirname "${SANDBOX}/resources/.cache/alto_files/${os_disk}")"
       echo "an Alto OS disk" > "${SANDBOX}/resources/.cache/alto_files/${os_disk}"
       for file in ${files}; do
+         if [[ "${file}" == -* ]]; then
+            continue
+         fi
          file="${file%%[:=]*}"
          mkdir -p "$(dirname "${RESTRICTED}/chm/${file}")"
          echo "copydisk ${file}" > "${RESTRICTED}/chm/${file}"
@@ -844,23 +863,28 @@ assertEachRow "parc-archive-files" "https://xeroxparcarchive\.computerhistory\.o
 assertNoRepeated "parc-archive-files" 2 "tools/parc-archive-files names nothing twice"
 assertEquals "$(cut -d ' ' -f 2 "${ROOT}/tools/parc-archive-files" 2>&1 | LC_ALL=C sort)" "$(grep -o 'parc-archive/[^ =]*' "${ROOT}/tools/chm-program-packs" | cut -d / -f 2 | LC_ALL=C sort -u)" \
    "tools/chm-program-packs uses every file of tools/parc-archive-files, and no other"
-assertEachRow "chm-program-packs" "[^ /]+\.dsk ${SHA256} disks/[^ ]+\.dsk( [^ ]+)+" \
+assertEachRow "chm-program-packs" "[^ /]+\.dsk ${SHA256} (disks|github)/[^ ]+\.dsk( [^ ]+)+" \
    "tools/chm-program-packs pins each Diablo 31 pack built from an OS disk and programs to a sha256"
 assertNoRepeated "chm-program-packs" 1 "tools/chm-program-packs names nothing twice"
 
-rm -f "${SANDBOX}/par-calls" "${RECORDED_DOWNLOADS}"
+rm -rf "${SANDBOX}/par-calls" "${RECORDED_DOWNLOADS}" "${DOWNLOADS}/github"
 STATUS=0
 runAssembleProgramPacks > /dev/null 2>&1 || STATUS=$?
 PACK="${CACHE}/converted-disks/fred.dsk"
 FRED_FILES="$(grep '^fred.dsk ' "${ROOT}/tools/chm-program-packs" 2>&1 | cut -d ' ' -f 4-)"
 assertEquals "0" "${STATUS}" "assemble_program_packs builds each pack to its pinned sha256"
-assertEquals "$(fakeProgramPack ${FRED_FILES})" "$(cat "${PACK}" 2>&1)" "assemble_program_packs copies the OS disk of a pack and inserts its files, those of a CHM dump too, named by the dump, a colon and their name in it"
+assertEquals "$(fakeProgramPack disks/good/os20.16.empty.dsk ${FRED_FILES})" "$(cat "${PACK}" 2>&1)" "assemble_program_packs copies the OS disk of a pack and inserts its files, those of a CHM dump too, named by the dump, a colon and their name in it"
 assertContains "$(cat "${SANDBOX}/par-calls" 2>&1)" "-1 ${PACK} -i ${CACHE}/pack-files/Fred.Run Fred.Run. -rw" "assemble_program_packs asks the par for the Diablo 31 to insert a file of a CHM dump with its own name"
 JAM_FILES="$(grep '^jam.dsk ' "${ROOT}/tools/chm-program-packs" | cut -d ' ' -f 4-)"
-assertEquals "$(fakeProgramPack ${JAM_FILES})" "$(cat "${CACHE}/converted-disks/jam.dsk" 2>&1)" "assemble_program_packs inserts in a pack the files of the second PARC archive, named parc-archive, a slash and their name"
+assertEquals "$(fakeProgramPack disks/good/os20.16.empty.dsk ${JAM_FILES})" "$(cat "${CACHE}/converted-disks/jam.dsk" 2>&1)" "assemble_program_packs inserts in a pack the files of the second PARC archive, named parc-archive, a slash and their name"
 CHOLLA_FILES="$(grep '^cholla.dsk ' "${ROOT}/tools/chm-program-packs" | cut -d ' ' -f 4-)"
-assertEquals "$(fakeProgramPack ${CHOLLA_FILES})" "$(cat "${CACHE}/converted-disks/cholla.dsk" 2>&1)" "assemble_program_packs inserts in a pack the mail files that laurel-mail-file writes, named laurel-mail, a slash and the messages, and a plus sign and the file that ends the last one"
-assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/parc-archive-files" 2>&1 | LC_ALL=C sort)" "$(downloadedUrls)" "assemble_program_packs downloads the files of the second PARC archive"
+assertEquals "$(fakeProgramPack disks/good/os20.16.empty.dsk ${CHOLLA_FILES})" "$(cat "${CACHE}/converted-disks/cholla.dsk" 2>&1)" "assemble_program_packs inserts in a pack the mail files that laurel-mail-file writes, named laurel-mail, a slash and the messages, and a plus sign and the file that ends the last one"
+assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/parc-archive-files" "${ROOT}/tools/github-disks" 2>&1 | LC_ALL=C sort)" "$(downloadedUrls)" "assemble_program_packs downloads the files of the second PARC archive, and the GitHub disks that a pack starts from"
+FONT_SAMPLER_PACK="${CACHE}/converted-disks/font-sampler.dsk"
+FONT_SAMPLER_FILES="$(grep '^font-sampler.dsk ' "${ROOT}/tools/chm-program-packs" 2>&1 | cut -d ' ' -f 4-)"
+assertEquals "$(fakeProgramPack github/spruce-server.dsk ${FONT_SAMPLER_FILES})" "$(cat "${FONT_SAMPLER_PACK}" 2>&1)" "assemble_program_packs builds on a GitHub disk a pack whose row names it github, a slash and its name"
+assertContains "$(cat "${SANDBOX}/par-calls" 2>&1)" "-1 ${FONT_SAMPLER_PACK} -r aismanual.press. -rw" "assemble_program_packs asks the par to remove a file that the row names with a minus before it"
+assertEquals "document at $(grep -F ' spruce-server.dsk ' "${ROOT}/tools/github-disks" | cut -d ' ' -f 1)" "$(cat "${DOWNLOADS}/github/spruce-server.dsk" 2>&1)" "assemble_program_packs leaves the GitHub disk as it is"
 
 printf 'Poppy\r[ivy]<poppy>poppy.doc\rAlto\r[maxc]<alto>alto.doc\r\351' > "${DOWNLOADS}/parc-archive/Net.Root+"
 assertEquals "$(printf 'Poppy\rpoppy.doc\rAlto\r[maxc]<alto>alto.doc\r\351' | od -c)" "$(od -c "$(runPackFile local-links/parc-archive/Net.Root+)" 2>&1)" "pack_file takes the server Ivy and its directory Poppy out of the links of a file named local-links, a slash and its source, and leaves the rest as it is, bytes that are no text too"
@@ -873,7 +897,16 @@ OUTPUT="$(runAssembleProgramPacks 2>&1)" || STATUS=$?
 assertEquals "0" "${STATUS}" "assemble_program_packs goes on when it could not download a file"
 assertMissing "${CACHE}/converted-disks/poppy.dsk" "assemble_program_packs leaves out a pack that lacks a file it could not download, though the pack names it with local-links before it"
 assertMissing "${CACHE}/converted-disks/poppy-net.dsk" "assemble_program_packs leaves out every pack that lacks a file it could not download"
-assertEquals "$(fakeProgramPack ${JAM_FILES})" "$(cat "${CACHE}/converted-disks/jam.dsk" 2>&1)" "assemble_program_packs builds the packs that have all their files when it could not download a file of another"
+assertEquals "$(fakeProgramPack disks/good/os20.16.empty.dsk ${JAM_FILES})" "$(cat "${CACHE}/converted-disks/jam.dsk" 2>&1)" "assemble_program_packs builds the packs that have all their files when it could not download a file of another"
+rm -f "${FAILING_URLS}"
+
+rm -f "${CACHE}/converted-disks"/*.dsk "${DOWNLOADS}/github/spruce-server.dsk"
+grep -F ' spruce-server.dsk ' "${ROOT}/tools/github-disks" | cut -d ' ' -f 1 > "${FAILING_URLS}"
+STATUS=0
+runAssembleProgramPacks > /dev/null 2>&1 || STATUS=$?
+assertEquals "0" "${STATUS}" "assemble_program_packs goes on when it could not download a GitHub disk"
+assertMissing "${CACHE}/converted-disks/font-sampler.dsk" "assemble_program_packs leaves out the pack that starts from a GitHub disk it could not download"
+assertEquals "$(fakeProgramPack disks/good/os20.16.empty.dsk ${JAM_FILES})" "$(cat "${CACHE}/converted-disks/jam.dsk" 2>&1)" "assemble_program_packs builds the packs that start from another disk when it could not download a GitHub disk"
 rm -f "${FAILING_URLS}"
 
 echo "a different program" > "${RESTRICTED}/chm/_cd8_/alto/prepress.run!2"

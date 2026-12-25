@@ -1,0 +1,34 @@
+[EXECUTIVE]
+eventBooted: // eventBooted
+eventRFC: Quit // eventRFC
+eventInstall: // eventInstall
+eventAboutToDie: // eventAboutToDie
+eventUnknown: // eventUnknown
+
+[BRAVO]
+N.INIT:"{6,1,0,0}g'@1@@G[@1]@@E"
+
+I.INIT:"{6,2,0,6}q
+@@E"
+
+FONT:0 TIMESROMAN 12 TIMESROMAN 12
+FONT:1 HELVETICA 12 HELVETICA 12
+FONT:2 OLDENGLISH 18 OLDENGLISH 18
+FONT:3 CREAM 12 CREAM 12
+FONT:4 GACHA 12 GACHA 12
+FONT:5 LETTERGOTHIC 10 LETTERGOTHIC 10
+FONT:6 HIPPO 12 HIPPO 12
+FONT:7 CYRILLIC 12 CYRILLIC 12
+FONT:8 TIMESROMAND 24 TIMESROMAND 24
+FONT:9 LOGO 24 LOGO 24
+
+TABS: Standard tab width = 635
+MARGINS: paragraph margin = 2999,Left margin = 2999, right margin = 18591
+UPDOWN: Delta left = 1270, Delta right = 0, Delta paragraph = 0
+LEAD: Line leading = 6, Paragraph leading = 12
+SCREEN: Screen top = 25, System window end = 90, Screen bottom = 780
+OFFSET: Standard offset = 4
+
+[HARDCOPY]
+PREFERREDFORMAT: Press
+PRINTEDBY: "$"

@@ -246,16 +246,39 @@ format_pack_with_os() {
 assemble_program_packs() {
   local name sha256 os_disk files image
   download_parc_archive_files
+  download_github_disks
   while read -r name sha256 os_disk files; do
-    if ! has_parc_archive_files $files; then
+    if ! has_downloaded_files "$os_disk" $files; then
       log "leaving out $name, which lacks a file that could not be downloaded" >&2
       continue
     fi
     image="$CONVERTED_DISKS/$name"
-    cp "$ALTO_FILES/$os_disk" "$image"
-    insert_pack_files "$PAR" "$image" $files
+    cp "$(os_disk_of_program_pack "$os_disk")" "$image"
+    change_pack_files "$image" $files
     verify_conversion "$name" "$image" "$sha256" || return 1
   done < "$CHM_PROGRAM_PACKS"
+}
+
+os_disk_of_program_pack() {
+  local os_disk="$1"
+  if [[ "$os_disk" == github/* ]]; then
+    echo "$DOWNLOADS/$os_disk"
+    return
+  fi
+  echo "$ALTO_FILES/$os_disk"
+}
+
+change_pack_files() {
+  local image="$1"
+  local file
+  shift
+  for file in "$@"; do
+    if [[ "$file" == -* ]]; then
+      remove_files "$image" "${file#-}."
+      continue
+    fi
+    insert_pack_files "$PAR" "$image" "$file"
+  done
 }
 
 download_parc_archive_files() {
@@ -265,12 +288,12 @@ download_parc_archive_files() {
   done < "$PARC_ARCHIVE_FILES"
 }
 
-has_parc_archive_files() {
+has_downloaded_files() {
   local file source
   for file in "$@"; do
     source="${file%%=*}"
     source="${source#local-links/}"
-    if [[ "$source" == parc-archive/* ]] && [ ! -e "$DOWNLOADS/$source" ]; then
+    if [[ "$source" == parc-archive/* || "$source" == github/* ]] && [ ! -e "$DOWNLOADS/$source" ]; then
       return 1
     fi
   done
@@ -620,11 +643,20 @@ download() {
   note_download "$url"
 }
 
-place_github_disks() {
+download_github_disks() {
   local url name sha256
   while read -r url name sha256; do
-    download "$url" "$DOWNLOADS/github/$name" 256 "$sha256" || continue
-    place_disk "$DOWNLOADS/github/$name" good github
+    download "$url" "$DOWNLOADS/github/$name" 256 "$sha256" || true
+  done < "$GITHUB_DISKS"
+}
+
+place_github_disks() {
+  local url name sha256
+  download_github_disks
+  while read -r url name sha256; do
+    if [ -e "$DOWNLOADS/github/$name" ]; then
+      place_disk "$DOWNLOADS/github/$name" good github
+    fi
   done < "$GITHUB_DISKS"
 }
 
