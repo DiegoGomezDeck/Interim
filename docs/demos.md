@@ -50,13 +50,16 @@ of what it shows, folded, with links to its sources: Wikipedia, those who made i
 - Smalltalk-72: the run `music` plays the Music System; the run `animation` draws with turtles, one of them following the
   mouse, and turns and grows boxes, objects of a class typed there.
 - Smalltalk-76 pictures and programs: the run `st76` shows the five pictures of its disk, an elf and a balloon among them;
-  the run `st76-boots` starts QuickSilver, a publication layout system, and two calendars.
-- Smalltalk-80: the runs `st80-maststlk`, `st80-asprstlk` and `st80-st80src` start three of its images.
+  the run `st76-boots` starts QuickSilver, a publication layout system, and two calendars, and its help says what to open in each.
+- Smalltalk-80: the runs `st80-maststlk`, `st80-asprstlk` and `st80-st80src` start three of its images. Their help asks them a sum
+  and `100 factorial`, and in the first two it reads the code of the turtle and draws the square spiral that its authors left in it.
 
 ## Writing and fonts
 
 - Bravo: the runs `nonprog`, `nonprog-bfs` and `proofreader` open Bravo's own manual in Bravo, and their help teaches Bravo in it step by step: undo,
   a paragraph turned into Greek, as in the photo of Bravo in BYTE of September 1981, and a window split in two. The run `bravo` has a help to learn it too.
+- Bravo X: the help of `bravox`, `bravox-bfs` and `bravox54` writes a heading, makes it big, bold and centered with the menus, and saves it.
+- Spelling: the help of `proofreader` checks a text with mistakes with ProofReader, of 1976, which lists the words it does not know.
 - Cut and paste: the run `gypsy` is the editor of 1975 where they took the form of today, by Larry Tesler and Timothy Mott. It runs on the Alto I, on a pack that
   `./fetch-resources.sh` builds from its files in the second archive of the Computer History Museum, as no image of its own is known. It prints, too, on the
   HyType daisy-wheel printer plugged into its Alto: Printer and then Start, and the sheet shows in the card of the Alto.
