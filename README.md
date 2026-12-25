@@ -48,7 +48,8 @@ Both platforms need them. The repository has no ROMs and no disks, as they are X
    has whole. They take about 2 GB. When all is well it ends by saying how many files it verified; when a site does not answer, run it again.
    The messages `fs: check_disk_descriptor: DiskDescriptor. not found` on the way are normal.
 3. Only if you want the mail room, `network-mail`, the documents on a server, `network-poppy`, or the photographs on it, `network-photos`: run
-   `./build-ivy-pack.sh`, which makes the disk of their server in 7 to 25 minutes. Every other demo works without it.
+   `./build-ivy-pack.sh`, which makes the disk of their server in 7 to 25 minutes. Only if you want TeX, the run `tex` and the room `network-tex`: run
+   `./build-tex-pack.sh`, where an Alto compiles TeX, of which only the sources survive, in 10 to 20 minutes. Every other demo works without them.
 
 ### Run it on the web
 

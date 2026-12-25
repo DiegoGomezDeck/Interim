@@ -176,8 +176,8 @@ static const std::map<std::string, std::set<std::string>> ROOMS_ABOUT = {
   {"smalltalk", {"network-smalltalk-ftp.json", "smalltalks.json"}},
   {"games", {"network-battleship.json", "network-chess.json", "network-etherwatch.json", "network-go.json", "network-maze-war.json", "network-trek.json"}},
   {"demos", {}},
-  {"office", {"network-bravo-print.json", "network-ledger.json", "network-mail.json", "network-poppy.json", "network-print.json"}},
-  {"network", {"network-battleship.json", "network-bravo-print.json", "network-chat.json", "network-chess.json", "network-etherwatch.json", "network-go.json", "network-ledger.json", "network-mail.json", "network-maze-war.json", "network-messenger.json", "network-names.json", "network-netexec.json", "network-photos.json", "network-poppy.json", "network-print.json", "network-smalltalk-ftp.json", "network-teleswat.json", "network-trek.json", "time-server.json", "two-stations.json"}},
+  {"office", {"network-bravo-print.json", "network-ledger.json", "network-mail.json", "network-poppy.json", "network-print.json", "network-tex.json"}},
+  {"network", {"network-battleship.json", "network-bravo-print.json", "network-chat.json", "network-chess.json", "network-etherwatch.json", "network-go.json", "network-ledger.json", "network-mail.json", "network-maze-war.json", "network-messenger.json", "network-names.json", "network-netexec.json", "network-photos.json", "network-poppy.json", "network-print.json", "network-smalltalk-ftp.json", "network-teleswat.json", "network-tex.json", "network-trek.json", "time-server.json", "two-stations.json"}},
   {"programming", {"network-smalltalk-ftp.json", "network-teleswat.json", "smalltalks.json"}},
   {"tests", {}},
   {"system", {}}
@@ -343,6 +343,12 @@ TEST_CASE("The web's network-ledger room gives station 101 the checks, Ledger, t
   CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "Spruce Server\r" });
   CHECK(room.machine(0).run().help().find("`p`") != std::string::npos);
   CHECK(room.machine(0).run().help().find("answer `n`") != std::string::npos);
+}
+
+TEST_CASE("The web's network-tex room gives station 101 the steps of TeX, from its start to the pages sent to the printer, and station 102 the print server as commands (rooms/network-tex.json)") {
+  const Room room = WebRooms::twoStationsOnTheCable("network-tex.json");
+  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Mesa.image Tex\r", "\\input demo\r", "\\input math\r", "I wrote this on an Alto, and $a^2+b^2=c^2$.\\par\\vfill\\eject\r", "\\end\r", "Empress 102'#/H demo.press\r" });
+  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "Spruce Server\r" });
 }
 
 TEST_CASE("The web's network-mail room gives each Alto the steps of its mail demo as commands, in their order: the Gateway its installation and its start, Ivy a date near 1984 and IFS, and Alan and Adele their Login and Laurel (rooms/network-mail.json)") {

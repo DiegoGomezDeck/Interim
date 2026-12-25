@@ -63,6 +63,8 @@ of what it shows, folded, with links to its sources: Wikipedia, those who made i
 - Cut and paste: the run `gypsy` is the editor of 1975 where they took the form of today, by Larry Tesler and Timothy Mott. It runs on the Alto I, on a pack that
   `./fetch-resources.sh` builds from its files in the second archive of the Computer History Museum, as no image of its own is known. It prints, too, on the
   HyType daisy-wheel printer plugged into its Alto: Printer and then Start, and the sheet shows in the card of the Alto.
+- TeX: in `tex`, the TeX of 1980 of PARC sets a page in the Alto's fonts, another of mathematics in Knuth's Computer Modern and then a line of yours, and shows them. The room `network-tex` prints them. Only the
+  sources survive: `./build-tex-pack.sh`, after `./fetch-resources.sh`, has an Alto compile them, once, in 10 to 20 minutes.
 - Links: in `poppy`, a program of 1978, you click a term in bold to jump to where it is defined, in the same document or in another, Back returns, and you can add a
   link of your own. `./fetch-resources.sh` builds its pack from the files in the same archive. In the room `network-poppy` the same documents are on
   Ivy, a file server, as in 1978, and a link that Alan adds shows for Adele.
@@ -161,6 +163,7 @@ of a run file, so it needs no other file. All of them run at once; a click or a 
 | `network-print` | An Alto sends a memo to the print server, whose Dover prints it | yes |
 | `network-bravo-print` | You write a line in Bravo and print the document on the Dover | yes |
 | `network-ledger` | Ledger turns a list of invented checks into the account book of a home, and the Dover prints it | yes |
+| `network-tex` | TeX sets a page in the Alto's fonts, another of mathematics in Knuth's Computer Modern and a line of yours, and the Dover prints them. Make its disk first, once: `./fetch-resources.sh` and then `./build-tex-pack.sh` | yes |
 | `network-mail` | Alan writes to Adele with Laurel, through an IFS file server. Make its disk first, once: `./fetch-resources.sh` and then `./build-ivy-pack.sh` | yes |
 | `network-poppy` | Alan and Adele read with Poppy the documents of an IFS file server, and share a link. Make the server's disk first, once, as for `network-mail`; if you made it before it had these documents, run `./build-ivy-pack.sh` again | yes |
 | `network-photos` | An Alto shows with ShowAIS the photographs of an IFS file server. Make the server's disk first, once, as for `network-mail`; if you made it before it had the photographs, run `./build-ivy-pack.sh` again | yes |

@@ -35,6 +35,13 @@ TEST_CASE("RunText sends who lacks the pack of Ivy, which no archive has, to the
         "The app was built without IFS.dsk, ivy.dsk300.\n\nRun ./fetch-resources.sh, then ./build-ivy-pack.sh and, when it ends, build the app again.");
 }
 
+TEST_CASE("RunText sends who lacks the pack of TeX, which no archive has, to the script that compiles it, after those of the other packs") {
+  CHECK(RunText::missingPacks({"disks/diablo/tex.dsk44"}) ==
+        "The app was built without tex.dsk44.\n\nRun ./build-tex-pack.sh and, when it ends, build the app again.");
+  CHECK(RunText::notInTheApp({"disks/diablo/tex.dsk44", "disks/trident/ivy.dsk300", "disks/diablo/good/IFS.dsk"}) ==
+        "Not in the app: ./fetch-resources.sh, then ./build-ivy-pack.sh, then ./build-tex-pack.sh, then build again");
+}
+
 TEST_CASE("RunText says in the row of a run which script puts in the app the packs it lacks") {
   CHECK(RunText::notInTheApp({"disks/diablo/good/st76.dsk"}) == "Not in the app: ./fetch-resources.sh, then build again");
   CHECK(RunText::notInTheApp({"disks/trident/ivy.dsk300"}) == "Not in the app: ./build-ivy-pack.sh, then build again");

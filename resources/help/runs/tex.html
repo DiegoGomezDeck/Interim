@@ -1,0 +1,36 @@
+<p>TeX reads a text with orders in it and sets the page: it chooses where each line breaks and builds the formulas.</p>
+<details data-include="disks"></details>
+<details data-include="tex-pack"></details>
+<ol>
+  <li>
+    <h3>Start TeX</h3>
+    <p><code class="type">Mesa.image Tex</code></p>
+    <p class="see">In about 20 seconds, near the bottom, <samp>MesaTEX</samp> and a <samp>*</samp>. There TeX waits for you to type.</p>
+  </li>
+  <li>
+    <h3>Set a page in the Alto's fonts</h3>
+    <p><code class="type">\input demo</code></p>
+    <p class="see">In about 20 seconds the page appears above, line by line: a title, three paragraphs with even margins and a formula.</p>
+    <p>The text comes from the file <code>demo.tex</code>, of Interim. A name that starts with <code>\</code> is an order to TeX. The rest is the text, and what is between <code>$</code> is a formula.</p>
+  </li>
+  <li>
+    <h3>Set a page of mathematics</h3>
+    <p><code class="type">\input math</code></p>
+    <p class="see">Another page: the roots of an equation, a sum and an integral. Its letters are Computer Modern, which Donald Knuth drew for his books.</p>
+    <p>The screen has none of the signs of mathematics, so it leaves blanks or shows other letters in their place: an <code>X</code> for the sum, a <code>p</code> for the root. On paper they are right.</p>
+  </li>
+  <li>
+    <h3>Write your own</h3>
+    <p><code class="type">I wrote this on an Alto, and $a^2+b^2=c^2$.\par\vfill\eject</code></p>
+    <p class="see">Another page, with your line and its formula.</p>
+    <p>Type any other text in its place, but keep the end: <code>\par</code> ends the paragraph, <code>\vfill</code> leaves the rest of the page empty and <code>\eject</code> takes the page out. If TeX does not understand something it says so and waits at an arrow: press <kbd>Return</kbd>.</p>
+  </li>
+  <li>
+    <h3>Close the document</h3>
+    <p><code class="type">\end</code></p>
+    <p class="see">The Executive again. <code>demo.press</code>, on the disk, has your pages, ready for the printer.</p>
+  </li>
+</ol>
+<details><summary>Is the page the same as on paper?</summary><p>The places are, the letters are not: on the screen TeX uses one small font for everything, so the bold, the italics, the Greek and the signs of mathematics are seen only on paper. The room <b>TeX prints on the laser printer</b>, in the Lobby, has the printer.</p></details>
+<details data-include="executive"></details>
+<details data-include="history-tex"></details>

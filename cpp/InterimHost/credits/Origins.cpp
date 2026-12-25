@@ -10,6 +10,7 @@ const std::string Origins::CONTRALTO    = "ContrAlto";
 const std::string Origins::CONTRALTO_2  = "ContrAlto 2";
 const std::string Origins::PARC_ARCHIVE = "Computer History Museum: PARC archive";
 
+static const std::string DIABLO_PACKS      = "disks/diablo/";
 static const std::string GOOD_PACKS        = "disks/diablo/good/";
 static const std::string REPAIRED_PACKS    = "disks/diablo/repaired/";
 static const std::string TRIDENT_PACKS     = "disks/trident/";
@@ -104,6 +105,7 @@ std::vector<Origin> Origins::packs() {
     assembledFrom("poppy.dsk", PARC_ARCHIVE, "Poppy, its font and its documents", PARC_ARCHIVE_SITE + "ivy/poppy/.index.html"),
     assembledFrom("cholla.dsk", PARC_ARCHIVE, "Cholla and an original recipe of its furnaces, with a lot of wafers and a form invented for Interim", PARC_ARCHIVE_SITE + "cherry/cholla/2.0/c/.index.html"),
     assembledFrom("ugh.dsk", PARC_ARCHIVE, "UGH, and an outline of ours", PARC_ARCHIVE_SITE + "ivy/sweet/alto/.index.html"),
+    pack(DIABLO_PACKS + "tex.dsk44", PARC_ARCHIVE, "Made by Interim: the sources of TeX in Mesa, with changes of ours in three files, compiled and bound on an Alto by Xerox's own Mesa 6, from MesaProg.dsk, with the widths of the fonts of the Dover.", PARC_ARCHIVE_SITE + "cyan/tex/mesatex79sources/.index.html"),
     good("gypsy.dsk", PARC_ARCHIVE, "Assembled by Interim: the files of Gypsy, on a copy of ContrAlto 2's music.dsk, whose OS is of 1975.", PARC_ARCHIVE_SITE + "ivy/fiala/bitblt/mott/.index.html")
   };
 }

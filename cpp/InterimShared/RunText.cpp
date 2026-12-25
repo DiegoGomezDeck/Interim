@@ -4,8 +4,10 @@
 
 
 const std::string RunText::IVY_PACK        = "ivy.dsk300";
+const std::string RunText::TEX_PACK        = "tex.dsk44";
 const std::string RunText::FETCH_RESOURCES = "./fetch-resources.sh";
 const std::string RunText::BUILD_IVY_PACK  = "./build-ivy-pack.sh";
+const std::string RunText::BUILD_TEX_PACK  = "./build-tex-pack.sh";
 
 std::vector<std::string> RunText::details(const Run& run) {
   std::vector<std::string> details;
@@ -27,18 +29,33 @@ std::string RunText::fileOf(const std::string& path) {
   return path.substr(path.rfind('/') + 1);
 }
 
-std::string RunText::scriptsFor(const std::vector<std::string>& packs) {
-  bool isIvyMissing     = false;
-  bool isAnotherMissing = false;
+std::string RunText::scriptFor(const std::string& pack) {
+  if (fileOf(pack) == IVY_PACK) {
+    return BUILD_IVY_PACK;
+  }
+  return fileOf(pack) == TEX_PACK ? BUILD_TEX_PACK : FETCH_RESOURCES;
+}
+
+bool RunText::makesOneOf(const std::string& script, const std::vector<std::string>& packs) {
   for (int index = 0; index < SharedConversions::toInt(packs.size()); index++) {
-    const bool isIvy = fileOf(packs[SharedConversions::toIndex(index)]) == IVY_PACK;
-    isIvyMissing     = isIvyMissing || isIvy;
-    isAnotherMissing = isAnotherMissing || !isIvy;
+    if (scriptFor(packs[SharedConversions::toIndex(index)]) == script) {
+      return true;
+    }
   }
-  if (isIvyMissing && isAnotherMissing) {
-    return FETCH_RESOURCES + ", then " + BUILD_IVY_PACK;
+  return false;
+}
+
+std::string RunText::withScript(const std::string& scripts, const std::string& script, const std::vector<std::string>& packs) {
+  if (!makesOneOf(script, packs)) {
+    return scripts;
   }
-  return isIvyMissing ? BUILD_IVY_PACK : FETCH_RESOURCES;
+  return scripts.empty() ? script : scripts + ", then " + script;
+}
+
+std::string RunText::scriptsFor(const std::vector<std::string>& packs) {
+  const std::string fetch = withScript("", FETCH_RESOURCES, packs);
+  const std::string ivy   = withScript(fetch, BUILD_IVY_PACK, packs);
+  return withScript(ivy, BUILD_TEX_PACK, packs);
 }
 
 std::string RunText::missingPacks(const std::vector<std::string>& packs) {

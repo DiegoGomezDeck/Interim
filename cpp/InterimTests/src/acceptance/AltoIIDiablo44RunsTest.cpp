@@ -55,6 +55,7 @@ static const std::map<std::string, std::string> BANNERS = {
   {"st76-boots.json", "Alto Executive/12"},
   {"mesa5.json", "Alto Executive/11"},
   {"mesa6.json", "Alto Executive/12"},
+  {"tex.json", "Alto Executive/12"},
   {"xmst76.json", "Alto Executive/12"},
   {"st80-dec80.json", ""}
 };

@@ -16,6 +16,10 @@ public:
 
   static bool goodDiabloPresent(const std::string& disk);
 
+  static std::string builtDiabloPath(const std::string& disk);
+
+  static bool builtDiabloPresent(const std::string& disk);
+
   static std::string tridentPath(const std::string& disk);
 
   static bool tridentPresent(const std::string& disk);

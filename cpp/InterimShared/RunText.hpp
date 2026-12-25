@@ -10,12 +10,20 @@
 class RunText {
 private:
   static const std::string IVY_PACK;
+  static const std::string TEX_PACK;
   static const std::string FETCH_RESOURCES;
   static const std::string BUILD_IVY_PACK;
+  static const std::string BUILD_TEX_PACK;
 
   static std::string pack(int unit, const std::string& path);
 
   static std::string fileOf(const std::string& path);
+
+  static std::string scriptFor(const std::string& pack);
+
+  static bool makesOneOf(const std::string& script, const std::vector<std::string>& packs);
+
+  static std::string withScript(const std::string& scripts, const std::string& script, const std::vector<std::string>& packs);
 
   static std::string scriptsFor(const std::vector<std::string>& packs);
 

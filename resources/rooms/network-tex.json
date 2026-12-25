@@ -1,0 +1,44 @@
+{
+  "name": "TeX prints on the laser printer (network-tex)",
+  "description": "TeX, of Donald Knuth, as PARC had it in 1980, prints a page in the fonts of the Alto, a page of mathematics in the letters that Knuth drew, and a line of yours: station 101 sets them and sends them over the room's Ethernet cable to station 102, a print server with a Dover laser printer",
+  "help": "Station 101 sets three pages with TeX and prints them on the Dover of station 102. Click or tap an Alto to type on it. On station 102 type `Spruce Server` and Return. On station 101 type, each with Return: `Mesa.image Tex`, and wait for `*`; `\\input demo`; `\\input math`; `I wrote this on an Alto, and $a^2+b^2=c^2$.\\par\\vfill\\eject`; `\\end`; and, in the Executive, `Empress 102'#/H demo.press`. About a minute later the Dover has 4 sheets: the three pages and Spruce's break page.",
+  "screenshot": "screenshots/network-tex.png",
+  "topics": ["office", "network"],
+  "machines": [
+    {
+      "label": "101: TeX, sets the pages and sends them",
+      "name": "TeX (tex)",
+      "description": "The program that Donald Knuth wrote to set books and mathematics, when it was two years old, in the version of Doug Wyatt, of PARC, for the Altos and their successors, of 1979 and 1980",
+      "help": "101 sets three pages with TeX and sends them to the printer of 102. Type `Mesa.image Tex` and wait for `*`. `\\input demo` sets a page, and shows it above in about 20 seconds. `\\input math` sets one of mathematics. `I wrote this on an Alto, and $a^2+b^2=c^2$.\\par\\vfill\\eject` sets another, with that line: change it for one of yours. `\\end` writes demo.press and goes back to the Executive. There, once 102 says `Spooling and Printing`, `Empress 102'#/H demo.press` sends it: `102'#` with `/H` is the address of the printer, whose `'` is there because `#` alone is a wildcard for file names. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start TeX", "text": "Mesa.image Tex"},
+        {"label": "Set the page in the Alto's fonts", "text": "\\input demo"},
+        {"label": "Set the page of mathematics", "text": "\\input math"},
+        {"label": "Set a line of yours", "text": "I wrote this on an Alto, and $a^2+b^2=c^2$.\\par\\vfill\\eject"},
+        {"label": "Close the document and leave", "text": "\\end"},
+        {"label": "Send the pages to the printer", "text": "Empress 102'#/H demo.press"}
+      ],
+      "screenshot": "screenshots/tex.png",
+      "controlRAM": "3K",
+      "drive0": "disks/diablo/tex.dsk44",
+      "drive1": null,
+      "hostAddress": "101"
+    },
+    {
+      "label": "102: Spruce print server and Dover",
+      "name": "Spruce server with its Trident T-300 (spruce-server, spruce-server.dsk300)",
+      "description": "Spruce print server with the fonts of Clover, a Dover of PARC, on a Trident T-300 pack, with the Orbit board and a Dover printer",
+      "help": "102 is the print server. Type `Spruce Server` and Return, and leave it running: there is nothing else to type here. It says `Spooling and Printing`, and about a minute after 101 sends the document, `Printing Complete`. The Dover prints 4 sheets, the three pages and Spruce's break page, which this card shows, to keep as PDF, or as PNG on the web. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start the print server", "text": "Spruce Server"}
+      ],
+      "screenshot": "screenshots/spruce-server-trident.png",
+      "controlRAM": "1K",
+      "printer": "dover",
+      "drive0": "disks/diablo/good/spruce-server.dsk",
+      "drive1": null,
+      "trident0": "disks/trident/spruce-server.dsk300",
+      "hostAddress": "102"
+    }
+  ]
+}

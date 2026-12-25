@@ -25,6 +25,14 @@ bool AltoIIDisks::goodDiabloPresent(const std::string& disk) {
   return std::filesystem::is_regular_file(goodDiabloPath(disk));
 }
 
+std::string AltoIIDisks::builtDiabloPath(const std::string& disk) {
+  return InterimResources::folder() + "/restricted/disks/diablo/" + disk;
+}
+
+bool AltoIIDisks::builtDiabloPresent(const std::string& disk) {
+  return std::filesystem::is_regular_file(builtDiabloPath(disk));
+}
+
 std::string AltoIIDisks::tridentPath(const std::string& disk) {
   return InterimResources::folder() + "/restricted/disks/trident/" + disk;
 }

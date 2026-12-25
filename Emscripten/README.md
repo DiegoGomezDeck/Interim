@@ -316,6 +316,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `ugh.json` | Alto II XM | 1K | `disks/diablo/good/ugh.dsk`, built by `fetch-resources.sh` | `UGH`, then its commands: letters typed or chords of the keyset |
 | `viewdata.json` | Alto II XM | 1K | `disks/diablo/good/viewdata.dsk`, built by `fetch-resources.sh` | `ViewData`, then RETURN four times |
 | `menuedit.json` | Alto II XM | 1K | `disks/diablo/good/menuedit.dsk`, built by `fetch-resources.sh` | `MenuEdit`, two `Bcpl`, `Bldr` and `Lamp` |
+| `tex.json` | Alto II XM | 3K | `disks/diablo/tex.dsk44`, built by `./build-tex-pack.sh` | `Mesa.image Tex`, then `\input demo`, `\input math`, a line of text and `\end` |
 | `animation.json` | Alto I | 1K | `contralto2/Disks/animation.dsk` | the date `12/18 1200`, `@a`, then `resume asmall.sv` for Smalltalk-72 |
 | `music.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@hh`, `resume hh.sv2`, then `hh p` and LF (Down arrow) in Smalltalk-72 |
 | `st80-maststlk.json` | Alto II XM | 3K | `disks/diablo/good/maststlk.dsk` | `altost80 altost80feb8.im` |
@@ -458,6 +459,7 @@ problem shown under the grid, as a run's.
 http://127.0.0.1:8000/room.html?room=rooms/network-battleship.json
 http://127.0.0.1:8000/room.html?room=rooms/network-bravo-print.json
 http://127.0.0.1:8000/room.html?room=rooms/network-chat.json
+http://127.0.0.1:8000/room.html?room=rooms/network-tex.json
 http://127.0.0.1:8000/room.html?room=rooms/network-etherwatch.json
 http://127.0.0.1:8000/room.html?room=rooms/network-chess.json
 http://127.0.0.1:8000/room.html?room=rooms/network-go.json
@@ -508,6 +510,9 @@ keys are no command of the card, as Bravo falls into Swat when it gets them befo
 `network-ledger.json` puts Ledger, station 101, on `ledger.dsk`, a pack that `fetch-resources.sh` builds, with the 3K control RAM, and the
 same print server, station 102, on the cable: Ledger makes the pages of an account book from `Home.data`, invented accounts of ours, and
 `Empress` prints them. The letters of Ledger, `p`, `n` and `q`, are no commands of the card, as they go without RETURN.
+`network-tex.json` puts the run `tex`, station 101, and a print server, station 102, on the cable: TeX sets three pages, `\end` leaves
+them in `demo.press`, and `Empress` sends it to the Dover. This print server is that of the run `spruce-server-trident`, as its T-300
+has the fonts of Clover, a Dover of PARC, with Computer Modern among them.
 `network-names.json` puts the Gateway and two Alto IIs on the diagnostics disk, stations 101 and 102, on the cable: with
 the Gateway in operation and `Ftp` on both, `Adele` and RETURN at 101's FTP User opens the connection that `102#` opens,
 as the Gateway looks the name up in the `Pup-Network.directory` of its pack.
