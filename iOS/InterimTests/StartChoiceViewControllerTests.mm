@@ -87,7 +87,7 @@ static const char* const ONE = "{\"name\": \"One\", \"drive0\": null, \"snapshot
 }
 
 - (NSIndexPath*)userRow:(NSInteger)row {
-  return [NSIndexPath indexPathForRow:row inSection:1];
+  return [NSIndexPath indexPathForRow:row inSection:2];
 }
 
 - (void)saveTheRoomAt:(NSString*)path {
@@ -101,7 +101,7 @@ static const char* const ONE = "{\"name\": \"One\", \"drive0\": null, \"snapshot
 }
 
 - (NSIndexPath*)row:(NSInteger)row {
-  return [NSIndexPath indexPathForRow:row inSection:0];
+  return row == 0 ? [NSIndexPath indexPathForRow:0 inSection:0] : [NSIndexPath indexPathForRow:row - 1 inSection:1];
 }
 
 - (UITableViewCell*)cellOfRow:(NSInteger)row {
@@ -122,11 +122,30 @@ static const char* const ONE = "{\"name\": \"One\", \"drive0\": null, \"snapshot
 }
 
 - (void)testOffersToStartFromScratchAndThenFromEachSnapshotWithItsHelp {
-  XCTAssertEqual([_controller tableView:_controller.tableView numberOfRowsInSection:0], 3);
+  XCTAssertEqual([_controller tableView:_controller.tableView numberOfRowsInSection:0], 1);
+  XCTAssertEqual([_controller tableView:_controller.tableView numberOfRowsInSection:1], 2);
+  XCTAssertEqualObjects([_controller tableView:_controller.tableView titleForHeaderInSection:1], @"Or start from a snapshot");
   XCTAssertEqualObjects([self contentOfRow:0].text, @"Start from scratch");
   XCTAssertEqualObjects([self contentOfRow:1].text, @"Ready");
   XCTAssertEqualObjects([self contentOfRow:1].secondaryAttributedText.string, [@"Only SetTime is left\n" stringByAppendingString:ONE_SCREEN]);
   XCTAssertEqualObjects([self contentOfRow:2].text, @"Damaged");
+}
+
+- (void)testSetsStartingFromScratchApartWithAnIconAColorOfItsOwnAndWhatItMeans {
+  UIListContentConfiguration* const scratch = [self contentOfRow:0];
+  XCTAssertNotNil(scratch.image);
+  XCTAssertEqualObjects(scratch.secondaryText, @"Every Alto starts from its disks, and you type the commands of the help.");
+  XCTAssertNotEqualObjects(scratch.textProperties.color, [self contentOfRow:1].textProperties.color);
+}
+
+- (void)testShowsTheSnapshotsOfTheUserRightUnderScratchInARoomThatNamesNone {
+  [self saveAsTheUser:{ "First" }];
+  _controller = [[StartChoiceViewController alloc] initWithRoom:RoomJSON::read("one.json", "{\"name\": \"One\", \"drive0\": null}") restricted:_folder.UTF8String user:[self user] files:&_files delegate:_delegate];
+  [_controller loadViewIfNeeded];
+  XCTAssertEqual([_controller numberOfSectionsInTableView:_controller.tableView], 2);
+  XCTAssertEqualObjects([_controller tableView:_controller.tableView titleForHeaderInSection:1], @"Your snapshots");
+  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:1]];
+  XCTAssertEqualObjects(_delegate.opened, @"First");
 }
 
 - (void)testShowsTheCommandsOfTheHelpInTheFontOfCode {
@@ -204,15 +223,15 @@ static const char* const ONE = "{\"name\": \"One\", \"drive0\": null, \"snapshot
 }
 
 - (void)testShowsNoSnapshotsOfTheUserUntilOneIsSaved {
-  XCTAssertEqual([_controller numberOfSectionsInTableView:_controller.tableView], 1);
+  XCTAssertEqual([_controller numberOfSectionsInTableView:_controller.tableView], 2);
 }
 
 - (void)testOffersTheSnapshotsOfTheUserUnderThoseOfTheRoom {
   [self saveAsTheUser:{ "First", "Second" }];
   UITableViewCell* second = [_controller tableView:_controller.tableView cellForRowAtIndexPath:[self userRow:1]];
-  XCTAssertEqual([_controller numberOfSectionsInTableView:_controller.tableView], 2);
-  XCTAssertEqualObjects([_controller tableView:_controller.tableView titleForHeaderInSection:1], @"Your snapshots");
-  XCTAssertEqual([_controller tableView:_controller.tableView numberOfRowsInSection:1], 2);
+  XCTAssertEqual([_controller numberOfSectionsInTableView:_controller.tableView], 3);
+  XCTAssertEqualObjects([_controller tableView:_controller.tableView titleForHeaderInSection:2], @"Your snapshots");
+  XCTAssertEqual([_controller tableView:_controller.tableView numberOfRowsInSection:2], 2);
   XCTAssertEqualObjects(((UIListContentConfiguration*) second.contentConfiguration).text, @"Second");
 }
 
@@ -235,11 +254,11 @@ static const char* const ONE = "{\"name\": \"One\", \"drive0\": null, \"snapshot
 - (void)testDeletesASnapshotOfTheUserAndKeepsTheOthers {
   [self saveAsTheUser:{ "First", "Second" }];
   [_controller deleteSnapshotAt:0];
-  XCTAssertEqual([_controller tableView:_controller.tableView numberOfRowsInSection:1], 1);
+  XCTAssertEqual([_controller tableView:_controller.tableView numberOfRowsInSection:2], 1);
   XCTAssertEqual([self user].all().size(), 1u);
   XCTAssertEqual([self user].all().at(0).label(), "Second");
   [_controller deleteSnapshotAt:0];
-  XCTAssertEqual([_controller numberOfSectionsInTableView:_controller.tableView], 1);
+  XCTAssertEqual([_controller numberOfSectionsInTableView:_controller.tableView], 2);
 }
 
 - (void)testExportsTheFileOfTheSnapshotUnderItsName {

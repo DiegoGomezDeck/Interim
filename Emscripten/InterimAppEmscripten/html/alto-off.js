@@ -1,10 +1,6 @@
 function AltoOff(machine, label, powerOn) {
-  var SVG = "http://www.w3.org/2000/svg";
-
   var element = document.createElement("div");
   var button  = document.createElement("button");
-  var icon    = document.createElementNS(SVG, "svg");
-  var path    = document.createElementNS(SVG, "path");
   var text    = document.createElement("span");
 
   function show(isOff) {
@@ -29,12 +25,8 @@ function AltoOff(machine, label, powerOn) {
   button.type       = "button";
   button.setAttribute("aria-label", "Power on " + label);
   button.addEventListener("click", function() { powerOn(machine); });
-  icon.setAttribute("viewBox", "0 0 16 16");
-  icon.setAttribute("aria-hidden", "true");
-  path.setAttribute("d", "M8 1.5v6M4.8 3.6a5.5 5.5 0 1 0 6.4 0");
   text.textContent = "Power on";
-  icon.append(path);
-  button.append(icon, text);
+  button.append(PowerIcon(), text);
   element.append(button);
   show(false);
   enable(false);

@@ -423,7 +423,7 @@ names snapshots, and offers those it lists. `./serve-wasm.sh` writes it at start
 `resources/restricted/` (`tools/list-restricted.sh`), so save them there and start it again.
 
 With one or more, before it fetches any PROM or pack, the page shows where the Altos will be (`#roomChoice`,
-`html/start-choice.js`) Start from scratch and each snapshot with its help. With none it asks nothing and starts from
+`html/start-choice.js`) Start from scratch, in a block of its own with an icon and a line that says what it means, and under it, as Or start from a snapshot, each snapshot with its help. With none it asks nothing and starts from
 scratch. While the user chooses, the page fetches the snapshots offered, and shows in each the screen every Alto had as it was
 saved (`RoomSnapshot::screens`), black until it arrives, and the description and author it was saved with (`RoomSnapshot::notes`), if any; once the user chooses, it drops the others.
 A snapshot that carries the JSON of its room opens in that room, and the page takes its name, help, background and Altos; one

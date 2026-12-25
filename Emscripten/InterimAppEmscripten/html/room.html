@@ -132,6 +132,11 @@
       #roomChoice[hidden] { display: none; }
       #roomChoice button { display: block; width: 100%; padding: 12px 16px; text-align: start; }
       #roomChoice li + li { margin-top: 8px; }
+      #roomChoice .scratch button { display: grid; grid-template-columns: 34px 1fr; align-items: center; column-gap: 14px; padding: 16px; }
+      #roomChoice .scratch svg { grid-row: span 2; width: 34px; height: 34px; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; }
+      #roomChoice .scratch button:enabled .startLabel { color: var(--accent); }
+      #roomChoice .scratch button:disabled svg { stroke: currentColor; }
+      #roomChoice .startOr { margin: 20px 0 8px; font-size: 14px; font-weight: 600; color: var(--text); }
       #roomChoice .startLabel { display: block; font-size: 16px; font-weight: 600; }
       #roomChoice .startHelp { display: block; margin-top: 4px; color: var(--muted); }
       #roomChoice .startHelp:empty { display: none; }
@@ -263,6 +268,7 @@
     <script src="mouse-buttons.js"></script>
     <script src="alto-speed-bars.js"></script>
     <script src="alto-title.js"></script>
+    <script src="power-icon.js"></script>
     <script src="alto-off.js"></script>
     <script src="alto-activity.js"></script>
     <script src="alto-drives.js"></script>

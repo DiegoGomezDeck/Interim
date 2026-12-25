@@ -34,6 +34,19 @@ const std::string SnapshotChecks::SHOWN_CHOICE           = R"js(() => {
     }))
   };
 })js";
+const std::string SnapshotChecks::SHOWN_SCRATCH          = R"js(() => {
+  const [scratch, first, second] = document.querySelectorAll('#roomChoice li');
+  const icon                     = scratch.querySelector('svg');
+  const title                    = first.querySelector('.startOr');
+  const box                      = shown => shown.getBoundingClientRect();
+  return {
+    icon:   icon !== null && icon.checkVisibility() && box(icon).right <= box(scratch.querySelector('.startLabel')).left,
+    accent: getComputedStyle(scratch.querySelector('.startLabel')).color !== getComputedStyle(first.querySelector('.startLabel')).color,
+    title:  title === null ? '' : title.textContent,
+    apart:  title !== null && box(title).top >= box(scratch).bottom && box(title).bottom <= box(first.querySelector('button')).top,
+    once:   second.querySelector('.startOr') === null
+  };
+})js";
 const std::string SnapshotChecks::IS_CHOOSING            = "() => document.getElementById('roomStatus').textContent.startsWith('Choose')";
 const std::string SnapshotChecks::SECOND_START           = "#roomChoice li:nth-child(2) button";
 const std::string SnapshotChecks::HAS_TWO_SCREENS        = "() => document.querySelectorAll('#roomChoice li:nth-child(2) canvas').length === 2";
@@ -172,11 +185,15 @@ JSON SnapshotChecks::fetchedOf(const Room& room) {
 void SnapshotChecks::testRoomPageOffersToStartFromScratchOrFromASnapshotOnTheServer(Report& report) const {
   const Room room(_tests, PREPARED_ROOM, preparedRoom({ { "**/app/snapshots.json", Route::fulfill(200, "application/json", R"(["snapshots/half.snapshot","snapshots/ready.snapshot"])") } }));
   const JSON shown  = choiceOf(room);
-  const JSON start  = JSON::object({ { "label", "Start from scratch" }, { "help", "" }, { "codes", JSON::array({}) }, { "enabled", true }, { "refusal", "" } });
+  const JSON start  = JSON::object({ { "label", "Start from scratch" }, { "help", "Every Alto starts from its disks, and you type the commands of the help." }, { "codes", JSON::array({}) }, { "enabled", true }, { "refusal", "" } });
   const JSON ready  = JSON::object({ { "label", "Both ready" }, { "help", "Type 102# <b>here</b>" }, { "codes", JSON::array({ "102#" }) }, { "enabled", true }, { "refusal", "" } });
   const JSON half   = JSON::object({ { "label", "Half ready" }, { "help", "" }, { "codes", JSON::array({}) }, { "enabled", true }, { "refusal", "" } });
   report.check("room: a room with snapshots offers, where its Altos will be, to start from scratch or from each snapshot that snapshots.json lists as saved, in the room's order, with its label and its help",
                shown["shown"] == JSON(true) && shown["inPlace"] == JSON(true) && shown["starts"] == JSON::array({ start, ready, half }), shown.stringify());
+  const JSON scratch = room.page().evaluate(SHOWN_SCRATCH);
+  room.saveThePage(_tests.build().output("room-start-choice.png"));
+  report.check("room: Start from scratch stands apart above the snapshots, with an icon and a color of its own, and they are under a title of theirs (screenshot room-start-choice.png)",
+               scratch == JSON::object({ { "icon", true }, { "accent", true }, { "title", "Or start from a snapshot" }, { "apart", true }, { "once", true } }), scratch.stringify());
   report.check("room: the status says what is expected of the user, with the room's name and help already shown",
                shown["status"] == JSON("Choose where to start.") && shown["name"] == JSON("Prepared") && shown["help"] == JSON("Type Ftp here."), shown.stringify());
   const JSON fetched = fetchedOf(room);

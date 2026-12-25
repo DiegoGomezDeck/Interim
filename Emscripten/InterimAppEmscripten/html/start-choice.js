@@ -26,6 +26,19 @@ function StartChoice(element) {
     return item;
   }
 
+  function offerScratch(start) {
+    var item       = addStart("Start from scratch", "Every Alto starts from its disks, and you type the commands of the help.", start);
+    item.className = "scratch";
+    item.querySelector("button").prepend(PowerIcon());
+  }
+
+  function titleTheSnapshots() {
+    var title         = document.createElement("p");
+    title.className   = "startOr";
+    title.textContent = "Or start from a snapshot";
+    element.children[1].prepend(title);
+  }
+
   function showNotes(snapshot, text) {
     items.get(snapshot).querySelector(".snapshotNotes").textContent = text;
   }
@@ -69,8 +82,9 @@ function StartChoice(element) {
   }
 
   function offer(snapshots, labels, startFromScratch, startFromSnapshot) {
-    addStart("Start from scratch", "", startFromScratch);
+    offerScratch(startFromScratch);
     snapshots.forEach(function(snapshot) { addSnapshot(snapshot, labels, startFromSnapshot); });
+    titleTheSnapshots();
     element.hidden = false;
   }
 

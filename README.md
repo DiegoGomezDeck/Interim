@@ -59,7 +59,7 @@ The iPad and iPhone app bundles both as it is built.
 
 `resources/restricted/snapshots/` holds rooms saved once their demo was prepared. They have the packs of the room inside,
 so they are not in git and no script downloads them. A room or run file names its own in `snapshots`. With them, `room.html`
-and the iPad and iPhone app ask as they open the room: Start from scratch, or one of the snapshots, each with what is left to do and the screen of every Alto. Without them they
+and the iPad and iPhone app ask as they open the room: Start from scratch, set apart at the top, or one of the snapshots, each with what is left to do and the screen of every Alto. Without them they
 ask nothing and start from scratch. A snapshot may say what it is and who made it, a description and an author typed as it is saved, and both show where one is chosen or opened. A snapshot carries the JSON of its room or run and opens in that room, though today's
 file says something else. One saved before it did opens as long as the room's hardware is the one it was saved with; if
 not, it says what changed. It has the PROMs too, so it opens where there are none, but not the help nor the background image. One saved without its disks has only what changed in each, and one without its PROMs has none: they open

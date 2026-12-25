@@ -31,6 +31,7 @@ private:
   static const std::string PREPARED_ROOM;
   static const std::string PREPARED;
   static const std::string SHOWN_CHOICE;
+  static const std::string SHOWN_SCRATCH;
   static const std::string IS_CHOOSING;
   static const std::string SECOND_START;
   static const std::string HAS_TWO_SCREENS;

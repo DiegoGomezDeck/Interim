@@ -14,21 +14,25 @@
 #include <exception>
 #include <memory>
 
-static NSString* const CELL         = @"Start";
-static NSString* const QUESTION     = @"Choose where to start";
-static NSString* const FROM_SCRATCH = @"Start from scratch";
-static NSString* const YOURS        = @"Your snapshots";
-static NSString* const HOW_TO_CARE  = @"Swipe one to the left to export or delete it.";
-static NSString* const EXPORT       = @"Export";
-static NSString* const DELETE       = @"Delete";
-static NSString* const NOT_OPENED   = @"Not opened: ";
-static NSString* const SCREEN_OF    = @"Screen of ";
-static NSString* const ALTO         = @"Alto ";
-static NSString* const LINE         = @"\n";
-static NSString* const SPACE        = @" ";
-static const char* const QUEUE      = "Interim.snapshotScreens";
-static const NSInteger SCRATCH_ROW  = 0;
-static const NSInteger USER_SECTION = 1;
+static NSString* const   CELL            = @"Start";
+static NSString* const   QUESTION        = @"Choose where to start";
+static NSString* const   FROM_SCRATCH    = @"Start from scratch";
+static NSString* const   ABOUT_SCRATCH   = @"Every Alto starts from its disks, and you type the commands of the help.";
+static NSString* const   POWER           = @"power";
+static NSString* const   PREPARED        = @"Or start from a snapshot";
+static NSString* const   YOURS           = @"Your snapshots";
+static NSString* const   HOW_TO_CARE     = @"Swipe one to the left to export or delete it.";
+static NSString* const   EXPORT          = @"Export";
+static NSString* const   DELETE          = @"Delete";
+static NSString* const   NOT_OPENED      = @"Not opened: ";
+static NSString* const   SCREEN_OF       = @"Screen of ";
+static NSString* const   ALTO            = @"Alto ";
+static NSString* const   LINE            = @"\n";
+static NSString* const   SPACE           = @" ";
+static const char* const QUEUE           = "Interim.snapshotScreens";
+static const NSInteger   SCRATCH_SECTION = 0;
+static const NSInteger   NAMED_SECTION   = 1;
+static const CGFloat     ICON_POINTS     = 28;
 
 static NSString* textOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
@@ -115,43 +119,58 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView*)tableView {
-  return _saved->size() > 0 ? 2 : 1;
+  return NAMED_SECTION + (_named->size() > 0 ? 1 : 0) + (_saved->size() > 0 ? 1 : 0);
+}
+
+- (bool)isOfTheUser:(NSInteger)section {
+  return section > SCRATCH_SECTION && [self offeredIn:section] == _saved.get();
+}
+
+- (OfferedSnapshots*)offeredIn:(NSInteger)section {
+  return section == NAMED_SECTION && _named->size() > 0 ? _named.get() : _saved.get();
 }
 
 - (NSString*)tableView:(UITableView*)tableView titleForHeaderInSection:(NSInteger)section {
-  return section == USER_SECTION ? YOURS : QUESTION;
+  if (section == SCRATCH_SECTION) {
+    return QUESTION;
+  }
+  return [self isOfTheUser:section] ? YOURS : PREPARED;
 }
 
 - (NSString*)tableView:(UITableView*)tableView titleForFooterInSection:(NSInteger)section {
-  return section == USER_SECTION ? HOW_TO_CARE : nil;
+  return [self isOfTheUser:section] ? HOW_TO_CARE : nil;
 }
 
 - (NSInteger)tableView:(UITableView*)tableView numberOfRowsInSection:(NSInteger)section {
-  return section == USER_SECTION ? _saved->size() : 1 + _named->size();
+  return section == SCRATCH_SECTION ? 1 : [self offeredIn:section]->size();
 }
 
 - (bool)isScratch:(NSIndexPath*)indexPath {
-  return indexPath.section != USER_SECTION && indexPath.row == SCRATCH_ROW;
-}
-
-- (OfferedSnapshots*)offeredAt:(NSIndexPath*)indexPath {
-  return indexPath.section == USER_SECTION ? _saved.get() : _named.get();
-}
-
-- (int)snapshotAt:(NSIndexPath*)indexPath {
-  return (int) (indexPath.section == USER_SECTION ? indexPath.row : indexPath.row - 1);
+  return indexPath.section == SCRATCH_SECTION;
 }
 
 - (UITableViewCell*)tableView:(UITableView*)tableView cellForRowAtIndexPath:(NSIndexPath*)indexPath {
   UITableViewCell*            cell    = [tableView dequeueReusableCellWithIdentifier:CELL forIndexPath:indexPath];
   UIListContentConfiguration* content = [UIListContentConfiguration subtitleCellConfiguration];
   cell.selectionStyle                 = UITableViewCellSelectionStyleDefault;
-  content.text                        = FROM_SCRATCH;
-  if (![self isScratch:indexPath]) {
-    [self show:[self snapshotAt:indexPath] of:*[self offeredAt:indexPath] in:content cell:cell];
+  if ([self isScratch:indexPath]) {
+    [self showScratchIn:content];
+  }
+  else {
+    [self show:(int) indexPath.row of:*[self offeredIn:indexPath.section] in:content cell:cell];
   }
   cell.contentConfiguration = content;
   return cell;
+}
+
+- (void)showScratchIn:(UIListContentConfiguration*)content {
+  content.text                                         = FROM_SCRATCH;
+  content.textProperties.font                          = [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];
+  content.textProperties.color                         = self.view.tintColor;
+  content.secondaryText                                = ABOUT_SCRATCH;
+  content.image                                        = [UIImage systemImageNamed:POWER];
+  content.imageProperties.tintColor                    = self.view.tintColor;
+  content.imageProperties.preferredSymbolConfiguration = [UIImageSymbolConfiguration configurationWithPointSize:ICON_POINTS];
 }
 
 - (void)show:(int)index of:(const OfferedSnapshots&)offered in:(UIListContentConfiguration*)content cell:(UITableViewCell*)cell {
@@ -214,8 +233,8 @@ static NSString* textOf(const std::string& text) {
   if ([self isScratch:indexPath]) {
     [_delegate startChoiceDidChooseScratch:self];
   }
-  else if (![self offeredAt:indexPath]->isRefused([self snapshotAt:indexPath])) {
-    [self open:[self snapshotAt:indexPath] of:[self offeredAt:indexPath]];
+  else if (![self offeredIn:indexPath.section]->isRefused((int) indexPath.row)) {
+    [self open:(int) indexPath.row of:[self offeredIn:indexPath.section]];
   }
 }
 
@@ -229,10 +248,10 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (UISwipeActionsConfiguration*)tableView:(UITableView*)tableView trailingSwipeActionsConfigurationForRowAtIndexPath:(NSIndexPath*)indexPath {
-  if (indexPath.section != USER_SECTION) {
+  if (![self isOfTheUser:indexPath.section]) {
     return [UISwipeActionsConfiguration configurationWithActions:@[]];
   }
-  const int                               index    = [self snapshotAt:indexPath];
+  const int                               index    = (int) indexPath.row;
   __weak StartChoiceViewController* const weakSelf = self;
   UIContextualAction* remove = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleDestructive title:DELETE handler:^(UIContextualAction* action, UIView* view, void (^done)(BOOL)) {
     done(YES);
