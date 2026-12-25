@@ -464,6 +464,7 @@ http://127.0.0.1:8000/room.html?room=rooms/network-go.json
 http://127.0.0.1:8000/room.html?room=rooms/network-ledger.json
 http://127.0.0.1:8000/room.html?room=rooms/network-mail.json
 http://127.0.0.1:8000/room.html?room=rooms/network-maze-war.json
+http://127.0.0.1:8000/room.html?room=rooms/network-messenger.json
 http://127.0.0.1:8000/room.html?room=rooms/network-names.json
 http://127.0.0.1:8000/room.html?room=rooms/network-netexec.json
 http://127.0.0.1:8000/room.html?room=rooms/network-print.json
@@ -516,6 +517,9 @@ Gateway in operation, `NetExec` brings the Network Executive over the cable, `?`
 the parameter file `tools/gateway-pack/display-off/NewGateway.txt`, which turns the display off as Xerox's own
 `NewGateway.txt` does: with the display on, reading a boot file from the Diablo 44 leaves the Ethernet's microcode without
 time, some packets go out cut short, and NetExec, which does not check them, loads a broken program.
+`network-messenger.json` puts the Gateway of `network-netexec.json`, an Alto II on the diagnostics disk, station 101, Alan, and one on
+`messenger.dsk`, station 102, Adele, on the cable: Adele's Alto runs DMT, the memory test, and when Alan calls it with `Messenger`, which
+NetExec loads from the Gateway, its disk starts, and the `eventRFC` of its user.cm starts Messenger there too, which shows the message.
 `network-mail.json` puts the Gateway, the IFS file server Ivy (the run `ivy`), host 3, and two Alto IIs on the
 non-programmers' disk, Alan's and Adele's, on the cable: Alan writes to Adele with Laurel, Ivy keeps the message and
 Adele reads it. Laurel 6 speaks to Ivy's own mail server (MTP), not to Grapevine, because the Gateway's directory gives

@@ -157,6 +157,7 @@ of a run file, so it needs no other file. All of them run at once; a click or a 
 | `network-go` | Go for two people, on a board of nine by nine | yes |
 | `network-chat` | Two Altos in conversation with Chat | yes |
 | `network-teleswat` | Swat, the debugger, on one Alto debugs the other | yes |
+| `network-messenger` | A message wakes an Alto that was asleep, testing its memory, and goes by on its screen | yes |
 | `network-print` | An Alto sends a memo to the print server, whose Dover prints it | yes |
 | `network-bravo-print` | You write a line in Bravo and print the document on the Dover | yes |
 | `network-ledger` | Ledger turns a list of invented checks into the account book of a home, and the Dover prints it | yes |

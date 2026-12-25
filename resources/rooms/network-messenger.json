@@ -1,0 +1,102 @@
+{
+  "name": "A message wakes another Alto (network-messenger)",
+  "description": "Alan, station 101, writes to Adele, station 102, whose Alto is asleep, testing its memory as the Altos of PARC did when nobody used them: Messenger, a program of 1981 that comes from the Gateway over the cable, wakes it, and the message goes by on her screen until she answers",
+  "help": "Alan wakes Adele's Alto with a message. Click or tap an Alto to type on it. On the Gateway type `Install`, `n`, your name, a disk name and `n`; once the Alto has booted again `RunMesa Gateway`, and wait about two minutes, until its cursor is a G. On Adele type `BootFrom DMT.boot`: her screen goes black. On Alan type `NetExec` and, once its header says Alan, `Messenger`; then `Adele`, and in about half a minute, when it asks who it is from, `Alan`, the message, and Return on an empty line. The message goes by on Adele's screen, and she answers in the same way, with `Alan`.",
+  "screenshot": "screenshots/network-messenger.png",
+  "topics": [
+    "network"
+  ],
+  "machines": [
+    {
+      "label": "Alto II XM, host 1: Mesa Alto Gateway",
+      "name": "Mesa Alto Gateway of 21-Jun-82 (gateway)",
+      "description": "The Mesa Alto Gateway of 21 June 1982 by Murray and HGM, on the Diablo 44 that NewGatewayDisk.cm describes: host 1 on net 1, a boot server for the 43 Alto boot files that Brio served, Breath of Life, gateway information and a time server for Madrid (needs the 3K control RAM). Its parameter file turns the display off, as Xerox's did: to draw and read the disk at once leaves the Ethernet without time, and it sends packets cut short",
+      "help": "The Gateway gives its boot files to the net. The Alto OS of this pack is not installed: type `Install`, answer `n` to the long installation dialog, give your name, as `museum`, and a disk name, as `Gateway`, and answer `n` to the password, and the Alto boots again. Then `RunMesa Gateway` starts the Gateway: in less than a minute its screen goes dark, and after about two its cursor is a G that slides down: it is ready. It reads NewGateway.txt, its parameter file, which says it is host 1, the hostAddress of this run, and gives each boot file its number. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {
+          "label": "Install the OS",
+          "text": "Install"
+        },
+        {
+          "label": "Your name",
+          "text": "museum"
+        },
+        {
+          "label": "Name of the disk",
+          "text": "Gateway"
+        },
+        {
+          "label": "Start the Gateway",
+          "text": "RunMesa Gateway"
+        }
+      ],
+      "screenshot": "screenshots/gateway.png",
+      "controlRAM": "3K",
+      "hostAddress": "1",
+      "drive0": "disks/diablo/good/gateway-display-off.dsk44",
+      "drive1": null
+    },
+    {
+      "label": "Alan, station 101: Messenger",
+      "name": "Diagnostics (diag)",
+      "description": "Alto diagnostics disk, whose Executive has NetExec",
+      "help": "Alan writes to Adele. Once the Gateway is in operation, type `NetExec`: the Network Executive comes over the cable, and its header says [Alan], the name of station 101. Wait about five seconds and type `Messenger`, which comes over the cable too. It says `Messenger 1.0`: type `Adele`. It says `Booting alto`, and calls her until her Alto is awake, in about half a minute. Then it asks who it is `From:`, `Alan`, and the message, of as many lines as you want, as `The soup is ready.`; Return on an empty line sends it. `?` and Return show its help, and `q` and Return leave it. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {
+          "label": "Start NetExec",
+          "text": "NetExec"
+        },
+        {
+          "label": "Load Messenger",
+          "text": "Messenger"
+        },
+        {
+          "label": "Call Adele",
+          "text": "Adele"
+        },
+        {
+          "label": "Sign it",
+          "text": "Alan"
+        },
+        {
+          "label": "Write the message",
+          "text": "The soup is ready."
+        }
+      ],
+      "screenshot": "screenshots/network-messenger.png",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/diag.dsk",
+      "drive1": null,
+      "hostAddress": "101"
+    },
+    {
+      "label": "Adele, station 102: asleep",
+      "name": "Messenger (messenger)",
+      "description": "Alto diagnostics disk with Messenger and a user.cm that starts it when somebody calls the Alto",
+      "help": "Adele's Alto is asleep until Alan calls it. `BootFrom DMT.boot` starts DMT, the memory test, which PARC left running on the Altos that nobody used: a black screen with a small rabbit that jumps. When somebody calls, DMT starts the disk's system, and the line `eventRFC` of its user.cm starts Messenger, which shows the message, again and again. To answer, type `Alan`, and to `From:` `Adele`; then the message, as `On my way.`, and Return on an empty line. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {
+          "label": "Leave the Alto asleep",
+          "text": "BootFrom DMT.boot"
+        },
+        {
+          "label": "Call Alan",
+          "text": "Alan"
+        },
+        {
+          "label": "Sign the answer",
+          "text": "Adele"
+        },
+        {
+          "label": "Write the answer",
+          "text": "On my way."
+        }
+      ],
+      "screenshot": "screenshots/network-messenger.png",
+      "controlRAM": "1K",
+      "drive0": "disks/diablo/good/messenger.dsk",
+      "drive1": null,
+      "hostAddress": "102"
+    }
+  ]
+}

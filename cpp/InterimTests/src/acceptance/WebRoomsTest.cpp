@@ -105,6 +105,19 @@ TEST_CASE("The web's network-netexec room can start from a snapshot with its Gat
   CHECK(room.snapshots()[0].help().find("On station 101 type `NetExec`") != std::string::npos);
 }
 
+TEST_CASE("The web's network-messenger room puts the Mesa Alto Gateway, on its pack that turns the display off, and two Alto IIs on the room's cable, Alan, 101, on the diagnostics disk, and Adele, 102, on the one whose user.cm starts Messenger when somebody calls") {
+  const Room room = WebRooms::room("network-messenger.json");
+  REQUIRE(room.size() == 3);
+  REQUIRE(room.lanes().size() == 1);
+  CHECK(room.lanes()[0].isOnTheRoomCable());
+  CHECK(room.machine(0).run().drive0() == "disks/diablo/good/gateway-display-off.dsk44");
+  CHECK(room.machine(0).run().hostAddress() == 1);
+  CHECK(room.machine(1).run().drive0() == "contralto2/Disks/diag.dsk");
+  CHECK(room.machine(1).run().hostAddress() == 0101);
+  CHECK(room.machine(2).run().drive0() == "disks/diablo/good/messenger.dsk");
+  CHECK(room.machine(2).run().hostAddress() == 0102);
+}
+
 TEST_CASE("The web's network-etherwatch room puts two Alto IIs on the games disk, which has Maze War, and a third one on the diagnostics disk, which has EtherWatch, on the room's cable as stations 101, 102 and 103") {
   const Room room = WebRooms::room("network-etherwatch.json");
   REQUIRE(room.size() == 3);
@@ -164,7 +177,7 @@ static const std::map<std::string, std::set<std::string>> ROOMS_ABOUT = {
   {"games", {"network-battleship.json", "network-chess.json", "network-etherwatch.json", "network-go.json", "network-maze-war.json", "network-trek.json"}},
   {"demos", {}},
   {"office", {"network-bravo-print.json", "network-ledger.json", "network-mail.json", "network-poppy.json", "network-print.json"}},
-  {"network", {"network-battleship.json", "network-bravo-print.json", "network-chat.json", "network-chess.json", "network-etherwatch.json", "network-go.json", "network-ledger.json", "network-mail.json", "network-maze-war.json", "network-names.json", "network-netexec.json", "network-photos.json", "network-poppy.json", "network-print.json", "network-smalltalk-ftp.json", "network-teleswat.json", "network-trek.json", "time-server.json", "two-stations.json"}},
+  {"network", {"network-battleship.json", "network-bravo-print.json", "network-chat.json", "network-chess.json", "network-etherwatch.json", "network-go.json", "network-ledger.json", "network-mail.json", "network-maze-war.json", "network-messenger.json", "network-names.json", "network-netexec.json", "network-photos.json", "network-poppy.json", "network-print.json", "network-smalltalk-ftp.json", "network-teleswat.json", "network-trek.json", "time-server.json", "two-stations.json"}},
   {"programming", {"network-smalltalk-ftp.json", "network-teleswat.json", "smalltalks.json"}},
   {"tests", {}},
   {"system", {}}
@@ -278,6 +291,14 @@ TEST_CASE("The web's network-netexec room gives the Gateway its installation and
   REQUIRE(room.size() == 2);
   CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Install\r", "museum\r", "Gateway\r", "RunMesa Gateway\r" });
   CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "NetExec\r", "Boggs\r", "Kal\r", "StarWars\r", "PinBall\r" });
+}
+
+TEST_CASE("The web's network-messenger room gives the Gateway its installation and its start as commands, Alan NetExec, Messenger and his message to Adele, and Adele the memory test that leaves her Alto asleep and her answer (rooms/network-messenger.json)") {
+  const Room room = WebRooms::room("network-messenger.json");
+  REQUIRE(room.size() == 3);
+  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Install\r", "museum\r", "Gateway\r", "RunMesa Gateway\r" });
+  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "NetExec\r", "Messenger\r", "Adele\r", "Alan\r", "The soup is ready.\r" });
+  CHECK(typedBy(room.machine(2)) == std::vector<std::string>{ "BootFrom DMT.boot\r", "Alan\r", "Adele\r", "On my way.\r" });
 }
 
 TEST_CASE("The web's network-etherwatch room gives the players Maze War and their names as commands, and the observer EtherWatch and the first word to display, where a player's packet tells where they are (rooms/network-etherwatch.json)") {
