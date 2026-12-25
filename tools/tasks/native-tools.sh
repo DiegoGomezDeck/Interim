@@ -13,17 +13,16 @@ runAltoWithNoScreen() {
 }
 
 buildIvyPack() {
-   if ! hasPoppy "${IVY}"; then
-      if [ -e "${IVY}" ]; then
-         addPoppyToIvy || return
-      else
-         buildWholeIvy || return
-      fi
+   if [ ! -e "${IVY}" ]; then
+      buildIvyWithItsUsers || return
+      echo "- 3 of 3: an operator stores the documents of Poppy"
+      storeInIvy "${POPPY_ON_IVY[@]}" || return
    fi
+   addToIvy "${POPPY_ON_IVY[@]}" || return
    echo "- resources/restricted/disks/trident/ivy.dsk300 is ready"
 }
 
-buildWholeIvy() {
+buildIvyWithItsUsers() {
    echo "- Building the pack of Ivy takes from 7 to 25 minutes, once"
    buildTools || return
    echo "- 1 of 3: TFU certifies a blank T-300 and IFS makes its file system"
@@ -31,28 +30,30 @@ buildWholeIvy() {
    echo "- 2 of 3: an operator enrols Alan and Adele and starts the mail"
    operateIvyRoom enrol || return
    mv "${IVY_IN_PROGRESS}" "${IVY}"
-   echo "- 3 of 3: an operator stores the documents of Poppy"
-   storePoppyInIvy
 }
 
-addPoppyToIvy() {
-   echo "- Adding the documents of Poppy to the pack of Ivy takes about 5 minutes, once"
-   buildTools || return
-   storePoppyInIvy
+addToIvy() {
+   local fileNameWithItsBytesSwapped="$2" files="$3"
+   if ! holds "${fileNameWithItsBytesSwapped}" "${IVY}"; then
+      echo "- Adding ${files} to the pack of Ivy takes about 5 minutes, once"
+      buildTools || return
+      storeInIvy "$@"
+   fi
 }
 
-storePoppyInIvy() {
-   operateIvyRoom store-poppy || return
-   if ! hasPoppy "${IVY_IN_PROGRESS}"; then
-      echo "- Ivy did not take the documents of Poppy"
+storeInIvy() {
+   local script="$1" fileNameWithItsBytesSwapped="$2" files="$3"
+   operateIvyRoom "${script}" || return
+   if ! holds "${fileNameWithItsBytesSwapped}" "${IVY_IN_PROGRESS}"; then
+      echo "- Ivy did not take ${files}"
       rm -f "${IVY_IN_PROGRESS}"
       return 1
    fi
    mv "${IVY_IN_PROGRESS}" "${IVY}"
 }
 
-hasPoppy() {
-   LC_ALL=C grep -a -q -s -F -e "${POPPY_HELP_INDEX_WITH_ITS_BYTES_SWAPPED}" "$1"
+holds() {
+   LC_ALL=C grep -a -q -s -F -e "$1" "$2"
 }
 
 operateIvyRoom() {
