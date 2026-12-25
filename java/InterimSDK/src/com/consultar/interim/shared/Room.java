@@ -111,12 +111,12 @@ public class Room {
       return _screenshot;
    }
 
-   public final boolean hasScreenshotIn(final String restricted, ResourceFiles files) {
-      return !_screenshot.isEmpty() && RestrictedPath.isIn(restricted, _screenshot, files);
+   public final boolean hasScreenshotIn(final String folder, ResourceFiles files) {
+      return !_screenshot.isEmpty() && RestrictedPath.isIn(folder, _screenshot, files);
    }
 
-   public final String screenshotIn(final String restricted) {
-      return RestrictedPath.in(restricted, _screenshot);
+   public final String screenshotIn(final String folder) {
+      return RestrictedPath.in(folder, _screenshot);
    }
 
    public final boolean featured() {

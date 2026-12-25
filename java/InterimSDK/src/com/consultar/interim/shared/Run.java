@@ -233,8 +233,8 @@ public class Run {
       return tridents;
    }
 
-   public final String screenshotIn(final String restricted) {
-      return RestrictedPath.in(restricted, _screenshot);
+   public final String screenshotIn(final String folder) {
+      return RestrictedPath.in(folder, _screenshot);
    }
 
    public final List<String> missingPacksIn(final String restricted, ResourceFiles files) {
@@ -258,8 +258,8 @@ public class Run {
       return missingPacksIn(restricted, files).isEmpty();
    }
 
-   public final boolean hasScreenshotIn(final String restricted, ResourceFiles files) {
-      return hasScreenshot() && RestrictedPath.isIn(restricted, _screenshot, files);
+   public final boolean hasScreenshotIn(final String folder, ResourceFiles files) {
+      return hasScreenshot() && RestrictedPath.isIn(folder, _screenshot, files);
    }
 
    public void dispose() {
