@@ -14,6 +14,8 @@ makeARepositoryWithAnIgnoredReadme() {
    mkdir "${REPOSITORY}/tmp"
    echo "/tmp/" > "${REPOSITORY}/.gitignore"
    echo "npm install" | tee "${REPOSITORY}/README.md" > "${REPOSITORY}/tmp/README.md"
+   mkdir "${REPOSITORY}/docs"
+   echo "npm test" > "${REPOSITORY}/docs/maintaining.md"
    git -C "${REPOSITORY}" add .
 }
 
@@ -21,19 +23,20 @@ scriptsMakefilesAndImagesNaming() {
    git -C "${ROOT}" grep -n -w "$@" -- '*.sh' '*Makefile' '*.mk' '*Dockerfile' ':!resources' ':!tools/tests' || true
 }
 
-readmesNaming() {
-   git -C "${ROOT}" grep -n "$@" -- '*README.md' ':!resources' || true
+documentsNaming() {
+   git -C "${ROOT}" grep -n "$@" -- '*.md' ':!resources' || true
 }
 
 makeARepositoryWithAnIgnoredReadme
-assertEquals "README.md:1:npm install" "$(ROOT="${REPOSITORY}" readmesNaming -e npm)" \
-   "only the files that git tracks are searched, not the ones that each computer keeps in tmp/"
+assertEquals "README.md:1:npm install
+docs/maintaining.md:1:npm test" "$(ROOT="${REPOSITORY}" documentsNaming -e npm)" \
+   "every document that git tracks is searched, in docs/ too, and not the ones that each computer keeps in tmp/"
 
 assertEquals "" "$(scriptsMakefilesAndImagesNaming -e node -e nodejs -e npm -e npx -e playwright -e playwright-core)" \
    "no script, Makefile or Dockerfile of the repository runs node, npm or Playwright"
 
-assertEquals "" "$(readmesNaming -e '`node`' -e 'node --test' -e npm -e playwright -e NODE_PATH -e run-tests.js)" \
-   "no README asks for node, npm or Playwright to run the tests, nor names the JavaScript runner"
+assertEquals "" "$(documentsNaming -e '`node`' -e 'node --test' -e npm -e playwright -e NODE_PATH -e run-tests.js)" \
+   "no document asks for node, npm or Playwright to run the tests, nor names the JavaScript runner"
 
 assertEquals "" "$(find "${ROOT}/Emscripten/test" -name '*.js' | sed "s|${ROOT}/||")" \
    "the browser tests keep no JavaScript runner: every check, and the unit tests of its runner, is C++"
