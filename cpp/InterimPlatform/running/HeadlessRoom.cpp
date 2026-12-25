@@ -70,8 +70,8 @@ void HeadlessRoom::type(int station, const std::string& text) {
   this->station(station).type(text);
 }
 
-void HeadlessRoom::saveTridentPack(int station, const std::string& path) {
-  this->station(station).saveTridentPack(path);
+void HeadlessRoom::savePack(int station, const std::string& path) {
+  this->station(station).savePack(path);
 }
 
 void HeadlessRoom::saveSnapshot(const std::string& path) {

@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include <stddef.h>
 #include <string>
+#include <vector>
 
 
 static const size_t T80_IMAGE_BYTES = 76063950;
@@ -21,6 +22,11 @@ TEST_CASE("TridentPackFiles makes the packs of a run's Trident drives: a blank p
   CHECK(packs.pack(1)                     == nullptr);
   CHECK(packs.pack(2)->geometry().heads() == 19);
   CHECK(packs.pack(7)                     == nullptr);
+}
+
+TEST_CASE("TridentPackFiles has no pack in any drive of a run with no Trident") {
+  const TridentPackFiles packs(std::vector<std::string>{});
+  CHECK(packs.pack(0) == nullptr);
 }
 
 TEST_CASE("TridentPackFiles reads the image a drive's path names, and refuses a missing one") {

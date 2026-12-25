@@ -33,7 +33,7 @@ public:
 
   void type(int station, const std::string& text) override;
 
-  void saveTridentPack(int station, const std::string& path) override;
+  void savePack(int station, const std::string& path) override;
 
   void saveSnapshot(const std::string& path) override;
 

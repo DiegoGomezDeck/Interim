@@ -12,5 +12,5 @@ long long SaveStep::cycles() const {
 }
 
 void SaveStep::performOn(OperatedRoom* room) const {
-  room->saveTridentPack(_station, _path);
+  room->savePack(_station, _path);
 }

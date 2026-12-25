@@ -38,5 +38,5 @@ int TridentPackFiles::drives() const {
 }
 
 TridentPackFile* TridentPackFiles::pack(int drive) const {
-  return _packs.at((size_t) drive).get();
+  return drive < drives() ? _packs[(size_t) drive].get() : nullptr;
 }

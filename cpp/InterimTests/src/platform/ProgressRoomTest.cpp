@@ -39,7 +39,7 @@ TEST_CASE("ProgressRoom types at its room and saves its packs and its snapshot")
   std::ostringstream out;
   ProgressRoom       progress(&room, 40, out);
   progress.type(1, "IFS\r");
-  progress.saveTridentPack(0, "ivy.dsk300");
+  progress.savePack(0, "ivy.dsk300");
   progress.saveSnapshot("mail.snapshot");
   CHECK(room.steps() == std::vector<std::string>({"typed IFS\r at 1", "saved ivy.dsk300 of 0", "snapshot in mail.snapshot"}));
   CHECK(out.str() == "");

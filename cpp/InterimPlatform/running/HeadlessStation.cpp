@@ -37,13 +37,20 @@ void HeadlessStation::type(const std::string& text) {
   session()->input()->paste(text);
 }
 
-void HeadlessStation::saveTridentPack(const std::string& path) const {
-  const std::vector<unsigned char> image = _session.tridentPack(TRIDENT_DRIVE)->bytes();
+void HeadlessStation::savePack(const std::string& path) const {
+  const std::vector<unsigned char> image = packBytes();
   std::ofstream                    file(std::filesystem::path(_restricted) / path, std::ios::binary);
   file.write((const char*) image.data(), (std::streamsize) image.size());
   if (!file) {
-    throw std::runtime_error("cannot write the Trident pack " + path);
+    throw std::runtime_error("cannot write the pack " + path);
   }
+}
+
+std::vector<unsigned char> HeadlessStation::packBytes() const {
+  if (_session.tridentPack(TRIDENT_DRIVE) == nullptr) {
+    return _session.pack(DiskUnit::DP0)->bytes();
+  }
+  return _session.tridentPack(TRIDENT_DRIVE)->bytes();
 }
 
 MachineSnapshot HeadlessStation::snapshot() const {

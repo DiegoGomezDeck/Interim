@@ -3,6 +3,8 @@
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/InterimResources.hpp"
+#include "acceptance/PackFileWords.hpp"
+#include "files/DiskPackFile.hpp"
 #include "files/TridentPackFile.hpp"
 #include "running/HeadlessRoom.hpp"
 #include "running/OperatorScript.hpp"
@@ -35,6 +37,17 @@ static const std::string DIAG = "{\"label\": \"Alone\", \"controlRAM\": \"1K\", 
 
 static RoomFile roomOf(const std::string& machines) {
   return RoomFile("diag.json", "{\"machines\": [" + machines + "]}");
+}
+
+TEST_CASE("A HeadlessRoom saves in a file the pack of drive 0 of an Alto with no Trident, with the file that a command copied" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("diag.dsk"))) {
+  const std::string  saved = (std::filesystem::temp_directory_path() / "InterimTests-HeadlessRoom.dsk").string();
+  std::ostringstream out;
+  HeadlessRoom       room(roomOf(DIAG), InterimResources::folder() + "/restricted", out);
+  OperatorScript("run 60000000\ntype 0 Copy Saved.Al _ SysFont.Al\\r\nrun 60000000\nsave 0 " + saved + "\n").performOn(&room);
+  const DiskPackFile pack(saved);
+  std::filesystem::remove(saved);
+  CHECK(PackFileWords::bytesOf(pack, "SysFont.Al").size() == 2442);
+  CHECK(PackFileWords::bytesOf(pack, "Saved.Al") == PackFileWords::bytesOf(pack, "SysFont.Al"));
 }
 
 TEST_CASE("A HeadlessRoom saves a snapshot of its room in a file as an operator script says, with a command still being typed, and another opened from the file runs on as it does" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("diag.dsk"))) {

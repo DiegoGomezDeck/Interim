@@ -11,6 +11,7 @@
 
 #include <ostream>
 #include <string>
+#include <vector>
 
 
 class HeadlessStation {
@@ -20,6 +21,8 @@ private:
   ConsoleSessionHost   _host;
   const ROMFolderPROMs _proms;
   RunSession           _session;
+
+  std::vector<unsigned char> packBytes() const;
 
 public:
   HeadlessStation(const Run& run, const std::string& restricted, std::ostream& out);
@@ -34,7 +37,7 @@ public:
 
   void type(const std::string& text);
 
-  void saveTridentPack(const std::string& path) const;
+  void savePack(const std::string& path) const;
 
   MachineSnapshot snapshot() const;
 

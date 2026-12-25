@@ -20,7 +20,7 @@ public:
     _steps.push_back("typed " + text + " at " + std::to_string(station));
   }
 
-  void saveTridentPack(int station, const std::string& path) override {
+  void savePack(int station, const std::string& path) override {
     _steps.push_back("saved " + path + " of " + std::to_string(station));
   }
 
