@@ -177,6 +177,7 @@ static const std::map<std::string, std::set<std::string>> RUNS_ABOUT = {
   {"demos", {"alto-clock.json", "dali-clock.json", "dancing-cube.json", "globe.json", "kaleidoscope.json", "kinetic.json", "petal.json", "polygons.json"}},
   {"office", {"bravo.json", "bravox.json", "bravox-bfs.json", "bravox54.json", "calculator.json", "draw.json", "fred.json", "griffin.json", "gsl.json", "gypsy.json", "icarus.json", "markup.json", "nonprog.json", "nonprog-bfs.json", "poppy.json", "proofreader.json", "sil.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json"}},
   {"network", {"cable-diag.json", "gateway.json", "ifs.json", "ivy.json", "onedisklily.json"}},
+  {"programming", {"animation.json", "animbkup.json", "bcpl.json", "bcplprog.json", "boggsifsscavdisk.json", "diablo44-blank.json", "jam.json", "johnsson-3kramtest.json", "josh.json", "mesa5.json", "mesa6.json", "mesaprog.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
   {"tests", {"crttest.json", "diag.json", "diags.json", "dmt.json", "keytest.json", "madtest.json", "orbittest.json", "tdisk4.json", "tdisk8.json"}},
   {"system", {"alto-boots.json", "experimental.json", "ifs-trident.json", "neptune.json", "os12.5.empty.json", "os20.16.empty.json", "stancsl.json", "trident-blank.json"}}
 };
@@ -294,6 +295,7 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"stancsl.json", {"Draw", "icarus2", "Laurel", "Markup", "Neptune", "Sil"}},
   {"nonprog-bfs.json", {"Bravo/e"}},
   {"poppy.json", {"RunMesa Poppy.image"}},
+  {"josh.json", {"Calculator", "hello"}},
   {"proofreader.json", {"Bravo/e", "ProofReader typo.txt", "Type QSpell.Tx"}},
   {"gsl.json", {"CHAT", "DRAW", "Laurel", "MARKUP", "Neptune"}},
   {"bcpl.json", {"CHAT", "DRAW", "MARKUP", "Neptune", "SCAVENGER"}}
