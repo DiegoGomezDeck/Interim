@@ -101,6 +101,14 @@ static const NSTimeInterval SLIDE_SECONDS       = 0.25;
   XCTAssertEqual(_view.borderLayer.borderWidth, 0);
 }
 
+- (void)testDrawsABorderOfTheChosenColorTwiceAsThickJustOutsideTheScreen {
+  [_view showBorderOf:UIColor.whiteColor];
+  [_view layoutIfNeeded];
+  XCTAssertEqual(_view.borderLayer.borderWidth, 2);
+  XCTAssertTrue(CGColorEqualToColor(_view.borderLayer.borderColor, UIColor.whiteColor.CGColor));
+  XCTAssertTrue(CGRectEqualToRect(CGRectInset(_view.borderLayer.frame, 2, 2), _view.screenLayer.frame), @"%@", NSStringFromCGRect(_view.borderLayer.frame));
+}
+
 - (void)testShowsEachAltoPointAsWholePixelsCentredWhenPixelPerfect {
   [_view showPixelPerfect];
   [_view layoutIfNeeded];

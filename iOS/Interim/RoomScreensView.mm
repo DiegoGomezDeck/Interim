@@ -38,6 +38,7 @@ static const CGFloat        CARD_MARGINS = 8;
     _toldFocus           = stage->focused();
     _titleViews          = titles;
     _showsTitles         = YES;
+    _aloneColor          = UIColor.blackColor;
     self.backgroundColor = UIColor.clearColor;
     for (NSArray<UIView*>* views in @[screenViews, _titleViews, cards]) {
       for (UIView* view in views) {
@@ -91,12 +92,22 @@ static const CGFloat        CARD_MARGINS = 8;
   [self setNeedsLayout];
 }
 
+- (void)setBorderColor:(UIColor*)borderColor {
+  _borderColor = borderColor;
+  [self setNeedsLayout];
+}
+
+- (void)setAloneColor:(UIColor*)aloneColor {
+  _aloneColor = aloneColor;
+  [self setNeedsLayout];
+}
+
 - (void)layoutSubviews {
   [super layoutSubviews];
   const PageRect page = PageGeometry::rectOf(self.bounds);
   _stage->resize(page, page, self.traitCollection.displayScale);
   const ScreenPlacement placement = _stage->placement();
-  self.backgroundColor = [self isAlone] ? UIColor.blackColor : UIColor.clearColor;
+  self.backgroundColor = [self isAlone] ? _aloneColor : UIColor.clearColor;
   for (NSUInteger machine = 0; machine < _screenViews.count; machine++) {
     [self placeMachine:machine by:placement];
   }
@@ -114,12 +125,21 @@ static const CGFloat        CARD_MARGINS = 8;
   const BOOL      focused = _stage->focused() == (int) machine;
   screen.alpha = shown ? 1 : 0;
   title.alpha  = shown && _showsTitles ? 1 : 0;
-  [screen showBorder:!focused];
+  [self borderScreen:screen focused:focused];
   [title showFocused:focused];
   [title showAlone:[self isAlone]];
   if (shown) {
     screen.frame = PageGeometry::cgRectOf(placement.frameOf((int) machine));
     [title placeIn:PageGeometry::cgRectOf(placement.titleOf((int) machine)) turned:placement.hasTurnedTitle((int) machine)];
+  }
+}
+
+- (void)borderScreen:(AltoScreenView*)screen focused:(BOOL)focused {
+  if (_borderColor == nil) {
+    [screen showBorder:!focused];
+  }
+  else {
+    [screen showBorderOf:_borderColor];
   }
 }
 

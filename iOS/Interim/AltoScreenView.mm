@@ -12,6 +12,7 @@
 #include <memory>
 
 static const CGFloat BORDER_WIDTH   = 1;
+static const CGFloat CHOSEN_WIDTH   = 2;
 static const CGFloat POWER_RADIUS   = 10;
 static const CGFloat POWER_SIZE     = 15;
 static const CGFloat POWER_SMALLEST = 0.5;
@@ -35,8 +36,6 @@ static const CGFloat POWER_SMALLEST = 0.5;
     _screenLayer.magnificationFilter = kCAFilterNearest;
     _screenLayer.minificationFilter  = kCAFilterLinear;
     _borderLayer                     = [CALayer layer];
-    _borderLayer.borderColor         = UIColor.grayColor.CGColor;
-    _borderLayer.borderWidth         = 0;
     [self.layer addSublayer:_screenLayer];
     [self.layer addSublayer:_borderLayer];
     [self addThePowerOnButton];
@@ -98,9 +97,19 @@ static const CGFloat POWER_SMALLEST = 0.5;
 }
 
 - (void)showBorder:(BOOL)shown {
+  [self drawBorderOf:UIColor.grayColor width:shown ? BORDER_WIDTH : 0];
+}
+
+- (void)showBorderOf:(UIColor*)color {
+  [self drawBorderOf:color width:CHOSEN_WIDTH];
+}
+
+- (void)drawBorderOf:(UIColor*)color width:(CGFloat)width {
   [self withoutAnimation:^{
-    self.borderLayer.borderWidth = shown ? BORDER_WIDTH : 0;
+    self.borderLayer.borderColor = color.CGColor;
+    self.borderLayer.borderWidth = width;
   }];
+  [self setNeedsLayout];
 }
 
 - (void)placeAgain {
@@ -132,7 +141,7 @@ static const CGFloat POWER_SMALLEST = 0.5;
   _screenLayer.affineTransform = CGAffineTransformMakeScale(_pointsPerAltoPoint, _pointsPerAltoPoint);
   _screenLayer.position        = CGPointMake(screen.midX(), screen.midY());
   _powerOnButton.frame         = PageGeometry::cgRectOf(PowerOnButtonLayout::frameIn(screen));
-  _borderLayer.frame           = CGRectInset(PageGeometry::cgRectOf(screen), -BORDER_WIDTH, -BORDER_WIDTH);
+  _borderLayer.frame           = CGRectInset(PageGeometry::cgRectOf(screen), -_borderLayer.borderWidth, -_borderLayer.borderWidth);
 }
 
 - (void)rasterizeScreenLayer:(BOOL)smooth at:(CGFloat)pixelsPerAltoPoint {

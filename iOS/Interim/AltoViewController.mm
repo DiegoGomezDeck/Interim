@@ -6,6 +6,8 @@
 #import "InputDevices_iOS.hpp"
 #import "KeyboardPanelView.h"
 #import "KeysetView.h"
+#import "LookChoice.h"
+#import "LookChoiceButton.h"
 #import "PageGeometry.hpp"
 #import "PasteboardTextSource.h"
 #import "RightPanelView.h"
@@ -38,6 +40,7 @@ static NSString* stringOf(const std::string& text) {
   KeyboardPanelView*                _keyboard;
   KeysetView*                       _keyset;
   std::vector<RunCommand>           _commands;
+  UIView*                           _ground;
   int                               _altos;
 }
 
@@ -53,9 +56,13 @@ static NSString* stringOf(const std::string& text) {
     _keyboard     = [[KeyboardPanelView alloc] initWithKeyListener:input mouseButtonListener:input];
     _keyset       = [[KeysetView alloc] initWithListener:input];
     _clipboard    = [[PasteboardTextSource alloc] init];
+    _ground       = [[UIView alloc] initWithFrame:CGRectZero];
+    _ground.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [_rightPanel.lobbyButton addTarget:self action:@selector(askToGoBackToLobby) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.saveButton addTarget:self action:@selector(askToSave) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.titleBarsButton addTarget:self action:@selector(showOrHideTheTitles) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [_rightPanel.backgroundButton addTarget:self action:@selector(showTheChosenBackground) forControlEvents:UIControlEventValueChanged];
+    [_rightPanel.borderButton addTarget:self action:@selector(showTheChosenBorder) forControlEvents:UIControlEventValueChanged];
     [_keyboard.pasteButton addTarget:self action:@selector(pasteFromClipboard) forControlEvents:UIControlEventPrimaryActionTriggered];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(releaseTheInput) name:UIApplicationWillResignActiveNotification object:nil];
   }
@@ -178,6 +185,21 @@ static NSString* stringOf(const std::string& text) {
   UIButton* titleBars      = _rightPanel.titleBarsButton;
   titleBars.selected       = !titleBars.selected;
   _roomScreens.showsTitles = titleBars.selected;
+}
+
+- (void)showTheChosenBackground {
+  UIColor* color          = _rightPanel.backgroundButton.chosen.color;
+  _roomScreens.aloneColor = color == nil ? UIColor.blackColor : UIColor.clearColor;
+  [_ground removeFromSuperview];
+  if (color != nil) {
+    _ground.backgroundColor = color;
+    _ground.frame           = self.view.bounds;
+    [self.view insertSubview:_ground belowSubview:_screen];
+  }
+}
+
+- (void)showTheChosenBorder {
+  _roomScreens.borderColor = _rightPanel.borderButton.chosen.color;
 }
 
 - (void)showInPlaceOfTheScreen:(UIView*)roomScreens {

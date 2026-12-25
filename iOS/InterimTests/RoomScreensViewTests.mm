@@ -234,6 +234,27 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertEqual(_firstScreen.borderLayer.borderWidth, 1);
 }
 
+- (void)testDrawsTheChosenBorderAroundEveryScreenFocusedOrNotAndTakesItAway {
+  [_view tapAt:[self middleOf:_secondScreen]];
+  _view.borderColor = UIColor.whiteColor;
+  [_view layoutIfNeeded];
+  for (AltoScreenView* screen in @[ _firstScreen, _secondScreen ]) {
+    XCTAssertEqual(screen.borderLayer.borderWidth, 2);
+    XCTAssertTrue(CGColorEqualToColor(screen.borderLayer.borderColor, UIColor.whiteColor.CGColor));
+  }
+  _view.borderColor = nil;
+  [_view layoutIfNeeded];
+  XCTAssertEqual(_secondScreen.borderLayer.borderWidth, 0);
+  XCTAssertEqual(_firstScreen.borderLayer.borderWidth, 1);
+}
+
+- (void)testShowsAnAltoAloneOnTheColorItIsGiven {
+  _view.aloneColor = UIColor.clearColor;
+  [_view.titleViews[1].aloneButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [_view layoutIfNeeded];
+  XCTAssertEqualObjects(_view.backgroundColor, UIColor.clearColor);
+}
+
 - (void)testFocusesTheAltoOfAMachineAndSaysSo {
   [_view focusMachine:1];
   XCTAssertEqual(_stage->focused().value_or(-1), 1);

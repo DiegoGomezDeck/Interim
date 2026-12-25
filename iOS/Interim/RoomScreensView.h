@@ -28,6 +28,8 @@ class RoomStage;
 @property(nonatomic, readonly) AltoCardView*            openCard;
 @property(nonatomic, readonly) BOOL                     hasOverview;
 @property(nonatomic) BOOL                               showsTitles;
+@property(nonatomic) UIColor*                           borderColor;
+@property(nonatomic) UIColor*                           aloneColor;
 
 - (instancetype)initWithScreenViews:(NSArray<AltoScreenView*>*)screenViews titles:(NSArray<AltoTitleView*>*)titles cards:(NSArray<AltoCardView*>*)cards stage:(std::shared_ptr<RoomStage>)stage NS_DESIGNATED_INITIALIZER;
 

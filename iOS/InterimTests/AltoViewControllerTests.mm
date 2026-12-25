@@ -13,6 +13,7 @@
 #import "InputDevicesComparison.hpp"
 #import "KeyPressFake.h"
 #import "KeyboardPanelView.h"
+#import "LookChoiceButton.h"
 #import "KeysetView.h"
 #import "MouseButtonsView.h"
 #import "RightPanelView.h"
@@ -552,6 +553,36 @@ static std::string folderWithTheBackgroundImage() {
   [titleBars sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
   XCTAssertTrue(roomScreens.showsTitles);
   XCTAssertTrue(titleBars.selected);
+}
+
+- (void)testPaintsTheChosenBackgroundOverTheImageOfTheRoomAndGivesItBack {
+  RoomScreensView* roomScreens = [self roomScreens];
+  [self layOutThePage];
+  [_controller showRoomScreens:roomScreens];
+  [_controller showBackgroundOf:runOnBackgroundImageThat("fill") inFolder:folderWithTheBackgroundImage()];
+  LookChoiceButton* background = [self rightPanelOf:_controller].backgroundButton;
+  [background chooseAt:2];
+  NSArray<UIView*>* shown = _controller.view.subviews;
+  XCTAssertEqualObjects(shown[1].backgroundColor, UIColor.grayColor);
+  XCTAssertTrue(CGRectEqualToRect(shown[1].frame, IPAD_11_PRO_PAGE), @"%@", NSStringFromCGRect(shown[1].frame));
+  XCTAssertEqual(shown[2], roomScreens);
+  XCTAssertEqualObjects(roomScreens.aloneColor, UIColor.clearColor);
+  [background chooseAt:0];
+  XCTAssertNotNil([self imageBehindTheScreen].image);
+  XCTAssertEqual(_controller.view.subviews[1], roomScreens);
+  XCTAssertEqualObjects(roomScreens.aloneColor, UIColor.blackColor);
+}
+
+- (void)testPutsTheChosenBorderAroundTheScreensOfTheRoom {
+  RoomScreensView* roomScreens = [self roomScreens];
+  [self layOutThePage];
+  [_controller showRoomScreens:roomScreens];
+  LookChoiceButton* border = [self rightPanelOf:_controller].borderButton;
+  XCTAssertNil(roomScreens.borderColor);
+  [border chooseAt:1];
+  XCTAssertEqualObjects(roomScreens.borderColor, UIColor.blackColor);
+  [border chooseAt:0];
+  XCTAssertNil(roomScreens.borderColor);
 }
 
 - (void)testOffersNoOverviewForARoomOfOne {

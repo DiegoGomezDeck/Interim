@@ -15,8 +15,13 @@ TEST_CASE("RightPanelLayout puts the switch of the title bars under the Lobby bu
   CHECK(RightPanelLayout(AREA).titleBarsFrame() == PageRect(8, 60, 160, 44));
 }
 
-TEST_CASE("RightPanelLayout gives the info of the run the room under the switch of the title bars down to the bottom of the area, within the margin of the Lobby button") {
-  CHECK(RightPanelLayout(AREA).infoFrame() == PageRect(8, 112, 160, 880));
+TEST_CASE("RightPanelLayout puts the choices of the background and of the border side by side under the switch of the title bars") {
+  CHECK(RightPanelLayout(AREA).backgroundFrame() == PageRect(8, 112, 76, 44));
+  CHECK(RightPanelLayout(AREA).borderFrame() == PageRect(92, 112, 76, 44));
+}
+
+TEST_CASE("RightPanelLayout gives the info of the run the room under those choices down to the bottom of the area, within the margin of the Lobby button") {
+  CHECK(RightPanelLayout(AREA).infoFrame() == PageRect(8, 164, 160, 828));
 }
 
 TEST_CASE("RightPanelLayout places all in an area anywhere on the page") {
@@ -24,13 +29,17 @@ TEST_CASE("RightPanelLayout places all in an area anywhere on the page") {
   CHECK(layout.lobbyButtonFrame() == PageRect(28, 38, 76, 44));
   CHECK(layout.saveButtonFrame() == PageRect(112, 38, 76, 44));
   CHECK(layout.titleBarsFrame() == PageRect(28, 90, 160, 44));
-  CHECK(layout.infoFrame() == PageRect(28, 142, 160, 880));
+  CHECK(layout.backgroundFrame() == PageRect(28, 142, 76, 44));
+  CHECK(layout.borderFrame() == PageRect(112, 142, 76, 44));
+  CHECK(layout.infoFrame() == PageRect(28, 194, 160, 828));
 }
 
-TEST_CASE("RightPanelLayout of a room's Alto puts the Overview button under the Lobby button, the switch of the title bars under it, and the info of the run under all") {
+TEST_CASE("RightPanelLayout of a room's Alto puts the Overview button under the Lobby button, the switch of the title bars and the choices of the background and the border under it, and the info of the run under all") {
   const RightPanelLayout layout = RightPanelLayout::withOverviewButton(AREA);
   CHECK(layout.lobbyButtonFrame() == PageRect(8, 8, 76, 44));
   CHECK(layout.overviewButtonFrame() == PageRect(8, 60, 160, 44));
   CHECK(layout.titleBarsFrame() == PageRect(8, 112, 160, 44));
-  CHECK(layout.infoFrame() == PageRect(8, 164, 160, 828));
+  CHECK(layout.backgroundFrame() == PageRect(8, 164, 76, 44));
+  CHECK(layout.borderFrame() == PageRect(92, 164, 76, 44));
+  CHECK(layout.infoFrame() == PageRect(8, 216, 160, 776));
 }

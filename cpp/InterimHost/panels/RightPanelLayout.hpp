@@ -16,6 +16,10 @@ private:
 
   PageRect buttonFrame(int button) const;
 
+  PageRect leftHalfOf(const PageRect& strip) const;
+
+  PageRect rightHalfOf(const PageRect& strip) const;
+
 public:
   explicit RightPanelLayout(const PageRect& area);
 
@@ -28,6 +32,10 @@ public:
   PageRect overviewButtonFrame() const;
 
   PageRect titleBarsFrame() const;
+
+  PageRect backgroundFrame() const;
+
+  PageRect borderFrame() const;
 
   PageRect infoFrame() const;
 

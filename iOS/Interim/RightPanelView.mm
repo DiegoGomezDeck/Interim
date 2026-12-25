@@ -2,6 +2,8 @@
 
 #import "HelpView.h"
 #import "InfoView.h"
+#import "LookChoice.h"
+#import "LookChoiceButton.h"
 #import "PageGeometry.hpp"
 
 #include "panels/PanelPartsLayout.hpp"
@@ -26,6 +28,8 @@
     _overviewButton           = [UIButton buttonWithType:UIButtonTypeSystem];
     _overviewButton.hidden    = YES;
     _titleBarsButton          = [RightPanelView titleBarsCheckbox];
+    _backgroundButton         = [[LookChoiceButton alloc] initWithTitle:@"Background" choices:[LookChoice backgroundsAtScale:self.traitCollection.displayScale]];
+    _borderButton             = [[LookChoiceButton alloc] initWithTitle:@"Border" choices:[LookChoice borders]];
     _infoTitle                = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldInfo) of:self];
     _helpTitle                = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldHelp) of:self];
     _usingInterimTitle        = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldUsingInterim) of:self];
@@ -38,6 +42,8 @@
     [self addSubview:_saveButton];
     [self addSubview:_overviewButton];
     [self addSubview:_titleBarsButton];
+    [self addSubview:_backgroundButton];
+    [self addSubview:_borderButton];
     [self addSubview:_infoTitle];
     [self addSubview:_helpTitle];
     [self addSubview:_usingInterimTitle];
@@ -114,10 +120,12 @@
   [super layoutSubviews];
   const PageRect         area   = PageGeometry::rectOf(self.bounds);
   const RightPanelLayout layout = _overviewButton.hidden ? RightPanelLayout(area) : RightPanelLayout::withOverviewButton(area);
-  _lobbyButton.frame     = PageGeometry::cgRectOf(layout.lobbyButtonFrame());
-  _saveButton.frame      = PageGeometry::cgRectOf(layout.saveButtonFrame());
-  _overviewButton.frame  = PageGeometry::cgRectOf(layout.overviewButtonFrame());
-  _titleBarsButton.frame = PageGeometry::cgRectOf(layout.titleBarsFrame());
+  _lobbyButton.frame      = PageGeometry::cgRectOf(layout.lobbyButtonFrame());
+  _saveButton.frame       = PageGeometry::cgRectOf(layout.saveButtonFrame());
+  _overviewButton.frame   = PageGeometry::cgRectOf(layout.overviewButtonFrame());
+  _titleBarsButton.frame  = PageGeometry::cgRectOf(layout.titleBarsFrame());
+  _backgroundButton.frame = PageGeometry::cgRectOf(layout.backgroundFrame());
+  _borderButton.frame     = PageGeometry::cgRectOf(layout.borderFrame());
   [self placeThePartsIn:layout.infoFrame()];
 }
 
