@@ -5,7 +5,7 @@
       "controlRAM": "1K",
       "drive0": "disks/diablo/good/IFS.dsk",
       "drive1": null,
-      "trident0": "disks/trident/ivy.dsk300",
+      "trident0": "disks/trident/ivy-in-progress.dsk300",
       "hostAddress": "3"
     },
     {

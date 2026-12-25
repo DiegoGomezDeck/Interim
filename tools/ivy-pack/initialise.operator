@@ -23,4 +23,4 @@ type 0 \r
 run 10000000
 type 0 y
 run 2200000000
-save 0 disks/trident/ivy.dsk300
+save 0 disks/trident/ivy-in-progress.dsk300

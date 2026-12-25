@@ -1,0 +1,60 @@
+run 60000000
+type 0 SetTime/mz\r
+run 30000000
+type 0 22-Dec-84 12:00\r
+run 15000000
+type 0 -1\r
+run 60000000
+type 0 IFS\r
+run 700000000
+type 1 Chat\r
+run 60000000
+type 1 3#\r
+run 80000000
+type 1 System\r
+run 20000000
+type 1 IFS\r
+run 100000000
+type 1 Enable\r
+run 30000000
+type 1 Create Poppy\r
+run 30000000
+type 1 poppy\r
+run 30000000
+type 1 Files-only System\r
+run 15000000
+type 1 Read World Owner\r
+run 15000000
+type 1 Write World Owner\r
+run 15000000
+type 1 Append World Owner\r
+run 15000000
+type 1 Create World Owner\r
+run 15000000
+type 1 \r
+run 15000000
+type 1 \r
+run 30000000
+type 1 Quit\r
+run 60000000
+type 1 Ftp 3'# Login/c System IFS Connect/c Poppy poppy Store/c Documentation.Root Documentation.Root+ Poppy.Doc Poppy.Doc+ HowToBeA.PoppyUser Poppy.Help Poppy.Help+\r
+run 250000000
+type 1 Chat\r
+run 60000000
+type 1 3#\r
+run 80000000
+type 1 System\r
+run 20000000
+type 1 IFS\r
+run 100000000
+type 1 Enable\r
+run 30000000
+type 1 Halt\r
+run 20000000
+type 1 \r
+run 40000000
+type 1 Quit\r
+run 20000000
+type 1 \r
+run 250000000
+save 0 disks/trident/ivy-in-progress.dsk300

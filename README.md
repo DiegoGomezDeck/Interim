@@ -31,8 +31,8 @@ repository root, in this order:
 
 1. `./fetch-resources.sh` downloads the PROMs and the disk packs and builds the packs that no site has whole. It needs
    git, curl, unzip and a C compiler (on a Mac, the Xcode command line tools), and a few GB of disk.
-2. `./build-ivy-pack.sh`, only for the mail room, `network-mail`: it makes the pack of its mail server from the disks of
-   step 1, with clang++ and make. Every other room and run works without it.
+2. `./build-ivy-pack.sh`, only for the rooms of the server Ivy, `network-mail` and `network-poppy`: it makes the pack of that
+   server from the disks of step 1, with clang++ and make. Every other room and run works without it.
 3. Then the web page, the iPad and iPhone app, or both:
    - **Web:** `CONTAINER_RUNTIME=docker ./build-wasm.sh MODE=release` (without the variable it needs `em++`), then
      `./serve-wasm.sh`, which needs Python 3, and open `http://127.0.0.1:8000/`. A pack built while it serves needs
@@ -238,8 +238,9 @@ None are in git (see [resources/README.md](resources/README.md)), nor are the [p
 
 - `./fetch-resources.sh` downloads the PROMs, the disk packs, the microcode sources and the CHM and bitsavers archives
   into `resources/` from pinned commits and URLs, and checks every file against `resources/MANIFEST.sha256`.
-- `./build-ivy-pack.sh`, after it, builds the one disk that no archive has, the server's of the room `network-mail` (see
-  [Tools](#tools)). Run it once, if you want that room: it takes from 10 to 20 minutes.
+- `./build-ivy-pack.sh`, after it, builds the one disk that no archive has, that of the server Ivy, which the rooms
+  `network-mail` and `network-poppy` use (see [Tools](#tools)). Run it once, if you want those rooms: it takes from 10 to
+  20 minutes. To a pack made before it had the documents of `network-poppy` it adds only them, in about 5 minutes.
 - `tools/fetch-preservation.sh [group...]` downloads the Alto material kept for preservation (Smalltalk software,
   schematics and manuals, magazines) into `resources/restricted/preservation/<group>/`, resuming partial downloads and
   checking size, SHA-1 and MD5. With no group it fetches every group in `tools/preservation-files`.
@@ -297,9 +298,11 @@ Tests that need the ROMs or disks are skipped, with a message, when `resources/`
   can bind port 42424, and ContrAlto drops what comes from its own IP, so a ContrAlto to talk to runs on another
   machine. Give each Alto on the cable its own `hostAddress`.
 - `./build-ivy-pack.sh` builds `disks/trident/ivy.dsk300` in the restricted resources, the pack of the IFS file and mail
-  server of the room `network-mail`: the original TFU and IFS make it from a blank T-300 on emulated Altos with no
-  screen, typed at by the scripts of `tools/ivy-pack/`. No archive has this pack, and without it the room does not
-  start. Run it once, after `./fetch-resources.sh`; it takes from 10 to 20 minutes, depending on the computer.
+  server of the rooms `network-mail` and `network-poppy`: the original TFU and IFS make it from a blank T-300 on emulated Altos with no
+  screen, typed at by the scripts of `tools/ivy-pack/`. No archive has this pack, and without it the rooms do not
+  start. Run it once, after `./fetch-resources.sh`; it takes from 10 to 20 minutes, depending on the computer. Run again, it
+  leaves a complete pack as it is, and adds the documents of Poppy, in about 5 minutes, to one that lacks them. To make the
+  pack again from nothing, delete it first.
 - `build/InterimTools/room-operator restricted/ room.json script [snapshot]`, built by `make -C cpp/InterimTools`,
   runs a room with no screen, as fast as the computer can, while a script works at it, a step on each line:
   `run 60000000` cycles, `type 0 Trek/B\r` at the first Alto, `save 0 file`, its Trident pack, or `snapshot file`, the
