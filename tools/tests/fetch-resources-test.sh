@@ -500,10 +500,12 @@ assertPlaced "bitsavers/schematics/AltoIIMaintSchem_1978.pdf" "$(documentUrl Alt
 
 FAILING_URL="$(documentUrl 216389H_Disk_Control_May78.pdf)"
 echo "${FAILING_URL}" > "${FAILING_URLS}"
+rm -rf "${RESTRICTED}"
 rm -f "${DOWNLOADS}/bitsavers/schematics/216389H_Disk_Control_May78.pdf"
 STATUS=0
 OUTPUT="$(runPlaceBitsaversDocuments 2>&1)" || STATUS=$?
-assertFails "${STATUS}" "place_bitsavers_documents fails when a download fails"
+assertEquals "0" "${STATUS}" "place_bitsavers_documents goes on when a download fails"
+assertPlaced "bitsavers/manuals/AltoHWRef.part2.pdf" "$(documentUrl AltoHWRef.part2.pdf)" "place_bitsavers_documents places the documents after one it could not download"
 assertContains "${OUTPUT}" "fetch-resources: could not download ${FAILING_URL}" "place_bitsavers_documents names the URL it could not download"
 assertMissing "${DOWNLOADS}/bitsavers/schematics/216389H_Disk_Control_May78.pdf" "place_bitsavers_documents keeps no part of a failed download, so the next run downloads it again"
 rm -f "${FAILING_URLS}"
@@ -511,10 +513,12 @@ rm -f "${FAILING_URLS}"
 DIFFERENT_URL="$(documentUrl 216389D_Disk_Control_Oct76.pdf)"
 DIFFERENT_SHA1="$(grep -F "${DIFFERENT_URL} " "${SANDBOX}/tools/bitsavers-documents" | cut -d ' ' -f 3)"
 echo "${DIFFERENT_URL}" > "${DIFFERENT_URLS}"
+rm -rf "${RESTRICTED}"
 rm -f "${DOWNLOADS}/bitsavers/schematics/216389D_Disk_Control_Oct76.pdf"
 STATUS=0
 OUTPUT="$(runPlaceBitsaversDocuments 2>&1)" || STATUS=$?
-assertFails "${STATUS}" "place_bitsavers_documents fails when a downloaded document does not have its pinned sha1"
+assertEquals "0" "${STATUS}" "place_bitsavers_documents goes on when a downloaded document does not have its pinned sha1"
+assertMissing "${RESTRICTED}/bitsavers/schematics/216389D_Disk_Control_Oct76.pdf" "place_bitsavers_documents does not place a document that does not have its pinned sha1"
 assertContains "${OUTPUT}" "fetch-resources: ${DIFFERENT_URL} does not have the pinned sha1 ${DIFFERENT_SHA1}" "place_bitsavers_documents names the document that does not have its pinned sha1"
 assertMissing "${DOWNLOADS}/bitsavers/schematics/216389D_Disk_Control_Oct76.pdf" "place_bitsavers_documents keeps nothing of a document that does not have its pinned sha1"
 assertMissing "${DOWNLOADS}/bitsavers/schematics/216389D_Disk_Control_Oct76.pdf.part" "place_bitsavers_documents keeps no part of a document that does not have its pinned sha1"
@@ -842,6 +846,16 @@ printf 'Poppy\r[ivy]<poppy>poppy.doc\rAlto\r[maxc]<alto>alto.doc\r\351' > "${DOW
 assertEquals "$(printf 'Poppy\rpoppy.doc\rAlto\r[maxc]<alto>alto.doc\r\351' | od -c)" "$(od -c "$(runPackFile local-links/parc-archive/Net.Root+)" 2>&1)" "pack_file takes the server Ivy and its directory Poppy out of the links of a file named local-links, a slash and its source, and leaves the rest as it is, bytes that are no text too"
 assertEquals "an Alto OS disk" "$(cat "${CACHE}/alto_files/disks/good/os20.16.empty.dsk")" "assemble_program_packs leaves the OS disk as it is"
 
+rm -f "${CACHE}/converted-disks"/*.dsk "${DOWNLOADS}/parc-archive/Poppy.Doc"
+parcArchiveUrl Poppy.Doc > "${FAILING_URLS}"
+STATUS=0
+OUTPUT="$(runAssembleProgramPacks 2>&1)" || STATUS=$?
+assertEquals "0" "${STATUS}" "assemble_program_packs goes on when it could not download a file"
+assertMissing "${CACHE}/converted-disks/poppy.dsk" "assemble_program_packs leaves out a pack that lacks a file it could not download, though the pack names it with local-links before it"
+assertMissing "${CACHE}/converted-disks/poppy-net.dsk" "assemble_program_packs leaves out every pack that lacks a file it could not download"
+assertEquals "$(fakeProgramPack ${JAM_FILES})" "$(cat "${CACHE}/converted-disks/jam.dsk" 2>&1)" "assemble_program_packs builds the packs that have all their files when it could not download a file of another"
+rm -f "${FAILING_URLS}"
+
 echo "a different program" > "${RESTRICTED}/chm/_cd8_/alto/prepress.run!2"
 STATUS=0
 OUTPUT="$(runAssembleProgramPacks 2>&1)" || STATUS=$?
@@ -867,6 +881,14 @@ assertEquals "chrisrock.sv2. emusic.sv2. fbrand3.sv2. feasting.sv2. ftest.sv2." 
 assertEquals "the pack of the Music System" "$(cat "${MUSIC_PACK}")" "build_gypsy_pack leaves the pack of the Music System as it is"
 assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/gypsy-pack/files" | LC_ALL=C sort)" "$(downloadedUrls)" "build_gypsy_pack downloads the files of Gypsy from the archive of the Computer History Museum"
 
+rm -f "${PACK}" "${DOWNLOADS}/gypsy/empty."
+grep " empty\. " "${ROOT}/tools/gypsy-pack/files" | cut -d ' ' -f 1 > "${FAILING_URLS}"
+STATUS=0
+runBuildGypsyPack > /dev/null 2>&1 || STATUS=$?
+assertEquals "0" "${STATUS}" "build_gypsy_pack goes on when it could not download a file"
+assertMissing "${PACK}" "build_gypsy_pack leaves out the pack of Gypsy when it could not download one of its files"
+rm -f "${FAILING_URLS}"
+
 echo "a different pack" > "${MUSIC_PACK}"
 STATUS=0
 OUTPUT="$(runBuildGypsyPack 2>&1)" || STATUS=$?
@@ -874,10 +896,13 @@ assertFails "${STATUS}" "build_gypsy_pack fails when the pack does not have its 
 assertContains "${OUTPUT}" "fetch-resources: gypsy.dsk does not convert to the pinned sha256 $(cut -d ' ' -f 2 "${SANDBOX}/tools/gypsy-pack/pack")" "build_gypsy_pack names the pack that does not have its pinned sha256"
 
 echo "${XMST76_URL}" > "${DIFFERENT_URLS}"
+rm -rf "${RESTRICTED}/disks" "${CACHE}/placed-disks"
 rm -f "${DOWNLOADS}/github/xmst76.dsk44"
 STATUS=0
 OUTPUT="$(runPlaceGitHubDisks 2>&1)" || STATUS=$?
-assertFails "${STATUS}" "place_github_disks fails when a disk does not have its pinned sha256"
+assertEquals "0" "${STATUS}" "place_github_disks goes on when a disk does not have its pinned sha256"
+assertMissing "${RESTRICTED}/disks/diablo/good/xmst76.dsk44" "place_github_disks does not place a disk that does not have its pinned sha256"
+assertEquals "document at $(grep -F " spruce-server.dsk " "${ROOT}/tools/github-disks" | cut -d ' ' -f 1)" "$(cat "${RESTRICTED}/disks/diablo/good/spruce-server.dsk" 2>&1)" "place_github_disks places the disks after one that does not have its pinned sha256"
 assertContains "${OUTPUT}" "fetch-resources: ${XMST76_URL} does not have the pinned sha256 $(grep -F " xmst76.dsk44 " "${SANDBOX}/tools/github-disks" | cut -d ' ' -f 3)" "place_github_disks names the disk that does not have its pinned sha256"
 rm -f "${DIFFERENT_URLS}"
 
@@ -925,6 +950,42 @@ assertEquals "Smalltalk-76" "$(cat "${SANDBOX}/disk-while-fetching" 2>&1)" "fetc
 assertEquals "Smalltalk-76" "$(cat "${INSTALLED}/disks/xmst76.dsk44" 2>&1)" "fetch-resources installs in restricted/ the disks it prepared"
 assertContains "${OUTPUT}" "fetch-resources: downloaded nothing: everything was already in resources/.cache" "fetch-resources says that it downloaded nothing when everything was already downloaded"
 assertContains "${OUTPUT}" "fetch-resources: changed nothing in resources" "fetch-resources says that nothing changed when it prepared the same files"
+
+TRICON="bitsavers/schematics/Tricon.pdf"
+documentUrl Tricon.pdf > "${FAILING_URLS}"
+rm -rf "${INSTALLED}" "${DOWNLOADS}/${TRICON}"
+STATUS=0
+OUTPUT="$(runMainWithoutMirrors 2>&1)" || STATUS=$?
+assertFails "${STATUS}" "fetch-resources fails when it could not download everything"
+assertEquals "Smalltalk-76" "$(cat "${INSTALLED}/disks/xmst76.dsk44" 2>&1)" "fetch-resources installs the disks it has when it could not download a document"
+assertEquals "fetch-resources: could not get $(documentUrl Tricon.pdf)
+fetch-resources: left out restricted/${TRICON}
+fetch-resources: installed everything else: run ./fetch-resources.sh again to get what is left out" "$(tail -3 <<< "${OUTPUT}")" "fetch-resources ends saying what it could not download, which files it left out, and to run it again"
+
+MANIFEST_OF_ALL="$(cat "${MANIFEST}")"
+STATUS=0
+runMainWithoutMirrors --write-manifest > /dev/null 2>&1 || STATUS=$?
+assertFails "${STATUS}" "fetch-resources --write-manifest fails when it could not download everything"
+assertEquals "${MANIFEST_OF_ALL}" "$(cat "${MANIFEST}")" "fetch-resources --write-manifest leaves the manifest as it was when it could not download everything"
+
+rm -f "${FAILING_URLS}"
+runMainWithoutMirrors > /dev/null 2>&1 && STATUS=0 || STATUS=$?
+assertEquals "0" "${STATUS}" "fetch-resources, run again, succeeds once the site answers"
+documentUrl Tricon.pdf > "${FAILING_URLS}"
+rm -f "${DOWNLOADS}/${TRICON}"
+OUTPUT="$(runMainWithoutMirrors 2>&1)" && STATUS=0 || STATUS=$?
+assertEquals "document at $(documentUrl Tricon.pdf)" "$(cat "${INSTALLED}/${TRICON}" 2>&1)" "fetch-resources keeps the file it installed before when it could not download it again"
+assertEquals "0" "${STATUS}" "fetch-resources succeeds when it could not download again a file it had installed"
+rm -f "${DOWNLOADS}/${TRICON}"
+echo "an older scan" > "${INSTALLED}/${TRICON}"
+runMainWithoutMirrors > /dev/null 2>&1 || true
+assertMissing "${INSTALLED}/${TRICON}" "fetch-resources does not keep an installed file that differs from the manifest"
+echo "a changed disk" > "${FETCHED_DISKS}/xmst76.dsk44"
+OUTPUT="$(runMainWithoutMirrors 2>&1)" && STATUS=0 || STATUS=$?
+assertEquals "Smalltalk-76" "$(cat "${INSTALLED}/disks/xmst76.dsk44" 2>&1)" "fetch-resources installs nothing when a file it prepared differs from the manifest, though it could not download another"
+echo "Smalltalk-76" > "${FETCHED_DISKS}/xmst76.dsk44"
+rm -f "${FAILING_URLS}"
+runMainWithoutMirrors > /dev/null 2>&1 || true
 
 rm -f "${FETCHED_DISKS}/games.dsk" "${DOWNLOADS}/bitsavers/schematics/Tricon.pdf"
 echo "Smalltalk-76, resumed" > "${FETCHED_DISKS}/xmst76.dsk44"

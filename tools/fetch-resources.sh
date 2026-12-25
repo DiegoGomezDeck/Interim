@@ -69,6 +69,7 @@ readonly DOWNLOAD_OPTIONS="-s -S --retry-delay 5"
 source "$ROOT/tools/download.sh"
 
 DOWNLOADED=""
+NOT_DOWNLOADED=""
 
 log() {
   echo "fetch-resources: $*"
@@ -239,8 +240,12 @@ format_pack_with_os() {
 
 assemble_program_packs() {
   local name sha256 os_disk files image
-  download_parc_archive_files || return 1
+  download_parc_archive_files
   while read -r name sha256 os_disk files; do
+    if ! has_parc_archive_files $files; then
+      log "leaving out $name, which lacks a file that could not be downloaded" >&2
+      continue
+    fi
     image="$CONVERTED_DISKS/$name"
     cp "$ALTO_FILES/$os_disk" "$image"
     insert_pack_files "$PAR" "$image" $files
@@ -251,8 +256,19 @@ assemble_program_packs() {
 download_parc_archive_files() {
   local url name sha256
   while read -r url name sha256; do
-    download "$url" "$DOWNLOADS/parc-archive/$name" 256 "$sha256" || return 1
+    download "$url" "$DOWNLOADS/parc-archive/$name" 256 "$sha256" || true
   done < "$PARC_ARCHIVE_FILES"
+}
+
+has_parc_archive_files() {
+  local file source
+  for file in "$@"; do
+    source="${file%%=*}"
+    source="${source#local-links/}"
+    if [[ "$source" == parc-archive/* ]] && [ ! -e "$DOWNLOADS/$source" ]; then
+      return 1
+    fi
+  done
 }
 
 insert_pack_files() {
@@ -388,11 +404,15 @@ free_orphan_pages() {
 build_gypsy_pack() {
   local name sha256 image
   read -r name sha256 < "$GYPSY_PACK"
+  if ! download_gypsy_files; then
+    log "leaving out $name, which lacks a file that could not be downloaded" >&2
+    return
+  fi
   image="$CONVERTED_DISKS/$name"
   cp "$GYPSY_BASE_PACK" "$image"
   : > "$image.log"
   remove_files "$image" $FILES_GYPSY_REPLACES
-  insert_gypsy_files "$image" || return 1
+  insert_gypsy_files "$image"
   "$PREPARE_PACK_FOR_1975_OS" "$image"
   verify_conversion "$name" "$image" "$sha256"
 }
@@ -406,11 +426,19 @@ remove_files() {
   done
 }
 
+download_gypsy_files() {
+  local url name sha256
+  local failure=0
+  while read -r url name sha256; do
+    download "$url" "$DOWNLOADS/gypsy/$name" 256 "$sha256" || failure=1
+  done < "$GYPSY_FILES"
+  return "$failure"
+}
+
 insert_gypsy_files() {
   local image="$1"
   local url name sha256
   while read -r url name sha256; do
-    download "$url" "$DOWNLOADS/gypsy/$name" 256 "$sha256" || return 1
     "$PAR" -1 "$image" -i "$DOWNLOADS/gypsy/$name" "$name" -rw >> "$image.log"
   done < "$GYPSY_FILES"
 }
@@ -486,6 +514,10 @@ note_download() {
   DOWNLOADED="${DOWNLOADED}downloaded $1"$'\n'
 }
 
+note_not_downloaded() {
+  NOT_DOWNLOADED="${NOT_DOWNLOADED}could not get $1"$'\n'
+}
+
 download() {
   local url="$1" target="$2" algorithm="$3" digest="$4"
   if [ -f "$target" ]; then
@@ -498,10 +530,12 @@ download() {
   if [ "$failure" -eq "$COULD_NOT_DOWNLOAD" ]; then
     rm -f "$target.part"
     log "could not download $url" >&2
+    note_not_downloaded "$url"
     return 1
   fi
   if [ "$failure" -eq "$DIFFERENT_DOWNLOAD" ]; then
     log "$url does not have the pinned sha$algorithm $digest" >&2
+    note_not_downloaded "$url"
     return 1
   fi
   note_download "$url"
@@ -510,7 +544,7 @@ download() {
 place_bitsavers_documents() {
   local url path sha1
   while read -r url path sha1; do
-    download "$url" "$DOWNLOADS/$path" 1 "$sha1"
+    download "$url" "$DOWNLOADS/$path" 1 "$sha1" || continue
     mkdir -p "$(dirname "$RESTRICTED/$path")"
     cp "$DOWNLOADS/$path" "$RESTRICTED/$path"
   done < "$BITSAVERS_DOCUMENTS"
@@ -519,7 +553,7 @@ place_bitsavers_documents() {
 place_github_disks() {
   local url name sha256
   while read -r url name sha256; do
-    download "$url" "$DOWNLOADS/github/$name" 256 "$sha256"
+    download "$url" "$DOWNLOADS/github/$name" 256 "$sha256" || continue
     place_disk "$DOWNLOADS/github/$name" good github
   done < "$GITHUB_DISKS"
 }
@@ -590,6 +624,11 @@ log_news() {
 }
 
 write_manifest() {
+  if [ -n "$NOT_DOWNLOADED" ]; then
+    log "did not write the manifest: it needs every file" >&2
+    log_not_downloaded
+    return 1
+  fi
   (cd "$NEXT" && find restricted gpl -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256) > "$MANIFEST"
   log "wrote $(wc -l < "$MANIFEST" | tr -d ' ') entries to $MANIFEST"
 }
@@ -599,12 +638,60 @@ verify_manifest() {
     log "no manifest to verify against: run with --write-manifest"
     return 1
   fi
-  (cd "$NEXT" && shasum -a 256 --quiet -c "$MANIFEST")
-  log "verified $(wc -l < "$MANIFEST" | tr -d ' ') files"
+  if [ -n "$NOT_DOWNLOADED" ]; then
+    keep_installed_files_that_were_not_downloaded
+  fi
+  (cd "$NEXT" && files_to_verify | shasum -a 256 --quiet -c -)
+  log "verified $(files_to_verify | wc -l | tr -d ' ') files"
+}
+
+files_to_verify() {
+  if [ -z "$NOT_DOWNLOADED" ]; then
+    cat "$MANIFEST"
+    return
+  fi
+  local digest path
+  while read -r digest path; do
+    if [ -e "$NEXT/$path" ]; then
+      echo "$digest  $path"
+    fi
+  done < "$MANIFEST"
+}
+
+files_left_out() {
+  local digest path
+  while read -r digest path; do
+    if [ ! -e "$NEXT/$path" ]; then
+      echo "$digest  $path"
+    fi
+  done < "$MANIFEST"
+}
+
+keep_installed_files_that_were_not_downloaded() {
+  local digest path
+  while read -r digest path; do
+    if [ -e "$RESOURCES/$path" ] && has_digest 256 "$digest" "$RESOURCES/$path"; then
+      mkdir -p "$(dirname "$NEXT/$path")"
+      ln "$RESOURCES/$path" "$NEXT/$path"
+    fi
+  done < <(files_left_out)
+}
+
+log_not_downloaded() {
+  printf '%s' "$NOT_DOWNLOADED" | log_lines
+}
+
+log_left_out() {
+  local left_out="$1"
+  log_not_downloaded
+  if [ -n "$left_out" ]; then
+    sed 's/^[^ ]*  /left out /' <<< "$left_out" | log_lines
+    log "installed everything else: run ./fetch-resources.sh again to get what is left out"
+  fi
 }
 
 main() {
-  local changes
+  local changes left_out
   mkdir -p "$CACHE"
   fetch_repository "$ALTO_FILES_URL" "$ALTO_FILES_COMMIT" "$ALTO_FILES"
   fetch_repository "$CONTRALTO2_URL" "$CONTRALTO2_COMMIT" "$CONTRALTO2"
@@ -628,10 +715,13 @@ main() {
   else
     verify_manifest
   fi
+  left_out="$(files_left_out)"
   keep_ivy_pack
   changes="$(changed_files)"
   install_next_resources
   log_news "$changes"
+  log_left_out "$left_out"
+  [ -z "$left_out" ]
 }
 
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then
