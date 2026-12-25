@@ -1,0 +1,47 @@
+<p>At 101 there is a list of the checks that a family wrote in three months. Ledger puts each one in its column, adds, and makes the pages of an account book, which 102 prints. The family and its accounts are invented.</p>
+<details data-include="disks"></details>
+<ol>
+  <li data-machine="1">
+    <h3>Start the print server</h3>
+    <p><code class="type">Spruce Server</code></p>
+    <p class="see"><samp>Spooling and Printing</samp> and <samp>0 files received</samp>.</p>
+  </li>
+  <li data-machine="0">
+    <h3>See the checks</h3>
+    <p><code class="type">Type Home.data</code></p>
+    <p class="see">A line for each check: its number, the day, who got it, how much and for what. <samp>53.80 gr/12.50 toy (a kite)</samp> is one check with 53.80 of groceries and 12.50 of toys.</p>
+    <p>Press the space bar at each <samp>More?</samp>, two times, until the <samp>&gt;</samp> is back.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Start Ledger</h3>
+    <p><code class="type">Mesa Ledger</code></p>
+    <p class="see">An arrow, in about ten seconds, that waits for a letter.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Make the pages</h3>
+    <p>Type <kbd>p</kbd>, with no Return, and answer what it asks:</p>
+    <p><code class="type">Home.data</code></p>
+    <p><code class="type">Home.press</code></p>
+    <p>Then <kbd>n</kbd>, as one file is enough for the left pages and the right ones.</p>
+    <p class="see"><samp>Reading...Sorting...Writing...</samp> and another arrow. Type <kbd>q</kbd> and Return to leave.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Print them</h3>
+    <p><code class="type">Empress Home.press</code></p>
+    <p class="see"><samp>Transmission proceeding...Done</samp></p>
+  </li>
+  <li data-machine="1">
+    <h3>Wait for the paper</h3>
+    <p class="see">In about a minute, <samp>Printing Complete</samp>.</p>
+    <p>Click or tap the name of 102: its card has the sheets, to keep as PDF, or as PNG on the web. Each month takes two, the left page and the right one of an open book, so there are nine: March is first, and there are two blank ones and Spruce's break page. <span class="onlyIOS">Tap a sheet to see it large.</span></p>
+  </li>
+</ol>
+<h3>More to try</h3>
+<ul>
+  <li>In Ledger, <kbd>b</kbd> makes a file for Bravo in place of the pages: <code>Home.data</code>, then <code>Home.ledger</code>. Leave it, and <code>Bravo/n Home.ledger</code> shows each month with its totals.</li>
+  <li><kbd>r</kbd> puts the checks in another order: <kbd>c</kbd> by number, <kbd>p</kbd> by who got them.</li>
+  <li>The names of the columns are in <samp>user.cm</samp>, a file of the disk: other columns there make another book.</li>
+</ul>
+<details data-include="executive"></details>
+<details data-include="history-ledger"></details>
+<details data-include="history-printing"></details>

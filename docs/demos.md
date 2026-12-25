@@ -159,6 +159,7 @@ of a run file, so it needs no other file. All of them run at once; a click or a 
 | `network-teleswat` | Swat, the debugger, on one Alto debugs the other | yes |
 | `network-print` | An Alto sends a memo to the print server, whose Dover prints it | yes |
 | `network-bravo-print` | You write a line in Bravo and print the document on the Dover | yes |
+| `network-ledger` | Ledger turns a list of invented checks into the account book of a home, and the Dover prints it | yes |
 | `network-mail` | Alan writes to Adele with Laurel, through an IFS file server. Make its disk first, once: `./fetch-resources.sh` and then `./build-ivy-pack.sh` | yes |
 | `network-poppy` | Alan and Adele read with Poppy the documents of an IFS file server, and share a link. Make the server's disk first, once, as for `network-mail`; if you made it before it had these documents, run `./build-ivy-pack.sh` again | yes |
 | `network-photos` | An Alto shows with ShowAIS the photographs of an IFS file server. Make the server's disk first, once, as for `network-mail`; if you made it before it had the photographs, run `./build-ivy-pack.sh` again | yes |

@@ -99,6 +99,7 @@ std::vector<Origin> Origins::packs() {
     assembledFrom("griffin.dsk", PARC_ARCHIVE, "Griffin, its fonts and its drawings", PARC_ARCHIVE_SITE + "indigo/griffin/.index.html"),
     assembledFrom("jam.dsk", PARC_ARCHIVE, "JaM, its font and its programs", PARC_ARCHIVE_SITE + "indigo/jam/.index.html"),
     assembledFrom("laurel-programs.dsk", PARC_ARCHIVE, "Laurel 6.1, BASIC and Kal, with a Laurel.Profile of Interim", PARC_ARCHIVE_SITE + "indigo/dms/laurel/6.1/user/.index.html"),
+    assembledFrom("ledger.dsk", PARC_ARCHIVE, "Ledger, with Mesa and Bravo, a user.cm and invented accounts of Interim", PARC_ARCHIVE_SITE + "ivy/sweet/alto/ledger/.index.html"),
     assembledFrom("poppy.dsk", PARC_ARCHIVE, "Poppy, its font and its documents", PARC_ARCHIVE_SITE + "ivy/poppy/.index.html"),
     assembledFrom("cholla.dsk", PARC_ARCHIVE, "Cholla and an original recipe of its furnaces, with a lot of wafers and a form invented for Interim", PARC_ARCHIVE_SITE + "cherry/cholla/2.0/c/.index.html"),
     assembledFrom("ugh.dsk", PARC_ARCHIVE, "UGH, and an outline of ours", PARC_ARCHIVE_SITE + "ivy/sweet/alto/.index.html"),

@@ -1,0 +1,63 @@
+{
+  "name": "The accounts of a home, on paper (network-ledger)",
+  "description": "Ledger, a program of 1981 by Dick Sweet, of Xerox, for the accounts of a home: station 101 turns a list of checks, all of them invented, into the pages of an account book, and station 102 prints them on a Dover laser printer",
+  "help": "Station 101 makes the pages of an account book and prints them on the Dover of station 102. Click or tap an Alto to type on it. On station 102 type `Spruce Server` and Return. On station 101 `Type Home.data` shows the checks; the space bar goes on at each `More?`. `Mesa Ledger` starts Ledger: `p`, `Home.data` and `Home.press`, each with Return, and `n` make the pages, and `q` and Return leave. `Empress Home.press` sends them, and about a minute later the Dover has printed them.",
+  "screenshot": "screenshots/network-ledger.png",
+  "topics": [
+    "office",
+    "network"
+  ],
+  "machines": [
+    {
+      "label": "101: Ledger, makes the pages",
+      "name": "Ledger (ledger)",
+      "description": "Ledger, written in Mesa, with the invented accounts of three months, Bravo and Empress (needs the 3K control RAM)",
+      "help": "101 makes the account book. `Type Home.data` shows its input, a line for each check: number, day, payee, and how much of what, as `gr` for groceries; the space bar goes on at each `More?`. `Mesa Ledger` starts Ledger: wait for its `_`, an arrow, and type `p`. It asks for the file to read, `Home.data`, and for the one to write, `Home.press`; answer `n` to separate files. When the arrow comes back, `q` and Return leave. `Empress Home.press` sends the pages to the Dover of 102, whose address, `102#`, is in the user.cm of the disk. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {
+          "label": "See the checks",
+          "text": "Type Home.data"
+        },
+        {
+          "label": "Start Ledger",
+          "text": "Mesa Ledger"
+        },
+        {
+          "label": "The file to read",
+          "text": "Home.data"
+        },
+        {
+          "label": "The file to write",
+          "text": "Home.press"
+        },
+        {
+          "label": "Print the pages",
+          "text": "Empress Home.press"
+        }
+      ],
+      "screenshot": "screenshots/network-ledger.png",
+      "controlRAM": "3K",
+      "drive0": "disks/diablo/good/ledger.dsk",
+      "drive1": null,
+      "hostAddress": "101"
+    },
+    {
+      "label": "102: Spruce print server and Dover",
+      "name": "Spruce prints align.press (spruce-print)",
+      "description": "Spruce print server on two Diablo packs, with the Orbit board and a Dover printer",
+      "help": "102 is the print server. Type `Spruce Server` and Return, and leave it running: there is nothing else to type here. It says `Spooling and Printing`, and about a minute after 101 prints, `Printing Complete`. The Dover prints 9 sheets, two for each month, two blank ones and Spruce's break page, which this card shows, to keep as PDF, or as PNG on the web. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {
+          "label": "Start the print server",
+          "text": "Spruce Server"
+        }
+      ],
+      "screenshot": "screenshots/spruce-print.png",
+      "controlRAM": "1K",
+      "printer": "dover",
+      "drive0": "disks/diablo/good/spruce-server-1.dsk",
+      "drive1": "disks/diablo/good/spruce-server-2.dsk",
+      "hostAddress": "102"
+    }
+  ]
+}

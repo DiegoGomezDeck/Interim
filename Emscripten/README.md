@@ -461,6 +461,7 @@ http://127.0.0.1:8000/room.html?room=rooms/network-chat.json
 http://127.0.0.1:8000/room.html?room=rooms/network-etherwatch.json
 http://127.0.0.1:8000/room.html?room=rooms/network-chess.json
 http://127.0.0.1:8000/room.html?room=rooms/network-go.json
+http://127.0.0.1:8000/room.html?room=rooms/network-ledger.json
 http://127.0.0.1:8000/room.html?room=rooms/network-mail.json
 http://127.0.0.1:8000/room.html?room=rooms/network-maze-war.json
 http://127.0.0.1:8000/room.html?room=rooms/network-names.json
@@ -503,6 +504,9 @@ station 102, on the cable: `Empress` sends it a memo, and its Dover's 2 sheets s
 `network-bravo-print.json` puts Bravo, on the non-programmers' disk (the run `bravo`), station 101, and the same print
 server, station 102, on the cable: `Bravo/e` opens Bravo's manual, and `h`, `@`, `102#`, Esc and RETURN print its 4 pages. These
 keys are no command of the card, as Bravo falls into Swat when it gets them before it says `READY`.
+`network-ledger.json` puts Ledger, station 101, on `ledger.dsk`, a pack that `fetch-resources.sh` builds, with the 3K control RAM, and the
+same print server, station 102, on the cable: Ledger makes the pages of an account book from `Home.data`, invented accounts of ours, and
+`Empress` prints them. The letters of Ledger, `p`, `n` and `q`, are no commands of the card, as they go without RETURN.
 `network-names.json` puts the Gateway and two Alto IIs on the diagnostics disk, stations 101 and 102, on the cable: with
 the Gateway in operation and `Ftp` on both, `Adele` and RETURN at 101's FTP User opens the connection that `102#` opens,
 as the Gateway looks the name up in the `Pup-Network.directory` of its pack.
