@@ -15,13 +15,14 @@ static NSString* const ROOM_ICON  = @"arrow.down.right.and.arrow.up.left";
 - (instancetype)initWithLabel:(NSString*)label {
   self = [super initWithFrame:CGRectZero];
   if (self) {
-    _nameButton                          = [UIButton buttonWithType:UIButtonTypeCustom];
-    _speedView                           = [[AltoSpeedView alloc] init];
-    _aloneButton                         = [UIButton buttonWithType:UIButtonTypeCustom];
-    _nameButton.titleLabel.font          = [UIFont systemFontOfSize:NAME_SIZE weight:UIFontWeightBold];
-    _nameButton.titleLabel.lineBreakMode = NSLineBreakByTruncatingTail;
-    _nameButton.accessibilityLabel       = label;
-    _aloneButton.tintColor               = UIColor.whiteColor;
+    _nameButton                            = [UIButton buttonWithType:UIButtonTypeCustom];
+    _speedView                             = [[AltoSpeedView alloc] init];
+    _aloneButton                           = [UIButton buttonWithType:UIButtonTypeCustom];
+    _nameButton.titleLabel.font            = [UIFont systemFontOfSize:NAME_SIZE weight:UIFontWeightBold];
+    _nameButton.titleLabel.lineBreakMode   = NSLineBreakByTruncatingTail;
+    _nameButton.accessibilityLabel         = label;
+    _nameButton.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeading;
+    _aloneButton.tintColor                 = UIColor.whiteColor;
     [_nameButton setTitle:[@"▾ " stringByAppendingString:label] forState:UIControlStateNormal];
     [_nameButton setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
     [self addSubview:_nameButton];
@@ -39,7 +40,7 @@ static NSString* const ROOM_ICON  = @"arrow.down.right.and.arrow.up.left";
 
 - (void)placeIn:(CGRect)title turned:(BOOL)turned {
   const CGFloat thickness = turned ? title.size.width : title.size.height;
-  const CGFloat length    = AltoTitleLayout::lengthFor([self lengthOfTheName], turned ? title.size.height : title.size.width);
+  const CGFloat length    = turned ? title.size.height : title.size.width;
   const CGFloat across    = (turned ? thickness : length) / 2;
   const CGFloat down      = (turned ? length : thickness) / 2;
   self.transform = turned ? CGAffineTransformMakeRotation(-M_PI_2) : CGAffineTransformIdentity;

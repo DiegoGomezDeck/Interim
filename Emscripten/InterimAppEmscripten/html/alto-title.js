@@ -3,6 +3,8 @@ function AltoTitle(machine, label, toggleCard, toggleAlone) {
   var ROOM_ICON  = "M11 5H7V1M7 5l4-4M1 7h4v4M5 7l-4 4";
   var SVG        = "http://www.w3.org/2000/svg";
 
+  var BESIDE_THE_BARS = 79;
+
   var element = document.createElement("div");
   var name    = document.createElement("button");
   var text    = document.createElement("span");
@@ -16,18 +18,13 @@ function AltoTitle(machine, label, toggleCard, toggleAlone) {
     element.classList.toggle("focused", isFocused);
     element.classList.toggle("turned", isTurned);
     if (placed.shown) {
-      element.style.maxWidth  = isTurned ? "" : placed.title.width + "px";
-      element.style.maxHeight = isTurned ? placed.title.height + "px" : "";
-      leaveOutTheBarsWhereTheNameIsCut(isTurned);
+      element.style.width  = placed.title.width + "px";
+      element.style.height = placed.title.height + "px";
+      speed.fitIn(isTurned ? placed.title.height - text.offsetTop - text.scrollHeight - BESIDE_THE_BARS : placed.title.width - text.offsetLeft - text.scrollWidth - BESIDE_THE_BARS);
     }
     path.setAttribute("d", isAlone ? ROOM_ICON : ALONE_ICON);
     alone.title = isAlone ? "Show the room again" : "Show only this Alto";
     alone.setAttribute("aria-label", alone.title);
-  }
-
-  function leaveOutTheBarsWhereTheNameIsCut(isTurned) {
-    element.classList.remove("short");
-    element.classList.toggle("short", isTurned ? text.scrollHeight > text.clientHeight : text.scrollWidth > text.clientWidth);
   }
 
   function showCard(isOpen) {

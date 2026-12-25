@@ -28,7 +28,7 @@ public:
 
   bool isBelowRealTime(int bar) const;
 
-  double averageHeight() const;
+  double averageHeightFrom(int first) const;
 
 };
 

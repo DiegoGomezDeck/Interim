@@ -69,8 +69,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   keyboard open. `AltoStatus` keeps the status of the
   Alto: running, at the speed its `SpeedMeter` measures, with a warning below real time, or where it halted.
   `SpeedBars` keeps the last 40 `Speed`s of an Alto, one a second, for the graph in its title: a bar each, as high as its
-  part of real time, whether it is below real time, and the average of the bars. `SpeedBarsLayout`
-  places its bars and dots, and `AltoTitleLayout` the parts of a title: the name, the bars where they fit, the speed now and the icon.
+  part of real time, whether it is below real time, and the average of the newest ones. `SpeedBarsLayout`
+  places the bars that fit and their dots, and `AltoTitleLayout` the parts of a title: the name at its start, and at its end the bars that fit, the speed now and the icon.
 - Running (`session/`): `RealTimePacer` (the cycles a real Alto runs in the time since the previous frame), which the session asks
   the `Alto` to run; the `Alto` halts at what is not emulated yet, or at what its microcode does wrong (an undefined
   ALUF, BANKSEL 3, the disk's STROBE without SENDADR or INCRECNO past the last record), and keeps why: running it throws
@@ -134,7 +134,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   focused Alto. A tap focuses an Alto and does nothing on the focused one or a gap; `spread` and `pinch` go one stop, skipping one that shows
   the same as the stop they leave, as whole pixels do where they would not show the focused Alto 1.2 times as large as the overview: they fill the space there; `toggleAlone` shows one Alto alone and comes back; a room of one has no overview. It tells the room's
   `MachineFocus` of each change of focus. `placement()` is the `ScreenPlacement` of the stop, the frame and title of each Alto it shows, made by a
-  `RoomArrangement` (Template Method: it tries the two `TitlePlace`s, `TitleAbove` and `TurnedTitle`, and keeps the one with larger screens, above
+  `RoomArrangement` (Template Method: it tries the two `TitlePlace`s, `TitleAbove` and `TurnedTitle`, both as long as the short side of the screen, and keeps the one with larger screens, above
   on a tie): `OverviewArrangement` (`ScreenRows`, the largest screens that all fit; turned titles change the rows only for screens at least 1.1 times as large), `FocusArrangement` (the focused one as large as its
   `ScreenScaling` lets it, the others in the `ThumbnailRows` below or on its right that leave it larger, their titles all in the place that shows them larger, whatever the focused one's) and `AloneArrangement` (the whole window). The
   black gaps are even on each axis. `cardOf` places an Alto's card. `PinchGesture` makes one turn, apart or together, of the scale of a pinch;

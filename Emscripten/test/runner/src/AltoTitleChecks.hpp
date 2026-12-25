@@ -16,11 +16,13 @@ class AltoTitleChecks {
 private:
   static const std::string READ_TITLES;
   static const std::string TOLD_TITLE;
+  static const std::string TOLD_FORTY;
   static const std::string ONE_ALTO;
   static const std::string TWO_ALTOS;
   static const std::string SHOWN;
   static const std::string LONG_TITLE;
   static const std::string SHORT_TITLE;
+  static const std::string MIDDLE;
   static const std::string TURNED;
   static const std::string GREEN;
 
@@ -36,6 +38,10 @@ private:
   void testTitleDrawsABarForEachSecondAndDotsAtTheirAverage(Report& report) const;
 
   void testTitleTurnsItsSpeedWithItsName(Report& report) const;
+
+  void testTitleIsAsLongAsTheShortSideOfItsScreen(Report& report) const;
+
+  void testTitleShowsTheBarsThatFit(Report& report) const;
 
   void testTitleTooShortForTheBarsKeepsTheNameAndTheFigure(Report& report) const;
 

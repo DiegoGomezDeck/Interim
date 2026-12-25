@@ -14,5 +14,5 @@ double TitleAbove::gapAbove() const {
 }
 
 PageRect TitleAbove::titleOf(const PageRect& screen) const {
-  return PageRect(screen.minX(), screen.minY() - SPACE, screen.width(), BAR);
+  return PageRect(screen.minX(), screen.minY() - SPACE, lengthOn(screen), BAR);
 }

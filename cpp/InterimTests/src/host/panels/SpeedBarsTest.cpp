@@ -14,7 +14,7 @@ TEST_CASE("SpeedBars has no bar until an Alto measures its Speed") {
   const SpeedBars bars;
 
   CHECK(bars.size() == 0);
-  CHECK(bars.averageHeight() == 0);
+  CHECK(bars.averageHeightFrom(0) == 0);
 }
 
 TEST_CASE("SpeedBars has a bar for each Speed, the oldest first, as high as its part of real time") {
@@ -59,15 +59,14 @@ TEST_CASE("SpeedBars keeps the bars of the last 40 Speeds") {
   CHECK(bars.heightOf(39) == doctest::Approx(0.5));
 }
 
-TEST_CASE("SpeedBars averages the heights of the bars it keeps") {
+TEST_CASE("SpeedBars averages the heights of its bars from one to the newest") {
   SpeedBars bars;
   bars.add(speedAt(0.1));
-  for (int pair = 0; pair < 20; pair++) {
-    bars.add(speedAt(0.5));
-    bars.add(speedAt(1));
-  }
+  bars.add(speedAt(0.5));
+  bars.add(speedAt(1));
 
-  CHECK(bars.averageHeight() == doctest::Approx(0.75));
+  CHECK(bars.averageHeightFrom(1) == doctest::Approx(0.75));
+  CHECK(bars.averageHeightFrom(2) == 1);
 }
 
 TEST_CASE("SpeedBars has no bar once cleared, and starts again with the next speed") {

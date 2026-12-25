@@ -30,7 +30,7 @@ of what it shows, folded, with links to its sources: Wikipedia, those who made i
   Network, Programming, Tests and System), Sound and Printer.
 - **Focus:** in a room on the web, a click on an Alto focuses it: it grows and takes the keyboard and the mouse. Pinching on a trackpad or a
   touch screen goes, a stop at a time, from the overview to whole pixels, to all the free space and to one Alto alone, and back.
-- **The title of each Alto** shows its speed, a bar for each of the last 40 seconds, green at real time and red below it, with dots at their
+- **The title of each Alto** shows its speed, a bar for each second, up to the last 40, green at real time and red below it, with dots at their
   average. Its icon shows that Alto alone in the window, and brings the room back.
 - **The card of each Alto**, which its title opens, has its description, its speed, what its hardware does (disks, tasks, network), its commands
   in a list with a ▶ button that types the chosen one on that Alto, the sheets it prints, its drives, to download a pack

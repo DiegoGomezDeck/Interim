@@ -31,6 +31,25 @@ TEST_CASE("SpeedBarsLayout starts its 40 bars at the start of the chart") {
   CHECK(SpeedBarsLayout(CHART, bars).barFrame(0) == PageRect(0, 0, 2, 18));
 }
 
+TEST_CASE("SpeedBarsLayout shows the newest bars, the ones that fit in a shorter chart, and the dots at their average") {
+  SpeedBars bars;
+  bars.add(speedAt(0.1));
+  bars.add(speedAt(0.5));
+  bars.add(speedAt(1));
+  const SpeedBarsLayout layout(PageSize(5, 18), bars);
+
+  CHECK(layout.firstBar() == 1);
+  CHECK(layout.barFrame(1) == PageRect(0, 9, 2, 9));
+  CHECK(layout.averageY() == doctest::Approx(4.5));
+}
+
+TEST_CASE("SpeedBarsLayout shows all the bars there are in a chart with room for more") {
+  SpeedBars bars;
+  bars.add(speedAt(1));
+
+  CHECK(SpeedBarsLayout(CHART, bars).firstBar() == 0);
+}
+
 TEST_CASE("SpeedBarsLayout puts the dots at the average of the bars") {
   SpeedBars bars;
   bars.add(speedAt(0.5));

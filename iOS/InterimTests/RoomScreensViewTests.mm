@@ -335,7 +335,8 @@ static const CGFloat  ROUNDING      = 0.01;
 - (void)checkTitle:(int)machine {
   const CGRect title = PageGeometry::cgRectOf(_stage->placement().titleOf(machine));
   const CGRect shown = _view.titleViews[(NSUInteger) machine].frame;
-  XCTAssertTrue(CGRectContainsRect(CGRectInset(title, -ROUNDING, -ROUNDING), shown), @"%@ in %@", NSStringFromCGRect(shown), NSStringFromCGRect(title));
+  XCTAssertEqualWithAccuracy(CGRectGetWidth(shown), CGRectGetWidth(title), ROUNDING);
+  XCTAssertEqualWithAccuracy(CGRectGetHeight(shown), CGRectGetHeight(title), ROUNDING);
   XCTAssertEqualWithAccuracy(CGRectGetMinX(shown), CGRectGetMinX(title), ROUNDING);
   XCTAssertEqualWithAccuracy(CGRectGetMinY(shown), CGRectGetMinY(title), ROUNDING);
 }

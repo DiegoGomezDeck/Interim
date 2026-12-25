@@ -25,17 +25,25 @@ static const CGFloat ROUNDING = 0.01;
   XCTAssertEqualObjects([_title.nameButton titleForState:UIControlStateNormal], @"▾ 101 Alto II XM");
 }
 
-- (void)testStartsAtTheLeftAboveItsScreenAndIsNoWiderThanItNeeds {
+- (void)testTakesTheWholePlaceAboveItsScreen {
   [_title placeIn:ABOVE turned:NO];
   XCTAssertEqualWithAccuracy(CGRectGetMinX(_title.frame), 100, ROUNDING);
   XCTAssertEqualWithAccuracy(CGRectGetMinY(_title.frame), 50, ROUNDING);
   XCTAssertEqualWithAccuracy(CGRectGetHeight(_title.frame), 22, ROUNDING);
-  XCTAssertLessThan(CGRectGetWidth(_title.frame), 400);
+  XCTAssertEqualWithAccuracy(CGRectGetWidth(_title.frame), 400, ROUNDING);
 }
 
 - (void)testIsNeverWiderThanItsScreen {
   [_title placeIn:NARROW turned:NO];
   XCTAssertEqualWithAccuracy(CGRectGetWidth(_title.frame), 60, ROUNDING);
+}
+
+- (void)testStartsWithTheNameAndEndsWithTheIcon {
+  [_title placeIn:ABOVE turned:NO];
+  [_title layoutIfNeeded];
+  [_title.nameButton layoutIfNeeded];
+  XCTAssertLessThan(CGRectGetMinX([_title convertRect:_title.nameButton.titleLabel.bounds fromView:_title.nameButton.titleLabel]), 10);
+  XCTAssertEqualWithAccuracy(CGRectGetMaxX(_title.aloneButton.frame), 400, ROUNDING);
 }
 
 - (void)testTurnsOnTheLeftOfItsScreenFromTheTopReadingUpwards {
@@ -45,7 +53,7 @@ static const CGFloat ROUNDING = 0.01;
   XCTAssertEqualWithAccuracy(CGRectGetMinX(_title.frame), 100, ROUNDING);
   XCTAssertEqualWithAccuracy(CGRectGetMinY(_title.frame), 50, ROUNDING);
   XCTAssertEqualWithAccuracy(CGRectGetWidth(_title.frame), 22, ROUNDING);
-  XCTAssertLessThan(CGRectGetHeight(_title.frame), 400);
+  XCTAssertEqualWithAccuracy(CGRectGetHeight(_title.frame), 400, ROUNDING);
   [_title layoutIfNeeded];
   const CGRect name  = [_title convertRect:_title.nameButton.frame toView:page];
   const CGRect alone = [_title convertRect:_title.aloneButton.frame toView:page];

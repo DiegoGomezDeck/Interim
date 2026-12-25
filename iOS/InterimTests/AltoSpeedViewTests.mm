@@ -48,6 +48,14 @@ static const CGFloat OLDER_BAR  = 119.5;
   XCTAssertFalse([self isLit:GREEN x:NEWEST_BAR y:15]);
 }
 
+- (void)testDrawsOnlyTheNewestBarsWhereThereIsRoomForFewer {
+  [_speedView showSpeed:REAL_TIME];
+  [_speedView showSpeed:HALF_SPEED];
+  [_speedView placeBarsIn:CGRectMake(5, 1, 2, 18) figureIn:FIGURE];
+  XCTAssertTrue([self isLit:RED x:5.5 y:15]);
+  XCTAssertFalse([self isLit:GREEN x:2.5 y:15]);
+}
+
 - (void)testClearsItsBarsAndItsFigure {
   [_speedView showSpeed:REAL_TIME];
   [_speedView clear];

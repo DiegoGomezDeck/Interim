@@ -35,13 +35,13 @@ bool SpeedBars::isBelowRealTime(int bar) const {
   return speedOf(bar).isBelowRealTime();
 }
 
-double SpeedBars::averageHeight() const {
-  if (_speeds.empty()) {
+double SpeedBars::averageHeightFrom(int first) const {
+  if (first >= size()) {
     return 0;
   }
   double heights = 0;
-  for (int bar = 0; bar < size(); bar++) {
+  for (int bar = first; bar < size(); bar++) {
     heights += heightOf(bar);
   }
-  return heights / size();
+  return heights / (size() - first);
 }

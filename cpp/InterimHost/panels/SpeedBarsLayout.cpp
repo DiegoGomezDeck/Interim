@@ -1,5 +1,7 @@
 #include "SpeedBarsLayout.hpp"
 
+#include <algorithm>
+
 
 SpeedBarsLayout::SpeedBarsLayout(const PageSize& chart, const SpeedBars& bars) :
   _chart(chart),
@@ -11,6 +13,11 @@ double SpeedBarsLayout::topOf(double height) const {
   return _chart.height() * (1 - height);
 }
 
+int SpeedBarsLayout::firstBar() const {
+  const int fitting = static_cast<int>((_chart.width() + BAR_GAP) / (BAR_WIDTH + BAR_GAP));
+  return std::max(0, _bars.size() - fitting);
+}
+
 PageRect SpeedBarsLayout::barFrame(int bar) const {
   const double fromTheEnd = (_bars.size() - bar) * (BAR_WIDTH + BAR_GAP) - BAR_GAP;
   const double top        = topOf(_bars.heightOf(bar));
@@ -18,5 +25,5 @@ PageRect SpeedBarsLayout::barFrame(int bar) const {
 }
 
 double SpeedBarsLayout::averageY() const {
-  return topOf(_bars.averageHeight());
+  return topOf(_bars.averageHeightFrom(firstBar()));
 }

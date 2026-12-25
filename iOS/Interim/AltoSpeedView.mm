@@ -59,7 +59,7 @@ static const size_t  DOTS_IN_PATTERN = 2;
     return;
   }
   const SpeedBarsLayout layout(PageGeometry::sizeOf(_barsFrame.size), _bars);
-  for (int bar = 0; bar < _bars.size(); bar++) {
+  for (int bar = layout.firstBar(); bar < _bars.size(); bar++) {
     [[AltoSpeedView colorBelowRealTime:_bars.isBelowRealTime(bar)] setFill];
     UIRectFill(CGRectOffset(PageGeometry::cgRectOf(layout.barFrame(bar)), _barsFrame.origin.x, _barsFrame.origin.y));
   }

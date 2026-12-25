@@ -9,41 +9,34 @@ AltoTitleLayout::AltoTitleLayout(const PageSize& title, double nameLength) :
 {
 }
 
-double AltoTitleLayout::speedLength(bool withBars) {
-  return SPEED_PADDING + (withBars ? BARS_LENGTH + SPEED_PADDING : 0) + FIGURE_LENGTH + SPEED_PADDING;
+int AltoTitleLayout::bars() const {
+  const double withoutBars = PADDING + _nameLength + PADDING + SPEED_PADDING + FIGURE_LENGTH + SPEED_PADDING + ICON_LENGTH;
+  const double free        = _title.width() - withoutBars - SPEED_PADDING;
+  return std::clamp(static_cast<int>((free + BAR_GAP) / (BAR_WIDTH + BAR_GAP)), 0, MOST_BARS);
 }
 
-double AltoTitleLayout::wholeLength(double nameLength, bool withBars) {
-  return PADDING + nameLength + PADDING + speedLength(withBars) + ICON_LENGTH;
+double AltoTitleLayout::barsLength() const {
+  return std::max(0.0, bars() * (BAR_WIDTH + BAR_GAP) - BAR_GAP);
 }
 
-double AltoTitleLayout::lengthFor(double nameLength, double available) {
-  const double withBars = wholeLength(nameLength, true);
-  return withBars <= available ? withBars : std::min(wholeLength(nameLength, false), available);
-}
-
-bool AltoTitleLayout::showsBars() const {
-  return wholeLength(_nameLength, true) <= _title.width();
-}
-
-double AltoTitleLayout::nameLength() const {
-  return std::max(0.0, std::min(_nameLength, _title.width() - wholeLength(0, showsBars())));
+double AltoTitleLayout::speedLength() const {
+  return SPEED_PADDING + (bars() > 0 ? barsLength() + SPEED_PADDING : 0) + FIGURE_LENGTH + SPEED_PADDING;
 }
 
 PageRect AltoTitleLayout::nameFrame() const {
-  return PageRect(PADDING, 0, nameLength(), _title.height());
+  return PageRect(PADDING, 0, std::max(0.0, speedFrame().minX() - 2 * PADDING), _title.height());
 }
 
 PageRect AltoTitleLayout::speedFrame() const {
-  return PageRect(PADDING + nameLength() + PADDING, 0, speedLength(showsBars()), _title.height());
+  return PageRect(aloneFrame().minX() - speedLength(), 0, speedLength(), _title.height());
 }
 
 PageRect AltoTitleLayout::barsFrame() const {
-  return PageRect(SPEED_PADDING, BARS_MARGIN, showsBars() ? BARS_LENGTH : 0, _title.height() - 2 * BARS_MARGIN);
+  return PageRect(SPEED_PADDING, BARS_MARGIN, barsLength(), _title.height() - 2 * BARS_MARGIN);
 }
 
 PageRect AltoTitleLayout::figureFrame() const {
-  return PageRect(speedFrame().width() - SPEED_PADDING - FIGURE_LENGTH, 0, FIGURE_LENGTH, _title.height());
+  return PageRect(speedLength() - SPEED_PADDING - FIGURE_LENGTH, 0, FIGURE_LENGTH, _title.height());
 }
 
 PageRect AltoTitleLayout::aloneFrame() const {

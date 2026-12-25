@@ -14,5 +14,5 @@ double TurnedTitle::gapAbove() const {
 }
 
 PageRect TurnedTitle::titleOf(const PageRect& screen) const {
-  return PageRect(screen.minX() - SPACE, screen.minY(), BAR, screen.height());
+  return PageRect(screen.minX() - SPACE, screen.minY(), BAR, lengthOn(screen));
 }

@@ -10,6 +10,8 @@ protected:
   static constexpr double BAR   = 20;
   static constexpr double GAP   = 8;
 
+  static double lengthOn(const PageRect& screen);
+
 public:
   static const TitlePlace& above();
 

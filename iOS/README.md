@@ -160,8 +160,9 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
   space, and that Alto alone, on black. A stop that looks the same as the one before is skipped,
   and so are whole pixels when they do not show the focused Alto at least 1.2 times as large as the overview does, as on an iPhone.
 - Each Alto has a title (`AltoTitleView`) with its `label`, which opens its card, and an icon that shows it alone and brings the room
-  back. Between them it shows the speed of the Alto (`AltoSpeedView`), focused or not: a bar for each of the last 40 seconds, green at real
-  time and red below it, dots at their average, and the speed now, alone where the title is too short for the bars. A tap on it opens the card too.
+  back. Between them it shows the speed of the Alto (`AltoSpeedView`), focused or not: a bar for each second, as many as fit up to the last 40, green at real
+  time and red below it, dots at their average, and the speed now, alone where the title has no room for a bar. A tap on it opens the card too.
+  It is as long as the short side of the screen, turned or not: the name at its start, the speed and the icon at its end.
   It is above the screen, or turned on its left, whichever leaves larger screens (in the overview, turned titles
   change the rows of the screens only when they are at least 1.1 times as large: four Altos stay in a row on an iPad in landscape); with focus, first the title of the focused Alto and then those of the others, all alike,
   each where it leaves larger screens; blue on the focused Alto. Every

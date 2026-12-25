@@ -20,7 +20,6 @@ val SpeedBarsObject_Emscripten::of(const SpeedBars& bars, const Speed& now) {
   val object = val::object();
   object.set("figure", SpeedText::ratio(now));
   object.set("belowRealTime", now.isBelowRealTime());
-  object.set("average", bars.averageHeight());
   object.set("bars", all);
   return object;
 }

@@ -19,6 +19,8 @@ private:
 public:
   SpeedBarsLayout(const PageSize& chart, const SpeedBars& bars);
 
+  int firstBar() const;
+
   PageRect barFrame(int bar) const;
 
   double averageY() const;

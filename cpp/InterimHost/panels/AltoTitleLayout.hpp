@@ -7,9 +7,11 @@
 
 class AltoTitleLayout {
 private:
+  static constexpr int    MOST_BARS     = 40;
   static constexpr double PADDING       = 6;
   static constexpr double SPEED_PADDING = 5;
-  static constexpr double BARS_LENGTH   = 119;
+  static constexpr double BAR_WIDTH     = 2;
+  static constexpr double BAR_GAP       = 1;
   static constexpr double BARS_MARGIN   = 1;
   static constexpr double FIGURE_LENGTH = 34;
   static constexpr double ICON_LENGTH   = 24;
@@ -17,18 +19,14 @@ private:
   const PageSize _title;
   const double   _nameLength;
 
-  static double speedLength(bool withBars);
+  double barsLength() const;
 
-  static double wholeLength(double nameLength, bool withBars);
-
-  double nameLength() const;
+  double speedLength() const;
 
 public:
   AltoTitleLayout(const PageSize& title, double nameLength);
 
-  static double lengthFor(double nameLength, double available);
-
-  bool showsBars() const;
+  int bars() const;
 
   PageRect nameFrame() const;
 
