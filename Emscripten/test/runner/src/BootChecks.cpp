@@ -67,7 +67,7 @@ void BootChecks::testAppBootsXMSMALL(Report& report) const {
   const std::string              run      = app.run();
   const std::vector<std::string> requests = page.requests();
   const bool                     fetched  = std::find(requests.begin(), requests.end(), "/app/runs/xmsmall.json") != requests.end();
-  report.check("app: room=runs/xmsmall.json runs the Executive, with Smalltalk-76 a resume away", run == "Executive and Smalltalk-76, resume xmsmall.boot (xmsmall), Alto II XM, 1K control RAM" && fetched, JSON(run).stringify());
+  report.check("app: room=runs/xmsmall.json runs the Executive, with Smalltalk-76 a resume away", run == "Smalltalk-76, Alto II XM, 1K control RAM" && fetched, JSON(run).stringify());
   const bool speed     = page.waitedForFunction("pattern => new RegExp(pattern).test(document.querySelector('#altoCard0 .speed').textContent)", App::SPEED_TEXT, App::SPEED_TIMEOUT_MILLIS);
   const JSON speedText = page.evaluate("() => { const element = document.querySelector('#altoCard0 .speed'); return element === null ? null : element.textContent; }");
   report.check("app: shows its speed in the card of its Alto, as \"7.1 Mcycles/s · 1.21× real time · 8.3 ms/frame\"", speed, speedText.stringify());

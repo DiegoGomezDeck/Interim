@@ -451,6 +451,7 @@ static const std::vector<HighlightCard> HIGHLIGHT_CARDS = {
   {"bravox.json", "Bravo X", "The editor with menus and a ruler, led by Charles Simonyi at Xerox before he went to Microsoft, where he led the making of Word", "screenshots/bravo-x-centered-title.png"},
   {"music.json", "Smalltalk-72 Music", "An Alto I plays music, with the sound made by FM synthesis in its microcode", "screenshots/smalltalk-72-music-ready-to-play.png"},
   {"st80-maststlk.json", "Smalltalk-80", "The Smalltalk that left PARC for the rest of the world: windows, a workspace and a browser", "screenshots/smalltalk-80-turtle-spiral.png"},
+  {"xmsmall.json", "Smalltalk-76", "Windows, menus and a browser that changes the system while it runs, with demos that Steve Jobs saw at PARC in 1979", "screenshots/smalltalk-76-dragon-curve.png"},
 };
 
 TEST_CASE("The cards of these Highlights say in their name, their description and their screenshot what each one shows") {
