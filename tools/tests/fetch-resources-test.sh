@@ -54,7 +54,7 @@ SCRIPT
 installSandboxedScript() {
    mkdir -p "${SANDBOX}/tools"
    cp "${ROOT}/tools/fetch-resources.sh" "${ROOT}/tools/download.sh" "${SANDBOX}/tools/"
-   cp -R "${ROOT}/tools/gateway-pack" "${ROOT}/tools/fred-pack" "${ROOT}/tools/laurel-pack" "${SANDBOX}/tools/"
+   cp -R "${ROOT}"/tools/*-pack "${SANDBOX}/tools/"
    while read -r url name sha256; do
       echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
    done < "${ROOT}/tools/github-disks" > "${SANDBOX}/tools/github-disks"
@@ -81,6 +81,11 @@ installSandboxedScript() {
 echo "$2 of $(cat "$1")" > "$3"
 SCRIPT
    chmod +x "${SANDBOX}/tools/extract-from-dump"
+   cat > "${SANDBOX}/tools/laurel-mail-file" <<'SCRIPT'
+#!/bin/bash
+(echo "mail file of"; cat "$1" "${@:3}") > "$2"
+SCRIPT
+   chmod +x "${SANDBOX}/tools/laurel-mail-file"
    while read -r name sha256 os_disk copydisk drives; do
       echo "${name} $(fake14SectorPack "${os_disk}" "${copydisk}" "${drives}" | shasum -a 256 | cut -d ' ' -f 1) ${os_disk} ${copydisk} ${drives}"
    done < "${ROOT}/tools/chm-14-sector-copydisks" > "${SANDBOX}/tools/chm-14-sector-copydisks"
@@ -158,6 +163,16 @@ fakeInsertedFiles() {
 
 fakePackFile() {
    local source="$1"
+   if [[ "${source}" == laurel-mail/*+* ]]; then
+      fakePackFile "${source%%+*}"
+      fakePackFile "${source#*+}"
+      return
+   fi
+   if [[ "${source}" == laurel-mail/* ]]; then
+      echo "mail file of"
+      cat "${SANDBOX}/${source#laurel-mail/}"
+      return
+   fi
    if [[ "${source}" == *.zip:* ]]; then
       echo "${source#*:} of ${source%%:*}"
       return
@@ -308,7 +323,7 @@ runAssembleBootFilePacks() {
 }
 
 runAssembleProgramPacks() {
-   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; assemble_program_packs' runAssembleProgramPacks "${SANDBOX}/tools/fetch-resources.sh"
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; convert_copydisks; assemble_program_packs' runAssembleProgramPacks "${SANDBOX}/tools/fetch-resources.sh"
 }
 
 runPackFile() {
@@ -796,6 +811,8 @@ assertEquals "$(fakeProgramPack ${FRED_FILES})" "$(cat "${PACK}" 2>&1)" "assembl
 assertContains "$(cat "${SANDBOX}/par-calls" 2>&1)" "-1 ${PACK} -i ${CACHE}/pack-files/Fred.Run Fred.Run. -rw" "assemble_program_packs asks the par for the Diablo 31 to insert a file of a CHM dump with its own name"
 JAM_FILES="$(grep '^jam.dsk ' "${ROOT}/tools/chm-program-packs" | cut -d ' ' -f 4-)"
 assertEquals "$(fakeProgramPack ${JAM_FILES})" "$(cat "${CACHE}/converted-disks/jam.dsk" 2>&1)" "assemble_program_packs inserts in a pack the files of the second PARC archive, named parc-archive, a slash and their name"
+CHOLLA_FILES="$(grep '^cholla.dsk ' "${ROOT}/tools/chm-program-packs" | cut -d ' ' -f 4-)"
+assertEquals "$(fakeProgramPack ${CHOLLA_FILES})" "$(cat "${CACHE}/converted-disks/cholla.dsk" 2>&1)" "assemble_program_packs inserts in a pack the mail files that laurel-mail-file writes, named laurel-mail, a slash and the messages, and a plus sign and the file that ends the last one"
 assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/parc-archive-files" 2>&1 | LC_ALL=C sort)" "$(downloadedUrls)" "assemble_program_packs downloads the files of the second PARC archive"
 
 printf 'Poppy\r[ivy]<poppy>poppy.doc\rAlto\r[maxc]<alto>alto.doc\r\351' > "${DOWNLOADS}/parc-archive/Net.Root+"

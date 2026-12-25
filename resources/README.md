@@ -70,7 +70,9 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      `laurel-programs.dsk` has Laurel 6.1 with two of the programs that it runs, BASIC and Kal, and our `tools/laurel-pack/profile.txt`,
      the `Laurel.Profile` that Laurel asks for before it starts.
      `poppy-net.dsk` has the same documents with their links as they were, and `Chat.run`: `./build-ivy-pack.sh` stores them on Ivy
-     from it;
+     from it. `cholla.dsk` has Cholla, one of its original recipes and a lot of wafers of our own, from `tools/cholla-pack/`:
+     `laurel-mail/file.txt` is turned by `tools/laurel-mail-file` into a mail file of Laurel, which is what Cholla reads, and
+     `+file` after it adds that file, as it is, to its last message;
    - `tools/chm-14-sector-copydisks`: the files of 14-sector packs (D-machines emulating an Alto) copied to Diablo 44 packs;
    - `tools/pack-repairs`: packs with a damaged sector, whose words come from another version of the same file. One per row:
      pack, sha256, sector, CHM file, its first word, how many words, and the static addresses (octal) that moved between the

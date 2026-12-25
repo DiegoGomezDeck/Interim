@@ -55,6 +55,7 @@ readonly CHM_BOOT_FILE_PACKS="$ROOT/tools/chm-boot-file-packs"
 readonly CHM_PROGRAM_PACKS="$ROOT/tools/chm-program-packs"
 readonly PARC_ARCHIVE_FILES="$ROOT/tools/parc-archive-files"
 readonly EXTRACT_FROM_DUMP="$ROOT/tools/extract-from-dump"
+readonly LAUREL_MAIL_FILE="$ROOT/tools/laurel-mail-file"
 readonly CHM_14_SECTOR_COPYDISKS="$ROOT/tools/chm-14-sector-copydisks"
 readonly PACK_REPAIRS="$ROOT/tools/pack-repairs"
 readonly REPAIR_PACK_SECTOR="$ROOT/tools/repair-pack-sector"
@@ -282,6 +283,14 @@ insert_pack_files() {
 
 pack_file() {
   local source="$1" image="$2"
+  if [[ "$source" == laurel-mail/*+* ]]; then
+    laurel_mail_file "${source%%+*}" "$(pack_file "${source#*+}" "$image")"
+    return
+  fi
+  if [[ "$source" == laurel-mail/* ]]; then
+    laurel_mail_file "$source"
+    return
+  fi
   if [[ "$source" == local-links/* ]]; then
     source="$(pack_file "${source#local-links/}" "$image")"
     mkdir -p "$PACK_FILES"
@@ -322,6 +331,15 @@ pack_file() {
     return
   fi
   echo "$RESTRICTED/chm/$source"
+}
+
+laurel_mail_file() {
+  local messages="${1#laurel-mail/}"
+  local mail_file="$PACK_FILES/$(basename "$messages" .txt).mail"
+  shift
+  mkdir -p "$PACK_FILES"
+  "$LAUREL_MAIL_FILE" "$ROOT/$messages" "$mail_file" "$@"
+  echo "$mail_file"
 }
 
 pack_file_name() {
