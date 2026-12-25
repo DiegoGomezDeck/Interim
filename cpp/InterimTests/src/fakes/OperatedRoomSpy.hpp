@@ -13,8 +13,13 @@ private:
   long long                _ran = 0;
   std::string              _shown;
   long long                _shownAfter = 0;
+  bool                     _inSwat     = false;
 
 public:
+  void fallIntoSwat() {
+    _inSwat = true;
+  }
+
   void showAfter(long long cycles, const std::string& text) {
     _shown      = text;
     _shownAfter = cycles;
@@ -43,6 +48,10 @@ public:
 
   bool shows(int, const std::string& text) override {
     return text == _shown && _ran >= _shownAfter;
+  }
+
+  bool isInSwat(int) override {
+    return _inSwat;
   }
 
   long long ran() const {

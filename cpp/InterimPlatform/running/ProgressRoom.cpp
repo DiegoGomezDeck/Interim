@@ -53,3 +53,7 @@ void ProgressRoom::savePicture(int station, const std::string& path) {
 bool ProgressRoom::shows(int station, const std::string& text) {
   return _room->shows(station, text);
 }
+
+bool ProgressRoom::isInSwat(int station) {
+  return _room->isInSwat(station);
+}

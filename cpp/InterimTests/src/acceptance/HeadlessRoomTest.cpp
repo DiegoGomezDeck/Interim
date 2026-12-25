@@ -134,6 +134,15 @@ TEST_CASE("A HeadlessRoom tells whether the screen of an Alto shows a text, in t
   CHECK_FALSE(room.shows(0, "Smalltalk"));
 }
 
+TEST_CASE("A HeadlessRoom tells when an Alto is in Swat, by the title of its screen, white on black: diag.dsk is there once the Executive has run Swat, a file that is no program" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("diag.dsk"))) {
+  std::ostringstream out;
+  HeadlessRoom       room(roomOf(DIAG), InterimResources::folder() + "/restricted", out);
+  OperatorScript("await 0 100000000 Alto Executive/\ntype 0 Swat\\r\nawait 0 40000000 Type\n").performOn(&room);
+  CHECK_FALSE(room.isInSwat(0));
+  OperatorScript("type 0 x\nrun 40000000\n").performOn(&room);
+  CHECK(room.isInSwat(0));
+}
+
 TEST_CASE("A HeadlessRoom cannot tell the text on the screen of an Alto whose pack has no SysFont.Al, as animation.dsk, and says so" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("animation.dsk"))) {
   std::ostringstream out;
   HeadlessRoom       room(roomOf("{\"label\": \"Alone\", \"controlRAM\": \"1K\", \"drive0\": \"contralto2/Disks/animation.dsk\"}"), InterimResources::folder() + "/restricted", out);

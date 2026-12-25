@@ -96,3 +96,7 @@ void HeadlessRoom::savePicture(int station, const std::string& path) {
 bool HeadlessRoom::shows(int station, const std::string& text) {
   return this->station(station).shows(text);
 }
+
+bool HeadlessRoom::isInSwat(int station) {
+  return this->station(station).isInSwat();
+}

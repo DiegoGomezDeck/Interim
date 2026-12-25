@@ -23,7 +23,8 @@ library (files, exceptions).
 - `images/`: `PNGEncoder` writes a 1-bit grayscale PNG with stored deflate blocks, no compression library needed.
   `FrameBufferPNGFile` writes the Alto's screen with it.
 - `screen/`: `ScreenText` finds a text on the Alto's screen by drawing it with an `ALFont`, a font in the .AL format of the
-  Hardware Manual's CONVERT instruction, as a `TextImage`.
+  Hardware Manual's CONVERT instruction, as a `TextImage`. `SwatTitle`
+  tells whether the title of Swat, the debugger, is on it.
 - `printing/`: `PrintedPageRows` stands a Dover sheet (`cpp/Interim/dover/PrintedPage`) up as the paper comes out,
   1-bit rows with 0 for black: the first scan-line is the leftmost column and its first bit the bottom pixel.
   `PrintedPagePNG` writes those rows as a PNG, with the sheet's bits per inch in `pHYs`. `PrintedPagesPDF` writes sheets as
@@ -70,7 +71,7 @@ library (files, exceptions).
   can, those with a host address in the room on its cable and each of the others apart, a `HeadlessLane` each, while an
   `OperatorScript` works at them: each line is a step (Command) performed on the `OperatedRoom`, `run 60000000` cycles,
   `type 0 IFS\r` at the first Alto, `save 0 file`, its Trident pack, `picture 0 file.png`, its screen, `await 0 900000000 Alto Executive/`,
-  which runs the room until that Alto shows the text and fails if it has not in those cycles, or `snapshot file`, the whole room
+  which runs the room until that Alto shows the text and fails if it has not in those cycles or it is in Swat, the debugger, or `snapshot file`, the whole room
   once its cable is silent, all files in the restricted resources. Given such a file after the script, it starts from it, in the room the file carries:
   `room-operator <restricted> <room.json> <script> [<snapshot>]`.
   `HeadlessRoom` is that room running, and `ProgressRoom`, its Decorator, says each 5% of the script's cycles that it has

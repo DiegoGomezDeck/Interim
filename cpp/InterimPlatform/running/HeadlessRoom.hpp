@@ -53,6 +53,8 @@ public:
 
   bool shows(int station, const std::string& text) override;
 
+  bool isInSwat(int station) override;
+
   RoomSnapshot snapshot();
 
 };

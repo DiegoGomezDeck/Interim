@@ -12,6 +12,10 @@ private:
   const long long   _cycles;
   const std::string _text;
 
+  std::string alto() const;
+
+  std::string complaint() const;
+
 public:
   AwaitStep(int station, long long cycles, const std::string& text);
 

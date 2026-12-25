@@ -46,6 +46,8 @@ public:
 
   bool shows(const std::string& text);
 
+  bool isInSwat();
+
   MachineSnapshot snapshot() const;
 
 };

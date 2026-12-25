@@ -22,6 +22,20 @@ TEST_CASE("AwaitStep fails, saying what it waited for, when the text does not sh
   CHECK(room.ran() == SECOND + 5);
 }
 
+TEST_CASE("AwaitStep fails at once when its station falls into Swat, the debugger, as the text will not show") {
+  OperatedRoomSpy room;
+  room.fallIntoSwat();
+  CHECK_THROWS_WITH_AS(AwaitStep(0, 100 * SECOND, "Alto Executive/").performOn(&room), "Alto 0 is in Swat and does not show \"Alto Executive/\"", std::runtime_error);
+  CHECK(room.ran() == 0);
+}
+
+TEST_CASE("AwaitStep may wait for a text of Swat itself") {
+  OperatedRoomSpy room;
+  room.fallIntoSwat();
+  room.showAfter(0, "CallSubSys error");
+  CHECK_NOTHROW(AwaitStep(0, SECOND, "CallSubSys error").performOn(&room));
+}
+
 TEST_CASE("AwaitStep may last all the cycles it is given") {
   CHECK(AwaitStep(0, 700, "Done").cycles() == 700);
 }

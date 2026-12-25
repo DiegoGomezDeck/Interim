@@ -22,11 +22,22 @@ long long AwaitStep::cycles() const {
 void AwaitStep::performOn(OperatedRoom* room) const {
   long long ran = 0;
   while (!room->shows(_station, _text)) {
+    if (room->isInSwat(_station)) {
+      throw std::runtime_error(alto() + " is in Swat and " + complaint());
+    }
     if (ran == _cycles) {
-      throw std::runtime_error("after " + std::to_string(ran) + " cycles Alto " + std::to_string(_station) + " does not show \"" + _text + "\"");
+      throw std::runtime_error("after " + std::to_string(ran) + " cycles " + alto() + " " + complaint());
     }
     const long long turn = std::min(LOOK_CYCLES, _cycles - ran);
     room->runFor(turn);
     ran += turn;
   }
+}
+
+std::string AwaitStep::alto() const {
+  return "Alto " + std::to_string(_station);
+}
+
+std::string AwaitStep::complaint() const {
+  return "does not show \"" + _text + "\"";
 }

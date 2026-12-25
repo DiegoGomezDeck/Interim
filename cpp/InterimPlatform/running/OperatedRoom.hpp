@@ -21,6 +21,8 @@ public:
 
   virtual bool shows(int station, const std::string& text) = 0;
 
+  virtual bool isInSwat(int station) = 0;
+
 };
 
 

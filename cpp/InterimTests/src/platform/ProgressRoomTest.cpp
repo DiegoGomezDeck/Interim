@@ -54,3 +54,12 @@ TEST_CASE("ProgressRoom tells whether a station of its room shows a text") {
   CHECK(progress.shows(0, "IFS"));
   CHECK_FALSE(progress.shows(0, "Trek"));
 }
+
+TEST_CASE("ProgressRoom tells whether a station of its room is in Swat") {
+  OperatedRoomSpy    room;
+  std::ostringstream out;
+  ProgressRoom       progress(&room, 40, out);
+  CHECK_FALSE(progress.isInSwat(0));
+  room.fallIntoSwat();
+  CHECK(progress.isInSwat(0));
+}

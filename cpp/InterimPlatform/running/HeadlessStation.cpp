@@ -3,6 +3,7 @@
 #include "files/PackFileWords.hpp"
 #include "images/FrameBufferPNGFile.hpp"
 #include "screen/ScreenText.hpp"
+#include "screen/SwatTitle.hpp"
 #include "session/SystemName.hpp"
 
 #include <filesystem>
@@ -64,6 +65,10 @@ void HeadlessStation::savePicture(const std::string& path) {
 bool HeadlessStation::shows(const std::string& text) {
   const ALFont font = sysFont();
   return ScreenText(session()->machine()->frameBuffer(), font).shows(text);
+}
+
+bool HeadlessStation::isInSwat() {
+  return SwatTitle::isOn(session()->machine()->frameBuffer());
 }
 
 ALFont HeadlessStation::sysFont() const {
