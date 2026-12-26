@@ -81,7 +81,7 @@ of what it shows, folded, with links to its sources: Wikipedia, those who made i
 - Draw: the runs `draw`, `nonprog`, `gsl`, `bcpl`, `stancsl` and `mesa6` have it. Their help teaches it with a picture to draw step by step: lines, curves, brushes,
   dashes and a copy in a mirror, as in the photos of Draw in BYTE of September 1981.
 - `jam` is JaM, the language that PostScript comes from: you type a line and it draws. `griffin` makes illustrations of lines, curves and filled areas, and
-  has eight of PARC to open. `./fetch-resources.sh` builds the pack of each from its files in the second archive of the Computer History Museum.
+  has ten of PARC to open. `./fetch-resources.sh` builds the pack of each from its files in the second archive of the Computer History Museum.
 - `viewdata` draws a table of numbers as a surface in three dimensions, that you turn and zoom in on with the mouse: ViewData, of 1977, with a table of ours.
   `./fetch-resources.sh` builds its pack from the program in the archive of the Computer History Museum.
 - Photographs: in the room `network-photos` an Alto shows with ShowAIS, of 1980, photographs of PARC's archive that Ivy, a file server, keeps: the building of PARC, a mandrill,

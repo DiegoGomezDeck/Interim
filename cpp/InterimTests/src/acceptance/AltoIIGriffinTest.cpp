@@ -30,16 +30,19 @@ static const long long   MENU_CYCLES     = 60000000;
 static const long long   STAR_CYCLES     = 300000000;
 static const long long   REDRAW_CYCLES   = 400000000;
 static const long long   CAT_CYCLES      = 900000000;
+static const long long   PENGUIN_CYCLES  = 1500000000;
 static const ScreenPoint EDIT            = { 110, 32 };
 static const ScreenPoint CLOSE           = { 153, 501 };
 static const ScreenPoint OBJECTS         = { 150, 32 };
 static const ScreenPoint DELETE          = { 114, 601 };
 static const ScreenPoint FILES           = { 227, 32 };
 static const ScreenPoint CAT             = { 134, 204 };
+static const ScreenPoint ROCKHOPPER      = { 134, 268 };
 static const ScreenPoint RESTORE         = { 134, 92 };
 static const ScreenArea  TIP_OF_THE_STAR = { 325, 210, 20, 30 };
 static const ScreenArea  STAR_MIDDLE     = { 320, 265, 30, 30 };
 static const ScreenArea  BODY_OF_THE_CAT = { 250, 350, 100, 100 };
+static const ScreenArea  PENGUIN_BACK    = { 340, 250, 30, 30 };
 
 static std::string snapshotPath() {
   return InterimResources::folder() + "/restricted/snapshots/griffin.snapshot";
@@ -110,6 +113,18 @@ TEST_CASE("Griffin, in the run griffin.json, restores the picture of the cat, ch
   roomRun.runFor(CAT_CYCLES);
   roomRun.station(0).writeScreen("griffin-cat.png");
   CHECK(isAll('#', roomRun.station(0).ink(BODY_OF_THE_CAT)));
+}
+
+TEST_CASE("Griffin, in the run griffin.json, restores the rockhopper penguin that was drawn with it at PARC, as its help says" * doctest::skip(WITHOUT_PACK || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+  const Room    room = griffin();
+  CabledRoomRun roomRun(room);
+  start(&roomRun, room);
+  choose(&roomRun, FILES);
+  choose(&roomRun, ROCKHOPPER);
+  choose(&roomRun, RESTORE);
+  roomRun.runFor(PENGUIN_CYCLES);
+  roomRun.station(0).writeScreen("griffin-rockhopper.png");
+  CHECK(isAll('#', roomRun.station(0).ink(PENGUIN_BACK)));
 }
 
 TEST_CASE("The run griffin opened from its snapshot has the three Altos of AltoCover drawn, and Griffin draws a star on top of them and deletes it, as the help of the snapshot says; written to build/InterimTests/griffin-snapshot.png" * doctest::skip(!AltoIIPROMs::present() || !std::filesystem::exists(snapshotPath()) || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
