@@ -29,3 +29,8 @@ TEST_CASE("RunRoom is the room of one Alto of a run, as the run is now, with the
 TEST_CASE("RunRoom of a run whose file names no snapshots has none") {
   CHECK(roomOf(R"json({"name": "Diagnostics", "drive0": null})json").snapshots().empty());
 }
+
+TEST_CASE("RunRoom has the entry of the Encyclopedia that the file of its run names, if any") {
+  CHECK(roomOf(R"json({"name": "Pygmalion", "entry": "pygmalion", "drive0": null})json").entry() == "pygmalion");
+  CHECK(roomOf(R"json({"name": "Diagnostics", "drive0": null})json").entry().empty());
+}

@@ -17,6 +17,10 @@ RightPanelLayout RightPanelLayout::withOverviewButton(const PageRect& area) {
   return RightPanelLayout(area, 2);
 }
 
+RightPanelLayout RightPanelLayout::withStoryButton() const {
+  return RightPanelLayout(_area, _buttons + 1);
+}
+
 PageRect RightPanelLayout::buttonFrame(int button) const {
   return PageRect(_area.minX() + SPACING, _area.minY() + SPACING + button * (BUTTON_HEIGHT + SPACING), _area.width() - 2 * SPACING, BUTTON_HEIGHT);
 }
@@ -50,6 +54,10 @@ PageRect RightPanelLayout::saveButtonFrame() const {
 
 PageRect RightPanelLayout::overviewButtonFrame() const {
   return buttonFrame(1);
+}
+
+PageRect RightPanelLayout::storyButtonFrame() const {
+  return buttonFrame(_buttons - 1);
 }
 
 PageRect RightPanelLayout::titleBarsFrame() const {

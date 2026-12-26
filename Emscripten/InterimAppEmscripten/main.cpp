@@ -85,6 +85,7 @@ static val roomPlan(const std::string& file, const std::string& text) {
     plan.set("name", room.name());
     plan.set("description", room.description());
     plan.set("help", room.help());
+    plan.set("entry", room.entry());
     plan.set("runs", runs);
     plan.set("labels", labels);
     plan.set("snapshots", snapshotsOf(room));

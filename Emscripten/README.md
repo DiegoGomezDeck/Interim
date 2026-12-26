@@ -279,7 +279,7 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
   `"partial"` when only a part of it was. The card in the lobby and in the iOS app is labelled Backport or Partial backport. It is no topic
   and has no filter. Any other value is a problem: `the run runs/x.json says backport true: it is "full" or "partial"`.
 - `entry`: optional, also in a room, the name of the entry of the Encyclopedia that tells the story of the program, `"pygmalion"` for
-  `resources/help/encyclopedia/pygmalion.html`. The card in the lobby and in the iOS app leads to it with Its story.
+  `resources/help/encyclopedia/pygmalion.html`. The card in the lobby and in the iOS app leads to it with Its story, and so does the page of the demo.
 - `commands`: optional, a list of alternatives the user may type, each `{"label": "Start Smalltalk-76", "text":
   "resume xmsmall.boot"}`, both strings and not empty; none when absent. `room.html` shows them in one row
   of the card of the Alto: a list with the chosen one, its label over its text, and a ▶ button. The button, enabled once the Altos run, types the text and
@@ -399,7 +399,7 @@ else is fetched; a missing PROM or pack is named with its folder.
 
 `index.html`, the lobby, the root of the site (`http://127.0.0.1:8000/`), shows rooms and runs as cards
 in a grid (one column on a phone). It starts on the Highlights, the rooms and runs that say `"featured": true`; the buttons above the cards
-(`#filters`) show All, or those with one icon, and there is a button only for the icons that some card has. `#search` finds the words of a text in the names, the
+(`#filters`) show All, or those with one icon, and there is a button only for the icons that some card has; Encyclopedia, the cards with an `entry`, has its button there and no icon on the card, which says Its story. `#search` finds the words of a text in the names, the
 descriptions and the commands; a card found by a command says which. From the Highlights a search looks in All, until its text is empty; Highlights empties it. A run whose `featured` is not true or
 false is left out and its problem shown under the grid (`#runsStatus`), one line a run. A run on the UDP cable
 (`"ethernet": "udp"`, which `room.html` refuses) is left out with nothing said (`LauncherRuns`):
@@ -613,6 +613,8 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   moves the focus there; a click on the focused screen locks the pointer on it, and Esc releases it. A click that
   focuses only focuses: its press, its release and its click reach no Alto and lock no pointer, even when the focused
   screen grows under the mouse.
+- Its story in the masthead (`#roomStory`, only its book on a phone), in a room or a run with an `entry`, opens it in another tab, so the Altos keep running. A snapshot made before
+  its demo had an entry keeps the button.
 - The Overview button in the masthead (`#roomOverview`, disabled in the overview and hidden in a room of one Alto) goes back to the overview.
 - A pinch, with two fingers on a touch screen or on a trackpad, goes one stop, and does not zoom the page: from the overview,
   spreading over an Alto shows it at whole device pixels, then filling the free space, then alone; pinching together goes back. A

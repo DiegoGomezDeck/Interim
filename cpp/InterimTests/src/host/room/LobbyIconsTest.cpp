@@ -54,9 +54,14 @@ TEST_CASE("LobbyIcons gives Ready to use, first, to a room with a snapshot to st
   CHECK(titlesOf(named) == std::vector<std::string>{"Games"});
 }
 
+TEST_CASE("LobbyIcons gives no icon to an entry of the Encyclopedia, whose link the card has already") {
+  CHECK(titlesOf("{\"entry\": \"pygmalion\", \"topics\": [\"smalltalk\"], \"drive0\": null}") == std::vector<std::string>{"Smalltalk"});
+}
+
 TEST_CASE("LobbyIcon has a name of its own, by which each host knows its drawing") {
   CHECK(LobbyIcon::sound().name() == "sound");
   CHECK(LobbyIcon::printer().name() == "printer");
   CHECK(LobbyIcon::of(RunTopic("games", "Games")).name() == "games");
   CHECK(LobbyIcon::ready().name() == "ready");
+  CHECK(LobbyIcon::encyclopedia().name() == "encyclopedia");
 }

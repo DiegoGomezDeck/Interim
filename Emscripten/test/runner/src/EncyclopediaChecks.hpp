@@ -18,7 +18,9 @@ private:
   static const std::string SHOWN;
   static const std::string PICTURES_ARE_LOADED;
   static const std::string STORIES_ON_THE_CARDS;
+  static const std::string FILTERED;
   static const std::string STORY_IN_THE_HELP;
+  static const std::string STORY_IN_THE_HEADER;
   static const std::string LIST;
   static const std::string PYGMALION;
 
@@ -39,6 +41,8 @@ private:
   void testTheCardOfADemoWithAnEntryLeadsToItsStory(Report& report) const;
 
   void testTheHelpOfADemoWithAnEntryLeadsToItsStory(Report& report) const;
+
+  void testTheHeaderOfADemoLeadsToItsStoryOnlyWhenItHasOne(Report& report) const;
 
 public:
   explicit EncyclopediaChecks(const BrowserTests& tests);

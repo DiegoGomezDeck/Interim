@@ -4,5 +4,6 @@
 
 
 Room RunRoom::of(const RunFolder* folder, const Run& run) {
-  return Room(run).withSnapshots(RoomJSON::read(run.file(), folder->text(run.file())).snapshots());
+  const Room written = RoomJSON::read(run.file(), folder->text(run.file()));
+  return Room(run).withEntry(written.entry()).withSnapshots(written.snapshots());
 }

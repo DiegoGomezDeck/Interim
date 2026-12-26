@@ -56,6 +56,13 @@ TEST_CASE("LobbySelection offers Ready to use when a card has a snapshot to star
   CHECK(titlesOf(selection.filters()) == std::vector<std::string>{"All", "Ready to use", "Games", "Sound"});
 }
 
+TEST_CASE("LobbySelection offers Encyclopedia before the topics when a card has an entry in it, and shows with it only the cards that have one") {
+  LobbySelection selection({ entryOf(GAMES), entryOf("{\"entry\": \"pygmalion\", \"topics\": [\"smalltalk\"], \"drive0\": null}"), entryOf("{\"entry\": \"laurel\", \"machines\": [{\"label\": \"One\", \"drive0\": null}]}") });
+  CHECK(titlesOf(selection.filters()) == std::vector<std::string>{"All", "Encyclopedia", "Smalltalk", "Games", "Sound"});
+  selection.choose("encyclopedia");
+  CHECK(shownBy(selection) == std::vector<int>{1, 2});
+}
+
 TEST_CASE("LobbySelection shows the cards with the icon chosen, or all of them") {
   LobbySelection selection = lobby();
   selection.choose("games");

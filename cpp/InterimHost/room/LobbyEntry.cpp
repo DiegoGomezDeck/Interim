@@ -15,6 +15,9 @@ LobbyEntry::LobbyEntry(const Room& room, const std::vector<NamedSnapshot>& ready
     _filters.push_back(LobbyIcon::highlights());
   }
   _filters.push_back(LobbyIcon::all());
+  if (!room.entry().empty()) {
+    _filters.push_back(LobbyIcon::encyclopedia());
+  }
   const std::vector<LobbyIcon> icons = LobbyIcons::of(room, ready);
   _filters.insert(_filters.end(), icons.begin(), icons.end());
   for (int machine = 0; machine < room.size(); machine++) {

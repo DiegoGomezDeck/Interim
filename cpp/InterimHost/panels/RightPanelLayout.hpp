@@ -28,6 +28,8 @@ public:
 
   static RightPanelLayout withOverviewButton(const PageRect& area);
 
+  RightPanelLayout withStoryButton() const;
+
   PageRect closeButtonFrame() const;
 
   PageRect lobbyButtonFrame() const;
@@ -35,6 +37,8 @@ public:
   PageRect saveButtonFrame() const;
 
   PageRect overviewButtonFrame() const;
+
+  PageRect storyButtonFrame() const;
 
   PageRect titleBarsFrame() const;
 

@@ -18,7 +18,8 @@
       html { --room-color: #808080; background: var(--room-color); --thumbnail-border: #808080; }
       body { display: flex; flex-direction: column; }
       #roomName { min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-      #roomOverview[hidden] { display: none; }
+      #roomOverview[hidden], #roomStory[hidden] { display: none; }
+      #roomStory svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
       #roomStatus { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
       #roomBar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 6px 24px; background: var(--surface); }
       #roomPage { position: relative; display: flex; flex: 1; min-height: 0; }
@@ -169,7 +170,7 @@
         #saveQuestion label, #saveQuestion button, #roomPanel label { min-height: 44px; }
       }
       @media (max-width: 700px) {
-        .masthead .brand { display: none; }
+        .masthead .brand, #roomStory span { display: none; }
       }
       @media (max-height: 500px) {
         #roomDesk { flex-direction: row; }
@@ -185,6 +186,7 @@
       <a id="roomLobby" class="button" href="./">Lobby</a>
       <div id="roomName">none</div>
       <span class="spacer"></span>
+      <a id="roomStory" class="button" target="_blank" title="Its story, in the Encyclopedia" aria-label="Its story" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2v14"/></svg><span>Its story</span></a>
       <button type="button" id="roomPanelToggle" aria-controls="roomPanel" aria-expanded="false">Help</button>
       <button type="button" id="roomOverview" title="Show every Alto of the room" disabled>Overview</button>
     </header>
@@ -310,6 +312,7 @@
     <script src="module-files.js"></script>
     <script>
       var PROM_FOLDER   = "/proms";
+      var ENTRY_PAGE    = "encyclopedia.html?entry=";
       var RESTRICTED    = "restricted/";
       var ROM_FOLDER    = RESTRICTED + "contralto2/ROM/";
       var COMPRESSED    = ".gz";
@@ -995,6 +998,14 @@
         help.show(url, plan.labels, isOneAlto ? machineRuns[0].help : plan.help);
       }
 
+      function offerTheStoryOf(plan) {
+        if (plan.entry) {
+          var story    = document.getElementById("roomStory");
+          story.href   = ENTRY_PAGE + plan.entry;
+          story.hidden = false;
+        }
+      }
+
       function showTheHelpOf(snapshot, notes) {
         Module.showMarkedText(document.getElementById("roomSnapshotLabel"), snapshot.label);
         Module.showMarkedText(document.getElementById("roomSnapshotHelp"), snapshot.help);
@@ -1133,6 +1144,7 @@
         document.getElementById("roomName").textContent = plan.name;
         showBackgroundOf(plan);
         showTheRoom(url, plan);
+        offerTheStoryOf(plan);
         return plan;
       }
 

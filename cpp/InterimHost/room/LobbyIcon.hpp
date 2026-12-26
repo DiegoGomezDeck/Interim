@@ -20,6 +20,8 @@ public:
 
   static LobbyIcon ready();
 
+  static LobbyIcon encyclopedia();
+
   static LobbyIcon of(const RunTopic& topic);
 
   static LobbyIcon sound();

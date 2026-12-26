@@ -19,6 +19,10 @@ LobbyIcon LobbyIcon::ready() {
   return LobbyIcon("ready", "Ready to use");
 }
 
+LobbyIcon LobbyIcon::encyclopedia() {
+  return LobbyIcon("encyclopedia", "Encyclopedia");
+}
+
 LobbyIcon LobbyIcon::of(const RunTopic& topic) {
   return LobbyIcon(topic.name(), topic.title());
 }

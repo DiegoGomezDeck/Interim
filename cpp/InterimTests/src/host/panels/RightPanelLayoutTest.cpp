@@ -36,6 +36,18 @@ TEST_CASE("RightPanelLayout places all in an area anywhere on the page") {
   CHECK(layout.infoFrame() == PageRect(28, 194, 160, 828));
 }
 
+TEST_CASE("RightPanelLayout with the button of the story of the demo puts it over the switch of the title bars, under the Overview button if there is one") {
+  const RightPanelLayout ofARun = RightPanelLayout(AREA).withStoryButton();
+  CHECK(ofARun.lobbyButtonFrame() == PageRect(60, 8, 50, 44));
+  CHECK(ofARun.storyButtonFrame() == PageRect(8, 60, 160, 44));
+  CHECK(ofARun.titleBarsFrame() == PageRect(8, 112, 160, 44));
+  const RightPanelLayout ofARoom = RightPanelLayout::withOverviewButton(AREA).withStoryButton();
+  CHECK(ofARoom.overviewButtonFrame() == PageRect(8, 60, 160, 44));
+  CHECK(ofARoom.storyButtonFrame() == PageRect(8, 112, 160, 44));
+  CHECK(ofARoom.titleBarsFrame() == PageRect(8, 164, 160, 44));
+  CHECK(ofARoom.infoFrame() == PageRect(8, 268, 160, 724));
+}
+
 TEST_CASE("RightPanelLayout of a room's Alto puts the Overview button under the Lobby button, the switch of the title bars and the choices of the background and the border under it, and the info of the run under all") {
   const RightPanelLayout layout = RightPanelLayout::withOverviewButton(AREA);
   CHECK(layout.lobbyButtonFrame() == PageRect(60, 8, 50, 44));

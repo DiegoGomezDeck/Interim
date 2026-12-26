@@ -14,7 +14,7 @@ LobbySelection::LobbySelection(const std::vector<LobbyEntry>& entries) :
 }
 
 std::vector<LobbyIcon> LobbySelection::everyFilter() {
-  std::vector<LobbyIcon> every = { LobbyIcon::highlights(), LobbyIcon::all(), LobbyIcon::ready() };
+  std::vector<LobbyIcon> every = { LobbyIcon::highlights(), LobbyIcon::all(), LobbyIcon::ready(), LobbyIcon::encyclopedia() };
   for (const RunTopic& topic : RunTopic::all()) {
     every.push_back(LobbyIcon::of(topic));
   }
