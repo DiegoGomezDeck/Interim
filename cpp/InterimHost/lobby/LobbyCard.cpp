@@ -38,6 +38,10 @@ const std::vector<LobbyIcon>& LobbyCard::icons() const {
   return _icons;
 }
 
+const std::string& LobbyCard::backportLabel() const {
+  return _room.backportLabel();
+}
+
 const Background& LobbyCard::background() const {
   return _room.background();
 }

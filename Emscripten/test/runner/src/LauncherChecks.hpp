@@ -72,6 +72,7 @@ private:
   static const std::string              PNG;
   static const std::string              CARD_COLORS;
   static const std::string              CARD_ICONS;
+  static const std::string              CARD_BACKPORT_LABELS;
   static const JSON                     DESKTOP_CORNER;
   static const int                      SMALL_THUMBNAIL_PIXELS = 96;
 
@@ -102,6 +103,8 @@ private:
   void testLauncherShowsTheBackgroundColorOfARoomOnItsCard(Report& report) const;
 
   void testLauncherShowsWhatADemoHasAsIconsOnItsCard(Report& report) const;
+
+  void testLauncherLabelsTheBackports(Report& report) const;
 
   void testLauncherShowsEveryRunWhenNoneIsFeatured(Report& report) const;
 

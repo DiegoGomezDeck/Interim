@@ -18,8 +18,6 @@ private:
   std::vector<Room>        _rooms;
   std::vector<std::string> _problems;
 
-  static Room roomOf(const Run& run, const std::string& text);
-
   static bool isRunFile(const std::string& fileName);
 
   void addAll(const RunFolder* folder, const std::vector<std::string>& fileNames);

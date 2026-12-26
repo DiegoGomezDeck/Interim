@@ -222,6 +222,8 @@ const std::string LauncherChecks::CARD_ICONS = R"js(cards => Array.from(document
   }),
   beforeTheDetails: card.querySelector('.icons') === null || card.querySelector('.icons').nextElementSibling === card.querySelector('.details')
 })))js";
+const std::string LauncherChecks::CARD_BACKPORT_LABELS = R"js(() => Array.from(document.querySelectorAll('#rooms > li, #runs > li')).map(card =>
+  Array.from(card.querySelectorAll('.traits > .backport:first-child')).map(label => label.textContent)))js";
 
 LauncherChecks::LauncherChecks(const BrowserTests& tests) :
   _tests(tests),
@@ -243,6 +245,7 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherShowsTheBackgroundColorOfARunOnItsCard(report); });
   checks.add([this](Report& report) { testLauncherShowsTheBackgroundColorOfARoomOnItsCard(report); });
   checks.add([this](Report& report) { testLauncherShowsWhatADemoHasAsIconsOnItsCard(report); });
+  checks.add([this](Report& report) { testLauncherLabelsTheBackports(report); });
   checks.add([this](Report& report) { testLauncherShowsEveryRunWhenNoneIsFeatured(report); });
   checks.add([this](Report& report) { testLauncherSaysWhatIsWrongWithAFeatured(report); });
   checks.add([this](Report& report) { testLauncherLeavesOutTheRunsOnTheUDPCable(report); });
@@ -559,6 +562,22 @@ void LauncherChecks::testLauncherShowsWhatADemoHasAsIconsOnItsCard(Report& repor
   const JSON rooms = page->evaluate(CARD_ICONS, "#rooms > li");
   report.check("app: the launcher draws on the card of a room its topics, in their order however its file lists them, the icons of all its Altos, and Ready to use only when snapshots.json lists one of its snapshots as saved",
                rooms.stringify() == "[" + card(icon("Ready to use") + "," + icon("Office") + "," + icon("Network") + "," + icon("Tests") + "," + icon("System") + "," + icon("Sound") + "," + icon("Printer")) + "," + card("") + "]", rooms.stringify());
+  checkNoPageErrors(report, page->errors());
+}
+
+void LauncherChecks::testLauncherLabelsTheBackports(Report& report) const {
+  const auto page = openLauncher(App::withoutPROMs({
+    { "**/runs/index.json", servedJSON(R"json(["full.json","native.json","partial.json"])json") },
+    { "**/runs/full.json", App::servedRun(JSON::parse(R"json({"name":"Full","backport":"full","drive0":null})json")) },
+    { "**/runs/native.json", App::servedRun(JSON::parse(R"json({"name":"Native","drive0":null})json")) },
+    { "**/runs/partial.json", App::servedRun(JSON::parse(R"json({"name":"Partial","backport":"partial","drive0":null})json")) },
+    { "**/rooms/index.json", servedJSON(R"json(["room.json"])json") },
+    { "**/rooms/room.json", servedJSON(R"json({"name":"Room","backport":"partial","machines":[{"label":"One","drive0":null}]})json") }
+  }));
+  page->waitedForFunction("() => document.querySelectorAll('#rooms > li').length >= 1 && document.querySelectorAll('#runs > li').length >= 3", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON labels = page->evaluate(CARD_BACKPORT_LABELS);
+  report.check("app: the launcher labels first, before the icons and the details, the card of a room or of a run that says a backport, Backport or Partial backport, and no other card",
+               labels.stringify() == R"json([["Partial backport"],["Backport"],[],["Partial backport"]])json", labels.stringify());
   checkNoPageErrors(report, page->errors());
 }
 

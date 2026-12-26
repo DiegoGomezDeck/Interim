@@ -5,6 +5,7 @@
 #include "FlatJSONObject.hpp"
 #include "Room.hpp"
 #include "RoomMachine.hpp"
+#include "Run.hpp"
 
 #include <string>
 #include <vector>
@@ -38,6 +39,8 @@ private:
   static bool shareAHostAddress(const RoomMachine& one, const RoomMachine& other);
 
 public:
+  static Room ofRun(const Run& run, const FlatJSONObject& json);
+
   static Room read(const std::string& file, const std::string& json);
 
   static std::string nameOfMachine(const std::string& file, const Room& room, int index);

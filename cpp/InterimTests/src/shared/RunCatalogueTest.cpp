@@ -32,6 +32,16 @@ TEST_CASE("RunCatalogue has each run as a room of one Alto, with the snapshots i
   CHECK(catalogue.room(1).snapshots()[0].file() == "snapshots/drawn.snapshot");
 }
 
+TEST_CASE("RunCatalogue has each run as a room with the backport label its file says, and leaves out a run whose backport is wrong") {
+  RunFolderFake folder;
+  folder.add("tex.json", "{\"backport\": \"partial\", \"drive0\": null}");
+  folder.add("wrong.json", "{\"backport\": \"half\", \"drive0\": null}");
+  const RunCatalogue catalogue(&folder);
+  REQUIRE(catalogue.size() == 1);
+  CHECK(catalogue.room(0).backportLabel() == "Partial backport");
+  CHECK(catalogue.problems() == std::vector<std::string>{"the run wrong.json says backport \"half\": it is \"full\" or \"partial\""});
+}
+
 TEST_CASE("RunCatalogue leaves out a run whose snapshots are wrong and says so") {
   RunFolderFake folder;
   folder.add("ready.json", "{\"drive0\": null, \"snapshots\": [{\"label\": \"Drawn\"}]}");

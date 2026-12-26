@@ -16,9 +16,12 @@ static NSString* textOf(const std::string& text) {
 
 @implementation LobbyTraitsView
 
-- (void)showIcons:(const std::vector<LobbyIcon>&)icons details:(const std::vector<std::string>&)details {
+- (void)showBackportLabel:(const std::string&)backportLabel icons:(const std::vector<LobbyIcon>&)icons details:(const std::vector<std::string>&)details {
   for (UIView* shown in self.subviews) {
     [shown removeFromSuperview];
+  }
+  if (!backportLabel.empty()) {
+    [self addBackportPillSaying:textOf(backportLabel)];
   }
   for (const LobbyIcon& icon : icons) {
     [self addTrait:[self viewOf:icon] saying:textOf(icon.title())];
@@ -36,6 +39,13 @@ static NSString* textOf(const std::string& text) {
   [self addSubview:trait];
 }
 
+- (void)addBackportPillSaying:(NSString*)text {
+  UILabel* pill = [self pillOf:text];
+  [self addTrait:pill saying:text];
+  pill.textColor       = LobbyPalette.background;
+  pill.backgroundColor = LobbyPalette.accent;
+}
+
 - (UIView*)viewOf:(const LobbyIcon&)icon {
   UIImageView* view = [[UIImageView alloc] initWithImage:[LobbyIconImages imageOf:icon]];
   view.contentMode  = UIViewContentModeCenter;
@@ -44,7 +54,7 @@ static NSString* textOf(const std::string& text) {
   return view;
 }
 
-- (UIView*)pillOf:(NSString*)text {
+- (UILabel*)pillOf:(NSString*)text {
   UILabel* pill      = [[UILabel alloc] init];
   pill.text          = text;
   pill.font          = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption1];

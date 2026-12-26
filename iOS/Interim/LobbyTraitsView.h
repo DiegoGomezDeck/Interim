@@ -7,7 +7,7 @@
 
 @interface LobbyTraitsView : UIView
 
-- (void)showIcons:(const std::vector<LobbyIcon>&)icons details:(const std::vector<std::string>&)details;
+- (void)showBackportLabel:(const std::string&)backportLabel icons:(const std::vector<LobbyIcon>&)icons details:(const std::vector<std::string>&)details;
 
 - (CGFloat)heightForWidth:(CGFloat)width;
 

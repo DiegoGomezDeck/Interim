@@ -7,13 +7,15 @@
 const std::string Room::NONE = "";
 
 Room::Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, bool featured,
-           const std::vector<std::string>& topics, const std::vector<RoomMachine>& machines, const std::vector<NamedSnapshot>& snapshots) :
+           const std::vector<std::string>& topics, const std::string& backportLabel, const std::vector<RoomMachine>& machines,
+           const std::vector<NamedSnapshot>& snapshots) :
   _name(name),
   _description(description),
   _help(help),
   _screenshot(screenshotOf(screenshot, machines)),
   _featured(featured),
   _topics(topics),
+  _backportLabel(backportLabel),
   _machines(machines),
   _lanes(lanesOf(machines)),
   _snapshots(snapshots)
@@ -27,6 +29,7 @@ Room::Room(const Run& run) :
   _screenshot(run.screenshot()),
   _featured(run.featured()),
   _topics(run.topics()),
+  _backportLabel(NONE),
   _machines(oneMachineOn(run)),
   _lanes(lanesOf(_machines)),
   _snapshots()
@@ -104,6 +107,14 @@ bool Room::isAbout(const std::string& topic) const {
   return includes(_topics, topic);
 }
 
+const std::string& Room::backportLabel() const {
+  return _backportLabel;
+}
+
+Room Room::withBackportLabel(const std::string& backportLabel) const {
+  return Room(_name, _description, _help, _screenshot, _featured, _topics, backportLabel, _machines, _snapshots);
+}
+
 int Room::size() const {
   return SharedConversions::toInt(_machines.size());
 }
@@ -121,7 +132,7 @@ const std::vector<NamedSnapshot>& Room::snapshots() const {
 }
 
 Room Room::withSnapshots(const std::vector<NamedSnapshot>& snapshots) const {
-  return Room(_name, _description, _help, _screenshot, _featured, _topics, _machines, snapshots);
+  return Room(_name, _description, _help, _screenshot, _featured, _topics, _backportLabel, _machines, snapshots);
 }
 
 std::vector<std::string> Room::missingPacksIn(const std::string& restricted, const ResourceFiles* files) const {

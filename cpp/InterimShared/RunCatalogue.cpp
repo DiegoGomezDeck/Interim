@@ -1,7 +1,7 @@
 #include "RunCatalogue.hpp"
 
 #include "FlatJSONObject.hpp"
-#include "NamedSnapshotsJSON.hpp"
+#include "RoomJSON.hpp"
 #include "RunJSON.hpp"
 #include "SharedConversions.hpp"
 
@@ -59,16 +59,12 @@ void RunCatalogue::add(const RunFolder* folder, const std::string& fileName) {
   try {
     const std::string text = folder->text(fileName);
     const Run         run  = RunJSON::read(fileName, text);
-    _rooms.push_back(roomOf(run, text));
+    _rooms.push_back(RoomJSON::ofRun(run, FlatJSONObject(text)));
     _runs.push_back(run);
   }
   catch (const std::exception& unreadable) {
     _problems.push_back(unreadable.what());
   }
-}
-
-Room RunCatalogue::roomOf(const Run& run, const std::string& text) {
-  return Room(run).withSnapshots(NamedSnapshotsJSON::read(RunJSON::nameOf(run.file()), FlatJSONObject(text)));
 }
 
 int RunCatalogue::size() const {

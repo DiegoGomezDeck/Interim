@@ -24,6 +24,7 @@ private:
   const std::string                _screenshot;
   const bool                       _featured;
   const std::vector<std::string>   _topics;
+  const std::string                _backportLabel;
   const std::vector<RoomMachine>   _machines;
   const std::vector<RoomLane>      _lanes;
   const std::vector<NamedSnapshot> _snapshots;
@@ -38,7 +39,8 @@ private:
 
 public:
   Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, bool featured,
-       const std::vector<std::string>& topics, const std::vector<RoomMachine>& machines, const std::vector<NamedSnapshot>& snapshots);
+       const std::vector<std::string>& topics, const std::string& backportLabel, const std::vector<RoomMachine>& machines,
+       const std::vector<NamedSnapshot>& snapshots);
 
   explicit Room(const Run& run);
 
@@ -61,6 +63,10 @@ public:
   const std::vector<std::string>& topics() const;
 
   bool isAbout(const std::string& topic) const;
+
+  const std::string& backportLabel() const;
+
+  Room withBackportLabel(const std::string& backportLabel) const;
 
   int size() const;
 

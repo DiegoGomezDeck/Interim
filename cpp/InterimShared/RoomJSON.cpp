@@ -1,6 +1,7 @@
 #include "RoomJSON.hpp"
 
 #include "BackgroundJSON.hpp"
+#include "BackportJSON.hpp"
 #include "FlagJSON.hpp"
 #include "HostAddress.hpp"
 #include "JSONFileName.hpp"
@@ -19,10 +20,15 @@ const std::string RoomJSON::HOST_ADDRESS     = "hostAddress";
 const std::string RoomJSON::DRIVE_0          = "drive0";
 const std::string RoomJSON::LIST_OF_MACHINES = "it is a list of machines, each a label and a run";
 
+Room RoomJSON::ofRun(const Run& run, const FlatJSONObject& json) {
+  const std::string owner = RunJSON::nameOf(run.file());
+  return Room(run).withBackportLabel(BackportJSON::readLabel(owner, json)).withSnapshots(NamedSnapshotsJSON::read(owner, json));
+}
+
 Room RoomJSON::read(const std::string& file, const std::string& json) {
   const FlatJSONObject room = objectOf(file, json);
   if (isARun(room)) {
-    return Room(RunJSON::read(file, json)).withSnapshots(NamedSnapshotsJSON::read(RunJSON::nameOf(file), room));
+    return ofRun(RunJSON::read(file, json), room);
   }
   const std::vector<RoomMachine> placed = machines(file, room);
   refuseSharedHostAddresses(file, placed);
@@ -32,6 +38,7 @@ Room RoomJSON::read(const std::string& file, const std::string& json) {
               room.textOr("screenshot", NONE),
               FlagJSON::read("the room " + file, room, "featured"),
               TopicsJSON::read("the room " + file, room),
+              BackportJSON::readLabel("the room " + file, room),
               placed,
               NamedSnapshotsJSON::read("the room " + file, room));
 }

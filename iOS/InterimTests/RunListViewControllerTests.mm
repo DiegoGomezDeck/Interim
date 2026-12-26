@@ -32,6 +32,7 @@ static const char* const DRAWN                  = "{\"name\": \"Drawn\", \"snaps
 static const char* const READY                  = "{\"name\": \"Ready\", \"topics\": [\"smalltalk\"], \"snapshots\": [{\"label\": \"Ready\", \"file\": \"snapshots/ready.snapshot\"}], \"machines\": [{\"label\": \"One\", \"printer\": \"dover\", \"drive0\": null}]}";
 static const char* const NOWHERE                = "{\"name\": \"Nowhere\", \"machines\": [{\"label\": \"Nope\"}]}";
 static const char* const MAZE                   = "{\"name\": \"Maze\", \"screenshot\": \"screenshots/maze.png\", \"machines\": [{\"label\": \"101\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
+static const char* const PARTIAL_BACKPORT       = "{\"name\": \"TeX\", \"topics\": [\"office\"], \"backport\": \"partial\", \"drive0\": \"disks/games.dsk\"}";
 static const char* const FEATURED_ROOM          = "{\"name\": \"Trek\", \"featured\": true, \"topics\": [\"games\"], \"machines\": [{\"label\": \"101\", \"drive0\": null}]}";
 static const char* const WITH_PINBALL           = "{\"name\": \"Disk\", \"topics\": [\"games\"], \"commands\": [{\"label\": \"Pinball\", \"text\": \"pinball\"}], \"drive0\": null}";
 static const NSInteger   ROOMS                  = 1;
@@ -441,6 +442,14 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
     }
   }
   return icons;
+}
+
+- (void)testLabelsABackportFirstAndInTheAccentColor {
+  _folder.add("a-tex.json", PARTIAL_BACKPORT);
+  [self listTheFolder];
+  LobbyTraitsView* traits = [self cardAt:0].traitsView;
+  XCTAssertEqualObjects(traits.texts, (@[ @"Partial backport", @"Office", @"Alto II XM", @"1K control RAM", @"drive 0: games.dsk" ]));
+  XCTAssertEqualObjects(traits.subviews.firstObject.backgroundColor, LobbyPalette.accent);
 }
 
 - (void)testDrawsWhatARunHasBeforeItsDetails {

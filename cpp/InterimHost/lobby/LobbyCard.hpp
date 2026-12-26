@@ -34,6 +34,8 @@ public:
 
   const std::vector<LobbyIcon>& icons() const;
 
+  const std::string& backportLabel() const;
+
   const Background& background() const;
 
   bool isAvailable() const;

@@ -25,6 +25,24 @@ TEST_CASE("RoomJSON reads whether a room is featured, as RunJSON does of a run: 
                        "the room x.json says featured \"yes\": it is true or false", std::invalid_argument);
 }
 
+TEST_CASE("RoomJSON reads the label of a room or of a run whose program was written for another machine and changed to run on the Alto: Backport, or Partial backport when only a part of it was") {
+  CHECK(RoomJSON::read("x.json", "{\"backport\": \"full\", \"drive0\": null}").backportLabel() == "Backport");
+  CHECK(RoomJSON::read("x.json", "{\"backport\": \"partial\", \"drive0\": null, \"snapshots\": []}").backportLabel() == "Partial backport");
+  CHECK(RoomJSON::read("x.json", "{\"backport\": \"partial\", \"machines\": [{\"label\": \"One\", \"drive0\": null}]}").backportLabel() == "Partial backport");
+}
+
+TEST_CASE("RoomJSON gives no backport label to a room or a run that does not say one, as most programs were written for the Alto") {
+  CHECK(RoomJSON::read("x.json", "{\"drive0\": null}").backportLabel().empty());
+  CHECK(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"One\", \"drive0\": null}]}").backportLabel().empty());
+}
+
+TEST_CASE("RoomJSON refuses a backport other than full or partial, naming the room or the run") {
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"backport\": true, \"machines\": [{\"label\": \"One\", \"drive0\": null}]}"),
+                       "the room x.json says backport true: it is \"full\" or \"partial\"", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"backport\": \"half\", \"drive0\": null}"),
+                       "the run x.json says backport \"half\": it is \"full\" or \"partial\"", std::invalid_argument);
+}
+
 TEST_CASE("RoomJSON refuses the topics that RunJSON refuses, naming the room") {
   CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"topics\": \"games\", \"machines\": [{\"label\": \"One\", \"drive0\": null}]}"),
                        "the room x.json says topics \"games\": it is a list of topics", std::invalid_argument);

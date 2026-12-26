@@ -131,7 +131,7 @@ windows no smaller than 375 by 375 points, the short side of an iPhone SE either
 ## Runs
 
 The app starts on the Interim Alto Lobby, the runs sorted by file name as the web lobby sorts them, each on a card with the
-look of the web's (`LobbyCardCell`, `LobbyPalette`): its screenshot (or "No screenshot"), its name, its description, the icons of what the
+look of the web's (`LobbyCardCell`, `LobbyPalette`): its screenshot (or "No screenshot"), its name, its description, the label of a backport, the icons of what the
 demo has, the web's (`LobbyIcons`), drawn with SF Symbols (`LobbyIconImages`), Ready to use, its topics, Sound and
 Printer, and its Alto, control RAM and packs. The cards have the sizes of the web lobby's (`LobbyPage`): on an iPad as many as fit side by side, the
 screenshot over the texts, two in portrait on an 11-inch one and four in landscape, all the ones of a row as tall; on an iPhone, or in a narrow window, the
