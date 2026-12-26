@@ -55,6 +55,7 @@ private:
   static const std::string              NO_SCREENSHOT_CARD;
   static const std::string              CARD_BOXES;
   static const std::string              GRID_OF_CARDS;
+  static const std::string              PANEL_OVER_THE_SCREENSHOT;
   static const std::string              LIST_OF_ROWS;
   static const std::string              ICON_LINKS;
   static const std::string              HELP_IS_SHOWN;

@@ -218,8 +218,10 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
   in the panel of `room.html` and in the card of its Alto, and the description in the run's card in the lobby; nothing is shown when absent. The page
   never types the help: the user does. A command between backticks (`` `resume xmsmall.boot` ``) shows in monospace,
   without them; the rest is plain text, never HTML.
-- `screenshot`: optional, a PNG of the run's screen, path relative to `resources/`. The lobby shows it as the
-  thumbnail on top of the run's card; No screenshot when absent, not saved or when it cannot be fetched. The lobby
+- `screenshot`: optional, a PNG of the run's screen, path relative to `resources/`. The lobby shows it on
+  the whole of the run's card, which has the proportion of the Alto screen, 606 by 808, under a dark translucent panel with the name, the
+  description and the icons over the bottom, that blurs it softly, without the Alto, control RAM and packs; on a phone, or in a narrow or
+  low window, at the left of all of them. No screenshot when absent, not saved or when it cannot be fetched. The lobby
   asks only for the screenshots listed in the page's `screenshots.json`, which the build writes from
   `resources/screenshots/` (`tools/list-screenshots.sh`, every PNG there, a room's as a run's) as it copies them into the page, so a
   run with no saved screenshot causes no 404. They are in git, but Interim's license does not cover them (`resources/screenshots/README.md`).
@@ -634,7 +636,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
 - The focused screen has no border; every other screen has a thin gray one.
 - The page shows behind the Altos the room's `backgroundColor`, `backgroundImage` and `backgroundFit`, keys a room file
   says as a run file does (`html/background.js`), gray (`#808080`) when it says none of the first two, black around an image with no color, and its `backgroundCredit` in the bar under
-  the masthead. The lobby paints the room's card with its `backgroundColor`. What the runs say of a background does
+  the masthead. The lobby paints the room's card with its `backgroundColor`, seen where its texts are beside the screenshot, as on a phone. What the runs say of a background does
   not show in a room.
 - A screen with room for less than a tenth above whole device pixels for each Alto point shows them pixel for pixel; any other fills its room.
 
