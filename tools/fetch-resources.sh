@@ -16,7 +16,7 @@ readonly PRESERVATION="preservation"
 readonly DOCUMENTS="$PRESERVATION/schematics-manuals"
 readonly BACKGROUNDS="backgrounds"
 readonly SNAPSHOTS="snapshots"
-readonly BUILT_PACKS="disks/trident/ivy.dsk300 disks/diablo/tex.dsk44 disks/diablo/mockingbird.dsk44 disks/diablo/straw.dsk44"
+readonly BUILT_PACKS="disks/trident/ivy.dsk300 disks/diablo/tex.dsk44 disks/diablo/mockingbird.dsk44 disks/diablo/straw.dsk44 disks/diablo/beads.dsk44"
 
 readonly ALTO_FILES_URL="https://github.com/hsnaves/alto_files.git"
 readonly ALTO_FILES_COMMIT="04de73a891b9ff0d2f9b8d4824d3349e50c86ca5"
@@ -338,6 +338,10 @@ pack_file() {
     echo "$PACK_FILES/${source#*:}."
     return
   fi
+  if [[ "$source" == *.dsk44+*.dsk44:* ]]; then
+    file_on_two_packs "${source%%:*}" "${source#*:}." "$image"
+    return
+  fi
   if [[ "$source" == *.dsk44:* ]]; then
     mkdir -p "$PACK_FILES"
     "$PAR_DIABLO44" -1 "$CONVERTED_DISKS/${source%%:*}" -e "${source#*:}." "$PACK_FILES/${source#*:}." >> "$image.log"
@@ -365,6 +369,13 @@ pack_file() {
     return
   fi
   echo "$RESTRICTED/chm/$source"
+}
+
+file_on_two_packs() {
+  local packs="$1" name="$2" image="$3"
+  mkdir -p "$PACK_FILES"
+  "$PAR_DIABLO44" -1 "$CONVERTED_DISKS/${packs%%+*}" -2 "$CONVERTED_DISKS/${packs#*+}" -e "$name" "$PACK_FILES/$name" >> "$image.log"
+  echo "$PACK_FILES/$name"
 }
 
 laurel_mail_file() {
@@ -515,6 +526,13 @@ build_straw_pack() {
   insert_sources straw || return 1
   insert_our_files straw AltoBlt.mesa AltoBltImpl.mesa LongFSP.mesa RealConvert.mesa RealConvertImpl.mesa compile-straw.cm
   verify_sources_pack straw
+}
+
+build_beads_pack() {
+  start_sources_pack beads
+  insert_sources beads || return 1
+  insert_our_files beads compile-beads.cm
+  verify_sources_pack beads
 }
 
 insert_tex_metrics() {
@@ -886,6 +904,7 @@ main() {
   build_tex_pack
   build_mockingbird_pack
   build_straw_pack
+  build_beads_pack
   place_disks
   remove_finder_files "$RESTRICTED"
   remove_finder_files "$GPL"

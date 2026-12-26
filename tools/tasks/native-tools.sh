@@ -78,6 +78,10 @@ buildStrawPack() {
    buildCompiledPack straw Straw Straw.bcd "5 to 15"
 }
 
+buildBeadsPack() {
+   buildCompiledPack beads Beads beads.bcd "3 to 10"
+}
+
 buildCompiledPack() {
    local program="$1" name="$2" bound="$3" minutes="$4"
    if [ ! -e "$(compiledPack "${program}")" ]; then

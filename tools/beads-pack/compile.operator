@@ -1,0 +1,14 @@
+run 60000000
+type 0 Install\r
+run 60000000
+type 0 n
+run 20000000
+type 0 \r
+run 20000000
+type 0 Beads\r
+run 20000000
+type 0 n
+run 80000000
+type 0 @compile-beads.cm@\r
+await 0 36000000000 // Beads is compiled
+save 0 disks/diablo/beads-in-progress.dsk44

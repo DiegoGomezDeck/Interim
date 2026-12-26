@@ -76,6 +76,8 @@ None are in git (see [resources/README.md](../resources/README.md)).
   30 minutes, and leaves `disks/diablo/mockingbird.dsk44`, for the run `mockingbird`. Its script is `tools/mockingbird-pack/compile.operator`.
 - `./build-straw-pack.sh`, after `./fetch-resources.sh`, does the same with Straw, in 5 to 15 minutes, and leaves `disks/diablo/straw.dsk44`, for the run `straw`. Its
   script is `tools/straw-pack/compile.operator`.
+- `./build-beads-pack.sh`, after `./fetch-resources.sh`, does the same with Beads, in 3 to 10 minutes, and leaves `disks/diablo/beads.dsk44`, for the run `beads`. Its
+  script is `tools/beads-pack/compile.operator`.
 - `tools/fetch-preservation.sh [group...]` downloads the Alto material kept for preservation (Smalltalk software,
   schematics and manuals, magazines) into `resources/restricted/preservation/<group>/`, resuming partial downloads and
   checking size, SHA-1 and MD5. With no group it fetches every group in `tools/preservation-files`.

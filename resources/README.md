@@ -113,12 +113,15 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      the sources that survive are later and stop there. The `.patch` files make them draw on an Alto again (`BitmapFns`, `BoxFns`, `TextFns` and
      `HalftoneImpl`, with `Straw0`, which asks for less extended memory), `Straw1` accepts very thin pictures and `Straw.config` binds it all. `AltoBlt`, `LongFSP`, the storage in
      the extended memory, and `RealConvert`, whose original is lost, are ours, as `compile-straw.cm` and `sphere.press`, a photograph that a program of ours computed. It names a printing screen, without which Straw saves a photograph that opens again all black.
+   - `tools/beads-pack/`: `beads-sources.dsk44`, with all that an Alto needs to compile Beads (1980), laid out as `tools/tex-pack/` is. `files` has its sources, as they are,
+     and four of its drawings, all from the [museum](https://xeroxparcarchive.computerhistory.org/indigo/beads/.index.html). `system-files` has the Mesa 5 compiler,
+     from `Mesa5-DP0.dsk44` and `Mesa5-DP1.dsk44`, the two packs of one disk. Only `compile-beads.cm` is ours.
 6. Places the disks (see below), downloading `tools/github-disks` (sha256) into `.cache/downloads/` first.
 7. Verifies `MANIFEST.sha256`, or writes it with `--write-manifest`. If a file differs, it stops here and changes nothing.
    What could not be downloaded, or is no longer the pinned file, is left out, with the packs that need it, unless the file
    installed before is still good. `--write-manifest` needs every file.
 8. Replaces `restricted/` and `gpl/` with the next ones, except `restricted/screenshots/`, `restricted/preservation/`,
-   `restricted/backgrounds/`, `restricted/snapshots/` and the packs of Ivy, TeX, Mockingbird and Straw, and says what it downloaded and which files are new, changed or removed.
+   `restricted/backgrounds/`, `restricted/snapshots/` and the packs of Ivy, TeX, Mockingbird, Straw and Beads, and says what it downloaded and which files are new, changed or removed.
    Schematics and manuals that an earlier version placed in `restricted/bitsavers/` move to where `./fetch-documentation.sh` keeps them.
    If it left anything out, it ends with status 1 and a list of what: every other run and room works. Run it again later to get the rest:
    it downloads only what is missing. A site that does not answer is asked once each time.
@@ -145,7 +148,7 @@ It is not in `MANIFEST.sha256`, and `./fetch-resources.sh` keeps it.
 
 `restricted/disks/diablo/mockingbird.dsk44`, with Mockingbird compiled for the Alto, is made in the same way from `mockingbird-sources.dsk44`,
 once, by `./build-mockingbird-pack.sh`, in 15 to 30 minutes, and is kept too. So is `restricted/disks/diablo/straw.dsk44`, with Straw, made from `straw-sources.dsk44` by
-`./build-straw-pack.sh`, in 5 to 15 minutes.
+`./build-straw-pack.sh`, in 5 to 15 minutes, and `restricted/disks/diablo/beads.dsk44`, with Beads, made from `beads-sources.dsk44` by `./build-beads-pack.sh`, in 3 to 10 minutes.
 
 ## Preservation
 
