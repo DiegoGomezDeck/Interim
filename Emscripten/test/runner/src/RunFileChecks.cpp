@@ -108,6 +108,7 @@ const std::map<std::string, std::vector<std::string>>         RunFileChecks::TYP
   { "poppy.json", { "RunMesa Poppy.image" } },
   { "basic.json", { "Laurel", "Basic", "DEG", "10 FOR A=0 TO 360 STEP 30", "20 PRINT TAB(30+25*SIN(A));\"*\"", "30 NEXT A", "RUN", "PRINT SQR(2)", "HELP", "QUIT" } },
   { "kal.json", { "Laurel", "Kal", "1 5 1 100 12000 1 3 7", "1 7 3 10000 5000 1 9 5", "q" } },
+  { "fog.json", { "Laurel", "Hare.txt", "Fog", "Gettysburg.txt" } },
   { "mockingbird.json", { "Mesa.image music.bcd ballgame", "demo" } },
   { "tex.json", { "Mesa.image Tex", "\\input demo", "\\input math", "I wrote this on an Alto, and $a^2+b^2=c^2$.\\par\\vfill\\eject", "\\end" } },
   { "josh.json", { "Calculator", "hello" } },

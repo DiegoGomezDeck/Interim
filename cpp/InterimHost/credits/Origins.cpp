@@ -89,6 +89,7 @@ std::vector<Origin> Origins::packs() {
     assembledFrom("alto-boots.dsk44", CHM, "boot files, most of them of Io/Murray", CHM_SITE + "Io/Murray/.index.html"),
     assembledFrom("crumple.dsk", CHM, "Crumple, Bravo and three fonts, with a user.cm and a letter of Interim", CHM_SITE + "_cd8_/alto/.index.html"),
     assembledFrom("dds.dsk", CHM, "DDS, Bravo and three fonts, with a user.cm, four memos and two recipes of Interim", CHM_SITE + "_cd8_/alto/.index.html"),
+    assembledFrom("fog.dsk", CHM, "Laurel 6 and Fog, with a Laurel.Profile, a fable and a speech of Lincoln", CHM_SITE + "Indigo/DMS/Laurel/6/.index.html"),
     assembledFrom("fred.dsk", CHM, "FRED, PrePress, Bravo and three fonts, with a user.cm of Interim", CHM_SITE + "_cd8_/alto/.index.html"),
     assembledFrom("gateway.dsk44", CHM, "the Alto Gateway, Mesa and the boot files of Io/Murray, with a configuration and a directory of names of Interim", CHM_SITE + "Ibis/AltoGateway/.index.html"),
     assembledFrom("gateway-display-off.dsk44", CHM, "the files of gateway.dsk44, with a configuration of Interim that turns the display off", CHM_SITE + "Ibis/AltoGateway/.index.html"),

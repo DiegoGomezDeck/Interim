@@ -324,6 +324,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `ugh.json` | Alto II XM | 1K | `disks/diablo/good/ugh.dsk`, built by `fetch-resources.sh` | `UGH`, then its commands: letters typed or chords of the keyset |
 | `viewdata.json` | Alto II XM | 1K | `disks/diablo/good/viewdata.dsk`, built by `fetch-resources.sh` | `ViewData`, then RETURN four times |
 | `menuedit.json` | Alto II XM | 1K | `disks/diablo/good/menuedit.dsk`, built by `fetch-resources.sh` | `MenuEdit`, two `Bcpl`, `Bldr` and `Lamp` |
+| `fog.json` | Alto II XM | 1K | `disks/diablo/good/fog.dsk`, built by `fetch-resources.sh` | `Laurel`, then its commands Get and Run with the mouse, and `Hare.txt` and `Fog` |
 | `mockingbird.json` | Alto II XM | 3K | `disks/diablo/mockingbird.dsk44`, built by `./build-mockingbird-pack.sh` | `Mesa.image music.bcd ballgame`, then `demo` as the name of another score |
 | `tex.json` | Alto II XM | 3K | `disks/diablo/tex.dsk44`, built by `./build-tex-pack.sh` | `Mesa.image Tex`, then `\input demo`, `\input math`, a line of text and `\end` |
 | `animation.json` | Alto I | 1K | `contralto2/Disks/animation.dsk` | the date `12/18 1200`, `@a`, then `resume asmall.sv` for Smalltalk-72 |
