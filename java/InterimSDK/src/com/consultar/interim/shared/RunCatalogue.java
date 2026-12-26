@@ -13,10 +13,6 @@ public class RunCatalogue {
    private ArrayList<Room>   _rooms;
    private ArrayList<String> _problems;
 
-   private static Room roomOf(final Run run, final String text) {
-      return new Room(run).withSnapshots(NamedSnapshotsJSON.read(RunJSON.nameOf(run.file()), new FlatJSONObject(text)));
-   }
-
    private static boolean isRunFile(final String fileName) {
       final boolean endsAsRun = fileName.length() > RunCatalogue.RUN_FILE_SUFFIX.length()
             && fileName.startsWith(RunCatalogue.RUN_FILE_SUFFIX, fileName.length() - RunCatalogue.RUN_FILE_SUFFIX.length());
@@ -33,7 +29,7 @@ public class RunCatalogue {
       try {
          final String text = folder.text(fileName);
          final Run    run  = RunJSON.read(fileName, text);
-         _rooms.add(RunCatalogue.roomOf(run, text));
+         _rooms.add(RoomJSON.ofRun(run, new FlatJSONObject(text)));
          _runs.add(new Run(run));
       }
       catch (final RuntimeException unreadable) {

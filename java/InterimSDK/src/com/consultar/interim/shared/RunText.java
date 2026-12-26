@@ -7,8 +7,10 @@ import java.util.Objects;
 public class RunText {
 
    private static final String IVY_PACK        = "ivy.dsk300";
+   private static final String TEX_PACK        = "tex.dsk44";
    private static final String FETCH_RESOURCES = "./fetch-resources.sh";
    private static final String BUILD_IVY_PACK  = "./build-ivy-pack.sh";
+   private static final String BUILD_TEX_PACK  = "./build-tex-pack.sh";
 
    private static String pack(int unit, final String path) {
       final String file = path.isEmpty() ? "none" : RunText.fileOf(path);
@@ -19,18 +21,33 @@ public class RunText {
       return path.substring(path.lastIndexOf('/') + 1);
    }
 
-   private static String scriptsFor(final List<String> packs) {
-      boolean isIvyMissing     = false;
-      boolean isAnotherMissing = false;
+   private static String scriptFor(final String pack) {
+      if (Objects.equals(RunText.fileOf(pack), RunText.IVY_PACK)) {
+         return RunText.BUILD_IVY_PACK;
+      }
+      return Objects.equals(RunText.fileOf(pack), RunText.TEX_PACK) ? RunText.BUILD_TEX_PACK : RunText.FETCH_RESOURCES;
+   }
+
+   private static boolean makesOneOf(final String script, final List<String> packs) {
       for (int index = 0; index < SharedConversions.toInt(packs.size()); index++) {
-         final boolean isIvy = Objects.equals(RunText.fileOf(packs.get(SharedConversions.toIndex(index))), RunText.IVY_PACK);
-         isIvyMissing     = isIvyMissing || isIvy;
-         isAnotherMissing = isAnotherMissing || !isIvy;
+         if (Objects.equals(RunText.scriptFor(packs.get(SharedConversions.toIndex(index))), script)) {
+            return true;
+         }
       }
-      if (isIvyMissing && isAnotherMissing) {
-         return RunText.FETCH_RESOURCES + ", then " + RunText.BUILD_IVY_PACK;
+      return false;
+   }
+
+   private static String withScript(final String scripts, final String script, final List<String> packs) {
+      if (!RunText.makesOneOf(script, packs)) {
+         return scripts;
       }
-      return isIvyMissing ? RunText.BUILD_IVY_PACK : RunText.FETCH_RESOURCES;
+      return scripts.isEmpty() ? script : scripts + ", then " + script;
+   }
+
+   private static String scriptsFor(final List<String> packs) {
+      final String fetch = RunText.withScript("", RunText.FETCH_RESOURCES, packs);
+      final String ivy   = RunText.withScript(fetch, RunText.BUILD_IVY_PACK, packs);
+      return RunText.withScript(ivy, RunText.BUILD_TEX_PACK, packs);
    }
 
    public static List<String> details(final Run run) {

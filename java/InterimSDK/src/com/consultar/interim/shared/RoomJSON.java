@@ -81,16 +81,21 @@ public class RoomJSON {
       return one.isOnTheRoomCable() && other.isOnTheRoomCable() && one.run().hostAddress() == other.run().hostAddress();
    }
 
+   public static Room ofRun(final Run run, final FlatJSONObject json) {
+      final String owner = RunJSON.nameOf(run.file());
+      return new Room(run).withBackportLabel(BackportJSON.readLabel(owner, json)).withSnapshots(NamedSnapshotsJSON.read(owner, json));
+   }
+
    public static Room read(final String file, final String json) {
       final FlatJSONObject room = RoomJSON.objectOf(file, json);
       if (RoomJSON.isARun(room)) {
-         return new Room(RunJSON.read(file, json)).withSnapshots(NamedSnapshotsJSON.read(RunJSON.nameOf(file), room));
+         return RoomJSON.ofRun(RunJSON.read(file, json), room);
       }
       final List<RoomMachine> placed = RoomJSON.machines(file, room);
       RoomJSON.refuseSharedHostAddresses(file, placed);
       return new Room(room.textOr("name", JSONFileName.nameOf(file)), room.textOr("description", RoomJSON.NONE), room.textOr("help", RoomJSON.NONE),
             room.textOr("screenshot", RoomJSON.NONE), FlagJSON.read("the room " + file, room, "featured"), TopicsJSON.read("the room " + file, room),
-            placed, NamedSnapshotsJSON.read("the room " + file, room));
+            BackportJSON.readLabel("the room " + file, room), placed, NamedSnapshotsJSON.read("the room " + file, room));
    }
 
    public static String nameOfMachine(final String file, final Room room, int index) {
