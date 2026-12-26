@@ -18,9 +18,10 @@ std::vector<unsigned short> PackFileWords::of(const DiskPack& pack, const std::s
   while (files.hasNext()) {
     const AltoFile file = files.next();
     if (nameOf(file.leaderPage()) == name) {
+      const int                   length = file.length();
       std::vector<unsigned short> words;
       FileWords                   data(&pack, file.leader());
-      while (data.hasNext() && (int) words.size() * 2 < file.length()) {
+      while (data.hasNext() && (int) words.size() * 2 < length) {
         words.push_back(data.next());
       }
       return words;
