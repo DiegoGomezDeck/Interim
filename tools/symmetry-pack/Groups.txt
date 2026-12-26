@@ -1,0 +1,12 @@
+Spruce print xxx-p1.press
+Spruce print xxx-p2.press
+Spruce print xxx-pm.press
+Spruce print xxx-pg.press
+Spruce print xxx-cm.press
+Spruce print xxx-pmm.press
+Spruce print xxx-pmg.press
+Spruce print xxx-pgg.press
+Spruce print xxx-cmm.press
+Spruce print xxx-p4.press
+Spruce print xxx-p4m.press
+Spruce print xxx-p4g.press

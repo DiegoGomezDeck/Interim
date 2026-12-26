@@ -78,7 +78,8 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      `Chat.run`, for `./build-ivy-pack.sh` to store them on Ivy too. `font-sampler.dsk` starts from the pack of the Spruce print
      server, `github/` and its name in `tools/github-disks`, and a minus before a file removes it, to make room for Bravo, ten fonts
      and six files of PARC's own font sampler. Our `tools/font-sampler-pack/` has the `user.cm` that gives Bravo the fonts and the
-     document that shows them;
+     document that shows them. `symmetry.dsk` starts from that pack too, and has 17 pages of symmetry patterns drawn at PARC with
+     Markup, and our `tools/symmetry-pack/Groups.txt`, the command file that prints twelve of them;
    - `tools/chm-14-sector-copydisks`: the files of 14-sector packs (D-machines emulating an Alto) copied to Diablo 44 packs;
    - `tools/pack-repairs`: packs with a damaged sector, whose words come from another version of the same file. One per row:
      pack, sha256, sector, CHM file, its first word, how many words, and the static addresses (octal) that moved between the
