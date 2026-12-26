@@ -265,8 +265,9 @@ void PowerChecks::testCardAsksBeforeItPowersItsAltoOff(Report& report) const {
   report.check("room: Power off in the card asks first, with the name of its Alto and what is lost, Cancel ready for the keyboard",
                asked.stringify() == R"({"open":true,"title":"Power off Alan?","warning":"Whatever it has in memory is lost. Its disks stay as they are.","confirmation":"Power off","focused":"powerCancel","messages":0})", asked.stringify());
   room->page().click("#powerCancel");
-  const JSON cancelled = room->page().evaluate(QUESTION);
-  report.check("room: Cancel leaves the Alto on and gives it the keyboard", cancelled["open"] == JSON(false) && cancelled["messages"] == JSON(0) && cancelled["focused"] == JSON("roomScreens") && powerOf(*room, BY_ITSELF)["off"] == JSON(false), cancelled.stringify());
+  const bool toTheAlto = room->page().waitedForFunction("() => document.activeElement.id === 'roomScreens'", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON cancelled  = room->page().evaluate(QUESTION);
+  report.check("room: Cancel leaves the Alto on and gives it the keyboard", toTheAlto && cancelled["open"] == JSON(false) && cancelled["messages"] == JSON(0) && powerOf(*room, BY_ITSELF)["off"] == JSON(false), cancelled.stringify());
   powerOffFromTheCardOf(*room, BY_ITSELF);
   room->page().click(powerButtonInTheCardOf(BY_ITSELF));
   const bool isOn = isOffOnceTold(*room, BY_ITSELF, false);
