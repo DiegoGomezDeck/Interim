@@ -191,6 +191,8 @@ fakeProgramPack() {
 fakeOSDisk() {
    if [[ "$1" == github/* ]]; then
       echo "document at $(grep -F " ${1#github/} " "${ROOT}/tools/github-disks" | cut -d ' ' -f 1)"
+   elif [[ "$1" == repaired/* ]]; then
+      echo "a repaired pack"
    else
       echo "an Alto OS disk"
    fi
@@ -348,8 +350,13 @@ installFakeCopydisks() {
       done
    done < "${SANDBOX}/tools/chm-boot-file-packs"
    while read -r name sha256 os_disk files; do
-      mkdir -p "$(dirname "${SANDBOX}/resources/.cache/alto_files/${os_disk}")"
-      echo "an Alto OS disk" > "${SANDBOX}/resources/.cache/alto_files/${os_disk}"
+      if [[ "${os_disk}" == repaired/* ]]; then
+         mkdir -p "${SANDBOX}/resources/.cache/repaired-packs"
+         echo "a repaired pack" > "${SANDBOX}/resources/.cache/repaired-packs/${os_disk#repaired/}"
+      else
+         mkdir -p "$(dirname "${SANDBOX}/resources/.cache/alto_files/${os_disk}")"
+         echo "an Alto OS disk" > "${SANDBOX}/resources/.cache/alto_files/${os_disk}"
+      fi
       for file in ${files}; do
          if [[ "${file}" == -* ]]; then
             continue
@@ -510,11 +517,11 @@ runMainWithoutMirrors() {
       build_par() { :; }
       convert_copydisks() { :; }
       assemble_boot_file_packs() { :; }
-      assemble_program_packs() { :; }
+      assemble_program_packs() { echo assemble_program_packs >> "$ROOT/pack-steps"; }
       copy_14_sector_copydisks() { :; }
       build_gypsy_pack() { :; }
       build_tex_pack() { :; }
-      repair_packs() { :; }
+      repair_packs() { echo repair_packs >> "$ROOT/pack-steps"; }
       main "$@"
    ' runMainWithoutMirrors "${SANDBOX}/tools/fetch-resources.sh" "$@"
 }
@@ -863,7 +870,7 @@ assertEachRow "parc-archive-files" "https://xeroxparcarchive\.computerhistory\.o
 assertNoRepeated "parc-archive-files" 2 "tools/parc-archive-files names nothing twice"
 assertEquals "$(cut -d ' ' -f 2 "${ROOT}/tools/parc-archive-files" 2>&1 | LC_ALL=C sort)" "$(grep -o 'parc-archive/[^ =]*' "${ROOT}/tools/chm-program-packs" | cut -d / -f 2 | LC_ALL=C sort -u)" \
    "tools/chm-program-packs uses every file of tools/parc-archive-files, and no other"
-assertEachRow "chm-program-packs" "[^ /]+\.dsk ${SHA256} (disks|github)/[^ ]+\.dsk( [^ ]+)+" \
+assertEachRow "chm-program-packs" "[^ /]+\.dsk ${SHA256} (disks|github|repaired)/[^ ]+\.dsk( [^ ]+)+" \
    "tools/chm-program-packs pins each Diablo 31 pack built from an OS disk and programs to a sha256"
 assertNoRepeated "chm-program-packs" 1 "tools/chm-program-packs names nothing twice"
 
@@ -885,6 +892,9 @@ FONT_SAMPLER_FILES="$(grep '^font-sampler.dsk ' "${ROOT}/tools/chm-program-packs
 assertEquals "$(fakeProgramPack github/spruce-server.dsk ${FONT_SAMPLER_FILES})" "$(cat "${FONT_SAMPLER_PACK}" 2>&1)" "assemble_program_packs builds on a GitHub disk a pack whose row names it github, a slash and its name"
 assertContains "$(cat "${SANDBOX}/par-calls" 2>&1)" "-1 ${FONT_SAMPLER_PACK} -r aismanual.press. -rw" "assemble_program_packs asks the par to remove a file that the row names with a minus before it"
 assertEquals "document at $(grep -F ' spruce-server.dsk ' "${ROOT}/tools/github-disks" | cut -d ' ' -f 1)" "$(cat "${DOWNLOADS}/github/spruce-server.dsk" 2>&1)" "assemble_program_packs leaves the GitHub disk as it is"
+SIL_FILES="$(grep '^sil.dsk ' "${ROOT}/tools/chm-program-packs" 2>&1 | cut -d ' ' -f 4-)"
+assertEquals "$(fakeProgramPack repaired/stancsl.dsk ${SIL_FILES})" "$(cat "${CACHE}/converted-disks/sil.dsk" 2>&1)" "assemble_program_packs builds on a repaired pack a pack whose row names it repaired, a slash and its name"
+assertEquals "a repaired pack" "$(cat "${CACHE}/repaired-packs/stancsl.dsk" 2>&1)" "assemble_program_packs leaves the repaired pack as it is"
 
 printf 'Poppy\r[ivy]<poppy>poppy.doc\rAlto\r[maxc]<alto>alto.doc\r\351' > "${DOWNLOADS}/parc-archive/Net.Root+"
 assertEquals "$(printf 'Poppy\rpoppy.doc\rAlto\r[maxc]<alto>alto.doc\r\351' | od -c)" "$(od -c "$(runPackFile local-links/parc-archive/Net.Root+)" 2>&1)" "pack_file takes the server Ivy and its directory Poppy out of the links of a file named local-links, a slash and its source, and leaves the rest as it is, bytes that are no text too"
@@ -990,6 +1000,8 @@ rm -f "${DIFFERENT_URLS}"
 mkdir -p "${INSTALLED}/screenshots"
 echo "a screenshot the user saved" > "${INSTALLED}/screenshots/games.png"
 runMainWithoutMirrors --write-manifest > /dev/null 2>&1 || true
+assertEquals "repair_packs
+assemble_program_packs" "$(cat "${SANDBOX}/pack-steps" 2>&1)" "main repairs the packs before it assembles the ones that start from them"
 assertEquals "a screenshot the user saved" "$(cat "${INSTALLED}/screenshots/games.png" 2>&1)" "fetch-resources keeps the run screenshots in restricted/screenshots/: it does not fetch them, the user saves them"
 assertEquals "0" "$(grep -c " restricted/screenshots/" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the run screenshots, which differ on each computer"
 

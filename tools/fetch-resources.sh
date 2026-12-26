@@ -265,6 +265,10 @@ os_disk_of_program_pack() {
     echo "$DOWNLOADS/$os_disk"
     return
   fi
+  if [[ "$os_disk" == repaired/* ]]; then
+    echo "$REPAIRED_PACKS/${os_disk#repaired/}"
+    return
+  fi
   echo "$ALTO_FILES/$os_disk"
 }
 
@@ -827,11 +831,11 @@ main() {
   build_par
   convert_copydisks
   assemble_boot_file_packs
+  repair_packs
   assemble_program_packs
   copy_14_sector_copydisks
   build_gypsy_pack
   build_tex_pack
-  repair_packs
   place_disks
   remove_finder_files "$RESTRICTED"
   remove_finder_files "$GPL"
