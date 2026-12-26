@@ -226,7 +226,7 @@ TEST_CASE("InterimSession shows the host its speed once a second, from frame sta
   CHECK(host.shown[host.shown.size() - 2] == "speed");
 }
 
-TEST_CASE("InterimSession elapses the host's PacedInput by the cycles it runs: a key pressed and released between two steps is released once held two fields") {
+TEST_CASE("InterimSession elapses the host's PacedInput by the cycles it runs: a key pressed and released between two steps is released once held six fields, two steps of the longest frame") {
   const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
@@ -237,6 +237,9 @@ TEST_CASE("InterimSession elapses the host's PacedInput by the cycles it runs: a
   session.input()->pacer()->keyUp(AltoKey::A);
   CHECK(session.input()->pacer()->hasWaitingChanges());
   host.setNowMillis(RealTimePacer::MAX_FRAME_MILLIS);
+  session.step();
+  CHECK(session.input()->pacer()->hasWaitingChanges());
+  host.setNowMillis(2 * RealTimePacer::MAX_FRAME_MILLIS);
   session.step();
   CHECK(!session.input()->pacer()->hasWaitingChanges());
 }

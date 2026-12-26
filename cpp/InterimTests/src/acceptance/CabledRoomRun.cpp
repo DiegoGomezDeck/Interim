@@ -58,6 +58,13 @@ void CabledRoomRun::runFor(long long cycles) {
   runUntil(_lane.cycles() + cycles);
 }
 
+void CabledRoomRun::runUntilTyped(int station) {
+  while (!_stations[(size_t) station]->session()->input()->isAtRest()) {
+    _clock.setNowMillis(_clock.nowMillis() + FRAME_MILLIS);
+    _lane.step();
+  }
+}
+
 void CabledRoomRun::runUntilShown(CabledStation* station, const ALFont& font, const std::string& text, long long maxCycles) {
   const ScreenText screen(station->frameBuffer(), font);
   const long long  lastCycle = _lane.cycles() + maxCycles;

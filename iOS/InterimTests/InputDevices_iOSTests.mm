@@ -99,7 +99,7 @@
   input.releaseAll();
   XCTAssertFalse(paced.pacer()->isAnyKeyDown());
   paced.elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES);
-  paced.elapse((int) InputPacer::HOLD_CYCLES);
+  paced.elapse((int) KeySettling::SETTLED_CYCLES);
   paced.elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES);
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(devices, allUp));
 }

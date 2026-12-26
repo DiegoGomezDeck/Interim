@@ -18,7 +18,7 @@ TEST_SUITE_BEGIN("acceptance");
 
 static const bool                 WITHOUT_NONPROG_PACK = !AltoIIPROMs::present() || !AltoIIDisks::goodDiabloPresent("nonprog.dsk");
 static const long long            EXECUTIVE_CYCLE      = 75000000;
-static const long long            TYPED_CYCLES         = 10000000;
+static const long long            TYPED_CYCLES         = 20000000;
 static const long long            KEY_CYCLES           = 2000000;
 static const long long            SWAT_CYCLES          = 35000000;
 static const long long            ANSWER_CYCLES        = 25000000;

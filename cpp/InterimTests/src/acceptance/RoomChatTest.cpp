@@ -19,14 +19,16 @@ static const bool       WITHOUT_NONPROG_PACK = !AltoIIPROMs::present() || !AltoI
 static const long long  EXECUTIVE_CYCLE      = 80000000;
 static const long long  LISTENING_CYCLE      = 120000000;
 static const long long  CONNECTED_CYCLE      = 170000000;
-static const long long  GREETED_CYCLE        = 185000000;
-static const long long  ANSWERED_CYCLE       = 200000000;
+static const long long  LINE_CYCLES          = 10000000;
 static const ScreenArea CONVERSATION         = { 0, 84, 606, 60 };
 
-static void typeLine(CabledStation& station, const std::string& text) {
-  station.type(text + "\r");
-  station.session()->input()->pacer()->keyDown(AltoKey::LF);
-  station.session()->input()->pacer()->keyUp(AltoKey::LF);
+static void typeLine(CabledRoomRun* roomRun, int station, const std::string& text) {
+  InputPacer* const pacer = roomRun->station(station).session()->input()->pacer();
+  roomRun->station(station).type(text + "\r");
+  roomRun->runUntilTyped(station);
+  pacer->keyDown(AltoKey::LF);
+  pacer->keyUp(AltoKey::LF);
+  roomRun->runFor(LINE_CYCLES);
 }
 
 TEST_CASE("The web's network-chat room puts two Alto IIs on nonprog.dsk on the room's cable as stations 101 and 102: Chat/S/E on 102 listens as a Pup Telnet server, Chat/E/N 102'# on 101 connects to it, and the line typed on each one, ended with RETURN and LF, shows on both, ink for ink; written to build/InterimTests/network-chat-101.png and network-chat-102.png (Alto Subsystems, Chat, 3)" * doctest::skip(WITHOUT_NONPROG_PACK) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
@@ -41,13 +43,11 @@ TEST_CASE("The web's network-chat room puts two Alto IIs on nonprog.dsk on the r
   roomRun.runUntil(CONNECTED_CYCLE);
   const std::string silence = caller.ink(CONVERSATION);
   CHECK(listener.ink(CONVERSATION) == silence);
-  typeLine(caller, "Hello from 101");
-  roomRun.runUntil(GREETED_CYCLE);
+  typeLine(&roomRun, 0, "Hello from 101");
   const std::string greeting = caller.ink(CONVERSATION);
   CHECK(greeting != silence);
   CHECK(listener.ink(CONVERSATION) == greeting);
-  typeLine(listener, "Hello from 102");
-  roomRun.runUntil(ANSWERED_CYCLE);
+  typeLine(&roomRun, 1, "Hello from 102");
   const std::string answer         = listener.ink(CONVERSATION);
   const std::string callerScreen   = caller.writeScreen("network-chat-101.png");
   const std::string listenerScreen = listener.writeScreen("network-chat-102.png");

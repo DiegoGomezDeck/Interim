@@ -31,7 +31,7 @@ static const bool        WITHOUT_XMSMALL   = !AltoIIPROMs::present() || !AltoIID
 static const int         EXECUTIVE_CYCLE   = 60000000;
 static const int         FIELD_CYCLES      = (int) AltoTiming::FIELD_CYCLES;
 static const int         TYPIST_HOLD       = 3 * FIELD_CYCLES;
-static const int         TYPED_CYCLE       = 100000000;
+static const int         TYPED_CYCLE       = 130000000;
 static const int         BELOW_BANNER      = 110;
 static const int         LAST_PROMPT_TOP   = 296;
 static const char* const PASTED            = "Hello, Alto! (A+B)=4 \"Q\" {~|} <$%&>\r";

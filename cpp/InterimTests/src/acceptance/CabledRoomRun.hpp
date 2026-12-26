@@ -43,6 +43,8 @@ public:
 
   void runFor(long long cycles);
 
+  void runUntilTyped(int station);
+
   void runUntilShown(CabledStation* station, const ALFont& font, const std::string& text, long long maxCycles);
 
   RoomSnapshot snapshot();

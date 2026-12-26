@@ -193,7 +193,7 @@ void BootChecks::testAppTypesTheTextPastedWithTheShortcut(Report& report) const 
   app.page().focus("#roomPanelToggle");
   app.page().click("#altoScreen0");
   typeKeys(app, PASTED_TEXT_KEYS);
-  App::waitForTheAnswerOf(app.page(), 0);
+  App::waitForCycles(app.page(), 0, TYPED_LINE_CYCLES, App::EXECUTIVE_TIMEOUT_MILLIS);
   const int typed = app.blackPoints(PASTED_LINES);
   app.page().evaluate("text => navigator.clipboard.writeText(text)", PASTED_TEXT);
 #ifdef __APPLE__

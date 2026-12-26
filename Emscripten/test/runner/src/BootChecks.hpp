@@ -25,6 +25,7 @@ private:
   static const App::Rows                                 TYPED_LINES;
   static const int                                       AUDIO_MILLIS           = 500;
   static const int                                       PASTE_TIMEOUT_MILLIS   = 30000;
+  static const long long                                 TYPED_LINE_CYCLES      = 60000000;
   static const int                                       CURSOR_TOP             = 0;
 
   const BrowserTests&  _tests;

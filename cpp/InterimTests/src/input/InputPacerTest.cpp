@@ -11,7 +11,10 @@
 
 static const int  UTILIN                   = 0177030;
 static const int  WORDS                    = 8;
+static const int  LINE_LENGTH              = 40;
+static const int  SLOWEST_READING_CYCLES   = 490000;
 static const int  HOLD_CYCLES              = 196000;
+static const int  KEY_SETTLED_CYCLES       = 588000;
 static const int  MOUSE_BUTTON_HOLD_CYCLES = 588000;
 static const int  KEYSET_KEY_HOLD_CYCLES   = 588000;
 
@@ -24,7 +27,14 @@ static bool readsAlike(const InputDevices& devices, const InputDevices& expected
   return true;
 }
 
-TEST_CASE("InputPacer holds each change two display fields, 196000 cycles (2 x the 98000 cycles between DVT wakeups, manual 4.1), as the Alto OS keyboard handler samples the keys once a field") {
+static void typeShifted(InputPacer* pacer, AltoKey key) {
+  pacer->keyDown(AltoKey::SHIFT_LEFT);
+  pacer->keyDown(key);
+  pacer->keyUp(key);
+  pacer->keyUp(AltoKey::SHIFT_LEFT);
+}
+
+TEST_CASE("InputPacer holds each change of a key two display fields before the change of another, 196000 cycles (2 x the 98000 cycles between DVT wakeups, manual 4.1), as the Alto OS keyboard handler samples the keys once a field") {
   const long long holdCycles = InputPacer::HOLD_CYCLES;
   CHECK(holdCycles == HOLD_CYCLES);
 }
@@ -38,7 +48,7 @@ TEST_CASE("InputPacer presses a host's key on the InputDevices at once when no c
   CHECK(readsAlike(devices, expected));
 }
 
-TEST_CASE("InputPacer holds a key's release until its press has been held two fields, so a keydown and a keyup between two browser frames reach the Alto OS's field interrupt") {
+TEST_CASE("InputPacer holds a key's release six fields after its press, 588000 cycles, as Smalltalk-80 reads the keyboard up to five fields apart, so a keydown and a keyup between two browser frames reach it") {
   const InputDevices idle;
   InputDevices       aDown;
   InputDevices       devices;
@@ -47,13 +57,52 @@ TEST_CASE("InputPacer holds a key's release until its press has been held two fi
   pacer.keyDown(AltoKey::A);
   pacer.keyUp(AltoKey::A);
   CHECK(readsAlike(devices, aDown));
-  pacer.elapse(HOLD_CYCLES - 1);
+  pacer.elapse(KEY_SETTLED_CYCLES - 1);
   CHECK(readsAlike(devices, aDown));
   pacer.elapse(1);
   CHECK(readsAlike(devices, idle));
 }
 
-TEST_CASE("InputPacer applies one change per hold, in the order the host made them, as the Alto OS keyboard handler takes one key transition per field and reads the shift keys when it takes a key's: SHIFT_LEFT down, SLASH down, SLASH up, SHIFT_LEFT up") {
+TEST_CASE("InputPacer holds a key up six fields before it presses it again, so both letters of a double one reach Smalltalk-80") {
+  const InputDevices idle;
+  InputDevices       lDown;
+  InputDevices       devices;
+  InputPacer         pacer(&devices);
+  lDown.keyDown(AltoKey::L);
+  pacer.keyDown(AltoKey::L);
+  pacer.keyUp(AltoKey::L);
+  pacer.keyDown(AltoKey::L);
+  pacer.elapse(KEY_SETTLED_CYCLES);
+  pacer.elapse(KEY_SETTLED_CYCLES - 1);
+  CHECK(readsAlike(devices, idle));
+  pacer.elapse(1);
+  CHECK(readsAlike(devices, lDown));
+}
+
+TEST_CASE("InputPacer presses a key two fields after another changed, so a fast typist who presses the next key before the last one is up is not held back") {
+  InputDevices aDown;
+  InputDevices bothDown;
+  InputDevices bDown;
+  InputDevices devices;
+  InputPacer   pacer(&devices);
+  aDown.keyDown(AltoKey::A);
+  bothDown.keyDown(AltoKey::A);
+  bothDown.keyDown(AltoKey::B);
+  bDown.keyDown(AltoKey::B);
+  pacer.keyDown(AltoKey::A);
+  pacer.keyDown(AltoKey::B);
+  pacer.keyUp(AltoKey::A);
+  pacer.elapse(HOLD_CYCLES - 1);
+  CHECK(readsAlike(devices, aDown));
+  pacer.elapse(1);
+  CHECK(readsAlike(devices, bothDown));
+  pacer.elapse(KEY_SETTLED_CYCLES - HOLD_CYCLES - 1);
+  CHECK(readsAlike(devices, bothDown));
+  pacer.elapse(1);
+  CHECK(readsAlike(devices, bDown));
+}
+
+TEST_CASE("InputPacer applies one change at a time, in the order the host made them, with SHIFT settled before the key and the key before SHIFT is let go, as the keyboard handlers take one key transition per field and read the shift keys when they take a key's: SHIFT_LEFT down, SLASH down, SLASH up, SHIFT_LEFT up") {
   const InputDevices idle;
   InputDevices       shift;
   InputDevices       shiftAndSlash;
@@ -66,21 +115,22 @@ TEST_CASE("InputPacer applies one change per hold, in the order the host made th
   pacer.keyDown(AltoKey::SLASH);
   pacer.keyUp(AltoKey::SLASH);
   pacer.keyUp(AltoKey::SHIFT_LEFT);
+  pacer.elapse(KEY_SETTLED_CYCLES - 1);
   CHECK(readsAlike(devices, shift));
-  pacer.elapse(HOLD_CYCLES);
+  pacer.elapse(1);
   CHECK(readsAlike(devices, shiftAndSlash));
-  pacer.elapse(HOLD_CYCLES);
+  pacer.elapse(KEY_SETTLED_CYCLES);
   CHECK(readsAlike(devices, shift));
-  pacer.elapse(HOLD_CYCLES);
+  pacer.elapse(KEY_SETTLED_CYCLES);
   CHECK(readsAlike(devices, idle));
 }
 
-TEST_CASE("InputPacer applies a change at once when the previous one has been held two fields already, so typing slower than that is not delayed") {
+TEST_CASE("InputPacer applies a change at once when the previous one of its key has settled already, so typing slower than that is not delayed") {
   const InputDevices idle;
   InputDevices       devices;
   InputPacer         pacer(&devices);
   pacer.keyDown(AltoKey::A);
-  pacer.elapse(HOLD_CYCLES);
+  pacer.elapse(KEY_SETTLED_CYCLES);
   pacer.keyUp(AltoKey::A);
   CHECK(readsAlike(devices, idle));
 }
@@ -155,7 +205,7 @@ TEST_CASE("InputPacer ignores a keydown for a key the host holds down already, a
   pacer.keyDown(AltoKey::A);
   pacer.keyDown(AltoKey::A);
   pacer.keyUp(AltoKey::A);
-  pacer.elapse(HOLD_CYCLES);
+  pacer.elapse(KEY_SETTLED_CYCLES);
   CHECK(readsAlike(devices, idle));
 }
 
@@ -216,7 +266,27 @@ TEST_CASE("InputPacer ignores a click of a mouse button the host holds down, so 
   CHECK(readsAlike(devices, idle));
 }
 
-TEST_CASE("InputPacer applies its oldest held change at once when a host makes a change past InputChanges' 64 slots, so it loses no change and keeps their order") {
+TEST_CASE("InputPacer keeps a line of 40 shifted letters typed 83 ms apart, faster than it presses them, until their turn, so a program that reads the keyboard every five fields sees the 40") {
+  InputDevices shiftAndA;
+  InputDevices devices;
+  InputPacer   pacer(&devices);
+  bool         down    = false;
+  int          letters = 0;
+  shiftAndA.keyDown(AltoKey::SHIFT_LEFT);
+  shiftAndA.keyDown(AltoKey::A);
+  for (int reading = 0; reading < LINE_LENGTH || pacer.hasWaitingChanges(); reading++) {
+    if (reading < LINE_LENGTH) {
+      typeShifted(&pacer, AltoKey::A);
+    }
+    pacer.elapse(SLOWEST_READING_CYCLES);
+    const bool wasDown = down;
+    down = readsAlike(devices, shiftAndA);
+    letters += down && !wasDown ? 1 : 0;
+  }
+  CHECK(letters == LINE_LENGTH);
+}
+
+TEST_CASE("InputPacer applies its oldest held change at once when a host makes a change past the slots of InputChanges, so it loses no change and keeps their order") {
   const InputDevices idle;
   InputDevices       aDown;
   InputDevices       devices;
@@ -231,7 +301,7 @@ TEST_CASE("InputPacer applies its oldest held change at once when a host makes a
   pacer.keyUp(AltoKey::A);
   CHECK(readsAlike(devices, idle));
   for (int hold = 0; hold < InputChanges::CAPACITY; hold++) {
-    pacer.elapse(HOLD_CYCLES);
+    pacer.elapse(KEY_SETTLED_CYCLES);
   }
   CHECK(readsAlike(devices, idle));
 }
@@ -244,7 +314,7 @@ TEST_CASE("InputPacer tells whether it has changes waiting for their turn: none 
   CHECK_FALSE(pacer.hasWaitingChanges());
   pacer.keyUp(AltoKey::A);
   CHECK(pacer.hasWaitingChanges());
-  pacer.elapse(HOLD_CYCLES);
+  pacer.elapse(KEY_SETTLED_CYCLES);
   CHECK_FALSE(pacer.hasWaitingChanges());
 }
 
@@ -285,7 +355,7 @@ TEST_CASE("InputPacer releasing all when the host holds nothing down makes no ch
 
 TEST_CASE("InputPacer restored from a snapshot, with its InputDevices, paces on as the one saved: the changes waiting, the hold under way and what the host holds down") {
   const int    step  = 50000;
-  const int    steps = 40;
+  const int    steps = 70;
   InputDevices savedDevices;
   InputDevices restoredDevices;
   InputPacer   saved(&savedDevices);
@@ -318,9 +388,9 @@ TEST_CASE("InputPacer is at rest with no change waiting and none held: not from 
   pacer.keyDown(AltoKey::A);
   pacer.keyUp(AltoKey::A);
   CHECK_FALSE(pacer.isAtRest());
-  pacer.elapse(HOLD_CYCLES);
+  pacer.elapse(KEY_SETTLED_CYCLES);
   CHECK_FALSE(pacer.isAtRest());
-  pacer.elapse(HOLD_CYCLES - 1);
+  pacer.elapse(KEY_SETTLED_CYCLES - 1);
   CHECK_FALSE(pacer.isAtRest());
   pacer.elapse(1);
   CHECK(pacer.isAtRest());
@@ -332,9 +402,9 @@ TEST_CASE("InputPacer at rest saves the same however long it has been so") {
   InputPacer   longAtRest(&devices);
   justAtRest.keyDown(AltoKey::A);
   longAtRest.keyDown(AltoKey::A);
-  justAtRest.elapse(HOLD_CYCLES);
-  longAtRest.elapse(3 * HOLD_CYCLES);
-  longAtRest.elapse(HOLD_CYCLES);
+  justAtRest.elapse(KEY_SETTLED_CYCLES);
+  longAtRest.elapse(3 * KEY_SETTLED_CYCLES);
+  longAtRest.elapse(KEY_SETTLED_CYCLES);
   CHECK(SnapshotCopy::savesTheSame(justAtRest, longAtRest));
 }
 

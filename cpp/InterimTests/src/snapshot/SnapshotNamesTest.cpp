@@ -44,6 +44,7 @@ input devices/mouse/yPhase
 input devices/mouse/previousLines
 paced input/pacer/changes/count
 paced input/pacer/changes/changes
+paced input/pacer/key settling/settlingCycles
 paced input/pacer/holdCycles
 paced input/pacer/heldCycles
 paced input/pacer/keysDown

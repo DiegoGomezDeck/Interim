@@ -77,7 +77,7 @@ TEST_CASE("InputChanges applies its first change to the InputDevices and then dr
   CHECK(changes.isEmpty());
 }
 
-TEST_CASE("InputChanges is full at its 64 slots and keeps handing out changes first in, first out long after they have been used once") {
+TEST_CASE("InputChanges is full at its 256 slots and keeps handing out changes first in, first out long after they have been used once") {
   const int    adds = 3 * InputChanges::CAPACITY;
   InputDevices devices;
   InputChanges changes;

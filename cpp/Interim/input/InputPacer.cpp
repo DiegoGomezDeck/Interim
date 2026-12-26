@@ -4,6 +4,7 @@
 InputPacer::InputPacer(InputDevices* devices) :
   _devices(devices),
   _changes(),
+  _keySettling(),
   _holdCycles(HOLD_CYCLES),
   _heldCycles(HOLD_CYCLES),
   _noObserver(),
@@ -31,11 +32,12 @@ bool InputPacer::isHolding() const {
 void InputPacer::applyFirstChange() {
   _holdCycles = _changes.firstHoldCycles();
   _heldCycles = 0;
+  _changes.settleFirstIn(&_keySettling);
   _changes.applyFirstTo(_devices);
 }
 
 void InputPacer::applyDueChange() {
-  if (_changes.isEmpty() || isHolding()) {
+  if (_changes.isEmpty() || isHolding() || !_changes.isFirstReadyIn(_keySettling)) {
     return;
   }
   applyFirstChange();
@@ -127,6 +129,7 @@ void InputPacer::releaseAll() {
 void InputPacer::elapse(int cycles) {
   const long long heldCycles = _heldCycles + cycles;
   _heldCycles                = heldCycles < _holdCycles ? heldCycles : _holdCycles;
+  _keySettling.elapse(cycles);
   applyDueChange();
 }
 
@@ -135,7 +138,7 @@ bool InputPacer::hasWaitingChanges() const {
 }
 
 bool InputPacer::isAtRest() const {
-  return _changes.isEmpty() && !isHolding();
+  return _changes.isEmpty() && !isHolding() && _keySettling.isAtRest();
 }
 
 bool InputPacer::isAnyKeyDown() const {
@@ -150,6 +153,9 @@ bool InputPacer::isAnyKeyDown() const {
 void InputPacer::saveTo(SnapshotWriter* writer) const {
   writer->openSection("changes");
   _changes.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("key settling");
+  _keySettling.saveTo(writer);
   writer->closeSection();
   writer->writeLong("holdCycles", _holdCycles);
   writer->writeLong("heldCycles", _heldCycles);
@@ -173,6 +179,9 @@ void InputPacer::saveTo(SnapshotWriter* writer) const {
 void InputPacer::restoreFrom(SnapshotReader* reader) {
   reader->openSection("changes");
   _changes.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("key settling");
+  _keySettling.restoreFrom(reader);
   reader->closeSection();
   _holdCycles = reader->readLong("holdCycles", _holdCycles);
   _heldCycles = reader->readLong("heldCycles", _heldCycles);

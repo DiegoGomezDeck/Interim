@@ -170,16 +170,19 @@ button while another drags, to select or to choose in a menu: they are the Web W
 `BrowserInput` hands every key, mouse button and keyset key event to the core's `InputPacer`, through the
 `PacedInput` (in `cpp/Interim`) of the focused Alto, which `Alto::run` elapses by the cycles it runs. When a room's focus moves, the Alto that loses it has every key, mouse button and keyset key the host held down released, paced the same way. The Alto has no input latches: software reads UTILIN (177030B)
 and KBDAD (177034B-177037B) when it likes, and the Alto OS keyboard handler takes one key transition per 60 Hz field.
-So the `InputPacer` applies one change at a time, each held before the next: a key two fields of 98000 cycles, a mouse
-button or a keyset key six, as Smalltalk-76 reads the buttons up to four fields apart and the keyset shares UTILIN with them. A change after a longer pause applies at once. A press and release that both come between two frames (a quick click, a synthetic
+So the `InputPacer` applies one change at a time, each held before the next: a mouse
+button or a keyset key six fields of 98000 cycles, as Smalltalk-76 reads the buttons up to four fields apart and the keyset shares UTILIN with them, and a key two fields before another key changes.
+The same key changes again only six fields later, and SHIFT, CTRL and LOCK have six before and after them (`KeySettling`): Smalltalk-80 reads the keyboard up to five
+fields apart, and Chess, on Mesa, misses a press of two. A change after a longer pause applies at once. Up to 256 changes wait for their turn, a line typed faster than that. A press and release that both come between two frames (a quick click, a synthetic
 keydown and keyup in one JavaScript task) reach the Alto. The browser tests type a `?` in the Executive that way.
 
 Cmd+V on a Mac, Ctrl+V elsewhere, types the clipboard's text into the Alto while the canvas has the focus (a click on
 it gives it). The shortcut's keydown is left to the browser, neither pressed on the Alto nor prevented, so the browser
 fires its `paste` event on the canvas; the page takes the event's `text/plain` (no permission asked)
 and `BrowserInput` hands it to the `PacedInput`'s `PastedText`, which types it through the `InputPacer` as each frame elapses: each
-character's key down and up, with SHIFT_RIGHT down around it when the character is shifted, one change each two
-fields, about 15 characters a second, half that for shifted ones. `KeyboardCharacters` gives each character its key
+character's key down and up, with SHIFT_RIGHT down around it when the character is shifted, at the pace of the `InputPacer`: eight
+fields a character, about seven a second, and three times as long for shifted ones. Smalltalk-76 keeps up to 31 key events while it is busy, a press and a
+release each, so a text of a hundred letters or more may still lose some there, as on a real Alto. `KeyboardCharacters` gives each character its key
 from the Alto OS's own table; a carriage return, a line feed or both type RETURN, a tab TAB, and characters the Alto
 keyboard cannot type (other control characters, anything outside ASCII) are skipped. While the user holds a key down
 the paste waits, so the CTRL of Ctrl+V or a held shift does not change the characters; a key the user presses goes in

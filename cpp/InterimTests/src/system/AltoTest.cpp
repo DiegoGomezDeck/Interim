@@ -26,6 +26,7 @@
 #include "fakes/UtilityPortDeviceSpy.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputPacer.hpp"
+#include "input/KeySettling.hpp"
 #include "input/Keyboard.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
@@ -109,8 +110,8 @@ TEST_CASE("Alto gives its frame buffer of 606 by 808 points, all black before th
   CHECK(alto.frameBuffer().word(FrameBuffer::HEIGHT - 1, 0) == allBlack);
 }
 
-TEST_CASE("Alto runs with its paced input: a key held two fields and then let go, and a mouse move turned by its mouse hand") {
-  const int            hold  = (int) InputPacer::HOLD_CYCLES;
+TEST_CASE("Alto runs with its paced input: a key held six fields and then let go, and a mouse move turned by its mouse hand") {
+  const int            hold  = (int) KeySettling::SETTLED_CYCLES;
   const int            kbdad = 0177034;
   const AltoRig        rig;
   Alto                 alto  = rig.alto();
@@ -168,8 +169,8 @@ TEST_CASE("Alto restored from a snapshot runs on as the one saved: its main memo
 
 TEST_CASE("Alto restored from a snapshot types the rest of its pasted text, holds its keys and ends its mouse's move as the one saved") {
   const AltoRig rig;
-  const int     savedCycles = 3 * (int) InputPacer::HOLD_CYCLES + 1000;
-  const int     laterCycles = (int) InputPacer::HOLD_CYCLES;
+  const int     savedCycles = 3 * (int) KeySettling::SETTLED_CYCLES + 1000;
+  const int     laterCycles = (int) KeySettling::SETTLED_CYCLES;
   const int     holds       = 12;
   const int     kbdad       = 0177034;
   Alto          saved       = rig.alto();

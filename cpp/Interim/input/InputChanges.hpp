@@ -4,6 +4,7 @@
 #include "input/AltoKey.hpp"
 #include "input/InputChangeKind.hpp"
 #include "input/InputDevices.hpp"
+#include "input/KeySettling.hpp"
 #include "input/KeysetKey.hpp"
 #include "input/MouseButton.hpp"
 #include "snapshot/SnapshotReader.hpp"
@@ -14,7 +15,7 @@
 
 class InputChanges {
 public:
-  static const int       CAPACITY                 = 64;
+  static const int       CAPACITY                 = 256;
   static const long long KEY_HOLD_CYCLES          = 2 * AltoTiming::FIELD_CYCLES;
   static const long long MOUSE_BUTTON_HOLD_CYCLES = 6 * AltoTiming::FIELD_CYCLES;
   static const long long KEYSET_KEY_HOLD_CYCLES   = 6 * AltoTiming::FIELD_CYCLES;
@@ -28,6 +29,8 @@ private:
   KeysetKey       _keysetKeys[CAPACITY];
   bool            _downs[CAPACITY];
   RingIndex       _ring;
+
+  bool isFirstAKey() const;
 
   int addSlot(InputChangeKind kind, bool down);
 
@@ -49,6 +52,10 @@ public:
   bool isFull() const;
 
   long long firstHoldCycles() const;
+
+  bool isFirstReadyIn(const KeySettling& settling) const;
+
+  void settleFirstIn(KeySettling* settling) const;
 
   void addKey(AltoKey key, bool down);
 

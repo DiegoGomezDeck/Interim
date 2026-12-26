@@ -16,7 +16,7 @@
 
 
 static const int KBDAD       = 0177034;
-static const int HOLD_CYCLES = 196000;
+static const int HOLD_CYCLES = 588000;
 static const int MOST_HOLDS  = 100000;
 
 typedef std::vector<unsigned short> KeyboardWords;
@@ -123,7 +123,7 @@ public:
 
 };
 
-TEST_CASE("PastedText types a lower case letter as its key's press and release, one change each two fields as InputPacer holds it") {
+TEST_CASE("PastedText types a lower case letter as its key's press and release, one change each six fields, when InputPacer has settled the one before") {
   PastedTyping typing;
   typing.paste("a");
   CHECK(typing.typeAll() == Keystrokes().type(AltoKey::A).keyboards());
@@ -156,7 +156,7 @@ TEST_CASE("PastedText types a text added while it types after the text it is typ
   CHECK(keyboards == expected);
 }
 
-TEST_CASE("PastedText hands InputPacer one character's changes only when it has none waiting, so a text longer than InputChanges' 64 slots never overflows them and every change is held its two fields") {
+TEST_CASE("PastedText hands InputPacer one character's changes only when it has none waiting, so a text longer than the slots of InputChanges never overflows them and every change is held its six fields") {
   const int    characters = 100;
   PastedTyping typing;
   Keystrokes   expected;
@@ -204,7 +204,7 @@ TEST_CASE("PastedText types one RETURN for each line end, whether the text ends 
   CHECK(typing.typeAll() == expected);
 }
 
-TEST_CASE("PastedText keeps the keystrokes of 16384 characters waiting, about 18 minutes of typing, and drops the characters pasted past them") {
+TEST_CASE("PastedText keeps the keystrokes of 16384 characters waiting, about 36 minutes of typing, and drops the characters pasted past them") {
   PastedTyping typing;
   Keystrokes   expected;
   for (int character = 0; character < PastedText::CAPACITY; character++) {

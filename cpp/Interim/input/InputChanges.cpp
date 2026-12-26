@@ -24,6 +24,20 @@ long long InputChanges::firstHoldCycles() const {
   return kind == InputChangeKind::KEYSET_KEY ? KEYSET_KEY_HOLD_CYCLES : KEY_HOLD_CYCLES;
 }
 
+bool InputChanges::isFirstAKey() const {
+  return _kinds[_ring.firstSlot()] == InputChangeKind::KEY;
+}
+
+bool InputChanges::isFirstReadyIn(const KeySettling& settling) const {
+  return !isFirstAKey() || settling.isReadyFor(_keys[_ring.firstSlot()]);
+}
+
+void InputChanges::settleFirstIn(KeySettling* settling) const {
+  if (isFirstAKey()) {
+    settling->keyChanged(_keys[_ring.firstSlot()]);
+  }
+}
+
 int InputChanges::addSlot(InputChangeKind kind, bool down) {
   const int last = _ring.addSlot();
   _kinds[last]   = kind;

@@ -52,7 +52,7 @@ TEST_CASE("A HeadlessRoom saves in a file the pack of drive 0 of an Alto with no
   const std::string  saved = (std::filesystem::temp_directory_path() / "InterimTests-HeadlessRoom.dsk").string();
   std::ostringstream out;
   HeadlessRoom       room(roomOf(DIAG), InterimResources::folder() + "/restricted", out);
-  OperatorScript("run 60000000\ntype 0 Copy Saved.Al _ SysFont.Al\\r\nrun 60000000\nsave 0 " + saved + "\n").performOn(&room);
+  OperatorScript("run 60000000\ntype 0 Copy Saved.Al _ SysFont.Al\\r\nrun 80000000\nsave 0 " + saved + "\n").performOn(&room);
   const DiskPackFile pack(saved);
   std::filesystem::remove(saved);
   CHECK(PackFileWords::bytesOf(pack, "SysFont.Al").size() == 2442);

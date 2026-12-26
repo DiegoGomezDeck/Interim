@@ -20,8 +20,8 @@ TEST_SUITE_BEGIN("acceptance");
 
 static const bool        WITHOUT_PACK           = !AltoIIPROMs::present() || !AltoIIDisks::goodDiabloPresent("symmetry.dsk");
 static const long long   BOOT_CYCLES            = 90000000;
-static const long long   PAGE_CYCLES            = 300000000;
-static const long long   TWELVE_GROUPS_CYCLES   = 3750000000LL;
+static const long long   PAGE_CYCLES            = 330000000;
+static const long long   TWELVE_GROUPS_CYCLES   = 3850000000LL;
 static const int         SHEETS_OF_A_PAGE       = 2;
 static const int         SHEETS_OF_TWELVE_PAGES = 24;
 static const int         BREAK_PAGE_BARS        = 12;

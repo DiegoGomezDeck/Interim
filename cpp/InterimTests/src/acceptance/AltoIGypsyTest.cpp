@@ -24,7 +24,7 @@ TEST_SUITE_BEGIN("acceptance");
 
 static const bool        WITHOUT_PACK  = !AltoIPROMs::present() || !AltoIIDisks::goodDiabloPresent("gypsy.dsk");
 static const long long   BOOT_CYCLES   = 60000000;
-static const long long   ANSWER_CYCLES = 80000000;
+static const long long   ANSWER_CYCLES = 100000000;
 static const long long   CLICK_CYCLES  = 3000000;
 static const long long   TYPING_CYCLES = 20000000;
 static const ScreenPoint FIND          = { 34, 224 };

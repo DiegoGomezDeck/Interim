@@ -18,7 +18,7 @@ TEST_SUITE_BEGIN("acceptance");
 static const bool        WITHOUT_SPRUCE_SERVER = !AltoIIPROMs::present() || !AltoIIDisks::goodDiabloPresent("spruce-server-1.dsk") || !AltoIIDisks::goodDiabloPresent("spruce-server-2.dsk");
 static const int         PRINT_SERVER          = 1;
 static const long long   EXECUTIVE_CYCLE       = 80000000;
-static const long long   PRINTED_CYCLE         = 230000000;
+static const long long   PRINTED_CYCLE         = 245000000;
 static const std::string BOTH_SHEETS           = "printed sheet 1\nprinted sheet 2\n";
 
 static void runUntil(InterimSession* session, long long cycle) {

@@ -5,6 +5,7 @@
 #include "input/InputChanges.hpp"
 #include "input/InputDevices.hpp"
 #include "input/InputObserver.hpp"
+#include "input/KeySettling.hpp"
 #include "input/Keyboard.hpp"
 #include "input/KeysetKey.hpp"
 #include "input/MouseButton.hpp"
@@ -26,6 +27,7 @@ public:
 private:
   InputDevices* const _devices;
   InputChanges        _changes;
+  KeySettling         _keySettling;
   long long           _holdCycles;
   long long           _heldCycles;
   bool                _keysDown[Keyboard::KEY_COUNT];

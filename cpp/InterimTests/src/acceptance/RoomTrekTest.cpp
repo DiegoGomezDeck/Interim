@@ -18,9 +18,9 @@
 TEST_SUITE_BEGIN("acceptance");
 
 static const bool       WITHOUT_ALLGAMES_PACK    = !AltoIIPROMs::present() || !AltoIIDisks::goodDiabloPresent("allgames.dsk");
-static const long long  EXECUTIVE_CYCLE          = 80000000;
-static const long long  TERRAN_ALONE_CYCLES      = 28000000;
-static const long long  SIGHTED_CYCLES           = 50000000;
+static const long long  EXECUTIVE_CYCLE          = 75300000;
+static const long long  TERRAN_ALONE_CYCLES      = 26400000;
+static const long long  SIGHTED_CYCLES           = 56500000;
 static const long long  MESSAGE_CYCLES           = 40000000;
 static const ScreenArea OWN_TERRAN               = { 284, 537, 8, 16 };
 static const ScreenArea SIGHTED_TERRAN           = { 240, 507, 8, 16 };

@@ -20,7 +20,7 @@ TEST_SUITE_BEGIN("acceptance");
 static const bool       WITHOUT_PACK    = !AltoIIPROMs::present() || !AltoIIDisks::goodDiabloPresent("jam.dsk");
 static const long long  BOOT_CYCLES     = 60000000;
 static const long long  START_CYCLES    = 190000000;
-static const long long  RAYS_CYCLES     = 480000000;
+static const long long  RAYS_CYCLES     = 520000000;
 static const long long  ERASE_CYCLES    = 20000000;
 static const long long  TOOLS_CYCLES    = 400000000;
 static const long long  TREE_CYCLES     = 150000000;

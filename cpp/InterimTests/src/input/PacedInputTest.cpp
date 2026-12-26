@@ -5,6 +5,7 @@
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/InputPacer.hpp"
+#include "input/KeySettling.hpp"
 #include "input/Keyboard.hpp"
 #include "input/PacedInput.hpp"
 #include "snapshot/SnapshotCopy.hpp"
@@ -14,7 +15,7 @@
 
 
 static const int KBDAD = 0177034;
-static const int HOLD  = (int) InputPacer::HOLD_CYCLES;
+static const int HOLD  = (int) KeySettling::SETTLED_CYCLES;
 
 static std::vector<unsigned short> keyboardOf(const InputDevices& devices) {
   std::vector<unsigned short> words;
@@ -24,7 +25,7 @@ static std::vector<unsigned short> keyboardOf(const InputDevices& devices) {
   return words;
 }
 
-TEST_CASE("PacedInput passes the host's keys to the InputDevices through its InputPacer, one change held two fields") {
+TEST_CASE("PacedInput passes the host's keys to the InputDevices through its InputPacer, a press held six fields") {
   InputDevices devices;
   PacedInput   input(&devices);
   InputDevices expected;
@@ -37,7 +38,7 @@ TEST_CASE("PacedInput passes the host's keys to the InputDevices through its Inp
   CHECK(keyboardOf(devices) == keyboardOf(expected));
 }
 
-TEST_CASE("PacedInput types pasted text from the next elapse, one change each two fields: SHIFT_RIGHT, then H, for the H of Hi") {
+TEST_CASE("PacedInput types pasted text from the next elapse, one change each six fields when one is SHIFT: SHIFT_RIGHT, then H, for the H of Hi") {
   InputDevices devices;
   PacedInput   input(&devices);
   InputDevices expected;
