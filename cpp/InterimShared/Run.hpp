@@ -94,6 +94,8 @@ public:
 
   bool prints() const;
 
+  bool lastSheetOnTop() const;
+
   bool playsAudioDAC() const;
 
   const std::vector<std::string>& topics() const;

@@ -29,6 +29,7 @@ val RunObject_Emscripten::of(const Run& run) {
   object.set("drive1", run.drive1());
   object.set("featured", run.featured());
   object.set("prints", run.prints());
+  object.set("lastSheetOnTop", run.lastSheetOnTop());
   object.set("startsByItself", run.startsByItself());
   object.set("hasPowerButton", run.hasPowerButton());
   object.set("tridents", tridentsOf(run.tridents()));

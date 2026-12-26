@@ -16,6 +16,7 @@ private:
   static const std::string DRIVES_OF;
   static const std::string PRINTER_OF;
   static const std::string RECORD_LOWEST_CYCLES;
+  static const std::string PRINT_TWO_SHEETS;
   static const std::string RECORD_TABS_OPENED;
   static const std::string PDF_OF_THE_TAB;
   static const std::string COMMAND_LINE;

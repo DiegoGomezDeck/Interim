@@ -1262,8 +1262,8 @@
           showStatus(halted.text);
         },
         onAltoPagePrinted: function(machine, pages, png) {
-          cards[machine].addSheet(pages, png);
-          showStatus("Page " + pages + " is in the card of " + labels[machine] + ".");
+          cards[machine].addSheet(png);
+          showStatus("Sheet " + pages + " is in the card of " + labels[machine] + ".");
         },
         onRoomFocus: function(machine) {
           workers.forEach(function(worker) { worker.postMessage({ kind: "focus", machine: machine }); });

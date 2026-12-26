@@ -7,10 +7,29 @@ function AltoPrinter(run, name, ask) {
   var readers = [];
   var opened  = "";
 
-  function addSheet(pages, png) {
-    sheets.append(sheetFigure(pages, png, name + "-page-" + pages + ".png", openPDF));
+  function addSheet(png) {
+    var sheet = sheetFigure(png, openPDF, fileNameOf);
+    if (run.lastSheetOnTop) {
+      sheets.prepend(sheet);
+    }
+    else {
+      sheets.append(sheet);
+    }
+    numberThePages();
     empty.hidden = true;
     pdf.disabled = false;
+  }
+
+  function pageOf(sheet) {
+    return Array.from(sheets.children).indexOf(sheet) + 1;
+  }
+
+  function numberThePages() {
+    Array.from(sheets.children).forEach(function(sheet) { sheet.querySelector("img").alt = "Page " + pageOf(sheet); });
+  }
+
+  function fileNameOf(sheet) {
+    return name + "-page-" + pageOf(sheet) + ".png";
   }
 
   function clear() {

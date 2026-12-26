@@ -155,6 +155,10 @@ bool Run::prints() const {
   return printsOnDover() || printsOnHyType();
 }
 
+bool Run::lastSheetOnTop() const {
+  return printsOnDover();
+}
+
 bool Run::playsAudioDAC() const {
   return _playsAudioDAC;
 }

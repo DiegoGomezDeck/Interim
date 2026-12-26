@@ -52,9 +52,10 @@ void InterimMachine_iOS::provideItsScreen() {
 
 void InterimMachine_iOS::provideItsPDF(RoomLock* lock) {
   const PrintTray* tray = &_runSession.session()->printTray();
+  const Run*       run  = &_run;
   _cardView.printTrayView.pdfProvider = ^NSData* {
     const std::lock_guard<RoomLock>  locked(*lock);
-    const std::vector<unsigned char> pdf = PrintedPagesPDF::encode(tray->sheets());
+    const std::vector<unsigned char> pdf = PrintedPagesPDF::encode(tray->sheetsPrintedBy(*run));
     return [NSData dataWithBytes:pdf.data() length:pdf.size()];
   };
 }

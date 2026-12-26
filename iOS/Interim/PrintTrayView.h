@@ -11,7 +11,7 @@ class Run;
 
 + (instancetype)trayOf:(const Run&)run;
 
-- (instancetype)initWithPDFName:(NSString*)pdfName NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithPDFName:(NSString*)pdfName lastSheetOnTop:(BOOL)lastSheetOnTop NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 

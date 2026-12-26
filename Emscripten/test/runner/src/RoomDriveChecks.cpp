@@ -24,6 +24,13 @@ const std::string RoomDriveChecks::RECORD_LOWEST_CYCLES = R"js(() => {
   };
   watch();
 })js";
+const std::string RoomDriveChecks::PRINT_TWO_SHEETS     = R"js(([machine, bytes]) => {
+  const images = () => Array.from(document.querySelectorAll('#altoCard' + machine + ' .printer img'));
+  Module.onAltoPagePrinted(machine, 1, new Uint8Array(bytes));
+  const first = images()[0].src;
+  Module.onAltoPagePrinted(machine, 2, new Uint8Array(bytes));
+  return { first: images().findIndex(image => image.src === first), titles: images().map(image => image.alt) };
+})js";
 const std::string RoomDriveChecks::RECORD_TABS_OPENED   = R"js(() => {
   const open = window.open;
   window.interimTabs = [];
@@ -147,13 +154,15 @@ void RoomDriveChecks::testCardShowsTheSheetsItsAltoPrints(Report& report) const 
   const JSON writer = room.page().evaluate(PRINTER_OF, JSON(2));
   report.check("room: only the cards of an Alto with a Dover and of one with a HyType show the Printer, with no page yet and Download PDF disabled",
                client["shown"] == JSON(false) && server == JSON::object({ { "shown", true }, { "empty", true }, { "sheets", 0 }, { "pdf", false } }) && writer == server, JSON::object({ { "client", client }, { "server", server }, { "writer", writer } }).stringify());
-  for (const int pages : { 1, 2 }) {
-    room.page().evaluate("([pages, bytes]) => Module.onAltoPagePrinted(1, pages, new Uint8Array(bytes))", JSON::array({ pages, SheetPNG::byteList() }));
-  }
+  const JSON typed  = room.page().evaluate(PRINT_TWO_SHEETS, JSON::array({ 2, SheetPNG::byteList() }));
+  const JSON imaged = room.page().evaluate(PRINT_TWO_SHEETS, JSON::array({ 1, SheetPNG::byteList() }));
+  const JSON orders = JSON::object({ { "hytype", typed }, { "dover", imaged } });
+  report.check("room: the first sheet printed stays the first with a HyType and goes under the next one with a Dover, which prints the last page first, and the one at the top is always Page 1",
+               orders.stringify() == R"({"hytype":{"first":0,"titles":["Page 1","Page 2"]},"dover":{"first":1,"titles":["Page 1","Page 2"]}})", orders.stringify());
   const JSON printed = room.page().evaluate(PRINTER_OF, JSON(1));
   const JSON status  = room.page().textContent("#roomStatus");
   report.check("room: the card shows a thumbnail of each sheet its Alto prints, and the status says whose card has them",
-               printed == JSON::object({ { "shown", true }, { "empty", false }, { "sheets", 2 }, { "pdf", true } }) && status == JSON("Page 2 is in the card of Server."), JSON::object({ { "printed", printed }, { "status", status } }).stringify());
+               printed == JSON::object({ { "shown", true }, { "empty", false }, { "sheets", 2 }, { "pdf", true } }) && status == JSON("Sheet 2 is in the card of Server."), JSON::object({ { "printed", printed }, { "status", status } }).stringify());
   room.page().click("#altoTitle1 .name");
   room.saveThePage(_tests.build().output("room-printer.png"));
   const Page::Download png = room.page().download("#altoCard1 .printer figure:nth-child(2) .downloadPNG");

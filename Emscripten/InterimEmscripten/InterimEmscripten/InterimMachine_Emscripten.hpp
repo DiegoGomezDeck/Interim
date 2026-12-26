@@ -28,6 +28,7 @@
 class InterimMachine_Emscripten : public InterimSessionHost, public FocusableMachine, public SteppedMachine {
 private:
   const int                _index;
+  const Run                _run;
   const PROMImageFiles     _proms;
   RunSession               _runSession;
   PostedDisplay_Emscripten _display;

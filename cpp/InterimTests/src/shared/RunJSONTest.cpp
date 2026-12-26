@@ -84,6 +84,11 @@ TEST_CASE("RunJSON reads \"utilityPort\": \"hytype\" as a run whose Alto has a H
   CHECK(RunJSON::read("spruce-print.json", "{\"printer\": \"dover\", \"drive0\": null}").prints());
 }
 
+TEST_CASE("Run leaves the last sheet printed on top with a Dover, whose first page printed is not at the top of its stack (Spruce manual, Printer parameters), and not with a HyType") {
+  CHECK(RunJSON::read("spruce-print.json", "{\"printer\": \"dover\", \"drive0\": null}").lastSheetOnTop());
+  CHECK_FALSE(RunJSON::read("gypsy.json", "{\"utilityPort\": \"hytype\", \"drive0\": null}").lastSheetOnTop());
+}
+
 TEST_CASE("RunJSON refuses a device other than the loudspeaker and the HyType printer in the utility port") {
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"utilityPort\": \"diablo\", \"drive0\": null}"),
                        "the run x.json says utilityPort \"diablo\": it is \"loudspeaker\", \"hytype\" or null", std::invalid_argument);

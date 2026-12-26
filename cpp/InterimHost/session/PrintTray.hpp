@@ -1,9 +1,10 @@
 #ifndef PrintTray_hpp
 #define PrintTray_hpp
 
-#include "session/PrintTrayListener.hpp"
+#include "Run.hpp"
 #include "dover/PageSink.hpp"
 #include "dover/PrintedPage.hpp"
+#include "session/PrintTrayListener.hpp"
 
 #include <memory>
 #include <vector>
@@ -27,7 +28,7 @@ public:
 
   const PrintedPage& page(int index) const;
 
-  std::vector<const PrintedPage*> sheets() const;
+  std::vector<const PrintedPage*> sheetsPrintedBy(const Run& run) const;
 
 };
 

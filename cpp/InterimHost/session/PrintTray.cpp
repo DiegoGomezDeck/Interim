@@ -20,10 +20,10 @@ const PrintedPage& PrintTray::page(int index) const {
   return *_pages[(size_t) index];
 }
 
-std::vector<const PrintedPage*> PrintTray::sheets() const {
+std::vector<const PrintedPage*> PrintTray::sheetsPrintedBy(const Run& run) const {
   std::vector<const PrintedPage*> sheets;
   for (const std::unique_ptr<PrintedPage>& page : _pages) {
-    sheets.push_back(page.get());
+    sheets.insert(run.lastSheetOnTop() ? sheets.begin() : sheets.end(), page.get());
   }
   return sheets;
 }

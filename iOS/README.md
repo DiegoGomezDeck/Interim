@@ -79,7 +79,8 @@ A run with `"printer": "dover"` (`spruce-print.json`, `orbittest.json`) gets the
 out of the printer (`PrintedPageImage`, 1-bit gray from `PrintedPageRows`), and Share PDF, which offers the share sheet with `<run>.pdf`, every sheet printed so far
 (`PrintedPagesPDF`). A tap on any thumbnail opens that same PDF in Quick Look (`QLPreviewController`), Apple's viewer, with its pages, zoom, Done and
 share; a sheet printed while it is open is there the next time. `InterimMachine_iOS`, one Alto of the room, is its session's `PrintTrayListener`.
-An Alto without a printer has no strip in its card, and the right panel, which is the room's, shows no sheets.
+The thumbnails and the PDF follow the pile as one picks it up: with a Dover the last sheet printed goes first (`Run::lastSheetOnTop`), for Spruce prints
+the last page first; with a HyType, last. An Alto without a printer has no strip in its card, and the right panel, which is the room's, shows no sheets.
 `PrintTrayPanelTests` tests it with a page made by the test; the screenshot of a printed run is taken on a Mac.
 
 ## Sound

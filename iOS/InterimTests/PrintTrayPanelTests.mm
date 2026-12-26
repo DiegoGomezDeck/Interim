@@ -63,7 +63,7 @@ static NSArray<NSNumber*>* grayAt(UIImage* image, size_t x, size_t y) {
 }
 
 - (void)setUp {
-  _view       = [[PrintTrayView alloc] initWithPDFName:@"spruce-print.pdf"];
+  _view       = [[PrintTrayView alloc] initWithPDFName:@"spruce-print.pdf" lastSheetOnTop:NO];
   _view.frame = PRINTER;
 }
 
@@ -83,6 +83,28 @@ static NSArray<NSNumber*>* grayAt(UIImage* image, size_t x, size_t y) {
   XCTAssertEqual(_view.pageImages.count, (NSUInteger) 2);
   XCTAssertEqualObjects(grayAt(_view.pageImages[0], 10, 10), @[ @0 ]);
   XCTAssertEqualObjects(grayAt(_view.pageImages[1], 10, 10), @[ @255 ]);
+}
+
+- (void)testPutsEachSheetOfADoverWhichPrintsTheLastPageFirstBeforeTheOthers {
+  PrintTrayView* tray = [PrintTrayView trayOf:TestRuns::printing()];
+  tray.frame          = PRINTER_OF_THE_CARD;
+  [tray addPage:sheetPainted(UIColor.blackColor)];
+  [tray addPage:blankSheet()];
+  [tray layoutIfNeeded];
+  XCTAssertEqualObjects(grayAt(tray.pageImages[0], 10, 10), @[ @255 ]);
+  XCTAssertEqualObjects(grayAt(tray.pageImages[1], 10, 10), @[ @0 ]);
+  UIView* first  = [self thumbnailOfPage:@"Page 1" in:tray];
+  UIView* second = [self thumbnailOfPage:@"Page 2" in:tray];
+  XCTAssertEqual(CGRectGetMinX(first.frame), 0);
+  XCTAssertGreaterThan(CGRectGetMinX(second.frame), CGRectGetMaxX(first.frame));
+}
+
+- (void)testPutsEachSheetOfAHyTypeAfterTheOthers {
+  PrintTrayView* tray = [PrintTrayView trayOf:TestRuns::printingOnHyType()];
+  [tray addPage:sheetPainted(UIColor.blackColor)];
+  [tray addPage:blankSheet()];
+  XCTAssertEqualObjects(grayAt(tray.pageImages[0], 10, 10), @[ @0 ]);
+  XCTAssertEqualObjects(grayAt(tray.pageImages[1], 10, 10), @[ @255 ]);
 }
 
 - (void)testKeepsOfEachPageAThumbnailNoTallerThanTheTrayInTheShapeOfTheSheet {
@@ -143,20 +165,20 @@ static NSArray<NSNumber*>* grayAt(UIImage* image, size_t x, size_t y) {
 }
 
 - (CGRect)frameInTheTrayOfPage:(NSString*)title {
-  UIView* thumbnail = [self thumbnailOfPage:title];
+  UIView* thumbnail = [self thumbnailOfPage:title in:_view];
   return [thumbnail convertRect:thumbnail.bounds toView:_view];
 }
 
 - (void)testListensToATapOnEachThumbnail {
   [_view addPage:blankSheet()];
-  UIView* thumbnail = [self thumbnailOfPage:@"Page 1"];
+  UIView* thumbnail = [self thumbnailOfPage:@"Page 1" in:_view];
   XCTAssertTrue(thumbnail.userInteractionEnabled);
   XCTAssertTrue([thumbnail.gestureRecognizers.firstObject isKindOfClass:UITapGestureRecognizer.class]);
   XCTAssertTrue((thumbnail.accessibilityTraits & UIAccessibilityTraitButton) != 0);
 }
 
-- (UIView*)thumbnailOfPage:(NSString*)title {
-  for (UIView* thumbnail in _view.subviews.firstObject.subviews) {
+- (UIView*)thumbnailOfPage:(NSString*)title in:(PrintTrayView*)tray {
+  for (UIView* thumbnail in tray.subviews.firstObject.subviews) {
     if ([thumbnail.accessibilityLabel isEqualToString:title]) {
       return thumbnail;
     }

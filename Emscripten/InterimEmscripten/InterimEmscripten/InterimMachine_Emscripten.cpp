@@ -16,6 +16,7 @@ static const std::string NO_FOLDER = "";
 
 InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::string& promFolder, const Run& run) :
   _index(index),
+  _run(run),
   _proms(promFolder),
   _runSession(run, &_proms, NO_FOLDER, this),
   _display(index, _runSession.session()->screen()),
@@ -25,6 +26,7 @@ InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::strin
 
 InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::string& promFolder, const Run& run, const MachineSnapshot& snapshot) :
   _index(index),
+  _run(run),
   _proms(promFolder),
   _runSession(run, &_proms, snapshot, this),
   _display(index, _runSession.session()->screen()),
@@ -137,5 +139,5 @@ void InterimMachine_Emscripten::pagePrinted(const PrintTray& tray) {
 }
 
 std::vector<unsigned char> InterimMachine_Emscripten::printedPagesPDF() const {
-  return PrintedPagesPDF::encode(_runSession.session()->printTray().sheets());
+  return PrintedPagesPDF::encode(_runSession.session()->printTray().sheetsPrintedBy(_run));
 }

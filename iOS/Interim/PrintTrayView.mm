@@ -18,6 +18,7 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
 
 @implementation PrintTrayView {
   NSString*                     _pdfName;
+  BOOL                          _lastSheetOnTop;
   UIScrollView*                 _pages;
   NSMutableArray<UIImageView*>* _thumbnails;
   NSURL*                        _openedPDF;
@@ -28,13 +29,14 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
     return nil;
   }
   NSString* name = [NSString stringWithUTF8String:run.file().c_str()];
-  return [[PrintTrayView alloc] initWithPDFName:[name.stringByDeletingPathExtension stringByAppendingPathExtension:@"pdf"]];
+  return [[PrintTrayView alloc] initWithPDFName:[name.stringByDeletingPathExtension stringByAppendingPathExtension:@"pdf"] lastSheetOnTop:run.lastSheetOnTop()];
 }
 
-- (instancetype)initWithPDFName:(NSString*)pdfName {
+- (instancetype)initWithPDFName:(NSString*)pdfName lastSheetOnTop:(BOOL)lastSheetOnTop {
   self = [super initWithFrame:CGRectZero];
   if (self) {
     _pdfName             = [pdfName copy];
+    _lastSheetOnTop      = lastSheetOnTop;
     _pages               = [[UIScrollView alloc] initWithFrame:CGRectZero];
     _thumbnails          = [NSMutableArray array];
     _countLabel          = [[UILabel alloc] initWithFrame:CGRectZero];
@@ -75,10 +77,10 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
   UIImageView* thumbnail       = [[UIImageView alloc] initWithImage:[PrintTrayView thumbnailOf:image]];
   thumbnail.contentMode        = UIViewContentModeScaleAspectFit;
   thumbnail.backgroundColor    = UIColor.whiteColor;
-  thumbnail.accessibilityLabel = [PrintTrayView titleOfPage:_thumbnails.count];
   [PrintTrayView makeAButtonOf:thumbnail];
   [thumbnail addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(openPDF)]];
-  [_thumbnails addObject:thumbnail];
+  [_thumbnails insertObject:thumbnail atIndex:_lastSheetOnTop ? 0 : _thumbnails.count];
+  [self numberThePages];
   [_pages addSubview:thumbnail];
   _shareButton.enabled = YES;
   [self showTheCount];
@@ -90,8 +92,12 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
   _countLabel.text        = sheets == 0 ? @"No sheets yet" : sheets == 1 ? @"1 sheet" : [NSString stringWithFormat:@"%lu sheets", (unsigned long) sheets];
 }
 
-+ (NSString*)titleOfPage:(NSUInteger)page {
-  return [NSString stringWithFormat:@"Page %lu", (unsigned long) (page + 1)];
+- (void)numberThePages {
+  NSUInteger page = 0;
+  for (UIImageView* thumbnail in _thumbnails) {
+    page++;
+    thumbnail.accessibilityLabel = [NSString stringWithFormat:@"Page %lu", (unsigned long) page];
+  }
 }
 
 + (void)makeAButtonOf:(UIImageView*)thumbnail {

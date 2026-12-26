@@ -700,9 +700,10 @@ reload.
 An Alto with `"printer": "dover"` (`spruce-print.json`, `orbittest.json`) gets the Orbit board and a Dover, and one with `"utilityPort": "hytype"` (`gypsy.json`)
 the HyType daisy-wheel printer; the card of either shows the Printer. Its machine keeps the sheets in a `PrintTray` (`cpp/InterimHost`) and hands the
 page each one as a PNG (`PrintedPagePNG`, `cpp/InterimPlatform/printing`) through `Module.onAltoPagePrinted(machine,
-pages, png)`, `machine` the index of the Alto in its room, 0 for a run's: the card adds a thumbnail, stood up as
+pages, png)`, `machine` the index of the Alto in its room, 0 for a run's: the card adds a thumbnail, before the others with a Dover
+(`Run::lastSheetOnTop`: Spruce prints the last page first, so the last sheet out is the first of the pile) and after them with a HyType, stood up as
 the sheet comes out of the printer, with Download PNG (`<run>-page-<n>.png`, `<room>-<n>-page-<p>.png` in a room), and the status says whose card has it.
-Download PDF writes every sheet the Alto printed so far as `<run>.pdf` or `<room>-<n>.pdf`, asked to its Worker (`lanePrintedPagesPDF`, `PrintedPagesPDF`).
+Download PDF writes every sheet the Alto printed so far, in the order of the thumbnails (`PrintTray::sheetsPrintedBy`), as `<run>.pdf` or `<room>-<n>.pdf`, asked to its Worker (`lanePrintedPagesPDF`, `PrintedPagesPDF`).
 A click on any thumbnail opens that same PDF in a new tab, in the browser's own viewer; if the browser does not let the tab open, it downloads it.
 A run with another printer, or another device in its utility port, is refused, as `RunJSON` refuses it. `test/browser/printer-test.cpp` and the checks of `interim-browser-tests` test it with a
 page made by the test, not a Xerox sheet.
