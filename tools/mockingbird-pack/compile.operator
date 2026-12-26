@@ -1,0 +1,14 @@
+run 60000000
+type 0 Install\r
+run 60000000
+type 0 n
+run 20000000
+type 0 \r
+run 20000000
+type 0 Mockingbird\r
+run 20000000
+type 0 n
+run 80000000
+type 0 @compile-mockingbird.cm@\r
+await 0 36000000000 // Mockingbird is compiled
+save 0 disks/diablo/mockingbird-in-progress.dsk44

@@ -100,12 +100,17 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      TeX reads the widths of the letters in `.tfm` files, and those of 1980 are lost: `tools/tex-metrics` makes them, as `metrics` lists,
      from the fonts of the Dover called Clover (`clover.fonts`, 38 MB, the same that the Trident `spruce-server.dsk300` has), which print the
      pages, or from the metrics of Computer Modern of December 1980 in the directory of Tioga. `demo.tex`, `math.tex` and `compile-tex.cm` are ours.
+   - `tools/mockingbird-pack/`: `mockingbird-sources.dsk44`, with all that an Alto needs to compile Mockingbird (1982), laid out as `tools/tex-pack/` is.
+     Mockingbird is a program of the Dorado, not of the Alto: ours is a backport. `files` has its sources, those of the graphics of Cedar that it draws with,
+     its fonts and three scores, all from the [museum](https://xeroxparcarchive.computerhistory.org/_cd8_/mockingbird/.index.html). `system-files` has the Mesa 6 compiler and,
+     from `mesa6.dsk44`, its floating point. The three `.patch` files put the picture of the screen in the extended memory (`ScreenImpl`), draw white letters
+     on black in the way of the Alto (`AltoDeviceImpl`) and say that there is no microcode for the synthesizer (`MusicProcess`). `compile-mockingbird.cm` is ours.
 6. Places the disks (see below), downloading `tools/github-disks` (sha256) into `.cache/downloads/` first.
 7. Verifies `MANIFEST.sha256`, or writes it with `--write-manifest`. If a file differs, it stops here and changes nothing.
    What could not be downloaded, or is no longer the pinned file, is left out, with the packs that need it, unless the file
    installed before is still good. `--write-manifest` needs every file.
 8. Replaces `restricted/` and `gpl/` with the next ones, except `restricted/screenshots/`, `restricted/preservation/`,
-   `restricted/backgrounds/`, `restricted/snapshots/` and the packs of Ivy and TeX, and says what it downloaded and which files are new, changed or removed.
+   `restricted/backgrounds/`, `restricted/snapshots/` and the packs of Ivy, TeX and Mockingbird, and says what it downloaded and which files are new, changed or removed.
    Schematics and manuals that an earlier version placed in `restricted/bitsavers/` move to where `./fetch-documentation.sh` keeps them.
    If it left anything out, it ends with status 1 and a list of what: every other run and room works. Run it again later to get the rest:
    it downloads only what is missing. A site that does not answer is asked once each time.
@@ -129,6 +134,9 @@ Each build is a new pack, with its own dates, so `MANIFEST.sha256` does not list
 `restricted/disks/diablo/tex.dsk44`, with TeX (1980) compiled, comes in no archive either. `./build-tex-pack.sh` makes it, once,
 after `./fetch-resources.sh`: an Alto with no screen installs its OS, compiles and binds the sources of `tex-sources.dsk44`, in 10 to 20 minutes.
 It is not in `MANIFEST.sha256`, and `./fetch-resources.sh` keeps it.
+
+`restricted/disks/diablo/mockingbird.dsk44`, with Mockingbird compiled for the Alto, is made in the same way from `mockingbird-sources.dsk44`,
+once, by `./build-mockingbird-pack.sh`, in 15 to 30 minutes, and is kept too.
 
 ## Preservation
 

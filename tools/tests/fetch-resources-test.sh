@@ -102,6 +102,11 @@ SCRIPT
       echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
    done < "${ROOT}/tools/tex-pack/files" > "${SANDBOX}/tools/tex-pack/files"
    echo "tex-sources.dsk44 $(fakeTexPack | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/tex-pack/pack"
+   cp -R "${ROOT}/tools/mockingbird-pack" "${SANDBOX}/tools/"
+   while read -r url name sha256; do
+      echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
+   done < "${ROOT}/tools/mockingbird-pack/files" > "${SANDBOX}/tools/mockingbird-pack/files"
+   echo "mockingbird-sources.dsk44 $(fakeMockingbirdPack | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/mockingbird-pack/pack"
    cat > "${SANDBOX}/tools/tex-metrics" <<'SCRIPT'
 #!/bin/bash
 echo "metrics of $(cat "$1") as ${*:3}" > "$2"
@@ -137,20 +142,37 @@ fakeGypsyPack() {
 }
 
 fakeTexPack() {
-   local url name sha256 metrics source font
-   fakeBootFilePack disks/good/os20.16.empty.dsk $(cat "${ROOT}/tools/tex-pack/system-files")
+   local metrics source font
+   fakeSourcesPack tex
+   while read -r metrics source font; do
+      echo "${metrics}. from metrics of $(fakeFontsForTex "${source}") as ${font}"
+   done < "${ROOT}/tools/tex-pack/metrics"
+   fakeOurFiles tex demo.tex math.tex compile-tex.cm
+}
+
+fakeMockingbirdPack() {
+   fakeSourcesPack mockingbird
+   fakeOurFiles mockingbird compile-mockingbird.cm
+}
+
+fakeSourcesPack() {
+   local folder="${ROOT}/tools/$1-pack"
+   local url name sha256
+   fakeBootFilePack disks/good/os20.16.empty.dsk $(cat "${folder}/system-files")
    while read -r url name sha256; do
-      if [ -e "${ROOT}/tools/tex-pack/${name}.patch" ]; then
+      if [ -e "${folder}/${name}.patch" ]; then
          printf '%s. from document at %s with %s\r\n' "${name}" "${url}" "${name}.patch"
       elif [[ "${name}" != *.TFM && "${name}" != *.fonts ]]; then
          echo "${name}. from document at ${url}"
       fi
-   done < "${ROOT}/tools/tex-pack/files"
-   while read -r metrics source font; do
-      echo "${metrics}. from metrics of $(fakeFontsForTex "${source}") as ${font}"
-   done < "${ROOT}/tools/tex-pack/metrics"
-   for name in demo.tex math.tex compile-tex.cm; do
-      echo "${name}. from $(tr '\n' '\r' < "${ROOT}/tools/tex-pack/${name}")"
+   done < "${folder}/files"
+}
+
+fakeOurFiles() {
+   local program="$1" name
+   shift
+   for name in "$@"; do
+      echo "${name}. from $(tr '\n' '\r' < "${ROOT}/tools/${program}-pack/${name}")"
    done
 }
 
@@ -231,7 +253,7 @@ fakePackFile() {
       echo "${source#*:} of copydisk ${source%%:*}"
       return
    fi
-   if [[ "${source}" == *.dsk:* ]]; then
+   if [[ "${source}" == *.dsk:* || "${source}" == *.dsk44:* ]]; then
       echo "${source#*:}. of ${SANDBOX}/resources/.cache/converted-disks/${source%%:*}"
       return
    fi
@@ -410,6 +432,10 @@ runBuildTexPack() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_tex_pack' runBuildTexPack "${SANDBOX}/tools/fetch-resources.sh"
 }
 
+runBuildMockingbirdPack() {
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_mockingbird_pack' runBuildMockingbirdPack "${SANDBOX}/tools/fetch-resources.sh"
+}
+
 runRepairPacks() {
    bash -c 'source "$1"; repair_packs' runRepairPacks "${SANDBOX}/tools/fetch-resources.sh"
 }
@@ -521,6 +547,7 @@ runMainWithoutMirrors() {
       copy_14_sector_copydisks() { :; }
       build_gypsy_pack() { :; }
       build_tex_pack() { :; }
+      build_mockingbird_pack() { :; }
       repair_packs() { echo repair_packs >> "$ROOT/pack-steps"; }
       main "$@"
    ' runMainWithoutMirrors "${SANDBOX}/tools/fetch-resources.sh" "$@"
@@ -986,6 +1013,19 @@ OUTPUT="$(runBuildTexPack 2>&1)" || STATUS=$?
 assertFails "${STATUS}" "build_tex_pack fails when the pack does not have its pinned sha256"
 assertContains "${OUTPUT}" "fetch-resources: tex-sources.dsk44 does not convert to the pinned sha256 $(cut -d ' ' -f 2 "${SANDBOX}/tools/tex-pack/pack")" "build_tex_pack names the pack that does not have its pinned sha256"
 
+assertEachRow "mockingbird-pack/files" "https://xeroxparcarchive\.computerhistory\.org/[^ ]+![0-9]+(_/[^ ]+)? [^ /]+ ${SHA256}" \
+   "tools/mockingbird-pack/files pins each file of Mockingbird in the second PARC archive, some inside a dump, to a sha256, with its name"
+assertNoRepeated "mockingbird-pack/files" 2 "tools/mockingbird-pack/files names nothing twice"
+assertEachRow "mockingbird-pack/pack" "mockingbird-sources\.dsk44 ${SHA256}" "tools/mockingbird-pack/pack pins the pack of the sources of Mockingbird to a sha256"
+
+rm -f "${RECORDED_DOWNLOADS}"
+STATUS=0
+runBuildMockingbirdPack > /dev/null 2>&1 || STATUS=$?
+assertEquals "$(fakeMockingbirdPack)" "$(cat "${CACHE}/converted-disks/mockingbird-sources.dsk44" 2>&1)" "build_mockingbird_pack puts in a Diablo 44 pack with the OS the Mesa compiler and the reals of Mesa 6, the sources of Mockingbird with our patches, its scores and fonts, and our command file with the line ends of the Alto"
+assertEquals "0" "${STATUS}" "build_mockingbird_pack builds the pack of the sources of Mockingbird to its pinned sha256"
+assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/mockingbird-pack/files" | LC_ALL=C sort)" "$(downloadedUrls)" "build_mockingbird_pack downloads the files of Mockingbird from the archive of the Computer History Museum"
+assertContains "$(cat "${SANDBOX}/par-diablo44-calls")" "-1 ${CACHE}/converted-disks/mesa6.dsk44 -e RealImpl.bcd. ${CACHE}/pack-files/RealImpl.bcd." "build_mockingbird_pack takes the reals from a Diablo 44 pack as one"
+
 echo "${XMST76_URL}" > "${DIFFERENT_URLS}"
 rm -rf "${RESTRICTED}/disks" "${CACHE}/placed-disks"
 rm -f "${DOWNLOADS}/github/xmst76.dsk44"
@@ -1100,11 +1140,14 @@ mkdir -p "${INSTALLED}/disks/trident"
 echo "the pack of Ivy" > "${INSTALLED}/disks/trident/ivy.dsk300"
 mkdir -p "${INSTALLED}/disks/diablo"
 echo "the pack of TeX" > "${INSTALLED}/disks/diablo/tex.dsk44"
+echo "the pack of Mockingbird" > "${INSTALLED}/disks/diablo/mockingbird.dsk44"
 echo "the pack of Ivy, compressed" > "${INSTALLED}/disks/trident/ivy.dsk300.gz"
 OUTPUT="$(runMainWithoutMirrors --write-manifest 2>&1)" || true
 assertEquals "the pack of Ivy" "$(cat "${INSTALLED}/disks/trident/ivy.dsk300" 2>&1)" "fetch-resources keeps the pack of Ivy, which build-ivy-pack builds and nothing fetches"
 assertEquals "the pack of TeX" "$(cat "${INSTALLED}/disks/diablo/tex.dsk44" 2>&1)" "fetch-resources keeps the pack of TeX, which build-tex-pack builds and nothing fetches"
 assertEquals "0" "$(grep -c "tex.dsk44" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of TeX, which each computer builds"
+assertEquals "the pack of Mockingbird" "$(cat "${INSTALLED}/disks/diablo/mockingbird.dsk44" 2>&1)" "fetch-resources keeps the pack of Mockingbird, which build-mockingbird-pack builds and nothing fetches"
+assertEquals "0" "$(grep -c "mockingbird.dsk44" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of Mockingbird, which each computer builds"
 assertMissing "${INSTALLED}/disks/trident/ivy.dsk300.gz" "fetch-resources removes the compressed copy of the pack of Ivy that serve-wasm used to write"
 assertEquals "0" "$(grep -c "ivy.dsk300" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of Ivy, which each computer builds"
 assertEquals "fetch-resources: removed restricted/disks/trident/ivy.dsk300.gz" "$(grep "ivy.dsk300" <<< "${OUTPUT}")" "fetch-resources says that it removed that copy, and not the pack of Ivy"

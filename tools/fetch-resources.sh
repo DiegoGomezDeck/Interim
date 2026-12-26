@@ -16,7 +16,7 @@ readonly PRESERVATION="preservation"
 readonly DOCUMENTS="$PRESERVATION/schematics-manuals"
 readonly BACKGROUNDS="backgrounds"
 readonly SNAPSHOTS="snapshots"
-readonly BUILT_PACKS="disks/trident/ivy.dsk300 disks/diablo/tex.dsk44"
+readonly BUILT_PACKS="disks/trident/ivy.dsk300 disks/diablo/tex.dsk44 disks/diablo/mockingbird.dsk44"
 
 readonly ALTO_FILES_URL="https://github.com/hsnaves/alto_files.git"
 readonly ALTO_FILES_COMMIT="04de73a891b9ff0d2f9b8d4824d3349e50c86ca5"
@@ -338,6 +338,12 @@ pack_file() {
     echo "$PACK_FILES/${source#*:}."
     return
   fi
+  if [[ "$source" == *.dsk44:* ]]; then
+    mkdir -p "$PACK_FILES"
+    "$PAR_DIABLO44" -1 "$CONVERTED_DISKS/${source%%:*}" -e "${source#*:}." "$PACK_FILES/${source#*:}." >> "$image.log"
+    echo "$PACK_FILES/${source#*:}."
+    return
+  fi
   if [[ "$source" == *.zip:* ]]; then
     mkdir -p "$PACK_FILES"
     unzip -p "$RESTRICTED/${source%%:*}" "${source#*:}" > "$PACK_FILES/$(basename "${source#*:}")"
@@ -495,6 +501,13 @@ build_tex_pack() {
   insert_tex_metrics
   insert_our_files tex demo.tex math.tex compile-tex.cm
   verify_sources_pack tex
+}
+
+build_mockingbird_pack() {
+  start_sources_pack mockingbird
+  insert_sources mockingbird || return 1
+  insert_our_files mockingbird compile-mockingbird.cm
+  verify_sources_pack mockingbird
 }
 
 insert_tex_metrics() {
@@ -864,6 +877,7 @@ main() {
   copy_14_sector_copydisks
   build_gypsy_pack
   build_tex_pack
+  build_mockingbird_pack
   place_disks
   remove_finder_files "$RESTRICTED"
   remove_finder_files "$GPL"

@@ -70,6 +70,10 @@ buildTexPack() {
    buildCompiledPack tex TeX Tex.bcd "10 to 20"
 }
 
+buildMockingbirdPack() {
+   buildCompiledPack mockingbird Mockingbird music.bcd "15 to 30"
+}
+
 buildCompiledPack() {
    local program="$1" name="$2" bound="$3" minutes="$4"
    if [ ! -e "$(compiledPack "${program}")" ]; then
