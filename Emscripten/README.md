@@ -326,6 +326,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `menuedit.json` | Alto II XM | 1K | `disks/diablo/good/menuedit.dsk`, built by `fetch-resources.sh` | `MenuEdit`, two `Bcpl`, `Bldr` and `Lamp` |
 | `fog.json` | Alto II XM | 1K | `disks/diablo/good/fog.dsk`, built by `fetch-resources.sh` | `Laurel`, then its commands Get and Run with the mouse, and `Hare.txt` and `Fog` |
 | `mockingbird.json` | Alto II XM | 3K | `disks/diablo/mockingbird.dsk44`, built by `./build-mockingbird-pack.sh` | `Mesa.image music.bcd ballgame`, then `demo` as the name of another score |
+| `straw.json` | Alto II XM | 3K | `disks/diablo/straw.dsk44`, built by `./build-straw-pack.sh` | `Mesa.image Straw`, then the mouse, and `Page.press` to save the page |
 | `tex.json` | Alto II XM | 3K | `disks/diablo/tex.dsk44`, built by `./build-tex-pack.sh` | `Mesa.image Tex`, then `\input demo`, `\input math`, a line of text and `\end` |
 | `animation.json` | Alto I | 1K | `contralto2/Disks/animation.dsk` | the date `12/18 1200`, `@a`, then `resume asmall.sv` for Smalltalk-72 |
 | `music.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@hh`, `resume hh.sv2`, then `hh p` and LF (Down arrow) in Smalltalk-72 |

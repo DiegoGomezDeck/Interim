@@ -68,6 +68,9 @@ of what it shows, folded, with links to its sources: Wikipedia, those who made i
 - Mockingbird, backported from the Dorado: in `mockingbird`, the score editor of PARC for composers, of 1980 to 1982, opens a score, whose notes you change, move and
   add with the mouse. It never ran on an Alto: `./build-mockingbird-pack.sh`, after `./fetch-resources.sh`, has one compile its sources, with changes of ours, once, in 15 to 30
   minutes. There is no sound, as it needed a synthesizer, and its Print does not work yet.
+- Finished pages: in `straw`, an editor of 1980, you open a photograph, make it lighter, cut it or turn it, move it and add a drawing and letters to its page. Only its
+  sources survive for the Alto: `./build-straw-pack.sh`, after `./fetch-resources.sh`, has an Alto compile them, with changes of ours, once, in 5 to 15 minutes. It is slow with
+  photographs, a minute or more each time, as its manual warns.
 - Links: in `poppy`, a program of 1978, you click a term in bold to jump to where it is defined, in the same document or in another, Back returns, and you can add a
   link of your own. `./fetch-resources.sh` builds its pack from the files in the same archive. In the room `network-poppy` the same documents are on
   Ivy, a file server, as in 1978, and a link that Alan adds shows for Adele.

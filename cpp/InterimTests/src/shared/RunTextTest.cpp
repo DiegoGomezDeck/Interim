@@ -42,6 +42,13 @@ TEST_CASE("RunText sends who lacks the pack of TeX, which no archive has, to the
         "Not in the app: ./fetch-resources.sh, then ./build-ivy-pack.sh, then ./build-tex-pack.sh, then build again");
 }
 
+TEST_CASE("RunText sends who lacks the pack of Straw, which no archive has, to the script that compiles it, after those of the other packs") {
+  CHECK(RunText::missingPacks({"disks/diablo/straw.dsk44"}) ==
+        "The app was built without straw.dsk44.\n\nRun ./build-straw-pack.sh and, when it ends, build the app again.");
+  CHECK(RunText::notInTheApp({"disks/diablo/straw.dsk44", "disks/diablo/mockingbird.dsk44"}) ==
+        "Not in the app: ./build-mockingbird-pack.sh, then ./build-straw-pack.sh, then build again");
+}
+
 TEST_CASE("RunText sends who lacks the pack of Mockingbird, which no archive has, to the script that compiles it, after those of the other packs") {
   CHECK(RunText::missingPacks({"disks/diablo/mockingbird.dsk44"}) ==
         "The app was built without mockingbird.dsk44.\n\nRun ./build-mockingbird-pack.sh and, when it ends, build the app again.");
