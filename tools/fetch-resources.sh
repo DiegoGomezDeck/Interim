@@ -24,10 +24,13 @@ readonly CONTRALTO2_URL="https://github.com/jdersch/Contralto2.git"
 readonly CONTRALTO2_COMMIT="e3681fbc30d129172b4c306aaee8c4e71ae1a458"
 readonly PALO_URL="https://github.com/hsnaves/palo.git"
 readonly PALO_COMMIT="5998a08186660786566d16b57f386d90083012d9"
+readonly PARC_RECOVERIES_URL="https://github.com/DiegoGomezDeck/parc-recoveries.git"
+readonly PARC_RECOVERIES_COMMIT="eeed660dc441aee725d5171495a088678223833e"
 
 readonly ALTO_FILES="$CACHE/alto_files"
 readonly CONTRALTO2="$CACHE/Contralto2"
 readonly PALO="$CACHE/palo"
+readonly PARC_RECOVERIES="$CACHE/parc-recoveries"
 readonly PAR="$CACHE/par"
 readonly PAR_DIABLO44="$CACHE/par-diablo44"
 readonly PAR_14_SECTORS="$CACHE/par-14-sectors"
@@ -62,6 +65,7 @@ readonly GYPSY_FILES="$ROOT/tools/gypsy-pack/files"
 readonly GYPSY_PACK="$ROOT/tools/gypsy-pack/pack"
 readonly GYPSY_BASE_PACK="$CONTRALTO2/Contralto/Disks/music.dsk"
 readonly FILES_GYPSY_REPLACES="chrisrock.sv2. emusic.sv2. fbrand3.sv2. feasting.sv2. ftest.sv2."
+readonly PYGMALION_PACK="$ROOT/tools/pygmalion-pack/pack"
 readonly DOWNLOADS="$CACHE/downloads"
 readonly SOURCES_OS_DISK="$ALTO_FILES/disks/good/os20.16.empty.dsk"
 readonly TEX_METRICS="$ROOT/tools/tex-metrics"
@@ -101,7 +105,7 @@ fetch_repository() {
   mkdir -p "$directory"
   git -C "$directory" init -q
   git -C "$directory" remote add origin "$url"
-  git -C "$directory" fetch -q --depth 1 origin "$commit"
+  git -C "$directory" fetch -q --depth 1 origin "$commit" || return 1
   git -C "$directory" checkout -q FETCH_HEAD
   note_download "$url"
 }
@@ -506,6 +510,28 @@ insert_gypsy_files() {
   done < "$GYPSY_FILES"
 }
 
+build_pygmalion_pack() {
+  local name sha256 built image
+  read -r name sha256 < "$PYGMALION_PACK"
+  built="$DOWNLOADS/pygmalion/$name"
+  image="$CONVERTED_DISKS/$name"
+  if [ ! -e "$built" ] || ! has_digest 256 "$sha256" "$built"; then
+    if ! follow_pygmalion_recipe "$built" > "$image.log"; then
+      log "leaving out $name, whose recipe did not build it" >&2
+      note_not_downloaded "$PARC_RECOVERIES_URL"
+      return
+    fi
+  fi
+  cp "$built" "$image"
+  verify_conversion "$name" "$image" "$sha256"
+}
+
+follow_pygmalion_recipe() {
+  mkdir -p "$(dirname "$1")"
+  fetch_repository "$PARC_RECOVERIES_URL" "$PARC_RECOVERIES_COMMIT" "$PARC_RECOVERIES" &&
+    "$PARC_RECOVERIES/alto/pygmalion/build-pygmalion-pack.sh" "$1"
+}
+
 build_tex_pack() {
   start_sources_pack tex
   insert_sources tex || return 1
@@ -901,6 +927,7 @@ main() {
   assemble_program_packs
   copy_14_sector_copydisks
   build_gypsy_pack
+  build_pygmalion_pack
   build_tex_pack
   build_mockingbird_pack
   build_straw_pack

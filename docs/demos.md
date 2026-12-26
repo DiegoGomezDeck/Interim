@@ -49,6 +49,9 @@ of what it shows, folded, with links to its sources: Wikipedia, those who made i
   last two by changing the running system; the run `st76` has the scrolling too.
 - Smalltalk-72: the run `music` plays the Music System; the run `animation` draws with turtles, one of them following the
   mouse, and turns and grows boxes, objects of a class typed there.
+- Icons: the run `pygmalion` is Pygmalion, of 1975, by David Canfield Smith, where icons took their name: you show it with the mouse how to double a 5,
+  and it doubles a 21 by itself; it also works out a factorial, step by step. Its disk was lost: the program is the listing of the thesis, typed in, with changes of ours to
+  run. It has two snapshots, as it takes a quarter of an hour to start. `./fetch-resources.sh` builds its pack with the published recipe [pygmalion](https://github.com/DiegoGomezDeck/parc-recoveries/tree/main/alto/pygmalion).
 - Smalltalk-76 pictures and programs: the run `st76` shows the five pictures of its disk, an elf and a balloon among them;
   the run `st76-boots` starts QuickSilver, a publication layout system, and two calendars, and its help says what to open in each.
 - Smalltalk-80: the runs `st80-maststlk`, `st80-asprstlk` and `st80-st80src` start three of its images. Their help asks them a sum
@@ -237,6 +240,8 @@ script downloads them, as they have the packs inside; without its file a room or
 | `xmsmall.snapshot` | The run `xmsmall` with Smalltalk-76 open and the three demos Steve Jobs saw written, the first one selected: only `doit` is left |
 | `griffin-three-altos.snapshot` | The run `griffin` with the three Altos of AltoCover drawn, which takes ten minutes, to draw on top of them |
 | `simmos-ready.snapshot` | The run `simmos` with SimMOS loaded, which takes two and a half minutes, to go straight to the first gate |
+| `pygmalion-to-teach.snapshot` | The run `pygmalion` with Pygmalion on the screen, which takes a quarter of an hour, to teach it a program with the mouse |
+| `pygmalion-factorial.snapshot` | The run `pygmalion` with a 3 in the icon that knows the factorial: only `Eval (6)` is left |
 | `optical-mouse-chip.snapshot` | The run `optical-mouse` with the whole chip drawn, which takes more than ten minutes, to go straight to its sensors and its corners |
 | `network-poppy.snapshot` | The room `network-poppy` with its Gateway and Ivy in operation, and Poppy open for Alan and Adele: only `Info` is left |
 | `smalltalks.snapshot` | The room `smalltalks` with its three Smalltalks open |

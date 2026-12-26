@@ -27,8 +27,8 @@ TEST_CASE("RunCatalogue reads every run the web launcher offers, with no problem
 
 static const std::string EXECUTIVE_HELP = "Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.";
 
-TEST_CASE("Every web run that boots into the Alto Executive ends its help with the Executive's commands (Executive User's Guide, version 11), and the runs that boot elsewhere do not: bravox boots straight into Bravo X, animation, animbkup, gypsy and music boot the 1975 OS, whose command processor is the file command, with no Name.~ commands") {
-  const std::set<std::string> elsewhere = {"bravox.json", "animation.json", "animbkup.json", "gypsy.json", "music.json"};
+TEST_CASE("Every web run that boots into the Alto Executive ends its help with the Executive's commands (Executive User's Guide, version 11), and the runs that boot elsewhere do not: bravox boots straight into Bravo X, animation, animbkup, gypsy, music and pygmalion boot the 1975 OS, whose command processor is the file command, with no Name.~ commands") {
+  const std::set<std::string> elsewhere = {"bravox.json", "animation.json", "animbkup.json", "gypsy.json", "music.json", "pygmalion.json"};
   const RunFolderFiles        folder(CommittedRuns::runFolder());
   const RunCatalogue          catalogue(&folder);
   size_t                      found     = 0;
@@ -165,12 +165,12 @@ TEST_CASE("Of the web runs only Mockingbird, a program of the Dorado, says that 
 }
 
 static const std::map<std::string, std::set<std::string>> RUNS_ABOUT = {
-  {"smalltalk", {"animation.json", "animbkup.json", "diablo44-blank.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
+  {"smalltalk", {"animation.json", "animbkup.json", "diablo44-blank.json", "music.json", "pygmalion.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
   {"games", {"astro-roids.json", "breakout.json", "clark-games.json", "cutie.json", "galaxian.json", "games.json", "gamesb.json", "invaders.json", "iran-wars.json", "kids.json", "life.json", "mastermind.json", "maze.json", "missile-command.json", "mugshot.json", "netboot-games.json", "othello.json", "pac-man-6.json", "pac-man.json", "pinball.json", "polish-pong.json", "pool.json", "reversi.json", "rubic.json", "star-wars.json", "trek-79.json", "turkey.json"}},
   {"demos", {"alto-clock.json", "dali-clock.json", "dancing-cube.json", "globe.json", "kal.json", "kaleidoscope.json", "kinetic.json", "petal.json", "polygons.json"}},
   {"office", {"ale.json", "bravo.json", "bravox.json", "bravox-bfs.json", "bravox54.json", "calculator.json", "cholla.json", "crumple.json", "dds.json", "draw.json", "fog.json", "font-sampler.json", "fred.json", "griffin.json", "gsl.json", "gypsy.json", "icarus.json", "laurel-jam.json", "markup.json", "mockingbird.json", "nonprog.json", "nonprog-bfs.json", "optical-mouse.json", "poppy.json", "proofreader.json", "sil.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json", "straw.json", "symmetry.json", "tex.json", "ugh.json", "viewdata.json"}},
   {"network", {"cable-diag.json", "gateway.json", "ifs.json", "ivy.json", "onedisklily.json"}},
-  {"programming", {"animation.json", "animbkup.json", "basic.json", "bcpl.json", "bcplprog.json", "beads.json", "boggsifsscavdisk.json", "diablo44-blank.json", "jam.json", "johnsson-3kramtest.json", "josh.json", "laurel-jam.json", "menuedit.json", "mesa5.json", "mesa6.json", "mesaprog.json", "music.json", "simmos.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "tajo.json", "xmsmall.json", "xmst76.json"}},
+  {"programming", {"animation.json", "animbkup.json", "basic.json", "bcpl.json", "bcplprog.json", "beads.json", "boggsifsscavdisk.json", "diablo44-blank.json", "jam.json", "johnsson-3kramtest.json", "josh.json", "laurel-jam.json", "menuedit.json", "mesa5.json", "mesa6.json", "mesaprog.json", "music.json", "pygmalion.json", "simmos.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "tajo.json", "xmsmall.json", "xmst76.json"}},
   {"tests", {"crttest.json", "diag.json", "diags.json", "dmt.json", "keytest.json", "madtest.json", "orbittest.json", "tdisk4.json", "tdisk8.json"}},
   {"system", {"alto-boots.json", "experimental.json", "ifs-trident.json", "neptune.json", "os12.5.empty.json", "os20.16.empty.json", "stancsl.json", "trident-blank.json"}}
 };
@@ -274,6 +274,7 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"icarus.json", {"icarus2"}},
   {"optical-mouse.json", {"icarus2", "NewMouseRev3"}},
   {"madtest.json", {"MADTEST"}},
+  {"pygmalion.json", {"12/18 1200", "smalltalk", "filin ALLDEFS", "junta", "mem 109 _ 0 - 512`", "expand 200`", "filin 'start.st'`", "init`", "filin 'factorial.st'`", "constant 3`", "store (6) value`", "Eval (6)`", "constant 6`"}},
   {"markup.json", {"MARKUP"}},
   {"neptune.json", {"Neptune"}},
   {"sil.json", {"Sil OMCircuit.sil", "Sil OpticalMouse.sil", "Sil om-fig10.sil", "Sil"}},
@@ -523,4 +524,13 @@ TEST_CASE("The web run optical-mouse can start from a snapshot with the whole ch
   CHECK(room.snapshots()[0].help().find("RED on `Bot`, type `8` and press ESC") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("hold SPACE and click BLUE") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("LYON") != std::string::npos);
+}
+
+TEST_CASE("The web run pygmalion can start from two snapshots, as it takes an Alto a quarter of an hour: one to teach Pygmalion a program with the mouse, and one with the icon factorial, whose help says how to evaluate it") {
+  const Room room = roomOfRun("pygmalion.json");
+  REQUIRE(room.snapshots().size() == 2);
+  CHECK(room.snapshots()[0].file() == "snapshots/pygmalion-to-teach.snapshot");
+  CHECK(room.snapshots()[0].help().find("double") != std::string::npos);
+  CHECK(room.snapshots()[1].file() == "snapshots/pygmalion-factorial.snapshot");
+  CHECK(room.snapshots()[1].help().find("`Eval (6)`") != std::string::npos);
 }

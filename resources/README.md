@@ -103,6 +103,10 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      URL, name in the pack and sha256; `pack` has the name of the pack and its sha256. They go into a copy of ContrAlto's `music.dsk`,
      whose OS is that of April 15, 1975: Gypsy does not start on the later ones. `tools/prepare-pack-for-1975-os` then does what
      `par` does not: that OS reads the free pages in `sys.stat`, and Gypsy wants the spare word of every file in `SysDir` to be 0.
+   - `tools/pygmalion-pack/`: `pygmalion.dsk`, with Smalltalk-72 and Pygmalion (1975). No image of its pack is known: its published recipe,
+     [pygmalion](https://github.com/DiegoGomezDeck/parc-recoveries/tree/main/alto/pygmalion), pinned by commit, makes it from the listing of the thesis and
+     ContrAlto's `animation.dsk`. It needs `python3` and `patch`. `pack` has the name of the pack and its sha256. The pack stays in
+     `resources/.cache`, so the recipe runs only once.
    - `tools/tex-pack/`: `tex-sources.dsk44`, with all that an Alto needs to compile TeX (1980), a Diablo 44 pack, as a Diablo 31
      fills up before the end. `system-files` has the Mesa 6 compiler and its definitions, `files` the sources in the
      [museum](https://xeroxparcarchive.computerhistory.org/cyan/tex/mesatex79sources/.index.html), one per row: URL, name and sha256. The three `.patch` files are our changes, with LF where the Alto has CR.

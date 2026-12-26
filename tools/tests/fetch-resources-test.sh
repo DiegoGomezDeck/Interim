@@ -469,6 +469,28 @@ runBuildBeadsPack() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_beads_pack' runBuildBeadsPack "${SANDBOX}/tools/fetch-resources.sh"
 }
 
+runBuildPygmalionPack() {
+   rm -f "${SANDBOX}/recipes"
+   PATH="${FAKE_BIN}:${PATH}" bash -c '
+      source "$1"
+      readonly RECORDS="$2"
+      readonly RECIPE="$2/recipe-of-pygmalion"
+      fetch_repository() {
+         echo "$1 $2" >> "$RECORDS/recipes"
+         mkdir -p "$3/alto/pygmalion"
+         cp "$RECIPE" "$3/alto/pygmalion/build-pygmalion-pack.sh"
+      }
+      mkdir -p "$CONVERTED_DISKS"
+      build_pygmalion_pack
+      printf "%s" "$NOT_DOWNLOADED"
+   ' runBuildPygmalionPack "${SANDBOX}/tools/fetch-resources.sh" "${SANDBOX}"
+}
+
+installRecipeOfPygmalion() {
+   printf '#!/bin/bash\n%s\n' "$1" > "${SANDBOX}/recipe-of-pygmalion"
+   chmod +x "${SANDBOX}/recipe-of-pygmalion"
+}
+
 runRepairPacks() {
    bash -c 'source "$1"; repair_packs' runRepairPacks "${SANDBOX}/tools/fetch-resources.sh"
 }
@@ -579,6 +601,7 @@ runMainWithoutMirrors() {
       assemble_program_packs() { echo assemble_program_packs >> "$ROOT/pack-steps"; }
       copy_14_sector_copydisks() { :; }
       build_gypsy_pack() { :; }
+      build_pygmalion_pack() { :; }
       build_tex_pack() { :; }
       build_mockingbird_pack() { :; }
       build_straw_pack() { :; }
@@ -1019,6 +1042,34 @@ STATUS=0
 OUTPUT="$(runBuildGypsyPack 2>&1)" || STATUS=$?
 assertFails "${STATUS}" "build_gypsy_pack fails when the pack does not have its pinned sha256"
 assertContains "${OUTPUT}" "fetch-resources: gypsy.dsk does not convert to the pinned sha256 $(cut -d ' ' -f 2 "${SANDBOX}/tools/gypsy-pack/pack")" "build_gypsy_pack names the pack that does not have its pinned sha256"
+
+assertEachRow "pygmalion-pack/pack" "pygmalion\.dsk ${SHA256}" "tools/pygmalion-pack/pack pins the pack of Pygmalion to a sha256"
+echo "pygmalion.dsk $(echo "the pack of Pygmalion" | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/pygmalion-pack/pack"
+PACK="${CACHE}/converted-disks/pygmalion.dsk"
+
+installRecipeOfPygmalion 'exit 1'
+STATUS=0
+OUTPUT="$(runBuildPygmalionPack 2>&1)" || STATUS=$?
+assertEquals "0" "${STATUS}" "build_pygmalion_pack goes on when its recipe fails, as when it cannot download"
+assertMissing "${PACK}" "build_pygmalion_pack leaves out the pack of Pygmalion when its recipe fails"
+assertContains "${OUTPUT}" "fetch-resources: leaving out pygmalion.dsk, whose recipe did not build it" "build_pygmalion_pack says that it leaves out the pack"
+assertContains "${OUTPUT}" "could not get https://github.com/DiegoGomezDeck/parc-recoveries.git" "build_pygmalion_pack notes the recipe among what could not be downloaded"
+
+installRecipeOfPygmalion 'echo "the pack of Pygmalion" > "$1"'
+STATUS=0
+runBuildPygmalionPack > /dev/null 2>&1 || STATUS=$?
+assertEquals "0" "${STATUS}" "build_pygmalion_pack builds the pack of Pygmalion to its pinned sha256"
+assertEquals "the pack of Pygmalion" "$(cat "${PACK}" 2>&1)" "build_pygmalion_pack takes the pack that the recipe writes"
+assertEquals "yes" "$(passes grep -qxE 'https://github\.com/DiegoGomezDeck/parc-recoveries\.git [0-9a-f]{40}' "${SANDBOX}/recipes")" "build_pygmalion_pack takes the published recipe at a pinned commit"
+
+rm -f "${PACK}"
+runBuildPygmalionPack > /dev/null 2>&1 || true
+assertEquals "the pack of Pygmalion" "$(cat "${PACK}" 2>&1)" "build_pygmalion_pack takes the pack it already built"
+assertMissing "${SANDBOX}/recipes" "build_pygmalion_pack does not follow the recipe again when it already has the pack"
+
+echo "an older pack" > "${DOWNLOADS}/pygmalion/pygmalion.dsk"
+runBuildPygmalionPack > /dev/null 2>&1 || true
+assertEquals "the pack of Pygmalion" "$(cat "${PACK}" 2>&1)" "build_pygmalion_pack follows the recipe again when the pack it built is another one"
 
 assertEachRow "tex-pack/files" "https://xeroxparcarchive\.computerhistory\.org/[^ ]+![0-9]+ [^ /]+ ${SHA256}" \
    "tools/tex-pack/files pins each file of TeX in the second PARC archive to a sha256, with its name"
