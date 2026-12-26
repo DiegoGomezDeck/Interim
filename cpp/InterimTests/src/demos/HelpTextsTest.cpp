@@ -459,6 +459,12 @@ TEST_CASE("The help of every run that has the menus of Bravo X starts with a let
   }
 }
 
+TEST_CASE("The help of Gypsy says which of its two folders opens the document that takes bold, and that Ctrl+F lets a text of the other one take it") {
+  const std::string help = folder(HELP / "runs").text("gypsy.html");
+  CHECK(help.find("Miscellaneous programs, files, etc.") != std::string::npos);
+  CHECK(help.find("<kbd>Ctrl+F</kbd>") != std::string::npos);
+}
+
 TEST_CASE("The card of each Alto on a room's cable has as commands what the steps of the room's help type on it, in their order") {
   for (const std::string& stem : stemsIn(HELP / "rooms")) {
     const Room                                 room     = WebRooms::room(stem + ".json");
