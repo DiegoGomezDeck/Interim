@@ -1,0 +1,15 @@
+*start*
+Date: 26 Dec. 2026 4:00 pm GMT (Saturday)
+From: Interim
+Subject: A tree, in JaM
+
+This picture is a program. Give it to JaM and look.
+
+(star) (* ) .def
+(blank) ( ) .def
+(end) (
+) .def
+(row) (.dup size .exch .sub (blank .print) .cvx .rept
+.dup (star .print) .cvx .rept end .print) .cvx .def
+(tree) ((size) .exch .def 1 size (row 1 .add) .cvx .rept .pop) .cvx .def
+9 tree

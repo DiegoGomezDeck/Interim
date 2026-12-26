@@ -102,6 +102,7 @@ std::vector<Origin> Origins::packs() {
     assembledFrom("font-sampler.dsk", PARC_ARCHIVE, "PARC's font sampler and the widths of its fonts, with Bravo and ten fonts from the museum's Alto archive, and a page and a user.cm of Interim, on a copy of spruce-server.dsk without two of its documents", PARC_ARCHIVE_SITE + "indigo/fonts/.index.html"),
     assembledFrom("griffin.dsk", PARC_ARCHIVE, "Griffin, its fonts and its drawings", PARC_ARCHIVE_SITE + "indigo/griffin/.index.html"),
     assembledFrom("jam.dsk", PARC_ARCHIVE, "JaM, its font and its programs", PARC_ARCHIVE_SITE + "indigo/jam/.index.html"),
+    assembledFrom("laurel-jam.dsk", PARC_ARCHIVE, "Laurel 6 and the JaM that runs in it, with a Laurel.Profile and a letter of Interim", PARC_ARCHIVE_SITE + "indigo/jam/laurel/.index.html"),
     assembledFrom("simmos.dsk", PARC_ARCHIVE, "SimMOS, JaM and the circuit bobrow.sim, with Mesa, and a shift register and the inputs of the circuit, of Interim", PARC_ARCHIVE_SITE + "indigo/da/simmos/.index.html"),
     assembledFrom("tajo.dsk", PARC_ARCHIVE, "SmallAltoTajo and Blow, with its list of chips, and Mesa", PARC_ARCHIVE_SITE + "indigo/dandelion/cpe/sddpromtools/.index.html"),
     assembledFrom("symmetry.dsk", PARC_ARCHIVE, "17 pages of symmetry patterns, with a command file of Interim, on a copy of spruce-server.dsk without two of its documents", PARC_ARCHIVE_SITE + "indigo/jds/escher/.index.html"),

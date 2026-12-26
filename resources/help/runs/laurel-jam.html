@@ -1,0 +1,46 @@
+<p>A letter has arrived with a picture in it, but the picture is a program in JaM, the ancestor of PostScript. You give it to JaM and see it, without leaving the mail. Douglas Brotz and John Warnock made this JaM for Laurel in June 1981.</p>
+<details data-include="disks"></details>
+<details data-include="mouse"></details>
+<ol>
+  <li>
+    <h3>Open Laurel</h3>
+    <p><code class="type">Laurel</code></p>
+    <p class="see">The windows of the mail, in about a minute and a half: the list of letters above, the letter you read in the middle and the one you write below. It says <samp>Login please.</samp>, and you do not need to.</p>
+  </li>
+  <li>
+    <h3>Read the letter</h3>
+    <p>Click <b class="red">RED</b> on <samp>Display</samp>, in the middle menu.</p>
+    <p class="see"><samp>A tree, in JaM</samp>: five short definitions and <samp>9 tree</samp>.</p>
+  </li>
+  <li>
+    <h3>Run JaM</h3>
+    <p>Click <b class="red">RED</b> on <samp>Run</samp>, the last word of the lower menu.</p>
+    <p class="see"><samp>Program {}</samp>, under the menu.</p>
+    <p><code class="type">JaM</code></p>
+    <p class="see">In about half a minute, <samp>JaM of 8-Jun-81 23:10:04</samp> and an asterisk, in the lower window. JaM waits for you there, and the letter is still above.</p>
+  </li>
+  <li>
+    <h3>Give it the picture</h3>
+    <p>Hold <kbd>Shift</kbd> down. Click <b class="red">RED</b> on the first parenthesis of <samp>(star)</samp>, and <b class="blue">BLUE</b> just after <samp>9 tree</samp>, the last line. A dotted line marks what you take. Let <kbd>Shift</kbd> go.</p>
+    <p class="see">The lines of the letter go down to JaM, as if you typed them, and a tree of asterisks appears. If <samp>9 tree</samp> waits at the end, press <kbd>Return</kbd>.</p>
+  </li>
+  <li>
+    <h3>Ask for another</h3>
+    <p><code class="type">5 tree</code></p>
+    <p class="see">A smaller one. The letter did not bring a drawing: it brought how to draw it.</p>
+  </li>
+  <li>
+    <h3>Change what it is made of</h3>
+    <p><code class="type">(star) (o ) .def</code></p>
+    <p><code class="type">5 tree</code></p>
+    <p class="see">A tree of letters o.</p>
+  </li>
+  <li>
+    <h3>Leave</h3>
+    <p><code class="type">.quit</code></p>
+    <p class="see"><samp>End of Message.</samp> You are in Laurel again, and what JaM wrote stays as a letter that you could send. <b class="red">RED</b> on <samp>Quit</samp>, at the top right, and <kbd>Esc</kbd> take you to the Executive.</p>
+  </li>
+</ol>
+<details><summary>How the letter is read</summary><p>In JaM the numbers and the texts go first and the command last, as in PostScript: <code>2 3 .add</code> adds two and three. The commands of JaM start with a point, and a text goes between parentheses. <code>(tree) (...) .cvx .def</code> gives a name to a piece of program, and from then on <code>tree</code> is one more command.</p><p>This JaM draws with letters only. Its commands for lines and curves were in files apart, which Laurel 6 cannot load: the run <code>jam</code> has them.</p></details>
+<details data-include="executive"></details>
+<details data-include="history-laurel-jam"></details>

@@ -116,9 +116,9 @@ void RunFileChecks::testCommittedFilesSayWhatTheyAreAndWhatToDo(Report& report) 
   }
   std::sort(threeK.begin(), threeK.end());
   std::vector<std::string> wanted = commanded;
-  wanted.insert(wanted.end(), { "basic.json", "beads.json", "cholla.json", "gateway.json", "griffin.json", "jam.json", "kal.json", "kids.json", "mockingbird.json", "simmos.json", "straw.json", "tajo.json", "tex.json" });
+  wanted.insert(wanted.end(), { "basic.json", "beads.json", "cholla.json", "gateway.json", "griffin.json", "jam.json", "kal.json", "kids.json", "laurel-jam.json", "mockingbird.json", "simmos.json", "straw.json", "tajo.json", "tex.json" });
   std::sort(wanted.begin(), wanted.end());
-  report.check("runs: the 3K control RAM is for the Smalltalk-80 runs, the Mesa Alto Gateway, whose GateParameterAlto stops on the 1K RAM, Griffin, JaM, Mockingbird, SimMOS, Straw, TeX and the programs for children, written in Mesa 6, whose screen stays blank on it, BASIC and Kal, which refuse to run without it, Beads, which falls into Swat on the 1K RAM, Cholla, which misses clicks on it, and Tajo, which is slower on it", threeK == wanted, strings(threeK).stringify());
+  report.check("runs: the 3K control RAM is for the Smalltalk-80 runs, the Mesa Alto Gateway, whose GateParameterAlto stops on the 1K RAM, Griffin, JaM, Mockingbird, SimMOS, Straw, TeX and the programs for children, written in Mesa 6, whose screen stays blank on it, BASIC and Kal, which refuse to run without it, Beads, which falls into Swat on the 1K RAM, Cholla, which misses clicks on it, Tajo, which is slower on it, and JaM inside Laurel, which does not start on the 1K RAM", threeK == wanted, strings(threeK).stringify());
   const auto helpOf = [&runs](const std::string& file) {
     for (const CommittedFiles::File& run : runs) {
       if (run.file == file) {

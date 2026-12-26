@@ -330,6 +330,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `menuedit.json` | Alto II XM | 1K | `disks/diablo/good/menuedit.dsk`, built by `fetch-resources.sh` | `MenuEdit`, two `Bcpl`, `Bldr` and `Lamp` |
 | `tajo.json` | Alto II XM | 3K | `disks/diablo/good/tajo.dsk`, built by `fetch-resources.sh` | `Mesa.image SmallAltoTajo Blow`, then the mouse; on 1K it is slower |
 | `fog.json` | Alto II XM | 1K | `disks/diablo/good/fog.dsk`, built by `fetch-resources.sh` | `Laurel`, then its commands Get and Run with the mouse, and `Hare.txt` and `Fog` |
+| `laurel-jam.json` | Alto II XM | 3K | `disks/diablo/good/laurel-jam.dsk`, built by `fetch-resources.sh` | `Laurel`, then its commands Display and Run with the mouse, `JaM`, and the letter given to it with Shift |
 | `mockingbird.json` | Alto II XM | 3K | `disks/diablo/mockingbird.dsk44`, built by `./build-mockingbird-pack.sh` | `Mesa.image music.bcd ballgame`, then `demo` as the name of another score |
 | `straw.json` | Alto II XM | 3K | `disks/diablo/straw.dsk44`, built by `./build-straw-pack.sh` | `Mesa.image Straw`, then the mouse, and `Page.press` to save the page |
 | `beads.json` | Alto II XM | 3K | `disks/diablo/beads.dsk44`, built by `./build-beads-pack.sh` | `Mesa beads`, then `noop2` and its answers, `nnmny`, and `half` for a larger drawing |

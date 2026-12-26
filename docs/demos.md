@@ -147,6 +147,9 @@ The games for two are [rooms](#rooms).
   `kaleidoscope`, `kinetic`, `petal` and `polygons` draw figures without end.
 - `fog` measures how hard a text is to read, by the length of its words, its sentences and its paragraphs. It is of 1980 and works inside Laurel, the mail program: you
   give it a letter and it answers with another. The run has a fable, of index 3, and the start of a speech of Lincoln, of index 10.
+- `laurel-jam` is JaM, the ancestor of PostScript, inside Laurel, as Doug Brotz and John Warnock joined them in June 1981 to send each other pictures by mail. A letter
+  brings a drawing written as a program: you give it to JaM with Shift and the mouse, and the tree appears under the letter. This JaM draws with letters only; `jam` has
+  lines and curves.
 - Programs inside the mail: Laurel, the mail program, has a command, Run, that runs others in its window. In `basic` it is a BASIC, of 1983, and its help writes a
   program that draws a sine; in `kal`, a kaleidoscope that draws another figure when you give it other numbers. They need no mail server, and
   `./fetch-resources.sh` builds the pack they share from the files in the second archive of the Computer History Museum.

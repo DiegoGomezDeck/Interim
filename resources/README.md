@@ -74,6 +74,8 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      `fog.dsk` has Laurel 6 with another, Fog, which does not run in Laurel 6.1, and two texts of `tools/fog-pack/` for it to measure.
      `network-watch.dsk` has GateControl and PupWatch, to watch a network.
      `tajo.dsk` has SmallAltoTajo, the windows of the programmers of Mesa, with Mesa, and Blow, one of their tools, with its list of memory chips.
+     `laurel-jam.dsk` has Laurel 6 with the JaM of June 1981 that runs in it, and in its mail file the letter of `tools/laurel-jam-pack/`.
+     It starts from `nonprog.dsk`, whose clock has the time zone of PARC: on the OS disk, JaM shows another date.
      `sil.dsk` starts from a pack of `tools/pack-repairs`, `repaired/` and its name in place of the OS disk, and adds three drawings of the
      optical mouse to the Sil of `stancsl.dsk`.
      `poppy-net.dsk` has the same documents with their links as they were, and `Chat.run`: `./build-ivy-pack.sh` stores them on Ivy
