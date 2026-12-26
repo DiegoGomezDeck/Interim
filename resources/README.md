@@ -67,6 +67,8 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      [second archive](https://xeroxparcarchive.computerhistory.org/): `parc-archive/name` is a file of `tools/parc-archive-files`, which
      has one per row: URL, name and sha256. `poppy.dsk` has Poppy and its net of documents: `local-links/` before a file takes
      `[ivy]<poppy>`, the server and directory that its links name, out of it, so that they open the copies on the pack.
+     `simmos.dsk` has SimMOS, JaM and Mesa, which run it, the circuit `bobrow.sim` of PARC, and our `tools/simmos-pack/`: a shift register
+     and what goes into that circuit.
      `laurel-programs.dsk` has Laurel 6.1 with two of the programs that it runs, BASIC and Kal, and our `tools/laurel-pack/profile.txt`,
      the `Laurel.Profile` that Laurel asks for before it starts.
      `fog.dsk` has Laurel 6 with another, Fog, which does not run in Laurel 6.1, and two texts of `tools/fog-pack/` for it to measure.
