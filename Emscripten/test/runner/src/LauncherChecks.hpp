@@ -59,6 +59,8 @@ private:
   static const std::string              ICON_LINKS;
   static const std::string              HELP_IS_SHOWN;
   static const std::string              HELP_PANEL;
+  static const std::string              ABOUT_INTERIM_IS_READY;
+  static const std::string              ABOUT_INTERIM;
   static const std::string              ABOUT_IS_SHOWN;
   static const std::string              ABOUT;
   static const std::string              ICON_LINKS_OF;
@@ -134,6 +136,10 @@ private:
   void testLauncherShowsTheCreditsOnAPhone(Report& report) const;
 
   void testLauncherShowsTheGeneralHelp(Report& report) const;
+
+  void testLauncherTellsWhatInterimIsFromItsIcon(Report& report) const;
+
+  void testTheDoorsOfTheTextAboutInterimLeadToTheMuseumTheHelpAndTheCredits(Report& report) const;
 
   void testLauncherTellsWhatTheAltoWas(Report& report) const;
 

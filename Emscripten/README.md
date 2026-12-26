@@ -405,6 +405,12 @@ help of the apps: the drawing of the Alto's keyboard with the key of today for e
 A room has it in its panel. Its link to the keyboard demo opens the run `keytest` in a tab of its own, so a room keeps
 running. `interim.css` hides what is only for the iOS app (`.onlyIOS`).
 
+### About Interim
+
+The icon before the title of the lobby (`#openInterim`) opens a dialog (`#aboutInterim`) with `help/about-interim.html`: what Interim is,
+its version with the day and the commit of the build, its licence, and doors to the museum, the general help and the credits, which
+close it. `build-wasm.sh` stamps the version (`tools/stamp-version.sh`); a bare `make` leaves it without day nor commit.
+
 ### What the Alto was
 
 Above the rooms the lobby tells what the Alto was and what was made with it (`#about`), the text `help/about.html`: its first

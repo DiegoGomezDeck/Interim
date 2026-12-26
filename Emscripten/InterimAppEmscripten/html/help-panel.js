@@ -3,6 +3,7 @@ function HelpPanel(element, typeOnTheAlto) {
   var SHARED        = "shared/";
   var USING_INTERIM = "using-interim";
   var ABOUT         = "about";
+  var ABOUT_INTERIM = "about-interim";
   var DEMO_FILE     = /^(rooms|runs)\/([^\/]+)\.json$/;
   var running       = false;
 
@@ -50,6 +51,10 @@ function HelpPanel(element, typeOnTheAlto) {
     return showText(ABOUT);
   }
 
+  function showAboutInterim() {
+    return showText(ABOUT_INTERIM);
+  }
+
   function showText(name) {
     return fetchHelp(name).then(function(fragment) { return showSteps(fragment, []); }).catch(function() {});
   }
@@ -65,5 +70,5 @@ function HelpPanel(element, typeOnTheAlto) {
       typeOnTheAlto(Number(button.dataset.machine), button.dataset.typed);
     }
   });
-  return { show: show, showUsingInterim: showUsingInterim, showAbout: showAbout, enable: enable };
+  return { show: show, showUsingInterim: showUsingInterim, showAbout: showAbout, showAboutInterim: showAboutInterim, enable: enable };
 }

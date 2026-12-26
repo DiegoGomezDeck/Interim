@@ -3,7 +3,8 @@
 How to do the demo of each room (`rooms/`) and each run (`runs/`), from start to end. Each text has the name of its JSON
 file. `using-interim.html` is the general help of the apps: the keyboard, the mouse, the fingers and the rest that every room
 shares. The lobby shows it, and the panel of every room, under Using Interim. `about.html` is the text of the lobby on the
-Alto and what was made with it. `shared/` has the sections that several texts
+Alto and what was made with it. `about-interim.html` is what the icon of the lobby opens: what Interim is, its version, its licence and
+the doors to the rest. `shared/` has the sections that several texts
 include. We write them, so they are in git.
 
 A text is a fragment of HTML with every tag closed. `HelpText` (`cpp/InterimHost/help/`) turns it into what the web page and
@@ -22,6 +23,7 @@ the iOS app show.
 | `<div data-include="keyboard"></div>` | `shared/keyboard.html`, the Alto's keyboard with the key of today for each one: in the general help and in that of `keytest` |
 | `class="onlyWeb"`, `class="onlyIOS"` | What only one of the apps shows (`interim.css`) |
 | `<a class="demo" href="room.html?room=runs/keytest.json" target="_blank">` | Opens a demo: the web in another tab, the iOS app in place of the room, after asking |
+| `<a class="door" href="#credits">` | Leads to another part of the lobby, only in `about-interim.html`: `#about`, `#lobbyHelp` or `#credits` |
 | `<a href="https://..." target="_blank" rel="noopener">` | Opens a site: the web in another tab, the iOS app in the browser. Only https |
 
 The page shows the `description` of the JSON above the text, so the text does not repeat it. Every text includes `disks`,
@@ -40,6 +42,9 @@ the packs that a script of ours makes: 1 January 1980.
 `about.html`, the text of the lobby, lists in `<ul class="inventions">` what was invented on the Alto, one line each: who, when, a link
 to the source and, where a run shows it, its demo. If something came before, the line says so. A demo link opens a run, not a room,
 as the iOS app only opens those.
+
+`shared/version.html` is the version of both apps, that of the iOS project. `tools/stamp-version.sh` adds to it, in the page and in the
+bundle, the day and the commit of the build, and `changed` when the files built were not those of the commit.
 
 A drawing is an SVG of ours, never a screenshot, which would show Xerox software.
 

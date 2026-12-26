@@ -149,6 +149,25 @@ const std::string LauncherChecks::HELP_PANEL = R"js(() => {
     demo:     { href: demo.getAttribute('href'), target: demo.target }
   };
 })js";
+const std::string LauncherChecks::ABOUT_INTERIM_IS_READY = "() => document.querySelector('#interimText h2') !== null";
+const std::string LauncherChecks::ABOUT_INTERIM          = R"js(() => {
+  const icon   = document.querySelector('#openInterim img');
+  const dialog = document.getElementById('aboutInterim');
+  const title  = document.querySelector('.brand').getBoundingClientRect();
+  return {
+    drawn:       icon.complete && icon.naturalWidth > 0,
+    name:        document.getElementById('openInterim').getAttribute('aria-label'),
+    beforeTitle: icon.getBoundingClientRect().right <= title.left,
+    titleHeight: title.height,
+    open:        dialog.open,
+    focused:     document.activeElement.id,
+    picture:     dialog.querySelector('img').naturalWidth > 0,
+    version:     dialog.querySelector('.version').textContent.trim(),
+    help:        document.getElementById('lobbyHelp').checkVisibility(),
+    path:        location.pathname + location.hash,
+    overflows:   document.documentElement.scrollWidth > innerWidth
+  };
+})js";
 const std::string LauncherChecks::ABOUT_IS_SHOWN = "() => document.querySelector('#about h2') !== null";
 const std::string LauncherChecks::ABOUT = R"js(() => {
   const about = document.getElementById('about');
@@ -243,6 +262,8 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherShowsWhereEachPackAndPROMComesFrom(report); });
   checks.add([this](Report& report) { testLauncherShowsTheCreditsOnAPhone(report); });
   checks.add([this](Report& report) { testLauncherShowsTheGeneralHelp(report); });
+  checks.add([this](Report& report) { testLauncherTellsWhatInterimIsFromItsIcon(report); });
+  checks.add([this](Report& report) { testTheDoorsOfTheTextAboutInterimLeadToTheMuseumTheHelpAndTheCredits(report); });
   checks.add([this](Report& report) { testLauncherTellsWhatTheAltoWas(report); });
   checks.add([this](Report& report) { testAppLinksToTheLauncher(report); });
   checks.add([this](Report& report) { testEveryPageLinksTheInterimIcons(report); });
@@ -884,6 +905,38 @@ void LauncherChecks::testLauncherShowsTheGeneralHelp(Report& report) const {
                before["shown"] == JSON(false) && before["expanded"] == JSON("false") && opened["shown"] == JSON(true) && opened["expanded"] == JSON("true") && opened["drawing"] == JSON(true) && closed["shown"] == JSON(false), shown.stringify());
   report.check("app: the general help opens the keyboard demo in a tab of its own, so a room keeps running",
                opened["demo"] == JSON::object({ { "href", "room.html?room=runs/keytest.json" }, { "target", "_blank" } }), shown.stringify());
+  checkNoPageErrors(report, page->errors());
+}
+
+void LauncherChecks::testLauncherTellsWhatInterimIsFromItsIcon(Report& report) const {
+  for (const Device& device : { Device::window(1280, 800), Device::window(375, 667) }) {
+    const auto page = openLauncherWithARun(device);
+    page->waitedForFunction(ABOUT_INTERIM_IS_READY, JSON(), App::STATUS_TIMEOUT_MILLIS);
+    const JSON before = page->evaluate(ABOUT_INTERIM);
+    page->click("#openInterim");
+    const JSON opened = page->evaluate(ABOUT_INTERIM);
+    page->click("#closeInterim");
+    const JSON closed = page->evaluate(ABOUT_INTERIM);
+    const JSON shown  = JSON::object({ { "before", before }, { "opened", opened }, { "closed", closed } });
+    report.check("app: the launcher shows the icon of Interim before its title, a button called About Interim, with no sideways scrolling and the title no taller than a button for a finger",
+                 before["drawn"] == JSON(true) && before["name"] == JSON("About Interim") && before["beforeTitle"] == JSON(true) && before["overflows"] == JSON(false) && before["titleHeight"].asNumber() <= Device::TAP_TARGET_PIXELS, shown.stringify());
+    report.check("app: the icon opens the text about Interim, with its picture and its version, and Close, ready for the keyboard, closes it",
+                 before["open"] == JSON(false) && opened["open"] == JSON(true) && opened["picture"] == JSON(true) && opened["focused"] == JSON("closeInterim") && opened["version"].asString().rfind("Version ", 0) == 0 && closed["open"] == JSON(false), shown.stringify());
+    checkNoPageErrors(report, page->errors());
+  }
+}
+
+void LauncherChecks::testTheDoorsOfTheTextAboutInterimLeadToTheMuseumTheHelpAndTheCredits(Report& report) const {
+  const auto page = openLauncherWithARun();
+  page->waitedForFunction(ABOUT_INTERIM_IS_READY, JSON(), App::STATUS_TIMEOUT_MILLIS);
+  for (const std::string door : { "#about", "#credits", "#lobbyHelp" }) {
+    page->click("#openInterim");
+    page->click("#aboutInterim a.door[href='" + door + "']");
+    const JSON shown  = page->evaluate(ABOUT_INTERIM);
+    const bool isHelp = door == "#lobbyHelp";
+    report.check("app: the door " + door + " of the text about Interim closes it and leads there",
+                 shown["open"] == JSON(false) && shown["help"] == JSON(isHelp) && shown["path"] == JSON("/app/" + (isHelp ? "#credits" : door)), shown.stringify());
+  }
   checkNoPageErrors(report, page->errors());
 }
 

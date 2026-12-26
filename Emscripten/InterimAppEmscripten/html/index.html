@@ -15,7 +15,7 @@
     <style>
       main { max-width: 1240px; margin: 0 auto; padding: 24px; }
       .intro { margin: 0 0 20px; color: var(--muted); }
-      #about { max-width: 820px; margin: 0 0 20px; padding: 14px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+      #about { scroll-margin-top: 72px; max-width: 820px; margin: 0 0 20px; padding: 14px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
       #about:empty { display: none; }
       #about h2 { margin: 0 0 6px; font-size: 18px; }
       #about p { margin: 0 0 8px; }
@@ -71,6 +71,14 @@
       #runsStatus { color: var(--danger); white-space: pre-line; }
       .masthead { position: sticky; z-index: 2; top: 0; }
       .masthead .button { white-space: nowrap; }
+      #openInterim { flex: none; padding: 0; border: 0; border-radius: 8px; background: none; }
+      #openInterim img { display: block; }
+      #aboutInterim form { display: flex; justify-content: center; }
+      @media (max-width: 700px) {
+        .brand { flex: 1; font-size: 14px; line-height: 20px; }
+        .masthead .spacer { display: none; }
+        .masthead .button { padding: 0 8px; }
+      }
       #lobbyHelp { position: fixed; z-index: 1; top: 0; right: 0; bottom: 0; overflow-y: auto; padding-top: 64px; background: var(--surface); }
       #lobbyHelp[hidden] { display: none; }
       #credits { margin-top: 40px; scroll-margin-top: 72px; }
@@ -99,6 +107,7 @@
   </head>
   <body>
     <header class="masthead">
+      <button type="button" id="openInterim" aria-label="About Interim" title="About Interim" aria-haspopup="dialog"><img src="icons/icon-192.png" alt="" width="36" height="36"></button>
       <h1 class="brand">Interim Alto Lobby</h1>
       <span class="spacer"></span>
       <button type="button" id="openHelp" class="button" aria-controls="lobbyHelp" aria-expanded="false">Help</button>
@@ -132,6 +141,11 @@
       <div id="lobbyUsingInterim" class="helpPanelPart helpText"></div>
     </aside>
 
+    <dialog id="aboutInterim" aria-label="About Interim">
+      <div id="interimText" class="helpText"></div>
+      <form method="dialog"><button id="closeInterim" autofocus>Close</button></form>
+    </dialog>
+
     <script src="help-panel.js"></script>
     <script src="origins-list.js"></script>
     <script src="opened-files.js"></script>
@@ -147,6 +161,7 @@
       var SNAPSHOTS     = "snapshots.json";
       var NONE_SAVED    = [];
       var COMMAND_FOUND = "Command: ";
+      var LOBBY_HELP    = "#lobbyHelp";
 
       function fetchResponse(url) {
         return fetch(url).then(function(response) {
@@ -406,10 +421,25 @@
         document.getElementById("runsStatus").textContent = "Cannot list the runs: " + failure.message;
       }
 
+      function showTheHelp(isShown) {
+        document.getElementById("lobbyHelp").hidden = !isShown;
+        document.getElementById("openHelp").setAttribute("aria-expanded", isShown);
+      }
+
       function showOrHideTheHelp() {
-        var panel    = document.getElementById("lobbyHelp");
-        panel.hidden = !panel.hidden;
-        document.getElementById("openHelp").setAttribute("aria-expanded", !panel.hidden);
+        showTheHelp(document.getElementById("lobbyHelp").hidden);
+      }
+
+      function enterTheDoor(event) {
+        var door = event.target.closest("a.door");
+        if (door === null) {
+          return;
+        }
+        document.getElementById("aboutInterim").close();
+        if (door.hash === LOBBY_HELP) {
+          event.preventDefault();
+          showTheHelp(true);
+        }
       }
 
       function showThatItIsNotOpened(failure) {
@@ -417,6 +447,8 @@
       }
 
       document.getElementById("openHelp").addEventListener("click", showOrHideTheHelp);
+      document.getElementById("openInterim").addEventListener("click", function() { document.getElementById("aboutInterim").showModal(); });
+      document.getElementById("aboutInterim").addEventListener("click", enterTheDoor);
       OpenedFiles().openWith(document.getElementById("openRun"), document.getElementById("openedFile"), showThatItIsNotOpened);
 
       var fetchedRuns = fetchRuns();
@@ -428,6 +460,7 @@
           showOrigins(Module.origins());
           HelpPanel(document.getElementById("lobbyUsingInterim"), function() {}).showUsingInterim();
           HelpPanel(document.getElementById("about"), function() {}).showAbout();
+          HelpPanel(document.getElementById("interimText"), function() {}).showAboutInterim();
           fetchedRuns.then(function(runs) { showDemos(runs.fetched, runs.saved, runs.rooms, runs.savedSnapshots); }).catch(showThatTheRunsCannotBeListed);
         }
       };
