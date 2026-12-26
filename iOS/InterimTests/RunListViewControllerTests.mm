@@ -1,4 +1,5 @@
 #import "CreditsViewController.h"
+#import "DesktopDither.h"
 #import "LobbyBandView.h"
 #import "LobbyCaptionView.h"
 #import "LobbyCardCell.h"
@@ -225,8 +226,8 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   [field sendActionsForControlEvents:UIControlEventEditingChanged];
 }
 
-- (void)testListsTheRunsOnTheSmalltalkDesktop {
-  XCTAssertTrue(CGColorGetPattern(_controller.collectionView.backgroundColor.CGColor) != NULL);
+- (void)testListsTheRunsOnTheFlatGrayOfTheDesktopThatDoesNotFlickerWhileItScrolls {
+  XCTAssertEqualObjects(_controller.collectionView.backgroundColor, [DesktopDither flatGray]);
 }
 
 - (void)testPutsTheCardsSideBySideOnAnIPadAllTheOnesOfARowAsTall {

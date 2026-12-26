@@ -5,6 +5,9 @@
 static const uint8_t B = 0;
 static const uint8_t W = 255;
 
+static const CGFloat HALF_THE_LIGHT = 0.5;
+static const CGFloat ONE_GRAY_LEVEL = 0.005;
+
 @interface DesktopDitherTests : XCTestCase
 @end
 
@@ -30,6 +33,17 @@ static const uint8_t W = 255;
 
 - (void)testRepeatsTheTileAsAPatternColor {
   XCTAssertTrue(CGColorGetPattern([DesktopDither colorAtScale:2].CGColor) != NULL);
+}
+
+- (void)testLooksFromAfarLikeAFlatGrayWithHalfTheLightOfWhite {
+  CGColorSpaceRef light = CGColorSpaceCreateWithName(kCGColorSpaceLinearSRGB);
+  CGColorRef      gray  = CGColorCreateCopyByMatchingToColorSpace(light, kCGRenderingIntentDefault, [DesktopDither flatGray].CGColor, NULL);
+  XCTAssertTrue(CGColorGetPattern([DesktopDither flatGray].CGColor) == NULL);
+  for (size_t i = 0; i < 3; i++) {
+    XCTAssertEqualWithAccuracy(CGColorGetComponents(gray)[i], HALF_THE_LIGHT, ONE_GRAY_LEVEL);
+  }
+  CGColorRelease(gray);
+  CGColorSpaceRelease(light);
 }
 
 - (NSArray<NSNumber*>*)grayLevelsOf:(UIImage*)image {

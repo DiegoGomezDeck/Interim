@@ -112,6 +112,7 @@ static NSString* textOf(const std::string& text) {
 
 - (void)viewDidLoad {
   [super viewDidLoad];
+  self.collectionView.backgroundColor      = [DesktopDither flatGray];
   self.collectionView.alwaysBounceVertical = YES;
   self.collectionView.keyboardDismissMode  = UIScrollViewKeyboardDismissModeOnDrag;
   [self.collectionView registerClass:LobbyCardCell.class forCellWithReuseIdentifier:CARD];
@@ -264,11 +265,6 @@ static NSString* textOf(const std::string& text) {
     [UIApplication.sharedApplication openURL:link options:@{} completionHandler:nil];
   }];
   [self.navigationController pushViewController:credits animated:YES];
-}
-
-- (void)viewIsAppearing:(BOOL)animated {
-  [super viewIsAppearing:animated];
-  self.collectionView.backgroundColor = [DesktopDither colorAtScale:self.traitCollection.displayScale];
 }
 
 - (void)viewWillLayoutSubviews {

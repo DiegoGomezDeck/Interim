@@ -38,8 +38,8 @@ points, so on an iPhone SE the keys are about 17 points wide and 27 tall.
 
 ## Info
 
-The room the screen leaves shows the `backgroundImage` of the run or of the room, or its `backgroundColor` (see the web's README; `RunBackground`; over an image each panel has a black rim on its inner edge, `EdgePanelView`), and plain black when it does not say one, so that no dither blurs the edges of the Alto screen (the lobby keeps the
-Smalltalk desktop, `DesktopDither`, and shows the card of a run or a room on its `backgroundColor`, `RunBackground`). The right panel shows the room's or the run's name and description,
+The room the screen leaves shows the `backgroundImage` of the run or of the room, or its `backgroundColor` (see the web's README; `RunBackground`; over an image each panel has a black rim on its inner edge, `EdgePanelView`), and plain black when it does not say one, so that no dither blurs the edges of the Alto screen (the lobby is on
+`DesktopDither::flatGray`, the gray that the dither of the Smalltalk desktop looks like from afar, because the dither itself flickers while it scrolls, and shows the card of a run or a room on its `backgroundColor`, `RunBackground`). The right panel shows the room's or the run's name and description,
 with the commands between backticks in a monospaced font, the `backgroundCredit` of its image and where its packs and PROMs come from (`InfoView`, `InfoText::of`). How the
 fingers, a mouse and a keyboard work the Alto is in Using Interim (Help). It scrolls when longer than its room. What belongs to one Alto is in its card.
 
@@ -332,7 +332,7 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
 ## Layout
 
 - `Interim/`: the app. `SceneDelegate` shows `RunListViewController`, a card (`LobbyCard`, `cpp/InterimHost`) for each run of a `RunCatalogue`
-  (`cpp/InterimShared`) and room a `LobbySelection` shows, on the Smalltalk desktop under an opaque bar, and, when one is chosen,
+  (`cpp/InterimShared`) and room a `LobbySelection` shows, on a flat gray under an opaque bar, and, when one is chosen,
   starts it, after a `HostAddressAlert` asks for the station number of a run on the cable; as the `AltoViewControllerDelegate`
   it switches it off and shows the lobby again when Lobby is confirmed, and saves the room in its `UserSnapshots` (`cpp/InterimPlatform`) under the name, and with the contents, a `SaveSnapshotViewController` asks for. Of a room or run with snapshots, its own or the user's (a run is a `RunRoom` of `cpp/InterimHost`) it pushes `StartChoiceViewController`, which shows the `OfferedSnapshots`
   (`cpp/InterimPlatform`) of the room, and starts `Interim_iOS` with the `RoomStart` (Strategy) chosen, `StartFromScratch` or `StartFromSnapshot`; the controller, the `PointerMouse` and the `RoomScreensView`
