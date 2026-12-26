@@ -184,6 +184,10 @@ public class Run {
       return printsOnDover() || printsOnHyType();
    }
 
+   public final boolean lastSheetOnTop() {
+      return printsOnDover();
+   }
+
    public final boolean playsAudioDAC() {
       return _playsAudioDAC;
    }
