@@ -2,6 +2,7 @@
 
 #include "credits/Credits.hpp"
 
+#include <algorithm>
 #include <set>
 #include <string>
 #include <vector>
@@ -32,4 +33,11 @@ TEST_CASE("Credits tells what each one gave and links to a site of its own") {
 
 TEST_CASE("Credits introduces the sites as where the PROMs and packs are downloaded from") {
   CHECK(Credits::introduction().find("download") != std::string::npos);
+}
+
+TEST_CASE("The credit of the PARC archive sends to where each pack comes from, which names every pack, so that a new one adds nothing here") {
+  const std::vector<Credit> credits = Credits::all();
+  const auto                archive = std::find_if(credits.begin(), credits.end(), [](const Credit& credit) { return credit.name() == "Computer History Museum: PARC archive"; });
+  REQUIRE(archive != credits.end());
+  CHECK(archive->contribution().find("below, where each pack comes from") != std::string::npos);
 }
