@@ -176,6 +176,19 @@ assertEquals "went on after status 1" "$(tail -n 1 "${FAKES}/output")" \
 
 mkdir -p "${FAKE_BUILD}/release/app" "${FAKE_BUILD}/debug/app" "${FAKE_RESOURCES}/restricted"
 
+RELEASE_VERSION="${FAKE_BUILD}/release/app/help/shared/version.html"
+DEBUG_VERSION="${FAKE_BUILD}/debug/app/help/shared/version.html"
+"${ROOT}/tools/stamp-version.sh" "${ROOT}/resources/help/shared/version.html" "${FAKES}/version"
+
+WASM_BUILD="${FAKE_BUILD}" CONTAINER_RUNTIME= runTask buildWasm
+assertEquals "$(cat "${FAKES}/version")" "$(cat "${RELEASE_VERSION}" 2> /dev/null)" \
+   "buildWasm stamps the version of the page it built, the release one by default, with the day and the commit"
+assertMissing "${DEBUG_VERSION}" \
+   "buildWasm leaves the version of the page it did not build"
+WASM_BUILD="${FAKE_BUILD}" CONTAINER_RUNTIME=docker runTask buildWasm MODE=debug tests
+assertEquals "$(cat "${FAKES}/version")" "$(cat "${DEBUG_VERSION}" 2> /dev/null)" \
+   "buildWasm stamps the page that a container built too, from outside it"
+
 WASM_BUILD="${FAKE_BUILD}" INTERIM_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm
 assertRecorded "python3 ${ROOT}/tools/serve-page.py 8000 ${FAKE_BUILD}/release/app" \
    "serveWasm serves the release page on 127.0.0.1:8000 with python3"

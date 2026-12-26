@@ -24,6 +24,7 @@ const std::string HelpPage::TAIL = R"html(
 document.addEventListener("click", function(event) {
   var button = event.target.closest("button.type");
   var link   = event.target.closest("a.demo");
+  var door   = event.target.closest("a.door");
   var site   = event.target.closest("a[href^='https:']");
   if (button !== null) {
     window.webkit.messageHandlers.type.postMessage({ machine: Number(button.dataset.machine), typed: button.dataset.typed });
@@ -31,6 +32,10 @@ document.addEventListener("click", function(event) {
   if (link !== null) {
     event.preventDefault();
     window.webkit.messageHandlers.open.postMessage(new URLSearchParams(link.search).get("room"));
+  }
+  if (door !== null) {
+    event.preventDefault();
+    window.webkit.messageHandlers.enter.postMessage(door.getAttribute("href"));
   }
   if (site !== null) {
     event.preventDefault();
@@ -43,6 +48,7 @@ document.addEventListener("click", function(event) {
 )html";
 const std::string HelpPage::USING_INTERIM  = "using-interim";
 const std::string HelpPage::ABOUT          = "about";
+const std::string HelpPage::ABOUT_INTERIM  = "about-interim";
 const std::string HelpPage::FOLDED         = "<details>";
 const std::string HelpPage::UNFOLDED       = "<details open>";
 const std::string HelpPage::TEXT_EXTENSION = ".html";
@@ -61,7 +67,15 @@ std::string HelpPage::of(const Room& room, const std::string& demo, const NamedS
 }
 
 std::string HelpPage::usingInterim() const {
-  return HEAD + withItsSections(_help->text(USING_INTERIM + TEXT_EXTENSION), {}) + TAIL;
+  return pageOf(USING_INTERIM);
+}
+
+std::string HelpPage::aboutInterim() const {
+  return pageOf(ABOUT_INTERIM);
+}
+
+std::string HelpPage::pageOf(const std::string& name) const {
+  return HEAD + withItsSections(_help->text(name + TEXT_EXTENSION), {}) + TAIL;
 }
 
 std::string HelpPage::about() const {

@@ -1,4 +1,25 @@
 buildWasm() {
+   compileWasm "$@" && stampThePage "$@"
+}
+
+stampThePage() {
+   local page="${WASM_BUILD}/$(modeOf "$@")/app"
+   if [ -d "${page}" ]; then
+      "${ROOT}/tools/stamp-version.sh" "${ROOT}/resources/help/shared/version.html" "${page}/help/shared/version.html"
+   fi
+}
+
+modeOf() {
+   local argument mode="release"
+   for argument in "$@"; do
+      case "${argument}" in
+         MODE=*) mode="${argument#MODE=}" ;;
+      esac
+   done
+   echo "${mode}"
+}
+
+compileWasm() {
    if [ -n "${CONTAINER_RUNTIME:-}" ]; then
       buildWasmInContainer "$@"
    elif command -v em++ > /dev/null; then

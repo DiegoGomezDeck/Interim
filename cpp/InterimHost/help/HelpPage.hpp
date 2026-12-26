@@ -16,6 +16,7 @@ private:
   static const std::string TAIL;
   static const std::string USING_INTERIM;
   static const std::string ABOUT;
+  static const std::string ABOUT_INTERIM;
   static const std::string FOLDED;
   static const std::string UNFOLDED;
   static const std::string TEXT_EXTENSION;
@@ -23,6 +24,8 @@ private:
   const RunFolder* const _help;
 
   std::string fragmentOf(const Room& room, const std::string& demo) const;
+
+  std::string pageOf(const std::string& name) const;
 
   std::string withItsSections(const std::string& fragment, const std::vector<std::string>& labels) const;
 
@@ -46,6 +49,8 @@ public:
   std::string of(const Room& room, const std::string& demo, const NamedSnapshot& snapshot, const SnapshotNotes& notes) const;
 
   std::string usingInterim() const;
+
+  std::string aboutInterim() const;
 
   std::string about() const;
 

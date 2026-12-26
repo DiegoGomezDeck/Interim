@@ -10,6 +10,7 @@ backgrounds="$5"
 help="$6"
 style="$7"
 screenshots="$8"
+icon="$9"
 
 namedPath() {
    local key="$1" run="$2"
@@ -109,6 +110,9 @@ bundleHelp() {
       cp "${kind}"*.html "${bundle}/help/$(basename "${kind}")/"
    done
    cp "${help}"/*.html "${style}" "${bundle}/help/"
+   mkdir -p "${bundle}/help/icons"
+   cp "${icon}" "${bundle}/help/icons/"
+   "$(dirname "$0")/stamp-version.sh" "${help}/shared/version.html" "${bundle}/help/shared/version.html"
 }
 
 rm -rf "${bundle}/help" "${bundle}/runs" "${bundle}/rooms" "${bundle}/restricted" "${bundle}/screenshots" "${bundle}/backgrounds"

@@ -43,4 +43,7 @@ echo "Version 1.1" > "${VERSION}"
 assertEquals "Version 1.1 (2026-12-26, ${COMMIT}, changed)" "$(stampedVersion)" \
    "stamp-version.sh says that the files built were not those of the commit"
 
+assertEquals "Version $(sed -n 's/^.*MARKETING_VERSION = \(.*\);$/\1/p' "${ROOT}/iOS/Interim.xcodeproj/project.pbxproj" | sort -u)" "$(cat "${ROOT}/resources/help/shared/version.html")" \
+   "the version that both apps show is that of the iOS project"
+
 [ "${FAILURES}" -eq 0 ]

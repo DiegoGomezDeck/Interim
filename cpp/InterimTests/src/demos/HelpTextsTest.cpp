@@ -37,7 +37,7 @@ static std::set<std::string> stemsIn(const std::filesystem::path& path) {
 }
 
 static std::vector<std::string> allHelpTexts() {
-  std::vector<std::string> texts = { folder(HELP).text("using-interim.html"), folder(HELP).text("about.html") };
+  std::vector<std::string> texts = { folder(HELP).text("using-interim.html"), folder(HELP).text("about.html"), folder(HELP).text("about-interim.html") };
   for (const char* kind : { "rooms", "runs", "shared" }) {
     for (const std::string& file : folder(HELP / kind).fileNames()) {
       texts.push_back(folder(HELP / kind).text(file));
@@ -177,6 +177,19 @@ TEST_CASE("The general help has the drawing of the Alto's keyboard and suggests 
   const std::string text = folder(HELP).text("using-interim.html");
   CHECK(includes(text, "keyboard"));
   CHECK(text.find("href=\"room.html?room=runs/keytest.json\"") != std::string::npos);
+}
+
+TEST_CASE("The text about Interim has its icon, its version and the doors to the museum, the general help and the credits, which both apps open") {
+  const std::string text = folder(HELP).text("about-interim.html");
+  CHECK(text.find("<img src=\"icons/icon-192.png\"") != std::string::npos);
+  CHECK(includes(text, "version"));
+  std::vector<std::string> doors;
+  for (const std::string& tag : tagsOf(text)) {
+    if (tag.rfind("a class=\"door\"", 0) == 0) {
+      doors.push_back(tag);
+    }
+  }
+  CHECK(doors == std::vector<std::string>({ "a class=\"door\" href=\"#about\"", "a class=\"door\" href=\"#lobbyHelp\"", "a class=\"door\" href=\"#credits\"" }));
 }
 
 static const std::string DEMO = "a class=\"demo\" href=\"room.html?room=runs/";

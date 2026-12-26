@@ -14,6 +14,7 @@ ROOMS="${FAKES}/rooms"
 BACKGROUNDS="${FAKES}/backgrounds"
 HELP="${FAKES}/resources/help"
 STYLE="${FAKES}/interim.css"
+ICON="${FAKES}/icon-192.png"
 RESTRICTED="${FAKES}/restricted"
 SCREENSHOTS="${FAKES}/screenshots"
 APP="${FAKES}/Interim.app"
@@ -23,7 +24,7 @@ bundledFiles() {
 }
 
 bundle() {
-   "${ROOT}/tools/bundle-runs.sh" "${RUNS}" "${RESTRICTED}" "${APP}" "${ROOMS}" "${BACKGROUNDS}" "${HELP}" "${STYLE}" "${SCREENSHOTS}" 2> "${FAKES}/warnings"
+   "${ROOT}/tools/bundle-runs.sh" "${RUNS}" "${RESTRICTED}" "${APP}" "${ROOMS}" "${BACKGROUNDS}" "${HELP}" "${STYLE}" "${SCREENSHOTS}" "${ICON}" 2> "${FAKES}/warnings"
 }
 
 mkdir -p "${HELP}/rooms" "${HELP}/shared" "${RUNS}" "${ROOMS}" "${RESTRICTED}/contralto2/Disks" "${RESTRICTED}/disks" "${SCREENSHOTS}" "${APP}"
@@ -36,6 +37,8 @@ echo 'two' > "${HELP}/rooms/two.html"
 echo 'disks' > "${HELP}/shared/disks.html"
 echo 'using' > "${HELP}/using-interim.html"
 echo 'about' > "${HELP}/about.html"
+echo 'Version 1.0' > "${HELP}/shared/version.html"
+echo 'icon' > "${ICON}"
 echo 'format' > "${HELP}/README.md"
 echo 'body {}' > "${STYLE}"
 echo 'games' > "${RESTRICTED}/disks/games.dsk"
@@ -145,15 +148,21 @@ assertEquals "warning: the run missing.json names disks/missing.dsk, which is no
    "bundle-runs.sh does not warn of a missing snapshot, as of a missing screenshot"
 rm "${ROOMS}/demo.json" "${RUNS}/play.json"
 
-assertEquals "help/about.html help/interim.css help/rooms/two.html help/shared/disks.html help/using-interim.html " "$(cd "${APP}" && find help -type f 2> /dev/null | LC_ALL=C sort | tr '\n' ' ')" \
-   "bundle-runs.sh bundles the help texts, not their README, in their folders under help, the general ones beside the web's style sheet"
+assertEquals "help/about.html help/icons/icon-192.png help/interim.css help/rooms/two.html help/shared/disks.html help/shared/version.html help/using-interim.html " "$(cd "${APP}" && find help -type f 2> /dev/null | LC_ALL=C sort | tr '\n' ' ')" \
+   "bundle-runs.sh bundles the help texts, not their README, in their folders under help, the general ones beside the web's style sheet and the icon they show"
+git -C "${FAKES}" init -q
+git -C "${FAKES}" add resources/help/shared/version.html
+git -C "${FAKES}" -c user.name=Ada -c user.email=ada@example.com commit -q -m "First"
+bundle || true
+assertEquals "Version 1.0 ($(git -C "${FAKES}" log -1 --format='%cs, ')$(git -C "${FAKES}" rev-parse --short=8 HEAD))" "$(cat "${APP}/help/shared/version.html")" \
+   "bundle-runs.sh stamps the version with the day and the commit of the build"
 echo 'new' > "${HELP}/rooms/new.html"
 rm "${HELP}/rooms/two.html"
 bundle || true
-assertEquals "help/about.html help/interim.css help/rooms/new.html help/shared/disks.html help/using-interim.html " "$(cd "${APP}" && find help -type f 2> /dev/null | LC_ALL=C sort | tr '\n' ' ')" \
+assertEquals "help/about.html help/icons/icon-192.png help/interim.css help/rooms/new.html help/shared/disks.html help/shared/version.html help/using-interim.html " "$(cd "${APP}" && find help -type f 2> /dev/null | LC_ALL=C sort | tr '\n' ' ')" \
    "bundle-runs.sh bundles the help texts again from nothing"
 
-PHASE='"${PROJECT_DIR}/../tools/bundle-runs.sh" "${PROJECT_DIR}/../resources/runs" "${PROJECT_DIR}/../resources/restricted" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}" "${PROJECT_DIR}/../resources/rooms" "${PROJECT_DIR}/../resources/backgrounds" "${PROJECT_DIR}/../resources/help" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/interim.css" "${PROJECT_DIR}/../resources/screenshots"'
+PHASE='"${PROJECT_DIR}/../tools/bundle-runs.sh" "${PROJECT_DIR}/../resources/runs" "${PROJECT_DIR}/../resources/restricted" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}" "${PROJECT_DIR}/../resources/rooms" "${PROJECT_DIR}/../resources/backgrounds" "${PROJECT_DIR}/../resources/help" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/interim.css" "${PROJECT_DIR}/../resources/screenshots" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/icons/icon-192.png"'
 assertEquals "1" "$(grep -c -F -e "$(printf '%s' "${PHASE}" | sed -e 's/"/\\"/g')" "${ROOT}/iOS/Interim.xcodeproj/project.pbxproj")" \
    "the iOS app's Bundle runs phase bundles the web's runs, rooms, helps, screenshots and backgrounds, with the packs of the restricted resources"
 

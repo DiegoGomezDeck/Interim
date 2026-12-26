@@ -100,3 +100,19 @@ TEST_CASE("HelpPage asks the host, as the message browse, for the site of a link
   CHECK(contains(helpOf("two.json"), "event.target.closest(\"a[href^='https:']\")"));
   CHECK(contains(helpOf("two.json"), "window.webkit.messageHandlers.browse.postMessage(site.href)"));
 }
+
+static std::string aboutInterim() {
+  RunFolderFake help;
+  help.add("about-interim.html", "<h2>Interim</h2><p data-include=\"version\"></p><a class=\"door\" href=\"#credits\">Credits</a>");
+  help.add("shared/version.html", "Version 1.0");
+  return HelpPage(&help).aboutInterim();
+}
+
+TEST_CASE("HelpPage about Interim says what Interim is and its version, a whole page as the general help") {
+  CHECK(aboutInterim().find("<!DOCTYPE html>") == 0);
+  CHECK(contains(aboutInterim(), "<h2>Interim</h2><p>Version 1.0</p>"));
+}
+
+TEST_CASE("HelpPage asks the host, as the message enter, for what a door of the text about Interim leads to") {
+  CHECK(contains(aboutInterim(), "window.webkit.messageHandlers.enter.postMessage(door.getAttribute(\"href\"))"));
+}
