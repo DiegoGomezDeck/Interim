@@ -762,7 +762,7 @@
         power: function(message) { showThePower(message.machine, message.isOff); },
         halted: function(message) { Module.onAltoHalted(message.machine, message.reason, message.cycles); },
         pagePrinted: function(message) { Module.onAltoPagePrinted(message.machine, message.pages, message.png); },
-        printedPagesPDF: function(message) { cards[message.machine].savePDF(message.bytes); },
+        printedPagesPDF: function(message) { cards[message.machine].takePDF(message.bytes); },
         pack: function(message) { cards[message.machine].savePack(message.unit, message.bytes); },
         snapshot: function(message, worker) { snapshotTakers.get(worker)(message); },
         sound: playSound

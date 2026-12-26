@@ -113,5 +113,5 @@ function AltoCard(machine, label, run, controls) {
   if (run.help) {
     element.append(helpFold());
   }
-  return { element: element, show: show, enable: enable, showPower: showPower, showSpeed: showSpeed, showActivity: showActivity, addSheet: printer.addSheet, clearSheets: printer.clear, savePDF: printer.savePDF, savePack: drives.savePack };
+  return { element: element, show: show, enable: enable, showPower: showPower, showSpeed: showSpeed, showActivity: showActivity, addSheet: printer.addSheet, clearSheets: printer.clear, takePDF: printer.takePDF, savePack: drives.savePack };
 }

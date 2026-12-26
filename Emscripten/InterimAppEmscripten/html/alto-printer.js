@@ -4,9 +4,11 @@ function AltoPrinter(run, name, ask) {
   var empty   = document.createElement("p");
   var sheets  = document.createElement("div");
   var pdf     = document.createElement("button");
+  var readers = [];
+  var opened  = "";
 
   function addSheet(pages, png) {
-    sheets.append(sheetFigure(pages, png, name + "-page-" + pages + ".png"));
+    sheets.append(sheetFigure(pages, png, name + "-page-" + pages + ".png", openPDF));
     empty.hidden = true;
     pdf.disabled = false;
   }
@@ -15,10 +17,31 @@ function AltoPrinter(run, name, ask) {
     sheets.replaceChildren();
     empty.hidden = false;
     pdf.disabled = true;
+    readers      = [];
   }
 
-  function savePDF(bytes) {
-    download(new Blob([bytes], { type: "application/pdf" }), name + ".pdf");
+  function askForThePDF(reader) {
+    readers.push(reader);
+    ask({ kind: "printedPagesPDF" });
+  }
+
+  function takePDF(bytes) {
+    readers.shift()(new Blob([bytes], { type: "application/pdf" }));
+  }
+
+  function savePDF(blob) {
+    download(blob, name + ".pdf");
+  }
+
+  function showIn(tab, blob) {
+    URL.revokeObjectURL(opened);
+    opened       = URL.createObjectURL(blob);
+    tab.location = opened;
+  }
+
+  function openPDF() {
+    var tab = window.open("", "_blank");
+    askForThePDF(tab ? function(blob) { showIn(tab, blob); } : savePDF);
   }
 
   heading.textContent = "Printer";
@@ -28,9 +51,9 @@ function AltoPrinter(run, name, ask) {
   pdf.className       = "downloadPDF";
   pdf.disabled        = true;
   pdf.textContent     = "Download PDF";
-  pdf.addEventListener("click", function() { ask({ kind: "printedPagesPDF" }); });
+  pdf.addEventListener("click", function() { askForThePDF(savePDF); });
   element.className   = "printer";
   element.hidden      = !run.prints;
   element.append(heading, empty, sheets, pdf);
-  return { element: element, addSheet: addSheet, clear: clear, savePDF: savePDF };
+  return { element: element, addSheet: addSheet, clear: clear, takePDF: takePDF };
 }

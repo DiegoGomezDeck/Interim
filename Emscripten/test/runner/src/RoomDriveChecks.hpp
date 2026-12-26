@@ -6,6 +6,7 @@
 #include "JSON.hpp"
 #include "Report.hpp"
 #include "Resources.hpp"
+#include "Room.hpp"
 
 #include <string>
 
@@ -15,6 +16,8 @@ private:
   static const std::string DRIVES_OF;
   static const std::string PRINTER_OF;
   static const std::string RECORD_LOWEST_CYCLES;
+  static const std::string RECORD_TABS_OPENED;
+  static const std::string PDF_OF_THE_TAB;
   static const std::string COMMAND_LINE;
   static const int         RUNNING_CYCLES = 10000000;
   static const int         COMMAND_CYCLES = 60000000;
@@ -29,6 +32,8 @@ private:
   void testCardRestartsOnlyTheAltosOnTheCableOfItsAlto(Report& report) const;
 
   void testCardShowsTheSheetsItsAltoPrints(Report& report) const;
+
+  void checkASheetOpensThePDF(Report& report, const Room& room) const;
 
 public:
   explicit RoomDriveChecks(const BrowserTests& tests);

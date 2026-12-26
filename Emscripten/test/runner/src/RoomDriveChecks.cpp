@@ -24,6 +24,26 @@ const std::string RoomDriveChecks::RECORD_LOWEST_CYCLES = R"js(() => {
   };
   watch();
 })js";
+const std::string RoomDriveChecks::RECORD_TABS_OPENED   = R"js(() => {
+  const open = window.open;
+  window.interimTabs = [];
+  window.open = (...asked) => {
+    const tab = open.apply(window, asked);
+    window.interimTabs.push(tab);
+    return tab;
+  };
+})js";
+const std::string RoomDriveChecks::PDF_OF_THE_TAB       = R"js(async () => {
+  const [tab]     = window.interimTabs;
+  const addressed = () => tab.location.href.startsWith('blob:');
+  for (let tries = 0; tries < 100 && !addressed(); tries++) {
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  const pdf   = addressed() ? await fetch(tab.location.href) : new Response('');
+  const shown = { tabs: window.interimTabs.length, type: pdf.headers.get('Content-Type'), start: (await pdf.text()).slice(0, 5) };
+  tab.close();
+  return shown;
+})js";
 const std::string RoomDriveChecks::COMMAND_LINE         = "new.txt _ user.cm\r";
 
 RoomDriveChecks::RoomDriveChecks(const BrowserTests& tests) :
@@ -136,9 +156,20 @@ void RoomDriveChecks::testCardShowsTheSheetsItsAltoPrints(Report& report) const 
                printed == JSON::object({ { "shown", true }, { "empty", false }, { "sheets", 2 }, { "pdf", true } }) && status == JSON("Page 2 is in the card of Server."), JSON::object({ { "printed", printed }, { "status", status } }).stringify());
   room.page().click("#altoTitle1 .name");
   room.saveThePage(_tests.build().output("room-printer.png"));
-  const Page::Download png = room.page().download("#altoCard1 .printer figure:nth-child(2) button");
+  const Page::Download png = room.page().download("#altoCard1 .printer figure:nth-child(2) .downloadPNG");
   report.check("room: Download PNG of a sheet gives its PNG, named after its Alto and the page", png.name == "printing-2-page-2.png" && png.bytes == SheetPNG::bytes(), JSON::object({ { "name", png.name }, { "size", static_cast<int>(png.bytes.size()) } }).stringify());
   const Page::Download pdf = room.page().download("#altoCard1 .downloadPDF");
   report.check("room: Download PDF gives the pages its Alto printed, through the Worker, as a PDF named after it", pdf.name == "printing-2.pdf" && pdf.bytes.compare(0, 5, "%PDF-") == 0, JSON::object({ { "name", pdf.name }, { "start", pdf.bytes.substr(0, 5) } }).stringify());
+  checkASheetOpensThePDF(report, room);
   room.checkNoPageErrors(report);
+}
+
+void RoomDriveChecks::checkASheetOpensThePDF(Report& report, const Room& room) const {
+  room.page().evaluate(RECORD_TABS_OPENED);
+  room.page().click("#altoCard1 .printer figure:nth-child(2) .openPDF");
+  const JSON opened = room.page().evaluate(PDF_OF_THE_TAB);
+  report.check("room: a click on a sheet opens one tab with the PDF of all of them, through the Worker", opened == JSON::object({ { "tabs", 1 }, { "type", "application/pdf" }, { "start", "%PDF-" } }), opened.stringify());
+  room.page().evaluate("() => { window.open = () => null; }");
+  const Page::Download pdf = room.page().download("#altoCard1 .printer figure:nth-child(2) .openPDF");
+  report.check("room: a click on a sheet downloads the PDF when the browser does not let a tab open", pdf.name == "printing-2.pdf" && pdf.bytes.compare(0, 5, "%PDF-") == 0, pdf.name);
 }

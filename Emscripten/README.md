@@ -703,6 +703,7 @@ page each one as a PNG (`PrintedPagePNG`, `cpp/InterimPlatform/printing`) throug
 pages, png)`, `machine` the index of the Alto in its room, 0 for a run's: the card adds a thumbnail, stood up as
 the sheet comes out of the printer, with Download PNG (`<run>-page-<n>.png`, `<room>-<n>-page-<p>.png` in a room), and the status says whose card has it.
 Download PDF writes every sheet the Alto printed so far as `<run>.pdf` or `<room>-<n>.pdf`, asked to its Worker (`lanePrintedPagesPDF`, `PrintedPagesPDF`).
+A click on any thumbnail opens that same PDF in a new tab, in the browser's own viewer; if the browser does not let the tab open, it downloads it.
 A run with another printer, or another device in its utility port, is refused, as `RunJSON` refuses it. `test/browser/printer-test.cpp` and the checks of `interim-browser-tests` test it with a
 page made by the test, not a Xerox sheet.
 
