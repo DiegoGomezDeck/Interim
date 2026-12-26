@@ -464,7 +464,8 @@ snapshot, and its description and author, above the room's. The page types nothi
 
 The lobby shows the rooms first, under the title Rooms with the short help "Spaces with several Altos
 connected over Ethernet" beside it, as cards over the runs' grid (`#rooms`), the runs under Runs with
-"One Alto", as the iOS app's sections; with no room it shows neither title. Each room card has its
+"One Alto", as the iOS app's sections, each title on a strip as wide as the window, as on an iPad, or, on a phone or in a narrow or low
+window, on a `.caption`; with no room it shows neither title. Each room card has its
 name linked to `room.html?room=rooms/<file>`, its description and its details: its number of Altos and the label of
 each, in the room's order. Its thumbnail is the room's `screenshot`, a path in `resources/` as a run's (for example
 `screenshots/network-maze-war.png`), or, when the room says none, the screenshot of its first Alto, as on iOS

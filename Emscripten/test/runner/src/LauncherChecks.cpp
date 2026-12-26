@@ -6,6 +6,7 @@
 #include "TemporaryFolder.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <sstream>
 
 
@@ -224,6 +225,36 @@ const std::string LauncherChecks::PIXELS_OF_ANOTHER_GRAY = R"js(async ([base64, 
   }
   return { size: bitmap.width + 'x' + bitmap.height, wrong: wrong.slice(0, 4) };
 })js";
+const std::string LauncherChecks::COLORS_OF_A_PICTURE = R"js(async base64 => {
+  const bitmap  = await createImageBitmap(await (await fetch('data:image/png;base64,' + base64)).blob());
+  const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
+  context.drawImage(bitmap, 0, 0);
+  const data   = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+  const colors = new Set();
+  for (let at = 0; at < data.length; at += 4) {
+    colors.add(Array.from(data.subarray(at, at + 3)).join('/'));
+  }
+  return Array.from(colors);
+})js";
+const std::string LauncherChecks::SECTION_TITLE_LOOK = R"js(([title, cards]) => {
+  const heading = document.querySelector(title);
+  heading.scrollIntoView({ block: 'center' });
+  const style = getComputedStyle(heading);
+  const box   = heading.getBoundingClientRect();
+  const text  = document.createRange();
+  text.selectNodeContents(heading.querySelector('.title'));
+  return {
+    y:      box.top + window.scrollY,
+    height: box.height,
+    look:   {
+      font:      style.fontSize,
+      help:      getComputedStyle(heading.querySelector('.help')).fontSize,
+      padding:   style.paddingTop + ' ' + style.paddingBottom,
+      withCards: Math.abs(text.getBoundingClientRect().left - document.querySelector(cards + ' > li').getBoundingClientRect().left) < 1,
+      scrolls:   document.documentElement.scrollWidth > window.innerWidth
+    }
+  };
+})js";
 const std::string LauncherChecks::TEXTS_ON_THE_DESKTOP = R"js(() => {
   const opaque = element => !/^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(element).backgroundColor);
   const texts  = Array.from(document.body.querySelectorAll('*')).filter(element =>
@@ -263,6 +294,7 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherListsTheRuns(report); });
   checks.add([this](Report& report) { testLauncherListsTheRoomsBeforeTheRuns(report); });
   checks.add([this](Report& report) { testLauncherTitlesTheRoomsAndTheRunsWithAShortHelp(report); });
+  checks.add([this](Report& report) { testLauncherPutsTheTitlesOfAWideWindowOnStripsAsWideAsIt(report); });
   checks.add([this](Report& report) { testLauncherSaysWhatIsWrongWithARoom(report); });
   checks.add([this](Report& report) { testLauncherShowsTheDescriptionButNotTheHelpOfARun(report); });
   checks.add([this](Report& report) { testLauncherClampsTheTitleAndDescriptionOfACardToTwoLines(report); });
@@ -427,6 +459,30 @@ void LauncherChecks::testLauncherTitlesTheRoomsAndTheRunsWithAShortHelp(Report& 
   report.check("app: with no room the launcher shows neither title, as the iOS app shows no section titles without rooms",
                !withoutRooms["rooms"].isNull() && !withoutRooms["rooms"]["visible"].asBoolean() && !withoutRooms["runs"]["visible"].asBoolean(), withoutRooms.stringify());
   checkNoPageErrors(report, errors);
+}
+
+JSON LauncherChecks::colorsOfTheEdgesBeside(const JSON& title, const Page& page, int width) {
+  const auto edgeAt = [&title, &page](double x) {
+    const JSON edge = JSON::object({ { "x", x }, { "y", std::ceil(title["y"].asNumber()) + 1 }, { "width", 4 }, { "height", std::floor(title["height"].asNumber()) - 2 } });
+    return page.evaluate(COLORS_OF_A_PICTURE, Base64::encoded(page.screenshot(edge)));
+  };
+  return JSON::array({ edgeAt(0), edgeAt(width - 4) });
+}
+
+void LauncherChecks::testLauncherPutsTheTitlesOfAWideWindowOnStripsAsWideAsIt(Report& report) const {
+  const int  width = 1600;
+  const JSON look  = JSON::parse(R"json({"font":"20px","help":"15px","padding":"10px 10px","withCards":true,"scrolls":false})json");
+  const JSON strip = JSON::parse(R"json([["18/20/23"],["18/20/23"]])json");
+  const auto page  = openLauncher(App::withoutPROMs({}), Device::window(width, 900));
+  page->waitedForFunction("() => document.querySelectorAll('#runs > li').length > 0", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  page->waitForNetworkIdle();
+  for (const std::string kind : { "rooms", "runs" }) {
+    const JSON title = page->evaluate(SECTION_TITLE_LOOK, JSON::array({ "#" + kind + "Title", "#" + kind }));
+    const JSON edges = colorsOfTheEdgesBeside(title, *page, width);
+    report.check("app: on a wide window the title of the " + kind + " is, as on the iPad, on a strip from side to side of the window, taller and with a larger font, its text in line with the cards",
+                 title["look"] == look && edges == strip, title.stringify() + edges.stringify());
+  }
+  checkNoPageErrors(report, page->errors());
 }
 
 void LauncherChecks::testLauncherSaysWhatIsWrongWithARoom(Report& report) const {

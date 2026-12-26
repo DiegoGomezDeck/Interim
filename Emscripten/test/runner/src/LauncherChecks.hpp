@@ -66,6 +66,8 @@ private:
   static const std::string              ABOUT;
   static const std::string              ICON_LINKS_OF;
   static const std::string              PIXELS_OF_ANOTHER_GRAY;
+  static const std::string              COLORS_OF_A_PICTURE;
+  static const std::string              SECTION_TITLE_LOOK;
   static const std::string              TEXTS_ON_THE_DESKTOP;
   static const std::string              CREDITS;
   static const std::string              ORIGINS;
@@ -91,6 +93,7 @@ private:
   void testLauncherListsTheRoomsBeforeTheRuns(Report& report) const;
 
   void testLauncherTitlesTheRoomsAndTheRunsWithAShortHelp(Report& report) const;
+  void testLauncherPutsTheTitlesOfAWideWindowOnStripsAsWideAsIt(Report& report) const;
 
   void testLauncherSaysWhatIsWrongWithARoom(Report& report) const;
 
@@ -205,6 +208,8 @@ private:
   static std::shared_ptr<Route> servedJSON(const std::string& json);
 
   static std::shared_ptr<Route> servedPNG();
+
+  static JSON colorsOfTheEdgesBeside(const JSON& title, const Page& page, int width);
 
   static void checkNoPageErrors(Report& report, const std::vector<std::string>& errors);
 
