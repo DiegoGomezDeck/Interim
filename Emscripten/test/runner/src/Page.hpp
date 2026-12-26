@@ -55,6 +55,8 @@ private:
 
   void waitUntilActionable(const std::string& selector) const;
 
+  bool landed() const;
+
   void performKey(const std::string& type, const std::string& code) const;
 
   static bool isNavigating(const std::string& error);

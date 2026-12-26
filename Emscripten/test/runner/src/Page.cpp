@@ -21,7 +21,11 @@ const std::string Page::CLICK_POINT = R"(async selector => {
   const before   = await middleInAFrame();
   const { x, y } = await middleInAFrame();
   const hit      = document.elementFromPoint(x, y);
-  return { x, y, still: x === before.x && y === before.y, hit: hit !== null && (hit === element || element.contains(hit)) };
+  const ready    = x === before.x && y === before.y && hit !== null && element.contains(hit);
+  if (ready) {
+    window.interimClick = window.interimWatchClickOn(element);
+  }
+  return { x, y, ready };
 })";
 
 const std::string Page::PAGE_HOOKS = R"((() => {
@@ -62,6 +66,29 @@ const std::string Page::PAGE_HOOKS = R"((() => {
       return;
     }
     return nativeClick.apply(this, arguments);
+  };
+  window.interimWatchClickOn = element => {
+    const types    = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'];
+    const received = [];
+    let   landed   = true;
+    const receive  = event => {
+      if (event.type === 'pointerdown') {
+        landed = element.contains(event.target) && !element.disabled;
+      }
+      received.push(event.type + ' ' + event.target.nodeName + '.' + event.target.className);
+      if (!landed) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    };
+    types.forEach(type => window.addEventListener(type, receive, true));
+    return {
+      end: () => {
+        types.forEach(type => window.removeEventListener(type, receive, true));
+        return landed;
+      },
+      received
+    };
   };
   window.interimWorkers = [];
   const NativeWorker = window.Worker;
@@ -240,14 +267,28 @@ void Page::click(const std::string& selector) const {
         throw;
       }
     }
-    if (!point.isNull() && point["still"].asBoolean() && point["hit"].asBoolean()) {
+    if (!point.isNull() && point["ready"].asBoolean()) {
       mouseClick(point["x"].asNumber(), point["y"].asNumber());
-      return;
+      if (landed()) {
+        return;
+      }
     }
     if (std::chrono::steady_clock::now() > deadline) {
       throw std::runtime_error("page.click: " + selector + " does not stand still or intercepts no pointer events at its middle");
     }
     std::this_thread::sleep_for(std::chrono::milliseconds(POLL_MILLIS));
+  }
+}
+
+bool Page::landed() const {
+  try {
+    return evaluate("() => window.interimClick === undefined || window.interimClick.end()").asBoolean();
+  }
+  catch (const std::exception& error) {
+    if (!isNavigating(error.what())) {
+      throw;
+    }
+    return true;
   }
 }
 
@@ -330,7 +371,9 @@ std::string Page::fullPageScreenshot() const {
 Page::FileChooser Page::chooseFile(const std::string& selector, const std::string& file) const {
   evaluate("() => { window.interimFileChooser = null; }");
   click(selector);
-  waitForFunction("() => window.interimFileChooser !== null", JSON(), FILE_CHOOSER_MILLIS);
+  if (!waitedForFunction("() => window.interimFileChooser !== null", JSON(), FILE_CHOOSER_MILLIS)) {
+    throw std::runtime_error("page.chooseFile: " + selector + " opened no file chooser; its click was received as " + evaluate("() => window.interimClick.received").stringify());
+  }
   const JSON shown   = evaluate("() => ({ multiple: window.interimFileChooser.multiple, accept: window.interimFileChooser.getAttribute('accept') })");
   const JSON chooser = devTools("Runtime.evaluate", JSON::object({ { "expression", "window.interimFileChooser" } }));
   devTools("DOM.setFileInputFiles", JSON::object({ { "files", JSON::array({ _chosenFiles.copyOf(file) }) }, { "objectId", chooser["result"]["objectId"] } }));

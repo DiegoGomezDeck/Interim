@@ -30,8 +30,11 @@ namespace {
       if (expression == "window.interimFileChooser") {
         return JSON::object({ { "objectId", "chooser" } });
       }
+      if (expression.find("interimClick.end()") != std::string::npos) {
+        return JSON::object({ { "value", "true" } });
+      }
       if (expression.find("JSON.stringify(value)") != std::string::npos) {
-        return JSON::object({ { "value", R"json({"x":1,"y":1,"still":true,"hit":true,"multiple":false,"accept":".dsk"})json" } });
+        return JSON::object({ { "value", R"json({"x":1,"y":1,"ready":true,"multiple":false,"accept":".dsk"})json" } });
       }
       return JSON::object({ { "value", JSON::object({ { "value", true } }) } });
     }
