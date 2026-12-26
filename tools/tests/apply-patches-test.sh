@@ -184,19 +184,11 @@ CONTAINER_RUNTIME=podman runApplyPatches tmp/input-queue.mbox
 assertEquals "CONTAINER_RUNTIME=podman buildWasm" "$(sed -n 9p "${RECORDED_COMMANDS}")" \
    "applyPatches keeps a CONTAINER_RUNTIME already set"
 
-assertRunsOnlyToolsTestsFor() {
-   CHANGED_FILES="$1" runApplyPatches tmp/scripts.mbox
-   assertRecorded "$(landingOf tmp/scripts.mbox)
+CHANGED_FILES="apply-patches.sh\ntools/fetch-resources.sh\niOS/Interim/Info.plist\njava/InterimBabel/convert.sh\nresources/MANIFEST.sha256\nREADME.md" runApplyPatches tmp/scripts.mbox
+assertRecorded "$(landingOf tmp/scripts.mbox)
 runToolsTests
 git -C ${ROOT} push" \
-      "applyPatches only runs the tools tests, which watch every folder, for patches that change only $1"
-}
-
-assertRunsOnlyToolsTestsFor "tools/fetch-resources.sh\nresources/MANIFEST.sha256"
-assertRunsOnlyToolsTestsFor "apply-patches.sh"
-assertRunsOnlyToolsTestsFor "iOS/Interim/Info.plist"
-assertRunsOnlyToolsTestsFor "java/InterimBabel/convert.sh"
-assertRunsOnlyToolsTestsFor "resources/README.md\nREADME.md"
+   "applyPatches only runs the tools tests, which watch every folder, for patches that change only scripts, iOS, Java, the manifest and documents"
 assertOutput "No change in cpp/, resources/runs/, resources/rooms/ nor resources/help/: the release tests are skipped.
 No change in cpp/, Emscripten/, resources/runs/, resources/rooms/ nor resources/help/: the wasm is not built nor tested.
 The changes did not need every check, and the tree before them is not verified: the tree is not recorded as verified." \

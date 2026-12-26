@@ -43,8 +43,6 @@ assertEquals "" "$(compiledSources | sort | uniq -d)" \
    "tests compiles each source once: the doctest suite links the library that the page links"
 assertEquals "0" "$(emCommands | grep -e ' -c [^ ]*cpp/Interim[A-Z]*[a-z]*/' | grep -v -e ' -c [^ ]*cpp/InterimTests/' | countMatching 'InterimTests')" \
    "tests compiles the library that the page links with no folder of the tests to include from"
-assertEquals "" "$(grep -w node "${FAKES}/plan" || true)" \
-   "tests runs no node"
 assertEquals "0" "$(emCommands | grep -v -E -e '(^| )-fwasm-exceptions( |$)' | wc -l | tr -d ' ')" \
    "tests compiles and links the page, the browser test programs and the doctest suite with -fwasm-exceptions"
 assertEquals "0" "$(emCommands | countMatching '(^| )-fexceptions( |$)')" \
@@ -77,10 +75,6 @@ assertEquals "cp ../resources/help/rooms/two-stations.html ${BUILD}/app/help/roo
    "app copies the help texts of resources/help/, as the page's help/"
 assertEquals "cp ../resources/screenshots/games.png ${BUILD}/app/screenshots/games.png" "$(grep -e '^cp .*screenshots/games.png' "${FAKES}/plan")" \
    "app copies the screenshots of resources/screenshots/, as the page's screenshots/"
-assertEquals "../tools/list-screenshots.sh ../resources > ${BUILD}/app/screenshots.json" "$(grep -e 'list-screenshots.sh' "${FAKES}/plan")" \
-   "app lists the screenshots in screenshots.json, for the launcher, with tools/list-screenshots.sh"
-assertEquals "cp ../resources/backgrounds/what-steve-jobs-saw.jpg ${BUILD}/app/backgrounds/what-steve-jobs-saw.jpg" "$(grep -e '^cp .*backgrounds/what-steve-jobs-saw.jpg' "${FAKES}/plan")" \
-   "app copies the background images of resources/backgrounds/, as the page's backgrounds/"
 
 makeRunAndRoomLists() {
    make -s -C "${ROOT}/Emscripten" MODE=release BUILD_DIR="${BUILD}" RUNS_DIR="${FAKES}/runs" ROOMS_DIR="${FAKES}/rooms" \

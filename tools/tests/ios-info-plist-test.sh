@@ -53,5 +53,7 @@ assertEquals "$(serviceType)" "$(infoKey NSBonjourServices)" \
    "the app declares the Bonjour service of its peer cable, as Local Network privacy asks"
 assertEquals "true" "$([ -n "$(infoKey NSLocalNetworkUsageDescription)" ] && echo true || echo false)" \
    "the app tells why it asks for the local network, in the prompt iOS shows the first time"
+assertEquals "true" "$([ -n "$(infoKey NSPhotoLibraryAddUsageDescription)" ] && echo true || echo false)" \
+   "the app tells why it adds to Photos, or iOS closes it when Save Image is chosen for a screenshot"
 
 [ "${FAILURES}" -eq 0 ]

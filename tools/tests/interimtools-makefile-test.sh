@@ -53,7 +53,7 @@ assertEquals "linked" "$(linksDskLsFromAClean)" \
 assertEquals "0" "$(linkCommand | grep -c -e 'Processor.o' || true)" \
    "dsk-ls links no emulator code it does not need"
 assertEquals "0" "$(compileCommands | grep -c -v -e '-O2' || true)" \
-   "dsk-ls compiles optimized"
+   "the tools compile optimized"
 assertEquals "1" "$(altoRunLinkCommand | wc -l | tr -d ' ')" \
    "the tools link alto-run into build/InterimTools"
 assertEquals "1" "$(compiles alto-run.cpp)" \
@@ -68,8 +68,6 @@ assertEquals "1" "$(compiles InterimPlatform/running/AltoRun.cpp)" \
    "alto-run compiles the platform's command"
 assertEquals "1" "$(compiles InterimPlatform/network/UDPEncapsulation.cpp)" \
    "alto-run compiles the UDP cable"
-assertEquals "0" "$(compileCommands | grep -c -v -e '-O2' || true)" \
-   "alto-run compiles optimized"
 assertEquals "0" "$(compileCommands | grep -c -v -e '-flto' || true)" \
    "the tools compile for link time optimization, which runs the emulator more than twice as fast"
 assertEquals "1" "$(roomOperatorLinkCommand | grep -c -e '-flto' || true)" \

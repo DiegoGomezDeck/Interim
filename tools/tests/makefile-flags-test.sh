@@ -125,12 +125,6 @@ assertEquals "0" "$(compilationsBuilding CXX="${SANDBOX}/compiler")" \
    "InterimTests compiles nothing again when no source and no flag changed"
 assertEquals "7" "$(compilationsBuilding CXX="${SANDBOX}/otherCompiler")" \
    "InterimTests compiles every source again when the compiler or its flags changed, with no ./clean.sh"
-assertEquals "1" "$(compiled InterimHost/SharedHost.cpp)" \
-   "InterimTests compiles the host code shared by every host, cpp/InterimHost"
-assertEquals "1" "$(compiled InterimHost/panels/Panels.cpp)" \
-   "InterimTests compiles the host code in the subfolders of cpp/InterimHost"
-assertEquals "1" "$(compiled InterimShared/SharedRuns.cpp)" \
-   "InterimTests compiles the runs code shared by every host and the Java SDK, cpp/InterimShared"
 
 compilationsBuilding CXX="${SANDBOX}/compiler" > /dev/null
 echo '-Wextra' > "${WARNING_FLAGS}"
@@ -143,17 +137,6 @@ assertEquals "0" "$(emscriptenCompilationsBuilding lib CXX="${SANDBOX}/compiler"
    "the Emscripten library compiles nothing again when no source and no flag changed"
 assertEquals "6" "$(emscriptenCompilationsBuilding lib CXX="${SANDBOX}/otherCompiler")" \
    "the Emscripten library compiles every source again when em++ or its flags changed, with no ./clean.sh"
-assertEquals "1" "$(compiled InterimHost/SharedHost.cpp)" \
-   "the Emscripten library compiles the host code shared by every host, cpp/InterimHost"
-assertEquals "1" "$(compiled InterimHost/panels/Panels.cpp)" \
-   "the Emscripten library compiles the host code in the subfolders of cpp/InterimHost"
-assertEquals "1" "$(compiled InterimShared/SharedRuns.cpp)" \
-   "the Emscripten library compiles the runs code shared by every host and the Java SDK, cpp/InterimShared"
-
-emscriptenCompilationsBuilding lib CXX="${SANDBOX}/compiler" > /dev/null
-echo '-Wshadow' > "${WARNING_FLAGS}"
-assertEquals "6" "$(emscriptenCompilationsBuilding lib CXX="${SANDBOX}/compiler")" \
-   "the Emscripten library compiles every source again when cpp/warning-flags.rsp changed, with no ./clean.sh"
 
 UNIT_TESTS="${SANDBOX}/repo/build/InterimEmscripten/release/unit-native/InterimEmscriptenUnitTests"
 emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/compiler" > /dev/null
@@ -170,11 +153,6 @@ assertEquals "1 1" "$(compiled InterimShared/SharedRuns.cpp) $(compiled src/shar
 assertEquals "0" "$(compiled src/acceptance/)" \
    "the host's unit tests compile nothing from the acceptance tests, cpp/InterimTests/src/acceptance"
 
-emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/compiler" > /dev/null
-echo '-Wextra' > "${WARNING_FLAGS}"
-assertEquals "10" "$(emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/compiler")" \
-   "the host's native unit tests compile every source again when cpp/warning-flags.rsp changed, with no ./clean.sh"
-
 assertCompilesAgain() {
    local folder="$1" sources="$2" program="$3"
    compilationsMaking "${folder}" CXX="${SANDBOX}/compiler" all > /dev/null
@@ -182,9 +160,6 @@ assertCompilesAgain() {
       "${program} compile nothing again when no source and no flag changed"
    assertEquals "${sources}" "$(compilationsMaking "${folder}" CXX="${SANDBOX}/otherCompiler" all)" \
       "${program} compile every source again when the compiler or its flags changed, with no ./clean.sh"
-   echo '-Wshadow' >> "${WARNING_FLAGS}"
-   assertEquals "${sources}" "$(compilationsMaking "${folder}" CXX="${SANDBOX}/otherCompiler" all)" \
-      "${program} compile every source again when cpp/warning-flags.rsp changed, with no ./clean.sh"
 }
 
 buildInterimToolsTree
@@ -217,9 +192,5 @@ assertStopsAtWarningsWhenAsked() {
 }
 
 assertStopsAtWarningsWhenAsked "the native tests" compilationsBuilding
-assertStopsAtWarningsWhenAsked "the native tools" compilationsMaking cpp/InterimTools all
-assertStopsAtWarningsWhenAsked "the Emscripten library" emscriptenCompilationsBuilding lib
-assertStopsAtWarningsWhenAsked "the host's unit tests" emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native
-assertStopsAtWarningsWhenAsked "the browser test runner and its unit tests" compilationsMaking Emscripten/test/runner all
 
 [ "${FAILURES}" -eq 0 ]

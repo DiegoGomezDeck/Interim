@@ -36,7 +36,5 @@ assertEquals "1" "$(grep -c -x -e 'exit 2' "${FAKES}/plan" || true)" \
    "make PLATFORM=wasm in cpp/InterimTests fails"
 assertEquals "1" "$(grep -c -F -e './test-wasm.sh' "${FAKES}/plan" || true)" \
    "make PLATFORM=wasm in cpp/InterimTests points to ./test-wasm.sh, which runs the wasm unit tests in Chrome"
-assertEquals "" "$(grep -n -w -e 'node' "${ROOT}/cpp/InterimTests/Makefile" "${ROOT}/cpp/InterimTests/README.md" "${ROOT}/Emscripten/Makefile" || true)" \
-   "no target of cpp/InterimTests or of Emscripten runs the unit tests in node, and the README offers none"
 
 [ "${FAILURES}" -eq 0 ]

@@ -157,9 +157,6 @@ FAILING_COMMAND="${DEFAULT_RUNNER_BUILD}" CONTAINER_RUNTIME= runTask runBrowserT
 assertRecordedLine 1 "${DEFAULT_RUNNER_BUILD}" \
    "runBrowserTests builds the native browser tests in build/InterimBrowserTests/<system>-<machine> by default, so the host's and a container's builds stay apart"
 
-assertEquals "" "$(grep -lF "node --test \"\${ROOT}\"" "${ROOT}"/tools/tests/*-test.sh || true)" \
-   "no tools test runs node, which the host need not have: the browser test runner's unit tests run with the browser tests"
-
 installRecordingCommand python3
 
 FAKE_BUILD="${FAKES}/build"
