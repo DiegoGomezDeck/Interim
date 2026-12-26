@@ -107,6 +107,11 @@ SCRIPT
       echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
    done < "${ROOT}/tools/mockingbird-pack/files" > "${SANDBOX}/tools/mockingbird-pack/files"
    echo "mockingbird-sources.dsk44 $(fakeMockingbirdPack | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/mockingbird-pack/pack"
+   cp -R "${ROOT}/tools/straw-pack" "${SANDBOX}/tools/"
+   while read -r url name sha256; do
+      echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
+   done < "${ROOT}/tools/straw-pack/files" > "${SANDBOX}/tools/straw-pack/files"
+   echo "straw-sources.dsk44 $(fakeStrawPack | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/straw-pack/pack"
    cat > "${SANDBOX}/tools/tex-metrics" <<'SCRIPT'
 #!/bin/bash
 echo "metrics of $(cat "$1") as ${*:3}" > "$2"
@@ -153,6 +158,11 @@ fakeTexPack() {
 fakeMockingbirdPack() {
    fakeSourcesPack mockingbird
    fakeOurFiles mockingbird compile-mockingbird.cm
+}
+
+fakeStrawPack() {
+   fakeSourcesPack straw
+   fakeOurFiles straw AltoBlt.mesa AltoBltImpl.mesa LongFSP.mesa RealConvert.mesa RealConvertImpl.mesa compile-straw.cm
 }
 
 fakeSourcesPack() {
@@ -436,6 +446,10 @@ runBuildMockingbirdPack() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_mockingbird_pack' runBuildMockingbirdPack "${SANDBOX}/tools/fetch-resources.sh"
 }
 
+runBuildStrawPack() {
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_straw_pack' runBuildStrawPack "${SANDBOX}/tools/fetch-resources.sh"
+}
+
 runRepairPacks() {
    bash -c 'source "$1"; repair_packs' runRepairPacks "${SANDBOX}/tools/fetch-resources.sh"
 }
@@ -548,6 +562,7 @@ runMainWithoutMirrors() {
       build_gypsy_pack() { :; }
       build_tex_pack() { :; }
       build_mockingbird_pack() { :; }
+      build_straw_pack() { :; }
       repair_packs() { echo repair_packs >> "$ROOT/pack-steps"; }
       main "$@"
    ' runMainWithoutMirrors "${SANDBOX}/tools/fetch-resources.sh" "$@"
@@ -1026,6 +1041,18 @@ assertEquals "0" "${STATUS}" "build_mockingbird_pack builds the pack of the sour
 assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/mockingbird-pack/files" | LC_ALL=C sort)" "$(downloadedUrls)" "build_mockingbird_pack downloads the files of Mockingbird from the archive of the Computer History Museum"
 assertContains "$(cat "${SANDBOX}/par-diablo44-calls")" "-1 ${CACHE}/converted-disks/mesa6.dsk44 -e RealImpl.bcd. ${CACHE}/pack-files/RealImpl.bcd." "build_mockingbird_pack takes the reals from a Diablo 44 pack as one"
 
+assertEachRow "straw-pack/files" "https://xeroxparcarchive\.computerhistory\.org/[^ ]+![0-9]+ [^ /]+ ${SHA256}" \
+   "tools/straw-pack/files pins each file of Straw in the second PARC archive to a sha256, with its name"
+assertNoRepeated "straw-pack/files" 2 "tools/straw-pack/files names nothing twice"
+assertEachRow "straw-pack/pack" "straw-sources\.dsk44 ${SHA256}" "tools/straw-pack/pack pins the pack of the sources of Straw to a sha256"
+
+rm -f "${RECORDED_DOWNLOADS}"
+STATUS=0
+runBuildStrawPack > /dev/null 2>&1 || STATUS=$?
+assertEquals "$(fakeStrawPack)" "$(cat "${CACHE}/converted-disks/straw-sources.dsk44" 2>&1)" "build_straw_pack puts in a Diablo 44 pack with the OS the Mesa 6 compiler, the sources of Straw with our patches, its fonts and pages, and our modules and command file with the line ends of the Alto"
+assertEquals "0" "${STATUS}" "build_straw_pack builds the pack of the sources of Straw to its pinned sha256"
+assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/straw-pack/files" | LC_ALL=C sort)" "$(downloadedUrls)" "build_straw_pack downloads the files of Straw from the archive of the Computer History Museum"
+
 echo "${XMST76_URL}" > "${DIFFERENT_URLS}"
 rm -rf "${RESTRICTED}/disks" "${CACHE}/placed-disks"
 rm -f "${DOWNLOADS}/github/xmst76.dsk44"
@@ -1141,6 +1168,7 @@ echo "the pack of Ivy" > "${INSTALLED}/disks/trident/ivy.dsk300"
 mkdir -p "${INSTALLED}/disks/diablo"
 echo "the pack of TeX" > "${INSTALLED}/disks/diablo/tex.dsk44"
 echo "the pack of Mockingbird" > "${INSTALLED}/disks/diablo/mockingbird.dsk44"
+echo "the pack of Straw" > "${INSTALLED}/disks/diablo/straw.dsk44"
 echo "the pack of Ivy, compressed" > "${INSTALLED}/disks/trident/ivy.dsk300.gz"
 OUTPUT="$(runMainWithoutMirrors --write-manifest 2>&1)" || true
 assertEquals "the pack of Ivy" "$(cat "${INSTALLED}/disks/trident/ivy.dsk300" 2>&1)" "fetch-resources keeps the pack of Ivy, which build-ivy-pack builds and nothing fetches"
@@ -1148,6 +1176,8 @@ assertEquals "the pack of TeX" "$(cat "${INSTALLED}/disks/diablo/tex.dsk44" 2>&1
 assertEquals "0" "$(grep -c "tex.dsk44" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of TeX, which each computer builds"
 assertEquals "the pack of Mockingbird" "$(cat "${INSTALLED}/disks/diablo/mockingbird.dsk44" 2>&1)" "fetch-resources keeps the pack of Mockingbird, which build-mockingbird-pack builds and nothing fetches"
 assertEquals "0" "$(grep -c "mockingbird.dsk44" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of Mockingbird, which each computer builds"
+assertEquals "the pack of Straw" "$(cat "${INSTALLED}/disks/diablo/straw.dsk44" 2>&1)" "fetch-resources keeps the pack of Straw, which build-straw-pack builds and nothing fetches"
+assertEquals "0" "$(grep -c "straw.dsk44" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of Straw, which each computer builds"
 assertMissing "${INSTALLED}/disks/trident/ivy.dsk300.gz" "fetch-resources removes the compressed copy of the pack of Ivy that serve-wasm used to write"
 assertEquals "0" "$(grep -c "ivy.dsk300" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of Ivy, which each computer builds"
 assertEquals "fetch-resources: removed restricted/disks/trident/ivy.dsk300.gz" "$(grep "ivy.dsk300" <<< "${OUTPUT}")" "fetch-resources says that it removed that copy, and not the pack of Ivy"

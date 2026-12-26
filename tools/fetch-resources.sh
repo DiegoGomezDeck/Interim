@@ -16,7 +16,7 @@ readonly PRESERVATION="preservation"
 readonly DOCUMENTS="$PRESERVATION/schematics-manuals"
 readonly BACKGROUNDS="backgrounds"
 readonly SNAPSHOTS="snapshots"
-readonly BUILT_PACKS="disks/trident/ivy.dsk300 disks/diablo/tex.dsk44 disks/diablo/mockingbird.dsk44"
+readonly BUILT_PACKS="disks/trident/ivy.dsk300 disks/diablo/tex.dsk44 disks/diablo/mockingbird.dsk44 disks/diablo/straw.dsk44"
 
 readonly ALTO_FILES_URL="https://github.com/hsnaves/alto_files.git"
 readonly ALTO_FILES_COMMIT="04de73a891b9ff0d2f9b8d4824d3349e50c86ca5"
@@ -510,6 +510,13 @@ build_mockingbird_pack() {
   verify_sources_pack mockingbird
 }
 
+build_straw_pack() {
+  start_sources_pack straw
+  insert_sources straw || return 1
+  insert_our_files straw AltoBlt.mesa AltoBltImpl.mesa LongFSP.mesa RealConvert.mesa RealConvertImpl.mesa compile-straw.cm
+  verify_sources_pack straw
+}
+
 insert_tex_metrics() {
   local downloads="$(sources_downloads tex)" files="$(sources_files tex)"
   local metrics source font
@@ -878,6 +885,7 @@ main() {
   build_gypsy_pack
   build_tex_pack
   build_mockingbird_pack
+  build_straw_pack
   place_disks
   remove_finder_files "$RESTRICTED"
   remove_finder_files "$GPL"

@@ -74,6 +74,10 @@ buildMockingbirdPack() {
    buildCompiledPack mockingbird Mockingbird music.bcd "15 to 30"
 }
 
+buildStrawPack() {
+   buildCompiledPack straw Straw Straw.bcd "5 to 15"
+}
+
 buildCompiledPack() {
    local program="$1" name="$2" bound="$3" minutes="$4"
    if [ ! -e "$(compiledPack "${program}")" ]; then

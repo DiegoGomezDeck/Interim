@@ -1,0 +1,10 @@
+{
+  "machines": [
+    {
+      "label": "Straw",
+      "controlRAM": "3K",
+      "drive0": "disks/diablo/good/straw-sources.dsk44",
+      "drive1": null
+    }
+  ]
+}

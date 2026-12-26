@@ -50,7 +50,8 @@ Both platforms need them. The repository has no ROMs and no disks, as they are X
 3. Only if you want the mail room, `network-mail`, the documents on a server, `network-poppy`, or the photographs on it, `network-photos`: run
    `./build-ivy-pack.sh`, which makes the disk of their server in 7 to 25 minutes. Only if you want TeX, the run `tex` and the room `network-tex`: run
    `./build-tex-pack.sh`, where an Alto compiles TeX, of which only the sources survive, in 10 to 20 minutes. Only if you want Mockingbird,
-   the score editor of the Dorado that we adapted to the Alto, the run `mockingbird`: run `./build-mockingbird-pack.sh`, 15 to 30 minutes. Every other demo works without them.
+   the score editor of the Dorado that we adapted to the Alto, the run `mockingbird`: run `./build-mockingbird-pack.sh`, 15 to 30 minutes. Only if you want Straw, the editor of
+   pages and photographs, the run `straw`: run `./build-straw-pack.sh`, 5 to 15 minutes. Every other demo works without them.
 
 ### Run it on the web
 

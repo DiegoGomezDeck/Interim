@@ -74,6 +74,8 @@ None are in git (see [resources/README.md](../resources/README.md)).
   `tools/tex-pack/compile.operator`. To make the pack again, delete it first.
 - `./build-mockingbird-pack.sh`, after `./fetch-resources.sh`, does the same with Mockingbird, a program of the Dorado that we adapted to the Alto, in 15 to
   30 minutes, and leaves `disks/diablo/mockingbird.dsk44`, for the run `mockingbird`. Its script is `tools/mockingbird-pack/compile.operator`.
+- `./build-straw-pack.sh`, after `./fetch-resources.sh`, does the same with Straw, in 5 to 15 minutes, and leaves `disks/diablo/straw.dsk44`, for the run `straw`. Its
+  script is `tools/straw-pack/compile.operator`.
 - `tools/fetch-preservation.sh [group...]` downloads the Alto material kept for preservation (Smalltalk software,
   schematics and manuals, magazines) into `resources/restricted/preservation/<group>/`, resuming partial downloads and
   checking size, SHA-1 and MD5. With no group it fetches every group in `tools/preservation-files`.
