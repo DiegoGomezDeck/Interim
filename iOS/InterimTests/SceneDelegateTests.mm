@@ -143,6 +143,21 @@ static NSString* const   YOURS        = @"Your snapshots";
   XCTAssertTrue([self roomScreens].hasOverview);
 }
 
+- (void)askForPower:(BOOL)on {
+  [(id<RoomScreensViewDelegate>) _scene.delegate roomScreens:[self roomScreens] didAskForPower:on ofMachine:0];
+}
+
+- (void)testAsksBeforeItPowersAnAltoOffButNotToPowerItOn {
+  [self openTheRoom:TWO_STATIONS];
+  [self askForPower:YES];
+  XCTAssertNil([self alto].presentedViewController);
+  [self askForPower:NO];
+  UIAlertController* alert = (UIAlertController*) [self alto].presentedViewController;
+  XCTAssertTrue([alert isKindOfClass:UIAlertController.class]);
+  XCTAssertTrue([alert.title hasPrefix:@"Power off "]);
+  [self dismissWhatIsPresented];
+}
+
 - (BOOL)isOnAnIPad {
   return UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad;
 }

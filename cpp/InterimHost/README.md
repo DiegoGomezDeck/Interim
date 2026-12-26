@@ -197,7 +197,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   credits, and `Origins::of(room)`, those of the packs and PROMs of a room, with the room's name and description. A pack that a run or a room
   names and `Origins` does not know fails `PackOriginsTest`.
 - Lobby (`panels/`): `BackToLobby` is what both hosts ask before they go back to the lobby and switch off the Alto of a run or the Altos of a
-  room: the question, its warning and the title of its button.
+  room: the question, its warning and the title of its button. `PowerOffQuestion` is what they ask, in the same way, before they power off one Alto from its card.
 - Runs: the run files and their lists are in `cpp/InterimShared` (`Run`, `RunJSON`, `RunCatalogue`,
   `RunText`). `RunCommandsCaption` (`panels/`) captions the button that types a run's commands: `Type` and the text of the one
   command, or how many there are to choose from in a menu. A run's `system` is kept as a name, which `SystemName` turns

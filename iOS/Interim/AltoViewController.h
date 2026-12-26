@@ -50,6 +50,8 @@ class RunCommand;
 
 - (void)askToLeaveAndThen:(void (^)(void))leave;
 
+- (void)askToPowerOff:(const std::string&)alto andThen:(void (^)(void))powerOff;
+
 - (void)typeText:(NSString*)text;
 
 - (void)offerCommands:(const std::vector<RunCommand>&)commands;

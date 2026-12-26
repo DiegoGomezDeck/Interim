@@ -623,7 +623,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   the activity of its hardware (`html/alto-activity.js`, see "Hardware activity"), its commands (`html/alto-commands.js`: a list that shows the chosen one, its label over its text in monospace, and a ▶ button as high as both that types it; the chosen one stays chosen), the sheets of its Dover (`html/alto-printer.js`), its drives (`html/alto-drives.js`) and its help, the last two folded. It opens for any Alto without moving the focus. A command, enabled once every Worker has
   started, closes the card, focuses its Alto, types the command on it only, through its Worker, as a paste, and gives
   `#roomScreens` the keyboard. The keys, clicks and moves on titles and cards do not reach the Alto.
-- Power off, in the card of an Alto whose run has a power button, turns that Alto off, as its switch did: it loses its memory and keeps its packs. See "Power".
+- Power off, in the card of an Alto whose run has a power button, turns that Alto off, as its switch did: it loses its memory and keeps its packs, so it asks first. See "Power".
 - Drives, in the card, shows the pack of each Diablo drive. Download pack asks its Worker for the pack as the Alto has it now, with what it wrote
   (`lanePackImage`). From my computer… puts a `.dsk` of the computer in the drive and starts the Alto's lane again in a new Worker: that Alto,
   and those on its cable. The other Altos go on. The page's address does not keep that pack.
@@ -717,6 +717,7 @@ page made by the test, not a Xerox sheet.
 
 - The button in the header of the card (`html/alto-card.js`), beside the Alto's name, says Power off, or Power on when the Alto is off. It is there only when
   `Run::hasPowerButton()`.
+- Power off first asks in a dialog (`#powerQuestion`, `html/power-question.js`), with the texts of `PowerOffQuestion` of `cpp/InterimHost`, as the iOS app does. Power on asks nothing.
 - An Alto that is off is black, with a Power on button in its middle (`html/alto-off.js`), over its canvas. Any Alto that is off shows it, even one whose
   `power` is `"auto"`, as a snapshot may open one off. A `"button"` Alto shows it from the opening of the room, in place of the splash.
 - While it is off, the keys, clicks and commands do not reach it, its activity says Off and its title shows no speed. Power on boots it from its packs and

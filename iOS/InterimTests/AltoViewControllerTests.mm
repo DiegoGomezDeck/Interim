@@ -398,6 +398,23 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertEqual(_lobbyRequests.requests, 0);
 }
 
+- (void)testAsksBeforeAnAltoIsPoweredOffAndPowersItOffOnceConfirmed {
+  __block int poweredOff = 0;
+  [self showTheRecorder];
+  [_recorder askToPowerOff:"Alan" andThen:^{
+    poweredOff++;
+  }];
+  UIAlertController* alert = (UIAlertController*) _recorder.presented;
+  XCTAssertEqualObjects(alert.title, @"Power off Alan?");
+  XCTAssertEqualObjects(alert.message, @"Whatever it has in memory is lost. Its disks stay as they are.");
+  XCTAssertEqualObjects([alert.actions valueForKey:@"title"], (@[ @"Power off", @"Cancel" ]));
+  XCTAssertEqual(alert.actions[0].style, UIAlertActionStyleDestructive);
+  [self choose:@"Cancel" in:alert];
+  XCTAssertEqual(poweredOff, 0);
+  [self choose:@"Power off" in:alert];
+  XCTAssertEqual(poweredOff, 1);
+}
+
 - (void)testConfirmingTellsTheDelegateToGoBackToTheLobby {
   [self choose:@"Back to the lobby" in:[self tapLobby]];
   XCTAssertEqual(_lobbyRequests.requests, 1);

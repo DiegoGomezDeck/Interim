@@ -57,6 +57,17 @@ const std::string PowerChecks::IS_OFF                         = R"js(([machine, 
   const off = document.getElementById('altoOff' + machine);
   return off !== null && off.checkVisibility({ visibilityProperty: true }) === isOff;
 })js";
+const std::string PowerChecks::QUESTION                       = R"js(() => {
+  const question = document.getElementById('powerQuestion');
+  return question === null ? null : {
+    open:         question.open,
+    title:        document.getElementById('powerTitle').textContent,
+    warning:      document.getElementById('powerWarning').textContent,
+    confirmation: document.getElementById('powerConfirmation').textContent,
+    focused:      document.activeElement.id,
+    messages:     window.interimMessages.filter(message => message === 'powerOff').length
+  };
+})js";
 const std::string PowerChecks::TYPE_A_LINE                    = R"js(() => {
   const data = new DataTransfer();
   data.setData('text/plain', '?');
@@ -85,6 +96,7 @@ void PowerChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testPowerButtonOnTheScreenOnlyPowersTheAltoOn(report); });
   checks.add([this](Report& report) { testPowerButtonOnTheScreenTakesTheKeyboard(report); });
   checks.add([this](Report& report) { testCardPowersItsAltoOffAndOnWhileTheOthersOnItsCableGoOn(report); });
+  checks.add([this](Report& report) { testCardAsksBeforeItPowersItsAltoOff(report); });
   checks.add([this](Report& report) { testAltoThatIsOffTakesNoInput(report); });
   checks.add([this](Report& report) { testPowerTakesAwayTheHaltOfItsAlto(report); });
   checks.add([this](Report& report) { testAltoWithoutAButtonThatASnapshotLeftOffIsPoweredOnFromItsScreen(report); });
@@ -111,6 +123,12 @@ bool PowerChecks::skipsWithoutItsPacks(Report& report, const std::string& what) 
 
 std::string PowerChecks::powerButtonInTheCardOf(int machine) {
   return "#altoCard" + std::to_string(machine) + " .power";
+}
+
+void PowerChecks::powerOffFromTheCardOf(const Room& room, int machine) {
+  room.page().click(powerButtonInTheCardOf(machine));
+  room.page().click("#powerConfirmation");
+  isOffOnceTold(room, machine, true);
 }
 
 std::string PowerChecks::powerButtonOnTheScreenOf(int machine) {
@@ -216,8 +234,7 @@ void PowerChecks::testCardPowersItsAltoOffAndOnWhileTheOthersOnItsCableGoOn(Repo
   room->page().waitedForFunction("() => document.querySelectorAll('#altoTitle0 .bar').length > 0", JSON(), App::SPEED_TIMEOUT_MILLIS);
   room->page().click("#altoTitle0 .name");
   room->saveThePage(_tests.build().output("room-power-card.png"));
-  room->page().click(powerButtonInTheCardOf(BY_ITSELF));
-  isOffOnceTold(*room, BY_ITSELF, true);
+  powerOffFromTheCardOf(*room, BY_ITSELF);
   const JSON off      = powerOf(*room, BY_ITSELF);
   const JSON activity = room->page().evaluate(ACTIVITY_OF, JSON(BY_ITSELF));
   App::waitForCycles(room->page(), WITH_BUTTON, RUNNING_CYCLES, App::EXECUTIVE_TIMEOUT_MILLIS);
@@ -231,6 +248,29 @@ void PowerChecks::testCardPowersItsAltoOffAndOnWhileTheOthersOnItsCableGoOn(Repo
   const JSON on      = powerOf(*room, BY_ITSELF);
   const JSON running = room->page().evaluate(ACTIVITY_OF, JSON(BY_ITSELF));
   report.check("room: Power on in the card starts its Alto again, its activity running and its command to type", on["off"] == JSON(false) && on["card"]["text"] == JSON("Power off") && running["state"] == JSON("Running") && running["command"] == JSON(true), JSON::array({ on, running }).stringify());
+  room->checkNoPageErrors(report);
+}
+
+void PowerChecks::testCardAsksBeforeItPowersItsAltoOff(Report& report) const {
+  if (skipsWithoutItsPacks(report, "the card asks before it powers its Alto off")) {
+    return;
+  }
+  const auto room = threePowers();
+  waitUntilTheyRun(*room, JSON::array({ BY_ITSELF }));
+  room->page().click("#altoTitle0 .name");
+  room->page().evaluate(FORGET_THE_MESSAGES);
+  room->page().click(powerButtonInTheCardOf(BY_ITSELF));
+  const JSON asked = room->page().evaluate(QUESTION);
+  room->saveThePage(_tests.build().output("room-power-question.png"));
+  report.check("room: Power off in the card asks first, with the name of its Alto and what is lost, Cancel ready for the keyboard",
+               asked.stringify() == R"({"open":true,"title":"Power off Alan?","warning":"Whatever it has in memory is lost. Its disks stay as they are.","confirmation":"Power off","focused":"powerCancel","messages":0})", asked.stringify());
+  room->page().click("#powerCancel");
+  const JSON cancelled = room->page().evaluate(QUESTION);
+  report.check("room: Cancel leaves the Alto on and gives it the keyboard", cancelled["open"] == JSON(false) && cancelled["messages"] == JSON(0) && cancelled["focused"] == JSON("roomScreens") && powerOf(*room, BY_ITSELF)["off"] == JSON(false), cancelled.stringify());
+  powerOffFromTheCardOf(*room, BY_ITSELF);
+  room->page().click(powerButtonInTheCardOf(BY_ITSELF));
+  const bool isOn = isOffOnceTold(*room, BY_ITSELF, false);
+  report.check("room: Power on in the card asks nothing", isOn && room->page().evaluate(QUESTION)["open"] == JSON(false), room->page().evaluate(QUESTION).stringify());
   room->checkNoPageErrors(report);
 }
 
@@ -260,15 +300,13 @@ void PowerChecks::testPowerTakesAwayTheHaltOfItsAlto(Report& report) const {
   room->page().evaluate("() => Module.onAltoHalted(0, 'no such function', 7)");
   const std::string halted = room->page().textContent("#roomStatus");
   room->page().click("#altoTitle0 .name");
-  room->page().click(powerButtonInTheCardOf(BY_ITSELF));
-  isOffOnceTold(*room, BY_ITSELF, true);
+  powerOffFromTheCardOf(*room, BY_ITSELF);
   room->page().click(powerButtonInTheCardOf(BY_ITSELF));
   isOffOnceTold(*room, BY_ITSELF, false);
   const std::string running = room->page().textContent("#roomStatus");
   report.check("room: powering a halted Alto off and on takes away the message of its halt", halted == "Alan halted at cycle 7: no such function" && running == "Running.", halted + " / " + running);
   room->page().evaluate("() => Module.onAltoHalted(2, 'no such function', 7)");
-  room->page().click(powerButtonInTheCardOf(BY_ITSELF));
-  isOffOnceTold(*room, BY_ITSELF, true);
+  powerOffFromTheCardOf(*room, BY_ITSELF);
   const std::string kept = room->page().textContent("#roomStatus");
   report.check("room: the power of an Alto leaves the message of the halt of another", kept == "Alone halted at cycle 7: no such function", kept);
   room->checkNoPageErrors(report);
@@ -298,8 +336,7 @@ void PowerChecks::testPackChangedKeepsThePowerOfTheAltosOnTheCable(Report& repor
   room->page().click(powerButtonOnTheScreenOf(WITH_BUTTON));
   waitUntilTheyRun(*room, JSON::array({ BY_ITSELF, WITH_BUTTON }));
   room->page().click("#altoTitle0 .name");
-  room->page().click(powerButtonInTheCardOf(BY_ITSELF));
-  isOffOnceTold(*room, BY_ITSELF, true);
+  powerOffFromTheCardOf(*room, BY_ITSELF);
   room->page().evaluate("() => { window.interimWorkers = workers.slice(); }");
   room->page().click("#altoCard0 .drives summary");
   room->page().chooseFile("#altoCard0 .drive .choosePack", _resources.file(Resources::GAMES));

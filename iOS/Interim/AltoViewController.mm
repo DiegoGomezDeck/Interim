@@ -22,6 +22,7 @@
 #include "panels/Edge.hpp"
 #include "panels/PageOverHomeIndicator.hpp"
 #include "panels/PanelThicknesses.hpp"
+#include "panels/PowerOffQuestion.hpp"
 #include "panels/RunCommandsCaption.hpp"
 
 #include <vector>
@@ -318,9 +319,17 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)askToLeaveAndThen:(void (^)(void))leave {
-  UIAlertController* alert = [UIAlertController alertControllerWithTitle:stringOf(BackToLobby::question()) message:stringOf(BackToLobby::warning(_altos)) preferredStyle:UIAlertControllerStyleAlert];
-  [alert addAction:[UIAlertAction actionWithTitle:stringOf(BackToLobby::confirmation()) style:UIAlertActionStyleDestructive handler:^(UIAlertAction* action) {
-    leave();
+  [self ask:BackToLobby::question() warning:BackToLobby::warning(_altos) confirmation:BackToLobby::confirmation() andThen:leave];
+}
+
+- (void)askToPowerOff:(const std::string&)alto andThen:(void (^)(void))powerOff {
+  [self ask:PowerOffQuestion::question(alto) warning:PowerOffQuestion::warning() confirmation:PowerOffQuestion::confirmation() andThen:powerOff];
+}
+
+- (void)ask:(const std::string&)question warning:(const std::string&)warning confirmation:(const std::string&)confirmation andThen:(void (^)(void))confirmed {
+  UIAlertController* alert = [UIAlertController alertControllerWithTitle:stringOf(question) message:stringOf(warning) preferredStyle:UIAlertControllerStyleAlert];
+  [alert addAction:[UIAlertAction actionWithTitle:stringOf(confirmation) style:UIAlertActionStyleDestructive handler:^(UIAlertAction* action) {
+    confirmed();
   }]];
   [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
   [self presentViewController:alert animated:YES completion:nil];

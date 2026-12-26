@@ -23,6 +23,7 @@ private:
   static const std::string MESSAGES;
   static const std::string FORGET_THE_MESSAGES;
   static const std::string IS_OFF;
+  static const std::string QUESTION;
   static const std::string TYPE_A_LINE;
   static const std::string ACTIVITY_OF;
   static const int         BY_ITSELF      = 0;
@@ -40,6 +41,8 @@ private:
   bool skipsWithoutItsPacks(Report& report, const std::string& what) const;
 
   static std::string powerButtonInTheCardOf(int machine);
+
+  static void powerOffFromTheCardOf(const Room& room, int machine);
 
   static std::string powerButtonOnTheScreenOf(int machine);
 
@@ -60,6 +63,8 @@ private:
   void testPowerButtonOnTheScreenTakesTheKeyboard(Report& report) const;
 
   void testCardPowersItsAltoOffAndOnWhileTheOthersOnItsCableGoOn(Report& report) const;
+
+  void testCardAsksBeforeItPowersItsAltoOff(Report& report) const;
 
   void testAltoThatIsOffTakesNoInput(Report& report) const;
 

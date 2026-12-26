@@ -148,8 +148,8 @@
       #roomChoice li.refused .startScreens { display: none; }
       #roomChoice button:disabled span, #roomChoice button:disabled code { color: inherit; }
       #roomChoice .startRefusal { margin: 4px 0 0; padding: 6px 16px; border-radius: 7px; background: var(--surface); color: var(--danger); overflow-wrap: anywhere; }
-      #lobbyQuestion form { display: flex; justify-content: flex-end; gap: 8px; }
-      #lobbyConfirmation { color: var(--danger); }
+      #lobbyQuestion form, #powerQuestion form { display: flex; justify-content: flex-end; gap: 8px; }
+      #lobbyConfirmation, #powerConfirmation { color: var(--danger); }
       #roomSave { margin-bottom: 8px; }
       #roomPanel label { display: flex; align-items: center; gap: 8px; min-height: 36px; margin-bottom: 8px; }
       #roomTitles { width: 18px; height: 18px; }
@@ -263,6 +263,15 @@
       </form>
     </dialog>
 
+    <dialog id="powerQuestion" aria-labelledby="powerTitle" aria-describedby="powerWarning">
+      <h2 id="powerTitle"></h2>
+      <p id="powerWarning"></p>
+      <form method="dialog">
+        <button id="powerCancel">Cancel</button>
+        <button id="powerConfirmation"></button>
+      </form>
+    </dialog>
+
     <dialog id="saveQuestion" aria-labelledby="saveTitle">
       <h2 id="saveTitle">Save a snapshot</h2>
       <p>Everything here as it was when you chose Save a snapshot. Your browser downloads it as a file, and Interim keeps no copy. To start from it use Open a snapshot, here or in the app, or send it to someone.</p>
@@ -299,6 +308,7 @@
     <script src="start-choice.js"></script>
     <script src="opened-files.js"></script>
     <script src="save-snapshot.js"></script>
+    <script src="power-question.js"></script>
     <script src="module-files.js"></script>
     <script>
       var PROM_FOLDER   = "/proms";
@@ -441,7 +451,7 @@
           canvas.width     = 606;
           canvas.height    = 808;
           titles[machine]  = AltoTitle(machine, labels[machine], toggleCard, toggleAlone);
-          cards[machine]   = AltoCard(machine, labels[machine], machineRuns[machine], { type: typeOn, power: setThePower, ask: askTheAlto, changePack: changePack, saveTheScreen: saveTheScreen, close: closeTheCard });
+          cards[machine]   = AltoCard(machine, labels[machine], machineRuns[machine], { type: typeOn, power: powerOnOrAsk, ask: askTheAlto, changePack: changePack, saveTheScreen: saveTheScreen, close: closeTheCard });
           offs[machine]    = AltoOff(machine, labels[machine], powerOn);
           screens.append(canvas, offs[machine].element, titles[machine].element, cards[machine].element);
         }
@@ -580,6 +590,19 @@
 
       function setThePower(machine, isOn) {
         askTheAlto(machine, { kind: isOn ? "powerOn" : "powerOff" });
+      }
+
+      function powerOff(machine) {
+        setThePower(machine, false);
+      }
+
+      function powerOnOrAsk(machine, isOn) {
+        if (isOn) {
+          setThePower(machine, true);
+          return;
+        }
+        releaseAll();
+        powering.ask(machine, labels[machine]);
       }
 
       function powerOn(machine) {
@@ -1207,6 +1230,7 @@
       var started                = new Set();
       var snapshotTakers         = new Map();
       var saving                 = SaveSnapshot(document.getElementById("saveQuestion"), takeTheSnapshot, snapshotToSave);
+      var powering               = PowerQuestion(document.getElementById("powerQuestion"), powerOff);
       var focusingPress          = false;
       var runtime                = {};
       runtime.ready              = new Promise(function(resolve) { runtime.started = resolve; });
@@ -1230,6 +1254,7 @@
 
       document.getElementById("roomLobby").addEventListener("click", askToGoBackToTheLobby);
       document.getElementById("lobbyQuestion").addEventListener("close", giveTheAltoTheKeyboard);
+      document.getElementById("powerQuestion").addEventListener("close", giveTheAltoTheKeyboard);
       document.getElementById("saveQuestion").addEventListener("close", giveTheAltoTheKeyboard);
       document.getElementById("roomTitles").addEventListener("change", showOrHideTheTitles);
       document.getElementById("roomGrounds").addEventListener("change", paintTheGround);

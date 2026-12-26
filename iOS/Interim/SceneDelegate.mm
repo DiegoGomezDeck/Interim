@@ -380,9 +380,17 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
 - (void)roomScreens:(RoomScreensView*)roomScreens didAskForPower:(BOOL)on ofMachine:(NSInteger)machine {
   if (on) {
     _interim->powerOn((int) machine);
+    return;
   }
-  else {
-    _interim->powerOff((int) machine);
+  __weak SceneDelegate* weakSelf = self;
+  [_alto askToPowerOff:_chosenRoom->machine((int) machine).label() andThen:^{
+    [weakSelf powerOffMachine:(int) machine];
+  }];
+}
+
+- (void)powerOffMachine:(int)machine {
+  if (_interim != nullptr) {
+    _interim->powerOff(machine);
   }
 }
 

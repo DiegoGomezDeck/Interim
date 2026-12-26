@@ -27,6 +27,7 @@
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
+#include "panels/PowerOffQuestion.hpp"
 #include "screen/FrameBufferScreen.hpp"
 #include "screen/ScreenRGBA.hpp"
 #include "session/SystemName.hpp"
@@ -96,12 +97,20 @@ static val roomPlan(const std::string& file, const std::string& text) {
   return plan;
 }
 
-static val backToLobby(int altos) {
+static val questionOf(const std::string& question, const std::string& warning, const std::string& confirmation) {
   val asked = val::object();
-  asked.set("question", BackToLobby::question());
-  asked.set("warning", BackToLobby::warning(altos));
-  asked.set("confirmation", BackToLobby::confirmation());
+  asked.set("question", question);
+  asked.set("warning", warning);
+  asked.set("confirmation", confirmation);
   return asked;
+}
+
+static val backToLobby(int altos) {
+  return questionOf(BackToLobby::question(), BackToLobby::warning(altos), BackToLobby::confirmation());
+}
+
+static val powerOffQuestion(const std::string& alto) {
+  return questionOf(PowerOffQuestion::question(alto), PowerOffQuestion::warning(), PowerOffQuestion::confirmation());
 }
 
 static RoomSnapshot snapshotIn(const val& bytes) {
@@ -461,6 +470,7 @@ static val systemPROMs(const std::string& name) {
 EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("readRoom", &roomPlan);
   emscripten::function("backToLobby", &backToLobby);
+  emscripten::function("powerOffQuestion", &powerOffQuestion);
   emscripten::function("readSnapshot", &readSnapshot);
   emscripten::function("roomCarriedBy", &roomCarriedBy);
   emscripten::function("wholeSnapshot", &wholeSnapshot);
