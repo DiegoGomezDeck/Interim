@@ -171,6 +171,18 @@ TEST_CASE("Of the web runs only the Smalltalk-72 Music System says that it plays
   }
 }
 
+TEST_CASE("Of the web runs only TeX, whose surviving sources cannot show a page on an Alto, says that it is a backport, in part") {
+  const RunFolderFiles               folder(CommittedRuns::runFolder());
+  const RunCatalogue                 catalogue(&folder);
+  std::map<std::string, std::string> labels;
+  for (int index = 0; index < catalogue.size(); index++) {
+    if (!catalogue.room(index).backportLabel().empty()) {
+      labels[catalogue.run(index).file()] = catalogue.room(index).backportLabel();
+    }
+  }
+  CHECK(labels == std::map<std::string, std::string>{{"tex.json", "Partial backport"}});
+}
+
 static const std::map<std::string, std::set<std::string>> RUNS_ABOUT = {
   {"smalltalk", {"animation.json", "animbkup.json", "diablo44-blank.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
   {"games", {"astro-roids.json", "breakout.json", "clark-games.json", "cutie.json", "galaxian.json", "games.json", "gamesb.json", "invaders.json", "iran-wars.json", "life.json", "mastermind.json", "maze.json", "missile-command.json", "mugshot.json", "netboot-games.json", "othello.json", "pac-man-6.json", "pac-man.json", "pinball.json", "polish-pong.json", "pool.json", "reversi.json", "rubic.json", "star-wars.json", "trek-79.json", "turkey.json"}},

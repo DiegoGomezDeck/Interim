@@ -1,14 +1,15 @@
 {
   "name": "TeX prints on the laser printer (network-tex)",
-  "description": "TeX, of Donald Knuth, as PARC had it in 1980, prints a page in the fonts of the Alto, a page of mathematics in the letters that Knuth drew, and a line of yours: station 101 sets them and sends them over the room's Ethernet cable to station 102, a print server with a Dover laser printer",
+  "description": "TeX, of Donald Knuth, in PARC's version of 1980, which Interim changed to run on the Alto, prints a page in the fonts of the Alto, a page of mathematics in the letters that Knuth drew, and a line of yours: station 101 sets them and sends them over the room's Ethernet cable to station 102, a print server with a Dover laser printer",
   "help": "Station 101 sets three pages with TeX and prints them on the Dover of station 102. Click or tap an Alto to type on it. On station 102 type `Spruce Server` and Return. On station 101 type, each with Return: `Mesa.image Tex`, and wait for `*`; `\\input demo`; `\\input math`; `I wrote this on an Alto, and $a^2+b^2=c^2$.\\par\\vfill\\eject`; `\\end`; and, in the Executive, `Empress 102'#/H demo.press`. About a minute later the Dover has 4 sheets: the three pages and Spruce's break page.",
   "screenshot": "screenshots/network-tex.png",
   "topics": ["office", "network"],
+  "backport": "partial",
   "machines": [
     {
       "label": "101: TeX, sets the pages and sends them",
       "name": "TeX (tex)",
-      "description": "The program that Donald Knuth wrote to set books and mathematics, when it was two years old, in the version of Doug Wyatt, of PARC, for the Altos and their successors, of 1979 and 1980",
+      "description": "The program that Donald Knuth wrote to set books and mathematics, when it was two years old, in the version of Doug Wyatt, of PARC, of 1979 and 1980. The sources that survive cannot show a page on an Alto: Interim changed them so that they can",
       "help": "101 sets three pages with TeX and sends them to the printer of 102. Type `Mesa.image Tex` and wait for `*`. `\\input demo` sets a page, and shows it above in about 20 seconds. `\\input math` sets one of mathematics. `I wrote this on an Alto, and $a^2+b^2=c^2$.\\par\\vfill\\eject` sets another, with that line: change it for one of yours. `\\end` writes demo.press and goes back to the Executive. There, once 102 says `Spooling and Printing`, `Empress 102'#/H demo.press` sends it: `102'#` with `/H` is the address of the printer, whose `'` is there because `#` alone is a wildcard for file names. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
       "commands": [
         {"label": "Start TeX", "text": "Mesa.image Tex"},

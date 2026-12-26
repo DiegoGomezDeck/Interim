@@ -63,7 +63,7 @@ of what it shows, folded, with links to its sources: Wikipedia, those who made i
 - Cut and paste: the run `gypsy` is the editor of 1975 where they took the form of today, by Larry Tesler and Timothy Mott. It runs on the Alto I, on a pack that
   `./fetch-resources.sh` builds from its files in the second archive of the Computer History Museum, as no image of its own is known. It prints, too, on the
   HyType daisy-wheel printer plugged into its Alto: Printer and then Start, and the sheet shows in the card of the Alto.
-- TeX: in `tex`, the TeX of 1980 of PARC sets a page in the Alto's fonts, another of mathematics in Knuth's Computer Modern and then a line of yours, and shows them. The room `network-tex` prints them. Only the
+- TeX: in `tex`, the TeX of 1980 of PARC, a partial backport (its sources cannot show a page on an Alto, and Interim changed them), sets a page in the Alto's fonts, another of mathematics in Knuth's Computer Modern and then a line of yours, and shows them. The room `network-tex` prints them. Only the
   sources survive: `./build-tex-pack.sh`, after `./fetch-resources.sh`, has an Alto compile them, once, in 10 to 20 minutes.
 - Links: in `poppy`, a program of 1978, you click a term in bold to jump to where it is defined, in the same document or in another, Back returns, and you can add a
   link of your own. `./fetch-resources.sh` builds its pack from the files in the same archive. In the room `network-poppy` the same documents are on

@@ -170,6 +170,18 @@ TEST_CASE("The web's network-photos room puts the IFS file server Ivy, whose pac
   CHECK(room.machine(1).run().hostAddress() == 0101);
 }
 
+TEST_CASE("Of the web rooms only the one of TeX says that it is a backport, in part, as its run does") {
+  const RunFolderFiles               folder(CommittedRuns::roomFolder());
+  const RoomCatalogue                catalogue(&folder);
+  std::map<std::string, std::string> labels;
+  for (int index = 0; index < catalogue.size(); index++) {
+    if (!catalogue.room(index).backportLabel().empty()) {
+      labels[catalogue.file(index)] = catalogue.room(index).backportLabel();
+    }
+  }
+  CHECK(labels == std::map<std::string, std::string>{{"network-tex.json", "Partial backport"}});
+}
+
 static const std::map<std::string, std::set<std::string>> ROOMS_ABOUT = {
   {"smalltalk", {"network-smalltalk-ftp.json", "smalltalks.json"}},
   {"games", {"network-battleship.json", "network-chess.json", "network-etherwatch.json", "network-go.json", "network-maze-war.json", "network-trek.json"}},
