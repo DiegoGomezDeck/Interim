@@ -563,6 +563,15 @@ TEST_CASE("The help of Gypsy says, in the step that opens the document, the line
   CHECK(step.find("<samp>Fetch {empty}</samp>") != std::string::npos);
 }
 
+TEST_CASE("The help of Gypsy says that a double click takes a whole word, and with which button of the mouse") {
+  const std::string help = folder(HELP / "runs").text("gypsy.html");
+  const size_t      word = help.find("<h3>Take a whole word</h3>");
+  REQUIRE(word != std::string::npos);
+  const std::string step = help.substr(word, help.find("</li>", word) - word);
+  CHECK(step.find("Double-click") != std::string::npos);
+  CHECK(step.find("<b class=\"yellow\">YELLOW</b>") != std::string::npos);
+}
+
 TEST_CASE("The card of each Alto on a room's cable has as commands what the steps of the room's help type on it, in their order") {
   for (const std::string& stem : stemsIn(HELP / "rooms")) {
     const Room                                 room     = WebRooms::room(stem + ".json");

@@ -27,6 +27,7 @@ static const bool        WITHOUT_PACK     = !AltoIPROMs::present() || !AltoIIDis
 static const long long   BOOT_CYCLES      = 60000000;
 static const long long   ANSWER_CYCLES    = 100000000;
 static const long long   CLICK_CYCLES     = 3000000;
+static const long long   DOUBLE_CYCLES    = 500000;
 static const long long   TYPING_CYCLES    = 20000000;
 static const ScreenPoint FIND             = { 34, 224 };
 static const ScreenPoint FETCH            = { 34, 140 };
@@ -40,6 +41,7 @@ static const ScreenPoint PRINTER          = { 432, 66 };
 static const ScreenPoint START            = { 432, 66 };
 static const ScreenPoint BOLD_START       = { 50, 99 };
 static const ScreenPoint BOLD_END         = { 76, 99 };
+static const ScreenPoint IN_SECOND_WORD   = { 58, 99 };
 static const ScreenPoint UNDER_TEXT       = { 200, 150 };
 static const ScreenPoint MISCELLANEOUS    = { 34, 182 };
 static const ScreenPoint FETCH_EMPTY      = { 100, 155 };
@@ -72,6 +74,19 @@ static void drag(CabledRoomRun* roomRun, const ScreenPoint& from, const ScreenPo
 static void click(CabledRoomRun* roomRun, const ScreenPoint& point, long long cycles) {
   drag(roomRun, point, point);
   roomRun->runFor(cycles);
+}
+
+static void doubleClick(CabledRoomRun* roomRun, MouseButton button, const ScreenPoint& point) {
+  CabledStation& alto = roomRun->station(0);
+  alto.moveMouseTo(point);
+  roomRun->runFor(CLICK_CYCLES);
+  for (int click = 0; click < 2; click++) {
+    alto.press(button);
+    roomRun->runFor(DOUBLE_CYCLES);
+    alto.release(button);
+    roomRun->runFor(DOUBLE_CYCLES);
+  }
+  roomRun->runFor(TYPING_CYCLES);
 }
 
 static void cut(CabledRoomRun* roomRun) {
@@ -153,6 +168,23 @@ TEST_CASE("Gypsy makes a word bold with Ctrl+B in the empty text document, as it
   type(&roomRun, "cut and paste", TYPING_CYCLES);
   const std::string plain = roomRun.station(0).ink(SECOND_WORD_AREA);
   CHECK(secondWordEmboldened(&roomRun) != plain);
+}
+
+TEST_CASE("Gypsy takes a whole word with a double click of YELLOW, and not of RED, as its help says" * doctest::skip(WITHOUT_PACK || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+  const Room    room = gypsy();
+  CabledRoomRun roomRun(room);
+  openGypsy(&roomRun, room);
+  click(&roomRun, FIND, ANSWER_CYCLES);
+  click(&roomRun, FETCH, ANSWER_CYCLES);
+  type(&roomRun, "cut and paste", TYPING_CYCLES);
+  doubleClick(&roomRun, MouseButton::RED, IN_SECOND_WORD);
+  cut(&roomRun);
+  click(&roomRun, FILE_IT, ANSWER_CYCLES);
+  CHECK(textOf(roomRun.station(0), DOCUMENT).find("cut and paste") != std::string::npos);
+  doubleClick(&roomRun, MouseButton::YELLOW, IN_SECOND_WORD);
+  cut(&roomRun);
+  click(&roomRun, FILE_IT, ANSWER_CYCLES);
+  CHECK(textOf(roomRun.station(0), DOCUMENT).find("cut  paste") != std::string::npos);
 }
 
 TEST_CASE("Gypsy takes no bold in the unformatted document of its miscellaneous folder until Ctrl+F, as its help says" * doctest::skip(WITHOUT_PACK || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
