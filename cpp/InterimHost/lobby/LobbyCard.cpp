@@ -5,8 +5,11 @@
 #include "room/RoomText.hpp"
 
 
-LobbyCard::LobbyCard(const Room& room, const std::vector<std::string>& details, const std::string& folder, const std::string& restricted, const ResourceFiles* files) :
+static const int NOT_COUNTED = 0;
+
+LobbyCard::LobbyCard(const Room& room, int altoCount, const std::vector<std::string>& details, const std::string& folder, const std::string& restricted, const ResourceFiles* files) :
   _room(room),
+  _altoCount(altoCount),
   _details(details),
   _icons(LobbyIcons::of(room, room.snapshotsIn(restricted, files))),
   _missingPacks(room.missingPacksIn(restricted, files)),
@@ -15,11 +18,11 @@ LobbyCard::LobbyCard(const Room& room, const std::vector<std::string>& details, 
 }
 
 LobbyCard LobbyCard::ofRoom(const Room& room, const std::string& folder, const std::string& restricted, const ResourceFiles* files) {
-  return LobbyCard(room, RoomText::details(room), folder, restricted, files);
+  return LobbyCard(room, room.size(), RoomText::details(room), folder, restricted, files);
 }
 
 LobbyCard LobbyCard::ofRun(const Room& run, const std::string& folder, const std::string& restricted, const ResourceFiles* files) {
-  return LobbyCard(run, RunText::details(run.machine(0).run()), folder, restricted, files);
+  return LobbyCard(run, NOT_COUNTED, RunText::details(run.machine(0).run()), folder, restricted, files);
 }
 
 const std::string& LobbyCard::name() const {
@@ -28,6 +31,14 @@ const std::string& LobbyCard::name() const {
 
 const std::string& LobbyCard::description() const {
   return _room.description();
+}
+
+int LobbyCard::altoCount() const {
+  return _altoCount;
+}
+
+std::string LobbyCard::altos() const {
+  return _altoCount == NOT_COUNTED ? "" : RoomText::altos(_room);
 }
 
 const std::vector<std::string>& LobbyCard::details() const {

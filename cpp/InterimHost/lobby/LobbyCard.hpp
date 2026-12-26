@@ -14,12 +14,13 @@
 class LobbyCard {
 private:
   const Room                     _room;
+  const int                      _altoCount;
   const std::vector<std::string> _details;
   const std::vector<LobbyIcon>   _icons;
   const std::vector<std::string> _missingPacks;
   const std::string              _screenshot;
 
-  LobbyCard(const Room& room, const std::vector<std::string>& details, const std::string& folder, const std::string& restricted, const ResourceFiles* files);
+  LobbyCard(const Room& room, int altoCount, const std::vector<std::string>& details, const std::string& folder, const std::string& restricted, const ResourceFiles* files);
 
 public:
   static LobbyCard ofRoom(const Room& room, const std::string& folder, const std::string& restricted, const ResourceFiles* files);
@@ -29,6 +30,10 @@ public:
   const std::string& name() const;
 
   const std::string& description() const;
+
+  int altoCount() const;
+
+  std::string altos() const;
 
   const std::vector<std::string>& details() const;
 

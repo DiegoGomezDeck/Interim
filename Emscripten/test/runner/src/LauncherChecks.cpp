@@ -51,6 +51,20 @@ const std::string LauncherChecks::LAUNCHER_ROOM_CARDS = R"js(() => Array.from(do
   const shown = selector => card.querySelector(selector) === null ? null : card.querySelector(selector).textContent;
   return { href: card.querySelector('h2 a').getAttribute('href'), name: shown('h2 a'), details: Array.from(card.querySelectorAll('.details li')).map(detail => detail.textContent), description: shown('.description') };
 }))js";
+const std::string LauncherChecks::ALTO_COUNTS = R"js(() => Array.from(document.querySelectorAll('#rooms > li, #runs > li')).map(card => {
+  const count = card.querySelector('.altoCount');
+  if (count === null) {
+    return null;
+  }
+  const box = count.getBoundingClientRect();
+  return {
+    text:   count.textContent,
+    title:  count.title,
+    label:  count.getAttribute('aria-label'),
+    circle: box.width + 'x' + box.height + ' ' + (parseFloat(getComputedStyle(count).borderTopLeftRadius) >= box.width / 2),
+    first:  count === card.querySelector('.traits').firstElementChild
+  };
+}))js";
 const std::string LauncherChecks::LAUNCHER_SECTION_TITLES = R"js(() => {
   const shown = id => {
     const title = document.getElementById(id);
@@ -303,6 +317,7 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherKeepsItsFiltersInThePhone(report); });
   checks.add([this](Report& report) { testLauncherShowsTheBackgroundColorOfARunOnItsCard(report); });
   checks.add([this](Report& report) { testLauncherShowsTheBackgroundColorOfARoomOnItsCard(report); });
+  checks.add([this](Report& report) { testLauncherShowsTheNumberOfAltosOfARoomInACircle(report); });
   checks.add([this](Report& report) { testLauncherShowsWhatADemoHasAsIconsOnItsCard(report); });
   checks.add([this](Report& report) { testLauncherLabelsTheBackports(report); });
   checks.add([this](Report& report) { testLauncherSaysWhatIsWrongWithAFeatured(report); });
@@ -413,7 +428,7 @@ void LauncherChecks::testLauncherListsTheRoomsBeforeTheRuns(Report& report) cons
   const JSON before   = page->evaluate("() => document.getElementById('rooms') !== null && (document.getElementById('rooms').compareDocumentPosition(document.getElementById('runs')) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0");
   JSON       expected = JSON::array({});
   for (const CommittedFiles::File& room : rooms) {
-    JSON details = JSON::array({ std::to_string(room.json["machines"].items().size()) + " Altos" });
+    JSON details = JSON::array({});
     for (const JSON& machine : room.json["machines"].items()) {
       details.add(machine["label"]);
     }
@@ -427,7 +442,7 @@ void LauncherChecks::testLauncherListsTheRoomsBeforeTheRuns(Report& report) cons
   }
   JSON got = JSON::object({ { "before", before } });
   got.set("shown", shown);
-  report.check("app: the launcher shows a card for each room file of rooms/, in order, before the runs, the network-battleship room first, titled with its name linked to room.html with room=rooms/<file>, its description, and its number of Altos and their labels as details",
+  report.check("app: the launcher shows a card for each room file of rooms/, in order, before the runs, the network-battleship room first, titled with its name linked to room.html with room=rooms/<file>, its description, and the labels of its Altos as details",
                !rooms.empty() && rooms[0].file == "network-battleship.json" && before.asBoolean() && shown == expected, got.stringify());
   report.check("app: the launcher's room cards are cards as the runs' are, of the same width",
                page->evaluate("() => document.querySelector('#rooms > li') !== null && document.querySelector('#rooms > li').getBoundingClientRect().width === document.querySelector('#runs > li').getBoundingClientRect().width").asBoolean(), "widths differ");
@@ -611,6 +626,24 @@ void LauncherChecks::testLauncherShowsTheBackgroundColorOfARunOnItsCard(Report& 
   report.check("app: the launcher leaves the card of a run with no backgroundColor as it was", colors.size() >= 3 && colors[2] == plain, colors.stringify());
   checkNoPageErrors(report, page->errors());
   checkNoPageErrors(report, narrow->errors());
+}
+
+void LauncherChecks::testLauncherShowsTheNumberOfAltosOfARoomInACircle(Report& report) const {
+  const JSON expected = JSON::parse(R"json([{"text":"3","title":"3 Altos","label":"3 Altos","circle":"24x24 true","first":true},null])json");
+  for (const int width : { 1280, 390 }) {
+    const auto page = openLauncher(App::withoutPROMs({
+      { "**/rooms/index.json", servedJSON(R"json(["three.json"])json") },
+      { "**/rooms/three.json", servedJSON(R"json({"name":"Three","topics":["games"],"machines":[{"label":"One","drive0":null},{"label":"Two","drive0":null},{"label":"Four","drive0":null}]})json") },
+      { "**/runs/index.json", servedJSON(R"json(["alone.json"])json") },
+      { "**/runs/alone.json", App::servedRun(JSON::parse(R"json({"name":"Alone","topics":["games"],"drive0":null})json")) }
+    }), Device::window(width, 900));
+    showAll(*page);
+    page->waitedForFunction("() => document.querySelectorAll('#rooms > li, #runs > li').length >= 2", JSON(), App::STATUS_TIMEOUT_MILLIS);
+    const JSON counts = page->evaluate(ALTO_COUNTS);
+    report.check("app: in a window " + std::to_string(width) + " wide the launcher shows on the card of a room, first of its icons and in a circle as theirs, how many Altos it has, and nothing of it on the card of a run",
+                 counts == expected, counts.stringify());
+    checkNoPageErrors(report, page->errors());
+  }
 }
 
 void LauncherChecks::testLauncherShowsTheBackgroundColorOfARoomOnItsCard(Report& report) const {

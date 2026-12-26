@@ -58,7 +58,7 @@ This folder is outside `cpp/`, so Babel never converts it.
     rooms numbered first and then the runs: `filters()`, `filter()`, `choose(name)`, `search(text)`, `text()`, `shows(card)` and `commandFoundIn(card)`.
   - `LauncherRooms_Emscripten`: embind's `LauncherRooms`, the rooms of the lobby: a `RoomCatalogue`
     (`cpp/InterimHost`) of the fetched room files; `rooms()` as the lobby's objects (file,
-    name, description, the details `RoomText` gives: the number of Altos, then each label, and the screenshot of the
+    name, description, how many Altos it has, the details, the label of each, and the screenshot of the
     room) and `problems()`.
   - `Credits_Emscripten`: embind's `credits`, the `introduction` and the `list` of `Credits` (`cpp/InterimHost`) as the
     lobby's objects (name, contribution and link).
@@ -474,8 +474,8 @@ The lobby shows the rooms first, under the title Rooms with the short help "Spac
 connected over Ethernet" beside it, as cards over the runs' grid (`#rooms`), the runs under Runs with
 "One Alto", as the iOS app's sections, each title on a strip as wide as the window, as on an iPad, or, on a phone or in a narrow or low
 window, on a `.caption`; with no room it shows neither title. Each room card has its
-name linked to `room.html?room=rooms/<file>`, its description and its details: its number of Altos and the label of
-each, in the room's order. Its thumbnail is the room's `screenshot`, a path in `resources/` as a run's (for example
+name linked to `room.html?room=rooms/<file>`, its description, its number of Altos in a circle before its icons and its details: the label of
+each Alto, in the room's order. Its thumbnail is the room's `screenshot`, a path in `resources/` as a run's (for example
 `screenshots/network-maze-war.png`), or, when the room says none, the screenshot of its first Alto, as on iOS
 (`Room::screenshot`), when `screenshots.json` lists it as saved, and "No screenshot" otherwise, as a run's.
 A room whose file is wrong is left out and its

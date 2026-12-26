@@ -7,6 +7,7 @@
 #include "lobby/WrappedRows.hpp"
 
 static const CGFloat ICON_SIDE    = 24;
+static const CGFloat COUNT_SIZE   = 13;
 static const CGFloat PILL_PADDING = 8;
 static const CGFloat PILL_MARGIN  = 2;
 
@@ -16,12 +17,15 @@ static NSString* textOf(const std::string& text) {
 
 @implementation LobbyTraitsView
 
-- (void)showBackportLabel:(const std::string&)backportLabel icons:(const std::vector<LobbyIcon>&)icons details:(const std::vector<std::string>&)details {
+- (void)showBackportLabel:(const std::string&)backportLabel altoCount:(int)altoCount named:(const std::string&)altos icons:(const std::vector<LobbyIcon>&)icons details:(const std::vector<std::string>&)details {
   for (UIView* shown in self.subviews) {
     [shown removeFromSuperview];
   }
   if (!backportLabel.empty()) {
     [self addBackportPillSaying:textOf(backportLabel)];
+  }
+  if (altoCount > 0) {
+    [self addTrait:[self circleOf:altoCount] saying:textOf(altos)];
   }
   for (const LobbyIcon& icon : icons) {
     [self addTrait:[self viewOf:icon] saying:textOf(icon.title())];
@@ -52,6 +56,16 @@ static NSString* textOf(const std::string& text) {
   view.tintColor    = LobbyPalette.text;
   view.bounds       = CGRectMake(0, 0, ICON_SIDE, ICON_SIDE);
   return view;
+}
+
+- (UILabel*)circleOf:(int)count {
+  UILabel* circle      = [[UILabel alloc] init];
+  circle.text          = [NSString stringWithFormat:@"%d", count];
+  circle.font          = [UIFont systemFontOfSize:COUNT_SIZE weight:UIFontWeightSemibold];
+  circle.textColor     = LobbyPalette.text;
+  circle.textAlignment = NSTextAlignmentCenter;
+  circle.bounds        = CGRectMake(0, 0, ICON_SIDE, ICON_SIDE);
+  return circle;
 }
 
 - (UILabel*)pillOf:(NSString*)text {

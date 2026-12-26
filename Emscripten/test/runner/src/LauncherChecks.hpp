@@ -44,6 +44,7 @@ private:
   static const std::string              SEARCH;
   static const std::string              ALL;
   static const std::string              LAUNCHER_ROOM_CARDS;
+  static const std::string              ALTO_COUNTS;
   static const std::string              LAUNCHER_SECTION_TITLES;
   static const std::string              SHOWN_LINES_OF_THE_FIRST_CARD;
   static const std::string              SHOWN_MARKED_TEXT;
@@ -110,6 +111,8 @@ private:
   void testLauncherShowsTheBackgroundColorOfARunOnItsCard(Report& report) const;
 
   void testLauncherShowsTheBackgroundColorOfARoomOnItsCard(Report& report) const;
+
+  void testLauncherShowsTheNumberOfAltosOfARoomInACircle(Report& report) const;
 
   void testLauncherShowsWhatADemoHasAsIconsOnItsCard(Report& report) const;
 

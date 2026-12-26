@@ -41,10 +41,17 @@ TEST_CASE("LobbyCard of a run says its name and its description, and its Alto, i
 
 TEST_CASE("LobbyCard of a room says how many Altos it has and the label of each, and is ready to use when its snapshot is there") {
   ResourceFilesFake files;
-  CHECK(twoWith(files).details() == std::vector<std::string>{"2 Altos", "101", "102"});
+  CHECK(twoWith(files).altoCount() == 2);
+  CHECK(twoWith(files).altos() == "2 Altos");
+  CHECK(twoWith(files).details() == std::vector<std::string>{"101", "102"});
   CHECK(titlesOf(twoWith(files)) == std::vector<std::string>{"Printer"});
   files.add("app/restricted/snapshots/ready.snapshot");
   CHECK(titlesOf(twoWith(files)) == std::vector<std::string>{"Ready to use", "Printer"});
+}
+
+TEST_CASE("LobbyCard of a run counts no Altos") {
+  CHECK(gamesWith(NOTHING).altoCount() == 0);
+  CHECK(gamesWith(NOTHING).altos().empty());
 }
 
 TEST_CASE("LobbyCard of a run is ready to use when the snapshot its file names is there") {

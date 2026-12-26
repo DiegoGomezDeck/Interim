@@ -81,7 +81,7 @@ static NSString* textOf(const std::string& text) {
   _nameLabel.alpha                 = card.isAvailable() ? 1 : UNAVAILABLE_ALPHA;
   _thumbnailView.alpha             = card.isAvailable() ? 1 : UNAVAILABLE_ALPHA;
   self.contentView.backgroundColor = [RunBackground cardColorOf:card.background()];
-  [_traitsView showBackportLabel:card.backportLabel() icons:card.icons() details:shape.isUpright() ? NO_DETAILS : card.details()];
+  [_traitsView showBackportLabel:card.backportLabel() altoCount:card.altoCount() named:card.altos() icons:card.icons() details:shape.isUpright() ? NO_DETAILS : card.details()];
   self.accessibilityLabel = [self spokenText];
   [self setNeedsLayout];
 }

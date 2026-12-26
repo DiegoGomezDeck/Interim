@@ -466,8 +466,23 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   _folder.add("a-games.json", GAMES_WITH_SOUND);
   [self listTheFolderWithRooms];
   XCTAssertEqualObjects([self cardAt:0].traitsView.texts, (@[ @"Games", @"Sound" ]));
-  XCTAssertEqualObjects([self roomAt:1].traitsView.texts, @[]);
+  XCTAssertEqualObjects([self roomAt:1].traitsView.texts, @[ @"2 Altos" ]);
   XCTAssertEqualObjects([self cardAt:1].accessibilityLabel, @"Games, Alto games");
+}
+
+- (void)testShowsTheNumberOfAltosOfARoomInACircleAsItsIconsOnAnIPadAndOnAnIPhone {
+  [self listTheFolderWithRooms];
+  for (const CGSize page : { IPAD, IPHONE }) {
+    [self showAPageOf:page];
+    LobbyTraitsView* traits = [self roomAt:1].traitsView;
+    [traits layoutIfNeeded];
+    UILabel* count = (UILabel*) traits.subviews.firstObject;
+    XCTAssertTrue([count isKindOfClass:UILabel.class]);
+    XCTAssertEqualObjects(count.text, @"2");
+    XCTAssertEqualObjects(count.accessibilityLabel, @"2 Altos");
+    XCTAssertTrue(CGSizeEqualToSize(count.bounds.size, CGSizeMake(24, 24)));
+    XCTAssertEqual(count.layer.cornerRadius, 12);
+  }
 }
 
 - (void)testDescribesARunAndDetailsItsAltoControlRAMAndPacksOnAnIPhone {
