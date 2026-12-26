@@ -1,5 +1,6 @@
 {
   "name": "Bravo prints on the laser printer (network-bravo-print)",
+  "entry": "bravo",
   "description": "Bravo, the first editor that shows the text as it will be printed, prints it: station 101 writes a line in Bravo's own manual and sends it over the room's Ethernet cable to station 102, a print server with a Dover laser printer",
   "help": "Station 101 writes in Bravo and prints on the Dover of station 102. Click or tap an Alto to type on it. On station 102 type `Spruce Server` and Return. On station 101 type `Bravo/e` and Return, and wait for `READY`. There, `i`, a line of yours, Return and Esc insert the line, and `h`, `@`, `102#`, Esc and Return print: Bravo says the last page it printed, and about a minute later the Dover has 5 sheets, the four pages, the last one first, and Spruce's break page.",
   "screenshot": "screenshots/network-bravo-print.png",
