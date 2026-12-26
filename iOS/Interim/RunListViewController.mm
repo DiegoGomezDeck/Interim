@@ -39,6 +39,7 @@ static NSString* const MORE           = @"More";
 static NSString* const MORE_ICON      = @"ellipsis.circle";
 static NSString* const NONE_FOUND     = @"No demo has that text.";
 static NSString* const TITLE_ICON     = @"TitleIcon";
+static NSString* const ABOUT_INTERIM  = @"About Interim";
 static NSString* const OK             = @"OK";
 static NSString* const LINE           = @"\n";
 static NSString* const SPACE          = @"  ";
@@ -242,10 +243,15 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (UIBarButtonItem*)titleIcon {
-  UIImageView*     icon = [[UIImageView alloc] initWithImage:[UIImage imageNamed:TITLE_ICON]];
-  UIBarButtonItem* item = [[UIBarButtonItem alloc] initWithCustomView:icon];
+  UIImage*         icon   = [[UIImage imageNamed:TITLE_ICON] imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal];
+  UIBarButtonItem* item   = [[UIBarButtonItem alloc] initWithImage:icon style:UIBarButtonItemStylePlain target:self action:@selector(askForAboutInterim)];
+  item.accessibilityLabel = ABOUT_INTERIM;
   [self hideTheGlassUnder:item];
   return item;
+}
+
+- (void)askForAboutInterim {
+  [_delegate runListDidAskForAboutInterim:self];
 }
 
 - (void)askForAbout {

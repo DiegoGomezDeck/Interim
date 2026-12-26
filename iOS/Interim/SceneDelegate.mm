@@ -47,6 +47,10 @@ static NSString* const SNAPSHOT_FOLDER        = @"Snapshots";
 static NSString* const NOT_SAVED              = @"Not saved";
 static NSString* const NOT_OPENED             = @"Not opened";
 static NSString* const USING_INTERIM          = @"Using Interim";
+static NSString* const ABOUT_INTERIM          = @"About Interim";
+static NSString* const MUSEUM_DOOR            = @"#about";
+static NSString* const HELP_DOOR              = @"#lobbyHelp";
+static NSString* const CREDITS_DOOR           = @"#credits";
 static NSString* const THE_ALTO               = @"The Xerox Alto";
 
 @interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate, HostAddressAlertListener, RoomScreensViewDelegate, HelpViewDelegate, UIDocumentPickerDelegate, StartChoiceDelegate, SaveSnapshotViewControllerDelegate>
@@ -135,6 +139,10 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
 
 - (void)runListDidAskForHelp:(RunListViewController*)runList {
   [self showPage:HelpPage(_helpFolder.get()).usingInterim() title:USING_INTERIM over:runList];
+}
+
+- (void)runListDidAskForAboutInterim:(RunListViewController*)runList {
+  [self showPage:HelpPage(_helpFolder.get()).aboutInterim() title:ABOUT_INTERIM over:runList];
 }
 
 - (void)runListDidAskForAbout:(RunListViewController*)runList {
@@ -285,6 +293,19 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
     if ("runs/" + _catalogue->run(index).file() == demo.UTF8String) {
       [self openTheDemoAt:index];
     }
+  }
+}
+
+- (void)helpView:(HelpView*)helpView didAskToEnter:(NSString*)place {
+  RunListViewController* runList = (RunListViewController*) ((UINavigationController*) self.window.rootViewController).viewControllers.firstObject;
+  if ([place isEqualToString:MUSEUM_DOOR]) {
+    [self runListDidAskForAbout:runList];
+  }
+  else if ([place isEqualToString:HELP_DOOR]) {
+    [self runListDidAskForHelp:runList];
+  }
+  else if ([place isEqualToString:CREDITS_DOOR]) {
+    [runList showCredits];
   }
 }
 

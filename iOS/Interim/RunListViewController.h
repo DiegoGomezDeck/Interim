@@ -16,6 +16,8 @@ class RunCatalogue;
 
 - (void)runListDidAskForHelp:(RunListViewController*)runList;
 
+- (void)runListDidAskForAboutInterim:(RunListViewController*)runList;
+
 - (void)runListDidAskForAbout:(RunListViewController*)runList;
 
 - (void)runListDidAskToOpenASnapshot:(RunListViewController*)runList;
@@ -36,5 +38,7 @@ class RunCatalogue;
 - (instancetype)initWithNibName:(NSString*)nibName bundle:(NSBundle*)bundle NS_UNAVAILABLE;
 
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
+
+- (void)showCredits;
 
 @end

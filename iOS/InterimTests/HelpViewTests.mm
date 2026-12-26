@@ -16,6 +16,7 @@ static const NSTimeInterval ANSWER_SECONDS   = 10;
 @property(nonatomic, readonly) NSInteger     machine;
 @property(nonatomic, readonly) NSString*     demo;
 @property(nonatomic, readonly) NSURL*        site;
+@property(nonatomic, readonly) NSString*     place;
 @property(nonatomic) XCTestExpectation*      asked;
 
 @end
@@ -30,6 +31,11 @@ static const NSTimeInterval ANSWER_SECONDS   = 10;
 
 - (void)helpView:(HelpView*)helpView didAskToOpen:(NSString*)demo {
   _demo = demo;
+}
+
+- (void)helpView:(HelpView*)helpView didAskToEnter:(NSString*)place {
+  _place = place;
+  [self.asked fulfill];
 }
 
 - (void)helpView:(HelpView*)helpView didAskToBrowse:(NSURL*)site {
@@ -90,6 +96,19 @@ static const NSTimeInterval ANSWER_SECONDS   = 10;
   [self waitForExpectations:@[_recorder.asked] timeout:ANSWER_SECONDS];
   XCTAssertEqualObjects(_recorder.site.absoluteString, ALTO_ARTICLE);
   XCTAssertEqualObjects(view.webView.URL, page);
+}
+
+- (void)testAsksToEnterThePlaceOfADoorOfItsPage {
+  RunFolderFake help;
+  help.add("about-interim.html", "<a class=\"door\" href=\"#credits\">Credits</a>");
+  HelpView* view = [[HelpView alloc] initWithPage:HelpPage(&help).aboutInterim() folder:"/"];
+  view.delegate  = _recorder;
+  XCTNSPredicateExpectation* loaded = [[XCTNSPredicateExpectation alloc] initWithPredicate:[NSPredicate predicateWithFormat:@"loading == NO"] object:view.webView];
+  [self waitForExpectations:@[loaded] timeout:ANSWER_SECONDS];
+  _recorder.asked = [self expectationWithDescription:@"asked to enter"];
+  [view.webView evaluateJavaScript:FOLLOW_THE_LINK completionHandler:nil];
+  [self waitForExpectations:@[_recorder.asked] timeout:ANSWER_SECONDS];
+  XCTAssertEqualObjects(_recorder.place, @"#credits");
 }
 
 - (void)testLetsGoOfItsPageWithTheRoom {

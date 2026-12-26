@@ -49,6 +49,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 @property(nonatomic, readonly) NSMutableArray<NSNumber*>* chosen;
 @property(nonatomic, readonly) NSMutableArray<NSNumber*>* chosenRooms;
 @property(nonatomic, readonly) int                        helpRequests;
+@property(nonatomic, readonly) int                        aboutInterimRequests;
 @property(nonatomic, readonly) int                        aboutRequests;
 @property(nonatomic, readonly) int                        openRequests;
 
@@ -75,6 +76,10 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 
 - (void)runListDidAskForHelp:(RunListViewController*)runList {
   _helpRequests++;
+}
+
+- (void)runListDidAskForAboutInterim:(RunListViewController*)runList {
+  _aboutInterimRequests++;
 }
 
 - (void)runListDidAskForAbout:(RunListViewController*)runList {
@@ -347,12 +352,14 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   }
 }
 
-- (void)testShowsTheAppIconBeforeItsTitle {
+- (void)testAsksForTheTextAboutInterimFromTheAppIconBeforeItsTitle {
   UIBarButtonItem* item = _controller.navigationItem.leftBarButtonItem;
-  UIImageView*     icon = (UIImageView*) item.customView;
-  XCTAssertTrue([icon isKindOfClass:UIImageView.class]);
-  XCTAssertEqual(icon.image.size.width, 36);
-  XCTAssertEqual(icon.image.size.height, 36);
+  XCTAssertEqual(item.image.size.width, 36);
+  XCTAssertEqual(item.image.size.height, 36);
+  XCTAssertEqual(item.image.renderingMode, UIImageRenderingModeAlwaysOriginal);
+  XCTAssertEqualObjects(item.accessibilityLabel, @"About Interim");
+  [UIApplication.sharedApplication sendAction:item.action to:item.target from:nil forEvent:nil];
+  XCTAssertEqual(_delegate.aboutInterimRequests, 1);
   if (@available(iOS 26.0, *)) {
     XCTAssertTrue(item.hidesSharedBackground);
   }

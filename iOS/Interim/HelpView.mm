@@ -2,6 +2,7 @@
 
 static NSString* const TYPE_MESSAGE   = @"type";
 static NSString* const OPEN_MESSAGE   = @"open";
+static NSString* const ENTER_MESSAGE  = @"enter";
 static NSString* const BROWSE_MESSAGE = @"browse";
 
 @interface HelpMessages : NSObject <WKScriptMessageHandler>
@@ -26,6 +27,9 @@ static NSString* const BROWSE_MESSAGE = @"browse";
   if ([message.name isEqualToString:OPEN_MESSAGE]) {
     [_helpView takeDemo:message.body];
   }
+  else if ([message.name isEqualToString:ENTER_MESSAGE]) {
+    [_helpView takePlace:message.body];
+  }
   else if ([message.name isEqualToString:BROWSE_MESSAGE]) {
     [_helpView takeSite:message.body];
   }
@@ -45,6 +49,7 @@ static NSString* const BROWSE_MESSAGE = @"browse";
     HelpMessages*           messages      = [[HelpMessages alloc] initWithHelpView:self];
     [configuration.userContentController addScriptMessageHandler:messages name:TYPE_MESSAGE];
     [configuration.userContentController addScriptMessageHandler:messages name:OPEN_MESSAGE];
+    [configuration.userContentController addScriptMessageHandler:messages name:ENTER_MESSAGE];
     [configuration.userContentController addScriptMessageHandler:messages name:BROWSE_MESSAGE];
     _webView = [[WKWebView alloc] initWithFrame:CGRectZero configuration:configuration];
     [self letThePanelShowThrough];
@@ -69,6 +74,10 @@ static NSString* const BROWSE_MESSAGE = @"browse";
 
 - (void)takeDemo:(NSString*)demo {
   [self.delegate helpView:self didAskToOpen:demo];
+}
+
+- (void)takePlace:(NSString*)place {
+  [self.delegate helpView:self didAskToEnter:place];
 }
 
 - (void)takeSite:(NSString*)site {

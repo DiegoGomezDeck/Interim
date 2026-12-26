@@ -1,4 +1,5 @@
 #import "AltoViewController.h"
+#import "CreditsViewController.h"
 #import "EdgePanelsController.h"
 #import "HelpPageViewController.h"
 #import "HelpView.h"
@@ -222,6 +223,27 @@ static NSString* const   YOURS        = @"Your snapshots";
   XCTAssertEqualObjects(navigation.topViewController.title, @"The Xerox Alto");
   [navigation popViewControllerAnimated:NO];
   [self waitForTheNavigationToSettleOn:RunListViewController.class];
+}
+
+- (void)testTheDoorsOfTheTextAboutInterimLeadToTheMuseumTheHelpAndTheCredits {
+  UINavigationController*               navigation = (UINavigationController*) [self shownController];
+  id<RunListDelegate, HelpViewDelegate> scene      = (id<RunListDelegate, HelpViewDelegate>) _scene.delegate;
+  NSDictionary<NSString*, NSArray*>*    places     = @{
+    @"#about" : @[ HelpPageViewController.class, @"The Xerox Alto" ],
+    @"#lobbyHelp" : @[ HelpPageViewController.class, @"Using Interim" ],
+    @"#credits" : @[ CreditsViewController.class, @"Credits" ]
+  };
+  [self waitForTheNavigationToSettleOn:RunListViewController.class];
+  for (NSString* place in places) {
+    [scene runListDidAskForAboutInterim:(RunListViewController*) navigation.topViewController];
+    [self waitForTheNavigationToSettleOn:HelpPageViewController.class];
+    XCTAssertEqualObjects(navigation.topViewController.title, @"About Interim");
+    [scene helpView:nil didAskToEnter:place];
+    [self waitForTheNavigationToSettleOn:places[place][0]];
+    XCTAssertEqualObjects(navigation.topViewController.title, places[place][1]);
+    [navigation popToRootViewControllerAnimated:NO];
+    [self waitForTheNavigationToSettleOn:RunListViewController.class];
+  }
 }
 
 - (BOOL)hasThePackOfKeyTest {
