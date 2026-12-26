@@ -1,5 +1,6 @@
 #import "KeysetView.h"
 
+#import "CloseButton.h"
 #import "PageGeometry.hpp"
 
 #include "panels/KeysetLayout.hpp"
@@ -28,7 +29,7 @@ static const CGFloat HELD_WHITE    = 0.6;
     _keys                     = [NSMutableArray array];
     _idleColor                = [UIColor colorWithWhite:IDLE_WHITE alpha:1];
     _heldColor                = [UIColor colorWithWhite:HELD_WHITE alpha:1];
-    _closeButton              = [UIButton buttonWithType:UIButtonTypeClose];
+    _closeButton              = [CloseButton onDark];
     self.multipleTouchEnabled = YES;
     [self addSubview:_closeButton];
     for (int key = 0; key < KeysetLayout::KEYS; key++) {

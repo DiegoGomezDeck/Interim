@@ -32,6 +32,7 @@ static const CGFloat ACCURACY       = 0.001;
 
 - (void)testShowsTheButtonThatClosesThePanelAtTheLeftOfTheRowAboveTheKeys {
   XCTAssertEqual(_view.closeButton.buttonType, UIButtonTypeClose);
+  XCTAssertEqual(_view.closeButton.overrideUserInterfaceStyle, UIUserInterfaceStyleDark);
   XCTAssertEqual(_view.closeButton.superview, _view);
   [self expect:_view.closeButton at:CGRectMake(4, 4, 74, 44)];
 }

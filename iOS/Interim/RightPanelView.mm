@@ -1,5 +1,6 @@
 #import "RightPanelView.h"
 
+#import "CloseButton.h"
 #import "HelpView.h"
 #import "InfoView.h"
 #import "LookChoice.h"
@@ -25,7 +26,7 @@ static const NSUInteger BLACK_BORDER = 1;
   if (self) {
     _infoView                 = infoView;
     _infoView.backgroundColor = UIColor.clearColor;
-    _closeButton              = [UIButton buttonWithType:UIButtonTypeClose];
+    _closeButton              = [CloseButton onDark];
     _lobbyButton              = [UIButton buttonWithType:UIButtonTypeSystem];
     _saveButton               = [UIButton buttonWithType:UIButtonTypeSystem];
     _overviewButton           = [UIButton buttonWithType:UIButtonTypeSystem];

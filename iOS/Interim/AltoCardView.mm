@@ -1,5 +1,6 @@
 #import "AltoCardView.h"
 
+#import "CloseButton.h"
 #import "InfoView.h"
 #import "PageGeometry.hpp"
 #import "PrintTrayView.h"
@@ -43,7 +44,7 @@ static NSString* stringOf(const std::string& text) {
     _commands          = run.commands();
     _nameLabel         = [[UILabel alloc] initWithFrame:CGRectZero];
     _powerButton       = [UIButton buttonWithConfiguration:[AltoCardView commandConfiguration] primaryAction:nil];
-    _closeButton       = [UIButton buttonWithType:UIButtonTypeClose];
+    _closeButton       = [CloseButton onDark];
     _infoView          = [[InfoView alloc] initWithLines:InfoText::ofAlto(run)];
     _printTrayView     = [PrintTrayView trayOf:run];
     _screenshotButton  = [UIButton buttonWithConfiguration:[AltoCardView screenshotConfiguration] primaryAction:nil];

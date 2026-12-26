@@ -152,6 +152,11 @@ static const CGSize ALTO_SCREEN = { 606, 808 };
   XCTAssertLessThan(CGRectGetMaxY(_card.screenshotButton.frame), CGRectGetMinY(_card.typeButton.frame));
 }
 
+- (void)testKeepsTheButtonThatClosesItLightOnItsDarkGroundInTheLightAppearanceToo {
+  XCTAssertEqual(_card.closeButton.buttonType, UIButtonTypeClose);
+  XCTAssertEqual(_card.closeButton.overrideUserInterfaceStyle, UIUserInterfaceStyleDark);
+}
+
 - (void)testPutsTheNameBetweenTheButtonThatClosesTheCardAtTheLeftAndThePowerButton {
   XCTAssertFalse(_card.powerButton.hidden);
   XCTAssertEqual(CGRectGetMinX(_card.closeButton.frame), 0);

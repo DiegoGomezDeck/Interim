@@ -1,6 +1,7 @@
 #import "KeyboardPanelView.h"
 
 #import "AltoKeyboardView.h"
+#import "CloseButton.h"
 #import "KeyCapCaption.h"
 #import "MouseButtonsView.h"
 #import "PageGeometry.hpp"
@@ -18,7 +19,7 @@ static const CGFloat TINT_ALPHA    = 0.18;
 - (instancetype)initWithKeyListener:(std::shared_ptr<AltoKeyListener>)keyListener mouseButtonListener:(std::shared_ptr<MouseButtonListener>)mouseButtonListener {
   self = [super initWithFrame:CGRectZero];
   if (self) {
-    _closeButton       = [UIButton buttonWithType:UIButtonTypeClose];
+    _closeButton       = [CloseButton onDark];
     _pasteButton       = [self buttonTitled:@"Paste" detail:@"text → Alto" tinted:[UIColor colorWithRed:0.54 green:0.71 blue:1 alpha:1]];
     _typeButton        = [self buttonTitled:@"" detail:@"" tinted:[self typeColor]];
     _typeButton.hidden = YES;

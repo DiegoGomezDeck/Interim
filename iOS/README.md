@@ -10,7 +10,8 @@ one to the other (Rooms).
 Panels slide in from the edges of the page (`EdgePanelsController`, over `EdgePanels` and `EdgeSwipe` in
 `cpp/InterimHost`): a swipe from an edge towards the middle shows its panel, a swipe on the panel's grip (the strip
 with the handle that faces the screen) back towards the edge hides it, and several may be open at once. A × at the top left
-of each panel, always in sight, closes it too, as the × of the card of an Alto (`closeAtEdge:onTapOf:`). The bottom and
+of each panel, always in sight, closes it too, as the × of the card of an Alto (`closeAtEdge:onTapOf:`); it is light
+(`CloseButton`) whatever the appearance of the device, as the panels and the card are always dark. The bottom and
 left panels are docked: the screen sits in the middle of the page they leave free, below the status bar or the Dynamic
 Island, with the black room around it as round the display of an Alto, and moves up into the middle of what the
 keyboard leaves when it opens; the antialiased screen shrinks, in its proportions, when the page left free is smaller
