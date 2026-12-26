@@ -1,0 +1,101 @@
+<p class="tab">Gypsy</p>
+<article>
+  <header class="hero">
+    <div>
+      <h1>Gypsy</h1>
+      <p class="lede">Drag the mouse over some words, cut them, and paste them in another place. We all do it, every day. The editors of a publisher of schoolbooks did it in 1975, with this program.</p>
+      <p><a class="demo" href="room.html?room=runs/gypsy.json" target="_blank">Try Gypsy</a></p>
+    </div>
+    <figure><img src="encyclopedia/pictures/gypsy-out-of-place.png" width="1212" height="980" alt="The Alto&#39;s screen: a menu on top, a list of planets with Venus after Earth, white on black, and an empty strip at the bottom"/><figcaption>Gypsy on Interim, in 2026. Venus is in the wrong place, and is selected.</figcaption></figure>
+  </header>
+  <dl class="facts">
+    <div><dt>Made by</dt><dd>Larry Tesler and Timothy Mott</dd></div>
+    <div><dt>For</dt><dd>Ginn and Company, March 1975</dd></div>
+    <div><dt>Runs on</dt><dd>The Xerox Alto</dd></div>
+    <div><dt>Written in</dt><dd>BCPL, on the code of Bravo</dd></div>
+    <div><dt>Gave us</dt><dd>Cut and paste, the double click, and editing with no modes</dd></div>
+  </dl>
+  <nav class="parts" aria-label="Parts of this entry"><a href="#tax">A tax to complain about</a><a href="#blank">The blank screen</a><a href="#modes">No modes</a><a href="#paste">Cut and paste</a><a href="#tap">Tap, tap</a><a href="#ginn">At work</a><a href="#year">A year later</a><a href="#after">What came of it</a><a href="#back">How it came here</a><a href="#read">To read</a></nav>
+  <section id="tax">
+    <h2>A tax to complain about</h2>
+    <p>Every division of Xerox paid a part of the cost of its research center, PARC. One of them was Ginn and Company, near Boston, which made schoolbooks and saw nothing in it for schoolbooks. “We're taxed for your research center”, its managers said, and they went to PARC to ask for something in return.</p>
+    <p><a href="https://en.wikipedia.org/wiki/Larry_Tesler" target="_blank" rel="noopener">Larry Tesler</a> was the right person to hear it. He was at PARC, in a project on the office of the future, and unhappy. “I was more interested in the print shop of the future”, he <a href="https://archive.computerhistory.org/resources/access/text/2018/10/102738490-05-01-acc.pdf" target="_blank" rel="noopener">said later</a>. His boss, Bill English, saw that he could make both of them happy at once, and gave him the job.</p>
+    <p>Tesler had a small child at home and could not spend weeks near Boston, so Ginn hired somebody who could: Timothy Mott, who had been helping the users of the computers of Oberlin College. Mott went to see how the editors really worked, which is not always how people say they work. The name of the program, “typescript system”, says how modest the aim was: the text of a book, clean and corrected, before anybody thinks of its pages.</p>
+  </section>
+  <section id="blank">
+    <h2>The blank screen</h2>
+    <p>Before there was any program, Tesler had tried an experiment with a secretary who had just joined PARC. He switched the text off, and asked her to imagine that it was still there. How would she take three words out of the middle of the page?</p>
+    <blockquote><p>I'd point at the screen … at that first word and then I'd sweep across to catch the other couple of words and then, I would hit the delete key on the keyboard.</p><footer>The secretary's answer, as Larry Tesler <a href="https://archive.computerhistory.org/resources/access/text/2020/02/102717251-05-01-acc.pdf" target="_blank" rel="noopener">told it in 2016</a></footer></blockquote>
+    <p>Programs of that time asked for the opposite: first the command, and then what to do it to. Whenever Tesler met her at a reunion of PARC, he reminded her that she had designed the graphical user interface.</p>
+    <p>In 1974 Mott did the same at Ginn. He sat the editors before a keyboard, a mouse and a blank screen, and asked them to edit. They knew the typewriter and the pencil. So they wanted to put a mark between two letters and write there, and to draw a line through the words that had to go. By Mott's account, nobody had yet used a mouse to draw through text. Until then you marked where a passage began, and then where it ended.</p>
+  </section>
+  <section id="modes">
+    <h2>No modes</h2>
+    <p>In the editors of the time a key could mean two things. To find a word you typed <kbd>F</kbd>, for find, and then the word, where another <kbd>F</kbd> was only a letter. The program was in one mode or in another, and you had to remember which. If you forgot, you typed a word and the machine took each letter for an order.</p>
+    <p>“Everybody complains about getting stuck in a mode, but nobody seems to be doing anything about it”, Tesler used to say. He had wanted to do something since about 1968.</p>
+    <p>PARC already had a powerful editor for the Alto, Bravo, by Butler Lampson, Charles Simonyi and others. It was full of modes, but its authors had kept that part separate from the rest. Tesler and Mott took the whole program, threw that part away and wrote another. It came out simpler than the old one: it waits for a key or a button, does what it says, and waits again.</p>
+    <blockquote><p>There are no “modes” in Gypsy, so any key may be pressed at any time, and it always has the same meaning.</p><footer>The <a href="https://archive.org/details/bitsavers_xeroxaltomnTypescriptSystemApr75_537724" target="_blank" rel="noopener">manual</a> of April 1975, page 8</footer></blockquote>
+    <p>For bold you held down one more key and pressed <kbd>B</kbd>, and for italics <kbd>I</kbd>. You still do.</p>
+  </section>
+  <section id="paste">
+    <h2>Cut and paste</h2>
+    <p>Whoever made pages then had scissors and glue on the table. You cut a paragraph out of the paper and pasted it somewhere else. Computers had commands to move text, but you had to say in one go what to move and where to. Tesler made two steps of it, with the names from the table.</p>
+    <figure class="pair"><img src="encyclopedia/pictures/gypsy-cut.png" width="1212" height="980" alt="The list without Venus; Venus is now in the strip at the bottom of the screen"/><img src="encyclopedia/pictures/gypsy-pasted.png" width="1212" height="980" alt="The list with Venus between Mercury and Earth, and still in the strip at the bottom"/><figcaption>Cut: Venus goes to the waste basket, the strip at the bottom. Paste: it goes to its place, between Mercury and Earth, and it is in the basket too. So you can paste it again, and that is how you copy.</figcaption></figure>
+    <p>He never said that it all came from him. Of cut and paste he told Bill Moggridge that “it was really Pentti Kanerva's idea that I renamed and reduced the number of keystrokes from six to two”. Kanerva worked at Stanford, on an editor that kept what you had deleted, to put it back elsewhere.</p>
+    <p>And the names worried him. Outside a print shop, who would know what they meant? The people at Ginn did: “They were sold before they even saw it”. Forty years later he could say that cut and paste is “a much more common term than any of the other terms that were used”.</p>
+    <p>There is no undo. It was in the plan, and Bravo had it, but it was never done in Gypsy. The manual says how to live without it: a paste after a cut leaves things as they were.</p>
+  </section>
+  <section id="tap">
+    <h2>Tap, tap</h2>
+    <p>Gypsy lacked a quick way to take a whole word, and nobody found a good one. One day Mott came in with it.</p>
+    <blockquote><p>Last night I just was tapping on the table and went tap, tap, tap, tap. How about tap, tap?</p><footer>Tim Mott, as Larry Tesler <a href="https://archive.computerhistory.org/resources/access/text/2014/08/102746675-05-01-acc.pdf" target="_blank" rel="noopener">remembered it in 2013</a></footer></blockquote>
+    <p>Other engineers had thought of it, and had left it for good reasons. What if the hand moves between one click and the next? How long is too long? The two of them made trials, and the manual gives the answer: “twice within half a second”.</p>
+    <figure><img src="encyclopedia/pictures/gypsy-word.png" width="1212" height="312" alt="Two lines of text; the word wanderer, at the end, is white on black"/><figcaption>A double click on “wanderer”, on Interim, takes the word and not its full stop.</figcaption></figure>
+    <p>But they gave in a little to the doubts. In Gypsy a double click works with the middle button of the mouse or with the right one. With the left it does nothing special, and beginners were taught the left one only.</p>
+  </section>
+  <section id="ginn">
+    <h2>At work</h2>
+    <p>There were so few Altos that the two of them shared one, in shifts of fourteen hours that met for an hour at each end. Gypsy was delivered in March 1975. Mott chose for the first trial the senior editor of the house, for if she liked it, the others would follow. After her first day she told him that her work would be better from then on, because “it's just so much easier to edit with this than it is with a typewriter and a pencil!”</p>
+    <figure class="side"><img src="encyclopedia/pictures/gypsy-manual-3.png" width="910" height="510" alt="Printed page: The World of Gonzo Journalism, Chapter 14, HST, with its versions 1 to 4, each with a date and initials"/><figcaption>Page 3 of the manual. The book is a joke of its authors: we take HST for Hunter S. Thompson.</figcaption></figure>
+    <p>It spoke of things that an editor knew. The disk was a file cabinet. In it there were folders, one for each chapter, with a list of its versions and who had made them. In <a href="https://archive.org/details/Xerox_PARC_Gypsy_Demonstration_Timothy_Mott_1975-06" target="_blank" rel="noopener">a film of June 1975</a> you can see Mott turn its pages, cut, paste and print. The basics, he says there, are learned in less than two hours.</p>
+    <p>It printed on a daisy-wheel typewriter with no keys, a HyType, that struck one letter after another. It could not lean the letters, so italics came out underlined, and for bold it struck eight times. In the film Mott calls it “not a particularly satisfactory device”, and takes the visitor to see a laser printer.</p>
+    <figure><img src="encyclopedia/pictures/gypsy-sheet.png" width="1000" height="380" alt="The list of planets, typed on paper: the title in bold, the word wanderer underlined"/><figcaption>The same document on paper. Gypsy moves the carriage and strikes each letter; Interim draws them.</figcaption></figure>
+    <p>PARC had a copy too, with a warning: it was “for playing only”. The note on it ends, “If you have useful work to do, use Bravo.”</p>
+  </section>
+  <section id="year">
+    <h2>A year later</h2>
+    <p>In April 1976 Betty Burr and Ralph Kimball, of PARC, went to Ginn to ask how it was going. Their <a href="https://archive.org/details/bitsavers_xeroxaltoG_3612076" target="_blank" rel="noopener">report</a> is worth reading, because it does not flatter. Ginn had three Altos by then. They had got so hot on the office floor that they were moved to a room with air conditioning, far from the desks of the editors.</p>
+    <p>For the last corrections of a book, Gypsy was a success: “Gypsy takes so much less physical effort to edit”. For writing half a chapter again it was not. You saw too little of the text at a time, you could not write in the margin, and you could not take it home. And the early versions had lost some work.</p>
+    <blockquote><p>I think I'd throw the bloody machine right out of the damn window if I lost a day's work on it.</p><footer>An editor at Ginn, page 23 of the report</footer></blockquote>
+    <p>The best ideas had their surprises too. Few editors used the waste basket to move text, for they took the name at its word: what you throw into a waste basket is gone. They proposed to call it “storage”. One older editor tried again and again to select a passage, and failed because her hand trembled a little. And there was still something like a mode. If you asked for italics and stopped to think, nothing on the screen reminded you that the next letter would be different.</p>
+    <p>Books were made with it: “Oh yeah, many”, says Tesler. But he and Mott had gone on to other things, and nobody was left to look after the program. There was still <a href="https://archive.org/details/bitsavers_xeroxaltogandbookMay1978_991002" target="_blank" rel="noopener">a handbook</a> for its operators in May 1978. Xerox never sold it.</p>
+  </section>
+  <section id="after">
+    <h2>What came of it</h2>
+    <p>It did not have to be sold. By Tesler's account, two hours after they showed it at PARC, <a href="https://en.wikipedia.org/wiki/Dan_Ingalls" target="_blank" rel="noopener">Dan Ingalls</a> had it running in Smalltalk, “only better”: cut, copy, paste and undo in a small menu, and the double click on the plain button.</p>
+    <p>Charles Simonyi took modes out of Bravo, and that became Bravo X. He then went to Microsoft, where Word was made. Tesler went to Apple in 1980, to work on the Lisa, and cut and paste came with him, there and to the Macintosh.</p>
+    <p>And there was a napkin. Mott was in a bar, stuck on how to deal with whole documents, and thought of what one does with them in an office: file them, copy them, throw them away. He drew it there: a file cabinet, a printer, a waste basket, and papers that the mouse carries from one to another. When Tesler saw the drawing, he showed him the pictures in the thesis on <a class="entry" href="encyclopedia.html?entry=pygmalion">Pygmalion</a>, the program where icons got their name.</p>
+  </section>
+  <section id="back">
+    <h2>How it came here</h2>
+    <p>Gypsy was never quite lost. In September 2017 Tesler himself <a href="https://www.computerhistory.org/collections/catalog/102738551" target="_blank" rel="noopener">showed it</a> on the restored Alto of the Computer History Museum, two and a half years before he died. But we know of no copy of its disk that anybody can download.</p>
+    <p>Its files, though, are public. They were on the file servers of PARC, which the museum <a href="https://xeroxparcarchive.computerhistory.org/ivy/fiala/bitblt/mott/.index.html" target="_blank" rel="noopener">has published</a>, in a folder called <samp>mott</samp>: the program, which says <samp>8/17/75</samp> on its screen, and its sources. In December 2026 we put them on a disk. With the Alto's system of 1980 Gypsy does not start, so we looked for one of its own time, of April 1975, and found it on a disk of music.</p>
+    <p>It had no printer in Interim either, and a program made for editors without paper is only half of it. So we built the HyType, from the Alto's hardware manual, and Gypsy moved it as it did at Ginn. <a href="https://github.com/DiegoGomezDeck/parc-recoveries/tree/main/alto/gypsy" target="_blank" rel="noopener">The recipe</a> says how to make the disk.</p>
+    <p>Try the double click, with the middle button. It is a year older than Apple.</p>
+    <p><a class="demo" href="room.html?room=runs/gypsy.json" target="_blank">Try Gypsy</a></p>
+  </section>
+  <section id="read">
+    <h2>To read and to see</h2>
+    <ul>
+      <li><a href="https://archive.org/details/Xerox_PARC_Gypsy_Demonstration_Timothy_Mott_1975-06" target="_blank" rel="noopener">Gypsy, shown by Timothy Mott</a>, June 1975: eight minutes, in color</li>
+      <li><a href="https://archive.org/details/bitsavers_xeroxaltomnTypescriptSystemApr75_537724" target="_blank" rel="noopener">Gypsy: The Ginn Typescript System</a>, by Tesler and Mott, April 1975: the manual, ten pages</li>
+      <li><a href="https://archive.org/details/bitsavers_xeroxaltoG_3612076" target="_blank" rel="noopener">“Gypsy”: An Investigation of the Ginn Computer-Assisted Editing System</a>, by Betty Burr and Ralph Kimball, September 1976</li>
+      <li><a href="https://interactions.acm.org/archive/view/july-august-2012/a-personal-history-of-modeless-text-editing-and-cut-copy-paste" target="_blank" rel="noopener">A personal history of modeless text editing and cut/copy-paste</a>, by Larry Tesler, 2012</li>
+      <li>Larry Tesler in the oral histories of the Computer History Museum, <a href="https://archive.computerhistory.org/resources/access/text/2014/08/102746675-05-01-acc.pdf" target="_blank" rel="noopener">2013</a> and <a href="https://archive.computerhistory.org/resources/access/text/2020/02/102717251-05-01-acc.pdf" target="_blank" rel="noopener">2016</a>, and <a href="https://archive.computerhistory.org/resources/access/text/2018/10/102738490-05-01-acc.pdf" target="_blank" rel="noopener">with other pioneers of desktop publishing</a>, 2017</li>
+      <li><a href="https://mitpressbookstore.mit.edu/book/9780262134743" target="_blank" rel="noopener">Designing Interactions</a>, by Bill Moggridge, 2007: its first chapter has the blank screen at Ginn, the shifts, the senior editor and the napkin</li>
+      <li><a href="https://spectrum.ieee.org/computing/software/of-modes-and-men" target="_blank" rel="noopener">Of Modes and Men</a>, IEEE Spectrum, August 2005</li>
+      <li><a href="https://en.wikipedia.org/wiki/Gypsy_(software)" target="_blank" rel="noopener">Gypsy</a> and <a href="https://en.wikipedia.org/wiki/Cut,_copy,_and_paste" target="_blank" rel="noopener">cut, copy, and paste</a> in Wikipedia</li>
+    </ul>
+    <p class="small">Gypsy is the work of Larry Tesler and Timothy Mott, with Dan Swinehart in the design of its commands, on the code of Charles Simonyi, Butler Lampson and others. Its manual thanks many more.</p>
+  </section>
+</article>

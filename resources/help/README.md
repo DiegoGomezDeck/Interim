@@ -78,6 +78,9 @@ pictures, the cards and the helps agree.
 The pictures of Pygmalion are of Interim's screen (`6-minus-1`, `6-times-120`, `720`, `double-taught`, `double-of-21`) and of the pages 44, 89, 100, 177 and 209 of
 David Canfield Smith's thesis, [Pygmalion: A Creative Programming Environment](https://books.google.com/books?id=58U-AAAAIAAJ), of 1975.
 
+Those of Gypsy are of Interim's screen (`gypsy-out-of-place`, `gypsy-cut`, `gypsy-pasted`, `gypsy-word`), of a sheet of its printer (`gypsy-sheet`) and of page 3
+of its manual (`gypsy-manual-3`), [Gypsy: The Ginn Typescript System](https://archive.org/details/bitsavers_xeroxaltomnTypescriptSystemApr75_537724), of April 1975.
+
 ## When something new lands
 
 The general texts are part of the change that makes them old. Look at them when it brings:
