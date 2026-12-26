@@ -94,11 +94,11 @@ This folder is outside `cpp/`, so Babel never converts it.
   to the console, on a page, not in a Worker), `html/index.html` (the lobby, the root of the site, which loads the same wasm to read the runs),
   `html/room.html` (the page that runs the Altos of a room or a run; each canvas shows `html/splash.png`, the iOS launch splash, pixelated,
   while the page fetches and until its first `Module.onAltoActivity`, the first frame, and keeps it when the Alto cannot start; the page around them is
-  plain black, or the `backgroundColor` of the room or run, so no dither blurs the edges of the Alto screen), `html/alto.html` (the address of a run before it opened in `room.html`: it goes there, so a saved link works), `html/interim.css` (the dark look both pages share, the lobby on the
-  Smalltalk desktop: the 50% black and white dither, a 2 by 2 PNG drawn pixelated with one CSS pixel per check, the
-  size of an Alto pixel on the canvas: one device pixel at 1x, 2 by 2 at 2x, and still black and white at 1.25x, where
-  checks of 1 and 2 device pixels alternate (a CSS gradient turns gray there); the root draws it, the body draws its
-  images smooth, and texts outside a panel sit on a `.caption`; a `<code>` too long for its line, as a long command, wraps, anywhere if it must,
+  plain black, or the `backgroundColor` of the room or run, so no dither blurs the edges of the Alto screen), `html/alto.html` (the address of a run before it opened in `room.html`: it goes there, so a saved link works), `html/interim.css` (the dark look both pages share, the lobby on
+  `--desktop-gray`, the flat gray with half the light of white that the 50% black and white dither of the Smalltalk desktop looks like from afar,
+  because the dither itself flickers while the page scrolls; `--desktop` is that dither, which a room offers as its background: a 2 by 2 PNG drawn pixelated
+  with one CSS pixel per check, the size of an Alto pixel on the canvas: one device pixel at 1x, 2 by 2 at 2x, and still black and white at 1.25x, where
+  checks of 1 and 2 device pixels alternate (a CSS gradient turns gray there); texts outside a panel sit on a `.caption`; a `<code>` too long for its line, as a long command, wraps, anywhere if it must,
   so no text scrolls the page sideways),
   `html/favicon.ico` and
   `html/icons/` (the Interim icons both pages link: PNGs of 16, 32, 48, 192 and 512 pixels and the 180 pixel

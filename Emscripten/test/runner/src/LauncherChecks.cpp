@@ -165,33 +165,14 @@ const std::string LauncherChecks::ABOUT = R"js(() => {
 })js";
 const std::string LauncherChecks::ICON_LINKS_OF = R"js(() => Array.from(document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]'))
   .map(link => ({ rel: link.rel, sizes: link.getAttribute('sizes'), href: link.getAttribute('href'), url: link.href })))js";
-const std::string LauncherChecks::DESKTOP_CORNER_PIXELS = R"js(async ([base64, ratio]) => {
-  const bitmap = await createImageBitmap(await (await fetch('data:image/png;base64,' + base64)).blob());
-  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-  canvas.getContext('2d').drawImage(bitmap, 0, 0);
-  const data  = canvas.getContext('2d').getImageData(0, 0, bitmap.width, bitmap.height).data;
-  const first = data[0];
-  const wrong = [];
-  for (let y = 0; y < bitmap.height; y++) {
-    for (let x = 0; x < bitmap.width; x++) {
-      const at       = 4 * (y * bitmap.width + x);
-      const checker  = (Math.floor(x / ratio) + Math.floor(y / ratio)) % 2;
-      const expected = Number.isInteger(ratio) ? [checker === 0 ? first : 255 - first] : [0, 255];
-      if (!expected.includes(data[at]) || data[at + 1] !== data[at] || data[at + 2] !== data[at]) {
-        wrong.push(x + ',' + y + '=' + Array.from(data.subarray(at, at + 3)).join('/'));
-      }
-    }
-  }
-  return { size: bitmap.width + 'x' + bitmap.height, wrong: wrong.slice(0, 4) };
-})js";
-const std::string LauncherChecks::NOT_BLACK_PIXELS = R"js(async base64 => {
+const std::string LauncherChecks::PIXELS_OF_ANOTHER_GRAY = R"js(async ([base64, gray]) => {
   const bitmap = await createImageBitmap(await (await fetch('data:image/png;base64,' + base64)).blob());
   const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
   canvas.getContext('2d').drawImage(bitmap, 0, 0);
   const data  = canvas.getContext('2d').getImageData(0, 0, bitmap.width, bitmap.height).data;
   const wrong = [];
   for (let at = 0; at < data.length; at += 4) {
-    if (data[at] !== 0 || data[at + 1] !== 0 || data[at + 2] !== 0) {
+    if (data[at] !== gray || data[at + 1] !== gray || data[at + 2] !== gray) {
       wrong.push((at / 4) % bitmap.width + ',' + Math.floor(at / 4 / bitmap.width) + '=' + Array.from(data.subarray(at, at + 3)).join('/'));
     }
   }
@@ -265,9 +246,8 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherTellsWhatTheAltoWas(report); });
   checks.add([this](Report& report) { testAppLinksToTheLauncher(report); });
   checks.add([this](Report& report) { testEveryPageLinksTheInterimIcons(report); });
-  checks.add([this](Report& report) { testLauncherShowsTheSmalltalkDesktopDither(report); });
+  checks.add([this](Report& report) { testLauncherShowsTheFlatGrayOfTheDesktop(report); });
   checks.add([this](Report& report) { testAppShowsPlainBlackAroundTheAltoScreen(report); });
-  checks.add([this](Report& report) { testEveryPageSmoothsItsImagesOnTheDesktop(report); });
   checks.add([this](Report& report) { testEveryPageKeepsItsTextsOffTheDesktop(report); });
 }
 
@@ -1014,13 +994,13 @@ void LauncherChecks::testEveryPageLinksTheInterimIcons(Report& report) const {
   }
 }
 
-void LauncherChecks::testLauncherShowsTheSmalltalkDesktopDither(Report& report) const {
+void LauncherChecks::testLauncherShowsTheFlatGrayOfTheDesktop(Report& report) const {
   for (const double deviceScaleFactor : DEVICE_PIXEL_RATIOS) {
     const auto  page   = openLauncher(App::withoutPROMs(), Device::window(1280, 800, deviceScaleFactor));
-    const JSON  pixels = page->evaluate(DESKTOP_CORNER_PIXELS, JSON::array({ Base64::encoded(page->screenshot(DESKTOP_CORNER)), deviceScaleFactor }));
+    const JSON  pixels = page->evaluate(PIXELS_OF_ANOTHER_GRAY, JSON::array({ Base64::encoded(page->screenshot(DESKTOP_CORNER)), DESKTOP_GRAY }));
     std::ostringstream ratio;
     ratio << deviceScaleFactor;
-    report.check("app: /app/ at " + ratio.str() + "x shows the Smalltalk desktop around its panels, crisp black and white checks of one CSS pixel",
+    report.check("app: /app/ at " + ratio.str() + "x shows around its panels the flat gray that the dither of the Smalltalk desktop looks like, which does not flicker while the page scrolls",
                  pixels["wrong"].items().empty(), pixels.stringify());
   }
 }
@@ -1033,24 +1013,14 @@ void LauncherChecks::testAppShowsPlainBlackAroundTheAltoScreen(Report& report) c
     page->goTo("/app/room.html" + App::XMSMALL_RUN);
     page->waitedForFunction("() => document.getElementById('altoScreen0') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
     const JSON screen  = page->boundingBox("#altoScreen0");
-    const JSON rightOf = page->evaluate(NOT_BLACK_PIXELS, Base64::encoded(page->screenshot(JSON::object({ { "x", screen["x"].asNumber() + screen["width"].asNumber() + 8 }, { "y", screen["y"].asNumber() + 16 }, { "width", 8 }, { "height", 8 } }))));
-    const JSON corner  = page->evaluate(NOT_BLACK_PIXELS, Base64::encoded(page->screenshot(DESKTOP_CORNER)));
+    const JSON rightOf = page->evaluate(PIXELS_OF_ANOTHER_GRAY, JSON::array({ Base64::encoded(page->screenshot(JSON::object({ { "x", screen["x"].asNumber() + screen["width"].asNumber() + 8 }, { "y", screen["y"].asNumber() + 16 }, { "width", 8 }, { "height", 8 } }))), BLACK }));
+    const JSON corner  = page->evaluate(PIXELS_OF_ANOTHER_GRAY, JSON::array({ Base64::encoded(page->screenshot(DESKTOP_CORNER)), BLACK }));
     JSON       got     = JSON::object({ { "rightOf", rightOf } });
     got.set("corner", corner);
     std::ostringstream ratio;
     ratio << deviceScaleFactor;
     report.check("app: a run in room.html at " + ratio.str() + "x shows plain black around the Alto screen, not the Smalltalk desktop",
                  rightOf["wrong"].items().empty() && corner["wrong"].items().empty(), got.stringify());
-  }
-}
-
-void LauncherChecks::testEveryPageSmoothsItsImagesOnTheDesktop(Report& report) const {
-  for (const std::string& sitePage : SITE_PAGES) {
-    auto page = _tests.newPage();
-    page->route("**/ROM/AltoII/*", Route::notFound());
-    page->goTo(sitePage);
-    const std::string rendering = page->evaluate("() => getComputedStyle(document.body).imageRendering").asString();
-    report.check("app: " + sitePage + " keeps the pixelated rendering of the desktop off the images of its body", rendering == "auto", rendering);
   }
 }
 
@@ -1069,6 +1039,6 @@ void LauncherChecks::testEveryPageKeepsItsTextsOffTheDesktop(Report& report) con
     page->waitForNetworkIdle();
     page->evaluate("() => window.Module && Module.onAltoSpeed && Module.onAltoSpeed(0, '1.00x real time', false)");
     const JSON bare = page->evaluate(TEXTS_ON_THE_DESKTOP);
-    report.check("app: " + name + " sets every text on a solid background, never on the desktop dither", bare.items().empty(), bare.stringify());
+    report.check("app: " + name + " sets every text on a solid background, never on the gray of the desktop", bare.items().empty(), bare.stringify());
   }
 }

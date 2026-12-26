@@ -9,6 +9,7 @@
   --accent:       #8ab4ff;
   --danger:       #ff6666;
   --radius:       10px;
+  --desktop-gray: #bcbcbc;
   --desktop:      url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACAQAAAABazTCJAAAADElEQVR42mNwYGgAAAFEAMEEh8/6AAAAAElFTkSuQmCC) 0 0 / 2px 2px;
   color-scheme: dark;
 }
@@ -18,13 +19,11 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  background: var(--desktop);
-  image-rendering: pixelated;
+  background: var(--desktop-gray);
 }
 
 body {
   margin: 0;
-  image-rendering: auto;
   color: var(--text);
   font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }

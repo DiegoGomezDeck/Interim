@@ -62,8 +62,7 @@ private:
   static const std::string              ABOUT_IS_SHOWN;
   static const std::string              ABOUT;
   static const std::string              ICON_LINKS_OF;
-  static const std::string              DESKTOP_CORNER_PIXELS;
-  static const std::string              NOT_BLACK_PIXELS;
+  static const std::string              PIXELS_OF_ANOTHER_GRAY;
   static const std::string              TEXTS_ON_THE_DESKTOP;
   static const std::string              CREDITS;
   static const std::string              ORIGINS;
@@ -75,6 +74,8 @@ private:
   static const std::string              CARD_BACKPORT_LABELS;
   static const JSON                     DESKTOP_CORNER;
   static const int                      SMALL_THUMBNAIL_PIXELS = 96;
+  static const int                      BLACK                  = 0;
+  static const int                      DESKTOP_GRAY           = 0xbc;
 
   const BrowserTests&  _tests;
   const CommittedFiles _runs;
@@ -144,11 +145,9 @@ private:
 
   void testEveryPageLinksTheInterimIcons(Report& report) const;
 
-  void testLauncherShowsTheSmalltalkDesktopDither(Report& report) const;
+  void testLauncherShowsTheFlatGrayOfTheDesktop(Report& report) const;
 
   void testAppShowsPlainBlackAroundTheAltoScreen(Report& report) const;
-
-  void testEveryPageSmoothsItsImagesOnTheDesktop(Report& report) const;
 
   void testEveryPageKeepsItsTextsOffTheDesktop(Report& report) const;
 
