@@ -19,7 +19,7 @@
   XCTAssertEqualObjects([self namesOf:backgrounds], (@[ @"Room's", @"Black", @"Gray", @"White", @"Dither" ]));
   XCTAssertNil(backgrounds[0].color);
   XCTAssertEqualObjects(backgrounds[1].color, UIColor.blackColor);
-  XCTAssertEqualObjects(backgrounds[2].color, UIColor.grayColor);
+  XCTAssertEqualObjects(backgrounds[2].color, ([UIColor colorWithRed:0x80 / 255.0 green:0x80 / 255.0 blue:0x80 / 255.0 alpha:1]));
   XCTAssertEqualObjects(backgrounds[3].color, UIColor.whiteColor);
   XCTAssertTrue(CGColorGetPattern(backgrounds[4].color.CGColor) != NULL);
 }

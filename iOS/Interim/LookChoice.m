@@ -2,7 +2,8 @@
 
 #import "DesktopDither.h"
 
-static const CGRect SWATCH = { { 0, 0 }, { 24, 18 } };
+static const CGFloat MIDDLE_GRAY = 0x80 / 255.0;
+static const CGRect  SWATCH      = { { 0, 0 }, { 24, 18 } };
 
 @implementation LookChoice
 
@@ -10,7 +11,7 @@ static const CGRect SWATCH = { { 0, 0 }, { 24, 18 } };
   return @[
     [self choiceNamed:@"Room's" color:nil],
     [self choiceNamed:@"Black" color:UIColor.blackColor],
-    [self choiceNamed:@"Gray" color:UIColor.grayColor],
+    [self choiceNamed:@"Gray" color:[UIColor colorWithRed:MIDDLE_GRAY green:MIDDLE_GRAY blue:MIDDLE_GRAY alpha:1]],
     [self choiceNamed:@"White" color:UIColor.whiteColor],
     [self choiceNamed:@"Dither" color:[DesktopDither colorAtScale:scale]]
   ];

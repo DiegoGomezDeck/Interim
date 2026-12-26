@@ -9,6 +9,8 @@
 #include "panels/PanelPartsLayout.hpp"
 #include "panels/RightPanelLayout.hpp"
 
+static const NSUInteger BLACK_BORDER = 1;
+
 @implementation RightPanelView {
   InfoView*      _infoView;
   HelpView*      _helpView;
@@ -30,6 +32,7 @@
     _titleBarsButton          = [RightPanelView titleBarsCheckbox];
     _backgroundButton         = [[LookChoiceButton alloc] initWithTitle:@"Background" choices:[LookChoice backgroundsAtScale:self.traitCollection.displayScale]];
     _borderButton             = [[LookChoiceButton alloc] initWithTitle:@"Border" choices:[LookChoice borders]];
+    [_borderButton chooseAt:BLACK_BORDER];
     _infoTitle                = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldInfo) of:self];
     _helpTitle                = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldHelp) of:self];
     _usingInterimTitle        = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldUsingInterim) of:self];

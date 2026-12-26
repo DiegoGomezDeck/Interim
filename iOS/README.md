@@ -38,7 +38,7 @@ points, so on an iPhone SE the keys are about 17 points wide and 27 tall.
 
 ## Info
 
-The room the screen leaves shows the `backgroundImage` of the run or of the room, or its `backgroundColor` (see the web's README; `RunBackground`; over an image each panel has a black rim on its inner edge, `EdgePanelView`), and plain black when it does not say one, so that no dither blurs the edges of the Alto screen (the lobby is on
+The room the screen leaves shows the `backgroundImage` of the run or of the room, or its `backgroundColor` (see the web's README; `RunBackground`; over an image each panel has a black rim on its inner edge, `EdgePanelView`), plain gray (`#808080`) when it says neither, and black around an image with no color, so that no dither blurs the edges of the Alto screen (the lobby is on
 `DesktopDither::flatGray`, the gray that the dither of the Smalltalk desktop looks like from afar, because the dither itself flickers while it scrolls, and shows the card of a run or a room on its `backgroundColor`, `RunBackground`). The right panel shows the room's or the run's name and description,
 with the commands between backticks in a monospaced font, the `backgroundCredit` of its image and where its packs and PROMs come from (`InfoView`, `InfoText::of`). How the
 fingers, a mouse and a keyboard work the Alto is in Using Interim (Help). It scrolls when longer than its room. What belongs to one Alto is in its card.
@@ -174,9 +174,9 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
 - Title bars, a box in the right panel, checked at first, hides or shows the titles of all the Altos, for a picture of the room without them. The
   screens stay where they are, and pinching two fingers together still brings the room back from an Alto alone.
 - Background and Border, two menus under it (`LookChoiceButton`, the choices of `LookChoice`), are for pictures too: they show where the display of each Alto ends. Background paints the page black, gray, white
-  or with `DesktopDither`, also behind an Alto alone; Room's, the choice at first, is the background of the room. The Alto has no gray, so its screen always stands out on it. Border draws a line of 2 points, black or white, outside
-  the screen of every Alto; None, the choice at first, leaves the thin gray one of the screens without the focus. The screens do not move, so a screen as wide as the page shows no border at its sides.
-  Neither choice is kept: a room opens as its file says.
+  or with `DesktopDither`, also behind an Alto alone; Room's, the choice at first, is the background of the room, or gray when it says none. The Alto has no gray, so its screen always stands out on it. Border draws a line of 2 points, black, the choice at first, or white, outside
+  the screen of every Alto; None leaves the thin gray one of the screens without the focus. The screens do not move, so a screen as wide as the page shows no border at its sides.
+  Neither choice is kept: a room opens on its background, with the black border and the titles, so without the titles it is ready for a picture.
 - The Altos move to their places in 0.3 s, unless Reduce Motion is on in Settings > Accessibility.
 - With the keyboard open the room shrinks into the page above it (`PageAboveKeyboard`), unless that is under 40 % of
   the page, as on an iPhone in landscape: there the keyboard covers the room.

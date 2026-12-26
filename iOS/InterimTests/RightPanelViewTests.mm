@@ -55,7 +55,7 @@ static const CGFloat PLACE_ACCURACY = 0.01;
   XCTAssertTrue([_view.subviews containsObject:_view.backgroundButton]);
   XCTAssertTrue([_view.subviews containsObject:_view.borderButton]);
   XCTAssertEqualObjects(_view.backgroundButton.chosen.name, @"Room's");
-  XCTAssertEqualObjects(_view.borderButton.chosen.name, @"None");
+  XCTAssertEqualObjects(_view.borderButton.chosen.name, @"Black");
   XCTAssertTrue(CGRectEqualToRect(_view.backgroundButton.frame, CGRectMake(8, 112, 76, 44)), @"%@", NSStringFromCGRect(_view.backgroundButton.frame));
   XCTAssertTrue(CGRectEqualToRect(_view.borderButton.frame, CGRectMake(92, 112, 76, 44)), @"%@", NSStringFromCGRect(_view.borderButton.frame));
 }

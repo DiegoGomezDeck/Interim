@@ -197,10 +197,9 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertTrue(shared.expired());
 }
 
-- (void)testShowsPlainBlackAroundTheScreenSoNoDitherBlursItsEdges {
-  UIWindow* window = [self windowShowingTheController];
-  XCTAssertEqualObjects(_controller.view.backgroundColor, UIColor.blackColor);
-  window.hidden = YES;
+- (void)testShowsPlainGrayAroundTheScreenOfARunThatSaysNoBackgroundSoNoDitherBlursItsEdges {
+  [_controller showBackgroundOf:TestRuns::on(Background::none()) inFolder:"/nowhere"];
+  XCTAssertEqualObjects(_controller.view.backgroundColor, ([UIColor colorWithRed:0x80 / 255.0 green:0x80 / 255.0 blue:0x80 / 255.0 alpha:1]));
 }
 
 - (UIImageView*)imageBehindTheScreen {
@@ -563,14 +562,21 @@ static std::string folderWithTheBackgroundImage() {
   LookChoiceButton* background = [self rightPanelOf:_controller].backgroundButton;
   [background chooseAt:2];
   NSArray<UIView*>* shown = _controller.view.subviews;
-  XCTAssertEqualObjects(shown[1].backgroundColor, UIColor.grayColor);
+  XCTAssertEqualObjects(shown[1].backgroundColor, ([UIColor colorWithRed:0x80 / 255.0 green:0x80 / 255.0 blue:0x80 / 255.0 alpha:1]));
   XCTAssertTrue(CGRectEqualToRect(shown[1].frame, IPAD_11_PRO_PAGE), @"%@", NSStringFromCGRect(shown[1].frame));
   XCTAssertEqual(shown[2], roomScreens);
   XCTAssertEqualObjects(roomScreens.aloneColor, UIColor.clearColor);
   [background chooseAt:0];
   XCTAssertNotNil([self imageBehindTheScreen].image);
   XCTAssertEqual(_controller.view.subviews[1], roomScreens);
-  XCTAssertEqualObjects(roomScreens.aloneColor, UIColor.blackColor);
+  XCTAssertEqualObjects(roomScreens.aloneColor, ([UIColor colorWithRed:0x24 / 255.0 green:0x48 / 255.0 blue:0x3e / 255.0 alpha:1]));
+}
+
+- (void)testShowsAnAltoAloneOnGrayInARoomThatSaysNoBackground {
+  RoomScreensView* roomScreens = [self roomScreens];
+  [_controller showRoomScreens:roomScreens];
+  [_controller showBackgroundOf:TestRuns::on(Background::none()) inFolder:"/nowhere"];
+  XCTAssertEqualObjects(roomScreens.aloneColor, ([UIColor colorWithRed:0x80 / 255.0 green:0x80 / 255.0 blue:0x80 / 255.0 alpha:1]));
 }
 
 - (void)testPutsTheChosenBorderAroundTheScreensOfTheRoom {
@@ -578,9 +584,9 @@ static std::string folderWithTheBackgroundImage() {
   [self layOutThePage];
   [_controller showRoomScreens:roomScreens];
   LookChoiceButton* border = [self rightPanelOf:_controller].borderButton;
-  XCTAssertNil(roomScreens.borderColor);
-  [border chooseAt:1];
   XCTAssertEqualObjects(roomScreens.borderColor, UIColor.blackColor);
+  [border chooseAt:2];
+  XCTAssertEqualObjects(roomScreens.borderColor, UIColor.whiteColor);
   [border chooseAt:0];
   XCTAssertNil(roomScreens.borderColor);
 }
@@ -695,15 +701,6 @@ static std::string folderWithTheBackgroundImage() {
     }
   }
   return nil;
-}
-
-- (UIWindow*)windowShowingTheController {
-  UIWindowScene* scene  = (UIWindowScene*) UIApplication.sharedApplication.connectedScenes.anyObject;
-  UIWindow*      window = [[UIWindow alloc] initWithWindowScene:scene];
-  window.rootViewController = _controller;
-  window.hidden             = NO;
-  [window layoutIfNeeded];
-  return window;
 }
 
 - (void)layOutThePage {

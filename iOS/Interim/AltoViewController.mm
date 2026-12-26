@@ -41,6 +41,7 @@ static NSString* stringOf(const std::string& text) {
   KeysetView*                       _keyset;
   std::vector<RunCommand>           _commands;
   UIView*                           _ground;
+  UIColor*                          _roomColor;
   int                               _altos;
 }
 
@@ -173,6 +174,7 @@ static NSString* stringOf(const std::string& text) {
   _screen                  = roomScreens;
   _roomScreens             = roomScreens;
   _roomScreens.showsTitles = _rightPanel.titleBarsButton.selected;
+  [self showTheChosenBorder];
   _altos                   = (int) roomScreens.titleViews.count;
   [_touchMouse followScreenView:nil];
   if (roomScreens.hasOverview) {
@@ -189,7 +191,7 @@ static NSString* stringOf(const std::string& text) {
 
 - (void)showTheChosenBackground {
   UIColor* color          = _rightPanel.backgroundButton.chosen.color;
-  _roomScreens.aloneColor = color == nil ? UIColor.blackColor : UIColor.clearColor;
+  _roomScreens.aloneColor = color == nil ? _roomColor : UIColor.clearColor;
   [_ground removeFromSuperview];
   if (color != nil) {
     _ground.backgroundColor = color;
@@ -256,6 +258,8 @@ static NSString* stringOf(const std::string& text) {
   if ([RunBackground showsImageOf:run inFolder:folder]) {
     [_panels makePanelsStandOut];
   }
+  _roomColor = [RunBackground colorOf:run];
+  [self showTheChosenBackground];
 }
 
 - (void)withdrawTheCommands {
