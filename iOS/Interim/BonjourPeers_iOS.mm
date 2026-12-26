@@ -1,6 +1,7 @@
 #import "BonjourPeers_iOS.hpp"
 
 #import <Foundation/Foundation.h>
+#import <UIKit/UIKit.h>
 
 #include <arpa/inet.h>
 #include <netinet/in.h>
@@ -48,9 +49,15 @@ BonjourPeers_iOS::~BonjourPeers_iOS() {
   }
 }
 
+std::string BonjourPeers_iOS::uniqueName() {
+  return [NSString stringWithFormat:@"%@ %@", UIDevice.currentDevice.model, NSUUID.UUID.UUIDString].UTF8String;
+}
+
 void BonjourPeers_iOS::advertise() {
+  const std::string name = uniqueName();
+  _cable->nameItself(name);
   _advertising                    = _connection;
-  const DNSServiceErrorType error = _calls.registerService(&_advertising, NULL, SERVICE_TYPE, (uint16_t) _cable->localPort(), advertised, this);
+  const DNSServiceErrorType error = _calls.registerService(&_advertising, name.c_str(), SERVICE_TYPE, (uint16_t) _cable->localPort(), advertised, this);
   if (error != kDNSServiceErr_NoError) {
     NSLog(@"The peer cable is not advertised: %d", error);
     _advertising = NULL;

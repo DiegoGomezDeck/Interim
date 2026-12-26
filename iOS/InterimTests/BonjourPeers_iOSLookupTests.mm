@@ -8,6 +8,8 @@
 #include "network/PeerCable.hpp"
 
 #include <chrono>
+#include <map>
+#include <string>
 #include <thread>
 
 static const int            ANY_FREE_PORT     = 0;
@@ -115,6 +117,33 @@ public:
   bonjour.resolveTo(peer.port(), PEER, WIFI);
   bonjour.addressOnLoopback(PEER, WIFI);
   XCTAssertTrue(peer.hears(&cable));
+}
+
+- (void)testAdvertisesEachCableWithANameOfItsOwnSoBonjourRenamesNoneWhileTheOthersLookItUp {
+  const DNSServiceFake   bonjour;
+  PeerCable              first(ANY_FREE_PORT);
+  PeerCable              second(ANY_FREE_PORT);
+  const BonjourPeers_iOS firstPeers(bonjour, &first);
+  const BonjourPeers_iOS secondPeers(bonjour, &second);
+  XCTAssertNotEqual(bonjour.advertisedNames()[0], bonjour.advertisedNames()[1]);
+}
+
+- (void)testNeverJoinsItsOwnServiceFoundBeforeBonjourConfirmsItsName {
+  const DNSServiceFake bonjour;
+  HeardPeer            peer;
+  PacketReceiverSpy    receiver;
+  PeerCable            cable(ANY_FREE_PORT);
+  cable.registerReceiver(&receiver);
+  BonjourPeers_iOS     peers(bonjour, &cable);
+  const std::string    itself = bonjour.advertisedNames()[0];
+  for (const auto& service : std::map<std::string, int>{{itself, cable.localPort()}, {PEER, peer.port()}}) {
+    bonjour.find(service.first, WIFI);
+    bonjour.resolveTo(service.second, service.first, WIFI);
+    bonjour.addressOnLoopback(service.first, WIFI);
+  }
+  XCTAssertTrue(peer.hears(&cable));
+  cable.receivePending();
+  XCTAssertTrue(receiver.received().empty());
 }
 
 - (void)testAsksBonjourNothingMoreOnceItIsGone {

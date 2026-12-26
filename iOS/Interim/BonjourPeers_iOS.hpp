@@ -42,6 +42,8 @@ private:
 
   static void DNSSD_API addressed(DNSServiceRef service, DNSServiceFlags flags, uint32_t interfaceIndex, DNSServiceErrorType error, const char* host, const struct sockaddr* address, uint32_t timeToLive, void* context);
 
+  static std::string uniqueName();
+
   void advertise();
 
   void browse();

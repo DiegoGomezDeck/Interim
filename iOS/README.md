@@ -304,8 +304,9 @@ the same local network (the same Wi-Fi), the iPad app on a Mac among them. An iP
 without the multicast entitlement, which a free (Personal Team) account cannot have, so the app cannot join ContrAlto
 2's cable of broadcasts on port 42424 that `./alto-run.sh` joins. Instead `Interim_iOS` plugs the Alto into a
 `PeerCable` (`cpp/InterimPlatform`) on a free UDP port, and `BonjourPeers_iOS` advertises that port as the Bonjour
-service `_interim-alto._udp`, browses the others, resolves each to an IPv4 address and joins it to the cable, and lets go
-of the ones that leave; its own service never joins. The cable sends each of the Alto's packets to every peer, one
+service `_interim-alto._udp`, under the device's model and a UUID, a name no other cable has, so Bonjour has none to
+rename. It browses the others, resolves each to an IPv4 address on every network interface Bonjour finds it on and joins
+it to the cable, and lets go of the ones that leave the last interface; its own service never joins. The cable sends each of the Alto's packets to every peer, one
 unicast datagram each, in the frame ContrAlto 2 uses (a length word, then the words, big-endian), and delivers what
 comes in before each frame, as every station on the coaxial cable hears every packet. It needs no server and no hub.
 When the cable cannot send a packet to a peer, that peer loses the packet, the others still get it, and
