@@ -45,7 +45,7 @@ static const ScreenArea  BODY_OF_THE_CAT = { 250, 350, 100, 100 };
 static const ScreenArea  PENGUIN_BACK    = { 340, 250, 30, 30 };
 
 static std::string snapshotPath() {
-  return InterimResources::folder() + "/restricted/snapshots/griffin.snapshot";
+  return InterimResources::folder() + "/restricted/snapshots/griffin-three-altos.snapshot";
 }
 
 static Room griffin() {
