@@ -84,6 +84,11 @@ button:disabled { color: var(--faint); cursor: default; }
 .brand span { color: var(--muted); font-weight: 400; }
 .masthead .spacer { flex: 1; }
 
+dialog { width: min(420px, calc(100% - 32px)); padding: 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+dialog h2 { margin: 0 0 6px; font-size: 16px; }
+dialog p { margin: 0 0 20px; color: var(--muted); }
+
 .printedSheets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .printedSheets figure { margin: 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
 .printedSheets img { width: 85px; border: 1px solid var(--border); background: white; image-rendering: auto; }
