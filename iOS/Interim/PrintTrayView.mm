@@ -1,7 +1,8 @@
 #import "PrintTrayView.h"
 
-#import "PrintedSheetViewController.h"
 #import "ShareSheet.h"
+
+#import <QuickLook/QuickLook.h>
 
 #include "Run.hpp"
 
@@ -9,10 +10,14 @@ static const CGFloat SPACING          = 8;
 static const CGFloat BUTTON_HEIGHT    = 44;
 static const CGFloat THUMBNAIL_PIXELS = 444;
 
+@interface PrintTrayView () <QLPreviewControllerDataSource>
+@end
+
 @implementation PrintTrayView {
   NSString*                     _pdfName;
   UIScrollView*                 _pages;
   NSMutableArray<UIImageView*>* _thumbnails;
+  NSURL*                        _openedPDF;
 }
 
 + (instancetype)trayOf:(const Run&)run {
@@ -64,7 +69,7 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
   thumbnail.backgroundColor    = UIColor.whiteColor;
   thumbnail.accessibilityLabel = [PrintTrayView titleOfPage:_thumbnails.count];
   [PrintTrayView makeAButtonOf:thumbnail];
-  [thumbnail addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(thumbnailTapped:)]];
+  [thumbnail addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(openPDF)]];
   [_thumbnails addObject:thumbnail];
   [_pages addSubview:thumbnail];
   _shareButton.enabled = YES;
@@ -81,12 +86,19 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
   thumbnail.accessibilityTraits    = UIAccessibilityTraitImage | UIAccessibilityTraitButton;
 }
 
-- (void)thumbnailTapped:(UITapGestureRecognizer*)tap {
-  [self openSheetOfPage:[_thumbnails indexOfObject:(UIImageView*) tap.view]];
+- (void)openPDF {
+  QLPreviewController* viewer = [[QLPreviewController alloc] init];
+  _openedPDF                  = [self writePDF];
+  viewer.dataSource           = self;
+  [ShareSheet present:viewer over:self];
 }
 
-- (void)openSheetOfPage:(NSUInteger)page {
-  [ShareSheet present:[[PrintedSheetViewController alloc] initWithSheet:self.sheetProvider(page) title:[PrintTrayView titleOfPage:page]] over:self];
+- (NSInteger)numberOfPreviewItemsInPreviewController:(QLPreviewController*)viewer {
+  return 1;
+}
+
+- (id<QLPreviewItem>)previewController:(QLPreviewController*)viewer previewItemAtIndex:(NSInteger)index {
+  return _openedPDF;
 }
 
 - (void)layoutSubviews {
@@ -104,8 +116,12 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
   _pages.contentSize = CGSizeMake(x, pagesHeight);
 }
 
+- (NSURL*)writePDF {
+  return [ShareSheet write:self.pdfProvider() named:_pdfName];
+}
+
 - (NSArray*)sharedItems {
-  return @[ [ShareSheet write:self.pdfProvider() named:_pdfName] ];
+  return @[ [self writePDF] ];
 }
 
 - (void)sharePDF {

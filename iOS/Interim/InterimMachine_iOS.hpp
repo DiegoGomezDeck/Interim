@@ -49,7 +49,7 @@ private:
 
   void provideItsScreen();
 
-  void providePrintedSheets(RoomLock* lock);
+  void provideItsPDF(RoomLock* lock);
 
   static std::unique_ptr<PeerCable> peerCableFor(const Run& run, CableObserver* observer);
 

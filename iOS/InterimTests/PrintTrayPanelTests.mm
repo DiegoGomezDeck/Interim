@@ -1,8 +1,8 @@
 #import "PrintTrayView.h"
-#import "PrintedSheetViewController.h"
 #import "PrintedPageImage.hpp"
 #import "TestRuns.hpp"
 
+#import <QuickLook/QuickLook.h>
 #import <XCTest/XCTest.h>
 
 #include "dover/PrintedPage.hpp"
@@ -14,11 +14,19 @@
 static const CGRect PRINTER                    = { { 0, 0 }, { 160, 200 } };
 static const size_t PIXELS_OF_THE_TALLEST_TRAY = 3 * 200;
 
+static const NSTimeInterval OPENING_SECONDS = 20;
+static const NSTimeInterval POLL_SECONDS    = 0.05;
+
 static std::unique_ptr<PrintedPage> sheetWithItsFirstBitInked() {
   std::unique_ptr<PrintedPage> page(new PrintedPage());
   page->setBitsPerInch(384);
   page->setWord(0, 0, 0100000);
   return page;
+}
+
+static NSData* pdfOfTheSheetWithItsFirstBitInked() {
+  const std::vector<unsigned char> pdf = PrintedPagesPDF::encode({ sheetWithItsFirstBitInked().get() });
+  return [NSData dataWithBytes:pdf.data() length:pdf.size()];
 }
 
 static UIImage* blankSheet() {
@@ -83,25 +91,32 @@ static NSArray<NSNumber*>* grayAt(UIImage* image, size_t x, size_t y) {
   XCTAssertEqualWithAccuracy(thumbnail.size.width / thumbnail.size.height, 3500.0 / 4096, 0.01);
 }
 
-- (void)testOpensTheWholeSheetOfTheThumbnailTapped {
-  UIImage*  whole           = blankSheet();
+- (void)testOpensThePDFOfThePagesPrintedInQuickLook {
   UIWindow* window          = [[UIWindow alloc] initWithWindowScene:(UIWindowScene*) UIApplication.sharedApplication.connectedScenes.anyObject];
   window.rootViewController = [[UIViewController alloc] init];
   window.hidden             = NO;
   [window.rootViewController.view addSubview:_view];
-  __block NSUInteger asked = NSNotFound;
-  _view.sheetProvider = ^UIImage*(NSUInteger page) {
-    asked = page;
-    return whole;
+  _view.pdfProvider = ^NSData* {
+    return pdfOfTheSheetWithItsFirstBitInked();
   };
   [_view addPage:blankSheet()];
-  [_view addPage:blankSheet()];
-  [_view openSheetOfPage:1];
-  PrintedSheetViewController* opened = (PrintedSheetViewController*) window.rootViewController.presentedViewController;
-  XCTAssertTrue([opened isKindOfClass:PrintedSheetViewController.class]);
-  XCTAssertEqual(asked, (NSUInteger) 1);
-  XCTAssertEqual(opened.sheetView.image, whole);
-  XCTAssertEqualObjects(opened.sheetView.accessibilityLabel, @"Page 2");
+  [_view openPDF];
+  QLPreviewController* opened = (QLPreviewController*) [self controllerShownOver:window.rootViewController];
+  XCTAssertTrue([opened isKindOfClass:QLPreviewController.class]);
+  XCTAssertEqual([opened.dataSource numberOfPreviewItemsInPreviewController:opened], 1);
+  NSURL* file = [opened.dataSource previewController:opened previewItemAtIndex:0].previewItemURL;
+  XCTAssertEqualObjects(file.lastPathComponent, @"spruce-print.pdf");
+  XCTAssertEqualObjects([NSData dataWithContentsOfURL:file], pdfOfTheSheetWithItsFirstBitInked());
+  window.hidden = YES;
+}
+
+- (UIViewController*)controllerShownOver:(UIViewController*)presenter {
+  NSDate* const giveUp = [NSDate dateWithTimeIntervalSinceNow:OPENING_SECONDS];
+  while (presenter.presentedViewController.viewIfLoaded.window == nil && giveUp.timeIntervalSinceNow > 0) {
+    [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:POLL_SECONDS]];
+  }
+  XCTAssertNotNil(presenter.presentedViewController.viewIfLoaded.window);
+  return presenter.presentedViewController;
 }
 
 - (void)testListensToATapOnEachThumbnail {
@@ -122,11 +137,8 @@ static NSArray<NSNumber*>* grayAt(UIImage* image, size_t x, size_t y) {
 }
 
 - (void)testSharesThePagesPrintedAsAPDFFileNamedAfterTheRun {
-  std::unique_ptr<PrintedPage> page  = sheetWithItsFirstBitInked();
-  const PrintedPage*           sheet = page.get();
   _view.pdfProvider = ^NSData* {
-    const std::vector<unsigned char> pdf = PrintedPagesPDF::encode({ sheet });
-    return [NSData dataWithBytes:pdf.data() length:pdf.size()];
+    return pdfOfTheSheetWithItsFirstBitInked();
   };
   NSArray* items = [_view sharedItems];
   XCTAssertEqual(items.count, (NSUInteger) 1);

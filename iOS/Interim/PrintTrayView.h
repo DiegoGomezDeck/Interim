@@ -7,7 +7,6 @@ class Run;
 @property(nonatomic, readonly) NSArray<UIImage*>* pageImages;
 @property(nonatomic, readonly) UIButton*          shareButton;
 @property(nonatomic, copy) NSData* (^pdfProvider)(void);
-@property(nonatomic, copy) UIImage* (^sheetProvider)(NSUInteger page);
 
 + (instancetype)trayOf:(const Run&)run;
 
@@ -19,7 +18,7 @@ class Run;
 
 - (void)addPage:(UIImage*)image;
 
-- (void)openSheetOfPage:(NSUInteger)page;
+- (void)openPDF;
 
 - (NSArray*)sharedItems;
 
