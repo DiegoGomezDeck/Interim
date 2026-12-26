@@ -133,7 +133,7 @@ windows no smaller than 375 by 375 points, the short side of an iPhone SE either
 The app starts on the Interim Alto Lobby, the runs sorted by file name as the web lobby sorts them, each on a card with the
 look of the web's (`LobbyCardCell`, `LobbyPalette`): its screenshot (or "No screenshot"), its name, its description, the label of a backport, the icons of what the
 demo has, the web's (`LobbyIcons`), drawn with SF Symbols (`LobbyIconImages`), Ready to use, its topics, Sound and
-Printer, and its Alto, control RAM and packs. The cards have the widths of the web lobby's (`LobbyPage`): on an iPad as many as fit side by side, two in portrait on an 11-inch one and four in landscape, each with the
+Printer, and its Alto, control RAM and packs. The cards have the widths of the web lobby's (`LobbyPage`): on an iPad as many as fit side by side, three in portrait on an 11-inch one and four in landscape, each with the
 proportion of the Alto screen, 606 by 808, the screenshot on the whole card, or a wide one, as a room's, whole across its top, and the texts on a dark translucent panel over the bottom, under which the screenshot is softly blurred (`LobbyThumbnails`), as tall as the longest texts of its row need, without the Alto, control RAM and packs, to leave the screen in sight (`LobbyCardShape`); on an iPhone, or in a narrow window, the
 screenshot, 72 by 96 points, which it covers from its top, at the left of the texts. `LobbyThumbnails` keeps the
 last ones drawn, so that a long lobby scrolls without reading them again. Like the web lobby, it starts on the Highlights, the rooms and runs that say `"featured": true`, or on All with none

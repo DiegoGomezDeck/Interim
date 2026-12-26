@@ -946,6 +946,9 @@ void LauncherChecks::testLauncherShowsTheRunsAsAGridOfCards(Report& report) cons
   const Boxes wide = launcherBoxesAt(1280, routes, GRID_OF_CARDS);
   report.check("app: on a wide window the launcher lays out its cards as a grid, at least three a row, all of one width, each with the shape of the Alto screen, 606 x 808, filled by its thumbnail, with or without a screenshot, its texts over the bottom of it, without the details",
                wide.laidOut, wide.boxes.stringify());
+  const Boxes tablet = launcherBoxesAt(834, routes, GRID_OF_CARDS);
+  report.check("app: on a window as wide as an 11-inch iPad upright the launcher puts three of those cards a row, as the iOS app does",
+               tablet.laidOut && tablet.boxes["cards"][3]["card"]["left"] == tablet.boxes["cards"][0]["card"]["left"], tablet.boxes.stringify());
   const auto page = openLauncher(routes, Device::window(1280, 900));
   showAll(*page);
   page->waitedForFunction("() => { const picture = document.querySelector('#runs .thumbnail img'); return picture !== null && picture.naturalWidth > 0; }", JSON(), App::STATUS_TIMEOUT_MILLIS);
@@ -956,6 +959,7 @@ void LauncherChecks::testLauncherShowsTheRunsAsAGridOfCards(Report& report) cons
   report.check("app: on a phone-wide window the launcher shows its runs as a list of rows, one under the other, each with a small thumbnail in the 3:4 of the whole Alto screen beside its title and its details, with no sideways scrolling",
                narrow.laidOut, narrow.boxes.stringify());
   std::vector<std::string> errors = wide.errors;
+  errors.insert(errors.end(), tablet.errors.begin(), tablet.errors.end());
   errors.insert(errors.end(), narrow.errors.begin(), narrow.errors.end());
   checkNoPageErrors(report, errors);
 }

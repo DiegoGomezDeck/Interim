@@ -8,11 +8,11 @@ static const PageSize IPAD_LANDSCAPE(1210, 834);
 static const PageSize IPHONE_PORTRAIT(402, 874);
 static const PageSize IPHONE_LANDSCAPE(750, 402);
 
-TEST_CASE("LobbyPage fits as many upright cards of at least 260 side by side as the page takes, 20 apart and 24 from its sides, as the web lobby does") {
+TEST_CASE("LobbyPage fits as many upright cards of at least 240 side by side as the page takes, 20 apart and 24 from its sides, as the web lobby does") {
   const LobbyPage portrait(IPAD_PORTRAIT);
   const LobbyPage landscape(IPAD_LANDSCAPE);
-  CHECK(portrait.columns() == 2);
-  CHECK(portrait.cardWidth() == 383);
+  CHECK(portrait.columns() == 3);
+  CHECK(portrait.cardWidth() == 248);
   CHECK(landscape.columns() == 4);
   CHECK(landscape.cardWidth() == 275);
   CHECK(portrait.gap() == 20);
@@ -47,7 +47,7 @@ TEST_CASE("LobbyPage centers its cards on a page wider than 1240, as the web lob
 }
 
 TEST_CASE("LobbyPage gives its upright cards the proportion of the Alto screen and its lying ones the height of their body") {
-  CHECK(LobbyPage(IPAD_PORTRAIT).cardShape(160).height() == 511);
+  CHECK(LobbyPage(IPAD_PORTRAIT).cardShape(160).height() == 331);
   CHECK(LobbyPage(IPAD_LANDSCAPE).cardShape(160).height() == 367);
   CHECK(LobbyPage(IPHONE_PORTRAIT).cardShape(160).height() == 160);
 }

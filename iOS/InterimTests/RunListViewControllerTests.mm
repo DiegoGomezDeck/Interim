@@ -240,8 +240,8 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   const CGRect games     = [self frameOfCard:0];
   const CGRect smalltalk = [self frameOfCard:1];
   XCTAssertEqual(games.origin.x, 24);
-  XCTAssertEqual(games.size.width, 383);
-  XCTAssertEqual(smalltalk.origin.x, 24 + 383 + 20);
+  XCTAssertEqual(games.size.width, 248);
+  XCTAssertEqual(smalltalk.origin.x, 24 + 248 + 21);
   XCTAssertEqual(smalltalk.origin.y, games.origin.y);
   XCTAssertEqual(smalltalk.size.height, games.size.height);
 }
@@ -257,9 +257,9 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 
 - (void)testPutsTheScreenshotOnTheWholeCardOnAnIPadUnderAPanelWithTheTextsAndAtTheirLeftOnAnIPhone {
   LobbyCardCell* upright = [self cardAt:0];
-  XCTAssertTrue(CGRectEqualToRect(upright.thumbnailView.frame, CGRectMake(0, 0, 383, 511)));
-  XCTAssertEqual(CGRectGetMaxY(upright.panelView.frame), 511);
-  XCTAssertEqual(upright.panelView.frame.size.width, 383);
+  XCTAssertTrue(CGRectEqualToRect(upright.thumbnailView.frame, CGRectMake(0, 0, 248, 331)));
+  XCTAssertEqual(CGRectGetMaxY(upright.panelView.frame), 331);
+  XCTAssertEqual(upright.panelView.frame.size.width, 248);
   XCTAssertEqual(upright.panelView.frame.origin.y, upright.nameLabel.frame.origin.y - 14);
   XCTAssertEqual(CGRectGetMaxY(upright.noScreenshotLabel.frame), upright.panelView.frame.origin.y);
   [self showAPageOf:IPHONE];
@@ -270,7 +270,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 }
 
 - (void)testGivesTheCardsOfAnIPadTheProportionOfTheAltoScreenUprightAndLyingAndLeavesTheOnesOfAnIPhoneAsLowAsTheirTexts {
-  XCTAssertEqual([self frameOfCard:0].size.height, 511);
+  XCTAssertEqual([self frameOfCard:0].size.height, 331);
   [self showAPageOf:IPAD_LANDSCAPE];
   XCTAssertEqual([self frameOfCard:0].size.width, 275);
   XCTAssertEqual([self frameOfCard:0].size.height, 367);
@@ -628,10 +628,10 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   [self saveScreenshotHalfBlackHalfWhite:@"games.png"];
   [self listTheFolder];
   UIImage* upright = [self cardAt:0].thumbnailView.image;
-  XCTAssertGreaterThan([self whiteOf:upright at:CGPointMake(193, 100)], 0.95);
-  XCTAssertLessThan([self whiteOf:upright at:CGPointMake(193, 505)], 0.9);
-  XCTAssertGreaterThan([self whiteOf:upright at:CGPointMake(205, 505)], 0.95);
-  XCTAssertLessThan([self whiteOf:upright at:CGPointMake(178, 505)], 0.05);
+  XCTAssertGreaterThan([self whiteOf:upright at:CGPointMake(125, 60)], 0.95);
+  XCTAssertLessThan([self whiteOf:upright at:CGPointMake(125, 325)], 0.9);
+  XCTAssertGreaterThan([self whiteOf:upright at:CGPointMake(133, 325)], 0.95);
+  XCTAssertLessThan([self whiteOf:upright at:CGPointMake(115, 325)], 0.05);
   [self showAPageOf:IPHONE];
   XCTAssertGreaterThan([self whiteOf:[self cardAt:0].thumbnailView.image at:CGPointMake(39, 90)], 0.95);
 }
@@ -640,8 +640,8 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   [self saveScreenshot:@"games.png" white:SCREENSHOT_WHITE size:CGSizeMake(120, 80)];
   [self listTheFolder];
   LobbyCardCell* games = [self cardAt:0];
-  XCTAssertEqual(games.thumbnailView.image.size.width, 383);
-  XCTAssertEqual(games.thumbnailView.image.size.height, 255);
+  XCTAssertEqual(games.thumbnailView.image.size.width, 248);
+  XCTAssertEqual(games.thumbnailView.image.size.height, 165);
   XCTAssertEqual(games.thumbnailView.contentMode, UIViewContentModeTop);
   XCTAssertEqualObjects(games.thumbnailView.backgroundColor, UIColor.clearColor);
 }

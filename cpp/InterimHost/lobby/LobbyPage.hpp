@@ -10,7 +10,7 @@ private:
   static constexpr double WIDEST           = 1240;
   static constexpr double COMPACT_WIDTH    = 700;
   static constexpr double COMPACT_HEIGHT   = 500;
-  static constexpr double CARD_WIDTH       = 260;
+  static constexpr double CARD_WIDTH       = 240;
   static constexpr double LYING_CARD_WIDTH = 300;
   static constexpr double GAP              = 20;
   static constexpr double COMPACT_GAP      = 10;

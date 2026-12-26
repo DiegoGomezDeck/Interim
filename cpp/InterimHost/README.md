@@ -177,7 +177,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
 - Lobby cards (`lobby/`): `LobbyCard` is what the card of a room (`ofRoom`) or of a run (`ofRun`) shows: its name,
   description, how many Altos a room has, `LobbyIcon`s, details, background and screenshot, and, when the app lacks one of its packs, the `note` on
   it and the `explanation` for who chooses it. `LobbyPage` is how many cards a page takes side by side, how wide and how far apart, with the
-  widths of the web lobby's `index.html`: upright cards of at least 260 points, or, on a page no wider than 700 or no
+  widths of the web lobby's `index.html`: upright cards of at least 240 points, or, on a page no wider than 700 or no
   taller than 500, as an iPhone's, lying ones of at least 300. `LobbyCardShape` is one of the two shapes, given the height its
   texts need: the upright one has the proportion of the Alto screen, 606 by 808, with the screenshot on all of it, whole across its width, and
   its texts on a panel over the bottom, which leaves uncovered at least a third of its width (the card gets taller instead), and the lying one has it at their left; `LobbyCardLayout` stacks the texts and puts the traits at the bottom of a
