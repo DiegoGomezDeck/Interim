@@ -75,6 +75,7 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
   int                             _cabledRun;
   std::unique_ptr<Room>           _chosenRoom;
   std::unique_ptr<RoomFile>       _chosenFile;
+  std::string                     _entry;
   std::unique_ptr<RoomSnapshot>   _taken;
 }
 
@@ -221,6 +222,7 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
 - (void)startTheRoomOf:(const RoomSnapshot&)opened named:(NSString*)name {
   _chosenFile = std::make_unique<RoomFile>(opened.roomFile());
   _chosenRoom = std::make_unique<Room>(opened.roomOr(_chosenFile->room()));
+  _entry      = _chosenRoom->entry();
   [self start:StartFromSnapshot(opened) help:[self helpOf:opened named:name]];
 }
 
@@ -242,6 +244,7 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
 }
 
 - (void)enter:(const Room&)room file:(const RoomFile&)file {
+  _entry      = room.entry();
   _chosenRoom = std::make_unique<Room>(room);
   _chosenFile = std::make_unique<RoomFile>(file);
   if (room.snapshotsIn(InterimBundle::restrictedFolder(), &_files).empty() && [self userSnapshots].all().empty()) {
@@ -276,6 +279,9 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
   _alto                          = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView() input:[self input]];
   _alto.delegate                 = self;
   [self showHelp:help];
+  if (!_entry.empty()) {
+    [_alto offerStory];
+  }
   self.window.rootViewController = _alto;
   _pointerMouse                  = [[PointerMouse alloc] initWithPage:_alto.view screenView:_interim->screenView() pointer:[self pointer]];
   [self showTheRoom];
@@ -302,6 +308,10 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
 }
 
 - (void)helpView:(HelpView*)helpView didAskToRead:(NSString*)entry {
+  [self read:entry];
+}
+
+- (void)read:(NSString*)entry {
   if (_alto == nil) {
     [(UINavigationController*) self.window.rootViewController pushViewController:[self pageOfTheEntry:entry] animated:YES];
   }
@@ -452,6 +462,10 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
   _roomScreens  = nil;
   [self showRunList];
   _interim = nullptr;
+}
+
+- (void)altoViewControllerDidAskForTheStory:(AltoViewController*)controller {
+  [self read:[NSString stringWithUTF8String:_entry.c_str()]];
 }
 
 - (void)altoViewControllerDidAskToSave:(AltoViewController*)controller {

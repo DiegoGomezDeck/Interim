@@ -24,6 +24,8 @@ class RunCommand;
 
 - (void)altoViewControllerDidAskToSave:(AltoViewController*)controller;
 
+- (void)altoViewControllerDidAskForTheStory:(AltoViewController*)controller;
+
 @end
 
 @interface AltoViewController : UIViewController <HardwareMouseListener>
@@ -45,6 +47,8 @@ class RunCommand;
 - (void)followScreenView:(AltoScreenView*)screenView;
 
 - (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView;
+
+- (void)offerStory;
 
 - (void)openTheHelpOnAnIPad;
 

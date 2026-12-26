@@ -9,6 +9,7 @@ static const CGFloat POINT_SIZE = 13;
     @"highlights" : @"star",
     @"all" : @"square.grid.2x2",
     @"ready" : @"play.circle",
+    @"encyclopedia" : @"book",
     @"smalltalk" : @"balloon",
     @"games" : @"gamecontroller",
     @"demos" : @"sparkles",

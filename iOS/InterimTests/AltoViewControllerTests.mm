@@ -83,6 +83,7 @@ static std::string folderWithTheBackgroundImage() {
 @interface LobbyRequestCounter : NSObject <AltoViewControllerDelegate>
 @property(nonatomic) int requests;
 @property(nonatomic) int saves;
+@property(nonatomic) int readings;
 @end
 
 @implementation LobbyRequestCounter
@@ -93,6 +94,10 @@ static std::string folderWithTheBackgroundImage() {
 
 - (void)altoViewControllerDidAskToSave:(AltoViewController*)controller {
   self.saves++;
+}
+
+- (void)altoViewControllerDidAskForTheStory:(AltoViewController*)controller {
+  self.readings++;
 }
 
 @end
@@ -443,6 +448,16 @@ static std::string folderWithTheBackgroundImage() {
   [self showTheRecorder];
   [[self rightPanelOf:_recorder].saveButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
   XCTAssertEqual(_lobbyRequests.saves, 1);
+  XCTAssertNil(_recorder.presented);
+}
+
+- (void)testTheStoryButtonOfADemoThatHasOneAsksTheDelegateForItWithNoQuestion {
+  [self showTheRecorder];
+  XCTAssertTrue([self rightPanelOf:_recorder].storyButton.hidden);
+  [_recorder offerStory];
+  XCTAssertFalse([self rightPanelOf:_recorder].storyButton.hidden);
+  [[self rightPanelOf:_recorder].storyButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertEqual(_lobbyRequests.readings, 1);
   XCTAssertNil(_recorder.presented);
 }
 

@@ -5,6 +5,7 @@
 #import "HelpView.h"
 #import "InterimBundle.hpp"
 #import "KeyboardPanelView.h"
+#import "RightPanelView.h"
 #import "RoomScreensView.h"
 #import "RunListViewController.h"
 #import "SaveSnapshotViewController.h"
@@ -32,7 +33,9 @@
 #include <string>
 
 static const std::string TWO_STATIONS = "two-stations.json";
+static const std::string KEYTEST      = "keytest.json";
 static const std::string XMSMALL      = "xmsmall.json";
+static const std::string PYGMALION    = "pygmalion.json";
 static const NSUInteger  PACK_BYTES   = 203 * 24 * 534;
 static const int         NOT_THERE    = -1;
 static const double      LIMIT        = 10;
@@ -271,6 +274,32 @@ static NSString* const   YOURS        = @"Your snapshots";
   XCTAssertTrue([[self shownController] isKindOfClass:AltoViewController.class]);
 }
 
+- (UIButton*)storyButton {
+  for (UIView* view in [[self alto].panels panelAtEdge:Edge::RIGHT].subviews) {
+    if ([view isKindOfClass:RightPanelView.class]) {
+      return ((RightPanelView*) view).storyButton;
+    }
+  }
+  return nil;
+}
+
+- (void)testThePanelOfADemoWithAnEntryLeadsToItsStoryOverTheRoom {
+  XCTSkipUnless([self hasThePack:@"pygmalion.dsk"], @"no pygmalion.dsk in the bundle");
+  [self openTheRun:PYGMALION];
+  XCTAssertFalse([self storyButton].hidden);
+  [[self storyButton] sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  UINavigationController* encyclopedia = (UINavigationController*) [self alto].presentedViewController;
+  XCTAssertTrue([encyclopedia isKindOfClass:UINavigationController.class]);
+  XCTAssertEqualObjects(encyclopedia.topViewController.title, @"Encyclopedia");
+  [self dismissWhatIsPresented];
+}
+
+- (void)testThePanelOfADemoWithNoEntryOffersNoStory {
+  [self openTheRun:KEYTEST];
+  XCTAssertNotNil([self storyButton]);
+  XCTAssertTrue([self storyButton].hidden);
+}
+
 - (void)waitForTheEncyclopediaToBeShown:(UINavigationController*)encyclopedia {
   NSDate* const limit = [NSDate dateWithTimeIntervalSinceNow:LIMIT];
   while (encyclopedia.isBeingPresented && limit.timeIntervalSinceNow > 0) {
@@ -308,13 +337,13 @@ static NSString* const   YOURS        = @"Your snapshots";
   }
 }
 
-- (BOOL)hasThePackOfKeyTest {
+- (BOOL)hasThePack:(NSString*)pack {
   NSString* restricted = [NSString stringWithUTF8String:InterimBundle::restrictedFolder().c_str()];
-  return [NSFileManager.defaultManager fileExistsAtPath:[restricted stringByAppendingPathComponent:@"disks/diablo/good/alto-boots.dsk44"]];
+  return [NSFileManager.defaultManager fileExistsAtPath:[restricted stringByAppendingPathComponent:[@"disks/diablo/good" stringByAppendingPathComponent:pack]]];
 }
 
 - (void)testAsksBeforeLeavingARoomForTheDemo {
-  XCTSkipUnless([self hasThePackOfKeyTest], @"no alto-boots.dsk44 in the bundle");
+  XCTSkipUnless([self hasThePack:@"alto-boots.dsk44"], @"no alto-boots.dsk44 in the bundle");
   [self openTheRun:XMSMALL];
   [(id<HelpViewDelegate>) _scene.delegate helpView:nil didAskToOpen:@"runs/keytest.json"];
   XCTAssertTrue([[self alto].presentedViewController isKindOfClass:UIAlertController.class]);
@@ -322,7 +351,7 @@ static NSString* const   YOURS        = @"Your snapshots";
 }
 
 - (void)testClosesTheEncyclopediaBeforeItAsksToLeaveTheRoomForTheDemoOfAnEntry {
-  XCTSkipUnless([self hasThePackOfKeyTest], @"no alto-boots.dsk44 in the bundle");
+  XCTSkipUnless([self hasThePack:@"alto-boots.dsk44"], @"no alto-boots.dsk44 in the bundle");
   [self waitForTheEncyclopediaToBeShown:[self encyclopediaOverTheRoom]];
   [(id<HelpViewDelegate>) _scene.delegate helpView:nil didAskToOpen:@"runs/keytest.json"];
   [self waitForTheQuestionOverTheRoom];
@@ -338,7 +367,7 @@ static NSString* const   YOURS        = @"Your snapshots";
 }
 
 - (void)testOpensTheDemoTheGeneralHelpAsksFor {
-  XCTSkipUnless([self hasThePackOfKeyTest], @"no alto-boots.dsk44 in the bundle");
+  XCTSkipUnless([self hasThePack:@"alto-boots.dsk44"], @"no alto-boots.dsk44 in the bundle");
   [(id<HelpViewDelegate>) _scene.delegate helpView:nil didAskToOpen:@"runs/keytest.json"];
   XCTAssertTrue([[self shownController] isKindOfClass:AltoViewController.class]);
   XCTAssertEqual([self roomScreens].titleViews.count, 1u);

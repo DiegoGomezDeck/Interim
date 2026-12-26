@@ -62,6 +62,7 @@ static NSString* stringOf(const std::string& text) {
     _ground.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [_rightPanel.lobbyButton addTarget:self action:@selector(askToGoBackToLobby) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.saveButton addTarget:self action:@selector(askToSave) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [_rightPanel.storyButton addTarget:self action:@selector(askForTheStory) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.titleBarsButton addTarget:self action:@selector(showOrHideTheTitles) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.backgroundButton addTarget:self action:@selector(showTheChosenBackground) forControlEvents:UIControlEventValueChanged];
     [_rightPanel.borderButton addTarget:self action:@selector(showTheChosenBorder) forControlEvents:UIControlEventValueChanged];
@@ -224,6 +225,10 @@ static NSString* stringOf(const std::string& text) {
   [_rightPanel showHelpView:helpView usingInterimView:usingInterimView];
 }
 
+- (void)offerStory {
+  [_rightPanel offerStory];
+}
+
 - (void)openTheHelpOnAnIPad {
   if (self.traitCollection.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
     [self.view layoutIfNeeded];
@@ -340,6 +345,10 @@ static NSString* stringOf(const std::string& text) {
 
 - (void)askToSave {
   [self.delegate altoViewControllerDidAskToSave:self];
+}
+
+- (void)askForTheStory {
+  [self.delegate altoViewControllerDidAskForTheStory:self];
 }
 
 - (UIRectEdge)preferredScreenEdgesDeferringSystemGestures {

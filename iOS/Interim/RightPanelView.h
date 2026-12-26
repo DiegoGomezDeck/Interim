@@ -10,6 +10,7 @@
 @property(nonatomic, readonly) UIButton*         lobbyButton;
 @property(nonatomic, readonly) UIButton*         saveButton;
 @property(nonatomic, readonly) UIButton*         overviewButton;
+@property(nonatomic, readonly) UIButton*         storyButton;
 @property(nonatomic, readonly) UIButton*         titleBarsButton;
 @property(nonatomic, readonly) LookChoiceButton* backgroundButton;
 @property(nonatomic, readonly) LookChoiceButton* borderButton;
@@ -24,6 +25,8 @@
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
 
 - (void)offerOverview;
+
+- (void)offerStory;
 
 - (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView;
 

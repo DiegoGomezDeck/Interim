@@ -31,6 +31,8 @@ static const NSUInteger BLACK_BORDER = 1;
     _saveButton               = [UIButton buttonWithType:UIButtonTypeSystem];
     _overviewButton           = [UIButton buttonWithType:UIButtonTypeSystem];
     _overviewButton.hidden    = YES;
+    _storyButton              = [UIButton buttonWithType:UIButtonTypeSystem];
+    _storyButton.hidden       = YES;
     _titleBarsButton          = [RightPanelView titleBarsCheckbox];
     _backgroundButton         = [[LookChoiceButton alloc] initWithTitle:@"Background" choices:[LookChoice backgroundsAtScale:self.traitCollection.displayScale]];
     _borderButton             = [[LookChoiceButton alloc] initWithTitle:@"Border" choices:[LookChoice borders]];
@@ -43,10 +45,12 @@ static const NSUInteger BLACK_BORDER = 1;
     [_saveButton setTitle:@"Save" forState:UIControlStateNormal];
     _saveButton.accessibilityLabel = @"Save a snapshot";
     [_overviewButton setTitle:@"Overview" forState:UIControlStateNormal];
+    [_storyButton setTitle:@"Its story" forState:UIControlStateNormal];
     [self addSubview:_closeButton];
     [self addSubview:_lobbyButton];
     [self addSubview:_saveButton];
     [self addSubview:_overviewButton];
+    [self addSubview:_storyButton];
     [self addSubview:_titleBarsButton];
     [self addSubview:_backgroundButton];
     [self addSubview:_borderButton];
@@ -122,14 +126,25 @@ static const NSUInteger BLACK_BORDER = 1;
   [self setNeedsLayout];
 }
 
-- (void)layoutSubviews {
-  [super layoutSubviews];
+- (void)offerStory {
+  _storyButton.hidden = NO;
+  [self setNeedsLayout];
+}
+
+- (RightPanelLayout)layoutOfTheButtons {
   const PageRect         area   = PageGeometry::rectOf(self.bounds);
   const RightPanelLayout layout = _overviewButton.hidden ? RightPanelLayout(area) : RightPanelLayout::withOverviewButton(area);
+  return _storyButton.hidden ? layout : layout.withStoryButton();
+}
+
+- (void)layoutSubviews {
+  [super layoutSubviews];
+  const RightPanelLayout layout = [self layoutOfTheButtons];
   _closeButton.frame      = PageGeometry::cgRectOf(layout.closeButtonFrame());
   _lobbyButton.frame      = PageGeometry::cgRectOf(layout.lobbyButtonFrame());
   _saveButton.frame       = PageGeometry::cgRectOf(layout.saveButtonFrame());
   _overviewButton.frame   = PageGeometry::cgRectOf(layout.overviewButtonFrame());
+  _storyButton.frame      = PageGeometry::cgRectOf(layout.storyButtonFrame());
   _titleBarsButton.frame  = PageGeometry::cgRectOf(layout.titleBarsFrame());
   _backgroundButton.frame = PageGeometry::cgRectOf(layout.backgroundFrame());
   _borderButton.frame     = PageGeometry::cgRectOf(layout.borderFrame());

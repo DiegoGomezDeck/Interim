@@ -77,7 +77,7 @@ links to opens in the browser, and the room stays in the app.
 
 The stories of the programs, the entries the web shows (`resources/help/encyclopedia/`, see its [README](../resources/help/README.md#the-encyclopedia)):
 `HelpPage` makes each a page in the web's look and a `HelpPageViewController` shows it. In the lobby Encyclopedia, in its bar, pushes the list, and Its story, a button on
-the card of a run or a room with an `entry`, pushes the entry; VoiceOver has it as an action of the card. From the help of a room the entry opens over the whole screen, with a × at its top left, and the
+the card of a run or a room with an `entry`, pushes the entry; VoiceOver has it as an action of the card. From Its story, a button of the right panel of a room under Lobby and Overview, and from its help, the entry opens over the whole screen, with a × at its top left, and the
 Altos keep running under it. The demo of an entry asks before it leaves the room, once the Encyclopedia is closed.
 
 ## Printer
@@ -190,6 +190,7 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
 - The Altos move to their places in 0.3 s, unless Reduce Motion is on in Settings > Accessibility.
 - With the keyboard open the room shrinks into the page above it (`PageAboveKeyboard`), unless that is under 40 % of
   the page, as on an iPhone in landscape: there the keyboard covers the room.
+- Its story, in the right panel of a room or a run with an `entry`, opens it over the whole screen.
 - Overview, under Lobby in the right panel of a room, goes back to the overview.
 
 A run is a room of one: its Alto is focused from the start and has its title and its card too, and the panel has no Overview button.

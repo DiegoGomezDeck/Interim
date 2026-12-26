@@ -3,6 +3,7 @@
 #import "LobbyBandView.h"
 #import "LobbyCaptionView.h"
 #import "LobbyCardCell.h"
+#import "LobbyIconImages.h"
 #import "LobbyPalette.h"
 #import "LobbyToolsView.h"
 #import "ResourceFilesFake.hpp"
@@ -759,6 +760,16 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   _roomFolder.add("maze.json", MAZE);
   [self listTheFolder];
   XCTAssertNil([self roomAt:0].thumbnailView.image);
+}
+
+- (void)testTheFilterEncyclopediaShowsOnlyTheDemosWithAnEntry {
+  _folder.add("a-told.json", TOLD);
+  [self listTheFolder];
+  XCTAssertTrue([[self filters] containsObject:@"Encyclopedia"]);
+  XCTAssertNotNil([LobbyIconImages imageOf:LobbyIcon::encyclopedia()]);
+  [self chooseFilter:@"Encyclopedia"];
+  XCTAssertEqual([self cardsInSection:RUNS], 1);
+  XCTAssertEqualObjects([self cardAt:0].nameLabel.text, @"Told");
 }
 
 - (void)testStartsOnTheHighlightsTheRoomsAndRunsFeatured {

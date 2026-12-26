@@ -89,6 +89,23 @@ static const CGFloat PLACE_ACCURACY = 0.01;
   XCTAssertTrue(_view.overviewButton.hidden);
 }
 
+- (void)testOffersNoStoryToADemoWithoutAnEntryInTheEncyclopedia {
+  XCTAssertTrue(_view.storyButton.hidden);
+}
+
+- (void)testOffersTheStoryOfADemoUnderTheLobbyButtonAndUnderTheOverviewButtonOfARoom {
+  [_view offerStory];
+  [_view layoutIfNeeded];
+  XCTAssertFalse(_view.storyButton.hidden);
+  XCTAssertEqualObjects([_view.storyButton titleForState:UIControlStateNormal], @"Its story");
+  XCTAssertTrue(CGRectEqualToRect(_view.storyButton.frame, CGRectMake(8, 60, 160, 44)), @"%@", NSStringFromCGRect(_view.storyButton.frame));
+  XCTAssertTrue(CGRectEqualToRect(_view.titleBarsButton.frame, CGRectMake(8, 112, 160, 44)), @"%@", NSStringFromCGRect(_view.titleBarsButton.frame));
+  [_view offerOverview];
+  [_view layoutIfNeeded];
+  XCTAssertTrue(CGRectEqualToRect(_view.overviewButton.frame, CGRectMake(8, 60, 160, 44)), @"%@", NSStringFromCGRect(_view.overviewButton.frame));
+  XCTAssertTrue(CGRectEqualToRect(_view.storyButton.frame, CGRectMake(8, 112, 160, 44)), @"%@", NSStringFromCGRect(_view.storyButton.frame));
+}
+
 - (void)testOffersTheOverviewButtonOfARoomUnderTheLobbyButtonAndTheRestUnderBoth {
   [_view offerOverview];
   [_view layoutIfNeeded];
