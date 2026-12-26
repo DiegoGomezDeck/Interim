@@ -53,3 +53,18 @@ explains the programs that need it, with no button. The buttons are for the numb
 
 In a room with a cable, the `commands` of each Alto in the room's JSON are what the steps type on it (`class="type"`), in their
 order, and its `help` says what it does in the demo. A new step needs its command there.
+
+## When something new lands
+
+The general texts are part of the change that makes them old. Look at them when it brings:
+
+| What is new | Where it is told |
+|---|---|
+| A control, a gesture or something that the apps do | `using-interim.html`, under the class of the app that has it |
+| A program that shows something first made, or grown, on the Alto | `about.html`, in one line with its source and its demo |
+| A program that is not as it was kept | Its history. `about.html` says it of all of them |
+| A pack | `Origins.cpp`. `Credits.cpp` changes only with a new site |
+| A part of the lobby that `about-interim.html` should lead to | `about-interim.html` |
+
+The general texts give no counts and no lists of demos, which grow old with each new one: the lobby shows them. `HelpTextsTest` fails when the
+general help leaves out a button of the web pages, or names a control that neither app has.

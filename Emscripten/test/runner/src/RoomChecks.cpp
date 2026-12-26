@@ -535,7 +535,7 @@ void RoomChecks::testRoomPanelHasTheGeneralHelp(Report& report) const {
   const JSON shown = desktop.page().evaluate(GENERAL_HELP);
   report.check("room: the last part of the panel, folded until the user opens it, is the general help, with the drawing of the Alto's keyboard and only what is for the web",
                shown["title"] == JSON("Using Interim") && shown["folded"] == JSON(true) && shown["drawing"] == JSON(true) &&
-               shown["sections"] == JSON::array({ "Start", "Keyboard", "Mouse", "Touch screen", "Keyset", "Several Altos", "Keep your work" }), shown.stringify());
+               shown["sections"] == JSON::array({ "Start", "Keyboard", "Mouse", "Touch screen", "Keyset", "Several Altos", "Printed sheets", "Keep your work" }), shown.stringify());
   report.check("room: opening the general help folds the help of the room, which leaves it its space", shown["helpOpen"] == JSON(false), shown.stringify());
   report.check("room: the general help says what captures and releases the mouse, and how a finger moves it",
                shown["text"].asString().find("the Alto takes the mouse. Esc gives it back") != std::string::npos && shown["text"].asString().find("Drag a finger anywhere on the screen to move the cursor") != std::string::npos, shown.stringify());

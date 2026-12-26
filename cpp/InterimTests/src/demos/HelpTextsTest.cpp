@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <fstream>
 #include <map>
 #include <regex>
 #include <set>
@@ -180,6 +181,78 @@ TEST_CASE("The general help has the drawing of the Alto's keyboard and suggests 
   const std::string text = folder(HELP).text("using-interim.html");
   CHECK(includes(text, "keyboard"));
   CHECK(text.find("href=\"room.html?room=runs/keytest.json\"") != std::string::npos);
+}
+
+static const std::filesystem::path WEB_PAGES = RESOURCES / ".." / "Emscripten" / "InterimAppEmscripten" / "html";
+static const std::filesystem::path IOS_APP   = RESOURCES / ".." / "iOS" / "Interim";
+static const std::filesystem::path LOBBY     = RESOURCES / ".." / "cpp" / "InterimHost" / "room";
+
+static std::string textOfFile(const std::filesystem::path& path) {
+  std::ostringstream text;
+  text << std::ifstream(path).rdbuf();
+  return text.str();
+}
+
+static std::string textOfEveryFileIn(const std::filesystem::path& path) {
+  std::string text;
+  for (const std::filesystem::directory_entry& entry : std::filesystem::directory_iterator(path)) {
+    if (entry.is_regular_file()) {
+      text += textOfFile(entry.path());
+    }
+  }
+  return text;
+}
+
+static std::vector<std::string> matchesOf(const std::string& pattern, const std::string& text) {
+  const std::regex         expression(pattern);
+  std::vector<std::string> matches;
+  for (std::sregex_iterator match(text.begin(), text.end(), expression); match != std::sregex_iterator(); ++match) {
+    matches.push_back((*match)[1]);
+  }
+  return matches;
+}
+
+static std::vector<std::string> buttonsOf(const std::string& page) {
+  const std::string html = textOfFile(WEB_PAGES / page);
+  return matchesOf("<button type=\"button\"[^>]*>([^<]+)</button>", html.substr(0, html.find("<dialog")));
+}
+
+TEST_CASE("The general help names every button that the lobby and the room of the web have, so that a new one is told") {
+  const std::string text = folder(HELP).text("using-interim.html");
+  for (const std::string page : { "index.html", "room.html" }) {
+    const std::vector<std::string> buttons = buttonsOf(page);
+    CHECK_FALSE(buttons.empty());
+    for (const std::string& button : buttons) {
+      INFO(page, ", ", button);
+      CHECK(text.find(">" + button + "</b>") != std::string::npos);
+    }
+  }
+}
+
+TEST_CASE("What the general help names in bold is in the web page or in the iOS app, so that a control with another name is told") {
+  const std::string              hosts = textOfEveryFileIn(WEB_PAGES) + textOfEveryFileIn(IOS_APP) + textOfEveryFileIn(LOBBY);
+  const std::vector<std::string> named = matchesOf("<b[^>]*>([^<]+)</b>", folder(HELP).text("using-interim.html"));
+  CHECK_FALSE(named.empty());
+  for (const std::string& name : named) {
+    INFO(name);
+    CHECK(hosts.find(name) != std::string::npos);
+  }
+}
+
+static bool hasABackport() {
+  const RunFolderFiles runs(CommittedRuns::runFolder());
+  const RunCatalogue   catalogue(&runs);
+  for (int index = 0; index < catalogue.size(); index++) {
+    if (!catalogue.room(index).backportLabel().empty()) {
+      return true;
+    }
+  }
+  return false;
+}
+
+TEST_CASE("The text of the lobby does not say that every program is as it was kept, while a run is labelled a backport") {
+  REQUIRE(hasABackport());
+  CHECK(folder(HELP).text("about.html").find("<b>Backport</b>") != std::string::npos);
 }
 
 TEST_CASE("The text about Interim has its icon, its version and the doors to the museum, the general help and the credits, which both apps open") {

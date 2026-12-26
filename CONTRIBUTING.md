@@ -26,7 +26,8 @@ unit tests: `./test.sh`. Those that need them are skipped, with a message.
   the original ROMs and disks, then the original documentation, then other emulators. `./fetch-documentation.sh` downloads the schematics and manuals, about 400 MB.
 - **The core stays portable.** `cpp/Interim` and `cpp/InterimShared` are written in the subset of C++ that Babel converts to Java, with no platform code. You do not need Babel, nor to
   touch `java/InterimSDK`: the maintainer generates it again after the merge.
-- **The documents too.** Update the README, the pages in `docs/` and the help of the demos that your change touches.
+- **The documents too.** Update the README, the pages in `docs/` and the help of the demos that your change touches. The general texts of the apps
+  too: [when something new lands](resources/help/README.md#when-something-new-lands).
 
 ## Check it
 

@@ -22,7 +22,7 @@ Six to start with. Each one has a help that says step by step what to do and wha
 - **`network-maze-war`**: Maze War for two, on an Ethernet cable.
 - **`pinball`**: a pinball table of 1978, with its sound.
 
-[All the demos](docs/demos.md): about a hundred runs and 18 rooms of several Altos.
+[All the demos](docs/demos.md): the runs, of one Alto, and the rooms, of several.
 
 ## Get started
 
