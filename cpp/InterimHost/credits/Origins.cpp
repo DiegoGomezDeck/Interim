@@ -102,6 +102,7 @@ std::vector<Origin> Origins::packs() {
     assembledFrom("griffin.dsk", PARC_ARCHIVE, "Griffin, its fonts and its drawings", PARC_ARCHIVE_SITE + "indigo/griffin/.index.html"),
     assembledFrom("jam.dsk", PARC_ARCHIVE, "JaM, its font and its programs", PARC_ARCHIVE_SITE + "indigo/jam/.index.html"),
     assembledFrom("symmetry.dsk", PARC_ARCHIVE, "17 pages of symmetry patterns, with a command file of Interim, on a copy of spruce-server.dsk without two of its documents", PARC_ARCHIVE_SITE + "indigo/jds/escher/.index.html"),
+    assembledFrom("kids.dsk", PARC_ARCHIVE, "Maze, Puzzle and Math, with Mesa and the widths of the fonts, and a list of words of Interim, on a copy of spruce-server.dsk without two of its documents", PARC_ARCHIVE_SITE + "ivy/sweet/kids/.index.html"),
     assembledFrom("laurel-programs.dsk", PARC_ARCHIVE, "Laurel 6.1, BASIC and Kal, with a Laurel.Profile of Interim", PARC_ARCHIVE_SITE + "indigo/dms/laurel/6.1/user/.index.html"),
     assembledFrom("ledger.dsk", PARC_ARCHIVE, "Ledger, with Mesa and Bravo, a user.cm and invented accounts of Interim", PARC_ARCHIVE_SITE + "ivy/sweet/alto/ledger/.index.html"),
     assembledFrom("poppy.dsk", PARC_ARCHIVE, "Poppy, its font and its documents", PARC_ARCHIVE_SITE + "ivy/poppy/.index.html"),

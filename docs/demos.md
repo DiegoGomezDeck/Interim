@@ -121,6 +121,8 @@ Each one of these has its run, its picture and its keys:
 - `trek-79` is the Star Trek of the 70s for one player; `othello`, `reversi` and `mastermind` play against you.
 - `life` is the Game of Life of Conway, `rubic` the cube of Rubik, `cutie` and `turkey` two sliding puzzles, `mugshot` faces in pieces, and
   `maze` draws mazes and solves them.
+- `kids` makes pages for children and prints them on the Dover: mazes with their way out, word searches with the animals of a list of ours, and sums with their
+  answers, others each time. The programs are of Dick Sweet, of Xerox, from 1980 to 1982, and `./fetch-resources.sh` builds their pack.
 
 The runs `games`, `gamesb`, `clark-games` and `netboot-games` have more games and graphics, each started with a command.
 Pinball, in `pinball`, `games`, `gamesb`, `netboot-games` and `alto-boots`, sounds through the loudspeaker plugged into the Alto of the run.

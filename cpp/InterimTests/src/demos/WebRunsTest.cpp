@@ -185,7 +185,7 @@ TEST_CASE("Of the web runs only TeX, whose surviving sources cannot show a page 
 
 static const std::map<std::string, std::set<std::string>> RUNS_ABOUT = {
   {"smalltalk", {"animation.json", "animbkup.json", "diablo44-blank.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
-  {"games", {"astro-roids.json", "breakout.json", "clark-games.json", "cutie.json", "galaxian.json", "games.json", "gamesb.json", "invaders.json", "iran-wars.json", "life.json", "mastermind.json", "maze.json", "missile-command.json", "mugshot.json", "netboot-games.json", "othello.json", "pac-man-6.json", "pac-man.json", "pinball.json", "polish-pong.json", "pool.json", "reversi.json", "rubic.json", "star-wars.json", "trek-79.json", "turkey.json"}},
+  {"games", {"astro-roids.json", "breakout.json", "clark-games.json", "cutie.json", "galaxian.json", "games.json", "gamesb.json", "invaders.json", "iran-wars.json", "kids.json", "life.json", "mastermind.json", "maze.json", "missile-command.json", "mugshot.json", "netboot-games.json", "othello.json", "pac-man-6.json", "pac-man.json", "pinball.json", "polish-pong.json", "pool.json", "reversi.json", "rubic.json", "star-wars.json", "trek-79.json", "turkey.json"}},
   {"demos", {"alto-clock.json", "dali-clock.json", "dancing-cube.json", "globe.json", "kal.json", "kaleidoscope.json", "kinetic.json", "petal.json", "polygons.json"}},
   {"office", {"bravo.json", "bravox.json", "bravox-bfs.json", "bravox54.json", "calculator.json", "cholla.json", "crumple.json", "dds.json", "draw.json", "font-sampler.json", "fred.json", "griffin.json", "gsl.json", "gypsy.json", "icarus.json", "markup.json", "nonprog.json", "nonprog-bfs.json", "poppy.json", "proofreader.json", "sil.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json", "symmetry.json", "tex.json", "ugh.json", "viewdata.json"}},
   {"network", {"cable-diag.json", "gateway.json", "ifs.json", "ivy.json", "onedisklily.json"}},
@@ -284,6 +284,7 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"font-sampler.json", {"Bravo/n Fonts.bravo", "Spruce print Fonts.press", "Spruce print CloverCharactersIntro.press", "Spruce print CloverCharactersC3.press", "Spruce print CloverCharactersMP.press"}},
   {"griffin.json", {"Griffin"}},
   {"gypsy.json", {"12/18 1200", "gypsy"}},
+  {"kids.json", {"Mesa Maze", "Copy Page.press _ Maze.press; Spruce print Page.press", "Copy Page.press _ Maze-solutions.press; Spruce print Page.press", "Mesa Puzzle", "Zoo.words", "Copy Page.press _ Puzzle.press; Spruce print Page.press", "Mesa Math", "Copy Page.press _ Math.drill; Spruce print Page.press", "Copy Page.press _ Math.key; Spruce print Page.press"}},
   {"jam.json", {"JaM", "300 300 .translate 120 (0 0 .moveto 250 0 .drawto 3 .rotate) .cvx .rept -300 -300 .translate", ".erase", "(util.jam) .run", "(tree.jam) .run", "20 230 .translate 2 2 .scale 6 tree", ".quit"}},
   {"crttest.json", {"CRTTEST"}},
   {"dmt.json", {"BootFrom DMT.BOOT"}},
@@ -434,6 +435,7 @@ TEST_CASE("The help of the program-list runs names their commands in the order o
 static const std::map<std::string, std::vector<std::string>> TRIDENT_DRIVES = {
   {"font-sampler.json", {"disks/trident/spruce-server.dsk300", "", "", "", "", "", "", ""}},
   {"symmetry.json", {"disks/trident/spruce-server.dsk300", "", "", "", "", "", "", ""}},
+  {"kids.json", {"disks/trident/spruce-server.dsk300", "", "", "", "", "", "", ""}},
   {"spruce-server-trident.json", {"disks/trident/spruce-server.dsk300", "", "", "", "", "", "", ""}},
   {"ifs-trident.json", {"blank T-80", "", "", "", "", "", "", ""}},
   {"trident-blank.json", {"blank T-300", "", "", "", "", "", "", ""}},

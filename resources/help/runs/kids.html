@@ -1,0 +1,51 @@
+<p>These programs of Xerox make mazes, word searches and sums for children, on paper. You make one of each, print it on the Dover, the laser printer, and solve it with a pencil. The Alto makes others each time, and it prints the answers too.</p>
+<details data-include="disks"></details>
+<ol>
+  <li>
+    <h3>Make a maze</h3>
+    <p><code class="type">Mesa Maze</code></p>
+    <p class="see">In some ten seconds, <samp>new randoms?</samp></p>
+    <p>Answer its questions:</p>
+    <ul>
+      <li><samp>new randoms?</samp> <kbd>y</kbd>, for a maze that nobody has seen.</li>
+      <li><samp>answers?</samp> <kbd>y</kbd>, to have the way out too.</li>
+      <li><samp>first serial number:</samp> <kbd>1</kbd> and Return. It goes on the page, and on its answer.</li>
+      <li><samp>rows:</samp> <kbd>30</kbd> and Return. Fewer make it easier: 10 for a small child. It takes up to 128.</li>
+      <li><samp>cols:</samp> <kbd>24</kbd> and Return. It takes up to 64.</li>
+      <li><samp>pages:</samp> <kbd>1</kbd> and Return.</li>
+      <li><samp>two per page?</samp> <kbd>n</kbd></li>
+    </ul>
+    <p class="see"><samp>path</samp>, <samp>pressing</samp> and <samp>rows:</samp> again, for another maze. Type <kbd>0</kbd> and Return to leave, and wait for the <samp>&gt;</samp> of the Executive.</p>
+  </li>
+  <li>
+    <h3>Print it</h3>
+    <p><code class="type">Copy Page.press _ Maze.press; Spruce print Page.press</code></p>
+    <p class="see">In some forty seconds, two sheets: the maze, and Spruce's break page, with the name of the file. Click or tap the name of the Alto: its card has them. Keep them as PDF, or as PNG on the web. <span class="onlyIOS">Tap a sheet to see it large.</span> Print a copy, as here, and not the file itself: with the file that these programs leave, Spruce stops in the debugger.</p>
+    <p>And the way out, when you give up:</p>
+    <p><code class="type">Copy Page.press _ Maze-solutions.press; Spruce print Page.press</code></p>
+  </li>
+  <li>
+    <h3>Make a word search</h3>
+    <p><code class="type">Mesa Puzzle</code></p>
+    <p>At <samp>New weights?</samp> type <kbd>n</kbd>. At <samp>Input data:</samp> give it our list of 14 animals:</p>
+    <p><code class="type">Zoo.words</code></p>
+    <p>At <samp>pages:</samp> type <kbd>1</kbd> and Return.</p>
+    <p class="see"><samp>!</samp> when it has hidden them all, and <samp>Input data:</samp> again. Press Return alone to leave.</p>
+    <p><code class="type">Copy Page.press _ Puzzle.press; Spruce print Page.press</code></p>
+    <p class="see">A square of letters, with the animals to find under it. They go in eight directions, backwards too.</p>
+  </li>
+  <li>
+    <h3>Make sums</h3>
+    <p><code class="type">Mesa Math</code></p>
+    <p>At <samp>min:</samp> type <kbd>1</kbd> and Return, the smallest number, and at <samp>max:</samp> <kbd>10</kbd> and Return, the largest.</p>
+    <p class="see">The Executive again, with three pages made and their answers.</p>
+    <p><code class="type">Copy Page.press _ Math.drill; Spruce print Page.press</code></p>
+    <p class="see">Four sheets. At the left of each page the numbers are drawn in boxes, to count with a finger.</p>
+    <p><code class="type">Copy Page.press _ Math.key; Spruce print Page.press</code></p>
+    <p class="see">The same pages with the answers.</p>
+  </li>
+</ol>
+<details><summary>Only words from left to right?</summary><p>For a child who starts to read, answer <kbd>y</kbd> to <samp>New weights?</samp> It asks for eight numbers, one for each direction, each with Return: <samp>left to right</samp> is the first. The larger the number, the more words go that way, and 0 is never. Puzzle uses them again when you answer <kbd>n</kbd>.</p></details>
+<details data-include="executive"></details>
+<details data-include="history-kids"></details>
+<details data-include="history-printing"></details>

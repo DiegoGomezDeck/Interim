@@ -314,6 +314,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `font-sampler.json` | Alto II XM | 1K | `disks/diablo/good/font-sampler.dsk`, built by `fetch-resources.sh`, Trident 0 `disks/trident/spruce-server.dsk300`, with the Dover | `Bravo/n Fonts.bravo`, and `Spruce print Fonts.press` or `Spruce print CloverCharactersIntro.press` |
 | `griffin.json` | Alto II XM | 3K | `disks/diablo/good/griffin.dsk`, built by `fetch-resources.sh` | `Griffin` |
 | `gypsy.json` | Alto I | 1K | `disks/diablo/good/gypsy.dsk`, built by `fetch-resources.sh`; `"utilityPort": "hytype"`: the HyType printer | the date `12/18 1200` and `gypsy`; Printer and Start print |
+| `kids.json` | Alto II XM | 3K | `disks/diablo/good/kids.dsk`, built by `fetch-resources.sh`, Trident 0 `disks/trident/spruce-server.dsk300`, with the Dover | `Mesa Maze`, `Mesa Puzzle` and `Mesa Math`, each with its answers, and `Copy Page.press _ Maze.press; Spruce print Page.press` |
 | `jam.json` | Alto II XM | 3K | `disks/diablo/good/jam.dsk`, built by `fetch-resources.sh` | `JaM`, then its lines, such as `(util.jam) .run` |
 | `basic.json`, `kal.json` | Alto II XM | 3K | `disks/diablo/good/laurel-programs.dsk`, built by `fetch-resources.sh` | `Laurel`, then its command Run with the mouse and `Basic` or `Kal` |
 | `poppy.json` | Alto II XM | 1K | `disks/diablo/good/poppy.dsk`, built by `fetch-resources.sh` | `RunMesa Poppy.image` |
