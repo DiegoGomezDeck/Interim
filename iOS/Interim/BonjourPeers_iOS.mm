@@ -106,12 +106,11 @@ void BonjourPeers_iOS::found(const std::string& name, uint32_t interfaceIndex, c
 void DNSSD_API BonjourPeers_iOS::resolved(DNSServiceRef, DNSServiceFlags, uint32_t interfaceIndex, DNSServiceErrorType error, const char*, const char* host, uint16_t port, uint16_t,
                                           const unsigned char*, void* context) {
   Lookup* const lookup = static_cast<Lookup*>(context);
-  lookup->peers->_calls.deallocate(lookup->service);
-  lookup->service = NULL;
   if (error != kDNSServiceErr_NoError) {
-    NSLog(@"The peer %s is not resolved: %d", lookup->name.c_str(), error);
+    NSLog(@"The peer %s is not resolved yet: %d", lookup->name.c_str(), error);
     return;
   }
+  lookup->peers->_calls.deallocate(lookup->service);
   lookup->port                    = ntohs(port);
   lookup->service                 = lookup->peers->_connection;
   const DNSServiceErrorType asked = lookup->peers->_calls.getIPv4Address(&lookup->service, interfaceIndex, host, addressed, lookup);

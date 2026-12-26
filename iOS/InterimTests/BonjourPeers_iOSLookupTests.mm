@@ -105,6 +105,18 @@ public:
   XCTAssertFalse(onWiFi.hears(&cable));
 }
 
+- (void)testKeepsWaitingForAPeerWhosePortBonjourDoesNotKnowYet {
+  const DNSServiceFake bonjour;
+  PeerCable            cable(ANY_FREE_PORT);
+  HeardPeer            peer;
+  BonjourPeers_iOS     peers(bonjour, &cable);
+  bonjour.find(PEER, WIFI);
+  bonjour.resolveToNothing(PEER, WIFI);
+  bonjour.resolveTo(peer.port(), PEER, WIFI);
+  bonjour.addressOnLoopback(PEER, WIFI);
+  XCTAssertTrue(peer.hears(&cable));
+}
+
 - (void)testAsksBonjourNothingMoreOnceItIsGone {
   const DNSServiceFake bonjour;
   PeerCable            cable(ANY_FREE_PORT);
