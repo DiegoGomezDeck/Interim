@@ -110,6 +110,7 @@ std::vector<Origin> Origins::packs() {
     good("sil.dsk", PARC_ARCHIVE, "Assembled by Interim: three drawings of the optical mouse, on a copy of the repaired stancsl.dsk, which has Sil.", PARC_ARCHIVE_SITE + "phylum/omouse/sil/.index.html"),
     assembledFrom("ugh.dsk", PARC_ARCHIVE, "UGH, and an outline of ours", PARC_ARCHIVE_SITE + "ivy/sweet/alto/.index.html"),
     pack(DIABLO_PACKS + "tex.dsk44", PARC_ARCHIVE, "Made by Interim: the sources of TeX in Mesa, with changes of ours in three files, compiled and bound on an Alto by Xerox's own Mesa 6, from MesaProg.dsk, with the widths of the fonts of the Dover.", PARC_ARCHIVE_SITE + "cyan/tex/mesatex79sources/.index.html"),
+    pack(DIABLO_PACKS + "mockingbird.dsk44", PARC_ARCHIVE, "Made by Interim: the sources of Mockingbird in Mesa, written for the Dorado, with changes of ours in three files to run on an Alto, compiled and bound on an Alto by Xerox's own Mesa 6, from MesaProg.dsk, with the scores that came with it.", PARC_ARCHIVE_SITE + "_cd8_/mockingbird/.index.html"),
     good("gypsy.dsk", PARC_ARCHIVE, "Assembled by Interim: the files of Gypsy, on a copy of ContrAlto 2's music.dsk, whose OS is of 1975.", PARC_ARCHIVE_SITE + "ivy/fiala/bitblt/mott/.index.html")
   };
 }

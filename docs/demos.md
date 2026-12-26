@@ -65,6 +65,9 @@ of what it shows, folded, with links to its sources: Wikipedia, those who made i
   HyType daisy-wheel printer plugged into its Alto: Printer and then Start, and the sheet shows in the card of the Alto.
 - TeX: in `tex`, the TeX of 1980 of PARC, a partial backport (its sources cannot show a page on an Alto, and Interim changed them), sets a page in the Alto's fonts, another of mathematics in Knuth's Computer Modern and then a line of yours, and shows them. The room `network-tex` prints them. Only the
   sources survive: `./build-tex-pack.sh`, after `./fetch-resources.sh`, has an Alto compile them, once, in 10 to 20 minutes.
+- Mockingbird, backported from the Dorado: in `mockingbird`, the score editor of PARC for composers, of 1980 to 1982, opens a score, whose notes you change, move and
+  add with the mouse. It never ran on an Alto: `./build-mockingbird-pack.sh`, after `./fetch-resources.sh`, has one compile its sources, with changes of ours, once, in 15 to 30
+  minutes. There is no sound, as it needed a synthesizer, and its Print does not work yet.
 - Links: in `poppy`, a program of 1978, you click a term in bold to jump to where it is defined, in the same document or in another, Back returns, and you can add a
   link of your own. `./fetch-resources.sh` builds its pack from the files in the same archive. In the room `network-poppy` the same documents are on
   Ivy, a file server, as in 1978, and a link that Alan adds shows for Adele.

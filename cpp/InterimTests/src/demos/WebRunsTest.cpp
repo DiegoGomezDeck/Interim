@@ -171,7 +171,7 @@ TEST_CASE("Of the web runs only the Smalltalk-72 Music System says that it plays
   }
 }
 
-TEST_CASE("Of the web runs only TeX, whose surviving sources cannot show a page on an Alto, says that it is a backport, in part") {
+TEST_CASE("Of the web runs only Mockingbird, a program of the Dorado, says that it is a backport, and TeX, whose surviving sources cannot show a page on an Alto, that it is one in part") {
   const RunFolderFiles               folder(CommittedRuns::runFolder());
   const RunCatalogue                 catalogue(&folder);
   std::map<std::string, std::string> labels;
@@ -180,14 +180,14 @@ TEST_CASE("Of the web runs only TeX, whose surviving sources cannot show a page 
       labels[catalogue.run(index).file()] = catalogue.room(index).backportLabel();
     }
   }
-  CHECK(labels == std::map<std::string, std::string>{{"tex.json", "Partial backport"}});
+  CHECK(labels == std::map<std::string, std::string>{{"mockingbird.json", "Backport"}, {"tex.json", "Partial backport"}});
 }
 
 static const std::map<std::string, std::set<std::string>> RUNS_ABOUT = {
   {"smalltalk", {"animation.json", "animbkup.json", "diablo44-blank.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
   {"games", {"astro-roids.json", "breakout.json", "clark-games.json", "cutie.json", "galaxian.json", "games.json", "gamesb.json", "invaders.json", "iran-wars.json", "kids.json", "life.json", "mastermind.json", "maze.json", "missile-command.json", "mugshot.json", "netboot-games.json", "othello.json", "pac-man-6.json", "pac-man.json", "pinball.json", "polish-pong.json", "pool.json", "reversi.json", "rubic.json", "star-wars.json", "trek-79.json", "turkey.json"}},
   {"demos", {"alto-clock.json", "dali-clock.json", "dancing-cube.json", "globe.json", "kal.json", "kaleidoscope.json", "kinetic.json", "petal.json", "polygons.json"}},
-  {"office", {"bravo.json", "bravox.json", "bravox-bfs.json", "bravox54.json", "calculator.json", "cholla.json", "crumple.json", "dds.json", "draw.json", "font-sampler.json", "fred.json", "griffin.json", "gsl.json", "gypsy.json", "icarus.json", "markup.json", "nonprog.json", "nonprog-bfs.json", "poppy.json", "proofreader.json", "sil.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json", "symmetry.json", "tex.json", "ugh.json", "viewdata.json"}},
+  {"office", {"bravo.json", "bravox.json", "bravox-bfs.json", "bravox54.json", "calculator.json", "cholla.json", "crumple.json", "dds.json", "draw.json", "font-sampler.json", "fred.json", "griffin.json", "gsl.json", "gypsy.json", "icarus.json", "markup.json", "mockingbird.json", "nonprog.json", "nonprog-bfs.json", "poppy.json", "proofreader.json", "sil.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json", "symmetry.json", "tex.json", "ugh.json", "viewdata.json"}},
   {"network", {"cable-diag.json", "gateway.json", "ifs.json", "ivy.json", "onedisklily.json"}},
   {"programming", {"animation.json", "animbkup.json", "basic.json", "bcpl.json", "bcplprog.json", "boggsifsscavdisk.json", "diablo44-blank.json", "jam.json", "johnsson-3kramtest.json", "josh.json", "menuedit.json", "mesa5.json", "mesa6.json", "mesaprog.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
   {"tests", {"crttest.json", "diag.json", "diags.json", "dmt.json", "keytest.json", "madtest.json", "orbittest.json", "tdisk4.json", "tdisk8.json"}},
@@ -316,6 +316,7 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"poppy.json", {"RunMesa Poppy.image"}},
   {"basic.json", {"Laurel", "Basic", "DEG", "10 FOR A=0 TO 360 STEP 30", "20 PRINT TAB(30+25*SIN(A));\"*\"", "30 NEXT A", "RUN", "PRINT SQR(2)", "HELP", "QUIT"}},
   {"kal.json", {"Laurel", "Kal", "1 5 1 100 12000 1 3 7", "1 7 3 10000 5000 1 9 5", "q"}},
+  {"mockingbird.json", {"Mesa.image music.bcd ballgame", "demo"}},
   {"tex.json", {"Mesa.image Tex", "\\input demo", "\\input math", "I wrote this on an Alto, and $a^2+b^2=c^2$.\\par\\vfill\\eject", "\\end"}},
   {"josh.json", {"Calculator", "hello"}},
   {"viewdata.json", {"ViewData"}},

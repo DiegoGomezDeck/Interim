@@ -3,11 +3,13 @@
 #include "SharedConversions.hpp"
 
 
-const std::string RunText::IVY_PACK        = "ivy.dsk300";
-const std::string RunText::TEX_PACK        = "tex.dsk44";
-const std::string RunText::FETCH_RESOURCES = "./fetch-resources.sh";
-const std::string RunText::BUILD_IVY_PACK  = "./build-ivy-pack.sh";
-const std::string RunText::BUILD_TEX_PACK  = "./build-tex-pack.sh";
+const std::string RunText::IVY_PACK               = "ivy.dsk300";
+const std::string RunText::TEX_PACK               = "tex.dsk44";
+const std::string RunText::MOCKINGBIRD_PACK       = "mockingbird.dsk44";
+const std::string RunText::FETCH_RESOURCES        = "./fetch-resources.sh";
+const std::string RunText::BUILD_IVY_PACK         = "./build-ivy-pack.sh";
+const std::string RunText::BUILD_TEX_PACK         = "./build-tex-pack.sh";
+const std::string RunText::BUILD_MOCKINGBIRD_PACK = "./build-mockingbird-pack.sh";
 
 std::vector<std::string> RunText::details(const Run& run) {
   std::vector<std::string> details;
@@ -33,7 +35,10 @@ std::string RunText::scriptFor(const std::string& pack) {
   if (fileOf(pack) == IVY_PACK) {
     return BUILD_IVY_PACK;
   }
-  return fileOf(pack) == TEX_PACK ? BUILD_TEX_PACK : FETCH_RESOURCES;
+  if (fileOf(pack) == TEX_PACK) {
+    return BUILD_TEX_PACK;
+  }
+  return fileOf(pack) == MOCKINGBIRD_PACK ? BUILD_MOCKINGBIRD_PACK : FETCH_RESOURCES;
 }
 
 bool RunText::makesOneOf(const std::string& script, const std::vector<std::string>& packs) {
@@ -55,7 +60,8 @@ std::string RunText::withScript(const std::string& scripts, const std::string& s
 std::string RunText::scriptsFor(const std::vector<std::string>& packs) {
   const std::string fetch = withScript("", FETCH_RESOURCES, packs);
   const std::string ivy   = withScript(fetch, BUILD_IVY_PACK, packs);
-  return withScript(ivy, BUILD_TEX_PACK, packs);
+  const std::string tex   = withScript(ivy, BUILD_TEX_PACK, packs);
+  return withScript(tex, BUILD_MOCKINGBIRD_PACK, packs);
 }
 
 std::string RunText::missingPacks(const std::vector<std::string>& packs) {

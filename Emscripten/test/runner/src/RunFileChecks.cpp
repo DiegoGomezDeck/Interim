@@ -108,6 +108,7 @@ const std::map<std::string, std::vector<std::string>>         RunFileChecks::TYP
   { "poppy.json", { "RunMesa Poppy.image" } },
   { "basic.json", { "Laurel", "Basic", "DEG", "10 FOR A=0 TO 360 STEP 30", "20 PRINT TAB(30+25*SIN(A));\"*\"", "30 NEXT A", "RUN", "PRINT SQR(2)", "HELP", "QUIT" } },
   { "kal.json", { "Laurel", "Kal", "1 5 1 100 12000 1 3 7", "1 7 3 10000 5000 1 9 5", "q" } },
+  { "mockingbird.json", { "Mesa.image music.bcd ballgame", "demo" } },
   { "tex.json", { "Mesa.image Tex", "\\input demo", "\\input math", "I wrote this on an Alto, and $a^2+b^2=c^2$.\\par\\vfill\\eject", "\\end" } },
   { "josh.json", { "Calculator", "hello" } },
   { "viewdata.json", { "ViewData" } },
@@ -221,9 +222,9 @@ void RunFileChecks::testCommittedFilesSayWhatTheyAreAndWhatToDo(Report& report) 
   }
   std::sort(threeK.begin(), threeK.end());
   std::vector<std::string> wanted = commanded;
-  wanted.insert(wanted.end(), { "basic.json", "cholla.json", "gateway.json", "griffin.json", "jam.json", "kal.json", "kids.json", "tex.json" });
+  wanted.insert(wanted.end(), { "basic.json", "cholla.json", "gateway.json", "griffin.json", "jam.json", "kal.json", "kids.json", "mockingbird.json", "tex.json" });
   std::sort(wanted.begin(), wanted.end());
-  report.check("runs: the 3K control RAM is for the Smalltalk-80 runs, the Mesa Alto Gateway, whose GateParameterAlto stops on the 1K RAM, Griffin, JaM, TeX and the programs for children, written in Mesa 6, whose screen stays blank on it, BASIC and Kal, which refuse to run without it, and Cholla, which misses clicks on it", threeK == wanted, strings(threeK).stringify());
+  report.check("runs: the 3K control RAM is for the Smalltalk-80 runs, the Mesa Alto Gateway, whose GateParameterAlto stops on the 1K RAM, Griffin, JaM, Mockingbird, TeX and the programs for children, written in Mesa 6, whose screen stays blank on it, BASIC and Kal, which refuse to run without it, and Cholla, which misses clicks on it", threeK == wanted, strings(threeK).stringify());
   const auto helpOf = [&runs](const std::string& file) {
     for (const CommittedFiles::File& run : runs) {
       if (run.file == file) {
