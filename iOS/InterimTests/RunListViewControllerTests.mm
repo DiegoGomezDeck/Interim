@@ -288,7 +288,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 
 - (void)testLetsTheScreenshotShowThroughThePanelOfACardOnAnIPad {
   const CGFloat alpha = CGColorGetAlpha([self cardAt:0].panelView.backgroundColor.CGColor);
-  XCTAssertEqualWithAccuracy(alpha, 0.85, 0.01);
+  XCTAssertEqualWithAccuracy(alpha, 0.70, 0.01);
 }
 
 - (void)testKeepsEveryPartOfACardInsideIt {
@@ -568,13 +568,16 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 }
 
 - (void)saveScreenshot:(NSString*)name white:(CGFloat)white size:(CGSize)size {
+  [self saveScreenshot:name size:size drawnBy:^(UIGraphicsImageRendererContext* context) {
+    [[UIColor colorWithWhite:white alpha:1] setFill];
+    [context fillRect:CGRectMake(0, 0, size.width, size.height)];
+  }];
+}
+
+- (void)saveScreenshot:(NSString*)name size:(CGSize)size drawnBy:(UIGraphicsImageDrawingActions)actions {
   NSString* folder = [NSString stringWithUTF8String:(_root + "/screenshots").c_str()];
   [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
-  const CGRect page       = CGRectMake(0, 0, size.width, size.height);
-  UIImage*     screenshot = [[[UIGraphicsImageRenderer alloc] initWithSize:page.size] imageWithActions:^(UIGraphicsImageRendererContext* context) {
-    [[UIColor colorWithWhite:white alpha:1] setFill];
-    [context fillRect:page];
-  }];
+  UIImage* screenshot = [[[UIGraphicsImageRenderer alloc] initWithSize:size] imageWithActions:actions];
   [UIImagePNGRepresentation(screenshot) writeToFile:[folder stringByAppendingPathComponent:name] atomically:YES];
   _files.add(_root + "/screenshots/" + name.UTF8String);
 }
@@ -603,6 +606,35 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   XCTAssertEqualWithAccuracy(games.thumbnailView.image.size.height, games.thumbnailView.frame.size.height, 1);
   XCTAssertEqualWithAccuracy([self whiteOf:games.thumbnailView.image], SCREENSHOT_WHITE, 0.05);
   XCTAssertTrue(games.noScreenshotLabel.hidden);
+}
+
+- (void)saveScreenshotHalfBlackHalfWhite:(NSString*)name {
+  [self saveScreenshot:name size:CGSizeMake(606, 808) drawnBy:^(UIGraphicsImageRendererContext* context) {
+    [UIColor.whiteColor setFill];
+    [context fillRect:CGRectMake(0, 0, 606, 808)];
+    [UIColor.blackColor setFill];
+    [context fillRect:CGRectMake(0, 0, 303, 808)];
+  }];
+}
+
+- (CGFloat)whiteOf:(UIImage*)image at:(CGPoint)point {
+  const CGRect  pixel = CGRectMake(floor(point.x * image.scale), floor(point.y * image.scale), 1, 1);
+  CGImageRef    piece = CGImageCreateWithImageInRect(image.CGImage, pixel);
+  const CGFloat white = [self whiteOf:[UIImage imageWithCGImage:piece]];
+  CGImageRelease(piece);
+  return white;
+}
+
+- (void)testBlursTheScreenshotSoftlyUnderThePanelOnlyOnAnIPad {
+  [self saveScreenshotHalfBlackHalfWhite:@"games.png"];
+  [self listTheFolder];
+  UIImage* upright = [self cardAt:0].thumbnailView.image;
+  XCTAssertGreaterThan([self whiteOf:upright at:CGPointMake(193, 100)], 0.95);
+  XCTAssertLessThan([self whiteOf:upright at:CGPointMake(193, 505)], 0.9);
+  XCTAssertGreaterThan([self whiteOf:upright at:CGPointMake(205, 505)], 0.95);
+  XCTAssertLessThan([self whiteOf:upright at:CGPointMake(178, 505)], 0.05);
+  [self showAPageOf:IPHONE];
+  XCTAssertGreaterThan([self whiteOf:[self cardAt:0].thumbnailView.image at:CGPointMake(39, 90)], 0.95);
 }
 
 - (void)testShowsTheWholeWidthOfAWideScreenshotOnTheCardOfAnIPad {

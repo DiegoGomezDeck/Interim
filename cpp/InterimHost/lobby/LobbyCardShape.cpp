@@ -61,6 +61,10 @@ PageRect LobbyCardShape::panelFrame() const {
   return _panel;
 }
 
+double LobbyCardShape::panelBlur() const {
+  return _panel.width() * PANEL_BLUR;
+}
+
 PagePoint LobbyCardShape::textCorner() const {
   return PagePoint(_bodyCorner.x() + _sidePadding, _bodyCorner.y() + _topPadding);
 }

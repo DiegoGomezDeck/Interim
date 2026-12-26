@@ -1,7 +1,7 @@
 #import "LobbyPalette.h"
 
 static const CGFloat FULL_COMPONENT = 255;
-static const CGFloat PANEL_ALPHA    = 0.85;
+static const CGFloat PANEL_ALPHA    = 0.70;
 
 @implementation LobbyPalette
 

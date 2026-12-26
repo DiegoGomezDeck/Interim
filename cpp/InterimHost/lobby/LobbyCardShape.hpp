@@ -9,6 +9,7 @@
 class LobbyCardShape {
 private:
   static constexpr double LOWEST_UNCOVERED       = 1.0 / 3.0;
+  static constexpr double PANEL_BLUR             = 0.005;
   static constexpr double LYING_THUMBNAIL_WIDTH  = 72;
   static constexpr double LYING_THUMBNAIL_HEIGHT = 96;
   static constexpr double SIDE_PADDING           = 16;
@@ -47,6 +48,8 @@ public:
   PageSize thumbnailOf(const PageSize& screenshot) const;
 
   PageRect panelFrame() const;
+
+  double panelBlur() const;
 
   PagePoint textCorner() const;
 

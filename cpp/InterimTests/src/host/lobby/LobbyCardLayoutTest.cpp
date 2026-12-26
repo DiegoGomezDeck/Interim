@@ -38,6 +38,11 @@ TEST_CASE("LobbyCardShape shows the whole width of a screenshot on an upright ca
   CHECK(LYING.thumbnailOf(PageSize(1212, 808)).height() == 96);
 }
 
+TEST_CASE("LobbyCardShape blurs what is under the panel by 0.5 % of the width of the card, so that small screens are still seen behind its texts") {
+  CHECK(LobbyCardShape::upright(400, 160).panelBlur() == doctest::Approx(2));
+  CHECK(LYING.panelBlur() == 0);
+}
+
 TEST_CASE("LobbyCardShape puts no panel on a lying card, whose body is beside its screenshot") {
   CHECK(LYING.panelFrame() == PageRect(0, 0, 0, 0));
   CHECK(LYING.uncoveredThumbnailFrame() == LYING.thumbnailFrame());

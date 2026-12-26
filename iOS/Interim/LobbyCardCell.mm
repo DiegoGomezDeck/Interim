@@ -67,8 +67,8 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (void)showCard:(const LobbyCard&)card command:(const std::string&)command shape:(const LobbyCardShape&)shape {
-  UIColor* textColor   = shape.isUpright() ? LobbyPalette.text : [RunBackground cardTextColorOf:card.background()];
-  UIColor* accentColor = shape.isUpright() ? LobbyPalette.accent : [RunBackground cardAccentColorOf:card.background()];
+  UIColor* textColor    = shape.isUpright() ? LobbyPalette.text : [RunBackground cardTextColorOf:card.background()];
+  UIColor* commandColor = shape.isUpright() ? LobbyPalette.text : [RunBackground cardAccentColorOf:card.background()];
   _shape                           = shape;
   _nameLabel.text                  = textOf(card.name());
   _descriptionLabel.text           = textOf(card.description());
@@ -76,7 +76,7 @@ static NSString* textOf(const std::string& text) {
   _noteLabel.text                  = textOf(card.note());
   _nameLabel.textColor             = textColor;
   _descriptionLabel.textColor      = textColor;
-  _commandLabel.textColor          = accentColor;
+  _commandLabel.textColor          = commandColor;
   _noteLabel.textColor             = textColor;
   _nameLabel.alpha                 = card.isAvailable() ? 1 : UNAVAILABLE_ALPHA;
   _thumbnailView.alpha             = card.isAvailable() ? 1 : UNAVAILABLE_ALPHA;
