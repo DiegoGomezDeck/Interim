@@ -152,10 +152,11 @@ static const CGSize ALTO_SCREEN = { 606, 808 };
   XCTAssertLessThan(CGRectGetMaxY(_card.screenshotButton.frame), CGRectGetMinY(_card.typeButton.frame));
 }
 
-- (void)testPutsThePowerButtonBesideTheName {
+- (void)testPutsTheNameBetweenTheButtonThatClosesTheCardAtTheLeftAndThePowerButton {
   XCTAssertFalse(_card.powerButton.hidden);
+  XCTAssertEqual(CGRectGetMinX(_card.closeButton.frame), 0);
+  XCTAssertGreaterThanOrEqual(CGRectGetMinX(_card.nameLabel.frame), CGRectGetMaxX(_card.closeButton.frame));
   XCTAssertGreaterThanOrEqual(CGRectGetMinX(_card.powerButton.frame), CGRectGetMaxX(_card.nameLabel.frame));
-  XCTAssertLessThanOrEqual(CGRectGetMaxX(_card.powerButton.frame), CGRectGetMinX(_card.closeButton.frame));
 }
 
 - (void)testAsksToPowerItsAltoOffAndOnceItIsOffOnAgain {

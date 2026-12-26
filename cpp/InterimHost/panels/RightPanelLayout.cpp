@@ -21,6 +21,12 @@ PageRect RightPanelLayout::buttonFrame(int button) const {
   return PageRect(_area.minX() + SPACING, _area.minY() + SPACING + button * (BUTTON_HEIGHT + SPACING), _area.width() - 2 * SPACING, BUTTON_HEIGHT);
 }
 
+PageRect RightPanelLayout::besideTheCloseButton() const {
+  const PageRect strip = buttonFrame(0);
+  const double   taken = CLOSE_WIDTH + SPACING;
+  return PageRect(strip.minX() + taken, strip.minY(), strip.width() - taken, strip.height());
+}
+
 PageRect RightPanelLayout::leftHalfOf(const PageRect& strip) const {
   return PageRect(strip.minX(), strip.minY(), (strip.width() - SPACING) / 2, strip.height());
 }
@@ -30,12 +36,16 @@ PageRect RightPanelLayout::rightHalfOf(const PageRect& strip) const {
   return PageRect(left.minX() + left.width() + SPACING, left.minY(), left.width(), left.height());
 }
 
+PageRect RightPanelLayout::closeButtonFrame() const {
+  return PageRect(buttonFrame(0).minX(), buttonFrame(0).minY(), CLOSE_WIDTH, BUTTON_HEIGHT);
+}
+
 PageRect RightPanelLayout::lobbyButtonFrame() const {
-  return leftHalfOf(buttonFrame(0));
+  return leftHalfOf(besideTheCloseButton());
 }
 
 PageRect RightPanelLayout::saveButtonFrame() const {
-  return rightHalfOf(buttonFrame(0));
+  return rightHalfOf(besideTheCloseButton());
 }
 
 PageRect RightPanelLayout::overviewButtonFrame() const {

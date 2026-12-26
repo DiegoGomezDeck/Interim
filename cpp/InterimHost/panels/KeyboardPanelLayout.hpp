@@ -8,9 +8,11 @@ class KeyboardPanelLayout {
 private:
   static constexpr double SPACING        = 4;
   static constexpr double ROW_SHARE      = 52.0 / 256;
+  static constexpr double CLOSE_COLUMNS  = 2;
   static constexpr double BUTTON_COLUMNS = 2.5;
-  static constexpr double COMMAND_COLUMN = 3;
-  static constexpr double MOUSE_COLUMN   = 6;
+  static constexpr double PASTE_COLUMN   = 2;
+  static constexpr double COMMAND_COLUMN = 5;
+  static constexpr double MOUSE_COLUMN   = 8;
 
   const PageRect _area;
 
@@ -18,12 +20,14 @@ private:
 
   double keyWidth() const;
 
-  PageRect buttonFrame(double column) const;
+  PageRect buttonFrame(double column, double columns) const;
 
 public:
   explicit KeyboardPanelLayout(const PageRect& area);
 
   PageRect keysArea() const;
+
+  PageRect closeFrame() const;
 
   PageRect pasteFrame() const;
 

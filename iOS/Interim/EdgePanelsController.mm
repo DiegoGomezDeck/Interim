@@ -126,6 +126,18 @@ static const Edge           EDGES[]       = { Edge::BOTTOM, Edge::LEFT, Edge::RI
   [self slide];
 }
 
+- (void)closeAtEdge:(Edge)edge onTapOf:(UIButton*)button {
+  __weak EdgePanelsController* weakSelf = self;
+  [button addAction:[UIAction actionWithHandler:^(UIAction* action) {
+    [weakSelf closeAtEdge:edge];
+  }] forControlEvents:UIControlEventPrimaryActionTriggered];
+}
+
+- (void)closeAtEdge:(Edge)edge {
+  _panels.close(edge);
+  [self slide];
+}
+
 - (void)slide {
   [UIView animateWithDuration:SLIDE_SECONDS animations:^{
     [self layOutPanels];

@@ -183,11 +183,18 @@ const std::string LauncherChecks::CREDITS_AND_HEADER_LINKS = R"js(() => ({
 }))js";
 const std::string LauncherChecks::HELP_IS_SHOWN = "() => document.querySelector('#lobbyUsingInterim svg') !== null";
 const std::string LauncherChecks::HELP_PANEL = R"js(() => {
+  const clickedAtTheTopLeftOf = (panelId, buttonId) => {
+    const panel  = document.getElementById(panelId).getBoundingClientRect();
+    const button = document.getElementById(buttonId).getBoundingClientRect();
+    const hit    = document.elementFromPoint(button.x + button.width / 2, button.y + button.height / 2);
+    return hit !== null && hit.id === buttonId && button.left - panel.left <= 8;
+  };
   const demo = document.querySelector('#lobbyUsingInterim a.demo');
   return {
     shown:    document.getElementById('lobbyHelp').checkVisibility(),
     expanded: document.getElementById('openHelp').getAttribute('aria-expanded'),
     drawing:  document.querySelector('#lobbyUsingInterim svg').checkVisibility(),
+    close:    clickedAtTheTopLeftOf('lobbyHelp', 'closeLobbyHelp'),
     demo:     { href: demo.getAttribute('href'), target: demo.target }
   };
 })js";
@@ -195,6 +202,8 @@ const std::string LauncherChecks::ABOUT_INTERIM_IS_READY = "() => document.query
 const std::string LauncherChecks::ABOUT_INTERIM          = R"js(() => {
   const icon   = document.querySelector('#openInterim img');
   const dialog = document.getElementById('aboutInterim');
+  const button = document.getElementById('closeInterim');
+  const place  = dialog.getBoundingClientRect();
   const title  = document.querySelector('.brand').getBoundingClientRect();
   return {
     drawn:       icon.complete && icon.naturalWidth > 0,
@@ -202,6 +211,7 @@ const std::string LauncherChecks::ABOUT_INTERIM          = R"js(() => {
     beforeTitle: icon.getBoundingClientRect().right <= title.left,
     titleHeight: title.height,
     open:        dialog.open,
+    close:       { name: button.getAttribute('aria-label'), atTheTopLeft: button.getBoundingClientRect().left - place.left <= 8 && button.getBoundingClientRect().top - place.top <= 8 },
     focused:     document.activeElement.id,
     picture:     dialog.querySelector('img').naturalWidth > 0,
     version:     dialog.querySelector('.version').textContent.trim(),
@@ -1054,7 +1064,14 @@ void LauncherChecks::testLauncherShowsTheGeneralHelp(Report& report) const {
   const JSON opened = page->evaluate(HELP_PANEL);
   page->click("#openHelp");
   const JSON closed = page->evaluate(HELP_PANEL);
-  const JSON shown  = JSON::object({ { "before", before }, { "opened", opened }, { "closed", closed } });
+  page->click("#openHelp");
+  page->evaluate("() => { document.querySelector('#lobbyUsingInterim').lastElementChild.scrollIntoView({ block: 'end' }); }");
+  const JSON scrolled = page->evaluate(HELP_PANEL);
+  page->click("#closeLobbyHelp");
+  const JSON closedByItsButton = page->evaluate(HELP_PANEL);
+  const JSON shown             = JSON::object({ { "before", before }, { "opened", opened }, { "closed", closed }, { "scrolled", scrolled }, { "closedByItsButton", closedByItsButton } });
+  report.check("app: the × at the top left of the general help, always in sight, closes it",
+               opened["close"] == JSON(true) && scrolled["close"] == JSON(true) && closedByItsButton["shown"] == JSON(false) && closedByItsButton["expanded"] == JSON("false"), shown.stringify());
   report.check("app: Help, in the header of the launcher, shows the general help with the drawing of the Alto's keyboard, and hides it again",
                before["shown"] == JSON(false) && before["expanded"] == JSON("false") && opened["shown"] == JSON(true) && opened["expanded"] == JSON("true") && opened["drawing"] == JSON(true) && closed["shown"] == JSON(false), shown.stringify());
   report.check("app: the general help opens the keyboard demo in a tab of its own, so a room keeps running",
@@ -1074,8 +1091,8 @@ void LauncherChecks::testLauncherTellsWhatInterimIsFromItsIcon(Report& report) c
     const JSON shown  = JSON::object({ { "before", before }, { "opened", opened }, { "closed", closed } });
     report.check("app: the launcher shows the icon of Interim before its title, a button called About Interim, with no sideways scrolling and the title no taller than a button for a finger",
                  before["drawn"] == JSON(true) && before["name"] == JSON("About Interim") && before["beforeTitle"] == JSON(true) && before["overflows"] == JSON(false) && before["titleHeight"].asNumber() <= Device::TAP_TARGET_PIXELS, shown.stringify());
-    report.check("app: the icon opens the text about Interim, with its picture and its version, and Close, ready for the keyboard, closes it",
-                 before["open"] == JSON(false) && opened["open"] == JSON(true) && opened["picture"] == JSON(true) && opened["focused"] == JSON("closeInterim") && opened["version"].asString().rfind("Version ", 0) == 0 && closed["open"] == JSON(false), shown.stringify());
+    report.check("app: the icon opens the text about Interim, with its picture and its version, and the × at its top left, ready for the keyboard, closes it",
+                 before["open"] == JSON(false) && opened["open"] == JSON(true) && opened["picture"] == JSON(true) && opened["focused"] == JSON("closeInterim") && opened["close"] == JSON::object({ { "name", "Close" }, { "atTheTopLeft", true } }) && opened["version"].asString().rfind("Version ", 0) == 0 && closed["open"] == JSON(false), shown.stringify());
     checkNoPageErrors(report, page->errors());
   }
 }

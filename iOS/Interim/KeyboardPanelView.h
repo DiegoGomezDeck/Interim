@@ -7,6 +7,7 @@ class MouseButtonListener;
 
 @interface KeyboardPanelView : UIView
 
+@property(nonatomic, readonly) UIButton* closeButton;
 @property(nonatomic, readonly) UIButton* pasteButton;
 @property(nonatomic, readonly) UIButton* typeButton;
 

@@ -9,7 +9,8 @@ one to the other (Rooms).
 
 Panels slide in from the edges of the page (`EdgePanelsController`, over `EdgePanels` and `EdgeSwipe` in
 `cpp/InterimHost`): a swipe from an edge towards the middle shows its panel, a swipe on the panel's grip (the strip
-with the handle that faces the screen) back towards the edge hides it, and several may be open at once. The bottom and
+with the handle that faces the screen) back towards the edge hides it, and several may be open at once. A × at the top left
+of each panel, always in sight, closes it too, as the × of the card of an Alto (`closeAtEdge:onTapOf:`). The bottom and
 left panels are docked: the screen sits in the middle of the page they leave free, below the status bar or the Dynamic
 Island, with the black room around it as round the display of an Alto, and moves up into the middle of what the
 keyboard leaves when it opens; the antialiased screen shrinks, in its proportions, when the page left free is smaller
@@ -21,10 +22,10 @@ down, and 55 with the 280 point keyboard open. The right panel is an overlay: it
 its size and shows through the panel's dark background at 0.8 alpha, so reading the info never makes the display
 smaller. With the keyboard and the keyset open on an 11-inch iPad in portrait (834 by 1194 points) the antialiased
 screen is 534 points wide, the page the keyset leaves, with the right panel open or not; docked, the right panel left it
-174, about a fifth of the page. The right edge, 360 points wide, has the Lobby and Save buttons at its top, the Title bars box, the choices of Background and Border side by side, and the info of the room
+174, about a fifth of the page. The right edge, 360 points wide, has the × that closes it, Lobby and Save at its top, the Title bars box, the choices of Background and Border side by side, and the info of the room
 below them, down to the bottom (`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard with
-Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset. On an iPad the right panel opens by itself,
-with the help in it, each time a run, a room or a snapshot starts, and covers part of the screen until it is swiped away; on an
+the ×, Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset, under its ×. On an iPad the right panel opens by itself,
+with the help in it, each time a run, a room or a snapshot starts, and covers part of the screen until it is closed or swiped away; on an
 iPhone it waits for the swipe. When an Alto halts, its card
 opens by itself to show why.
 
@@ -46,7 +47,7 @@ fingers, a mouse and a keyboard work the Alto is in Using Interim (Help). It scr
 ## The card of an Alto
 
 A tap on the title of an Alto opens its card (`AltoCardView`, laid out by `AltoCardLayout` of `cpp/InterimHost`) over the
-room, translucent, without taking the focus; another tap, or its close button, closes it, and one is open at a time. It shows
+room, translucent, without taking the focus; another tap, or the × at its top left, closes it, and one is open at a time. It shows
 the Alto's status: running, at its speed once a second (in red below real time), or where it halted; under it the hardware
 activity of each frame, as the web shows it (`ActivityText`): the cycles each task ran, the emulator's MPC and the Nova PC, the
 read, write and seek lights of each drive and where its heads are, and the DAC's samples; then its Alto and control RAM, its
@@ -55,7 +56,7 @@ label over its text in monospace, and at its right a ▶ button that focuses the
 chosen command stays chosen. Between the info and the commands, Screenshot shares the screen of the Alto as a PNG of 606 x 808, a pixel for each of its points, named after its run
 as on the web (`ShareSheet`): Photos, Files, Copy or another app. `InterimMachine_iOS` keeps its card up to date.
 
-Beside its name the card has Power off / Power on, unless the `power` of its run or machine is `"auto"`. An Alto that is off has a black
+Right of its name, at the other end from the ×, the card has Power off / Power on, unless the `power` of its run or machine is `"auto"`. An Alto that is off has a black
 screen with Power on in its middle, whatever its `power` says. Power off asks first (`PowerOffQuestion` of `cpp/InterimHost`), Power on does not: powering it off loses its memory and keeps its packs, its host address and
 its printed pages; the other Altos go on. A room with an Alto off can be saved, one with a halted Alto cannot.
 
@@ -257,7 +258,7 @@ waits or is held, a line break as RETURN, skipping what the Alto keyboard cannot
 empty clipboard types nothing.
 
 With none, the bottom panel (280 points: its grip and 256 for `KeyboardPanelView`, laid out by `KeyboardPanelLayout`)
-has a row of 52 points with Paste at its left, as wide as two and a half keys, Type half a key right of it, as wide, and RED,
+has a row of 52 points with the × at its left, as wide as two keys, Paste right of it, as wide as two and a half, Type half a key right of it, as wide, and RED,
 YELLOW and BLUE in the rest, and under
 it the Alto's own keyboard (`AltoKeyboardView`, laid out by `AltoKeyboardLayout`): the 61 keys of the Microswitch
 keyboard in its five rows, where Xerox's KeyTest draws them for the Alto I: DEL at the right end of the digits, BS right
@@ -276,7 +277,7 @@ itself.
 ## Keyset
 
 The left panel (300 points: its grip and 276 for the keys) draws the Alto's five-key keyset (`KeysetView`, laid out by
-`KeysetLayout`): five tall keys side by side, numbered 0 to 4 from left to right, as UTILIN's bits 8 to 12 number them.
+`KeysetLayout`): five tall keys side by side under the × that closes the panel, numbered 0 to 4 from left to right, as UTILIN's bits 8 to 12 number them.
 A key is held while a finger touches it, several at once for a chord (`KeysetTouches`), and is released when the last
 finger on it lifts. Its keys go through the same `InputPacer` as F5 to F9 of a hardware keyboard, which holds each
 change of a keyset key six fields, as it does a mouse button's, so a quick tap or chord reaches the Alto. They are for fingers

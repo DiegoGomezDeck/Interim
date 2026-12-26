@@ -50,22 +50,22 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   button and when the last lifts.
   `MouseButtonsLayout` puts RED, YELLOW and BLUE side by side in an area, apart by the gaps of the keyboard's keys, and
   finds the button under a point; `MouseButtonTouches` holds the button each finger touches and tells its
-  `MouseButtonListener`. `RightPanelLayout` puts the Runs and Save buttons side by side in a strip across the top of the right panel, the box of the
+  `MouseButtonListener`. `RightPanelLayout` puts the button that closes the panel at the left of a strip across its top, with the Lobby and Save buttons side by side in the rest, the box of the
   title bars under it, or under the Overview button of a room, the choices of the background and of the border side by side under that, and the info of the run under all, down to the bottom.
   `AltoKeyboardLayout` lays the 61 `AltoKeyCap`s of the Alto's Microswitch keyboard out in its five rows,
   each key where Xerox's KeyTest draws it for the Alto I (`KeyTestAlto1.asm` of `Indigo/AltoSource/KEYTEST.DM!1` in the CHM archive), the bottom blank key labelled SWAT, frames Abort right of the space bar and tells the keys a
   point holds: the key under it, or left shift and SWAT together on Abort, the chord the Alto OS reads as an abort.
   `AltoKeyTouches` holds the keys each finger touches, releases them when it lifts unless another finger holds them,
-  and tells its `AltoKeyListener`. `KeyboardPanelLayout` lays the bottom panel out as a row of Paste, Type (the run's
+  and tells its `AltoKeyListener`. `KeyboardPanelLayout` lays the bottom panel out as a row of the button that closes it, Paste, Type (the run's
   commands) and the mouse buttons above the keys, which keep their width; the row keeps the share of the panel it has on the iPad, 52 of 256
   points.
-  `KeysetLayout` puts the five keyset keys side by side, 0 at the left to 4 at the right, and finds the key under a
+  `KeysetLayout` puts the five keyset keys side by side, 0 at the left to 4 at the right, under the button that closes the panel, and finds the key under a
   point; `KeysetTouches` holds the key each finger touches, several at once for a chord, and tells its
   `KeysetListener`.
 - Info (`panels/`): `InfoText` gives the `InfoLine`s the iOS app shows: of a room (`of`), for its right panel, its name and description
   (`MarkedText` splits them into `MarkedRun`s, plain or code, the commands between backticks, which the web pages
   show through `MarkedTextElement_Emscripten`); of one Alto (`ofAlto`), for its card,
-  its kind and control RAM, its description and help, and its drives. `AltoCardLayout` places the parts of the card and `PageOverHomeIndicator` gives a room the whole height of a wide page, and `PageAboveKeyboard` is the page a room has with the
+  its kind and control RAM, its description and help, and its drives. `AltoCardLayout` places the parts of the card, the button that closes it at the left of its name and the power button at the right, and `PageOverHomeIndicator` gives a room the whole height of a wide page, and `PageAboveKeyboard` is the page a room has with the
   keyboard open. `AltoStatus` keeps the status of the
   Alto: running, at the speed its `SpeedMeter` measures, with a warning below real time, or where it halted.
   `SpeedBars` keeps the last 40 `Speed`s of an Alto, one a second, for the graph in its title: a bar each, as high as its

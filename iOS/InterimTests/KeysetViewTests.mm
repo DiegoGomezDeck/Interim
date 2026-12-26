@@ -32,15 +32,24 @@ using Events = std::vector<std::string>;
 }
 
 - (void)testShowsTheFiveKeysFromKey0AtTheLeftToKey4AtTheRight {
-  NSArray<UIView*>*          keys   = [_view.subviews sortedArrayUsingComparator:^NSComparisonResult(UIView* one, UIView* other) {
+  NSArray<UILabel*>*         keys   = [[self keys] sortedArrayUsingComparator:^NSComparisonResult(UIView* one, UIView* other) {
     return [@(one.frame.origin.x) compare:@(other.frame.origin.x)];
   }];
   NSMutableArray<NSString*>* labels = [NSMutableArray array];
-  for (UIView* key in keys) {
-    [labels addObject:((UILabel*) key).text];
+  for (UILabel* key in keys) {
+    [labels addObject:key.text];
   }
   XCTAssertEqual(keys.count, KEYSET_KEYS);
   XCTAssertEqualObjects(labels, (@[ @"0", @"1", @"2", @"3", @"4" ]));
+}
+
+- (void)testShowsTheButtonThatClosesItAtItsTopLeftOverTheKeys {
+  XCTAssertEqual(_view.closeButton.buttonType, UIButtonTypeClose);
+  XCTAssertEqual(_view.closeButton.superview, _view);
+  XCTAssertTrue(CGRectEqualToRect(_view.closeButton.frame, CGRectMake(8, 8, 44, 44)), @"%@", NSStringFromCGRect(_view.closeButton.frame));
+  for (UILabel* key in [self keys]) {
+    XCTAssertGreaterThanOrEqual(CGRectGetMinY(key.frame), CGRectGetMaxY(_view.closeButton.frame));
+  }
 }
 
 - (void)testListensToEveryFingerOnIt {
@@ -95,10 +104,20 @@ using Events = std::vector<std::string>;
   [_view touchesBegan:[NSSet setWithObject:touch] withEvent:nil];
 }
 
+- (NSArray<UILabel*>*)keys {
+  NSMutableArray<UILabel*>* keys = [NSMutableArray array];
+  for (UIView* view in _view.subviews) {
+    if ([view isKindOfClass:UILabel.class]) {
+      [keys addObject:(UILabel*) view];
+    }
+  }
+  return keys;
+}
+
 - (UILabel*)keyAt:(CGPoint)point {
-  for (UIView* key in _view.subviews) {
+  for (UILabel* key in [self keys]) {
     if (CGRectContainsPoint(key.frame, point)) {
-      return (UILabel*) key;
+      return key;
     }
   }
   return nil;

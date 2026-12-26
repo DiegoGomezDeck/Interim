@@ -23,6 +23,8 @@ enum class Edge;
 
 - (void)openAtEdge:(Edge)edge;
 
+- (void)closeAtEdge:(Edge)edge onTapOf:(UIButton*)button;
+
 - (void)makePanelsStandOut;
 
 - (void)layOutPanels;

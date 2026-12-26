@@ -43,7 +43,7 @@ function AltoCard(machine, label, run, controls) {
 
   function header() {
     var made = part("div", "header", "");
-    made.append(part("h2", "", label), power);
+    made.append(closeButton(), part("h2", "", label), power);
     return made;
   }
 
@@ -108,7 +108,7 @@ function AltoCard(machine, label, run, controls) {
   element.className = "altoCard";
   element.hidden    = true;
   element.setAttribute("aria-label", label);
-  element.append(header(), closeButton(), part("p", "machine", run.system + ", " + run.controlRAM + " control RAM"), speed, marked("description", run.description), activity.element, commands.element);
+  element.append(header(), part("p", "machine", run.system + ", " + run.controlRAM + " control RAM"), speed, marked("description", run.description), activity.element, commands.element);
   element.append(printer.element, shot, drives.element);
   if (run.help) {
     element.append(helpFold());

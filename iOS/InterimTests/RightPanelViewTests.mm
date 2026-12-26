@@ -27,14 +27,20 @@ static const CGFloat PLACE_ACCURACY = 0.01;
   [_view layoutIfNeeded];
 }
 
-- (void)testShowsTheRunsAndSaveButtonsSideBySideInAStripAcrossTheTop {
+- (void)testShowsTheButtonThatClosesThePanelAtItsTopLeft {
+  XCTAssertEqual(_view.closeButton.buttonType, UIButtonTypeClose);
+  XCTAssertEqual(_view.closeButton.superview, _view);
+  XCTAssertTrue(CGRectEqualToRect(_view.closeButton.frame, CGRectMake(8, 8, 44, 44)), @"%@", NSStringFromCGRect(_view.closeButton.frame));
+}
+
+- (void)testShowsTheLobbyAndSaveButtonsSideBySideInTheRestOfItsStrip {
   XCTAssertEqualObjects([_view.lobbyButton titleForState:UIControlStateNormal], @"Lobby");
   XCTAssertTrue([_view.subviews containsObject:_view.lobbyButton]);
-  XCTAssertTrue(CGRectEqualToRect(_view.lobbyButton.frame, CGRectMake(8, 8, 76, 44)), @"%@", NSStringFromCGRect(_view.lobbyButton.frame));
+  XCTAssertTrue(CGRectEqualToRect(_view.lobbyButton.frame, CGRectMake(60, 8, 50, 44)), @"%@", NSStringFromCGRect(_view.lobbyButton.frame));
   XCTAssertEqualObjects([_view.saveButton titleForState:UIControlStateNormal], @"Save");
   XCTAssertEqualObjects(_view.saveButton.accessibilityLabel, @"Save a snapshot");
   XCTAssertTrue([_view.subviews containsObject:_view.saveButton]);
-  XCTAssertTrue(CGRectEqualToRect(_view.saveButton.frame, CGRectMake(92, 8, 76, 44)), @"%@", NSStringFromCGRect(_view.saveButton.frame));
+  XCTAssertTrue(CGRectEqualToRect(_view.saveButton.frame, CGRectMake(118, 8, 50, 44)), @"%@", NSStringFromCGRect(_view.saveButton.frame));
 }
 
 - (void)testLeavesTheMouseButtonsToTheKeyboardPanel {

@@ -36,7 +36,7 @@ of what it shows, folded, with links to its sources: Wikipedia, those who made i
   in a list with a ▶ button that types the chosen one on that Alto, the sheets it prints, its drives, to download a pack
   with what the Alto wrote or to start it with a `.dsk` of your computer, Screenshot, and Power off, which leaves it black with a Power on
   button in its middle, to start again one that hangs.
-- **The panel at the right:** its Info opens a room or run JSON of your computer. On the web and on the iPad and iPhone it has a box
+- **The panel at the right**, which the × at its top left closes, as in every panel and card: its Info opens a room or run JSON of your computer. On the web and on the iPad and iPhone it has a box
   that hides the title bars of all the Altos, for a clean screenshot, and shows them again.
 - **Using Interim** is the help of the page and the app themselves: which key of today is each key of the Alto, in a drawing, and how the mouse,
   the fingers and the keyset work. Help in the Lobby shows it, and so does the last part of the panel of a room, folded, on the web and on the

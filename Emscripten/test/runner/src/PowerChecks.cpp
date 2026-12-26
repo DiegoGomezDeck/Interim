@@ -163,8 +163,8 @@ void PowerChecks::testCardHasThePowerButtonOnlyWhereTheRunHasOne(Report& report)
   const JSON& box   = alan["card"]["box"];
   report.check("room: the card of an Alto that starts by itself has Power off, that of one that waits for its button Power on, and that of one with power \"auto\" neither",
                alan["card"]["text"] == JSON("Power off") && adele["card"]["text"] == JSON("Power on") && alone["card"].isNull(), JSON::array({ alan, adele, alone }).stringify());
-  report.check("room: the power button of a card is beside its name, before Close",
-               box["x"].asNumber() >= alan["name"]["x"].asNumber() + alan["name"]["width"].asNumber() && box["x"].asNumber() + box["width"].asNumber() <= alan["close"]["x"].asNumber() &&
+  report.check("room: the power button of a card is at the right of its name, and Close at the left, away from it",
+               box["x"].asNumber() >= alan["name"]["x"].asNumber() + alan["name"]["width"].asNumber() && alan["close"]["x"].asNumber() + alan["close"]["width"].asNumber() <= alan["name"]["x"].asNumber() &&
                  box["y"].asNumber() < alan["name"]["y"].asNumber() + alan["name"]["height"].asNumber(), alan.stringify());
   report.check("room: no power button works while its Alto has not started", alan["card"]["enabled"] == JSON(false) && adele["card"]["enabled"] == JSON(false) && adele["onScreen"]["enabled"] == JSON(false), JSON::array({ alan, adele }).stringify());
   room->checkNoPageErrors(report);

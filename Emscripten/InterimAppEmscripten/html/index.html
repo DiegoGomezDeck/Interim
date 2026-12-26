@@ -78,13 +78,17 @@
       .masthead .button { white-space: nowrap; }
       #openInterim { flex: none; padding: 0; border: 0; border-radius: 8px; background: none; }
       #openInterim img { display: block; }
-      #aboutInterim form { display: flex; justify-content: center; }
+      #aboutInterim { padding: 0; }
+      #aboutInterim[open] { display: flex; flex-direction: column; }
+      #aboutInterim .close { margin: 4px; }
+      #interimText { overflow-y: auto; padding: 0 20px 20px; }
       @media (max-width: 700px) {
         .brand { flex: 1; font-size: 14px; line-height: 20px; }
         .masthead .spacer { display: none; }
         .masthead .button { padding: 0 8px; }
       }
-      #lobbyHelp { position: fixed; z-index: 1; top: 0; right: 0; bottom: 0; overflow-y: auto; padding-top: 64px; background: var(--surface); }
+      #lobbyHelp { position: fixed; z-index: 1; top: 0; right: 0; bottom: 0; padding-top: 64px; background: var(--surface); }
+      #lobbyUsingInterim { overflow-y: auto; }
       #lobbyHelp[hidden] { display: none; }
       .fold { margin-top: 12px; padding: 0 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); scroll-margin-top: 72px; }
       .fold[open] { padding-bottom: 16px; }
@@ -152,12 +156,13 @@
       </details>
     </main>
     <aside id="lobbyHelp" class="helpPanel" aria-label="Using Interim" hidden>
+      <button type="button" id="closeLobbyHelp" class="close" aria-label="Close">×</button>
       <div id="lobbyUsingInterim" class="helpPanelPart helpText"></div>
     </aside>
 
     <dialog id="aboutInterim" aria-label="About Interim">
+      <form method="dialog"><button id="closeInterim" class="close" aria-label="Close" autofocus>×</button></form>
       <div id="interimText" class="helpText"></div>
-      <form method="dialog"><button id="closeInterim" autofocus>Close</button></form>
     </dialog>
 
     <script src="help-panel.js"></script>
@@ -480,6 +485,7 @@
       }
 
       document.getElementById("openHelp").addEventListener("click", showOrHideTheHelp);
+      document.getElementById("closeLobbyHelp").addEventListener("click", function() { showTheHelp(false); });
       document.getElementById("openInterim").addEventListener("click", function() { document.getElementById("aboutInterim").showModal(); });
       document.getElementById("aboutInterim").addEventListener("click", enterTheDoor);
       OpenedFiles().openWith(document.getElementById("openRun"), document.getElementById("openedFile"), showThatItIsNotOpened);

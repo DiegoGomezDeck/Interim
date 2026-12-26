@@ -280,6 +280,20 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(0, 0, 834, 914)), @"%@", NSStringFromCGRect(_screenView.frame));
 }
 
+- (void)testClosesEachPanelWithItsOwnButton {
+  [self layOutThePage];
+  [self check:[self rightPanelOf:_controller].closeButton closesThePanelAtEdge:Edge::RIGHT];
+  [self check:[self keyboardPanel].closeButton closesThePanelAtEdge:Edge::BOTTOM];
+  [self check:[self keyset].closeButton closesThePanelAtEdge:Edge::LEFT];
+}
+
+- (void)check:(UIButton*)closeButton closesThePanelAtEdge:(Edge)edge {
+  [_controller.panels openAtEdge:edge];
+  XCTAssertTrue([_controller.panels isOpenAtEdge:edge]);
+  [closeButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertFalse([_controller.panels isOpenAtEdge:edge]);
+}
+
 - (void)testKeepsTheScreenOnTheWholePageUnderTheRightPanel {
   [self layOutThePage];
   [_controller.panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];

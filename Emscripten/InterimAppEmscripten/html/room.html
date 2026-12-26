@@ -69,9 +69,9 @@
         #roomScreens.withoutTitles .altoTitle { pointer-events: none; }
       }
       .altoTitle svg { width: 12px; height: 12px; fill: none; stroke: currentColor; }
-      .altoCard { position: absolute; z-index: 3; width: min(290px, calc(100% - 8px)); padding: 10px 14px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius); background: rgba(27, 30, 35, 0.88); overflow-wrap: anywhere; cursor: default; }
+      .altoCard { position: absolute; z-index: 3; width: min(290px, calc(100% - 8px)); padding: 0 14px 10px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius); background: rgba(27, 30, 35, 0.88); overflow-wrap: anywhere; cursor: default; }
       .altoCard[hidden] { display: none; }
-      .altoCard .header { display: flex; align-items: center; gap: 8px; margin: 0 24px 2px 0; }
+      .altoCard .header { position: sticky; z-index: 2; top: 0; display: flex; align-items: center; gap: 8px; margin: 0 -14px 2px; padding: 4px 14px 4px 4px; background: rgb(27, 30, 35); }
       .altoCard h2 { flex: 1; min-width: 0; margin: 0; font-size: 14px; }
       .altoCard .power { flex: none; min-height: 28px; padding: 0 8px; font-size: 12px; }
       .altoCard .power[hidden] { display: none; }
@@ -91,7 +91,6 @@
       .altoCard .speed { display: block; font-size: 11px; letter-spacing: -0.2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
       .altoCard .speed::before { content: "\200b"; }
       .altoCard .speed.slow { color: var(--danger); }
-      .altoCard .close { position: absolute; top: 4px; right: 4px; justify-content: center; width: 28px; min-height: 28px; padding: 0; border: 0; background: none; }
       .altoCard .commands { display: flex; gap: 6px; margin-top: 10px; }
       .altoCard .commands[hidden] { display: none; }
       .altoCard .choice { position: relative; flex: 1; min-width: 0; padding: 4px 28px 4px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-high); }
@@ -167,8 +166,6 @@
       @media (max-width: 700px), (max-height: 500px) {
         .altoCard button, .altoCard .power, .altoCard .drive button, .altoCard .screenshot { min-height: 44px; }
         .altoCard summary { line-height: 44px; }
-        .altoCard .close { top: 0; right: 0; width: 44px; min-height: 44px; }
-        .altoCard .header { margin-right: 36px; }
         #saveQuestion label, #saveQuestion button, #roomPanel label { min-height: 44px; }
       }
       @media (max-width: 700px) {
@@ -207,6 +204,7 @@
         </div>
       </div>
       <aside id="roomPanel" class="helpPanel" aria-label="The room and its help" hidden>
+        <button type="button" id="closeRoomPanel" class="close" aria-label="Close">×</button>
         <details open>
           <summary>Info</summary>
           <div class="helpPanelPart">
@@ -1025,6 +1023,11 @@
         showThePanel(document.getElementById("roomPanel").hidden);
       }
 
+      function closeThePanel() {
+        showThePanel(false);
+        giveTheAltoTheKeyboard();
+      }
+
       function showThatItIsNotStarted(failure) {
         showStatus("Not started: " + failure.message);
       }
@@ -1263,6 +1266,7 @@
       document.getElementById("roomOverview").addEventListener("click", showTheOverview);
       openedFiles.openWith(document.getElementById("roomOpen"), document.getElementById("roomFile"), showThatItIsNotStarted);
       document.getElementById("roomPanelToggle").addEventListener("click", toggleThePanel);
+      document.getElementById("closeRoomPanel").addEventListener("click", closeThePanel);
       ROOM_BESIDE_THE_PANEL.addEventListener("change", function(event) { showThePanel(event.matches); });
 
       var Module = {

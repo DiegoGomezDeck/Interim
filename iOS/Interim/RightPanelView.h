@@ -6,6 +6,7 @@
 
 @interface RightPanelView : UIView
 
+@property(nonatomic, readonly) UIButton*         closeButton;
 @property(nonatomic, readonly) UIButton*         lobbyButton;
 @property(nonatomic, readonly) UIButton*         saveButton;
 @property(nonatomic, readonly) UIButton*         overviewButton;

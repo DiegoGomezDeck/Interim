@@ -36,19 +36,19 @@ double AltoCardLayout::printerTop() const {
 }
 
 double AltoCardLayout::nameRight() const {
-  return _hasPowerButton ? powerFrame().minX() - POWER_GAP : closeFrame().minX();
+  return _hasPowerButton ? powerFrame().minX() - POWER_GAP : _card.width() - PADDING;
 }
 
 PageRect AltoCardLayout::nameFrame() const {
-  return PageRect(PADDING, 0, nameRight() - PADDING, HEADER_HEIGHT);
+  return PageRect(closeFrame().width(), 0, nameRight() - closeFrame().width(), HEADER_HEIGHT);
 }
 
 PageRect AltoCardLayout::powerFrame() const {
-  return PageRect(closeFrame().minX() - POWER_WIDTH, (HEADER_HEIGHT - POWER_HEIGHT) / 2, POWER_WIDTH, POWER_HEIGHT);
+  return PageRect(_card.width() - PADDING - POWER_WIDTH, (HEADER_HEIGHT - POWER_HEIGHT) / 2, POWER_WIDTH, POWER_HEIGHT);
 }
 
 PageRect AltoCardLayout::closeFrame() const {
-  return PageRect(_card.width() - HEADER_HEIGHT, 0, HEADER_HEIGHT, HEADER_HEIGHT);
+  return PageRect(0, 0, HEADER_HEIGHT, HEADER_HEIGHT);
 }
 
 PageRect AltoCardLayout::infoFrame() const {

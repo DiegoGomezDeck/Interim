@@ -11,10 +11,10 @@ TEST_CASE("AltoCardLayout makes the card as tall as its header, its info, its Sc
   CHECK(AltoCardLayout::sizeFor(AVAILABLE, 2000, true, false).height() == AVAILABLE.height());
 }
 
-TEST_CASE("AltoCardLayout puts the name and the button that closes the card at its top, then the info and the Screenshot button, and at its bottom the list of commands with the button that types the chosen one at its right, as high as it") {
+TEST_CASE("AltoCardLayout puts the button that closes the card and the name at its top, the button at the left, then the info and the Screenshot button, and at its bottom the list of commands with the button that types the chosen one at its right, as high as it") {
   const AltoCardLayout layout(PageSize(290, 348), true, false, false);
-  CHECK(layout.nameFrame() == PageRect(14, 0, 232, 44));
-  CHECK(layout.closeFrame() == PageRect(246, 0, 44, 44));
+  CHECK(layout.nameFrame() == PageRect(44, 0, 232, 44));
+  CHECK(layout.closeFrame() == PageRect(0, 0, 44, 44));
   CHECK(layout.infoFrame() == PageRect(0, 44, 290, 200));
   CHECK(layout.screenshotFrame() == PageRect(14, 244, 262, 32));
   CHECK(layout.commandListFrame() == PageRect(14, 290, 212, 44));
@@ -27,11 +27,11 @@ TEST_CASE("AltoCardLayout of an Alto with no commands leaves the card to its inf
   CHECK(layout.screenshotFrame() == PageRect(14, 354, 262, 32));
 }
 
-TEST_CASE("AltoCardLayout puts the power button between the name, which gives it its room, and the button that closes the card") {
+TEST_CASE("AltoCardLayout puts the power button at the right, the name, which gives it its room, between it and the button that closes the card") {
   const AltoCardLayout layout(PageSize(290, 302), true, true, false);
-  CHECK(layout.nameFrame() == PageRect(14, 0, 142, 44));
-  CHECK(layout.powerFrame() == PageRect(162, 6, 84, 32));
-  CHECK(layout.closeFrame() == PageRect(246, 0, 44, 44));
+  CHECK(layout.nameFrame() == PageRect(44, 0, 142, 44));
+  CHECK(layout.powerFrame() == PageRect(192, 6, 84, 32));
+  CHECK(layout.closeFrame() == PageRect(0, 0, 44, 44));
 }
 
 TEST_CASE("AltoCardLayout gives the printed sheets of an Alto with a printer a strip of 200 points between its info and its Screenshot button") {

@@ -18,11 +18,13 @@ static const CGFloat TINT_ALPHA    = 0.18;
 - (instancetype)initWithKeyListener:(std::shared_ptr<AltoKeyListener>)keyListener mouseButtonListener:(std::shared_ptr<MouseButtonListener>)mouseButtonListener {
   self = [super initWithFrame:CGRectZero];
   if (self) {
+    _closeButton       = [UIButton buttonWithType:UIButtonTypeClose];
     _pasteButton       = [self buttonTitled:@"Paste" detail:@"text → Alto" tinted:[UIColor colorWithRed:0.54 green:0.71 blue:1 alpha:1]];
     _typeButton        = [self buttonTitled:@"" detail:@"" tinted:[self typeColor]];
     _typeButton.hidden = YES;
     _mouseButtons      = [[MouseButtonsView alloc] initWithListener:mouseButtonListener];
     _keyboard          = [[AltoKeyboardView alloc] initWithListener:keyListener];
+    [self addSubview:_closeButton];
     [self addSubview:_pasteButton];
     [self addSubview:_typeButton];
     [self addSubview:_mouseButtons];
@@ -64,6 +66,7 @@ static const CGFloat TINT_ALPHA    = 0.18;
 - (void)layoutSubviews {
   [super layoutSubviews];
   const KeyboardPanelLayout layout = KeyboardPanelLayout(PageGeometry::rectOf(self.bounds));
+  _closeButton.frame  = PageGeometry::cgRectOf(layout.closeFrame());
   _pasteButton.frame  = PageGeometry::cgRectOf(layout.pasteFrame());
   _typeButton.frame   = PageGeometry::cgRectOf(layout.commandFrame());
   _mouseButtons.frame = PageGeometry::cgRectOf(layout.mouseButtonsArea());

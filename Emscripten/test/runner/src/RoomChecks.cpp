@@ -73,12 +73,13 @@ const std::string RoomChecks::HELP_SCROLLED_TO_ITS_END           = R"js(() => {
   const panel   = document.getElementById('roomPanel').getBoundingClientRect();
   const visible = element => { const box = element.getBoundingClientRect(); return box.height > 0 && box.top >= panel.top - 1 && box.bottom <= panel.bottom + 1; };
   document.querySelector('#roomGuide > ol > li:last-child').scrollIntoView({ block: 'end' });
-  return { info: visible(document.getElementById('roomPanelName')), help: visible(document.querySelector('#roomPanel > details:nth-child(2) > summary')),
+  return { close: visible(document.getElementById('closeRoomPanel')), info: visible(document.getElementById('roomPanelName')), help: visible(document.querySelector('#roomPanel > details:nth-of-type(2) > summary')),
            lastStep: visible(document.querySelector('#roomGuide > ol > li:last-child > :last-child')), pageScroll: window.scrollY };
 })js";
 const std::string RoomChecks::PANEL_PLACE                        = R"js(() => {
   const panel  = document.getElementById('roomPanel').getBoundingClientRect();
   const desk   = document.getElementById('roomDesk').getBoundingClientRect();
+  const close  = document.getElementById('closeRoomPanel').getBoundingClientRect();
   const colour = getComputedStyle(document.getElementById('roomPanel')).backgroundColor;
   return {
     shown:       document.getElementById('roomPanel').checkVisibility(),
@@ -86,6 +87,9 @@ const std::string RoomChecks::PANEL_PLACE                        = R"js(() => {
     atTheRight:  Math.abs(panel.right - document.documentElement.clientWidth) <= 1,
     overTheRoom: panel.left < desk.right && panel.right <= desk.right + 1,
     translucent: /rgba\(.*, 0\.\d+\)/.test(colour),
+    closeAtTheTopLeft: close.width >= 28 && close.left - panel.left <= 8 && close.top - panel.top <= 8 && close.right < panel.left + panel.width / 2,
+    toggle:      document.getElementById('roomPanelToggle').getAttribute('aria-expanded'),
+    keyboard:    document.activeElement.id,
     overflows:   document.documentElement.scrollWidth > document.documentElement.clientWidth
   };
 })js";
@@ -188,7 +192,7 @@ const std::string RoomChecks::GENERAL_HELP                       = R"js(() => {
   document.getElementById('roomPanel').hidden = false;
   const folded = !part.open;
   part.open    = true;
-  return { title: part.querySelector('summary').textContent, folded, sections: read(), drawing: part.querySelector('svg').checkVisibility(), helpOpen: document.querySelector('#roomPanel > details:nth-child(2)').open, text: part.textContent };
+  return { title: part.querySelector('summary').textContent, folded, sections: read(), drawing: part.querySelector('svg').checkVisibility(), helpOpen: document.querySelector('#roomPanel > details:nth-of-type(2)').open, text: part.textContent };
 })js";
 const std::string RoomChecks::GENERAL_HELP_IS_SHOWN              = "() => document.querySelector('#roomUsingInterim svg') !== null";
 const std::string RoomChecks::BROWSER_EVENTS_ON_THE_SCREEN       = R"js(() => {
@@ -975,8 +979,8 @@ void RoomChecks::testRoomPageShowsTheHelpOfTheRoom(Report& report) const {
                shown["typed"] == JSON::array({ "Delete DIAG.CM\r", "Ftp\r", "Ftp\r", "102#\r", "Retrieve DIAG.CM\r", "Quit\r", "Type DIAG.CM\r" }) && shown["disabled"] == JSON(0), shown.stringify());
   room.saveThePage(_tests.build().output("room-panel.png"));
   const JSON scrolled = room.page().evaluate(HELP_SCROLLED_TO_ITS_END);
-  report.check("room: the help scrolls to its last step on its own: Info and the title of Help stay in the panel, and the page does not move",
-               scrolled == JSON::object({ { "info", true }, { "help", true }, { "lastStep", true }, { "pageScroll", 0 } }), scrolled.stringify());
+  report.check("room: the help scrolls to its last step on its own: its ×, Info and the title of Help stay in the panel, and the page does not move",
+               scrolled == JSON::object({ { "close", true }, { "info", true }, { "help", true }, { "lastStep", true }, { "pageScroll", 0 } }), scrolled.stringify());
   room.checkNoPageErrors(report);
 }
 
@@ -1029,6 +1033,10 @@ void RoomChecks::testRoomPanelLeavesTheRoomItsSpaceOrCoversIt(Report& report) co
   desktop.statusOnceSettled();
   const JSON beside = desktop.page().evaluate(PANEL_PLACE);
   report.check("room: in a desktop window the panel stays open at the right, beside the room", beside["shown"] == JSON(true) && beside["beside"] == JSON(true) && beside["atTheRight"] == JSON(true) && beside["overflows"] == JSON(false), beside.stringify());
+  desktop.page().click("#closeRoomPanel");
+  const JSON closedBeside = desktop.page().evaluate(PANEL_PLACE);
+  report.check("room: the × at the top left of the panel beside the room closes it, and gives the keyboard back to the Altos",
+               beside["closeAtTheTopLeft"] == JSON(true) && closedBeside["shown"] == JSON(false) && closedBeside["toggle"] == JSON("false") && closedBeside["keyboard"] == JSON("roomScreens"), closedBeside.stringify());
   desktop.checkNoPageErrors(report);
   for (const Device& phone : Device::PHONES) {
     const Room room(_tests, Room::MUSIC_XMSMALL_ROOM, {}, {}, phone);
@@ -1042,6 +1050,11 @@ void RoomChecks::testRoomPanelLeavesTheRoomItsSpaceOrCoversIt(Report& report) co
     report.check("room: on an " + phone.name() + " the button Help opens the panel over the room, translucent, at the right, and closes it",
                  closed["shown"] == JSON(false) && open["shown"] == JSON(true) && open["overTheRoom"] == JSON(true) && open["atTheRight"] == JSON(true) && open["translucent"] == JSON(true) && open["overflows"] == JSON(false) && closedAgain["shown"] == JSON(false),
                  shown.stringify());
+    room.page().click("#roomPanelToggle");
+    room.page().click("#closeRoomPanel");
+    const JSON closedByItsButton = room.page().evaluate(PANEL_PLACE);
+    report.check("room: on an " + phone.name() + " the × at the top left of the panel closes it too",
+                 open["closeAtTheTopLeft"] == JSON(true) && closedByItsButton["shown"] == JSON(false) && closedByItsButton["toggle"] == JSON("false"), closedByItsButton.stringify());
     room.checkNoPageErrors(report);
   }
 }

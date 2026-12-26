@@ -413,7 +413,7 @@ and the runs and rooms that no longer exist leave the built page.
 
 ### General help
 
-Help in the lobby's header (`#openHelp`) shows and hides a panel (`#lobbyHelp`) with `help/using-interim.html`, the general
+Help in the lobby's header (`#openHelp`) shows and hides a panel (`#lobbyHelp`), which the × at its top left closes too, with `help/using-interim.html`, the general
 help of the apps: the drawing of the Alto's keyboard with the key of today for each one, the mouse, the touch screen, the keyset, the rooms and how to keep the work.
 A room has it in its panel. Its link to the keyboard demo opens the run `keytest` in a tab of its own, so a room keeps
 running. `interim.css` hides what is only for the iOS app (`.onlyIOS`).
@@ -422,7 +422,7 @@ running. `interim.css` hides what is only for the iOS app (`.onlyIOS`).
 
 The icon before the title of the lobby (`#openInterim`) opens a dialog (`#aboutInterim`) with `help/about-interim.html`: what Interim is,
 its version with the day and the commit of the build, its licence, and doors to the museum, the general help and the credits, which
-close it. `build-wasm.sh` stamps the version (`tools/stamp-version.sh`); a bare `make` leaves it without day nor commit.
+close it, as the × at its top left does. `build-wasm.sh` stamps the version (`tools/stamp-version.sh`); a bare `make` leaves it without day nor commit.
 
 ### What the Alto was
 
@@ -619,7 +619,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   black, gray, white or with the dither of the Smalltalk desktop, also behind an Alto alone; Room's, the choice at first, is the background the room says, or gray when it says none. The Alto has no gray, so its screen always stands out on it.
   Border draws a line of 2 px, black, the choice at first, or white, outside the screen of every Alto; None leaves the thin gray one of the screens without the focus. The screens do not move, so a screen that takes the whole
   width shows no border at its sides. Neither choice is kept: a room opens on its background, with the black border and the titles, so without the titles it is ready for a picture.
-- The card of an Alto (`html/alto-card.js`), translucent, over its screen's corner, one open at a time, shows its machine, speed, red below real time, description,
+- The card of an Alto (`html/alto-card.js`), translucent, over its screen's corner, one open at a time, has at its top, always in sight, the × that closes it, its name and Power off, at the other end from the ×. It shows its machine, speed, red below real time, description,
   the activity of its hardware (`html/alto-activity.js`, see "Hardware activity"), its commands (`html/alto-commands.js`: a list that shows the chosen one, its label over its text in monospace, and a ▶ button as high as both that types it; the chosen one stays chosen), the sheets of its Dover (`html/alto-printer.js`), its drives (`html/alto-drives.js`) and its help, the last two folded. It opens for any Alto without moving the focus. A command, enabled once every Worker has
   started, closes the card, focuses its Alto, types the command on it only, through its Worker, as a paste, and gives
   `#roomScreens` the keyboard. The keys, clicks and moves on titles and cards do not reach the Alto.
@@ -646,7 +646,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   `help/runs/<file>.html` for a run. Each step names the Alto it is for, and its buttons, enabled once every Worker has
   started, focus that Alto, type the command on it and give it the keyboard. A room or run without a text there shows the
   `help` of its JSON. The last part, Using Interim, is the general help (below), folded until the user opens it, which folds Help. In a window at least 1100 pixels wide and wider than tall the panel stays open beside the room; in a
-  smaller one it is closed, but with no room to start, and the button Help opens it over the room, translucent.
+  smaller one it is closed, but with no room to start, and the button Help opens it over the room, translucent. The × at its top left (`#closeRoomPanel`), which does not scroll, closes it, and gives the keyboard back to the Altos; Help does too.
 - The focused screen has no border; every other screen has a thin gray one.
 - The page shows behind the Altos the room's `backgroundColor`, `backgroundImage` and `backgroundFit`, keys a room file
   says as a run file does (`html/background.js`), gray (`#808080`) when it says none of the first two, black around an image with no color, and its `backgroundCredit` in the bar under

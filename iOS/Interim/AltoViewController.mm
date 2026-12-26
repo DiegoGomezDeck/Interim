@@ -80,6 +80,9 @@ static NSString* stringOf(const std::string& text) {
   [_panels addOverlayPanel:_rightPanel atEdge:Edge::RIGHT thickness:thicknesses.rightPanel()];
   [_panels addPanel:_keyboard atEdge:Edge::BOTTOM thickness:thicknesses.keyboardPanel()];
   [_panels addPanel:_keyset atEdge:Edge::LEFT thickness:thicknesses.keysetPanel()];
+  [_panels closeAtEdge:Edge::RIGHT onTapOf:_rightPanel.closeButton];
+  [_panels closeAtEdge:Edge::BOTTOM onTapOf:_keyboard.closeButton];
+  [_panels closeAtEdge:Edge::LEFT onTapOf:_keyset.closeButton];
 }
 
 - (PanelThicknesses)panelThicknesses {

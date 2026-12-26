@@ -12,16 +12,20 @@ PageRect KeyboardPanelLayout::keysArea() const {
   return PageRect(_area.minX(), _area.minY() + rowHeight(), _area.width(), _area.height() - rowHeight());
 }
 
+PageRect KeyboardPanelLayout::closeFrame() const {
+  return buttonFrame(0, CLOSE_COLUMNS);
+}
+
 PageRect KeyboardPanelLayout::pasteFrame() const {
-  return buttonFrame(0);
+  return buttonFrame(PASTE_COLUMN, BUTTON_COLUMNS);
 }
 
 PageRect KeyboardPanelLayout::commandFrame() const {
-  return buttonFrame(COMMAND_COLUMN);
+  return buttonFrame(COMMAND_COLUMN, BUTTON_COLUMNS);
 }
 
-PageRect KeyboardPanelLayout::buttonFrame(double column) const {
-  return PageRect(_area.minX() + column * keyWidth() + SPACING, _area.minY() + SPACING, BUTTON_COLUMNS * keyWidth() - SPACING, rowHeight() - 2 * SPACING);
+PageRect KeyboardPanelLayout::buttonFrame(double column, double columns) const {
+  return PageRect(_area.minX() + column * keyWidth() + SPACING, _area.minY() + SPACING, columns * keyWidth() - SPACING, rowHeight() - 2 * SPACING);
 }
 
 PageRect KeyboardPanelLayout::mouseButtonsArea() const {

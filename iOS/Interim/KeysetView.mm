@@ -28,7 +28,9 @@ static const CGFloat HELD_WHITE    = 0.6;
     _keys                     = [NSMutableArray array];
     _idleColor                = [UIColor colorWithWhite:IDLE_WHITE alpha:1];
     _heldColor                = [UIColor colorWithWhite:HELD_WHITE alpha:1];
+    _closeButton              = [UIButton buttonWithType:UIButtonTypeClose];
     self.multipleTouchEnabled = YES;
+    [self addSubview:_closeButton];
     for (int key = 0; key < KeysetLayout::KEYS; key++) {
       [_keys addObject:[self addKeyLabelled:key]];
     }
@@ -52,6 +54,7 @@ static const CGFloat HELD_WHITE    = 0.6;
 - (void)layoutSubviews {
   [super layoutSubviews];
   const KeysetLayout layout = [self layout];
+  _closeButton.frame = PageGeometry::cgRectOf(layout.closeFrame());
   [self forEachKey:^(KeysetKey key, UILabel* label) {
     label.frame = PageGeometry::cgRectOf(layout.frameOf(key));
   }];

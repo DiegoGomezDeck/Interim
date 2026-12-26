@@ -10,13 +10,21 @@ static const PageRect PANEL(0, 0, 680, 256);
 static const PageRect IPAD_11_PANEL(0, 0, 834, 256);
 static const PageRect IPHONE_SE_PANEL(0, 0, 375, 201);
 
-TEST_CASE("KeyboardPanelLayout gives the keys the panel under a row for Paste, Type and the mouse buttons") {
+TEST_CASE("KeyboardPanelLayout gives the keys the panel under a row for the button that closes it, Paste, Type and the mouse buttons") {
   CHECK(KeyboardPanelLayout(PANEL).keysArea() == PageRect(0, 52, 680, 204));
 }
 
-TEST_CASE("KeyboardPanelLayout puts Paste at the left of the row, two keys and a half wide") {
+TEST_CASE("KeyboardPanelLayout puts the button that closes the panel at the left of the row, two keys wide") {
   const KeyboardPanelLayout layout(PANEL);
-  CHECK(layout.pasteFrame().minX() == 4);
+  CHECK(layout.closeFrame().minX() == 4);
+  CHECK(layout.closeFrame().minY() == 4);
+  CHECK(layout.closeFrame().width() == doctest::Approx(74));
+  CHECK(layout.closeFrame().height() == 44);
+}
+
+TEST_CASE("KeyboardPanelLayout puts Paste right of the button that closes the panel, two keys and a half wide") {
+  const KeyboardPanelLayout layout(PANEL);
+  CHECK(layout.pasteFrame().minX() == doctest::Approx(82));
   CHECK(layout.pasteFrame().minY() == 4);
   CHECK(layout.pasteFrame().width() == doctest::Approx(93.5));
   CHECK(layout.pasteFrame().height() == 44);
@@ -24,23 +32,23 @@ TEST_CASE("KeyboardPanelLayout puts Paste at the left of the row, two keys and a
 
 TEST_CASE("KeyboardPanelLayout puts Type half a key right of Paste, as wide as Paste") {
   const KeyboardPanelLayout layout(PANEL);
-  CHECK(layout.commandFrame().minX() == doctest::Approx(121));
+  CHECK(layout.commandFrame().minX() == doctest::Approx(199));
   CHECK(layout.commandFrame().width() == doctest::Approx(layout.pasteFrame().width()));
 }
 
 TEST_CASE("KeyboardPanelLayout gives RED, YELLOW and BLUE the rest of the row, half a key away from Type, up to the right edge of the keys") {
   const KeyboardPanelLayout layout(PANEL);
-  CHECK(layout.mouseButtonsArea().minX() == doctest::Approx(234));
+  CHECK(layout.mouseButtonsArea().minX() == doctest::Approx(312));
   CHECK(layout.mouseButtonsArea().height() == 52);
   CHECK(MouseButtonsLayout(layout.mouseButtonsArea()).frameOf(MouseButton::BLUE).maxX() == doctest::Approx(AltoKeyboardLayout(layout.keysArea()).frameOf(AltoKey::BLANK_TOP).maxX()));
 }
 
 TEST_CASE("KeyboardPanelLayout places the row and the keys from the corner of the panel") {
   const KeyboardPanelLayout layout(PageRect(100, 300, 680, 256));
-  CHECK(layout.pasteFrame().minX() == 104);
+  CHECK(layout.pasteFrame().minX() == doctest::Approx(182));
   CHECK(layout.pasteFrame().minY() == 304);
-  CHECK(layout.commandFrame().minX() == doctest::Approx(221));
-  CHECK(layout.mouseButtonsArea().minX() == doctest::Approx(334));
+  CHECK(layout.commandFrame().minX() == doctest::Approx(299));
+  CHECK(layout.mouseButtonsArea().minX() == doctest::Approx(412));
   CHECK(layout.mouseButtonsArea().minY() == 300);
   CHECK(layout.keysArea() == PageRect(100, 352, 680, 204));
 }

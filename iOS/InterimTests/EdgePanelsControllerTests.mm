@@ -58,6 +58,16 @@ static const CGPoint RIGHTWARDS       = { 100, 0 };
   [self checkRect:[_panels panelAtEdge:Edge::RIGHT].frame is:CGRectMake(834, 0, 200, 1194)];
 }
 
+- (void)testHidesAnOpenPanelOnATapOfItsButton {
+  UIButton* button = [UIButton buttonWithType:UIButtonTypeClose];
+  [_panels closeAtEdge:Edge::RIGHT onTapOf:button];
+  [_panels openAtEdge:Edge::RIGHT];
+  [button sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertFalse([_panels isOpenAtEdge:Edge::RIGHT]);
+  [self checkRect:[_panels panelAtEdge:Edge::RIGHT].frame is:CGRectMake(834, 0, 200, 1194)];
+  [self checkRect:_panels.freeRect is:IPAD_11_PRO_PAGE];
+}
+
 - (void)testLeavesTheSwipesAwayFromTheEdgesToTheTouchMouse {
   XCTAssertFalse([_panels swipeFrom:MID_PAGE by:LEFTWARDS]);
   XCTAssertFalse([_panels isOpenAtEdge:Edge::RIGHT]);

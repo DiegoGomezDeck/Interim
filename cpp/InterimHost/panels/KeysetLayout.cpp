@@ -2,8 +2,18 @@
 
 
 KeysetLayout::KeysetLayout(const PageRect& area) :
-  _row(area, KEYS, SPACING)
+  _area(area),
+  _row(underTheCloseButton(area), KEYS, SPACING)
 {
+}
+
+PageRect KeysetLayout::underTheCloseButton(const PageRect& area) {
+  const double taken = SPACING + CLOSE_SIZE;
+  return PageRect(area.minX(), area.minY() + taken, area.width(), area.height() - taken);
+}
+
+PageRect KeysetLayout::closeFrame() const {
+  return PageRect(_area.minX() + SPACING, _area.minY() + SPACING, CLOSE_SIZE, CLOSE_SIZE);
 }
 
 PageRect KeysetLayout::frameOf(KeysetKey key) const {

@@ -6,6 +6,8 @@ class KeysetListener;
 
 @interface KeysetView : UIView
 
+@property(nonatomic, readonly) UIButton* closeButton;
+
 - (instancetype)initWithListener:(std::shared_ptr<KeysetListener>)listener NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;

@@ -30,10 +30,16 @@ static const CGFloat ACCURACY       = 0.001;
   [_view layoutIfNeeded];
 }
 
-- (void)testShowsPasteAtTheLeftOfTheRowAboveTheKeys {
+- (void)testShowsTheButtonThatClosesThePanelAtTheLeftOfTheRowAboveTheKeys {
+  XCTAssertEqual(_view.closeButton.buttonType, UIButtonTypeClose);
+  XCTAssertEqual(_view.closeButton.superview, _view);
+  [self expect:_view.closeButton at:CGRectMake(4, 4, 74, 44)];
+}
+
+- (void)testShowsPasteRightOfTheButtonThatClosesThePanel {
   XCTAssertTrue([_view.subviews containsObject:_view.pasteButton]);
   XCTAssertEqualObjects([_view.pasteButton attributedTitleForState:UIControlStateNormal].string, @"Paste\ntext → Alto");
-  [self expect:_view.pasteButton at:CGRectMake(4, 4, 93.5, 44)];
+  [self expect:_view.pasteButton at:CGRectMake(82, 4, 93.5, 44)];
 }
 
 - (void)testShrinksTheCaptionOfPasteToFitTheNarrowerKeysOfAnIPhone {
@@ -43,7 +49,7 @@ static const CGFloat ACCURACY       = 0.001;
 - (void)testHidesTypeRightOfPasteUntilARunOffersCommands {
   XCTAssertTrue([_view.subviews containsObject:_view.typeButton]);
   XCTAssertTrue(_view.typeButton.hidden);
-  [self expect:_view.typeButton at:CGRectMake(121, 4, 93.5, 44)];
+  [self expect:_view.typeButton at:CGRectMake(199, 4, 93.5, 44)];
 }
 
 - (void)testShowsTypeCaptionedWithWhatItTypesOnceOffered {
@@ -61,7 +67,7 @@ static const CGFloat ACCURACY       = 0.001;
 
 - (void)testShowsRedYellowAndBlueInTheRestOfTheRowAndTheAltoKeyboardUnderIt {
   UIView* mouseButtons = [self subviewOfClass:MouseButtonsView.class];
-  [self expect:mouseButtons at:CGRectMake(234, 0, 446, 52)];
+  [self expect:mouseButtons at:CGRectMake(312, 0, 368, 52)];
   UIView* keyboard = [self subviewOfClass:AltoKeyboardView.class];
   XCTAssertTrue(CGRectEqualToRect(keyboard.frame, CGRectMake(0, 52, 680, 204)), @"%@", NSStringFromCGRect(keyboard.frame));
 }
