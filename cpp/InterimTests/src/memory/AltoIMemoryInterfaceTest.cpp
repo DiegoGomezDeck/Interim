@@ -79,44 +79,23 @@ TEST_CASE("AltoIMemoryInterface MD_ in cycles 5 and 6 is the double-word store o
   CHECK(memory.read(odd) == second);
 }
 
-TEST_CASE("AltoIMemoryInterface is not ready for MD_ in cycles 1 to 4 of a reference: the processor suspends until cycle 5 (manual 2.3 rule f and the Alto I simple store example)") {
-  const unsigned short address = 01234;
-  const int            store   = 5;
-  AltoIMainMemory      memory(&NO_DEVICES);
-  AltoIMemoryInterface memoryInterface(&memory);
-  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MD));
-  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
-  for (int cycle = 2; cycle < store; cycle++) {
-    CHECK_FALSE(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MD));
+TEST_CASE("AltoIMemoryInterface in a reference is not ready for MD_ nor _MD until cycle 5: the processor suspends until then (manual 2.3 rules f and g and the Alto I simple store and fetch examples); nor for the MAR_ of the next until cycle 6, as manual 2.3 rule b gives memory cycles of 5 microcycles and the Alto I \"simple store, followed immediately by another memory cycle\" runs MAR_ in cycle 6; ContrAlto 2 waits for cycle 7 (MemoryBus.ClockAltoI)") {
+  const unsigned short  address           = 01234;
+  const int             rows              = 3;
+  const MemoryOperation operations[rows]  = {MemoryOperation::LOAD_MD, MemoryOperation::READ_MD, MemoryOperation::LOAD_MAR};
+  const int             readyCycles[rows] = {5, 5, 6};
+  for (int row = 0; row < rows; row++) {
+    CAPTURE(row);
+    AltoIMainMemory      memory(&NO_DEVICES);
+    AltoIMemoryInterface memoryInterface(&memory);
+    CHECK(MemoryOperations::allows(memoryInterface.cycle(), operations[row]));
+    memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
+    for (int cycle = 2; cycle < readyCycles[row]; cycle++) {
+      CHECK_FALSE(MemoryOperations::allows(memoryInterface.cycle(), operations[row]));
+    }
+    CHECK(MemoryOperations::allows(memoryInterface.cycle(), operations[row]));
+    CHECK(memoryInterface.mar() == address);
   }
-  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MD));
-}
-
-TEST_CASE("AltoIMemoryInterface is not ready for _MD in cycles 1 to 4 of a reference: the processor suspends until cycle 5 (manual 2.3 rule g and the Alto I simple fetch example)") {
-  const unsigned short address = 01234;
-  const int            fetch   = 5;
-  AltoIMainMemory      memory(&NO_DEVICES);
-  AltoIMemoryInterface memoryInterface(&memory);
-  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::READ_MD));
-  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
-  for (int cycle = 2; cycle < fetch; cycle++) {
-    CHECK_FALSE(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::READ_MD));
-  }
-  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::READ_MD));
-}
-
-TEST_CASE("AltoIMemoryInterface is not ready for MAR_ until cycle 6 of the reference before, as manual 2.3 rule b gives memory cycles of 5 microcycles and the Alto I \"simple store, followed immediately by another memory cycle\" runs MAR_ in cycle 6; ContrAlto 2 waits for cycle 7 (MemoryBus.ClockAltoI)") {
-  const unsigned short address = 01234;
-  const int            ready   = 6;
-  AltoIMainMemory      memory(&NO_DEVICES);
-  AltoIMemoryInterface memoryInterface(&memory);
-  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MAR));
-  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
-  for (int cycle = 2; cycle < ready; cycle++) {
-    CHECK_FALSE(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MAR));
-  }
-  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MAR));
-  CHECK(memoryInterface.mar() == address);
 }
 
 TEST_CASE("AltoIMemoryInterface MAR_ in cycle 6 starts the next reference: its _MD in cycle 5 delivers the word at the new MAR (manual 2.3, the Alto I simple store followed immediately by another memory cycle)") {

@@ -19,14 +19,10 @@ TEST_CASE("Bus BS LOAD_R forces the BUS to 0, so the ALU can compute 0 or T whil
 }
 
 TEST_CASE("Bus BS NONE drives nothing, leaving the BUS all ones (177777 octal), as the bus ANDs its sources") {
-  const unsigned short r       = 0x1234;
-  const unsigned short allOnes = 0177777;
-  CHECK(Bus().drive(BusSource::NONE, r) == allOnes);
-}
-
-TEST_CASE("Bus UNDRIVEN is all ones (177777 octal), what a source that drives nothing leaves on the BUS, as the bus ANDs its sources") {
+  const unsigned short r        = 0x1234;
   const unsigned short allOnes  = 0177777;
   const unsigned short undriven = Bus::UNDRIVEN;
+  CHECK(Bus().drive(BusSource::NONE, r) == allOnes);
   CHECK(undriven == allOnes);
 }
 

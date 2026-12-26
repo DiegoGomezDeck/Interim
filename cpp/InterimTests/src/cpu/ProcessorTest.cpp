@@ -530,12 +530,12 @@ TEST_CASE("Processor RSNF leaves the BUS all ones without an Ethernet interface 
   CHECK(processor.registers().l() == word);
 }
 
-TEST_CASE("Processor STARTF gives the BUS to the Ethernet interface whenever BUS[14-15], the bits its I/O command flip flops take, are not zero, whatever the bits other devices interpret, and ignores 0 there (manual 7.1, 3.4 SIO; Ethernet schematic 216323E sheet 7; ContrAlto 2 differs, giving it only 1 to 3)") {
+TEST_CASE("Processor STARTF gives the BUS to the Ethernet interface whenever BUS[14-15], the bits its I/O command flip flops take, are not zero, whatever the bits other devices interpret, and ignores 0 there, as in the 4 of the Orbit and the 20B and 40B of the Trident (manual 7.1, 3.4 SIO; Ethernet schematic 216323E sheet 7; ContrAlto 2 differs, giving it only 1 to 3)") {
   const int                  r5                = 5;
-  const int                  rows              = 8;
-  const unsigned short       buses[rows]       = {0, 1, 2, 3, 6, 041, 077774, 077776};
-  const int                  startfs[rows]     = {0, 1, 1, 1, 1, 1, 0, 1};
-  const unsigned short       startfBuses[rows] = {0, 1, 2, 3, 6, 041, 0, 077776};
+  const int                  rows              = 11;
+  const unsigned short       buses[rows]       = {0, 1, 2, 3, 6, 041, 077774, 077776, 4, 020, 040};
+  const int                  startfs[rows]     = {0, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0};
+  const unsigned short       startfBuses[rows] = {0, 1, 2, 3, 6, 041, 0, 077776, 0, 0, 0};
   for (int row = 0; row < rows; row++) {
     ProcessorRig rig;
     rig.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::STARTF, SpecialFunction2::NONE, KEEP, LOAD));
@@ -546,37 +546,6 @@ TEST_CASE("Processor STARTF gives the BUS to the Ethernet interface whenever BUS
     processor.cycle();
     CHECK(ethernet.startfs() == startfs[row]);
     CHECK(ethernet.startfBus() == startfBuses[row]);
-  }
-}
-
-TEST_CASE("Processor STARTF for the Orbit (4) signals no device, as on an Alto with no Orbit controller board plugged in (manual 1.0 options, 3.3 SIO, appendix C)") {
-  const int            r5    = 5;
-  const unsigned short orbit = 4;
-  ProcessorRig         rig;
-  rig.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::STARTF, SpecialFunction2::NONE, KEEP, LOAD));
-  Processor            processor = rig.processor();
-  EthernetInterfaceSpy ethernet(0);
-  processor.connectEthernet(&ethernet);
-  processor.loadableRegisters().loadR(r5, orbit);
-  processor.cycle();
-  CHECK(processor.registers().l() == orbit);
-  CHECK(ethernet.startfs() == 0);
-}
-
-TEST_CASE("Processor STARTF for the Trident (20B resets Run-Enable, 40B sets it) signals no device, as on an Alto with no Trident controller board plugged in (manual 3.3 SIO, appendix C; Alto Trident memo section 4)") {
-  const int                  r5          = 5;
-  const int                  rows        = 2;
-  const unsigned short       buses[rows] = {020, 040};
-  for (int row = 0; row < rows; row++) {
-    ProcessorRig rig;
-    rig.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::STARTF, SpecialFunction2::NONE, KEEP, LOAD));
-    Processor            processor = rig.processor();
-    EthernetInterfaceSpy ethernet(0);
-    processor.connectEthernet(&ethernet);
-    processor.loadableRegisters().loadR(r5, buses[row]);
-    processor.cycle();
-    CHECK(processor.registers().l() == buses[row]);
-    CHECK(ethernet.startfs() == 0);
   }
 }
 
@@ -896,28 +865,14 @@ TEST_CASE("Processor BUSODD merges BUS[15] into NEXT[9] of the on-deck microinst
   }
 }
 
-TEST_CASE("Processor IDISP of an IR with IR[0] set, an arithmetic instruction, ORs onto NEXT of the on-deck microinstruction 3-IR[8-9], the complement of the SH field, through the multiplexer and not the dispatch PROM (manual 3.4)") {
-  const int            rows             = 2;
-  const unsigned short irs[rows]        = {0100200, 0100000};
-  const int            dispatches[rows] = {1, 3};
+TEST_CASE("Processor IDISP and ACSOURCE of an IR with IR[0] set, an arithmetic instruction, OR onto NEXT of the on-deck microinstruction 3-IR[8-9], the complement of the SH field, through the multiplexer and not the dispatch PROM (manual 3.4)") {
+  const int              rows             = 4;
+  const SpecialFunction2 f2s[rows]        = {EmulatorFunctions::IDISP, EmulatorFunctions::IDISP, EmulatorFunctions::ACSOURCE, EmulatorFunctions::ACSOURCE};
+  const unsigned short   irs[rows]        = {0100200, 0100000, 0100100, 0100300};
+  const int              dispatches[rows] = {1, 3, 2, 0};
   for (int row = 0; row < rows; row++) {
     ProcessorRig rig;
-    rig.store(EMULATOR_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, EmulatorFunctions::IDISP, KEEP, KEEP), MI_102B));
-    rig.store(MI_102B, withNext(NO_OPERATION, MI_100B));
-    Processor processor = rig.processor();
-    processor.loadableRegisters().loadIR(irs[row]);
-    processor.cycle();
-    CHECK(processor.mpc(Task::EMULATOR) == (MI_100B | dispatches[row]));
-  }
-}
-
-TEST_CASE("Processor ACSOURCE of an IR with IR[0] set, an arithmetic instruction, ORs onto NEXT of the on-deck microinstruction 3-IR[8-9], the complement of the SH field, through the multiplexer and not the dispatch PROM (manual 3.4)") {
-  const int            rows             = 2;
-  const unsigned short irs[rows]        = {0100100, 0100300};
-  const int            dispatches[rows] = {2, 0};
-  for (int row = 0; row < rows; row++) {
-    ProcessorRig rig;
-    rig.store(EMULATOR_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, EmulatorFunctions::ACSOURCE, KEEP, KEEP), MI_102B));
+    rig.store(EMULATOR_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, f2s[row], KEEP, KEEP), MI_102B));
     rig.store(MI_102B, withNext(NO_OPERATION, MI_100B));
     Processor processor = rig.processor();
     processor.loadableRegisters().loadIR(irs[row]);
@@ -1152,21 +1107,10 @@ TEST_CASE("Processor IR_ merges BUS[0] and BUS[5-7] into NEXT[6-9] of the on-dec
   }
 }
 
-TEST_CASE("Processor _DISP puts IR[8-15] on BUS[8-15] and zeros BUS[0-7] when IR[6-7]=0, a page 0 address (manual 3.4)") {
-  const unsigned short ir       = 0020377;
-  const unsigned short pageZero = 0000377;
-  ProcessorRig         rig;
-  rig.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_DISP, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
-  Processor processor = rig.processor();
-  processor.loadableRegisters().loadIR(ir);
-  processor.cycle();
-  CHECK(processor.registers().l() == pageZero);
-}
-
-TEST_CASE("Processor _DISP sign-extends IR[8-15] onto the BUS when IR[6-7] is not 0, a relative address (manual 3.4)") {
-  const int                  rows                = 4;
-  const unsigned short       irs[rows]           = {0000600, 0001200, 0001777, 0000577};
-  const unsigned short       displacements[rows] = {0177600, 0177600, 0177777, 0000177};
+TEST_CASE("Processor _DISP puts IR[8-15] on BUS[8-15] and zeros BUS[0-7] when IR[6-7]=0, a page 0 address, and sign-extends it when IR[6-7] is not 0, a relative address (manual 3.4)") {
+  const int                  rows                = 5;
+  const unsigned short       irs[rows]           = {0020377, 0000600, 0001200, 0001777, 0000577};
+  const unsigned short       displacements[rows] = {0000377, 0177600, 0177600, 0177777, 0000177};
   for (int row = 0; row < rows; row++) {
     ProcessorRig rig;
     rig.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_DISP, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
@@ -1696,20 +1640,7 @@ TEST_CASE("Processor runs BLOCK, the task-specific F1s and F2s of a task no boar
   }
 }
 
-TEST_CASE("Processor tells, when it refuses a microinstruction, the task in octal and by name, the mpc of the microinstruction in octal and the refused field") {
-  const int             mi1061B = 01061;
-  RefusingFunctionsFake refusing;
-  ProcessorRig          rig;
-  rig.store(EMULATOR_START, withNext(NO_OPERATION, mi1061B));
-  rig.store(mi1061B, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_17, KEEP, KEEP));
-  Processor processor = rig.processor();
-  processor.connect(Task::EMULATOR, &refusing);
-  processor.cycle();
-  processor.cycle();
-  CHECK(processor.haltReason() == "task 0 (emulator) mpc 1061: F2 17 not emulated yet");
-}
-
-TEST_CASE("Processor halts at a microinstruction it refuses, instead of throwing: it keeps why, and cycles no more, its mpc and registers left as they were") {
+TEST_CASE("Processor halts at a microinstruction it refuses, instead of throwing: it tells the task in octal and by name, the mpc of the microinstruction in octal and the refused field, and cycles no more, its mpc and registers left as they were") {
   const int             mi1061B = 01061;
   const unsigned short  zero    = 0;
   RefusingFunctionsFake refusing;
@@ -1723,7 +1654,7 @@ TEST_CASE("Processor halts at a microinstruction it refuses, instead of throwing
   CHECK(processor.haltReason() == "");
   processor.cycle();
   CHECK(processor.isHalted());
-  CHECK(processor.haltReason() != "");
+  CHECK(processor.haltReason() == "task 0 (emulator) mpc 1061: F2 17 not emulated yet");
   processor.cycle();
   CHECK(processor.onDeckAddress() == mi1061B);
   CHECK(processor.registers().l() == zero);

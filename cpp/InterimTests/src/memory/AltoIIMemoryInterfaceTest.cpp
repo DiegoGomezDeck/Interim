@@ -109,43 +109,22 @@ TEST_CASE("AltoIIMemoryInterface fetches nothing until MAR_ starts a reference: 
   CHECK(memoryInterface.readMD() == zero);
 }
 
-TEST_CASE("AltoIIMemoryInterface is not ready for MAR_ until cycle 6 of the reference before, as ContrAlto ends a reference (manual 2.3 rule b, store example)") {
-  const unsigned short  address = 01234;
-  const int             ready   = 6;
-  XMMainMemory          memory(&NO_DEVICES);
-  AltoIIMemoryInterface memoryInterface(&memory);
-  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MAR));
-  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
-  for (int cycle = 2; cycle < ready; cycle++) {
-    CHECK_FALSE(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MAR));
+TEST_CASE("AltoIIMemoryInterface in a reference is not ready for MD_ until cycle 3, for _MD until cycle 5 nor for the MAR_ of the next until cycle 6, as ContrAlto ends a reference: the processor suspends until then (manual 2.3 rules b, f and g, Alto II, store example)") {
+  const unsigned short  address           = 01234;
+  const int             rows              = 3;
+  const MemoryOperation operations[rows]  = {MemoryOperation::LOAD_MD, MemoryOperation::READ_MD, MemoryOperation::LOAD_MAR};
+  const int             readyCycles[rows] = {3, 5, 6};
+  for (int row = 0; row < rows; row++) {
+    CAPTURE(row);
+    XMMainMemory          memory(&NO_DEVICES);
+    AltoIIMemoryInterface memoryInterface(&memory);
+    CHECK(MemoryOperations::allows(memoryInterface.cycle(), operations[row]));
+    memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
+    for (int cycle = 2; cycle < readyCycles[row]; cycle++) {
+      CHECK_FALSE(MemoryOperations::allows(memoryInterface.cycle(), operations[row]));
+    }
+    CHECK(MemoryOperations::allows(memoryInterface.cycle(), operations[row]));
   }
-  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MAR));
-}
-
-TEST_CASE("AltoIIMemoryInterface is not ready for _MD in cycles 1 to 4 of a reference: the processor suspends until cycle 5 (manual 2.3 rules b and g)") {
-  const unsigned short  address = 01234;
-  const int             fetch   = 5;
-  XMMainMemory          memory(&NO_DEVICES);
-  AltoIIMemoryInterface memoryInterface(&memory);
-  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::READ_MD));
-  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
-  for (int cycle = 2; cycle < fetch; cycle++) {
-    CHECK_FALSE(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::READ_MD));
-  }
-  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::READ_MD));
-}
-
-TEST_CASE("AltoIIMemoryInterface is not ready for MD_ in cycles 1 and 2 of a reference: the processor suspends until cycle 3 (manual 2.3 rules b and f, Alto II)") {
-  const unsigned short  address    = 01234;
-  const int             firstStore = 3;
-  XMMainMemory          memory(&NO_DEVICES);
-  AltoIIMemoryInterface memoryInterface(&memory);
-  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MD));
-  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
-  for (int cycle = 2; cycle < firstStore; cycle++) {
-    CHECK_FALSE(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MD));
-  }
-  CHECK(MemoryOperations::allows(memoryInterface.cycle(), MemoryOperation::LOAD_MD));
 }
 
 TEST_CASE("AltoIIMemoryInterface MD_ later than cycle 4 stores nothing (manual 2.3 rule f, Alto II), as ContrAlto ignores it in cycle 5 and after the reference") {

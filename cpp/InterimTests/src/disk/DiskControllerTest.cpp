@@ -205,7 +205,7 @@ TEST_CASE("DiskController keeps DATALATE clear when KSEC BLOCKs within 86 us of 
   CHECK((controller.kstat() & dataLate) == 0);
 }
 
-TEST_CASE("DiskController sets DATALATE when KSEC has not BLOCKed by the end of SECLATE, whether it ran or not, as SEQERR is STSKENA.SECLATE and only BLOCK.STSKACT clears STSKENA (216389H sheet 17 A42, A54; sheet 16 A33, A22 section 2; patent 4148098 col. 18, a timer to ensure timely sector task processing): KSEC BLOCKing at the end of cycle 506 is late") {
+TEST_CASE("DiskController sets DATALATE when KSEC has not BLOCKed by the end of SECLATE, whether it ran or not, the one-shot A31 section 1 with its CLR' tied high, as SEQERR is STSKENA.SECLATE and only BLOCK.STSKACT clears STSKENA (216389H sheet 17 A42, A54; sheet 16 A33, A22 section 2; patent 4148098 col. 18, a timer to ensure timely sector task processing): KSEC BLOCKing at the end of cycle 506 is late") {
   const int            seclateCycle = 506;
   const unsigned short dataLate     = 020;
   DiskPackFake         pack;
@@ -273,7 +273,7 @@ TEST_CASE("DiskController wakes KWD at each word time once KCOMM_ clears WDINHIB
   CHECK(wakeups.highestPriorityTask() == Task::KWD);
 }
 
-TEST_CASE("DiskController holds the bit counter cleared while SECLATE runs, as A69's CLR' is SECLATE, low for 86 us after each sector mark (216389H sheet 12 A69, sheet 16 A31 section 1): with a pack in DP0 and WDINHIB 0, KWD's first wake comes a word time after SECLATE ends, 95606 ns or 9.95 word times after the mark, ending in cycle 563, and A53 and A43 wake KWD at the end of cycle 564 (sheet 12)") {
+TEST_CASE("DiskController holds the bit counter cleared while SECLATE runs, as A69's CLR' is SECLATE, low for 86 us after each sector mark (216389H sheet 12 A69, sheet 16 A31 section 1): with a pack in DP0 and WDINHIB 0, KWD's first wake comes a word time after SECLATE ends, 95606 ns or 9.95 word times after the mark, ending in cycle 563, and WDDONE' goes through A53 section 1 on SYSCLKB' and A43 section 1 on SYSCLKA' to wake KWD at the end of cycle 564 (sheet 12), where ContrAlto 2 wakes it at the end of its word time") {
   const int            firstWordCycle = 564;
   const unsigned short transferNow    = 04000;
   DiskPackFake         pack;
@@ -308,24 +308,6 @@ TEST_CASE("DiskController wakes KSEC one cycle later for each cycle the system c
   CHECK_FALSE(wakeups.hasWakeup(Task::KSEC));
   scheduler.cycle();
   CHECK(wakeups.hasWakeup(Task::KSEC));
-}
-
-TEST_CASE("DiskController wakes KWD 1 cycle after the cycle its word time ends in, as WDDONE' goes through A53 section 1 on SYSCLKB' and A43 section 1 on SYSCLKA' to WAKEKWDT', 1 to 2 cycles after the word (216389H sheet 12 A53, A43): with a pack in DP0 and WDINHIB 0, the first word time after SECLATE ends in cycle 563 and KWD wakes at the end of cycle 564, where ContrAlto 2 wakes it at the end of its word time") {
-  const int            wakeupCycle = 564;
-  const unsigned short transferNow = 04000;
-  DiskPackFake         pack;
-  Scheduler            scheduler;
-  PriorityEncoder      wakeups;
-  DiskController       controller(&scheduler, &wakeups);
-  controller.loadPack(DiskUnit::DP0, &pack);
-  controller.reset();
-  run(scheduler, KSEC_WAKEUP_CYCLE);
-  controller.blockKSEC();
-  controller.loadKCOMM(transferNow);
-  run(scheduler, wakeupCycle - KSEC_WAKEUP_CYCLE - 1);
-  CHECK_FALSE(wakeups.hasWakeup(Task::KWD));
-  scheduler.cycle();
-  CHECK(wakeups.hasWakeup(Task::KWD));
 }
 
 TEST_CASE("DiskController wakes KWD one cycle later for each cycle the system clock stops while WDDONE' goes through A53 section 1 and A43 section 1, as their SYSCLKB' and SYSCLKA' come from KSYSCLK, which the display board's sheet 14 ANDs with STOP' and STOPCLK' (216389H sheet 12 A53, A43; sheet 17 SYSCLKA, SYSCLKB from KSYSCLK; 216339G sheet 14): with a pack in DP0 and WDINHIB 0, the first word time after SECLATE ends in cycle 563, the clock stops in cycle 564 and KWD wakes at the end of cycle 565 (ContrAlto 2 wakes it at the end of cycle 564 whatever the processor did)") {
@@ -440,7 +422,7 @@ TEST_CASE("DiskController with a Diablo 44 pack in the selected drive gives each
   CHECK(wakes == wordTimes);
 }
 
-TEST_CASE("DiskController keeps DATALATE clear when KCOMM_ sets WDINHIB before KWD BLOCKs, as WDALLOW 0 clears WDTSKENA, A43 section 1, and with it SEQERR's WDTSKENA.CARRY (216389H sheets 12 and 17): KWD woken at the end of cycle 564, a word time after SECLATE, is not late at the end of cycle 616") {
+TEST_CASE("DiskController KCOMM_ setting WDINHIB removes KWD's pending wakeup, as WDALLOW 0 clears A53 section 1 and A43 section 1, whose Qs make WAKEKWDT' (216389H sheet 12 A53, A43): KWD woken at the end of cycle 564, a word time after SECLATE, has no wakeup after KCOMM_ 24000B, where ContrAlto 2 keeps it until KWD's BLOCK, nor DATALATE at the end of cycle 616, as WDALLOW 0 clears WDTSKENA too, and with it SEQERR's WDTSKENA.CARRY (sheet 17)") {
   const int            firstWordCycle = 564;
   const int            lateCycle      = 616;
   const unsigned short transferNow    = 04000;
@@ -456,28 +438,11 @@ TEST_CASE("DiskController keeps DATALATE clear when KCOMM_ sets WDINHIB before K
   controller.blockKSEC();
   controller.loadKCOMM(transferNow);
   run(scheduler, firstWordCycle - KSEC_WAKEUP_CYCLE);
-  controller.loadKCOMM(wdinhib);
-  run(scheduler, lateCycle - firstWordCycle);
-  CHECK((controller.kstat() & dataLate) == 0);
-}
-
-TEST_CASE("DiskController KCOMM_ setting WDINHIB removes KWD's pending wakeup, as WDALLOW 0 clears A53 section 1 and A43 section 1, whose Qs make WAKEKWDT' (216389H sheet 12 A53, A43): KWD woken at the end of cycle 564, a word time after SECLATE, has no wakeup after KCOMM_ 24000B, where ContrAlto 2 keeps it until KWD's BLOCK") {
-  const int            firstWordCycle = 564;
-  const unsigned short transferNow    = 04000;
-  const unsigned short wdinhib        = 024000;
-  DiskPackFake         pack;
-  Scheduler            scheduler;
-  PriorityEncoder      wakeups;
-  DiskController       controller(&scheduler, &wakeups);
-  controller.loadPack(DiskUnit::DP0, &pack);
-  controller.reset();
-  run(scheduler, KSEC_WAKEUP_CYCLE);
-  controller.blockKSEC();
-  controller.loadKCOMM(transferNow);
-  run(scheduler, firstWordCycle - KSEC_WAKEUP_CYCLE);
   REQUIRE(wakeups.hasWakeup(Task::KWD));
   controller.loadKCOMM(wdinhib);
   CHECK_FALSE(wakeups.hasWakeup(Task::KWD));
+  run(scheduler, lateCycle - firstWordCycle);
+  CHECK((controller.kstat() & dataLate) == 0);
 }
 
 TEST_CASE("DiskController keeps a word time that ends while WDINHIB is 1 pending and wakes KWD when KCOMM_ clears WDINHIB, as WDDONE' sets A43 section 2, which WDALLOW does not clear, and WDALLOW then lets A53 section 1 on SYSCLKB' and A43 section 1 on SYSCLKA' carry it to WAKEKWDT' (216389H sheet 12 A43, A53): KCOMM_ 24000B in cycle 560, the word time ending in cycle 563, KCOMM_ 4000B in cycle 571 wakes KWD at the end of cycle 572, where ContrAlto 2 waits for the next word time") {

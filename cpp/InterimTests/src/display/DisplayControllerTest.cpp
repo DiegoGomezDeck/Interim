@@ -600,12 +600,20 @@ TEST_CASE("DisplayController wakes CURT at every CLRBUF, those of the vertical b
   CHECK(evenFieldWakeups + oddFieldWakeups == frameScanlines);
 }
 
-TEST_CASE("DisplayController wakes DVT at the beginning of vertical retrace (manual 4.2; patent 4103331 col. 15), with the VBLANKPULSE of VBLANK' falling at the end of the last visible scanline (216339G sheet 7 a18c, a18d, a29a, a19d): one sync state (037: 1.19 us, 7 microcycles) after the CLRBUF that ends the field, as a56a registers DISPL.A66's VBLANK' on the HLC clock at the end of state 037 (sheet 12 a66, a56a), cycle 101807 (ContrAlto 2 at the field end, 101801)") {
+TEST_CASE("DisplayController wakes DVT at the beginning of vertical retrace (manual 4.2; patent 4103331 col. 15), with the VBLANKPULSE of VBLANK' falling at the end of the last visible scanline (216339G sheet 7 a18c, a18d, a29a, a19d): one sync state (037: 1.19 us, 7 microcycles) after the CLRBUF that ends the field, as a56a registers DISPL.A66's VBLANK' on the HLC clock at the end of state 037 (sheet 12 a66, a56a), cycle 101807 (ContrAlto 2 at the field end, 101801); then 97888 microcycles after the even field's DVT and 98112 after the odd field's, the 437 and 438 scanlines from the start of one vertical blank to the next, as PROM DISPL.A66 blanks HLC 150 to 215 and 1024 to 1091 (216339G sheet 12 a66, a56) and VBLANKPULSE wakes DVT (sheet 7 a19d): 98000 on average, 16.66 ms (manual 4.1, appendix D)") {
+  const int  evenFieldCycles = 97888;
+  const int  oddFieldCycles  = 98112;
   DisplayRig rig;
   rig.runTo(FIRST_VBLANKPULSE_CYCLE - 1);
   CHECK(!rig.wakeups.hasWakeup(Task::DVT));
   rig.runTo(1);
   CHECK(rig.wakeups.hasWakeup(Task::DVT));
+  rig.wakeups.removeWakeup(Task::DVT);
+  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == evenFieldCycles);
+  rig.wakeups.removeWakeup(Task::DVT);
+  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == oddFieldCycles);
+  rig.wakeups.removeWakeup(Task::DVT);
+  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == evenFieldCycles);
 }
 
 TEST_CASE("DisplayController wakes MRT 34 times in the even field and 35 in the odd from DVT's wakeup to the first visible word, the MRT of the scanline that ends the field included, as DVT runs ahead of it: MRT steps YPOS from DVT's BIAS-Y (AltoIICode3.mu, BIAS 177700 in AltoConsts23.mu) to row 0 of the cursor on the even field's first scanline (manual 4.4; 216339G sheet 7 VBLANKPULSE)") {
@@ -615,19 +623,6 @@ TEST_CASE("DisplayController wakes MRT 34 times in the even field and 35 in the 
   rig.runTo(FIRST_FIELD_END_CYCLE - 1);
   CHECK(rig.countMRTWakeupsFromDVTToFirstWord() == evenFieldWakeups);
   CHECK(rig.countMRTWakeupsFromDVTToFirstWord() == oddFieldWakeups);
-}
-
-TEST_CASE("DisplayController wakes DVT 97888 microcycles after the even field's DVT and 98112 after the odd field's, the 437 and 438 scanlines from the start of one vertical blank to the next, as PROM DISPL.A66 blanks HLC 150 to 215 and 1024 to 1091 (216339G sheet 12 a66, a56) and VBLANKPULSE wakes DVT (sheet 7 a19d): 98000 on average, 16.66 ms (manual 4.1, appendix D)") {
-  const int  evenFieldCycles = 97888;
-  const int  oddFieldCycles  = 98112;
-  DisplayRig rig;
-  rig.runTo(FIRST_VBLANKPULSE_CYCLE);
-  rig.wakeups.removeWakeup(Task::DVT);
-  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == evenFieldCycles);
-  rig.wakeups.removeWakeup(Task::DVT);
-  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == oddFieldCycles);
-  rig.wakeups.removeWakeup(Task::DVT);
-  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == evenFieldCycles);
 }
 
 TEST_CASE("DisplayController's CURT running clears the latch a30c/a30d that CLRBUF set, and CURT loses its wakeup at the DCARC that ends that microcycle, as the 74174 a18f registers it into WAKECURT on DCARC; the next CLRBUF wakes CURT again (216339G sheet 7 a30c, a30d, a18f) (ContrAlto 2 takes the wakeup away within the microcycle)") {

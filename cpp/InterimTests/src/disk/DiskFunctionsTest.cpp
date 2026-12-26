@@ -154,24 +154,6 @@ TEST_CASE("KSECFunctions BLOCK removes KSEC's wakeup, KWDFunctions BLOCK KWD's a
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
 }
 
-TEST_CASE("KSECFunctions leaves SECLATE running when the processor switches to KSEC, as the one-shot A31 section 1 has CLR' tied high and STSKENA drops only at BLOCK.STSKACT (216389H sheet 16 A31, A33, A22 section 2): KSEC switched to but not BLOCKed gets DATALATE at the end of cycle 506") {
-  const int            seclateCycle = 506;
-  const unsigned short dataLate     = 020;
-  DiskPackFake         pack;
-  Scheduler            scheduler;
-  PriorityEncoder      wakeups;
-  DiskController       controller(&scheduler, &wakeups);
-  KSECFunctions        functions(&controller);
-  controller.loadPack(DiskUnit::DP0, &pack);
-  controller.reset();
-  scheduler.cycle();
-  functions.switchedTo();
-  for (int cycle = 1; cycle < seclateCycle; cycle++) {
-    scheduler.cycle();
-  }
-  CHECK((controller.kstat() & dataLate) == dataLate);
-}
-
 static unsigned int instructionWord(BusSource bs, SpecialFunction1 f1, SpecialFunction2 f2) {
   return MicroWords::bs(bs) | MicroWords::f1(f1) | MicroWords::f2(f2);
 }

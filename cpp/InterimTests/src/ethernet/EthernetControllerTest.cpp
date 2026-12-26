@@ -39,19 +39,7 @@ TEST_CASE("EthernetController drives its host address, wired on the backplane, o
   CHECK(controller.rsnf() == bus);
 }
 
-TEST_CASE("EthernetController STARTF loads the I/O command flip flops ICMD and OCMD from BUS[14-15] and wakes the Ethernet task (manual 3.4, Ethernet microcode)") {
-  const unsigned short bus = 0000003;
-  Scheduler            scheduler;
-  PriorityEncoder      wakeups;
-  EthernetController   controller(&scheduler, &wakeups, HOST_ADDRESS);
-  controller.reset();
-  CHECK(controller.iocmd() == 0);
-  controller.startf(bus);
-  CHECK(controller.iocmd() == 3);
-  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
-}
-
-TEST_CASE("EthernetController STARTF ORs BUS[14-15] into the I/O command flip flops ICMD and OCMD, which only EPFCT clears: a second SIO before the Ethernet task runs adds its command to the first's, and an SIO with neither bit leaves them and the wakeup as they are (Ethernet schematic 216323E sheet 7, 74109 at 35; ContrAlto 2 differs, replacing them)") {
+TEST_CASE("EthernetController STARTF ORs BUS[14-15] into the I/O command flip flops ICMD and OCMD, which only EPFCT clears, and wakes the Ethernet task: a second SIO before the Ethernet task runs adds its command to the first's, and an SIO with neither bit leaves them and the wakeup as they are (manual 3.4; Ethernet schematic 216323E sheet 7, 74109 at 35; ContrAlto 2 differs, replacing them)") {
   Scheduler          scheduler;
   PriorityEncoder    wakeups;
   EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
@@ -60,6 +48,7 @@ TEST_CASE("EthernetController STARTF ORs BUS[14-15] into the I/O command flip fl
   CHECK(controller.iocmd() == 0);
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
   controller.startf(1);
+  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
   controller.startf(2);
   CHECK(controller.iocmd() == 3);
   controller.startf(0100004);
@@ -408,7 +397,7 @@ TEST_CASE("EthernetController's input keeps the Ethernet task awake for the POST
   CHECK(wakeups.highestPriorityTask() == Task::ETHER);
 }
 
-TEST_CASE("EthernetController's output keeps the Ethernet task awake for a collision when EODFCT fills the FIFO again, which ends only the data wakeup, so the microcode comes back to EBFCT and backs off (manual 7.2; Ethernet schematic 216323E sheet 12: WAKEET = POST or DATA or COLL or OCDW)") {
+TEST_CASE("EthernetController keeps the Ethernet task awake for a collision, so the microcode comes back to EBFCT and backs off, and for the POST of an SIO's I/O command, when EODFCT fills the FIFO again, which ends only the data wakeup, and when EEFCT disables further data wakeups (manual 7.2, 7.3 EEFCT; Ethernet schematic 216323E sheet 12: WAKEET = POST or DATA or COLL or OCDW)") {
   Scheduler              scheduler;
   PriorityEncoder        wakeups;
   EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
@@ -419,56 +408,22 @@ TEST_CASE("EthernetController's output keeps the Ethernet task awake for a colli
   for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
     controller.writeOutputFIFO((unsigned short) word);
   }
-  transceiver.detectCollision();
-  controller.writeOutputFIFO(0);
-  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
-}
-
-TEST_CASE("EthernetController keeps the Ethernet task awake for a collision when EEFCT disables further data wakeups (manual 7.3 EEFCT; Ethernet schematic 216323E sheet 12: WAKEET = POST or DATA or COLL or OCDW)") {
-  Scheduler              scheduler;
-  PriorityEncoder        wakeups;
-  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
-  EthernetTransceiverSpy transceiver(&scheduler);
-  controller.reset();
-  controller.connectTransceiver(&transceiver);
-  controller.startOutput();
-  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
-    controller.writeOutputFIFO((unsigned short) word);
+  SUBCASE("a collision, then EODFCT") {
+    transceiver.detectCollision();
+    controller.writeOutputFIFO(0);
   }
-  transceiver.detectCollision();
-  controller.endTransmission();
-  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
-}
-
-TEST_CASE("EthernetController's output keeps the Ethernet task awake for the POST of an SIO's I/O command when EODFCT fills the FIFO again, which ends only the data wakeup (Ethernet schematic 216323E sheet 12: WAKEET = POST or DATA or COLL or OCDW)") {
-  Scheduler              scheduler;
-  PriorityEncoder        wakeups;
-  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
-  EthernetTransceiverSpy transceiver(&scheduler);
-  controller.reset();
-  controller.connectTransceiver(&transceiver);
-  controller.startOutput();
-  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
-    controller.writeOutputFIFO((unsigned short) word);
+  SUBCASE("a collision, then EEFCT") {
+    transceiver.detectCollision();
+    controller.endTransmission();
   }
-  controller.startf(1);
-  controller.writeOutputFIFO(0);
-  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
-}
-
-TEST_CASE("EthernetController keeps the Ethernet task awake for the POST of an SIO's I/O command when EEFCT disables further data wakeups (manual 7.3 EEFCT; Ethernet schematic 216323E sheet 12: WAKEET = POST or DATA or COLL or OCDW)") {
-  Scheduler              scheduler;
-  PriorityEncoder        wakeups;
-  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
-  EthernetTransceiverSpy transceiver(&scheduler);
-  controller.reset();
-  controller.connectTransceiver(&transceiver);
-  controller.startOutput();
-  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
-    controller.writeOutputFIFO((unsigned short) word);
+  SUBCASE("an SIO, then EODFCT") {
+    controller.startf(1);
+    controller.writeOutputFIFO(0);
   }
-  controller.startf(1);
-  controller.endTransmission();
+  SUBCASE("an SIO, then EEFCT") {
+    controller.startf(1);
+    controller.endTransmission();
+  }
   CHECK(wakeups.highestPriorityTask() == Task::ETHER);
 }
 
