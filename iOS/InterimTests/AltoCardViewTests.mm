@@ -152,6 +152,17 @@ static const CGSize ALTO_SCREEN = { 606, 808 };
   XCTAssertLessThan(CGRectGetMaxY(_card.screenshotButton.frame), CGRectGetMinY(_card.typeButton.frame));
 }
 
+- (void)testShowsTheWholeNameOfAnAltoInTwoLinesWhenItNeedsThem {
+  AltoCardView* card = [[AltoCardView alloc] initWithLabel:@"101 Alto II XM: FTP Server" run:TestRuns::blank()];
+  card.frame         = CARD;
+  [card layoutIfNeeded];
+  const CGSize name  = card.nameLabel.frame.size;
+  const CGSize whole = [card.nameLabel.text boundingRectWithSize:CGSizeMake(name.width, CGFLOAT_MAX) options:NSStringDrawingUsesLineFragmentOrigin attributes:@{ NSFontAttributeName : card.nameLabel.font } context:nil].size;
+  XCTAssertFalse(card.powerButton.hidden);
+  XCTAssertEqual(card.nameLabel.numberOfLines, 2);
+  XCTAssertLessThanOrEqual(whole.height, name.height);
+}
+
 - (void)testKeepsTheButtonThatClosesItLightOnItsDarkGroundInTheLightAppearanceToo {
   XCTAssertEqual(_card.closeButton.buttonType, UIButtonTypeClose);
   XCTAssertEqual(_card.closeButton.overrideUserInterfaceStyle, UIUserInterfaceStyleDark);

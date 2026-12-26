@@ -81,6 +81,7 @@ static NSString* stringOf(const std::string& text) {
   self.clipsToBounds          = YES;
   _nameLabel.font             = [UIFont systemFontOfSize:NAME_SIZE weight:UIFontWeightSemibold];
   _nameLabel.textColor        = UIColor.whiteColor;
+  _nameLabel.numberOfLines    = 2;
   _infoView.backgroundColor   = UIColor.clearColor;
   _infoView.layer.borderWidth = 0;
 }

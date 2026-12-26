@@ -57,7 +57,7 @@ label over its text in monospace, and at its right a ▶ button that focuses the
 chosen command stays chosen. Between the info and the commands, Screenshot shares the screen of the Alto as a PNG of 606 x 808, a pixel for each of its points, named after its run
 as on the web (`ShareSheet`): Photos, Files, Copy or another app. `InterimMachine_iOS` keeps its card up to date.
 
-Right of its name, at the other end from the ×, the card has Power off / Power on, unless the `power` of its run or machine is `"auto"`. An Alto that is off has a black
+Right of its name, which takes two lines when it is long, at the other end from the ×, the card has Power off / Power on, unless the `power` of its run or machine is `"auto"`. An Alto that is off has a black
 screen with Power on in its middle, whatever its `power` says. Power off asks first (`PowerOffQuestion` of `cpp/InterimHost`), Power on does not: powering it off loses its memory and keeps its packs, its host address and
 its printed pages; the other Altos go on. A room with an Alto off can be saved, one with a halted Alto cannot.
 
