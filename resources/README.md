@@ -69,6 +69,8 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      `[ivy]<poppy>`, the server and directory that its links name, out of it, so that they open the copies on the pack.
      `laurel-programs.dsk` has Laurel 6.1 with two of the programs that it runs, BASIC and Kal, and our `tools/laurel-pack/profile.txt`,
      the `Laurel.Profile` that Laurel asks for before it starts.
+     `sil.dsk` starts from a pack of `tools/pack-repairs`, `repaired/` and its name in place of the OS disk, and adds three drawings of the
+     optical mouse to the Sil of `stancsl.dsk`.
      `poppy-net.dsk` has the same documents with their links as they were, and `Chat.run`: `./build-ivy-pack.sh` stores them on Ivy
      from it. `cholla.dsk` has Cholla, one of its original recipes and a lot of wafers of our own, from `tools/cholla-pack/`:
      `laurel-mail/file.txt` is turned by `tools/laurel-mail-file` into a mail file of Laurel, which is what Cholla reads, and

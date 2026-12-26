@@ -291,7 +291,7 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"madtest.json", {"MADTEST"}},
   {"markup.json", {"MARKUP"}},
   {"neptune.json", {"Neptune"}},
-  {"sil.json", {"Sil"}},
+  {"sil.json", {"Sil OMCircuit.sil", "Sil OpticalMouse.sil", "Sil om-fig10.sil", "Sil"}},
   {"clark-games.json", {"AClock", "Dali", "Equinox", "Kal", "Kal60", "Kinetic4", "Maze", "PacMan7", "Polygons", "Pool", "PPong"}},
   {"mesa5.json", {"Binder", "Bravo", "Compiler", "Mesa", "Neptune", "Mesa tachy"}},
   {"st76-boots.json", {"Install", "resume calendar.boot", "resume xmcalendar.boot", "resume QuickSilver.boot"}},

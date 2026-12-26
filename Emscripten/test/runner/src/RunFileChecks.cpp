@@ -61,7 +61,7 @@ const std::map<std::string, std::vector<std::string>>         RunFileChecks::TYP
   { "madtest.json", { "MADTEST" } },
   { "markup.json", { "MARKUP" } },
   { "neptune.json", { "Neptune" } },
-  { "sil.json", { "Sil" } },
+  { "sil.json", { "Sil OMCircuit.sil", "Sil OpticalMouse.sil", "Sil om-fig10.sil", "Sil" } },
   { "missile-command.json", { "missile" } },
   { "pinball.json", { "Pinball", "Pinball-easy" } },
   { "star-wars.json", { "StarWars" } },
