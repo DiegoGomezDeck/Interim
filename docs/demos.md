@@ -88,6 +88,8 @@ of what it shows, folded, with links to its sources: Wikipedia, those who made i
   dashes and a copy in a mirror, as in the photos of Draw in BYTE of September 1981.
 - `jam` is JaM, the language that PostScript comes from: you type a line and it draws. `griffin` makes illustrations of lines, curves and filled areas, and
   has ten of PARC to open. `./fetch-resources.sh` builds the pack of each from its files in the second archive of the Computer History Museum.
+- `simmos` is SimMOS, a simulator of chips of 1980 that works inside JaM: you write a gate of three transistors and try it, then a shift register, and then a
+  circuit of PARC with 581 transistors, where it finds wires that are not joined. `./fetch-resources.sh` builds its pack.
 - `viewdata` draws a table of numbers as a surface in three dimensions, that you turn and zoom in on with the mouse: ViewData, of 1977, with a table of ours.
   `./fetch-resources.sh` builds its pack from the program in the archive of the Computer History Museum.
 - Photographs: in the room `network-photos` an Alto shows with ShowAIS, of 1980, photographs of PARC's archive that Ivy, a file server, keeps: the building of PARC, a mandrill,
@@ -217,6 +219,7 @@ script downloads them, as they have the packs inside; without its file a room or
 | `network-mail.snapshot` | The room `network-mail` with its mail server and its Gateway in operation, and Laurel open for Alan and Adele: only the letter is left to write |
 | `xmsmall.snapshot` | The run `xmsmall` with Smalltalk-76 open and the three demos Steve Jobs saw written, the first one selected: only `doit` is left |
 | `griffin-three-altos.snapshot` | The run `griffin` with the three Altos of AltoCover drawn, which takes ten minutes, to draw on top of them |
+| `simmos-ready.snapshot` | The run `simmos` with SimMOS loaded, which takes two and a half minutes, to go straight to the first gate |
 | `network-poppy.snapshot` | The room `network-poppy` with its Gateway and Ivy in operation, and Poppy open for Alan and Adele: only `Info` is left |
 | `smalltalks.snapshot` | The room `smalltalks` with its three Smalltalks open |
 

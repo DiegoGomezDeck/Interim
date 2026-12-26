@@ -189,7 +189,7 @@ static const std::map<std::string, std::set<std::string>> RUNS_ABOUT = {
   {"demos", {"alto-clock.json", "dali-clock.json", "dancing-cube.json", "globe.json", "kal.json", "kaleidoscope.json", "kinetic.json", "petal.json", "polygons.json"}},
   {"office", {"bravo.json", "bravox.json", "bravox-bfs.json", "bravox54.json", "calculator.json", "cholla.json", "crumple.json", "dds.json", "draw.json", "fog.json", "font-sampler.json", "fred.json", "griffin.json", "gsl.json", "gypsy.json", "icarus.json", "markup.json", "mockingbird.json", "nonprog.json", "nonprog-bfs.json", "poppy.json", "proofreader.json", "sil.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json", "straw.json", "symmetry.json", "tex.json", "ugh.json", "viewdata.json"}},
   {"network", {"cable-diag.json", "gateway.json", "ifs.json", "ivy.json", "onedisklily.json"}},
-  {"programming", {"animation.json", "animbkup.json", "basic.json", "bcpl.json", "bcplprog.json", "boggsifsscavdisk.json", "diablo44-blank.json", "jam.json", "johnsson-3kramtest.json", "josh.json", "menuedit.json", "mesa5.json", "mesa6.json", "mesaprog.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
+  {"programming", {"animation.json", "animbkup.json", "basic.json", "bcpl.json", "bcplprog.json", "boggsifsscavdisk.json", "diablo44-blank.json", "jam.json", "johnsson-3kramtest.json", "josh.json", "menuedit.json", "mesa5.json", "mesa6.json", "mesaprog.json", "music.json", "simmos.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
   {"tests", {"crttest.json", "diag.json", "diags.json", "dmt.json", "keytest.json", "madtest.json", "orbittest.json", "tdisk4.json", "tdisk8.json"}},
   {"system", {"alto-boots.json", "experimental.json", "ifs-trident.json", "neptune.json", "os12.5.empty.json", "os20.16.empty.json", "stancsl.json", "trident-blank.json"}}
 };
@@ -284,6 +284,7 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"font-sampler.json", {"Bravo/n Fonts.bravo", "Spruce print Fonts.press", "Spruce print CloverCharactersIntro.press", "Spruce print CloverCharactersC3.press", "Spruce print CloverCharactersMP.press"}},
   {"griffin.json", {"Griffin"}},
   {"gypsy.json", {"12/18 1200", "gypsy"}},
+  {"simmos.json", {"Mesa JaM (Util.jam).run (SimMOS.jam).run", "(a) (GND) (out) etrans (b) (GND) (out) etrans (out) (out) (VDD) dtrans", "(ins) [ (a) (b) ] .def (outs) [ (out) ] .def (a) (0011) .def (b) (0101) .def", "ins outs arraysim ins arraystrings outs arraystrings", "(Shift.jam) .run", "(Chip.jam) .run", ".quit"}},
   {"kids.json", {"Mesa Maze", "Copy Page.press _ Maze.press; Spruce print Page.press", "Copy Page.press _ Maze-solutions.press; Spruce print Page.press", "Mesa Puzzle", "Zoo.words", "Copy Page.press _ Puzzle.press; Spruce print Page.press", "Mesa Math", "Copy Page.press _ Math.drill; Spruce print Page.press", "Copy Page.press _ Math.key; Spruce print Page.press"}},
   {"jam.json", {"JaM", "300 300 .translate 120 (0 0 .moveto 250 0 .drawto 3 .rotate) .cvx .rept -300 -300 .translate", ".erase", "(util.jam) .run", "(tree.jam) .run", "20 230 .translate 2 2 .scale 6 tree", ".quit"}},
   {"crttest.json", {"CRTTEST"}},
@@ -519,4 +520,12 @@ TEST_CASE("The web run griffin can start from a snapshot with the three Altos of
   CHECK(room.snapshots()[0].help().find("RED on Edit, and wait until its two menus show") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("in the order of the picture that the steps below show") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("RED on Close") != std::string::npos);
+}
+
+TEST_CASE("The web run simmos can start from a snapshot with SimMOS loaded, which takes three minutes, and its help says how to try a NOR gate, a shift register and a chip of PARC") {
+  const Room room = roomOfRun("simmos.json");
+  REQUIRE(room.snapshots().size() == 1);
+  CHECK(room.snapshots()[0].file() == "snapshots/simmos-ready.snapshot");
+  CHECK(room.snapshots()[0].help().find("(Shift.jam) .run") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("(Chip.jam) .run") != std::string::npos);
 }

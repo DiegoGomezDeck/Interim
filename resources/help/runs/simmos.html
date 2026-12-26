@@ -1,0 +1,46 @@
+<p>Before making a chip, its designers want to know whether it will work. SimMOS takes the list of its transistors and says what comes out for what goes in. You write one of three transistors, then a register, and in the end you try a circuit of PARC with 581.</p>
+<details data-include="disks"></details>
+<p>SimMOS works inside JaM, the language that PostScript comes from: first the names, in parentheses, and then what to do with them.</p>
+<ol>
+  <li>
+    <h3>Start SimMOS</h3>
+    <p><code class="type">Mesa JaM (Util.jam).run (SimMOS.jam).run</code></p>
+    <p class="see">Lines of <samp>*</samp> while it loads, for about two and a half minutes, and then <samp>SimMOS</samp> and <samp>&gt;&gt;&gt;</samp>. Do not type before it: some letters would get lost.</p>
+  </li>
+  <li>
+    <h3>Make a gate of three transistors</h3>
+    <p><code class="type">(a) (GND) (out) etrans (b) (GND) (out) etrans (out) (out) (VDD) dtrans</code></p>
+    <p>Each <code>etrans</code> is a switch: its first name opens it, and it joins the other two. If <code>a</code> or <code>b</code> is 1, <code>out</code> is joined to <code>GND</code>, which is 0. If not, the last transistor, joined to the power, <code>VDD</code>, makes it 1. That is a NOR gate.</p>
+  </li>
+  <li>
+    <h3>Try it</h3>
+    <p>Say first what goes in, one digit for each step:</p>
+    <p><code class="type">(ins) [ (a) (b) ] .def (outs) [ (out) ] .def (a) (0011) .def (b) (0101) .def</code></p>
+    <p>Then simulate:</p>
+    <p><code class="type">ins outs arraysim ins arraystrings outs arraystrings</code></p>
+    <p class="see">In less than half a minute, <samp>1000 = out</samp> under <samp>0011 = a</samp> and <samp>0101 = b</samp>: it is 1 only when both are 0.</p>
+  </li>
+  <li>
+    <h3>A shift register</h3>
+    <p><code class="type">(Shift.jam) .run</code></p>
+    <p class="see">A <samp>&gt;</samp> for each thing it reads, for less than a minute. Wait until they stop.</p>
+    <p><code class="type">ins outs arraysim ins arraystrings outs arraystrings</code></p>
+    <p class="see">In about a minute, the <samp>1101</samp> that goes in moves one place to the right in each of the four cells. <samp>X</samp> is what is not known yet, because nothing has reached that cell.</p>
+  </li>
+  <li>
+    <h3>A circuit of PARC</h3>
+    <p><code class="type">(Chip.jam) .run</code></p>
+    <p class="see">In a little over a minute, <samp>426 enhancement mode transistors</samp> and <samp>155 depletion mode transistors</samp>, and then the <samp>&gt;</samp>.</p>
+    <p><code class="type">ins outs arraysim ins arraystrings outs arraystrings</code></p>
+    <p class="see">In a little over two minutes, six signals in and six out. What goes in by <samp>In1</samp>, <samp>In4</samp> and <samp>TransIn</samp> comes out nine clocks later, <samp>TransIn</samp> turned over: 1 for 0.</p>
+    <p><samp>Out2</samp> is always 0, and <samp>Out3</samp> and <samp>InvalidOut</samp> are always <samp>X</samp>: in this file some wires, and one line of the power, are not joined to the rest. To find that before making the chip is what a simulator is for.</p>
+  </li>
+  <li>
+    <h3>Leave SimMOS</h3>
+    <p><code class="type">.quit</code></p>
+  </li>
+</ol>
+<details><summary>What goes in, to change it</summary><p>After step 4, <code>(in) (101010000000) .def</code> puts other digits into the register. Simulate again to see them move. The digits must be as many as before.</p></details>
+<details data-include="executive"></details>
+<details data-include="history-simmos"></details>
+<details data-include="history-jam"></details>

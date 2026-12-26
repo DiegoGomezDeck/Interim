@@ -54,6 +54,7 @@ const std::map<std::string, std::vector<std::string>>         RunFileChecks::TYP
   { "font-sampler.json", { "Bravo/n Fonts.bravo", "Spruce print Fonts.press", "Spruce print CloverCharactersIntro.press", "Spruce print CloverCharactersC3.press", "Spruce print CloverCharactersMP.press" } },
   { "griffin.json", { "Griffin" } },
   { "gypsy.json", { "12/18 1200", "gypsy" } },
+  { "simmos.json", { "Mesa JaM (Util.jam).run (SimMOS.jam).run", "(a) (GND) (out) etrans (b) (GND) (out) etrans (out) (out) (VDD) dtrans", "(ins) [ (a) (b) ] .def (outs) [ (out) ] .def (a) (0011) .def (b) (0101) .def", "ins outs arraysim ins arraystrings outs arraystrings", "(Shift.jam) .run", "(Chip.jam) .run", ".quit" } },
   { "kids.json", { "Mesa Maze", "Copy Page.press _ Maze.press; Spruce print Page.press", "Copy Page.press _ Maze-solutions.press; Spruce print Page.press", "Mesa Puzzle", "Zoo.words", "Copy Page.press _ Puzzle.press; Spruce print Page.press", "Mesa Math", "Copy Page.press _ Math.drill; Spruce print Page.press", "Copy Page.press _ Math.key; Spruce print Page.press" } },
   { "jam.json", { "JaM", "300 300 .translate 120 (0 0 .moveto 250 0 .drawto 3 .rotate) .cvx .rept -300 -300 .translate", ".erase", "(util.jam) .run", "(tree.jam) .run", "20 230 .translate 2 2 .scale 6 tree", ".quit" } },
   { "crttest.json", { "CRTTEST" } },
@@ -224,9 +225,9 @@ void RunFileChecks::testCommittedFilesSayWhatTheyAreAndWhatToDo(Report& report) 
   }
   std::sort(threeK.begin(), threeK.end());
   std::vector<std::string> wanted = commanded;
-  wanted.insert(wanted.end(), { "basic.json", "cholla.json", "gateway.json", "griffin.json", "jam.json", "kal.json", "kids.json", "mockingbird.json", "straw.json", "tex.json" });
+  wanted.insert(wanted.end(), { "basic.json", "cholla.json", "gateway.json", "griffin.json", "jam.json", "kal.json", "kids.json", "mockingbird.json", "simmos.json", "straw.json", "tex.json" });
   std::sort(wanted.begin(), wanted.end());
-  report.check("runs: the 3K control RAM is for the Smalltalk-80 runs, the Mesa Alto Gateway, whose GateParameterAlto stops on the 1K RAM, Griffin, JaM, Mockingbird, Straw, TeX and the programs for children, written in Mesa 6, whose screen stays blank on it, BASIC and Kal, which refuse to run without it, and Cholla, which misses clicks on it", threeK == wanted, strings(threeK).stringify());
+  report.check("runs: the 3K control RAM is for the Smalltalk-80 runs, the Mesa Alto Gateway, whose GateParameterAlto stops on the 1K RAM, Griffin, JaM, Mockingbird, SimMOS, Straw, TeX and the programs for children, written in Mesa 6, whose screen stays blank on it, BASIC and Kal, which refuse to run without it, and Cholla, which misses clicks on it", threeK == wanted, strings(threeK).stringify());
   const auto helpOf = [&runs](const std::string& file) {
     for (const CommittedFiles::File& run : runs) {
       if (run.file == file) {
