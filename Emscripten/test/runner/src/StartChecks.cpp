@@ -22,6 +22,15 @@ const std::string StartChecks::RUN_DOCTEST_UNCOLORED_WITH_THE_RESOURCES = R"(([r
   window.Module = { arguments: ['--no-colors'], preRun: [preloadResources], onExit: status => console.log('EXIT ' + status) };
 })";
 const std::string StartChecks::FIRST_FRAME_ACTIVITY = R"({"halted":false,"cycles":0,"tasks":[],"mpc":"0","pc":"0","pcMoving":false,"drives":[],"tridents":[],"dac":0})";
+const std::string StartChecks::FETCH_THE_RUN_LATE   = R"(() => {
+  const nativeFetch = window.fetch;
+  window.fetch = async (url, options) => {
+    if (String(url).endsWith('runs/xmsmall.json')) {
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    return nativeFetch(url, options);
+  };
+})";
 
 StartChecks::StartChecks(const BrowserTests& tests) :
   _tests(tests),
@@ -102,8 +111,8 @@ void StartChecks::checkNoUnitTestSkipped(Report& report, const std::vector<std::
 }
 
 void StartChecks::testAppShowsTheScreenAndTheBanner(Report& report) const {
-  const App         app(_tests);
-  const std::string size = app.page().evaluate("() => { const c = document.getElementById('altoScreen0'); return c.width + 'x' + c.height; }").asString();
+  const App         app(_tests, App::XMSMALL_RUN, {}, { { FETCH_THE_RUN_LATE, JSON() } });
+  const std::string size = app.page().waitForFunction("() => { const c = document.getElementById('altoScreen0'); return c === null ? null : c.width + 'x' + c.height; }").asString();
   report.check("app: the canvas is the Alto screen, 606x808", size == "606x808", size);
   app.checkBanner(report);
   app.checkNoPageErrors(report);

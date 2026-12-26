@@ -19,6 +19,7 @@ private:
   static const long long   ALTO_I_DATE_PROMPT_CYCLE   = 30000000;
   static const std::string RUN_DOCTEST_UNCOLORED_WITH_THE_RESOURCES;
   static const std::string FIRST_FRAME_ACTIVITY;
+  static const std::string FETCH_THE_RUN_LATE;
 
   const BrowserTests& _tests;
   const Resources     _resources;
