@@ -1,7 +1,7 @@
 {
   "name": "Chess for two (network-chess)",
   "description": "Two Alto IIs with the games disk on the room's Ethernet cable, stations 101 and 102, play chess: each move shows on both boards and in both lists of moves, and the program refuses the illegal ones",
-  "help": "Stations 101 and 102 play chess over the room's cable. Click or tap an Alto to work on it. On both type `Chess` and Return, and wait about a minute for the board. On 101 click RED (left) on the word `Opponent:`, type `102#`, not too fast, and click `Open!`: 101 has the white pieces and 102 the black ones. BLUE (right) on a piece and then RED (left) on a square moves it.",
+  "help": "Stations 101 and 102 play chess over the room's cable. Click or tap an Alto to work on it. On both type `Chess` and Return, and wait about a minute for the board. On 101 click RED (left) on the word `Opponent:`, type `102#` and click `Open!`: 101 has the white pieces and 102 the black ones. BLUE (right) on a piece and then RED (left) on a square moves it.",
   "screenshot": "screenshots/network-chess.png",
   "topics": ["games", "network"],
   "machines": [
@@ -9,7 +9,7 @@
       "label": "101: Chess, the white pieces",
       "name": "Games (games)",
       "description": "Alto games disk",
-      "help": "101 plays against 102. Type `Chess` and Return: the board shows in about a minute. Click RED (left) on the word `Opponent:`, not in its box, and type `102#`, the address of the other Alto, one key at a time: typed fast, letters are lost. Then click `Open!`; at `Done!` you have the white pieces. BLUE (right) on a piece and then RED (left) on a square moves it. To write to 102 click the word `Messages:`, type a line and Return. `Reset!` starts another game and `Quit!` leaves it, on both Altos. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "help": "101 plays against 102. Type `Chess` and Return: the board shows in about a minute. Click RED (left) on the word `Opponent:`, not in its box, and type `102#`, the address of the other Alto. Then click `Open!`; at `Done!` you have the white pieces. BLUE (right) on a piece and then RED (left) on a square moves it. To write to 102 click the word `Messages:`, type a line and Return. `Reset!` starts another game and `Quit!` leaves it, on both Altos. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
       "commands": [
         {"label": "Start Chess", "text": "Chess"}
       ],

@@ -327,7 +327,7 @@ TEST_CASE("The web's network-battleship room gives each station BattleShip and t
   CHECK(room.machine(1).run().help().find("`101#`") != std::string::npos);
 }
 
-TEST_CASE("The web's network-chess room gives each station Chess to start it, and says in the help of 101 the address of the other, to type by hand, as Chess loses letters typed as fast as a command (rooms/network-chess.json)") {
+TEST_CASE("The web's network-chess room gives each station Chess to start it, and says in the help of 101 the address of the other, which goes with no Return (rooms/network-chess.json)") {
   const Room room = WebRooms::twoStationsOnTheCable("network-chess.json");
   CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Chess\r" });
   CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "Chess\r" });

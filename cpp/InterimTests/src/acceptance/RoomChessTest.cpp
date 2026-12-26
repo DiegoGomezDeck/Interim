@@ -9,7 +9,6 @@
 #include "acceptance/ScreenArea.hpp"
 #include "acceptance/ScreenPoint.hpp"
 #include "demos/WebRooms.hpp"
-#include "input/KeyboardCharacters.hpp"
 #include "input/MouseButton.hpp"
 
 #include <string>
@@ -27,7 +26,7 @@ static const long long   EXECUTIVE_CYCLE    = 60000000;
 static const long long   CHESS_CYCLES       = 420000000;
 static const long long   MOUSE_CYCLES       = 15000000;
 static const long long   CLICK_CYCLES       = 2000000;
-static const long long   KEY_CYCLES         = 4000000;
+static const long long   ADDRESS_CYCLES     = 15000000;
 static const long long   CONNECTION_CYCLES  = 60000000;
 static const long long   MOVE_CYCLES        = 40000000;
 static const int         SQUARE_SIDE        = 60;
@@ -61,28 +60,6 @@ static void click(CabledRoomRun* roomRun, int station, const ScreenPoint& point,
   roomRun->runFor(MOUSE_CYCLES);
 }
 
-static void strike(CabledRoomRun* roomRun, int station, AltoKey key) {
-  InputPacer* const pacer = roomRun->station(station).session()->input()->pacer();
-  pacer->keyDown(key);
-  roomRun->runFor(KEY_CYCLES);
-  pacer->keyUp(key);
-  roomRun->runFor(KEY_CYCLES);
-}
-
-static void typeByHand(CabledRoomRun* roomRun, int station, const std::string& text) {
-  const KeyboardCharacters characters;
-  InputPacer* const        pacer = roomRun->station(station).session()->input()->pacer();
-  for (const char character : text) {
-    if (characters.isShifted(character)) {
-      pacer->keyDown(AltoKey::SHIFT_LEFT);
-      roomRun->runFor(KEY_CYCLES);
-    }
-    strike(roomRun, station, characters.keyOf(character));
-    pacer->keyUp(AltoKey::SHIFT_LEFT);
-    roomRun->runFor(KEY_CYCLES);
-  }
-}
-
 static void movePiece(CabledRoomRun* roomRun, int station, const ChessSquare& from, const ChessSquare& to) {
   click(roomRun, station, centerOf(from), MouseButton::BLUE);
   click(roomRun, station, centerOf(to), MouseButton::RED);
@@ -90,7 +67,7 @@ static void movePiece(CabledRoomRun* roomRun, int station, const ChessSquare& fr
   roomRun->runFor(MOVE_CYCLES);
 }
 
-TEST_CASE("The web's network-chess room puts two Alto IIs on games.dsk on the room's cable as stations 101 and 102: with 102's address typed as the Opponent on 101, Open connects them with no name server; the pawn 101 moves to e4 stands there on 102 too, and the one 102 answers with at e5 on 101, both screens list the two moves, ink for ink, and a message typed on 101 shows on 102; written to build/InterimTests/network-chess-101.png and network-chess-102.png" * doctest::skip(WITHOUT_GAMES_PACK) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+TEST_CASE("The web's network-chess room puts two Alto IIs on games.dsk on the room's cable as stations 101 and 102: with 102's address typed as the Opponent on 101 as fast as Interim types a text, no letter of it lost, Open connects them with no name server; the pawn 101 moves to e4 stands there on 102 too, and the one 102 answers with at e5 on 101, both screens list the two moves, ink for ink, and a message typed on 101 shows on 102; written to build/InterimTests/network-chess-101.png and network-chess-102.png" * doctest::skip(WITHOUT_GAMES_PACK) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const Room     room = WebRooms::twoStationsOnTheCable("network-chess.json");
   CabledRoomRun  roomRun(room);
   CabledStation& white = roomRun.station(0);
@@ -100,7 +77,8 @@ TEST_CASE("The web's network-chess room puts two Alto IIs on games.dsk on the ro
   black.type(WebRooms::typedBy(room.machine(1), "Start Chess"));
   roomRun.runFor(CHESS_CYCLES);
   click(&roomRun, 0, OPPONENT, MouseButton::RED);
-  typeByHand(&roomRun, 0, "102#");
+  white.type("102#");
+  roomRun.runFor(ADDRESS_CYCLES);
   click(&roomRun, 0, OPEN, MouseButton::RED);
   roomRun.runFor(CONNECTION_CYCLES);
   const std::string emptyE4 = pieceOn(&black, E4);
@@ -117,8 +95,7 @@ TEST_CASE("The web's network-chess room puts two Alto IIs on games.dsk on the ro
 
   const std::string silence = black.ink(ANSWER);
   click(&roomRun, 0, MESSAGES, MouseButton::RED);
-  typeByHand(&roomRun, 0, "good");
-  strike(&roomRun, 0, AltoKey::RETURN);
+  white.type("good\r");
   roomRun.runFor(MOVE_CYCLES);
   const std::string whiteScreen = white.writeScreen("network-chess-101.png");
   const std::string blackScreen = black.writeScreen("network-chess-102.png");

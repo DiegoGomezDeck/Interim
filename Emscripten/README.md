@@ -523,8 +523,8 @@ it a Klingon). `network-teleswat.json` puts two Alto IIs on the non-programmers'
 `network-battleship.json` puts two Alto IIs on the games disk (the run `games`) on the cable, for a game of BattleShip: each
 types the address of the other, `102#` and `101#`, in the box under Opponent, so it needs no name server.
 `network-chess.json` and `network-go.json` put two Alto IIs on the games disk (the run `games`) on the cable, for a game of Chess or
-of Go: station 101 gives the address of the other, `102#`, so neither needs a name server. Chess loses letters typed as fast as
-a command, so its address is typed by hand and is not a command of the card.
+of Go: station 101 gives the address of the other, `102#`, so neither needs a name server. In Chess the address goes
+with no Return, so it is not a command of the card.
 `network-smalltalk-ftp.json` puts Smalltalk-76 (the run `xmst76`), station 101, and an FTP server on the run `st76`'s
 pack, station 102, on the cable: Smalltalk's `FtpDirectory` leaves for `Ftp`, which fetches elf.pic, and comes back to
 show it.
