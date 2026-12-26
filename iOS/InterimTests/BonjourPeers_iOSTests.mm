@@ -9,7 +9,7 @@
 #include <vector>
 
 static const int            ANY_FREE_PORT = 0;
-static const int            MAX_TRIES     = 100;
+static const int            MAX_TRIES     = 400;
 static const NSTimeInterval TRY_SECONDS   = 0.1;
 static const unsigned short FROM_FIRST    = 0001042;
 static const unsigned short FROM_SECOND   = 0001043;
