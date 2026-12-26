@@ -5,9 +5,9 @@
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/CabledRoomRun.hpp"
 #include "acceptance/CabledStation.hpp"
-#include "acceptance/ScreenArea.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
-#include "acceptance/WebRooms.hpp"
+#include "acceptance/ScreenArea.hpp"
+#include "demos/WebRooms.hpp"
 #include "input/MouseButton.hpp"
 
 #include <string>

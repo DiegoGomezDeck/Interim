@@ -25,6 +25,12 @@ assertEquals "" "$(acceptanceTestFilesOutOfTheSuite)" \
 assertEquals "" "$(grep -rl --exclude-dir=acceptance -e 'TEST_SUITE' "${TESTS_SOURCES}" || true)" \
    "the unit test files declare no suite, so they are what the acceptance suite excludes"
 
+assertEquals "HelpTextsTest.cpp
+PackOriginsTest.cpp
+WebRoomsTest.cpp
+WebRunsTest.cpp" "$(cd "${TESTS_SOURCES}/demos" 2> /dev/null && ls *Test.cpp)" \
+   "the tests of the committed runs, rooms and help texts, which need no ROM nor disk, are unit tests, so GitHub runs them too"
+
 longAcceptanceSuiteOfTheTests() {
    sed -n -e 's/^ *static constexpr const char\* SUITE *= "\(.*\)";$/\1/p' "${TESTS_SOURCES}/acceptance/LongAcceptanceTests.hpp"
 }

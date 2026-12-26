@@ -4,7 +4,7 @@
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/InterimResources.hpp"
-#include "acceptance/WebRooms.hpp"
+#include "demos/WebRooms.hpp"
 #include "fakes/RunClockFake.hpp"
 #include "running/ConsoleRun.hpp"
 #include "session/NoEthernetCable.hpp"

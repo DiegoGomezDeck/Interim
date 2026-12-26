@@ -5,7 +5,7 @@
 #include "RunCatalogue.hpp"
 #include "RunJSON.hpp"
 #include "RunTopic.hpp"
-#include "acceptance/CommittedRuns.hpp"
+#include "demos/CommittedRuns.hpp"
 #include "files/RunFolderFiles.hpp"
 
 #include <algorithm>
@@ -15,8 +15,6 @@
 #include <string>
 #include <vector>
 
-
-TEST_SUITE_BEGIN("acceptance");
 
 TEST_CASE("RunCatalogue reads every run the web launcher offers, with no problem") {
   const RunFolderFiles folder(CommittedRuns::runFolder());
@@ -503,5 +501,3 @@ TEST_CASE("The web run griffin can start from a snapshot with the three Altos of
   CHECK(room.snapshots()[0].help().find("in the order of the picture that the steps below show") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("RED on Close") != std::string::npos);
 }
-
-TEST_SUITE_END();

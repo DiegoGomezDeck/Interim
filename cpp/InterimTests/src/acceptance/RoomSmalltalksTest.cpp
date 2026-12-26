@@ -7,9 +7,9 @@
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "acceptance/ScreenArea.hpp"
 #include "acceptance/ScreenPoint.hpp"
-#include "acceptance/WebRooms.hpp"
-#include "input/MouseButton.hpp"
+#include "demos/WebRooms.hpp"
 #include "input/AltoKey.hpp"
+#include "input/MouseButton.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 
 #include <filesystem>

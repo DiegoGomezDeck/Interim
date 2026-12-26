@@ -94,7 +94,7 @@ doubtAboutTree() {
       echo "The checkout has changes that are not committed"
    elif [ "$(treeOf HEAD)" != "${tree}" ]; then
       echo "The branch moved while the checks ran"
-   elif changesCpp "${changedFiles}"; then
+   elif changesNativeTests "${changedFiles}"; then
       [ -z "$(releaseTestsMissingSomething)" ] || echo "Some tests were skipped, as something they need is missing here"
    elif ! isVerified "$(treeOf "${checkedCommit}")"; then
       echo "The changes did not need every check, and the tree before them is not verified"
@@ -173,10 +173,10 @@ durationText() {
 }
 
 testToolsAndReleaseIfChanged() {
-   if changesCpp "$1"; then
+   if changesNativeTests "$1"; then
       testToolsWhileReleaseTestsRun
    else
-      echo "No change in cpp/: the release tests are skipped."
+      echo "No change in cpp/, resources/runs/, resources/rooms/ nor resources/help/: the release tests are skipped."
       timedStep "tools tests" runToolsTests
    fi
 }
@@ -194,8 +194,8 @@ testToolsWhileReleaseTestsRun() {
    return "${status}"
 }
 
-changesCpp() {
-   changesAny "$1" cpp/
+changesNativeTests() {
+   changesAny "$1" cpp/ resources/runs/ resources/rooms/ resources/help/
 }
 
 buildWasmIfChanged() {

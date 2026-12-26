@@ -5,8 +5,8 @@
 #include "Run.hpp"
 #include "RunCatalogue.hpp"
 #include "RunCommand.hpp"
-#include "acceptance/CommittedRuns.hpp"
-#include "acceptance/WebRooms.hpp"
+#include "demos/CommittedRuns.hpp"
+#include "demos/WebRooms.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "help/HelpText.hpp"
 #include "help/TextScanner.hpp"
@@ -20,8 +20,6 @@
 #include <string>
 #include <vector>
 
-
-TEST_SUITE_BEGIN("acceptance");
 
 static const std::filesystem::path RESOURCES = std::filesystem::path(CommittedRuns::roomFolder()).parent_path();
 static const std::filesystem::path HELP      = RESOURCES / "help";
@@ -441,5 +439,3 @@ TEST_CASE("A help that says the printed sheets can be kept as PNG says that it i
     }
   }
 }
-
-TEST_SUITE_END();

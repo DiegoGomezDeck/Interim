@@ -8,7 +8,7 @@
 #include "acceptance/CabledStation.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "acceptance/ScreenArea.hpp"
-#include "acceptance/WebRooms.hpp"
+#include "demos/WebRooms.hpp"
 #include "input/MouseButton.hpp"
 #include "screen/ALFont.hpp"
 #include "screen/ALFontFile.hpp"

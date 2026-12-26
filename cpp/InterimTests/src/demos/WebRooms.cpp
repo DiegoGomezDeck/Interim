@@ -5,7 +5,7 @@
 #include "RoomJSON.hpp"
 #include "RoomLane.hpp"
 #include "RunCommand.hpp"
-#include "acceptance/CommittedRuns.hpp"
+#include "demos/CommittedRuns.hpp"
 #include "files/RunFolderFiles.hpp"
 
 #include <stdexcept>

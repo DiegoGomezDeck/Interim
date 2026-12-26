@@ -6,11 +6,11 @@
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/CabledRoomRun.hpp"
 #include "acceptance/CabledStation.hpp"
-#include "acceptance/CommittedRuns.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
-#include "files/PackFileWords.hpp"
 #include "acceptance/UGHUser.hpp"
-#include "acceptance/WebRooms.hpp"
+#include "demos/CommittedRuns.hpp"
+#include "demos/WebRooms.hpp"
+#include "files/PackFileWords.hpp"
 #include "files/RunFolderFiles.hpp"
 
 #include <string>

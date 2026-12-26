@@ -1,6 +1,5 @@
 #include "doctest.h"
 
-#include "files/PackFileWords.hpp"
 #include "Room.hpp"
 #include "acceptance/AltoFonts.hpp"
 #include "acceptance/AltoIIDisks.hpp"
@@ -10,8 +9,9 @@
 #include "acceptance/GatewayOperator.hpp"
 #include "acceptance/InterimResources.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
-#include "acceptance/WebRooms.hpp"
+#include "demos/WebRooms.hpp"
 #include "display/FrameBuffer.hpp"
+#include "files/PackFileWords.hpp"
 #include "screen/ALFont.hpp"
 #include "screen/ALFontFile.hpp"
 #include "snapshots/RoomSnapshot.hpp"

@@ -7,7 +7,7 @@
 #include "acceptance/CabledStation.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "acceptance/UprightSheet.hpp"
-#include "acceptance/WebRooms.hpp"
+#include "demos/WebRooms.hpp"
 #include "session/PrintTray.hpp"
 
 #include <string>

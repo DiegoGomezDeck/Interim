@@ -1,6 +1,5 @@
 #include "doctest.h"
 
-#include "files/PackFileWords.hpp"
 #include "Room.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
@@ -9,7 +8,8 @@
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "acceptance/ScreenArea.hpp"
 #include "acceptance/ScreenPoint.hpp"
-#include "acceptance/WebRooms.hpp"
+#include "demos/WebRooms.hpp"
+#include "files/PackFileWords.hpp"
 #include "input/AltoKey.hpp"
 #include "input/MouseButton.hpp"
 

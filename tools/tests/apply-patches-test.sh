@@ -197,7 +197,7 @@ assertRunsOnlyToolsTestsFor "apply-patches.sh"
 assertRunsOnlyToolsTestsFor "iOS/Interim/Info.plist"
 assertRunsOnlyToolsTestsFor "java/InterimBabel/convert.sh"
 assertRunsOnlyToolsTestsFor "resources/README.md\nREADME.md"
-assertOutput "No change in cpp/: the release tests are skipped.
+assertOutput "No change in cpp/, resources/runs/, resources/rooms/ nor resources/help/: the release tests are skipped.
 No change in cpp/, Emscripten/, resources/runs/, resources/rooms/ nor resources/help/: the wasm is not built nor tested.
 The changes did not need every check, and the tree before them is not verified: the tree is not recorded as verified." \
    "applyPatches says which steps it skips, and that the tree is not recorded"
@@ -213,18 +213,22 @@ git -C ${ROOT} push" \
 }
 
 assertTestsToolsAndWasmFor "Emscripten/InterimEmscripten/InterimEmscripten/AltoIIRunner.cpp"
-assertTestsToolsAndWasmFor "resources/runs/xmsmall.json"
-assertTestsToolsAndWasmFor "resources/rooms/two-stations.json"
-assertTestsToolsAndWasmFor "resources/help/rooms/two-stations.html"
 
-CHANGED_FILES="cpp/InterimTests/src/cpu/ALUTest.cpp" runApplyPatches tmp/tests.mbox
-assertRecorded "$(landingOf tmp/tests.mbox)
+assertTestsAllFor() {
+   CHANGED_FILES="$1" runApplyPatches tmp/tests.mbox
+   assertRecorded "$(landingOf tmp/tests.mbox)
 runToolsTests
 runTests release
 CONTAINER_RUNTIME=docker buildWasm
 CONTAINER_RUNTIME=docker testWasm release
 git -C ${ROOT} push" \
-   "applyPatches tests the tools, release and the wasm for patches that change only cpp/InterimTests/"
+      "applyPatches tests the tools, release and the wasm for patches that change only $1"
+}
+
+assertTestsAllFor "cpp/InterimTests/src/cpu/ALUTest.cpp"
+assertTestsAllFor "resources/runs/xmsmall.json"
+assertTestsAllFor "resources/rooms/two-stations.json"
+assertTestsAllFor "resources/help/rooms/two-stations.html"
 
 CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox
 assertTimes "apply-patches: all steps started at epoch 1000

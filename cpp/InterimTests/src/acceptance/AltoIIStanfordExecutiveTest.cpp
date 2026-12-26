@@ -1,14 +1,14 @@
 #include "doctest.h"
 
-#include "files/PackFileWords.hpp"
 #include "Room.hpp"
 #include "RunJSON.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/CabledRoomRun.hpp"
 #include "acceptance/CabledStation.hpp"
-#include "acceptance/CommittedRuns.hpp"
 #include "acceptance/InterimResources.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
+#include "demos/CommittedRuns.hpp"
+#include "files/PackFileWords.hpp"
 #include "files/RunFolderFiles.hpp"
 
 #include <filesystem>

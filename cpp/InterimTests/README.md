@@ -65,7 +65,7 @@ C++ unit tests of Interim (`cpp/Interim`), of the runs every host shares (`cpp/I
   same `ReferenceSnapshot`, made by the native port with fake PROMs and a made-up pack, and go on from it as from their own, and both
   save the same bytes for the same Alto; `SnapshotPortsTests` does it on iOS. A name added to the state changes
   `ReferenceSnapshot::CONTENT`, never the reference snapshot, which stands for the files people already have.
-- `src/acceptance/WebRunsTest.cpp`: `RunCatalogue` reads every run of `resources/runs/`.
+- `src/demos/`: the runs, rooms and help texts of `resources/`, read as they are in git. They need no ROM nor disk, so they are unit tests.
 - `src/acceptance/AltoFileListingDisksTest.cpp`: lists the files of xmsmall.dsk and games.dsk as `./dsk-ls.sh` does
   (`AltoFileListing` over `cpp/Interim/filesystem/`), skipped when the packs are absent.
 - `src/acceptance/AltoIIDiagnosticsTest.cpp`: Xerox diagnostics run from `diag.dsk` (DMT, DiEx, MADTEST, BFSTest), each

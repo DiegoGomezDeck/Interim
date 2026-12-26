@@ -5,8 +5,8 @@
 #include "RoomJSON.hpp"
 #include "RoomLane.hpp"
 #include "RunTopic.hpp"
-#include "acceptance/CommittedRuns.hpp"
-#include "acceptance/WebRooms.hpp"
+#include "demos/CommittedRuns.hpp"
+#include "demos/WebRooms.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "room/RoomCatalogue.hpp"
 
@@ -15,8 +15,6 @@
 #include <string>
 #include <vector>
 
-
-TEST_SUITE_BEGIN("acceptance");
 
 TEST_CASE("The web's rooms connect their Altos with the room's cable, but for the three Smalltalks side by side") {
   std::vector<std::string> withNoCable;
@@ -407,5 +405,3 @@ TEST_CASE("The web's Smalltalk room can start from a snapshot with the three Sma
   CHECK(room.snapshots()[0].help().find("press RED at a corner, drag and release, and the rectangle inverts") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("`3+4` is written and selected") != std::string::npos);
 }
-
-TEST_SUITE_END();

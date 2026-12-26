@@ -4,8 +4,8 @@
 #include "Room.hpp"
 #include "RoomJSON.hpp"
 #include "RunCatalogue.hpp"
-#include "acceptance/CommittedRuns.hpp"
 #include "credits/Origins.hpp"
+#include "demos/CommittedRuns.hpp"
 #include "files/RunFolderFiles.hpp"
 
 #include <algorithm>
@@ -14,8 +14,6 @@
 #include <string>
 #include <vector>
 
-
-TEST_SUITE_BEGIN("acceptance");
 
 static void addPacksOf(const Run& run, std::set<std::string>* packs) {
   std::vector<std::string> named = run.tridents();
@@ -70,5 +68,3 @@ TEST_CASE("Origins says where every pack of the runs and rooms comes from, and o
   }
   CHECK_FALSE(used.empty());
 }
-
-TEST_SUITE_END();

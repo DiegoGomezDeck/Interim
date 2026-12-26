@@ -7,7 +7,7 @@
 #include "acceptance/CabledStation.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "acceptance/ScreenArea.hpp"
-#include "acceptance/WebRooms.hpp"
+#include "demos/WebRooms.hpp"
 #include "input/MouseButton.hpp"
 
 #include <algorithm>

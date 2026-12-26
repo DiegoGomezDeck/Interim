@@ -6,11 +6,11 @@
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/CabledRoomRun.hpp"
 #include "acceptance/CabledStation.hpp"
-#include "acceptance/CommittedRuns.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "acceptance/ScreenArea.hpp"
 #include "acceptance/ScreenPoint.hpp"
-#include "acceptance/WebRooms.hpp"
+#include "demos/CommittedRuns.hpp"
+#include "demos/WebRooms.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "input/MouseButton.hpp"
 

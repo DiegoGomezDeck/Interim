@@ -7,7 +7,7 @@
 #include "acceptance/CabledStation.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "acceptance/ScreenArea.hpp"
-#include "acceptance/WebRooms.hpp"
+#include "demos/WebRooms.hpp"
 #include "display/FrameBuffer.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 #include "snapshots/RoomSnapshot.hpp"
