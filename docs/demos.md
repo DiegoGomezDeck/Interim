@@ -93,6 +93,8 @@ of what it shows, folded, with links to its sources: Wikipedia, those who made i
 - `beads` is Beads, of 1980, by Will Crowther, the author of the first adventure game: it takes the drawing of two inverters of a chip and squeezes it on the screen, in a
   minute, to a quarter of its width and a fifth of its height. `./build-beads-pack.sh`, after `./fetch-resources.sh`, has an Alto compile its sources, as they are, once,
   in 3 to 10 minutes.
+- `ale` draws plans to scale, in inches: ALE, of 1980, by Dick Sweet, opens the plans of his own kitchen, of 1982. You measure its island, draw a table of the size you want
+  and see the sheets of the wiring, the pipes and the darkroom, with one hand on the mouse and the other on the keyset. `./fetch-resources.sh` builds its pack.
 - `viewdata` draws a table of numbers as a surface in three dimensions, that you turn and zoom in on with the mouse: ViewData, of 1977, with a table of ours.
   `./fetch-resources.sh` builds its pack from the program in the archive of the Computer History Museum.
 - Photographs: in the room `network-photos` an Alto shows with ShowAIS, of 1980, photographs of PARC's archive that Ivy, a file server, keeps: the building of PARC, a mandrill,

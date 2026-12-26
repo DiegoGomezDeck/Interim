@@ -1,0 +1,68 @@
+<p>ALE draws plans to scale. It was made for one hand on the mouse and the other on the keyset, five keys that Interim has too<span class="onlyWeb">: <kbd>F5</kbd> to <kbd>F9</kbd>, left to right, with <kbd>fn</kbd> on most Macs</span><span class="onlyIOS">: swipe in from the left edge, or use <kbd>F5</kbd> to <kbd>F9</kbd> of a keyboard</span>. Here ● is a key you hold and ○ one you do not.</p>
+<details data-include="disks"></details>
+<details data-include="mouse"></details>
+<ol>
+  <li>
+    <h3>Start ALE</h3>
+    <p><code class="type">ALE</code></p>
+    <p class="see">A grid of dots, in about 20 seconds.</p>
+  </li>
+  <li>
+    <h3>Open the plan of the kitchen</h3>
+    <p>Press <kbd>Ctrl</kbd>+<kbd>I</kbd>.</p>
+    <p class="see"><samp>Input from file:</samp></p>
+    <p><code class="type">Details.ale</code></p>
+    <p class="see">The walls, then the counters, the sink and the island, and at the end some words on the right. It takes about 40 seconds: wait for the words before you click.</p>
+  </li>
+  <li>
+    <h3>Measure the island</h3>
+    <p>The island is the rectangle in the middle of the kitchen. Hold ●○○○○ and click <b class="red">RED</b> on its top left corner. Hold it again and click <b class="yellow">YELLOW</b> on its bottom right corner. The tip of the pointer has to be right on the corner, two dots away at most: hold the button down and the pointer goes four times slower, until you let go.</p>
+    <p class="see">A mark jumps to each corner, and the top of the screen says where they are, in inches: <samp>x: 129- 4 y: 214- 4</samp> and <samp>x: 198- 4 y: 259- 4</samp>. The island is 69 inches by 45. The small number is sixteenths of an inch. If the numbers do not change, the pointer was too far from the corner: try again.</p>
+  </li>
+  <li>
+    <h3>Draw a table</h3>
+    <p>In the empty space on the left of the kitchen, click <b class="red">RED</b> where the table starts and <b class="yellow">YELLOW</b> where its first side ends. Press ●○○●○ and let go.</p>
+    <p class="see">A straight line, even if your marks were not. The RED mark is now at its end.</p>
+    <p>Do the same with <b class="yellow">YELLOW</b> and ●○○●○ for the next two corners. For the last side, hold ●○○○○ as you click <b class="yellow">YELLOW</b> right on the first corner, and press ○○○●○.</p>
+    <p class="see">A table. While you hold <b class="yellow">YELLOW</b> the mark moves inch by inch, and the numbers at the top say how long the side will be.</p>
+  </li>
+  <li>
+    <h3>Write its name</h3>
+    <p>Click <b class="red">RED</b> inside the table, type <code>table</code> and press <kbd>Return</kbd>.</p>
+    <p class="see">The word, white on black while it is chosen.</p>
+  </li>
+  <li>
+    <h3>Delete a line, and bring it back</h3>
+    <p>Click <b class="blue">BLUE</b> on a line: it turns gray. Press ○●○●○.</p>
+    <p class="see">The line goes away.</p>
+    <p>Press ●●○●○.</p>
+    <p class="see">It is back. ALE remembers the last four.</p>
+  </li>
+  <li>
+    <h3>Look closer</h3>
+    <p>Hold ○●○○○ and click <b class="red">RED</b> above and to the left of the table. Hold it again and click <b class="yellow">YELLOW</b> below and to its right. Press ○●●○○.</p>
+    <p class="see">That piece, larger, if there is room for it on the screen.</p>
+    <p>Press ●●●○○ to go back.</p>
+  </li>
+  <li>
+    <h3>See the other sheets</h3>
+    <p>Press <kbd>Ctrl</kbd>+<kbd>M</kbd>, type <code>0</code> and press <kbd>Return</kbd> and <kbd>y</kbd>. Then press ●●●○○.</p>
+    <p class="see">In less than a minute, half as large, the circuits, the same kitchen with its pipes, a new slab for the shed and a darkroom.</p>
+  </li>
+  <li>
+    <h3>Keep your plan and leave</h3>
+    <p>Press <kbd>Ctrl</kbd>+<kbd>O</kbd>, type <code>Mine.ale</code> and press <kbd>Return</kbd>. When the drawing is written, press <kbd>Ctrl</kbd>+<kbd>Q</kbd> and <kbd>y</kbd>.</p>
+    <p class="see">The Executive. Next time, <kbd>Ctrl</kbd>+<kbd>I</kbd> and <code>Mine.ale</code> open your plan.</p>
+  </li>
+</ol>
+<details><summary>More commands</summary>
+  <ul>
+    <li><kbd>Ctrl</kbd>+<kbd>D</kbd> draws with dashes: <kbd>2</kbd>, <kbd>4</kbd> or <kbd>6</kbd>, and <kbd>s</kbd> for a solid line. <kbd>Ctrl</kbd>+<kbd>W</kbd> and <kbd>1</kbd> to <kbd>4</kbd> change its width<span class="onlyWeb">, if your browser does not keep those keys for itself</span>. After each one, <kbd>y</kbd>.</li>
+    <li>○○●○○ moves what you chose from the RED mark to the YELLOW one, and ○○●●○ copies it.</li>
+    <li>With ○○○○● held, the marks move by less than an inch, as fine as <kbd>Ctrl</kbd>+<kbd>G</kbd> says.</li>
+    <li><kbd>Ctrl</kbd>+<kbd>K</kbd> and <kbd>y</kbd> clear the drawing.</li>
+    <li><kbd>Ctrl</kbd>+<kbd>P</kbd> makes a file for the printer, at the scale of <kbd>Ctrl</kbd>+<kbd>S</kbd>, in sixteenths of an inch for each foot. We have not tried it.</li>
+  </ul>
+</details>
+<details data-include="executive"></details>
+<details data-include="history-ale"></details>
