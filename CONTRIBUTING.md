@@ -35,7 +35,7 @@ unit tests: `./test.sh`. Those that need them are skipped, with a message.
 | Any C++ | `./test.sh` |
 | A script, a Makefile, a run, a room or a document | `for test in tools/tests/*-test.sh; do "$test" \|\| echo "FAILED $test"; done` |
 | The web page | `CONTAINER_RUNTIME=docker ./test-wasm.sh` |
-| The iPad and iPhone app | Product > Test, in Xcode |
+| The iPad and iPhone app | `./test-ios.sh`, or Product > Test, in Xcode |
 | What the Alto does | `./test-acceptance.sh`, which needs the ROMs and disks |
 
 ## Send it

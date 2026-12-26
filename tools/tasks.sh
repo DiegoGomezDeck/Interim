@@ -27,11 +27,22 @@ BENCHMARK_TEST_CASE="Alto II screen booting xmsmall.dsk*"
 ACCEPTANCE_SUITES="acceptance*"
 LONG_ACCEPTANCE_SUITE="acceptance-long"
 BENCHMARK_CYCLES="60M"
+IOS_SCHEME=(-project "${ROOT}/iOS/Interim.xcodeproj" -scheme Interim)
+INTERIM_IPAD="${INTERIM_IPAD:-iPad Pro 13-inch (M5)}"
+INTERIM_IPHONE="${INTERIM_IPHONE:-iPhone 17}"
+IPHONE_TESTS=(
+   InterimTests/AltoScreenViewTests
+   InterimTests/TouchMouseTests
+   InterimTests/SceneDelegateTests/testLeavesTheHelpClosedOnAnIPhone
+   InterimTests/RunListViewControllerTests/testShowsItsWholeTitleInTheBarOfAnIPadAndOfAnIPhone
+)
+APP_ABORTED=134
 
 source "${ROOT}/tools/tasks/testing.sh"
 source "${ROOT}/tools/tasks/native-tools.sh"
 source "${ROOT}/tools/tasks/java-sdk.sh"
 source "${ROOT}/tools/tasks/wasm.sh"
+source "${ROOT}/tools/tasks/ios.sh"
 source "${ROOT}/tools/tasks/landing.sh"
 
 fetchResources() {

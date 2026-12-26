@@ -133,6 +133,7 @@ the C++ tests.
 | `./test.sh [debug\|release]` | Builds and runs the C++ unit tests in parallel (debug by default, with sanitizers), not the acceptance tests |
 | `./test-acceptance.sh [release\|debug]` | Builds and runs the C++ acceptance tests in parallel, on the real ROMs and disks (release by default) |
 | `./test-wasm.sh [release\|debug]` | Builds and runs the web host's unit and browser tests |
+| `./test-ios.sh [whole]` | On a Mac with Xcode, builds the iPad and iPhone app and runs its tests on the simulator of an iPad, and on that of an iPhone only those that depend on the device (all with `whole`) |
 | `./build-wasm.sh MODE=release` | Builds the web page into `build/InterimEmscripten/release/app/` |
 | `./serve-wasm.sh [release\|debug] [port]` | Serves the page at `http://127.0.0.1:8000/` with the local `resources/restricted`; the browser asks for each file before it uses its copy (`Cache-Control: no-cache`), so a reload shows the last build |
 | `./benchmark.sh` | Boots xmsmall.dsk for 60M microcycles in release and prints the speed |

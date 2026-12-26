@@ -23,6 +23,13 @@ recorded in `~/.cache/interim/verified-trees`, unless something missing on the c
 
 `./verify.sh` runs all the tests of the scripts (`tools/tests/*-test.sh`, naming the failing ones at the end), then every C++ test, unit and acceptance, in debug and release, then converts, format-checks and compiles the Java SDK and fails if the committed SDK is stale. It needs Babel for that last part.
 
+## Check the iPad and iPhone app
+
+`./test-ios.sh` builds the app and its tests once, optimised, as without it a test that boots an Alto takes six times longer. It runs
+the whole suite on the simulator of an iPad and then, on that of an iPhone, only the tests that depend on the device: `IPHONE_TESTS`, in
+`tools/tasks.sh`. A test that gives another result on an iPhone goes in that list. `./test-ios.sh whole` runs the whole suite on both: do it when
+you close a batch. It stops at the first abort of the app.
+
 ## The Java SDK
 
 `java/InterimSDK` is generated, never edited by hand. These scripts need Babel, and the formatter's libraries, BrownieLibs, by default next to the checkout:
@@ -45,6 +52,8 @@ recorded in `~/.cache/interim/verified-trees`, unless something missing on the c
   printing, some of the rooms...).
 - `INTERIM_WARNINGS_STOP_THE_BUILD=yes`: a warning of the C++ compiler stops the build. `apply-patches.sh` sets it for its
   checks; what is already compiled is not compiled again for it.
+- `INTERIM_IPAD` and `INTERIM_IPHONE`: the names of the simulators that `test-ios.sh` runs on (by default `iPad Pro 13-inch (M5)`
+  and `iPhone 17`).
 - `INTERIM_CONCURRENT_CHECKS`: how many browser checks run at once (one a core by default).
 - `BABEL_HOME` and `BROWNIELIBS_HOME`: Babel and the Java formatter, by default next to the checkout.
 
