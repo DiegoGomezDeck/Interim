@@ -236,6 +236,57 @@ static NSString* const   YOURS        = @"Your snapshots";
   [self waitForTheNavigationToSettleOn:RunListViewController.class];
 }
 
+- (void)testShowsTheEncyclopediaAndItsEntriesOverTheLobby {
+  UINavigationController*               navigation = (UINavigationController*) [self shownController];
+  id<RunListDelegate, HelpViewDelegate> scene      = (id<RunListDelegate, HelpViewDelegate>) _scene.delegate;
+  [self waitForTheNavigationToSettleOn:RunListViewController.class];
+  [scene runList:(RunListViewController*) navigation.topViewController didAskToRead:@""];
+  [self waitForTheNavigationToSettleOn:HelpPageViewController.class];
+  XCTAssertEqualObjects(navigation.topViewController.title, @"Encyclopedia");
+  [scene helpView:nil didAskToRead:@"pygmalion"];
+  XCTAssertEqual(navigation.viewControllers.count, 3u);
+  XCTAssertEqualObjects(navigation.topViewController.title, @"Encyclopedia");
+  [navigation popToRootViewControllerAnimated:NO];
+  [self waitForTheNavigationToSettleOn:RunListViewController.class];
+}
+
+- (UINavigationController*)encyclopediaOverTheRoom {
+  [self openTheRun:XMSMALL];
+  [(id<HelpViewDelegate>) _scene.delegate helpView:nil didAskToRead:@"pygmalion"];
+  UINavigationController* encyclopedia = (UINavigationController*) [self alto].presentedViewController;
+  XCTAssertTrue([encyclopedia isKindOfClass:UINavigationController.class]);
+  return encyclopedia;
+}
+
+- (void)testReadsAnEntryOverTheWholeRoomWhichIsThereWhenItIsClosed {
+  UINavigationController* encyclopedia = [self encyclopediaOverTheRoom];
+  XCTAssertEqual(encyclopedia.modalPresentationStyle, UIModalPresentationFullScreen);
+  XCTAssertTrue([encyclopedia.topViewController isKindOfClass:HelpPageViewController.class]);
+  [(id<HelpViewDelegate>) _scene.delegate helpView:nil didAskToRead:@""];
+  XCTAssertEqual(encyclopedia.viewControllers.count, 2u);
+  UIBarButtonItem* close = encyclopedia.viewControllers.firstObject.navigationItem.leftBarButtonItem;
+  [self waitForTheEncyclopediaToBeShown:encyclopedia];
+  [UIApplication.sharedApplication sendAction:close.action to:close.target from:nil forEvent:nil];
+  [self waitUntilNothingIsPresented];
+  XCTAssertTrue([[self shownController] isKindOfClass:AltoViewController.class]);
+}
+
+- (void)waitForTheEncyclopediaToBeShown:(UINavigationController*)encyclopedia {
+  NSDate* const limit = [NSDate dateWithTimeIntervalSinceNow:LIMIT];
+  while (encyclopedia.isBeingPresented && limit.timeIntervalSinceNow > 0) {
+    [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:TRY_SECONDS]];
+  }
+  XCTAssertFalse(encyclopedia.isBeingPresented);
+}
+
+- (void)waitUntilNothingIsPresented {
+  NSDate* const limit = [NSDate dateWithTimeIntervalSinceNow:LIMIT];
+  while ([self shownController].presentedViewController != nil && limit.timeIntervalSinceNow > 0) {
+    [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:TRY_SECONDS]];
+  }
+  XCTAssertNil([self shownController].presentedViewController);
+}
+
 - (void)testTheDoorsOfTheTextAboutInterimLeadToTheMuseumTheHelpAndTheCredits {
   UINavigationController*               navigation = (UINavigationController*) [self shownController];
   id<RunListDelegate, HelpViewDelegate> scene      = (id<RunListDelegate, HelpViewDelegate>) _scene.delegate;
@@ -266,6 +317,22 @@ static NSString* const   YOURS        = @"Your snapshots";
   XCTSkipUnless([self hasThePackOfKeyTest], @"no alto-boots.dsk44 in the bundle");
   [self openTheRun:XMSMALL];
   [(id<HelpViewDelegate>) _scene.delegate helpView:nil didAskToOpen:@"runs/keytest.json"];
+  XCTAssertTrue([[self alto].presentedViewController isKindOfClass:UIAlertController.class]);
+  [self dismissWhatIsPresented];
+}
+
+- (void)testClosesTheEncyclopediaBeforeItAsksToLeaveTheRoomForTheDemoOfAnEntry {
+  XCTSkipUnless([self hasThePackOfKeyTest], @"no alto-boots.dsk44 in the bundle");
+  [self waitForTheEncyclopediaToBeShown:[self encyclopediaOverTheRoom]];
+  [(id<HelpViewDelegate>) _scene.delegate helpView:nil didAskToOpen:@"runs/keytest.json"];
+  [self waitForTheQuestionOverTheRoom];
+}
+
+- (void)waitForTheQuestionOverTheRoom {
+  NSDate* const limit = [NSDate dateWithTimeIntervalSinceNow:LIMIT];
+  while (![[self alto].presentedViewController isKindOfClass:UIAlertController.class] && limit.timeIntervalSinceNow > 0) {
+    [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:TRY_SECONDS]];
+  }
   XCTAssertTrue([[self alto].presentedViewController isKindOfClass:UIAlertController.class]);
   [self dismissWhatIsPresented];
 }
@@ -313,6 +380,12 @@ static NSString* const   YOURS        = @"Your snapshots";
   XCTAssertTrue([[self alto].presentedViewController isKindOfClass:UIAlertController.class]);
   XCTAssertEqual([self roomScreens].titleViews.count, 2u);
   [self dismissWhatIsPresented];
+}
+
+- (void)testClosesTheEncyclopediaBeforeItAsksToLeaveTheRoomForASnapshotFromAFile {
+  [self waitForTheEncyclopediaToBeShown:[self encyclopediaOverTheRoom]];
+  [self pick:[self aSnapshotOfARoomTheAppDoesNotHave]];
+  [self waitForTheQuestionOverTheRoom];
 }
 
 - (void)testSaysWhyAFileThatIsNoSnapshotIsNotOpenedAndStaysInTheLobby {

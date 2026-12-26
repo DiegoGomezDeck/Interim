@@ -17,6 +17,7 @@ static const NSTimeInterval ANSWER_SECONDS   = 10;
 @property(nonatomic, readonly) NSString*     demo;
 @property(nonatomic, readonly) NSURL*        site;
 @property(nonatomic, readonly) NSString*     place;
+@property(nonatomic, readonly) NSString*     entry;
 @property(nonatomic) XCTestExpectation*      asked;
 
 @end
@@ -35,6 +36,11 @@ static const NSTimeInterval ANSWER_SECONDS   = 10;
 
 - (void)helpView:(HelpView*)helpView didAskToEnter:(NSString*)place {
   _place = place;
+  [self.asked fulfill];
+}
+
+- (void)helpView:(HelpView*)helpView didAskToRead:(NSString*)entry {
+  _entry = entry;
   [self.asked fulfill];
 }
 
@@ -109,6 +115,27 @@ static const NSTimeInterval ANSWER_SECONDS   = 10;
   [view.webView evaluateJavaScript:FOLLOW_THE_LINK completionHandler:nil];
   [self waitForExpectations:@[_recorder.asked] timeout:ANSWER_SECONDS];
   XCTAssertEqualObjects(_recorder.place, @"#credits");
+}
+
+- (void)checkThatTheLink:(const std::string&)href asksToRead:(NSString*)entry {
+  RunFolderFake help;
+  help.add("about.html", "<a class=\"entry\" href=\"" + href + "\">Encyclopedia</a>");
+  HelpView* view = [[HelpView alloc] initWithPage:HelpPage(&help).about() folder:"/"];
+  view.delegate  = _recorder;
+  XCTNSPredicateExpectation* loaded = [[XCTNSPredicateExpectation alloc] initWithPredicate:[NSPredicate predicateWithFormat:@"loading == NO"] object:view.webView];
+  [self waitForExpectations:@[loaded] timeout:ANSWER_SECONDS];
+  _recorder.asked = [self expectationWithDescription:@"asked to read"];
+  [view.webView evaluateJavaScript:FOLLOW_THE_LINK completionHandler:nil];
+  [self waitForExpectations:@[_recorder.asked] timeout:ANSWER_SECONDS];
+  XCTAssertEqualObjects(_recorder.entry, entry);
+}
+
+- (void)testAsksToReadTheEntryOfALinkToTheEncyclopedia {
+  [self checkThatTheLink:"encyclopedia.html?entry=pygmalion" asksToRead:@"pygmalion"];
+}
+
+- (void)testAsksToReadNoEntryForALinkToTheListOfTheEncyclopedia {
+  [self checkThatTheLink:"encyclopedia.html" asksToRead:@""];
 }
 
 - (void)testLetsGoOfItsPageWithTheRoom {

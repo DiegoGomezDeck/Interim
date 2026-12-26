@@ -34,6 +34,7 @@ static const char* const READY                  = "{\"name\": \"Ready\", \"topic
 static const char* const NOWHERE                = "{\"name\": \"Nowhere\", \"machines\": [{\"label\": \"Nope\"}]}";
 static const char* const MAZE                   = "{\"name\": \"Maze\", \"screenshot\": \"screenshots/maze.png\", \"machines\": [{\"label\": \"101\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
 static const char* const PARTIAL_BACKPORT       = "{\"name\": \"TeX\", \"topics\": [\"office\"], \"backport\": \"partial\", \"drive0\": \"disks/games.dsk\"}";
+static const char* const TOLD                   = "{\"name\": \"Told\", \"topics\": [\"office\"], \"entry\": \"pygmalion\", \"drive0\": \"disks/games.dsk\"}";
 static const char* const FEATURED_ROOM          = "{\"name\": \"Trek\", \"featured\": true, \"topics\": [\"games\"], \"machines\": [{\"label\": \"101\", \"drive0\": null}]}";
 static const char* const WITH_PINBALL           = "{\"name\": \"Disk\", \"topics\": [\"games\"], \"commands\": [{\"label\": \"Pinball\", \"text\": \"pinball\"}], \"drive0\": null}";
 static const NSInteger   ROOMS                  = 1;
@@ -51,6 +52,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 
 @property(nonatomic, readonly) NSMutableArray<NSNumber*>* chosen;
 @property(nonatomic, readonly) NSMutableArray<NSNumber*>* chosenRooms;
+@property(nonatomic, readonly) NSMutableArray<NSString*>* entries;
 @property(nonatomic, readonly) int                        helpRequests;
 @property(nonatomic, readonly) int                        aboutInterimRequests;
 @property(nonatomic, readonly) int                        aboutRequests;
@@ -65,6 +67,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   if (self) {
     _chosen      = [NSMutableArray array];
     _chosenRooms = [NSMutableArray array];
+    _entries     = [NSMutableArray array];
   }
   return self;
 }
@@ -75,6 +78,10 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 
 - (void)runList:(RunListViewController*)runList didChooseRoomAt:(int)index {
   [_chosenRooms addObject:@(index)];
+}
+
+- (void)runList:(RunListViewController*)runList didAskToRead:(NSString*)entry {
+  [_entries addObject:entry];
 }
 
 - (void)runListDidAskForHelp:(RunListViewController*)runList {
@@ -353,7 +360,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   [self showAPageOf:IPHONE];
   XCTAssertEqual(_controller.navigationItem.rightBarButtonItems.count, 1u);
   XCTAssertEqualObjects(_controller.navigationItem.rightBarButtonItem.accessibilityLabel, @"More");
-  XCTAssertEqualObjects([[self menuActions] valueForKey:@"title"], (@[ @"Open a snapshot", @"Help", @"Credits" ]));
+  XCTAssertEqualObjects([[self menuActions] valueForKey:@"title"], (@[ @"Open a snapshot", @"Encyclopedia", @"Help", @"Credits" ]));
 }
 
 - (void)testDoesWhatItsMenuSays {
@@ -362,15 +369,17 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   [[self menuActions][0] performWithSender:nil target:nil];
   XCTAssertEqual(_delegate.openRequests, 1);
   [[self menuActions][1] performWithSender:nil target:nil];
-  XCTAssertEqual(_delegate.helpRequests, 1);
+  XCTAssertEqualObjects(_delegate.entries, @[ @"" ]);
   [[self menuActions][2] performWithSender:nil target:nil];
+  XCTAssertEqual(_delegate.helpRequests, 1);
+  [[self menuActions][3] performWithSender:nil target:nil];
   XCTAssertTrue([navigation.viewControllers.lastObject isKindOfClass:CreditsViewController.class]);
 }
 
 - (void)testShowsTheButtonsOfItsBarAgainWhenThePageGetsWide {
   [self showAPageOf:IPHONE];
   [self showAPageOf:IPAD];
-  XCTAssertEqual(_controller.navigationItem.rightBarButtonItems.count, 3u);
+  XCTAssertEqual(_controller.navigationItem.rightBarButtonItems.count, 4u);
 }
 
 - (void)testShowsTheButtonsOfItsBarWithNoGlassUnderTheirLightText {
@@ -398,7 +407,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   }
 }
 
-- (void)testAsksToOpenASnapshotFromItsBarBesideTheHelp {
+- (void)testAsksToOpenASnapshotFromItsBarBesideTheEncyclopedia {
   UIBarButtonItem* open = _controller.navigationItem.rightBarButtonItems.lastObject;
   XCTAssertEqualObjects(open.accessibilityLabel, @"Open a snapshot");
   XCTAssertNotNil(open.image);
@@ -408,10 +417,17 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 
 - (void)testAsksForTheGeneralHelpFromItsBarBesideTheCredits {
   UIBarButtonItem* help = _controller.navigationItem.rightBarButtonItems[1];
-  XCTAssertEqual(_controller.navigationItem.rightBarButtonItems.count, 3u);
+  XCTAssertEqual(_controller.navigationItem.rightBarButtonItems.count, 4u);
   XCTAssertEqualObjects(help.title, @"Help");
   [UIApplication.sharedApplication sendAction:help.action to:help.target from:nil forEvent:nil];
   XCTAssertEqual(_delegate.helpRequests, 1);
+}
+
+- (void)testAsksForTheListOfTheEncyclopediaFromItsBarBesideTheHelp {
+  UIBarButtonItem* encyclopedia = _controller.navigationItem.rightBarButtonItems[2];
+  XCTAssertEqualObjects(encyclopedia.title, @"Encyclopedia");
+  [UIApplication.sharedApplication sendAction:encyclopedia.action to:encyclopedia.target from:nil forEvent:nil];
+  XCTAssertEqualObjects(_delegate.entries, @[ @"" ]);
 }
 
 - (UIButton*)aboutButton {
@@ -572,6 +588,26 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   LobbyTraitsView* traits = [self cardAt:0].traitsView;
   XCTAssertEqualObjects(traits.texts, (@[ @"Partial backport", @"Office" ]));
   XCTAssertEqualObjects(traits.subviews.firstObject.backgroundColor, LobbyPalette.accent);
+}
+
+- (void)testLeadsFromTheCardOfADemoToItsEntryOfTheEncyclopedia {
+  _folder.add("a-told.json", TOLD);
+  [self listTheFolder];
+  LobbyCardCell* card = [self cardAt:0];
+  XCTAssertEqualObjects(card.traitsView.texts, (@[ @"Its story", @"Office" ]));
+  [card.traitsView.storyButton sendActionsForControlEvents:UIControlEventTouchUpInside];
+  XCTAssertEqualObjects(_delegate.entries, @[ @"pygmalion" ]);
+  XCTAssertEqual(_delegate.chosen.count, 0u);
+}
+
+- (void)testOffersTheStoryOfADemoToVoiceOverWhichHearsTheCardAsOneButton {
+  _folder.add("a-told.json", TOLD);
+  [self listTheFolder];
+  UIAccessibilityCustomAction* story = [self cardAt:0].accessibilityCustomActions.firstObject;
+  XCTAssertEqualObjects(story.name, @"Its story");
+  XCTAssertTrue(story.actionHandler(story));
+  XCTAssertEqualObjects(_delegate.entries, @[ @"pygmalion" ]);
+  XCTAssertEqual([self cardAt:1].accessibilityCustomActions.count, 0u);
 }
 
 - (void)testDrawsWhatARunHasBeforeItsDetailsOnAnIPhone {

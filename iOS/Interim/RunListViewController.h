@@ -14,6 +14,8 @@ class RunCatalogue;
 
 - (void)runList:(RunListViewController*)runList didChooseRoomAt:(int)index;
 
+- (void)runList:(RunListViewController*)runList didAskToRead:(NSString*)entry;
+
 - (void)runListDidAskForHelp:(RunListViewController*)runList;
 
 - (void)runListDidAskForAboutInterim:(RunListViewController*)runList;

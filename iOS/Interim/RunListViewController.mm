@@ -32,6 +32,8 @@ static NSString* const RUNS           = @"Runs";
 static NSString* const ROOMS_HELP     = @"Spaces with several Altos connected over Ethernet";
 static NSString* const RUNS_HELP      = @"One Alto";
 static NSString* const CREDITS        = @"Credits";
+static NSString* const ENCYCLOPEDIA   = @"Encyclopedia";
+static NSString* const ALL_ENTRIES    = @"";
 static NSString* const HELP           = @"Help";
 static NSString* const OPEN           = @"Open a snapshot";
 static NSString* const OPEN_ICON      = @"folder";
@@ -192,12 +194,13 @@ static NSString* textOf(const std::string& text) {
   if ([self page].isCompact()) {
     return @[ [self moreButton] ];
   }
-  return @[ [self barButton:CREDITS action:@selector(showCredits)], [self barButton:HELP action:@selector(askForHelp)], [self openButton] ];
+  return @[ [self barButton:CREDITS action:@selector(showCredits)], [self barButton:HELP action:@selector(askForHelp)], [self barButton:ENCYCLOPEDIA action:@selector(askForTheEncyclopedia)], [self openButton] ];
 }
 
 - (UIBarButtonItem*)moreButton {
   UIMenu* menu = [UIMenu menuWithChildren:@[
     [self menuAction:OPEN action:@selector(askToOpenASnapshot)],
+    [self menuAction:ENCYCLOPEDIA action:@selector(askForTheEncyclopedia)],
     [self menuAction:HELP action:@selector(askForHelp)],
     [self menuAction:CREDITS action:@selector(showCredits)]
   ]];
@@ -262,6 +265,14 @@ static NSString* textOf(const std::string& text) {
 
 - (void)askToOpenASnapshot {
   [_delegate runListDidAskToOpenASnapshot:self];
+}
+
+- (void)askForTheEncyclopedia {
+  [self askToRead:ALL_ENTRIES];
+}
+
+- (void)askToRead:(NSString*)entry {
+  [_delegate runList:self didAskToRead:entry];
 }
 
 - (void)askForHelp {
@@ -334,8 +345,16 @@ static NSString* textOf(const std::string& text) {
   const LobbyCard      card  = [self cardAt:indexPath];
   const LobbyCardShape shape = [self shapeAt:indexPath];
   [cell showCard:card command:[self commandFoundAt:indexPath] shape:shape];
+  cell.onStory = [self readerOf:textOf(card.entry())];
   [cell showThumbnail:card.hasScreenshot() ? [_thumbnails thumbnailOf:textOf(card.screenshot()) shape:shape] : nil];
   return cell;
+}
+
+- (void (^)(void))readerOf:(NSString*)entry {
+  __weak RunListViewController* lobby = self;
+  return ^{
+    [lobby askToRead:entry];
+  };
 }
 
 - (CGSize)collectionView:(UICollectionView*)collectionView layout:(UICollectionViewLayout*)layout sizeForItemAtIndexPath:(NSIndexPath*)indexPath {

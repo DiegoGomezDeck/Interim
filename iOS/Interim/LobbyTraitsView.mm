@@ -6,10 +6,14 @@
 
 #include "lobby/WrappedRows.hpp"
 
-static const CGFloat ICON_SIDE    = 24;
-static const CGFloat COUNT_SIZE   = 13;
-static const CGFloat PILL_PADDING = 8;
-static const CGFloat PILL_MARGIN  = 2;
+static NSString* const ITS_STORY     = @"Its story";
+static const CGFloat   STORY_HEIGHT  = 32;
+static const CGFloat   STORY_BORDER  = 1;
+static const CGFloat   STORY_PADDING = 12;
+static const CGFloat   ICON_SIDE     = 24;
+static const CGFloat   COUNT_SIZE    = 13;
+static const CGFloat   PILL_PADDING  = 8;
+static const CGFloat   PILL_MARGIN   = 2;
 
 static NSString* textOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
@@ -19,11 +23,29 @@ static NSString* textOf(const std::string& text) {
   std::vector<PageSize> _sizes;
 }
 
-- (void)showBackportLabel:(const std::string&)backportLabel altoCount:(int)altoCount named:(const std::string&)altos icons:(const std::vector<LobbyIcon>&)icons details:(const std::vector<std::string>&)details {
+- (instancetype)initWithFrame:(CGRect)frame {
+  self = [super initWithFrame:frame];
+  if (self) {
+    _storyButton                    = [UIButton buttonWithType:UIButtonTypeCustom];
+    _storyButton.accessibilityLabel = ITS_STORY;
+    _storyButton.titleLabel.font    = [UIFont systemFontOfSize:COUNT_SIZE weight:UIFontWeightSemibold];
+    _storyButton.layer.borderColor  = LobbyPalette.accent.CGColor;
+    _storyButton.layer.borderWidth  = STORY_BORDER;
+    [_storyButton setTitle:ITS_STORY forState:UIControlStateNormal];
+    [_storyButton setTitleColor:LobbyPalette.accent forState:UIControlStateNormal];
+    _storyButton.bounds             = CGRectMake(0, 0, ceil([_storyButton sizeThatFits:CGSizeZero].width) + 2 * STORY_PADDING, STORY_HEIGHT);
+  }
+  return self;
+}
+
+- (void)showStory:(BOOL)hasStory backportLabel:(const std::string&)backportLabel altoCount:(int)altoCount named:(const std::string&)altos icons:(const std::vector<LobbyIcon>&)icons details:(const std::vector<std::string>&)details {
   for (UIView* shown in self.subviews) {
     [shown removeFromSuperview];
   }
   _sizes.clear();
+  if (hasStory) {
+    [self addTrait:_storyButton saying:ITS_STORY];
+  }
   if (!backportLabel.empty()) {
     [self addBackportPillSaying:textOf(backportLabel)];
   }

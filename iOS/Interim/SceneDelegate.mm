@@ -48,6 +48,7 @@ static NSString* const NOT_SAVED              = @"Not saved";
 static NSString* const NOT_OPENED             = @"Not opened";
 static NSString* const USING_INTERIM          = @"Using Interim";
 static NSString* const ABOUT_INTERIM          = @"About Interim";
+static NSString* const ENCYCLOPEDIA           = @"Encyclopedia";
 static NSString* const MUSEUM_DOOR            = @"#about";
 static NSString* const HELP_DOOR              = @"#lobbyHelp";
 static NSString* const CREDITS_DOOR           = @"#credits";
@@ -65,6 +66,7 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
   LocalResourceFiles              _files;
   std::shared_ptr<Interim_iOS>    _interim;
   AltoViewController*             _alto;
+  UINavigationController*         _encyclopedia;
   RoomScreensView*                _roomScreens;
   PointerMouse*                   _pointerMouse;
   CADisplayLink*                  _displayLink;
@@ -149,6 +151,14 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
   [self showPage:HelpPage(_helpFolder.get()).about() title:THE_ALTO over:runList];
 }
 
+- (void)runList:(RunListViewController*)runList didAskToRead:(NSString*)entry {
+  [runList.navigationController pushViewController:[self pageOfTheEntry:entry] animated:YES];
+}
+
+- (HelpPageViewController*)pageOfTheEntry:(NSString*)entry {
+  return [[HelpPageViewController alloc] initWithHelpView:[self helpViewOf:HelpPage(_helpFolder.get()).entry(entry.UTF8String)] title:ENCYCLOPEDIA];
+}
+
 - (void)showPage:(const std::string&)page title:(NSString*)title over:(RunListViewController*)runList {
   HelpPageViewController* controller = [[HelpPageViewController alloc] initWithHelpView:[self helpViewOf:page] title:title];
   [runList.navigationController pushViewController:controller animated:YES];
@@ -195,8 +205,11 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
   }
   const RoomSnapshot    kept     = opened;
   __weak SceneDelegate* weakSelf = self;
-  [_alto askToLeaveAndThen:^{
-    [weakSelf leaveForTheRoomOf:kept named:name];
+  AltoViewController* const alto = _alto;
+  [self closeTheEncyclopediaAndThen:^{
+    [alto askToLeaveAndThen:^{
+      [weakSelf leaveForTheRoomOf:kept named:name];
+    }];
   }];
 }
 
@@ -288,10 +301,45 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
   [_alto typeText:text];
 }
 
+- (void)helpView:(HelpView*)helpView didAskToRead:(NSString*)entry {
+  if (_alto == nil) {
+    [(UINavigationController*) self.window.rootViewController pushViewController:[self pageOfTheEntry:entry] animated:YES];
+  }
+  else if (_encyclopedia != nil) {
+    [_encyclopedia pushViewController:[self pageOfTheEntry:entry] animated:YES];
+  }
+  else {
+    [self readOverTheRoom:[self pageOfTheEntry:entry]];
+  }
+}
+
+- (void)readOverTheRoom:(HelpPageViewController*)page {
+  page.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemClose target:self action:@selector(closeTheEncyclopedia)];
+  _encyclopedia                         = [[UINavigationController alloc] initWithRootViewController:page];
+  _encyclopedia.modalPresentationStyle  = UIModalPresentationFullScreen;
+  [_alto presentViewController:_encyclopedia animated:YES completion:nil];
+}
+
+- (void)closeTheEncyclopedia {
+  [self closeTheEncyclopediaAndThen:^{}];
+}
+
+- (void)closeTheEncyclopediaAndThen:(void (^)(void))follow {
+  if (_encyclopedia == nil) {
+    follow();
+    return;
+  }
+  _encyclopedia = nil;
+  [_alto dismissViewControllerAnimated:YES completion:follow];
+}
+
 - (void)helpView:(HelpView*)helpView didAskToOpen:(NSString*)demo {
+  __weak SceneDelegate* weakSelf = self;
   for (int index = 0; index < _catalogue->size(); index++) {
     if ("runs/" + _catalogue->run(index).file() == demo.UTF8String) {
-      [self openTheDemoAt:index];
+      [self closeTheEncyclopediaAndThen:^{
+        [weakSelf openTheDemoAt:index];
+      }];
     }
   }
 }
@@ -400,6 +448,7 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
   _interim->switchOff();
   _pointerMouse = nil;
   _alto         = nil;
+  _encyclopedia = nil;
   _roomScreens  = nil;
   [self showRunList];
   _interim = nullptr;

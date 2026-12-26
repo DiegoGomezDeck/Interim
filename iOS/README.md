@@ -67,11 +67,18 @@ Under the buttons the right panel has three parts, Info, Help and Using Interim,
 or unfolds it, and the others take its space (`PanelPartsLayout` of `cpp/InterimHost`). Using Interim starts folded, and it and Help
 fold each other. It is the general help of the apps, `resources/help/using-interim.html`: the drawing of the Alto's keyboard with the key of today for each
 one, the fingers, the mouse, the keyset and how to keep the work. Help in the bar of the lobby shows it too, on a page of its own
-(`HelpPageViewController`). On an iPhone, or in a narrow window, the buttons of that bar, Open a snapshot, Help and Credits, are in a menu, More, so that the title is whole. Its link to the keyboard demo opens the run `keytest`, after asking when a room is open. Help is the text of
+(`HelpPageViewController`). On an iPhone, or in a narrow window, the buttons of that bar, Open a snapshot, Encyclopedia, Help and Credits, are in a menu, More, so that the title is whole. Its link to the keyboard demo opens the run `keytest`, after asking when a room is open. Help is the text of
 `resources/help/` of the room or the run, the one the web shows: `HelpPage` (`cpp/InterimHost/help`) makes it a page and
-`HelpView` shows it in a `WKWebView` with the web's `interim.css`. "Bundle runs" copies both into the bundle's `help`. A
+`HelpView` shows it in a `WKWebView` with the web's `interim.css`. "Bundle runs" copies both into the bundle's `help`, with the pictures of the Encyclopedia and its `encyclopedia.css`. A
 button of a step focuses the Alto of the step, types the command on it and gives the hardware keyboard back to it. A site a text
 links to opens in the browser, and the room stays in the app.
+
+## Encyclopedia
+
+The stories of the programs, the entries the web shows (`resources/help/encyclopedia/`, see its [README](../resources/help/README.md#the-encyclopedia)):
+`HelpPage` makes each a page in the web's look and a `HelpPageViewController` shows it. In the lobby Encyclopedia, in its bar, pushes the list, and Its story, a button on
+the card of a run or a room with an `entry`, pushes the entry; VoiceOver has it as an action of the card. From the help of a room the entry opens over the whole screen, with a × at its top left, and the
+Altos keep running under it. The demo of an entry asks before it leaves the room, once the Encyclopedia is closed.
 
 ## Printer
 
@@ -134,7 +141,7 @@ windows no smaller than 375 by 375 points, the short side of an iPhone SE either
 ## Runs
 
 The app starts on the Interim Alto Lobby, the runs sorted by file name as the web lobby sorts them, each on a card with the
-look of the web's (`LobbyCardCell`, `LobbyPalette`): its screenshot (or "No screenshot"), its name, its description, the label of a backport, the icons of what the
+look of the web's (`LobbyCardCell`, `LobbyPalette`): its screenshot (or "No screenshot"), its name, its description, Its story when it has an entry in the Encyclopedia, the label of a backport, the icons of what the
 demo has, the web's (`LobbyIcons`), drawn with SF Symbols (`LobbyIconImages`), Ready to use, its topics, Sound and
 Printer, and its Alto, control RAM and packs. The cards have the widths of the web lobby's (`LobbyPage`): on an iPad as many as fit side by side, three in portrait on an 11-inch one and four in landscape, each with the
 proportion of the Alto screen, 606 by 808, the screenshot on the whole card, or a wide one, as a room's, whole across its top, and the texts on a dark translucent panel over the bottom, under which the screenshot is softly blurred (`LobbyThumbnails`), as tall as the longest texts of its row need, without the Alto, control RAM and packs, to leave the screen in sight (`LobbyCardShape`); on an iPhone, or in a narrow window, the

@@ -14,6 +14,7 @@ class LobbyCard;
 @property(nonatomic, readonly) UILabel*         commandLabel;
 @property(nonatomic, readonly) UILabel*         noteLabel;
 @property(nonatomic, readonly) LobbyTraitsView* traitsView;
+@property(nonatomic, copy) void (^onStory)(void);
 
 - (void)showCard:(const LobbyCard&)card command:(const std::string&)command shape:(const LobbyCardShape&)shape;
 

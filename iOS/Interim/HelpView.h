@@ -13,6 +13,8 @@
 
 - (void)helpView:(HelpView*)helpView didAskToEnter:(NSString*)place;
 
+- (void)helpView:(HelpView*)helpView didAskToRead:(NSString*)entry;
+
 - (void)helpView:(HelpView*)helpView didAskToBrowse:(NSURL*)site;
 
 @end
@@ -33,6 +35,8 @@
 - (void)takeDemo:(NSString*)demo;
 
 - (void)takePlace:(NSString*)place;
+
+- (void)takeEntry:(NSString*)entry;
 
 - (void)takeSite:(NSString*)site;
 

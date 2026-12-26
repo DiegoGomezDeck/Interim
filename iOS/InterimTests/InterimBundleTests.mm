@@ -98,4 +98,14 @@ static const char* const FIRST_ROOM          = "network-battleship.json";
   XCTAssertFalse(help.text("interim.css").empty());
 }
 
+- (void)testHoldsTheEncyclopediaWithItsPicturesAndItsStyleSheet {
+  const RunFolderFiles help(InterimBundle::helpFolder());
+  const std::string    pygmalion = HelpPage(&help).entry("pygmalion");
+  XCTAssertTrue(HelpPage(&help).encyclopedia().find("encyclopedia.html?entry=pygmalion") != std::string::npos);
+  XCTAssertTrue(pygmalion.find("<h1>Pygmalion</h1>") != std::string::npos);
+  XCTAssertTrue(pygmalion.find("src=\"encyclopedia/pictures/720.png\"") != std::string::npos);
+  XCTAssertTrue([NSFileManager.defaultManager fileExistsAtPath:[NSString stringWithUTF8String:(InterimBundle::helpFolder() + "/encyclopedia/pictures/720.png").c_str()]]);
+  XCTAssertFalse(help.text("encyclopedia.css").empty());
+}
+
 @end
