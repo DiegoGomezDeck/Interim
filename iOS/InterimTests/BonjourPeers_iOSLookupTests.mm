@@ -1,0 +1,87 @@
+#import "BonjourPeers_iOS.hpp"
+
+#import <XCTest/XCTest.h>
+
+#include "DNSServiceFake.hpp"
+#include "EthernetPacketWords.hpp"
+#include "PacketReceiverSpy.hpp"
+#include "network/PeerCable.hpp"
+
+#include <chrono>
+#include <thread>
+
+static const int            ANY_FREE_PORT     = 0;
+static const int            MAX_RECEIVE_WAITS = 20;
+static const uint32_t       WIFI              = 1;
+static const uint32_t       USB               = 2;
+static const char* const    PEER              = "peer";
+
+class HeardPeer {
+private:
+  PeerCable         _cable;
+  PacketReceiverSpy _receiver;
+
+public:
+  HeardPeer() :
+  _cable(ANY_FREE_PORT),
+  _receiver()
+  {
+    _cable.registerReceiver(&_receiver);
+  }
+
+  int port() const {
+    return _cable.localPort();
+  }
+
+  bool hears(PeerCable* sending) {
+    const size_t heard = _receiver.received().size();
+    sending->send(EthernetPacketWords::packetOf({0001042, 0000602}));
+    for (int wait = 0; wait < MAX_RECEIVE_WAITS && _receiver.received().size() == heard; wait++) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+      _cable.receivePending();
+    }
+    return _receiver.received().size() > heard;
+  }
+
+};
+
+@interface BonjourPeers_iOSLookupTests : XCTestCase
+@end
+
+@implementation BonjourPeers_iOSLookupTests
+
+- (void)testJoinsThePeerBonjourFindsOnceItHasItsPortAndItsAddress {
+  const DNSServiceFake bonjour;
+  PeerCable            cable(ANY_FREE_PORT);
+  HeardPeer            peer;
+  BonjourPeers_iOS     peers(bonjour, &cable);
+  bonjour.find(PEER, WIFI);
+  bonjour.resolveTo(peer.port(), PEER, WIFI);
+  XCTAssertFalse(peer.hears(&cable));
+  bonjour.addressOnLoopback(PEER, WIFI);
+  XCTAssertTrue(peer.hears(&cable));
+}
+
+- (void)testLeavesThePeerBonjourLoses {
+  const DNSServiceFake bonjour;
+  PeerCable            cable(ANY_FREE_PORT);
+  HeardPeer            peer;
+  BonjourPeers_iOS     peers(bonjour, &cable);
+  bonjour.find(PEER, WIFI);
+  bonjour.resolveTo(peer.port(), PEER, WIFI);
+  bonjour.addressOnLoopback(PEER, WIFI);
+  bonjour.lose(PEER, WIFI);
+  XCTAssertFalse(peer.hears(&cable));
+}
+
+- (void)testAsksBonjourNothingMoreOnceItIsGone {
+  const DNSServiceFake bonjour;
+  PeerCable            cable(ANY_FREE_PORT);
+  {
+    BonjourPeers_iOS peers(bonjour, &cable);
+    bonjour.find(PEER, WIFI);
+  }
+  XCTAssertEqual(bonjour.openQuestions(), 0u);
+}
+
+@end

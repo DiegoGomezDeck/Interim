@@ -1,6 +1,7 @@
 #ifndef BonjourPeers_iOS_hpp
 #define BonjourPeers_iOS_hpp
 
+#include "DNSServiceCalls_iOS.hpp"
 #include "network/PeerCable.hpp"
 
 #include <dns_sd.h>
@@ -22,6 +23,7 @@ private:
     DNSServiceRef     service;
   };
 
+  const DNSServiceCalls_iOS&                     _calls;
   PeerCable* const                               _cable;
   DNSServiceRef                                  _connection;
   DNSServiceRef                                  _advertising;
@@ -48,6 +50,8 @@ private:
 
 public:
   explicit BonjourPeers_iOS(PeerCable* cable);
+
+  BonjourPeers_iOS(const DNSServiceCalls_iOS& calls, PeerCable* cable);
 
   BonjourPeers_iOS(const BonjourPeers_iOS&) = delete;
 

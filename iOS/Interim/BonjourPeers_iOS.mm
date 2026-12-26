@@ -3,24 +3,30 @@
 #import <Foundation/Foundation.h>
 
 #include <arpa/inet.h>
-#include <dispatch/dispatch.h>
 #include <netinet/in.h>
 
 
+static const DNSServiceCalls_iOS SYSTEM_DNS_SERVICE_CALLS;
+
 BonjourPeers_iOS::BonjourPeers_iOS(PeerCable* cable) :
+  BonjourPeers_iOS(SYSTEM_DNS_SERVICE_CALLS, cable)
+{
+}
+
+BonjourPeers_iOS::BonjourPeers_iOS(const DNSServiceCalls_iOS& calls, PeerCable* cable) :
+  _calls(calls),
   _cable(cable),
   _connection(NULL),
   _advertising(NULL),
   _browsing(NULL),
   _lookups()
 {
-  const DNSServiceErrorType error = DNSServiceCreateConnection(&_connection);
+  const DNSServiceErrorType error = _calls.connect(&_connection);
   if (error != kDNSServiceErr_NoError) {
     NSLog(@"No Bonjour for the peer cable: %d", error);
     _connection = NULL;
     return;
   }
-  DNSServiceSetDispatchQueue(_connection, dispatch_get_main_queue());
   advertise();
   browse();
 }
@@ -28,25 +34,23 @@ BonjourPeers_iOS::BonjourPeers_iOS(PeerCable* cable) :
 BonjourPeers_iOS::~BonjourPeers_iOS() {
   for (const auto& lookup : _lookups) {
     if (lookup.second->service != NULL) {
-      DNSServiceRefDeallocate(lookup.second->service);
+      _calls.deallocate(lookup.second->service);
     }
   }
   if (_browsing != NULL) {
-    DNSServiceRefDeallocate(_browsing);
+    _calls.deallocate(_browsing);
   }
   if (_advertising != NULL) {
-    DNSServiceRefDeallocate(_advertising);
+    _calls.deallocate(_advertising);
   }
   if (_connection != NULL) {
-    DNSServiceRefDeallocate(_connection);
+    _calls.deallocate(_connection);
   }
 }
 
 void BonjourPeers_iOS::advertise() {
   _advertising                    = _connection;
-  const uint16_t            port  = htons((uint16_t) _cable->localPort());
-  const DNSServiceErrorType error = DNSServiceRegister(&_advertising, kDNSServiceFlagsShareConnection, kDNSServiceInterfaceIndexAny, NULL, SERVICE_TYPE, NULL, NULL, port, 0, NULL,
-                                                       advertised, this);
+  const DNSServiceErrorType error = _calls.registerService(&_advertising, NULL, SERVICE_TYPE, (uint16_t) _cable->localPort(), advertised, this);
   if (error != kDNSServiceErr_NoError) {
     NSLog(@"The peer cable is not advertised: %d", error);
     _advertising = NULL;
@@ -55,7 +59,7 @@ void BonjourPeers_iOS::advertise() {
 
 void BonjourPeers_iOS::browse() {
   _browsing                       = _connection;
-  const DNSServiceErrorType error = DNSServiceBrowse(&_browsing, kDNSServiceFlagsShareConnection, kDNSServiceInterfaceIndexAny, SERVICE_TYPE, NULL, browsed, this);
+  const DNSServiceErrorType error = _calls.browse(&_browsing, SERVICE_TYPE, browsed, this);
   if (error != kDNSServiceErr_NoError) {
     NSLog(@"The peer cable finds no peers: %d", error);
     _browsing = NULL;
@@ -91,7 +95,7 @@ void DNSSD_API BonjourPeers_iOS::browsed(DNSServiceRef, DNSServiceFlags flags, u
 void BonjourPeers_iOS::found(const std::string& name, uint32_t interfaceIndex, const char* type, const char* domain) {
   forget(name);
   std::unique_ptr<Lookup>   lookup(new Lookup{this, name, 0, _connection});
-  const DNSServiceErrorType error = DNSServiceResolve(&lookup->service, kDNSServiceFlagsShareConnection, interfaceIndex, name.c_str(), type, domain, resolved, lookup.get());
+  const DNSServiceErrorType error = _calls.resolve(&lookup->service, interfaceIndex, name, type, domain, resolved, lookup.get());
   if (error != kDNSServiceErr_NoError) {
     NSLog(@"The peer %s is not resolved: %d", name.c_str(), error);
     return;
@@ -102,16 +106,15 @@ void BonjourPeers_iOS::found(const std::string& name, uint32_t interfaceIndex, c
 void DNSSD_API BonjourPeers_iOS::resolved(DNSServiceRef, DNSServiceFlags, uint32_t interfaceIndex, DNSServiceErrorType error, const char*, const char* host, uint16_t port, uint16_t,
                                           const unsigned char*, void* context) {
   Lookup* const lookup = static_cast<Lookup*>(context);
-  DNSServiceRefDeallocate(lookup->service);
+  lookup->peers->_calls.deallocate(lookup->service);
   lookup->service = NULL;
   if (error != kDNSServiceErr_NoError) {
     NSLog(@"The peer %s is not resolved: %d", lookup->name.c_str(), error);
     return;
   }
-  lookup->port                        = ntohs(port);
-  lookup->service                     = lookup->peers->_connection;
-  const DNSServiceErrorType asked     = DNSServiceGetAddrInfo(&lookup->service, kDNSServiceFlagsShareConnection, interfaceIndex, kDNSServiceProtocol_IPv4, host,
-                                                              BonjourPeers_iOS::addressed, lookup);
+  lookup->port                    = ntohs(port);
+  lookup->service                 = lookup->peers->_connection;
+  const DNSServiceErrorType asked = lookup->peers->_calls.getIPv4Address(&lookup->service, interfaceIndex, host, addressed, lookup);
   if (asked != kDNSServiceErr_NoError) {
     NSLog(@"The peer %s has no address: %d", lookup->name.c_str(), asked);
     lookup->service = NULL;
@@ -125,7 +128,7 @@ void DNSSD_API BonjourPeers_iOS::addressed(DNSServiceRef, DNSServiceFlags, uint3
   }
   char text[INET_ADDRSTRLEN] = {};
   inet_ntop(AF_INET, &reinterpret_cast<const sockaddr_in*>(address)->sin_addr, text, (socklen_t) sizeof(text));
-  DNSServiceRefDeallocate(lookup->service);
+  lookup->peers->_calls.deallocate(lookup->service);
   lookup->service = NULL;
   lookup->peers->_cable->joinPeer(lookup->name, text, lookup->port);
 }
@@ -141,7 +144,7 @@ void BonjourPeers_iOS::forget(const std::string& name) {
     return;
   }
   if (lookup->second->service != NULL) {
-    DNSServiceRefDeallocate(lookup->second->service);
+    _calls.deallocate(lookup->second->service);
   }
   _lookups.erase(lookup);
 }
