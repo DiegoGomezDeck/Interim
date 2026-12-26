@@ -114,6 +114,7 @@ std::vector<Origin> Origins::packs() {
     pack(DIABLO_PACKS + "tex.dsk44", PARC_ARCHIVE, "Made by Interim: the sources of TeX in Mesa, with changes of ours in three files, compiled and bound on an Alto by Xerox's own Mesa 6, from MesaProg.dsk, with the widths of the fonts of the Dover.", PARC_ARCHIVE_SITE + "cyan/tex/mesatex79sources/.index.html"),
     pack(DIABLO_PACKS + "mockingbird.dsk44", PARC_ARCHIVE, "Made by Interim: the sources of Mockingbird in Mesa, written for the Dorado, with changes of ours in three files to run on an Alto, compiled and bound on an Alto by Xerox's own Mesa 6, from MesaProg.dsk, with the scores that came with it.", PARC_ARCHIVE_SITE + "_cd8_/mockingbird/.index.html"),
     pack(DIABLO_PACKS + "straw.dsk44", PARC_ARCHIVE, "Made by Interim: the sources of Straw in Mesa, with changes of ours in six files and five modules of ours, compiled and bound on an Alto by Xerox's own Mesa 6, from MesaProg.dsk, with two pages of PARC and a photograph of Interim.", PARC_ARCHIVE_SITE + "indigo/straw/.index.html"),
+    pack(DIABLO_PACKS + "beads.dsk44", PARC_ARCHIVE, "Made by Interim: the sources of Beads in Mesa, with no change, compiled and bound on an Alto by Xerox's own Mesa 5, from Mesa5-DP0.dsk44 and Mesa5-DP1.dsk44, with four drawings of PARC.", PARC_ARCHIVE_SITE + "indigo/beads/.index.html"),
     good("gypsy.dsk", PARC_ARCHIVE, "Assembled by Interim: the files of Gypsy, on a copy of ContrAlto 2's music.dsk, whose OS is of 1975.", PARC_ARCHIVE_SITE + "ivy/fiala/bitblt/mott/.index.html")
   };
 }

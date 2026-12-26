@@ -7,11 +7,13 @@ const std::string RunText::IVY_PACK               = "ivy.dsk300";
 const std::string RunText::TEX_PACK               = "tex.dsk44";
 const std::string RunText::MOCKINGBIRD_PACK       = "mockingbird.dsk44";
 const std::string RunText::STRAW_PACK             = "straw.dsk44";
+const std::string RunText::BEADS_PACK             = "beads.dsk44";
 const std::string RunText::FETCH_RESOURCES        = "./fetch-resources.sh";
 const std::string RunText::BUILD_IVY_PACK         = "./build-ivy-pack.sh";
 const std::string RunText::BUILD_TEX_PACK         = "./build-tex-pack.sh";
 const std::string RunText::BUILD_MOCKINGBIRD_PACK = "./build-mockingbird-pack.sh";
 const std::string RunText::BUILD_STRAW_PACK       = "./build-straw-pack.sh";
+const std::string RunText::BUILD_BEADS_PACK       = "./build-beads-pack.sh";
 
 std::vector<std::string> RunText::details(const Run& run) {
   std::vector<std::string> details;
@@ -43,7 +45,10 @@ std::string RunText::scriptFor(const std::string& pack) {
   if (fileOf(pack) == MOCKINGBIRD_PACK) {
     return BUILD_MOCKINGBIRD_PACK;
   }
-  return fileOf(pack) == STRAW_PACK ? BUILD_STRAW_PACK : FETCH_RESOURCES;
+  if (fileOf(pack) == STRAW_PACK) {
+    return BUILD_STRAW_PACK;
+  }
+  return fileOf(pack) == BEADS_PACK ? BUILD_BEADS_PACK : FETCH_RESOURCES;
 }
 
 bool RunText::makesOneOf(const std::string& script, const std::vector<std::string>& packs) {
@@ -67,7 +72,8 @@ std::string RunText::scriptsFor(const std::vector<std::string>& packs) {
   const std::string ivy         = withScript(fetch, BUILD_IVY_PACK, packs);
   const std::string tex         = withScript(ivy, BUILD_TEX_PACK, packs);
   const std::string mockingbird = withScript(tex, BUILD_MOCKINGBIRD_PACK, packs);
-  return withScript(mockingbird, BUILD_STRAW_PACK, packs);
+  const std::string straw       = withScript(mockingbird, BUILD_STRAW_PACK, packs);
+  return withScript(straw, BUILD_BEADS_PACK, packs);
 }
 
 std::string RunText::missingPacks(const std::vector<std::string>& packs) {

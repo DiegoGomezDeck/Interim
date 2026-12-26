@@ -1,0 +1,50 @@
+<p>The smaller a chip is, the less it costs. Beads takes a loose drawing of its transistors and wires, and brings the pieces together until the rules of the factory do not let them be any nearer. You see it work.</p>
+<details data-include="disks"></details>
+<details data-include="beads-pack"></details>
+<details data-include="mouse"></details>
+<ol>
+  <li>
+    <h3>Start Beads</h3>
+    <p><code class="type">Mesa beads</code></p>
+    <p class="see">In less than 20 seconds, <samp>input file name=</samp>.</p>
+  </li>
+  <li>
+    <h3>Open two inverters</h3>
+    <p><code class="type">noop2</code></p>
+    <p>An inverter turns a 1 into a 0, and a 0 into a 1. Here the second one undoes what the first one does.</p>
+    <p>Beads asks five questions. These are the answers:</p>
+    <p><code class="type">nnmny</code></p>
+  </li>
+  <li>
+    <h3>Watch it squeeze them</h3>
+    <p class="see">First, only a grey strip. Then, in less than 20 seconds, the whole drawing. Beads squeezes it from top to bottom, then from side to side, and starts again, for about a minute.</p>
+    <p>When the drawing gets small, Beads shows it larger. In the end it is a quarter as wide and a fifth as high as at the start.</p>
+    <p>Light grey is metal. Where an almost black wire crosses a dark grey one there is a transistor. The black squares join two layers.</p>
+  </li>
+  <li>
+    <h3>Look at a piece from near</h3>
+    <p>When it does not change any more, click <b class="red">RED</b> in the middle of the drawing.</p>
+    <p class="see">That point goes to the lower left corner.</p>
+    <p>Click <b class="yellow">YELLOW</b> just above and to the right of what is left.</p>
+    <p class="see">That piece, larger. <b class="blue">BLUE</b> shows it all again.</p>
+  </li>
+  <li>
+    <h3>Leave Beads</h3>
+    <p>Press <kbd>Q</kbd> to leave the drawing, and <kbd>N</kbd> when it asks <samp>Do you want to write out a file?</samp></p>
+    <p class="see">Above, what it did: how long it took, and how many wires and transistors there are. Below, <samp>input file name=</samp> again.</p>
+    <p>Do not give it another name, as it stops with a second drawing. Press only <kbd>Return</kbd>.</p>
+    <p class="see">The Executive again, in a few seconds.</p>
+  </li>
+  <li>
+    <h3>Now a larger one</h3>
+    <p>Start it again for each drawing:</p>
+    <p><code class="type">Mesa beads</code></p>
+    <p><code class="type">half</code></p>
+    <p><code class="type">nnmny</code></p>
+    <p class="see">A cell with 14 transistors. It takes about four minutes. Its file does not say what it is for.</p>
+  </li>
+</ol>
+<details><summary>The five questions</summary><p>Is the drawing squeezed already? No. Do you have the extra memory of a D machine, a later one than the Alto? No. Is it small, medium or large? Medium: with small, the picture is larger but the memory runs out. Do you want help to find faults? No. Do you want the usual steps? Yes.</p><p>The last one, whether you want to change your mind, takes the <kbd>Return</kbd> as a no.</p></details>
+<details><summary>More drawings</summary><p><samp>bend</samp> and <samp>bend2</samp> are tests of wires that bend.</p><p>If you press <kbd>P</kbd> instead of <kbd>Q</kbd>, Beads also writes the drawing for a color printer, in <samp>noop2.press</samp>.</p></details>
+<details data-include="executive"></details>
+<details data-include="history-beads"></details>

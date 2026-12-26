@@ -90,6 +90,9 @@ of what it shows, folded, with links to its sources: Wikipedia, those who made i
   has ten of PARC to open. `./fetch-resources.sh` builds the pack of each from its files in the second archive of the Computer History Museum.
 - `simmos` is SimMOS, a simulator of chips of 1980 that works inside JaM: you write a gate of three transistors and try it, then a shift register, and then a
   circuit of PARC with 581 transistors, where it finds wires that are not joined. `./fetch-resources.sh` builds its pack.
+- `beads` is Beads, of 1980, by Will Crowther, the author of the first adventure game: it takes the drawing of two inverters of a chip and squeezes it on the screen, in a
+  minute, to a quarter of its width and a fifth of its height. `./build-beads-pack.sh`, after `./fetch-resources.sh`, has an Alto compile its sources, as they are, once,
+  in 3 to 10 minutes.
 - `viewdata` draws a table of numbers as a surface in three dimensions, that you turn and zoom in on with the mouse: ViewData, of 1977, with a table of ours.
   `./fetch-resources.sh` builds its pack from the program in the archive of the Computer History Museum.
 - Photographs: in the room `network-photos` an Alto shows with ShowAIS, of 1980, photographs of PARC's archive that Ivy, a file server, keeps: the building of PARC, a mandrill,
