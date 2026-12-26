@@ -1,5 +1,6 @@
 {
   "name": "Smalltalk-72, Smalltalk-76 and Smalltalk-80 (smalltalks)",
+  "entry": "smalltalk",
   "description": "Three Altos side by side, no cable between them: the Smalltalk-72 Animation System on an Alto I, Smalltalk-76 on an Alto II XM and Smalltalk-80 on an Alto II XM with the 3K control RAM",
   "backgroundImage": "backgrounds/balloons-by-day.png",
   "backgroundCredit": "Balloons by day, drawn for Interim",

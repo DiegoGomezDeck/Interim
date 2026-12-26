@@ -81,6 +81,9 @@ David Canfield Smith's thesis, [Pygmalion: A Creative Programming Environment](h
 Those of Gypsy are of Interim's screen (`gypsy-out-of-place`, `gypsy-cut`, `gypsy-pasted`, `gypsy-word`), of a sheet of its printer (`gypsy-sheet`) and of page 3
 of its manual (`gypsy-manual-3`), [Gypsy: The Ginn Typescript System](https://archive.org/details/bitsavers_xeroxaltomnTypescriptSystemApr75_537724), of April 1975.
 
+Those of Smalltalk are of Interim's screen: `smalltalk-72-spiral` and `smalltalk-72-box` of the run `animation`, `smalltalk-76-dragon`, `jobs-outlined-rectangle`
+and `jobs-outlined-text` of `xmsmall`, `smalltalk-balloon` and `smalltalk-elf` of `st76`, whose disk has the two drawings, and `smalltalk-80-spiral` of `st80-maststlk`.
+
 ## When something new lands
 
 The general texts are part of the change that makes them old. Look at them when it brings:
