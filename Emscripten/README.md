@@ -310,6 +310,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `alto-clock.json`, `calculator.json`, `dancing-cube.json`, `globe.json`, `kaleidoscope.json`, `kinetic.json`, `petal.json`, `polygons.json` | Alto II XM | 1K | `contralto2/Disks/games.dsk`, the pack of `games.json` | `aclock`, `calculator`, `dance`, `equinox`, `kal` and `kal60`, `kinetic4`, `BootFrom Petal.Boot` and `polygons` |
 | `markup.json`, `neptune.json` | Alto II XM | 1K | `contralto2/Disks/nonprog.dsk`, the pack of `nonprog.json` | `MARKUP` and `Neptune` |
 | `icarus.json` | Alto II XM | 1K | `disks/diablo/repaired/stancsl.dsk`, the pack of `stancsl.json` | any name and password, then `icarus2` |
+| `optical-mouse.json` | Alto II XM | 3K | `disks/diablo/good/optical-mouse.dsk`, built by `fetch-resources.sh` | `icarus2`, then its menu with the mouse, and `NewMouseRev3` as the name of the drawing |
 | `sil.json` | Alto II XM | 1K | `disks/diablo/good/sil.dsk`, built by `fetch-resources.sh` from the pack of `stancsl.json` | any name and password, then `Sil OMCircuit.sil`, `Sil OpticalMouse.sil`, `Sil om-fig10.sil` or `Sil` |
 | `crttest.json`, `dmt.json`, `madtest.json` | Alto II XM | 1K | `contralto2/Disks/diag.dsk`, the pack of `diag.json` | `CRTTEST`, `BootFrom DMT.BOOT` and `MADTEST` |
 | `bravo.json`, `draw.json` | Alto II XM | 1K | `contralto2/Disks/nonprog.dsk`, the pack of `nonprog.json` | `Bravo/e`, Bravo with its own manual, and `DRAW` |

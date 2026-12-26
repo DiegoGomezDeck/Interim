@@ -168,7 +168,7 @@ static const std::map<std::string, std::set<std::string>> RUNS_ABOUT = {
   {"smalltalk", {"animation.json", "animbkup.json", "diablo44-blank.json", "music.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "xmsmall.json", "xmst76.json"}},
   {"games", {"astro-roids.json", "breakout.json", "clark-games.json", "cutie.json", "galaxian.json", "games.json", "gamesb.json", "invaders.json", "iran-wars.json", "kids.json", "life.json", "mastermind.json", "maze.json", "missile-command.json", "mugshot.json", "netboot-games.json", "othello.json", "pac-man-6.json", "pac-man.json", "pinball.json", "polish-pong.json", "pool.json", "reversi.json", "rubic.json", "star-wars.json", "trek-79.json", "turkey.json"}},
   {"demos", {"alto-clock.json", "dali-clock.json", "dancing-cube.json", "globe.json", "kal.json", "kaleidoscope.json", "kinetic.json", "petal.json", "polygons.json"}},
-  {"office", {"bravo.json", "bravox.json", "bravox-bfs.json", "bravox54.json", "calculator.json", "cholla.json", "crumple.json", "dds.json", "draw.json", "fog.json", "font-sampler.json", "fred.json", "griffin.json", "gsl.json", "gypsy.json", "icarus.json", "laurel-jam.json", "markup.json", "mockingbird.json", "nonprog.json", "nonprog-bfs.json", "poppy.json", "proofreader.json", "sil.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json", "straw.json", "symmetry.json", "tex.json", "ugh.json", "viewdata.json"}},
+  {"office", {"bravo.json", "bravox.json", "bravox-bfs.json", "bravox54.json", "calculator.json", "cholla.json", "crumple.json", "dds.json", "draw.json", "fog.json", "font-sampler.json", "fred.json", "griffin.json", "gsl.json", "gypsy.json", "icarus.json", "laurel-jam.json", "markup.json", "mockingbird.json", "nonprog.json", "nonprog-bfs.json", "optical-mouse.json", "poppy.json", "proofreader.json", "sil.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json", "straw.json", "symmetry.json", "tex.json", "ugh.json", "viewdata.json"}},
   {"network", {"cable-diag.json", "gateway.json", "ifs.json", "ivy.json", "onedisklily.json"}},
   {"programming", {"animation.json", "animbkup.json", "basic.json", "bcpl.json", "bcplprog.json", "beads.json", "boggsifsscavdisk.json", "diablo44-blank.json", "jam.json", "johnsson-3kramtest.json", "josh.json", "laurel-jam.json", "menuedit.json", "mesa5.json", "mesa6.json", "mesaprog.json", "music.json", "simmos.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "tajo.json", "xmsmall.json", "xmst76.json"}},
   {"tests", {"crttest.json", "diag.json", "diags.json", "dmt.json", "keytest.json", "madtest.json", "orbittest.json", "tdisk4.json", "tdisk8.json"}},
@@ -272,6 +272,7 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"crttest.json", {"CRTTEST"}},
   {"dmt.json", {"BootFrom DMT.BOOT"}},
   {"icarus.json", {"icarus2"}},
+  {"optical-mouse.json", {"icarus2", "NewMouseRev3"}},
   {"madtest.json", {"MADTEST"}},
   {"markup.json", {"MARKUP"}},
   {"neptune.json", {"Neptune"}},
@@ -512,4 +513,13 @@ TEST_CASE("The web run simmos can start from a snapshot with SimMOS loaded, whic
   CHECK(room.snapshots()[0].file() == "snapshots/simmos-ready.snapshot");
   CHECK(room.snapshots()[0].help().find("(Shift.jam) .run") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("(Chip.jam) .run") != std::string::npos);
+}
+
+TEST_CASE("The web run optical-mouse can start from a snapshot with the whole chip drawn, which takes an Alto a long time, and its help says how to see its sensors and the names in its corners") {
+  const Room room = roomOfRun("optical-mouse.json");
+  REQUIRE(room.snapshots().size() == 1);
+  CHECK(room.snapshots()[0].file() == "snapshots/optical-mouse-chip.snapshot");
+  CHECK(room.snapshots()[0].help().find("RED on `Bot`, type `8` and press ESC") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("hold SPACE and click BLUE") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("LYON") != std::string::npos);
 }

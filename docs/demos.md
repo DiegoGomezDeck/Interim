@@ -100,6 +100,9 @@ of what it shows, folded, with links to its sources: Wikipedia, those who made i
 - `markup` paints, with what was almost certainly the first pop-up menu.
 - `sil` draws circuits and `icarus` chips, and their help makes an adder and a transistor step by step. `sil` also has three drawings of PARC to open, of 1981:
   the circuit and the wiring of the optical mouse, and the 900 little squares of its chip. `./fetch-resources.sh` adds them to a copy of the pack of `stancsl`.
+- `optical-mouse` opens in Icarus the chip itself, of December 1981, by Richard Lyon and Martin Haeberli: its 16 light sensors, the names of the moves it tells apart, and the
+  corner where LYON and EYE cross. It has a snapshot with the whole chip drawn. `./fetch-resources.sh` builds its pack, the one of the recipe
+  [optical-mouse](https://github.com/DiegoGomezDeck/parc-recoveries/tree/main/alto/optical-mouse).
 - `menuedit` draws the menu of a program with the mouse, in 1978: its help compiles it with a small program of ours in BCPL and uses it.
 - `tajo` is a small version for the Alto, of October 1980, of the windows where Xerox's programmers worked: they overlap, and you move them, stretch them, turn them into
   icons, and open and write files in them, with menus under the pointer. With it goes Blow, a tool of theirs. `./fetch-resources.sh` builds its pack.
@@ -232,6 +235,7 @@ script downloads them, as they have the packs inside; without its file a room or
 | `xmsmall.snapshot` | The run `xmsmall` with Smalltalk-76 open and the three demos Steve Jobs saw written, the first one selected: only `doit` is left |
 | `griffin-three-altos.snapshot` | The run `griffin` with the three Altos of AltoCover drawn, which takes ten minutes, to draw on top of them |
 | `simmos-ready.snapshot` | The run `simmos` with SimMOS loaded, which takes two and a half minutes, to go straight to the first gate |
+| `optical-mouse-chip.snapshot` | The run `optical-mouse` with the whole chip drawn, which takes more than ten minutes, to go straight to its sensors and its corners |
 | `network-poppy.snapshot` | The room `network-poppy` with its Gateway and Ivy in operation, and Poppy open for Alan and Adele: only `Info` is left |
 | `smalltalks.snapshot` | The room `smalltalks` with its three Smalltalks open |
 
