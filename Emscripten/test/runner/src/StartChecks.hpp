@@ -30,11 +30,7 @@ private:
 
   void testAppShowsTheScreenAndTheBanner(Report& report) const;
 
-  void testAppSaysItCannotFetchThePROMs(Report& report) const;
-
-  void testAppShowsTheSplashWhileItLoads(Report& report) const;
-
-  void testAppHidesTheSplashOnTheFirstFrame(Report& report) const;
+  void testAppKeepsTheSplashUntilTheFirstFrame(Report& report) const;
 
   void testAppSaysItCannotFetchTheDispatchPROM(Report& report) const;
 

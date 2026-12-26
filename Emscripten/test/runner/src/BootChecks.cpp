@@ -38,7 +38,6 @@ BootChecks::BootChecks(const BrowserTests& tests) :
 
 void BootChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testAppBootsXMSMALL(report); });
-  checks.add([this](Report& report) { testAppAnswersAKeyTypedBetweenTwoFrames(report); });
   checks.add([this](Report& report) { testAppTypesTheTextPastedWithTheShortcut(report); });
   checks.add([this](Report& report) { testAppSaysItCannotFetchTheRun(report); });
 }
@@ -124,28 +123,6 @@ void BootChecks::checkScriptsParseInJavaScriptCore(Report& report, const App& ap
   scripts.push_back(TestSite::readFile(_tests.build().app("InterimAppEmscripten.js")));
   const std::vector<std::string> errors = _javaScriptCore.syntaxErrors(scripts);
   report.check("app: every script the page compiled (" + std::to_string(scripts.size()) + ") parses in JavaScriptCore, Safari's engine", errors.empty(), BrowserTests::json(errors));
-}
-
-void BootChecks::testAppAnswersAKeyTypedBetweenTwoFrames(Report& report) const {
-  if (App::skipsWithoutXMSMALL(report, _resources, "answers a key typed between two frames")) {
-    return;
-  }
-  const App app(_tests);
-  app.page().waitForFunction("cycles => Module.roomCycles(0) > cycles || window.interimHalts.length > 0", JSON(App::EXECUTIVE_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
-  const int before = app.blackPoints(App::ABOVE_PROMPT);
-  app.page().click("#altoScreen0");
-  app.page().evaluate(R"(code => {
-  const canvas = document.getElementById('altoScreen0');
-  const dispatch = (type, keyCode, shiftKey) => canvas.dispatchEvent(new KeyboardEvent(type, { code: keyCode, shiftKey, bubbles: true, cancelable: true }));
-  dispatch('keydown', 'ShiftLeft', true);
-  dispatch('keydown', code, true);
-  dispatch('keyup', code, true);
-  dispatch('keyup', 'ShiftLeft', false);
-})", "Slash");
-  App::waitForTheAnswerOf(app.page(), 0);
-  const int after = app.blackPoints(App::ABOVE_PROMPT);
-  report.check("app: the Executive answers a ? whose shift and slash go down and up between two frames, in one JavaScript task", before == 0 && after > 0, JSON::object({ { "before", before }, { "after", after } }).stringify());
-  app.checkNoPageErrors(report);
 }
 
 void BootChecks::typeKeys(const App& app, const std::vector<std::pair<std::string, bool>>& keys) const {

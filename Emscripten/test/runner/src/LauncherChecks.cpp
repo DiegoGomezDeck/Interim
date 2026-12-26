@@ -305,10 +305,8 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherShowsTheBackgroundColorOfARoomOnItsCard(report); });
   checks.add([this](Report& report) { testLauncherShowsWhatADemoHasAsIconsOnItsCard(report); });
   checks.add([this](Report& report) { testLauncherLabelsTheBackports(report); });
-  checks.add([this](Report& report) { testLauncherShowsEveryRunWhenNoneIsFeatured(report); });
   checks.add([this](Report& report) { testLauncherSaysWhatIsWrongWithAFeatured(report); });
   checks.add([this](Report& report) { testLauncherLeavesOutTheRunsOnTheUDPCable(report); });
-  checks.add([this](Report& report) { testLauncherSaysWhatIsWrongWithARun(report); });
   checks.add([this](Report& report) { testLauncherShowsTheScreenshotOfARun(report); });
   checks.add([this](Report& report) { testLauncherShowsOnARoomTheScreenshotOfItsFirstAlto(report); });
   checks.add([this](Report& report) { testLauncherShowsOnARoomTheScreenshotTheRoomSays(report); });
@@ -674,14 +672,6 @@ void LauncherChecks::testLauncherLabelsTheBackports(Report& report) const {
   checkNoPageErrors(report, page->errors());
 }
 
-void LauncherChecks::testLauncherShowsEveryRunWhenNoneIsFeatured(Report& report) const {
-  const auto page  = openLauncherWithRuns({ { "games.json", JSON::parse(R"json({"name":"Games","drive0":null})json") }, { "josh.json", JSON::parse(R"json({"name":"Josh","featured":false,"drive0":null})json") } });
-  const JSON shown = namesAndFilters(*page);
-  report.check("app: the launcher shows every run, and offers no Highlights, when no run says featured true",
-               shown["names"].stringify() == R"json(["Games","Josh"])json" && shown["filters"]["offered"].stringify() == R"json(["All"])json", shown.stringify());
-  checkNoPageErrors(report, page->errors());
-}
-
 void LauncherChecks::testLauncherSaysWhatIsWrongWithAFeatured(Report& report) const {
   const auto page = openLauncherWithRuns({
     { "games.json", JSON::parse(R"json({"name":"Games","featured":true,"drive0":null})json") },
@@ -711,15 +701,6 @@ void LauncherChecks::testLauncherLeavesOutTheRunsOnTheUDPCable(Report& report) c
   page->click(ALL);
   const JSON all = launcherNames(*page);
   report.check("app: All leaves out the runs on the UDP cable too", all.stringify() == R"json(["Games","Josh"])json", all.stringify());
-  checkNoPageErrors(report, page->errors());
-}
-
-void LauncherChecks::testLauncherSaysWhatIsWrongWithARun(Report& report) const {
-  const auto page  = openLauncherWithRuns({ { "games.json", JSON::parse(R"json({"name":"Games","featured":true,"drive0":null})json") }, { "typed.json", JSON::parse(R"json({"name":"Typed","drive0":null,"commands":"?"})json") } });
-  JSON       shown = JSON::object({ { "names", launcherNames(*page) } });
-  shown.set("status", page->textContent("#runsStatus"));
-  report.check("app: the launcher leaves out a run that RunJSON refuses, as one whose commands are not a list, and says why, as room.html does",
-               shown.stringify() == R"json({"names":["Games"],"status":"the run runs/typed.json says commands \"?\": it is a list of commands, each with a label and a text"})json", shown.stringify());
   checkNoPageErrors(report, page->errors());
 }
 

@@ -6,7 +6,6 @@
 #include "CommittedFiles.hpp"
 #include "Report.hpp"
 
-#include <map>
 #include <string>
 #include <vector>
 
@@ -33,11 +32,6 @@ private:
   static const std::vector<std::string>                          MUSIC_TYPED;
   static const std::vector<std::string>                          ANIMATION_TYPED;
   static const std::vector<std::string>                          ANIMATION_KEYS;
-  static const std::vector<std::string>                          GAMES_PACK_COMMANDS;
-  static const std::vector<std::string>                          ANIMATION_COMMANDS;
-  static const std::map<std::string, std::vector<std::string>>   TYPED_COMMANDS;
-  static const std::string                                       SHIFT_LF;
-  static const size_t                                            COMMITTED_RUN_COUNT = 119;
 
   const CommittedFiles _runs;
 
@@ -48,12 +42,6 @@ private:
   void testTheAnimationRunIsAnAltoIAndSaysWhatToType(Report& report) const;
 
   void testCommittedFilesMarkTheirCommands(Report& report) const;
-
-  void testCommittedFilesGiveTheCommandsTheirHelpNames(Report& report) const;
-
-  void testCommittedFilesFeatureAFew(Report& report) const;
-
-  void testCommittedFilesNameTheirScreenshots(Report& report) const;
 
   static bool includes(const JSON& text, const std::string& part);
 

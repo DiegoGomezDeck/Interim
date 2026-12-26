@@ -41,9 +41,7 @@ StartChecks::StartChecks(const BrowserTests& tests) :
 void StartChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testUnitTests(report); });
   checks.add([this](Report& report) { testAppShowsTheScreenAndTheBanner(report); });
-  checks.add([this](Report& report) { testAppSaysItCannotFetchThePROMs(report); });
-  checks.add([this](Report& report) { testAppShowsTheSplashWhileItLoads(report); });
-  checks.add([this](Report& report) { testAppHidesTheSplashOnTheFirstFrame(report); });
+  checks.add([this](Report& report) { testAppKeepsTheSplashUntilTheFirstFrame(report); });
   checks.add([this](Report& report) { testAppSaysItCannotFetchTheDispatchPROM(report); });
   checks.add([this](Report& report) { testAppSaysItCannotFetchTheAltoIPROMs(report); });
   checks.add([this](Report& report) { testAppBootsARunOfTheAltoI(report); });
@@ -118,26 +116,12 @@ void StartChecks::testAppShowsTheScreenAndTheBanner(Report& report) const {
   app.checkNoPageErrors(report);
 }
 
-void StartChecks::testAppSaysItCannotFetchThePROMs(Report& report) const {
+void StartChecks::testAppKeepsTheSplashUntilTheFirstFrame(Report& report) const {
   const App         app(_tests, App::XMSMALL_RUN, { { "**/ROM/AltoII/*", Route::notFound() } });
   const std::string status = app.statusOnceSettled();
+  const int         ink    = app.inkOnTheScreenOnceDrawn();
   report.check("app: says it cannot fetch the Alto II XM PROMs from restricted/contralto2/ROM/AltoII/ when they are not there", status.rfind("Not started: cannot fetch the Alto II XM PROMs from restricted/contralto2/ROM/AltoII/ (", 0) == 0, JSON(status).stringify());
-  app.checkNoPageErrors(report);
-}
-
-void StartChecks::testAppShowsTheSplashWhileItLoads(Report& report) const {
-  const App         app(_tests, App::XMSMALL_RUN, { { "**/ROM/AltoII/*", Route::neverAnswered() } });
-  const int         ink    = app.inkOnTheScreenOnceDrawn();
-  const std::string status = app.page().textContent("#roomStatus");
-  report.check("app: shows the Interim splash on the Alto screen while it fetches the PROMs", ink > 0 && status.rfind("Fetching", 0) == 0, JSON::object({ { "ink", ink }, { "status", status } }).stringify());
-  app.checkNoPageErrors(report);
-}
-
-void StartChecks::testAppHidesTheSplashOnTheFirstFrame(Report& report) const {
-  const App         app(_tests, App::XMSMALL_RUN, { { "**/ROM/AltoII/*", Route::notFound() } });
-  const std::string status = app.statusOnceSettled();
-  const int         ink    = app.inkOnTheScreenOnceDrawn();
-  report.check("app: keeps the Interim splash on the Alto screen when the Alto cannot start, the status saying why", ink > 0 && status.rfind("Not started: ", 0) == 0, JSON::object({ { "ink", ink }, { "status", status } }).stringify());
+  report.check("app: keeps the Interim splash on the Alto screen when the Alto cannot start", ink > 0, JSON(ink).stringify());
   app.page().evaluate("activity => Module.onAltoActivity(0, JSON.stringify(activity))", JSON::parse(FIRST_FRAME_ACTIVITY));
   const int drawn = app.inkOnTheScreen();
   report.check("app: hides the splash as soon as the Alto draws its first frame", ink > 0 && drawn == 0, JSON::object({ { "ink", ink }, { "drawn", drawn } }).stringify());

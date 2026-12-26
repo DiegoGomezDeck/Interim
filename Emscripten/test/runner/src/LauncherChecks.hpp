@@ -115,13 +115,9 @@ private:
 
   void testLauncherLabelsTheBackports(Report& report) const;
 
-  void testLauncherShowsEveryRunWhenNoneIsFeatured(Report& report) const;
-
   void testLauncherSaysWhatIsWrongWithAFeatured(Report& report) const;
 
   void testLauncherLeavesOutTheRunsOnTheUDPCable(Report& report) const;
-
-  void testLauncherSaysWhatIsWrongWithARun(Report& report) const;
 
   void testLauncherShowsTheScreenshotOfARun(Report& report) const;
 

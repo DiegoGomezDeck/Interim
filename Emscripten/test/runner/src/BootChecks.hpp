@@ -34,8 +34,6 @@ private:
 
   void testAppBootsXMSMALL(Report& report) const;
 
-  void testAppAnswersAKeyTypedBetweenTwoFrames(Report& report) const;
-
   void testAppTypesTheTextPastedWithTheShortcut(Report& report) const;
 
   void testAppSaysItCannotFetchTheRun(Report& report) const;

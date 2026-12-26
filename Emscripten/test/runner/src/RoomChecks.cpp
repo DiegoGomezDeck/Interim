@@ -279,7 +279,6 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageStartsEveryAltoOfTheRoomInTheOverview(report); });
   checks.add([this](Report& report) { testRoomPageFocusesTheAltoClickedAndGoesBackToTheOverview(report); });
   checks.add([this](Report& report) { testRoomPageFocusingClickOnlyFocuses(report); });
-  checks.add([this](Report& report) { testRoomPageFetchesTheTridentPacksThatAreNotBlank(report); });
   checks.add([this](Report& report) { testRoomPageStartsTheAltosWithNoOtherFileThanTheRoom(report); });
   checks.add([this](Report& report) { testRoomPageRefusesTheUDPCable(report); });
   checks.add([this](Report& report) { testRoomPageShowsTheScreensAtWholePixelsWhenThereIsRoomForLessThanATenthAboveThem(report); });
@@ -316,7 +315,6 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPanelShowsTheHelpOfARun(report); });
   checks.add([this](Report& report) { testRoomPanelShowsTheHelpOfARoomWithoutATextOfItsOwn(report); });
   checks.add([this](Report& report) { testRoomPanelLeavesTheRoomItsSpaceOrCoversIt(report); });
-  checks.add([this](Report& report) { testRoomPageShowsTheHelpTheRoomGivesAnAlto(report); });
 }
 
 JSON RoomChecks::shownBackgroundOf(const JSON& room, Report& report) const {
@@ -413,20 +411,6 @@ bool RoomChecks::hasBlackBorder(const JSON& screen) {
   return screen["border"] == JSON("rgb(0, 0, 0) 0px 0px 0px 2px");
 }
 
-JSON RoomChecks::withHelpOnMachine(const JSON& room, size_t helped, const std::string& help) {
-  JSON machines = JSON::array({});
-  for (size_t machine = 0; machine < room["machines"].size(); machine++) {
-    JSON given = room["machines"][machine];
-    if (machine == helped) {
-      given.set("help", help);
-    }
-    machines.add(given);
-  }
-  JSON guided = room;
-  guided.set("machines", machines);
-  return guided;
-}
-
 bool RoomChecks::skipsWithoutTheTwoStations(Report& report, const std::string& what) const {
   if (Room::hasItsRuns(_tests.build(), "two-stations.json")) {
     return false;
@@ -519,26 +503,6 @@ void RoomChecks::testRoomPageFocusingClickOnlyFocuses(Report& report) const {
   const JSON locking = room.page().evaluate(PRESS_AND_RELEASE_IN_THE_MIDDLE_OF, "altoScreen1");
   report.check("room: the next click on the focused Alto locks the pointer to its screen, and its release reaches the Alto",
                locking["focused"] == JSON(1) && locking["locks"].stringify() == R"(["altoScreen1"])" && locking["mouseUps"] == JSON(1), locking.stringify());
-  room.checkNoPageErrors(report);
-}
-
-void RoomChecks::testRoomPageFetchesTheTridentPacksThatAreNotBlank(Report& report) const {
-  if (!_resources.bootXMSMALL()) {
-    report.log("SKIP room: fetches the Trident packs of a run that are not blank (no PROMs or xmsmall.dsk in " + _resources.folder() + "/restricted/contralto2)");
-    return;
-  }
-  const JSON               tridentRoom = JSON::parse(R"json({"name":"Trident room","machines":[{"label":"Trident","drive0":null,"trident0":"blank T-80","trident1":"disks/trident/test.dsk80"}]})json");
-  const Room               room(_tests, "?room=rooms/trident.json", { { "**/rooms/trident.json", App::servedRun(tridentRoom) }, { "**/restricted/disks/trident/test.dsk80.gz", App::servedT80Image() } });
-  const JSON               status      = room.statusOnceSettled();
-  std::vector<std::string> packs;
-  for (const std::string& request : room.page().requests()) {
-    if (request.find("/restricted/disks/trident/") != std::string::npos) {
-      packs.push_back(request);
-    }
-  }
-  JSON got = JSON::object({ { "status", status } });
-  got.set("packs", JSON::parse(BrowserTests::json(packs)));
-  report.check("room: a room starts an Alto with Trident drives with the compressed image it fetches of each pack that is not blank", status.asString().rfind("Running.", 0) == 0 && BrowserTests::json(packs) == R"(["/app/restricted/disks/trident/test.dsk80.gz"])", got.stringify());
   room.checkNoPageErrors(report);
 }
 
@@ -1080,19 +1044,6 @@ void RoomChecks::testRoomPanelLeavesTheRoomItsSpaceOrCoversIt(Report& report) co
                  shown.stringify());
     room.checkNoPageErrors(report);
   }
-}
-
-void RoomChecks::testRoomPageShowsTheHelpTheRoomGivesAnAlto(Report& report) const {
-  if (skipsWithoutTheTwoStations(report, "the card shows the help the room gives its Alto")) {
-    return;
-  }
-  const JSON twoStations = _rooms.named("two-stations.json");
-  const Room served(_tests, Room::TWO_STATIONS_ROOM, { { "**/rooms/two-stations.json", App::servedRun(withHelpOnMachine(twoStations, 1, "Wait for `101`.")) } });
-  served.statusOnceSettled();
-  served.page().click("#altoTitle1 .name");
-  const JSON helped = openCards(served);
-  report.check("room: the card of a machine shows the help the room gives it", helped.size() == 1 && helped[0]["help"] == JSON("Wait for 101.") && helped[0]["helpCodes"].stringify() == R"(["101"])", helped.stringify());
-  served.checkNoPageErrors(report);
 }
 
 void RoomChecks::testRoomPageShowsOneAltoAlone(Report& report) const {

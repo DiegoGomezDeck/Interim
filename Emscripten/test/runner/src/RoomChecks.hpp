@@ -63,8 +63,6 @@ private:
 
   void testRoomPageFocusingClickOnlyFocuses(Report& report) const;
 
-  void testRoomPageFetchesTheTridentPacksThatAreNotBlank(Report& report) const;
-
   void testRoomPageShowsItsAltosWhileItFetchesTheirPROMs(Report& report) const;
 
   void testRoomPageForgetsThePackFilesOnceItsAltosHoldThem(Report& report) const;
@@ -141,8 +139,6 @@ private:
 
   void testRoomPanelLeavesTheRoomItsSpaceOrCoversIt(Report& report) const;
 
-  void testRoomPageShowsTheHelpTheRoomGivesAnAlto(Report& report) const;
-
   bool skipsWithoutTheTwoStations(Report& report, const std::string& what) const;
 
   Device windowJustAboveTheAlto(int devicePixels) const;
@@ -166,8 +162,6 @@ private:
   static bool titlesAboveOrTurnedBesideTheirScreens(const JSON& shown, const JSON& labels);
 
   static bool hasBlackBorder(const JSON& screen);
-
-  static JSON withHelpOnMachine(const JSON& room, size_t helped, const std::string& help);
 
 public:
   explicit RoomChecks(const BrowserTests& tests);
