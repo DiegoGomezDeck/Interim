@@ -63,10 +63,7 @@ readonly GYPSY_PACK="$ROOT/tools/gypsy-pack/pack"
 readonly GYPSY_BASE_PACK="$CONTRALTO2/Contralto/Disks/music.dsk"
 readonly FILES_GYPSY_REPLACES="chrisrock.sv2. emusic.sv2. fbrand3.sv2. feasting.sv2. ftest.sv2."
 readonly DOWNLOADS="$CACHE/downloads"
-readonly TEX_PACK="$ROOT/tools/tex-pack"
-readonly TEX_OS_DISK="$ALTO_FILES/disks/good/os20.16.empty.dsk"
-readonly TEX_DOWNLOADS="$DOWNLOADS/tex"
-readonly TEX_FILES="$CACHE/tex-files"
+readonly SOURCES_OS_DISK="$ALTO_FILES/disks/good/os20.16.empty.dsk"
 readonly TEX_METRICS="$ROOT/tools/tex-metrics"
 readonly PREPARE_PACK_FOR_1975_OS="$ROOT/tools/prepare-pack-for-1975-os"
 readonly DOWNLOAD_OPTIONS="-s -S --retry-delay 5"
@@ -493,31 +490,80 @@ insert_gypsy_files() {
 }
 
 build_tex_pack() {
-  local name sha256 image
-  read -r name sha256 < "$TEX_PACK/pack"
-  image="$CONVERTED_DISKS/$name"
-  format_pack_with_os "$TEX_OS_DISK" "$image"
-  rm -rf "$TEX_FILES"
-  mkdir -p "$TEX_FILES"
-  insert_pack_files "$PAR_DIABLO44" "$image" $(cat "$TEX_PACK/system-files")
-  insert_tex_sources "$image" || return 1
-  insert_tex_metrics "$image"
-  insert_our_tex_files "$image"
-  verify_conversion "$name" "$image" "$sha256"
+  start_sources_pack tex
+  insert_sources tex || return 1
+  insert_tex_metrics
+  insert_our_files tex demo.tex math.tex compile-tex.cm
+  verify_sources_pack tex
 }
 
-insert_tex_sources() {
-  local image="$1"
+insert_tex_metrics() {
+  local downloads="$(sources_downloads tex)" files="$(sources_files tex)"
+  local metrics source font
+  while read -r metrics source font; do
+    "$TEX_METRICS" "$downloads/$source" "$files/$metrics" $font
+    insert_file "$(sources_image tex)" "$files/$metrics"
+  done < "$(sources_folder tex)/metrics"
+}
+
+start_sources_pack() {
+  local program="$1"
+  local image="$(sources_image "$program")" files="$(sources_files "$program")"
+  format_pack_with_os "$SOURCES_OS_DISK" "$image"
+  rm -rf "$files"
+  mkdir -p "$files"
+  insert_pack_files "$PAR_DIABLO44" "$image" $(cat "$(sources_folder "$program")/system-files")
+}
+
+insert_sources() {
+  local program="$1"
+  local image="$(sources_image "$program")" folder="$(sources_folder "$program")"
+  local downloads="$(sources_downloads "$program")" files="$(sources_files "$program")"
   local url name sha256
   while read -r url name sha256; do
-    download "$url" "$TEX_DOWNLOADS/$name" 256 "$sha256" || return 1
-    if [ -e "$TEX_PACK/$name.patch" ]; then
-      patch_alto_text "$TEX_DOWNLOADS/$name" "$TEX_PACK/$name.patch" "$TEX_FILES/$name"
-      insert_tex_file "$image" "$TEX_FILES/$name"
+    download "$url" "$downloads/$name" 256 "$sha256" || return 1
+    if [ -e "$folder/$name.patch" ]; then
+      patch_alto_text "$downloads/$name" "$folder/$name.patch" "$files/$name"
+      insert_file "$image" "$files/$name"
     elif [[ "$name" != *.TFM && "$name" != *.fonts ]]; then
-      insert_tex_file "$image" "$TEX_DOWNLOADS/$name"
+      insert_file "$image" "$downloads/$name"
     fi
-  done < "$TEX_PACK/files"
+  done < "$folder/files"
+}
+
+insert_our_files() {
+  local program="$1"
+  local files="$(sources_files "$program")"
+  local name
+  shift
+  for name in "$@"; do
+    tr '\n' '\r' < "$(sources_folder "$program")/$name" > "$files/$name"
+    insert_file "$(sources_image "$program")" "$files/$name"
+  done
+}
+
+verify_sources_pack() {
+  local name sha256
+  read -r name sha256 < "$(sources_folder "$1")/pack"
+  verify_conversion "$name" "$(sources_image "$1")" "$sha256"
+}
+
+sources_folder() {
+  echo "$ROOT/tools/$1-pack"
+}
+
+sources_downloads() {
+  echo "$DOWNLOADS/$1"
+}
+
+sources_files() {
+  echo "$CACHE/$1-files"
+}
+
+sources_image() {
+  local name sha256
+  read -r name sha256 < "$(sources_folder "$1")/pack"
+  echo "$CONVERTED_DISKS/$name"
 }
 
 patch_alto_text() {
@@ -527,25 +573,7 @@ patch_alto_text() {
   tr '\n' '\r' < "$patched.lines" > "$patched"
 }
 
-insert_tex_metrics() {
-  local image="$1"
-  local metrics source font
-  while read -r metrics source font; do
-    "$TEX_METRICS" "$TEX_DOWNLOADS/$source" "$TEX_FILES/$metrics" $font
-    insert_tex_file "$image" "$TEX_FILES/$metrics"
-  done < "$TEX_PACK/metrics"
-}
-
-insert_our_tex_files() {
-  local image="$1"
-  local name
-  for name in demo.tex math.tex compile-tex.cm; do
-    tr '\n' '\r' < "$TEX_PACK/$name" > "$TEX_FILES/$name"
-    insert_tex_file "$image" "$TEX_FILES/$name"
-  done
-}
-
-insert_tex_file() {
+insert_file() {
   "$PAR_DIABLO44" -1 "$1" -i "$2" "$(basename "$2")." -rw >> "$1.log"
 }
 

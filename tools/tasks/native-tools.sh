@@ -67,30 +67,42 @@ operateIvyRoom() {
 }
 
 buildTexPack() {
-   if [ ! -e "${TEX}" ]; then
-      compileTex || return
-   fi
-   echo "- resources/restricted/disks/diablo/tex.dsk44 is ready"
+   buildCompiledPack tex TeX Tex.bcd "10 to 20"
 }
 
-compileTex() {
-   echo "- Compiling TeX on an Alto takes from 10 to 20 minutes, once"
+buildCompiledPack() {
+   local program="$1" name="$2" bound="$3" minutes="$4"
+   if [ ! -e "$(compiledPack "${program}")" ]; then
+      compileOnAlto "${program}" "${name}" "${bound}" "${minutes}" || return
+   fi
+   echo "- resources/restricted/disks/diablo/${program}.dsk44 is ready"
+}
+
+compileOnAlto() {
+   local program="$1" name="$2" bound="$3" minutes="$4"
+   local inProgress="$(compiledPack "${program}-in-progress")"
+   echo "- Compiling ${name} on an Alto takes from ${minutes} minutes, once"
    buildTools || return
-   if operateTexRoom && hasTex "${TEX_IN_PROGRESS}"; then
-      mv "${TEX_IN_PROGRESS}" "${TEX}"
+   if operateCompilation "${program}" && hasProgram "${inProgress}" "${bound}"; then
+      mv "${inProgress}" "$(compiledPack "${program}")"
       return
    fi
-   rm -f "${TEX_IN_PROGRESS}"
+   rm -f "${inProgress}"
    return 1
 }
 
-operateTexRoom() {
-   "${TOOLS_BUILD}/room-operator" "${RESOURCES}/restricted" "${TEX_PACK}/compile.room.json" "${TEX_PACK}/compile.operator"
+compiledPack() {
+   echo "${RESOURCES}/restricted/disks/diablo/$1.dsk44"
 }
 
-hasTex() {
-   if ! "${TOOLS_BUILD}/dsk-ls" "$1" | grep -i -w -F "Tex.bcd" > /dev/null; then
-      echo "- The Alto ended without Tex.bcd"
+operateCompilation() {
+   local folder="${ROOT}/tools/$1-pack"
+   "${TOOLS_BUILD}/room-operator" "${RESOURCES}/restricted" "${folder}/compile.room.json" "${folder}/compile.operator"
+}
+
+hasProgram() {
+   if ! "${TOOLS_BUILD}/dsk-ls" "$1" | grep -i -w -F "$2" > /dev/null; then
+      echo "- The Alto ended without $2"
       return 1
    fi
 }
