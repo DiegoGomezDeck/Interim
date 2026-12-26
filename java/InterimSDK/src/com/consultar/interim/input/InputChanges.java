@@ -8,18 +8,22 @@ import com.consultar.interim.words.Word16;
 
 public class InputChanges {
 
-   public static final int  CAPACITY                 = 64;
+   public static final int  CAPACITY                 = 256;
    public static final long KEY_HOLD_CYCLES          = 2 * AltoTiming.FIELD_CYCLES;
    public static final long MOUSE_BUTTON_HOLD_CYCLES = 6 * AltoTiming.FIELD_CYCLES;
    public static final long KEYSET_KEY_HOLD_CYCLES   = 6 * AltoTiming.FIELD_CYCLES;
    private static final int CHANGE_WORDS             = 3;
 
-   private InputChangeKind[] _kinds        = new InputChangeKind[64];
-   private AltoKey[]         _keys         = new AltoKey[64];
-   private MouseButton[]     _mouseButtons = new MouseButton[64];
-   private KeysetKey[]       _keysetKeys   = new KeysetKey[64];
-   private boolean[]         _downs        = new boolean[64];
+   private InputChangeKind[] _kinds        = new InputChangeKind[256];
+   private AltoKey[]         _keys         = new AltoKey[256];
+   private MouseButton[]     _mouseButtons = new MouseButton[256];
+   private KeysetKey[]       _keysetKeys   = new KeysetKey[256];
+   private boolean[]         _downs        = new boolean[256];
    private RingIndex         _ring;
+
+   private boolean isFirstAKey() {
+      return _kinds[_ring.firstSlot()] == InputChangeKind.KEY;
+   }
 
    private int addSlot(InputChangeKind kind, boolean down) {
       final int last = _ring.addSlot();
@@ -95,6 +99,16 @@ public class InputChanges {
          return InputChanges.MOUSE_BUTTON_HOLD_CYCLES;
       }
       return kind == InputChangeKind.KEYSET_KEY ? InputChanges.KEYSET_KEY_HOLD_CYCLES : InputChanges.KEY_HOLD_CYCLES;
+   }
+
+   public final boolean isFirstReadyIn(final KeySettling settling) {
+      return !isFirstAKey() || settling.isReadyFor(_keys[_ring.firstSlot()]);
+   }
+
+   public final void settleFirstIn(KeySettling settling) {
+      if (isFirstAKey()) {
+         settling.keyChanged(_keys[_ring.firstSlot()]);
+      }
    }
 
    public final void addKey(AltoKey key, boolean down) {

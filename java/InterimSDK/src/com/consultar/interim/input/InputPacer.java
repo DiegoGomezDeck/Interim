@@ -13,6 +13,7 @@ public class InputPacer {
 
    private final InputDevices _devices;
    private InputChanges       _changes;
+   private KeySettling        _keySettling;
    private long               _holdCycles;
    private long               _heldCycles;
    private boolean[]          _keysDown         = new boolean[61];
@@ -28,11 +29,12 @@ public class InputPacer {
    private void applyFirstChange() {
       _holdCycles = _changes.firstHoldCycles();
       _heldCycles = 0;
+      _changes.settleFirstIn(_keySettling);
       _changes.applyFirstTo(_devices);
    }
 
    private void applyDueChange() {
-      if (_changes.isEmpty() || isHolding()) {
+      if (_changes.isEmpty() || isHolding() || !_changes.isFirstReadyIn(_keySettling)) {
          return;
       }
       applyFirstChange();
@@ -78,12 +80,13 @@ public class InputPacer {
    }
 
    public InputPacer(InputDevices devices) {
-      _devices    = devices;
-      _changes    = new InputChanges();
-      _holdCycles = InputPacer.HOLD_CYCLES;
-      _heldCycles = InputPacer.HOLD_CYCLES;
-      _noObserver = new NoInputObserver();
-      _observer   = _noObserver;
+      _devices     = devices;
+      _changes     = new InputChanges();
+      _keySettling = new KeySettling();
+      _holdCycles  = InputPacer.HOLD_CYCLES;
+      _heldCycles  = InputPacer.HOLD_CYCLES;
+      _noObserver  = new NoInputObserver();
+      _observer    = _noObserver;
       for (int key = 0; key < Keyboard.KEY_COUNT; key++) {
          _keysDown[key] = false;
       }
@@ -146,6 +149,7 @@ public class InputPacer {
    public final void elapse(int cycles) {
       final long heldCycles = _heldCycles + cycles;
       _heldCycles = heldCycles < _holdCycles ? heldCycles : _holdCycles;
+      _keySettling.elapse(cycles);
       applyDueChange();
    }
 
@@ -154,7 +158,7 @@ public class InputPacer {
    }
 
    public final boolean isAtRest() {
-      return _changes.isEmpty() && !isHolding();
+      return _changes.isEmpty() && !isHolding() && _keySettling.isAtRest();
    }
 
    public final boolean isAnyKeyDown() {
@@ -169,6 +173,9 @@ public class InputPacer {
    public final void saveTo(SnapshotWriter writer) {
       writer.openSection("changes");
       _changes.saveTo(writer);
+      writer.closeSection();
+      writer.openSection("key settling");
+      _keySettling.saveTo(writer);
       writer.closeSection();
       writer.writeLong("holdCycles", _holdCycles);
       writer.writeLong("heldCycles", _heldCycles);
@@ -192,6 +199,9 @@ public class InputPacer {
    public final void restoreFrom(SnapshotReader reader) {
       reader.openSection("changes");
       _changes.restoreFrom(reader);
+      reader.closeSection();
+      reader.openSection("key settling");
+      _keySettling.restoreFrom(reader);
       reader.closeSection();
       _holdCycles = reader.readLong("holdCycles", _holdCycles);
       _heldCycles = reader.readLong("heldCycles", _heldCycles);
