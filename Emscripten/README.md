@@ -419,10 +419,11 @@ their own, so a room keeps running.
 
 ### Credits
 
-Credits in the lobby's header (`#openCredits`) goes to the section under the runs (`#credits`) that lists who wrote,
+Credits in the lobby's header (`#openCredits`) unfolds and goes to the panel under the runs (`#credits`) that lists who wrote,
 preserved and published the PROMs, packs and manuals: the `Credits` of `cpp/InterimHost`, through the wasm's `credits`,
-each with what it gave and its name linked to its site, in a tab of its own. Under them (`#originsList`), the `Origins` of
-`cpp/InterimHost` say where each pack and the PROMs come from, one by one: the site, linked to the very file or folder, and what was done to it.
+each with what it gave and its name linked to its site, in a tab of its own. Under it another panel (`#origins`), the `Origins` of
+`cpp/InterimHost`, says where each pack and the PROMs come from, one by one: the site, linked to the very file or folder, and what was done to it.
+Both are folded when the lobby opens, each unfolds by itself, and a link to `#credits` opens the lobby with the credits unfolded.
 
 ### Rooms
 

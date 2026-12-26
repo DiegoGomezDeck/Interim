@@ -126,8 +126,21 @@ const std::string LauncherChecks::CREDITS = R"js(() => ({
   inView: document.getElementById('credits').getBoundingClientRect().top < innerHeight,
   path:   location.pathname + location.hash
 }))js";
+const std::string LauncherChecks::FOLLOW_ANOTHER_LINK_TO_THE_CREDITS = R"js(() => {
+  const link = document.createElement('a');
+  link.href  = '#credits';
+  document.body.append(link);
+  link.click();
+})js";
+const std::string LauncherChecks::FOLDS = R"js(() => {
+  const foldOf = (summary, list) => ({
+    title: document.querySelector(summary).textContent,
+    shown: document.querySelector(list).checkVisibility()
+  });
+  return { credits: foldOf('#credits > summary', '#creditsList'), origins: foldOf('#origins > summary', '#originsList') };
+})js";
 const std::string LauncherChecks::ORIGINS = R"js(() => ({
-  title:        document.getElementById('originsTitle').textContent,
+  title:        document.querySelector('#origins > summary').textContent,
   introduction: document.getElementById('originsIntroduction').textContent,
   origins:      Array.from(document.querySelectorAll('#originsList > li')).map(origin => {
     const link = origin.querySelector('a');
@@ -258,6 +271,8 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testAppShowsTheCommandsOfTheRunInMonospace(report); });
   checks.add([this](Report& report) { testLauncherOpensAFileFromTheComputer(report); });
   checks.add([this](Report& report) { testAltoPageGoesToTheRunInTheRoomPage(report); });
+  checks.add([this](Report& report) { testLauncherFoldsTheCreditsAndTheOrigins(report); });
+  checks.add([this](Report& report) { testLauncherUnfoldsTheCreditsItIsLinkedTo(report); });
   checks.add([this](Report& report) { testLauncherShowsTheCredits(report); });
   checks.add([this](Report& report) { testLauncherShowsWhereEachPackAndPROMComesFrom(report); });
   checks.add([this](Report& report) { testLauncherShowsTheCreditsOnAPhone(report); });
@@ -857,6 +872,44 @@ bool LauncherChecks::saysWhatItGaveInATabOfItsOwn(const JSON& credit) {
   return credit["name"] != JSON("") && credit["contribution"] != JSON("") && (href.rfind("http:", 0) == 0 || href.rfind("https:", 0) == 0) && credit["target"] == JSON("_blank") && credit["rel"] == JSON("noopener");
 }
 
+JSON LauncherChecks::folds(bool creditsShown, bool originsShown) {
+  return JSON::object({ { "credits", JSON::object({ { "title", "Credits" }, { "shown", creditsShown } }) },
+                        { "origins", JSON::object({ { "title", "Where each pack and PROM comes from" }, { "shown", originsShown } }) } });
+}
+
+void LauncherChecks::testLauncherFoldsTheCreditsAndTheOrigins(Report& report) const {
+  const auto page   = openLauncherWithARun();
+  const JSON opened = page->evaluate(FOLDS);
+  report.check("app: the launcher opens with the credits and where each pack and PROM comes from folded, only their titles in sight", opened == folds(false, false), opened.stringify());
+  page->click("#origins > summary");
+  const JSON origins = page->evaluate(FOLDS);
+  report.check("app: a click on where each pack and PROM comes from unfolds it, and not the credits", origins == folds(false, true), origins.stringify());
+  page->click("#origins > summary");
+  page->click("#credits > summary");
+  const JSON credits = page->evaluate(FOLDS);
+  report.check("app: a second click folds it again, and a click on the credits unfolds only them", credits == folds(true, false), credits.stringify());
+  checkNoPageErrors(report, page->errors());
+}
+
+void LauncherChecks::testLauncherUnfoldsTheCreditsItIsLinkedTo(Report& report) const {
+  const auto page = openLauncherWithARun();
+  page->click("#openCredits");
+  page->click("#credits > summary");
+  page->click("#openCredits");
+  const JSON again = page->evaluate(FOLDS);
+  report.check("app: Credits, in the header of the launcher, unfolds the credits, also once they were folded by hand", again == folds(true, false), again.stringify());
+  page->click("#credits > summary");
+  page->evaluate(FOLLOW_ANOTHER_LINK_TO_THE_CREDITS);
+  const JSON followed = page->evaluate(FOLDS);
+  report.check("app: any other link of the launcher to the credits unfolds them too", followed == folds(true, false), followed.stringify());
+  checkNoPageErrors(report, page->errors());
+  const auto linked = _tests.newPage();
+  linked->goTo("/app/#credits");
+  const JSON landed = linked->evaluate(FOLDS);
+  report.check("app: a link to the credits of the launcher opens it with them unfolded", landed == folds(true, false), landed.stringify());
+  checkNoPageErrors(report, linked->errors());
+}
+
 void LauncherChecks::testLauncherShowsTheCredits(Report& report) const {
   const auto page = openLauncherWithARun();
   page->click("#openCredits");
@@ -873,7 +926,7 @@ void LauncherChecks::testLauncherShowsTheCredits(Report& report) const {
 
 void LauncherChecks::testLauncherShowsWhereEachPackAndPROMComesFrom(Report& report) const {
   const auto page = openLauncherWithARun();
-  page->click("#openCredits");
+  page->click("#origins > summary");
   const JSON               shown   = page->evaluate(ORIGINS);
   const std::vector<JSON>& origins = shown["origins"].items();
   const JSON               gypsy   = JSON::parse(R"json({"name":"gypsy.dsk","site":"Computer History Museum: PARC archive","href":"https://xeroxparcarchive.computerhistory.org/ivy/fiala/bitblt/mott/.index.html","target":"_blank","rel":"noopener","account":"Assembled by Interim: the files of Gypsy, on a copy of ContrAlto 2's music.dsk, whose OS is of 1975."})json");
