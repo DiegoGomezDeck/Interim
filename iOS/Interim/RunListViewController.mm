@@ -45,6 +45,7 @@ static NSString* const LINE           = @"\n";
 static NSString* const SPACE          = @"  ";
 static const CGFloat   BAND_PADDING   = 12;
 static const CGFloat   TITLE_SIZE     = 17;
+static const CGFloat   STRIP_SIZE     = 20;
 static const CGFloat   UNMEASURED     = 0;
 
 enum LobbySection : NSInteger {
@@ -401,23 +402,37 @@ static NSString* textOf(const std::string& text) {
   return insets;
 }
 
-- (CGSize)sizeOfBandWith:(NSArray<UIView*>*)parts {
+- (UIEdgeInsets)insetsOverSection:(NSInteger)section {
+  UIEdgeInsets insets = [self bandInsets];
+  if ([self putsAStripOverSection:section]) {
+    insets.left  = 0;
+    insets.right = 0;
+  }
+  return insets;
+}
+
+- (CGSize)sizeOfBandWith:(NSArray<UIView*>*)parts insets:(UIEdgeInsets)insets {
   const CGFloat width = self.collectionView.bounds.size.width;
-  return CGSizeMake(width, [LobbyBandView heightOfParts:parts insets:[self bandInsets] width:width]);
+  return CGSizeMake(width, [LobbyBandView heightOfParts:parts insets:insets width:width]);
 }
 
 - (CGSize)collectionView:(UICollectionView*)collectionView layout:(UICollectionViewLayout*)layout referenceSizeForHeaderInSection:(NSInteger)section {
-  return [self sizeOfBandWith:[self partsOverSection:section]];
+  return [self sizeOfBandWith:[self partsOverSection:section] insets:[self insetsOverSection:section]];
 }
 
 - (CGSize)collectionView:(UICollectionView*)collectionView layout:(UICollectionViewLayout*)layout referenceSizeForFooterInSection:(NSInteger)section {
-  return [self sizeOfBandWith:[self partsUnderSection:section]];
+  return [self sizeOfBandWith:[self partsUnderSection:section] insets:[self bandInsets]];
 }
 
 - (UICollectionReusableView*)collectionView:(UICollectionView*)collectionView viewForSupplementaryElementOfKind:(NSString*)kind atIndexPath:(NSIndexPath*)indexPath {
   const bool     isHeader = [kind isEqualToString:UICollectionElementKindSectionHeader];
   LobbyBandView* band     = [collectionView dequeueReusableSupplementaryViewOfKind:kind withReuseIdentifier:BAND forIndexPath:indexPath];
-  [band showParts:isHeader ? [self partsOverSection:indexPath.section] : [self partsUnderSection:indexPath.section] insets:[self bandInsets]];
+  if (isHeader) {
+    [band showParts:[self partsOverSection:indexPath.section] insets:[self insetsOverSection:indexPath.section]];
+  }
+  else {
+    [band showParts:[self partsUnderSection:indexPath.section] insets:[self bandInsets]];
+  }
   return band;
 }
 
@@ -428,10 +443,18 @@ static NSString* textOf(const std::string& text) {
   if (section == ROOMS_SECTION && [self findsNothing]) {
     return @[ [self captionOf:{ NONE_FOUND.UTF8String } color:LobbyPalette.text] ];
   }
-  if (_rooms->size() == 0 || [self shownIn:section].empty()) {
+  if (![self hasATitleOverSection:section]) {
     return @[];
   }
   return @[ section == ROOMS_SECTION ? [self titleOf:ROOMS help:ROOMS_HELP] : [self titleOf:RUNS help:RUNS_HELP] ];
+}
+
+- (bool)hasATitleOverSection:(NSInteger)section {
+  return section != TOOLS_SECTION && _rooms->size() > 0 && ![self shownIn:section].empty();
+}
+
+- (bool)putsAStripOverSection:(NSInteger)section {
+  return [self hasATitleOverSection:section] && ![self page].isCompact();
 }
 
 - (NSArray<UIView*>*)partsUnderSection:(NSInteger)section {
@@ -447,27 +470,46 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (LobbyCaptionView*)titleOf:(NSString*)title help:(NSString*)help {
-  LobbyCaptionView*          caption = [[LobbyCaptionView alloc] init];
-  NSMutableAttributedString* text    = [[NSMutableAttributedString alloc] initWithString:[title stringByAppendingString:SPACE]
-                                                                              attributes:[self attributesOf:UIFontTextStyleHeadline color:LobbyPalette.text]];
-  [text appendAttributedString:[[NSAttributedString alloc] initWithString:help attributes:[self attributesOf:UIFontTextStyleFootnote color:LobbyPalette.muted]]];
+  if ([self page].isCompact()) {
+    return [self caption:[LobbyCaptionView pill]
+                  saying:title
+                      in:[UIFont preferredFontForTextStyle:UIFontTextStyleHeadline]
+                    help:help
+                      in:[UIFont preferredFontForTextStyle:UIFontTextStyleFootnote]];
+  }
+  return [self caption:[self strip] saying:title in:[self stripFont] help:help in:[UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline]];
+}
+
+- (LobbyCaptionView*)strip {
+  const UIEdgeInsets sides = [self sideInsets];
+  return [LobbyCaptionView stripOfWidth:self.collectionView.bounds.size.width left:sides.left right:sides.right];
+}
+
+- (UIFont*)stripFont {
+  return [[UIFontMetrics metricsForTextStyle:UIFontTextStyleHeadline] scaledFontForFont:[UIFont systemFontOfSize:STRIP_SIZE weight:UIFontWeightSemibold]];
+}
+
+- (LobbyCaptionView*)caption:(LobbyCaptionView*)caption saying:(NSString*)title in:(UIFont*)titleFont help:(NSString*)help in:(UIFont*)helpFont {
+  NSMutableAttributedString* text = [[NSMutableAttributedString alloc] initWithString:[title stringByAppendingString:SPACE]
+                                                                           attributes:[self attributesOf:titleFont color:LobbyPalette.text]];
+  [text appendAttributedString:[[NSAttributedString alloc] initWithString:help attributes:[self attributesOf:helpFont color:LobbyPalette.muted]]];
   caption.label.attributedText      = text;
   caption.label.accessibilityTraits = UIAccessibilityTraitHeader;
   return caption;
 }
 
 - (LobbyCaptionView*)captionOf:(const std::vector<std::string>&)texts color:(UIColor*)color {
-  LobbyCaptionView*          caption = [[LobbyCaptionView alloc] init];
+  LobbyCaptionView*          caption = [LobbyCaptionView pill];
   NSMutableArray<NSString*>* lines   = [NSMutableArray array];
   for (const std::string& text : texts) {
     [lines addObject:textOf(text)];
   }
-  caption.label.attributedText = [[NSAttributedString alloc] initWithString:[lines componentsJoinedByString:LINE] attributes:[self attributesOf:UIFontTextStyleFootnote color:color]];
+  caption.label.attributedText = [[NSAttributedString alloc] initWithString:[lines componentsJoinedByString:LINE] attributes:[self attributesOf:[UIFont preferredFontForTextStyle:UIFontTextStyleFootnote] color:color]];
   return caption;
 }
 
-- (NSDictionary<NSAttributedStringKey, id>*)attributesOf:(UIFontTextStyle)style color:(UIColor*)color {
-  return @{ NSFontAttributeName : [UIFont preferredFontForTextStyle:style], NSForegroundColorAttributeName : color };
+- (NSDictionary<NSAttributedStringKey, id>*)attributesOf:(UIFont*)font color:(UIColor*)color {
+  return @{ NSFontAttributeName : font, NSForegroundColorAttributeName : color };
 }
 
 - (void)collectionView:(UICollectionView*)collectionView didSelectItemAtIndexPath:(NSIndexPath*)indexPath {

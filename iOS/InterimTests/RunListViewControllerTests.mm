@@ -754,6 +754,38 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   XCTAssertEqualObjects([self captionIn:[self partsOverSection:RUNS].lastObject], @"Runs  One Alto");
 }
 
+- (CGRect)frameOfTitleOverSection:(NSInteger)section {
+  LobbyBandView* band = [self bandOfKind:UICollectionElementKindSectionHeader inSection:section];
+  [band layoutIfNeeded];
+  UIView* title = band.parts.firstObject;
+  return [title convertRect:title.bounds toView:_controller.collectionView];
+}
+
+- (void)testPutsTheTitleOfEachSectionOnAStripFromSideToSideOfAnIPadWithItsTextOverTheCards {
+  [self listTheFolderWithRooms];
+  for (const CGSize page : { IPAD, IPAD_LANDSCAPE }) {
+    [self showAPageOf:page];
+    for (const NSInteger section : { ROOMS, RUNS }) {
+      const CGRect      strip = [self frameOfTitleOverSection:section];
+      LobbyCaptionView* title = (LobbyCaptionView*) [self partsOverSection:section].firstObject;
+      XCTAssertEqual(strip.origin.x, 0);
+      XCTAssertEqual(strip.size.width, page.width);
+      XCTAssertGreaterThanOrEqual(strip.size.height, 40);
+      XCTAssertEqual(title.layer.cornerRadius, 0);
+      XCTAssertEqual(title.label.frame.origin.x, 24);
+    }
+  }
+}
+
+- (void)testKeepsTheTitleOfEachSectionOnAPillOnAnIPhone {
+  [self listTheFolderWithRooms];
+  [self showAPageOf:IPHONE];
+  const CGRect pill = [self frameOfTitleOverSection:RUNS];
+  XCTAssertEqual(pill.origin.x, 12);
+  XCTAssertLessThan(pill.size.width, 200);
+  XCTAssertLessThan(pill.size.height, 40);
+}
+
 - (void)testDescribesARoomAndDetailsItsAltos {
   [self listTheFolderWithRooms];
   XCTAssertEqualObjects([self roomAt:1].descriptionLabel.text, @"Side by side");

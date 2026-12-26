@@ -145,7 +145,7 @@ in memory is lost, and the lobby shows again. A run boots the Alto it names, an 
 
 ## Rooms
 
-Above the runs the lobby shows the rooms of the bundle's room files, under Rooms, with the short help "Spaces with several Altos connected over Ethernet" beside the title (the runs under Runs, with "One Alto"), sorted by file
+Above the runs the lobby shows the rooms of the bundle's room files, under Rooms, with the short help "Spaces with several Altos connected over Ethernet" beside the title (the runs under Runs, with "One Alto"), on a strip as wide as the page on an iPad (`LobbyCaptionView`), sorted by file
 name, network-battleship first: its screenshot (the room's own `screenshot`, or, when it says none, its first Alto's), its name, its description, its number of Altos and the
 label of each (`RoomText`), dimmed, with the script that gets it, when the app lacks a pack of one of its runs. A room whose file is wrong is left out
 and the lobby says why under the rooms.
