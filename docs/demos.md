@@ -103,6 +103,8 @@ of what it shows, folded, with links to its sources: Wikipedia, those who made i
 - Printing: the run `spruce-print` prints two sheets on the Dover, to keep as PDF, or as PNG on the web.
 - The fonts of PARC: the run `font-sampler` shows in Bravo a page with a line in each of ten fonts, from Old English to Cyrillic, and prints it on the Dover
   with the fonts of Clover, a printer of PARC. It also prints A Font Sampler, the one that Lyle Ramshaw made there in 1981. `./fetch-resources.sh` builds its pack.
+- Symmetry: the run `symmetry` prints on the Dover the patterns of commas that PARC drew in 1981 with Markup, one for each of twelve ways to repeat a drawing on a
+  plane, and four in two colors. `./fetch-resources.sh` builds its pack.
 - The keyboard: the run `keytest` starts KeyTest, which draws the Alto's keyboard and blackens each key you hold; its help
   has the drawing with the key of today for each one of the Alto.
 

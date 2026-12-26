@@ -99,6 +99,7 @@ const std::map<std::string, std::vector<std::string>>         RunFileChecks::TYP
   { "ivy.json", { "SetTime/mz", "IFS" } },
   { "cable-diag.json", { "Ftp", "Retrieve DIAG.CM", "Quit" } },
   { "spruce-print.json", { "Spruce print align.press" } },
+  { "symmetry.json", { "Spruce print xxx-1.press", "Spruce print xxx-p4m.press", "Spruce print yyy-p4-a.press", "@Groups.cm@" } },
   { "orbittest.json", { "orbittest" } },
   { "nonprog.json", { "Bravo/e", "CHAT", "DRAW", "Laurel", "MARKUP", "Neptune" } },
   { "stancsl.json", { "Draw", "icarus2", "Laurel", "Markup", "Neptune", "Sil" } },

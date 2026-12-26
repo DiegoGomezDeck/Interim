@@ -338,6 +338,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `ivy.json` | Alto II XM | 1K | `disks/diablo/good/IFS.dsk`, Trident 0 `disks/trident/ivy.dsk300`, which `./build-ivy-pack.sh` builds | `SetTime/mz` with a date of 1984, then `IFS`: the file and mail server Ivy, host 3 |
 | `spruce-server-two-packs.json` | Alto II XM | 1K | `disks/diablo/good/spruce-server-1.dsk`, drive 1 `spruce-server-2.dsk` | |
 | `spruce-print.json`, `orbittest.json` | Alto II XM | 1K | `disks/diablo/good/spruce-server-1.dsk`, drive 1 `spruce-server-2.dsk`; `"printer": "dover"`: the Orbit board and a Dover | `Spruce print align.press`; `orbittest`, then a test number |
+| `symmetry.json` | Alto II XM | 1K | `disks/diablo/good/symmetry.dsk`, built by `fetch-resources.sh`, Trident 0 `disks/trident/spruce-server.dsk300`, with the Dover | `Spruce print` and `xxx-1.press`, `xxx-p4m.press` or `yyy-p4-a.press`, or `@Groups.cm@` |
 | `johnsson-3kramtest.json` | Alto II XM | 1K | `disks/diablo/good/Johnsson-3KRamTest-DP0.dsk`, drive 1 `Johnsson-3KRamTest-DP1.dsk`, converted together from the CHM copydisks of one file system | |
 | `mesa5.json` | Alto II XM | 1K | `disks/diablo/good/Mesa5-DP0.dsk44`, drive 1 `Mesa5-DP1.dsk44`, Diablo 44, split by drive from the CHM copydisk of one file system on two drives | |
 | `xmst76.json`, `diablo44-blank.json` | Alto II XM | 1K | `disks/diablo/good/<pack>.dsk44`, Diablo 44 | `resume xmsmall.boot` for Smalltalk-76 |
