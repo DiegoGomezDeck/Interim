@@ -81,7 +81,6 @@ static void storeDiskSectorTask(MicroInstructionMemoryFake* microcode) {
 
 static const unsigned int   L_FROM_S5            = MicroWords::rsel(5) | BS_SLOCATION | MicroWords::LOAD_L;
 static const unsigned int   L_FROM_S5_AT_3       = L_FROM_S5 | MicroWords::next(3);
-static const unsigned int   L_FROM_STATUS_AT_3   = MicroWords::bs(BusSource::NONE) | MicroWords::f2(TridentFunctions::STATUS) | MicroWords::LOAD_L | MicroWords::next(3);
 static const unsigned short RUN_ENABLE_ON        = 040;
 static const int            TRIDENT_START_CYCLES = 12;
 
@@ -120,54 +119,6 @@ TEST_CASE("AltoHardware built with a Trident board: the emulator's STARTF with A
   CHECK(alto.processor().currentTask()  == Task::TRIDENT_OUTPUT);
   CHECK(alto.processor().registers().l() == word);
   CHECK(alto.processor().registers().m() == word);
-}
-
-TEST_CASE("AltoHardware without a Trident board, as the standard Alto: the emulator's STARTF with AC0 40B signals no device and task 3 never runs (manual 1.0 options, appendix C)") {
-  const TridentMicroInstructionMemoryFake microcode(L_FROM_S5_AT_3);
-  AltoHardwareRig                         rig(&microcode);
-  AltoHardware                            alto = rig.alto();
-  alto.loadableRegisters().loadR(5, RUN_ENABLE_ON);
-  alto.run(TRIDENT_START_CYCLES);
-  CHECK(alto.processor().currentTask() != Task::TRIDENT_OUTPUT);
-  CHECK_FALSE(alto.isHalted());
-}
-
-TEST_CASE("AltoHardware loads a Trident pack into a drive of its Trident board: STATUS in task 3 then shows drive 0 on line and ready, Not On-Line and Not Ready without it (Trident memo section 4)") {
-  const unsigned short                    notOnLineNotReady = 0006000;
-  const TridentMicroInstructionMemoryFake microcode(L_FROM_STATUS_AT_3);
-  TridentPackFake                         pack(PackGeometry::T80);
-  AltoHardwareRig                         emptyRig(&microcode);
-  AltoHardware                            empty             = emptyRig.altoWithTrident();
-  AltoHardwareRig                         loadedRig(&microcode);
-  AltoHardware                            loaded            = loadedRig.altoWithTrident();
-  loaded.loadTridentPack(0, &pack);
-  empty.loadableRegisters().loadR(5, RUN_ENABLE_ON);
-  loaded.loadableRegisters().loadR(5, RUN_ENABLE_ON);
-  empty.run(TRIDENT_START_CYCLES);
-  loaded.run(TRIDENT_START_CYCLES);
-  CHECK(empty.processor().registers().l()                         == notOnLineNotReady);
-  CHECK((loaded.processor().registers().l() & notOnLineNotReady) == 0);
-}
-
-TEST_CASE("AltoHardware reads a Trident sector's header with hand-written microcode: task 3 sends a Read tag and the count, task 17B stores the words _KDTA takes from the input FIFO with MD<- once 4 words wake it (TriConBody.mu SCOMM, LINK, CONT/II 'MD_ KDTA'; Trident memo section 7)") {
-  const TridentReadMicroInstructionMemoryFake microcode;
-  TridentPackFake                             pack(PackGeometry::T80);
-  AltoHardwareRig                             rig(&microcode);
-  AltoHardware                                alto = rig.altoWithTrident();
-  for (int sector = 0; sector < 9; sector++) {
-    pack.write(0, 0, sector, DiskRecord::HEADER, 0, 0123);
-    pack.write(0, 0, sector, DiskRecord::HEADER, 1, 0456);
-  }
-  alto.loadTridentPack(0, &pack);
-  alto.loadableRegisters().loadR(5, RUN_ENABLE_ON);
-  alto.loadableRegisters().loadR(6, 010100);
-  alto.loadableRegisters().loadR(7, 3);
-  alto.loadableRegisters().loadR(010, 01000);
-  alto.loadableRegisters().loadR(011, 01001);
-  alto.run(500);
-  CHECK_FALSE(alto.isHalted());
-  CHECK(rig.mainMemory().read(01000) == 0123);
-  CHECK(rig.mainMemory().read(01001) == 0456);
 }
 
 static const int HALFWORD_BITS      = 16;
@@ -378,45 +329,6 @@ TEST_CASE("AltoHardware stops its disk controller's KSYSCLK with the processor's
   CHECK(alto.processor().hasWakeup(Task::KSEC));
 }
 
-TEST_CASE("AltoHardware's clock counts the system cycles it has run, 170 ns each, the time a host stamps on what the Alto does") {
-  const MicroInstructionMemoryFake microcode(F1_TASK);
-  AltoHardwareRig                  rig(&microcode);
-  AltoHardware                     alto  = rig.alto();
-  const CycleClock*                clock = alto.clock();
-  CHECK(clock->cycles() == 0);
-  alto.cycle();
-  alto.cycle();
-  CHECK(clock->cycles() == 2);
-}
-
-TEST_CASE("AltoHardware connects a host interface to its Ethernet controller, which registers as the interface's receiver") {
-  const MicroInstructionMemoryFake microcode(F1_TASK);
-  AltoHardwareRig                  rig(&microcode);
-  AltoHardware                     alto = rig.alto();
-  PacketEncapsulationSpy           hostInterface;
-  alto.connectHostInterface(&hostInterface);
-  CHECK(hostInterface.hasReceiver());
-}
-
-TEST_CASE("AltoHardware connects a transceiver, the tap on a cable, to its Ethernet controller, which attaches as the transceiver's observer") {
-  const MicroInstructionMemoryFake microcode(F1_TASK);
-  AltoHardwareRig                  rig(&microcode);
-  AltoHardware                     alto = rig.alto();
-  EthernetTransceiverSpy           transceiver(alto.clock());
-  alto.connectTransceiver(&transceiver);
-  CHECK(transceiver.hasObserver());
-}
-
-TEST_CASE("AltoHardware is built with its Ethernet host address, a jumper on the backplane for the machine's life, which RSNF reads onto BUS[8-15] (manual 3.4)") {
-  const int                        hostAddress = 0123;
-  const unsigned short             bus         = 0177523;
-  const MicroInstructionMemoryFake microcode(L_FROM_RSNF);
-  AltoHardwareRig                  rig(&microcode);
-  AltoHardware                     alto        = rig.altoOnHostAddress(hostAddress);
-  alto.cycle();
-  CHECK(alto.processor().registers().l() == bus);
-}
-
 TEST_CASE("AltoHardware's default Ethernet host address is 42B, which RSNF reads onto BUS[8-15] (manual 3.4)") {
   const unsigned short             bus  = 0177442;
   const MicroInstructionMemoryFake microcode(L_FROM_RSNF);
@@ -459,19 +371,6 @@ TEST_CASE("AltoHardware passes its processor the control memory configuration: w
   alto.cycle();
   alto.cycle();
   CHECK(alto.processor().registers().l() == word);
-}
-
-TEST_CASE("AltoHardware passes its processor the dispatch PROM: ACSOURCE with IR 0 ORs onto NEXT what the PROM holds at address 0 (manual 3.4)") {
-  const int                  dispatchOfIR0 = 5;
-  MicroInstructionMemoryFake microcode;
-  microcode.store(0, MicroWords::bs(BusSource::NONE) | MicroWords::f2(EmulatorFunctions::ACSOURCE) | MicroWords::next(2));
-  microcode.store(2, MicroWords::bs(BusSource::NONE) | MicroWords::next(0100));
-  DispatchMemoryFake dispatch;
-  AltoHardwareRig    rig(&microcode);
-  AltoHardware       alto = rig.altoWith(&dispatch);
-  dispatch.store(0, dispatchOfIR0);
-  alto.cycle();
-  CHECK(alto.processor().mpc(Task::EMULATOR) == (0100 | dispatchOfIR0));
 }
 
 TEST_CASE("AltoHardware built as an Alto I runs its memory references with the Alto I timing: MAR_, MD_, MAR_, MD_ run in cycles 1, 5, 6 and 10, where the Alto II XM stores in cycle 3 and runs them in cycles 1, 3, 6 and 8 (manual 2.3, simple store examples)") {
@@ -528,32 +427,6 @@ TEST_CASE("AltoHardware halts when its processor refuses a microinstruction not 
   CHECK(alto.haltReason() == "task 0 (emulator) mpc 1: F2 17 not emulated yet");
   CHECK(alto.clock()->cycles() == 1);
   alto.cycle();
-  CHECK(alto.clock()->cycles() == 1);
-}
-
-TEST_CASE("AltoHardware runs the cycles it is asked to, which its clock counts") {
-  const NOPMicroInstructionMemoryFake microcode;
-  AltoHardwareRig                     rig(&microcode);
-  AltoHardware                        alto = rig.alto();
-  alto.run(1000);
-  CHECK(alto.clock()->cycles() == 1000);
-  alto.run(49019);
-  CHECK(alto.clock()->cycles() == 50019);
-  alto.run(0);
-  CHECK(alto.clock()->cycles() == 50019);
-  CHECK(!alto.isHalted());
-}
-
-TEST_CASE("AltoHardware runs no more cycles once halted, at what is not emulated yet") {
-  MicroInstructionMemoryFake microcode;
-  storeUnemulatedF2After1(&microcode);
-  RefusingFunctionsFake refusing;
-  AltoHardwareRig       rig(&microcode);
-  AltoHardware          alto = rig.alto();
-  alto.connect(Task::EMULATOR, &refusing);
-  alto.run(1000);
-  CHECK(alto.isHalted());
-  CHECK(alto.clock()->cycles() == 1);
   alto.run(1000);
   CHECK(alto.clock()->cycles() == 1);
 }

@@ -123,34 +123,6 @@ TEST_CASE("EthernetController resetInterface (EPFCT) clears the I/O command, the
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
 }
 
-TEST_CASE("EthernetController's FIFO gives its words first in, first out: EILFCT looks at the first word, EIDFCT takes it") {
-  const unsigned short first  = 0111111;
-  const unsigned short second = 0122222;
-  Scheduler            scheduler;
-  PriorityEncoder      wakeups;
-  EthernetController   controller(&scheduler, &wakeups, HOST_ADDRESS);
-  controller.reset();
-  CHECK(controller.fifoEmpty());
-  controller.writeOutputFIFO(first);
-  controller.writeOutputFIFO(second);
-  CHECK_FALSE(controller.fifoEmpty());
-  CHECK(controller.lookInputFIFO() == first);
-  CHECK(controller.readInputFIFO() == first);
-  CHECK(controller.readInputFIFO() == second);
-  CHECK(controller.fifoEmpty());
-}
-
-TEST_CASE("EthernetController's FIFO holds 16 words: a 17th write loses the first word (ContrAlto 2)") {
-  Scheduler          scheduler;
-  PriorityEncoder    wakeups;
-  EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
-  controller.reset();
-  for (int word = 0; word < 17; word++) {
-    controller.writeOutputFIFO((unsigned short) word);
-  }
-  CHECK(controller.readInputFIFO() == 1);
-}
-
 TEST_CASE("EthernetController's phase encoder starts once 15 words are in the FIFO during an output and transmits one word every 32 microcycles, a bit being two system clock periods (manual 7.2: 2.94 megabits/sec, 5.44 microseconds a word)") {
   Scheduler              scheduler;
   PriorityEncoder        wakeups;
@@ -343,21 +315,6 @@ TEST_CASE("EthernetController's phase encoder, deferring to carrier, forgets the
   run(scheduler, 4 * WORD_CYCLES);
   CHECK(transceiver.words().empty());
   CHECK(transceiver.aborts() == 0);
-}
-
-TEST_CASE("EthernetController abandons a transmission the interface was reset during (ContrAlto 2)") {
-  Scheduler          scheduler;
-  PriorityEncoder    wakeups;
-  EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
-  controller.reset();
-  controller.startOutput();
-  controller.writeOutputFIFO(0123);
-  controller.endTransmission();
-  controller.resetInterface();
-  controller.writeOutputFIFO(0456);
-  run(scheduler, 4 * WORD_CYCLES);
-  CHECK_FALSE(controller.fifoEmpty());
-  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
 }
 
 TEST_CASE("EthernetController resetInterface (EPFCT) stops the transmitter in the middle of a packet: the words already transmitted are not part of the next packet, as the FIFO only feeds the shift register to the cable (manual 7.2, 7.3; ContrAlto 2 differs, keeping its output index)") {

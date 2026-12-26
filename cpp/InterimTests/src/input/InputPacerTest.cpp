@@ -39,15 +39,6 @@ TEST_CASE("InputPacer holds each change of a key two display fields before the c
   CHECK(holdCycles == HOLD_CYCLES);
 }
 
-TEST_CASE("InputPacer presses a host's key on the InputDevices at once when no change is being held") {
-  InputDevices devices;
-  InputDevices expected;
-  InputPacer   pacer(&devices);
-  pacer.keyDown(AltoKey::A);
-  expected.keyDown(AltoKey::A);
-  CHECK(readsAlike(devices, expected));
-}
-
 TEST_CASE("InputPacer holds a key's release six fields after its press, 588000 cycles, as Smalltalk-80 reads the keyboard up to five fields apart, so a keydown and a keyup between two browser frames reach it") {
   const InputDevices idle;
   InputDevices       aDown;

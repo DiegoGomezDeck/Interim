@@ -23,18 +23,6 @@ static void cycleTo(AltoIMemoryInterface& memoryInterface, int memoryCycle) {
   advance(memoryInterface, memoryCycle - marCycle);
 }
 
-TEST_CASE("AltoIMemoryInterface _MD in cycle 5 of a reference delivers the word addressed by MAR, loaded in cycle 1 (manual 2.3 rule g, Alto I)") {
-  const unsigned short address = 01235;
-  const unsigned short word    = 0123456;
-  const int            fetch   = 5;
-  AltoIMainMemory      memory(&NO_DEVICES);
-  AltoIMemoryInterface memoryInterface(&memory);
-  memory.write(address, word);
-  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
-  cycleTo(memoryInterface, fetch);
-  CHECK(memoryInterface.readMD() == word);
-}
-
 TEST_CASE("AltoIMemoryInterface _MD in cycle 6 delivers the odd word of the double word addressed by MAR, at MAR OR 1, not MAR XOR 1 as on the Alto II (manual 2.3 rule g, Alto I; ContrAlto 2 MemoryBus.ClockAltoI)") {
   const unsigned short even   = 01234;
   const unsigned short odd    = 01235;

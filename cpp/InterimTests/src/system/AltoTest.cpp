@@ -45,6 +45,8 @@ TEST_CASE("Alto is built from the PROM images, the system and the control RAM it
   CHECK(alto.cycles() == 1000);
   alto.run(49019);
   CHECK(alto.cycles() == 50019);
+  alto.run(0);
+  CHECK(alto.cycles() == 50019);
   CHECK(!alto.isHalted());
   CHECK(alto.haltReason() == "");
 }
@@ -86,12 +88,6 @@ TEST_CASE("Alto built as an Alto II XM dispatches from ACSOURCE.OLD, the 2KCTL.U
   Alto          alto = rig.alto();
   alto.run(1);
   CHECK(alto.machine()->processor().mpc(Task::EMULATOR) == oldDispatch);
-}
-
-TEST_CASE("Alto makes its main memory with its system: the Alto II XM's has the extended memory banks") {
-  const AltoRig rig;
-  const Alto    alto = rig.alto();
-  CHECK(dynamic_cast<const XMMainMemory*>(alto.mainMemory()) != nullptr);
 }
 
 TEST_CASE("Alto reads in its I/O area the input devices its system makes: the Alto II XM's UTILIN, 177030B-177033B, reads bit 6, THE SWITCH, as 0 in its normal position (217173G sh.7, sh.15), where ContrAlto 2 reads 177777") {
@@ -295,6 +291,7 @@ TEST_CASE("Alto built with a Trident board: the emulator's STARTF with AC0 40B w
   withoutTrident.run(cycles);
   CHECK(withTrident.machine()->processor().currentTask() == Task::TRIDENT_OUTPUT);
   CHECK(withoutTrident.machine()->processor().currentTask() != Task::TRIDENT_OUTPUT);
+  CHECK_FALSE(withoutTrident.isHalted());
 }
 
 TEST_CASE("Alto loads a pack in a drive of its Trident board: STATUS in task 3 shows drive 0 on line and ready only with the pack (Trident memo section 4)") {

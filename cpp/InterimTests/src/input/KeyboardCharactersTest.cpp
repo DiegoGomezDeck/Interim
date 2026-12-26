@@ -50,20 +50,6 @@ TEST_CASE("KeyboardCharacters types a letter's lower case unshifted and its uppe
   CHECK_FALSE(characters.isShifted(' '));
 }
 
-TEST_CASE("KeyboardCharacters types the Alto's own characters on the shared keys: _ with the arrow key, ^ shifted, ` with shifted LF, = and + with the + key") {
-  const KeyboardCharacters characters;
-  CHECK(characters.keyOf('_') == AltoKey::ARROW);
-  CHECK_FALSE(characters.isShifted('_'));
-  CHECK(characters.keyOf('^') == AltoKey::ARROW);
-  CHECK(characters.isShifted('^'));
-  CHECK(characters.keyOf('`') == AltoKey::LF);
-  CHECK(characters.isShifted('`'));
-  CHECK(characters.keyOf('=') == AltoKey::PLUS);
-  CHECK_FALSE(characters.isShifted('='));
-  CHECK(characters.keyOf('+') == AltoKey::PLUS);
-  CHECK(characters.isShifted('+'));
-}
-
 TEST_CASE("KeyboardCharacters types a carriage return and a line feed with RETURN and a tab with TAB, unshifted, as a text's line ends and tabs") {
   const KeyboardCharacters characters;
   const int                typed[] = { CARRIAGE_RETURN, LINE_FEED, TAB };

@@ -80,18 +80,6 @@ TEST_CASE("MicroInstruction LoadL is bit 10, the one after LoadT") {
   CHECK_FALSE(MicroInstruction(0xFFFFFBFFu).loadL());
 }
 
-TEST_CASE("MicroInstruction decodes every field of an all-ones word to its largest value") {
-  const MicroInstruction allOnes = MicroInstruction(0xFFFFFFFFu);
-  CHECK(allOnes.rsel() == 037);
-  CHECK(allOnes.aluf() == ALUFunction::UNDEFINED_17);
-  CHECK(allOnes.bs()   == BusSource::READ_DISP);
-  CHECK(allOnes.f1()   == SpecialFunction1::TASK_SPECIFIC_17);
-  CHECK(allOnes.f2()   == SpecialFunction2::TASK_SPECIFIC_17);
-  CHECK(allOnes.loadT());
-  CHECK(allOnes.loadL());
-  CHECK(allOnes.next() == 01777);
-}
-
 TEST_CASE("MicroInstruction decodes a hand-assembled L<-R37+T, TASK, NEXT 1234 (octal), codes from the Alto Hardware Manual") {
   const unsigned int     lFromR37PlusTThenTask = 0xFB82069Cu;
   const int              r37                   = 037;

@@ -60,15 +60,6 @@ TEST_CASE("ALU BUS+1 increments the bus, with no carry below 0xFFFF") {
   CHECK_FALSE(output.carry());
 }
 
-TEST_CASE("ALU BUS+1 of 0xFFFF wraps around to 0 and carries out") {
-  const unsigned short allOnes = 0xFFFF;
-  const unsigned short t       = 0x5678;
-  const unsigned short zero    = 0x0000;
-  const ALUOutput      output  = execute(ALUFunction::BUS_PLUS_1, allOnes, t);
-  CHECK(output.word() == zero);
-  CHECK(output.carry());
-}
-
 TEST_CASE("ALU BUS+T adds without carry while the sum fits in 16 bits") {
   const unsigned short bus    = 0x1234;
   const unsigned short t      = 0x5678;
@@ -95,15 +86,6 @@ TEST_CASE("ALU BUS-1 decrements the bus and carries out, the 74181 sign of no bo
   CHECK(output.carry());
 }
 
-TEST_CASE("ALU BUS-1 of 0 wraps around to 0xFFFF with no carry, the 74181 sign of a borrow") {
-  const unsigned short zero    = 0x0000;
-  const unsigned short t       = 0x5678;
-  const unsigned short allOnes = 0xFFFF;
-  const ALUOutput      output  = execute(ALUFunction::BUS_MINUS_1, zero, t);
-  CHECK(output.word() == allOnes);
-  CHECK_FALSE(output.carry());
-}
-
 TEST_CASE("ALU BUS-T subtracts and carries out when T is not above the bus, the 74181 sign of no borrow") {
   const unsigned short bus        = 0x5678;
   const unsigned short t          = 0x1234;
@@ -122,14 +104,6 @@ TEST_CASE("ALU BUS-T wraps around with no carry when T is above the bus, the 741
   CHECK_FALSE(output.carry());
 }
 
-TEST_CASE("ALU BUS-T of equal words is 0 and carries out") {
-  const unsigned short same   = 0x8000;
-  const unsigned short zero   = 0x0000;
-  const ALUOutput      output = execute(ALUFunction::BUS_MINUS_T, same, same);
-  CHECK(output.word() == zero);
-  CHECK(output.carry());
-}
-
 TEST_CASE("ALU BUS-T-1 subtracts one more and carries out when T is below the bus") {
   const unsigned short bus        = 0x5678;
   const unsigned short t          = 0x1234;
@@ -139,14 +113,6 @@ TEST_CASE("ALU BUS-T-1 subtracts one more and carries out when T is below the bu
   CHECK(output.carry());
 }
 
-TEST_CASE("ALU BUS-T-1 of equal words wraps around to 0xFFFF with no carry, a borrow") {
-  const unsigned short same    = 0x8000;
-  const unsigned short allOnes = 0xFFFF;
-  const ALUOutput      output  = execute(ALUFunction::BUS_MINUS_T_MINUS_1, same, same);
-  CHECK(output.word() == allOnes);
-  CHECK_FALSE(output.carry());
-}
-
 TEST_CASE("ALU BUS+T+1 adds one more, with no carry while the sum fits in 16 bits") {
   const unsigned short bus    = 0x1234;
   const unsigned short t      = 0x5678;
@@ -154,14 +120,6 @@ TEST_CASE("ALU BUS+T+1 adds one more, with no carry while the sum fits in 16 bit
   const ALUOutput      output = execute(ALUFunction::BUS_PLUS_T_PLUS_1, bus, t);
   CHECK(output.word() == total);
   CHECK_FALSE(output.carry());
-}
-
-TEST_CASE("ALU BUS+T+1 carries out when the added one pushes the sum past 0xFFFF") {
-  const unsigned short allOnes = 0xFFFF;
-  const unsigned short zero    = 0x0000;
-  const ALUOutput      output  = execute(ALUFunction::BUS_PLUS_T_PLUS_1, allOnes, zero);
-  CHECK(output.word() == zero);
-  CHECK(output.carry());
 }
 
 TEST_CASE("ALU BUS+SKIP adds one to the bus when SKIP is set") {

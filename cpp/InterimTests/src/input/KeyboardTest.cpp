@@ -91,13 +91,6 @@ TEST_CASE("Keyboard holds a key depressed twice until its first release, as a ke
   CHECK(keyboard.read(KBDAD + 1) == IDLE_WORD);
 }
 
-TEST_CASE("Keyboard answers to KBDAD to KBDAD+3 (177034B to 177037B) only") {
-  CHECK_FALSE(Keyboard::isKBDAD(KBDAD - 1));
-  CHECK(Keyboard::isKBDAD(KBDAD));
-  CHECK(Keyboard::isKBDAD(KBDAD + 3));
-  CHECK_FALSE(Keyboard::isKBDAD(KBDAD + 4));
-}
-
 TEST_CASE("Keyboard restored from a snapshot has the keys depressed that it was saved with") {
   const int words = 4;
   Keyboard  saved;

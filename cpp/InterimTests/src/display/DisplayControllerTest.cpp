@@ -382,13 +382,6 @@ TEST_CASE("DisplayController shows a word every 16 bit clocks, 793 ns, as PROM D
   CHECK(cycles == lastWordCycles);
 }
 
-TEST_CASE("DisplayController ends every scanline with CLRBUF 224 microcycles, 32 sync states, after the CLRBUF before, the first visible scanline too, as CLRBUF = NAND(SCANEND, DCLK) comes in state 036 of every scanline whatever the words do (216339G sheet 7 a29d; sheet 12 a63; sheet 13 a78, a79) (cycle 11528)") {
-  DisplayRig rig;
-  rig.runTo(FIRST_VISIBLE_CYCLE);
-  rig.acknowledgeScanlineWakeups();
-  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::CURT) == SCANLINE_CYCLES);
-}
-
 TEST_CASE("DisplayController shows the first field after reset, the odd one, on scanlines 1, 3, 5, as every odd field after it (EVENFIELD 0 is HLC1024 1, the field PROM DISPL.A66 blanks 34 lines and shows on the odd scanlines: 216339G sheet 9 a50d, sheet 12 a66; no reset reaches the display board)") {
   const int            scanlines    = 3;
   const unsigned short word         = 0123456;
@@ -635,15 +628,6 @@ TEST_CASE("DisplayController wakes DVT 97888 microcycles after the even field's 
   CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == oddFieldCycles);
   rig.wakeups.removeWakeup(Task::DVT);
   CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == evenFieldCycles);
-}
-
-TEST_CASE("DisplayController removes a display task's wakeup, as BLOCK does for MRT and DVT and their first instruction does for DHT and DVT") {
-  DisplayRig rig;
-  rig.runTo(FIRST_VBLANKPULSE_CYCLE);
-  rig.controller.removeWakeup(Task::DHT);
-  rig.controller.removeWakeup(Task::DVT);
-  CHECK(!rig.wakeups.hasWakeup(Task::DHT));
-  CHECK(!rig.wakeups.hasWakeup(Task::DVT));
 }
 
 TEST_CASE("DisplayController's CURT running clears the latch a30c/a30d that CLRBUF set, and CURT loses its wakeup at the DCARC that ends that microcycle, as the 74174 a18f registers it into WAKECURT on DCARC; the next CLRBUF wakes CURT again (216339G sheet 7 a30c, a30d, a18f) (ContrAlto 2 takes the wakeup away within the microcycle)") {

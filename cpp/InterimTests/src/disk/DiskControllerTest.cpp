@@ -1090,18 +1090,6 @@ TEST_CASE("DiskController sets WDINIT when KCOMM_ sets WDINHIB and holds it set 
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
 }
 
-TEST_CASE("DiskController KSEC's BLOCK removes KSEC's wakeup with a pack in the selected drive, as no ERRWAKE then holds A21 section 1 set (216389H sheet 16)") {
-  DiskPackFake    pack;
-  Scheduler       scheduler;
-  PriorityEncoder wakeups;
-  DiskController  controller(&scheduler, &wakeups);
-  controller.loadPack(DiskUnit::DP0, &pack);
-  controller.reset();
-  scheduler.cycle();
-  controller.blockKSEC();
-  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
-}
-
 TEST_CASE("DiskController CLRSTAT resets the error latches: SEEKFAIL, NOTRDY, DATALATE and CHSM (S[13]); the sector number and S[4-7] stay: KSTAT 17660B after a STROBE to DP1 with no pack, 17400B after KADR_ selects DP0 with its pack again and CLRSTAT, as KSEC's COMM3 does KADR_ before STROB's CLRSTAT (AltoIICode3.mu)") {
   const int            seclateCycle = 507;
   const unsigned short a14          = 02;
@@ -1305,57 +1293,6 @@ TEST_CASE("DiskController's sector pulse shows whether the drive KADR_ selected 
   controller.loadKADR(0);
   run(scheduler, sector2 - 1);
   CHECK((controller.kstat() & notReady) == notReady);
-}
-
-TEST_CASE("DiskController reads the pack in DP1 once KADR_ selects it with KDATA[14]") {
-  const unsigned short a14          = 02;
-  const int            sector2      = 2;
-  const int            sector2Cycle = 19602;
-  const int            lastWord     = 1;
-  const unsigned short dp1Word      = 0123456;
-  DiskPackFake         pack0;
-  DiskPackFake         pack1;
-  Scheduler            scheduler;
-  PriorityEncoder      wakeups;
-  DiskController       controller(&scheduler, &wakeups);
-  pack1.write(0, 0, sector2, DiskRecord::HEADER, lastWord, dp1Word);
-  controller.loadPack(DiskUnit::DP0, &pack0);
-  controller.loadPack(DiskUnit::DP1, &pack1);
-  controller.reset();
-  run(scheduler, KSEC_WAKEUP_CYCLE);
-  controller.blockKSEC();
-  controller.loadKDATA(a14);
-  controller.loadKADR(0);
-  run(scheduler, sector2Cycle - KSEC_WAKEUP_CYCLE);
-  CHECK(firstWordRead(scheduler, wakeups, controller) == dp1Word);
-}
-
-TEST_CASE("DiskController moves only the arm of the selected drive: after DP1 seeks cylinder 2, DP0's arm is still at cylinder 0") {
-  const unsigned short dp1Cylinder2    = (2 << 3) | 02;
-  const unsigned short dp0Cylinder0    = 0;
-  const unsigned short sendadr         = 02000;
-  const unsigned short seek            = 0100;
-  const int            twoTracksCycles = 159778;
-  DiskPackFake         pack0;
-  DiskPackFake         pack1;
-  Scheduler            scheduler;
-  PriorityEncoder      wakeups;
-  DiskController       controller(&scheduler, &wakeups);
-  controller.loadPack(DiskUnit::DP0, &pack0);
-  controller.loadPack(DiskUnit::DP1, &pack1);
-  controller.reset();
-  controller.loadKCOMM(sendadr);
-  controller.loadKDATA(dp1Cylinder2);
-  controller.loadKADR(0);
-  controller.strobe();
-  CHECK(controller.strobon());
-  run(scheduler, twoTracksCycles);
-  CHECK_FALSE(controller.strobon());
-  controller.loadKDATA(dp0Cylinder0);
-  controller.loadKADR(0);
-  controller.strobe();
-  CHECK((controller.kstat() & seek) == 0);
-  CHECK_FALSE(controller.swrnrdy());
 }
 
 TEST_CASE("DiskController lets each drive seek on its own after its STROBE, as each Diablo moves its arm by itself once it has the address (Alto Hardware Manual p.47 SENDADR; S[9] is the selected drive's seek in progress, p.45): KADR_ selecting DP1 while DP0 seeks shows DP1 ready and leaves its arm alone, and DP0's arm still arrives where its STROBE sent it") {

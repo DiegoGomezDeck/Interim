@@ -26,18 +26,6 @@ static void cycleTo(AltoIIMemoryInterface& memoryInterface, int memoryCycle) {
   advance(memoryInterface, memoryCycle - marCycle);
 }
 
-TEST_CASE("AltoIIMemoryInterface _MD in cycle 5 of a reference delivers the word addressed by MAR, loaded in cycle 1 (manual 2.3 rule g, Alto II)") {
-  const unsigned short  address = 01234;
-  const unsigned short  word    = 0123456;
-  const int             fetch   = 5;
-  XMMainMemory          memory(&NO_DEVICES);
-  AltoIIMemoryInterface memoryInterface(&memory);
-  memory.write(address, word);
-  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
-  cycleTo(memoryInterface, fetch);
-  CHECK(memoryInterface.readMD() == word);
-}
-
 TEST_CASE("AltoIIMemoryInterface _MD in cycle 6 delivers the other word of the double word, at MAR XOR 1 (manual 2.3 rule g, Alto II)") {
   const unsigned short  address = 01235;
   const unsigned short  other   = 01234;

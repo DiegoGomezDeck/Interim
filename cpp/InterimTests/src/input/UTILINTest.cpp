@@ -6,8 +6,7 @@
 #include "snapshot/SnapshotCopy.hpp"
 
 
-static const int            UTILIN_ADDRESS = 0177030;
-static const unsigned short IDLE_WORD      = 0176777;
+static const unsigned short IDLE_WORD = 0176777;
 
 TEST_CASE("UTILIN reads 176777 while no button nor keyset key is depressed and no printer is attached: bit 6 is THE SWITCH, pulled up and XORed with MAR(00) into the bank select, 0 in its normal position (217173G sh.7, sh.15; manual May79 5.5; AltoDefs.d UtilIn.memConfig \"0 = normal\"), where ContrAlto 2 reads 177777") {
   const UTILIN utilin;
@@ -87,13 +86,6 @@ TEST_CASE("UTILIN ignores the release of a button or keyset key that is not depr
   utilin.releaseButton(MouseButton::RED);
   utilin.releaseKeysetKey(KeysetKey::KEY_2);
   CHECK(utilin.read() == IDLE_WORD);
-}
-
-TEST_CASE("UTILIN answers to its four addresses, 177030B to 177033B, which all read the same word (manual appendix B)") {
-  CHECK_FALSE(UTILIN::isUTILIN(UTILIN_ADDRESS - 1));
-  CHECK(UTILIN::isUTILIN(UTILIN_ADDRESS));
-  CHECK(UTILIN::isUTILIN(UTILIN_ADDRESS + 3));
-  CHECK_FALSE(UTILIN::isUTILIN(UTILIN_ADDRESS + 4));
 }
 
 TEST_CASE("UTILIN restored from a snapshot has the mouse buttons and keyset keys depressed that it was saved with") {

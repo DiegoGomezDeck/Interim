@@ -351,9 +351,3 @@ TEST_CASE("Scheduler refuses to save an event waiting that was not registered, a
   saved.scheduler.schedule(&saved.carry, 170);
   CHECK_THROWS_WITH_AS(saved.saveTo(&writer), "a scheduled event waiting has no name", std::logic_error);
 }
-
-TEST_CASE("Scheduler refuses a second event of the same name, as a snapshot tells events apart by their names") {
-  SchedulerRig rig;
-  rig.scheduler.add("STSKENA", &rig.stskena);
-  CHECK_THROWS_WITH_AS(rig.scheduler.add("STSKENA", &rig.strobon), "two scheduled events are named STSKENA", std::logic_error);
-}

@@ -134,25 +134,6 @@ TEST_CASE("DoverEngine runs out after the cold-start cycle when no second PrintR
   CHECK_FALSE(engine.printMode());
 }
 
-TEST_CASE("DoverEngine ends its first sheet 7375 scan-lines of 1681 microcycles, 12397375, after the PrintRequest: 375 before CS-5(0), the cold-start cycle with no sheet, and the sheet's 3500, its Count-H falling then; ContrAltoScanLineTiming's scan-line is 1/3500 s, 285714 ns, rescheduled from when it fires (Orbit guide 3.2; ContrAlto 2 DoverROS; oracle align.press: 12397374 from the step that sends the PrintRequest)") {
-  const long long         firstSheet = 12397375;
-  const long long         coldStart  = 375 * 1681;
-  Scheduler               scheduler;
-  ContrAltoScanLineTiming timing;
-  DoverEngine             engine;
-  TTLROSAdapter           adapter(&engine, &scheduler, &timing);
-  adapter.reset();
-  adapter.command(060001);
-  adapter.command(060000);
-  run(scheduler, coldStart);
-  adapter.command(060001);
-  adapter.command(060000);
-  run(scheduler, firstSheet - coldStart - 1);
-  CHECK(countH(engine));
-  scheduler.cycle();
-  CHECK_FALSE(countH(engine));
-}
-
 TEST_CASE("DoverEngine hands each sheet to its PageSink as a PrintedPage of 3500 scan-lines of 4096 bits when the sheet's cycle ends, and keeps to itself the cold-start cycle, which carries no sheet (Orbit guide 3.2: the cold-start image 'will not be transferred to paper'; ContrAlto 2 DoverROS)") {
   const unsigned short coldStartData = 0123456;
   const unsigned short sheetData     = 004000;

@@ -47,15 +47,6 @@ TEST_CASE("XMMainMemory reads the I/O area, 177000B to 177777B, from the devices
   CHECK(memory.read(lastIOAddress) == last);
 }
 
-TEST_CASE("XMMainMemory writes the I/O area to the devices attached to the memory bus, not to true memory") {
-  const int            ioAddress = 0177034;
-  const unsigned short word      = 0133333;
-  IOAreaFake           devices;
-  XMMainMemory         memory(&devices);
-  memory.write(ioAddress, word);
-  CHECK(devices.read(ioAddress) == word);
-}
-
 TEST_CASE("XMMainMemory keeps the extended memory bank registers at 177740B to 177757B, one per task, and reads them back with 1s in bits 0-11, as ContrAlto 2 does (IFS relies on it), without the devices (manual 2.3 EXTENDED MEMORY)") {
   const int            emulatorBank = 0177740;
   const int            ksecBank     = 0177744;

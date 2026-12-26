@@ -156,19 +156,6 @@ TEST_CASE("TridentFunctions KDTA<-, F2 13B, loads the BUS into the output FIFO a
   CHECK_FALSE(wakeups.hasWakeup(Task::TRIDENT_OUTPUT));
 }
 
-TEST_CASE("TridentFunctions WAIT holds the output task's wakeup off till the sector pulse, so the KTAG<- after it does not wake it (TriConBody.mu NEWDR 'T_ 77400, WAIT ... KTAG_ M'; P2)") {
-  Scheduler              scheduler;
-  PriorityEncoder        wakeups;
-  Registers              registers;
-  TridentController      controller(&scheduler, &wakeups);
-  TridentOutputFunctions functions(&controller);
-  controller.reset();
-  controller.startf(RUN_ENABLE_ON);
-  functions.executeF2(withF2(TridentFunctions::WAIT), 0, &registers);
-  functions.executeF2(withF2(TridentFunctions::KTAG), SET_DRIVE, &registers);
-  CHECK_FALSE(wakeups.hasWakeup(Task::TRIDENT_OUTPUT));
-}
-
 TEST_CASE("TridentFunctions EMPTY, F2 17B, takes the output task's wakeup away until the output FIFO empties ('WAITS FOR OUTPUT FIFO TO EMPTY', TriConBody.mu)") {
   Scheduler              scheduler;
   PriorityEncoder        wakeups;

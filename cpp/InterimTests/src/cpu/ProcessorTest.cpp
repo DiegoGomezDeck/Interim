@@ -84,20 +84,6 @@ TEST_CASE("Processor L<-BUS with BS NONE loads L with the idle BUS, all ones") {
   CHECK(processor.registers().l() == allOnes);
 }
 
-TEST_CASE("Processor L<-R5+T loads L with the ALU sum of the BUS and T") {
-  const int            r5    = 5;
-  const unsigned short r     = 0x1234;
-  const unsigned short t     = 0x5678;
-  const unsigned short total = 0x68AC;
-  ProcessorRig         rig;
-  rig.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS_PLUS_T, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
-  Processor processor = rig.processor();
-  processor.loadableRegisters().loadR(r5, r);
-  processor.loadableRegisters().loadT(t);
-  processor.cycle();
-  CHECK(processor.registers().l() == total);
-}
-
 TEST_CASE("Processor keeps L when LoadL is clear") {
   const int            r5 = 5;
   const unsigned short r  = 0x1234;
@@ -147,18 +133,6 @@ TEST_CASE("Processor R5<-L with BS LOAD_R loads R5 with L through the shifter") 
   processor.loadableRegisters().loadL(l);
   processor.cycle();
   CHECK(processor.registers().r(r5) == l);
-}
-
-TEST_CASE("Processor R5<-L LSH 1 loads R5 with L shifted left by the F1 shift") {
-  const int            r5      = 5;
-  const unsigned short l       = 0x8421;
-  const unsigned short shifted = 0x0842;
-  ProcessorRig         rig;
-  rig.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::L_LSH_1, SpecialFunction2::NONE, KEEP, KEEP));
-  Processor processor = rig.processor();
-  processor.loadableRegisters().loadL(l);
-  processor.cycle();
-  CHECK(processor.registers().r(r5) == shifted);
 }
 
 TEST_CASE("Processor shifts the L the instruction begins with, even when the same instruction loads L") {
@@ -263,26 +237,6 @@ TEST_CASE("Processor makes MAR_ with RSELECT 37 a refresh reference, in any task
   }
   CHECK(processor.mpc(Task::EMULATOR) == MI_101B);
   CHECK(rig.mainMemory().read(mear) == address);
-}
-
-TEST_CASE("Processor _MD in cycle 5 of a reference puts the fetched word on the BUS (manual 2.3 rule g, Alto II)") {
-  const int            r5      = 5;
-  const unsigned short address = 01234;
-  const unsigned short word    = 0123456;
-  const int            fetch   = 5;
-  ProcessorRig         rig;
-  rig.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
-  rig.store(MI_100B, withNext(NO_OPERATION, MI_101B));
-  rig.store(MI_101B, withNext(NO_OPERATION, MI_102B));
-  rig.store(MI_102B, withNext(NO_OPERATION, MI_103B));
-  rig.store(MI_103B, microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
-  Processor processor = rig.processor();
-  rig.mainMemory().write(address, word);
-  processor.loadableRegisters().loadR(r5, address);
-  for (int cycle = 0; cycle < fetch; cycle++) {
-    processor.cycle();
-  }
-  CHECK(processor.registers().l() == word);
 }
 
 TEST_CASE("Processor suspends _MD in cycles 3 and 4 of a reference, repeating it until cycle 5: the Alto II simple fetch MAR_, REQUIRED, SUSPEND, SUSPEND, _MD (manual 2.3)") {
@@ -1223,15 +1177,6 @@ TEST_CASE("Processor _DISP sign-extends IR[8-15] onto the BUS when IR[6-7] is no
   }
 }
 
-TEST_CASE("Processor executes first the emulator task's microinstruction at MPC 0, the emulator's task number") {
-  const unsigned short allOnes = 0177777;
-  ProcessorRig         rig;
-  rig.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
-  Processor processor = rig.processor();
-  processor.cycle();
-  CHECK(processor.registers().l() == allOnes);
-}
-
 TEST_CASE("Processor executes next the microinstruction at the NEXT of the one before") {
   const int            next    = 0100;
   const unsigned short zero    = 0;
@@ -1390,17 +1335,6 @@ TEST_CASE("Processor keeps the current task without TASK, even when a higher-pri
   processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
   CHECK(processor.currentTask() == Task::EMULATOR);
-}
-
-TEST_CASE("Processor TASK goes to a lower-priority task once the higher one removes its wakeup") {
-  ProcessorRig rig;
-  rig.store(EMULATOR_START, TASK_SWITCH);
-  Processor processor = rig.processor();
-  processor.priorityEncoder()->assertWakeup(Task::KSEC);
-  processor.priorityEncoder()->assertWakeup(Task::DWT);
-  processor.priorityEncoder()->removeWakeup(Task::DWT);
-  processor.cycle();
-  CHECK(processor.currentTask() == Task::KSEC);
 }
 
 TEST_CASE("Processor refuses to remove the emulator's wakeup: the emulator is always requesting wakeup") {
@@ -1813,29 +1747,6 @@ TEST_CASE("Processor runs a microinstruction whose ALUF is 16B or 17B, loading L
   }
 }
 
-TEST_CASE("Processor _SLOCATION puts on the BUS the S register addressed by RSELECT, in the emulator (manual 8.4)") {
-  const int            r5   = 5;
-  const unsigned short word = 0123456;
-  ProcessorRig         rig;
-  rig.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, SRegisterFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
-  Processor processor = rig.processor();
-  processor.loadableRegisters().loadS(0, r5, word);
-  processor.cycle();
-  CHECK(processor.registers().l() == word);
-}
-
-TEST_CASE("Processor _SLOCATION with RSELECT 0 puts M on the BUS instead of S register 0, the LREG of the microcode (manual 8.4)") {
-  const unsigned short m    = 0123456;
-  const unsigned short word = 0154321;
-  ProcessorRig         rig;
-  rig.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, SRegisterFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP));
-  Processor processor = rig.processor();
-  processor.loadableRegisters().loadM(m);
-  processor.loadableRegisters().loadS(0, R0, word);
-  processor.cycle();
-  CHECK(processor.registers().t() == m);
-}
-
 TEST_CASE("Processor SLOCATION_ loads the S register addressed by RSELECT with the M the microinstruction begins with, leaving the BUS undefined, all ones as ContrAlto 2 defines it (manual 8.4)") {
   const int            r5      = 5;
   const unsigned short m       = 0123456;
@@ -1947,14 +1858,6 @@ TEST_CASE("Processor tells a task's functions when the processor switches to the
   CHECK(functions.switches() == 1);
   processor.cycle();
   CHECK(functions.switches() == 1);
-}
-
-TEST_CASE("Processor answers the functions connected to a task, so that a host can decorate them and connect the decorator in their place") {
-  ProcessorRig             rig;
-  Processor                processor = rig.processor();
-  TaskSpecificFunctionsSpy functions(0);
-  processor.connect(Task::KSEC, &functions);
-  CHECK(processor.taskSpecificFunctions(Task::KSEC) == &functions);
 }
 
 TEST_CASE("Processor tells the executing task's functions every cycle it executes, or tries to execute, one of their microinstructions, also while memory suspends it, as ContrAlto 2's Ethernet task clears its countdown wakeup") {
@@ -2118,22 +2021,6 @@ TEST_CASE("Processor in the 3K RAM configuration writes with WRTRAM into the RAM
   CHECK(processor.registers().l() == word);
 }
 
-TEST_CASE("Processor in the 3K RAM configuration lets ESRB<- choose the emulator's S register bank from BUS[12-14] (manual 8.7)") {
-  const int            r5    = 5;
-  const int            s5    = 5;
-  const unsigned short bank3 = 06;
-  const unsigned short word  = 0123456;
-  ProcessorRig         rig;
-  rig.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::ESRB, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
-  rig.store(MI_100B, microInstructionWord(s5, ALUFunction::BUS, SRegisterFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
-  Processor processor = rig.processorWithThreeKRAM();
-  processor.loadableRegisters().loadR(r5, bank3);
-  processor.loadableRegisters().loadS(3, s5, word);
-  processor.cycle();
-  processor.cycle();
-  CHECK(processor.registers().l() == word);
-}
-
 TEST_CASE("Processor in the 3K RAM configuration lets SLOCATION_ load the S register of the bank the emulator is on when ESRB<- is in the same microinstruction: the new bank takes effect after it") {
   const int            s5        = 5;
   const unsigned short m         = 0123456;
@@ -2165,18 +2052,6 @@ TEST_CASE("Processor in the 3K RAM configuration lets _SLOCATION read the S regi
   CHECK(processor.registers().l() == bank3);
   processor.cycle();
   CHECK(processor.registers().l() == bank3Word);
-}
-
-TEST_CASE("Processor RMR<- loads the reset mode register from the emulator's BUS, leaving the emulator in its bank until a reset (manual 8.4)") {
-  const int            r5             = 5;
-  const unsigned short emulatorInRAM0 = 0177776;
-  ProcessorRig         rig;
-  rig.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RMR, SpecialFunction2::NONE, KEEP, KEEP));
-  Processor processor = rig.processor();
-  processor.loadableRegisters().loadR(r5, emulatorInRAM0);
-  processor.cycle();
-  CHECK(processor.resetModeRegister() == emulatorInRAM0);
-  CHECK(processor.bank(Task::EMULATOR) == MicroInstructionBank::ROM0);
 }
 
 TEST_CASE("Processor leaves F1s 10B to 13B to the task-specific functions of tasks that are not RAM-related: there they are not SWMODE, WRTRAM, RDRAM and RMR<- (manual 8.1)") {

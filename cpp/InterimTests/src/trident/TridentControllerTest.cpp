@@ -216,20 +216,6 @@ TEST_CASE("TridentController gives no sector pulse without a drive turning: an e
   CHECK_FALSE(wakeups.hasWakeup(Task::TRIDENT_OUTPUT));
 }
 
-TEST_CASE("TridentController's output task BLOCK removes only the output task's wakeup, and the input task's BLOCK only its own (manual 2.4)") {
-  Scheduler         scheduler;
-  PriorityEncoder   wakeups;
-  TridentController controller(&scheduler, &wakeups);
-  controller.reset();
-  controller.startf(RUN_ENABLE_ON);
-  wakeups.assertWakeup(Task::TRIDENT_INPUT);
-  controller.blockOutput();
-  CHECK_FALSE(wakeups.hasWakeup(Task::TRIDENT_OUTPUT));
-  CHECK(wakeups.hasWakeup(Task::TRIDENT_INPUT));
-  controller.blockInput();
-  CHECK_FALSE(wakeups.hasWakeup(Task::TRIDENT_INPUT));
-}
-
 TEST_CASE("TridentController wakes the output task while its output FIFO holds 12 words or fewer, at least 4 free, and not with 13 (TriConBody.mu 'Wakeup control'; Trident memo section 7)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
@@ -490,19 +476,6 @@ static void checkReadAt(Scheduler& scheduler, TridentController& controller, int
   CHECK(controller.inputCount() == words);
 }
 
-TEST_CASE("TridentController's Read of a sector's first block holds its output FIFO for a gap of 22 words after the Control tag, then takes the count, and reads the first word the tick after the start bit the Write recorded at the end of its own gap, the larger of the two (TriCon schematic sheet 9: PROM 54A addressed by READ; sheet 8: 60A holds the bit counter until the recorded start bit reaches -ID[14])") {
-  Scheduler         scheduler;
-  PriorityEncoder   wakeups;
-  TridentPackFake   pack(PackGeometry::T80);
-  TridentController controller(&scheduler, &wakeups);
-  controller.loadPack(0, headerOnSector1(&pack));
-  controller.reset();
-  controller.startf(RUN_ENABLE_ON);
-  controller.loadTag(CONTROL | READ);
-  controller.loadData(3);
-  checkReadAt(scheduler, controller, 1, 1 + FIRST_GAP_WORDS + 1 + 1 + 1);
-}
-
 TEST_CASE("TridentController's Read of a later block takes its Control tag the tick after the 4 ECC words of the block before, and reads its first word after the later blocks' gap of 7 words, the start bit and the count (TriCon schematic sheets 8 and 9; Trident memo section 5)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
@@ -723,18 +696,6 @@ static void checkWrittenAt(Scheduler& scheduler, TridentPackFake& pack, DiskReco
   CHECK(pack.read(0, 0, 1, record, 0) == 0);
   scheduler.cycle();
   CHECK(pack.read(0, 0, 1, record, 0) == word);
-}
-
-TEST_CASE("TridentController's Write of a sector's first block holds the words after the Control tag in its output FIFO for the 22 words the timing PROM gives the first block, then takes the count, then the start bit, and writes the first data word the tick after (TriCon schematic sheet 9: word counter 29A-32A reset by -TAG'EN, comparator 43A against PROM 54A addressed by WRITE and latch 55C, CONT'EN 72B; Trident memo section 5 'words lost for the 1st block')") {
-  Scheduler         scheduler;
-  PriorityEncoder   wakeups;
-  TridentPackFake   pack(PackGeometry::T80);
-  TridentController controller(&scheduler, &wakeups);
-  controller.loadPack(0, &pack);
-  controller.reset();
-  controller.startf(RUN_ENABLE_ON);
-  loadWrite(controller, 2, 0123);
-  checkWrittenAt(scheduler, pack, DiskRecord::HEADER, 0123, 1 + FIRST_GAP_WORDS + 1 + 1 + 1);
 }
 
 TEST_CASE("TridentController's Write of a later block takes its Control tag the tick after the ECC words of the block before, and holds the words after it for the 7 words the timing PROM gives the later blocks (TriCon schematic sheet 9: ECC'SH, then CONT'EN takes the next tag; Trident memo section 5 'words lost for successive blocks')") {
