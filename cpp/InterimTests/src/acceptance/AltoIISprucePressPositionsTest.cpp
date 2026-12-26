@@ -81,34 +81,15 @@ static void reportMisses(const SheetPositions& positions) {
   }
 }
 
-TEST_CASE("Spruce print align.press on spruce-server-1/-2 prints its alignment cross where align.press puts it, independently of any emulator: the two rules of its only page, read from the Press file on the second drive, 12700 by 40 micas at (4445, 13970) and 40 by 12700 at (10795, 7620), inked all over on the first sheet at 384 dots per inch, x as scan-lines after Spruce's 84 and y as bits after its 16, up to a whole-line shift of the sheet, and Spruce's break page follows it one page cycle, a second, later (Press file format; Orbit guide 3.2)" * doctest::skip(WITHOUT_SPRUCE_SERVER)) {
-  const int         capCycle = 230000000;
-  const PressFile   press(fileOnSpruceServer("ALIGN.PRESS"));
-  const SpruceFonts fonts(fileOnSpruceServer("spruce.fonts"));
-  REQUIRE(press.isPress());
-  REQUIRE(press.pages().size() == 1);
-  SpruceServerRun run(capCycle);
-  PrintedSheets   sheets(run.clock());
-  run.connectPageSink(&sheets);
-  run.typeAt(EXECUTIVE_CYCLE, SPRUCE_PRINT_ALIGN);
-  printBy(run, sheets, 2, capCycle);
-  REQUIRE(sheets.count() == 2);
-  CHECK(sheets.cycle(1) - sheets.cycle(0) == PAGE_CYCLE);
-  const SpruceWidths   widths(fonts, press.fonts());
-  const SheetPositions cross = positionsOn(sheets.sheet(0), press, press.pages()[0], widths);
-  MESSAGE("align.press's rules land on the sheet " << cross.shift << " scan-lines from ContrAlto 2's");
-  reportMisses(cross);
-  CHECK(cross.rules == 2);
-  CHECK(cross.misses.empty());
-}
-
-TEST_CASE("Spruce print align.press on spruce-server-1/-2, saved to a snapshot half way through imaging the alignment cross and restored in another run with copies of its packs, prints there the cross where align.press puts it and the break page one page cycle later (Press file format; Orbit guide 2.1, 3.2)" * doctest::skip(WITHOUT_SPRUCE_SERVER)) {
+TEST_CASE("Spruce print align.press on spruce-server-1/-2, saved to a snapshot half way through imaging the alignment cross and restored in another run with copies of its packs, prints there the cross where align.press puts it, independently of any emulator: the two rules of its only page, read from the Press file on the second drive, 12700 by 40 micas at (4445, 13970) and 40 by 12700 at (10795, 7620), inked all over on the first sheet at 384 dots per inch, x as scan-lines after Spruce's 84 and y as bits after its 16, up to a whole-line shift of the sheet, and Spruce's break page follows it one page cycle, a second, later (Press file format; Orbit guide 2.1, 3.2)" * doctest::skip(WITHOUT_SPRUCE_SERVER)) {
   const int         savedCycle = 213500000;
   const int         capCycle   = 230000000;
   const PressFile   press(fileOnSpruceServer("ALIGN.PRESS"));
   const SpruceFonts fonts(fileOnSpruceServer("spruce.fonts"));
-  SpruceServerRun   saved(savedCycle);
-  PrintedSheets     savedSheets(saved.clock());
+  REQUIRE(press.isPress());
+  REQUIRE(press.pages().size() == 1);
+  SpruceServerRun saved(savedCycle);
+  PrintedSheets   savedSheets(saved.clock());
   saved.connectPageSink(&savedSheets);
   saved.typeAt(EXECUTIVE_CYCLE, SPRUCE_PRINT_ALIGN);
   saved.runUntil(savedCycle);
@@ -124,6 +105,7 @@ TEST_CASE("Spruce print align.press on spruce-server-1/-2, saved to a snapshot h
   REQUIRE(sheets.count() == 2);
   const SpruceWidths   widths(fonts, press.fonts());
   const SheetPositions cross = positionsOn(sheets.sheet(0), press, press.pages()[0], widths);
+  MESSAGE("align.press's rules land on the sheet " << cross.shift << " scan-lines from ContrAlto 2's");
   reportMisses(cross);
   CHECK(cross.rules == 2);
   CHECK(cross.misses.empty());

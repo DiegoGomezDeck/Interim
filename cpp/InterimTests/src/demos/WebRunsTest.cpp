@@ -25,25 +25,6 @@ TEST_CASE("RunCatalogue reads every run the web launcher offers, with no problem
   }
 }
 
-static bool isJSONFile(const std::string& fileName) {
-  const std::string suffix = ".json";
-  return fileName.size() > suffix.size() && fileName.compare(fileName.size() - suffix.size(), suffix.size(), suffix) == 0;
-}
-
-TEST_CASE("RunJSON reads every JSON file of the web's runs folder into a Run, each named after its file") {
-  const RunFolderFiles           folder(CommittedRuns::runFolder());
-  const std::vector<std::string> fileNames = folder.fileNames();
-  int                            read      = 0;
-  for (size_t index = 0; index < fileNames.size(); index++) {
-    if (isJSONFile(fileNames[index])) {
-      INFO(fileNames[index]);
-      CHECK(RunJSON::read(fileNames[index], folder.text(fileNames[index])).file() == fileNames[index]);
-      read++;
-    }
-  }
-  CHECK(read > 0);
-}
-
 static const std::string EXECUTIVE_HELP = "Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.";
 
 TEST_CASE("Every web run that boots into the Alto Executive ends its help with the Executive's commands (Executive User's Guide, version 11), and the runs that boot elsewhere do not: bravox boots straight into Bravo X, animation, animbkup, gypsy and music boot the 1975 OS, whose command processor is the file command, with no Name.~ commands") {

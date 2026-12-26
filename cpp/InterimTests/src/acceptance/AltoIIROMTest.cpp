@@ -6,7 +6,6 @@
 #include "cpu/MicroInstructionROM.hpp"
 #include "files/PROMImageFiles.hpp"
 
-#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <regex>
@@ -58,12 +57,6 @@ static std::vector<unsigned short> listedConstants() {
     constants.push_back((unsigned short) std::stoul(listed->str(), nullptr, OCTAL));
   }
   return constants;
-}
-
-TEST_CASE("Alto II PROM images: the tests that need them run only when they are in resources/") {
-  if (WITHOUT_PROMS) {
-    MESSAGE("no Alto II PROM images in " << AltoIIPROMs::folder() << ": their tests are skipped (INTERIM_RESOURCES names another resources folder)");
-  }
 }
 
 TEST_CASE("Alto II ROM0 assembled from the PROM images U55 to U62 is word for word the microcode alto_firmware's altoROMs/dsm.txt lists, the 16K variant of AltoIICode3.mu, which MU assembles to these 1024 words bit for bit" * doctest::skip(WITHOUT_PROMS || !std::filesystem::is_regular_file(altoROMs() + "/dsm.txt"))) {

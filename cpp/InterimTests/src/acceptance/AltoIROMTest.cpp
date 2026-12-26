@@ -36,12 +36,6 @@ static unsigned int instruction(unsigned int word) {
   return word >> NEXT_BITS;
 }
 
-TEST_CASE("Alto I PROM images: the tests that need them run only when they are in resources/") {
-  if (WITHOUT_PROMS) {
-    MESSAGE("no Alto I PROM images in " << AltoIPROMs::folder() << ": their tests are skipped (INTERIM_RESOURCES names another resources folder)");
-  }
-}
-
 TEST_CASE("Alto I ROM0 assembled from the v23 PROM images 00_23.BIN to 37_23.BIN holds, outside the 53 words where it is not AltoCode24, the microinstructions MU assembles from AltoCode24.mu (CHM Indigo/AltoSource/ALTOCODE24.MU!2, derived from the lost AltoCode23.mu) with their successors: FNV-1a of the 971 sorted pairs of instruction and successor instruction, NEXT left out" * doctest::skip(WITHOUT_PROMS)) {
   const unsigned int        altoCode24Hash = 0xF920A4A5u;
   const PROMImageFiles      proms(AltoIPROMs::folder());

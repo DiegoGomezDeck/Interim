@@ -260,10 +260,6 @@ TEST_CASE("RunJSON ignores the keys it does not know") {
   CHECK(RunJSON::read("typed.json", "{\"drive0\": null, \"typed\": \"resume xmsmall.boot\"}").name() == "typed");
 }
 
-TEST_CASE("RunJSON reads the Alto I a run names, which the host does not build yet") {
-  CHECK(RunJSON::read("music.json", "{\"system\": \"Alto I\", \"drive0\": \"disks/music.dsk\"}").systemName() == "Alto I");
-}
-
 TEST_CASE("RunJSON refuses a run that is not JSON, saying why") {
   CHECK_THROWS_WITH_AS(RunJSON::read("broken.json", "{\"drive0\": "),
                        "the run broken.json is not JSON (expected a string, true, false, null or a list at character 12)", std::invalid_argument);

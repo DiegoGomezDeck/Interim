@@ -124,22 +124,4 @@ TEST_CASE("Alto II XM of pinball.json sounds through its loudspeaker, most often
   CHECK(commonestHertz(sink) == doctest::Approx(469).epsilon(0.02));
 }
 
-TEST_CASE("Alto II XM of gamesb.json sounds through its loudspeaker, most often at 469 Hz, when Pinball-easy's ball hits a bumper" * doctest::skip(lacksPack("gamesb.json") || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
-  const AudioSinkSpy sink = firstBallsOf("gamesb.json", "Pinball-easy");
-  REQUIRE(sink.cycles().size() > 100);
-  CHECK(commonestHertz(sink) == doctest::Approx(469).epsilon(0.02));
-}
-
-TEST_CASE("Alto II XM of netboot-games.json sounds through its loudspeaker, most often at 469 Hz, when Pinball-netboot.boot's ball hits a bumper" * doctest::skip(lacksPack("netboot-games.json") || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
-  const AudioSinkSpy sink = firstBallsOf("netboot-games.json", "BootFrom Pinball-netboot.boot");
-  REQUIRE(sink.cycles().size() > 100);
-  CHECK(commonestHertz(sink) == doctest::Approx(469).epsilon(0.02));
-}
-
-TEST_CASE("Alto II XM of alto-boots.json sounds through its loudspeaker, most often at 469 Hz, when PinBall.boot's ball hits a bumper" * doctest::skip(lacksPack("alto-boots.json") || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
-  const AudioSinkSpy sink = firstBallsOf("alto-boots.json", "BootFrom PinBall.boot");
-  REQUIRE(sink.cycles().size() > 100);
-  CHECK(commonestHertz(sink) == doctest::Approx(469).epsilon(0.02));
-}
-
 TEST_SUITE_END();

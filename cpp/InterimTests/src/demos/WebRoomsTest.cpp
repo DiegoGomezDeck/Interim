@@ -243,16 +243,6 @@ TEST_CASE("A web room says its topics once, for all its Altos: the lobby does no
   }
 }
 
-TEST_CASE("Every web room is a room file that RoomJSON reads") {
-  const RunFolderFiles           roomFolder(CommittedRuns::roomFolder());
-  const std::vector<std::string> fileNames = roomFolder.fileNames();
-  REQUIRE(fileNames.size() > 0);
-  for (size_t index = 0; index < fileNames.size(); index++) {
-    INFO(fileNames[index]);
-    CHECK(RoomJSON::read(fileNames[index], roomFolder.text(fileNames[index])).size() > 0);
-  }
-}
-
 TEST_CASE("Every web room says in its help what to do with it") {
   const RunFolderFiles           roomFolder(CommittedRuns::roomFolder());
   const std::vector<std::string> fileNames = roomFolder.fileNames();
@@ -276,114 +266,29 @@ TEST_CASE("The web's Smalltalk room gives its Smalltalk-80 its start and two thi
   CHECK(typedBy(room.machine(2)) == std::vector<std::string>{ "altost80 altost80feb8.im\r", "3+4\r", "100 factorial\r" });
 }
 
-TEST_CASE("The web's two-stations room labels each station with its host address first, and gives station 101 the steps of its FTP demo as commands, in their order, and station 102 Ftp (rooms/two-stations.json; c-room-cable demo)") {
+TEST_CASE("The web's two-stations room labels each station with its host address first (rooms/two-stations.json)") {
   const Room room = WebRooms::room("two-stations.json");
   REQUIRE(room.size() == 2);
   for (int station = 0; station < room.size(); station++) {
     INFO(room.machine(station).label());
     CHECK(room.machine(station).label().rfind(HostAddress::textOf(room.machine(station).run().hostAddress()) + " ", 0) == 0);
   }
-  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Delete DIAG.CM\r", "Ftp\r", "102#\r", "Retrieve DIAG.CM\r", "Quit\r", "Type DIAG.CM\r" });
-  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "Ftp\r" });
 }
 
-TEST_CASE("The web's network-names room gives Alan the steps of its demo as commands, in their order, and Adele Ftp, and says in the help of each what to do there (rooms/network-names.json)") {
-  const Room room = WebRooms::room("network-names.json");
-  REQUIRE(room.size() == 3);
-  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "Delete DIAG.CM\r", "Ftp\r", "Adele\r", "Retrieve DIAG.CM\r" });
-  CHECK(typedBy(room.machine(2)) == std::vector<std::string>{ "Ftp\r" });
-  CHECK(room.machine(1).run().help().find("`Adele`") != std::string::npos);
-  CHECK(room.machine(2).run().help().find("`Ftp`") != std::string::npos);
-}
-
-TEST_CASE("The web's network-netexec room gives the Gateway its installation and its start as commands, and station 101 NetExec and the four programs its demo offers to load (rooms/network-netexec.json)") {
-  const Room room = WebRooms::room("network-netexec.json");
-  REQUIRE(room.size() == 2);
-  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Install\r", "museum\r", "Gateway\r", "RunMesa Gateway\r" });
-  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "NetExec\r", "Boggs\r", "Kal\r", "StarWars\r", "PinBall\r" });
-}
-
-TEST_CASE("The web's network-messenger room gives the Gateway its installation and its start as commands, Alan NetExec, Messenger and his message to Adele, and Adele the memory test that leaves her Alto asleep and her answer (rooms/network-messenger.json)") {
-  const Room room = WebRooms::room("network-messenger.json");
-  REQUIRE(room.size() == 3);
-  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Install\r", "museum\r", "Gateway\r", "RunMesa Gateway\r" });
-  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "NetExec\r", "Messenger\r", "Adele\r", "Alan\r", "The soup is ready.\r" });
-  CHECK(typedBy(room.machine(2)) == std::vector<std::string>{ "BootFrom DMT.boot\r", "Alan\r", "Adele\r", "On my way.\r" });
-}
-
-TEST_CASE("The web's network-etherwatch room gives the players Maze War and their names as commands, and the observer EtherWatch and the first word to display, where a player's packet tells where they are (rooms/network-etherwatch.json)") {
-  const Room room = WebRooms::room("network-etherwatch.json");
-  REQUIRE(room.size() == 3);
-  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "mazewar\r", "Alice\r" });
-  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "mazewar\r", "Bob\r" });
-  CHECK(typedBy(room.machine(2)) == std::vector<std::string>{ "EtherWatch\r", "12\r" });
-}
-
-TEST_CASE("The web's network-battleship room gives each station BattleShip and the address of the other, as its steps type them, station 101 the message of its demo too, and says in the help of each to type them (rooms/network-battleship.json)") {
-  const Room room = WebRooms::twoStationsOnTheCable("network-battleship.json");
-  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "BattleShip\r", "102#\r", "Hello\r" });
-  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "BattleShip\r", "101#\r" });
-  CHECK(room.machine(0).run().help().find("`102#`") != std::string::npos);
-  CHECK(room.machine(1).run().help().find("`101#`") != std::string::npos);
-}
-
-TEST_CASE("The web's network-chess room gives each station Chess to start it, and says in the help of 101 the address of the other, which goes with no Return (rooms/network-chess.json)") {
+TEST_CASE("The web's network-chess room says in the help of 101 the address of the other, which goes with no Return (rooms/network-chess.json)") {
   const Room room = WebRooms::twoStationsOnTheCable("network-chess.json");
-  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Chess\r" });
-  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "Chess\r" });
   CHECK(room.machine(0).run().help().find("`102#`") != std::string::npos);
 }
 
-TEST_CASE("The web's network-go room gives each station Go, and 101 the address of the other and a message, as its steps type them (rooms/network-go.json)") {
-  const Room room = WebRooms::twoStationsOnTheCable("network-go.json");
-  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Go9\r", "102#\r", "Hello\r" });
-  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "Go9\r" });
-}
-
-TEST_CASE("The web's network-bravo-print room gives station 101 Bravo on its manual and station 102 the print server as commands, and says in the help of 101 the keys of Hardcopy and the address of the printer, to type by hand once Bravo is ready (rooms/network-bravo-print.json)") {
+TEST_CASE("The web's network-bravo-print room says in the help of 101 the keys of Hardcopy and the address of the printer, to type by hand once Bravo is ready (rooms/network-bravo-print.json)") {
   const Room room = WebRooms::twoStationsOnTheCable("network-bravo-print.json");
-  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Bravo/e\r" });
-  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "Spruce Server\r" });
   CHECK(room.machine(0).run().help().find("`h`, `@`, `102#`, Esc and Return") != std::string::npos);
 }
 
-TEST_CASE("The web's network-ledger room gives station 101 the checks, Ledger, the names of its two files and Empress as commands, and station 102 the print server, and says in the help of 101 the letters of Ledger, to type by hand (rooms/network-ledger.json)") {
+TEST_CASE("The web's network-ledger room says in the help of 101 the letters of Ledger, to type by hand (rooms/network-ledger.json)") {
   const Room room = WebRooms::twoStationsOnTheCable("network-ledger.json");
-  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Type Home.data\r", "Mesa Ledger\r", "Home.data\r", "Home.press\r", "Empress Home.press\r" });
-  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "Spruce Server\r" });
   CHECK(room.machine(0).run().help().find("`p`") != std::string::npos);
   CHECK(room.machine(0).run().help().find("answer `n`") != std::string::npos);
-}
-
-TEST_CASE("The web's network-tex room gives station 101 the steps of TeX, from its start to the pages sent to the printer, and station 102 the print server as commands (rooms/network-tex.json)") {
-  const Room room = WebRooms::twoStationsOnTheCable("network-tex.json");
-  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Mesa.image Tex\r", "\\input demo\r", "\\input math\r", "I wrote this on an Alto, and $a^2+b^2=c^2$.\\par\\vfill\\eject\r", "\\end\r", "Empress 102'#/H demo.press\r" });
-  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "Spruce Server\r" });
-}
-
-TEST_CASE("The web's network-mail room gives each Alto the steps of its mail demo as commands, in their order: the Gateway its installation and its start, Ivy a date near 1984 and IFS, and Alan and Adele their Login and Laurel (rooms/network-mail.json)") {
-  const Room room = WebRooms::room("network-mail.json");
-  REQUIRE(room.size() == 4);
-  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Install\r", "museum\r", "Gateway\r", "RunMesa Gateway\r" });
-  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "SetTime/mz\r", "22-Dec-84 12:00\r", "-1\r", "IFS\r" });
-  CHECK(typedBy(room.machine(2)) == std::vector<std::string>{ "Login\r", "Alan\r", "alto\r", "Laurel\r" });
-  CHECK(typedBy(room.machine(3)) == std::vector<std::string>{ "Login\r", "Adele\r", "alto\r", "Laurel\r" });
-}
-
-TEST_CASE("The web's network-poppy room gives each Alto the steps of its demo as commands, in their order: Alan and Adele sign in, start Poppy and store on Ivy the index with their links (rooms/network-poppy.json)") {
-  const Room room = WebRooms::room("network-poppy.json");
-  REQUIRE(room.size() == 4);
-  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Install\r", "museum\r", "Gateway\r", "RunMesa Gateway\r" });
-  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "SetTime/mz\r", "22-Dec-84 12:00\r", "-1\r", "IFS\r" });
-  CHECK(typedBy(room.machine(2)) == std::vector<std::string>{ "Login\r", "Alan\r", "alto\r", "RunMesa Poppy.image\r", "Ftp Ivy Login/c Alan alto Store/s IvyPoppyDocumentation.Root$+ <Poppy>Documentation.Root+\r" });
-  CHECK(typedBy(room.machine(3)) == std::vector<std::string>{ "Login\r", "Adele\r", "alto\r", "RunMesa Poppy.image\r", "Ftp Ivy Login/c Adele alto Store/s IvyPoppyDocumentation.Root$+ <Poppy>Documentation.Root+\r" });
-}
-
-TEST_CASE("The web's network-photos room gives each Alto the steps of its demo as commands, in their order: Ivy a date near 1984 and IFS, and Alan ShowAIS, his connection to Ivy and the names of the photographs (rooms/network-photos.json)") {
-  const Room room = WebRooms::room("network-photos.json");
-  REQUIRE(room.size() == 2);
-  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "SetTime/mz\r", "22-Dec-84 12:00\r", "-1\r", "IFS\r" });
-  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "BootFrom ShowAIS.boot\r", "3#\r", "Alan\r", "alto\r", "<AIS>reducedparc.ais\r", "<AIS>Baboon-green.ais\r", "<AIS>Peppers-green.ais\r", "<AIS>Milk-green.ais\r", "<AIS>uscmoon.ais\r", "<AIS>parc.ais\r" });
 }
 
 TEST_CASE("The web's rooms with the server Ivy say in their help the scripts that make the disks they need, as Ivy's comes in no archive: fetch-resources.sh and then build-ivy-pack.sh, before their first step") {

@@ -21,12 +21,6 @@ static std::string listingOf(const std::string& disk) {
   return out.str();
 }
 
-TEST_CASE("AltoFileListing of the real packs: the tests run only when xmsmall.dsk and games.dsk are in resources/") {
-  if (WITHOUT_XMSMALL || WITHOUT_GAMES) {
-    MESSAGE("no xmsmall.dsk or games.dsk in " << AltoIIDisks::folder() << ": their listing tests are skipped (INTERIM_RESOURCES names another resources folder)");
-  }
-}
-
 TEST_CASE("AltoFileListing lists the 12 files of xmsmall.dsk in SysDir's order, with the lengths, created and written times of a reading after aar.c (L. Stewart), whose lengths add the leader page's 512 bytes" * doctest::skip(WITHOUT_XMSMALL)) {
   CHECK(listingOf("xmsmall.dsk") ==
         "Com.cm,22,1901-01-01T00:00:14Z,1901-01-01T00:00:14Z\n"

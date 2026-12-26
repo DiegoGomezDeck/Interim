@@ -44,10 +44,11 @@ static std::string packetsAfter(CabledRoomRun* roomRun, const std::string& bobsK
   return roomRun->station(2).ink(PACKETS);
 }
 
-TEST_CASE("The web's network-etherwatch room, with the commands it gives each Alto: EtherWatch on 103 lists the packets that Maze War on 101 sends to all as Alice looks for a game, a packet from 102 to 101 for each step and turn of Bob and none while nobody plays, and once Alice shoots him his -5 points, 177773 in octal; written to build/InterimTests/network-etherwatch-101.png, network-etherwatch-102.png and network-etherwatch-103.png" * doctest::skip(WITHOUT_ROOM_PACKS) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+TEST_CASE("The web's network-etherwatch room, with the commands it gives each Alto: EtherWatch on 103 lists the packets that Maze War on 101 sends to all as Alice looks for a game, a packet from 102 to 101 for each step and turn of Bob and none while nobody plays, and once Alice shoots him his -5 points, 177773 in octal; and it is silent: with it watching, the Altos of the two players are, bit for bit, as they are when 103 only waits at its Executive; written to build/InterimTests/network-etherwatch-101.png, network-etherwatch-102.png and network-etherwatch-103.png" * doctest::skip(WITHOUT_ROOM_PACKS) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const Room       room    = WebRooms::room("network-etherwatch.json");
   const ALFont     gacha12 = ALFontFile::read(AltoFonts::gacha12VeryThin());
   CabledRoomRun    roomRun(room);
+  CabledRoomRun    unwatchedRun(room);
   CabledStation&   observer = roomRun.station(2);
   const ScreenText watched(observer.frameBuffer(), gacha12);
   roomRun.runUntil(EXECUTIVE_CYCLE);
@@ -55,6 +56,12 @@ TEST_CASE("The web's network-etherwatch room, with the commands it gives each Al
   roomRun.runFor(KEY_CYCLES);
   observer.type("A");
   playMazeWar(&roomRun, room);
+  unwatchedRun.runUntil(EXECUTIVE_CYCLE);
+  unwatchedRun.runFor(KEY_CYCLES);
+  playMazeWar(&unwatchedRun, room);
+  CHECK_FALSE(SnapshotCopy::savesTheSame(*observer.session(), *unwatchedRun.station(2).session()));
+  CHECK(SnapshotCopy::savesTheSame(*roomRun.station(0).session(), *unwatchedRun.station(0).session()));
+  CHECK(SnapshotCopy::savesTheSame(*roomRun.station(1).session(), *unwatchedRun.station(1).session()));
   CHECK(watched.shows("Watching Good and Bad Packets"));
   CHECK(watched.shows("  0  101"));
   roomRun.station(1).type("\r");
@@ -80,20 +87,6 @@ TEST_CASE("The web's network-etherwatch room, with the commands it gives each Al
   INFO(bobScreen);
   INFO(observerScreen);
   CHECK(watched.shows(" 177773 "));
-}
-
-TEST_CASE("The observer of the web's network-etherwatch room is silent: with EtherWatch watching on 103, the Altos of the two players are, bit for bit, as they are when 103 only waits at its Executive" * doctest::skip(WITHOUT_ROOM_PACKS) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
-  const Room    room = WebRooms::room("network-etherwatch.json");
-  CabledRoomRun watchedRun(room);
-  CabledRoomRun unwatchedRun(room);
-  watchedRun.runUntil(EXECUTIVE_CYCLE);
-  unwatchedRun.runUntil(EXECUTIVE_CYCLE);
-  watchedRun.station(2).type(WebRooms::typedBy(room.machine(2), "Start EtherWatch"));
-  playMazeWar(&watchedRun, room);
-  playMazeWar(&unwatchedRun, room);
-  CHECK_FALSE(SnapshotCopy::savesTheSame(*watchedRun.station(2).session(), *unwatchedRun.station(2).session()));
-  CHECK(SnapshotCopy::savesTheSame(*watchedRun.station(0).session(), *unwatchedRun.station(0).session()));
-  CHECK(SnapshotCopy::savesTheSame(*watchedRun.station(1).session(), *unwatchedRun.station(1).session()));
 }
 
 TEST_SUITE_END();

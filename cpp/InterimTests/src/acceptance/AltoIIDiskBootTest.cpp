@@ -38,15 +38,8 @@ static const OneKRAMConfiguration ONE_K_RAM;
 
 static const bool WITHOUT_PROMS   = !AltoIIPROMs::present();
 static const bool WITHOUT_XMSMALL = WITHOUT_PROMS || !AltoIIDisks::present("xmsmall.dsk");
-static const bool WITHOUT_DIAG    = WITHOUT_PROMS || !AltoIIDisks::present("diag.dsk");
 static const bool WITHOUT_GAMES   = WITHOUT_XMSMALL || !AltoIIDisks::present("games.dsk");
 static const bool WITHOUT_FONTS   = !AltoFonts::present();
-
-TEST_CASE("Alto II disk pack images: the tests that need them run only when they are in resources/") {
-  if (!AltoIIDisks::present("xmsmall.dsk") || !AltoIIDisks::present("diag.dsk")) {
-    MESSAGE("no xmsmall.dsk or diag.dsk in " << AltoIIDisks::folder() << ": their tests are skipped (INTERIM_RESOURCES names another resources folder)");
-  }
-}
 
 static void run(AltoHardware& alto, int cycles) {
   SteadyClock   clock;
@@ -94,19 +87,7 @@ public:
 
 };
 
-TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0, the display running: by microcycle 40000000 the Operating System has written to the pack and its Executive shows, in Gacha12, the banner \"Alto Executive/12\", \"OS Version 18/16\" and the host address the Ethernet interface gives with no network, \"#42#\"" * doctest::skip(WITHOUT_XMSMALL || WITHOUT_FONTS)) {
-  const int    cycles  = 40000000;
-  const ALFont gacha12 = ALFontFile::read(AltoFonts::gacha12VeryThin());
-  PackBoot     boot("xmsmall.dsk");
-  boot.run(cycles);
-  const ScreenText screen(boot.frameBuffer(), gacha12);
-  CHECK(screen.shows("Alto Executive/12"));
-  CHECK(screen.shows("OS Version 18/16"));
-  CHECK(screen.shows("#42#"));
-  CHECK(boot.activity().wordsWritten() > 0);
-}
-
-TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0 with games.dsk in drive 1, the display running: by microcycle 50000000 the Operating System has found drive 1 ready and read from its pack, writing nothing to it, and its Executive shows its banner, \"Alto Executive/12\"" * doctest::skip(WITHOUT_GAMES || WITHOUT_FONTS)) {
+TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0 with games.dsk in drive 1, the display running: by microcycle 50000000 the Operating System has written to the pack in drive 0, and found drive 1 ready and read from its pack, writing nothing to it, and its Executive shows, in Gacha12, the banner \"Alto Executive/12\", \"OS Version 18/16\" and the host address the Ethernet interface gives with no network, \"#42#\"" * doctest::skip(WITHOUT_GAMES || WITHOUT_FONTS)) {
   const int        cycles  = 50000000;
   const ALFont     gacha12 = ALFontFile::read(AltoFonts::gacha12VeryThin());
   DiskPackFile     games(AltoIIDisks::path("games.dsk"));
@@ -117,7 +98,11 @@ TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0 with games.dsk in drive
   boot.run(cycles);
   CHECK(drive1.wordsRead() > 0);
   CHECK(drive1.wordsWritten() == 0);
-  CHECK(ScreenText(boot.frameBuffer(), gacha12).shows("Alto Executive/12"));
+  CHECK(boot.activity().wordsWritten() > 0);
+  const ScreenText screen(boot.frameBuffer(), gacha12);
+  CHECK(screen.shows("Alto Executive/12"));
+  CHECK(screen.shows("OS Version 18/16"));
+  CHECK(screen.shows("#42#"));
 }
 
 static const int            KBLK         = 0521;
@@ -207,18 +192,6 @@ TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command bloc
   CHECK((wordAt(mainMemory, dp0KCB + KCB_STATUS) & COMPLETION) == GOOD);
   checkData(mainMemory, dp1Header, pack1, dp1Cylinder, dp1Head, dp1Sector);
   checkData(mainMemory, dp0Header, pack0, dp0Cylinder, dp0Head, dp0Sector);
-}
-
-TEST_CASE("Alto II disk boot from diag.dsk in drive 0, the display running: by microcycle 75000000 the Operating System has written to the pack and its Executive shows, in Gacha12, the banner \"Alto Executive/12\" and \"OS Version 20/16\" and the warning of diag.dsk's USER.CM, \"This USER.CM has NON-STANDARD parameters!\"" * doctest::skip(WITHOUT_DIAG || WITHOUT_FONTS)) {
-  const int    cycles  = 75000000;
-  const ALFont gacha12 = ALFontFile::read(AltoFonts::gacha12VeryThin());
-  PackBoot     boot("diag.dsk");
-  boot.run(cycles);
-  const ScreenText screen(boot.frameBuffer(), gacha12);
-  CHECK(screen.shows("Alto Executive/12"));
-  CHECK(screen.shows("OS Version 20/16"));
-  CHECK(screen.shows("This USER.CM has NON-STANDARD parameters!"));
-  CHECK(boot.activity().wordsWritten() > 0);
 }
 
 TEST_CASE("Alto II with no pack in its drives, the display running: by microcycle 300000 the disk sector task has taken the boot microcode's disk command block at 1 from KBLK and posted its status there with S 4-7 set, NOTRDY and a hardware error completion code, and the emulator loops on location 1, still holding the JMP 1 that the boot sector's data, read to 1, would replace (AltoIICode3.mu NOVEM, KSEC)" * doctest::skip(WITHOUT_PROMS)) {

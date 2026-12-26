@@ -7,15 +7,18 @@
 #include "audio/AudioSink.hpp"
 #include "audio/LockedAudioSink.hpp"
 #include "audio/ResamplingAudioSink.hpp"
+#include "cpu/MicroInstructionBank.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "input/AltoKey.hpp"
+#include "microcode/Task.hpp"
 #include "session/InterimSession.hpp"
 #include "session/InterimSessionHost.hpp"
 #include "system/AltoBoards.hpp"
+#include "system/AltoHardware.hpp"
 #include "system/AltoISystem.hpp"
 
 #include <algorithm>
@@ -87,7 +90,7 @@ struct TypedText {
   std::string text;
 };
 
-TEST_CASE("Alto I session plays the Smalltalk-72 Music System from music.dsk alike through the audio sinks of both hosts, the web's ResamplingAudioSink and iOS's LockedAudioSink, from when LF goes down until the end" * doctest::skip(WITHOUT_MUSIC) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+TEST_CASE("Alto I session plays the Smalltalk-72 Music System from music.dsk alike through the audio sinks of both hosts, the web's ResamplingAudioSink and iOS's LockedAudioSink, with samples on both sides of the DAC's midscale over a quarter of its range, from when LF goes down until the end, the emulator task running from RAM0, where \"@hh\" RAMLOADs Saunders' FM microcode" * doctest::skip(WITHOUT_MUSIC) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const int                    deviceRate      = 48000;
   const double                 stepMillis      = 20;
   const int                    stepFrames      = 960;
@@ -96,6 +99,8 @@ TEST_CASE("Alto I session plays the Smalltalk-72 Music System from music.dsk ali
   const long long              lfDown          = 424000000;
   const long long              lfUp            = 425000000;
   const long long              lastMillion     = 1000000;
+  const unsigned short         midscale        = 0100000;
+  const unsigned short         quarterRange    = 040000;
   const std::vector<TypedText> typed         = {{30000000, "12/18 1200\n"}, {60000000, "@hh\n"}, {200000000, "resume hh.sv2\n"}, {420000000, "hh p"}};
   const AltoISystem            altoI;
   const ROMFolderPROMs         proms         = AltoPROMs::of(altoI);
@@ -110,6 +115,7 @@ TEST_CASE("Alto I session plays the Smalltalk-72 Music System from music.dsk ali
   AudioSinkFanOut              hosts({&web, &locked, &spy});
   std::vector<float>           iOSLevels((size_t) stepFrames);
   bool                         same          = true;
+  bool                         ranFromRAM0   = false;
   int                          levelChanges  = 0;
   float                        previousLevel = 0;
   size_t                       nextTyped     = 0;
@@ -129,6 +135,7 @@ TEST_CASE("Alto I session plays the Smalltalk-72 Music System from music.dsk ali
     }
     host.elapse(stepMillis);
     session.step();
+    ranFromRAM0 = ranFromRAM0 || session.machine()->processor().bank(Task::EMULATOR) == MicroInstructionBank::RAM0;
     for (int first = 0; first < stepFrames; first += blockFrames) {
       locked.render(iOSLevels.data() + first, std::min(blockFrames, stepFrames - first));
     }
@@ -146,6 +153,12 @@ TEST_CASE("Alto I session plays the Smalltalk-72 Music System from music.dsk ali
   CHECK(spy.cycles().front() > lfDown);
   CHECK(std::adjacent_find(spy.cycles().begin(), spy.cycles().end(), std::greater_equal<long long>()) == spy.cycles().end());
   CHECK(spy.cycles().back() > cycles - lastMillion);
+  CHECK(ranFromRAM0);
+  const unsigned short lowest  = *std::min_element(spy.samples().begin(), spy.samples().end());
+  const unsigned short highest = *std::max_element(spy.samples().begin(), spy.samples().end());
+  CHECK(lowest < midscale);
+  CHECK(highest > midscale);
+  CHECK(highest - lowest >= quarterRange);
 }
 
 TEST_SUITE_END();

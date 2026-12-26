@@ -24,17 +24,17 @@ static const bool WITHOUT_DIAG    = !AltoIIPROMs::present() || !AltoIIDisks::pre
 static const bool LONG_SKIPPED    = WITHOUT_DIAG || !LongAcceptanceTests::requested();
 static const int  EXECUTIVE_CYCLE = 75000000;
 
-TEST_CASE("Xerox diagnostics on diag.dsk: the runs of about a billion microcycles or more, MADTEST and BFSTest, run only when INTERIM_LONG_TESTS is set") {
-  if (!LongAcceptanceTests::requested()) {
-    MESSAGE("MADTEST and BFSTest are skipped: set " << std::string(LongAcceptanceTests::VARIABLE) << " to run them");
-  }
-}
-
-TEST_CASE("DMT, the Xerox main memory and control RAM diagnostic, booted from diag.dsk, shows its own verdict: \"0 Bad main memory chips\" and \"0 Bad control memory chips\", the control RAM written with WRTRAM and read back with RDRAM (dmt.tty 3.1; Alto User's Primer; manual 8.8 caveat 1)" * doctest::skip(WITHOUT_DIAG)) {
+TEST_CASE("DMT, the Xerox main memory and control RAM diagnostic, booted from diag.dsk once its Executive shows, in Gacha12, the banner \"Alto Executive/12\", \"OS Version 20/16\" and the warning of diag.dsk's USER.CM, shows its own verdict: \"0 Bad main memory chips\" and \"0 Bad control memory chips\", the control RAM written with WRTRAM and read back with RDRAM (dmt.tty 3.1; Alto User's Primer; manual 8.8 caveat 1)" * doctest::skip(WITHOUT_DIAG)) {
   const int           holdSCycle      = 208000000;
   const int           statisticsCycle = 218000000;
   const ALFont        gacha10         = ALFontFile::read(AltoFonts::gacha10());
+  const ALFont        gacha12         = ALFontFile::read(AltoFonts::gacha12VeryThin());
   AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), statisticsCycle, AltoBoards::none());
+  run.runUntil(EXECUTIVE_CYCLE);
+  const ScreenText executive(run.frameBuffer(), gacha12);
+  CHECK(executive.shows("Alto Executive/12"));
+  CHECK(executive.shows("OS Version 20/16"));
+  CHECK(executive.shows("This USER.CM has NON-STANDARD parameters!"));
   run.typeAt(EXECUTIVE_CYCLE, "bootfrom dmt.boot\n");
   run.runUntil(holdSCycle);
   run.devices().keyDown(AltoKey::S);
