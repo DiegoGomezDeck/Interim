@@ -27,6 +27,7 @@ private:
 
 public:
   static const std::string BLACK;
+  static const std::string GRAY;
 
   static bool isBackgroundColor(const std::string& text);
 

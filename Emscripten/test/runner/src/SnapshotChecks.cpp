@@ -43,6 +43,7 @@ const std::string SnapshotChecks::SHOWN_SCRATCH          = R"js(() => {
     icon:   icon !== null && icon.checkVisibility() && box(icon).right <= box(scratch.querySelector('.startLabel')).left,
     accent: getComputedStyle(scratch.querySelector('.startLabel')).color !== getComputedStyle(first.querySelector('.startLabel')).color,
     title:  title === null ? '' : title.textContent,
+    backed: title !== null && !/^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(title).backgroundColor),
     apart:  title !== null && box(title).top >= box(scratch).bottom && box(title).bottom <= box(first.querySelector('button')).top,
     once:   second.querySelector('.startOr') === null
   };
@@ -193,7 +194,7 @@ void SnapshotChecks::testRoomPageOffersToStartFromScratchOrFromASnapshotOnTheSer
   const JSON scratch = room.page().evaluate(SHOWN_SCRATCH);
   room.saveThePage(_tests.build().output("room-start-choice.png"));
   report.check("room: Start from scratch stands apart above the snapshots, with an icon and a color of its own, and they are under a title of theirs (screenshot room-start-choice.png)",
-               scratch == JSON::object({ { "icon", true }, { "accent", true }, { "title", "Or start from a snapshot" }, { "apart", true }, { "once", true } }), scratch.stringify());
+               scratch == JSON::object({ { "icon", true }, { "accent", true }, { "title", "Or start from a snapshot" }, { "backed", true }, { "apart", true }, { "once", true } }), scratch.stringify());
   report.check("room: the status says what is expected of the user, with the room's name and help already shown",
                shown["status"] == JSON("Choose where to start.") && shown["name"] == JSON("Prepared") && shown["help"] == JSON("Type Ftp here."), shown.stringify());
   const JSON fetched = fetchedOf(room);

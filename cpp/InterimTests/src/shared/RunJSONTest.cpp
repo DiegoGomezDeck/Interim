@@ -175,8 +175,14 @@ TEST_CASE("RunJSON reads the color of the page around a run's Alto") {
   CHECK(RunJSON::read("st76.json", "{\"backgroundColor\": \"#24483e\", \"drive0\": null}").background().color() == "#24483e");
 }
 
-TEST_CASE("RunJSON gives a run that does not say backgroundColor black") {
-  CHECK(RunJSON::read("bare.json", BARE_RUN).background().color() == "#000000");
+TEST_CASE("RunJSON gives a run that says no background gray, which the Alto does not have, so its screen stands out") {
+  CHECK(RunJSON::read("bare.json", BARE_RUN).background().color() == "#808080");
+}
+
+TEST_CASE("RunJSON puts no gray around the backgroundImage of a run that says no backgroundColor, but black") {
+  const Run balloons = RunJSON::read("balloons.json", "{\"backgroundImage\": \"backgrounds/balloons.png\", \"drive0\": null}");
+  CHECK(balloons.background().color() == "#000000");
+  CHECK_FALSE(balloons.background().hasColor());
 }
 
 TEST_CASE("RunJSON refuses a backgroundColor that is not a color written #rrggbb") {

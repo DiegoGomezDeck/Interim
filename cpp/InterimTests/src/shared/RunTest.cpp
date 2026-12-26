@@ -140,9 +140,10 @@ TEST_CASE("Run tells whether the Alto it runs on is plugged into the UDP cable, 
   CHECK_FALSE(noPacks().isOnUDPCable());
 }
 
-TEST_CASE("Run has a background color when it is not on the plain black of a run that does not say one") {
+TEST_CASE("Run has a background color when it is not on the plain gray of a run that does not say one") {
   const Run green("green.json", "Green", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, "", false, {}, {}, {}, Background("#24483e"), Run::AUTO_AND_BUTTON);
   CHECK(green.background().hasColor());
+  CHECK(Background("#000000").hasColor());
   CHECK_FALSE(noPacks().background().hasColor());
 }
 

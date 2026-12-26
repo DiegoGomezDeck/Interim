@@ -165,7 +165,7 @@ private:
 
   static bool titlesAboveOrTurnedBesideTheirScreens(const JSON& shown, const JSON& labels);
 
-  static bool hasThinBorder(const JSON& screen);
+  static bool hasBlackBorder(const JSON& screen);
 
   static JSON withHelpOnMachine(const JSON& room, size_t helped, const std::string& help);
 

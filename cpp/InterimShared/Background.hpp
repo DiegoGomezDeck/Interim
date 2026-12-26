@@ -11,10 +11,13 @@ private:
   const std::string _fit;
   const std::string _credit;
 
+  const std::string& colorWhenNoneIsSaid() const;
+
 public:
   static const std::string FILL;
   static const std::string FIT;
   static const std::string TILE;
+  static const std::string NO_COLOR;
 
   static Background none();
 

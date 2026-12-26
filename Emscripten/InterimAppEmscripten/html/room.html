@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-ground="room" data-border="none">
+<html lang="en" data-ground="room" data-border="black">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="room-look.css">
     <style>
       html, body { height: 100%; }
-      html { background: #000; --thumbnail-border: #808080; }
+      html { --room-color: #808080; background: var(--room-color); --thumbnail-border: #808080; }
       body { display: flex; flex-direction: column; }
       #roomName { min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
       #roomOverview[hidden] { display: none; }
@@ -33,7 +33,7 @@
       #roomScreens > canvas.focused { box-shadow: none; }
       #roomScreens.overview > canvas, #roomScreens > canvas.thumbnail { cursor: pointer; }
       #roomScreens .away { visibility: hidden; }
-      #roomBackdrop { position: fixed; inset: 0; background: var(--ground, #000); image-rendering: pixelated; opacity: 0; pointer-events: none; }
+      #roomBackdrop { position: fixed; inset: 0; background: var(--ground, var(--room-color)); image-rendering: pixelated; opacity: 0; pointer-events: none; }
       #roomScreens.alone { z-index: 5; }
       #roomScreens.alone #roomBackdrop { z-index: 1; opacity: 1; pointer-events: auto; }
       #roomScreens > canvas.focused, .altoOff.focused { z-index: 2; }
@@ -137,7 +137,7 @@
       #roomChoice .scratch svg { grid-row: span 2; width: 34px; height: 34px; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; }
       #roomChoice .scratch button:enabled .startLabel { color: var(--accent); }
       #roomChoice .scratch button:disabled svg { stroke: currentColor; }
-      #roomChoice .startOr { margin: 20px 0 8px; font-size: 14px; font-weight: 600; color: var(--text); }
+      #roomChoice .startOr { width: fit-content; margin: 20px 0 8px; padding: 4px 16px; border-radius: 7px; background: var(--surface); font-size: 14px; font-weight: 600; color: var(--text); }
       #roomChoice .startLabel { display: block; font-size: 16px; font-weight: 600; }
       #roomChoice .startHelp { display: block; margin-top: 4px; color: var(--muted); }
       #roomChoice .startHelp:empty { display: none; }
@@ -224,8 +224,8 @@
             </fieldset>
             <fieldset id="roomBorders" class="look">
               <legend>Border</legend>
-              <label><input type="radio" name="roomBorder" value="none" autocomplete="off" checked><span class="swatch"></span>None</label>
-              <label><input type="radio" name="roomBorder" value="black" autocomplete="off"><span class="swatch"></span>Black</label>
+              <label><input type="radio" name="roomBorder" value="none" autocomplete="off"><span class="swatch"></span>None</label>
+              <label><input type="radio" name="roomBorder" value="black" autocomplete="off" checked><span class="swatch"></span>Black</label>
               <label><input type="radio" name="roomBorder" value="white" autocomplete="off"><span class="swatch"></span>White</label>
             </fieldset>
             <button type="button" id="roomSave" disabled>Save a snapshot…</button>

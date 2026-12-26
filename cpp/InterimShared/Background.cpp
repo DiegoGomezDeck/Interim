@@ -3,12 +3,13 @@
 #include "BackgroundColor.hpp"
 
 
-const std::string Background::FILL = "fill";
-const std::string Background::FIT  = "fit";
-const std::string Background::TILE = "tile";
+const std::string Background::FILL     = "fill";
+const std::string Background::FIT      = "fit";
+const std::string Background::TILE     = "tile";
+const std::string Background::NO_COLOR = "";
 
 Background Background::none() {
-  return Background(BackgroundColor::BLACK);
+  return Background(NO_COLOR);
 }
 
 Background::Background(const std::string& color) :
@@ -36,11 +37,11 @@ Background::Background(const Background& other) :
 }
 
 const std::string& Background::color() const {
-  return _color;
+  return hasColor() ? _color : colorWhenNoneIsSaid();
 }
 
 bool Background::hasColor() const {
-  return _color != BackgroundColor::BLACK;
+  return !_color.empty();
 }
 
 const std::string& Background::image() const {
@@ -57,4 +58,8 @@ const std::string& Background::fit() const {
 
 const std::string& Background::credit() const {
   return _credit;
+}
+
+const std::string& Background::colorWhenNoneIsSaid() const {
+  return hasImage() ? BackgroundColor::BLACK : BackgroundColor::GRAY;
 }

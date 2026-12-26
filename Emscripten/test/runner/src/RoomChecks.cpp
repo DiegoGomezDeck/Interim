@@ -409,9 +409,8 @@ bool RoomChecks::titlesAboveOrTurnedBesideTheirScreens(const JSON& shown, const 
   return true;
 }
 
-bool RoomChecks::hasThinBorder(const JSON& screen) {
-  const std::string& border = screen["border"].asString();
-  return App::endsWith(border, "1px") || border.find("0px 0px 0px 1px") != std::string::npos;
+bool RoomChecks::hasBlackBorder(const JSON& screen) {
+  return screen["border"] == JSON("rgb(0, 0, 0) 0px 0px 0px 2px");
 }
 
 JSON RoomChecks::withHelpOnMachine(const JSON& room, size_t helped, const std::string& help) {
@@ -713,8 +712,8 @@ void RoomChecks::testRoomPageShowsTheBackgroundOfTheRoom(Report& report) const {
 
 void RoomChecks::testRoomPageShowsNoBackgroundOfTheRunsOfARoomThatSaysNone(Report& report) const {
   const JSON shown = shownBackgroundOf(JSON::parse(R"json({"name":"Plain","machines":[{"label":"One","backgroundColor":"#24483e","backgroundImage":"backgrounds/green.png","backgroundCredit":"Green","drive0":null},{"label":"Two","backgroundColor":"#24483e","backgroundImage":"backgrounds/green.png","backgroundCredit":"Green","drive0":null}]})json"), report);
-  report.check("room: the page of a room with no background is black, with no image nor credit, whatever its Altos say",
-               shown["color"] == JSON("rgb(0, 0, 0)") && shown["image"] == JSON("none") && shown["credit"].isNull(), shown.stringify());
+  report.check("room: the page of a room with no background is gray, with no image nor credit, whatever its Altos say",
+               shown["color"] == JSON("rgb(128, 128, 128)") && shown["image"] == JSON("none") && shown["credit"].isNull(), shown.stringify());
 }
 
 void RoomChecks::testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(Report& report) const {
@@ -983,14 +982,14 @@ void RoomChecks::testRoomPageTitlesEachAltoWithTheLabelOfTheRoom(Report& report)
   room.statusOnceSettled();
   const JSON  overview    = room.page().evaluate(TITLES_AND_SCREENS);
   const auto& screens     = overview["screens"].items();
-  const bool  allBordered = std::all_of(screens.begin(), screens.end(), [](const JSON& screen) { return hasThinBorder(screen); });
-  report.check("room: in the overview each Alto of the two-stations room shows the label rooms/two-stations.json gives it in a title as short as it can, above its screen or turned on its left, each screen with a thin border",
+  const bool  allBordered = std::all_of(screens.begin(), screens.end(), [](const JSON& screen) { return hasBlackBorder(screen); });
+  report.check("room: in the overview each Alto of the two-stations room shows the label rooms/two-stations.json gives it in a title as short as it can, above its screen or turned on its left, each screen with a black border",
                titlesAboveOrTurnedBesideTheirScreens(overview, labels) && allBordered && overview["titles"][0]["colour"] == overview["titles"][1]["colour"], JSON::object({ { "labels", labels }, { "overview", overview } }).stringify());
   room.clickTheMiddleOf(room.screenBoxes()[1]);
   const JSON focused = room.page().evaluate(TITLES_AND_SCREENS);
-  report.check("room: with station 102 focused, its title is blue and its big screen has no border; 101's title is gray and its thumbnail has a thin border",
-               titlesAboveOrTurnedBesideTheirScreens(focused, labels) && focused["titles"][1]["colour"] == JSON("rgb(36, 82, 168)") && focused["titles"][0]["colour"] == overview["titles"][0]["colour"] && focused["screens"][1]["border"] == JSON("none") &&
-                 hasThinBorder(focused["screens"][0]) && focused["screens"][1]["height"].asNumber() > focused["screens"][0]["height"].asNumber(),
+  report.check("room: with station 102 focused, its title is blue and 101's is gray, and its big screen and 101's thumbnail keep the black border",
+               titlesAboveOrTurnedBesideTheirScreens(focused, labels) && focused["titles"][1]["colour"] == JSON("rgb(36, 82, 168)") && focused["titles"][0]["colour"] == overview["titles"][0]["colour"] && hasBlackBorder(focused["screens"][1]) &&
+                 hasBlackBorder(focused["screens"][0]) && focused["screens"][1]["height"].asNumber() > focused["screens"][0]["height"].asNumber(),
                JSON::object({ { "labels", labels }, { "focused", focused } }).stringify());
   room.checkNoPageErrors(report);
 }

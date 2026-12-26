@@ -19,7 +19,7 @@ Background BackgroundJSON::read(const std::string& owner, const FlatJSONObject& 
 
 std::string BackgroundJSON::color(const std::string& owner, const FlatJSONObject& object) {
   if (!object.has(COLOR)) {
-    return BackgroundColor::BLACK;
+    return Background::NO_COLOR;
   }
   if (!object.hasText(COLOR) || !BackgroundColor::isBackgroundColor(object.text(COLOR))) {
     throw std::invalid_argument(owner + " says " + COLOR + " " + BackgroundColor::complaintAbout(object.said(COLOR)));

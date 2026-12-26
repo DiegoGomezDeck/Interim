@@ -78,7 +78,7 @@ private:
   static const std::string              CARD_BACKPORT_LABELS;
   static const JSON                     DESKTOP_CORNER;
   static const int                      SMALL_THUMBNAIL_PIXELS = 96;
-  static const int                      BLACK                  = 0;
+  static const int                      PLAIN_GRAY             = 0x80;
   static const int                      DESKTOP_GRAY           = 0xbc;
 
   const BrowserTests&  _tests;
@@ -161,7 +161,7 @@ private:
 
   void testLauncherShowsTheFlatGrayOfTheDesktop(Report& report) const;
 
-  void testAppShowsPlainBlackAroundTheAltoScreen(Report& report) const;
+  void testAppShowsPlainGrayAroundTheAltoScreen(Report& report) const;
 
   void testEveryPageKeepsItsTextsOffTheDesktop(Report& report) const;
 

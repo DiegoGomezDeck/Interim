@@ -283,7 +283,7 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testAppLinksToTheLauncher(report); });
   checks.add([this](Report& report) { testEveryPageLinksTheInterimIcons(report); });
   checks.add([this](Report& report) { testLauncherShowsTheFlatGrayOfTheDesktop(report); });
-  checks.add([this](Report& report) { testAppShowsPlainBlackAroundTheAltoScreen(report); });
+  checks.add([this](Report& report) { testAppShowsPlainGrayAroundTheAltoScreen(report); });
   checks.add([this](Report& report) { testEveryPageKeepsItsTextsOffTheDesktop(report); });
 }
 
@@ -1111,21 +1111,21 @@ void LauncherChecks::testLauncherShowsTheFlatGrayOfTheDesktop(Report& report) co
   }
 }
 
-void LauncherChecks::testAppShowsPlainBlackAroundTheAltoScreen(Report& report) const {
+void LauncherChecks::testAppShowsPlainGrayAroundTheAltoScreen(Report& report) const {
   for (const double deviceScaleFactor : DEVICE_PIXEL_RATIOS) {
     auto page = _tests.newPage(Device::window(1280, 800, deviceScaleFactor));
     page->route("**/ROM/AltoII/*", Route::notFound());
-    page->route("**/backgrounds/*", Route::notFound());
-    page->goTo("/app/room.html" + App::XMSMALL_RUN);
+    page->route("**/runs/plain.json", App::servedRun(JSON::parse(R"json({"name":"Plain","drive0":null})json")));
+    page->goTo("/app/room.html?room=runs/plain.json");
     page->waitedForFunction("() => document.getElementById('altoScreen0') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
     const JSON screen  = page->boundingBox("#altoScreen0");
-    const JSON rightOf = page->evaluate(PIXELS_OF_ANOTHER_GRAY, JSON::array({ Base64::encoded(page->screenshot(JSON::object({ { "x", screen["x"].asNumber() + screen["width"].asNumber() + 8 }, { "y", screen["y"].asNumber() + 16 }, { "width", 8 }, { "height", 8 } }))), BLACK }));
-    const JSON corner  = page->evaluate(PIXELS_OF_ANOTHER_GRAY, JSON::array({ Base64::encoded(page->screenshot(DESKTOP_CORNER)), BLACK }));
+    const JSON rightOf = page->evaluate(PIXELS_OF_ANOTHER_GRAY, JSON::array({ Base64::encoded(page->screenshot(JSON::object({ { "x", screen["x"].asNumber() + screen["width"].asNumber() + 8 }, { "y", screen["y"].asNumber() + 16 }, { "width", 8 }, { "height", 8 } }))), PLAIN_GRAY }));
+    const JSON corner  = page->evaluate(PIXELS_OF_ANOTHER_GRAY, JSON::array({ Base64::encoded(page->screenshot(DESKTOP_CORNER)), PLAIN_GRAY }));
     JSON       got     = JSON::object({ { "rightOf", rightOf } });
     got.set("corner", corner);
     std::ostringstream ratio;
     ratio << deviceScaleFactor;
-    report.check("app: a run in room.html at " + ratio.str() + "x shows plain black around the Alto screen, not the Smalltalk desktop",
+    report.check("app: a run in room.html at " + ratio.str() + "x shows plain gray around the Alto screen, not the Smalltalk desktop",
                  rightOf["wrong"].items().empty() && corner["wrong"].items().empty(), got.stringify());
   }
 }

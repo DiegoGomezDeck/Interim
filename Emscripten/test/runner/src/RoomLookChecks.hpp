@@ -14,6 +14,7 @@
 class RoomLookChecks {
 private:
   static const std::string TWO_ALTOS_ON_A_PICTURE;
+  static const std::string TWO_ALTOS;
   static const std::string PICTURE_PATH;
   static const std::string GROUND;
   static const std::string BORDERS;
@@ -23,11 +24,15 @@ private:
 
   std::unique_ptr<Room> room() const;
 
+  std::unique_ptr<Room> roomOf(const std::string& json) const;
+
   static JSON groundAfter(const Room& room, const std::string& choice);
 
   static JSON bordersAfter(const Room& room, const std::string& choice);
 
-  void testRoomOpensOnItsOwnBackgroundWithNoBorderChosen(Report& report) const;
+  void testRoomOpensOnItsOwnBackgroundWithABlackBorder(Report& report) const;
+
+  void testRoomThatSaysNoBackgroundOpensOnGray(Report& report) const;
 
   void testPanelPaintsTheBackgroundAndGivesBackTheOneOfTheRoom(Report& report) const;
 

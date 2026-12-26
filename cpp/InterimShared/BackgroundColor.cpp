@@ -15,6 +15,7 @@ const int         BackgroundColor::GREEN_WEIGHT       = 587;
 const int         BackgroundColor::BLUE_WEIGHT        = 114;
 const int         BackgroundColor::LIGHTEST           = 255000;
 const std::string BackgroundColor::BLACK              = "#000000";
+const std::string BackgroundColor::GRAY               = "#808080";
 
 bool BackgroundColor::isBackgroundColor(const std::string& text) {
   return SharedConversions::toInt(text.size()) == LENGTH && text[0] == MARK && isHexadecimal(text.substr(1));

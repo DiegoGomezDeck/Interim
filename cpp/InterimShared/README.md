@@ -29,7 +29,8 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   `RoomMachine`: the `label` it shows and its run, said there with the keys of a run file and read as one is
   (`RunJSON::runOf`), so a room needs no other file. A machine is known by its place in the list; its run's file is the
   room's with that place, `two-stations-1.json`. The `Background` of the room, read by `BackgroundJSON` as a run's is,
-  takes the place of its machines'. It refuses, in the words of `RunJSON`, a room that is not JSON, has no machine, a
+  takes the place of its machines'. Its `color()` is the `backgroundColor` said, or, when there is none, gray, which the Alto does not have, or black around a
+  `backgroundImage`. It refuses, in the words of `RunJSON`, a room that is not JSON, has no machine, a
   machine without a label, a string and not empty, or whose run `RunJSON` refuses (`machine 2 of the room x.json has no
   drive0: ...`), and two machines that say one `hostAddress`, as each Alto on the room's cable has its own.
   A run file, which says a `drive0` and no `machines`, is read as `Room(run)` with the snapshots the file names

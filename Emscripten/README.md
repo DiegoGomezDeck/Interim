@@ -94,7 +94,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   to the console, on a page, not in a Worker), `html/index.html` (the lobby, the root of the site, which loads the same wasm to read the runs),
   `html/room.html` (the page that runs the Altos of a room or a run; each canvas shows `html/splash.png`, the iOS launch splash, pixelated,
   while the page fetches and until its first `Module.onAltoActivity`, the first frame, and keeps it when the Alto cannot start; the page around them is
-  plain black, or the `backgroundColor` of the room or run, so no dither blurs the edges of the Alto screen), `html/alto.html` (the address of a run before it opened in `room.html`: it goes there, so a saved link works), `html/interim.css` (the dark look both pages share, the lobby on
+  plain gray, or the background of the room or run, so no dither blurs the edges of the Alto screen), `html/alto.html` (the address of a run before it opened in `room.html`: it goes there, so a saved link works), `html/interim.css` (the dark look both pages share, the lobby on
   `--desktop-gray`, the flat gray with half the light of white that the 50% black and white dither of the Smalltalk desktop looks like from afar,
   because the dither itself flickers while the page scrolls; `--desktop` is that dither, which a room offers as its background: a 2 by 2 PNG drawn pixelated
   with one CSS pixel per check, the size of an Alto pixel on the canvas: one device pixel at 1x, 2 by 2 at 2x, and still black and white at 1.25x, where
@@ -600,9 +600,9 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
 - Show the title bars, in Info, checked at first, hides or shows the titles of all the Altos, for a picture of the room without them. The screens stay where they
   are. A hidden title shows while the pointer is over its place, so its icon still brings the room back from an Alto alone.
 - Background and Border, under it (`html/room-look.css`), are for pictures too: they show where the display of each Alto ends. Background paints the page behind the Altos
-  black, gray, white or with the dither of the Smalltalk desktop, also behind an Alto alone; Room's, the choice at first, is the background the room says. The Alto has no gray, so its screen always stands out on it.
-  Border draws a line of 2 px, black or white, outside the screen of every Alto; None, the choice at first, leaves the thin gray one of the screens without the focus. The screens do not move, so a screen that takes the whole
-  width shows no border at its sides. Neither choice is kept: a room opens as its file says.
+  black, gray, white or with the dither of the Smalltalk desktop, also behind an Alto alone; Room's, the choice at first, is the background the room says, or gray when it says none. The Alto has no gray, so its screen always stands out on it.
+  Border draws a line of 2 px, black, the choice at first, or white, outside the screen of every Alto; None leaves the thin gray one of the screens without the focus. The screens do not move, so a screen that takes the whole
+  width shows no border at its sides. Neither choice is kept: a room opens on its background, with the black border and the titles, so without the titles it is ready for a picture.
 - The card of an Alto (`html/alto-card.js`), translucent, over its screen's corner, one open at a time, shows its machine, speed, red below real time, description,
   the activity of its hardware (`html/alto-activity.js`, see "Hardware activity"), its commands (`html/alto-commands.js`: a list that shows the chosen one, its label over its text in monospace, and a ▶ button as high as both that types it; the chosen one stays chosen), the sheets of its Dover (`html/alto-printer.js`), its drives (`html/alto-drives.js`) and its help, the last two folded. It opens for any Alto without moving the focus. A command, enabled once every Worker has
   started, closes the card, focuses its Alto, types the command on it only, through its Worker, as a paste, and gives
@@ -633,7 +633,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   smaller one it is closed, but with no room to start, and the button Help opens it over the room, translucent.
 - The focused screen has no border; every other screen has a thin gray one.
 - The page shows behind the Altos the room's `backgroundColor`, `backgroundImage` and `backgroundFit`, keys a room file
-  says as a run file does (`html/background.js`), and its `backgroundCredit` in the bar under
+  says as a run file does (`html/background.js`), gray (`#808080`) when it says none of the first two, black around an image with no color, and its `backgroundCredit` in the bar under
   the masthead. The lobby paints the room's card with its `backgroundColor`. What the runs say of a background does
   not show in a room.
 - A screen with room for less than a tenth above whole device pixels for each Alto point shows them pixel for pixel; any other fills its room.
