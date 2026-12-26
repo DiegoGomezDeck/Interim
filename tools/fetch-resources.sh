@@ -25,7 +25,7 @@ readonly CONTRALTO2_COMMIT="e3681fbc30d129172b4c306aaee8c4e71ae1a458"
 readonly PALO_URL="https://github.com/hsnaves/palo.git"
 readonly PALO_COMMIT="5998a08186660786566d16b57f386d90083012d9"
 readonly PARC_RECOVERIES_URL="https://github.com/DiegoGomezDeck/parc-recoveries.git"
-readonly PARC_RECOVERIES_COMMIT="aa6ec74c089a2bef4d45dcd61a3116e314a1cd31"
+readonly PARC_RECOVERIES_COMMIT="09ad18f40a4d87283d229a37f4f3472beecc6851"
 
 readonly ALTO_FILES="$CACHE/alto_files"
 readonly CONTRALTO2="$CACHE/Contralto2"

@@ -26,7 +26,7 @@ static const std::string ALTO_FILES_SITE   = "https://github.com/hsnaves/alto_fi
 static const std::string CONTRALTO_SITE    = "https://github.com/livingcomputermuseum/ContrAlto/blob/9d1cd933382458c38ab19830fcf66efb6d4fc5bf/Contralto/Disk/";
 static const std::string CONTRALTO_2_DISKS = "https://github.com/jdersch/Contralto2/blob/e3681fbc30d129172b4c306aaee8c4e71ae1a458/Contralto/Disks/";
 static const std::string CONTRALTO_2_ROMS  = "https://github.com/jdersch/Contralto2/tree/e3681fbc30d129172b4c306aaee8c4e71ae1a458/ContraltoLib/ROM/";
-static const std::string PYGMALION         = "https://github.com/DiegoGomezDeck/parc-recoveries/tree/aa6ec74c089a2bef4d45dcd61a3116e314a1cd31/alto/pygmalion";
+static const std::string PYGMALION         = "https://github.com/DiegoGomezDeck/parc-recoveries/tree/09ad18f40a4d87283d229a37f4f3472beecc6851/alto/pygmalion";
 static const std::string SPRUCE_SERVER     = "https://github.com/jdersch/Contralto2/blob/158729572672b2c39f45021a352ae6a5a37c71a2/Contralto/Disks/spruce-server.dsk";
 
 std::string Origins::introduction() {
