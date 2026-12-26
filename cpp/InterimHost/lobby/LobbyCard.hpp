@@ -41,6 +41,8 @@ public:
 
   const std::string& backportLabel() const;
 
+  const std::string& entry() const;
+
   const Background& background() const;
 
   bool isAvailable() const;

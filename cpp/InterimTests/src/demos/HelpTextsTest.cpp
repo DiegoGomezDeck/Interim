@@ -38,8 +38,8 @@ static std::set<std::string> stemsIn(const std::filesystem::path& path) {
 }
 
 static std::vector<std::string> allHelpTexts() {
-  std::vector<std::string> texts = { folder(HELP).text("using-interim.html"), folder(HELP).text("about.html"), folder(HELP).text("about-interim.html") };
-  for (const char* kind : { "rooms", "runs", "shared" }) {
+  std::vector<std::string> texts = { folder(HELP).text("using-interim.html"), folder(HELP).text("about.html"), folder(HELP).text("about-interim.html"), folder(HELP).text("encyclopedia.html") };
+  for (const char* kind : { "rooms", "runs", "shared", "encyclopedia" }) {
     for (const std::string& file : folder(HELP / kind).fileNames()) {
       texts.push_back(folder(HELP / kind).text(file));
     }
@@ -285,6 +285,97 @@ TEST_CASE("Every demo a help text opens is a run that is there, which the web an
   }
 }
 
+static const std::string ENCYCLOPEDIA = "a class=\"entry\" href=\"encyclopedia.html\"";
+static const std::string ENTRY        = "a class=\"entry\" href=\"encyclopedia.html?entry=";
+static const std::string PICTURE      = "img src=\"encyclopedia/pictures/";
+
+static std::string attributeOf(const std::string& tag, const std::string& start) {
+  return tag.substr(start.size(), tag.find('"', start.size()) - start.size());
+}
+
+static std::vector<std::string> startedBy(const std::string& start, const std::string& text) {
+  std::vector<std::string> attributes;
+  for (const std::string& tag : tagsOf(text)) {
+    if (tag.rfind(start, 0) == 0) {
+      addOnce(&attributes, attributeOf(tag, start));
+    }
+  }
+  return attributes;
+}
+
+static std::set<std::string> asSet(const std::vector<std::string>& texts) {
+  return std::set<std::string>(texts.begin(), texts.end());
+}
+
+TEST_CASE("The Encyclopedia leads to every entry that is written, and to no other") {
+  CHECK_FALSE(stemsIn(HELP / "encyclopedia").empty());
+  CHECK(asSet(startedBy(ENTRY, folder(HELP).text("encyclopedia.html"))) == stemsIn(HELP / "encyclopedia"));
+}
+
+TEST_CASE("Every entry has the demo of what it tells") {
+  for (const std::string& stem : stemsIn(HELP / "encyclopedia")) {
+    INFO(stem);
+    CHECK_FALSE(startedBy(DEMO, folder(HELP / "encyclopedia").text(stem + ".html")).empty());
+  }
+}
+
+TEST_CASE("Every picture the Encyclopedia shows is there and says what it shows, and every one that is there is shown") {
+  std::set<std::string> shown;
+  for (const std::string& text : allHelpTexts()) {
+    for (const std::string& tag : tagsOf(text)) {
+      if (tag.rfind(PICTURE, 0) == 0) {
+        INFO(tag);
+        shown.insert(attributeOf(tag, PICTURE));
+        CHECK(std::regex_search(tag, std::regex(" width=\"[0-9]+\" height=\"[0-9]+\" alt=\"[^\"]+\"")));
+      }
+    }
+  }
+  const std::vector<std::string> pictures = folder(HELP / "encyclopedia" / "pictures").fileNames();
+  CHECK(shown == asSet(pictures));
+}
+
+TEST_CASE("Every link of a help text to the Encyclopedia leads to it or to an entry that is written, and that of a room or a run in another tab, as the room keeps running") {
+  for (const std::string& text : allHelpTexts()) {
+    for (const std::string& tag : tagsOf(text)) {
+      INFO(tag);
+      CHECK((tag.rfind("a class=\"entry\"", 0) != 0 || tag == ENCYCLOPEDIA || (tag.rfind(ENTRY, 0) == 0 && stemsIn(HELP / "encyclopedia").count(attributeOf(tag, ENTRY)) == 1)));
+    }
+  }
+  for (const char* kind : { "rooms", "runs", "shared" }) {
+    for (const std::string& stem : stemsIn(HELP / kind)) {
+      for (const std::string& tag : tagsOf(folder(HELP / kind).text(stem + ".html"))) {
+        INFO(tag);
+        CHECK((tag.rfind("a class=\"entry\"", 0) != 0 || tag.find("\" target=\"_blank\"") != std::string::npos));
+      }
+    }
+  }
+}
+
+TEST_CASE("The text of the lobby on the Alto leads to the Encyclopedia") {
+  CHECK(folder(HELP).text("about.html").find("<" + ENCYCLOPEDIA + ">") != std::string::npos);
+}
+
+static std::string helpOf(const Run& run) {
+  return folder(HELP / "runs").text(std::filesystem::path(run.file()).stem().string() + ".html");
+}
+
+static void checkThatItsHelpLeadsToItsEntry(const Room& room, const std::string& help) {
+  INFO(room.name());
+  const std::vector<std::string> entries = startedBy(ENTRY, help);
+  CHECK(entries == (room.entry().empty() ? std::vector<std::string>() : std::vector<std::string>{ room.entry() }));
+}
+
+TEST_CASE("The help of a run or of a room leads to the entry of the Encyclopedia that its card leads to, and none when it has none") {
+  const RunFolderFiles runs(CommittedRuns::runFolder());
+  const RunCatalogue   catalogue(&runs);
+  for (int index = 0; index < catalogue.size(); index++) {
+    checkThatItsHelpLeadsToItsEntry(catalogue.room(index), helpOf(catalogue.run(index)));
+  }
+  for (const std::string& stem : stemsIn(HELP / "rooms")) {
+    checkThatItsHelpLeadsToItsEntry(WebRooms::room(stem + ".json"), folder(HELP / "rooms").text(stem + ".html"));
+  }
+}
+
 static bool listsCommandsOutsideTheSteps(const std::string& text) {
   int stepLists  = 0;
   int unnumbered = 0;
@@ -431,10 +522,6 @@ static std::vector<std::string> commandsOf(const RoomMachine& machine) {
 static bool hasCommandLabelled(const Run& run, const std::string& label) {
   const std::vector<RunCommand>& commands = run.commands();
   return std::any_of(commands.begin(), commands.end(), [&label](const RunCommand& command) { return command.label() == label; });
-}
-
-static std::string helpOf(const Run& run) {
-  return folder(HELP / "runs").text(std::filesystem::path(run.file()).stem().string() + ".html");
 }
 
 TEST_CASE("The help of every run with a command that starts Draw or Neptune, or opens Bravo's own manual, says how to use it, and no other run's help does") {

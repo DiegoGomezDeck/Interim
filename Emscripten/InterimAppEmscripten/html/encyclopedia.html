@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Encyclopedia</title>
+    <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="icon" type="image/png" href="icons/favicon-16.png" sizes="16x16">
+    <link rel="icon" type="image/png" href="icons/favicon-32.png" sizes="32x32">
+    <link rel="icon" type="image/png" href="icons/favicon-48.png" sizes="48x48">
+    <link rel="icon" type="image/png" href="icons/icon-192.png" sizes="192x192">
+    <link rel="icon" type="image/png" href="icons/icon-512.png" sizes="512x512">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
+    <link rel="stylesheet" href="interim.css">
+    <link rel="stylesheet" href="encyclopedia.css">
+    <style>
+      .masthead { position: sticky; z-index: 1; top: 0; gap: 8px; padding: 12px; }
+    </style>
+  </head>
+  <body>
+    <header class="masthead">
+      <a id="closeEncyclopedia" class="button close" href="./" aria-label="Close" title="Close">×</a>
+      <h1 class="brand">Encyclopedia</h1>
+      <span class="spacer"></span>
+    </header>
+    <main id="encyclopedia" class="encyclopedia"></main>
+    <script>
+      var LIST       = "encyclopedia";
+      var LIST_PAGE  = "encyclopedia.html";
+      var ENTRY_NAME = /^[a-z0-9-]+$/;
+
+      function fetchHelp(name) {
+        return fetch("help/" + name + ".html").then(function(response) {
+          if (!response.ok) {
+            throw new Error("no help " + name);
+          }
+          return response.text();
+        });
+      }
+
+      function show(story) {
+        document.getElementById("encyclopedia").innerHTML = story;
+      }
+
+      function showList() {
+        return fetchHelp(LIST).then(show);
+      }
+
+      function showEntry(name) {
+        return fetchHelp(LIST + "/" + name).then(function(story) {
+          show(story);
+          document.title                                    = document.querySelector("#encyclopedia h1").textContent + " - Encyclopedia";
+          document.getElementById("closeEncyclopedia").href = LIST_PAGE;
+          offerItsDemo();
+        });
+      }
+
+      function offerItsDemo() {
+        var demo       = document.querySelector("#encyclopedia a.demo").cloneNode(true);
+        demo.className = "button tryIt";
+        document.querySelector(".masthead").append(demo);
+      }
+
+      var entry = new URLSearchParams(location.search).get("entry") || "";
+      if (ENTRY_NAME.test(entry)) {
+        showEntry(entry).catch(showList);
+      }
+      else {
+        showList();
+      }
+    </script>
+  </body>
+</html>

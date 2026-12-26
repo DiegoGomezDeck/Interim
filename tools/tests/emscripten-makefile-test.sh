@@ -73,6 +73,8 @@ assertEquals "../tools/list-runs.sh ../resources/rooms > ${BUILD}/app/rooms/inde
 
 assertEquals "cp ../resources/help/rooms/two-stations.html ${BUILD}/app/help/rooms/two-stations.html" "$(grep -e '^cp .*help/rooms/two-stations.html' "${FAKES}/plan")" \
    "app copies the help texts of resources/help/, as the page's help/"
+assertEquals "cp ../resources/help/encyclopedia/pictures/720.png ${BUILD}/app/encyclopedia/pictures/720.png cp ../resources/help/encyclopedia/pictures/thesis-44.jpg ${BUILD}/app/encyclopedia/pictures/thesis-44.jpg " "$(grep -e '^cp .*pictures/\(720\|thesis-44\)' "${FAKES}/plan" | LC_ALL=C sort | tr '\n' ' ')" \
+   "app copies the pictures of the Encyclopedia, as the page's encyclopedia/pictures/"
 assertEquals "cp ../resources/screenshots/games.png ${BUILD}/app/screenshots/games.png" "$(grep -e '^cp .*screenshots/games.png' "${FAKES}/plan")" \
    "app copies the screenshots of resources/screenshots/, as the page's screenshots/"
 

@@ -41,6 +41,7 @@ val LauncherRuns_Emscripten::runs() const {
   for (const Room& run : runsOffTheUDPCable()) {
     val object = RunObject_Emscripten::of(run.machine(0).run());
     object.set("backportLabel", run.backportLabel());
+    object.set("entry", run.entry());
     object.set("icons", LobbyIconObjects_Emscripten::of(LobbyIcons::of(run, readyIn(run))));
     runs.call<void>("push", object);
   }

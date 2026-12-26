@@ -68,6 +68,12 @@ TEST_CASE("LobbyCard has the backport label of its run or its room, and none whe
   CHECK(twoWith(NOTHING).backportLabel().empty());
 }
 
+TEST_CASE("LobbyCard has the entry of the Encyclopedia of its run or its room, and none when nobody wrote one") {
+  const Room pygmalion = RoomJSON::read("pygmalion.json", "{\"entry\": \"pygmalion\", \"drive0\": null}");
+  CHECK(LobbyCard::ofRun(pygmalion, ROOT, RESTRICTED, &NOTHING).entry() == "pygmalion");
+  CHECK(twoWith(NOTHING).entry().empty());
+}
+
 TEST_CASE("LobbyCard is available, with nothing to note, when every pack is there") {
   ResourceFilesFake files;
   files.add("app/restricted/disks/games.dsk");

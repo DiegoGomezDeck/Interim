@@ -6,6 +6,7 @@
 #include "BootChecks.hpp"
 #include "CableChecks.hpp"
 #include "ChromeDriver.hpp"
+#include "EncyclopediaChecks.hpp"
 #include "Interruption.hpp"
 #include "LauncherChecks.hpp"
 #include "LayoutChecks.hpp"
@@ -64,6 +65,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   const TouchChecks        touch(tests);
   const BootChecks         boot(tests);
   const LauncherChecks     launcher(tests);
+  const EncyclopediaChecks encyclopedia(tests);
   const RunChecks          runs(tests);
   const SmalltalkChecks    smalltalk(tests);
   const MusicChecks        music(tests);
@@ -97,6 +99,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   boot.addTo(independent);
   runFiles.addTo(independent);
   launcher.addTo(independent);
+  encyclopedia.addTo(independent);
   runs.addTo(independent);
   independent.take(std::move(longOnes));
   rooms.addTo(independent);

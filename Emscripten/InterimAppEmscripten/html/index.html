@@ -54,6 +54,7 @@
       .icons .printer::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z'/%3E%3C/svg%3E"); }
       .cards .details li, .cards .backport { padding: 1px 8px; border-radius: 999px; background: var(--surface-high); color: var(--muted); font-size: 12px; }
       .cards .backport { background: var(--accent); color: var(--background); font-weight: 600; }
+      .cards .story { position: relative; z-index: 1; padding: 3px 12px; border: 1px solid var(--accent); border-radius: 999px; background: var(--background); font-size: 13px; font-weight: 600; }
       .section { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 12px; font-size: 18px; font-weight: 600; }
       .section .help { color: var(--muted); font-size: 13px; font-weight: 400; }
       @media (width > 700px) and (height > 500px) {
@@ -86,6 +87,9 @@
         .brand { flex: 1; font-size: 14px; line-height: 20px; }
         .masthead .spacer { display: none; }
         .masthead .button { padding: 0 8px; }
+      }
+      @media (max-width: 480px) {
+        #openEncyclopedia { display: none; }
       }
       #lobbyHelp { position: fixed; z-index: 1; top: 0; right: 0; bottom: 0; padding-top: 64px; background: var(--surface); }
       #lobbyUsingInterim { overflow-y: auto; }
@@ -126,6 +130,7 @@
       <button type="button" id="openInterim" aria-label="About Interim" title="About Interim" aria-haspopup="dialog"><img src="icons/icon-192.png" alt="" width="36" height="36"></button>
       <h1 class="brand">Interim Alto Lobby</h1>
       <span class="spacer"></span>
+      <a id="openEncyclopedia" class="button" href="encyclopedia.html" title="The stories of the programs that changed the computers that came after">Encyclopedia</a>
       <button type="button" id="openHelp" class="button" aria-controls="lobbyHelp" aria-expanded="false">Help</button>
       <a id="openCredits" class="button" href="#credits" title="Who made and preserved what Interim runs, and where to download it">Credits</a>
       <button type="button" id="openRun" class="button" title="Open a snapshot, a room or a run from your computer">Open…</button>
@@ -180,6 +185,8 @@
       var SNAPSHOTS     = "snapshots.json";
       var NONE_SAVED    = [];
       var COMMAND_FOUND = "Command: ";
+      var ENTRY_PAGE    = "encyclopedia.html?entry=";
+      var ITS_STORY     = "Its story";
       var LOBBY_HELP    = "#lobbyHelp";
 
       function fetchResponse(url) {
@@ -218,7 +225,7 @@
         link.title      = description ? shown.name + "\n" + description.textContent : shown.name;
         body.append(foundLine());
         list.append.apply(list, details);
-        traits.append.apply(traits, backportLabelOf(shown).concat(altoCountOf(shown), iconsOf(shown), list));
+        traits.append.apply(traits, storyOf(shown).concat(backportLabelOf(shown), altoCountOf(shown), iconsOf(shown), list));
         body.append(traits);
         card.append(thumbnail(saved.includes(shown.screenshot) ? shown.screenshot : null), body);
         paint(card, shown);
@@ -235,6 +242,16 @@
         var found         = card.querySelector(".found");
         found.hidden      = command === "";
         found.textContent = COMMAND_FOUND + command;
+      }
+
+      function storyOf(shown) {
+        if (!shown.entry) {
+          return [];
+        }
+        var story         = element("a", "story");
+        story.href        = ENTRY_PAGE + shown.entry;
+        story.textContent = ITS_STORY;
+        return [story];
       }
 
       function backportLabelOf(shown) {

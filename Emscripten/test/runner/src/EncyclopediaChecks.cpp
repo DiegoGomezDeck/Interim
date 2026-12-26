@@ -1,0 +1,141 @@
+#include "EncyclopediaChecks.hpp"
+
+#include "App.hpp"
+#include "Route.hpp"
+
+
+const std::string EncyclopediaChecks::HAS_A_TITLE = "() => document.querySelector('#encyclopedia h1') !== null";
+const std::string EncyclopediaChecks::SHOWN       = R"js(() => {
+  const close = document.getElementById('closeEncyclopedia').getBoundingClientRect();
+  return {
+    heading:   document.querySelector('#encyclopedia h1').textContent,
+    title:     document.title,
+    address:   location.pathname + location.search,
+    closeLeft: close.left <= innerWidth / 4 && close.top <= 24,
+    tryIt:     Array.from(document.querySelectorAll('.masthead .tryIt')).map(link => link.textContent + ' ' + link.getAttribute('href') + ' ' + link.target),
+    overflows: document.documentElement.scrollWidth > innerWidth
+  };
+})js";
+const std::string EncyclopediaChecks::PICTURES_ARE_LOADED  = "() => { const pictures = Array.from(document.querySelectorAll('#encyclopedia img')); return pictures.length > 0 && pictures.every(picture => picture.complete && picture.naturalWidth === Number(picture.getAttribute('width'))); }";
+const std::string EncyclopediaChecks::STORIES_ON_THE_CARDS = R"js(() => Array.from(document.querySelectorAll('#rooms > li, #runs > li')).map(card =>
+  Array.from(card.querySelectorAll('.traits > a.story:first-child')).map(link => link.textContent + ' ' + link.getAttribute('href'))))js";
+const std::string EncyclopediaChecks::STORY_IN_THE_HELP    = "() => { const link = document.querySelector('#roomGuide a.entry'); return link === null ? null : link.getAttribute('href') + ' ' + link.target; }";
+const std::string EncyclopediaChecks::LIST                 = "/app/encyclopedia.html";
+const std::string EncyclopediaChecks::PYGMALION            = "/app/encyclopedia.html?entry=pygmalion";
+
+EncyclopediaChecks::EncyclopediaChecks(const BrowserTests& tests) :
+  _tests(tests)
+{
+}
+
+void EncyclopediaChecks::addTo(CheckList& checks) const {
+  checks.add([this](Report& report) { testTheLobbyLeadsToTheEncyclopediaAndBack(report); });
+  checks.add([this](Report& report) { testTheTextOnTheAltoLeadsToTheEncyclopediaOnAPhone(report); });
+  checks.add([this](Report& report) { testAnEntryShowsItsStoryWithItsPictures(report); });
+  checks.add([this](Report& report) { testAnEntryNobodyWroteIsTheList(report); });
+  checks.add([this](Report& report) { testTheCardOfADemoWithAnEntryLeadsToItsStory(report); });
+  checks.add([this](Report& report) { testTheHelpOfADemoWithAnEntryLeadsToItsStory(report); });
+}
+
+std::unique_ptr<Page> EncyclopediaChecks::open(const std::string& address, const Device& device) const {
+  auto page = _tests.newPage(device);
+  page->goTo(address);
+  page->waitedForFunction(HAS_A_TITLE, JSON(), App::STATUS_TIMEOUT_MILLIS);
+  return page;
+}
+
+void EncyclopediaChecks::checkNoPageErrors(Report& report, const Page& page) {
+  report.check("encyclopedia: no page errors", page.errors().empty(), BrowserTests::json(page.errors()));
+}
+
+void EncyclopediaChecks::testTheLobbyLeadsToTheEncyclopediaAndBack(Report& report) const {
+  auto page = _tests.newPage();
+  page->goTo("/app/");
+  page->click("#openEncyclopedia");
+  page->waitedForFunction(HAS_A_TITLE, JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON list = page->evaluate(SHOWN);
+  report.check("encyclopedia: Encyclopedia, in the header of the lobby, opens the list of the entries, with a × at its top left",
+               list["heading"] == JSON("Encyclopedia") && list["address"] == JSON(LIST) && list["closeLeft"] == JSON(true) && list["tryIt"] == JSON::array({}), list.stringify());
+  page->click("#encyclopedia a.entry");
+  page->waitedForFunction("() => document.querySelector('#encyclopedia h1') !== null && location.search !== ''", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON entry = page->evaluate(SHOWN);
+  page->click("#closeEncyclopedia");
+  page->waitedForFunction("() => location.search === ''", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON back = page->evaluate("() => location.pathname");
+  page->click("#closeEncyclopedia");
+  page->waitedForFunction("() => document.getElementById('openEncyclopedia') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON lobby = page->evaluate("() => location.pathname");
+  report.check("encyclopedia: the × of an entry goes to the list, and that of the list to the lobby",
+               entry["address"].asString().rfind(LIST + "?entry=", 0) == 0 && back == JSON(LIST) && lobby == JSON("/app/"), JSON::array({ entry, back, lobby }).stringify());
+  checkNoPageErrors(report, *page);
+}
+
+void EncyclopediaChecks::testTheTextOnTheAltoLeadsToTheEncyclopediaOnAPhone(Report& report) const {
+  auto page = _tests.newPage(Device::window(375, 667));
+  page->goTo("/app/");
+  page->waitedForFunction("() => document.querySelector('#about a.entry') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON lobby = page->evaluate("() => ({ overflows: document.documentElement.scrollWidth > innerWidth, inTheHeader: document.getElementById('openEncyclopedia').checkVisibility() })");
+  page->click("#about a.entry");
+  page->waitedForFunction(HAS_A_TITLE, JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON shown = page->evaluate(SHOWN);
+  report.check("encyclopedia: on a phone, whose header has no room for it, the text on the Alto leads to the Encyclopedia",
+               lobby == JSON::object({ { "overflows", false }, { "inTheHeader", false } }) && shown["address"] == JSON(LIST) && shown["overflows"] == JSON(false), JSON::object({ { "lobby", lobby }, { "shown", shown } }).stringify());
+  checkNoPageErrors(report, *page);
+}
+
+void EncyclopediaChecks::testAnEntryShowsItsStoryWithItsPictures(Report& report) const {
+  for (const Device& device : { Device::window(1280, 800), Device::window(375, 667) }) {
+    const auto page  = open(PYGMALION, device);
+    const bool drawn = page->waitedForFunction(PICTURES_ARE_LOADED, JSON(), App::STATUS_TIMEOUT_MILLIS);
+    const JSON shown = page->evaluate(SHOWN);
+    report.check("encyclopedia: an entry shows its story with every picture, each of the size it says, and no sideways scrolling",
+                 drawn && shown["heading"] == JSON("Pygmalion") && shown["title"] == JSON("Pygmalion - Encyclopedia") && shown["overflows"] == JSON(false), shown.stringify());
+    report.check("encyclopedia: the header of an entry opens its demo in another tab, so that the reading keeps its place",
+                 shown["tryIt"] == JSON::array({ JSON("Try Pygmalion room.html?room=runs/pygmalion.json _blank") }), shown.stringify());
+    checkNoPageErrors(report, *page);
+  }
+}
+
+void EncyclopediaChecks::testAnEntryNobodyWroteIsTheList(Report& report) const {
+  for (const std::string name : { "calculator", "../about", "" }) {
+    const auto page  = open(LIST + "?entry=" + name);
+    const JSON shown = page->evaluate(SHOWN);
+    report.check("encyclopedia: the entry \"" + name + "\", which nobody wrote, is the list", shown["heading"] == JSON("Encyclopedia"), shown.stringify());
+    checkNoPageErrors(report, *page);
+  }
+}
+
+void EncyclopediaChecks::testTheCardOfADemoWithAnEntryLeadsToItsStory(Report& report) const {
+  auto page = _tests.newPage();
+  for (const auto& [glob, route] : App::withoutPROMs({
+    { "**/runs/index.json", Route::fulfill(200, "application/json", R"json(["plain.json","told.json"])json") },
+    { "**/runs/plain.json", App::servedRun(JSON::parse(R"json({"name":"Plain","drive0":null})json")) },
+    { "**/runs/told.json", App::servedRun(JSON::parse(R"json({"name":"Told","entry":"pygmalion","backport":"full","drive0":null})json")) },
+    { "**/rooms/index.json", Route::fulfill(200, "application/json", R"json(["room.json"])json") },
+    { "**/rooms/room.json", Route::fulfill(200, "application/json", R"json({"name":"Room","entry":"pygmalion","machines":[{"label":"One","drive0":null}]})json") }
+  })) {
+    page->route(glob, route);
+  }
+  page->goTo("/app/");
+  page->waitedForFunction("() => document.querySelectorAll('#runs > li').length >= 2", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON stories = page->evaluate(STORIES_ON_THE_CARDS);
+  report.check("encyclopedia: the card of a room or of a run with an entry has first a link to it, and no other card",
+               stories.stringify() == R"json([["Its story encyclopedia.html?entry=pygmalion"],[],["Its story encyclopedia.html?entry=pygmalion"]])json", stories.stringify());
+  page->click("#runs a.story");
+  page->waitedForFunction(HAS_A_TITLE, JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON shown = page->evaluate(SHOWN);
+  report.check("encyclopedia: a click on that link reads the story, and does not open the demo as the rest of the card does", shown["address"] == JSON(PYGMALION), shown.stringify());
+  checkNoPageErrors(report, *page);
+}
+
+void EncyclopediaChecks::testTheHelpOfADemoWithAnEntryLeadsToItsStory(Report& report) const {
+  auto page = _tests.newPage();
+  for (const auto& [glob, route] : App::withoutPROMs()) {
+    page->route(glob, route);
+  }
+  page->goTo("/app/room.html?room=runs/pygmalion.json");
+  page->waitedForFunction("() => document.querySelector('#roomGuide a.entry') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON story = page->evaluate(STORY_IN_THE_HELP);
+  report.check("encyclopedia: the help of a demo with an entry leads to it in another tab, so the Alto keeps running", story == JSON("encyclopedia.html?entry=pygmalion _blank"), story.stringify());
+  checkNoPageErrors(report, *page);
+}

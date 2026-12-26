@@ -10,7 +10,7 @@
 #include <sstream>
 
 
-const std::vector<std::string> LauncherChecks::SITE_PAGES          = { "/app/", "/app/room.html" };
+const std::vector<std::string> LauncherChecks::SITE_PAGES          = { "/app/", "/app/room.html", "/app/encyclopedia.html" };
 const std::vector<double>      LauncherChecks::DEVICE_PIXEL_RATIOS = { 1, 1.25, 2 };
 const JSON                     LauncherChecks::DESKTOP_CORNER      = JSON::object({ { "x", 0 }, { "y", 792 }, { "width", 8 }, { "height", 8 } });
 const std::string              LauncherChecks::LONG_NAME           = "A run with a name long enough to take more than two lines in a card of the launcher";
@@ -179,7 +179,7 @@ const std::string LauncherChecks::ORIGINS = R"js(() => ({
 const std::string LauncherChecks::CREDITS_AND_HEADER_LINKS = R"js(() => ({
   credits:     document.querySelectorAll('#creditsList > li').length,
   overflows:   document.documentElement.scrollWidth > innerWidth,
-  linkHeights: Array.from(document.querySelectorAll('.masthead .button')).map(link => link.offsetHeight)
+  linkHeights: Array.from(document.querySelectorAll('.masthead .button')).filter(link => link.checkVisibility()).map(link => link.offsetHeight)
 }))js";
 const std::string LauncherChecks::HELP_IS_SHOWN = "() => document.querySelector('#lobbyUsingInterim svg') !== null";
 const std::string LauncherChecks::HELP_PANEL = R"js(() => {
@@ -229,7 +229,7 @@ const std::string LauncherChecks::ABOUT = R"js(() => {
     lead:       about.querySelector('p').checkVisibility(),
     rest:       about.querySelector('details li').checkVisibility(),
     alto:       links[0].href,
-    ownTabs:    links.every(link => link.target === '_blank'),
+    ownTabs:    links.every(link => link.matches('.entry') || link.target === '_blank'),
     aboveRooms: Boolean(about.compareDocumentPosition(document.getElementById('roomsTitle')) & Node.DOCUMENT_POSITION_FOLLOWING),
     overflows:  document.documentElement.scrollWidth > innerWidth
   };
@@ -1120,7 +1120,7 @@ void LauncherChecks::testLauncherTellsWhatTheAltoWas(Report& report) const {
   const JSON shown    = JSON::object({ { "folded", folded }, { "unfolded", unfolded } });
   report.check("app: the launcher tells above the rooms what the Alto was, its first paragraph in sight and the rest when the user unfolds it",
                folded["title"] == JSON("A museum you can use") && folded["aboveRooms"] == JSON(true) && folded["lead"] == JSON(true) && folded["rest"] == JSON(false) && unfolded["rest"] == JSON(true) && unfolded["overflows"] == JSON(false), shown.stringify());
-  report.check("app: the text on the Alto links to its article in Wikipedia, and every link of it opens in a tab of its own",
+  report.check("app: the text on the Alto links to its article in Wikipedia, and every link of it but the one to the Encyclopedia opens in a tab of its own",
                folded["alto"] == JSON("https://en.wikipedia.org/wiki/Xerox_Alto") && folded["ownTabs"] == JSON(true), shown.stringify());
   checkNoPageErrors(report, page->errors());
 }

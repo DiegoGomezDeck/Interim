@@ -14,9 +14,12 @@ class HelpPage {
 private:
   static const std::string HEAD;
   static const std::string TAIL;
+  static const std::string ENCYCLOPEDIA_HEAD;
+  static const std::string ENCYCLOPEDIA_TAIL;
   static const std::string USING_INTERIM;
   static const std::string ABOUT;
   static const std::string ABOUT_INTERIM;
+  static const std::string ENCYCLOPEDIA;
   static const std::string FOLDED;
   static const std::string UNFOLDED;
   static const std::string TEXT_EXTENSION;
@@ -53,6 +56,10 @@ public:
   std::string aboutInterim() const;
 
   std::string about() const;
+
+  std::string encyclopedia() const;
+
+  std::string entry(const std::string& name) const;
 
 };
 

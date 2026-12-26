@@ -116,3 +116,31 @@ TEST_CASE("HelpPage about Interim says what Interim is and its version, a whole 
 TEST_CASE("HelpPage asks the host, as the message enter, for what a door of the text about Interim leads to") {
   CHECK(contains(aboutInterim(), "window.webkit.messageHandlers.enter.postMessage(door.getAttribute(\"href\"))"));
 }
+
+static RunFolderFake encyclopedia() {
+  RunFolderFake help;
+  help.add("encyclopedia.html", "<h1>Encyclopedia</h1><a class=\"entry\" href=\"encyclopedia.html?entry=pygmalion\">Pygmalion</a>");
+  help.add("encyclopedia/pygmalion.html", "<h1>Pygmalion</h1><img src=\"encyclopedia/pictures/720.png\"/>");
+  return help;
+}
+
+TEST_CASE("HelpPage of the Encyclopedia is the list of its entries, a whole page in the look of the web's") {
+  const RunFolderFake help = encyclopedia();
+  const std::string   html = HelpPage(&help).encyclopedia();
+  CHECK(html.find("<!DOCTYPE html>") == 0);
+  CHECK(contains(html, "<link rel=\"stylesheet\" href=\"encyclopedia.css\">"));
+  CHECK_FALSE(contains(html, "helpPanelPart"));
+  CHECK(contains(html, "<main class=\"encyclopedia\">\n<h1>Encyclopedia</h1>"));
+}
+
+TEST_CASE("HelpPage of an entry of the Encyclopedia tells its story in the same look, and that of an entry nobody wrote is the list") {
+  const RunFolderFake help = encyclopedia();
+  CHECK(contains(HelpPage(&help).entry("pygmalion"), "<main class=\"encyclopedia\">\n<h1>Pygmalion</h1><img src=\"encyclopedia/pictures/720.png\"/>"));
+  CHECK(HelpPage(&help).entry("calculator") == HelpPage(&help).encyclopedia());
+}
+
+TEST_CASE("HelpPage asks the host, as the message read, for the entry of a link to the Encyclopedia, with no name for the list") {
+  const std::string read = "window.webkit.messageHandlers.read.postMessage(new URLSearchParams(entry.search).get(\"entry\") || \"\")";
+  CHECK(contains(helpOf("two.json"), "event.target.closest(\"a.entry\")"));
+  CHECK(contains(helpOf("two.json"), read));
+}

@@ -3,7 +3,8 @@
 How to do the demo of each room (`rooms/`) and each run (`runs/`), from start to end. Each text has the name of its JSON
 file. `using-interim.html` is the general help of the apps: the keyboard, the mouse, the fingers and the rest that every room
 shares. The lobby shows it, and the panel of every room, under Using Interim. `about.html` is the text of the lobby on the
-Alto and what was made with it. `about-interim.html` is what the icon of the lobby opens: what Interim is, its version, its licence and
+Alto and what was made with it. `encyclopedia.html` is the list of the entries of the Encyclopedia, and `encyclopedia/` has them (see
+"The Encyclopedia"). `about-interim.html` is what the icon of the lobby opens: what Interim is, its version, its licence and
 the doors to the rest. `shared/` has the sections that several texts
 include. We write them, so they are in git.
 
@@ -23,6 +24,7 @@ the iOS app show.
 | `<div data-include="keyboard"></div>` | `shared/keyboard.html`, the Alto's keyboard with the key of today for each one: in the general help and in that of `keytest` |
 | `class="onlyWeb"`, `class="onlyIOS"` | What only one of the apps shows (`interim.css`) |
 | `<a class="demo" href="room.html?room=runs/keytest.json" target="_blank">` | Opens a demo: the web in another tab, the iOS app in place of the room, after asking |
+| `<a class="entry" href="encyclopedia.html?entry=pygmalion">` | Opens an entry of the Encyclopedia, or its list without `?entry`. In the help of a room or a run it takes `target="_blank"`: the web opens it in another tab, the iOS app over the room, which keeps running |
 | `<a class="door" href="#credits">` | Leads to another part of the lobby, only in `about-interim.html`: `#about`, `#lobbyHelp` or `#credits` |
 | `<a href="https://..." target="_blank" rel="noopener">` | Opens a site: the web in another tab, the iOS app in the browser. Only https |
 
@@ -46,13 +48,35 @@ as the iOS app only opens those.
 `shared/version.html` is the version of both apps, that of the iOS project. `tools/stamp-version.sh` adds to it, in the page and in the
 bundle, the day and the commit of the build, and `changed` when the files built were not those of the commit.
 
-A drawing is an SVG of ours, never a screenshot, which would show Xerox software.
+A drawing of a help is an SVG of ours, never a screenshot. The entries of the Encyclopedia do have pictures.
 
 The card of each Alto lists its commands, so a text does not list them again: it includes `card-commands`, and its list only
 explains the programs that need it, with no button. The buttons are for the numbered steps.
 
 In a room with a cable, the `commands` of each Alto in the room's JSON are what the steps type on it (`class="type"`), in their
 order, and its `help` says what it does in the demo. A new step needs its command there.
+
+## The Encyclopedia
+
+A help says how to do a demo, and its history says in a few sentences where the program comes from. The Encyclopedia tells the
+long story of a program, to read with or without an Alto at hand: what it was, what was new in it, what came of it, how it was lost and found.
+Not every program has one: only those that brought something new, had descendants or have a story of their own.
+
+An entry is `encyclopedia/<name>.html`, a fragment as the other texts, in the look of `encyclopedia.css`, which the web and the iOS app
+share. To write one:
+
+1. Write the text, with a `<h1>`, sections, and the demo of what it tells. It includes no shared section. The web repeats its first demo link in the header.
+2. Put its pictures in `encyclopedia/pictures/`, PNG or JPEG, and show each with
+   `<img src="encyclopedia/pictures/x.png" width="998" height="746" alt="..."/>`: its size, so that the text does not jump, and what it shows. Under it, say where it comes from.
+3. Add it to `encyclopedia.html`, the list.
+4. Say `"entry": "<name>"` in the JSON of each run and room it is about, so that their cards lead to it, and link it at the start of their helps.
+5. Leave in the history the years, what of the program is ours and a couple of sentences: the story is told once, in the entry.
+
+Say only what a source says, and link it. A quote is word for word, with its page. `HelpTextsTest` checks that the list, the entries, the
+pictures, the cards and the helps agree.
+
+The pictures of Pygmalion are of Interim's screen (`6-minus-1`, `6-times-120`, `720`, `double-taught`, `double-of-21`) and of the pages 44, 89, 100, 177 and 209 of
+David Canfield Smith's thesis, [Pygmalion: A Creative Programming Environment](https://books.google.com/books?id=58U-AAAAIAAJ), of 1975.
 
 ## When something new lands
 
@@ -62,6 +86,7 @@ The general texts are part of the change that makes them old. Look at them when 
 |---|---|
 | A control, a gesture or something that the apps do | `using-interim.html`, under the class of the app that has it |
 | A program that shows something first made, or grown, on the Alto | `about.html`, in one line with its source and its demo |
+| A program with a long story to tell | An entry of the Encyclopedia, once it is written |
 | A program that is not as it was kept | Its history. `about.html` says it of all of them |
 | A pack | `Origins.cpp`. `Credits.cpp` changes only with a new site |
 | A part of the lobby that `about-interim.html` should lead to | `about-interim.html` |

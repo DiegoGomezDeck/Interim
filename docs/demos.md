@@ -10,7 +10,8 @@ The help of each one says step by step what to do, what to see after each step a
 the button Help opens it; on the iPad it opens by itself. Its buttons type each command on the Alto of the step.
 
 Interim is also a small museum of the Alto's software. The Lobby tells what the Alto was and who made it, and each help ends with the history
-of what it shows, folded, with links to its sources: Wikipedia, those who made it, videos of the time and manuals.
+of what it shows, folded, with links to its sources: Wikipedia, those who made it, videos of the time and manuals. The programs that
+changed the computers that came after, or whose story should not be lost, have an entry with pictures in its Encyclopedia.
 
 - [Find your way around](#find-your-way-around)
 - [Smalltalk](#smalltalk)

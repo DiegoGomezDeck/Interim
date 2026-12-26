@@ -19,12 +19,23 @@ const std::string HelpPage::HEAD = R"html(<!DOCTYPE html>
 </head>
 <body class="helpPanelPart helpText">
 )html";
+const std::string HelpPage::ENCYCLOPEDIA_HEAD = R"html(<!DOCTYPE html>
+<html class="ios" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="encyclopedia.css">
+</head>
+<body>
+<main class="encyclopedia">
+)html";
 const std::string HelpPage::TAIL = R"html(
 <script>
 document.addEventListener("click", function(event) {
   var button = event.target.closest("button.type");
   var link   = event.target.closest("a.demo");
   var door   = event.target.closest("a.door");
+  var entry  = event.target.closest("a.entry");
   var site   = event.target.closest("a[href^='https:']");
   if (button !== null) {
     window.webkit.messageHandlers.type.postMessage({ machine: Number(button.dataset.machine), typed: button.dataset.typed });
@@ -37,6 +48,10 @@ document.addEventListener("click", function(event) {
     event.preventDefault();
     window.webkit.messageHandlers.enter.postMessage(door.getAttribute("href"));
   }
+  if (entry !== null) {
+    event.preventDefault();
+    window.webkit.messageHandlers.read.postMessage(new URLSearchParams(entry.search).get("entry") || "");
+  }
   if (site !== null) {
     event.preventDefault();
     window.webkit.messageHandlers.browse.postMessage(site.href);
@@ -46,9 +61,11 @@ document.addEventListener("click", function(event) {
 </body>
 </html>
 )html";
+const std::string HelpPage::ENCYCLOPEDIA_TAIL = "</main>" + TAIL;
 const std::string HelpPage::USING_INTERIM  = "using-interim";
 const std::string HelpPage::ABOUT          = "about";
 const std::string HelpPage::ABOUT_INTERIM  = "about-interim";
+const std::string HelpPage::ENCYCLOPEDIA   = "encyclopedia";
 const std::string HelpPage::FOLDED         = "<details>";
 const std::string HelpPage::UNFOLDED       = "<details open>";
 const std::string HelpPage::TEXT_EXTENSION = ".html";
@@ -80,6 +97,19 @@ std::string HelpPage::pageOf(const std::string& name) const {
 
 std::string HelpPage::about() const {
   return HEAD + unfolded(_help->text(ABOUT + TEXT_EXTENSION)) + TAIL;
+}
+
+std::string HelpPage::encyclopedia() const {
+  return ENCYCLOPEDIA_HEAD + _help->text(ENCYCLOPEDIA + TEXT_EXTENSION) + ENCYCLOPEDIA_TAIL;
+}
+
+std::string HelpPage::entry(const std::string& name) const {
+  try {
+    return ENCYCLOPEDIA_HEAD + _help->text(ENCYCLOPEDIA + "/" + name + TEXT_EXTENSION) + ENCYCLOPEDIA_TAIL;
+  }
+  catch (const std::runtime_error&) {
+    return encyclopedia();
+  }
 }
 
 std::string HelpPage::unfolded(const std::string& fragment) {

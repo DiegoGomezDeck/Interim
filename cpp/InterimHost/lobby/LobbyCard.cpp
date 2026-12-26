@@ -53,6 +53,10 @@ const std::string& LobbyCard::backportLabel() const {
   return _room.backportLabel();
 }
 
+const std::string& LobbyCard::entry() const {
+  return _room.entry();
+}
+
 const Background& LobbyCard::background() const {
   return _room.background();
 }

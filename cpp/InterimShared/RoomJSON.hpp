@@ -15,6 +15,7 @@ class RoomJSON {
 private:
   static const std::string NONE;
   static const std::string MACHINES;
+  static const std::string ENTRY;
   static const std::string LABEL;
   static const std::string HOST_ADDRESS;
   static const std::string DRIVE_0;

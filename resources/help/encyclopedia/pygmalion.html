@@ -1,0 +1,88 @@
+<p class="tab">Pygmalion</p>
+<article>
+  <header class="hero">
+    <div>
+      <h1>Pygmalion</h1>
+      <p class="lede">The program where icons got their name. In 1975 you could teach it to compute without writing a line: you did the work once, with little pictures, and it remembered how.</p>
+      <p><a class="demo" href="room.html?room=runs/pygmalion.json" target="_blank">Try Pygmalion</a></p>
+    </div>
+    <figure><img src="encyclopedia/pictures/6-minus-1.png" width="998" height="746" alt="The Alto's screen: a menu of words along the top; below, boxes joined by arrows, 6 times an empty box, and 6 minus 1"/><figcaption>Pygmalion works out the factorial of 6, on Interim, in 2026.</figcaption></figure>
+  </header>
+  <dl class="facts">
+    <div><dt>Made by</dt><dd>David Canfield Smith</dd></div>
+    <div><dt>For</dt><dd>His thesis at Stanford, May 1975</dd></div>
+    <div><dt>Runs on</dt><dd>The Xerox Alto</dd></div>
+    <div><dt>Written in</dt><dd>Smalltalk-72, 17 printed pages</dd></div>
+    <div><dt>Gave us</dt><dd>Icons, and programming by example</dd></div>
+  </dl>
+  <nav class="parts" aria-label="Parts of this entry"><a href="#statue">The statue</a><a href="#icon">What an icon was</a><a href="#once">Show it once</a><a href="#movie">A program is a movie</a><a href="#office">To the office</a><a href="#lost">How it was lost</a><a href="#back">How it came back</a><a href="#read">To read</a></nav>
+  <section id="statue">
+    <h2>The statue that came to life</h2>
+    <figure class="side"><img src="encyclopedia/pictures/thesis-44.jpg" width="1100" height="669" alt="Two pictures side by side: a sculptor kneels and kisses the hands of a statue come to life; and a caricature where the statue bends down from its stand to an untidy sculptor"/><figcaption>The myth, serious and in jest, as Smith put it on page 44 of his thesis: Edward Burne-Jones, 1878, and Honoré Daumier, 1842.</figcaption></figure>
+    <p>In the Greek myth, Pygmalion is a sculptor who makes a statue so well that it comes to life. David Canfield Smith took the name for a program, and in the preface of his thesis he thanked the Greeks for the myth, “giving shape to the dreams of creative people everywhere”.</p>
+    <p>He was a student of computer science at Stanford. One of his two advisers was Kenneth Colby, of Stanford. The other was <a href="https://en.wikipedia.org/wiki/Alan_Kay" target="_blank" rel="noopener">Alan Kay</a>, whose group at Xerox PARC was making Smalltalk on a new personal computer, the Alto. By <a href="https://en.wikipedia.org/wiki/David_Canfield_Smith" target="_blank" rel="noopener">one account</a>, Kay gave him books to read that were not about computers, but about art and philosophy.</p>
+    <p>It shows. The thesis opens with two chapters on how people think: painters, mathematicians, children. Its argument is that we think with images, and that a programming language makes us translate them into something else. A scientist with an idea goes to a blackboard and draws. Why not a programmer? He wanted a blackboard that could also do the work, and the aim, he wrote, was “to make Pygmalions out of people”.</p>
+  </section>
+  <section id="icon">
+    <h2>What an icon was</h2>
+    <p>Smith needed a word for the little pictures on his blackboard. He took it from the icons of churches, which were believed to hold something of the saint they show. His pictures were like that: each was a drawing for the person and, at the same time, a working part of the machine.</p>
+    <blockquote><p>The programmer of the future will be as well skilled in design as architects and artists today.</p><footer>Smith's thesis, page 99</footer></blockquote>
+    <p>So an icon was not yet something that you click to open a program. It could hold a number, or a program, or other icons. It could stand for a variable, a piece of data or a whole function. And its owner could draw it. To explain why that mattered, the thesis imagines the controls of a space game. In a language of the time you would declare a <code>SHIP</code>, a <code>THRUST</code> and two torpedo tubes, one full and one empty. With icons, you draw them:</p>
+    <figure><img src="encyclopedia/pictures/controller.png" width="780" height="335" alt="A box titled controller, with drawings of a rocket, a flame, an empty tube and a striped tube"/><figcaption>“A Controller for Space War”, from page 100 of the thesis: a function with four arguments.</figcaption></figure>
+  </section>
+  <section id="once">
+    <h2>You show it once</h2>
+    <p>The other new idea was how to make a program. You do not tell Pygmalion what to do. You take a real number and work with it on the screen, one step after another, and the program is what the machine remembers of it.</p>
+    <figure class="pair"><img src="encyclopedia/pictures/double-taught.png" width="998" height="746" alt="On the left a box with a 5; on the right an icon that says 5 plus 5. On top, remembering"/><img src="encyclopedia/pictures/double-of-21.png" width="998" height="746" alt="The same box, now with 42"/><figcaption>Teaching it to double. First we put a 5 on both sides of the icon +, and the word “remembering...” is on top. Then we gave it a 21 and it did the steps by itself. 42.</figcaption></figure>
+    <p>You need not finish, either. If the program comes to a case that nobody has shown it, it does not fail. It stops and says what it lacks, for example <samp>need more instructions for false branch</samp>. You show it that part, and it goes on.</p>
+    <figure class="side"><img src="encyclopedia/pictures/button-box.png" width="1000" height="777" alt="A flat box with round buttons: arrows, a horn, pens, light bulbs, and the numbers from 1 to 10"/><figcaption>Radia Perlman's button box, on page 89 of the thesis. The arrows move the turtle; other buttons sound its horn or turn on its light.</figcaption></figure>
+    <p>There was something like it before, and Smith says so. <a href="https://en.wikipedia.org/wiki/Radia_Perlman" target="_blank" rel="noopener">Radia Perlman</a>, who later made one of the basic pieces of today's networks, was a visitor at PARC from Seymour Papert's group at MIT. She had made a box of buttons for children from three to six years old. A child pressed the buttons and a robot turtle moved; with a second box, it remembered the steps.</p>
+    <p>The thesis says that children often wrote programs with no mistakes at the first try, and asks how many languages for adults could claim that. It describes Pygmalion as that button box “grown up”.</p>
+  </section>
+  <section id="movie">
+    <h2>A program is a movie</h2>
+    <p>How do you print a program that nobody wrote? The thesis gives the code that Pygmalion remembered, but says that it is not the way to look at it: “The proper representation of a PYGMALION program is a movie”. So it shows the frames, page after page, of its great example, the <a href="https://en.wikipedia.org/wiki/Factorial" target="_blank" rel="noopener">factorial</a> of 6.</p>
+    <figure class="pair then"><img src="encyclopedia/pictures/thesis-177.png" width="1000" height="1258" alt="Printed figure: the menu down the left side, and the icons of the factorial of 6"/><img src="encyclopedia/pictures/6-minus-1.png" width="998" height="746" alt="The same icons on the Alto's screen, now with the menu along the top"/><figcaption>The same moment, 51 years apart. In 1975, page 177 of the thesis; the dashed arrows were added for the reader. In 2026, on Interim. Is 6 equal to 1? False. Then multiply 6 by the factorial of 6 minus 1.</figcaption></figure>
+    <p>To know the factorial of 6 it needs that of 5, so it calls itself. A new set of icons takes the place of the old one, and so on down to 1. Then it comes back up, and fills in the empty boxes on its way.</p>
+    <figure class="pair"><img src="encyclopedia/pictures/6-times-120.png" width="998" height="746" alt="The icons with 6 times 120"/><img src="encyclopedia/pictures/720.png" width="998" height="746" alt="A single icon with 720"/><figcaption>The way back: 6 times 120, and the answer in the box where the 6 was.</figcaption></figure>
+    <p>It was a lot to ask of an Alto. By the thesis, Pygmalion was the largest Smalltalk program that existed. Eighteen years later Smith remembered 64 K bytes for everything: it could do the factorial of 3, and with 4 the memory ran out.</p>
+  </section>
+  <section id="office">
+    <h2>From the blackboard to the office</h2>
+    <p>In 1976, after a year in <a href="https://en.wikipedia.org/wiki/Douglas_Engelbart" target="_blank" rel="noopener">Douglas Engelbart</a>'s group at SRI, Smith went to Xerox. The company wanted a computer for offices, for people who would never program: the <a href="https://en.wikipedia.org/wiki/Xerox_Star" target="_blank" rel="noopener">Star</a>. He was one of the six main designers of its screen.</p>
+    <p>There he turned icons for programmers into icons for everybody else: a document, a folder, a mailbox. They lay on a gray screen like papers on a desk, and to mail a letter you moved it onto the picture of a basket. The Star came out in 1981. In 1982 its designers explained it in <a href="https://www.guidebookgallery.org/articles/designingthestaruserinterface" target="_blank" rel="noopener">an article in BYTE</a>, and there they point to Pygmalion for the idea that even programming is a kind of editing.</p>
+    <p>Smith's own claim is that the icons of today's computers come from there. That is true of the name and of the idea, a picture that is also the thing. The rest was the work of many people, and the final drawings of the Star were made by Norm Cox.</p>
+    <p>The other half of Pygmalion, showing instead of telling, had a slower life. At Apple, Smith and Allen Cypher made KidSim, where children make their own games: they move a character once, and that is its rule from then on. It was later sold as Stagecast Creator. Alan Kay <a href="https://worrydream.com/EarlyHistoryOfSmalltalk/" target="_blank" rel="noopener">wrote</a> that many later systems of programming by example took off from Pygmalion.</p>
+    <p>Smith was also its best critic. In <a href="https://mail.acypher.com/wwid/Chapters/01Pygmalion.html" target="_blank" rel="noopener">1993</a> he called it a toy, good for small algorithms only. He did not like its long menu, its modes, or its looks.</p>
+  </section>
+  <section id="lost">
+    <h2>How it was lost</h2>
+    <p>Henry Lieberman, of MIT, read the thesis and spent years on the same idea. Once he visited Smith at Xerox and asked to see the program. It had not run for a long time. <a href="https://achrafkassioui.com/library/Henry%20Lieberman%20-%20A%20Creative%20Programming%20Environment,%20Remixed.pdf" target="_blank" rel="noopener">He tells</a> how Smith put the older microcode back in an Alto, reached for the top shelf, dusted off a disk, and started it.</p>
+    <p>It ran, a little slowly. The factorial of 3 worked. Then Smith tried the factorial of 6. The program crashed, and so did the head of the disk.</p>
+    <blockquote><p>There were no backups.</p><footer>Henry Lieberman</footer></blockquote>
+    <p>He believes that, apart from Smith, he was the last person to see it alive.</p>
+  </section>
+  <section id="back">
+    <h2>How it came back</h2>
+    <figure class="side"><img src="encyclopedia/pictures/listing-209.png" width="560" height="690" alt="A printed page of Smalltalk-72, with small hands, eyes and arrows among the words"/><figcaption>Page 209 of the thesis, part of the listing. The small hands and eyes are signs of Smalltalk-72.</figcaption></figure>
+    <p>But the thesis has an appendix. Smith had printed the whole program there, 17 pages of it, and libraries keep theses. In December 2026 we copied it, line by line, from two scans, and read it into the Smalltalk-72 of an Alto.</p>
+    <p>It did not work at once. The Smalltalk that survives is a little newer than the one Smith used, and some words had changed. A few small pieces had not been printed. Two faults showed when it drew its icons again, and we do not know if Smith had them too. And it needed twice the memory that Smalltalk leaves free, so we gave it part of the screen's, and moved its menu from the side to the top. All of that is in a patch of a few dozen lines, apart from Smith's text, which stays as it was printed.</p>
+    <p>Then we asked it for the factorial of 6. It took more than twenty minutes of the Alto's time. It called itself five times, came back up, and wrote 720.</p>
+    <p>A few words of its menu still do nothing, as their code was never printed or never finished. And one thing is ours to say plainly: an AI, Claude, copied the listing, and no person has checked all of it. <a href="https://github.com/DiegoGomezDeck/parc-recoveries/tree/main/alto/pygmalion" target="_blank" rel="noopener">The recipe</a> has the listing, each change, and what we doubt, for whoever wants to look.</p>
+    <blockquote><p>Research into articulate graphical communication has just begun to scratch the surface.</p><footer>The thesis closes with these words, on page 206</footer></blockquote>
+    <p><a class="demo" href="room.html?room=runs/pygmalion.json" target="_blank">Try Pygmalion</a></p>
+  </section>
+  <section id="read">
+    <h2>To read</h2>
+    <ul>
+      <li><a href="https://books.google.com/books?id=58U-AAAAIAAJ" target="_blank" rel="noopener">Pygmalion: A Creative Programming Environment</a>, the thesis, May 1975. The pages and figures here are from this scan. <a href="https://archive.org/details/DTIC_ADA016811" target="_blank" rel="noopener">The same as a report of Stanford</a>, June 1975</li>
+      <li><a href="https://mail.acypher.com/wwid/Chapters/01Pygmalion.html" target="_blank" rel="noopener">Pygmalion: An Executable Electronic Blackboard</a>, by Smith, 1993: what he thought of it later</li>
+      <li><a href="https://achrafkassioui.com/library/Henry%20Lieberman%20-%20A%20Creative%20Programming%20Environment,%20Remixed.pdf" target="_blank" rel="noopener">A Creative Programming Environment, Remixed</a>, by Henry Lieberman: its last run</li>
+      <li><a href="https://worrydream.com/EarlyHistoryOfSmalltalk/" target="_blank" rel="noopener">The Early History of Smalltalk</a>, by Alan Kay, 1993</li>
+      <li><a href="https://www.guidebookgallery.org/articles/designingthestaruserinterface" target="_blank" rel="noopener">Designing the Star User Interface</a>, BYTE, April 1982</li>
+      <li><a href="https://en.wikipedia.org/wiki/David_Canfield_Smith" target="_blank" rel="noopener">David Canfield Smith</a> and <a href="https://en.wikipedia.org/wiki/Programming_by_demonstration" target="_blank" rel="noopener">programming by demonstration</a> in Wikipedia</li>
+      <li><a href="https://feelingof.com/episodes/072/" target="_blank" rel="noopener">Pygmalion</a>, three hours about the thesis in the podcast Future of Coding, 2024</li>
+    </ul>
+    <p class="small">The program and the thesis are the work of David Canfield Smith.</p>
+  </section>
+</article>

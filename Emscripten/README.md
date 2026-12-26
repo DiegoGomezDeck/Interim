@@ -103,7 +103,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   `html/favicon.ico` and
   `html/icons/` (the Interim icons both pages link: PNGs of 16, 32, 48, 192 and 512 pixels and the 180 pixel
   apple-touch-icon), `html/room.html` (the page of a room) and `html/room-worker.js` (the Web Worker of each lane of a room, see "Rooms"); the build copies
-  `resources/runs/` (the run files), `resources/rooms/` (the room files) and `resources/help/` (their helps, as `help/`), which every host reads, next to the page, and writes
+  `resources/runs/` (the run files), `resources/rooms/` (the room files) and `resources/help/` (their helps, as `help/`, and the pictures of the Encyclopedia, as `encyclopedia/pictures/`), which every host reads, next to the page, and writes
   `runs/index.json` and `rooms/index.json` with `tools/list-runs.sh` (see "Runs").
 - `test/unit/`: doctest suite of the plain C++ host, built with the shared host's tests (`cpp/InterimTests/src/host/`). `test/browser/`: test programs (display, audio, printer, alto: a deleted `LaneWorker_Emscripten` requests no more frames, and an `InterimMachine_Emscripten` whose Alto halts tells the page once). `test/runner/` builds
   `interim-browser-tests`, a native C++ program that drives headless Chrome through chromedriver and WebKit through
@@ -278,6 +278,8 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
 - `backport`: optional, also in a room, for a program written for another machine and changed by us to run on the Alto: `"full"`, or
   `"partial"` when only a part of it was. The card in the lobby and in the iOS app is labelled Backport or Partial backport. It is no topic
   and has no filter. Any other value is a problem: `the run runs/x.json says backport true: it is "full" or "partial"`.
+- `entry`: optional, also in a room, the name of the entry of the Encyclopedia that tells the story of the program, `"pygmalion"` for
+  `resources/help/encyclopedia/pygmalion.html`. The card in the lobby and in the iOS app leads to it with Its story.
 - `commands`: optional, a list of alternatives the user may type, each `{"label": "Start Smalltalk-76", "text":
   "resume xmsmall.boot"}`, both strings and not empty; none when absent. `room.html` shows them in one row
   of the card of the Alto: a list with the chosen one, its label over its text, and a ▶ button. The button, enabled once the Altos run, types the text and
@@ -403,7 +405,7 @@ false is left out and its problem shown under the grid (`#runsStatus`), one line
 (`"ethernet": "udp"`, which `room.html` refuses) is left out with nothing said (`LauncherRuns`):
 the iOS app runs it. Each card shows its screenshot
 on top (No screenshot until one is saved), its name, its description, its help, and small details: its system, its control RAM and the file name of each pack (the path relative to `restricted/` on hover). A click
-anywhere on a card opens `room.html?room=runs/<file>`. The card of a backport (`backport` in its JSON) says so in a label of the accent color, before everything else. Before the details each card, a run's or a room's, draws what the demo has (`LobbyIcons` of `cpp/InterimHost`), with its name
+anywhere on a card opens `room.html?room=runs/<file>`. The card of a backport (`backport` in its JSON) says so in a label of the accent color, before everything else but Its story, the link of a card with an `entry` to the Encyclopedia. Before the details each card, a run's or a room's, draws what the demo has (`LobbyIcons` of `cpp/InterimHost`), with its name
 on hover: Ready to use, a room or a run with a snapshot that `snapshots.json` lists as saved; its topics, one or several of Smalltalk, Games, Demos, Office, Network, Programming, Tests and System,
 the `"topics"` of the JSON of the run or of the room (`["smalltalk", "programming"]`); Sound, a run with
 `"playsAudioDAC": true` (its programs play through the audio DAC) or `"utilityPort": "loudspeaker"`; and Printer, one with `"printer": "dover"` or `"utilityPort": "hytype"`. A new run or room says its own in its JSON. Open… in its header opens a file of the computer, and `room.html` with no run has its Info open;
@@ -431,6 +433,14 @@ close it, as the × at its top left does. `build-wasm.sh` stamps the version (`t
 Above the rooms the lobby tells what the Alto was and what was made with it (`#about`), the text `help/about.html`: its first
 paragraph in sight, the rest when the user unfolds it. Its links, as those of the history each help ends with, open in a tab of
 their own, so a room keeps running.
+
+### Encyclopedia
+
+Encyclopedia in the lobby's header (`#openEncyclopedia`), or on a phone the link in the text on the Alto, opens `encyclopedia.html`: the list of the
+entries, `help/encyclopedia.html`, or with `?entry=<name>` the entry `help/encyclopedia/<name>.html`, and the list when nobody wrote it. The page needs no wasm. Its × goes from an entry to the list and
+from the list to the lobby, and its header has the demo of the entry, which opens in another tab. `encyclopedia.css` is its look, white pages on the Alto's gray, which the iOS app
+uses too. The build copies the pictures to `encyclopedia/pictures/`, beside the page, where the same `src` finds them as in the iOS app.
+How to write an entry is in [`resources/help/README.md`](../resources/help/README.md#the-encyclopedia).
 
 ### Credits
 

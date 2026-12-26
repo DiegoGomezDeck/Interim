@@ -36,6 +36,13 @@ TEST_CASE("RoomJSON gives no backport label to a room or a run that does not say
   CHECK(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"One\", \"drive0\": null}]}").backportLabel().empty());
 }
 
+TEST_CASE("RoomJSON reads the entry of the Encyclopedia that tells the story of a room or of a run, and none when it does not say one") {
+  CHECK(RoomJSON::read("x.json", "{\"entry\": \"pygmalion\", \"drive0\": null, \"backport\": \"full\", \"snapshots\": []}").entry() == "pygmalion");
+  CHECK(RoomJSON::read("x.json", "{\"entry\": \"laurel\", \"machines\": [{\"label\": \"One\", \"drive0\": null}]}").entry() == "laurel");
+  CHECK(RoomJSON::read("x.json", "{\"drive0\": null}").entry().empty());
+  CHECK(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"One\", \"drive0\": null}]}").entry().empty());
+}
+
 TEST_CASE("RoomJSON refuses a backport other than full or partial, naming the room or the run") {
   CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"backport\": true, \"machines\": [{\"label\": \"One\", \"drive0\": null}]}"),
                        "the room x.json says backport true: it is \"full\" or \"partial\"", std::invalid_argument);

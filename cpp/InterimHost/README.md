@@ -175,7 +175,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   restricted resources, as `Run` says it of one run. `RunRoom` is the room of a run, as it is now (its host address may have
   been chosen), with the snapshots its file names.
 - Lobby cards (`lobby/`): `LobbyCard` is what the card of a room (`ofRoom`) or of a run (`ofRun`) shows: its name,
-  description, how many Altos a room has, `LobbyIcon`s, details, background and screenshot, and, when the app lacks one of its packs, the `note` on
+  description, how many Altos a room has, the entry of the Encyclopedia that tells its story, `LobbyIcon`s, details, background and screenshot, and, when the app lacks one of its packs, the `note` on
   it and the `explanation` for who chooses it. `LobbyPage` is how many cards a page takes side by side, how wide and how far apart, with the
   widths of the web lobby's `index.html`: upright cards of at least 240 points, or, on a page no wider than 700 or no
   taller than 500, as an iPhone's, lying ones of at least 300. `LobbyCardShape` is one of the two shapes, given the height its

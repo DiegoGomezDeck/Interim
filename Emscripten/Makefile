@@ -105,6 +105,9 @@ ROOM_FILES           := $(wildcard $(ROOMS_DIR)/*.json)
 APP_ROOM_FILES       := $(patsubst $(ROOMS_DIR)/%,$(BUILD_DIR)/app/rooms/%,$(ROOM_FILES))
 HELP_FILES           := $(shell find $(HELP_DIR) -name '*.html')
 APP_HELP_FILES       := $(patsubst $(HELP_DIR)/%,$(BUILD_DIR)/app/help/%,$(HELP_FILES))
+ENTRY_PICTURES_DIR   := $(HELP_DIR)/encyclopedia/pictures
+ENTRY_PICTURES       := $(wildcard $(ENTRY_PICTURES_DIR)/*.jpg $(ENTRY_PICTURES_DIR)/*.png)
+APP_ENTRY_PICTURES   := $(patsubst $(HELP_DIR)/%,$(BUILD_DIR)/app/%,$(ENTRY_PICTURES))
 ROOM_LIST            := $(BUILD_DIR)/app/rooms/index.json
 SCREENSHOT_FILES     := $(wildcard $(SCREENSHOTS_DIR)/*.png)
 APP_SCREENSHOT_FILES := $(patsubst $(SCREENSHOTS_DIR)/%,$(BUILD_DIR)/app/screenshots/%,$(SCREENSHOT_FILES))
@@ -138,7 +141,7 @@ UNIT_OBJECTS := $(foreach s,$(UNIT_SOURCES),$(call unitObject,$(s)))
 
 .PHONY: app pictures lib tests unit-test $(STALE_FILES)
 
-app: $(APP_JS) $(APP_FILES) $(APP_RUN_FILES) $(APP_ROOM_FILES) $(APP_HELP_FILES) $(RUN_LIST) $(ROOM_LIST) pictures
+app: $(APP_JS) $(APP_FILES) $(APP_RUN_FILES) $(APP_ROOM_FILES) $(APP_HELP_FILES) $(APP_ENTRY_PICTURES) $(RUN_LIST) $(ROOM_LIST) pictures
 
 pictures: $(APP_SCREENSHOT_FILES) $(SCREENSHOT_LIST) $(APP_BACKGROUND_FILES) $(STALE_BACKGROUNDS)
 
@@ -163,6 +166,10 @@ $(BUILD_DIR)/app/rooms/%: $(ROOMS_DIR)/%
 	cp $< $@
 
 $(BUILD_DIR)/app/help/%: $(HELP_DIR)/%
+	@mkdir -p $(@D)
+	cp $< $@
+
+$(BUILD_DIR)/app/encyclopedia/%: $(HELP_DIR)/encyclopedia/%
 	@mkdir -p $(@D)
 	cp $< $@
 

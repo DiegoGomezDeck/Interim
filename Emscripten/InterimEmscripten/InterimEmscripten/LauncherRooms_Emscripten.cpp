@@ -52,6 +52,7 @@ val LauncherRooms_Emscripten::roomOf(int index) const {
   shown.set("details",       details);
   shown.set("screenshot",    room.screenshot());
   shown.set("backportLabel", room.backportLabel());
+  shown.set("entry",         room.entry());
   shown.set("icons",         LobbyIconObjects_Emscripten::of(LobbyIcons::of(room, readyIn(room))));
   BackgroundObject_Emscripten::addTo(&shown, room.background());
   return shown;

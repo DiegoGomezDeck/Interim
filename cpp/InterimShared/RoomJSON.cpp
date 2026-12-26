@@ -15,6 +15,7 @@
 
 const std::string RoomJSON::NONE             = "";
 const std::string RoomJSON::MACHINES         = "machines";
+const std::string RoomJSON::ENTRY            = "entry";
 const std::string RoomJSON::LABEL            = "label";
 const std::string RoomJSON::HOST_ADDRESS     = "hostAddress";
 const std::string RoomJSON::DRIVE_0          = "drive0";
@@ -22,7 +23,7 @@ const std::string RoomJSON::LIST_OF_MACHINES = "it is a list of machines, each a
 
 Room RoomJSON::ofRun(const Run& run, const FlatJSONObject& json) {
   const std::string owner = RunJSON::nameOf(run.file());
-  return Room(run).withBackportLabel(BackportJSON::readLabel(owner, json)).withSnapshots(NamedSnapshotsJSON::read(owner, json));
+  return Room(run).withBackportLabel(BackportJSON::readLabel(owner, json)).withEntry(json.textOr(ENTRY, NONE)).withSnapshots(NamedSnapshotsJSON::read(owner, json));
 }
 
 Room RoomJSON::read(const std::string& file, const std::string& json) {
@@ -39,6 +40,7 @@ Room RoomJSON::read(const std::string& file, const std::string& json) {
               FlagJSON::read("the room " + file, room, "featured"),
               TopicsJSON::read("the room " + file, room),
               BackportJSON::readLabel("the room " + file, room),
+              room.textOr(ENTRY, NONE),
               placed,
               NamedSnapshotsJSON::read("the room " + file, room));
 }

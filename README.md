@@ -154,5 +154,5 @@ Pull requests are welcome: read [CONTRIBUTING.md](CONTRIBUTING.md) first. The sc
 Interim's own code, tools and texts are MIT: see [LICENSE](LICENSE). What comes from others is in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 The license does not cover the Alto's ROMs, disks and documents, which the scripts download from the sites that keep them, nor the
-[screenshots](resources/screenshots/README.md) and some [background images](resources/backgrounds/README.md), which show the work of others. Interim is not
+[screenshots](resources/screenshots/README.md), some [background images](resources/backgrounds/README.md) and the pictures of the [Encyclopedia](resources/help/README.md#the-encyclopedia), which show the work of others. Interim is not
 affiliated with Xerox, PARC, SRI International or the Computer History Museum.
