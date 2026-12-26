@@ -6,11 +6,13 @@ import java.util.Objects;
 
 public class RunText {
 
-   private static final String IVY_PACK        = "ivy.dsk300";
-   private static final String TEX_PACK        = "tex.dsk44";
-   private static final String FETCH_RESOURCES = "./fetch-resources.sh";
-   private static final String BUILD_IVY_PACK  = "./build-ivy-pack.sh";
-   private static final String BUILD_TEX_PACK  = "./build-tex-pack.sh";
+   private static final String IVY_PACK               = "ivy.dsk300";
+   private static final String TEX_PACK               = "tex.dsk44";
+   private static final String MOCKINGBIRD_PACK       = "mockingbird.dsk44";
+   private static final String FETCH_RESOURCES        = "./fetch-resources.sh";
+   private static final String BUILD_IVY_PACK         = "./build-ivy-pack.sh";
+   private static final String BUILD_TEX_PACK         = "./build-tex-pack.sh";
+   private static final String BUILD_MOCKINGBIRD_PACK = "./build-mockingbird-pack.sh";
 
    private static String pack(int unit, final String path) {
       final String file = path.isEmpty() ? "none" : RunText.fileOf(path);
@@ -25,7 +27,10 @@ public class RunText {
       if (Objects.equals(RunText.fileOf(pack), RunText.IVY_PACK)) {
          return RunText.BUILD_IVY_PACK;
       }
-      return Objects.equals(RunText.fileOf(pack), RunText.TEX_PACK) ? RunText.BUILD_TEX_PACK : RunText.FETCH_RESOURCES;
+      if (Objects.equals(RunText.fileOf(pack), RunText.TEX_PACK)) {
+         return RunText.BUILD_TEX_PACK;
+      }
+      return Objects.equals(RunText.fileOf(pack), RunText.MOCKINGBIRD_PACK) ? RunText.BUILD_MOCKINGBIRD_PACK : RunText.FETCH_RESOURCES;
    }
 
    private static boolean makesOneOf(final String script, final List<String> packs) {
@@ -47,7 +52,8 @@ public class RunText {
    private static String scriptsFor(final List<String> packs) {
       final String fetch = RunText.withScript("", RunText.FETCH_RESOURCES, packs);
       final String ivy   = RunText.withScript(fetch, RunText.BUILD_IVY_PACK, packs);
-      return RunText.withScript(ivy, RunText.BUILD_TEX_PACK, packs);
+      final String tex   = RunText.withScript(ivy, RunText.BUILD_TEX_PACK, packs);
+      return RunText.withScript(tex, RunText.BUILD_MOCKINGBIRD_PACK, packs);
    }
 
    public static List<String> details(final Run run) {
