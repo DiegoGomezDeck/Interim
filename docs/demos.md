@@ -101,6 +101,8 @@ of what it shows, folded, with links to its sources: Wikipedia, those who made i
 - `sil` draws circuits and `icarus` chips, and their help makes an adder and a transistor step by step. `sil` also has three drawings of PARC to open, of 1981:
   the circuit and the wiring of the optical mouse, and the 900 little squares of its chip. `./fetch-resources.sh` adds them to a copy of the pack of `stancsl`.
 - `menuedit` draws the menu of a program with the mouse, in 1978: its help compiles it with a small program of ours in BCPL and uses it.
+- `tajo` is a small version for the Alto, of October 1980, of the windows where Xerox's programmers worked: they overlap, and you move them, stretch them, turn them into
+  icons, and open and write files in them, with menus under the pointer. With it goes Blow, a tool of theirs. `./fetch-resources.sh` builds its pack.
 - The Alto of BYTE's article of September 1981: the run `stancsl` is a disk of Stanford's Computer Science Department of that year, with
   Neptune, Draw and Icarus. Its Executive asks for a name and a password, and any will do.
 

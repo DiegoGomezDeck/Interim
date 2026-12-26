@@ -325,6 +325,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `ugh.json` | Alto II XM | 1K | `disks/diablo/good/ugh.dsk`, built by `fetch-resources.sh` | `UGH`, then its commands: letters typed or chords of the keyset |
 | `viewdata.json` | Alto II XM | 1K | `disks/diablo/good/viewdata.dsk`, built by `fetch-resources.sh` | `ViewData`, then RETURN four times |
 | `menuedit.json` | Alto II XM | 1K | `disks/diablo/good/menuedit.dsk`, built by `fetch-resources.sh` | `MenuEdit`, two `Bcpl`, `Bldr` and `Lamp` |
+| `tajo.json` | Alto II XM | 3K | `disks/diablo/good/tajo.dsk`, built by `fetch-resources.sh` | `Mesa.image SmallAltoTajo Blow`, then the mouse; on 1K it is slower |
 | `fog.json` | Alto II XM | 1K | `disks/diablo/good/fog.dsk`, built by `fetch-resources.sh` | `Laurel`, then its commands Get and Run with the mouse, and `Hare.txt` and `Fog` |
 | `mockingbird.json` | Alto II XM | 3K | `disks/diablo/mockingbird.dsk44`, built by `./build-mockingbird-pack.sh` | `Mesa.image music.bcd ballgame`, then `demo` as the name of another score |
 | `straw.json` | Alto II XM | 3K | `disks/diablo/straw.dsk44`, built by `./build-straw-pack.sh` | `Mesa.image Straw`, then the mouse, and `Page.press` to save the page |
