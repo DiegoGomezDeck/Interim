@@ -32,6 +32,7 @@ public class BackgroundColor {
    }
 
    public static final String BLACK = "#000000";
+   public static final String GRAY  = "#808080";
 
    public static boolean isBackgroundColor(final String text) {
       return SharedConversions.toInt(text.length()) == BackgroundColor.LENGTH && text.charAt(0) == BackgroundColor.MARK

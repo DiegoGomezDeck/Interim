@@ -1,7 +1,5 @@
 package com.consultar.interim.shared;
 
-import java.util.Objects;
-
 public class Background {
 
    private final String _color;
@@ -9,12 +7,17 @@ public class Background {
    private final String _fit;
    private final String _credit;
 
-   public static final String FILL = "fill";
-   public static final String FIT  = "fit";
-   public static final String TILE = "tile";
+   private String colorWhenNoneIsSaid() {
+      return hasImage() ? BackgroundColor.BLACK : BackgroundColor.GRAY;
+   }
+
+   public static final String FILL     = "fill";
+   public static final String FIT      = "fit";
+   public static final String TILE     = "tile";
+   public static final String NO_COLOR = "";
 
    public static Background none() {
-      return new Background(BackgroundColor.BLACK);
+      return new Background(Background.NO_COLOR);
    }
 
    public Background(final String color) {
@@ -39,11 +42,11 @@ public class Background {
    }
 
    public final String color() {
-      return _color;
+      return hasColor() ? _color : colorWhenNoneIsSaid();
    }
 
    public final boolean hasColor() {
-      return !Objects.equals(_color, BackgroundColor.BLACK);
+      return !_color.isEmpty();
    }
 
    public final String image() {

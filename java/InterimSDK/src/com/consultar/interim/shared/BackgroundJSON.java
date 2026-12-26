@@ -14,7 +14,7 @@ public class BackgroundJSON {
 
    private static String color(final String owner, final FlatJSONObject object) {
       if (!object.has(BackgroundJSON.COLOR)) {
-         return BackgroundColor.BLACK;
+         return Background.NO_COLOR;
       }
       if (!object.hasText(BackgroundJSON.COLOR) || !BackgroundColor.isBackgroundColor(object.text(BackgroundJSON.COLOR))) {
          throw new IllegalArgumentException(
