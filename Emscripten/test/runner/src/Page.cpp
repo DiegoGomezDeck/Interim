@@ -11,14 +11,17 @@
 
 
 
-const std::string Page::CLICK_POINT = R"(selector => {
-  const element = document.querySelector(selector);
+const std::string Page::CLICK_POINT = R"(async selector => {
+  const element        = document.querySelector(selector);
+  const middleInAFrame = () => new Promise(resolve => requestAnimationFrame(() => {
+    const box = element.getBoundingClientRect();
+    resolve({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
+  }));
   element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  const box = element.getBoundingClientRect();
-  const x   = box.left + box.width / 2;
-  const y   = box.top + box.height / 2;
-  const hit = document.elementFromPoint(x, y);
-  return { x, y, hit: hit !== null && (hit === element || element.contains(hit)) };
+  const before   = await middleInAFrame();
+  const { x, y } = await middleInAFrame();
+  const hit      = document.elementFromPoint(x, y);
+  return { x, y, still: x === before.x && y === before.y, hit: hit !== null && (hit === element || element.contains(hit)) };
 })";
 
 const std::string Page::PAGE_HOOKS = R"((() => {
@@ -237,12 +240,12 @@ void Page::click(const std::string& selector) const {
         throw;
       }
     }
-    if (!point.isNull() && point["hit"].asBoolean()) {
+    if (!point.isNull() && point["still"].asBoolean() && point["hit"].asBoolean()) {
       mouseClick(point["x"].asNumber(), point["y"].asNumber());
       return;
     }
     if (std::chrono::steady_clock::now() > deadline) {
-      throw std::runtime_error("page.click: " + selector + " intercepts no pointer events at its middle");
+      throw std::runtime_error("page.click: " + selector + " does not stand still or intercepts no pointer events at its middle");
     }
     std::this_thread::sleep_for(std::chrono::milliseconds(POLL_MILLIS));
   }

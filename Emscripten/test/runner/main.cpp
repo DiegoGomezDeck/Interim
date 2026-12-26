@@ -10,6 +10,7 @@
 #include "LauncherChecks.hpp"
 #include "LayoutChecks.hpp"
 #include "MusicChecks.hpp"
+#include "PageChecks.hpp"
 #include "ParallelChecks.hpp"
 #include "PowerChecks.hpp"
 #include "ProgramChecks.hpp"
@@ -56,6 +57,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   chrome->start();
   const BrowserTests       tests(TestBuild(build, resourcesOf(build)), *chrome, *webKit);
   const ProgramChecks      programs(tests);
+  const PageChecks         pages(tests);
   const StartChecks        start(tests);
   const RunFileChecks      runFiles(tests);
   const LayoutChecks       layout(tests);
@@ -87,6 +89,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   cable.addTo(longOnes);
   const std::vector<Check*> first = longOnes.all();
   programs.addTo(independent);
+  pages.addTo(independent);
   start.addTo(independent);
   runFiles.addTheAltoIRunsTo(independent);
   layout.addTo(independent);
