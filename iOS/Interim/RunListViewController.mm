@@ -45,6 +45,7 @@ static NSString* const LINE           = @"\n";
 static NSString* const SPACE          = @"  ";
 static const CGFloat   BAND_PADDING   = 12;
 static const CGFloat   TITLE_SIZE     = 17;
+static const CGFloat   UNMEASURED     = 0;
 
 enum LobbySection : NSInteger {
   TOOLS_SECTION,
@@ -70,7 +71,7 @@ static NSString* textOf(const std::string& text) {
   LobbyToolsView*                               _tools;
   LobbyThumbnails*                              _thumbnails;
   LobbyCardCell*                                _measuredCard;
-  NSMutableDictionary<NSIndexPath*, NSNumber*>* _rowHeights;
+  NSMutableDictionary<NSIndexPath*, NSNumber*>* _rowBodyHeights;
   CGSize                                        _laidOutPage;
 }
 
@@ -82,16 +83,16 @@ static NSString* textOf(const std::string& text) {
                          delegate:(id<RunListDelegate>)delegate {
   self = [super initWithCollectionViewLayout:[[UICollectionViewFlowLayout alloc] init]];
   if (self) {
-    _catalogue  = catalogue;
-    _rooms      = rooms;
-    _folder     = folder;
-    _restricted = restricted;
-    _files      = files;
-    _selection  = std::make_unique<LobbySelection>([self entries]);
-    _delegate   = delegate;
-    _thumbnails = [[LobbyThumbnails alloc] init];
-    _rowHeights = [NSMutableDictionary dictionary];
-    self.title  = TITLE;
+    _catalogue      = catalogue;
+    _rooms          = rooms;
+    _folder         = folder;
+    _restricted     = restricted;
+    _files          = files;
+    _selection      = std::make_unique<LobbySelection>([self entries]);
+    _delegate       = delegate;
+    _thumbnails     = [[LobbyThumbnails alloc] init];
+    _rowBodyHeights = [NSMutableDictionary dictionary];
+    self.title      = TITLE;
   }
   return self;
 }
@@ -164,7 +165,7 @@ static NSString* textOf(const std::string& text) {
 
 - (void)showTheSelection {
   [self selectTheCards];
-  [_rowHeights removeAllObjects];
+  [_rowBodyHeights removeAllObjects];
   [UIView performWithoutAnimation:^{
     [self.collectionView reloadSections:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(ROOMS_SECTION, SECTIONS - ROOMS_SECTION)]];
   }];
@@ -296,7 +297,7 @@ static NSString* textOf(const std::string& text) {
 - (void)showTheCardsAgain {
   [self placeTheTools];
   _measuredCard = [[LobbyCardCell alloc] initWithFrame:CGRectZero];
-  [_rowHeights removeAllObjects];
+  [_rowBodyHeights removeAllObjects];
   [self.collectionViewLayout invalidateLayout];
   [self.collectionView reloadData];
 }
@@ -330,32 +331,37 @@ static NSString* textOf(const std::string& text) {
 - (UICollectionViewCell*)collectionView:(UICollectionView*)collectionView cellForItemAtIndexPath:(NSIndexPath*)indexPath {
   LobbyCardCell*       cell  = [collectionView dequeueReusableCellWithReuseIdentifier:CARD forIndexPath:indexPath];
   const LobbyCard      card  = [self cardAt:indexPath];
-  const LobbyCardShape shape = [self page].cardShape();
+  const LobbyCardShape shape = [self shapeAt:indexPath];
   [cell showCard:card command:[self commandFoundAt:indexPath] shape:shape];
   [cell showThumbnail:card.hasScreenshot() ? [_thumbnails thumbnailOf:textOf(card.screenshot()) size:PageGeometry::cgRectOf(shape.thumbnailFrame()).size] : nil];
   return cell;
 }
 
 - (CGSize)collectionView:(UICollectionView*)collectionView layout:(UICollectionViewLayout*)layout sizeForItemAtIndexPath:(NSIndexPath*)indexPath {
-  return CGSizeMake([self page].cardWidth(), [self rowHeightAt:indexPath]);
+  const LobbyCardShape shape = [self shapeAt:indexPath];
+  return CGSizeMake(shape.width(), shape.height());
 }
 
-- (CGFloat)rowHeightAt:(NSIndexPath*)indexPath {
+- (LobbyCardShape)shapeAt:(NSIndexPath*)indexPath {
+  return [self page].cardShape([self rowBodyHeightAt:indexPath]);
+}
+
+- (CGFloat)rowBodyHeightAt:(NSIndexPath*)indexPath {
   const NSInteger    columns = [self page].columns();
   NSIndexPath* const first   = [NSIndexPath indexPathForItem:indexPath.item - indexPath.item % columns inSection:indexPath.section];
-  if (_rowHeights[first] == nil) {
-    _rowHeights[first] = @([self tallestOfTheRowFrom:first columns:columns]);
+  if (_rowBodyHeights[first] == nil) {
+    _rowBodyHeights[first] = @([self tallestBodyOfTheRowFrom:first columns:columns]);
   }
-  return _rowHeights[first].doubleValue;
+  return _rowBodyHeights[first].doubleValue;
 }
 
-- (CGFloat)tallestOfTheRowFrom:(NSIndexPath*)first columns:(NSInteger)columns {
+- (CGFloat)tallestBodyOfTheRowFrom:(NSIndexPath*)first columns:(NSInteger)columns {
   const NSInteger end     = std::min(first.item + columns, [self collectionView:self.collectionView numberOfItemsInSection:first.section]);
   CGFloat         tallest = 0;
   for (NSInteger item = first.item; item < end; item++) {
     NSIndexPath* const place = [NSIndexPath indexPathForItem:item inSection:first.section];
-    [_measuredCard showCard:[self cardAt:place] command:[self commandFoundAt:place] shape:[self page].cardShape()];
-    tallest = std::max(tallest, [_measuredCard neededHeight]);
+    [_measuredCard showCard:[self cardAt:place] command:[self commandFoundAt:place] shape:[self page].cardShape(UNMEASURED)];
+    tallest = std::max(tallest, [_measuredCard bodyHeight]);
   }
   return tallest;
 }

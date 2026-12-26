@@ -20,16 +20,16 @@ private:
 
   double textTop(int text) const;
 
-  double textsBottom() const;
+  double textsHeight() const;
 
 public:
   LobbyCardLayout(const LobbyCardShape& shape, const std::vector<double>& textHeights, double traitsHeight);
 
-  double height() const;
+  double bodyHeight() const;
 
   PageRect textFrame(int text) const;
 
-  PageRect traitsFrame(double cardHeight) const;
+  PageRect traitsFrame() const;
 
 };
 

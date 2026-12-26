@@ -38,7 +38,7 @@ public:
 
   double cardWidth() const;
 
-  LobbyCardShape cardShape() const;
+  LobbyCardShape cardShape(double bodyHeight) const;
 
 };
 

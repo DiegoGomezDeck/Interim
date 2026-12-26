@@ -8,7 +8,7 @@
 
 class LobbyCardShape {
 private:
-  static constexpr double THUMBNAIL_PROPORTION   = 3.0 / 4.0;
+  static constexpr double LOWEST_THUMBNAIL       = 1.0 / 3.0;
   static constexpr double LYING_THUMBNAIL_WIDTH  = 72;
   static constexpr double LYING_THUMBNAIL_HEIGHT = 96;
   static constexpr double SIDE_PADDING           = 16;
@@ -17,26 +17,33 @@ private:
   static constexpr double LYING_SIDE_PADDING     = 12;
   static constexpr double LYING_PADDING          = 10;
 
-  double    _width;
+  PageSize  _size;
   PageSize  _thumbnail;
-  PagePoint _textCorner;
+  PagePoint _bodyCorner;
   double    _sidePadding;
+  double    _topPadding;
   double    _bottomPadding;
 
-  LobbyCardShape(double width, const PageSize& thumbnail, const PagePoint& textCorner, double sidePadding, double bottomPadding);
+  LobbyCardShape(const PageSize& size, const PageSize& thumbnail, const PagePoint& bodyCorner, double sidePadding, double topPadding, double bottomPadding);
+
+  static double altoScreenHeight(double width);
 
 public:
-  static LobbyCardShape upright(double width);
+  static LobbyCardShape upright(double width, double bodyHeight);
 
-  static LobbyCardShape lying(double width);
+  static LobbyCardShape lying(double width, double bodyHeight);
 
   double width() const;
+
+  double height() const;
 
   PageRect thumbnailFrame() const;
 
   PagePoint textCorner() const;
 
   double bodyWidth() const;
+
+  double topPadding() const;
 
   double bottomPadding() const;
 

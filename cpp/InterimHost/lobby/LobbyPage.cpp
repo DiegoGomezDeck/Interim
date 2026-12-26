@@ -41,6 +41,6 @@ double LobbyPage::cardWidth() const {
   return std::floor((contentWidth() - (columns() - 1) * gap()) / columns());
 }
 
-LobbyCardShape LobbyPage::cardShape() const {
-  return isCompact() ? LobbyCardShape::lying(cardWidth()) : LobbyCardShape::upright(cardWidth());
+LobbyCardShape LobbyPage::cardShape(double bodyHeight) const {
+  return isCompact() ? LobbyCardShape::lying(cardWidth(), bodyHeight) : LobbyCardShape::upright(cardWidth(), bodyHeight);
 }

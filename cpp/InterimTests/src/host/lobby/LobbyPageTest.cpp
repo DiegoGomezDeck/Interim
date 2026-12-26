@@ -45,3 +45,9 @@ TEST_CASE("LobbyPage centers its cards on a page wider than 1240, as the web lob
   CHECK(page.cardWidth() == 283);
   CHECK(page.sideMargin() == 63 + 24);
 }
+
+TEST_CASE("LobbyPage gives its upright cards the proportion of the Alto screen and its lying ones the height of their body") {
+  CHECK(LobbyPage(IPAD_PORTRAIT).cardShape(160).height() == 511);
+  CHECK(LobbyPage(IPAD_LANDSCAPE).cardShape(160).height() == 367);
+  CHECK(LobbyPage(IPHONE_PORTRAIT).cardShape(160).height() == 160);
+}

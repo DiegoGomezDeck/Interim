@@ -109,8 +109,8 @@ static NSString* textOf(const std::string& text) {
   return LobbyCardLayout(*_shape, heights, [_traitsView heightForWidth:width]);
 }
 
-- (CGFloat)neededHeight {
-  return ceil([self cardLayout].height());
+- (CGFloat)bodyHeight {
+  return ceil([self cardLayout].bodyHeight());
 }
 
 - (void)layoutSubviews {
@@ -122,7 +122,7 @@ static NSString* textOf(const std::string& text) {
   }
   _thumbnailView.frame     = PageGeometry::cgRectOf(_shape->thumbnailFrame());
   _noScreenshotLabel.frame = _thumbnailView.frame;
-  _traitsView.frame        = PageGeometry::cgRectOf(layout.traitsFrame(self.contentView.bounds.size.height));
+  _traitsView.frame        = PageGeometry::cgRectOf(layout.traitsFrame());
 }
 
 - (void)setHighlighted:(BOOL)highlighted {

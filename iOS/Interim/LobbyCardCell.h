@@ -18,6 +18,6 @@ class LobbyCard;
 
 - (void)showThumbnail:(UIImage*)thumbnail;
 
-- (CGFloat)neededHeight;
+- (CGFloat)bodyHeight;
 
 @end

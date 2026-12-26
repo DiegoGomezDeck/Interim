@@ -40,6 +40,7 @@ static const NSInteger   ROOMS                  = 1;
 static const NSInteger   RUNS                   = 2;
 static const int         MANY                   = 40;
 static const CGSize      IPAD                   = {834, 1210};
+static const CGSize      IPAD_LANDSCAPE         = {1210, 834};
 static const CGSize      IPHONE                 = {402, 874};
 static const CGFloat     SCREENSHOT_WHITE       = 1;
 static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
@@ -256,12 +257,28 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 
 - (void)testPutsTheScreenshotOverTheTextsOnAnIPadAndAtTheirLeftOnAnIPhone {
   LobbyCardCell* upright = [self cardAt:0];
-  XCTAssertTrue(CGRectEqualToRect(upright.thumbnailView.frame, CGRectMake(0, 0, 383, 287.25)));
-  XCTAssertGreaterThan(upright.nameLabel.frame.origin.y, CGRectGetMaxY(upright.thumbnailView.frame));
+  XCTAssertTrue(CGRectEqualToRect(upright.thumbnailView.frame, CGRectMake(0, 0, 383, upright.nameLabel.frame.origin.y - 14)));
+  XCTAssertGreaterThan(upright.thumbnailView.frame.size.height, 287);
   [self showAPageOf:IPHONE];
   LobbyCardCell* lying = [self cardAt:0];
   XCTAssertTrue(CGRectEqualToRect(lying.thumbnailView.frame, CGRectMake(0, 0, 72, 96)));
   XCTAssertGreaterThan(lying.nameLabel.frame.origin.x, CGRectGetMaxX(lying.thumbnailView.frame));
+}
+
+- (void)testGivesTheCardsOfAnIPadTheProportionOfTheAltoScreenUprightAndLyingAndLeavesTheOnesOfAnIPhoneAsLowAsTheirTexts {
+  XCTAssertEqual([self frameOfCard:0].size.height, 511);
+  [self showAPageOf:IPAD_LANDSCAPE];
+  XCTAssertEqual([self frameOfCard:0].size.width, 275);
+  XCTAssertEqual([self frameOfCard:0].size.height, 367);
+  [self showAPageOf:IPHONE];
+  XCTAssertLessThan([self frameOfCard:0].size.height, 200);
+}
+
+- (void)testPutsTheNamesOfTheCardsOfARowAtTheSameHeight {
+  LobbyCardCell* games     = [self cardAt:0];
+  LobbyCardCell* smalltalk = [self cardAt:1];
+  XCTAssertGreaterThan(smalltalk.noteLabel.frame.size.height, games.noteLabel.frame.size.height);
+  XCTAssertEqual(games.nameLabel.frame.origin.y, smalltalk.nameLabel.frame.origin.y);
 }
 
 - (void)testKeepsEveryPartOfACardInsideIt {
