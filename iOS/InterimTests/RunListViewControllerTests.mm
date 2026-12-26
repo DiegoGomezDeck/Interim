@@ -39,6 +39,8 @@ static const char* const WITH_PINBALL           = "{\"name\": \"Disk\", \"topics
 static const NSInteger   ROOMS                  = 1;
 static const NSInteger   RUNS                   = 2;
 static const int         MANY                   = 40;
+static const NSRange     COUNT_AND_TOPIC        = {0, 2};
+static const double      SCROLL_STEP            = 0.02;
 static const CGSize      IPAD                   = {834, 1210};
 static const CGSize      IPAD_LANDSCAPE         = {1210, 834};
 static const CGSize      IPHONE                 = {402, 874};
@@ -483,6 +485,62 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
     XCTAssertTrue(CGSizeEqualToSize(count.bounds.size, CGSizeMake(24, 24)));
     XCTAssertEqual(count.layer.cornerRadius, 12);
   }
+}
+
+- (void)listManyRoomsWithTopics {
+  for (int room = 0; room < MANY; room++) {
+    _roomFolder.add("room-" + std::to_string(room) + ".json", FEATURED_ROOM);
+  }
+  [self listTheFolder];
+}
+
+- (void)checkTheTraitsOfTheCardsInSight {
+  XCTAssertGreaterThan(_controller.collectionView.visibleCells.count, 0u);
+  for (LobbyCardCell* card in _controller.collectionView.visibleCells) {
+    XCTAssertTrue([card.traitsView.texts containsObject:@"Games"]);
+    for (UIView* trait in [card.traitsView.subviews subarrayWithRange:COUNT_AND_TOPIC]) {
+      XCTAssertTrue(CGSizeEqualToSize(trait.bounds.size, CGSizeMake(24, 24)));
+      XCTAssertTrue(CGRectContainsRect(card.bounds, [trait convertRect:trait.bounds toView:card]));
+    }
+  }
+}
+
+- (void)testDrawsTheTraitsOfEveryCardThatComesIntoSightWhileItScrolls {
+  [self listManyRoomsWithTopics];
+  UICollectionView* cards = _controller.collectionView;
+  for (const CGSize page : { IPAD, IPHONE }) {
+    [self showAPageOf:page];
+    for (CGFloat top = 0; top < cards.contentSize.height - page.height; top += page.height / 8) {
+      cards.contentOffset = CGPointMake(0, top);
+      [self waitForTheNextLayout];
+      [self checkTheTraitsOfTheCardsInSight];
+    }
+  }
+}
+
+- (void)waitForTheNextLayout {
+  [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:SCROLL_STEP]];
+  [_window layoutIfNeeded];
+}
+
+- (void)testDrawsTheTraitsOfTheCardsInSightWhenThePageTurnsAndTurnsBack {
+  [self listManyRoomsWithTopics];
+  for (const CGSize page : { IPAD, IPAD_LANDSCAPE, IPAD, IPHONE, IPAD }) {
+    [self showAPageOf:page];
+    [self roomAt:MANY / 2];
+    [self checkTheTraitsOfTheCardsInSight];
+  }
+}
+
+- (void)testKeepsTheTraitsOfTheCardsInSightAfterAnotherPageCoveredThem {
+  [self listManyRoomsWithTopics];
+  [self roomAt:MANY / 2];
+  [_controller.navigationController pushViewController:[[UIViewController alloc] init] animated:NO];
+  [self waitForTheNextLayout];
+  [self showAPageOf:IPAD_LANDSCAPE];
+  [_controller.navigationController popViewControllerAnimated:NO];
+  [self waitForTheNextLayout];
+  [self checkTheTraitsOfTheCardsInSight];
 }
 
 - (void)testDescribesARunAndDetailsItsAltoControlRAMAndPacksOnAnIPhone {

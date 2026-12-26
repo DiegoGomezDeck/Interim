@@ -15,12 +15,15 @@ static NSString* textOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
 }
 
-@implementation LobbyTraitsView
+@implementation LobbyTraitsView {
+  std::vector<PageSize> _sizes;
+}
 
 - (void)showBackportLabel:(const std::string&)backportLabel altoCount:(int)altoCount named:(const std::string&)altos icons:(const std::vector<LobbyIcon>&)icons details:(const std::vector<std::string>&)details {
   for (UIView* shown in self.subviews) {
     [shown removeFromSuperview];
   }
+  _sizes.clear();
   if (!backportLabel.empty()) {
     [self addBackportPillSaying:textOf(backportLabel)];
   }
@@ -41,6 +44,7 @@ static NSString* textOf(const std::string& text) {
   trait.backgroundColor    = LobbyPalette.highSurface;
   trait.clipsToBounds      = YES;
   [self addSubview:trait];
+  _sizes.push_back(PageGeometry::sizeOf(trait.bounds.size));
 }
 
 - (void)addBackportPillSaying:(NSString*)text {
@@ -80,11 +84,7 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (WrappedRows)rowsForWidth:(CGFloat)width {
-  std::vector<PageSize> sizes;
-  for (UIView* trait in self.subviews) {
-    sizes.push_back(PageGeometry::sizeOf(trait.bounds.size));
-  }
-  return WrappedRows(width, sizes);
+  return WrappedRows(width, _sizes);
 }
 
 - (CGFloat)heightForWidth:(CGFloat)width {
