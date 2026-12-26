@@ -5,6 +5,7 @@ class Run;
 @interface PrintTrayView : UIView
 
 @property(nonatomic, readonly) NSArray<UIImage*>* pageImages;
+@property(nonatomic, readonly) UILabel*           countLabel;
 @property(nonatomic, readonly) UIButton*          shareButton;
 @property(nonatomic, copy) NSData* (^pdfProvider)(void);
 

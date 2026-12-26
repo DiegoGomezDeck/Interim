@@ -7,6 +7,9 @@
 #include "Run.hpp"
 
 static const CGFloat SPACING          = 8;
+static const CGFloat COUNT_HEIGHT     = 20;
+static const CGFloat COUNT_SIZE       = 13;
+static const CGFloat COUNT_ALPHA      = 0.7;
 static const CGFloat BUTTON_HEIGHT    = 44;
 static const CGFloat THUMBNAIL_PIXELS = 444;
 
@@ -34,12 +37,17 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
     _pdfName             = [pdfName copy];
     _pages               = [[UIScrollView alloc] initWithFrame:CGRectZero];
     _thumbnails          = [NSMutableArray array];
+    _countLabel          = [[UILabel alloc] initWithFrame:CGRectZero];
     _shareButton         = [UIButton buttonWithType:UIButtonTypeSystem];
     _shareButton.enabled = NO;
     [_shareButton setTitle:@"Share PDF" forState:UIControlStateNormal];
     [_shareButton addTarget:self action:@selector(sharePDF) forControlEvents:UIControlEventPrimaryActionTriggered];
     _pages.accessibilityLabel = @"Printer";
+    _countLabel.font          = [UIFont systemFontOfSize:COUNT_SIZE];
+    _countLabel.textColor     = [UIColor colorWithWhite:1 alpha:COUNT_ALPHA];
+    [self showTheCount];
     [self addSubview:_pages];
+    [self addSubview:_countLabel];
     [self addSubview:_shareButton];
   }
   return self;
@@ -73,7 +81,13 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
   [_thumbnails addObject:thumbnail];
   [_pages addSubview:thumbnail];
   _shareButton.enabled = YES;
+  [self showTheCount];
   [self setNeedsLayout];
+}
+
+- (void)showTheCount {
+  const NSUInteger sheets = _thumbnails.count;
+  _countLabel.text        = sheets == 0 ? @"No sheets yet" : sheets == 1 ? @"1 sheet" : [NSString stringWithFormat:@"%lu sheets", (unsigned long) sheets];
 }
 
 + (NSString*)titleOfPage:(NSUInteger)page {
@@ -103,9 +117,10 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
 
 - (void)layoutSubviews {
   [super layoutSubviews];
-  const CGFloat pagesHeight = self.bounds.size.height - SPACING - BUTTON_HEIGHT;
-  _pages.frame       = CGRectMake(0, 0, self.bounds.size.width, pagesHeight);
-  _shareButton.frame = CGRectMake(0, pagesHeight + SPACING, self.bounds.size.width, BUTTON_HEIGHT);
+  const CGFloat pagesHeight = self.bounds.size.height - COUNT_HEIGHT - SPACING - BUTTON_HEIGHT;
+  _countLabel.frame  = CGRectMake(0, 0, self.bounds.size.width, COUNT_HEIGHT);
+  _pages.frame       = CGRectMake(0, COUNT_HEIGHT, self.bounds.size.width, pagesHeight);
+  _shareButton.frame = CGRectMake(0, COUNT_HEIGHT + pagesHeight + SPACING, self.bounds.size.width, BUTTON_HEIGHT);
   CGFloat x = 0;
   for (UIImageView* thumbnail in _thumbnails) {
     const CGSize  size  = thumbnail.image.size;

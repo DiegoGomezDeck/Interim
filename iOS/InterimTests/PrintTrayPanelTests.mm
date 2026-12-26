@@ -12,6 +12,7 @@
 #include <vector>
 
 static const CGRect PRINTER                    = { { 0, 0 }, { 160, 200 } };
+static const CGRect PRINTER_OF_THE_CARD        = { { 0, 0 }, { 262, 200 } };
 static const size_t PIXELS_OF_THE_TALLEST_TRAY = 3 * 200;
 
 static const NSTimeInterval OPENING_SECONDS = 20;
@@ -117,6 +118,33 @@ static NSArray<NSNumber*>* grayAt(UIImage* image, size_t x, size_t y) {
   }
   XCTAssertNotNil(presenter.presentedViewController.viewIfLoaded.window);
   return presenter.presentedViewController;
+}
+
+- (void)testSaysHowManySheetsThereAre {
+  XCTAssertEqualObjects(_view.countLabel.text, @"No sheets yet");
+  [_view addPage:blankSheet()];
+  XCTAssertEqualObjects(_view.countLabel.text, @"1 sheet");
+  [_view addPage:blankSheet()];
+  XCTAssertEqualObjects(_view.countLabel.text, @"2 sheets");
+}
+
+- (void)testLetsTheThirdSheetPeekInTheStripOfTheCard {
+  _view.frame = PRINTER_OF_THE_CARD;
+  for (int page = 0; page < 3; page++) {
+    [_view addPage:blankSheet()];
+  }
+  [_view layoutIfNeeded];
+  const CGRect second = [self frameInTheTrayOfPage:@"Page 2"];
+  const CGRect third  = [self frameInTheTrayOfPage:@"Page 3"];
+  XCTAssertLessThan(CGRectGetMaxX(second), CGRectGetMaxX(PRINTER_OF_THE_CARD));
+  XCTAssertLessThan(CGRectGetMinX(third), CGRectGetMaxX(PRINTER_OF_THE_CARD) - CGRectGetWidth(third) / 5);
+  XCTAssertGreaterThan(CGRectGetMaxX(third), CGRectGetMaxX(PRINTER_OF_THE_CARD));
+  XCTAssertGreaterThanOrEqual(CGRectGetMinY(third), CGRectGetMaxY(_view.countLabel.frame));
+}
+
+- (CGRect)frameInTheTrayOfPage:(NSString*)title {
+  UIView* thumbnail = [self thumbnailOfPage:title];
+  return [thumbnail convertRect:thumbnail.bounds toView:_view];
 }
 
 - (void)testListensToATapOnEachThumbnail {
