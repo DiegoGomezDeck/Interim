@@ -13,16 +13,34 @@ TEST_CASE("LobbyCardShape gives an upright card the proportion of the Alto scree
   CHECK(LobbyCardShape::upright(383, 160).height() == 511);
 }
 
-TEST_CASE("LobbyCardShape gives the screenshot of an upright card the width of the card and the height its body leaves") {
-  CHECK(UPRIGHT.thumbnailFrame() == PageRect(0, 0, 330, 280));
-  CHECK(LobbyCardShape::upright(330, 200).thumbnailFrame() == PageRect(0, 0, 330, 240));
+TEST_CASE("LobbyCardShape gives the whole of an upright card to its screenshot, with a panel for its body over the bottom") {
+  CHECK(UPRIGHT.thumbnailFrame() == PageRect(0, 0, 330, 440));
+  CHECK(UPRIGHT.panelFrame() == PageRect(0, 280, 330, 160));
+  CHECK(UPRIGHT.uncoveredThumbnailFrame() == PageRect(0, 0, 330, 280));
   CHECK(UPRIGHT.bodyWidth() == 298);
 }
 
-TEST_CASE("LobbyCardShape makes an upright card taller rather than its screenshot lower than a third of its width") {
+TEST_CASE("LobbyCardShape makes an upright card taller rather than leave less than a third of its width over the panel") {
   const LobbyCardShape shape = LobbyCardShape::upright(330, 400);
-  CHECK(shape.thumbnailFrame() == PageRect(0, 0, 330, 110));
+  CHECK(shape.uncoveredThumbnailFrame() == PageRect(0, 0, 330, 110));
   CHECK(shape.height() == 510);
+}
+
+TEST_CASE("LobbyCardShape shows the whole width of a screenshot on an upright card, so that every Alto of a room is seen, and covers its place on a lying one") {
+  CHECK(UPRIGHT.isUpright());
+  CHECK(LobbyCardShape::upright(330, 0).isUpright());
+  CHECK(UPRIGHT.thumbnailOf(PageSize(606, 808)).width() == 330);
+  CHECK(UPRIGHT.thumbnailOf(PageSize(606, 808)).height() == 440);
+  CHECK(UPRIGHT.thumbnailOf(PageSize(1212, 808)).width() == 330);
+  CHECK(UPRIGHT.thumbnailOf(PageSize(1212, 808)).height() == 220);
+  CHECK_FALSE(LYING.isUpright());
+  CHECK(LYING.thumbnailOf(PageSize(1212, 808)).width() == 72);
+  CHECK(LYING.thumbnailOf(PageSize(1212, 808)).height() == 96);
+}
+
+TEST_CASE("LobbyCardShape puts no panel on a lying card, whose body is beside its screenshot") {
+  CHECK(LYING.panelFrame() == PageRect(0, 0, 0, 0));
+  CHECK(LYING.uncoveredThumbnailFrame() == LYING.thumbnailFrame());
 }
 
 TEST_CASE("LobbyCardShape puts the screenshot of a lying card at the left of its texts, 72 by 96") {

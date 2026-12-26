@@ -6,9 +6,11 @@
 #include <cmath>
 
 
-LobbyCardShape::LobbyCardShape(const PageSize& size, const PageSize& thumbnail, const PagePoint& bodyCorner, double sidePadding, double topPadding, double bottomPadding) :
+LobbyCardShape::LobbyCardShape(const PageSize& size, const PageSize& thumbnail, const PageRect& panel, const PagePoint& bodyCorner, double sidePadding, double topPadding,
+                               double bottomPadding) :
   _size(size),
   _thumbnail(thumbnail),
+  _panel(panel),
   _bodyCorner(bodyCorner),
   _sidePadding(sidePadding),
   _topPadding(topPadding),
@@ -21,13 +23,18 @@ double LobbyCardShape::altoScreenHeight(double width) {
 }
 
 LobbyCardShape LobbyCardShape::upright(double width, double bodyHeight) {
-  const double thumbnailHeight = std::max(std::round(width * LOWEST_THUMBNAIL), altoScreenHeight(width) - bodyHeight);
-  return LobbyCardShape(PageSize(width, thumbnailHeight + bodyHeight), PageSize(width, thumbnailHeight), PagePoint(0, thumbnailHeight), SIDE_PADDING, TOP_PADDING, BOTTOM_PADDING);
+  const double   uncovered = std::max(std::round(width * LOWEST_UNCOVERED), altoScreenHeight(width) - bodyHeight);
+  const PageSize size(width, uncovered + bodyHeight);
+  return LobbyCardShape(size, size, PageRect(0, uncovered, width, bodyHeight), PagePoint(0, uncovered), SIDE_PADDING, TOP_PADDING, BOTTOM_PADDING);
 }
 
 LobbyCardShape LobbyCardShape::lying(double width, double bodyHeight) {
-  return LobbyCardShape(PageSize(width, std::max(LYING_THUMBNAIL_HEIGHT, bodyHeight)), PageSize(LYING_THUMBNAIL_WIDTH, LYING_THUMBNAIL_HEIGHT), PagePoint(LYING_THUMBNAIL_WIDTH, 0),
-                        LYING_SIDE_PADDING, LYING_PADDING, LYING_PADDING);
+  return LobbyCardShape(PageSize(width, std::max(LYING_THUMBNAIL_HEIGHT, bodyHeight)), PageSize(LYING_THUMBNAIL_WIDTH, LYING_THUMBNAIL_HEIGHT), PageRect(0, 0, 0, 0),
+                        PagePoint(LYING_THUMBNAIL_WIDTH, 0), LYING_SIDE_PADDING, LYING_PADDING, LYING_PADDING);
+}
+
+bool LobbyCardShape::isUpright() const {
+  return _panel.width() > 0;
 }
 
 double LobbyCardShape::width() const {
@@ -40,6 +47,18 @@ double LobbyCardShape::height() const {
 
 PageRect LobbyCardShape::thumbnailFrame() const {
   return PageRect(PagePoint(0, 0), _thumbnail);
+}
+
+PageRect LobbyCardShape::uncoveredThumbnailFrame() const {
+  return PageRect(0, 0, _thumbnail.width(), _thumbnail.height() - _panel.height());
+}
+
+PageSize LobbyCardShape::thumbnailOf(const PageSize& screenshot) const {
+  return isUpright() ? PageSize(width(), std::round(width() * screenshot.height() / screenshot.width())) : _thumbnail;
+}
+
+PageRect LobbyCardShape::panelFrame() const {
+  return _panel;
 }
 
 PagePoint LobbyCardShape::textCorner() const {

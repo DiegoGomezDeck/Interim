@@ -334,7 +334,7 @@ static NSString* textOf(const std::string& text) {
   const LobbyCard      card  = [self cardAt:indexPath];
   const LobbyCardShape shape = [self shapeAt:indexPath];
   [cell showCard:card command:[self commandFoundAt:indexPath] shape:shape];
-  [cell showThumbnail:card.hasScreenshot() ? [_thumbnails thumbnailOf:textOf(card.screenshot()) size:PageGeometry::cgRectOf(shape.thumbnailFrame()).size] : nil];
+  [cell showThumbnail:card.hasScreenshot() ? [_thumbnails thumbnailOf:textOf(card.screenshot()) shape:shape] : nil];
   return cell;
 }
 

@@ -134,8 +134,8 @@ The app starts on the Interim Alto Lobby, the runs sorted by file name as the we
 look of the web's (`LobbyCardCell`, `LobbyPalette`): its screenshot (or "No screenshot"), its name, its description, the label of a backport, the icons of what the
 demo has, the web's (`LobbyIcons`), drawn with SF Symbols (`LobbyIconImages`), Ready to use, its topics, Sound and
 Printer, and its Alto, control RAM and packs. The cards have the widths of the web lobby's (`LobbyPage`): on an iPad as many as fit side by side, two in portrait on an 11-inch one and four in landscape, each with the
-proportion of the Alto screen, 606 by 808, the texts at the bottom and the screenshot over them in all the height the longest texts of its row leave (`LobbyCardShape`); on an iPhone, or in a narrow window, the
-screenshot, 72 by 96 points, at the left of the texts. A screenshot covers its place from its top, and `LobbyThumbnails` keeps the
+proportion of the Alto screen, 606 by 808, the screenshot on the whole card, or a wide one, as a room's, whole across its top, and the texts on a dark translucent panel over the bottom, as tall as the longest texts of its row need, without the Alto, control RAM and packs, to leave the screen in sight (`LobbyCardShape`); on an iPhone, or in a narrow window, the
+screenshot, 72 by 96 points, which it covers from its top, at the left of the texts. `LobbyThumbnails` keeps the
 last ones drawn, so that a long lobby scrolls without reading them again. Like the web lobby, it starts on the Highlights, the rooms and runs that say `"featured": true`, or on All with none
 (`LobbySelection` of `cpp/InterimHost`). Over the cards (`LobbyToolsView`, a view of the list itself and not one of its reusable headers, so that the keyboard stays while the cards change), a button for each filter that has some card (`LobbyFiltersView`: Highlights, All,
 Ready to use, each topic, Sound, Printer), in as many rows as they need or, on an iPhone, in one that scrolls sideways, and a field that finds a text in the names, the descriptions and

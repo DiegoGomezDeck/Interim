@@ -1,6 +1,7 @@
 #import "LobbyPalette.h"
 
 static const CGFloat FULL_COMPONENT = 255;
+static const CGFloat PANEL_ALPHA    = 0.85;
 
 @implementation LobbyPalette
 
@@ -10,6 +11,10 @@ static const CGFloat FULL_COMPONENT = 255;
 
 + (UIColor*)background {
   return [self red:0x12 green:0x14 blue:0x17];
+}
+
++ (UIColor*)panel {
+  return [self.background colorWithAlphaComponent:PANEL_ALPHA];
 }
 
 + (UIColor*)surface {

@@ -3,6 +3,7 @@
 #import "PageGeometry.hpp"
 
 #include "lobby/CoveringPicture.hpp"
+#include "lobby/LobbyCardShape.hpp"
 
 static const NSUInteger MOST_KEPT = 60;
 
@@ -19,8 +20,8 @@ static const NSUInteger MOST_KEPT = 60;
   return self;
 }
 
-- (UIImage*)thumbnailOf:(NSString*)path size:(CGSize)size {
-  NSString* key  = [NSStringFromCGSize(size) stringByAppendingString:path];
+- (UIImage*)thumbnailOf:(NSString*)path shape:(const LobbyCardShape&)shape {
+  NSString* key  = [NSStringFromCGRect(PageGeometry::cgRectOf(shape.thumbnailFrame())) stringByAppendingString:path];
   UIImage*  kept = [_kept objectForKey:key];
   if (kept != nil) {
     return kept;
@@ -29,18 +30,20 @@ static const NSUInteger MOST_KEPT = 60;
   if (screenshot == nil) {
     return nil;
   }
-  UIImage* thumbnail = [self cover:size with:screenshot];
+  UIImage* thumbnail = [self cover:shape.thumbnailOf(PageGeometry::sizeOf(screenshot.size)) with:screenshot];
   [_kept setObject:thumbnail forKey:key];
   return thumbnail;
 }
 
-- (UIImage*)cover:(CGSize)size with:(UIImage*)screenshot {
+- (UIImage*)cover:(const PageSize&)size with:(UIImage*)screenshot {
+  const CGRect                   place  = PageGeometry::cgRectOf(PageRect(PagePoint(0, 0), size));
+  const CGRect                   frame  = PageGeometry::cgRectOf(CoveringPicture::frameIn(size, PageGeometry::sizeOf(screenshot.size)));
   UIGraphicsImageRendererFormat* format = [UIGraphicsImageRendererFormat preferredFormat];
   format.opaque         = YES;
   format.preferredRange = UIGraphicsImageRendererFormatRangeStandard;
-  return [[[UIGraphicsImageRenderer alloc] initWithSize:size format:format] imageWithActions:^(UIGraphicsImageRendererContext* context) {
+  return [[[UIGraphicsImageRenderer alloc] initWithSize:place.size format:format] imageWithActions:^(UIGraphicsImageRendererContext* context) {
     CGContextSetInterpolationQuality(context.CGContext, kCGInterpolationHigh);
-    [screenshot drawInRect:PageGeometry::cgRectOf(CoveringPicture::frameIn(PageGeometry::sizeOf(size), PageGeometry::sizeOf(screenshot.size)))];
+    [screenshot drawInRect:frame];
   }];
 }
 

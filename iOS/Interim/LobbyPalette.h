@@ -4,6 +4,8 @@
 
 + (UIColor*)background;
 
++ (UIColor*)panel;
+
 + (UIColor*)surface;
 
 + (UIColor*)highSurface;

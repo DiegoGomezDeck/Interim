@@ -8,6 +8,7 @@ class LobbyCard;
 
 @property(nonatomic, readonly) UIImageView*     thumbnailView;
 @property(nonatomic, readonly) UILabel*         noScreenshotLabel;
+@property(nonatomic, readonly) UIView*          panelView;
 @property(nonatomic, readonly) UILabel*         nameLabel;
 @property(nonatomic, readonly) UILabel*         descriptionLabel;
 @property(nonatomic, readonly) UILabel*         commandLabel;

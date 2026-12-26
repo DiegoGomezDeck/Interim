@@ -29,6 +29,7 @@ static const char* const IVY                    = "{\"name\": \"Ivy\", \"drive0\
 static const char* const PAPER_ROOM             = "{\"name\": \"Paper room\", \"backgroundColor\": \"#f3ead2\", \"machines\": [{\"label\": \"One\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
 static const char* const GAMES_WITH_SOUND       = "{\"name\": \"Games\", \"topics\": [\"games\"], \"utilityPort\": \"loudspeaker\", \"drive0\": \"disks/games.dsk\"}";
 static const char* const CLOCK                  = "{\"name\": \"Clock\", \"topics\": [\"demos\"], \"drive0\": null}";
+static const char* const MISSING_PACK           = "{\"name\": \"Missing\", \"topics\": [\"demos\"], \"drive0\": \"disks/missing.dsk\"}";
 static const char* const DRAWN                  = "{\"name\": \"Drawn\", \"snapshots\": [{\"label\": \"Drawn\", \"file\": \"snapshots/drawn.snapshot\"}], \"drive0\": null}";
 static const char* const READY                  = "{\"name\": \"Ready\", \"topics\": [\"smalltalk\"], \"snapshots\": [{\"label\": \"Ready\", \"file\": \"snapshots/ready.snapshot\"}], \"machines\": [{\"label\": \"One\", \"printer\": \"dover\", \"drive0\": null}]}";
 static const char* const NOWHERE                = "{\"name\": \"Nowhere\", \"machines\": [{\"label\": \"Nope\"}]}";
@@ -255,13 +256,17 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   XCTAssertEqual(smalltalk.origin.y, CGRectGetMaxY(games) + 10);
 }
 
-- (void)testPutsTheScreenshotOverTheTextsOnAnIPadAndAtTheirLeftOnAnIPhone {
+- (void)testPutsTheScreenshotOnTheWholeCardOnAnIPadUnderAPanelWithTheTextsAndAtTheirLeftOnAnIPhone {
   LobbyCardCell* upright = [self cardAt:0];
-  XCTAssertTrue(CGRectEqualToRect(upright.thumbnailView.frame, CGRectMake(0, 0, 383, upright.nameLabel.frame.origin.y - 14)));
-  XCTAssertGreaterThan(upright.thumbnailView.frame.size.height, 287);
+  XCTAssertTrue(CGRectEqualToRect(upright.thumbnailView.frame, CGRectMake(0, 0, 383, 511)));
+  XCTAssertEqual(CGRectGetMaxY(upright.panelView.frame), 511);
+  XCTAssertEqual(upright.panelView.frame.size.width, 383);
+  XCTAssertEqual(upright.panelView.frame.origin.y, upright.nameLabel.frame.origin.y - 14);
+  XCTAssertEqual(CGRectGetMaxY(upright.noScreenshotLabel.frame), upright.panelView.frame.origin.y);
   [self showAPageOf:IPHONE];
   LobbyCardCell* lying = [self cardAt:0];
   XCTAssertTrue(CGRectEqualToRect(lying.thumbnailView.frame, CGRectMake(0, 0, 72, 96)));
+  XCTAssertTrue(CGRectIsEmpty(lying.panelView.frame));
   XCTAssertGreaterThan(lying.nameLabel.frame.origin.x, CGRectGetMaxX(lying.thumbnailView.frame));
 }
 
@@ -281,10 +286,17 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   XCTAssertEqual(games.nameLabel.frame.origin.y, smalltalk.nameLabel.frame.origin.y);
 }
 
+- (void)testLetsTheScreenshotShowThroughThePanelOfACardOnAnIPad {
+  const CGFloat alpha = CGColorGetAlpha([self cardAt:0].panelView.backgroundColor.CGColor);
+  XCTAssertEqualWithAccuracy(alpha, 0.85, 0.01);
+}
+
 - (void)testKeepsEveryPartOfACardInsideIt {
+  _folder.add("a-missing.json", MISSING_PACK);
+  [self listTheFolder];
   for (const CGSize page : { IPAD, IPHONE }) {
     [self showAPageOf:page];
-    LobbyCardCell* card = [self cardAt:1];
+    LobbyCardCell* card = [self cardAt:0];
     XCTAssertGreaterThan(card.nameLabel.frame.size.height, 0);
     XCTAssertGreaterThan(card.traitsView.frame.size.height, 0);
     XCTAssertGreaterThan(card.traitsView.frame.origin.y, CGRectGetMaxY(card.noteLabel.frame));
@@ -300,7 +312,10 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   LobbyCardCell* paper = [self cardAt:1];
   XCTAssertEqualObjects(green.contentView.backgroundColor, ([UIColor colorWithRed:0x24 / 255.0 green:0x48 / 255.0 blue:0x3e / 255.0 alpha:1]));
   XCTAssertEqualObjects(green.nameLabel.textColor, LobbyPalette.text);
-  XCTAssertEqualObjects(paper.nameLabel.textColor, LobbyPalette.background);
+  XCTAssertEqualObjects(paper.nameLabel.textColor, LobbyPalette.text);
+  [self showAPageOf:IPHONE];
+  XCTAssertEqualObjects([self cardAt:0].nameLabel.textColor, LobbyPalette.text);
+  XCTAssertEqualObjects([self cardAt:1].nameLabel.textColor, LobbyPalette.background);
 }
 
 - (void)testShowsTheCardOfARunWithNoBackgroundColorOnTheSurfaceOfTheWeb {
@@ -448,12 +463,22 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   XCTAssertEqualObjects([self cardAt:1].nameLabel.text, @"Smalltalk-80");
 }
 
-- (void)testDescribesARunAndDetailsItsAltoControlRAMAndPacks {
+- (void)testShowsNoTechnicalDetailOnTheCardsOfAnIPadToLeaveTheScreenshotInSight {
+  _folder.add("a-games.json", GAMES_WITH_SOUND);
+  [self listTheFolderWithRooms];
+  XCTAssertEqualObjects([self cardAt:0].traitsView.texts, (@[ @"Games", @"Sound" ]));
+  XCTAssertEqualObjects([self roomAt:1].traitsView.texts, @[]);
+  XCTAssertEqualObjects([self cardAt:1].accessibilityLabel, @"Games, Alto games");
+}
+
+- (void)testDescribesARunAndDetailsItsAltoControlRAMAndPacksOnAnIPhone {
+  [self showAPageOf:IPHONE];
   XCTAssertEqualObjects([self cardAt:0].descriptionLabel.text, @"Alto games");
   XCTAssertEqualObjects([self cardAt:0].traitsView.texts, (@[ @"Alto II XM", @"1K control RAM", @"drive 0: games.dsk" ]));
 }
 
 - (void)testSpeaksACardAsOneButtonWithAllItsTexts {
+  [self showAPageOf:IPHONE];
   XCTAssertTrue([self cardAt:0].isAccessibilityElement);
   XCTAssertEqualObjects([self cardAt:0].accessibilityLabel, @"Games, Alto games, Alto II XM, 1K control RAM, drive 0: games.dsk");
 }
@@ -473,13 +498,14 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   _folder.add("a-tex.json", PARTIAL_BACKPORT);
   [self listTheFolder];
   LobbyTraitsView* traits = [self cardAt:0].traitsView;
-  XCTAssertEqualObjects(traits.texts, (@[ @"Partial backport", @"Office", @"Alto II XM", @"1K control RAM", @"drive 0: games.dsk" ]));
+  XCTAssertEqualObjects(traits.texts, (@[ @"Partial backport", @"Office" ]));
   XCTAssertEqualObjects(traits.subviews.firstObject.backgroundColor, LobbyPalette.accent);
 }
 
-- (void)testDrawsWhatARunHasBeforeItsDetails {
+- (void)testDrawsWhatARunHasBeforeItsDetailsOnAnIPhone {
   _folder.add("a-games.json", GAMES_WITH_SOUND);
   [self listTheFolder];
+  [self showAPageOf:IPHONE];
   XCTAssertEqualObjects([self iconsOf:[self cardAt:0]], (@[ @"Games", @"Sound" ]));
   XCTAssertEqualObjects([self cardAt:0].traitsView.texts, (@[ @"Games", @"Sound", @"Alto II XM", @"1K control RAM", @"drive 0: games.dsk" ]));
 }
@@ -538,9 +564,13 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 }
 
 - (void)saveScreenshot:(NSString*)name white:(CGFloat)white {
+  [self saveScreenshot:name white:white size:CGSizeMake(60, 80)];
+}
+
+- (void)saveScreenshot:(NSString*)name white:(CGFloat)white size:(CGSize)size {
   NSString* folder = [NSString stringWithUTF8String:(_root + "/screenshots").c_str()];
   [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
-  const CGRect page       = CGRectMake(0, 0, 60, 80);
+  const CGRect page       = CGRectMake(0, 0, size.width, size.height);
   UIImage*     screenshot = [[[UIGraphicsImageRenderer alloc] initWithSize:page.size] imageWithActions:^(UIGraphicsImageRendererContext* context) {
     [[UIColor colorWithWhite:white alpha:1] setFill];
     [context fillRect:page];
@@ -573,6 +603,16 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   XCTAssertEqualWithAccuracy(games.thumbnailView.image.size.height, games.thumbnailView.frame.size.height, 1);
   XCTAssertEqualWithAccuracy([self whiteOf:games.thumbnailView.image], SCREENSHOT_WHITE, 0.05);
   XCTAssertTrue(games.noScreenshotLabel.hidden);
+}
+
+- (void)testShowsTheWholeWidthOfAWideScreenshotOnTheCardOfAnIPad {
+  [self saveScreenshot:@"games.png" white:SCREENSHOT_WHITE size:CGSizeMake(120, 80)];
+  [self listTheFolder];
+  LobbyCardCell* games = [self cardAt:0];
+  XCTAssertEqual(games.thumbnailView.image.size.width, 383);
+  XCTAssertEqual(games.thumbnailView.image.size.height, 255);
+  XCTAssertEqual(games.thumbnailView.contentMode, UIViewContentModeTop);
+  XCTAssertEqualObjects(games.thumbnailView.backgroundColor, UIColor.clearColor);
 }
 
 - (void)testShowsOnARoomThatSaysNoScreenshotTheScreenshotOfItsFirstAlto {
@@ -786,8 +826,9 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   XCTAssertLessThan(pill.size.height, 40);
 }
 
-- (void)testDescribesARoomAndDetailsItsAltos {
+- (void)testDescribesARoomAndDetailsItsAltosOnAnIPhone {
   [self listTheFolderWithRooms];
+  [self showAPageOf:IPHONE];
   XCTAssertEqualObjects([self roomAt:1].descriptionLabel.text, @"Side by side");
   XCTAssertEqualObjects([self roomAt:1].traitsView.texts, (@[ @"2 Altos", @"Alto I", @"Alto II" ]));
   XCTAssertEqualObjects([self roomAt:1].noteLabel.text, @"Not in the app: ./fetch-resources.sh, then build again");

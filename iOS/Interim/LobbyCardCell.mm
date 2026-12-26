@@ -19,6 +19,8 @@ static const CGFloat   UNAVAILABLE_ALPHA = 0.5;
 static const NSInteger MOST_LINES        = 2;
 static const NSInteger ANY_LINES         = 0;
 
+static const std::vector<std::string> NO_DETAILS;
+
 static NSString* textOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
 }
@@ -32,6 +34,7 @@ static NSString* textOf(const std::string& text) {
   if (self) {
     _thumbnailView     = [[UIImageView alloc] init];
     _noScreenshotLabel = [self labelWithStyle:UIFontTextStyleCaption1 lines:ANY_LINES];
+    _panelView         = [[UIView alloc] init];
     _nameLabel         = [self labelWithStyle:UIFontTextStyleHeadline lines:MOST_LINES];
     _descriptionLabel  = [self labelWithStyle:UIFontTextStyleSubheadline lines:MOST_LINES];
     _commandLabel      = [self labelWithStyle:UIFontTextStyleSubheadline lines:MOST_LINES];
@@ -40,8 +43,9 @@ static NSString* textOf(const std::string& text) {
     _noScreenshotLabel.text          = NO_SCREENSHOT;
     _noScreenshotLabel.textColor     = LobbyPalette.muted;
     _noScreenshotLabel.textAlignment = NSTextAlignmentCenter;
-    _thumbnailView.backgroundColor   = LobbyPalette.highSurface;
-    for (UIView* part in @[ _thumbnailView, _noScreenshotLabel, _nameLabel, _descriptionLabel, _commandLabel, _noteLabel, _traitsView ]) {
+    _thumbnailView.contentMode       = UIViewContentModeTop;
+    _panelView.backgroundColor       = LobbyPalette.panel;
+    for (UIView* part in @[ _thumbnailView, _noScreenshotLabel, _panelView, _nameLabel, _descriptionLabel, _commandLabel, _noteLabel, _traitsView ]) {
       [self.contentView addSubview:part];
     }
     self.contentView.layer.cornerRadius = RADIUS;
@@ -63,7 +67,8 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (void)showCard:(const LobbyCard&)card command:(const std::string&)command shape:(const LobbyCardShape&)shape {
-  UIColor* textColor = [RunBackground cardTextColorOf:card.background()];
+  UIColor* textColor   = shape.isUpright() ? LobbyPalette.text : [RunBackground cardTextColorOf:card.background()];
+  UIColor* accentColor = shape.isUpright() ? LobbyPalette.accent : [RunBackground cardAccentColorOf:card.background()];
   _shape                           = shape;
   _nameLabel.text                  = textOf(card.name());
   _descriptionLabel.text           = textOf(card.description());
@@ -71,12 +76,12 @@ static NSString* textOf(const std::string& text) {
   _noteLabel.text                  = textOf(card.note());
   _nameLabel.textColor             = textColor;
   _descriptionLabel.textColor      = textColor;
-  _commandLabel.textColor          = [RunBackground cardAccentColorOf:card.background()];
+  _commandLabel.textColor          = accentColor;
   _noteLabel.textColor             = textColor;
   _nameLabel.alpha                 = card.isAvailable() ? 1 : UNAVAILABLE_ALPHA;
   _thumbnailView.alpha             = card.isAvailable() ? 1 : UNAVAILABLE_ALPHA;
   self.contentView.backgroundColor = [RunBackground cardColorOf:card.background()];
-  [_traitsView showBackportLabel:card.backportLabel() icons:card.icons() details:card.details()];
+  [_traitsView showBackportLabel:card.backportLabel() icons:card.icons() details:shape.isUpright() ? NO_DETAILS : card.details()];
   self.accessibilityLabel = [self spokenText];
   [self setNeedsLayout];
 }
@@ -92,8 +97,9 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (void)showThumbnail:(UIImage*)thumbnail {
-  _thumbnailView.image      = thumbnail;
-  _noScreenshotLabel.hidden = thumbnail != nil;
+  _thumbnailView.image           = thumbnail;
+  _thumbnailView.backgroundColor = thumbnail == nil ? LobbyPalette.highSurface : UIColor.clearColor;
+  _noScreenshotLabel.hidden      = thumbnail != nil;
 }
 
 - (NSArray<UILabel*>*)textLabels {
@@ -121,7 +127,8 @@ static NSString* textOf(const std::string& text) {
     label.frame = PageGeometry::cgRectOf(layout.textFrame(text++));
   }
   _thumbnailView.frame     = PageGeometry::cgRectOf(_shape->thumbnailFrame());
-  _noScreenshotLabel.frame = _thumbnailView.frame;
+  _noScreenshotLabel.frame = PageGeometry::cgRectOf(_shape->uncoveredThumbnailFrame());
+  _panelView.frame         = PageGeometry::cgRectOf(_shape->panelFrame());
   _traitsView.frame        = PageGeometry::cgRectOf(layout.traitsFrame());
 }
 
