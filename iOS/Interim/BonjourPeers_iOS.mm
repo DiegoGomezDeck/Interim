@@ -88,19 +88,19 @@ void DNSSD_API BonjourPeers_iOS::browsed(DNSServiceRef, DNSServiceFlags flags, u
     peers->found(name, interfaceIndex, type, domain);
   }
   else {
-    peers->lost(name);
+    peers->lost(name, interfaceIndex);
   }
 }
 
 void BonjourPeers_iOS::found(const std::string& name, uint32_t interfaceIndex, const char* type, const char* domain) {
-  forget(name);
-  std::unique_ptr<Lookup>   lookup(new Lookup{this, name, 0, _connection});
+  forget(name, interfaceIndex);
+  std::unique_ptr<Lookup>   lookup(new Lookup{this, name, "", 0, _connection});
   const DNSServiceErrorType error = _calls.resolve(&lookup->service, interfaceIndex, name, type, domain, resolved, lookup.get());
   if (error != kDNSServiceErr_NoError) {
     NSLog(@"The peer %s is not resolved: %d", name.c_str(), error);
     return;
   }
-  _lookups[name] = std::move(lookup);
+  _lookups[NameOnInterface(name, interfaceIndex)] = std::move(lookup);
 }
 
 void DNSSD_API BonjourPeers_iOS::resolved(DNSServiceRef, DNSServiceFlags, uint32_t interfaceIndex, DNSServiceErrorType error, const char*, const char* host, uint16_t port, uint16_t,
@@ -130,16 +130,18 @@ void DNSSD_API BonjourPeers_iOS::addressed(DNSServiceRef, DNSServiceFlags, uint3
   inet_ntop(AF_INET, &reinterpret_cast<const sockaddr_in*>(address)->sin_addr, text, (socklen_t) sizeof(text));
   lookup->peers->_calls.deallocate(lookup->service);
   lookup->service = NULL;
-  lookup->peers->_cable->joinPeer(lookup->name, text, lookup->port);
+  lookup->address = text;
+  lookup->peers->_cable->joinPeer(lookup->name, lookup->address, lookup->port);
 }
 
-void BonjourPeers_iOS::lost(const std::string& name) {
-  forget(name);
+void BonjourPeers_iOS::lost(const std::string& name, uint32_t interfaceIndex) {
+  forget(name, interfaceIndex);
   _cable->leavePeer(name);
+  joinAnyAddressed(name);
 }
 
-void BonjourPeers_iOS::forget(const std::string& name) {
-  const auto lookup = _lookups.find(name);
+void BonjourPeers_iOS::forget(const std::string& name, uint32_t interfaceIndex) {
+  const auto lookup = _lookups.find(NameOnInterface(name, interfaceIndex));
   if (lookup == _lookups.end()) {
     return;
   }
@@ -147,4 +149,12 @@ void BonjourPeers_iOS::forget(const std::string& name) {
     _calls.deallocate(lookup->second->service);
   }
   _lookups.erase(lookup);
+}
+
+void BonjourPeers_iOS::joinAnyAddressed(const std::string& name) {
+  for (const auto& lookup : _lookups) {
+    if (lookup.second->name == name && !lookup.second->address.empty()) {
+      _cable->joinPeer(name, lookup.second->address, lookup.second->port);
+    }
+  }
 }

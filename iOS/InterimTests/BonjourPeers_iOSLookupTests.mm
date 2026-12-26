@@ -74,6 +74,37 @@ public:
   XCTAssertFalse(peer.hears(&cable));
 }
 
+- (void)testJoinsAPeerItHadNotYetResolvedWhenItIsFoundOnAnotherInterfaceWithoutAnIPv4Address {
+  const DNSServiceFake bonjour;
+  PeerCable            cable(ANY_FREE_PORT);
+  HeardPeer            peer;
+  BonjourPeers_iOS     peers(bonjour, &cable);
+  bonjour.find(PEER, WIFI);
+  bonjour.find(PEER, USB);
+  bonjour.resolveTo(peer.port(), PEER, USB);
+  bonjour.resolveTo(peer.port(), PEER, WIFI);
+  bonjour.addressOnLoopback(PEER, WIFI);
+  XCTAssertTrue(peer.hears(&cable));
+}
+
+- (void)testKeepsAPeerLostOnOneInterfaceAtItsAddressOnAnother {
+  const DNSServiceFake bonjour;
+  PeerCable            cable(ANY_FREE_PORT);
+  HeardPeer            onWiFi;
+  HeardPeer            onUSB;
+  BonjourPeers_iOS     peers(bonjour, &cable);
+  bonjour.find(PEER, WIFI);
+  bonjour.resolveTo(onWiFi.port(), PEER, WIFI);
+  bonjour.addressOnLoopback(PEER, WIFI);
+  bonjour.find(PEER, USB);
+  bonjour.resolveTo(onUSB.port(), PEER, USB);
+  bonjour.addressOnLoopback(PEER, USB);
+  bonjour.lose(PEER, USB);
+  XCTAssertTrue(onWiFi.hears(&cable));
+  bonjour.lose(PEER, WIFI);
+  XCTAssertFalse(onWiFi.hears(&cable));
+}
+
 - (void)testAsksBonjourNothingMoreOnceItIsGone {
   const DNSServiceFake bonjour;
   PeerCable            cable(ANY_FREE_PORT);

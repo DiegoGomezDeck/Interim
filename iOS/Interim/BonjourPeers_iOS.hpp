@@ -9,6 +9,7 @@
 #include <memory>
 #include <string>
 #include <sys/socket.h>
+#include <utility>
 
 
 class BonjourPeers_iOS {
@@ -19,16 +20,19 @@ private:
   struct Lookup {
     BonjourPeers_iOS* peers;
     std::string       name;
+    std::string       address;
     uint16_t          port;
     DNSServiceRef     service;
   };
 
-  const DNSServiceCalls_iOS&                     _calls;
-  PeerCable* const                               _cable;
-  DNSServiceRef                                  _connection;
-  DNSServiceRef                                  _advertising;
-  DNSServiceRef                                  _browsing;
-  std::map<std::string, std::unique_ptr<Lookup>> _lookups;
+  typedef std::pair<std::string, uint32_t> NameOnInterface;
+
+  const DNSServiceCalls_iOS&                         _calls;
+  PeerCable* const                                   _cable;
+  DNSServiceRef                                      _connection;
+  DNSServiceRef                                      _advertising;
+  DNSServiceRef                                      _browsing;
+  std::map<NameOnInterface, std::unique_ptr<Lookup>> _lookups;
 
   static void DNSSD_API advertised(DNSServiceRef service, DNSServiceFlags flags, DNSServiceErrorType error, const char* name, const char* type, const char* domain, void* context);
 
@@ -44,9 +48,11 @@ private:
 
   void found(const std::string& name, uint32_t interfaceIndex, const char* type, const char* domain);
 
-  void lost(const std::string& name);
+  void lost(const std::string& name, uint32_t interfaceIndex);
 
-  void forget(const std::string& name);
+  void forget(const std::string& name, uint32_t interfaceIndex);
+
+  void joinAnyAddressed(const std::string& name);
 
 public:
   explicit BonjourPeers_iOS(PeerCable* cable);
