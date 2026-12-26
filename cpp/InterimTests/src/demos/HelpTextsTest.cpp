@@ -465,6 +465,17 @@ TEST_CASE("The help of Gypsy says which of its two folders opens the document th
   CHECK(help.find("<kbd>Ctrl+F</kbd>") != std::string::npos);
 }
 
+TEST_CASE("The help of Gypsy says, in the step that opens the document, the line to press in each page and the folder that is not for this") {
+  const std::string help = folder(HELP / "runs").text("gypsy.html");
+  const size_t      open = help.find("<h3>Open the document to write in</h3>");
+  REQUIRE(open != std::string::npos);
+  const std::string step = help.substr(open, help.find("</li>\n  <li>", open) - open);
+  CHECK(step.find("<samp>An empty text document</samp>") != std::string::npos);
+  CHECK(step.find("<samp>Fetch the Working Draft</samp>") != std::string::npos);
+  CHECK(step.find("<samp>Miscellaneous programs, files, etc.</samp>") != std::string::npos);
+  CHECK(step.find("<samp>Fetch {empty}</samp>") != std::string::npos);
+}
+
 TEST_CASE("The card of each Alto on a room's cable has as commands what the steps of the room's help type on it, in their order") {
   for (const std::string& stem : stemsIn(HELP / "rooms")) {
     const Room                                 room     = WebRooms::room(stem + ".json");
