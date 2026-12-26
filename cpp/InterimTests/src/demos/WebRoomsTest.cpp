@@ -103,6 +103,14 @@ TEST_CASE("The web's network-netexec room can start from a snapshot with its Gat
   CHECK(room.snapshots()[0].help().find("On station 101 type `NetExec`") != std::string::npos);
 }
 
+TEST_CASE("The web's network-control room can start from a snapshot with its Gateway in operation, and its help says to start PupWatch at station 102 and GateControl at station 101") {
+  const Room room = WebRooms::room("network-control.json");
+  REQUIRE(room.snapshots().size() == 1);
+  CHECK(room.snapshots()[0].file() == "snapshots/network-control.snapshot");
+  CHECK(room.snapshots()[0].help().find("On station 102 type `PupWatch`") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("On station 101 type `GateControl`") != std::string::npos);
+}
+
 TEST_CASE("The web's network-messenger room puts the Mesa Alto Gateway, on its pack that turns the display off, and two Alto IIs on the room's cable, Alan, 101, on the diagnostics disk, and Adele, 102, on the one whose user.cm starts Messenger when somebody calls") {
   const Room room = WebRooms::room("network-messenger.json");
   REQUIRE(room.size() == 3);
@@ -127,6 +135,19 @@ TEST_CASE("The web's network-etherwatch room puts two Alto IIs on the games disk
   CHECK(room.machine(1).run().hostAddress() == 0102);
   CHECK(room.machine(2).run().drive0() == "contralto2/Disks/diag.dsk");
   CHECK(room.machine(2).run().hostAddress() == 0103);
+}
+
+TEST_CASE("The web's network-control room puts the Mesa Alto Gateway, host 1, and two Alto IIs with GateControl and PupWatch, on the room's cable as stations 101 and 102") {
+  const Room room = WebRooms::room("network-control.json");
+  REQUIRE(room.size() == 3);
+  REQUIRE(room.lanes().size() == 1);
+  CHECK(room.lanes()[0].isOnTheRoomCable());
+  CHECK(room.machine(0).run().drive0() == "disks/diablo/good/gateway.dsk44");
+  CHECK(room.machine(0).run().hostAddress() == 1);
+  CHECK(room.machine(1).run().drive0() == "disks/diablo/good/network-watch.dsk");
+  CHECK(room.machine(1).run().hostAddress() == 0101);
+  CHECK(room.machine(2).run().drive0() == "disks/diablo/good/network-watch.dsk");
+  CHECK(room.machine(2).run().hostAddress() == 0102);
 }
 
 TEST_CASE("The web's network-mail room puts the Mesa Alto Gateway, the IFS file server at host 3, Ivy, whose mail server the Gateway's Pup-Network.txt names PA, the registry of Laurel's users, and two Alto IIs on the non-programmers' disk, which has Laurel, as the hosts it names Alan and Adele, on the room's cable") {
@@ -187,7 +208,7 @@ static const std::map<std::string, std::set<std::string>> ROOMS_ABOUT = {
   {"games", {"network-battleship.json", "network-chess.json", "network-etherwatch.json", "network-go.json", "network-maze-war.json", "network-trek.json"}},
   {"demos", {}},
   {"office", {"network-bravo-print.json", "network-ledger.json", "network-mail.json", "network-poppy.json", "network-print.json", "network-tex.json"}},
-  {"network", {"network-battleship.json", "network-bravo-print.json", "network-chat.json", "network-chess.json", "network-etherwatch.json", "network-go.json", "network-ledger.json", "network-mail.json", "network-maze-war.json", "network-messenger.json", "network-names.json", "network-netexec.json", "network-photos.json", "network-poppy.json", "network-print.json", "network-smalltalk-ftp.json", "network-teleswat.json", "network-tex.json", "network-trek.json", "time-server.json", "two-stations.json"}},
+  {"network", {"network-battleship.json", "network-bravo-print.json", "network-chat.json", "network-chess.json", "network-control.json", "network-etherwatch.json", "network-go.json", "network-ledger.json", "network-mail.json", "network-maze-war.json", "network-messenger.json", "network-names.json", "network-netexec.json", "network-photos.json", "network-poppy.json", "network-print.json", "network-smalltalk-ftp.json", "network-teleswat.json", "network-tex.json", "network-trek.json", "time-server.json", "two-stations.json"}},
   {"programming", {"network-smalltalk-ftp.json", "network-teleswat.json", "smalltalks.json"}},
   {"tests", {}},
   {"system", {}}

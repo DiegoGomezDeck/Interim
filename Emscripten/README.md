@@ -486,6 +486,7 @@ http://127.0.0.1:8000/room.html?room=rooms/network-battleship.json
 http://127.0.0.1:8000/room.html?room=rooms/network-bravo-print.json
 http://127.0.0.1:8000/room.html?room=rooms/network-chat.json
 http://127.0.0.1:8000/room.html?room=rooms/network-tex.json
+http://127.0.0.1:8000/room.html?room=rooms/network-control.json
 http://127.0.0.1:8000/room.html?room=rooms/network-etherwatch.json
 http://127.0.0.1:8000/room.html?room=rooms/network-chess.json
 http://127.0.0.1:8000/room.html?room=rooms/network-go.json
@@ -514,6 +515,8 @@ and `UseCurrent!` clicked in its TimeServer window (YELLOW on the gray backgroun
 Alto IIs on the games disk (the pack `allgames.dsk`) on the cable, as stations 101 and 102, for a game of Maze War, with its
 steps in its help. `network-etherwatch.json` puts the same two and an Alto II on the diagnostics disk, station 103, on the
 cable: `EtherWatch` on 103, then `A`, lists the packets of the game, one for each step of a player, and sends none.
+`network-control.json` puts the Gateway of `time-server.json` and two Alto IIs on `network-watch.dsk` on the cable: GateControl on
+station 101 asks the Gateway, and PupWatch on station 102 lists the packets of host `1#1#`.
 `network-chat.json` puts two Alto IIs on the non-programmers' disk (the run `nonprog`) on the
 cable, for a conversation with Chat, `Chat/S/E` on station 102 and `Chat/E/N 102'#` on station 101 (the `'` quotes the
 `#`, a wildcard of the Executive). `network-trek.json` puts two Alto IIs on the games disk on the cable, for a game of

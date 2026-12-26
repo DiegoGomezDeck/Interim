@@ -72,6 +72,7 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      `laurel-programs.dsk` has Laurel 6.1 with two of the programs that it runs, BASIC and Kal, and our `tools/laurel-pack/profile.txt`,
      the `Laurel.Profile` that Laurel asks for before it starts.
      `fog.dsk` has Laurel 6 with another, Fog, which does not run in Laurel 6.1, and two texts of `tools/fog-pack/` for it to measure.
+     `network-watch.dsk` has GateControl and PupWatch, to watch a network.
      `tajo.dsk` has SmallAltoTajo, the windows of the programmers of Mesa, with Mesa, and Blow, one of their tools, with its list of memory chips.
      `sil.dsk` starts from a pack of `tools/pack-repairs`, `repaired/` and its name in place of the OS disk, and adds three drawings of the
      optical mouse to the Sil of `stancsl.dsk`.

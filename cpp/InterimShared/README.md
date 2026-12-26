@@ -63,7 +63,8 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   `network-netexec.json` puts the Gateway and an Alto II on the diagnostics disk on the cable as hosts 1 and 101, for
   `NetExec` to load the boot files that the Gateway serves; `network-etherwatch.json` puts two Alto IIs on the games disk
   and one on the diagnostics disk on the cable as hosts 101, 102 and 103, for `EtherWatch` on 103 to watch the packets of
-  the Maze War of the other two.
+  the Maze War of the other two; `network-control.json` puts the Gateway and two Alto IIs on `network-watch.dsk` on the cable
+  as hosts 1, 101 and 102, for `GateControl` to ask the Gateway and `PupWatch` to show the packets.
 - A `Run` finds its packs and screenshot in the restricted resources folder (`drive0In`, `tridentsIn`, `screenshotIn`;
   a blank Trident pack needs no file; `RestrictedPath` puts a path the run gives in that folder and tells whether it is there) and asks `ResourceFiles` (Strategy; `LocalResourceFiles` looks at the device)
   whether it is available. It keeps its `system`

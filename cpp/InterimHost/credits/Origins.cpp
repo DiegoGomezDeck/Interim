@@ -111,6 +111,7 @@ std::vector<Origin> Origins::packs() {
     assembledFrom("poppy.dsk", PARC_ARCHIVE, "Poppy, its font and its documents", PARC_ARCHIVE_SITE + "ivy/poppy/.index.html"),
     assembledFrom("cholla.dsk", PARC_ARCHIVE, "Cholla and an original recipe of its furnaces, with a lot of wafers and a form invented for Interim", PARC_ARCHIVE_SITE + "cherry/cholla/2.0/c/.index.html"),
     good("sil.dsk", PARC_ARCHIVE, "Assembled by Interim: three drawings of the optical mouse, on a copy of the repaired stancsl.dsk, which has Sil.", PARC_ARCHIVE_SITE + "phylum/omouse/sil/.index.html"),
+    assembledFrom("network-watch.dsk", PARC_ARCHIVE, "GateControl and PupWatch", PARC_ARCHIVE_SITE + "indigo/portola/gatecontrol/.index.html"),
     assembledFrom("ugh.dsk", PARC_ARCHIVE, "UGH, and an outline of ours", PARC_ARCHIVE_SITE + "ivy/sweet/alto/.index.html"),
     pack(DIABLO_PACKS + "tex.dsk44", PARC_ARCHIVE, "Made by Interim: the sources of TeX in Mesa, with changes of ours in three files, compiled and bound on an Alto by Xerox's own Mesa 6, from MesaProg.dsk, with the widths of the fonts of the Dover.", PARC_ARCHIVE_SITE + "cyan/tex/mesatex79sources/.index.html"),
     pack(DIABLO_PACKS + "mockingbird.dsk44", PARC_ARCHIVE, "Made by Interim: the sources of Mockingbird in Mesa, written for the Dorado, with changes of ours in three files to run on an Alto, compiled and bound on an Alto by Xerox's own Mesa 6, from MesaProg.dsk, with the scores that came with it.", PARC_ARCHIVE_SITE + "_cd8_/mockingbird/.index.html"),

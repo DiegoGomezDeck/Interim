@@ -175,6 +175,7 @@ of a run file, so it needs no other file. All of them run at once; a click or a 
 | `network-netexec` | NetExec loads programs that the Mesa Gateway serves over the cable, not from the Alto's disk | yes |
 | `network-maze-war` | Maze War for two | yes |
 | `network-etherwatch` | Two Altos play Maze War, and a third one, a silent observer, watches their packets with EtherWatch | yes |
+| `network-control` | Two Altos watch the Mesa Gateway: GateControl asks it questions, by mouse, and PupWatch shows the packets as they go by | yes |
 | `network-trek` | Trek for two | yes |
 | `network-battleship` | BattleShip for two, in turns | yes |
 | `network-chess` | Chess for two people: each move shows on both boards | yes |
@@ -191,7 +192,7 @@ of a run file, so it needs no other file. All of them run at once; a click or a 
 | `network-photos` | An Alto shows with ShowAIS the photographs of an IFS file server. Make the server's disk first, once, as for `network-mail`; if you made it before it had the photographs, run `./build-ivy-pack.sh` again | yes |
 | `network-smalltalk-ftp` | Smalltalk-76 fetches a picture from another Alto and shows it | yes |
 
-`time-server`, `network-netexec`, `network-mail` and `network-poppy` can start from a [snapshot](#snapshots) with their servers ready, and `smalltalks` with its three Smalltalks open.
+`time-server`, `network-netexec`, `network-control`, `network-mail` and `network-poppy` can start from a [snapshot](#snapshots) with their servers ready, and `smalltalks` with its three Smalltalks open.
 
 ## Snapshots
 
@@ -223,6 +224,7 @@ script downloads them, as they have the packs inside; without its file a room or
 |---|---|
 | `time-server.snapshot` | The room `time-server` after the `UseCurrent!` of its help |
 | `network-netexec.snapshot` | The room `network-netexec` with its Gateway ready |
+| `network-control.snapshot` | The room `network-control` with its Gateway ready |
 | `network-mail.snapshot` | The room `network-mail` with its mail server and its Gateway in operation, and Laurel open for Alan and Adele: only the letter is left to write |
 | `xmsmall.snapshot` | The run `xmsmall` with Smalltalk-76 open and the three demos Steve Jobs saw written, the first one selected: only `doit` is left |
 | `griffin-three-altos.snapshot` | The run `griffin` with the three Altos of AltoCover drawn, which takes ten minutes, to draw on top of them |

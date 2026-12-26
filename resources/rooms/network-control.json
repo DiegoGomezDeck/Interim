@@ -1,0 +1,64 @@
+{
+  "name": "The control room of the network (network-control)",
+  "description": "The Mesa Alto Gateway of 1982, host 1 of net 1, and two Alto IIs that watch it over the room's Ethernet cable: station 101 asks it questions with GateControl, by mouse, and station 102 shows with PupWatch the packets as they go by",
+  "help": "Station 101 controls the Gateway and station 102 shows the packets between them. Click or tap an Alto to type on it. On the Gateway type `Install`, `n`, your name, a disk name and `n`; once the Alto has booted again `RunMesa Gateway`, and wait about two minutes for its last lines, HostWatcher and TimeChecker. On station 102 type `PupWatch`, and the Gateway's address, `1#1#`. On station 101 type `GateControl`, click Gateway with RED and type `1#1#`: its state shows, and every few seconds station 102 lists the packets that bring it. Then click Name, Boot or Echo on station 101, and look at station 102.",
+  "screenshot": "screenshots/network-control.png",
+  "topics": ["network"],
+  "snapshots": [
+    {
+      "label": "The Gateway is ready: PupWatch and GateControl are left",
+      "file": "snapshots/network-control.snapshot",
+      "help": "The Gateway is in operation: its installation and its start are done. Click or tap an Alto to type on it. On station 102 type `PupWatch`, and the Gateway's address, `1#1#`. On station 101 type `GateControl`, click Gateway with RED and type `1#1#`: its state shows, and station 102 lists the packets that bring it."
+    }
+  ],
+  "machines": [
+    {
+      "label": "Host 1: the Gateway",
+      "name": "Mesa Alto Gateway of 21-Jun-82 (gateway)",
+      "description": "The Mesa Alto Gateway of 21 June 1982 by Murray and HGM, on the Diablo 44 that NewGatewayDisk.cm describes: host 1 on net 1, a boot server for the 43 Alto boot files that Brio served, Breath of Life, gateway information and a time server for Madrid (needs the 3K control RAM)",
+      "help": "The Gateway answers what GateControl asks. The Alto OS of its pack is not installed: type `Install`, answer `n` to the long installation dialog, give your name, as `museum`, and a disk name, as `Gateway`, and answer `n` to the password, and the Alto boots again. Then `RunMesa Gateway` starts the Gateway: after a minute or two it says it is in operation and lists its 43 boot files. It reads NewGateway.txt, its parameter file, which says it is host 1, the hostAddress of this run. With no other time server on the net the date stays unknown, so its time server does not answer yet. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Install the OS", "text": "Install"},
+        {"label": "Your name", "text": "museum"},
+        {"label": "Name of the disk", "text": "Gateway"},
+        {"label": "Start the Gateway", "text": "RunMesa Gateway"}
+      ],
+      "screenshot": "screenshots/gateway.png",
+      "controlRAM": "3K",
+      "drive0": "disks/diablo/good/gateway.dsk44",
+      "drive1": null,
+      "hostAddress": "1"
+    },
+    {
+      "label": "101: GateControl, asks",
+      "name": "GateControl and PupWatch (network-watch)",
+      "description": "A disk with two programs to watch a network of Altos: GateControl, of 2 July 1983, and PupWatch, of 24 November 1981",
+      "help": "101 watches the Gateway without leaving its chair. Once the Gateway is in operation type `GateControl` and Return, click Gateway with RED (left) and type its address, `1#1#`, and Return: the window above shows its state, asked again every few seconds. A command runs as RED is released over its name, and TopLevel goes back to the first ones. Name and then Name->Address look for `Adele` and Return: `[1#102#0]`. Boot and then BootDir list the Gateway's boot files. Echo and then EchoUser, with `1#1#` and Return, send it packets for it to send back, a `!` for each one that comes, until you press a key. DEL leaves a command that waits for you to type, and Quit, with Y, goes back to the Executive. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start GateControl", "text": "GateControl"},
+        {"label": "Address of the Gateway", "text": "1#1#"},
+        {"label": "Look for a name", "text": "Adele"}
+      ],
+      "screenshot": "screenshots/network-control.png",
+      "controlRAM": "1K",
+      "drive0": "disks/diablo/good/network-watch.dsk",
+      "drive1": null,
+      "hostAddress": "101"
+    },
+    {
+      "label": "102: PupWatch, listens",
+      "name": "GateControl and PupWatch (network-watch)",
+      "description": "A disk with two programs to watch a network of Altos: GateControl, of 2 July 1983, and PupWatch, of 24 November 1981",
+      "help": "102 shows the packets of the Gateway, and only listens. Once the Gateway is in operation type `PupWatch` and Return, and at `Host` its address, `1#1#`, and Return. Each packet is a line: the milliseconds since the one before, `from` whom the Gateway gets it or `to` whom it sends it, its type and what it carries, in octal all but the time. Space stops the lines and starts them again; `r` shows the last ones once more, 40 at a time; `h` watches another host, as 1#101#; `w` writes the packets on the disk, in `Pupwatch.log`; `?` lists the commands and `q` goes back to the Executive. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start PupWatch", "text": "PupWatch"},
+        {"label": "Address of the Gateway", "text": "1#1#"}
+      ],
+      "screenshot": "screenshots/network-control.png",
+      "controlRAM": "1K",
+      "drive0": "disks/diablo/good/network-watch.dsk",
+      "drive1": null,
+      "hostAddress": "102"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+<p>The administrators of a gateway did not have to go to it to know how it was: they asked from their own Altos. Here you sit at two of them. One asks the Gateway, and the other shows the packets of the conversation as they go by.</p>
+<details data-include="disks"></details>
+<ol>
+  <li data-machine="0">
+    <h3>Install the Alto system</h3>
+    <p>This disk is as new, and asks for its owner once.</p>
+    <p><code class="type">Install</code></p>
+    <p>To <samp>Do you want the long installation dialog?</samp> press <kbd>N</kbd>, without Return. At <samp>What is your name:</samp></p>
+    <p><code class="type">museum</code></p>
+    <p>At <samp>Please give your disk a name:</samp></p>
+    <p><code class="type">Gateway</code></p>
+    <p>To <samp>Do you wish to give the disk a password?</samp> press <kbd>N</kbd>.</p>
+    <p class="see">The Alto starts again, in about 20 seconds, with both names in its header.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Start the Gateway</h3>
+    <p><code class="type">RunMesa Gateway</code></p>
+    <p class="see">A window lists what it starts. In about two minutes its last lines are those of <samp>HostWatcher</samp> and <samp>TimeChecker</samp>.</p>
+  </li>
+  <li data-machine="2">
+    <h3>Open your eye</h3>
+    <p><code class="type">PupWatch</code></p>
+    <p>It asks for the address of the Alto to watch. The Gateway is host 1 of net 1:</p>
+    <p><code class="type">1#1#</code></p>
+    <p class="see"><samp>PUPWatch: watching host 1#1#</samp>, and the pointer is an eye. There are few packets yet.</p>
+  </li>
+  <li data-machine="1">
+    <h3>Call the Gateway</h3>
+    <p><code class="type">GateControl</code></p>
+    <p class="see">Five windows. The one with <samp>Quit</samp> and <samp>Gateway</samp> is the menu.</p>
+    <p>Click <b class="red">RED</b> on <samp>Gateway</samp>, and give its address:</p>
+    <p><code class="type">1#1#</code></p>
+    <p class="see">Above the menu, the title of the Gateway's program and a count for each of its servers. On 102, the packets that bring this: a burst every few seconds, as GateControl asks again and again.</p>
+    <details><summary>What does a line of PupWatch say?</summary>
+      <table>
+        <tr><td><samp>26:</samp></td><td>milliseconds since the packet before</td></tr>
+        <tr><td><samp>from 1#101#422</samp></td><td>who sent it to the Gateway: net 1, host 101. With <samp>to</samp>, to whom the Gateway sent it</td></tr>
+        <tr><td><samp>[gatewayInfo,L:6]</samp></td><td>its type, and how many bytes it carries</td></tr>
+      </table>
+      <p>All the numbers but the time are in octal. PupWatch knows the type by its number, and other servers used the same numbers for their own questions: that is why the title of the Gateway comes in a <samp>mailCheck</samp>, which has nothing to do with mail.</p>
+    </details>
+  </li>
+  <li data-machine="1">
+    <h3>Ask for a name</h3>
+    <p>Click <b class="red">RED</b> on <samp>Name</samp>, and on <samp>Name-&gt;Address</samp> in the menu that comes.</p>
+    <p><code class="type">Adele</code></p>
+    <p class="see"><samp>[1#102#0]</samp>: Adele is the Alto beside you, 102, and above the menu the count of <samp>Name</samp> goes up by one. Find the question and its answer there: <samp>[nameLookup,Adele]</samp> and <samp>[nameIs,1#102#0]</samp>.</p>
+  </li>
+  <li data-machine="1">
+    <h3>Ask what it serves</h3>
+    <p>Click <b class="red">RED</b> on <samp>TopLevel</samp>, on <samp>Boot</samp> and on <samp>BootDir</samp>.</p>
+    <p class="see">The 43 programs that the Gateway gives to the Altos of the net, each with its date. On 102, one <samp>bootDirReq</samp> and two <samp>bootDirReply</samp>: the whole list came in two packets.</p>
+  </li>
+  <li data-machine="1">
+    <h3>Shout, and count the echoes</h3>
+    <p>Click <b class="red">RED</b> on <samp>TopLevel</samp>, on <samp>Echo</samp> and on <samp>EchoUser</samp>.</p>
+    <p><code class="type">1#1#</code></p>
+    <p class="see">A <samp>!</samp> for each packet that the Gateway sends back. On 102 the lines fly: <samp>echoMe</samp> goes, <samp>iAmEcho</samp> comes back, each one a byte longer than the last.</p>
+    <p>Press <kbd>Space</kbd> to stop.</p>
+    <p class="see"><samp>Out</samp>, <samp>In</samp> and the part that came back. <samp>100%</samp> is a healthy network.</p>
+  </li>
+  <li data-machine="2">
+    <h3>Read them slowly</h3>
+    <p>Press <kbd>Space</kbd>, and the lines stop; PupWatch goes on listening. <kbd>Space</kbd> again, and they go on. <kbd>R</kbd> shows the last ones once more, 40 at a time, with <kbd>Space</kbd> for the next.</p>
+    <p><kbd>H</kbd> and another address, as <code>1#101#</code>, watches another Alto. <kbd>Q</kbd> quits.</p>
+  </li>
+</ol>
+<details data-include="mouse"></details>
+<details data-include="history-network-control"></details>
+<details data-include="history-network"></details>

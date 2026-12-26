@@ -14,6 +14,8 @@ public:
 
   static std::string cream10();
 
+  static std::string originalHelvetica8();
+
   static bool present();
 
 };
