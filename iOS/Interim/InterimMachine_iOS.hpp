@@ -51,6 +51,10 @@ private:
 
   void provideItsPDF(RoomLock* lock);
 
+  void showPrintedPages();
+
+  void showPrintedPage(const PrintTray& tray, int index);
+
   static std::unique_ptr<PeerCable> peerCableFor(const Run& run, CableObserver* observer);
 
   static std::unique_ptr<BonjourPeers_iOS> bonjourPeersOf(PeerCable* cable);

@@ -7,6 +7,7 @@
 #include "cpu/PROMImages.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskUnit.hpp"
+#include "dover/PrintedPage.hpp"
 #include "ethernet/EthernetTransceiver.hpp"
 #include "hytype/HyTypePrinter.hpp"
 #include "input/HostPointer.hpp"
@@ -96,6 +97,8 @@ public:
   void plugIntoCable(EthernetCable* cable);
 
   const PrintTray& printTray() const;
+
+  void putBackInPrintTray(const PrintedPage& page);
 
   const AltoScreen* screen() const;
 

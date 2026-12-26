@@ -467,7 +467,7 @@ that carries none, in the room of the page.
 The page's `readSnapshot` (`RoomSnapshot::refusalFor`) says
 whether it opens: one of other hardware than its room, damaged or not fetched is disabled with the reason under it, and the user
 chooses again. Then the page fetches the PROMs and the packs only if they are not inside the snapshot, and each Worker opens the
-Altos of its lane with `startLaneFromSnapshot`, at the cycle they were saved at. The panel shows the help of that
+Altos of its lane with `startLaneFromSnapshot`, at the cycle they were saved at, and gives the page the sheets they had printed (`showPrintedPages`). The panel shows the help of that
 snapshot, and its description and author, above the room's. The page types nothing for the user.
 
 The lobby shows the rooms first, under the title Rooms with the short help "Spaces with several Altos

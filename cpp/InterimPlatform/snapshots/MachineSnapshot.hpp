@@ -6,6 +6,7 @@
 #include "files/DiskPackFile.hpp"
 #include "files/TridentPackFile.hpp"
 #include "session/InterimSession.hpp"
+#include "session/PrintTray.hpp"
 #include "snapshots/KeptPROMs.hpp"
 #include "snapshots/MachineHardware.hpp"
 #include "snapshots/NamedBlocks.hpp"
@@ -28,6 +29,12 @@ private:
   static std::string nameOfTrident(int drive);
 
   static std::string changesOf(const std::string& pack);
+
+  static std::string nameOfSheet(int page);
+
+  void addSheets(const PrintTray& tray);
+
+  void putBackSheets(InterimSession* session) const;
 
   void addChanges(const std::string& pack, const PackChanges& changes);
 

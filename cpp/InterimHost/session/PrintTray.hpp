@@ -24,6 +24,8 @@ public:
 
   void pagePrinted(const PrintedPage& page) override;
 
+  void putBack(const PrintedPage& page);
+
   int pages() const;
 
   const PrintedPage& page(int index) const;

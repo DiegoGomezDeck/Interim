@@ -37,6 +37,7 @@ InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Room
   provideItsScreen();
   if (_run.prints()) {
     provideItsPDF(lock);
+    showPrintedPages();
   }
   if (isOff()) {
     showingItsPower()();
@@ -219,8 +220,19 @@ void InterimMachine_iOS::showHalt(const std::string& reason, long long cycles) {
 }
 
 void InterimMachine_iOS::pagePrinted(const PrintTray& tray) {
+  showPrintedPage(tray, tray.pages() - 1);
+}
+
+void InterimMachine_iOS::showPrintedPages() {
+  const PrintTray& tray = _runSession.session()->printTray();
+  for (int index = 0; index < tray.pages(); index++) {
+    showPrintedPage(tray, index);
+  }
+}
+
+void InterimMachine_iOS::showPrintedPage(const PrintTray& tray, int index) {
   PrintTrayView* view  = _cardView.printTrayView;
-  UIImage*       sheet = PrintedPageImage::of(tray.page(tray.pages() - 1));
+  UIImage*       sheet = PrintedPageImage::of(tray.page(index));
   onTheMainThread(^{
     [view addPage:sheet];
   });

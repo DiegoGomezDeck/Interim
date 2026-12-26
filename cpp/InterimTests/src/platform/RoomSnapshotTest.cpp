@@ -2,6 +2,7 @@
 
 #include "Room.hpp"
 #include "RoomJSON.hpp"
+#include "dover/PrintedPage.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/MillisClockFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
@@ -10,6 +11,7 @@
 #include "platform/TemporaryFolder.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
+#include "session/PrintTray.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 #include "snapshots/RoomFile.hpp"
 #include "snapshots/RoomSnapshot.hpp"
@@ -275,4 +277,48 @@ TEST_CASE("RoomSnapshot saved without the PROMs says so when they are not here e
   CHECK_NOTHROW(light.requirePROMs(here));
   CHECK_NOTHROW(snapshotOf(PLAIN).requirePROMs(PROMImageFiles("nowhere")));
   CHECK_THROWS_WITH_AS(light.requirePROMs(PROMImageFiles("nowhere")), "the ROMs of the Alto II XM are not here, and this snapshot does not carry them", std::runtime_error);
+}
+
+static void printSheet(RunSession* session, unsigned short firstWord, int bitsPerInch) {
+  const std::unique_ptr<PrintedPage> sheet = std::make_unique<PrintedPage>();
+  sheet->setWord(0, 0, firstWord);
+  sheet->setWord(PrintedPage::SCANLINES - 1, PrintedPage::SCANLINE_WORDS - 1, firstWord);
+  sheet->setBitsPerInch(bitsPerInch);
+  const_cast<PrintTray*>(&session->session()->printTray())->pagePrinted(*sheet);
+}
+
+TEST_CASE("RoomSnapshot has the sheets each Alto had printed, in the order they came out, and the Alto opened from it prints the next one after them") {
+  const PROMImagesFake                           proms = AltoIIPROMImagesFake::running();
+  const Room                                     room  = roomOf(STATION_101 + ", " + STATION_102);
+  std::ostringstream                             out;
+  MillisClockFake                                clock;
+  ConsoleSessionHost                             host(&clock, out);
+  const std::vector<std::unique_ptr<RunSession>> saved = running(room, &proms, &host);
+  for (unsigned short sheet = 1; sheet <= 11; sheet++) {
+    printSheet(saved[1].get(), sheet, 300 + sheet);
+  }
+  const RoomSnapshot snapshot(snapshotOf(saved).bytes());
+  RunSession         none(room.machine(0).run(), &proms, snapshot.machinesFor(room)[0], &host);
+  RunSession         eleven(room.machine(1).run(), &proms, snapshot.machinesFor(room)[1], &host);
+  const PrintTray&   tray = eleven.session()->printTray();
+  CHECK(none.session()->printTray().pages() == 0);
+  REQUIRE(tray.pages() == 11);
+  for (int page = 0; page < tray.pages(); page++) {
+    CHECK(tray.page(page).word(0, 0) == page + 1);
+    CHECK(tray.page(page).word(PrintedPage::SCANLINES - 1, PrintedPage::SCANLINE_WORDS - 1) == page + 1);
+    CHECK(tray.page(page).bitsPerInch() == 301 + page);
+  }
+  printSheet(&eleven, 12, 384);
+  CHECK(tray.page(11).word(0, 0) == 12);
+}
+
+TEST_CASE("RoomSnapshot keeps its printed sheets compressed: a blank one takes less than a hundredth of its bits") {
+  const PROMImagesFake                           proms = AltoIIPROMImagesFake::running();
+  std::ostringstream                             out;
+  MillisClockFake                                clock;
+  ConsoleSessionHost                             host(&clock, out);
+  const std::vector<std::unique_ptr<RunSession>> saved   = running(roomOf(PLAIN), &proms, &host);
+  const size_t                                   without = snapshotOf(saved).bytes().size();
+  printSheet(saved[0].get(), 1, 384);
+  CHECK(snapshotOf(saved).bytes().size() - without < PrintedPage::SCANLINES * PrintedPage::SCANLINE_WORDS * sizeof(unsigned short) / 100);
 }

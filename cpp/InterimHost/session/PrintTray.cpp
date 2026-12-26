@@ -8,8 +8,12 @@ PrintTray::PrintTray(PrintTrayListener* listener) :
 }
 
 void PrintTray::pagePrinted(const PrintedPage& page) {
-  _pages.push_back(std::unique_ptr<PrintedPage>(new PrintedPage(page)));
+  putBack(page);
   _listener->pagePrinted(*this);
+}
+
+void PrintTray::putBack(const PrintedPage& page) {
+  _pages.push_back(std::unique_ptr<PrintedPage>(new PrintedPage(page)));
 }
 
 int PrintTray::pages() const {

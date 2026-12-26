@@ -84,6 +84,7 @@ std::vector<SteppedMachine*> LaneWorker_Emscripten::steppedMachines() const {
 void LaneWorker_Emscripten::start() {
   for (const std::unique_ptr<InterimMachine_Emscripten>& machine : _machines) {
     machine->showPower();
+    machine->showPrintedPages();
   }
   const int  browserFrameRate = 0;
   const bool simulateInfinite = false;

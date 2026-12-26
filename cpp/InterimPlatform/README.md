@@ -86,7 +86,7 @@ library (files, exceptions).
 
 - `snapshots/`: `NamedBlocks` are bytes that name each of their blocks, so a later version finds what it knows and leaves
   the rest; `CompressedSnapshot` keeps a core `Snapshot` as compressed bytes. `MachineHardware` is what a snapshot
-  needs an Alto to have, and says in words how another differs. `MachineSnapshot` is one Alto: its hardware, its state
+  needs an Alto to have, and says in words how another differs. `MachineSnapshot` is one Alto: its hardware, its state, the sheets it has printed (`printed sheet 1` and on, each compressed, in the order they came out; none in one saved before it had them),
   its packs whole, as they are at that moment, and its PROMs (`KeptPROMs`), so opening it needs no file; one saved before it had them opens with the PROMs of the host. `OriginalPacks` takes out of a room snapshot what its packs have as those installed do, leaving of each its `PackChanges` (the checksum of the original
   and the sectors that changed), and puts it back from the same packs; a pack not installed stays whole, and one missing or changed is refused by name. `RoomSnapshot` is the file: every
   Alto of a room, from bytes or a path, to bytes or a path. It refuses bytes that are not a snapshot or are damaged;

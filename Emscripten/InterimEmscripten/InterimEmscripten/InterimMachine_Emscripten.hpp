@@ -34,6 +34,8 @@ private:
   PostedDisplay_Emscripten _display;
   SpeedBars                _speedBars;
 
+  void showPrintedPage(const PrintTray& tray, int index) const;
+
 public:
   InterimMachine_Emscripten(int index, const std::string& promFolder, const Run& run);
 
@@ -48,6 +50,8 @@ public:
   void powerOn();
 
   void showPower() const;
+
+  void showPrintedPages() const;
 
   void step() override;
 

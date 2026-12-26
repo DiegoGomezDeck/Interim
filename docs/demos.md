@@ -209,6 +209,8 @@ room, nor its packs, nor the PROMs installed. On the iPad and iPhone a tap on it
 
 - It carries the JSON of its room or run and opens in that room, though today's file says something else. One saved before snapshots carried it
   opens as long as the room's hardware is the one it was saved with; if not, it says what changed.
+- It carries the sheets printed until then, and they are in the card of the Alto that printed them, as PDF too. One saved before snapshots carried them opens
+  with none.
 - It does not carry the help nor the background image.
 - One saved without its disks has only what changed in each, and one without its PROMs has none: they open only where those same disks, or the
   PROMs, are installed, and otherwise say which is missing.

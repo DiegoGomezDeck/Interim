@@ -127,6 +127,10 @@ const PrintTray& InterimSession::printTray() const {
   return _printTray;
 }
 
+void InterimSession::putBackInPrintTray(const PrintedPage& page) {
+  _printTray.putBack(page);
+}
+
 const AltoScreen* InterimSession::screen() const {
   return &_screen;
 }

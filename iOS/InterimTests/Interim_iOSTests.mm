@@ -5,6 +5,7 @@
 #import "AltoSpeedView.h"
 #import "AltoTitleView.h"
 #import "InfoView.h"
+#import "MillisClockFake.hpp"
 #import "PrintTrayView.h"
 #import "SoundEngineFake.h"
 #import "TestRuns.hpp"
@@ -26,6 +27,8 @@
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
 #include "room/RoomStage.hpp"
+#include "running/ConsoleSessionHost.hpp"
+#include "running/RunSession.hpp"
 #include "running/StartFromScratch.hpp"
 #include "running/StartFromSnapshot.hpp"
 #include "screen/FrameBufferScreen.hpp"
@@ -39,6 +42,7 @@
 
 #include <memory>
 #include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -177,6 +181,25 @@ static void untilTheMainQueueIsDrained() {
   tray.pagePrinted(*page);
   tray.pagePrinted(*page);
   XCTAssertEqual(interim.shownMachine()->cardView().printTrayView.pageImages.count, (NSUInteger) 2);
+}
+
+- (void)testShowsInTheCardOfItsAltoThePagesPrintedBeforeTheSnapshotItOpensAndThoseItPrintsAfterThem {
+  const PROMImageFiles               proms(InterimBundle::promFolder());
+  std::ostringstream                 out;
+  MillisClockFake                    clock;
+  ConsoleSessionHost                 host(&clock, out);
+  RunSession                         session(TestRuns::printing(), &proms, "", &host);
+  const std::unique_ptr<PrintedPage> page(new PrintedPage());
+  session.session()->putBackInPrintTray(*page);
+  session.session()->putBackInPrintTray(*page);
+  SteppedInterim_iOS interim(Room(TestRuns::printing()), RoomSnapshot(std::vector<MachineSnapshot>{ session.snapshot() }));
+  PrintTrayView*     view = interim.shownMachine()->cardView().printTrayView;
+  XCTAssertEqual(view.pageImages.count, (NSUInteger) 2);
+  XCTAssertTrue(view.shareButton.enabled);
+  XCTAssertEqualObjects(view.countLabel.text, @"2 sheets");
+  PrintTray tray(interim.shownMachine());
+  tray.pagePrinted(*page);
+  XCTAssertEqual(view.pageImages.count, (NSUInteger) 3);
 }
 
 - (void)testShowsTheFrameInItsScreenViewAtEachStep {

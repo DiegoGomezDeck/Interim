@@ -78,7 +78,7 @@ A run with `"printer": "dover"` (`spruce-print.json`, `orbittest.json`) gets the
 `PrintTrayView`: how many sheets there are, and a row that slides, the third one peeking to show it, with a thumbnail of each sheet printed, 444 pixels tall and the only picture of the sheet it keeps, stood up as it comes
 out of the printer (`PrintedPageImage`, 1-bit gray from `PrintedPageRows`), and Share PDF, which offers the share sheet with `<run>.pdf`, every sheet printed so far
 (`PrintedPagesPDF`). A tap on any thumbnail opens that same PDF in Quick Look (`QLPreviewController`), Apple's viewer, with its pages, zoom, Done and
-share; a sheet printed while it is open is there the next time. `InterimMachine_iOS`, one Alto of the room, is its session's `PrintTrayListener`.
+share; a sheet printed while it is open is there the next time. `InterimMachine_iOS`, one Alto of the room, is its session's `PrintTrayListener`; opened from a snapshot, it shows first the sheets printed before it was saved.
 The thumbnails and the PDF follow the pile as one picks it up: with a Dover the last sheet printed goes first (`Run::lastSheetOnTop`), for Spruce prints
 the last page first; with a HyType, last. An Alto without a printer has no strip in its card, and the right panel, which is the room's, shows no sheets.
 `PrintTrayPanelTests` tests it with a page made by the test; the screenshot of a printed run is taken on a Mac.
@@ -229,7 +229,7 @@ written on them. The snapshots are in the app's Documents, in `Snapshots/rooms/<
 
 Disks and ROMs, both on, are what else goes in. With Disks off the snapshot has only the sectors that changed in each disk and the checksum
 of the disk in the app (`OriginalPacks`, `cpp/InterimPlatform`): much smaller, it opens only in an Interim with those same disks. A disk the app does
-not have goes in whole. With ROMs off it opens with the ROMs of the app that opens it. The room and the state of its Altos always go in. When
+not have goes in whole. With ROMs off it opens with the ROMs of the app that opens it. The room, the state of its Altos and the sheets they have printed always go in. When
 something is missing or is another one, the snapshot is not opened and the app says which disk or ROMs.
 
 The Files app shows them under On My iPad, Interim (`UIFileSharingEnabled`). The folder button of the lobby, a tap in Files and AirDrop

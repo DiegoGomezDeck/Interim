@@ -1,11 +1,15 @@
 #include "Background.hpp"
 #include "InterimMachine_Emscripten.hpp"
+#include "LaneWorker_Emscripten.hpp"
+#include "Room.hpp"
 #include "Run.hpp"
 #include "RunCommand.hpp"
 #include "TestReport.hpp"
 #include "dover/PrintedPage.hpp"
 #include "fakes/PROMImagesFake.hpp"
+#include "running/RunSession.hpp"
 #include "session/PrintTray.hpp"
+#include "snapshots/RoomSnapshot.hpp"
 #include "system/AltoHardware.hpp"
 
 #include <emscripten/em_js.h>
@@ -106,6 +110,31 @@ static void checkPagePrinted() {
   TestReport::check("InterimMachine_Emscripten gives Module.onAltoPagePrinted the number of pages printed, 1, and the page as a PNG of 3500 by 4096", printed[0]["pages"].as<int>() == 1 && bytesText(png, 1, 3) == "PNG" && size == "3500x4096", size);
 }
 
+static RoomSnapshot snapshotWithPagesPrinted(const Run& run, int pages) {
+  InterimMachine_Emscripten          host(0, ERASED_PROMS, run);
+  RunSession                         session(run, &erasedPROMs, "", &host);
+  const std::unique_ptr<PrintedPage> page = std::make_unique<PrintedPage>();
+  for (int printed = 0; printed < pages; printed++) {
+    session.session()->putBackInPrintTray(*page);
+  }
+  return RoomSnapshot(std::vector<MachineSnapshot>{ session.snapshot() });
+}
+
+static void checkPagesOfASnapshot() {
+  const bool            applePlatform = false;
+  const Run             run           = altoIIPrintingOnDover();
+  const Room            room(run);
+  const RoomSnapshot    snapshot = snapshotWithPagesPrinted(run, 2);
+  listenToPagesPrinted();
+  LaneWorker_Emscripten worker(ERASED_PROMS, room, snapshot, room.lanes()[0], applePlatform);
+  const int             untilStarted = val::global("interimPagesPrinted")["length"].as<int>();
+  worker.start();
+  const val             shown  = val::global("interimPagesPrinted");
+  const int             length = shown["length"].as<int>();
+  TestReport::check("LaneWorker_Emscripten started from a snapshot gives Module.onAltoPagePrinted the pages its Altos had printed, in order, once it starts",
+                    untilStarted == 0 && length == 2 && shown[0]["pages"].as<int>() == 1 && shown[1]["pages"].as<int>() == 2 && bytesText(shown[1]["png"], 1, 3) == "PNG", std::to_string(length));
+}
+
 static void checkPagesPDF() {
   const int                        first = 0;
   const InterimMachine_Emscripten  machine(first, ERASED_PROMS, altoIIPrintingOnDover());
@@ -121,6 +150,7 @@ int main() {
   writePROMs(ERASED_PROMS, &erasedPROMs);
   checkPagePrinted();
   checkPagesPDF();
+  checkPagesOfASnapshot();
   TestReport::done();
   return 0;
 }

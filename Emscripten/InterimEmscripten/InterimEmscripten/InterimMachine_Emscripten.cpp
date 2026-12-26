@@ -131,10 +131,21 @@ void InterimMachine_Emscripten::showHalt(const std::string& reason, long long cy
 }
 
 void InterimMachine_Emscripten::pagePrinted(const PrintTray& tray) {
+  showPrintedPage(tray, tray.pages() - 1);
+}
+
+void InterimMachine_Emscripten::showPrintedPages() const {
+  const PrintTray& tray = _runSession.session()->printTray();
+  for (int index = 0; index < tray.pages(); index++) {
+    showPrintedPage(tray, index);
+  }
+}
+
+void InterimMachine_Emscripten::showPrintedPage(const PrintTray& tray, int index) const {
   val onPagePrinted = val::module_property("onAltoPagePrinted");
   if (!onPagePrinted.isUndefined()) {
-    const std::vector<unsigned char> png = PrintedPagePNG::encode(tray.page(tray.pages() - 1));
-    onPagePrinted(_index, tray.pages(), val(emscripten::typed_memory_view(png.size(), png.data())).call<val>("slice"));
+    const std::vector<unsigned char> png = PrintedPagePNG::encode(tray.page(index));
+    onPagePrinted(_index, index + 1, val(emscripten::typed_memory_view(png.size(), png.data())).call<val>("slice"));
   }
 }
 

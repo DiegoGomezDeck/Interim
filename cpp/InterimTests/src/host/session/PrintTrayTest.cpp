@@ -49,3 +49,17 @@ TEST_CASE("PrintTray gives its sheets as one picks them up: with a Dover the las
   CHECK(tray.sheetsPrintedBy(RunJSON::read("spruce-print.json", "{\"printer\": \"dover\", \"drive0\": null}")) == std::vector<const PrintedPage*>({ &tray.page(1), &tray.page(0) }));
   CHECK(tray.sheetsPrintedBy(RunJSON::read("gypsy.json", "{\"utilityPort\": \"hytype\", \"drive0\": null}")) == std::vector<const PrintedPage*>({ &tray.page(0), &tray.page(1) }));
 }
+
+TEST_CASE("PrintTray takes back a sheet printed before, after those it has, without telling its listener, as nothing is printed then") {
+  PrintTrayListenerSpy               listener;
+  PrintTray                          tray(&listener);
+  const std::unique_ptr<PrintedPage> sheet(new PrintedPage());
+  sheet->setWord(0, 0, 1);
+  tray.putBack(*sheet);
+  sheet->setWord(0, 0, 2);
+  tray.putBack(*sheet);
+  REQUIRE(tray.pages() == 2);
+  CHECK(tray.page(0).word(0, 0) == 1);
+  CHECK(tray.page(1).word(0, 0) == 2);
+  CHECK(listener.pagesWhenTold.empty());
+}

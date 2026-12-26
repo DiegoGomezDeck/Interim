@@ -1,5 +1,6 @@
 #include "MachineSnapshot.hpp"
 
+#include "dover/PrintedPage.hpp"
 #include "files/Deflater.hpp"
 #include "files/Inflater.hpp"
 #include "session/SystemName.hpp"
@@ -22,6 +23,7 @@ MachineSnapshot::MachineSnapshot(const MachineHardware& hardware, const InterimS
 {
   _blocks.add(HARDWARE, CompressedSnapshot::savedBy(hardware));
   _blocks.add(STATE, CompressedSnapshot::savedBy(session));
+  addSheets(session.printTray());
 }
 
 MachineSnapshot::MachineSnapshot(const std::vector<unsigned char>& bytes) :
@@ -152,6 +154,27 @@ void MachineSnapshot::restore(InterimSession* session) const {
   const std::unique_ptr<Snapshot> state = CompressedSnapshot::snapshotIn(_blocks.at(STATE));
   SnapshotReader                  reader(state.get());
   session->restoreFrom(&reader);
+  putBackSheets(session);
+}
+
+std::string MachineSnapshot::nameOfSheet(int page) {
+  return "printed sheet " + std::to_string(page + 1);
+}
+
+void MachineSnapshot::addSheets(const PrintTray& tray) {
+  for (int page = 0; page < tray.pages(); page++) {
+    _blocks.add(nameOfSheet(page), CompressedSnapshot::savedBy(tray.page(page)));
+  }
+}
+
+void MachineSnapshot::putBackSheets(InterimSession* session) const {
+  const std::unique_ptr<PrintedPage> sheet = std::make_unique<PrintedPage>();
+  for (int page = 0; _blocks.has(nameOfSheet(page)); page++) {
+    const std::unique_ptr<Snapshot> saved = CompressedSnapshot::snapshotIn(_blocks.at(nameOfSheet(page)));
+    SnapshotReader                  reader(saved.get());
+    sheet->restoreFrom(&reader);
+    session->putBackInPrintTray(*sheet);
+  }
 }
 
 std::vector<unsigned char> MachineSnapshot::bytes() const {
