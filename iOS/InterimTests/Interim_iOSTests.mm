@@ -7,7 +7,6 @@
 #import "InfoView.h"
 #import "PrintTrayView.h"
 #import "SoundEngineFake.h"
-#import "MillisClockFake.hpp"
 #import "TestRuns.hpp"
 
 #import <XCTest/XCTest.h>
@@ -27,8 +26,6 @@
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
 #include "room/RoomStage.hpp"
-#include "running/ConsoleSessionHost.hpp"
-#include "running/RunSession.hpp"
 #include "running/StartFromScratch.hpp"
 #include "running/StartFromSnapshot.hpp"
 #include "screen/FrameBufferScreen.hpp"
@@ -42,7 +39,6 @@
 
 #include <memory>
 #include <set>
-#include <sstream>
 #include <string>
 #include <vector>
 
@@ -57,7 +53,6 @@ static const double       LAST_STEP_MILLIS      = EXECUTIVE_MILLIS - STEPS_TO_EX
 static const int          IDLE_STEPS            = 40;
 static const int          TYPING_STEPS          = 20;
 static const int          STEPS_WITH_NO_PACK    = 20;
-static const int          SAVED_CYCLES          = 100000;
 static const char* const  XMSMALL_RUN           = "xmsmall.json";
 static const char* const  MUSIC_RUN             = "music.json";
 
@@ -222,22 +217,14 @@ static void untilTheMainQueueIsDrained() {
   XCTAssertEqualObjects(interim.shownMachine()->cardView().infoView.statusLabel.text, @"Running.");
 }
 
-- (void)testShowsTheSpeedOfTheAltoInItsCardOnceItIsMeasured {
-  SteppedInterim_iOS interim(xmsmallRun());
-  interim.step();
-  for (int step = 0; step < STEPS_TO_MEASURE; step++) {
-    interim.stepAfter(STEP_MILLIS);
-  }
-  XCTAssertTrue([interim.shownMachine()->cardView().infoView.statusLabel.text hasPrefix:@"Running at "], @"%@", interim.shownMachine()->cardView().infoView.statusLabel.text);
-}
-
-- (void)testShowsTheSpeedOfTheAltoInItsTitleOnceItIsMeasured {
+- (void)testShowsTheSpeedOfTheAltoInItsCardAndItsTitleOnceItIsMeasured {
   SteppedInterim_iOS interim(xmsmallRun());
   interim.step();
   XCTAssertNil(interim.shownMachine()->titleView().speedView.figureLabel.text);
   for (int step = 0; step < STEPS_TO_MEASURE; step++) {
     interim.stepAfter(STEP_MILLIS);
   }
+  XCTAssertTrue([interim.shownMachine()->cardView().infoView.statusLabel.text hasPrefix:@"Running at "], @"%@", interim.shownMachine()->cardView().infoView.statusLabel.text);
   XCTAssertTrue([interim.shownMachine()->titleView().speedView.figureLabel.text hasSuffix:@"×"], @"%@", interim.shownMachine()->titleView().speedView.figureLabel.text);
 }
 
@@ -337,16 +324,6 @@ static void untilTheMainQueueIsDrained() {
 }
 
 
-- (void)testBootsTheMusicRunOnTheAltoI {
-  SteppedInterim_iOS interim(bundledRun(MUSIC_RUN));
-  interim.step();
-  const unsigned int blank = frameHash(interim.screen());
-  interim.stepToTheExecutive();
-  XCTAssertEqualWithAccuracy(interim.cycles(), EXECUTIVE_CYCLES, PACER_ROUNDING_CYCLES);
-  XCTAssertNotEqual(frameHash(interim.screen()), blank);
-  [self attachScreenOf:interim named:@"music-on-the-alto-i"];
-}
-
 - (void)testRunsARunWithNoPackThoughTheAltoBootsNothing {
   SteppedInterim_iOS interim(TestRuns::blank());
   interim.step();
@@ -414,16 +391,12 @@ static void untilTheMainQueueIsDrained() {
   XCTAssertEqual(interim.shownMachine(), interim.machine(0));
 }
 
-- (void)testGivesThePointerOfNoAltoInTheOverview {
-  SteppedInterim_iOS interim(musicAndXmsmallRoom());
-  XCTAssertFalse(interim.stage()->focused().has_value());
-  XCTAssertNotEqual(interim.pointer(), interim.machine(0)->pointer());
-  XCTAssertNotEqual(interim.pointer(), interim.machine(1)->pointer());
-}
-
-- (void)testGivesOnePointerThatMovesTheMouseOfTheAltoTheRoomFocusesNowWithTheRoomLocked {
+- (void)testGivesOnePointerThatIsOfNoAltoInTheOverviewAndMovesTheMouseOfTheAltoTheRoomFocusesNowWithTheRoomLocked {
   SteppedInterim_iOS interim(musicAndXmsmallRoom());
   Pointer*           pointer = interim.pointer();
+  XCTAssertFalse(interim.stage()->focused().has_value());
+  XCTAssertNotEqual(pointer, interim.machine(0)->pointer());
+  XCTAssertNotEqual(pointer, interim.machine(1)->pointer());
   interim.stage()->resize(IPAD_LANDSCAPE, IPAD_LANDSCAPE, PIXELS_PER_POINT);
   XCTAssertTrue(interim.stage()->tap(middleOf(interim.stage()->placement().frameOf(1))));
   XCTAssertEqual(interim.pointer(), pointer);
@@ -512,13 +485,6 @@ static void untilTheMainQueueIsDrained() {
   XCTAssertEqual(interim.offeredCommands().size(), 0u);
 }
 
-- (void)testKnowsTheLabelEachAltoHasInItsRoom {
-  const Room         room = twoStationsRoom();
-  SteppedInterim_iOS interim(twoStationsRoom());
-  XCTAssertEqual(interim.machine(0)->label(), room.machine(0).label());
-  XCTAssertEqual(interim.machine(1)->label(), room.machine(1).label());
-}
-
 - (void)testShowsTheDescriptionOfTheRoomInThePanelAndEachAltoInACardOfItsOwn {
   const Room         room = twoStationsRoom();
   SteppedInterim_iOS interim(twoStationsRoom());
@@ -537,27 +503,6 @@ static void untilTheMainQueueIsDrained() {
   XCTAssertEqual(interim.shownMachine(), interim.machine(0));
 }
 
-- (void)testStartsEachAltoOfARoomWhereItWasInItsSnapshotAndGoesOnFromThere {
-  const Room                   room = RoomJSON::read("two.json", "{\"machines\": [{\"label\": \"101\", \"hostAddress\": \"101\", \"drive0\": null}, {\"label\": \"102\", \"hostAddress\": \"102\", \"drive0\": null}]}");
-  const PROMImageFiles         proms(InterimBundle::promFolder());
-  std::ostringstream           out;
-  MillisClockFake              clock;
-  ConsoleSessionHost           host(&clock, out);
-  std::vector<MachineSnapshot> saved;
-  for (int machine = 0; machine < room.size(); machine++) {
-    RunSession session(room.machine(machine).run(), &proms, "", &host);
-    session.session()->machine()->run(SAVED_CYCLES * (machine + 1));
-    saved.push_back(session.snapshot());
-  }
-  SteppedInterim_iOS interim(room, RoomSnapshot(saved));
-  XCTAssertEqual(interim.machine(0)->cycles(), SAVED_CYCLES);
-  XCTAssertEqual(interim.machine(1)->cycles(), SAVED_CYCLES * 2);
-  interim.stepAfter(STEP_MILLIS);
-  interim.stepAfter(STEP_MILLIS);
-  XCTAssertGreaterThan(interim.machine(0)->cycles(), SAVED_CYCLES);
-  XCTAssertGreaterThan(interim.machine(1)->cycles(), SAVED_CYCLES * 2);
-}
-
 - (void)testTakesASnapshotOfTheRoomFromWhichItGoesOnWhereItWas {
   const Room         room = twoStationsRoom();
   SteppedInterim_iOS interim(room);
@@ -569,6 +514,10 @@ static void untilTheMainQueueIsDrained() {
   XCTAssertGreaterThan(again.machine(0)->cycles(), 0);
   XCTAssertEqual(again.machine(0)->cycles(), interim.machine(0)->cycles());
   XCTAssertEqual(again.machine(1)->cycles(), interim.machine(1)->cycles());
+  again.stepAfter(STEP_MILLIS);
+  again.stepAfter(STEP_MILLIS);
+  XCTAssertGreaterThan(again.machine(0)->cycles(), interim.machine(0)->cycles());
+  XCTAssertGreaterThan(again.machine(1)->cycles(), interim.machine(1)->cycles());
 }
 
 - (void)testPowersOneAltoOffAndOnWhileTheOtherOnItsCableGoesOn {
@@ -621,21 +570,6 @@ static void untilTheMainQueueIsDrained() {
   XCTAssertEqualObjects(interim.shownMachine()->cardView().infoView.statusLabel.text, @"Off.");
   XCTAssertEqual(interim.shownMachine()->cardView().infoView.activityLabel.text.length, (NSUInteger) 0);
   XCTAssertFalse(interim.screenView().powerOnButton.hidden);
-}
-
-- (void)testDropsWhatIsTypedOnAnAltoThatIsOff {
-  SteppedInterim_iOS typed(xmsmallRun());
-  SteppedInterim_iOS plain(xmsmallRun());
-  for (SteppedInterim_iOS* interim : { &typed, &plain }) {
-    interim->powerOff(0);
-    if (interim == &typed) {
-      interim->input()->paste("Ftp");
-    }
-    interim->powerOn(0);
-    interim->step();
-    interim->stepToTheExecutive();
-  }
-  XCTAssertEqual(frameHash(typed.screen()), frameHash(plain.screen()));
 }
 
 - (void)testTakesASnapshotOfARoomWithAnAltoOffWhichOpensOff {

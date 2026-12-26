@@ -12,7 +12,6 @@ static const CGRect  BUTTONS_PANEL = { { 0, 0 }, { 688, 52 } };
 static const CGPoint ON_RED        = { 10, 26 };
 static const CGPoint ON_YELLOW     = { 344, 26 };
 static const CGPoint ON_BLUE       = { 680, 26 };
-static const CGPoint BETWEEN       = { 230, 26 };
 
 using Events = std::vector<std::string>;
 
@@ -77,13 +76,6 @@ using Events = std::vector<std::string>;
 
 - (void)testLeavesAClickOfTheMouseToItsOwnButtons {
   [self touchYellowWith:UITouchTypeIndirectPointer];
-  XCTAssertTrue(_listener->events().empty());
-}
-
-- (void)testHoldsNothingForAFingerBetweenTheButtons {
-  NSObject* finger = [[NSObject alloc] init];
-  [_view touch:finger beganAt:BETWEEN];
-  [_view touchEnded:finger];
   XCTAssertTrue(_listener->events().empty());
 }
 

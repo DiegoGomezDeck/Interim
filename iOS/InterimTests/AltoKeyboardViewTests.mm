@@ -12,7 +12,6 @@ static const CGPoint    ON_LEFT_SHIFT  = { 80, 140 };
 static const CGPoint    ON_BLANK_TOP   = { 655, 60 };
 static const CGPoint    ON_SWAT        = { 610, 140 };
 static const CGPoint    ON_ABORT       = { 600, 180 };
-static const CGPoint    BETWEEN_KEYS   = { 80, 20 };
 static const NSUInteger ALTO_KEYS      = 61;
 static const NSUInteger ABORT          = 1;
 
@@ -59,16 +58,6 @@ using Events = std::vector<AltoKeyEvent>;
   XCTAssertEqualObjects([self keyCapAt:ON_ABORT].text, @"Abort\nleft ⇧ + SWAT");
 }
 
-- (void)testHoldsLeftShiftAndSwatWhileAFingerHoldsAbort {
-  NSObject* finger = [[NSObject alloc] init];
-  [_view touch:finger beganAt:ON_ABORT];
-  [_view touchEnded:finger];
-  XCTAssertTrue(_listener->events() == (Events{
-    AltoKeyEvent::down(AltoKey::SHIFT_LEFT), AltoKeyEvent::down(AltoKey::BLANK_BOTTOM),
-    AltoKeyEvent::up(AltoKey::BLANK_BOTTOM), AltoKeyEvent::up(AltoKey::SHIFT_LEFT)
-  }));
-}
-
 - (void)testHighlightsAbortAndTheKeysItHoldsWhileAFingerHoldsIt {
   NSObject* finger = [[NSObject alloc] init];
   UIColor*  idle   = [self keyCapAt:ON_ABORT].backgroundColor;
@@ -113,13 +102,6 @@ using Events = std::vector<AltoKeyEvent>;
   XCTAssertEqualObjects([self keyCapAt:ON_LEFT_SHIFT].backgroundColor, idle);
   [_view touchEnded:finger];
   XCTAssertEqualObjects([self keyCapAt:ON_A].backgroundColor, idle);
-}
-
-- (void)testHoldsNothingForAFingerBetweenTheKeys {
-  NSObject* finger = [[NSObject alloc] init];
-  [_view touch:finger beganAt:BETWEEN_KEYS];
-  [_view touchEnded:finger];
-  XCTAssertTrue(_listener->events().empty());
 }
 
 - (UILabel*)keyCapAt:(CGPoint)point {

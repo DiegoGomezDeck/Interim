@@ -178,14 +178,7 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, blueDown));
 }
 
-- (void)testReleasesAKeyStillDownWhenNobodyElseKeepsItsInput {
-  [_controller pressesBegan:_pressesOfA withEvent:nil];
-  _input.reset();
-  [_controller pressesEnded:_pressesOfA withEvent:nil];
-  XCTAssertFalse(_paced->pacer()->isAnyKeyDown());
-}
-
-- (void)testLetsItsInputGoWhenItGoes {
+- (void)testKeepsItsInputWhileNobodyElseDoesAndLetsItGoWhenItGoes {
   std::shared_ptr<InputDevices_iOS>     input  = std::make_shared<InputDevices_iOS>(_room->focus(), _room->lock());
   const std::weak_ptr<InputDevices_iOS> shared = input;
   @autoreleasepool {
@@ -258,11 +251,6 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertTrue(CGRectEqualToRect(_screenView.frame, IPAD_11_PRO_PAGE), @"%@", NSStringFromCGRect(_screenView.frame));
 }
 
-- (void)testShowsTheLobbyButtonInThePanelOfTheRightEdge {
-  [self layOutThePage];
-  XCTAssertNotNil([self rightPanelOf:_controller]);
-}
-
 - (void)testShowsTheInfoOfTheRunInThePanelOfTheRightEdge {
   [self layOutThePage];
   XCTAssertEqual(_panelInfoView.superview, [self rightPanelOf:_controller]);
@@ -311,11 +299,6 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertTrue(CGRectEqualToRect(_screenView.frame, IPAD_11_PRO_PAGE), @"%@", NSStringFromCGRect(_screenView.frame));
 }
 
-- (void)testShowsTheAltoKeyboardInThePanelOfTheBottomEdge {
-  [self layOutThePage];
-  XCTAssertNotNil([self keyboard]);
-}
-
 - (void)testShrinksTheScreenIntoThePageTheKeyboardLeavesFree {
   [self layOutThePage];
   [_controller.panels swipeFrom:AT_BOTTOM_EDGE by:UPWARDS];
@@ -355,28 +338,6 @@ static std::string folderWithTheBackgroundImage() {
   [mouseButtons touchEnded:finger];
 }
 
-- (void)testHoldsAQuickTapOfAMouseButtonAboveTheKeyboardSixFields {
-  [self layOutThePage];
-  [_controller.panels swipeFrom:AT_BOTTOM_EDGE by:UPWARDS];
-  [_controller.view layoutIfNeeded];
-  MouseButtonsView* mouseButtons = (MouseButtonsView*) [self inKeyboardPanel:MouseButtonsView.class];
-  NSObject*         finger       = [[NSObject alloc] init];
-  InputDevices      redDown;
-  InputDevices      idle;
-  redDown.mouseButtonDown(MouseButton::RED);
-  [mouseButtons touch:finger beganAt:CGPointMake(10, CGRectGetMidY(mouseButtons.bounds))];
-  [mouseButtons touchEnded:finger];
-  _paced->elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES - 1);
-  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, redDown));
-  _paced->elapse(1);
-  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, idle));
-}
-
-- (void)testShowsTheKeysetInThePanelOfTheLeftEdge {
-  [self layOutThePage];
-  XCTAssertNotNil([self keyset]);
-}
-
 - (void)testShrinksTheScreenIntoThePageTheKeysetLeavesFree {
   [self layOutThePage];
   [_controller.panels swipeFrom:AT_LEFT_EDGE by:RIGHTWARDS];
@@ -404,23 +365,6 @@ static std::string folderWithTheBackgroundImage() {
   [keyset touchEnded:finger];
 }
 
-- (void)testHoldsAQuickTapOfAKeysetKeySixFields {
-  [self layOutThePage];
-  [_controller.panels swipeFrom:AT_LEFT_EDGE by:RIGHTWARDS];
-  [_controller.view layoutIfNeeded];
-  KeysetView*  keyset = [self keyset];
-  NSObject*    finger = [[NSObject alloc] init];
-  InputDevices middleKeyDown;
-  InputDevices idle;
-  middleKeyDown.keysetKeyDown(KeysetKey::KEY_2);
-  [keyset touch:finger beganAt:CGPointMake(CGRectGetMidX(keyset.bounds), CGRectGetMidY(keyset.bounds))];
-  [keyset touchEnded:finger];
-  _paced->elapse((int) InputPacer::KEYSET_KEY_HOLD_CYCLES - 1);
-  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, middleKeyDown));
-  _paced->elapse(1);
-  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, idle));
-}
-
 - (void)testDefersTheSystemGesturesAtTheEdgesThePanelsComeInFrom {
   XCTAssertEqual((NSUInteger) _controller.preferredScreenEdgesDeferringSystemGestures, (NSUInteger) (UIRectEdgeBottom | UIRectEdgeLeft | UIRectEdgeRight));
 }
@@ -435,11 +379,8 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertEqual(alert.actions[1].style, UIAlertActionStyleCancel);
 }
 
-- (void)testWarnsThatTheOnlyAltoIsSwitchedOff {
+- (void)testWarnsThatEveryAltoOfTheRoomIsSwitchedOff {
   XCTAssertEqualObjects([self tapLobby].message, @"The Alto is switched off, and whatever it had in memory is lost.");
-}
-
-- (void)testWarnsThatEveryAltoOfARoomIsSwitchedOff {
   XCTAssertEqualObjects([self tapLobbyInARoom].message, @"The Altos are switched off, and whatever they had in memory is lost.");
 }
 

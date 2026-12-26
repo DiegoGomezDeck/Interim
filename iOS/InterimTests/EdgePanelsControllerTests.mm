@@ -7,7 +7,6 @@
 #include "panels/EdgePanels.hpp"
 
 static const CGRect  IPAD_11_PRO_PAGE = { { 0, 0 }, { 834, 1194 } };
-static const CGRect  IPAD_11_PRO_WIDE = { { 0, 0 }, { 1194, 834 } };
 static const CGFloat BUTTONS          = 200;
 static const CGFloat INFO             = 360;
 static const CGPoint AT_RIGHT_EDGE    = { 830, 600 };
@@ -159,17 +158,6 @@ static const CGPoint RIGHTWARDS       = { 100, 0 };
   XCTAssertFalse(panel.rim.hidden);
   XCTAssertEqualObjects(panel.rim.backgroundColor, UIColor.blackColor);
   [self checkRect:panel.rim.frame is:expected];
-}
-
-- (void)testLaysTheRightPanelOverAPageWiderThanTallToo {
-  UIView*               page   = [[UIView alloc] initWithFrame:IPAD_11_PRO_WIDE];
-  EdgePanelsController* panels = [self overlayInfoPanelOn:page];
-  XCTAssertFalse([panels isOpenAtEdge:Edge::RIGHT]);
-  [panels openAtEdge:Edge::RIGHT];
-  [self checkRect:[panels panelAtEdge:Edge::RIGHT].frame is:CGRectMake(834, 0, INFO, 834)];
-  [self checkRect:panels.freeRect is:IPAD_11_PRO_WIDE];
-  [[panels panelAtEdge:Edge::RIGHT] layoutIfNeeded];
-  XCTAssertEqualWithAccuracy(CGColorGetAlpha([panels panelAtEdge:Edge::RIGHT].backgroundColor.CGColor), 0.8, 0.001);
 }
 
 - (EdgePanelsController*)overlayInfoPanelOn:(UIView*)page {

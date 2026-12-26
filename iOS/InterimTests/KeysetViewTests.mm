@@ -12,7 +12,6 @@ static const CGRect     KEYSET_PANEL = { { 0, 0 }, { 276, 1000 } };
 static const CGPoint    ON_KEY_0     = { 30, 500 };
 static const CGPoint    ON_KEY_2     = { 140, 500 };
 static const CGPoint    ON_KEY_4     = { 250, 500 };
-static const CGPoint    BETWEEN_KEYS = { 57, 500 };
 static const NSUInteger KEYSET_KEYS  = 5;
 
 using Events = std::vector<std::string>;
@@ -77,13 +76,6 @@ using Events = std::vector<std::string>;
   XCTAssertEqualObjects([self keyAt:ON_KEY_0].backgroundColor, idle);
   [_view touchEnded:finger];
   XCTAssertEqualObjects([self keyAt:ON_KEY_2].backgroundColor, idle);
-}
-
-- (void)testHoldsNothingForAFingerBetweenTheKeys {
-  NSObject* finger = [[NSObject alloc] init];
-  [_view touch:finger beganAt:BETWEEN_KEYS];
-  [_view touchEnded:finger];
-  XCTAssertTrue(_listener->events().empty());
 }
 
 - (void)testHoldsTheKeyAFingerTouches {

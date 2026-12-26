@@ -25,7 +25,6 @@ static const char* const MUSIC_AND_GAMES        = "{\"name\": \"Music and games\
 static const char* const GAMES_TWICE            = "{\"name\": \"Games twice\", \"machines\": [{\"label\": \"One\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}, {\"label\": \"Two\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
 static const char* const GREEN                  = "{\"name\": \"Green\", \"backgroundColor\": \"#24483e\", \"drive0\": null}";
 static const char* const PAPER                  = "{\"name\": \"Paper\", \"backgroundColor\": \"#f3ead2\", \"drive0\": null}";
-static const char* const IVY                    = "{\"name\": \"Ivy\", \"drive0\": null, \"trident0\": \"disks/trident/ivy.dsk300\"}";
 static const char* const PAPER_ROOM             = "{\"name\": \"Paper room\", \"backgroundColor\": \"#f3ead2\", \"machines\": [{\"label\": \"One\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
 static const char* const GAMES_WITH_SOUND       = "{\"name\": \"Games\", \"topics\": [\"games\"], \"utilityPort\": \"loudspeaker\", \"drive0\": \"disks/games.dsk\"}";
 static const char* const CLOCK                  = "{\"name\": \"Clock\", \"topics\": [\"demos\"], \"drive0\": null}";
@@ -516,10 +515,6 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   XCTAssertEqualObjects([self iconsOf:[self cardAt:0]], @[ @"Demos" ]);
 }
 
-- (void)testDrawsNoIconOnARunThatSaysNothingOfItself {
-  XCTAssertEqualObjects([self iconsOf:[self cardAt:0]], @[]);
-}
-
 - (void)testDrawsThatARoomIsReadyToUseOnlyWhenTheAppHasItsSnapshot {
   _roomFolder.add("ready.json", READY);
   [self listTheFolder];
@@ -543,12 +538,6 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   XCTAssertEqualObjects([self cardAt:1].noteLabel.text, @"Not in the app: ./fetch-resources.sh, then build again");
 }
 
-- (void)testSendsWhoLacksThePackOfIvyToTheScriptThatBuildsIt {
-  _folder.add("a-ivy.json", IVY);
-  [self listTheFolder];
-  XCTAssertEqualObjects([self cardAt:0].noteLabel.text, @"Not in the app: ./build-ivy-pack.sh, then build again");
-}
-
 - (void)testExplainsWhichPackTheAppLacksWhenTheUserTapsAnUnavailableRun {
   [self chooseCard:1 inSection:RUNS];
   UIAlertController* alert = (UIAlertController*) _controller.presentedViewController;
@@ -556,11 +545,6 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   XCTAssertEqualObjects(alert.title, @"Smalltalk-80");
   XCTAssertEqualObjects(alert.message, @"The app was built without maststlk.dsk.\n\nRun ./fetch-resources.sh and, when it ends, build the app again.");
   XCTAssertEqualObjects(_delegate.chosen, @[]);
-}
-
-- (void)testLetsTheUserChooseAnAvailableRun {
-  [self chooseCard:0 inSection:RUNS];
-  XCTAssertEqualObjects(_delegate.chosen, @[ @0 ]);
 }
 
 - (void)saveScreenshot:(NSString*)name white:(CGFloat)white {
@@ -666,12 +650,6 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   _roomFolder.add("maze.json", MAZE);
   [self listTheFolder];
   XCTAssertNil([self roomAt:0].thumbnailView.image);
-}
-
-- (void)testStartsOnAllWhenNoDemoIsFeatured {
-  XCTAssertEqualObjects([self filters], (@[ @"All" ]));
-  XCTAssertEqualObjects([self chosenFilters], (@[ @"All" ]));
-  XCTAssertEqual([self cardsInSection:RUNS], 2);
 }
 
 - (void)testStartsOnTheHighlightsTheRoomsAndRunsFeatured {

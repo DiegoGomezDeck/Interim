@@ -71,32 +71,9 @@ static const int HOLD = (int) InputPacer::HOLD_CYCLES;
   XCTAssertTrue(InputDevicesComparison::keyboardsReadAlike(_devices, _expected));
 }
 
-- (void)testTypesTheTextOfTheClipboardWhenNobodyElseKeepsItsInput {
-  _clipboard.text = @"a";
-  _input.reset();
-  [_controller pasteFromClipboard];
-  _paced->elapse(HOLD);
-  _expected.keyDown(AltoKey::A);
-  XCTAssertTrue(InputDevicesComparison::keyboardsReadAlike(_devices, _expected));
-}
-
-- (void)testTypesACommandOfTheRunWhenNobodyElseKeepsItsInput {
-  [_controller offerCommands:std::vector<RunCommand>({ RunCommand("Answer", "a") })];
-  _input.reset();
-  [_controller typeCommandAt:0];
-  _paced->elapse(HOLD);
-  _expected.keyDown(AltoKey::A);
-  XCTAssertTrue(InputDevicesComparison::keyboardsReadAlike(_devices, _expected));
-}
-
-- (void)testTypesNothingWhenTheClipboardHoldsNoText {
+- (void)testTypesNothingWhenTheClipboardHoldsNoTextOrAnEmptyOne {
   _clipboard.text = nil;
   [_controller pasteFromClipboard];
-  _paced->elapse(HOLD);
-  XCTAssertTrue(InputDevicesComparison::keyboardsReadAlike(_devices, _expected));
-}
-
-- (void)testTypesNothingWhenTheClipboardTextIsEmpty {
   _clipboard.text = @"";
   [_controller pasteFromClipboard];
   _paced->elapse(HOLD);

@@ -128,15 +128,11 @@ static NSString* const   YOURS        = @"Your snapshots";
   return ((KeyboardPanelView*) [self viewOfClass:KeyboardPanelView.class in:[[self alto].panels panelAtEdge:Edge::BOTTOM]]).typeButton;
 }
 
-- (void)testOpensARunAsARoomOfOneAlto {
+- (void)testOpensARunAsARoomOfOneAltoWithItsSoundOnTheEngineTheMakerGives {
   [self openTheRun:XMSMALL];
   XCTAssertTrue([[self shownController] isKindOfClass:AltoViewController.class]);
   XCTAssertEqual([self roomScreens].titleViews.count, 1u);
   XCTAssertFalse([self roomScreens].hasOverview);
-}
-
-- (void)testPlaysTheSoundOfTheRoomOnTheEngineItsMakerGives {
-  [self openTheRun:XMSMALL];
   XCTAssertTrue(_soundEngine.render != nil);
 }
 

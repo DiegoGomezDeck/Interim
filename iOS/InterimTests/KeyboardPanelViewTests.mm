@@ -59,12 +59,9 @@ static const CGFloat ACCURACY       = 0.001;
   XCTAssertTrue(_view.typeButton.hidden);
 }
 
-- (void)testShowsRedYellowAndBlueInTheRestOfTheRow {
+- (void)testShowsRedYellowAndBlueInTheRestOfTheRowAndTheAltoKeyboardUnderIt {
   UIView* mouseButtons = [self subviewOfClass:MouseButtonsView.class];
   [self expect:mouseButtons at:CGRectMake(234, 0, 446, 52)];
-}
-
-- (void)testShowsTheAltoKeyboardUnderTheRow {
   UIView* keyboard = [self subviewOfClass:AltoKeyboardView.class];
   XCTAssertTrue(CGRectEqualToRect(keyboard.frame, CGRectMake(0, 52, 680, 204)), @"%@", NSStringFromCGRect(keyboard.frame));
 }
