@@ -11,7 +11,8 @@
 inline const PageSize ALTO(606, 808);
 inline const AltoPage IPAD_LANDSCAPE(PageRect(0, 0, 1194, 834), ALTO, 2);
 inline const AltoPage IPAD_PORTRAIT(PageRect(0, 0, 834, 1194), ALTO, 2);
-inline const AltoPage WEB_RETINA(PageRect(0, 48, 1060, 852), ALTO, 2);
+inline const AltoPage IPAD_MINI_PORTRAIT(PageRect(0, 0, 744, 1133), ALTO, 2);
+inline const AltoPage WEB_RETINA(PageRect(0, 0, 1060, 900), ALTO, 2);
 inline const AltoPage IPHONE_LANDSCAPE(PageRect(59, 0, 734, 372), ALTO, 3);
 inline const AltoPage IPHONE_PORTRAIT(PageRect(0, 59, 393, 759), ALTO, 3);
 

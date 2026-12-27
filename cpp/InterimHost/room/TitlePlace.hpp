@@ -6,8 +6,8 @@
 
 class TitlePlace {
 protected:
-  static constexpr double SPACE = 22;
-  static constexpr double BAR   = 20;
+  static constexpr double SPACE = 38;
+  static constexpr double BAR   = 36;
   static constexpr double GAP   = 8;
 
   static double lengthOn(const PageRect& screen);
