@@ -4,6 +4,5 @@
 
 + (UIImage*)tileAtScale:(CGFloat)scale;
 + (UIColor*)colorAtScale:(CGFloat)scale;
-+ (UIColor*)flatGray;
 
 @end

@@ -1,4 +1,5 @@
 #import "CreditsViewController.h"
+#import "LobbyPalette.h"
 
 #import <XCTest/XCTest.h>
 
@@ -29,13 +30,37 @@ static NSString* textOf(const std::string& text) {
   [_controller loadViewIfNeeded];
 }
 
+- (UITableViewCell*)cellOfRow:(NSInteger)row inSection:(NSInteger)section {
+  return [_controller tableView:_controller.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:row inSection:section]];
+}
+
 - (UIListContentConfiguration*)contentOfRow:(NSInteger)row inSection:(NSInteger)section {
-  UITableViewCell* cell = [_controller tableView:_controller.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:row inSection:section]];
-  return (UIListContentConfiguration*) cell.contentConfiguration;
+  return (UIListContentConfiguration*) [self cellOfRow:row inSection:section].contentConfiguration;
 }
 
 - (void)testIsTitledCredits {
   XCTAssertEqualObjects(_controller.title, @"Credits");
+}
+
+- (void)testShowsItsDarkCardsOnTheBeigeOfTheLobbyWithTheirLinksInLightBlue {
+  UIListContentConfiguration* content = [self contentOfRow:0 inSection:0];
+  XCTAssertEqualObjects(_controller.tableView.backgroundColor, LobbyPalette.beige);
+  XCTAssertEqualObjects([self cellOfRow:0 inSection:0].backgroundColor, LobbyPalette.surface);
+  XCTAssertEqualObjects(content.textProperties.color, LobbyPalette.accent);
+  XCTAssertEqualObjects(content.secondaryTextProperties.color, LobbyPalette.muted);
+}
+
+- (void)testIntroducesThemInBlackOnTheBeige {
+  UITableViewHeaderFooterView* header = [[UITableViewHeaderFooterView alloc] initWithReuseIdentifier:nil];
+  [_controller tableView:_controller.tableView willDisplayHeaderView:header forSection:0];
+  XCTAssertEqualObjects(header.textLabel.textColor, LobbyPalette.background);
+}
+
+- (void)testHasTheBarOfTheLobby {
+  UINavigationController* navigation = [[UINavigationController alloc] initWithRootViewController:_controller];
+  [_controller viewWillAppear:NO];
+  XCTAssertEqualObjects(_controller.navigationItem.scrollEdgeAppearance.backgroundColor, LobbyPalette.surface);
+  XCTAssertEqualObjects(navigation.navigationBar.tintColor, LobbyPalette.text);
 }
 
 - (void)testIntroducesTheCreditsAboveThem {
