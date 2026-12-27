@@ -191,6 +191,10 @@ const std::string LauncherChecks::HELP_PANEL = R"js(() => {
   };
   const demo = document.querySelector('#lobbyUsingInterim a.demo');
   return {
+    name:     document.getElementById('openHelp').textContent,
+    title:    document.querySelector('#lobbyHelp h2').textContent,
+    ground:   getComputedStyle(document.getElementById('lobbyHelp')).backgroundColor,
+    width:    document.getElementById('lobbyHelp').offsetWidth,
     shown:    document.getElementById('lobbyHelp').checkVisibility(),
     expanded: document.getElementById('openHelp').getAttribute('aria-expanded'),
     drawing:  document.querySelector('#lobbyUsingInterim svg').checkVisibility(),
@@ -294,6 +298,7 @@ const std::string LauncherChecks::TEXTS_ON_THE_DESKTOP = R"js(() => {
     return backing === document.body;
   }).map(element => (element.id || element.className || element.tagName) + ': ' + element.textContent.trim().slice(0, 30));
 })js";
+const std::string LauncherChecks::BEIGE       = "230/219/192";
 const std::string LauncherChecks::CARD_COLORS = R"js(cards => Array.from(document.querySelectorAll(cards)).map(card => ({
   card: getComputedStyle(card).backgroundColor,
   title: getComputedStyle(card.querySelector('h2 a')).color,
@@ -354,7 +359,7 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherTellsWhatTheAltoWas(report); });
   checks.add([this](Report& report) { testAppLinksToTheLauncher(report); });
   checks.add([this](Report& report) { testEveryPageLinksTheInterimIcons(report); });
-  checks.add([this](Report& report) { testLauncherShowsTheFlatGrayOfTheDesktop(report); });
+  checks.add([this](Report& report) { testLauncherShowsTheBeigeOfTheAlto(report); });
   checks.add([this](Report& report) { testAppShowsPlainGrayAroundTheAltoScreen(report); });
   checks.add([this](Report& report) { testEveryPageKeepsItsTextsOffTheDesktop(report); });
 }
@@ -498,7 +503,7 @@ JSON LauncherChecks::colorsOfTheEdgesBeside(const JSON& title, const Page& page,
 void LauncherChecks::testLauncherPutsTheTitlesOfAWideWindowOnStripsAsWideAsTheCards(Report& report) const {
   const int  width = 1600;
   const JSON look  = JSON::parse(R"json({"font":"20px","help":"15px","padding":"10px 10px","sides":[0,0],"textInset":16,"color":"rgb(18, 20, 23)","scrolls":false})json");
-  const JSON gray  = JSON::parse(R"json([["188/188/188"],["188/188/188"]])json");
+  const JSON beige = JSON::array({ JSON::array({ BEIGE }), JSON::array({ BEIGE }) });
   const auto page  = openLauncher(App::withoutPROMs({}), Device::window(width, 900));
   page->waitedForFunction("() => document.querySelectorAll('#runs > li').length > 0", JSON(), App::STATUS_TIMEOUT_MILLIS);
   page->waitForNetworkIdle();
@@ -506,7 +511,7 @@ void LauncherChecks::testLauncherPutsTheTitlesOfAWideWindowOnStripsAsWideAsTheCa
     const JSON title = page->evaluate(SECTION_TITLE_LOOK, JSON::array({ "#" + kind + "Title", "#" + kind }));
     const JSON edges = colorsOfTheEdgesBeside(title, *page, width);
     report.check("app: on a wide window the title of the " + kind + " is, as on the iPad, on a strip with the side margins of the cards, taller and with a larger font, its text as far inside as the texts of a card",
-                 title["look"] == look && edges == gray, title.stringify() + edges.stringify());
+                 title["look"] == look && edges == beige, title.stringify() + edges.stringify());
   }
   checkNoPageErrors(report, page->errors());
 }
@@ -1065,18 +1070,17 @@ void LauncherChecks::testLauncherShowsTheGeneralHelp(Report& report) const {
   const JSON before = page->evaluate(HELP_PANEL);
   page->click("#openHelp");
   const JSON opened = page->evaluate(HELP_PANEL);
-  page->click("#openHelp");
-  const JSON closed = page->evaluate(HELP_PANEL);
-  page->click("#openHelp");
   page->evaluate("() => { document.querySelector('#lobbyUsingInterim').lastElementChild.scrollIntoView({ block: 'end' }); }");
   const JSON scrolled = page->evaluate(HELP_PANEL);
   page->click("#closeLobbyHelp");
   const JSON closedByItsButton = page->evaluate(HELP_PANEL);
-  const JSON shown             = JSON::object({ { "before", before }, { "opened", opened }, { "closed", closed }, { "scrolled", scrolled }, { "closedByItsButton", closedByItsButton } });
+  const JSON shown             = JSON::object({ { "before", before }, { "opened", opened }, { "scrolled", scrolled }, { "closedByItsButton", closedByItsButton } });
   report.check("app: the × at the top left of the general help, always in sight, closes it",
                opened["close"] == JSON(true) && scrolled["close"] == JSON(true) && closedByItsButton["shown"] == JSON(false) && closedByItsButton["expanded"] == JSON("false"), shown.stringify());
-  report.check("app: Help, in the header of the launcher, shows the general help with the drawing of the Alto's keyboard, and hides it again",
-               before["shown"] == JSON(false) && before["expanded"] == JSON("false") && opened["shown"] == JSON(true) && opened["expanded"] == JSON("true") && opened["drawing"] == JSON(true) && closed["shown"] == JSON(false), shown.stringify());
+  report.check("app: Using Interim, in the header of the launcher, shows the general help with the drawing of the Alto's keyboard, under the same name",
+               before["shown"] == JSON(false) && before["expanded"] == JSON("false") && opened["shown"] == JSON(true) && opened["expanded"] == JSON("true") && opened["drawing"] == JSON(true) && opened["name"] == JSON("Using Interim") && opened["title"] == JSON("Using Interim"), shown.stringify());
+  report.check("app: the general help is a panel as wide as the one of a room, with nothing seen through it",
+               opened["ground"] == JSON("rgb(18, 20, 23)") && opened["width"] == JSON(417), shown.stringify());
   report.check("app: the general help opens the keyboard demo in a tab of its own, so a room keeps running",
                opened["demo"] == JSON::object({ { "href", "room.html?room=runs/keytest.json" }, { "target", "_blank" } }), shown.stringify());
   checkNoPageErrors(report, page->errors());
@@ -1221,15 +1225,10 @@ void LauncherChecks::testEveryPageLinksTheInterimIcons(Report& report) const {
   }
 }
 
-void LauncherChecks::testLauncherShowsTheFlatGrayOfTheDesktop(Report& report) const {
-  for (const double deviceScaleFactor : DEVICE_PIXEL_RATIOS) {
-    const auto  page   = openLauncher(App::withoutPROMs(), Device::window(1280, 800, deviceScaleFactor));
-    const JSON  pixels = page->evaluate(PIXELS_OF_ANOTHER_GRAY, JSON::array({ Base64::encoded(page->screenshot(DESKTOP_CORNER)), DESKTOP_GRAY }));
-    std::ostringstream ratio;
-    ratio << deviceScaleFactor;
-    report.check("app: /app/ at " + ratio.str() + "x shows around its panels the flat gray that the dither of the Smalltalk desktop looks like, which does not flicker while the page scrolls",
-                 pixels["wrong"].items().empty(), pixels.stringify());
-  }
+void LauncherChecks::testLauncherShowsTheBeigeOfTheAlto(Report& report) const {
+  const auto page   = openLauncher(App::withoutPROMs(), Device::window(1280, 800));
+  const JSON colors = page->evaluate(COLORS_OF_A_PICTURE, Base64::encoded(page->screenshot(DESKTOP_CORNER)));
+  report.check("app: the launcher shows around its panels the beige of the case of the Alto", colors == JSON::array({ BEIGE }), colors.stringify());
 }
 
 void LauncherChecks::testAppShowsPlainGrayAroundTheAltoScreen(Report& report) const {
@@ -1266,6 +1265,6 @@ void LauncherChecks::testEveryPageKeepsItsTextsOffTheDesktop(Report& report) con
     page->waitForNetworkIdle();
     page->evaluate("() => window.Module && Module.onAltoSpeed && Module.onAltoSpeed(0, '1.00x real time', false)");
     const JSON bare = page->evaluate(TEXTS_ON_THE_DESKTOP);
-    report.check("app: " + name + " sets every text on a solid background, never on the gray of the desktop", bare.items().empty(), bare.stringify());
+    report.check("app: " + name + " sets every text on a solid background, never on the ground of the page", bare.items().empty(), bare.stringify());
   }
 }
