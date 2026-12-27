@@ -38,6 +38,19 @@ const std::string EncyclopediaChecks::STORY_IN_THE_HEADER = R"js(() => {
     overflows: document.documentElement.scrollWidth > innerWidth
   };
 })js";
+const std::string EncyclopediaChecks::LOOK = R"js(() => {
+  const styleOf = selector => getComputedStyle(document.querySelector('#encyclopedia ' + selector));
+  const visited = Array.from(document.styleSheets).flatMap(sheet => Array.from(sheet.cssRules)).filter(rule => (rule.selectorText || '').includes(':visited'));
+  return {
+    ground:         getComputedStyle(document.body).backgroundColor,
+    groundPicture:  getComputedStyle(document.body).backgroundImage,
+    page:           getComputedStyle(document.getElementById('encyclopedia')).backgroundColor,
+    tab:            styleOf('.tab').backgroundColor + ' ' + styleOf('.tab').color,
+    link:           styleOf('section p > a').color + ' ' + styleOf('section p > a').textDecorationLine,
+    visitedAsOther: visited.length > 0
+  };
+})js";
+const std::string EncyclopediaChecks::EXPECTED_LOOK = R"json({"ground":"rgb(230, 219, 192)","groundPicture":"none","page":"rgb(255, 255, 255)","tab":"rgb(138, 180, 255) rgb(18, 20, 23)","link":"rgb(18, 20, 23) underline","visitedAsOther":false})json";
 const std::string EncyclopediaChecks::LIST = "/app/encyclopedia.html";
 const std::string EncyclopediaChecks::PYGMALION = "/app/encyclopedia.html?entry=pygmalion";
 
@@ -50,6 +63,7 @@ void EncyclopediaChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testTheLobbyLeadsToTheEncyclopediaAndBack(report); });
   checks.add([this](Report& report) { testTheTextOnTheAltoLeadsToTheEncyclopediaOnAPhone(report); });
   checks.add([this](Report& report) { testAnEntryShowsItsStoryWithItsPictures(report); });
+  checks.add([this](Report& report) { testThePagesAreBlackAndWhiteOnBeigeWithALightBlueTab(report); });
   checks.add([this](Report& report) { testAnEntryNobodyWroteIsTheList(report); });
   checks.add([this](Report& report) { testTheCardOfADemoWithAnEntryLeadsToItsStory(report); });
   checks.add([this](Report& report) { testTheHelpOfADemoWithAnEntryLeadsToItsStory(report); });
@@ -113,6 +127,13 @@ void EncyclopediaChecks::testAnEntryShowsItsStoryWithItsPictures(Report& report)
                  shown["tryIt"] == JSON::array({ JSON("Try Pygmalion room.html?room=runs/pygmalion.json _blank") }), shown.stringify());
     checkNoPageErrors(report, *page);
   }
+}
+
+void EncyclopediaChecks::testThePagesAreBlackAndWhiteOnBeigeWithALightBlueTab(Report& report) const {
+  const auto page = open(PYGMALION);
+  const JSON look = page->evaluate(LOOK);
+  report.check("encyclopedia: a story is a white page on the beige of the case of the Alto, its tab light blue, its links black and underlined, visited or not", look.stringify() == EXPECTED_LOOK, look.stringify());
+  checkNoPageErrors(report, *page);
 }
 
 void EncyclopediaChecks::testAnEntryNobodyWroteIsTheList(Report& report) const {
