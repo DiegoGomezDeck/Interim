@@ -1,13 +1,15 @@
 #import "AltoSpeedView.h"
 
 #import "PageGeometry.hpp"
+#import "RoomPalette.h"
 
 #include "panels/SpeedBars.hpp"
 #include "panels/SpeedBarsLayout.hpp"
 #include "session/Speed.hpp"
 #include "session/SpeedText.hpp"
 
-static const CGFloat FIGURE_SIZE     = 11;
+static const CGFloat FIGURE_SIZE     = 12;
+static const CGFloat RADIUS          = 6;
 static const CGFloat DOTS_WIDTH      = 1;
 static const CGFloat DOTS_PATTERN[]  = { 1, 2 };
 static const size_t  DOTS_IN_PATTERN = 2;
@@ -23,7 +25,9 @@ static const size_t  DOTS_IN_PATTERN = 2;
     _figureLabel               = [[UILabel alloc] initWithFrame:CGRectZero];
     _figureLabel.font          = [UIFont monospacedDigitSystemFontOfSize:FIGURE_SIZE weight:UIFontWeightRegular];
     _figureLabel.textAlignment = NSTextAlignmentRight;
-    self.backgroundColor       = [UIColor colorWithRed:0.07 green:0.08 blue:0.09 alpha:1];
+    self.backgroundColor       = RoomPalette.background;
+    self.layer.cornerRadius    = RADIUS;
+    self.clipsToBounds         = YES;
     self.contentMode           = UIViewContentModeRedraw;
     [self addSubview:_figureLabel];
   }
@@ -50,7 +54,7 @@ static const size_t  DOTS_IN_PATTERN = 2;
 }
 
 + (UIColor*)colorBelowRealTime:(BOOL)belowRealTime {
-  return belowRealTime ? [UIColor colorWithRed:1 green:0.4 blue:0.4 alpha:1] : [UIColor colorWithRed:0.34 green:0.82 blue:0.42 alpha:1];
+  return belowRealTime ? RoomPalette.danger : RoomPalette.accent;
 }
 
 - (void)drawRect:(CGRect)rect {
