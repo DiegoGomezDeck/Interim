@@ -27,6 +27,7 @@ static const std::string CONTRALTO_SITE    = "https://github.com/livingcomputerm
 static const std::string CONTRALTO_2_DISKS = "https://github.com/jdersch/Contralto2/blob/e3681fbc30d129172b4c306aaee8c4e71ae1a458/Contralto/Disks/";
 static const std::string CONTRALTO_2_ROMS  = "https://github.com/jdersch/Contralto2/tree/e3681fbc30d129172b4c306aaee8c4e71ae1a458/ContraltoLib/ROM/";
 static const std::string PYGMALION         = "https://github.com/DiegoGomezDeck/parc-recoveries/tree/09ad18f40a4d87283d229a37f4f3472beecc6851/alto/pygmalion";
+static const std::string POPLAR            = "https://github.com/DiegoGomezDeck/parc-recoveries/tree/d64f94dedd237796e9a7afbbacd9f4a410f57cfb/alto/poplar";
 static const std::string SPRUCE_SERVER     = "https://github.com/jdersch/Contralto2/blob/158729572672b2c39f45021a352ae6a5a37c71a2/Contralto/Disks/spruce-server.dsk";
 
 std::string Origins::introduction() {
@@ -123,6 +124,7 @@ std::vector<Origin> Origins::packs() {
     pack(DIABLO_PACKS + "mockingbird.dsk44", PARC_ARCHIVE, "Made by Interim: the sources of Mockingbird in Mesa, written for the Dorado, with changes of ours in three files to run on an Alto, compiled and bound on an Alto by Xerox's own Mesa 6, from MesaProg.dsk, with the scores that came with it.", PARC_ARCHIVE_SITE + "_cd8_/mockingbird/.index.html"),
     pack(DIABLO_PACKS + "straw.dsk44", PARC_ARCHIVE, "Made by Interim: the sources of Straw in Mesa, with changes of ours in six files and five modules of ours, compiled and bound on an Alto by Xerox's own Mesa 6, from MesaProg.dsk, with two pages of PARC and a photograph of Interim.", PARC_ARCHIVE_SITE + "indigo/straw/.index.html"),
     pack(DIABLO_PACKS + "beads.dsk44", PARC_ARCHIVE, "Made by Interim: the sources of Beads in Mesa, with no change, compiled and bound on an Alto by Xerox's own Mesa 5, from Mesa5-DP0.dsk44 and Mesa5-DP1.dsk44, with four drawings of PARC.", PARC_ARCHIVE_SITE + "indigo/beads/.index.html"),
+    pack(DIABLO_PACKS + "poplar.dsk44", CHM, "Made by Interim: the listing of Poplar of July 1979, printed at PARC and copied from the pictures of its pages, with corrections in two modules and file access and small pieces of ours in the place of the lost ones, compiled and bound on an Alto by Xerox's own Mesa 5, from Mesa5-DP0.dsk44 and Mesa5-DP1.dsk44.", POPLAR),
     good("gypsy.dsk", PARC_ARCHIVE, "Assembled by Interim: the files of Gypsy, on a copy of ContrAlto 2's music.dsk, whose OS is of 1975.", PARC_ARCHIVE_SITE + "ivy/fiala/bitblt/mott/.index.html")
   };
 }

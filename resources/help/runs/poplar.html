@@ -1,0 +1,75 @@
+<p>Text goes in at the left, and each <code>/</code> hands it on to the next step, as in a pipe: cut it into words, put them in order, count them. This was a language to work with the texts of an office, by three people from whom much more was to come.</p>
+<details data-include="disks"></details>
+<details data-include="poplar-pack"></details>
+<ol>
+  <li>
+    <h3>Start Poplar</h3>
+    <p><code class="type">Mesa Poplar</code></p>
+    <p class="see"><samp>Poplar Version 0.2 Welcomes You</samp>, in about 20 seconds. No other sign says that it waits for you: type, and press <kbd>Return</kbd>.</p>
+    <p>The pointer is a gauge: it fills up as Poplar uses the memory, and empties when it cleans it.</p>
+  </li>
+  <li>
+    <h3>Cut a phrase into words</h3>
+    <p>What goes between braces is a pattern: a word, and a space that may be there and is thrown away, again and again, in a list.</p>
+    <p><code class="type">"The quick brown fox"/{(word " "?*),!}</code></p>
+    <p class="see"><samp>["The","quick","brown","fox"]</samp></p>
+    <p>A line that begins with <code>/</code> goes on from the last answer:</p>
+    <p><code class="type">/sort</code></p>
+    <p class="see"><samp>["The","brown","fox","quick"]</samp>, as the capital letters go first.</p>
+  </li>
+  <li>
+    <h3>Teach it what a date is</h3>
+    <p>A pattern can have a name, and say what to do with each piece that it finds. This one is of the manual of 1978:</p>
+    <p><code class="type">Date _ {[integer, "-"* word, "-"* integer]/([d,m,y]: m " " d ", 19" y)}</code></p>
+    <p><code class="type">"23-Jan-78"/Date</code></p>
+    <p class="see"><samp>Jan 23, 1978</samp></p>
+    <p>If the text is not a date, the pattern fails, and what comes after the bar takes its place:</p>
+    <p><code class="type">"fox"/Date | "not a date"</code></p>
+    <p class="see"><samp>not a date</samp></p>
+  </li>
+  <li>
+    <h3>Put a file in order</h3>
+    <p>The disk has a file of ours, with nine programs of the Alto, in no order:</p>
+    <p><code class="type">"programs.txt"/file</code></p>
+    <p>How many lines does it have?</p>
+    <p><code class="type">/lines/length</code></p>
+    <p class="see"><samp>9</samp></p>
+    <p>Say how to turn a line round, with the year first. Then do it with all of them, which is what <code>//</code> means, and put them in order:</p>
+    <p><code class="type">YearFirst _ (x: x/{[(... ", "*), integer, ...]/([n,y,u]: y " " n)})</code></p>
+    <p><code class="type">"programs.txt"/file/lines//YearFirst/sort</code></p>
+    <p class="see">The nine programs by year, from <samp>1975 Gypsy</samp> to <samp>1980 Straw</samp>.</p>
+  </li>
+  <li>
+    <h3>A list with no end</h3>
+    <p>This says that the list from a number is that number, followed by the list from the next one. It never ends:</p>
+    <p><code class="type">From _ (n: [n],,(n+1/From))</code></p>
+    <p><code class="type">1/From</code></p>
+    <p class="see">The numbers from 1 to 30, and <samp>... more ...</samp></p>
+    <p>There is always more, as Poplar only works out what you look at. Type <code>more</code> and <kbd>Return</kbd>: it asks <samp>More?</samp>, and <kbd>Y</kbd> shows the next thirty, and <kbd>N</kbd> stops. You can also take one of them:</p>
+    <p><code class="type">1/From/10</code></p>
+    <p class="see"><samp>10</samp></p>
+    <p>The memory does have an end: the number 20 still comes out, but with 50 it runs out of room and fills the screen with errors. Press <kbd>N</kbd> to stop them.</p>
+  </li>
+  <li>
+    <h3>Leave Poplar</h3>
+    <p><code class="type">quit</code></p>
+    <p class="see">The Executive again.</p>
+  </li>
+</ol>
+<details><summary>More lines to try</summary><ul>
+  <li><code>[1,4,9,20]///plus</code>: 34. Three bars put a list together with what comes next, here a sum.</li>
+  <li><code>"one potato two potato"/{(...("potato" &gt; "poplar"))!}</code> changes a word for another wherever it is.</li>
+  <li><code>"poplar"/chop/sort/conc</code> puts the letters of a word in order.</li>
+  <li><code>Sum _ {integer | "("* Sum "+"* + Sum ")"* | "("* Sum "-"* - Sum ")"*}</code> is a pattern that contains itself. With it, <code>"(5-(6+2))"/Sum</code> gives -3.</li>
+  <li><code>Fib _ (a: a/([x,y]: [x],,([y,x+y]/Fib)))</code> is another list with no end, where each number is the sum of the two before it. <code>[1,1]/Fib/(1--12)</code> takes the first twelve.</li>
+  <li><code>"Hello"/write "hello.txt"</code> writes a file.</li>
+</ul></details>
+<details><summary>If something goes wrong</summary><ul>
+  <li>After an error the line begins with <samp>$</samp>. You can go on typing.</li>
+  <li>Names of yours have a capital letter, or are a single letter: <code>Date</code>, <code>x</code>. The words of Poplar have none.</li>
+  <li><kbd>_</kbd> is the arrow of the Alto, which gives a name to a value.</li>
+  <li><code>exec</code>, which gave an order to the Alto and came back, answers <samp>Mysterious Poplar Bug!!!</samp>: a piece of it is missing. <code>edit</code> leaves Poplar for Bravo, which is not on this disk, and the screen stays blank: turn the Alto off and on again.</li>
+  <li>The manual of 1978 writes <code>3/list</code> for the third element of a list. Here, a year later, it is <code>list/3</code>.</li>
+</ul></details>
+<details data-include="executive"></details>
+<details data-include="history-poplar"></details>

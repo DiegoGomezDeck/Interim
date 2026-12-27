@@ -86,6 +86,10 @@ changed the computers that came after, or whose story should not be lost, have a
   other on the keyset, or on the keyboard. `./fetch-resources.sh` builds its pack from the program, in the same archive, and an outline of ours.
 - Fonts: in the run `fred` you draw a letter with curves in FRED, PrePress turns it into dots and Bravo writes with it. Its help goes step by step, and
   `./fetch-resources.sh` builds its pack from the programs in the archive of the Computer History Museum.
+- A language for texts: `poplar`, of 1978 and 1979, by Jim Morris, Eric Schmidt and Philip Wadler, cuts a phrase into words, reads a date, puts a file in order, and has a list with
+  no end, as it works out nothing until it is needed. No disk with it is known: `./build-poplar-pack.sh`, after `./fetch-resources.sh`, has an Alto compile the copy of its printed
+  listing, once, in 4 to 15 minutes, as the published recipe [poplar](https://github.com/DiegoGomezDeck/parc-recoveries/tree/main/alto/poplar) tells. How it reads files is ours,
+  and `exec` is missing.
 - Work without paper: `cholla` is what PARC used in the clean room where it made chips. You take a lot of wafers through a step: its bulletin board, its steps,
   the instructions of the furnace, an original recipe of 1983, and a form for the measurements. The lot is invented: `tools/cholla-pack/` has it.
   `./fetch-resources.sh` builds its pack from the files in the second archive of the Computer History Museum.
