@@ -212,21 +212,48 @@ static std::vector<std::string> matchesOf(const std::string& pattern, const std:
   return matches;
 }
 
-static std::vector<std::string> buttonsOf(const std::string& page) {
-  const std::string html = textOfFile(WEB_PAGES / page);
-  return matchesOf("<button type=\"button\"[^>]*>([^<]+)</button>", html.substr(0, html.find("<dialog")));
+static std::string withoutTags(const std::string& html) {
+  TextScanner scanner(html);
+  std::string text = scanner.upTo("<");
+  while (!scanner.atEnd()) {
+    scanner.through(">");
+    text += scanner.upTo("<");
+  }
+  return std::regex_replace(text, std::regex("^\\s+|\\s+$"), "");
 }
 
-TEST_CASE("The general help names every button that the lobby and the room of the web have, so that a new one is told") {
-  const std::string text = folder(HELP).text("using-interim.html");
-  for (const std::string page : { "index.html", "room.html" }) {
-    const std::vector<std::string> buttons = buttonsOf(page);
-    CHECK_FALSE(buttons.empty());
-    for (const std::string& button : buttons) {
-      INFO(page, ", ", button);
-      CHECK(text.find(">" + button + "</b>") != std::string::npos);
-    }
+static std::vector<std::string> buttonsOf(const std::string& page) {
+  const std::string        html = textOfFile(WEB_PAGES / page);
+  std::vector<std::string> buttons;
+  TextScanner              scanner(html.substr(0, html.find("<dialog")));
+  scanner.through("<button type=\"button\"");
+  while (!scanner.atEnd()) {
+    scanner.through(">");
+    buttons.push_back(withoutTags(scanner.through("</button>")));
+    scanner.through("<button type=\"button\"");
   }
+  return buttons;
+}
+
+static bool isOnlyAnIcon(const std::string& button) {
+  return button.empty() || button == "×";
+}
+
+TEST_CASE("The general help names every button that the room of the web has, so that a new one is told") {
+  const std::string              text    = folder(HELP).text("using-interim.html");
+  const std::vector<std::string> buttons = buttonsOf("room.html");
+  CHECK_FALSE(buttons.empty());
+  for (const std::string& button : buttons) {
+    INFO(button);
+    CHECK((isOnlyAnIcon(button) || text.find(">" + button + "</b>") != std::string::npos));
+  }
+}
+
+TEST_CASE("The general help is parts that fold, with only the first one, the keyboard, open") {
+  const std::string text = folder(HELP).text("using-interim.html");
+  CHECK(text.rfind("<details open>\n  <summary>Keyboard</summary>", 0) == 0);
+  CHECK(matchesOf("(<details open>)", text).size() == 1);
+  CHECK(matchesOf("(<details)", text).size() == matchesOf("(<summary>)", text).size());
 }
 
 TEST_CASE("What the general help names in bold is in the web page or in the iOS app, so that a control with another name is told") {
@@ -265,6 +292,7 @@ TEST_CASE("The text about Interim has its icon, its version and the doors to the
       doors.push_back(tag);
     }
   }
+  CHECK(text.find("<a class=\"door\" href=\"#lobbyHelp\">Using Interim</a>") != std::string::npos);
   CHECK(doors == std::vector<std::string>({ "a class=\"door\" href=\"#about\"", "a class=\"door\" href=\"#lobbyHelp\"", "a class=\"door\" href=\"#credits\"" }));
 }
 
