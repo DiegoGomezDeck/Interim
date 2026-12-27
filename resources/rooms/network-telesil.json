@@ -1,0 +1,47 @@
+{
+  "name": "A drawing for two (network-telesil)",
+  "description": "Two Alto IIs draw on the same page over the room's Ethernet cable, with TeleSil, a drawing editor of PARC of 1977: what one draws shows on the other. It is an adaptation of ours: the program of 1977 needs a version of Mesa that is lost, so an Alto compiled its sources again with a later one, with changes of ours",
+  "help": "Stations 101 and 102 draw on one page. Click or tap an Alto to work on it. On both type `Mesa TeleSil` and Return. On 101 press Ctrl+E and then `L`, to listen, and give a name, `Alan`. On 102 press Ctrl+E and then `C`, to connect, and give the address of the other, `101#`, and a name, `Adele`. Then 101 asks whether to let Adele in: `y`. From then on, a line that one draws with YELLOW (middle), held, shows on both.",
+  "screenshot": "screenshots/network-telesil.png",
+  "topics": ["office", "network"],
+  "snapshots": [
+    {
+      "label": "The two Altos are connected: only drawing is left",
+      "file": "snapshots/network-telesil.snapshot",
+      "help": "TeleSil runs on both Altos and they are connected, with a drawing begun by both. Click or tap an Alto to draw on it. Hold YELLOW (middle, or Option+click, Alt+click), wait for the arrow to turn gray and move, to draw a line, on either one: it shows on both. To write, leave the pointer where the text goes, type it and press Return."
+    }
+  ],
+  "machines": [
+    {
+      "label": "101: Alan, listens",
+      "name": "TeleSil (telesil)",
+      "description": "TeleSil, of October 1977, a drawing editor that several Altos share, compiled again by Interim with changes of ours (needs the 3K control RAM)",
+      "help": "101 listens, and 102 calls it. Type `Mesa TeleSil` and Return, and wait for the page of dots. Press Ctrl+E and then `L`, for Listen, and give your name, `Alan`, and Return. When 102 calls, it asks whether to accept the connection from Adele: `y`. YELLOW (middle, or Option+click, Alt+click), held until the arrow turns gray and then moved, draws a line; with Shift a box, and with Ctrl a gray area. A text goes where the pointer is, once you type it and Return. BLUE (right) chooses what is under the pointer, RED (left), held, moves it, and DEL deletes it. Ctrl+E and `D` disconnect, and Ctrl+Q, and `y` if it asks, goes back to the Executive. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start TeleSil", "text": "Mesa TeleSil"},
+        {"label": "Your name", "text": "Alan"}
+      ],
+      "screenshot": "screenshots/network-telesil.png",
+      "controlRAM": "3K",
+      "drive0": "disks/diablo/telesil.dsk44",
+      "drive1": null,
+      "hostAddress": "101"
+    },
+    {
+      "label": "102: Adele, connects",
+      "name": "TeleSil (telesil)",
+      "description": "TeleSil, of October 1977, a drawing editor that several Altos share, compiled again by Interim with changes of ours (needs the 3K control RAM)",
+      "help": "102 calls 101. Type `Mesa TeleSil` and Return, and wait for the page of dots. Once 101 listens, press Ctrl+E and then `C`, for Connect, and give its address, `101#`, and Return, and your name, `Adele`, and Return. Once 101 accepts, the page of 101 comes to 102. YELLOW (middle, or Option+click, Alt+click), held until the arrow turns gray and then moved, draws a line; with Shift a box, and with Ctrl a gray area. A text goes where the pointer is, once you type it and Return. BLUE (right) chooses what is under the pointer, RED (left), held, moves it, and DEL deletes it. Ctrl+E and `D` disconnect, and Ctrl+Q, and `y` if it asks, goes back to the Executive. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start TeleSil", "text": "Mesa TeleSil"},
+        {"label": "Address of 101", "text": "101#"},
+        {"label": "Your name", "text": "Adele"}
+      ],
+      "screenshot": "screenshots/network-telesil.png",
+      "controlRAM": "3K",
+      "drive0": "disks/diablo/telesil.dsk44",
+      "drive1": null,
+      "hostAddress": "102"
+    }
+  ]
+}

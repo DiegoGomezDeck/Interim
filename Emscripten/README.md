@@ -508,6 +508,7 @@ http://127.0.0.1:8000/room.html?room=rooms/network-chat.json
 http://127.0.0.1:8000/room.html?room=rooms/network-tex.json
 http://127.0.0.1:8000/room.html?room=rooms/network-control.json
 http://127.0.0.1:8000/room.html?room=rooms/network-etherwatch.json
+http://127.0.0.1:8000/room.html?room=rooms/network-telesil.json
 http://127.0.0.1:8000/room.html?room=rooms/network-chess.json
 http://127.0.0.1:8000/room.html?room=rooms/network-go.json
 http://127.0.0.1:8000/room.html?room=rooms/network-ledger.json
@@ -545,6 +546,8 @@ it a Klingon). `network-teleswat.json` puts two Alto IIs on the non-programmers'
 101 to debug station 102, whose Swat ESC ESC Ctrl-Y makes a TeleSwat server; its help has the steps.
 `network-battleship.json` puts two Alto IIs on the games disk (the run `games`) on the cable, for a game of BattleShip: each
 types the address of the other, `102#` and `101#`, in the box under Opponent, so it needs no name server.
+`network-telesil.json` puts two Alto IIs on `telesil.dsk44`, built by `./build-telesil-pack.sh`, on the cable: `Ctrl+E` and `L` on station 101 and
+`Ctrl+E` and `C` on station 102 connect them, and then both draw on one page.
 `network-chess.json` and `network-go.json` put two Alto IIs on the games disk (the run `games`) on the cable, for a game of Chess or
 of Go: station 101 gives the address of the other, `102#`, so neither needs a name server. In Chess the address goes
 with no Return, so it is not a command of the card.

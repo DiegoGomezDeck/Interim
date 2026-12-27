@@ -207,8 +207,8 @@ static const std::map<std::string, std::set<std::string>> ROOMS_ABOUT = {
   {"smalltalk", {"network-smalltalk-ftp.json", "smalltalks.json"}},
   {"games", {"network-battleship.json", "network-chess.json", "network-etherwatch.json", "network-go.json", "network-maze-war.json", "network-trek.json"}},
   {"demos", {}},
-  {"office", {"network-bravo-print.json", "network-ledger.json", "network-mail.json", "network-poppy.json", "network-print.json", "network-tex.json"}},
-  {"network", {"network-battleship.json", "network-bravo-print.json", "network-chat.json", "network-chess.json", "network-control.json", "network-etherwatch.json", "network-go.json", "network-ledger.json", "network-mail.json", "network-maze-war.json", "network-messenger.json", "network-names.json", "network-netexec.json", "network-photos.json", "network-poppy.json", "network-print.json", "network-smalltalk-ftp.json", "network-teleswat.json", "network-tex.json", "network-trek.json", "time-server.json", "two-stations.json"}},
+  {"office", {"network-bravo-print.json", "network-ledger.json", "network-mail.json", "network-poppy.json", "network-print.json", "network-telesil.json", "network-tex.json"}},
+  {"network", {"network-battleship.json", "network-bravo-print.json", "network-chat.json", "network-chess.json", "network-control.json", "network-etherwatch.json", "network-go.json", "network-ledger.json", "network-mail.json", "network-maze-war.json", "network-messenger.json", "network-names.json", "network-netexec.json", "network-photos.json", "network-poppy.json", "network-print.json", "network-smalltalk-ftp.json", "network-telesil.json", "network-teleswat.json", "network-tex.json", "network-trek.json", "time-server.json", "two-stations.json"}},
   {"programming", {"network-smalltalk-ftp.json", "network-teleswat.json", "smalltalks.json"}},
   {"tests", {}},
   {"system", {}}
@@ -333,6 +333,22 @@ TEST_CASE("The web's network-poppy room can start from a snapshot with its serve
   CHECK(room.snapshots()[0].help().find("On Alan click Info with RED") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("click Directories, which has a line about fonts, and then AsHere") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("On Adele, only now, click Info with RED") != std::string::npos);
+}
+
+TEST_CASE("The web's network-telesil room puts two Alto IIs with TeleSil, with the 3K control RAM its Mesa needs, on the room's cable as stations 101 and 102, and says that TeleSil is adapted") {
+  const Room room = WebRooms::twoStationsOnTheCable("network-telesil.json");
+  for (int machine = 0; machine < room.size(); machine++) {
+    CHECK(room.machine(machine).run().drive0() == "disks/diablo/telesil.dsk44");
+    CHECK(room.machine(machine).run().controlRAM() == "3K");
+  }
+  CHECK(room.description().find("It is an adaptation of ours") != std::string::npos);
+}
+
+TEST_CASE("The web's network-telesil room can start from a snapshot with its two Altos connected, and its help says to draw a line with YELLOW") {
+  const Room room = WebRooms::room("network-telesil.json");
+  REQUIRE(room.snapshots().size() == 1);
+  CHECK(room.snapshots()[0].file() == "snapshots/network-telesil.snapshot");
+  CHECK(room.snapshots()[0].help().find("Hold YELLOW") != std::string::npos);
 }
 
 TEST_CASE("The web's Smalltalk room can start from a snapshot with the three Smalltalks open, and its help says one thing to do in each") {
