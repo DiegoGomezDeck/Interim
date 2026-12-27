@@ -1,7 +1,7 @@
 <p>Maze War puts several players in one maze, each on their own Alto. Each player sees the others as an eye, and shoots them. The keyboard goes to one Alto at a time, so you play both.</p>
 <details data-include="disks"></details>
 <ol>
-  <li data-machine="0">
+  <li data-machine="0" data-turn="Start Maze War, as Alice.">
     <h3>Start Maze War</h3>
     <p><code class="type">mazewar</code></p>
     <p class="see"><samp>Want help?</samp></p>
@@ -9,39 +9,25 @@
     <p><code class="type">Alice</code></p>
     <p class="see"><samp>Duke Host (CR for any game):</samp></p>
   </li>
-  <li data-machine="1">
+  <li data-machine="1" data-turn="Start it too, as Bob.">
     <h3>The same on 102</h3>
     <p><code class="type">mazewar</code></p>
     <p>Press <kbd>N</kbd>, and at <samp>Your Name:</samp></p>
     <p><code class="type">Bob</code></p>
     <p>Stop at <samp>Duke Host</samp>.</p>
   </li>
-  <li data-machine="0">
+  <li data-machine="0" data-turn="Open the game.">
     <h3>Alice opens the game</h3>
     <p>Press <kbd>Return</kbd>.</p>
     <p class="see">A corridor, and under it the map of the maze with an arrow: where Alice is and which way she looks. It takes about 10 seconds.</p>
   </li>
-  <li data-machine="1">
+  <li data-machine="1" data-turn="Join it, once Alice has her maze.">
     <h3>Bob joins it</h3>
     <p>Press <kbd>Return</kbd>, once Alice has her maze.</p>
     <p class="see">Both screens list Alice and Bob, with 0 points each. It takes about 15 seconds.</p>
   </li>
-  <li data-machine="1">
-    <h3>Look for each other</h3>
-    <p>Compare the two maps, and walk Bob until the two arrows are in one corridor, face to face.</p>
-    <table>
-      <tr><td><kbd>D</kbd></td><td>one step forward</td></tr>
-      <tr><td><kbd>Space</kbd></td><td>one step back</td></tr>
-      <tr><td><kbd>S</kbd></td><td>turn left</td></tr>
-      <tr><td><kbd>F</kbd></td><td>turn right</td></tr>
-      <tr><td><kbd>A</kbd></td><td>turn back</td></tr>
-    </table>
-    <p class="see">An eye in the corridor: the other player. A name turns black in the list when its player is in sight.</p>
-  </li>
-  <li data-machine="0">
-    <h3>Shoot</h3>
-    <p>Click <b class="yellow">YELLOW</b>.</p>
-    <p class="see">The eye goes, and both lists change: 10 points for Alice, -5 for Bob.</p>
-  </li>
 </ol>
+<h3>Now look for each other</h3>
+<p>Compare the two maps, and walk Bob until the two arrows are in one corridor, face to face. <kbd>D</kbd> is one step forward and <kbd>Space</kbd> one back; <kbd>S</kbd> turns left, <kbd>F</kbd> turns right and <kbd>A</kbd> turns back. The other player is an eye in the corridor, and their name turns black in the list when they are in sight.</p>
+<p>Then click <b class="yellow">YELLOW</b> on Alice's Alto, to shoot. The eye goes, and both lists change: 10 points for Alice, -5 for Bob.</p>
 <details data-include="history-games"></details>

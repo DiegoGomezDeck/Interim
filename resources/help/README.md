@@ -14,6 +14,7 @@ the iOS app show.
 | Markup | Meaning |
 |---|---|
 | `<li data-machine="1">` | A step on the second Alto of the room. The host puts the Alto's label before the step's `<h3>`. A run has only machine 0, and need not say it |
+| `<li data-machine="1" data-turn="Sign in.">` | The first step of a turn of a room, and the sentence that says what that Alto does then. See "The turns of a room" |
 | `<code class="type">Ftp</code>` | A button that types the text and RETURN on the Alto of the step. In Smalltalk-72 the text ends with a backquote, Shift+LF, which runs the line |
 | `<code>Hello.bravo</code>` | A text that no button types |
 | `<p class="see">` | What must be on the screen before the next step |
@@ -50,11 +51,25 @@ bundle, the day and the commit of the build, and `changed` when the files built 
 
 A drawing of a help is an SVG of ours, never a screenshot. The entries of the Encyclopedia do have pictures.
 
-The card of each Alto lists its commands, so a text does not list them again: it includes `card-commands`, and its list only
-explains the programs that need it, with no button. The buttons are for the numbered steps.
+The commands of an Alto that no step types show by themselves, under More commands, at the end of its help (`MoreCommands`), so a text does not list them again: it includes
+`card-commands`, and its list only explains the programs that need it, with no button. The buttons are for the numbered steps.
 
 In a room with a cable, the `commands` of each Alto in the room's JSON are what the steps type on it (`class="type"`), in their
 order, and its `help` says what it does in the demo. A new step needs its command there.
+
+## The turns of a room
+
+A turn is what one Alto does before you go to another one. The panel of a room shows its turns, each a button with the name of its Alto and the
+sentence of its `data-turn`; the steps are in the card of that Alto, with a button for the next turn (`HelpTurns`). So:
+
+- The first step has a `data-turn`, and so does each step on another Alto than the step before, and no other. The steps between are of the same Alto.
+- The sentence has a few words and no markup, as "Install it and start it." The name of the Alto is on its button, so the sentence does not say it.
+- Turns and steps are only to start the demo, with the commands that most people do not know. What is private to one Alto is written once, in its steps.
+- Once it runs, do not list the moves of a game or how to write a letter step by step. After the `</ol>` one or two short paragraphs say it, under a title such as
+  `<h3>Now write to Adele</h3>`: the keys, the mouse buttons and the traps, these folded in a `<details>` if they are long. They say on which Alto, as they show in the panel
+  of the room, and have no `class="type"`: only a step knows its Alto.
+
+A run has one Alto and no turns: the panel shows its steps.
 
 ## The Encyclopedia
 

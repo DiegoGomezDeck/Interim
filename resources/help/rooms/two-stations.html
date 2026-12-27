@@ -1,17 +1,17 @@
 <p>FTP moved files between Altos. Each Alto runs the same program, which has a server window and a user window: here 101 asks and 102 sends.</p>
 <details data-include="disks"></details>
 <ol>
-  <li data-machine="0">
+  <li data-machine="0" data-turn="Delete its copy of the file.">
     <h3>Delete the local copy</h3>
     <p><code class="type">Delete DIAG.CM</code></p>
     <p>Both disks have this file. Without it, 101 can only get it over the cable.</p>
   </li>
-  <li data-machine="1">
+  <li data-machine="1" data-turn="Start the FTP server.">
     <h3>Start the server</h3>
     <p><code class="type">Ftp</code></p>
     <p class="see">Three windows: <samp>FTP Server</samp>, <samp>FTP User</samp> and <samp>Telnet User</samp>.</p>
   </li>
-  <li data-machine="0">
+  <li data-machine="0" data-turn="Start FTP too, bring the file and read it.">
     <h3>Start FTP here too</h3>
     <p><code class="type">Ftp</code></p>
     <p class="see">A <samp>*</samp> in the FTP User window.</p>

@@ -1,26 +1,18 @@
 <p>Chat was the Alto's terminal program. Here one Alto waits for a call, the other one calls it, and what is typed on either one shows on both.</p>
 <details data-include="disks"></details>
 <ol>
-  <li data-machine="1">
+  <li data-machine="1" data-turn="Wait for the call.">
     <h3>Wait for the call</h3>
     <p><code class="type">Chat/S/E</code></p>
     <p class="see">Chat says <samp>Listening for connection</samp>.</p>
   </li>
-  <li data-machine="0">
+  <li data-machine="0" data-turn="Call 102.">
     <h3>Call 102</h3>
     <p><code class="type">Chat/E/N 102'#</code></p>
     <p class="see">Both say <samp>Connected to</samp> and the other's address.</p>
     <details><summary>Why the ' before the #?</summary><p>In the Alto's Executive # is a wildcard for file names. The ' takes the next character as it is.</p></details>
   </li>
-  <li data-machine="0">
-    <h3>Say something</h3>
-    <p>Type a line. End it with <kbd>Return</kbd> and then <kbd>LF</kbd>, the Down arrow key.</p>
-    <p class="see">The line shows on both Altos.</p>
-  </li>
-  <li data-machine="1">
-    <h3>Answer</h3>
-    <p>Type another line and end it in the same way.</p>
-    <p class="see">Now both screens have the two lines.</p>
-  </li>
 </ol>
+<h3>Now talk</h3>
+<p>On either Alto type a line, and end it with <kbd>Return</kbd> and then <kbd>LF</kbd>, the Down arrow key. The line shows on both.</p>
 <details data-include="history-network"></details>

@@ -2,7 +2,7 @@
 <details data-include="disks"></details>
 <details data-include="ivy-pack"></details>
 <ol>
-  <li data-machine="0">
+  <li data-machine="0" data-turn="Give it a date near 1984 and start the server.">
     <h3>Give Ivy a date</h3>
     <p><code class="type">SetTime/mz</code></p>
     <p>At <samp>Enter date and time</samp></p>
@@ -16,7 +16,7 @@
     <p><code class="type">IFS</code></p>
     <p class="see">The screen goes black, with a small moving cursor. Ivy works with nothing else to show, and is ready in about two minutes.</p>
   </li>
-  <li data-machine="1">
+  <li data-machine="1" data-turn="Start ShowAIS, connect to Ivy and see the photographs.">
     <h3>Start ShowAIS</h3>
     <p><code class="type">BootFrom ShowAIS.boot</code></p>
     <p class="see">A white screen with <samp>Connect to:</samp> at the bottom.</p>
@@ -39,17 +39,6 @@
     <p class="see"><samp>Print picture</samp>, and the photograph appears from top to bottom, in about 13 seconds.</p>
   </li>
   <li data-machine="1">
-    <h3>Look closer</h3>
-    <p>Press <kbd>Z</kbd>. Hold <b class="red">RED</b> at the top left corner of the windows of the building, drag to the opposite corner and release.</p>
-    <p class="see">ShowAIS asks Ivy for that part of the photograph, and it fills the screen.</p>
-    <p>Press <kbd>P</kbd> to have the whole photograph again.</p>
-  </li>
-  <li data-machine="1">
-    <h3>Make a negative</h3>
-    <p>Press <kbd>I</kbd>.</p>
-    <p class="see">Black turns into white, and white into black. Another <kbd>I</kbd> undoes it.</p>
-  </li>
-  <li data-machine="1">
     <h3>See the others</h3>
     <p>Press <kbd>Q</kbd>, and at <samp>AIS file name:</samp> type one of these names. Then <kbd>P</kbd> again.</p>
     <p>A mandrill:</p>
@@ -63,8 +52,10 @@
     <p>PARC again, with twice the detail:</p>
     <p><code class="type">&lt;AIS&gt;parc.ais</code></p>
     <p class="see">The larger ones take from 35 to 40 seconds.</p>
-    <p>Press <kbd>?</kbd> to see every command: <kbd>B</kbd> and <kbd>W</kbd> choose the values that are black and white, and <kbd>S</kbd> says the settings.</p>
   </li>
 </ol>
+<h3>Now look closer</h3>
+<p>With a photograph on 101, press <kbd>Z</kbd>. Hold <b class="red">RED</b> at the top left corner of what you want to see, as the windows of the building of PARC, drag to the opposite corner and release. ShowAIS asks Ivy for that part of the photograph, and it fills the screen. <kbd>P</kbd> brings the whole photograph again.</p>
+<p><kbd>I</kbd> makes a negative: black turns into white, and white into black. Another <kbd>I</kbd> undoes it. <kbd>B</kbd> and <kbd>W</kbd> choose the values that are black and white, <kbd>S</kbd> says the settings, and <kbd>?</kbd> shows every command.</p>
 <details data-include="mouse"></details>
 <details data-include="history-photos"></details>

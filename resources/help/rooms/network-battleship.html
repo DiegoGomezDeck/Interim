@@ -2,50 +2,35 @@
 <details data-include="disks"></details>
 <details data-include="mouse"></details>
 <ol>
-  <li data-machine="0">
+  <li data-machine="0" data-turn="Start the game.">
     <h3>Start the game</h3>
     <p><code class="type">BattleShip</code></p>
     <p class="see">In about ten seconds, two empty seas and a panel with five ships.</p>
   </li>
-  <li data-machine="1">
+  <li data-machine="1" data-turn="Start the game too.">
     <h3>Start the game here too</h3>
     <p><code class="type">BattleShip</code></p>
     <p class="see">The same screen.</p>
   </li>
-  <li data-machine="0">
+  <li data-machine="0" data-turn="Say who the opponent is.">
     <h3>Say who the opponent is</h3>
     <p>Click <b class="red">RED</b> in the empty box under <samp>Opponent</samp>. Then</p>
     <p><code class="type">102#</code></p>
     <p class="see"><samp>Starting connection attempt</samp>: it waits for the other Alto.</p>
   </li>
-  <li data-machine="1">
+  <li data-machine="1" data-turn="Answer.">
     <h3>Answer</h3>
     <p>Click <b class="red">RED</b> in the empty box under <samp>Opponent</samp>. Then</p>
     <p><code class="type">101#</code></p>
     <p class="see"><samp>Connection open</samp>, and in a few seconds five ships at random on the right of each screen.</p>
   </li>
-  <li>
-    <h3>Place each fleet</h3>
-    <p>Leave the ships as they are, or click <b class="red">RED</b> on one to turn it, and hold <b class="yellow">YELLOW</b> on one to move it.</p>
-    <p>Then click <samp>Start</samp> on both Altos.</p>
-    <p class="see">The Alto that has the turn says <samp>fire at will</samp>, and the other <samp>All Clear</samp>. Either one can be first.</p>
-  </li>
-  <li>
-    <h3>Fire</h3>
-    <p>On the Alto that has the turn, click a square on the left, which turns black, and then <samp>Open Fire</samp>.</p>
-    <p class="see">A miss leaves the square gray. A hit leaves a letter for the ship, as <samp>Ca</samp> for the carrier, and blackens that part of it on the other Alto, which now has the turn.</p>
-  </li>
-  <li data-machine="0">
-    <h3>Send a message</h3>
-    <p>Click <b class="red">RED</b> in the box <samp>Message Sent</samp>. Then</p>
-    <p><code class="type">Hello</code></p>
-    <p class="see">On 102, <samp>Hello</samp> under <samp>Message Received</samp>.</p>
-  </li>
-  <li>
-    <h3>Go on</h3>
-    <p>Whoever sinks the five ships wins. <samp>Start</samp> on both Altos then gives a new game.</p>
-    <p>Before <samp>Start</samp>, a click on <samp>Basic</samp> changes the game level, which must be the same on both Altos. In <samp>Salvo</samp> each turn has several shots, five with the whole fleet: choose all the squares and then click <samp>Open Fire</samp>. In <samp>Ad Salvo</samp>, besides, a hit does not say which ship it is.</p>
-    <p>To leave, click <samp>Quit</samp> on both Altos.</p>
-  </li>
 </ol>
+<h3>Now play</h3>
+<p>Leave the ships as they are, or click <b class="red">RED</b> on one to turn it, and hold <b class="yellow">YELLOW</b> on one to move it. Then click <samp>Start</samp> on both Altos. The one that has the turn says <samp>fire at will</samp>, and the other <samp>All Clear</samp>. Either one can be first.</p>
+<p>On the Alto that has the turn, click a square on the left, which turns black, and then <samp>Open Fire</samp>. A miss leaves the square gray. A hit leaves a letter for the ship, as <samp>Ca</samp> for the carrier, and blackens that part of it on the other Alto, which now has the turn. Whoever sinks the five ships wins.</p>
+<details><summary>Messages, levels and another game</summary>
+  <p>To write to 102, click <b class="red">RED</b> in the box <samp>Message Sent</samp> of 101, and type a line and <kbd>Return</kbd>: it shows there under <samp>Message Received</samp>.</p>
+  <p>Before <samp>Start</samp>, a click on <samp>Basic</samp> changes the game level, which must be the same on both Altos. In <samp>Salvo</samp> each turn has several shots, five with the whole fleet: choose all the squares and then click <samp>Open Fire</samp>. In <samp>Ad Salvo</samp>, besides, a hit does not say which ship it is.</p>
+  <p>At the end, <samp>Start</samp> on both Altos gives a new game, and <samp>Quit</samp> on both leaves it.</p>
+</details>
 <details data-include="history-games"></details>
