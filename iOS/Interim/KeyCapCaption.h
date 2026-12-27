@@ -2,6 +2,6 @@
 
 @interface KeyCapCaption : NSObject
 
-+ (NSAttributedString*)captionWithTitle:(NSString*)title detail:(NSString*)detail color:(UIColor*)color detailColor:(UIColor*)detailColor;
++ (NSAttributedString*)captionWithTitle:(NSString*)title detail:(NSString*)detail color:(UIColor*)color;
 
 @end

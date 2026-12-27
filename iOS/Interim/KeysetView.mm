@@ -1,6 +1,7 @@
 #import "KeysetView.h"
 
 #import "CloseButton.h"
+#import "LobbyPalette.h"
 #import "PageGeometry.hpp"
 
 #include "panels/KeysetLayout.hpp"
@@ -8,17 +9,15 @@
 
 #include <memory>
 
-static const CGFloat CORNER_RADIUS = 10;
-static const CGFloat LABEL_SIZE    = 17;
-static const CGFloat IDLE_WHITE    = 0.28;
-static const CGFloat HELD_WHITE    = 0.6;
+static const CGFloat CORNER_RADIUS  = 10;
+static const CGFloat LABEL_SIZE     = 17;
+static const CGFloat EDGE_THICKNESS = 1;
 
 @implementation KeysetView {
   std::shared_ptr<KeysetListener> _listener;
   std::unique_ptr<KeysetTouches>  _touches;
   NSMutableArray<UILabel*>*       _keys;
-  UIColor*                        _idleColor;
-  UIColor*                        _heldColor;
+  UIView*                         _edge;
 }
 
 - (instancetype)initWithListener:(std::shared_ptr<KeysetListener>)listener {
@@ -27,10 +26,12 @@ static const CGFloat HELD_WHITE    = 0.6;
     _listener                 = listener;
     _touches                  = std::make_unique<KeysetTouches>(_listener.get());
     _keys                     = [NSMutableArray array];
-    _idleColor                = [UIColor colorWithWhite:IDLE_WHITE alpha:1];
-    _heldColor                = [UIColor colorWithWhite:HELD_WHITE alpha:1];
+    _edge                     = [[UIView alloc] initWithFrame:CGRectZero];
+    _edge.backgroundColor     = LobbyPalette.background;
     _closeButton              = [CloseButton onDark];
+    self.backgroundColor      = LobbyPalette.beige;
     self.multipleTouchEnabled = YES;
+    [self addSubview:_edge];
     [self addSubview:_closeButton];
     for (int key = 0; key < KeysetLayout::KEYS; key++) {
       [_keys addObject:[self addKeyLabelled:key]];
@@ -42,10 +43,10 @@ static const CGFloat HELD_WHITE    = 0.6;
 - (UILabel*)addKeyLabelled:(int)number {
   UILabel* key = [[UILabel alloc] initWithFrame:CGRectZero];
   key.text                = [NSString stringWithFormat:@"%d", number];
-  key.textColor           = UIColor.whiteColor;
+  key.textColor           = LobbyPalette.background;
   key.textAlignment       = NSTextAlignmentCenter;
   key.font                = [UIFont systemFontOfSize:LABEL_SIZE];
-  key.backgroundColor     = _idleColor;
+  key.backgroundColor     = UIColor.whiteColor;
   key.layer.cornerRadius  = CORNER_RADIUS;
   key.layer.masksToBounds = YES;
   [self addSubview:key];
@@ -55,6 +56,7 @@ static const CGFloat HELD_WHITE    = 0.6;
 - (void)layoutSubviews {
   [super layoutSubviews];
   const KeysetLayout layout = [self layout];
+  _edge.frame        = CGRectMake(CGRectGetMaxX(self.bounds) - EDGE_THICKNESS, 0, EDGE_THICKNESS, CGRectGetHeight(self.bounds));
   _closeButton.frame = PageGeometry::cgRectOf(layout.closeFrame());
   [self forEachKey:^(KeysetKey key, UILabel* label) {
     label.frame = PageGeometry::cgRectOf(layout.frameOf(key));
@@ -97,7 +99,7 @@ static const CGFloat HELD_WHITE    = 0.6;
 
 - (void)showHeldKeys {
   [self forEachKey:^(KeysetKey key, UILabel* label) {
-    label.backgroundColor = self->_touches->isHeld(key) ? self->_heldColor : self->_idleColor;
+    label.backgroundColor = self->_touches->isHeld(key) ? LobbyPalette.accent : UIColor.whiteColor;
   }];
 }
 

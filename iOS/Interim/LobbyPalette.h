@@ -4,6 +4,8 @@
 
 + (UIColor*)background;
 
++ (UIColor*)beige;
+
 + (UIColor*)panel;
 
 + (UIColor*)surface;

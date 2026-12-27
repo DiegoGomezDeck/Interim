@@ -1,3 +1,4 @@
+#import "LobbyPalette.h"
 #import "MouseButtonListenerSpy.hpp"
 #import "MouseButtonsView.h"
 #import "TypedTouchFake.h"
@@ -8,10 +9,11 @@
 #include <string>
 #include <vector>
 
-static const CGRect  BUTTONS_PANEL = { { 0, 0 }, { 688, 52 } };
-static const CGPoint ON_RED        = { 10, 26 };
-static const CGPoint ON_YELLOW     = { 344, 26 };
-static const CGPoint ON_BLUE       = { 680, 26 };
+static const CGRect  BUTTONS_PANEL  = { { 0, 0 }, { 688, 52 } };
+static const CGPoint ON_RED         = { 10, 26 };
+static const CGPoint ON_YELLOW      = { 344, 26 };
+static const CGPoint ON_BLUE        = { 680, 26 };
+static const CGFloat FULL_COMPONENT = 255;
 
 using Events = std::vector<std::string>;
 
@@ -39,6 +41,24 @@ using Events = std::vector<std::string>;
     [titles addObject:((UILabel*) button).text];
   }
   XCTAssertEqualObjects(titles, (@[ @"RED", @"YELLOW", @"BLUE" ]));
+}
+
+- (void)testFillsEachButtonWithItsColorUnderItsBlackTitle {
+  XCTAssertEqualObjects([self buttonAt:ON_RED].backgroundColor, ([UIColor colorWithRed:0xff / FULL_COMPONENT green:0x45 / FULL_COMPONENT blue:0x3a / FULL_COMPONENT alpha:1]));
+  XCTAssertEqualObjects([self buttonAt:ON_YELLOW].backgroundColor, ([UIColor colorWithRed:0xff / FULL_COMPONENT green:0xd6 / FULL_COMPONENT blue:0x0a / FULL_COMPONENT alpha:1]));
+  XCTAssertEqualObjects([self buttonAt:ON_BLUE].backgroundColor, ([UIColor colorWithRed:0x40 / FULL_COMPONENT green:0x9c / FULL_COMPONENT blue:0xff / FULL_COMPONENT alpha:1]));
+  for (UILabel* button in _view.subviews) {
+    XCTAssertEqualObjects(button.textColor, LobbyPalette.background);
+  }
+}
+
+- (UILabel*)buttonAt:(CGPoint)point {
+  for (UILabel* button in _view.subviews) {
+    if (CGRectContainsPoint(button.frame, point)) {
+      return button;
+    }
+  }
+  return nil;
 }
 
 - (void)testTitlesTheButtonsInBoldAsLargeAsTheMockupOfTheKeyboardPanel {

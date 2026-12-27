@@ -1,5 +1,6 @@
 #import "KeysetListenerSpy.hpp"
 #import "KeysetView.h"
+#import "LobbyPalette.h"
 #import "TypedTouchFake.h"
 
 #import <XCTest/XCTest.h>
@@ -78,14 +79,26 @@ using Events = std::vector<std::string>;
   XCTAssertTrue(_listener->events() == (Events{ "KEY_0 down", "KEY_2 down", "KEY_4 down", "KEY_2 up", "KEY_0 up", "KEY_4 up" }));
 }
 
-- (void)testLightsTheKeysItHolds {
+- (void)testIsBeigeWithABlackEdgeAtTheSideOfTheScreen {
+  XCTAssertEqualObjects(_view.backgroundColor, LobbyPalette.beige);
+  XCTAssertTrue(CGRectEqualToRect(_view.subviews.firstObject.frame, CGRectMake(275, 0, 1, 1000)), @"%@", NSStringFromCGRect(_view.subviews.firstObject.frame));
+  XCTAssertEqualObjects(_view.subviews.firstObject.backgroundColor, LobbyPalette.background);
+}
+
+- (void)testNumbersItsWhiteKeysInBlack {
+  for (UILabel* key in [self keys]) {
+    XCTAssertEqualObjects(key.backgroundColor, UIColor.whiteColor);
+    XCTAssertEqualObjects(key.textColor, LobbyPalette.background);
+  }
+}
+
+- (void)testShowsTheKeysItHoldsInLightBlue {
   NSObject* finger = [[NSObject alloc] init];
-  UIColor*  idle   = [self keyAt:ON_KEY_2].backgroundColor;
   [_view touch:finger beganAt:ON_KEY_2];
-  XCTAssertNotEqualObjects([self keyAt:ON_KEY_2].backgroundColor, idle);
-  XCTAssertEqualObjects([self keyAt:ON_KEY_0].backgroundColor, idle);
+  XCTAssertEqualObjects([self keyAt:ON_KEY_2].backgroundColor, LobbyPalette.accent);
+  XCTAssertEqualObjects([self keyAt:ON_KEY_0].backgroundColor, UIColor.whiteColor);
   [_view touchEnded:finger];
-  XCTAssertEqualObjects([self keyAt:ON_KEY_2].backgroundColor, idle);
+  XCTAssertEqualObjects([self keyAt:ON_KEY_2].backgroundColor, UIColor.whiteColor);
 }
 
 - (void)testHoldsTheKeyAFingerTouches {

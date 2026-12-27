@@ -13,6 +13,10 @@ static const CGFloat PANEL_ALPHA    = 0.70;
   return [self red:0x12 green:0x14 blue:0x17];
 }
 
++ (UIColor*)beige {
+  return [self red:0xe6 green:0xdb blue:0xc0];
+}
+
 + (UIColor*)panel {
   return [self.background colorWithAlphaComponent:PANEL_ALPHA];
 }
