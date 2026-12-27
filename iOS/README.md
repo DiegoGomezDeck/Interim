@@ -289,7 +289,7 @@ The left panel (300 points: its grip and 276 for the keys) draws the Alto's five
 `KeysetLayout`): five tall keys side by side under the × that closes the panel, numbered 0 to 4 from left to right, as UTILIN's bits 8 to 12 number them.
 A key is held while a finger touches it, several at once for a chord (`KeysetTouches`), and is released when the last
 finger on it lifts. Its keys go through the same `InputPacer` as F5 to F9 of a hardware keyboard, which holds each
-change of a keyset key six fields, as it does a mouse button's, so a quick tap or chord reaches the Alto. They are for fingers
+change of a keyset key six fields, and of a mouse button twelve, so a quick tap or chord reaches the Alto. They are for fingers
 only, as the mouse buttons: a click of the iPad's pointer presses none.
 
 ## Mouse

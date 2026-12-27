@@ -10,7 +10,7 @@ public class InputChanges {
 
    public static final int  CAPACITY                 = 256;
    public static final long KEY_HOLD_CYCLES          = 2 * AltoTiming.FIELD_CYCLES;
-   public static final long MOUSE_BUTTON_HOLD_CYCLES = 6 * AltoTiming.FIELD_CYCLES;
+   public static final long MOUSE_BUTTON_HOLD_CYCLES = 12 * AltoTiming.FIELD_CYCLES;
    public static final long KEYSET_KEY_HOLD_CYCLES   = 6 * AltoTiming.FIELD_CYCLES;
    private static final int CHANGE_WORDS             = 3;
 

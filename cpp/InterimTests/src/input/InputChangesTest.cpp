@@ -33,7 +33,7 @@ TEST_CASE("InputChanges is empty until a host adds a change") {
   CHECK(!changes.isEmpty());
 }
 
-TEST_CASE("InputChanges holds the next change back 2 fields after a key's, and 6 after a mouse button's or a keyset key's") {
+TEST_CASE("InputChanges holds the next change back 2 fields after a key's, 12 after a mouse button's and 6 after a keyset key's") {
   InputDevices devices;
   InputChanges changes;
   changes.addKey(AltoKey::A, true);
@@ -41,7 +41,7 @@ TEST_CASE("InputChanges holds the next change back 2 fields after a key's, and 6
   changes.addKeysetKey(KeysetKey::KEY_4, true);
   CHECK(changes.firstHoldCycles() == 2 * AltoTiming::FIELD_CYCLES);
   changes.applyFirstTo(&devices);
-  CHECK(changes.firstHoldCycles() == 6 * AltoTiming::FIELD_CYCLES);
+  CHECK(changes.firstHoldCycles() == 12 * AltoTiming::FIELD_CYCLES);
   changes.applyFirstTo(&devices);
   CHECK(changes.firstHoldCycles() == 6 * AltoTiming::FIELD_CYCLES);
 }

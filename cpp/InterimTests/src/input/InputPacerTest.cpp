@@ -15,7 +15,7 @@ static const int  LINE_LENGTH              = 40;
 static const int  SLOWEST_READING_CYCLES   = 490000;
 static const int  HOLD_CYCLES              = 196000;
 static const int  KEY_SETTLED_CYCLES       = 588000;
-static const int  MOUSE_BUTTON_HOLD_CYCLES = 588000;
+static const int  MOUSE_BUTTON_HOLD_CYCLES = 1176000;
 static const int  KEYSET_KEY_HOLD_CYCLES   = 588000;
 
 static bool readsAlike(const InputDevices& devices, const InputDevices& expected) {
@@ -126,7 +126,7 @@ TEST_CASE("InputPacer applies a change at once when the previous one of its key 
   CHECK(readsAlike(devices, idle));
 }
 
-TEST_CASE("InputPacer holds a mouse button's release six fields after its press, 588000 cycles, as Smalltalk-76 reads the buttons up to four fields apart, so a quick click reaches it: RED") {
+TEST_CASE("InputPacer holds a mouse button's release twelve fields after its press, 1176000 cycles, as SHAZAM reads the buttons up to nine fields apart while its movie runs, so a quick click or the tap of a finger reaches it: RED") {
   const InputDevices idle;
   InputDevices       redDown;
   InputDevices       devices;
@@ -141,7 +141,7 @@ TEST_CASE("InputPacer holds a mouse button's release six fields after its press,
   CHECK(readsAlike(devices, idle));
 }
 
-TEST_CASE("InputPacer holds a mouse button's release six fields too, so the two clicks of a quick double click reach Smalltalk-76") {
+TEST_CASE("InputPacer holds a mouse button's release twelve fields too, so the two clicks of a quick double click reach the slowest program") {
   const InputDevices idle;
   InputDevices       redDown;
   InputDevices       devices;
@@ -157,7 +157,7 @@ TEST_CASE("InputPacer holds a mouse button's release six fields too, so the two 
   CHECK(readsAlike(devices, redDown));
 }
 
-TEST_CASE("InputPacer holds a keyset key's release six fields after its press, 588000 cycles, as it does a mouse button's, since the keyset shares UTILIN with the buttons: KEY_2") {
+TEST_CASE("InputPacer holds a keyset key's release six fields after its press, 588000 cycles, as Smalltalk-76 reads UTILIN, which the keyset shares with the buttons, up to four fields apart: KEY_2") {
   const InputDevices idle;
   InputDevices       keyDown;
   InputDevices       devices;
@@ -229,7 +229,7 @@ TEST_CASE("InputPacer ignores a mouse button or keyset key pressed again while t
   CHECK(readsAlike(devices, idle));
 }
 
-TEST_CASE("InputPacer clicks a mouse button as a host that presses and releases it at once: down six fields, then up") {
+TEST_CASE("InputPacer clicks a mouse button as a host that presses and releases it at once: down twelve fields, then up") {
   const InputDevices idle;
   InputDevices       redDown;
   InputDevices       devices;

@@ -34,10 +34,14 @@ static const long long   CLICK_CYCLES     = 5000000;
 static const long long   END_CYCLES       = 12000000;
 static const long long   STROKE_CYCLES    = 5000000;
 static const long long   FRAMES_CYCLES    = 9000000;
+static const long long   TAP_CYCLES       = 12000000;
+static const long long   PART_OF_A_FRAME  = 270000;
+static const int         TAPS             = 4;
 static const ScreenPoint TEXT             = { 250, 550 };
 static const ScreenPoint COPY             = { 157, 277 };
 static const ScreenPoint MOVE             = { 157, 229 };
 static const ScreenPoint DRAW             = { 414, 254 };
+static const ScreenArea  ANSWER           = { 50, 545, 60, 15 };
 static const ScreenArea  MOVIE_WINDOW     = { 40, 138, 236, 236 };
 static const ScreenArea  DRAWING_WINDOW   = { 296, 138, 236, 236 };
 
@@ -133,6 +137,21 @@ TEST_CASE("SHAZAM, in the run shazam.json, shows in the movie what is drawn besi
 TEST_CASE("The run shazam opened from its snapshot has a drawing that moves" * doctest::skip(withoutSnapshot())) {
   CabledRoomRun roomRun(shazam(), RoomSnapshot(snapshotPath()));
   checkThatTheMovieMoves(&roomRun);
+}
+
+TEST_CASE("A tap of a finger on draw, in the run shazam opened from its snapshot, reaches SHAZAM at any part of a frame of the movie" * doctest::skip(withoutSnapshot())) {
+  const RoomSnapshot snapshot(snapshotPath());
+  for (int tap = 0; tap < TAPS; tap++) {
+    CAPTURE(tap);
+    CabledRoomRun  roomRun(shazam(), snapshot);
+    CabledStation& alto = roomRun.station(0);
+    moveTo(&roomRun, DRAW);
+    roomRun.runFor(tap * PART_OF_A_FRAME);
+    const std::string before = alto.ink(ANSWER);
+    alto.click(MouseButton::RED);
+    roomRun.runFor(TAP_CYCLES);
+    CHECK(alto.ink(ANSWER) != before);
+  }
 }
 
 TEST_SUITE_END();

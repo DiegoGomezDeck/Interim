@@ -170,7 +170,7 @@ button while another drags, to select or to choose in a menu: they are the Web W
 `PacedInput` (in `cpp/Interim`) of the focused Alto, which `Alto::run` elapses by the cycles it runs. When a room's focus moves, the Alto that loses it has every key, mouse button and keyset key the host held down released, paced the same way. The Alto has no input latches: software reads UTILIN (177030B)
 and KBDAD (177034B-177037B) when it likes, and the Alto OS keyboard handler takes one key transition per 60 Hz field.
 So the `InputPacer` applies one change at a time, each held before the next: a mouse
-button or a keyset key six fields of 98000 cycles, as Smalltalk-76 reads the buttons up to four fields apart and the keyset shares UTILIN with them, and a key two fields before another key changes.
+button twelve fields of 98000 cycles, as SHAZAM reads the buttons up to nine fields apart while its movie runs, a keyset key six, as Smalltalk-76 reads UTILIN up to four fields apart, and a key two fields before another key changes.
 The same key changes again only six fields later, and SHIFT, CTRL and LOCK have six before and after them (`KeySettling`): Smalltalk-80 reads the keyboard up to five
 fields apart, and Chess, on Mesa, misses a press of two. A change after a longer pause applies at once. Up to 256 changes wait for their turn, a line typed faster than that. A press and release that both come between two frames (a quick click, a synthetic
 keydown and keyup in one JavaScript task) reach the Alto. The browser tests type a `?` in the Executive that way.

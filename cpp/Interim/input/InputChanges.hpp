@@ -17,7 +17,7 @@ class InputChanges {
 public:
   static const int       CAPACITY                 = 256;
   static const long long KEY_HOLD_CYCLES          = 2 * AltoTiming::FIELD_CYCLES;
-  static const long long MOUSE_BUTTON_HOLD_CYCLES = 6 * AltoTiming::FIELD_CYCLES;
+  static const long long MOUSE_BUTTON_HOLD_CYCLES = 12 * AltoTiming::FIELD_CYCLES;
   static const long long KEYSET_KEY_HOLD_CYCLES   = 6 * AltoTiming::FIELD_CYCLES;
 
 private:
