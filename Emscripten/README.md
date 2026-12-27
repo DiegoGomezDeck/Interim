@@ -638,6 +638,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   the activity of its hardware (`html/alto-activity.js`, see "Hardware activity"). It opens for any Alto without moving the focus. A command, enabled once every Worker has
   started, focuses its Alto, types the command on it only, through its Worker, as a paste, and gives
   `#roomScreens` the keyboard. The keys, clicks and moves on titles and cards do not reach the Alto.
+- The page asks `alto-turns.js` which turn each Alto has: the current one, or the next of that Alto. `folding-part.js` makes the parts that fold, of the card and of the panel, each with its icon (`icon.js`), its name and a note, and `room-notice.js` shows the status at the bottom left of the room; a message in passing goes after 5 seconds.
 - Power off, in the card of an Alto whose run has a power button, turns that Alto off, as its switch did: it loses its memory and keeps its packs, so it asks first. See "Power".
 - This Alto, in the card, shows the pack of each Diablo drive. Download asks its Worker for the pack as the Alto has it now, with what it wrote
   (`lanePackImage`). Change… puts a `.dsk` of the computer in the drive and starts the Alto's lane again in a new Worker: that Alto,
@@ -777,7 +778,7 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
     lights for Trident drives.
   - The DAC's samples per frame.
 - **One source:** `ActivityJSON` gives each task its group (`TaskGroup`) and each drive the place of its heads as text
-  (`HeadsPlace`), which the pages show as they come. The iOS app's `ActivityText` takes the place from `HeadsPlace` too.
+  (`HeadsPlace`), which the pages show as they come. The iOS app's `ActivityReport` takes the place from `HeadsPlace` too.
 - **In the card of an Alto** (`html/alto-activity.js`): Running / Halted / Off, a light blue bar for each group of tasks with its name and its part of the frame, the lights and cylinder of DP0 and DP1,
   a row for each Trident drive of its run and the Ethernet task's cycles; "Details", folded, has each task's cycles, the
   MPC, the Nova PC, the head and sector of each drive and the DAC. Every Alto of a room shows its own, focused or not. A closed card draws nothing; one

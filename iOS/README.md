@@ -7,6 +7,8 @@ one to the other (Rooms).
 
 ## Panels
 
+The colours of the room are in `RoomPalette`: the light blue of what is chosen or can be tapped, the red of a warning and the grays; the lobby's are in `LobbyPalette`. `TileButton` is a button with an icon over its name, `PanelPartView` a part that folds, and `EdgePanelTab` the tab at the right edge that opens the closed right panel.
+
 Panels slide in from the edges of the page (`EdgePanelsController`, over `EdgePanels` and `EdgeSwipe` in
 `cpp/InterimHost`): a swipe from an edge towards the middle shows its panel, a swipe on the panel's grip (the strip
 with the handle that faces the screen) back towards the edge hides it, and several may be open at once. A × at the top left
@@ -51,7 +53,7 @@ A tap on the title of an Alto opens its card (`AltoCardView`, laid out by `AltoC
 room, translucent, 393 points wide on an iPad, without taking the focus; another tap, or the × at its top left, closes it, and one is open at a time, beside the right panel if that is open too. At its top it shows
 its name and the Alto's status: running, at its speed once a second (in red below real time), or where it halted; under them Screenshot and Power off. In a room of several Altos come then the steps of the
 turn, each command with a Type button that focuses the Alto and types it, the button of the next turn and the commands that no step types; a room of one Alto has all that in the right panel. Below, folded, are
-Printed sheets, if it has a printer, This Alto, with its model, its control RAM and the packs in its drives (`InfoText::ofAlto`), and Hardware activity, as the web shows it: a light blue bar for each group of tasks with its part of the frame, the
+Printed sheets, if it has a printer, This Alto, with its model, its control RAM and the packs in its drives (`InfoText::ofAltoOfARoom`), and Hardware activity, as the web shows it: a light blue bar for each group of tasks with its part of the frame, the
 read, write and seek lights of each drive and where its heads are, and in Details the cycles each task ran, the emulator's MPC and the Nova PC, and the DAC's samples. Screenshot shares the screen of the Alto as a PNG of 606 x 808, a pixel for each of its points, named after its run
 as on the web (`ShareSheet`): Photos, Files, Copy or another app. `InterimMachine_iOS` keeps its card up to date.
 
@@ -61,7 +63,7 @@ its printed pages; the other Altos go on. A room with an Alto off can be saved, 
 
 ## Help
 
-Under the buttons the right panel has four parts, Info, Help, Using Interim and Appearance, each with its own scroll; a tap on its title (▼, ▶) folds
+Under the buttons the right panel has four parts, Info, Help, Using Interim and Appearance, each with its own scroll; a tap on its title, whose chevron turns, folds
 or unfolds it, and the others take its space (`PanelPartsLayout` of `cpp/InterimHost`). Using Interim starts folded, and it and Help
 fold each other. It is the general help of the apps, `resources/help/using-interim.html`: the drawing of the Alto's keyboard with the key of today for each
 one, the fingers, the mouse, the keyset, the Altos on the screen, the printed sheets and how to keep the work. Using Interim in the bar of the lobby shows it too, on a page of its own
