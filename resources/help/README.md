@@ -15,7 +15,7 @@ the iOS app show.
 |---|---|
 | `<li data-machine="1">` | A step on the second Alto of the room. The host puts the Alto's label before the step's `<h3>`. A run has only machine 0, and need not say it |
 | `<li data-machine="1" data-turn="Sign in.">` | The first step of a turn of a room, and the sentence that says what that Alto does then. See "The turns of a room" |
-| `<code class="type">Ftp</code>` | A button that types the text and RETURN on the Alto of the step. In Smalltalk-72 the text ends with a backquote, Shift+LF, which runs the line |
+| `<code class="type">Ftp</code>` | A button that types the text and RETURN on the Alto of the step. In Smalltalk-72 the text ends with a backquote, Shift+LF, which runs the line, and then the button types no RETURN |
 | `<code>Hello.bravo</code>` | A text that no button types |
 | `<p class="see">` | What must be on the screen before the next step |
 | `<samp>`, `<kbd>` | A text on the Alto's screen, a key |

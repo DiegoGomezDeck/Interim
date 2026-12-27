@@ -1,5 +1,7 @@
 #include "help/HelpHTML.hpp"
 
+#include "RunCommand.hpp"
+
 #include <cstdlib>
 
 
@@ -63,7 +65,8 @@ void HelpHTML::addButton() {
 }
 
 std::string HelpHTML::buttonThatTypes(const std::string& command, size_t machine) {
-  return "<button type=\"button\" class=\"type\" data-machine=\"" + std::to_string(machine) + "\" data-typed=\"" + replaced(command, '"', "&quot;") + "&#13;\">Type <code>" + command + COMMAND_END + "</button>";
+  const std::string typed = replaced(replaced(RunCommand("", command).typed(), '"', "&quot;"), '\r', "&#13;");
+  return "<button type=\"button\" class=\"type\" data-machine=\"" + std::to_string(machine) + "\" data-typed=\"" + typed + "\">Type <code>" + command + COMMAND_END + "</button>";
 }
 
 std::string HelpHTML::escaped(const std::string& plain) {

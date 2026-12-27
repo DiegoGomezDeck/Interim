@@ -40,6 +40,10 @@ TEST_CASE("HelpText keeps the characters of a command that HTML writes as entiti
   CHECK(HelpText("<code class=\"type\">\"joe _ a &lt; b</code>").html(ONE_ALTO) == "<button type=\"button\" class=\"type\" data-machine=\"0\" data-typed=\"&quot;joe _ a &lt; b&#13;\">Type <code>\"joe _ a &lt; b</code></button>");
 }
 
+TEST_CASE("HelpText's button types what the command of the run would: no RETURN after a backquote, the LF that runs a line of Smalltalk-72") {
+  CHECK(HelpText("<code class=\"type\">init`</code>").html(ONE_ALTO) == "<button type=\"button\" class=\"type\" data-machine=\"0\" data-typed=\"init`\">Type <code>init`</code></button>");
+}
+
 TEST_CASE("HelpText leaves a code that is not to type as it is") {
   CHECK(HelpText("<code>Hello.bravo</code>").html(ONE_ALTO) == "<code>Hello.bravo</code>");
 }

@@ -6,10 +6,13 @@
 
 class RunCommand {
 private:
-  static const char RETURN = '\r';
+  static const char RETURN    = '\r';
+  static const char BACKQUOTE = '`';
 
   std::string _label;
   std::string _text;
+
+  bool runsItsLine() const;
 
 public:
   RunCommand(const std::string& label, const std::string& text);

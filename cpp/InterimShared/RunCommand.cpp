@@ -16,5 +16,9 @@ const std::string& RunCommand::text() const {
 }
 
 std::string RunCommand::typed() const {
-  return _text + RETURN;
+  return runsItsLine() ? _text : _text + RETURN;
+}
+
+bool RunCommand::runsItsLine() const {
+  return !_text.empty() && _text.back() == BACKQUOTE;
 }
