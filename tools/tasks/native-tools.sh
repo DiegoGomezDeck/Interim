@@ -67,44 +67,41 @@ operateIvyRoom() {
 }
 
 buildTexPack() {
-   buildCompiledPack tex TeX Tex.bcd "10 to 20"
+   buildCompiledPack tex.dsk44 TeX Tex.bcd "10 to 20"
 }
 
 buildMockingbirdPack() {
-   buildCompiledPack mockingbird Mockingbird music.bcd "15 to 30"
+   buildCompiledPack mockingbird.dsk44 Mockingbird music.bcd "15 to 30"
 }
 
 buildStrawPack() {
-   buildCompiledPack straw Straw Straw.bcd "5 to 15"
+   buildCompiledPack straw.dsk44 Straw Straw.bcd "5 to 15"
 }
 
 buildBeadsPack() {
-   buildCompiledPack beads Beads beads.bcd "3 to 10"
+   buildCompiledPack beads.dsk44 Beads beads.bcd "3 to 10"
 }
 
 buildCompiledPack() {
-   local program="$1" name="$2" bound="$3" minutes="$4"
-   if [ ! -e "$(compiledPack "${program}")" ]; then
-      compileOnAlto "${program}" "${name}" "${bound}" "${minutes}" || return
+   local pack="$1" name="$2" bound="$3" minutes="$4"
+   if [ ! -e "${DIABLO_PACKS}/${pack}" ]; then
+      compileOnAlto "${pack}" "${name}" "${bound}" "${minutes}" || return
    fi
-   echo "- resources/restricted/disks/diablo/${program}.dsk44 is ready"
+   echo "- resources/restricted/disks/diablo/${pack} is ready"
 }
 
 compileOnAlto() {
-   local program="$1" name="$2" bound="$3" minutes="$4"
-   local inProgress="$(compiledPack "${program}-in-progress")"
+   local pack="$1" name="$2" bound="$3" minutes="$4"
+   local program="${pack%.*}"
+   local inProgress="${DIABLO_PACKS}/${program}-in-progress.${pack##*.}"
    echo "- Compiling ${name} on an Alto takes from ${minutes} minutes, once"
    buildTools || return
    if operateCompilation "${program}" && hasProgram "${inProgress}" "${bound}"; then
-      mv "${inProgress}" "$(compiledPack "${program}")"
+      mv "${inProgress}" "${DIABLO_PACKS}/${pack}"
       return
    fi
    rm -f "${inProgress}"
    return 1
-}
-
-compiledPack() {
-   echo "${RESOURCES}/restricted/disks/diablo/$1.dsk44"
 }
 
 operateCompilation() {

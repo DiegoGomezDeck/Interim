@@ -13,6 +13,7 @@ RESOURCES="${INTERIM_RESOURCES:-${ROOT}/resources}"
 IVY_PACK="${ROOT}/tools/ivy-pack"
 IVY="${RESOURCES}/restricted/disks/trident/ivy.dsk300"
 IVY_IN_PROGRESS="${RESOURCES}/restricted/disks/trident/ivy-in-progress.dsk300"
+DIABLO_PACKS="${RESOURCES}/restricted/disks/diablo"
 POPPY_ON_IVY=(store-poppy 'oPpp>yoPpp.yeHpl!+' "the documents of Poppy")
 PHOTOS_ON_IVY=(store-photos 'IA>Ssumcoo.nia!s' "the photographs")
 EMSDK_IMAGE="emscripten/emsdk:6.0.12"
