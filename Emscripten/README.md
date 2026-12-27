@@ -339,6 +339,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `beads.json` | Alto II XM | 3K | `disks/diablo/beads.dsk44`, built by `./build-beads-pack.sh` | `Mesa beads`, then `noop2` and its answers, `nnmny`, and `half` for a larger drawing |
 | `tex.json` | Alto II XM | 3K | `disks/diablo/tex.dsk44`, built by `./build-tex-pack.sh` | `Mesa.image Tex`, then `\input demo`, `\input math`, a line of text and `\end` |
 | `pygmalion.json` | Alto I | 1K | `disks/diablo/good/pygmalion.dsk`, built by `fetch-resources.sh` | the date `12/18 1200`, `smalltalk`, `filin ALLDEFS`, `junta`, and Pygmalion with `filin 'start.st'` and `init` |
+| `shazam.json` | Alto I | 1K | `disks/diablo/shazam.dsk`, built by `./build-shazam-pack.sh` | the date `12/18 1200`, `RAMLOAD/N NLRGCODE.MB/F 20/S 0/V`, `RESUME ASMALL.SV`, and SHAZAM with `init` and `movie 1` |
 | `animation.json` | Alto I | 1K | `contralto2/Disks/animation.dsk` | the date `12/18 1200`, `@a`, then `resume asmall.sv` for Smalltalk-72 |
 | `music.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@hh`, `resume hh.sv2`, then `hh p` and LF (Down arrow) in Smalltalk-72 |
 | `st80-maststlk.json` | Alto II XM | 3K | `disks/diablo/good/maststlk.dsk` | `altost80 altost80feb8.im` |

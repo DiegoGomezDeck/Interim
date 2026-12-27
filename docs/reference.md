@@ -78,6 +78,8 @@ None are in git (see [resources/README.md](../resources/README.md)).
   script is `tools/straw-pack/compile.operator`.
 - `./build-beads-pack.sh`, after `./fetch-resources.sh`, does the same with Beads, in 3 to 10 minutes, and leaves `disks/diablo/beads.dsk44`, for the run `beads`. Its
   script is `tools/beads-pack/compile.operator`.
+- `./build-shazam-pack.sh`, after `./fetch-resources.sh`, has an Alto I compile the drawing part of Smalltalk-72 and load SHAZAM, in 4 to 15 minutes, and leaves
+  `disks/diablo/shazam.dsk`, for the run `shazam`. Its script is `tools/shazam-pack/compile.operator`.
 - `tools/fetch-preservation.sh [group...]` downloads the Alto material kept for preservation (Smalltalk software,
   schematics and manuals, magazines) into `resources/restricted/preservation/<group>/`, resuming partial downloads and
   checking size, SHA-1 and MD5. With no group it fetches every group in `tools/preservation-files`.

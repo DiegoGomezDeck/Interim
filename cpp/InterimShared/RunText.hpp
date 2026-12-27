@@ -14,12 +14,14 @@ private:
   static const std::string MOCKINGBIRD_PACK;
   static const std::string STRAW_PACK;
   static const std::string BEADS_PACK;
+  static const std::string SHAZAM_PACK;
   static const std::string FETCH_RESOURCES;
   static const std::string BUILD_IVY_PACK;
   static const std::string BUILD_TEX_PACK;
   static const std::string BUILD_MOCKINGBIRD_PACK;
   static const std::string BUILD_STRAW_PACK;
   static const std::string BUILD_BEADS_PACK;
+  static const std::string BUILD_SHAZAM_PACK;
 
   static std::string pack(int unit, const std::string& path);
 

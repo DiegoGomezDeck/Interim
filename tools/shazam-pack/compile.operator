@@ -1,0 +1,26 @@
+run 60000000
+type 0 12/18 1200\r
+run 60000000
+type 0 @COMPILE-SHAZAM.CM\r
+run 5400000000
+type 0 RAMLOAD/N NLRGCODE.MB/F 20/S 0/V\r
+run 300000000
+type 0 SMALLTALK\r
+run 100000000
+type 0 to filin x (:x. CODE 16)\r
+run 30000000
+type 0 filin "AALLDEFS\r
+run 1200000000
+type 0 junta\r
+run 200000000
+type 0 mem 0161 _ mem 0155 _ mem 074.`
+run 30000000
+type 0 expand 0`
+run 60000000
+type 0 filin 'shazam.sm'`
+run 1400000000
+type 0 filin 'shazamfix.sm'`
+run 500000000
+type 0 disp clear. disp _ 'WELCOME TO SHAZAM'. file 'asmall.sv' save.`
+run 900000000
+save 0 disks/diablo/shazam-in-progress.dsk

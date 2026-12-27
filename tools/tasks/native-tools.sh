@@ -82,6 +82,10 @@ buildBeadsPack() {
    buildCompiledPack beads.dsk44 Beads beads.bcd "3 to 10"
 }
 
+buildShazamPack() {
+   buildCompiledPack shazam.dsk SHAZAM ASMALL.SV "4 to 15"
+}
+
 buildCompiledPack() {
    local pack="$1" name="$2" bound="$3" minutes="$4"
    if [ ! -e "${DIABLO_PACKS}/${pack}" ]; then

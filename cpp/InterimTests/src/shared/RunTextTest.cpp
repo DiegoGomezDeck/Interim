@@ -56,6 +56,13 @@ TEST_CASE("RunText sends who lacks the pack of Beads, which no archive has, to t
         "Not in the app: ./build-straw-pack.sh, then ./build-beads-pack.sh, then build again");
 }
 
+TEST_CASE("RunText sends who lacks the pack of SHAZAM, which no archive has, to the script that compiles it, after those of the other packs") {
+  CHECK(RunText::missingPacks({"disks/diablo/shazam.dsk"}) ==
+        "The app was built without shazam.dsk.\n\nRun ./build-shazam-pack.sh and, when it ends, build the app again.");
+  CHECK(RunText::notInTheApp({"disks/diablo/shazam.dsk", "disks/diablo/beads.dsk44"}) ==
+        "Not in the app: ./build-beads-pack.sh, then ./build-shazam-pack.sh, then build again");
+}
+
 TEST_CASE("RunText sends who lacks the pack of Mockingbird, which no archive has, to the script that compiles it, after those of the other packs") {
   CHECK(RunText::missingPacks({"disks/diablo/mockingbird.dsk44"}) ==
         "The app was built without mockingbird.dsk44.\n\nRun ./build-mockingbird-pack.sh and, when it ends, build the app again.");

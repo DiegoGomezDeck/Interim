@@ -117,6 +117,11 @@ SCRIPT
       echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
    done < "${ROOT}/tools/beads-pack/files" > "${SANDBOX}/tools/beads-pack/files"
    echo "beads-sources.dsk44 $(fakeBeadsPack | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/beads-pack/pack"
+   cp -R "${ROOT}/tools/shazam-pack" "${SANDBOX}/tools/"
+   while read -r url name sha256; do
+      echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
+   done < "${ROOT}/tools/shazam-pack/files" > "${SANDBOX}/tools/shazam-pack/files"
+   echo "shazam-sources.dsk $(fakeShazamPack | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/shazam-pack/pack"
    cat > "${SANDBOX}/tools/tex-metrics" <<'SCRIPT'
 #!/bin/bash
 echo "metrics of $(cat "$1") as ${*:3}" > "$2"
@@ -173,6 +178,29 @@ fakeStrawPack() {
 fakeBeadsPack() {
    fakeSourcesPack beads
    fakeOurFiles beads compile-beads.cm
+}
+
+fakeShazamPack() {
+   local altorb="https://raw.githubusercontent.com/sumim/altorb/$(sed -n '1s|.*/altorb/\([^/]*\)/.*|\1|p' "${ROOT}/tools/shazam-pack/files")/setup"
+   local name
+   echo converted
+   while read -r name; do
+      case "${name}" in
+         adisp.sr) printf 'adisp.sr. from adisp.sr. of animation.dsk with adisp-fix.diff\r\n' ;;
+         VMEM) echo "VMEM. from OVMEM. of animation.dsk" ;;
+         AALLDEFS) printf "AALLDEFS. from to print.\r\nto show.\r\n'*****Keyboard translation*****\r\n^h60.^f0.'\r\n" ;;
+         shazamfix.sm) echo "shazamfix.sm. from document at ${altorb}/shazamfix.sm" ;;
+         shazammenus) printf 'shazammenus. from %s\n' "$(tr -d '\000' < "${ROOT}/tools/shazam-pack/shazammenus")" ;;
+         compile-shazam.cm) fakeOurFiles shazam compile-shazam.cm ;;
+         *) echo "${name}. from ${name}. of animation.dsk" ;;
+      esac
+   done < "${ROOT}/tools/shazam-pack/pack-files"
+   echo converted
+   echo "prepared for the OS of 1975"
+}
+
+fakeAllDefinitions() {
+   printf "to print.\r\nto fix vec (reread).\r\n'edit a definition^h60.^f0.'\r\nto show.\r\n'THE SMALLTALK EDITOR\r\n^h60.^f0.'\r\nto edit.\r\n'*****Keyboard translation*****\r\n^h60.^f0.'\r\n"
 }
 
 fakeSourcesPack() {
@@ -329,8 +357,15 @@ if [ "\$3" == "-e" ]; then
    exit 0
 fi
 if [ "\$3" == "-i" ]; then
-   echo "\$5 from \$(cat "\$4")" >> "\$2"
+   echo "\$5 from \$(tr -d '\\000' < "\$4")" >> "\$2"
    exit 0
+fi
+if [ "\$3" == "-s" ]; then
+   while read -r name; do
+      echo "\${name}. of \$(basename "\$2")" > "\${name}."
+   done < "${ROOT}/tools/shazam-pack/pack-files"
+   cp "${SANDBOX}/ALLDEFS" ALLDEFS.
+   exit 1
 fi
 if [ "\$5" == "-e" ]; then
    echo "\$6 of \$2 and \$4" > "\$7"
@@ -467,6 +502,10 @@ runBuildStrawPack() {
 
 runBuildBeadsPack() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_beads_pack' runBuildBeadsPack "${SANDBOX}/tools/fetch-resources.sh"
+}
+
+runBuildShazamPack() {
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_shazam_pack' runBuildShazamPack "${SANDBOX}/tools/fetch-resources.sh"
 }
 
 runBuildPygmalionPack() {
@@ -606,6 +645,7 @@ runMainWithoutMirrors() {
       build_mockingbird_pack() { :; }
       build_straw_pack() { :; }
       build_beads_pack() { :; }
+      build_shazam_pack() { :; }
       repair_packs() { echo repair_packs >> "$ROOT/pack-steps"; }
       main "$@"
    ' runMainWithoutMirrors "${SANDBOX}/tools/fetch-resources.sh" "$@"
@@ -1137,6 +1177,34 @@ assertEquals "0" "${STATUS}" "build_beads_pack builds the pack of the sources of
 assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/beads-pack/files" | LC_ALL=C sort)" "$(downloadedUrls)" "build_beads_pack downloads the files of Beads from the archive of the Computer History Museum"
 assertContains "$(cat "${SANDBOX}/par-diablo44-calls")" "-1 ${CACHE}/converted-disks/Mesa5-DP0.dsk44 -2 ${CACHE}/converted-disks/Mesa5-DP1.dsk44 -e Compiler.image. ${CACHE}/pack-files/Compiler.image." "build_beads_pack takes the Mesa 5 compiler from the two packs of its disk, whose files are on both"
 
+assertEachRow "shazam-pack/files" "https://raw\.githubusercontent\.com/sumim/altorb/[0-9a-f]{40}/setup/[^ /]+ [^ /]+ ${SHA256}" \
+   "tools/shazam-pack/files pins each file of altorb that SHAZAM needs to a commit and a sha256, with its name"
+assertNoRepeated "shazam-pack/pack-files" 1 "tools/shazam-pack/pack-files names nothing twice"
+assertEachRow "shazam-pack/pack" "shazam-sources\.dsk ${SHA256}" "tools/shazam-pack/pack pins the pack of the sources of SHAZAM to a sha256"
+
+ANIMATION_PACK="${CACHE}/Contralto2/Contralto/Disks/animation.dsk"
+echo "the pack of the animation Smalltalk" > "${ANIMATION_PACK}"
+fakeAllDefinitions > "${SANDBOX}/ALLDEFS"
+rm -f "${SANDBOX}/par-calls" "${RECORDED_DOWNLOADS}"
+PACK="${CACHE}/converted-disks/shazam-sources.dsk"
+STATUS=0
+runBuildShazamPack > /dev/null 2>&1 || STATUS=$?
+assertEquals "$(fakeShazamPack)" "$(cat "${PACK}" 2>&1)" "build_shazam_pack puts in a new Diablo 31 pack the files of the animation Smalltalk that SHAZAM needs, its virtual memory as new, the display source and the definitions that altorb corrects, the menu pictures, and our command file with the line ends of the Alto, and prepares it for the OS of 1975"
+assertEquals "0" "${STATUS}" "build_shazam_pack builds the pack of the sources of SHAZAM to its pinned sha256, though par finds the damaged file of the animation pack"
+assertEquals "-1 ${PACK} -f -rw
+-1 ${PACK} -b BOOT. -rw" "$(grep -E -- "^-1 ${PACK} -(f|b)" "${SANDBOX}/par-calls" 2>&1)" "build_shazam_pack formats the pack and makes it boot the OS of 1975"
+assertEquals "the pack of the animation Smalltalk" "$(cat "${ANIMATION_PACK}")" "build_shazam_pack leaves the animation pack as it is"
+assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/shazam-pack/files" | LC_ALL=C sort)" "$(downloadedUrls)" "build_shazam_pack downloads from altorb the corrections of SHAZAM"
+
+rm -f "${PACK}" "${DOWNLOADS}/shazam/shazamfix.sm"
+grep " shazamfix\.sm " "${ROOT}/tools/shazam-pack/files" | cut -d ' ' -f 1 > "${FAILING_URLS}"
+STATUS=0
+OUTPUT="$(runBuildShazamPack 2>&1)" || STATUS=$?
+assertEquals "0" "${STATUS}" "build_shazam_pack goes on when it could not download a file"
+assertMissing "${PACK}" "build_shazam_pack leaves out the pack of SHAZAM when it could not download one of its files"
+assertContains "${OUTPUT}" "fetch-resources: leaving out shazam-sources.dsk, which lacks a file that could not be downloaded" "build_shazam_pack says that it leaves out the pack"
+rm -f "${FAILING_URLS}"
+
 echo "${XMST76_URL}" > "${DIFFERENT_URLS}"
 rm -rf "${RESTRICTED}/disks" "${CACHE}/placed-disks"
 rm -f "${DOWNLOADS}/github/xmst76.dsk44"
@@ -1254,6 +1322,7 @@ echo "the pack of TeX" > "${INSTALLED}/disks/diablo/tex.dsk44"
 echo "the pack of Mockingbird" > "${INSTALLED}/disks/diablo/mockingbird.dsk44"
 echo "the pack of Straw" > "${INSTALLED}/disks/diablo/straw.dsk44"
 echo "the pack of Beads" > "${INSTALLED}/disks/diablo/beads.dsk44"
+echo "the pack of SHAZAM" > "${INSTALLED}/disks/diablo/shazam.dsk"
 echo "the pack of Ivy, compressed" > "${INSTALLED}/disks/trident/ivy.dsk300.gz"
 OUTPUT="$(runMainWithoutMirrors --write-manifest 2>&1)" || true
 assertEquals "the pack of Ivy" "$(cat "${INSTALLED}/disks/trident/ivy.dsk300" 2>&1)" "fetch-resources keeps the pack of Ivy, which build-ivy-pack builds and nothing fetches"
@@ -1265,6 +1334,8 @@ assertEquals "the pack of Straw" "$(cat "${INSTALLED}/disks/diablo/straw.dsk44" 
 assertEquals "the pack of Beads" "$(cat "${INSTALLED}/disks/diablo/beads.dsk44" 2>&1)" "fetch-resources keeps the pack of Beads, which build-beads-pack builds and nothing fetches"
 assertEquals "0" "$(grep -c "straw.dsk44" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of Straw, which each computer builds"
 assertEquals "0" "$(grep -c "beads.dsk44" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of Beads, which each computer builds"
+assertEquals "the pack of SHAZAM" "$(cat "${INSTALLED}/disks/diablo/shazam.dsk" 2>&1)" "fetch-resources keeps the pack of SHAZAM, which build-shazam-pack builds and nothing fetches"
+assertEquals "0" "$(grep -c "shazam.dsk" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of SHAZAM, which each computer builds"
 assertMissing "${INSTALLED}/disks/trident/ivy.dsk300.gz" "fetch-resources removes the compressed copy of the pack of Ivy that serve-wasm used to write"
 assertEquals "0" "$(grep -c "ivy.dsk300" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of Ivy, which each computer builds"
 assertEquals "fetch-resources: removed restricted/disks/trident/ivy.dsk300.gz" "$(grep "ivy.dsk300" <<< "${OUTPUT}")" "fetch-resources says that it removed that copy, and not the pack of Ivy"

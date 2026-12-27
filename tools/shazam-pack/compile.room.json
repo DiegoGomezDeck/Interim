@@ -1,0 +1,11 @@
+{
+  "machines": [
+    {
+      "label": "SHAZAM",
+      "system": "Alto I",
+      "controlRAM": "1K",
+      "drive0": "disks/diablo/good/shazam-sources.dsk",
+      "drive1": null
+    }
+  ]
+}

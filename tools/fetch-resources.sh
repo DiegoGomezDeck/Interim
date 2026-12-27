@@ -16,7 +16,7 @@ readonly PRESERVATION="preservation"
 readonly DOCUMENTS="$PRESERVATION/schematics-manuals"
 readonly BACKGROUNDS="backgrounds"
 readonly SNAPSHOTS="snapshots"
-readonly BUILT_PACKS="disks/trident/ivy.dsk300 disks/diablo/tex.dsk44 disks/diablo/mockingbird.dsk44 disks/diablo/straw.dsk44 disks/diablo/beads.dsk44"
+readonly BUILT_PACKS="disks/trident/ivy.dsk300 disks/diablo/tex.dsk44 disks/diablo/mockingbird.dsk44 disks/diablo/straw.dsk44 disks/diablo/beads.dsk44 disks/diablo/shazam.dsk"
 
 readonly ALTO_FILES_URL="https://github.com/hsnaves/alto_files.git"
 readonly ALTO_FILES_COMMIT="04de73a891b9ff0d2f9b8d4824d3349e50c86ca5"
@@ -66,6 +66,7 @@ readonly GYPSY_PACK="$ROOT/tools/gypsy-pack/pack"
 readonly GYPSY_BASE_PACK="$CONTRALTO2/Contralto/Disks/music.dsk"
 readonly FILES_GYPSY_REPLACES="chrisrock.sv2. emusic.sv2. fbrand3.sv2. feasting.sv2. ftest.sv2."
 readonly PYGMALION_PACK="$ROOT/tools/pygmalion-pack/pack"
+readonly ANIMATION_PACK="$CONTRALTO2/Contralto/Disks/animation.dsk"
 readonly DOWNLOADS="$CACHE/downloads"
 readonly SOURCES_OS_DISK="$ALTO_FILES/disks/good/os20.16.empty.dsk"
 readonly TEX_METRICS="$ROOT/tools/tex-metrics"
@@ -471,7 +472,7 @@ free_orphan_pages() {
 build_gypsy_pack() {
   local name sha256 image
   read -r name sha256 < "$GYPSY_PACK"
-  if ! download_gypsy_files; then
+  if ! download_files_of gypsy; then
     log "leaving out $name, which lacks a file that could not be downloaded" >&2
     return
   fi
@@ -493,12 +494,13 @@ remove_files() {
   done
 }
 
-download_gypsy_files() {
+download_files_of() {
+  local program="$1"
   local url name sha256
   local failure=0
   while read -r url name sha256; do
-    download "$url" "$DOWNLOADS/gypsy/$name" 256 "$sha256" || failure=1
-  done < "$GYPSY_FILES"
+    download "$url" "$(sources_downloads "$program")/$name" 256 "$sha256" || failure=1
+  done < "$(sources_folder "$program")/files"
   return "$failure"
 }
 
@@ -559,6 +561,54 @@ build_beads_pack() {
   insert_sources beads || return 1
   insert_our_files beads compile-beads.cm
   verify_sources_pack beads
+}
+
+build_shazam_pack() {
+  local image="$(sources_image shazam)"
+  if ! download_files_of shazam; then
+    log "leaving out $(basename "$image"), which lacks a file that could not be downloaded" >&2
+    return
+  fi
+  extract_animation_files
+  correct_animation_files
+  insert_shazam_files "$image"
+  "$PREPARE_PACK_FOR_1975_OS" "$image"
+  verify_sources_pack shazam
+}
+
+extract_animation_files() {
+  local files="$(sources_files shazam)"
+  rm -rf "$files"
+  mkdir -p "$files"
+  (cd "$files" && "$PAR" -1 "$ANIMATION_PACK" -s > extraction.log 2>&1) || true
+}
+
+correct_animation_files() {
+  local files="$(sources_files shazam)" downloads="$(sources_downloads shazam)" folder="$(sources_folder shazam)"
+  cp "$files/OVMEM." "$files/VMEM."
+  mv "$files/adisp.sr." "$files/adisp.sr.found"
+  patch_alto_text "$files/adisp.sr.found" "$downloads/adisp-fix.diff" "$files/adisp.sr."
+  definitions_without_editor < "$files/ALLDEFS." > "$files/AALLDEFS."
+  cp "$downloads/shazamfix.sm" "$files/shazamfix.sm."
+  cp "$folder/shazammenus" "$files/shazammenus."
+  tr '\n' '\r' < "$folder/compile-shazam.cm" > "$files/compile-shazam.cm."
+}
+
+definitions_without_editor() {
+  LC_ALL=C perl -0777 -pe "
+    s/to fix vec.*?\\^h60\\.\\^f0\\.'\\r\\n//s;
+    s/'[^']*THE SMALLTALK EDITOR.*(?='[^']*\\*{5}Keyboard translation)//s
+  "
+}
+
+insert_shazam_files() {
+  local image="$1"
+  local name
+  "$PAR" -1 "$image" -f -rw > "$image.log"
+  while read -r name; do
+    "$PAR" -1 "$image" -i "$(sources_files shazam)/$name." "$name." -rw >> "$image.log"
+  done < "$(sources_folder shazam)/pack-files"
+  "$PAR" -1 "$image" -b BOOT. -rw >> "$image.log"
 }
 
 insert_tex_metrics() {
@@ -932,6 +982,7 @@ main() {
   build_mockingbird_pack
   build_straw_pack
   build_beads_pack
+  build_shazam_pack
   place_disks
   remove_finder_files "$RESTRICTED"
   remove_finder_files "$GPL"
