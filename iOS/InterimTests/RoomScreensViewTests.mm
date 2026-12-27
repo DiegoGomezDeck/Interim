@@ -317,6 +317,13 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertFalse([self listensToATouchOn:_firstCard.infoView]);
 }
 
+- (void)testLeavesTheTapsOnTheFocusedAltoToItsMouseAndTakesItsPinchesAndTheTapsOnTheOthers {
+  [_view tapAt:[self middleOf:_secondScreen]];
+  XCTAssertFalse([self listensToATouchOn:_secondScreen]);
+  XCTAssertTrue([self listensToATouchOn:_firstScreen]);
+  XCTAssertTrue([self does:_view.gestureRecognizers[1] listenToATouchOn:_secondScreen]);
+}
+
 - (void)testATapOnTheSpeedOfATitleOpensTheCardOfItsAlto {
   [_view.titleViews[1].speedView sendActionsForControlEvents:UIControlEventTouchUpInside];
   XCTAssertEqual(_view.openCard, _secondCard);
@@ -346,10 +353,13 @@ static const CGFloat  ROUNDING      = 0.01;
 }
 
 - (BOOL)listensToATouchOn:(UIView*)touched {
-  TouchOnAView*        touch = [[TouchOnAView alloc] init];
-  UIGestureRecognizer* tap   = _view.gestureRecognizers.firstObject;
+  return [self does:_view.gestureRecognizers.firstObject listenToATouchOn:touched];
+}
+
+- (BOOL)does:(UIGestureRecognizer*)recognizer listenToATouchOn:(UIView*)touched {
+  TouchOnAView* touch = [[TouchOnAView alloc] init];
   touch.touched = touched;
-  return [tap.delegate gestureRecognizer:tap shouldReceiveTouch:touch];
+  return [recognizer.delegate gestureRecognizer:recognizer shouldReceiveTouch:touch];
 }
 
 - (void)tapTheNameOf:(NSUInteger)machine {

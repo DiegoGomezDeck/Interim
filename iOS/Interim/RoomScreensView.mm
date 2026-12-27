@@ -209,7 +209,11 @@ static const CGFloat        CARD_MARGINS = 8;
 }
 
 - (BOOL)gestureRecognizer:(UIGestureRecognizer*)recognizer shouldReceiveTouch:(UITouch*)touch {
-  return ![self isOnATitleOrTheCard:touch.view] && ![self isOnAPowerOnButton:touch.view];
+  return ![self isOnATitleOrTheCard:touch.view] && ![self isOnAPowerOnButton:touch.view] && ![self isTap:recognizer onTheFocusedScreen:touch.view];
+}
+
+- (BOOL)isTap:(UIGestureRecognizer*)recognizer onTheFocusedScreen:(UIView*)view {
+  return [recognizer isKindOfClass:UITapGestureRecognizer.class] && _stage->focused().has_value() && [view isDescendantOfView:_screenViews[(NSUInteger) *_stage->focused()]];
 }
 
 - (BOOL)isOnATitleOrTheCard:(UIView*)view {
