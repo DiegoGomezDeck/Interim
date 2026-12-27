@@ -587,7 +587,7 @@ the local copy of the index, `IvyPoppyDocumentation.Root$+`, and `Ftp` stores th
 `ShowAIS.boot` reads `[Ivy]<AIS>parc.ais` and the other photographs from Ivy as it draws them: with no Gateway there are no names, so it connects to the address, `3#`. In every room with a cable, the card of each Alto says what that Alto does
 in the demo, and its commands type the steps that the room's help gives it, in their order.
 `smalltalks.json`, the only room with no cable, puts Smalltalk-72's Animation System (`animation`) on an Alto I,
-Smalltalk-76 (`xmsmall`) on an Alto II XM and Smalltalk-80 (`st80-maststlk`) on an Alto II XM with the 3K control RAM. Each Alto boots its run's
+Smalltalk-74 (`smalltalk-74`) and Smalltalk-76 (`xmsmall`) on an Alto II XM each and Smalltalk-80 (`st80-maststlk`) on an Alto II XM with the 3K control RAM. Each Alto boots its run's
 pack and waits for the commands of its run's help, typed on it once it is focused.
 
 `Pup-Network.directory` is what Xerox's `BuildUnivDirectory.run` of 11-Mar-81 (`_cd8_/pup`) compiles, on an Alto, from
@@ -696,7 +696,7 @@ Alto runs at real time as long as the device has a core for it; the Altos on the
 speed: 0.67× real time each for `two-stations.json` in headless Chrome on 4 cores (0.75× in turns of a frame, with
 no cable, before). Measured in
 headless Chrome on 4 cores, over the first 60 s: the runs `music` and `xmsmall` in one room, 1.00× for both
-Altos (0.93× on the page's one thread before), `smalltalks.json` 1.00× for each of the three (0.67× before). A room of more Altos than the device
+Altos (0.93× on the page's one thread before), `smalltalks.json`, with three Altos then, 1.00× for each (0.67× before). A room of more Altos than the device
 has cores falls below real time again, each Alto on its own, and its card shows it in red.
 
 - The page (`main.cpp`'s `startRoom`, a `RoomPage_Emscripten`) keeps the `RoomStage`, the room's `lanes()` and the

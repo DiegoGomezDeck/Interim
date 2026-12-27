@@ -1,18 +1,18 @@
 {
-  "name": "Smalltalk-72, Smalltalk-76 and Smalltalk-80 (smalltalks)",
+  "name": "Smalltalk-72, 74, 76 and 80 (smalltalks)",
   "entry": "smalltalk",
-  "description": "Three Altos side by side, no cable between them: the Smalltalk-72 Animation System on an Alto I, Smalltalk-76 on an Alto II XM and Smalltalk-80 on an Alto II XM with the 3K control RAM",
+  "description": "Four Altos side by side, no cable between them: the Smalltalk-72 Animation System on an Alto I, Smalltalk-74 and Smalltalk-76 on an Alto II XM each, and Smalltalk-80 on an Alto II XM with the 3K control RAM",
   "backgroundImage": "backgrounds/balloons-by-day.png",
   "backgroundCredit": "Balloons by day, drawn for Interim",
-  "help": "Three Altos with no cable between them. Click or tap an Alto to work on it: the keyboard, the mouse, the sound and its run's help and commands go to that Alto, and Overview shows all three again. On the Alto I, answer the date with `12/18 1200` and Return, then `@a` and Return load the microcode and boot again, and `resume asmall.sv` and Return start the Smalltalk-72 Animation System. On the first Alto II XM, `resume xmsmall.boot` and Return start Smalltalk-76. On the second, with the 3K control RAM, `altost80 altost80feb8.im` and Return start Smalltalk-80.",
+  "help": "Four Altos with no cable between them. Click or tap an Alto to work on it: the keyboard, the mouse, the sound and its run's help and commands go to that Alto, and Overview shows all four again. On the Alto I, answer the date with `12/18 1200` and Return, then `@a` and Return load the microcode and boot again, and `resume asmall.sv` and Return start the Smalltalk-72 Animation System. On the first Alto II XM, `resume ooze.sv` and Return start Smalltalk-74; its menu is broken, and its help tells how to repair it. On the second, `resume xmsmall.boot` and Return start Smalltalk-76. On the third, with the 3K control RAM, `altost80 altost80feb8.im` and Return start Smalltalk-80.",
   "screenshot": "screenshots/smalltalks.png",
   "featured": true,
   "topics": ["smalltalk", "programming"],
   "snapshots": [
     {
-      "label": "The three Smalltalks are open",
-      "file": "snapshots/smalltalks.snapshot",
-      "help": "The three are open. Click or tap an Alto to use it. Smalltalk-72: type `for i to 4 (@ turn 90 go 100)` and press LF, the Down arrow key: the turtle draws a square; `@ home erase` and LF clear the screen. Smalltalk-76: the three demos of Steve Jobs' visit are written in the bottom pane of the Classes window, the first already selected: hold YELLOW over the text, move down to doit and release; then press RED at a corner, drag and release, and the rectangle inverts. Smalltalk-80: `3+4` is written and selected: hold YELLOW over the pane, move to doit and release, and 7 shows beside it."
+      "label": "The four Smalltalks are open, and the menu of Smalltalk-74 is repaired",
+      "file": "snapshots/four-smalltalks.snapshot",
+      "help": "The four are open. Click or tap an Alto to use it. Smalltalk-72: type `for i to 4 (@ turn 90 go 100)` and press LF, the Down arrow key: the turtle draws a square; `@ home erase` and LF clear the screen. Smalltalk-74: its menu already works, with the repair that Dan Ingalls found, which the disk as it was kept does not have; with the mouse over the window with clearscreen selected type `@ wide 1. for i to 100 do (@ go i*3 turn 89)`, wait until all of it shows and press ESC, then hold YELLOW, go to do it and release: in half a minute the turtle draws a spiral. Smalltalk-76: the three demos of Steve Jobs' visit are written in the bottom pane of the Classes window, the first already selected: hold YELLOW over the text, move down to doit and release; then press RED at a corner, drag and release, and the rectangle inverts. Smalltalk-80: `3+4` is written and selected: hold YELLOW over the pane, move to doit and release, and 7 shows beside it."
     }
   ],
   "machines": [
@@ -49,6 +49,23 @@
       "system": "Alto I",
       "controlRAM": "1K",
       "drive0": "contralto2/Disks/animation.dsk",
+      "drive1": null
+    },
+    {
+      "label": "Alto II XM: Smalltalk-74",
+      "name": "Smalltalk-74",
+      "description": "The Smalltalk between 72 and 76, as its windows were left on October 6, 1977, with the article that Alan Kay wrote for Scientific American still on the screen",
+      "help": "Type `resume ooze.sv` to start Smalltalk-74: its windows come up in half a minute. Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE. Do all without hurry: hold each button for two seconds, as it brings its objects from the disk. RED on a window brings it to the front and selects its text; what you type replaces what is selected, only while the mouse is over the window, and ESC selects what you typed. YELLOW is the menu, and it is broken on this disk: a black box, away from its words, is what answers. To repair it, click RED in the window command.central, drag RED over the word clearscreen, and type `peditor evals (\"editmenu _ menu 'undo\ncopy\npaste\ncut\ndo it\n(...)\nopen\ninclude' 1.)`, the repair that Dan Ingalls found. Press ESC, hold YELLOW in the middle of the window, go into the black box until the word paste is marked, and release there: that is do it. From then on the menu is right, until you start again. Then type one of these, press ESC, hold YELLOW and release it on do it: `disp clear. cr. (3+4) print.` shows 7 at the top of the screen, `@ wide 1. for i to 100 do (@ go i*3 turn 89)` draws a spiral over the windows, and `@ erase. showsa showcheck` shows the screen of the article. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start Smalltalk-74", "text": "resume ooze.sv"},
+        {"label": "Repair the menu", "text": "peditor evals (\"editmenu _ menu 'undo\ncopy\npaste\ncut\ndo it\n(...)\nopen\ninclude' 1.)"},
+        {"label": "Add 3 and 4", "text": "disp clear. cr. (3+4) print."},
+        {"label": "Draw with the turtle", "text": "@ wide 1. for i to 100 do (@ go i*3 turn 89)"},
+        {"label": "Show the screen of the article", "text": "@ erase. showsa showcheck"}
+      ],
+      "screenshot": "screenshots/smalltalk-74.png",
+      "controlRAM": "1K",
+      "drive0": "disks/diablo/repaired/st76boot.dsk",
       "drive1": null
     },
     {

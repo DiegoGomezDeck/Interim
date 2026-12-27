@@ -72,7 +72,7 @@ void SpeedChecks::testRoomPageRunsEveryAltoAtRealTime(Report& report) const {
   const Room room(_tests, SMALLTALKS_ROOM);
   room.statusOnceSettled();
   const std::vector<double> speeds   = speedsOf(room);
-  const bool                realTime = speeds.size() == 3 && std::all_of(speeds.begin(), speeds.end(), [this](double speed) { return speed >= _ratios.lowest && speed <= _ratios.highest; });
-  report.check("room: each of the three Altos of the smalltalks room, each in its Worker, runs " + _ratios.pace + ", " + ratiosRange() + "× an Alto's 5.88 M cycles/s, as one Alto alone does", realTime, JSON::array(std::vector<JSON>(speeds.begin(), speeds.end())).stringify());
+  const bool                realTime = speeds.size() == 4 && std::all_of(speeds.begin(), speeds.end(), [this](double speed) { return speed >= _ratios.lowest && speed <= _ratios.highest; });
+  report.check("room: each of the four Altos of the smalltalks room, each in its Worker, runs " + _ratios.pace + ", " + ratiosRange() + "× an Alto's 5.88 M cycles/s, as one Alto alone does", realTime, JSON::array(std::vector<JSON>(speeds.begin(), speeds.end())).stringify());
   room.checkNoPageErrors(report);
 }

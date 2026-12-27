@@ -1,4 +1,4 @@
-<p>Three generations of Smalltalk side by side, with no cable between them: 1972, 1976 and 1980.</p>
+<p>Four generations of Smalltalk side by side, with no cable between them: 1972, 1974, 1976 and 1980.</p>
 <p><a class="entry" href="encyclopedia.html?entry=smalltalk" target="_blank">Its story, in the Encyclopedia</a></p>
 <details data-include="disks"></details>
 <ol>
@@ -18,17 +18,43 @@
     <p class="see">A square. The @ is the turtle.</p>
     <p>To clear the screen, <code>@ home erase</code> and <kbd>LF</kbd>.</p>
   </li>
-  <li data-machine="1" data-turn="Start Smalltalk-76.">
+  <li data-machine="1" data-turn="Start Smalltalk-74, repair its menu, and draw with its turtle.">
+    <h3>Start Smalltalk-74</h3>
+    <p><code class="type">resume ooze.sv</code></p>
+    <p class="see">In half a minute, the windows as they were left on October 6, 1977. It is slow: hold each button of the mouse for a couple of seconds.</p>
+  </li>
+  <li data-machine="1">
+    <h3>Repair its menu</h3>
+    <p>If you opened the room from the snapshot, it is repaired: go to the next step.</p>
+    <p>Click <b class="red">RED</b> in <samp>command.central</samp>. Drag <b class="red">RED</b> over the word <samp>clearscreen</samp>, and type, with the mouse over the window:</p>
+    <p><code class="type">peditor evals ("editmenu _ menu 'undo
+copy
+paste
+cut
+do it
+(...)
+open
+include' 1.)</code></p>
+    <p>Press <kbd>Esc</kbd>, which selects what you typed. Hold <b class="yellow">YELLOW</b> in the middle of the window: the words of the menu show, and at their right a black box, which is what answers. Move into the box, a little below its middle, until <samp>paste</samp> is marked, and release: that is <samp>do it</samp>.</p>
+    <p class="see">The next menu has a frame, and answers where its words are. Dan Ingalls found this repair, and it is needed after each start.</p>
+  </li>
+  <li data-machine="1">
+    <h3>Draw with its turtle</h3>
+    <p><code class="type">@ wide 1. for i to 100 do (@ go i*3 turn 89)</code></p>
+    <p>Press <kbd>Esc</kbd>. Then hold <b class="yellow">YELLOW</b>, and release it on <samp>do it</samp>.</p>
+    <p class="see">In about half a minute, a spiral over the windows. <a class="demo" href="room.html?room=runs/smalltalk-74.json" target="_blank">Smalltalk-74</a>, alone, tells what else to do.</p>
+  </li>
+  <li data-machine="2" data-turn="Start Smalltalk-76.">
     <h3>Start Smalltalk-76</h3>
     <p><code class="type">resume xmsmall.boot</code></p>
     <p class="see">Windows on a gray desktop, among them <samp>Classes</samp>, where the whole system can be read and changed.</p>
   </li>
-  <li data-machine="2" data-turn="Start Smalltalk-80, and ask it for 3+4 and for 100 factorial.">
+  <li data-machine="3" data-turn="Start Smalltalk-80, and ask it for 3+4 and for 100 factorial.">
     <h3>Start Smalltalk-80</h3>
     <p><code class="type">altost80 altost80feb8.im</code></p>
     <p class="see">In about a minute, the windows of Smalltalk-80. If they stay half drawn, move the mouse.</p>
   </li>
-  <li data-machine="2">
+  <li data-machine="3">
     <h3>Ask it something</h3>
     <p>Click <b class="red">RED</b> twice, without hurry, in the big pane at the bottom of the <samp>Classes</samp> window.</p>
     <figure data-include="st76-pane"></figure>
@@ -37,7 +63,7 @@
     <p>Press <kbd>Esc</kbd>, which selects what you typed. Then hold <b class="yellow">YELLOW</b>, and release it on <samp>doit</samp> in the menu.</p>
     <p class="see"><samp>7</samp>, below what you typed. If a letter was lost, as Smalltalk reads the keys slowly, type it again.</p>
   </li>
-  <li data-machine="2">
+  <li data-machine="3">
     <h3>Ask it for a number of 158 digits</h3>
     <p>Click <b class="red">RED</b> twice in the pane, below the answer.</p>
     <p><code class="type">100 factorial</code></p>
@@ -49,5 +75,6 @@
 <p>In Smalltalk-76 click <b class="red">RED</b> in <samp>Classes</samp>: the first pane lists the parts of the system, and a click on one lists its classes in the next pane.</p>
 <p>In Smalltalk-80 you can read the code of its turtle. Click <b class="red">RED</b> on <samp>'Graphics'</samp> in the first pane at the top, on <samp>Turtle</samp> in the second, on <samp>'As yet unclassified'</samp> in the third and on <samp>init</samp> in the fourth. The code of init shows in the big pane. The first time it takes about a minute and a half, with a star by the cursor.</p>
 <p>The code ends with an example between quotes, left there by its authors. Drag <b class="red">RED</b> from just after its first quote to just before its last one, so that neither is selected. Hold <b class="yellow">YELLOW</b>, and release it on <samp>doit</samp> in the menu: a square spiral grows over the windows. To draw another, drag <b class="red">RED</b> over the 89, type another angle, such as 120, select the example again and choose <samp>doit</samp>.</p>
+<details data-include="history-smalltalk-74"></details>
 <details data-include="history-smalltalk"></details>
 <details data-include="history-jobs-visit"></details>

@@ -16,7 +16,7 @@ on one Ethernet cable.
 Six to start with. Each one has a help that says step by step what to do and what you will see:
 
 - **`xmsmall`**: Smalltalk-76, with what Steve Jobs saw of it at PARC in 1979.
-- **`smalltalks`**: Smalltalk-72, 76 and 80 side by side, on three Altos.
+- **`smalltalks`**: Smalltalk-72, 74, 76 and 80 side by side, on four Altos.
 - **`gypsy`**: the editor of 1975 where cut and paste took the form of today.
 - **`network-bravo-print`**: write in Bravo, and print the page on a Dover laser printer over the network.
 - **`network-maze-war`**: Maze War for two, on an Ethernet cable.

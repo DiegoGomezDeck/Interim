@@ -191,7 +191,7 @@ of a run file, so it needs no other file. All of them run at once; a click or a 
 
 | Room | Altos | Cable |
 |---|---|---|
-| `smalltalks` | Smalltalk-72, Smalltalk-76 and Smalltalk-80 | no |
+| `smalltalks` | Smalltalk-72, Smalltalk-74, Smalltalk-76 and Smalltalk-80 | no |
 | `two-stations` | One Alto fetches a file from another with Ftp | yes |
 | `time-server` | An Alto learns the time and its network number from the Mesa Gateway | yes |
 | `network-names` | Ftp opens a connection by the other Alto's name, which the Mesa Gateway looks up | yes |
@@ -216,7 +216,7 @@ of a run file, so it needs no other file. All of them run at once; a click or a 
 | `network-photos` | An Alto shows with ShowAIS the photographs of an IFS file server. Make the server's disk first, once, as for `network-mail`; if you made it before it had the photographs, run `./build-ivy-pack.sh` again | yes |
 | `network-smalltalk-ftp` | Smalltalk-76 fetches a picture from another Alto and shows it | yes |
 
-`time-server`, `network-netexec`, `network-control`, `network-mail` and `network-poppy` can start from a [snapshot](#snapshots) with their servers ready, `network-telesil` with its two Altos connected, and `smalltalks` with its three Smalltalks open.
+`time-server`, `network-netexec`, `network-control`, `network-mail` and `network-poppy` can start from a [snapshot](#snapshots) with their servers ready, `network-telesil` with its two Altos connected, and `smalltalks` with its four Smalltalks open.
 
 ## Snapshots
 
@@ -260,7 +260,7 @@ script downloads them, as they have the packs inside; without its file a room or
 | `smalltalk-74-menu.snapshot` | The run `smalltalk-74` with its windows as they were found and its menu repaired, which the original needs after each start |
 | `optical-mouse-chip.snapshot` | The run `optical-mouse` with the whole chip drawn, which takes more than ten minutes, to go straight to its sensors and its corners |
 | `network-poppy.snapshot` | The room `network-poppy` with its Gateway and Ivy in operation, and Poppy open for Alan and Adele: only `Info` is left |
-| `smalltalks.snapshot` | The room `smalltalks` with its three Smalltalks open |
+| `four-smalltalks.snapshot` | The room `smalltalks` with its four Smalltalks open and the menu of Smalltalk-74 repaired |
 
 To offer one of yours, copy the exported or downloaded file to that folder and name it in the `snapshots` of its room or run file. Build the web page
 or the app again, and start `./serve-wasm.sh` again, as it lists them as it starts. `./fetch-resources.sh` keeps them.

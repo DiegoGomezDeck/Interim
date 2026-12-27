@@ -16,7 +16,7 @@
 #include <vector>
 
 
-TEST_CASE("The web's rooms connect their Altos with the room's cable, but for the three Smalltalks side by side") {
+TEST_CASE("The web's rooms connect their Altos with the room's cable, but for the four Smalltalks side by side") {
   std::vector<std::string> withNoCable;
   for (const std::string& file : RunFolderFiles(CommittedRuns::roomFolder()).fileNames()) {
     const std::vector<RoomLane> lanes = WebRooms::room(file).lanes();
@@ -27,19 +27,22 @@ TEST_CASE("The web's rooms connect their Altos with the room's cable, but for th
   CHECK(withNoCable == std::vector<std::string>{ "smalltalks.json" });
 }
 
-TEST_CASE("The web's Smalltalk room puts Smalltalk-72 on an Alto I, Smalltalk-76 on an Alto II XM and Smalltalk-80 on an Alto II XM with the 3K control RAM side by side") {
+TEST_CASE("The web's Smalltalk room puts Smalltalk-72 on an Alto I, Smalltalk-74 and Smalltalk-76 on an Alto II XM each and Smalltalk-80 on an Alto II XM with the 3K control RAM side by side") {
   const Room room = WebRooms::room("smalltalks.json");
-  REQUIRE(room.size() == 3);
+  REQUIRE(room.size() == 4);
   CHECK(room.machine(0).label() == "Alto I: Smalltalk-72 Animation System");
   CHECK(room.machine(0).run().drive0() == "contralto2/Disks/animation.dsk");
   CHECK(room.machine(0).run().systemName() == "Alto I");
-  CHECK(room.machine(1).label() == "Alto II XM: Smalltalk-76");
-  CHECK(room.machine(1).run().drive0() == "contralto2/Disks/xmsmall.dsk");
+  CHECK(room.machine(1).label() == "Alto II XM: Smalltalk-74");
+  CHECK(room.machine(1).run().drive0() == "disks/diablo/repaired/st76boot.dsk");
   CHECK(room.machine(1).run().systemName() == "Alto II XM");
-  CHECK(room.machine(2).label() == "Alto II XM: Smalltalk-80");
-  CHECK(room.machine(2).run().drive0() == "disks/diablo/good/maststlk.dsk");
+  CHECK(room.machine(2).label() == "Alto II XM: Smalltalk-76");
+  CHECK(room.machine(2).run().drive0() == "contralto2/Disks/xmsmall.dsk");
   CHECK(room.machine(2).run().systemName() == "Alto II XM");
-  CHECK(room.machine(2).run().controlRAM() == "3K");
+  CHECK(room.machine(3).label() == "Alto II XM: Smalltalk-80");
+  CHECK(room.machine(3).run().drive0() == "disks/diablo/good/maststlk.dsk");
+  CHECK(room.machine(3).run().systemName() == "Alto II XM");
+  CHECK(room.machine(3).run().controlRAM() == "3K");
 }
 
 TEST_CASE("The web's time-server room puts the Mesa Alto Gateway, with the 3K control RAM its image needs, and the diagnostics disk on an Alto II XM each, on the room's cable as host 1, the host its NewGateway.txt says, and station 101") {
@@ -283,8 +286,8 @@ static std::vector<std::string> typedBy(const RoomMachine& machine) {
 
 TEST_CASE("The web's Smalltalk room gives its Smalltalk-80 its start and two things to ask it as commands (rooms/smalltalks.json)") {
   const Room room = WebRooms::room("smalltalks.json");
-  REQUIRE(room.size() == 3);
-  CHECK(typedBy(room.machine(2)) == std::vector<std::string>{ "altost80 altost80feb8.im\r", "3+4\r", "100 factorial\r" });
+  REQUIRE(room.size() == 4);
+  CHECK(typedBy(room.machine(3)) == std::vector<std::string>{ "altost80 altost80feb8.im\r", "3+4\r", "100 factorial\r" });
 }
 
 TEST_CASE("The web's two-stations room labels each station with its host address first (rooms/two-stations.json)") {
@@ -351,11 +354,13 @@ TEST_CASE("The web's network-telesil room can start from a snapshot with its two
   CHECK(room.snapshots()[0].help().find("Hold YELLOW") != std::string::npos);
 }
 
-TEST_CASE("The web's Smalltalk room can start from a snapshot with the three Smalltalks open, and its help says one thing to do in each") {
+TEST_CASE("The web's Smalltalk room can start from a snapshot with the four Smalltalks open and the menu of Smalltalk-74 repaired, and its help says one thing to do in each") {
   const Room room = WebRooms::room("smalltalks.json");
   REQUIRE(room.snapshots().size() == 1);
-  CHECK(room.snapshots()[0].file() == "snapshots/smalltalks.snapshot");
+  CHECK(room.snapshots()[0].file() == "snapshots/four-smalltalks.snapshot");
   CHECK(room.snapshots()[0].help().find("`for i to 4 (@ turn 90 go 100)`") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("`@ wide 1. for i to 100 do (@ go i*3 turn 89)`") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("the repair that Dan Ingalls found") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("press RED at a corner, drag and release, and the rectangle inverts") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("`3+4` is written and selected") != std::string::npos);
 }

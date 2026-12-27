@@ -53,8 +53,8 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   host may run on its own thread or Web Worker, with its own pacer, and the machines on the cable one lane, where the
   first of them is, that take turns on one thread, the lane that `RoomLane::isOnTheRoomCable`.
   The rooms are in `resources/rooms/`, beside the runs. The first,
-  `smalltalks.json`, the only one with no cable, puts Smalltalk-72's Animation System on an Alto I, Smalltalk-76 on an
-  Alto II XM and Smalltalk-80 on an Alto II XM with the 3K control RAM side by side; the second, `two-stations.json`, puts two Alto IIs
+  `smalltalks.json`, the only one with no cable, puts Smalltalk-72's Animation System on an Alto I, Smalltalk-74 and Smalltalk-76 on an
+  Alto II XM each and Smalltalk-80 on an Alto II XM with the 3K control RAM side by side; the second, `two-stations.json`, puts two Alto IIs
   on the diagnostics disk (the run `diag`) on the room's cable as stations 101 and 102, for FTP between them; the
   third, `time-server.json`, puts the Mesa Alto Gateway (the run `gateway`) and an Alto II on the diagnostics disk on
   the cable as hosts 1 and 101, for `SetTime` to learn the date and the net from the Gateway; the fourth,
