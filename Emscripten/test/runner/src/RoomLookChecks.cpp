@@ -119,7 +119,7 @@ void RoomLookChecks::testPanelPutsABorderAroundEveryAltoAndTakesItAway(Report& r
   report.check("room: the screen of every Alto, focused or not, has outside it the black border of the start or the white one of the panel",
                atFirst == JSON::array({ "rgb(0, 0, 0) 0px 0px 0px 2px", "rgb(0, 0, 0) 0px 0px 0px 2px" }) && white == JSON::array({ "rgb(255, 255, 255) 0px 0px 0px 2px", "rgb(255, 255, 255) 0px 0px 0px 2px" }),
                JSON::array({ atFirst, white }).stringify());
-  report.check("room: without the border only the screen without the focus keeps its thin gray one, and the screens never moved", none == JSON::array({ "none", "rgb(128, 128, 128) 0px 0px 0px 1px" }) && black == atFirst && room->screenBoxes() == focused, JSON::array({ none, black }).stringify());
+  report.check("room: without the border no screen, focused or not, has a line around it, and the screens never moved", none == JSON::array({ "none", "none" }) && black == atFirst && room->screenBoxes() == focused, JSON::array({ none, black }).stringify());
   room->checkNoPageErrors(report);
 }
 

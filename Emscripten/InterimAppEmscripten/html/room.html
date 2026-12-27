@@ -37,9 +37,8 @@
       #roomScreens.alone ~ #roomPaused { z-index: 6; }
       #roomDesk .mouseButtons { margin: 0 8px 8px; }
       #roomScreens { position: relative; flex: 1; min-width: 0; min-height: 0; outline: none; touch-action: none; }
-      #roomScreens > canvas { position: absolute; display: block; image-rendering: pixelated; cursor: none; background: #fff; box-shadow: 0 0 0 1px var(--thumbnail-border); }
+      #roomScreens > canvas { position: absolute; display: block; image-rendering: pixelated; cursor: none; background: #fff; }
       #roomScreens > canvas.splash { background: #fff url(splash.png) center / contain no-repeat; }
-      #roomScreens > canvas.focused { box-shadow: none; }
       #roomScreens.overview > canvas, #roomScreens > canvas.thumbnail { cursor: pointer; }
       #roomScreens .away { visibility: hidden; }
       #roomBackdrop { position: fixed; inset: 0; background: var(--ground, var(--room-color)); image-rendering: pixelated; opacity: 0; pointer-events: none; }

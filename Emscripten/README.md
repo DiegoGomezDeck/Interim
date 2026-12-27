@@ -637,7 +637,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   are. A hidden title shows while the pointer is over its place, so its icon still brings the room back from an Alto alone.
 - Background and Border, under it (`html/room-look.css`), are for pictures too: they show where the display of each Alto ends. Background paints the page behind the Altos
   black, gray, white, beige or with the dither of the Smalltalk desktop, also behind an Alto alone; Original, the choice at first, is the background the room says, or gray when it says none. The Alto has no gray, so its screen always stands out on it.
-  Border draws a line of 2 px, black, the choice at first, or white, outside the screen of every Alto; None leaves the thin gray one of the screens without the focus. The screens do not move, so a screen that takes the whole
+  Border draws a line of 2 px, black, the choice at first, or white, outside the screen of every Alto; None leaves no line around any screen. The screens do not move, so a screen that takes the whole
   width shows no border at its sides. Neither choice is kept: a room opens on its background, with the black border and the titles, so without the titles it is ready for a picture.
 - The card of an Alto (`html/alto-card.js`), translucent, over its screen's corner, one open at a time, has at its top, always in sight, the × that closes it, its name, its status and its speed, red below real time, and under them Screenshot and Power off. In a room of several Altos come then the steps of the turn, each command with a Type button, the button of the next turn and the commands that no step types. Below, folded, are
   the printed sheets (`html/alto-printer.js`), This Alto, with its model and its drives (`html/alto-drives.js`), and
@@ -673,7 +673,6 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   started, type the command on its Alto and give it the keyboard. In a room it has the turns: the button of each focuses its Alto and opens its card with the steps of the turn. A room or run without a text there shows the
   `help` of its JSON. Using Interim is the general help (below), folded until the user opens it, which folds Help, and the last part is Appearance. In a window at least 1100 pixels wide and wider than tall the panel stays open beside the room; in a
   smaller one it is closed, but with no room to start, and the tab at the right edge opens it over the room, translucent; the tab hides with the title bars (Title bars, in Appearance), for a picture with only the Altos, but its place still opens the panel and the pointer over it shows it. The × at its top left (`#closeRoomPanel`), which does not scroll, closes it, and gives the keyboard back to the Altos.
-- The focused screen has no border; every other screen has a thin gray one.
 - The page shows behind the Altos the room's `backgroundColor`, `backgroundImage` and `backgroundFit`, keys a room file
   says as a run file does (`html/background.js`), gray (`#808080`) when it says none of the first two, black around an image with no color, and its `backgroundCredit` in
   Info. The lobby paints the room's card with its `backgroundColor`, seen where its texts are beside the screenshot, as on a phone. What the runs say of a background does
