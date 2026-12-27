@@ -1,6 +1,7 @@
 #ifndef StartChecks_hpp
 #define StartChecks_hpp
 
+#include "App.hpp"
 #include "BrowserTests.hpp"
 #include "CheckList.hpp"
 #include "JSON.hpp"
@@ -29,6 +30,8 @@ private:
   void checkNoUnitTestSkipped(Report& report, const std::vector<std::string>& summary) const;
 
   void testAppShowsTheScreenAndTheBanner(Report& report) const;
+
+  App openARunWithoutPacks(const std::string& system, App::Routes routes) const;
 
   void testAppKeepsTheSplashUntilTheFirstFrame(Report& report) const;
 

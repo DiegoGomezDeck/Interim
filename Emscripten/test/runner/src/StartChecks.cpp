@@ -1,6 +1,5 @@
 #include "StartChecks.hpp"
 
-#include "App.hpp"
 #include "Route.hpp"
 #include "Waiting.hpp"
 
@@ -116,8 +115,14 @@ void StartChecks::testAppShowsTheScreenAndTheBanner(Report& report) const {
   app.checkNoPageErrors(report);
 }
 
+App StartChecks::openARunWithoutPacks(const std::string& system, App::Routes routes) const {
+  const JSON run = JSON::object({ { "name", "No packs" }, { "system", system }, { "controlRAM", "1K" }, { "drive0", JSON() }, { "drive1", JSON() } });
+  routes.push_back({ "**/runs/no-packs.json", App::servedRun(run) });
+  return App(_tests, "?room=runs/no-packs.json", routes);
+}
+
 void StartChecks::testAppKeepsTheSplashUntilTheFirstFrame(Report& report) const {
-  const App         app(_tests, App::XMSMALL_RUN, { { "**/ROM/AltoII/*", Route::notFound() } });
+  const App         app    = openARunWithoutPacks("Alto II XM", { { "**/ROM/AltoII/*", Route::notFound() } });
   const std::string status = app.statusOnceSettled();
   const int         ink    = app.inkOnTheScreenOnceDrawn();
   report.check("app: says it cannot fetch the Alto II XM PROMs from restricted/contralto2/ROM/AltoII/ when they are not there", status.rfind("Not started: cannot fetch the Alto II XM PROMs from restricted/contralto2/ROM/AltoII/ (", 0) == 0, JSON(status).stringify());
@@ -129,7 +134,7 @@ void StartChecks::testAppKeepsTheSplashUntilTheFirstFrame(Report& report) const 
 }
 
 void StartChecks::testAppSaysItCannotFetchTheDispatchPROM(Report& report) const {
-  const App         app(_tests, App::XMSMALL_RUN, { { "**/ROM/AltoII/*", Route::fulfill(200, "application/octet-stream", std::string(256, '\0')) }, { "**/ROM/ACSOURCE.OLD", Route::notFound() } });
+  const App         app    = openARunWithoutPacks("Alto II XM", { { "**/ROM/AltoII/*", Route::fulfill(200, "application/octet-stream", std::string(256, '\0')) }, { "**/ROM/ACSOURCE.OLD", Route::notFound() } });
   const std::string status = app.statusOnceSettled();
   report.check("app: says it cannot fetch the dispatch PROM ACSOURCE.OLD, the Alto II 2KCTL.U3, from restricted/contralto2/ROM/ when the Alto II PROMs are there and it is not", status.rfind("Not started: cannot fetch the Alto II XM PROMs from restricted/contralto2/ROM/AltoII/ (restricted/contralto2/ROM/ACSOURCE.OLD: 404", 0) == 0, JSON(status).stringify());
   app.checkNoPageErrors(report);
@@ -140,7 +145,7 @@ JSON StartChecks::altoIMusic() {
 }
 
 void StartChecks::testAppSaysItCannotFetchTheAltoIPROMs(Report& report) const {
-  const App         app(_tests, "?room=runs/alto-i.json", { { "**/runs/alto-i.json", App::servedRun(altoIMusic()) }, { "**/ROM/AltoI/*", Route::notFound() } });
+  const App         app    = openARunWithoutPacks("Alto I", { { "**/ROM/AltoI/*", Route::notFound() } });
   const std::string status = app.statusOnceSettled();
   report.check("app: says it cannot fetch the Alto I PROMs from restricted/contralto2/ROM/AltoI/ for a run of the Alto I when they are not there", status.rfind("Not started: cannot fetch the Alto I PROMs from restricted/contralto2/ROM/AltoI/ (", 0) == 0, JSON(status).stringify());
   app.checkNoPageErrors(report);
