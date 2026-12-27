@@ -1,7 +1,7 @@
 <p>Instead of its number, an Alto can ask for another one by its name. The original Gateway of 1982 knows the names of this net: Alan is 101 and Adele is 102.</p>
 <details data-include="disks"></details>
 <ol>
-  <li data-machine="0">
+  <li data-machine="0" data-turn="Install it and start it.">
     <h3>Install the Alto system</h3>
     <p>This disk is as new, and asks for its owner once.</p>
     <p><code class="type">Install</code></p>
@@ -17,18 +17,18 @@
     <p><code class="type">RunMesa Gateway</code></p>
     <p class="see">A window lists what it starts. In about two minutes its last lines are those of <samp>HostWatcher</samp> and <samp>TimeChecker</samp>.</p>
   </li>
-  <li data-machine="1">
+  <li data-machine="1" data-turn="Delete Alan's copy of the file.">
     <h3>Delete Alan's copy</h3>
     <p><code class="type">Delete DIAG.CM</code></p>
     <p>Now only Adele has the file.</p>
   </li>
-  <li data-machine="2">
+  <li data-machine="2" data-turn="Start FTP, and leave it running.">
     <h3>Start FTP on Adele</h3>
     <p><code class="type">Ftp</code></p>
     <p>Leave it running: there is nothing else to type on Adele.</p>
     <p class="see">Three windows. The one of <samp>FTP Server</samp> waits for Alan.</p>
   </li>
-  <li data-machine="1">
+  <li data-machine="1" data-turn="Start FTP, call Adele by name and bring the file.">
     <h3>Start FTP on Alan</h3>
     <p><code class="type">Ftp</code></p>
     <p class="see">A <samp>*</samp> in the FTP User window.</p>

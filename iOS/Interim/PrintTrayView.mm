@@ -1,16 +1,18 @@
 #import "PrintTrayView.h"
 
+#import "PageGeometry.hpp"
+#import "RoomPalette.h"
 #import "ShareSheet.h"
 
 #import <QuickLook/QuickLook.h>
 
 #include "Run.hpp"
+#include "panels/PrintTrayLayout.hpp"
 
-static const CGFloat SPACING          = 8;
-static const CGFloat COUNT_HEIGHT     = 20;
-static const CGFloat COUNT_SIZE       = 13;
-static const CGFloat COUNT_ALPHA      = 0.7;
-static const CGFloat BUTTON_HEIGHT    = 44;
+static const CGFloat BUTTON_RADIUS    = 9;
+static const CGFloat BUTTON_SIZE      = 14;
+static const CGFloat BUTTON_PADDING   = 14;
+static const CGFloat BUTTON_BORDER    = 1;
 static const CGFloat THUMBNAIL_PIXELS = 444;
 
 @interface PrintTrayView () <QLPreviewControllerDataSource>
@@ -39,20 +41,28 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
     _lastSheetOnTop      = lastSheetOnTop;
     _pages               = [[UIScrollView alloc] initWithFrame:CGRectZero];
     _thumbnails          = [NSMutableArray array];
-    _countLabel          = [[UILabel alloc] initWithFrame:CGRectZero];
-    _shareButton         = [UIButton buttonWithType:UIButtonTypeSystem];
+    _shareButton         = [UIButton buttonWithConfiguration:[PrintTrayView shareConfiguration] primaryAction:nil];
     _shareButton.enabled = NO;
-    [_shareButton setTitle:@"Share PDF" forState:UIControlStateNormal];
     [_shareButton addTarget:self action:@selector(sharePDF) forControlEvents:UIControlEventPrimaryActionTriggered];
     _pages.accessibilityLabel = @"Printer";
-    _countLabel.font          = [UIFont systemFontOfSize:COUNT_SIZE];
-    _countLabel.textColor     = [UIColor colorWithWhite:1 alpha:COUNT_ALPHA];
-    [self showTheCount];
     [self addSubview:_pages];
-    [self addSubview:_countLabel];
     [self addSubview:_shareButton];
   }
   return self;
+}
+
++ (UIButtonConfiguration*)shareConfiguration {
+  UIButtonConfiguration* configuration = [UIButtonConfiguration plainButtonConfiguration];
+  NSDictionary*          attributes    = @{ NSFontAttributeName : [UIFont systemFontOfSize:BUTTON_SIZE weight:UIFontWeightMedium] };
+  configuration.attributedTitle            = [[NSAttributedString alloc] initWithString:@"Share PDF" attributes:attributes];
+  configuration.baseForegroundColor        = UIColor.whiteColor;
+  configuration.contentInsets              = NSDirectionalEdgeInsetsMake(0, BUTTON_PADDING, 0, BUTTON_PADDING);
+  configuration.cornerStyle                = UIButtonConfigurationCornerStyleFixed;
+  configuration.background.cornerRadius    = BUTTON_RADIUS;
+  configuration.background.backgroundColor = RoomPalette.button;
+  configuration.background.strokeColor     = RoomPalette.buttonBorder;
+  configuration.background.strokeWidth     = BUTTON_BORDER;
+  return configuration;
 }
 
 - (NSArray<UIImage*>*)pageImages {
@@ -74,22 +84,22 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
 }
 
 - (void)addPage:(UIImage*)image {
-  UIImageView* thumbnail       = [[UIImageView alloc] initWithImage:[PrintTrayView thumbnailOf:image]];
-  thumbnail.contentMode        = UIViewContentModeScaleAspectFit;
-  thumbnail.backgroundColor    = UIColor.whiteColor;
+  UIImageView* thumbnail = [[UIImageView alloc] initWithImage:[PrintTrayView thumbnailOf:image]];
+  thumbnail.contentMode     = UIViewContentModeScaleAspectFit;
+  thumbnail.backgroundColor = UIColor.whiteColor;
   [PrintTrayView makeAButtonOf:thumbnail];
   [thumbnail addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(openPDF)]];
   [_thumbnails insertObject:thumbnail atIndex:_lastSheetOnTop ? 0 : _thumbnails.count];
   [self numberThePages];
   [_pages addSubview:thumbnail];
   _shareButton.enabled = YES;
-  [self showTheCount];
   [self setNeedsLayout];
+  [self.delegate printTrayDidGetASheet:self];
 }
 
-- (void)showTheCount {
+- (NSString*)countText {
   const NSUInteger sheets = _thumbnails.count;
-  _countLabel.text        = sheets == 0 ? @"No sheets yet" : sheets == 1 ? @"1 sheet" : [NSString stringWithFormat:@"%lu sheets", (unsigned long) sheets];
+  return sheets == 0 ? @"No sheets yet" : sheets == 1 ? @"1 sheet" : [NSString stringWithFormat:@"%lu sheets", (unsigned long) sheets];
 }
 
 - (void)numberThePages {
@@ -108,8 +118,8 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
 
 - (void)openPDF {
   QLPreviewController* viewer = [[QLPreviewController alloc] init];
-  _openedPDF                  = [self writePDF];
-  viewer.dataSource           = self;
+  _openedPDF        = [self writePDF];
+  viewer.dataSource = self;
   [ShareSheet present:viewer over:self];
 }
 
@@ -121,20 +131,20 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
   return _openedPDF;
 }
 
+- (CGSize)sizeThatFits:(CGSize)size {
+  return CGSizeMake(size.width, PrintTrayLayout::height());
+}
+
 - (void)layoutSubviews {
   [super layoutSubviews];
-  const CGFloat pagesHeight = self.bounds.size.height - COUNT_HEIGHT - SPACING - BUTTON_HEIGHT;
-  _countLabel.frame  = CGRectMake(0, 0, self.bounds.size.width, COUNT_HEIGHT);
-  _pages.frame       = CGRectMake(0, COUNT_HEIGHT, self.bounds.size.width, pagesHeight);
-  _shareButton.frame = CGRectMake(0, COUNT_HEIGHT + pagesHeight + SPACING, self.bounds.size.width, BUTTON_HEIGHT);
-  CGFloat x = 0;
-  for (UIImageView* thumbnail in _thumbnails) {
-    const CGSize  size  = thumbnail.image.size;
-    const CGFloat width = size.height > 0 ? pagesHeight * size.width / size.height : 0;
-    thumbnail.frame = CGRectMake(x, 0, width, pagesHeight);
-    x += width + SPACING;
+  const PrintTrayLayout layout(self.bounds.size.width);
+  _pages.frame       = PageGeometry::cgRectOf(layout.sheetsFrame());
+  _shareButton.frame = PageGeometry::cgRectOf(layout.shareFrame([_shareButton sizeThatFits:CGSizeZero].width));
+  for (NSUInteger sheet = 0; sheet < _thumbnails.count; sheet++) {
+    const CGSize size = _thumbnails[sheet].image.size;
+    _thumbnails[sheet].frame = PageGeometry::cgRectOf(layout.sheetFrame((int) sheet, size.width / size.height));
   }
-  _pages.contentSize = CGSizeMake(x, pagesHeight);
+  _pages.contentSize = CGSizeMake(CGRectGetMaxX(_thumbnails.lastObject.frame), _pages.bounds.size.height);
 }
 
 - (NSURL*)writePDF {

@@ -35,6 +35,20 @@ pngColourType() {
    od -An -tu1 -j25 -N1 "$1" | tr -d ' '
 }
 
+firstPixel() {
+   [ -f "$1" ] || return 0
+   python3 -I -c '
+import struct, sys, zlib
+png, place, data = open(sys.argv[1], "rb").read(), 8, b""
+while place < len(png):
+    size = struct.unpack(">I", png[place:place + 4])[0]
+    if png[place + 4:place + 8] == b"IDAT":
+        data += png[place + 8:place + 8 + size]
+    place += size + 12
+print("#" + zlib.decompress(data)[1:4].hex())
+' "$1"
+}
+
 blockOf() {
    awk -v id="$1" 'index($0, "\t\t" id " ") == 1 { inside = 1 } inside { print } inside && /^\t\t};$/ { exit }' "${PROJECT}"
 }
@@ -70,6 +84,8 @@ assertEquals "1024x1024" "$(pngSize "${ICON}")" \
    "the AppIcon set of the app's asset catalog names a 1024 by 1024 PNG for every iOS device, which Xcode scales to each size"
 assertEquals "2" "$(pngColourType "${ICON}")" \
    "the app icon is an opaque RGB PNG, as the App Store asks"
+assertEquals "#8ab4ff" "$(firstPixel "${ICON}")" \
+   "the app icon is light blue up to its corners, which iOS rounds"
 
 assertEquals "Debug Release " "$(appConfigurations | cut -d ' ' -f 2 | tr '\n' ' ')" \
    "the app target of the project has a Debug and a Release configuration"
@@ -89,6 +105,10 @@ assertEquals "LaunchSplash" "${SPLASH_NAME}" \
    "the launch screen shows the LaunchSplash image"
 assertEquals "768x1024" "$(pngSize "${SPLASH}")" \
    "the LaunchSplash set of the app's asset catalog names the 768 by 1024 splash, the Alto and Interim on a white page"
+assertEquals "2" "$(pngColourType "${SPLASH}")" \
+   "the splash is an RGB PNG, the plastic of its Alto in beige"
+assertEquals "#ffffff" "$(firstPixel "${SPLASH}")" \
+   "the page of the splash is white"
 assertEquals "1" "$(launchScreenAttribute '<imageView .*contentMode="scaleAspectFit"')" \
    "the launch screen fits the splash in the page, in its proportions"
 assertEquals "1" "$(launchScreenAttribute '<color key="backgroundColor" white="1" alpha="1"')" \

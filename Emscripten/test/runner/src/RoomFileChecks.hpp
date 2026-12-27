@@ -14,7 +14,6 @@ class RoomFileChecks {
 private:
   static const std::string OPENED;
   static const std::string PHONE_LAYOUT;
-  static const int         NAME_PIXELS = 120;
 
   const BrowserTests& _tests;
   const Resources     _resources;
@@ -28,8 +27,6 @@ private:
   void testRoomPageSaysWhichAltosHaveNoPackToBoot(Report& report) const;
 
   void testRoomPageFitsARunInAPhone(Report& report) const;
-
-  static bool keepsTheNameInView(const JSON& layout);
 
   static void openFromTheComputer(const Page& page, const std::string& file);
 

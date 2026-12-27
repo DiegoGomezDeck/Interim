@@ -62,12 +62,19 @@ BITSTREAM CHARTER is a registered trademark of Bitstream Inc.
 ### Pictures
 
 The [screenshots](resources/screenshots/README.md) show historical software, and two of the
-[background images](resources/backgrounds/README.md) reproduce published pictures. They belong to their owners, and Interim's license does not cover them. Each folder's
+[background images](resources/backgrounds/README.md) reproduce published pictures. The pictures of the
+[Encyclopedia](resources/help/README.md#the-encyclopedia) show historical software too, and six of them reproduce pages and figures of
+David Canfield Smith's thesis and of the manual of Gypsy, both of 1975. They belong to their owners, and Interim's license does not cover them. Each folder's
 README says where they come from.
+
+### Patches of PARC's programs
+
+The `.patch` files in `tools/tex-pack`, `tools/mockingbird-pack` and `tools/straw-pack` are our changes to the Mesa sources of three programs of
+Xerox PARC. As any patch, they quote the lines that they change and those around them, which belong to their owners: Interim's license covers only our changes.
 
 ## Not in this repository
 
-The ROMs, disk images, microcode sources and documents of the Alto belong to Xerox, PARC and their authors. No copy of them is here: the scripts
+The ROMs, disk images, microcode sources and documents of the Alto belong to Xerox, PARC and their authors. Apart from what is listed above, no copy of them is here: the scripts
 download them, on each computer, from the sites that keep them, and [resources/README.md](resources/README.md) says where each one comes from and on
 what terms. An app or a page built with them must not be distributed as if Interim's license covered them.
 

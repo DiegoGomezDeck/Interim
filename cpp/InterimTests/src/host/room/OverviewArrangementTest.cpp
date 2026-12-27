@@ -7,8 +7,8 @@
 TEST_CASE("OverviewArrangement shows two Altos side by side on a wide page, with even black gaps and the titles above") {
   const ScreenPlacement placement = OverviewArrangement(IPAD_LANDSCAPE, 2).placement();
   CHECK(!placement.hasTurnedTitle(0));
-  CHECK(isAt(placement.frameOf(0), 8.00, 27.00, 585.00, 780.00));
-  CHECK(isAt(placement.frameOf(1), 601.00, 27.00, 585.00, 780.00));
+  CHECK(isAt(placement.frameOf(0), 19.00, 38.00, 568.50, 758.00));
+  CHECK(isAt(placement.frameOf(1), 606.50, 38.00, 568.50, 758.00));
 }
 
 TEST_CASE("OverviewArrangement shows three Altos in a row, with even gaps") {
@@ -49,10 +49,10 @@ TEST_CASE("OverviewArrangement shows five Altos in rows of three and two, the lo
 }
 
 TEST_CASE("OverviewArrangement shows two Altos one over the other on a tall page, the titles turned because that shows them larger") {
-  const ScreenPlacement placement = OverviewArrangement(IPAD_PORTRAIT, 2).placement();
+  const ScreenPlacement placement = OverviewArrangement(IPAD_MINI_PORTRAIT, 2).placement();
   CHECK(placement.hasTurnedTitle(0));
-  CHECK(isAt(placement.frameOf(0), 197.62, 8.00, 438.75, 585.00));
-  CHECK(isAt(placement.frameOf(1), 197.62, 601.00, 438.75, 585.00));
+  CHECK(isAt(placement.frameOf(0), 164.00, 8.00, 415.88, 554.50));
+  CHECK(isAt(placement.frameOf(1), 164.00, 570.50, 415.88, 554.50));
 }
 
 TEST_CASE("OverviewArrangement shows two rows of two and one on a tall page") {

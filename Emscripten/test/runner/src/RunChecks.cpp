@@ -8,7 +8,7 @@
 const std::string RunChecks::LONG_COMMANDS_KEPT_INSIDE = R"js(() => {
   const within = container => Array.from(container.querySelectorAll('code')).filter(code => code.checkVisibility()).every(code => code.getBoundingClientRect().right <= container.getBoundingClientRect().right);
   return {
-    codes:     document.querySelectorAll('#roomPanel code, #altoCard0 code').length,
+    codes:     document.querySelectorAll('#roomGuide code').length,
     panel:     within(document.getElementById('roomPanel')),
     card:      within(document.getElementById('altoCard0')),
     overflows: document.documentElement.scrollWidth > window.innerWidth
@@ -110,7 +110,7 @@ void RunChecks::testAppWrapsTheLongCommandsOfARun(Report& report) const {
       app.page().click("#roomPanelToggle");
     }
     const JSON kept = app.page().evaluate(LONG_COMMANDS_KEPT_INSIDE);
-    report.check("app: on the " + device.name() + " window the commands too long for a line wrap inside the help and are cut inside the list in the card, with no sideways scrolling",
+    report.check("app: on the " + device.name() + " window the commands too long for a line wrap inside the help, with no sideways scrolling",
                  kept["codes"].asNumber() >= 3 && kept["panel"].asBoolean() && kept["card"].asBoolean() && !kept["overflows"].asBoolean(), kept.stringify());
     app.checkNoPageErrors(report);
   }

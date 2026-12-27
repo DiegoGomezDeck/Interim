@@ -42,6 +42,39 @@ TEST_CASE("HelpPage says to the host, as the message type, the machine and the t
   CHECK(contains(helpOf("two.json"), "window.webkit.messageHandlers.type.postMessage({ machine: Number(button.dataset.machine), typed: button.dataset.typed })"));
 }
 
+static const std::string TURNS = "<ol>\n  <li data-machine=\"1\" data-turn=\"Start FTP.\"><code class=\"type\">Ftp</code></li>\n</ol>";
+static const std::string MAIL  = R"json({"name": "Mail", "machines": [{"label": "101", "drive0": null, "commands": [{"label": "Mail", "text": "Laurel"}]}, {"label": "102", "drive0": null, "commands": [{"label": "FTP", "text": "Ftp"}]}]})json";
+
+TEST_CASE("HelpPage of a room with turns shows their buttons, which say to the host, as the message turn, the one pressed") {
+  RunFolderFake help;
+  help.add("rooms/mail.html", TURNS);
+  const std::string html = HelpPage(&help).of(RoomJSON::read("mail.json", MAIL), "rooms/mail.json");
+  CHECK(contains(html, "data-turn=\"0\" data-machine=\"1\">102</button>"));
+  CHECK_FALSE(contains(html, "data-typed"));
+  CHECK_FALSE(contains(html, "More commands"));
+  CHECK(contains(html, "window.webkit.messageHandlers.turn.postMessage(Number(turn.dataset.turn))"));
+}
+
+TEST_CASE("HelpPage gives as whole pages the steps of a turn and the commands of an Alto that no step types") {
+  RunFolderFake help;
+  help.add("rooms/mail.html", TURNS);
+  const Room        room  = RoomJSON::read("mail.json", MAIL);
+  const std::string steps = HelpPage(&help).stepsOf(room, "rooms/mail.json", 0);
+  CHECK(steps.find("<!DOCTYPE html>") == 0);
+  CHECK(contains(steps, "data-typed=\"Ftp&#13;\""));
+  CHECK(contains(HelpPage(&help).moreCommandsOf(room, "rooms/mail.json", 0), "data-machine=\"0\" data-typed=\"Laurel&#13;\""));
+  CHECK_FALSE(contains(HelpPage(&help).moreCommandsOf(room, "rooms/mail.json", 1), "data-typed"));
+}
+
+TEST_CASE("HelpPage of a room of one Alto ends with the commands that no step types") {
+  RunFolderFake help;
+  help.add("rooms/one.html", "<ol><li><code class=\"type\">Ftp</code></li></ol>");
+  const Room        room = RoomJSON::read("one.json", R"json({"name": "One", "machines": [{"label": "101", "drive0": null, "commands": [{"label": "FTP", "text": "Ftp"}, {"label": "Mail", "text": "Laurel"}]}]})json");
+  const std::string html = HelpPage(&help).of(room, "rooms/one.json");
+  CHECK(contains(html, "<h3>More commands</h3>\n<ul class=\"moreCommands\">\n<li><span>Mail</span>"));
+  CHECK_FALSE(contains(html, "<span>FTP</span>"));
+}
+
 TEST_CASE("HelpPage of a room without a help text shows the help of its JSON, its commands in code") {
   CHECK(contains(helpOf("other.json"), "<p>Type <code>&lt;Ftp></code> &amp; wait.</p>"));
 }

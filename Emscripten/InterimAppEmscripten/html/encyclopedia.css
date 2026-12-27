@@ -1,26 +1,26 @@
 :root {
-  --ink:     #111111;
-  --quiet:   #444444;
-  --hover:   #0b4bb8;
-  --sans:    system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --desktop: #bcbcbc url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACAQAAAABazTCJAAAADElEQVR42mNwYGgAAAFEAMEEh8/6AAAAAElFTkSuQmCC) 0 0 / 2px 2px;
+  --ink:        #121417;
+  --quiet:      #444444;
+  --light-blue: #8ab4ff;
+  --beige:      #e6dbc0;
+  --sans:       system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 html { scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html.ios { scroll-padding-top: 12px; }
-body { min-height: 100vh; margin: 0; background: var(--desktop); }
+body { min-height: 100vh; margin: 0; background: var(--beige); }
 
 .encyclopedia, .encyclopedia * { box-sizing: border-box; min-width: 0; }
 .encyclopedia { max-width: 1100px; margin: 28px auto 60px; border: 2px solid var(--ink); background: white; color: var(--ink); font: 18px/1.6 ui-serif, "New York", Charter, "Iowan Old Style", Georgia, serif; overflow-wrap: break-word; }
 .encyclopedia:empty { display: none; }
 .encyclopedia article { padding: 28px clamp(18px, 5vw, 64px) 48px; }
-.encyclopedia a { color: var(--hover); text-decoration: underline; }
-.encyclopedia a:visited { color: #5b3a99; }
-.encyclopedia a:focus-visible { outline: 3px solid var(--hover); outline-offset: 2px; }
+.encyclopedia a { color: var(--ink); text-decoration: underline 1.5px; text-underline-offset: 3px; }
+.encyclopedia h2 a { text-decoration: none; }
+.encyclopedia a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .encyclopedia p { margin: 0 0 1em; }
 .encyclopedia h1 { margin: 0 0 14px; font-size: clamp(44px, 7vw, 76px); font-weight: 700; line-height: 1; letter-spacing: -0.015em; }
 .encyclopedia h2 { margin: 0 0 14px; font-size: 30px; line-height: 1.15; text-wrap: balance; }
-.encyclopedia img { display: block; max-width: 100%; height: auto; border: 1px solid #777777; background: white; }
+.encyclopedia img { display: block; max-width: 100%; height: auto; border: 1px solid var(--ink); background: white; }
 .encyclopedia figure { margin: 26px 0; }
 .encyclopedia figcaption, .encyclopedia footer { margin-top: 8px; color: var(--quiet); font: 14px/1.45 var(--sans); }
 .encyclopedia blockquote { max-width: 24em; margin: 30px 0; font-size: 27px; line-height: 1.3; }
@@ -28,7 +28,7 @@ body { min-height: 100vh; margin: 0; background: var(--desktop); }
 .encyclopedia code, .encyclopedia samp { padding: 1px 5px; border: 0; background: #eeeeee; color: var(--ink); font: 0.86em ui-monospace, Menlo, Consolas, monospace; }
 .encyclopedia li { margin-bottom: 0.5em; }
 
-.encyclopedia .tab { display: table; margin: -2px 0 0 -2px; padding: 2px 16px; background: var(--ink); color: white; font: 600 15px/1.6 var(--sans); }
+.encyclopedia .tab { display: table; margin: -2px 0 0 -2px; padding: 2px 16px; border: 2px solid var(--ink); background: var(--light-blue); color: var(--ink); font: 700 15px/1.6 var(--sans); }
 .encyclopedia .lede { max-width: 34em; margin-bottom: 22px; font-size: 21px; line-height: 1.45; }
 .encyclopedia .hero, .encyclopedia .listed { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 36px; align-items: center; }
 .encyclopedia .hero figure { margin: 0; }
@@ -36,12 +36,12 @@ body { min-height: 100vh; margin: 0; background: var(--desktop); }
 .encyclopedia .listed h2 { font-size: 38px; }
 .encyclopedia .listed h2 a::after { content: ""; position: absolute; inset: 0; }
 .encyclopedia a.demo { display: inline-flex; align-items: center; min-height: 46px; padding: 6px 22px; background: var(--ink); color: white; font: 600 16px/1.3 var(--sans); text-decoration: none; }
-.encyclopedia a.demo:hover { background: var(--hover); }
+.encyclopedia a.demo:hover { background: var(--light-blue); color: var(--ink); }
 .encyclopedia .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 24px; margin: 32px 0 0; padding: 16px 0; border: solid var(--ink); border-width: 2px 0; font: 15px/1.4 var(--sans); }
 .encyclopedia .facts dt { color: var(--quiet); }
 .encyclopedia .facts dd { margin: 2px 0 0; font-weight: 600; }
 .encyclopedia .parts { display: flex; gap: 18px; overflow-x: auto; padding: 6px 0; border-bottom: 1px solid #bbbbbb; font: 15px/1.6 var(--sans); }
-.encyclopedia .parts a { flex: none; padding: 10px 0; color: var(--ink); }
+.encyclopedia .parts a { flex: none; padding: 10px 0; }
 
 .encyclopedia article > section:not(.listed) { display: flow-root; max-width: 900px; margin: 52px auto 0; }
 .encyclopedia section > p, .encyclopedia section > h2, .encyclopedia section > ul { max-width: 38em; }

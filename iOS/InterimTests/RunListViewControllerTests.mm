@@ -1,5 +1,4 @@
 #import "CreditsViewController.h"
-#import "DesktopDither.h"
 #import "LobbyBandView.h"
 #import "LobbyCaptionView.h"
 #import "LobbyCardCell.h"
@@ -242,8 +241,8 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   [field sendActionsForControlEvents:UIControlEventEditingChanged];
 }
 
-- (void)testListsTheRunsOnTheFlatGrayOfTheDesktopThatDoesNotFlickerWhileItScrolls {
-  XCTAssertEqualObjects(_controller.collectionView.backgroundColor, [DesktopDither flatGray]);
+- (void)testListsTheRunsOnTheBeigeOfThePlasticOfTheAlto {
+  XCTAssertEqualObjects(_controller.collectionView.backgroundColor, LobbyPalette.beige);
 }
 
 - (void)testPutsTheCardsSideBySideOnAnIPadAllTheOnesOfARowAsTall {
@@ -332,7 +331,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   XCTAssertEqualObjects([self cardAt:0].nameLabel.textColor, LobbyPalette.text);
 }
 
-- (void)testKeepsItsTitleOnAnOpaqueBarOverTheDesktop {
+- (void)testKeepsItsTitleOnAnOpaqueBarOverTheBeige {
   UINavigationBarAppearance* bar = _controller.navigationItem.scrollEdgeAppearance;
   XCTAssertNotNil(bar.backgroundColor);
   XCTAssertEqual(CGColorGetAlpha(bar.backgroundColor.CGColor), 1);
@@ -361,7 +360,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   [self showAPageOf:IPHONE];
   XCTAssertEqual(_controller.navigationItem.rightBarButtonItems.count, 1u);
   XCTAssertEqualObjects(_controller.navigationItem.rightBarButtonItem.accessibilityLabel, @"More");
-  XCTAssertEqualObjects([[self menuActions] valueForKey:@"title"], (@[ @"Open a snapshot", @"Encyclopedia", @"Help", @"Credits" ]));
+  XCTAssertEqualObjects([[self menuActions] valueForKey:@"title"], (@[ @"Open a snapshot", @"Encyclopedia", @"Using Interim", @"Credits" ]));
 }
 
 - (void)testDoesWhatItsMenuSays {
@@ -416,15 +415,15 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   XCTAssertEqual(_delegate.openRequests, 1);
 }
 
-- (void)testAsksForTheGeneralHelpFromItsBarBesideTheCredits {
+- (void)testAsksForUsingInterimFromItsBarBesideTheCredits {
   UIBarButtonItem* help = _controller.navigationItem.rightBarButtonItems[1];
   XCTAssertEqual(_controller.navigationItem.rightBarButtonItems.count, 4u);
-  XCTAssertEqualObjects(help.title, @"Help");
+  XCTAssertEqualObjects(help.title, @"Using Interim");
   [UIApplication.sharedApplication sendAction:help.action to:help.target from:nil forEvent:nil];
   XCTAssertEqual(_delegate.helpRequests, 1);
 }
 
-- (void)testAsksForTheListOfTheEncyclopediaFromItsBarBesideTheHelp {
+- (void)testAsksForTheListOfTheEncyclopediaFromItsBarBesideUsingInterim {
   UIBarButtonItem* encyclopedia = _controller.navigationItem.rightBarButtonItems[2];
   XCTAssertEqualObjects(encyclopedia.title, @"Encyclopedia");
   [UIApplication.sharedApplication sendAction:encyclopedia.action to:encyclopedia.target from:nil forEvent:nil];

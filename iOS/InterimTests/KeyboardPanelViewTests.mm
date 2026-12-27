@@ -1,6 +1,8 @@
 #import "AltoKeyListenerSpy.hpp"
 #import "AltoKeyboardView.h"
+#import "CloseButton.h"
 #import "KeyboardPanelView.h"
+#import "LobbyPalette.h"
 #import "MouseButtonListenerSpy.hpp"
 #import "MouseButtonsView.h"
 
@@ -31,10 +33,26 @@ static const CGFloat ACCURACY       = 0.001;
 }
 
 - (void)testShowsTheButtonThatClosesThePanelAtTheLeftOfTheRowAboveTheKeys {
-  XCTAssertEqual(_view.closeButton.buttonType, UIButtonTypeClose);
-  XCTAssertEqual(_view.closeButton.overrideUserInterfaceStyle, UIUserInterfaceStyleDark);
+  XCTAssertEqualObjects(_view.closeButton.accessibilityLabel, @"Close");
+  XCTAssertEqualObjects([_view.closeButton imageForState:UIControlStateNormal], [CloseButton blackDisc]);
   XCTAssertEqual(_view.closeButton.superview, _view);
   [self expect:_view.closeButton at:CGRectMake(4, 4, 74, 44)];
+}
+
+- (void)testIsBeigeWithABlackEdgeAtItsTop {
+  XCTAssertEqualObjects(_view.backgroundColor, LobbyPalette.beige);
+  [self expect:_view.subviews.firstObject at:CGRectMake(0, 0, 680, 1)];
+  XCTAssertEqualObjects(_view.subviews.firstObject.backgroundColor, LobbyPalette.background);
+}
+
+- (void)testCaptionsPasteAndTypeInLightBlueOnBlack {
+  [_view offerTypeTitled:@"Type" detail:@"@a"];
+  for (UIButton* button in @[ _view.pasteButton, _view.typeButton ]) {
+    NSAttributedString* caption = [button attributedTitleForState:UIControlStateNormal];
+    XCTAssertEqualObjects(button.backgroundColor, LobbyPalette.background);
+    XCTAssertEqualObjects([caption attribute:NSForegroundColorAttributeName atIndex:0 effectiveRange:nil], LobbyPalette.accent);
+    XCTAssertEqualObjects([caption attribute:NSForegroundColorAttributeName atIndex:caption.length - 1 effectiveRange:nil], LobbyPalette.accent);
+  }
 }
 
 - (void)testShowsPasteRightOfTheButtonThatClosesThePanel {

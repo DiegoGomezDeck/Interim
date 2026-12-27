@@ -19,6 +19,8 @@
 #include "RoomDriveChecks.hpp"
 #include "RoomFileChecks.hpp"
 #include "RoomLookChecks.hpp"
+#include "RoomPanelChecks.hpp"
+#include "RoomTurnChecks.hpp"
 #include "RunChecks.hpp"
 #include "RunFileChecks.hpp"
 #include "SaveSnapshotChecks.hpp"
@@ -77,6 +79,8 @@ static int runTheBrowserTestsOf(const std::string& build) {
   const RoomDriveChecks    roomDrives(tests);
   const RoomFileChecks     roomFiles(tests);
   const RoomLookChecks     roomLook(tests);
+  const RoomPanelChecks    roomPanels(tests);
+  const RoomTurnChecks     roomTurns(tests);
   const PowerChecks        power(tests);
   const SnapshotChecks     snapshots(tests);
   const SaveSnapshotChecks saveSnapshots(tests);
@@ -108,6 +112,8 @@ static int runTheBrowserTestsOf(const std::string& build) {
   roomDrives.addTo(independent);
   roomFiles.addTo(independent);
   roomLook.addTo(independent);
+  roomPanels.addTo(independent);
+  roomTurns.addTo(independent);
   power.addTo(independent);
   snapshots.addTo(independent);
   saveSnapshots.addTo(independent);

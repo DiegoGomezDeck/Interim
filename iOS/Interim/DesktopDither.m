@@ -4,8 +4,6 @@ static const CGRect TILE         = {{0, 0}, {2, 2}};
 static const CGRect FIRST_BLACK  = {{0, 0}, {1, 1}};
 static const CGRect SECOND_BLACK = {{1, 1}, {1, 1}};
 
-static const CGFloat GRAY_WITH_HALF_THE_LIGHT = 0xbc / 255.0;
-
 @implementation DesktopDither
 
 + (UIImage*)tileAtScale:(CGFloat)scale {
@@ -24,10 +22,6 @@ static const CGFloat GRAY_WITH_HALF_THE_LIGHT = 0xbc / 255.0;
 
 + (UIColor*)colorAtScale:(CGFloat)scale {
   return [UIColor colorWithPatternImage:[self tileAtScale:scale]];
-}
-
-+ (UIColor*)flatGray {
-  return [UIColor colorWithRed:GRAY_WITH_HALF_THE_LIGHT green:GRAY_WITH_HALF_THE_LIGHT blue:GRAY_WITH_HALF_THE_LIGHT alpha:1];
 }
 
 @end

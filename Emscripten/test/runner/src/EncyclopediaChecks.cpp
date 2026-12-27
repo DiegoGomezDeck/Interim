@@ -38,6 +38,19 @@ const std::string EncyclopediaChecks::STORY_IN_THE_HEADER = R"js(() => {
     overflows: document.documentElement.scrollWidth > innerWidth
   };
 })js";
+const std::string EncyclopediaChecks::LOOK = R"js(() => {
+  const styleOf = selector => getComputedStyle(document.querySelector('#encyclopedia ' + selector));
+  const visited = Array.from(document.styleSheets).flatMap(sheet => Array.from(sheet.cssRules)).filter(rule => (rule.selectorText || '').includes(':visited'));
+  return {
+    ground:         getComputedStyle(document.body).backgroundColor,
+    groundPicture:  getComputedStyle(document.body).backgroundImage,
+    page:           getComputedStyle(document.getElementById('encyclopedia')).backgroundColor,
+    tab:            styleOf('.tab').backgroundColor + ' ' + styleOf('.tab').color,
+    link:           styleOf('section p > a').color + ' ' + styleOf('section p > a').textDecorationLine,
+    visitedAsOther: visited.length > 0
+  };
+})js";
+const std::string EncyclopediaChecks::EXPECTED_LOOK = R"json({"ground":"rgb(230, 219, 192)","groundPicture":"none","page":"rgb(255, 255, 255)","tab":"rgb(138, 180, 255) rgb(18, 20, 23)","link":"rgb(18, 20, 23) underline","visitedAsOther":false})json";
 const std::string EncyclopediaChecks::LIST = "/app/encyclopedia.html";
 const std::string EncyclopediaChecks::PYGMALION = "/app/encyclopedia.html?entry=pygmalion";
 
@@ -50,6 +63,7 @@ void EncyclopediaChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testTheLobbyLeadsToTheEncyclopediaAndBack(report); });
   checks.add([this](Report& report) { testTheTextOnTheAltoLeadsToTheEncyclopediaOnAPhone(report); });
   checks.add([this](Report& report) { testAnEntryShowsItsStoryWithItsPictures(report); });
+  checks.add([this](Report& report) { testThePagesAreBlackAndWhiteOnBeigeWithALightBlueTab(report); });
   checks.add([this](Report& report) { testAnEntryNobodyWroteIsTheList(report); });
   checks.add([this](Report& report) { testTheCardOfADemoWithAnEntryLeadsToItsStory(report); });
   checks.add([this](Report& report) { testTheHelpOfADemoWithAnEntryLeadsToItsStory(report); });
@@ -115,6 +129,13 @@ void EncyclopediaChecks::testAnEntryShowsItsStoryWithItsPictures(Report& report)
   }
 }
 
+void EncyclopediaChecks::testThePagesAreBlackAndWhiteOnBeigeWithALightBlueTab(Report& report) const {
+  const auto page = open(PYGMALION);
+  const JSON look = page->evaluate(LOOK);
+  report.check("encyclopedia: a story is a white page on the beige of the case of the Alto, its tab light blue, its links black and underlined, visited or not", look.stringify() == EXPECTED_LOOK, look.stringify());
+  checkNoPageErrors(report, *page);
+}
+
 void EncyclopediaChecks::testAnEntryNobodyWroteIsTheList(Report& report) const {
   for (const std::string name : { "calculator", "../about", "" }) {
     const auto page  = open(LIST + "?entry=" + name);
@@ -160,8 +181,9 @@ void EncyclopediaChecks::testTheHelpOfADemoWithAnEntryLeadsToItsStory(Report& re
   page->waitedForFunction("() => document.querySelector('#roomGuide a.entry') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const JSON story = page->evaluate(STORY_IN_THE_HELP);
   report.check("encyclopedia: the help of a demo with an entry leads to it in another tab, so the Alto keeps running", story == JSON("encyclopedia.html?entry=pygmalion _blank"), story.stringify());
+  page->evaluate("() => openThePanel()");
   const JSON button = page->evaluate(STORY_IN_THE_HEADER);
-  report.check("encyclopedia: the header of the page of that demo leads to its entry too, with no panel open, in another tab",
+  report.check("encyclopedia: the header of the panel of that demo leads to its entry too, in another tab",
                button.stringify() == R"json({"name":"Its story","leads":"encyclopedia.html?entry=pygmalion _blank","seen":true,"overflows":false})json", button.stringify());
   const JSON kept = page->evaluate("() => { introduceTheRoom(room.url, room.text.replace('\"entry\"', '\"formerly\"')); return !document.getElementById('roomStory').hidden; }");
   report.check("encyclopedia: a snapshot made before its demo had an entry keeps that button", kept == JSON(true), kept.stringify());
@@ -177,8 +199,9 @@ void EncyclopediaChecks::testTheHeaderOfADemoLeadsToItsStoryOnlyWhenItHasOne(Rep
       }
       page->goTo("/app/room.html?room=rooms/room.json");
       page->waitedForFunction("() => document.getElementById('roomName').textContent === 'Room'", JSON(), App::STATUS_TIMEOUT_MILLIS);
+      page->evaluate("() => openThePanel()");
       const JSON story = page->evaluate(STORY_IN_THE_HEADER);
-      report.check(std::string("encyclopedia: the header of a room ") + (told ? "with an entry leads to it, on a phone too" : "with no entry has no such button"),
+      report.check(std::string("encyclopedia: the header of the panel of a room ") + (told ? "with an entry leads to it, on a phone too" : "with no entry has no such button"),
                    story["seen"] == JSON(told) && story["overflows"] == JSON(false) && (!told || story["leads"] == JSON("encyclopedia.html?entry=pygmalion _blank")), story.stringify());
       checkNoPageErrors(report, *page);
     }

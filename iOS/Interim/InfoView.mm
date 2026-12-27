@@ -1,39 +1,24 @@
 #import "InfoView.h"
 
+#import "RoomPalette.h"
+
 #include "Room.hpp"
 #include "Run.hpp"
-#include "panels/AltoStatus.hpp"
 #include "panels/InfoText.hpp"
-#include "session/Speed.hpp"
 
-#include <vector>
-
-static const CGFloat PADDING        = 14;
-static const CGFloat STATUS_HEIGHT  = 20;
-static const CGFloat STATUS_SPACING = 8;
-static const CGFloat RADIUS         = 10;
-static const CGFloat BORDER         = 1;
-static const CGFloat NAME_SIZE      = 17;
-static const CGFloat SMALL_SIZE     = 13;
-static const CGFloat TEXT_SIZE      = 14;
-static const CGFloat HEADING_SIZE   = 12;
-static const CGFloat CODE_SCALE     = 0.92;
-static const CGFloat LINE_SPACING   = 4;
-static const CGFloat HEADING_SPACE  = 12;
-static const CGFloat CHANNEL        = 255;
-
-static UIColor* colorOf(unsigned int rgb) {
-  return [UIColor colorWithRed:((rgb >> 16) & 0xFF) / CHANNEL green:((rgb >> 8) & 0xFF) / CHANNEL blue:(rgb & 0xFF) / CHANNEL alpha:1];
-}
+static const CGFloat PADDING       = 14;
+static const CGFloat TEXT_SIZE     = 14;
+static const CGFloat HEADING_SIZE  = 12;
+static const CGFloat CODE_SCALE    = 0.92;
+static const CGFloat LINE_SPACING  = 4;
+static const CGFloat HEADING_SPACE = 12;
+static const CGFloat VALUES_LEFT   = 68;
 
 static NSString* stringOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
 }
 
-@implementation InfoView {
-  AltoStatus            _status;
-  std::vector<InfoLine> _activity;
-}
+@implementation InfoView
 
 - (instancetype)initWithRun:(const Run&)run {
   return [self initWithLines:InfoText::of(Room(run))];
@@ -42,69 +27,13 @@ static NSString* stringOf(const std::string& text) {
 - (instancetype)initWithLines:(const std::vector<InfoLine>&)lines {
   self = [super initWithFrame:CGRectZero];
   if (self) {
-    _statusLabel   = [[UILabel alloc] initWithFrame:CGRectZero];
-    _activityLabel = [[UILabel alloc] initWithFrame:CGRectZero];
-    _textView      = [[UITextView alloc] initWithFrame:CGRectZero textContainer:nil];
-    [self styleAsTheWebPanels];
-    [self styleTheStatus];
-    [self styleTheActivity];
+    _textView = [[UITextView alloc] initWithFrame:CGRectZero textContainer:nil];
     [self styleTheText];
-    _textView.attributedText = [self textOf:lines activity:NO];
-    [self showStatus];
-    [self addSubview:_statusLabel];
-    [self addSubview:_activityLabel];
+    _textView.attributedText = [self textOf:lines];
+    self.backgroundColor     = UIColor.clearColor;
     [self addSubview:_textView];
   }
   return self;
-}
-
-+ (UIColor*)background {
-  return colorOf(0x121417);
-}
-
-+ (UIColor*)surface {
-  return colorOf(0x1B1E23);
-}
-
-+ (UIColor*)surfaceHigh {
-  return colorOf(0x23272E);
-}
-
-+ (UIColor*)border {
-  return colorOf(0x2E333B);
-}
-
-+ (UIColor*)text {
-  return colorOf(0xE6E8EB);
-}
-
-+ (UIColor*)muted {
-  return colorOf(0x9AA1AB);
-}
-
-+ (UIColor*)faint {
-  return colorOf(0x6B727C);
-}
-
-+ (UIColor*)danger {
-  return colorOf(0xFF6666);
-}
-
-- (void)styleAsTheWebPanels {
-  self.backgroundColor    = InfoView.surface;
-  self.layer.cornerRadius = RADIUS;
-  self.layer.borderWidth  = BORDER;
-  self.layer.borderColor  = InfoView.border.CGColor;
-  self.clipsToBounds      = YES;
-}
-
-- (void)styleTheStatus {
-  _statusLabel.font                      = [UIFont monospacedDigitSystemFontOfSize:SMALL_SIZE weight:UIFontWeightRegular];
-  _statusLabel.adjustsFontSizeToFitWidth = YES;
-}
-
-- (void)styleTheActivity {
-  _activityLabel.numberOfLines = 0;
 }
 
 - (void)styleTheText {
@@ -113,51 +42,55 @@ static NSString* stringOf(const std::string& text) {
   _textView.scrollEnabled                     = YES;
   _textView.backgroundColor                   = UIColor.clearColor;
   _textView.indicatorStyle                    = UIScrollViewIndicatorStyleWhite;
-  _textView.textContainerInset                = UIEdgeInsetsZero;
+  _textView.textContainerInset                = UIEdgeInsetsMake(PADDING, PADDING, PADDING, PADDING);
   _textView.textContainer.lineFragmentPadding = 0;
 }
 
-- (NSAttributedString*)textOf:(const std::vector<InfoLine>&)lines activity:(BOOL)activity {
+- (NSAttributedString*)textOf:(const std::vector<InfoLine>&)lines {
   NSMutableAttributedString* text = [[NSMutableAttributedString alloc] init];
   for (size_t index = 0; index < lines.size(); index++) {
     if (index > 0) {
       [text appendAttributedString:[[NSAttributedString alloc] initWithString:@"\n"]];
     }
-    [text appendAttributedString:[self lineOf:lines[index] activity:activity]];
+    [text appendAttributedString:lines[index].style() == InfoStyle::FIELD ? [self fieldOf:lines[index]] : [self lineOf:lines[index]]];
   }
   return text;
 }
 
-- (NSAttributedString*)lineOf:(const InfoLine&)line activity:(BOOL)activity {
+- (NSAttributedString*)fieldOf:(const InfoLine&)field {
+  NSString*                  name = [stringOf(field.runs().front().text()) stringByAppendingString:@"\t"];
+  NSMutableAttributedString* text = [[NSMutableAttributedString alloc] init];
+  [text appendAttributedString:[[NSAttributedString alloc] initWithString:name attributes:[self attributesWith:[UIFont systemFontOfSize:TEXT_SIZE] color:RoomPalette.secondaryText of:InfoStyle::FIELD]]];
+  [text appendAttributedString:[self run:field.runs().back() of:InfoStyle::FIELD]];
+  return text;
+}
+
+- (NSAttributedString*)lineOf:(const InfoLine&)line {
   NSMutableAttributedString* text = [[NSMutableAttributedString alloc] init];
   for (const MarkedRun& run : line.runs()) {
-    NSString* string = line.style() == InfoStyle::HEADING ? stringOf(run.text()).uppercaseString : stringOf(run.text());
-    [text appendAttributedString:[[NSAttributedString alloc] initWithString:string attributes:[self attributesOf:line.style() run:run activity:activity]]];
+    [text appendAttributedString:[self run:run of:line.style()]];
   }
   return text;
 }
 
-- (NSDictionary<NSAttributedStringKey, id>*)attributesOf:(InfoStyle)style run:(const MarkedRun&)run activity:(BOOL)activity {
-  UIFont* font = activity ? [self activityFontOf:style] : [self fontOf:style];
-  if (run.isLamp()) {
-    return @{
-      NSFontAttributeName: font,
-      NSForegroundColorAttributeName: run.isLit() ? InfoView.background : InfoView.faint,
-      NSBackgroundColorAttributeName: run.isLit() ? InfoView.text : InfoView.surfaceHigh,
-      NSParagraphStyleAttributeName: [self paragraphOf:style]
-    };
-  }
-  if (run.isCode()) {
-    return @{
-      NSFontAttributeName: [UIFont monospacedSystemFontOfSize:font.pointSize * CODE_SCALE weight:UIFontWeightRegular],
-      NSForegroundColorAttributeName: InfoView.text,
-      NSBackgroundColorAttributeName: InfoView.surfaceHigh,
-      NSParagraphStyleAttributeName: [self paragraphOf:style]
-    };
-  }
+- (NSAttributedString*)run:(const MarkedRun&)run of:(InfoStyle)style {
+  NSString* text = style == InfoStyle::HEADING ? stringOf(run.text()).uppercaseString : stringOf(run.text());
+  return [[NSAttributedString alloc] initWithString:text attributes:run.isCode() ? [self attributesOfCodeIn:style] : [self attributesWith:[self fontOf:style] color:[self colorOf:style] of:style]];
+}
+
+- (NSDictionary<NSAttributedStringKey, id>*)attributesWith:(UIFont*)font color:(UIColor*)color of:(InfoStyle)style {
   return @{
     NSFontAttributeName: font,
-    NSForegroundColorAttributeName: [self colorOf:style],
+    NSForegroundColorAttributeName: color,
+    NSParagraphStyleAttributeName: [self paragraphOf:style]
+  };
+}
+
+- (NSDictionary<NSAttributedStringKey, id>*)attributesOfCodeIn:(InfoStyle)style {
+  return @{
+    NSFontAttributeName: [UIFont monospacedSystemFontOfSize:[self fontOf:style].pointSize * CODE_SCALE weight:UIFontWeightRegular],
+    NSForegroundColorAttributeName: UIColor.whiteColor,
+    NSBackgroundColorAttributeName: RoomPalette.highSurface,
     NSParagraphStyleAttributeName: [self paragraphOf:style]
   };
 }
@@ -166,109 +99,37 @@ static NSString* stringOf(const std::string& text) {
   NSMutableParagraphStyle* paragraph = [[NSMutableParagraphStyle alloc] init];
   paragraph.paragraphSpacing       = LINE_SPACING;
   paragraph.paragraphSpacingBefore = style == InfoStyle::HEADING ? HEADING_SPACE : 0;
+  if (style == InfoStyle::FIELD) {
+    paragraph.tabStops   = @[ [[NSTextTab alloc] initWithTextAlignment:NSTextAlignmentLeft location:VALUES_LEFT options:@{}] ];
+    paragraph.headIndent = VALUES_LEFT;
+  }
   return paragraph;
 }
 
 - (UIFont*)fontOf:(InfoStyle)style {
-  switch (style) {
-    case InfoStyle::NAME:
-      return [UIFont systemFontOfSize:NAME_SIZE weight:UIFontWeightSemibold];
-    case InfoStyle::DETAILS:
-      return [UIFont systemFontOfSize:SMALL_SIZE];
-    case InfoStyle::HEADING:
-      return [UIFont systemFontOfSize:HEADING_SIZE weight:UIFontWeightSemibold];
-    case InfoStyle::DESCRIPTION:
-    case InfoStyle::HELP:
-    case InfoStyle::TEXT:
-      return [UIFont systemFontOfSize:TEXT_SIZE];
-  }
-  return [UIFont systemFontOfSize:TEXT_SIZE];
-}
-
-- (UIFont*)activityFontOf:(InfoStyle)style {
-  return style == InfoStyle::TEXT ? [UIFont monospacedDigitSystemFontOfSize:TEXT_SIZE weight:UIFontWeightRegular] : [self fontOf:style];
+  return style == InfoStyle::HEADING ? [UIFont systemFontOfSize:HEADING_SIZE weight:UIFontWeightSemibold] : [UIFont systemFontOfSize:TEXT_SIZE];
 }
 
 - (UIColor*)colorOf:(InfoStyle)style {
   switch (style) {
-    case InfoStyle::NAME:
     case InfoStyle::DESCRIPTION:
     case InfoStyle::TEXT:
-      return InfoView.text;
-    case InfoStyle::DETAILS:
+    case InfoStyle::FIELD:
+      return UIColor.whiteColor;
     case InfoStyle::HELP:
     case InfoStyle::HEADING:
-      return InfoView.muted;
+      return RoomPalette.secondaryText;
   }
-  return InfoView.text;
-}
-
-- (void)leaveOutTheStatus {
-  _statusLabel.hidden = YES;
-  [self setNeedsLayout];
-}
-
-- (void)showPower:(BOOL)on {
-  _status.showPower(on);
-  [self showStatus];
-  [self showActivity:std::vector<InfoLine>()];
-}
-
-- (void)showSpeed:(const Speed&)speed {
-  _status.showSpeed(speed);
-  [self showStatus];
-}
-
-- (void)showHalt:(const std::string&)reason atCycle:(long long)cycles {
-  _status.showHalt(reason, cycles);
-  [self showStatus];
-  [self.delegate infoViewDidShowHalt:self];
-}
-
-- (void)showActivity:(const std::vector<InfoLine>&)lines {
-  if (lines == _activity) {
-    return;
-  }
-  if (lines.size() != _activity.size()) {
-    [self setNeedsLayout];
-  }
-  _activity                     = lines;
-  _activityLabel.attributedText = [self textOf:lines activity:YES];
-}
-
-- (void)showStatus {
-  _statusLabel.text      = stringOf(_status.text());
-  _statusLabel.textColor = _status.isWarning() ? InfoView.danger : InfoView.muted;
+  return UIColor.whiteColor;
 }
 
 - (void)layoutSubviews {
   [super layoutSubviews];
-  CGRect status;
-  CGRect belowStatus;
-  CGRect activity;
-  CGRect text;
-  CGRectDivide(CGRectInset(self.bounds, PADDING, PADDING), &status, &belowStatus, [self statusHeight], CGRectMinYEdge);
-  CGRectDivide(belowStatus, &activity, &text, [self activityHeightIn:belowStatus.size.width], CGRectMinYEdge);
-  _statusLabel.frame   = CGRectMake(status.origin.x, status.origin.y, status.size.width, STATUS_HEIGHT);
-  _activityLabel.frame = CGRectMake(activity.origin.x, activity.origin.y, activity.size.width, MAX(0, activity.size.height - STATUS_SPACING));
-  _textView.frame      = text;
+  _textView.frame = self.bounds;
 }
 
 - (CGSize)sizeThatFits:(CGSize)size {
-  const CGFloat width = size.width - 2 * PADDING;
-  const CGFloat text  = ceil([_textView sizeThatFits:CGSizeMake(width, CGFLOAT_MAX)].height);
-  return CGSizeMake(size.width, 2 * PADDING + [self statusHeight] + [self activityHeightIn:width] + text);
-}
-
-- (CGFloat)statusHeight {
-  return _statusLabel.hidden ? 0 : STATUS_HEIGHT + STATUS_SPACING;
-}
-
-- (CGFloat)activityHeightIn:(CGFloat)width {
-  if (_activity.empty()) {
-    return 0;
-  }
-  return ceil([_activityLabel sizeThatFits:CGSizeMake(width, CGFLOAT_MAX)].height) + STATUS_SPACING;
+  return CGSizeMake(size.width, ceil([_textView sizeThatFits:CGSizeMake(size.width, CGFLOAT_MAX)].height));
 }
 
 @end

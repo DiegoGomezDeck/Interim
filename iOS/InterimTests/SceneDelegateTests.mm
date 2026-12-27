@@ -12,6 +12,7 @@
 #import "SceneDelegate.h"
 #import "SoundEngineFake.h"
 #import "StartChoiceViewController.h"
+#import "TileButton.h"
 
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import <XCTest/XCTest.h>
@@ -196,6 +197,18 @@ static NSString* const   YOURS        = @"Your snapshots";
   XCTAssertFalse(type.hidden);
   [[self roomScreens] showOverview];
   XCTAssertTrue(type.hidden);
+}
+
+- (void)testHeadsThePanelWithTheNameOfTheRoom {
+  [self openTheRoom:TWO_STATIONS];
+  RightPanelView* panel = (RightPanelView*) [self viewOfClass:RightPanelView.class in:[[self alto].panels panelAtEdge:Edge::RIGHT]];
+  XCTAssertGreaterThan(panel.nameLabel.text.length, 0u);
+}
+
+- (void)testIgnoresATurnTheHelpOfTheRoomDoesNotHave {
+  [self openTheRoom:TWO_STATIONS];
+  [(id<HelpViewDelegate>) _scene.delegate helpView:nil didAskForTurn:99];
+  XCTAssertNil([self roomScreens].openCard);
 }
 
 - (void)testShowsTheListAgainWhenTheUserAsksForTheRuns {

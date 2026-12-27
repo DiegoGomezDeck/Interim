@@ -42,13 +42,15 @@ const std::string AltoTitleChecks::READ_TITLES = R"js(() => {
 const std::string AltoTitleChecks::TOLD_TITLE  = "([placed, turned]) => window.interimTitleTold(placed, turned, window.interimThreeSpeeds)";
 const std::string AltoTitleChecks::TOLD_FORTY  = "([placed, turned]) => window.interimTitleTold(placed, turned, window.interimFortySpeeds)";
 const std::string AltoTitleChecks::ONE_ALTO    = R"json({"name":"One","machines":[{"label":"101 Alto II XM","drive0":null}]})json";
+const std::string AltoTitleChecks::LONG_NAME   = R"json({"name":"One","machines":[{"label":"101: Alan, with the museum disks","drive0":null}]})json";
 const std::string AltoTitleChecks::TWO_ALTOS   = R"json({"name":"Two","machines":[{"label":"101 Alto II XM","drive0":null},{"label":"102 Alto II XM","drive0":null}]})json";
 const std::string AltoTitleChecks::SHOWN       = "() => Array.from(document.querySelectorAll('.altoTitle')).map(title => title.checkVisibility({ opacityProperty: true, visibilityProperty: true }))";
-const std::string AltoTitleChecks::LONG_TITLE  = R"json([{"width":600,"height":20},false])json";
-const std::string AltoTitleChecks::SHORT_TITLE = R"json([{"width":160,"height":20},false])json";
-const std::string AltoTitleChecks::MIDDLE      = R"json([{"width":220,"height":20},false])json";
-const std::string AltoTitleChecks::TURNED      = R"json([{"width":20,"height":600},true])json";
-const std::string AltoTitleChecks::GREEN       = "rgb(87, 208, 107)";
+const std::string AltoTitleChecks::LONG_TITLE  = R"json([{"width":600,"height":36},false])json";
+const std::string AltoTitleChecks::SHORT_TITLE = R"json([{"width":340,"height":36},false])json";
+const std::string AltoTitleChecks::MIDDLE      = R"json([{"width":450,"height":36},false])json";
+const std::string AltoTitleChecks::TURNED      = R"json([{"width":36,"height":600},true])json";
+const std::string AltoTitleChecks::ACCENT      = "rgb(138, 180, 255)";
+const Device      AltoTitleChecks::LARGE_WINDOW = Device::window(1800, 1000);
 
 AltoTitleChecks::AltoTitleChecks(const BrowserTests& tests) :
   _tests(tests),
@@ -62,7 +64,7 @@ void AltoTitleChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testTitleTurnsItsSpeedWithItsName(report); });
   checks.add([this](Report& report) { testTitleIsAsLongAsTheShortSideOfItsScreen(report); });
   checks.add([this](Report& report) { testTitleShowsTheBarsThatFit(report); });
-  checks.add([this](Report& report) { testTitleTooShortForTheBarsKeepsTheNameAndTheFigure(report); });
+  checks.add([this](Report& report) { testShortTitleKeepsOnlyTheName(report); });
   checks.add([this](Report& report) { testTitleSetsTheNameApartFromTheSpeed(report); });
   checks.add([this](Report& report) { testSpeedInTheTitleOpensTheCard(report); });
   checks.add([this](Report& report) { testPanelHidesAndShowsTheTitlesOfAllTheAltos(report); });
@@ -99,7 +101,7 @@ void AltoTitleChecks::testTitleShowsTheSpeedOfEveryAltoFocusedOrNot(Report& repo
   if (Room::skipsWithoutItsResources(report, _resources, "the title of each Alto shows its speed")) {
     return;
   }
-  const Room room(_tests, Room::MUSIC_XMSMALL_ROOM, {}, { { READ_TITLES, JSON() } });
+  const Room room(_tests, Room::MUSIC_XMSMALL_ROOM, {}, { { READ_TITLES, JSON() } }, LARGE_WINDOW);
   room.statusOnceSettled();
   room.clickTheMiddleOf(room.screenBoxes()[1]);
   room.page().waitedForFunction("() => [0, 1].every(machine => document.querySelectorAll('#altoTitle' + machine + ' .bar').length >= 2)", JSON(), App::SPEED_TIMEOUT_MILLIS);
@@ -109,7 +111,7 @@ void AltoTitleChecks::testTitleShowsTheSpeedOfEveryAltoFocusedOrNot(Report& repo
   for (const JSON& title : shown.items()) {
     all = all && title["bars"].size() >= 2 && std::regex_match(title["figure"]["text"].asString(), figure);
   }
-  report.check("room: the title of each Alto, focused or not, shows a bar for each second and its speed now, as \"0.82×\"", all, shown.stringify());
+  report.check("room: the title of each Alto, focused or not, when it is not a thumbnail, shows a bar for each second and its speed now, as \"0.82×\"", all, shown.stringify());
   room.checkNoPageErrors(report);
 }
 
@@ -119,12 +121,12 @@ void AltoTitleChecks::testTitleDrawsABarForEachSecondAndDotsAtTheirAverage(Repor
   const JSON& bars  = shown["bars"];
   const JSON& chart = shown["chart"];
   report.check("room: the bars of a title are as high as their part of real time, stand on one line, 3 pixels apart, the newest at the end",
-               bars.size() == 3 && isNear(bars[0]["height"], 4.5) && isNear(bars[1]["height"], 18) && isNear(bars[1]["x"], bars[0]["x"].asNumber() + 3) && isNear(bars[0]["width"], 2) &&
+               bars.size() == 3 && isNear(bars[0]["height"], 3.5) && isNear(bars[1]["height"], 14) && isNear(bars[1]["x"], bars[0]["x"].asNumber() + 3) && isNear(bars[0]["width"], 2) &&
                  std::abs(bottomOf(bars[0]) - bottomOf(bars[1])) <= 0.6 && std::abs(rightOf(bars[2]) - rightOf(chart)) <= 0.6 && isNear(chart["width"], 119),
                shown.stringify());
-  report.check("room: a bar below real time is red, one at real time green, and so is the speed now", bars[0]["colour"] == JSON(App::LIGHT_RED) && bars[1]["colour"] == JSON(GREEN) && shown["figure"]["colour"] == JSON(GREEN), shown.stringify());
-  report.check("room: the dots of a title cross all its bars at their average", isNear(shown["average"]["width"], 119) && std::abs(bottomOf(chart) - bottomOf(shown["average"]) - 0.75 * 18) <= 1, shown.stringify());
-  report.check("room: the title with its speed stays 20 pixels high", shown["title"]["height"] == JSON(20), shown.stringify());
+  report.check("room: a bar below real time is red, one at real time light blue, and so is the speed now", bars[0]["colour"] == JSON(App::LIGHT_RED) && bars[1]["colour"] == JSON(ACCENT) && shown["figure"]["colour"] == JSON(ACCENT), shown.stringify());
+  report.check("room: the dots of a title cross all its bars at their average", isNear(shown["average"]["width"], 119) && std::abs(bottomOf(chart) - bottomOf(shown["average"]) - 0.75 * 14) <= 1, shown.stringify());
+  report.check("room: the title with its speed is 36 pixels high", shown["title"]["height"] == JSON(36), shown.stringify());
   room->checkNoPageErrors(report);
 }
 
@@ -133,9 +135,9 @@ void AltoTitleChecks::testTitleTurnsItsSpeedWithItsName(Report& report) const {
   const JSON  shown = told(*room, TURNED);
   const JSON& bars  = shown["bars"];
   report.check("room: in a turned title the speed turns with the name: it reads upwards, the time goes up and the bars grow to the left",
-               bars.size() == 3 && shown["title"]["width"] == JSON(20) && isNear(bars[0]["width"], 4.5) && isNear(bars[1]["width"], 18) && isNear(bars[1]["y"], bars[0]["y"].asNumber() - 3) &&
+               bars.size() == 3 && shown["title"]["width"] == JSON(36) && isNear(bars[0]["width"], 3.5) && isNear(bars[1]["width"], 14) && isNear(bars[1]["y"], bars[0]["y"].asNumber() - 3) &&
                  std::abs(rightOf(bars[0]) - rightOf(bars[1])) <= 0.6 && shown["label"]["y"].asNumber() > shown["chart"]["y"].asNumber() && shown["chart"]["y"].asNumber() > shown["figure"]["y"].asNumber() &&
-                 std::abs(rightOf(shown["chart"]) - rightOf(shown["average"]) - 0.75 * 18) <= 1,
+                 std::abs(rightOf(shown["chart"]) - rightOf(shown["average"]) - 0.75 * 14) <= 1,
                shown.stringify());
   room->checkNoPageErrors(report);
 }
@@ -144,11 +146,11 @@ void AltoTitleChecks::testTitleIsAsLongAsTheShortSideOfItsScreen(Report& report)
   const auto room   = roomOfOne();
   const JSON across = told(*room, LONG_TITLE);
   report.check("room: a title is as long as it is told, with its name at the start and its icon at the end",
-               isNear(across["title"]["width"], 600) && across["label"]["x"].asNumber() - across["title"]["x"].asNumber() < 30 && std::abs(rightOf(across["alone"]) - rightOf(across["title"])) <= 0.6 && std::abs(rightOf(across["figure"]) + 5 - across["alone"]["x"].asNumber()) <= 0.6,
+               isNear(across["title"]["width"], 600) && across["label"]["x"].asNumber() - across["title"]["x"].asNumber() < 40 && std::abs(rightOf(across["alone"]) - rightOf(across["title"])) <= 0.6 && std::abs(rightOf(across["figure"]) + 8 - across["alone"]["x"].asNumber()) <= 0.6,
                across.stringify());
   const JSON up = told(*room, TURNED);
   report.check("room: a turned title too, with its name at the bottom and its icon at the top",
-               isNear(up["title"]["height"], 600) && bottomOf(up["title"]) - bottomOf(up["label"]) < 30 && isNear(up["alone"]["y"], up["title"]["y"].asNumber()),
+               isNear(up["title"]["height"], 600) && bottomOf(up["title"]) - bottomOf(up["label"]) < 40 && isNear(up["alone"]["y"], up["title"]["y"].asNumber()),
                up.stringify());
   const JSON sides = room->page().evaluate("() => Module.roomPlacement().machines.map(machine => ({ screen: machine.screen, title: machine.title, turned: machine.turned }))");
   bool       all   = sides.size() == 1;
@@ -161,25 +163,24 @@ void AltoTitleChecks::testTitleIsAsLongAsTheShortSideOfItsScreen(Report& report)
 }
 
 void AltoTitleChecks::testTitleShowsTheBarsThatFit(Report& report) const {
-  const auto   room  = roomOfOne();
+  const auto   room  = roomOf(LONG_NAME);
   const JSON   shown = room->page().evaluate(TOLD_FORTY, JSON::parse(MIDDLE));
   const double bars  = static_cast<double>(shown["bars"].size());
   report.check("room: a title with a long name shows the newest bars, the ones that fit whole, with the dots at their average",
-               bars > 5 && bars < 20 && isNear(shown["chart"]["width"], 3 * bars - 1) && isNear(shown["title"]["width"], 220) && shown["bars"][shown["bars"].size() - 1]["colour"] == JSON(GREEN) &&
-                 std::abs(bottomOf(shown["chart"]) - bottomOf(shown["average"]) - (5 + 0.25 * (bars - 5)) / bars * 18) <= 1,
+               bars > 5 && bars < 40 && isNear(shown["chart"]["width"], 3 * bars - 1) && isNear(shown["title"]["width"], 450) && shown["bars"][shown["bars"].size() - 1]["colour"] == JSON(ACCENT) &&
+                 std::abs(bottomOf(shown["chart"]) - bottomOf(shown["average"]) - (5 + 0.25 * (bars - 5)) / bars * 14) <= 1,
                shown.stringify());
   const JSON longer = room->page().evaluate(TOLD_FORTY, JSON::parse(LONG_TITLE));
   report.check("room: a long title shows 40 bars", longer["bars"].size() == 40 && isNear(longer["chart"]["width"], 119), longer.stringify());
   room->checkNoPageErrors(report);
 }
 
-void AltoTitleChecks::testTitleTooShortForTheBarsKeepsTheNameAndTheFigure(Report& report) const {
+void AltoTitleChecks::testShortTitleKeepsOnlyTheName(Report& report) const {
   const auto room  = roomOfOne();
   const JSON brief = told(*room, SHORT_TITLE);
-  report.check("room: a title too short for the bars shows the name and the speed now, without them",
-               brief["chart"]["width"] == JSON(0) && brief["figure"]["width"].asNumber() > 0 && isNear(brief["title"]["width"], 160), brief.stringify());
+  report.check("room: a short title, as that of a thumbnail, shows the name without the speed", brief["chart"]["width"] == JSON(0) && brief["figure"]["width"] == JSON(0) && brief["label"]["width"].asNumber() > 0, brief.stringify());
   const JSON again = told(*room, LONG_TITLE);
-  report.check("room: the bars come back when the title has room for them", isNear(again["chart"]["width"], 119) && again["label"]["width"].asNumber() > brief["label"]["width"].asNumber(), again.stringify());
+  report.check("room: the speed comes back when the title has room for it", isNear(again["chart"]["width"], 119) && again["figure"]["width"].asNumber() > 0, again.stringify());
   room->checkNoPageErrors(report);
 }
 
@@ -205,6 +206,7 @@ void AltoTitleChecks::testPanelHidesAndShowsTheTitlesOfAllTheAltos(Report& repor
   const JSON neither = JSON::array({ false, false });
   const JSON atStart = room->page().evaluate(SHOWN);
   const JSON screens = room->screenBoxes();
+  room->page().click("#roomAppearance summary");
   room->page().click("#roomTitles");
   const JSON hidden = room->page().evaluate(SHOWN);
   report.check("room: the title bars show until the panel hides them all, with the screens where they were", atStart == both && hidden == neither && room->screenBoxes() == screens, JSON::array({ atStart, hidden }).stringify());
@@ -216,6 +218,7 @@ void AltoTitleChecks::testPanelHidesAndShowsTheTitlesOfAllTheAltos(Report& repor
 
 void AltoTitleChecks::testHiddenTitleShowsUnderThePointer(Report& report) const {
   const auto room = roomOfOne();
+  room->page().click("#roomAppearance summary");
   room->page().click("#roomTitles");
   const JSON away = room->page().evaluate(SHOWN);
   room->page().click("#altoTitle0 .label");

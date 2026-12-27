@@ -78,8 +78,8 @@ const std::string PowerChecks::ACTIVITY_OF                    = R"js(machine => 
   return {
     state:    activity.querySelector('.state').textContent,
     lit:      activity.querySelectorAll('.lit').length,
-    segments: activity.querySelectorAll('.bar span:not([hidden])').length,
-    cycles:   Array.from(activity.querySelectorAll('.cycles')).filter(cycles => cycles.textContent !== '0').length,
+    shares:   Array.from(activity.querySelectorAll('.share')).filter(share => share.textContent !== '0%').length,
+    cycles:   Array.from(activity.querySelectorAll('.task .cycles, .ether')).filter(cycles => cycles.textContent !== '0').length,
     command:  !document.querySelector('#altoCard' + machine + ' button.type').disabled
   };
 })js";
@@ -163,9 +163,9 @@ void PowerChecks::testCardHasThePowerButtonOnlyWhereTheRunHasOne(Report& report)
   const JSON& box   = alan["card"]["box"];
   report.check("room: the card of an Alto that starts by itself has Power off, that of one that waits for its button Power on, and that of one with power \"auto\" neither",
                alan["card"]["text"] == JSON("Power off") && adele["card"]["text"] == JSON("Power on") && alone["card"].isNull(), JSON::array({ alan, adele, alone }).stringify());
-  report.check("room: the power button of a card is at the right of its name, and Close at the left, away from it",
-               box["x"].asNumber() >= alan["name"]["x"].asNumber() + alan["name"]["width"].asNumber() && alan["close"]["x"].asNumber() + alan["close"]["width"].asNumber() <= alan["name"]["x"].asNumber() &&
-                 box["y"].asNumber() < alan["name"]["y"].asNumber() + alan["name"]["height"].asNumber(), alan.stringify());
+  report.check("room: the power button of a card is under its name, and Close at the left of the name, away from it",
+               box["y"].asNumber() >= alan["name"]["y"].asNumber() + alan["name"]["height"].asNumber() && alan["close"]["x"].asNumber() + alan["close"]["width"].asNumber() <= alan["name"]["x"].asNumber() &&
+                 box["y"].asNumber() >= alan["close"]["y"].asNumber() + alan["close"]["height"].asNumber() && box["x"].asNumber() > alan["close"]["x"].asNumber() + alan["close"]["width"].asNumber(), alan.stringify());
   report.check("room: no power button works while its Alto has not started", alan["card"]["enabled"] == JSON(false) && adele["card"]["enabled"] == JSON(false) && adele["onScreen"]["enabled"] == JSON(false), JSON::array({ alan, adele }).stringify());
   room->checkNoPageErrors(report);
 }
@@ -241,8 +241,8 @@ void PowerChecks::testCardPowersItsAltoOffAndOnWhileTheOthersOnItsCableGoOn(Repo
   const JSON cycles = room->cycles();
   report.check("room: Power off in the card leaves its Alto black, at cycle 0, with Power on in its middle, and the other on its cable goes on",
                isBlackWithItsButtonInTheMiddle(off) && off["card"]["text"] == JSON("Power on") && cycles[BY_ITSELF] == JSON(0) && cycles[WITH_BUTTON].asNumber() > 2 * static_cast<double>(RUNNING_CYCLES), JSON::array({ off, cycles }).stringify());
-  report.check("room: an Alto that is off shows no speed and no activity, and its command cannot be typed",
-               off["speed"] == JSON("") && off["figure"] == JSON("") && off["bars"] == JSON(0) && activity.stringify() == R"({"state":"Off","lit":0,"segments":0,"cycles":0,"command":false})", JSON::array({ off, activity }).stringify());
+  report.check("room: an Alto that is off says so in its card, shows no activity, and its command cannot be typed",
+               off["speed"] == JSON("Off") && off["figure"] == JSON("") && off["bars"] == JSON(0) && activity.stringify() == R"({"state":"Off","lit":0,"shares":0,"cycles":0,"command":false})", JSON::array({ off, activity }).stringify());
   room->page().click(powerButtonInTheCardOf(BY_ITSELF));
   waitUntilTheyRun(*room, JSON::array({ BY_ITSELF }));
   const JSON on      = powerOf(*room, BY_ITSELF);
@@ -339,7 +339,6 @@ void PowerChecks::testPackChangedKeepsThePowerOfTheAltosOnTheCable(Report& repor
   room->page().click("#altoTitle0 .name");
   powerOffFromTheCardOf(*room, BY_ITSELF);
   room->page().evaluate("() => { window.interimWorkers = workers.slice(); }");
-  room->page().click("#altoCard0 .drives summary");
   room->page().chooseFile("#altoCard0 .drive .choosePack", _resources.file(Resources::GAMES));
   room->page().waitForFunction("() => window.interimWorkers.some((worker, lane) => worker !== workers[lane]) && !document.querySelector('#altoCard0 .choosePack').disabled", JSON(), App::EXECUTIVE_TIMEOUT_MILLIS);
   waitUntilTheyRun(*room, JSON::array({ WITH_BUTTON }));

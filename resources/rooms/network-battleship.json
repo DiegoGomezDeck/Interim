@@ -12,8 +12,7 @@
       "help": "101 plays against 102. Type `BattleShip` and Return: the two seas and the control panel show in about 10 seconds. Click RED (left) in the empty box under `Opponent`, type `102#`, the address of the other Alto, and Return. Once 102 has typed `101#` too, `Connection open`: the game places your fleet on the right, under `Player`. RED on a ship turns it, and YELLOW (middle, or Option+click, Alt+click) held on it moves it. `Start` when you are ready. At `fire at will` click a square on the left, under `Opponent`, and then `Open Fire`. To write to 102, click RED in the box `Message Sent`, type a line, as `Hello`, and Return. `Quit` leaves the game. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
       "commands": [
         {"label": "Start BattleShip", "text": "BattleShip"},
-        {"label": "The opponent, 102", "text": "102#"},
-        {"label": "Send a message", "text": "Hello"}
+        {"label": "The opponent, 102", "text": "102#"}
       ],
       "screenshot": "screenshots/games.png",
       "controlRAM": "1K",

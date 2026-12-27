@@ -52,6 +52,23 @@ static double widthOf(AltoKey key) {
   return 0;
 }
 
+static Keys specialKeys() {
+  Keys keys;
+  for (const AltoKeyCap& keyCap : AltoKeyboardLayout::keyCaps()) {
+    if (keyCap.isSpecial()) {
+      keys.push_back(keyCap.key);
+    }
+  }
+  return keys;
+}
+
+TEST_CASE("AltoKeyCap tells the special keys, the blank ones too, from the ones that print a character and the space bar") {
+  CHECK(specialKeys() == Keys{
+    AltoKey::ESC, AltoKey::LF, AltoKey::DEL, AltoKey::TAB, AltoKey::BS, AltoKey::BLANK_TOP, AltoKey::CTRL,
+    AltoKey::RETURN, AltoKey::BLANK_MIDDLE, AltoKey::LOCK, AltoKey::SHIFT_LEFT, AltoKey::SHIFT_RIGHT, AltoKey::BLANK_BOTTOM
+  });
+}
+
 TEST_CASE("AltoKeyboardLayout puts ESC, the digits, -, =, \\, LF and DEL in the top row, from left to right") {
   CHECK(rowOf(0) == Keys{
     AltoKey::ESC, AltoKey::DIGIT_1, AltoKey::DIGIT_2, AltoKey::DIGIT_3, AltoKey::DIGIT_4, AltoKey::DIGIT_5,

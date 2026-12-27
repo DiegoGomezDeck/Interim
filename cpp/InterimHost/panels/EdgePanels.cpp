@@ -64,10 +64,19 @@ PageRect EdgePanels::freeIn(const PageRect& page) const {
   return free;
 }
 
+PageRect EdgePanels::tabIn(const PageRect& page) const {
+  const PageRect room = roomFor(Edge::RIGHT, page);
+  return PageRect(room.maxX() - TAB_WIDTH, room.minY() + HEIGHT_OF_TABS * room.height() - TAB_HEIGHT / 2, TAB_WIDTH, TAB_HEIGHT);
+}
+
+double EdgePanels::gripOf(Edge edge) const {
+  return isOverlay(edge) ? OVERLAY_GRIP : GRIP;
+}
+
 PageRect EdgePanels::gripIn(Edge edge, const PageRect& bounds) const {
-  return PanelEdge::of(edge).gripOf(bounds, GRIP);
+  return PanelEdge::of(edge).gripOf(bounds, gripOf(edge));
 }
 
 PageRect EdgePanels::contentIn(Edge edge, const PageRect& bounds) const {
-  return PanelEdge::of(edge).contentOf(bounds, GRIP);
+  return PanelEdge::of(edge).contentOf(bounds, gripOf(edge));
 }

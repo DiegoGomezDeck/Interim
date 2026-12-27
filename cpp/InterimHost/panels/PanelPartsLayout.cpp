@@ -1,62 +1,72 @@
 #include "PanelPartsLayout.hpp"
 
+#include "panels/PartsStack.hpp"
 
-PanelPartsLayout::PanelPartsLayout(const PageRect& area, bool infoOpen, bool helpOpen, bool usingInterimOpen) :
+#include <algorithm>
+
+
+PanelPartsLayout::PanelPartsLayout(const PageRect& area, const PanelPart& info, const PanelPart& help, const PanelPart& usingInterim, const PanelPart& appearance) :
   _area(area),
-  _infoOpen(infoOpen),
-  _helpOpen(helpOpen),
-  _usingInterimOpen(usingInterimOpen)
+  _info(info),
+  _help(help),
+  _usingInterim(usingInterim),
+  _appearance(appearance)
 {
 }
 
-double PanelPartsLayout::partsHeight() const {
-  return _area.height() - TITLES * TITLE_HEIGHT;
+bool PanelPartsLayout::hasAHelpOpen() const {
+  return _help.isOpen() || _usingInterim.isOpen();
 }
 
-double PanelPartsLayout::infoHeight() const {
-  if (!_infoOpen) {
-    return 0;
+double PanelPartsLayout::heightForInfoAndHelp() const {
+  return _area.height() - (PARTS - 1) * PartsStack::GAP - PARTS * PanelPart::titleHeight() - _appearance.shownHeight();
+}
+
+double PanelPartsLayout::mostInfo() const {
+  return _area.height() / PANEL_HEIGHTS_OF_INFO - PanelPart::titleHeight();
+}
+
+bool PanelPartsLayout::leavesTooLittleHelp() const {
+  return heightForInfoAndHelp() - std::min(_info.shownHeight(), mostInfo()) < LEAST_HELP;
+}
+
+PanelPart PanelPartsLayout::shownInfo() const {
+  const bool isWhole = !_info.isOpen() || !hasAHelpOpen() || leavesTooLittleHelp();
+  return isWhole ? _info : PanelPart::open(std::min(_info.shownHeight(), mostInfo()));
+}
+
+PanelPart PanelPartsLayout::shownHelp(const PanelPart& help) const {
+  if (!help.isOpen()) {
+    return help;
   }
-  return _helpOpen || _usingInterimOpen ? _area.height() / PANEL_HEIGHTS_OF_INFO - TITLE_HEIGHT : partsHeight();
+  return PanelPart::open(leavesTooLittleHelp() ? std::max(help.shownHeight(), LEAST_HELP) : heightForInfoAndHelp() - shownInfo().shownHeight());
 }
 
-double PanelPartsLayout::helpsHeight() const {
-  const double left = partsHeight() - infoHeight();
-  return _helpOpen && _usingInterimOpen ? left / 2 : left;
-}
-
-double PanelPartsLayout::helpHeight() const {
-  return _helpOpen ? helpsHeight() : 0;
-}
-
-double PanelPartsLayout::usingInterimHeight() const {
-  return _usingInterimOpen ? helpsHeight() : 0;
-}
-
-PageRect PanelPartsLayout::strip(double top, double height) const {
-  return PageRect(_area.minX(), top, _area.width(), height);
-}
-
-PageRect PanelPartsLayout::infoTitleFrame() const {
-  return strip(_area.minY(), TITLE_HEIGHT);
+PageRect PanelPartsLayout::frame(size_t part) const {
+  const PageRect frame = PartsStack(_area.width(), { shownInfo(), shownHelp(_help), shownHelp(_usingInterim), _appearance }).frame(part);
+  return PageRect(_area.minX(), _area.minY() + frame.minY(), frame.width(), frame.height());
 }
 
 PageRect PanelPartsLayout::infoFrame() const {
-  return strip(infoTitleFrame().maxY(), infoHeight());
-}
-
-PageRect PanelPartsLayout::helpTitleFrame() const {
-  return strip(infoFrame().maxY(), TITLE_HEIGHT);
+  return frame(0);
 }
 
 PageRect PanelPartsLayout::helpFrame() const {
-  return strip(helpTitleFrame().maxY(), helpHeight());
-}
-
-PageRect PanelPartsLayout::usingInterimTitleFrame() const {
-  return strip(helpFrame().maxY(), TITLE_HEIGHT);
+  return frame(1);
 }
 
 PageRect PanelPartsLayout::usingInterimFrame() const {
-  return strip(usingInterimTitleFrame().maxY(), usingInterimHeight());
+  return frame(2);
+}
+
+PageRect PanelPartsLayout::appearanceFrame() const {
+  return frame(3);
+}
+
+double PanelPartsLayout::bottom() const {
+  return appearanceFrame().maxY();
+}
+
+bool PanelPartsLayout::isLongerThanItsArea() const {
+  return hasAHelpOpen() ? leavesTooLittleHelp() : bottom() > _area.maxY();
 }

@@ -10,24 +10,26 @@ const std::string AltoActivityChecks::READ_ACTIVITY   = R"js(() => {
     const card  = document.getElementById('altoCard' + machine);
     const text  = selector => { const shown = card.querySelector('.activity ' + selector); return shown === null ? null : shown.textContent; };
     const texts = selector => Array.from(card.querySelectorAll('.activity ' + selector)).map(shown => shown.textContent);
+    const shares = Array.from(card.querySelectorAll('.activity [data-task-group]')).filter(group => group.querySelector('.share').textContent !== '0%');
     const width = shown => Math.round(shown.getBoundingClientRect().width * 100) / 100;
     const type  = card.querySelector('button.type');
     return {
       state:      text('.state'),
-      bar:        Array.from(card.querySelectorAll('.activity .bar span:not([hidden])')).map(part => part.dataset.taskGroup + ' ' + part.style.width),
-      colours:    Array.from(card.querySelectorAll('.activity .bar span:not([hidden])')).map(part => getComputedStyle(part).backgroundColor),
+      bar:        shares.map(group => group.dataset.taskGroup + ' ' + group.querySelector('.bar span').style.width + ' ' + group.querySelector('.share').textContent),
+      groups:     texts('[data-task-group] > .name'),
+      colours:    Array.from(new Set(shares.map(group => getComputedStyle(group.querySelector('.bar span')).backgroundColor))),
       drives:     texts('[data-drive] > .name'),
       lights:     texts('[data-drive] .light'),
       lit:        Array.from(card.querySelectorAll('.activity .light.lit')).map(light => (light.closest('[data-drive]') === null ? '' : light.closest('[data-drive]').dataset.drive + ' ') + light.dataset.light),
       places:     texts('[data-drive] .place'),
       heads:      texts('.heads'),
-      ether:      text('.row > .cycles'),
+      ether:      text('.ether'),
       tasks:      texts('.task'),
-      titles:     Array.from(card.querySelectorAll('.activity .task .name')).map(name => name.title),
+      titles:     Array.from(card.querySelectorAll('.activity .task')).map(task => task.title),
       mpc:        text('.mpc'),
       pc:         text('.pc'),
       dac:        text('.dac'),
-      details:    card.querySelector('.activity details') !== null && card.querySelector('.activity details').open,
+      details:    card.querySelector('.activity .details') !== null && card.querySelector('.activity .details').open,
       widths:     Array.from(card.querySelectorAll('.activity .place, .activity .cycles, .activity code, .activity .dac')).map(width),
       height:     card.getBoundingClientRect().height,
       commandTop: type === null ? null : type.getBoundingClientRect().top
@@ -127,15 +129,15 @@ void AltoActivityChecks::testCardShowsAFrameInFull(Report& report) const {
   const JSON frames = told(room, 1, "[" + BUSY_FRAME + "," + IDLE_FRAME + "]");
   const JSON shown  = frames[0];
   const JSON idle   = frames[1];
-  report.check("room: the bar of a card has one segment for each group of tasks that ran, as wide as its share of the frame, each its own colour",
-               shown["bar"].stringify() == R"(["emulator 50%","disk 37.7%","Ethernet 12.3%"])" && shown["colours"].stringify() == R"json(["rgb(51, 140, 237)","rgb(231, 102, 36)","rgb(0, 168, 136)"])json", shown.stringify());
+  report.check("room: a card has a light blue bar for each group of tasks, as wide as its share of the frame, which is written beside it",
+               shown["bar"].stringify() == R"(["emulator 50% 50%","disk 37.7% 38%","Ethernet 12.3% 12%"])" && shown["groups"].stringify() == R"(["emulator","display","memory refresh","disk","Ethernet","other"])" && shown["colours"].stringify() == R"json(["rgb(138, 180, 255)"])json", shown.stringify());
   report.check("room: a card shows the lights and the cylinder of DP0 and DP1, and the cycles of the Ethernet task",
                shown["drives"].stringify() == R"(["DP0","DP1"])" && shown["lights"].stringify() == R"(["read","write","seek","read","write","seek"])" && shown["lit"].stringify() == R"(["DP0 read","DP0 seek","DP1 write","moving"])" &&
                  shown["places"].stringify() == JSON::parse(u8R"(["cylinder  87","cylinder 202"])").stringify() && shown["ether"] == JSON("12,310"), shown.stringify());
   report.check("room: the details of a card, closed at first, show the cycles of each task, its title and group on hover, the emulator's MPC, the Nova PC, the whole place of the heads and the DAC's samples",
                shown["details"] == JSON(false) && shown["tasks"][0] == JSON("emulator50,000") && shown["titles"][0] == JSON("emulator task (emulator)") && shown["mpc"] == JSON("1777") && shown["pc"] == JSON("177777") &&
                  shown["heads"].stringify() == JSON::parse(u8R"(["cylinder  87 · head 1 · sector  3","cylinder 202 · head 0 · sector 11"])").stringify() && shown["dac"] == JSON("217"), shown.stringify());
-  report.check("room: a card shows no cycles of the tasks and groups that a frame does not name", idle["bar"].stringify() == R"(["emulator 100%"])" && idle["tasks"][1] == JSON("KSEC0") && idle["ether"] == JSON("0"), idle.stringify());
+  report.check("room: a card shows no cycles of the tasks and groups that a frame does not name", idle["bar"].stringify() == R"(["emulator 100% 100%"])" && idle["tasks"][1] == JSON("KSEC0") && idle["ether"] == JSON("0"), idle.stringify());
   room.checkNoPageErrors(report);
 }
 
@@ -149,7 +151,7 @@ void AltoActivityChecks::testCardKeepsItsPartsStillAsTheActivityChanges(Report& 
   const JSON folded = told(room, 1, "[" + IDLE_FRAME + "," + BUSY_FRAME + "," + IDLE_FRAME + "]");
   report.check("room: the commands of a card stay where they are, and the card as high as it is, as its activity changes",
                !folded[0]["commandTop"].isNull() && folded[0]["commandTop"] == folded[1]["commandTop"] && folded[0]["height"] == folded[1]["height"], folded.stringify());
-  room.page().click("#altoCard1 .activity summary");
+  room.page().click("#altoCard1 .activity .details > summary");
   const JSON open = told(room, 1, "[" + BUSY_FRAME + "," + IDLE_FRAME + "," + BUSY_FRAME + "]");
   report.check("room: the numbers and places in the details of a card keep their widths as they change", open[1]["details"] == JSON(true) && open[1]["widths"].size() > 0 && open[1]["widths"] == open[2]["widths"], open.stringify());
   room.saveThePage(_tests.build().output("room-activity-details.png"));

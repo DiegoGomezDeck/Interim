@@ -21,7 +21,11 @@ enum class Edge;
 
 - (UIView*)panelAtEdge:(Edge)edge;
 
+- (UIButton*)tabAtEdge:(Edge)edge;
+
 - (void)openAtEdge:(Edge)edge;
+
+- (void)closeAtEdge:(Edge)edge;
 
 - (void)closeAtEdge:(Edge)edge onTapOf:(UIButton*)button;
 

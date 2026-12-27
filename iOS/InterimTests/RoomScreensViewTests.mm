@@ -7,12 +7,13 @@
 #import "FocusableMachineSpy.hpp"
 #import "InfoView.h"
 #import "PageGeometry.hpp"
+#import "PanelPartView.h"
 #import "RoomScreensView.h"
 #import "TestRuns.hpp"
+#import "TileButton.h"
 
 #import <XCTest/XCTest.h>
 
-#include "RunCommand.hpp"
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
 #include "room/RoomFocus.hpp"
@@ -65,7 +66,7 @@ static const CGFloat  ROUNDING      = 0.01;
 @interface RoomScreensFocusRecorder : NSObject <RoomScreensViewDelegate>
 
 @property(nonatomic, readonly) NSInteger changes;
-@property(nonatomic, readonly) NSString* typed;
+@property(nonatomic, readonly) NSNumber* opened;
 @property(nonatomic, readonly) NSNumber* power;
 @property(nonatomic, readonly) NSInteger poweredMachine;
 
@@ -77,8 +78,8 @@ static const CGFloat  ROUNDING      = 0.01;
   _changes++;
 }
 
-- (void)roomScreens:(RoomScreensView*)roomScreens didAskToType:(NSString*)text {
-  _typed = text;
+- (void)roomScreens:(RoomScreensView*)roomScreens willOpenCard:(AltoCardView*)card ofMachine:(NSInteger)machine {
+  _opened = @(machine);
 }
 
 - (void)roomScreens:(RoomScreensView*)roomScreens didAskForPower:(BOOL)on ofMachine:(NSInteger)machine {
@@ -111,8 +112,8 @@ static const CGFloat  ROUNDING      = 0.01;
   _stage         = std::make_shared<RoomStage>(_focus.get(), 2, ALTO_SCREEN);
   _firstScreen   = [[AltoScreenView alloc] initWithScreen:&_screen];
   _secondScreen  = [[AltoScreenView alloc] initWithScreen:&_screen];
-  _firstCard     = [[AltoCardView alloc] initWithLabel:@"101 Alto II XM" run:TestRuns::blank()];
-  _secondCard    = [[AltoCardView alloc] initWithLabel:@"102 Alto II XM" run:TestRuns::commanding({ RunCommand("Ftp", "Ftp") })];
+  _firstCard     = [[AltoCardView alloc] initWithLabel:@"101 Alto II XM" run:TestRuns::blank() alone:NO];
+  _secondCard    = [[AltoCardView alloc] initWithLabel:@"102 Alto II XM" run:TestRuns::blank() alone:NO];
   _recorder      = [[RoomScreensFocusRecorder alloc] init];
   _view          = [[RoomScreensView alloc] initWithScreenViews:@[_firstScreen, _secondScreen] titles:@[[[AltoTitleView alloc] initWithLabel:@"101 Alto II XM"], [[AltoTitleView alloc] initWithLabel:@"102 Alto II XM"]] cards:@[_firstCard, _secondCard] stage:_stage];
   _view.delegate = _recorder;
@@ -136,7 +137,7 @@ static const CGFloat  ROUNDING      = 0.01;
 
 - (void)testTitlesEachScreenWithItsLabelWhereTheStagePutsIt {
   XCTAssertEqual(_view.titleViews.count, (NSUInteger) 2);
-  XCTAssertEqualObjects([_view.titleViews[1].nameButton titleForState:UIControlStateNormal], @"▾ 102 Alto II XM");
+  XCTAssertEqualObjects(_view.titleViews[1].nameButton.accessibilityLabel, @"102 Alto II XM");
   XCTAssertEqual(_view.titleViews[1].superview, _view);
   [self checkTitle:0];
   [self checkTitle:1];
@@ -194,16 +195,29 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertTrue(_firstCard.hidden);
 }
 
-- (void)testACommandOfACardFocusesItsAltoAsksToTypeItAndClosesTheCard {
+- (void)testOpensTheCardOfAMachineAndSaysSoFirstSoItShowsItsTurn {
+  [_view openCardOfMachine:1];
+  XCTAssertEqual(_view.openCard, _secondCard);
+  XCTAssertEqualObjects(_recorder.opened, @1);
+}
+
+- (void)testShowsTheCardAsWideAsTheDrawingsAndMakesItSmallerWhenAPartOfItFolds {
   [self tapTheNameOf:1];
-  [_secondCard.typeButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-  XCTAssertEqual(_stage->focused().value_or(-1), 1);
-  XCTAssertEqualObjects(_recorder.typed, [NSString stringWithUTF8String:RunCommand("Ftp", "Ftp").typed().c_str()]);
-  XCTAssertTrue(_secondCard.hidden);
+  const CGFloat before = CGRectGetHeight(_secondCard.frame);
+  XCTAssertEqual(CGRectGetWidth(_secondCard.frame), 393);
+  [_secondCard.activityPart.titleButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [_view layoutIfNeeded];
+  XCTAssertLessThan(CGRectGetHeight(_secondCard.frame), before);
+}
+
+- (void)testClosesTheCardInTheOverview {
+  [self tapTheNameOf:1];
+  [_view showOverview];
+  XCTAssertNil(_view.openCard);
 }
 
 - (void)testOpensTheCardOfAnAltoThatHalts {
-  [_secondCard.infoView showHalt:"the microcode jumped to 0" atCycle:1234];
+  [_secondCard showHalt:"the microcode jumped to 0" atCycle:1234];
   XCTAssertEqual(_view.openCard, _secondCard);
 }
 

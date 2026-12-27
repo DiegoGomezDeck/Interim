@@ -1,5 +1,8 @@
 #import "CreditsViewController.h"
 
+#import "LobbyBar.h"
+#import "LobbyPalette.h"
+
 #include "credits/Credits.hpp"
 #include "credits/Origins.hpp"
 
@@ -47,17 +50,28 @@ static std::vector<CreditRow> rowsOf(const std::vector<Origin>& origins) {
     _sections   = { rowsOf(Credits::all()), rowsOf(Origins::all()) };
     _linkOpener = [linkOpener copy];
     self.title  = TITLE;
+    [LobbyBar dress:self.navigationItem];
   }
   return self;
 }
 
 - (void)viewDidLoad {
   [super viewDidLoad];
+  self.tableView.backgroundColor = LobbyPalette.beige;
   [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:CELL];
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+  [super viewWillAppear:animated];
+  self.navigationController.navigationBar.tintColor = LobbyPalette.text;
 }
 
 - (NSString*)tableView:(UITableView*)tableView titleForHeaderInSection:(NSInteger)section {
   return textOf(section == ORIGINS ? Origins::introduction() : Credits::introduction());
+}
+
+- (void)tableView:(UITableView*)tableView willDisplayHeaderView:(UIView*)view forSection:(NSInteger)section {
+  ((UITableViewHeaderFooterView*) view).textLabel.textColor = LobbyPalette.background;
 }
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView*)tableView {
@@ -72,10 +86,12 @@ static std::vector<CreditRow> rowsOf(const std::vector<Origin>& origins) {
   const CreditRow&            row     = [self rowAt:indexPath];
   UITableViewCell*            cell    = [tableView dequeueReusableCellWithIdentifier:CELL forIndexPath:indexPath];
   UIListContentConfiguration* content = [UIListContentConfiguration subtitleCellConfiguration];
-  content.text                 = textOf(row.title);
-  content.secondaryText        = textOf(row.details);
-  content.textProperties.color = UIColor.tintColor;
-  cell.contentConfiguration    = content;
+  content.text                          = textOf(row.title);
+  content.secondaryText                 = textOf(row.details);
+  content.textProperties.color          = LobbyPalette.accent;
+  content.secondaryTextProperties.color = LobbyPalette.muted;
+  cell.contentConfiguration             = content;
+  cell.backgroundColor                  = LobbyPalette.surface;
   return cell;
 }
 

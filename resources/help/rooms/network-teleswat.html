@@ -1,7 +1,7 @@
 <p>Swat was the Alto's debugger. With TeleSwat one Alto debugged another over the network: 101 will look inside 102, and then let it go on.</p>
 <details data-include="disks"></details>
 <ol>
-  <li data-machine="1">
+  <li data-machine="1" data-turn="Leave a trace, and stop it in Swat.">
     <h3>Leave a trace</h3>
     <p>Type some words, without Return.</p>
     <p>They will still be there at the end.</p>
@@ -11,30 +11,23 @@
     <p>Hold <kbd>Ctrl</kbd> and the left <kbd>Shift</kbd>, and press <kbd>SWAT</kbd>, the F3 key.</p>
     <p class="see"><samp>Swat.31 - April 22, 1982</samp>, <samp>Keyboard trap</samp>, and at the bottom the registers of the program it stopped.</p>
   </li>
-  <li data-machine="0">
+  <li data-machine="0" data-turn="Stop it in Swat too.">
     <h3>Stop 101 too</h3>
     <p>The same keys, on 101.</p>
   </li>
-  <li data-machine="1">
+  <li data-machine="1" data-turn="Hand it over.">
     <h3>Hand 102 over</h3>
     <p>Press <kbd>Esc</kbd>, <kbd>Esc</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd>.</p>
     <p class="see"><samp>This Swat is being remotely controlled</samp>.</p>
   </li>
-  <li data-machine="0">
+  <li data-machine="0" data-turn="Take 102.">
     <h3>Take 102</h3>
     <p>Press <kbd>Ctrl</kbd>+<kbd>Z</kbd>. At <samp>Target address space:</samp></p>
     <p><code class="type">[102#]</code></p>
     <p class="see">The registers at the bottom are now those of 102, brought over the cable.</p>
   </li>
-  <li data-machine="0">
-    <h3>Read its memory</h3>
-    <p>Type <code>345</code>, an address in octal, and then press <kbd>Ctrl</kbd>+<kbd>O</kbd>.</p>
-    <p class="see">The address and the word that 102 has there, as <samp>345: 174337</samp>.</p>
-  </li>
-  <li data-machine="0">
-    <h3>Let 102 go on</h3>
-    <p>Press <kbd>Ctrl</kbd>+<kbd>P</kbd>, and <kbd>Y</kbd> to <samp>The Swatee is dubious. Do you still want to swap?</samp></p>
-    <p class="see">102 is back at its Executive, with your words.</p>
-  </li>
 </ol>
+<h3>Now look inside 102</h3>
+<p>On 101 type <code>345</code>, an address in octal, and then press <kbd>Ctrl</kbd>+<kbd>O</kbd>: it shows the address and the word that 102 has there, as <samp>345: 174337</samp>.</p>
+<p>To let 102 go on, press <kbd>Ctrl</kbd>+<kbd>P</kbd>, and <kbd>Y</kbd> to <samp>The Swatee is dubious. Do you still want to swap?</samp> 102 is back at its Executive, with your words.</p>
 <details data-include="history-network"></details>

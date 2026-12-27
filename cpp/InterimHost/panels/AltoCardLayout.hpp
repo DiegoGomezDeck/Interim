@@ -2,59 +2,47 @@
 #define AltoCardLayout_hpp
 
 #include "panels/PageRect.hpp"
-#include "panels/PageSize.hpp"
 
 
 class AltoCardLayout {
 private:
-  static constexpr double PADDING        = 14;
-  static constexpr double HEADER_HEIGHT  = 44;
-  static constexpr double COMMAND_HEIGHT = 44;
-  static constexpr double COMMAND_GAP    = 6;
-  static constexpr double TYPE_WIDTH     = 44;
-  static constexpr double POWER_WIDTH    = 84;
-  static constexpr double POWER_HEIGHT   = 32;
-  static constexpr double POWER_GAP      = 6;
-  static constexpr double PRINTER_HEIGHT = 200;
-  static constexpr double SHOT_HEIGHT    = 32;
+  static constexpr double WIDTH       = 393;
+  static constexpr double INSETS      = 8;
+  static constexpr double MARGIN      = 8;
+  static constexpr double TOP         = 6;
+  static constexpr double CLOSE       = 44;
+  static constexpr double NAME_GAP    = 4;
+  static constexpr double NAME_HEIGHT = 22;
+  static constexpr double TILE_GAP    = 6;
+  static constexpr double TILE_HEIGHT = 56;
+  static constexpr double BOTTOM      = 10;
 
-  const PageSize _card;
-  const bool     _hasCommands;
-  const bool     _hasPowerButton;
-  const bool     _hasPrinter;
+  const double _width;
+  const double _statusHeight;
+  const int    _tiles;
 
-  static double commandsHeight(bool hasCommands);
+  double textsHeight() const;
 
-  static double printerHeight(bool hasPrinter);
-
-  double commandsTop() const;
-
-  double screenshotTop() const;
-
-  double printerTop() const;
-
-  double nameRight() const;
+  double partsTop() const;
 
 public:
-  AltoCardLayout(const PageSize& card, bool hasCommands, bool hasPowerButton, bool hasPrinter);
+  static double widthIn(double pageWidth);
 
-  static PageSize sizeFor(const PageSize& available, double infoHeight, bool hasCommands, bool hasPrinter);
+  AltoCardLayout(double width, double statusHeight, int tiles);
 
-  PageRect nameFrame() const;
+  double heightWith(double partsHeight, double available) const;
 
-  PageRect powerFrame() const;
+  PageRect headerFrame() const;
 
   PageRect closeFrame() const;
 
-  PageRect infoFrame() const;
+  PageRect nameFrame() const;
 
-  PageRect printerFrame() const;
+  PageRect statusFrame() const;
 
-  PageRect screenshotFrame() const;
+  PageRect tileFrame(int tile) const;
 
-  PageRect commandListFrame() const;
-
-  PageRect typeFrame() const;
+  PageRect partsFrame(double height) const;
 
 };
 

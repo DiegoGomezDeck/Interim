@@ -21,6 +21,8 @@ private:
   static const std::string FILTERED;
   static const std::string STORY_IN_THE_HELP;
   static const std::string STORY_IN_THE_HEADER;
+  static const std::string LOOK;
+  static const std::string EXPECTED_LOOK;
   static const std::string LIST;
   static const std::string PYGMALION;
 
@@ -35,6 +37,8 @@ private:
   void testTheTextOnTheAltoLeadsToTheEncyclopediaOnAPhone(Report& report) const;
 
   void testAnEntryShowsItsStoryWithItsPictures(Report& report) const;
+
+  void testThePagesAreBlackAndWhiteOnBeigeWithALightBlueTab(Report& report) const;
 
   void testAnEntryNobodyWroteIsTheList(Report& report) const;
 

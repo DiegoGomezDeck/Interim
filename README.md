@@ -32,8 +32,9 @@ Interim runs on two platforms, with the same demos. Choose one, or both:
 |---|---|---|
 | **What it is** | A page that your own computer serves to its browser | An app that you build and install with Xcode |
 | **You build it on** | macOS or Linux | macOS |
-| **You need** | Docker and Python 3 | Xcode and, for a real device, an Apple Account; a free one is enough |
+| **You need** | Docker and Python 3 | Xcode 16 or later and, for a real device, an Apple Account; a free one is enough |
 | **Keyboard and mouse** | Those of the computer | An Alto keyboard on the screen and your fingers, or a keyboard and a mouse plugged in |
+| **Room on the disk** | About 7 GB, half of it Docker's image of the compiler | About 3 GB, besides Xcode and its simulators |
 | **The Alto's disks** | Read from `resources/` as each demo opens | Copied inside the app as it is built |
 | **Altos on other devices** | No: a room has its cable inside the page | Yes: the run `cable-diag` is on one cable with the other iPads and iPhones of the same Wi-Fi |
 
@@ -44,38 +45,49 @@ Both platforms need them. The repository has no ROMs and no disks, as they are X
 1. Install the tools:
    - **macOS:** `xcode-select --install`, unless you have Xcode.
    - **Ubuntu:** `sudo apt install git curl unzip make clang libc++-dev libc++abi-dev libclang-rt-dev zlib1g-dev perl python3`
-2. Clone this repository and, in its folder, run `./fetch-resources.sh`. It downloads the PROMs and the disk packs, checks each one, and builds the packs that no site
-   has whole. They take about 2 GB. When all is well it ends by saying how many files it verified; when a site does not answer, run it again.
+2. Get this repository, `git clone https://github.com/DiegoGomezDeck/Interim.git`, and in its folder, `cd Interim`, run `./fetch-resources.sh`. It downloads the PROMs and the disk packs, checks each one, and builds the packs that no site
+   has whole. They take about 2 GB and a few minutes. When all is well it ends by saying how many files it verified; when a site does not answer, run it again.
    The messages `fs: check_disk_descriptor: DiskDescriptor. not found` on the way are normal.
-3. Only if you want the mail room, `network-mail`, the documents on a server, `network-poppy`, or the photographs on it, `network-photos`: run
-   `./build-ivy-pack.sh`, which makes the disk of their server in 7 to 25 minutes. Only if you want TeX, the run `tex` and the room `network-tex`: run
-   `./build-tex-pack.sh`, where an Alto compiles TeX, of which only the sources survive, in 10 to 20 minutes. Only if you want Mockingbird,
-   the score editor of the Dorado that we adapted to the Alto, the run `mockingbird`: run `./build-mockingbird-pack.sh`, 15 to 30 minutes. Only if you want Straw, the editor of
-   pages and photographs, the run `straw`: run `./build-straw-pack.sh`, 5 to 15 minutes.
-   Only if you want Beads, which squeezes the drawing of a chip, the run `beads`: run `./build-beads-pack.sh`, 3 to 10 minutes. Every other demo works without them.
+
+That is enough for nearly every demo. These few need a disk that no site has, and that an emulated Alto makes on your computer. Make now, or any other day, only those you
+want, once each:
+
+| To open | Run first | It takes |
+|---|---|---|
+| The mail room, `network-mail`; the documents on a server, `network-poppy`; the photographs on it, `network-photos`; that server alone, `ivy` | `./build-ivy-pack.sh` | 7 to 25 minutes |
+| TeX, of which only the sources survive: `tex` and `network-tex` | `./build-tex-pack.sh` | 10 to 20 minutes |
+| Mockingbird, the score editor of the Dorado that we adapted to the Alto: `mockingbird` | `./build-mockingbird-pack.sh` | 15 to 30 minutes |
+| Straw, the editor of pages and photographs: `straw` | `./build-straw-pack.sh` | 5 to 15 minutes |
+| Beads, which squeezes the drawing of a chip: `beads` | `./build-beads-pack.sh` | 3 to 10 minutes |
+
+Without its disk, such a demo does not start and says which script makes it. Some demos also have a prepared start, a [snapshot](docs/demos.md#snapshots), that no
+script downloads; without it they start from scratch.
 
 ### Run it on the web
 
 1. Install [Docker](https://docs.docker.com/get-started/get-docker/) and start it. Python 3 comes with the tools above.
-2. Build the page. The first time, Docker also downloads the Emscripten compiler:
+   On Linux, also [let your user run Docker without `sudo`](https://docs.docker.com/engine/install/linux-postinstall/), and log out and in again.
+2. Build the page, in a few minutes. The first time, Docker also downloads the Emscripten compiler, about 850 MB:
 
    ```
    CONTAINER_RUNTIME=docker ./build-wasm.sh MODE=release
    ```
 
-3. Serve it, and leave that terminal open; Control-C ends it:
+3. Serve it, and leave that terminal open; Control-C ends it. If another program has the port 8000, `./serve-wasm.sh release 8001` uses 8001:
 
    ```
    ./serve-wasm.sh
    ```
 
-4. Open `http://127.0.0.1:8000/` in Chrome or Safari, on the same computer. You see the Interim Alto Lobby, a page of cards with the rooms and the runs.
+4. Open `http://127.0.0.1:8000/` in Chrome, Safari or Firefox, on the same computer. You see the Interim Alto Lobby, a page of cards with the rooms and the runs.
 
 Without Docker, `./build-wasm.sh MODE=release` uses the `em++` of an [emsdk](https://emscripten.org/docs/getting_started/downloads.html) on your PATH.
 
 ### Run it on an iPad or an iPhone
 
 The app is not in the App Store: it carries the Alto's disks inside, so each one builds their own and must not distribute it. It needs iOS or iPadOS 17 or later.
+
+Xcode comes without iOS. If it shows a Get button at the top of the window as you open the project, press it and wait for the download, of several GB.
 
 **In the simulator**, with no Apple Account:
 
@@ -95,10 +107,14 @@ The app is not in the App Store: it carries the Alto's disks inside, so each one
 
 With a free account the app stops opening after 7 days: run it from Xcode again. Build it again too after you download or make more disks.
 
+### Update it
+
+After `git pull`, run `./fetch-resources.sh` again, as new demos bring new disks; it keeps those you made. Then build the page or the app again.
+
 ### Your first demo
 
 In the Lobby choose **Pinball**. The Alto starts from its disk and, in a few seconds, shows the Executive, where you type commands. The help has the command to type, `Pinball`, what you will see, and the keys of the game. Using Interim, below the help, says which key of today is each key of the Alto and how to press the three buttons of its mouse.
-The help is on the right; where it does not fit, the button Help opens it on the web, and a swipe from the right edge on the iPad and iPhone.
+The help is on the right; where it does not fit, the tab at the right edge opens it, and on the iPad and iPhone also a swipe from that edge.
 
 ## What it emulates
 

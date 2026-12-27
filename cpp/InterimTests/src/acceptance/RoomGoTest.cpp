@@ -90,7 +90,7 @@ TEST_CASE("The web's network-go room puts two Alto IIs on games.dsk on the room'
   CHECK(stoneOn(&black, WHITE_STONE) == stoneOn(&white, WHITE_STONE));
 
   const std::string silence = white.ink(MESSAGE);
-  black.type(WebRooms::typedBy(room.machine(0), "Send a message"));
+  black.type("Hello\r");
   roomRun.runFor(PLAY_CYCLES);
   const std::string blackScreen = black.writeScreen("network-go-101.png");
   const std::string whiteScreen = white.writeScreen("network-go-102.png");

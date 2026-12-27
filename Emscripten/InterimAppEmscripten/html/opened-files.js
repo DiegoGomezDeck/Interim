@@ -47,7 +47,7 @@ function OpenedFiles() {
   }
 
   function lost(name, where) {
-    return new Error(name + " is a file of your computer, and this " + where + " does not have it: open it again from Info.");
+    return new Error(name + " is a file of your computer, and this " + where + " does not have it: open it again from the Lobby.");
   }
 
   function readRoom(name) {

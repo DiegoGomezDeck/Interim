@@ -1,8 +1,8 @@
 #import "RunListViewController.h"
 
 #import "CreditsViewController.h"
-#import "DesktopDither.h"
 #import "LobbyBandView.h"
+#import "LobbyBar.h"
 #import "LobbyCaptionView.h"
 #import "LobbyCardCell.h"
 #import "LobbyPalette.h"
@@ -34,7 +34,7 @@ static NSString* const RUNS_HELP      = @"One Alto";
 static NSString* const CREDITS        = @"Credits";
 static NSString* const ENCYCLOPEDIA   = @"Encyclopedia";
 static NSString* const ALL_ENTRIES    = @"";
-static NSString* const HELP           = @"Help";
+static NSString* const USING_INTERIM  = @"Using Interim";
 static NSString* const OPEN           = @"Open a snapshot";
 static NSString* const OPEN_ICON      = @"folder";
 static NSString* const MORE           = @"More";
@@ -117,7 +117,7 @@ static NSString* textOf(const std::string& text) {
 
 - (void)viewDidLoad {
   [super viewDidLoad];
-  self.collectionView.backgroundColor      = [DesktopDither flatGray];
+  self.collectionView.backgroundColor      = LobbyPalette.beige;
   self.collectionView.alwaysBounceVertical = YES;
   self.collectionView.keyboardDismissMode  = UIScrollViewKeyboardDismissModeOnDrag;
   [self.collectionView registerClass:LobbyCardCell.class forCellWithReuseIdentifier:CARD];
@@ -130,14 +130,9 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (void)dressTheBar {
-  UINavigationBarAppearance* bar = [[UINavigationBarAppearance alloc] init];
-  [bar configureWithOpaqueBackground];
-  bar.backgroundColor                      = LobbyPalette.surface;
-  self.navigationItem.standardAppearance   = bar;
-  self.navigationItem.compactAppearance    = bar;
-  self.navigationItem.scrollEdgeAppearance = bar;
-  self.navigationItem.titleView            = [self titleLabel];
-  self.navigationItem.leftBarButtonItem    = [self titleIcon];
+  [LobbyBar dress:self.navigationItem];
+  self.navigationItem.titleView         = [self titleLabel];
+  self.navigationItem.leftBarButtonItem = [self titleIcon];
 }
 
 - (void)offerTheTools {
@@ -194,14 +189,14 @@ static NSString* textOf(const std::string& text) {
   if ([self page].isCompact()) {
     return @[ [self moreButton] ];
   }
-  return @[ [self barButton:CREDITS action:@selector(showCredits)], [self barButton:HELP action:@selector(askForHelp)], [self barButton:ENCYCLOPEDIA action:@selector(askForTheEncyclopedia)], [self openButton] ];
+  return @[ [self barButton:CREDITS action:@selector(showCredits)], [self barButton:USING_INTERIM action:@selector(askForHelp)], [self barButton:ENCYCLOPEDIA action:@selector(askForTheEncyclopedia)], [self openButton] ];
 }
 
 - (UIBarButtonItem*)moreButton {
   UIMenu* menu = [UIMenu menuWithChildren:@[
     [self menuAction:OPEN action:@selector(askToOpenASnapshot)],
     [self menuAction:ENCYCLOPEDIA action:@selector(askForTheEncyclopedia)],
-    [self menuAction:HELP action:@selector(askForHelp)],
+    [self menuAction:USING_INTERIM action:@selector(askForHelp)],
     [self menuAction:CREDITS action:@selector(showCredits)]
   ]];
   UIBarButtonItem* button   = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:MORE_ICON] menu:menu];

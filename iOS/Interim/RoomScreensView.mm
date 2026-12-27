@@ -6,6 +6,7 @@
 #import "AltoTitleView.h"
 #import "PageGeometry.hpp"
 
+#include "panels/AltoCardLayout.hpp"
 #include "panels/PageAboveKeyboard.hpp"
 #include "room/PinchGesture.hpp"
 #include "room/RoomStage.hpp"
@@ -15,7 +16,6 @@
 #include <optional>
 
 static const NSTimeInterval MOVE_SECONDS = 0.3;
-static const CGFloat        CARD_WIDTH   = 290;
 static const CGFloat        CARD_MARGINS = 8;
 
 @interface RoomScreensView () <AltoCardViewDelegate, UIGestureRecognizerDelegate>
@@ -152,17 +152,28 @@ static const CGFloat        CARD_MARGINS = 8;
     [self showCard:nil];
     return;
   }
-  const CGSize available = CGSizeMake(MIN(CARD_WIDTH, self.bounds.size.width - CARD_MARGINS), MAX(0, self.bounds.size.height - CARD_MARGINS));
+  const CGSize available = CGSizeMake(AltoCardLayout::widthIn(self.bounds.size.width), MAX(0, self.bounds.size.height - CARD_MARGINS));
   const CGSize size      = [_openCard sizeThatFits:available];
   _openCard.frame = PageGeometry::cgRectOf(_stage->cardOf(machine, PageGeometry::sizeOf(size)));
 }
 
 - (void)showCard:(AltoCardView*)card {
   _openCard = card;
+  [self tellThatTheCardOpens];
   for (AltoCardView* one in _cards) {
     one.hidden = one != card;
   }
   [self setNeedsLayout];
+}
+
+- (void)tellThatTheCardOpens {
+  if (_openCard != nil) {
+    [self.delegate roomScreens:self willOpenCard:_openCard ofMachine:(NSInteger) [_cards indexOfObject:_openCard]];
+  }
+}
+
+- (void)openCardOfMachine:(NSInteger)machine {
+  [self showCard:_cards[(NSUInteger) machine]];
 }
 
 - (void)titleTapped:(UIControl*)part {
@@ -183,14 +194,14 @@ static const CGFloat        CARD_MARGINS = 8;
   [self.delegate roomScreens:self didAskForPower:on ofMachine:(NSInteger) [_cards indexOfObject:card]];
 }
 
-- (void)altoCard:(AltoCardView*)card didAskToType:(NSString*)text {
-  [self showCard:nil];
-  [self focusMachine:(NSInteger) [_cards indexOfObject:card]];
-  [self.delegate roomScreens:self didAskToType:text];
-}
-
 - (void)altoCardDidAskToClose:(AltoCardView*)card {
   [self showCard:nil];
+}
+
+- (void)altoCardDidChangeSize:(AltoCardView*)card {
+  if (card == _openCard) {
+    [self setNeedsLayout];
+  }
 }
 
 - (void)altoCardDidShowHalt:(AltoCardView*)card {
@@ -246,6 +257,7 @@ static const CGFloat        CARD_MARGINS = 8;
 
 - (void)showOverview {
   _stage->showOverview();
+  [self showCard:nil];
   [self showTheStage];
 }
 

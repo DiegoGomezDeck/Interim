@@ -12,8 +12,7 @@
       "help": "101 plays against 102. Type `Go9` and Return: the board shows in about 15 seconds. Click `Connect`, type `102#`, the address of the other Alto, and Return. Once 102 accepts, click `NewGame` and then `0`, no stones of advantage. `Your turn` says when to play: RED (left) on a crossing of the board puts a stone there. `Pass` gives up a turn. What you type, as `Hello`, goes to 102 with Return. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
       "commands": [
         {"label": "Start Go", "text": "Go9"},
-        {"label": "The opponent, 102", "text": "102#"},
-        {"label": "Send a message", "text": "Hello"}
+        {"label": "The opponent, 102", "text": "102#"}
       ],
       "screenshot": "screenshots/games.png",
       "controlRAM": "1K",

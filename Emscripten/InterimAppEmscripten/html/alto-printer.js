@@ -1,6 +1,8 @@
 function AltoPrinter(run, name, ask) {
-  var element = document.createElement("section");
-  var heading = document.createElement("h3");
+  var NO_SHEETS = "Printed sheets";
+
+  var content = document.createElement("div");
+  var part    = FoldingPart("printer", NO_SHEETS, "printer", content);
   var empty   = document.createElement("p");
   var sheets  = document.createElement("div");
   var pdf     = document.createElement("button");
@@ -16,6 +18,7 @@ function AltoPrinter(run, name, ask) {
       sheets.append(sheet);
     }
     numberThePages();
+    part.rename(sheets.children.length === 1 ? "1 sheet" : sheets.children.length + " sheets");
     empty.hidden = true;
     pdf.disabled = false;
   }
@@ -34,6 +37,7 @@ function AltoPrinter(run, name, ask) {
 
   function clear() {
     sheets.replaceChildren();
+    part.rename(NO_SHEETS);
     empty.hidden = false;
     pdf.disabled = true;
     readers      = [];
@@ -63,16 +67,14 @@ function AltoPrinter(run, name, ask) {
     askForThePDF(tab ? function(blob) { showIn(tab, blob); } : savePDF);
   }
 
-  heading.textContent = "Printer";
   empty.textContent   = "No pages yet: the printer's sheets show here as they come out.";
   sheets.className    = "printedSheets";
   pdf.type            = "button";
   pdf.className       = "downloadPDF";
   pdf.disabled        = true;
-  pdf.textContent     = "Download PDF";
+  pdf.append(Icon("share"), "Download PDF");
   pdf.addEventListener("click", function() { askForThePDF(savePDF); });
-  element.className   = "printer";
-  element.hidden      = !run.prints;
-  element.append(heading, empty, sheets, pdf);
-  return { element: element, addSheet: addSheet, clear: clear, takePDF: takePDF };
+  part.element.hidden = !run.prints;
+  content.append(empty, sheets, pdf);
+  return { element: part.element, addSheet: addSheet, clear: clear, takePDF: takePDF };
 }

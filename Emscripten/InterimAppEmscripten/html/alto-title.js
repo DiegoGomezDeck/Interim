@@ -1,17 +1,14 @@
 function AltoTitle(machine, label, toggleCard, toggleAlone) {
-  var ALONE_ICON = "M7 1h4v4M11 1 7 5M5 11H1V7M1 11l4-4";
-  var ROOM_ICON  = "M11 5H7V1M7 5l4-4M1 7h4v4M5 7l-4 4";
-  var SVG        = "http://www.w3.org/2000/svg";
-
-  var BESIDE_THE_BARS = 79;
+  var BESIDE_THE_BARS = 108;
+  var BRIEF           = 350;
+  var TINY            = 150;
 
   var element = document.createElement("div");
   var name    = document.createElement("button");
   var text    = document.createElement("span");
   var speed   = AltoSpeedBars();
   var alone   = document.createElement("button");
-  var icon    = document.createElementNS(SVG, "svg");
-  var path    = document.createElementNS(SVG, "path");
+  var icons   = { alone: Icon("alone"), room: Icon("room") };
 
   function show(placed, isTurned, isFocused, isAlone) {
     element.classList.toggle("away", !placed.shown);
@@ -20,11 +17,17 @@ function AltoTitle(machine, label, toggleCard, toggleAlone) {
     if (placed.shown) {
       element.style.width  = placed.title.width + "px";
       element.style.height = placed.title.height + "px";
-      speed.fitIn(isTurned ? placed.title.height - text.offsetTop - text.scrollHeight - BESIDE_THE_BARS : placed.title.width - text.offsetLeft - text.scrollWidth - BESIDE_THE_BARS);
+      showWhatFits(isTurned ? placed.title.height : placed.title.width, isTurned);
     }
-    path.setAttribute("d", isAlone ? ROOM_ICON : ALONE_ICON);
+    alone.replaceChildren(isAlone ? icons.room : icons.alone);
     alone.title = isAlone ? "Show the room again" : "Show only this Alto";
     alone.setAttribute("aria-label", alone.title);
+  }
+
+  function showWhatFits(length, isTurned) {
+    element.classList.toggle("brief", length <= BRIEF);
+    element.classList.toggle("tiny", length <= TINY);
+    speed.fitIn(length - (isTurned ? text.offsetTop + text.scrollHeight : text.offsetLeft + text.scrollWidth) - BESIDE_THE_BARS);
   }
 
   function showCard(isOpen) {
@@ -40,10 +43,7 @@ function AltoTitle(machine, label, toggleCard, toggleAlone) {
   text.textContent  = label;
   alone.type        = "button";
   alone.className   = "alone";
-  icon.setAttribute("viewBox", "0 0 12 12");
-  icon.append(path);
-  name.append(text, speed.element);
-  alone.append(icon);
+  name.append(Icon("card"), text, speed.element);
   element.append(name, alone);
   name.setAttribute("aria-controls", "altoCard" + machine);
   showCard(false);

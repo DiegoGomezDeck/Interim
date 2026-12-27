@@ -13,6 +13,7 @@
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
     <link rel="stylesheet" href="interim.css">
     <style>
+      html { background: var(--beige); }
       main { max-width: 1240px; margin: 0 auto; padding: 24px; }
       .intro { margin: 0 0 20px; color: var(--muted); }
       #about { scroll-margin-top: 72px; max-width: 820px; margin: 0 0 20px; padding: 14px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
@@ -91,9 +92,18 @@
       }
       @media (max-width: 480px) {
         #openEncyclopedia { display: none; }
+        #openHelp { width: min-content; line-height: 18px; white-space: normal; }
       }
-      #lobbyHelp { position: fixed; z-index: 1; top: 0; right: 0; bottom: 0; padding-top: 64px; background: var(--surface); }
-      #lobbyUsingInterim { overflow-y: auto; }
+      #lobbyHelp { --line: rgba(255, 255, 255, 0.28); position: fixed; z-index: 3; top: 0; right: 0; bottom: 0; width: min(417px, 90%); border-left: 1px solid var(--line); background: var(--background); color: white; }
+      #lobbyHelp header { display: flex; flex: none; align-items: center; gap: 4px; height: 65px; padding: 0 6px; border-bottom: 1px solid var(--line); }
+      #lobbyHelp h2 { margin: 0; font-size: 17px; line-height: 22px; }
+      #lobbyHelp .close { width: 44px; min-height: 44px; font-size: 24px; }
+      #lobbyUsingInterim { overflow-y: auto; margin: 8px; padding: 0; border: 1px solid var(--line); border-radius: 12px; line-height: 20px; }
+      #lobbyUsingInterim a { color: inherit; text-decoration: underline; }
+      #lobbyUsingInterim > details { margin: 0; padding: 0 14px; color: inherit; }
+      #lobbyUsingInterim > details + details { border-top: 1px solid var(--line); }
+      #lobbyUsingInterim > details[open] { padding-bottom: 12px; }
+      #lobbyUsingInterim summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; }
       #lobbyHelp[hidden] { display: none; }
       .fold { margin-top: 12px; padding: 0 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); scroll-margin-top: 72px; }
       .fold[open] { padding-bottom: 16px; }
@@ -132,7 +142,7 @@
       <h1 class="brand">Interim Alto Lobby</h1>
       <span class="spacer"></span>
       <a id="openEncyclopedia" class="button" href="encyclopedia.html" title="The stories of the programs that changed the computers that came after">Encyclopedia</a>
-      <button type="button" id="openHelp" class="button" aria-controls="lobbyHelp" aria-expanded="false">Help</button>
+      <button type="button" id="openHelp" class="button" aria-controls="lobbyHelp" aria-expanded="false">Using Interim</button>
       <a id="openCredits" class="button" href="#credits" title="Who made and preserved what Interim runs, and where to download it">Credits</a>
       <button type="button" id="openRun" class="button" title="Open a snapshot, a room or a run from your computer">Open…</button>
       <input type="file" id="openedFile" hidden>
@@ -162,7 +172,10 @@
       </details>
     </main>
     <aside id="lobbyHelp" class="helpPanel" aria-label="Using Interim" hidden>
-      <button type="button" id="closeLobbyHelp" class="close" aria-label="Close">×</button>
+      <header>
+        <button type="button" id="closeLobbyHelp" class="close" aria-label="Close">×</button>
+        <h2>Using Interim</h2>
+      </header>
       <div id="lobbyUsingInterim" class="helpPanelPart helpText"></div>
     </aside>
 

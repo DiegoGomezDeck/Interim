@@ -7,7 +7,8 @@ Everything that Interim runs, in two kinds:
 
 The help of each one says step by step what to do, what to see after each step and which disks to get or make first
 (the texts are in [resources/help](../resources/help/README.md)). In `room.html` it stays open at the right of the room, or
-the button Help opens it; on the iPad it opens by itself. Its buttons type each command on the Alto of the step.
+the tab at the right edge opens it; on the iPad it opens by itself. Its buttons type each command on the Alto. In a room of several Altos the help
+is a script of turns: a button for each, with what that Alto does then, opens its card with the steps, and Next goes on to the following Alto.
 
 Interim is also a small museum of the Alto's software. The Lobby tells what the Alto was and who made it, and each help ends with the history
 of what it shows, folded, with links to its sources: Wikipedia, those who made it, videos of the time and manuals. The programs that
@@ -31,16 +32,16 @@ changed the computers that came after, or whose story should not be lost, have a
   Network, Programming, Tests and System), Sound and Printer.
 - **Focus:** in a room on the web, a click on an Alto focuses it: it grows and takes the keyboard and the mouse. Pinching on a trackpad or a
   touch screen goes, a stop at a time, from the overview to whole pixels, to all the free space and to one Alto alone, and back.
-- **The title of each Alto** shows its speed, a bar for each second, up to the last 40, green at real time and red below it, with dots at their
+- **The title of each Alto** shows its speed, a bar for each second, up to the last 40, light blue at real time and red below it, with dots at their
   average. Its icon shows that Alto alone in the window, and brings the room back.
-- **The card of each Alto**, which its title opens, has its description, its speed, what its hardware does (disks, tasks, network), its commands
-  in a list with a ▶ button that types the chosen one on that Alto, the sheets it prints, its drives, to download a pack
-  with what the Alto wrote or to start it with a `.dsk` of your computer, Screenshot, and Power off, which leaves it black with a Power on
-  button in its middle, to start again one that hangs.
-- **The panel at the right**, which the × at its top left closes, as in every panel and card: its Info opens a room or run JSON of your computer. On the web and on the iPad and iPhone it has a box
-  that hides the title bars of all the Altos, for a clean screenshot, and shows them again.
+- **The card of each Alto**, which its title opens, has its name, its speed, Screenshot and Power off, which leaves it black with a Power on
+  button in its middle, to start again one that hangs. Under them, in a room of several Altos, are the steps of its turn, whose buttons type each command on it, and
+  then, folded, the sheets it prints, its model and its drives, where the web can download a pack with what the Alto wrote or change it for a `.dsk` of your computer, and what
+  its hardware does (tasks, disks, network).
+- **The panel at the right**, which the × at its top left closes, as in every panel and card, has Lobby, Overview, Snapshot and Its story at its top, and under them Info, Help, Using Interim and Appearance, which fold. Appearance hides the title
+  bars of all the Altos, for a clean screenshot, and chooses the background, Original, Black, Gray, White, Beige or Dither, and the border.
 - **Using Interim** is the help of the page and the app themselves: which key of today is each key of the Alto, in a drawing, and how the mouse,
-  the fingers and the keyset work. Help in the Lobby shows it, and so does the last part of the panel of a room, folded, on the web and on the
+  the fingers and the keyset work. Using Interim, in the Lobby, shows it, and so does a part of the panel of a room, folded, on the web and on the
   iPad and iPhone.
 
 ## Smalltalk
@@ -211,10 +212,10 @@ of a run file, so it needs no other file. All of them run at once; a click or a 
 A snapshot is a room saved as it was at one moment, its packs inside. It is a file to hand out, as a Smalltalk image is, but it holds
 Xerox software, so mind whom you give it to.
 
-**Make one.** On the iPad and iPhone: Save, in the right panel, keeps every Alto as it is at that moment, packs
+**Make one.** Snapshot, at the top of the right panel. On the iPad and iPhone it keeps every Alto as it is at that moment, packs
 included, under the name you give it, and the app offers it the next time you open that room or run. Swipe it to the left
-to export it or delete it. On the web: Save a snapshot…, in Info, asks what it carries, its disks and its PROMs, and the browser
-downloads it; neither the page nor the server keeps it, and Open a snapshot… starts from it. As you save it you can type a description and an
+to export it or delete it. On the web it asks what it carries, its disks and its PROMs, and the browser
+downloads it; neither the page nor the server keeps it, and Open…, in the Lobby, starts from it. As you save it you can type a description and an
 author, and both show where a snapshot is chosen or opened.
 
 **Open one.** Open…, in the lobby of the web, and the folder button in that of the app open it in the room it carries, with neither that

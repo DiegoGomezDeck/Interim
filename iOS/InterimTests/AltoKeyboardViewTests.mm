@@ -1,5 +1,6 @@
 #import "AltoKeyListenerSpy.hpp"
 #import "AltoKeyboardView.h"
+#import "LobbyPalette.h"
 
 #import <XCTest/XCTest.h>
 
@@ -11,6 +12,7 @@ static const CGPoint    ON_A           = { 125, 100 };
 static const CGPoint    ON_LEFT_SHIFT  = { 80, 140 };
 static const CGPoint    ON_BLANK_TOP   = { 655, 60 };
 static const CGPoint    ON_SWAT        = { 610, 140 };
+static const CGPoint    ON_SPACE       = { 300, 180 };
 static const CGPoint    ON_ABORT       = { 600, 180 };
 static const NSUInteger ALTO_KEYS      = 61;
 static const NSUInteger ABORT          = 1;
@@ -43,15 +45,27 @@ using Events = std::vector<AltoKeyEvent>;
   XCTAssertEqualObjects([self keyCapAt:ON_LEFT_SHIFT].text, @"SHIFT");
 }
 
-- (void)testLabelsTheBottomBlankKeySwatInRed {
-  UILabel* swat = [self keyCapAt:ON_SWAT];
-  CGFloat  red, green, blue, alpha;
-  XCTAssertEqualObjects(swat.text, @"SWAT");
-  XCTAssertTrue([swat.textColor getRed:&red green:&green blue:&blue alpha:&alpha]);
-  XCTAssertEqual(red, (CGFloat) 1);
-  XCTAssertLessThan(green, 0.5);
-  XCTAssertLessThan(blue, 0.5);
-  XCTAssertEqualObjects([self keyCapAt:ON_A].textColor, UIColor.whiteColor);
+- (void)testShowsTheKeysThatPrintInBlackOnWhiteAndTheSpecialOnesInWhiteOnBlack {
+  [self expectKeyCapAt:ON_A color:UIColor.whiteColor text:LobbyPalette.background];
+  [self expectKeyCapAt:ON_SPACE color:UIColor.whiteColor text:LobbyPalette.background];
+  [self expectKeyCapAt:ON_LEFT_SHIFT color:LobbyPalette.background text:UIColor.whiteColor];
+  [self expectKeyCapAt:ON_BLANK_TOP color:LobbyPalette.background text:UIColor.whiteColor];
+}
+
+- (void)testLabelsTheBottomBlankKeySwatInTheRedOfTheWarnings {
+  XCTAssertEqualObjects([self keyCapAt:ON_SWAT].text, @"SWAT");
+  [self expectKeyCapAt:ON_SWAT color:LobbyPalette.background text:LobbyPalette.danger];
+}
+
+- (void)testShowsAbortInBlackOnTheRedOfTheWarnings {
+  UILabel* abort = [self keyCapAt:ON_ABORT];
+  XCTAssertEqualObjects(abort.backgroundColor, LobbyPalette.danger);
+  XCTAssertEqualObjects([abort.attributedText attribute:NSForegroundColorAttributeName atIndex:0 effectiveRange:nil], LobbyPalette.background);
+}
+
+- (void)expectKeyCapAt:(CGPoint)point color:(UIColor*)color text:(UIColor*)textColor {
+  XCTAssertEqualObjects([self keyCapAt:point].backgroundColor, color);
+  XCTAssertEqualObjects([self keyCapAt:point].textColor, textColor);
 }
 
 - (void)testCaptionsAbortWithTheChordItHolds {
@@ -60,13 +74,13 @@ using Events = std::vector<AltoKeyEvent>;
 
 - (void)testHighlightsAbortAndTheKeysItHoldsWhileAFingerHoldsIt {
   NSObject* finger = [[NSObject alloc] init];
-  UIColor*  idle   = [self keyCapAt:ON_ABORT].backgroundColor;
-  UIColor*  shift  = [self keyCapAt:ON_LEFT_SHIFT].backgroundColor;
   [_view touch:finger beganAt:ON_ABORT];
-  XCTAssertNotEqualObjects([self keyCapAt:ON_ABORT].backgroundColor, idle);
-  XCTAssertNotEqualObjects([self keyCapAt:ON_LEFT_SHIFT].backgroundColor, shift);
+  XCTAssertEqualObjects([self keyCapAt:ON_ABORT].backgroundColor, LobbyPalette.accent);
+  [self expectKeyCapAt:ON_LEFT_SHIFT color:LobbyPalette.accent text:LobbyPalette.background];
+  [self expectKeyCapAt:ON_SWAT color:LobbyPalette.accent text:LobbyPalette.background];
   [_view touchEnded:finger];
-  XCTAssertEqualObjects([self keyCapAt:ON_ABORT].backgroundColor, idle);
+  XCTAssertEqualObjects([self keyCapAt:ON_ABORT].backgroundColor, LobbyPalette.danger);
+  [self expectKeyCapAt:ON_SWAT color:LobbyPalette.background text:LobbyPalette.danger];
 }
 
 - (void)testListensToEveryFingerOnIt {
@@ -94,14 +108,13 @@ using Events = std::vector<AltoKeyEvent>;
   }));
 }
 
-- (void)testHighlightsAKeyCapWhileItsKeyIsHeld {
+- (void)testShowsAKeyCapInLightBlueWhileItsKeyIsHeld {
   NSObject* finger = [[NSObject alloc] init];
-  UIColor*  idle   = [self keyCapAt:ON_A].backgroundColor;
   [_view touch:finger beganAt:ON_A];
-  XCTAssertNotEqualObjects([self keyCapAt:ON_A].backgroundColor, idle);
-  XCTAssertEqualObjects([self keyCapAt:ON_LEFT_SHIFT].backgroundColor, idle);
+  [self expectKeyCapAt:ON_A color:LobbyPalette.accent text:LobbyPalette.background];
+  [self expectKeyCapAt:ON_LEFT_SHIFT color:LobbyPalette.background text:UIColor.whiteColor];
   [_view touchEnded:finger];
-  XCTAssertEqualObjects([self keyCapAt:ON_A].backgroundColor, idle);
+  [self expectKeyCapAt:ON_A color:UIColor.whiteColor text:LobbyPalette.background];
 }
 
 - (UILabel*)keyCapAt:(CGPoint)point {

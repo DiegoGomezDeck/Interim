@@ -1,22 +1,24 @@
 #import <UIKit/UIKit.h>
 
+@class AppearanceView;
 @class HelpView;
 @class InfoView;
-@class LookChoiceButton;
+@class PanelPartView;
+@class TileButton;
 
 @interface RightPanelView : UIView
 
-@property(nonatomic, readonly) UIButton*         closeButton;
-@property(nonatomic, readonly) UIButton*         lobbyButton;
-@property(nonatomic, readonly) UIButton*         saveButton;
-@property(nonatomic, readonly) UIButton*         overviewButton;
-@property(nonatomic, readonly) UIButton*         storyButton;
-@property(nonatomic, readonly) UIButton*         titleBarsButton;
-@property(nonatomic, readonly) LookChoiceButton* backgroundButton;
-@property(nonatomic, readonly) LookChoiceButton* borderButton;
-@property(nonatomic, readonly) UIButton*         infoTitle;
-@property(nonatomic, readonly) UIButton*         helpTitle;
-@property(nonatomic, readonly) UIButton*         usingInterimTitle;
+@property(nonatomic, readonly) UIButton*       closeButton;
+@property(nonatomic, readonly) UILabel*        nameLabel;
+@property(nonatomic, readonly) TileButton*     lobbyButton;
+@property(nonatomic, readonly) TileButton*     overviewButton;
+@property(nonatomic, readonly) TileButton*     snapshotButton;
+@property(nonatomic, readonly) TileButton*     storyButton;
+@property(nonatomic, readonly) PanelPartView*  infoPart;
+@property(nonatomic, readonly) PanelPartView*  helpPart;
+@property(nonatomic, readonly) PanelPartView*  usingInterimPart;
+@property(nonatomic, readonly) PanelPartView*  appearancePart;
+@property(nonatomic, readonly) AppearanceView* appearanceView;
 
 - (instancetype)initWithInfoView:(InfoView*)infoView NS_DESIGNATED_INITIALIZER;
 
@@ -29,11 +31,5 @@
 - (void)offerStory;
 
 - (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView;
-
-- (void)foldOrUnfoldInfo;
-
-- (void)foldOrUnfoldHelp;
-
-- (void)foldOrUnfoldUsingInterim;
 
 @end

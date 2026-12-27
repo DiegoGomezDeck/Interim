@@ -4,4 +4,8 @@
 
 + (UIButton*)onDark;
 
++ (UIButton*)onBeige;
+
++ (UIImage*)blackDisc;
+
 @end

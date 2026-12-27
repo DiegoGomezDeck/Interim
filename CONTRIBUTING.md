@@ -12,7 +12,7 @@ Code from GPL emulators, such as SALTO and MAME, is not copied or translated int
 
 ## Set up
 
-The [README](README.md#get-started) says what to install on macOS and on Linux. A clone without ROMs or disks is enough to build and run the
+The [README](README.md#get-started) says what to install on macOS and on Linux. On Ubuntu the tests of the scripts also need `sudo apt install zip`. A clone without ROMs or disks is enough to build and run the
 unit tests: `./test.sh`. Those that need them are skipped, with a message.
 
 ## Write the change

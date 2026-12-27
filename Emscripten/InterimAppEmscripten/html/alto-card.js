@@ -1,13 +1,19 @@
-function AltoCard(machine, label, run, controls) {
+function AltoCard(machine, label, run, isInARoom, controls) {
   var element  = document.createElement("section");
-  var speed    = part("span", "speed", "");
+  var speed    = part("p", "speed", "");
   var activity = AltoActivity(run.tridents);
-  var commands = AltoCommands(run.commands, function(typed) { controls.type(machine, typed); });
   var drives   = AltoDrives(run, ask, function(unit, file) { controls.changePack(machine, unit, file); });
   var fileName = run.file.split("/").pop().replace(/\.json$/, "");
   var printer  = AltoPrinter(run, fileName, ask);
-  var shot     = screenshotButton();
-  var power    = powerButton();
+  var turn     = part("div", "helpPanelPart helpText", "");
+  var turnPart = FoldingPart("list", "", "steps", turn);
+  var steps    = HelpPanel(turn, controls.type, controls.goToTheTurn);
+  var more     = part("div", "helpText", "");
+  var commands = HelpPanel(more, controls.type, controls.goToTheTurn);
+  var help     = helpPart();
+  var parts    = part("div", "parts", "");
+  var shot     = tile("screenshot", "camera", "Screenshot", function() { controls.saveTheScreen(machine, fileName + ".png"); });
+  var power    = tile("power", "power", "Power off", function() { controls.power(machine, off); });
   var started  = false;
   var off      = false;
 
@@ -25,44 +31,54 @@ function AltoCard(machine, label, run, controls) {
   }
 
   function closeButton() {
-    var button  = part("button", "close", "×");
+    var button  = part("button", "close", "");
     button.type = "button";
     button.setAttribute("aria-label", "Close");
+    button.append(Icon("close"));
     button.addEventListener("click", controls.close);
     return button;
   }
 
-  function powerButton() {
-    var button      = part("button", "power", "Power off");
+  function tile(className, icon, text, click) {
+    var button      = part("button", "tile " + className, "");
     button.type     = "button";
     button.disabled = true;
-    button.hidden   = !run.hasPowerButton;
-    button.addEventListener("click", function() { controls.power(machine, off); });
+    button.append(Icon(icon), part("span", "", text));
+    button.addEventListener("click", click);
     return button;
   }
 
   function header() {
-    var made = part("div", "header", "");
-    made.append(closeButton(), part("h2", "", label), power);
+    var made  = part("header", "", "");
+    var title = part("div", "panelTitle", "");
+    var name  = part("div", "", "");
+    var tiles = part("div", "tiles", "");
+    name.append(part("h2", "", label), speed);
+    title.append(closeButton(), name);
+    tiles.append(shot, power);
+    made.append(title, tiles);
     return made;
-  }
-
-  function screenshotButton() {
-    var button      = part("button", "screenshot", "Screenshot");
-    button.type     = "button";
-    button.disabled = true;
-    button.addEventListener("click", function() { controls.saveTheScreen(machine, fileName + ".png"); });
-    return button;
   }
 
   function ask(question) {
     controls.ask(machine, question);
   }
 
-  function helpFold() {
-    var fold = part("details", "help", "");
-    fold.append(part("summary", "", "Help"), marked("", run.help));
-    return fold;
+  function helpPart() {
+    var content = part("div", "helpPanelPart", "");
+    content.append(marked("ownHelp", run.help), more);
+    return FoldingPart("commands", "Help", "help", content);
+  }
+
+  function thisAlto() {
+    var content = part("div", "", "");
+    var model   = part("div", "drive", "");
+    model.append(part("span", "label", "Model"), part("span", "machine", run.system + ", " + run.controlRAM + " control RAM"));
+    if (isInARoom) {
+      content.append(marked("description", run.description));
+    }
+    content.append(model, drives.element);
+    return FoldingPart("chip", "This Alto", "thisAlto", content).element;
   }
 
   function show(isOpen) {
@@ -81,20 +97,39 @@ function AltoCard(machine, label, run, controls) {
     drawTheActivity();
   }
 
+  function showHelp(moreCommands, hasTurns) {
+    help.element.hidden = !isInARoom || run.help === "" && moreCommands === "";
+    help.element.open   = !hasTurns;
+    commands.showHTML(moreCommands);
+  }
+
+  function showTurn(name, html) {
+    turnPart.element.hidden = false;
+    turnPart.element.open   = true;
+    turnPart.rename(name);
+    steps.showHTML(html);
+    parts.scrollTop = 0;
+  }
+
+  function enableTheCommands() {
+    steps.enable(started && !off);
+    commands.enable(started && !off);
+  }
+
   function enable(isRunning) {
     started        = isRunning;
     shot.disabled  = !isRunning;
     power.disabled = !isRunning;
     drives.enable(isRunning);
-    commands.enable(isRunning && !off);
+    enableTheCommands();
   }
 
   function showPower(isOff) {
-    off               = isOff;
-    power.textContent = isOff ? "Power on" : "Power off";
-    commands.enable(started && !off);
+    off                                    = isOff;
+    power.querySelector("span").textContent = isOff ? "Power on" : "Power off";
+    enableTheCommands();
+    showSpeed(off ? "Off" : "", false);
     if (off) {
-      showSpeed("", false);
       activity.showOff();
     }
   }
@@ -108,10 +143,11 @@ function AltoCard(machine, label, run, controls) {
   element.className = "altoCard";
   element.hidden    = true;
   element.setAttribute("aria-label", label);
-  element.append(header(), part("p", "machine", run.system + ", " + run.controlRAM + " control RAM"), speed, marked("description", run.description), activity.element, commands.element);
-  element.append(printer.element, shot, drives.element);
-  if (run.help) {
-    element.append(helpFold());
-  }
-  return { element: element, show: show, enable: enable, showPower: showPower, showSpeed: showSpeed, showActivity: showActivity, addSheet: printer.addSheet, clearSheets: printer.clear, takePDF: printer.takePDF, savePack: drives.savePack };
+  power.hidden            = !run.hasPowerButton;
+  turnPart.element.hidden = true;
+  steps.offerTurns();
+  showHelp("", false);
+  parts.append(turnPart.element, help.element, activity.element, printer.element, thisAlto());
+  element.append(header(), parts);
+  return { element: element, show: show, enable: enable, showHelp: showHelp, showTurn: showTurn, showPower: showPower, showSpeed: showSpeed, showActivity: showActivity, addSheet: printer.addSheet, clearSheets: printer.clear, takePDF: printer.takePDF, savePack: drives.savePack };
 }

@@ -43,3 +43,7 @@ HelpText HelpText::with(const std::map<std::string, std::string>& sections) cons
 std::string HelpText::html(const std::vector<std::string>& labels) const {
   return HelpHTML(_fragment, labels).text();
 }
+
+HelpTurns HelpText::turns(const std::vector<std::string>& labels) const {
+  return HelpTurns(_fragment, labels);
+}

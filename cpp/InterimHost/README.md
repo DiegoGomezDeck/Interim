@@ -41,8 +41,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
 - Panels (`panels/`): `EdgePanels`, the panels a host slides in from the bottom, left or right `Edge` of its page (`PagePoint`,
   `PageSize`, `PageRect`), which are open, where each one and its grip are and the page they leave free, which an
   overlay panel, laid over the page, leaves as it is and a docked one takes from, and resizes them to fit the page;
-  `PanelThicknesses` gives the keyboard, keyset and right panels the thicknesses they have on every iPad, 280, 300 and
-  360 points, and narrows them with a page narrower than an iPad mini's 744 points, as an iPhone's; `PanelEdge`
+  `PanelThicknesses` gives the keyboard, keyset and right panels the thicknesses they have on every iPad, 280 and 300
+  points and half its short side, and narrows them with a page narrower than an iPad mini's 744 points, as an iPhone's; `PanelEdge`
   (Strategy, one per edge) does the geometry. `EdgeSwipe` tells the `PanelChange` (Command) a swipe makes: one from an
   edge towards the middle shows its panel, one on an open panel back towards its edge hides it.
   `ButtonRowLayout` puts equal buttons side by side in an area, spacing apart, and finds the column under a point;
@@ -50,8 +50,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   button and when the last lifts.
   `MouseButtonsLayout` puts RED, YELLOW and BLUE side by side in an area, apart by the gaps of the keyboard's keys, and
   finds the button under a point; `MouseButtonTouches` holds the button each finger touches and tells its
-  `MouseButtonListener`. `RightPanelLayout` puts the button that closes the panel at the left of a strip across its top, with the Lobby and Save buttons side by side in the rest, the box of the
-  title bars under it, or under the Overview button of a room, the choices of the background and of the border side by side under that, and the info of the run under all, down to the bottom.
+  `MouseButtonListener`. `RightPanelLayout` puts the button that closes the panel and the name of the room across its top, the buttons Lobby, Overview, Snapshot and Its story side by side under them,
+  and the parts that fold under all, down to the bottom.
   `AltoKeyboardLayout` lays the 61 `AltoKeyCap`s of the Alto's Microswitch keyboard out in its five rows,
   each key where Xerox's KeyTest draws it for the Alto I (`KeyTestAlto1.asm` of `Indigo/AltoSource/KEYTEST.DM!1` in the CHM archive), the bottom blank key labelled SWAT, frames Abort right of the space bar and tells the keys a
   point holds: the key under it, or left shift and SWAT together on Abort, the chord the Alto OS reads as an abort.
@@ -64,8 +64,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `KeysetListener`.
 - Info (`panels/`): `InfoText` gives the `InfoLine`s the iOS app shows: of a room (`of`), for its right panel, its name and description
   (`MarkedText` splits them into `MarkedRun`s, plain or code, the commands between backticks, which the web pages
-  show through `MarkedTextElement_Emscripten`); of one Alto (`ofAlto`), for its card,
-  its kind and control RAM, its description and help, and its drives. `AltoCardLayout` places the parts of the card, the button that closes it at the left of its name and the power button at the right, and `PageOverHomeIndicator` gives a room the whole height of a wide page, and `PageAboveKeyboard` is the page a room has with the
+  show through `MarkedTextElement_Emscripten`); of one Alto (`ofAltoOfARoom`, or `ofTheOnlyAlto`, which leaves out what the panel already says), for its card,
+  its kind and control RAM, its description and help, and its drives. `AltoCardLayout` places the parts of the card, the button that closes it at the left of its name and Screenshot and the power button side by side under them, `PartsStack` puts its parts that fold (`PanelPart`) one under the other, `PartTitleLayout` places the icon, name, detail and chevron of the title of a part, `ActivityLayout` the bars, lamps and details of the hardware activity, `PrintTrayLayout` the row of sheets and Share PDF, and `AppearanceLayout` the choices of Appearance, in the right panel. `TurnGuide` (`help/`) holds the current turn of a room and gives each Alto the title, the steps and the other commands its card shows. `PageOverHomeIndicator` gives a room the whole height of a wide page, and `PageAboveKeyboard` is the page a room has with the
   keyboard open. `AltoStatus` keeps the status of the
   Alto: running, at the speed its `SpeedMeter` measures, with a warning below real time, or where it halted.
   `SpeedBars` keeps the last 40 `Speed`s of an Alto, one a second, for the graph in its title: a bar each, as high as its
@@ -118,8 +118,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   the left of the sheet, which centres Gypsy's text; the first line is an inch below its top; and the printer is always ready, so it prints as fast as
   the program asks, faster than the real one.
 - Activity (`activity/`): `AltoHardwareActivity`, `DiabloLights`, `TaskTitle` (the name and the manual's title of each task), `TaskGroup` (emulator, disk, display...), `HeadsPlace` (where the heads of a drive are, as text), `ActivityJSON` (one frame
-  for the web panel) and `ActivityText` (the same frame as `InfoLine`s for the iOS info: running or halted, the cycles
-  of each task, four a line, the emulator's MPC and the Nova PC, each drive's lit lights and heads, the DAC's samples).
+  for the card of the web) and `ActivityReport` (the same frame for the card of the iOS app: an `ActivityGroup` for each bar, with its share of the cycles, an `ActivityDrive`
+  for each drive, with its lamps and heads, and the `ActivityDetail`s of the emulator, the tasks and the DAC).
 - Room (`room/`): `FocusableMachine`, what the focus of a room needs of each of its Altos: the `PacedInput` a host's
   input goes to, the `Pointer` that moves its mouse and the `AudioSink` it is heard through; `InterimSession` is one. `RoomFocus` holds which Alto of a room
   is focused: in the overview none is, and the host's `input()` goes to `NoMachine` (Null Object), whose
@@ -187,6 +187,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   how to do its demo. `sections()` are the names of the shared texts it includes (`resources/help/shared/`), `with` puts
   them inside, and `html` gives what a host shows (`HelpHTML`): each step with the label of its Alto, and each command as a
   button with the machine it is for and what it types. The format is in `resources/help/README.md`.
+  `HelpTurns` is the help of a room of several Altos as a script of turns: `room()` its text with a button for each turn in place of the steps, and `stepsOf` the steps of one turn and the button of the next.
+  `MoreCommands` lists the commands of an Alto that no step types.
   `HelpPage` makes it a whole page for a host with a web view, with the `help` of the JSON when there is no text,
   and the label, the help and the `SnapshotNotes` (the description and author typed by whoever saved it, shown as typed) of the snapshot the room starts from, if any, above it. `usingInterim()` is the page of the general help,
   `resources/help/using-interim.html`, and `about()` that of the text on the Alto, `resources/help/about.html`, unfolded. The page tells its host

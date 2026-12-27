@@ -1,13 +1,14 @@
 #import "AltoSpeedView.h"
 #import "AltoTitleView.h"
+#import "RoomPalette.h"
 
 #import <XCTest/XCTest.h>
 
 #include "session/Speed.hpp"
 
-static const CGRect  ABOVE    = { { 100, 50 }, { 400, 22 } };
-static const CGRect  ON_LEFT  = { { 100, 50 }, { 22, 400 } };
-static const CGRect  NARROW   = { { 100, 50 }, { 60, 22 } };
+static const CGRect  ABOVE    = { { 100, 50 }, { 400, 36 } };
+static const CGRect  ON_LEFT  = { { 100, 50 }, { 36, 400 } };
+static const CGRect  NARROW   = { { 100, 50 }, { 60, 36 } };
 static const CGFloat ROUNDING = 0.01;
 
 @interface AltoTitleViewTests : XCTestCase
@@ -21,15 +22,16 @@ static const CGFloat ROUNDING = 0.01;
   _title = [[AltoTitleView alloc] initWithLabel:@"101 Alto II XM"];
 }
 
-- (void)testShowsTheLabelOfItsAltoWithAnArrowThatSaysItOpens {
-  XCTAssertEqualObjects([_title.nameButton titleForState:UIControlStateNormal], @"▾ 101 Alto II XM");
+- (void)testShowsTheLabelOfItsAltoWithAChevronThatSaysItOpens {
+  XCTAssertEqualObjects(_title.nameButton.configuration.attributedTitle.string, @"101 Alto II XM");
+  XCTAssertEqualObjects(_title.nameButton.configuration.image, [UIImage systemImageNamed:@"chevron.down"]);
 }
 
 - (void)testTakesTheWholePlaceAboveItsScreen {
   [_title placeIn:ABOVE turned:NO];
   XCTAssertEqualWithAccuracy(CGRectGetMinX(_title.frame), 100, ROUNDING);
   XCTAssertEqualWithAccuracy(CGRectGetMinY(_title.frame), 50, ROUNDING);
-  XCTAssertEqualWithAccuracy(CGRectGetHeight(_title.frame), 22, ROUNDING);
+  XCTAssertEqualWithAccuracy(CGRectGetHeight(_title.frame), 36, ROUNDING);
   XCTAssertEqualWithAccuracy(CGRectGetWidth(_title.frame), 400, ROUNDING);
 }
 
@@ -41,8 +43,7 @@ static const CGFloat ROUNDING = 0.01;
 - (void)testStartsWithTheNameAndEndsWithTheIcon {
   [_title placeIn:ABOVE turned:NO];
   [_title layoutIfNeeded];
-  [_title.nameButton layoutIfNeeded];
-  XCTAssertLessThan(CGRectGetMinX([_title convertRect:_title.nameButton.titleLabel.bounds fromView:_title.nameButton.titleLabel]), 10);
+  XCTAssertEqual(CGRectGetMinX(_title.nameButton.frame), 10);
   XCTAssertEqualWithAccuracy(CGRectGetMaxX(_title.aloneButton.frame), 400, ROUNDING);
 }
 
@@ -52,7 +53,7 @@ static const CGFloat ROUNDING = 0.01;
   [_title placeIn:ON_LEFT turned:YES];
   XCTAssertEqualWithAccuracy(CGRectGetMinX(_title.frame), 100, ROUNDING);
   XCTAssertEqualWithAccuracy(CGRectGetMinY(_title.frame), 50, ROUNDING);
-  XCTAssertEqualWithAccuracy(CGRectGetWidth(_title.frame), 22, ROUNDING);
+  XCTAssertEqualWithAccuracy(CGRectGetWidth(_title.frame), 36, ROUNDING);
   XCTAssertEqualWithAccuracy(CGRectGetHeight(_title.frame), 400, ROUNDING);
   [_title layoutIfNeeded];
   const CGRect name  = [_title convertRect:_title.nameButton.frame toView:page];
@@ -67,15 +68,30 @@ static const CGFloat ROUNDING = 0.01;
   XCTAssertEqualWithAccuracy(CGRectGetMaxX(_title.speedView.frame), CGRectGetMinX(_title.aloneButton.frame), ROUNDING);
 }
 
-- (void)testCutsTheNameAndNotTheSpeedWhereBothDoNotFit {
-  [_title placeIn:CGRectMake(100, 50, 100, 22) turned:NO];
+- (void)testLeavesOutTheSpeedOverANarrowScreen {
+  [_title placeIn:CGRectMake(100, 50, 350, 36) turned:NO];
   [_title layoutIfNeeded];
-  XCTAssertLessThan(CGRectGetWidth(_title.nameButton.frame), [_title.nameButton sizeThatFits:CGSizeZero].width);
-  XCTAssertTrue(CGRectContainsRect(_title.speedView.bounds, _title.speedView.figureLabel.frame));
+  XCTAssertTrue(_title.speedView.hidden);
+  XCTAssertFalse(_title.aloneButton.hidden);
+}
+
+- (void)testShowsOnlyTheNameSmallerOverAThumbnail {
+  [_title placeIn:CGRectMake(100, 50, 140, 36) turned:NO];
+  [_title layoutIfNeeded];
+  XCTAssertTrue(_title.aloneButton.hidden);
+  XCTAssertNil(_title.nameButton.configuration.image);
+  XCTAssertEqual([self fontOfTheName].pointSize, 11);
+  [_title placeIn:ABOVE turned:NO];
+  [_title layoutIfNeeded];
+  XCTAssertEqual([self fontOfTheName].pointSize, 15);
+}
+
+- (UIFont*)fontOfTheName {
+  return [_title.nameButton.configuration.attributedTitle attribute:NSFontAttributeName atIndex:0 effectiveRange:nil];
 }
 
 - (void)testShowsTheNameBoldAndBiggerThanTheSpeed {
-  UIFont* name = _title.nameButton.titleLabel.font;
+  UIFont* name = [self fontOfTheName];
   XCTAssertTrue((name.fontDescriptor.symbolicTraits & UIFontDescriptorTraitBold) != 0);
   XCTAssertGreaterThan(name.pointSize, _title.speedView.figureLabel.font.pointSize);
 }
@@ -92,15 +108,16 @@ static const CGFloat ROUNDING = 0.01;
 - (void)testStandsUprightAgainAboveItsScreen {
   [_title placeIn:ON_LEFT turned:YES];
   [_title placeIn:ABOVE turned:NO];
-  XCTAssertEqualWithAccuracy(CGRectGetHeight(_title.frame), 22, ROUNDING);
+  XCTAssertEqualWithAccuracy(CGRectGetHeight(_title.frame), 36, ROUNDING);
 }
 
-- (void)testTellsTheFocusedAltoByItsColour {
-  UIColor* unfocused = _title.backgroundColor;
+- (void)testTellsTheFocusedAltoInLightBlueWithADarkName {
   [_title showFocused:YES];
-  XCTAssertNotEqualObjects(_title.backgroundColor, unfocused);
+  XCTAssertEqualObjects(_title.backgroundColor, RoomPalette.accent);
+  XCTAssertEqualObjects(_title.nameButton.configuration.baseForegroundColor, RoomPalette.background);
   [_title showFocused:NO];
-  XCTAssertEqualObjects(_title.backgroundColor, unfocused);
+  XCTAssertEqualObjects(_title.backgroundColor, RoomPalette.unfocusedTitle);
+  XCTAssertEqualObjects(_title.nameButton.configuration.baseForegroundColor, UIColor.whiteColor);
 }
 
 - (void)testSaysWhatItsIconDoes {

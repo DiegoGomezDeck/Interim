@@ -12,6 +12,9 @@ struct AltoKeyCap {
   int         row;
   double      column;
   double      width;
+
+  bool isSpecial() const;
+
 };
 
 

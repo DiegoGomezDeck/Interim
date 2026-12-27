@@ -1,6 +1,7 @@
 #import "HelpPageViewController.h"
 
 #import "HelpView.h"
+#import "LobbyBar.h"
 #import "LobbyPalette.h"
 
 @implementation HelpPageViewController {
@@ -12,25 +13,21 @@
   if (self) {
     _helpView  = helpView;
     self.title = title;
-    [self dressTheBar];
+    [LobbyBar dress:self.navigationItem];
   }
   return self;
 }
 
-- (void)dressTheBar {
-  UINavigationBarAppearance* bar = [[UINavigationBarAppearance alloc] init];
-  [bar configureWithOpaqueBackground];
-  bar.backgroundColor                      = LobbyPalette.surface;
-  bar.titleTextAttributes                  = @{ NSForegroundColorAttributeName : LobbyPalette.text };
-  self.navigationItem.standardAppearance   = bar;
-  self.navigationItem.compactAppearance    = bar;
-  self.navigationItem.scrollEdgeAppearance = bar;
-}
-
 - (void)viewDidLoad {
   [super viewDidLoad];
-  self.view.backgroundColor = UIColor.blackColor;
+  self.view.backgroundColor = LobbyPalette.beige;
+  _helpView.backgroundColor = LobbyPalette.background;
   [self.view addSubview:_helpView];
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+  [super viewWillAppear:animated];
+  self.navigationController.navigationBar.tintColor = LobbyPalette.text;
 }
 
 - (void)viewDidLayoutSubviews {

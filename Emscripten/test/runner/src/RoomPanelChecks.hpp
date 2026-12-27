@@ -1,0 +1,48 @@
+#ifndef RoomPanelChecks_hpp
+#define RoomPanelChecks_hpp
+
+#include "BrowserTests.hpp"
+#include "CheckList.hpp"
+#include "Device.hpp"
+#include "JSON.hpp"
+#include "Report.hpp"
+#include "Room.hpp"
+
+#include <memory>
+#include <string>
+
+
+class RoomPanelChecks {
+private:
+  static const std::string TWO_ALTOS;
+  static const std::string PANEL;
+  static const std::string TAB;
+  static const std::string NOTICE;
+  static const std::string START_THE_CLOCK_OF_THE_NOTICE;
+  static const std::string DRAW_ON_THE_SCREEN;
+
+  const BrowserTests& _tests;
+
+  std::unique_ptr<Room> roomOfTwo(const Device& device = Room::WINDOW) const;
+
+  void testPanelHasTheNameTheButtonsAndTheParts(Report& report) const;
+
+  void testTabOpensThePanelAndItsCloseGivesItBack(Report& report) const;
+
+  void testPageWithNoRoomLeadsToTheLobby(Report& report) const;
+
+  void testNoticeThatItRunsPassesAndAnErrorStays(Report& report) const;
+
+  void testScreenshotOfTheCardHasThePointsOfTheAlto(Report& report) const;
+
+  void testCardStaysUnderTheTitleOfItsAlto(Report& report) const;
+
+public:
+  explicit RoomPanelChecks(const BrowserTests& tests);
+
+  void addTo(CheckList& checks) const;
+
+};
+
+
+#endif

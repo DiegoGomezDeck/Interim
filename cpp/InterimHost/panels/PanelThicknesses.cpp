@@ -17,7 +17,12 @@ double PanelThicknesses::keysetPanel() const {
 }
 
 double PanelThicknesses::rightPanel() const {
-  return atMost(RIGHT_PANEL, RIGHT_PANEL_PER_WIDTH);
+  const double shortSide = std::min(_page.width(), _page.height());
+  return shortSide < NARROWEST_IPAD ? RIGHT_PANEL_ON_AN_IPHONE * shortSide : std::max(LEAST_ON_AN_IPAD, RIGHT_PANEL_ON_AN_IPAD * shortSide);
+}
+
+bool PanelThicknesses::rightPanelCoversTheRoom() const {
+  return rightPanel() > MOST_OF_THE_ROOM * _page.width();
 }
 
 double PanelThicknesses::atMost(double thickness, double perWidth) const {

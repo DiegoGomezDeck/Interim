@@ -1,0 +1,51 @@
+#ifndef HelpTurns_hpp
+#define HelpTurns_hpp
+
+#include <string>
+#include <vector>
+
+
+class HelpTurns {
+private:
+  struct Turn {
+    size_t      machine;
+    std::string sentence;
+    std::string steps;
+  };
+
+  static const std::string STEP;
+  static const std::string SENTENCE;
+  static const std::string SENTENCE_END;
+  static const std::string STEPS;
+  static const std::string STEPS_END;
+
+  const std::vector<std::string> _labels;
+  std::string                    _before;
+  std::vector<Turn>              _turns;
+  std::string                    _after;
+
+  void add(const std::string& step);
+
+  std::string labelOf(size_t machine) const;
+
+  std::string buttonOf(int turn, const std::string& kind, const std::string& prefix) const;
+
+  std::string withCommands(const std::string& fragment) const;
+
+public:
+  HelpTurns(const std::string& fragment, const std::vector<std::string>& labels);
+
+  int size() const;
+
+  int machineOf(int turn) const;
+
+  std::string room() const;
+
+  std::string whole() const;
+
+  std::string stepsOf(int turn) const;
+
+};
+
+
+#endif

@@ -8,12 +8,11 @@
 
 
 enum class InfoStyle {
-  NAME,
-  DETAILS,
   DESCRIPTION,
   HELP,
   HEADING,
-  TEXT
+  TEXT,
+  FIELD
 };
 
 class InfoLine {

@@ -4,6 +4,8 @@
 #include "NamedSnapshot.hpp"
 #include "Room.hpp"
 #include "RunFolder.hpp"
+#include "help/HelpText.hpp"
+#include "help/HelpTurns.hpp"
 #include "help/SnapshotNotes.hpp"
 
 #include <string>
@@ -30,7 +32,11 @@ private:
 
   std::string pageOf(const std::string& name) const;
 
-  std::string withItsSections(const std::string& fragment, const std::vector<std::string>& labels) const;
+  std::string missingCommandsOf(const Room& room, const std::string& demo, int machine) const;
+
+  std::string withItsSections(const std::string& fragment) const;
+
+  HelpText wholeTextOf(const std::string& fragment) const;
 
   static std::string unfolded(const std::string& fragment);
 
@@ -50,6 +56,12 @@ public:
   std::string of(const Room& room, const std::string& demo) const;
 
   std::string of(const Room& room, const std::string& demo, const NamedSnapshot& snapshot, const SnapshotNotes& notes) const;
+
+  HelpTurns turnsOf(const Room& room, const std::string& demo) const;
+
+  std::string stepsOf(const Room& room, const std::string& demo, int turn) const;
+
+  std::string moreCommandsOf(const Room& room, const std::string& demo, int machine) const;
 
   std::string usingInterim() const;
 

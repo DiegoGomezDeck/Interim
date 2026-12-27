@@ -415,7 +415,7 @@ void SnapshotChecks::testLobbySaysWhyASnapshotFromTheComputerDoesNotOpen(Report&
   report.check("lobby: a damaged snapshot of the computer is not started, and the page says why", damaged["status"] == JSON("Not started: the snapshot is damaged"), damaged.stringify());
   const Room other(_tests, "?snapshot=other.snapshot");
   const JSON lost = other.statusOnceSettled();
-  report.check("room: a browser without the snapshot its address names says to open it again", lost == JSON("Not started: other.snapshot is a file of your computer, and this browser does not have it: open it again from Info."), lost.stringify());
+  report.check("room: a browser without the snapshot its address names says to open it again", lost == JSON("Not started: other.snapshot is a file of your computer, and this browser does not have it: open it again from the Lobby."), lost.stringify());
   if (skipsWithoutTheTimeServerSnapshot(report, "a snapshot with no room says where to open it")) {
     return;
   }

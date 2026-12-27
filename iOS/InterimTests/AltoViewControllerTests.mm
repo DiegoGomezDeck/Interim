@@ -1,4 +1,5 @@
 #import "AltoKeyboardView.h"
+#import "AppearanceView.h"
 #import "AltoCardView.h"
 #import "AltoScreenFake.hpp"
 #import "AltoScreenView.h"
@@ -13,13 +14,15 @@
 #import "InputDevicesComparison.hpp"
 #import "KeyPressFake.h"
 #import "KeyboardPanelView.h"
-#import "LookChoiceButton.h"
+#import "LookChoiceSwatches.h"
 #import "KeysetView.h"
 #import "MouseButtonsView.h"
+#import "PanelPartView.h"
 #import "RightPanelView.h"
 #import "RoomOfOneFake.hpp"
 #import "RoomScreensView.h"
 #import "TestRuns.hpp"
+#import "TileButton.h"
 
 #import <XCTest/XCTest.h>
 
@@ -258,15 +261,15 @@ static std::string folderWithTheBackgroundImage() {
 
 - (void)testShowsTheInfoOfTheRunInThePanelOfTheRightEdge {
   [self layOutThePage];
-  XCTAssertEqual(_panelInfoView.superview, [self rightPanelOf:_controller]);
+  XCTAssertEqual([self rightPanelOf:_controller].infoPart.body, _panelInfoView);
 }
 
 - (void)testGivesTheRightPanelRoomToReadTheInfoOfTheRun {
   [self layOutThePage];
   [_controller.panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
   [_controller.view layoutIfNeeded];
-  XCTAssertEqual(CGRectGetWidth([self rightPanelOf:_controller].frame), 336);
-  XCTAssertEqual(CGRectGetWidth(_panelInfoView.frame), 320);
+  XCTAssertEqual(CGRectGetWidth([self rightPanelOf:_controller].frame), 417 - 18);
+  XCTAssertEqual(CGRectGetWidth(_panelInfoView.frame), CGRectGetWidth([self rightPanelOf:_controller].infoPart.frame));
 }
 
 - (void)testNarrowsTheRightPanelOnAnIPhoneAndLeavesTheScreenShowingBesideIt {
@@ -274,7 +277,24 @@ static std::string folderWithTheBackgroundImage() {
   [_controller.panels openAtEdge:Edge::RIGHT];
   [_controller.view layoutIfNeeded];
   XCTAssertEqual(CGRectGetMinX([_controller.panels panelAtEdge:Edge::RIGHT].frame), 37.5);
-  XCTAssertEqual(CGRectGetWidth([self rightPanelOf:_controller].frame), 313.5);
+  XCTAssertEqual(CGRectGetWidth([self rightPanelOf:_controller].frame), 337.5 - 18);
+}
+
+- (void)testHeadsTheRightPanelWithTheNameOfTheRoom {
+  [self layOutThePage];
+  [_controller nameTheRoom:@"Laurel and Ivy"];
+  XCTAssertEqualObjects([self rightPanelOf:_controller].nameLabel.text, @"Laurel and Ivy");
+}
+
+- (void)testATurnClosesTheRightPanelWhereItCoversTheRoomAndLeavesItOpenWhereTheCardFitsBesideIt {
+  [self layOutThePage:IPHONE_SE_PAGE];
+  [_controller.panels openAtEdge:Edge::RIGHT];
+  [_controller showTurn:1];
+  XCTAssertFalse([_controller.panels isOpenAtEdge:Edge::RIGHT]);
+  [self layOutThePage];
+  [_controller.panels openAtEdge:Edge::RIGHT];
+  [_controller showTurn:1];
+  XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
 }
 
 - (void)testFitsThePanelsToThePageWhenItChanges {
@@ -392,8 +412,8 @@ static std::string folderWithTheBackgroundImage() {
   UIAlertController* alert = [self tapLobby];
   XCTAssertTrue([alert isKindOfClass:UIAlertController.class]);
   XCTAssertEqual(alert.preferredStyle, UIAlertControllerStyleAlert);
-  XCTAssertEqualObjects(alert.title, @"Back to the lobby?");
-  XCTAssertEqualObjects([alert.actions valueForKey:@"title"], (@[ @"Back to the lobby", @"Cancel" ]));
+  XCTAssertEqualObjects(alert.title, @"Back to the Lobby?");
+  XCTAssertEqualObjects([alert.actions valueForKey:@"title"], (@[ @"Back to the Lobby", @"Cancel" ]));
   XCTAssertEqual(alert.actions[0].style, UIAlertActionStyleDestructive);
   XCTAssertEqual(alert.actions[1].style, UIAlertActionStyleCancel);
 }
@@ -410,9 +430,9 @@ static std::string folderWithTheBackgroundImage() {
     left++;
   }];
   UIAlertController* alert = (UIAlertController*) _recorder.presented;
-  XCTAssertEqualObjects(alert.title, @"Back to the lobby?");
+  XCTAssertEqualObjects(alert.title, @"Back to the Lobby?");
   XCTAssertEqual(left, 0);
-  [self choose:@"Back to the lobby" in:alert];
+  [self choose:@"Back to the Lobby" in:alert];
   XCTAssertEqual(left, 1);
   XCTAssertEqual(_lobbyRequests.requests, 0);
 }
@@ -435,7 +455,7 @@ static std::string folderWithTheBackgroundImage() {
 }
 
 - (void)testConfirmingTellsTheDelegateToGoBackToTheLobby {
-  [self choose:@"Back to the lobby" in:[self tapLobby]];
+  [self choose:@"Back to the Lobby" in:[self tapLobby]];
   XCTAssertEqual(_lobbyRequests.requests, 1);
 }
 
@@ -444,9 +464,9 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertEqual(_lobbyRequests.requests, 0);
 }
 
-- (void)testTheSaveButtonAsksTheDelegateToSaveAtOnce {
+- (void)testTheSnapshotButtonAsksTheDelegateToSaveAtOnce {
   [self showTheRecorder];
-  [[self rightPanelOf:_recorder].saveButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [[self rightPanelOf:_recorder].snapshotButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
   XCTAssertEqual(_lobbyRequests.saves, 1);
   XCTAssertNil(_recorder.presented);
 }
@@ -527,18 +547,18 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertFalse(_stage->focused().has_value());
 }
 
-- (void)testTheTitleBarsBoxHidesTheTitlesOfAllTheAltosAndShowsThemAgain {
+- (void)testTheTitleBarsSwitchHidesTheTitlesOfAllTheAltosAndShowsThemAgain {
   RoomScreensView* roomScreens = [self roomScreens];
   [self layOutThePage];
   [_controller showRoomScreens:roomScreens];
-  UIButton* titleBars = [self rightPanelOf:_controller].titleBarsButton;
+  UISwitch* titleBars = [self rightPanelOf:_controller].appearanceView.titleBarsSwitch;
   XCTAssertTrue(roomScreens.showsTitles);
-  [titleBars sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  titleBars.on = NO;
+  [titleBars sendActionsForControlEvents:UIControlEventValueChanged];
   XCTAssertFalse(roomScreens.showsTitles);
-  XCTAssertFalse(titleBars.selected);
-  [titleBars sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  titleBars.on = YES;
+  [titleBars sendActionsForControlEvents:UIControlEventValueChanged];
   XCTAssertTrue(roomScreens.showsTitles);
-  XCTAssertTrue(titleBars.selected);
 }
 
 - (void)testPaintsTheChosenBackgroundOverTheImageOfTheRoomAndGivesItBack {
@@ -546,7 +566,7 @@ static std::string folderWithTheBackgroundImage() {
   [self layOutThePage];
   [_controller showRoomScreens:roomScreens];
   [_controller showBackgroundOf:runOnBackgroundImageThat("fill") inFolder:folderWithTheBackgroundImage()];
-  LookChoiceButton* background = [self rightPanelOf:_controller].backgroundButton;
+  LookChoiceSwatches* background = [self rightPanelOf:_controller].appearanceView.background;
   [background chooseAt:2];
   NSArray<UIView*>* shown = _controller.view.subviews;
   XCTAssertEqualObjects(shown[1].backgroundColor, ([UIColor colorWithRed:0x80 / 255.0 green:0x80 / 255.0 blue:0x80 / 255.0 alpha:1]));
@@ -570,7 +590,7 @@ static std::string folderWithTheBackgroundImage() {
   RoomScreensView* roomScreens = [self roomScreens];
   [self layOutThePage];
   [_controller showRoomScreens:roomScreens];
-  LookChoiceButton* border = [self rightPanelOf:_controller].borderButton;
+  LookChoiceSwatches* border = [self rightPanelOf:_controller].appearanceView.border;
   XCTAssertEqualObjects(roomScreens.borderColor, UIColor.blackColor);
   [border chooseAt:2];
   XCTAssertEqualObjects(roomScreens.borderColor, UIColor.whiteColor);
@@ -591,7 +611,7 @@ static std::string folderWithTheBackgroundImage() {
   [_controller showRoomScreens:[self roomScreens]];
   [_controller followScreenView:_otherScreenView];
   XCTAssertEqual(_otherScreenView.gestureRecognizers.count, 2u);
-  XCTAssertEqual(_panelInfoView.superview, [self rightPanelOf:_controller]);
+  XCTAssertEqual([self rightPanelOf:_controller].infoPart.body, _panelInfoView);
 }
 
 - (void)testTakesTheFingersOffEveryScreenBackInTheOverview {
@@ -614,7 +634,7 @@ static std::string folderWithTheBackgroundImage() {
 }
 
 - (AltoCardView*)card {
-  return [[AltoCardView alloc] initWithLabel:@"One" run:TestRuns::blank()];
+  return [[AltoCardView alloc] initWithLabel:@"One" run:TestRuns::blank() alone:NO];
 }
 
 - (void)showTheRecorder {

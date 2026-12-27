@@ -1,19 +1,22 @@
 #import "AltoViewController.h"
 
 #import "AltoScreenView.h"
+#import "AppearanceView.h"
 #import "EdgePanelsController.h"
+#import "HelpView.h"
 #import "InfoView.h"
 #import "InputDevices_iOS.hpp"
 #import "KeyboardPanelView.h"
 #import "KeysetView.h"
 #import "LookChoice.h"
-#import "LookChoiceButton.h"
+#import "LookChoiceSwatches.h"
 #import "PageGeometry.hpp"
 #import "PasteboardTextSource.h"
 #import "RightPanelView.h"
 #import "RoomScreensView.h"
 #import "RunBackground.h"
 #import "RunCommandsMenu.h"
+#import "TileButton.h"
 #import "TouchMouse.h"
 
 #include "Run.hpp"
@@ -37,6 +40,7 @@ static NSString* stringOf(const std::string& text) {
   HardwareMouse*                    _mouse;
   TouchMouse*                       _touchMouse;
   RightPanelView*                   _rightPanel;
+  HelpView*                         _helpView;
   RoomScreensView*                  _roomScreens;
   KeyboardPanelView*                _keyboard;
   KeysetView*                       _keyset;
@@ -61,11 +65,11 @@ static NSString* stringOf(const std::string& text) {
     _ground       = [[UIView alloc] initWithFrame:CGRectZero];
     _ground.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [_rightPanel.lobbyButton addTarget:self action:@selector(askToGoBackToLobby) forControlEvents:UIControlEventPrimaryActionTriggered];
-    [_rightPanel.saveButton addTarget:self action:@selector(askToSave) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [_rightPanel.snapshotButton addTarget:self action:@selector(askToSave) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.storyButton addTarget:self action:@selector(askForTheStory) forControlEvents:UIControlEventPrimaryActionTriggered];
-    [_rightPanel.titleBarsButton addTarget:self action:@selector(showOrHideTheTitles) forControlEvents:UIControlEventPrimaryActionTriggered];
-    [_rightPanel.backgroundButton addTarget:self action:@selector(showTheChosenBackground) forControlEvents:UIControlEventValueChanged];
-    [_rightPanel.borderButton addTarget:self action:@selector(showTheChosenBorder) forControlEvents:UIControlEventValueChanged];
+    [_rightPanel.appearanceView.titleBarsSwitch addTarget:self action:@selector(showOrHideTheTitles) forControlEvents:UIControlEventValueChanged];
+    [_rightPanel.appearanceView.background addTarget:self action:@selector(showTheChosenBackground) forControlEvents:UIControlEventValueChanged];
+    [_rightPanel.appearanceView.border addTarget:self action:@selector(showTheChosenBorder) forControlEvents:UIControlEventValueChanged];
     [_keyboard.pasteButton addTarget:self action:@selector(pasteFromClipboard) forControlEvents:UIControlEventPrimaryActionTriggered];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(releaseTheInput) name:UIApplicationWillResignActiveNotification object:nil];
   }
@@ -78,7 +82,7 @@ static NSString* stringOf(const std::string& text) {
   [self.view addSubview:_screen];
   _panels = [[EdgePanelsController alloc] initWithPage:self.view];
   const PanelThicknesses thicknesses = [self panelThicknesses];
-  [_panels addOverlayPanel:_rightPanel atEdge:Edge::RIGHT thickness:thicknesses.rightPanel()];
+  [_panels addOverlayPanel:_rightPanel atEdge:Edge::RIGHT thickness:[self panelThicknessesInTheWholeView].rightPanel()];
   [_panels addPanel:_keyboard atEdge:Edge::BOTTOM thickness:thicknesses.keyboardPanel()];
   [_panels addPanel:_keyset atEdge:Edge::LEFT thickness:thicknesses.keysetPanel()];
   [_panels closeAtEdge:Edge::RIGHT onTapOf:_rightPanel.closeButton];
@@ -88,6 +92,10 @@ static NSString* stringOf(const std::string& text) {
 
 - (PanelThicknesses)panelThicknesses {
   return PanelThicknesses(PageGeometry::sizeOf(_panels.pageRect.size));
+}
+
+- (PanelThicknesses)panelThicknessesInTheWholeView {
+  return PanelThicknesses(PageGeometry::sizeOf(self.view.bounds.size));
 }
 
 - (void)viewDidLayoutSubviews {
@@ -102,7 +110,7 @@ static NSString* stringOf(const std::string& text) {
 
 - (void)fitThePanelsToThePage {
   const PanelThicknesses thicknesses = [self panelThicknesses];
-  [_panels resizePanelAtEdge:Edge::RIGHT thickness:thicknesses.rightPanel()];
+  [_panels resizePanelAtEdge:Edge::RIGHT thickness:[self panelThicknessesInTheWholeView].rightPanel()];
   [_panels resizePanelAtEdge:Edge::BOTTOM thickness:thicknesses.keyboardPanel()];
   [_panels resizePanelAtEdge:Edge::LEFT thickness:thicknesses.keysetPanel()];
 }
@@ -172,13 +180,17 @@ static NSString* stringOf(const std::string& text) {
   }
 }
 
+- (void)nameTheRoom:(NSString*)name {
+  _rightPanel.nameLabel.text = name;
+}
+
 - (void)showRoomScreens:(RoomScreensView*)roomScreens {
   if (self.isViewLoaded) {
     [self showInPlaceOfTheScreen:roomScreens];
   }
   _screen                  = roomScreens;
   _roomScreens             = roomScreens;
-  _roomScreens.showsTitles = _rightPanel.titleBarsButton.selected;
+  _roomScreens.showsTitles = _rightPanel.appearanceView.titleBarsSwitch.on;
   [self showTheChosenBorder];
   _altos                   = (int) roomScreens.titleViews.count;
   [_touchMouse followScreenView:nil];
@@ -189,13 +201,11 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)showOrHideTheTitles {
-  UIButton* titleBars      = _rightPanel.titleBarsButton;
-  titleBars.selected       = !titleBars.selected;
-  _roomScreens.showsTitles = titleBars.selected;
+  _roomScreens.showsTitles = _rightPanel.appearanceView.titleBarsSwitch.on;
 }
 
 - (void)showTheChosenBackground {
-  UIColor* color          = _rightPanel.backgroundButton.chosen.color;
+  UIColor* color          = _rightPanel.appearanceView.background.chosen.color;
   _roomScreens.aloneColor = color == nil ? _roomColor : UIColor.clearColor;
   [_ground removeFromSuperview];
   if (color != nil) {
@@ -206,7 +216,7 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)showTheChosenBorder {
-  _roomScreens.borderColor = _rightPanel.borderButton.chosen.color;
+  _roomScreens.borderColor = _rightPanel.appearanceView.border.chosen.color;
 }
 
 - (void)showInPlaceOfTheScreen:(UIView*)roomScreens {
@@ -222,7 +232,15 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView {
+  _helpView = helpView;
   [_rightPanel showHelpView:helpView usingInterimView:usingInterimView];
+}
+
+- (void)showTurn:(NSInteger)turn {
+  [_helpView markTurn:turn];
+  if ([self panelThicknessesInTheWholeView].rightPanelCoversTheRoom()) {
+    [_panels closeAtEdge:Edge::RIGHT];
+  }
 }
 
 - (void)offerStory {

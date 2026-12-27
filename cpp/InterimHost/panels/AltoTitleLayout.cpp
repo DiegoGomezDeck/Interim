@@ -9,10 +9,22 @@ AltoTitleLayout::AltoTitleLayout(const PageSize& title, double nameLength) :
 {
 }
 
+bool AltoTitleLayout::showsTheIcons() const {
+  return _title.width() > LONGEST_THUMBNAIL;
+}
+
+bool AltoTitleLayout::showsTheSpeed() const {
+  return _title.width() > LONGEST_WITH_NO_SPEED;
+}
+
+double AltoTitleLayout::padding() const {
+  return showsTheIcons() ? PADDING : THUMBNAIL_PADDING;
+}
+
 int AltoTitleLayout::bars() const {
-  const double withoutBars = PADDING + _nameLength + PADDING + SPEED_PADDING + FIGURE_LENGTH + SPEED_PADDING + ICON_LENGTH;
-  const double free        = _title.width() - withoutBars - SPEED_PADDING;
-  return std::clamp(static_cast<int>((free + BAR_GAP) / (BAR_WIDTH + BAR_GAP)), 0, MOST_BARS);
+  const double withoutBars = PADDING + _nameLength + PADDING + SPEED_PADDING + FIGURE_GAP + FIGURE_LENGTH + SPEED_PADDING + ICON_LENGTH;
+  const double free        = _title.width() - withoutBars;
+  return showsTheSpeed() ? std::clamp(static_cast<int>((free + BAR_GAP) / (BAR_WIDTH + BAR_GAP)), 0, MOST_BARS) : 0;
 }
 
 double AltoTitleLayout::barsLength() const {
@@ -20,25 +32,33 @@ double AltoTitleLayout::barsLength() const {
 }
 
 double AltoTitleLayout::speedLength() const {
-  return SPEED_PADDING + (bars() > 0 ? barsLength() + SPEED_PADDING : 0) + FIGURE_LENGTH + SPEED_PADDING;
+  if (!showsTheSpeed()) {
+    return 0;
+  }
+  return SPEED_PADDING + (bars() > 0 ? barsLength() + FIGURE_GAP : 0) + FIGURE_LENGTH + SPEED_PADDING;
+}
+
+double AltoTitleLayout::speedHeight() const {
+  return _title.height() - 2 * SPEED_MARGIN;
 }
 
 PageRect AltoTitleLayout::nameFrame() const {
-  return PageRect(PADDING, 0, std::max(0.0, speedFrame().minX() - 2 * PADDING), _title.height());
+  return PageRect(padding(), 0, std::max(0.0, speedFrame().minX() - 2 * padding()), _title.height());
 }
 
 PageRect AltoTitleLayout::speedFrame() const {
-  return PageRect(aloneFrame().minX() - speedLength(), 0, speedLength(), _title.height());
+  return PageRect(aloneFrame().minX() - speedLength(), SPEED_MARGIN, speedLength(), speedHeight());
 }
 
 PageRect AltoTitleLayout::barsFrame() const {
-  return PageRect(SPEED_PADDING, BARS_MARGIN, barsLength(), _title.height() - 2 * BARS_MARGIN);
+  return PageRect(SPEED_PADDING, (speedHeight() - BARS_HEIGHT) / 2, barsLength(), BARS_HEIGHT);
 }
 
 PageRect AltoTitleLayout::figureFrame() const {
-  return PageRect(speedLength() - SPEED_PADDING - FIGURE_LENGTH, 0, FIGURE_LENGTH, _title.height());
+  return PageRect(speedLength() - SPEED_PADDING - FIGURE_LENGTH, 0, FIGURE_LENGTH, speedHeight());
 }
 
 PageRect AltoTitleLayout::aloneFrame() const {
-  return PageRect(_title.width() - ICON_LENGTH, 0, ICON_LENGTH, _title.height());
+  const double length = showsTheIcons() ? ICON_LENGTH : 0;
+  return PageRect(_title.width() - length, 0, length, _title.height());
 }

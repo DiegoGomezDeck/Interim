@@ -1,0 +1,45 @@
+#ifndef AppearanceLayout_hpp
+#define AppearanceLayout_hpp
+
+#include "panels/PageRect.hpp"
+
+
+class AppearanceLayout {
+private:
+  static constexpr double LEFT              = 14;
+  static constexpr double RIGHT             = 8;
+  static constexpr double TITLE_BARS_HEIGHT = 48;
+  static constexpr double LINE              = 1;
+  static constexpr double PADDING           = 4;
+  static constexpr double NAME_WIDTH        = 88;
+  static constexpr double NAME_HEIGHT       = 33;
+  static constexpr double NAME_GAP          = 8;
+  static constexpr double SWATCHES_HEIGHT   = 44;
+  static constexpr double LEAST_SWATCHES    = 270;
+  static constexpr int    LOOKS             = 2;
+
+  const double _width;
+
+  double besideTheName() const;
+
+  bool fitsBesideTheName() const;
+
+  PageRect swatchesFrame() const;
+
+public:
+  explicit AppearanceLayout(double width);
+
+  PageRect titleBarsFrame() const;
+
+  PageRect lookFrame(int look) const;
+
+  PageRect lookNameFrame() const;
+
+  PageRect swatchFrame(int swatch, int swatches) const;
+
+  double height() const;
+
+};
+
+
+#endif

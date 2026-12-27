@@ -2,7 +2,7 @@
 <details data-include="disks"></details>
 <details data-include="ivy-pack"></details>
 <ol>
-  <li data-machine="0">
+  <li data-machine="0" data-turn="Install it and start it.">
     <h3>Install the Alto system</h3>
     <p>This disk is as new, and asks for its owner once.</p>
     <p><code class="type">Install</code></p>
@@ -18,7 +18,7 @@
     <p><code class="type">RunMesa Gateway</code></p>
     <p class="see">A window lists what it starts. In about two minutes its last lines are those of <samp>HostWatcher</samp> and <samp>TimeChecker</samp>.</p>
   </li>
-  <li data-machine="1">
+  <li data-machine="1" data-turn="Give it a date near 1984 and start the server.">
     <h3>Give Ivy a date</h3>
     <p><code class="type">SetTime/mz</code></p>
     <p>At <samp>Enter date and time</samp></p>
@@ -32,7 +32,7 @@
     <p><code class="type">IFS</code></p>
     <p class="see">The screen goes black, with a small moving cursor. Ivy works with nothing else to show.</p>
   </li>
-  <li data-machine="2">
+  <li data-machine="2" data-turn="Sign in, and start Poppy.">
     <h3>Sign in as Alan</h3>
     <p><code class="type">Login</code></p>
     <p>At <samp>User Name:</samp></p>
@@ -48,7 +48,7 @@
     <p><code class="type">alto</code></p>
     <p>Ivy asks for it, and Poppy does not take it from the Executive.</p>
   </li>
-  <li data-machine="3">
+  <li data-machine="3" data-turn="Sign in, and start Poppy too.">
     <h3>Sign in as Adele</h3>
     <p><code class="type">Login</code></p>
     <p>At <samp>User Name:</samp></p>
@@ -64,21 +64,14 @@
     <p><code class="type">alto</code></p>
     <p>Ivy asks for it, and Poppy does not take it from the Executive.</p>
   </li>
-  <li data-machine="2">
+  <li data-machine="2" data-turn="Open the documents, when the Gateway shows its last lines, and add a link.">
     <h3>Open the net of documents</h3>
     <p>Wait for the Gateway's last lines. Click <b class="red">RED</b> on <samp>Info</samp>.</p>
     <p class="see">In about 25 seconds, the first page. Its name, in the black line, begins with <samp>[Ivy]</samp>. The links turn bold one after another.</p>
     <details>
       <summary>If the page is empty</summary>
-      <p>Ivy was not ready, or did not take the password, or its disk is one made before it had these documents (<b>Make the disk of Ivy</b>, above). Wait for the Gateway, click <b class="red">RED</b> on <samp>Quit</samp>, start Poppy again and repeat its <samp>Login</samp>.</p>
+      <p>Ivy was not ready, or did not take the password, or its disk is one made before it had these documents (<b>Make the disk of Ivy</b>, in the help of the room). Wait for the Gateway, click <b class="red">RED</b> on <samp>Quit</samp>, start Poppy again and repeat its <samp>Login</samp>.</p>
     </details>
-  </li>
-  <li data-machine="2">
-    <h3>Follow two links</h3>
-    <p>Click <b class="red">RED</b> on <samp>Poppy</samp>, in the list, and there on <samp>How to Get Started Using Poppy</samp>.</p>
-    <p class="see">Each one is another file of Ivy, and takes about 20 seconds to come.</p>
-    <p>Click <b class="red">RED</b> on <samp>Back</samp>, twice.</p>
-    <p class="see">The list again.</p>
   </li>
   <li data-machine="2">
     <h3>Add a link</h3>
@@ -93,7 +86,7 @@
     <p><code class="type">Ftp Ivy Login/c Alan alto Store/s IvyPoppyDocumentation.Root$+ &lt;Poppy&gt;Documentation.Root+</code></p>
     <p class="see">The Executive again, in about half a minute.</p>
   </li>
-  <li data-machine="3">
+  <li data-machine="3" data-turn="Find the link of Alan, and add another.">
     <h3>Find the link of Alan</h3>
     <p>Click <b class="red">RED</b> on <samp>Info</samp>.</p>
     <p class="see">The same first page, and in it <samp>Fonts</samp> turns bold. Click <b class="red">RED</b> on it: it opens <samp>Directories</samp>, where Alan said.</p>
@@ -103,10 +96,12 @@
     <h3>Add one of hers</h3>
     <p>Do as Alan: <samp>Back</samp>, <samp>Define</samp>, another term, as <code>BCPL</code>, the place where it is explained, <samp>AsHere</samp> and <samp>Quit</samp>. Then:</p>
     <p><code class="type">Ftp Ivy Login/c Adele alto Store/s IvyPoppyDocumentation.Root$+ &lt;Poppy&gt;Documentation.Root+</code></p>
-    <p class="see">When Alan starts Poppy again, with its <samp>Login</samp>, and opens the net, both links are there.</p>
-    <p>The whole index is stored, not only the link: if two add links at once, those of the last one to store it stay.</p>
+    <p class="see">The Executive again, in about half a minute.</p>
   </li>
 </ol>
+<h3>Now follow the links</h3>
+<p>Start Poppy again on Alan's Alto, with its <samp>Login</samp>, and open the net: both links are there. A click of <b class="red">RED</b> on a bold word opens another file of Ivy, which takes about 20 seconds to come, as <samp>Poppy</samp>, in the list, and there <samp>How to Get Started Using Poppy</samp>. <samp>Back</samp> goes back one.</p>
+<p>The whole index is stored, not only the link: if two add links at once, those of the last one to store it stay.</p>
 <p>When you open the room again its disks are as the first time, Ivy's too, without the links you added. A snapshot keeps them.</p>
 <details data-include="mouse"></details>
 <details data-include="history-poppy"></details>

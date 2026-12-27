@@ -1,5 +1,6 @@
 #import "MouseButtonsView.h"
 
+#import "LobbyPalette.h"
 #import "PageGeometry.hpp"
 
 #include "panels/MouseButtonTouches.hpp"
@@ -7,9 +8,13 @@
 
 #include <memory>
 
-static const CGFloat CORNER_RADIUS = 10;
-static const CGFloat TINT_ALPHA    = 0.3;
-static const CGFloat TITLE_SIZE    = 14;
+static const CGFloat CORNER_RADIUS  = 10;
+static const CGFloat TITLE_SIZE     = 14;
+static const CGFloat FULL_COMPONENT = 255;
+
+static UIColor* colorOf(int red, int green, int blue) {
+  return [UIColor colorWithRed:red / FULL_COMPONENT green:green / FULL_COMPONENT blue:blue / FULL_COMPONENT alpha:1];
+}
 
 @implementation MouseButtonsView {
   std::shared_ptr<MouseButtonListener> _listener;
@@ -24,9 +29,9 @@ static const CGFloat TITLE_SIZE    = 14;
   if (self) {
     _listener                 = listener;
     _touches                  = std::make_unique<MouseButtonTouches>(_listener.get());
-    _red                      = [self addButtonTitled:@"RED" color:UIColor.systemRedColor];
-    _yellow                   = [self addButtonTitled:@"YELLOW" color:UIColor.systemYellowColor];
-    _blue                     = [self addButtonTitled:@"BLUE" color:UIColor.systemBlueColor];
+    _red                      = [self addButtonTitled:@"RED" color:colorOf(0xff, 0x45, 0x3a)];
+    _yellow                   = [self addButtonTitled:@"YELLOW" color:colorOf(0xff, 0xd6, 0x0a)];
+    _blue                     = [self addButtonTitled:@"BLUE" color:colorOf(0x40, 0x9c, 0xff)];
     self.multipleTouchEnabled = YES;
   }
   return self;
@@ -35,11 +40,11 @@ static const CGFloat TITLE_SIZE    = 14;
 - (UILabel*)addButtonTitled:(NSString*)title color:(UIColor*)color {
   UILabel* button = [[UILabel alloc] initWithFrame:CGRectZero];
   button.text                      = title;
-  button.textColor                 = color;
+  button.textColor                 = LobbyPalette.background;
   button.textAlignment             = NSTextAlignmentCenter;
   button.font                      = [UIFont boldSystemFontOfSize:TITLE_SIZE];
   button.adjustsFontSizeToFitWidth = YES;
-  button.backgroundColor           = [color colorWithAlphaComponent:TINT_ALPHA];
+  button.backgroundColor           = color;
   button.layer.cornerRadius        = CORNER_RADIUS;
   button.layer.masksToBounds       = YES;
   [self addSubview:button];

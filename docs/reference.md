@@ -43,8 +43,8 @@ A run that names no Trident pack or no printer is an Alto without that board.
 - **Web** ([Emscripten/README.md](../Emscripten/README.md)): the core in WebAssembly drawing on a canvas. The Interim Alto Lobby at
   the site's root shows as cards the rooms and then the runs of the Highlights, with a button for All and one for each icon, and a search that also looks in the commands;
   `room.html?room=...` boots a room or a run, which is a room of one Alto, shows a splash until the first frame, and has a
-  panel with its help and a card for each Alto with its speed, the activity of its hardware, a list of its
-  `commands` with a ▶ button that types the chosen one, its drives and the sheets of its printer. Each Alto runs in a Web Worker of its own and those on the cable together in
+  panel with its help and a card for each Alto with its speed, the steps of its turn with buttons that type their
+  commands, the sheets of its printer, its drives and the activity of its hardware. Each Alto runs in a Web Worker of its own and those on the cable together in
   one. On a touch screen a finger moves the mouse, and the page shows its three buttons. A run is a JSON file in
   `resources/runs/` naming the system (Alto I or Alto II XM), the control RAM, the packs, the
   printer and the background, a color or an image, around the Alto's screen.
@@ -63,7 +63,7 @@ None are in git (see [resources/README.md](../resources/README.md)).
 
 - `./fetch-resources.sh` downloads the PROMs, the disk packs, the microcode sources and the CHM and bitsavers archives
   into `resources/` from pinned commits and URLs, and checks every file against `resources/MANIFEST.sha256`.
-- `./build-ivy-pack.sh`, after it, builds the one disk that no archive has, that of the server Ivy, which the rooms
+- `./build-ivy-pack.sh`, after it, builds the disk of the server Ivy, which no archive has and which the rooms
   `network-mail`, `network-poppy` and `network-photos` use (see [Tools](#tools)). Run it once, if you want those rooms: it takes from 7 to
   25 minutes. To a pack made before it had the documents of `network-poppy` or the photographs of `network-photos` it adds only
   what it lacks, in about 5 minutes each.

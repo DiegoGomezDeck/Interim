@@ -12,8 +12,7 @@
       "description": "Alto games disk, a fuller copy of games",
       "help": "101 is a Terran ship. Type `Trek/B` and Return: the controls of the ship show at the top, and the ship in the big window. Once the Klingon of 102 shows there too, a line typed here, as `Hello`, and Return is a message to 102. To fire, click RED (left) in the `Direction` circle, on the side where the other ship is, and then on `FIRE Phasers`. A click in the `Accel` bar moves the ship. Esc and then Q leave Trek. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
       "commands": [
-        {"label": "A Terran ship", "text": "Trek/B"},
-        {"label": "Send a message", "text": "Hello"}
+        {"label": "A Terran ship", "text": "Trek/B"}
       ],
       "screenshot": "screenshots/allgames.png",
       "controlRAM": "1K",

@@ -1,0 +1,125 @@
+#include "RoomPanelChecks.hpp"
+
+#include "App.hpp"
+#include "PNGSize.hpp"
+#include "Route.hpp"
+
+
+const std::string RoomPanelChecks::TWO_ALTOS                     = R"json({"name":"Two","description":"A letter","entry":"laurel","machines":[{"label":"101: Alan","drive0":null},{"label":"102: Adele","drive0":null}]})json";
+const std::string RoomPanelChecks::PANEL                         = R"js(() => {
+  const panel = document.getElementById('roomPanel');
+  const shown = selector => Array.from(panel.querySelectorAll(selector)).filter(found => found.checkVisibility());
+  return {
+    masthead: document.querySelector('.masthead') !== null,
+    name:     shown('h2').map(name => name.textContent),
+    buttons:  shown('.tile').map(tile => tile.textContent.trim()),
+    drawn:    shown('.tile').every(tile => tile.querySelector('svg.icon').getBoundingClientRect().width === 24),
+    parts:    shown('.part > summary').map(summary => summary.textContent.trim()),
+    open:     shown('.part[open] > summary').map(summary => summary.textContent.trim())
+  };
+})js";
+const std::string RoomPanelChecks::TAB                           = R"js(() => {
+  const tab = document.getElementById('roomPanelToggle');
+  const box = tab.getBoundingClientRect();
+  return { panel: document.getElementById('roomPanel').checkVisibility(), tab: tab.checkVisibility(), atTheEdge: tab.checkVisibility() && Math.abs(box.right - document.documentElement.clientWidth) <= 1, keyboard: document.activeElement.id };
+})js";
+const std::string RoomPanelChecks::NOTICE                        = R"js(() => {
+  const notice = document.getElementById('roomNotice');
+  const lobby  = notice.querySelector('a');
+  return { shown: notice.checkVisibility(), text: document.getElementById('roomStatus').textContent, lobby: lobby.checkVisibility() ? lobby.getAttribute('href') : null };
+})js";
+const std::string RoomPanelChecks::START_THE_CLOCK_OF_THE_NOTICE = R"js(() => {
+  window.interimLater = [];
+  window.setTimeout   = later => window.interimLater.push(later);
+  notice.pass('Running.');
+})js";
+const std::string RoomPanelChecks::DRAW_ON_THE_SCREEN            = "() => { document.getElementById('altoScreen0').getContext('2d').fillRect(0, 0, 606, 808); enableTheAlto(0, true); }";
+
+RoomPanelChecks::RoomPanelChecks(const BrowserTests& tests) :
+  _tests(tests)
+{
+}
+
+void RoomPanelChecks::addTo(CheckList& checks) const {
+  checks.add([this](Report& report) { testPanelHasTheNameTheButtonsAndTheParts(report); });
+  checks.add([this](Report& report) { testTabOpensThePanelAndItsCloseGivesItBack(report); });
+  checks.add([this](Report& report) { testPageWithNoRoomLeadsToTheLobby(report); });
+  checks.add([this](Report& report) { testNoticeThatItRunsPassesAndAnErrorStays(report); });
+  checks.add([this](Report& report) { testScreenshotOfTheCardHasThePointsOfTheAlto(report); });
+  checks.add([this](Report& report) { testCardStaysUnderTheTitleOfItsAlto(report); });
+}
+
+std::unique_ptr<Room> RoomPanelChecks::roomOfTwo(const Device& device) const {
+  auto room = std::make_unique<Room>(_tests, "?room=rooms/paneled.json", App::withoutPROMs({ { "**/rooms/paneled.json", Route::fulfill(200, "application/json", TWO_ALTOS) } }), App::InitScripts{}, device);
+  room->statusOnceSettled();
+  return room;
+}
+
+void RoomPanelChecks::testPanelHasTheNameTheButtonsAndTheParts(Report& report) const {
+  const auto room  = roomOfTwo();
+  const JSON shown = room->page().evaluate(PANEL);
+  report.check("room: with no bar above it, the panel has the name of the room, its buttons with an icon each, and its parts, with Appearance the last and closed",
+               shown.stringify() == R"json({"masthead":false,"name":["Two"],"buttons":["Lobby","Overview","Snapshot","Its story"],"drawn":true,"parts":["Info","Help","Using Interim","Appearance"],"open":["Info","Help"]})json", shown.stringify());
+  room->checkNoPageErrors(report);
+}
+
+void RoomPanelChecks::testTabOpensThePanelAndItsCloseGivesItBack(Report& report) const {
+  for (const Device& device : { Device::window(834, 1194), Device::IPHONE_15_PORTRAIT }) {
+    const auto room   = roomOfTwo(device);
+    const JSON atOnce = room->page().evaluate(TAB);
+    room->page().click("#roomPanelToggle");
+    const JSON open = room->page().evaluate(TAB);
+    room->page().click("#closeRoomPanel");
+    const JSON closed = room->page().evaluate(TAB);
+    report.check("room: on the " + device.name() + " a tab at the edge opens the panel, which takes the keyboard, and its close button leaves the tab again",
+                 atOnce["panel"] == JSON(false) && atOnce["atTheEdge"] == JSON(true) && open == JSON::object({ { "panel", true }, { "tab", false }, { "atTheEdge", false }, { "keyboard", "closeRoomPanel" } }) &&
+                   closed == JSON::object({ { "panel", false }, { "tab", true }, { "atTheEdge", true }, { "keyboard", "roomScreens" } }),
+                 JSON::array({ atOnce, open, closed }).stringify());
+    room->checkNoPageErrors(report);
+  }
+}
+
+void RoomPanelChecks::testPageWithNoRoomLeadsToTheLobby(Report& report) const {
+  for (const Device& device : { Room::WINDOW, Device::IPHONE_15_PORTRAIT }) {
+    const Room room(_tests, "", {}, {}, device);
+    room.statusOnceSettled();
+    const JSON shown = room.page().evaluate(NOTICE);
+    report.check("room: on the " + device.name() + " the page with no room says to go to the Lobby, and leads to it",
+                 shown == JSON::object({ { "shown", true }, { "text", "No room: choose one in the Lobby, or open one there from your computer." }, { "lobby", "./" } }), shown.stringify());
+    room.checkNoPageErrors(report);
+  }
+}
+
+void RoomPanelChecks::testNoticeThatItRunsPassesAndAnErrorStays(Report& report) const {
+  const auto room  = roomOfTwo();
+  const JSON error = room->page().evaluate(NOTICE);
+  room->page().evaluate(START_THE_CLOCK_OF_THE_NOTICE);
+  const JSON runs = room->page().evaluate(NOTICE);
+  room->page().evaluate("() => window.interimLater.forEach(later => later())");
+  const JSON passed = room->page().evaluate(NOTICE);
+  report.check("room: the notice of an error stays, and leads to the Lobby", error["shown"] == JSON(true) && error["text"].asString().rfind("Not started: ", 0) == 0 && error["lobby"] == JSON("./"), error.stringify());
+  report.check("room: the notice that it runs leaves after a while, but its text stays to be read", runs["shown"] == JSON(true) && runs["lobby"].isNull() && passed["shown"] == JSON(false) && passed["text"] == JSON("Running."), JSON::array({ runs, passed }).stringify());
+  room->checkNoPageErrors(report);
+}
+
+void RoomPanelChecks::testScreenshotOfTheCardHasThePointsOfTheAlto(Report& report) const {
+  for (const Device& device : { Device::window(1280, 880, 2), Device::IPHONE_15_PORTRAIT }) {
+    const auto room = roomOfTwo(device);
+    room->page().evaluate(DRAW_ON_THE_SCREEN);
+    room->page().click("#altoTitle0 .name");
+    const Page::Download shot = room->page().download("#altoCard0 .screenshot");
+    report.check("room: on the " + device.name() + " a screenshot saved from the card is a PNG of 606x808, whatever size the screen shows at", shot.name == "paneled-1.png" && PNGSize::of(shot.bytes) == "606x808",
+                 JSON::object({ { "name", shot.name }, { "size", PNGSize::of(shot.bytes) } }).stringify());
+    room->checkNoPageErrors(report);
+  }
+}
+
+void RoomPanelChecks::testCardStaysUnderTheTitleOfItsAlto(Report& report) const {
+  const auto room = roomOfTwo(Device::IPHONE_15_PORTRAIT);
+  room->clickTheMiddleOf(room->screenBoxes()[0]);
+  room->page().click("#altoTitle0 .name");
+  const JSON shown = room->page().evaluate("() => ({ title: Module.roomPlacement().machines[0].title, card: document.getElementById('altoCard0').getBoundingClientRect().toJSON(), room: document.getElementById('roomScreens').getBoundingClientRect().toJSON() })");
+  report.check("room: on a phone the card of the Alto with the focus leaves its title in view, and stays in the room",
+               shown["card"]["y"].asNumber() >= shown["title"]["y"].asNumber() + shown["title"]["height"].asNumber() && shown["card"]["bottom"].asNumber() <= shown["room"]["bottom"].asNumber() && shown["card"]["height"].asNumber() > 300, shown.stringify());
+  room->checkNoPageErrors(report);
+}

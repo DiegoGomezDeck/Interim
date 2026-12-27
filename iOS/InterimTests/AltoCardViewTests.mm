@@ -1,29 +1,28 @@
 #import "AltoCardView.h"
+#import "HelpView.h"
 #import "InfoView.h"
+#import "PanelPartView.h"
 #import "PrintTrayView.h"
 #import "TestRuns.hpp"
+#import "TileButton.h"
 
 #import <XCTest/XCTest.h>
 
-#include "RunCommand.hpp"
+#include "session/Speed.hpp"
 
-static const CGRect CARD        = { { 0, 0 }, { 290, 500 } };
+static const CGRect CARD        = { { 0, 0 }, { 393, 900 } };
 static const CGSize ALTO_SCREEN = { 606, 808 };
 
 @interface AltoCardRecorder : NSObject <AltoCardViewDelegate>
 
-@property(nonatomic, readonly) NSString* typed;
 @property(nonatomic, readonly) NSNumber* power;
 @property(nonatomic, readonly) NSInteger closes;
 @property(nonatomic, readonly) NSInteger halts;
+@property(nonatomic, readonly) NSInteger sizes;
 
 @end
 
 @implementation AltoCardRecorder
-
-- (void)altoCard:(AltoCardView*)card didAskToType:(NSString*)text {
-  _typed = text;
-}
 
 - (void)altoCard:(AltoCardView*)card didAskForPower:(BOOL)on {
   _power = @(on);
@@ -35,6 +34,10 @@ static const CGSize ALTO_SCREEN = { 606, 808 };
 
 - (void)altoCardDidShowHalt:(AltoCardView*)card {
   _halts++;
+}
+
+- (void)altoCardDidChangeSize:(AltoCardView*)card {
+  _sizes++;
 }
 
 @end
@@ -49,80 +52,110 @@ static const CGSize ALTO_SCREEN = { 606, 808 };
 
 - (void)setUp {
   _recorder      = [[AltoCardRecorder alloc] init];
-  _card          = [[AltoCardView alloc] initWithLabel:@"101 Alto II XM" run:TestRuns::commanding({ RunCommand("Ftp", "Ftp"), RunCommand("Talk to the server", "Chat Ivy") })];
+  _card          = [[AltoCardView alloc] initWithLabel:@"101 Alto II XM" run:TestRuns::blank() alone:NO];
   _card.delegate = _recorder;
   _card.frame    = CARD;
   [_card layoutIfNeeded];
 }
 
-- (void)testShowsTheLabelTheStatusAndTheDrivesOfItsAlto {
+- (HelpView*)page {
+  return [[HelpView alloc] initWithPage:"<p>Type</p>" folder:"/"];
+}
+
+- (void)tapTheTitleOf:(PanelPartView*)part {
+  [part.titleButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [_card layoutIfNeeded];
+}
+
+- (void)testShowsTheLabelAndTheStatusOfItsAlto {
   XCTAssertEqualObjects(_card.nameLabel.text, @"101 Alto II XM");
-  XCTAssertEqualObjects(_card.infoView.statusLabel.text, @"Running.");
-  XCTAssertTrue([_card.infoView.textView.text containsString:@"DRIVES\nDrive 0: none"], @"%@", _card.infoView.textView.text);
+  XCTAssertEqualObjects(_card.statusLabel.text, @"Running");
+  XCTAssertEqualObjects(_card.activityPart.detailLabel.text, @"Running");
 }
 
-- (void)testShowsItsFirstCommandByItsLabelOverItsTextInMonospace {
-  UIButtonConfiguration* shown = _card.commandListButton.configuration;
-  XCTAssertEqualObjects(shown.attributedTitle.string, @"Ftp");
-  XCTAssertEqualObjects(shown.attributedSubtitle.string, @"Ftp");
-  UIFont* font = [shown.attributedSubtitle attribute:NSFontAttributeName atIndex:0 effectiveRange:nil];
-  XCTAssertTrue((font.fontDescriptor.symbolicTraits & UIFontDescriptorTraitMonoSpace) != 0);
+- (void)testShowsTheSpeedOfTheAltoAndWarnsWhenItIsBelowRealTime {
+  [_card showSpeed:Speed(5880000, 1000, 60, 600)];
+  XCTAssertEqualObjects(_card.statusLabel.text, @"5.9 Mcycles/s · 1.00× real time · 10.0 ms/frame");
+  UIColor* inTime = _card.statusLabel.textColor;
+  [_card showSpeed:Speed(2940000, 1000, 60, 600)];
+  XCTAssertNotEqualObjects(_card.statusLabel.textColor, inTime);
 }
 
-- (void)testListsItsCommandsAsAMenuWithTheChosenOneMarked {
-  XCTAssertTrue(_card.commandListButton.showsMenuAsPrimaryAction);
-  NSArray<UIMenuElement*>* listed = _card.commandListButton.menu.children;
-  XCTAssertEqual(listed.count, (NSUInteger) 2);
-  XCTAssertEqualObjects(listed[1].title, @"Talk to the server");
-  XCTAssertEqual(((UIAction*) listed[0]).state, UIMenuElementStateOn);
-  XCTAssertEqual(((UIAction*) listed[1]).state, UIMenuElementStateOff);
+- (void)testKeepsShowingWhereTheAltoHaltedWhenItsSpeedComesAfter {
+  [_card showHalt:"the microcode jumped to 0" atCycle:1234];
+  [_card showSpeed:Speed(0, 1000, 60, 600)];
+  XCTAssertEqualObjects(_card.statusLabel.text, @"Halted at cycle 1234: the microcode jumped to 0");
+  XCTAssertEqualObjects(_card.activityPart.detailLabel.text, @"Halted");
 }
 
-- (void)testShowsAndMarksAnotherCommandChosenAndTypesNothing {
-  [_card chooseCommandAt:1];
-  UIButtonConfiguration* shown = _card.commandListButton.configuration;
-  XCTAssertEqualObjects(shown.attributedTitle.string, @"Talk to the server");
-  XCTAssertEqualObjects(shown.attributedSubtitle.string, @"Chat Ivy");
-  XCTAssertEqual(((UIAction*) _card.commandListButton.menu.children[1]).state, UIMenuElementStateOn);
-  XCTAssertNil(_recorder.typed);
+- (void)testShowsTheMachineOfTheOnlyAltoOfARoomUnfoldedAndOfOneOfSeveralFolded {
+  AltoCardView* alone = [[AltoCardView alloc] initWithLabel:@"102" run:TestRuns::blank() alone:YES];
+  XCTAssertFalse(alone.altoPart.folded);
+  XCTAssertTrue(_card.altoPart.folded);
+  XCTAssertTrue([_card.infoView.textView.text containsString:@"Drive 0\tnone"], @"%@", _card.infoView.textView.text);
 }
 
-- (void)testAsksToTypeTheCommandChosenWhichStaysChosen {
-  [_card chooseCommandAt:1];
-  [_card.typeButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-  XCTAssertEqualObjects(_recorder.typed, [NSString stringWithUTF8String:RunCommand("Talk to the server", "Chat Ivy").typed().c_str()]);
-  XCTAssertEqualObjects(_card.commandListButton.configuration.attributedTitle.string, @"Talk to the server");
+- (void)testShowsNoTurnNorCommandsUntilItIsGivenThem {
+  XCTAssertTrue(_card.turnPart.hidden);
+  XCTAssertTrue(_card.moreCommandsPart.hidden);
 }
 
-- (void)testPutsTheTypeButtonAtTheRightOfTheListAsHighAsIt {
-  const CGRect list = _card.commandListButton.frame;
-  const CGRect type = _card.typeButton.frame;
-  XCTAssertGreaterThan(CGRectGetMinX(type), CGRectGetMaxX(list));
-  XCTAssertEqual(CGRectGetMinY(type), CGRectGetMinY(list));
-  XCTAssertEqual(CGRectGetHeight(type), CGRectGetHeight(list));
+- (void)testShowsTheStepsOfItsTurnAboveItsActivity {
+  HelpView* steps = [self page];
+  [_card showTurn:@"Turn 3 of 8" steps:steps];
+  [_card layoutIfNeeded];
+  XCTAssertTrue([_card showsTurn:@"Turn 3 of 8"]);
+  XCTAssertFalse([_card showsTurn:@"Turn 4 of 8"]);
+  XCTAssertEqualObjects(_card.turnPart.titleButton.accessibilityLabel, @"Turn 3 of 8");
+  XCTAssertEqual(steps.superview, _card.turnPart);
+  XCTAssertFalse(steps.scrolls);
+  XCTAssertLessThan(CGRectGetMaxY(_card.turnPart.frame), CGRectGetMinY(_card.activityPart.frame));
 }
 
-- (void)testHidesTheListAndTheTypeButtonOfAnAltoWithNoCommands {
-  AltoCardView* plain = [[AltoCardView alloc] initWithLabel:@"102" run:TestRuns::blank()];
-  XCTAssertTrue(plain.commandListButton.hidden);
-  XCTAssertTrue(plain.typeButton.hidden);
+- (void)testShowsItsMoreCommandsUnderItsTurn {
+  [_card showTurn:@"Turn 3 of 8" steps:[self page]];
+  [_card showMoreCommands:[self page]];
+  [_card layoutIfNeeded];
+  XCTAssertFalse(_card.moreCommandsPart.hidden);
+  XCTAssertLessThan(CGRectGetMaxY(_card.turnPart.frame), CGRectGetMinY(_card.moreCommandsPart.frame));
+  XCTAssertLessThan(CGRectGetMaxY(_card.moreCommandsPart.frame), CGRectGetMinY(_card.activityPart.frame));
 }
 
-- (void)testShowsThePrintedSheetsOfAnAltoWithAPrinterUnderItsInfo {
-  AltoCardView* printing = [[AltoCardView alloc] initWithLabel:@"102" run:TestRuns::printing()];
+- (void)testGrowsWithTheStepsOnceTheirPageTellsItsHeight {
+  const CGSize room  = CGSizeMake(393, 2000);
+  HelpView*    steps = [self page];
+  [_card showTurn:@"Turn 3 of 8" steps:steps];
+  const CGFloat   before = [_card sizeThatFits:room].height;
+  const NSInteger sizes  = _recorder.sizes;
+  [steps takeHeight:@240];
+  XCTAssertEqual([_card sizeThatFits:room].height, before + 240);
+  XCTAssertEqual(_recorder.sizes, sizes + 1);
+}
+
+- (void)testTakesLessRoomWithAPartFoldedAndSaysSo {
+  const CGSize  room   = CGSizeMake(393, 2000);
+  const CGFloat before = [_card sizeThatFits:room].height;
+  [self tapTheTitleOf:_card.activityPart];
+  XCTAssertLessThan([_card sizeThatFits:room].height, before);
+  XCTAssertEqual(_recorder.sizes, 1);
+}
+
+- (void)testShowsThePrintedSheetsOfAnAltoWithAPrinterUnderItsActivityWithTheirCount {
+  AltoCardView* printing = [[AltoCardView alloc] initWithLabel:@"102" run:TestRuns::printing() alone:YES];
   printing.frame         = CARD;
   [printing layoutIfNeeded];
-  XCTAssertEqual(printing.printTrayView.superview, printing);
-  XCTAssertEqual(CGRectGetMinY(printing.printTrayView.frame), CGRectGetMaxY(printing.infoView.frame));
-  XCTAssertLessThan(CGRectGetMaxY(printing.printTrayView.frame), CGRectGetMaxY(CARD));
+  XCTAssertEqual(printing.sheetsPart.body, printing.printTrayView);
+  XCTAssertEqualObjects(printing.sheetsPart.detailLabel.text, @"No sheets yet");
+  XCTAssertLessThan(CGRectGetMaxY(printing.activityPart.frame), CGRectGetMinY(printing.sheetsPart.frame));
 }
 
 - (void)testHasNoPrintedSheetsForAnAltoWithoutAPrinter {
   XCTAssertNil(_card.printTrayView);
+  XCTAssertTrue(_card.sheetsPart.hidden);
 }
 
 - (void)testSharesTheScreenOfItsAltoPointForPointAsAPNGNamedAfterItsRun {
-  AltoCardView* card = [[AltoCardView alloc] initWithLabel:@"102" run:TestRuns::printing()];
+  AltoCardView* card = [[AltoCardView alloc] initWithLabel:@"102" run:TestRuns::printing() alone:NO];
   UIGraphicsImageRendererFormat* format = [UIGraphicsImageRendererFormat defaultFormat];
   format.scale = 1;
   UIImage* screen = [[[UIGraphicsImageRenderer alloc] initWithSize:ALTO_SCREEN format:format] imageWithActions:^(UIGraphicsImageRendererContext* context) {
@@ -131,7 +164,7 @@ static const CGSize ALTO_SCREEN = { 606, 808 };
   card.screenProvider = ^UIImage* {
     return screen;
   };
-  XCTAssertEqualObjects(card.screenshotButton.configuration.attributedTitle.string, @"Screenshot");
+  XCTAssertEqualObjects(card.screenshotButton.tileTitle, @"Screenshot");
   NSURL* file = card.screenshotFile;
   XCTAssertEqualObjects(file.lastPathComponent, @"spruce-print.png");
   const CGImageRef saved = [UIImage imageWithContentsOfFile:file.path].CGImage;
@@ -146,56 +179,46 @@ static const CGSize ALTO_SCREEN = { 606, 808 };
   XCTAssertNil(_card.screenshotFile);
 }
 
-- (void)testPutsTheScreenshotButtonBetweenTheInfoAndTheCommands {
-  XCTAssertEqual(_card.screenshotButton.superview, _card);
-  XCTAssertGreaterThanOrEqual(CGRectGetMinY(_card.screenshotButton.frame), CGRectGetMaxY(_card.infoView.frame));
-  XCTAssertLessThan(CGRectGetMaxY(_card.screenshotButton.frame), CGRectGetMinY(_card.typeButton.frame));
-}
-
-- (void)testShowsTheWholeNameOfAnAltoInTwoLinesWhenItNeedsThem {
-  AltoCardView* card = [[AltoCardView alloc] initWithLabel:@"101 Alto II XM: FTP Server" run:TestRuns::blank()];
-  card.frame         = CARD;
-  [card layoutIfNeeded];
-  const CGSize name  = card.nameLabel.frame.size;
-  const CGSize whole = [card.nameLabel.text boundingRectWithSize:CGSizeMake(name.width, CGFLOAT_MAX) options:NSStringDrawingUsesLineFragmentOrigin attributes:@{ NSFontAttributeName : card.nameLabel.font } context:nil].size;
-  XCTAssertFalse(card.powerButton.hidden);
-  XCTAssertEqual(card.nameLabel.numberOfLines, 2);
-  XCTAssertLessThanOrEqual(whole.height, name.height);
-}
-
 - (void)testKeepsTheButtonThatClosesItLightOnItsDarkGroundInTheLightAppearanceToo {
   XCTAssertEqual(_card.closeButton.buttonType, UIButtonTypeClose);
   XCTAssertEqual(_card.closeButton.overrideUserInterfaceStyle, UIUserInterfaceStyleDark);
 }
 
-- (void)testPutsTheNameBetweenTheButtonThatClosesTheCardAtTheLeftAndThePowerButton {
-  XCTAssertFalse(_card.powerButton.hidden);
-  XCTAssertEqual(CGRectGetMinX(_card.closeButton.frame), 0);
+- (void)testPutsTheNameBesideTheButtonThatClosesTheCardAndTheScreenshotAndThePowerUnderThem {
   XCTAssertGreaterThanOrEqual(CGRectGetMinX(_card.nameLabel.frame), CGRectGetMaxX(_card.closeButton.frame));
-  XCTAssertGreaterThanOrEqual(CGRectGetMinX(_card.powerButton.frame), CGRectGetMaxX(_card.nameLabel.frame));
+  XCTAssertGreaterThanOrEqual(CGRectGetMinY(_card.screenshotButton.frame), CGRectGetMaxY(_card.closeButton.frame));
+  XCTAssertGreaterThan(CGRectGetMinX(_card.powerButton.frame), CGRectGetMaxX(_card.screenshotButton.frame));
+}
+
+- (void)testMakesRoomForTheWholeReasonOfAHalt {
+  const CGFloat before = CGRectGetHeight(_card.statusLabel.frame);
+  [_card showHalt:"the microcode jumped to 0 and then went on to somewhere no Alto has ever been before" atCycle:1234];
+  [_card layoutIfNeeded];
+  XCTAssertGreaterThan(CGRectGetHeight(_card.statusLabel.frame), before);
+  XCTAssertGreaterThanOrEqual(CGRectGetMinY(_card.screenshotButton.frame), CGRectGetMaxY(_card.statusLabel.frame));
 }
 
 - (void)testAsksToPowerItsAltoOffAndOnceItIsOffOnAgain {
-  XCTAssertEqualObjects(_card.powerButton.configuration.attributedTitle.string, @"Power off");
+  XCTAssertEqualObjects(_card.powerButton.tileTitle, @"Power off");
   XCTAssertEqualObjects(_card.powerButton.accessibilityLabel, @"Power off, 101 Alto II XM");
   [_card.powerButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
   XCTAssertEqualObjects(_recorder.power, @NO);
   [_card showPower:NO];
-  XCTAssertEqualObjects(_card.powerButton.configuration.attributedTitle.string, @"Power on");
+  XCTAssertEqualObjects(_card.powerButton.tileTitle, @"Power on");
   [_card.powerButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
   XCTAssertEqualObjects(_recorder.power, @YES);
 }
 
-- (void)testTypesNoCommandOnAnAltoThatIsOff {
+- (void)testSaysThatItsAltoIsOffAndRunningOnceOnAgainThoughItHadHalted {
+  [_card showHalt:"the microcode jumped to 0" atCycle:1234];
   [_card showPower:NO];
-  XCTAssertFalse(_card.typeButton.enabled);
-  XCTAssertEqualObjects(_card.infoView.statusLabel.text, @"Off.");
+  XCTAssertEqualObjects(_card.statusLabel.text, @"Off");
   [_card showPower:YES];
-  XCTAssertTrue(_card.typeButton.enabled);
+  XCTAssertEqualObjects(_card.statusLabel.text, @"Running");
 }
 
 - (void)testHasNoPowerButtonForAnAltoWhosePowerIsAuto {
-  AltoCardView* automatic = [[AltoCardView alloc] initWithLabel:@"103" run:TestRuns::powered(Run::AUTO)];
+  AltoCardView* automatic = [[AltoCardView alloc] initWithLabel:@"103" run:TestRuns::powered(Run::AUTO) alone:NO];
   XCTAssertTrue(automatic.powerButton.hidden);
 }
 
@@ -205,22 +228,19 @@ static const CGSize ALTO_SCREEN = { 606, 808 };
 }
 
 - (void)testTellsThatItsAltoHalted {
-  [_card.infoView showHalt:"the microcode jumped to 0" atCycle:1234];
+  [_card showHalt:"the microcode jumped to 0" atCycle:1234];
   XCTAssertEqual(_recorder.halts, 1);
 }
 
 - (void)testIsAsHighAsWhatItShowsAndNoHigherThanThePage {
-  AltoCardView* plain = [[AltoCardView alloc] initWithLabel:@"102" run:TestRuns::blank()];
-  const CGSize  room  = CGSizeMake(290, 2000);
-  XCTAssertGreaterThan([_card sizeThatFits:room].height, [plain sizeThatFits:room].height);
-  XCTAssertLessThan([_card sizeThatFits:room].height, 2000);
-  XCTAssertEqual([_card sizeThatFits:CGSizeMake(290, 120)].height, 120);
+  XCTAssertLessThan([_card sizeThatFits:CGSizeMake(393, 2000)].height, 2000);
+  XCTAssertEqual([_card sizeThatFits:CGSizeMake(393, 220)].height, 220);
 }
 
 - (void)testIsHigherWithAPrinter {
-  AltoCardView* plain    = [[AltoCardView alloc] initWithLabel:@"102" run:TestRuns::blank()];
-  AltoCardView* printing = [[AltoCardView alloc] initWithLabel:@"102" run:TestRuns::printing()];
-  const CGSize  room     = CGSizeMake(290, 2000);
+  AltoCardView* plain    = [[AltoCardView alloc] initWithLabel:@"102" run:TestRuns::blank() alone:NO];
+  AltoCardView* printing = [[AltoCardView alloc] initWithLabel:@"102" run:TestRuns::printing() alone:NO];
+  const CGSize  room     = CGSizeMake(393, 2000);
   XCTAssertGreaterThan([printing sizeThatFits:room].height, [plain sizeThatFits:room].height);
 }
 

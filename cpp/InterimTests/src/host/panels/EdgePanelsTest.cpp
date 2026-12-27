@@ -132,3 +132,23 @@ TEST_CASE("EdgePanels never adds a panel by resizing it") {
   panels.resize(Edge::LEFT, 80);
   CHECK_FALSE(panels.has(Edge::LEFT));
 }
+
+TEST_CASE("EdgePanels grips an overlay panel by a narrower strip, as its content is over the page") {
+  EdgePanels     panels;
+  const PageRect bounds(0, 0, 417, 1000);
+  panels.addOverlay(Edge::RIGHT, 417);
+  CHECK(panels.gripIn(Edge::RIGHT, bounds) == PageRect(0, 0, 18, 1000));
+  CHECK(panels.contentIn(Edge::RIGHT, bounds) == PageRect(18, 0, 399, 1000));
+}
+
+TEST_CASE("EdgePanels leaves a tab at the right edge of the page, at three fifths of its height, for a closed panel") {
+  EdgePanels panels;
+  panels.addOverlay(Edge::RIGHT, BUTTONS);
+  CHECK(panels.tabIn(PAGE) == PageRect(776, 556, 24, 88));
+}
+
+TEST_CASE("EdgePanels puts the tab above an open bottom panel") {
+  EdgePanels panels = threePanels();
+  panels.open(Edge::BOTTOM);
+  CHECK(panels.tabIn(PAGE) == PageRect(776, 376, 24, 88));
+}

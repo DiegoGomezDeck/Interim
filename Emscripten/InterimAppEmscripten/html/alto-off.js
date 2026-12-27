@@ -26,7 +26,7 @@ function AltoOff(machine, label, powerOn) {
   button.setAttribute("aria-label", "Power on " + label);
   button.addEventListener("click", function() { powerOn(machine); });
   text.textContent = "Power on";
-  button.append(PowerIcon(), text);
+  button.append(Icon("power"), text);
   element.append(button);
   show(false);
   enable(false);

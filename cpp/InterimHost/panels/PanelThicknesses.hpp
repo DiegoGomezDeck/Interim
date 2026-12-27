@@ -8,10 +8,13 @@ class PanelThicknesses {
 private:
   static constexpr double KEYBOARD_PANEL           = 280;
   static constexpr double KEYSET_PANEL             = 300;
-  static constexpr double RIGHT_PANEL              = 360;
   static constexpr double KEYBOARD_PANEL_PER_WIDTH = 0.6;
   static constexpr double KEYSET_PANEL_PER_WIDTH   = 0.45;
-  static constexpr double RIGHT_PANEL_PER_WIDTH    = 0.9;
+  static constexpr double NARROWEST_IPAD           = 500;
+  static constexpr double RIGHT_PANEL_ON_AN_IPAD   = 0.5;
+  static constexpr double LEAST_ON_AN_IPAD         = 360;
+  static constexpr double RIGHT_PANEL_ON_AN_IPHONE = 0.9;
+  static constexpr double MOST_OF_THE_ROOM         = 0.6;
 
   const PageSize _page;
 
@@ -25,6 +28,8 @@ public:
   double keysetPanel() const;
 
   double rightPanel() const;
+
+  bool rightPanelCoversTheRoom() const;
 
 };
 

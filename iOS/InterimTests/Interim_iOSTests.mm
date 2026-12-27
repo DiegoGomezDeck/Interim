@@ -1,11 +1,13 @@
 #import "InterimBundle.hpp"
 #import "Interim_iOS.hpp"
+#import "ActivityView.h"
 #import "AltoCardView.h"
 #import "AltoScreenView.h"
 #import "AltoSpeedView.h"
 #import "AltoTitleView.h"
 #import "InfoView.h"
 #import "MillisClockFake.hpp"
+#import "PanelPartView.h"
 #import "PrintTrayView.h"
 #import "SoundEngineFake.h"
 #import "TestRuns.hpp"
@@ -196,7 +198,7 @@ static void untilTheMainQueueIsDrained() {
   PrintTrayView*     view = interim.shownMachine()->cardView().printTrayView;
   XCTAssertEqual(view.pageImages.count, (NSUInteger) 2);
   XCTAssertTrue(view.shareButton.enabled);
-  XCTAssertEqualObjects(view.countLabel.text, @"2 sheets");
+  XCTAssertEqualObjects(view.countText, @"2 sheets");
   PrintTray tray(interim.shownMachine());
   tray.pagePrinted(*page);
   XCTAssertEqual(view.pageImages.count, (NSUInteger) 3);
@@ -229,15 +231,14 @@ static void untilTheMainQueueIsDrained() {
   XCTAssertNil(interim.screenView().screenLayer.contents);
   untilTheMainQueueIsDrained();
   XCTAssertNotNil(interim.screenView().screenLayer.contents);
-  XCTAssertTrue([interim.shownMachine()->cardView().infoView.activityLabel.text containsString:@"\nDP0"], @"%@", interim.shownMachine()->cardView().infoView.activityLabel.text);
-  XCTAssertTrue([interim.shownMachine()->cardView().infoView.statusLabel.text hasPrefix:@"Halted at cycle 1234"], @"%@", interim.shownMachine()->cardView().infoView.statusLabel.text);
+  XCTAssertTrue([interim.shownMachine()->cardView().activityView.chart.accessibilityLabel hasPrefix:@"emulator "], @"%@", interim.shownMachine()->cardView().activityView.chart.accessibilityLabel);
+  XCTAssertTrue([interim.shownMachine()->cardView().statusLabel.text hasPrefix:@"Halted at cycle 1234"], @"%@", interim.shownMachine()->cardView().statusLabel.text);
 }
 
-- (void)testShowsItsRoomInTheInfoViewOfThePanelAndLeavesTheStatusToTheCards {
+- (void)testShowsWhereItsPacksComeFromInTheInfoViewOfThePanelAndTheStatusInTheCard {
   SteppedInterim_iOS interim(xmsmallRun());
-  XCTAssertTrue([interim.panelInfoView().textView.text hasPrefix:[NSString stringWithUTF8String:xmsmallRun().name().c_str()]]);
-  XCTAssertTrue(interim.panelInfoView().statusLabel.hidden);
-  XCTAssertEqualObjects(interim.shownMachine()->cardView().infoView.statusLabel.text, @"Running.");
+  XCTAssertTrue([interim.panelInfoView().textView.text containsString:@"PACKS AND PROMS"]);
+  XCTAssertEqualObjects(interim.shownMachine()->cardView().statusLabel.text, @"Running");
 }
 
 - (void)testShowsTheSpeedOfTheAltoInItsCardAndItsTitleOnceItIsMeasured {
@@ -247,7 +248,7 @@ static void untilTheMainQueueIsDrained() {
   for (int step = 0; step < STEPS_TO_MEASURE; step++) {
     interim.stepAfter(STEP_MILLIS);
   }
-  XCTAssertTrue([interim.shownMachine()->cardView().infoView.statusLabel.text hasPrefix:@"Running at "], @"%@", interim.shownMachine()->cardView().infoView.statusLabel.text);
+  XCTAssertTrue([interim.shownMachine()->cardView().statusLabel.text containsString:@"Mcycles/s"], @"%@", interim.shownMachine()->cardView().statusLabel.text);
   XCTAssertTrue([interim.shownMachine()->titleView().speedView.figureLabel.text hasSuffix:@"×"], @"%@", interim.shownMachine()->titleView().speedView.figureLabel.text);
 }
 
@@ -255,14 +256,14 @@ static void untilTheMainQueueIsDrained() {
   SteppedInterim_iOS interim(xmsmallRun());
   interim.step();
   interim.stepAfter(STEP_MILLIS);
-  XCTAssertTrue([interim.shownMachine()->cardView().infoView.activityLabel.text containsString:@"\nRunning\nemulator "], @"%@", interim.shownMachine()->cardView().infoView.activityLabel.text);
-  XCTAssertTrue([interim.shownMachine()->cardView().infoView.activityLabel.text containsString:@"\nDP0"], @"%@", interim.shownMachine()->cardView().infoView.activityLabel.text);
+  XCTAssertTrue([interim.shownMachine()->cardView().activityView.chart.accessibilityLabel hasPrefix:@"emulator "], @"%@", interim.shownMachine()->cardView().activityView.chart.accessibilityLabel);
+  XCTAssertEqualObjects(interim.shownMachine()->cardView().activityPart.detailLabel.text, @"Running");
 }
 
 - (void)testShowsWhereTheAltoHaltedInItsCard {
   SteppedInterim_iOS interim(xmsmallRun());
   interim.shownMachine()->showHalt("Unimplemented task", 1234);
-  XCTAssertTrue([interim.shownMachine()->cardView().infoView.statusLabel.text hasPrefix:@"Halted at cycle 1234"], @"%@", interim.shownMachine()->cardView().infoView.statusLabel.text);
+  XCTAssertTrue([interim.shownMachine()->cardView().statusLabel.text hasPrefix:@"Halted at cycle 1234"], @"%@", interim.shownMachine()->cardView().statusLabel.text);
 }
 
 - (void)testBootsXmsmallToTheFrameTheCoreAltoShowsAfterAsManyCyclesWhereTheDisplayAcceptanceTestReadsTheExecutiveBanner {
@@ -449,7 +450,7 @@ static void untilTheMainQueueIsDrained() {
 - (void)testStopsTheThreadsOfTheLanesOnceItIsSwitchedOff {
   Interim_iOS interim(InterimBundle::promFolder(), musicAndXmsmallRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, [[SoundEngineFake alloc] init]);
   NSDate*     giveUp = [NSDate dateWithTimeIntervalSinceNow:LANE_SECONDS];
-  while (![interim.machine(0)->cardView().infoView.statusLabel.text hasPrefix:@"Running at "] && giveUp.timeIntervalSinceNow > 0) {
+  while (![interim.machine(0)->cardView().statusLabel.text containsString:@"Mcycles/s"] && giveUp.timeIntervalSinceNow > 0) {
     [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:MAIN_QUEUE_POLL_SECONDS]];
   }
   interim.switchOff();
@@ -516,7 +517,7 @@ static void untilTheMainQueueIsDrained() {
   for (int machine = 0; machine < room.size(); machine++) {
     AltoCardView* card = interim.machine(machine)->cardView();
     XCTAssertEqualObjects(card.nameLabel.text, [NSString stringWithUTF8String:room.machine(machine).label().c_str()]);
-    XCTAssertEqual(card.commandListButton.menu.children.count, (NSUInteger) room.machine(machine).run().commands().size());
+    XCTAssertTrue(card.altoPart.folded);
   }
 }
 
@@ -554,8 +555,8 @@ static void untilTheMainQueueIsDrained() {
   untilTheMainQueueIsDrained();
   XCTAssertTrue(interim.machine(0)->isOff());
   XCTAssertFalse(screen.powerOnButton.hidden);
-  XCTAssertEqualObjects(card.infoView.statusLabel.text, @"Off.");
-  XCTAssertEqual(card.infoView.activityLabel.text.length, (NSUInteger) 0);
+  XCTAssertEqualObjects(card.statusLabel.text, @"Off");
+  XCTAssertEqualObjects(card.activityView.chart.accessibilityLabel, @"The Alto is off.");
   XCTAssertNil(interim.machine(0)->titleView().speedView.figureLabel.text);
   interim.stepAfter(STEP_MILLIS);
   XCTAssertEqual(interim.machine(0)->cycles(), 0);
@@ -564,7 +565,7 @@ static void untilTheMainQueueIsDrained() {
   untilTheMainQueueIsDrained();
   interim.stepAfter(STEP_MILLIS);
   XCTAssertTrue(screen.powerOnButton.hidden);
-  XCTAssertEqualObjects(card.infoView.statusLabel.text, @"Running.");
+  XCTAssertEqualObjects(card.statusLabel.text, @"Running");
   XCTAssertGreaterThan(interim.machine(0)->cycles(), 0);
 }
 
@@ -572,7 +573,7 @@ static void untilTheMainQueueIsDrained() {
   SteppedInterim_iOS interim(TestRuns::powered(Run::BUTTON));
   XCTAssertFalse(interim.screenView().powerOnButton.hidden);
   XCTAssertNotNil(interim.screenView().screenLayer.contents);
-  XCTAssertEqualObjects(interim.shownMachine()->cardView().infoView.statusLabel.text, @"Off.");
+  XCTAssertEqualObjects(interim.shownMachine()->cardView().statusLabel.text, @"Off");
   interim.stepAfter(STEP_MILLIS);
   XCTAssertEqual(interim.cycles(), 0);
   interim.powerOn(0);
@@ -590,8 +591,8 @@ static void untilTheMainQueueIsDrained() {
   }));
   interim.powerOff(0);
   untilTheMainQueueIsDrained();
-  XCTAssertEqualObjects(interim.shownMachine()->cardView().infoView.statusLabel.text, @"Off.");
-  XCTAssertEqual(interim.shownMachine()->cardView().infoView.activityLabel.text.length, (NSUInteger) 0);
+  XCTAssertEqualObjects(interim.shownMachine()->cardView().statusLabel.text, @"Off");
+  XCTAssertEqualObjects(interim.shownMachine()->cardView().activityView.chart.accessibilityLabel, @"The Alto is off.");
   XCTAssertFalse(interim.screenView().powerOnButton.hidden);
 }
 

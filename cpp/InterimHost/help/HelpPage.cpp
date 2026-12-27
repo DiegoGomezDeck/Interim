@@ -1,7 +1,7 @@
 #include "help/HelpPage.hpp"
 
 #include "help/HelpHTML.hpp"
-#include "help/HelpText.hpp"
+#include "help/MoreCommands.hpp"
 #include "help/TextScanner.hpp"
 #include "panels/MarkedText.hpp"
 
@@ -33,12 +33,16 @@ const std::string HelpPage::TAIL = R"html(
 <script>
 document.addEventListener("click", function(event) {
   var button = event.target.closest("button.type");
+  var turn   = event.target.closest("button.turn");
   var link   = event.target.closest("a.demo");
   var door   = event.target.closest("a.door");
   var entry  = event.target.closest("a.entry");
   var site   = event.target.closest("a[href^='https:']");
   if (button !== null) {
     window.webkit.messageHandlers.type.postMessage({ machine: Number(button.dataset.machine), typed: button.dataset.typed });
+  }
+  if (turn !== null) {
+    window.webkit.messageHandlers.turn.postMessage(Number(turn.dataset.turn));
   }
   if (link !== null) {
     event.preventDefault();
@@ -92,7 +96,7 @@ std::string HelpPage::aboutInterim() const {
 }
 
 std::string HelpPage::pageOf(const std::string& name) const {
-  return HEAD + withItsSections(_help->text(name + TEXT_EXTENSION), {}) + TAIL;
+  return HEAD + withItsSections(_help->text(name + TEXT_EXTENSION)) + TAIL;
 }
 
 std::string HelpPage::about() const {
@@ -122,23 +126,41 @@ std::string HelpPage::unfolded(const std::string& fragment) {
 }
 
 std::string HelpPage::fragmentOf(const Room& room, const std::string& demo) const {
-  std::string fragment;
   try {
-    fragment = _help->text(demo.substr(0, demo.rfind('.')) + TEXT_EXTENSION);
+    return turnsOf(room, demo).room() + (room.size() == 1 ? missingCommandsOf(room, demo, 0) : "");
   }
   catch (const std::runtime_error&) {
     return helpOfItsJSON(room);
   }
-  return withItsSections(fragment, labelsOf(room));
 }
 
-std::string HelpPage::withItsSections(const std::string& fragment, const std::vector<std::string>& labels) const {
+HelpTurns HelpPage::turnsOf(const Room& room, const std::string& demo) const {
+  return wholeTextOf(_help->text(demo.substr(0, demo.rfind('.')) + TEXT_EXTENSION)).turns(labelsOf(room));
+}
+
+std::string HelpPage::stepsOf(const Room& room, const std::string& demo, int turn) const {
+  return HEAD + turnsOf(room, demo).stepsOf(turn) + TAIL;
+}
+
+std::string HelpPage::moreCommandsOf(const Room& room, const std::string& demo, int machine) const {
+  return HEAD + missingCommandsOf(room, demo, machine) + TAIL;
+}
+
+std::string HelpPage::missingCommandsOf(const Room& room, const std::string& demo, int machine) const {
+  return MoreCommands(room.machine(machine).run().commands(), (size_t) machine).missingIn(turnsOf(room, demo).whole());
+}
+
+std::string HelpPage::withItsSections(const std::string& fragment) const {
+  return wholeTextOf(fragment).html({});
+}
+
+HelpText HelpPage::wholeTextOf(const std::string& fragment) const {
   const HelpText                     text(fragment);
   std::map<std::string, std::string> sections;
   for (const std::string& name : text.sections()) {
     sections[name] = _help->text("shared/" + name + TEXT_EXTENSION);
   }
-  return text.with(sections).html(labels);
+  return text.with(sections);
 }
 
 std::string HelpPage::helpOfItsJSON(const Room& room) {

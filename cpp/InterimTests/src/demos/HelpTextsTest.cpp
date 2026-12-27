@@ -212,21 +212,48 @@ static std::vector<std::string> matchesOf(const std::string& pattern, const std:
   return matches;
 }
 
-static std::vector<std::string> buttonsOf(const std::string& page) {
-  const std::string html = textOfFile(WEB_PAGES / page);
-  return matchesOf("<button type=\"button\"[^>]*>([^<]+)</button>", html.substr(0, html.find("<dialog")));
+static std::string withoutTags(const std::string& html) {
+  TextScanner scanner(html);
+  std::string text = scanner.upTo("<");
+  while (!scanner.atEnd()) {
+    scanner.through(">");
+    text += scanner.upTo("<");
+  }
+  return std::regex_replace(text, std::regex("^\\s+|\\s+$"), "");
 }
 
-TEST_CASE("The general help names every button that the lobby and the room of the web have, so that a new one is told") {
-  const std::string text = folder(HELP).text("using-interim.html");
-  for (const std::string page : { "index.html", "room.html" }) {
-    const std::vector<std::string> buttons = buttonsOf(page);
-    CHECK_FALSE(buttons.empty());
-    for (const std::string& button : buttons) {
-      INFO(page, ", ", button);
-      CHECK(text.find(">" + button + "</b>") != std::string::npos);
-    }
+static std::vector<std::string> buttonsOf(const std::string& page) {
+  const std::string        html = textOfFile(WEB_PAGES / page);
+  std::vector<std::string> buttons;
+  TextScanner              scanner(html.substr(0, html.find("<dialog")));
+  scanner.through("<button type=\"button\"");
+  while (!scanner.atEnd()) {
+    scanner.through(">");
+    buttons.push_back(withoutTags(scanner.through("</button>")));
+    scanner.through("<button type=\"button\"");
   }
+  return buttons;
+}
+
+static bool isOnlyAnIcon(const std::string& button) {
+  return button.empty() || button == "×";
+}
+
+TEST_CASE("The general help names every button that the room of the web has, so that a new one is told") {
+  const std::string              text    = folder(HELP).text("using-interim.html");
+  const std::vector<std::string> buttons = buttonsOf("room.html");
+  CHECK_FALSE(buttons.empty());
+  for (const std::string& button : buttons) {
+    INFO(button);
+    CHECK((isOnlyAnIcon(button) || text.find(">" + button + "</b>") != std::string::npos));
+  }
+}
+
+TEST_CASE("The general help is parts that fold, with only the first one, the keyboard, open") {
+  const std::string text = folder(HELP).text("using-interim.html");
+  CHECK(text.rfind("<details open>\n  <summary>Keyboard</summary>", 0) == 0);
+  CHECK(matchesOf("(<details open>)", text).size() == 1);
+  CHECK(matchesOf("(<details)", text).size() == matchesOf("(<summary>)", text).size());
 }
 
 TEST_CASE("What the general help names in bold is in the web page or in the iOS app, so that a control with another name is told") {
@@ -265,6 +292,7 @@ TEST_CASE("The text about Interim has its icon, its version and the doors to the
       doors.push_back(tag);
     }
   }
+  CHECK(text.find("<a class=\"door\" href=\"#lobbyHelp\">Using Interim</a>") != std::string::npos);
   CHECK(doors == std::vector<std::string>({ "a class=\"door\" href=\"#about\"", "a class=\"door\" href=\"#lobbyHelp\"", "a class=\"door\" href=\"#credits\"" }));
 }
 
@@ -389,7 +417,7 @@ static bool listsCommandsOutsideTheSteps(const std::string& text) {
   return false;
 }
 
-TEST_CASE("No help text lists commands to type outside its steps, as the card of the Alto has the list") {
+TEST_CASE("No help text lists commands to type outside its steps, as More commands, at its end, has the list") {
   for (const char* kind : { "rooms", "runs" }) {
     for (const std::string& stem : stemsIn(HELP / kind)) {
       INFO(stem);
@@ -572,7 +600,77 @@ TEST_CASE("The help of Gypsy says that a double click takes a whole word, and wi
   CHECK(step.find("<b class=\"yellow\">YELLOW</b>") != std::string::npos);
 }
 
-TEST_CASE("The card of each Alto on a room's cable has as commands what the steps of the room's help type on it, in their order") {
+static const std::string STEP     = "li data-machine=\"";
+static const std::string SENTENCE = "\" data-turn=\"";
+
+struct TurnStep {
+  std::string machine;
+  std::string sentence;
+  bool        startsATurn;
+};
+
+static std::vector<TurnStep> turnStepsOf(const std::string& text) {
+  std::vector<TurnStep> steps;
+  for (const std::string& tag : tagsOf(text)) {
+    if (tag.rfind(STEP, 0) == 0) {
+      const size_t sentence = tag.find(SENTENCE);
+      steps.push_back({ attributeOf(tag, STEP), sentence == std::string::npos ? "" : attributeOf(tag, tag.substr(0, sentence) + SENTENCE), sentence != std::string::npos });
+    }
+  }
+  return steps;
+}
+
+static void checkThatItGoesFromOneAltoToAnother(const std::vector<TurnStep>& steps) {
+  for (size_t index = 1; index < steps.size(); index++) {
+    INFO("step ", index + 1);
+    CHECK((steps[index].machine != steps[index - 1].machine) == steps[index].startsATurn);
+  }
+}
+
+TEST_CASE("The help of every room goes by turns, from its first step on, each with the steps of one Alto until those of another") {
+  for (const std::string& stem : stemsIn(HELP / "rooms")) {
+    INFO(stem);
+    const std::vector<TurnStep> steps = turnStepsOf(folder(HELP / "rooms").text(stem + ".html"));
+    REQUIRE_FALSE(steps.empty());
+    CHECK(steps.front().startsATurn);
+    checkThatItGoesFromOneAltoToAnother(steps);
+  }
+}
+
+static bool isASentence(const std::string& text) {
+  return std::regex_match(text, std::regex("[A-Z][^<>&]+[.]"));
+}
+
+TEST_CASE("Every turn of a room says in a sentence with no markup what its Alto does then") {
+  for (const std::string& stem : stemsIn(HELP / "rooms")) {
+    INFO(stem);
+    for (const TurnStep& step : turnStepsOf(folder(HELP / "rooms").text(stem + ".html"))) {
+      INFO(step.sentence);
+      CHECK((!step.startsATurn || isASentence(step.sentence)));
+    }
+  }
+}
+
+static std::string outsideTheTurns(const std::string& text) {
+  TextScanner scanner(text);
+  std::string outside(scanner.upTo("<ol>"));
+  scanner.through("\n</ol>");
+  while (!scanner.atEnd()) {
+    outside += scanner.next();
+  }
+  return outside;
+}
+
+TEST_CASE("The help of a room has steps and commands to type only in its turns, as they are to start the demo and only there a command knows its Alto") {
+  for (const std::string& stem : stemsIn(HELP / "rooms")) {
+    INFO(stem);
+    const std::vector<std::string> tags = tagsOf(outsideTheTurns(folder(HELP / "rooms").text(stem + ".html")));
+    CHECK(std::count(tags.begin(), tags.end(), "ol") == 0);
+    CHECK(std::count(tags.begin(), tags.end(), "code class=\"type\"") == 0);
+  }
+}
+
+TEST_CASE("Each Alto on a room's cable has as commands what the steps of the room's help type on it, in their order") {
   for (const std::string& stem : stemsIn(HELP / "rooms")) {
     const Room                                 room     = WebRooms::room(stem + ".json");
     std::map<size_t, std::vector<std::string>> commands = commandsByMachine(folder(HELP / "rooms").text(stem + ".html"));

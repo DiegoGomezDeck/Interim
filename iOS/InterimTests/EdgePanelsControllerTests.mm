@@ -141,8 +141,29 @@ static const CGPoint RIGHTWARDS       = { 100, 0 };
   UIView*               page   = [[UIView alloc] initWithFrame:IPAD_11_PRO_PAGE];
   EdgePanelsController* panels = [[EdgePanelsController alloc] initWithPage:page];
   [panels addOverlayPanel:[[UIView alloc] initWithFrame:CGRectZero] atEdge:Edge::LEFT thickness:BUTTONS];
-  XCTAssertEqualWithAccuracy(CGColorGetAlpha([panels panelAtEdge:Edge::LEFT].backgroundColor.CGColor), 0.8, 0.001);
+  UIView* panel = [panels panelAtEdge:Edge::LEFT];
+  XCTAssertEqual(CGColorGetAlpha(panel.backgroundColor.CGColor), 0);
+  XCTAssertEqualWithAccuracy(CGColorGetAlpha(panel.subviews.firstObject.backgroundColor.CGColor), 0.65, 0.001);
   XCTAssertEqual(CGColorGetAlpha([_panels panelAtEdge:Edge::RIGHT].backgroundColor.CGColor), 1);
+}
+
+- (void)testOpensAnOverlayPanelWithATapOnItsTabWhichHidesWhileThePanelIsOpen {
+  UIView*               page   = [[UIView alloc] initWithFrame:IPAD_11_PRO_PAGE];
+  EdgePanelsController* panels = [self overlayInfoPanelOn:page];
+  UIButton*             tab    = [panels tabAtEdge:Edge::RIGHT];
+  XCTAssertEqual(tab.superview, page);
+  XCTAssertEqual(tab.alpha, 1);
+  XCTAssertEqual(CGRectGetMaxX(tab.frame), CGRectGetMaxX(IPAD_11_PRO_PAGE));
+  XCTAssertEqualObjects(tab.accessibilityLabel, @"Open the panel");
+  [tab sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertTrue([panels isOpenAtEdge:Edge::RIGHT]);
+  XCTAssertEqual(tab.alpha, 0);
+  [panels closeAtEdge:Edge::RIGHT];
+  XCTAssertEqual(tab.alpha, 1);
+}
+
+- (void)testHasNoTabForADockedPanel {
+  XCTAssertNil([_panels tabAtEdge:Edge::RIGHT]);
 }
 
 - (void)testShowsABlackRimOnTheInnerEdgeOfEachPanelWhenThePanelsStandOut {

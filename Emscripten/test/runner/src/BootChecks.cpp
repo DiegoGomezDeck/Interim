@@ -80,7 +80,7 @@ void BootChecks::testAppBootsXMSMALL(Report& report) const {
   app.saveTheScreen(_tests.build().output("xmsmall-screen.png"));
   app.saveThePage(_tests.build().output("xmsmall-page.png"));
   const int before = app.blackPoints(App::ABOVE_PROMPT);
-  page.focus("#roomPanelToggle");
+  page.focus("#closeRoomPanel");
   page.click("#altoScreen0");
   app.typeShifted("Slash");
   App::waitForTheAnswerOf(page, 0);
@@ -167,7 +167,7 @@ void BootChecks::testAppTypesTheTextPastedWithTheShortcut(Report& report) const 
   const App app(_tests);
   app.page().grantClipboard();
   app.page().waitForFunction("cycles => Module.roomCycles(0) > cycles || window.interimHalts.length > 0", JSON(App::EXECUTIVE_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
-  app.page().focus("#roomPanelToggle");
+  app.page().focus("#closeRoomPanel");
   app.page().click("#altoScreen0");
   typeKeys(app, PASTED_TEXT_KEYS);
   App::waitForCycles(app.page(), 0, TYPED_LINE_CYCLES, App::EXECUTIVE_TIMEOUT_MILLIS);

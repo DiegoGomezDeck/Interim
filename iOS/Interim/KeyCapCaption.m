@@ -5,14 +5,14 @@ static const CGFloat DETAIL_SIZE = 10;
 
 @implementation KeyCapCaption
 
-+ (NSAttributedString*)captionWithTitle:(NSString*)title detail:(NSString*)detail color:(UIColor*)color detailColor:(UIColor*)detailColor {
++ (NSAttributedString*)captionWithTitle:(NSString*)title detail:(NSString*)detail color:(UIColor*)color {
   NSMutableAttributedString* caption = [[NSMutableAttributedString alloc] initWithString:title attributes:@{
     NSFontAttributeName : [UIFont boldSystemFontOfSize:TITLE_SIZE],
     NSForegroundColorAttributeName : color
   }];
   [caption appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"\n%@", detail] attributes:@{
     NSFontAttributeName : [UIFont systemFontOfSize:DETAIL_SIZE],
-    NSForegroundColorAttributeName : detailColor
+    NSForegroundColorAttributeName : color
   }]];
   return caption;
 }

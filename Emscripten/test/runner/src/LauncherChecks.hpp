@@ -70,6 +70,9 @@ private:
   static const std::string              COLORS_OF_A_PICTURE;
   static const std::string              SECTION_TITLE_LOOK;
   static const std::string              TEXTS_ON_THE_DESKTOP;
+  static const std::string              GROUNDS_OF_THE_ICONS;
+  static const std::string              BEIGE;
+  static const std::string              LIGHT_BLUE;
   static const std::string              CREDITS;
   static const std::string              ORIGINS;
   static const std::string              FOLLOW_ANOTHER_LINK_TO_THE_CREDITS;
@@ -83,7 +86,6 @@ private:
   static const JSON                     DESKTOP_CORNER;
   static const int                      SMALL_THUMBNAIL_PIXELS = 96;
   static const int                      PLAIN_GRAY             = 0x80;
-  static const int                      DESKTOP_GRAY           = 0xbc;
 
   const BrowserTests&  _tests;
   const CommittedFiles _runs;
@@ -162,7 +164,9 @@ private:
 
   void testEveryPageLinksTheInterimIcons(Report& report) const;
 
-  void testLauncherShowsTheFlatGrayOfTheDesktop(Report& report) const;
+  void testTheSplashHasTheBeigeOfTheAlto(Report& report) const;
+
+  void testLauncherShowsTheBeigeOfTheAlto(Report& report) const;
 
   void testAppShowsPlainGrayAroundTheAltoScreen(Report& report) const;
 

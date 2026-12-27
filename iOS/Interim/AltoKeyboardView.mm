@@ -1,6 +1,7 @@
 #import "AltoKeyboardView.h"
 
 #import "KeyCapCaption.h"
+#import "LobbyPalette.h"
 #import "PageGeometry.hpp"
 
 #include "panels/AltoKeyTouches.hpp"
@@ -11,18 +12,11 @@
 static const CGFloat CORNER_RADIUS = 6;
 static const CGFloat LABEL_SIZE    = 15;
 static const CGFloat SWAT_SIZE     = 12;
-static const CGFloat IDLE_WHITE    = 0.28;
-static const CGFloat HELD_WHITE    = 0.6;
-static const CGFloat IDLE_ALPHA    = 0.22;
-static const CGFloat HELD_ALPHA    = 0.5;
 
 @implementation AltoKeyboardView {
   std::shared_ptr<AltoKeyListener> _listener;
   std::unique_ptr<AltoKeyTouches>  _touches;
   NSMutableArray<UILabel*>*        _keyCaps;
-  UIColor*                         _idleColor;
-  UIColor*                         _heldColor;
-  UIColor*                         _warningColor;
   UILabel*                         _abort;
 }
 
@@ -32,15 +26,13 @@ static const CGFloat HELD_ALPHA    = 0.5;
     _listener                 = listener;
     _touches                  = std::make_unique<AltoKeyTouches>(_listener.get());
     _keyCaps                  = [NSMutableArray array];
-    _idleColor                = [UIColor colorWithWhite:IDLE_WHITE alpha:1];
-    _heldColor                = [UIColor colorWithWhite:HELD_WHITE alpha:1];
-    _warningColor             = [UIColor colorWithRed:1 green:0.4 blue:0.4 alpha:1];
     self.multipleTouchEnabled = YES;
     for (const AltoKeyCap& keyCap : AltoKeyboardLayout::keyCaps()) {
       [_keyCaps addObject:[self addKeyCapLabelled:keyCap.label]];
     }
-    [self markSwat];
+    [self shrinkSwat];
     _abort = [self addAbort];
+    [self showHeldKeys];
   }
   return self;
 }
@@ -48,12 +40,10 @@ static const CGFloat HELD_ALPHA    = 0.5;
 - (UILabel*)addKeyCapLabelled:(const std::string&)label {
   UILabel* keyCap = [[UILabel alloc] initWithFrame:CGRectZero];
   keyCap.text                      = [NSString stringWithUTF8String:label.c_str()];
-  keyCap.textColor                 = UIColor.whiteColor;
   keyCap.textAlignment             = NSTextAlignmentCenter;
   keyCap.numberOfLines             = 2;
   keyCap.font                      = [UIFont systemFontOfSize:LABEL_SIZE];
   keyCap.adjustsFontSizeToFitWidth = YES;
-  keyCap.backgroundColor           = _idleColor;
   keyCap.layer.cornerRadius        = CORNER_RADIUS;
   keyCap.layer.masksToBounds       = YES;
   [self addSubview:keyCap];
@@ -62,26 +52,20 @@ static const CGFloat HELD_ALPHA    = 0.5;
 
 - (UILabel*)addAbort {
   UILabel* abort = [[UILabel alloc] initWithFrame:CGRectZero];
-  abort.attributedText            = [KeyCapCaption captionWithTitle:@"Abort" detail:@"left ⇧ + SWAT" color:_warningColor detailColor:[self abortDetailColor]];
+  abort.attributedText            = [KeyCapCaption captionWithTitle:@"Abort" detail:@"left ⇧ + SWAT" color:LobbyPalette.background];
   abort.textAlignment             = NSTextAlignmentCenter;
   abort.numberOfLines             = 2;
   abort.adjustsFontSizeToFitWidth = YES;
-  abort.backgroundColor           = [_warningColor colorWithAlphaComponent:IDLE_ALPHA];
   abort.layer.cornerRadius        = CORNER_RADIUS;
   abort.layer.masksToBounds       = YES;
   [self addSubview:abort];
   return abort;
 }
 
-- (UIColor*)abortDetailColor {
-  return [UIColor colorWithRed:1 green:0.55 blue:0.55 alpha:1];
-}
-
-- (void)markSwat {
+- (void)shrinkSwat {
   [self forEachKeyCap:^(const AltoKeyCap& keyCap, UILabel* label) {
     if (keyCap.key == AltoKey::BLANK_BOTTOM) {
-      label.textColor = self->_warningColor;
-      label.font      = [UIFont boldSystemFontOfSize:SWAT_SIZE];
+      label.font = [UIFont boldSystemFontOfSize:SWAT_SIZE];
     }
   }];
 }
@@ -136,9 +120,22 @@ static const CGFloat HELD_ALPHA    = 0.5;
 
 - (void)showHeldKeys {
   [self forEachKeyCap:^(const AltoKeyCap& keyCap, UILabel* label) {
-    label.backgroundColor = self->_touches->isHeld(keyCap.key) ? self->_heldColor : self->_idleColor;
+    const bool isHeld     = self->_touches->isHeld(keyCap.key);
+    label.backgroundColor = isHeld ? LobbyPalette.accent : [self idleColorOf:keyCap];
+    label.textColor       = isHeld ? LobbyPalette.background : [self idleTextColorOf:keyCap];
   }];
-  _abort.backgroundColor = [_warningColor colorWithAlphaComponent:_touches->isAbortHeld() ? HELD_ALPHA : IDLE_ALPHA];
+  _abort.backgroundColor = _touches->isAbortHeld() ? LobbyPalette.accent : LobbyPalette.danger;
+}
+
+- (UIColor*)idleColorOf:(const AltoKeyCap&)keyCap {
+  return keyCap.isSpecial() ? LobbyPalette.background : UIColor.whiteColor;
+}
+
+- (UIColor*)idleTextColorOf:(const AltoKeyCap&)keyCap {
+  if (keyCap.key == AltoKey::BLANK_BOTTOM) {
+    return LobbyPalette.danger;
+  }
+  return keyCap.isSpecial() ? UIColor.whiteColor : LobbyPalette.background;
 }
 
 - (uintptr_t)keyOf:(id)touch {
