@@ -181,8 +181,9 @@ void EncyclopediaChecks::testTheHelpOfADemoWithAnEntryLeadsToItsStory(Report& re
   page->waitedForFunction("() => document.querySelector('#roomGuide a.entry') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const JSON story = page->evaluate(STORY_IN_THE_HELP);
   report.check("encyclopedia: the help of a demo with an entry leads to it in another tab, so the Alto keeps running", story == JSON("encyclopedia.html?entry=pygmalion _blank"), story.stringify());
+  page->evaluate("() => openThePanel()");
   const JSON button = page->evaluate(STORY_IN_THE_HEADER);
-  report.check("encyclopedia: the header of the page of that demo leads to its entry too, with no panel open, in another tab",
+  report.check("encyclopedia: the header of the panel of that demo leads to its entry too, in another tab",
                button.stringify() == R"json({"name":"Its story","leads":"encyclopedia.html?entry=pygmalion _blank","seen":true,"overflows":false})json", button.stringify());
   const JSON kept = page->evaluate("() => { introduceTheRoom(room.url, room.text.replace('\"entry\"', '\"formerly\"')); return !document.getElementById('roomStory').hidden; }");
   report.check("encyclopedia: a snapshot made before its demo had an entry keeps that button", kept == JSON(true), kept.stringify());

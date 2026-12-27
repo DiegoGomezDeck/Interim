@@ -90,7 +90,7 @@ void RoomFileChecks::testRoomPageSaysWhyItDoesNotStartAFileFromTheComputer(Repor
   report.check("room: the page says what RunJSON refuses in a file of the computer, in its words", refused == JSON("Not started: the run mine.json says controlRAM \"2K\": it is \"1K\" or \"3K\""), refused.stringify());
   const Room other(_tests, "?opened=mine.json");
   const JSON lost = other.statusOnceSettled();
-  report.check("room: a tab without the file of the computer its address names says to open it again", lost == JSON("Not started: mine.json is a file of your computer, and this tab does not have it: open it again from Info."), lost.stringify());
+  report.check("room: a tab without the file of the computer its address names says to open it again", lost == JSON("Not started: mine.json is a file of your computer, and this tab does not have it: open it again from the Lobby."), lost.stringify());
   room.checkNoPageErrors(report);
 }
 

@@ -108,7 +108,6 @@ function AltoCard(machine, label, run, isInARoom, controls) {
     turnPart.element.open   = true;
     turnPart.rename(name);
     steps.showHTML(html);
-    turn.querySelector("ol").classList.add("steps");
     parts.scrollTop = 0;
   }
 

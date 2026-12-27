@@ -1174,6 +1174,7 @@ void LauncherChecks::testAppLinksToTheLauncher(Report& report) const {
   const JSON link = app.page().evaluate("() => { const lobby = document.getElementById('roomLobby'); return lobby === null ? null : { href: lobby.getAttribute('href'), text: lobby.textContent }; }");
   report.check("app: links to the lobby, the root page of the site", !link.isNull() && link["href"] == JSON("./") && link["text"] == JSON("Lobby"), link.stringify());
   if (!link.isNull()) {
+    app.page().evaluate("() => openThePanel()");
     app.page().click("#roomLobby");
     app.page().waitedForFunction("() => location.pathname === '/app/'", JSON(), App::STATUS_TIMEOUT_MILLIS);
     app.page().waitForLoad();

@@ -66,7 +66,7 @@ std::string HelpTurns::room() const {
 }
 
 std::string HelpTurns::stepsOf(int turn) const {
-  const std::string steps = "<ol>\n" + withCommands(_turns.at((size_t) turn).steps) + STEPS_END;
+  const std::string steps = "<ol class=\"steps\">\n" + withCommands(_turns.at((size_t) turn).steps) + STEPS_END;
   return turn + 1 == size() ? steps : steps + "\n" + buttonOf(turn + 1, "turn next", "Next: ");
 }
 

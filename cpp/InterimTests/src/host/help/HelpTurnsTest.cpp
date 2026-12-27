@@ -32,7 +32,7 @@ TEST_CASE("HelpTurns shows in the text of the room a button for each turn, named
 }
 
 TEST_CASE("HelpTurns shows the steps of a turn with their commands as buttons and without the name of the Alto, and then the button of the next turn") {
-  CHECK(HelpTurns(ROOM, LABELS).stepsOf(0) == "<ol>\n"
+  CHECK(HelpTurns(ROOM, LABELS).stepsOf(0) == "<ol class=\"steps\">\n"
                                               "  <li data-machine=\"0\"><h3>Install</h3><p><button type=\"button\" class=\"type\" data-machine=\"0\" data-typed=\"Install&#13;\">Type <code>Install</code></button></p></li>\n"
                                               "  <li data-machine=\"0\"><h3>Start</h3></li>\n"
                                               "</ol>\n"
@@ -40,7 +40,7 @@ TEST_CASE("HelpTurns shows the steps of a turn with their commands as buttons an
 }
 
 TEST_CASE("HelpTurns has no button after the steps of the last turn") {
-  CHECK(HelpTurns(ROOM, LABELS).stepsOf(1) == "<ol>\n"
+  CHECK(HelpTurns(ROOM, LABELS).stepsOf(1) == "<ol class=\"steps\">\n"
                                               "  <li data-machine=\"1\"><h3>Login</h3><p><button type=\"button\" class=\"type\" data-machine=\"1\" data-typed=\"Login&#13;\">Type <code>Login</code></button></p></li>\n"
                                               "</ol>");
 }

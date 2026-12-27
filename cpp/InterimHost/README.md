@@ -64,7 +64,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `KeysetListener`.
 - Info (`panels/`): `InfoText` gives the `InfoLine`s the iOS app shows: of a room (`of`), for its right panel, its name and description
   (`MarkedText` splits them into `MarkedRun`s, plain or code, the commands between backticks, which the web pages
-  show through `MarkedTextElement_Emscripten`); of one Alto (`ofAlto`), for its card,
+  show through `MarkedTextElement_Emscripten`); of one Alto (`ofAltoOfARoom`, or `ofTheOnlyAlto`, which leaves out what the panel already says), for its card,
   its kind and control RAM, its description and help, and its drives. `AltoCardLayout` places the parts of the card, the button that closes it at the left of its name and Screenshot and the power button side by side under them, and `PageOverHomeIndicator` gives a room the whole height of a wide page, and `PageAboveKeyboard` is the page a room has with the
   keyboard open. `AltoStatus` keeps the status of the
   Alto: running, at the speed its `SpeedMeter` measures, with a warning below real time, or where it halted.
@@ -118,8 +118,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   the left of the sheet, which centres Gypsy's text; the first line is an inch below its top; and the printer is always ready, so it prints as fast as
   the program asks, faster than the real one.
 - Activity (`activity/`): `AltoHardwareActivity`, `DiabloLights`, `TaskTitle` (the name and the manual's title of each task), `TaskGroup` (emulator, disk, display...), `HeadsPlace` (where the heads of a drive are, as text), `ActivityJSON` (one frame
-  for the web panel) and `ActivityText` (the same frame as `InfoLine`s for the iOS info: running or halted, the cycles
-  of each task, four a line, the emulator's MPC and the Nova PC, each drive's lit lights and heads, the DAC's samples).
+  for the card of the web) and `ActivityReport` (the same frame for the card of the iOS app: an `ActivityGroup` for each bar, with its share of the cycles, an `ActivityDrive`
+  for each drive, with its lamps and heads, and the `ActivityDetail`s of the emulator, the tasks and the DAC).
 - Room (`room/`): `FocusableMachine`, what the focus of a room needs of each of its Altos: the `PacedInput` a host's
   input goes to, the `Pointer` that moves its mouse and the `AudioSink` it is heard through; `InterimSession` is one. `RoomFocus` holds which Alto of a room
   is focused: in the overview none is, and the host's `input()` goes to `NoMachine` (Null Object), whose
