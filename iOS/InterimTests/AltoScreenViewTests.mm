@@ -102,22 +102,14 @@ static const NSTimeInterval SLIDE_SECONDS       = 0.25;
   XCTAssertEqual(_view.borderLayer.borderWidth, 0);
 }
 
-- (void)testDrawsAThinGrayBorderJustOutsideTheScreenWhenAsked {
-  [_view showBorder:YES];
-  [_view layoutIfNeeded];
-  XCTAssertEqual(_view.borderLayer.borderWidth, 1);
-  XCTAssertTrue(CGColorEqualToColor(_view.borderLayer.borderColor, UIColor.grayColor.CGColor));
-  [self checkTheBorderIsOutsideTheScreenBy:1];
-  [_view showBorder:NO];
-  XCTAssertEqual(_view.borderLayer.borderWidth, 0);
-}
-
-- (void)testDrawsABorderOfTheChosenColorTwiceAsThickJustOutsideTheScreen {
+- (void)testDrawsABorderOfTheChosenColorJustOutsideTheScreenAndTakesItAwayWithNoColor {
   [_view showBorderOf:UIColor.whiteColor];
   [_view layoutIfNeeded];
   XCTAssertEqual(_view.borderLayer.borderWidth, 2);
   XCTAssertTrue(CGColorEqualToColor(_view.borderLayer.borderColor, UIColor.whiteColor.CGColor));
   [self checkTheBorderIsOutsideTheScreenBy:2];
+  [_view showBorderOf:nil];
+  XCTAssertEqual(_view.borderLayer.borderWidth, 0);
 }
 
 - (void)testShowsEachAltoPointAsWholePixelsCentredWhenPixelPerfect {

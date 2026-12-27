@@ -13,8 +13,7 @@
 #include <cmath>
 #include <memory>
 
-static const CGFloat BORDER_WIDTH   = 1;
-static const CGFloat CHOSEN_WIDTH   = 2;
+static const CGFloat BORDER_WIDTH   = 2;
 static const CGFloat POWER_RADIUS   = 10;
 static const CGFloat POWER_SIZE     = 15;
 static const CGFloat POWER_SMALLEST = 0.5;
@@ -104,18 +103,10 @@ static const CGFloat POWER_SMALLEST = 0.5;
   [self placeAgain];
 }
 
-- (void)showBorder:(BOOL)shown {
-  [self drawBorderOf:UIColor.grayColor width:shown ? BORDER_WIDTH : 0];
-}
-
 - (void)showBorderOf:(UIColor*)color {
-  [self drawBorderOf:color width:CHOSEN_WIDTH];
-}
-
-- (void)drawBorderOf:(UIColor*)color width:(CGFloat)width {
   [self withoutAnimation:^{
     self.borderLayer.borderColor = color.CGColor;
-    self.borderLayer.borderWidth = width;
+    self.borderLayer.borderWidth = color == nil ? 0 : BORDER_WIDTH;
   }];
   [self setNeedsLayout];
 }

@@ -125,21 +125,12 @@ static const CGFloat        CARD_MARGINS = 8;
   const BOOL      focused = _stage->focused() == (int) machine;
   screen.alpha = shown ? 1 : 0;
   title.alpha  = shown && _showsTitles ? 1 : 0;
-  [self borderScreen:screen focused:focused];
+  [screen showBorderOf:_borderColor];
   [title showFocused:focused];
   [title showAlone:[self isAlone]];
   if (shown) {
     screen.frame = PageGeometry::cgRectOf(placement.frameOf((int) machine));
     [title placeIn:PageGeometry::cgRectOf(placement.titleOf((int) machine)) turned:placement.hasTurnedTitle((int) machine)];
-  }
-}
-
-- (void)borderScreen:(AltoScreenView*)screen focused:(BOOL)focused {
-  if (_borderColor == nil) {
-    [screen showBorder:!focused];
-  }
-  else {
-    [screen showBorderOf:_borderColor];
   }
 }
 

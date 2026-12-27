@@ -236,16 +236,9 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertEqual(_recorder.changes, 2);
 }
 
-- (void)testBordersEveryScreenOfTheOverview {
-  XCTAssertEqual(_firstScreen.borderLayer.borderWidth, 1);
-  XCTAssertEqual(_secondScreen.borderLayer.borderWidth, 1);
-}
-
-- (void)testBordersTheThumbnailsButNotTheFocusedScreen {
-  [_view tapAt:[self middleOf:_secondScreen]];
-  [_view layoutIfNeeded];
+- (void)testDrawsNoBorderInTheOverviewWithoutAChosenOne {
+  XCTAssertEqual(_firstScreen.borderLayer.borderWidth, 0);
   XCTAssertEqual(_secondScreen.borderLayer.borderWidth, 0);
-  XCTAssertEqual(_firstScreen.borderLayer.borderWidth, 1);
 }
 
 - (void)testDrawsTheChosenBorderAroundEveryScreenFocusedOrNotAndTakesItAway {
@@ -259,7 +252,7 @@ static const CGFloat  ROUNDING      = 0.01;
   _view.borderColor = nil;
   [_view layoutIfNeeded];
   XCTAssertEqual(_secondScreen.borderLayer.borderWidth, 0);
-  XCTAssertEqual(_firstScreen.borderLayer.borderWidth, 1);
+  XCTAssertEqual(_firstScreen.borderLayer.borderWidth, 0);
 }
 
 - (void)testShowsAnAltoAloneOnTheColorItIsGiven {
