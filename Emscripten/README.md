@@ -347,6 +347,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `poplar.json` | Alto II XM | 1K | `disks/diablo/poplar.dsk44`, built by `./build-poplar-pack.sh` | `Mesa Poplar`, then a phrase cut into words and put in order, a date, a file and a list with no end |
 | `animation.json` | Alto I | 1K | `contralto2/Disks/animation.dsk` | the date `12/18 1200`, `@a`, then `resume asmall.sv` for Smalltalk-72 |
 | `music.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@hh`, `resume hh.sv2`, then `hh p` and LF (Down arrow) in Smalltalk-72 |
+| `smalltalk-74.json` | Alto II XM | 1K | `disks/diablo/repaired/st76boot.dsk`, that of `st76boot.json` | `resume ooze.sv` for Smalltalk-74, then the repair of its menu, a sum, a turtle and the screen of the article of Scientific American, each run with do it |
 | `st80-maststlk.json` | Alto II XM | 3K | `disks/diablo/good/maststlk.dsk` | `altost80 altost80feb8.im` |
 | `st80-asprstlk.json` | Alto II XM | 3K | `disks/diablo/good/asprstlk.dsk` | `fillram;d80load alto.im` |
 | `st80-st80src.json` | Alto II XM | 3K | `disks/diablo/good/st80src.dsk` | `fillram;alto80load alto.im`, or `fillram;alto80load snapshot.im` for its 19-Jan-1981 snapshot |
