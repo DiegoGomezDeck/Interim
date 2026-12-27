@@ -23,6 +23,7 @@
       #roomPanel[hidden], #roomPanelToggle[hidden] { display: none; }
       #roomPanelToggle { position: absolute; z-index: 3; top: 60%; right: 0; justify-content: center; width: 24px; height: 88px; margin-top: -44px; padding: 0; border: 0; border-radius: 10px 0 0 10px; background: var(--veil); }
       #roomPanelToggle::before { content: ""; width: 5px; height: 44px; border-radius: 3px; background: var(--veil-muted); }
+      #roomDesk:has(> .withoutTitles) + #roomPanelToggle:not(:hover, :focus-visible) { opacity: 0; }
       #roomNotice { position: absolute; z-index: 2; bottom: 12px; left: 12px; display: flex; align-items: center; gap: 12px; max-width: min(400px, calc(100% - 24px)); padding: 8px 14px; border-radius: 10px; background: rgba(0, 0, 0, 0.8); color: var(--veil-text); pointer-events: none; }
       #roomNotice:has(#roomStatus:empty), #roomNotice.gone, #roomNotice:not(.atTheLobbyDoor) .button { display: none; }
       #roomNotice .button { flex: none; pointer-events: auto; }

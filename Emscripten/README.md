@@ -662,7 +662,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   `help/runs/<file>.html` for a run. In a run it has the steps, whose buttons, enabled once every Worker has
   started, type the command on its Alto and give it the keyboard. In a room it has the turns: the button of each focuses its Alto and opens its card with the steps of the turn. A room or run without a text there shows the
   `help` of its JSON. Using Interim is the general help (below), folded until the user opens it, which folds Help, and the last part is Appearance. In a window at least 1100 pixels wide and wider than tall the panel stays open beside the room; in a
-  smaller one it is closed, but with no room to start, and the tab at the right edge opens it over the room, translucent. The × at its top left (`#closeRoomPanel`), which does not scroll, closes it, and gives the keyboard back to the Altos.
+  smaller one it is closed, but with no room to start, and the tab at the right edge opens it over the room, translucent; the tab hides with the title bars (Title bars, in Appearance), for a picture with only the Altos, but its place still opens the panel and the pointer over it shows it. The × at its top left (`#closeRoomPanel`), which does not scroll, closes it, and gives the keyboard back to the Altos.
 - The focused screen has no border; every other screen has a thin gray one.
 - The page shows behind the Altos the room's `backgroundColor`, `backgroundImage` and `backgroundFit`, keys a room file
   says as a run file does (`html/background.js`), gray (`#808080`) when it says none of the first two, black around an image with no color, and its `backgroundCredit` in

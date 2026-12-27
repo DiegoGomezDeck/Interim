@@ -11,9 +11,6 @@
 class EdgePanels {
 private:
   static constexpr double OVERLAY_GRIP   = 18;
-  static constexpr double TAB_WIDTH      = 24;
-  static constexpr double TAB_HEIGHT     = 88;
-  static constexpr double HEIGHT_OF_TABS = 0.6;
 
   std::map<Edge, double> _thickness;
   std::set<Edge>         _open;
@@ -45,8 +42,6 @@ public:
   PageRect frameIn(Edge edge, const PageRect& page) const;
 
   PageRect freeIn(const PageRect& page) const;
-
-  PageRect tabIn(const PageRect& page) const;
 
   PageRect gripIn(Edge edge, const PageRect& bounds) const;
 

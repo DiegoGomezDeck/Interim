@@ -43,6 +43,7 @@ RoomPanelChecks::RoomPanelChecks(const BrowserTests& tests) :
 void RoomPanelChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testPanelHasTheNameTheButtonsAndTheParts(report); });
   checks.add([this](Report& report) { testTabOpensThePanelAndItsCloseGivesItBack(report); });
+  checks.add([this](Report& report) { testTabHidesWithTheTitleBarsAndStillOpensThePanel(report); });
   checks.add([this](Report& report) { testPageWithNoRoomLeadsToTheLobby(report); });
   checks.add([this](Report& report) { testNoticeThatItRunsPassesAndAnErrorStays(report); });
   checks.add([this](Report& report) { testScreenshotOfTheCardHasThePointsOfTheAlto(report); });
@@ -75,6 +76,26 @@ void RoomPanelChecks::testTabOpensThePanelAndItsCloseGivesItBack(Report& report)
                  atOnce["panel"] == JSON(false) && atOnce["atTheEdge"] == JSON(true) && open == JSON::object({ { "panel", true }, { "tab", false }, { "atTheEdge", false }, { "keyboard", "closeRoomPanel" } }) &&
                    closed == JSON::object({ { "panel", false }, { "tab", true }, { "atTheEdge", true }, { "keyboard", "roomScreens" } }),
                  JSON::array({ atOnce, open, closed }).stringify());
+    room->checkNoPageErrors(report);
+  }
+}
+
+void RoomPanelChecks::testTabHidesWithTheTitleBarsAndStillOpensThePanel(Report& report) const {
+  const std::string seen = "() => document.getElementById('roomPanelToggle').checkVisibility({ opacityProperty: true })";
+  for (const Device& device : { Device::window(834, 1194), Device::IPHONE_15_PORTRAIT }) {
+    const auto room = roomOfTwo(device);
+    room->page().click("#roomPanelToggle");
+    room->page().click("#roomAppearance summary");
+    room->page().click("#roomTitles");
+    room->page().click("#closeRoomPanel");
+    const JSON hidden = room->page().evaluate(seen);
+    room->page().click("#roomPanelToggle");
+    const JSON open = room->page().evaluate(TAB);
+    room->page().click("#roomTitles");
+    room->page().click("#closeRoomPanel");
+    const JSON back = room->page().evaluate(seen);
+    report.check("room: on the " + device.name() + " the tab hides with the title bars, for a picture with only the Altos, its place still opens the panel, and it comes back with them",
+                 hidden == JSON(false) && open["panel"] == JSON(true) && back == JSON(true), JSON::array({ hidden, open, back }).stringify());
     room->checkNoPageErrors(report);
   }
 }

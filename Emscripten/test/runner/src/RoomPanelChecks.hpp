@@ -29,6 +29,8 @@ private:
 
   void testTabOpensThePanelAndItsCloseGivesItBack(Report& report) const;
 
+  void testTabHidesWithTheTitleBarsAndStillOpensThePanel(Report& report) const;
+
   void testPageWithNoRoomLeadsToTheLobby(Report& report) const;
 
   void testNoticeThatItRunsPassesAndAnErrorStays(Report& report) const;

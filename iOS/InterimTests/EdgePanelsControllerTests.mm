@@ -147,23 +147,12 @@ static const CGPoint RIGHTWARDS       = { 100, 0 };
   XCTAssertEqual(CGColorGetAlpha([_panels panelAtEdge:Edge::RIGHT].backgroundColor.CGColor), 1);
 }
 
-- (void)testOpensAnOverlayPanelWithATapOnItsTabWhichHidesWhileThePanelIsOpen {
-  UIView*               page   = [[UIView alloc] initWithFrame:IPAD_11_PRO_PAGE];
-  EdgePanelsController* panels = [self overlayInfoPanelOn:page];
-  UIButton*             tab    = [panels tabAtEdge:Edge::RIGHT];
-  XCTAssertEqual(tab.superview, page);
-  XCTAssertEqual(tab.alpha, 1);
-  XCTAssertEqual(CGRectGetMaxX(tab.frame), CGRectGetMaxX(IPAD_11_PRO_PAGE));
-  XCTAssertEqualObjects(tab.accessibilityLabel, @"Open the panel");
-  [tab sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-  XCTAssertTrue([panels isOpenAtEdge:Edge::RIGHT]);
-  XCTAssertEqual(tab.alpha, 0);
-  [panels closeAtEdge:Edge::RIGHT];
-  XCTAssertEqual(tab.alpha, 1);
-}
-
-- (void)testHasNoTabForADockedPanel {
-  XCTAssertNil([_panels tabAtEdge:Edge::RIGHT]);
+- (void)testShowsNothingOfAClosedPanelOnThePageSoThatAScreenshotHasOnlyTheAltos {
+  UIView* page = [[UIView alloc] initWithFrame:IPAD_11_PRO_PAGE];
+  [self overlayInfoPanelOn:page];
+  for (UIView* view in page.subviews) {
+    XCTAssertFalse(CGRectIntersectsRect(view.frame, page.bounds), @"%@", NSStringFromCGRect(view.frame));
+  }
 }
 
 - (void)testShowsABlackRimOnTheInnerEdgeOfEachPanelWhenThePanelsStandOut {

@@ -7,11 +7,11 @@ one to the other (Rooms).
 
 ## Panels
 
-The colours of the room are in `RoomPalette`: the light blue of what is chosen or can be tapped, the red of a warning and the grays; the lobby's are in `LobbyPalette`. `TileButton` is a button with an icon over its name, `PanelPartView` a part that folds, and `EdgePanelTab` the tab at the right edge that opens the closed right panel.
+The colours of the room are in `RoomPalette`: the light blue of what is chosen or can be tapped, the red of a warning and the grays; the lobby's are in `LobbyPalette`. `TileButton` is a button with an icon over its name, and `PanelPartView` a part that folds.
 
 Panels slide in from the edges of the page (`EdgePanelsController`, over `EdgePanels` and `EdgeSwipe` in
 `cpp/InterimHost`): a swipe from an edge towards the middle shows its panel, a swipe on the panel's grip (the strip
-with the handle that faces the screen) back towards the edge hides it, and several may be open at once. A × at the top left
+with the handle that faces the screen) back towards the edge hides it, and several may be open at once. A closed panel leaves nothing on the page, so a screenshot of the device has only the Altos. A × at the top left
 of each panel, always in sight, closes it too, as the × of the card of an Alto (`closeAtEdge:onTapOf:`); it is light
 (`CloseButton`) whatever the appearance of the device in the right panel and the card, which are always dark, and white on a black disc in the keyboard and the keyset, which are beige. The bottom and
 left panels are docked: the screen sits in the middle of the page they leave free, below the status bar or the Dynamic

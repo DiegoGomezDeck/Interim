@@ -1,6 +1,5 @@
 #import "EdgePanelsController.h"
 
-#import "EdgePanelTab.h"
 #import "EdgePanelView.h"
 #import "PageGeometry.hpp"
 
@@ -19,7 +18,6 @@ static const Edge           EDGES[]       = { Edge::BOTTOM, Edge::LEFT, Edge::RI
   __weak UIView*                                  _page;
   EdgePanels                                      _panels;
   NSMutableDictionary<NSNumber*, EdgePanelView*>* _views;
-  NSMutableDictionary<NSNumber*, UIButton*>*      _tabs;
 }
 
 - (instancetype)initWithPage:(UIView*)page {
@@ -27,7 +25,6 @@ static const Edge           EDGES[]       = { Edge::BOTTOM, Edge::LEFT, Edge::RI
   if (self) {
     _page  = page;
     _views = [NSMutableDictionary dictionary];
-    _tabs  = [NSMutableDictionary dictionary];
   }
   return self;
 }
@@ -40,18 +37,6 @@ static const Edge           EDGES[]       = { Edge::BOTTOM, Edge::LEFT, Edge::RI
 - (void)addOverlayPanel:(UIView*)content atEdge:(Edge)edge thickness:(CGFloat)thickness {
   _panels.addOverlay(edge, thickness);
   [self showPanel:content atEdge:edge];
-  [self showTabAtEdge:edge];
-}
-
-- (void)showTabAtEdge:(Edge)edge {
-  __weak EdgePanelsController* weakSelf = self;
-  UIButton*                    tab      = [EdgePanelTab tab];
-  [tab addAction:[UIAction actionWithHandler:^(UIAction* action) {
-    [weakSelf openAtEdge:edge];
-  }] forControlEvents:UIControlEventPrimaryActionTriggered];
-  _tabs[[self keyOf:edge]] = tab;
-  [_page addSubview:tab];
-  [self layOutPanels];
 }
 
 - (void)showPanel:(UIView*)content atEdge:(Edge)edge {
@@ -100,10 +85,6 @@ static const Edge           EDGES[]       = { Edge::BOTTOM, Edge::LEFT, Edge::RI
   return _views[[self keyOf:edge]];
 }
 
-- (UIButton*)tabAtEdge:(Edge)edge {
-  return _tabs[[self keyOf:edge]];
-}
-
 - (CGRect)pageRect {
   return UIEdgeInsetsInsetRect(_page.bounds, _page.safeAreaInsets);
 }
@@ -125,15 +106,8 @@ static const Edge           EDGES[]       = { Edge::BOTTOM, Edge::LEFT, Edge::RI
       UIView*      panel = [self panelAtEdge:edge];
       panel.frame = PageGeometry::cgRectOf(_panels.frameIn(edge, PageGeometry::rectOf(room)));
       [panel setNeedsLayout];
-      [self placeTheTabAtEdge:edge];
     }
   }
-}
-
-- (void)placeTheTabAtEdge:(Edge)edge {
-  UIButton* tab = [self tabAtEdge:edge];
-  tab.frame = PageGeometry::cgRectOf(_panels.tabIn(PageGeometry::rectOf(self.pageRect)));
-  tab.alpha = _panels.isOpen(edge) ? 0 : 1;
 }
 
 - (BOOL)swipeFrom:(CGPoint)start by:(CGPoint)move {
