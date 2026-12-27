@@ -95,7 +95,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   the `MouseButton` each press chose, so the release lets go of that same button; the web and iOS hosts both press
   through it),
   `Trackpad` (the last finger to touch a screen drags the mouse as far as it goes, wherever it touched, and a finger that
-  lifts within 300 ms and 16 points of where it touched is a tap; it tells a `TrackpadListener`, Observer; the web host's),
+  lifts within 300 ms and 16 points of where it touched is a tap, as are several that touch and lift so together; it tells a `TrackpadListener`, Observer; the web host's),
+  `FingerTap` (the mouse button that a tap clicks, by its number of fingers),
   `MouseFollower` (moves the mouse to a point of the screen from where `MouseLocation` reads it, MOUSEX and MOUSEY),
   `Pointer` (interface: `moveTo` and `yieldMouse`), `HostPointer` (a `Pointer` with a place of its own, as iPadOS's, that
   shares the mouse with a finger), `NoPointer` (Null Object: a `Pointer` that moves no mouse).

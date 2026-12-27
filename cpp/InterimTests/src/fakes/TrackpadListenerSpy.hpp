@@ -21,8 +21,8 @@ public:
     _events.push_back("moved " + std::to_string(dx) + " " + std::to_string(dy));
   }
 
-  void trackpadTapped() override {
-    _events.push_back("tapped");
+  void trackpadTapped(int fingers) override {
+    _events.push_back("tapped with " + std::to_string(fingers));
   }
 
   const std::vector<std::string>& events() const {

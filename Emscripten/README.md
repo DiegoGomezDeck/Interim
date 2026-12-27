@@ -156,10 +156,12 @@ the left button is YELLOW, so a trackpad or a one- or two-button mouse gives all
 the click's release, even when Option is let go first. Using Interim, a part of the panel of a room, says so.
 
 On a touch screen the Alto screen is a trackpad (`Trackpad`, in `cpp/InterimHost`): a finger dragged anywhere on it
-moves the cursor from where it is, as far over the screen as the finger goes, and a tap clicks RED where the cursor is.
-A tap while RED is held already clicks nothing, so RED stays down until its button is let go.
+moves the cursor from where it is, as far over the screen as the finger goes, and a tap clicks where the cursor is
+(`FingerTap`): RED with one finger, BLUE with two, as the right click of a trackpad, and YELLOW with three. RED does not wait for a second tap,
+so two taps are a double click. Two fingers are a pinch, and click nothing, once they come 16 pixels nearer or farther apart.
+A tap while its button is held already clicks nothing, so the button stays down until it is let go.
 The page neither scrolls nor makes mouse events of those touches, so a tap does not lock the pointer; Using
-Interim tells it under Touch screen. In a room only the focused Alto takes the finger, through its Web
+Interim tells it under With your fingers. In a room only the focused Alto takes the finger, through its Web
 Worker: a tap on an Alto of the overview, or on a thumbnail, focuses it and does not click on it.
 
 A touch screen, `(hover: none) and (pointer: coarse)`, also shows the buttons RED, YELLOW and BLUE

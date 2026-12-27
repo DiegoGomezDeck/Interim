@@ -5,7 +5,8 @@
 
 Trackpad::Trackpad(TrackpadListener* listener) :
   _listener(listener),
-  _finger(),
+  _places(),
+  _fingers(0),
   _place(0, 0),
   _beganMillis(0),
   _mayBeTap(false)
@@ -13,14 +14,23 @@ Trackpad::Trackpad(TrackpadListener* listener) :
 }
 
 void Trackpad::began(int finger, const PagePoint& place, double millis) {
-  _finger      = finger;
-  _place       = place;
+  if (_places.empty() || !isSoon(millis)) {
+    beginGesture(millis);
+  }
+  _places.insert_or_assign(finger, place);
+  _fingers++;
+  _place = place;
+}
+
+void Trackpad::beginGesture(double millis) {
+  _places.clear();
+  _fingers     = 0;
   _beganMillis = millis;
   _mayBeTap    = true;
 }
 
 void Trackpad::moved(int finger, const PagePoint& place, double millis) {
-  if (_finger != finger || isTapSoFar(place, millis)) {
+  if (!isFollowed(finger) || isTapSoFar(finger, place, millis)) {
     return;
   }
   if (_mayBeTap) {
@@ -28,35 +38,38 @@ void Trackpad::moved(int finger, const PagePoint& place, double millis) {
     _place    = place;
     return;
   }
-  drag(place);
+  if (_fingers == 1) {
+    drag(place);
+  }
 }
 
 void Trackpad::ended(int finger, double millis) {
-  if (_finger != finger) {
-    return;
-  }
-  _finger.reset();
-  if (_mayBeTap && isSoon(millis)) {
-    _listener->trackpadTapped();
+  if (_places.erase(finger) > 0 && _places.empty() && _mayBeTap && isSoon(millis)) {
+    _listener->trackpadTapped(_fingers);
   }
 }
 
 void Trackpad::cancelled(int finger) {
-  if (_finger == finger) {
-    _finger.reset();
+  if (_places.erase(finger) > 0) {
+    _mayBeTap = false;
   }
 }
 
-bool Trackpad::isTapSoFar(const PagePoint& place, double millis) const {
-  return _mayBeTap && isSoon(millis) && isWithinReach(place);
+bool Trackpad::isFollowed(int finger) const {
+  return _places.count(finger) > 0;
+}
+
+bool Trackpad::isTapSoFar(int finger, const PagePoint& place, double millis) const {
+  return _mayBeTap && isSoon(millis) && isWithinReach(finger, place);
 }
 
 bool Trackpad::isSoon(double millis) const {
   return millis - _beganMillis <= TAP_MILLIS;
 }
 
-bool Trackpad::isWithinReach(const PagePoint& place) const {
-  return std::hypot(place.x() - _place.x(), place.y() - _place.y()) < TAP_REACH;
+bool Trackpad::isWithinReach(int finger, const PagePoint& place) const {
+  const PagePoint& began = _places.at(finger);
+  return std::hypot(place.x() - began.x(), place.y() - began.y()) < TAP_REACH;
 }
 
 void Trackpad::drag(const PagePoint& place) {

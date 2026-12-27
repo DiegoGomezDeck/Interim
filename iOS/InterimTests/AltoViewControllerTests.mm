@@ -168,6 +168,10 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertTrue(_controller.canBecomeFirstResponder);
 }
 
+- (void)testKeepsTheTapOfThreeFingersForTheAltoAndNotForTheEditingMenuOfTheSystem {
+  XCTAssertEqual(_controller.editingInteractionConfiguration, UIEditingInteractionConfigurationNone);
+}
+
 - (void)testLeavesThePointerUnlockedSoItsPlaceAlwaysMovesTheAltoMouse {
   XCTAssertFalse(_controller.prefersPointerLocked);
 }
@@ -610,7 +614,7 @@ static std::string folderWithTheBackgroundImage() {
   [self layOutThePage];
   [_controller showRoomScreens:[self roomScreens]];
   [_controller followScreenView:_otherScreenView];
-  XCTAssertEqual(_otherScreenView.gestureRecognizers.count, 2u);
+  XCTAssertEqual(_otherScreenView.gestureRecognizers.count, 4u);
   XCTAssertEqual([self rightPanelOf:_controller].infoPart.body, _panelInfoView);
 }
 

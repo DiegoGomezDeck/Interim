@@ -9,7 +9,7 @@ public:
 
   virtual void trackpadMoved(int dx, int dy) = 0;
 
-  virtual void trackpadTapped() = 0;
+  virtual void trackpadTapped(int fingers) = 0;
 
 };
 

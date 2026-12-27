@@ -70,14 +70,27 @@ static const CGRect TWICE_THE_ALTO_SCREEN = { { 0, 0 }, { 1212, 1616 } };
   XCTAssertTrue(CGPointEqualToPoint(pan.translation, CGPointZero));
 }
 
-- (void)testClicksRedWithATap {
-  const InputDevices idle;
-  InputDevices       redDown;
-  redDown.mouseButtonDown(MouseButton::RED);
-  [_mouse fingerTapped:[[UITapGestureRecognizer alloc] init]];
-  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, redDown));
-  _paced->elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES);
-  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, idle));
+- (void)testClicksRedWithATapOfOneFinger {
+  [self checkThatATapOf:1 clicks:MouseButton::RED];
+}
+
+- (void)testClicksBlueWithATapOfTwoFingers {
+  [self checkThatATapOf:2 clicks:MouseButton::BLUE];
+}
+
+- (void)testClicksYellowWithATapOfThreeFingers {
+  [self checkThatATapOf:3 clicks:MouseButton::YELLOW];
+}
+
+- (void)testListensToTheTapsOfOneTwoAndThreeFingersAndWaitsForNoSecondTap {
+  NSMutableArray<NSNumber*>* fingers = [NSMutableArray array];
+  for (UIGestureRecognizer* recognizer in _screenView.gestureRecognizers) {
+    if ([recognizer isKindOfClass:UITapGestureRecognizer.class]) {
+      [fingers addObject:@(((UITapGestureRecognizer*) recognizer).numberOfTouchesRequired)];
+      XCTAssertEqual(((UITapGestureRecognizer*) recognizer).numberOfTapsRequired, 1u);
+    }
+  }
+  XCTAssertEqualObjects(fingers, (@[ @1, @2, @3 ]));
 }
 
 - (void)testKeepsRedDownForATapWhileTheRedButtonIsHeld {
@@ -93,7 +106,7 @@ static const CGRect TWICE_THE_ALTO_SCREEN = { { 0, 0 }, { 1212, 1616 } };
 }
 
 - (void)testListensToFingersOnTheScreenAndNotToTheMousePointer {
-  XCTAssertEqual(_screenView.gestureRecognizers.count, 2u);
+  XCTAssertEqual(_screenView.gestureRecognizers.count, 4u);
   for (UIGestureRecognizer* recognizer in _screenView.gestureRecognizers) {
     XCTAssertEqualObjects(recognizer.allowedTouchTypes, @[ @(UITouchTypeDirect) ]);
   }
@@ -103,12 +116,24 @@ static const CGRect TWICE_THE_ALTO_SCREEN = { { 0, 0 }, { 1212, 1616 } };
   AltoScreenView* focused = [[AltoScreenView alloc] initWithScreen:_screen.get()];
   [_mouse followScreenView:focused];
   XCTAssertEqual(_screenView.gestureRecognizers.count, 0u);
-  XCTAssertEqual(focused.gestureRecognizers.count, 2u);
+  XCTAssertEqual(focused.gestureRecognizers.count, 4u);
 }
 
 - (void)testListensToNoScreenInTheOverviewOfARoom {
   [_mouse followScreenView:nil];
   XCTAssertEqual(_screenView.gestureRecognizers.count, 0u);
+}
+
+- (void)checkThatATapOf:(NSUInteger)fingers clicks:(MouseButton)button {
+  const InputDevices      idle;
+  InputDevices            buttonDown;
+  UITapGestureRecognizer* tap = [[UITapGestureRecognizer alloc] init];
+  tap.numberOfTouchesRequired = fingers;
+  buttonDown.mouseButtonDown(button);
+  [_mouse fingerTapped:tap];
+  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, buttonDown));
+  _paced->elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES);
+  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, idle));
 }
 
 @end

@@ -337,6 +337,7 @@
       var ROM_FOLDER    = RESTRICTED + "contralto2/ROM/";
       var COMPRESSED    = ".gz";
       var NOT_FOCUSED   = -1;
+      var PINCH_REACH   = 16;
       var NO_CARD       = -1;
       var LOCAL_PACKS   = "from-your-computer/";
       var CARD_MARGINS  = 8;
@@ -952,15 +953,26 @@
         }
       }
 
-      function beginThePinch(event) {
+      function watchForAPinch(event) {
         var fingers = fingersOnTheRoom(event);
-        if (fingers.length !== 2 || isPinching) {
+        isTouched = true;
+        if (isPinching) {
           return;
         }
-        event.preventDefault();
-        isPinching    = true;
-        pinchDistance = pinchOf(fingers).distance;
-        takeFromTheAlto(fingers, event.timeStamp);
+        pinchDistance = null;
+        if (fingers.length === 2) {
+          event.preventDefault();
+          pinchDistance = pinchOf(fingers).distance;
+        }
+      }
+
+      function isAPinch(pinch) {
+        return pinchDistance !== null && Math.abs(pinch.distance - pinchDistance) >= PINCH_REACH;
+      }
+
+      function beginThePinch(fingers, millis) {
+        isPinching = true;
+        takeFromTheAlto(fingers, millis);
         Module.beginRoomPinch();
       }
 
@@ -972,9 +984,15 @@
 
       function moveThePinch(event) {
         var fingers = fingersOnTheRoom(event);
-        if (isPinching && fingers.length === 2) {
-          var pinch = pinchOf(fingers);
-          event.preventDefault();
+        if (fingers.length !== 2) {
+          return;
+        }
+        var pinch = pinchOf(fingers);
+        event.preventDefault();
+        if (!isPinching && isAPinch(pinch)) {
+          beginThePinch(fingers, event.timeStamp);
+        }
+        if (isPinching) {
           pinchTheRoom(pinch.distance / pinchDistance, pinch.x, pinch.y);
         }
       }
@@ -982,8 +1000,9 @@
       function endThePinch(event) {
         if (isPinching) {
           event.preventDefault();
-          isPinching = fingersOnTheRoom(event).length > 0;
         }
+        isTouched  = fingersOnTheRoom(event).length > 0;
+        isPinching = isPinching && isTouched;
       }
 
       function pinchOnTheTrackpad(event) {
@@ -997,14 +1016,14 @@
 
       function beginTheGesture(event) {
         event.preventDefault();
-        if (!isPinching) {
+        if (!isTouched) {
           Module.beginRoomPinch();
         }
       }
 
       function moveTheGesture(event) {
         event.preventDefault();
-        if (!isPinching) {
+        if (!isTouched) {
           pinchTheRoom(event.scale, event.clientX, event.clientY);
         }
       }
@@ -1026,7 +1045,7 @@
       }
 
       function listenToThePinches(screens) {
-        screens.addEventListener("touchstart", beginThePinch, { capture: true, passive: false });
+        screens.addEventListener("touchstart", watchForAPinch, { capture: true, passive: false });
         screens.addEventListener("touchmove", moveThePinch, { passive: false });
         screens.addEventListener("wheel", pinchOnTheTrackpad, { passive: false });
         screens.addEventListener("gesturestart", beginTheGesture);
@@ -1291,8 +1310,9 @@
       var cardShown              = NO_CARD;
       var roomRect               = null;
       var roomWindow             = null;
+      var isTouched              = false;
       var isPinching             = false;
-      var pinchDistance          = 0;
+      var pinchDistance          = null;
       var help                   = HelpPanel(document.getElementById("roomGuide"), typeOn, goToTheTurn);
       var turns                  = AltoTurns();
       var moreCommands           = [];

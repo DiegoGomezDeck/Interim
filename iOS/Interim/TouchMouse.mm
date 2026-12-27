@@ -3,6 +3,10 @@
 #import "AltoScreenView.h"
 #import "InputDevices_iOS.hpp"
 
+#include "input/FingerTap.hpp"
+
+#include <optional>
+
 @implementation TouchMouse {
   __weak AltoScreenView*                _screenView;
   std::shared_ptr<InputDevices_iOS>     _input;
@@ -18,9 +22,17 @@
     UIPanGestureRecognizer* pan = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(fingerDragged:)];
     pan.maximumNumberOfTouches = 1;
     [self listenToFingersWith:pan];
-    [self listenToFingersWith:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(fingerTapped:)]];
+    for (int fingers = 1; fingers <= FingerTap::MOST_FINGERS; fingers++) {
+      [self listenToTapsOf:fingers];
+    }
   }
   return self;
+}
+
+- (void)listenToTapsOf:(int)fingers {
+  UITapGestureRecognizer* tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(fingerTapped:)];
+  tap.numberOfTouchesRequired = (NSUInteger) fingers;
+  [self listenToFingersWith:tap];
 }
 
 - (void)listenToFingersWith:(UIGestureRecognizer*)recognizer {
@@ -45,7 +57,10 @@
 }
 
 - (void)fingerTapped:(UITapGestureRecognizer*)tap {
-  _input->mouseButtonClicked(MouseButton::RED);
+  const std::optional<MouseButton> button = FingerTap::buttonOf((int) tap.numberOfTouchesRequired);
+  if (button.has_value()) {
+    _input->mouseButtonClicked(*button);
+  }
 }
 
 @end

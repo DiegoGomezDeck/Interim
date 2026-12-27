@@ -22,7 +22,7 @@ private:
 
   void trackpadMoved(int dx, int dy) override;
 
-  void trackpadTapped() override;
+  void trackpadTapped(int fingers) override;
 
 public:
   BrowserInput(RoomFocus* focus, bool applePlatform);

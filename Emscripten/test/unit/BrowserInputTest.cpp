@@ -21,6 +21,7 @@ static const bool NO_OPTION_KEY = false;
 static const int  WHEEL_BUTTON  = 1;
 static const int  BACK_BUTTON   = 3;
 static const int  FINGER        = 7;
+static const int  SECOND_FINGER = 8;
 
 static const double    BEGAN = 1000;
 static const double    LATE  = BEGAN + Trackpad::TAP_MILLIS + 1;
@@ -101,6 +102,22 @@ TEST_CASE("BrowserInput clicks RED on the focused Alto for a tap of a finger, he
   CHECK_FALSE(isTouched(only));
   input.touchEnded(FINGER, BEGAN);
   expected.mouseButtonDown(MouseButton::RED);
+  CHECK(only.devices().read(UTILIN) == expected.read(UTILIN));
+  only.input()->elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES);
+  CHECK_FALSE(isTouched(only));
+}
+
+TEST_CASE("BrowserInput clicks BLUE on the focused Alto for a tap of two fingers, and no other button") {
+  FocusableMachineSpy only;
+  NoAudioSink         speaker;
+  RoomFocus           focus({ &only }, &speaker);
+  BrowserInput        input(&focus, NOT_APPLE);
+  InputDevices        expected;
+  input.touchBegan(FINGER, PLACE, BEGAN);
+  input.touchBegan(SECOND_FINGER, PLACE, BEGAN);
+  input.touchEnded(FINGER, BEGAN);
+  input.touchEnded(SECOND_FINGER, BEGAN);
+  expected.mouseButtonDown(MouseButton::BLUE);
   CHECK(only.devices().read(UTILIN) == expected.read(UTILIN));
   only.input()->elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES);
   CHECK_FALSE(isTouched(only));

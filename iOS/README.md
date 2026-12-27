@@ -305,10 +305,11 @@ its own (`PointerMouse`, over the focused Alto's `Pointer`, which `RoomFocus` gi
 pointer is hidden over the screen. Only fingers swipe the panels in from the edges, so a drag
 of the mouse from an edge is the Alto's.
 
-The fingers move it too: dragging one on the screen moves the cursor (`TouchMouse`), a tap clicks RED, and the buttons
+The fingers move it too: dragging one on the screen moves the cursor (`TouchMouse`), a tap clicks RED with one finger, BLUE with two and YELLOW with three (`FingerTap` of `cpp/InterimHost`), and the buttons
 in the row above the keyboard (`MouseButtonsView`, laid out by `MouseButtonsLayout`), RED, YELLOW and BLUE from left to
 right as on the Alto's mouse, hold each button while a finger touches it, several at once (`MouseButtonTouches`), while
-another finger drags; a tap while RED is held clicks nothing. They are for fingers only: a touch of the iPad's pointer is left to the mouse, which has buttons
+another finger drags; a tap while its button is held clicks nothing. RED does not wait for a second tap, so two taps are a double click, and two fingers that
+pinch click nothing. iPadOS keeps the tap of three fingers for its editing menu unless the first responder refuses it, as `AltoViewController` does. They are for fingers only: a touch of the iPad's pointer is left to the mouse, which has buttons
 of its own. Paste and Lobby take a click of the pointer too, as they press none of the Alto's buttons. The Alto has one mouse:
 the USB one goes on from where a finger left the cursor, and is under the pointer again once it reaches an edge.
 

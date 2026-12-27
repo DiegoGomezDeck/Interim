@@ -4,7 +4,7 @@
 #include "input/TrackpadListener.hpp"
 #include "panels/PagePoint.hpp"
 
-#include <optional>
+#include <map>
 
 
 class Trackpad {
@@ -13,17 +13,22 @@ public:
   static constexpr double TAP_REACH  = 16;
 
 private:
-  TrackpadListener* const _listener;
-  std::optional<int>      _finger;
-  PagePoint               _place;
-  double                  _beganMillis;
-  bool                    _mayBeTap;
+  TrackpadListener* const  _listener;
+  std::map<int, PagePoint> _places;
+  int                      _fingers;
+  PagePoint                _place;
+  double                   _beganMillis;
+  bool                     _mayBeTap;
 
-  bool isTapSoFar(const PagePoint& place, double millis) const;
+  void beginGesture(double millis);
+
+  bool isFollowed(int finger) const;
+
+  bool isTapSoFar(int finger, const PagePoint& place, double millis) const;
 
   bool isSoon(double millis) const;
 
-  bool isWithinReach(const PagePoint& place) const;
+  bool isWithinReach(int finger, const PagePoint& place) const;
 
   void drag(const PagePoint& place);
 

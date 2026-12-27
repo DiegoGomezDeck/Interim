@@ -124,6 +124,10 @@ static NSString* stringOf(const std::string& text) {
   return YES;
 }
 
+- (UIEditingInteractionConfiguration)editingInteractionConfiguration {
+  return UIEditingInteractionConfigurationNone;
+}
+
 - (void)pressesBegan:(NSSet<UIPress*>*)presses withEvent:(UIPressesEvent*)event {
   if (self.presentedViewController != nil) {
     [super pressesBegan:presses withEvent:event];

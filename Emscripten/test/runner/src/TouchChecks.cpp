@@ -182,6 +182,21 @@ void TouchChecks::testRoomPageTakesAFingerAsATrackpad(Report& report) const {
   report.check("room: on a phone a finger dragged over the focused Alto moves its cursor as far over the screen as the finger goes", before.isNull() && isCursorAt(after, place), JSON::object({ { "before", before }, { "after", after }, { "place", place } }).stringify());
   const JSON tapped = page.evaluate("() => ({ touches: window.interimTouches.slice(-2), locks: window.interimPointerLockRequests, keyboard: document.activeElement.id })");
   report.check("room: on a phone a tap on the focused Alto goes to it, which takes the keyboard, and does not lock the pointer", tapped.stringify() == R"json({"touches":["touchBegan","touchEnded"],"locks":[],"keyboard":"roomScreens"})json", tapped.stringify());
+  const TouchScreen::Finger              middle = TouchScreen::middleOf(screen);
+  const std::vector<TouchScreen::Finger> three  = { middle, { middle.x + 50, middle.y, 2 }, { middle.x + 25, middle.y + 40, 3 } };
+  touch.start({ three[0] });
+  touch.start({ three[0], three[1] });
+  touch.move({ three[0], { three[1].x + 3, three[1].y, 2 } });
+  touch.end();
+  const JSON twoTapped = page.evaluate("() => ({ touches: window.interimTouches.slice(-5), alone: Module.roomPlacement().alone })");
+  report.check("room: on a phone a tap of two fingers that tremble goes to the focused Alto, and pinches nothing",
+               twoTapped.stringify() == R"json({"touches":["touchBegan","touchBegan","touchMoved","touchEnded","touchEnded"],"alone":false})json", twoTapped.stringify());
+  touch.start({ three[0], three[1] });
+  touch.start(three);
+  touch.end();
+  const JSON threeTapped = page.evaluate("() => window.interimTouches.slice(-6)");
+  report.check("room: on a phone a tap of three fingers goes to the focused Alto",
+               threeTapped.stringify() == R"json(["touchBegan","touchBegan","touchBegan","touchEnded","touchEnded","touchEnded"])json", threeTapped.stringify());
   for (const JSON& button : buttons.items()) {
     touch.tap(TouchScreen::middleOf(button));
   }

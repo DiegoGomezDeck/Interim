@@ -1,5 +1,9 @@
 #include "BrowserInput.hpp"
 
+#include "input/FingerTap.hpp"
+
+#include <optional>
+
 
 BrowserInput::BrowserInput(RoomFocus* focus, bool applePlatform) :
   _focus(focus),
@@ -93,8 +97,11 @@ void BrowserInput::trackpadMoved(int dx, int dy) {
   mouseMoved(dx, dy);
 }
 
-void BrowserInput::trackpadTapped() {
-  _focus->input()->pacer()->mouseButtonClicked(MouseButton::RED);
+void BrowserInput::trackpadTapped(int fingers) {
+  const std::optional<MouseButton> button = FingerTap::buttonOf(fingers);
+  if (button.has_value()) {
+    _focus->input()->pacer()->mouseButtonClicked(*button);
+  }
 }
 
 void BrowserInput::paste(const std::string& text) {
