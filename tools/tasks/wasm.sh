@@ -1,3 +1,9 @@
+runWeb() {
+   fetchResources \
+      && buildWasm MODE=release \
+      && serveWasm release "${1:-8000}"
+}
+
 buildWasm() {
    compileWasm "$@" && stampThePage "$@"
 }
