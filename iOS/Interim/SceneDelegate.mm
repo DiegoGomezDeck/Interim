@@ -9,6 +9,7 @@
 #import "HelpPageViewController.h"
 #import "HelpView.h"
 #import "HostAddressAlert.h"
+#import "PanelPartView.h"
 #import "PointerMouse.h"
 #import "RoomScreensView.h"
 #import "RunListViewController.h"
@@ -25,6 +26,7 @@
 #include "files/PROMImageFiles.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "help/HelpPage.hpp"
+#include "panels/TurnGuide.hpp"
 #include "room/RoomCatalogue.hpp"
 #include "room/RoomStage.hpp"
 #include "room/RunRoom.hpp"
@@ -54,6 +56,10 @@ static NSString* const HELP_DOOR              = @"#lobbyHelp";
 static NSString* const CREDITS_DOOR           = @"#credits";
 static NSString* const THE_ALTO               = @"The Xerox Alto";
 
+static NSString* stringOf(const std::string& text) {
+  return [NSString stringWithUTF8String:text.c_str()];
+}
+
 @interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate, HostAddressAlertListener, RoomScreensViewDelegate, HelpViewDelegate, UIDocumentPickerDelegate, StartChoiceDelegate, SaveSnapshotViewControllerDelegate>
 @end
 
@@ -77,6 +83,7 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
   std::unique_ptr<RoomFile>       _chosenFile;
   std::string                     _entry;
   std::unique_ptr<RoomSnapshot>   _taken;
+  std::unique_ptr<TurnGuide>      _guide;
 }
 
 @synthesize window = _window;
@@ -278,6 +285,8 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
   _interim                       = std::make_shared<Interim_iOS>(InterimBundle::promFolder(), *_chosenRoom, start, RoomThreads::LANES, _soundEngineMaker());
   _alto                          = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView() input:[self input]];
   _alto.delegate                 = self;
+  _guide                         = std::make_unique<TurnGuide>(_helpFolder.get(), *_chosenRoom, _chosenFile->demo());
+  [_alto nameTheRoom:stringOf(_chosenRoom->name())];
   [self showHelp:help];
   if (!_entry.empty()) {
     [_alto offerStory];
@@ -305,6 +314,32 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
 - (void)helpView:(HelpView*)helpView didAskToType:(NSString*)text onMachine:(NSInteger)machine {
   [_roomScreens focusMachine:machine];
   [_alto typeText:text];
+}
+
+- (void)helpView:(HelpView*)helpView didAskForTurn:(NSInteger)turn {
+  if (_roomScreens == nil || !_guide->has((int) turn) || !_guide->guides(_guide->machineOf((int) turn))) {
+    return;
+  }
+  _guide->goTo((int) turn);
+  [_alto showTurn:turn];
+  [_roomScreens focusMachine:_guide->machineOf((int) turn)];
+  [_roomScreens openCardOfMachine:_guide->machineOf((int) turn)];
+}
+
+- (void)roomScreens:(RoomScreensView*)roomScreens willOpenCard:(AltoCardView*)card ofMachine:(NSInteger)machine {
+  if (_guide->guides((int) machine)) {
+    [self showTheTurnOfMachine:(int) machine in:card];
+  }
+  if (card.moreCommandsPart.body == nil && !_guide->moreCommands((int) machine).empty()) {
+    [card showMoreCommands:[self helpViewOf:_guide->moreCommands((int) machine)]];
+  }
+}
+
+- (void)showTheTurnOfMachine:(int)machine in:(AltoCardView*)card {
+  NSString* turn = stringOf(_guide->title(machine));
+  if (![card showsTurn:turn]) {
+    [card showTurn:turn steps:[self helpViewOf:_guide->steps(machine)]];
+  }
 }
 
 - (void)helpView:(HelpView*)helpView didAskToRead:(NSString*)entry {
@@ -429,10 +464,6 @@ static NSString* const THE_ALTO               = @"The Xerox Alto";
   [_alto followScreenView:focused];
   [_pointerMouse followScreenView:focused pointer:[self pointer]];
   [_alto offerCommands:_interim->offeredCommands()];
-}
-
-- (void)roomScreens:(RoomScreensView*)roomScreens didAskToType:(NSString*)text {
-  [_alto typeText:text];
 }
 
 - (void)roomScreens:(RoomScreensView*)roomScreens didAskForPower:(BOOL)on ofMachine:(NSInteger)machine {

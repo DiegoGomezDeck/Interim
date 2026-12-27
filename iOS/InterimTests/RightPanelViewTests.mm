@@ -1,15 +1,19 @@
+#import "AppearanceView.h"
 #import "HelpView.h"
 #import "InfoView.h"
 #import "LookChoice.h"
-#import "LookChoiceButton.h"
-#import "MouseButtonsView.h"
+#import "LookChoiceSwatches.h"
+#import "PanelPartView.h"
 #import "RightPanelView.h"
 #import "TestRuns.hpp"
+#import "TileButton.h"
 
 #import <XCTest/XCTest.h>
 
-static const CGRect  RIGHT_PANEL    = { { 0, 0 }, { 176, 1000 } };
-static const CGFloat PLACE_ACCURACY = 0.01;
+static const CGRect  RIGHT_PANEL      = { { 0, 0 }, { 399, 1100 } };
+static const CGRect  SHORT_PANEL      = { { 0, 0 }, { 333, 372 } };
+static const CGFloat PLACE_ACCURACY   = 0.01;
+static const CGFloat LEAST_TOUCH_SIDE = 44;
 
 @interface RightPanelViewTests : XCTestCase
 @end
@@ -17,6 +21,7 @@ static const CGFloat PLACE_ACCURACY = 0.01;
 @implementation RightPanelViewTests {
   InfoView*       _infoView;
   RightPanelView* _view;
+  HelpView*       _help;
   HelpView*       _usingInterim;
 }
 
@@ -27,159 +32,114 @@ static const CGFloat PLACE_ACCURACY = 0.01;
   [_view layoutIfNeeded];
 }
 
-- (void)testShowsTheButtonThatClosesThePanelAtItsTopLeft {
+- (void)showTheHelp {
+  _help         = [[HelpView alloc] initWithPage:"<p>Help</p>" folder:"/"];
+  _usingInterim = [[HelpView alloc] initWithPage:"<p>Using Interim</p>" folder:"/"];
+  [_view showHelpView:_help usingInterimView:_usingInterim];
+  [_view layoutIfNeeded];
+}
+
+- (void)tapTheTitleOf:(PanelPartView*)part {
+  [part.titleButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [_view layoutIfNeeded];
+}
+
+- (void)testHeadsThePanelWithTheButtonThatClosesItAndTheNameOfTheRoom {
+  _view.nameLabel.text = @"Laurel and Ivy";
   XCTAssertEqual(_view.closeButton.buttonType, UIButtonTypeClose);
   XCTAssertEqual(_view.closeButton.overrideUserInterfaceStyle, UIUserInterfaceStyleDark);
-  XCTAssertEqual(_view.closeButton.superview, _view);
-  XCTAssertTrue(CGRectEqualToRect(_view.closeButton.frame, CGRectMake(8, 8, 44, 44)), @"%@", NSStringFromCGRect(_view.closeButton.frame));
+  XCTAssertGreaterThanOrEqual(CGRectGetMinX(_view.nameLabel.frame), CGRectGetMaxX(_view.closeButton.frame));
+  XCTAssertGreaterThan(CGRectGetMinY(_view.lobbyButton.frame), CGRectGetMaxY(_view.nameLabel.frame) - PLACE_ACCURACY);
 }
 
-- (void)testShowsTheLobbyAndSaveButtonsSideBySideInTheRestOfItsStrip {
-  XCTAssertEqualObjects([_view.lobbyButton titleForState:UIControlStateNormal], @"Lobby");
-  XCTAssertTrue([_view.subviews containsObject:_view.lobbyButton]);
-  XCTAssertTrue(CGRectEqualToRect(_view.lobbyButton.frame, CGRectMake(60, 8, 50, 44)), @"%@", NSStringFromCGRect(_view.lobbyButton.frame));
-  XCTAssertEqualObjects([_view.saveButton titleForState:UIControlStateNormal], @"Save");
-  XCTAssertEqualObjects(_view.saveButton.accessibilityLabel, @"Save a snapshot");
-  XCTAssertTrue([_view.subviews containsObject:_view.saveButton]);
-  XCTAssertTrue(CGRectEqualToRect(_view.saveButton.frame, CGRectMake(118, 8, 50, 44)), @"%@", NSStringFromCGRect(_view.saveButton.frame));
-}
-
-- (void)testLeavesTheMouseButtonsToTheKeyboardPanel {
-  XCTAssertNil([self mouseButtons]);
-}
-
-- (void)testOffersACheckedBoxForTheTitleBarsUnderTheLobbyButton {
-  UIButton* titleBars = _view.titleBarsButton;
-  XCTAssertTrue([_view.subviews containsObject:titleBars]);
-  XCTAssertEqualObjects([titleBars titleForState:UIControlStateNormal], @"Title bars");
-  XCTAssertTrue(titleBars.selected);
-  XCTAssertEqualObjects([titleBars imageForState:UIControlStateSelected], [UIImage systemImageNamed:@"checkmark.square"]);
-  XCTAssertEqualObjects([titleBars imageForState:UIControlStateNormal], [UIImage systemImageNamed:@"square"]);
-  XCTAssertTrue(CGRectEqualToRect(titleBars.frame, CGRectMake(8, 60, 160, 44)), @"%@", NSStringFromCGRect(titleBars.frame));
-}
-
-- (void)testOffersTheChoicesOfTheBackgroundAndOfTheBorderSideBySideUnderTheTitleBarsBox {
-  XCTAssertTrue([_view.subviews containsObject:_view.backgroundButton]);
-  XCTAssertTrue([_view.subviews containsObject:_view.borderButton]);
-  XCTAssertEqualObjects(_view.backgroundButton.chosen.name, @"Room's");
-  XCTAssertEqualObjects(_view.borderButton.chosen.name, @"Black");
-  XCTAssertTrue(CGRectEqualToRect(_view.backgroundButton.frame, CGRectMake(8, 112, 76, 44)), @"%@", NSStringFromCGRect(_view.backgroundButton.frame));
-  XCTAssertTrue(CGRectEqualToRect(_view.borderButton.frame, CGRectMake(92, 112, 76, 44)), @"%@", NSStringFromCGRect(_view.borderButton.frame));
-}
-
-- (void)testShowsTheInfoOfTheRunUnderTheChoicesDownToTheBottom {
-  XCTAssertEqual(_infoView.superview, _view);
-  XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 164, 160, 828)), @"%@", NSStringFromCGRect(_infoView.frame));
-}
-
-- (void)testLetsThePanelShowThroughTheInfoOfTheRun {
-  XCTAssertEqual(CGColorGetAlpha(_infoView.backgroundColor.CGColor), 0);
-}
-
-- (UIView*)mouseButtons {
-  for (UIView* view in _view.subviews) {
-    if ([view isKindOfClass:MouseButtonsView.class]) {
-      return view;
-    }
-  }
-  return nil;
-}
-
-- (void)testOffersNoOverviewButtonToARun {
+- (void)testShowsTheLobbyAndTheSnapshotSideBySideInTheTilesOfARunWithNoStory {
+  XCTAssertEqualObjects(_view.lobbyButton.tileTitle, @"Lobby");
+  XCTAssertEqualObjects(_view.snapshotButton.tileTitle, @"Snapshot");
   XCTAssertTrue(_view.overviewButton.hidden);
-}
-
-- (void)testOffersNoStoryToADemoWithoutAnEntryInTheEncyclopedia {
   XCTAssertTrue(_view.storyButton.hidden);
+  XCTAssertEqual(CGRectGetMinY(_view.snapshotButton.frame), CGRectGetMinY(_view.lobbyButton.frame));
+  XCTAssertGreaterThan(CGRectGetMinX(_view.snapshotButton.frame), CGRectGetMaxX(_view.lobbyButton.frame));
 }
 
-- (void)testOffersTheStoryOfADemoUnderTheLobbyButtonAndUnderTheOverviewButtonOfARoom {
+- (void)testSharesTheRowAmongTheFourTilesOfARoomWithAStory {
+  [_view offerOverview];
   [_view offerStory];
   [_view layoutIfNeeded];
-  XCTAssertFalse(_view.storyButton.hidden);
-  XCTAssertEqualObjects([_view.storyButton titleForState:UIControlStateNormal], @"Its story");
-  XCTAssertTrue(CGRectEqualToRect(_view.storyButton.frame, CGRectMake(8, 60, 160, 44)), @"%@", NSStringFromCGRect(_view.storyButton.frame));
-  XCTAssertTrue(CGRectEqualToRect(_view.titleBarsButton.frame, CGRectMake(8, 112, 160, 44)), @"%@", NSStringFromCGRect(_view.titleBarsButton.frame));
-  [_view offerOverview];
-  [_view layoutIfNeeded];
-  XCTAssertTrue(CGRectEqualToRect(_view.overviewButton.frame, CGRectMake(8, 60, 160, 44)), @"%@", NSStringFromCGRect(_view.overviewButton.frame));
-  XCTAssertTrue(CGRectEqualToRect(_view.storyButton.frame, CGRectMake(8, 112, 160, 44)), @"%@", NSStringFromCGRect(_view.storyButton.frame));
+  XCTAssertEqualObjects(_view.overviewButton.tileTitle, @"Overview");
+  XCTAssertEqualObjects(_view.storyButton.tileTitle, @"Its story");
+  NSArray<TileButton*>* tiles = @[ _view.lobbyButton, _view.overviewButton, _view.snapshotButton, _view.storyButton ];
+  for (NSUInteger tile = 1; tile < tiles.count; tile++) {
+    XCTAssertFalse(tiles[tile].hidden);
+    XCTAssertGreaterThan(CGRectGetMinX(tiles[tile].frame), CGRectGetMaxX(tiles[tile - 1].frame));
+    XCTAssertGreaterThanOrEqual(CGRectGetWidth(tiles[tile].frame), LEAST_TOUCH_SIDE);
+  }
 }
 
-- (void)testOffersTheOverviewButtonOfARoomUnderTheLobbyButtonAndTheRestUnderBoth {
-  [_view offerOverview];
-  [_view layoutIfNeeded];
-  XCTAssertFalse(_view.overviewButton.hidden);
-  XCTAssertEqualObjects([_view.overviewButton titleForState:UIControlStateNormal], @"Overview");
-  XCTAssertTrue(CGRectEqualToRect(_view.overviewButton.frame, CGRectMake(8, 60, 160, 44)), @"%@", NSStringFromCGRect(_view.overviewButton.frame));
-  XCTAssertTrue(CGRectEqualToRect(_view.titleBarsButton.frame, CGRectMake(8, 112, 160, 44)), @"%@", NSStringFromCGRect(_view.titleBarsButton.frame));
-  XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 216, 160, 776)), @"%@", NSStringFromCGRect(_infoView.frame));
-}
-
-- (HelpView*)shownHelp {
-  HelpView* help = [[HelpView alloc] initWithPage:"<p>Help</p>" folder:"/"];
-  _usingInterim  = [[HelpView alloc] initWithPage:"<p>Using Interim</p>" folder:"/"];
-  [_view showHelpView:help usingInterimView:_usingInterim];
-  [_view layoutIfNeeded];
-  return help;
-}
-
-- (void)testShowsNoTitlesWithoutAHelp {
-  XCTAssertTrue(_view.infoTitle.hidden);
-  XCTAssertTrue(_view.helpTitle.hidden);
-  XCTAssertTrue(_view.usingInterimTitle.hidden);
-}
-
-- (void)testShowsTheHelpUnderTheInfoEachUnderItsTitle {
-  HelpView* help = [self shownHelp];
-  XCTAssertEqual(help.superview, _view);
-  XCTAssertEqualObjects([_view.infoTitle titleForState:UIControlStateNormal], @"▼ Info");
-  XCTAssertEqualObjects([_view.helpTitle titleForState:UIControlStateNormal], @"▼ Help");
-  XCTAssertEqual(CGRectGetMinY(_view.infoTitle.frame), 164);
-  XCTAssertEqualWithAccuracy(CGRectGetMinY(_infoView.frame), CGRectGetMaxY(_view.infoTitle.frame), PLACE_ACCURACY);
-  XCTAssertEqualWithAccuracy(CGRectGetMinY(_view.helpTitle.frame), CGRectGetMaxY(_infoView.frame), PLACE_ACCURACY);
-  XCTAssertEqualWithAccuracy(CGRectGetMinY(help.frame), CGRectGetMaxY(_view.helpTitle.frame), PLACE_ACCURACY);
-  XCTAssertEqualWithAccuracy(CGRectGetMaxY(help.frame), CGRectGetMinY(_view.usingInterimTitle.frame), PLACE_ACCURACY);
-}
-
-- (void)testShowsTheTitleOfTheGeneralHelpFoldedAtTheBottom {
-  [self shownHelp];
-  XCTAssertEqual(_usingInterim.superview, _view);
-  XCTAssertTrue(_usingInterim.hidden);
-  XCTAssertEqualObjects([_view.usingInterimTitle titleForState:UIControlStateNormal], @"▶ Using Interim");
-  XCTAssertEqualWithAccuracy(CGRectGetMaxY(_view.usingInterimTitle.frame), 992, PLACE_ACCURACY);
+- (void)testShowsTheInfoAndTheHelpUnfoldedAndUsingInterimAndTheAppearanceFoldedAtTheBottom {
+  [self showTheHelp];
+  XCTAssertEqual(_view.infoPart.body, _infoView);
+  XCTAssertEqual(_view.helpPart.body, _help);
+  XCTAssertFalse(_view.infoPart.folded);
+  XCTAssertFalse(_view.helpPart.folded);
+  XCTAssertTrue(_view.usingInterimPart.folded);
+  XCTAssertTrue(_view.appearancePart.folded);
+  XCTAssertGreaterThan(CGRectGetMinY(_view.helpPart.frame), CGRectGetMaxY(_view.infoPart.frame));
+  XCTAssertGreaterThan(CGRectGetMinY(_view.usingInterimPart.frame), CGRectGetMaxY(_view.helpPart.frame));
+  XCTAssertGreaterThan(CGRectGetMinY(_view.appearancePart.frame), CGRectGetMaxY(_view.usingInterimPart.frame));
+  XCTAssertLessThanOrEqual(CGRectGetMaxY(_view.appearancePart.frame), CGRectGetMaxY(RIGHT_PANEL));
 }
 
 - (void)testUnfoldsTheGeneralHelpInThePlaceOfTheHelpAndBack {
-  HelpView* help = [self shownHelp];
-  [_view.usingInterimTitle sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-  [_view layoutIfNeeded];
-  XCTAssertTrue(help.hidden);
-  XCTAssertFalse(_usingInterim.hidden);
-  XCTAssertEqualObjects([_view.usingInterimTitle titleForState:UIControlStateNormal], @"▼ Using Interim");
-  XCTAssertEqualWithAccuracy(CGRectGetMaxY(_usingInterim.frame), 992, PLACE_ACCURACY);
-  [_view.helpTitle sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-  XCTAssertFalse(help.hidden);
-  XCTAssertTrue(_usingInterim.hidden);
+  [self showTheHelp];
+  [self tapTheTitleOf:_view.usingInterimPart];
+  XCTAssertFalse(_view.usingInterimPart.folded);
+  XCTAssertTrue(_view.helpPart.folded);
+  XCTAssertTrue(_help.hidden);
+  [self tapTheTitleOf:_view.helpPart];
+  XCTAssertFalse(_view.helpPart.folded);
+  XCTAssertTrue(_view.usingInterimPart.folded);
 }
 
 - (void)testFoldsTheInfoAndGivesItsRoomToTheHelp {
-  HelpView* help = [self shownHelp];
-  [_view.infoTitle sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-  [_view layoutIfNeeded];
+  [self showTheHelp];
+  const CGFloat before = CGRectGetHeight(_view.helpPart.frame);
+  [self tapTheTitleOf:_view.infoPart];
   XCTAssertTrue(_infoView.hidden);
-  XCTAssertEqualObjects([_view.infoTitle titleForState:UIControlStateNormal], @"▶ Info");
-  XCTAssertEqual(CGRectGetMinY(help.frame), 252);
-  [_view foldOrUnfoldInfo];
-  XCTAssertFalse(_infoView.hidden);
+  XCTAssertGreaterThan(CGRectGetHeight(_view.helpPart.frame), before);
 }
 
-- (void)testFoldsTheHelpAndTheInfo {
-  HelpView* help = [self shownHelp];
-  [_view.helpTitle sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-  XCTAssertTrue(help.hidden);
-  [_view foldOrUnfoldInfo];
-  XCTAssertTrue(_infoView.hidden);
+- (void)testScrollsTheHelpInItsPartWhereThePanelIsTallAndWithThePanelWhereItIsShort {
+  [self showTheHelp];
+  XCTAssertTrue(_help.scrolls);
+  _view.frame = SHORT_PANEL;
+  [_view setNeedsLayout];
+  [_view layoutIfNeeded];
+  XCTAssertFalse(_help.scrolls);
+  XCTAssertGreaterThan(((UIScrollView*) _view.subviews.firstObject).contentSize.height, CGRectGetHeight(SHORT_PANEL));
+}
+
+- (void)testGivesAHelpItsWholeHeightOnceItsPageTellsItWhereThePanelIsShort {
+  [self showTheHelp];
+  _view.frame = SHORT_PANEL;
+  [_view layoutIfNeeded];
+  const CGFloat before = CGRectGetHeight(_view.helpPart.frame);
+  [_help takeHeight:@900];
+  [_view layoutIfNeeded];
+  XCTAssertGreaterThan(CGRectGetHeight(_view.helpPart.frame), before);
+}
+
+- (void)testOffersTheLooksOfTheRoomInTheAppearance {
+  AppearanceView* appearance = _view.appearanceView;
+  XCTAssertEqual(_view.appearancePart.body, appearance);
+  XCTAssertTrue(appearance.titleBarsSwitch.on);
+  XCTAssertEqualObjects(appearance.background.chosen.name, @"Original");
+  XCTAssertEqualObjects(appearance.border.chosen.name, @"Black");
+}
+
+- (void)testShowsTheWholeAppearanceUnfolded {
+  [self showTheHelp];
+  [self tapTheTitleOf:_view.appearancePart];
+  XCTAssertEqualWithAccuracy(CGRectGetHeight(_view.appearanceView.frame), [_view.appearanceView sizeThatFits:_view.appearanceView.bounds.size].height, PLACE_ACCURACY);
 }
 
 @end

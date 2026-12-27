@@ -1,123 +1,101 @@
 #import "RightPanelView.h"
 
+#import "AppearanceView.h"
 #import "CloseButton.h"
+#import "FloppyIcon.h"
 #import "HelpView.h"
 #import "InfoView.h"
-#import "LookChoice.h"
-#import "LookChoiceButton.h"
 #import "PageGeometry.hpp"
+#import "PanelPartView.h"
+#import "RoomPalette.h"
+#import "TileButton.h"
 
+#include "panels/PanelPart.hpp"
 #include "panels/PanelPartsLayout.hpp"
 #include "panels/RightPanelLayout.hpp"
 
-static const NSUInteger BLACK_BORDER = 1;
+static const CGFloat NAME_SIZE = 17;
+
+@interface RightPanelView () <PanelPartViewDelegate>
+@end
 
 @implementation RightPanelView {
-  InfoView*      _infoView;
-  HelpView*      _helpView;
-  HelpView*      _usingInterimView;
-  BOOL           _infoFolded;
-  BOOL           _helpFolded;
-  BOOL           _usingInterimFolded;
+  UIScrollView* _pieces;
+  UIView*       _header;
+  InfoView*     _infoView;
+  HelpView*     _helpView;
+  HelpView*     _usingInterimView;
 }
 
 - (instancetype)initWithInfoView:(InfoView*)infoView {
   self = [super initWithFrame:CGRectZero];
   if (self) {
-    _infoView                 = infoView;
-    _infoView.backgroundColor = UIColor.clearColor;
-    _closeButton              = [CloseButton onDark];
-    _lobbyButton              = [UIButton buttonWithType:UIButtonTypeSystem];
-    _saveButton               = [UIButton buttonWithType:UIButtonTypeSystem];
-    _overviewButton           = [UIButton buttonWithType:UIButtonTypeSystem];
-    _overviewButton.hidden    = YES;
-    _storyButton              = [UIButton buttonWithType:UIButtonTypeSystem];
-    _storyButton.hidden       = YES;
-    _titleBarsButton          = [RightPanelView titleBarsCheckbox];
-    _backgroundButton         = [[LookChoiceButton alloc] initWithTitle:@"Background" choices:[LookChoice backgroundsAtScale:self.traitCollection.displayScale]];
-    _borderButton             = [[LookChoiceButton alloc] initWithTitle:@"Border" choices:[LookChoice borders]];
-    [_borderButton chooseAt:BLACK_BORDER];
-    _infoTitle                = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldInfo) of:self];
-    _helpTitle                = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldHelp) of:self];
-    _usingInterimTitle        = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldUsingInterim) of:self];
-    _usingInterimFolded       = YES;
-    [_lobbyButton setTitle:@"Lobby" forState:UIControlStateNormal];
-    [_saveButton setTitle:@"Save" forState:UIControlStateNormal];
-    _saveButton.accessibilityLabel = @"Save a snapshot";
-    [_overviewButton setTitle:@"Overview" forState:UIControlStateNormal];
-    [_storyButton setTitle:@"Its story" forState:UIControlStateNormal];
-    [self addSubview:_closeButton];
-    [self addSubview:_lobbyButton];
-    [self addSubview:_saveButton];
-    [self addSubview:_overviewButton];
-    [self addSubview:_storyButton];
-    [self addSubview:_titleBarsButton];
-    [self addSubview:_backgroundButton];
-    [self addSubview:_borderButton];
-    [self addSubview:_infoTitle];
-    [self addSubview:_helpTitle];
-    [self addSubview:_usingInterimTitle];
-    [self addSubview:_infoView];
+    _pieces                  = [[UIScrollView alloc] initWithFrame:CGRectZero];
+    _header                  = [[UIView alloc] initWithFrame:CGRectZero];
+    _infoView                = infoView;
+    _closeButton             = [CloseButton onDark];
+    _nameLabel               = [[UILabel alloc] initWithFrame:CGRectZero];
+    _lobbyButton             = [TileButton tileTitled:@"Lobby" symbol:@"square.grid.2x2"];
+    _overviewButton          = [TileButton tileTitled:@"Overview" symbol:@"rectangle.split.2x1"];
+    _snapshotButton          = [TileButton tileTitled:@"Snapshot" image:[FloppyIcon image]];
+    _storyButton             = [TileButton tileTitled:@"Its story" symbol:@"book"];
+    _appearanceView          = [[AppearanceView alloc] initWithFrame:CGRectZero];
+    _infoPart                = [[PanelPartView alloc] initWithTitle:@"Info" symbol:@"info.circle" body:infoView];
+    _helpPart                = [[PanelPartView alloc] initWithTitle:@"Help" symbol:@"list.bullet" body:nil];
+    _usingInterimPart        = [[PanelPartView alloc] initWithTitle:@"Using Interim" symbol:@"keyboard" body:nil];
+    _appearancePart          = [[PanelPartView alloc] initWithTitle:@"Appearance" symbol:@"slider.horizontal.3" body:_appearanceView];
+    _overviewButton.hidden   = YES;
+    _storyButton.hidden      = YES;
+    _usingInterimPart.folded = YES;
+    _appearancePart.folded   = YES;
+    [self styleThePanel];
+    [self addThePieces];
   }
   return self;
 }
 
-+ (UIButton*)titleBarsCheckbox {
-  UIButton* checkbox = [UIButton buttonWithType:UIButtonTypeCustom];
-  checkbox.selected  = YES;
-  [checkbox setTitle:@"Title bars" forState:UIControlStateNormal];
-  [checkbox setTitleColor:checkbox.tintColor forState:UIControlStateNormal];
-  [checkbox setImage:[UIImage systemImageNamed:@"square"] forState:UIControlStateNormal];
-  [checkbox setImage:[UIImage systemImageNamed:@"checkmark.square"] forState:UIControlStateSelected];
-  return checkbox;
+- (void)styleThePanel {
+  _header.backgroundColor                = RoomPalette.header;
+  _nameLabel.font                        = [UIFont systemFontOfSize:NAME_SIZE weight:UIFontWeightSemibold];
+  _nameLabel.textColor                   = UIColor.whiteColor;
+  _pieces.clipsToBounds                  = NO;
+  _pieces.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
 }
 
-+ (UIButton*)titleOfAPartTapping:(SEL)action of:(RightPanelView*)panel {
-  UIButton* title                  = [UIButton buttonWithType:UIButtonTypeSystem];
-  title.hidden                     = YES;
-  title.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeading;
-  title.titleLabel.font            = [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];
-  [title addTarget:panel action:action forControlEvents:UIControlEventPrimaryActionTriggered];
-  return title;
+- (void)addThePieces {
+  for (UIView* piece in @[_header, _closeButton, _nameLabel, _lobbyButton, _overviewButton, _snapshotButton, _storyButton]) {
+    [_pieces addSubview:piece];
+  }
+  for (PanelPartView* part in @[_infoPart, _helpPart, _usingInterimPart, _appearancePart]) {
+    part.delegate = self;
+    [_pieces addSubview:part];
+  }
+  [self addSubview:_pieces];
 }
 
 - (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView {
-  [_helpView removeFromSuperview];
-  [_usingInterimView removeFromSuperview];
-  _helpView                 = helpView;
-  _usingInterimView         = usingInterimView;
-  _infoTitle.hidden         = NO;
-  _helpTitle.hidden         = NO;
-  _usingInterimTitle.hidden = NO;
-  [self addSubview:_helpView];
-  [self addSubview:_usingInterimView];
-  [self showTheParts];
+  _helpView         = helpView;
+  _usingInterimView = usingInterimView;
+  [self show:helpView in:_helpPart];
+  [self show:usingInterimView in:_usingInterimPart];
+  [self setNeedsLayout];
 }
 
-- (void)foldOrUnfoldInfo {
-  _infoFolded = !_infoFolded;
-  [self showTheParts];
+- (void)show:(HelpView*)page in:(PanelPartView*)part {
+  __weak RightPanelView* weakSelf = self;
+  page.heightListener = ^{
+    [weakSelf setNeedsLayout];
+  };
+  part.body = page;
 }
 
-- (void)foldOrUnfoldHelp {
-  _helpFolded         = !_helpFolded;
-  _usingInterimFolded = _usingInterimFolded || !_helpFolded;
-  [self showTheParts];
-}
-
-- (void)foldOrUnfoldUsingInterim {
-  _usingInterimFolded = !_usingInterimFolded;
-  _helpFolded         = _helpFolded || !_usingInterimFolded;
-  [self showTheParts];
-}
-
-- (void)showTheParts {
-  [_infoTitle setTitle:_infoFolded ? @"▶ Info" : @"▼ Info" forState:UIControlStateNormal];
-  [_helpTitle setTitle:_helpFolded ? @"▶ Help" : @"▼ Help" forState:UIControlStateNormal];
-  [_usingInterimTitle setTitle:_usingInterimFolded ? @"▶ Using Interim" : @"▼ Using Interim" forState:UIControlStateNormal];
-  _infoView.hidden         = _infoFolded;
-  _helpView.hidden         = _helpFolded;
-  _usingInterimView.hidden = _usingInterimFolded;
+- (void)panelPartDidFoldOrUnfold:(PanelPartView*)part {
+  if (part == _helpPart && !part.folded) {
+    _usingInterimPart.folded = YES;
+  }
+  if (part == _usingInterimPart && !part.folded) {
+    _helpPart.folded = YES;
+  }
   [self setNeedsLayout];
 }
 
@@ -131,38 +109,45 @@ static const NSUInteger BLACK_BORDER = 1;
   [self setNeedsLayout];
 }
 
-- (RightPanelLayout)layoutOfTheButtons {
-  const PageRect         area   = PageGeometry::rectOf(self.bounds);
-  const RightPanelLayout layout = _overviewButton.hidden ? RightPanelLayout(area) : RightPanelLayout::withOverviewButton(area);
-  return _storyButton.hidden ? layout : layout.withStoryButton();
+- (NSArray<TileButton*>*)shownTiles {
+  NSMutableArray<TileButton*>* shown = [NSMutableArray array];
+  for (TileButton* tile in @[_lobbyButton, _overviewButton, _snapshotButton, _storyButton]) {
+    if (!tile.hidden) {
+      [shown addObject:tile];
+    }
+  }
+  return shown;
 }
 
 - (void)layoutSubviews {
   [super layoutSubviews];
-  const RightPanelLayout layout = [self layoutOfTheButtons];
-  _closeButton.frame      = PageGeometry::cgRectOf(layout.closeButtonFrame());
-  _lobbyButton.frame      = PageGeometry::cgRectOf(layout.lobbyButtonFrame());
-  _saveButton.frame       = PageGeometry::cgRectOf(layout.saveButtonFrame());
-  _overviewButton.frame   = PageGeometry::cgRectOf(layout.overviewButtonFrame());
-  _storyButton.frame      = PageGeometry::cgRectOf(layout.storyButtonFrame());
-  _titleBarsButton.frame  = PageGeometry::cgRectOf(layout.titleBarsFrame());
-  _backgroundButton.frame = PageGeometry::cgRectOf(layout.backgroundFrame());
-  _borderButton.frame     = PageGeometry::cgRectOf(layout.borderFrame());
-  [self placeThePartsIn:layout.infoFrame()];
+  NSArray<TileButton*>*  tiles = [self shownTiles];
+  const RightPanelLayout layout(self.bounds.size.width, (int) tiles.count);
+  _pieces.frame      = self.bounds;
+  _header.frame      = PageGeometry::cgRectOf(layout.headerFrame());
+  _closeButton.frame = PageGeometry::cgRectOf(layout.closeFrame());
+  _nameLabel.frame   = PageGeometry::cgRectOf(layout.nameFrame());
+  for (NSUInteger place = 0; place < tiles.count; place++) {
+    tiles[place].frame = PageGeometry::cgRectOf(layout.tileFrame((int) place));
+  }
+  [self placeThePartsIn:layout.partsArea(self.bounds.size.height)];
 }
 
 - (void)placeThePartsIn:(const PageRect&)area {
-  if (_helpView == nil) {
-    _infoView.frame = PageGeometry::cgRectOf(area);
-    return;
-  }
-  const PanelPartsLayout parts(area, !_infoFolded, !_helpFolded, !_usingInterimFolded);
-  _infoTitle.frame         = PageGeometry::cgRectOf(parts.infoTitleFrame());
-  _infoView.frame          = PageGeometry::cgRectOf(parts.infoFrame());
-  _helpTitle.frame         = PageGeometry::cgRectOf(parts.helpTitleFrame());
-  _helpView.frame          = PageGeometry::cgRectOf(parts.helpFrame());
-  _usingInterimTitle.frame = PageGeometry::cgRectOf(parts.usingInterimTitleFrame());
-  _usingInterimView.frame  = PageGeometry::cgRectOf(parts.usingInterimFrame());
+  const CGSize           width = CGSizeMake(area.width(), CGFLOAT_MAX);
+  const PanelPartsLayout parts(area,
+                               [_infoPart partWithBodyOf:[_infoView sizeThatFits:width].height],
+                               [_helpPart partWithBodyOf:_helpView.contentHeight],
+                               [_usingInterimPart partWithBodyOf:_usingInterimView.contentHeight],
+                               [_appearancePart partWithBodyOf:[_appearanceView sizeThatFits:width].height]);
+  const CGFloat below = self.bounds.size.height - area.maxY();
+  _infoPart.frame           = PageGeometry::cgRectOf(parts.infoFrame());
+  _helpPart.frame           = PageGeometry::cgRectOf(parts.helpFrame());
+  _usingInterimPart.frame   = PageGeometry::cgRectOf(parts.usingInterimFrame());
+  _appearancePart.frame     = PageGeometry::cgRectOf(parts.appearanceFrame());
+  _helpView.scrolls         = !parts.isLongerThanItsArea();
+  _usingInterimView.scrolls = !parts.isLongerThanItsArea();
+  _pieces.contentSize       = CGSizeMake(self.bounds.size.width, parts.isLongerThanItsArea() ? parts.bottom() + below : self.bounds.size.height);
 }
 
 @end

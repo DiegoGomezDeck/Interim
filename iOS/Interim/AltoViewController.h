@@ -42,6 +42,10 @@ class RunCommand;
 
 - (void)pasteFromClipboard;
 
+- (void)nameTheRoom:(NSString*)name;
+
+- (void)showTurn:(NSInteger)turn;
+
 - (void)showRoomScreens:(RoomScreensView*)roomScreens;
 
 - (void)followScreenView:(AltoScreenView*)screenView;

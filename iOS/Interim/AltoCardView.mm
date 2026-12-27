@@ -1,178 +1,208 @@
 #import "AltoCardView.h"
 
+#import "ActivityView.h"
 #import "CloseButton.h"
+#import "HelpView.h"
 #import "InfoView.h"
 #import "PageGeometry.hpp"
+#import "PanelPartView.h"
 #import "PrintTrayView.h"
-#import "RunCommandsMenu.h"
+#import "RoomPalette.h"
 #import "ShareSheet.h"
+#import "TileButton.h"
 
 #include "Run.hpp"
-#include "RunCommand.hpp"
+#include "activity/ActivityReport.hpp"
 #include "panels/AltoCardLayout.hpp"
+#include "panels/AltoStatus.hpp"
 #include "panels/InfoText.hpp"
+#include "panels/PanelPart.hpp"
+#include "panels/PartsStack.hpp"
 
-#include <string>
 #include <vector>
 
-static const CGFloat ALPHA         = 0.88;
-static const CGFloat BUTTON_ALPHA  = 0.1;
-static const CGFloat RADIUS        = 10;
-static const CGFloat NAME_SIZE     = 15;
-static const CGFloat LABEL_SIZE    = 13;
-static const CGFloat TEXT_SIZE     = 11;
-static const CGFloat CHEVRON_SIZE  = 11;
-static const CGFloat COMMAND_INSET = 10;
+static const CGFloat RADIUS      = 12;
+static const CGFloat BORDER      = 1;
+static const CGFloat NAME_SIZE   = 17;
+static const CGFloat STATUS_SIZE = 13;
 
 static NSString* stringOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
 }
 
-@interface AltoCardView () <InfoViewDelegate>
+@interface AltoCardView () <PanelPartViewDelegate, ActivityViewDelegate, PrintTrayViewDelegate>
 @end
 
 @implementation AltoCardView {
-  std::vector<RunCommand> _commands;
-  NSInteger               _chosen;
-  BOOL                    _isOn;
-  NSString*               _screenshotName;
+  UIView*       _header;
+  UIScrollView* _parts;
+  AltoStatus    _status;
+  BOOL          _isOn;
+  NSString*     _screenshotName;
+  NSString*     _shownTurn;
 }
 
-- (instancetype)initWithLabel:(NSString*)label run:(const Run&)run {
+- (instancetype)initWithLabel:(NSString*)label run:(const Run&)run alone:(BOOL)alone {
   self = [super initWithFrame:CGRectZero];
   if (self) {
-    _commands          = run.commands();
-    _nameLabel         = [[UILabel alloc] initWithFrame:CGRectZero];
-    _powerButton       = [UIButton buttonWithConfiguration:[AltoCardView commandConfiguration] primaryAction:nil];
-    _closeButton       = [CloseButton onDark];
-    _infoView          = [[InfoView alloc] initWithLines:InfoText::ofAlto(run)];
-    _printTrayView     = [PrintTrayView trayOf:run];
-    _screenshotButton  = [UIButton buttonWithConfiguration:[AltoCardView screenshotConfiguration] primaryAction:nil];
-    _screenshotName    = [stringOf(run.file()).lastPathComponent.stringByDeletingPathExtension stringByAppendingPathExtension:@"png"];
-    _commandListButton = [UIButton buttonWithConfiguration:[AltoCardView commandListConfiguration] primaryAction:nil];
-    _typeButton        = [UIButton buttonWithConfiguration:[AltoCardView typeConfiguration] primaryAction:nil];
-    _nameLabel.text    = label;
-    _infoView.delegate = self;
+    _header           = [[UIView alloc] initWithFrame:CGRectZero];
+    _parts            = [[UIScrollView alloc] initWithFrame:CGRectZero];
+    _nameLabel        = [[UILabel alloc] initWithFrame:CGRectZero];
+    _statusLabel      = [[UILabel alloc] initWithFrame:CGRectZero];
+    _closeButton      = [CloseButton onDark];
+    _screenshotButton = [TileButton tileTitled:@"Screenshot" symbol:@"camera"];
+    _powerButton      = [TileButton tileTitled:@"Power off" symbol:@"power"];
+    _screenshotName   = [stringOf(run.file()).lastPathComponent.stringByDeletingPathExtension stringByAppendingPathExtension:@"png"];
+    _nameLabel.text   = label;
+    [self makeThePartsOf:run alone:alone];
     [self styleTheCard];
-    [self offerTheCommands];
+    [self listenToTheButtons];
     _powerButton.hidden = !run.hasPowerButton();
-    [self showPower:YES];
-    [_powerButton addTarget:self action:@selector(askForPower) forControlEvents:UIControlEventPrimaryActionTriggered];
-    [_closeButton addTarget:self action:@selector(askToClose) forControlEvents:UIControlEventPrimaryActionTriggered];
-    [_screenshotButton addTarget:self action:@selector(shareTheScreenshot) forControlEvents:UIControlEventPrimaryActionTriggered];
-    [_typeButton addTarget:self action:@selector(typeTheChosenCommand) forControlEvents:UIControlEventPrimaryActionTriggered];
-    for (UIView* part in @[_nameLabel, _powerButton, _closeButton, _infoView, _screenshotButton, _commandListButton, _typeButton]) {
-      [self addSubview:part];
-    }
-    if ([self hasPrinter]) {
-      [self addSubview:_printTrayView];
+    [self showPowerButton:YES];
+    [self showStatus];
+    for (UIView* piece in @[_header, _nameLabel, _statusLabel, _closeButton, _screenshotButton, _powerButton, _parts]) {
+      [self addSubview:piece];
     }
   }
   return self;
 }
 
-- (BOOL)hasPrinter {
-  return _printTrayView != nil;
-}
-
-- (void)styleTheCard {
-  self.backgroundColor        = [UIColor colorWithRed:0.11 green:0.12 blue:0.14 alpha:ALPHA];
-  self.layer.cornerRadius     = RADIUS;
-  self.clipsToBounds          = YES;
-  _nameLabel.font             = [UIFont systemFontOfSize:NAME_SIZE weight:UIFontWeightSemibold];
-  _nameLabel.textColor        = UIColor.whiteColor;
-  _nameLabel.numberOfLines    = 2;
-  _infoView.backgroundColor   = UIColor.clearColor;
-  _infoView.layer.borderWidth = 0;
-}
-
-+ (UIButtonConfiguration*)commandListConfiguration {
-  UIButtonConfiguration* configuration               = [self commandConfiguration];
-  configuration.image                                = [UIImage systemImageNamed:@"chevron.up.chevron.down"];
-  configuration.imagePlacement                       = NSDirectionalRectEdgeTrailing;
-  configuration.preferredSymbolConfigurationForImage = [UIImageSymbolConfiguration configurationWithPointSize:CHEVRON_SIZE];
-  configuration.titleAlignment                       = UIButtonConfigurationTitleAlignmentLeading;
-  configuration.titleLineBreakMode                   = NSLineBreakByTruncatingTail;
-  configuration.subtitleLineBreakMode                = NSLineBreakByTruncatingTail;
-  configuration.contentInsets                        = NSDirectionalEdgeInsetsMake(0, COMMAND_INSET, 0, COMMAND_INSET);
-  return configuration;
-}
-
-+ (UIButtonConfiguration*)typeConfiguration {
-  UIButtonConfiguration* configuration = [self commandConfiguration];
-  configuration.image                  = [UIImage systemImageNamed:@"play.fill"];
-  configuration.contentInsets          = NSDirectionalEdgeInsetsZero;
-  return configuration;
-}
-
-+ (UIButtonConfiguration*)screenshotConfiguration {
-  UIButtonConfiguration* configuration = [self commandConfiguration];
-  configuration.contentInsets          = NSDirectionalEdgeInsetsZero;
-  configuration.attributedTitle        = [self text:"Screenshot" font:[UIFont boldSystemFontOfSize:LABEL_SIZE] color:UIColor.whiteColor];
-  return configuration;
-}
-
-+ (UIButtonConfiguration*)commandConfiguration {
-  UIButtonConfiguration* configuration     = [UIButtonConfiguration plainButtonConfiguration];
-  configuration.baseForegroundColor        = UIColor.whiteColor;
-  configuration.cornerStyle                = UIButtonConfigurationCornerStyleFixed;
-  configuration.background.backgroundColor = [UIColor colorWithWhite:1 alpha:BUTTON_ALPHA];
-  configuration.background.cornerRadius    = RADIUS;
-  return configuration;
-}
-
-- (void)showPower:(BOOL)on {
-  _isOn                                = on;
-  NSString*              asked         = on ? @"Power off" : @"Power on";
-  UIButtonConfiguration* configuration = _powerButton.configuration;
-  configuration.contentInsets          = NSDirectionalEdgeInsetsZero;
-  configuration.attributedTitle        = [AltoCardView text:asked.UTF8String font:[UIFont boldSystemFontOfSize:LABEL_SIZE] color:UIColor.whiteColor];
-  _powerButton.configuration           = configuration;
-  _powerButton.accessibilityLabel      = [NSString stringWithFormat:@"%@, %@", asked, _nameLabel.text];
-  _typeButton.enabled                  = on;
-  [_infoView showPower:on];
-}
-
-- (void)offerTheCommands {
-  _commandListButton.contentHorizontalAlignment = UIControlContentHorizontalAlignmentFill;
-  _commandListButton.showsMenuAsPrimaryAction   = YES;
-  _commandListButton.hidden                     = _commands.empty();
-  _typeButton.hidden                            = _commands.empty();
-  _typeButton.accessibilityLabel                = @"Type the command";
-  if (!_commands.empty()) {
-    [self chooseCommandAt:0];
+- (void)makeThePartsOf:(const Run&)run alone:(BOOL)alone {
+  _activityView           = [[ActivityView alloc] initWithFrame:CGRectZero];
+  _printTrayView          = [PrintTrayView trayOf:run];
+  _infoView               = [[InfoView alloc] initWithLines:alone ? InfoText::ofTheOnlyAlto(run) : InfoText::ofAltoOfARoom(run)];
+  _turnPart               = [[PanelPartView alloc] initWithTitle:@"" symbol:@"list.bullet" body:nil];
+  _moreCommandsPart       = [[PanelPartView alloc] initWithTitle:@"More commands" symbol:@"keyboard" body:nil];
+  _activityPart           = [[PanelPartView alloc] initWithTitle:@"Hardware activity" symbol:@"waveform.path.ecg" body:_activityView];
+  _sheetsPart             = [[PanelPartView alloc] initWithTitle:@"Printed sheets" symbol:@"printer" body:_printTrayView];
+  _altoPart               = [[PanelPartView alloc] initWithTitle:@"This Alto" symbol:@"cpu" body:_infoView];
+  _activityView.delegate  = self;
+  _printTrayView.delegate = self;
+  _altoPart.folded        = !alone;
+  [self showTheCountOfSheets];
+  for (PanelPartView* part in self.allParts) {
+    part.delegate = self;
+    part.hidden   = part.body == nil;
+    [_parts addSubview:part];
   }
 }
 
-- (void)chooseCommandAt:(NSInteger)index {
-  _chosen                              = index;
-  const RunCommand&      command       = [self chosenCommand];
-  UIButtonConfiguration* configuration = _commandListButton.configuration;
-  configuration.attributedTitle        = [AltoCardView text:command.label() font:[UIFont boldSystemFontOfSize:LABEL_SIZE] color:UIColor.whiteColor];
-  configuration.attributedSubtitle     = [AltoCardView text:command.text() font:[UIFont monospacedSystemFontOfSize:TEXT_SIZE weight:UIFontWeightRegular] color:UIColor.lightGrayColor];
-  _commandListButton.configuration     = configuration;
-  _commandListButton.menu              = [self commandsMenu];
+- (NSArray<PanelPartView*>*)allParts {
+  return @[_turnPart, _moreCommandsPart, _activityPart, _sheetsPart, _altoPart];
 }
 
-- (const RunCommand&)chosenCommand {
-  return _commands.at((size_t) _chosen);
+- (NSArray<PanelPartView*>*)shownParts {
+  NSMutableArray<PanelPartView*>* shown = [NSMutableArray array];
+  for (PanelPartView* part in self.allParts) {
+    if (!part.hidden) {
+      [shown addObject:part];
+    }
+  }
+  return shown;
 }
 
-- (UIMenu*)commandsMenu {
+- (void)styleTheCard {
+  self.backgroundColor       = RoomPalette.veil;
+  self.layer.cornerRadius    = RADIUS;
+  self.layer.borderWidth     = BORDER;
+  self.layer.borderColor     = RoomPalette.line.CGColor;
+  self.clipsToBounds         = YES;
+  _header.backgroundColor    = RoomPalette.header;
+  _nameLabel.font            = [UIFont systemFontOfSize:NAME_SIZE weight:UIFontWeightSemibold];
+  _nameLabel.textColor       = UIColor.whiteColor;
+  _statusLabel.font          = [UIFont monospacedDigitSystemFontOfSize:STATUS_SIZE weight:UIFontWeightRegular];
+  _statusLabel.numberOfLines = 0;
+}
+
+- (void)listenToTheButtons {
+  [_powerButton addTarget:self action:@selector(askForPower) forControlEvents:UIControlEventPrimaryActionTriggered];
+  [_closeButton addTarget:self action:@selector(askToClose) forControlEvents:UIControlEventPrimaryActionTriggered];
+  [_screenshotButton addTarget:self action:@selector(shareTheScreenshot) forControlEvents:UIControlEventPrimaryActionTriggered];
+}
+
+- (BOOL)showsTurn:(NSString*)title {
+  return [_shownTurn isEqualToString:title];
+}
+
+- (void)showTurn:(NSString*)title steps:(HelpView*)steps {
+  _shownTurn = [title copy];
+  [_turnPart rename:title];
+  [self show:steps in:_turnPart];
+}
+
+- (void)showMoreCommands:(HelpView*)commands {
+  [self show:commands in:_moreCommandsPart];
+}
+
+- (void)show:(HelpView*)page in:(PanelPartView*)part {
   __weak AltoCardView* weakSelf = self;
-  UIMenu*              menu     = [RunCommandsMenu menuOf:_commands choose:^(NSInteger index) {
-    [weakSelf chooseCommandAt:index];
-  }];
-  ((UIAction*) menu.children[(NSUInteger) _chosen]).state = UIMenuElementStateOn;
-  return menu;
+  page.scrolls        = NO;
+  page.heightListener = ^{
+    [weakSelf changeSize];
+  };
+  part.body   = page;
+  part.hidden = page == nil;
+  [self changeSize];
 }
 
-+ (NSAttributedString*)text:(const std::string&)text font:(UIFont*)font color:(UIColor*)color {
-  return [[NSAttributedString alloc] initWithString:stringOf(text) attributes:@{ NSFontAttributeName : font, NSForegroundColorAttributeName : color }];
+- (void)showPower:(BOOL)on {
+  [self showPowerButton:on];
+  _status.showPower(on);
+  [self showStatus];
+  if (!on) {
+    [_activityView showPowerOff];
+  }
 }
 
-- (void)typeTheChosenCommand {
-  [self.delegate altoCard:self didAskToType:stringOf([self chosenCommand].typed())];
+- (void)showPowerButton:(BOOL)on {
+  _isOn                           = on;
+  _powerButton.tileTitle          = on ? @"Power off" : @"Power on";
+  _powerButton.accessibilityLabel = [NSString stringWithFormat:@"%@, %@", _powerButton.tileTitle, _nameLabel.text];
+}
+
+- (void)showSpeed:(const Speed&)speed {
+  _status.showSpeed(speed);
+  [self showStatus];
+}
+
+- (void)showHalt:(const std::string&)reason atCycle:(long long)cycles {
+  _status.showHalt(reason, cycles);
+  [self showStatus];
+  [self changeSize];
+  [self.delegate altoCardDidShowHalt:self];
+}
+
+- (void)showActivity:(const ActivityReport&)report {
+  if (_isOn) {
+    [_activityView showReport:report];
+  }
+}
+
+- (void)showStatus {
+  _statusLabel.text              = stringOf(_status.text());
+  _statusLabel.textColor         = _status.isWarning() ? RoomPalette.danger : RoomPalette.secondaryText;
+  _activityPart.detailLabel.text = stringOf(_status.state());
+}
+
+- (void)showTheCountOfSheets {
+  _sheetsPart.detailLabel.text = _printTrayView.countText;
+}
+
+- (void)printTrayDidGetASheet:(PrintTrayView*)tray {
+  [self showTheCountOfSheets];
+}
+
+- (void)panelPartDidFoldOrUnfold:(PanelPartView*)part {
+  [self changeSize];
+}
+
+- (void)activityViewDidChangeHeight:(ActivityView*)activityView {
+  [self changeSize];
+}
+
+- (void)changeSize {
+  [self setNeedsLayout];
+  [self.delegate altoCardDidChangeSize:self];
 }
 
 - (NSURL*)screenshotFile {
@@ -195,27 +225,53 @@ static NSString* stringOf(const std::string& text) {
   [self.delegate altoCardDidAskToClose:self];
 }
 
-- (void)infoViewDidShowHalt:(InfoView*)infoView {
-  [self.delegate altoCardDidShowHalt:self];
+- (AltoCardLayout)layoutIn:(CGFloat)width {
+  const int     tiles  = _powerButton.hidden ? 1 : 2;
+  const CGFloat texts  = AltoCardLayout(width, 0, tiles).statusFrame().width();
+  const CGFloat status = ceil([_statusLabel sizeThatFits:CGSizeMake(texts, CGFLOAT_MAX)].height);
+  return AltoCardLayout(width, status, tiles);
+}
+
+- (PartsStack)stackIn:(CGFloat)width {
+  std::vector<PanelPart> parts;
+  for (PanelPartView* part in self.shownParts) {
+    parts.push_back([part partWithBodyOf:[self heightOf:part.body in:width]]);
+  }
+  return PartsStack(width, parts);
+}
+
+- (CGFloat)heightOf:(UIView*)body in:(CGFloat)width {
+  return [body isKindOfClass:HelpView.class] ? ((HelpView*) body).contentHeight : [body sizeThatFits:CGSizeMake(width, CGFLOAT_MAX)].height;
 }
 
 - (CGSize)sizeThatFits:(CGSize)size {
-  const CGFloat  infoHeight = [_infoView sizeThatFits:size].height;
-  const PageSize card       = AltoCardLayout::sizeFor(PageGeometry::sizeOf(size), infoHeight, !_commands.empty(), [self hasPrinter]);
-  return CGSizeMake(card.width(), card.height());
+  const AltoCardLayout layout = [self layoutIn:size.width];
+  const PartsStack     stack  = [self stackIn:layout.partsFrame(size.height).width()];
+  return CGSizeMake(size.width, layout.heightWith(stack.height(), size.height));
 }
 
 - (void)layoutSubviews {
   [super layoutSubviews];
-  const AltoCardLayout layout(PageGeometry::sizeOf(self.bounds.size), !_commands.empty(), !_powerButton.hidden, [self hasPrinter]);
-  _nameLabel.frame         = PageGeometry::cgRectOf(layout.nameFrame());
-  _powerButton.frame       = PageGeometry::cgRectOf(layout.powerFrame());
-  _closeButton.frame       = PageGeometry::cgRectOf(layout.closeFrame());
-  _infoView.frame          = PageGeometry::cgRectOf(layout.infoFrame());
-  _printTrayView.frame     = PageGeometry::cgRectOf(layout.printerFrame());
-  _screenshotButton.frame  = PageGeometry::cgRectOf(layout.screenshotFrame());
-  _commandListButton.frame = PageGeometry::cgRectOf(layout.commandListFrame());
-  _typeButton.frame        = PageGeometry::cgRectOf(layout.typeFrame());
+  const AltoCardLayout layout = [self layoutIn:self.bounds.size.width];
+  _header.frame           = PageGeometry::cgRectOf(layout.headerFrame());
+  _closeButton.frame      = PageGeometry::cgRectOf(layout.closeFrame());
+  _nameLabel.frame        = PageGeometry::cgRectOf(layout.nameFrame());
+  _statusLabel.frame      = PageGeometry::cgRectOf(layout.statusFrame());
+  _screenshotButton.frame = PageGeometry::cgRectOf(layout.tileFrame(0));
+  _powerButton.frame      = _powerButton.hidden ? CGRectZero : PageGeometry::cgRectOf(layout.tileFrame(1));
+  _parts.frame            = PageGeometry::cgRectOf(layout.partsFrame(self.bounds.size.height));
+  [self placeTheParts];
+}
+
+- (void)placeTheParts {
+  const CGFloat    width = _parts.bounds.size.width;
+  const PartsStack stack = [self stackIn:width];
+  size_t           place = 0;
+  for (PanelPartView* part in self.shownParts) {
+    part.frame = PageGeometry::cgRectOf(stack.frame(place));
+    place++;
+  }
+  _parts.contentSize = CGSizeMake(width, stack.height());
 }
 
 @end

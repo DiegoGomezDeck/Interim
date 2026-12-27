@@ -15,6 +15,8 @@
 
 - (void)helpView:(HelpView*)helpView didAskToRead:(NSString*)entry;
 
+- (void)helpView:(HelpView*)helpView didAskForTurn:(NSInteger)turn;
+
 - (void)helpView:(HelpView*)helpView didAskToBrowse:(NSURL*)site;
 
 @end
@@ -23,6 +25,9 @@
 
 @property(nonatomic, readonly) WKWebView*       webView;
 @property(nonatomic, weak) id<HelpViewDelegate> delegate;
+@property(nonatomic, readonly) CGFloat          contentHeight;
+@property(nonatomic, copy) void (^heightListener)(void);
+@property(nonatomic) BOOL                       scrolls;
 
 - (instancetype)initWithPage:(const std::string&)page folder:(const std::string&)folder NS_DESIGNATED_INITIALIZER;
 
@@ -39,5 +44,11 @@
 - (void)takeEntry:(NSString*)entry;
 
 - (void)takeSite:(NSString*)site;
+
+- (void)takeTurn:(NSNumber*)turn;
+
+- (void)takeHeight:(NSNumber*)height;
+
+- (void)markTurn:(NSInteger)turn;
 
 @end

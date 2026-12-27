@@ -15,7 +15,7 @@ class RoomStage;
 
 - (void)roomScreensDidChangeFocus:(RoomScreensView*)roomScreens;
 
-- (void)roomScreens:(RoomScreensView*)roomScreens didAskToType:(NSString*)text;
+- (void)roomScreens:(RoomScreensView*)roomScreens willOpenCard:(AltoCardView*)card ofMachine:(NSInteger)machine;
 
 - (void)roomScreens:(RoomScreensView*)roomScreens didAskForPower:(BOOL)on ofMachine:(NSInteger)machine;
 
@@ -44,6 +44,8 @@ class RoomStage;
 - (void)tapAt:(CGPoint)point;
 
 - (void)focusMachine:(NSInteger)machine;
+
+- (void)openCardOfMachine:(NSInteger)machine;
 
 - (void)showOverview;
 

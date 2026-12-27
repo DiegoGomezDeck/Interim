@@ -2,6 +2,7 @@
 
 #import "AltoScreenImage.hpp"
 #import "PageGeometry.hpp"
+#import "RoomPalette.h"
 
 #include "panels/PageSize.hpp"
 #include "panels/PowerOnButtonLayout.hpp"
@@ -47,8 +48,8 @@ static const CGFloat POWER_SMALLEST = 0.5;
   _powerOnButton                                      = [UIButton buttonWithType:UIButtonTypeSystem];
   _powerOnButton.hidden                               = YES;
   _powerOnButton.pointerInteractionEnabled            = YES;
-  _powerOnButton.tintColor                            = UIColor.whiteColor;
-  _powerOnButton.backgroundColor                      = [UIColor colorWithRed:0.14 green:0.32 blue:0.66 alpha:1];
+  _powerOnButton.tintColor                            = RoomPalette.background;
+  _powerOnButton.backgroundColor                      = RoomPalette.accent;
   _powerOnButton.layer.cornerRadius                   = POWER_RADIUS;
   _powerOnButton.titleLabel.font                      = [UIFont boldSystemFontOfSize:POWER_SIZE];
   _powerOnButton.titleLabel.adjustsFontSizeToFitWidth = YES;

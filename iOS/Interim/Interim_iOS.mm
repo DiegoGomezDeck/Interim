@@ -32,7 +32,6 @@ Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const 
   _pointer(&_focus, &_lock),
   _input(&_focus, &_lock)
 {
-  [_panelInfoView leaveOutTheStatus];
   _runner->start(steppedMachines(), cycledMachines(), _machines.front().get());
 }
 

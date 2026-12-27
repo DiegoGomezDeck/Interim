@@ -20,6 +20,7 @@ static const NSTimeInterval ANSWER_SECONDS   = 10;
 @property(nonatomic, readonly) NSURL*        site;
 @property(nonatomic, readonly) NSString*     place;
 @property(nonatomic, readonly) NSString*     entry;
+@property(nonatomic, readonly) NSInteger     turn;
 @property(nonatomic) XCTestExpectation*      asked;
 
 @end
@@ -43,6 +44,11 @@ static const NSTimeInterval ANSWER_SECONDS   = 10;
 
 - (void)helpView:(HelpView*)helpView didAskToRead:(NSString*)entry {
   _entry = entry;
+  [self.asked fulfill];
+}
+
+- (void)helpView:(HelpView*)helpView didAskForTurn:(NSInteger)turn {
+  _turn = turn;
   [self.asked fulfill];
 }
 
@@ -153,6 +159,58 @@ static const NSTimeInterval ANSWER_SECONDS   = 10;
 
 - (void)testAsksToReadNoEntryForALinkToTheListOfTheEncyclopedia {
   [self checkThatTheLink:"encyclopedia.html" asksToRead:@""];
+}
+
+- (HelpView*)turns {
+  return [self loadedViewOf:"<ol class=\"turns\"><li><button class=\"turn\" data-turn=\"0\">101</button></li><li><button class=\"turn\" data-turn=\"1\">102</button></li></ol><a class=\"entry\" href=\"encyclopedia.html\">Encyclopedia</a>"];
+}
+
+- (HelpView*)loadedViewOf:(const std::string&)text {
+  RunFolderFake help;
+  help.add("about.html", text);
+  HelpView* view = [[HelpView alloc] initWithPage:HelpPage(&help).about() folder:"/"];
+  view.delegate  = _recorder;
+  view.frame     = CGRectMake(0, 0, 300, 400);
+  [view layoutIfNeeded];
+  XCTNSPredicateExpectation* loaded = [[XCTNSPredicateExpectation alloc] initWithPredicate:[NSPredicate predicateWithFormat:@"loading == NO"] object:view.webView];
+  [self waitForExpectations:@[loaded] timeout:ANSWER_SECONDS];
+  return view;
+}
+
+- (void)testAsksForTheTurnOfTheButtonPressed {
+  HelpView* view  = [self turns];
+  _recorder.asked = [self expectationWithDescription:@"asked for a turn"];
+  [view.webView evaluateJavaScript:@"document.querySelectorAll('button.turn')[1].click()" completionHandler:nil];
+  [self waitForExpectations:@[_recorder.asked] timeout:ANSWER_SECONDS];
+  XCTAssertEqual(_recorder.turn, 1);
+}
+
+- (void)testMarksTheTurnTheRoomIsAt {
+  HelpView*          view     = [self turns];
+  XCTestExpectation* answered = [self expectationWithDescription:@"answered"];
+  [view markTurn:1];
+  [view.webView evaluateJavaScript:@"[...document.querySelectorAll('button.turn')].map(button => button.getAttribute('aria-pressed')).join(' ')"
+                 completionHandler:^(id pressed, NSError* error) {
+                   XCTAssertEqualObjects(pressed, @"false true", @"%@", error);
+                   [answered fulfill];
+                 }];
+  [self waitForExpectations:@[answered] timeout:ANSWER_SECONDS];
+}
+
+- (void)testTellsTheHeightOfItsPageOnceItKnowsIt {
+  XCTNSPredicateExpectation* measured = [[XCTNSPredicateExpectation alloc] initWithPredicate:[NSPredicate predicateWithFormat:@"contentHeight > 0"] object:[self turns]];
+  [self waitForExpectations:@[measured] timeout:ANSWER_SECONDS];
+}
+
+- (void)testSaysEachNewHeightOnce {
+  __block int heights = 0;
+  _view.heightListener = ^{
+    heights++;
+  };
+  [_view takeHeight:@1234];
+  [_view takeHeight:@1234];
+  XCTAssertEqual(heights, 1);
+  XCTAssertEqual(_view.contentHeight, 1234);
 }
 
 - (void)testLetsGoOfItsPageWithTheRoom {

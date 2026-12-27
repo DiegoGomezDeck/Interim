@@ -5,6 +5,10 @@ static NSString* const OPEN_MESSAGE   = @"open";
 static NSString* const ENTER_MESSAGE  = @"enter";
 static NSString* const READ_MESSAGE   = @"read";
 static NSString* const BROWSE_MESSAGE = @"browse";
+static NSString* const TURN_MESSAGE   = @"turn";
+static NSString* const HEIGHT_MESSAGE = @"height";
+static NSString* const TELL_HEIGHT    = @"new ResizeObserver(() => window.webkit.messageHandlers.height.postMessage(Math.ceil(document.body.getBoundingClientRect().height))).observe(document.body)";
+static NSString* const MARK_TURN      = @"document.querySelectorAll('.turns button.turn').forEach(button => button.setAttribute('aria-pressed', button.dataset.turn === '%ld'))";
 
 @interface HelpMessages : NSObject <WKScriptMessageHandler>
 
@@ -37,6 +41,12 @@ static NSString* const BROWSE_MESSAGE = @"browse";
   else if ([message.name isEqualToString:BROWSE_MESSAGE]) {
     [_helpView takeSite:message.body];
   }
+  else if ([message.name isEqualToString:TURN_MESSAGE]) {
+    [_helpView takeTurn:message.body];
+  }
+  else if ([message.name isEqualToString:HEIGHT_MESSAGE]) {
+    [_helpView takeHeight:message.body];
+  }
   else {
     [_helpView takeMessage:message.body];
   }
@@ -51,11 +61,10 @@ static NSString* const BROWSE_MESSAGE = @"browse";
   if (self) {
     WKWebViewConfiguration* configuration = [[WKWebViewConfiguration alloc] init];
     HelpMessages*           messages      = [[HelpMessages alloc] initWithHelpView:self];
-    [configuration.userContentController addScriptMessageHandler:messages name:TYPE_MESSAGE];
-    [configuration.userContentController addScriptMessageHandler:messages name:OPEN_MESSAGE];
-    [configuration.userContentController addScriptMessageHandler:messages name:ENTER_MESSAGE];
-    [configuration.userContentController addScriptMessageHandler:messages name:READ_MESSAGE];
-    [configuration.userContentController addScriptMessageHandler:messages name:BROWSE_MESSAGE];
+    for (NSString* name in @[TYPE_MESSAGE, OPEN_MESSAGE, ENTER_MESSAGE, READ_MESSAGE, BROWSE_MESSAGE, TURN_MESSAGE, HEIGHT_MESSAGE]) {
+      [configuration.userContentController addScriptMessageHandler:messages name:name];
+    }
+    [configuration.userContentController addUserScript:[[WKUserScript alloc] initWithSource:TELL_HEIGHT injectionTime:WKUserScriptInjectionTimeAtDocumentEnd forMainFrameOnly:YES]];
     _webView = [[WKWebView alloc] initWithFrame:CGRectZero configuration:configuration];
     [self letThePanelShowThrough];
     [self addSubview:_webView];
@@ -91,6 +100,32 @@ static NSString* const BROWSE_MESSAGE = @"browse";
 
 - (void)takeSite:(NSString*)site {
   [self.delegate helpView:self didAskToBrowse:[NSURL URLWithString:site]];
+}
+
+- (void)takeTurn:(NSNumber*)turn {
+  [self.delegate helpView:self didAskForTurn:turn.integerValue];
+}
+
+- (void)takeHeight:(NSNumber*)height {
+  if (height.doubleValue == _contentHeight) {
+    return;
+  }
+  _contentHeight = height.doubleValue;
+  if (self.heightListener != nil) {
+    self.heightListener();
+  }
+}
+
+- (void)markTurn:(NSInteger)turn {
+  [_webView evaluateJavaScript:[NSString stringWithFormat:MARK_TURN, (long) turn] completionHandler:nil];
+}
+
+- (BOOL)scrolls {
+  return _webView.scrollView.scrollEnabled;
+}
+
+- (void)setScrolls:(BOOL)scrolls {
+  _webView.scrollView.scrollEnabled = scrolls;
 }
 
 - (void)layoutSubviews {
