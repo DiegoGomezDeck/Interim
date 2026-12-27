@@ -42,7 +42,7 @@ const std::string AltoTitleChecks::READ_TITLES = R"js(() => {
 const std::string AltoTitleChecks::TOLD_TITLE  = "([placed, turned]) => window.interimTitleTold(placed, turned, window.interimThreeSpeeds)";
 const std::string AltoTitleChecks::TOLD_FORTY  = "([placed, turned]) => window.interimTitleTold(placed, turned, window.interimFortySpeeds)";
 const std::string AltoTitleChecks::ONE_ALTO    = R"json({"name":"One","machines":[{"label":"101 Alto II XM","drive0":null}]})json";
-const std::string AltoTitleChecks::LONG_NAME   = R"json({"name":"One","machines":[{"label":"101: Alan, with the disks of the museum","drive0":null}]})json";
+const std::string AltoTitleChecks::LONG_NAME   = R"json({"name":"One","machines":[{"label":"101: Alan, with the museum disks","drive0":null}]})json";
 const std::string AltoTitleChecks::TWO_ALTOS   = R"json({"name":"Two","machines":[{"label":"101 Alto II XM","drive0":null},{"label":"102 Alto II XM","drive0":null}]})json";
 const std::string AltoTitleChecks::SHOWN       = "() => Array.from(document.querySelectorAll('.altoTitle')).map(title => title.checkVisibility({ opacityProperty: true, visibilityProperty: true }))";
 const std::string AltoTitleChecks::LONG_TITLE  = R"json([{"width":600,"height":36},false])json";
