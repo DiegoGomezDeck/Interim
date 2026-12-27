@@ -24,6 +24,8 @@ Six to start with. Each one has a help that says step by step what to do and wha
 
 [All the demos](docs/demos.md): the runs, of one Alto, and the rooms, of several.
 
+Many of these programs had no disk that started. [parc-recoveries](https://github.com/DiegoGomezDeck/parc-recoveries) has the recipes that put them back together, for Interim and for other emulators.
+
 ## Get started
 
 Interim runs on two platforms, with the same demos. Choose one, or both:

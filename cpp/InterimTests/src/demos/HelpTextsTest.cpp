@@ -5,6 +5,7 @@
 #include "Run.hpp"
 #include "RunCatalogue.hpp"
 #include "RunCommand.hpp"
+#include "credits/Origins.hpp"
 #include "demos/CommittedRuns.hpp"
 #include "demos/WebRooms.hpp"
 #include "files/RunFolderFiles.hpp"
@@ -515,6 +516,75 @@ TEST_CASE("Every history links to where it comes from, and so does the text of t
     INFO(text);
     CHECK(std::any_of(tags.begin(), tags.end(), isSite));
   }
+}
+
+static const std::string RECIPES = "https://github.com/DiegoGomezDeck/parc-recoveries/tree/main/alto/";
+
+static const std::map<std::string, std::string> RECIPE_OF_PACK = {
+  { "ProofReader.dsk", "proofreader" },
+  { "BravoX-BFS.dsk", "bravox" },
+  { "Mesa5-DP0.dsk44", "mesa-5" },
+  { "ale.dsk", "ale" },
+  { "alto-boots.dsk44", "boot-files" },
+  { "beads.dsk44", "beads" },
+  { "cholla.dsk", "cholla" },
+  { "crumple.dsk", "crumple" },
+  { "dds.dsk", "dds" },
+  { "fred.dsk", "fred" },
+  { "griffin.dsk", "griffin" },
+  { "gypsy.dsk", "gypsy" },
+  { "jam.dsk", "jam" },
+  { "laurel-jam.dsk", "laurel-jam" },
+  { "laurel-programs.dsk", "laurel-basic" },
+  { "ledger.dsk", "ledger" },
+  { "menuedit.dsk", "menuedit" },
+  { "mesa6.dsk44", "mesa-6" },
+  { "messenger.dsk", "messenger" },
+  { "mockingbird.dsk44", "mockingbird" },
+  { "netboot-games.dsk44", "netboot-games" },
+  { "optical-mouse.dsk", "optical-mouse" },
+  { "poppy.dsk", "poppy" },
+  { "pygmalion.dsk", "pygmalion" },
+  { "simmos.dsk", "simmos" },
+  { "stancsl.dsk", "stanford-disk" },
+  { "straw.dsk44", "straw" },
+  { "tex.dsk44", "tex" },
+  { "ugh.dsk", "ugh" },
+  { "viewdata.dsk", "viewdata" }
+};
+
+static std::string withItsSections(const std::string& help) {
+  std::string text = help;
+  for (const std::string& section : HelpText(help).sections()) {
+    text += folder(HELP / "shared").text(section + ".html");
+  }
+  return text;
+}
+
+static void checkThatItsHelpLinksToTheRecipesOfItsPacks(const Room& room, const std::string& help) {
+  const std::string shown = withItsSections(help);
+  for (const Origin& origin : Origins::of(room)) {
+    const auto recipe = RECIPE_OF_PACK.find(origin.name());
+    if (recipe != RECIPE_OF_PACK.end()) {
+      INFO(room.name() << " runs " << origin.name());
+      CHECK(shown.find("\"" + RECIPES + recipe->second + "\"") != std::string::npos);
+    }
+  }
+}
+
+TEST_CASE("The help of a run or of a room links to the published recipe of each pack that has one") {
+  const RunFolderFiles runs(CommittedRuns::runFolder());
+  const RunCatalogue   catalogue(&runs);
+  for (int index = 0; index < catalogue.size(); index++) {
+    checkThatItsHelpLinksToTheRecipesOfItsPacks(catalogue.room(index), helpOf(catalogue.run(index)));
+  }
+  for (const std::string& stem : stemsIn(HELP / "rooms")) {
+    checkThatItsHelpLinksToTheRecipesOfItsPacks(WebRooms::room(stem + ".json"), folder(HELP / "rooms").text(stem + ".html"));
+  }
+}
+
+TEST_CASE("The text of the lobby on the Alto links to the published recipes") {
+  CHECK(folder(HELP).text("about.html").find("\"https://github.com/DiegoGomezDeck/parc-recoveries\"") != std::string::npos);
 }
 
 static const std::string INVENTIONS = "<ul class=\"inventions\">\n";
