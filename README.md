@@ -32,7 +32,7 @@ Interim runs on two platforms, with the same demos. Choose one, or both:
 |---|---|---|
 | **What it is** | A page that your own computer serves to its browser | An app that you build and install with Xcode |
 | **You build it on** | macOS or Linux | macOS |
-| **You need** | Docker and Python 3 | Xcode 16 or later and, for a real device, an Apple Account; a free one is enough |
+| **You need** | Docker and Python 3 | Xcode 26 or later and, for a real device, an Apple Account; a free one is enough |
 | **Keyboard and mouse** | Those of the computer | An Alto keyboard on the screen and your fingers, or a keyboard and a mouse plugged in |
 | **Room on the disk** | About 7 GB, half of it Docker's image of the compiler | About 3 GB, besides Xcode and its simulators |
 | **The Alto's disks** | Read from `resources/` as each demo opens | Copied inside the app as it is built |
