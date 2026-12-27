@@ -527,9 +527,14 @@ build_recipe_pack() {
   built="$(sources_downloads "$program")/$name"
   image="$(sources_image "$program")"
   if [ ! -e "$built" ] || ! has_digest 256 "$sha256" "$built"; then
+    if ! fetch_repository "$PARC_RECOVERIES_URL" "$PARC_RECOVERIES_COMMIT" "$PARC_RECOVERIES"; then
+      log "leaving out $name, whose recipe could not be downloaded" >&2
+      note_not_downloaded "$PARC_RECOVERIES_URL"
+      return
+    fi
     if ! follow_recipe "$program" "$built" > "$image.log"; then
       log "leaving out $name, whose recipe did not build it" >&2
-      note_not_downloaded "$PARC_RECOVERIES_URL"
+      note_not_built "$name"
       return
     fi
     cp "$built" "$image"
@@ -543,8 +548,7 @@ build_recipe_pack() {
 follow_recipe() {
   local program="$1" pack="$2"
   mkdir -p "$(dirname "$pack")"
-  fetch_repository "$PARC_RECOVERIES_URL" "$PARC_RECOVERIES_COMMIT" "$PARC_RECOVERIES" &&
-    LC_ALL=C "$PARC_RECOVERIES/alto/$program/build-$program-pack.sh" "$pack"
+  LC_ALL=C "$PARC_RECOVERIES/alto/$program/build-$program-pack.sh" "$pack"
 }
 
 build_tex_pack() {
@@ -778,6 +782,10 @@ note_download() {
 
 note_not_downloaded() {
   NOT_DOWNLOADED="${NOT_DOWNLOADED}could not get $1"$'\n'
+}
+
+note_not_built() {
+  NOT_DOWNLOADED="${NOT_DOWNLOADED}could not build $1 with its recipe"$'\n'
 }
 
 download() {

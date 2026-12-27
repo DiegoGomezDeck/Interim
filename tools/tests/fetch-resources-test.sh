@@ -515,6 +515,7 @@ runBuildRecipePack() {
       readonly RECORDS="$2"
       readonly PROGRAM="$3"
       fetch_repository() {
+         [ -z "${FAILING_REPOSITORY:-}" ] || return 1
          echo "$1 $2" >> "$RECORDS/recipes"
          mkdir -p "$3/alto/$PROGRAM"
          cp "$RECORDS/recipe-of-$PROGRAM" "$3/alto/$PROGRAM/build-$PROGRAM-pack.sh"
@@ -1094,7 +1095,12 @@ OUTPUT="$(runBuildRecipePack pygmalion 2>&1)" || STATUS=$?
 assertEquals "0" "${STATUS}" "build_pygmalion_pack goes on when its recipe fails, as when it cannot download"
 assertMissing "${PACK}" "build_pygmalion_pack leaves out the pack of Pygmalion when its recipe fails"
 assertContains "${OUTPUT}" "fetch-resources: leaving out pygmalion.dsk, whose recipe did not build it" "build_pygmalion_pack says that it leaves out the pack"
-assertContains "${OUTPUT}" "could not get https://github.com/DiegoGomezDeck/parc-recoveries.git" "build_pygmalion_pack notes the recipe among what could not be downloaded"
+assertEquals "could not build pygmalion.dsk with its recipe" "$(tail -1 <<< "${OUTPUT}")" "build_pygmalion_pack notes that the recipe failed, and not that it could not be downloaded"
+
+OUTPUT="$(FAILING_REPOSITORY=yes runBuildRecipePack pygmalion 2>&1)" || true
+assertMissing "${PACK}" "build_pygmalion_pack leaves out the pack of Pygmalion when it cannot download the recipes"
+assertContains "${OUTPUT}" "fetch-resources: leaving out pygmalion.dsk, whose recipe could not be downloaded" "build_pygmalion_pack says that it leaves out the pack for lack of its recipe"
+assertEquals "could not get https://github.com/DiegoGomezDeck/parc-recoveries.git" "$(tail -1 <<< "${OUTPUT}")" "build_pygmalion_pack notes the recipes among what could not be downloaded"
 
 installRecipe pygmalion 'echo "the pack of Pygmalion" > "$1"'
 STATUS=0
