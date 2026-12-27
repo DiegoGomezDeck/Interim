@@ -508,26 +508,26 @@ runBuildShazamPack() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_shazam_pack' runBuildShazamPack "${SANDBOX}/tools/fetch-resources.sh"
 }
 
-runBuildPygmalionPack() {
+runBuildRecipePack() {
    rm -f "${SANDBOX}/recipes"
    PATH="${FAKE_BIN}:${PATH}" bash -c '
       source "$1"
       readonly RECORDS="$2"
-      readonly RECIPE="$2/recipe-of-pygmalion"
+      readonly PROGRAM="$3"
       fetch_repository() {
          echo "$1 $2" >> "$RECORDS/recipes"
-         mkdir -p "$3/alto/pygmalion"
-         cp "$RECIPE" "$3/alto/pygmalion/build-pygmalion-pack.sh"
+         mkdir -p "$3/alto/$PROGRAM"
+         cp "$RECORDS/recipe-of-$PROGRAM" "$3/alto/$PROGRAM/build-$PROGRAM-pack.sh"
       }
       mkdir -p "$CONVERTED_DISKS"
-      build_pygmalion_pack
+      "build_${PROGRAM}_pack"
       printf "%s" "$NOT_DOWNLOADED"
-   ' runBuildPygmalionPack "${SANDBOX}/tools/fetch-resources.sh" "${SANDBOX}"
+   ' runBuildRecipePack "${SANDBOX}/tools/fetch-resources.sh" "${SANDBOX}" "$1"
 }
 
-installRecipeOfPygmalion() {
-   printf '#!/bin/bash\n%s\n' "$1" > "${SANDBOX}/recipe-of-pygmalion"
-   chmod +x "${SANDBOX}/recipe-of-pygmalion"
+installRecipe() {
+   printf '#!/bin/bash\n%s\n' "$2" > "${SANDBOX}/recipe-of-$1"
+   chmod +x "${SANDBOX}/recipe-of-$1"
 }
 
 runRepairPacks() {
@@ -641,6 +641,7 @@ runMainWithoutMirrors() {
       copy_14_sector_copydisks() { :; }
       build_gypsy_pack() { :; }
       build_pygmalion_pack() { :; }
+      build_poplar_pack() { :; }
       build_tex_pack() { :; }
       build_mockingbird_pack() { :; }
       build_straw_pack() { :; }
@@ -1087,29 +1088,52 @@ assertEachRow "pygmalion-pack/pack" "pygmalion\.dsk ${SHA256}" "tools/pygmalion-
 echo "pygmalion.dsk $(echo "the pack of Pygmalion" | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/pygmalion-pack/pack"
 PACK="${CACHE}/converted-disks/pygmalion.dsk"
 
-installRecipeOfPygmalion 'exit 1'
+installRecipe pygmalion 'exit 1'
 STATUS=0
-OUTPUT="$(runBuildPygmalionPack 2>&1)" || STATUS=$?
+OUTPUT="$(runBuildRecipePack pygmalion 2>&1)" || STATUS=$?
 assertEquals "0" "${STATUS}" "build_pygmalion_pack goes on when its recipe fails, as when it cannot download"
 assertMissing "${PACK}" "build_pygmalion_pack leaves out the pack of Pygmalion when its recipe fails"
 assertContains "${OUTPUT}" "fetch-resources: leaving out pygmalion.dsk, whose recipe did not build it" "build_pygmalion_pack says that it leaves out the pack"
 assertContains "${OUTPUT}" "could not get https://github.com/DiegoGomezDeck/parc-recoveries.git" "build_pygmalion_pack notes the recipe among what could not be downloaded"
 
-installRecipeOfPygmalion 'echo "the pack of Pygmalion" > "$1"'
+installRecipe pygmalion 'echo "the pack of Pygmalion" > "$1"'
 STATUS=0
-runBuildPygmalionPack > /dev/null 2>&1 || STATUS=$?
+runBuildRecipePack pygmalion > /dev/null 2>&1 || STATUS=$?
 assertEquals "0" "${STATUS}" "build_pygmalion_pack builds the pack of Pygmalion to its pinned sha256"
 assertEquals "the pack of Pygmalion" "$(cat "${PACK}" 2>&1)" "build_pygmalion_pack takes the pack that the recipe writes"
 assertEquals "yes" "$(passes grep -qxE 'https://github\.com/DiegoGomezDeck/parc-recoveries\.git [0-9a-f]{40}' "${SANDBOX}/recipes")" "build_pygmalion_pack takes the published recipe at a pinned commit"
 
 rm -f "${PACK}"
-runBuildPygmalionPack > /dev/null 2>&1 || true
+runBuildRecipePack pygmalion > /dev/null 2>&1 || true
 assertEquals "the pack of Pygmalion" "$(cat "${PACK}" 2>&1)" "build_pygmalion_pack takes the pack it already built"
 assertMissing "${SANDBOX}/recipes" "build_pygmalion_pack does not follow the recipe again when it already has the pack"
 
 echo "an older pack" > "${DOWNLOADS}/pygmalion/pygmalion.dsk"
-runBuildPygmalionPack > /dev/null 2>&1 || true
+runBuildRecipePack pygmalion > /dev/null 2>&1 || true
 assertEquals "the pack of Pygmalion" "$(cat "${PACK}" 2>&1)" "build_pygmalion_pack follows the recipe again when the pack it built is another one"
+
+assertEachRow "poplar-pack/pack" "poplar-sources\.dsk44 ${SHA256}" "tools/poplar-pack/pack pins the pack of the sources of Poplar to a sha256"
+cp -R "${ROOT}/tools/poplar-pack" "${SANDBOX}/tools/"
+fakePoplarPack() {
+   echo "the pack of the recipe"
+   fakeOurFiles poplar programs.txt
+}
+echo "poplar-sources.dsk44 $(fakePoplarPack | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/poplar-pack/pack"
+PACK="${CACHE}/converted-disks/poplar-sources.dsk44"
+
+installRecipe poplar 'exit 1'
+OUTPUT="$(runBuildRecipePack poplar 2>&1)" || true
+assertMissing "${PACK}" "build_poplar_pack leaves out the pack of the sources of Poplar when its recipe fails"
+assertContains "${OUTPUT}" "fetch-resources: leaving out poplar-sources.dsk44, whose recipe did not build it" "build_poplar_pack says that it leaves out the pack"
+
+installRecipe poplar 'echo "the pack of the recipe" > "$1"'
+STATUS=0
+runBuildRecipePack poplar > /dev/null 2>&1 || STATUS=$?
+assertEquals "0" "${STATUS}" "build_poplar_pack builds the pack of the sources of Poplar to its pinned sha256"
+assertEquals "$(fakePoplarPack)" "$(cat "${PACK}" 2>&1)" "build_poplar_pack adds to the pack that the recipe writes our file of programs, with the line ends of the Alto"
+runBuildRecipePack poplar > /dev/null 2>&1 || true
+assertEquals "$(fakePoplarPack)" "$(cat "${PACK}" 2>&1)" "build_poplar_pack adds our file once to the pack it already built"
+assertMissing "${SANDBOX}/recipes" "build_poplar_pack does not follow the recipe again when it already has the pack"
 
 assertEachRow "tex-pack/files" "https://xeroxparcarchive\.computerhistory\.org/[^ ]+![0-9]+ [^ /]+ ${SHA256}" \
    "tools/tex-pack/files pins each file of TeX in the second PARC archive to a sha256, with its name"
@@ -1323,6 +1347,7 @@ echo "the pack of Mockingbird" > "${INSTALLED}/disks/diablo/mockingbird.dsk44"
 echo "the pack of Straw" > "${INSTALLED}/disks/diablo/straw.dsk44"
 echo "the pack of Beads" > "${INSTALLED}/disks/diablo/beads.dsk44"
 echo "the pack of SHAZAM" > "${INSTALLED}/disks/diablo/shazam.dsk"
+echo "the pack of Poplar" > "${INSTALLED}/disks/diablo/poplar.dsk44"
 echo "the pack of Ivy, compressed" > "${INSTALLED}/disks/trident/ivy.dsk300.gz"
 OUTPUT="$(runMainWithoutMirrors --write-manifest 2>&1)" || true
 assertEquals "the pack of Ivy" "$(cat "${INSTALLED}/disks/trident/ivy.dsk300" 2>&1)" "fetch-resources keeps the pack of Ivy, which build-ivy-pack builds and nothing fetches"
@@ -1336,6 +1361,8 @@ assertEquals "0" "$(grep -c "straw.dsk44" "${MANIFEST}" 2>&1)" "fetch-resources 
 assertEquals "0" "$(grep -c "beads.dsk44" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of Beads, which each computer builds"
 assertEquals "the pack of SHAZAM" "$(cat "${INSTALLED}/disks/diablo/shazam.dsk" 2>&1)" "fetch-resources keeps the pack of SHAZAM, which build-shazam-pack builds and nothing fetches"
 assertEquals "0" "$(grep -c "shazam.dsk" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of SHAZAM, which each computer builds"
+assertEquals "the pack of Poplar" "$(cat "${INSTALLED}/disks/diablo/poplar.dsk44" 2>&1)" "fetch-resources keeps the pack of Poplar, which build-poplar-pack builds and nothing fetches"
+assertEquals "0" "$(grep -c "poplar.dsk44" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of Poplar, which each computer builds"
 assertMissing "${INSTALLED}/disks/trident/ivy.dsk300.gz" "fetch-resources removes the compressed copy of the pack of Ivy that serve-wasm used to write"
 assertEquals "0" "$(grep -c "ivy.dsk300" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of Ivy, which each computer builds"
 assertEquals "fetch-resources: removed restricted/disks/trident/ivy.dsk300.gz" "$(grep "ivy.dsk300" <<< "${OUTPUT}")" "fetch-resources says that it removed that copy, and not the pack of Ivy"

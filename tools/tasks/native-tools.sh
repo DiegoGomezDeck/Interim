@@ -86,6 +86,10 @@ buildShazamPack() {
    buildCompiledPack shazam.dsk SHAZAM ASMALL.SV "4 to 15"
 }
 
+buildPoplarPack() {
+   buildCompiledPack poplar.dsk44 Poplar Poplar.bcd "4 to 15"
+}
+
 buildCompiledPack() {
    local pack="$1" name="$2" bound="$3" minutes="$4"
    if [ ! -e "${DIABLO_PACKS}/${pack}" ]; then

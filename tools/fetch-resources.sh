@@ -16,7 +16,7 @@ readonly PRESERVATION="preservation"
 readonly DOCUMENTS="$PRESERVATION/schematics-manuals"
 readonly BACKGROUNDS="backgrounds"
 readonly SNAPSHOTS="snapshots"
-readonly BUILT_PACKS="disks/trident/ivy.dsk300 disks/diablo/tex.dsk44 disks/diablo/mockingbird.dsk44 disks/diablo/straw.dsk44 disks/diablo/beads.dsk44 disks/diablo/shazam.dsk"
+readonly BUILT_PACKS="disks/trident/ivy.dsk300 disks/diablo/tex.dsk44 disks/diablo/mockingbird.dsk44 disks/diablo/straw.dsk44 disks/diablo/beads.dsk44 disks/diablo/shazam.dsk disks/diablo/poplar.dsk44"
 
 readonly ALTO_FILES_URL="https://github.com/hsnaves/alto_files.git"
 readonly ALTO_FILES_COMMIT="04de73a891b9ff0d2f9b8d4824d3349e50c86ca5"
@@ -25,7 +25,7 @@ readonly CONTRALTO2_COMMIT="e3681fbc30d129172b4c306aaee8c4e71ae1a458"
 readonly PALO_URL="https://github.com/hsnaves/palo.git"
 readonly PALO_COMMIT="5998a08186660786566d16b57f386d90083012d9"
 readonly PARC_RECOVERIES_URL="https://github.com/DiegoGomezDeck/parc-recoveries.git"
-readonly PARC_RECOVERIES_COMMIT="09ad18f40a4d87283d229a37f4f3472beecc6851"
+readonly PARC_RECOVERIES_COMMIT="d64f94dedd237796e9a7afbbacd9f4a410f57cfb"
 
 readonly ALTO_FILES="$CACHE/alto_files"
 readonly CONTRALTO2="$CACHE/Contralto2"
@@ -65,7 +65,6 @@ readonly GYPSY_FILES="$ROOT/tools/gypsy-pack/files"
 readonly GYPSY_PACK="$ROOT/tools/gypsy-pack/pack"
 readonly GYPSY_BASE_PACK="$CONTRALTO2/Contralto/Disks/music.dsk"
 readonly FILES_GYPSY_REPLACES="chrisrock.sv2. emusic.sv2. fbrand3.sv2. feasting.sv2. ftest.sv2."
-readonly PYGMALION_PACK="$ROOT/tools/pygmalion-pack/pack"
 readonly ANIMATION_PACK="$CONTRALTO2/Contralto/Disks/animation.dsk"
 readonly DOWNLOADS="$CACHE/downloads"
 readonly SOURCES_OS_DISK="$ALTO_FILES/disks/good/os20.16.empty.dsk"
@@ -513,25 +512,39 @@ insert_gypsy_files() {
 }
 
 build_pygmalion_pack() {
+  build_recipe_pack pygmalion
+}
+
+build_poplar_pack() {
+  build_recipe_pack poplar programs.txt
+}
+
+build_recipe_pack() {
+  local program="$1"
   local name sha256 built image
-  read -r name sha256 < "$PYGMALION_PACK"
-  built="$DOWNLOADS/pygmalion/$name"
-  image="$CONVERTED_DISKS/$name"
+  shift
+  read -r name sha256 < "$(sources_folder "$program")/pack"
+  built="$(sources_downloads "$program")/$name"
+  image="$(sources_image "$program")"
   if [ ! -e "$built" ] || ! has_digest 256 "$sha256" "$built"; then
-    if ! follow_pygmalion_recipe "$built" > "$image.log"; then
+    if ! follow_recipe "$program" "$built" > "$image.log"; then
       log "leaving out $name, whose recipe did not build it" >&2
       note_not_downloaded "$PARC_RECOVERIES_URL"
       return
     fi
+    cp "$built" "$image"
+    insert_our_files "$program" "$@"
+    cp "$image" "$built"
   fi
   cp "$built" "$image"
   verify_conversion "$name" "$image" "$sha256"
 }
 
-follow_pygmalion_recipe() {
-  mkdir -p "$(dirname "$1")"
+follow_recipe() {
+  local program="$1" pack="$2"
+  mkdir -p "$(dirname "$pack")"
   fetch_repository "$PARC_RECOVERIES_URL" "$PARC_RECOVERIES_COMMIT" "$PARC_RECOVERIES" &&
-    "$PARC_RECOVERIES/alto/pygmalion/build-pygmalion-pack.sh" "$1"
+    "$PARC_RECOVERIES/alto/$program/build-$program-pack.sh" "$pack"
 }
 
 build_tex_pack() {
@@ -650,6 +663,7 @@ insert_our_files() {
   local files="$(sources_files "$program")"
   local name
   shift
+  mkdir -p "$files"
   for name in "$@"; do
     tr '\n' '\r' < "$(sources_folder "$program")/$name" > "$files/$name"
     insert_file "$(sources_image "$program")" "$files/$name"
@@ -978,6 +992,7 @@ main() {
   copy_14_sector_copydisks
   build_gypsy_pack
   build_pygmalion_pack
+  build_poplar_pack
   build_tex_pack
   build_mockingbird_pack
   build_straw_pack

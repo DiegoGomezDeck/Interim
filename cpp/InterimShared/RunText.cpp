@@ -9,6 +9,7 @@ const std::string RunText::MOCKINGBIRD_PACK       = "mockingbird.dsk44";
 const std::string RunText::STRAW_PACK             = "straw.dsk44";
 const std::string RunText::BEADS_PACK             = "beads.dsk44";
 const std::string RunText::SHAZAM_PACK            = "shazam.dsk";
+const std::string RunText::POPLAR_PACK            = "poplar.dsk44";
 const std::string RunText::FETCH_RESOURCES        = "./fetch-resources.sh";
 const std::string RunText::BUILD_IVY_PACK         = "./build-ivy-pack.sh";
 const std::string RunText::BUILD_TEX_PACK         = "./build-tex-pack.sh";
@@ -16,6 +17,7 @@ const std::string RunText::BUILD_MOCKINGBIRD_PACK = "./build-mockingbird-pack.sh
 const std::string RunText::BUILD_STRAW_PACK       = "./build-straw-pack.sh";
 const std::string RunText::BUILD_BEADS_PACK       = "./build-beads-pack.sh";
 const std::string RunText::BUILD_SHAZAM_PACK      = "./build-shazam-pack.sh";
+const std::string RunText::BUILD_POPLAR_PACK      = "./build-poplar-pack.sh";
 
 std::vector<std::string> RunText::details(const Run& run) {
   std::vector<std::string> details;
@@ -53,7 +55,10 @@ std::string RunText::scriptFor(const std::string& pack) {
   if (fileOf(pack) == BEADS_PACK) {
     return BUILD_BEADS_PACK;
   }
-  return fileOf(pack) == SHAZAM_PACK ? BUILD_SHAZAM_PACK : FETCH_RESOURCES;
+  if (fileOf(pack) == SHAZAM_PACK) {
+    return BUILD_SHAZAM_PACK;
+  }
+  return fileOf(pack) == POPLAR_PACK ? BUILD_POPLAR_PACK : FETCH_RESOURCES;
 }
 
 bool RunText::makesOneOf(const std::string& script, const std::vector<std::string>& packs) {
@@ -79,7 +84,8 @@ std::string RunText::scriptsFor(const std::vector<std::string>& packs) {
   const std::string mockingbird = withScript(tex, BUILD_MOCKINGBIRD_PACK, packs);
   const std::string straw       = withScript(mockingbird, BUILD_STRAW_PACK, packs);
   const std::string beads       = withScript(straw, BUILD_BEADS_PACK, packs);
-  return withScript(beads, BUILD_SHAZAM_PACK, packs);
+  const std::string shazam      = withScript(beads, BUILD_SHAZAM_PACK, packs);
+  return withScript(shazam, BUILD_POPLAR_PACK, packs);
 }
 
 std::string RunText::missingPacks(const std::vector<std::string>& packs) {

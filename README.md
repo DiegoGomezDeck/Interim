@@ -62,6 +62,7 @@ want, once each:
 | Straw, the editor of pages and photographs: `straw` | `./build-straw-pack.sh` | 5 to 15 minutes |
 | Beads, which squeezes the drawing of a chip: `beads` | `./build-beads-pack.sh` | 3 to 10 minutes |
 | SHAZAM, the animation program for children: `shazam` | `./build-shazam-pack.sh` | 4 to 15 minutes |
+| Poplar, the language for texts, rebuilt from its printed listing: `poplar` | `./build-poplar-pack.sh` | 4 to 15 minutes |
 
 Without its disk, such a demo does not start and says which script makes it. Some demos also have a prepared start, a [snapshot](docs/demos.md#snapshots), that no
 script downloads; without it they start from scratch.

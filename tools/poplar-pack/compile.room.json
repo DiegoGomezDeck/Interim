@@ -1,0 +1,10 @@
+{
+  "machines": [
+    {
+      "label": "Poplar",
+      "controlRAM": "3K",
+      "drive0": "disks/diablo/good/poplar-sources.dsk44",
+      "drive1": null
+    }
+  ]
+}

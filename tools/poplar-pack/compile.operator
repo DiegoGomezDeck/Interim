@@ -1,0 +1,14 @@
+run 60000000
+type 0 Install\r
+run 60000000
+type 0 n
+run 20000000
+type 0 \r
+run 20000000
+type 0 Poplar\r
+run 20000000
+type 0 n
+run 80000000
+type 0 @compile-poplar.cm@\r
+await 0 36000000000 // Poplar is compiled
+save 0 disks/diablo/poplar-in-progress.dsk44

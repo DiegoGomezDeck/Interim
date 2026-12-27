@@ -109,6 +109,9 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      [pygmalion](https://github.com/DiegoGomezDeck/parc-recoveries/tree/main/alto/pygmalion), pinned by commit, makes it from the listing of the thesis and
      ContrAlto's `animation.dsk`. It needs `python3` and `patch`. `pack` has the name of the pack and its sha256. The pack stays in
      `resources/.cache`, so the recipe runs only once.
+   - `tools/poplar-pack/`: `poplar-sources.dsk44`, with all that an Alto needs to compile Poplar (1979), a Diablo 44 pack. No image of its pack is known: its published recipe,
+     [poplar](https://github.com/DiegoGomezDeck/parc-recoveries/tree/main/alto/poplar), pinned by the same commit, makes it from the printed listing and the Mesa 5 compiler, and says what in it
+     is not PARC's. We add `programs.txt`, the file that the run `poplar` puts in order. `pack` has the name of the pack and its sha256.
    - `tools/tex-pack/`: `tex-sources.dsk44`, with all that an Alto needs to compile TeX (1980), a Diablo 44 pack, as a Diablo 31
      fills up before the end. `system-files` has the Mesa 6 compiler and its definitions, `files` the sources in the
      [museum](https://xeroxparcarchive.computerhistory.org/cyan/tex/mesatex79sources/.index.html), one per row: URL, name and sha256. The three `.patch` files are our changes, with LF where the Alto has CR.
@@ -139,7 +142,7 @@ Every source is pinned, by commit or by digest, so every run produces the same f
    What could not be downloaded, or is no longer the pinned file, is left out, with the packs that need it, unless the file
    installed before is still good. `--write-manifest` needs every file.
 8. Replaces `restricted/` and `gpl/` with the next ones, except `restricted/screenshots/`, `restricted/preservation/`,
-   `restricted/backgrounds/`, `restricted/snapshots/` and the packs of Ivy, TeX, Mockingbird, Straw, Beads and SHAZAM, and says what it downloaded and which files are new, changed or removed.
+   `restricted/backgrounds/`, `restricted/snapshots/` and the packs of Ivy, TeX, Mockingbird, Straw, Beads, SHAZAM and Poplar, and says what it downloaded and which files are new, changed or removed.
    Schematics and manuals that an earlier version placed in `restricted/bitsavers/` move to where `./fetch-documentation.sh` keeps them.
    If it left anything out, it ends with status 1 and a list of what: every other run and room works. Run it again later to get the rest:
    it downloads only what is missing. A site that does not answer is asked once each time.
@@ -167,7 +170,8 @@ It is not in `MANIFEST.sha256`, and `./fetch-resources.sh` keeps it.
 `restricted/disks/diablo/mockingbird.dsk44`, with Mockingbird compiled for the Alto, is made in the same way from `mockingbird-sources.dsk44`,
 once, by `./build-mockingbird-pack.sh`, in 15 to 30 minutes, and is kept too. So is `restricted/disks/diablo/straw.dsk44`, with Straw, made from `straw-sources.dsk44` by
 `./build-straw-pack.sh`, in 5 to 15 minutes, and `restricted/disks/diablo/beads.dsk44`, with Beads, made from `beads-sources.dsk44` by `./build-beads-pack.sh`, in 3 to 10 minutes. `restricted/disks/diablo/shazam.dsk`, with SHAZAM, is made from
-`shazam-sources.dsk` by `./build-shazam-pack.sh`, in 4 to 15 minutes.
+`shazam-sources.dsk` by `./build-shazam-pack.sh`, in 4 to 15 minutes, and `restricted/disks/diablo/poplar.dsk44`, with Poplar, from
+`poplar-sources.dsk44` by `./build-poplar-pack.sh`, in 4 to 15 minutes.
 
 ## Preservation
 
