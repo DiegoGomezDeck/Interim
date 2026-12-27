@@ -63,7 +63,7 @@ None are in git (see [resources/README.md](../resources/README.md)).
 
 - `./fetch-resources.sh` downloads the PROMs, the disk packs, the microcode sources and the CHM and bitsavers archives
   into `resources/` from pinned commits and URLs, and checks every file against `resources/MANIFEST.sha256`.
-- `./build-ivy-pack.sh`, after it, builds the one disk that no archive has, that of the server Ivy, which the rooms
+- `./build-ivy-pack.sh`, after it, builds the disk of the server Ivy, which no archive has and which the rooms
   `network-mail`, `network-poppy` and `network-photos` use (see [Tools](#tools)). Run it once, if you want those rooms: it takes from 7 to
   25 minutes. To a pack made before it had the documents of `network-poppy` or the photographs of `network-photos` it adds only
   what it lacks, in about 5 minutes each.
