@@ -9,3 +9,6 @@ void NoEthernetCable::send(const EthernetPacket&) {
 
 void NoEthernetCable::receivePending() {
 }
+
+void NoEthernetCable::dropPending() {
+}

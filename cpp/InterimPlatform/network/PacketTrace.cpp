@@ -30,6 +30,10 @@ void PacketTrace::receivePending() {
   _cable->receivePending();
 }
 
+void PacketTrace::dropPending() {
+  _cable->dropPending();
+}
+
 void PacketTrace::receive(const EthernetPacket& packet) {
   write("received", packet);
   if (_receiver != NULL) {

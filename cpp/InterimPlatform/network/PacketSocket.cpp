@@ -46,6 +46,12 @@ void PacketSocket::receivePending() {
   }
 }
 
+void PacketSocket::dropPending() {
+  sockaddr_in source = {};
+  while (_socket.receiveFrom(&_datagram, &source) >= 0) {
+  }
+}
+
 bool PacketSocket::receiveOne() {
   sockaddr_in   source = {};
   const ssize_t bytes  = _socket.receiveFrom(&_datagram, &source);

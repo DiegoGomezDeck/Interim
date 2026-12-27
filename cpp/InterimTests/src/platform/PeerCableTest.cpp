@@ -17,6 +17,7 @@
 static const char* const LOOPBACK          = "127.0.0.1";
 static const int         ANY_FREE_PORT     = 0;
 static const int         MAX_RECEIVE_WAITS = 100;
+static const int         ARRIVAL_MILLIS    = 50;
 
 class UnreachablePortSocketCalls : public SocketCalls {
 private:
@@ -73,6 +74,24 @@ TEST_CASE("PeerCable sends each packet to every peer it joined, as every station
   REQUIRE(secondReceiver.received().size() == 1);
   CHECK(firstReceiver.received()[0] == words);
   CHECK(secondReceiver.received()[0] == words);
+}
+
+TEST_CASE("PeerCable drops the packets that wait for it, as an Alto that stood still never heard them, and delivers those that come later") {
+  const std::vector<unsigned short> old   = {0001042, 0000602, 0123456};
+  const std::vector<unsigned short> fresh = {0001042, 0000602, 0000007};
+  PeerCable                         sending(ANY_FREE_PORT);
+  PeerCable                         receiving(ANY_FREE_PORT);
+  PacketReceiverSpy                 receiver;
+  receiving.registerReceiver(&receiver);
+  sending.joinPeer("receiving", LOOPBACK, receiving.localPort());
+  sending.send(EthernetPacketWords::packetOf(old));
+  sending.send(EthernetPacketWords::packetOf(old));
+  std::this_thread::sleep_for(std::chrono::milliseconds(ARRIVAL_MILLIS));
+  receiving.dropPending();
+  sending.send(EthernetPacketWords::packetOf(fresh));
+  receiveFor(receiving, receiver, 1);
+  REQUIRE(receiver.received().size() == 1);
+  CHECK(receiver.received()[0] == fresh);
 }
 
 TEST_CASE("PeerCable no longer sends to a peer that left, as Bonjour tells when a device's Interim is gone, and still sends to the others") {

@@ -123,6 +123,10 @@ void InterimSession::plugIntoCable(EthernetCable* cable) {
   _powered->alto()->connectHostInterface(cable);
 }
 
+void InterimSession::missPackets() {
+  _cable->dropPending();
+}
+
 const PrintTray& InterimSession::printTray() const {
   return _printTray;
 }

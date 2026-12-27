@@ -96,6 +96,8 @@ public:
 
   void plugIntoCable(EthernetCable* cable);
 
+  void missPackets();
+
   const PrintTray& printTray() const;
 
   void putBackInPrintTray(const PrintedPage& page);

@@ -51,3 +51,7 @@ void PeerCable::send(const EthernetPacket& packet) {
 void PeerCable::receivePending() {
   _socket.receivePending();
 }
+
+void PeerCable::dropPending() {
+  _socket.dropPending();
+}

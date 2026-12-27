@@ -37,3 +37,7 @@ void UDPEncapsulation::send(const EthernetPacket& packet) {
 void UDPEncapsulation::receivePending() {
   _socket.receivePending();
 }
+
+void UDPEncapsulation::dropPending() {
+  _socket.dropPending();
+}

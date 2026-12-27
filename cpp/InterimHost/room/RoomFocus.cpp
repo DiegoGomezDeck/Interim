@@ -6,7 +6,8 @@ RoomFocus::RoomFocus(const std::vector<FocusableMachine*>& machines, AudioSink* 
   _speaker(speaker),
   _silence(),
   _noMachine(),
-  _focused(&_noMachine)
+  _focused(&_noMachine),
+  _isPaused(false)
 {
   if (isRoomOfOne()) {
     focus(0);
@@ -32,10 +33,27 @@ void RoomFocus::focusOn(FocusableMachine* machine) {
   _focused->connectAudioSink(_speaker);
 }
 
+void RoomFocus::pause() {
+  _focused->input()->pacer()->releaseAll();
+  _isPaused = true;
+}
+
+void RoomFocus::resume() {
+  _isPaused = false;
+}
+
+FocusableMachine* RoomFocus::listener() {
+  return _isPaused ? &_noMachine : _focused;
+}
+
 PacedInput* RoomFocus::input() {
-  return _focused->input();
+  return listener()->input();
 }
 
 Pointer* RoomFocus::pointer() {
-  return _focused->pointer();
+  return listener()->pointer();
+}
+
+void RoomFocus::paste(const std::string& text) {
+  _focused->input()->paste(text);
 }

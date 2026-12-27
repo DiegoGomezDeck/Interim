@@ -37,6 +37,8 @@ public:
 
   void receivePending() override;
 
+  void dropPending() override;
+
 };
 
 

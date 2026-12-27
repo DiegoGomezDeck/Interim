@@ -15,12 +15,14 @@ private:
   PacketReceiver*                          _receiver;
   std::vector<std::vector<unsigned short>> _sent;
   int                                      _receivePendingCalls;
+  int                                      _dropPendingCalls;
 
 public:
   EthernetCableSpy() :
   _receiver(NULL),
   _sent(),
-  _receivePendingCalls(0)
+  _receivePendingCalls(0),
+  _dropPendingCalls(0)
   {
   }
 
@@ -34,6 +36,14 @@ public:
 
   void receivePending() override {
     _receivePendingCalls++;
+  }
+
+  void dropPending() override {
+    _dropPendingCalls++;
+  }
+
+  int dropPendingCalls() const {
+    return _dropPendingCalls;
   }
 
   bool hasReceiver() const {

@@ -8,6 +8,8 @@ class EthernetCable : public PacketEncapsulation {
 public:
   virtual void receivePending() = 0;
 
+  virtual void dropPending() = 0;
+
 };
 
 

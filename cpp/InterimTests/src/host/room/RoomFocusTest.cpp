@@ -201,3 +201,48 @@ TEST_CASE("RoomFocus of a room of one Alto gives the host that Alto's pointer") 
   pointWith(&focus);
   CHECK(isPointedAt(only));
 }
+
+TEST_CASE("RoomFocus paused lets go of what was held down on the focused Alto, and gives it no key, keyset, mouse button, motion or pointer until it resumes") {
+  FocusableMachineSpy machine;
+  AudioSinkSpy        speaker;
+  RoomFocus           focus({ &machine }, &speaker);
+  focus.input()->pacer()->keyDown(AltoKey::A);
+  focus.pause();
+  CHECK(keepsNothingDown(&machine));
+  focus.input()->pacer()->keyDown(AltoKey::A);
+  focus.input()->pacer()->keysetKeyDown(KeysetKey::KEY_0);
+  focus.input()->pacer()->mouseButtonDown(MouseButton::RED);
+  focus.input()->mouseMoved(3, -2);
+  CHECK(focus.pointer() != machine.pointer());
+  CHECK(isIdle(&machine));
+  focus.resume();
+  CHECK(focus.pointer() == machine.pointer());
+  CHECK(isIdle(&machine));
+  focus.input()->pacer()->keyDown(AltoKey::A);
+  CHECK_FALSE(isIdle(&machine));
+}
+
+TEST_CASE("RoomFocus paused keeps a text typed by a button for the focused Alto, which types it once it resumes") {
+  FocusableMachineSpy machine;
+  AudioSinkSpy        speaker;
+  RoomFocus           focus({ &machine }, &speaker);
+  focus.pause();
+  focus.paste("Hi");
+  CHECK_FALSE(machine.input()->isAtRest());
+}
+
+TEST_CASE("RoomFocus paused still moves its focus: once it resumes, the Alto focused during the pause takes the input") {
+  FocusableMachineSpy first;
+  FocusableMachineSpy second;
+  AudioSinkSpy        speaker;
+  RoomFocus           focus({ &first, &second }, &speaker);
+  focus.focus(0);
+  focus.pause();
+  focus.focus(1);
+  typeInto(&focus);
+  CHECK(isIdle(&first));
+  CHECK(focus.pointer() != second.pointer());
+  focus.resume();
+  CHECK(focus.pointer() == second.pointer());
+  CHECK(second.isHeardThrough(&speaker));
+}

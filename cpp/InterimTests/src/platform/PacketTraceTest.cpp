@@ -43,6 +43,16 @@ TEST_CASE("PacketTrace has the cable deliver the packets waiting on it when aske
   CHECK(cable.receivePendingCalls() == 1);
 }
 
+TEST_CASE("PacketTrace has the cable drop the packets waiting on it when asked to, and writes no line of them") {
+  std::ostringstream lines;
+  EthernetCableSpy   cable;
+  PacketTrace        trace(&cable, lines);
+  trace.dropPending();
+  CHECK(cable.dropPendingCalls() == 1);
+  CHECK(cable.receivePendingCalls() == 0);
+  CHECK(lines.str().empty());
+}
+
 TEST_CASE("PacketTrace writes a packet too short for a type with the words it has") {
   std::ostringstream lines;
   EthernetCableSpy   cable;

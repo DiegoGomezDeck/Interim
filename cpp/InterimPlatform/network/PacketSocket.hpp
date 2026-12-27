@@ -53,6 +53,8 @@ public:
 
   void receivePending();
 
+  void dropPending();
+
 };
 
 

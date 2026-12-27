@@ -9,6 +9,7 @@
 #include "room/MachineFocus.hpp"
 #include "room/NoMachine.hpp"
 
+#include <string>
 #include <vector>
 
 
@@ -19,8 +20,11 @@ private:
   NoAudioSink                          _silence;
   NoMachine                            _noMachine;
   FocusableMachine*                    _focused;
+  bool                                 _isPaused;
 
   bool isRoomOfOne() const;
+
+  FocusableMachine* listener();
 
   void focusOn(FocusableMachine* machine);
 
@@ -35,9 +39,15 @@ public:
 
   void overview() override;
 
+  void pause();
+
+  void resume();
+
   PacedInput* input();
 
   Pointer* pointer();
+
+  void paste(const std::string& text);
 
 };
 

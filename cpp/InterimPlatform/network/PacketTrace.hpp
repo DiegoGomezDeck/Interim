@@ -39,6 +39,8 @@ public:
 
   void receivePending() override;
 
+  void dropPending() override;
+
   void receive(const EthernetPacket& packet) override;
 
   void couldNotSendTo(const std::string& destination) override;

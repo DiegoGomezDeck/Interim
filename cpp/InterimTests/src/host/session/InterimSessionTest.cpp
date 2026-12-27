@@ -160,6 +160,19 @@ TEST_CASE("InterimSession plugs its Alto's Ethernet into the cable it is given, 
   CHECK(cable.receivePendingCalls() == 2);
 }
 
+TEST_CASE("InterimSession that stood still has its cable drop the packets that came meanwhile, and delivers none of them") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  EthernetCableSpy           cable;
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  session.plugIntoCable(&cable);
+  session.missPackets();
+  CHECK(cable.dropPendingCalls() == 1);
+  CHECK(cable.receivePendingCalls() == 0);
+}
+
 TEST_CASE("InterimSession with a loudspeaker plugged into its Alto's utility port is heard through its audio sink, and lights no activity of the Digital-Analog Converter") {
   const PROMImagesFake       proms = AltoIIPROMImagesFake::holding(UTILOUTMicrocodeFake());
   const AltoIIXMSystem       system;
