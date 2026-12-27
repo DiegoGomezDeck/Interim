@@ -12,17 +12,21 @@ const std::string PressedButtonChecks::TWO_ALTOS                = R"json({"name"
   {"label":"102: Adele","drive0":null}]})json";
 const std::string PressedButtonChecks::RECORD_THE_PRESSED_LOOKS = R"js(() => {
   window.interimLooks = [];
-  const began = new Map();
-  new MutationObserver(changes => changes.forEach(({ target }) => {
-    const isPressed = target.classList.contains('pressed');
-    if (isPressed && !began.has(target)) {
-      began.set(target, performance.now());
+  const began           = new Map();
+  const { add, remove } = DOMTokenList.prototype;
+  DOMTokenList.prototype.add = function(...names) {
+    if (names.includes('pressed') && !began.has(this)) {
+      began.set(this, performance.now());
     }
-    if (!isPressed && began.has(target)) {
-      window.interimLooks.push({ name: target.textContent.trim(), millis: performance.now() - began.get(target) });
-      began.delete(target);
+    add.apply(this, names);
+  };
+  DOMTokenList.prototype.remove = function(...names) {
+    remove.apply(this, names);
+    if (names.includes('pressed') && began.has(this)) {
+      window.interimLooks.push({ classes: this.value, millis: performance.now() - began.get(this) });
+      began.delete(this);
     }
-  })).observe(document, { attributes: true, attributeFilter: ['class'], subtree: true });
+  };
 })js";
 const std::string PressedButtonChecks::LOOKS_THAT_ENDED         = "() => window.interimLooks.length > 0 ? window.interimLooks : null";
 const std::string PressedButtonChecks::ENABLE_EVERY_BUTTON      = "() => document.querySelectorAll('button:disabled').forEach(button => { button.disabled = false; })";
@@ -83,7 +87,7 @@ JSON PressedButtonChecks::theLookThatEnded(const Page& page) {
 }
 
 bool PressedButtonChecks::lastedAsAQuickTap(const JSON& looks) {
-  return looks.size() == 1 && looks[0]["millis"].asNumber() >= SHORTEST_LOOK_MILLIS - 1 && looks[0]["millis"].asNumber() <= LONGEST_LOOK_MILLIS;
+  return looks.size() == 1 && looks[0]["millis"].asNumber() >= SHORTEST_LOOK_MILLIS && looks[0]["millis"].asNumber() <= LONGEST_LOOK_MILLIS;
 }
 
 void PressedButtonChecks::checkEveryButton(Report& report, const std::string& place, const Page& page) {

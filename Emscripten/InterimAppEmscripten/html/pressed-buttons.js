@@ -11,8 +11,8 @@ function PressedLook(button) {
 
   function show() {
     clearTimeout(waiting);
-    began = performance.now();
     button.classList.add("pressed");
+    began = performance.now();
   }
 
   function hide() {
@@ -34,7 +34,7 @@ function PressedLook(button) {
     if (began === null) {
       show();
     }
-    after(Math.max(0, began + SHORTEST_LOOK_MILLIS - performance.now()), hide);
+    after(Math.max(0, Math.ceil(began + SHORTEST_LOOK_MILLIS - performance.now())), hide);
   }
 
   return { press: press, release: release, cancel: hide };
