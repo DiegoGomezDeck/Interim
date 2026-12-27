@@ -101,12 +101,25 @@ assertRecordedLineContains 3 " -e INTERIM_WARNINGS_STOP_THE_BUILD=yes " \
 installRecordingCommand make
 
 CONTAINER_RUNTIME= runTask buildWasm MODE=release
+assertRecordedLineStartsWith 1 "docker run --rm " \
+   "buildWasm without a CONTAINER_RUNTIME nor an em++ on the PATH uses docker"
+
+CONTAINER_RUNTIME= runTask testWasm
+assertRecordedLineStartsWith 3 "docker run --rm " \
+   "testWasm without a CONTAINER_RUNTIME nor an em++ on the PATH runs the browser tests in docker too"
+
+withNothingInstalled() {
+   isInstalled() { return 1; }
+   "$@"
+}
+
+CONTAINER_RUNTIME= runTask withNothingInstalled buildWasm MODE=release
 assertRecorded "exit 1" \
-   "buildWasm without a CONTAINER_RUNTIME nor an em++ on the PATH fails without running make"
-assertOutput "- Set CONTAINER_RUNTIME (docker or podman) or activate an emsdk with em++ on the PATH" \
+   "buildWasm without docker nor an em++ on the PATH fails without running make"
+assertOutput "- Install Docker and start it, or activate an emsdk with em++ on the PATH" \
    "buildWasm without a toolchain says how to get one"
 
-CONTAINER_RUNTIME= runTask goingOnAfter buildWasm
+CONTAINER_RUNTIME= runTask withNothingInstalled goingOnAfter buildWasm
 assertEquals "went on after status 1" "$(tail -n 1 "${FAKES}/output")" \
    "buildWasm without a toolchain fails without ending the script that calls it"
 

@@ -44,8 +44,8 @@ you close a batch. It stops at the first abort of the app.
 ## Environment variables
 
 - `CONTAINER_RUNTIME=docker` (or `podman`): the wasm build runs in the emscripten/emsdk image and the browser tests in
-  the image of `Emscripten/test/runner/Dockerfile`; without it they need `em++`, clang++ with libc++, Chrome and
-  chromedriver locally. With it, the test that reads a printed PDF back with poppler's `pdfimages` runs it in an image of
+  the image of `Emscripten/test/runner/Dockerfile`. Without it they use Docker, unless `em++` is on the PATH: then they
+  need clang++ with libc++, Chrome and chromedriver locally. With it, the test that reads a printed PDF back with poppler's `pdfimages` runs it in an image of
   its own (`tools/pdfimages-in-container/`) when this computer has none. `apply-patches.sh` uses docker by default.
 - `INTERIM_RESOURCES`: where the tests and `serve-wasm.sh` find `resources/` (by default the checkout's).
 - `INTERIM_LONG_TESTS=1`: also runs the long acceptance tests (MADTEST, BFSTest, OrbitTest, the Mesa Gateway,

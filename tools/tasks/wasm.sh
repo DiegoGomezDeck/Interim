@@ -20,14 +20,27 @@ modeOf() {
 }
 
 compileWasm() {
+   local CONTAINER_RUNTIME="$(containerRuntime)"
    if [ -n "${CONTAINER_RUNTIME:-}" ]; then
       buildWasmInContainer "$@"
-   elif command -v em++ > /dev/null; then
+   elif isInstalled em++; then
       make -C "${ROOT}/Emscripten" -j"$(processorCount)" WASM_BUILD="${WASM_BUILD}" "$@"
    else
-      echo "- Set CONTAINER_RUNTIME (docker or podman) or activate an emsdk with em++ on the PATH"
+      echo "- Install Docker and start it, or activate an emsdk with em++ on the PATH"
       return 1
    fi
+}
+
+containerRuntime() {
+   if [ -n "${CONTAINER_RUNTIME:-}" ]; then
+      echo "${CONTAINER_RUNTIME}"
+   elif ! isInstalled em++ && isInstalled docker; then
+      echo docker
+   fi
+}
+
+isInstalled() {
+   command -v "$1" > /dev/null
 }
 
 buildWasmInContainer() {
@@ -42,7 +55,7 @@ buildWasmInContainer() {
 }
 
 testWasm() {
-   local mode="${1:-release}"
+   local mode="${1:-release}" CONTAINER_RUNTIME="$(containerRuntime)"
    buildWasm MODE="${mode}" tests || return
    if [ -n "${CONTAINER_RUNTIME:-}" ]; then
       runBrowserTestsInContainer "${mode}"
