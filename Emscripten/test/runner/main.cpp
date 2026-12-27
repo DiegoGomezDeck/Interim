@@ -14,6 +14,7 @@
 #include "PageChecks.hpp"
 #include "ParallelChecks.hpp"
 #include "PowerChecks.hpp"
+#include "PressedButtonChecks.hpp"
 #include "ProgramChecks.hpp"
 #include "RoomChecks.hpp"
 #include "RoomDriveChecks.hpp"
@@ -58,37 +59,38 @@ static int runTheBrowserTestsOf(const std::string& build) {
     return 1;
   }
   chrome->start();
-  const BrowserTests       tests(TestBuild(build, resourcesOf(build)), *chrome, *webKit);
-  const ProgramChecks      programs(tests);
-  const PageChecks         pages(tests);
-  const StartChecks        start(tests);
-  const RunFileChecks      runFiles(tests);
-  const LayoutChecks       layout(tests);
-  const TouchChecks        touch(tests);
-  const BootChecks         boot(tests);
-  const LauncherChecks     launcher(tests);
-  const EncyclopediaChecks encyclopedia(tests);
-  const RunChecks          runs(tests);
-  const SmalltalkChecks    smalltalk(tests);
-  const MusicChecks        music(tests);
-  const SpruceChecks       spruce(tests);
-  const CableChecks        cable(tests);
-  const RoomChecks         rooms(tests);
-  const AltoActivityChecks activity(tests);
-  const AltoTitleChecks    altoTitles(tests);
-  const RoomDriveChecks    roomDrives(tests);
-  const RoomFileChecks     roomFiles(tests);
-  const RoomLookChecks     roomLook(tests);
-  const RoomPanelChecks    roomPanels(tests);
-  const RoomTurnChecks     roomTurns(tests);
-  const PowerChecks        power(tests);
-  const SnapshotChecks     snapshots(tests);
-  const SaveSnapshotChecks saveSnapshots(tests);
-  const WebKitChecks       inWebKit(tests);
-  const SpeedChecks        speed(tests);
-  CheckList                longOnes;
-  CheckList                independent;
-  CheckList                speedOnes;
+  const BrowserTests        tests(TestBuild(build, resourcesOf(build)), *chrome, *webKit);
+  const ProgramChecks       programs(tests);
+  const PageChecks          pages(tests);
+  const StartChecks         start(tests);
+  const RunFileChecks       runFiles(tests);
+  const LayoutChecks        layout(tests);
+  const TouchChecks         touch(tests);
+  const BootChecks          boot(tests);
+  const LauncherChecks      launcher(tests);
+  const EncyclopediaChecks  encyclopedia(tests);
+  const RunChecks           runs(tests);
+  const SmalltalkChecks     smalltalk(tests);
+  const MusicChecks         music(tests);
+  const SpruceChecks        spruce(tests);
+  const CableChecks         cable(tests);
+  const RoomChecks          rooms(tests);
+  const AltoActivityChecks  activity(tests);
+  const AltoTitleChecks     altoTitles(tests);
+  const RoomDriveChecks     roomDrives(tests);
+  const RoomFileChecks      roomFiles(tests);
+  const RoomLookChecks      roomLook(tests);
+  const RoomPanelChecks     roomPanels(tests);
+  const RoomTurnChecks      roomTurns(tests);
+  const PowerChecks         power(tests);
+  const PressedButtonChecks pressedButtons(tests);
+  const SnapshotChecks      snapshots(tests);
+  const SaveSnapshotChecks  saveSnapshots(tests);
+  const WebKitChecks        inWebKit(tests);
+  const SpeedChecks         speed(tests);
+  CheckList                 longOnes;
+  CheckList                 independent;
+  CheckList                 speedOnes;
   smalltalk.addTo(longOnes);
   music.addTo(longOnes);
   spruce.addTo(longOnes);
@@ -115,6 +117,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   roomPanels.addTo(independent);
   roomTurns.addTo(independent);
   power.addTo(independent);
+  pressedButtons.addTo(independent);
   snapshots.addTo(independent);
   saveSnapshots.addTo(independent);
   inWebKit.addTo(independent);

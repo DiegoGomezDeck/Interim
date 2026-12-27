@@ -30,6 +30,7 @@ const std::string HelpPage::ENCYCLOPEDIA_HEAD = R"html(<!DOCTYPE html>
 <main class="encyclopedia">
 )html";
 const std::string HelpPage::TAIL = R"html(
+<script src="pressed-buttons.js"></script>
 <script>
 document.addEventListener("click", function(event) {
   var button = event.target.closest("button.type");

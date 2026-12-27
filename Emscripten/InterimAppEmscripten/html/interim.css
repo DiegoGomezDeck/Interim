@@ -74,6 +74,9 @@ button, .button {
 button:hover:not(:disabled), .button:hover { border-color: var(--accent); text-decoration: none; }
 button:disabled { color: var(--faint); cursor: default; }
 button[hidden], .button[hidden] { display: none; }
+.pressed { --pressed: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: inset 0 0 0 100vmax var(--pressed) !important; }
+.confirmation.pressed, .next.pressed, [aria-pressed="true"].pressed, [aria-current].pressed, .altoTitle.focused > .pressed { --pressed: rgba(255, 255, 255, 0.55); }
+.pressed > img { opacity: 0.45; }
 .close { flex: none; justify-content: center; width: 32px; min-height: 32px; padding: 0; border: 0; background: none; font-size: 18px; }
 
 .caption {
@@ -129,7 +132,7 @@ dialog p { margin: 0 0 20px; color: var(--muted); }
   touch-action: none;
   -webkit-touch-callout: none;
 }
-.mouseButtons button.held { background: var(--button); color: var(--background); }
+.mouseButtons button.held, .mouseButtons button.pressed { background: var(--button); color: var(--background); }
 .mouseButtons button:disabled { opacity: 0.5; }
 .mouseButtons .red    { --button: #ff453a; }
 .mouseButtons .yellow { --button: #ffd60a; }

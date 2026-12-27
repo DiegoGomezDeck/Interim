@@ -36,7 +36,7 @@ body { min-height: 100vh; margin: 0; background: var(--beige); }
 .encyclopedia .listed h2 { font-size: 38px; }
 .encyclopedia .listed h2 a::after { content: ""; position: absolute; inset: 0; }
 .encyclopedia a.demo { display: inline-flex; align-items: center; min-height: 46px; padding: 6px 22px; background: var(--ink); color: white; font: 600 16px/1.3 var(--sans); text-decoration: none; }
-.encyclopedia a.demo:hover { background: var(--light-blue); color: var(--ink); }
+.encyclopedia a.demo:hover, .encyclopedia a.demo.pressed { background: var(--light-blue); color: var(--ink); }
 .encyclopedia .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 24px; margin: 32px 0 0; padding: 16px 0; border: solid var(--ink); border-width: 2px 0; font: 15px/1.4 var(--sans); }
 .encyclopedia .facts dt { color: var(--quiet); }
 .encyclopedia .facts dd { margin: 2px 0 0; font-weight: 600; }

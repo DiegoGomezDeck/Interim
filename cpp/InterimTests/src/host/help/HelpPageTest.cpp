@@ -177,3 +177,10 @@ TEST_CASE("HelpPage asks the host, as the message read, for the entry of a link 
   CHECK(contains(helpOf("two.json"), "event.target.closest(\"a.entry\")"));
   CHECK(contains(helpOf("two.json"), read));
 }
+
+TEST_CASE("HelpPage makes its buttons look pressed as the web does, in the help and in the Encyclopedia") {
+  const RunFolderFake help   = encyclopedia();
+  const std::string   script = "<script src=\"pressed-buttons.js\"></script>";
+  CHECK(contains(helpOf("two.json"), script));
+  CHECK(contains(HelpPage(&help).entry("pygmalion"), script));
+}

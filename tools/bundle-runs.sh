@@ -110,7 +110,7 @@ bundleHelp() {
       cp "${kind}"*.html "${bundle}/help/$(basename "${kind}")/"
    done
    cp -R "${help}/encyclopedia/pictures" "${bundle}/help/encyclopedia/"
-   cp "${help}"/*.html "${style}" "$(dirname "${style}")/encyclopedia.css" "${bundle}/help/"
+   cp "${help}"/*.html "${style}" "$(dirname "${style}")/encyclopedia.css" "$(dirname "${style}")/pressed-buttons.js" "${bundle}/help/"
    mkdir -p "${bundle}/help/icons"
    cp "${icon}" "${bundle}/help/icons/"
    "$(dirname "$0")/stamp-version.sh" "${help}/shared/version.html" "${bundle}/help/shared/version.html"

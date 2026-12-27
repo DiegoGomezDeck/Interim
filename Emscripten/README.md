@@ -98,7 +98,9 @@ This folder is outside `cpp/`, so Babel never converts it.
   `--beige`, the color of the Alto's plastic; `--desktop` is the 50% black and white dither of the Smalltalk desktop, which a room offers as its background: a 2 by 2 PNG drawn pixelated
   with one CSS pixel per check, the size of an Alto pixel on the canvas: one device pixel at 1x, 2 by 2 at 2x, and still black and white at 1.25x, where
   checks of 1 and 2 device pixels alternate (a CSS gradient turns gray there); texts outside a panel sit on a `.caption`; a `<code>` too long for its line, as a long command, wraps, anywhere if it must,
-  so no text scrolls the page sideways),
+  so no text scrolls the page sideways), `html/pressed-buttons.js` (every page and every help loads it: a button, a card of the lobby or the title of a part that folds has the class `pressed` while
+  it is held, and for at least 200 ms, so that a quick tap can be seen, also in a video of the screen; a finger that scrolls presses nothing, a button worked with the keyboard or by a script looks pressed too, and
+  the action of the button never waits),
   `html/favicon.ico` and
   `html/icons/` (the Interim icons both pages link: PNGs of 16, 32, 48, 192 and 512 pixels and the 180 pixel
   apple-touch-icon), `html/room.html` (the page of a room) and `html/room-worker.js` (the Web Worker of each lane of a room, see "Rooms"); the build copies
