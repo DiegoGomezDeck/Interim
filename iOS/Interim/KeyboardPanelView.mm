@@ -23,7 +23,7 @@ static const CGFloat EDGE_THICKNESS = 1;
   if (self) {
     _edge                 = [[UIView alloc] initWithFrame:CGRectZero];
     _edge.backgroundColor = LobbyPalette.background;
-    _closeButton          = [CloseButton onDark];
+    _closeButton          = [CloseButton onBeige];
     _pasteButton          = [self buttonTitled:@"Paste" detail:@"text → Alto"];
     _typeButton           = [self buttonTitled:@"" detail:@""];
     _typeButton.hidden    = YES;

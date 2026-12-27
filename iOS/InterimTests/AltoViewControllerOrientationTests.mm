@@ -15,12 +15,12 @@
 #include "screen/FrameBufferScreen.hpp"
 
 #include <memory>
+#include <utility>
 
 static const CGRect  IPAD_11_PRO_WIDE = { { 0, 0 }, { 1194, 834 } };
 static const CGRect  IPAD_11_PRO_TALL = { { 0, 0 }, { 834, 1194 } };
 static const CGFloat HOME_INDICATOR   = 20;
 static const CGRect  IPHONE_SE_WIDE   = { { 0, 0 }, { 667, 375 } };
-static const CGFloat RIGHT_PANEL      = 360;
 
 @interface AltoViewControllerOrientationTests : XCTestCase
 @end
@@ -48,14 +48,14 @@ static const CGFloat RIGHT_PANEL      = 360;
 }
 
 - (void)testLeavesTheScreenTheWholePageInLandscapeWithTheRightPanelClosedOrOverIt {
-  for (const CGRect page : { IPAD_11_PRO_WIDE, IPHONE_SE_WIDE }) {
+  for (const auto& [page, rightPanel] : { std::pair<CGRect, CGFloat>(IPAD_11_PRO_WIDE, 417), std::pair<CGRect, CGFloat>(IPHONE_SE_WIDE, 337.5) }) {
     [self setUp];
     [self layOutThePage:page];
     XCTAssertFalse([_controller.panels isOpenAtEdge:Edge::RIGHT]);
     XCTAssertTrue(CGRectEqualToRect(_screenView.frame, page), @"%@", NSStringFromCGRect(_screenView.frame));
     [_controller.panels openAtEdge:Edge::RIGHT];
     [_controller.view layoutIfNeeded];
-    XCTAssertEqual(CGRectGetMinX([_controller.panels panelAtEdge:Edge::RIGHT].frame), page.size.width - RIGHT_PANEL);
+    XCTAssertEqual(CGRectGetMinX([_controller.panels panelAtEdge:Edge::RIGHT].frame), page.size.width - rightPanel);
     XCTAssertTrue(CGRectEqualToRect(_screenView.frame, page), @"%@", NSStringFromCGRect(_screenView.frame));
   }
 }

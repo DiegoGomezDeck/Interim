@@ -89,7 +89,7 @@ TEST_CASE("The web's network-battleship room puts two Alto IIs on games.dsk on t
 
   const std::string silence = second.ink(MESSAGE_RECEIVED);
   click(&roomRun, 0, MESSAGE_TO_SEND);
-  first.type(WebRooms::typedBy(room.machine(0), "Send a message"));
+  first.type("Hello\r");
   roomRun.runFor(MESSAGE_CYCLES);
   CHECK((second.ink(MESSAGE_RECEIVED) != silence));
   CHECK((second.ink(MESSAGE_RECEIVED) == first.ink(MESSAGE_SENT)));

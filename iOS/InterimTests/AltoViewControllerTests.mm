@@ -281,6 +281,7 @@ static std::string folderWithTheBackgroundImage() {
 }
 
 - (void)testHeadsTheRightPanelWithTheNameOfTheRoom {
+  [self layOutThePage];
   [_controller nameTheRoom:@"Laurel and Ivy"];
   XCTAssertEqualObjects([self rightPanelOf:_controller].nameLabel.text, @"Laurel and Ivy");
 }

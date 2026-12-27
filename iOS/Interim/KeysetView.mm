@@ -28,7 +28,7 @@ static const CGFloat EDGE_THICKNESS = 1;
     _keys                     = [NSMutableArray array];
     _edge                     = [[UIView alloc] initWithFrame:CGRectZero];
     _edge.backgroundColor     = LobbyPalette.background;
-    _closeButton              = [CloseButton onDark];
+    _closeButton              = [CloseButton onBeige];
     self.backgroundColor      = LobbyPalette.beige;
     self.multipleTouchEnabled = YES;
     [self addSubview:_edge];
