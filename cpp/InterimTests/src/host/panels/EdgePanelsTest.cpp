@@ -140,3 +140,15 @@ TEST_CASE("EdgePanels grips an overlay panel by a narrower strip, as its content
   CHECK(panels.gripIn(Edge::RIGHT, bounds) == PageRect(0, 0, 18, 1000));
   CHECK(panels.contentIn(Edge::RIGHT, bounds) == PageRect(18, 0, 399, 1000));
 }
+
+TEST_CASE("EdgePanels leaves uncovered what no open panel is over, those that cover the free page too") {
+  EdgePanels panels;
+  panels.add(Edge::BOTTOM, KEYBOARD);
+  panels.addOverlay(Edge::RIGHT, BUTTONS);
+  CHECK(panels.uncoveredIn(PAGE) == PAGE);
+  panels.open(Edge::RIGHT);
+  CHECK(panels.freeIn(PAGE) == PAGE);
+  CHECK(panels.uncoveredIn(PAGE) == PageRect(0, 0, 600, 1000));
+  panels.open(Edge::BOTTOM);
+  CHECK(panels.uncoveredIn(PAGE) == PageRect(0, 0, 600, 700));
+}

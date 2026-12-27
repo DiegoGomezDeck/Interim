@@ -26,6 +26,7 @@
 #include "panels/Edge.hpp"
 #include "panels/PageOverHomeIndicator.hpp"
 #include "panels/PanelThicknesses.hpp"
+#include "panels/PausedSignLayout.hpp"
 #include "panels/PowerOffQuestion.hpp"
 #include "panels/RunCommandsCaption.hpp"
 
@@ -106,8 +107,14 @@ static NSString* stringOf(const std::string& text) {
   [super viewDidLayoutSubviews];
   [self fitThePanelsToThePage];
   _screen.frame = [_screen frameInPage:[self overTheHomeIndicator:_panels.pageRect] free:[self overTheHomeIndicator:_panels.freeRect]];
-  [_pausedView sizeToFit];
-  _pausedView.center = CGPointMake(CGRectGetMidX(_screen.frame), CGRectGetMidY(_screen.frame));
+  [self placeThePausedView];
+}
+
+- (void)placeThePausedView {
+  const CGRect           uncovered = [self overTheHomeIndicator:_panels.uncoveredRect];
+  const PausedSignLayout layout(PageGeometry::rectOf(uncovered), PageGeometry::sizeOf([_pausedView sizeThatFits:uncovered.size]));
+  _pausedView.frame  = PageGeometry::cgRectOf(layout.frame());
+  _pausedView.hidden = !layout.fits();
 }
 
 - (CGRect)overTheHomeIndicator:(CGRect)free {

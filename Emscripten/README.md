@@ -650,8 +650,8 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   (`lanePackImage`). Change… puts a `.dsk` of the computer in the drive and starts the Alto's lane again in a new Worker: that Alto,
   and those on its cable. The other Altos go on. The page's address does not keep that pack.
 - Screenshot, in the card, saves the Alto's screen as a PNG named after its run (`<run>.png`, `<room>-<n>.png` in a room).
-- Pause, at the top of the panel (`#roomPause`, `html/room-pause.js`), stops every Alto of the room, its sound and its cable, and `#roomPaused` says so over the
-  screens. Its Resume, or the one that takes the place of Pause in the panel, goes on from the same cycle: the `RoomClock` of each lane leaves out
+- Pause, at the top of the panel (`#roomPause`, `html/room-pause.js`), stops every Alto of the room, its sound and its cable, and `#roomPaused` says so in
+  the middle of what the panel leaves, and waits for the panel to close where it does not fit, as on a phone. Its Resume, or the one that takes the place of Pause in the panel, goes on from the same cycle: the `RoomClock` of each lane leaves out
   the time it was paused, so no Alto runs to catch up. Nothing held stays pressed, what the keyboard and the mouse do while it is paused goes to no Alto,
   and a command or a pasted text is typed once it goes on. A lane started again, as when a pack changes, starts paused.
 - Snapshot, at the top of the panel (`html/save-snapshot.js`), takes the room as it is at that moment and asks its name and what it carries, its disks and its ROMs, all by default, and a description and an author, which may stay empty. Each Worker

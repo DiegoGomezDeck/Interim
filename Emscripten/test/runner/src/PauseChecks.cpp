@@ -31,6 +31,14 @@ const std::string PauseChecks::INK       = R"js(machine => {
   return Array.from(canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data).filter((level, index) => index % 4 === 0 && level === 0).length;
 })js";
 
+const std::string PauseChecks::PLACE     = R"js(() => {
+  const sign  = document.getElementById('roomPaused');
+  const panel = document.getElementById('roomPanel');
+  const box   = sign.getBoundingClientRect();
+  const free  = panel.checkVisibility() ? panel.getBoundingClientRect().left : innerWidth;
+  return { shown: sign.checkVisibility(), centered: Math.abs(box.left + box.width / 2 - free / 2) < 1, whole: box.left >= 0 && box.right <= free, free: free };
+})js";
+
 PauseChecks::PauseChecks(const BrowserTests& tests) :
   _tests(tests),
   _resources(tests.build().resources())
@@ -43,6 +51,7 @@ void PauseChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testPackChangedKeepsThePause(report); });
   checks.add([this](Report& report) { testSnapshotOfAPausedRoom(report); });
   checks.add([this](Report& report) { testPauseFitsThePhones(report); });
+  checks.add([this](Report& report) { testPanelNeverCoversTheSign(report); });
 }
 
 std::unique_ptr<Room> PauseChecks::twoAltos() const {
@@ -174,5 +183,22 @@ void PauseChecks::testPauseFitsThePhones(Report& report) const {
     room.saveThePage(_tests.build().output("room-paused-" + phone.name() + ".png"));
     report.check("room: on an " + phone.name() + " the five tiles of the panel show their whole names, Resume in the place of Pause", tiles["tiles"] == JSON(5) && tiles["tooWide"].size() == 0, tiles.stringify());
     report.check("room: on an " + phone.name() + " Paused and its Resume, at least 44 px high, are whole over the Altos", shown["inPage"] == JSON(true) && shown["resume"].asNumber() >= Device::TAP_TARGET_PIXELS, shown.stringify());
+  }
+}
+
+void PauseChecks::testPanelNeverCoversTheSign(Report& report) const {
+  for (const Device& device : { Device::window(1024, 1366), Device::window(834, 1194), Device::window(1280, 800), Device::PHONES[0], Device::PHONES[1] }) {
+    Room room(_tests, "?room=rooms/pause.json", App::withoutPROMs({ { "**/rooms/pause.json", Route::fulfill(200, "application/json", NO_PACKS) } }), App::InitScripts{}, device);
+    room.statusOnceSettled();
+    room.page().evaluate("() => { openThePanel(); pausing.enable(true); }");
+    room.page().click("#roomPause");
+    const JSON open    = room.page().evaluate(PLACE);
+    room.saveThePage(_tests.build().output("room-paused-beside-panel-" + device.name() + ".png"));
+    room.page().evaluate("() => closeThePanel()");
+    const JSON closed  = room.page().evaluate(PLACE);
+    const bool hasRoom = open["free"].asNumber() >= SIGN_PIXELS;
+    report.check("room: on an " + device.name() + " Paused is in the middle of what the open panel leaves, or waits for the panel to close where it does not fit",
+                 open["shown"] == JSON(hasRoom) && (!hasRoom || (open["centered"] == JSON(true) && open["whole"] == JSON(true))), open.stringify());
+    report.check("room: on an " + device.name() + " Paused is in the middle once the panel closes", closed["shown"] == JSON(true) && closed["centered"] == JSON(true), closed.stringify());
   }
 }

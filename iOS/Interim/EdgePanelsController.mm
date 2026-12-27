@@ -93,6 +93,10 @@ static const Edge           EDGES[]       = { Edge::BOTTOM, Edge::LEFT, Edge::RI
   return PageGeometry::cgRectOf(_panels.freeIn(PageGeometry::rectOf(self.pageRect)));
 }
 
+- (CGRect)uncoveredRect {
+  return PageGeometry::cgRectOf(_panels.uncoveredIn(PageGeometry::rectOf(self.pageRect)));
+}
+
 - (void)makePanelsStandOut {
   for (EdgePanelView* panel in _views.allValues) {
     panel.rim.hidden = NO;

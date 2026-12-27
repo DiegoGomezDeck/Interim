@@ -19,9 +19,11 @@ private:
   static const std::string NO_PACKS;
   static const std::string SHOWN;
   static const std::string INK;
+  static const std::string PLACE;
   static const long long   RUNNING_CYCLES = 60000000;
   static const int         PAUSED_MILLIS  = 2000;
   static const int         CURSOR_INK     = 200;
+  static const int         SIGN_PIXELS    = 200;
 
   const BrowserTests& _tests;
   const Resources     _resources;
@@ -45,6 +47,8 @@ private:
   void testSnapshotOfAPausedRoom(Report& report) const;
 
   void testPauseFitsThePhones(Report& report) const;
+
+  void testPanelNeverCoversTheSign(Report& report) const;
 
 public:
   explicit PauseChecks(const BrowserTests& tests);

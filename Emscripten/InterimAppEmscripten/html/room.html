@@ -153,6 +153,12 @@
       @media (min-width: 1100px) and (min-aspect-ratio: 1/1) {
         #roomPanel { position: static; }
       }
+      @media not all and (min-width: 1100px) and (min-aspect-ratio: 1/1) {
+        #roomPage:has(> #roomPanel:not([hidden])) #roomScreens:not(.alone) ~ #roomPaused { left: calc((100% - var(--panel-width)) / 2); }
+      }
+      @media (max-width: 617px) {
+        #roomPage:has(> #roomPanel:not([hidden])) #roomScreens:not(.alone) ~ #roomPaused { display: none; }
+      }
       @media (max-width: 700px), (max-height: 500px) {
         .altoCard .driveButtons button, .altoCard .downloadPNG, .altoCard .details > summary { min-height: 44px; }
         #saveQuestion label { min-height: 44px; }

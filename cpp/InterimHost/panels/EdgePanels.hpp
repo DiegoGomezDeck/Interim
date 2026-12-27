@@ -43,6 +43,8 @@ public:
 
   PageRect freeIn(const PageRect& page) const;
 
+  PageRect uncoveredIn(const PageRect& page) const;
+
   PageRect gripIn(Edge edge, const PageRect& bounds) const;
 
   PageRect contentIn(Edge edge, const PageRect& bounds) const;

@@ -6,6 +6,7 @@ enum class Edge;
 
 @property(nonatomic, readonly) CGRect pageRect;
 @property(nonatomic, readonly) CGRect freeRect;
+@property(nonatomic, readonly) CGRect uncoveredRect;
 
 - (instancetype)initWithPage:(UIView*)page NS_DESIGNATED_INITIALIZER;
 

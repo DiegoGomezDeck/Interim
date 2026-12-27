@@ -42,6 +42,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
 - Panels (`panels/`): `EdgePanels`, the panels a host slides in from the bottom, left or right `Edge` of its page (`PagePoint`,
   `PageSize`, `PageRect`), which are open, where each one and its grip are and the page they leave free, which an
   overlay panel, laid over the page, leaves as it is and a docked one takes from, and resizes them to fit the page;
+  `uncoveredIn` is what no open panel is over, overlays included, where `PausedSignLayout` puts the sign of a paused room, if it fits;
   `PanelThicknesses` gives the keyboard, keyset and right panels the thicknesses they have on every iPad, 280 and 300
   points and half its short side, and narrows them with a page narrower than an iPad mini's 744 points, as an iPhone's; `PanelEdge`
   (Strategy, one per edge) does the geometry. `EdgeSwipe` tells the `PanelChange` (Command) a swipe makes: one from an

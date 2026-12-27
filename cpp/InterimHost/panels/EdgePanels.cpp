@@ -64,6 +64,16 @@ PageRect EdgePanels::freeIn(const PageRect& page) const {
   return free;
 }
 
+PageRect EdgePanels::uncoveredIn(const PageRect& page) const {
+  PageRect uncovered = page;
+  for (const auto& [edge, thickness] : _thickness) {
+    if (isOpen(edge)) {
+      uncovered = PanelEdge::of(edge).remainderOf(uncovered, thickness);
+    }
+  }
+  return uncovered;
+}
+
 double EdgePanels::gripOf(Edge edge) const {
   return isOverlay(edge) ? OVERLAY_GRIP : GRIP;
 }

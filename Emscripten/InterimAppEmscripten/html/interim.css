@@ -10,6 +10,7 @@
   --danger:       #ff6666;
   --beige:        #e6dbc0;
   --radius:       10px;
+  --panel-width:  min(417px, 90%);
   --veil:         rgba(0, 0, 0, 0.65);
   --veil-title:   rgba(0, 0, 0, 0.3);
   --veil-button:  rgba(0, 0, 0, 0.45);
@@ -148,7 +149,7 @@ dialog p { margin: 0 0 20px; color: var(--muted); }
   .masthead { gap: 8px; padding: 6px 12px; }
 }
 
-.helpPanel { display: flex; flex-direction: column; width: min(417px, 90%); border-left: 1px solid var(--veil-line); background: var(--veil); }
+.helpPanel { display: flex; flex-direction: column; width: var(--panel-width); border-left: 1px solid var(--veil-line); background: var(--veil); }
 .helpPanel > .close { align-self: flex-start; margin: 4px; }
 .helpPanelPart { padding: 14px; color: var(--veil-text); line-height: 20px; overflow-wrap: anywhere; text-shadow: var(--veil-shadow); --text: var(--veil-text); --muted: var(--veil-muted); --border: var(--veil-line); --surface-high: var(--veil-button); }
 .helpPanelPart h2 { margin: 0 0 6px; font-size: 16px; }

@@ -506,6 +506,28 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertEqualObjects([self rightPanelOf:_recorder].pauseButton.tileTitle, @"Pause");
 }
 
+- (void)testKeepsTheSignOfAPausedRoomInThePartThatTheRightPanelLeavesAsItOpensAndCloses {
+  [self showTheRecorder];
+  [_recorder showPaused:YES];
+  [_recorder.panels openAtEdge:Edge::RIGHT];
+  const CGFloat edgeOfThePanel = CGRectGetMinX([_recorder.panels panelAtEdge:Edge::RIGHT].frame);
+  XCTAssertFalse(_recorder.pausedView.hidden);
+  XCTAssertEqualWithAccuracy(_recorder.pausedView.center.x, edgeOfThePanel / 2, 0.5);
+  XCTAssertLessThanOrEqual(CGRectGetMaxX(_recorder.pausedView.frame), edgeOfThePanel);
+  [_recorder.panels closeAtEdge:Edge::RIGHT];
+  XCTAssertEqualWithAccuracy(_recorder.pausedView.center.x, CGRectGetMidX(_recorder.view.bounds), 0.5);
+}
+
+- (void)testHidesTheSignOfAPausedRoomWhileTheRightPanelOfAnIPhoneLeavesNoRoomForIt {
+  [self showTheRecorder];
+  _recorder.view.frame = CGRectMake(0, 0, 375, 667);
+  [_recorder showPaused:YES];
+  [_recorder.panels openAtEdge:Edge::RIGHT];
+  XCTAssertTrue(_recorder.pausedView.hidden);
+  [_recorder.panels closeAtEdge:Edge::RIGHT];
+  XCTAssertFalse(_recorder.pausedView.hidden);
+}
+
 - (void)testTheResumeButtonOverTheRoomLooksPressedInWhiteAsItIsLightBlue {
   [self showTheRecorder];
   [_recorder showPaused:YES];

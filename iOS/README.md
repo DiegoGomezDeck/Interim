@@ -197,7 +197,7 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
 - Its story, at the top of the right panel of a room or a run with an `entry`, opens it over the whole screen.
 - Overview, beside Lobby at the top of the right panel of a room, goes back to the overview.
 - Pause, at the top of the right panel, stops every Alto of the room, its sound and its cable (`Interim_iOS::pause`), and a `PausedView` says so
-  over the middle of the screens. Its Resume, or the one that takes the place of Pause in the panel, goes on from the same cycle: the `RoomClock`
+  in the middle of what the open panels leave (`PausedSignLayout`), and waits for one to close where it does not fit, as on an iPhone. Its Resume, or the one that takes the place of Pause in the panel, goes on from the same cycle: the `RoomClock`
   of the room leaves out the time it was paused, so no Alto runs to catch up. Nothing held stays pressed, what the keyboard and the mouse do
   while it is paused goes to no Alto, and a command or a pasted text is typed once it goes on. Of a run on the cable of other devices,
   the packets that came meanwhile are lost, as those of a station that was silent. A room paused stays so when the app comes back from the background.
