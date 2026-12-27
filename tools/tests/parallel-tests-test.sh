@@ -37,6 +37,7 @@ echo "\${name}" >> "${RAN}"
 pwd > "${SANDBOX}/directory"
 echo "\${PATH}" > "${SANDBOX}/path"
 echo "\${CONTAINER_RUNTIME:-}" > "${SANDBOX}/container-runtime"
+echo "\${ASAN_OPTIONS:-}" > "${SANDBOX}/asan-options"
 if [ "\${name}" == "ALU fails on purpose" ]; then
    echo "ALUTest.cpp:12: ERROR: CHECK( 1 == 2 ) is NOT correct!"
    exit 1
@@ -160,6 +161,13 @@ assertEquals "" "$(pathAfterRunTests "" | grep pdfimages-in-container || true)" 
 CONTAINER_RUNTIME=docker runTask releaseTestsMissing
 assertContains "$(tr ':' '\n' < "${SANDBOX}/path-when-listing")" "${SANDBOX}/repo/tools/pdfimages-in-container" \
    "releaseTestsMissingSomething counts the pdfimages in the container as there when there is a CONTAINER_RUNTIME"
+
+ASAN_OPTIONS="" runTask runTests debug
+assertEquals "alloc_dealloc_mismatch=0" "$(cat "${SANDBOX}/asan-options")" \
+   "runTests tells AddressSanitizer to accept how Ubuntu's libc++ frees the message of an exception, as it does on macOS"
+ASAN_OPTIONS="verbosity=1" runTask runTests debug
+assertEquals "alloc_dealloc_mismatch=0:verbosity=1" "$(cat "${SANDBOX}/asan-options")" \
+   "runTests keeps the ASAN_OPTIONS of whoever runs it, after its own, so theirs win"
 
 runTestsUnderOr() {
    local status=0

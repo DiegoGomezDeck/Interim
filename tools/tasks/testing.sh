@@ -26,13 +26,17 @@ runTests() {
    local mode="${1:-debug}"
    shift || true
    make -C "${TESTS_DIR}" -j"$(processorCount)" MODE="${mode}" build || return
-   (offerPdfimagesInContainer && cd "${TESTS_DIR}" && runTestCasesInParallel "$(testsExecutable "${mode}")" "$(processorCount)" "$@")
+   (offerPdfimagesInContainer && acceptMismatchedFreeOfLibcxx && cd "${TESTS_DIR}" && runTestCasesInParallel "$(testsExecutable "${mode}")" "$(processorCount)" "$@")
 }
 
 offerPdfimagesInContainer() {
    if [ -n "${CONTAINER_RUNTIME:-}" ]; then
       export CONTAINER_RUNTIME PATH="${PATH}:${ROOT}/tools/pdfimages-in-container"
    fi
+}
+
+acceptMismatchedFreeOfLibcxx() {
+   export ASAN_OPTIONS="alloc_dealloc_mismatch=0${ASAN_OPTIONS:+:${ASAN_OPTIONS}}"
 }
 
 testsExecutable() {
