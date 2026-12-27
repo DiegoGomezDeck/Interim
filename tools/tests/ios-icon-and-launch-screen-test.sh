@@ -84,8 +84,8 @@ assertEquals "1024x1024" "$(pngSize "${ICON}")" \
    "the AppIcon set of the app's asset catalog names a 1024 by 1024 PNG for every iOS device, which Xcode scales to each size"
 assertEquals "2" "$(pngColourType "${ICON}")" \
    "the app icon is an opaque RGB PNG, as the App Store asks"
-assertEquals "#8ab4ff" "$(firstPixel "${ICON}")" \
-   "the app icon is light blue up to its corners, which iOS rounds"
+assertEquals "#ffffff" "$(firstPixel "${ICON}")" \
+   "the app icon is white up to its corners, which iOS rounds"
 
 assertEquals "Debug Release " "$(appConfigurations | cut -d ' ' -f 2 | tr '\n' ' ')" \
    "the app target of the project has a Debug and a Release configuration"

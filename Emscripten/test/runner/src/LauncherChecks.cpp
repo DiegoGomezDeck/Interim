@@ -308,6 +308,7 @@ const std::string LauncherChecks::GROUNDS_OF_THE_ICONS = R"js(() => Promise.all(
   return Array.from(context.getImageData(icon.width / 16, icon.height / 2, 1, 1).data.subarray(0, 3)).join('/');
 })))js";
 const std::string LauncherChecks::BEIGE       = "230/219/192";
+const std::string LauncherChecks::WHITE       = "255/255/255";
 const std::string LauncherChecks::LIGHT_BLUE  = "138/180/255";
 const std::string LauncherChecks::CARD_COLORS = R"js(cards => Array.from(document.querySelectorAll(cards)).map(card => ({
   card: getComputedStyle(card).backgroundColor,
@@ -369,6 +370,7 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherTellsWhatTheAltoWas(report); });
   checks.add([this](Report& report) { testAppLinksToTheLauncher(report); });
   checks.add([this](Report& report) { testEveryPageLinksTheInterimIcons(report); });
+  checks.add([this](Report& report) { testTheIconHasNoLightBlue(report); });
   checks.add([this](Report& report) { testTheSplashHasTheBeigeOfTheAlto(report); });
   checks.add([this](Report& report) { testLauncherShowsTheBeigeOfTheAlto(report); });
   checks.add([this](Report& report) { testAppShowsPlainGrayAroundTheAltoScreen(report); });
@@ -1235,7 +1237,15 @@ void LauncherChecks::testEveryPageLinksTheInterimIcons(Report& report) const {
     report.check("app: " + sitePage + " is served each icon it links, an image of the sizes its link says",
                  !links.items().empty() && wrong.items().empty(), wrong.stringify());
     const JSON grounds = page->evaluate(GROUNDS_OF_THE_ICONS);
-    report.check("app: " + sitePage + " has its icons drawn on light blue", grounds == JSON::array(std::vector<JSON>(links.items().size(), LIGHT_BLUE)), grounds.stringify());
+    report.check("app: " + sitePage + " has its icons drawn on white", grounds == JSON::array(std::vector<JSON>(links.items().size(), WHITE)), grounds.stringify());
+  }
+}
+
+void LauncherChecks::testTheIconHasNoLightBlue(Report& report) const {
+  const auto page = openLauncher(App::withoutPROMs());
+  for (const std::string& icon : { "favicon-16.png", "favicon-32.png", "icon-512.png" }) {
+    const std::vector<JSON> all = page->evaluate(COLORS_OF_A_PICTURE, Base64::encoded(TestSite::readFile(_tests.build().app("icons/" + icon)))).items();
+    report.check("app: " + icon + " has no light blue, neither round the Alto nor on its screen", std::find(all.begin(), all.end(), JSON(LIGHT_BLUE)) == all.end(), std::to_string(all.size()) + " colors");
   }
 }
 

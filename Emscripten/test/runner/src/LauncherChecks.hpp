@@ -72,6 +72,7 @@ private:
   static const std::string              TEXTS_ON_THE_DESKTOP;
   static const std::string              GROUNDS_OF_THE_ICONS;
   static const std::string              BEIGE;
+  static const std::string              WHITE;
   static const std::string              LIGHT_BLUE;
   static const std::string              CREDITS;
   static const std::string              ORIGINS;
@@ -163,6 +164,8 @@ private:
   void testAppLinksToTheLauncher(Report& report) const;
 
   void testEveryPageLinksTheInterimIcons(Report& report) const;
+
+  void testTheIconHasNoLightBlue(Report& report) const;
 
   void testTheSplashHasTheBeigeOfTheAlto(Report& report) const;
 
