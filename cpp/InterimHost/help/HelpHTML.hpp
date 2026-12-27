@@ -37,6 +37,8 @@ public:
 
   std::string text();
 
+  static std::string buttonThatTypes(const std::string& command, size_t machine);
+
   static std::string escaped(const std::string& plain);
 
 };

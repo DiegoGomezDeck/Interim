@@ -59,9 +59,11 @@ bool HelpHTML::namesItsMachine() const {
 }
 
 void HelpHTML::addButton() {
-  const std::string command = _fragment.through(COMMAND_END);
-  _html += "<button type=\"button\" class=\"type\" data-machine=\"" + std::to_string(_machine) + "\" data-typed=\"" + replaced(command, '"', "&quot;") + "&#13;\">";
-  _html += "Type <code>" + command + COMMAND_END + "</button>";
+  _html += buttonThatTypes(_fragment.through(COMMAND_END), _machine);
+}
+
+std::string HelpHTML::buttonThatTypes(const std::string& command, size_t machine) {
+  return "<button type=\"button\" class=\"type\" data-machine=\"" + std::to_string(machine) + "\" data-typed=\"" + replaced(command, '"', "&quot;") + "&#13;\">Type <code>" + command + COMMAND_END + "</button>";
 }
 
 std::string HelpHTML::escaped(const std::string& plain) {

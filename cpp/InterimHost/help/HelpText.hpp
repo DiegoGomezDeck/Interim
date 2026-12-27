@@ -1,6 +1,8 @@
 #ifndef HelpText_hpp
 #define HelpText_hpp
 
+#include "help/HelpTurns.hpp"
+
 #include <map>
 #include <string>
 #include <vector>
@@ -19,6 +21,8 @@ public:
   std::vector<std::string> sections() const;
 
   HelpText with(const std::map<std::string, std::string>& sections) const;
+
+  HelpTurns turns(const std::vector<std::string>& labels) const;
 
   std::string html(const std::vector<std::string>& labels) const;
 
