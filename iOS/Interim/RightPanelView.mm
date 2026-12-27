@@ -37,6 +37,7 @@ static const CGFloat NAME_SIZE = 17;
     _nameLabel               = [[UILabel alloc] initWithFrame:CGRectZero];
     _lobbyButton             = [TileButton tileTitled:@"Lobby" symbol:@"square.grid.2x2"];
     _overviewButton          = [TileButton tileTitled:@"Overview" symbol:@"rectangle.split.2x1"];
+    _pauseButton             = [TileButton tileTitled:@"Pause" symbol:@"pause.fill"];
     _snapshotButton          = [TileButton tileTitled:@"Snapshot" image:[FloppyIcon image]];
     _storyButton             = [TileButton tileTitled:@"Its story" symbol:@"book"];
     _appearanceView          = [[AppearanceView alloc] initWithFrame:CGRectZero];
@@ -63,7 +64,7 @@ static const CGFloat NAME_SIZE = 17;
 }
 
 - (void)addThePieces {
-  for (UIView* piece in @[_header, _closeButton, _nameLabel, _lobbyButton, _overviewButton, _snapshotButton, _storyButton]) {
+  for (UIView* piece in @[_header, _closeButton, _nameLabel, _lobbyButton, _overviewButton, _pauseButton, _snapshotButton, _storyButton]) {
     [_pieces addSubview:piece];
   }
   for (PanelPartView* part in @[_infoPart, _helpPart, _usingInterimPart, _appearancePart]) {
@@ -109,9 +110,18 @@ static const CGFloat NAME_SIZE = 17;
   [self setNeedsLayout];
 }
 
+- (void)showPaused:(BOOL)paused {
+  if (paused) {
+    [_pauseButton showTitle:@"Resume" symbol:@"play.fill"];
+  }
+  else {
+    [_pauseButton showTitle:@"Pause" symbol:@"pause.fill"];
+  }
+}
+
 - (NSArray<TileButton*>*)shownTiles {
   NSMutableArray<TileButton*>* shown = [NSMutableArray array];
-  for (TileButton* tile in @[_lobbyButton, _overviewButton, _snapshotButton, _storyButton]) {
+  for (TileButton* tile in @[_lobbyButton, _overviewButton, _pauseButton, _snapshotButton, _storyButton]) {
     if (!tile.hidden) {
       [shown addObject:tile];
     }

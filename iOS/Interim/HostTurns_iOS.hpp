@@ -21,7 +21,7 @@ public:
 
   RoomLock* lock() override;
 
-  void start(const std::vector<SteppedMachine*>& stepped, const std::vector<CycledMachine*>& cycled, MillisClock* clock) override;
+  void start(const std::vector<SteppedMachine*>& stepped, const std::vector<CycledMachine*>& cycled, RoomClock* clock) override;
 
   void frame() override;
 

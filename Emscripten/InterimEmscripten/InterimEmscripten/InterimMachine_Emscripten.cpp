@@ -6,7 +6,6 @@
 #include "printing/PrintedPagesPDF.hpp"
 #include "session/SpeedText.hpp"
 
-#include <emscripten/emscripten.h>
 #include <emscripten/val.h>
 
 using emscripten::val;
@@ -14,9 +13,10 @@ using emscripten::val;
 
 static const std::string NO_FOLDER = "";
 
-InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::string& promFolder, const Run& run) :
+InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::string& promFolder, const Run& run, MillisClock* clock) :
   _index(index),
   _run(run),
+  _clock(clock),
   _proms(promFolder),
   _runSession(run, &_proms, NO_FOLDER, this),
   _display(index, _runSession.session()->screen()),
@@ -24,9 +24,10 @@ InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::strin
 {
 }
 
-InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::string& promFolder, const Run& run, const MachineSnapshot& snapshot) :
+InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::string& promFolder, const Run& run, const MachineSnapshot& snapshot, MillisClock* clock) :
   _index(index),
   _run(run),
+  _clock(clock),
   _proms(promFolder),
   _runSession(run, &_proms, snapshot, this),
   _display(index, _runSession.session()->screen()),
@@ -97,7 +98,7 @@ void InterimMachine_Emscripten::connectAudioSink(AudioSink* sink) {
 }
 
 double InterimMachine_Emscripten::nowMillis() {
-  return emscripten_get_now();
+  return _clock->nowMillis();
 }
 
 void InterimMachine_Emscripten::showFrame() {

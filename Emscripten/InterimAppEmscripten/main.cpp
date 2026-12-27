@@ -343,6 +343,18 @@ static void laneFocus(int machine) {
   }
 }
 
+static void lanePause() {
+  if (laneWorker != nullptr) {
+    laneWorker->pause();
+  }
+}
+
+static void laneResume() {
+  if (laneWorker != nullptr) {
+    laneWorker->resume();
+  }
+}
+
 static void lanePowerOff(int machine) {
   if (laneWorker != nullptr) {
     laneWorker->powerOff(machine);
@@ -496,6 +508,8 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("startLane", &startLane);
   emscripten::function("startLaneFromSnapshot", &startLaneFromSnapshot);
   emscripten::function("laneFocus", &laneFocus);
+  emscripten::function("lanePause", &lanePause);
+  emscripten::function("laneResume", &laneResume);
   emscripten::function("lanePowerOff", &lanePowerOff);
   emscripten::function("lanePowerOn", &lanePowerOn);
   emscripten::function("laneKeyDown", &laneKeyDown);

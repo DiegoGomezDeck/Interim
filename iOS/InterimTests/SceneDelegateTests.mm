@@ -5,6 +5,7 @@
 #import "HelpView.h"
 #import "InterimBundle.hpp"
 #import "KeyboardPanelView.h"
+#import "PausedView.h"
 #import "RightPanelView.h"
 #import "RoomScreensView.h"
 #import "RunListViewController.h"
@@ -138,6 +139,20 @@ static NSString* const   YOURS        = @"Your snapshots";
   XCTAssertEqual([self roomScreens].titleViews.count, 1u);
   XCTAssertFalse([self roomScreens].hasOverview);
   XCTAssertTrue(_soundEngine.render != nil);
+}
+
+- (void)testPausesTheRoomAndKeepsItPausedAfterAVisitToTheBackgroundUntilAskedToResume {
+  [self openTheRoom:TWO_STATIONS];
+  AltoViewController*            alto     = [self alto];
+  id<AltoViewControllerDelegate> delegate = (id<AltoViewControllerDelegate>) _scene.delegate;
+  [delegate altoViewControllerDidAskToPauseOrResume:alto];
+  XCTAssertNotNil(alto.pausedView.superview);
+  for (NSNotificationName name in @[ UIApplicationWillResignActiveNotification, UIApplicationDidEnterBackgroundNotification, UIApplicationWillEnterForegroundNotification, UIApplicationDidBecomeActiveNotification ]) {
+    [NSNotificationCenter.defaultCenter postNotificationName:name object:UIApplication.sharedApplication];
+  }
+  XCTAssertNotNil(alto.pausedView.superview);
+  [delegate altoViewControllerDidAskToPauseOrResume:alto];
+  XCTAssertNil(alto.pausedView.superview);
 }
 
 - (void)testOpensARoomWithEveryAltoOfIt {

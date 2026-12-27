@@ -13,6 +13,7 @@
 #include "MusicChecks.hpp"
 #include "PageChecks.hpp"
 #include "ParallelChecks.hpp"
+#include "PauseChecks.hpp"
 #include "PowerChecks.hpp"
 #include "PressedButtonChecks.hpp"
 #include "ProgramChecks.hpp"
@@ -82,6 +83,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   const RoomLookChecks      roomLook(tests);
   const RoomPanelChecks     roomPanels(tests);
   const RoomTurnChecks      roomTurns(tests);
+  const PauseChecks         pause(tests);
   const PowerChecks         power(tests);
   const PressedButtonChecks pressedButtons(tests);
   const SnapshotChecks      snapshots(tests);
@@ -116,6 +118,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   roomLook.addTo(independent);
   roomPanels.addTo(independent);
   roomTurns.addTo(independent);
+  pause.addTo(independent);
   power.addTo(independent);
   pressedButtons.addTo(independent);
   snapshots.addTo(independent);

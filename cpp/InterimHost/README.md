@@ -29,7 +29,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `plugInto` an `EthernetTransceiver`, a port of a room's `EthernetHub`. `saveTo` and `restoreFrom` save and restore
   its Alto alone, off or on (`off`, on in a snapshot that does not say it), with the input still on its way to it, so a session opened from a snapshot has a speed and an activity
   of its own, which start at the snapshot's cycle, and an empty print tray, in which `putBackInPrintTray` puts the sheets printed before, without telling the host. It lets go of the keys and buttons the saved one's
-  host held down, as its own host holds none. `MillisClock` is the host's time, which
+  host held down, as its own host holds none. `missPackets()`, for a host whose room was paused, loses the packets that came meanwhile
+  (the cable's `dropPending()`). `MillisClock` is the host's time, which
   `InterimSessionHost` extends.
 - Screen (`screen/`): `AltoScreen` (interface), `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`), `ScreenRGBA`, which
   paints it eight points at a time from `EightPointsRGBA`, a table with the RGBA bytes of the 256 values of a byte.
@@ -128,7 +129,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `input()` and `pointer()` to that Alto only and connects the host's audio sink to it, the only Alto heard; the Alto it focused before
   is connected to a `NoAudioSink`, silent, and its `InputPacer` releases every key, mouse button and keyset key the
   host held down on it (`releaseAll`), as if its keyboard and mouse were unplugged. `overview()` silences the focused Alto and gives the host's input to
-  `NoMachine` again, releasing what the host held down on the focused Alto. A room of one Alto starts focused on it, so a run plays as it does alone. The web and iOS hosts start every run
+  `NoMachine` again, releasing what the host held down on the focused Alto. `pause()` gives the input and the pointer to `NoMachine` too, releasing the same, until `resume()`;
+  the focus may change meanwhile, and `paste(text)` reaches the focused Alto, which types it once its turns come. A room of one Alto starts focused on it, so a run plays as it does alone. The web and iOS hosts start every run
   as a room of one: they connect their audio output through a `RoomFocus` and their input devices ask it for the
   focused Alto's `input()` at each event; the iPad's `PointerMouse` moves the `RoomFocus`'s `pointer()`.
 - Room stage (`room/`): `RoomStage` holds what the web's `room.html` and the iOS app's `RoomScreensView` show of a room: the `RoomStop` (overview, whole pixels, fill, alone) and the
@@ -144,7 +146,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   each `step()` steps every `SteppedMachine` of the lane that has not halted, once, in the lane's order, each with
   its own pacer. A host calls it on once every one has halted, as one may be turned off and on again. A host runs one `MachineTurns`
   for each lane, on its own thread or Web Worker, so Altos with no cable between them run in parallel, while the
-  Altos on the room's cable take turns on one.
+  Altos on the room's cable take turns on one. `RoomClock` (Decorator of the host's `MillisClock`) is the time of a room that can be paused:
+  it stands still from `pause()` to `resume()` and goes on from there, so no pacer owes the cycles of a pause, and `LaneTurns` gives no turns meanwhile.
 - Room cable (`room/`): `CableLane` (Composite, a `SteppedMachine` for `MachineTurns`) is the lane of the room's
   cable (`RoomLane::isOnTheRoomCable`). It adds each of its `CycledMachine`s to the core's `EthernetStations`, which
   owns the room's `EthernetHub` and plugs each `EthernetStation` into a port of its own. Each `step()` asks its `MillisClock` the time once, starts the frame of every machine not halted,

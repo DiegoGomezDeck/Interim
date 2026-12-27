@@ -1,7 +1,8 @@
 #include "LaneTurns.hpp"
 
 
-LaneTurns::LaneTurns(const RoomLane& lane, const std::vector<SteppedMachine*>& stepped, const std::vector<CycledMachine*>& cycled, MillisClock* clock) :
+LaneTurns::LaneTurns(const RoomLane& lane, const std::vector<SteppedMachine*>& stepped, const std::vector<CycledMachine*>& cycled, RoomClock* clock) :
+  _clock(clock),
   _cableLane(cableLaneOf(lane, cycled, clock)),
   _turns(turnTakersOf(_cableLane.get(), stepped))
 {
@@ -22,7 +23,9 @@ std::vector<SteppedMachine*> LaneTurns::turnTakersOf(CableLane* cableLane, const
 }
 
 void LaneTurns::step() {
-  _turns.step();
+  if (!_clock->isPaused()) {
+    _turns.step();
+  }
 }
 
 void LaneTurns::awaitSilence() {

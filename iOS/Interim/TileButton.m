@@ -43,6 +43,13 @@ static const CGFloat SIDE_PADDING = 2;
   return configuration;
 }
 
+- (void)showTitle:(NSString*)title symbol:(NSString*)symbol {
+  UIButtonConfiguration* configuration = self.configuration;
+  configuration.image = [UIImage systemImageNamed:symbol];
+  self.configuration  = configuration;
+  self.tileTitle      = title;
+}
+
 - (void)setTileTitle:(NSString*)title {
   UIButtonConfiguration* configuration = self.configuration;
   NSDictionary*          attributes    = @{ NSFontAttributeName : [UIFont systemFontOfSize:TITLE_SIZE weight:UIFontWeightMedium], NSForegroundColorAttributeName : UIColor.whiteColor };

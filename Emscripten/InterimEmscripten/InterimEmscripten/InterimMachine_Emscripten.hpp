@@ -16,6 +16,7 @@
 #include "room/SteppedMachine.hpp"
 #include "running/RunSession.hpp"
 #include "session/InterimSessionHost.hpp"
+#include "session/MillisClock.hpp"
 #include "session/PrintTray.hpp"
 #include "session/Speed.hpp"
 #include "snapshots/MachineSnapshot.hpp"
@@ -29,6 +30,7 @@ class InterimMachine_Emscripten : public InterimSessionHost, public FocusableMac
 private:
   const int                _index;
   const Run                _run;
+  MillisClock* const       _clock;
   const PROMImageFiles     _proms;
   RunSession               _runSession;
   PostedDisplay_Emscripten _display;
@@ -37,9 +39,9 @@ private:
   void showPrintedPage(const PrintTray& tray, int index) const;
 
 public:
-  InterimMachine_Emscripten(int index, const std::string& promFolder, const Run& run);
+  InterimMachine_Emscripten(int index, const std::string& promFolder, const Run& run, MillisClock* clock);
 
-  InterimMachine_Emscripten(int index, const std::string& promFolder, const Run& run, const MachineSnapshot& snapshot);
+  InterimMachine_Emscripten(int index, const std::string& promFolder, const Run& run, const MachineSnapshot& snapshot, MillisClock* clock);
 
   InterimMachine_Emscripten(const InterimMachine_Emscripten&) = delete;
 

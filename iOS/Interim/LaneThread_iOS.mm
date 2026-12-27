@@ -7,7 +7,7 @@ static const char* const LANE_QUEUE   = "Interim.lane";
 static const int         NO_PRIORITY  = 0;
 static const uint64_t    LEEWAY_NANOS = NSEC_PER_MSEC;
 
-LaneThread_iOS::LaneThread_iOS(const RoomLane& lane, const std::vector<SteppedMachine*>& stepped, const std::vector<CycledMachine*>& cycled, MillisClock* clock, LaneLock* lock, int framesPerSecond) :
+LaneThread_iOS::LaneThread_iOS(const RoomLane& lane, const std::vector<SteppedMachine*>& stepped, const std::vector<CycledMachine*>& cycled, RoomClock* clock, LaneLock* lock, int framesPerSecond) :
   _turns(lane, stepped, cycled, clock),
   _lock(lock),
   _queue(dispatch_queue_create(LANE_QUEUE, dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INTERACTIVE, NO_PRIORITY))),

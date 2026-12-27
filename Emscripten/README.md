@@ -90,7 +90,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   `roomLanes`, `readSnapshot` (why a snapshot does not open in the room, or nothing, the screen of each of its Altos as RGBA bytes, its notes, and the JSON of the room it opens in, its own or the page's), `roomCarriedBy` (the file name and the JSON of the room a snapshot carries, and its notes, or the `problem` that keeps it from opening), `wholeSnapshot` (the bytes of a snapshot with its disks back in it, or the `problem`), `snapshotToSave` (the bytes of a snapshot of the lanes given, with or without its disks and its ROMs, or the `problem`), `tapRoom`, `focusRoom`, `toggleRoomAlone`, `beginRoomPinch`, `pinchRoom` and `turnRoomWheel` (they answer whether the pinch changed the view), `showRoomOverview`, `roomFocused`
   (-1 in the overview), `playRoomSound`, `takesKey`, `takesMouseButton` and `isPasteShortcut`; for `room-worker.js`
   `startLane` and `startLaneFromSnapshot`, which start one lane of the room in a Web Worker (`LaneWorker_Emscripten`), and `laneFocus`,
-  `laneKeyDown`, `laneKeyUp`, `laneMouseDown`, `laneMouseUp`, `laneMouseMoved`, `laneTouchBegan`, `laneTouchMoved`, `laneTouchEnded`, `laneTouchCancelled`, `lanePaste`, `lanePowerOff`, `lanePowerOn` and `laneSnapshot`; and `systemPROMs`; logs the `AltoBanner` as one monospace message
+  `laneKeyDown`, `laneKeyUp`, `laneMouseDown`, `laneMouseUp`, `laneMouseMoved`, `laneTouchBegan`, `laneTouchMoved`, `laneTouchEnded`, `laneTouchCancelled`, `lanePaste`, `lanePowerOff`, `lanePowerOn`, `lanePause`, `laneResume` and `laneSnapshot`; and `systemPROMs`; logs the `AltoBanner` as one monospace message
   to the console, on a page, not in a Worker), `html/index.html` (the lobby, the root of the site, which loads the same wasm to read the runs),
   `html/room.html` (the page that runs the Altos of a room or a run; each canvas shows `html/splash.png`, the iOS launch splash, pixelated,
   while the page fetches and until its first `Module.onAltoActivity`, the first frame, and keeps it when the Alto cannot start; the page around them is
@@ -650,6 +650,10 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   (`lanePackImage`). Change… puts a `.dsk` of the computer in the drive and starts the Alto's lane again in a new Worker: that Alto,
   and those on its cable. The other Altos go on. The page's address does not keep that pack.
 - Screenshot, in the card, saves the Alto's screen as a PNG named after its run (`<run>.png`, `<room>-<n>.png` in a room).
+- Pause, at the top of the panel (`#roomPause`, `html/room-pause.js`), stops every Alto of the room, its sound and its cable, and `#roomPaused` says so over the
+  screens. Its Resume, or the one that takes the place of Pause in the panel, goes on from the same cycle: the `RoomClock` of each lane leaves out
+  the time it was paused, so no Alto runs to catch up. Nothing held stays pressed, what the keyboard and the mouse do while it is paused goes to no Alto,
+  and a command or a pasted text is typed once it goes on. A lane started again, as when a pack changes, starts paused.
 - Snapshot, at the top of the panel (`html/save-snapshot.js`), takes the room as it is at that moment and asks its name and what it carries, its disks and its ROMs, all by default, and a description and an author, which may stay empty. Each Worker
   gives the Altos of its lane (`laneSnapshot`), once its cable is silent, and the page joins them with the JSON of the room (`snapshotToSave`). Without the disks it fetches the original packs, to
   keep only what changed; a pack that the server does not have stays whole. The browser downloads the file, `<room>-<date> <time>.snapshot`, and neither the page nor the server keeps it. It says why
@@ -663,7 +667,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
 - On a phone every control of the page and the card is at least 44 px tall, and the page has no bar above the room, whose name is at the top of the panel.
 - The Altos move to their new places in 0.3 s when the focus or the stop changes, at once when the window changes its size or the browser asks for reduced motion.
 - Each Alto's halt stops only that Alto, and the page keeps the halts in `window.interimHalts`.
-- The panel at the right (`#roomPanel`) has the × that closes it, the room's name and, as buttons with an icon, Lobby, Overview, Snapshot and Its story, and then four parts that fold, each with its own scroll: Info, the room's
+- The panel at the right (`#roomPanel`) has the × that closes it, the room's name and, as buttons with an icon, Lobby, Overview, Pause, Snapshot and Its story, and then four parts that fold, each with its own scroll: Info, the room's
   description and background credit, Where its packs and PROMs come from (`#roomOrigins`, folded; unfolding it folds Help), the `Origins` of what its Altos run, Help (`html/help-panel.js`), the text of `help/rooms/<file>.html`, or of
   `help/runs/<file>.html` for a run. In a run it has the steps, whose buttons, enabled once every Worker has
   started, type the command on its Alto and give it the keyboard. In a room it has the turns: the button of each focuses its Alto and opens its card with the steps of the turn. A room or run without a text there shows the

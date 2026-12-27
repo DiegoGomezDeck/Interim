@@ -12,6 +12,7 @@
 @property(nonatomic, readonly) UILabel*        nameLabel;
 @property(nonatomic, readonly) TileButton*     lobbyButton;
 @property(nonatomic, readonly) TileButton*     overviewButton;
+@property(nonatomic, readonly) TileButton*     pauseButton;
 @property(nonatomic, readonly) TileButton*     snapshotButton;
 @property(nonatomic, readonly) TileButton*     storyButton;
 @property(nonatomic, readonly) PanelPartView*  infoPart;
@@ -29,6 +30,8 @@
 - (void)offerOverview;
 
 - (void)offerStory;
+
+- (void)showPaused:(BOOL)paused;
 
 - (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView;
 

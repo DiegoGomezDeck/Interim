@@ -514,6 +514,16 @@ static NSString* stringOf(const std::string& text) {
   [_alto presentViewController:sheet animated:YES completion:nil];
 }
 
+- (void)altoViewControllerDidAskToPauseOrResume:(AltoViewController*)controller {
+  if (_interim->isPaused()) {
+    _interim->resume();
+  }
+  else {
+    _interim->pause();
+  }
+  [_alto showPaused:_interim->isPaused()];
+}
+
 - (void)saveSnapshot:(SaveSnapshotViewController*)controller didChoose:(NSString*)label withNotes:(const SnapshotNotes&)notes withDisks:(BOOL)disks withROMs:(BOOL)roms {
   if (_taken == nullptr) {
     return;

@@ -12,6 +12,7 @@
 @class EdgePanelsController;
 @class HelpView;
 @class InfoView;
+@class PausedView;
 @class RoomScreensView;
 
 class InputDevices_iOS;
@@ -24,6 +25,8 @@ class RunCommand;
 
 - (void)altoViewControllerDidAskToSave:(AltoViewController*)controller;
 
+- (void)altoViewControllerDidAskToPauseOrResume:(AltoViewController*)controller;
+
 - (void)altoViewControllerDidAskForTheStory:(AltoViewController*)controller;
 
 @end
@@ -31,6 +34,7 @@ class RunCommand;
 @interface AltoViewController : UIViewController <HardwareMouseListener>
 
 @property(nonatomic, readonly) EdgePanelsController*     panels;
+@property(nonatomic, readonly) PausedView*               pausedView;
 @property(nonatomic, weak) id<AltoViewControllerDelegate> delegate;
 @property(nonatomic) id<TextSource>                       clipboard;
 
@@ -53,6 +57,8 @@ class RunCommand;
 - (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView;
 
 - (void)offerStory;
+
+- (void)showPaused:(BOOL)paused;
 
 - (void)openTheHelpOnAnIPad;
 

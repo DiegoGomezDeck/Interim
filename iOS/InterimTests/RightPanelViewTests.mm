@@ -52,22 +52,34 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
   XCTAssertGreaterThan(CGRectGetMinY(_view.lobbyButton.frame), CGRectGetMaxY(_view.nameLabel.frame) - PLACE_ACCURACY);
 }
 
-- (void)testShowsTheLobbyAndTheSnapshotSideBySideInTheTilesOfARunWithNoStory {
+- (void)testShowsTheLobbyThePauseAndTheSnapshotSideBySideInTheTilesOfARunWithNoStory {
   XCTAssertEqualObjects(_view.lobbyButton.tileTitle, @"Lobby");
   XCTAssertEqualObjects(_view.snapshotButton.tileTitle, @"Snapshot");
   XCTAssertTrue(_view.overviewButton.hidden);
   XCTAssertTrue(_view.storyButton.hidden);
   XCTAssertEqual(CGRectGetMinY(_view.snapshotButton.frame), CGRectGetMinY(_view.lobbyButton.frame));
-  XCTAssertGreaterThan(CGRectGetMinX(_view.snapshotButton.frame), CGRectGetMaxX(_view.lobbyButton.frame));
+  XCTAssertGreaterThan(CGRectGetMinX(_view.pauseButton.frame), CGRectGetMaxX(_view.lobbyButton.frame));
+  XCTAssertGreaterThan(CGRectGetMinX(_view.snapshotButton.frame), CGRectGetMaxX(_view.pauseButton.frame));
 }
 
-- (void)testSharesTheRowAmongTheFourTilesOfARoomWithAStory {
+- (void)testOffersToPauseARoomThatRunsAndToResumeOneThatIsPaused {
+  XCTAssertEqualObjects(_view.pauseButton.tileTitle, @"Pause");
+  UIImage* pause = _view.pauseButton.configuration.image;
+  [_view showPaused:YES];
+  XCTAssertEqualObjects(_view.pauseButton.tileTitle, @"Resume");
+  XCTAssertNotEqualObjects(_view.pauseButton.configuration.image, pause);
+  [_view showPaused:NO];
+  XCTAssertEqualObjects(_view.pauseButton.tileTitle, @"Pause");
+  XCTAssertEqualObjects(_view.pauseButton.configuration.image, pause);
+}
+
+- (void)testSharesTheRowAmongTheFiveTilesOfARoomWithAStory {
   [_view offerOverview];
   [_view offerStory];
   [_view layoutIfNeeded];
   XCTAssertEqualObjects(_view.overviewButton.tileTitle, @"Overview");
   XCTAssertEqualObjects(_view.storyButton.tileTitle, @"Its story");
-  NSArray<TileButton*>* tiles = @[ _view.lobbyButton, _view.overviewButton, _view.snapshotButton, _view.storyButton ];
+  NSArray<TileButton*>* tiles = @[ _view.lobbyButton, _view.overviewButton, _view.pauseButton, _view.snapshotButton, _view.storyButton ];
   for (NSUInteger tile = 1; tile < tiles.count; tile++) {
     XCTAssertFalse(tiles[tile].hidden);
     XCTAssertGreaterThan(CGRectGetMinX(tiles[tile].frame), CGRectGetMaxX(tiles[tile - 1].frame));

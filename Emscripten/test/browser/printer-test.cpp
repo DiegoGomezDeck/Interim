@@ -1,4 +1,5 @@
 #include "Background.hpp"
+#include "BrowserClock_Emscripten.hpp"
 #include "InterimMachine_Emscripten.hpp"
 #include "LaneWorker_Emscripten.hpp"
 #include "Room.hpp"
@@ -34,7 +35,8 @@ static const int         CONSTANT_WORDS    = 256;
 static const int         DISPATCH_WORDS    = 256;
 static const mode_t      FOLDER_MODE       = 0755;
 
-static PROMImagesFake erasedPROMs;
+static PROMImagesFake          erasedPROMs;
+static BrowserClock_Emscripten browserClock;
 
 EM_JS(void, listenToPagesPrinted, (), {
   window.interimPagesPrinted = [];
@@ -96,7 +98,7 @@ static int bigEndian(const val& bytes, int at) {
 
 static void checkPagePrinted() {
   const int                    third = 2;
-  InterimMachine_Emscripten    machine(third, ERASED_PROMS, altoIIPrintingOnDover());
+  InterimMachine_Emscripten    machine(third, ERASED_PROMS, altoIIPrintingOnDover(), &browserClock);
   std::unique_ptr<PrintedPage> page(new PrintedPage());
   page->setBitsPerInch(384);
   page->setWord(0, 0, 0100000);
@@ -111,7 +113,7 @@ static void checkPagePrinted() {
 }
 
 static RoomSnapshot snapshotWithPagesPrinted(const Run& run, int pages) {
-  InterimMachine_Emscripten          host(0, ERASED_PROMS, run);
+  InterimMachine_Emscripten          host(0, ERASED_PROMS, run, &browserClock);
   RunSession                         session(run, &erasedPROMs, "", &host);
   const std::unique_ptr<PrintedPage> page = std::make_unique<PrintedPage>();
   for (int printed = 0; printed < pages; printed++) {
@@ -137,7 +139,7 @@ static void checkPagesOfASnapshot() {
 
 static void checkPagesPDF() {
   const int                        first = 0;
-  const InterimMachine_Emscripten  machine(first, ERASED_PROMS, altoIIPrintingOnDover());
+  const InterimMachine_Emscripten  machine(first, ERASED_PROMS, altoIIPrintingOnDover(), &browserClock);
   const std::vector<unsigned char> pdf   = machine.printedPagesPDF();
   const std::string                text(pdf.begin(), pdf.end());
   const std::string                start = text.substr(0, 5);

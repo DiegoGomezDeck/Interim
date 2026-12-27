@@ -12,6 +12,7 @@
 #import "LookChoiceSwatches.h"
 #import "PageGeometry.hpp"
 #import "PasteboardTextSource.h"
+#import "PausedView.h"
 #import "RightPanelView.h"
 #import "RoomScreensView.h"
 #import "RunBackground.h"
@@ -62,10 +63,13 @@ static NSString* stringOf(const std::string& text) {
     _keyboard     = [[KeyboardPanelView alloc] initWithKeyListener:input mouseButtonListener:input];
     _keyset       = [[KeysetView alloc] initWithListener:input];
     _clipboard    = [[PasteboardTextSource alloc] init];
+    _pausedView   = [[PausedView alloc] initWithFrame:CGRectZero];
     _ground       = [[UIView alloc] initWithFrame:CGRectZero];
     _ground.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [_rightPanel.lobbyButton addTarget:self action:@selector(askToGoBackToLobby) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.snapshotButton addTarget:self action:@selector(askToSave) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [_rightPanel.pauseButton addTarget:self action:@selector(askToPauseOrResume) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [_pausedView.resumeButton addTarget:self action:@selector(askToPauseOrResume) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.storyButton addTarget:self action:@selector(askForTheStory) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.appearanceView.titleBarsSwitch addTarget:self action:@selector(showOrHideTheTitles) forControlEvents:UIControlEventValueChanged];
     [_rightPanel.appearanceView.background addTarget:self action:@selector(showTheChosenBackground) forControlEvents:UIControlEventValueChanged];
@@ -102,6 +106,8 @@ static NSString* stringOf(const std::string& text) {
   [super viewDidLayoutSubviews];
   [self fitThePanelsToThePage];
   _screen.frame = [_screen frameInPage:[self overTheHomeIndicator:_panels.pageRect] free:[self overTheHomeIndicator:_panels.freeRect]];
+  [_pausedView sizeToFit];
+  _pausedView.center = CGPointMake(CGRectGetMidX(_screen.frame), CGRectGetMidY(_screen.frame));
 }
 
 - (CGRect)overTheHomeIndicator:(CGRect)free {
@@ -251,6 +257,15 @@ static NSString* stringOf(const std::string& text) {
   [_rightPanel offerStory];
 }
 
+- (void)showPaused:(BOOL)paused {
+  [_rightPanel showPaused:paused];
+  [_pausedView removeFromSuperview];
+  if (paused) {
+    [self.view insertSubview:_pausedView aboveSubview:_screen];
+    [self.view setNeedsLayout];
+  }
+}
+
 - (void)openTheHelpOnAnIPad {
   if (self.traitCollection.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
     [self.view layoutIfNeeded];
@@ -363,6 +378,10 @@ static NSString* stringOf(const std::string& text) {
   }]];
   [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
   [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (void)askToPauseOrResume {
+  [self.delegate altoViewControllerDidAskToPauseOrResume:self];
 }
 
 - (void)askToSave {

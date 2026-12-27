@@ -105,5 +105,5 @@ void BrowserInput::trackpadTapped(int fingers) {
 }
 
 void BrowserInput::paste(const std::string& text) {
-  _focus->input()->paste(text);
+  _focus->paste(text);
 }

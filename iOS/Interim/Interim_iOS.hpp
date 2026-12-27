@@ -16,6 +16,7 @@
 #include "room/FocusableMachine.hpp"
 #include "room/LockedMachineFocus.hpp"
 #include "room/LockedRoomPointer.hpp"
+#include "room/RoomClock.hpp"
 #include "room/RoomFocus.hpp"
 #include "room/RoomStage.hpp"
 #include "room/TimedRoomLock.hpp"
@@ -35,6 +36,7 @@
 
 class Interim_iOS : public MillisClock {
 private:
+  RoomClock                                              _clock;
   AudioOutput_iOS                                        _audioOutput;
   const std::unique_ptr<RoomRunner_iOS>                  _runner;
   RoomLog_iOS                                            _log;
@@ -72,6 +74,12 @@ public:
   void step();
 
   void switchOff();
+
+  void pause();
+
+  void resume();
+
+  bool isPaused() const;
 
   void powerOff(int machine);
 

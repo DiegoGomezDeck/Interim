@@ -2,9 +2,9 @@
 #define RoomRunner_iOS_hpp
 
 #include "room/CycledMachine.hpp"
+#include "room/RoomClock.hpp"
 #include "room/RoomLock.hpp"
 #include "room/SteppedMachine.hpp"
-#include "session/MillisClock.hpp"
 
 #include <vector>
 
@@ -16,7 +16,7 @@ public:
 
   virtual RoomLock* lock() = 0;
 
-  virtual void start(const std::vector<SteppedMachine*>& stepped, const std::vector<CycledMachine*>& cycled, MillisClock* clock) = 0;
+  virtual void start(const std::vector<SteppedMachine*>& stepped, const std::vector<CycledMachine*>& cycled, RoomClock* clock) = 0;
 
   virtual void frame() = 0;
 

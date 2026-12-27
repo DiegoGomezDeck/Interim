@@ -59,6 +59,7 @@ static const double       LAST_STEP_MILLIS      = EXECUTIVE_MILLIS - STEPS_TO_EX
 static const int          IDLE_STEPS            = 40;
 static const int          TYPING_STEPS          = 20;
 static const int          STEPS_WITH_NO_PACK    = 20;
+static const double       MILLIS_OF_A_CALL      = 600000;
 static const char* const  XMSMALL_RUN           = "xmsmall.json";
 static const char* const  MUSIC_RUN             = "music.json";
 
@@ -167,6 +168,13 @@ static void untilTheMainQueueIsDrained() {
     drained = true;
   });
   while (!drained) {
+    [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:MAIN_QUEUE_POLL_SECONDS]];
+  }
+}
+
+static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
+  NSDate* giveUp = [NSDate dateWithTimeIntervalSinceNow:LANE_SECONDS];
+  while (interim.machine(0)->cycles() <= cycles && giveUp.timeIntervalSinceNow > 0) {
     [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:MAIN_QUEUE_POLL_SECONDS]];
   }
 }
@@ -403,6 +411,46 @@ static void untilTheMainQueueIsDrained() {
   XCTAssertGreaterThan(interim.machine(1)->cycles(), 0);
 }
 
+- (void)testStopsEveryAltoOfTheRoomWhileItIsPausedAndGoesOnFromWhereTheyWere {
+  SteppedInterim_iOS interim(musicAndXmsmallRoom());
+  SteppedInterim_iOS neverPaused(musicAndXmsmallRoom());
+  for (SteppedInterim_iOS* room : { &interim, &neverPaused }) {
+    room->step();
+    room->stepAfter(STEP_MILLIS);
+  }
+  const long long cycles = interim.machine(0)->cycles();
+  interim.pause();
+  XCTAssertTrue(interim.isPaused());
+  interim.stepAfter(MILLIS_OF_A_CALL);
+  XCTAssertEqual(interim.machine(0)->cycles(), cycles);
+  interim.resume();
+  XCTAssertFalse(interim.isPaused());
+  for (SteppedInterim_iOS* room : { &interim, &neverPaused }) {
+    room->stepAfter(STEP_MILLIS);
+  }
+  XCTAssertGreaterThan(interim.machine(0)->cycles(), cycles);
+  XCTAssertEqual(interim.machine(0)->cycles(), neverPaused.machine(0)->cycles());
+  XCTAssertEqual(interim.machine(1)->cycles(), neverPaused.machine(1)->cycles());
+}
+
+- (void)testKeepsTheTextTypedWhileItIsPausedForTheAltoToReadOnceItGoesOn {
+  SteppedInterim_iOS     interim(xmsmallRun());
+  std::set<unsigned int> idleFrames;
+  interim.step();
+  interim.stepToTheExecutive();
+  for (int step = 0; step < IDLE_STEPS; step++) {
+    interim.stepAfter(STEP_MILLIS);
+    idleFrames.insert(frameHash(interim.screen()));
+  }
+  interim.pause();
+  interim.input()->paste("alto");
+  interim.resume();
+  for (int step = 0; step < TYPING_STEPS; step++) {
+    interim.stepAfter(STEP_MILLIS);
+  }
+  XCTAssertEqual(idleFrames.count(frameHash(interim.screen())), 0u);
+}
+
 - (void)testShowsTheScreenOfTheAltoATapFocusesAndKeepsTheRoomInThePanel {
   SteppedInterim_iOS interim(musicAndXmsmallRoom());
   InfoView* const    panel = interim.panelInfoView();
@@ -445,6 +493,19 @@ static void untilTheMainQueueIsDrained() {
   }
   XCTAssertNotNil(interim.machine(0)->screenView().screenLayer.contents);
   XCTAssertNotNil(interim.machine(1)->screenView().screenLayer.contents);
+}
+
+- (void)testStopsTheAltosOnTheThreadsOfTheLanesWhileItIsPausedAndRunsThemOnAfterwards {
+  Interim_iOS interim(InterimBundle::promFolder(), musicAndXmsmallRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, [[SoundEngineFake alloc] init]);
+  untilTheAltoPasses(interim, 0);
+  interim.pause();
+  const long long cycles = interim.machine(0)->cycles();
+  [NSThread sleepForTimeInterval:SECONDS_OF_SOME_FRAMES];
+  XCTAssertGreaterThan(cycles, 0);
+  XCTAssertEqual(interim.machine(0)->cycles(), cycles);
+  interim.resume();
+  untilTheAltoPasses(interim, cycles);
+  XCTAssertGreaterThan(interim.machine(0)->cycles(), cycles);
 }
 
 - (void)testStopsTheThreadsOfTheLanesOnceItIsSwitchedOff {

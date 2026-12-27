@@ -1,4 +1,5 @@
 #include "Background.hpp"
+#include "BrowserClock_Emscripten.hpp"
 #include "InterimMachine_Emscripten.hpp"
 #include "LaneWorker_Emscripten.hpp"
 #include "RoomLane.hpp"
@@ -43,6 +44,7 @@ static PROMImagesFake             erasedPROMs;
 static PROMImagesFake             refusingPROMs = AltoIIPROMImagesFake::refusing();
 static RefusingFunctionsFake      refusing;
 static LaneWorker_Emscripten*     lane                  = NULL;
+static BrowserClock_Emscripten    browserClock;
 static InterimMachine_Emscripten* haltingAlto           = NULL;
 static int                        framesRequestedBefore = 0;
 
@@ -127,7 +129,7 @@ static void checkTheHaltToldOnce(void*) {
 
 static void runAnAltoThatHalts() {
   recordHalts();
-  haltingAlto = new InterimMachine_Emscripten(THIRD, REFUSING_PROMS, altoIIWithNoPacks());
+  haltingAlto = new InterimMachine_Emscripten(THIRD, REFUSING_PROMS, altoIIWithNoPacks(), &browserClock);
   haltingAlto->machine()->connect(Task::EMULATOR, &refusing);
   haltingAlto->step();
   emscripten_async_call(checkTheHaltToldOnce, NULL, WAIT_MILLIS);

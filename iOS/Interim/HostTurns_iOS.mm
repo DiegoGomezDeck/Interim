@@ -14,7 +14,7 @@ RoomLock* HostTurns_iOS::lock() {
   return &_lock;
 }
 
-void HostTurns_iOS::start(const std::vector<SteppedMachine*>& stepped, const std::vector<CycledMachine*>& cycled, MillisClock* clock) {
+void HostTurns_iOS::start(const std::vector<SteppedMachine*>& stepped, const std::vector<CycledMachine*>& cycled, RoomClock* clock) {
   for (const RoomLane& lane : _lanes) {
     _turns.push_back(std::make_unique<LaneTurns>(lane, LaneMachines::of(lane, stepped), LaneMachines::of(lane, cycled), clock));
   }

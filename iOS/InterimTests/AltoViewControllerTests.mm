@@ -18,6 +18,8 @@
 #import "KeysetView.h"
 #import "MouseButtonsView.h"
 #import "PanelPartView.h"
+#import "PausedView.h"
+#import "PressedVeil.h"
 #import "RightPanelView.h"
 #import "RoomOfOneFake.hpp"
 #import "RoomScreensView.h"
@@ -86,6 +88,7 @@ static std::string folderWithTheBackgroundImage() {
 @interface LobbyRequestCounter : NSObject <AltoViewControllerDelegate>
 @property(nonatomic) int requests;
 @property(nonatomic) int saves;
+@property(nonatomic) int pauses;
 @property(nonatomic) int readings;
 @end
 
@@ -97,6 +100,10 @@ static std::string folderWithTheBackgroundImage() {
 
 - (void)altoViewControllerDidAskToSave:(AltoViewController*)controller {
   self.saves++;
+}
+
+- (void)altoViewControllerDidAskToPauseOrResume:(AltoViewController*)controller {
+  self.pauses++;
 }
 
 - (void)altoViewControllerDidAskForTheStory:(AltoViewController*)controller {
@@ -473,6 +480,40 @@ static std::string folderWithTheBackgroundImage() {
   [[self rightPanelOf:_recorder].snapshotButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
   XCTAssertEqual(_lobbyRequests.saves, 1);
   XCTAssertNil(_recorder.presented);
+}
+
+- (void)testThePauseButtonOfThePanelAndTheResumeButtonOverTheRoomAskTheDelegate {
+  [self showTheRecorder];
+  [[self rightPanelOf:_recorder].pauseButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertEqual(_lobbyRequests.pauses, 1);
+  [_recorder.pausedView.resumeButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertEqual(_lobbyRequests.pauses, 2);
+  XCTAssertNil(_recorder.presented);
+}
+
+- (void)testSaysOverTheMiddleOfTheAltoThatTheRoomIsPausedUntilItGoesOn {
+  [self showTheRecorder];
+  XCTAssertNil(_recorder.pausedView.superview);
+  [_recorder showPaused:YES];
+  [_recorder.view layoutIfNeeded];
+  XCTAssertEqual(_recorder.pausedView.superview, _recorder.view);
+  XCTAssertEqualObjects(_recorder.pausedView.wordLabel.text, @"Paused");
+  XCTAssertTrue(CGRectContainsRect(_recorder.view.bounds, _recorder.pausedView.frame));
+  XCTAssertGreaterThanOrEqual(CGRectGetHeight(_recorder.pausedView.resumeButton.frame), 44);
+  XCTAssertEqualObjects([self rightPanelOf:_recorder].pauseButton.tileTitle, @"Resume");
+  [_recorder showPaused:NO];
+  XCTAssertNil(_recorder.pausedView.superview);
+  XCTAssertEqualObjects([self rightPanelOf:_recorder].pauseButton.tileTitle, @"Pause");
+}
+
+- (void)testTheResumeButtonOverTheRoomLooksPressedInWhiteAsItIsLightBlue {
+  [self showTheRecorder];
+  [_recorder showPaused:YES];
+  UIButton* resume = _recorder.pausedView.resumeButton;
+  [resume sendActionsForControlEvents:UIControlEventTouchDown];
+  NSArray<UIView*>* veils = [resume.subviews filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"class == %@", PressedVeil.class]];
+  XCTAssertEqual(veils.count, 1u);
+  XCTAssertEqualObjects(veils.firstObject.backgroundColor, PressedVeil.onLightBlue);
 }
 
 - (void)testTheStoryButtonOfADemoThatHasOneAsksTheDelegateForItWithNoQuestion {

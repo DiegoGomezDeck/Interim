@@ -5,6 +5,7 @@
 #include "fakes/MillisClockFake.hpp"
 #include "fakes/SteppedMachineSpy.hpp"
 #include "room/LaneTurns.hpp"
+#include "room/RoomClock.hpp"
 
 #include <string>
 #include <vector>
@@ -24,7 +25,8 @@ static RoomLane laneOfTwo(bool onTheRoomCable) {
 TEST_CASE("LaneTurns steps each machine of a lane off the room's cable once a turn, in the lane's order, each with its own pacer, as MachineTurns does") {
   std::vector<std::string> steps;
   std::vector<std::string> events;
-  MillisClockFake          clock;
+  MillisClockFake          host;
+  RoomClock                clock(&host);
   SteppedMachineSpy        first("first", &steps, NEVER_HALTS);
   SteppedMachineSpy        second("second", &steps, NEVER_HALTS);
   CycledMachineSpy         firstCycled("first", &events, NEVER_HALTS);
@@ -39,14 +41,15 @@ TEST_CASE("LaneTurns steps each machine of a lane off the room's cable once a tu
 TEST_CASE("LaneTurns runs the machines of the lane of the room's cable as one CableLane: plugged into its hub, in turns of one cycle, none stepped a frame on its own") {
   std::vector<std::string> steps;
   std::vector<std::string> events;
-  MillisClockFake          clock;
+  MillisClockFake          host;
+  RoomClock                clock(&host);
   SteppedMachineSpy        first("first", &steps, NEVER_HALTS);
   SteppedMachineSpy        second("second", &steps, NEVER_HALTS);
   CycledMachineSpy         firstCycled("first", &events, NEVER_HALTS);
   CycledMachineSpy         secondCycled("second", &events, NEVER_HALTS);
   LaneTurns                turns(laneOfTwo(ON_THE_CABLE), { &first, &second }, { &firstCycled, &secondCycled }, &clock);
   turns.step();
-  clock.setNowMillis(ONE_MILLI);
+  host.setNowMillis(ONE_MILLI);
   turns.step();
   CHECK(steps.empty());
   CHECK(firstCycled.isPlugged());
@@ -60,7 +63,8 @@ TEST_CASE("LaneTurns runs the machines of the lane of the room's cable as one Ca
 TEST_CASE("LaneTurns awaits the silence of its lane's cable for a snapshot, and runs no cycle of a lane off the cable, which has none to wait for") {
   std::vector<std::string> steps;
   std::vector<std::string> events;
-  MillisClockFake          clock;
+  MillisClockFake          host;
+  RoomClock                clock(&host);
   SteppedMachineSpy        first("first", &steps, NEVER_HALTS);
   SteppedMachineSpy        second("second", &steps, NEVER_HALTS);
   CycledMachineSpy         firstCycled("first", &events, NEVER_HALTS);
@@ -71,11 +75,39 @@ TEST_CASE("LaneTurns awaits the silence of its lane's cable for a snapshot, and 
   LaneTurns                onTheCable(laneOfTwo(ON_THE_CABLE), { &first, &second }, { &firstCycled, &secondCycled }, &clock);
   onTheCable.step();
   firstCycled.transceiver()->transmit(0123);
-  clock.setNowMillis(ONE_MILLI);
+  host.setNowMillis(ONE_MILLI);
   onTheCable.step();
   firstCycled.transceiver()->endTransmission();
   REQUIRE(secondCycled.transceiver()->carrier());
   onTheCable.awaitSilence();
   CHECK_FALSE(secondCycled.transceiver()->carrier());
   CHECK(steps.empty());
+}
+
+static void checkThatAPauseStops(bool onTheRoomCable) {
+  std::vector<std::string> steps;
+  std::vector<std::string> events;
+  MillisClockFake          host;
+  RoomClock                clock(&host);
+  SteppedMachineSpy        first("first", &steps, NEVER_HALTS);
+  SteppedMachineSpy        second("second", &steps, NEVER_HALTS);
+  CycledMachineSpy         firstCycled("first", &events, NEVER_HALTS);
+  CycledMachineSpy         secondCycled("second", &events, NEVER_HALTS);
+  LaneTurns                turns(laneOfTwo(onTheRoomCable), { &first, &second }, { &firstCycled, &secondCycled }, &clock);
+  turns.step();
+  const std::vector<std::string> stepsBefore  = steps;
+  const std::vector<std::string> eventsBefore = events;
+  clock.pause();
+  host.setNowMillis(ONE_MILLI);
+  turns.step();
+  CHECK(steps == stepsBefore);
+  CHECK(events == eventsBefore);
+  clock.resume();
+  turns.step();
+  CHECK(steps.size() + events.size() > stepsBefore.size() + eventsBefore.size());
+}
+
+TEST_CASE("LaneTurns gives no turn while the room is paused, neither to machines off the room's cable nor to those on it, and gives them again once it resumes") {
+  checkThatAPauseStops(OFF_THE_CABLE);
+  checkThatAPauseStops(ON_THE_CABLE);
 }

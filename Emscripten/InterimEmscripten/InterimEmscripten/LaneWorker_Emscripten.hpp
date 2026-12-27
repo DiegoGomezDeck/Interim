@@ -1,6 +1,7 @@
 #ifndef LaneWorker_Emscripten_hpp
 #define LaneWorker_Emscripten_hpp
 
+#include "BrowserClock_Emscripten.hpp"
 #include "BrowserInput.hpp"
 #include "InterimMachine_Emscripten.hpp"
 #include "Room.hpp"
@@ -11,6 +12,7 @@
 #include "room/CycledMachine.hpp"
 #include "room/FocusableMachine.hpp"
 #include "room/LaneTurns.hpp"
+#include "room/RoomClock.hpp"
 #include "room/RoomFocus.hpp"
 #include "room/SteppedMachine.hpp"
 #include "snapshots/RoomSnapshot.hpp"
@@ -24,8 +26,10 @@
 
 class LaneWorker_Emscripten {
 private:
-  using MachineMaker = std::function<std::unique_ptr<InterimMachine_Emscripten>(int machine)>;
+  using MachineMaker = std::function<std::unique_ptr<InterimMachine_Emscripten>(int machine, MillisClock* clock)>;
 
+  BrowserClock_Emscripten                                       _browser;
+  RoomClock                                                     _clock;
   const std::vector<int>                                        _roomMachines;
   const std::vector<std::unique_ptr<InterimMachine_Emscripten>> _machines;
   AudioSampleBatch                                              _sound;
@@ -36,7 +40,7 @@ private:
 
   static std::vector<int> roomMachinesOf(const RoomLane& lane);
 
-  static std::vector<std::unique_ptr<InterimMachine_Emscripten>> machinesOf(const std::vector<int>& roomMachines, const MachineMaker& make);
+  static std::vector<std::unique_ptr<InterimMachine_Emscripten>> machinesOf(const std::vector<int>& roomMachines, const MachineMaker& make, MillisClock* clock);
 
   LaneWorker_Emscripten(const RoomLane& lane, bool applePlatform, const MachineMaker& make);
 
@@ -72,6 +76,10 @@ public:
   void step();
 
   void focus(int roomMachine);
+
+  void pause();
+
+  void resume();
 
   void powerOff(int roomMachine);
 

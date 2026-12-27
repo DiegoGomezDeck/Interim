@@ -8,4 +8,6 @@
 
 @property(nonatomic, copy) NSString* tileTitle;
 
+- (void)showTitle:(NSString*)title symbol:(NSString*)symbol;
+
 @end

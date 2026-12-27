@@ -80,6 +80,8 @@ public:
 
   void powerOn();
 
+  void missPackets();
+
   CycledMachine* cycledMachine();
 
   const Run& run() const;

@@ -17,6 +17,7 @@ static const int      LANE_FRAMES_PER_SECOND = 60;
 static const PageSize ALTO_SCREEN(606, 808);
 
 Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const RoomStart& start, RoomThreads threads, id<SoundEngine> soundEngine) :
+  _clock(this),
   _audioOutput(soundEngine, NSNotificationCenter.defaultCenter),
   _runner(runnerOf(room, threads)),
   _log(),
@@ -24,7 +25,7 @@ Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const 
     RoomLog_iOS::device(thermalState, lowPowerMode);
   }),
   _lock(_runner->lock(), this, &_log),
-  _machines(machinesOf(promFolder, room, start, this, &_lock, &_log)),
+  _machines(machinesOf(promFolder, room, start, &_clock, &_lock, &_log)),
   _focus(focusableMachines(), _audioOutput.sink()),
   _lockedFocus(&_focus, &_lock),
   _stage(&_lockedFocus, room.size(), ALTO_SCREEN),
@@ -32,7 +33,7 @@ Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const 
   _pointer(&_focus, &_lock),
   _input(&_focus, &_lock)
 {
-  _runner->start(steppedMachines(), cycledMachines(), _machines.front().get());
+  _runner->start(steppedMachines(), cycledMachines(), &_clock);
 }
 
 Interim_iOS::~Interim_iOS() {
@@ -90,6 +91,25 @@ void Interim_iOS::step() {
 
 void Interim_iOS::switchOff() {
   _runner->stop();
+}
+
+void Interim_iOS::pause() {
+  const std::lock_guard<RoomLock> locked(_lock);
+  _focus.pause();
+  _clock.pause();
+}
+
+void Interim_iOS::resume() {
+  const std::lock_guard<RoomLock> locked(_lock);
+  for (const std::unique_ptr<InterimMachine_iOS>& machine : _machines) {
+    machine->missPackets();
+  }
+  _focus.resume();
+  _clock.resume();
+}
+
+bool Interim_iOS::isPaused() const {
+  return _clock.isPaused();
 }
 
 void Interim_iOS::powerOff(int machine) {

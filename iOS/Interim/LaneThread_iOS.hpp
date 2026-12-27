@@ -5,8 +5,8 @@
 #include "room/CycledMachine.hpp"
 #include "room/LaneLock.hpp"
 #include "room/LaneTurns.hpp"
+#include "room/RoomClock.hpp"
 #include "room/SteppedMachine.hpp"
-#include "session/MillisClock.hpp"
 
 #include <dispatch/dispatch.h>
 #include <vector>
@@ -22,7 +22,7 @@ private:
   void step();
 
 public:
-  LaneThread_iOS(const RoomLane& lane, const std::vector<SteppedMachine*>& stepped, const std::vector<CycledMachine*>& cycled, MillisClock* clock, LaneLock* lock, int framesPerSecond);
+  LaneThread_iOS(const RoomLane& lane, const std::vector<SteppedMachine*>& stepped, const std::vector<CycledMachine*>& cycled, RoomClock* clock, LaneLock* lock, int framesPerSecond);
 
   LaneThread_iOS(const LaneThread_iOS&) = delete;
 

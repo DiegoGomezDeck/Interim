@@ -102,6 +102,10 @@ void InterimMachine_iOS::powerOn() {
   dispatch_async(dispatch_get_main_queue(), showingItsPower());
 }
 
+void InterimMachine_iOS::missPackets() {
+  _runSession.session()->missPackets();
+}
+
 dispatch_block_t InterimMachine_iOS::showingItsPower() const {
   AltoScreenView* screen = _screenView;
   AltoTitleView*  title  = _titleView;

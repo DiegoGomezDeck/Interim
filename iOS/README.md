@@ -29,7 +29,7 @@ down, and 55 with the 280 point keyboard open. The right panel is an overlay: it
 its size and shows through the panel's black background at 0.65 alpha, so reading the info never makes the display
 smaller. With the keyboard and the keyset open on an 11-inch iPad in portrait (834 by 1194 points) the antialiased
 screen is 534 points wide, the page the keyset leaves, with the right panel open or not; docked, the right panel left it
-174, about a fifth of the page. The right edge, half the short side of the iPad wide, 417 points on an 11-inch one, in landscape too, has the × that closes it, the name of the room and Lobby, Overview, Snapshot and Its story at its top, and below them, down to the bottom,
+174, about a fifth of the page. The right edge, half the short side of the iPad wide, 417 points on an 11-inch one, in landscape too, has the × that closes it, the name of the room and Lobby, Overview, Pause, Snapshot and Its story at its top, and below them, down to the bottom,
 Info, Help, Using Interim and Appearance, which fold (`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard with
 the ×, Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset, under its ×. On an iPad the right panel opens by itself,
 with the help in it, each time a run, a room or a snapshot starts, and covers part of the screen until it is closed or swiped away; on an
@@ -196,6 +196,11 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
   the page, as on an iPhone in landscape: there the keyboard covers the room.
 - Its story, at the top of the right panel of a room or a run with an `entry`, opens it over the whole screen.
 - Overview, beside Lobby at the top of the right panel of a room, goes back to the overview.
+- Pause, at the top of the right panel, stops every Alto of the room, its sound and its cable (`Interim_iOS::pause`), and a `PausedView` says so
+  over the middle of the screens. Its Resume, or the one that takes the place of Pause in the panel, goes on from the same cycle: the `RoomClock`
+  of the room leaves out the time it was paused, so no Alto runs to catch up. Nothing held stays pressed, what the keyboard and the mouse do
+  while it is paused goes to no Alto, and a command or a pasted text is typed once it goes on. Of a run on the cable of other devices,
+  the packets that came meanwhile are lost, as those of a station that was silent. A room paused stays so when the app comes back from the background.
 
 A run is a room of one: its Alto is focused from the start and has its title and its card too, and the panel has no Overview button.
 

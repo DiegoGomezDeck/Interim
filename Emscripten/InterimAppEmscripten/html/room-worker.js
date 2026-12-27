@@ -27,6 +27,9 @@ function start(message) {
   if (failure === "" && message.powers) {
     message.powers.forEach(setPower);
   }
+  if (failure === "" && message.paused) {
+    Module.lanePause();
+  }
   postMessage(failure === "" ? { kind: "started" } : { kind: "failure", text: failure });
 }
 
@@ -50,6 +53,8 @@ var HANDLERS = {
   start: start,
   frame: function(message) { freeBuffersOf(message.machine).free.push(message.buffer); },
   focus: function(message) { Module.laneFocus(message.machine); },
+  pause: function() { Module.lanePause(); },
+  resume: function() { Module.laneResume(); },
   powerOff: function(message) { Module.lanePowerOff(message.machine); },
   powerOn: function(message) { Module.lanePowerOn(message.machine); },
   keyDown: function(message) { Module.laneKeyDown(message.code); },

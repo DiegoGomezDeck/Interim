@@ -12,26 +12,28 @@ static void LaneWorker_Emscripten_step(void* userData) {
 }
 
 LaneWorker_Emscripten::LaneWorker_Emscripten(const std::string& promFolder, const std::vector<Run>& runs, const RoomLane& lane, bool applePlatform) :
-  LaneWorker_Emscripten(lane, applePlatform, [&promFolder, &runs](int machine) {
-    return std::make_unique<InterimMachine_Emscripten>(machine, promFolder, runs[(size_t) machine]);
+  LaneWorker_Emscripten(lane, applePlatform, [&promFolder, &runs](int machine, MillisClock* clock) {
+    return std::make_unique<InterimMachine_Emscripten>(machine, promFolder, runs[(size_t) machine], clock);
   })
 {
 }
 
 LaneWorker_Emscripten::LaneWorker_Emscripten(const std::string& promFolder, const Room& room, const RoomSnapshot& snapshot, const RoomLane& lane, bool applePlatform) :
-  LaneWorker_Emscripten(lane, applePlatform, [&promFolder, &room, &snapshot](int machine) {
-    return std::make_unique<InterimMachine_Emscripten>(machine, promFolder, room.machine(machine).run(), snapshot.machinesFor(room).at((size_t) machine));
+  LaneWorker_Emscripten(lane, applePlatform, [&promFolder, &room, &snapshot](int machine, MillisClock* clock) {
+    return std::make_unique<InterimMachine_Emscripten>(machine, promFolder, room.machine(machine).run(), snapshot.machinesFor(room).at((size_t) machine), clock);
   })
 {
 }
 
 LaneWorker_Emscripten::LaneWorker_Emscripten(const RoomLane& lane, bool applePlatform, const MachineMaker& make) :
+  _browser(),
+  _clock(&_browser),
   _roomMachines(roomMachinesOf(lane)),
-  _machines(machinesOf(_roomMachines, make)),
+  _machines(machinesOf(_roomMachines, make, &_clock)),
   _sound(),
   _focus(focusableMachines(), &_sound),
   _input(&_focus, applePlatform),
-  _turns(lane, steppedMachines(), cycledMachines(), _machines.front().get()),
+  _turns(lane, steppedMachines(), cycledMachines(), &_clock),
   _focused(NOT_FOCUSED)
 {
   _focus.overview();
@@ -49,10 +51,10 @@ std::vector<int> LaneWorker_Emscripten::roomMachinesOf(const RoomLane& lane) {
   return machines;
 }
 
-std::vector<std::unique_ptr<InterimMachine_Emscripten>> LaneWorker_Emscripten::machinesOf(const std::vector<int>& roomMachines, const MachineMaker& make) {
+std::vector<std::unique_ptr<InterimMachine_Emscripten>> LaneWorker_Emscripten::machinesOf(const std::vector<int>& roomMachines, const MachineMaker& make, MillisClock* clock) {
   std::vector<std::unique_ptr<InterimMachine_Emscripten>> machines;
   for (const int machine : roomMachines) {
-    machines.push_back(make(machine));
+    machines.push_back(make(machine, clock));
   }
   return machines;
 }
@@ -134,6 +136,16 @@ void LaneWorker_Emscripten::focus(int roomMachine) {
   }
   _focused = roomMachine;
   _focus.focus(laneIndex);
+}
+
+void LaneWorker_Emscripten::pause() {
+  _focus.pause();
+  _clock.pause();
+}
+
+void LaneWorker_Emscripten::resume() {
+  _focus.resume();
+  _clock.resume();
 }
 
 void LaneWorker_Emscripten::powerOff(int roomMachine) {

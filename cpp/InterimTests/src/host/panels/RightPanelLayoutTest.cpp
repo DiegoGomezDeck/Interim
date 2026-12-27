@@ -7,6 +7,7 @@
 static const double WIDTH        = 399;
 static const int    ONE_ALTO     = 3;
 static const int    SEVERAL      = 4;
+static const int    WITH_A_STORY = 5;
 static const double IPHONE_WIDTH = 333;
 
 TEST_CASE("RightPanelLayout heads the panel with the button that closes it, at the left, and the name of the room") {
@@ -28,8 +29,8 @@ TEST_CASE("RightPanelLayout shares the row under the name between its tiles, wha
   CHECK(four.tileFrame(1) == PageRect(99.25, 56, 93.25, 56));
 }
 
-TEST_CASE("RightPanelLayout gives the four tiles of a room on an iPhone more than a finger each") {
-  CHECK(RightPanelLayout(IPHONE_WIDTH, SEVERAL).tileFrame(3).width() > 44);
+TEST_CASE("RightPanelLayout gives the five tiles of a room with a story on an iPhone more than a finger each") {
+  CHECK(RightPanelLayout(IPHONE_WIDTH, WITH_A_STORY).tileFrame(4).width() > 44);
 }
 
 TEST_CASE("RightPanelLayout leaves to the parts the rest of the panel, within its margins") {

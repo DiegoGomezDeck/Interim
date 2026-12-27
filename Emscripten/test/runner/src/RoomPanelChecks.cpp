@@ -60,7 +60,7 @@ void RoomPanelChecks::testPanelHasTheNameTheButtonsAndTheParts(Report& report) c
   const auto room  = roomOfTwo();
   const JSON shown = room->page().evaluate(PANEL);
   report.check("room: with no bar above it, the panel has the name of the room, its buttons with an icon each, and its parts, with Appearance the last and closed",
-               shown.stringify() == R"json({"masthead":false,"name":["Two"],"buttons":["Lobby","Overview","Snapshot","Its story"],"drawn":true,"parts":["Info","Help","Using Interim","Appearance"],"open":["Info","Help"]})json", shown.stringify());
+               shown.stringify() == R"json({"masthead":false,"name":["Two"],"buttons":["Lobby","Overview","Pause","Snapshot","Its story"],"drawn":true,"parts":["Info","Help","Using Interim","Appearance"],"open":["Info","Help"]})json", shown.stringify());
   room->checkNoPageErrors(report);
 }
 

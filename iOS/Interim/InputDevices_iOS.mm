@@ -123,7 +123,7 @@ void InputDevices_iOS::leftButtonUp() {
 
 void InputDevices_iOS::paste(const std::string& text) {
   const std::lock_guard<RoomLock> locked(*_lock);
-  _focus->input()->paste(text);
+  _focus->paste(text);
 }
 
 void InputDevices_iOS::releaseAll() {
