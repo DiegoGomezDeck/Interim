@@ -7,7 +7,7 @@ source "${TESTS_HOME}/assertions.sh"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 PROJECT="${ROOT}/iOS/Interim.xcodeproj/project.pbxproj"
 ASSETS="${ROOT}/iOS/Interim/Assets.xcassets"
-LAUNCH_SCREEN="${ROOT}/iOS/Interim/BeigeAltoScreen.storyboard"
+LAUNCH_SCREEN="${ROOT}/iOS/Interim/WholeAltoScreen.storyboard"
 
 imageNamed() {
    local contents="$1" wanted="$2"
@@ -93,18 +93,18 @@ assertEquals "Debug Release " "$(appConfigurations | cut -d ' ' -f 2 | tr '\n' '
 while read -r configuration name; do
    assertEquals "AppIcon" "$(settingOf "${configuration}" ASSETCATALOG_COMPILER_APPICON_NAME)" \
       "the app, ${name}, takes its icon from the AppIcon set"
-   assertEquals "BeigeAltoScreen" "$(settingOf "${configuration}" INFOPLIST_KEY_UILaunchStoryboardName)" \
-      "the app, ${name}, shows BeigeAltoScreen.storyboard while it launches"
+   assertEquals "WholeAltoScreen" "$(settingOf "${configuration}" INFOPLIST_KEY_UILaunchStoryboardName)" \
+      "the app, ${name}, shows WholeAltoScreen.storyboard while it launches"
    assertEquals "" "$(settingOf "${configuration}" INFOPLIST_KEY_UILaunchScreen_Generation)" \
       "the app, ${name}, asks for no generated, empty, launch screen"
 done < <(appConfigurations)
 
 SPLASH_NAME="$(launchScreenImage)"
 SPLASH="${ASSETS}/${SPLASH_NAME}.imageset/$(imageNamed "${ASSETS}/${SPLASH_NAME}.imageset/Contents.json" '{"idiom": "universal"}')"
-assertEquals "BeigeAlto" "${SPLASH_NAME}" \
-   "the launch screen shows the BeigeAlto image"
+assertEquals "WholeAlto" "${SPLASH_NAME}" \
+   "the launch screen shows the WholeAlto image"
 assertEquals "768x1024" "$(pngSize "${SPLASH}")" \
-   "the BeigeAlto set of the app's asset catalog names the 768 by 1024 splash, the Alto and Interim on a white page"
+   "the WholeAlto set of the app's asset catalog names the 768 by 1024 splash, the Alto and Interim on a white page"
 assertEquals "2" "$(pngColourType "${SPLASH}")" \
    "the splash is an RGB PNG, the plastic of its Alto in beige"
 assertEquals "#ffffff" "$(firstPixel "${SPLASH}")" \

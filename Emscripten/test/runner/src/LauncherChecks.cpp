@@ -1254,6 +1254,7 @@ void LauncherChecks::testTheSplashHasTheBeigeOfTheAlto(Report& report) const {
   const JSON              colors = page->evaluate(COLORS_OF_A_PICTURE, Base64::encoded(TestSite::readFile(_tests.build().app("splash.png"))));
   const std::vector<JSON> all    = colors.items();
   report.check("app: the splash draws the Alto in its beige", std::find(all.begin(), all.end(), JSON(BEIGE)) != all.end(), std::to_string(all.size()) + " colors");
+  report.check("app: the splash has no light blue", std::find(all.begin(), all.end(), JSON(LIGHT_BLUE)) == all.end(), std::to_string(all.size()) + " colors");
 }
 
 void LauncherChecks::testLauncherShowsTheBeigeOfTheAlto(Report& report) const {
