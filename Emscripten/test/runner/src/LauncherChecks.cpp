@@ -265,6 +265,7 @@ const std::string LauncherChecks::SECTION_TITLE_LOOK = R"js(([title, cards]) => 
   heading.scrollIntoView({ block: 'center' });
   const style = getComputedStyle(heading);
   const box   = heading.getBoundingClientRect();
+  const grid  = document.querySelector(cards).getBoundingClientRect();
   const text  = document.createRange();
   text.selectNodeContents(heading.querySelector('.title'));
   return {
@@ -274,7 +275,9 @@ const std::string LauncherChecks::SECTION_TITLE_LOOK = R"js(([title, cards]) => 
       font:      style.fontSize,
       help:      getComputedStyle(heading.querySelector('.help')).fontSize,
       padding:   style.paddingTop + ' ' + style.paddingBottom,
-      withCards: Math.abs(text.getBoundingClientRect().left - document.querySelector(cards + ' > li').getBoundingClientRect().left) < 1,
+      sides:     [box.left - grid.left, grid.right - box.right],
+      textInset: Math.round(text.getBoundingClientRect().left - box.left),
+      color:     style.backgroundColor,
       scrolls:   document.documentElement.scrollWidth > window.innerWidth
     }
   };
@@ -318,7 +321,7 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherListsTheRuns(report); });
   checks.add([this](Report& report) { testLauncherListsTheRoomsBeforeTheRuns(report); });
   checks.add([this](Report& report) { testLauncherTitlesTheRoomsAndTheRunsWithAShortHelp(report); });
-  checks.add([this](Report& report) { testLauncherPutsTheTitlesOfAWideWindowOnStripsAsWideAsIt(report); });
+  checks.add([this](Report& report) { testLauncherPutsTheTitlesOfAWideWindowOnStripsAsWideAsTheCards(report); });
   checks.add([this](Report& report) { testLauncherSaysWhatIsWrongWithARoom(report); });
   checks.add([this](Report& report) { testLauncherShowsTheDescriptionButNotTheHelpOfARun(report); });
   checks.add([this](Report& report) { testLauncherClampsTheTitleAndDescriptionOfACardToTwoLines(report); });
@@ -492,18 +495,18 @@ JSON LauncherChecks::colorsOfTheEdgesBeside(const JSON& title, const Page& page,
   return JSON::array({ edgeAt(0), edgeAt(width - 4) });
 }
 
-void LauncherChecks::testLauncherPutsTheTitlesOfAWideWindowOnStripsAsWideAsIt(Report& report) const {
+void LauncherChecks::testLauncherPutsTheTitlesOfAWideWindowOnStripsAsWideAsTheCards(Report& report) const {
   const int  width = 1600;
-  const JSON look  = JSON::parse(R"json({"font":"20px","help":"15px","padding":"10px 10px","withCards":true,"scrolls":false})json");
-  const JSON strip = JSON::parse(R"json([["18/20/23"],["18/20/23"]])json");
+  const JSON look  = JSON::parse(R"json({"font":"20px","help":"15px","padding":"10px 10px","sides":[0,0],"textInset":16,"color":"rgb(18, 20, 23)","scrolls":false})json");
+  const JSON gray  = JSON::parse(R"json([["188/188/188"],["188/188/188"]])json");
   const auto page  = openLauncher(App::withoutPROMs({}), Device::window(width, 900));
   page->waitedForFunction("() => document.querySelectorAll('#runs > li').length > 0", JSON(), App::STATUS_TIMEOUT_MILLIS);
   page->waitForNetworkIdle();
   for (const std::string kind : { "rooms", "runs" }) {
     const JSON title = page->evaluate(SECTION_TITLE_LOOK, JSON::array({ "#" + kind + "Title", "#" + kind }));
     const JSON edges = colorsOfTheEdgesBeside(title, *page, width);
-    report.check("app: on a wide window the title of the " + kind + " is, as on the iPad, on a strip from side to side of the window, taller and with a larger font, its text in line with the cards",
-                 title["look"] == look && edges == strip, title.stringify() + edges.stringify());
+    report.check("app: on a wide window the title of the " + kind + " is, as on the iPad, on a strip with the side margins of the cards, taller and with a larger font, its text as far inside as the texts of a card",
+                 title["look"] == look && edges == gray, title.stringify() + edges.stringify());
   }
   checkNoPageErrors(report, page->errors());
 }

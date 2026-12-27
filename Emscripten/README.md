@@ -486,7 +486,7 @@ snapshot, and its description and author, above the room's. The page types nothi
 
 The lobby shows the rooms first, under the title Rooms with the short help "Spaces with several Altos
 connected over Ethernet" beside it, as cards over the runs' grid (`#rooms`), the runs under Runs with
-"One Alto", as the iOS app's sections, each title on a strip as wide as the window, or, on a phone or in a narrow or low
+"One Alto", as the iOS app's sections, each title on a strip with the side margins of the cards, as on an iPad, or, on a phone or in a narrow or low
 window, on a `.caption`; with no room it shows neither title. Each room card has its
 name linked to `room.html?room=rooms/<file>`, its description, its number of Altos in a circle before its icons and its details: the label of
 each Alto, in the room's order. Its thumbnail is the room's `screenshot`, a path in `resources/` as a run's (for example

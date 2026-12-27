@@ -94,7 +94,7 @@ private:
   void testLauncherListsTheRoomsBeforeTheRuns(Report& report) const;
 
   void testLauncherTitlesTheRoomsAndTheRunsWithAShortHelp(Report& report) const;
-  void testLauncherPutsTheTitlesOfAWideWindowOnStripsAsWideAsIt(Report& report) const;
+  void testLauncherPutsTheTitlesOfAWideWindowOnStripsAsWideAsTheCards(Report& report) const;
 
   void testLauncherSaysWhatIsWrongWithARoom(Report& report) const;
 
