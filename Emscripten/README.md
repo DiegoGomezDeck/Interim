@@ -136,7 +136,7 @@ This folder is outside `cpp/`, so Babel never converts it.
 
 ## Build, test, run
 
-From the repository root, with `CONTAINER_RUNTIME=docker` (the emscripten/emsdk:6.0.12 image, and the image of
+`./run-web.sh` does it all. By steps, from the repository root, with Docker (the emscripten/emsdk:6.0.12 image, and the image of
 `test/runner/Dockerfile`: Debian's Chromium, chromedriver, WebKitGTK's driver, Xvfb and clang) or with a local emsdk
 (`em++` on the PATH), clang++ with libc++, Chrome and chromedriver (`CHROMIUM_EXECUTABLE` and `CHROMEDRIVER` name
 others):

@@ -3,6 +3,7 @@
 What whoever merges and publishes changes needs, apart from the [README](../README.md) and [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 - [Land a batch of patches](#land-a-batch-of-patches)
+- [Publish the web page](#publish-the-web-page)
 - [Check everything](#check-everything)
 - [The Java SDK](#the-java-sdk)
 - [Environment variables](#environment-variables)
@@ -18,6 +19,12 @@ mbox; the checks cover the commits it brought too, as GitHub has no ROMs or disk
 
 When the resulting tree is one that already passed every check on this computer, it only builds the wasm and pushes. Those trees are
 recorded in `~/.cache/interim/verified-trees`, unless something missing on the computer skipped a test.
+
+## Publish the web page
+
+`./publish-web.sh` downloads and makes the disks that are missing, builds the page from scratch and sends it with rsync, with only the disks,
+backgrounds and snapshots that a run or a room names. If it would delete files from the site, it shows them and asks first. The first time it asks
+where to publish, and remembers it in `~/.config/interim/publish-destination`.
 
 ## Check everything
 

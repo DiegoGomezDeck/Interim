@@ -51,41 +51,18 @@ Both platforms need them. The repository has no ROMs and no disks, as they are X
    has whole. They take about 2 GB and a few minutes. When all is well it ends by saying how many files it verified; when a site does not answer, run it again.
    The messages `fs: check_disk_descriptor: DiskDescriptor. not found` on the way are normal.
 
-That is enough for nearly every demo. These few need a disk that no site has, and that an emulated Alto makes on your computer. Make now, or any other day, only those you
-want, once each:
-
-| To open | Run first | It takes |
-|---|---|---|
-| The mail room, `network-mail`; the documents on a server, `network-poppy`; the photographs on it, `network-photos`; that server alone, `ivy` | `./build-ivy-pack.sh` | 7 to 25 minutes |
-| TeX, of which only the sources survive: `tex` and `network-tex` | `./build-tex-pack.sh` | 10 to 20 minutes |
-| Mockingbird, the score editor of the Dorado that we adapted to the Alto: `mockingbird` | `./build-mockingbird-pack.sh` | 15 to 30 minutes |
-| Straw, the editor of pages and photographs: `straw` | `./build-straw-pack.sh` | 5 to 15 minutes |
-| Beads, which squeezes the drawing of a chip: `beads` | `./build-beads-pack.sh` | 3 to 10 minutes |
-| SHAZAM, the animation program for children: `shazam` | `./build-shazam-pack.sh` | 4 to 15 minutes |
-| Poplar, the language for texts, rebuilt from its printed listing: `poplar` | `./build-poplar-pack.sh` | 4 to 15 minutes |
-
-Without its disk, such a demo does not start and says which script makes it. Some demos also have a prepared start, a [snapshot](docs/demos.md#snapshots), that no
-script downloads; without it they start from scratch.
+That is enough for nearly every demo. Seven more disks are on no site, and an emulated Alto makes them on your computer: they are for the mail and file server Ivy, TeX,
+Mockingbird, Straw, Beads, SHAZAM and Poplar. `./build-packs.sh` makes those you lack, in one to two hours, now or any other day. A demo without its disk says which
+script makes only that one.
 
 ### Run it on the web
 
-1. Install [Docker](https://docs.docker.com/get-started/get-docker/) and start it. Python 3 comes with the tools above.
+1. Install [Docker](https://docs.docker.com/get-started/get-docker/) and start it.
    On Linux, also [let your user run Docker without `sudo`](https://docs.docker.com/engine/install/linux-postinstall/), and log out and in again.
-2. Build the page, in a few minutes. The first time, Docker also downloads the Emscripten compiler, about 850 MB:
+2. Run `./run-web.sh`, and leave that terminal open; Control-C ends it. It downloads what is missing, builds the page and serves it. The first time it takes a few minutes more, as Docker downloads the compiler, about 850 MB.
+3. Open `http://127.0.0.1:8000/` in Chrome, Safari or Firefox, on the same computer. You see the Interim Alto Lobby, a page of cards with the rooms and the runs.
 
-   ```
-   CONTAINER_RUNTIME=docker ./build-wasm.sh MODE=release
-   ```
-
-3. Serve it, and leave that terminal open; Control-C ends it. If another program has the port 8000, `./serve-wasm.sh release 8001` uses 8001:
-
-   ```
-   ./serve-wasm.sh
-   ```
-
-4. Open `http://127.0.0.1:8000/` in Chrome, Safari or Firefox, on the same computer. You see the Interim Alto Lobby, a page of cards with the rooms and the runs.
-
-Without Docker, `./build-wasm.sh MODE=release` uses the `em++` of an [emsdk](https://emscripten.org/docs/getting_started/downloads.html) on your PATH.
+If another program has the port 8000, `./run-web.sh 8001` uses 8001. `./serve-wasm.sh` serves again the page you already built.
 
 ### Run it on an iPad or an iPhone
 
@@ -113,7 +90,7 @@ With a free account the app stops opening after 7 days: run it from Xcode again.
 
 ### Update it
 
-After `git pull`, run `./fetch-resources.sh` again, as new demos bring new disks; it keeps those you made. Then build the page or the app again.
+After `git pull`, run `./run-web.sh` again. For the iPad and iPhone, run `./fetch-resources.sh` and then the app from Xcode. Both keep the disks you made.
 
 ### Your first demo
 
@@ -157,6 +134,8 @@ the C++ tests.
 | `./test-acceptance.sh [release\|debug]` | Builds and runs the C++ acceptance tests in parallel, on the real ROMs and disks (release by default) |
 | `./test-wasm.sh [release\|debug]` | Builds and runs the web host's unit and browser tests |
 | `./test-ios.sh [whole]` | On a Mac with Xcode, builds the iPad and iPhone app and runs its tests on the simulator of an iPad, and on that of an iPhone only those that depend on the device (all with `whole`) |
+| `./run-web.sh [port]` | Downloads what is missing, builds the web page and serves it |
+| `./build-packs.sh` | Makes, on an emulated Alto, the disks that no site has and that you lack |
 | `./build-wasm.sh MODE=release` | Builds the web page into `build/InterimEmscripten/release/app/` |
 | `./serve-wasm.sh [release\|debug] [port]` | Serves the page at `http://127.0.0.1:8000/` with the local `resources/restricted`; the browser asks for each file before it uses its copy (`Cache-Control: no-cache`), so a reload shows the last build |
 | `./benchmark.sh` | Boots xmsmall.dsk for 60M microcycles in release and prints the speed |
