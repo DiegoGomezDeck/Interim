@@ -98,7 +98,7 @@ With a free account the app stops opening after 7 days: run it from Xcode again.
 ### Your first demo
 
 In the Lobby choose **Pinball**. The Alto starts from its disk and, in a few seconds, shows the Executive, where you type commands. The help has the command to type, `Pinball`, what you will see, and the keys of the game. Using Interim, below the help, says which key of today is each key of the Alto and how to press the three buttons of its mouse.
-The help is on the right; where it does not fit, the button Help opens it on the web, and a swipe from the right edge on the iPad and iPhone.
+The help is on the right; where it does not fit, the tab at the right edge opens it, and on the iPad and iPhone also a swipe from that edge.
 
 ## What it emulates
 

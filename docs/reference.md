@@ -43,8 +43,8 @@ A run that names no Trident pack or no printer is an Alto without that board.
 - **Web** ([Emscripten/README.md](../Emscripten/README.md)): the core in WebAssembly drawing on a canvas. The Interim Alto Lobby at
   the site's root shows as cards the rooms and then the runs of the Highlights, with a button for All and one for each icon, and a search that also looks in the commands;
   `room.html?room=...` boots a room or a run, which is a room of one Alto, shows a splash until the first frame, and has a
-  panel with its help and a card for each Alto with its speed, the activity of its hardware, a list of its
-  `commands` with a ▶ button that types the chosen one, its drives and the sheets of its printer. Each Alto runs in a Web Worker of its own and those on the cable together in
+  panel with its help and a card for each Alto with its speed, the steps of its turn with buttons that type their
+  commands, the sheets of its printer, its drives and the activity of its hardware. Each Alto runs in a Web Worker of its own and those on the cable together in
   one. On a touch screen a finger moves the mouse, and the page shows its three buttons. A run is a JSON file in
   `resources/runs/` naming the system (Alto I or Alto II XM), the control RAM, the packs, the
   printer and the background, a color or an image, around the Alto's screen.

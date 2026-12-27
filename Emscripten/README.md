@@ -95,8 +95,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   `html/room.html` (the page that runs the Altos of a room or a run; each canvas shows `html/splash.png`, the iOS launch splash, pixelated,
   while the page fetches and until its first `Module.onAltoActivity`, the first frame, and keeps it when the Alto cannot start; the page around them is
   plain gray, or the background of the room or run, so no dither blurs the edges of the Alto screen), `html/alto.html` (the address of a run before it opened in `room.html`: it goes there, so a saved link works), `html/interim.css` (the dark look both pages share, the lobby on
-  `--desktop-gray`, the flat gray with half the light of white that the 50% black and white dither of the Smalltalk desktop looks like from afar,
-  because the dither itself flickers while the page scrolls; `--desktop` is that dither, which a room offers as its background: a 2 by 2 PNG drawn pixelated
+  `--beige`, the color of the Alto's plastic; `--desktop` is the 50% black and white dither of the Smalltalk desktop, which a room offers as its background: a 2 by 2 PNG drawn pixelated
   with one CSS pixel per check, the size of an Alto pixel on the canvas: one device pixel at 1x, 2 by 2 at 2x, and still black and white at 1.25x, where
   checks of 1 and 2 device pixels alternate (a CSS gradient turns gray there); texts outside a panel sit on a `.caption`; a `<code>` too long for its line, as a long command, wraps, anywhere if it must,
   so no text scrolls the page sideways),
@@ -122,7 +121,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   its help says; with or without them, no run, a missing or wrong run, missing
   PROMs, Alto II XM or Alto I, or `ROM/ACSOURCE.OLD` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
   lobby, its rooms before its runs, the screenshot of their first Alto and the problem of a wrong room, `room.html` (every Alto of the room started in
-  the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, the one of `runs/xmsmall.json`, which starts focused, with the keyboard and no Overview button, a ? typed on the focused Alto, the panel with the help of a room, of a run and of a room with none, beside the room or over it, and the command of a step typed on its Alto, each Alto's title, the background and the border chosen in the panel, and the card a title opens with its description, speed, hardware activity, drives, printed sheets, screenshot, help and commands, a run and a room opened from the computer, a run in a phone, the command typed on it only, one Alto alone, a stop for each pinch on the trackpad and with two fingers, the Altos moving to their places, or at once with reduced motion, which every other check asks for, the screens at whole device pixels when there is room for less than a tenth above them, the focused music Alto heard and no other, the power button of a room with an Alto of each `power`, the problem of a wrong room, the choice between starting from scratch and a snapshot, and `SetTime` on the `time-server` room opened from its snapshot, when it is there; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time), its Highlights, its filters and its search, and its Open…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the lobby's
+  the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, the one of `runs/xmsmall.json`, which starts focused, with the keyboard and no Overview button, a ? typed on the focused Alto, the panel with the help of a room, of a run and of a room with none, beside the room or over it, and the command of a step typed on its Alto, each Alto's title, the background and the border chosen in the panel, and the card a title opens with its description, speed, hardware activity, drives, printed sheets, screenshot, help and commands, a run and a room opened from the computer, a run in a phone, the command typed on it only, one Alto alone, a stop for each pinch on the trackpad and with two fingers, the Altos moving to their places, or at once with reduced motion, which every other check asks for, the screens at whole device pixels when there is room for less than a tenth above them, the focused music Alto heard and no other, the power button of a room with an Alto of each `power`, the problem of a wrong room, the choice between starting from scratch and a snapshot, and `SetTime` on the `time-server` room opened from its snapshot, when it is there; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time), its Highlights, its filters and its search, and its Open…, the Download of a pack (see "Download pack"), the screenshots (see "Screenshot"; the lobby's
   thumbnail is a PNG served by a route).
   `interim-browser-tests` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
   It runs its independent checks one a core at a time, each in a browser session of its own (`INTERIM_CONCURRENT_CHECKS` sets
@@ -152,7 +151,7 @@ with the pointer locked does the Alto cursor follow it to every edge of the scre
 
 The left, middle and right buttons are the Alto's RED, YELLOW and BLUE. An Option+click (Alt+click outside a Mac) of
 the left button is YELLOW, so a trackpad or a one- or two-button mouse gives all three: the button stays YELLOW until
-the click's release, even when Option is let go first. Using Interim, the last part of the panel of a room, says so.
+the click's release, even when Option is let go first. Using Interim, a part of the panel of a room, says so.
 
 On a touch screen the Alto screen is a trackpad (`Trackpad`, in `cpp/InterimHost`): a finger dragged anywhere on it
 moves the cursor from where it is, as far over the screen as the finger goes, and a tap clicks RED where the cursor is.
@@ -281,8 +280,8 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
 - `entry`: optional, also in a room, the name of the entry of the Encyclopedia that tells the story of the program, `"pygmalion"` for
   `resources/help/encyclopedia/pygmalion.html`. The card in the lobby and in the iOS app leads to it with Its story, and so does the page of the demo.
 - `commands`: optional, a list of alternatives the user may type, each `{"label": "Start Smalltalk-76", "text":
-  "resume xmsmall.boot"}`, both strings and not empty; none when absent. `room.html` shows them in one row
-  of the card of the Alto: a list with the chosen one, its label over its text, and a ▶ button. The button, enabled once the Altos run, types the text and
+  "resume xmsmall.boot"}`, both strings and not empty; none when absent. `room.html` shows
+  those that no step of the help types under More commands, each with its label and a button: at the end of Help in a run, in the card of the Alto in a room of several. The button, enabled once the Altos run, types the text and
   RETURN through the paste (`PastedText`) and gives the Alto the keyboard. The user presses it
   when the Alto is ready for it: the page never types by itself, nor tells whether the Alto is ready. Other values are a
   problem, which `room.html` and the iOS app say as for the other fields:
@@ -387,8 +386,8 @@ relative to the page:
 http://127.0.0.1:8000/room.html?room=runs/st80-maststlk.json
 ```
 
-With no `room` it boots nothing and fetches nothing: its status says to choose one in the Lobby or to open one from the
-computer in Info, which it opens. `alto.html?run=runs/<file>`, the address of a run before, goes to `room.html?room=runs/<file>`.
+With no `room` it boots nothing and fetches nothing: its status says to choose one in the Lobby, which also opens one from the
+computer. `alto.html?run=runs/<file>`, the address of a run before, goes to `room.html?room=runs/<file>`.
 
 The page fetches the run, then its PROMs and packs, and starts the Alto of the run's system with its control RAM.
 A run that cannot be fetched, is not JSON, names a system other than the Alto I or the Alto II XM or
@@ -408,7 +407,7 @@ on top (No screenshot until one is saved), its name, its description, its help, 
 anywhere on a card opens `room.html?room=runs/<file>`. The card of a backport (`backport` in its JSON) says so in a label of the accent color, before everything else but Its story, the link of a card with an `entry` to the Encyclopedia. Before the details each card, a run's or a room's, draws what the demo has (`LobbyIcons` of `cpp/InterimHost`), with its name
 on hover: Ready to use, a room or a run with a snapshot that `snapshots.json` lists as saved; its topics, one or several of Smalltalk, Games, Demos, Office, Network, Programming, Tests and System,
 the `"topics"` of the JSON of the run or of the room (`["smalltalk", "programming"]`); Sound, a run with
-`"playsAudioDAC": true` (its programs play through the audio DAC) or `"utilityPort": "loudspeaker"`; and Printer, one with `"printer": "dover"` or `"utilityPort": "hytype"`. A new run or room says its own in its JSON. Open… in its header opens a file of the computer, and `room.html` with no run has its Info open;
+`"playsAudioDAC": true` (its programs play through the audio DAC) or `"utilityPort": "loudspeaker"`; and Printer, one with `"printer": "dover"` or `"utilityPort": "hytype"`. A new run or room says its own in its JSON. Open… in its header opens a file of the computer;
 `room.html` links back to it as Lobby; once its Altos run, the button first asks in a dialog (`#lobbyQuestion`), as the iOS app does and with the
 same texts (`BackToLobby` of `cpp/InterimHost`), as they are switched off and lose what they had in memory. Closing the tab or going
 Back in the browser asks nothing. The lobby reads `runs/index.json`, the run files as a JSON array, which the build writes with
@@ -417,8 +416,8 @@ and the runs and rooms that no longer exist leave the built page.
 
 ### General help
 
-Help in the lobby's header (`#openHelp`) shows and hides a panel (`#lobbyHelp`), which the × at its top left closes too, with `help/using-interim.html`, the general
-help of the apps: the drawing of the Alto's keyboard with the key of today for each one, the mouse, the touch screen, the keyset, the rooms and how to keep the work.
+Using Interim in the lobby's header (`#openHelp`) shows and hides a panel (`#lobbyHelp`), which the × at its top left closes too, with `help/using-interim.html`, the general
+help of the apps, only what is particular to the simulator: the drawing of the Alto's keyboard with the key of today for each one, the mouse, the fingers, the keyset, the Altos on the screen, the printed sheets and how to keep the work.
 A room has it in its panel. Its link to the keyboard demo opens the run `keytest` in a tab of its own, so a room keeps
 running. `interim.css` hides what is only for the iOS app (`.onlyIOS`). It also keeps the text of every button from being selected, here
 and in the iOS app, where a touch that selects it types nothing.
@@ -439,7 +438,7 @@ their own, so a room keeps running.
 
 Encyclopedia in the lobby's header (`#openEncyclopedia`), or on a phone the link in the text on the Alto, opens `encyclopedia.html`: the list of the
 entries, `help/encyclopedia.html`, or with `?entry=<name>` the entry `help/encyclopedia/<name>.html`, and the list when nobody wrote it. The page needs no wasm. Its × goes from an entry to the list and
-from the list to the lobby, and its header has the demo of the entry, which opens in another tab. `encyclopedia.css` is its look, white pages on the Alto's gray, which the iOS app
+from the list to the lobby, and its header has the demo of the entry, which opens in another tab. `encyclopedia.css` is its look, white pages on the beige of the Alto's plastic, which the iOS app
 uses too. The build copies the pictures to `encyclopedia/pictures/`, beside the page, where the same `src` finds them as in the iOS app.
 How to write an entry is in [`resources/help/README.md`](../resources/help/README.md#the-encyclopedia).
 
@@ -595,7 +594,7 @@ servers; then System creates the directory `<Poppy>`, which anyone may read and 
 documents or the photographs gets only them.
 
 A run file is a room of one Alto too: `room.html` starts it focused and with the keyboard, under the run's name, with
-no Overview button, its commands offered from the start and its description and help in the panel. What is wrong with it is
+no Overview button, and its description and its help, with the steps and the commands, in the panel. What is wrong with it is
 said in the words of `RunJSON`. The lobby opens the runs there:
 
 ```
@@ -614,58 +613,59 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   moves the focus there; a click on the focused screen locks the pointer on it, and Esc releases it. A click that
   focuses only focuses: its press, its release and its click reach no Alto and lock no pointer, even when the focused
   screen grows under the mouse.
-- Its story in the masthead (`#roomStory`, only its book on a phone), in a room or a run with an `entry`, opens it in another tab, so the Altos keep running. A snapshot made before
+- Its story, at the top of the panel (`#roomStory`), in a room or a run with an `entry`, opens it in another tab, so the Altos keep running. A snapshot made before
   its demo had an entry keeps the button.
-- The Overview button in the masthead (`#roomOverview`, disabled in the overview and hidden in a room of one Alto) goes back to the overview.
+- The Overview button at the top of the panel (`#roomOverview`, disabled in the overview and hidden in a room of one Alto) goes back to the overview.
 - A pinch, with two fingers on a touch screen or on a trackpad, goes one stop, and does not zoom the page: from the overview,
   spreading over an Alto shows it at whole device pixels, then filling the free space, then alone; pinching together goes back. A
   stop that looks the same as the one it leaves is skipped, and so are whole pixels that show the focused Alto less than 1.2
   times as large as the overview does.
-- Each Alto has a title (`html/alto-title.js`), the `label` the room file gives it, blue when it is focused and gray otherwise, as long as the short side of its screen, with the name at its start and the speed and the icon at its end: above its screen or turned on
+- Each Alto has a title (`html/alto-title.js`), the `label` the room file gives it, 36 px tall, black on light blue when it is focused and white on gray otherwise, as long as the short side of its screen, with the name at its start and the speed and the icon at its end: above its screen or turned on
   its left, whichever leaves the screens larger; in the overview, turned titles change the rows of the screens only when they are at least 1.1 times as large; with focus, the place is chosen first for the focused Alto and then for the others, all alike. Its name opens and closes the Alto's card; its icon shows the Alto alone, filling the window
-  over the masthead and the panel (not the browser's full screen, which Esc leaves and Bravo needs), and brings the room back.
+  over the panel (not the browser's full screen, which Esc leaves and Bravo needs), and brings the room back.
 - The title of each Alto, focused or not, shows its speed (`html/alto-speed-bars.js`): a bar for each second, as many as fit up to the last 40, as high as
-  its part of real time, green at real time and red below it, a dotted line at the average of the bars and the speed now. It
+  its part of real time, light blue at real time and red below it, a dotted line at the average of the bars and the speed now. It
   turns with the title, and a title with no room for a bar keeps the name and the speed now. The Worker of the Alto keeps its
   `SpeedBars` (`cpp/InterimHost`) and `SpeedBarsObject_Emscripten` gives them to `Module.onAltoSpeedBars` once a second; the page draws them.
-- Show the title bars, in Info, checked at first, hides or shows the titles of all the Altos, for a picture of the room without them. The screens stay where they
+- Title bars, in Appearance, the last part of the panel, folded at first, is on at first and hides or shows the titles of all the Altos, for a picture of the room without them. The screens stay where they
   are. A hidden title shows while the pointer is over its place, so its icon still brings the room back from an Alto alone.
 - Background and Border, under it (`html/room-look.css`), are for pictures too: they show where the display of each Alto ends. Background paints the page behind the Altos
-  black, gray, white or with the dither of the Smalltalk desktop, also behind an Alto alone; Room's, the choice at first, is the background the room says, or gray when it says none. The Alto has no gray, so its screen always stands out on it.
+  black, gray, white, beige or with the dither of the Smalltalk desktop, also behind an Alto alone; Original, the choice at first, is the background the room says, or gray when it says none. The Alto has no gray, so its screen always stands out on it.
   Border draws a line of 2 px, black, the choice at first, or white, outside the screen of every Alto; None leaves the thin gray one of the screens without the focus. The screens do not move, so a screen that takes the whole
   width shows no border at its sides. Neither choice is kept: a room opens on its background, with the black border and the titles, so without the titles it is ready for a picture.
-- The card of an Alto (`html/alto-card.js`), translucent, over its screen's corner, one open at a time, has at its top, always in sight, the × that closes it, its name and Power off, at the other end from the ×. It shows its machine, speed, red below real time, description,
-  the activity of its hardware (`html/alto-activity.js`, see "Hardware activity"), its commands (`html/alto-commands.js`: a list that shows the chosen one, its label over its text in monospace, and a ▶ button as high as both that types it; the chosen one stays chosen), the sheets of its Dover (`html/alto-printer.js`), its drives (`html/alto-drives.js`) and its help, the last two folded. It opens for any Alto without moving the focus. A command, enabled once every Worker has
-  started, closes the card, focuses its Alto, types the command on it only, through its Worker, as a paste, and gives
+- The card of an Alto (`html/alto-card.js`), translucent, over its screen's corner, one open at a time, has at its top, always in sight, the × that closes it, its name, its status and its speed, red below real time, and under them Screenshot and Power off. In a room of several Altos come then the steps of the turn, each command with a Type button, the button of the next turn and the commands that no step types. Below, folded, are
+  the printed sheets (`html/alto-printer.js`), This Alto, with its model and its drives (`html/alto-drives.js`), and
+  the activity of its hardware (`html/alto-activity.js`, see "Hardware activity"). It opens for any Alto without moving the focus. A command, enabled once every Worker has
+  started, focuses its Alto, types the command on it only, through its Worker, as a paste, and gives
   `#roomScreens` the keyboard. The keys, clicks and moves on titles and cards do not reach the Alto.
 - Power off, in the card of an Alto whose run has a power button, turns that Alto off, as its switch did: it loses its memory and keeps its packs, so it asks first. See "Power".
-- Drives, in the card, shows the pack of each Diablo drive. Download pack asks its Worker for the pack as the Alto has it now, with what it wrote
-  (`lanePackImage`). From my computer… puts a `.dsk` of the computer in the drive and starts the Alto's lane again in a new Worker: that Alto,
+- This Alto, in the card, shows the pack of each Diablo drive. Download asks its Worker for the pack as the Alto has it now, with what it wrote
+  (`lanePackImage`). Change… puts a `.dsk` of the computer in the drive and starts the Alto's lane again in a new Worker: that Alto,
   and those on its cable. The other Altos go on. The page's address does not keep that pack.
 - Screenshot, in the card, saves the Alto's screen as a PNG named after its run (`<run>.png`, `<room>-<n>.png` in a room).
-- Save a snapshot…, in Info (`html/save-snapshot.js`), takes the room as it is at that moment and asks its name and what it carries, its disks and its ROMs, all by default, and a description and an author, which may stay empty. Each Worker
+- Snapshot, at the top of the panel (`html/save-snapshot.js`), takes the room as it is at that moment and asks its name and what it carries, its disks and its ROMs, all by default, and a description and an author, which may stay empty. Each Worker
   gives the Altos of its lane (`laneSnapshot`), once its cable is silent, and the page joins them with the JSON of the room (`snapshotToSave`). Without the disks it fetches the original packs, to
   keep only what changed; a pack that the server does not have stays whole. The browser downloads the file, `<room>-<date> <time>.snapshot`, and neither the page nor the server keeps it. It says why
   it saves none: an Alto that has halted, or a pack of the computer in a drive that the room has empty, as the room could not open it.
-- Open a snapshot, room or run from my computer…, in Info, and Open…, in the lobby, open a file of the computer (`html/opened-files.js`). A JSON, room or run, starts with its packs from the server. The page keeps its text in
+- Open…, only in the lobby, opens a file of the computer (`html/opened-files.js`). A JSON, room or run, starts with its packs from the server. The page keeps its text in
   the tab's `sessionStorage` and loads itself again as `room.html?opened=<file>`, so a reload keeps it; another tab says to open it again.
   A snapshot, known by its first bytes, starts where it was saved in the room it carries (`roomCarriedBy`), which the server need not have, nor its packs, nor the PROMs; Help shows its description and author, if it has them;
   one saved without its disks or its PROMs takes from it those it lacks, and the page puts the disks back in it (`wholeSnapshot`) before the Workers start. The browser keeps the last one opened in its `indexedDB`, as it takes megabytes, and the page is `room.html?snapshot=<file>`.
   One that is damaged, or was saved before snapshots carried their room, is not started, and the status says why.
 - The status says why a room is not started ("Not started: ...") and which Altos have no pack in drive 0, so nothing boots on them.
-- On a phone every control of the page and the card is at least 44 px tall, and the masthead is one line with the name of the room.
+- On a phone every control of the page and the card is at least 44 px tall, and the page has no bar above the room, whose name is at the top of the panel.
 - The Altos move to their new places in 0.3 s when the focus or the stop changes, at once when the window changes its size or the browser asks for reduced motion.
 - Each Alto's halt stops only that Alto, and the page keeps the halts in `window.interimHalts`.
-- The panel at the right (`#roomPanel`) has four parts that fold, each with its own scroll: Info, the room's name,
+- The panel at the right (`#roomPanel`) has the × that closes it, the room's name and, as buttons with an icon, Lobby, Overview, Snapshot and Its story, and then four parts that fold, each with its own scroll: Info, the room's
   description and background credit, Where its packs and PROMs come from (`#roomOrigins`, folded; unfolding it folds Help), the `Origins` of what its Altos run, Help (`html/help-panel.js`), the text of `help/rooms/<file>.html`, or of
-  `help/runs/<file>.html` for a run. Each step names the Alto it is for, and its buttons, enabled once every Worker has
-  started, focus that Alto, type the command on it and give it the keyboard. A room or run without a text there shows the
-  `help` of its JSON. The last part, Using Interim, is the general help (below), folded until the user opens it, which folds Help. In a window at least 1100 pixels wide and wider than tall the panel stays open beside the room; in a
-  smaller one it is closed, but with no room to start, and the button Help opens it over the room, translucent. The × at its top left (`#closeRoomPanel`), which does not scroll, closes it, and gives the keyboard back to the Altos; Help does too.
+  `help/runs/<file>.html` for a run. In a run it has the steps, whose buttons, enabled once every Worker has
+  started, type the command on its Alto and give it the keyboard. In a room it has the turns: the button of each focuses its Alto and opens its card with the steps of the turn. A room or run without a text there shows the
+  `help` of its JSON. Using Interim is the general help (below), folded until the user opens it, which folds Help, and the last part is Appearance. In a window at least 1100 pixels wide and wider than tall the panel stays open beside the room; in a
+  smaller one it is closed, but with no room to start, and the tab at the right edge opens it over the room, translucent. The × at its top left (`#closeRoomPanel`), which does not scroll, closes it, and gives the keyboard back to the Altos.
 - The focused screen has no border; every other screen has a thin gray one.
 - The page shows behind the Altos the room's `backgroundColor`, `backgroundImage` and `backgroundFit`, keys a room file
-  says as a run file does (`html/background.js`), gray (`#808080`) when it says none of the first two, black around an image with no color, and its `backgroundCredit` in the bar under
-  the masthead. The lobby paints the room's card with its `backgroundColor`, seen where its texts are beside the screenshot, as on a phone. What the runs say of a background does
+  says as a run file does (`html/background.js`), gray (`#808080`) when it says none of the first two, black around an image with no color, and its `backgroundCredit` in
+  Info. The lobby paints the room's card with its `backgroundColor`, seen where its texts are beside the screenshot, as on a phone. What the runs say of a background does
   not show in a room.
 - A screen with room for less than a tenth above whole device pixels for each Alto point shows them pixel for pixel; any other fills its room.
 
@@ -759,7 +759,7 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
   `ActivityJSON` to `Module.onAltoActivity` (one call a frame), and calls `startFrame()`, the one modifier: every other method is a query.
 - **What it shows:**
   - Running / Halted (`Alto::isHalted`).
-  - A bar of the frame's cycles by group (emulator, disk = KSEC + KWD + TRIDENT OUT + TRIDENT IN, Ethernet, memory
+  - The frame's cycles by group (emulator, disk = KSEC + KWD + TRIDENT OUT + TRIDENT IN, Ethernet, memory
     refresh = MRT, display = DWT + DHT + DVT + CURT, other) and each task's cycles by its microcode name
     (`MicrocodeNames::task`), the manual's title on hover. The Trident tasks 3 and 17B appear on a run with the Trident
     board, the Orbit task 1 (in the other group) on a run that prints on the Dover; an unused task appears only when it ran.
@@ -778,7 +778,7 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
   - The DAC's samples per frame.
 - **One source:** `ActivityJSON` gives each task its group (`TaskGroup`) and each drive the place of its heads as text
   (`HeadsPlace`), which the pages show as they come. The iOS app's `ActivityText` takes the place from `HeadsPlace` too.
-- **In the card of an Alto** (`html/alto-activity.js`): Running / Halted / Off, the bar, the lights and cylinder of DP0 and DP1,
+- **In the card of an Alto** (`html/alto-activity.js`): Running / Halted / Off, a light blue bar for each group of tasks with its name and its part of the frame, the lights and cylinder of DP0 and DP1,
   a row for each Trident drive of its run and the Ethernet task's cycles; "Details", folded, has each task's cycles, the
   MPC, the Nova PC, the head and sector of each drive and the DAC. Every Alto of a room shows its own, focused or not. A closed card draws nothing; one
   that opens draws the last frame, so an Alto that halted says Halted.

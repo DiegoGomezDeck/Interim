@@ -20,19 +20,19 @@ screen, never off the page. On an iPhone 15 (393 by 852 points, 59 above the pag
 is 393 by 524 points, 176.3 points down, and moves up to 59 points down, 392.4 by 523.2, when the 235.8 point keyboard
 opens; on an 11-inch iPad (24 above the page and 20 below) the pixel perfect screen is 606 by 808 points, 195 points
 down, and 55 with the 280 point keyboard open. The right panel is an overlay: it lies over the screen, which keeps
-its size and shows through the panel's dark background at 0.8 alpha, so reading the info never makes the display
+its size and shows through the panel's black background at 0.65 alpha, so reading the info never makes the display
 smaller. With the keyboard and the keyset open on an 11-inch iPad in portrait (834 by 1194 points) the antialiased
 screen is 534 points wide, the page the keyset leaves, with the right panel open or not; docked, the right panel left it
-174, about a fifth of the page. The right edge, 360 points wide, has the × that closes it, Lobby and Save at its top, the Title bars box, the choices of Background and Border side by side, and the info of the room
-below them, down to the bottom (`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard with
+174, about a fifth of the page. The right edge, half the short side of the iPad wide, 417 points on an 11-inch one, in landscape too, has the × that closes it, the name of the room and Lobby, Overview, Snapshot and Its story at its top, and below them, down to the bottom,
+Info, Help, Using Interim and Appearance, which fold (`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard with
 the ×, Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset, under its ×. On an iPad the right panel opens by itself,
 with the help in it, each time a run, a room or a snapshot starts, and covers part of the screen until it is closed or swiped away; on an
 iPhone it waits for the swipe. When an Alto halts, its card
 opens by itself to show why.
 
 The panels fit the page at each layout (`PanelThicknesses`): on every iPad, from the iPad mini (744 points wide) up,
-they keep the thicknesses told here, 280 points for the keyboard, 300 for the keyset and 360 for the right panel; on a
-narrower page, as an iPhone's, each takes the share of the width it takes on the iPad mini, at most: the keyboard 0.6
+they keep the thicknesses told here, 280 points for the keyboard, 300 for the keyset and half the short side for the right panel; on a
+narrower page, as an iPhone's, each takes a share of the width, at most: the keyboard 0.6
 of it, the keyset 0.45 and the right panel 0.9. On an iPhone SE (375 by 667 points) they are 225, 168.75 and 337.5
 points, and the keyboard leaves the antialiased screen 331.5 points of its 375; on an iPhone 15 (393 points wide)
 235.8, 176.85 and 353.7. The row of Paste and the mouse buttons keeps its share of the keyboard panel, 52 of 256
@@ -41,55 +41,53 @@ points, so on an iPhone SE the keys are about 17 points wide and 27 tall.
 ## Info
 
 The room the screen leaves shows the `backgroundImage` of the run or of the room, or its `backgroundColor` (see the web's README; `RunBackground`; over an image each panel has a black rim on its inner edge, `EdgePanelView`), plain gray (`#808080`) when it says neither, and black around an image with no color, so that no dither blurs the edges of the Alto screen (the lobby is on
-`DesktopDither::flatGray`, the gray that the dither of the Smalltalk desktop looks like from afar, because the dither itself flickers while it scrolls, and shows the card of a run or a room on its `backgroundColor`, `RunBackground`). The right panel shows the room's or the run's name and description,
+the beige of the Alto's plastic, `LobbyPalette`, and shows the card of a run or a room on its `backgroundColor`, `RunBackground`). The right panel shows the room's or the run's name and description,
 with the commands between backticks in a monospaced font, the `backgroundCredit` of its image and where its packs and PROMs come from (`InfoView`, `InfoText::of`). How the
-fingers, a mouse and a keyboard work the Alto is in Using Interim (Help). It scrolls when longer than its room. What belongs to one Alto is in its card.
+fingers, a mouse and a keyboard work the Alto is in Using Interim. It is as tall as its text and scrolls when longer than its room. What belongs to one Alto is in its card.
 
 ## The card of an Alto
 
 A tap on the title of an Alto opens its card (`AltoCardView`, laid out by `AltoCardLayout` of `cpp/InterimHost`) over the
-room, translucent, without taking the focus; another tap, or the × at its top left, closes it, and one is open at a time. It shows
-the Alto's status: running, at its speed once a second (in red below real time), or where it halted; under it the hardware
-activity of each frame, as the web shows it (`ActivityText`): the cycles each task ran, the emulator's MPC and the Nova PC, the
-read, write and seek lights of each drive and where its heads are, and the DAC's samples; then its Alto and control RAM, its
-description and help and the packs in its drives (`InfoText::ofAlto`), the sheets its Dover printed (Printer), and its `commands` in one row: a list that shows the chosen one, its
-label over its text in monospace, and at its right a ▶ button that focuses the Alto, types the chosen command and closes the card. The
-chosen command stays chosen. Between the info and the commands, Screenshot shares the screen of the Alto as a PNG of 606 x 808, a pixel for each of its points, named after its run
+room, translucent, 393 points wide on an iPad, without taking the focus; another tap, or the × at its top left, closes it, and one is open at a time, beside the right panel if that is open too. At its top it shows
+its name and the Alto's status: running, at its speed once a second (in red below real time), or where it halted; under them Screenshot and Power off. In a room of several Altos come then the steps of the
+turn, each command with a Type button that focuses the Alto and types it, the button of the next turn and the commands that no step types; a room of one Alto has all that in the right panel. Below, folded, are
+Printed sheets, if it has a printer, This Alto, with its model, its control RAM and the packs in its drives (`InfoText::ofAlto`), and Hardware activity, as the web shows it: a light blue bar for each group of tasks with its part of the frame, the
+read, write and seek lights of each drive and where its heads are, and in Details the cycles each task ran, the emulator's MPC and the Nova PC, and the DAC's samples. Screenshot shares the screen of the Alto as a PNG of 606 x 808, a pixel for each of its points, named after its run
 as on the web (`ShareSheet`): Photos, Files, Copy or another app. `InterimMachine_iOS` keeps its card up to date.
 
-Right of its name, which takes two lines when it is long, at the other end from the ×, the card has Power off / Power on, unless the `power` of its run or machine is `"auto"`. An Alto that is off has a black
+Beside Screenshot the card has Power off / Power on, unless the `power` of its run or machine is `"auto"`. An Alto that is off has a black
 screen with Power on in its middle, whatever its `power` says. Power off asks first (`PowerOffQuestion` of `cpp/InterimHost`), Power on does not: powering it off loses its memory and keeps its packs, its host address and
 its printed pages; the other Altos go on. A room with an Alto off can be saved, one with a halted Alto cannot.
 
 ## Help
 
-Under the buttons the right panel has three parts, Info, Help and Using Interim, each with its own scroll; a tap on its title (▼, ▶) folds
+Under the buttons the right panel has four parts, Info, Help, Using Interim and Appearance, each with its own scroll; a tap on its title (▼, ▶) folds
 or unfolds it, and the others take its space (`PanelPartsLayout` of `cpp/InterimHost`). Using Interim starts folded, and it and Help
 fold each other. It is the general help of the apps, `resources/help/using-interim.html`: the drawing of the Alto's keyboard with the key of today for each
-one, the fingers, the mouse, the keyset and how to keep the work. Help in the bar of the lobby shows it too, on a page of its own
-(`HelpPageViewController`), its title light on the dark bar of the lobby in both appearances of the device. On an iPhone, or in a narrow window, the buttons of that bar, Open a snapshot, Encyclopedia, Help and Credits, are in a menu, More, so that the title is whole. Its link to the keyboard demo opens the run `keytest`, after asking when a room is open. Help is the text of
+one, the fingers, the mouse, the keyset, the Altos on the screen, the printed sheets and how to keep the work. Using Interim in the bar of the lobby shows it too, on a page of its own
+(`HelpPageViewController`), its title light on the dark bar of the lobby in both appearances of the device. On an iPhone, or in a narrow window, the buttons of that bar, Open a snapshot, Encyclopedia, Using Interim and Credits, are in a menu, More, so that the title is whole. Its link to the keyboard demo opens the run `keytest`, after asking when a room is open. Help is the text of
 `resources/help/` of the room or the run, the one the web shows: `HelpPage` (`cpp/InterimHost/help`) makes it a page and
 `HelpView` shows it in a `WKWebView` with the web's `interim.css`. "Bundle runs" copies both into the bundle's `help`, with the pictures of the Encyclopedia and its `encyclopedia.css`. A
-button of a step focuses the Alto of the step, types the command on it and gives the hardware keyboard back to it. A site a text
+button of a step focuses the Alto of the step, types the command on it and gives the hardware keyboard back to it. The help of a room of several Altos has its turns: the button of each focuses its Alto and opens its card with the steps of the turn (`HelpTurns`). A site a text
 links to opens in the browser, and the room stays in the app.
 
 ## Encyclopedia
 
 The stories of the programs, the entries the web shows (`resources/help/encyclopedia/`, see its [README](../resources/help/README.md#the-encyclopedia)):
 `HelpPage` makes each a page in the web's look and a `HelpPageViewController` shows it. In the lobby Encyclopedia, in its bar, pushes the list, and Its story, a button on
-the card of a run or a room with an `entry`, pushes the entry; VoiceOver has it as an action of the card. From Its story, a button of the right panel of a room under Lobby and Overview, and from its help, the entry opens over the whole screen, with a × at its top left, and the
+the card of a run or a room with an `entry`, pushes the entry; VoiceOver has it as an action of the card. From Its story, a button at the top of the right panel of a room, and from its help, the entry opens over the whole screen, with a × at its top left, and the
 Altos keep running under it. The demo of an entry asks before it leaves the room, once the Encyclopedia is closed.
 
 ## Printer
 
 A run with `"printer": "dover"` (`spruce-print.json`, `orbittest.json`) gets the Orbit board and a Dover
-(`RunSession` gives its `InterimSession` the board), one with `"utilityPort": "hytype"` (`gypsy.json`) the HyType printer, and its card a strip of 200 points between its info and its commands (`AltoCardLayout`) for the
+(`RunSession` gives its `InterimSession` the board), one with `"utilityPort": "hytype"` (`gypsy.json`) the HyType printer, and its card a part, Printed sheets (`AltoCardLayout`), for the
 `PrintTrayView`: how many sheets there are, and a row that slides, the third one peeking to show it, with a thumbnail of each sheet printed, 444 pixels tall and the only picture of the sheet it keeps, stood up as it comes
 out of the printer (`PrintedPageImage`, 1-bit gray from `PrintedPageRows`), and Share PDF, which offers the share sheet with `<run>.pdf`, every sheet printed so far
 (`PrintedPagesPDF`). A tap on any thumbnail opens that same PDF in Quick Look (`QLPreviewController`), Apple's viewer, with its pages, zoom, Done and
 share; a sheet printed while it is open is there the next time. `InterimMachine_iOS`, one Alto of the room, is its session's `PrintTrayListener`; opened from a snapshot, it shows first the sheets printed before it was saved.
 The thumbnails and the PDF follow the pile as one picks it up: with a Dover the last sheet printed goes first (`Run::lastSheetOnTop`), for Spruce prints
-the last page first; with a HyType, last. An Alto without a printer has no strip in its card, and the right panel, which is the room's, shows no sheets.
+the last page first; with a HyType, last. An Alto without a printer has no such part in its card, and the right panel, which is the room's, shows no sheets.
 `PrintTrayPanelTests` tests it with a page made by the test; the screenshot of a printed run is taken on a Mac.
 
 ## Sound
@@ -174,24 +172,24 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
   space, and that Alto alone, on black. A stop that looks the same as the one before is skipped,
   and so are whole pixels when they do not show the focused Alto at least 1.2 times as large as the overview does, as on an iPhone.
 - Each Alto has a title (`AltoTitleView`) with its `label`, which opens its card, and an icon that shows it alone and brings the room
-  back. Between them it shows the speed of the Alto (`AltoSpeedView`), focused or not: a bar for each second, as many as fit up to the last 40, green at real
+  back. Between them it shows the speed of the Alto (`AltoSpeedView`), focused or not: a bar for each second, as many as fit up to the last 40, light blue at real
   time and red below it, dots at their average, and the speed now, alone where the title has no room for a bar. A tap on it opens the card too.
   It is as long as the short side of the screen, turned or not: the name at its start, the speed and the icon at its end.
   It is above the screen, or turned on its left, whichever leaves larger screens (in the overview, turned titles
   change the rows of the screens only when they are at least 1.1 times as large: four Altos stay in a row on an iPad in landscape); with focus, first the title of the focused Alto and then those of the others, all alike,
-  each where it leaves larger screens; blue on the focused Alto. Every
+  each where it leaves larger screens; 36 points tall, black on light blue on the focused Alto and white on gray on the others. Every
   screen but the focused one has a thin gray border (1 pt, `AltoScreenView`'s `borderLayer`).
-- Title bars, a box in the right panel, checked at first, hides or shows the titles of all the Altos, for a picture of the room without them. The
+- Title bars, in Appearance, the last part of the right panel, folded at first, is on at first and hides or shows the titles of all the Altos, for a picture of the room without them. The
   screens stay where they are, and pinching two fingers together still brings the room back from an Alto alone.
-- Background and Border, two menus under it (`LookChoiceButton`, the choices of `LookChoice`), are for pictures too: they show where the display of each Alto ends. Background paints the page black, gray, white
-  or with `DesktopDither`, also behind an Alto alone; Room's, the choice at first, is the background of the room, or gray when it says none. The Alto has no gray, so its screen always stands out on it. Border draws a line of 2 points, black, the choice at first, or white, outside
+- Background and Border, rows of swatches under it (the choices of `LookChoice`), are for pictures too: they show where the display of each Alto ends. Background paints the page black, gray, white, beige
+  or with `DesktopDither`, also behind an Alto alone; Original, the choice at first, is the background of the room, or gray when it says none. The Alto has no gray, so its screen always stands out on it. Border draws a line of 2 points, black, the choice at first, or white, outside
   the screen of every Alto; None leaves the thin gray one of the screens without the focus. The screens do not move, so a screen as wide as the page shows no border at its sides.
   Neither choice is kept: a room opens on its background, with the black border and the titles, so without the titles it is ready for a picture.
 - The Altos move to their places in 0.3 s, unless Reduce Motion is on in Settings > Accessibility.
 - With the keyboard open the room shrinks into the page above it (`PageAboveKeyboard`), unless that is under 40 % of
   the page, as on an iPhone in landscape: there the keyboard covers the room.
-- Its story, in the right panel of a room or a run with an `entry`, opens it over the whole screen.
-- Overview, under Lobby in the right panel of a room, goes back to the overview.
+- Its story, at the top of the right panel of a room or a run with an `entry`, opens it over the whole screen.
+- Overview, beside Lobby at the top of the right panel of a room, goes back to the overview.
 
 A run is a room of one: its Alto is focused from the start and has its title and its card too, and the panel has no Overview button.
 
@@ -230,7 +228,7 @@ the room's. The app types nothing for the user. A run on the cable asks for its 
 
 ### Your snapshots
 
-Save, beside Lobby, takes a snapshot of every Alto of the room at the moment of the tap and then asks for its name in a
+Snapshot, at the top of the right panel, takes a snapshot of every Alto of the room at the moment of the tap and then asks for its name in a
 `SaveSnapshotViewController`, which proposes the file name of the room or run, the date and the time, as `network-mail-2026-12-23 17.45`; a description and an author may be typed too, and show where the snapshot is chosen, and in Help once it is opened; a name already used gets a number after it, so no snapshot is
 ever written over. The room waits, for a moment too short to see, until no packet is on its cable; with a halted Alto
 nothing is saved, and an alert says why. The packs of a run live in memory only, so this is also the way to keep what was
@@ -344,7 +342,7 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
 ## Layout
 
 - `Interim/`: the app. `SceneDelegate` shows `RunListViewController`, a card (`LobbyCard`, `cpp/InterimHost`) for each run of a `RunCatalogue`
-  (`cpp/InterimShared`) and room a `LobbySelection` shows, on a flat gray under an opaque bar, and, when one is chosen,
+  (`cpp/InterimShared`) and room a `LobbySelection` shows, on beige under an opaque bar, and, when one is chosen,
   starts it, after a `HostAddressAlert` asks for the station number of a run on the cable; as the `AltoViewControllerDelegate`
   it switches it off and shows the lobby again when Lobby is confirmed, and saves the room in its `UserSnapshots` (`cpp/InterimPlatform`) under the name, and with the contents, a `SaveSnapshotViewController` asks for. Of a room or run with snapshots, its own or the user's (a run is a `RunRoom` of `cpp/InterimHost`) it pushes `StartChoiceViewController`, which shows the `OfferedSnapshots`
   (`cpp/InterimPlatform`) of the room, and starts `Interim_iOS` with the `RoomStart` (Strategy) chosen, `StartFromScratch` or `StartFromSnapshot`; the controller, the `PointerMouse` and the `RoomScreensView`
