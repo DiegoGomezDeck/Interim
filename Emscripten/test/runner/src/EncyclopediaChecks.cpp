@@ -199,8 +199,9 @@ void EncyclopediaChecks::testTheHeaderOfADemoLeadsToItsStoryOnlyWhenItHasOne(Rep
       }
       page->goTo("/app/room.html?room=rooms/room.json");
       page->waitedForFunction("() => document.getElementById('roomName').textContent === 'Room'", JSON(), App::STATUS_TIMEOUT_MILLIS);
+      page->evaluate("() => openThePanel()");
       const JSON story = page->evaluate(STORY_IN_THE_HEADER);
-      report.check(std::string("encyclopedia: the header of a room ") + (told ? "with an entry leads to it, on a phone too" : "with no entry has no such button"),
+      report.check(std::string("encyclopedia: the header of the panel of a room ") + (told ? "with an entry leads to it, on a phone too" : "with no entry has no such button"),
                    story["seen"] == JSON(told) && story["overflows"] == JSON(false) && (!told || story["leads"] == JSON("encyclopedia.html?entry=pygmalion _blank")), story.stringify());
       checkNoPageErrors(report, *page);
     }

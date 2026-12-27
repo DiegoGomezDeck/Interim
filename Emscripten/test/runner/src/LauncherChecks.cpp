@@ -443,7 +443,7 @@ void LauncherChecks::testLauncherListsTheRuns(Report& report) const {
                shown == expected["cards"], shown.stringify());
   const JSON thumbnail = page->evaluate("() => { const thumbnail = document.querySelector('#runs > li .thumbnail'); thumbnail.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const box = thumbnail.getBoundingClientRect(); return { x: box.x, y: box.y, width: box.width, height: box.height }; }");
   page->mouseClick(thumbnail["x"].asNumber() + thumbnail["width"].asNumber() / 2, thumbnail["y"].asNumber() + thumbnail["height"].asNumber() / 2);
-  page->waitedForFunction("() => document.getElementById('roomName') !== null && document.getElementById('roomName').textContent !== 'none'", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  page->waitedForFunction("() => document.getElementById('roomName') !== null && document.getElementById('roomName').textContent !== 'Interim'", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const JSON  opened = page->evaluate("() => ({ search: location.search, run: document.getElementById('roomName') === null ? null : document.getElementById('roomName').textContent })");
   report.check("app: a click anywhere on a card of the launcher, its thumbnail too, opens the page with its run", opened["search"] == JSON("?room=runs/" + runs[0].file) && opened["run"] == JSON(runs[0].json["name"].asString()), opened.stringify());
   checkNoPageErrors(report, page->errors());
