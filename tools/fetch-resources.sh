@@ -544,7 +544,7 @@ follow_recipe() {
   local program="$1" pack="$2"
   mkdir -p "$(dirname "$pack")"
   fetch_repository "$PARC_RECOVERIES_URL" "$PARC_RECOVERIES_COMMIT" "$PARC_RECOVERIES" &&
-    "$PARC_RECOVERIES/alto/$program/build-$program-pack.sh" "$pack"
+    LC_ALL=C "$PARC_RECOVERIES/alto/$program/build-$program-pack.sh" "$pack"
 }
 
 build_tex_pack() {

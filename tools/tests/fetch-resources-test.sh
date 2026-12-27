@@ -1131,6 +1131,10 @@ STATUS=0
 runBuildRecipePack poplar > /dev/null 2>&1 || STATUS=$?
 assertEquals "0" "${STATUS}" "build_poplar_pack builds the pack of the sources of Poplar to its pinned sha256"
 assertEquals "$(fakePoplarPack)" "$(cat "${PACK}" 2>&1)" "build_poplar_pack adds to the pack that the recipe writes our file of programs, with the line ends of the Alto"
+rm -f "${PACK}" "${DOWNLOADS}/poplar/poplar-sources.dsk44"
+installRecipe poplar 'if [ "${LC_ALL:-}" == "C" ]; then echo "the pack of the recipe"; else echo "its files in another order"; fi > "$1"'
+LC_ALL=en_US.UTF-8 runBuildRecipePack poplar > /dev/null 2>&1 || true
+assertEquals "$(fakePoplarPack)" "$(cat "${PACK}" 2>&1)" "build_poplar_pack follows the recipe with the order of the files of LC_ALL=C, whatever the language of the terminal"
 runBuildRecipePack poplar > /dev/null 2>&1 || true
 assertEquals "$(fakePoplarPack)" "$(cat "${PACK}" 2>&1)" "build_poplar_pack adds our file once to the pack it already built"
 assertMissing "${SANDBOX}/recipes" "build_poplar_pack does not follow the recipe again when it already has the pack"
