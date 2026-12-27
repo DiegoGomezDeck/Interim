@@ -1,17 +1,19 @@
 function AltoActivity(tridents) {
   var DIABLO_LIGHTS  = ["read", "write", "seek"];
   var TRIDENT_LIGHTS = ["read", "write"];
-  var element        = part("div", "activity", "");
+  var GROUPS         = ["emulator", "display", "memory refresh", "disk", "Ethernet", "other"];
+  var content        = part("div", "", "");
+  var fold           = FoldingPart("activity", "Hardware activity", "activity", content);
+  var element        = fold.element;
   var state          = part("span", "state", "Idle");
-  var bar            = part("div", "bar", "");
-  var ether          = part("span", "cycles", "0");
+  var bars           = {};
+  var ether          = part("span", "cycles ether", "0");
   var tasks          = part("div", "tasks", "");
   var mpc            = part("code", "mpc", "-");
   var pc             = part("code", "pc", "-");
   var moving         = lightOf("moving");
   var dac            = part("span", "dac", "0");
   var drives         = {};
-  var segments       = {};
   var taskCycles     = {};
   var latest         = null;
 
@@ -50,22 +52,31 @@ function AltoActivity(tridents) {
     return tridents.map(function(trident, drive) { return trident.name ? driveRow("Trident " + drive, TRIDENT_LIGHTS, part("span", "place", "")) : null; }).filter(Boolean);
   }
 
-  function heading() {
-    var made = part("h3", "", "Hardware activity");
-    made.append(state);
+  function groupRow(group) {
+    var made               = part("div", "group", "");
+    var track              = part("span", "bar", "");
+    bars[group]            = { row: made, filled: part("span", "", ""), share: part("span", "share", "0%") };
+    made.dataset.taskGroup = group;
+    track.append(bars[group].filled);
+    made.append(part("span", "name", group), track, bars[group].share);
+    return made;
+  }
+
+  function cell(name, value) {
+    var made = part("div", "cell", "");
+    made.append(part("span", "name", name), value);
     return made;
   }
 
   function details() {
-    var fold = part("details", "", "");
-    fold.append(part("summary", "", "Details"),
-                part("p", "note", "In each frame. An emulator aid: a real Alto has no such lamps."),
-                tasks,
-                row("Emulator MPC ", mpc),
-                row("Nova PC ", pc, moving),
-                row("DP0 ", drives.DP0.heads),
-                row("DP1 ", drives.DP1.heads),
-                row("DAC ", dac, " samples"));
+    var fold    = part("details", "details", "");
+    var summary = part("summary", "", "Details");
+    var counter = part("span", "", "");
+    counter.append(moving, " ", pc);
+    summary.prepend(Icon("chevron"));
+    tasks.append(cell("Emulator MPC", mpc), cell("Nova PC", counter), cell("DAC samples", dac));
+    fold.append(summary, tasks, cell("DP0", drives.DP0.heads), cell("DP1", drives.DP1.heads),
+                part("p", "note", "In each frame. An emulator aid: a real Alto has no such lamps."));
     return fold;
   }
 
@@ -81,22 +92,12 @@ function AltoActivity(tridents) {
 
   function addTask(task) {
     if (taskCycles[task.name] === undefined) {
-      var made               = part("div", "task", "");
-      var name               = part("span", "name", task.name);
-      taskCycles[task.name]  = part("span", "cycles", "");
-      made.dataset.task      = task.name;
-      made.dataset.taskGroup = task.group;
-      name.title             = task.title + " task (" + task.group + ")";
-      made.append(name, taskCycles[task.name]);
-      tasks.append(made);
-    }
-  }
-
-  function addSegment(group) {
-    if (segments[group] === undefined) {
-      segments[group]                   = part("span", "", "");
-      segments[group].dataset.taskGroup = group;
-      bar.append(segments[group]);
+      taskCycles[task.name] = part("span", "cycles", "");
+      var made              = cell(task.name, taskCycles[task.name]);
+      made.classList.add("task");
+      made.dataset.task     = task.name;
+      made.title            = task.title + " task (" + task.group + ")";
+      tasks.insertBefore(made, tasks.querySelector(".cell:not(.task)"));
     }
   }
 
@@ -107,16 +108,14 @@ function AltoActivity(tridents) {
     }, {});
   }
 
-  function drawTheBar(activity) {
+  function drawTheBars(activity) {
     var groups = cyclesOfTheGroups(activity.tasks);
-    Object.keys(groups).forEach(addSegment);
-    Object.keys(segments).forEach(function(group) {
-      var cycles          = groups[group] || 0;
-      var segment         = segments[group];
-      var share           = (activity.cycles > 0 ? 100 * cycles / activity.cycles : 0).toFixed(1) + "%";
-      segment.hidden      = cycles === 0;
-      segment.style.width = share;
-      segment.title       = group + ": " + grouped(cycles) + " cycles, " + share;
+    GROUPS.forEach(function(group) {
+      var cycles                     = groups[group] || 0;
+      var share                      = activity.cycles > 0 ? 100 * cycles / activity.cycles : 0;
+      bars[group].filled.style.width = share.toFixed(1) + "%";
+      bars[group].row.title          = grouped(cycles) + " cycles, " + share.toFixed(1) + "%";
+      setText(bars[group].share, Math.round(share) + "%");
     });
   }
 
@@ -147,7 +146,8 @@ function AltoActivity(tridents) {
   function showOff() {
     latest = null;
     setText(state, "Off");
-    drawTheBar({ cycles: 0, tasks: [] });
+    content.classList.add("off");
+    drawTheBars({ cycles: 0, tasks: [] });
     drawTheTasks([]);
     element.querySelectorAll(".light").forEach(function(light) { light.classList.remove("lit"); });
     setText(mpc, "-");
@@ -161,7 +161,8 @@ function AltoActivity(tridents) {
     }
     var activity = JSON.parse(latest);
     setText(state, activity.halted ? "Halted" : "Running");
-    drawTheBar(activity);
+    content.classList.remove("off");
+    drawTheBars(activity);
     drawTheTasks(activity.tasks);
     activity.drives.forEach(drawDiablo);
     activity.tridents.forEach(drawLights);
@@ -171,10 +172,11 @@ function AltoActivity(tridents) {
     setText(dac, String(activity.dac));
   }
 
-  bar.setAttribute("role", "img");
-  bar.setAttribute("aria-label", "Cycles of each group of tasks in the last frame");
-  element.append(heading(), bar, diabloRow("DP0"), diabloRow("DP1"));
-  element.append.apply(element, tridentRows());
-  element.append(row(part("span", "name", "Ether"), ether, " cycles"), details());
+  fold.note.append(state);
+  content.append(part("p", "isOff", "The Alto is off."));
+  content.append.apply(content, GROUPS.map(groupRow));
+  content.append(diabloRow("DP0"), diabloRow("DP1"));
+  content.append.apply(content, tridentRows());
+  content.append(row(part("span", "name", "Ether"), ether, part("span", "cycles", "cycles")), details());
   return { element: element, keep: keep, draw: draw, showOff: showOff };
 }

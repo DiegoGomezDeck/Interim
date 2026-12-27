@@ -16,17 +16,19 @@
     <style>
       html, body { height: 100%; }
       html { --room-color: #808080; background: var(--room-color); --thumbnail-border: #808080; }
-      body { display: flex; flex-direction: column; }
-      #roomName { min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-      #roomOverview[hidden], #roomStory[hidden] { display: none; }
-      #roomStory svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-      #roomStatus { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
-      #roomBar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 6px 24px; background: var(--surface); }
-      #roomPage { position: relative; display: flex; flex: 1; min-height: 0; }
-      #roomDesk { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
+      body { display: flex; }
+      #roomPage { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; }
+      #roomDesk { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
       #roomPanel { position: absolute; z-index: 4; top: 0; right: 0; bottom: 0; }
-      #roomPanel[hidden] { display: none; }
-      #roomSnapshot { border-bottom: 1px solid var(--border); background: var(--surface-high); }
+      #roomPanel[hidden], #roomPanelToggle[hidden] { display: none; }
+      #roomPanelToggle { position: absolute; z-index: 3; top: 60%; right: 0; justify-content: center; width: 24px; height: 88px; margin-top: -44px; padding: 0; border: 0; border-radius: 10px 0 0 10px; background: var(--veil); }
+      #roomPanelToggle::before { content: ""; width: 5px; height: 44px; border-radius: 3px; background: var(--veil-muted); }
+      #roomNotice { position: absolute; z-index: 2; bottom: 12px; left: 12px; display: flex; align-items: center; gap: 12px; max-width: min(400px, calc(100% - 24px)); padding: 8px 14px; border-radius: 10px; background: rgba(0, 0, 0, 0.8); color: var(--veil-text); pointer-events: none; }
+      #roomNotice:has(#roomStatus:empty), #roomNotice.gone, #roomNotice:not(.atTheLobbyDoor) .button { display: none; }
+      #roomNotice .button { flex: none; pointer-events: auto; }
+      #roomScreens.alone ~ #roomNotice { z-index: 6; }
+      #roomScreens:not(:has(> canvas)) ~ #roomNotice.atTheLobbyDoor { top: 50%; bottom: auto; left: 50%; flex-direction: column; width: max-content; padding: 20px; transform: translate(-50%, -50%); }
+      #roomStatus { min-width: 0; margin: 0; overflow-wrap: anywhere; }
       #roomDesk .mouseButtons { margin: 0 8px 8px; }
       #roomScreens { position: relative; flex: 1; min-width: 0; min-height: 0; outline: none; touch-action: none; }
       #roomScreens > canvas { position: absolute; display: block; image-rendering: pixelated; cursor: none; background: #fff; box-shadow: 0 0 0 1px var(--thumbnail-border); }
@@ -44,99 +46,86 @@
       .altoOff { position: absolute; display: flex; align-items: center; justify-content: center; background: #000; container-type: inline-size; pointer-events: none; }
       .altoOff[hidden] { display: none; }
       .altoOff button { min-width: 44px; min-height: 44px; justify-content: center; max-width: 100%; white-space: nowrap; pointer-events: auto; }
-      .altoOff svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+      .altoOff .icon { width: 16px; height: 16px; }
       @container (max-width: 120px) {
         .altoOff span { display: none; }
       }
-      .altoTitle { position: absolute; z-index: 2; display: flex; background: #3a3f4a; color: #fff; font-size: 12px; font-weight: 600; line-height: 20px; cursor: default; }
-      .altoTitle.focused { background: #2452a8; }
+      .altoTitle { position: absolute; z-index: 2; display: flex; overflow: hidden; background: #3a3f4a; color: #fff; font-size: 15px; font-weight: 700; line-height: 20px; cursor: default; }
+      .altoTitle.focused { background: var(--accent); color: var(--background); }
       .altoTitle.turned { writing-mode: vertical-rl; text-orientation: sideways; transform: rotate(180deg); }
       .altoTitle button { min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
-      .altoTitle .name { flex: 1; justify-content: flex-start; gap: 0; padding-inline-start: 6px; }
-      .altoTitle .label { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-inline-end: 6px; }
-      .altoTitle .name::before { content: "▾"; flex: none; margin-inline-end: 5px; }
-      .altoTitle .speed { display: flex; flex: none; align-items: center; gap: 5px; block-size: 20px; margin-inline-start: auto; padding-inline: 5px; background: var(--background); font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; --at-real-time: #57d06b; }
-      .altoTitle .bars { position: relative; display: flex; align-items: flex-end; justify-content: flex-end; gap: 1px; block-size: 18px; }
+      .altoTitle .name { flex: 1; justify-content: flex-start; gap: 6px; padding-inline-start: 10px; }
+      .altoTitle .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-inline-end: 8px; }
+      .altoTitle .speed { display: flex; flex: none; align-items: center; gap: 6px; block-size: 28px; margin-inline-start: auto; padding-inline: 8px; border-radius: 6px; background: var(--background); color: var(--accent); font-size: 12px; font-weight: 400; line-height: 16px; font-variant-numeric: tabular-nums; }
+      .altoTitle .speed.unmeasured, .altoTitle.brief .speed, .altoTitle.tiny .icon, .altoTitle.tiny .alone { display: none; }
+      .altoTitle .bars { position: relative; display: flex; align-items: flex-end; justify-content: flex-end; gap: 1px; block-size: 14px; }
       .altoTitle .withoutBars .bars { display: none; }
-      .altoTitle .bar { flex: none; inline-size: 2px; background: var(--at-real-time); }
+      .altoTitle .bar { flex: none; inline-size: 2px; background: var(--accent); }
       .altoTitle .bar.slow { background: var(--danger); }
       .altoTitle .average { position: absolute; inset-inline: 0; border-block-end: 1px dotted #fff; }
-      .altoTitle .figure { inline-size: 34px; color: var(--at-real-time); text-align: end; }
+      .altoTitle .figure { inline-size: 34px; text-align: end; }
       .altoTitle .figure.slow { color: var(--danger); }
-      .altoTitle .alone { flex: none; justify-content: center; width: 24px; height: 20px; }
-      .altoTitle.turned .alone { width: 20px; height: 24px; }
+      .altoTitle .alone { flex: none; justify-content: center; inline-size: 44px; }
+      .altoTitle .icon { width: 18px; height: 18px; }
+      .altoTitle.tiny { font-size: 11px; line-height: 15px; }
+      .altoTitle.tiny .name { padding-inline-start: 4px; }
+      .altoTitle.tiny .label { margin-inline-end: 4px; }
       #roomScreens.withoutTitles .altoTitle:not(:hover, :focus-within) { opacity: 0; }
       @media (hover: none) {
         #roomScreens.withoutTitles .altoTitle { pointer-events: none; }
       }
-      .altoTitle svg { width: 12px; height: 12px; fill: none; stroke: currentColor; }
-      .altoCard { position: absolute; z-index: 3; width: min(290px, calc(100% - 8px)); padding: 0 14px 10px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius); background: rgba(27, 30, 35, 0.88); overflow-wrap: anywhere; cursor: default; }
+      .altoCard { position: absolute; z-index: 3; display: flex; flex-direction: column; width: min(393px, calc(100% - 8px)); overflow: hidden; border: 1px solid var(--veil-line); border-radius: 12px; background: var(--veil); overflow-wrap: anywhere; cursor: default; }
       .altoCard[hidden] { display: none; }
-      .altoCard .header { position: sticky; z-index: 2; top: 0; display: flex; align-items: center; gap: 8px; margin: 0 -14px 2px; padding: 4px 14px 4px 4px; background: rgb(27, 30, 35); }
-      .altoCard h2 { flex: 1; min-width: 0; margin: 0; font-size: 14px; }
-      .altoCard .power { flex: none; min-height: 28px; padding: 0 8px; font-size: 12px; }
-      .altoCard .power[hidden] { display: none; }
-      .altoCard h3 { margin: 10px 0 4px; color: var(--muted); font-size: 11px; text-transform: uppercase; }
-      .altoCard p { margin: 0 0 6px; }
-      .altoCard p:empty { display: none; }
-      .altoCard .machine, .altoCard .help { color: var(--muted); }
-      .altoCard .help { margin-top: 8px; }
-      .altoCard summary { cursor: pointer; }
-      .altoCard .screenshot { margin-top: 8px; min-height: 28px; font-size: 12px; }
-      .altoCard .drives { margin-top: 8px; color: var(--muted); }
-      .altoCard .drive { margin-top: 6px; }
-      .altoCard .drive .label { margin-inline-end: 6px; }
-      .altoCard .drive .pack { display: block; color: var(--text); }
-      .altoCard .drive button { min-height: 28px; margin: 4px 4px 0 0; padding: 0 8px; font-size: 12px; }
-      .altoCard .drives .note { margin-top: 8px; font-size: 12px; }
-      .altoCard .speed { display: block; font-size: 11px; letter-spacing: -0.2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .altoCard .speed { margin: 0; color: var(--veil-muted); font-size: 13px; line-height: 17px; letter-spacing: -0.1px; font-variant-numeric: tabular-nums; }
       .altoCard .speed::before { content: "\200b"; }
       .altoCard .speed.slow { color: var(--danger); }
-      .altoCard .commands { display: flex; gap: 6px; margin-top: 10px; }
-      .altoCard .commands[hidden] { display: none; }
-      .altoCard .choice { position: relative; flex: 1; min-width: 0; padding: 4px 28px 4px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-high); }
-      .altoCard .choice:hover, .altoCard .choice:focus-within { border-color: var(--accent); }
-      .altoCard .choice::after { content: "\25BE"; position: absolute; top: 50%; right: 10px; color: var(--muted); transform: translateY(-50%); }
-      .altoCard .choice .label, .altoCard .choice code { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-      .altoCard .choice code { padding: 0; border: 0; background: none; color: var(--muted); }
-      .altoCard .choice select { position: absolute; z-index: 1; inset: 0; width: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
-      .altoCard .type { flex: none; justify-content: center; width: 44px; padding: 0; font-size: 16px; }
-      .altoCard .activity { font-size: 12px; font-variant-numeric: tabular-nums; }
-      .altoCard .activity h3 { display: flex; justify-content: space-between; }
-      .altoCard .state { color: var(--text); text-transform: none; }
-      .altoCard .bar { display: flex; gap: 2px; height: 8px; margin-bottom: 6px; overflow: hidden; border-radius: 4px; background: var(--surface-high); }
-      .altoCard .bar span { min-width: 0; background: var(--task-group); }
-      .altoCard .bar span[hidden] { display: none; }
-      .altoCard .row { margin-top: 3px; white-space: nowrap; }
-      .altoCard .row > .name { display: inline-block; min-width: 30px; }
-      .altoCard .light { display: inline-block; margin-inline-end: 4px; padding: 0 5px; border-radius: 4px; background: var(--surface-high); color: var(--faint); }
-      .altoCard .light.lit { background: var(--text); color: var(--background); }
-      .altoCard .activity .place, .altoCard .activity .cycles, .altoCard .activity details { color: var(--muted); }
-      .altoCard .activity details { margin-top: 6px; }
-      .altoCard .activity code { display: inline-block; width: 6ch; margin-inline-end: 6px; padding: 0; border: 0; background: none; text-align: right; }
-      .altoCard .activity .dac { display: inline-block; width: 6ch; text-align: right; }
-      .altoCard .tasks { display: grid; grid-template-columns: repeat(2, auto 7ch); gap: 2px 10px; justify-content: start; }
-      .altoCard .task { display: contents; }
-      .altoCard .task .name::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 4px; border-radius: 2px; background: var(--task-group); }
-      .altoCard .row > .cycles { display: inline-block; width: 7ch; }
-      .altoCard .activity .cycles { text-align: right; }
-      [data-task-group="emulator"]       { --task-group: #338ced; }
-      [data-task-group="disk"]           { --task-group: #e76624; }
-      [data-task-group="Ethernet"]       { --task-group: #00a888; }
-      [data-task-group="memory refresh"] { --task-group: #d28e05; }
-      [data-task-group="display"]        { --task-group: #e24d8b; }
-      [data-task-group="other"]          { --task-group: #9887ef; }
+      .altoCard .help p:empty, .altoCard .description:empty { display: none; }
+      .altoCard .description { margin: 0 0 8px; }
+      .altoCard .drive { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
+      .altoCard .drive .label { flex: none; width: 60px; color: var(--veil-muted); line-height: 32px; }
+      .altoCard .drive .pack, .altoCard .machine { flex: 1; min-width: 0; }
+      .altoCard .driveButtons { display: flex; flex-basis: 100%; gap: 8px; margin: 2px 0 8px; }
+      .altoCard .note { margin: 8px 0 0; color: var(--veil-muted); font-size: 12px; line-height: 16px; }
+      .altoCard .driveButtons button, .altoCard .downloadPDF, .altoCard .downloadPNG { min-height: 36px; padding: 0 14px; border-color: var(--veil-edge); border-radius: 9px; background: var(--veil-button); color: var(--veil-text); font-weight: 500; }
+      .altoCard .downloadPDF { gap: 8px; min-height: 44px; }
+      .altoCard .downloadPDF .icon { width: 18px; height: 18px; color: var(--accent); }
+      .altoCard .downloadPNG { padding: 0; }
+      .altoCard .partBody button:disabled { border-color: var(--veil-line); color: var(--faint); }
+      .altoCard .activity > .partBody { font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+      .altoCard .isOff { margin: 0; color: var(--veil-muted); }
+      .altoCard .partBody:not(.off) > .isOff, .altoCard .partBody.off > :not(.isOff) { display: none; }
+      .altoCard .group { display: flex; align-items: center; gap: 10px; height: 22px; }
+      .altoCard .group .name { width: 100px; color: var(--veil-muted); }
+      .altoCard .bar { flex: 1; height: 9px; overflow: hidden; border-radius: 3px; background: #4a4a4a; }
+      .altoCard .bar span { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+      .altoCard .share { width: 36px; text-align: end; }
+      .altoCard .group + .row { margin-top: 6px; }
+      .altoCard .row { display: flex; align-items: center; gap: 6px; min-height: 30px; }
+      .altoCard .row > .name { min-width: 44px; }
+      .altoCard .light { padding: 2px 7px; border-radius: 5px; background: #2b3038; color: var(--muted); text-shadow: none; }
+      .altoCard .light.lit { background: var(--veil-text); color: var(--background); }
+      .altoCard .place, .altoCard .row > .cycles, .altoCard .cell .name { color: var(--veil-muted); }
+      .altoCard .details > summary { display: flex; align-items: center; gap: 6px; min-height: 40px; color: var(--veil-muted); font-weight: 500; list-style: none; cursor: pointer; }
+      .altoCard .details > summary::-webkit-details-marker { display: none; }
+      .altoCard .details > summary .icon { width: 14px; height: 14px; }
+      .altoCard .tasks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; }
+      .altoCard .cell { display: flex; justify-content: space-between; gap: 8px; }
+      .altoCard .tasks ~ .cell { margin-top: 6px; }
+      .altoCard .cell > :last-child { flex: 1; text-align: end; }
+      .altoCard .ether { min-width: 48px; text-align: end; }
+      .altoCard .pc { display: inline-block; min-width: 54px; }
+      .altoCard .activity code { padding: 0; border: 0; background: none; font: inherit; }
       @media (prefers-reduced-motion: reduce) {
         #roomScreens.moving > canvas, #roomScreens.moving .altoTitle, #roomScreens.moving .altoOff, #roomScreens.moving #roomBackdrop { transition: none; }
       }
-      #roomChoice { position: absolute; inset: 0; width: min(560px, 100%); height: fit-content; max-height: 100%; margin: auto; padding: 0; overflow-y: auto; list-style: none; }
+      #roomChoice { position: absolute; inset: 0; width: min(560px, calc(100% - 16px)); height: fit-content; max-height: calc(100% - 112px); margin: auto; padding: 0; overflow-y: auto; list-style: none; }
       #roomChoice[hidden] { display: none; }
       #roomChoice button { display: block; width: 100%; padding: 12px 16px; text-align: start; }
       #roomChoice li + li { margin-top: 8px; }
       #roomChoice .scratch button { display: grid; grid-template-columns: 34px 1fr; align-items: center; column-gap: 14px; padding: 16px; }
-      #roomChoice .scratch svg { grid-row: span 2; width: 34px; height: 34px; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; }
+      #roomChoice .scratch svg { grid-row: span 2; width: 34px; height: 34px; color: var(--accent); }
       #roomChoice .scratch button:enabled .startLabel { color: var(--accent); }
-      #roomChoice .scratch button:disabled svg { stroke: currentColor; }
+      #roomChoice .scratch button:disabled svg { color: inherit; }
       #roomChoice .startOr { width: fit-content; margin: 20px 0 8px; padding: 4px 16px; border-radius: 7px; background: var(--surface); font-size: 14px; font-weight: 600; color: var(--text); }
       #roomChoice .startLabel { display: block; font-size: 16px; font-weight: 600; }
       #roomChoice .startHelp { display: block; margin-top: 4px; color: var(--muted); }
@@ -148,11 +137,6 @@
       #roomChoice li.refused .startScreens { display: none; }
       #roomChoice button:disabled span, #roomChoice button:disabled code { color: inherit; }
       #roomChoice .startRefusal { margin: 4px 0 0; padding: 6px 16px; border-radius: 7px; background: var(--surface); color: var(--danger); overflow-wrap: anywhere; }
-      #lobbyQuestion form, #powerQuestion form { display: flex; justify-content: flex-end; gap: 8px; }
-      #lobbyConfirmation, #powerConfirmation { color: var(--danger); }
-      #roomSave { margin-bottom: 8px; }
-      #roomPanel label { display: flex; align-items: center; gap: 8px; min-height: 36px; margin-bottom: 8px; }
-      #roomTitles { width: 18px; height: 18px; }
       #saveQuestion label { display: flex; align-items: center; gap: 8px; min-height: 28px; }
       #saveQuestion form p { margin: 0 0 12px; font-size: 13px; }
       #saveQuestion .saveText { display: grid; grid-template-columns: 84px 1fr; margin-bottom: 12px; }
@@ -160,17 +144,12 @@
       #saveQuestion input[type="checkbox"] { width: 18px; height: 18px; }
       #saveQuestion #saveProblem { color: var(--danger); overflow-wrap: anywhere; }
       #saveQuestion #saveProblem:empty { display: none; }
-      #saveQuestion .answers { display: flex; justify-content: flex-end; gap: 8px; }
       @media (min-width: 1100px) and (min-aspect-ratio: 1/1) {
         #roomPanel { position: static; }
       }
       @media (max-width: 700px), (max-height: 500px) {
-        .altoCard button, .altoCard .power, .altoCard .drive button, .altoCard .screenshot { min-height: 44px; }
-        .altoCard summary { line-height: 44px; }
-        #saveQuestion label, #saveQuestion button, #roomPanel label { min-height: 44px; }
-      }
-      @media (max-width: 700px) {
-        .masthead .brand, #roomStory span { display: none; }
+        .altoCard .driveButtons button, .altoCard .downloadPNG, .altoCard .details > summary { min-height: 44px; }
+        #saveQuestion label { min-height: 44px; }
       }
       @media (max-height: 500px) {
         #roomDesk { flex-direction: row; }
@@ -181,18 +160,28 @@
   <body>
     <div id="roomBackground" class="background" aria-hidden="true"></div>
     <div id="roomGround" aria-hidden="true"></div>
-    <header class="masthead">
-      <h1 class="brand">Interim</h1>
-      <a id="roomLobby" class="button" href="./">Lobby</a>
-      <div id="roomName">none</div>
-      <span class="spacer"></span>
-      <a id="roomStory" class="button" target="_blank" title="Its story, in the Encyclopedia" aria-label="Its story" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2v14"/></svg><span>Its story</span></a>
-      <button type="button" id="roomPanelToggle" aria-controls="roomPanel" aria-expanded="false">Help</button>
-      <button type="button" id="roomOverview" title="Show every Alto of the room" disabled>Overview</button>
-    </header>
-    <div id="roomBar">
-      <p id="roomStatus" class="caption">Loading Interim ...</p>
-    </div>
+    <svg style="display: none">
+      <symbol id="icon-lobby" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></symbol>
+      <symbol id="icon-overview" viewBox="0 0 24 24"><rect x="3" y="7" width="8" height="10.7" rx="1"/><rect x="13" y="7" width="8" height="10.7" rx="1"/></symbol>
+      <symbol id="icon-snapshot" viewBox="0 0 24 24"><path d="M4.2 3h15.6A1.2 1.2 0 0 1 21 4.2v2.3h-1.5v3H21v10.3a1.2 1.2 0 0 1-1.2 1.2H4.2A1.2 1.2 0 0 1 3 19.8V4.2A1.2 1.2 0 0 1 4.2 3z"/><circle cx="12" cy="10.5" r="2.7"/><path d="M12 16v2.2" stroke-width="2.8"/></symbol>
+      <symbol id="icon-story" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2v14"/></symbol>
+      <symbol id="icon-appearance" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+      <symbol id="icon-keyboard" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></symbol>
+      <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></symbol>
+      <symbol id="icon-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+      <symbol id="icon-commands" viewBox="0 0 24 24"><path d="M5 7l5 5-5 5M12 18h7"/></symbol>
+      <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M4 8h3.5L9 5.5h6L16.5 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.2"/></symbol>
+      <symbol id="icon-power" viewBox="0 0 24 24"><path d="M12 3.5v8M7 6.5a7.5 7.5 0 1 0 10 0"/></symbol>
+      <symbol id="icon-printer" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/></symbol>
+      <symbol id="icon-chip" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M10 6.5V3.5M14 6.5V3.5M10 20.5v-3M14 20.5v-3M6.5 10h-3M6.5 14h-3M20.5 10h-3M20.5 14h-3"/></symbol>
+      <symbol id="icon-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+      <symbol id="icon-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5l4 4M6 11H5v9h14v-9h-1"/></symbol>
+      <symbol id="icon-card" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+      <symbol id="icon-alone" viewBox="0 0 24 24"><path d="M4 10V4h6M20 14v6h-6M4 4l7 7M20 20l-7-7"/></symbol>
+      <symbol id="icon-room" viewBox="0 0 24 24"><path d="M11 5v6H5M13 19v-6h6M4 4l7 7M20 20l-7-7"/></symbol>
+    </svg>
     <div id="roomPage">
       <div id="roomDesk">
         <div id="roomScreens" class="overview">
@@ -204,77 +193,103 @@
           <button type="button" class="yellow" data-button="1" disabled>YELLOW</button>
           <button type="button" class="blue" data-button="2" disabled>BLUE</button>
         </div>
+        <div id="roomNotice">
+          <p id="roomStatus" role="status">Loading Interim ...</p>
+          <a class="button" href="./">Lobby</a>
+        </div>
       </div>
+      <button type="button" id="roomPanelToggle" aria-label="Open the panel" aria-controls="roomPanel" aria-expanded="false"></button>
       <aside id="roomPanel" class="helpPanel" aria-label="The room and its help" hidden>
-        <button type="button" id="closeRoomPanel" class="close" aria-label="Close">×</button>
-        <details open>
-          <summary>Info</summary>
-          <div class="helpPanelPart">
-            <h2 id="roomPanelName"></h2>
-            <p id="roomPanelDescription"></p>
-            <p id="roomBackgroundCredit"></p>
-            <label><input type="checkbox" id="roomTitles" autocomplete="off" checked> Show the title bars</label>
-            <fieldset id="roomGrounds" class="look">
-              <legend>Background</legend>
-              <label><input type="radio" name="roomGround" value="room" autocomplete="off" checked><span class="swatch"></span>Room's</label>
-              <label><input type="radio" name="roomGround" value="black" autocomplete="off"><span class="swatch"></span>Black</label>
-              <label><input type="radio" name="roomGround" value="gray" autocomplete="off"><span class="swatch"></span>Gray</label>
-              <label><input type="radio" name="roomGround" value="white" autocomplete="off"><span class="swatch"></span>White</label>
-              <label><input type="radio" name="roomGround" value="dither" autocomplete="off"><span class="swatch"></span>Dither</label>
-            </fieldset>
-            <fieldset id="roomBorders" class="look">
-              <legend>Border</legend>
-              <label><input type="radio" name="roomBorder" value="none" autocomplete="off"><span class="swatch"></span>None</label>
-              <label><input type="radio" name="roomBorder" value="black" autocomplete="off" checked><span class="swatch"></span>Black</label>
-              <label><input type="radio" name="roomBorder" value="white" autocomplete="off"><span class="swatch"></span>White</label>
-            </fieldset>
-            <button type="button" id="roomSave" disabled>Save a snapshot…</button>
-            <button type="button" id="roomOpen">Open a snapshot, room or run from my computer…</button>
-            <input type="file" id="roomFile" hidden>
+        <header>
+          <div class="panelTitle">
+            <button type="button" id="closeRoomPanel" class="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+            <h2 id="roomName">Interim</h2>
           </div>
-        </details>
-        <details id="roomOrigins" name="help">
-          <summary>Where its packs and PROMs come from</summary>
-          <div class="helpPanelPart">
-            <ul id="roomOriginsList" class="origins"></ul>
+          <div class="tiles">
+            <a id="roomLobby" class="button tile" href="./"><svg class="icon" aria-hidden="true"><use href="#icon-lobby"/></svg><span>Lobby</span></a>
+            <button type="button" id="roomOverview" class="tile" title="Show every Alto of the room" disabled hidden><svg class="icon" aria-hidden="true"><use href="#icon-overview"/></svg><span>Overview</span></button>
+            <button type="button" id="roomSave" class="tile" title="Save everything here as it is now" disabled><svg class="icon" aria-hidden="true"><use href="#icon-snapshot"/></svg><span>Snapshot</span></button>
+            <a id="roomStory" class="button tile" target="_blank" title="Its story, in the Encyclopedia" hidden><svg class="icon" aria-hidden="true"><use href="#icon-story"/></svg><span>Its story</span></a>
           </div>
-        </details>
-        <details name="help" open>
-          <summary>Help</summary>
-          <div id="roomSnapshot" class="helpPanelPart helpText" hidden>
-            <h3 id="roomSnapshotLabel"></h3>
-            <p id="roomSnapshotHelp"></p>
-            <p id="roomSnapshotNotes" class="snapshotNotes"></p>
-          </div>
-          <div id="roomGuide" class="helpPanelPart helpText"></div>
-        </details>
-        <details name="help">
-          <summary>Using Interim</summary>
-          <div id="roomUsingInterim" class="helpPanelPart helpText"></div>
-        </details>
+        </header>
+        <div class="parts">
+          <details id="roomInfo" class="part" open hidden>
+            <summary><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg><span class="partName">Info</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
+            <div class="partBody helpPanelPart">
+              <p id="roomPanelDescription"></p>
+              <p id="roomBackgroundCredit"></p>
+              <details id="roomOrigins">
+                <summary>Packs and PROMs</summary>
+                <ul id="roomOriginsList" class="origins"></ul>
+              </details>
+            </div>
+          </details>
+          <details id="roomHelp" class="part grows" name="help" open hidden>
+            <summary><svg class="icon" aria-hidden="true"><use href="#icon-list"/></svg><span class="partName">Help</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
+            <div class="partBody">
+              <div id="roomSnapshot" class="helpPanelPart helpText" hidden>
+                <h3 id="roomSnapshotLabel"></h3>
+                <p id="roomSnapshotHelp"></p>
+                <p id="roomSnapshotNotes" class="snapshotNotes"></p>
+              </div>
+              <div id="roomGuide" class="helpPanelPart helpText"></div>
+            </div>
+          </details>
+          <details id="roomUse" class="part grows" name="help">
+            <summary><svg class="icon" aria-hidden="true"><use href="#icon-keyboard"/></svg><span class="partName">Using Interim</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
+            <div class="partBody">
+              <div id="roomUsingInterim" class="helpPanelPart helpText"></div>
+            </div>
+          </details>
+          <details id="roomAppearance" class="part">
+            <summary><svg class="icon" aria-hidden="true"><use href="#icon-appearance"/></svg><span class="partName">Appearance</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
+            <div class="partBody">
+              <label class="switch">Title bars <input type="checkbox" role="switch" id="roomTitles" autocomplete="off" checked></label>
+              <div id="roomGrounds" class="look" role="radiogroup" aria-labelledby="roomGroundsName">
+                <div class="lookName"><span id="roomGroundsName">Background</span><span class="chosen"></span></div>
+                <div class="choices">
+                  <label title="Original"><input type="radio" name="roomGround" value="room" aria-label="Original" autocomplete="off" checked><span class="swatch"></span></label>
+                  <label title="Black"><input type="radio" name="roomGround" value="black" aria-label="Black" autocomplete="off"><span class="swatch"></span></label>
+                  <label title="Gray"><input type="radio" name="roomGround" value="gray" aria-label="Gray" autocomplete="off"><span class="swatch"></span></label>
+                  <label title="White"><input type="radio" name="roomGround" value="white" aria-label="White" autocomplete="off"><span class="swatch"></span></label>
+                  <label title="Beige"><input type="radio" name="roomGround" value="beige" aria-label="Beige" autocomplete="off"><span class="swatch"></span></label>
+                  <label title="Dither"><input type="radio" name="roomGround" value="dither" aria-label="Dither" autocomplete="off"><span class="swatch"></span></label>
+                </div>
+              </div>
+              <div id="roomBorders" class="look" role="radiogroup" aria-labelledby="roomBordersName">
+                <div class="lookName"><span id="roomBordersName">Border</span><span class="chosen"></span></div>
+                <div class="choices">
+                  <label title="None"><input type="radio" name="roomBorder" value="none" aria-label="None" autocomplete="off"><span class="swatch"></span></label>
+                  <label title="Black"><input type="radio" name="roomBorder" value="black" aria-label="Black" autocomplete="off" checked><span class="swatch"></span></label>
+                  <label title="White"><input type="radio" name="roomBorder" value="white" aria-label="White" autocomplete="off"><span class="swatch"></span></label>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
       </aside>
     </div>
-    <dialog id="lobbyQuestion" aria-labelledby="lobbyTitle" aria-describedby="lobbyWarning">
+    <dialog id="lobbyQuestion" class="question" aria-labelledby="lobbyTitle" aria-describedby="lobbyWarning">
       <h2 id="lobbyTitle"></h2>
       <p id="lobbyWarning"></p>
-      <form method="dialog">
+      <form method="dialog" class="answers">
         <button id="lobbyCancel">Cancel</button>
-        <a id="lobbyConfirmation" class="button" href="./"></a>
+        <a id="lobbyConfirmation" class="button confirmation" href="./"></a>
       </form>
     </dialog>
 
-    <dialog id="powerQuestion" aria-labelledby="powerTitle" aria-describedby="powerWarning">
+    <dialog id="powerQuestion" class="question" aria-labelledby="powerTitle" aria-describedby="powerWarning">
       <h2 id="powerTitle"></h2>
       <p id="powerWarning"></p>
-      <form method="dialog">
+      <form method="dialog" class="answers">
         <button id="powerCancel">Cancel</button>
-        <button id="powerConfirmation"></button>
+        <button id="powerConfirmation" class="confirmation"></button>
       </form>
     </dialog>
 
     <dialog id="saveQuestion" aria-labelledby="saveTitle">
       <h2 id="saveTitle">Save a snapshot</h2>
-      <p>Everything here as it was when you chose Save a snapshot. Your browser downloads it as a file, and Interim keeps no copy. To start from it use Open a snapshot, here or in the app, or send it to someone.</p>
+      <p>Everything here as it was when you chose Snapshot. Your browser downloads it as a file, and Interim keeps no copy. To start from it use Open… in the Lobby, here or in the app, or send it to someone.</p>
       <form method="dialog">
         <label class="saveText">Name <input type="text" id="saveName" autocomplete="off" spellcheck="false"></label>
         <label class="saveText">Description <textarea id="saveDescription" rows="3" placeholder="What this snapshot is, if you want to say it"></textarea></label>
@@ -286,23 +301,26 @@
         <p id="saveProblem" role="alert"></p>
         <div class="answers">
           <button type="button" id="saveCancel">Cancel</button>
-          <button id="saveDownload">Download</button>
+          <button id="saveDownload" class="confirmation">Download</button>
         </div>
       </form>
     </dialog>
 
+    <script src="icon.js"></script>
+    <script src="folding-part.js"></script>
+    <script src="room-notice.js"></script>
+    <script src="room-look.js"></script>
     <script src="background.js"></script>
     <script src="mouse-buttons.js"></script>
     <script src="alto-speed-bars.js"></script>
     <script src="alto-title.js"></script>
-    <script src="power-icon.js"></script>
     <script src="alto-off.js"></script>
     <script src="alto-activity.js"></script>
     <script src="alto-drives.js"></script>
     <script src="alto-printer.js"></script>
-    <script src="alto-commands.js"></script>
-    <script src="alto-card.js"></script>
+    <script src="alto-turns.js"></script>
     <script src="help-panel.js"></script>
+    <script src="alto-card.js"></script>
     <script src="origins-list.js"></script>
     <script src="printed-sheets.js"></script>
     <script src="start-choice.js"></script>
@@ -320,7 +338,8 @@
       var NO_CARD       = -1;
       var LOCAL_PACKS   = "from-your-computer/";
       var CARD_MARGINS  = 8;
-      var NO_ROOM_TEXT  = "No room: choose one in the Lobby, or open one from your computer in Info.";
+      var LEAST_CARD    = 400;
+      var NO_ROOM_TEXT  = "No room: choose one in the Lobby, or open one there from your computer.";
       var WORKER_SCRIPT = "room-worker.js";
       var NOT_HALTED    = { machine: -1, text: "" };
       var SNAPSHOTS     = "snapshots.json";
@@ -328,10 +347,11 @@
       var NONE_SAVED    = [];
       var NOT_HERE      = null;
 
+      var PANEL_OVER_THE_CARD   = window.matchMedia("(max-width: 700px)");
       var ROOM_BESIDE_THE_PANEL = window.matchMedia("(min-width: 1100px) and (min-aspect-ratio: 1/1)");
 
       function showStatus(text) {
-        document.getElementById("roomStatus").textContent = text;
+        notice.show(text);
       }
 
       function fetchResponse(url, signal) {
@@ -452,10 +472,48 @@
           canvas.width     = 606;
           canvas.height    = 808;
           titles[machine]  = AltoTitle(machine, labels[machine], toggleCard, toggleAlone);
-          cards[machine]   = AltoCard(machine, labels[machine], machineRuns[machine], { type: typeOn, power: powerOnOrAsk, ask: askTheAlto, changePack: changePack, saveTheScreen: saveTheScreen, close: closeTheCard });
+          cards[machine]   = AltoCard(machine, labels[machine], machineRuns[machine], count > 1, { type: typeOn, goToTheTurn: goToTheTurn, power: powerOnOrAsk, ask: askTheAlto, changePack: changePack, saveTheScreen: saveTheScreen, close: closeTheCard });
           offs[machine]    = AltoOff(machine, labels[machine], powerOn);
           screens.append(canvas, offs[machine].element, titles[machine].element, cards[machine].element);
         }
+        help.offerTurns();
+        showTheHelpInTheCards();
+      }
+
+      function takeTheHelp(told) {
+        moreCommands = told.moreCommands;
+        turns.take(told.turns);
+        showTheHelpInTheCards();
+      }
+
+      function showTheHelpInTheCards() {
+        cards.forEach(function(card, machine) {
+          card.showHelp(moreCommands[machine] || "", turns.nextOf(machine) !== turns.NO_TURN);
+        });
+      }
+
+      function showTheTurn(turn) {
+        turns.goTo(turn);
+        cards[turns.machineOf(turn)].showTurn(turns.nameOf(turn), turns.stepsOf(turn));
+        help.markTheTurn(turn);
+      }
+
+      function goToTheTurn(turn) {
+        var machine = turns.machineOf(turn);
+        if (PANEL_OVER_THE_CARD.matches) {
+          showThePanel(false);
+        }
+        showTheTurn(turn);
+        openCard(machine);
+        focusTheAlto(machine);
+        giveTheAltoTheKeyboard();
+      }
+
+      function focusTheAlto(machine) {
+        if (Module.focusRoom(machine)) {
+          moveTheRoom();
+        }
+        placeTheCard(Module.roomPlacement());
       }
 
       function isInTheControls(element) {
@@ -537,6 +595,11 @@
         placeTheCard(placement);
       }
 
+      function heightOfTheCard(page, screen) {
+        var underTheTitle = page.y + page.height - screen.y;
+        return Math.min(page.height, Math.max(underTheTitle, LEAST_CARD)) - CARD_MARGINS;
+      }
+
       function placeTheCard(placement) {
         if (cardShown === NO_CARD) {
           return;
@@ -546,7 +609,7 @@
           return;
         }
         var card             = cards[cardShown].element;
-        card.style.maxHeight = (placement.alone ? roomWindow : roomRect).height - CARD_MARGINS + "px";
+        card.style.maxHeight = heightOfTheCard(placement.alone ? roomWindow : roomRect, placement.machines[cardShown].screen) + "px";
         putAt(card, Module.roomCard(cardShown, card.offsetWidth, card.offsetHeight));
       }
 
@@ -563,7 +626,11 @@
       }
 
       function toggleCard(machine) {
+        var turn = turns.nextOf(machine);
         openCard(cardShown === machine ? NO_CARD : machine);
+        if (cardShown === machine && turn !== turns.NO_TURN) {
+          showTheTurn(turn);
+        }
         placeTheCard(Module.roomPlacement());
       }
 
@@ -574,10 +641,7 @@
       }
 
       function typeOn(machine, typed) {
-        closeTheCard();
-        if (Module.focusRoom(machine)) {
-          moveTheRoom();
-        }
+        focusTheAlto(machine);
         typeOnTheFocusedAlto(typed);
       }
 
@@ -630,7 +694,7 @@
       }
 
       function forgetTheHalt() {
-        if (document.getElementById("roomStatus").textContent === halted.text) {
+        if (notice.says(halted.text)) {
           showThatItRuns();
         }
         halted = NOT_HALTED;
@@ -669,7 +733,7 @@
       function startTheLane(lane, fetched) {
         var worker       = new Worker(WORKER_SCRIPT);
         worker.onmessage = function(event) { WORKER_MESSAGES[event.data.kind](event.data, worker); };
-        worker.onerror   = function(event) { showStatus("Not started: " + event.message); };
+        worker.onerror   = showThatItIsNotStarted;
         lanes[lane].forEach(function(machine) { workerOf[machine] = worker; });
         workers[lane] = worker;
         worker.postMessage({ kind: "start", promFolder: PROM_FOLDER, url: room.url, text: room.text, lane: lane, focused: Module.roomFocused(), drives: drives.map(pathsOf),
@@ -758,7 +822,7 @@
       }
 
       function showThatItRuns() {
-        showStatus("Running." + blankScreensText());
+        notice.pass("Running." + blankScreensText());
       }
 
       function workerStarted(message, worker) {
@@ -777,7 +841,7 @@
 
       var WORKER_MESSAGES = {
         started: workerStarted,
-        failure: function(message) { showStatus("Not started: " + message.text); },
+        failure: function(message) { showThatItIsNotStarted({ message: message.text }); },
         frame: drawFrame,
         cycles: function(message) { cycles[message.machine] = message.cycles; },
         speed: function(message) { Module.onAltoSpeed(message.machine, message.text, message.belowRealTime); },
@@ -992,10 +1056,11 @@
 
       function showTheRoom(url, plan) {
         var isOneAlto = machineRuns.length === 1;
-        document.getElementById("roomPanelName").textContent = plan.name;
         Module.showMarkedText(document.getElementById("roomPanelDescription"), plan.description);
+        document.getElementById("roomInfo").hidden = false;
+        document.getElementById("roomHelp").hidden = false;
         OriginsList(document.getElementById("roomOriginsList")).show(plan.origins);
-        help.show(url, plan.labels, isOneAlto ? machineRuns[0].help : plan.help);
+        help.show(url, plan.labels, isOneAlto ? machineRuns[0].help : plan.help, machineRuns.map(function(run) { return run.commands; })).then(takeTheHelp);
       }
 
       function offerTheStoryOf(plan) {
@@ -1015,23 +1080,13 @@
 
       function showThePanel(shown) {
         document.getElementById("roomPanel").hidden = !shown;
+        document.getElementById("roomPanelToggle").hidden = shown;
         document.getElementById("roomPanelToggle").setAttribute("aria-expanded", shown);
       }
 
-      function showOrHideTheTitles(event) {
-        document.getElementById("roomScreens").classList.toggle("withoutTitles", !event.target.checked);
-      }
-
-      function paintTheGround(event) {
-        document.documentElement.dataset.ground = event.target.value;
-      }
-
-      function drawTheBorders(event) {
-        document.documentElement.dataset.border = event.target.value;
-      }
-
-      function toggleThePanel() {
-        showThePanel(document.getElementById("roomPanel").hidden);
+      function openThePanel() {
+        showThePanel(true);
+        document.getElementById("closeRoomPanel").focus();
       }
 
       function closeThePanel() {
@@ -1040,7 +1095,7 @@
       }
 
       function showThatItIsNotStarted(failure) {
-        showStatus("Not started: " + failure.message);
+        notice.sendToTheLobby("Not started: " + failure.message);
       }
 
       function onlyTheSaved(snapshots) {
@@ -1236,7 +1291,10 @@
       var roomWindow             = null;
       var isPinching             = false;
       var pinchDistance          = 0;
-      var help                   = HelpPanel(document.getElementById("roomGuide"), typeOn);
+      var help                   = HelpPanel(document.getElementById("roomGuide"), typeOn, goToTheTurn);
+      var turns                  = AltoTurns();
+      var moreCommands           = [];
+      var notice                 = RoomNotice(document.getElementById("roomNotice"));
       var openedFiles            = OpenedFiles();
       var choice                 = StartChoice(document.getElementById("roomChoice"));
       var cycles                 = {};
@@ -1263,21 +1321,18 @@
         openTheSnapshot(PARAMETERS.get("snapshot"), openedFiles.readSnapshot(PARAMETERS.get("snapshot")));
       }
       else {
-        showStatus(NO_ROOM_TEXT);
-        showThePanel(true);
+        notice.sendToTheLobby(NO_ROOM_TEXT);
       }
 
+      RoomLook(document.getElementById("roomPanel"), document.getElementById("roomScreens"));
       document.getElementById("roomLobby").addEventListener("click", askToGoBackToTheLobby);
+      document.querySelector("#roomNotice .button").addEventListener("click", askToGoBackToTheLobby);
       document.getElementById("lobbyQuestion").addEventListener("close", giveTheAltoTheKeyboard);
       document.getElementById("powerQuestion").addEventListener("close", giveTheAltoTheKeyboard);
       document.getElementById("saveQuestion").addEventListener("close", giveTheAltoTheKeyboard);
-      document.getElementById("roomTitles").addEventListener("change", showOrHideTheTitles);
-      document.getElementById("roomGrounds").addEventListener("change", paintTheGround);
-      document.getElementById("roomBorders").addEventListener("change", drawTheBorders);
       document.getElementById("roomSave").addEventListener("click", askWhatToSave);
       document.getElementById("roomOverview").addEventListener("click", showTheOverview);
-      openedFiles.openWith(document.getElementById("roomOpen"), document.getElementById("roomFile"), showThatItIsNotStarted);
-      document.getElementById("roomPanelToggle").addEventListener("click", toggleThePanel);
+      document.getElementById("roomPanelToggle").addEventListener("click", openThePanel);
       document.getElementById("closeRoomPanel").addEventListener("click", closeThePanel);
       ROOM_BESIDE_THE_PANEL.addEventListener("change", function(event) { showThePanel(event.matches); });
 
@@ -1304,7 +1359,7 @@
         },
         onAltoPagePrinted: function(machine, pages, png) {
           cards[machine].addSheet(png);
-          showStatus("Sheet " + pages + " is in the card of " + labels[machine] + ".");
+          notice.pass("Sheet " + pages + " is in the card of " + labels[machine] + ".");
         },
         onRoomFocus: function(machine) {
           workers.forEach(function(worker) { worker.postMessage({ kind: "focus", machine: machine }); });

@@ -75,24 +75,22 @@ void RoomDriveChecks::testCardDownloadsThePackOfADrive(Report& report) const {
   const Room room(_tests, "?room=rooms/copying.json", { { "**/rooms/copying.json", App::servedRun(copying) } });
   room.statusOnceSettled();
   const JSON drives = room.page().evaluate(DRIVES_OF, JSON(1));
-  report.check("room: the card of an Alto shows the pack of each drive, with Download pack for the drive that holds one",
+  report.check("room: the card of an Alto shows the pack of each drive, with Download for the drive that holds one",
                drives.stringify() == R"([{"label":"Drive 0","pack":"contralto2/Disks/xmsmall.dsk","download":true},{"label":"Drive 1","pack":"none","download":false}])", drives.stringify());
   room.page().waitedForFunction("cycles => Module.roomCycles(1) > cycles || window.interimHalts.length > 0", JSON(App::EXECUTIVE_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
   room.page().click("#altoTitle1 .name");
   room.page().click("#altoCard1 button.type");
   room.page().waitedForFunction("cycles => Module.roomCycles(1) > cycles", JSON(App::EXECUTIVE_CYCLE + COMMAND_CYCLES), App::EXECUTIVE_TIMEOUT_MILLIS);
   room.page().click("#altoTitle1 .name");
-  room.page().click("#altoCard1 .drives summary");
   room.saveThePage(_tests.build().output("room-drives.png"));
   const std::string    original = TestSite::readFile(_resources.file(Resources::XMSMALL));
   const Page::Download pack     = room.page().download("#altoCard1 .drive .downloadPack");
   const bool           holds    = PackText::of(pack.bytes).find(COMMAND_LINE) != std::string::npos;
-  report.check("room: Download pack gives the pack of the drive, through the Worker, under its name, with what its Alto wrote into it",
+  report.check("room: Download gives the pack of the drive, through the Worker, under its name, with what its Alto wrote into it",
                pack.name == "xmsmall.dsk" && pack.bytes.size() == original.size() && holds, JSON::object({ { "name", pack.name }, { "size", pack.bytes.size() }, { "holds", holds } }).stringify());
   room.page().click("#altoTitle0 .name");
-  room.page().click("#altoCard0 .drives summary");
   const Page::Download idle = room.page().download("#altoCard0 .drive .downloadPack");
-  report.check("room: Download pack of another Alto gives its own pack, without what the first one wrote", idle.bytes.size() == original.size() && PackText::of(idle.bytes).find(COMMAND_LINE) == std::string::npos, JSON(idle.name).stringify());
+  report.check("room: Download of another Alto gives its own pack, without what the first one wrote", idle.bytes.size() == original.size() && PackText::of(idle.bytes).find(COMMAND_LINE) == std::string::npos, JSON(idle.name).stringify());
   room.checkNoPageErrors(report);
 }
 
@@ -103,9 +101,8 @@ void RoomDriveChecks::testCardBootsAPackFromTheComputer(Report& report) const {
   const Room room(_tests, Room::XMSMALL_RUN);
   room.statusOnceSettled();
   room.page().click("#altoTitle0 .name");
-  room.page().click("#altoCard0 .drives summary");
   const Page::FileChooser chooser = room.page().chooseFile("#altoCard0 .drive .choosePack", _resources.file(Resources::GAMES));
-  report.check("room: From my computer… opens a file chooser for one .dsk", !chooser.multiple && chooser.accept == ".dsk", chooser.accept);
+  report.check("room: Change… opens a file chooser for one .dsk", !chooser.multiple && chooser.accept == ".dsk", chooser.accept);
   room.page().waitedForFunction("() => document.querySelector('#altoCard0 .downloadPack').disabled === false && document.getElementById('roomStatus').textContent === 'Running.' && document.querySelector('#altoCard0 .pack').textContent.startsWith('games.dsk')", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const JSON drives = room.page().evaluate(DRIVES_OF, JSON(0));
   report.check("room: the card shows that the pack of the drive is from the computer", drives[0]["pack"] == JSON("games.dsk (from your computer)"), drives.stringify());
@@ -115,7 +112,7 @@ void RoomDriveChecks::testCardBootsAPackFromTheComputer(Report& report) const {
   room.saveThePage(_tests.build().output("room-pack-from-the-computer.png"));
   const std::string    games = TestSite::readFile(_resources.file(Resources::GAMES));
   const Page::Download pack  = room.page().download("#altoCard0 .drive .downloadPack");
-  report.check("room: Download pack gives the pack from the computer under its own name", pack.name == "games.dsk" && pack.bytes.size() == games.size() && PackText::of(pack.bytes) != PackText::of(TestSite::readFile(_resources.file(Resources::XMSMALL))), JSON(pack.name).stringify());
+  report.check("room: Download gives the pack from the computer under its own name", pack.name == "games.dsk" && pack.bytes.size() == games.size() && PackText::of(pack.bytes) != PackText::of(TestSite::readFile(_resources.file(Resources::XMSMALL))), JSON(pack.name).stringify());
   room.checkNoPageErrors(report);
 }
 
@@ -131,7 +128,6 @@ void RoomDriveChecks::testCardRestartsOnlyTheAltosOnTheCableOfItsAlto(Report& re
   room.page().waitedForFunction("cycles => [0, 1, 2].every(machine => Module.roomCycles(machine) > cycles)", JSON(RUNNING_CYCLES), App::EXECUTIVE_TIMEOUT_MILLIS);
   room.page().evaluate(RECORD_LOWEST_CYCLES);
   room.page().click("#altoTitle2 .name");
-  room.page().click("#altoCard2 .drives summary");
   room.page().chooseFile("#altoCard2 .drive .choosePack", _resources.file(Resources::GAMES));
   room.page().waitedForFunction("cycles => window.interimLowest[2] < cycles && Module.roomCycles(2) > cycles", JSON(RUNNING_CYCLES), App::EXECUTIVE_TIMEOUT_MILLIS);
   const JSON lowest = room.page().evaluate("() => window.interimLowest");

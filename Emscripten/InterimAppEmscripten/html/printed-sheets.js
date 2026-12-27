@@ -20,7 +20,8 @@ function sheetFigure(png, open, fileNameOf) {
   sheet.title        = "Open the PDF of all the sheets";
   button.type        = "button";
   button.className   = "downloadPNG";
-  button.textContent = "Download PNG";
+  button.textContent = "PNG";
+  button.title       = "Download the PNG of this sheet";
   button.addEventListener("click", function() { download(blob, fileNameOf(figure)); });
   sheet.addEventListener("click", open);
   sheet.append(image);

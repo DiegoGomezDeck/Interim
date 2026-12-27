@@ -92,7 +92,7 @@ void SaveSnapshotChecks::testRoomPageDownloadsASnapshotThatOpensWithNothingOnThe
   const bool taken = isTaken(room);
   const JSON asked = question(room);
   room.saveThePage(_tests.build().output("room-save-snapshot.png"));
-  report.check("room: Save a snapshot… asks its name, the room's and the date, and what it carries, all of it unless the user says otherwise (screenshot room-save-snapshot.png)",
+  report.check("room: Snapshot asks its name, the room's and the date, and what it carries, all of it unless the user says otherwise (screenshot room-save-snapshot.png)",
                taken && asked["shown"] == JSON(true) && asked["inThePage"] == JSON(true) && asked["disks"] == JSON(true) && asked["roms"] == JSON(true) && asked["problem"] == JSON("") &&
                room.page().evaluate("name => /^three-\\d{4}-\\d\\d-\\d\\d \\d\\d\\.\\d\\d$/.test(name)", asked["name"]).asBoolean(), asked.stringify());
   const Page::Download snapshot = room.page().download("#saveDownload");
@@ -122,7 +122,7 @@ void SaveSnapshotChecks::testRoomPageShowsTheNotesOfWhoeverSavedASnapshot(Report
   isTaken(room);
   const JSON           asked = room.page().evaluate("() => [document.getElementById('saveDescription').value, document.getElementById('saveAuthor').value]");
   const Page::Download plain = room.page().download("#saveDownload");
-  report.check("room: Save a snapshot… asks for no notes twice: a new question has them empty", asked == JSON::array({ "", "" }), asked.stringify());
+  report.check("room: Snapshot asks for no notes twice: a new question has them empty", asked == JSON::array({ "", "" }), asked.stringify());
   const auto page = _tests.newPage();
   openedFromTheLobby(*page, noted);
   const JSON opened = page->evaluate(OPENED_NOTES);
@@ -183,7 +183,6 @@ void SaveSnapshotChecks::testRoomPageSaysWhyItSavesNoSnapshot(Report& report) co
   const Room room(_tests, Room::XMSMALL_RUN);
   room.statusOnceSettled();
   room.page().click("#altoTitle0 .name");
-  room.page().click("#altoCard0 .drives summary");
   room.page().chooseFile("#altoCard0 .drive:nth-of-type(2) .choosePack", _resources.file(Resources::GAMES));
   room.page().waitedForFunction("() => !document.getElementById('roomSave').disabled && document.querySelectorAll('#altoCard0 .downloadPack')[1].disabled === false", JSON(), App::STATUS_TIMEOUT_MILLIS);
   room.page().click("#roomSave");

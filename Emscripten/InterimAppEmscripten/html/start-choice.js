@@ -29,7 +29,7 @@ function StartChoice(element) {
   function offerScratch(start) {
     var item       = addStart("Start from scratch", "Every Alto starts from its disks, and you type the commands of the help.", start);
     item.className = "scratch";
-    item.querySelector("button").prepend(PowerIcon());
+    item.querySelector("button").prepend(Icon("power"));
   }
 
   function titleTheSnapshots() {

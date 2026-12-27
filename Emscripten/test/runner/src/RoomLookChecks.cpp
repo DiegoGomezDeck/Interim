@@ -22,7 +22,7 @@ const std::string RoomLookChecks::GROUND                 = R"js(() => {
 })js";
 const std::string RoomLookChecks::BORDERS                = "() => Array.from(document.querySelectorAll('#roomScreens > canvas')).map(canvas => getComputedStyle(canvas).boxShadow)";
 const std::string RoomLookChecks::STRAY_CHOICES          = R"js(() => {
-  document.getElementById('roomOpen').scrollIntoView({ block: 'end' });
+  document.getElementById('roomBorders').scrollIntoView({ block: 'end' });
   const inside = (box, around) => box.left >= around.left && box.top >= around.top && box.right <= around.right && box.bottom <= around.bottom;
   return Array.from(document.querySelectorAll('.look input')).filter(input => !inside(input.getBoundingClientRect(), input.parentElement.getBoundingClientRect())).map(input => input.name + ' ' + input.value);
 })js";
@@ -50,6 +50,7 @@ std::unique_ptr<Room> RoomLookChecks::roomOf(const std::string& json) const {
                                      App::withoutPROMs({ { "**/rooms/looked.json", Route::fulfill(200, "application/json", json) },
                                                          { "**/" + PICTURE_PATH, Route::fulfill(200, "image/png", TestSite::readFile(_tests.build().app("splash.png"))) } }));
   room->statusOnceSettled();
+  room->page().click("#roomAppearance summary");
   return room;
 }
 
@@ -89,10 +90,12 @@ void RoomLookChecks::testPanelPaintsTheBackgroundAndGivesBackTheOneOfTheRoom(Rep
   report.check("room: the panel paints the background black, gray or white",
                black["shown"] == JSON(true) && black["color"] == JSON("rgb(0, 0, 0)") && gray["color"] == JSON("rgb(128, 128, 128)") && white["color"] == JSON("rgb(255, 255, 255)"),
                JSON::array({ black, gray, white }).stringify());
+  const JSON beige = groundAfter(*room, "beige");
+  report.check("room: the panel paints the background beige, and says so", beige["color"] == JSON("rgb(230, 219, 192)") && room->page().textContent("#roomGrounds .chosen") == "Beige", beige.stringify());
   const JSON dither = groundAfter(*room, "dither");
   report.check("room: the panel paints the background with the dither of the Smalltalk desktop", dither["shown"] == JSON(true) && dither["dithered"] == JSON(true), dither.stringify());
   const JSON again = groundAfter(*room, "room");
-  report.check("room: Room's gives back the background of the room, with the screens where they were", again["shown"] == JSON(false) && room->screenBoxes() == screens, again.stringify());
+  report.check("room: Original gives back the background of the room, with the screens where they were", again["shown"] == JSON(false) && room->screenBoxes() == screens, again.stringify());
   room->checkNoPageErrors(report);
 }
 

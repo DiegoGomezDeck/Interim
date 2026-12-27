@@ -82,7 +82,6 @@ void App::closeTheCard() const {
 void App::chooseThePack(int unit, const std::string& file) const {
   _page->waitedForFunction("cycles => Module.roomCycles(0) > cycles", JSON(RESET_CYCLE), EXECUTIVE_TIMEOUT_MILLIS);
   openTheCard();
-  _page->click("#altoCard0 .drives summary");
   _page->evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(null))))");
   _page->chooseFile("#altoCard0 .drive:nth-of-type(" + std::to_string(unit + 1) + ") .choosePack", file);
   _page->waitedForFunction("cycles => Module.roomCycles(0) < cycles", JSON(RESET_CYCLE), STATUS_TIMEOUT_MILLIS);

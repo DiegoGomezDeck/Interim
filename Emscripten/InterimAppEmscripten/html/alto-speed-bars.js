@@ -50,6 +50,7 @@ function AltoSpeedBars() {
 
   function show(speed) {
     seconds = speed.bars;
+    element.classList.remove("unmeasured");
     draw();
     figure.textContent = speed.figure;
     figure.classList.toggle("slow", speed.belowRealTime);
@@ -57,10 +58,12 @@ function AltoSpeedBars() {
 
   function clear() {
     seconds = [];
+    element.classList.add("unmeasured");
     draw();
     figure.textContent = "";
   }
 
   element.append(bars, figure);
+  clear();
   return { element: element, show: show, fitIn: fitIn, clear: clear };
 }

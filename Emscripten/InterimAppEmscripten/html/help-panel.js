@@ -1,11 +1,13 @@
-function HelpPanel(element, typeOnTheAlto) {
+function HelpPanel(element, typeOnTheAlto, goToTheTurn) {
   var HELP_FOLDER   = "help/";
   var SHARED        = "shared/";
   var USING_INTERIM = "using-interim";
   var ABOUT         = "about";
   var ABOUT_INTERIM = "about-interim";
   var DEMO_FILE     = /^(rooms|runs)\/([^\/]+)\.json$/;
+  var NO_TURNS      = { turns: [], moreCommands: [] };
   var running       = false;
+  var hasAltos      = false;
 
   function fetchHelp(name) {
     return fetch(HELP_FOLDER + name + ".html").then(function(response) {
@@ -22,25 +24,52 @@ function HelpPanel(element, typeOnTheAlto) {
     });
   }
 
-  function buttons() {
-    return Array.from(element.querySelectorAll("button.type"));
+  function buttons(kind) {
+    return Array.from(element.querySelectorAll("button." + kind));
   }
 
   function enableButtons() {
-    buttons().forEach(function(button) { button.disabled = !running; });
+    buttons("type").forEach(function(button) { button.disabled = !running; });
+    buttons("turn").forEach(function(button) { button.disabled = !hasAltos; });
   }
 
-  function showSteps(fragment, labels) {
-    return fetchSections(Module.helpSections(fragment)).then(function(sections) {
-      element.innerHTML = Module.helpHTML(fragment, sections, labels);
-      enableButtons();
-    });
+  function showHTML(html) {
+    element.innerHTML = html;
+    enableButtons();
   }
 
-  function show(url, labels, ownHelp) {
-    var demo = DEMO_FILE.exec(url);
+  function fetchHelpOf(demo) {
+    return demo === null ? Promise.resolve("") : fetchHelp(demo[1] + "/" + demo[2]).catch(function() { return ""; });
+  }
+
+  function showTurns(fragment, sections, labels, commands) {
+    var told = Module.helpTurns(fragment, sections, labels, commands);
+    if (fragment !== "") {
+      element.innerHTML = told.room;
+    }
+    if (labels.length === 1) {
+      element.insertAdjacentHTML("beforeend", told.moreCommands[0]);
+    }
+    enableButtons();
+    return told;
+  }
+
+  function show(url, labels, ownHelp, commands) {
     Module.showMarkedText(element, ownHelp);
-    return demo === null ? Promise.resolve() : fetchHelp(demo[1] + "/" + demo[2]).then(function(fragment) { return showSteps(fragment, labels); }).catch(function() {});
+    return fetchHelpOf(DEMO_FILE.exec(url)).then(function(fragment) {
+      return fetchSections(Module.helpSections(fragment)).then(function(sections) { return showTurns(fragment, sections, labels, commands); });
+    }).catch(function() { return NO_TURNS; });
+  }
+
+  function markTheTurn(turn) {
+    buttons("turn").forEach(function(button) {
+      if (Number(button.dataset.turn) === turn) {
+        button.setAttribute("aria-current", "step");
+      }
+      else {
+        button.removeAttribute("aria-current");
+      }
+    });
   }
 
   function showUsingInterim() {
@@ -56,7 +85,9 @@ function HelpPanel(element, typeOnTheAlto) {
   }
 
   function showText(name) {
-    return fetchHelp(name).then(function(fragment) { return showSteps(fragment, []); }).catch(function() {});
+    return fetchHelp(name).then(function(fragment) {
+      return fetchSections(Module.helpSections(fragment)).then(function(sections) { showHTML(Module.helpHTML(fragment, sections, [])); });
+    }).catch(function() {});
   }
 
   function enable(isRunning) {
@@ -64,11 +95,20 @@ function HelpPanel(element, typeOnTheAlto) {
     enableButtons();
   }
 
+  function offerTurns() {
+    hasAltos = true;
+    enableButtons();
+  }
+
   element.addEventListener("click", function(event) {
     var button = event.target.closest("button.type");
+    var turn   = event.target.closest("button.turn");
     if (button !== null) {
       typeOnTheAlto(Number(button.dataset.machine), button.dataset.typed);
     }
+    if (turn !== null) {
+      goToTheTurn(Number(turn.dataset.turn));
+    }
   });
-  return { show: show, showUsingInterim: showUsingInterim, showAbout: showAbout, showAboutInterim: showAboutInterim, enable: enable };
+  return { show: show, showHTML: showHTML, markTheTurn: markTheTurn, offerTurns: offerTurns, showUsingInterim: showUsingInterim, showAbout: showAbout, showAboutInterim: showAboutInterim, enable: enable };
 }
