@@ -10,6 +10,10 @@ ActivityLayout::ActivityLayout(double width, int groups, int drives, int details
 {
 }
 
+double ActivityLayout::heightWithNothing() {
+  return NOTHING;
+}
+
 double ActivityLayout::innerWidth() const {
   return _width - 2 * SIDE;
 }

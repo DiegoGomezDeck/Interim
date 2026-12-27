@@ -27,6 +27,7 @@ private:
   static constexpr double DETAILS_TOP   = 4;
   static constexpr double NOTE_GAP      = 10;
   static constexpr double NOTE_HEIGHT   = 32;
+  static constexpr double NOTHING       = 46;
 
   const double _width;
   const int    _groups;
@@ -43,6 +44,8 @@ private:
   double detailsTop() const;
 
 public:
+  static double heightWithNothing();
+
   ActivityLayout(double width, int groups, int drives, int details, bool detailsOpen);
 
   PageRect groupNameFrame(int group) const;

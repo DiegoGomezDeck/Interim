@@ -45,3 +45,7 @@ TEST_CASE("ActivityLayout with the details open shows them in two columns, and t
   CHECK(OPEN.noteFrame() == PageRect(14, 408, 349, 32));
   CHECK(OPEN.height() == 446);
 }
+
+TEST_CASE("ActivityLayout of an Alto that is off is one line") {
+  CHECK(ActivityLayout::heightWithNothing() == 46);
+}
