@@ -58,6 +58,11 @@ const std::string RoomTurnChecks::OPEN_CARD          = R"js(() => {
     keyboard:    document.activeElement.id
   };
 })js";
+const std::string RoomTurnChecks::TURN_BUTTONS       = R"js(name => {
+  const buttons = Array.from(document.querySelectorAll('#roomGuide button.turn'));
+  buttons[0].textContent = name;
+  return buttons.map(button => { const box = button.getBoundingClientRect(); return { width: Math.round(box.width), height: Math.round(box.height) }; });
+})js";
 
 RoomTurnChecks::RoomTurnChecks(const BrowserTests& tests) :
   _tests(tests)
@@ -66,6 +71,7 @@ RoomTurnChecks::RoomTurnChecks(const BrowserTests& tests) :
 
 void RoomTurnChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testPanelHasAButtonForEachTurnOfTheRoom(report); });
+  checks.add([this](Report& report) { testButtonsOfTheTurnsAreAsWideAsTheLongestName(report); });
   checks.add([this](Report& report) { testTurnFocusesItsAltoAndOpensItsCardOnItsSteps(report); });
   checks.add([this](Report& report) { testTitleOpensTheCardOnTheNextTurnOfItsAlto(report); });
   checks.add([this](Report& report) { testCardHasTheHelpAndTheCommandsThatNoStepTypes(report); });
@@ -96,6 +102,21 @@ void RoomTurnChecks::testPanelHasAButtonForEachTurnOfTheRoom(Report& report) con
   report.check("room: the panel of a room with several Altos has a button for each turn, with its Alto and what it does, and no command, as its steps are in the card of the Alto",
                shown.stringify() == R"json({"turns":[["101: Alan","Sign in."],["102: Adele","Sign in too."],["101: Alan","Write."]],"disabled":0,"typed":[],"current":-1})json", shown.stringify());
   room->checkNoPageErrors(report);
+}
+
+void RoomTurnChecks::testButtonsOfTheTurnsAreAsWideAsTheLongestName(Report& report) const {
+  for (const Device& device : { Room::WINDOW, Device::IPHONE_15_PORTRAIT }) {
+    const auto room = roomOfTwo(device);
+    room->page().evaluate("() => openThePanel()");
+    const JSON brief = room->page().evaluate(TURN_BUTTONS, JSON("101: Alan"));
+    const JSON large = room->page().evaluate(TURN_BUTTONS, JSON("101 Alto II XM: FTP User"));
+    bool       same  = brief[0]["width"] == JSON(122);
+    for (const JSON& button : large.items()) {
+      same = same && button["width"] == large[0]["width"] && button["height"].asNumber() <= 46;
+    }
+    report.check("room: the buttons of the turns are all as wide as the longest name asks, at least 122 px, so it takes two lines at most", same, JSON::object({ { "brief", brief }, { "large", large } }).stringify());
+    room->checkNoPageErrors(report);
+  }
 }
 
 void RoomTurnChecks::testTurnFocusesItsAltoAndOpensItsCardOnItsSteps(Report& report) const {

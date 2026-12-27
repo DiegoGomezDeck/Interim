@@ -20,6 +20,7 @@ private:
   static const std::string HELP_OF_THE_RUN;
   static const std::string TURNS_IN_THE_PANEL;
   static const std::string OPEN_CARD;
+  static const std::string TURN_BUTTONS;
 
   const BrowserTests& _tests;
 
@@ -30,6 +31,8 @@ private:
   static JSON cardAfterTheTurn(const Room& room, const std::string& button);
 
   void testPanelHasAButtonForEachTurnOfTheRoom(Report& report) const;
+
+  void testButtonsOfTheTurnsAreAsWideAsTheLongestName(Report& report) const;
 
   void testTurnFocusesItsAltoAndOpensItsCardOnItsSteps(Report& report) const;
 

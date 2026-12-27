@@ -183,10 +183,11 @@ dialog p { margin: 0 0 20px; color: var(--muted); }
 .helpText button.type { display: block; min-height: 44px; padding: 8px 14px; border-color: var(--veil-edge); border-radius: 9px; background: var(--surface-high); line-height: 20px; text-align: start; }
 .helpText button.type code { padding: 0; border: 0; background: none; font-size: 13px; }
 
-.helpText > ol.turns > li { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 4px 0; }
-.helpText > ol.turns > li::before { position: static; flex: none; width: 16px; height: auto; border: 0; color: var(--muted); font-size: 14px; line-height: 19px; text-align: end; }
-.helpText > ol.turns > li > span { flex: 1; min-width: 0; line-height: 19px; }
-.helpText button.turn { flex: none; justify-content: space-between; width: 122px; min-height: 44px; padding: 4px 12px; border-color: var(--veil-muted); border-radius: 9px; background: #22262d; color: var(--veil-text); font-size: 14px; font-weight: 600; line-height: 18px; text-align: start; text-shadow: none; }
+.helpText > ol.turns { display: grid; grid-template-columns: 16px fit-content(50%) 1fr; column-gap: 10px; }
+.helpText > ol.turns > li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-height: 56px; padding: 4px 0; }
+.helpText > ol.turns > li::before { position: static; width: auto; height: auto; border: 0; color: var(--muted); font-size: 14px; line-height: 19px; text-align: end; }
+.helpText > ol.turns > li > span { min-width: 0; line-height: 19px; }
+.helpText button.turn { justify-content: space-between; min-width: 122px; min-height: 44px; padding: 4px 12px; border-color: var(--veil-muted); border-radius: 9px; background: #22262d; color: var(--veil-text); font-size: 14px; font-weight: 600; line-height: 18px; text-align: start; text-shadow: none; }
 .helpText button.turn::after { content: ""; flex: none; width: 7px; height: 7px; margin-inline-end: 2px; border: solid; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
 .helpText button.turn[aria-current], .helpText button.turn[aria-pressed="true"], .helpText button.next { border-color: var(--accent); background: var(--accent); color: var(--background); }
 .helpText button.next { justify-content: center; gap: 10px; width: 100%; min-height: 48px; margin-top: 6px; font-size: 15px; font-weight: 700; }
