@@ -392,6 +392,11 @@ static NSString* textOf(const std::string& text) {
   return UIEdgeInsetsMake(0, safe.left + margin, 0, safe.right + margin);
 }
 
+- (CGFloat)widthBetweenTheMargins {
+  const UIEdgeInsets sides = [self sideInsets];
+  return self.collectionView.bounds.size.width - sides.left - sides.right;
+}
+
 - (UIEdgeInsets)collectionView:(UICollectionView*)collectionView layout:(UICollectionViewLayout*)layout insetForSectionAtIndex:(NSInteger)section {
   return section == TOOLS_SECTION ? [self spaceOfTheTools] : [self sideInsets];
 }
@@ -410,7 +415,7 @@ static NSString* textOf(const std::string& text) {
 
 - (void)placeTheTools {
   const UIEdgeInsets insets = [self bandInsets];
-  const CGFloat      width  = self.collectionView.bounds.size.width - insets.left - insets.right;
+  const CGFloat      width  = [self widthBetweenTheMargins];
   _tools.frame              = CGRectMake(insets.left, insets.top, width, [_tools heightForWidth:width compact:[self page].isCompact()]);
 }
 
@@ -421,22 +426,13 @@ static NSString* textOf(const std::string& text) {
   return insets;
 }
 
-- (UIEdgeInsets)insetsOverSection:(NSInteger)section {
-  UIEdgeInsets insets = [self bandInsets];
-  if ([self putsAStripOverSection:section]) {
-    insets.left  = 0;
-    insets.right = 0;
-  }
-  return insets;
-}
-
 - (CGSize)sizeOfBandWith:(NSArray<UIView*>*)parts insets:(UIEdgeInsets)insets {
   const CGFloat width = self.collectionView.bounds.size.width;
   return CGSizeMake(width, [LobbyBandView heightOfParts:parts insets:insets width:width]);
 }
 
 - (CGSize)collectionView:(UICollectionView*)collectionView layout:(UICollectionViewLayout*)layout referenceSizeForHeaderInSection:(NSInteger)section {
-  return [self sizeOfBandWith:[self partsOverSection:section] insets:[self insetsOverSection:section]];
+  return [self sizeOfBandWith:[self partsOverSection:section] insets:[self bandInsets]];
 }
 
 - (CGSize)collectionView:(UICollectionView*)collectionView layout:(UICollectionViewLayout*)layout referenceSizeForFooterInSection:(NSInteger)section {
@@ -446,12 +442,7 @@ static NSString* textOf(const std::string& text) {
 - (UICollectionReusableView*)collectionView:(UICollectionView*)collectionView viewForSupplementaryElementOfKind:(NSString*)kind atIndexPath:(NSIndexPath*)indexPath {
   const bool     isHeader = [kind isEqualToString:UICollectionElementKindSectionHeader];
   LobbyBandView* band     = [collectionView dequeueReusableSupplementaryViewOfKind:kind withReuseIdentifier:BAND forIndexPath:indexPath];
-  if (isHeader) {
-    [band showParts:[self partsOverSection:indexPath.section] insets:[self insetsOverSection:indexPath.section]];
-  }
-  else {
-    [band showParts:[self partsUnderSection:indexPath.section] insets:[self bandInsets]];
-  }
+  [band showParts:isHeader ? [self partsOverSection:indexPath.section] : [self partsUnderSection:indexPath.section] insets:[self bandInsets]];
   return band;
 }
 
@@ -470,10 +461,6 @@ static NSString* textOf(const std::string& text) {
 
 - (bool)hasATitleOverSection:(NSInteger)section {
   return section != TOOLS_SECTION && _rooms->size() > 0 && ![self shownIn:section].empty();
-}
-
-- (bool)putsAStripOverSection:(NSInteger)section {
-  return [self hasATitleOverSection:section] && ![self page].isCompact();
 }
 
 - (NSArray<UIView*>*)partsUnderSection:(NSInteger)section {
@@ -496,12 +483,7 @@ static NSString* textOf(const std::string& text) {
                     help:help
                       in:[UIFont preferredFontForTextStyle:UIFontTextStyleFootnote]];
   }
-  return [self caption:[self strip] saying:title in:[self stripFont] help:help in:[UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline]];
-}
-
-- (LobbyCaptionView*)strip {
-  const UIEdgeInsets sides = [self sideInsets];
-  return [LobbyCaptionView stripOfWidth:self.collectionView.bounds.size.width left:sides.left right:sides.right];
+  return [self caption:[LobbyCaptionView stripOfWidth:[self widthBetweenTheMargins]] saying:title in:[self stripFont] help:help in:[UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline]];
 }
 
 - (UIFont*)stripFont {

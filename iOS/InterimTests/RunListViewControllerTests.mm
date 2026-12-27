@@ -931,18 +931,18 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   return [title convertRect:title.bounds toView:_controller.collectionView];
 }
 
-- (void)testPutsTheTitleOfEachSectionOnAStripFromSideToSideOfAnIPadWithItsTextOverTheCards {
+- (void)testPutsTheTitleOfEachSectionOnAStripWithTheSideMarginsOfTheCardsOnAnIPadAndItsTextInLineWithTheirs {
   [self listTheFolderWithRooms];
   for (const CGSize page : { IPAD, IPAD_LANDSCAPE }) {
     [self showAPageOf:page];
     for (const NSInteger section : { ROOMS, RUNS }) {
       const CGRect      strip = [self frameOfTitleOverSection:section];
       LobbyCaptionView* title = (LobbyCaptionView*) [self partsOverSection:section].firstObject;
-      XCTAssertEqual(strip.origin.x, 0);
-      XCTAssertEqual(strip.size.width, page.width);
+      XCTAssertEqual(strip.origin.x, 24);
+      XCTAssertEqual(strip.size.width, page.width - 48);
       XCTAssertGreaterThanOrEqual(strip.size.height, 40);
       XCTAssertEqual(title.layer.cornerRadius, 0);
-      XCTAssertEqual(title.label.frame.origin.x, 24);
+      XCTAssertEqual(title.label.frame.origin.x, 16);
     }
   }
 }
