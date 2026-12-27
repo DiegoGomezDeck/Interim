@@ -54,6 +54,9 @@ changed the computers that came after, or whose story should not be lost, have a
 - Icons: the run `pygmalion` is Pygmalion, of 1975, by David Canfield Smith, where icons took their name: you show it with the mouse how to double a 5,
   and it doubles a 21 by itself; it also works out a factorial, step by step. Its disk was lost: the program is the listing of the thesis, typed in, with changes of ours to
   run. It has two snapshots, as it takes a quarter of an hour to start. `./fetch-resources.sh` builds its pack with the published recipe [pygmalion](https://github.com/DiegoGomezDeck/parc-recoveries/tree/main/alto/pygmalion).
+- Animation: the run `shazam` is SHAZAM, of 1974 and 1975, by Ron Baecker and Tom Horsley, in Smalltalk-72, for children: you draw a ball, show with the mouse how it
+  bounces, and it goes on by itself, while you change its drawing. It has a snapshot with the ball moving. `./build-shazam-pack.sh`, after `./fetch-resources.sh`, has an
+  Alto make its pack, once, in 4 to 15 minutes. Its menu pictures and some definitions were lost: ours are those of [altorb](https://github.com/sumim/altorb).
 - Smalltalk-76 pictures and programs: the run `st76` shows the five pictures of its disk, an elf and a balloon among them;
   the run `st76-boots` starts QuickSilver, a publication layout system, and two calendars, and its help says what to open in each.
 - Smalltalk-80: the runs `st80-maststlk`, `st80-asprstlk` and `st80-st80src` start three of its images. Their help asks them a sum
@@ -244,6 +247,7 @@ script downloads them, as they have the packs inside; without its file a room or
 | `simmos-ready.snapshot` | The run `simmos` with SimMOS loaded, which takes two and a half minutes, to go straight to the first gate |
 | `pygmalion-to-teach.snapshot` | The run `pygmalion` with Pygmalion on the screen, which takes a quarter of an hour, to teach it a program with the mouse |
 | `pygmalion-factorial.snapshot` | The run `pygmalion` with a 3 in the icon that knows the factorial: only `Eval (6)` is left |
+| `shazam-ball.snapshot` | The run `shazam` with a ball that bounces, drawn and moved with the mouse, to change it or make another |
 | `optical-mouse-chip.snapshot` | The run `optical-mouse` with the whole chip drawn, which takes more than ten minutes, to go straight to its sensors and its corners |
 | `network-poppy.snapshot` | The room `network-poppy` with its Gateway and Ivy in operation, and Poppy open for Alan and Adele: only `Info` is left |
 | `smalltalks.snapshot` | The room `smalltalks` with its three Smalltalks open |

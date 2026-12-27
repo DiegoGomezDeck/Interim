@@ -1,0 +1,106 @@
+<p>A drawing, a gesture with the hand, and the drawing moves: this is how children were to make their own cartoons, in 1974. You draw a ball, you show with the mouse how it bounces, and it does not stop any more.</p>
+<details data-include="disks"></details>
+<details data-include="shazam-pack"></details>
+<p>If you opened it from the snapshot, the ball already moves: go to step 6 to change it, or type <code>reset</code> and LF and make your own from step 3.</p>
+<ol>
+  <li>
+    <h3>Load the microcode</h3>
+    <p>Answer the date:</p>
+    <p><code class="type">12/18 1200</code></p>
+    <p>Then give the Alto the instructions of its own that the animation needs:</p>
+    <p><code class="type">RAMLOAD/N NLRGCODE.MB/F 20/S 0/V</code></p>
+    <p class="see">It starts again by itself. Wait for the <samp>&gt;</samp>, some forty seconds.</p>
+  </li>
+  <li>
+    <h3>Open SHAZAM</h3>
+    <p><code class="type">RESUME ASMALL.SV</code></p>
+    <p class="see"><samp>WELCOME TO SHAZAM</samp>, in a window near the bottom, in ten seconds.</p>
+    <p>Put the mouse over that window, and leave it there while you type: SHAZAM only listens there.</p>
+    <p><code class="type">init`</code></p>
+    <p class="see"><samp>SHAZAM at your service</samp>, in half a minute. The ` at the end of a line is <kbd>Shift</kbd>+LF, which runs it, as <kbd>↓</kbd> does: <kbd>Return</kbd> does not.</p>
+  </li>
+  <li>
+    <h3>Start a movie</h3>
+    <p>One of a single frame, with a name:</p>
+    <p><code class="type">movie 1`</code></p>
+    <p><code class="type">ball`</code></p>
+    <p class="see">A window, at the left. Bring the mouse into it and its menu shows, nine little pictures. There, press <b class="red">RED</b> on copy, the two sheets in the middle of the last row.</p>
+    <p class="see"><samp>SHOW PAINT WINDOW</samp>, and a second window at the right, to draw.</p>
+  </li>
+  <li>
+    <h3>Draw a ball</h3>
+    <p>In the window at the right, press <b class="red">RED</b> on draw, in the center of its menu.</p>
+    <p class="see">A strip above, with five brushes and seven tones.</p>
+    <p>Hold <b class="red">RED</b> to draw. Press <b class="yellow">YELLOW</b> on the strip to change the brush or the tone. The <samp>T</samp> erases. Make the ball small, in the middle, and press <b class="blue">BLUE</b> when it is ready.</p>
+    <p class="see">The same ball in the window at the left.</p>
+  </li>
+  <li>
+    <h3>Make it bounce</h3>
+    <p>In the window at the left press <b class="red">RED</b> on move, the check mark in the middle of the first row.</p>
+    <p class="see"><samp>MOVEMENT</samp></p>
+    <p>Now hold <b class="red">RED</b> and draw in the air, slowly, the way of the ball: down, up, down again, and back to where it began. Release it, and then press <b class="blue">BLUE</b>.</p>
+    <p class="see"><samp>How many do you want ?</samp></p>
+    <p>Put the mouse over the window where you type, and answer with the number that it says, or a lower one:</p>
+    <p><code class="type">60`</code></p>
+    <p class="see">The ball repeats your gesture, again and again, seven or eight frames a second.</p>
+  </li>
+  <li>
+    <h3>Draw while it moves</h3>
+    <p>In the window at the right, press <b class="red">RED</b> on draw again, and give the ball two eyes. <b class="blue">BLUE</b> to finish.</p>
+    <p class="see">All the frames have the same drawing, so the ball that bounces has eyes too.</p>
+  </li>
+  <li>
+    <h3>Keep it on the disk</h3>
+    <p>With the mouse over the window where you type:</p>
+    <p><code class="type">movieout 'ball.mov' ball`</code></p>
+    <p class="see">It takes half a minute.</p>
+    <p>Forget everything, and read it again:</p>
+    <p><code class="type">reset`</code></p>
+    <p><code class="type">moviein 'ball.mov'`</code></p>
+    <p class="see"><samp>Type MOVIE name:</samp>, in a minute or two, with nothing new on the screen until then.</p>
+    <p><code class="type">ball`</code></p>
+    <p class="see">The ball bounces again.</p>
+  </li>
+</ol>
+<details><summary>The menu of the movie, at the left</summary>
+<p>From left to right and from top to bottom:</p>
+<ul>
+  <li>Move the window with its drawing: hold <b class="red">RED</b> and carry it.</li>
+  <li>Move the drawing: step 5.</li>
+  <li>Put the window to sleep. <code>ball wakeup</code> and LF brings it back.</li>
+  <li>Stop, and go to the next frame. Press it for an instant, or it goes on to the one after.</li>
+  <li>Choose the drawing of this frame: hold <b class="red">RED</b> until it is the one you want. Then <b class="blue">BLUE</b> takes it as it is, and <b class="yellow">YELLOW</b> takes a copy of it, to change it.</li>
+  <li>Play it again.</li>
+  <li>Move the edge and leave the drawing where it is.</li>
+  <li>Open the drawing of this frame, to change it.</li>
+  <li>Change the size of the window: hold <b class="red">RED</b> and carry its corner.</li>
+</ul>
+</details>
+<details><summary>The menu of the drawing, at the right</summary>
+<ul>
+  <li>The first, the third and the last row but its center are those of the movie.</li>
+  <li>Above, in the middle: a cross that marks the center each time you start to draw.</li>
+  <li>At the left: choose a brush. In the center: draw. At the right: choose a tone.</li>
+  <li>Below, in the middle: erase the whole drawing. It does not ask.</li>
+</ul>
+</details>
+<details><summary>Make a cartoon frame by frame</summary>
+<ol>
+  <li>Start with more frames, such as <code>movie 5</code>, and draw the first one with copy and draw.</li>
+  <li>Press the stairs at the left of the menu, which stop the movie and go to the next frame.</li>
+  <li>Choose its drawing with the arrow in the center: hold <b class="red">RED</b> until you see the first one, and then <b class="yellow">YELLOW</b>, to take a copy of it.</li>
+  <li>Change the copy a little, in the window at the right, and go on to the next frame.</li>
+  <li>The round arrow at the right plays it.</li>
+</ol>
+</details>
+<details><summary>If something goes wrong</summary>
+<ul>
+  <li>Nothing shows when you type: put the mouse over the window where you type.</li>
+  <li>The menu does not show: there is little memory left. Keep your movie with <code>movieout</code> and start again with <code>reset</code> and LF.</li>
+  <li>A small window with a line of the program in it is an error: <code>done</code> and LF, and then <code>display run</code> and LF.</li>
+  <li><samp>::</samp> in the middle of the movie is a frame with no drawing yet.</li>
+</ul>
+</details>
+<details data-include="mouse"></details>
+<details data-include="history-shazam"></details>
+<details data-include="history-smalltalk"></details>

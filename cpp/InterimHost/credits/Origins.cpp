@@ -45,6 +45,7 @@ std::vector<Origin> Origins::packs() {
     fromContrAlto2("nonprog.dsk"),
     fromContrAlto2("xmsmall.dsk"),
     good("pygmalion.dsk", CONTRALTO_2, "Assembled by Interim: the Smalltalk-72 of animation.dsk, with Pygmalion, typed in from the listing in the thesis of David Canfield Smith, whose work it is, and changed by Interim to run.", PYGMALION),
+    pack(DIABLO_PACKS + "shazam.dsk", CONTRALTO_2, "Made by Interim: the Smalltalk-72 of animation.dsk, whose drawing part an Alto compiles again with a correction of altorb, and SHAZAM, of the same disk, with the definitions and the menu pictures that altorb wrote and drew in the place of the lost ones.", CONTRALTO_2_DISKS + "animation.dsk"),
     good("spruce-server.dsk", CONTRALTO_2, AS_IT_IS, SPRUCE_SERVER),
     pack(TRIDENT_PACKS + "spruce-server.dsk300", CONTRALTO_2, "The disk image, unzipped.", CONTRALTO_2_DISKS + "spruce-server-t300.zip"),
     fromContrAlto("diablo44-blank.dsk44"),

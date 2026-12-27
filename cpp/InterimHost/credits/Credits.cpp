@@ -36,6 +36,9 @@ std::vector<Credit> Credits::all() {
            "https://github.com/livingcomputermuseum/ContrAlto"),
     Credit("palo",
            "hsnaves' Alto tools. Its par builds packs from the museum's CopyDisk images and boot files.",
-           "https://github.com/hsnaves/palo")
+           "https://github.com/hsnaves/palo"),
+    Credit("altorb",
+           "An Alto emulator in Ruby, by its authors, who brought SHAZAM back: its menus, drawn again from a film of 1975, and the definitions and the correction of Smalltalk that it needs.",
+           "https://github.com/sumim/altorb")
   };
 }

@@ -147,7 +147,7 @@ static bool usesPack(const std::filesystem::path& file, const std::string& pack)
   return folder(file.parent_path()).text(file.filename().string()).find(pack) != std::string::npos;
 }
 
-TEST_CASE("Every help text says how to get the disks it needs, which are not in git, and the one that uses the pack of Ivy, that of TeX, that of Mockingbird, that of Straw or that of Beads how to build it") {
+TEST_CASE("Every help text says how to get the disks it needs, which are not in git, and the one that uses the pack of Ivy, that of TeX, that of Mockingbird, that of Straw, that of Beads or that of SHAZAM how to build it") {
   for (const char* kind : { "rooms", "runs" }) {
     for (const std::string& stem : stemsIn(HELP / kind)) {
       INFO(stem);
@@ -158,6 +158,7 @@ TEST_CASE("Every help text says how to get the disks it needs, which are not in 
       CHECK(includes(text, "mockingbird-pack") == usesPack(RESOURCES / kind / (stem + ".json"), "disks/diablo/mockingbird.dsk44"));
       CHECK(includes(text, "straw-pack") == usesPack(RESOURCES / kind / (stem + ".json"), "disks/diablo/straw.dsk44"));
       CHECK(includes(text, "beads-pack") == usesPack(RESOURCES / kind / (stem + ".json"), "disks/diablo/beads.dsk44"));
+      CHECK(includes(text, "shazam-pack") == usesPack(RESOURCES / kind / (stem + ".json"), "disks/diablo/shazam.dsk"));
     }
   }
 }
