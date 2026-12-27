@@ -38,6 +38,7 @@ private:
   static const std::string ONE_ALTO;
   static const std::string TITLES_AND_SCREENS;
   static const std::string SHOWN_ROOM_PANEL;
+  static const std::string SELECTED_IN_THE_HELP;
   static const std::string PANEL_PLACE;
   static const std::string HELP_SCROLLED_TO_ITS_END;
   static const std::string HELPED_ROOM;
@@ -134,6 +135,8 @@ private:
   void testRoomPanelTypesOnTheAltoOfTheStep(Report& report) const;
 
   void testRoomPanelShowsTheHelpOfARun(Report& report) const;
+
+  void testRoomPanelLetsItsHelpBeSelectedButNotTheTextOfItsButtons(Report& report) const;
 
   void testRoomPanelShowsTheHelpOfARoomWithoutATextOfItsOwn(Report& report) const;
 

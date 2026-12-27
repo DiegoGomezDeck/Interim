@@ -1,4 +1,5 @@
 #import "HelpView.h"
+#import "InterimBundle.hpp"
 #import "RunFolderFake.hpp"
 
 #import <XCTest/XCTest.h>
@@ -7,6 +8,7 @@
 
 static NSString* const      PRESS_THE_BUTTON = @"document.querySelector('button.type').click()";
 static NSString* const      FOLLOW_THE_LINK  = @"document.querySelector('a').click()";
+static NSString* const      SELECTABLE_TEXT  = @"['h3', 'button.type'].map(selector => getComputedStyle(document.querySelector(selector)).webkitUserSelect !== 'none').join(' ')";
 static NSString* const      ALTO_ARTICLE     = @"https://en.wikipedia.org/wiki/Xerox_Alto";
 static const NSTimeInterval ANSWER_SECONDS   = 10;
 
@@ -82,6 +84,21 @@ static const NSTimeInterval ANSWER_SECONDS   = 10;
   [self waitForExpectations:@[_recorder.asked] timeout:ANSWER_SECONDS];
   XCTAssertEqualObjects(_recorder.text, @"Ftp\r");
   XCTAssertEqual(_recorder.machine, 1);
+}
+
+- (void)testLetsTheHelpBeSelectedButNotTheTextOfItsButtons {
+  RunFolderFake help;
+  help.add("about-interim.html", "<h3>Start</h3><p><code class=\"type\">Ftp</code></p>");
+  HelpView*                  view   = [[HelpView alloc] initWithPage:HelpPage(&help).aboutInterim() folder:InterimBundle::helpFolder()];
+  XCTNSPredicateExpectation* loaded = [[XCTNSPredicateExpectation alloc] initWithPredicate:[NSPredicate predicateWithFormat:@"loading == NO"] object:view.webView];
+  [self waitForExpectations:@[loaded] timeout:ANSWER_SECONDS];
+  XCTestExpectation* answered = [self expectationWithDescription:@"answered"];
+  [view.webView evaluateJavaScript:SELECTABLE_TEXT
+                 completionHandler:^(id selectable, NSError* error) {
+                   XCTAssertEqualObjects(selectable, @"true false", @"%@", error);
+                   [answered fulfill];
+                 }];
+  [self waitForExpectations:@[answered] timeout:ANSWER_SECONDS];
 }
 
 - (void)testAsksToOpenTheDemoTheLinkOfThePageSays {

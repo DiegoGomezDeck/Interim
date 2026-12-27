@@ -420,7 +420,8 @@ and the runs and rooms that no longer exist leave the built page.
 Help in the lobby's header (`#openHelp`) shows and hides a panel (`#lobbyHelp`), which the × at its top left closes too, with `help/using-interim.html`, the general
 help of the apps: the drawing of the Alto's keyboard with the key of today for each one, the mouse, the touch screen, the keyset, the rooms and how to keep the work.
 A room has it in its panel. Its link to the keyboard demo opens the run `keytest` in a tab of its own, so a room keeps
-running. `interim.css` hides what is only for the iOS app (`.onlyIOS`).
+running. `interim.css` hides what is only for the iOS app (`.onlyIOS`). It also keeps the text of every button from being selected, here
+and in the iOS app, where a touch that selects it types nothing.
 
 ### About Interim
 

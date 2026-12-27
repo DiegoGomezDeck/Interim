@@ -69,6 +69,12 @@ const std::string RoomChecks::SHOWN_ROOM_PANEL                   = R"js(() => {
     codes:       texts(guide, 'code')
   };
 })js";
+const std::string RoomChecks::SELECTED_IN_THE_HELP               = R"js(() => {
+  const step      = document.querySelector('#roomGuide > ol > li:has(button.type)');
+  const selection = window.getSelection();
+  selection.selectAllChildren(step);
+  return { title: selection.toString().includes(step.querySelector('h3').textContent), command: selection.toString().includes(step.querySelector('button.type').textContent) };
+})js";
 const std::string RoomChecks::HELP_SCROLLED_TO_ITS_END           = R"js(() => {
   const panel   = document.getElementById('roomPanel').getBoundingClientRect();
   const visible = element => { const box = element.getBoundingClientRect(); return box.height > 0 && box.top >= panel.top - 1 && box.bottom <= panel.bottom + 1; };
@@ -317,6 +323,7 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageShowsTheHelpOfTheRoom(report); });
   checks.add([this](Report& report) { testRoomPanelTypesOnTheAltoOfTheStep(report); });
   checks.add([this](Report& report) { testRoomPanelShowsTheHelpOfARun(report); });
+  checks.add([this](Report& report) { testRoomPanelLetsItsHelpBeSelectedButNotTheTextOfItsButtons(report); });
   checks.add([this](Report& report) { testRoomPanelShowsTheHelpOfARoomWithoutATextOfItsOwn(report); });
   checks.add([this](Report& report) { testRoomPanelLeavesTheRoomItsSpaceOrCoversIt(report); });
 }
@@ -1016,6 +1023,13 @@ void RoomChecks::testRoomPanelShowsTheHelpOfARun(Report& report) const {
   report.check("room: the panel shows the description of a run and the steps of its help, which name no Alto",
                shown["name"] == xmsmall["name"] && shown["description"] == JSON(withoutBackquotes(xmsmall["description"].asString())) && shown["steps"].size() > 0 && shown["machines"].size() == 0, shown.stringify());
   room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPanelLetsItsHelpBeSelectedButNotTheTextOfItsButtons(Report& report) const {
+  const Room room(_tests, Room::XMSMALL_RUN, App::withoutPROMs());
+  room.statusOnceSettled();
+  const JSON selected = room.page().evaluate(SELECTED_IN_THE_HELP);
+  report.check("room: the help of the panel can be selected, but not the text of its buttons", selected == JSON::object({ { "title", true }, { "command", false } }), selected.stringify());
 }
 
 void RoomChecks::testRoomPanelShowsTheHelpOfARoomWithoutATextOfItsOwn(Report& report) const {
