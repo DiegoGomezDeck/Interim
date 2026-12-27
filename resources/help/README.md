@@ -44,7 +44,7 @@ the packs that a script of ours makes: 1 January 1980.
 
 `about.html`, the text of the lobby, lists in `<ul class="inventions">` what was invented on the Alto, one line each: who, when, a link
 to the source and, where a run shows it, its demo. If something came before, the line says so. A demo link opens a run, not a room,
-as the iOS app only opens those.
+as the iOS app only opens those. `<ul class="legacy">` lists what came of it later, on other computers, one line each with a link to its source.
 
 `shared/version.html` is the version of both apps, that of the iOS project. `tools/stamp-version.sh` adds to it, in the page and in the
 bundle, the day and the commit of the build, and `changed` when the files built were not those of the commit.

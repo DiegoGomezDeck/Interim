@@ -590,26 +590,37 @@ TEST_CASE("The text of the lobby on the Alto links to the published recipes") {
 }
 
 static const std::string INVENTIONS = "<ul class=\"inventions\">\n";
+static const std::string LEGACY     = "<ul class=\"legacy\">\n";
 
-static std::vector<std::string> inventionsIn(const std::string& text) {
-  const std::size_t        start = text.find(INVENTIONS) + INVENTIONS.size();
+static std::vector<std::string> itemsOf(const std::string& list, const std::string& text) {
+  const std::size_t        start = text.find(list) + list.size();
   std::istringstream       lines(text.substr(start, text.find("</ul>", start) - start));
-  std::vector<std::string> inventions;
+  std::vector<std::string> items;
   for (std::string line; std::getline(lines, line) && line.find("<li>") != std::string::npos;) {
-    inventions.push_back(line);
+    items.push_back(line);
   }
-  return inventions;
+  return items;
+}
+
+static void checkThatEveryItemLinksToASite(const std::string& list, const std::string& text) {
+  REQUIRE(text.find(list) != std::string::npos);
+  const std::vector<std::string> items = itemsOf(list, text);
+  CHECK_FALSE(items.empty());
+  for (const std::string& item : items) {
+    INFO(item);
+    const std::vector<std::string> tags = tagsOf(item);
+    CHECK(std::any_of(tags.begin(), tags.end(), isSite));
+  }
 }
 
 TEST_CASE("The text of the lobby tells what was invented on the Alto, each with a link to its source, and has demos to try it") {
   const std::string text = folder(HELP).text("about.html");
-  REQUIRE(text.find(INVENTIONS) != std::string::npos);
   CHECK(text.find(DEMO) != std::string::npos);
-  for (const std::string& invention : inventionsIn(text)) {
-    INFO(invention);
-    const std::vector<std::string> tags = tagsOf(invention);
-    CHECK(std::any_of(tags.begin(), tags.end(), isSite));
-  }
+  checkThatEveryItemLinksToASite(INVENTIONS, text);
+}
+
+TEST_CASE("The text of the lobby tells what came of the Alto, each with a link to its source") {
+  checkThatEveryItemLinksToASite(LEGACY, folder(HELP).text("about.html"));
 }
 
 static std::vector<std::string> commandsOf(const RoomMachine& machine) {
