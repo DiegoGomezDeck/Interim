@@ -365,6 +365,7 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
   the key presses to `InputDevices_iOS`, `BonjourPeers_iOS` joins the `PeerCable` of a run on the cable to the other
   Interims Bonjour finds, and `InterimBundle` finds the PROMs, the runs and their restricted resources in the app.
 - `Interim/Assets.xcassets`: the app's icon, `AppIcon`, one 1024 by 1024 PNG that Xcode scales to each size, and
-  `LaunchSplash`, the Alto and Interim on a white page, which `LaunchScreen.storyboard` fits in the page, white around
-  it, while the app launches.
+  `BeigeAlto`, the Alto and Interim on a white page, which `BeigeAltoScreen.storyboard` fits in the page, white around
+  it, while the app launches. iOS may keep showing the launch screen of an earlier build after an update, so a change of
+  the drawing gives new names to the image and to the storyboard.
 - `InterimTests/`: XCTest tests, run inside the app.
