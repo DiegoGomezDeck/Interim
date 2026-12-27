@@ -5,7 +5,6 @@
 #include "Run.hpp"
 #include "credits/Origin.hpp"
 #include "panels/InfoLine.hpp"
-#include "session/Speed.hpp"
 
 #include <string>
 #include <vector>
@@ -21,18 +20,22 @@ private:
 
   static void addOrigins(std::vector<InfoLine>* lines, const std::vector<Origin>& origins);
 
-  static std::string drive(int unit, const std::string& pack);
+  static void addMachine(std::vector<InfoLine>* lines, const Run& run);
+
+  static InfoLine field(const std::string& name, const std::string& value);
 
 public:
   static std::vector<InfoLine> of(const Room& room);
 
-  static std::vector<InfoLine> ofAlto(const Run& run);
+  static std::vector<InfoLine> ofTheOnlyAlto(const Run& run);
+
+  static std::vector<InfoLine> ofAltoOfARoom(const Run& run);
 
   static std::string off();
 
   static std::string running();
 
-  static std::string runningAt(const Speed& speed);
+  static std::string halted();
 
   static std::string halted(const std::string& reason, long long cycles);
 

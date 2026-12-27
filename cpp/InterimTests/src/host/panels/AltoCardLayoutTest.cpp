@@ -1,51 +1,46 @@
-#include "panels/AltoCardLayout.hpp"
-
 #include "doctest.h"
 
+#include "GeometryPrinting.hpp"
+#include "panels/AltoCardLayout.hpp"
 
-static const PageSize AVAILABLE(290, 600);
 
-TEST_CASE("AltoCardLayout makes the card as tall as its header, its info, its Screenshot button and the row of its commands need, within the room there is") {
-  CHECK(AltoCardLayout::sizeFor(AVAILABLE, 200, true, false).height() == 44 + 200 + 46 + 44 + 14);
-  CHECK(AltoCardLayout::sizeFor(AVAILABLE, 200, false, false).height() == 290);
-  CHECK(AltoCardLayout::sizeFor(AVAILABLE, 2000, true, false).height() == AVAILABLE.height());
+static const double WIDTH        = 393;
+static const double ONE_LINE     = 17;
+static const double THREE_LINES  = 51;
+static const int    WITH_POWER   = 2;
+static const int    WITHOUT_IT   = 1;
+
+TEST_CASE("AltoCardLayout heads the card with the button that closes it, the name of its Alto and its status under the name") {
+  const AltoCardLayout layout(WIDTH, ONE_LINE, WITH_POWER);
+  CHECK(layout.closeFrame() == PageRect(8, 6, 44, 44));
+  CHECK(layout.nameFrame() == PageRect(56, 8.5, 329, 22));
+  CHECK(layout.statusFrame() == PageRect(56, 30.5, 329, 17));
+  CHECK(layout.headerFrame() == PageRect(0, 0, 393, 122));
 }
 
-TEST_CASE("AltoCardLayout puts the button that closes the card and the name at its top, the button at the left, then the info and the Screenshot button, and at its bottom the list of commands with the button that types the chosen one at its right, as high as it") {
-  const AltoCardLayout layout(PageSize(290, 348), true, false, false);
-  CHECK(layout.nameFrame() == PageRect(44, 0, 232, 44));
-  CHECK(layout.closeFrame() == PageRect(0, 0, 44, 44));
-  CHECK(layout.infoFrame() == PageRect(0, 44, 290, 200));
-  CHECK(layout.screenshotFrame() == PageRect(14, 244, 262, 32));
-  CHECK(layout.commandListFrame() == PageRect(14, 290, 212, 44));
-  CHECK(layout.typeFrame() == PageRect(232, 290, 44, 44));
+TEST_CASE("AltoCardLayout grows its header for a status of several lines, as where an Alto halted") {
+  const AltoCardLayout layout(WIDTH, THREE_LINES, WITH_POWER);
+  CHECK(layout.nameFrame() == PageRect(56, 6, 329, 22));
+  CHECK(layout.statusFrame() == PageRect(56, 28, 329, 51));
+  CHECK(layout.tileFrame(0).minY() == 85);
+  CHECK(layout.headerFrame().height() == 151);
 }
 
-TEST_CASE("AltoCardLayout of an Alto with no commands leaves the card to its info and its Screenshot button") {
-  const AltoCardLayout layout(PageSize(290, 400), false, false, false);
-  CHECK(layout.infoFrame() == PageRect(0, 44, 290, 310));
-  CHECK(layout.screenshotFrame() == PageRect(14, 354, 262, 32));
+TEST_CASE("AltoCardLayout puts Screenshot and Power off side by side, and Screenshot alone on an Alto with no power button") {
+  CHECK(AltoCardLayout(WIDTH, ONE_LINE, WITH_POWER).tileFrame(0) == PageRect(8, 56, 185.5, 56));
+  CHECK(AltoCardLayout(WIDTH, ONE_LINE, WITH_POWER).tileFrame(1) == PageRect(199.5, 56, 185.5, 56));
+  CHECK(AltoCardLayout(WIDTH, ONE_LINE, WITHOUT_IT).tileFrame(0) == PageRect(8, 56, 377, 56));
 }
 
-TEST_CASE("AltoCardLayout puts the power button at the right, the name, which gives it its room, between it and the button that closes the card") {
-  const AltoCardLayout layout(PageSize(290, 302), true, true, false);
-  CHECK(layout.nameFrame() == PageRect(44, 0, 142, 44));
-  CHECK(layout.powerFrame() == PageRect(192, 6, 84, 32));
-  CHECK(layout.closeFrame() == PageRect(0, 0, 44, 44));
+TEST_CASE("AltoCardLayout is as tall as its header and its parts, within the room there is, where its parts scroll") {
+  const AltoCardLayout layout(WIDTH, ONE_LINE, WITH_POWER);
+  CHECK(layout.heightWith(300, 1000) == 438);
+  CHECK(layout.heightWith(3000, 1000) == 1000);
+  CHECK(layout.partsFrame(1000) == PageRect(8, 130, 377, 862));
+  CHECK(layout.partsFrame(100).height() == 0);
 }
 
-TEST_CASE("AltoCardLayout gives the printed sheets of an Alto with a printer a strip of 200 points between its info and its Screenshot button") {
-  const AltoCardLayout layout(PageSize(290, 562), true, false, true);
-  CHECK(AltoCardLayout::sizeFor(AVAILABLE, 200, true, true).height() == 562);
-  CHECK(layout.infoFrame() == PageRect(0, 44, 290, 200));
-  CHECK(layout.printerFrame() == PageRect(14, 244, 262, 200));
-  CHECK(layout.screenshotFrame() == PageRect(14, 458, 262, 32));
-  CHECK(layout.commandListFrame() == PageRect(14, 504, 212, 44));
-}
-
-TEST_CASE("AltoCardLayout puts the printed sheets of an Alto with no commands over its Screenshot button at the bottom of the card") {
-  const AltoCardLayout layout(PageSize(290, 504), false, false, true);
-  CHECK(AltoCardLayout::sizeFor(AVAILABLE, 200, false, true).height() == 504);
-  CHECK(layout.infoFrame() == PageRect(0, 44, 290, 200));
-  CHECK(layout.printerFrame() == PageRect(14, 244, 262, 200));
+TEST_CASE("AltoCardLayout is 393 points wide where the page has room for it, and four points from each edge of a narrower one") {
+  CHECK(AltoCardLayout::widthIn(834) == 393);
+  CHECK(AltoCardLayout::widthIn(390) == 382);
 }

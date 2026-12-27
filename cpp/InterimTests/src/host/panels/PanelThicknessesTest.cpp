@@ -13,22 +13,22 @@ static const PageSize IPAD_11_WIDE(1194, 834);
 static const PageSize IPHONE_SE(375, 667);
 static const PageSize IPHONE_15(393, 759);
 
-static void checkIPadThicknesses(const PageSize& page) {
+static void checkIPadThicknesses(const PageSize& page, double halfOfTheShortSide) {
   const PanelThicknesses thicknesses(page);
   CHECK(thicknesses.keyboardPanel() == doctest::Approx(280));
   CHECK(thicknesses.keysetPanel() == doctest::Approx(300));
-  CHECK(thicknesses.rightPanel() == doctest::Approx(360));
+  CHECK(thicknesses.rightPanel() == doctest::Approx(halfOfTheShortSide));
 }
 
-TEST_CASE("PanelThicknesses gives an 11-inch iPad in portrait the panels it always had: 280 points for the keyboard, 300 for the keyset and 360 for the right panel") {
-  checkIPadThicknesses(IPAD_11);
+TEST_CASE("PanelThicknesses gives an 11-inch iPad in portrait 280 points for the keyboard, 300 for the keyset and half of its width, 417, for the right panel") {
+  checkIPadThicknesses(IPAD_11, 417);
 }
 
-TEST_CASE("PanelThicknesses gives every iPad the same panels, from the iPad mini, the narrowest, to the 13-inch iPad, and in landscape too") {
-  checkIPadThicknesses(IPAD_MINI);
-  checkIPadThicknesses(IPAD_9TH);
-  checkIPadThicknesses(IPAD_13);
-  checkIPadThicknesses(IPAD_11_WIDE);
+TEST_CASE("PanelThicknesses gives every iPad the same keyboard and keyset, from the iPad mini, the narrowest, to the 13-inch iPad, and a right panel of half its short side, in landscape too") {
+  checkIPadThicknesses(IPAD_MINI, 372);
+  checkIPadThicknesses(IPAD_9TH, 384);
+  checkIPadThicknesses(IPAD_13, 512);
+  checkIPadThicknesses(IPAD_11_WIDE, 417);
 }
 
 TEST_CASE("PanelThicknesses narrows the panels with the page on a page narrower than an iPad mini, as an iPhone SE's") {
@@ -43,6 +43,17 @@ TEST_CASE("PanelThicknesses narrows the panels of an iPhone 15 by its width") {
   CHECK(thicknesses.keyboardPanel() == doctest::Approx(235.8));
   CHECK(thicknesses.keysetPanel() == doctest::Approx(176.85));
   CHECK(thicknesses.rightPanel() == doctest::Approx(353.7));
+}
+
+TEST_CASE("PanelThicknesses gives an iPhone in landscape the right panel it has in portrait, nine tenths of its short side") {
+  CHECK(PanelThicknesses(PageSize(844, 390)).rightPanel() == doctest::Approx(351));
+}
+
+TEST_CASE("PanelThicknesses says that the right panel covers the room on an iPhone in portrait, and that a card fits beside it on an iPad and on an iPhone in landscape") {
+  CHECK(PanelThicknesses(IPHONE_15).rightPanelCoversTheRoom());
+  CHECK_FALSE(PanelThicknesses(IPAD_11).rightPanelCoversTheRoom());
+  CHECK_FALSE(PanelThicknesses(IPAD_11_WIDE).rightPanelCoversTheRoom());
+  CHECK_FALSE(PanelThicknesses(PageSize(844, 390)).rightPanelCoversTheRoom());
 }
 
 TEST_CASE("PanelThicknesses leaves the antialiased screen of an iPhone SE most of the page's width with the keyboard open, at one pixel for each Alto point, as the fill is less than a tenth above it") {

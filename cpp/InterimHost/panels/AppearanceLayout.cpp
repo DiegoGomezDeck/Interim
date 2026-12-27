@@ -1,0 +1,45 @@
+#include "AppearanceLayout.hpp"
+
+
+AppearanceLayout::AppearanceLayout(double width) :
+  _width(width)
+{
+}
+
+double AppearanceLayout::besideTheName() const {
+  return LEFT + NAME_WIDTH + NAME_GAP;
+}
+
+bool AppearanceLayout::fitsBesideTheName() const {
+  return _width - RIGHT - besideTheName() >= LEAST_SWATCHES;
+}
+
+PageRect AppearanceLayout::titleBarsFrame() const {
+  return PageRect(LEFT, 0, _width - 2 * LEFT, TITLE_BARS_HEIGHT);
+}
+
+PageRect AppearanceLayout::lookFrame(int look) const {
+  const double height = swatchesFrame().maxY() + PADDING;
+  return PageRect(0, TITLE_BARS_HEIGHT + look * height, _width, height);
+}
+
+PageRect AppearanceLayout::lookNameFrame() const {
+  const double top = LINE + PADDING;
+  return fitsBesideTheName() ? PageRect(LEFT, top + (SWATCHES_HEIGHT - NAME_HEIGHT) / 2, NAME_WIDTH, NAME_HEIGHT) : PageRect(LEFT, top, _width - LEFT - RIGHT, NAME_HEIGHT);
+}
+
+PageRect AppearanceLayout::swatchesFrame() const {
+  const double left = fitsBesideTheName() ? besideTheName() : LEFT;
+  const double top  = LINE + PADDING + (fitsBesideTheName() ? 0 : NAME_HEIGHT);
+  return PageRect(left, top, _width - RIGHT - left, SWATCHES_HEIGHT);
+}
+
+PageRect AppearanceLayout::swatchFrame(int swatch, int swatches) const {
+  const PageRect all   = swatchesFrame();
+  const double   width = all.width() / swatches;
+  return PageRect(all.minX() + swatch * width, all.minY(), width, all.height());
+}
+
+double AppearanceLayout::height() const {
+  return lookFrame(LOOKS - 1).maxY();
+}

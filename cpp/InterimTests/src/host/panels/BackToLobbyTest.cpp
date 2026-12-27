@@ -4,8 +4,8 @@
 
 
 TEST_CASE("BackToLobby asks whether to go back to the lobby and says what goes on") {
-  CHECK(BackToLobby::question() == "Back to the lobby?");
-  CHECK(BackToLobby::confirmation() == "Back to the lobby");
+  CHECK(BackToLobby::question() == "Back to the Lobby?");
+  CHECK(BackToLobby::confirmation() == "Back to the Lobby");
 }
 
 TEST_CASE("BackToLobby warns that the only Alto of a run is switched off") {

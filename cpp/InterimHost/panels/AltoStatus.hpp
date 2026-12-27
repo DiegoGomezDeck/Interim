@@ -9,6 +9,7 @@
 class AltoStatus {
 private:
   std::string _text;
+  std::string _state;
   bool        _isWarning;
   bool        _isHalted;
 
@@ -22,6 +23,8 @@ public:
   void showHalt(const std::string& reason, long long cycles);
 
   const std::string& text() const;
+
+  const std::string& state() const;
 
   bool isWarning() const;
 

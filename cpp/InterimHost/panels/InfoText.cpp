@@ -2,44 +2,52 @@
 
 #include "credits/Origins.hpp"
 #include "panels/MarkedText.hpp"
-#include "session/SpeedText.hpp"
 
 
 static const std::string NO_PACK = "none";
-static const std::string RUNNING = "Running";
 
 std::vector<InfoLine> InfoText::of(const Room& room) {
-  std::vector<InfoLine> lines = { plain(InfoStyle::NAME, room.name()) };
+  std::vector<InfoLine> lines;
   addMarked(&lines, InfoStyle::DESCRIPTION, room.description());
   addCredit(&lines, room.background().credit());
   addOrigins(&lines, Origins::of(room));
   return lines;
 }
 
-std::vector<InfoLine> InfoText::ofAlto(const Run& run) {
-  std::vector<InfoLine> lines = { plain(InfoStyle::DETAILS, run.systemName() + ", " + run.controlRAM() + " control RAM") };
-  addMarked(&lines, InfoStyle::DESCRIPTION, run.description());
-  addMarked(&lines, InfoStyle::HELP, run.help());
-  lines.push_back(plain(InfoStyle::HEADING, "Drives"));
-  lines.push_back(plain(InfoStyle::TEXT, drive(0, run.drive0())));
-  lines.push_back(plain(InfoStyle::TEXT, drive(1, run.drive1())));
+std::vector<InfoLine> InfoText::ofTheOnlyAlto(const Run& run) {
+  std::vector<InfoLine> lines;
+  addMachine(&lines, run);
   return lines;
 }
 
+std::vector<InfoLine> InfoText::ofAltoOfARoom(const Run& run) {
+  std::vector<InfoLine> lines;
+  addMarked(&lines, InfoStyle::DESCRIPTION, run.description());
+  addMarked(&lines, InfoStyle::HELP, run.help());
+  addMachine(&lines, run);
+  return lines;
+}
+
+void InfoText::addMachine(std::vector<InfoLine>* lines, const Run& run) {
+  lines->push_back(field("Model", run.systemName() + ", " + run.controlRAM() + " control RAM"));
+  lines->push_back(field("Drive 0", run.drive0()));
+  lines->push_back(field("Drive 1", run.drive1()));
+}
+
 std::string InfoText::off() {
-  return "Off.";
+  return "Off";
 }
 
 std::string InfoText::running() {
-  return RUNNING + ".";
+  return "Running";
 }
 
-std::string InfoText::runningAt(const Speed& speed) {
-  return RUNNING + " at " + SpeedText::of(speed);
+std::string InfoText::halted() {
+  return "Halted";
 }
 
 std::string InfoText::halted(const std::string& reason, long long cycles) {
-  return "Halted at cycle " + std::to_string(cycles) + ": " + reason;
+  return halted() + " at cycle " + std::to_string(cycles) + ": " + reason;
 }
 
 InfoLine InfoText::plain(InfoStyle style, const std::string& text) {
@@ -60,12 +68,12 @@ void InfoText::addCredit(std::vector<InfoLine>* lines, const std::string& credit
 }
 
 void InfoText::addOrigins(std::vector<InfoLine>* lines, const std::vector<Origin>& origins) {
-  lines->push_back(plain(InfoStyle::HEADING, "Where its packs and PROMs come from"));
+  lines->push_back(plain(InfoStyle::HEADING, "Packs and PROMs"));
   for (const Origin& origin : origins) {
     lines->push_back(plain(InfoStyle::TEXT, origin.name() + ": " + origin.site() + ". " + origin.account()));
   }
 }
 
-std::string InfoText::drive(int unit, const std::string& pack) {
-  return "Drive " + std::to_string(unit) + ": " + (pack.empty() ? NO_PACK : pack);
+InfoLine InfoText::field(const std::string& name, const std::string& value) {
+  return InfoLine(InfoStyle::FIELD, { MarkedRun(name, false), MarkedRun(value.empty() ? NO_PACK : value, false) });
 }

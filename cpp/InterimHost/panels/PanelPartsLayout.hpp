@@ -2,45 +2,51 @@
 #define PanelPartsLayout_hpp
 
 #include "panels/PageRect.hpp"
+#include "panels/PanelPart.hpp"
+
+#include <cstddef>
 
 
 class PanelPartsLayout {
 private:
-  static constexpr double TITLE_HEIGHT          = 44;
+  static constexpr double LEAST_HELP            = 200;
   static constexpr double PANEL_HEIGHTS_OF_INFO = 2.5;
-  static constexpr int    TITLES                = 3;
+  static constexpr int    PARTS                 = 4;
 
-  const PageRect _area;
-  const bool     _infoOpen;
-  const bool     _helpOpen;
-  const bool     _usingInterimOpen;
+  const PageRect  _area;
+  const PanelPart _info;
+  const PanelPart _help;
+  const PanelPart _usingInterim;
+  const PanelPart _appearance;
 
-  double partsHeight() const;
+  bool hasAHelpOpen() const;
 
-  double infoHeight() const;
+  double heightForInfoAndHelp() const;
 
-  double helpsHeight() const;
+  double mostInfo() const;
 
-  double helpHeight() const;
+  bool leavesTooLittleHelp() const;
 
-  double usingInterimHeight() const;
+  PanelPart shownInfo() const;
 
-  PageRect strip(double top, double height) const;
+  PanelPart shownHelp(const PanelPart& help) const;
+
+  PageRect frame(size_t part) const;
 
 public:
-  PanelPartsLayout(const PageRect& area, bool infoOpen, bool helpOpen, bool usingInterimOpen);
-
-  PageRect infoTitleFrame() const;
+  PanelPartsLayout(const PageRect& area, const PanelPart& info, const PanelPart& help, const PanelPart& usingInterim, const PanelPart& appearance);
 
   PageRect infoFrame() const;
 
-  PageRect helpTitleFrame() const;
-
   PageRect helpFrame() const;
 
-  PageRect usingInterimTitleFrame() const;
-
   PageRect usingInterimFrame() const;
+
+  PageRect appearanceFrame() const;
+
+  double bottom() const;
+
+  bool isLongerThanItsArea() const;
 
 };
 

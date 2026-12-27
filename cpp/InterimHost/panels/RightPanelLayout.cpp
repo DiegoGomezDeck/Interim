@@ -1,78 +1,35 @@
 #include "RightPanelLayout.hpp"
 
 
-RightPanelLayout::RightPanelLayout(const PageRect& area) :
-  _area(area),
-  _buttons(1)
+RightPanelLayout::RightPanelLayout(double width, int tiles) :
+  _width(width),
+  _tiles(tiles)
 {
 }
 
-RightPanelLayout::RightPanelLayout(const PageRect& area, int buttons) :
-  _area(area),
-  _buttons(buttons)
-{
+double RightPanelLayout::innerWidth() const {
+  return _width - MARGIN;
 }
 
-RightPanelLayout RightPanelLayout::withOverviewButton(const PageRect& area) {
-  return RightPanelLayout(area, 2);
+PageRect RightPanelLayout::headerFrame() const {
+  return PageRect(-GRIP, 0, _width + GRIP, tileFrame(0).maxY() + BOTTOM);
 }
 
-RightPanelLayout RightPanelLayout::withStoryButton() const {
-  return RightPanelLayout(_area, _buttons + 1);
+PageRect RightPanelLayout::closeFrame() const {
+  return PageRect(0, TOP, CLOSE, CLOSE);
 }
 
-PageRect RightPanelLayout::buttonFrame(int button) const {
-  return PageRect(_area.minX() + SPACING, _area.minY() + SPACING + button * (BUTTON_HEIGHT + SPACING), _area.width() - 2 * SPACING, BUTTON_HEIGHT);
+PageRect RightPanelLayout::nameFrame() const {
+  const double left = closeFrame().maxX() + NAME_GAP;
+  return PageRect(left, TOP, innerWidth() - left, CLOSE);
 }
 
-PageRect RightPanelLayout::besideTheCloseButton() const {
-  const PageRect strip = buttonFrame(0);
-  const double   taken = CLOSE_WIDTH + SPACING;
-  return PageRect(strip.minX() + taken, strip.minY(), strip.width() - taken, strip.height());
+PageRect RightPanelLayout::tileFrame(int tile) const {
+  const double width = (innerWidth() - (_tiles - 1) * TILE_GAP) / _tiles;
+  return PageRect(tile * (width + TILE_GAP), closeFrame().maxY() + TILE_GAP, width, TILE_HEIGHT);
 }
 
-PageRect RightPanelLayout::leftHalfOf(const PageRect& strip) const {
-  return PageRect(strip.minX(), strip.minY(), (strip.width() - SPACING) / 2, strip.height());
-}
-
-PageRect RightPanelLayout::rightHalfOf(const PageRect& strip) const {
-  const PageRect left = leftHalfOf(strip);
-  return PageRect(left.minX() + left.width() + SPACING, left.minY(), left.width(), left.height());
-}
-
-PageRect RightPanelLayout::closeButtonFrame() const {
-  return PageRect(buttonFrame(0).minX(), buttonFrame(0).minY(), CLOSE_WIDTH, BUTTON_HEIGHT);
-}
-
-PageRect RightPanelLayout::lobbyButtonFrame() const {
-  return leftHalfOf(besideTheCloseButton());
-}
-
-PageRect RightPanelLayout::saveButtonFrame() const {
-  return rightHalfOf(besideTheCloseButton());
-}
-
-PageRect RightPanelLayout::overviewButtonFrame() const {
-  return buttonFrame(1);
-}
-
-PageRect RightPanelLayout::storyButtonFrame() const {
-  return buttonFrame(_buttons - 1);
-}
-
-PageRect RightPanelLayout::titleBarsFrame() const {
-  return buttonFrame(_buttons);
-}
-
-PageRect RightPanelLayout::backgroundFrame() const {
-  return leftHalfOf(buttonFrame(_buttons + 1));
-}
-
-PageRect RightPanelLayout::borderFrame() const {
-  return rightHalfOf(buttonFrame(_buttons + 1));
-}
-
-PageRect RightPanelLayout::infoFrame() const {
-  const double top = SPACING + (_buttons + 2) * (BUTTON_HEIGHT + SPACING);
-  return PageRect(_area.minX() + SPACING, _area.minY() + top, _area.width() - 2 * SPACING, _area.height() - top - SPACING);
+PageRect RightPanelLayout::partsArea(double height) const {
+  const double top = headerFrame().maxY() + MARGIN;
+  return PageRect(0, top, innerWidth(), height - top - MARGIN);
 }

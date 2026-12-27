@@ -6,47 +6,32 @@
 
 class RightPanelLayout {
 private:
-  static constexpr double SPACING       = 8;
-  static constexpr double BUTTON_HEIGHT = 44;
-  static constexpr double CLOSE_WIDTH   = 44;
+  static constexpr double GRIP        = 18;
+  static constexpr double MARGIN      = 8;
+  static constexpr double TOP         = 6;
+  static constexpr double CLOSE       = 44;
+  static constexpr double NAME_GAP    = 4;
+  static constexpr double TILE_GAP    = 6;
+  static constexpr double TILE_HEIGHT = 56;
+  static constexpr double BOTTOM      = 10;
 
-  const PageRect _area;
-  const int      _buttons;
+  const double _width;
+  const int    _tiles;
 
-  RightPanelLayout(const PageRect& area, int buttons);
-
-  PageRect buttonFrame(int button) const;
-
-  PageRect besideTheCloseButton() const;
-
-  PageRect leftHalfOf(const PageRect& strip) const;
-
-  PageRect rightHalfOf(const PageRect& strip) const;
+  double innerWidth() const;
 
 public:
-  explicit RightPanelLayout(const PageRect& area);
+  RightPanelLayout(double width, int tiles);
 
-  static RightPanelLayout withOverviewButton(const PageRect& area);
+  PageRect headerFrame() const;
 
-  RightPanelLayout withStoryButton() const;
+  PageRect closeFrame() const;
 
-  PageRect closeButtonFrame() const;
+  PageRect nameFrame() const;
 
-  PageRect lobbyButtonFrame() const;
+  PageRect tileFrame(int tile) const;
 
-  PageRect saveButtonFrame() const;
-
-  PageRect overviewButtonFrame() const;
-
-  PageRect storyButtonFrame() const;
-
-  PageRect titleBarsFrame() const;
-
-  PageRect backgroundFrame() const;
-
-  PageRect borderFrame() const;
-
-  PageRect infoFrame() const;
+  PageRect partsArea(double height) const;
 
 };
 

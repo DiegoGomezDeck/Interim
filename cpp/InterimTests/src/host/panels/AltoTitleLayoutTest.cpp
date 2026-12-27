@@ -1,52 +1,48 @@
-#include "panels/AltoTitleLayout.hpp"
-
 #include "doctest.h"
+
+#include "GeometryPrinting.hpp"
+#include "panels/AltoTitleLayout.hpp"
 
 
 static const double NAME      = 100;
-static const double THICKNESS = 20;
+static const double THICKNESS = 36;
 
-TEST_CASE("AltoTitleLayout puts the name at the start of the title, and the bars, the speed now and the icon at its end") {
-  const AltoTitleLayout layout(PageSize(404, THICKNESS), NAME);
-
-  CHECK(layout.nameFrame() == PageRect(6, 0, 200, 20));
-  CHECK(layout.speedFrame() == PageRect(212, 0, 168, 20));
-  CHECK(layout.barsFrame() == PageRect(5, 1, 119, 18));
-  CHECK(layout.figureFrame() == PageRect(129, 0, 34, 20));
-  CHECK(layout.aloneFrame() == PageRect(380, 0, 24, 20));
+TEST_CASE("AltoTitleLayout puts the name at the start of the title, and at its end the speed, on a plate of its own, and a button a finger wide") {
+  const AltoTitleLayout layout(PageSize(606, THICKNESS), NAME);
+  CHECK(layout.nameFrame() == PageRect(10, 0, 366, 36));
+  CHECK(layout.speedFrame() == PageRect(386, 4, 176, 28));
+  CHECK(layout.barsFrame() == PageRect(8, 7, 119, 14));
+  CHECK(layout.figureFrame() == PageRect(133, 0, 35, 28));
+  CHECK(layout.aloneFrame() == PageRect(562, 0, 44, 36));
 }
 
 TEST_CASE("AltoTitleLayout has as many bars as fit after the name, up to 40") {
   CHECK(AltoTitleLayout(PageSize(606, THICKNESS), NAME).bars() == 40);
-  CHECK(AltoTitleLayout(PageSize(304, THICKNESS), NAME).bars() == 40);
-  CHECK(AltoTitleLayout(PageSize(303, THICKNESS), NAME).bars() == 39);
-  CHECK(AltoTitleLayout(PageSize(187, THICKNESS), NAME).bars() == 1);
-  CHECK(AltoTitleLayout(PageSize(186, THICKNESS), NAME).bars() == 0);
+  CHECK(AltoTitleLayout(PageSize(370, THICKNESS), 130).bars() == 40);
+  CHECK(AltoTitleLayout(PageSize(370, THICKNESS), 131).bars() == 39);
+  CHECK(AltoTitleLayout(PageSize(360, THICKNESS), 250).bars() == 0);
 }
 
-TEST_CASE("AltoTitleLayout keeps the speed now and the icon at the end of the title with fewer bars") {
-  const AltoTitleLayout layout(PageSize(290, THICKNESS), 114);
-
-  CHECK(layout.bars() == 30);
-  CHECK(layout.speedFrame() == PageRect(128, 0, 138, 20));
-  CHECK(layout.barsFrame() == PageRect(5, 1, 89, 18));
-  CHECK(layout.figureFrame() == PageRect(99, 0, 34, 20));
-  CHECK(layout.aloneFrame() == PageRect(266, 0, 24, 20));
-}
-
-TEST_CASE("AltoTitleLayout of a title too short for a bar keeps the whole name and the speed now") {
-  const AltoTitleLayout layout(PageSize(180, THICKNESS), NAME);
-
-  CHECK(layout.nameFrame() == PageRect(6, 0, 100, 20));
-  CHECK(layout.speedFrame() == PageRect(112, 0, 44, 20));
+TEST_CASE("AltoTitleLayout with no room for a bar keeps the speed now and cuts the name") {
+  const AltoTitleLayout layout(PageSize(360, THICKNESS), 250);
   CHECK(layout.barsFrame().width() == 0);
-  CHECK(layout.figureFrame() == PageRect(5, 0, 34, 20));
-  CHECK(layout.aloneFrame() == PageRect(156, 0, 24, 20));
+  CHECK(layout.speedFrame() == PageRect(265, 4, 51, 28));
+  CHECK(layout.nameFrame() == PageRect(10, 0, 245, 36));
 }
 
-TEST_CASE("AltoTitleLayout cuts the name, not the speed, in a title shorter than both") {
-  const AltoTitleLayout layout(PageSize(120, THICKNESS), NAME);
+TEST_CASE("AltoTitleLayout leaves the speed out of a title no longer than 350 points, which gives its room to the name") {
+  const AltoTitleLayout layout(PageSize(262, THICKNESS), NAME);
+  CHECK_FALSE(layout.showsTheSpeed());
+  CHECK(layout.speedFrame().width() == 0);
+  CHECK(layout.showsTheIcons());
+  CHECK(layout.nameFrame() == PageRect(10, 0, 198, 36));
+  CHECK(layout.aloneFrame() == PageRect(218, 0, 44, 36));
+}
 
-  CHECK(layout.nameFrame() == PageRect(6, 0, 40, 20));
-  CHECK(layout.speedFrame() == PageRect(52, 0, 44, 20));
+TEST_CASE("AltoTitleLayout of a thumbnail has only the name") {
+  const AltoTitleLayout layout(PageSize(112, THICKNESS), NAME);
+  CHECK_FALSE(layout.showsTheSpeed());
+  CHECK_FALSE(layout.showsTheIcons());
+  CHECK(layout.nameFrame() == PageRect(4, 0, 104, 36));
+  CHECK(layout.aloneFrame().width() == 0);
 }
