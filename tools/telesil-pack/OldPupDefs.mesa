@@ -1,0 +1,85 @@
+-- OldPupDefs.mesa  2026, Interim
+-- The part of PupDefs of August 1977 that TeleSil uses, over the Pup package of Mesa 6
+DIRECTORY
+  PupStream USING [CloseReason, PupListener],
+  Stream USING [Handle];
+
+OldPupDefs: DEFINITIONS =
+  BEGIN
+
+  Byte: TYPE = [0..377B];
+  Pair: TYPE = MACHINE DEPENDENT RECORD [first, second: CARDINAL];
+
+  Host: TYPE = Byte;
+  ThisHost: Host = 377B;
+  Net: TYPE = Byte;
+  ThisNet: Net = 0B;
+
+  PAddress: TYPE = POINTER TO Address;
+  Address: TYPE = MACHINE DEPENDENT RECORD [
+    network: Net, host: Host, socket: Pair];
+
+  Connection: TYPE = POINTER TO ConnObject;
+  ConnObject: TYPE = RECORD [local, remote: PAddress];
+
+  BlockHandle: TYPE = POINTER TO BlockFinger;
+  BlockFinger: TYPE = DESCRIPTOR FOR ARRAY OF WORD;
+
+  CloseReason: TYPE = PupStream.CloseReason;
+
+  PupInterface: TYPE = POINTER TO PupVector;
+  PupVector: TYPE = RECORD [myHost, myNetwork, dataWordsPerPup: CARDINAL];
+
+  PktStream: TYPE = POINTER TO PktStreamObject;
+  PktStreamObject: TYPE = RECORD [remote: Address];
+
+  ByteStream: TYPE = POINTER TO ByteStreamObject;
+  ByteStreamObject: TYPE = RECORD [
+    myPacketStream: PktStream,
+    packetStream: PktStreamObject,
+    stream: Stream.Handle,
+    next: ByteStream,
+    mark: Byte,
+    markPending, closed: BOOLEAN];
+
+  ByteStreamListenerTarget: TYPE = PROCEDURE [
+    UNSPECIFIED, ByteStream, PAddress];
+  Listener: TYPE = POINTER TO ListenerObject;
+  ListenerObject: TYPE = RECORD [
+    pupListener: PupStream.PupListener,
+    target: ByteStreamListenerTarget,
+    data: UNSPECIFIED,
+    stopped: BOOLEAN];
+
+  StreamClosing: SIGNAL [why: CloseReason];
+  MarkInStream: SIGNAL;
+
+  SetSandBarOK: PROCEDURE [BOOLEAN];
+  GetPupVector: PROCEDURE RETURNS [PupInterface];
+  PupPackageReset: PROCEDURE RETURNS [PupInterface];
+  PupPackageDestroy: PROCEDURE;
+
+  GetAddress: PROCEDURE [a: PAddress, name: STRING, error: STRING]
+    RETURNS [found: BOOLEAN];
+  PrintAddress: PROCEDURE [a: PAddress];
+
+  ByteStreamMake: PROCEDURE [Connection] RETURNS [ByteStream];
+  ByteStreamOpen: PROCEDURE [ByteStream];
+  ByteStreamClose: PROCEDURE [ByteStream];
+  ByteStreamDestroy: PROCEDURE [ByteStream];
+
+  ByteStreamGet: PROCEDURE [ByteStream] RETURNS [Byte];
+  ByteStreamGetChar: PROCEDURE [ByteStream] RETURNS [CHARACTER];
+  ByteStreamGetWholeBlock: PROCEDURE [ByteStream, BlockHandle];
+
+  ByteStreamPut: PROCEDURE [ByteStream, Byte];
+  ByteStreamPutChar: PROCEDURE [ByteStream, CHARACTER];
+  ByteStreamPutBlock: PROCEDURE [ByteStream, BlockHandle];
+  ByteStreamPutMark: PROCEDURE [ByteStream, Byte];
+  ByteStreamSendNow: PROCEDURE [ByteStream];
+
+  ListenerMakeByteStreams: PROCEDURE [
+    Pair, ByteStreamListenerTarget, UNSPECIFIED] RETURNS [Listener];
+  ListenerDestroy: PROCEDURE [Listener];
+
+  END.

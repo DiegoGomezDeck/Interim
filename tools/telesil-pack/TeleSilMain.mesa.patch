@@ -1,0 +1,75 @@
+--- a/TeleSilMain.mesa
++++ b/TeleSilMain.mesa
+@@ -10,6 +10,7 @@
+   ImageDefs: FROM "ImageDefs",
+   InlineDefs: FROM "InlineDefs",
+   IODefs: FROM "IODefs",
++  MiscDefs: FROM "MiscDefs",
+   RectangleDefs: FROM "RectangleDefs",
+   StreamDefs: FROM "StreamDefs",
+   StringDefs: FROM "StringDefs",
+@@ -17,19 +18,18 @@
+   TeleSilDefs: FROM "TeleSilDefs",
+   TeleSilProcDefs: FROM "TeleSilProcDefs";
+ 
+-DEFINITIONS FROM
+-  StreamDefs,  -- StreamHandle, GetDefaultKey, endof, get
+-  SystemDefs,  -- AllocateHeapNode, AllocateHeapString, FreeHeapNode
+-  IODefs;  -- DEL, CR, StreamIO
+-
+ ------------------------------------------------------------------
+ 
+ TeleSilMain: PROGRAM 
+   IMPORTS
+-    IODefs, StreamDefs, StringDefs, SystemDefs, TeleSilProcDefs
++    ImageDefs, InlineDefs, IODefs, MiscDefs, StreamDefs, StringDefs, SystemDefs,
++    TeleSilProcDefs
+   EXPORTS TeleSilProcDefs =
+ BEGIN
+ OPEN
++  StreamDefs,  -- StreamHandle, GetDefaultKey, endof, get
++  SystemDefs,  -- AllocateHeapNode, AllocateHeapString, FreeHeapNode
++  IODefs,  -- DEL, CR, StreamIO
+   TeleSilProcDefs,
+   TeleSilDefs;
+ 
+@@ -56,7 +56,7 @@
+ UpperCase: PROCEDURE[ch: CHARACTER] RETURNS[CHARACTER]=
+   BEGIN
+   RETURN[
+-    IF ch IN ['a..'z] THEN LOOPHOLE[InlineDefs.BITAND[LOOPHOLE[ch], 337B]]
++    IF ch IN ['a..'z] THEN LOOPHOLE[InlineDefs.BITAND[LOOPHOLE[ch, CARDINAL], 337B]]
+     ELSE ch]
+   END;
+ 
+@@ -79,7 +79,7 @@
+ 	  ENDCASE => SIZE[Object]];
+   SELECT kind FROM
+     line => rover^ _ Object[next: , zone:, state: , body: line[]];
+-    area => rover^ _ Object[next: , zone:, state: , body: area[]];
++    area => rover^ _ Object[next: , zone:, state: , body: area[shade: ]];
+     text => rover^ _ Object[next: , zone:, state: , body: text[,]];
+     ENDCASE;
+   rover.state _ dead;
+@@ -554,7 +554,7 @@
+   RETURN[goOn]
+   END;
+ 
+-CallDebugger: MACHINE CODE = INLINE[347B, 54B]; -- KFCB, sCallDebugger
++CallDebugger: PROCEDURE = BEGIN MiscDefs.CallDebugger["TeleSil"] END;
+ 
+ KeyCmd: PROCEDURE[ch: CHARACTER, word: UNSPECIFIED]=
+   BEGIN
+@@ -650,9 +650,10 @@
+ gridSpacing: GridSpacing;
+ tmp: Coord;
+ typeScriptDCB: RectangleDefs.DCBptr;
++DCBorg: POINTER TO RectangleDefs.DCBptr= LOOPHOLE[420B];
+ 
+-typeScriptDCB _ MEMORY[420B];
+-MEMORY[420B] _ RectangleDefs.DCBnil; -- Make display come up white
++typeScriptDCB _ DCBorg^;
++DCBorg^ _ RectangleDefs.DCBnil; -- Make display come up white
+ 
+ [] _ SetCursorIcon[arrow];
+ SetGridSpacing[gridSpacing _ 3];

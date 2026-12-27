@@ -1,0 +1,10 @@
+{
+  "machines": [
+    {
+      "label": "TeleSil",
+      "controlRAM": "3K",
+      "drive0": "disks/diablo/good/telesil-sources.dsk44",
+      "drive1": null
+    }
+  ]
+}

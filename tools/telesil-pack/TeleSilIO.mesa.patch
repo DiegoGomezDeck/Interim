@@ -1,0 +1,35 @@
+--- a/TeleSilIO.mesa
++++ b/TeleSilIO.mesa
+@@ -14,19 +14,17 @@
+   TeleSilDefs: FROM "TeleSilDefs",
+   TeleSilProcDefs: FROM "TeleSilProcDefs";
+ 
+-DEFINITIONS FROM 
+-  StreamDefs,	-- StreamHandle, CreateWordStream, ReadBlock,
+-		-- WriteBlock, destroy, get, put, endof
+-  SegmentDefs;	-- FileHandle, InsertFile, Read, Write, Append
+-
+ --------------------------------------------------------------------
+ TeleSilIO: PROGRAM
+   IMPORTS
+-    DirectoryDefs, IODefs, SegmentDefs, StreamDefs, StringDefs, SystemDefs,
++    DirectoryDefs, InlineDefs, IODefs, SegmentDefs, StreamDefs, StringDefs, SystemDefs,
+     TeleSilProcDefs
+   EXPORTS TeleSilProcDefs =
+ BEGIN
+ OPEN
++  StreamDefs,	-- StreamHandle, CreateWordStream, ReadBlock,
++		-- WriteBlock, destroy, get, put, endof
++  SegmentDefs,	-- FileHandle, InsertFile, Read, Write, Append
+   TeleSilProcDefs,	-- Confirm, Error, FontLoaded, FontName,
+ 			-- AllocateObject, Rover
+   TeleSilDefs;
+@@ -304,7 +302,7 @@
+       PB[k];
+       FOR k1 IN [0..k) DO
+ 	fchar _ fname[k1];
+-	IF fchar>'Z THEN fchar _ LOOPHOLE[BITAND[LOOPHOLE[fchar], 137B]];
++	IF fchar>'Z THEN fchar _ LOOPHOLE[BITAND[LOOPHOLE[fchar, CARDINAL], 137B]];
+ 	PB[fchar]
+ 	ENDLOOP;
+       THROUGH [k..19) DO PB[0] ENDLOOP;

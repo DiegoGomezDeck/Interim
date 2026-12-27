@@ -16,7 +16,7 @@ readonly PRESERVATION="preservation"
 readonly DOCUMENTS="$PRESERVATION/schematics-manuals"
 readonly BACKGROUNDS="backgrounds"
 readonly SNAPSHOTS="snapshots"
-readonly BUILT_PACKS="disks/trident/ivy.dsk300 disks/diablo/tex.dsk44 disks/diablo/mockingbird.dsk44 disks/diablo/straw.dsk44 disks/diablo/beads.dsk44 disks/diablo/shazam.dsk disks/diablo/poplar.dsk44"
+readonly BUILT_PACKS="disks/trident/ivy.dsk300 disks/diablo/tex.dsk44 disks/diablo/mockingbird.dsk44 disks/diablo/straw.dsk44 disks/diablo/beads.dsk44 disks/diablo/shazam.dsk disks/diablo/poplar.dsk44 disks/diablo/telesil.dsk44"
 
 readonly ALTO_FILES_URL="https://github.com/hsnaves/alto_files.git"
 readonly ALTO_FILES_COMMIT="04de73a891b9ff0d2f9b8d4824d3349e50c86ca5"
@@ -573,6 +573,23 @@ build_straw_pack() {
   verify_sources_pack straw
 }
 
+build_telesil_pack() {
+  start_sources_pack telesil
+  insert_sources telesil || return 1
+  insert_telesil_pictures
+  insert_our_files telesil RectangleDefs.mesa SchedDefs.mesa IdleDefs.mesa OldPupDefs.mesa Rectangles.mesa IdleKeys.mesa OldPup.mesa TeleSil.config compile-telesil.cm
+  verify_sources_pack telesil
+}
+
+insert_telesil_pictures() {
+  local pictures="$(sources_downloads telesil)/Pictures.dm" files="$(sources_files telesil)"
+  local name
+  for name in Arrows Borders Gates Grid Test TestText WidePict; do
+    "$EXTRACT_FROM_DUMP" "$pictures" "$name.telesil" "$files/$name.telesil"
+    insert_file "$(sources_image telesil)" "$files/$name.telesil"
+  done
+}
+
 build_beads_pack() {
   start_sources_pack beads
   insert_sources beads || return 1
@@ -656,7 +673,7 @@ insert_sources() {
     if [ -e "$folder/$name.patch" ]; then
       patch_alto_text "$downloads/$name" "$folder/$name.patch" "$files/$name"
       insert_file "$image" "$files/$name"
-    elif [[ "$name" != *.TFM && "$name" != *.fonts ]]; then
+    elif [[ "$name" != *.TFM && "$name" != *.fonts && "$name" != *.dm ]]; then
       insert_file "$image" "$downloads/$name"
     fi
   done < "$folder/files"
@@ -1004,6 +1021,7 @@ main() {
   build_tex_pack
   build_mockingbird_pack
   build_straw_pack
+  build_telesil_pack
   build_beads_pack
   build_shazam_pack
   place_disks

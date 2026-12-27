@@ -1,0 +1,235 @@
+-- OldPup.mesa  2026, Interim
+DIRECTORY
+  IODefs USING [WriteString],
+  OldPupDefs,
+  PupDefs USING [
+    AppendPupAddress, GetPupAddress, PupAddress, PupNameTrouble,
+    PupPackageDestroy, PupPackageMake, UniqueLocalPupAddress, veryShortWait],
+  PupStream USING [
+    CreatePupByteStreamListener, DestroyPupListener, PupByteStreamCreate,
+    StreamClosing],
+  SchedDefs USING [ScheduleeCreate, ScheduleeYields],
+  Stream USING [CompletionCode, Handle, SubSequenceType, TimeOut],
+  StringDefs USING [AppendString],
+  SystemDefs USING [AllocateHeapNode, FreeHeapNode];
+
+OldPup: MONITOR
+  IMPORTS
+    IODefs, PupDefs, PupStream, SchedDefs, Stream, StringDefs, SystemDefs
+  EXPORTS OldPupDefs =
+  BEGIN OPEN OldPupDefs;
+
+  StreamClosing: PUBLIC SIGNAL [why: CloseReason] = CODE;
+  MarkInStream: PUBLIC SIGNAL = CODE;
+
+  vector: PupVector _ [myHost: 0, myNetwork: 0, dataWordsPerPup: 0];
+  arrivals: ByteStream _ NIL;
+
+  -- the package
+
+  SetSandBarOK: PUBLIC PROCEDURE [ok: BOOLEAN] = BEGIN END;
+
+  GetPupVector: PUBLIC PROCEDURE RETURNS [PupInterface] =
+    BEGIN RETURN[@vector] END;
+
+  PupPackageReset: PUBLIC PROCEDURE RETURNS [PupInterface] =
+    BEGIN
+    me: Address;
+    PupDefs.PupPackageMake[];
+    me _ LOOPHOLE[PupDefs.UniqueLocalPupAddress[NIL]];
+    vector.myNetwork _ me.network;
+    vector.myHost _ me.host;
+    RETURN[@vector]
+    END;
+
+  PupPackageDestroy: PUBLIC PROCEDURE =
+    BEGIN PupDefs.PupPackageDestroy[] END;
+
+  -- addresses
+
+  GetAddress: PUBLIC PROCEDURE [
+    a: PAddress, name: STRING, error: STRING] RETURNS [found: BOOLEAN] =
+    BEGIN
+    found _ TRUE;
+    PupDefs.GetPupAddress[LOOPHOLE[a], name ! PupDefs.PupNameTrouble =>
+      BEGIN
+      error.length _ 0;
+      StringDefs.AppendString[error, e];
+      found _ FALSE;
+      CONTINUE
+      END]
+    END;
+
+  PrintAddress: PUBLIC PROCEDURE [a: PAddress] =
+    BEGIN
+    text: STRING _ [40];
+    PupDefs.AppendPupAddress[text, LOOPHOLE[a^]];
+    IODefs.WriteString[text]
+    END;
+
+  -- opening and closing
+
+  ByteStreamMake: PUBLIC PROCEDURE [connection: Connection]
+    RETURNS [ByteStream] =
+    BEGIN RETURN[NewByteStream[NIL, connection.remote^]] END;
+
+  NewByteStream: PROCEDURE [handle: Stream.Handle, remote: Address]
+    RETURNS [bs: ByteStream] =
+    BEGIN
+    bs _ SystemDefs.AllocateHeapNode[SIZE[ByteStreamObject]];
+    bs^ _
+      [myPacketStream: @bs.packetStream, packetStream: [remote: remote],
+	stream: handle, next: NIL, mark: 0, markPending: FALSE, closed: FALSE]
+    END;
+
+  ByteStreamOpen: PUBLIC PROCEDURE [bs: ByteStream] =
+    BEGIN
+    reason: CloseReason;
+    bs.stream _ PupStream.PupByteStreamCreate[
+      LOOPHOLE[bs.packetStream.remote], PupDefs.veryShortWait
+      ! PupStream.StreamClosing => BEGIN reason _ why; CONTINUE END];
+    IF bs.stream = NIL THEN SIGNAL StreamClosing[reason]
+    END;
+
+  ByteStreamClose: PUBLIC PROCEDURE [bs: ByteStream] =
+    BEGIN
+    ByteStreamSendNow[bs ! StreamClosing => CONTINUE];
+    bs.closed _ TRUE
+    END;
+
+  ByteStreamDestroy: PUBLIC PROCEDURE [bs: ByteStream] =
+    BEGIN
+    IF bs.stream # NIL THEN bs.stream.delete[bs.stream];
+    SystemDefs.FreeHeapNode[bs]
+    END;
+
+  -- getting
+
+  ByteStreamGet: PUBLIC PROCEDURE [bs: ByteStream] RETURNS [Byte] =
+    BEGIN
+    word: WORD _ 0;
+    IF bs.markPending THEN BEGIN bs.markPending _ FALSE; RETURN[bs.mark] END;
+    GetBytes[bs, @word, 1, 2];
+    RETURN[word]
+    END;
+
+  ByteStreamGetChar: PUBLIC PROCEDURE [bs: ByteStream] RETURNS [CHARACTER] =
+    BEGIN RETURN[LOOPHOLE[ByteStreamGet[bs], CHARACTER]] END;
+
+  ByteStreamGetWholeBlock: PUBLIC PROCEDURE [
+    bs: ByteStream, block: BlockHandle] =
+    BEGIN GetBytes[bs, BASE[block^], 0, 2*LENGTH[block^]] END;
+
+  GetBytes: PROCEDURE [bs: ByteStream, base: POINTER, start, stop: CARDINAL] =
+    BEGIN
+    moved: CARDINAL;
+    code: Stream.CompletionCode;
+    sst: Stream.SubSequenceType;
+    reason: CloseReason;
+    waiting, closing: BOOLEAN;
+    UNTIL start = stop DO
+      IF bs.closed THEN SIGNAL StreamClosing[localClose];
+      IF bs.markPending THEN SIGNAL MarkInStream;
+      waiting _ closing _ FALSE;
+      [moved, code, sst] _ bs.stream.get[
+	bs.stream, [base, start, stop], bs.stream.options
+	! Stream.TimeOut =>
+	    BEGIN start _ nextIndex; waiting _ TRUE; CONTINUE END;
+	  PupStream.StreamClosing =>
+	    BEGIN reason _ why; closing _ TRUE; CONTINUE END];
+      SELECT TRUE FROM
+	closing => SIGNAL StreamClosing[reason];
+	waiting => SchedDefs.ScheduleeYields[];
+	ENDCASE =>
+	  BEGIN
+	  start _ start + moved;
+	  IF code = sstChange THEN
+	    BEGIN bs.mark _ sst; bs.markPending _ TRUE END
+	  END;
+      ENDLOOP
+    END;
+
+  -- putting
+
+  ByteStreamPut: PUBLIC PROCEDURE [bs: ByteStream, byte: Byte] =
+    BEGIN
+    word: WORD _ byte;
+    PutBytes[bs, @word, 1, 2, FALSE]
+    END;
+
+  ByteStreamPutChar: PUBLIC PROCEDURE [bs: ByteStream, char: CHARACTER] =
+    BEGIN ByteStreamPut[bs, LOOPHOLE[char, CARDINAL]] END;
+
+  ByteStreamPutBlock: PUBLIC PROCEDURE [bs: ByteStream, block: BlockHandle] =
+    BEGIN PutBytes[bs, BASE[block^], 0, 2*LENGTH[block^], FALSE] END;
+
+  ByteStreamSendNow: PUBLIC PROCEDURE [bs: ByteStream] =
+    BEGIN PutBytes[bs, NIL, 0, 0, TRUE] END;
+
+  PutBytes: PROCEDURE [
+    bs: ByteStream, base: POINTER, start, stop: CARDINAL, now: BOOLEAN] =
+    BEGIN
+    reason: CloseReason _ localClose;
+    closing: BOOLEAN _ bs.closed;
+    IF ~closing THEN
+      bs.stream.put[bs.stream, [base, start, stop], now
+	! PupStream.StreamClosing =>
+	    BEGIN reason _ why; closing _ TRUE; CONTINUE END];
+    IF closing THEN SIGNAL StreamClosing[reason]
+    END;
+
+  ByteStreamPutMark: PUBLIC PROCEDURE [bs: ByteStream, mark: Byte] =
+    BEGIN
+    reason: CloseReason _ localClose;
+    closing: BOOLEAN _ bs.closed;
+    IF ~closing THEN
+      bs.stream.setSST[bs.stream, mark
+	! PupStream.StreamClosing =>
+	    BEGIN reason _ why; closing _ TRUE; CONTINUE END];
+    IF closing THEN SIGNAL StreamClosing[reason]
+    END;
+
+  -- listening: the Pup package calls Arrive from a process of its own, and a
+  -- schedulee calls the target, which may yield
+
+  ListenerMakeByteStreams: PUBLIC PROCEDURE [
+    socket: Pair, target: ByteStreamListenerTarget, data: UNSPECIFIED]
+    RETURNS [listener: Listener] =
+    BEGIN
+    listener _ SystemDefs.AllocateHeapNode[SIZE[ListenerObject]];
+    listener^ _ [pupListener: NIL, target: target, data: data, stopped: FALSE];
+    listener.pupListener _ PupStream.CreatePupByteStreamListener[
+      LOOPHOLE[socket], Arrive, PupDefs.veryShortWait];
+    SchedDefs.ScheduleeCreate[Serve, listener]
+    END;
+
+  ListenerDestroy: PUBLIC PROCEDURE [listener: Listener] =
+    BEGIN
+    PupStream.DestroyPupListener[listener.pupListener];
+    listener.stopped _ TRUE
+    END;
+
+  Serve: PROCEDURE [listener: Listener] =
+    BEGIN
+    bs: ByteStream;
+    UNTIL listener.stopped DO
+      IF (bs _ TakeArrival[]) # NIL THEN
+	listener.target[listener.data, bs, @bs.packetStream.remote];
+      SchedDefs.ScheduleeYields[]
+      ENDLOOP;
+    SystemDefs.FreeHeapNode[listener]
+    END;
+
+  Arrive: PROCEDURE [handle: Stream.Handle, remote: PupDefs.PupAddress] =
+    BEGIN AddArrival[NewByteStream[handle, LOOPHOLE[remote]]] END;
+
+  AddArrival: ENTRY PROCEDURE [bs: ByteStream] =
+    BEGIN bs.next _ arrivals; arrivals _ bs END;
+
+  TakeArrival: ENTRY PROCEDURE RETURNS [bs: ByteStream] =
+    BEGIN
+    bs _ arrivals;
+    IF bs # NIL THEN arrivals _ bs.next
+    END;
+
+  END.

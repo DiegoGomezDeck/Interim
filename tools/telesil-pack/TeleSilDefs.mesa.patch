@@ -1,0 +1,10 @@
+--- a/TeleSilDefs.mesa
++++ b/TeleSilDefs.mesa
+@@ -3,7 +3,6 @@
+ 				-- C.Geschke  August 31, 1977  11:34 AM
+ 				-- J.Sandman  October 19, 1977  10:19 AM
+ DIRECTORY
+-  PupDefs: FROM "PupDefs",
+   RectangleDefs: FROM "RectangleDefs",
+   SegmentDefs: FROM "SegmentDefs";
+ 

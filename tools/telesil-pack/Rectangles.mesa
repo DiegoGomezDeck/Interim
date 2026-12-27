@@ -1,0 +1,42 @@
+-- Rectangles.mesa  2026, Interim
+-- CONVERT with BITBLT, after PaintChar of AlFont.mesa (Mesa 6)
+DIRECTORY
+  BitBltDefs USING [AlignedBBTable, BBptr, BBTableSpace, BITBLT],
+  RectangleDefs USING [BMptr, FAptr, FCDptr];
+
+Rectangles: PROGRAM IMPORTS BitBltDefs EXPORTS RectangleDefs =
+  BEGIN OPEN RectangleDefs;
+
+  -- dwa is one scan line above the character and dba counts from the right,
+  -- as the CONVERT instruction of the Alto wants them
+  CONVERT: PUBLIC PROCEDURE [
+    char: CHARACTER, font: FAptr, dwa: BMptr, wordsPerLine: CARDINAL,
+    dba: [0..15]]
+    RETURNS [width: CARDINAL, newDba: [0..15], newDwa: BMptr] =
+    BEGIN
+    space: BitBltDefs.BBTableSpace;
+    bbt: BitBltDefs.BBptr = BitBltDefs.AlignedBBTable[@space];
+    left: CARDINAL = 15 - dba;
+    code: CARDINAL _ LOOPHOLE[char];
+    fcd: FCDptr;
+    bbt^ _
+      [sourcetype: block, function: paint, dbca: dwa + wordsPerLine,
+	dbmr: wordsPerLine, sbmr: 1, slx: 0, sty: 0];
+    width _ 0;
+    DO
+      fcd _ LOOPHOLE[font[code] + LOOPHOLE[font, CARDINAL] + code];
+      bbt.dlx _ left + width;
+      bbt.dw _ IF fcd.hasNoExtension THEN fcd.widthORext ELSE 16;
+      bbt.dty _ fcd.height;
+      bbt.dh _ fcd.displacement;
+      bbt.sbca _ fcd - fcd.displacement;
+      BitBltDefs.BITBLT[bbt];
+      width _ width + bbt.dw;
+      IF fcd.hasNoExtension THEN EXIT;
+      code _ fcd.widthORext;
+      ENDLOOP;
+    newDwa _ dwa + (left + width)/16;
+    newDba _ 15 - (left + width) MOD 16;
+    END;
+
+  END.

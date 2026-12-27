@@ -51,8 +51,8 @@ Both platforms need them. The repository has no ROMs and no disks, as they are X
    has whole. They take about 2 GB and a few minutes. When all is well it ends by saying how many files it verified; when a site does not answer, run it again.
    The messages `fs: check_disk_descriptor: DiskDescriptor. not found` on the way are normal.
 
-That is enough for nearly every demo. Seven more disks are on no site, and an emulated Alto makes them on your computer: they are for the mail and file server Ivy, TeX,
-Mockingbird, Straw, Beads, SHAZAM and Poplar. `./build-packs.sh` makes those you lack, in one to two hours, now or any other day. A demo without its disk says which
+That is enough for nearly every demo. Eight more disks are on no site, and an emulated Alto makes them on your computer: they are for the mail and file server Ivy, TeX,
+Mockingbird, Straw, Beads, SHAZAM, Poplar and TeleSil. `./build-packs.sh` makes those you lack, in one to two hours, now or any other day. A demo without its disk says which
 script makes only that one.
 
 ### Run it on the web

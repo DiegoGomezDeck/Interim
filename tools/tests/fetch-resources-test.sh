@@ -112,6 +112,11 @@ SCRIPT
       echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
    done < "${ROOT}/tools/straw-pack/files" > "${SANDBOX}/tools/straw-pack/files"
    echo "straw-sources.dsk44 $(fakeStrawPack | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/straw-pack/pack"
+   cp -R "${ROOT}/tools/telesil-pack" "${SANDBOX}/tools/"
+   while read -r url name sha256; do
+      echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
+   done < "${ROOT}/tools/telesil-pack/files" > "${SANDBOX}/tools/telesil-pack/files"
+   echo "telesil-sources.dsk44 $(fakeTeleSilPack | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/telesil-pack/pack"
    cp -R "${ROOT}/tools/beads-pack" "${SANDBOX}/tools/"
    while read -r url name sha256; do
       echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
@@ -175,6 +180,20 @@ fakeStrawPack() {
    fakeOurFiles straw AltoBlt.mesa AltoBltImpl.mesa LongFSP.mesa RealConvert.mesa RealConvertImpl.mesa compile-straw.cm
 }
 
+fakeTeleSilPack() {
+   fakeSourcesPack telesil
+   fakeTeleSilPictures
+   fakeOurFiles telesil RectangleDefs.mesa SchedDefs.mesa IdleDefs.mesa OldPupDefs.mesa Rectangles.mesa IdleKeys.mesa OldPup.mesa TeleSil.config compile-telesil.cm
+}
+
+fakeTeleSilPictures() {
+   local dump="$(awk '$2 == "Pictures.dm" { print $1 }' "${ROOT}/tools/telesil-pack/files")"
+   local name
+   for name in Arrows Borders Gates Grid Test TestText WidePict; do
+      echo "${name}.telesil. from ${name}.telesil of document at ${dump}"
+   done
+}
+
 fakeBeadsPack() {
    fakeSourcesPack beads
    fakeOurFiles beads compile-beads.cm
@@ -210,7 +229,7 @@ fakeSourcesPack() {
    while read -r url name sha256; do
       if [ -e "${folder}/${name}.patch" ]; then
          printf '%s. from document at %s with %s\r\n' "${name}" "${url}" "${name}.patch"
-      elif [[ "${name}" != *.TFM && "${name}" != *.fonts ]]; then
+      elif [[ "${name}" != *.TFM && "${name}" != *.fonts && "${name}" != *.dm ]]; then
          echo "${name}. from document at ${url}"
       fi
    done < "${folder}/files"
@@ -500,6 +519,10 @@ runBuildStrawPack() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_straw_pack' runBuildStrawPack "${SANDBOX}/tools/fetch-resources.sh"
 }
 
+runBuildTeleSilPack() {
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_telesil_pack' runBuildTeleSilPack "${SANDBOX}/tools/fetch-resources.sh"
+}
+
 runBuildBeadsPack() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_beads_pack' runBuildBeadsPack "${SANDBOX}/tools/fetch-resources.sh"
 }
@@ -646,6 +669,7 @@ runMainWithoutMirrors() {
       build_tex_pack() { :; }
       build_mockingbird_pack() { :; }
       build_straw_pack() { :; }
+      build_telesil_pack() { :; }
       build_beads_pack() { :; }
       build_shazam_pack() { :; }
       repair_packs() { echo repair_packs >> "$ROOT/pack-steps"; }
@@ -1198,6 +1222,18 @@ assertEquals "$(fakeStrawPack)" "$(cat "${CACHE}/converted-disks/straw-sources.d
 assertEquals "0" "${STATUS}" "build_straw_pack builds the pack of the sources of Straw to its pinned sha256"
 assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/straw-pack/files" | LC_ALL=C sort)" "$(downloadedUrls)" "build_straw_pack downloads the files of Straw from the archive of the Computer History Museum"
 
+assertEachRow "telesil-pack/files" "https://xeroxparcarchive\.computerhistory\.org/[^ ]+![0-9]+ [^ /]+ ${SHA256}" \
+   "tools/telesil-pack/files pins each file of TeleSil in the second PARC archive to a sha256, with its name"
+assertNoRepeated "telesil-pack/files" 2 "tools/telesil-pack/files names nothing twice"
+assertEachRow "telesil-pack/pack" "telesil-sources\.dsk44 ${SHA256}" "tools/telesil-pack/pack pins the pack of the sources of TeleSil to a sha256"
+
+rm -f "${RECORDED_DOWNLOADS}"
+STATUS=0
+runBuildTeleSilPack > /dev/null 2>&1 || STATUS=$?
+assertEquals "$(fakeTeleSilPack)" "$(cat "${CACHE}/converted-disks/telesil-sources.dsk44" 2>&1)" "build_telesil_pack puts in a Diablo 44 pack with the OS the Mesa 6 compiler and its Pup package, the sources of TeleSil with our patches, the pictures of its dump, and our modules and command file with the line ends of the Alto"
+assertEquals "0" "${STATUS}" "build_telesil_pack builds the pack of the sources of TeleSil to its pinned sha256"
+assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/telesil-pack/files" | LC_ALL=C sort)" "$(downloadedUrls)" "build_telesil_pack downloads the files of TeleSil from the archive of the Computer History Museum"
+
 assertEachRow "beads-pack/files" "https://xeroxparcarchive\.computerhistory\.org/[^ ]+![0-9]+_/[^ /]+ [^ /]+ ${SHA256}" \
    "tools/beads-pack/files pins each file of Beads in the second PARC archive to a sha256, with its name"
 assertNoRepeated "beads-pack/files" 2 "tools/beads-pack/files names nothing twice"
@@ -1358,6 +1394,7 @@ echo "the pack of Straw" > "${INSTALLED}/disks/diablo/straw.dsk44"
 echo "the pack of Beads" > "${INSTALLED}/disks/diablo/beads.dsk44"
 echo "the pack of SHAZAM" > "${INSTALLED}/disks/diablo/shazam.dsk"
 echo "the pack of Poplar" > "${INSTALLED}/disks/diablo/poplar.dsk44"
+echo "the pack of TeleSil" > "${INSTALLED}/disks/diablo/telesil.dsk44"
 echo "the pack of Ivy, compressed" > "${INSTALLED}/disks/trident/ivy.dsk300.gz"
 OUTPUT="$(runMainWithoutMirrors --write-manifest 2>&1)" || true
 assertEquals "the pack of Ivy" "$(cat "${INSTALLED}/disks/trident/ivy.dsk300" 2>&1)" "fetch-resources keeps the pack of Ivy, which build-ivy-pack builds and nothing fetches"
@@ -1373,6 +1410,8 @@ assertEquals "the pack of SHAZAM" "$(cat "${INSTALLED}/disks/diablo/shazam.dsk" 
 assertEquals "0" "$(grep -c "shazam.dsk" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of SHAZAM, which each computer builds"
 assertEquals "the pack of Poplar" "$(cat "${INSTALLED}/disks/diablo/poplar.dsk44" 2>&1)" "fetch-resources keeps the pack of Poplar, which build-poplar-pack builds and nothing fetches"
 assertEquals "0" "$(grep -c "poplar.dsk44" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of Poplar, which each computer builds"
+assertEquals "the pack of TeleSil" "$(cat "${INSTALLED}/disks/diablo/telesil.dsk44" 2>&1)" "fetch-resources keeps the pack of TeleSil, which build-telesil-pack builds and nothing fetches"
+assertEquals "0" "$(grep -c "telesil.dsk44" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of TeleSil, which each computer builds"
 assertMissing "${INSTALLED}/disks/trident/ivy.dsk300.gz" "fetch-resources removes the compressed copy of the pack of Ivy that serve-wasm used to write"
 assertEquals "0" "$(grep -c "ivy.dsk300" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of Ivy, which each computer builds"
 assertEquals "fetch-resources: removed restricted/disks/trident/ivy.dsk300.gz" "$(grep "ivy.dsk300" <<< "${OUTPUT}")" "fetch-resources says that it removed that copy, and not the pack of Ivy"

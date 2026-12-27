@@ -1,0 +1,390 @@
+--- a/TeleSilPup.mesa
++++ b/TeleSilPup.mesa
+@@ -6,11 +6,11 @@
+ 				-- J.Sandman  October 18, 1977  12:40 PM
+ 				-- E.Satterthwaite  October 20, 1977  10:47 AM
+ DIRECTORY
++  IdleDefs: FROM "IdleDefs",
+   InlineDefs: FROM "InlineDefs",
+   IODefs: FROM "IODefs",
+-  PupDefs: FROM "PupDefs",
++  OldPupDefs: FROM "OldPupDefs",
+   SchedDefs: FROM "SchedDefs",
+-  StreamDefs: FROM "StreamDefs",
+   StringDefs: FROM "StringDefs",
+   SystemDefs: FROM "SystemDefs",
+   TeleSilDefs: FROM "TeleSilDefs",
+@@ -18,7 +18,7 @@
+ 
+ TeleSilPup: PROGRAM
+   IMPORTS
+-    IODefs, PupDefs, SchedDefs, StreamDefs, StringDefs, SystemDefs,
++    IdleDefs, InlineDefs, IODefs, OldPupDefs, SchedDefs, StringDefs, SystemDefs,
+     TeleSilProcDefs
+   EXPORTS TeleSilProcDefs =
+ BEGIN
+@@ -32,8 +32,8 @@
+   TeleSilDefs;
+ 
+ -- Constants --
+-BOF: PupDefs.Byte= 0; -- Mark byte to indicate beginning of file
+-EOF: PupDefs.Byte= 1; -- Mark byte to indicate end of file
++BOF: OldPupDefs.Byte= 0; -- Mark byte to indicate beginning of file
++EOF: OldPupDefs.Byte= 1; -- Mark byte to indicate end of file
+ 
+ -- Types --
+ Connection: TYPE= RECORD[
+@@ -41,9 +41,9 @@
+   id: ConnId,
+   output: {active, closing, closed, finished},
+   input: {active, holding, closed, finished},
+-  closeReason: PupDefs.CloseReason,
++  closeReason: OldPupDefs.CloseReason,
+   outputWaiting: BOOLEAN,
+-  bs: PupDefs.ByteStream,
++  bs: OldPupDefs.ByteStream,
+   name: STRING];
+ ConnPtr: TYPE= POINTER TO Connection;
+ ConnSet: TYPE= WORD; -- Simulation of SET
+@@ -59,17 +59,17 @@
+ OutQueuePtr: TYPE= POINTER TO OutQueueEl;
+ 
+ -- Variables --
+-pupVector: PupDefs.PupInterface _ NIL; --pointer to giant state vector
+-listener: PupDefs.Listener; -- for listening to anybody
++pupVector: OldPupDefs.PupInterface _ NIL; --pointer to giant state vector
++listener: OldPupDefs.Listener; -- for listening to anybody
+ WordsPerPup: CARDINAL = 28;
+ 
+-listenSocket: PupDefs.Pair _ PupDefs.Pair[0,6];
+-sendHim: PupDefs.Address _ [PupDefs.ThisNet, PupDefs.ThisHost, listenSocket];
++listenSocket: OldPupDefs.Pair _ OldPupDefs.Pair[0,6];
++sendHim: OldPupDefs.Address _ [OldPupDefs.ThisNet, OldPupDefs.ThisHost, listenSocket];
+   -- listenSocket is the agreed upon listening socket
+-sendMe: PupDefs.Address _ [PupDefs.ThisNet, PupDefs.ThisHost, PupDefs.Pair[0,0]];
++sendMe: OldPupDefs.Address _ [OldPupDefs.ThisNet, OldPupDefs.ThisHost, OldPupDefs.Pair[0,0]];
+   -- Socket Pair[0,0] gives unique socket
+ 
+-sendConn: PupDefs.ConnObject _ [@sendMe, @sendHim];
++sendConn: OldPupDefs.ConnObject _ [@sendMe, @sendHim];
+ 
+ firstConn: ConnPtr _ NIL;
+ setConn: ConnSet _ emptySet;
+@@ -102,22 +102,22 @@
+ --------------------------------------------------------------------
+ -- STRINGS
+ --------------------------------------------------------------------
+-GetString: PROCEDURE[bs: PupDefs.ByteStream, to: STRING]=
++GetString: PROCEDURE[bs: OldPupDefs.ByteStream, to: STRING]=
+   BEGIN
+   i: [0..80);
+-  to.length _ PupDefs.ByteStreamGet[bs];
++  to.length _ OldPupDefs.ByteStreamGet[bs];
+ -- puppackage should be fixed:
+-  FOR i IN [0..to.length) DO to[i] _ PupDefs.ByteStreamGetChar[bs] ENDLOOP;
+---FOR i IN [0..to.length) DO to[i] _ LOOPHOLE[PupDefs.ByteStreamGet[bs]] ENDLOOP;
+-  IF InlineDefs.BITAND[to.length,1]=0 THEN [] _ PupDefs.ByteStreamGet[bs]
++  FOR i IN [0..to.length) DO to[i] _ OldPupDefs.ByteStreamGetChar[bs] ENDLOOP;
++--FOR i IN [0..to.length) DO to[i] _ LOOPHOLE[OldPupDefs.ByteStreamGet[bs]] ENDLOOP;
++  IF InlineDefs.BITAND[to.length,1]=0 THEN [] _ OldPupDefs.ByteStreamGet[bs]
+   END;
+ 
+-PutString: PROCEDURE[bs: PupDefs.ByteStream, from: STRING]=
++PutString: PROCEDURE[bs: OldPupDefs.ByteStream, from: STRING]=
+   BEGIN
+   i: [0..80);
+-  PupDefs.ByteStreamPut[bs, from.length];
+-  FOR i IN [0..from.length) DO PupDefs.ByteStreamPutChar[bs, from[i]] ENDLOOP;
+-  IF InlineDefs.BITAND[from.length,1]=0 THEN PupDefs.ByteStreamPut[bs, 0]
++  OldPupDefs.ByteStreamPut[bs, from.length];
++  FOR i IN [0..from.length) DO OldPupDefs.ByteStreamPutChar[bs, from[i]] ENDLOOP;
++  IF InlineDefs.BITAND[from.length,1]=0 THEN OldPupDefs.ByteStreamPut[bs, 0]
+   END;
+ --------------------------------------------------------------------
+ 
+@@ -160,7 +160,7 @@
+       WriteString["Refreshing "]; WriteLine[pConn.name];
+       WriteLine["Waiting for output process to finish"];
+       WHILE pConn.outputWaiting DO SchedDefs.ScheduleeYields ENDLOOP;
+-      PupDefs.ByteStreamPutMark[pConn.bs, BOF];  -- beginning of file
++      OldPupDefs.ByteStreamPutMark[pConn.bs, BOF];  -- beginning of file
+       EtherOutput[pConn.bs] -- send refresh
+       END
+     ENDLOOP
+@@ -213,7 +213,7 @@
+ 		END;
+ 	      ENDCASE;
+ 	  grant =>
+-	    IF address=[pupVector.myNetwork, pupVector.myHost] OR address=[-1,0] THEN
++	    IF address=[pupVector.myNetwork, pupVector.myHost] OR address=[177777B,0] THEN
+ 	      controlState _ granted
+ 	    ELSE SelectiveSendCmd[pCmd, allOthers];
+ 	  reject =>
+@@ -258,18 +258,18 @@
+     StringDefs.AppendString[myName,buffer];
+     END;
+   IODefs.WriteLine["Making Pup Package"];
+-  PupDefs.SetSandBarOK[sandBarOK];
+-  pupVector _ PupDefs.GetPupVector[];
++  OldPupDefs.SetSandBarOK[sandBarOK];
++  pupVector _ OldPupDefs.GetPupVector[];
+   pupVector.dataWordsPerPup _ WordsPerPup;
+-  [] _ PupDefs.PupPackageReset[];
+-  StreamDefs.SetIdleProc[SchedDefs.ScheduleeYields]; -- Idle process for keyboard input
++  [] _ OldPupDefs.PupPackageReset[];
++  IdleDefs.SetIdleProc[SchedDefs.ScheduleeYields]; -- Idle process for keyboard input
+   IF action=connect THEN
+     WHILE CheckAddress[] DO
+       OpenConnection;
+       IF setConn = emptySet THEN ReadAddress ELSE EXIT
+       ENDLOOP;
+   IODefs.WriteLine["Making Listener"];
+-  listener _ PupDefs.ListenerMakeByteStreams[listenSocket, Notify, NIL];
++  listener _ OldPupDefs.ListenerMakeByteStreams[listenSocket, Notify, NIL];
+   SetEtherOn[TRUE]
+   END;
+ 
+@@ -279,14 +279,14 @@
+   IF setConn#emptySet THEN
+     BEGIN
+     IF controlState = granted THEN
+-      BEGIN cmd _ [control[grant, [-1,0]]]; SendCmd[@cmd] END;
++      BEGIN cmd _ [control[grant, [177777B,0]]]; SendCmd[@cmd] END;
+     CloseConnections
+     END;
+   IODefs.WriteLine["Destroying Listener"];
+-  PupDefs.ListenerDestroy[listener];
++  OldPupDefs.ListenerDestroy[listener];
+   IODefs.WriteLine["Destroying Pup Package"];
+-  StreamDefs.ResetIdleProc;  -- Reset idle process for keyboard input
+-  PupDefs.PupPackageDestroy;
++  IdleDefs.ResetIdleProc;  -- Reset idle process for keyboard input
++  OldPupDefs.PupPackageDestroy;
+   controlState _ granted;
+   SetEtherOn[FALSE]
+   END;
+@@ -309,10 +309,10 @@
+   BEGIN OPEN IODefs; -- Write..., Read...
+   DO -- until a host hostName has been parsed or no name given
+     IF hostName.length=0 THEN RETURN[FALSE];
+-    IF PupDefs.GetAddress[@sendHim, hostName, errorText] THEN
++    IF OldPupDefs.GetAddress[@sendHim, hostName, errorText] THEN
+       BEGIN -- hostName parsed correctly
+       WriteString["Address parsed: "];
+-      PupDefs.PrintAddress[@sendHim]; WriteChar[IODefs.CR];
++      OldPupDefs.PrintAddress[@sendHim]; WriteChar[IODefs.CR];
+       RETURN[TRUE]
+       END;
+     Error[errorText];
+@@ -322,17 +322,17 @@
+ 
+ OpenConnection: PROCEDURE=
+   BEGIN OPEN IODefs; -- Write..., Read...
+-  bs: PupDefs.ByteStream;
++  bs: OldPupDefs.ByteStream;
+   WriteLine["Opening connection"];
+-  bs _ PupDefs.ByteStreamMake[@sendConn];
+-  BEGIN ENABLE PupDefs.StreamClosing => GOTO streamClosing;
+-    PupDefs.ByteStreamOpen[bs];
++  bs _ OldPupDefs.ByteStreamMake[@sendConn];
++  BEGIN ENABLE OldPupDefs.StreamClosing => GOTO streamClosing;
++    OldPupDefs.ByteStreamOpen[bs];
+     WriteString["Connected to "];
+-    PupDefs.PrintAddress[@bs.myPacketStream.remote];
++    OldPupDefs.PrintAddress[@bs.myPacketStream.remote];
+     WriteChar[CR];
+     -- Exchange names
+     PutString[bs,myName];
+-    PupDefs.ByteStreamSendNow[bs];
++    OldPupDefs.ByteStreamSendNow[bs];
+     GetString[bs,buffer];
+     WriteString["Connection accepted by "]; WriteString[buffer]; WriteChar[CR];
+     EtherInput[bs];
+@@ -340,7 +340,7 @@
+   EXITS
+     streamClosing =>
+       BEGIN
+-      PupDefs.ByteStreamDestroy[bs]; Error["Remote end not responding"]
++      OldPupDefs.ByteStreamDestroy[bs]; Error["Remote end not responding"]
+       END
+   END
+   END;
+@@ -356,19 +356,19 @@
+   UNTIL firstConn=NIL DO DestroyConn[firstConn] ENDLOOP
+   END;
+ 
+-Notify: PROCEDURE[unused: UNSPECIFIED, bs: PupDefs.ByteStream, remAddr: PupDefs.PAddress]=
++Notify: PROCEDURE[unused: UNSPECIFIED, bs: OldPupDefs.ByteStream, remAddr: OldPupDefs.PAddress]=
+   BEGIN
+   IF setConn=fullSet THEN ERROR
+   ELSE
+-    BEGIN ENABLE PupDefs.StreamClosing => GOTO streamClosing;
++    BEGIN ENABLE OldPupDefs.StreamClosing => GOTO streamClosing;
+       GetString[bs,buffer]; -- Get name
+       EtherReport[connecting, MakeConn[bs]]
+     EXITS
+-      streamClosing => PupDefs.ByteStreamDestroy[bs]
++      streamClosing => OldPupDefs.ByteStreamDestroy[bs]
+     END
+   END;
+ 
+-MakeConn: PROCEDURE[bs: PupDefs.ByteStream] RETURNS[ConnId]=
++MakeConn: PROCEDURE[bs: OldPupDefs.ByteStream] RETURNS[ConnId]=
+   BEGIN
+   pConn: ConnPtr _ SystemDefs.AllocateHeapNode[SIZE[Connection]];
+   id: ConnId;
+@@ -399,7 +399,7 @@
+       IF previousConn.next=pConn THEN
+ 	BEGIN previousConn.next _ pConn.next; EXIT END
+       ENDLOOP;
+-  PupDefs.ByteStreamDestroy[pConn.bs];
++  OldPupDefs.ByteStreamDestroy[pConn.bs];
+   SystemDefs.FreeHeapString[pConn.name];
+   setConn _ SetDiff[setConn, Set[pConn.id]];
+   SystemDefs.FreeHeapNode[pConn]
+@@ -428,13 +428,13 @@
+       IF controlState#granted THEN Disconnect
+       END;
+     connecting =>
+-      BEGIN ENABLE PupDefs.StreamClosing => GOTO streamClosing;
++      BEGIN ENABLE OldPupDefs.StreamClosing => GOTO streamClosing;
+         WriteString["Connection from "]; WriteString[pConn.name]; WriteString[" - "];
+-        PupDefs.PrintAddress[@pConn.bs.myPacketStream.remote];
++        OldPupDefs.PrintAddress[@pConn.bs.myPacketStream.remote];
+         IF NOT Confirm[] THEN GOTO streamClosing;
+         -- Send name
+         PutString[pConn.bs,myName];
+-        PupDefs.ByteStreamSendNow[pConn.bs];
++        OldPupDefs.ByteStreamSendNow[pConn.bs];
+         -- Send picture
+         EtherOutput[pConn.bs];
+         CreateIOProcesses[pConn]
+@@ -453,27 +453,27 @@
+     ENDLOOP
+   END;
+ 
+-EtherInput: PROCEDURE[bs: PupDefs.ByteStream]=
++EtherInput: PROCEDURE[bs: OldPupDefs.ByteStream]=
+   BEGIN OPEN IODefs;
+   eof: BOOLEAN _ FALSE;
+ 
+   EndOfFile: PROCEDURE RETURNS[BOOLEAN]= BEGIN RETURN[eof] END;
+   GetWord: PROCEDURE RETURNS[WORD]=
+     BEGIN
+-    bytePair: RECORD[left, right: PupDefs.Byte];
+-    bytePair.left _ PupDefs.ByteStreamGet[bs];
+-    bytePair.right _ PupDefs.ByteStreamGet[bs];
++    bytePair: RECORD[left, right: OldPupDefs.Byte];
++    bytePair.left _ OldPupDefs.ByteStreamGet[bs];
++    bytePair.right _ OldPupDefs.ByteStreamGet[bs];
+     RETURN[LOOPHOLE[bytePair]]
+     END;
+   GetBlock: PROCEDURE[address: POINTER, words: INTEGER]=
+     BEGIN
+-    mark: PupDefs.Byte;
+-    finger: PupDefs.BlockFinger _ DESCRIPTOR[address, words];
+-    PupDefs.ByteStreamGetWholeBlock[bs, @finger
+-	  !PupDefs.MarkInStream =>
++    mark: OldPupDefs.Byte;
++    finger: OldPupDefs.BlockFinger _ DESCRIPTOR[address, words];
++    OldPupDefs.ByteStreamGetWholeBlock[bs, @finger
++	  !OldPupDefs.MarkInStream =>
+ 	    BEGIN
+ 	      -- A mark=EOF in the stream means end of file.
+-	    mark _ PupDefs.ByteStreamGet[bs];
++	    mark _ OldPupDefs.ByteStreamGet[bs];
+ 	    IF mark=EOF THEN BEGIN eof _ TRUE; CONTINUE END
+ 	    END]
+     END;
+@@ -485,31 +485,31 @@
+   WriteLine["Finished receiving picture"]
+   END;
+ 
+-EtherOutput: PROCEDURE[bs: PupDefs.ByteStream]=
++EtherOutput: PROCEDURE[bs: OldPupDefs.ByteStream]=
+   BEGIN OPEN IODefs;
+ 
+   PutWord: PROCEDURE[word: WORD]=
+     BEGIN
+-    bytePair: RECORD[left, right: PupDefs.Byte] _ LOOPHOLE[word];
+-    PupDefs.ByteStreamPut[bs, bytePair.left];
+-    PupDefs.ByteStreamPut[bs, bytePair.right]
++    bytePair: RECORD[left, right: OldPupDefs.Byte] _ LOOPHOLE[word];
++    OldPupDefs.ByteStreamPut[bs, bytePair.left];
++    OldPupDefs.ByteStreamPut[bs, bytePair.right]
+     END;
+   PutBlock: PROCEDURE[address: POINTER, words: INTEGER]=
+     BEGIN
+-    finger: PupDefs.BlockFinger _ DESCRIPTOR[address, words];
+-    PupDefs.ByteStreamPutBlock[bs, @finger]
++    finger: OldPupDefs.BlockFinger _ DESCRIPTOR[address, words];
++    OldPupDefs.ByteStreamPutBlock[bs, @finger]
+     END;
+ 
+   WriteLine["Sending picture"];
+   OutputStatus[PutWord];
+   OutputFile[PutWord, PutBlock];
+-  PupDefs.ByteStreamPutMark[bs, EOF];  -- indicate end of file
++  OldPupDefs.ByteStreamPutMark[bs, EOF];  -- indicate end of file
+   WriteLine["Finished sending picture"];
+   END;
+ 
+ OutputServer: PROCEDURE[pConn: ConnPtr]=
+   BEGIN
+-  p:OutQueuePtr; finger: PupDefs.BlockFinger;
++  p:OutQueuePtr; finger: OldPupDefs.BlockFinger;
+   DO
+     IF pConn.outputWaiting THEN
+       BEGIN
+@@ -526,8 +526,8 @@
+ 	  IF pConn.output=active OR pConn.output=closing THEN
+ 	    BEGIN
+ 	    finger _ DESCRIPTOR[p.pCmd, SIZE[CmdObj]];
+-	    PupDefs.ByteStreamPutBlock[pConn.bs, @finger -- potential Yield
+-	      !PupDefs.StreamClosing =>
++	    OldPupDefs.ByteStreamPutBlock[pConn.bs, @finger -- potential Yield
++	      !OldPupDefs.StreamClosing =>
+ 		BEGIN pConn.output _ closed; CONTINUE END];
+ 	    WITH p.pCmd SELECT FROM text => PutString[pConn.bs, s]; ENDCASE;
+ 	    END;
+@@ -537,31 +537,31 @@
+ 	ENDLOOP;
+       pConn.outputWaiting _ FALSE;
+       IF pConn.output=active OR pConn.output=closing THEN
+-	PupDefs.ByteStreamSendNow[pConn.bs
+-	  !PupDefs.StreamClosing =>
++	OldPupDefs.ByteStreamSendNow[pConn.bs
++	  !OldPupDefs.StreamClosing =>
+ 		BEGIN pConn.output _ closed; CONTINUE END]
+       END;
+     IF  pConn.output#active THEN EXIT; -- no more messages for this connection
+     SchedDefs.ScheduleeYields
+     ENDLOOP;
+-  IF pConn.output=closing THEN PupDefs.ByteStreamClose[pConn.bs];
++  IF pConn.output=closing THEN OldPupDefs.ByteStreamClose[pConn.bs];
+   pConn.output _ finished
+   END;
+ 
+ InputServer: PROCEDURE[pConn: ConnPtr]=
+   BEGIN
+   cmd: CmdObj;
+-  mark: PupDefs.Byte;
+-  finger: PupDefs.BlockFinger _ DESCRIPTOR[@cmd, SIZE[CmdObj]];
++  mark: OldPupDefs.Byte;
++  finger: OldPupDefs.BlockFinger _ DESCRIPTOR[@cmd, SIZE[CmdObj]];
+   DO
+-    PupDefs.ByteStreamGetWholeBlock[pConn.bs, @finger -- potential Yield
+-      !PupDefs.MarkInStream =>
++    OldPupDefs.ByteStreamGetWholeBlock[pConn.bs, @finger -- potential Yield
++      !OldPupDefs.MarkInStream =>
+ 	BEGIN -- A mark=BOF in the stream means beginning of file.
+-	mark _ PupDefs.ByteStreamGet[pConn.bs];
++	mark _ OldPupDefs.ByteStreamGet[pConn.bs];
+ 	IF mark=BOF THEN
+ 	  BEGIN pConn.input _ holding; cmd _ [ether[input]]; CONTINUE END
+ 	END;
+-       PupDefs.StreamClosing => BEGIN pConn.closeReason _ why; GOTO closing END];
++       OldPupDefs.StreamClosing => BEGIN pConn.closeReason _ why; GOTO closing END];
+     WITH cmd SELECT FROM
+       text =>
+ 	BEGIN

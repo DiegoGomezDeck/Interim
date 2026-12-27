@@ -1,0 +1,146 @@
+--- a/TeleSilResident.mesa
++++ b/TeleSilResident.mesa
+@@ -6,9 +6,12 @@
+ 				-- J.Sandman  October 19, 1977  10:42 AM
+ 				-- R.Johnsson  October 20, 1977  9:18 AM
+ DIRECTORY
++  BitBltDefs: FROM "BitBltDefs",
+   ControlDefs: FROM "ControlDefs",
+   DisplayDefs: FROM "DisplayDefs",
+   FontDefs: FROM "FontDefs",
++  FrameDefs: FROM "FrameDefs",
++  FrameOps: FROM "FrameOps",
+   InlineDefs: FROM "InlineDefs",
+   IODefs: FROM "IODefs",
+   KeyDefs: FROM "KeyDefs",
+@@ -22,23 +25,22 @@
+   TeleSilDefs: FROM "TeleSilDefs",
+   TeleSilProcDefs: FROM "TeleSilProcDefs";
+ 
+-DEFINITIONS FROM
+-  InlineDefs;  -- BITAND, BITOR, BITXOR, BITNOT, BITSHIFT
+-
+ --------------------------------------------------------------------
+-TeleSilResident: PROGRAM
++TeleSilResident: MONITOR
+   IMPORTS
+-    DisplayDefs, FontDefs, IODefs, MiscDefs, ProcessDefs,
+-    SegmentDefs, StreamDefs, SystemDefs, TeleSilProcDefs
++    BitBltDefs, DisplayDefs, FontDefs, FrameDefs, FrameOps, InlineDefs, IODefs,
++    MiscDefs, ProcessDefs, RectangleDefs, SegmentDefs, StreamDefs, SystemDefs, TeleSilProcDefs
+   EXPORTS SchedDefs, TeleSilProcDefs =
+ BEGIN
+-OPEN TeleSilDefs;
++OPEN
++  InlineDefs,  -- BITAND, BITOR, BITXOR, BITNOT, BITSHIFT
++  TeleSilDefs;
+ 
+ --------------------------------------------------------------------
+ -- THE MOUSE
+ -- defines MouseValue, MouseEvent, SetMousePosition
+-pMouseCoord: POINTER TO Coord= @MEMORY[424B];
+-MouseLoc: POINTER TO WORD= @MEMORY[177030B];
++pMouseCoord: POINTER TO Coord= LOOPHOLE[424B];
++MouseLoc: POINTER TO WORD= LOOPHOLE[177030B];
+ 
+ MouseValue: PUBLIC PROCEDURE RETURNS[INTEGER]=
+   BEGIN RETURN[BITXOR[BITAND[MouseLoc^, 7], 7]] END ;
+@@ -61,9 +63,9 @@
+ -- THE CURSOR
+ -- defines SetCursorIcon, CursorPosition, SetGridSpacing
+ 
+-IntMask: POINTER TO WORD = @MEMORY[421B];
+-pCursorCoord: POINTER TO Coord = @MEMORY[426B];
+-pCursorBM: POINTER TO CursorBitMap = @MEMORY[431B];
++IntMask: POINTER TO WORD = LOOPHOLE[421B];
++pCursorCoord: POINTER TO Coord = LOOPHOLE[426B];
++pCursorBM: POINTER TO CursorBitMap = LOOPHOLE[431B];
+ cursorIcon: CursorIcon;
+ gridMask: WORD _ 177777B;
+ 
+@@ -81,12 +83,16 @@
+   -- e.g. gridSpacing= 3 makes gridMask= -8= 177770B
+   BEGIN gridMask _ - BITSHIFT[1, gridSpacing] END;
+ 
+-TrackCursor: PROCEDURE=
+-  BEGIN  -- This is a process running at interrupt level 3 (every 1/60 sec)
++cursorLevel: ProcessDefs.InterruptLevel = 8;
++cursorPriority: ProcessDefs.Priority = 5;
++retrace: CONDITION;
++
++TrackCursor: ENTRY PROCEDURE=
++  BEGIN  -- This is a process running at interrupt level 8 (every 1/60 sec)
+   DO
+     pMouseCoord^ _ [MAX[0, MIN[pMouseCoord.x, xMax]], MAX[0, MIN[pMouseCoord.y, yMax]]];
+     pCursorCoord^ _ [BITAND[pMouseCoord.x, gridMask], BITAND[pMouseCoord.y, gridMask]];
+-    ProcessDefs.BLOCK
++    WAIT retrace
+     ENDLOOP
+   END;
+ 
+@@ -120,11 +126,12 @@
+ xMax: INTEGER= BMBitsPerLine-16;
+ yMax: INTEGER _ BMHeight-16; -- changed in ShrinkBM
+ Fonts: DESCRIPTOR FOR ARRAY OF FontDesc;
+-DCBorg: POINTER TO RectangleDefs.DCBptr= @MEMORY[420B];
++DCBorg: POINTER TO RectangleDefs.DCBptr= LOOPHOLE[420B];
+ displayDCB: RectangleDefs.DCBptr;
+ OutOfStorage: SIGNAL= CODE;
+ 
+-BitBlt: MACHINE CODE [POINTER TO BBT] = LOOPHOLE[RectangleDefs.HardwareBitBlt];
++BitBlt: PROCEDURE [table: POINTER TO BBT] = INLINE
++  BEGIN BitBltDefs.BITBLT[LOOPHOLE[table]] END;
+ 
+ PaintString: PUBLIC PROCEDURE[s: STRING, z: Zone, fno: FontNumber] RETURNS [CARDINAL]=
+   BEGIN
+@@ -222,7 +229,7 @@
+ New: PROCEDURE[n: CARDINAL] RETURNS[POINTER]=
+   BEGIN -- allocate n words with even address
+   p: POINTER _ SystemDefs.AllocateHeapNode[n+1];
+-  p _ p + BITAND[LOOPHOLE[p], 1];
++  p _ p + BITAND[LOOPHOLE[p, CARDINAL], 1];
+   RETURN[p]
+   END ;
+ 
+@@ -340,10 +347,10 @@
+ 
+ ScheduleeCreate: PUBLIC PROCEDURE [proc:PROCEDURE[UNSPECIFIED], arg: UNSPECIFIED] =
+   BEGIN OPEN ControlDefs, SchedDefs;
+-  self: FrameHandle _ REGISTER[Lreg];
++  self: FrameHandle _ FrameOps.MyLocalFrame[];
+   sched: SchedObject;
+   slot.returnlink _ self.returnlink;
+-  self.returnlink _ [frame[NULLFrame]];
++  self.returnlink _ [frame[NullFrame]];
+   sched.next _ slot.next;
+   sched.previous _ slot;
+   slot.next.previous _ @sched;
+@@ -358,7 +365,8 @@
+ 
+ Yield, ScheduleeYields: PUBLIC PROCEDURE =
+   BEGIN OPEN ControlDefs, SchedDefs;
+-  self: FrameHandle _ REGISTER[Lreg];
++  self: FrameHandle _ FrameOps.MyLocalFrame[];
++  ProcessDefs.Yield[]; -- the Pup package runs in processes of its own
+   slot.returnlink _ self.returnlink;
+   slot _ slot.next;
+   self.returnlink _ slot.returnlink;
+@@ -367,9 +375,16 @@
+ --------------------------------------------------------------------
+   -- Initialization code
+ --------------------------------------------------------------------
++savedPriority: ProcessDefs.Priority;
++
+ StreamDefs.CursorTrack[FALSE];  -- disable tracking by system
+-ProcessDefs.ActivateProcess[ProcessDefs.CreateProcessFromProcedure[TrackCursor, 3]];
+-IntMask^ _ BITOR[IntMask^, 10B];
++FrameDefs.MakeCodeResident[FrameDefs.GlobalFrame[TeleSilProcDefs.TeleSilResident]];
++savedPriority _ ProcessDefs.GetPriority[];
++ProcessDefs.SetPriority[cursorPriority];
++ProcessDefs.Detach[FORK TrackCursor];
++ProcessDefs.SetPriority[savedPriority];
++ProcessDefs.CV[cursorLevel] _ @retrace;
++IntMask^ _ BITOR[IntMask^, BITSHIFT[1, cursorLevel]];
+ 
+ pBBT _ New[16];
+ pBBT.dwidth _ BMWordsPerLine;

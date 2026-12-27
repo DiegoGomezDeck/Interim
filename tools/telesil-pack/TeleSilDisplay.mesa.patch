@@ -1,0 +1,11 @@
+--- a/TeleSilDisplay.mesa
++++ b/TeleSilDisplay.mesa
+@@ -17,7 +17,7 @@
+ --------------------------------------------------------------------
+ TeleSilDisplay: PROGRAM
+   IMPORTS
+-    DirectoryDefs, SegmentDefs, StringDefs, IODefs,
++    DirectoryDefs, RectangleDefs, SegmentDefs, StringDefs, IODefs,
+     TeleSilProcDefs
+   EXPORTS TeleSilProcDefs =
+ BEGIN

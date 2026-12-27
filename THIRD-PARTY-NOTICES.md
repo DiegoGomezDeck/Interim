@@ -115,7 +115,7 @@ README says where they come from.
 
 ### Patches of PARC's programs
 
-The `.patch` files in `tools/tex-pack`, `tools/mockingbird-pack` and `tools/straw-pack` are our changes to the Mesa sources of three programs of
+The `.patch` files in `tools/tex-pack`, `tools/mockingbird-pack`, `tools/straw-pack` and `tools/telesil-pack` are our changes to the Mesa sources of four programs of
 Xerox PARC. As any patch, they quote the lines that they change and those around them, which belong to their owners: Interim's license covers only our changes.
 
 ## Not in this repository

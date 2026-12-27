@@ -90,6 +90,10 @@ buildPoplarPack() {
    buildCompiledPack poplar.dsk44 Poplar Poplar.bcd "4 to 15"
 }
 
+buildTeleSilPack() {
+   buildCompiledPack telesil.dsk44 TeleSil TeleSil.bcd "3 to 15"
+}
+
 buildPacks() {
    local failed=""
    buildIvyPack || failed="${failed} ivy"
@@ -99,6 +103,7 @@ buildPacks() {
    buildBeadsPack || failed="${failed} beads"
    buildShazamPack || failed="${failed} shazam"
    buildPoplarPack || failed="${failed} poplar"
+   buildTeleSilPack || failed="${failed} telesil"
    if [ -n "${failed}" ]; then
       echo "- These packs failed:${failed}. Run ./build-packs.sh again to make only those"
       return 1

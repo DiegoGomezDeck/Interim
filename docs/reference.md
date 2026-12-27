@@ -82,6 +82,8 @@ None are in git (see [resources/README.md](../resources/README.md)).
   `disks/diablo/shazam.dsk`, for the run `shazam`. Its script is `tools/shazam-pack/compile.operator`.
 - `./build-poplar-pack.sh`, after `./fetch-resources.sh`, has an Alto compile Poplar, from the text of its printed listing, in 4 to 15 minutes, and leaves
   `disks/diablo/poplar.dsk44`, for the run `poplar`. Its script is `tools/poplar-pack/compile.operator`.
+- `./build-telesil-pack.sh`, after `./fetch-resources.sh`, has an Alto compile TeleSil, of 1977, with Mesa 6 and changes of ours, in 3 to 15 minutes, and leaves
+  `disks/diablo/telesil.dsk44`, for the room `network-telesil`. Its script is `tools/telesil-pack/compile.operator`.
 - `tools/fetch-preservation.sh [group...]` downloads the Alto material kept for preservation (Smalltalk software,
   schematics and manuals, magazines) into `resources/restricted/preservation/<group>/`, resuming partial downloads and
   checking size, SHA-1 and MD5. With no group it fetches every group in `tools/preservation-files`.

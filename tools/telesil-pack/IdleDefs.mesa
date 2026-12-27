@@ -1,0 +1,9 @@
+-- IdleDefs.mesa  2026, Interim
+-- SetIdleProc and ResetIdleProc were in StreamDefs in 1977
+IdleDefs: DEFINITIONS =
+  BEGIN
+
+  SetIdleProc: PROCEDURE [PROCEDURE];
+  ResetIdleProc: PROCEDURE;
+
+  END.

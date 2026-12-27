@@ -128,6 +128,11 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      the sources that survive are later and stop there. The `.patch` files make them draw on an Alto again (`BitmapFns`, `BoxFns`, `TextFns` and
      `HalftoneImpl`, with `Straw0`, which asks for less extended memory), `Straw1` accepts very thin pictures and `Straw.config` binds it all. `AltoBlt`, `LongFSP`, the storage in
      the extended memory, and `RealConvert`, whose original is lost, are ours, as `compile-straw.cm` and `sphere.press`, a photograph that a program of ours computed. It names a printing screen, without which Straw saves a photograph that opens again all black.
+   - `tools/telesil-pack/`: `telesil-sources.dsk44`, with all that an Alto needs to compile TeleSil (1977), laid out as `tools/tex-pack/` is. Its image is of Mesa 3, whose
+     RunMesa is lost, so ours is an adaptation to Mesa 6. `files` has its sources, its pictures in a dump, the font of its circuits, and the binder and the Pup package of Mesa 6,
+     all from the [museum](https://xeroxparcarchive.computerhistory.org/indigo/telesil/.index.html); `system-files` has the compiler, its definitions and the fonts, from `mesa6.dsk44`, whose binder
+     stops in Swat. The `.patch` files are our changes for Mesa 6. Ours too are the pieces that it no longer has: `RectangleDefs` and `Rectangles`, which draw letters with BITBLT, `SchedDefs`, the interface
+     of TeleSil's own scheduler, `IdleDefs` and `IdleKeys`, what runs while the keyboard waits, and `OldPupDefs` and `OldPup`, the Pup streams of 1977 over those of 1980.
    - `tools/beads-pack/`: `beads-sources.dsk44`, with all that an Alto needs to compile Beads (1980), laid out as `tools/tex-pack/` is. `files` has its sources, as they are,
      and four of its drawings, all from the [museum](https://xeroxparcarchive.computerhistory.org/indigo/beads/.index.html). `system-files` has the Mesa 5 compiler,
      from `Mesa5-DP0.dsk44` and `Mesa5-DP1.dsk44`, the two packs of one disk. Only `compile-beads.cm` is ours.
@@ -142,7 +147,7 @@ Every source is pinned, by commit or by digest, so every run produces the same f
    What could not be downloaded, or is no longer the pinned file, is left out, with the packs that need it, unless the file
    installed before is still good. `--write-manifest` needs every file.
 8. Replaces `restricted/` and `gpl/` with the next ones, except `restricted/screenshots/`, `restricted/preservation/`,
-   `restricted/backgrounds/`, `restricted/snapshots/` and the packs of Ivy, TeX, Mockingbird, Straw, Beads, SHAZAM and Poplar, and says what it downloaded and which files are new, changed or removed.
+   `restricted/backgrounds/`, `restricted/snapshots/` and the packs of Ivy, TeX, Mockingbird, Straw, Beads, SHAZAM, Poplar and TeleSil, and says what it downloaded and which files are new, changed or removed.
    Schematics and manuals that an earlier version placed in `restricted/bitsavers/` move to where `./fetch-documentation.sh` keeps them.
    If it left anything out, it ends with status 1 and a list of what: every other run and room works. Run it again later to get the rest:
    it downloads only what is missing. A site that does not answer is asked once each time.
@@ -171,7 +176,8 @@ It is not in `MANIFEST.sha256`, and `./fetch-resources.sh` keeps it.
 once, by `./build-mockingbird-pack.sh`, in 15 to 30 minutes, and is kept too. So is `restricted/disks/diablo/straw.dsk44`, with Straw, made from `straw-sources.dsk44` by
 `./build-straw-pack.sh`, in 5 to 15 minutes, and `restricted/disks/diablo/beads.dsk44`, with Beads, made from `beads-sources.dsk44` by `./build-beads-pack.sh`, in 3 to 10 minutes. `restricted/disks/diablo/shazam.dsk`, with SHAZAM, is made from
 `shazam-sources.dsk` by `./build-shazam-pack.sh`, in 4 to 15 minutes, and `restricted/disks/diablo/poplar.dsk44`, with Poplar, from
-`poplar-sources.dsk44` by `./build-poplar-pack.sh`, in 4 to 15 minutes.
+`poplar-sources.dsk44` by `./build-poplar-pack.sh`, in 4 to 15 minutes, and `restricted/disks/diablo/telesil.dsk44`, with TeleSil, from
+`telesil-sources.dsk44` by `./build-telesil-pack.sh`, in 3 to 15 minutes.
 
 ## Preservation
 
