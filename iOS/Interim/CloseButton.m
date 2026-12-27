@@ -1,5 +1,6 @@
 #import "CloseButton.h"
 
+#import "PressedLook.h"
 #import "RoomPalette.h"
 
 static NSString* const DISC      = @"xmark.circle.fill";
@@ -11,6 +12,7 @@ static const CGFloat   DISC_SIZE = 26;
 + (UIButton*)onDark {
   UIButton* button = [UIButton buttonWithType:UIButtonTypeClose];
   button.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
+  [PressedLook followRound:button];
   return button;
 }
 
@@ -18,6 +20,7 @@ static const CGFloat   DISC_SIZE = 26;
   UIButton* button = [UIButton buttonWithType:UIButtonTypeCustom];
   button.accessibilityLabel = CLOSE;
   [button setImage:[self blackDisc] forState:UIControlStateNormal];
+  [PressedLook followRound:button];
   return button;
 }
 

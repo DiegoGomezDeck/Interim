@@ -3,6 +3,7 @@
 #import "LobbyIconImages.h"
 #import "LobbyPalette.h"
 #import "PageGeometry.hpp"
+#import "PressedLook.h"
 
 #include "lobby/WrappedRows.hpp"
 
@@ -34,6 +35,7 @@ static NSString* textOf(const std::string& text) {
     [_storyButton setTitle:ITS_STORY forState:UIControlStateNormal];
     [_storyButton setTitleColor:LobbyPalette.accent forState:UIControlStateNormal];
     _storyButton.bounds             = CGRectMake(0, 0, ceil([_storyButton sizeThatFits:CGSizeZero].width) + 2 * STORY_PADDING, STORY_HEIGHT);
+    [PressedLook follow:_storyButton];
   }
   return self;
 }

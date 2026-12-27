@@ -10,7 +10,7 @@ LINKED_BY_UIKIT="CoreGraphics Foundation QuartzCore UIKit XCTest"
 
 importedFrameworks() {
    grep -rhoE '^#import <[A-Za-z]+/' "$1" | sed -e 's/^#import <//' -e 's|/$||' | sort -u | while read -r framework; do
-      case " ${LINKED_BY_UIKIT} dispatch " in
+      case " ${LINKED_BY_UIKIT} dispatch objc " in
          *" ${framework} "*) ;;
          *) echo "${framework}" ;;
       esac

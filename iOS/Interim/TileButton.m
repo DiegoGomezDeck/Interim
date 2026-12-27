@@ -1,5 +1,6 @@
 #import "TileButton.h"
 
+#import "PressedLook.h"
 #import "RoomPalette.h"
 
 static const CGFloat RADIUS       = 10;
@@ -14,6 +15,7 @@ static const CGFloat SIDE_PADDING = 2;
 + (instancetype)tileTitled:(NSString*)title image:(UIImage*)image {
   TileButton* tile = [self buttonWithConfiguration:[self configurationWith:image] primaryAction:nil];
   tile.tileTitle = title;
+  [PressedLook follow:tile];
   return tile;
 }
 

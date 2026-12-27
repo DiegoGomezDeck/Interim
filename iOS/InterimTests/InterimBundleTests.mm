@@ -96,6 +96,7 @@ static const char* const FIRST_ROOM          = "network-battleship.json";
   XCTAssertTrue([NSFileManager.defaultManager fileExistsAtPath:[NSString stringWithUTF8String:(InterimBundle::helpFolder() + "/icons/icon-192.png").c_str()]]);
   XCTAssertTrue(HelpPage(&help).about().find("https://en.wikipedia.org/wiki/Xerox_Alto") != std::string::npos);
   XCTAssertFalse(help.text("interim.css").empty());
+  XCTAssertFalse(help.text("pressed-buttons.js").empty());
 }
 
 - (void)testHoldsTheEncyclopediaWithItsPicturesAndItsStyleSheet {

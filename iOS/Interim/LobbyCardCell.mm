@@ -2,6 +2,7 @@
 
 #import "LobbyPalette.h"
 #import "PageGeometry.hpp"
+#import "PressedLook.h"
 #import "RunBackground.h"
 
 #include "lobby/LobbyCard.hpp"
@@ -27,6 +28,7 @@ static NSString* textOf(const std::string& text) {
 
 @implementation LobbyCardCell {
   std::optional<LobbyCardShape> _shape;
+  PressedLook*                  _pressedLook;
 }
 
 - (instancetype)initWithFrame:(CGRect)frame {
@@ -40,6 +42,7 @@ static NSString* textOf(const std::string& text) {
     _commandLabel      = [self labelWithStyle:UIFontTextStyleSubheadline lines:MOST_LINES];
     _noteLabel         = [self labelWithStyle:UIFontTextStyleCaption1 lines:ANY_LINES];
     _traitsView        = [[LobbyTraitsView alloc] init];
+    _pressedLook       = [PressedLook over:self.contentView];
     _noScreenshotLabel.text          = NO_SCREENSHOT;
     _noScreenshotLabel.textColor     = LobbyPalette.muted;
     _noScreenshotLabel.textAlignment = NSTextAlignmentCenter;
@@ -148,6 +151,7 @@ static NSString* textOf(const std::string& text) {
 
 - (void)setHighlighted:(BOOL)highlighted {
   [super setHighlighted:highlighted];
+  [_pressedLook hold:highlighted];
   [self showBorder];
 }
 

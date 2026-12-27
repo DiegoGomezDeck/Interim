@@ -3,6 +3,7 @@
 #import "LobbyIconImages.h"
 #import "LobbyPalette.h"
 #import "PageGeometry.hpp"
+#import "PressedLook.h"
 
 #include "lobby/WrappedRows.hpp"
 
@@ -45,6 +46,7 @@ static const double  ONE_ROW      = 1e6;
   configuration.background.strokeWidth = BORDER_WIDTH;
   UIButton* button = [UIButton buttonWithConfiguration:configuration primaryAction:nil];
   [button addTarget:self action:@selector(choose:) forControlEvents:UIControlEventTouchUpInside];
+  [PressedLook follow:button];
   return button;
 }
 

@@ -9,6 +9,10 @@ one to the other (Rooms).
 
 The colours of the room are in `RoomPalette`: the light blue of what is chosen or can be tapped, the red of a warning and the grays; the lobby's are in `LobbyPalette`. `TileButton` is a button with an icon over its name, and `PanelPartView` a part that folds.
 
+Every button looks pressed while a finger holds it, and for at least 0.2 seconds, so that a quick tap can be seen, also in a video of the screen; its action never waits for the look
+(`PressedLook`, which covers it with a `PressedVeil`: light blue, or white where the button is light blue already). A button made by hand needs one line, `[PressedLook follow:button]`; those of
+`TileButton` and `CloseButton` have it. The keys of the keyboard and the keyset and RED, YELLOW and BLUE change their own colours for the same time. The buttons of the system's bars, menus and alerts keep the system's look.
+
 Panels slide in from the edges of the page (`EdgePanelsController`, over `EdgePanels` and `EdgeSwipe` in
 `cpp/InterimHost`): a swipe from an edge towards the middle shows its panel, a swipe on the panel's grip (the strip
 with the handle that faces the screen) back towards the edge hides it, and several may be open at once. A closed panel leaves nothing on the page, so a screenshot of the device has only the Altos. A × at the top left

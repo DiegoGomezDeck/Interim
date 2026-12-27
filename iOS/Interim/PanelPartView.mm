@@ -1,6 +1,7 @@
 #import "PanelPartView.h"
 
 #import "PageGeometry.hpp"
+#import "PressedLook.h"
 #import "RoomPalette.h"
 
 #include "panels/PanelPart.hpp"
@@ -31,6 +32,7 @@ static NSString* const CHEVRON     = @"chevron.right";
       [_titleButton addSubview:piece];
     }
     [_titleButton addTarget:self action:@selector(foldOrUnfold) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [PressedLook follow:_titleButton];
     [self addSubview:_titleButton];
     [self rename:title];
     self.body   = body;

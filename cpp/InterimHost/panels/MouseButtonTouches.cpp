@@ -18,6 +18,10 @@ void MouseButtonTouches::ended(uintptr_t touch) {
   _held.ended(touch);
 }
 
+bool MouseButtonTouches::isHeld(MouseButton button) const {
+  return _held.isHeld((int) button);
+}
+
 void MouseButtonTouches::buttonDown(int button) {
   _listener->mouseButtonDown((MouseButton) button);
 }

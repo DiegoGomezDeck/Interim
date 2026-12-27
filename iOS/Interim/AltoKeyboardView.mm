@@ -3,6 +3,7 @@
 #import "KeyCapCaption.h"
 #import "LobbyPalette.h"
 #import "PageGeometry.hpp"
+#import "PressedLook.h"
 
 #include "panels/AltoKeyTouches.hpp"
 #include "panels/AltoKeyboardLayout.hpp"
@@ -17,7 +18,9 @@ static const CGFloat SWAT_SIZE     = 12;
   std::shared_ptr<AltoKeyListener> _listener;
   std::unique_ptr<AltoKeyTouches>  _touches;
   NSMutableArray<UILabel*>*        _keyCaps;
+  NSMutableArray<PressedLook*>*    _looks;
   UILabel*                         _abort;
+  PressedLook*                     _abortLook;
 }
 
 - (instancetype)initWithListener:(std::shared_ptr<AltoKeyListener>)listener {
@@ -26,13 +29,17 @@ static const CGFloat SWAT_SIZE     = 12;
     _listener                 = listener;
     _touches                  = std::make_unique<AltoKeyTouches>(_listener.get());
     _keyCaps                  = [NSMutableArray array];
+    _looks                    = [NSMutableArray array];
     self.multipleTouchEnabled = YES;
     for (const AltoKeyCap& keyCap : AltoKeyboardLayout::keyCaps()) {
       [_keyCaps addObject:[self addKeyCapLabelled:keyCap.label]];
     }
     [self shrinkSwat];
-    _abort = [self addAbort];
-    [self showHeldKeys];
+    [self forEachKeyCap:^(const AltoKeyCap& keyCap, UILabel* label) {
+      [self->_looks addObject:[self lookOf:label idleColor:[self idleColorOf:keyCap] idleTextColor:[self idleTextColorOf:keyCap]]];
+    }];
+    _abort     = [self addAbort];
+    _abortLook = [self lookOfAbort:_abort];
   }
   return self;
 }
@@ -48,6 +55,23 @@ static const CGFloat SWAT_SIZE     = 12;
   keyCap.layer.masksToBounds       = YES;
   [self addSubview:keyCap];
   return keyCap;
+}
+
+- (PressedLook*)lookOf:(UILabel*)keyCap idleColor:(UIColor*)idleColor idleTextColor:(UIColor*)idleTextColor {
+  PressedLook* look = [[PressedLook alloc] initWithChange:^(BOOL isPressed) {
+    keyCap.backgroundColor = isPressed ? LobbyPalette.accent : idleColor;
+    keyCap.textColor       = isPressed ? LobbyPalette.background : idleTextColor;
+  }];
+  [look cancel];
+  return look;
+}
+
+- (PressedLook*)lookOfAbort:(UILabel*)abort {
+  PressedLook* look = [[PressedLook alloc] initWithChange:^(BOOL isPressed) {
+    abort.backgroundColor = isPressed ? LobbyPalette.accent : LobbyPalette.danger;
+  }];
+  [look cancel];
+  return look;
 }
 
 - (UILabel*)addAbort {
@@ -119,12 +143,11 @@ static const CGFloat SWAT_SIZE     = 12;
 }
 
 - (void)showHeldKeys {
-  [self forEachKeyCap:^(const AltoKeyCap& keyCap, UILabel* label) {
-    const bool isHeld     = self->_touches->isHeld(keyCap.key);
-    label.backgroundColor = isHeld ? LobbyPalette.accent : [self idleColorOf:keyCap];
-    label.textColor       = isHeld ? LobbyPalette.background : [self idleTextColorOf:keyCap];
-  }];
-  _abort.backgroundColor = _touches->isAbortHeld() ? LobbyPalette.accent : LobbyPalette.danger;
+  const std::vector<AltoKeyCap>& keyCaps = AltoKeyboardLayout::keyCaps();
+  for (NSUInteger index = 0; index < keyCaps.size(); index++) {
+    [_looks[index] hold:_touches->isHeld(keyCaps[index].key)];
+  }
+  [_abortLook hold:_touches->isAbortHeld()];
 }
 
 - (UIColor*)idleColorOf:(const AltoKeyCap&)keyCap {

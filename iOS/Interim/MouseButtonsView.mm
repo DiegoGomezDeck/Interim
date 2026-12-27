@@ -2,6 +2,7 @@
 
 #import "LobbyPalette.h"
 #import "PageGeometry.hpp"
+#import "PressedLook.h"
 
 #include "panels/MouseButtonTouches.hpp"
 #include "panels/MouseButtonsLayout.hpp"
@@ -22,6 +23,9 @@ static UIColor* colorOf(int red, int green, int blue) {
   UILabel*                             _red;
   UILabel*                             _yellow;
   UILabel*                             _blue;
+  PressedLook*                         _redLook;
+  PressedLook*                         _yellowLook;
+  PressedLook*                         _blueLook;
 }
 
 - (instancetype)initWithListener:(std::shared_ptr<MouseButtonListener>)listener {
@@ -32,6 +36,9 @@ static UIColor* colorOf(int red, int green, int blue) {
     _red                      = [self addButtonTitled:@"RED" color:colorOf(0xff, 0x45, 0x3a)];
     _yellow                   = [self addButtonTitled:@"YELLOW" color:colorOf(0xff, 0xd6, 0x0a)];
     _blue                     = [self addButtonTitled:@"BLUE" color:colorOf(0x40, 0x9c, 0xff)];
+    _redLook                  = [self lookOf:_red];
+    _yellowLook               = [self lookOf:_yellow];
+    _blueLook                 = [self lookOf:_blue];
     self.multipleTouchEnabled = YES;
   }
   return self;
@@ -49,6 +56,14 @@ static UIColor* colorOf(int red, int green, int blue) {
   button.layer.masksToBounds       = YES;
   [self addSubview:button];
   return button;
+}
+
+- (PressedLook*)lookOf:(UILabel*)button {
+  UIColor* const color = button.backgroundColor;
+  return [[PressedLook alloc] initWithChange:^(BOOL isPressed) {
+    button.backgroundColor = isPressed ? LobbyPalette.background : color;
+    button.textColor       = isPressed ? color : LobbyPalette.background;
+  }];
 }
 
 - (void)layoutSubviews {
@@ -85,10 +100,18 @@ static UIColor* colorOf(int red, int green, int blue) {
 
 - (void)touch:(id)touch beganAt:(CGPoint)point {
   _touches->began([self keyOf:touch], PageGeometry::pointOf(point), [self layout]);
+  [self showHeldButtons];
 }
 
 - (void)touchEnded:(id)touch {
   _touches->ended([self keyOf:touch]);
+  [self showHeldButtons];
+}
+
+- (void)showHeldButtons {
+  [_redLook hold:_touches->isHeld(MouseButton::RED)];
+  [_yellowLook hold:_touches->isHeld(MouseButton::YELLOW)];
+  [_blueLook hold:_touches->isHeld(MouseButton::BLUE)];
 }
 
 - (uintptr_t)keyOf:(id)touch {

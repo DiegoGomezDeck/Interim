@@ -1,6 +1,7 @@
 #import "PrintTrayView.h"
 
 #import "PageGeometry.hpp"
+#import "PressedLook.h"
 #import "RoomPalette.h"
 #import "ShareSheet.h"
 
@@ -44,6 +45,7 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
     _shareButton         = [UIButton buttonWithConfiguration:[PrintTrayView shareConfiguration] primaryAction:nil];
     _shareButton.enabled = NO;
     [_shareButton addTarget:self action:@selector(sharePDF) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [PressedLook follow:_shareButton];
     _pages.accessibilityLabel = @"Printer";
     [self addSubview:_pages];
     [self addSubview:_shareButton];
@@ -88,7 +90,7 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
   thumbnail.contentMode     = UIViewContentModeScaleAspectFit;
   thumbnail.backgroundColor = UIColor.whiteColor;
   [PrintTrayView makeAButtonOf:thumbnail];
-  [thumbnail addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(openPDF)]];
+  [thumbnail addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(sheetTapped:)]];
   [_thumbnails insertObject:thumbnail atIndex:_lastSheetOnTop ? 0 : _thumbnails.count];
   [self numberThePages];
   [_pages addSubview:thumbnail];
@@ -114,6 +116,11 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
   thumbnail.userInteractionEnabled = YES;
   thumbnail.isAccessibilityElement = YES;
   thumbnail.accessibilityTraits    = UIAccessibilityTraitImage | UIAccessibilityTraitButton;
+}
+
+- (void)sheetTapped:(UITapGestureRecognizer*)tap {
+  [[PressedLook over:tap.view] flash];
+  [self openPDF];
 }
 
 - (void)openPDF {

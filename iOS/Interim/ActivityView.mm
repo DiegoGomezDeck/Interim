@@ -1,6 +1,7 @@
 #import "ActivityView.h"
 
 #import "PageGeometry.hpp"
+#import "PressedLook.h"
 #import "RoomPalette.h"
 
 #include "activity/ActivityReport.hpp"
@@ -167,6 +168,7 @@ static NSString* stringOf(const std::string& text) {
     _offLabel.hidden        = YES;
     _detailsButton.hidden   = YES;
     [_detailsButton addTarget:self action:@selector(foldOrUnfoldDetails) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [PressedLook follow:_detailsButton];
     [self showTheChevron];
     for (UIView* piece in @[_activity, _offLabel, _detailsButton]) {
       [self addSubview:piece];

@@ -26,6 +26,8 @@ public:
 
   void ended(uintptr_t touch);
 
+  bool isHeld(MouseButton button) const;
+
 };
 
 

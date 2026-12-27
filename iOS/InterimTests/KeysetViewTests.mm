@@ -2,6 +2,7 @@
 #import "KeysetListenerSpy.hpp"
 #import "KeysetView.h"
 #import "LobbyPalette.h"
+#import "PressedTime.h"
 #import "TypedTouchFake.h"
 
 #import <XCTest/XCTest.h>
@@ -93,12 +94,14 @@ using Events = std::vector<std::string>;
   }
 }
 
-- (void)testShowsTheKeysItHoldsInLightBlue {
+- (void)testShowsTheKeysItHoldsInLightBlueLongEnoughToBeSeen {
   NSObject* finger = [[NSObject alloc] init];
   [_view touch:finger beganAt:ON_KEY_2];
   XCTAssertEqualObjects([self keyAt:ON_KEY_2].backgroundColor, LobbyPalette.accent);
   XCTAssertEqualObjects([self keyAt:ON_KEY_0].backgroundColor, UIColor.whiteColor);
   [_view touchEnded:finger];
+  XCTAssertEqualObjects([self keyAt:ON_KEY_2].backgroundColor, LobbyPalette.accent);
+  [PressedTime letItPass];
   XCTAssertEqualObjects([self keyAt:ON_KEY_2].backgroundColor, UIColor.whiteColor);
 }
 

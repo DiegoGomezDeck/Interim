@@ -6,6 +6,7 @@
 #import "LobbyPalette.h"
 #import "MouseButtonsView.h"
 #import "PageGeometry.hpp"
+#import "PressedLook.h"
 
 #include "panels/KeyboardPanelLayout.hpp"
 
@@ -49,6 +50,7 @@ static const CGFloat EDGE_THICKNESS = 1;
   button.backgroundColor                      = LobbyPalette.background;
   button.layer.cornerRadius                   = CORNER_RADIUS;
   button.layer.masksToBounds                  = YES;
+  [PressedLook follow:button];
   return button;
 }
 

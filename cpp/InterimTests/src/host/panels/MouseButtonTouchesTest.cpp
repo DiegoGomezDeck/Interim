@@ -55,3 +55,13 @@ TEST_CASE("MouseButtonTouches holds nothing for a finger off the buttons, nor fo
   touches.ended(SECOND_FINGER);
   CHECK(listener.events().empty());
 }
+
+TEST_CASE("MouseButtonTouches says which buttons are held, so the panel shows them pressed") {
+  MouseButtonListenerSpy listener;
+  MouseButtonTouches     touches(&listener);
+  touches.began(FIRST_FINGER, ON_RED, LAYOUT);
+  CHECK(touches.isHeld(MouseButton::RED));
+  CHECK_FALSE(touches.isHeld(MouseButton::BLUE));
+  touches.ended(FIRST_FINGER);
+  CHECK_FALSE(touches.isHeld(MouseButton::RED));
+}

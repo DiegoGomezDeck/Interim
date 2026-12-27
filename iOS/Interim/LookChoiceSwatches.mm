@@ -2,6 +2,7 @@
 
 #import "LookChoice.h"
 #import "PageGeometry.hpp"
+#import "PressedLook.h"
 #import "RoomPalette.h"
 
 #include "panels/AppearanceLayout.hpp"
@@ -61,6 +62,7 @@ static const CGFloat RING_RADIUS = 11;
     swatch.accessibilityLabel = [NSString stringWithFormat:@"%@: %@", _title, choice.name];
     [swatch setImage:choice.swatch forState:UIControlStateNormal];
     [swatch addTarget:self action:@selector(swatchTapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [PressedLook follow:swatch];
     [swatches addObject:swatch];
   }
   return swatches;

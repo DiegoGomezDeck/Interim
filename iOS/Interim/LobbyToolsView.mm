@@ -1,6 +1,7 @@
 #import "LobbyToolsView.h"
 
 #import "LobbyPalette.h"
+#import "PressedLook.h"
 
 static NSString* const ABOUT         = @"A museum you can use";
 static NSString* const ABOUT_HELP    = @"What the Xerox Alto was, who made it and what grew up on it";
@@ -69,6 +70,7 @@ static const CGFloat   GAP           = 12;
   configuration.background.strokeWidth     = BORDER_WIDTH;
   UIButton* button = [UIButton buttonWithConfiguration:configuration primaryAction:nil];
   button.contentHorizontalAlignment = UIControlContentHorizontalAlignmentFill;
+  [PressedLook follow:button];
   return button;
 }
 

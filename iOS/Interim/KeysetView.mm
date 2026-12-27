@@ -3,6 +3,7 @@
 #import "CloseButton.h"
 #import "LobbyPalette.h"
 #import "PageGeometry.hpp"
+#import "PressedLook.h"
 
 #include "panels/KeysetLayout.hpp"
 #include "panels/KeysetTouches.hpp"
@@ -17,6 +18,7 @@ static const CGFloat EDGE_THICKNESS = 1;
   std::shared_ptr<KeysetListener> _listener;
   std::unique_ptr<KeysetTouches>  _touches;
   NSMutableArray<UILabel*>*       _keys;
+  NSMutableArray<PressedLook*>*   _looks;
   UIView*                         _edge;
 }
 
@@ -26,6 +28,7 @@ static const CGFloat EDGE_THICKNESS = 1;
     _listener                 = listener;
     _touches                  = std::make_unique<KeysetTouches>(_listener.get());
     _keys                     = [NSMutableArray array];
+    _looks                    = [NSMutableArray array];
     _edge                     = [[UIView alloc] initWithFrame:CGRectZero];
     _edge.backgroundColor     = LobbyPalette.background;
     _closeButton              = [CloseButton onBeige];
@@ -34,7 +37,9 @@ static const CGFloat EDGE_THICKNESS = 1;
     [self addSubview:_edge];
     [self addSubview:_closeButton];
     for (int key = 0; key < KeysetLayout::KEYS; key++) {
-      [_keys addObject:[self addKeyLabelled:key]];
+      UILabel* label = [self addKeyLabelled:key];
+      [_keys addObject:label];
+      [_looks addObject:[self lookOf:label]];
     }
   }
   return self;
@@ -51,6 +56,12 @@ static const CGFloat EDGE_THICKNESS = 1;
   key.layer.masksToBounds = YES;
   [self addSubview:key];
   return key;
+}
+
+- (PressedLook*)lookOf:(UILabel*)key {
+  return [[PressedLook alloc] initWithChange:^(BOOL isPressed) {
+    key.backgroundColor = isPressed ? LobbyPalette.accent : UIColor.whiteColor;
+  }];
 }
 
 - (void)layoutSubviews {
@@ -98,8 +109,8 @@ static const CGFloat EDGE_THICKNESS = 1;
 }
 
 - (void)showHeldKeys {
-  [self forEachKey:^(KeysetKey key, UILabel* label) {
-    label.backgroundColor = self->_touches->isHeld(key) ? LobbyPalette.accent : UIColor.whiteColor;
+  [_looks enumerateObjectsUsingBlock:^(PressedLook* look, NSUInteger key, BOOL* stop) {
+    [look hold:self->_touches->isHeld((KeysetKey) key)];
   }];
 }
 

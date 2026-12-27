@@ -2,6 +2,7 @@
 
 #import "AltoScreenImage.hpp"
 #import "PageGeometry.hpp"
+#import "PressedLook.h"
 #import "RoomPalette.h"
 
 #include "panels/PageSize.hpp"
@@ -55,6 +56,7 @@ static const CGFloat POWER_SMALLEST = 0.5;
   _powerOnButton.titleLabel.adjustsFontSizeToFitWidth = YES;
   _powerOnButton.titleLabel.minimumScaleFactor        = POWER_SMALLEST;
   [_powerOnButton setTitle:@"Power on" forState:UIControlStateNormal];
+  [PressedLook follow:_powerOnButton];
   [self addSubview:_powerOnButton];
 }
 

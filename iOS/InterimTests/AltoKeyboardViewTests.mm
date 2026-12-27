@@ -1,6 +1,7 @@
 #import "AltoKeyListenerSpy.hpp"
 #import "AltoKeyboardView.h"
 #import "LobbyPalette.h"
+#import "PressedTime.h"
 
 #import <XCTest/XCTest.h>
 
@@ -79,6 +80,7 @@ using Events = std::vector<AltoKeyEvent>;
   [self expectKeyCapAt:ON_LEFT_SHIFT color:LobbyPalette.accent text:LobbyPalette.background];
   [self expectKeyCapAt:ON_SWAT color:LobbyPalette.accent text:LobbyPalette.background];
   [_view touchEnded:finger];
+  [PressedTime letItPass];
   XCTAssertEqualObjects([self keyCapAt:ON_ABORT].backgroundColor, LobbyPalette.danger);
   [self expectKeyCapAt:ON_SWAT color:LobbyPalette.background text:LobbyPalette.danger];
 }
@@ -108,12 +110,14 @@ using Events = std::vector<AltoKeyEvent>;
   }));
 }
 
-- (void)testShowsAKeyCapInLightBlueWhileItsKeyIsHeld {
+- (void)testShowsAKeyCapInLightBlueWhileItsKeyIsHeldLongEnoughToBeSeen {
   NSObject* finger = [[NSObject alloc] init];
   [_view touch:finger beganAt:ON_A];
   [self expectKeyCapAt:ON_A color:LobbyPalette.accent text:LobbyPalette.background];
   [self expectKeyCapAt:ON_LEFT_SHIFT color:LobbyPalette.background text:UIColor.whiteColor];
   [_view touchEnded:finger];
+  [self expectKeyCapAt:ON_A color:LobbyPalette.accent text:LobbyPalette.background];
+  [PressedTime letItPass];
   [self expectKeyCapAt:ON_A color:UIColor.whiteColor text:LobbyPalette.background];
 }
 

@@ -1,6 +1,7 @@
 #import "LobbyPalette.h"
 #import "MouseButtonListenerSpy.hpp"
 #import "MouseButtonsView.h"
+#import "PressedTime.h"
 #import "TypedTouchFake.h"
 
 #import <XCTest/XCTest.h>
@@ -77,6 +78,19 @@ using Events = std::vector<std::string>;
   XCTAssertTrue(_listener->events() == Events{ "RED down" });
   [_view touchEnded:finger];
   XCTAssertTrue(_listener->events() == (Events{ "RED down", "RED up" }));
+}
+
+- (void)testTurnsTheButtonItHoldsBlackWithItsColorOnTheTitleLongEnoughToBeSeen {
+  UIColor*  red    = [self buttonAt:ON_RED].backgroundColor;
+  NSObject* finger = [[NSObject alloc] init];
+  [_view touch:finger beganAt:ON_RED];
+  [_view touchEnded:finger];
+  XCTAssertEqualObjects([self buttonAt:ON_RED].backgroundColor, LobbyPalette.background);
+  XCTAssertEqualObjects([self buttonAt:ON_RED].textColor, red);
+  XCTAssertEqualObjects([self buttonAt:ON_BLUE].textColor, LobbyPalette.background);
+  [PressedTime letItPass];
+  XCTAssertEqualObjects([self buttonAt:ON_RED].backgroundColor, red);
+  XCTAssertEqualObjects([self buttonAt:ON_RED].textColor, LobbyPalette.background);
 }
 
 - (void)testHoldsTwoButtonsTouchedByTwoFingersAtOnce {

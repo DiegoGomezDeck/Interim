@@ -2,6 +2,7 @@
 
 #import "AltoSpeedView.h"
 #import "PageGeometry.hpp"
+#import "PressedLook.h"
 #import "RoomPalette.h"
 
 #include "panels/AltoTitleLayout.hpp"
@@ -30,6 +31,9 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
     _aloneButton                           = [UIButton buttonWithType:UIButtonTypeCustom];
     _nameButton.accessibilityLabel         = label;
     _nameButton.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeading;
+    for (UIControl* button in @[ _nameButton, _speedView, _aloneButton ]) {
+      [PressedLook follow:button];
+    }
     [self addSubview:_nameButton];
     [self addSubview:_speedView];
     [self addSubview:_aloneButton];
