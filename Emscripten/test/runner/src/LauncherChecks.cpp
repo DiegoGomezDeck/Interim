@@ -4,6 +4,7 @@
 #include "HTTPClient.hpp"
 #include "Route.hpp"
 #include "TemporaryFolder.hpp"
+#include "TestSite.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -298,7 +299,16 @@ const std::string LauncherChecks::TEXTS_ON_THE_DESKTOP = R"js(() => {
     return backing === document.body;
   }).map(element => (element.id || element.className || element.tagName) + ': ' + element.textContent.trim().slice(0, 30));
 })js";
+const std::string LauncherChecks::GROUNDS_OF_THE_ICONS = R"js(() => Promise.all(Array.from(document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]')).map(async link => {
+  const icon = new Image();
+  icon.src   = link.href;
+  await icon.decode();
+  const context = new OffscreenCanvas(icon.width, icon.height).getContext('2d');
+  context.drawImage(icon, 0, 0);
+  return Array.from(context.getImageData(icon.width / 16, icon.height / 2, 1, 1).data.subarray(0, 3)).join('/');
+})))js";
 const std::string LauncherChecks::BEIGE       = "230/219/192";
+const std::string LauncherChecks::LIGHT_BLUE  = "138/180/255";
 const std::string LauncherChecks::CARD_COLORS = R"js(cards => Array.from(document.querySelectorAll(cards)).map(card => ({
   card: getComputedStyle(card).backgroundColor,
   title: getComputedStyle(card.querySelector('h2 a')).color,
@@ -359,6 +369,7 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherTellsWhatTheAltoWas(report); });
   checks.add([this](Report& report) { testAppLinksToTheLauncher(report); });
   checks.add([this](Report& report) { testEveryPageLinksTheInterimIcons(report); });
+  checks.add([this](Report& report) { testTheSplashHasTheBeigeOfTheAlto(report); });
   checks.add([this](Report& report) { testLauncherShowsTheBeigeOfTheAlto(report); });
   checks.add([this](Report& report) { testAppShowsPlainGrayAroundTheAltoScreen(report); });
   checks.add([this](Report& report) { testEveryPageKeepsItsTextsOffTheDesktop(report); });
@@ -1222,7 +1233,16 @@ void LauncherChecks::testEveryPageLinksTheInterimIcons(Report& report) const {
                  links.stringify() == ICON_LINKS, links.stringify());
     report.check("app: " + sitePage + " is served each icon it links, an image of the sizes its link says",
                  !links.items().empty() && wrong.items().empty(), wrong.stringify());
+    const JSON grounds = page->evaluate(GROUNDS_OF_THE_ICONS);
+    report.check("app: " + sitePage + " has its icons drawn on light blue", grounds == JSON::array(std::vector<JSON>(links.items().size(), LIGHT_BLUE)), grounds.stringify());
   }
+}
+
+void LauncherChecks::testTheSplashHasTheBeigeOfTheAlto(Report& report) const {
+  const auto              page   = openLauncher(App::withoutPROMs());
+  const JSON              colors = page->evaluate(COLORS_OF_A_PICTURE, Base64::encoded(TestSite::readFile(_tests.build().app("splash.png"))));
+  const std::vector<JSON> all    = colors.items();
+  report.check("app: the splash draws the Alto in its beige", std::find(all.begin(), all.end(), JSON(BEIGE)) != all.end(), std::to_string(all.size()) + " colors");
 }
 
 void LauncherChecks::testLauncherShowsTheBeigeOfTheAlto(Report& report) const {
