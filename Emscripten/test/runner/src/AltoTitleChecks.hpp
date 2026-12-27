@@ -26,6 +26,7 @@ private:
   static const std::string MIDDLE;
   static const std::string TURNED;
   static const std::string ACCENT;
+  static const Device      LARGE_WINDOW;
 
   const BrowserTests& _tests;
   const Resources     _resources;

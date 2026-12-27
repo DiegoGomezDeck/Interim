@@ -50,6 +50,7 @@ const std::string AltoTitleChecks::SHORT_TITLE = R"json([{"width":340,"height":3
 const std::string AltoTitleChecks::MIDDLE      = R"json([{"width":450,"height":36},false])json";
 const std::string AltoTitleChecks::TURNED      = R"json([{"width":36,"height":600},true])json";
 const std::string AltoTitleChecks::ACCENT      = "rgb(138, 180, 255)";
+const Device      AltoTitleChecks::LARGE_WINDOW = Device::window(1800, 1000);
 
 AltoTitleChecks::AltoTitleChecks(const BrowserTests& tests) :
   _tests(tests),
@@ -100,7 +101,7 @@ void AltoTitleChecks::testTitleShowsTheSpeedOfEveryAltoFocusedOrNot(Report& repo
   if (Room::skipsWithoutItsResources(report, _resources, "the title of each Alto shows its speed")) {
     return;
   }
-  const Room room(_tests, Room::MUSIC_XMSMALL_ROOM, {}, { { READ_TITLES, JSON() } });
+  const Room room(_tests, Room::MUSIC_XMSMALL_ROOM, {}, { { READ_TITLES, JSON() } }, LARGE_WINDOW);
   room.statusOnceSettled();
   room.clickTheMiddleOf(room.screenBoxes()[1]);
   room.page().waitedForFunction("() => [0, 1].every(machine => document.querySelectorAll('#altoTitle' + machine + ' .bar').length >= 2)", JSON(), App::SPEED_TIMEOUT_MILLIS);
@@ -110,7 +111,7 @@ void AltoTitleChecks::testTitleShowsTheSpeedOfEveryAltoFocusedOrNot(Report& repo
   for (const JSON& title : shown.items()) {
     all = all && title["bars"].size() >= 2 && std::regex_match(title["figure"]["text"].asString(), figure);
   }
-  report.check("room: the title of each Alto, focused or not, shows a bar for each second and its speed now, as \"0.82×\"", all, shown.stringify());
+  report.check("room: the title of each Alto, focused or not, when it is not a thumbnail, shows a bar for each second and its speed now, as \"0.82×\"", all, shown.stringify());
   room.checkNoPageErrors(report);
 }
 

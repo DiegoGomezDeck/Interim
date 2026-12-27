@@ -81,7 +81,6 @@ void RoomDriveChecks::testCardDownloadsThePackOfADrive(Report& report) const {
   room.page().click("#altoTitle1 .name");
   room.page().click("#altoCard1 button.type");
   room.page().waitedForFunction("cycles => Module.roomCycles(1) > cycles", JSON(App::EXECUTIVE_CYCLE + COMMAND_CYCLES), App::EXECUTIVE_TIMEOUT_MILLIS);
-  room.page().click("#altoTitle1 .name");
   room.saveThePage(_tests.build().output("room-drives.png"));
   const std::string    original = TestSite::readFile(_resources.file(Resources::XMSMALL));
   const Page::Download pack     = room.page().download("#altoCard1 .drive .downloadPack");

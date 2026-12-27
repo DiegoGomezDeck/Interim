@@ -779,6 +779,7 @@ void RoomChecks::testRoomPageAsksForTheOnlyAltoOfARun(Report& report) const {
   }
   const Room phone(_tests, Room::XMSMALL_RUN, {}, {}, Device::IPHONE_15_PORTRAIT);
   phone.statusOnceSettled();
+  phone.page().evaluate("() => openThePanel()");
   phone.page().click("#roomLobby");
   const JSON asked = phone.page().evaluate(SHOWN_LOBBY_QUESTION);
   report.check("room: the Lobby button of a run says that its only Alto is switched off, whole on a phone",
