@@ -7,7 +7,12 @@ static const NSTimeInterval MARGIN = 0.1;
 @implementation PressedTime
 
 + (void)letItPass {
-  [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:PressedLook.shortestTime + MARGIN]];
+  [self runFor:PressedLook.shortestTime];
+  [self runFor:MARGIN];
+}
+
++ (void)runFor:(NSTimeInterval)seconds {
+  [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:seconds]];
 }
 
 @end
