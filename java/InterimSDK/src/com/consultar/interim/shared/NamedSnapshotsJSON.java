@@ -8,6 +8,7 @@ public class NamedSnapshotsJSON {
    private static final String NONE      = "";
    private static final String SNAPSHOTS = "snapshots";
    private static final String LABEL     = "label";
+   private static final String NAME      = "name";
    private static final String FILE_PATH = "file";
    private static final String HELP      = "help";
 
@@ -16,7 +17,8 @@ public class NamedSnapshotsJSON {
          throw new IllegalArgumentException(
                owner + " has snapshot " + String.valueOf(index + 1) + " without a label or a file: a snapshot has both, as strings");
       }
-      return new NamedSnapshot(snapshot.text(NamedSnapshotsJSON.LABEL), snapshot.text(NamedSnapshotsJSON.FILE_PATH),
+      return new NamedSnapshot(snapshot.text(NamedSnapshotsJSON.LABEL),
+            snapshot.textOr(NamedSnapshotsJSON.NAME, snapshot.text(NamedSnapshotsJSON.LABEL)), snapshot.text(NamedSnapshotsJSON.FILE_PATH),
             snapshot.textOr(NamedSnapshotsJSON.HELP, NamedSnapshotsJSON.NONE));
    }
 
