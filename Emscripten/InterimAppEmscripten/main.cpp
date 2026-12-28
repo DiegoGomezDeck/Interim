@@ -19,6 +19,7 @@
 #include "Run.hpp"
 #include "RunObject_Emscripten.hpp"
 #include "RunText.hpp"
+#include "activity/TaskGroup.hpp"
 #include "banner/AltoBanner.hpp"
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
@@ -481,6 +482,10 @@ static val systemPROMs(const std::string& name) {
   return proms;
 }
 
+static val taskGroups() {
+  return val::array(TaskGroup::all());
+}
+
 EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("readRoom", &roomPlan);
   emscripten::function("backToLobby", &backToLobby);
@@ -529,6 +534,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("lanePackImage", &lanePackImage);
   emscripten::function("lanePrintedPagesPDF", &lanePrintedPagesPDF);
   emscripten::function("systemPROMs", &systemPROMs);
+  emscripten::function("taskGroups", &taskGroups);
   emscripten::function("notOnTheServer", &RunText::notOnTheServer);
   emscripten::function("credits", &Credits_Emscripten::credits);
   emscripten::function("origins", &Origins_Emscripten::origins);

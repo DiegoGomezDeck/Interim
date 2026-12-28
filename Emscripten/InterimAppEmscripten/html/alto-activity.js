@@ -1,7 +1,7 @@
 function AltoActivity(tridents) {
   var DIABLO_LIGHTS  = ["read", "write", "seek"];
   var TRIDENT_LIGHTS = ["read", "write"];
-  var GROUPS         = ["emulator", "display", "memory refresh", "disk", "Ethernet", "other"];
+  var GROUPS         = Module.taskGroups();
   var content        = part("div", "", "");
   var fold           = FoldingPart("activity", "Hardware activity", "activity", content);
   var element        = fold.element;

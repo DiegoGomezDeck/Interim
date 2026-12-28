@@ -90,7 +90,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   `roomLanes`, `readSnapshot` (why a snapshot does not open in the room, or nothing, the screen of each of its Altos as RGBA bytes, its notes, and the JSON of the room it opens in, its own or the page's), `roomCarriedBy` (the file name and the JSON of the room a snapshot carries, and its notes, or the `problem` that keeps it from opening), `wholeSnapshot` (the bytes of a snapshot with its disks back in it, or the `problem`), `snapshotToSave` (the bytes of a snapshot of the lanes given, with or without its disks and its ROMs, or the `problem`), `tapRoom`, `focusRoom`, `toggleRoomAlone`, `beginRoomPinch`, `pinchRoom` and `turnRoomWheel` (they answer whether the pinch changed the view), `showRoomOverview`, `roomFocused`
   (-1 in the overview), `playRoomSound`, `takesKey`, `takesMouseButton` and `isPasteShortcut`; for `room-worker.js`
   `startLane` and `startLaneFromSnapshot`, which start one lane of the room in a Web Worker (`LaneWorker_Emscripten`), and `laneFocus`,
-  `laneKeyDown`, `laneKeyUp`, `laneMouseDown`, `laneMouseUp`, `laneMouseMoved`, `laneTouchBegan`, `laneTouchMoved`, `laneTouchEnded`, `laneTouchCancelled`, `lanePaste`, `lanePowerOff`, `lanePowerOn`, `lanePause`, `laneResume` and `laneSnapshot`; and `systemPROMs`; logs the `AltoBanner` as one monospace message
+  `laneKeyDown`, `laneKeyUp`, `laneMouseDown`, `laneMouseUp`, `laneMouseMoved`, `laneTouchBegan`, `laneTouchMoved`, `laneTouchEnded`, `laneTouchCancelled`, `lanePaste`, `lanePowerOff`, `lanePowerOn`, `lanePause`, `laneResume` and `laneSnapshot`; `systemPROMs`; and `taskGroups`, the names of `TaskGroup::all`, which `alto-activity.js` draws a bar for; logs the `AltoBanner` as one monospace message
   to the console, on a page, not in a Worker), `html/index.html` (the lobby, the root of the site, which loads the same wasm to read the runs),
   `html/room.html` (the page that runs the Altos of a room or a run; each canvas shows `html/splash.png`, the iOS launch splash, pixelated,
   while the page fetches and until its first `Module.onAltoActivity`, the first frame, and keeps it when the Alto cannot start; the page around them is
@@ -801,7 +801,7 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
     reads its pack only while it transfers, so read needs no task's cycles. There are no cylinder, head or sector
     lights for Trident drives.
   - The DAC's samples per frame.
-- **One source:** `ActivityJSON` gives the cycles of each group of tasks (`TaskGroup::all`, `AltoHardwareActivity::groupCycles`, which `ActivityReport` takes too), each task its group and each drive the place of its heads as text
+- **One source:** `ActivityJSON` gives the cycles of each group of tasks (`TaskGroup::all`, which the page reads as `Module.taskGroups`, and `AltoHardwareActivity::groupCycles`; `ActivityReport` takes both too), each task its group and each drive the place of its heads as text
   (`HeadsPlace`). The pages show them as they come. The iOS app's `ActivityReport` takes the place from `HeadsPlace` too.
 - **In the card of an Alto** (`html/alto-activity.js`): Running / Halted / Off, a light blue bar for each group of tasks with its name and its part of the frame, the lights and cylinder of DP0 and DP1,
   a row for each Trident drive of its run and the Ethernet task's cycles; "Details", folded, has each task's cycles, the
