@@ -308,7 +308,7 @@
       }
 
       function runCard(run, saved) {
-        return cardOf(run, run.file, detailsOf(run), saved);
+        return cardOf(run, run.file, run.details.map(titledDetail), saved);
       }
 
       function roomCard(room, saved) {
@@ -334,15 +334,10 @@
         return frame;
       }
 
-      function detailsOf(run) {
-        var details = [detail(run.system), detail(run.controlRAM + " control RAM"), packDetail(0, run.drive0)];
-        return run.drive1 ? details.concat(packDetail(1, run.drive1)) : details;
-      }
-
-      function packDetail(unit, path) {
-        var shown = detail("drive " + unit + ": " + (path ? path.split("/").pop() : "none"));
-        if (path) {
-          shown.title = path;
+      function titledDetail(told) {
+        var shown = detail(told.text);
+        if (told.title) {
+          shown.title = told.title;
         }
         return shown;
       }
