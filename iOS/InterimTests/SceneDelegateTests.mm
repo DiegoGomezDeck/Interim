@@ -455,7 +455,7 @@ static NSString* const   YOURS        = @"Your snapshots";
   XCTAssertTrue([[self shownController] isKindOfClass:UINavigationController.class]);
   XCTAssertEqualObjects(alert.title, @"Not opened");
   XCTAssertEqualObjects(alert.message, @"this is not a snapshot of Interim");
-  XCTAssertTrue([[LoggedLines since:start] containsObject:@"Interim: snapshot \"SceneDelegateTests\" refused: this is not a snapshot of Interim"]);
+  XCTAssertTrue([LoggedLines show:@"Interim: snapshot \"SceneDelegateTests\" refused: this is not a snapshot of Interim" since:start]);
   [self dismissWhatIsPresented];
 }
 
@@ -491,7 +491,7 @@ static NSString* const   YOURS        = @"Your snapshots";
 - (void)testLogsTheRoomThatStartsFromScratch {
   NSDate* const start = NSDate.date;
   [self openTheRun:XMSMALL];
-  XCTAssertTrue([[[LoggedLines since:start] componentsJoinedByString:@"\n"] containsString:@" starts, 1 Alto, from scratch"]);
+  XCTAssertTrue([LoggedLines show:@" starts, 1 Alto, from scratch" since:start]);
 }
 
 - (void)testAsksForANameWhenTheUserSaves {

@@ -2,6 +2,6 @@
 
 @interface LoggedLines : NSObject
 
-+ (NSArray<NSString*>*)since:(NSDate*)start;
++ (BOOL)show:(NSString*)text since:(NSDate*)start;
 
 @end
