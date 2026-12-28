@@ -4,6 +4,7 @@
 #include "help/MoreCommands.hpp"
 #include "help/TextScanner.hpp"
 #include "panels/MarkedText.hpp"
+#include "room/RoomText.hpp"
 
 #include <map>
 #include <stdexcept>
@@ -165,7 +166,7 @@ HelpText HelpPage::wholeTextOf(const std::string& fragment) const {
 }
 
 std::string HelpPage::helpOfItsJSON(const Room& room) {
-  return paragraphOf(room.size() == 1 ? room.machine(0).run().help() : room.help());
+  return paragraphOf(RoomText::help(room));
 }
 
 std::string HelpPage::helpOf(const NamedSnapshot& snapshot) {

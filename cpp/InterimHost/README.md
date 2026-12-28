@@ -172,7 +172,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `RunCatalogue::catalogueFiles` lists run files), each with `RoomJSON`, and leaves
   out, saying why, a room it refuses; the web lobby and the iOS app's list show its rooms before the
   runs. `RoomText` gives what the card of a room says of its Altos: how many they are (`altos`) and its details, a list, each label in the
-  room's order. `LobbyIcons` gives the `LobbyIcon`s a list draws on a room or a run (`RunCatalogue::room`), in this order: Ready to use when it is
+  room's order; and the help its JSON gives (`help`), the one of its only Alto in a room of one. `LobbyIcons` gives the `LobbyIcon`s a list draws on a room or a run (`RunCatalogue::room`), in this order: Ready to use when it is
   given snapshots to start it from, its topics, in the order of `RunTopic::all()`, Sound (`playsAudioDAC` or a loudspeaker in the utility port) and Printer (a Dover, or a HyType in the utility port); a
   room has its own topics and the sound and printers of all its Altos, and each host draws an icon by its `name`. `LobbySelection` says which cards the lobby shows, given a `LobbyEntry` of each room and run: it starts on
   Highlights, the ones that say `"featured": true`, or on All with none; `filters()` offers those two, Encyclopedia when a card has an `entry`, and each icon that some card has, `choose` takes one by its `name`, and `search` finds the

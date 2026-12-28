@@ -13,6 +13,8 @@ public:
 
   static std::vector<std::string> details(const Room& room);
 
+  static std::string help(const Room& room);
+
 };
 
 

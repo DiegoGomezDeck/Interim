@@ -1110,12 +1110,11 @@
       }
 
       function showTheRoom(url, plan) {
-        var isOneAlto = machineRuns.length === 1;
         Module.showMarkedText(document.getElementById("roomPanelDescription"), plan.description);
         document.getElementById("roomInfo").hidden = false;
         document.getElementById("roomHelp").hidden = false;
         OriginsList(document.getElementById("roomOriginsList")).show(plan.origins);
-        help.show(url, plan.labels, isOneAlto ? machineRuns[0].help : plan.help, machineRuns.map(function(run) { return run.commands; })).then(takeTheHelp);
+        help.show(url, plan.labels, plan.help, machineRuns.map(function(run) { return run.commands; })).then(takeTheHelp);
       }
 
       function offerTheStoryOf(plan) {

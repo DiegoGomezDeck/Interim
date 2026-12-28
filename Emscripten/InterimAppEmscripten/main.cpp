@@ -28,6 +28,7 @@
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
 #include "panels/PowerOffQuestion.hpp"
+#include "room/RoomText.hpp"
 #include "screen/FrameBufferScreen.hpp"
 #include "screen/ScreenRGBA.hpp"
 #include "session/SystemName.hpp"
@@ -84,7 +85,7 @@ static val roomPlan(const std::string& file, const std::string& text) {
     }
     plan.set("name", room.name());
     plan.set("description", room.description());
-    plan.set("help", room.help());
+    plan.set("help", RoomText::help(room));
     plan.set("entry", room.entry());
     plan.set("runs", runs);
     plan.set("labels", labels);

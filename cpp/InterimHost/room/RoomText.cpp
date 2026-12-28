@@ -12,3 +12,7 @@ std::vector<std::string> RoomText::details(const Room& room) {
   }
   return details;
 }
+
+std::string RoomText::help(const Room& room) {
+  return room.size() == 1 ? room.machine(0).run().help() : room.help();
+}
