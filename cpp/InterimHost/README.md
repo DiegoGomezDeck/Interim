@@ -170,6 +170,10 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   its own gives the focused Alto: the keys by their USB HID usage, those of the panels, the buttons, the pastes and, once a frame,
   the whole points the mouse moved. While Command is held it leaves the keys to the system. Their tests that start threads are in `cpp/InterimTests/src/host/threads/`,
   which the web's wasm, with no threads, leaves out.
+- Room runners (`room/`): `RoomRunner` (Strategy) gives the lanes of a room their turns, each through its `LaneTurns`:
+  `HostTurns` at each frame of the host, on its thread, with a `NoRoomLock`, and `LaneThreads`, a `LaneThread` for each lane, which holds
+  the lane's `LaneLock` while it steps it at the frames of a `FrameTimer` of its own. The host makes those timers, each on a thread of its
+  own (`FrameTimers`, Abstract Factory): it is all a platform has to give.
 - Room lists (`room/`): `RoomCatalogue` reads the room files of a `RunFolder` (sorted and filtered as
   `RunCatalogue::catalogueFiles` lists run files), each with `RoomJSON`, and leaves
   out, saying why, a room it refuses; the web lobby and the iOS app's list show its rooms before the

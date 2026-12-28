@@ -1,10 +1,10 @@
 #import "Interim_iOS.hpp"
 
-#import "HostTurns_iOS.hpp"
 #import "InfoView.h"
-#import "LaneThreads_iOS.hpp"
 
 #include "panels/InfoText.hpp"
+#include "room/HostTurns.hpp"
+#include "room/LaneThreads.hpp"
 
 #import <QuartzCore/QuartzCore.h>
 
@@ -12,14 +12,14 @@
 #include <stdexcept>
 
 
-static const double   MILLIS_PER_SECOND      = 1000;
-static const int      LANE_FRAMES_PER_SECOND = 60;
+static const double   MILLIS_PER_SECOND = 1000;
 static const PageSize ALTO_SCREEN(606, 808);
 
 Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const RoomStart& start, RoomThreads threads, id<SoundEngine> soundEngine) :
   _clock(this),
   _audioOutput(soundEngine, NSNotificationCenter.defaultCenter),
-  _runner(runnerOf(room, threads)),
+  _timers(),
+  _runner(runnerOf(room, threads, &_timers)),
   _log(),
   _deviceConditions(^(NSProcessInfoThermalState thermalState, bool lowPowerMode) {
     RoomLog_iOS::device(thermalState, lowPowerMode);
@@ -40,11 +40,11 @@ Interim_iOS::~Interim_iOS() {
   switchOff();
 }
 
-std::unique_ptr<RoomRunner_iOS> Interim_iOS::runnerOf(const Room& room, RoomThreads threads) {
+std::unique_ptr<RoomRunner> Interim_iOS::runnerOf(const Room& room, RoomThreads threads, FrameTimers* timers) {
   if (threads == RoomThreads::LANES && room.size() > 1) {
-    return std::make_unique<LaneThreads_iOS>(room.lanes(), LANE_FRAMES_PER_SECOND);
+    return std::make_unique<LaneThreads>(room.lanes(), timers);
   }
-  return std::make_unique<HostTurns_iOS>(room.lanes());
+  return std::make_unique<HostTurns>(room.lanes());
 }
 
 std::vector<std::unique_ptr<InterimMachine_iOS>> Interim_iOS::machinesOf(const std::string& promFolder, const Room& room, const RoomStart& start, MillisClock* clock, RoomLock* lock, RoomLog_iOS* log) {

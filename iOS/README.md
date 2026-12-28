@@ -206,12 +206,12 @@ A run is a room of one: its Alto is focused from the start and has its title and
 
 Each Alto of a room with no cable runs on a thread of its own, so each keeps real time on an iPad with a core for it:
 `Room::lanes()` (`cpp/InterimShared`) gives each machine off the room's cable a lane of its own and the machines on it
-one lane, and `Interim_iOS`, started with `RoomThreads::LANES`, runs a room of two or more Altos with `LaneThreads_iOS`,
-a `LaneThread_iOS` for each lane: a serial dispatch queue whose timer steps the lane 60 times a second through
-`LaneTurns` (`cpp/InterimHost`), holding the lane's `LaneLock` of `LaneLocks`. A lane off the cable steps its Alto a frame
+one lane, and `Interim_iOS`, started with `RoomThreads::LANES`, runs a room of two or more Altos with `LaneThreads`
+(`cpp/InterimHost`), a `LaneThread` for each lane: its `FrameTimer_iOS`, a serial dispatch queue with a timer, steps the lane 60 times a second through
+`LaneTurns`, holding the lane's `LaneLock` of `LaneLocks`. A lane off the cable steps its Alto a frame
 at a time; the lane of the room's cable (`two-stations`'s stations) is one `CableLane`: its Altos plugged into the room's
 `EthernetHub`, in turns of one microcycle, with one pacer. A run, and the tests' `RoomThreads::HOST`, run with
-`HostTurns_iOS`, the `LaneTurns` of every lane in turn at each step of the `CADisplayLink`, with a `NoRoomLock`. The main thread touches an Alto only with the room locked: `LockedMachineFocus`
+`HostTurns`, the `LaneTurns` of every lane in turn at each step of the `CADisplayLink`, with a `NoRoomLock`. The main thread touches an Alto only with the room locked: `LockedMachineFocus`
 moves the focus and the speaker, `LockedRoomPointer` moves the mouse, `RoomInput` hands over the keys, buttons,
 motion and pastes, and the print tray's PDF reads the printed pages. An Alto stepped off the main thread paints its
 frame where it steps and sends it to the main queue, one on its way at a time, with its speed, activity, halt and
@@ -363,8 +363,8 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
   opens its site in the browser. The app icon at the left of its bar opens `resources/help/about-interim.html`,
   what Interim is, its version, stamped by Bundle runs with the day and the commit, and doors to the other three. Above the rooms, A museum you can use opens `resources/help/about.html`, what the Alto was and what was made
   with it, on a `HelpPageViewController`. `Interim_iOS` takes the chosen room, or the chosen run as a `Room` of one
-  (`cpp/InterimShared`), keeps its `RoomStage` and the room's `InfoView` for the right panel and, through the `RoomRunner_iOS` (Strategy) it chooses for the room, `HostTurns_iOS` at each
-  step of the `CADisplayLink` in `SceneDelegate` or `LaneThreads_iOS` on a thread for each lane (Rooms), steps one `InterimMachine_iOS` for
+  (`cpp/InterimShared`), keeps its `RoomStage` and the room's `InfoView` for the right panel and, through the `RoomRunner` (Strategy) it chooses for the room, `HostTurns` at each
+  step of the `CADisplayLink` in `SceneDelegate` or `LaneThreads` on a thread for each lane (Rooms), steps one `InterimMachine_iOS` for
   each machine of the room: the `InterimSessionHost` that runs the `RunSession` (`cpp/InterimPlatform`) of the machine's
   `Run` with its PROMs and cable, and keeps its `AltoScreenView`, its `AltoTitleView` and its `AltoCardView`; `Interim_iOS` is the `MillisClock`
   they ask the time, shows the machine its `RoomStage` focuses, the first in the overview, and gives the host's audio output and `RoomInput` to the Alto its

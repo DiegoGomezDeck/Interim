@@ -1,23 +1,27 @@
-#ifndef HostTurns_iOS_hpp
-#define HostTurns_iOS_hpp
+#ifndef HostTurns_hpp
+#define HostTurns_hpp
 
 #include "RoomLane.hpp"
-#include "RoomRunner_iOS.hpp"
+#include "room/CycledMachine.hpp"
 #include "room/LaneTurns.hpp"
 #include "room/NoRoomLock.hpp"
+#include "room/RoomClock.hpp"
+#include "room/RoomLock.hpp"
+#include "room/RoomRunner.hpp"
+#include "room/SteppedMachine.hpp"
 
 #include <memory>
 #include <vector>
 
 
-class HostTurns_iOS : public RoomRunner_iOS {
+class HostTurns : public RoomRunner {
 private:
   const std::vector<RoomLane>             _lanes;
   NoRoomLock                              _lock;
   std::vector<std::unique_ptr<LaneTurns>> _turns;
 
 public:
-  explicit HostTurns_iOS(const std::vector<RoomLane>& lanes);
+  explicit HostTurns(const std::vector<RoomLane>& lanes);
 
   RoomLock* lock() override;
 

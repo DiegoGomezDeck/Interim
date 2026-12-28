@@ -1,5 +1,5 @@
-#ifndef RoomRunner_iOS_hpp
-#define RoomRunner_iOS_hpp
+#ifndef RoomRunner_hpp
+#define RoomRunner_hpp
 
 #include "room/CycledMachine.hpp"
 #include "room/RoomClock.hpp"
@@ -9,9 +9,9 @@
 #include <vector>
 
 
-class RoomRunner_iOS {
+class RoomRunner {
 public:
-  virtual ~RoomRunner_iOS() {
+  virtual ~RoomRunner() {
   }
 
   virtual RoomLock* lock() = 0;

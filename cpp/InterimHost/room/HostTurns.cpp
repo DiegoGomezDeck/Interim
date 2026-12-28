@@ -1,36 +1,36 @@
-#import "HostTurns_iOS.hpp"
+#include "HostTurns.hpp"
 
-#import "room/LaneMachines.hpp"
+#include "room/LaneMachines.hpp"
 
 
-HostTurns_iOS::HostTurns_iOS(const std::vector<RoomLane>& lanes) :
+HostTurns::HostTurns(const std::vector<RoomLane>& lanes) :
   _lanes(lanes),
   _lock(),
   _turns()
 {
 }
 
-RoomLock* HostTurns_iOS::lock() {
+RoomLock* HostTurns::lock() {
   return &_lock;
 }
 
-void HostTurns_iOS::start(const std::vector<SteppedMachine*>& stepped, const std::vector<CycledMachine*>& cycled, RoomClock* clock) {
+void HostTurns::start(const std::vector<SteppedMachine*>& stepped, const std::vector<CycledMachine*>& cycled, RoomClock* clock) {
   for (const RoomLane& lane : _lanes) {
     _turns.push_back(std::make_unique<LaneTurns>(lane, LaneMachines::of(lane, stepped), LaneMachines::of(lane, cycled), clock));
   }
 }
 
-void HostTurns_iOS::frame() {
+void HostTurns::frame() {
   for (const std::unique_ptr<LaneTurns>& turns : _turns) {
     turns->step();
   }
 }
 
-void HostTurns_iOS::awaitSilence() {
+void HostTurns::awaitSilence() {
   for (const std::unique_ptr<LaneTurns>& turns : _turns) {
     turns->awaitSilence();
   }
 }
 
-void HostTurns_iOS::stop() {
+void HostTurns::stop() {
 }
