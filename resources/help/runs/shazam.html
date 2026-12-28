@@ -1,7 +1,7 @@
 <p>A drawing, a gesture with the hand, and the drawing moves: this is how children were to make their own cartoons, in 1974. You draw a ball, you show with the mouse how it bounces, and it does not stop any more.</p>
 <details data-include="disks"></details>
 <details data-include="shazam-pack"></details>
-<p>If you opened it from the snapshot, the ball already moves: go to step 6 to change it, or type <code>reset</code> and LF and make your own from step 3.</p>
+<p>If you opened it from the snapshot, the ball already moves: go to step 6 to change it, or type <code>reset</code> and LF and make your own from step 3. If you opened the basketball of PARC, it already spins: go to step 9 to draw on it.</p>
 <ol>
   <li>
     <h3>Load the microcode</h3>
@@ -60,6 +60,29 @@
     <p class="see"><samp>Type MOVIE name:</samp>, in a minute or two, with nothing new on the screen until then.</p>
     <p><code class="type">ball`</code></p>
     <p class="see">The ball bounces again.</p>
+  </li>
+  <li>
+    <h3>See a movie of PARC</h3>
+    <p>Xerox left one on a disk of music, <samp>basketball.movie</samp>: three drawings of a ball that spins. <code>moviein</code> cannot read it. The original order stops in an error here, and the one that altorb wrote in its place expects another end of line. The four lines below do its work. Forget the movies you have:</p>
+    <p><code class="type">reset`</code></p>
+    <p>Open the file, and read its first line, which says how the movie is made:</p>
+    <p><code class="type">display stop. "f _ file 'basketball.movie'. "s _ string 110. f next into s. f next. f next.`</code></p>
+    <p>Make a movie as it says:</p>
+    <p><code class="type">"newpix _ vector 20. "oldnos _ vector 20. "nnewp _ 0. "M _ (read of s) eval.`</code></p>
+    <p class="see"><samp>Type MOVIE name:</samp>, in half a minute.</p>
+    <p><code class="type">basketball`</code></p>
+    <p>Read the three drawings, and play it:</p>
+    <p><code class="type">for i to nnewp (readpic f newpix[i] celpic). f close. display run`</code></p>
+    <p class="see">The basketball spins, in a quarter of a minute.</p>
+    <p>The disk inside the snapshot of the ball that bounces was made before and has no <samp>basketball.movie</samp>: start from scratch, or open the snapshot of the basketball.</p>
+  </li>
+  <li>
+    <h3>Draw on the basketball</h3>
+    <p>Bring the mouse into its window, and press <b class="red">RED</b> on the stairs, at the left of the menu.</p>
+    <p class="see"><samp>STEP TO FRAME</samp>, and the ball stops.</p>
+    <p>Press <b class="red">RED</b> on copy, the two sheets in the middle of the last row. In the window that opens at the right, press <b class="red">RED</b> on draw, in the center of its menu, and <b class="yellow">YELLOW</b> on the black of the strip above. Hold <b class="red">RED</b> to draw, and press <b class="blue">BLUE</b> to finish.</p>
+    <p>In the window at the left, press <b class="red">RED</b> on the round arrow, at the right.</p>
+    <p class="see">It spins again, with what you drew on one of its three drawings.</p>
   </li>
 </ol>
 <details><summary>The menu of the movie, at the left</summary>

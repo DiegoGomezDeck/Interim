@@ -18,44 +18,51 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <set>
 #include <string>
 
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const bool        WITHOUT_PACK     = !AltoIPROMs::present() || !AltoIIDisks::builtDiabloPresent("shazam.dsk");
-static const long long   BOOT_CYCLES      = 60000000;
-static const long long   MICROCODE_CYCLES = 300000000;
-static const long long   OPENING_CYCLES   = 80000000;
-static const long long   START_CYCLES     = 200000000;
-static const long long   ANSWER_CYCLES    = 80000000;
-static const long long   MOVE_CYCLES      = 50000000;
-static const long long   CLICK_CYCLES     = 5000000;
-static const long long   END_CYCLES       = 12000000;
-static const long long   STROKE_CYCLES    = 5000000;
-static const long long   FRAMES_CYCLES    = 9000000;
-static const long long   TAP_CYCLES       = 12000000;
-static const long long   PART_OF_A_FRAME  = 270000;
-static const int         TAPS             = 4;
-static const ScreenPoint TEXT             = { 250, 550 };
-static const ScreenPoint COPY             = { 157, 277 };
-static const ScreenPoint MOVE             = { 157, 229 };
-static const ScreenPoint DRAW             = { 414, 254 };
-static const ScreenArea  ANSWER           = { 50, 545, 60, 15 };
-static const ScreenArea  MOVIE_WINDOW     = { 40, 138, 236, 236 };
-static const ScreenArea  DRAWING_WINDOW   = { 296, 138, 236, 236 };
+static const bool        WITHOUT_PACK      = !AltoIPROMs::present() || !AltoIIDisks::builtDiabloPresent("shazam.dsk");
+static const long long   BOOT_CYCLES       = 60000000;
+static const long long   MICROCODE_CYCLES  = 300000000;
+static const long long   OPENING_CYCLES    = 80000000;
+static const long long   START_CYCLES      = 200000000;
+static const long long   ANSWER_CYCLES     = 80000000;
+static const long long   MOVE_CYCLES       = 50000000;
+static const long long   CLICK_CYCLES      = 5000000;
+static const long long   END_CYCLES        = 12000000;
+static const long long   STROKE_CYCLES     = 5000000;
+static const long long   FRAMES_CYCLES     = 9000000;
+static const long long   TAP_CYCLES        = 12000000;
+static const long long   PART_OF_A_FRAME   = 270000;
+static const int         LOOKS             = 40;
+static const long long   LOOK_CYCLES       = 1000000;
+static const size_t      BASKETBALL_FRAMES = 3;
+static const long        SHADED_DOTS       = 5000;
+static const std::string BALL              = "shazam-ball.snapshot";
+static const std::string BASKETBALL        = "shazam-basketball.snapshot";
+static const int         TAPS              = 4;
+static const ScreenPoint TEXT              = { 250, 550 };
+static const ScreenPoint COPY              = { 157, 277 };
+static const ScreenPoint MOVE              = { 157, 229 };
+static const ScreenPoint DRAW              = { 414, 254 };
+static const ScreenArea  ANSWER            = { 50, 545, 60, 15 };
+static const ScreenArea  MOVIE_WINDOW      = { 40, 138, 236, 236 };
+static const ScreenArea  DRAWING_WINDOW    = { 296, 138, 236, 236 };
 
 static Room shazam() {
   const RunFolderFiles runs(CommittedRuns::runFolder());
   return Room(RunJSON::read("shazam.json", runs.text("shazam.json")));
 }
 
-static std::string snapshotPath() {
-  return InterimResources::folder() + "/restricted/snapshots/shazam-ball.snapshot";
+static std::string snapshotPath(const std::string& name) {
+  return InterimResources::folder() + "/restricted/snapshots/" + name;
 }
 
-static bool withoutSnapshot() {
-  return !AltoIPROMs::present() || !std::filesystem::exists(snapshotPath());
+static bool withoutSnapshot(const std::string& name) {
+  return !AltoIPROMs::present() || !std::filesystem::exists(snapshotPath(name));
 }
 
 static void type(CabledRoomRun* roomRun, const std::string& label, long long cycles) {
@@ -99,6 +106,26 @@ static long dots(CabledStation* alto, const ScreenArea& area) {
   return std::count(ink.begin(), ink.end(), '#');
 }
 
+static void startShazam(CabledRoomRun* roomRun) {
+  roomRun->runFor(BOOT_CYCLES);
+  type(roomRun, "Answer the date", BOOT_CYCLES);
+  type(roomRun, "Load the microcode and boot again", MICROCODE_CYCLES);
+  type(roomRun, "Open SHAZAM", OPENING_CYCLES);
+  moveTo(roomRun, TEXT);
+  type(roomRun, "Start SHAZAM", START_CYCLES);
+}
+
+static void checkThatTheBasketballSpins(CabledRoomRun* roomRun) {
+  CabledStation&        alto = roomRun->station(0);
+  std::set<std::string> drawings;
+  for (int look = 0; look < LOOKS; look++) {
+    drawings.insert(alto.ink(MOVIE_WINDOW));
+    roomRun->runFor(LOOK_CYCLES);
+  }
+  CHECK(drawings.size() >= BASKETBALL_FRAMES);
+  CHECK(dots(&alto, MOVIE_WINDOW) > SHADED_DOTS);
+}
+
 static void checkThatTheMovieMoves(CabledRoomRun* roomRun) {
   CabledStation&    alto    = roomRun->station(0);
   const std::string movie   = alto.ink(MOVIE_WINDOW);
@@ -112,12 +139,7 @@ static void checkThatTheMovieMoves(CabledRoomRun* roomRun) {
 TEST_CASE("SHAZAM, in the run shazam.json, shows in the movie what is drawn beside it and repeats the movement that the mouse shows it, as its help says; written to build/InterimTests/shazam.png" * doctest::skip(WITHOUT_PACK || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   CabledRoomRun  roomRun(shazam());
   CabledStation& alto = roomRun.station(0);
-  roomRun.runFor(BOOT_CYCLES);
-  type(&roomRun, "Answer the date", BOOT_CYCLES);
-  type(&roomRun, "Load the microcode and boot again", MICROCODE_CYCLES);
-  type(&roomRun, "Open SHAZAM", OPENING_CYCLES);
-  moveTo(&roomRun, TEXT);
-  type(&roomRun, "Start SHAZAM", START_CYCLES);
+  startShazam(&roomRun);
   type(&roomRun, "Start a movie of one frame", ANSWER_CYCLES);
   type(&roomRun, "Name the movie", ANSWER_CYCLES);
   choose(&roomRun, COPY);
@@ -134,13 +156,29 @@ TEST_CASE("SHAZAM, in the run shazam.json, shows in the movie what is drawn besi
   checkThatTheMovieMoves(&roomRun);
 }
 
-TEST_CASE("The run shazam opened from its snapshot has a drawing that moves" * doctest::skip(withoutSnapshot())) {
-  CabledRoomRun roomRun(shazam(), RoomSnapshot(snapshotPath()));
+TEST_CASE("SHAZAM, in the run shazam.json, spins the basketball of the movie that PARC kept, read as its help says; written to build/InterimTests/shazam-basketball.png" * doctest::skip(WITHOUT_PACK || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+  CabledRoomRun roomRun(shazam());
+  startShazam(&roomRun);
+  type(&roomRun, "Open the movie of PARC", ANSWER_CYCLES);
+  type(&roomRun, "Make its movie", ANSWER_CYCLES);
+  type(&roomRun, "Name it basketball", ANSWER_CYCLES);
+  type(&roomRun, "Read its drawings and play it", ANSWER_CYCLES);
+  checkThatTheBasketballSpins(&roomRun);
+  roomRun.station(0).writeScreen("shazam-basketball.png");
+}
+
+TEST_CASE("The run shazam opened from the snapshot of PARC's movie has a basketball that spins" * doctest::skip(withoutSnapshot(BASKETBALL))) {
+  CabledRoomRun roomRun(shazam(), RoomSnapshot(snapshotPath(BASKETBALL)));
+  checkThatTheBasketballSpins(&roomRun);
+}
+
+TEST_CASE("The run shazam opened from its snapshot has a drawing that moves" * doctest::skip(withoutSnapshot(BALL))) {
+  CabledRoomRun roomRun(shazam(), RoomSnapshot(snapshotPath(BALL)));
   checkThatTheMovieMoves(&roomRun);
 }
 
-TEST_CASE("A tap of a finger on draw, in the run shazam opened from its snapshot, reaches SHAZAM at any part of a frame of the movie" * doctest::skip(withoutSnapshot())) {
-  const RoomSnapshot snapshot(snapshotPath());
+TEST_CASE("A tap of a finger on draw, in the run shazam opened from its snapshot, reaches SHAZAM at any part of a frame of the movie" * doctest::skip(withoutSnapshot(BALL))) {
+  const RoomSnapshot snapshot(snapshotPath(BALL));
   for (int tap = 0; tap < TAPS; tap++) {
     CAPTURE(tap);
     CabledRoomRun  roomRun(shazam(), snapshot);

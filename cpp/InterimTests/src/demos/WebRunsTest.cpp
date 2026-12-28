@@ -277,7 +277,7 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"madtest.json", {"MADTEST"}},
   {"pygmalion.json", {"12/18 1200", "smalltalk", "filin ALLDEFS", "junta", "mem 109 _ 0 - 512`", "expand 200`", "filin 'start.st'`", "init`", "filin 'factorial.st'`", "constant 3`", "store (6) value`", "Eval (6)`", "constant 6`"}},
   {"poplar.json", {"Mesa Poplar", "\"The quick brown fox\"/{(word \" \"?*),!}", "/sort", "Date _ {[integer, \"-\"* word, \"-\"* integer]/([d,m,y]: m \" \" d \", 19\" y)}", "\"23-Jan-78\"/Date", "\"fox\"/Date | \"not a date\"", "\"programs.txt\"/file", "/lines/length", "YearFirst _ (x: x/{[(... \", \"*), integer, ...]/([n,y,u]: y \" \" n)})", "\"programs.txt\"/file/lines//YearFirst/sort", "From _ (n: [n],,(n+1/From))", "1/From", "1/From/10", "quit"}},
-  {"shazam.json", {"12/18 1200", "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V", "RESUME ASMALL.SV", "init`", "movie 1`", "ball`", "60`", "movieout 'ball.mov' ball`", "reset`", "moviein 'ball.mov'`"}},
+  {"shazam.json", {"12/18 1200", "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V", "RESUME ASMALL.SV", "init`", "movie 1`", "ball`", "60`", "movieout 'ball.mov' ball`", "reset`", "moviein 'ball.mov'`", "display stop. \"f _ file 'basketball.movie'. \"s _ string 110. f next into s. f next. f next.`", "\"newpix _ vector 20. \"oldnos _ vector 20. \"nnewp _ 0. \"M _ (read of s) eval.`", "basketball`", "for i to nnewp (readpic f newpix[i] celpic). f close. display run`"}},
   {"smalltalk-74.json", {"resume ooze.sv", "peditor evals (\"editmenu _ menu 'undo\ncopy\npaste\ncut\ndo it\n(...)\nopen\ninclude' 1.)", "disp clear. cr. (3+4) print.", "@ wide 1. for i to 100 do (@ go i*3 turn 89)", "@ erase. showsa showcheck"}},
   {"markup.json", {"MARKUP"}},
   {"neptune.json", {"Neptune"}},
@@ -530,9 +530,19 @@ TEST_CASE("The web run optical-mouse can start from a snapshot with the whole ch
   CHECK(room.snapshots()[0].help().find("LYON") != std::string::npos);
 }
 
+TEST_CASE("The web run shazam can start from a snapshot with the basketball that PARC kept in a movie of SHAZAM, and its help says that moviein cannot read it, whose version is not Xerox's, and how to draw on it") {
+  const Room room = roomOfRun("shazam.json");
+  REQUIRE(room.snapshots().size() == 2);
+  CHECK(room.snapshots()[1].file() == "snapshots/shazam-basketball.snapshot");
+  CHECK(room.snapshots()[1].help().find("basketball.movie") != std::string::npos);
+  CHECK(room.snapshots()[1].help().find("`moviein`") != std::string::npos);
+  CHECK(room.snapshots()[1].help().find("altorb") != std::string::npos);
+  CHECK(room.snapshots()[1].help().find("draw") != std::string::npos);
+}
+
 TEST_CASE("The web run shazam can start from a snapshot with the ball moving, as it takes an Alto several minutes, and its help says how to stop it and how to draw another") {
   const Room room = roomOfRun("shazam.json");
-  REQUIRE(room.snapshots().size() == 1);
+  REQUIRE(room.snapshots().size() == 2);
   CHECK(room.snapshots()[0].file() == "snapshots/shazam-ball.snapshot");
   CHECK(room.snapshots()[0].help().find("copy") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("BLUE") != std::string::npos);
