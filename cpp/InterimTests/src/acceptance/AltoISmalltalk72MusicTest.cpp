@@ -71,8 +71,9 @@ static const std::vector<Note> BASS = {
 
 static const int         LOUDEST_ONE_VOICE = 10000;
 static const Note        FREE_NOTE         = { 20, 44, MouseButton::RED };
-static const std::string TWANG_READY       = "twang-ready.snapshot";
-static const std::string SAMPLING_READY    = "sampling-music-ready.snapshot";
+static const std::string THE_FUGUE         = "Play the fugue";
+static const std::string THE_PIECE         = "Play the piece";
+static const std::string FEWER_VOICES      = "Play it with fewer voices";
 static const std::string SONG              = "score-editor-song.snapshot";
 
 static Room runNamed(const std::string& file) {
@@ -82,6 +83,10 @@ static Room runNamed(const std::string& file) {
 
 static std::string snapshotPath(const std::string& name) {
   return InterimResources::folder() + "/restricted/snapshots/" + name;
+}
+
+static std::string readySnapshotOf(const std::string& run) {
+  return run + "-ready.snapshot";
 }
 
 static bool withoutSnapshot(const std::string& name) {
@@ -163,9 +168,9 @@ public:
     return std::vector<unsigned short>(_sound.samples().begin() + (std::ptrdiff_t) first, _sound.samples().end());
   }
 
-  std::vector<unsigned short> play() {
+  std::vector<unsigned short> play(const std::string& order) {
     const size_t before = samples();
-    type("Play the fugue", PLAYING_CYCLES);
+    type(order, PLAYING_CYCLES);
     return samplesSince(before);
   }
 
@@ -188,11 +193,11 @@ TEST_CASE("TWANG, in the run twang.json, plays the fugue, RED stops it, and the 
   musician.type("Load the FM microcode and boot again", MICROCODE_CYCLES);
   musician.type("Start TWANG", SMALLTALK_CYCLES);
   musician.type("Read the fugue", FILIN_CYCLES);
-  CHECK(loudnessOf(musician.play()) > 0);
+  CHECK(loudnessOf(musician.play(THE_FUGUE)) > 0);
   musician.choose(ASIDE, ANSWER_CYCLES);
   CHECK(musician.isSilent());
   musician.type("Take the sound of a cello", EDITOR_CYCLES);
-  const int cello = loudnessOf(musician.play());
+  const int cello = loudnessOf(musician.play(THE_FUGUE));
   musician.choose(ASIDE, ANSWER_CYCLES);
   musician.type("Open the curves of the cello", EDITOR_CYCLES);
   musician.station().writeScreen("twang.png");
@@ -200,7 +205,7 @@ TEST_CASE("TWANG, in the run twang.json, plays the fugue, RED stops it, and the 
   musician.dragAcross(VOLUME_START, VOLUME_END);
   musician.station().writeScreen("twang-volume.png");
   musician.choose(TIMBRE_QUIT, ANSWER_CYCLES);
-  CHECK(loudnessOf(musician.play()) > cello);
+  CHECK(loudnessOf(musician.play(THE_FUGUE)) > cello);
 }
 
 TEST_CASE("The score editor, in the run score-editor.json, writes two voices with the mouse, plays them, and reads back from the disk the song it kept, as its help says; written to build/InterimTests/score-editor.png" * doctest::skip(SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
@@ -236,25 +241,64 @@ TEST_CASE("The Sampling Music System, in the run sampling-music.json, plays the 
   musician.type("Start the Sampling Music System", SMALLTALK_CYCLES);
   musician.type("Do without the organ keyboard", ANSWER_CYCLES);
   musician.type("Read the fugue", FILIN_CYCLES);
-  const std::vector<unsigned short> first = musician.play();
+  const std::vector<unsigned short> first = musician.play(THE_FUGUE);
   CHECK(loudnessOf(first) > 0);
   musician.station().writeScreen("sampling-music.png");
   musician.choose(ASIDE, ANSWER_CYCLES);
   CHECK(musician.isSilent());
   musician.type("Take the sound of a sine wave", EDITOR_CYCLES);
-  CHECK(musician.play() != first);
+  CHECK(musician.play(THE_FUGUE) != first);
 }
 
-TEST_CASE("The run twang opened from its snapshot only needs its last order to play the fugue, and RED stops it" * doctest::skip(withoutSnapshot(TWANG_READY))) {
-  MusicianAtAnAlto musician("twang.json", TWANG_READY);
-  CHECK(loudnessOf(musician.play()) > 0);
+static void playsItsPieceFromTheDate(const std::string& piece) {
+  MusicianAtAnAlto musician(piece + ".json");
+  musician.type("Load the microcode and boot again", MICROCODE_CYCLES);
+  musician.type("Start Smalltalk-72 with the piece", SMALLTALK_CYCLES);
+  musician.type("Do without the organ keyboard", ANSWER_CYCLES);
+  musician.type("Leave all its keys up", ANSWER_CYCLES);
+  CHECK(loudnessOf(musician.play(THE_PIECE)) > 0);
+  musician.choose(ASIDE, ANSWER_CYCLES);
+  CHECK(musician.isSilent());
+  musician.station().writeScreen(piece + ".png");
+}
+
+TEST_CASE("The run chrisrock plays its piece from the date on, once it does without the organ keyboard, and RED stops it, as its help says; written to build/InterimTests/chrisrock.png" * doctest::skip(SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+  playsItsPieceFromTheDate("chrisrock");
+}
+
+TEST_CASE("The run fbrand3 plays its piece from the date on, once it does without the organ keyboard, and RED stops it, as its help says; written to build/InterimTests/fbrand3.png" * doctest::skip(SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+  playsItsPieceFromTheDate("fbrand3");
+}
+
+static void playsItsPieceFromItsSnapshot(const std::string& piece) {
+  MusicianAtAnAlto                  musician(piece + ".json", readySnapshotOf(piece));
+  const std::vector<unsigned short> whole = musician.play(THE_PIECE);
+  CHECK(loudnessOf(whole) > 0);
+  musician.choose(ASIDE, ANSWER_CYCLES);
+  CHECK(musician.isSilent());
+  const std::vector<unsigned short> fewer = musician.play(FEWER_VOICES);
+  CHECK(loudnessOf(fewer) > 0);
+  CHECK(fewer != whole);
+}
+
+TEST_CASE("The run chrisrock opened from its snapshot only needs its last orders to play the piece, whole or with fewer voices, and RED stops it" * doctest::skip(withoutSnapshot(readySnapshotOf("chrisrock")))) {
+  playsItsPieceFromItsSnapshot("chrisrock");
+}
+
+TEST_CASE("The run fbrand3 opened from its snapshot only needs its last orders to play the piece, whole or with fewer voices, and RED stops it" * doctest::skip(withoutSnapshot(readySnapshotOf("fbrand3")))) {
+  playsItsPieceFromItsSnapshot("fbrand3");
+}
+
+TEST_CASE("The run twang opened from its snapshot only needs its last order to play the fugue, and RED stops it" * doctest::skip(withoutSnapshot(readySnapshotOf("twang")))) {
+  MusicianAtAnAlto musician("twang.json", readySnapshotOf("twang"));
+  CHECK(loudnessOf(musician.play(THE_FUGUE)) > 0);
   musician.choose(ASIDE, ANSWER_CYCLES);
   CHECK(musician.isSilent());
 }
 
-TEST_CASE("The run sampling-music opened from its snapshot only needs its last order to play the fugue, and RED stops it" * doctest::skip(withoutSnapshot(SAMPLING_READY))) {
-  MusicianAtAnAlto musician("sampling-music.json", SAMPLING_READY);
-  CHECK(loudnessOf(musician.play()) > 0);
+TEST_CASE("The run sampling-music opened from its snapshot only needs its last order to play the fugue, and RED stops it" * doctest::skip(withoutSnapshot(readySnapshotOf("sampling-music")))) {
+  MusicianAtAnAlto musician("sampling-music.json", readySnapshotOf("sampling-music"));
+  CHECK(loudnessOf(musician.play(THE_FUGUE)) > 0);
   musician.choose(ASIDE, ANSWER_CYCLES);
   CHECK(musician.isSilent());
 }

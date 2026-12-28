@@ -938,6 +938,8 @@ TEST_CASE("The help of each demo has, from each of its snapshots, the steps that
     { { "rooms/network-telesil", "network-telesil" }, {} },
     { { "rooms/smalltalks", "four-smalltalks-repaired" }, { "Draw with the turtle", "Draw with its turtle", "Do the first demo of Steve Jobs' visit", "Ask it something", "Ask it for a number of 158 digits" } },
     { { "rooms/time-server", "time-server" }, { "Ask for the time" } },
+    { { "runs/chrisrock", "chrisrock-ready" }, { "Play it", "Hear only its first voice" } },
+    { { "runs/fbrand3", "fbrand3-ready" }, { "Play it", "Hear only its first voice" } },
     { { "runs/griffin", "griffin-three-altos" }, { "Put the points of a star", "Close it", "Delete it", "Open a picture of PARC", "See the rest", "Leave Griffin" } },
     { { "runs/optical-mouse", "optical-mouse-chip" }, { "Go closer", "See its eyes", "Find the signature", "See what the mouse sees", "Leave" } },
     { { "runs/pygmalion", "pygmalion-ready-to-teach" }, { "Make an icon", "Teach it to double", "Now it does it alone" } },
