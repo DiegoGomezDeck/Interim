@@ -1,0 +1,6 @@
+await 0 300000000 Alto Executive/
+run 10000000
+type 0 @compile-bounce.cm@\r
+await 0 3000000000 // BOUNCE is compiled
+run 20000000
+save 0 disks/diablo/bounce-in-progress.dsk

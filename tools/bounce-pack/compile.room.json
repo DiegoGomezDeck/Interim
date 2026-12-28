@@ -1,0 +1,10 @@
+{
+  "machines": [
+    {
+      "label": "BOUNCE",
+      "controlRAM": "1K",
+      "drive0": "disks/diablo/good/bounce-sources.dsk",
+      "drive1": null
+    }
+  ]
+}

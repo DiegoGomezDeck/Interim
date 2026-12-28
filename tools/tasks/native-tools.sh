@@ -94,6 +94,10 @@ buildTeleSilPack() {
    buildCompiledPack telesil.dsk44 TeleSil TeleSil.bcd "3 to 15"
 }
 
+buildBouncePack() {
+   buildCompiledPack bounce.dsk BOUNCE bounce.RUN "1 to 5"
+}
+
 buildPacks() {
    local failed=""
    buildIvyPack || failed="${failed} ivy"
@@ -104,6 +108,7 @@ buildPacks() {
    buildShazamPack || failed="${failed} shazam"
    buildPoplarPack || failed="${failed} poplar"
    buildTeleSilPack || failed="${failed} telesil"
+   buildBouncePack || failed="${failed} bounce"
    if [ -n "${failed}" ]; then
       echo "- These packs failed:${failed}. Run ./build-packs.sh again to make only those"
       return 1

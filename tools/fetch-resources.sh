@@ -16,7 +16,7 @@ readonly PRESERVATION="preservation"
 readonly DOCUMENTS="$PRESERVATION/schematics-manuals"
 readonly BACKGROUNDS="backgrounds"
 readonly SNAPSHOTS="snapshots"
-readonly BUILT_PACKS="disks/trident/ivy.dsk300 disks/diablo/tex.dsk44 disks/diablo/mockingbird.dsk44 disks/diablo/straw.dsk44 disks/diablo/beads.dsk44 disks/diablo/shazam.dsk disks/diablo/poplar.dsk44 disks/diablo/telesil.dsk44"
+readonly BUILT_PACKS="disks/trident/ivy.dsk300 disks/diablo/tex.dsk44 disks/diablo/mockingbird.dsk44 disks/diablo/straw.dsk44 disks/diablo/beads.dsk44 disks/diablo/shazam.dsk disks/diablo/poplar.dsk44 disks/diablo/telesil.dsk44 disks/diablo/bounce.dsk"
 
 readonly ALTO_FILES_URL="https://github.com/hsnaves/alto_files.git"
 readonly ALTO_FILES_COMMIT="04de73a891b9ff0d2f9b8d4824d3349e50c86ca5"
@@ -578,6 +578,10 @@ build_poplar_pack() {
   build_recipe_pack poplar programs.txt
 }
 
+build_bounce_pack() {
+  build_recipe_pack bounce
+}
+
 build_recipe_pack() {
   local program="$1"
   local name sha256 built image
@@ -1136,6 +1140,7 @@ main() {
   build_pack_once gypsy
   build_pygmalion_pack
   build_poplar_pack
+  build_bounce_pack
   build_pack_once tex
   build_pack_once mockingbird
   build_pack_once straw

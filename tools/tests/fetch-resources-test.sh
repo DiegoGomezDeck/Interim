@@ -754,6 +754,7 @@ runMainWithoutMirrors() {
       copy_14_sector_copydisks() { :; }
       build_pygmalion_pack() { :; }
       build_poplar_pack() { :; }
+      build_bounce_pack() { :; }
       build_grapevine_packs() { :; }
       build_pack_once() { echo "$1" >> "$ROOT/packs-built-once"; }
       repair_packs() { echo repair_packs >> "$ROOT/pack-steps"; }
@@ -1283,6 +1284,16 @@ runBuildRecipePack poplar > /dev/null 2>&1 || true
 assertEquals "$(fakePoplarPack)" "$(cat "${PACK}" 2>&1)" "build_poplar_pack adds our file once to the pack it already built"
 assertMissing "${SANDBOX}/recipes" "build_poplar_pack does not follow the recipe again when it already has the pack"
 
+assertEachRow "bounce-pack/pack" "bounce-sources\.dsk ${SHA256}" "tools/bounce-pack/pack pins the pack of the sources of BOUNCE to a sha256"
+assertEquals "$(sed -n 's/^readonly PACK_SHA256="\(.*\)"$/\1/p' "${ROOT}/recoveries/alto/bounce/build-bounce-pack.sh")" "$(cut -d ' ' -f 2 "${ROOT}/tools/bounce-pack/pack")" "tools/bounce-pack/pack pins the pack that the recipe of BOUNCE builds"
+mkdir -p "${SANDBOX}/tools/bounce-pack"
+echo "bounce-sources.dsk $(echo "the pack of the recipe" | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/bounce-pack/pack"
+installRecipe bounce 'echo "the pack of the recipe" > "$1"'
+STATUS=0
+runBuildRecipePack bounce > /dev/null 2>&1 || STATUS=$?
+assertEquals "0" "${STATUS}" "build_bounce_pack builds the pack of the sources of BOUNCE to its pinned sha256"
+assertEquals "the pack of the recipe" "$(cat "${CACHE}/converted-disks/bounce-sources.dsk" 2>&1)" "build_bounce_pack takes the pack that the recipe writes"
+
 assertEachRow "tex-pack/files" "https://xeroxparcarchive\.computerhistory\.org/[^ ]+![0-9]+ [^ /]+ ${SHA256}" \
    "tools/tex-pack/files pins each file of TeX in the second PARC archive to a sha256, with its name"
 assertNoRepeated "tex-pack/files" 2 "tools/tex-pack/files names nothing twice"
@@ -1571,6 +1582,7 @@ echo "the pack of Beads" > "${INSTALLED}/disks/diablo/beads.dsk44"
 echo "the pack of SHAZAM" > "${INSTALLED}/disks/diablo/shazam.dsk"
 echo "the pack of Poplar" > "${INSTALLED}/disks/diablo/poplar.dsk44"
 echo "the pack of TeleSil" > "${INSTALLED}/disks/diablo/telesil.dsk44"
+echo "the pack of BOUNCE" > "${INSTALLED}/disks/diablo/bounce.dsk"
 echo "the pack of Ivy, compressed" > "${INSTALLED}/disks/trident/ivy.dsk300.gz"
 OUTPUT="$(runMainWithoutMirrors --write-manifest 2>&1)" || true
 assertEquals "the pack of Ivy" "$(cat "${INSTALLED}/disks/trident/ivy.dsk300" 2>&1)" "fetch-resources keeps the pack of Ivy, which build-ivy-pack builds and nothing fetches"
@@ -1588,6 +1600,8 @@ assertEquals "the pack of Poplar" "$(cat "${INSTALLED}/disks/diablo/poplar.dsk44
 assertEquals "0" "$(grep -c "poplar.dsk44" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of Poplar, which each computer builds"
 assertEquals "the pack of TeleSil" "$(cat "${INSTALLED}/disks/diablo/telesil.dsk44" 2>&1)" "fetch-resources keeps the pack of TeleSil, which build-telesil-pack builds and nothing fetches"
 assertEquals "0" "$(grep -c "telesil.dsk44" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of TeleSil, which each computer builds"
+assertEquals "the pack of BOUNCE" "$(cat "${INSTALLED}/disks/diablo/bounce.dsk" 2>&1)" "fetch-resources keeps the pack of BOUNCE, which build-bounce-pack builds and nothing fetches"
+assertEquals "0" "$(grep -c "bounce.dsk" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of BOUNCE, which each computer builds"
 assertMissing "${INSTALLED}/disks/trident/ivy.dsk300.gz" "fetch-resources removes the compressed copy of the pack of Ivy that serve-wasm used to write"
 assertEquals "0" "$(grep -c "ivy.dsk300" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of Ivy, which each computer builds"
 assertEquals "fetch-resources: removed restricted/disks/trident/ivy.dsk300.gz" "$(grep "ivy.dsk300" <<< "${OUTPUT}")" "fetch-resources says that it removed that copy, and not the pack of Ivy"
