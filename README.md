@@ -95,6 +95,12 @@ After `git pull`, run `./run-web.sh` again. For the iPad and iPhone, run `./fetc
 In the Lobby choose **Pinball**. The Alto starts from its disk and, in a few seconds, shows the Executive, where you type commands. The help has the command to type, `Pinball`, what you will see, and the keys of the game. Using Interim, below the help, says which key of today is each key of the Alto and how to press the three buttons of its mouse.
 The help is on the right; where it does not fit, the tab at the right edge opens it on the web, and a swipe in from that edge on the iPad and iPhone.
 
+## Ports by others
+
+Each one lives in its own repository, and its author looks after it:
+
+- [Interim.app](https://github.com/probonopd/Interim.app), by Simon Peter: a native app for the Gershwin desktop, made with GNUstep. The Alto stands on a desk, with its keyboard, keyset, mouse and disk drive.
+
 ## What it emulates
 
 The Alto I and the Alto II XM, with their microcode PROMs and control RAM, Diablo and Trident disks, display, keyboard, mouse and keyset,
