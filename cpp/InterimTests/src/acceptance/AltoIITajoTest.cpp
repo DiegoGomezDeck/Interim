@@ -29,6 +29,15 @@ static const long long   MOUSE_CYCLES           = 5000000;
 static const int         MAX_PAUSES             = 50;
 static const ScreenPoint BELOW_THE_WINDOWS      = { 300, 700 };
 static const ScreenPoint CATALOGUE              = { 105, 163 };
+static const int         MORE_CATALOGUES        = 3;
+static const long long   CATALOGUES_READ_CYCLES = 100000000;
+static const int         BESIDE_THE_EDGE        = 110;
+static const int         BESIDE_THE_WINDOW      = 60;
+static const int         LEFT_EDGE              = 86;
+static const int         TOP_OF_THE_LIST        = 252;
+static const int         END_OF_THE_LIST        = 466;
+static const ScreenPoint IN_THE_LIST            = { 300, 300 };
+static const ScreenPoint MENU_BEHIND            = { 280, 275 };
 static const ScreenPoint MIDDLE_OF_THE_TITLE    = { 300, 133 };
 static const ScreenPoint LEFT_OF_THE_TITLE      = { 130, 133 };
 static const ScreenPoint TITLE_OF_THE_SMALL_BOX = { 122, 136 };
@@ -105,7 +114,22 @@ static void holdYellow(CabledRoomRun* roomRun, const ScreenPoint& from, const Sc
   roomRun->runFor(PAUSE_CYCLES);
 }
 
-TEST_CASE("Tajo, in the run tajo.json, lists the PROMs of Blow, puts its window away and back, makes it smaller over that of the Executive, opens a file in a window, writes a memo in another and keeps it on the disk, as its help says" * doctest::skip(WITHOUT_PACK || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+static void openScrollBar(CabledRoomRun* roomRun, int y) {
+  moveTo(roomRun, { BESIDE_THE_EDGE, y });
+  moveTo(roomRun, { BESIDE_THE_WINDOW, y });
+  moveTo(roomRun, { LEFT_EDGE, y });
+}
+
+static void jumpAlongScrollBar(CabledRoomRun* roomRun, int y) {
+  openScrollBar(roomRun, y);
+  roomRun->station(0).press(MouseButton::YELLOW);
+  roomRun->runFor(MOUSE_CYCLES);
+  roomRun->station(0).release(MouseButton::YELLOW);
+  roomRun->runFor(2 * PAUSE_CYCLES);
+  moveTo(roomRun, IN_THE_LIST);
+}
+
+TEST_CASE("Tajo, in the run tajo.json, lists the PROMs of Blow, goes along the list with the bar of its left edge, brings a menu from behind another, puts its window away and back, fills its area with it and undoes it, makes it smaller over that of the Executive, opens a file in a window, writes a memo in another and keeps it on the disk, as its help says" * doctest::skip(WITHOUT_PACK || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const Room     room      = tajo();
   const ALFont   executive = ALFontFile::read(AltoFonts::gacha12VeryThin());
   const ALFont   windows   = ALFontFile::read(AltoFonts::gacha10());
@@ -119,11 +143,43 @@ TEST_CASE("Tajo, in the run tajo.json, lists the PROMs of Blow, puts its window 
   click(&roomRun, MouseButton::RED, CATALOGUE);
   see(&roomRun, windows, "HM7003");
 
+  for (int time = 0; time < MORE_CATALOGUES; time++) {
+    click(&roomRun, MouseButton::RED, CATALOGUE);
+    roomRun.runFor(PAUSE_CYCLES);
+  }
+  roomRun.runFor(CATALOGUES_READ_CYCLES);
+  REQUIRE(shows(&roomRun, windows, "F93427"));
+  jumpAlongScrollBar(&roomRun, END_OF_THE_LIST);
+  CHECK_FALSE(shows(&roomRun, windows, "F93427"));
+  alto.writeScreen("tajo-scroll-bar.png");
+  jumpAlongScrollBar(&roomRun, TOP_OF_THE_LIST);
+  CHECK(shows(&roomRun, windows, "F93427"));
+
+  pointAt(&roomRun, IN_THE_LIST);
+  alto.press(MouseButton::YELLOW);
+  see(&roomRun, windows, "Norm..Insert");
+  moveTo(&roomRun, MENU_BEHIND);
+  alto.press(MouseButton::RED);
+  roomRun.runFor(MOUSE_CYCLES);
+  alto.release(MouseButton::RED);
+  see(&roomRun, windows, "Deactivate");
+  CHECK_FALSE(shows(&roomRun, windows, "Norm..Insert"));
+  moveTo(&roomRun, BELOW_THE_WINDOWS);
+  alto.release(MouseButton::YELLOW);
+  roomRun.runFor(PAUSE_CYCLES);
+
   click(&roomRun, MouseButton::BLUE, MIDDLE_OF_THE_TITLE);
   see(&roomRun, windows, "27-Oct-80");
   CHECK_FALSE(shows(&roomRun, windows, "HM7003"));
   click(&roomRun, MouseButton::BLUE, TITLE_OF_THE_SMALL_BOX);
   see(&roomRun, windows, "HM7003");
+
+  CHECK_FALSE(shows(&roomRun, windows, "}"));
+  click(&roomRun, MouseButton::RED, MIDDLE_OF_THE_TITLE);
+  see(&roomRun, windows, "}");
+  click(&roomRun, MouseButton::RED, MIDDLE_OF_THE_TITLE);
+  roomRun.runFor(PAUSE_CYCLES);
+  CHECK_FALSE(shows(&roomRun, windows, "}"));
 
   holdYellow(&roomRun, LEFT_OF_THE_TITLE, NEW_CORNER);
   see(&roomRun, windows, "27-Oct-80");
