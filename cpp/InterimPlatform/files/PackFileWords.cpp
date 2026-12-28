@@ -1,6 +1,5 @@
 #include "PackFileWords.hpp"
 
-#include "filesystem/AltoFile.hpp"
 #include "filesystem/FileWords.hpp"
 #include "filesystem/SysDir.hpp"
 
@@ -13,11 +12,15 @@ std::string PackFileWords::nameOf(const LeaderPage& leader) {
   return name;
 }
 
+bool PackFileWords::isOn(const DiskPack& pack, const AltoFile& file) {
+  return file.leader().cylinder() < pack.geometry().cylinders();
+}
+
 std::vector<unsigned short> PackFileWords::of(const DiskPack& pack, const std::string& name) {
   SysDir files(&pack);
   while (files.hasNext()) {
     const AltoFile file = files.next();
-    if (nameOf(file.leaderPage()) == name) {
+    if (isOn(pack, file) && nameOf(file.leaderPage()) == name) {
       const int                   length = file.length();
       std::vector<unsigned short> words;
       FileWords                   data(&pack, file.leader());

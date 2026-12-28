@@ -73,3 +73,18 @@ TEST_CASE("PackFileWords gives no words for a file SysDir does not name") {
   builder.writeLeader(FIRST_LEADER_VDA, "first.run", 0, 0);
   CHECK(PackFileWords::of(pack, "other.run").empty());
 }
+
+TEST_CASE("PackFileWords leaves out a file that begins past the cylinders of the pack, on the second drive of a disk of two, and finds the next one") {
+  DiskPackFake    pack(1);
+  AltoPackBuilder builder(pack);
+  const int       secondDriveVDA = 24;
+  const int       leaderVDA      = 10;
+  builder.writeSysDir(SYSDIR_DATA_VDA, {secondDriveVDA, leaderVDA});
+  builder.chainPages({secondDriveVDA, 25}, 2);
+  builder.writeLeader(secondDriveVDA, "first.run", 0, 0);
+  builder.chainPages({leaderVDA, 11}, 2);
+  builder.writeLeader(leaderVDA, "other.run", 0, 0);
+  builder.writeData(11, 0, FIRST_WORD);
+  CHECK(PackFileWords::of(pack, "first.run").empty());
+  CHECK(PackFileWords::of(pack, "other.run") == std::vector<unsigned short>({FIRST_WORD}));
+}
