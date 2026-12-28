@@ -107,16 +107,16 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      URL, name in the pack and sha256; `pack` has the name of the pack and its sha256. They go into a copy of ContrAlto's `music.dsk`,
      whose OS is that of April 15, 1975: Gypsy does not start on the later ones. `tools/prepare-pack-for-1975-os` then does what
      `par` does not: that OS reads the free pages in `sys.stat`, and Gypsy wants the spare word of every file in `SysDir` to be 0.
-   - `tools/pygmalion-pack/`: `pygmalion.dsk`, with Smalltalk-72 and Pygmalion (1975). No image of its pack is known: its published recipe,
-     [pygmalion](https://github.com/DiegoGomezDeck/parc-recoveries/tree/main/alto/pygmalion), pinned by commit, makes it from the listing of the thesis and
+   - `tools/pygmalion-pack/`: `pygmalion.dsk`, with Smalltalk-72 and Pygmalion (1975). No image of its pack is known: its recipe,
+     [pygmalion](../recoveries/alto/pygmalion/README.md), makes it from the listing of the thesis and
      ContrAlto's `animation.dsk`. It needs `python3` and `patch`. `pack` has the name of the pack and its sha256. The pack stays in
      `resources/.cache`, so the recipe runs only once.
    - `tools/simpulafns-pack/`: `simpulafns.dsk`, with Smalltalk-72 and SIMPULAFNS (1977). No disk with it is known. `simpulafns.txt` is the listing of PARC, copied from
      [its two pages](https://archive.computerhistory.org/resources/access/text/2024/02/102805414-05-01-acc.pdf) (19 and 20 of the PDF), and `simpulafns.txt.patch` the three characters that we change in it.
      `manual.txt` has three lines of page 120 of the [Smalltalk-72 manual](https://archive.computerhistory.org/resources/access/text/2024/06/102739370-05-0004-acc.pdf) of 1976. `tools/smalltalk-72-source` writes
      them as Smalltalk-72 reads them. `pack-files` names what the pack has, all the rest from ContrAlto 2's `animation.dsk`, and `pack` its name and its sha256. The texts are PARC's, and Interim's license does not cover them.
-   - `tools/poplar-pack/`: `poplar-sources.dsk44`, with all that an Alto needs to compile Poplar (1979), a Diablo 44 pack. No image of its pack is known: its published recipe,
-     [poplar](https://github.com/DiegoGomezDeck/parc-recoveries/tree/main/alto/poplar), pinned by the same commit, makes it from the printed listing and the Mesa 5 compiler, and says what in it
+   - `tools/poplar-pack/`: `poplar-sources.dsk44`, with all that an Alto needs to compile Poplar (1979), a Diablo 44 pack. No image of its pack is known: its recipe,
+     [poplar](../recoveries/alto/poplar/README.md), makes it from the printed listing and the Mesa 5 compiler, and says what in it
      is not PARC's. We add `programs.txt`, the file that the run `poplar` puts in order. `pack` has the name of the pack and its sha256.
    - `tools/tex-pack/`: `tex-sources.dsk44`, with all that an Alto needs to compile TeX (1980), a Diablo 44 pack, as a Diablo 31
      fills up before the end. `system-files` has the Mesa 6 compiler and its definitions, `files` the sources in the

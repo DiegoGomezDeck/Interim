@@ -57,7 +57,7 @@ changed the computers that came after, or whose story should not be lost, have a
   system in windows. Its pack is that of the run `st76boot`, very probably the only one with Smalltalk-74 that was saved. It has a snapshot with the menu repaired.
 - Icons: the run `pygmalion` is Pygmalion, of 1975, by David Canfield Smith, where icons took their name: you show it with the mouse how to double a 5,
   and it doubles a 21 by itself; it also works out a factorial, step by step. Its disk was lost: the program is the listing of the thesis, typed in, with changes of ours to
-  run. It has two snapshots, as it takes a quarter of an hour to start. `./fetch-resources.sh` builds its pack with the published recipe [pygmalion](https://github.com/DiegoGomezDeck/parc-recoveries/tree/main/alto/pygmalion).
+  run. It has two snapshots, as it takes a quarter of an hour to start. `./fetch-resources.sh` builds its pack with the recipe [pygmalion](../recoveries/alto/pygmalion/README.md).
 - Simulation: the run `simpulafns` has polygons that jump about, each when its turn comes: a list of events in order of time, as in Simula, the example of simulation of the Smalltalk-72
   manual of 1976. No disk with it is known: it is typed in from two pages printed at PARC in January 1977. It has a snapshot with eight polygons moving.
 - Animation: the run `shazam` is SHAZAM, of 1974 and 1975, by Ron Baecker and Tom Horsley, in Smalltalk-72, for children: you draw a ball, show with the mouse how it
@@ -95,7 +95,7 @@ changed the computers that came after, or whose story should not be lost, have a
   `./fetch-resources.sh` builds its pack from the programs in the archive of the Computer History Museum.
 - A language for texts: `poplar`, of 1978 and 1979, by Jim Morris, Eric Schmidt and Philip Wadler, cuts a phrase into words, reads a date, puts a file in order, and has a list with
   no end, as it works out nothing until it is needed. No disk with it is known: `./build-poplar-pack.sh`, after `./fetch-resources.sh`, has an Alto compile the copy of its printed
-  listing, once, in 4 to 15 minutes, as the published recipe [poplar](https://github.com/DiegoGomezDeck/parc-recoveries/tree/main/alto/poplar) tells. How it reads files is ours,
+  listing, once, in 4 to 15 minutes, as the recipe [poplar](../recoveries/alto/poplar/README.md) tells. How it reads files is ours,
   and `exec` is missing.
 - Work without paper: `cholla` is what PARC used in the clean room where it made chips. You take a lot of wafers through a step: its bulletin board, its steps,
   the instructions of the furnace, an original recipe of 1983, and a form for the measurements. The lot is invented: `tools/cholla-pack/` has it.
@@ -123,7 +123,7 @@ changed the computers that came after, or whose story should not be lost, have a
   the circuit and the wiring of the optical mouse, and the 900 little squares of its chip. `./fetch-resources.sh` adds them to a copy of the pack of `stancsl`.
 - `optical-mouse` opens in Icarus the chip itself, of December 1981, by Richard Lyon and Martin Haeberli: its 16 light sensors, the names of the moves it tells apart, and the
   corner where LYON and EYE cross. It has a snapshot with the whole chip drawn. `./fetch-resources.sh` builds its pack, the one of the recipe
-  [optical-mouse](https://github.com/DiegoGomezDeck/parc-recoveries/tree/main/alto/optical-mouse).
+  [optical-mouse](../recoveries/alto/optical-mouse/README.md).
 - `speech-chip` opens in Icarus the drawing of Synth, a chip by Jim Cherry: the filter of a machine that speaks, not the whole machine. In its corners are its name with a mouth,
   the name of its author, and the squares where the sound goes in and the voice comes out. The chips that were tested were of an earlier version than this one, of August 1981.
   It has a snapshot with the whole chip drawn. `./fetch-resources.sh` builds its pack.

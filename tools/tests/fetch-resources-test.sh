@@ -596,23 +596,17 @@ runBuildRecipePack() {
    rm -f "${SANDBOX}/recipes"
    PATH="${FAKE_BIN}:${PATH}" bash -c '
       source "$1"
-      readonly RECORDS="$2"
-      readonly PROGRAM="$3"
-      fetch_repository() {
-         [ -z "${FAILING_REPOSITORY:-}" ] || return 1
-         echo "$1 $2" >> "$RECORDS/recipes"
-         mkdir -p "$3/alto/$PROGRAM"
-         cp "$RECORDS/recipe-of-$PROGRAM" "$3/alto/$PROGRAM/build-$PROGRAM-pack.sh"
-      }
       mkdir -p "$CONVERTED_DISKS"
-      "build_${PROGRAM}_pack"
+      "build_$2_pack"
       printf "%s" "$NOT_DOWNLOADED"
-   ' runBuildRecipePack "${SANDBOX}/tools/fetch-resources.sh" "${SANDBOX}" "$1"
+   ' runBuildRecipePack "${SANDBOX}/tools/fetch-resources.sh" "$1"
 }
 
 installRecipe() {
-   printf '#!/bin/bash\n%s\n' "$2" > "${SANDBOX}/recipe-of-$1"
-   chmod +x "${SANDBOX}/recipe-of-$1"
+   local recipe="${SANDBOX}/recoveries/alto/$1"
+   mkdir -p "${recipe}"
+   printf '#!/bin/bash\necho "$0" >> "%s"\n%s\n' "${SANDBOX}/recipes" "$2" > "${recipe}/build-$1-pack.sh"
+   chmod +x "${recipe}/build-$1-pack.sh"
 }
 
 runRepairPacks() {
@@ -1208,17 +1202,12 @@ assertMissing "${PACK}" "build_pygmalion_pack leaves out the pack of Pygmalion w
 assertContains "${OUTPUT}" "fetch-resources: leaving out pygmalion.dsk, whose recipe did not build it" "build_pygmalion_pack says that it leaves out the pack"
 assertEquals "could not build pygmalion.dsk with its recipe" "$(tail -1 <<< "${OUTPUT}")" "build_pygmalion_pack notes that the recipe failed, and not that it could not be downloaded"
 
-OUTPUT="$(FAILING_REPOSITORY=yes runBuildRecipePack pygmalion 2>&1)" || true
-assertMissing "${PACK}" "build_pygmalion_pack leaves out the pack of Pygmalion when it cannot download the recipes"
-assertContains "${OUTPUT}" "fetch-resources: leaving out pygmalion.dsk, whose recipe could not be downloaded" "build_pygmalion_pack says that it leaves out the pack for lack of its recipe"
-assertEquals "could not get https://github.com/DiegoGomezDeck/parc-recoveries.git" "$(tail -1 <<< "${OUTPUT}")" "build_pygmalion_pack notes the recipes among what could not be downloaded"
-
 installRecipe pygmalion 'echo "the pack of Pygmalion" > "$1"'
 STATUS=0
 runBuildRecipePack pygmalion > /dev/null 2>&1 || STATUS=$?
 assertEquals "0" "${STATUS}" "build_pygmalion_pack builds the pack of Pygmalion to its pinned sha256"
 assertEquals "the pack of Pygmalion" "$(cat "${PACK}" 2>&1)" "build_pygmalion_pack takes the pack that the recipe writes"
-assertEquals "yes" "$(passes grep -qxE 'https://github\.com/DiegoGomezDeck/parc-recoveries\.git [0-9a-f]{40}' "${SANDBOX}/recipes")" "build_pygmalion_pack takes the published recipe at a pinned commit"
+assertEquals "${SANDBOX}/recoveries/alto/pygmalion/build-pygmalion-pack.sh" "$(cat "${SANDBOX}/recipes" 2>&1)" "build_pygmalion_pack follows the recipe of this repository"
 
 rm -f "${PACK}"
 runBuildRecipePack pygmalion > /dev/null 2>&1 || true

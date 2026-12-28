@@ -24,13 +24,10 @@ readonly CONTRALTO2_URL="https://github.com/jdersch/Contralto2.git"
 readonly CONTRALTO2_COMMIT="e3681fbc30d129172b4c306aaee8c4e71ae1a458"
 readonly PALO_URL="https://github.com/hsnaves/palo.git"
 readonly PALO_COMMIT="5998a08186660786566d16b57f386d90083012d9"
-readonly PARC_RECOVERIES_URL="https://github.com/DiegoGomezDeck/parc-recoveries.git"
-readonly PARC_RECOVERIES_COMMIT="d64f94dedd237796e9a7afbbacd9f4a410f57cfb"
 
 readonly ALTO_FILES="$CACHE/alto_files"
 readonly CONTRALTO2="$CACHE/Contralto2"
 readonly PALO="$CACHE/palo"
-readonly PARC_RECOVERIES="$CACHE/parc-recoveries"
 readonly PAR="$CACHE/par"
 readonly PAR_DIABLO44="$CACHE/par-diablo44"
 readonly PAR_14_SECTORS="$CACHE/par-14-sectors"
@@ -48,6 +45,7 @@ readonly FOURTEEN_SECTOR_DRIVE1="$FOURTEEN_SECTOR_DISKS/drive1"
 readonly FOURTEEN_SECTOR_FILES="$CACHE/14-sector-files"
 readonly UNCOPIED_FILE_NAMES=">SysDir. DiskDescriptor. Sys.Boot. Swat. Swatee."
 
+readonly RECIPES="$ROOT/recoveries/alto"
 readonly GITHUB_DISKS="$ROOT/tools/github-disks"
 readonly CHM_COPYDISKS="$ROOT/tools/chm-copydisks"
 readonly CHM_COPYDISK_PAIRS="$ROOT/tools/chm-copydisk-pairs"
@@ -564,11 +562,6 @@ build_recipe_pack() {
   built="$(sources_downloads "$program")/$name"
   image="$(sources_image "$program")"
   if [ ! -e "$built" ] || ! has_digest 256 "$sha256" "$built"; then
-    if ! fetch_repository "$PARC_RECOVERIES_URL" "$PARC_RECOVERIES_COMMIT" "$PARC_RECOVERIES"; then
-      log "leaving out $name, whose recipe could not be downloaded" >&2
-      note_not_downloaded "$PARC_RECOVERIES_URL"
-      return
-    fi
     if ! follow_recipe "$program" "$built" > "$image.log"; then
       log "leaving out $name, whose recipe did not build it" >&2
       note_not_built "$name"
@@ -585,7 +578,7 @@ build_recipe_pack() {
 follow_recipe() {
   local program="$1" pack="$2"
   mkdir -p "$(dirname "$pack")"
-  LC_ALL=C "$PARC_RECOVERIES/alto/$program/build-$program-pack.sh" "$pack"
+  LC_ALL=C "$RECIPES/$program/build-$program-pack.sh" "$pack"
 }
 
 build_tex_pack() {
