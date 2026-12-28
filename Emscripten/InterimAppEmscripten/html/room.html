@@ -339,6 +339,7 @@
     <script src="alto-printer.js"></script>
     <script src="alto-turns.js"></script>
     <script src="help-panel.js"></script>
+    <script src="page-log.js"></script>
     <script src="alto-card.js"></script>
     <script src="origins-list.js"></script>
     <script src="printed-sheets.js"></script>
@@ -709,6 +710,7 @@
 
       function showThePower(machine, isOff) {
         isAltoOff[machine] = isOff;
+        log.powered(machine, !isOff);
         offs[machine].show(isOff);
         cards[machine].showPower(isOff);
         if (isOff) {
@@ -783,6 +785,7 @@
       }
 
       function restartTheLane(lane) {
+        log.startsAgain();
         lanes[lane].forEach(function(machine) { enableTheAlto(machine, false); });
         fetchTheFilesOf(lanes[lane]).then(function(fetched) {
           workers[lane].terminate();
@@ -842,10 +845,12 @@
       function pauseOrResume(isPaused) {
         workers.forEach(function(worker) { worker.postMessage({ kind: isPaused ? "pause" : "resume" }); });
         if (isPaused) {
+          log.pause();
           document.exitPointerLock();
           document.getElementById("roomResume").focus({ preventScroll: true });
         }
         else {
+          log.resume();
           giveTheAltoTheKeyboard();
         }
       }
@@ -872,6 +877,7 @@
 
       function workerStarted(message, worker) {
         started.add(worker);
+        lanes[workers.indexOf(worker)].forEach(function(machine) { log.ready(machine); });
         if (started.size === workers.length) {
           showThatItRuns();
           machineRuns.forEach(function(run, machine) { enableTheAlto(machine, true); });
@@ -884,16 +890,26 @@
         Module.playRoomSound(message.cycles, message.samples);
       }
 
+      function showTheSpeed(message) {
+        Module.onAltoSpeed(message.machine, message.text, message.belowRealTime);
+        log.ran(message.machine, message.cycles, message.millis);
+      }
+
+      function showTheHalt(message) {
+        Module.onAltoHalted(message.machine, message.reason, message.cycles);
+        log.halted(message.machine, message.reason, message.cycles);
+      }
+
       var WORKER_MESSAGES = {
         started: workerStarted,
         failure: function(message) { showThatItIsNotStarted({ message: message.text }); },
         frame: drawFrame,
         cycles: function(message) { cycles[message.machine] = message.cycles; },
-        speed: function(message) { Module.onAltoSpeed(message.machine, message.text, message.belowRealTime); },
+        speed: showTheSpeed,
         speedBars: function(message) { Module.onAltoSpeedBars(message.machine, message.speed); },
         activity: function(message) { Module.onAltoActivity(message.machine, message.json); },
         power: function(message) { showThePower(message.machine, message.isOff); },
-        halted: function(message) { Module.onAltoHalted(message.machine, message.reason, message.cycles); },
+        halted: showTheHalt,
         pagePrinted: function(message) { Module.onAltoPagePrinted(message.machine, message.pages, message.png); },
         printedPagesPDF: function(message) { cards[message.machine].takePDF(message.bytes); },
         pack: function(message) { cards[message.machine].savePack(message.unit, message.bytes); },
@@ -1162,6 +1178,7 @@
 
       function showThatItIsNotStarted(failure) {
         notice.sendToTheLobby("Not started: " + failure.message);
+        runtime.ready.then(function() { log.notStarted(failure.message); });
       }
 
       function onlyTheSaved(snapshots) {
@@ -1186,9 +1203,10 @@
             fetching.abort();
             choice.close();
             showTheHelpOf(snapshot, opened.notes);
-            startFromSnapshot(url, opened).catch(showThatItIsNotStarted);
+            startFromSnapshot(url, opened, snapshot.label).catch(showThatItIsNotStarted);
           }, function(failure) {
             refuse(failure.message);
+            log.snapshotRefused(snapshot.label, failure.message);
             showStatus("That snapshot does not open. Choose another start.");
           });
         });
@@ -1215,8 +1233,9 @@
         });
       }
 
-      function startFromSnapshot(url, opened) {
+      function startFromSnapshot(url, opened, name) {
         introduceTheRoom(url, opened.text);
+        log.startsFromSnapshot(url, opened.text, name);
         showStatus("Starting from the snapshot ...");
         return showTheAltos(url, opened.text).then(function() {
           return Promise.all([opened.hasPROMs ? NO_PROMS : fetchPROMsOf(machineRuns), wholeSnapshot(url, opened)]);
@@ -1239,20 +1258,23 @@
       }
 
       function startFromScratch(url, text) {
+        log.startsFromScratch(url, text);
         return showTheAltos(url, text).then(showTheAltosThatWaitForTheirButton).then(function() { return fetchTheFilesOf(Array.from(machineRuns.keys())); }).then(startTheWorkers);
       }
 
       function openTheSnapshot(name, reading) {
         Promise.all([reading, runtime.ready]).then(function(fetched) {
           var bytes   = fetched[0];
+          var label   = name.replace(/\.snapshot$/, "");
           var carried = Module.roomCarriedBy(bytes);
           if (carried.problem !== undefined) {
+            log.snapshotRefused(label, carried.problem);
             throw new Error(carried.problem);
           }
           if (carried.notes !== "") {
-            showTheHelpOf({ label: name.replace(/\.snapshot$/, ""), help: "" }, carried.notes);
+            showTheHelpOf({ label: label, help: "" }, carried.notes);
           }
-          return startFromSnapshot(carried.file, { bytes: bytes, text: carried.text, hasPROMs: carried.hasPROMs, packs: carried.packs });
+          return startFromSnapshot(carried.file, { bytes: bytes, text: carried.text, hasPROMs: carried.hasPROMs, packs: carried.packs }, label);
         }).catch(showThatItIsNotStarted);
       }
 
@@ -1369,11 +1391,13 @@
       var workerOf               = {};
       var started                = new Set();
       var snapshotTakers         = new Map();
-      var saving                 = SaveSnapshot(document.getElementById("saveQuestion"), takeTheSnapshot, snapshotToSave);
+      var saving                 = SaveSnapshot(document.getElementById("saveQuestion"), takeTheSnapshot, snapshotToSave, function() { return log; });
       var powering               = PowerQuestion(document.getElementById("powerQuestion"), powerOff);
       var pausing                = RoomPause(document.getElementById("roomPause"), document.getElementById("roomPaused"), pauseOrResume);
       var focusingPress          = false;
       var runtime                = {};
+      var pageLog                = PageLog();
+      var log                    = null;
       runtime.ready              = new Promise(function(resolve) { runtime.started = resolve; });
       window.interimHalts        = [];
       window.interimSoundSamples = {};
@@ -1407,6 +1431,7 @@
       var Module = {
         onRuntimeInitialized: function() {
           window.interimReady = true;
+          log                 = pageLog.start();
           runtime.started();
           HelpPanel(document.getElementById("roomUsingInterim"), typeOn).showUsingInterim();
         },

@@ -49,6 +49,10 @@ This folder is outside `cpp/`, so Babel never converts it.
     hands it the events the page posts.
   - `MonospaceConsoleText`: a text as one `console.log` format, `%c` and its `%` signs doubled, with the monospace style
     that keeps its columns.
+  - `LogSink_Emscripten`: the `LogSink` (`cpp/InterimHost/log`) that writes each line with `console.log`.
+  - `PageLog_Emscripten`: embind's `PageLog`, the log of a page: its version, the room that starts and from where, or why it
+    does not, and what the Workers of its lanes tell the page: each Alto ready, its speed, of which it logs only that the
+    room turns slow or is back to real time, a halt; and the snapshots saved, not saved and refused.
   - `FetchedRunFolder`: the `RunFolder` of the run files the lobby fetched, each named with its folder
     (`runs/games.json`), so a `RunCatalogue` reads them and says what is wrong with one as `room.html` does.
   - `LauncherRuns_Emscripten`: embind's `LauncherRuns`, the runs of the lobby: a `RunCatalogue` of a
@@ -101,7 +105,8 @@ This folder is outside `cpp/`, so Babel never converts it.
   so no text scrolls the page sideways), `html/pressed-buttons.js` (every page and every help loads it: a button, a card of the lobby or the title of a part that folds has the class `pressed` while
   it is held, and for at least 200 ms, so that a quick tap can be seen, also in a video of the screen; a finger that scrolls presses nothing, a button worked with the keyboard or by a script looks pressed too, and
   the action of the button never waits),
-  `html/favicon.ico` and
+  `html/page-log.js` (the lobby and the rooms start their `PageLog` with it, and with the version in `help/shared/version.html`. To read the log, open the
+  browser's console and filter by `Interim:`), `html/favicon.ico` and
   `html/icons/` (the Interim icons both pages link: PNGs of 16, 32, 48, 192 and 512 pixels and the 180 pixel
   apple-touch-icon), `html/room.html` (the page of a room) and `html/room-worker.js` (the Web Worker of each lane of a room, see "Rooms"); the build copies
   `resources/runs/` (the run files), `resources/rooms/` (the room files) and `resources/help/` (their helps, as `help/`, and the pictures of the Encyclopedia, as `encyclopedia/pictures/`), which every host reads, next to the page, and writes

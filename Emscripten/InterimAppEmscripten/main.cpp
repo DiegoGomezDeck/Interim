@@ -10,6 +10,7 @@
 #include "MonospaceConsoleText.hpp"
 #include "NamedSnapshot.hpp"
 #include "Origins_Emscripten.hpp"
+#include "PageLog_Emscripten.hpp"
 #include "PasteShortcut.hpp"
 #include "Room.hpp"
 #include "RoomJSON.hpp"
@@ -549,6 +550,22 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("helpHTML", &HelpText_Emscripten::html);
   emscripten::function("helpTurns", &HelpText_Emscripten::turns);
   emscripten::function("showMarkedText", &MarkedTextElement_Emscripten::show);
+  emscripten::class_<PageLog_Emscripten>("PageLog")
+    .constructor<>()
+    .function("version", &PageLog_Emscripten::version)
+    .function("startsFromScratch", &PageLog_Emscripten::startsFromScratch)
+    .function("startsFromSnapshot", &PageLog_Emscripten::startsFromSnapshot)
+    .function("startsAgain", &PageLog_Emscripten::startsAgain)
+    .function("notStarted", &PageLog_Emscripten::notStarted)
+    .function("ready", &PageLog_Emscripten::ready)
+    .function("ran", &PageLog_Emscripten::ran)
+    .function("halted", &PageLog_Emscripten::halted)
+    .function("powered", &PageLog_Emscripten::powered)
+    .function("pause", &PageLog_Emscripten::pause)
+    .function("resume", &PageLog_Emscripten::resume)
+    .function("snapshotSaved", &PageLog_Emscripten::snapshotSaved)
+    .function("snapshotNotSaved", &PageLog_Emscripten::snapshotNotSaved)
+    .function("snapshotRefused", &PageLog_Emscripten::snapshotRefused);
   emscripten::class_<LauncherRuns_Emscripten>("LauncherRuns")
     .constructor<const val&, const val&, const val&>()
     .function("runs", &LauncherRuns_Emscripten::runs)

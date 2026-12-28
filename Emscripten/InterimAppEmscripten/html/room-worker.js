@@ -112,8 +112,8 @@ var Module = {
   onAltoCycles: function(machine, cycles) {
     postMessage({ kind: "cycles", machine: machine, cycles: cycles });
   },
-  onAltoSpeed: function(machine, text, belowRealTime) {
-    postMessage({ kind: "speed", machine: machine, text: text, belowRealTime: belowRealTime });
+  onAltoSpeed: function(machine, text, belowRealTime, cycles, millis) {
+    postMessage({ kind: "speed", machine: machine, text: text, belowRealTime: belowRealTime, cycles: cycles, millis: millis });
   },
   onAltoSpeedBars: function(machine, speed) {
     postMessage({ kind: "speedBars", machine: machine, speed: speed });

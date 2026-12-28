@@ -188,6 +188,7 @@
 
     <script src="pressed-buttons.js"></script>
     <script src="help-panel.js"></script>
+    <script src="page-log.js"></script>
     <script src="origins-list.js"></script>
     <script src="opened-files.js"></script>
     <script>
@@ -525,8 +526,11 @@
       var fetchedRuns = fetchRuns();
       fetchedRuns.catch(showThatTheRunsCannotBeListed);
 
+      var pageLog = PageLog();
+
       var Module = {
         onRuntimeInitialized: function() {
+          pageLog.start();
           showCredits(Module.credits());
           showOrigins(Module.origins());
           HelpPanel(document.getElementById("lobbyUsingInterim"), function() {}).showUsingInterim();

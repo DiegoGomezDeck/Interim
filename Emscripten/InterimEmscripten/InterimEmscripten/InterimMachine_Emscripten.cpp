@@ -76,7 +76,7 @@ void InterimMachine_Emscripten::showFrame() {
 void InterimMachine_Emscripten::showSpeed(const Speed& speed) {
   val onSpeed = val::module_property("onAltoSpeed");
   if (!onSpeed.isUndefined()) {
-    onSpeed(_index, SpeedText::withFrameTime(speed), speed.isBelowRealTime());
+    onSpeed(_index, SpeedText::withFrameTime(speed), speed.isBelowRealTime(), (double) speed.cycles(), speed.millis());
   }
   _speedBars.add(speed);
   val onSpeedBars = val::module_property("onAltoSpeedBars");

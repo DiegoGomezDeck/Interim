@@ -1,4 +1,4 @@
-function SaveSnapshot(question, take, snapshotToSave) {
+function SaveSnapshot(question, take, snapshotToSave, log) {
   var EXTENSION = ".snapshot";
   var name      = question.querySelector("#saveName");
   var details   = question.querySelector("#saveDescription");
@@ -27,6 +27,7 @@ function SaveSnapshot(question, take, snapshotToSave) {
   function refuse(failure) {
     problem.textContent = "Not saved: " + failure.message;
     button.disabled     = taken === null;
+    log().snapshotNotSaved(failure.message);
   }
 
   function ask(demo) {
@@ -51,6 +52,7 @@ function SaveSnapshot(question, take, snapshotToSave) {
     problem.textContent = "";
     snapshotToSave(taken, { description: details.value, author: author.value }, disks.checked, roms.checked).then(function(bytes) {
       download(new Blob([bytes], { type: "application/octet-stream" }), fileName());
+      log().snapshotSaved(fileName().slice(0, -EXTENSION.length));
       question.close();
     }).catch(refuse);
   }
