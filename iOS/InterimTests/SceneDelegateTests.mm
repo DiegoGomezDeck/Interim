@@ -5,6 +5,7 @@
 #import "HelpView.h"
 #import "InterimBundle.hpp"
 #import "KeyboardPanelView.h"
+#import "LoggedLines.h"
 #import "PausedView.h"
 #import "RightPanelView.h"
 #import "RoomScreensView.h"
@@ -445,7 +446,8 @@ static NSString* const   YOURS        = @"Your snapshots";
   [self waitForTheQuestionOverTheRoom];
 }
 
-- (void)testSaysWhyAFileThatIsNoSnapshotIsNotOpenedAndStaysInTheLobby {
+- (void)testSaysAndLogsWhyAFileThatIsNoSnapshotIsNotOpenedAndStaysInTheLobby {
+  NSDate* const start = NSDate.date;
   NSURL* const file = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:@"SceneDelegateTests.txt"]];
   [@"no snapshot" writeToURL:file atomically:YES encoding:NSUTF8StringEncoding error:nil];
   [self pick:file];
@@ -453,6 +455,7 @@ static NSString* const   YOURS        = @"Your snapshots";
   XCTAssertTrue([[self shownController] isKindOfClass:UINavigationController.class]);
   XCTAssertEqualObjects(alert.title, @"Not opened");
   XCTAssertEqualObjects(alert.message, @"this is not a snapshot of Interim");
+  XCTAssertTrue([[LoggedLines since:start] containsObject:@"Interim: snapshot \"SceneDelegateTests\" refused: this is not a snapshot of Interim"]);
   [self dismissWhatIsPresented];
 }
 
@@ -483,6 +486,12 @@ static NSString* const   YOURS        = @"Your snapshots";
     }
   }
   return NOT_THERE;
+}
+
+- (void)testLogsTheRoomThatStartsFromScratch {
+  NSDate* const start = NSDate.date;
+  [self openTheRun:XMSMALL];
+  XCTAssertTrue([[[LoggedLines since:start] componentsJoinedByString:@"\n"] containsString:@" starts, 1 Alto, from scratch"]);
 }
 
 - (void)testAsksForANameWhenTheUserSaves {

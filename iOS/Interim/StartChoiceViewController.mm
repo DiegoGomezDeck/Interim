@@ -1,5 +1,6 @@
 #import "StartChoiceViewController.h"
 
+#import "LogSink_iOS.hpp"
 #import "SnapshotScreenImages.hpp"
 
 #import <dispatch/dispatch.h>
@@ -7,6 +8,7 @@
 #include "ResourceFiles.hpp"
 #include "Room.hpp"
 #include "files/PROMImageFiles.hpp"
+#include "log/LogText.hpp"
 #include "panels/MarkedText.hpp"
 #include "snapshots/OfferedSnapshots.hpp"
 #include "snapshots/OriginalPacks.hpp"
@@ -14,6 +16,7 @@
 
 #include <exception>
 #include <memory>
+#include <string>
 
 static NSString* const   CELL            = @"Start";
 static NSString* const   QUESTION        = @"Choose where to start";
@@ -108,7 +111,7 @@ static NSString* textOf(const std::string& text) {
     });
   }
   catch (const std::exception& refused) {
-    NSLog(@"%s: %s", file.c_str(), refused.what());
+    LogSink_iOS().write(LogText::snapshotRefused(file, refused.what()));
   }
 }
 
@@ -245,6 +248,7 @@ static NSString* textOf(const std::string& text) {
 - (void)open:(int)index of:(OfferedSnapshots*)offered {
   const std::unique_ptr<RoomSnapshot> opened = offered->open(index);
   if (opened == nullptr) {
+    LogSink_iOS().write(LogText::snapshotRefused(offered->snapshot(index).label(), offered->refusal(index)));
     [self.tableView reloadData];
     return;
   }
@@ -275,7 +279,7 @@ static NSString* textOf(const std::string& text) {
     _user->remove(_saved->snapshot(index));
   }
   catch (const std::exception& gone) {
-    NSLog(@"%s", gone.what());
+    LogSink_iOS().write(LogText::of(std::string("snapshot not deleted: ") + gone.what()));
   }
   [self listTheUsers];
   [self.tableView reloadData];

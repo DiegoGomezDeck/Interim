@@ -9,6 +9,7 @@
 #import "HelpPageViewController.h"
 #import "HelpView.h"
 #import "HostAddressAlert.h"
+#import "LogSink_iOS.hpp"
 #import "PanelPartView.h"
 #import "PointerMouse.h"
 #import "RoomScreensView.h"
@@ -26,6 +27,7 @@
 #include "files/PROMImageFiles.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "help/HelpPage.hpp"
+#include "log/LogText.hpp"
 #include "panels/TurnGuide.hpp"
 #include "room/RoomCatalogue.hpp"
 #include "room/RoomStage.hpp"
@@ -62,10 +64,13 @@ static NSString* stringOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
 }
 
+static const char* const VERSION_FILE = "shared/version.html";
+
 @interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate, HostAddressAlertListener, RoomScreensViewDelegate, HelpViewDelegate, UIDocumentPickerDelegate, StartChoiceDelegate, SaveSnapshotViewControllerDelegate>
 @end
 
 @implementation SceneDelegate {
+  LogSink_iOS                     _log;
   std::unique_ptr<RunFolderFiles> _runFolder;
   std::unique_ptr<RunCatalogue>   _catalogue;
   std::unique_ptr<RunFolderFiles> _roomFolder;
@@ -106,6 +111,7 @@ static NSString* stringOf(const std::string& text) {
   _roomFolder = std::make_unique<RunFolderFiles>(InterimBundle::roomFolder());
   _rooms      = std::make_unique<RoomCatalogue>(_roomFolder.get());
   _helpFolder = std::make_unique<RunFolderFiles>(InterimBundle::helpFolder());
+  _log.write(LogText::version(_helpFolder->text(VERSION_FILE)));
   UIWindowScene* windowScene               = (UIWindowScene*) scene;
   windowScene.sizeRestrictions.minimumSize = SMALLEST_PAGE;
   self.window                              = [[UIWindow alloc] initWithWindowScene:windowScene];
@@ -199,6 +205,7 @@ static NSString* stringOf(const std::string& text) {
     [self leaveAndStart:opened named:file.lastPathComponent.stringByDeletingPathExtension];
   }
   catch (const std::exception& refused) {
+    _log.write(LogText::snapshotRefused(file.lastPathComponent.stringByDeletingPathExtension.UTF8String, refused.what()));
     [self tell:NOT_OPENED because:refused.what()];
   }
   if (isOutside) {
@@ -228,6 +235,7 @@ static NSString* stringOf(const std::string& text) {
 
 - (void)startTheRoomOf:(const RoomSnapshot&)opened named:(NSString*)name {
   _chosen = std::make_unique<ChosenDemo>(ChosenDemo::carriedBy(opened));
+  _log.write(LogText::startsFromSnapshot(_chosen->room(), name.UTF8String));
   [self start:StartFromSnapshot(opened) help:[self helpOf:opened named:name]];
 }
 
@@ -269,15 +277,17 @@ static NSString* stringOf(const std::string& text) {
 
 - (void)startChoice:(StartChoiceViewController*)choice didOpen:(const RoomSnapshot&)opened of:(const NamedSnapshot&)snapshot {
   _chosen = std::make_unique<ChosenDemo>(_chosen->openedWith(opened));
+  _log.write(LogText::startsFromSnapshot(_chosen->room(), snapshot.label()));
   [self start:StartFromSnapshot(opened) help:HelpPage(_helpFolder.get()).of(_chosen->room(), _chosen->name(), snapshot, opened.notes())];
 }
 
 - (void)startFromScratch {
+  _log.write(LogText::startsFromScratch(_chosen->room()));
   [self start:StartFromScratch(InterimBundle::restrictedFolder()) help:HelpPage(_helpFolder.get()).of(_chosen->room(), _chosen->name())];
 }
 
 - (void)start:(const RoomStart&)start help:(const std::string&)help {
-  _interim                       = std::make_shared<Interim_iOS>(InterimBundle::promFolder(), _chosen->room(), start, RoomThreads::LANES, _soundEngineMaker());
+  _interim                       = std::make_shared<Interim_iOS>(InterimBundle::promFolder(), _chosen->room(), start, RoomThreads::LANES, _soundEngineMaker(), &_log);
   _alto                          = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView() input:[self input]];
   _alto.delegate                 = self;
   _guide                         = std::make_unique<TurnGuide>(_helpFolder.get(), _chosen->room(), _chosen->name());
@@ -424,6 +434,7 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)explain:(const std::vector<std::string>&)missing of:(const Run&)run {
+  _log.write(LogText::notStarted(RunText::builtWithout(missing)));
   UIAlertController* alert = [UIAlertController alertControllerWithTitle:[NSString stringWithUTF8String:run.name().c_str()]
                                                                  message:[NSString stringWithUTF8String:RunText::missingPacks(missing).c_str()]
                                                           preferredStyle:UIAlertControllerStyleAlert];
@@ -499,6 +510,7 @@ static NSString* stringOf(const std::string& text) {
     _taken = std::make_unique<RoomSnapshot>(_interim->snapshot().withRoomFile(_chosen->file()));
   }
   catch (const std::exception& refused) {
+    _log.write(LogText::snapshotNotSaved(refused.what()));
     [self tell:NOT_SAVED because:refused.what()];
     return;
   }
@@ -529,8 +541,10 @@ static NSString* stringOf(const std::string& text) {
   try {
     const SnapshotContents contents(disks, roms, notes);
     [self userSnapshots].save(label.UTF8String, contents.chosenFrom(*taken, _chosen->room(), OriginalPacks(InterimBundle::restrictedFolder())));
+    _log.write(LogText::snapshotSaved(label.UTF8String));
   }
   catch (const std::exception& refused) {
+    _log.write(LogText::snapshotNotSaved(refused.what()));
     refusal = [NSString stringWithUTF8String:refused.what()];
   }
   [_alto dismissViewControllerAnimated:YES completion:^{

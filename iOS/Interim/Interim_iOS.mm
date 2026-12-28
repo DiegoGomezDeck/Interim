@@ -1,7 +1,9 @@
 #import "Interim_iOS.hpp"
 
+#import "DeviceConditionsText_iOS.hpp"
 #import "InfoView.h"
 
+#include "log/LogText.hpp"
 #include "panels/InfoText.hpp"
 #include "room/HostTurns.hpp"
 #include "room/LaneThreads.hpp"
@@ -11,17 +13,17 @@
 
 static const double MILLIS_PER_SECOND = 1000;
 
-Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const RoomStart& start, RoomThreads threads, id<SoundEngine> soundEngine) :
+Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const RoomStart& start, RoomThreads threads, id<SoundEngine> soundEngine, LogSink* sink) :
   _clock(this),
   _audioOutput(soundEngine, NSNotificationCenter.defaultCenter),
   _timers(),
   _runner(runnerOf(room, threads, &_timers)),
-  _log(),
+  _log(room, &_clock, sink),
   _deviceConditions(^(NSProcessInfoThermalState thermalState, bool lowPowerMode) {
-    RoomLog_iOS::device(thermalState, lowPowerMode);
+    sink->write(LogText::of(DeviceConditionsText_iOS::of(thermalState, lowPowerMode)));
   }),
   _lock(_runner->lock(), this, &_log),
-  _machines(machinesOf(promFolder, room, start, &_clock, &_lock, &_log)),
+  _machines(machinesOf(promFolder, room, start, &_clock, &_lock, &_log, sink)),
   _panelInfoView([[InfoView alloc] initWithLines:InfoText::of(room)]),
   _room(room, runningMachines(), _audioOutput.sink(), &_clock, &_lock, _runner.get())
 {
@@ -34,12 +36,12 @@ std::unique_ptr<RoomRunner> Interim_iOS::runnerOf(const Room& room, RoomThreads 
   return std::make_unique<HostTurns>(room.lanes());
 }
 
-std::vector<std::unique_ptr<InterimMachine_iOS>> Interim_iOS::machinesOf(const std::string& promFolder, const Room& room, const RoomStart& start, MillisClock* clock, RoomLock* lock, RoomLog_iOS* log) {
+std::vector<std::unique_ptr<InterimMachine_iOS>> Interim_iOS::machinesOf(const std::string& promFolder, const Room& room, const RoomStart& start, MillisClock* clock, RoomLock* lock, RoomLog* log, LogSink* sink) {
   std::vector<std::unique_ptr<InterimMachine_iOS>> machines;
   for (int machine = 0; machine < room.size(); machine++) {
     const double startMillis = clock->nowMillis();
-    machines.push_back(std::make_unique<InterimMachine_iOS>(promFolder, room, machine, start, clock, lock));
-    log->ready(room.machine(machine).label(), clock->nowMillis() - startMillis);
+    machines.push_back(std::make_unique<InterimMachine_iOS>(promFolder, room, machine, start, clock, lock, log, sink));
+    log->ready(machine, clock->nowMillis() - startMillis);
   }
   return machines;
 }

@@ -217,14 +217,17 @@ motion and pastes, and the print tray's PDF reads the printed pages. An Alto ste
 frame where it steps and sends it to the main queue, one on its way at a time, with its speed, activity, halt and
 printed pages (`InterimMachine_iOS`).
 
-`RoomLog_iOS` logs with `os_log` what a slow or stuck room is doing, each line after `Interim room:`: how long each Alto
-took to read its packs when the room starts, and each wait of the main thread for the room's lock of 100 ms or more
-(`TimedRoomLock`, `cpp/InterimHost`), in which the screens, the keyboard and the fingers stand still. When the room
-opens, and each time either changes, it also logs the thermal state that iOS gives (`nominal`, `fair`, `serious` or
-`critical`) and whether Low Power Mode is on (`DeviceConditions_iOS`), as both slow the processor down. iOS does not tell the processor's frequency, so `nominal` does
-not rule out that it went down. To read it, look at Xcode's console (View, Debug Area, Activate Console) while
-the app runs from Xcode, or, with no debugger, connect the iPad to the Mac by cable, open Console.app, choose the iPad,
-press Start and search for `Interim room`.
+The app logs what happens to it, one line for each event and never one a second, each after `Interim:`: its version, the
+room that starts and from where, how long each Alto took to be ready, the room that turns slow and the one that is back to
+real time, an Alto that halts, a snapshot saved, not saved or refused, and the peers of the cable. `cpp/InterimHost/log`
+decides the events and their texts, the same as on the web, and `LogSink_iOS` writes them with `os_log`. Only here it also
+logs each wait of the main thread for the room's lock of 100 ms or more (`TimedRoomLock`, `cpp/InterimHost`), in which the
+screens, the keyboard and the fingers stand still, and, when the room opens and each time either changes, the thermal
+state that iOS gives (`nominal`, `fair`, `serious` or `critical`) and whether Low Power Mode is on
+(`DeviceConditions_iOS`, `DeviceConditionsText_iOS`), as both slow the processor down. iOS does not tell the processor's
+frequency, so `nominal` does not rule out that it went down. To read the log, look at Xcode's console (View, Debug Area,
+Activate Console) while the app runs from Xcode, or, with no debugger, connect the iPad to the Mac by cable, open
+Console.app, choose the iPad, press Start and search for `Interim:`.
 
 ### Where to start
 
@@ -330,8 +333,8 @@ it to the cable, and lets go of the ones that leave the last interface; its own 
 unicast datagram each, in the frame ContrAlto 2 uses (a length word, then the words, big-endian), and delivers what
 comes in before each frame, as every station on the coaxial cable hears every packet. It needs no server and no hub.
 When the cable cannot send a packet to a peer, that peer loses the packet, the others still get it, and
-`PeerCableLog_iOS` logs it with `os_log` as `Interim cable: could not send a packet to <peer>`, in Xcode's console or in
-Console.app.
+`PeerCableLog` (`cpp/InterimPlatform`) logs it once, as `Interim: could not send a packet to <peer>`, until the peer joins
+or leaves; it also logs the peers that join and leave.
 Each Alto on the cable needs its own Ethernet host address, its station number. So when a run on the cable starts,
 `SceneDelegate` asks for it with a `HostAddressAlert`: one field on the number pad, in octal, with the address
 `HostAddressProposal` (`cpp/InterimHost/session`) proposes, the run's own `hostAddress` or, for a run on the default 42B, one

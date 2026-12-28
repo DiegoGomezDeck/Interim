@@ -16,10 +16,13 @@
 
 static const int ANY_FREE_PORT = 0;
 
-InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Room& room, int machine, const RoomStart& start, MillisClock* clock, RoomLock* lock) :
+InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Room& room, int machine, const RoomStart& start, MillisClock* clock, RoomLock* lock, RoomLog* log, LogSink* sink) :
+  _index(machine),
   _run(room.machine(machine).run()),
   _clock(clock),
+  _log(log),
   _proms(promFolder),
+  _peerCableLog(sink),
   _peerCable(peerCableFor(_run, &_peerCableLog)),
   _bonjourPeers(bonjourPeersOf(_peerCable.get())),
   _runSession(start.sessionOf(room, machine, &_proms, this)),
@@ -58,12 +61,13 @@ void InterimMachine_iOS::provideItsPDF(RoomLock* lock) {
   };
 }
 
-std::unique_ptr<PeerCable> InterimMachine_iOS::peerCableFor(const Run& run, CableObserver* observer) {
+std::unique_ptr<PeerCable> InterimMachine_iOS::peerCableFor(const Run& run, PeerCableLog* log) {
   if (!run.isOnUDPCable()) {
     return nullptr;
   }
   std::unique_ptr<PeerCable> cable = std::make_unique<PeerCable>(ANY_FREE_PORT);
-  cable->registerObserver(observer);
+  cable->registerObserver(log);
+  cable->registerPeerObserver(log);
   return cable;
 }
 
@@ -84,6 +88,7 @@ RunSession* InterimMachine_iOS::runSession() {
 }
 
 void InterimMachine_iOS::showPower() {
+  _log->powered(_index, !isOff());
   dispatch_async(dispatch_get_main_queue(), showingItsPower());
 }
 
@@ -158,6 +163,7 @@ void InterimMachine_iOS::showSpeed(const Speed& speed) {
   AltoTitleView* title    = _titleView;
   AltoCardView*  card     = _cardView;
   const Speed    measured = speed;
+  _log->ran(_index, speed);
   onTheMainThread(^{
     [title showSpeed:measured];
     [card showSpeed:measured];
@@ -173,7 +179,7 @@ void InterimMachine_iOS::showActivity(const AltoHardwareActivity& activity, bool
 }
 
 void InterimMachine_iOS::showHalt(const std::string& reason, long long cycles) {
-  NSLog(@"The Alto halted at cycle %lld: %s", cycles, reason.c_str());
+  _log->halted(_index, reason, cycles);
   AltoCardView*     card = _cardView;
   const std::string why  = reason;
   onTheMainThread(^{

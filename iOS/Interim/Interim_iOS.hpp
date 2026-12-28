@@ -6,10 +6,11 @@
 #include "FrameTimers_iOS.hpp"
 #include "InterimMachine_iOS.hpp"
 #include "Room.hpp"
-#include "RoomLog_iOS.hpp"
 #include "RoomThreads.hpp"
 #include "RunCommand.hpp"
 #include "input/Pointer.hpp"
+#include "log/LogSink.hpp"
+#include "log/RoomLog.hpp"
 #include "network/PeerCable.hpp"
 #include "room/RoomClock.hpp"
 #include "room/RoomInput.hpp"
@@ -38,7 +39,7 @@ private:
   AudioOutput_iOS                                        _audioOutput;
   FrameTimers_iOS                                        _timers;
   const std::unique_ptr<RoomRunner>                      _runner;
-  RoomLog_iOS                                            _log;
+  RoomLog                                                _log;
   DeviceConditions_iOS                                   _deviceConditions;
   TimedRoomLock                                          _lock;
   const std::vector<std::unique_ptr<InterimMachine_iOS>> _machines;
@@ -47,12 +48,12 @@ private:
 
   static std::unique_ptr<RoomRunner> runnerOf(const Room& room, RoomThreads threads, FrameTimers* timers);
 
-  static std::vector<std::unique_ptr<InterimMachine_iOS>> machinesOf(const std::string& promFolder, const Room& room, const RoomStart& start, MillisClock* clock, RoomLock* lock, RoomLog_iOS* log);
+  static std::vector<std::unique_ptr<InterimMachine_iOS>> machinesOf(const std::string& promFolder, const Room& room, const RoomStart& start, MillisClock* clock, RoomLock* lock, RoomLog* log, LogSink* sink);
 
   std::vector<RunningMachine*> runningMachines() const;
 
 public:
-  Interim_iOS(const std::string& promFolder, const Room& room, const RoomStart& start, RoomThreads threads, id<SoundEngine> soundEngine);
+  Interim_iOS(const std::string& promFolder, const Room& room, const RoomStart& start, RoomThreads threads, id<SoundEngine> soundEngine, LogSink* sink);
 
   Interim_iOS(const Interim_iOS&) = delete;
 

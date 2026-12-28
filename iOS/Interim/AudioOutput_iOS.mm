@@ -1,9 +1,18 @@
 #import "AudioOutput_iOS.hpp"
 
+#import "LogSink_iOS.hpp"
 #import "SoundEngine.h"
 
 #import <AVFoundation/AVFoundation.h>
 
+#include "log/LogText.hpp"
+
+#include <string>
+
+
+static void log(const std::string& event) {
+  LogSink_iOS().write(LogText::of(event));
+}
 
 static void runAndWait(dispatch_queue_t queue, dispatch_block_t block) {
   dispatch_semaphore_t done = dispatch_semaphore_create(0);
@@ -49,7 +58,7 @@ void AudioOutput_iOS::play() {
 void AudioOutput_iOS::restartOnConfigurationChange() {
   AudioOutput_iOS* output = this;
   _configurationChanges = [_notifications addObserverForName:AVAudioEngineConfigurationChangeNotification object:_engine queue:nil usingBlock:^(NSNotification* change) {
-    NSLog(@"The Alto's sound starts again after the audio configuration changed");
+    log("the sound starts again after the audio configuration changed");
     output->start();
   }];
 }
@@ -59,7 +68,7 @@ void AudioOutput_iOS::restartAfterInterruptions() {
   _interruptions = [_notifications addObserverForName:AVAudioSessionInterruptionNotification object:nil queue:nil usingBlock:^(NSNotification* interruption) {
     NSNumber* type = interruption.userInfo[AVAudioSessionInterruptionTypeKey];
     if (type.unsignedIntegerValue == AVAudioSessionInterruptionTypeEnded) {
-      NSLog(@"The Alto's sound starts again after an interruption");
+      log("the sound starts again after an interruption");
       output->start();
     }
   }];
@@ -70,7 +79,7 @@ void AudioOutput_iOS::start() {
   dispatch_async(_playback, ^{
     NSError* error = nil;
     if (![engine startAndReturnError:&error]) {
-      NSLog(@"The Alto's sound cannot play: %@", error);
+      log(std::string("the sound cannot play: ") + error.localizedDescription.UTF8String);
     }
   });
 }
