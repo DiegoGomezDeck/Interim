@@ -1,0 +1,84 @@
+to EventNotice prop | ob msg etime prev next (
+
+   ◁'s⇒(
+      ☞prop ← ⦂.
+      ◁←⇒(⇑prop ← :)
+      ⇑prop eval)
+
+   isnew⇒(
+      ☞ob ← :.
+       ☞msg ← :.
+       ☞etime ← :.
+       ☞prev ← :.
+       ☞next ← :)
+
+     ◁is⇒(ISIT eval)
+)
+
+to SQS finger newOb time msg | now current set (
+
+   isnew⇒
+      (☞set ← EventNotice 0 0 0.0 0 0.
+       set's next ← EventNotice 0 0 1.0e1000 set 0.
+       ☞now ← 0.0)
+
+    ◁schedule⇒
+      (☞newOb ← :.
+       ☞msg ← (◁for⇒(:) ☞(run)).
+       ☞time ← (◁at⇒(now + :) now).
+       ☞finger ← set's next.
+       repeat
+        (time ≥ finger's etime⇒
+           (☞finger ← finger's next.
+            again)
+         ☞newOb ← EventNotice newOb msg time finger's prev finger.
+         newOb's prev's next ← newOb.
+         finger's prev ← newOb.
+         done))
+
+    ◁activate⇒
+      (☞newOb ← SELF remove.
+       ☞now ← newOb's etime.
+       evapply ☞current ← newOb's ob to newOb's msg)
+
+    ◁remove⇒
+      (☞finger ← set's next.
+       finger's next's prev ← finger's prev.
+       finger's prev's next ← finger's next.
+       ⇑finger)
+
+    ◁full⇒(⇑0 ≠ set's next's ob)
+
+    ◁print ⇒ (☞finger ← set's next.
+              repeat (0 = finger's ob ⇒ (done)
+                      finger's ob print. ☞finger ← finger's next))
+
+    ◁'s⇒(⇑⦂ eval)
+
+    ◁is⇒(ISIT eval)
+)
+
+to blob | x y sides len ☺
+   (isnew⇒
+      (☞sides ← 0. ☞x←rand mod 25. ☞y←500 - rand mod 25.
+       ☞☺ ← turtle.
+       ☺'s width ← 2.
+       SELF draw.)
+    ◁run⇒
+      (SELF undraw.
+       SELF draw.
+       Simpula schedule SELF at rand mod 200)
+    ◁draw⇒
+      (☺ penup goto ☞x ←(x + ‾25 + rand mod 100) mod 500 ☞y ←(‾25 + y
+        + rand mod 100) mod 500 pendn up.
+       poly (☞sides ←(sides + 1) mod 10 ) ☞len←rand mod 40.
+       ☺ penup goto x y pendn up.)
+    ◁undraw⇒
+      (☺ white.
+       poly sides len.
+       ☺ black)
+    ◁is⇒(ISIT eval))
+
+to poly s l (☞s ← :. ☞l ← :. do
+      (s)
+      (☺ go l turn 360 / s))

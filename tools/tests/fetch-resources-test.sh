@@ -127,6 +127,13 @@ SCRIPT
       echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
    done < "${ROOT}/tools/shazam-pack/files" > "${SANDBOX}/tools/shazam-pack/files"
    echo "shazam-sources.dsk $(fakeShazamPack | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/shazam-pack/pack"
+   cp -R "${ROOT}/tools/simpulafns-pack" "${SANDBOX}/tools/"
+   echo "simpulafns.dsk $(fakeSimpulafnsPack | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/simpulafns-pack/pack"
+   cat > "${SANDBOX}/tools/smalltalk-72-source" <<'SCRIPT'
+#!/bin/bash
+echo "Smalltalk-72 of $(cat "$1")" > "$2"
+SCRIPT
+   chmod +x "${SANDBOX}/tools/smalltalk-72-source"
    cat > "${SANDBOX}/tools/tex-metrics" <<'SCRIPT'
 #!/bin/bash
 echo "metrics of $(cat "$1") as ${*:3}" > "$2"
@@ -215,6 +222,20 @@ fakeShazamPack() {
          *) echo "${name}. from ${name}. of animation.dsk" ;;
       esac
    done < "${ROOT}/tools/shazam-pack/pack-files"
+   echo converted
+   echo "prepared for the OS of 1975"
+}
+
+fakeSimpulafnsPack() {
+   local folder="${ROOT}/tools/simpulafns-pack" name
+   echo converted
+   while read -r name; do
+      case "${name}" in
+         simpulafns.st) echo "simpulafns.st. from Smalltalk-72 of $(cat "${folder}/simpulafns.txt") with simpulafns.txt.patch" ;;
+         manual.st) echo "manual.st. from Smalltalk-72 of $(cat "${folder}/manual.txt")" ;;
+         *) echo "${name}. from ${name}. of animation.dsk" ;;
+      esac
+   done < "${folder}/pack-files"
    echo converted
    echo "prepared for the OS of 1975"
 }
@@ -383,8 +404,8 @@ fi
 if [ "\$3" == "-s" ]; then
    while read -r name; do
       echo "\${name}. of \$(basename "\$2")" > "\${name}."
-   done < "${ROOT}/tools/shazam-pack/pack-files"
-   cp "${SANDBOX}/ALLDEFS" ALLDEFS.
+   done < <(cat "${ROOT}/tools/shazam-pack/pack-files" "${ROOT}/tools/simpulafns-pack/pack-files")
+   [ ! -e "${SANDBOX}/ALLDEFS" ] || cp "${SANDBOX}/ALLDEFS" ALLDEFS.
    exit 1
 fi
 if [ "\$5" == "-e" ]; then
@@ -532,6 +553,10 @@ runBuildShazamPack() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_shazam_pack' runBuildShazamPack "${SANDBOX}/tools/fetch-resources.sh"
 }
 
+runBuildSimpulafnsPack() {
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_simpulafns_pack' runBuildSimpulafnsPack "${SANDBOX}/tools/fetch-resources.sh"
+}
+
 runBuildRecipePack() {
    rm -f "${SANDBOX}/recipes"
    PATH="${FAKE_BIN}:${PATH}" bash -c '
@@ -673,6 +698,7 @@ runMainWithoutMirrors() {
       build_telesil_pack() { :; }
       build_beads_pack() { :; }
       build_shazam_pack() { :; }
+      build_simpulafns_pack() { :; }
       repair_packs() { echo repair_packs >> "$ROOT/pack-steps"; }
       main "$@"
    ' runMainWithoutMirrors "${SANDBOX}/tools/fetch-resources.sh" "$@"
@@ -1275,6 +1301,19 @@ assertEquals "0" "${STATUS}" "build_shazam_pack goes on when it could not downlo
 assertMissing "${PACK}" "build_shazam_pack leaves out the pack of SHAZAM when it could not download one of its files"
 assertContains "${OUTPUT}" "fetch-resources: leaving out shazam-sources.dsk, which lacks a file that could not be downloaded" "build_shazam_pack says that it leaves out the pack"
 rm -f "${FAILING_URLS}"
+
+assertNoRepeated "simpulafns-pack/pack-files" 1 "tools/simpulafns-pack/pack-files names nothing twice"
+assertEachRow "simpulafns-pack/pack" "simpulafns\.dsk ${SHA256}" "tools/simpulafns-pack/pack pins the pack of SIMPULAFNS to a sha256"
+assertEquals "3" "$(grep -c '^-to ' "${ROOT}/tools/simpulafns-pack/simpulafns.txt.patch")" "tools/simpulafns-pack changes three lines of the listing of SIMPULAFNS"
+assertEquals "$(grep '^-to ' "${ROOT}/tools/simpulafns-pack/simpulafns.txt.patch" | tr '|' ':' | cut -c 2-)" "$(grep '^+to ' "${ROOT}/tools/simpulafns-pack/simpulafns.txt.patch" | cut -c 2-)" "tools/simpulafns-pack changes in them only the bar, a colon in the Smalltalk-72 of 1975"
+
+rm -f "${SANDBOX}/ALLDEFS" "${SANDBOX}/par-calls"
+PACK="${CACHE}/converted-disks/simpulafns.dsk"
+STATUS=0
+runBuildSimpulafnsPack > /dev/null 2>&1 || STATUS=$?
+assertEquals "$(fakeSimpulafnsPack)" "$(cat "${PACK}" 2>&1)" "build_simpulafns_pack puts in a new Diablo 31 pack the files of the animation pack that Smalltalk-72 needs, the listing of SIMPULAFNS with its three changes and the lines of the manual, both as Smalltalk-72 reads them, and prepares it for the OS of 1975"
+assertEquals "0" "${STATUS}" "build_simpulafns_pack builds the pack of SIMPULAFNS to its pinned sha256"
+assertEquals "the pack of the animation Smalltalk" "$(cat "${ANIMATION_PACK}")" "build_simpulafns_pack leaves the animation pack as it is"
 
 echo "${XMST76_URL}" > "${DIFFERENT_URLS}"
 rm -rf "${RESTRICTED}/disks" "${CACHE}/placed-disks"

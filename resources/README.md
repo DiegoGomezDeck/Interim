@@ -18,7 +18,7 @@ bitsavers archives. None of it is in git. These scripts download it on each mach
 Interim is MIT. Only what we write is published under that license: the code, the tools, the runs, the rooms, their help texts,
 the two backgrounds with balloons, this README and `MANIFEST.sha256`. The other pictures in `screenshots/` and `backgrounds/`,
 and those of the Encyclopedia, are in git and outside that license: the README of each folder, and that of `help/` for the Encyclopedia, says what they show and where they come from.
-So are the lines of PARC's sources that the `.patch` files in `tools/` quote. The rest is fetched
+So are the listing of SIMPULAFNS and the lines of the Smalltalk-72 manual in `tools/simpulafns-pack/`, and the lines of PARC's sources that the `.patch` files in `tools/` quote. The rest is fetched
 on each machine and stays out of git, so the repository can be made public at any time.
 
 | Path | Origin | Status |
@@ -110,6 +110,10 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      [pygmalion](https://github.com/DiegoGomezDeck/parc-recoveries/tree/main/alto/pygmalion), pinned by commit, makes it from the listing of the thesis and
      ContrAlto's `animation.dsk`. It needs `python3` and `patch`. `pack` has the name of the pack and its sha256. The pack stays in
      `resources/.cache`, so the recipe runs only once.
+   - `tools/simpulafns-pack/`: `simpulafns.dsk`, with Smalltalk-72 and SIMPULAFNS (1977). No disk with it is known. `simpulafns.txt` is the listing of PARC, copied from
+     [its two pages](https://archive.computerhistory.org/resources/access/text/2024/02/102805414-05-01-acc.pdf) (19 and 20 of the PDF), and `simpulafns.txt.patch` the three characters that we change in it.
+     `manual.txt` has three lines of page 120 of the [Smalltalk-72 manual](https://archive.computerhistory.org/resources/access/text/2024/06/102739370-05-0004-acc.pdf) of 1976. `tools/smalltalk-72-source` writes
+     them as Smalltalk-72 reads them. `pack-files` names what the pack has, all the rest from ContrAlto 2's `animation.dsk`, and `pack` its name and its sha256. The texts are PARC's, and Interim's license does not cover them.
    - `tools/poplar-pack/`: `poplar-sources.dsk44`, with all that an Alto needs to compile Poplar (1979), a Diablo 44 pack. No image of its pack is known: its published recipe,
      [poplar](https://github.com/DiegoGomezDeck/parc-recoveries/tree/main/alto/poplar), pinned by the same commit, makes it from the printed listing and the Mesa 5 compiler, and says what in it
      is not PARC's. We add `programs.txt`, the file that the run `poplar` puts in order. `pack` has the name of the pack and its sha256.

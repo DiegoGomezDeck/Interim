@@ -1,0 +1,5 @@
+☞i ← 13
+
+to rand (⇑ ☞i ← i * 5)
+
+☞Simpula ← SQS

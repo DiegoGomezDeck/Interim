@@ -69,6 +69,7 @@ readonly ANIMATION_PACK="$CONTRALTO2/Contralto/Disks/animation.dsk"
 readonly DOWNLOADS="$CACHE/downloads"
 readonly SOURCES_OS_DISK="$ALTO_FILES/disks/good/os20.16.empty.dsk"
 readonly TEX_METRICS="$ROOT/tools/tex-metrics"
+readonly SMALLTALK_72_SOURCE="$ROOT/tools/smalltalk-72-source"
 readonly PREPARE_PACK_FOR_1975_OS="$ROOT/tools/prepare-pack-for-1975-os"
 readonly DOWNLOAD_OPTIONS="-s -S --retry-delay 5"
 
@@ -640,6 +641,20 @@ definitions_without_editor() {
   "
 }
 
+build_simpulafns_pack() {
+  extract_animation_files simpulafns
+  write_simpulafns_sources
+  start_pack_of_1975 simpulafns
+  verify_sources_pack simpulafns
+}
+
+write_simpulafns_sources() {
+  local files="$(sources_files simpulafns)" folder="$(sources_folder simpulafns)"
+  patch -s -o "$files/simpulafns.txt" "$folder/simpulafns.txt" "$folder/simpulafns.txt.patch"
+  "$SMALLTALK_72_SOURCE" "$files/simpulafns.txt" "$files/simpulafns.st."
+  "$SMALLTALK_72_SOURCE" "$folder/manual.txt" "$files/manual.st."
+}
+
 start_pack_of_1975() {
   local program="$1"
   local image="$(sources_image "$program")"
@@ -1031,6 +1046,7 @@ main() {
   build_telesil_pack
   build_beads_pack
   build_shazam_pack
+  build_simpulafns_pack
   place_disks
   remove_finder_files "$RESTRICTED"
   remove_finder_files "$GPL"

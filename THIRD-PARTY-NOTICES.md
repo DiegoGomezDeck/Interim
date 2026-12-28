@@ -118,6 +118,13 @@ README says where they come from.
 The `.patch` files in `tools/tex-pack`, `tools/mockingbird-pack`, `tools/straw-pack` and `tools/telesil-pack` are our changes to the Mesa sources of four programs of
 Xerox PARC. As any patch, they quote the lines that they change and those around them, which belong to their owners: Interim's license covers only our changes.
 
+### SIMPULAFNS
+
+`tools/simpulafns-pack/simpulafns.txt` is a program of Xerox PARC in Smalltalk-72, copied from [two pages](https://archive.computerhistory.org/resources/access/text/2024/02/102805414-05-01-acc.pdf) printed there on
+January 5, 1977, 19 and 20 of the PDF, which the Computer History Museum keeps (102805414). `manual.txt`, beside it, has three lines of page 120 of the
+[Smalltalk-72 Instruction Manual](https://archive.computerhistory.org/resources/access/text/2024/06/102739370-05-0004-acc.pdf), edited by Adele Goldberg and Alan Kay, copyright 1976 by Xerox Corporation.
+Both belong to their owners, and Interim's license does not cover them. The `.patch` file is our change to the first.
+
 ## Not in this repository
 
 The ROMs, disk images, microcode sources and documents of the Alto belong to Xerox, PARC and their authors. Apart from what is listed above, no copy of them is here: the scripts

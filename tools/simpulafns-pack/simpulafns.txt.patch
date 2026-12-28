@@ -1,0 +1,26 @@
+--- simpulafns.txt	2026-12-28 07:11:13.154898062 +0000
++++ simpulafns.txt	2026-12-28 07:11:13.159101709 +0000
+@@ -1,4 +1,4 @@
+-to EventNotice prop | ob msg etime prev next (
++to EventNotice prop : ob msg etime prev next (
+ 
+    ◁'s⇒(
+       ☞prop ← ⦂.
+@@ -15,7 +15,7 @@
+      ◁is⇒(ISIT eval)
+ )
+ 
+-to SQS finger newOb time msg | now current set (
++to SQS finger newOb time msg : now current set (
+ 
+    isnew⇒
+       (☞set ← EventNotice 0 0 0.0 0 0.
+@@ -58,7 +58,7 @@
+     ◁is⇒(ISIT eval)
+ )
+ 
+-to blob | x y sides len ☺
++to blob : x y sides len ☺
+    (isnew⇒
+       (☞sides ← 0. ☞x←rand mod 25. ☞y←500 - rand mod 25.
+        ☞☺ ← turtle.

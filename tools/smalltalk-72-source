@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+
+import re
+import sys
+
+NEXT_DEFINITION  = re.compile(r'\n\n(?=\S)')
+MESSAGE_OF       = re.compile(r"'s\b")
+MESSAGE_OF_CODE  = '\x13'
+RUN              = '\x1e'
+END_OF_LINE      = '\r'
+CHARACTERS       = {
+    '☞': '"',
+    '⇒': '?',
+    '⇑': '!',
+    '◁': '%',
+    '←': '_',
+    '☺': '@',
+    '⦂': '\x03',
+    '≥': '\x1a',
+    '≠': '\x0e',
+    '‾': '\x15',
+    '\n': END_OF_LINE,
+}
+
+
+def encoded(definition):
+    with_message_of = MESSAGE_OF.sub(MESSAGE_OF_CODE, definition)
+    return with_message_of.translate(str.maketrans(CHARACTERS)) + RUN + 2 * END_OF_LINE
+
+
+def source_of(listing):
+    return ''.join(encoded(definition) for definition in NEXT_DEFINITION.split(listing.strip()))
+
+
+def main(listing_path, source_path):
+    with open(listing_path, encoding='utf-8') as listing:
+        source = source_of(listing.read())
+    unknown = [character for character in source if not character.isascii()]
+    if unknown:
+        raise ValueError(f'{listing_path} has {unknown[0]}, which is not a character of Smalltalk-72')
+    with open(source_path, 'w', encoding='ascii', newline='') as written:
+        written.write(source)
+
+
+if __name__ == '__main__':
+    try:
+        main(*sys.argv[1:])
+    except ValueError as problem:
+        sys.exit(str(problem))
