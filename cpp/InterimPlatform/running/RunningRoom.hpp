@@ -36,8 +36,6 @@ private:
 
   static RoomSessions sessionsOf(const std::vector<RunningMachine*>& machines);
 
-  void refuseAHaltedMachine() const;
-
 public:
   RunningRoom(const Room& room, const std::vector<RunningMachine*>& machines, AudioSink* speaker, RoomClock* clock, RoomLock* lock, RoomRunner* runner);
 

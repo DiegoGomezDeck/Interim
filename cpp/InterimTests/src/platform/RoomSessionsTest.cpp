@@ -15,6 +15,7 @@
 #include "snapshots/RoomSnapshot.hpp"
 
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -49,9 +50,11 @@ TEST_CASE("RoomSessions tells which Alto of a room halted, and that one turned o
   const RoomSessions    sessions({ &off, &halting });
   off.session()->powerOff();
   CHECK_FALSE(sessions.haltedOne().has_value());
+  CHECK_NOTHROW(sessions.requireNoneHalted(room));
   halting.session()->machine()->connect(Task::EMULATOR, &unknown);
   halting.session()->machine()->run(1);
   CHECK(sessions.haltedOne() == 1);
+  CHECK_THROWS_WITH_AS(sessions.requireNoneHalted(room), "102 has halted", std::runtime_error);
 }
 
 TEST_CASE("RoomSessions takes a snapshot of every Alto of a room, each where it is") {

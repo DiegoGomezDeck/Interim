@@ -1,6 +1,7 @@
 #ifndef RoomSessions_hpp
 #define RoomSessions_hpp
 
+#include "Room.hpp"
 #include "room/CycledMachine.hpp"
 #include "room/FocusableMachine.hpp"
 #include "room/SteppedMachine.hpp"
@@ -34,6 +35,8 @@ public:
   std::vector<CycledMachine*> cycled() const;
 
   std::optional<int> haltedOne() const;
+
+  void requireNoneHalted(const Room& room) const;
 
   RoomSnapshot snapshot() const;
 

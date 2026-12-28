@@ -77,7 +77,7 @@ library (files, exceptions).
   `HeadlessRoom` is that room running, and `ProgressRoom`, its Decorator, says each 5% of the script's cycles that it has
   run. `./build-ivy-pack.sh` builds the IFS pack with it.
   `RoomSessions` are the `RunSession`s of a room, or of one lane of it, in its order: what its focus, its turns and its cable need of them, which one halted, if
-  any, and the snapshot of them all. The three hosts run their Altos through it.
+  any, by its label for whoever cannot go on with it, and the snapshot of them all. The three hosts run their Altos through it.
   `RunningRoom` is a room a person watches and works at, apart from its platform: it steps the Altos through the `RoomRunner` it is given, holds the
   `RoomStage`, the `RoomInput` and the pointer of the focused one, pauses and resumes them all, turns each off and on, and takes their snapshot, refused while one has
   halted. A platform gives it a `RunningMachine` for each Alto, its `RunSession` and how it shows its power, and its speaker, clock, lock and runner.

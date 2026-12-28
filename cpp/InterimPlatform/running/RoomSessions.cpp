@@ -1,5 +1,7 @@
 #include "RoomSessions.hpp"
 
+#include <stdexcept>
+
 
 RoomSessions::RoomSessions(const std::vector<RunSession*>& sessions) :
   _sessions(sessions)
@@ -26,6 +28,13 @@ std::optional<int> RoomSessions::haltedOne() const {
     }
   }
   return std::nullopt;
+}
+
+void RoomSessions::requireNoneHalted(const Room& room) const {
+  const std::optional<int> halted = haltedOne();
+  if (halted.has_value()) {
+    throw std::runtime_error(room.machine(*halted).label() + " has halted");
+  }
 }
 
 RoomSnapshot RoomSessions::snapshot() const {

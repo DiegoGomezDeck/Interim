@@ -4,8 +4,6 @@
 #include "panels/PageSize.hpp"
 
 #include <mutex>
-#include <optional>
-#include <stdexcept>
 
 
 static const PageSize ALTO_SCREEN(FrameBuffer::WIDTH, FrameBuffer::HEIGHT);
@@ -85,16 +83,9 @@ void RunningRoom::powerOn(int machine) {
 
 RoomSnapshot RunningRoom::snapshot() {
   const std::lock_guard<RoomLock> locked(*_lock);
-  refuseAHaltedMachine();
+  _sessions.requireNoneHalted(_room);
   _runner->awaitSilence();
   return _sessions.snapshot();
-}
-
-void RunningRoom::refuseAHaltedMachine() const {
-  const std::optional<int> halted = _sessions.haltedOne();
-  if (halted.has_value()) {
-    throw std::runtime_error(_room.machine(*halted).label() + " has halted");
-  }
 }
 
 RoomStage* RunningRoom::stage() {
