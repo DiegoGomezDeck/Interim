@@ -1,12 +1,20 @@
 #!/usr/bin/env bash
-# Sourced by the recipes that add files to the Diablo 31 pack with the operating system. They clean up "$WORK".
+# Sourced by the recipes that add files to a Diablo 31 pack, the one with the operating system or the one with BCPL. They clean up "$WORK".
 
 source "$(dirname "${BASH_SOURCE[0]}")/diablo44.sh"
+
+readonly BCPL_PACK_SHA256="70299d7461c014b679fd39abebe8debce4c5768cc20cb0a1ccfe9a70eda3fcd2"
 
 copy_os_pack() {
   fetch_palo
   build_par par-diablo31 203 12
   download "$ALTO_FILES_URL/disks/good/os20.16.empty.dsk" "$1" "$OS_PACK_SHA256"
+}
+
+copy_bcpl_pack() {
+  fetch_palo
+  build_par par-diablo31 203 12
+  download "$ALTO_FILES_URL/disks/good/bcpl.dsk" "$1" "$BCPL_PACK_SHA256"
 }
 
 insert_in_diablo31() {
