@@ -28,28 +28,31 @@ static const long long   PAUSE_CYCLES           = 10000000;
 static const long long   MOUSE_CYCLES           = 5000000;
 static const int         MAX_PAUSES             = 50;
 static const ScreenPoint BELOW_THE_WINDOWS      = { 300, 700 };
-static const ScreenPoint CATALOGUE              = { 105, 163 };
+static const ScreenPoint CATALOGUE              = { 136, 111 };
 static const int         MORE_CATALOGUES        = 3;
 static const long long   CATALOGUES_READ_CYCLES = 100000000;
-static const int         BESIDE_THE_EDGE        = 110;
-static const int         BESIDE_THE_WINDOW      = 60;
-static const int         LEFT_EDGE              = 86;
-static const int         TOP_OF_THE_LIST        = 252;
-static const int         END_OF_THE_LIST        = 466;
-static const ScreenPoint IN_THE_LIST            = { 300, 300 };
-static const ScreenPoint MENU_BEHIND            = { 280, 275 };
-static const ScreenPoint MIDDLE_OF_THE_TITLE    = { 300, 133 };
-static const ScreenPoint LEFT_OF_THE_TITLE      = { 130, 133 };
-static const ScreenPoint TITLE_OF_THE_SMALL_BOX = { 122, 136 };
-static const ScreenPoint NEW_CORNER             = { 300, 250 };
-static const ScreenPoint GRAY                   = { 40, 300 };
-static const ScreenPoint CREATE_SOURCE          = { 60, 308 };
-static const ScreenPoint CREATE_SOURCE_AGAIN    = { 60, 292 };
-static const ScreenPoint QUIT                   = { 60, 327 };
-static const ScreenPoint TEXT                   = { 300, 350 };
-static const ScreenPoint LOAD                   = { 280, 347 };
-static const ScreenPoint STORE                  = { 280, 358 };
-static const ScreenPoint FIRST_WORD             = { 80, 149 };
+static const long long   SCREEN_PAINTED_CYCLES  = 60000000;
+static const int         BESIDE_THE_EDGE        = 140;
+static const int         BESIDE_THE_WINDOW      = 90;
+static const int         LEFT_EDGE              = 117;
+static const int         TOP_OF_THE_LIST        = 202;
+static const int         END_OF_THE_LIST        = 415;
+static const ScreenPoint IN_THE_LIST            = { 331, 250 };
+static const ScreenPoint MENU_BEHIND            = { 310, 225 };
+static const ScreenPoint MIDDLE_OF_THE_TITLE    = { 331, 82 };
+static const ScreenPoint MIDDLE_OF_THE_TOP      = { 303, 5 };
+static const ScreenPoint LEFT_OF_THE_TITLE      = { 160, 82 };
+static const ScreenPoint TITLE_OF_THE_SMALL_BOX = { 89, 8 };
+static const ScreenPoint NEW_CORNER             = { 331, 200 };
+static const ScreenPoint GRAY                   = { 40, 600 };
+static const ScreenPoint CREATE_SOURCE          = { 60, 608 };
+static const ScreenPoint CREATE_SOURCE_AGAIN    = { 60, 592 };
+static const ScreenPoint QUIT                   = { 60, 627 };
+static const ScreenPoint TEXT                   = { 331, 310 };
+static const ScreenPoint LOAD                   = { 311, 307 };
+static const ScreenPoint STORE                  = { 311, 318 };
+static const ScreenPoint FIRST_WORD             = { 111, 112 };
+static const ScreenPoint FIRST_WORD_OF_THE_MEMO = { 95, 128 };
 
 static Room tajo() {
   const RunFolderFiles runs(CommittedRuns::runFolder());
@@ -129,7 +132,7 @@ static void jumpAlongScrollBar(CabledRoomRun* roomRun, int y) {
   moveTo(roomRun, IN_THE_LIST);
 }
 
-TEST_CASE("Tajo, in the run tajo.json, lists the PROMs of Blow, goes along the list with the bar of its left edge, brings a menu from behind another, puts its window away and back, fills its area with it and undoes it, makes it smaller over that of the Executive, opens a file in a window, writes a memo in another and keeps it on the disk, as its help says" * doctest::skip(WITHOUT_PACK || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+TEST_CASE("Tajo, in the run tajo.json, lists the PROMs of Blow, goes along the list with the bar of its left edge, brings a menu from behind another, puts its window away and back, fills the screen with it and undoes it, makes it smaller over that of the Executive, opens a file in a window, writes a memo in another and keeps it on the disk, as its help says" * doctest::skip(WITHOUT_PACK || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const Room     room      = tajo();
   const ALFont   executive = ALFontFile::read(AltoFonts::gacha12VeryThin());
   const ALFont   windows   = ALFontFile::read(AltoFonts::gacha10());
@@ -177,8 +180,8 @@ TEST_CASE("Tajo, in the run tajo.json, lists the PROMs of Blow, goes along the l
   CHECK_FALSE(shows(&roomRun, windows, "}"));
   click(&roomRun, MouseButton::RED, MIDDLE_OF_THE_TITLE);
   see(&roomRun, windows, "}");
-  click(&roomRun, MouseButton::RED, MIDDLE_OF_THE_TITLE);
-  roomRun.runFor(PAUSE_CYCLES);
+  click(&roomRun, MouseButton::RED, MIDDLE_OF_THE_TOP);
+  roomRun.runFor(SCREEN_PAINTED_CYCLES);
   CHECK_FALSE(shows(&roomRun, windows, "}"));
 
   holdYellow(&roomRun, LEFT_OF_THE_TITLE, NEW_CORNER);
@@ -201,7 +204,7 @@ TEST_CASE("Tajo, in the run tajo.json, lists the PROMs of Blow, goes along the l
   command(&roomRun, room, "Name the memo");
   command(&roomRun, room, "Write the memo");
   see(&roomRun, windows, "of its own.");
-  clickQuickly(&roomRun, 2, FIRST_WORD);
+  clickQuickly(&roomRun, 2, FIRST_WORD_OF_THE_MEMO);
   holdYellow(&roomRun, TEXT, STORE);
   see(&roomRun, windows, "Memo (New File)");
   click(&roomRun, MouseButton::RED, TEXT);

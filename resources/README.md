@@ -78,6 +78,7 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      `fog.dsk` has Laurel 6 with another, Fog, which does not run in Laurel 6.1, and two texts of `tools/fog-pack/` for it to measure.
      `network-watch.dsk` has GateControl and PupWatch, to watch a network.
      `tajo.dsk` has SmallAltoTajo, the windows of the programmers of Mesa, with Mesa, and Blow, one of their tools, with its list of memory chips.
+     Its `user.cm` is that of Xerox's disk of Mesa 6, which gives Tajo the whole screen.
      `loom.dsk` has Loom, which draws cloth from the order of its threads, and its one pattern, with the Tools environment that it needs: the image inside
      the `Chess.run` of `games.dsk` without its first 33 pages, and the `RunMesa.run` of Mesa 5 to start it.
      `laurel-jam.dsk` has Laurel 6 with the JaM of June 1981 that runs in it, and in its mail file the letter of `tools/laurel-jam-pack/`.
