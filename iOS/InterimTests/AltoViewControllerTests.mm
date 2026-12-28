@@ -10,7 +10,6 @@
 #import "EdgePanelsController.h"
 #import "FocusableMachineSpy.hpp"
 #import "InfoView.h"
-#import "InputDevices_iOS.hpp"
 #import "InputDevicesComparison.hpp"
 #import "KeyPressFake.h"
 #import "KeyboardPanelView.h"
@@ -38,6 +37,7 @@
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
 #include "room/RoomFocus.hpp"
+#include "room/RoomInput.hpp"
 #include "room/RoomStage.hpp"
 #include "screen/FrameBufferScreen.hpp"
 
@@ -116,29 +116,29 @@ static std::string folderWithTheBackgroundImage() {
 @end
 
 @implementation AltoViewControllerTests {
-  AltoScreenFake                    _screen;
-  InputDevices                      _devices;
-  std::unique_ptr<PacedInput>       _paced;
-  std::unique_ptr<RoomOfOneFake>    _room;
-  std::shared_ptr<InputDevices_iOS> _input;
-  AltoScreenView*                   _screenView;
-  InfoView*                         _panelInfoView;
-  AltoViewController*               _controller;
-  NSSet<UIPress*>*                  _pressesOfA;
-  PresentationRecorder*             _recorder;
-  LobbyRequestCounter*              _lobbyRequests;
-  FocusableMachineSpy               _firstMachine;
-  FocusableMachineSpy               _secondMachine;
-  AudioSinkSpy                      _speaker;
-  std::unique_ptr<RoomFocus>        _roomFocus;
-  std::shared_ptr<RoomStage>        _stage;
-  AltoScreenView*                   _otherScreenView;
+  AltoScreenFake                 _screen;
+  InputDevices                   _devices;
+  std::unique_ptr<PacedInput>    _paced;
+  std::unique_ptr<RoomOfOneFake> _room;
+  std::shared_ptr<RoomInput>     _input;
+  AltoScreenView*                _screenView;
+  InfoView*                      _panelInfoView;
+  AltoViewController*            _controller;
+  NSSet<UIPress*>*               _pressesOfA;
+  PresentationRecorder*          _recorder;
+  LobbyRequestCounter*           _lobbyRequests;
+  FocusableMachineSpy            _firstMachine;
+  FocusableMachineSpy            _secondMachine;
+  AudioSinkSpy                   _speaker;
+  std::unique_ptr<RoomFocus>     _roomFocus;
+  std::shared_ptr<RoomStage>     _stage;
+  AltoScreenView*                _otherScreenView;
 }
 
 - (void)setUp {
   _paced         = std::make_unique<PacedInput>(&_devices);
   _room          = std::make_unique<RoomOfOneFake>(_paced.get());
-  _input         = std::make_shared<InputDevices_iOS>(_room->focus(), _room->lock());
+  _input         = std::make_shared<RoomInput>(_room->focus(), _room->lock());
   _screenView    = [[AltoScreenView alloc] initWithScreen:&_screen];
   _panelInfoView = [[InfoView alloc] initWithRun:TestRuns::blank()];
   _controller    = [[AltoViewController alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input];
@@ -198,8 +198,8 @@ static std::string folderWithTheBackgroundImage() {
 }
 
 - (void)testKeepsItsInputWhileNobodyElseDoesAndLetsItGoWhenItGoes {
-  std::shared_ptr<InputDevices_iOS>     input  = std::make_shared<InputDevices_iOS>(_room->focus(), _room->lock());
-  const std::weak_ptr<InputDevices_iOS> shared = input;
+  std::shared_ptr<RoomInput>     input  = std::make_shared<RoomInput>(_room->focus(), _room->lock());
+  const std::weak_ptr<RoomInput> shared = input;
   @autoreleasepool {
     AltoViewController* controller = [[AltoViewController alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:input];
     [controller loadViewIfNeeded];

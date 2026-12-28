@@ -15,7 +15,7 @@
 @class PausedView;
 @class RoomScreensView;
 
-class InputDevices_iOS;
+class RoomInput;
 class Run;
 class RunCommand;
 
@@ -38,7 +38,7 @@ class RunCommand;
 @property(nonatomic, weak) id<AltoViewControllerDelegate> delegate;
 @property(nonatomic) id<TextSource>                       clipboard;
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(std::shared_ptr<InputDevices_iOS>)input NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(std::shared_ptr<RoomInput>)input NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithNibName:(NSString*)nibName bundle:(NSBundle*)bundle NS_UNAVAILABLE;
 

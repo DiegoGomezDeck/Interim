@@ -3,7 +3,6 @@
 
 #include "AudioOutput_iOS.hpp"
 #include "DeviceConditions_iOS.hpp"
-#include "InputDevices_iOS.hpp"
 #include "InterimMachine_iOS.hpp"
 #include "Room.hpp"
 #include "RoomLog_iOS.hpp"
@@ -18,6 +17,7 @@
 #include "room/LockedRoomPointer.hpp"
 #include "room/RoomClock.hpp"
 #include "room/RoomFocus.hpp"
+#include "room/RoomInput.hpp"
 #include "room/RoomStage.hpp"
 #include "room/TimedRoomLock.hpp"
 #include "running/RoomStart.hpp"
@@ -48,7 +48,7 @@ private:
   RoomStage                                              _stage;
   InfoView* const                                        _panelInfoView;
   LockedRoomPointer                                      _pointer;
-  InputDevices_iOS                                       _input;
+  RoomInput                                              _input;
 
   static std::unique_ptr<RoomRunner_iOS> runnerOf(const Room& room, RoomThreads threads);
 
@@ -101,7 +101,7 @@ public:
 
   InfoView* panelInfoView() const;
 
-  InputDevices_iOS* input();
+  RoomInput* input();
 
   Pointer* pointer();
 

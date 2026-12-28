@@ -5,7 +5,6 @@
 #import "EdgePanelsController.h"
 #import "HelpView.h"
 #import "InfoView.h"
-#import "InputDevices_iOS.hpp"
 #import "KeyboardPanelView.h"
 #import "KeysetView.h"
 #import "LookChoice.h"
@@ -29,6 +28,7 @@
 #include "panels/PausedSignLayout.hpp"
 #include "panels/PowerOffQuestion.hpp"
 #include "panels/RunCommandsCaption.hpp"
+#include "room/RoomInput.hpp"
 
 #include <vector>
 
@@ -37,22 +37,22 @@ static NSString* stringOf(const std::string& text) {
 }
 
 @implementation AltoViewController {
-  UIView<PlacedInPage>*             _screen;
-  std::shared_ptr<InputDevices_iOS> _input;
-  HardwareMouse*                    _mouse;
-  TouchMouse*                       _touchMouse;
-  RightPanelView*                   _rightPanel;
-  HelpView*                         _helpView;
-  RoomScreensView*                  _roomScreens;
-  KeyboardPanelView*                _keyboard;
-  KeysetView*                       _keyset;
-  std::vector<RunCommand>           _commands;
-  UIView*                           _ground;
-  UIColor*                          _roomColor;
-  int                               _altos;
+  UIView<PlacedInPage>*      _screen;
+  std::shared_ptr<RoomInput> _input;
+  HardwareMouse*             _mouse;
+  TouchMouse*                _touchMouse;
+  RightPanelView*            _rightPanel;
+  HelpView*                  _helpView;
+  RoomScreensView*           _roomScreens;
+  KeyboardPanelView*         _keyboard;
+  KeysetView*                _keyset;
+  std::vector<RunCommand>    _commands;
+  UIView*                    _ground;
+  UIColor*                   _roomColor;
+  int                        _altos;
 }
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(std::shared_ptr<InputDevices_iOS>)input {
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(std::shared_ptr<RoomInput>)input {
   self = [super initWithNibName:nil bundle:nil];
   if (self) {
     _screen       = screenView;

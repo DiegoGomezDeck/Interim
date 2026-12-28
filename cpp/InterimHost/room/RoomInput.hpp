@@ -1,5 +1,5 @@
-#ifndef InputDevices_iOS_hpp
-#define InputDevices_iOS_hpp
+#ifndef RoomInput_hpp
+#define RoomInput_hpp
 
 #include "input/HIDKeyCodes.hpp"
 #include "input/MouseButton.hpp"
@@ -14,7 +14,7 @@
 #include <string>
 
 
-class InputDevices_iOS : public AltoKeyListener, public KeysetListener, public MouseButtonListener {
+class RoomInput : public AltoKeyListener, public KeysetListener, public MouseButtonListener {
 private:
   static const int LEFT_OPTION  = 0xE2;
   static const int RIGHT_OPTION = 0xE6;
@@ -33,7 +33,7 @@ private:
   static int takeWholePoints(double* owed);
 
 public:
-  InputDevices_iOS(RoomFocus* focus, RoomLock* lock);
+  RoomInput(RoomFocus* focus, RoomLock* lock);
 
   bool keyDown(int usage);
 

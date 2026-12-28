@@ -166,7 +166,9 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   Object) locks nothing, for a room whose Altos all run on the host's thread. `TimedRoomLock` (Decorator) tells a
   `RoomLockObserver` of each time the host waited 100 ms or more to lock the room. `LockedMachineFocus` (Decorator of a
   `MachineFocus`) and `LockedRoomPointer` (a `Pointer` that moves the pointer of the Alto a `RoomFocus` focuses now)
-  do their work with the room locked. Their tests that start threads are in `cpp/InterimTests/src/host/threads/`,
+  do their work with the room locked, and so does `RoomInput`, what a host with a physical keyboard, a mouse or panels of
+  its own gives the focused Alto: the keys by their USB HID usage, those of the panels, the buttons, the pastes and, once a frame,
+  the whole points the mouse moved. While Command is held it leaves the keys to the system. Their tests that start threads are in `cpp/InterimTests/src/host/threads/`,
   which the web's wasm, with no threads, leaves out.
 - Room lists (`room/`): `RoomCatalogue` reads the room files of a `RunFolder` (sorted and filtered as
   `RunCatalogue::catalogueFiles` lists run files), each with `RoomJSON`, and leaves

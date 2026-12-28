@@ -212,7 +212,7 @@ a `LaneThread_iOS` for each lane: a serial dispatch queue whose timer steps the 
 at a time; the lane of the room's cable (`two-stations`'s stations) is one `CableLane`: its Altos plugged into the room's
 `EthernetHub`, in turns of one microcycle, with one pacer. A run, and the tests' `RoomThreads::HOST`, run with
 `HostTurns_iOS`, the `LaneTurns` of every lane in turn at each step of the `CADisplayLink`, with a `NoRoomLock`. The main thread touches an Alto only with the room locked: `LockedMachineFocus`
-moves the focus and the speaker, `LockedRoomPointer` moves the mouse, `InputDevices_iOS` hands over the keys, buttons,
+moves the focus and the speaker, `LockedRoomPointer` moves the mouse, `RoomInput` hands over the keys, buttons,
 motion and pastes, and the print tray's PDF reads the printed pages. An Alto stepped off the main thread paints its
 frame where it steps and sends it to the main queue, one on its way at a time, with its speed, activity, halt and
 printed pages (`InterimMachine_iOS`).
@@ -367,12 +367,12 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
   step of the `CADisplayLink` in `SceneDelegate` or `LaneThreads_iOS` on a thread for each lane (Rooms), steps one `InterimMachine_iOS` for
   each machine of the room: the `InterimSessionHost` that runs the `RunSession` (`cpp/InterimPlatform`) of the machine's
   `Run` with its PROMs and cable, and keeps its `AltoScreenView`, its `AltoTitleView` and its `AltoCardView`; `Interim_iOS` is the `MillisClock`
-  they ask the time, shows the machine its `RoomStage` focuses, the first in the overview, and gives the host's audio output and `InputDevices_iOS` to the Alto its
+  they ask the time, shows the machine its `RoomStage` focuses, the first in the overview, and gives the host's audio output and `RoomInput` to the Alto its
   `RoomFocus` focuses, a room of one's only Alto. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
   `AltoViewController` places the `RoomScreensView` of every Alto's screen, whose
   changes of focus `SceneDelegate` follows, in the page its `EdgePanelsController` leaves free, and the room's `InfoView` in the
   right panel, and hands
-  the key presses to `InputDevices_iOS`, `BonjourPeers_iOS` joins the `PeerCable` of a run on the cable to the other
+  the key presses to `RoomInput`, `BonjourPeers_iOS` joins the `PeerCable` of a run on the cable to the other
   Interims Bonjour finds, and `InterimBundle` finds the PROMs, the runs and their restricted resources in the app.
 - `Interim/Assets.xcassets`: the app's icon, `AppIcon`, one 1024 by 1024 PNG that Xcode scales to each size, and
   `WholeAlto`, the Alto and Interim on a white page, which `WholeAltoScreen.storyboard` fits in the page, white around

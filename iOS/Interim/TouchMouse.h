@@ -4,11 +4,11 @@
 
 @class AltoScreenView;
 
-class InputDevices_iOS;
+class RoomInput;
 
 @interface TouchMouse : NSObject
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(std::shared_ptr<InputDevices_iOS>)input NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(std::shared_ptr<RoomInput>)input NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)init NS_UNAVAILABLE;
 

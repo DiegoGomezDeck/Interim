@@ -1,19 +1,19 @@
 #import "TouchMouse.h"
 
 #import "AltoScreenView.h"
-#import "InputDevices_iOS.hpp"
 
 #include "input/FingerTap.hpp"
+#include "room/RoomInput.hpp"
 
 #include <optional>
 
 @implementation TouchMouse {
   __weak AltoScreenView*                _screenView;
-  std::shared_ptr<InputDevices_iOS>     _input;
+  std::shared_ptr<RoomInput>            _input;
   NSMutableArray<UIGestureRecognizer*>* _recognizers;
 }
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(std::shared_ptr<InputDevices_iOS>)input {
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(std::shared_ptr<RoomInput>)input {
   self = [super init];
   if (self) {
     _screenView  = screenView;

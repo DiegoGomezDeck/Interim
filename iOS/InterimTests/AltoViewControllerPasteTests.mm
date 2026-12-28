@@ -2,7 +2,6 @@
 #import "AltoScreenView.h"
 #import "AltoViewController.h"
 #import "InfoView.h"
-#import "InputDevices_iOS.hpp"
 #import "EdgePanelsController.h"
 #import "InputDevicesComparison.hpp"
 #import "KeyboardPanelView.h"
@@ -19,6 +18,7 @@
 #include "input/InputPacer.hpp"
 #include "input/PacedInput.hpp"
 #include "panels/Edge.hpp"
+#include "room/RoomInput.hpp"
 
 #include <memory>
 #include <vector>
@@ -29,20 +29,20 @@ static const int HOLD = (int) InputPacer::HOLD_CYCLES;
 @end
 
 @implementation AltoViewControllerPasteTests {
-  AltoScreenFake                    _screen;
-  InputDevices                      _devices;
-  InputDevices                      _expected;
-  std::unique_ptr<PacedInput>       _paced;
-  std::unique_ptr<RoomOfOneFake>    _room;
-  std::shared_ptr<InputDevices_iOS> _input;
-  AltoViewController*               _controller;
-  TextSourceFake*                   _clipboard;
+  AltoScreenFake                 _screen;
+  InputDevices                   _devices;
+  InputDevices                   _expected;
+  std::unique_ptr<PacedInput>    _paced;
+  std::unique_ptr<RoomOfOneFake> _room;
+  std::shared_ptr<RoomInput>     _input;
+  AltoViewController*            _controller;
+  TextSourceFake*                _clipboard;
 }
 
 - (void)setUp {
   _paced                = std::make_unique<PacedInput>(&_devices);
   _room                 = std::make_unique<RoomOfOneFake>(_paced.get());
-  _input                = std::make_shared<InputDevices_iOS>(_room->focus(), _room->lock());
+  _input                = std::make_shared<RoomInput>(_room->focus(), _room->lock());
   _controller           = [self makeController];
   _clipboard            = [[TextSourceFake alloc] init];
   _controller.clipboard = _clipboard;

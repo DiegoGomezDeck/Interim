@@ -436,8 +436,8 @@ static NSString* stringOf(const std::string& text) {
   [self.window.rootViewController presentViewController:alert animated:YES completion:nil];
 }
 
-- (std::shared_ptr<InputDevices_iOS>)input {
-  return std::shared_ptr<InputDevices_iOS>(_interim, _interim->input());
+- (std::shared_ptr<RoomInput>)input {
+  return std::shared_ptr<RoomInput>(_interim, _interim->input());
 }
 
 - (std::shared_ptr<Pointer>)pointer {

@@ -172,7 +172,7 @@ InfoView* Interim_iOS::panelInfoView() const {
   return _panelInfoView;
 }
 
-InputDevices_iOS* Interim_iOS::input() {
+RoomInput* Interim_iOS::input() {
   return &_input;
 }
 
