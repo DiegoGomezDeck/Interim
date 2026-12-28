@@ -65,6 +65,7 @@ readonly GYPSY_PACK="$ROOT/tools/gypsy-pack/pack"
 readonly MUSIC_SYSTEM_PACK="$CONTRALTO2/Contralto/Disks/music.dsk"
 readonly FILES_GYPSY_REPLACES="chrisrock.sv2. emusic.sv2. fbrand3.sv2. feasting.sv2. ftest.sv2."
 readonly ANIMATION_PACK="$CONTRALTO2/Contralto/Disks/animation.dsk"
+readonly RUN_MESA_BYTES="$((33 * 512))"
 readonly DOWNLOADS="$CACHE/downloads"
 readonly SOURCES_OS_DISK="$ALTO_FILES/disks/good/os20.16.empty.dsk"
 readonly TEX_METRICS="$ROOT/tools/tex-metrics"
@@ -363,10 +364,23 @@ pack_file() {
     echo "$PACK_FILES/$(basename "$source")"
     return
   fi
+  if [[ "$source" == without-run-mesa/* ]]; then
+    source="$(pack_file "${source#without-run-mesa/}" "$image")"
+    mkdir -p "$PACK_FILES"
+    tail -c +$((RUN_MESA_BYTES + 1)) "$source" > "$PACK_FILES/mesa-image"
+    echo "$PACK_FILES/mesa-image"
+    return
+  fi
   if [[ "$source" == *.dm!*:* ]]; then
     mkdir -p "$PACK_FILES"
     "$EXTRACT_FROM_DUMP" "$RESTRICTED/chm/${source%%:*}" "${source#*:}" "$PACK_FILES/${source#*:}"
     echo "$PACK_FILES/${source#*:}"
+    return
+  fi
+  if [[ "$source" == disks/*.dsk:* ]]; then
+    mkdir -p "$PACK_FILES"
+    "$PAR" -1 "$ALTO_FILES/${source%%:*}" -e "${source#*:}." "$PACK_FILES/${source#*:}." >> "$image.log"
+    echo "$PACK_FILES/${source#*:}."
     return
   fi
   if [[ "$source" == *.dsk:* ]]; then

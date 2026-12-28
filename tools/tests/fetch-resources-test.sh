@@ -366,6 +366,9 @@ fakePackFile() {
       echo "${source#*:}. of ${SANDBOX}/resources/.cache/converted-disks/${packs%%+*} and ${SANDBOX}/resources/.cache/converted-disks/${packs#*+}"
       return
    fi
+   if [[ "${source}" == without-run-mesa/* ]]; then
+      return
+   fi
    if [[ "${source}" == *.dsk:* || "${source}" == *.dsk44:* ]]; then
       echo "${source#*:}. of ${SANDBOX}/resources/.cache/converted-disks/${source%%:*}"
       return
@@ -537,7 +540,7 @@ runAssembleProgramPacks() {
 }
 
 runPackFile() {
-   bash -c 'source "$1"; pack_file "$2" a-pack.dsk' runPackFile "${SANDBOX}/tools/fetch-resources.sh" "$1"
+   bash -c 'source "$1"; pack_file "$2" "$3"' runPackFile "${SANDBOX}/tools/fetch-resources.sh" "$1" "${SANDBOX}/a-pack.dsk"
 }
 
 runCopy14SectorCopydisks() {
@@ -1125,6 +1128,10 @@ assertEquals "a repaired pack" "$(cat "${CACHE}/repaired-packs/stancsl.dsk" 2>&1
 
 printf 'Poppy\r[ivy]<poppy>poppy.doc\rAlto\r[maxc]<alto>alto.doc\r\351' > "${DOWNLOADS}/parc-archive/Net.Root+"
 assertEquals "$(printf 'Poppy\rpoppy.doc\rAlto\r[maxc]<alto>alto.doc\r\351' | od -c)" "$(od -c "$(runPackFile local-links/parc-archive/Net.Root+)" 2>&1)" "pack_file takes the server Ivy and its directory Poppy out of the links of a file named local-links, a slash and its source, and leaves the rest as it is, bytes that are no text too"
+
+(printf '%16896s' ''; printf 'image\r\351') > "${DOWNLOADS}/parc-archive/Glued.run"
+assertEquals "$(printf 'image\r\351' | od -c)" "$(od -c "$(runPackFile without-run-mesa/parc-archive/Glued.run)" 2>&1)" "pack_file takes the RunMesa of 33 pages off the start of a Mesa program named without-run-mesa, a slash and its source, and leaves its image as it is"
+assertEquals "Chess.run. of ${CACHE}/alto_files/disks/good/games.dsk" "$(cat "$(runPackFile disks/good/games.dsk:Chess.run)" 2>&1)" "pack_file takes a file from a disk of alto_files, named by its folder there, a colon and the name of the file"
 assertEquals "an Alto OS disk" "$(cat "${CACHE}/alto_files/disks/good/os20.16.empty.dsk")" "assemble_program_packs leaves the OS disk as it is"
 
 rm -f "${CACHE}/converted-disks"/*.dsk "${DOWNLOADS}/parc-archive/Poppy.Doc"
