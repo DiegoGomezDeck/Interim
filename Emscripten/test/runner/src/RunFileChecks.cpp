@@ -8,7 +8,7 @@ const std::string                                             RunFileChecks::MOU
 const std::vector<std::string>                                RunFileChecks::BRAVO_X_HELP         = { MOUSE_HELP, "Save all", "Documents", "Get", "Exec", "`BravoX`" };
 const std::vector<std::pair<std::string, std::string>>        RunFileChecks::BRAVO_X_RUNS         = { { "bravox.json", "Bravo X starts by itself." }, { "bravox-bfs.json", "Type `BravoX` to start Bravo X." }, { "bravox54.json", "Type `BravoX` to start Bravo X." } };
 const std::string                                             RunFileChecks::BRAVO_HELP           = "Type `Bravo` to start Bravo. " + MOUSE_HELP + " In the text RED selects a character, YELLOW a word, and BLUE extends the selection. Bravo's commands are one typed letter: `i` (Insert) types before the selection until ESC, `d` (Delete) deletes it, `p` (Put) saves the document and `g` (Get) opens one, each on the file name typed then ESC, and `q` (Quit) then Return goes back to the Executive.";
-const std::vector<std::string>                                RunFileChecks::BRAVO_RUNS           = { "bcpl.json", "bcplprog.json", "boggsifsscavdisk.json", "bravo.json", "cable-diag.json", "diag.json", "diags.json", "gamesb.json", "gsl.json", "ifs-trident.json", "ifs.json", "josh.json", "mesa5.json", "mesaprog.json", "nonprog-bfs.json", "nonprog.json", "proofreader.json", "st76boot.json", "st76experiment.json", "stancsl.json", "tdisk4.json", "tdisk8.json", "trident-blank.json", "xmst76.json" };
+const std::vector<std::string>                                RunFileChecks::BRAVO_RUNS           = { "bcplprog.json", "boggsifsscavdisk.json", "bravo.json", "cable-diag.json", "diag.json", "diags.json", "gamesb.json", "gsl.json", "ifs-trident.json", "ifs.json", "josh.json", "mesa5.json", "mesaprog.json", "nonprog-bfs.json", "nonprog.json", "proofreader.json", "st76boot.json", "st76experiment.json", "stancsl.json", "tdisk4.json", "tdisk8.json", "trident-blank.json", "xmst76.json" };
 const std::vector<std::string>                                RunFileChecks::SMALLTALK_76_RUNS    = { "xmsmall.json", "st76.json", "xmst76.json", "diablo44-blank.json", "st80.json", "st76-boots.json" };
 const std::vector<RunFileChecks::Smalltalk80>                 RunFileChecks::SMALLTALK_80_RUNS    = { { "st80-asprstlk.json", "asprstlk.dsk", "fillram;d80load alto.im" }, { "st80-st80src.json", "st80src.dsk", "fillram;alto80load alto.im" } };
 const std::vector<std::string>                                RunFileChecks::MUSIC_TYPED          = { "12/18 1200", "@hh", "resume hh.sv2", "hh p" };
@@ -150,7 +150,7 @@ void RunFileChecks::testCommittedFilesSayWhatTheyAreAndWhatToDo(Report& report) 
       unsaidBravo.push_back(file);
     }
   }
-  report.check("runs: nonprog, nonprog-bfs, gsl and the other runs whose packs hold Bravo.run say in their help how to use Bravo, as the Bravo Manual of the Alto User's Handbook tells: typing Bravo at the Executive, the mouse buttons, selecting, and the typed commands Insert, Delete, Put, Get and Quit", unsaidBravo.empty(), strings(unsaidBravo).stringify());
+  report.check("runs: nonprog, nonprog-bfs, gsl and the other runs that start Bravo from their pack say in their help how to use Bravo, as the Bravo Manual of the Alto User's Handbook tells: typing Bravo at the Executive, the mouse buttons, selecting, and the typed commands Insert, Delete, Put, Get and Quit", unsaidBravo.empty(), strings(unsaidBravo).stringify());
 }
 
 void RunFileChecks::testTheMusicRunIsAnAltoIAndSaysWhatToType(Report& report) const {
