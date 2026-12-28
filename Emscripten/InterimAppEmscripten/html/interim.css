@@ -14,6 +14,7 @@
   --veil:         rgba(0, 0, 0, 0.65);
   --veil-title:   rgba(0, 0, 0, 0.3);
   --veil-button:  rgba(0, 0, 0, 0.45);
+  --veil-label:   rgba(255, 255, 255, 0.16);
   --veil-line:    rgba(255, 255, 255, 0.28);
   --veil-edge:    rgba(255, 255, 255, 0.6);
   --veil-text:    #ffffff;
@@ -184,8 +185,9 @@ dialog p { margin: 0 0 20px; color: var(--muted); }
 .helpText .red { color: #ff453a; }
 .helpText .yellow { color: #ffd60a; }
 .helpText .blue { color: #409cff; }
-.helpText button.type { display: block; min-height: 44px; padding: 8px 14px; border-color: var(--veil-edge); border-radius: 9px; background: var(--surface-high); line-height: 20px; text-align: start; }
-.helpText button.type code { padding: 0; border: 0; background: none; font-size: 13px; }
+.helpText button.type { display: flex; gap: 12px; width: fit-content; max-width: 100%; min-height: 44px; padding: 0 0 0 12px; overflow: hidden; border-color: var(--veil-edge); border-radius: 9px; background: var(--veil-label); font-size: 12px; line-height: 20px; overflow-wrap: normal; text-align: start; }
+.helpText button.type:disabled { color: var(--text); opacity: 0.5; }
+.helpText button.type code { align-self: stretch; padding: 11px 14px; border: 0; border-left: 1px solid var(--veil-edge); border-radius: 0; background: var(--surface-high); font-size: 13px; line-height: 20px; }
 
 .helpText > ol.turns { display: grid; grid-template-columns: 16px fit-content(50%) 1fr; column-gap: 10px; }
 .helpText > ol.turns > li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-height: 56px; padding: 4px 0; }
@@ -204,7 +206,7 @@ dialog p { margin: 0 0 20px; color: var(--muted); }
 
 .helpText ul, .helpText details ol { margin: 0 0 10px; padding-left: 20px; }
 .helpText ul > li, .helpText details li { margin-bottom: 8px; }
-.helpText ul button.type { display: inline-block; }
+.helpText ul button.type { display: inline-flex; }
 .helpText details { margin-bottom: 8px; }
 .helpText summary { cursor: pointer; }
 .helpPanelPart.helpText > details { margin: 0 -14px; padding: 0 14px; border-top: 1px solid var(--border); }

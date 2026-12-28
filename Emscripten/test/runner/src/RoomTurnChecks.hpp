@@ -21,6 +21,9 @@ private:
   static const std::string TURNS_IN_THE_PANEL;
   static const std::string OPEN_CARD;
   static const std::string TURN_BUTTONS;
+  static const std::string LONG_RUN;
+  static const std::string HELP_OF_LONG_RUN;
+  static const std::string TYPE_BUTTONS;
 
   const BrowserTests& _tests;
 
@@ -43,6 +46,10 @@ private:
   void testPanelOfOneAltoHasWhatItsCardLeavesOut(Report& report) const;
 
   void testTurnOnAPhoneClosesThePanelOverItsCard(Report& report) const;
+
+  void testButtonThatTypesSetsTypeApartFromItsCommand(Report& report) const;
+
+  void testButtonThatTypesFadesWholeWhileItIsDisabled(Report& report) const;
 
 public:
   explicit RoomTurnChecks(const BrowserTests& tests);

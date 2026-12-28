@@ -63,6 +63,30 @@ const std::string RoomTurnChecks::TURN_BUTTONS       = R"js(name => {
   buttons[0].textContent = name;
   return buttons.map(button => { const box = button.getBoundingClientRect(); return { width: Math.round(box.width), height: Math.round(box.height) }; });
 })js";
+const std::string RoomTurnChecks::LONG_RUN           = R"json({"name":"Long","description":"One Alto","drive0":null,"commands":[{"label":"Read the memo","text":"Type Memo"}]})json";
+const std::string RoomTurnChecks::HELP_OF_LONG_RUN   = R"html(<ol>
+  <li data-machine="0">
+    <h3>Scroll by the pixel</h3>
+    <p><code class="type">ParagraphEditor understands: 'scrollUp: n [self scrollby: n asFloat/self lineheight]'</code></p>
+  </li>
+</ol>
+)html";
+const std::string RoomTurnChecks::TYPE_BUTTONS       = R"js(() => Array.from(document.querySelectorAll('#roomGuide button.type')).map(button => {
+  const label = document.createRange();
+  label.selectNodeContents(button.firstChild);
+  const lines   = label.getClientRects();
+  const word    = label.getBoundingClientRect();
+  const command = button.querySelector('code').getBoundingClientRect();
+  const box     = button.getBoundingClientRect();
+  return {
+    label:       button.firstChild.textContent.trim(),
+    lines:       lines.length,
+    apart:       command.left - word.right >= 8,
+    divided:     getComputedStyle(button.querySelector('code')).borderLeftStyle === 'solid',
+    wholeHeight: box.height - command.height <= 3,
+    inside:      command.right <= box.right && box.right <= button.parentElement.getBoundingClientRect().right + 1
+  };
+}))js";
 
 RoomTurnChecks::RoomTurnChecks(const BrowserTests& tests) :
   _tests(tests)
@@ -77,6 +101,8 @@ void RoomTurnChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testCardHasTheHelpAndTheCommandsThatNoStepTypes(report); });
   checks.add([this](Report& report) { testPanelOfOneAltoHasWhatItsCardLeavesOut(report); });
   checks.add([this](Report& report) { testTurnOnAPhoneClosesThePanelOverItsCard(report); });
+  checks.add([this](Report& report) { testButtonThatTypesSetsTypeApartFromItsCommand(report); });
+  checks.add([this](Report& report) { testButtonThatTypesFadesWholeWhileItIsDisabled(report); });
 }
 
 std::unique_ptr<Room> RoomTurnChecks::roomOfTwo(const Device& device) const {
@@ -169,5 +195,28 @@ void RoomTurnChecks::testTurnOnAPhoneClosesThePanelOverItsCard(Report& report) c
   const JSON card  = cardAfterTheTurn(*room, "#roomGuide .turns > li:nth-child(2) button.turn");
   const JSON panel = room->page().evaluate("() => document.getElementById('roomPanel').checkVisibility()");
   report.check("room: on a phone the button of a turn closes the panel, which would cover the card it opens", card["card"] == JSON("altoCard1") && panel == JSON(false), JSON::array({ card, panel }).stringify());
+  room->checkNoPageErrors(report);
+}
+
+void RoomTurnChecks::testButtonThatTypesSetsTypeApartFromItsCommand(Report& report) const {
+  const JSON apart = JSON::parse(R"json({"label":"Type","lines":1,"apart":true,"divided":true,"wholeHeight":true,"inside":true})json");
+  for (const Device& device : { Room::WINDOW, Device::IPHONE_15_PORTRAIT }) {
+    const auto room = roomOf("runs/long", LONG_RUN, HELP_OF_LONG_RUN, device);
+    room->page().evaluate("() => { document.getElementById('roomPanel').hidden = false; }");
+    const JSON buttons = room->page().evaluate(TYPE_BUTTONS);
+    report.check("room: on the " + device.name() + " the buttons that type, in a step or under More commands, have Type whole in a label of its own, with a line between it and the command",
+                 buttons == JSON::array({ apart, apart }), buttons.stringify());
+    room->checkNoPageErrors(report);
+  }
+}
+
+void RoomTurnChecks::testButtonThatTypesFadesWholeWhileItIsDisabled(Report& report) const {
+  const auto room  = roomOf("runs/one", ONE_ALTO, HELP_OF_THE_RUN, Room::WINDOW);
+  const JSON shown = room->page().evaluate(R"js(() => {
+    const button = document.querySelector('#roomGuide button.type');
+    const looks  = [true, false].map(disabled => { button.disabled = disabled; return { opacity: getComputedStyle(button).opacity, sameColor: getComputedStyle(button).color === getComputedStyle(button.querySelector('code')).color }; });
+    return looks;
+  })js");
+  report.check("room: a button that types fades as one, Type and its command, while it is disabled", shown.stringify() == R"json([{"opacity":"0.5","sameColor":true},{"opacity":"1","sameColor":true}])json", shown.stringify());
   room->checkNoPageErrors(report);
 }
