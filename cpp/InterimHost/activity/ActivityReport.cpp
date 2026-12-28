@@ -1,17 +1,16 @@
 #include "ActivityReport.hpp"
 
+#include "activity/GroupedDigits.hpp"
 #include "activity/HeadsPlace.hpp"
 #include "activity/TaskGroup.hpp"
 #include "activity/TaskTitle.hpp"
 #include "words/Octal.hpp"
 
-#include <cmath>
-
 
 ActivityReport::ActivityReport(const AltoHardwareActivity& activity) :
   _groups(groupsOf(activity)),
   _drives(drivesOf(activity)),
-  _ether(grouped(activity.taskCycles(Task::ETHER)) + " cycles"),
+  _ether(GroupedDigits::of(activity.taskCycles(Task::ETHER)) + " cycles"),
   _details(detailsOf(activity))
 {
 }
@@ -19,13 +18,9 @@ ActivityReport::ActivityReport(const AltoHardwareActivity& activity) :
 std::vector<ActivityGroup> ActivityReport::groupsOf(const AltoHardwareActivity& activity) {
   std::vector<ActivityGroup> groups;
   for (const std::string& group : TaskGroup::all()) {
-    groups.emplace_back(group, percentOf(group, activity));
+    groups.emplace_back(group, activity.groupPercent(group));
   }
   return groups;
-}
-
-int ActivityReport::percentOf(const std::string& group, const AltoHardwareActivity& activity) {
-  return activity.frameCycles() == 0 ? 0 : (int) std::lround(100.0 * activity.groupCycles(group) / activity.frameCycles());
 }
 
 std::vector<ActivityDrive> ActivityReport::drivesOf(const AltoHardwareActivity& activity) {
@@ -51,18 +46,13 @@ std::vector<ActivityDetail> ActivityReport::detailsOf(const AltoHardwareActivity
   for (int number = 0; number < Tasks::COUNT; number++) {
     const Task task = (Task) number;
     if (activity.isShown(task)) {
-      details.emplace_back(TaskTitle::nameOf(task), grouped(activity.taskCycles(task)));
+      details.emplace_back(TaskTitle::nameOf(task), GroupedDigits::of(activity.taskCycles(task)));
     }
   }
   details.emplace_back("Emulator MPC", Octal::text(activity.emulatorMPC()));
   details.emplace_back("Nova PC", Octal::text(activity.novaPC()));
-  details.emplace_back("DAC samples", grouped(activity.dacSamples()));
+  details.emplace_back("DAC samples", GroupedDigits::of(activity.dacSamples()));
   return details;
-}
-
-std::string ActivityReport::grouped(int number) {
-  const std::string last = std::to_string(number % THOUSAND);
-  return number < THOUSAND ? last : grouped(number / THOUSAND) + "," + std::string(3 - last.size(), '0') + last;
 }
 
 const std::vector<ActivityGroup>& ActivityReport::groups() const {

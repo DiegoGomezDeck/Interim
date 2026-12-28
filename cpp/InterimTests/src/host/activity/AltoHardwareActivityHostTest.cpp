@@ -61,6 +61,8 @@ TEST_CASE("AltoHardwareActivity adds the cycles of the tasks of a group") {
   CHECK(activity.groupCycles("Ethernet") == 1);
   CHECK(activity.groupCycles("emulator") == 6);
   CHECK(activity.groupCycles("display") == 0);
+  CHECK(activity.groupPercent("disk") == 30);
+  CHECK(activity.groupPercent("display") == 0);
 }
 
 TEST_CASE("AltoHardwareActivity starts counting again for each frame") {

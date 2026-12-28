@@ -128,7 +128,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   the program asks, faster than the real one.
 - Activity (`activity/`): `AltoHardwareActivity`, `DiabloLights`, `TaskTitle` (the name and the manual's title of each task), `TaskGroup` (emulator, disk, display...; `all` lists them in the order a host shows them), `HeadsPlace` (where the heads of a drive are, as text), `ActivityJSON` (one frame
   for the card of the web) and `ActivityReport` (the same frame for the card of the iOS app: an `ActivityGroup` for each bar, with its share of the cycles, an `ActivityDrive`
-  for each drive, with its lamps and heads, and the `ActivityDetail`s of the emulator, the tasks and the DAC).
+  for each drive, with its lamps and heads, and the `ActivityDetail`s of the emulator, the tasks and the DAC). `AltoHardwareActivity::groupPercent` gives the shares
+  and `GroupedDigits` sets the thousands apart.
 - Room (`room/`): `FocusableMachine`, what the focus of a room needs of each of its Altos: the `PacedInput` a host's
   input goes to, the `Pointer` that moves its mouse and the `AudioSink` it is heard through; `InterimSession` is one. `RoomFocus` holds which Alto of a room
   is focused: in the overview none is, and the host's `input()` goes to `NoMachine` (Null Object), whose

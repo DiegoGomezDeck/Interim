@@ -5,6 +5,8 @@
 #include "cpu/PriorityEncoder.hpp"
 #include "microcode/Tasks.hpp"
 
+#include <cmath>
+
 
 AltoHardwareActivity::AltoHardwareActivity(AltoHardware* alto) :
   _alto(alto),
@@ -86,6 +88,10 @@ int AltoHardwareActivity::groupCycles(const std::string& group) const {
     cycles += TaskGroup::of(task) == group ? taskCycles(task) : 0;
   }
   return cycles;
+}
+
+int AltoHardwareActivity::groupPercent(const std::string& group) const {
+  return frameCycles() == 0 ? 0 : (int) std::lround(100.0 * groupCycles(group) / frameCycles());
 }
 
 bool AltoHardwareActivity::isShown(Task task) const {

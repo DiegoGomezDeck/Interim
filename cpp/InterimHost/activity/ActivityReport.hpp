@@ -15,8 +15,6 @@
 
 class ActivityReport {
 private:
-  static const int THOUSAND = 1000;
-
   std::vector<ActivityGroup>  _groups;
   std::vector<ActivityDrive>  _drives;
   std::string                 _ether;
@@ -24,13 +22,9 @@ private:
 
   static std::vector<ActivityGroup> groupsOf(const AltoHardwareActivity& activity);
 
-  static int percentOf(const std::string& group, const AltoHardwareActivity& activity);
-
   static std::vector<ActivityDrive> drivesOf(const AltoHardwareActivity& activity);
 
   static std::vector<ActivityDetail> detailsOf(const AltoHardwareActivity& activity);
-
-  static std::string grouped(int number);
 
 public:
   static ActivityDrive diablo(const std::string& name, const DiabloLights& lights);

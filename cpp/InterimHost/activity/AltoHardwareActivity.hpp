@@ -70,6 +70,8 @@ public:
 
   int groupCycles(const std::string& group) const;
 
+  int groupPercent(const std::string& group) const;
+
   bool isShown(Task task) const;
 
   int emulatorMPC() const;
