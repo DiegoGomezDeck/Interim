@@ -132,6 +132,7 @@ Both belong to their owners, and Interim's license does not cover them. The `.pa
 - The [listing of Pygmalion](recoveries/alto/pygmalion/README.md#whose-it-is), the work of David Canfield Smith, typed in from his thesis of 1975.
 - The [listing of Poplar](recoveries/alto/poplar/README.md#whose-it-is), the work of Jim Morris, Eric Schmidt and Philip Wadler at Xerox PARC, typed in from the scans of the Computer History Museum, whose
   [terms](https://computerhistory.org/terms/) do not allow commercial use.
+- The [listing of BOUNCE](recoveries/alto/bounce/README.md#whose-it-is), the work of Bob Metcalfe at Xerox PARC, typed in from the scans of "Alto Packages", of June 30, 1975.
 - The drawing of the [chip of the optical mouse](recoveries/alto/optical-mouse/README.md), made at Xerox PARC, which two pictures there show.
 - The programs, fonts and pictures that the screenshots and the [wallpapers](recoveries/alto/wallpapers/README.md) show.
 - The lines of PARC's programs that the `.patch` files quote: only our changes are ours.

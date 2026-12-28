@@ -66,17 +66,18 @@ Take the whole folder, not one recipe: they share scripts, and some build on oth
 | <a href="alto/laurel-jam/README.md"><img src="alto/laurel-jam/images/thumbnail.png" width="160" alt="JaM inside Laurel"></a> | Xerox Alto II with 3K of control RAM | [JaM inside Laurel](alto/laurel-jam/README.md) | 1981 | The language before PostScript, in the window where you write your mail. Builds on [BASIC and Kal](alto/laurel-basic/README.md) |
 | <a href="alto/poplar/README.md"><img src="alto/poplar/images/thumbnail.png" width="160" alt="Poplar"></a> | Xerox Alto II, compiled on one with 3K of control RAM | [Poplar](alto/poplar/README.md) | 1979 | A language for text, with lists that have no end, typed in from its paper listing and running again. Builds on [Mesa 5](alto/mesa-5/README.md) |
 | <a href="alto/telesil/README.md"><img src="alto/telesil/images/thumbnail.png" width="160" alt="TeleSil"></a> | Xerox Alto II with 3K of control RAM, two of them | [TeleSil](alto/telesil/README.md) | 1977 | Two people draw on one page through the Ethernet: our adaptation of it to a later Mesa. Builds on [Mesa 6](alto/mesa-6/README.md) |
+| <a href="alto/bounce/README.md"><img src="alto/bounce/images/thumbnail.png" width="160" alt="BOUNCE"></a> | Xerox Alto II | [BOUNCE](alto/bounce/README.md) | 1975 | A ball that you shove with the mouse, by Bob Metcalfe, co-inventor of Ethernet, typed in from its paper listing and compiled again |
 
 There is one folder per platform and, inside it, one per recovery. The Alto comes first; other machines of PARC can follow.
 
 ## No Xerox files here
 
-This folder has only scripts, lists of addresses, notes, screenshots of the programs running and [wallpapers](alto/wallpapers/README.md) made of what they showed, and two pictures of the [chip of the optical mouse](alto/optical-mouse/README.md) made from PARC's drawing. There are two
-exceptions: the [listing of Pygmalion](alto/pygmalion/README.md#whose-it-is), typed in from the thesis of its author, David Canfield Smith, whose work it is, and the [listing of Poplar](alto/poplar/README.md#whose-it-is), typed in from the scans of the Computer History Museum, the work of Jim Morris, Eric Schmidt and Philip Wadler at Xerox PARC. The files come from the
+This folder has only scripts, lists of addresses, notes, screenshots of the programs running and [wallpapers](alto/wallpapers/README.md) made of what they showed, and two pictures of the [chip of the optical mouse](alto/optical-mouse/README.md) made from PARC's drawing. There are three
+exceptions: the [listing of Pygmalion](alto/pygmalion/README.md#whose-it-is), typed in from the thesis of its author, David Canfield Smith, whose work it is, the [listing of Poplar](alto/poplar/README.md#whose-it-is), typed in from the scans of the Computer History Museum, the work of Jim Morris, Eric Schmidt and Philip Wadler at Xerox PARC, and the [listing of BOUNCE](alto/bounce/README.md#whose-it-is), typed in from the scans of a manual of 1975, the work of Bob Metcalfe at Xerox PARC. The files come from the
 [Xerox PARC archive](https://xeroxparcarchive.computerhistory.org/index.html) of the Computer History Museum, which offers them
 "for non-commercial use only", and from other public collections, which each recipe names. Read their terms before you run a recipe, and please
 do not publish the disks you build without checking that you may.
 
 ## License
 
-[MIT](LICENSE), for our scripts and notes. It does not cover the listings of Pygmalion and Poplar, the lines of PARC's programs that the patches quote, the chip of the optical mouse, the files that the scripts download, or the programs and pictures that the screenshots and the wallpapers show.
+[MIT](LICENSE), for our scripts and notes. It does not cover the listings of Pygmalion, Poplar and BOUNCE, the lines of PARC's programs that the patches quote, the chip of the optical mouse, the files that the scripts download, or the programs and pictures that the screenshots and the wallpapers show.
