@@ -1,7 +1,5 @@
 #import "RoomLog_iOS.hpp"
 
-#include "session/SpeedText.hpp"
-
 #include <cmath>
 #include <os/log.h>
 
@@ -35,10 +33,6 @@ std::string RoomLog_iOS::lineForReady(const std::string& alto, double millis) {
   return PREFIX + alto + " read its packs and is ready in " + std::to_string(std::lround(millis)) + MILLIS;
 }
 
-std::string RoomLog_iOS::lineForSpeed(const std::string& alto, const Speed& speed) {
-  return PREFIX + alto + " is late: " + SpeedText::withFrameTime(speed);
-}
-
 std::string RoomLog_iOS::lineForDevice(NSProcessInfoThermalState thermalState, bool lowPowerMode) {
   return PREFIX + ("the device's thermal state is " + nameOf(thermalState)) + ", Low Power Mode is " + (lowPowerMode ? "on" : "off");
 }
@@ -53,10 +47,4 @@ void RoomLog_iOS::hostWaited(double millis) {
 
 void RoomLog_iOS::ready(const std::string& alto, double millis) {
   log(lineForReady(alto, millis));
-}
-
-void RoomLog_iOS::ran(const std::string& alto, const Speed& speed) {
-  if (speed.isBelowRealTime()) {
-    log(lineForSpeed(alto, speed));
-  }
 }

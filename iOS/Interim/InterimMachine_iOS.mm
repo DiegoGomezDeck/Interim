@@ -18,15 +18,14 @@ static const int ANY_FREE_PORT = 0;
 
 InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Room& room, int machine, const RoomStart& start, MillisClock* clock, RoomLock* lock) :
   _run(room.machine(machine).run()),
-  _label(room.machine(machine).label()),
   _clock(clock),
   _proms(promFolder),
   _peerCable(peerCableFor(_run, &_peerCableLog)),
   _bonjourPeers(bonjourPeersOf(_peerCable.get())),
   _runSession(start.sessionOf(room, machine, &_proms, this)),
   _screenView([[AltoScreenView alloc] initWithScreen:_runSession.session()->screen()]),
-  _titleView([[AltoTitleView alloc] initWithLabel:[NSString stringWithUTF8String:_label.c_str()]]),
-  _cardView([[AltoCardView alloc] initWithLabel:[NSString stringWithUTF8String:_label.c_str()] run:_run alone:room.size() == 1]),
+  _titleView([[AltoTitleView alloc] initWithLabel:[NSString stringWithUTF8String:room.machine(machine).label().c_str()]]),
+  _cardView([[AltoCardView alloc] initWithLabel:[NSString stringWithUTF8String:room.machine(machine).label().c_str()] run:_run alone:room.size() == 1]),
   _frameOnItsWay(std::make_shared<std::atomic<bool>>(false))
 {
   if (_peerCable != nullptr) {
@@ -159,7 +158,6 @@ void InterimMachine_iOS::showSpeed(const Speed& speed) {
   AltoTitleView* title    = _titleView;
   AltoCardView*  card     = _cardView;
   const Speed    measured = speed;
-  _roomLog.ran(_label, speed);
   onTheMainThread(^{
     [title showSpeed:measured];
     [card showSpeed:measured];

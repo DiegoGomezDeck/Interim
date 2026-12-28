@@ -218,11 +218,10 @@ frame where it steps and sends it to the main queue, one on its way at a time, w
 printed pages (`InterimMachine_iOS`).
 
 `RoomLog_iOS` logs with `os_log` what a slow or stuck room is doing, each line after `Interim room:`: how long each Alto
-took to read its packs when the room starts, the speed of each Alto, once a second, while it is below real time, and each
-wait of the main thread for the room's lock of 100 ms or more (`TimedRoomLock`, `cpp/InterimHost`), in which the screens,
-the keyboard and the fingers stand still. When the room opens, and each time either changes, it also logs the thermal
-state that iOS gives (`nominal`, `fair`, `serious` or `critical`) and whether Low Power Mode is on
-(`DeviceConditions_iOS`), as both slow the processor down. iOS does not tell the processor's frequency, so `nominal` does
+took to read its packs when the room starts, and each wait of the main thread for the room's lock of 100 ms or more
+(`TimedRoomLock`, `cpp/InterimHost`), in which the screens, the keyboard and the fingers stand still. When the room
+opens, and each time either changes, it also logs the thermal state that iOS gives (`nominal`, `fair`, `serious` or
+`critical`) and whether Low Power Mode is on (`DeviceConditions_iOS`), as both slow the processor down. iOS does not tell the processor's frequency, so `nominal` does
 not rule out that it went down. To read it, look at Xcode's console (View, Debug Area, Activate Console) while
 the app runs from Xcode, or, with no debugger, connect the iPad to the Mac by cable, open Console.app, choose the iPad,
 press Start and search for `Interim room`.

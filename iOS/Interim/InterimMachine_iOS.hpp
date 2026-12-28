@@ -4,7 +4,6 @@
 #include "BonjourPeers_iOS.hpp"
 #include "PeerCableLog_iOS.hpp"
 #include "Room.hpp"
-#include "RoomLog_iOS.hpp"
 #include "Run.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "network/PeerCable.hpp"
@@ -28,9 +27,7 @@
 class InterimMachine_iOS : public InterimSessionHost, public RunningMachine {
 private:
   const Run                                _run;
-  const std::string                        _label;
   MillisClock* const                       _clock;
-  RoomLog_iOS                              _roomLog;
   const PROMImageFiles                     _proms;
   PeerCableLog_iOS                         _peerCableLog;
   const std::unique_ptr<PeerCable>         _peerCable;
