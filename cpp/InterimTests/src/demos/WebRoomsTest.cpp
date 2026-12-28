@@ -211,7 +211,7 @@ static const std::map<std::string, std::set<std::string>> ROOMS_ABOUT = {
   {"games", {"network-battleship.json", "network-chess.json", "network-etherwatch.json", "network-go.json", "network-maze-war.json", "network-trek.json"}},
   {"demos", {}},
   {"office", {"network-bravo-print.json", "network-ledger.json", "network-mail.json", "network-poppy.json", "network-print.json", "network-telesil.json", "network-tex.json"}},
-  {"network", {"network-battleship.json", "network-bravo-print.json", "network-chat.json", "network-chess.json", "network-control.json", "network-etherwatch.json", "network-go.json", "network-ledger.json", "network-mail.json", "network-maze-war.json", "network-messenger.json", "network-names.json", "network-netexec.json", "network-photos.json", "network-poppy.json", "network-print.json", "network-smalltalk-ftp.json", "network-telesil.json", "network-teleswat.json", "network-tex.json", "network-trek.json", "time-server.json", "two-stations.json"}},
+  {"network", {"network-battleship.json", "network-bravo-print.json", "network-chat.json", "network-chess.json", "network-control.json", "network-etherwatch.json", "network-go.json", "network-grapevine.json", "network-ledger.json", "network-mail.json", "network-maze-war.json", "network-messenger.json", "network-names.json", "network-netexec.json", "network-photos.json", "network-poppy.json", "network-print.json", "network-smalltalk-ftp.json", "network-telesil.json", "network-teleswat.json", "network-tex.json", "network-trek.json", "time-server.json", "two-stations.json"}},
   {"programming", {"network-smalltalk-ftp.json", "network-teleswat.json", "smalltalks.json"}},
   {"chips", {}},
   {"tests", {}},
@@ -353,6 +353,33 @@ TEST_CASE("The web's network-telesil room can start from a snapshot with its two
   REQUIRE(room.snapshots().size() == 1);
   CHECK(room.snapshots()[0].file() == "snapshots/network-telesil.snapshot");
   CHECK(room.snapshots()[0].help().find("Hold YELLOW") != std::string::npos);
+}
+
+TEST_CASE("The web's network-grapevine room puts on the room's cable the Mesa Alto Gateway of net 14, two servers of Grapevine, Chelois with the registry of PARC and Aurora with none yet, at the addresses 41 and 2, with the 3K control RAM their Mesa needs, and an Alto II with Chat") {
+  const Room room = WebRooms::room("network-grapevine.json");
+  REQUIRE(room.size() == 4);
+  REQUIRE(room.lanes().size() == 1);
+  CHECK(room.lanes()[0].isOnTheRoomCable());
+  CHECK(room.machine(0).run().drive0() == "disks/diablo/good/gateway-net-14.dsk44");
+  CHECK(room.machine(0).run().hostAddress() == 1);
+  CHECK(room.machine(1).run().drive0() == "disks/diablo/good/grapevine-dp0.dsk");
+  CHECK(room.machine(1).run().drive1() == "disks/diablo/good/grapevine-dp1.dsk");
+  CHECK(room.machine(1).run().controlRAM() == "3K");
+  CHECK(room.machine(1).run().hostAddress() == 041);
+  CHECK(room.machine(2).run().drive0() == "disks/diablo/good/grapevine-new-dp0.dsk");
+  CHECK(room.machine(2).run().drive1() == "disks/diablo/good/grapevine-dp1.dsk");
+  CHECK(room.machine(2).run().controlRAM() == "3K");
+  CHECK(room.machine(2).run().hostAddress() == 2);
+  CHECK(room.machine(3).run().drive0() == "contralto2/Disks/nonprog.dsk");
+  CHECK(room.machine(3).run().hostAddress() == 0101);
+}
+
+TEST_CASE("The web's network-grapevine room can start from a snapshot with both servers running, and its help says to turn Chelois off and to ask Aurora the same") {
+  const Room room = WebRooms::room("network-grapevine.json");
+  REQUIRE(room.snapshots().size() == 1);
+  CHECK(room.snapshots()[0].file() == "snapshots/network-grapevine.snapshot");
+  CHECK(room.snapshots()[0].help().find("turn Chelois off") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("ask Aurora, `2#`") != std::string::npos);
 }
 
 TEST_CASE("The web's Smalltalk room can start from a snapshot with the four Smalltalks open and the menu of Smalltalk-74 repaired, and its help says one thing to do in each") {

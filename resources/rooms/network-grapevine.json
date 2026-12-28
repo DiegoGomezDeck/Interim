@@ -1,0 +1,86 @@
+{
+  "name": "Two servers that answer as one (network-grapevine)",
+  "description": "Two servers of Grapevine, the service of Xerox that knew its users and carried their mail, on the room's Ethernet cable: Chelois, with the registry of PARC as it was in December 1983, and Aurora, with its copy. An administrator asks them who is who from another Alto, and turns one off: the other goes on. The Mesa Alto Gateway tells them their net",
+  "help": "Open the snapshot: from scratch the two servers take more than an hour and a half. Station 101 is the administrator, and asks with `Chat`. Click or tap an Alto to type on it. On 101 connect to Chelois, `41#`, as `Wizard.gv` with the password `ashfdpg`, press `e`, `y`, `m`, `y` and `tm`, and give the name of a group, as `GV.gv`. Then turn Chelois off with its power button, and with `Chat` ask Aurora, `2#`, the same.",
+  "screenshot": "screenshots/network-grapevine.png",
+  "topics": ["network"],
+  "snapshots": [
+    {
+      "label": "Both servers are running: only asking them is left",
+      "file": "snapshots/network-grapevine.snapshot",
+      "help": "Chelois and Aurora are running, with the registry of PARC of 1983: left alone, each shows only a bunch of grapes, until you press a key. Chat waits on station 101 for an address. Click or tap 101 and type `41#`, for Chelois, and Return, `Wizard.gv` and Return, and `ashfdpg` and Return. At `V:` press `e`, `y`, `m` and `y`, and at `GV:` press `tm` and type `ComicsInterest^.Wbst`, with Shift and the Left arrow key for the `^`, and Return: who wanted to hear about comics. Leave with `q`, `y`, `q` and `y`. Now turn Chelois off, with its power button, and ask Aurora, `2#`, with `Chat`: it knows the same."
+    }
+  ],
+  "machines": [
+    {
+      "label": "Host 1: the Gateway",
+      "name": "Mesa Alto Gateway of 21-Jun-82 on net 14 (gateway-net-14)",
+      "description": "The Mesa Alto Gateway of 21 June 1982 by Murray and HGM, with a parameter file of ours that puts it on net 14, the one of Aurora in 1983: the servers of Grapevine learn their net from it, and look for each other's names in it (needs the 3K control RAM)",
+      "help": "The Gateway tells the servers that this is net 14, and answers when they ask for a name. The Alto OS of its pack is not installed: type `Install`, answer `n` to the long installation dialog, give your name, as `museum`, and a disk name, as `Gateway`, and answer `n` to the password, and the Alto boots again. Then `RunMesa Gateway` starts the Gateway: after a minute or two it says it is in operation and lists its 43 boot files. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Install the OS", "text": "Install"},
+        {"label": "Your name", "text": "museum"},
+        {"label": "Name of the disk", "text": "Gateway"},
+        {"label": "Start the Gateway", "text": "RunMesa Gateway"}
+      ],
+      "screenshot": "screenshots/gateway.png",
+      "controlRAM": "3K",
+      "drive0": "disks/diablo/good/gateway-net-14.dsk44",
+      "drive1": null,
+      "hostAddress": "1"
+    },
+    {
+      "label": "Host 41: Chelois, a server",
+      "name": "Grapevine, the server Chelois (grapevine)",
+      "description": "Chelois, a server of Grapevine of PARC, as its two disks were on 8 December 1983, with its registry: 3177 names of people, groups and computers. In 1983 it was at host 235 of net 3, and here it is at host 41 of net 14, beside Aurora (needs the 3K control RAM)",
+      "help": "Chelois starts with its registry of 1983, which takes about half an hour of the Alto. Once the Gateway is in operation type `@Server.cm@` and Return, and at the date `8-Dec-83 9:00` and Return, a few hours after the last change of the registry. It finds no other server, so it asks for the system password: `Botrytis`. At `Continue? [confirm]` two questions wait at once: press Return twice, and then `Botrytis` once more. It is running when its window says `Up at` and counts what it does. To see what Grapevine was made for, turn it off with its power button: Aurora goes on alone. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start the server", "text": "@Server.cm@"},
+        {"label": "Date, by hand", "text": "8-Dec-83 9:00"},
+        {"label": "System password", "text": "Botrytis"}
+      ],
+      "screenshot": "screenshots/network-grapevine.png",
+      "controlRAM": "3K",
+      "drive0": "disks/diablo/good/grapevine-dp0.dsk",
+      "drive1": "disks/diablo/good/grapevine-dp1.dsk",
+      "hostAddress": "41"
+    },
+    {
+      "label": "Host 2: Aurora, a new server",
+      "name": "Grapevine, the server Aurora (grapevine-new)",
+      "description": "Aurora, another server of PARC, at its address of 1983, host 2 of net 14. Its own disks are lost: these are those of Chelois without the registry, as the manual of Grapevine says to make a new server, so it copies its part from Chelois over the cable (needs the 3K control RAM)",
+      "help": "Aurora starts empty and copies its registries from Chelois, which takes about an hour of the Alto. First `Runmesa XDebug Fetch` installs the debugger of Mesa. Once Chelois is running type `@Server.cm@` and Return, and at the date `8-Dec-83 9:30` and Return. It stops in the debugger, as the registry is empty: press `p` and Return to go on. Chelois tells it, by its address, that it is Aurora.gv, and it asks for its password: `ashfdpa`. With the names copied it asks for that of its mail server, `Aurora.ms`, which is the same. It is running when its window says `Up at` and counts what it does. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Install the debugger", "text": "Runmesa XDebug Fetch"},
+        {"label": "Start the server", "text": "@Server.cm@"},
+        {"label": "Date, by hand", "text": "8-Dec-83 9:30"},
+        {"label": "Password of Aurora", "text": "ashfdpa"}
+      ],
+      "screenshot": "screenshots/network-grapevine.png",
+      "controlRAM": "3K",
+      "drive0": "disks/diablo/good/grapevine-new-dp0.dsk",
+      "drive1": "disks/diablo/good/grapevine-dp1.dsk",
+      "hostAddress": "2"
+    },
+    {
+      "label": "101: the administrator",
+      "name": "Non-programmers' disk (nonprog)",
+      "description": "Xerox's non-programmers' disk, with Chat, the terminal from which the administrators of Grapevine looked after its servers",
+      "help": "The administrator talks to a server with Chat. Type `Chat` and Return, and the address of Chelois, `41#`, and Return; your name is `Wizard.gv`, the user that could always enter, and your password `ashfdpg`. At `V:` press `e` and `y`, to enable, and `m` and `y`, for Maintain, the program that reads the registry. At `GV:` press `tm`, for Type Members, and give a group: `GV.gv` is the servers, nearly all with the name of a wine grape, and `ComicsInterest^.Wbst`, with Shift and the Left arrow key for the `^`, is who wanted to hear about comics. `q` and `y`, twice, take you out. With Chelois off, `Chat` and the address of Aurora, `2#`, bring you the same: `e`, `y`, `m`, `y`, `tm` and `ComicsInterest^.Wbst`. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start Chat", "text": "Chat"},
+        {"label": "Address of Chelois", "text": "41#"},
+        {"label": "Name of the administrator", "text": "Wizard.gv"},
+        {"label": "Password of the administrator", "text": "ashfdpg"},
+        {"label": "The group of the servers", "text": "GV.gv"},
+        {"label": "The group of the comics", "text": "ComicsInterest^.Wbst"},
+        {"label": "Address of Aurora", "text": "2#"}
+      ],
+      "screenshot": "screenshots/network-grapevine.png",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/nonprog.dsk",
+      "drive1": null,
+      "hostAddress": "101"
+    }
+  ]
+}

@@ -26,6 +26,7 @@ static const std::string ALTO_FILES_SITE   = "https://github.com/hsnaves/alto_fi
 static const std::string CONTRALTO_SITE    = "https://github.com/livingcomputermuseum/ContrAlto/blob/9d1cd933382458c38ab19830fcf66efb6d4fc5bf/Contralto/Disk/";
 static const std::string CONTRALTO_2_DISKS = "https://github.com/jdersch/Contralto2/blob/e3681fbc30d129172b4c306aaee8c4e71ae1a458/Contralto/Disks/";
 static const std::string CONTRALTO_2_ROMS  = "https://github.com/jdersch/Contralto2/tree/e3681fbc30d129172b4c306aaee8c4e71ae1a458/ContraltoLib/ROM/";
+static const std::string GRAPEVINE         = PARC_ARCHIVE_SITE + "indigo/grapevine/.index.html";
 static const std::string PYGMALION         = "https://github.com/DiegoGomezDeck/parc-recoveries/tree/09ad18f40a4d87283d229a37f4f3472beecc6851/alto/pygmalion";
 static const std::string POPLAR            = "https://github.com/DiegoGomezDeck/parc-recoveries/tree/d64f94dedd237796e9a7afbbacd9f4a410f57cfb/alto/poplar";
 static const std::string SIMPULAFNS        = "https://archive.computerhistory.org/resources/access/text/2024/02/102805414-05-01-acc.pdf";
@@ -101,6 +102,7 @@ std::vector<Origin> Origins::packs() {
     assembledFrom("fred.dsk", CHM, "FRED, PrePress, Bravo and three fonts, with a user.cm of Interim", CHM_SITE + "_cd8_/alto/.index.html"),
     assembledFrom("gateway.dsk44", CHM, "the Alto Gateway, Mesa and the boot files of Io/Murray, with a configuration and a directory of names of Interim", CHM_SITE + "Ibis/AltoGateway/.index.html"),
     assembledFrom("gateway-display-off.dsk44", CHM, "the files of gateway.dsk44, with a configuration of Interim that turns the display off", CHM_SITE + "Ibis/AltoGateway/.index.html"),
+    assembledFrom("gateway-net-14.dsk44", CHM, "the files of gateway.dsk44, with a configuration of Interim that puts it on net 14", CHM_SITE + "Ibis/AltoGateway/.index.html"),
     good("menuedit.dsk", CHM, "Assembled by Interim: MenuEdit and three files it needs, with a program of Interim, on a copy of alto_files' bcpl.dsk.", CHM_SITE + "_cd8_/alto/.index.html"),
     good("messenger.dsk", CHM, "Assembled by Interim: Messenger and the DMT of Easter of 1981 from Bitsavers' Alto_Netboot_Files.zip, with a user.cm of Interim, on a copy of alto_files' diag.dsk.", CHM_SITE + "Io/Murray/.index.html"),
     assembledFrom("st76-boots.dsk44", CHM, "boot files of Smalltalk-76 and of two calendars", CHM_SITE + "Filene/Smalltalk-76/.index.html"),
@@ -129,6 +131,9 @@ std::vector<Origin> Origins::packs() {
     pack(DIABLO_PACKS + "straw.dsk44", PARC_ARCHIVE, "Made by Interim: the sources of Straw in Mesa, with changes of ours in six files and five modules of ours, compiled and bound on an Alto by Xerox's own Mesa 6, from MesaProg.dsk, with two pages of PARC and a photograph of Interim.", PARC_ARCHIVE_SITE + "indigo/straw/.index.html"),
     pack(DIABLO_PACKS + "beads.dsk44", PARC_ARCHIVE, "Made by Interim: the sources of Beads in Mesa, with no change, compiled and bound on an Alto by Xerox's own Mesa 5, from Mesa5-DP0.dsk44 and Mesa5-DP1.dsk44, with four drawings of PARC.", PARC_ARCHIVE_SITE + "indigo/beads/.index.html"),
     pack(DIABLO_PACKS + "telesil.dsk44", PARC_ARCHIVE, "Made by Interim: the sources of TeleSil in Mesa, of 1977, adapted to a later Mesa, with changes of ours in seven files and seven modules of ours, compiled and bound on an Alto by Xerox's own Mesa 6, from mesa6.dsk44, with the pictures that came with it.", PARC_ARCHIVE_SITE + "indigo/telesil/.index.html"),
+    good("grapevine-dp0.dsk", PARC_ARCHIVE, "Converted from the CopyDisk image PrimevalServer.bfs!1, of two drives: this is drive 0 of the Grapevine server Chelois, as it was found.", GRAPEVINE),
+    good("grapevine-dp1.dsk", PARC_ARCHIVE, "Converted from the CopyDisk image PrimevalServer.bfs!1, of two drives: this is drive 1 of the Grapevine server Chelois, as it was found.", GRAPEVINE),
+    good("grapevine-new-dp0.dsk", PARC_ARCHIVE, "Assembled by Interim: grapevine-dp0.dsk without the files of its registry index, queues and mailboxes, as the manual of Grapevine's administrators says for a new server.", GRAPEVINE),
     pack(DIABLO_PACKS + "poplar.dsk44", CHM, "Made by Interim: the listing of Poplar of July 1979, printed at PARC and copied from the pictures of its pages, with corrections in two modules and file access and small pieces of ours in the place of the lost ones, compiled and bound on an Alto by Xerox's own Mesa 5, from Mesa5-DP0.dsk44 and Mesa5-DP1.dsk44.", POPLAR),
     good("gypsy.dsk", PARC_ARCHIVE, "Assembled by Interim: the files of Gypsy, on a copy of ContrAlto 2's music.dsk, whose OS is of 1975.", PARC_ARCHIVE_SITE + "ivy/fiala/bitblt/mott/.index.html")
   };

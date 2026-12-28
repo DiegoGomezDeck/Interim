@@ -523,6 +523,7 @@ http://127.0.0.1:8000/room.html?room=rooms/network-mail.json
 http://127.0.0.1:8000/room.html?room=rooms/network-maze-war.json
 http://127.0.0.1:8000/room.html?room=rooms/network-messenger.json
 http://127.0.0.1:8000/room.html?room=rooms/network-names.json
+http://127.0.0.1:8000/room.html?room=rooms/network-grapevine.json
 http://127.0.0.1:8000/room.html?room=rooms/network-netexec.json
 http://127.0.0.1:8000/room.html?room=rooms/network-print.json
 http://127.0.0.1:8000/room.html?room=rooms/network-smalltalk-ftp.json
@@ -575,6 +576,10 @@ has the fonts of Clover, a Dover of PARC, with Computer Modern among them.
 `network-names.json` puts the Gateway and two Alto IIs on the diagnostics disk, stations 101 and 102, on the cable: with
 the Gateway in operation and `Ftp` on both, `Adele` and RETURN at 101's FTP User opens the connection that `102#` opens,
 as the Gateway looks the name up in the `Pup-Network.directory` of its pack.
+`network-grapevine.json` puts the Gateway, on `gateway-net-14.dsk44`, two servers of Grapevine, Chelois, host 41, and Aurora, host 2, and an
+Alto II on the non-programmers' disk, station 101, on the cable. `fetch-resources.sh` makes the disks of both servers from
+`PrimevalServer.bfs`, and those of Aurora have no registry, as it copies its own from Chelois (`tools/grapevine-pack/`). Chat on station 101 asks
+one or the other. From scratch it takes more than an hour and a half of the Altos, so it is a room to open from its snapshot.
 `network-netexec.json` puts the Gateway and an Alto II on the diagnostics disk, station 101, on the cable: with the
 Gateway in operation, `NetExec` brings the Network Executive over the cable, `?` lists the Gateway's boot files and
 `Boggs` and RETURN loads one of them. Its Gateway's pack, `gateway-display-off.dsk44`, is that of the run `gateway` with
