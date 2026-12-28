@@ -47,6 +47,22 @@ TEST_CASE("AltoHardwareActivity counts every cycle of an Alto whose microcode on
   CHECK(activity.taskCycles(Task::DWT) == 0);
 }
 
+TEST_CASE("AltoHardwareActivity adds the cycles of the tasks of a group") {
+  const NOPMicroInstructionMemoryFake microcode;
+  AltoHardwareRig                     rig(&microcode);
+  AltoHardware                        alto = rig.alto();
+  AltoHardwareActivity                activity(&alto);
+  alto.run(10);
+  alto.taskSpecificFunctions(Task::KSEC)->executing();
+  alto.taskSpecificFunctions(Task::KWD)->executing();
+  alto.taskSpecificFunctions(Task::KWD)->executing();
+  alto.taskSpecificFunctions(Task::ETHER)->executing();
+  CHECK(activity.groupCycles("disk") == 3);
+  CHECK(activity.groupCycles("Ethernet") == 1);
+  CHECK(activity.groupCycles("emulator") == 6);
+  CHECK(activity.groupCycles("display") == 0);
+}
+
 TEST_CASE("AltoHardwareActivity starts counting again for each frame") {
   const int                           firstFrame  = 1000;
   const int                           secondFrame = 500;

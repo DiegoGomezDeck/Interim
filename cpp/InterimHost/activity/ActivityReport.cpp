@@ -25,12 +25,7 @@ std::vector<ActivityGroup> ActivityReport::groupsOf(const AltoHardwareActivity& 
 }
 
 int ActivityReport::percentOf(const std::string& group, const AltoHardwareActivity& activity) {
-  int cycles = 0;
-  for (int number = 0; number < Tasks::COUNT; number++) {
-    const Task task = (Task) number;
-    cycles += TaskGroup::of(task) == group ? activity.taskCycles(task) : 0;
-  }
-  return activity.frameCycles() == 0 ? 0 : (int) std::lround(100.0 * cycles / activity.frameCycles());
+  return activity.frameCycles() == 0 ? 0 : (int) std::lround(100.0 * activity.groupCycles(group) / activity.frameCycles());
 }
 
 std::vector<ActivityDrive> ActivityReport::drivesOf(const AltoHardwareActivity& activity) {

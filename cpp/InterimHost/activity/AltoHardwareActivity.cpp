@@ -1,5 +1,6 @@
 #include "AltoHardwareActivity.hpp"
 
+#include "activity/TaskGroup.hpp"
 #include "activity/TaskTitle.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "microcode/Tasks.hpp"
@@ -76,6 +77,15 @@ int AltoHardwareActivity::taskCycles(Task task) const {
     return frameCycles() - _tasks.countedCycles();
   }
   return _tasks.cycles(task);
+}
+
+int AltoHardwareActivity::groupCycles(const std::string& group) const {
+  int cycles = 0;
+  for (int number = 0; number < Tasks::COUNT; number++) {
+    const Task task = (Task) number;
+    cycles += TaskGroup::of(task) == group ? taskCycles(task) : 0;
+  }
+  return cycles;
 }
 
 bool AltoHardwareActivity::isShown(Task task) const {

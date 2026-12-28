@@ -16,6 +16,7 @@
 #include "system/AltoHardware.hpp"
 #include "trident/TridentController.hpp"
 
+#include <string>
 #include <vector>
 
 
@@ -66,6 +67,8 @@ public:
   int frameCycles() const;
 
   int taskCycles(Task task) const;
+
+  int groupCycles(const std::string& group) const;
 
   bool isShown(Task task) const;
 
