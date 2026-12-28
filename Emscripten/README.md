@@ -313,6 +313,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `turkey.json` | Alto II XM | 1K | `disks/diablo/good/gamesb.dsk`, the pack of `gamesb.json` | `Turkey` |
 | `reversi.json` | Alto II XM | 1K | `disks/diablo/good/alto-boots.dsk44`, the pack of `alto-boots.json` | `BootFrom Reversi.boot` |
 | `alto-clock.json`, `calculator.json`, `dancing-cube.json`, `globe.json`, `kaleidoscope.json`, `kinetic.json`, `petal.json`, `polygons.json` | Alto II XM | 1K | `contralto2/Disks/games.dsk`, the pack of `games.json` | `aclock`, `calculator`, `dance`, `equinox`, `kal` and `kal60`, `kinetic4`, `BootFrom Petal.Boot` and `polygons` |
+| `ti-55.json` | Alto II XM | 1K | `disks/diablo/good/games-alto-files.dsk` | `TI55`, then `12+30` on its keyboard |
 | `markup.json`, `neptune.json` | Alto II XM | 1K | `contralto2/Disks/nonprog.dsk`, the pack of `nonprog.json` | `MARKUP` and `Neptune` |
 | `icarus.json` | Alto II XM | 1K | `disks/diablo/repaired/stancsl.dsk`, the pack of `stancsl.json` | any name and password, then `icarus2` |
 | `optical-mouse.json` | Alto II XM | 3K | `disks/diablo/good/optical-mouse.dsk`, built by `fetch-resources.sh` | `icarus2`, then its menu with the mouse, and `NewMouseRev3` as the name of the drawing |

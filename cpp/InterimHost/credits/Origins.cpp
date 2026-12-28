@@ -55,6 +55,7 @@ std::vector<Origin> Origins::packs() {
     fromAltoFiles("bravox.dsk"),
     fromAltoFiles("Clark-Games.dsk"),
     fromAltoFiles("experimental.dsk"),
+    good("games-alto-files.dsk", ALTO_FILES, AS_IT_IS, ALTO_FILES_SITE + "disks/good/games.dsk"),
     fromAltoFiles("gamesb.dsk"),
     fromAltoFiles("gsl.dsk"),
     fromAltoFiles("Josh.dsk"),

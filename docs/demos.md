@@ -174,6 +174,8 @@ The games for two are [rooms](#rooms).
   program that draws a sine; in `kal`, a kaleidoscope that draws another figure when you give it other numbers. They need no mail server, and
   `./fetch-resources.sh` builds the pack they share from the files in the second archive of the Computer History Museum.
 - `calculator` is a pocket calculator of 1975 whose keys you press with the mouse.
+- `ti-55` is another one, of 1981: a scientific calculator, with sines, logarithms, powers, roots and a memory, that writes under it a tape of what you do. Its menu of keys
+  was drawn with MenuEdit, the program of the run `menuedit`.
 
 ## Tests of Xerox
 
