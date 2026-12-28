@@ -86,10 +86,6 @@ function AltoActivity(tridents) {
     }
   }
 
-  function grouped(cycles) {
-    return cycles.toLocaleString("en-US");
-  }
-
   function addTask(task) {
     if (taskCycles[task.name] === undefined) {
       taskCycles[task.name] = part("span", "cycles", "");
@@ -101,13 +97,13 @@ function AltoActivity(tridents) {
     }
   }
 
-  function drawTheBars(activity) {
-    activity.groups.forEach(function(group) {
+  function drawTheBars(groups) {
+    groups.forEach(function(group) {
       var bar                = bars[group.name];
-      var share              = activity.cycles > 0 ? 100 * group.cycles / activity.cycles : 0;
-      bar.filled.style.width = share.toFixed(1) + "%";
-      bar.row.title          = grouped(group.cycles) + " cycles, " + share.toFixed(1) + "%";
-      setText(bar.share, Math.round(share) + "%");
+      var share              = group.percent + "%";
+      bar.filled.style.width = share;
+      bar.row.title          = group.cycles + " cycles, " + share;
+      setText(bar.share, share);
     });
   }
 
@@ -117,8 +113,8 @@ function AltoActivity(tridents) {
       cycles[task.name] = task.cycles;
       addTask(task);
     });
-    Object.keys(taskCycles).forEach(function(name) { setText(taskCycles[name], grouped(cycles[name] || 0)); });
-    setText(ether, grouped(cycles.ETHER || 0));
+    Object.keys(taskCycles).forEach(function(name) { setText(taskCycles[name], cycles[name] || "0"); });
+    setText(ether, cycles.ETHER || "0");
   }
 
   function drawLights(drive) {
@@ -139,7 +135,7 @@ function AltoActivity(tridents) {
     latest = null;
     setText(state, "Off");
     content.classList.add("off");
-    drawTheBars({ cycles: 0, groups: GROUPS.map(function(name) { return { name: name, cycles: 0 }; }) });
+    drawTheBars(GROUPS.map(function(name) { return { name: name, percent: 0, cycles: "0" }; }));
     drawTheTasks([]);
     element.querySelectorAll(".light").forEach(function(light) { light.classList.remove("lit"); });
     setText(mpc, "-");
@@ -154,14 +150,14 @@ function AltoActivity(tridents) {
     var activity = JSON.parse(latest);
     setText(state, activity.halted ? "Halted" : "Running");
     content.classList.remove("off");
-    drawTheBars(activity);
+    drawTheBars(activity.groups);
     drawTheTasks(activity.tasks);
     activity.drives.forEach(drawDiablo);
     activity.tridents.forEach(drawLights);
     setText(mpc, activity.mpc);
     setText(pc, activity.pc);
     moving.classList.toggle("lit", activity.pcMoving);
-    setText(dac, grouped(activity.dac));
+    setText(dac, activity.dac);
   }
 
   fold.note.append(state);

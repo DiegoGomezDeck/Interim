@@ -1,5 +1,6 @@
 #include "ActivityJSON.hpp"
 
+#include "activity/GroupedDigits.hpp"
 #include "activity/HeadsPlace.hpp"
 #include "activity/TaskGroup.hpp"
 #include "activity/TaskTitle.hpp"
@@ -10,7 +11,6 @@
 
 std::string ActivityJSON::of(const AltoHardwareActivity& activity, bool halted) {
   return "{\"halted\":" + boolean(halted) +
-         ",\"cycles\":" + std::to_string(activity.frameCycles()) +
          ",\"groups\":[" + groups(activity) + "]" +
          ",\"tasks\":[" + tasks(activity) + "]" +
          ",\"mpc\":" + text(Octal::text(activity.emulatorMPC())) +
@@ -18,13 +18,13 @@ std::string ActivityJSON::of(const AltoHardwareActivity& activity, bool halted) 
          ",\"pcMoving\":" + boolean(activity.isNovaPCMoving()) +
          ",\"drives\":[" + drive("DP0", activity.lights(DiskUnit::DP0)) + "," + drive("DP1", activity.lights(DiskUnit::DP1)) + "]" +
          ",\"tridents\":[" + tridents(activity) + "]" +
-         ",\"dac\":" + std::to_string(activity.dacSamples()) + "}";
+         ",\"dac\":" + text(GroupedDigits::of(activity.dacSamples())) + "}";
 }
 
 std::string ActivityJSON::groups(const AltoHardwareActivity& activity) {
   std::string json;
   for (const std::string& group : TaskGroup::all()) {
-    json += (json.empty() ? "" : ",") + ("{\"name\":" + text(group) + ",\"cycles\":" + std::to_string(activity.groupCycles(group)) + "}");
+    json += (json.empty() ? "" : ",") + ("{\"name\":" + text(group) + ",\"percent\":" + std::to_string(activity.groupPercent(group)) + ",\"cycles\":" + text(GroupedDigits::of(activity.groupCycles(group))) + "}");
   }
   return json;
 }
@@ -41,7 +41,7 @@ std::string ActivityJSON::tasks(const AltoHardwareActivity& activity) {
 }
 
 std::string ActivityJSON::task(const AltoHardwareActivity& activity, Task task) {
-  return "{\"name\":" + text(TaskTitle::nameOf(task)) + ",\"title\":" + text(TaskTitle::of(task)) + ",\"group\":" + text(TaskGroup::of(task)) + ",\"cycles\":" + std::to_string(activity.taskCycles(task)) + "}";
+  return "{\"name\":" + text(TaskTitle::nameOf(task)) + ",\"title\":" + text(TaskTitle::of(task)) + ",\"group\":" + text(TaskGroup::of(task)) + ",\"cycles\":" + text(GroupedDigits::of(activity.taskCycles(task))) + "}";
 }
 
 std::string ActivityJSON::drive(const std::string& name, const DiabloLights& lights) {
