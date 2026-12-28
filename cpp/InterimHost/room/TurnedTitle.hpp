@@ -12,6 +12,14 @@ public:
 
   double gapAbove() const override;
 
+  double spaceBeside() const override;
+
+  double spaceAbove() const override;
+
+  double leastMarginBeside() const override;
+
+  double leastMarginAbove() const override;
+
   PageRect titleOf(const PageRect& screen) const override;
 
 };

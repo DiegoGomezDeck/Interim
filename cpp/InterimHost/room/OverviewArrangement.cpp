@@ -8,6 +8,7 @@
 
 
 OverviewArrangement::OverviewArrangement(const AltoPage& page, int machines) :
+  RoomArrangement(page.titleBars()),
   _page(page),
   _machines(machines)
 {
@@ -21,7 +22,7 @@ ScreenRows OverviewArrangement::largestRows(const TitlePlace& titles) const {
 }
 
 bool OverviewArrangement::isWorthTurning(const ScreenPlacement& above, const ScreenPlacement& turned) const {
-  const bool keepsTheRows = largestRows(TitlePlace::above()).rows() == largestRows(TitlePlace::turned()).rows();
+  const bool keepsTheRows = largestRows(_page.titleBars().above()).rows() == largestRows(_page.titleBars().turned()).rows();
   return keepsTheRows ? turned.isLargerThan(above) : turned.zoom() >= LEAST_GROWTH_FOR_OTHER_ROWS * above.zoom();
 }
 
@@ -30,7 +31,7 @@ ScreenPlacement OverviewArrangement::placedWith(const TitlePlace& titles) const 
   const double                zoom    = _page.zoomFor(AntialiasedScaling(), rows.zoomIn(_page, titles));
   std::map<int, TitledScreen> screens;
   int                         machine = 0;
-  for (const PageRect& frame : rows.spreadIn(_page, zoom)) {
+  for (const PageRect& frame : rows.spreadIn(_page, zoom, titles)) {
     screens.insert({ machine++, TitledScreen(frame, titles) });
   }
   return ScreenPlacement(screens, zoom);

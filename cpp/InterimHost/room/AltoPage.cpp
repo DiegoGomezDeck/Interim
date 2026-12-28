@@ -5,9 +5,15 @@
 
 
 AltoPage::AltoPage(const PageRect& rect, const PageSize& alto, double pixelsPerPoint) :
+  AltoPage(rect, alto, pixelsPerPoint, TitleBars::shown())
+{
+}
+
+AltoPage::AltoPage(const PageRect& rect, const PageSize& alto, double pixelsPerPoint, const TitleBars& titleBars) :
   _rect(rect),
   _alto(alto),
-  _pixelsPerPoint(pixelsPerPoint)
+  _pixelsPerPoint(pixelsPerPoint),
+  _titleBars(titleBars)
 {
 }
 
@@ -19,8 +25,16 @@ const PageSize& AltoPage::alto() const {
   return _alto;
 }
 
+const TitleBars& AltoPage::titleBars() const {
+  return _titleBars;
+}
+
+AltoPage AltoPage::withTitleBars(const TitleBars& titleBars) const {
+  return AltoPage(_rect, _alto, _pixelsPerPoint, titleBars);
+}
+
 AltoPage AltoPage::withRect(const PageRect& rect) const {
-  return AltoPage(rect, _alto, _pixelsPerPoint);
+  return AltoPage(rect, _alto, _pixelsPerPoint, _titleBars);
 }
 
 double AltoPage::zoomFor(const ScreenScaling& scaling, double fitting) const {
@@ -38,6 +52,11 @@ PageRect AltoPage::placed(double x, double y, double zoom) const {
 PageRect AltoPage::centred(double zoom) const {
   const PageSize screen = screenAt(zoom);
   return placed(_rect.midX() - screen.width() / 2, _rect.midY() - screen.height() / 2, zoom);
+}
+
+PageRect AltoPage::centredWithTitle(double zoom, const TitlePlace& title) const {
+  const PageSize screen = screenAt(zoom);
+  return placed(_rect.midX() + (title.spaceBeside() - screen.width()) / 2, _rect.midY() + (title.spaceAbove() - screen.height()) / 2, zoom);
 }
 
 double AltoPage::onWholePixel(double place) const {

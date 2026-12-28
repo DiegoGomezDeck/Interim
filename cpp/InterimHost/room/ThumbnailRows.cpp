@@ -21,7 +21,7 @@ std::optional<ThumbnailRows> ThumbnailRows::largest(const AltoPage& page, double
   std::optional<ThumbnailRows> largest;
   for (const ScreenRows& rows : ScreenRows::of(thumbnails)) {
     for (const bool isBelow : { true, false }) {
-      for (const TitlePlace* titles : { &TitlePlace::above(), &TitlePlace::turned() }) {
+      for (const TitlePlace* titles : { &page.titleBars().above(), &page.titleBars().turned() }) {
         const ThumbnailRows candidate(page, focusedZoom, focusedTitle, *titles, rows, isBelow);
         if (candidate.zoom() > 0 && (!largest.has_value() || candidate.isBetterThan(*largest))) {
           largest.emplace(candidate);
@@ -63,9 +63,9 @@ double ThumbnailRows::evenGap(double zoom) const {
   const PageSize focused   = _page.screenAt(_focusedZoom);
   const PageSize thumbnail = _page.screenAt(zoom);
   if (_isBelow) {
-    return gapOfTheFocused(_page.rect().height() - focused.height() - _rows.rows() * thumbnail.height(), _rows.rows() + 1, _focusedTitle->gapAbove(), _titles->gapAbove());
+    return gapOfTheFocused(_page.rect().height() - _focusedTitle->spaceAbove() - focused.height() - _rows.rows() * (_titles->spaceAbove() + thumbnail.height()), _rows.rows() + 1, _focusedTitle->leastMarginAbove(), _titles->leastMarginAbove());
   }
-  return gapOfTheFocused(_page.rect().width() - focused.width() - _rows.widest() * thumbnail.width(), _rows.widest() + 1, _focusedTitle->gapBeside(), _titles->gapBeside());
+  return gapOfTheFocused(_page.rect().width() - _focusedTitle->spaceBeside() - focused.width() - _rows.widest() * (_titles->spaceBeside() + thumbnail.width()), _rows.widest() + 1, _focusedTitle->leastMarginBeside(), _titles->leastMarginBeside());
 }
 
 double ThumbnailRows::gapOfTheFocused(double black, int gapsOfTheThumbnails, double leastOfTheFocused, double leastOfAThumbnail) const {
@@ -73,14 +73,18 @@ double ThumbnailRows::gapOfTheFocused(double black, int gapsOfTheThumbnails, dou
   return std::max(leastOfTheFocused, std::min(even, black - gapsOfTheThumbnails * leastOfAThumbnail));
 }
 
+double ThumbnailRows::startOfTheFocused(double zoom) const {
+  return evenGap(zoom) + (_isBelow ? _focusedTitle->spaceAbove() : _focusedTitle->spaceBeside());
+}
+
 PageRect ThumbnailRows::focusedFrame(double zoom) const {
-  const PageRect centred = _page.centred(_focusedZoom);
+  const PageRect centred = _page.centredWithTitle(_focusedZoom, *_focusedTitle);
   if (_isBelow) {
-    return _page.placed(centred.minX(), _page.rect().minY() + evenGap(zoom), _focusedZoom);
+    return _page.placed(centred.minX(), _page.rect().minY() + startOfTheFocused(zoom), _focusedZoom);
   }
-  return _page.placed(_page.rect().minX() + evenGap(zoom), centred.minY(), _focusedZoom);
+  return _page.placed(_page.rect().minX() + startOfTheFocused(zoom), centred.minY(), _focusedZoom);
 }
 
 std::vector<PageRect> ThumbnailRows::frames(double zoom) const {
-  return _rows.spreadIn(areaBeyond(evenGap(zoom)), zoom);
+  return _rows.spreadIn(areaBeyond(startOfTheFocused(zoom)), zoom, *_titles);
 }

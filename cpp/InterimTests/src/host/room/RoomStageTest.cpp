@@ -218,3 +218,19 @@ TEST_CASE("RoomStage keeps whole pixels for a room of one, however small") {
   CHECK(stage.pinch());
   CHECK(stage.placement() == FocusArrangement(IPHONE_LANDSCAPE, 1, 0, WHOLE_PIXELS).placement());
 }
+
+TEST_CASE("RoomStage counts the title bars of the Altos in its placement while they show, and keeps that when the page changes") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 4, ALTO);
+  putOn(IPAD_PORTRAIT, 2, &stage);
+  stage.showTitleBars(false);
+  const AltoPage withoutBars = IPAD_PORTRAIT.withTitleBars(TitleBars::hidden());
+  CHECK(stage.placement() == OverviewArrangement(withoutBars, 4).placement());
+  putOn(IPAD_LANDSCAPE, 2, &stage);
+  CHECK(stage.placement() == OverviewArrangement(IPAD_LANDSCAPE.withTitleBars(TitleBars::hidden()), 4).placement());
+  stage.toggleAlone(1);
+  CHECK(stage.placement() == AloneArrangement(IPAD_LANDSCAPE.withTitleBars(TitleBars::hidden()), 1).placement());
+  stage.toggleAlone(1);
+  stage.showTitleBars(true);
+  CHECK(stage.placement() == OverviewArrangement(IPAD_LANDSCAPE, 4).placement());
+}

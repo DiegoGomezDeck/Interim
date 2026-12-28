@@ -8,13 +8,13 @@ TEST_CASE("AloneArrangement shows one Alto only, as large as the whole page allo
   const ScreenPlacement placement = AloneArrangement(IPAD_LANDSCAPE, 1).placement();
   CHECK(placement.shows(1));
   CHECK_FALSE(placement.shows(0));
-  CHECK(isAt(placement.frameOf(1), 294, 13, 606, 808));
+  CHECK(isAt(placement.frameOf(1), 313.00, 13.00, 606, 808));
   CHECK(placement.hasTurnedTitle(1));
 }
 
 TEST_CASE("AloneArrangement puts the title in the margin above on a tall page, and takes no zoom for it") {
   const ScreenPlacement placement = AloneArrangement(IPAD_PORTRAIT, 0).placement();
-  CHECK(isAt(placement.frameOf(0), 0, 41, 834, 1112));
+  CHECK(isAt(placement.frameOf(0), 0.00, 60.00, 834, 1112));
   CHECK_FALSE(placement.hasTurnedTitle(0));
 }
 

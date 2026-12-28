@@ -3,14 +3,19 @@
 
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
+#include "room/TitleBars.hpp"
+#include "room/TitlePlace.hpp"
 #include "screen/ScreenScaling.hpp"
 
 
 class AltoPage {
 private:
-  PageRect _rect;
-  PageSize _alto;
-  double   _pixelsPerPoint;
+  PageRect  _rect;
+  PageSize  _alto;
+  double    _pixelsPerPoint;
+  TitleBars _titleBars;
+
+  AltoPage(const PageRect& rect, const PageSize& alto, double pixelsPerPoint, const TitleBars& titleBars);
 
   double onWholePixel(double place) const;
 
@@ -21,6 +26,10 @@ public:
 
   const PageSize& alto() const;
 
+  const TitleBars& titleBars() const;
+
+  AltoPage withTitleBars(const TitleBars& titleBars) const;
+
   AltoPage withRect(const PageRect& rect) const;
 
   double zoomFor(const ScreenScaling& scaling, double fitting) const;
@@ -30,6 +39,8 @@ public:
   PageRect placed(double x, double y, double zoom) const;
 
   PageRect centred(double zoom) const;
+
+  PageRect centredWithTitle(double zoom, const TitlePlace& title) const;
 
 };
 

@@ -141,7 +141,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `RoomArrangement` (Template Method: it tries the two `TitlePlace`s, `TitleAbove` and `TurnedTitle`, both as long as the short side of the screen, and keeps the one with larger screens, above
   on a tie): `OverviewArrangement` (`ScreenRows`, the largest screens that all fit; turned titles change the rows only for screens at least 1.1 times as large), `FocusArrangement` (the focused one as large as its
   `ScreenScaling` lets it, the others in the `ThumbnailRows` below or on its right that leave it larger, their titles all in the place that shows them larger, whatever the focused one's) and `AloneArrangement` (the whole window). The
-  black gaps are even on each axis. `cardOf` places an Alto's card. `PinchGesture` makes one turn, apart or together, of the scale of a pinch;
+  black gaps are even on each axis, round each screen with its title: `TitleBars` gives the `TitlePlace`s of titles that show or, after `showTitleBars(false)`, their `HiddenTitle`s (Decorator), which take no
+  space of the gaps. The screens are as large in both cases. `cardOf` places an Alto's card. `PinchGesture` makes one turn, apart or together, of the scale of a pinch;
   `WheelPinch` does it with the wheel steps a trackpad sends.
 - Room turns (`room/`): `MachineTurns` advances the machines of one `RoomLane` (`cpp/InterimShared`) on one thread:
   each `step()` steps every `SteppedMachine` of the lane that has not halted, once, in the lane's order, each with

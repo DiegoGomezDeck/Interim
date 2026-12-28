@@ -35,19 +35,22 @@ double ScreenRows::zoomIn(const AltoPage& area, const TitlePlace& titles) const 
   return std::min(width / (widest() * area.alto().width()), height / (_rows * area.alto().height()));
 }
 
-std::vector<PageRect> ScreenRows::spreadIn(const AltoPage& area, double zoom) const {
-  const PageSize        screen     = area.screenAt(zoom);
-  const double          gapOfRows  = gapAmong(area.rect().height(), screen.height(), _rows);
+std::vector<PageRect> ScreenRows::spreadIn(const AltoPage& area, double zoom, const TitlePlace& titles) const {
+  const PageSize        screen = area.screenAt(zoom);
+  const PageSize        titled(titles.spaceBeside() + screen.width(), titles.spaceAbove() + screen.height());
+  const double          gapOfRows = gapAmong(area.rect().height(), titled.height(), _rows);
   std::vector<PageRect> frames;
   for (int row = 0; row < _rows; row++) {
-    const double gap = gapAmong(area.rect().width(), screen.width(), screensIn(row));
+    const double gap = gapAmong(area.rect().width(), titled.width(), screensIn(row));
+    const double top = area.rect().minY() + gapOfRows + row * (titled.height() + gapOfRows) + titles.spaceAbove();
     for (int column = 0; column < screensIn(row); column++) {
-      frames.push_back(area.placed(area.rect().minX() + gap + column * (screen.width() + gap), area.rect().minY() + gapOfRows + row * (screen.height() + gapOfRows), zoom));
+      const double left = area.rect().minX() + gap + column * (titled.width() + gap) + titles.spaceBeside();
+      frames.push_back(area.placed(left, top, zoom));
     }
   }
   return frames;
 }
 
-double ScreenRows::gapAmong(double length, double screenLength, int screens) {
-  return (length - screens * screenLength) / (screens + 1);
+double ScreenRows::gapAmong(double length, double titledLength, int screens) {
+  return (length - screens * titledLength) / (screens + 1);
 }

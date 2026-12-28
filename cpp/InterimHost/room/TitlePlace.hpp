@@ -13,10 +13,6 @@ protected:
   static double lengthOn(const PageRect& screen);
 
 public:
-  static const TitlePlace& above();
-
-  static const TitlePlace& turned();
-
   virtual ~TitlePlace() {
   }
 
@@ -25,6 +21,14 @@ public:
   virtual double gapBeside() const = 0;
 
   virtual double gapAbove() const = 0;
+
+  virtual double spaceBeside() const = 0;
+
+  virtual double spaceAbove() const = 0;
+
+  virtual double leastMarginBeside() const = 0;
+
+  virtual double leastMarginAbove() const = 0;
 
   virtual PageRect titleOf(const PageRect& screen) const = 0;
 

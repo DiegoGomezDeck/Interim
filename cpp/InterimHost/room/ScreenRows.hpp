@@ -15,7 +15,7 @@ private:
 
   int screensIn(int row) const;
 
-  static double gapAmong(double length, double screenLength, int screens);
+  static double gapAmong(double length, double titledLength, int screens);
 
 public:
   ScreenRows(int screens, int rows);
@@ -28,7 +28,7 @@ public:
 
   double zoomIn(const AltoPage& area, const TitlePlace& titles) const;
 
-  std::vector<PageRect> spreadIn(const AltoPage& area, double zoom) const;
+  std::vector<PageRect> spreadIn(const AltoPage& area, double zoom, const TitlePlace& titles) const;
 
 };
 

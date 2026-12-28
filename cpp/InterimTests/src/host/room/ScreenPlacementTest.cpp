@@ -2,25 +2,26 @@
 
 #include "host/panels/GeometryPrinting.hpp"
 #include "room/ScreenPlacement.hpp"
+#include "room/TitleBars.hpp"
 
 
 static const PageRect LEFT(30, 40, 100, 200);
 static const PageRect RIGHT(180, 40, 100, 200);
 
 TEST_CASE("ScreenPlacement puts the title above the screen, aligned with its left, as long as the short side of the screen") {
-  const ScreenPlacement placement({ { 0, TitledScreen(LEFT, TitlePlace::above()) } }, 1);
+  const ScreenPlacement placement({ { 0, TitledScreen(LEFT, TitleBars::shown().above()) } }, 1);
   CHECK(placement.titleOf(0) == PageRect(30, 2, 100, 36));
   CHECK_FALSE(placement.hasTurnedTitle(0));
 }
 
 TEST_CASE("ScreenPlacement puts a turned title on the left of the screen, aligned with its top, as long as the short side of the screen") {
-  const ScreenPlacement placement({ { 0, TitledScreen(LEFT, TitlePlace::turned()) } }, 1);
+  const ScreenPlacement placement({ { 0, TitledScreen(LEFT, TitleBars::shown().turned()) } }, 1);
   CHECK(placement.titleOf(0) == PageRect(-8, 40, 36, 100));
   CHECK(placement.hasTurnedTitle(0));
 }
 
 TEST_CASE("ScreenPlacement finds the Alto whose screen a point is on, none in a gap nor on a title") {
-  const ScreenPlacement placement({ { 0, TitledScreen(LEFT, TitlePlace::above()) }, { 1, TitledScreen(RIGHT, TitlePlace::above()) } }, 1);
+  const ScreenPlacement placement({ { 0, TitledScreen(LEFT, TitleBars::shown().above()) }, { 1, TitledScreen(RIGHT, TitleBars::shown().above()) } }, 1);
   CHECK(placement.machineAt(PagePoint(31, 41)) == 0);
   CHECK(placement.machineAt(PagePoint(200, 200)) == 1);
   CHECK_FALSE(placement.machineAt(PagePoint(150, 100)).has_value());

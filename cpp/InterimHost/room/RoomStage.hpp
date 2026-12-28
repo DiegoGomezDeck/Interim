@@ -57,6 +57,8 @@ public:
 
   void resize(const PageRect& page, const PageRect& window, double pixelsPerPoint);
 
+  void showTitleBars(bool shown);
+
   ScreenPlacement placement() const;
 
   PageRect cardOf(int machine, const PageSize& card) const;

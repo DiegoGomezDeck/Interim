@@ -23,6 +23,8 @@ private:
 
   double evenGap(double zoom) const;
 
+  double startOfTheFocused(double zoom) const;
+
   double gapOfTheFocused(double black, int gapsOfTheThumbnails, double leastOfTheFocused, double leastOfAThumbnail) const;
 
   bool followsTheShapeOfThePage() const;

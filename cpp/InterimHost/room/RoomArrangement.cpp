@@ -1,8 +1,13 @@
 #include "RoomArrangement.hpp"
 
+RoomArrangement::RoomArrangement(const TitleBars& titleBars) :
+  _titleBars(titleBars)
+{
+}
+
 ScreenPlacement RoomArrangement::placement() const {
-  const ScreenPlacement above  = placedWith(TitlePlace::above());
-  const ScreenPlacement turned = placedWith(TitlePlace::turned());
+  const ScreenPlacement above  = placedWith(_titleBars.above());
+  const ScreenPlacement turned = placedWith(_titleBars.turned());
   return isWorthTurning(above, turned) ? turned : above;
 }
 

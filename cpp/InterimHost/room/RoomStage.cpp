@@ -39,8 +39,14 @@ bool RoomStage::hasMachine(int machine) const {
 }
 
 void RoomStage::resize(const PageRect& page, const PageRect& window, double pixelsPerPoint) {
-  _page   = AltoPage(page, _page.alto(), pixelsPerPoint);
-  _window = AltoPage(window, _page.alto(), pixelsPerPoint);
+  _page   = AltoPage(page, _page.alto(), pixelsPerPoint).withTitleBars(_page.titleBars());
+  _window = AltoPage(window, _page.alto(), pixelsPerPoint).withTitleBars(_page.titleBars());
+}
+
+void RoomStage::showTitleBars(bool shown) {
+  const TitleBars titleBars = shown ? TitleBars::shown() : TitleBars::hidden();
+  _page   = _page.withTitleBars(titleBars);
+  _window = _window.withTitleBars(titleBars);
 }
 
 std::unique_ptr<RoomArrangement> RoomStage::arrangementAt(RoomStop stop) const {
