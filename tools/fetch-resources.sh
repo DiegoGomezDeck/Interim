@@ -496,6 +496,15 @@ free_orphan_pages() {
   done < "$CHM_ORPHAN_PAGES"
 }
 
+build_pack_once() {
+  local program="$1"
+  local name sha256
+  read -r name sha256 < "$(sources_folder "$program")/pack"
+  if ! take_assembled_pack "$CONVERTED_DISKS/$name" "$sha256"; then
+    "build_${program}_pack"
+  fi
+}
+
 build_gypsy_pack() {
   local name sha256 image
   read -r name sha256 < "$GYPSY_PACK"
@@ -509,7 +518,7 @@ build_gypsy_pack() {
   remove_files "$image" $FILES_GYPSY_REPLACES
   insert_gypsy_files "$image"
   "$PREPARE_PACK_FOR_1975_OS" "$image"
-  verify_conversion "$name" "$image" "$sha256"
+  keep_assembled_pack "$name" "$image" "$sha256"
 }
 
 remove_files() {
@@ -776,7 +785,7 @@ insert_our_files() {
 verify_sources_pack() {
   local name sha256
   read -r name sha256 < "$(sources_folder "$1")/pack"
-  verify_conversion "$name" "$(sources_image "$1")" "$sha256"
+  keep_assembled_pack "$name" "$(sources_image "$1")" "$sha256"
 }
 
 sources_folder() {
@@ -1100,17 +1109,17 @@ main() {
   repair_packs
   assemble_program_packs
   copy_14_sector_copydisks
-  build_gypsy_pack
+  build_pack_once gypsy
   build_pygmalion_pack
   build_poplar_pack
-  build_tex_pack
-  build_mockingbird_pack
-  build_straw_pack
-  build_telesil_pack
-  build_beads_pack
+  build_pack_once tex
+  build_pack_once mockingbird
+  build_pack_once straw
+  build_pack_once telesil
+  build_pack_once beads
   build_grapevine_packs
-  build_shazam_pack
-  build_simpulafns_pack
+  build_pack_once shazam
+  build_pack_once simpulafns
   place_disks
   remove_finder_files "$RESTRICTED"
   remove_finder_files "$GPL"

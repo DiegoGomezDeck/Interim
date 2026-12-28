@@ -580,6 +580,10 @@ runBuildBeadsPack() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_beads_pack' runBuildBeadsPack "${SANDBOX}/tools/fetch-resources.sh"
 }
 
+runBuildPackOnce() {
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_pack_once "$2"' runBuildPackOnce "${SANDBOX}/tools/fetch-resources.sh" "$1"
+}
+
 runBuildShazamPack() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_shazam_pack' runBuildShazamPack "${SANDBOX}/tools/fetch-resources.sh"
 }
@@ -720,17 +724,10 @@ runMainWithoutMirrors() {
       assemble_boot_file_packs() { :; }
       assemble_program_packs() { echo assemble_program_packs >> "$ROOT/pack-steps"; }
       copy_14_sector_copydisks() { :; }
-      build_gypsy_pack() { :; }
       build_pygmalion_pack() { :; }
       build_poplar_pack() { :; }
-      build_tex_pack() { :; }
-      build_mockingbird_pack() { :; }
-      build_straw_pack() { :; }
-      build_telesil_pack() { :; }
-      build_beads_pack() { :; }
       build_grapevine_packs() { :; }
-      build_shazam_pack() { :; }
-      build_simpulafns_pack() { :; }
+      build_pack_once() { echo "$1" >> "$ROOT/packs-built-once"; }
       repair_packs() { echo repair_packs >> "$ROOT/pack-steps"; }
       main "$@"
    ' runMainWithoutMirrors "${SANDBOX}/tools/fetch-resources.sh" "$@"
@@ -1362,6 +1359,20 @@ assertEquals "0" "${STATUS}" "build_beads_pack builds the pack of the sources of
 assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/beads-pack/files" | LC_ALL=C sort)" "$(downloadedUrls)" "build_beads_pack downloads the files of Beads from the archive of the Computer History Museum"
 assertContains "$(cat "${SANDBOX}/par-diablo44-calls")" "-1 ${CACHE}/converted-disks/Mesa5-DP0.dsk44 -2 ${CACHE}/converted-disks/Mesa5-DP1.dsk44 -e Compiler.image. ${CACHE}/pack-files/Compiler.image." "build_beads_pack takes the Mesa 5 compiler from the two packs of its disk, whose files are on both"
 
+PACK="${CACHE}/converted-disks/beads-sources.dsk44"
+rm -rf "${ASSEMBLED_PACKS}" "${PACK}"
+runBuildPackOnce beads > /dev/null 2>&1 || true
+rm -f "${PACK}" "${SANDBOX}/par-diablo44-calls"
+STATUS=0
+runBuildPackOnce beads > /dev/null 2>&1 || STATUS=$?
+assertEquals "0" "${STATUS}" "build_pack_once goes on when it already has the pack"
+assertEquals "$(fakeBeadsPack)" "$(cat "${PACK}" 2>&1)" "build_pack_once takes the pack that it built before"
+assertMissing "${SANDBOX}/par-diablo44-calls" "build_pack_once does not build again a pack that it already has"
+echo "damaged" | tee "${ASSEMBLED_PACKS}"/* > /dev/null
+rm -f "${PACK}"
+runBuildPackOnce beads > /dev/null 2>&1 || true
+assertEquals "$(fakeBeadsPack)" "$(cat "${PACK}" 2>&1)" "build_pack_once builds again a pack whose kept copy is damaged"
+
 assertEachRow "shazam-pack/files" "https://raw\.githubusercontent\.com/sumim/altorb/[0-9a-f]{40}/setup/[^ /]+ [^ /]+ ${SHA256}" \
    "tools/shazam-pack/files pins each file of altorb that SHAZAM needs to a commit and a sha256, with its name"
 assertNoRepeated "shazam-pack/pack-files" 1 "tools/shazam-pack/pack-files names nothing twice"
@@ -1427,6 +1438,7 @@ echo "a screenshot the user saved" > "${INSTALLED}/screenshots/games.png"
 runMainWithoutMirrors --write-manifest > /dev/null 2>&1 || true
 assertEquals "repair_packs
 assemble_program_packs" "$(cat "${SANDBOX}/pack-steps" 2>&1)" "main repairs the packs before it assembles the ones that start from them"
+assertEquals "gypsy tex mockingbird straw telesil beads shazam simpulafns" "$(head -8 "${SANDBOX}/packs-built-once" 2>&1 | tr '\n' ' ' | sed 's/ $//')" "main builds only once each pack that takes long to build"
 assertEquals "a screenshot the user saved" "$(cat "${INSTALLED}/screenshots/games.png" 2>&1)" "fetch-resources keeps the run screenshots in restricted/screenshots/: it does not fetch them, the user saves them"
 assertEquals "0" "$(grep -c " restricted/screenshots/" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the run screenshots, which differ on each computer"
 
