@@ -4,29 +4,22 @@
 #include "PostedDisplay_Emscripten.hpp"
 #include "Run.hpp"
 #include "activity/AltoHardwareActivity.hpp"
-#include "audio/AudioSink.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
-#include "input/HostPointer.hpp"
-#include "input/PacedInput.hpp"
 #include "panels/SpeedBars.hpp"
-#include "room/CycledMachine.hpp"
-#include "room/FocusableMachine.hpp"
-#include "room/SteppedMachine.hpp"
 #include "running/RunSession.hpp"
 #include "session/InterimSessionHost.hpp"
 #include "session/MillisClock.hpp"
 #include "session/PrintTray.hpp"
 #include "session/Speed.hpp"
 #include "snapshots/MachineSnapshot.hpp"
-#include "system/AltoHardware.hpp"
 
 #include <string>
 #include <vector>
 
 
-class InterimMachine_Emscripten : public InterimSessionHost, public FocusableMachine, public SteppedMachine {
+class InterimMachine_Emscripten : public InterimSessionHost {
 private:
   const int                _index;
   const Run                _run;
@@ -47,6 +40,8 @@ public:
 
   InterimMachine_Emscripten& operator=(const InterimMachine_Emscripten&) = delete;
 
+  RunSession* runSession();
+
   void powerOff();
 
   void powerOn();
@@ -55,27 +50,9 @@ public:
 
   void showPrintedPages() const;
 
-  void step() override;
-
-  bool isHalted() const override;
-
-  bool isOff() const;
-
-  MachineSnapshot snapshot() const;
-
-  CycledMachine* cycledMachine();
-
-  AltoHardware* machine();
-
   long long cycles() const;
 
   const DiskPackFile* pack(DiskUnit unit) const;
-
-  PacedInput* input() override;
-
-  HostPointer* pointer() override;
-
-  void connectAudioSink(AudioSink* sink) override;
 
   double nowMillis() override;
 

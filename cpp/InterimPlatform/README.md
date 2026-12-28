@@ -76,6 +76,8 @@ library (files, exceptions).
   `room-operator <restricted> <room.json> <script> [<snapshot>]`.
   `HeadlessRoom` is that room running, and `ProgressRoom`, its Decorator, says each 5% of the script's cycles that it has
   run. `./build-ivy-pack.sh` builds the IFS pack with it.
+  `RoomSessions` are the `RunSession`s of a room, or of one lane of it, in its order: what its focus, its turns and its cable need of them, which one halted, if
+  any, and the snapshot of them all. The three hosts run their Altos through it.
   `RunSession` is a `Run` running: its `InterimSession`, of the run's system, control RAM, host address and Trident
   board, with the run's `RunPacks` in its drives, which outlive it, and the Dover of a run that prints. The host gives the PROMs, where the restricted
   resources are and the `InterimSessionHost`, and may ask for the pack in a Diablo drive, as the web's downloads do; the cable, the displays and the clock stay with it.

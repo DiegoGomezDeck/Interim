@@ -30,10 +30,11 @@ LaneWorker_Emscripten::LaneWorker_Emscripten(const RoomLane& lane, bool applePla
   _clock(&_browser),
   _roomMachines(roomMachinesOf(lane)),
   _machines(machinesOf(_roomMachines, make, &_clock)),
+  _sessions(sessionsOf(_machines)),
   _sound(),
-  _focus(focusableMachines(), &_sound),
+  _focus(_sessions.focusable(), &_sound),
   _input(&_focus, applePlatform),
-  _turns(lane, steppedMachines(), cycledMachines(), &_clock),
+  _turns(lane, _sessions.stepped(), _sessions.cycled(), &_clock),
   _focused(NOT_FOCUSED)
 {
   _focus.overview();
@@ -59,28 +60,12 @@ std::vector<std::unique_ptr<InterimMachine_Emscripten>> LaneWorker_Emscripten::m
   return machines;
 }
 
-std::vector<CycledMachine*> LaneWorker_Emscripten::cycledMachines() const {
-  std::vector<CycledMachine*> cycled;
-  for (const std::unique_ptr<InterimMachine_Emscripten>& machine : _machines) {
-    cycled.push_back(machine->cycledMachine());
+RoomSessions LaneWorker_Emscripten::sessionsOf(const std::vector<std::unique_ptr<InterimMachine_Emscripten>>& machines) {
+  std::vector<RunSession*> sessions;
+  for (const std::unique_ptr<InterimMachine_Emscripten>& machine : machines) {
+    sessions.push_back(machine->runSession());
   }
-  return cycled;
-}
-
-std::vector<FocusableMachine*> LaneWorker_Emscripten::focusableMachines() const {
-  std::vector<FocusableMachine*> focusable;
-  for (const std::unique_ptr<InterimMachine_Emscripten>& machine : _machines) {
-    focusable.push_back(machine.get());
-  }
-  return focusable;
-}
-
-std::vector<SteppedMachine*> LaneWorker_Emscripten::steppedMachines() const {
-  std::vector<SteppedMachine*> stepped;
-  for (const std::unique_ptr<InterimMachine_Emscripten>& machine : _machines) {
-    stepped.push_back(machine.get());
-  }
-  return stepped;
+  return RoomSessions(sessions);
 }
 
 void LaneWorker_Emscripten::start() {
@@ -157,21 +142,13 @@ void LaneWorker_Emscripten::powerOn(int roomMachine) {
 }
 
 std::optional<int> LaneWorker_Emscripten::haltedMachine() const {
-  for (size_t index = 0; index < _machines.size(); index++) {
-    if (_machines[index]->isHalted() && !_machines[index]->isOff()) {
-      return _roomMachines[index];
-    }
-  }
-  return std::nullopt;
+  const std::optional<int> halted = _sessions.haltedOne();
+  return halted.has_value() ? std::optional<int>(_roomMachines[(size_t) *halted]) : std::nullopt;
 }
 
 RoomSnapshot LaneWorker_Emscripten::snapshot() {
-  std::vector<MachineSnapshot> machines;
   _turns.awaitSilence();
-  for (const std::unique_ptr<InterimMachine_Emscripten>& machine : _machines) {
-    machines.push_back(machine->snapshot());
-  }
-  return RoomSnapshot(machines);
+  return _sessions.snapshot();
 }
 
 BrowserInput* LaneWorker_Emscripten::input() {

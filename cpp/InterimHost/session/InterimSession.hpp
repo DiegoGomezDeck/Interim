@@ -14,6 +14,7 @@
 #include "input/PacedInput.hpp"
 #include "room/CycledMachine.hpp"
 #include "room/FocusableMachine.hpp"
+#include "room/SteppedMachine.hpp"
 #include "screen/AltoScreen.hpp"
 #include "session/EthernetCable.hpp"
 #include "session/InterimSessionHost.hpp"
@@ -33,7 +34,7 @@
 #include <string>
 
 
-class InterimSession : public FocusableMachine, public CycledMachine {
+class InterimSession : public FocusableMachine, public SteppedMachine, public CycledMachine {
 private:
   const PROMImages* const                 _proms;
   const AltoSystem* const                 _system;
@@ -108,7 +109,7 @@ public:
 
   HostPointer* pointer() override;
 
-  void step();
+  void step() override;
 
   void plugInto(EthernetTransceiver* transceiver) override;
 

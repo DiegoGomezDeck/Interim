@@ -10,7 +10,8 @@ HeadlessRoom::HeadlessRoom(const RoomFile& file, const std::string& restricted, 
   _file(file),
   _restricted(restricted),
   _stations(stationsOf(file.room(), restricted, out)),
-  _lanes(lanesOf(file.room(), machinesOf(_stations)))
+  _sessions(sessionsOf(_stations)),
+  _lanes(lanesOf(file.room(), _sessions.cycled()))
 {
 }
 
@@ -18,7 +19,8 @@ HeadlessRoom::HeadlessRoom(const RoomFile& today, const RoomSnapshot& snapshot, 
   _file(snapshot.roomFileOr(today)),
   _restricted(restricted),
   _stations(stationsOf(snapshot.roomOr(today.room()), snapshot, restricted, out)),
-  _lanes(lanesOf(_file.room(), machinesOf(_stations)))
+  _sessions(sessionsOf(_stations)),
+  _lanes(lanesOf(_file.room(), _sessions.cycled()))
 {
 }
 
@@ -40,12 +42,12 @@ std::vector<std::unique_ptr<HeadlessStation>> HeadlessRoom::stationsOf(const Roo
   return stations;
 }
 
-std::vector<CycledMachine*> HeadlessRoom::machinesOf(const std::vector<std::unique_ptr<HeadlessStation>>& stations) {
-  std::vector<CycledMachine*> machines;
+RoomSessions HeadlessRoom::sessionsOf(const std::vector<std::unique_ptr<HeadlessStation>>& stations) {
+  std::vector<RunSession*> sessions;
   for (const std::unique_ptr<HeadlessStation>& station : stations) {
-    machines.push_back(station->session());
+    sessions.push_back(station->runSession());
   }
-  return machines;
+  return RoomSessions(sessions);
 }
 
 std::vector<std::unique_ptr<HeadlessLane>> HeadlessRoom::lanesOf(const Room& room, const std::vector<CycledMachine*>& machines) {
@@ -79,14 +81,10 @@ void HeadlessRoom::saveSnapshot(const std::string& path) {
 }
 
 RoomSnapshot HeadlessRoom::snapshot() {
-  std::vector<MachineSnapshot> machines;
   for (const std::unique_ptr<HeadlessLane>& lane : _lanes) {
     lane->awaitSilence();
   }
-  for (const std::unique_ptr<HeadlessStation>& station : _stations) {
-    machines.push_back(station->snapshot());
-  }
-  return RoomSnapshot(machines).withRoomFile(_file);
+  return _sessions.snapshot().withRoomFile(_file);
 }
 
 void HeadlessRoom::savePicture(int station, const std::string& path) {

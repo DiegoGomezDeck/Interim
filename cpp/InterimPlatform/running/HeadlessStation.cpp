@@ -34,6 +34,10 @@ HeadlessStation::HeadlessStation(const Run& run, const MachineSnapshot& snapshot
 {
 }
 
+RunSession* HeadlessStation::runSession() {
+  return &_session;
+}
+
 InterimSession* HeadlessStation::session() {
   return _session.session();
 }
@@ -78,8 +82,4 @@ ALFont HeadlessStation::sysFont() const {
     throw std::runtime_error("no " + SYS_FONT + " in the pack of drive 0, to read the screen with");
   }
   return ALFont(words);
-}
-
-MachineSnapshot HeadlessStation::snapshot() const {
-  return _session.snapshot();
 }

@@ -9,12 +9,10 @@
 #include "Run.hpp"
 #include "audio/AudioSampleBatch.hpp"
 #include "disk/DiskUnit.hpp"
-#include "room/CycledMachine.hpp"
-#include "room/FocusableMachine.hpp"
 #include "room/LaneTurns.hpp"
 #include "room/RoomClock.hpp"
 #include "room/RoomFocus.hpp"
-#include "room/SteppedMachine.hpp"
+#include "running/RoomSessions.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 
 #include <functional>
@@ -32,6 +30,7 @@ private:
   RoomClock                                                     _clock;
   const std::vector<int>                                        _roomMachines;
   const std::vector<std::unique_ptr<InterimMachine_Emscripten>> _machines;
+  const RoomSessions                                            _sessions;
   AudioSampleBatch                                              _sound;
   RoomFocus                                                     _focus;
   BrowserInput                                                  _input;
@@ -42,13 +41,9 @@ private:
 
   static std::vector<std::unique_ptr<InterimMachine_Emscripten>> machinesOf(const std::vector<int>& roomMachines, const MachineMaker& make, MillisClock* clock);
 
+  static RoomSessions sessionsOf(const std::vector<std::unique_ptr<InterimMachine_Emscripten>>& machines);
+
   LaneWorker_Emscripten(const RoomLane& lane, bool applePlatform, const MachineMaker& make);
-
-  std::vector<CycledMachine*> cycledMachines() const;
-
-  std::vector<FocusableMachine*> focusableMachines() const;
-
-  std::vector<SteppedMachine*> steppedMachines() const;
 
   int laneIndexOf(int roomMachine) const;
 

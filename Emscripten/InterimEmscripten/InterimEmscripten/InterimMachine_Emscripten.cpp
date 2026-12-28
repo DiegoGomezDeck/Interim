@@ -35,6 +35,10 @@ InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::strin
 {
 }
 
+RunSession* InterimMachine_Emscripten::runSession() {
+  return &_runSession;
+}
+
 void InterimMachine_Emscripten::powerOff() {
   _runSession.session()->powerOff();
   showPower();
@@ -53,48 +57,12 @@ void InterimMachine_Emscripten::showPower() const {
   }
 }
 
-void InterimMachine_Emscripten::step() {
-  _runSession.session()->step();
-}
-
-bool InterimMachine_Emscripten::isHalted() const {
-  return _runSession.session()->isHalted();
-}
-
-bool InterimMachine_Emscripten::isOff() const {
-  return _runSession.session()->isOff();
-}
-
-MachineSnapshot InterimMachine_Emscripten::snapshot() const {
-  return _runSession.snapshot();
-}
-
-CycledMachine* InterimMachine_Emscripten::cycledMachine() {
-  return _runSession.session();
-}
-
-AltoHardware* InterimMachine_Emscripten::machine() {
-  return _runSession.session()->machine();
-}
-
 long long InterimMachine_Emscripten::cycles() const {
   return _runSession.session()->cycles();
 }
 
 const DiskPackFile* InterimMachine_Emscripten::pack(DiskUnit unit) const {
   return _runSession.pack(unit);
-}
-
-PacedInput* InterimMachine_Emscripten::input() {
-  return _runSession.session()->input();
-}
-
-HostPointer* InterimMachine_Emscripten::pointer() {
-  return _runSession.session()->pointer();
-}
-
-void InterimMachine_Emscripten::connectAudioSink(AudioSink* sink) {
-  _runSession.session()->connectAudioSink(sink);
 }
 
 double InterimMachine_Emscripten::nowMillis() {

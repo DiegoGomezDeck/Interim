@@ -117,12 +117,12 @@ static std::string halts() {
 }
 
 static void checkTheHaltToldOnce(void*) {
-  haltingAlto->step();
-  haltingAlto->step();
+  haltingAlto->runSession()->session()->step();
+  haltingAlto->runSession()->session()->step();
   const val  told    = val::global("interimHalts");
   const bool onceWhy = told["length"].as<int>() == 1 && told[0]["machine"].isNumber() && told[0]["machine"].as<int>() == THIRD && told[0]["reason"].as<std::string>() == REFUSAL && told[0]["cycles"].as<double>() == 0;
   TestReport::check("InterimMachine_Emscripten tells the page once, with Module.onAltoHalted, that the Alto halted, which Alto of the room, the third, why and at which cycle: PROMs whose every microinstruction is the emulator's F2 17B, refused by a RefusingFunctionsFake connected as the emulator's task-specific functions, halt it at cycle 0 with that refusal", onceWhy, halts());
-  TestReport::check("InterimMachine_Emscripten says it is halted, so its lane steps it no more", haltingAlto->isHalted(), haltingAlto->isHalted() ? "halted" : "running");
+  TestReport::check("InterimMachine_Emscripten says it is halted, so its lane steps it no more", haltingAlto->runSession()->session()->isHalted(), haltingAlto->runSession()->session()->isHalted() ? "halted" : "running");
   delete haltingAlto;
   TestReport::done();
 }
@@ -130,8 +130,8 @@ static void checkTheHaltToldOnce(void*) {
 static void runAnAltoThatHalts() {
   recordHalts();
   haltingAlto = new InterimMachine_Emscripten(THIRD, REFUSING_PROMS, altoIIWithNoPacks(), &browserClock);
-  haltingAlto->machine()->connect(Task::EMULATOR, &refusing);
-  haltingAlto->step();
+  haltingAlto->runSession()->session()->machine()->connect(Task::EMULATOR, &refusing);
+  haltingAlto->runSession()->session()->step();
   emscripten_async_call(checkTheHaltToldOnce, NULL, WAIT_MILLIS);
 }
 

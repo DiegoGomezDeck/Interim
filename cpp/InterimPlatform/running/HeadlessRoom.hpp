@@ -6,6 +6,7 @@
 #include "running/HeadlessLane.hpp"
 #include "running/HeadlessStation.hpp"
 #include "running/OperatedRoom.hpp"
+#include "running/RoomSessions.hpp"
 #include "snapshots/RoomFile.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 
@@ -20,6 +21,7 @@ private:
   const RoomFile                                      _file;
   const std::string                                   _restricted;
   const std::vector<std::unique_ptr<HeadlessStation>> _stations;
+  const RoomSessions                                  _sessions;
   const std::vector<std::unique_ptr<HeadlessLane>>    _lanes;
 
   static std::vector<std::unique_ptr<HeadlessStation>> stationsOf(const Room& room, const std::string& restricted, std::ostream& out);
@@ -28,7 +30,7 @@ private:
 
   static std::vector<std::unique_ptr<HeadlessLane>> lanesOf(const Room& room, const std::vector<CycledMachine*>& machines);
 
-  static std::vector<CycledMachine*> machinesOf(const std::vector<std::unique_ptr<HeadlessStation>>& stations);
+  static RoomSessions sessionsOf(const std::vector<std::unique_ptr<HeadlessStation>>& stations);
 
   HeadlessStation& station(int index) const;
 

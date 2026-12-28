@@ -36,6 +36,8 @@ public:
 
   HeadlessStation& operator=(const HeadlessStation&) = delete;
 
+  RunSession* runSession();
+
   InterimSession* session();
 
   void type(const std::string& text);
@@ -47,8 +49,6 @@ public:
   bool shows(const std::string& text);
 
   bool isInSwat();
-
-  MachineSnapshot snapshot() const;
 
 };
 
