@@ -125,6 +125,17 @@ January 5, 1977, 19 and 20 of the PDF, which the Computer History Museum keeps (
 [Smalltalk-72 Instruction Manual](https://archive.computerhistory.org/resources/access/text/2024/06/102739370-05-0004-acc.pdf), edited by Adele Goldberg and Alan Kay, copyright 1976 by Xerox Corporation.
 Both belong to their owners, and Interim's license does not cover them. The `.patch` file is our change to the first.
 
+### The recipes in `recoveries/`
+
+[`recoveries/`](recoveries/README.md) rebuilds programs of Xerox PARC with files that its scripts download. Our scripts, lists and notes there are under Interim's license, which does not cover:
+
+- The [listing of Pygmalion](recoveries/alto/pygmalion/README.md#whose-it-is), the work of David Canfield Smith, typed in from his thesis of 1975.
+- The [listing of Poplar](recoveries/alto/poplar/README.md#whose-it-is), the work of Jim Morris, Eric Schmidt and Philip Wadler at Xerox PARC, typed in from the scans of the Computer History Museum, whose
+  [terms](https://computerhistory.org/terms/) do not allow commercial use.
+- The drawing of the [chip of the optical mouse](recoveries/alto/optical-mouse/README.md), made at Xerox PARC, which two pictures there show.
+- The programs, fonts and pictures that the screenshots and the [wallpapers](recoveries/alto/wallpapers/README.md) show.
+- The lines of PARC's programs that the `.patch` files quote: only our changes are ours.
+
 ## Not in this repository
 
 The ROMs, disk images, microcode sources and documents of the Alto belong to Xerox, PARC and their authors. Apart from what is listed above, no copy of them is here: the scripts
