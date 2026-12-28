@@ -15,8 +15,7 @@
 
 class ActivityReport {
 private:
-  static const std::vector<Task> GROUPS;
-  static const int               THOUSAND = 1000;
+  static const int THOUSAND = 1000;
 
   std::vector<ActivityGroup>  _groups;
   std::vector<ActivityDrive>  _drives;

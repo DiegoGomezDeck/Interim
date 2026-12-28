@@ -23,3 +23,7 @@ std::string TaskGroup::of(Task task) {
       return "other";
   }
 }
+
+std::vector<std::string> TaskGroup::all() {
+  return { of(Task::EMULATOR), of(Task::DWT), of(Task::MRT), of(Task::KWD), of(Task::ETHER), of(Task::PART) };
+}

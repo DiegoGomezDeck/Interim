@@ -8,8 +8,6 @@
 #include <cmath>
 
 
-const std::vector<Task> ActivityReport::GROUPS = { Task::EMULATOR, Task::DWT, Task::MRT, Task::KWD, Task::ETHER, Task::PART };
-
 ActivityReport::ActivityReport(const AltoHardwareActivity& activity) :
   _groups(groupsOf(activity)),
   _drives(drivesOf(activity)),
@@ -20,8 +18,8 @@ ActivityReport::ActivityReport(const AltoHardwareActivity& activity) :
 
 std::vector<ActivityGroup> ActivityReport::groupsOf(const AltoHardwareActivity& activity) {
   std::vector<ActivityGroup> groups;
-  for (const Task task : GROUPS) {
-    groups.emplace_back(TaskGroup::of(task), percentOf(TaskGroup::of(task), activity));
+  for (const std::string& group : TaskGroup::all()) {
+    groups.emplace_back(group, percentOf(group, activity));
   }
   return groups;
 }
