@@ -2,7 +2,7 @@
 <p>From scratch the servers take more than an hour and a half to start. The snapshot of the room has them running.</p>
 <details data-include="disks"></details>
 <ol>
-  <li data-skipped="network-grapevine" data-machine="0" data-turn="Install it and start it.">
+  <li data-skipped="network-grapevine-repaired" data-machine="0" data-turn="Install it and start it.">
     <h3>Install the Alto system</h3>
     <p>This disk is as new, and asks for its owner once.</p>
     <p><code class="type">Install</code></p>
@@ -13,19 +13,25 @@
     <p>To <samp>Do you wish to give the disk a password?</samp> press <kbd>N</kbd>.</p>
     <p class="see">The Alto starts again, in about 20 seconds, with both names in its header.</p>
   </li>
-  <li data-skipped="network-grapevine" data-machine="0">
+  <li data-skipped="network-grapevine-repaired" data-machine="0">
     <h3>Start the Gateway</h3>
     <p><code class="type">RunMesa Gateway</code></p>
     <p class="see">A window lists what it starts. In about two minutes its last lines are those of <samp>HostWatcher</samp> and <samp>TimeChecker</samp>.</p>
   </li>
-  <li data-skipped="network-grapevine" data-machine="1" data-turn="Start the server that has the registry.">
+  <li data-skipped="network-grapevine-repaired" data-machine="1" data-turn="Start the server that has the registry.">
+    <h3>Delete a damaged file</h3>
+    <p><code class="type">Delete MBX.mailboxes</code></p>
+    <p class="see"><samp>File MBX.mailboxes deleted.</samp></p>
+    <p>This correction is ours. The file of the mailboxes is damaged on the disk that was found, and with it Chelois stops when it has to deliver a letter. The server makes the file again when it starts.</p>
+  </li>
+  <li data-skipped="network-grapevine-repaired" data-machine="1">
     <h3>Start Chelois</h3>
     <p><code class="type">@Server.cm@</code></p>
     <p>Nobody on this cable knows the time, so it asks you. Tell it that it is the morning of its last day:</p>
     <p><code class="type">8-Dec-83 9:00</code></p>
     <p class="see"><samp>Restarting heap storage</samp>, and pairs of braces: each one is a packet or a message. It reads its registry for about eight minutes.</p>
   </li>
-  <li data-skipped="network-grapevine" data-machine="1">
+  <li data-skipped="network-grapevine-repaired" data-machine="1">
     <h3>Tell it to go on alone</h3>
     <p>It looks for the other servers of 1983 and there is none, so nobody can say that it is Chelois. At <samp>Type the system password to continue:</samp></p>
     <p><code class="type">Botrytis</code></p>
@@ -33,20 +39,20 @@
     <p><code class="type">Botrytis</code></p>
     <p class="see"><samp>Known registry</samp> and the name of each one. About 20 minutes later, a window with <samp>Up at</samp> and what the server does: Chelois is running. Left alone, it shows only a bunch of grapes that wanders. Any key brings the window back.</p>
   </li>
-  <li data-skipped="network-grapevine" data-machine="2" data-turn="Start an empty server, which copies the registry.">
+  <li data-skipped="network-grapevine-repaired" data-machine="2" data-turn="Start an empty server, which copies the registry.">
     <h3>Install the debugger</h3>
     <p>A server with nothing in it stops in the debugger of Mesa, so it has to be there.</p>
     <p><code class="type">Runmesa XDebug Fetch</code></p>
     <p class="see">The Executive again.</p>
   </li>
-  <li data-skipped="network-grapevine" data-machine="2">
+  <li data-skipped="network-grapevine-repaired" data-machine="2">
     <h3>Start Aurora</h3>
     <p><code class="type">@Server.cm@</code></p>
     <p><code class="type">8-Dec-83 9:30</code></p>
     <p>In about two minutes the debugger comes, with <samp>uncaught SIGNAL</samp> and <samp>HeapRestart</samp>: it has found no registry. Press <kbd>P</kbd>, for Proceed, and <kbd>Return</kbd>.</p>
     <p class="see">It makes an empty registry, in about nine minutes, and then <samp>My R-Server name appears to be Aurora.gv</samp>: the disk does not say it. It asked Chelois who lives at its address.</p>
   </li>
-  <li data-skipped="network-grapevine" data-machine="2">
+  <li data-skipped="network-grapevine-repaired" data-machine="2">
     <h3>Say that it is Aurora</h3>
     <p>It asks for the password of Aurora, which is in the registry too:</p>
     <p><code class="type">ashfdpa</code></p>
@@ -55,7 +61,7 @@
     <p><code class="type">ashfdpa</code></p>
     <p class="see">The same window as that of Chelois, now with the name of Aurora.</p>
   </li>
-  <li data-skipped="network-grapevine" data-machine="3" data-turn="Ask Chelois who is who.">
+  <li data-skipped="network-grapevine-repaired" data-machine="3" data-turn="Ask Chelois who is who.">
     <h3>Connect to Chelois</h3>
     <p><code class="type">Chat</code></p>
     <p>At <samp>Connect to:</samp> the address of Chelois, and then the name and the password of the administrator:</p>
@@ -64,7 +70,7 @@
     <p><code class="type">ashfdpg</code></p>
     <p class="see"><samp>Grapevine Server Viticulturists' Entrance</samp>, the door of those who tend the vines, and <samp>V:</samp>.</p>
   </li>
-  <li data-only="network-grapevine" data-machine="3" data-turn="Ask Chelois who is who.">
+  <li data-only="network-grapevine-repaired" data-machine="3" data-turn="Ask Chelois who is who.">
     <h3>Connect to Chelois</h3>
     <p>Chat already waits at <samp>Connect to:</samp> Give it the address of Chelois, and then the name and the password of the administrator:</p>
     <p><code class="type">41#</code></p>
@@ -107,7 +113,9 @@
   <p>By mail. The server that takes the change writes a letter with it to each of the others, and Grapevine itself carries it. Of the 19 servers of the registry only two are here, and the one that writes waits about a minute for each one that does not answer, so with both on, your group takes some ten minutes to appear on the other.</p>
 </details>
 <details><summary>What is of 1983 here, and what is not?</summary>
-  <p>The registry, its names, its passwords and the programs are those of the disks of Chelois, as they were found. The disks of Aurora are lost: Interim makes them as the manual says, from those of Chelois without its registry, and Aurora fills them by itself. Chelois was on another net, at <code>3#235#</code>, and here it is at <code>14#41#</code>; the manual lets a server move.</p>
+  <p>The registry, its names, its passwords and the programs are those of the disks of Chelois. The disks of Aurora are lost: Interim makes them as the manual says, from those of Chelois without its registry, and Aurora fills them by itself.</p>
+  <p>One file of Chelois is not as it was found, and that is our doing: <samp>MBX.mailboxes</samp>, where the server notes which letters wait for whom. It should have whole pages of 512 bytes and it has 84, so the server fell when it had to add a second mailbox. We delete it, and Chelois makes it again when it starts. It had one mailbox, with no letter. The file is deleted only in the copy of the disk that this room uses.</p>
+  <p>Chelois was on another net, at <code>3#235#</code>, and here it is at <code>14#41#</code>; the manual lets a server move.</p>
 </details>
 <details data-include="history-grapevine"></details>
 <details data-include="history-network"></details>

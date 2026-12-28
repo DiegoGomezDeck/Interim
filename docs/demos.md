@@ -270,7 +270,7 @@ script downloads them, as they have the packs inside; without its file a room or
 | `network-netexec.snapshot` | The room `network-netexec` with its Gateway ready |
 | `network-control.snapshot` | The room `network-control` with its Gateway ready |
 | `network-telesil.snapshot` | The room `network-telesil` with its two Altos connected and a drawing begun |
-| `network-grapevine.snapshot` | The room `network-grapevine` with Chelois and Aurora running, the registry copied, and Chat at the question of the address |
+| `network-grapevine-repaired.snapshot` | The room `network-grapevine` with Chelois and Aurora running, the damaged file of the mailboxes of Chelois made again, the registry copied, and Chat at the question of the address |
 | `network-grapevine-mail.snapshot` | The room `network-grapevine-mail` with Aurora running, the registry of PARC and two users more, and Laurel open for the visitor and the curator: only the letter is left to write |
 | `network-mail.snapshot` | The room `network-mail` with its mail server and its Gateway in operation, and Laurel open for Alan and Adele: only the letter is left to write |
 | `xmsmall.snapshot` | The run `xmsmall` with Smalltalk-76 open and the three demos Steve Jobs saw written, the first one selected: only `doit` is left |

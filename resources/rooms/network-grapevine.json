@@ -8,8 +8,8 @@
     {
       "label": "Both servers are running: only asking them is left",
       "name": "Both servers running",
-      "file": "snapshots/network-grapevine.snapshot",
-      "help": "Chelois and Aurora are running, with the registry of PARC of 1983: left alone, each shows only a bunch of grapes, until you press a key. Chat waits on station 101 for an address. Click or tap an Alto to type on it."
+      "file": "snapshots/network-grapevine-repaired.snapshot",
+      "help": "Chelois and Aurora are running, with the registry of PARC of 1983, and Chelois with a damaged file of its disk made again, so that it delivers mail: left alone, each shows only a bunch of grapes, until you press a key. Chat waits on station 101 for an address. Click or tap an Alto to type on it."
     }
   ],
   "machines": [
@@ -34,8 +34,9 @@
       "label": "Host 41: Chelois, a server",
       "name": "Grapevine, the server Chelois (grapevine)",
       "description": "Chelois, a server of Grapevine of PARC, as its two disks were on 8 December 1983, with its registry: 3177 names of people, groups and computers. In 1983 it was at host 235 of net 3, and here it is at host 41 of net 14, beside Aurora (needs the 3K control RAM)",
-      "help": "Chelois starts with its registry of 1983, which takes about half an hour of the Alto. Once the Gateway is in operation type `@Server.cm@` and Return, and at the date `8-Dec-83 9:00` and Return, a few hours after the last change of the registry. It finds no other server, so it asks for the system password: `Botrytis`. At `Continue? [confirm]` two questions wait at once: press Return twice, and then `Botrytis` once more. It is running when its window says `Up at` and counts what it does. To see what Grapevine was made for, turn it off with its power button: Aurora goes on alone. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "help": "Chelois starts with its registry of 1983, which takes about half an hour of the Alto. Once the Gateway is in operation type `Delete MBX.mailboxes` and Return: that file, the one of the mailboxes, is damaged on the disk that was found, and with it Chelois stops when it delivers a letter. Then type `@Server.cm@` and Return, which makes the file again, and at the date `8-Dec-83 9:00` and Return, a few hours after the last change of the registry. It finds no other server, so it asks for the system password: `Botrytis`. At `Continue? [confirm]` two questions wait at once: press Return twice, and then `Botrytis` once more. It is running when its window says `Up at` and counts what it does. To see what Grapevine was made for, turn it off with its power button: Aurora goes on alone. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
       "commands": [
+        {"label": "Delete the damaged mailboxes", "text": "Delete MBX.mailboxes"},
         {"label": "Start the server", "text": "@Server.cm@"},
         {"label": "Date, by hand", "text": "8-Dec-83 9:00"},
         {"label": "System password", "text": "Botrytis"}

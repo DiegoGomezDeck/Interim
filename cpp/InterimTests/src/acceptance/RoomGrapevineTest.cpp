@@ -10,6 +10,7 @@
 #include "acceptance/InterimResources.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "demos/WebRooms.hpp"
+#include "files/PackFileWords.hpp"
 #include "screen/ALFont.hpp"
 #include "screen/ALFontFile.hpp"
 #include "snapshots/RoomSnapshot.hpp"
@@ -30,8 +31,10 @@ static const int       GATEWAY                = 0;
 static const int       CHELOIS                = 1;
 static const int       ADMINISTRATOR          = 3;
 
+static const int       PAGE_BYTES             = 512;
+
 static std::string snapshotPath() {
-  return InterimResources::folder() + "/restricted/snapshots/network-grapevine.snapshot";
+  return InterimResources::folder() + "/restricted/snapshots/network-grapevine-repaired.snapshot";
 }
 
 static void press(CabledRoomRun* roomRun, const std::string& keys) {
@@ -80,7 +83,15 @@ TEST_CASE("The network-grapevine room opened from its snapshot: Chelois tells th
   administrator.writeScreen("network-grapevine-aurora.png");
 }
 
-TEST_CASE("The web's network-grapevine room from scratch, with the commands it gives Chelois: once the Gateway of net 14 is in operation, the server takes the date typed by hand and starts to read the registry on its disks" * doctest::skip(WITHOUT_ROOM_PACKS || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+TEST_CASE("Chelois, in the snapshot of the network-grapevine room, has the file of its mailboxes in whole pages, as the server needs to add one: that of the disk as it was found has 84 bytes" * doctest::skip(WITHOUT_ROOM_PACKS || !std::filesystem::exists(snapshotPath()))) {
+  const Room    room = WebRooms::room("network-grapevine.json");
+  CabledRoomRun found(room);
+  CabledRoomRun roomRun(room, RoomSnapshot(snapshotPath()));
+  CHECK(PackFileWords::bytesOf(found.station(CHELOIS).pack(), "MBX.mailboxes").size() == 84);
+  CHECK(PackFileWords::bytesOf(roomRun.station(CHELOIS).pack(), "MBX.mailboxes").size() % PAGE_BYTES == 0);
+}
+
+TEST_CASE("The web's network-grapevine room from scratch, with the commands it gives Chelois: once the Gateway of net 14 is in operation, the Executive deletes the damaged file of the mailboxes and the server takes the date typed by hand and starts to read the registry on its disks" * doctest::skip(WITHOUT_ROOM_PACKS || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const Room      room      = WebRooms::room("network-grapevine.json");
   const ALFont    helvetica = ALFontFile::read(AltoFonts::originalHelvetica8());
   CabledRoomRun   roomRun(room);
@@ -88,6 +99,8 @@ TEST_CASE("The web's network-grapevine room from scratch, with the commands it g
   GatewayOperator gatewayOperator(&roomRun, &roomRun.station(GATEWAY));
   gatewayOperator.installTheOS();
   gatewayOperator.runTheGateway();
+  chelois.type(WebRooms::typedBy(room.machine(CHELOIS), "Delete the damaged mailboxes"));
+  roomRun.runUntilShown(&chelois, helvetica, "File MBX.mailboxes deleted.", EXECUTIVE_CYCLES);
   chelois.type(WebRooms::typedBy(room.machine(CHELOIS), "Start the server"));
   roomRun.runUntilShown(&chelois, helvetica, "Enter date and time", LOADING_CYCLES);
   chelois.type(WebRooms::typedBy(room.machine(CHELOIS), "Date, by hand"));

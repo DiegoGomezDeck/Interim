@@ -364,10 +364,17 @@ TEST_CASE("The web's network-grapevine room puts on the room's cable the Mesa Al
   CHECK(room.machine(3).run().hostAddress() == 0101);
 }
 
+TEST_CASE("The web's network-grapevine room gives Chelois the order that deletes the damaged file of its mailboxes before the one that starts it, which makes the file again") {
+  const std::vector<std::string> typed = typedBy(WebRooms::room("network-grapevine.json").machine(1));
+  REQUIRE(typed.size() >= 2);
+  CHECK(typed[0] == "Delete MBX.mailboxes\r");
+  CHECK(typed[1] == "@Server.cm@\r");
+}
+
 TEST_CASE("The web's network-grapevine room can start from a snapshot with both servers running") {
   const Room room = WebRooms::room("network-grapevine.json");
   REQUIRE(room.snapshots().size() == 1);
-  CHECK(room.snapshots()[0].file() == "snapshots/network-grapevine.snapshot");
+  CHECK(room.snapshots()[0].file() == "snapshots/network-grapevine-repaired.snapshot");
 }
 
 TEST_CASE("The web's network-grapevine-mail room puts on the room's cable the Mesa Alto Gateway of net 14, a server of Grapevine at the address 2 and two Altos with Laurel 6.1, stations 101 and 102, all with the 3K control RAM their Mesa needs") {
