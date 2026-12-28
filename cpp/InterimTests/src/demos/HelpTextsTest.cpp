@@ -883,10 +883,14 @@ TEST_CASE("The help of a demo knows each of its snapshots, so it leaves the step
   }
 }
 
-TEST_CASE("The help of a demo with snapshots names no step by its number, which changes with the snapshot") {
+TEST_CASE("The help of a demo with snapshots names no step by its number, which changes with the snapshot, nor do the shared sections it includes") {
   for (const DemoWithSnapshots& demo : demosWithSnapshots()) {
     INFO(demo.room.name());
     CHECK_FALSE(std::regex_search(demo.help, std::regex("steps? [0-9]")));
+    for (const std::string& section : stemsIn(HELP / "shared")) {
+      INFO(section);
+      CHECK_FALSE((includes(demo.help, section) && std::regex_search(folder(HELP / "shared").text(section + ".html"), std::regex("steps? [0-9]"))));
+    }
     for (const NamedSnapshot& snapshot : demo.room.snapshots()) {
       CHECK_FALSE(std::regex_search(snapshot.help(), std::regex("steps? [0-9]")));
     }
