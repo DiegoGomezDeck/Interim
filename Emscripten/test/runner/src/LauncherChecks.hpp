@@ -83,6 +83,7 @@ private:
   static const std::string              PNG;
   static const std::string              CARD_COLORS;
   static const std::string              CARD_ICONS;
+  static const std::string              CARD_ICON_DRAWINGS;
   static const std::string              CARD_BACKPORT_LABELS;
   static const JSON                     DESKTOP_CORNER;
   static const int                      SMALL_THUMBNAIL_PIXELS = 96;

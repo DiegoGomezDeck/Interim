@@ -29,7 +29,7 @@ changed the computers that came after, or whose story should not be lost, have a
 ## Find your way around
 
 - **The Lobby** draws on each demo what it has: Ready to use (a prepared snapshot), its topics (Smalltalk, Games, Demos, Office,
-  Network, Programming, Tests and System), Sound and Printer.
+  Network, Programming, Chips, Tests and System), Sound and Printer.
 - **Focus:** in a room on the web, a click on an Alto focuses it: it grows and takes the keyboard and the mouse. Pinching on a trackpad or a
   touch screen goes, a stop at a time, from the overview to whole pixels, to all the free space and to one Alto alone, and back.
 - **The title of each Alto** shows its speed, a bar for each second, up to the last 40, light blue at real time and red below it, with dots at their

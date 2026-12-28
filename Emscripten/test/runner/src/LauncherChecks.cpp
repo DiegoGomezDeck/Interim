@@ -323,6 +323,8 @@ const std::string LauncherChecks::CARD_ICONS = R"js(cards => Array.from(document
   }),
   beforeTheDetails: card.querySelector('.icons') === null || card.querySelector('.icons').nextElementSibling === card.querySelector('.details')
 })))js";
+const std::string LauncherChecks::CARD_ICON_DRAWINGS = R"js(card =>
+  new Set(Array.from(document.querySelectorAll(card + ' .icons [role=img]')).map(icon => getComputedStyle(icon, '::before').maskImage)).size)js";
 const std::string LauncherChecks::CARD_BACKPORT_LABELS = R"js(() => Array.from(document.querySelectorAll('#rooms > li, #runs > li')).map(card =>
   Array.from(card.querySelectorAll('.traits > .backport:first-child')).map(label => label.textContent)))js";
 
@@ -705,7 +707,7 @@ void LauncherChecks::testLauncherShowsWhatADemoHasAsIconsOnItsCard(Report& repor
     { "**/runs/spruce.json", App::servedRun(JSON::parse(R"json({"name":"Spruce","printer":"dover","drive0":null})json")) },
     { "**/app/snapshots.json", servedJSON(R"json(["snapshots/ready.snapshot"])json") },
     { "**/rooms/index.json", servedJSON(R"json(["both.json","lost.json"])json") },
-    { "**/rooms/both.json", servedJSON(R"json({"name":"Both","topics":["system","tests","network","office"],"snapshots":[{"label":"Ready","file":"snapshots/ready.snapshot"}],"machines":[{"label":"One","printer":"dover","drive0":null},{"label":"Two","playsAudioDAC":true,"drive0":null}]})json") },
+    { "**/rooms/both.json", servedJSON(R"json({"name":"Both","topics":["system","tests","chips","network","office"],"snapshots":[{"label":"Ready","file":"snapshots/ready.snapshot"}],"machines":[{"label":"One","printer":"dover","drive0":null},{"label":"Two","playsAudioDAC":true,"drive0":null}]})json") },
     { "**/rooms/lost.json", servedJSON(R"json({"name":"Lost","snapshots":[{"label":"Lost","file":"snapshots/lost.snapshot"}],"machines":[{"label":"One","drive0":null}]})json") }
   }));
   page->waitedForFunction("() => document.querySelectorAll('#rooms > li').length >= 2 && document.querySelectorAll('#runs > li').length >= 5", JSON(), App::STATUS_TIMEOUT_MILLIS);
@@ -716,7 +718,9 @@ void LauncherChecks::testLauncherShowsWhatADemoHasAsIconsOnItsCard(Report& repor
                runs.stringify() == "[" + card(icon("Ready to use") + "," + icon("Demos")) + "," + card(icon("Games") + "," + icon("Sound")) + "," + card(icon("Smalltalk") + "," + icon("Programming") + "," + icon("Sound")) + "," + card("") + "," + card(icon("Printer")) + "]", runs.stringify());
   const JSON rooms = page->evaluate(CARD_ICONS, "#rooms > li");
   report.check("app: the launcher draws on the card of a room its topics, in their order however its file lists them, the icons of all its Altos, and Ready to use only when snapshots.json lists one of its snapshots as saved",
-               rooms.stringify() == "[" + card(icon("Ready to use") + "," + icon("Office") + "," + icon("Network") + "," + icon("Tests") + "," + icon("System") + "," + icon("Sound") + "," + icon("Printer")) + "," + card("") + "]", rooms.stringify());
+               rooms.stringify() == "[" + card(icon("Ready to use") + "," + icon("Office") + "," + icon("Network") + "," + icon("Chips") + "," + icon("Tests") + "," + icon("System") + "," + icon("Sound") + "," + icon("Printer")) + "," + card("") + "]", rooms.stringify());
+  const JSON drawings = page->evaluate(CARD_ICON_DRAWINGS, "#rooms > li:first-child");
+  report.check("app: the launcher draws each icon of a card with a drawing of its own", drawings.stringify() == "8", drawings.stringify());
   checkNoPageErrors(report, page->errors());
 }
 

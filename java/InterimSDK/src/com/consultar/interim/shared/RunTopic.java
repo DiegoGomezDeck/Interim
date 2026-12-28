@@ -29,6 +29,7 @@ public class RunTopic {
       topics.add(new RunTopic("office", "Office"));
       topics.add(new RunTopic("network", "Network"));
       topics.add(new RunTopic("programming", "Programming"));
+      topics.add(new RunTopic("chips", "Chips"));
       topics.add(new RunTopic("tests", "Tests"));
       topics.add(new RunTopic("system", "System"));
       return topics;
