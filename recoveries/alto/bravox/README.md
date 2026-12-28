@@ -45,7 +45,7 @@ windows. We also ran it on our own emulator, Interim. Load `bravox.dsk` in drive
 
 1. Type `BravoX` and Return. Type a title, Return, and some text.
 2. Click a word of the title with the middle button (YELLOW), and extend the selection with the right one (BLUE).
-3. Click `Detail`, on the second line of the menus, with the left button (RED), and then `Char`.
+3. Click `Detail`, at the right end of the line that begins with `Main menu`, with the left button (RED), and then `Char`.
 4. Click `Bold`, `Helvetica`, `18` and `Apply`.
 5. Click `Para`, `Ctr` and `Apply`. The title is centered, under a ruler.
 
