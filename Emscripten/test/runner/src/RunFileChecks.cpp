@@ -116,9 +116,9 @@ void RunFileChecks::testCommittedFilesSayWhatTheyAreAndWhatToDo(Report& report) 
   }
   std::sort(threeK.begin(), threeK.end());
   std::vector<std::string> wanted = commanded;
-  wanted.insert(wanted.end(), { "ale.json", "basic.json", "beads.json", "cholla.json", "gateway.json", "griffin.json", "jam.json", "kal.json", "kids.json", "laurel-jam.json", "mockingbird.json", "optical-mouse.json", "simmos.json", "straw.json", "tajo.json", "tex.json" });
+  wanted.insert(wanted.end(), { "ale.json", "basic.json", "beads.json", "cholla.json", "gateway.json", "griffin.json", "jam.json", "kal.json", "kids.json", "laurel-jam.json", "loom.json", "mockingbird.json", "optical-mouse.json", "simmos.json", "straw.json", "tajo.json", "tex.json" });
   std::sort(wanted.begin(), wanted.end());
-  report.check("runs: the 3K control RAM is for the Smalltalk-80 runs, the Mesa Alto Gateway, whose GateParameterAlto stops on the 1K RAM, Griffin, JaM, Mockingbird, SimMOS, Straw, TeX and the programs for children, written in Mesa 6, whose screen stays blank on it, BASIC and Kal, which refuse to run without it, ALE and Beads, which fall into Swat on the 1K RAM, Cholla, which misses clicks on it, Tajo, which is slower on it, JaM inside Laurel, which does not start on the 1K RAM, and the chip of the optical mouse, whose SIF stops on it", threeK == wanted, strings(threeK).stringify());
+  report.check("runs: the 3K control RAM is for the Smalltalk-80 runs, the Mesa Alto Gateway, whose GateParameterAlto stops on the 1K RAM, Griffin, JaM, Mockingbird, SimMOS, Straw, TeX and the programs for children, written in Mesa 6, whose screen stays blank on it, BASIC and Kal, which refuse to run without it, ALE and Beads, which fall into Swat on the 1K RAM, Cholla, which misses clicks on it, Tajo, which is slower on it, JaM inside Laurel, which does not start on the 1K RAM, the chip of the optical mouse, whose SIF stops on it, and Loom, which has not enough memory without it", threeK == wanted, strings(threeK).stringify());
   const auto helpOf = [&runs](const std::string& file) {
     for (const CommittedFiles::File& run : runs) {
       if (run.file == file) {

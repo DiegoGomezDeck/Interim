@@ -1,0 +1,56 @@
+<p>In a loom, the threads of the warp go up and down, and those of the weft cross them. Each pedal lifts some of the warp, so the pattern is in the order of the threads and in that of the pedals. Loom draws the cloth that they make.</p>
+<details data-include="disks"></details>
+<details data-include="mouse"></details>
+<ol>
+  <li>
+    <h3>Start Loom</h3>
+    <p><code class="type">RunMesa Tools.image loomtool</code></p>
+    <p class="see">A game of chess, in about a minute, and half a minute later a small box on the board, <samp>LoomTool</samp>. It is no mistake: the history below tells why Loom comes with a chess set.</p>
+  </li>
+  <li>
+    <h3>Put the chess away</h3>
+    <p>Click <b class="blue">BLUE</b> on the black title of <samp>Chess</samp>.</p>
+    <p class="see">The board is now a tiny square at the top left.</p>
+    <p>Click <b class="blue">BLUE</b> on <samp>LoomTool</samp>.</p>
+    <p class="see">The window <samp>Loom Tool 5.0</samp>, with its fields empty, and an empty cloth below. The top row has the 17 colors of the threads, from <samp>A</samp>, white, to <samp>Q</samp>, black.</p>
+  </li>
+  <li>
+    <h3>Open a pattern</h3>
+    <p>Click <b class="red">RED</b> on the word <samp>from:</samp> and type <code>puritan-maiden</code>, with no Return. Then click <b class="red">RED</b> on <samp>Load!</samp>. A word with <samp>!</samp> is a command.</p>
+    <p class="see">The fields fill up, and the title says <samp>Puritan Maiden</samp>.</p>
+  </li>
+  <li>
+    <h3>Weave it</h3>
+    <p>Click <b class="red">RED</b> on <samp>Repaint!</samp>.</p>
+    <p class="see">The cloth grows row by row, for about 20 seconds. While it does, the command is <samp>Pause!</samp>.</p>
+  </li>
+  <li>
+    <h3>See more of the cloth</h3>
+    <p>Click <b class="red">RED</b> on the word <samp>Warp:</samp>, press <kbd>⌫</kbd> to erase the <samp>8</samp>, and type <code>4</code>. Do the same with <samp>Weft:</samp>, and click <b class="red">RED</b> on <samp>Repaint!</samp>.</p>
+    <p class="see">Threads half as thick, and the pattern whole, in about a minute.</p>
+  </li>
+  <li>
+    <h3>Weave one of your own</h3>
+    <p>Click <b class="red">RED</b> on the words <samp>Warp order:</samp>, empty the field with <kbd>⌦</kbd>, the <kbd>DEL</kbd> of the Alto (<kbd>fn</kbd>+<kbd>⌫</kbd> on a Mac), or with <kbd>⌫</kbd> one by one, and type:</p>
+    <p><code class="type">1-5-2</code></p>
+    <p>That is 1 2 3 4 5 4 3 2, again and again. Click <b class="red">RED</b> on <samp>StdPedal!</samp>, which presses the pedals in the same order, and on <samp>Repaint!</samp>.</p>
+    <p class="see">A net of diamonds, with the colors of the other cloth.</p>
+  </li>
+  <li>
+    <h3>Keep it and leave</h3>
+    <p>Click <b class="red">RED</b> on the word <samp>to:</samp>, type <code>mine</code>, with no Return, and click <b class="red">RED</b> on <samp>Dump!</samp>. Then click <b class="red">RED</b> on <samp>Quit!</samp>.</p>
+    <p class="see">The Alto's Executive. Your pattern is a file of a few lines:</p>
+    <p><code class="type">Type mine.weave</code></p>
+  </li>
+</ol>
+<details><summary>The other fields</summary>
+  <ul>
+    <li><samp>P1</samp> to <samp>P8</samp> say which threads of the warp each pedal lifts: <code>2345</code> is all but the first of five.</li>
+    <li><samp>,color</samp> is the color of the threads, with how many of each: <code>43AErE18A</code> starts with 43 of the color <samp>A</samp>.</li>
+    <li><samp>Overlap</samp> changes the color where two threads cross: with <code>A/Q=C</code>, an <samp>A</samp> over a <samp>Q</samp> is seen as <samp>C</samp>.</li>
+    <li><samp>Up&amp;Down!</samp> makes the pedals go and come back: <code>12345</code> in <samp>Pedal order</samp> becomes <code>12345432</code>.</li>
+    <li><samp>Press!</samp> writes the screen in a file for the printer. We have not tried it.</li>
+  </ul>
+</details>
+<details data-include="executive"></details>
+<details data-include="history-loom"></details>

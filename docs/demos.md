@@ -114,6 +114,8 @@ changed the computers that came after, or whose story should not be lost, have a
   in 3 to 10 minutes.
 - `ale` draws plans to scale, in inches: ALE, of 1980, by Dick Sweet, opens the plans of his own kitchen, of 1982. You measure its island, draw a table of the size you want
   and see the sheets of the wiring, the pipes and the darkroom, with one hand on the mouse and the other on the keyset. `./fetch-resources.sh` builds its pack.
+- `loom` draws a cloth from the order of its threads and of the pedals of the loom: Loom, of June 1979, by Dick Sweet, weaves its one pattern, Puritan Maiden, and then one of
+  yours. It needs an environment of Mesa 5 that seemed lost, and that was inside a game of chess: its history tells how it was found. `./fetch-resources.sh` builds its pack.
 - `viewdata` draws a table of numbers as a surface in three dimensions, that you turn and zoom in on with the mouse: ViewData, of 1977, with a table of ours.
   `./fetch-resources.sh` builds its pack from the program in the archive of the Computer History Museum.
 - Photographs: in the room `network-photos` an Alto shows with ShowAIS, of 1980, photographs of PARC's archive that Ivy, a file server, keeps: the building of PARC, a mandrill,

@@ -340,6 +340,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `cholla.json` | Alto II XM | 3K | `disks/diablo/good/cholla.dsk`, built by `fetch-resources.sh` | `Login`, `Alan`, `alto` and `RunMesa Cholla.image`; on 1K it misses clicks |
 | `ugh.json` | Alto II XM | 1K | `disks/diablo/good/ugh.dsk`, built by `fetch-resources.sh` | `UGH`, then its commands: letters typed or chords of the keyset |
 | `ale.json` | Alto II XM | 3K | `disks/diablo/good/ale.dsk`, built by `fetch-resources.sh` | `ALE`, then Ctrl+I and `Details.ale`, the mouse and the keyset; on 1K it falls into Swat |
+| `loom.json` | Alto II XM | 3K | `disks/diablo/good/loom.dsk`, built by `fetch-resources.sh` | `RunMesa Tools.image loomtool`, then the mouse and the names of its fields; on 1K it has not enough memory |
 | `viewdata.json` | Alto II XM | 1K | `disks/diablo/good/viewdata.dsk`, built by `fetch-resources.sh` | `ViewData`, then RETURN four times |
 | `menuedit.json` | Alto II XM | 1K | `disks/diablo/good/menuedit.dsk`, built by `fetch-resources.sh` | `MenuEdit`, two `Bcpl`, `Bldr` and `Lamp` |
 | `tajo.json` | Alto II XM | 3K | `disks/diablo/good/tajo.dsk`, built by `fetch-resources.sh` | `Mesa.image SmallAltoTajo Blow`, then the mouse; on 1K it is slower |

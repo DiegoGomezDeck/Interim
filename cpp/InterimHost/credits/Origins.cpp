@@ -115,6 +115,7 @@ std::vector<Origin> Origins::packs() {
     assembledFrom("laurel-jam.dsk", PARC_ARCHIVE, "Laurel 6 and the JaM that runs in it, with a Laurel.Profile and a letter of Interim", PARC_ARCHIVE_SITE + "indigo/jam/laurel/.index.html"),
     assembledFrom("simmos.dsk", PARC_ARCHIVE, "SimMOS, JaM and the circuit bobrow.sim, with Mesa, and a shift register and the inputs of the circuit, of Interim", PARC_ARCHIVE_SITE + "indigo/da/simmos/.index.html"),
     assembledFrom("tajo.dsk", PARC_ARCHIVE, "SmallAltoTajo and Blow, with its list of chips, and Mesa", PARC_ARCHIVE_SITE + "indigo/dandelion/cpe/sddpromtools/.index.html"),
+    assembledFrom("loom.dsk", PARC_ARCHIVE, "Loom and its pattern, with the RunMesa and the font of Mesa 5, and the Tools environment that the Chess.run of games.dsk has inside", PARC_ARCHIVE_SITE + "ivy/sweet/alto/13jun.dm!1_/.index.html"),
     assembledFrom("symmetry.dsk", PARC_ARCHIVE, "17 pages of symmetry patterns, with a command file of Interim, on a copy of spruce-server.dsk without two of its documents", PARC_ARCHIVE_SITE + "indigo/jds/escher/.index.html"),
     assembledFrom("kids.dsk", PARC_ARCHIVE, "Maze, Puzzle and Math, with Mesa and the widths of the fonts, and a list of words of Interim, on a copy of spruce-server.dsk without two of its documents", PARC_ARCHIVE_SITE + "ivy/sweet/kids/.index.html"),
     assembledFrom("laurel-programs.dsk", PARC_ARCHIVE, "Laurel 6.1, BASIC and Kal, with a Laurel.Profile of Interim", PARC_ARCHIVE_SITE + "indigo/dms/laurel/6.1/user/.index.html"),
