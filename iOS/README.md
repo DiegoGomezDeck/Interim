@@ -17,7 +17,8 @@ Panels slide in from the edges of the page (`EdgePanelsController`, over `EdgePa
 `cpp/InterimHost`): a swipe from an edge towards the middle shows its panel, a swipe on the panel's grip (the strip
 with the handle that faces the screen) back towards the edge hides it, and several may be open at once. A closed panel leaves nothing on the page, so a screenshot of the device has only the Altos. A × at the top left
 of each panel, always in sight, closes it too, as the × of the card of an Alto (`closeAtEdge:onTapOf:`); it is light
-(`CloseButton`) whatever the appearance of the device in the right panel and the card, which are always dark, and white on a black disc in the keyboard and the keyset, which are beige. The bottom and
+(`CloseButton`) whatever the appearance of the device in the right panel and the card, which are always dark, and white on a black disc in the keyboard and the keyset, which are beige, grip included. The ground of a panel goes on to the edges of the
+screen, under the home indicator too (`PanelGround`), but its keys stay in the safe area, away from the gestures of the system. The bottom and
 left panels are docked: the screen sits in the middle of the page they leave free, below the status bar or the Dynamic
 Island, with the black room around it as round the display of an Alto, and moves up into the middle of what the
 keyboard leaves when it opens; the antialiased screen shrinks, in its proportions, when the page left free is smaller
@@ -46,7 +47,7 @@ points, so on an iPhone SE the keys are about 17 points wide and 27 tall.
 
 ## Info
 
-The room the screen leaves shows the `backgroundImage` of the run or of the room, or its `backgroundColor` (see the web's README; `RunBackground`; over an image each panel has a black rim on its inner edge, `EdgePanelView`), plain gray (`#808080`) when it says neither, and black around an image with no color, so that no dither blurs the edges of the Alto screen (the lobby is on
+The room the screen leaves shows the `backgroundImage` of the run or of the room, or its `backgroundColor` (see the web's README; `RunBackground`; the keyboard and the keyset always have a black rim on their inner edge, the right panel only over an image, `EdgePanelView`), plain gray (`#808080`) when it says neither, and black around an image with no color, so that no dither blurs the edges of the Alto screen (the lobby is on
 the beige of the Alto's plastic, `LobbyPalette`, and shows the card of a run or a room on its `backgroundColor`, `RunBackground`). The right panel shows the room's or the run's name and description,
 with the commands between backticks in a monospaced font, the `backgroundCredit` of its image and where its packs and PROMs come from (`InfoView`, `InfoText::of`). How the
 fingers, a mouse and a keyboard work the Alto is in Using Interim. It is as tall as its text and scrolls when longer than its room. What belongs to one Alto is in its card.

@@ -5,19 +5,17 @@
 
 #include "panels/Edge.hpp"
 #include "panels/EdgePanels.hpp"
+#include "panels/PanelGround.hpp"
 
 static const CGFloat HANDLE_THICKNESS = 5;
 static const CGFloat HANDLE_LENGTH    = 44;
 static const CGFloat RIM_THICKNESS    = 2;
-static const CGFloat PANEL_WHITE      = 0.12;
-static const CGFloat OPAQUE           = 1;
 
 @implementation EdgePanelView {
   Edge              _edge;
   const EdgePanels* _panels;
   UIView*           _content;
   UIView*           _handle;
-  UIView*           _veil;
 }
 
 - (instancetype)initWithEdge:(Edge)edge content:(UIView*)content panels:(const EdgePanels*)panels {
@@ -33,13 +31,11 @@ static const CGFloat OPAQUE           = 1;
     _rim                        = [[UIView alloc] initWithFrame:CGRectZero];
     _rim.backgroundColor        = UIColor.blackColor;
     _rim.userInteractionEnabled = NO;
-    _rim.hidden                 = YES;
-    _veil                       = [[UIView alloc] initWithFrame:CGRectZero];
-    _veil.backgroundColor       = RoomPalette.veil;
-    _veil.hidden                = !panels->isOverlay(edge);
-    self.backgroundColor        = self.panelColor;
+    _rim.hidden                 = panels->isOverlay(edge);
+    _ground                     = [[UIView alloc] initWithFrame:CGRectZero];
+    _ground.backgroundColor     = panels->isOverlay(edge) ? RoomPalette.veil : RoomPalette.beige;
     [_grip addSubview:_handle];
-    [self addSubview:_veil];
+    [self addSubview:_ground];
     [self addSubview:_grip];
     [self addSubview:_content];
     [self addSubview:_rim];
@@ -50,23 +46,18 @@ static const CGFloat OPAQUE           = 1;
 - (void)layoutSubviews {
   [super layoutSubviews];
   const PageRect bounds = PageGeometry::rectOf(self.bounds);
-  _grip.frame          = PageGeometry::cgRectOf(_panels->gripIn(_edge, bounds));
-  _content.frame       = PageGeometry::cgRectOf(_panels->contentIn(_edge, bounds));
-  _handle.frame        = [self handleIn:_grip.bounds];
-  _rim.frame           = [self rimIn:self.bounds];
-  _veil.frame          = [self veilUpToTheEdgesOfThePage];
-  self.backgroundColor = self.panelColor;
+  _ground.frame  = [self groundUpToTheEdgesOfThePage];
+  _grip.frame    = PageGeometry::cgRectOf(_panels->gripIn(_edge, bounds));
+  _content.frame = PageGeometry::cgRectOf(_panels->contentIn(_edge, bounds));
+  _handle.frame  = [self handleIn:_grip.bounds];
+  _rim.frame     = [self rimIn:_ground.frame];
 }
 
-- (UIColor*)panelColor {
-  return _panels->isOverlay(_edge) ? UIColor.clearColor : [UIColor colorWithWhite:PANEL_WHITE alpha:OPAQUE];
-}
-
-- (CGRect)veilUpToTheEdgesOfThePage {
-  const UIEdgeInsets page  = self.superview.safeAreaInsets;
-  const CGFloat      left  = _edge == Edge::LEFT ? -page.left : 0;
-  const CGFloat      right = _edge == Edge::RIGHT ? -page.right : 0;
-  return UIEdgeInsetsInsetRect(self.bounds, UIEdgeInsetsMake(-page.top, left, -page.bottom, right));
+- (CGRect)groundUpToTheEdgesOfThePage {
+  UIView*        page   = self.superview;
+  const CGRect   safe   = UIEdgeInsetsInsetRect(page.bounds, page.safeAreaInsets);
+  const PageRect ground = PanelGround::of(PageGeometry::rectOf(page.bounds), PageGeometry::rectOf(safe), PageGeometry::rectOf(self.frame));
+  return [self convertRect:PageGeometry::cgRectOf(ground) fromView:page];
 }
 
 - (CGRect)rimIn:(CGRect)bounds {

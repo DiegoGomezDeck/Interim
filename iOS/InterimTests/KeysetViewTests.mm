@@ -81,10 +81,8 @@ using Events = std::vector<std::string>;
   XCTAssertTrue(_listener->events() == (Events{ "KEY_0 down", "KEY_2 down", "KEY_4 down", "KEY_2 up", "KEY_0 up", "KEY_4 up" }));
 }
 
-- (void)testIsBeigeWithABlackEdgeAtTheSideOfTheScreen {
-  XCTAssertEqualObjects(_view.backgroundColor, LobbyPalette.beige);
-  XCTAssertTrue(CGRectEqualToRect(_view.subviews.firstObject.frame, CGRectMake(275, 0, 1, 1000)), @"%@", NSStringFromCGRect(_view.subviews.firstObject.frame));
-  XCTAssertEqualObjects(_view.subviews.firstObject.backgroundColor, LobbyPalette.background);
+- (void)testShowsTheGroundOfItsPanel {
+  XCTAssertNil(_view.backgroundColor);
 }
 
 - (void)testNumbersItsWhiteKeysInBlack {

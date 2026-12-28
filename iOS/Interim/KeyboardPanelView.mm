@@ -10,11 +10,9 @@
 
 #include "panels/KeyboardPanelLayout.hpp"
 
-static const CGFloat CORNER_RADIUS  = 6;
-static const CGFloat EDGE_THICKNESS = 1;
+static const CGFloat CORNER_RADIUS = 6;
 
 @implementation KeyboardPanelView {
-  UIView*           _edge;
   MouseButtonsView* _mouseButtons;
   AltoKeyboardView* _keyboard;
 }
@@ -22,16 +20,12 @@ static const CGFloat EDGE_THICKNESS = 1;
 - (instancetype)initWithKeyListener:(std::shared_ptr<AltoKeyListener>)keyListener mouseButtonListener:(std::shared_ptr<MouseButtonListener>)mouseButtonListener {
   self = [super initWithFrame:CGRectZero];
   if (self) {
-    _edge                 = [[UIView alloc] initWithFrame:CGRectZero];
-    _edge.backgroundColor = LobbyPalette.background;
-    _closeButton          = [CloseButton onBeige];
-    _pasteButton          = [self buttonTitled:@"Paste" detail:@"text → Alto"];
-    _typeButton           = [self buttonTitled:@"" detail:@""];
-    _typeButton.hidden    = YES;
-    _mouseButtons         = [[MouseButtonsView alloc] initWithListener:mouseButtonListener];
-    _keyboard             = [[AltoKeyboardView alloc] initWithListener:keyListener];
-    self.backgroundColor  = LobbyPalette.beige;
-    [self addSubview:_edge];
+    _closeButton       = [CloseButton onBeige];
+    _pasteButton       = [self buttonTitled:@"Paste" detail:@"text → Alto"];
+    _typeButton        = [self buttonTitled:@"" detail:@""];
+    _typeButton.hidden = YES;
+    _mouseButtons      = [[MouseButtonsView alloc] initWithListener:mouseButtonListener];
+    _keyboard          = [[AltoKeyboardView alloc] initWithListener:keyListener];
     [self addSubview:_closeButton];
     [self addSubview:_pasteButton];
     [self addSubview:_typeButton];
@@ -70,7 +64,6 @@ static const CGFloat EDGE_THICKNESS = 1;
 - (void)layoutSubviews {
   [super layoutSubviews];
   const KeyboardPanelLayout layout = KeyboardPanelLayout(PageGeometry::rectOf(self.bounds));
-  _edge.frame         = CGRectMake(0, 0, CGRectGetWidth(self.bounds), EDGE_THICKNESS);
   _closeButton.frame  = PageGeometry::cgRectOf(layout.closeFrame());
   _pasteButton.frame  = PageGeometry::cgRectOf(layout.pasteFrame());
   _typeButton.frame   = PageGeometry::cgRectOf(layout.commandFrame());

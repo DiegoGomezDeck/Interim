@@ -6,6 +6,7 @@ enum class Edge;
 
 @interface EdgePanelView : UIView
 
+@property(nonatomic, readonly) UIView* ground;
 @property(nonatomic, readonly) UIView* grip;
 @property(nonatomic, readonly) UIView* rim;
 

@@ -39,10 +39,8 @@ static const CGFloat ACCURACY       = 0.001;
   [self expect:_view.closeButton at:CGRectMake(4, 4, 74, 44)];
 }
 
-- (void)testIsBeigeWithABlackEdgeAtItsTop {
-  XCTAssertEqualObjects(_view.backgroundColor, LobbyPalette.beige);
-  [self expect:_view.subviews.firstObject at:CGRectMake(0, 0, 680, 1)];
-  XCTAssertEqualObjects(_view.subviews.firstObject.backgroundColor, LobbyPalette.background);
+- (void)testShowsTheGroundOfItsPanel {
+  XCTAssertNil(_view.backgroundColor);
 }
 
 - (void)testCaptionsPasteAndTypeInLightBlueOnBlack {

@@ -10,16 +10,14 @@
 
 #include <memory>
 
-static const CGFloat CORNER_RADIUS  = 10;
-static const CGFloat LABEL_SIZE     = 17;
-static const CGFloat EDGE_THICKNESS = 1;
+static const CGFloat CORNER_RADIUS = 10;
+static const CGFloat LABEL_SIZE    = 17;
 
 @implementation KeysetView {
   std::shared_ptr<KeysetListener> _listener;
   std::unique_ptr<KeysetTouches>  _touches;
   NSMutableArray<UILabel*>*       _keys;
   NSMutableArray<PressedLook*>*   _looks;
-  UIView*                         _edge;
 }
 
 - (instancetype)initWithListener:(std::shared_ptr<KeysetListener>)listener {
@@ -29,12 +27,8 @@ static const CGFloat EDGE_THICKNESS = 1;
     _touches                  = std::make_unique<KeysetTouches>(_listener.get());
     _keys                     = [NSMutableArray array];
     _looks                    = [NSMutableArray array];
-    _edge                     = [[UIView alloc] initWithFrame:CGRectZero];
-    _edge.backgroundColor     = LobbyPalette.background;
     _closeButton              = [CloseButton onBeige];
-    self.backgroundColor      = LobbyPalette.beige;
     self.multipleTouchEnabled = YES;
-    [self addSubview:_edge];
     [self addSubview:_closeButton];
     for (int key = 0; key < KeysetLayout::KEYS; key++) {
       UILabel* label = [self addKeyLabelled:key];
@@ -67,7 +61,6 @@ static const CGFloat EDGE_THICKNESS = 1;
 - (void)layoutSubviews {
   [super layoutSubviews];
   const KeysetLayout layout = [self layout];
-  _edge.frame        = CGRectMake(CGRectGetMaxX(self.bounds) - EDGE_THICKNESS, 0, EDGE_THICKNESS, CGRectGetHeight(self.bounds));
   _closeButton.frame = PageGeometry::cgRectOf(layout.closeFrame());
   [self forEachKey:^(KeysetKey key, UILabel* label) {
     label.frame = PageGeometry::cgRectOf(layout.frameOf(key));
