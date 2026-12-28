@@ -22,6 +22,12 @@ TEST_CASE("HelpTurns has a turn for each step that says what its Alto does then,
   CHECK(turns.machineOf(1) == 1);
 }
 
+TEST_CASE("HelpTurns titles a turn with its place among all") {
+  const HelpTurns turns(ROOM, LABELS);
+  CHECK(turns.titleOf(0) == "Turn 1 of 2");
+  CHECK(turns.titleOf(1) == "Turn 2 of 2");
+}
+
 TEST_CASE("HelpTurns shows in the text of the room a button for each turn, named as its Alto, and what it does, with no step, and leaves the rest as it is") {
   CHECK(HelpTurns(ROOM, LABELS).room() == "<p>Mail.</p>\n"
                                           "<ol class=\"turns\">\n"

@@ -54,6 +54,10 @@ int HelpTurns::machineOf(int turn) const {
   return (int) _turns.at((size_t) turn).machine;
 }
 
+std::string HelpTurns::titleOf(int turn) const {
+  return "Turn " + std::to_string(turn + 1) + " of " + std::to_string(size());
+}
+
 std::string HelpTurns::room() const {
   if (_turns.empty()) {
     return HelpHTML(_before, _labels).text();

@@ -62,7 +62,7 @@ int TurnGuide::turnOf(int machine) const {
 }
 
 std::string TurnGuide::title(int machine) const {
-  return "Turn " + std::to_string(turnOf(machine) + 1) + " of " + std::to_string(_turns.size());
+  return _turns.titleOf(turnOf(machine));
 }
 
 std::string TurnGuide::steps(int machine) const {

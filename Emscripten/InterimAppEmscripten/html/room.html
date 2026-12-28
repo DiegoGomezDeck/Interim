@@ -515,7 +515,7 @@
 
       function showTheTurn(turn) {
         turns.goTo(turn);
-        cards[turns.machineOf(turn)].showTurn(turns.nameOf(turn), turns.stepsOf(turn));
+        cards[turns.machineOf(turn)].showTurn(turns.titleOf(turn), turns.stepsOf(turn));
         help.markTheTurn(turn);
       }
 

@@ -192,7 +192,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   how to do its demo. `sections()` are the names of the shared texts it includes (`resources/help/shared/`), `with` puts
   them inside, and `html` gives what a host shows (`HelpHTML`): each step with the label of its Alto, and each command as a
   button with the machine it is for and what it types. The format is in `resources/help/README.md`.
-  `HelpTurns` is the help of a room of several Altos as a script of turns: `room()` its text with a button for each turn in place of the steps, and `stepsOf` the steps of one turn and the button of the next.
+  `HelpTurns` is the help of a room of several Altos as a script of turns: `room()` its text with a button for each turn in place of the steps, `titleOf` the title of one turn, its place among all, and `stepsOf` its steps and the button of the next.
   `MoreCommands` lists the commands of an Alto that no step types.
   `HelpPage` makes it a whole page for a host with a web view, with the `help` of the JSON when there is no text,
   and the label, the help and the `SnapshotNotes` (the description and author typed by whoever saved it, shown as typed) of the snapshot the room starts from, if any, above it. `usingInterim()` is the page of the general help,

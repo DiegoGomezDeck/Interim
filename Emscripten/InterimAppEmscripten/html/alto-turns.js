@@ -22,13 +22,13 @@ function AltoTurns() {
     return turns[turn].machine;
   }
 
-  function nameOf(turn) {
-    return "Turn " + (turn + 1) + " of " + turns.length;
+  function titleOf(turn) {
+    return turns[turn].title;
   }
 
   function stepsOf(turn) {
     return turns[turn].steps;
   }
 
-  return { NO_TURN: NO_TURN, take: take, goTo: goTo, nextOf: nextOf, machineOf: machineOf, nameOf: nameOf, stepsOf: stepsOf };
+  return { NO_TURN: NO_TURN, take: take, goTo: goTo, nextOf: nextOf, machineOf: machineOf, titleOf: titleOf, stepsOf: stepsOf };
 }

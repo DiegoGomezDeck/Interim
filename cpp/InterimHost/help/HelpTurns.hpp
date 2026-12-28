@@ -39,6 +39,8 @@ public:
 
   int machineOf(int turn) const;
 
+  std::string titleOf(int turn) const;
+
   std::string room() const;
 
   std::string whole() const;

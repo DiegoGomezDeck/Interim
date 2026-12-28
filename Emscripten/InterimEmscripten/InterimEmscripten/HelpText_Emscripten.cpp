@@ -32,6 +32,7 @@ static std::vector<RunCommand> commandsFrom(const val& list) {
 static val objectOf(const HelpTurns& turns, int turn) {
   val object = val::object();
   object.set("machine", turns.machineOf(turn));
+  object.set("title", turns.titleOf(turn));
   object.set("steps", turns.stepsOf(turn));
   return object;
 }

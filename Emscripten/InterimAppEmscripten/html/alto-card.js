@@ -103,10 +103,10 @@ function AltoCard(machine, label, run, isInARoom, controls) {
     commands.showHTML(moreCommands);
   }
 
-  function showTurn(name, html) {
+  function showTurn(title, html) {
     turnPart.element.hidden = false;
     turnPart.element.open   = true;
-    turnPart.rename(name);
+    turnPart.rename(title);
     steps.showHTML(html);
     parts.scrollTop = 0;
   }
