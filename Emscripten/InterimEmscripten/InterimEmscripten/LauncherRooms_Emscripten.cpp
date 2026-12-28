@@ -38,18 +38,14 @@ val LauncherRooms_Emscripten::rooms() const {
 }
 
 val LauncherRooms_Emscripten::roomOf(int index) const {
-  const Room& room    = _rooms.room(index);
-  val         details = val::array();
-  val         shown   = val::object();
-  for (int machine = 0; machine < room.size(); machine++) {
-    details.call<void>("push", room.machine(machine).label());
-  }
+  const Room& room  = _rooms.room(index);
+  val         shown = val::object();
   shown.set("file",          _rooms.file(index));
   shown.set("name",          room.name());
   shown.set("description",   room.description());
   shown.set("altoCount",     room.size());
   shown.set("altos",         RoomText::altos(room));
-  shown.set("details",       details);
+  shown.set("details",       val::array(RoomText::details(room)));
   shown.set("screenshot",    room.screenshot());
   shown.set("backportLabel", room.backportLabel());
   shown.set("entry",         room.entry());
