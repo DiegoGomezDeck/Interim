@@ -29,13 +29,17 @@ std::vector<InfoLine> InfoText::ofAltoOfARoom(const Run& run) {
 }
 
 void InfoText::addMachine(std::vector<InfoLine>* lines, const Run& run) {
-  lines->push_back(field("Model", run.systemName() + ", " + run.controlRAM() + " control RAM"));
+  lines->push_back(field("Model", model(run)));
   lines->push_back(field("Drive 0", packIn(run.drive0())));
   lines->push_back(field("Drive 1", packIn(run.drive1())));
 }
 
 std::string InfoText::packIn(const std::string& drive) {
   return drive.empty() ? NO_PACK : drive.substr(drive.rfind('/') + 1);
+}
+
+std::string InfoText::model(const Run& run) {
+  return run.systemName() + ", " + run.controlRAM() + " control RAM";
 }
 
 std::string InfoText::off() {

@@ -2,6 +2,7 @@
 
 #include "BackgroundObject_Emscripten.hpp"
 #include "BlankTridentPack.hpp"
+#include "panels/InfoText.hpp"
 
 using emscripten::val;
 
@@ -24,6 +25,7 @@ val RunObject_Emscripten::of(const Run& run) {
   object.set("screenshot", run.screenshot());
   object.set("system", run.systemName());
   object.set("controlRAM", run.controlRAM());
+  object.set("model", InfoText::model(run));
   object.set("hostAddress", run.hostAddress());
   object.set("drive0", run.drive0());
   object.set("drive1", run.drive1());

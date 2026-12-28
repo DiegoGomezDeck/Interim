@@ -41,6 +41,11 @@ static InfoLine field(const std::string& name, const std::string& value) {
   return InfoLine(InfoStyle::FIELD, { MarkedRun(name, false), MarkedRun(value, false) });
 }
 
+TEST_CASE("InfoText says the model of an Alto: its system and its control RAM") {
+  CHECK(InfoText::model(PINBALL) == "Alto II XM, 1K control RAM");
+  CHECK(InfoText::model(BLANK) == "Alto I, 3K control RAM");
+}
+
 TEST_CASE("InfoText of the only Alto of a room shows its model, with its control RAM, and the file of the pack in each drive, or none, as the panel has the rest") {
   CHECK(InfoText::ofTheOnlyAlto(PINBALL) == std::vector<InfoLine>({
     field("Model", "Alto II XM, 1K control RAM"),

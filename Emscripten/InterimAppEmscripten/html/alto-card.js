@@ -73,7 +73,7 @@ function AltoCard(machine, label, run, isInARoom, controls) {
   function thisAlto() {
     var content = part("div", "", "");
     var model   = part("div", "drive", "");
-    model.append(part("span", "label", "Model"), part("span", "machine", run.system + ", " + run.controlRAM + " control RAM"));
+    model.append(part("span", "label", "Model"), part("span", "machine", run.model));
     if (isInARoom) {
       content.append(marked("description", run.description));
     }
