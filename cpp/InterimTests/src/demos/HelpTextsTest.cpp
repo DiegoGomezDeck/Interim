@@ -520,7 +520,7 @@ TEST_CASE("Every history links to where it comes from, and so does the text of t
   }
 }
 
-static const std::string RECIPES = "https://github.com/DiegoGomezDeck/parc-recoveries/tree/main/alto/";
+static const std::string RECIPES = "https://github.com/DiegoGomezDeck/Interim/tree/main/recoveries/alto/";
 
 static const std::map<std::string, std::string> RECIPE_OF_PACK = {
   { "ProofReader.dsk", "proofreader" },
@@ -587,7 +587,7 @@ TEST_CASE("The help of a run or of a room links to the published recipe of each 
 }
 
 TEST_CASE("The text of the lobby on the Alto links to the published recipes") {
-  CHECK(folder(HELP).text("about.html").find("\"https://github.com/DiegoGomezDeck/parc-recoveries\"") != std::string::npos);
+  CHECK(folder(HELP).text("about.html").find("\"https://github.com/DiegoGomezDeck/Interim/tree/main/recoveries\"") != std::string::npos);
 }
 
 static const std::string INVENTIONS = "<ul class=\"inventions\">\n";

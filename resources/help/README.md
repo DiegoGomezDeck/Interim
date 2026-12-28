@@ -112,7 +112,7 @@ The general texts are part of the change that makes them old. Look at them when 
 | A program that shows something first made, or grown, on the Alto | `about.html`, in one line with its source and its demo |
 | A program with a long story to tell | An entry of the Encyclopedia, once it is written |
 | A program that is not as it was kept | Its history. `about.html` says it of all of them |
-| A demo of a program that has a recipe in [parc-recoveries](https://github.com/DiegoGomezDeck/parc-recoveries) | A link to the recipe, at the end of its history or, when others share the history, above it. The recipe names the demo |
+| A demo of a program that has a recipe in [`recoveries`](../../recoveries/README.md) | A link to the recipe, at the end of its history or, when others share the history, above it. The recipe names the demo |
 | A pack | `Origins.cpp`. `Credits.cpp` changes only with a new site |
 | A part of the lobby that `about-interim.html` should lead to | `about-interim.html` |
 

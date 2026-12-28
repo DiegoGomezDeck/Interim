@@ -27,8 +27,8 @@ static const std::string CONTRALTO_SITE    = "https://github.com/livingcomputerm
 static const std::string CONTRALTO_2_DISKS = "https://github.com/jdersch/Contralto2/blob/e3681fbc30d129172b4c306aaee8c4e71ae1a458/Contralto/Disks/";
 static const std::string CONTRALTO_2_ROMS  = "https://github.com/jdersch/Contralto2/tree/e3681fbc30d129172b4c306aaee8c4e71ae1a458/ContraltoLib/ROM/";
 static const std::string GRAPEVINE         = PARC_ARCHIVE_SITE + "indigo/grapevine/.index.html";
-static const std::string PYGMALION         = "https://github.com/DiegoGomezDeck/parc-recoveries/tree/09ad18f40a4d87283d229a37f4f3472beecc6851/alto/pygmalion";
-static const std::string POPLAR            = "https://github.com/DiegoGomezDeck/parc-recoveries/tree/d64f94dedd237796e9a7afbbacd9f4a410f57cfb/alto/poplar";
+static const std::string PYGMALION         = "https://github.com/DiegoGomezDeck/Interim/tree/main/recoveries/alto/pygmalion";
+static const std::string POPLAR            = "https://github.com/DiegoGomezDeck/Interim/tree/main/recoveries/alto/poplar";
 static const std::string SIMPULAFNS        = "https://archive.computerhistory.org/resources/access/text/2024/02/102805414-05-01-acc.pdf";
 static const std::string SPRUCE_SERVER     = "https://github.com/jdersch/Contralto2/blob/158729572672b2c39f45021a352ae6a5a37c71a2/Contralto/Disks/spruce-server.dsk";
 
