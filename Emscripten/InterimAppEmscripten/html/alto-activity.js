@@ -161,7 +161,7 @@ function AltoActivity(tridents) {
     setText(mpc, activity.mpc);
     setText(pc, activity.pc);
     moving.classList.toggle("lit", activity.pcMoving);
-    setText(dac, String(activity.dac));
+    setText(dac, grouped(activity.dac));
   }
 
   fold.note.append(state);
