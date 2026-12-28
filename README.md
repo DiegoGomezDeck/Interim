@@ -44,9 +44,9 @@ Both platforms need them. The repository has no ROMs and no disks, as they are X
 
 1. Install the tools:
    - **macOS:** `xcode-select --install`, unless you have Xcode.
-   - **Ubuntu:** `sudo apt install git curl unzip make clang libc++-dev libc++abi-dev libclang-rt-dev zlib1g-dev perl python3`
+   - **Ubuntu:** `sudo apt install git curl unzip make clang libc++-dev libc++abi-dev libclang-rt-dev zlib1g-dev patch perl python3`
 2. Get this repository, `git clone https://github.com/DiegoGomezDeck/Interim.git`, and in its folder, `cd Interim`, run `./fetch-resources.sh`. It downloads the PROMs and the disk packs, checks each one, and builds the packs that no site
-   has whole. They take about 2 GB and a few minutes. When all is well it ends by saying how many files it verified; when a site does not answer, run it again.
+   has whole. They take about 2 GB and a few minutes. When all is well it says how many files it verified, and then what it downloaded and changed; when a site does not answer, run it again.
    The messages `fs: check_disk_descriptor: DiskDescriptor. not found` on the way are normal.
 
 That is enough for nearly every demo. Eight more disks are on no site, and an emulated Alto makes them on your computer: they are for the mail and file server Ivy, TeX,
@@ -133,7 +133,7 @@ the C++ tests.
 | `./test-acceptance.sh [release\|debug]` | Builds and runs the C++ acceptance tests in parallel, on the real ROMs and disks (release by default) |
 | `./test-wasm.sh [release\|debug]` | Builds and runs the web host's unit and browser tests |
 | `./test-ios.sh [whole]` | On a Mac with Xcode, builds the iPad and iPhone app and runs its tests on the simulator of an iPad, and on that of an iPhone only those that depend on the device (all with `whole`) |
-| `./test-recoveries.sh` | Runs the tests of the recipes in `recoveries/`, which download what each one needs (needs Python 3) |
+| `./test-recoveries.sh` | Runs the tests of the recipes in `recoveries/`, which download what each one needs (needs Python 3, with Pillow and NumPy for those that make pictures) |
 | `./run-web.sh [port]` | Downloads what is missing, builds the web page and serves it |
 | `./build-packs.sh` | Makes, on an emulated Alto, the disks that no site has and that you lack |
 | `./build-wasm.sh MODE=release` | Builds the web page into `build/InterimEmscripten/release/app/` |

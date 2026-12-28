@@ -30,7 +30,7 @@ on each machine and stays out of git, so the repository can be made public at an
 | `restricted/bitsavers/` | bitsavers.org firmware, disk images, tools and the Ethernet boot files of 11 games (`Alto_Netboot_Files.zip`) via alto_files | no license stated: private use |
 | `restricted/contralto2/` | ROMs and disks bundled with ContrAlto 2 | the BSD-3 license covers ContrAlto's code, not the Xerox material it bundles |
 | `restricted/preservation/` | `tools/fetch-preservation.sh` | as each origin states: private use |
-| `screenshots/` | Taken with Interim, one PNG per run or room | in git; they show historical software, which Interim's license does not cover |
+| `screenshots/` | Taken with Interim, one PNG per run or room, and four of Altos inside rooms | in git; they show historical software, which Interim's license does not cover |
 | `help/encyclopedia/pictures/` | Taken with Interim, and pages and figures of a thesis and a manual of 1975, as `help/README.md` says | in git; Interim's license does not cover them |
 | `backgrounds/` | Two drawings with balloons, made for Interim, and published pictures prepared by hand, each credited in `backgrounds/README.md` | in git; Interim's license covers the two drawings; the others belong to their authors and publishers |
 | `restricted/backgrounds/` | Images prepared by hand that stay out of git; the scripts download none | as each image's source states: private use |

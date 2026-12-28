@@ -36,8 +36,8 @@ changed the computers that came after, or whose story should not be lost, have a
   average. Its icon shows that Alto alone in the window, and brings the room back.
 - **The card of each Alto**, which its title opens, has its name, its speed, Screenshot and Power off, which leaves it black with a Power on
   button in its middle, to start again one that hangs. Under them, in a room of several Altos, are the steps of its turn, whose buttons type each command on it, and
-  then, folded, the sheets it prints, its model and its drives, where the web can download a pack with what the Alto wrote or change it for a `.dsk` of your computer, and what
-  its hardware does (tasks, disks, network).
+  then, in parts that fold, what its hardware does (tasks, disks, network), the sheets it prints, and its model and its drives, where the web can download a pack with what
+  the Alto wrote or change it for a `.dsk` of your computer.
 - **The panel at the right**, which the × at its top left closes, as in every panel and card, has Lobby, Overview, Pause, Snapshot and Its story at its top, and under them Info, Help, Using Interim and Appearance, which fold. Appearance hides the title
   bars of all the Altos, for a clean screenshot, and chooses the background, Original, Black, Gray, White, Beige or Dither, and the border.
 - **Using Interim** is the help of the page and the app themselves: which key of today is each key of the Alto, in a drawing, and how the mouse,
@@ -190,8 +190,8 @@ The games for two are [rooms](#rooms).
 
 ## The other runs
 
-All, in the Lobby, shows the rest: more packs of Smalltalk, Bravo X, Mesa, BCPL and the Alto OS as they were kept, the print, mail and gateway servers on
-their own, and the diagnostics of the disks and the printer. `cable-diag`, on ContrAlto's UDP cable, is the only run that is not on the web.
+All, in the Lobby, shows the rest: more packs of Smalltalk, Mesa, BCPL and the Alto OS as they were kept, the print, mail, file and gateway servers on
+their own, and the diagnostics of the machine, the disks and the printer. `cable-diag`, on ContrAlto's UDP cable, is the only run that is not on the web.
 
 ## Rooms
 

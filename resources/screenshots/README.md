@@ -1,6 +1,7 @@
 # Screenshots
 
-The pictures on the cards of the lobby, one PNG per run or room, named in the `screenshot` of its file in `runs/` or `rooms/`.
+The pictures on the cards of the lobby, one PNG per run or room, named in the `screenshot` of its file in `runs/` or `rooms/`,
+and four more of Altos inside rooms, named in the `screenshot` of the Alto.
 They were taken with Interim.
 
 A picture stands upright, with the proportion of the Alto's screen, 606 x 808. A run has one screen or printed sheet, at that

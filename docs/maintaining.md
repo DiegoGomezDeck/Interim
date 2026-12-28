@@ -5,6 +5,7 @@ What whoever merges and publishes changes needs, apart from the [README](../READ
 - [Land a batch of patches](#land-a-batch-of-patches)
 - [Publish the web page](#publish-the-web-page)
 - [Check everything](#check-everything)
+- [Check the iPad and iPhone app](#check-the-ipad-and-iphone-app)
 - [The Java SDK](#the-java-sdk)
 - [Environment variables](#environment-variables)
 - [Pictures](#pictures)
@@ -18,7 +19,8 @@ It fetches from GitHub first. When `main` is only behind, as after merging a pul
 mbox; the checks cover the commits it brought too, as GitHub has no ROMs or disks. When both have moved, or the fetch fails, it stops before touching anything and says why.
 
 When the resulting tree is one that already passed every check on this computer, it only builds the wasm and pushes. Those trees are
-recorded in `~/.cache/interim/verified-trees`, unless something missing on the computer skipped a test.
+recorded in `~/.cache/interim/verified-trees`, unless something missing on the computer skipped a test, the checkout has changes that are not
+committed, the branch moved while the checks ran, or the changes did not need every check and the tree before them is not recorded.
 
 ## Publish the web page
 
@@ -54,7 +56,8 @@ you close a batch. It stops at the first abort of the app.
   the image of `Emscripten/test/runner/Dockerfile`. Without it they use Docker, unless `em++` is on the PATH: then they
   need clang++ with libc++, Chrome and chromedriver locally. With it, the test that reads a printed PDF back with poppler's `pdfimages` runs it in an image of
   its own (`tools/pdfimages-in-container/`) when this computer has none. `apply-patches.sh` uses docker by default.
-- `INTERIM_RESOURCES`: where the tests and `serve-wasm.sh` find `resources/` (by default the checkout's).
+- `INTERIM_RESOURCES`: where the tests, `serve-wasm.sh`, `alto-run.sh`, `publish-web.sh` and the scripts that make packs on an emulated Alto
+  find `resources/` (by default the checkout's).
 - `INTERIM_LONG_TESTS=1`: also runs the long acceptance tests (MADTEST, BFSTest, OrbitTest, the Mesa Gateway,
   printing, some of the rooms...).
 - `INTERIM_WARNINGS_STOP_THE_BUILD=yes`: a warning of the C++ compiler stops the build. `apply-patches.sh` sets it for its

@@ -110,8 +110,8 @@ on them, which are Xerox's. They are not part of altorb.
 The [screenshots](resources/screenshots/README.md) and the [moving picture](docs/interim.gif) of the README show historical software, and two of the
 [background images](resources/backgrounds/README.md) reproduce published pictures. The pictures of the
 [Encyclopedia](resources/help/README.md#the-encyclopedia) show historical software too, and six of them reproduce pages and figures of
-David Canfield Smith's thesis and of the manual of Gypsy, both of 1975. They belong to their owners, and Interim's license does not cover them. Each folder's
-README says where they come from.
+David Canfield Smith's thesis and of the manual of Gypsy, both of 1975. They belong to their owners, and Interim's license does not cover them. The README of
+each folder of `resources/` says where its pictures come from; the moving picture was taken with Interim.
 
 ### Patches of PARC's programs
 

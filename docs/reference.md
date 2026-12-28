@@ -41,7 +41,7 @@ A run that names no Trident pack or no printer is an Alto without that board.
 ## Hosts
 
 - **Web** ([Emscripten/README.md](../Emscripten/README.md)): the core in WebAssembly drawing on a canvas. The Interim Alto Lobby at
-  the site's root shows as cards the rooms and then the runs of the Highlights, with a button for All and one for each icon, and a search that also looks in the commands;
+  the site's root shows as cards the rooms and then the runs of the Highlights, with a button for All, one for the Encyclopedia and one for each icon, and a search that also looks in the commands;
   `room.html?room=...` boots a room or a run, which is a room of one Alto, shows a splash until the first frame, and has a
   panel with its help and a card for each Alto with its speed, the steps of its turn with buttons that type their
   commands, the sheets of its printer, its drives and the activity of its hardware. Each Alto runs in a Web Worker of its own and those on the cable together in
@@ -112,7 +112,7 @@ None are in git (see [resources/README.md](../resources/README.md)).
   pack again from nothing, delete it first.
 - `build/InterimTools/room-operator restricted/ room.json script [snapshot]`, built by `make -C cpp/InterimTools`,
   runs a room with no screen, as fast as the computer can, while a script works at it, a step on each line:
-  `run 60000000` cycles, `type 0 Trek/B\r` at the first Alto, `save 0 file`, its Trident pack, `picture 0 file.png`, its
+  `run 60000000` cycles, `type 0 Trek/B\r` at the first Alto, `save 0 file`, its Trident pack, or without one that of its drive 0, `picture 0 file.png`, its
   screen, `await 0 900000000 Alto Executive/`, which runs until that text comes onto its screen and fails if it has not in those cycles, or at once if the Alto falls into Swat,
   or `snapshot file`, the whole room as it is at that moment, its packs included. Given that file as `snapshot`, the room it carries goes
   on from there, whatever `room.json` says today. The files are in the restricted resources: packs and snapshots hold Xerox software. Give a
@@ -124,8 +124,8 @@ None are in git (see [resources/README.md](../resources/README.md)).
 - `tools/fetch-preservation.sh`: see [Disk images, ROMs and documents](#disk-images-roms-and-documents).
 - `tools/list-runs.sh runs/` prints the run or room files of a folder as a JSON list, the web lobby's
   `runs/index.json` and `rooms/index.json`.
-- `tools/bundle-runs.sh runs/ restricted/ bundle/ rooms/ backgrounds/ help/ style.css screenshots/` copies the runs, the rooms and the packs,
-  screenshots, snapshots and background images the runs and the rooms name into the iOS app's bundle.
+- `tools/bundle-runs.sh runs/ restricted/ bundle/ rooms/ backgrounds/ help/ style.css screenshots/ icon.png` copies the runs, the rooms and the packs,
+  screenshots, snapshots and background images the runs and the rooms name into the iOS app's bundle, with the help, its style and the icon.
 
 ## Sources
 
