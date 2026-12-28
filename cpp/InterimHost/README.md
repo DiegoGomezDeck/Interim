@@ -64,7 +64,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `KeysetLayout` puts the five keyset keys side by side, 0 at the left to 4 at the right, under the button that closes the panel, and finds the key under a
   point; `KeysetTouches` holds the key each finger touches, several at once for a chord, and tells its
   `KeysetListener`.
-- Info (`panels/`): `InfoText` gives the `InfoLine`s the iOS app shows: of a room (`of`), for its right panel, its name and description
+- Info (`panels/`): `InfoText` says the `model` of an Alto, its system and its control RAM, for its card, web and iOS, and gives the `InfoLine`s the iOS app shows: of a room (`of`), for its right panel, its name and description
   (`MarkedText` splits them into `MarkedRun`s, plain or code, the commands between backticks, which the web pages
   show through `MarkedTextElement_Emscripten`); of one Alto (`ofAltoOfARoom`, or `ofTheOnlyAlto`, which leaves out what the panel already says), for its card,
   its kind and control RAM, its description and help, and its drives. `AltoCardLayout` places the parts of the card, the button that closes it at the left of its name and Screenshot and the power button side by side under them, `PartsStack` puts its parts that fold (`PanelPart`) one under the other, `PartTitleLayout` places the icon, name, detail and chevron of the title of a part, `ActivityLayout` the bars, lamps and details of the hardware activity, `PrintTrayLayout` the row of sheets and Share PDF, and `AppearanceLayout` the choices of Appearance, in the right panel. `TurnGuide` (`help/`) holds the current turn of a room and gives each Alto the title, the steps and the other commands its card shows. `PageOverHomeIndicator` gives a room the whole height of a wide page, `PanelGround` takes the ground of a panel from the safe area to the edges of the page, and `PageAboveKeyboard` is the page a room has with the
@@ -120,7 +120,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   The manual does not say where the paper sits or how long an operation takes. The choices: the carriage's left margin is an inch to
   the left of the sheet, which centres Gypsy's text; the first line is an inch below its top; and the printer is always ready, so it prints as fast as
   the program asks, faster than the real one.
-- Activity (`activity/`): `AltoHardwareActivity`, `DiabloLights`, `TaskTitle` (the name and the manual's title of each task), `TaskGroup` (emulator, disk, display...), `HeadsPlace` (where the heads of a drive are, as text), `ActivityJSON` (one frame
+- Activity (`activity/`): `AltoHardwareActivity`, `DiabloLights`, `TaskTitle` (the name and the manual's title of each task), `TaskGroup` (emulator, disk, display...; `all` lists them in the order a host shows them), `HeadsPlace` (where the heads of a drive are, as text), `ActivityJSON` (one frame
   for the card of the web) and `ActivityReport` (the same frame for the card of the iOS app: an `ActivityGroup` for each bar, with its share of the cycles, an `ActivityDrive`
   for each drive, with its lamps and heads, and the `ActivityDetail`s of the emulator, the tasks and the DAC).
 - Room (`room/`): `FocusableMachine`, what the focus of a room needs of each of its Altos: the `PacedInput` a host's

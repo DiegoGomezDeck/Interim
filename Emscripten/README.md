@@ -53,7 +53,7 @@ This folder is outside `cpp/`, so Babel never converts it.
     (`runs/games.json`), so a `RunCatalogue` reads them and says what is wrong with one as `room.html` does.
   - `LauncherRuns_Emscripten`: embind's `LauncherRuns`, the runs of the lobby: a `RunCatalogue` of a
     `FetchedRunFolder` without the runs on the UDP cable, which the web cannot run; `runs()` as
-    the pages' objects, each with its icons, Ready to use if the server has one of its snapshots, and `problems()`.
+    the pages' objects, each with its details (`RunText`), the path of its pack on those of a drive, its icons, Ready to use if the server has one of its snapshots, and `problems()`.
   - `LobbySelection_Emscripten`: embind's `LobbySelection`, which cards the lobby shows (`LobbySelection` of `cpp/InterimHost`), the
     rooms numbered first and then the runs: `filters()`, `filter()`, `choose(name)`, `search(text)`, `text()`, `shows(card)` and `commandFoundIn(card)`.
   - `LauncherRooms_Emscripten`: embind's `LauncherRooms`, the rooms of the lobby: a `RoomCatalogue`
@@ -69,7 +69,7 @@ This folder is outside `cpp/`, so Babel never converts it.
     either page, as `MarkedText` (`cpp/InterimHost`) splits it: its commands, between backticks, in `<code>`, the rest
     as text nodes, never HTML.
   - `RunObject_Emscripten`: a `Run` as the JavaScript object the pages show (its fields with the defaults `RunJSON`
-    gives, each command's `label`, `text` and `typed()`, and each Trident pack's `name` and whether it is `blank`, one
+    gives, its `model` (`InfoText`), each command's `label`, `text` and `typed()`, and each Trident pack's `name` and whether it is `blank`, one
     `BlankTridentPack` names, which is not fetched), or the `problem`
     that keeps the web from running it: a run on the UDP cable, as a browser has no UDP.
   - `AudioOutput_Emscripten` (the page's speaker), `InterimMachine_Emscripten` (one Alto
@@ -659,7 +659,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   the activity of its hardware (`html/alto-activity.js`, see "Hardware activity"). It opens for any Alto without moving the focus. A command, enabled once every Worker has
   started, focuses its Alto, types the command on it only, through its Worker, as a paste, and gives
   `#roomScreens` the keyboard. The keys, clicks and moves on titles and cards do not reach the Alto.
-- The page asks `alto-turns.js` which turn each Alto has: the current one, or the next of that Alto. `folding-part.js` makes the parts that fold, of the card and of the panel, each with its icon (`icon.js`), its name and a note, and `room-notice.js` shows the status at the bottom left of the room; a message in passing goes after 5 seconds.
+- The page asks `alto-turns.js` which turn each Alto has: the current one, or the next of that Alto; the title and the steps of a turn are the ones `HelpTurns` gives. `folding-part.js` makes the parts that fold, of the card and of the panel, each with its icon (`icon.js`), its name and a note, and `room-notice.js` shows the status at the bottom left of the room; a message in passing goes after 5 seconds.
 - Power off, in the card of an Alto whose run has a power button, turns that Alto off, as its switch did: it loses its memory and keeps its packs, so it asks first. See "Power".
 - This Alto, in the card, shows the pack of each Diablo drive. Download asks its Worker for the pack as the Alto has it now, with what it wrote
   (`lanePackImage`). Change… puts a `.dsk` of the computer in the drive and starts the Alto's lane again in a new Worker: that Alto,
@@ -802,7 +802,7 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
     lights for Trident drives.
   - The DAC's samples per frame.
 - **One source:** `ActivityJSON` gives the cycles of each group of tasks (`TaskGroup::all`, `AltoHardwareActivity::groupCycles`, which `ActivityReport` takes too), each task its group and each drive the place of its heads as text
-  (`HeadsPlace`), which the pages show as they come. The iOS app's `ActivityReport` takes the place from `HeadsPlace` too.
+  (`HeadsPlace`). The pages show them as they come. The iOS app's `ActivityReport` takes the place from `HeadsPlace` too.
 - **In the card of an Alto** (`html/alto-activity.js`): Running / Halted / Off, a light blue bar for each group of tasks with its name and its part of the frame, the lights and cylinder of DP0 and DP1,
   a row for each Trident drive of its run and the Ethernet task's cycles; "Details", folded, has each task's cycles, the
   MPC, the Nova PC, the head and sector of each drive and the DAC. Every Alto of a room shows its own, focused or not. A closed card draws nothing; one
