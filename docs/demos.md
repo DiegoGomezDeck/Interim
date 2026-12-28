@@ -49,7 +49,8 @@ changed the computers that came after, or whose story should not be lost, have a
 - What Steve Jobs saw of Smalltalk at PARC in 1979, as Dan Ingalls tells it in The Evolution of Smalltalk (2020), in
   Smalltalk-76: the run `xmsmall` inverts a rectangle, outlines the text selections and scrolls by the pixel, the
   last two by changing the running system; the run `st76` has the scrolling too.
-- Smalltalk-72: the run `music` plays the Music System; the run `animation` draws with turtles, one of them following the
+- Smalltalk-72: the run `music` plays the Music System; the run `twang` plays a fugue of Bach with FM synthesis, and you change its sound by drawing the curves of a
+  cello; in `score-editor` you write music with the mouse, hear it and keep it on the disk; `sampling-music` plays the same fugue from waves kept in memory. The run `animation` draws with turtles, one of them following the
   mouse, and turns and grows boxes, objects of a class typed there.
 - Smalltalk-74: the run `smalltalk-74` opens the windows that Alan Kay's group left on October 6, 1977, with the article for Scientific American. Its help repairs
   its menu, as Dan Ingalls did, and then adds, draws with the turtle, shows the screen of the article, changes a letter of the font and opens the programs of the

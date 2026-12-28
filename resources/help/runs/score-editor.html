@@ -1,0 +1,69 @@
+<p><a class="entry" href="encyclopedia.html?entry=smalltalk" target="_blank">Its story, in the Encyclopedia</a></p>
+<details data-include="disks"></details>
+<ol>
+  <li>
+    <h3>Answer the date</h3>
+    <p><code class="type">12/18 1200</code></p>
+  </li>
+  <li>
+    <h3>Load the microcode</h3>
+    <p><code class="type">@e</code></p>
+    <p class="see">The Alto boots again, in about 20 seconds.</p>
+  </li>
+  <li>
+    <h3>Start Smalltalk-72</h3>
+    <p><code class="type">resume emusic.sv2</code></p>
+    <p class="see">Smalltalk-72, in about 35 seconds. From here on it is LF, the <kbd>↓</kbd> key, that runs a line, and the buttons press it for you.</p>
+  </li>
+  <li>
+    <h3>Do without the organ keyboard</h3>
+    <p><code class="type">filin 'singlekbd'`</code></p>
+    <p>PARC's Alto had an organ keyboard plugged in, and this one has none: without this order, which is on the disk itself, the music stops before it sounds.</p>
+  </li>
+  <li>
+    <h3>Make a song</h3>
+    <p><code class="type">"mysong _ chorus 1`</code></p>
+    <p class="see"><samp>chorus</samp>: the song has one voice and no notes. The quote shows as a pointing hand, and the underscore as an arrow.</p>
+  </li>
+  <li>
+    <h3>Open it</h3>
+    <p><code class="type">mysong edit`</code></p>
+    <p>It asks for the length of each square, in sixtieths of a second:</p>
+    <p><code class="type">16`</code></p>
+    <p class="see">An empty score, and a menu under it.</p>
+  </li>
+  <li>
+    <h3>Write the notes</h3>
+    <p>Click <b class="red">RED</b> on the score, not too fast, a few times from left to right, each one a little higher.</p>
+    <p class="see">A short line for each note. A higher line is a higher note.</p>
+    <p><b class="red">RED</b> again in the same column moves the note, and <b class="yellow">YELLOW</b> takes it out. Two notes of the same height, one after the other, are one long note; write the second with <b class="blue">BLUE</b> and it sounds again.</p>
+  </li>
+  <li>
+    <h3>Hear it</h3>
+    <p>Turn the sound on, and click <b class="red">RED</b> on <samp>once</samp>.</p>
+    <p class="see">Your notes. <samp>always</samp> repeats them while you go on writing, until you click <samp>once</samp>.</p>
+  </li>
+  <li>
+    <h3>Add a second voice</h3>
+    <p>Click <b class="red">RED</b> on the <samp>2</samp> after <samp>Edit</samp>, not on the one after <samp>Hear also</samp>. It asks if you want another voice:</p>
+    <p><code class="type">yes`</code></p>
+    <p>Write its notes, lower than the others, and click <samp>once</samp>.</p>
+    <p class="see">The two voices together. The notes of the second are dotted lines.</p>
+  </li>
+  <li>
+    <h3>Keep it on the disk</h3>
+    <p>Click <b class="red">RED</b> on <samp>Quit</samp>. Then:</p>
+    <p><code class="type">filout 'mysong.mu' "(mysong)`</code></p>
+    <p class="see">Smalltalk's sign to type, a new one, in under a minute.</p>
+  </li>
+  <li>
+    <h3>Read it again</h3>
+    <p><code class="type">filin 'mysong.mu'`</code></p>
+    <p>Then <code>mysong edit</code> and <kbd>↓</kbd>, or its button of step 6.</p>
+    <p class="see">Your score, as you left it.</p>
+  </li>
+</ol>
+<p><samp>allplay</samp> plays the whole song, again and again, until you click <b class="red">RED</b> on the score. For a song longer than the screen, <samp>---&gt;&gt;</samp> goes on to the right, and <samp>Beginning</samp> goes back to the start.</p>
+<details data-include="mouse"></details>
+<details data-include="history-smalltalk-72-music"></details>
+<details data-include="history-smalltalk"></details>
