@@ -119,6 +119,7 @@ std::vector<Origin> Origins::packs() {
     assembledFrom("symmetry.dsk", PARC_ARCHIVE, "17 pages of symmetry patterns, with a command file of Interim, on a copy of spruce-server.dsk without two of its documents", PARC_ARCHIVE_SITE + "indigo/jds/escher/.index.html"),
     assembledFrom("kids.dsk", PARC_ARCHIVE, "Maze, Puzzle and Math, with Mesa and the widths of the fonts, and a list of words of Interim, on a copy of spruce-server.dsk without two of its documents", PARC_ARCHIVE_SITE + "ivy/sweet/kids/.index.html"),
     assembledFrom("laurel-programs.dsk", PARC_ARCHIVE, "Laurel 6.1, BASIC and Kal, with a Laurel.Profile of Interim", PARC_ARCHIVE_SITE + "indigo/dms/laurel/6.1/user/.index.html"),
+    assembledFrom("laurel-grapevine.dsk", PARC_ARCHIVE, "Laurel 6.1, Maintain, NameMatch, RemoteTTY and Chat, with a Laurel.Profile of Interim", PARC_ARCHIVE_SITE + "indigo/dms/laurel/6.1/user/.index.html"),
     assembledFrom("ledger.dsk", PARC_ARCHIVE, "Ledger, with Mesa and Bravo, a user.cm and invented accounts of Interim", PARC_ARCHIVE_SITE + "ivy/sweet/alto/ledger/.index.html"),
     assembledFrom("poppy.dsk", PARC_ARCHIVE, "Poppy, its font and its documents", PARC_ARCHIVE_SITE + "ivy/poppy/.index.html"),
     assembledFrom("cholla.dsk", PARC_ARCHIVE, "Cholla and an original recipe of its furnaces, with a lot of wafers and a form invented for Interim", PARC_ARCHIVE_SITE + "cherry/cholla/2.0/c/.index.html"),
@@ -135,6 +136,7 @@ std::vector<Origin> Origins::packs() {
     good("grapevine-dp0.dsk", PARC_ARCHIVE, "Converted from the CopyDisk image PrimevalServer.bfs!1, of two drives: this is drive 0 of the Grapevine server Chelois, as it was found.", GRAPEVINE),
     good("grapevine-dp1.dsk", PARC_ARCHIVE, "Converted from the CopyDisk image PrimevalServer.bfs!1, of two drives: this is drive 1 of the Grapevine server Chelois, as it was found.", GRAPEVINE),
     good("grapevine-new-dp0.dsk", PARC_ARCHIVE, "Assembled by Interim: grapevine-dp0.dsk without the files of its registry index, queues and mailboxes, as the manual of Grapevine's administrators says for a new server.", GRAPEVINE),
+    good("grapevine-first-dp0.dsk", PARC_ARCHIVE, "Assembled by Interim: grapevine-new-dp0.dsk with RegRestart.bcd, which Mesa's debugger needs to make the registry of the first server of a network.", GRAPEVINE),
     pack(DIABLO_PACKS + "poplar.dsk44", CHM, "Made by Interim: the listing of Poplar of July 1979, printed at PARC and copied from the pictures of its pages, with corrections in two modules and file access and small pieces of ours in the place of the lost ones, compiled and bound on an Alto by Xerox's own Mesa 5, from Mesa5-DP0.dsk44 and Mesa5-DP1.dsk44.", POPLAR),
     good("gypsy.dsk", PARC_ARCHIVE, "Assembled by Interim: the files of Gypsy, on a copy of ContrAlto 2's music.dsk, whose OS is of 1975.", PARC_ARCHIVE_SITE + "ivy/fiala/bitblt/mott/.index.html")
   };

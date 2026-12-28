@@ -77,6 +77,8 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      and what goes into that circuit.
      `laurel-programs.dsk` has Laurel 6.1 with two of the programs that it runs, BASIC and Kal, and our `tools/laurel-pack/profile.txt`,
      the `Laurel.Profile` that Laurel asks for before it starts.
+     `laurel-grapevine.dsk` has Laurel 6.1 with those that work with Grapevine, Maintain, NameMatch and RemoteTTY, and Chat. Its `Laurel.Profile`, in
+     `tools/laurel-grapevine-pack/`, says that its users are in the registry Museum.
      `fog.dsk` has Laurel 6 with another, Fog, which does not run in Laurel 6.1, and two texts of `tools/fog-pack/` for it to measure.
      `network-watch.dsk` has GateControl and PupWatch, to watch a network.
      `tajo.dsk` has SmallAltoTajo, the windows of the programmers of Mesa, with Mesa, and Blow, one of their tools, with its list of memory chips.
@@ -150,7 +152,8 @@ Every source is pinned, by commit or by digest, so every run produces the same f
    - `tools/grapevine-pack/`: the packs of two Grapevine servers (1983), with the registry of PARC as it was found. `files` has the disk of the server Chelois,
      which its authors kept to make new servers from, in the [museum](https://xeroxparcarchive.computerhistory.org/indigo/grapevine/.index.html). It is a CopyDisk image of two drives, `grapevine-dp0.dsk`
      and `grapevine-dp1.dsk`. A new server starts from the same disk without its registry, its queues and its mail, as the manual of its administrators says:
-     `grapevine-new-dp0.dsk` is the drive 0 without the files of `files-of-a-used-server`, and its drive 1 is that of Chelois. `packs` pins the three to a sha256.
+     `grapevine-new-dp0.dsk` is the drive 0 without the files of `files-of-a-used-server`, and its drive 1 is that of Chelois. The first server of a network has nobody to copy from, and makes its registry from Mesa's debugger, which needs
+     the module that has the procedure: `grapevine-first-dp0.dsk` is `grapevine-new-dp0.dsk` with `RegRestart.bcd`. `packs` pins the four to a sha256.
    - `tools/shazam-pack/`: `shazam-sources.dsk`, a Diablo 31 pack with all that an Alto I needs to make SHAZAM (1975). `pack-files` names what it has, nearly all from
      ContrAlto 2's `animation.dsk`: its OS of 1975, the assembler, the modules of Smalltalk-72 and `shazam.sm`. `files` has, from
      [altorb](https://github.com/sumim/altorb) pinned by commit, the correction of `adisp.sr`, without which its two windows overlap, and `shazamfix.sm`, the definitions that

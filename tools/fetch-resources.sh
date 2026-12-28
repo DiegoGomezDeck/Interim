@@ -658,6 +658,7 @@ build_grapevine_packs() {
   fi
   convert_grapevine_server
   empty_grapevine_server
+  prepare_first_grapevine_server
   verify_grapevine_packs
 }
 
@@ -675,6 +676,12 @@ empty_grapevine_server() {
   while read -r file; do
     "$PAR" -1 "$image0" -2 "$image1" -r "$file." -rw >> "$image0.log"
   done < "$(sources_folder grapevine)/files-of-a-used-server"
+}
+
+prepare_first_grapevine_server() {
+  local image0="$CONVERTED_DISKS/grapevine-first-dp0.dsk"
+  cp "$CONVERTED_DISKS/grapevine-new-dp0.dsk" "$image0"
+  "$PAR" -1 "$image0" -2 "$CACHE/grapevine-new-dp1" -i "$(sources_downloads grapevine)/RegRestart.bcd" RegRestart.bcd. -rw > "$image0.log"
 }
 
 verify_grapevine_packs() {

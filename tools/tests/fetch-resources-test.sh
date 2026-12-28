@@ -137,7 +137,7 @@ SCRIPT
    while read -r url name sha256; do
       echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
    done < "${ROOT}/tools/grapevine-pack/files" > "${SANDBOX}/tools/grapevine-pack/files"
-   for name in grapevine-dp0.dsk grapevine-dp1.dsk grapevine-new-dp0.dsk; do
+   for name in grapevine-dp0.dsk grapevine-dp1.dsk grapevine-new-dp0.dsk grapevine-first-dp0.dsk; do
       echo "${name} $(fakeGrapevinePack "${name}" | shasum -a 256 | cut -d ' ' -f 1)"
    done > "${SANDBOX}/tools/grapevine-pack/packs"
    cat > "${SANDBOX}/tools/tex-metrics" <<'SCRIPT'
@@ -217,12 +217,19 @@ fakeGrapevinePack() {
    if [[ "$1" == *-dp1.dsk ]]; then
       drive=1
    fi
-   url="$(cut -d ' ' -f 1 "${ROOT}/tools/grapevine-pack/files")"
+   url="$(grapevineFileURL PrimevalServer.bfs)"
    echo "drive ${drive} of document at ${url}"
    echo converted
-   if [ "$1" == "grapevine-new-dp0.dsk" ]; then
+   if [[ "$1" == *-new-dp0.dsk || "$1" == *-first-dp0.dsk ]]; then
       sed 's/.*/converted/' "${ROOT}/tools/grapevine-pack/files-of-a-used-server"
    fi
+   if [[ "$1" == *-first-dp0.dsk ]]; then
+      echo "RegRestart.bcd. from document at $(grapevineFileURL RegRestart.bcd)"
+   fi
+}
+
+grapevineFileURL() {
+   sed -n "s/ $1 .*//p" "${ROOT}/tools/grapevine-pack/files"
 }
 
 fakeShazamPack() {
@@ -432,6 +439,10 @@ if [ "\$3" == "-s" ]; then
 fi
 if [ "\$5" == "-e" ]; then
    echo "\$6 of \$2 and \$4" > "\$7"
+   exit 0
+fi
+if [ "\$5" == "-i" ]; then
+   echo "\$7 from \$(cat "\$6")" >> "\$2"
    exit 0
 fi
 echo converted >> "\$2"
@@ -1338,8 +1349,8 @@ assertEquals "0" "${STATUS}" "build_telesil_pack builds the pack of the sources 
 assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/telesil-pack/files" | LC_ALL=C sort)" "$(downloadedUrls)" "build_telesil_pack downloads the files of TeleSil from the archive of the Computer History Museum"
 
 assertEachRow "grapevine-pack/files" "https://xeroxparcarchive\.computerhistory\.org/[^ ]+![0-9]+ [^ /]+ ${SHA256}" \
-   "tools/grapevine-pack/files pins the copydisk of the Grapevine server to a sha256, with its name"
-assertEachRow "grapevine-pack/packs" "grapevine-(dp0|dp1|new-dp0)\.dsk ${SHA256}" "tools/grapevine-pack/packs pins the packs of the Grapevine servers to a sha256 each"
+   "tools/grapevine-pack/files pins the copydisk of the Grapevine server and the module of its first registry to a sha256 each, with their names"
+assertEachRow "grapevine-pack/packs" "grapevine-(dp0|dp1|new-dp0|first-dp0)\.dsk ${SHA256}" "tools/grapevine-pack/packs pins the packs of the Grapevine servers to a sha256 each"
 assertNoRepeated "grapevine-pack/packs" 1 "tools/grapevine-pack/packs names nothing twice"
 
 installFakeCopydisks
@@ -1351,8 +1362,9 @@ for GRAPEVINE_PACK in grapevine-dp0.dsk grapevine-dp1.dsk; do
    assertEquals "$(fakeGrapevinePack "${GRAPEVINE_PACK}")" "$(cat "${CACHE}/converted-disks/${GRAPEVINE_PACK}" 2>&1)" "build_grapevine_packs converts the copydisk of the server into ${GRAPEVINE_PACK}, as it was found"
 done
 assertEquals "$(fakeGrapevinePack grapevine-new-dp0.dsk)" "$(cat "${CACHE}/converted-disks/grapevine-new-dp0.dsk" 2>&1)" "build_grapevine_packs takes the registry and the queues of the used server out of a copy of its drive 0, for a new server"
-assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/grapevine-pack/files")" "$(downloadedUrls)" "build_grapevine_packs downloads the copydisk of the server from the archive of the Computer History Museum"
-assertEquals "3" "$(ls "${CACHE}/converted-disks" | grep -c '^grapevine.*\.dsk$')" "build_grapevine_packs leaves three packs, as the drive 1 of a new server is that of the used one"
+assertEquals "$(fakeGrapevinePack grapevine-first-dp0.dsk)" "$(cat "${CACHE}/converted-disks/grapevine-first-dp0.dsk" 2>&1)" "build_grapevine_packs adds RegRestart.bcd to a copy of the drive 0 of a new server, so that the debugger can make the registry of the first one"
+assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/grapevine-pack/files" | LC_ALL=C sort)" "$(downloadedUrls)" "build_grapevine_packs downloads the copydisk of the server and RegRestart.bcd from the archive of the Computer History Museum"
+assertEquals "4" "$(ls "${CACHE}/converted-disks" | grep -c '^grapevine.*\.dsk$')" "build_grapevine_packs leaves four packs, as the drive 1 of a new server is that of the used one"
 
 rm -rf "${DOWNLOADS}/grapevine" "${CACHE}"/converted-disks/grapevine*
 cut -d ' ' -f 1 "${ROOT}/tools/grapevine-pack/files" > "${FAILING_URLS}"
