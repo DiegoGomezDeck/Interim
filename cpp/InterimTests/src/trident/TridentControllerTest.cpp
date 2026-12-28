@@ -585,6 +585,24 @@ TEST_CASE("TridentController compares the words it reads with the data words aft
   CHECK(controller.inputCount() == 12);
 }
 
+TEST_CASE("TridentController's EMPTY gives the output task its wakeup back when the last word compared with the disk empties the output FIFO, as when its last word goes to the drive (TriCon schematic, flip-flop 80B)") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(PackGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, headerOnSector1(&pack));
+  controller.reset();
+  controller.startf(RUN_ENABLE_ON);
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(3);
+  controller.loadData(0123);
+  controller.loadData(0456);
+  controller.waitForEmpty();
+  CHECK_FALSE(wakeups.hasWakeup(Task::TRIDENT_OUTPUT));
+  run(scheduler, blockWords(FIRST_GAP_WORDS, 2) * WORD_CYCLES);
+  CHECK(wakeups.hasWakeup(Task::TRIDENT_OUTPUT));
+}
+
 TEST_CASE("TridentController raises Input Late when a word comes with its input FIFO full of 16, and loses the word (Trident memo section 4 bit 8; TriConBody.mu)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;

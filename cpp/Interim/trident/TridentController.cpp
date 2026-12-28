@@ -194,14 +194,11 @@ void TridentController::outputWordTime(long long skew) {
   const bool           wasIdle    = _transfer == TridentTransfer::NONE;
   const bool           wasWriting = isWriting();
   const bool           isTag      = _output.isTag();
-  const unsigned short word       = _output.take();
+  const unsigned short word       = takeOutput();
   if (!isTag) {
     takeData(word, skew);
   } else if (wasIdle) {
     executeTag(word);
-  }
-  if (_output.isEmpty()) {
-    _waitingForEmpty = false;
   }
   if (wasIdle && isWriting()) {
     _scheduler->schedule(&_outputWordTime, wordTimes(wordsToCount(writeGapWords())) - skew);
@@ -213,6 +210,14 @@ void TridentController::outputWordTime(long long skew) {
     _scheduler->schedule(&_outputWordTime, wordTimes(1) - skew);
   }
   updateOutputWakeup();
+}
+
+unsigned short TridentController::takeOutput() {
+  const unsigned short word = _output.take();
+  if (_output.isEmpty()) {
+    _waitingForEmpty = false;
+  }
+  return word;
 }
 
 int TridentController::writeGapWords() const {
@@ -379,7 +384,7 @@ void TridentController::readWord() {
 }
 
 void TridentController::compare(unsigned short word) {
-  const unsigned short expected = _output.take();
+  const unsigned short expected = takeOutput();
   if (expected == 0) {
     _compareDone = true;
   } else if (expected != word) {

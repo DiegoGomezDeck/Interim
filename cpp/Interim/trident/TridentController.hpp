@@ -120,6 +120,8 @@ private:
 
   void executeControl(unsigned short tag);
 
+  unsigned short takeOutput();
+
   int writeGapWords() const;
 
   int startBitGapWords() const;
