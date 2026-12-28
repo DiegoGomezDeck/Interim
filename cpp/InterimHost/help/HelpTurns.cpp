@@ -54,6 +54,14 @@ int HelpTurns::machineOf(int turn) const {
   return (int) _turns.at((size_t) turn).machine;
 }
 
+TurnOrder HelpTurns::order() const {
+  std::vector<int> machines;
+  for (int turn = 0; turn < size(); turn++) {
+    machines.push_back(machineOf(turn));
+  }
+  return TurnOrder(machines);
+}
+
 std::string HelpTurns::titleOf(int turn) const {
   return "Turn " + std::to_string(turn + 1) + " of " + std::to_string(size());
 }

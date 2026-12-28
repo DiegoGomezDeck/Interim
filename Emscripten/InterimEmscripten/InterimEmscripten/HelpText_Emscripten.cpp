@@ -4,6 +4,7 @@
 #include "help/HelpText.hpp"
 #include "help/HelpTurns.hpp"
 #include "help/MoreCommands.hpp"
+#include "help/TurnOrder.hpp"
 
 #include <map>
 #include <vector>
@@ -62,4 +63,8 @@ val HelpText_Emscripten::turns(const std::string& fragment, const val& sections,
   help.set("turns", list);
   help.set("moreCommands", more);
   return help;
+}
+
+int HelpText_Emscripten::turnOf(const val& machines, int machine, int current) {
+  return TurnOrder(emscripten::vecFromJSArray<int>(machines)).turnOf(machine, current).value_or((int) NO_TURN);
 }

@@ -13,9 +13,7 @@ function AltoTurns() {
   }
 
   function nextOf(machine) {
-    var ofTheMachine = Array.from(turns.keys()).filter(function(turn) { return turns[turn].machine === machine; });
-    var next         = ofTheMachine.find(function(turn) { return turn >= current; });
-    return next === undefined ? ofTheMachine.concat(NO_TURN)[Math.max(0, ofTheMachine.length - 1)] : next;
+    return Module.helpTurnOf(turns.map(function(turn) { return turn.machine; }), machine, current);
   }
 
   function machineOf(turn) {

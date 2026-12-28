@@ -550,6 +550,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("helpSections", &HelpText_Emscripten::sections);
   emscripten::function("helpHTML", &HelpText_Emscripten::html);
   emscripten::function("helpTurns", &HelpText_Emscripten::turns);
+  emscripten::function("helpTurnOf", &HelpText_Emscripten::turnOf);
   emscripten::function("showMarkedText", &MarkedTextElement_Emscripten::show);
   emscripten::class_<PageLog_Emscripten>("PageLog")
     .constructor<>()

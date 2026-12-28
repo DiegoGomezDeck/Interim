@@ -1,6 +1,8 @@
 #ifndef HelpTurns_hpp
 #define HelpTurns_hpp
 
+#include "help/TurnOrder.hpp"
+
 #include <string>
 #include <vector>
 
@@ -38,6 +40,8 @@ public:
   int size() const;
 
   int machineOf(int turn) const;
+
+  TurnOrder order() const;
 
   std::string titleOf(int turn) const;
 

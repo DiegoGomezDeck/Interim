@@ -68,7 +68,7 @@ This folder is outside `cpp/`, so Babel never converts it.
     lobby's objects (name, contribution and link).
   - `Origins_Emscripten`: embind's `origins`, the `introduction` and the `list` of `Origins` (`cpp/InterimHost`) as objects (name, site,
     account and link), and the list of those of a room, the `origins` of its plan. `html/origins-list.js` shows a list of them on either page.
-  - `HelpText_Emscripten`: embind's `helpSections` and `helpHTML`, a text of `resources/help/` with its shared sections and the labels of the room's Altos as the HTML of the panel (`HelpText` of InterimHost)
+  - `HelpText_Emscripten`: embind's `helpSections`, `helpTurnOf` and `helpHTML`, a text of `resources/help/` with its shared sections and the labels of the room's Altos as the HTML of the panel (`HelpText` of InterimHost)
   - `MarkedTextElement_Emscripten`: embind's `showMarkedText`, a run's description, help or command in an element of
     either page, as `MarkedText` (`cpp/InterimHost`) splits it: its commands, between backticks, in `<code>`, the rest
     as text nodes, never HTML.
@@ -664,7 +664,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   the activity of its hardware (`html/alto-activity.js`, see "Hardware activity"). It opens for any Alto without moving the focus. A command, enabled once every Worker has
   started, focuses its Alto, types the command on it only, through its Worker, as a paste, and gives
   `#roomScreens` the keyboard. The keys, clicks and moves on titles and cards do not reach the Alto.
-- The page asks `alto-turns.js` which turn each Alto has: the current one, or the next of that Alto, or its last one when none is left; the title and the steps of a turn are the ones `HelpTurns` gives. `folding-part.js` makes the parts that fold, of the card and of the panel, each with its icon (`icon.js`), its name and a note, and `room-notice.js` shows the status at the bottom left of the room; a message in passing goes after 5 seconds.
+- The page asks `alto-turns.js` which turn each Alto has, which `TurnOrder` decides on iOS too: the current one, or the next of that Alto, or its last one when none is left; the title and the steps of a turn are the ones `HelpTurns` gives. `folding-part.js` makes the parts that fold, of the card and of the panel, each with its icon (`icon.js`), its name and a note, and `room-notice.js` shows the status at the bottom left of the room; a message in passing goes after 5 seconds.
 - Power off, in the card of an Alto whose run has a power button, turns that Alto off, as its switch did: it loses its memory and keeps its packs, so it asks first. See "Power".
 - This Alto, in the card, shows the pack of each Diablo drive. Download asks its Worker for the pack as the Alto has it now, with what it wrote
   (`lanePackImage`). Change… puts a `.dsk` of the computer in the drive and starts the Alto's lane again in a new Worker: that Alto,

@@ -5,8 +5,8 @@
 #include "RunFolder.hpp"
 #include "help/HelpPage.hpp"
 #include "help/HelpTurns.hpp"
+#include "help/TurnOrder.hpp"
 
-#include <optional>
 #include <string>
 
 
@@ -18,15 +18,12 @@ private:
   const Room        _room;
   const std::string _demo;
   const HelpTurns   _turns;
+  const TurnOrder   _order;
   int               _current;
 
   HelpTurns turnsOfTheRoom() const;
 
   bool hasSeveralAltos() const;
-
-  std::optional<int> turnFrom(int first, int machine) const;
-
-  std::optional<int> lastTurnOf(int machine) const;
 
   int turnOf(int machine) const;
 
