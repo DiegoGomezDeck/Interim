@@ -22,6 +22,7 @@ class UserSnapshots;
 
 - (instancetype)initWithRoom:(const Room&)room
                   restricted:(const std::string&)restricted
+                  promFolder:(const std::string&)promFolder
                         user:(const UserSnapshots&)user
                        files:(const ResourceFiles*)files
                     delegate:(id<StartChoiceDelegate>)delegate NS_DESIGNATED_INITIALIZER;

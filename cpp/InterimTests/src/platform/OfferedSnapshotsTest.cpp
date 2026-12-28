@@ -6,6 +6,7 @@
 #include "fakes/MillisClockFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "files/LocalResourceFiles.hpp"
+#include "files/PROMImageFiles.hpp"
 #include "platform/TemporaryFolder.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
@@ -22,6 +23,8 @@
 
 
 static const std::string SNAPSHOTS = R"json("snapshots": [{"label": "Absent", "file": "absent.snapshot"}, {"label": "Ready", "file": "ready.snapshot"}, {"label": "Damaged", "file": "damaged.snapshot"}])json";
+
+static const PROMImagesFake PROMS = AltoIIPROMImagesFake::running();
 
 static std::string jsonWith(const std::string& controlRAM) {
   return "{\"drive0\": null, \"controlRAM\": \"" + controlRAM + "\", " + SNAPSHOTS + "}";
@@ -44,7 +47,7 @@ static void saveSnapshotsIn(const TemporaryFolder& folder) {
 static OfferedSnapshots offeredTo(const Room& room, const TemporaryFolder& folder) {
   const LocalResourceFiles files;
   saveSnapshotsIn(folder);
-  return OfferedSnapshots(room, folder.path(), OriginalPacks(folder.path()), &files);
+  return OfferedSnapshots(room, folder.path(), OriginalPacks(folder.path()), &PROMS, &files);
 }
 
 TEST_CASE("OfferedSnapshots are the snapshots of a room whose file is there, in the room's order, none refused before it is opened") {
@@ -111,11 +114,25 @@ TEST_CASE("OfferedSnapshots gives back whole the disks a snapshot does not carry
   const TemporaryFolder    folder;
   const LocalResourceFiles files;
   saveWithoutItsDiskIn(folder);
-  OfferedSnapshots                    offered(WITH_A_DISK.room(), folder.path(), OriginalPacks(folder.path()), &files);
+  OfferedSnapshots                    offered(WITH_A_DISK.room(), folder.path(), OriginalPacks(folder.path()), &PROMS, &files);
   const std::unique_ptr<RoomSnapshot> opened = offered.open(0);
   REQUIRE((opened != nullptr));
   CHECK((opened->machinesFor(WITH_A_DISK.room())[0].pack(DiskUnit::DP0) != nullptr));
   std::filesystem::remove(folder.file("work.dsk"));
   CHECK((offered.open(0) == nullptr));
   CHECK(offered.refusal(0) == "the disk work.dsk is not here, and this snapshot does not carry it whole");
+}
+
+TEST_CASE("OfferedSnapshots refuses a snapshot without its PROMs when they are not here either, and opens it where they are") {
+  const TemporaryFolder    folder;
+  const LocalResourceFiles files;
+  const PROMImageFiles     nowhere("nowhere");
+  const Room               room = roomWith("1K");
+  saveSnapshotsIn(folder);
+  RoomSnapshot(folder.file("ready.snapshot")).withoutPROMs().writeTo(folder.file("ready.snapshot"));
+  OfferedSnapshots without(room, folder.path(), OriginalPacks(folder.path()), &nowhere, &files);
+  OfferedSnapshots with(room, folder.path(), OriginalPacks(folder.path()), &PROMS, &files);
+  CHECK((without.open(0) == nullptr));
+  CHECK(without.refusal(0) == "the ROMs of the Alto II XM are not here, and this snapshot does not carry them");
+  CHECK((with.open(0) != nullptr));
 }

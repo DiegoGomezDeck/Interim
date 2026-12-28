@@ -70,9 +70,10 @@ static const char* const FIRST_ROOM          = "network-battleship.json";
 - (void)testHoldsSnapshotsThatOpenInTheirRooms {
   const RunFolderFiles     roomFolder(InterimBundle::roomFolder());
   const RoomCatalogue      rooms(&roomFolder);
+  const PROMImageFiles     proms(InterimBundle::promFolder());
   const LocalResourceFiles files;
   for (int index = 0; index < rooms.size(); index++) {
-    OfferedSnapshots offered(rooms.room(index), InterimBundle::restrictedFolder(), OriginalPacks(InterimBundle::restrictedFolder()), &files);
+    OfferedSnapshots offered(rooms.room(index), InterimBundle::restrictedFolder(), OriginalPacks(InterimBundle::restrictedFolder()), &proms, &files);
     for (int snapshot = 0; snapshot < offered.size(); snapshot++) {
       XCTAssertTrue(offered.open(snapshot) != nullptr, @"%s: %s", rooms.file(index).c_str(), offered.refusal(snapshot).c_str());
     }

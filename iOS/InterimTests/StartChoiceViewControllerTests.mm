@@ -71,7 +71,7 @@ static const char* const ONE = "{\"name\": \"One\", \"drive0\": null, \"snapshot
 }
 
 - (void)ask {
-  _controller = [[StartChoiceViewController alloc] initWithRoom:RoomJSON::read("one.json", ONE) restricted:_folder.UTF8String user:[self user] files:&_files delegate:_delegate];
+  _controller = [[StartChoiceViewController alloc] initWithRoom:RoomJSON::read("one.json", ONE) restricted:_folder.UTF8String promFolder:_folder.UTF8String user:[self user] files:&_files delegate:_delegate];
   [_controller loadViewIfNeeded];
 }
 
@@ -140,7 +140,7 @@ static const char* const ONE = "{\"name\": \"One\", \"drive0\": null, \"snapshot
 
 - (void)testShowsTheSnapshotsOfTheUserRightUnderScratchInARoomThatNamesNone {
   [self saveAsTheUser:{ "First" }];
-  _controller = [[StartChoiceViewController alloc] initWithRoom:RoomJSON::read("one.json", "{\"name\": \"One\", \"drive0\": null}") restricted:_folder.UTF8String user:[self user] files:&_files delegate:_delegate];
+  _controller = [[StartChoiceViewController alloc] initWithRoom:RoomJSON::read("one.json", "{\"name\": \"One\", \"drive0\": null}") restricted:_folder.UTF8String promFolder:_folder.UTF8String user:[self user] files:&_files delegate:_delegate];
   [_controller loadViewIfNeeded];
   XCTAssertEqual([_controller numberOfSectionsInTableView:_controller.tableView], 2);
   XCTAssertEqualObjects([_controller tableView:_controller.tableView titleForHeaderInSection:1], @"Your snapshots");

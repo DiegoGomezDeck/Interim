@@ -254,7 +254,7 @@ static NSString* stringOf(const std::string& text) {
     [self startFromScratch];
     return;
   }
-  StartChoiceViewController* choice = [[StartChoiceViewController alloc] initWithRoom:room restricted:InterimBundle::restrictedFolder() user:[self userSnapshots] files:&_files delegate:self];
+  StartChoiceViewController* choice = [[StartChoiceViewController alloc] initWithRoom:room restricted:InterimBundle::restrictedFolder() promFolder:InterimBundle::promFolder() user:[self userSnapshots] files:&_files delegate:self];
   [(UINavigationController*) self.window.rootViewController pushViewController:choice animated:YES];
 }
 
