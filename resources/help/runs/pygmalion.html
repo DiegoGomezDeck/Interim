@@ -1,7 +1,7 @@
 <p>Icons got their name here, in 1975, and they were for programming without writing: you work out one case with little drawings that hold values, and it remembers the steps. Its disk was lost. This is the program printed in the thesis, typed in again.</p>
 <p><a class="entry" href="encyclopedia.html?entry=pygmalion" target="_blank">Its story, in the Encyclopedia</a></p>
 <details data-include="disks"></details>
-<p>From scratch it takes about fifteen minutes to start, nearly all with the screen white. If you opened it from a snapshot, go to step 6 to teach it a program, or to step 10 with the factorial.</p>
+<p>From scratch it takes about twelve minutes to start, nearly all with the screen white. If you opened it from a snapshot, go to step 6 to teach it a program, or to step 10 with the factorial.</p>
 <ol>
   <li>
     <h3>Start Smalltalk-72</h3>
@@ -11,18 +11,16 @@
     <p class="see"><samp>-&gt;</samp>, in about ten seconds.</p>
   </li>
   <li>
-    <h3>Load the rest of Smalltalk</h3>
-    <p><code class="type">filin ALLDEFS</code></p>
-    <p class="see">The screen goes white. Wait two minutes.</p>
+    <h3>Take the memory of the system</h3>
     <p><code class="type">junta</code></p>
-    <p class="see">Nothing yet: the window is below the edge of the screen. Wait ten seconds.</p>
+    <p class="see"><samp>Welcome to SMALLTALK [May 5]</samp>, in ten seconds, in a window near the bottom.</p>
   </li>
   <li>
     <h3>Make room</h3>
     <p>Pygmalion needs twice the memory that Smalltalk-72 leaves free.</p>
     <p><code class="type">mem 109 _ 0 - 512`</code></p>
     <p><code class="type">expand 200`</code></p>
-    <p class="see">The window comes into sight, with a prompt like a little hat. The ` at the end of a line is <kbd>Shift</kbd>+LF, which runs it, as <kbd>↓</kbd> does: <kbd>Return</kbd> only starts a new one.</p>
+    <p class="see">The window moves up, whole, with a prompt like a little hat. The ` at the end of a line is <kbd>Shift</kbd>+LF, which runs it, as <kbd>↓</kbd> does: <kbd>Return</kbd> only starts a new one.</p>
   </li>
   <li>
     <h3>Load Pygmalion</h3>
@@ -88,7 +86,7 @@
     <p><code class="type">constant 6`</code></p>
     <p><code class="type">store (6) value`</code></p>
     <p><code class="type">Eval (6)`</code></p>
-    <p class="see">It calls itself five times. In about twenty-five minutes, <samp>720</samp>.</p>
+    <p class="see">It calls itself five times. In about twenty minutes, <samp>720</samp>.</p>
   </li>
 </ol>
 <details><summary>Teach it the factorial yourself</summary>

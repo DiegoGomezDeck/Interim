@@ -27,7 +27,6 @@ TEST_SUITE_BEGIN("acceptance");
 static const bool        WITHOUT_PACK        = !AltoIPROMs::present() || !AltoIIDisks::goodDiabloPresent("pygmalion.dsk");
 static const long long   BOOT_CYCLES         = 60000000;
 static const long long   ANSWER_CYCLES       = 100000000;
-static const long long   DEFINITIONS_CYCLES  = 700000000;
 static const long long   PYGMALION_CYCLES    = 3500000000;
 static const long long   MOVE_CYCLES         = 10000000;
 static const long long   CLICK_CYCLES        = 5000000;
@@ -147,7 +146,6 @@ TEST_CASE("Pygmalion, in the run pygmalion.json, loads in Smalltalk-72 and, taug
   roomRun.runFor(BOOT_CYCLES);
   type(&roomRun, "Answer the date", ANSWER_CYCLES);
   type(&roomRun, "Start Smalltalk-72", ANSWER_CYCLES);
-  type(&roomRun, "Load the rest of Smalltalk", DEFINITIONS_CYCLES);
   type(&roomRun, "Take the memory of the system", ICON_CYCLES);
   type(&roomRun, "Free the memory kept for animations", ICON_CYCLES);
   type(&roomRun, "Free that of 200 lines of the screen", ICON_CYCLES);
@@ -156,13 +154,13 @@ TEST_CASE("Pygmalion, in the run pygmalion.json, loads in Smalltalk-72 and, taug
   checkThatItLearnsToDouble(&roomRun);
 }
 
-TEST_CASE("The run pygmalion opened from the snapshot to teach it learns to double; written to build/InterimTests/pygmalion-double.png" * doctest::skip(cannotOpen("pygmalion-to-teach.snapshot")) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
-  CabledRoomRun roomRun(pygmalion(), RoomSnapshot(snapshotPath("pygmalion-to-teach.snapshot")));
+TEST_CASE("The run pygmalion opened from the snapshot to teach it learns to double; written to build/InterimTests/pygmalion-double.png" * doctest::skip(cannotOpen("pygmalion-ready-to-teach.snapshot")) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+  CabledRoomRun roomRun(pygmalion(), RoomSnapshot(snapshotPath("pygmalion-ready-to-teach.snapshot")));
   checkThatItLearnsToDouble(&roomRun);
 }
 
-TEST_CASE("The run pygmalion opened from the snapshot of the factorial works out that of 3, as its help says; written to build/InterimTests/pygmalion-factorial.png" * doctest::skip(cannotOpen("pygmalion-factorial.snapshot")) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
-  CabledRoomRun roomRun(pygmalion(), RoomSnapshot(snapshotPath("pygmalion-factorial.snapshot")));
+TEST_CASE("The run pygmalion opened from the snapshot of the factorial works out that of 3, as its help says; written to build/InterimTests/pygmalion-factorial.png" * doctest::skip(cannotOpen("pygmalion-factorial-of-3.snapshot")) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+  CabledRoomRun roomRun(pygmalion(), RoomSnapshot(snapshotPath("pygmalion-factorial-of-3.snapshot")));
   type(&roomRun, "Evaluate the icon", FACTORIAL_CYCLES);
   roomRun.station(0).writeScreen("pygmalion-factorial.png");
   CHECK(showsAt(&roomRun.station(0), RESULT_OF_FACTORIAL, "6"));

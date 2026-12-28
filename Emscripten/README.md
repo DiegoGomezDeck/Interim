@@ -349,7 +349,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `straw.json` | Alto II XM | 3K | `disks/diablo/straw.dsk44`, built by `./build-straw-pack.sh` | `Mesa.image Straw`, then the mouse, and `Page.press` to save the page |
 | `beads.json` | Alto II XM | 3K | `disks/diablo/beads.dsk44`, built by `./build-beads-pack.sh` | `Mesa beads`, then `noop2` and its answers, `nnmny`, and `half` for a larger drawing |
 | `tex.json` | Alto II XM | 3K | `disks/diablo/tex.dsk44`, built by `./build-tex-pack.sh` | `Mesa.image Tex`, then `\input demo`, `\input math`, a line of text and `\end` |
-| `pygmalion.json` | Alto I | 1K | `disks/diablo/good/pygmalion.dsk`, built by `fetch-resources.sh` | the date `12/18 1200`, `smalltalk`, `filin ALLDEFS`, `junta`, and Pygmalion with `filin 'start.st'` and `init` |
+| `pygmalion.json` | Alto I | 1K | `disks/diablo/good/pygmalion.dsk`, built by `fetch-resources.sh` | the date `12/18 1200`, `smalltalk`, `junta`, and Pygmalion with `filin 'start.st'` and `init` |
 | `shazam.json` | Alto I | 1K | `disks/diablo/shazam.dsk`, built by `./build-shazam-pack.sh` | the date `12/18 1200`, `RAMLOAD/N NLRGCODE.MB/F 20/S 0/V`, `RESUME ASMALL.SV`, and SHAZAM with `init` and `movie 1` |
 | `poplar.json` | Alto II XM | 1K | `disks/diablo/poplar.dsk44`, built by `./build-poplar-pack.sh` | `Mesa Poplar`, then a phrase cut into words and put in order, a date, a file and a list with no end |
 | `animation.json` | Alto I | 1K | `contralto2/Disks/animation.dsk` | the date `12/18 1200`, `@a`, then `resume asmall.sv` for Smalltalk-72 |
@@ -357,7 +357,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `twang.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@f`, `resume ftest.sv2`, then the fugue with `filin 'fuga10.mu'` and `fuga10 p`, and the curves of its sound with `cello edit` |
 | `score-editor.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@e`, `resume emusic.sv2`, `filin 'singlekbd'`, then a song written with the mouse, kept with `filout` and read with `filin` |
 | `sampling-music.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@m`, `resume music.sv2`, `filin 'singlekbd'`, then the fugue with `filin 'fuga10.mu'` and `fuga10 p` |
-| `simpulafns.json` | Alto I | 1K | `disks/diablo/good/simpulafns.dsk` | the date `12/18 1200`, `smalltalk`, `filin ALLDEFS` and `junta` for Smalltalk-72, then the listing of SIMPULAFNS, and polygons that take turns |
+| `simpulafns.json` | Alto I | 1K | `disks/diablo/good/simpulafns.dsk` | the date `12/18 1200`, `smalltalk` and `junta` for Smalltalk-72, then the listing of SIMPULAFNS, and polygons that take turns |
 | `smalltalk-74.json` | Alto II XM | 1K | `disks/diablo/repaired/st76boot.dsk`, that of `st76boot.json` | `resume ooze.sv` for Smalltalk-74, then the repair of its menu, a sum, a turtle and the screen of the article of Scientific American, each run with do it |
 | `st80-maststlk.json` | Alto II XM | 3K | `disks/diablo/good/maststlk.dsk` | `altost80 altost80feb8.im` |
 | `st80-asprstlk.json` | Alto II XM | 3K | `disks/diablo/good/asprstlk.dsk` | `fillram;d80load alto.im` |

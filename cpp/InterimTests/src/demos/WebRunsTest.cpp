@@ -282,10 +282,10 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"optical-mouse.json", {"icarus2", "NewMouseRev3"}},
   {"speech-chip.json", {"icarus2", "synth"}},
   {"madtest.json", {"MADTEST"}},
-  {"pygmalion.json", {"12/18 1200", "smalltalk", "filin ALLDEFS", "junta", "mem 109 _ 0 - 512`", "expand 200`", "filin 'start.st'`", "init`", "filin 'factorial.st'`", "constant 3`", "store (6) value`", "Eval (6)`", "constant 6`"}},
+  {"pygmalion.json", {"12/18 1200", "smalltalk", "junta", "mem 109 _ 0 - 512`", "expand 200`", "filin 'start.st'`", "init`", "filin 'factorial.st'`", "constant 3`", "store (6) value`", "Eval (6)`", "constant 6`"}},
   {"poplar.json", {"Mesa Poplar", "\"The quick brown fox\"/{(word \" \"?*),!}", "/sort", "Date _ {[integer, \"-\"* word, \"-\"* integer]/([d,m,y]: m \" \" d \", 19\" y)}", "\"23-Jan-78\"/Date", "\"fox\"/Date | \"not a date\"", "\"programs.txt\"/file", "/lines/length", "YearFirst _ (x: x/{[(... \", \"*), integer, ...]/([n,y,u]: y \" \" n)})", "\"programs.txt\"/file/lines//YearFirst/sort", "From _ (n: [n],,(n+1/From))", "1/From", "1/From/10", "quit"}},
   {"shazam.json", {"12/18 1200", "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V", "RESUME ASMALL.SV", "init`", "movie 1`", "ball`", "60`", "movieout 'ball.mov' ball`", "reset`", "moviein 'ball.mov'`", "display stop. \"f _ file 'basketball.movie'. \"s _ string 110. f next into s. f next. f next.`", "\"newpix _ vector 20. \"oldnos _ vector 20. \"nnewp _ 0. \"M _ (read of s) eval.`", "basketball`", "for i to nnewp (readpic f newpix[i] celpic). f close. display run`"}},
-  {"simpulafns.json", {"12/18 1200", "smalltalk", "filin ALLDEFS", "junta", "filin 'simpulafns.st'`", "filin 'manual.st'`", "Simpula schedule blob`", "PUT USER \"DO \"(kbck ? (ev) Simpula activate)`", "do 6 (Simpula schedule blob)`", "done`"}},
+  {"simpulafns.json", {"12/18 1200", "smalltalk", "junta", "filin 'simpulafns.st'`", "filin 'manual.st'`", "Simpula schedule blob`", "PUT USER \"DO \"(kbck ? (ev) Simpula activate)`", "do 6 (Simpula schedule blob)`", "done`"}},
   {"smalltalk-74.json", {"resume ooze.sv", "peditor evals (\"editmenu _ menu 'undo\ncopy\npaste\ncut\ndo it\n(...)\nopen\ninclude' 1.)", "disp clear. cr. (3+4) print.", "@ wide 1. for i to 100 do (@ go i*3 turn 89)", "@ erase. showsa showcheck"}},
   {"markup.json", {"MARKUP"}},
   {"neptune.json", {"Neptune"}},
@@ -556,10 +556,10 @@ TEST_CASE("The web run shazam can start from a snapshot with the ball moving, as
   CHECK(room.snapshots()[0].help().find("BLUE") != std::string::npos);
 }
 
-TEST_CASE("The web run simpulafns can start from a snapshot with its polygons moving, as it takes an Alto four minutes, and its help says how to add another and let them go on") {
+TEST_CASE("The web run simpulafns can start from a snapshot with its polygons moving, as it takes an Alto two minutes, and its help says how to add another and let them go on") {
   const Room room = roomOfRun("simpulafns.json");
   REQUIRE(room.snapshots().size() == 1);
-  CHECK(room.snapshots()[0].file() == "snapshots/simpulafns-polygons.snapshot");
+  CHECK(room.snapshots()[0].file() == "snapshots/simpulafns-eight-polygons.snapshot");
   CHECK(room.snapshots()[0].help().find("`Simpula schedule blob`") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("`done`") != std::string::npos);
 }
@@ -573,12 +573,12 @@ TEST_CASE("The web run smalltalk-74 can start from a snapshot with its menu repa
   CHECK(room.snapshots()[0].help().find("hold YELLOW") != std::string::npos);
 }
 
-TEST_CASE("The web run pygmalion can start from two snapshots, as it takes an Alto a quarter of an hour: one to teach Pygmalion a program with the mouse, and one with the icon factorial, whose help says how to evaluate it") {
+TEST_CASE("The web run pygmalion can start from two snapshots, as it takes an Alto twelve minutes: one to teach Pygmalion a program with the mouse, and one with the icon factorial, whose help says how to evaluate it") {
   const Room room = roomOfRun("pygmalion.json");
   REQUIRE(room.snapshots().size() == 2);
-  CHECK(room.snapshots()[0].file() == "snapshots/pygmalion-to-teach.snapshot");
+  CHECK(room.snapshots()[0].file() == "snapshots/pygmalion-ready-to-teach.snapshot");
   CHECK(room.snapshots()[0].help().find("double") != std::string::npos);
-  CHECK(room.snapshots()[1].file() == "snapshots/pygmalion-factorial.snapshot");
+  CHECK(room.snapshots()[1].file() == "snapshots/pygmalion-factorial-of-3.snapshot");
   CHECK(room.snapshots()[1].help().find("`Eval (6)`") != std::string::npos);
 }
 

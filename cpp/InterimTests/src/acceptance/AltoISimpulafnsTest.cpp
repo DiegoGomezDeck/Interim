@@ -20,13 +20,12 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const bool       WITHOUT_PACK       = !AltoIPROMs::present() || !AltoIIDisks::goodDiabloPresent("simpulafns.dsk");
-static const long long  BOOT_CYCLES        = 60000000;
-static const long long  ANSWER_CYCLES      = 100000000;
-static const long long  DEFINITIONS_CYCLES = 700000000;
-static const long long  LISTING_CYCLES     = 220000000;
-static const long long  EVENTS_CYCLES      = 100000000;
-static const ScreenArea POLYGONS           = { 0, 0, 606, 500 };
+static const bool       WITHOUT_PACK   = !AltoIPROMs::present() || !AltoIIDisks::goodDiabloPresent("simpulafns.dsk");
+static const long long  BOOT_CYCLES    = 60000000;
+static const long long  ANSWER_CYCLES  = 100000000;
+static const long long  LISTING_CYCLES = 220000000;
+static const long long  EVENTS_CYCLES  = 100000000;
+static const ScreenArea POLYGONS       = { 0, 0, 606, 500 };
 
 static Room simpulafns() {
   const RunFolderFiles runs(CommittedRuns::runFolder());
@@ -34,7 +33,7 @@ static Room simpulafns() {
 }
 
 static std::string snapshotPath() {
-  return InterimResources::folder() + "/restricted/snapshots/simpulafns-polygons.snapshot";
+  return InterimResources::folder() + "/restricted/snapshots/simpulafns-eight-polygons.snapshot";
 }
 
 static bool withoutSnapshot() {
@@ -65,7 +64,6 @@ TEST_CASE("SIMPULAFNS, in the run simpulafns.json, loads in Smalltalk-72 from it
   roomRun.runFor(BOOT_CYCLES);
   type(&roomRun, "Answer the date", ANSWER_CYCLES);
   type(&roomRun, "Start Smalltalk-72", ANSWER_CYCLES);
-  type(&roomRun, "Load the rest of Smalltalk", DEFINITIONS_CYCLES);
   type(&roomRun, "Take the memory of the system", ANSWER_CYCLES);
   type(&roomRun, "Load SIMPULAFNS", LISTING_CYCLES);
   type(&roomRun, "Load the lines of the manual", ANSWER_CYCLES);

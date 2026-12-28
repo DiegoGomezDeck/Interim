@@ -57,7 +57,7 @@ changed the computers that came after, or whose story should not be lost, have a
   system in windows. Its pack is that of the run `st76boot`, very probably the only one with Smalltalk-74 that was saved. It has a snapshot with the menu repaired.
 - Icons: the run `pygmalion` is Pygmalion, of 1975, by David Canfield Smith, where icons took their name: you show it with the mouse how to double a 5,
   and it doubles a 21 by itself; it also works out a factorial, step by step. Its disk was lost: the program is the listing of the thesis, typed in, with changes of ours to
-  run. It has two snapshots, as it takes a quarter of an hour to start. `./fetch-resources.sh` builds its pack with the recipe [pygmalion](../recoveries/alto/pygmalion/README.md).
+  run. It has two snapshots, as it takes twelve minutes to start. `./fetch-resources.sh` builds its pack with the recipe [pygmalion](../recoveries/alto/pygmalion/README.md).
 - Simulation: the run `simpulafns` has polygons that jump about, each when its turn comes: a list of events in order of time, as in Simula, the example of simulation of the Smalltalk-72
   manual of 1976. No disk with it is known: it is typed in from two pages printed at PARC in January 1977. It has a snapshot with eight polygons moving.
 - Animation: the run `shazam` is SHAZAM, of 1974 and 1975, by Ron Baecker and Tom Horsley, in Smalltalk-72, for children: you draw a ball, show with the mouse how it
@@ -265,11 +265,11 @@ script downloads them, as they have the packs inside; without its file a room or
 | `xmsmall.snapshot` | The run `xmsmall` with Smalltalk-76 open and the three demos Steve Jobs saw written, the first one selected: only `doit` is left |
 | `griffin-three-altos.snapshot` | The run `griffin` with the three Altos of AltoCover drawn, which takes ten minutes, to draw on top of them |
 | `simmos-ready.snapshot` | The run `simmos` with SimMOS loaded, which takes two and a half minutes, to go straight to the first gate |
-| `pygmalion-to-teach.snapshot` | The run `pygmalion` with Pygmalion on the screen, which takes a quarter of an hour, to teach it a program with the mouse |
-| `pygmalion-factorial.snapshot` | The run `pygmalion` with a 3 in the icon that knows the factorial: only `Eval (6)` is left |
+| `pygmalion-ready-to-teach.snapshot` | The run `pygmalion` with Pygmalion on the screen, which takes twelve minutes, to teach it a program with the mouse |
+| `pygmalion-factorial-of-3.snapshot` | The run `pygmalion` with a 3 in the icon that knows the factorial: only `Eval (6)` is left |
 | `shazam-ball.snapshot` | The run `shazam` with a ball that bounces, drawn and moved with the mouse, to change it or make another |
 | `shazam-basketball.snapshot` | The run `shazam` with an original movie of PARC, a basketball that spins, already read, which `moviein` cannot do |
-| `simpulafns-polygons.snapshot` | The run `simpulafns` with eight polygons moving, which takes four minutes, to add more |
+| `simpulafns-eight-polygons.snapshot` | The run `simpulafns` with eight polygons moving, which takes two minutes, to add more |
 | `twang-ready.snapshot` | The run `twang` with the fugue read: only `fuga10 p` is left |
 | `score-editor-song.snapshot` | The run `score-editor` with a song for two voices written with the mouse: only a click on `once` is left |
 | `sampling-music-ready.snapshot` | The run `sampling-music` with the fugue read: only `fuga10 p` is left |
