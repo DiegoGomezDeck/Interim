@@ -8,7 +8,7 @@ source "$ROOT/../shared/diablo44.sh"
 trap 'rm -rf "$WORK"' EXIT
 
 readonly PACK="${1:-mockingbird.dsk44}"
-readonly PACK_SHA256="539aa10de8d2cff90791dc03de85753f3e5c7533a729aa2b2f95468b898534d4"
+readonly PACK_SHA256="44ef4a7f38178edd7a3400a448b96756dc3206003861225c29ad8127d884abfa"
 readonly MESA6_COPYDISK_URL="https://xeroxalto.computerhistory.org/Indigo/BasicDisks/Mesa6-14.bfs!4"
 readonly MESA6_COPYDISK_SHA256="72b9772298fdf810419cd2c22cdd23d70b82ec8ed02018dc6d7f52f67f2dae3b"
 

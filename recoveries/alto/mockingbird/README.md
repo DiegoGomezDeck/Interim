@@ -8,7 +8,7 @@ Severo Ornstein had watched his father, the composer Leo Ornstein, struggle to w
 The composer played on a synthesizer, the notes appeared on the screen, and with the mouse they became a score, always shown as it would be printed.
 
 **It is a backport: Mockingbird never was a program of the Alto.** It ran on the Dorado, a much faster machine that came after it, and its manual says that it will only run there.
-With this recipe an Alto compiles PARC's own sources, with small changes of ours in three files. The scores open and you can edit them. There is no sound, and we could not make it print.
+With this recipe an Alto compiles PARC's own sources, with small changes of ours in three files. The scores open and you can edit them. There is no sound.
 
 <img src="images/score.png" width="48%" alt="A dense piano score, with chords, groups of three and seven notes, and ties"> <img src="images/played.png" width="48%" alt="Für Elise as short bars of different lengths on the staves, without notes">
 
@@ -60,7 +60,8 @@ We did all of this on ContrAlto 2.
 ## What does not work
 
 - `PlayBack` and `Record` need the synthesizer.
-- In Interim, `Print` had not finished after 14 minutes of the Alto, and with the score at the size of the paper it stops in the debugger. We do not know why.
+- `Print` in the look in which a score opens: `ballgame` takes about 17 minutes of the Alto, and `demo` runs out of memory and stops the program. Type `l` and `h` first, for the look of the printed page.
+- The Dover, with Spruce 11.2, prints the staves and the bars of `music.press` in their place, but the notes with another font.
 - `FileOut` writes a file, but we have not opened it again.
 
 ## To read

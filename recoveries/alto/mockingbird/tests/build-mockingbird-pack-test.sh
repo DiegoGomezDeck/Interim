@@ -4,7 +4,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SANDBOX="$(mktemp -d)"
-EXPECTED="539aa10de8d2cff90791dc03de85753f3e5c7533a729aa2b2f95468b898534d4"
+EXPECTED="44ef4a7f38178edd7a3400a448b96756dc3206003861225c29ad8127d884abfa"
 
 trap 'rm -rf "${SANDBOX}"' EXIT
 
