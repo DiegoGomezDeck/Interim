@@ -81,7 +81,8 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      It starts from `nonprog.dsk`, whose clock has the time zone of PARC: on the OS disk, JaM shows another date.
      `sil.dsk` starts from a pack of `tools/pack-repairs`, `repaired/` and its name in place of the OS disk, and adds three drawings of the
      optical mouse to the Sil of `stancsl.dsk`. `optical-mouse.dsk` has the chip of that mouse, `NewMouseRev3.ic`, SIF, which writes it in
-     the format for making chips, and Icarus, which opens it and comes from the same disk by way of `sil.dsk`.
+     the format for making chips, and Icarus, which opens it and comes from the same disk by way of `sil.dsk`. `speech-chip.dsk` has
+     Icarus too, with `synth.ic`, the drawing of a chip for speech.
      `poppy-net.dsk` has the same documents with their links as they were, and `Chat.run`: `./build-ivy-pack.sh` stores them on Ivy
      from it. `cholla.dsk` has Cholla, one of its original recipes and a lot of wafers of our own, from `tools/cholla-pack/`:
      `laurel-mail/file.txt` is turned by `tools/laurel-mail-file` into a mail file of Laurel, which is what Cholla reads, and

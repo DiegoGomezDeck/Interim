@@ -121,6 +121,9 @@ changed the computers that came after, or whose story should not be lost, have a
 - `optical-mouse` opens in Icarus the chip itself, of December 1981, by Richard Lyon and Martin Haeberli: its 16 light sensors, the names of the moves it tells apart, and the
   corner where LYON and EYE cross. It has a snapshot with the whole chip drawn. `./fetch-resources.sh` builds its pack, the one of the recipe
   [optical-mouse](https://github.com/DiegoGomezDeck/parc-recoveries/tree/main/alto/optical-mouse).
+- `speech-chip` opens in Icarus the drawing of Synth, a chip by Jim Cherry: the filter of a machine that speaks, not the whole machine. In its corners are its name with a mouth,
+  the name of its author, and the squares where the sound goes in and the voice comes out. The chips that were tested were of an earlier version than this one, of August 1981.
+  It has a snapshot with the whole chip drawn. `./fetch-resources.sh` builds its pack.
 - `menuedit` draws the menu of a program with the mouse, in 1978: its help compiles it with a small program of ours in BCPL and uses it.
 - `tajo` is a small version for the Alto, of October 1980, of the windows where Xerox's programmers worked: they overlap, and you move them, stretch them, turn them into
   icons, and open and write files in them, with menus under the pointer. With it goes Blow, a tool of theirs. `./fetch-resources.sh` builds its pack.
@@ -263,6 +266,7 @@ script downloads them, as they have the packs inside; without its file a room or
 | `shazam-basketball.snapshot` | The run `shazam` with an original movie of PARC, a basketball that spins, already read, which `moviein` cannot do |
 | `smalltalk-74-menu.snapshot` | The run `smalltalk-74` with its windows as they were found and its menu repaired, which the original needs after each start |
 | `optical-mouse-chip.snapshot` | The run `optical-mouse` with the whole chip drawn, which takes more than ten minutes, to go straight to its sensors and its corners |
+| `speech-chip.snapshot` | The run `speech-chip` with the whole chip drawn, which takes ten minutes, to go straight to its mouth and its author |
 | `network-poppy.snapshot` | The room `network-poppy` with its Gateway and Ivy in operation, and Poppy open for Alan and Adele: only `Info` is left |
 | `four-smalltalks.snapshot` | The room `smalltalks` with its four Smalltalks open and the menu of Smalltalk-74 repaired |
 

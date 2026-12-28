@@ -119,6 +119,7 @@ std::vector<Origin> Origins::packs() {
     assembledFrom("cholla.dsk", PARC_ARCHIVE, "Cholla and an original recipe of its furnaces, with a lot of wafers and a form invented for Interim", PARC_ARCHIVE_SITE + "cherry/cholla/2.0/c/.index.html"),
     good("sil.dsk", PARC_ARCHIVE, "Assembled by Interim: three drawings of the optical mouse, on a copy of the repaired stancsl.dsk, which has Sil.", PARC_ARCHIVE_SITE + "phylum/omouse/sil/.index.html"),
     assembledFrom("optical-mouse.dsk", PARC_ARCHIVE, "a drawing of the chip of the optical mouse and SIF, with the Icarus of the repaired stancsl.dsk", PARC_ARCHIVE_SITE + "phylum/omouse/.index.html"),
+    assembledFrom("speech-chip.dsk", PARC_ARCHIVE, "the drawing of Synth, a chip for speech, with the Icarus of the repaired stancsl.dsk", PARC_ARCHIVE_SITE + "ivy/speech/synth/.index.html"),
     assembledFrom("network-watch.dsk", PARC_ARCHIVE, "GateControl and PupWatch", PARC_ARCHIVE_SITE + "indigo/portola/gatecontrol/.index.html"),
     assembledFrom("ugh.dsk", PARC_ARCHIVE, "UGH, and an outline of ours", PARC_ARCHIVE_SITE + "ivy/sweet/alto/.index.html"),
     pack(DIABLO_PACKS + "tex.dsk44", PARC_ARCHIVE, "Made by Interim: the sources of TeX in Mesa, with changes of ours in three files, compiled and bound on an Alto by Xerox's own Mesa 6, from MesaProg.dsk, with the widths of the fonts of the Dover.", PARC_ARCHIVE_SITE + "cyan/tex/mesatex79sources/.index.html"),
