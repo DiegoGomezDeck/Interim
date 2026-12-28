@@ -7,8 +7,9 @@
   "snapshots": [
     {
       "label": "Ivy serves, and Poppy is open for Alan and Adele: click Info",
+      "name": "Poppy open",
       "file": "snapshots/network-poppy.snapshot",
-      "help": "The Gateway is in operation, Ivy serves the documents, and Alan and Adele have signed in and have Poppy open. Click or tap an Alto to use it. 1. On Alan click Info with RED: in about 25 seconds, the first page, and its links turn bold one after another. 2. Click Poppy, in the list, with RED, and there How to Get Started Using Poppy; then Back, twice. 3. Give Fonts, which is not bold, a link: click Define, type `F`, wait a second, type `onts` and press Return; click Directories, which has a line about fonts, and then AsHere. 4. Click Quit and, in the Executive, store the index on Ivy: `Ftp Ivy Login/c Alan alto Store/s IvyPoppyDocumentation.Root$+ <Poppy>Documentation.Root+`. 5. On Adele, only now, click Info with RED: Fonts is bold for her too, and a click on it opens Directories, where Alan said."
+      "help": "The Gateway is in operation, Ivy serves the documents, and Alan and Adele have signed in and have Poppy open. Click or tap an Alto to use it."
     }
   ],
   "machines": [

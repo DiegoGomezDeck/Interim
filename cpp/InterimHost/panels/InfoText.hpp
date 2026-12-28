@@ -33,6 +33,8 @@ public:
 
   static std::vector<InfoLine> ofAltoOfARoom(const Run& run);
 
+  static std::vector<InfoLine> ofAltoOfARoomFromASnapshot(const Run& run);
+
   static std::string model(const Run& run);
 
   static std::string off();

@@ -17,6 +17,8 @@ class Speed;
 
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
 
+- (void)nameTheSnapshot:(NSString*)name;
+
 - (void)placeIn:(CGRect)title turned:(BOOL)turned;
 
 - (void)showBorderOf:(UIColor*)color;

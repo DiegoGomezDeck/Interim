@@ -24,6 +24,7 @@ private:
   static const std::string MOVES;
   static const std::string LONG_TITLE;
   static const std::string SHORT_TITLE;
+  static const std::string THUMBNAIL;
   static const std::string MIDDLE;
   static const std::string TURNED;
   static const std::string ACCENT;
@@ -50,6 +51,8 @@ private:
   void testShortTitleKeepsOnlyTheName(Report& report) const;
 
   void testTitleSetsTheNameApartFromTheSpeed(Report& report) const;
+
+  void testTitleNamesTheSnapshotUnderTheAlto(Report& report) const;
 
   void testSpeedInTheTitleOpensTheCard(Report& report) const;
 

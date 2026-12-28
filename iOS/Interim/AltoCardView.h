@@ -45,7 +45,9 @@ class Speed;
 @property(nonatomic, weak) id<AltoCardViewDelegate> delegate;
 @property(nonatomic, copy) UIImage* (^screenProvider)(void);
 
-- (instancetype)initWithLabel:(NSString*)label run:(const Run&)run alone:(BOOL)alone NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithLabel:(NSString*)label run:(const Run&)run alone:(BOOL)alone;
+
+- (instancetype)initWithLabel:(NSString*)label run:(const Run&)run alone:(BOOL)alone fromScratch:(BOOL)fromScratch NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 

@@ -10,6 +10,7 @@
 static const CGFloat   BORDER_WIDTH   = 2;
 static const CGFloat   NAME_SIZE      = 15;
 static const CGFloat   THUMBNAIL_SIZE = 11;
+static const CGFloat   SNAPSHOT_SIZE  = 11;
 static const CGFloat   ICON_SIZE      = 13;
 static const CGFloat   CHEVRON_SIZE   = 12;
 static const CGFloat   CHEVRON_GAP    = 6;
@@ -19,6 +20,7 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
 
 @implementation AltoTitleView {
   NSString* _label;
+  NSString* _snapshotName;
   BOOL      _focused;
   BOOL      _isAThumbnail;
 }
@@ -54,12 +56,24 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
   configuration.titleLineBreakMode  = NSLineBreakByTruncatingTail;
   configuration.baseForegroundColor = [self ink];
   configuration.contentInsets       = NSDirectionalEdgeInsetsZero;
+  if (_snapshotName.length > 0 && !_isAThumbnail) {
+    configuration.attributedSubtitle    = [[NSAttributedString alloc] initWithString:_snapshotName attributes:@{ NSFontAttributeName : [UIFont systemFontOfSize:SNAPSHOT_SIZE], NSForegroundColorAttributeName : [self ink] }];
+    configuration.subtitleLineBreakMode = NSLineBreakByTruncatingTail;
+    configuration.titlePadding          = 0;
+    configuration.titleAlignment        = UIButtonConfigurationTitleAlignmentLeading;
+  }
   if (!_isAThumbnail) {
     configuration.image                                = [UIImage systemImageNamed:CARD_ICON];
     configuration.imagePadding                         = CHEVRON_GAP;
     configuration.preferredSymbolConfigurationForImage = [UIImageSymbolConfiguration configurationWithPointSize:CHEVRON_SIZE weight:UIImageSymbolWeightBold];
   }
   _nameButton.configuration = configuration;
+}
+
+- (void)nameTheSnapshot:(NSString*)name {
+  _snapshotName = [name copy];
+  [self showTheName];
+  [self setNeedsLayout];
 }
 
 - (UIColor*)ink {

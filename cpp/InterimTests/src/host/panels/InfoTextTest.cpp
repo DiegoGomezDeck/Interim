@@ -62,6 +62,13 @@ TEST_CASE("InfoText of an Alto of several shows first its own description and he
   CHECK(lines[2] == field("Model", "Alto II XM, 1K control RAM"));
 }
 
+TEST_CASE("InfoText of an Alto of several that starts from a snapshot leaves out its help, which tells what to do from scratch") {
+  const std::vector<InfoLine> lines = InfoText::ofAltoOfARoomFromASnapshot(PINBALL);
+  REQUIRE(lines.size() == 4);
+  CHECK(lines[0] == InfoLine(InfoStyle::DESCRIPTION, { MarkedRun("Bounce the ball off ", false), MarkedRun("Pinball", true), MarkedRun("'s bumpers.", false) }));
+  CHECK(lines[1] == field("Model", "Alto II XM, 1K control RAM"));
+}
+
 TEST_CASE("InfoText of an Alto of several leaves out the description and the help it does not have") {
   CHECK(InfoText::ofAltoOfARoom(BLANK) == InfoText::ofTheOnlyAlto(BLANK));
 }

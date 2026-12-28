@@ -1,4 +1,4 @@
-function AltoTitle(machine, label, toggleCard, toggleAlone) {
+function AltoTitle(machine, label, snapshotName, toggleCard, toggleAlone) {
   var BESIDE_THE_BARS = 108;
   var BRIEF           = 350;
   var TINY            = 150;
@@ -6,6 +6,7 @@ function AltoTitle(machine, label, toggleCard, toggleAlone) {
   var element = document.createElement("div");
   var name    = document.createElement("button");
   var text    = document.createElement("span");
+  var started = document.createElement("span");
   var speed   = AltoSpeedBars();
   var alone   = document.createElement("button");
   var icons   = { alone: Icon("alone"), room: Icon("room") };
@@ -34,15 +35,18 @@ function AltoTitle(machine, label, toggleCard, toggleAlone) {
     name.setAttribute("aria-expanded", isOpen);
   }
 
-  element.id        = "altoTitle" + machine;
-  element.className = "altoTitle";
-  name.type         = "button";
-  name.className    = "name";
-  name.title        = "What this Alto is and does";
-  text.className    = "label";
-  text.textContent  = label;
-  alone.type        = "button";
-  alone.className   = "alone";
+  element.id          = "altoTitle" + machine;
+  element.className   = "altoTitle";
+  name.type           = "button";
+  name.className      = "name";
+  name.title          = "What this Alto is and does";
+  text.className      = "label";
+  text.textContent    = label;
+  started.className   = "snapshot";
+  started.textContent = snapshotName;
+  alone.type          = "button";
+  alone.className     = "alone";
+  text.append(started);
   name.append(Icon("card"), text, speed.element);
   element.append(name, alone);
   name.setAttribute("aria-controls", "altoCard" + machine);

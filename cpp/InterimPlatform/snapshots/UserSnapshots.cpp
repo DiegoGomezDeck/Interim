@@ -29,7 +29,7 @@ std::vector<NamedSnapshot> UserSnapshots::all() const {
   std::sort(labels.begin(), labels.end());
   std::vector<NamedSnapshot> snapshots;
   for (const std::string& label : labels) {
-    snapshots.push_back(NamedSnapshot(label, label + EXTENSION, ""));
+    snapshots.push_back(NamedSnapshot(label, label, label + EXTENSION, ""));
   }
   return snapshots;
 }

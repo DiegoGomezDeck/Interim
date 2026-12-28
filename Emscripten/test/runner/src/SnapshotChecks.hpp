@@ -28,6 +28,8 @@ private:
   static const std::string TIME_SERVER_ROOM;
   static const std::string TIME_SERVER_FILE;
   static const std::string GATEWAY_PACK;
+  static const std::string PYGMALION_ROOM;
+  static const std::string PYGMALION_FACTORIAL;
   static const std::string PREPARED_ROOM;
   static const std::string PREPARED;
   static const std::string SHOWN_CHOICE;
@@ -38,6 +40,7 @@ private:
   static const std::string THIRD_START;
   static const std::string IS_REFUSED;
   static const std::string SHOWN_SNAPSHOT_HELP;
+  static const std::string STEPS_LEFT;
   static const std::string LAST_START_SCROLLED_TO;
   static const std::string INK;
   static const std::string SHOWN_SCREENS;
@@ -98,6 +101,12 @@ private:
   void testRoomPageTakesOneChoiceAtATime(Report& report) const;
 
   void testRoomPanelShowsTheHelpOfTheSnapshotAboveTheRooms(Report& report) const;
+
+  bool skipsWithoutTheFactorialOfPygmalion(Report& report, const std::string& what) const;
+
+  void testRoomPanelLeavesTheStepsASnapshotHasDone(Report& report) const;
+
+  void testRoomPanelFoldsTheWholeHelpFromASnapshotOfTheUser(Report& report) const;
 
   void testRoomPageOffersTheStartsWholeOnAPhone(Report& report) const;
 

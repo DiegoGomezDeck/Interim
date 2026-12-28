@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "Room.hpp"
+#include "RoomJSON.hpp"
 #include "RoomMachine.hpp"
 #include "Run.hpp"
 #include "RunCatalogue.hpp"
@@ -82,7 +83,7 @@ static bool closesEveryTagInOrder(const std::string& text) {
 
 static size_t lastMachineOf(const std::string& text) {
   size_t last = 0;
-  for (const std::string& tag : tagsOf(text)) {
+  for (const std::string& tag : tagsOf(StepsLeft(text, "").fragment())) {
     TextScanner scanner(tag);
     if (scanner.skip("li data-machine=\"")) {
       last = std::max(last, (size_t) std::stoul(scanner.upTo("\"")));
@@ -104,7 +105,7 @@ static std::string withAngleBrackets(const std::string& html) {
 static std::map<size_t, std::vector<std::string>> commandsByMachine(const std::string& text) {
   std::map<size_t, std::vector<std::string>> commands;
   size_t                                     machine = 0;
-  TextScanner                                scanner(text);
+  TextScanner                                scanner(StepsLeft(text, "").fragment());
   scanner.through("<");
   while (!scanner.atEnd()) {
     if (scanner.skip("li data-machine=\"")) {
@@ -714,13 +715,27 @@ static void checkThatItGoesFromOneAltoToAnother(const std::vector<TurnStep>& ste
   }
 }
 
-TEST_CASE("The help of every room goes by turns, from its first step on, each with the steps of one Alto until those of another") {
+static std::vector<std::string> startsOf(const Room& demo) {
+  std::vector<std::string> starts = { "" };
+  for (const NamedSnapshot& snapshot : demo.snapshots()) {
+    starts.push_back(snapshot.file());
+  }
+  return starts;
+}
+
+static std::string stepsLeftIn(const std::string& stem, const std::string& start) {
+  return TextScanner(StepsLeft(folder(HELP / "rooms").text(stem + ".html"), start).fragment()).upTo("<details class=\"skipped\">");
+}
+
+TEST_CASE("The help of every room goes by turns, from its first step on, each with the steps of one Alto until those of another, from scratch and from each of its snapshots") {
   for (const std::string& stem : stemsIn(HELP / "rooms")) {
-    INFO(stem);
-    const std::vector<TurnStep> steps = turnStepsOf(folder(HELP / "rooms").text(stem + ".html"));
-    REQUIRE_FALSE(steps.empty());
-    CHECK(steps.front().startsATurn);
-    checkThatItGoesFromOneAltoToAnother(steps);
+    for (const std::string& start : startsOf(WebRooms::room(stem + ".json"))) {
+      INFO(stem, " ", start);
+      const std::vector<TurnStep> steps = turnStepsOf(stepsLeftIn(stem, start));
+      CHECK((!start.empty() || !steps.empty()));
+      CHECK((steps.empty() || steps.front().startsATurn));
+      checkThatItGoesFromOneAltoToAnother(steps);
+    }
   }
 }
 
@@ -730,10 +745,12 @@ static bool isASentence(const std::string& text) {
 
 TEST_CASE("Every turn of a room says in a sentence with no markup what its Alto does then") {
   for (const std::string& stem : stemsIn(HELP / "rooms")) {
-    INFO(stem);
-    for (const TurnStep& step : turnStepsOf(folder(HELP / "rooms").text(stem + ".html"))) {
-      INFO(step.sentence);
-      CHECK((!step.startsATurn || isASentence(step.sentence)));
+    for (const std::string& start : startsOf(WebRooms::room(stem + ".json"))) {
+      INFO(stem, " ", start);
+      for (const TurnStep& step : turnStepsOf(stepsLeftIn(stem, start))) {
+        INFO(step.sentence);
+        CHECK((!step.startsATurn || isASentence(step.sentence)));
+      }
     }
   }
 }
@@ -827,6 +844,55 @@ TEST_CASE("A help that says the printed sheets can be kept as PNG says that it i
   }
 }
 
+struct DemoWithSnapshots {
+  Room        room;
+  std::string help;
+};
+
+static std::vector<DemoWithSnapshots> demosWithSnapshots() {
+  std::vector<DemoWithSnapshots> demos;
+  for (const std::string folderName : { "runs", "rooms" }) {
+    for (const std::string& stem : stemsIn(RESOURCES / folderName)) {
+      const Room room = RoomJSON::read(stem + ".json", folder(RESOURCES / folderName).text(stem + ".json"));
+      if (!room.snapshots().empty()) {
+        demos.push_back({ room, folder(HELP / folderName).text(stem + ".html") });
+      }
+    }
+  }
+  return demos;
+}
+
+TEST_CASE("Each snapshot of a demo has a name of its own, short enough for the title bar of an Alto in a room of four") {
+  const std::size_t LONGEST = 24;
+  for (const DemoWithSnapshots& demo : demosWithSnapshots()) {
+    std::set<std::string> names;
+    for (const NamedSnapshot& snapshot : demo.room.snapshots()) {
+      INFO(demo.room.name(), ": ", snapshot.name());
+      CHECK(snapshot.name().size() <= LONGEST);
+      CHECK(names.insert(snapshot.name()).second);
+    }
+  }
+}
+
+TEST_CASE("The help of a demo knows each of its snapshots, so it leaves the steps already done in it") {
+  for (const DemoWithSnapshots& demo : demosWithSnapshots()) {
+    for (const NamedSnapshot& snapshot : demo.room.snapshots()) {
+      INFO(snapshot.file());
+      CHECK(StepsLeft(demo.help, snapshot.file()).fragment().find("How to do it from scratch") == std::string::npos);
+    }
+  }
+}
+
+TEST_CASE("The help of a demo with snapshots names no step by its number, which changes with the snapshot") {
+  for (const DemoWithSnapshots& demo : demosWithSnapshots()) {
+    INFO(demo.room.name());
+    CHECK_FALSE(std::regex_search(demo.help, std::regex("steps? [0-9]")));
+    for (const NamedSnapshot& snapshot : demo.room.snapshots()) {
+      CHECK_FALSE(std::regex_search(snapshot.help(), std::regex("steps? [0-9]")));
+    }
+  }
+}
+
 static std::vector<std::string> typedFrom(const std::string& demo, const std::string& snapshotFile) {
   return commandsByMachine(StepsLeft(folder(HELP / "runs").text(demo + ".html"), snapshotFile).fragment())[0];
 }
@@ -843,4 +909,53 @@ TEST_CASE("The help of Pygmalion types only what serves in its snapshot: no fact
   CHECK_FALSE(isIn(toTeach, "Eval (6)`"));
   CHECK(factorial.front() == "Eval (6)`");
   CHECK_FALSE(isIn(factorial, "init`"));
+}
+
+static std::vector<std::string> stepsLeftOf(const std::string& demo, const std::string& snapshot) {
+  const std::filesystem::path path(demo);
+  TextScanner                 steps(TextScanner(StepsLeft(folder(HELP / path.parent_path()).text(path.filename().string() + ".html"), snapshot).fragment()).upTo("<details class=\"skipped\">"));
+  std::vector<std::string>    titles;
+  steps.through("  <li");
+  while (!steps.atEnd()) {
+    steps.through("<h3>");
+    titles.push_back(steps.upTo("</h3>"));
+    steps.through("  <li");
+  }
+  return titles;
+}
+
+TEST_CASE("The help of each demo has, from each of its snapshots, the steps that are left to do in it") {
+  const std::map<std::pair<std::string, std::string>, std::vector<std::string>> left = {
+    { { "rooms/network-control", "network-control" }, { "Open your eye", "Call the Gateway", "Ask for a name" } },
+    { { "rooms/network-grapevine", "network-grapevine" }, { "Connect to Chelois", "Ask for two groups", "Leave Chelois", "Turn Chelois off", "Ask Aurora" } },
+    { { "rooms/network-mail", "network-mail" }, {} },
+    { { "rooms/network-netexec", "network-netexec" }, { "Bring the Network Executive", "See what the network offers", "Load one of them" } },
+    { { "rooms/network-poppy", "network-poppy" }, { "Open the net of documents", "Add a link", "Share it", "Find the link of Alan", "Add one of hers" } },
+    { { "rooms/network-telesil", "network-telesil" }, {} },
+    { { "rooms/smalltalks", "four-smalltalks-repaired" }, { "Draw with the turtle", "Draw with its turtle", "Do the first demo of Steve Jobs' visit", "Ask it something", "Ask it for a number of 158 digits" } },
+    { { "rooms/time-server", "time-server" }, { "Ask for the time" } },
+    { { "runs/griffin", "griffin-three-altos" }, { "Put the points of a star", "Close it", "Delete it", "Open a picture of PARC", "See the rest", "Leave Griffin" } },
+    { { "runs/optical-mouse", "optical-mouse-chip" }, { "Go closer", "See its eyes", "Find the signature", "See what the mouse sees", "Leave" } },
+    { { "runs/pygmalion", "pygmalion-ready-to-teach" }, { "Make an icon", "Teach it to double", "Now it does it alone" } },
+    { { "runs/pygmalion", "pygmalion-factorial-of-3" }, { "See it think", "The factorial of 6, the one that crashed" } },
+    { { "runs/sampling-music", "sampling-music-ready" }, { "Play it", "Give it another sound" } },
+    { { "runs/score-editor", "score-editor-song" }, { "Hear it", "Keep it on the disk", "Read it again" } },
+    { { "runs/shazam", "shazam-ball" }, { "Draw while it moves", "Keep it on the disk" } },
+    { { "runs/shazam", "shazam-basketball" }, { "Draw on the basketball" } },
+    { { "runs/simmos", "simmos-ready" }, { "Make a gate of three transistors", "Try it", "A shift register", "A circuit of PARC", "Leave SimMOS" } },
+    { { "runs/simpulafns", "simpulafns-eight-polygons" }, { "Add more" } },
+    { { "runs/smalltalk-74", "smalltalk-74-repaired" }, { "Ask it something", "Draw with the turtle", "Show the screen of the article" } },
+    { { "runs/speech-chip", "speech-chip" }, { "Go closer", "Find the mouth", "Find who drew it", "See what goes in", "See where the voice comes out", "Leave" } },
+    { { "runs/twang", "twang-ready" }, { "Play it", "Give it another sound", "Open its curves", "Change the volume" } },
+    { { "runs/xmsmall", "xmsmall" }, { "Jobs demo 1: invert a rectangle", "Jobs demo 2: outline text selections", "Jobs demo 3: scroll by the pixel" } },
+  };
+  size_t snapshots = 0;
+  for (const DemoWithSnapshots& demo : demosWithSnapshots()) {
+    snapshots += demo.room.snapshots().size();
+  }
+  CHECK(snapshots == left.size());
+  for (const auto& entry : left) {
+    INFO(entry.first.first, " ", entry.first.second);
+    CHECK(stepsLeftOf(entry.first.first, entry.first.second) == entry.second);
+  }
 }

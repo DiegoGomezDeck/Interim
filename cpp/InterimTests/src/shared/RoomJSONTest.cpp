@@ -230,6 +230,14 @@ TEST_CASE("RoomJSON reads the snapshots a room names in their order, each a labe
   CHECK(room.snapshots()[1].help().empty());
 }
 
+TEST_CASE("RoomJSON reads the short name of a snapshot, its label by default") {
+  const Room room = RoomJSON::read("x.json", "{\"snapshots\": [{\"label\": \"The Gateway is ready: only SetTime is left\", \"name\": \"Gateway ready\", \"file\": \"snapshots/ready.snapshot\"}, "
+                                             "{\"label\": \"Time set\", \"file\": \"snapshots/set.snapshot\"}], \"machines\": [{\"label\": \"101\", \"drive0\": null}]}");
+  REQUIRE(room.snapshots().size() == 2);
+  CHECK(room.snapshots()[0].name() == "Gateway ready");
+  CHECK(room.snapshots()[1].name() == "Time set");
+}
+
 TEST_CASE("RoomJSON gives a room that names no snapshots none") {
   CHECK(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"101\", \"drive0\": null}]}").snapshots().empty());
 }

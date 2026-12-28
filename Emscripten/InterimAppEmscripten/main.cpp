@@ -69,6 +69,7 @@ static val snapshotsOf(const Room& room) {
   for (const NamedSnapshot& named : room.snapshots()) {
     val snapshot = val::object();
     snapshot.set("label", named.label());
+    snapshot.set("name", named.name());
     snapshot.set("file", named.file());
     snapshot.set("help", named.help());
     snapshots.call<void>("push", snapshot);

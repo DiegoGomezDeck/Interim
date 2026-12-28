@@ -43,6 +43,10 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (instancetype)initWithLabel:(NSString*)label run:(const Run&)run alone:(BOOL)alone {
+  return [self initWithLabel:label run:run alone:alone fromScratch:YES];
+}
+
+- (instancetype)initWithLabel:(NSString*)label run:(const Run&)run alone:(BOOL)alone fromScratch:(BOOL)fromScratch {
   self = [super initWithFrame:CGRectZero];
   if (self) {
     _header           = [[UIView alloc] initWithFrame:CGRectZero];
@@ -54,7 +58,7 @@ static NSString* stringOf(const std::string& text) {
     _powerButton      = [TileButton tileTitled:@"Power off" symbol:@"power"];
     _screenshotName   = [stringOf(run.file()).lastPathComponent.stringByDeletingPathExtension stringByAppendingPathExtension:@"png"];
     _nameLabel.text   = label;
-    [self makeThePartsOf:run alone:alone];
+    [self makeThePartsOf:run alone:alone fromScratch:fromScratch];
     [self styleTheCard];
     [self listenToTheButtons];
     _powerButton.hidden = !run.hasPowerButton();
@@ -67,10 +71,17 @@ static NSString* stringOf(const std::string& text) {
   return self;
 }
 
-- (void)makeThePartsOf:(const Run&)run alone:(BOOL)alone {
+- (std::vector<InfoLine>)linesOf:(const Run&)run alone:(BOOL)alone fromScratch:(BOOL)fromScratch {
+  if (alone) {
+    return InfoText::ofTheOnlyAlto(run);
+  }
+  return fromScratch ? InfoText::ofAltoOfARoom(run) : InfoText::ofAltoOfARoomFromASnapshot(run);
+}
+
+- (void)makeThePartsOf:(const Run&)run alone:(BOOL)alone fromScratch:(BOOL)fromScratch {
   _activityView           = [[ActivityView alloc] initWithFrame:CGRectZero];
   _printTrayView          = [PrintTrayView trayOf:run];
-  _infoView               = [[InfoView alloc] initWithLines:alone ? InfoText::ofTheOnlyAlto(run) : InfoText::ofAltoOfARoom(run)];
+  _infoView               = [[InfoView alloc] initWithLines:[self linesOf:run alone:alone fromScratch:fromScratch]];
   _turnPart               = [[PanelPartView alloc] initWithTitle:@"" symbol:@"list.bullet" body:nil];
   _moreCommandsPart       = [[PanelPartView alloc] initWithTitle:@"More commands" symbol:@"keyboard" body:nil];
   _activityPart           = [[PanelPartView alloc] initWithTitle:@"Hardware activity" symbol:@"waveform.path.ecg" body:_activityView];

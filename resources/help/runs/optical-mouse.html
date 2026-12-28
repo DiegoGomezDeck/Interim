@@ -1,37 +1,47 @@
 <p>This chip sees. It goes under a mouse with no ball, looks at a pad of dots with 16 light sensors, and says which way they moved. PARC's drawing of it, of December 1981, opens in Icarus, the program where its author had drawn the first one, on an Alto.</p>
 <details data-include="disks"></details>
 <ol>
-  <li>
+  <li data-skipped="optical-mouse-chip">
     <h3>Start Icarus</h3>
     <p><code class="type">icarus2</code> and then <kbd>Return</kbd> to its question on the symbol library.</p>
     <p class="see">In less than a minute, two windows with a menu: the one above is for the whole chip, and the one below for a piece of it.</p>
   </li>
-  <li>
+  <li data-skipped="optical-mouse-chip">
     <h3>Open the chip</h3>
     <p>Click <samp>Get Drawing</samp> with <b class="red">RED</b> and press <kbd>Esc</kbd>.</p>
     <p class="see"><samp>Get input file [.ic]:</samp></p>
     <p><code class="type">NewMouseRev3</code></p>
     <p class="see">In about two minutes, the corner of an empty frame in the upper window: that is the chip.</p>
   </li>
-  <li>
+  <li data-skipped="optical-mouse-chip">
     <h3>Make it fit</h3>
     <p>In the row between the windows, click <samp>Top</samp> with <b class="red">RED</b>, type <code>3</code> and press <kbd>Esc</kbd>. In the same way, put <samp>VisMag</samp> at <code>5</code>, to see the names from far too, and <samp>Bot</samp> at <code>8</code>.</p>
     <p class="see">Nearly all of the frame, and a smaller one: what the lower window shows.</p>
   </li>
-  <li>
+  <li data-skipped="optical-mouse-chip">
     <h3>Go to its eyes</h3>
     <p>In the upper window, hold <kbd>Space</kbd> and click with <b class="blue">BLUE</b> in the frame of the chip, a quarter of the way from its left side and halfway down.</p>
     <p class="see">The small frame moves there.</p>
   </li>
-  <li>
+  <li data-skipped="optical-mouse-chip">
     <h3>Draw what is in it</h3>
     <p>Click <samp>Symbols</samp> with <b class="red">RED</b> and press <kbd>Esc</kbd>: the menu changes. Click <samp>Visible</samp>, press <kbd>Esc</kbd>, and <kbd>Esc</kbd> again, for all the parts. Click <samp>Outlines off</samp> and press <kbd>Esc</kbd>, once.</p>
     <p class="see">In about a minute, the 16 light sensors, from <samp>P11</samp> to <samp>P44</samp>. Each pattern is a layer of the chip, and the row above the window says which.</p>
   </li>
-  <li>
+  <li data-skipped="optical-mouse-chip">
     <h3>See how it says where it goes</h3>
     <p>Hold <kbd>Space</kbd> and click with <b class="blue">BLUE</b> in the middle of the frame of the chip, in the upper window.</p>
     <p class="see">In less than two minutes, the logic beside the sensors, with the names of the moves: <samp>MOVEDUP</samp>, <samp>MOVEDLEFT</samp>, <samp>STAYED</samp>.</p>
+  </li>
+  <li data-only="optical-mouse-chip">
+    <h3>Go closer</h3>
+    <p>The whole chip is in the lower window. In the row between the windows, click <samp>Bot</samp> with <b class="red">RED</b>, type <code>8</code> and press <kbd>Esc</kbd>.</p>
+    <p class="see">In less than two minutes, the middle of the chip, larger, with the names of the moves: <samp>MOVEDUP</samp>, <samp>MOVEDLEFT</samp>, <samp>STAYED</samp>.</p>
+  </li>
+  <li data-only="optical-mouse-chip">
+    <h3>See its eyes</h3>
+    <p>In the upper window, hold <kbd>Space</kbd> and click with <b class="blue">BLUE</b> in the frame of the chip, a quarter of the way from its left side and halfway down.</p>
+    <p class="see">The 16 light sensors, from <samp>P11</samp> to <samp>P44</samp>. Each pattern is a layer of the chip, and the row above the window says which.</p>
   </li>
   <li>
     <h3>Find the signature</h3>
@@ -43,7 +53,7 @@
     <p>Hold <kbd>Space</kbd> and click with <b class="blue">BLUE</b> in the upper left corner of the frame of the chip.</p>
     <p class="see">Dots, and over them a grid of 4 by 4. We take them for the pad of the mouse and what the sensors see of it.</p>
   </li>
-  <li>
+  <li data-skipped="optical-mouse-chip">
     <h3>See the whole chip</h3>
     <p>Hold <kbd>Space</kbd> and click with <b class="blue">BLUE</b> in the middle of the frame of the chip. When it is drawn, put <samp>Bot</samp> at <code>5</code>.</p>
     <p class="see">In about seven minutes, all of it. The snapshot of this demo has it drawn.</p>

@@ -7,8 +7,9 @@
   "snapshots": [
     {
       "label": "The two Altos are connected: only drawing is left",
+      "name": "Connected",
       "file": "snapshots/network-telesil.snapshot",
-      "help": "TeleSil runs on both Altos and they are connected, with a drawing begun by both. Click or tap an Alto to draw on it. Hold YELLOW (middle, or Option+click, Alt+click), wait for the arrow to turn gray and move, to draw a line, on either one: it shows on both. To write, leave the pointer where the text goes, type it and press Return."
+      "help": "TeleSil runs on both Altos and they are connected, with a drawing begun by both. Click or tap an Alto to draw on it."
     }
   ],
   "machines": [

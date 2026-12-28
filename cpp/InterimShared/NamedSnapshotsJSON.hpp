@@ -13,6 +13,7 @@ private:
   static const std::string NONE;
   static const std::string SNAPSHOTS;
   static const std::string LABEL;
+  static const std::string NAME;
   static const std::string FILE_PATH;
   static const std::string HELP;
 

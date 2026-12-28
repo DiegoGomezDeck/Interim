@@ -87,6 +87,7 @@ static const char* const VERSION_FILE = "shared/version.html";
   HostAddressAlert*               _hostAddressAlert;
   int                             _cabledRun;
   std::unique_ptr<ChosenDemo>     _chosen;
+  std::string                     _snapshotName;
   std::unique_ptr<RoomSnapshot>   _taken;
   std::unique_ptr<TurnGuide>      _guide;
 }
@@ -236,7 +237,7 @@ static const char* const VERSION_FILE = "shared/version.html";
 - (void)startTheRoomOf:(const RoomSnapshot&)opened named:(NSString*)name {
   _chosen = std::make_unique<ChosenDemo>(ChosenDemo::carriedBy(opened));
   _log.write(LogText::startsFromSnapshot(_chosen->room(), name.UTF8String));
-  [self start:StartFromSnapshot(opened) from:name.UTF8String help:[self helpOf:opened named:name]];
+  [self start:StartFromSnapshot(opened) from:name.UTF8String called:name.UTF8String help:[self helpOf:opened named:name]];
 }
 
 - (std::string)helpOf:(const RoomSnapshot&)opened named:(NSString*)name {
@@ -244,7 +245,7 @@ static const char* const VERSION_FILE = "shared/version.html";
   if (opened.notes().isEmpty()) {
     return page.of(_chosen->room(), _chosen->name());
   }
-  return page.of(_chosen->room(), _chosen->name(), NamedSnapshot(name.UTF8String, name.UTF8String, ""), opened.notes());
+  return page.of(_chosen->room(), _chosen->name(), NamedSnapshot(name.UTF8String, name.UTF8String, name.UTF8String, ""), opened.notes());
 }
 
 - (void)hostAddressAlert:(HostAddressAlert*)alert didChoose:(int)hostAddress {
@@ -278,15 +279,16 @@ static const char* const VERSION_FILE = "shared/version.html";
 - (void)startChoice:(StartChoiceViewController*)choice didOpen:(const RoomSnapshot&)opened of:(const NamedSnapshot&)snapshot {
   _chosen = std::make_unique<ChosenDemo>(_chosen->openedWith(opened));
   _log.write(LogText::startsFromSnapshot(_chosen->room(), snapshot.label()));
-  [self start:StartFromSnapshot(opened) from:snapshot.file() help:HelpPage(_helpFolder.get(), snapshot.file()).of(_chosen->room(), _chosen->name(), snapshot, opened.notes())];
+  [self start:StartFromSnapshot(opened) from:snapshot.file() called:snapshot.name() help:HelpPage(_helpFolder.get(), snapshot.file()).of(_chosen->room(), _chosen->name(), snapshot, opened.notes())];
 }
 
 - (void)startFromScratch {
   _log.write(LogText::startsFromScratch(_chosen->room()));
-  [self start:StartFromScratch(InterimBundle::restrictedFolder()) from:"" help:HelpPage(_helpFolder.get()).of(_chosen->room(), _chosen->name())];
+  [self start:StartFromScratch(InterimBundle::restrictedFolder()) from:"" called:"" help:HelpPage(_helpFolder.get()).of(_chosen->room(), _chosen->name())];
 }
 
-- (void)start:(const RoomStart&)start from:(const std::string&)snapshotFile help:(const std::string&)help {
+- (void)start:(const RoomStart&)start from:(const std::string&)snapshotFile called:(const std::string&)snapshotName help:(const std::string&)help {
+  _snapshotName                  = snapshotName;
   _interim                       = std::make_shared<Interim_iOS>(InterimBundle::promFolder(), _chosen->room(), start, RoomThreads::LANES, _soundEngineMaker(), &_log);
   _alto                          = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView() input:[self input]];
   _alto.delegate                 = self;
@@ -457,6 +459,7 @@ static const char* const VERSION_FILE = "shared/version.html";
   for (int machine = 0; machine < _interim->size(); machine++) {
     [screenViews addObject:_interim->machine(machine)->screenView()];
     [titles addObject:_interim->machine(machine)->titleView()];
+    [titles.lastObject nameTheSnapshot:stringOf(_snapshotName)];
     [cards addObject:_interim->machine(machine)->cardView()];
   }
   _roomScreens          = [[RoomScreensView alloc] initWithScreenViews:screenViews titles:titles cards:cards stage:std::shared_ptr<RoomStage>(_interim, _interim->stage())];

@@ -8,8 +8,9 @@
   "snapshots": [
     {
       "label": "Laurel is open for Alan and Adele: only the letter is left",
+      "name": "Laurel open",
       "file": "snapshots/network-mail.snapshot",
-      "help": "Ivy serves the mail, the Gateway is in operation, and Alan and Adele have signed in and have Laurel open: only the letter is left. Click or tap an Alto to type on it. 1. On Alan click New form with RED, with the tip of the cursor at the foot of the letters. Topic is already underlined, that is, selected: type `r`, to replace it, then the subject and ESC; wait a moment after the first letter, as Laurel draws the form again. 2. Click Recipients with YELLOW, which selects it whole, and do the same, typing `Adele`; then Message, with your letter. Click CopiesTo with YELLOW and type `d`, to delete it: with it Laurel does not send the letter. 3. Click Deliver, at the right end of the bar of New form, with RED: the letter has left when `delivered` shows in its place. An hourglass for a cursor says that Laurel is at work. 4. On Adele click New mail, in the top bar, with RED: a line appears with the date, Alan and the subject. 5. Click Display, in the middle bar, with RED: the letter opens below it. Adele answers in the same way, from her own New form to `Alan`."
+      "help": "Ivy serves the mail, the Gateway is in operation, and Alan and Adele have signed in and have Laurel open: only the letter is left. Click or tap an Alto to type on it."
     }
   ],
   "machines": [

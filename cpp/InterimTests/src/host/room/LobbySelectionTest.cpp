@@ -52,7 +52,7 @@ TEST_CASE("LobbySelection offers Highlights, All and then each icon that some ca
 }
 
 TEST_CASE("LobbySelection offers Ready to use when a card has a snapshot to start from") {
-  const LobbySelection selection({ LobbyEntry(RoomJSON::read("x.json", GAMES), std::vector<NamedSnapshot>({ NamedSnapshot("Ready", "snapshots/ready.snapshot", "") })) });
+  const LobbySelection selection({ LobbyEntry(RoomJSON::read("x.json", GAMES), std::vector<NamedSnapshot>({ NamedSnapshot("Ready", "Ready", "snapshots/ready.snapshot", "") })) });
   CHECK(titlesOf(selection.filters()) == std::vector<std::string>{"All", "Ready to use", "Games", "Sound"});
 }
 

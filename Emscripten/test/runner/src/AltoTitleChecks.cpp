@@ -48,6 +48,7 @@ const std::string AltoTitleChecks::SHOWN       = "() => Array.from(document.quer
 const std::string AltoTitleChecks::MOVES       = "() => document.getElementById('roomScreens').classList.contains('moving')";
 const std::string AltoTitleChecks::LONG_TITLE  = R"json([{"width":600,"height":36},false])json";
 const std::string AltoTitleChecks::SHORT_TITLE = R"json([{"width":340,"height":36},false])json";
+const std::string AltoTitleChecks::THUMBNAIL   = R"json([{"width":140,"height":24},false])json";
 const std::string AltoTitleChecks::MIDDLE      = R"json([{"width":450,"height":36},false])json";
 const std::string AltoTitleChecks::TURNED      = R"json([{"width":36,"height":600},true])json";
 const std::string AltoTitleChecks::ACCENT      = "rgb(138, 180, 255)";
@@ -67,6 +68,7 @@ void AltoTitleChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testTitleShowsTheBarsThatFit(report); });
   checks.add([this](Report& report) { testShortTitleKeepsOnlyTheName(report); });
   checks.add([this](Report& report) { testTitleSetsTheNameApartFromTheSpeed(report); });
+  checks.add([this](Report& report) { testTitleNamesTheSnapshotUnderTheAlto(report); });
   checks.add([this](Report& report) { testSpeedInTheTitleOpensTheCard(report); });
   checks.add([this](Report& report) { testPanelHidesAndShowsTheTitlesOfAllTheAltos(report); });
   checks.add([this](Report& report) { testHiddenTitleShowsUnderThePointer(report); });
@@ -189,6 +191,25 @@ void AltoTitleChecks::testTitleSetsTheNameApartFromTheSpeed(Report& report) cons
   const auto room  = roomOfOne();
   const JSON shown = told(*room, LONG_TITLE);
   report.check("room: the name in a title is bold and a little bigger than the speed", shown["label"]["weight"] == JSON(700) && shown["label"]["size"].asNumber() > shown["figure"]["size"].asNumber() && shown["figure"]["weight"] == JSON(400), shown.stringify());
+  room->checkNoPageErrors(report);
+}
+
+void AltoTitleChecks::testTitleNamesTheSnapshotUnderTheAlto(Report& report) const {
+  const auto room  = roomOfOne();
+  const JSON plain = told(*room, LONG_TITLE);
+  room->page().evaluate("() => { document.querySelector('#altoTitle0 .snapshot').textContent = 'Song for two voices'; }");
+  const std::string named  = "() => { const box = document.querySelector('#altoTitle0 .snapshot').getBoundingClientRect(); return { x: box.x, y: box.y, width: box.width, height: box.height }; }";
+  const JSON        titled = told(*room, LONG_TITLE);
+  const JSON        name   = room->page().evaluate(named);
+  report.check("room: the name of the snapshot goes under that of the Alto, inside a title as high as without it, and the speed stays",
+               titled["title"] == plain["title"] && name["y"].asNumber() >= titled["label"]["y"].asNumber() + 15 && name["y"].asNumber() + name["height"].asNumber() <= bottomOf(titled["title"]) && titled["label"]["y"].asNumber() >= titled["title"]["y"].asNumber() && titled["bars"].size() == 3,
+               JSON::array({ plain, titled, name }).stringify());
+  told(*room, TURNED);
+  const JSON turned = room->page().evaluate(named);
+  report.check("room: in a turned title the name of the snapshot turns too", turned["height"].asNumber() > turned["width"].asNumber(), turned.stringify());
+  told(*room, THUMBNAIL);
+  const JSON thumbnail = room->page().evaluate(named);
+  report.check("room: the title of a thumbnail has no room for the name of the snapshot", thumbnail["height"] == JSON(0), thumbnail.stringify());
   room->checkNoPageErrors(report);
 }
 

@@ -502,40 +502,28 @@ TEST_CASE("No two web runs have the same name") {
   }
 }
 
-TEST_CASE("The web run xmsmall can start from a snapshot with Smalltalk-76 open and the three Jobs demos written, and its help says to choose doit in the YELLOW menu and what each demo does") {
+TEST_CASE("The web run xmsmall can start from a snapshot with Smalltalk-76 open and the three Jobs demos written") {
   const Room room = roomOfRun("xmsmall.json");
   REQUIRE(room.snapshots().size() == 1);
   CHECK(room.snapshots()[0].file() == "snapshots/xmsmall.snapshot");
-  CHECK(room.snapshots()[0].help().find("hold YELLOW over the text, move down to doit and release") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("the rectangle inverts") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("shows outlined, not inverted") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("not by whole lines") != std::string::npos);
 }
 
-TEST_CASE("The web run griffin can start from a snapshot with the three Altos of AltoCover drawn, and its help says how to draw a star on top of them") {
+TEST_CASE("The web run griffin can start from a snapshot with the three Altos of AltoCover drawn") {
   const Room room = roomOfRun("griffin.json");
   REQUIRE(room.snapshots().size() == 1);
   CHECK(room.snapshots()[0].file() == "snapshots/griffin-three-altos.snapshot");
-  CHECK(room.snapshots()[0].help().find("RED on Edit, and wait until its two menus show") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("in the order of the picture that the steps below show") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("RED on Close") != std::string::npos);
 }
 
-TEST_CASE("The web run simmos can start from a snapshot with SimMOS loaded, which takes three minutes, and its help says how to try a NOR gate, a shift register and a chip of PARC") {
+TEST_CASE("The web run simmos can start from a snapshot with SimMOS loaded, which takes three minutes") {
   const Room room = roomOfRun("simmos.json");
   REQUIRE(room.snapshots().size() == 1);
   CHECK(room.snapshots()[0].file() == "snapshots/simmos-ready.snapshot");
-  CHECK(room.snapshots()[0].help().find("(Shift.jam) .run") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("(Chip.jam) .run") != std::string::npos);
 }
 
-TEST_CASE("The web run optical-mouse can start from a snapshot with the whole chip drawn, which takes an Alto a long time, and its help says how to see its sensors and the names in its corners") {
+TEST_CASE("The web run optical-mouse can start from a snapshot with the whole chip drawn, which takes an Alto a long time") {
   const Room room = roomOfRun("optical-mouse.json");
   REQUIRE(room.snapshots().size() == 1);
   CHECK(room.snapshots()[0].file() == "snapshots/optical-mouse-chip.snapshot");
-  CHECK(room.snapshots()[0].help().find("RED on `Bot`, type `8` and press ESC") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("hold SPACE and click BLUE") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("LYON") != std::string::npos);
 }
 
 TEST_CASE("The web run shazam can start from a snapshot with the basketball that PARC kept in a movie of SHAZAM, and its help says that moviein cannot read it, whose version is not Xerox's, and how to draw on it") {
@@ -548,7 +536,7 @@ TEST_CASE("The web run shazam can start from a snapshot with the basketball that
   CHECK(room.snapshots()[1].help().find("draw") != std::string::npos);
 }
 
-TEST_CASE("The web run shazam can start from a snapshot with the ball moving, as it takes an Alto several minutes, and its help says how to stop it and how to draw another") {
+TEST_CASE("The web run shazam can start from a snapshot with the ball moving, as it takes an Alto several minutes, and its help says how to draw another") {
   const Room room = roomOfRun("shazam.json");
   REQUIRE(room.snapshots().size() == 2);
   CHECK(room.snapshots()[0].file() == "snapshots/shazam-ball.snapshot");
@@ -556,21 +544,18 @@ TEST_CASE("The web run shazam can start from a snapshot with the ball moving, as
   CHECK(room.snapshots()[0].help().find("BLUE") != std::string::npos);
 }
 
-TEST_CASE("The web run simpulafns can start from a snapshot with its polygons moving, as it takes an Alto two minutes, and its help says how to add another and let them go on") {
+TEST_CASE("The web run simpulafns can start from a snapshot with its polygons moving, as it takes an Alto two minutes") {
   const Room room = roomOfRun("simpulafns.json");
   REQUIRE(room.snapshots().size() == 1);
   CHECK(room.snapshots()[0].file() == "snapshots/simpulafns-eight-polygons.snapshot");
-  CHECK(room.snapshots()[0].help().find("`Simpula schedule blob`") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("`done`") != std::string::npos);
 }
 
-TEST_CASE("The web run smalltalk-74 can start from a snapshot with its menu repaired, and its help says that the repair is the one Dan Ingalls found, that the disk as it was kept does not have it, and how to choose do it") {
+TEST_CASE("The web run smalltalk-74 can start from a snapshot with its menu repaired, and its help says that the repair is the one Dan Ingalls found, and that the disk as it was kept does not have it") {
   const Room room = roomOfRun("smalltalk-74.json");
   REQUIRE(room.snapshots().size() == 1);
   CHECK(room.snapshots()[0].file() == "snapshots/smalltalk-74-repaired.snapshot");
   CHECK(room.snapshots()[0].help().find("Dan Ingalls") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("as it was kept") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("hold YELLOW") != std::string::npos);
 }
 
 TEST_CASE("The web run smalltalk-74 asks for the spiral before the screen of the article, in its help and in the one of its snapshot, as the original falls into Swat without it") {
@@ -591,32 +576,25 @@ TEST_CASE("The web run pygmalion can start from two snapshots, as it takes an Al
   CHECK(room.snapshots()[1].help().find("`Eval (6)`") != std::string::npos);
 }
 
-TEST_CASE("The web runs twang and sampling-music can start from a snapshot with the fugue read, as it takes an Alto two and a half minutes, and its help says how to play it, stop it and change its sound") {
+TEST_CASE("The web runs twang and sampling-music can start from a snapshot with the fugue read, as it takes an Alto two and a half minutes") {
   for (const std::string& file : std::vector<std::string>{ "twang", "sampling-music" }) {
     CAPTURE(file);
     const Room room = roomOfRun(file + ".json");
     REQUIRE(room.snapshots().size() == 1);
     CHECK(room.snapshots()[0].file() == "snapshots/" + file + "-ready.snapshot");
-    CHECK(room.snapshots()[0].help().find("`fuga10 p`") != std::string::npos);
-    CHECK(room.snapshots()[0].help().find("RED stops it") != std::string::npos);
-    CHECK(room.snapshots()[0].help().find("`orgman timbre '") != std::string::npos);
   }
 }
 
-TEST_CASE("The web run score-editor can start from a snapshot with a song for two voices written, and its help says that the song is not PARC's, how to hear it and how to start an empty one") {
+TEST_CASE("The web run score-editor can start from a snapshot with a song for two voices written, and its help says that the song is not PARC's and how to start an empty one") {
   const Room room = roomOfRun("score-editor.json");
   REQUIRE(room.snapshots().size() == 1);
   CHECK(room.snapshots()[0].file() == "snapshots/score-editor-song.snapshot");
-  CHECK(room.snapshots()[0].help().find("RED on `once`") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("not PARC's") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("`\"mysong _ chorus 1`") != std::string::npos);
 }
 
-TEST_CASE("The web run speech-chip can start from a snapshot with the whole chip drawn, which takes an Alto a long time, and its help says how to see its mouth, the name of its author and its pads") {
+TEST_CASE("The web run speech-chip can start from a snapshot with the whole chip drawn, which takes an Alto a long time") {
   const Room room = roomOfRun("speech-chip.json");
   REQUIRE(room.snapshots().size() == 1);
   CHECK(room.snapshots()[0].file() == "snapshots/speech-chip.snapshot");
-  CHECK(room.snapshots()[0].help().find("RED on `Bot`, type `10` and press ESC") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("hold SPACE and click BLUE") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("a mouth with its teeth") != std::string::npos);
 }

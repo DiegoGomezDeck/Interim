@@ -12,6 +12,8 @@
 const std::string SnapshotChecks::TIME_SERVER_ROOM       = "?room=rooms/time-server.json";
 const std::string SnapshotChecks::TIME_SERVER_FILE       = "snapshots/time-server.snapshot";
 const std::string SnapshotChecks::GATEWAY_PACK           = "disks/diablo/good/gateway.dsk44";
+const std::string SnapshotChecks::PYGMALION_ROOM         = "?room=runs/pygmalion.json";
+const std::string SnapshotChecks::PYGMALION_FACTORIAL    = "snapshots/pygmalion-factorial-of-3.snapshot";
 const std::string SnapshotChecks::PREPARED_ROOM          = "?room=rooms/prepared.json";
 const std::string SnapshotChecks::PREPARED               = R"json({"name":"Prepared","help":"Type `Ftp` here.","machines":[{"label":"Here","drive0":null},{"label":"There","drive0":null}],
   "snapshots":[{"label":"Both ready","file":"snapshots/ready.snapshot","help":"Type `102#` <b>here</b>"},{"label":"Not saved","file":"snapshots/missing.snapshot"},{"label":"Half ready","file":"snapshots/half.snapshot"}]})json";
@@ -66,6 +68,17 @@ const std::string SnapshotChecks::SHOWN_SNAPSHOT_HELP    = R"js(() => {
     above:  part.getBoundingClientRect().bottom <= document.getElementById('roomGuide').getBoundingClientRect().top
   };
 })js";
+const std::string SnapshotChecks::STEPS_LEFT             = R"js(() => {
+  const guide  = document.getElementById('roomGuide');
+  const folded = guide.querySelector('details.skipped');
+  return {
+    first:   guide.querySelector('button.type').textContent,
+    typed:   Array.from(guide.querySelectorAll('button.type')).filter(button => folded === null || !folded.contains(button)).map(button => button.textContent),
+    folded:  folded === null ? '' : folded.querySelector('summary').textContent,
+    open:    folded !== null && folded.open,
+    buttons: folded === null ? 0 : folded.querySelectorAll('button.type').length
+  };
+})js";
 const std::string SnapshotChecks::LAST_START_SCROLLED_TO = R"js(() => {
   const choice  = document.getElementById('roomChoice');
   const buttons = Array.from(choice.querySelectorAll('button'));
@@ -117,6 +130,8 @@ void SnapshotChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLobbySaysWhyASnapshotFromTheComputerDoesNotOpen(report); });
   checks.add([this](Report& report) { testRoomPageTakesOneChoiceAtATime(report); });
   checks.add([this](Report& report) { testRoomPanelShowsTheHelpOfTheSnapshotAboveTheRooms(report); });
+  checks.add([this](Report& report) { testRoomPanelLeavesTheStepsASnapshotHasDone(report); });
+  checks.add([this](Report& report) { testRoomPanelFoldsTheWholeHelpFromASnapshotOfTheUser(report); });
   checks.add([this](Report& report) { testRoomPageOffersTheStartsWholeOnAPhone(report); });
 }
 
@@ -447,9 +462,48 @@ void SnapshotChecks::testRoomPanelShowsTheHelpOfTheSnapshotAboveTheRooms(Report&
   room.page().click(SECOND_START);
   statusOnceNotFetching(room);
   const JSON shown = room.page().evaluate(SHOWN_SNAPSHOT_HELP);
-  report.check("room: once a room starts from a snapshot its panel shows, above the help of the room, the label of the snapshot and its help, which says what is left to do",
-               shown == JSON::object({ { "shown", true }, { "label", named["label"] }, { "codes", JSON::array({ "SetTime" }) }, { "starts", true }, { "above", true } }), shown.stringify());
+  report.check("room: once a room starts from a snapshot its panel shows, above the help of the room, the label of the snapshot and its help, which says what is ready",
+               shown == JSON::object({ { "shown", true }, { "label", named["label"] }, { "codes", JSON::array({}) }, { "starts", true }, { "above", true } }), shown.stringify());
   room.checkNoPageErrors(report);
+}
+
+bool SnapshotChecks::skipsWithoutTheFactorialOfPygmalion(Report& report, const std::string& what) const {
+  if (_resources.has("restricted/" + PYGMALION_FACTORIAL)) {
+    return false;
+  }
+  report.log("SKIP room: " + what + " (no " + PYGMALION_FACTORIAL + " in " + _resources.folder() + "/restricted)");
+  return true;
+}
+
+void SnapshotChecks::testRoomPanelLeavesTheStepsASnapshotHasDone(Report& report) const {
+  if (skipsWithoutTheFactorialOfPygmalion(report, "the panel leaves the steps a snapshot has done")) {
+    return;
+  }
+  const Room room(_tests, PYGMALION_ROOM, { { "**/app/snapshots.json", Route::fulfill(200, "application/json", "[\"" + PYGMALION_FACTORIAL + "\"]") } });
+  choiceOf(room);
+  room.page().click(SECOND_START);
+  statusOnceNotFetching(room);
+  const JSON left = room.page().evaluate(STEPS_LEFT);
+  report.check("room: from a snapshot of the demo its help starts at the first step left, and folds the steps already done, with nothing to press",
+               left["first"] == JSON("Type Eval (6)`") && left["folded"] == JSON("The other steps of the demo") && left["open"] == JSON(false) && left["buttons"] == JSON(0) && left["typed"].stringify().find("init") == std::string::npos, left.stringify());
+  const JSON offered = room.page().evaluate("() => document.querySelector('#altoCard0 .ownHelp').textContent");
+  report.check("room: the card of an Alto of a snapshot does not tell how to start it from scratch", offered == JSON(""), offered.stringify());
+  const std::string named = room.page().textContent("#altoTitle0 .snapshot");
+  report.check("room: the title bar of an Alto names the snapshot it started from", named == "Factorial of 3", named);
+  room.checkNoPageErrors(report);
+}
+
+void SnapshotChecks::testRoomPanelFoldsTheWholeHelpFromASnapshotOfTheUser(Report& report) const {
+  if (skipsWithoutTheFactorialOfPygmalion(report, "the panel folds the help from scratch for a snapshot of the user")) {
+    return;
+  }
+  const TemporaryFolder folder;
+  const auto            page = _tests.newPage();
+  page->goTo("/app/index.html");
+  openedFromTheLobby(*page, folder.write("my icons.snapshot", bytesIn("restricted/" + PYGMALION_FACTORIAL)));
+  const JSON left = page->evaluate(STEPS_LEFT);
+  report.check("room: from a snapshot of the user, whose steps done nobody knows, the whole help is folded as how to do it from scratch",
+               left["folded"] == JSON("How to do it from scratch") && left["open"] == JSON(false) && left["typed"] == JSON::array({}), left.stringify());
 }
 
 void SnapshotChecks::testRoomPageOffersTheStartsWholeOnAPhone(Report& report) const {

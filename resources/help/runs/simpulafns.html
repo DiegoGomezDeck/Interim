@@ -1,8 +1,7 @@
 <p>Eight polygons on the screen, and only one moves at a time: the one whose turn comes first. When it has moved it says when it wants to move again, and it goes back to the list. This is how a computer simulates a hospital or a queue, and here you see the list at work.</p>
 <details data-include="disks"></details>
-<p>If you opened it from the snapshot, the polygons already move: go to step 5.</p>
 <ol>
-  <li>
+  <li data-skipped="simpulafns-eight-polygons">
     <h3>Start Smalltalk-72</h3>
     <p>Answer the date and call it:</p>
     <p><code class="type">12/18 1200</code></p>
@@ -11,7 +10,7 @@
     <p><code class="type">junta</code></p>
     <p class="see"><samp>Welcome to SMALLTALK [May 5]</samp>, in a window near the bottom.</p>
   </li>
-  <li>
+  <li data-skipped="simpulafns-eight-polygons">
     <h3>Load the simulator</h3>
     <p>The two printed pages:</p>
     <p><code class="type">filin 'simpulafns.st'`</code></p>
@@ -20,13 +19,13 @@
     <p><code class="type">filin 'manual.st'`</code></p>
     <p class="see">The window again, empty, in a few seconds.</p>
   </li>
-  <li>
+  <li data-skipped="simpulafns-eight-polygons">
     <h3>Put two polygons in the list</h3>
     <p>Do it twice:</p>
     <p><code class="type">Simpula schedule blob`</code></p>
     <p class="see">A short line, or none that you can see: each new polygon starts with one side. Nothing moves yet.</p>
   </li>
-  <li>
+  <li data-skipped="simpulafns-eight-polygons">
     <h3>Let the time run</h3>
     <p><code class="type">PUT USER "DO "(kbck ? (ev) Simpula activate)`</code></p>
     <p class="see">The two polygons jump about, each with one side more at every jump: a line there and back, a triangle, a square, up to nine sides. Then it starts again from none.</p>

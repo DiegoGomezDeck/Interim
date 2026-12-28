@@ -28,6 +28,13 @@ std::vector<InfoLine> InfoText::ofAltoOfARoom(const Run& run) {
   return lines;
 }
 
+std::vector<InfoLine> InfoText::ofAltoOfARoomFromASnapshot(const Run& run) {
+  std::vector<InfoLine> lines;
+  addMarked(&lines, InfoStyle::DESCRIPTION, run.description());
+  addMachine(&lines, run);
+  return lines;
+}
+
 void InfoText::addMachine(std::vector<InfoLine>* lines, const Run& run) {
   lines->push_back(field("Model", model(run)));
   lines->push_back(field("Drive 0", packIn(run.drive0())));

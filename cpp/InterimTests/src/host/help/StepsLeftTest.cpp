@@ -40,6 +40,16 @@ TEST_CASE("StepsLeft of a snapshot that the help does not know folds the help fr
   CHECK(leftFrom("mine.snapshot") == "<details class=\"skipped\"><summary>How to do it from scratch</summary>\n" + leftFrom("") + "\n</details>");
 }
 
+TEST_CASE("StepsLeft gives a step the turn it opens only from a snapshot, as the one that opened it from scratch is folded") {
+  const std::string room = "<ol>\n  <li data-skipped=\"ready\" data-machine=\"1\" data-turn=\"Start it, and draw.\">\n  </li>\n  <li data-machine=\"1\" data-turn-left=\"Draw.\">\n  </li>\n</ol>";
+  CHECK(StepsLeft(room, "").fragment() == "<ol>\n  <li data-machine=\"1\" data-turn=\"Start it, and draw.\">\n  </li>\n  <li data-machine=\"1\">\n  </li>\n</ol>");
+  CHECK(StepsLeft(room, "ready").fragment().rfind("<ol>\n  <li data-machine=\"1\" data-turn=\"Draw.\">\n  </li>\n</ol>", 0) == 0);
+}
+
+TEST_CASE("StepsLeft of a snapshot with every step done has no empty list") {
+  CHECK(StepsLeft("<ol>\n  <li data-skipped=\"ready\">\n  </li>\n</ol>\n<p>Draw.</p>", "ready").fragment() == "<details class=\"skipped\"><summary>The other steps of the demo</summary>\n<ol>\n  <li>\n  </li>\n</ol>\n</details>\n<p>Draw.</p>");
+}
+
 TEST_CASE("StepsLeft says no turn for a step that is folded, and keeps its Alto") {
   const std::string room = "<ol>\n  <li data-skipped=\"ready\" data-machine=\"1\" data-turn=\"Start it.\">\n  </li>\n  <li data-machine=\"0\" data-turn=\"Write.\">\n  </li>\n</ol>";
   CHECK(StepsLeft(room, "ready").fragment() == "<ol>\n  <li data-machine=\"0\" data-turn=\"Write.\">\n  </li>\n</ol>\n<details class=\"skipped\"><summary>The other steps of the demo</summary>\n<ol>\n  <li data-machine=\"1\">\n  </li>\n</ol>\n</details>");

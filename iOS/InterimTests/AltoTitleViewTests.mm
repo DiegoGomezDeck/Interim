@@ -27,6 +27,29 @@ static const CGFloat ROUNDING = 0.01;
   XCTAssertEqualObjects(_title.nameButton.configuration.image, [UIImage systemImageNamed:@"chevron.down"]);
 }
 
+- (void)testNamesTheSnapshotItStartedFromUnderItsLabelInASmallerFont {
+  XCTAssertNil(_title.nameButton.configuration.attributedSubtitle);
+  [_title nameTheSnapshot:@"Factorial of 3"];
+  NSAttributedString* name = _title.nameButton.configuration.attributedSubtitle;
+  UIFont*             font = [name attribute:NSFontAttributeName atIndex:0 effectiveRange:nil];
+  XCTAssertEqualObjects(name.string, @"Factorial of 3");
+  XCTAssertEqual(font.pointSize, 11);
+}
+
+- (void)testFitsTheNameOfTheSnapshotInTheHeightOfTheTitle {
+  [_title nameTheSnapshot:@"Factorial of 3"];
+  [_title placeIn:ABOVE turned:NO];
+  [_title layoutIfNeeded];
+  XCTAssertLessThanOrEqual([_title.nameButton sizeThatFits:CGSizeZero].height, 38);
+}
+
+- (void)testDoesNotNameTheSnapshotOfAThumbnail {
+  [_title nameTheSnapshot:@"Factorial of 3"];
+  [_title placeIn:NARROW turned:NO];
+  [_title layoutIfNeeded];
+  XCTAssertNil(_title.nameButton.configuration.attributedSubtitle);
+}
+
 - (void)testTakesTheWholePlaceAboveItsScreen {
   [_title placeIn:ABOVE turned:NO];
   XCTAssertEqualWithAccuracy(CGRectGetMinX(_title.frame), 100, ROUNDING);

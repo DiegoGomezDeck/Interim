@@ -14,6 +14,8 @@ private:
   static const std::string STEP_END;
   static const std::string STEPS_END;
   static const std::string TURN;
+  static const std::string TURN_LEFT;
+  static const std::string NO_STEPS;
   static const std::string COMMAND;
   static const std::string SKIPPED_COMMAND;
   static const std::string SKIPPED_STEPS;
@@ -35,6 +37,10 @@ private:
   void addIfOfThisStart();
 
   void addEndOfTheSteps();
+
+  void closeTheStepsLeft();
+
+  void addTurnOfThisStart();
 
   std::string takeStep();
 

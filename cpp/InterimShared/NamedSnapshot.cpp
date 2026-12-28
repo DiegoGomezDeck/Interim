@@ -3,8 +3,9 @@
 #include "RestrictedPath.hpp"
 
 
-NamedSnapshot::NamedSnapshot(const std::string& label, const std::string& file, const std::string& help) :
+NamedSnapshot::NamedSnapshot(const std::string& label, const std::string& name, const std::string& file, const std::string& help) :
   _label(label),
+  _name(name),
   _file(file),
   _help(help)
 {
@@ -12,6 +13,7 @@ NamedSnapshot::NamedSnapshot(const std::string& label, const std::string& file, 
 
 NamedSnapshot::NamedSnapshot(const NamedSnapshot& other) :
   _label(other._label),
+  _name(other._name),
   _file(other._file),
   _help(other._help)
 {
@@ -19,6 +21,10 @@ NamedSnapshot::NamedSnapshot(const NamedSnapshot& other) :
 
 const std::string& NamedSnapshot::label() const {
   return _label;
+}
+
+const std::string& NamedSnapshot::name() const {
+  return _name;
 }
 
 const std::string& NamedSnapshot::file() const {

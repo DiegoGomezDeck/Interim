@@ -130,7 +130,7 @@ TEST_CASE("Room of a run has one lane, its one machine") {
 
 TEST_CASE("Room with the snapshots of a run is the same room, which names them") {
   const Room alone = smalltalkAlone();
-  const Room room  = alone.withSnapshots(std::vector<NamedSnapshot>({ NamedSnapshot("Started", "snapshots/started.snapshot", "") }));
+  const Room room  = alone.withSnapshots(std::vector<NamedSnapshot>({ NamedSnapshot("Started", "Started", "snapshots/started.snapshot", "") }));
   REQUIRE(room.snapshots().size() == 1);
   CHECK(room.snapshots()[0].file() == "snapshots/started.snapshot");
   CHECK(room.name() == "Executive and Smalltalk-76");

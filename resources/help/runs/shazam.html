@@ -1,9 +1,8 @@
 <p>A drawing, a gesture with the hand, and the drawing moves: this is how children were to make their own cartoons, in 1974. You draw a ball, you show with the mouse how it bounces, and it does not stop any more.</p>
 <details data-include="disks"></details>
 <details data-include="shazam-pack"></details>
-<p>If you opened it from the snapshot, the ball already moves: go to step 6 to change it, or type <code>reset</code> and LF and make your own from step 3. If you opened the basketball of PARC, it already spins: go to step 9 to draw on it.</p>
 <ol>
-  <li>
+  <li data-skipped="shazam-ball shazam-basketball">
     <h3>Load the microcode</h3>
     <p>Answer the date:</p>
     <p><code class="type">12/18 1200</code></p>
@@ -11,7 +10,7 @@
     <p><code class="type">RAMLOAD/N NLRGCODE.MB/F 20/S 0/V</code></p>
     <p class="see">It starts again by itself. Wait for the <samp>&gt;</samp>, some forty seconds.</p>
   </li>
-  <li>
+  <li data-skipped="shazam-ball shazam-basketball">
     <h3>Open SHAZAM</h3>
     <p><code class="type">RESUME ASMALL.SV</code></p>
     <p class="see"><samp>WELCOME TO SHAZAM</samp>, in a window near the bottom, in ten seconds.</p>
@@ -19,7 +18,7 @@
     <p><code class="type">init`</code></p>
     <p class="see"><samp>SHAZAM at your service</samp>, in half a minute. The ` at the end of a line is <kbd>Shift</kbd>+LF, which runs it, as <kbd>↓</kbd> does: <kbd>Return</kbd> does not.</p>
   </li>
-  <li>
+  <li data-skipped="shazam-ball shazam-basketball">
     <h3>Start a movie</h3>
     <p>One of a single frame, with a name:</p>
     <p><code class="type">movie 1`</code></p>
@@ -27,14 +26,14 @@
     <p class="see">A window, at the left. Bring the mouse into it and its menu shows, nine little pictures. There, press <b class="red">RED</b> on copy, the two sheets in the middle of the last row.</p>
     <p class="see"><samp>SHOW PAINT WINDOW</samp>, and a second window at the right, to draw.</p>
   </li>
-  <li>
+  <li data-skipped="shazam-ball shazam-basketball">
     <h3>Draw a ball</h3>
     <p>In the window at the right, press <b class="red">RED</b> on draw, in the center of its menu.</p>
     <p class="see">A strip above, with five brushes and seven tones.</p>
     <p>Hold <b class="red">RED</b> to draw. Press <b class="yellow">YELLOW</b> on the strip to change the brush or the tone. The <samp>T</samp> erases. Make the ball small, in the middle, and press <b class="blue">BLUE</b> when it is ready.</p>
     <p class="see">The same ball in the window at the left.</p>
   </li>
-  <li>
+  <li data-skipped="shazam-ball shazam-basketball">
     <h3>Make it bounce</h3>
     <p>In the window at the left press <b class="red">RED</b> on move, the check mark in the middle of the first row.</p>
     <p class="see"><samp>MOVEMENT</samp></p>
@@ -44,12 +43,12 @@
     <p><code class="type">60`</code></p>
     <p class="see">The ball repeats your gesture, again and again, seven or eight frames a second.</p>
   </li>
-  <li>
+  <li data-skipped="shazam-basketball">
     <h3>Draw while it moves</h3>
     <p>In the window at the right, press <b class="red">RED</b> on draw again, and give the ball two eyes. <b class="blue">BLUE</b> to finish.</p>
     <p class="see">All the frames have the same drawing, so the ball that bounces has eyes too.</p>
   </li>
-  <li>
+  <li data-skipped="shazam-basketball">
     <h3>Keep it on the disk</h3>
     <p>With the mouse over the window where you type:</p>
     <p><code class="type">movieout 'ball.mov' ball`</code></p>
@@ -61,7 +60,7 @@
     <p><code class="type">ball`</code></p>
     <p class="see">The ball bounces again.</p>
   </li>
-  <li>
+  <li data-skipped="shazam-ball shazam-basketball">
     <h3>See a movie of PARC</h3>
     <p>Xerox left one on a disk of music, <samp>basketball.movie</samp>: three drawings of a ball that spins. <code>moviein</code> cannot read it. The original order stops in an error here, and the one that altorb wrote in its place expects another end of line. The four lines below do its work. Forget the movies you have:</p>
     <p><code class="type">reset`</code></p>
@@ -76,7 +75,7 @@
     <p class="see">The basketball spins, in a quarter of a minute.</p>
     <p>The disk inside the snapshot of the ball that bounces was made before and has no <samp>basketball.movie</samp>: start from scratch, or open the snapshot of the basketball.</p>
   </li>
-  <li>
+  <li data-skipped="shazam-ball">
     <h3>Draw on the basketball</h3>
     <p>Bring the mouse into its window, and press <b class="red">RED</b> on the stairs, at the left of the menu.</p>
     <p class="see"><samp>STEP TO FRAME</samp>, and the ball stops.</p>
@@ -89,7 +88,7 @@
 <p>From left to right and from top to bottom:</p>
 <ul>
   <li>Move the window with its drawing: hold <b class="red">RED</b> and carry it.</li>
-  <li>Move the drawing: step 5.</li>
+  <li>Move the drawing, to make it bounce.</li>
   <li>Put the window to sleep. <code>ball wakeup</code> and LF brings it back.</li>
   <li>Stop, and go to the next frame. Press it for an instant, or it goes on to the one after.</li>
   <li>Choose the drawing of this frame: hold <b class="red">RED</b> until it is the one you want. Then <b class="blue">BLUE</b> takes it as it is, and <b class="yellow">YELLOW</b> takes a copy of it, to change it.</li>

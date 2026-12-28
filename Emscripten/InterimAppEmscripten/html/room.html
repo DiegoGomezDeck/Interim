@@ -61,6 +61,9 @@
       .altoTitle button { min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
       .altoTitle .name { flex: 1; justify-content: flex-start; gap: 6px; padding-inline-start: 10px; }
       .altoTitle .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-inline-end: 8px; }
+      .altoTitle .snapshot { display: block; overflow: hidden; font-size: 11px; font-weight: 400; line-height: 13px; text-overflow: ellipsis; }
+      .altoTitle .snapshot:empty, .altoTitle.tiny .snapshot { display: none; }
+      .altoTitle .label:has(> .snapshot:not(:empty)) { line-height: 17px; }
       .altoTitle .speed { display: flex; flex: none; align-items: center; gap: 6px; block-size: 28px; margin-inline-start: auto; padding-inline: 8px; border-radius: 6px; background: var(--background); color: var(--accent); font-size: 12px; font-weight: 400; line-height: 16px; font-variant-numeric: tabular-nums; }
       .altoTitle .speed.unmeasured, .altoTitle.brief .speed, .altoTitle.tiny .icon, .altoTitle.tiny .alone { display: none; }
       .altoTitle .bars { position: relative; display: flex; align-items: flex-end; justify-content: flex-end; gap: 1px; block-size: 14px; }
@@ -366,7 +369,7 @@
       var NOT_HALTED    = { machine: -1, text: "" };
       var SNAPSHOTS     = "snapshots.json";
       var NO_PROMS      = [];
-      var FROM_SCRATCH  = "";
+      var FROM_SCRATCH  = { label: "", name: "", file: "" };
       var NONE_SAVED    = [];
       var NOT_HERE      = null;
 
@@ -494,8 +497,8 @@
           canvas.className = "splash";
           canvas.width     = 606;
           canvas.height    = 808;
-          titles[machine]  = AltoTitle(machine, labels[machine], toggleCard, toggleAlone);
-          cards[machine]   = AltoCard(machine, labels[machine], machineRuns[machine], count > 1, { type: typeOn, goToTheTurn: goToTheTurn, power: powerOnOrAsk, ask: askTheAlto, changePack: changePack, saveTheScreen: saveTheScreen, close: closeTheCard });
+          titles[machine]  = AltoTitle(machine, labels[machine], startedFrom.name, toggleCard, toggleAlone);
+          cards[machine]   = AltoCard(machine, labels[machine], machineRuns[machine], count > 1, startedFrom === FROM_SCRATCH, { type: typeOn, goToTheTurn: goToTheTurn, power: powerOnOrAsk, ask: askTheAlto, changePack: changePack, saveTheScreen: saveTheScreen, close: closeTheCard });
           offs[machine]    = AltoOff(machine, labels[machine], powerOn);
           screens.append(canvas, offs[machine].element, titles[machine].element, cards[machine].element);
         }
@@ -1138,12 +1141,12 @@
         document.getElementById("roomBackgroundCredit").textContent = plan.backgroundCredit;
       }
 
-      function showTheRoom(url, plan, snapshotFile) {
+      function showTheRoom(url, plan) {
         Module.showMarkedText(document.getElementById("roomPanelDescription"), plan.description);
         document.getElementById("roomInfo").hidden = false;
         document.getElementById("roomHelp").hidden = false;
         OriginsList(document.getElementById("roomOriginsList")).show(plan.origins);
-        help.show(url, plan.labels, plan.help, machineRuns.map(function(run) { return run.commands; }), snapshotFile).then(takeTheHelp);
+        help.show(url, plan.labels, plan.help, machineRuns.map(function(run) { return run.commands; }), startedFrom.file).then(takeTheHelp);
       }
 
       function offerTheStoryOf(plan) {
@@ -1204,7 +1207,7 @@
             fetching.abort();
             choice.close();
             showTheHelpOf(snapshot, opened.notes);
-            startFromSnapshot(url, opened, snapshot.label, snapshot.file).catch(showThatItIsNotStarted);
+            startFromSnapshot(url, opened, snapshot).catch(showThatItIsNotStarted);
           }, function(failure) {
             refuse(failure.message);
             log.snapshotRefused(snapshot.label, failure.message);
@@ -1234,9 +1237,9 @@
         });
       }
 
-      function startFromSnapshot(url, opened, name, file) {
-        introduceTheRoom(url, opened.text, file);
-        log.startsFromSnapshot(url, opened.text, name);
+      function startFromSnapshot(url, opened, snapshot) {
+        introduceTheRoom(url, opened.text, snapshot);
+        log.startsFromSnapshot(url, opened.text, snapshot.label);
         showStatus("Starting from the snapshot ...");
         return showTheAltos(url, opened.text).then(function() {
           return Promise.all([opened.hasPROMs ? NO_PROMS : fetchPROMsOf(machineRuns), wholeSnapshot(url, opened)]);
@@ -1275,19 +1278,20 @@
           if (carried.notes !== "") {
             showTheHelpOf({ label: label, help: "" }, carried.notes);
           }
-          return startFromSnapshot(carried.file, { bytes: bytes, text: carried.text, hasPROMs: carried.hasPROMs, packs: carried.packs }, label, name);
+          return startFromSnapshot(carried.file, { bytes: bytes, text: carried.text, hasPROMs: carried.hasPROMs, packs: carried.packs }, { label: label, name: label, file: name });
         }).catch(showThatItIsNotStarted);
       }
 
-      function introduceTheRoom(url, text, snapshotFile) {
+      function introduceTheRoom(url, text, snapshot) {
         var plan    = readRoom(url, text);
         room        = { url: url, text: text };
         labels      = plan.labels;
+        startedFrom = snapshot;
         machineRuns = plan.runs.map(readable);
         drives      = machineRuns.map(drivesOf);
         document.getElementById("roomName").textContent = plan.name;
         showBackgroundOf(plan);
-        showTheRoom(url, plan, snapshotFile);
+        showTheRoom(url, plan);
         offerTheStoryOf(plan);
         return plan;
       }
@@ -1366,6 +1370,7 @@
 
       var PARAMETERS             = new URLSearchParams(location.search);
       var labels                 = [];
+      var startedFrom            = FROM_SCRATCH;
       var machineRuns            = [];
       var drives                 = [];
       var lanes                  = [];

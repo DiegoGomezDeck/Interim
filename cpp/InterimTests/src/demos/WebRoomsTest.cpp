@@ -58,12 +58,11 @@ TEST_CASE("The web's time-server room puts the Mesa Alto Gateway, with the 3K co
   CHECK(room.machine(1).run().hostAddress() == 0101);
 }
 
-TEST_CASE("The web's time-server room names one snapshot, the room once UseCurrent! was clicked at the Gateway, and its help says the one command left, SetTime at station 101 (rooms/time-server.json)") {
+TEST_CASE("The web's time-server room names one snapshot, the room once UseCurrent! was clicked at the Gateway, and its help says so (rooms/time-server.json)") {
   const Room room = WebRooms::room("time-server.json");
   REQUIRE(room.snapshots().size() == 1);
   CHECK(room.snapshots()[0].file() == "snapshots/time-server.snapshot");
   CHECK(room.snapshots()[0].help().find("UseCurrent!") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("On station 101 type `SetTime`") != std::string::npos);
 }
 
 TEST_CASE("The web's network-names room puts the Mesa Alto Gateway, the host 1 of its NewGateway.txt, and two Alto IIs on the diagnostics disk on the room's cable, as the hosts its Pup-Network.txt names Alan, 101, and Adele, 102") {
@@ -91,28 +90,22 @@ TEST_CASE("The web's network-netexec room puts the Mesa Alto Gateway, the boot s
   CHECK(room.machine(1).run().hostAddress() == 0101);
 }
 
-TEST_CASE("The web's network-mail room can start from a snapshot with its servers in operation and Laurel open for both, and its help says to write the letter as Alan") {
+TEST_CASE("The web's network-mail room can start from a snapshot with its servers in operation and Laurel open for both") {
   const Room room = WebRooms::room("network-mail.json");
   REQUIRE(room.snapshots().size() == 1);
   CHECK(room.snapshots()[0].file() == "snapshots/network-mail.snapshot");
-  CHECK(room.snapshots()[0].help().find("On Alan click New form") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("Click CopiesTo with YELLOW and type `d`, to delete it") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("On Adele click New mail") != std::string::npos);
 }
 
-TEST_CASE("The web's network-netexec room can start from a snapshot with its Gateway in operation, and its help says to start NetExec at station 101 (rooms/network-netexec.json)") {
+TEST_CASE("The web's network-netexec room can start from a snapshot with its Gateway in operation (rooms/network-netexec.json)") {
   const Room room = WebRooms::room("network-netexec.json");
   REQUIRE(room.snapshots().size() == 1);
   CHECK(room.snapshots()[0].file() == "snapshots/network-netexec.snapshot");
-  CHECK(room.snapshots()[0].help().find("On station 101 type `NetExec`") != std::string::npos);
 }
 
-TEST_CASE("The web's network-control room can start from a snapshot with its Gateway in operation, and its help says to start PupWatch at station 102 and GateControl at station 101") {
+TEST_CASE("The web's network-control room can start from a snapshot with its Gateway in operation (rooms/network-control.json)") {
   const Room room = WebRooms::room("network-control.json");
   REQUIRE(room.snapshots().size() == 1);
   CHECK(room.snapshots()[0].file() == "snapshots/network-control.snapshot");
-  CHECK(room.snapshots()[0].help().find("On station 102 type `PupWatch`") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("On station 101 type `GateControl`") != std::string::npos);
 }
 
 TEST_CASE("The web's network-messenger room puts the Mesa Alto Gateway, on its pack that turns the display off, and two Alto IIs on the room's cable, Alan, 101, on the diagnostics disk, and Adele, 102, on the one whose user.cm starts Messenger when somebody calls") {
@@ -331,13 +324,10 @@ TEST_CASE("The web's rooms with the server Ivy say in their help the scripts tha
   }
 }
 
-TEST_CASE("The web's network-poppy room can start from a snapshot with its servers in operation and Poppy open for both, and its help says to click Info, to add a link and to share it") {
+TEST_CASE("The web's network-poppy room can start from a snapshot with its servers in operation and Poppy open for both") {
   const Room room = WebRooms::room("network-poppy.json");
   REQUIRE(room.snapshots().size() == 1);
   CHECK(room.snapshots()[0].file() == "snapshots/network-poppy.snapshot");
-  CHECK(room.snapshots()[0].help().find("On Alan click Info with RED") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("click Directories, which has a line about fonts, and then AsHere") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("On Adele, only now, click Info with RED") != std::string::npos);
 }
 
 TEST_CASE("The web's network-telesil room puts two Alto IIs with TeleSil, with the 3K control RAM its Mesa needs, on the room's cable as stations 101 and 102, and says that TeleSil is adapted") {
@@ -349,11 +339,10 @@ TEST_CASE("The web's network-telesil room puts two Alto IIs with TeleSil, with t
   CHECK(room.description().find("It is an adaptation of ours") != std::string::npos);
 }
 
-TEST_CASE("The web's network-telesil room can start from a snapshot with its two Altos connected, and its help says to draw a line with YELLOW") {
+TEST_CASE("The web's network-telesil room can start from a snapshot with its two Altos connected") {
   const Room room = WebRooms::room("network-telesil.json");
   REQUIRE(room.snapshots().size() == 1);
   CHECK(room.snapshots()[0].file() == "snapshots/network-telesil.snapshot");
-  CHECK(room.snapshots()[0].help().find("Hold YELLOW") != std::string::npos);
 }
 
 TEST_CASE("The web's network-grapevine room puts on the room's cable the Mesa Alto Gateway of net 14, two servers of Grapevine, Chelois with the registry of PARC and Aurora with none yet, at the addresses 41 and 2, with the 3K control RAM their Mesa needs, and an Alto II with Chat") {
@@ -375,23 +364,17 @@ TEST_CASE("The web's network-grapevine room puts on the room's cable the Mesa Al
   CHECK(room.machine(3).run().hostAddress() == 0101);
 }
 
-TEST_CASE("The web's network-grapevine room can start from a snapshot with both servers running, and its help says to turn Chelois off and to ask Aurora the same") {
+TEST_CASE("The web's network-grapevine room can start from a snapshot with both servers running") {
   const Room room = WebRooms::room("network-grapevine.json");
   REQUIRE(room.snapshots().size() == 1);
   CHECK(room.snapshots()[0].file() == "snapshots/network-grapevine.snapshot");
-  CHECK(room.snapshots()[0].help().find("turn Chelois off") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("ask Aurora, `2#`") != std::string::npos);
 }
 
-TEST_CASE("The web's Smalltalk room can start from a snapshot with the four Smalltalks open and the menu of Smalltalk-74 repaired, and its help says one thing to do in each") {
+TEST_CASE("The web's Smalltalk room can start from a snapshot with the four Smalltalks open and the menu of Smalltalk-74 repaired, and its help says whose the repair is") {
   const Room room = WebRooms::room("smalltalks.json");
   REQUIRE(room.snapshots().size() == 1);
   CHECK(room.snapshots()[0].file() == "snapshots/four-smalltalks-repaired.snapshot");
-  CHECK(room.snapshots()[0].help().find("`for i to 4 (@ turn 90 go 100)`") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("`@ wide 1. for i to 100 do (@ go i*3 turn 89)`") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("the repair that Dan Ingalls found") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("press RED at a corner, drag and release, and the rectangle inverts") != std::string::npos);
-  CHECK(room.snapshots()[0].help().find("`3+4` is written and selected") != std::string::npos);
 }
 
 TEST_CASE("The Smalltalk-74 of the web's Smalltalk room has the help of the run smalltalk-74") {

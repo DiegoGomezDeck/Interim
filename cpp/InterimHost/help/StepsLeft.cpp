@@ -7,9 +7,11 @@ const std::string StepsLeft::STEP            = "\n  <li";
 const std::string StepsLeft::STEP_END        = "\n  </li>";
 const std::string StepsLeft::STEPS_END       = "\n</ol>";
 const std::string StepsLeft::TURN            = " data-turn=\"";
+const std::string StepsLeft::TURN_LEFT       = " data-turn-left=\"";
+const std::string StepsLeft::NO_STEPS        = "<ol>";
 const std::string StepsLeft::COMMAND         = "<code class=\"type\">";
 const std::string StepsLeft::SKIPPED_COMMAND = "<code class=\"skipped\">";
-const std::string StepsLeft::SKIPPED_STEPS   = "\n<details class=\"skipped\"><summary>The other steps of the demo</summary>\n<ol>";
+const std::string StepsLeft::SKIPPED_STEPS   = "<details class=\"skipped\"><summary>The other steps of the demo</summary>\n<ol>";
 const std::string StepsLeft::WHOLE_HELP      = "<details class=\"skipped\"><summary>How to do it from scratch</summary>\n";
 const std::string StepsLeft::FOLD_END        = "\n</details>";
 const std::string StepsLeft::EXTENSION       = ".snapshot";
@@ -38,6 +40,9 @@ void StepsLeft::addNext() {
   else if (_scanner.skip(ONLY)) {
     addIfOfThisStart();
   }
+  else if (_scanner.skip(TURN_LEFT)) {
+    addTurnOfThisStart();
+  }
   else if (_isInTheSteps && _scanner.skip(STEPS_END)) {
     addEndOfTheSteps();
   }
@@ -65,10 +70,27 @@ void StepsLeft::addIfOfThisStart() {
 
 void StepsLeft::addEndOfTheSteps() {
   _isInTheSteps = false;
-  _html += STEPS_END;
-  if (!_skipped.empty()) {
-    _html += SKIPPED_STEPS + _skipped + STEPS_END + FOLD_END;
+  if (_skipped.empty()) {
+    _html += STEPS_END;
+    return;
   }
+  closeTheStepsLeft();
+  _html += SKIPPED_STEPS + _skipped + STEPS_END + FOLD_END;
+}
+
+void StepsLeft::closeTheStepsLeft() {
+  const std::size_t noSteps = _html.rfind(NO_STEPS);
+  if (noSteps != std::string::npos && noSteps + NO_STEPS.size() == _html.size()) {
+    _html.resize(noSteps);
+  }
+  else {
+    _html += STEPS_END + "\n";
+  }
+}
+
+void StepsLeft::addTurnOfThisStart() {
+  const std::string turn = _scanner.through("\"");
+  _html += _isKnown ? TURN + turn + "\"" : "";
 }
 
 std::string StepsLeft::takeStep() {

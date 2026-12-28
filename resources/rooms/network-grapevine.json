@@ -7,8 +7,9 @@
   "snapshots": [
     {
       "label": "Both servers are running: only asking them is left",
+      "name": "Both servers running",
       "file": "snapshots/network-grapevine.snapshot",
-      "help": "Chelois and Aurora are running, with the registry of PARC of 1983: left alone, each shows only a bunch of grapes, until you press a key. Chat waits on station 101 for an address. Click or tap 101 and type `41#`, for Chelois, and Return, `Wizard.gv` and Return, and `ashfdpg` and Return. At `V:` press `e`, `y`, `m` and `y`, and at `GV:` press `tm` and type `ComicsInterest^.Wbst`, with Shift and the Left arrow key for the `^`, and Return: who wanted to hear about comics. Leave with `q`, `y`, `q` and `y`. Now turn Chelois off, with its power button, and ask Aurora, `2#`, with `Chat`: it knows the same."
+      "help": "Chelois and Aurora are running, with the registry of PARC of 1983: left alone, each shows only a bunch of grapes, until you press a key. Chat waits on station 101 for an address. Click or tap an Alto to type on it."
     }
   ],
   "machines": [

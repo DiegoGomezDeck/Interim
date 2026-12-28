@@ -1,19 +1,18 @@
 <p><a class="entry" href="encyclopedia.html?entry=smalltalk" target="_blank">Its story, in the Encyclopedia</a></p>
 <p>Somebody at PARC left this screen on October 6, 1977, and it is still as it was: the check, the shopping notes, the article for Scientific American, a letter A made of dots. And its menu, which was already broken.</p>
 <details data-include="disks"></details>
-<p>If you opened it from the snapshot, the menu is repaired: go to step 4. The word <samp>clearscreen</samp> is selected, so what you type takes its place.</p>
 <p>It is slow, and it was slow then. Hold each button of the mouse for a couple of seconds, and wait until all that you type shows.</p>
 <ol>
-  <li>
+  <li data-skipped="smalltalk-74-repaired">
     <h3>Start Smalltalk-74</h3>
     <p><code class="type">resume ooze.sv</code></p>
     <p class="see">The windows, in half a minute.</p>
   </li>
-  <li>
+  <li data-skipped="smalltalk-74-repaired">
     <h3>Look around</h3>
     <p>Click <b class="red">RED</b> on a window, and it comes to the front. Try the one with the text of the article, at the right, and <samp>brass.tim</samp>, which only shows its last line, <samp>MI is dotted</samp>, above the check: it opens the curves of the sound of a brass instrument. End with <samp>command.central</samp>, at the left.</p>
   </li>
-  <li>
+  <li data-skipped="smalltalk-74-repaired">
     <h3>Repair the menu</h3>
     <p>In <samp>command.central</samp>, hold <b class="red">RED</b> at the start of the word <samp>clearscreen</samp>, drag to its end and release. What you type takes its place, while the mouse is over the window:</p>
     <p><code class="type">peditor evals ("editmenu _ menu 'undo
@@ -28,7 +27,7 @@ include' 1.)</code></p>
     <p>Now hold <b class="yellow">YELLOW</b> in the middle of the window.</p>
     <p class="see">The words of the menu, and at their right a black box. That is the bug: the box is what answers, and not the words.</p>
     <p>Keep it held and move into the box, a little below its middle, until the word <samp>paste</samp> is marked. There, release: it is where <samp>do it</samp> should be.</p>
-    <p class="see">The next menu has a frame around its words, and no black box. If something else happened, choose nothing, start again from step 1 with Power off, and try a little higher or lower.</p>
+    <p class="see">The next menu has a frame around its words, and no black box. If something else happened, choose nothing, start again from the beginning with Power off, and try a little higher or lower.</p>
   </li>
   <li>
     <h3>Ask it something</h3>
@@ -48,7 +47,7 @@ include' 1.)</code></p>
     <p><code class="type">@ erase. showsa showcheck</code></p>
     <p>Press <kbd>Esc</kbd>, and <samp>do it</samp>.</p>
     <p class="see">The screen clears, and only the article and the whole check come back, in about a minute. The line was already there, in <samp>command.central</samp>: they used it to get the picture ready.</p>
-    <p>If Swat shows, open the snapshot again, or start from step 1 with Power off.</p>
+    <p>If Swat shows, open the snapshot again, or start again from the beginning with Power off.</p>
     <p>The other windows are still there: click <b class="red">RED</b> where each one was.</p>
   </li>
 </ol>

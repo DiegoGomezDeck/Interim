@@ -1,8 +1,9 @@
-function AltoCard(machine, label, run, isInARoom, controls) {
+function AltoCard(machine, label, run, isInARoom, isFromScratch, controls) {
   var element  = document.createElement("section");
   var speed    = part("p", "speed", "");
   var activity = AltoActivity(run.tridents);
   var drives   = AltoDrives(run, ask, function(unit, file) { controls.changePack(machine, unit, file); });
+  var ownHelp  = isFromScratch ? run.help : "";
   var fileName = run.file.split("/").pop().replace(/\.json$/, "");
   var printer  = AltoPrinter(run, fileName, ask);
   var turn     = part("div", "helpPanelPart helpText", "");
@@ -66,7 +67,7 @@ function AltoCard(machine, label, run, isInARoom, controls) {
 
   function helpPart() {
     var content = part("div", "helpPanelPart", "");
-    content.append(marked("ownHelp", run.help), more);
+    content.append(marked("ownHelp", ownHelp), more);
     return FoldingPart("commands", "Help", "help", content);
   }
 
@@ -98,7 +99,7 @@ function AltoCard(machine, label, run, isInARoom, controls) {
   }
 
   function showHelp(moreCommands, hasTurns) {
-    help.element.hidden = !isInARoom || run.help === "" && moreCommands === "";
+    help.element.hidden = !isInARoom || ownHelp === "" && moreCommands === "";
     help.element.open   = !hasTurns;
     commands.showHTML(moreCommands);
   }

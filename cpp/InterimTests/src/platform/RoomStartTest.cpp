@@ -29,6 +29,7 @@ TEST_CASE("StartFromScratch starts each Alto of a room at cycle 0, with the pack
   ConsoleSessionHost     host(&clock, out);
   RunSession             session = start.sessionOf(RoomJSON::read("two.json", TWO), 1, &proms, &host);
   CHECK(session.session()->cycles() == 0);
+  CHECK(start.isFromScratch());
   CHECK_THROWS_WITH_AS(start.sessionOf(RoomJSON::read("packed.json", PACKED), 1, &proms, &host), "no disk pack image file restricted/missing.dsk", std::runtime_error);
 }
 
@@ -45,6 +46,7 @@ TEST_CASE("StartFromSnapshot starts each Alto of a room where it was in the snap
     saved.push_back(session.snapshot());
   }
   const StartFromSnapshot start((RoomSnapshot(saved)));
+  CHECK_FALSE(start.isFromScratch());
   CHECK(start.sessionOf(room, 0, &proms, &host).session()->cycles() == 1000);
   CHECK(start.sessionOf(room, 1, &proms, &host).session()->cycles() == 2000);
 }

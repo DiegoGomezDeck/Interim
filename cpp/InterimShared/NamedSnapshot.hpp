@@ -7,15 +7,18 @@
 class NamedSnapshot {
 private:
   std::string _label;
+  std::string _name;
   std::string _file;
   std::string _help;
 
 public:
-  NamedSnapshot(const std::string& label, const std::string& file, const std::string& help);
+  NamedSnapshot(const std::string& label, const std::string& name, const std::string& file, const std::string& help);
 
   explicit NamedSnapshot(const NamedSnapshot& other);
 
   const std::string& label() const;
+
+  const std::string& name() const;
 
   const std::string& file() const;
 

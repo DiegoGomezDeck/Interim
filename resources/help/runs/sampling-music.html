@@ -2,26 +2,26 @@
 <p>It plays the same fugue as <a class="demo" href="room.html?room=runs/twang.json" target="_blank">TWANG</a>, number 10 of the first book of Bach's Well-Tempered Clavier, so you can compare the two ways to make sound.</p>
 <details data-include="disks"></details>
 <ol>
-  <li>
+  <li data-skipped="sampling-music-ready">
     <h3>Answer the date</h3>
     <p><code class="type">12/18 1200</code></p>
   </li>
-  <li>
+  <li data-skipped="sampling-music-ready">
     <h3>Load the microcode</h3>
     <p><code class="type">@m</code></p>
     <p class="see">The Alto boots again, in about 20 seconds.</p>
   </li>
-  <li>
+  <li data-skipped="sampling-music-ready">
     <h3>Start Smalltalk-72</h3>
     <p><code class="type">resume music.sv2</code></p>
     <p class="see"><samp>Welcome to the Sampling Music System of 2 Feb. 1976</samp>, in about 35 seconds. From here on it is LF, the <kbd>↓</kbd> key, that runs a line, and the buttons press it for you.</p>
   </li>
-  <li>
+  <li data-skipped="sampling-music-ready">
     <h3>Do without the organ keyboard</h3>
     <p><code class="type">filin 'singlekbd'`</code></p>
     <p>PARC's Alto had an organ keyboard plugged in, and this one has none: without this order, which is on the disk itself, the music stops before it sounds.</p>
   </li>
-  <li>
+  <li data-skipped="sampling-music-ready">
     <h3>Read the fugue</h3>
     <p><code class="type">filin 'fuga10.mu'`</code></p>
     <p class="see">Smalltalk's sign to type, a new one, in under a minute.</p>
@@ -36,7 +36,7 @@
   <li>
     <h3>Give it another sound</h3>
     <p><code class="type">orgman timbre 'sine'`</code></p>
-    <p>Then <code>fuga10 p</code> and <kbd>↓</kbd>, or its button of step 6.</p>
+    <p>Then <code>fuga10 p</code> and <kbd>↓</kbd>, or its button above.</p>
     <p class="see">The same notes with a sine wave, the plainest of sounds.</p>
     <p>The disk has five more: <code>'Asrd'</code>, <code>'Av3'</code>, <code>'rf'</code>, <code>'srd'</code> and <code>'v3'</code>. Each one takes memory: if a window says <samp>I've run out of memory</samp>, start the demo again.</p>
   </li>

@@ -7,8 +7,9 @@
   "snapshots": [
     {
       "label": "The Gateway is ready: only SetTime is left",
+      "name": "Gateway ready",
       "file": "snapshots/time-server.snapshot",
-      "help": "The Gateway is in operation and trusts its clock, 22-Dec-82: its installation, its date and UseCurrent! are done. Click or tap station 101 to type on it. On station 101 type `SetTime`: the date comes over the cable, and Alto 0#101# in its header becomes Alto 1#101#."
+      "help": "The Gateway is in operation and trusts its clock, 22-Dec-82: its installation, its date and UseCurrent! are done. Click or tap station 101 to type on it."
     }
   ],
   "machines": [

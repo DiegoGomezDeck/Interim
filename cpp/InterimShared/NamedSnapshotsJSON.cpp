@@ -8,6 +8,7 @@
 const std::string NamedSnapshotsJSON::NONE      = "";
 const std::string NamedSnapshotsJSON::SNAPSHOTS = "snapshots";
 const std::string NamedSnapshotsJSON::LABEL     = "label";
+const std::string NamedSnapshotsJSON::NAME      = "name";
 const std::string NamedSnapshotsJSON::FILE_PATH = "file";
 const std::string NamedSnapshotsJSON::HELP      = "help";
 
@@ -30,5 +31,5 @@ NamedSnapshot NamedSnapshotsJSON::snapshot(const std::string& owner, const FlatJ
   if (!snapshot.hasText(LABEL) || !snapshot.hasText(FILE_PATH)) {
     throw std::invalid_argument(owner + " has snapshot " + std::to_string(index + 1) + " without a label or a file: a snapshot has both, as strings");
   }
-  return NamedSnapshot(snapshot.text(LABEL), snapshot.text(FILE_PATH), snapshot.textOr(HELP, NONE));
+  return NamedSnapshot(snapshot.text(LABEL), snapshot.textOr(NAME, snapshot.text(LABEL)), snapshot.text(FILE_PATH), snapshot.textOr(HELP, NONE));
 }

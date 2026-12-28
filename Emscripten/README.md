@@ -482,10 +482,10 @@ A room, or a run opened as a room of one, may name `snapshots`, the room as it w
 from there:
 
 ```json
-"snapshots": [{"label": "Gateway ready", "file": "snapshots/time-server.snapshot", "help": "On station 101 type `SetTime`"}]
+"snapshots": [{"label": "The Gateway is ready: only SetTime is left", "name": "Gateway ready", "file": "snapshots/time-server.snapshot", "help": "On station 101 type `SetTime`"}]
 ```
 
-`label` and `file` are required, `help` is optional; `file` is a path relative to `restricted/`, as `drive0` is. One whose
+`label` and `file` are required, `name` and `help` are optional; `name` is the short name under the title of each Alto, the `label` by default; `file` is a path relative to `restricted/`, as `drive0` is. One whose
 file is not there is not a problem and is not offered: `room.html` asks for the page's `snapshots.json` only when the room
 names snapshots, and offers those it lists. `./serve-wasm.sh` writes it at start, every `snapshots/*.snapshot` of
 `resources/restricted/` (`tools/list-restricted.sh`), so save them there and start it again.

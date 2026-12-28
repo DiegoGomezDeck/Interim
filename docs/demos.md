@@ -250,6 +250,8 @@ room, nor its packs, nor the PROMs installed. On the iPad and iPhone a tap on it
 - One saved without its disks has only what changed in each, and one without its PROMs has none: they open only where those same disks, or the
   PROMs, are installed, and otherwise say which is missing.
 
+The help shows only the steps that are left in a snapshot of the demo, with the others folded, and the title bar of each Alto names the snapshot under the name of the Alto.
+
 **Rooms that start from one.** A room or run file can name its own `snapshots`, and `room.html` and the app then ask as they open the room: Start
 from scratch, set apart at the top, or one of the snapshots, each with what is left to do and the screen of every Alto. These files are not in git and no
 script downloads them, as they have the packs inside; without its file a room or run asks nothing and starts from scratch:

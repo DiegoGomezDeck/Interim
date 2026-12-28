@@ -2,7 +2,7 @@
 <details data-include="disks"></details>
 <p>SimMOS works inside JaM, the language that PostScript comes from: first the names, in parentheses, and then what to do with them.</p>
 <ol>
-  <li>
+  <li data-skipped="simmos-ready">
     <h3>Start SimMOS</h3>
     <p><code class="type">Mesa JaM (Util.jam).run (SimMOS.jam).run</code></p>
     <p class="see">Lines of <samp>*</samp> while it loads, for about two and a half minutes, and then <samp>SimMOS</samp> and <samp>&gt;&gt;&gt;</samp>. Do not type before it: some letters would get lost.</p>
@@ -40,7 +40,7 @@
     <p><code class="type">.quit</code></p>
   </li>
 </ol>
-<details><summary>What goes in, to change it</summary><p>After step 4, <code>(in) (101010000000) .def</code> puts other digits into the register. Simulate again to see them move. The digits must be as many as before.</p></details>
+<details><summary>What goes in, to change it</summary><p>After the shift register, <code>(in) (101010000000) .def</code> puts other digits into the register. Simulate again to see them move. The digits must be as many as before.</p></details>
 <details data-include="executive"></details>
 <details data-include="history-simmos"></details>
 <details data-include="history-jam"></details>

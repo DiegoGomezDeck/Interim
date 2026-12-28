@@ -28,7 +28,7 @@ InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Room
   _runSession(start.sessionOf(room, machine, &_proms, this)),
   _screenView([[AltoScreenView alloc] initWithScreen:_runSession.session()->screen()]),
   _titleView([[AltoTitleView alloc] initWithLabel:[NSString stringWithUTF8String:room.machine(machine).label().c_str()]]),
-  _cardView([[AltoCardView alloc] initWithLabel:[NSString stringWithUTF8String:room.machine(machine).label().c_str()] run:_run alone:room.size() == 1]),
+  _cardView([[AltoCardView alloc] initWithLabel:[NSString stringWithUTF8String:room.machine(machine).label().c_str()] run:_run alone:room.size() == 1 fromScratch:start.isFromScratch()]),
   _frameOnItsWay(std::make_shared<std::atomic<bool>>(false))
 {
   if (_peerCable != nullptr) {

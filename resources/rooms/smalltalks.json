@@ -11,8 +11,9 @@
   "snapshots": [
     {
       "label": "The four Smalltalks are open, and the menu of Smalltalk-74 is repaired",
+      "name": "All four open",
       "file": "snapshots/four-smalltalks-repaired.snapshot",
-      "help": "The four are open. Click or tap an Alto to use it. Smalltalk-72: type `for i to 4 (@ turn 90 go 100)` and press LF, the Down arrow key: the turtle draws a square; `@ home erase` and LF clear the screen. Smalltalk-74: its menu already works, with the repair that Dan Ingalls found, which the disk as it was kept does not have; with the mouse over the window with clearscreen selected type `@ wide 1. for i to 100 do (@ go i*3 turn 89)`, wait until all of it shows and press ESC, then hold YELLOW, go to do it and release: in half a minute the turtle draws a spiral. Smalltalk-76: the three demos of Steve Jobs' visit are written in the bottom pane of the Classes window, the first already selected: hold YELLOW over the text, move down to doit and release; then press RED at a corner, drag and release, and the rectangle inverts. Smalltalk-80: `3+4` is written and selected: hold YELLOW over the pane, move to doit and release, and 7 shows beside it."
+      "help": "The four are open. Click or tap an Alto to use it. The menu of Smalltalk-74 already works, with the repair that Dan Ingalls found, which the disk as it was kept does not have."
     }
   ],
   "machines": [

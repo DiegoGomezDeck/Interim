@@ -178,7 +178,7 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
 - Spreading two fingers on an Alto goes one stop on, and pinching them one back: overview, whole pixels, all the free
   space, and that Alto alone, on black. A stop that looks the same as the one before is skipped,
   and so are whole pixels when they do not show the focused Alto at least 1.2 times as large as the overview does, as on an iPhone.
-- Each Alto has a title (`AltoTitleView`) with its `label`, which opens its card, and an icon that shows it alone and brings the room
+- Each Alto has a title (`AltoTitleView`) with its `label` and, under it, the name of the snapshot it started from, which opens its card, and an icon that shows it alone and brings the room
   back. Between them it shows the speed of the Alto (`AltoSpeedView`), focused or not: a bar for each second, as many as fit up to the last 40, light blue at real
   time and red below it, dots at their average, and the speed now, alone where the title has no room for a bar. A tap on it opens the card too.
   It is as long as the short side of the screen, turned or not: the name at its start, the speed and the icon at its end.

@@ -7,8 +7,9 @@
   "snapshots": [
     {
       "label": "The Gateway is ready: PupWatch and GateControl are left",
+      "name": "Gateway ready",
       "file": "snapshots/network-control.snapshot",
-      "help": "The Gateway is in operation: its installation and its start are done. Click or tap an Alto to type on it. On station 102 type `PupWatch`, and the Gateway's address, `1#1#`. On station 101 type `GateControl`, click Gateway with RED and type `1#1#`: its state shows, and station 102 lists the packets that bring it."
+      "help": "The Gateway is in operation: its installation and its start are done. Click or tap an Alto to type on it."
     }
   ],
   "machines": [

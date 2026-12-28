@@ -15,6 +15,8 @@ public:
 
   RunSession sessionOf(const Room& room, int machine, const PROMImages* proms, InterimSessionHost* host) const override;
 
+  bool isFromScratch() const override;
+
 };
 
 

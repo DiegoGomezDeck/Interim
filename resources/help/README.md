@@ -15,6 +15,9 @@ the iOS app show.
 |---|---|
 | `<li data-machine="1">` | A step on the second Alto of the room. The host puts the Alto's label before the step's `<h3>`. A run has only machine 0, and need not say it |
 | `<li data-machine="1" data-turn="Sign in.">` | The first step of a turn of a room, and the sentence that says what that Alto does then. See "The turns of a room" |
+| `<li data-skipped="time-server">` | A step already done in the snapshots listed, by the names of their files without `.snapshot`. See "The help of a snapshot" |
+| `<li data-only="griffin-three-altos">` | A step written only for the snapshots listed: a start from scratch does not have it |
+| `<li data-machine="1" data-turn-left="Draw.">` | The first step of a turn only from a snapshot, as the one that opens it from scratch is already done |
 | `<code class="type">Ftp</code>` | A button that types the text and RETURN on the Alto of the step. In Smalltalk-72 the text ends with a backquote, Shift+LF, which runs the line, and then the button types no RETURN |
 | `<code>Hello.bravo</code>` | A text that no button types |
 | `<p class="see">` | What must be on the screen before the next step |
@@ -70,6 +73,19 @@ sentence of its `data-turn`; the steps are in the card of that Alto, with a butt
   of the room, and have no `class="type"`: only a step knows its Alto.
 
 A run has one Alto and no turns: the panel shows its steps.
+
+## The help of a snapshot
+
+A demo can start from a snapshot of its own (`snapshots`, in its JSON) or from one of the user. The text is one, and its marks say what is left (`StepsLeft`):
+
+- From scratch, all the steps but those of `data-only`.
+- From a snapshot of the demo, the steps that do not list it in `data-skipped`. The others are folded under them, in The other steps of the demo, only to read: their
+  commands have no button, and More commands does not offer them. The card of an Alto leaves out its `help`, which tells the start from scratch.
+- From a snapshot that no `data-skipped` lists, as one of the user, the whole text is folded, under How to do it from scratch.
+
+`data-skipped` and `data-only` go first in the `<li>`, before `data-machine`. The steps that are left are numbered again from 1, so a text names no step by its number. A new
+snapshot needs its marks, its `name`, up to 24 characters, which goes under the title of its Altos, and its line in the table of `HelpTextsTest`. Its `help` in the JSON says
+where it is, and not the steps: they follow it, with their buttons.
 
 ## The Encyclopedia
 

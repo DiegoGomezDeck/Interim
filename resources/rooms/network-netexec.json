@@ -7,8 +7,9 @@
   "snapshots": [
     {
       "label": "The Gateway is ready: only NetExec is left",
+      "name": "Gateway ready",
       "file": "snapshots/network-netexec.snapshot",
-      "help": "The Gateway is in operation: its installation and its start are done. Click or tap station 101 to type on it. On station 101 type `NetExec`: the Network Executive comes over the cable. `?`, without Return, lists what the Gateway serves, and `Boggs` and Return loads a portrait."
+      "help": "The Gateway is in operation: its installation and its start are done. Click or tap station 101 to type on it."
     }
   ],
   "machines": [
