@@ -130,6 +130,7 @@ static const CGFloat        CARD_MARGINS = 8;
   screen.alpha = shown ? 1 : 0;
   title.alpha  = shown && _showsTitles ? 1 : 0;
   [screen showBorderOf:_borderColor];
+  [title showBorderOf:_borderColor];
   [title showFocused:focused];
   [title showAlone:[self isAlone]];
   if (shown) {

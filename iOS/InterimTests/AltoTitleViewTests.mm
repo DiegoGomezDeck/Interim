@@ -6,9 +6,9 @@
 
 #include "session/Speed.hpp"
 
-static const CGRect  ABOVE    = { { 100, 50 }, { 400, 36 } };
-static const CGRect  ON_LEFT  = { { 100, 50 }, { 36, 400 } };
-static const CGRect  NARROW   = { { 100, 50 }, { 60, 36 } };
+static const CGRect  ABOVE    = { { 100, 50 }, { 400, 38 } };
+static const CGRect  ON_LEFT  = { { 100, 50 }, { 38, 400 } };
+static const CGRect  NARROW   = { { 100, 50 }, { 60, 38 } };
 static const CGFloat ROUNDING = 0.01;
 
 @interface AltoTitleViewTests : XCTestCase
@@ -31,7 +31,7 @@ static const CGFloat ROUNDING = 0.01;
   [_title placeIn:ABOVE turned:NO];
   XCTAssertEqualWithAccuracy(CGRectGetMinX(_title.frame), 100, ROUNDING);
   XCTAssertEqualWithAccuracy(CGRectGetMinY(_title.frame), 50, ROUNDING);
-  XCTAssertEqualWithAccuracy(CGRectGetHeight(_title.frame), 36, ROUNDING);
+  XCTAssertEqualWithAccuracy(CGRectGetHeight(_title.frame), 38, ROUNDING);
   XCTAssertEqualWithAccuracy(CGRectGetWidth(_title.frame), 400, ROUNDING);
 }
 
@@ -53,7 +53,7 @@ static const CGFloat ROUNDING = 0.01;
   [_title placeIn:ON_LEFT turned:YES];
   XCTAssertEqualWithAccuracy(CGRectGetMinX(_title.frame), 100, ROUNDING);
   XCTAssertEqualWithAccuracy(CGRectGetMinY(_title.frame), 50, ROUNDING);
-  XCTAssertEqualWithAccuracy(CGRectGetWidth(_title.frame), 36, ROUNDING);
+  XCTAssertEqualWithAccuracy(CGRectGetWidth(_title.frame), 38, ROUNDING);
   XCTAssertEqualWithAccuracy(CGRectGetHeight(_title.frame), 400, ROUNDING);
   [_title layoutIfNeeded];
   const CGRect name  = [_title convertRect:_title.nameButton.frame toView:page];
@@ -69,14 +69,14 @@ static const CGFloat ROUNDING = 0.01;
 }
 
 - (void)testLeavesOutTheSpeedOverANarrowScreen {
-  [_title placeIn:CGRectMake(100, 50, 350, 36) turned:NO];
+  [_title placeIn:CGRectMake(100, 50, 350, 38) turned:NO];
   [_title layoutIfNeeded];
   XCTAssertTrue(_title.speedView.hidden);
   XCTAssertFalse(_title.aloneButton.hidden);
 }
 
 - (void)testShowsOnlyTheNameSmallerOverAThumbnail {
-  [_title placeIn:CGRectMake(100, 50, 140, 36) turned:NO];
+  [_title placeIn:CGRectMake(100, 50, 140, 38) turned:NO];
   [_title layoutIfNeeded];
   XCTAssertTrue(_title.aloneButton.hidden);
   XCTAssertNil(_title.nameButton.configuration.image);
@@ -108,7 +108,7 @@ static const CGFloat ROUNDING = 0.01;
 - (void)testStandsUprightAgainAboveItsScreen {
   [_title placeIn:ON_LEFT turned:YES];
   [_title placeIn:ABOVE turned:NO];
-  XCTAssertEqualWithAccuracy(CGRectGetHeight(_title.frame), 36, ROUNDING);
+  XCTAssertEqualWithAccuracy(CGRectGetHeight(_title.frame), 38, ROUNDING);
 }
 
 - (void)testTellsTheFocusedAltoInLightBlueWithADarkName {
@@ -124,6 +124,18 @@ static const CGFloat ROUNDING = 0.01;
   XCTAssertEqualObjects(_title.aloneButton.accessibilityLabel, @"Show only this Alto");
   [_title showAlone:YES];
   XCTAssertEqualObjects(_title.aloneButton.accessibilityLabel, @"Show the room again");
+}
+
+- (void)testDrawsABorderOfTheChosenColorAroundItAndTakesItAwayWithNoColor {
+  XCTAssertEqual(_title.borderView.layer.borderWidth, 0);
+  [_title placeIn:ABOVE turned:NO];
+  [_title showBorderOf:UIColor.whiteColor];
+  [_title layoutIfNeeded];
+  XCTAssertEqual(_title.borderView.layer.borderWidth, 2);
+  XCTAssertTrue(CGColorEqualToColor(_title.borderView.layer.borderColor, UIColor.whiteColor.CGColor));
+  XCTAssertTrue(CGRectEqualToRect(_title.borderView.frame, CGRectMake(-2, -2, 404, 40)), @"%@", NSStringFromCGRect(_title.borderView.frame));
+  [_title showBorderOf:nil];
+  XCTAssertEqual(_title.borderView.layer.borderWidth, 0);
 }
 
 @end

@@ -12,7 +12,7 @@ private:
   static constexpr double LONGEST_WITH_NO_SPEED = 350;
   static constexpr double PADDING               = 10;
   static constexpr double THUMBNAIL_PADDING     = 4;
-  static constexpr double SPEED_MARGIN          = 4;
+  static constexpr double SPEED_MARGIN          = 5;
   static constexpr double SPEED_PADDING         = 8;
   static constexpr double BAR_WIDTH             = 2;
   static constexpr double BAR_GAP               = 1;
@@ -50,6 +50,8 @@ public:
   PageRect figureFrame() const;
 
   PageRect aloneFrame() const;
+
+  PageRect borderFrame(double width) const;
 
 };
 

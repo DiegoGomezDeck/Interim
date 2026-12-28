@@ -10,7 +10,7 @@ double TitleAbove::gapBeside() const {
 }
 
 double TitleAbove::gapAbove() const {
-  return SPACE;
+  return BAR;
 }
 
 double TitleAbove::spaceBeside() const {
@@ -18,7 +18,7 @@ double TitleAbove::spaceBeside() const {
 }
 
 double TitleAbove::spaceAbove() const {
-  return SPACE;
+  return BAR;
 }
 
 double TitleAbove::leastMarginBeside() const {
@@ -30,5 +30,5 @@ double TitleAbove::leastMarginAbove() const {
 }
 
 PageRect TitleAbove::titleOf(const PageRect& screen) const {
-  return PageRect(screen.minX(), screen.minY() - SPACE, lengthOn(screen), BAR);
+  return PageRect(screen.minX(), screen.minY() - BAR, lengthOn(screen), BAR);
 }

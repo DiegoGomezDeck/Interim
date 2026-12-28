@@ -184,12 +184,12 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
   It is as long as the short side of the screen, turned or not: the name at its start, the speed and the icon at its end.
   It is above the screen, or turned on its left, whichever leaves larger screens (in the overview, turned titles
   change the rows of the screens only when they are at least 1.1 times as large: four Altos stay in a row on an iPad in landscape); with focus, first the title of the focused Alto and then those of the others, all alike,
-  each where it leaves larger screens; 36 points tall, black on light blue on the focused Alto and white on gray on the others.
+  each where it leaves larger screens; 38 points tall, down to the screen it touches, black on light blue on the focused Alto and white on gray on the others.
 - Title bars, in Appearance, the last part of the right panel, folded at first, is on at first and hides or shows the titles of all the Altos, for a picture of the room without them. The
   screens slide to the places that leave even margins, which count the title bars only while they show, and pinching two fingers together still brings the room back from an Alto alone.
 - Background and Border, rows of swatches under it (the choices of `LookChoice`), are for pictures too: they show where the display of each Alto ends. Background paints the page black, gray, white, beige
   or with `DesktopDither`, also behind an Alto alone; Original, the choice at first, is the background of the room, or gray when it says none. The Alto has no gray, so its screen always stands out on it. Border draws a line of 2 points, black, the choice at first, or white, outside
-  the screen of every Alto; None leaves no line around any screen (`AltoScreenView`'s `borderLayer`). The screens do not move, so a screen as wide as the page shows no border at its sides.
+  the screen of every Alto and round its title, one piece (`AltoScreenView`'s `borderLayer`, `AltoTitleView`'s `borderView`); None leaves no line around them. The screens do not move, so a screen as wide as the page shows no border at its sides.
   Neither choice is kept: a room opens on its background, with the black border and the titles, so without the titles it is ready for a picture.
 - The Altos move to their places in 0.3 s, unless Reduce Motion is on in Settings > Accessibility.
 - With the keyboard open the room shrinks into the page above it (`PageAboveKeyboard`), unless that is under 40 % of

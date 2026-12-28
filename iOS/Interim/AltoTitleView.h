@@ -6,6 +6,7 @@ class Speed;
 
 @interface AltoTitleView : UIView
 
+@property(nonatomic, readonly) UIView*        borderView;
 @property(nonatomic, readonly) UIButton*      nameButton;
 @property(nonatomic, readonly) AltoSpeedView* speedView;
 @property(nonatomic, readonly) UIButton*      aloneButton;
@@ -17,6 +18,8 @@ class Speed;
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
 
 - (void)placeIn:(CGRect)title turned:(BOOL)turned;
+
+- (void)showBorderOf:(UIColor*)color;
 
 - (void)showFocused:(BOOL)focused;
 

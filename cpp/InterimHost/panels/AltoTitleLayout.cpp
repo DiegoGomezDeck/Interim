@@ -62,3 +62,7 @@ PageRect AltoTitleLayout::aloneFrame() const {
   const double length = showsTheIcons() ? ICON_LENGTH : 0;
   return PageRect(_title.width() - length, 0, length, _title.height());
 }
+
+PageRect AltoTitleLayout::borderFrame(double width) const {
+  return PageRect(-width, -width, _title.width() + 2 * width, _title.height() + width);
+}

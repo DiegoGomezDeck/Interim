@@ -7,6 +7,7 @@
 
 #include "panels/AltoTitleLayout.hpp"
 
+static const CGFloat   BORDER_WIDTH   = 2;
 static const CGFloat   NAME_SIZE      = 15;
 static const CGFloat   THUMBNAIL_SIZE = 11;
 static const CGFloat   ICON_SIZE      = 13;
@@ -26,14 +27,17 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
   self = [super initWithFrame:CGRectZero];
   if (self) {
     _label                                 = [label copy];
+    _borderView                            = [[UIView alloc] initWithFrame:CGRectZero];
     _nameButton                            = [UIButton buttonWithConfiguration:[UIButtonConfiguration plainButtonConfiguration] primaryAction:nil];
     _speedView                             = [[AltoSpeedView alloc] init];
     _aloneButton                           = [UIButton buttonWithType:UIButtonTypeCustom];
+    _borderView.userInteractionEnabled     = NO;
     _nameButton.accessibilityLabel         = label;
     _nameButton.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeading;
     for (UIControl* button in @[ _nameButton, _speedView, _aloneButton ]) {
       [PressedLook follow:button];
     }
+    [self addSubview:_borderView];
     [self addSubview:_nameButton];
     [self addSubview:_speedView];
     [self addSubview:_aloneButton];
@@ -76,6 +80,11 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
   self.center    = CGPointMake(title.origin.x + across, title.origin.y + down);
 }
 
+- (void)showBorderOf:(UIColor*)color {
+  _borderView.layer.borderColor = color.CGColor;
+  _borderView.layer.borderWidth = color == nil ? 0 : BORDER_WIDTH;
+}
+
 - (void)showFocused:(BOOL)focused {
   if (_focused != focused) {
     _focused = focused;
@@ -115,6 +124,7 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
   const PageSize size = PageGeometry::sizeOf(self.bounds.size);
   [self showAsAThumbnail:!AltoTitleLayout(size, 0).showsTheIcons()];
   const AltoTitleLayout layout(size, [self lengthOfTheName]);
+  _borderView.frame   = PageGeometry::cgRectOf(layout.borderFrame(BORDER_WIDTH));
   _nameButton.frame   = PageGeometry::cgRectOf(layout.nameFrame());
   _speedView.frame    = PageGeometry::cgRectOf(layout.speedFrame());
   _aloneButton.frame  = PageGeometry::cgRectOf(layout.aloneFrame());

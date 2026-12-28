@@ -8,15 +8,15 @@
 static const PageRect LEFT(30, 40, 100, 200);
 static const PageRect RIGHT(180, 40, 100, 200);
 
-TEST_CASE("ScreenPlacement puts the title above the screen, aligned with its left, as long as the short side of the screen") {
+TEST_CASE("ScreenPlacement puts the title above the screen, touching it, aligned with its left, as long as the short side of the screen") {
   const ScreenPlacement placement({ { 0, TitledScreen(LEFT, TitleBars::shown().above()) } }, 1);
-  CHECK(placement.titleOf(0) == PageRect(30, 2, 100, 36));
+  CHECK(placement.titleOf(0) == PageRect(30, 2, 100, 38));
   CHECK_FALSE(placement.hasTurnedTitle(0));
 }
 
-TEST_CASE("ScreenPlacement puts a turned title on the left of the screen, aligned with its top, as long as the short side of the screen") {
+TEST_CASE("ScreenPlacement puts a turned title on the left of the screen, touching it, aligned with its top, as long as the short side of the screen") {
   const ScreenPlacement placement({ { 0, TitledScreen(LEFT, TitleBars::shown().turned()) } }, 1);
-  CHECK(placement.titleOf(0) == PageRect(-8, 40, 36, 100));
+  CHECK(placement.titleOf(0) == PageRect(-8, 40, 38, 100));
   CHECK(placement.hasTurnedTitle(0));
 }
 

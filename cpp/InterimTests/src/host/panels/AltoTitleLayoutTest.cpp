@@ -5,15 +5,15 @@
 
 
 static const double NAME      = 100;
-static const double THICKNESS = 36;
+static const double THICKNESS = 38;
 
 TEST_CASE("AltoTitleLayout puts the name at the start of the title, and at its end the speed, on a plate of its own, and a button a finger wide") {
   const AltoTitleLayout layout(PageSize(606, THICKNESS), NAME);
-  CHECK(layout.nameFrame() == PageRect(10, 0, 366, 36));
-  CHECK(layout.speedFrame() == PageRect(386, 4, 176, 28));
+  CHECK(layout.nameFrame() == PageRect(10, 0, 366, 38));
+  CHECK(layout.speedFrame() == PageRect(386, 5, 176, 28));
   CHECK(layout.barsFrame() == PageRect(8, 7, 119, 14));
   CHECK(layout.figureFrame() == PageRect(133, 0, 35, 28));
-  CHECK(layout.aloneFrame() == PageRect(562, 0, 44, 36));
+  CHECK(layout.aloneFrame() == PageRect(562, 0, 44, 38));
 }
 
 TEST_CASE("AltoTitleLayout has as many bars as fit after the name, up to 40") {
@@ -26,8 +26,8 @@ TEST_CASE("AltoTitleLayout has as many bars as fit after the name, up to 40") {
 TEST_CASE("AltoTitleLayout with no room for a bar keeps the speed now and cuts the name") {
   const AltoTitleLayout layout(PageSize(360, THICKNESS), 250);
   CHECK(layout.barsFrame().width() == 0);
-  CHECK(layout.speedFrame() == PageRect(265, 4, 51, 28));
-  CHECK(layout.nameFrame() == PageRect(10, 0, 245, 36));
+  CHECK(layout.speedFrame() == PageRect(265, 5, 51, 28));
+  CHECK(layout.nameFrame() == PageRect(10, 0, 245, 38));
 }
 
 TEST_CASE("AltoTitleLayout leaves the speed out of a title no longer than 350 points, which gives its room to the name") {
@@ -35,14 +35,18 @@ TEST_CASE("AltoTitleLayout leaves the speed out of a title no longer than 350 po
   CHECK_FALSE(layout.showsTheSpeed());
   CHECK(layout.speedFrame().width() == 0);
   CHECK(layout.showsTheIcons());
-  CHECK(layout.nameFrame() == PageRect(10, 0, 198, 36));
-  CHECK(layout.aloneFrame() == PageRect(218, 0, 44, 36));
+  CHECK(layout.nameFrame() == PageRect(10, 0, 198, 38));
+  CHECK(layout.aloneFrame() == PageRect(218, 0, 44, 38));
 }
 
 TEST_CASE("AltoTitleLayout of a thumbnail has only the name") {
   const AltoTitleLayout layout(PageSize(112, THICKNESS), NAME);
   CHECK_FALSE(layout.showsTheSpeed());
   CHECK_FALSE(layout.showsTheIcons());
-  CHECK(layout.nameFrame() == PageRect(4, 0, 104, 36));
+  CHECK(layout.nameFrame() == PageRect(4, 0, 104, 38));
   CHECK(layout.aloneFrame().width() == 0);
+}
+
+TEST_CASE("AltoTitleLayout puts the border outside the title, but on it where it touches its screen, whose border is there") {
+  CHECK(AltoTitleLayout(PageSize(606, THICKNESS), 120).borderFrame(2) == PageRect(-2, -2, 610, 40));
 }

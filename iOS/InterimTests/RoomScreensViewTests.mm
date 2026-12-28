@@ -241,7 +241,7 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertEqual(_secondScreen.borderLayer.borderWidth, 0);
 }
 
-- (void)testDrawsTheChosenBorderAroundEveryScreenFocusedOrNotAndTakesItAway {
+- (void)testDrawsTheChosenBorderAroundEveryScreenAndItsTitleFocusedOrNotAndTakesItAway {
   [_view tapAt:[self middleOf:_secondScreen]];
   _view.borderColor = UIColor.whiteColor;
   [_view layoutIfNeeded];
@@ -249,8 +249,13 @@ static const CGFloat  ROUNDING      = 0.01;
     XCTAssertEqual(screen.borderLayer.borderWidth, 2);
     XCTAssertTrue(CGColorEqualToColor(screen.borderLayer.borderColor, UIColor.whiteColor.CGColor));
   }
+  for (AltoTitleView* title in _view.titleViews) {
+    XCTAssertEqual(title.borderView.layer.borderWidth, 2);
+    XCTAssertTrue(CGColorEqualToColor(title.borderView.layer.borderColor, UIColor.whiteColor.CGColor));
+  }
   _view.borderColor = nil;
   [_view layoutIfNeeded];
+  XCTAssertEqual(_view.titleViews[0].borderView.layer.borderWidth, 0);
   XCTAssertEqual(_secondScreen.borderLayer.borderWidth, 0);
   XCTAssertEqual(_firstScreen.borderLayer.borderWidth, 0);
 }

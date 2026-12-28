@@ -6,7 +6,7 @@ bool TurnedTitle::isTurned() const {
 }
 
 double TurnedTitle::gapBeside() const {
-  return SPACE;
+  return BAR;
 }
 
 double TurnedTitle::gapAbove() const {
@@ -14,7 +14,7 @@ double TurnedTitle::gapAbove() const {
 }
 
 double TurnedTitle::spaceBeside() const {
-  return SPACE;
+  return BAR;
 }
 
 double TurnedTitle::spaceAbove() const {
@@ -30,5 +30,5 @@ double TurnedTitle::leastMarginAbove() const {
 }
 
 PageRect TurnedTitle::titleOf(const PageRect& screen) const {
-  return PageRect(screen.minX() - SPACE, screen.minY(), BAR, lengthOn(screen));
+  return PageRect(screen.minX() - BAR, screen.minY(), BAR, lengthOn(screen));
 }
