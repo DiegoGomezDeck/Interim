@@ -603,16 +603,15 @@ build_shazam_pack() {
     log "leaving out $(basename "$image"), which lacks a file that could not be downloaded" >&2
     return
   fi
-  extract_animation_files
+  extract_animation_files shazam
   extract_animation_movie
   correct_animation_files
-  insert_shazam_files "$image"
-  "$PREPARE_PACK_FOR_1975_OS" "$image"
+  start_pack_of_1975 shazam
   verify_sources_pack shazam
 }
 
 extract_animation_files() {
-  local files="$(sources_files shazam)"
+  local files="$(sources_files "$1")"
   rm -rf "$files"
   mkdir -p "$files"
   (cd "$files" && "$PAR" -1 "$ANIMATION_PACK" -s > extraction.log 2>&1) || true
@@ -641,14 +640,16 @@ definitions_without_editor() {
   "
 }
 
-insert_shazam_files() {
-  local image="$1"
+start_pack_of_1975() {
+  local program="$1"
+  local image="$(sources_image "$program")"
   local name
   "$PAR" -1 "$image" -f -rw > "$image.log"
   while read -r name; do
-    "$PAR" -1 "$image" -i "$(sources_files shazam)/$name." "$name." -rw >> "$image.log"
-  done < "$(sources_folder shazam)/pack-files"
+    "$PAR" -1 "$image" -i "$(sources_files "$program")/$name." "$name." -rw >> "$image.log"
+  done < "$(sources_folder "$program")/pack-files"
   "$PAR" -1 "$image" -b BOOT. -rw >> "$image.log"
+  "$PREPARE_PACK_FOR_1975_OS" "$image"
 }
 
 insert_tex_metrics() {
