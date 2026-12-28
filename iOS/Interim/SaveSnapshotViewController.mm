@@ -1,5 +1,7 @@
 #import "SaveSnapshotViewController.h"
 
+#include "snapshots/SnapshotProposal.hpp"
+
 static NSString* const  TITLE              = @"Save a snapshot";
 static NSString* const  ASKED              = @"Everything here as it was when you tapped Save. You can start from it the next time you open this, or send it to someone.";
 static NSString* const  DESCRIPTION        = @"Description";
@@ -10,8 +12,6 @@ static NSString* const  DISKS              = @"Disks";
 static NSString* const  ABOUT_DISKS        = @"Whole, as they are now. Without them the snapshot has only what changed in each disk, and opens only where Interim has the same disks.";
 static NSString* const  ROMS               = @"ROMs";
 static NSString* const  ABOUT_ROMS         = @"Those of its Altos. Without them the snapshot opens only where Interim has them.";
-static NSString* const  PROPOSAL_FORMAT    = @"yyyy-MM-dd HH.mm";
-static NSString* const  FIXED_LOCALE       = @"en_US_POSIX";
 static const CGFloat    DESCRIPTION_HEIGHT = 88;
 
 @implementation SaveSnapshotViewController {
@@ -22,10 +22,7 @@ static const CGFloat    DESCRIPTION_HEIGHT = 88;
 }
 
 + (NSString*)proposalOf:(NSString*)demo at:(NSDate*)date {
-  NSDateFormatter* formatter = [[NSDateFormatter alloc] init];
-  formatter.locale     = [NSLocale localeWithLocaleIdentifier:FIXED_LOCALE];
-  formatter.dateFormat = PROPOSAL_FORMAT;
-  return [NSString stringWithFormat:@"%@-%@", demo.lastPathComponent.stringByDeletingPathExtension, [formatter stringFromDate:date]];
+  return [NSString stringWithUTF8String:SnapshotProposal::of(demo.UTF8String, (std::time_t) date.timeIntervalSince1970).c_str()];
 }
 
 - (instancetype)initWithProposal:(NSString*)proposal delegate:(id<SaveSnapshotViewControllerDelegate>)delegate {

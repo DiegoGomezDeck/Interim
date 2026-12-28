@@ -2,6 +2,7 @@ function AltoActivity(tridents) {
   var DIABLO_LIGHTS  = ["read", "write", "seek"];
   var TRIDENT_LIGHTS = ["read", "write"];
   var GROUPS         = Module.taskGroups();
+  var TEXT           = Module.activityText();
   var content        = part("div", "", "");
   var fold           = FoldingPart("activity", "Hardware activity", "activity", content);
   var element        = fold.element;
@@ -76,7 +77,7 @@ function AltoActivity(tridents) {
     summary.prepend(Icon("chevron"));
     tasks.append(cell("Emulator MPC", mpc), cell("Nova PC", counter), cell("DAC samples", dac));
     fold.append(summary, tasks, cell("DP0", drives.DP0.heads), cell("DP1", drives.DP1.heads),
-                part("p", "note", "In each frame. An emulator aid: a real Alto has no such lamps."));
+                part("p", "note", TEXT.note));
     return fold;
   }
 
@@ -161,7 +162,7 @@ function AltoActivity(tridents) {
   }
 
   fold.note.append(state);
-  content.append(part("p", "isOff", "The Alto is off."));
+  content.append(part("p", "isOff", TEXT.off));
   content.append.apply(content, GROUPS.map(groupRow));
   content.append(diabloRow("DP0"), diabloRow("DP1"));
   content.append.apply(content, tridentRows());

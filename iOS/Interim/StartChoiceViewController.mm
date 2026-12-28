@@ -10,6 +10,7 @@
 #include "files/PROMImageFiles.hpp"
 #include "log/LogText.hpp"
 #include "panels/MarkedText.hpp"
+#include "panels/StartText.hpp"
 #include "snapshots/OfferedSnapshots.hpp"
 #include "snapshots/OriginalPacks.hpp"
 #include "snapshots/UserSnapshots.hpp"
@@ -20,10 +21,7 @@
 
 static NSString* const   CELL            = @"Start";
 static NSString* const   QUESTION        = @"Choose where to start";
-static NSString* const   FROM_SCRATCH    = @"Start from scratch";
-static NSString* const   ABOUT_SCRATCH   = @"Every Alto starts from its disks, and you type the commands of the help.";
 static NSString* const   POWER           = @"power";
-static NSString* const   PREPARED        = @"Or start from a snapshot";
 static NSString* const   YOURS           = @"Your snapshots";
 static NSString* const   HOW_TO_CARE     = @"Swipe one to the left to export or delete it.";
 static NSString* const   EXPORT          = @"Export";
@@ -141,7 +139,7 @@ static NSString* textOf(const std::string& text) {
   if (section == SCRATCH_SECTION) {
     return QUESTION;
   }
-  return [self isOfTheUser:section] ? YOURS : PREPARED;
+  return [self isOfTheUser:section] ? YOURS : textOf(StartText::snapshots());
 }
 
 - (NSString*)tableView:(UITableView*)tableView titleForFooterInSection:(NSInteger)section {
@@ -171,10 +169,10 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (void)showScratchIn:(UIListContentConfiguration*)content {
-  content.text                                         = FROM_SCRATCH;
+  content.text                                         = textOf(StartText::fromScratch());
   content.textProperties.font                          = [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];
   content.textProperties.color                         = self.view.tintColor;
-  content.secondaryText                                = ABOUT_SCRATCH;
+  content.secondaryText                                = textOf(StartText::aboutScratch());
   content.image                                        = [UIImage systemImageNamed:POWER];
   content.imageProperties.tintColor                    = self.view.tintColor;
   content.imageProperties.preferredSymbolConfiguration = [UIImageSymbolConfiguration configurationWithPointSize:ICON_POINTS];

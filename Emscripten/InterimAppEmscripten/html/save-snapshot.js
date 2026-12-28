@@ -10,16 +10,6 @@ function SaveSnapshot(question, take, snapshotToSave, log) {
   var proposal  = "";
   var taken     = null;
 
-  function twoDigits(number) {
-    return String(number).padStart(2, "0");
-  }
-
-  function proposalOf(demo, date) {
-    var file = demo.substring(demo.lastIndexOf("/") + 1).replace(/\.[^.]*$/, "");
-    var day  = [date.getFullYear(), twoDigits(date.getMonth() + 1), twoDigits(date.getDate())].join("-");
-    return file + "-" + day + " " + twoDigits(date.getHours()) + "." + twoDigits(date.getMinutes());
-  }
-
   function fileName() {
     return (name.value.trim() || proposal).replace(/[/:]/g, "-") + EXTENSION;
   }
@@ -31,7 +21,7 @@ function SaveSnapshot(question, take, snapshotToSave, log) {
   }
 
   function ask(demo) {
-    proposal            = proposalOf(demo, new Date());
+    proposal            = Module.snapshotProposal(demo);
     name.value          = proposal;
     details.value       = "";
     author.value        = "";

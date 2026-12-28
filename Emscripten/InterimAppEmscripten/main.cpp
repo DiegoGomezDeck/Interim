@@ -21,16 +21,20 @@
 #include "RunObject_Emscripten.hpp"
 #include "RunText.hpp"
 #include "TurnGuide_Emscripten.hpp"
+#include "activity/ActivityText.hpp"
 #include "activity/TaskGroup.hpp"
 #include "banner/AltoBanner.hpp"
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
 #include "input/MouseEventButtons.hpp"
+#include "log/HaltText.hpp"
+#include "panels/AloneText.hpp"
 #include "panels/BackToLobby.hpp"
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
 #include "panels/PowerOffQuestion.hpp"
+#include "panels/StartText.hpp"
 #include "room/RoomText.hpp"
 #include "screen/FrameBufferScreen.hpp"
 #include "screen/ScreenRGBA.hpp"
@@ -39,10 +43,12 @@
 #include "snapshots/RoomFile.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 #include "snapshots/SnapshotContents.hpp"
+#include "snapshots/SnapshotProposal.hpp"
 
 #include <emscripten/bind.h>
 #include <emscripten/val.h>
 
+#include <ctime>
 #include <exception>
 #include <functional>
 #include <memory>
@@ -495,6 +501,29 @@ static val taskGroups() {
   return val::array(TaskGroup::all());
 }
 
+static val activityText() {
+  val text = val::object();
+  text.set("off", ActivityText::off());
+  text.set("note", ActivityText::note());
+  return text;
+}
+
+static val startText() {
+  val text = val::object();
+  text.set("fromScratch", StartText::fromScratch());
+  text.set("aboutScratch", StartText::aboutScratch());
+  text.set("snapshots", StartText::snapshots());
+  return text;
+}
+
+static std::string haltText(const std::string& alto, const std::string& reason, double cycles) {
+  return HaltText::of(alto, reason, (long long) cycles);
+}
+
+static std::string snapshotProposal(const std::string& demo) {
+  return SnapshotProposal::of(demo, std::time(nullptr));
+}
+
 EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("readRoom", &roomPlan);
   emscripten::function("backToLobby", &backToLobby);
@@ -545,6 +574,11 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("lanePrintedPagesPDF", &lanePrintedPagesPDF);
   emscripten::function("systemPROMs", &systemPROMs);
   emscripten::function("taskGroups", &taskGroups);
+  emscripten::function("activityText", &activityText);
+  emscripten::function("startText", &startText);
+  emscripten::function("aloneText", &AloneText::offeredWhen);
+  emscripten::function("haltText", &haltText);
+  emscripten::function("snapshotProposal", &snapshotProposal);
   emscripten::function("notOnTheServer", &RunText::notOnTheServer);
   emscripten::function("credits", &Credits_Emscripten::credits);
   emscripten::function("origins", &Origins_Emscripten::origins);

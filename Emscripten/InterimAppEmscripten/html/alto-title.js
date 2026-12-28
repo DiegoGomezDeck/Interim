@@ -21,7 +21,7 @@ function AltoTitle(machine, label, snapshotName, toggleCard, toggleAlone) {
       showWhatFits(isTurned ? placed.title.height : placed.title.width, isTurned);
     }
     alone.replaceChildren(isAlone ? icons.room : icons.alone);
-    alone.title = isAlone ? "Show the room again" : "Show only this Alto";
+    alone.title = Module.aloneText(isAlone);
     alone.setAttribute("aria-label", alone.title);
   }
 

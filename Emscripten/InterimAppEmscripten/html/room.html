@@ -1352,7 +1352,7 @@
         },
         onAltoHalted: function(machine, reason, cycles) {
           window.interimHalts.push({ machine: machine, reason: reason, cycles: cycles });
-          halted = { machine: machine, text: (labels[machine] || "Alto " + (machine + 1)) + " halted at cycle " + cycles + ": " + reason };
+          halted = { machine: machine, text: Module.haltText(labels[machine] || "Alto " + (machine + 1), reason, cycles) };
           showStatus(halted.text);
         },
         onAltoPagePrinted: function(machine, pages, png) {

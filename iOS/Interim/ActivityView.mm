@@ -5,6 +5,7 @@
 #import "RoomPalette.h"
 
 #include "activity/ActivityReport.hpp"
+#include "activity/ActivityText.hpp"
 #include "panels/ActivityLayout.hpp"
 
 #include <optional>
@@ -17,10 +18,8 @@ static const CGFloat   BAR_RADIUS   = 3;
 static const CGFloat   LAMP_RADIUS  = 5;
 static const CGFloat   CHEVRON_SIZE = 11;
 static const CGFloat   CHEVRON_GAP  = 6;
-static NSString* const OFF          = @"The Alto is off.";
 static NSString* const ETHERNET     = @"Ether";
 static NSString* const DETAILS      = @"Details";
-static NSString* const NOTE         = @"In each frame. An emulator aid: a real Alto has no such lamps.";
 
 static NSString* stringOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
@@ -68,7 +67,7 @@ static NSString* stringOf(const std::string& text) {
 
 - (NSString*)accessibilityLabel {
   if (!_report.has_value()) {
-    return OFF;
+    return stringOf(ActivityText::off());
   }
   NSMutableArray<NSString*>* shares = [NSMutableArray array];
   for (const ActivityGroup& group : _report->groups()) {
@@ -124,7 +123,7 @@ static NSString* stringOf(const std::string& text) {
     [self draw:stringOf(detail.name()) in:layout.detailFrame(index) color:RoomPalette.secondaryText];
     [self draw:stringOf(detail.value()) in:layout.detailFrame(index) color:UIColor.whiteColor alignment:NSTextAlignmentRight];
   }
-  [NOTE drawInRect:PageGeometry::cgRectOf(layout.noteFrame()) withAttributes:@{ NSFontAttributeName : [UIFont systemFontOfSize:NOTE_SIZE], NSForegroundColorAttributeName : RoomPalette.secondaryText }];
+  [stringOf(ActivityText::note()) drawInRect:PageGeometry::cgRectOf(layout.noteFrame()) withAttributes:@{ NSFontAttributeName : [UIFont systemFontOfSize:NOTE_SIZE], NSForegroundColorAttributeName : RoomPalette.secondaryText }];
 }
 
 - (void)fill:(const PageRect&)frame radius:(CGFloat)radius with:(UIColor*)color {
@@ -161,7 +160,7 @@ static NSString* stringOf(const std::string& text) {
     _activity               = [[ActivityChart alloc] initWithFrame:CGRectZero];
     _offLabel               = [[UILabel alloc] initWithFrame:CGRectZero];
     _detailsButton          = [UIButton buttonWithType:UIButtonTypeCustom];
-    _offLabel.text          = OFF;
+    _offLabel.text          = stringOf(ActivityText::off());
     _offLabel.font          = [UIFont systemFontOfSize:TEXT_SIZE];
     _offLabel.textColor     = RoomPalette.secondaryText;
     _offLabel.textAlignment = NSTextAlignmentCenter;

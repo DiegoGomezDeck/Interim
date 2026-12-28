@@ -5,6 +5,7 @@
 #import "PressedLook.h"
 #import "RoomPalette.h"
 
+#include "panels/AloneText.hpp"
 #include "panels/AltoTitleLayout.hpp"
 
 static const CGFloat   BORDER_WIDTH   = 2;
@@ -115,7 +116,7 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
 - (void)showAlone:(BOOL)alone {
   UIImageSymbolConfiguration* size = [UIImageSymbolConfiguration configurationWithPointSize:ICON_SIZE weight:UIImageSymbolWeightBold];
   [_aloneButton setImage:[UIImage systemImageNamed:alone ? ROOM_ICON : ALONE_ICON withConfiguration:size] forState:UIControlStateNormal];
-  _aloneButton.accessibilityLabel = alone ? @"Show the room again" : @"Show only this Alto";
+  _aloneButton.accessibilityLabel = [NSString stringWithUTF8String:AloneText::offeredWhen(alone).c_str()];
 }
 
 - (void)showSpeed:(const Speed&)speed {

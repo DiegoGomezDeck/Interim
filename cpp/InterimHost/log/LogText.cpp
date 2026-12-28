@@ -1,5 +1,6 @@
 #include "LogText.hpp"
 
+#include "log/HaltText.hpp"
 #include "session/SpeedText.hpp"
 
 #include <cctype>
@@ -59,7 +60,7 @@ std::string LogText::backToRealTime(double slowMillis) {
 }
 
 std::string LogText::halted(const std::string& alto, const std::string& reason, long long cycles) {
-  return of(alto + " halted at cycle " + std::to_string(cycles) + ": " + reason);
+  return of(HaltText::of(alto, reason, cycles));
 }
 
 std::string LogText::hostWaited(double millis) {

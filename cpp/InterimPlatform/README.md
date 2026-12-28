@@ -107,7 +107,7 @@ library (files, exceptions).
   demo of today, and `carriedBy` is the demo of a snapshot opened by itself.
   `SnapshotContents` are what a user chooses that a snapshot carries, its disks, its PROMs and the notes, and leave the rest out of it.
   `UserSnapshots` are those a user saves of a demo, each a file named by its label in the demo's own folder: it lists, saves and
-  removes them, and never writes one over another.
+  removes them, and never writes one over another. `SnapshotProposal` is the name that both hosts propose for a new one: its demo, the local day and the time.
 
 Used by `cpp/InterimTests` (its tests are in `src/platform/`), by the Emscripten host and by `cpp/InterimTools`. Include root: this folder
 (`-I cpp/InterimPlatform`), as `cpp/Interim` for the core: `#include "files/DiskPackFile.hpp"`. The run files include the

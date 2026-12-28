@@ -1,5 +1,6 @@
 function StartChoice(element) {
   var items = new Map();
+  var text  = null;
 
   function textOf(className, text) {
     var shown       = document.createElement("span");
@@ -27,7 +28,7 @@ function StartChoice(element) {
   }
 
   function offerScratch(start) {
-    var item       = addStart("Start from scratch", "Every Alto starts from its disks, and you type the commands of the help.", start);
+    var item       = addStart(text.fromScratch, text.aboutScratch, start);
     item.className = "scratch";
     item.querySelector("button").prepend(Icon("power"));
   }
@@ -35,7 +36,7 @@ function StartChoice(element) {
   function titleTheSnapshots() {
     var title         = document.createElement("p");
     title.className   = "startOr";
-    title.textContent = "Or start from a snapshot";
+    title.textContent = text.snapshots;
     element.children[1].prepend(title);
   }
 
@@ -82,6 +83,7 @@ function StartChoice(element) {
   }
 
   function offer(snapshots, labels, startFromScratch, startFromSnapshot) {
+    text = Module.startText();
     offerScratch(startFromScratch);
     snapshots.forEach(function(snapshot) { addSnapshot(snapshot, labels, startFromSnapshot); });
     titleTheSnapshots();
