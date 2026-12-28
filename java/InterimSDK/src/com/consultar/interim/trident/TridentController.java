@@ -208,6 +208,14 @@ public class TridentController implements SIOBoard {
       }
    }
 
+   private short takeOutput() {
+      final short word = _output.take();
+      if (_output.isEmpty()) {
+         _waitingForEmpty = false;
+      }
+      return word;
+   }
+
    private int writeGapWords() {
       return _record == 0 ? TridentController.FIRST_WRITE_GAP_WORDS : TridentController.NEXT_WRITE_GAP_WORDS;
    }
@@ -300,7 +308,7 @@ public class TridentController implements SIOBoard {
    }
 
    private void compare(short word) {
-      final short expected = _output.take();
+      final short expected = takeOutput();
       if ((expected & 0xFFFF) == 0) {
          _compareDone = true;
       }
@@ -477,15 +485,12 @@ public class TridentController implements SIOBoard {
       final boolean wasIdle    = _transfer == TridentTransfer.NONE;
       final boolean wasWriting = isWriting();
       final boolean isTag      = _output.isTag();
-      final short   word       = _output.take();
+      final short   word       = takeOutput();
       if (!isTag) {
          takeData(word, skew);
       }
       else if (wasIdle) {
          executeTag(word);
-      }
-      if (_output.isEmpty()) {
-         _waitingForEmpty = false;
       }
       if (wasIdle && isWriting()) {
          _scheduler.schedule(_outputWordTime, wordTimes(wordsToCount(writeGapWords())) - skew);
