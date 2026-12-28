@@ -33,6 +33,7 @@ static const long long   FILIN_CYCLES     = 350000000;
 static const long long   ANSWER_CYCLES    = 100000000;
 static const long long   EDITOR_CYCLES    = 200000000;
 static const long long   PLAYING_CYCLES   = 150000000;
+static const long long   LONG_PLAY_CYCLES = 700000000;
 static const long long   HAND_CYCLES      = 6000000;
 static const long long   PRESS_CYCLES     = 8000000;
 static const long long   NOTE_CYCLES      = 12000000;
@@ -174,6 +175,10 @@ public:
     return samplesSince(before);
   }
 
+  void listen(long long cycles) {
+    _roomRun.runFor(cycles);
+  }
+
   bool isSilent() {
     const size_t before = samples();
     _roomRun.runFor(ANSWER_CYCLES);
@@ -250,12 +255,16 @@ TEST_CASE("The Sampling Music System, in the run sampling-music.json, plays the 
   CHECK(musician.play(THE_FUGUE) != first);
 }
 
+static void loadThePieceWithoutTheOrganKeyboard(MusicianAtAnAlto* musician) {
+  musician->type("Load the microcode and boot again", MICROCODE_CYCLES);
+  musician->type("Start Smalltalk-72 with the piece", SMALLTALK_CYCLES);
+  musician->type("Do without the organ keyboard", ANSWER_CYCLES);
+  musician->type("Leave all its keys up", ANSWER_CYCLES);
+}
+
 static void playsItsPieceFromTheDate(const std::string& piece) {
   MusicianAtAnAlto musician(piece + ".json");
-  musician.type("Load the microcode and boot again", MICROCODE_CYCLES);
-  musician.type("Start Smalltalk-72 with the piece", SMALLTALK_CYCLES);
-  musician.type("Do without the organ keyboard", ANSWER_CYCLES);
-  musician.type("Leave all its keys up", ANSWER_CYCLES);
+  loadThePieceWithoutTheOrganKeyboard(&musician);
   CHECK(loudnessOf(musician.play(THE_PIECE)) > 0);
   musician.choose(ASIDE, ANSWER_CYCLES);
   CHECK(musician.isSilent());
@@ -268,6 +277,20 @@ TEST_CASE("The run chrisrock plays its piece from the date on, once it does with
 
 TEST_CASE("The run fbrand3 plays its piece from the date on, once it does without the organ keyboard, and RED stops it, as its help says; written to build/InterimTests/fbrand3.png" * doctest::skip(SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   playsItsPieceFromTheDate("fbrand3");
+}
+
+TEST_CASE("The run feasting plays its five voices past the 112 seconds at which the fourth one stopped the Alto, once its end is corrected, and RED stops them, as its help says; written to build/InterimTests/feasting.png" * doctest::skip(SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+  MusicianAtAnAlto musician("feasting.json");
+  loadThePieceWithoutTheOrganKeyboard(&musician);
+  musician.type("Correct the end of the fourth voice", ANSWER_CYCLES);
+  musician.play(THE_PIECE);
+  musician.listen(LONG_PLAY_CYCLES);
+  CHECK_FALSE(musician.isSilent());
+  musician.choose(ASIDE, ANSWER_CYCLES);
+  CHECK(musician.isSilent());
+  CHECK(loudnessOf(musician.play(FEWER_VOICES)) > 0);
+  musician.choose(ASIDE, ANSWER_CYCLES);
+  musician.station().writeScreen("feasting.png");
 }
 
 static void playsItsPieceFromItsSnapshot(const std::string& piece) {
@@ -283,6 +306,10 @@ static void playsItsPieceFromItsSnapshot(const std::string& piece) {
 
 TEST_CASE("The run chrisrock opened from its snapshot only needs its last orders to play the piece, whole or with fewer voices, and RED stops it" * doctest::skip(withoutSnapshot(readySnapshotOf("chrisrock")))) {
   playsItsPieceFromItsSnapshot("chrisrock");
+}
+
+TEST_CASE("The run feasting opened from its snapshot only needs its last orders to play the piece, whole or with fewer voices, and RED stops it" * doctest::skip(withoutSnapshot(readySnapshotOf("feasting")))) {
+  playsItsPieceFromItsSnapshot("feasting");
 }
 
 TEST_CASE("The run fbrand3 opened from its snapshot only needs its last orders to play the piece, whole or with fewer voices, and RED stops it" * doctest::skip(withoutSnapshot(readySnapshotOf("fbrand3")))) {

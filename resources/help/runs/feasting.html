@@ -1,0 +1,50 @@
+<p><a class="entry" href="encyclopedia.html?entry=smalltalk" target="_blank">Its story, in the Encyclopedia</a></p>
+<p>The name is that of its file on the disk. Who wrote the music, and what it is called, we have not found.</p>
+<details data-include="disks"></details>
+<ol>
+  <li data-skipped="feasting-ready">
+    <h3>Answer the date</h3>
+    <p><code class="type">12/18 1200</code></p>
+  </li>
+  <li data-skipped="feasting-ready">
+    <h3>Load the microcode</h3>
+    <p><code class="type">@fst</code></p>
+    <p class="see">The Alto boots again, in about 20 seconds: now its microcode makes sound by FM synthesis.</p>
+  </li>
+  <li data-skipped="feasting-ready">
+    <h3>Start Smalltalk-72</h3>
+    <p><code class="type">resume feasting.sv2</code></p>
+    <p class="see">Smalltalk-72, in about 35 seconds, with what its user had on the screen. From here on it is LF, the <kbd>↓</kbd> key, that runs a line, and the buttons press it for you.</p>
+  </li>
+  <li data-skipped="feasting-ready">
+    <h3>Do without the organ keyboard</h3>
+    <p><code class="type">mem ZSP - 3 _ 2048`</code></p>
+    <p><code class="type">for i _ PILER - 68 to PILER - 53 (mem i _ 0 - 1024)`</code></p>
+    <p class="see"><samp>2048</samp>, and then <samp>⁻1024</samp>.</p>
+    <p>PARC's Alto had an organ keyboard plugged in, and this one has none: without these two orders, the music stops before it sounds. They change in memory what the disk's own file singlekbd changes for its other music.</p>
+  </li>
+  <li data-skipped="feasting-ready">
+    <h3>Correct the end of the fourth voice</h3>
+    <p><code class="type">mem 0 - 18318 _ 0 - 1`</code></p>
+    <p class="see"><samp>⁻1</samp>.</p>
+    <p>This correction is ours. One word of the disk is wrong: the mark that ends the notes of the fourth voice, which the other four have right. Without it the Alto plays on past the end, writes over its memory and stops for good after almost two minutes. The order puts the right mark in memory, and the disk stays as it was found.</p>
+  </li>
+  <li>
+    <h3>Play it</h3>
+    <p>Turn the sound on.</p>
+    <p><code class="type">feast p`</code></p>
+    <p class="see">A second later, the music, in five voices. It lasts about four minutes and starts again. The screen goes blank while it plays: the Alto has no time left to draw it.</p>
+    <p>Click <b class="red">RED</b> to stop it.</p>
+    <p class="see">The screen returns.</p>
+  </li>
+  <li>
+    <h3>Hear two of its voices</h3>
+    <p><code class="type">feast p s s s p`</code></p>
+    <p>Each letter is for a voice: <code>p</code> plays it and <code>s</code> silences it. The order comes from the disk's own file music.help.</p>
+    <p class="see">The same piece, with only the first voice and the last.</p>
+  </li>
+</ol>
+<p>The same disk has two more pieces that wait for these orders: <a class="demo" href="room.html?room=runs/chrisrock.json" target="_blank">chrisrock</a> and <a class="demo" href="room.html?room=runs/fbrand3.json" target="_blank">fbrand3</a>.</p>
+<details data-include="mouse"></details>
+<details data-include="history-smalltalk-72-music"></details>
+<details data-include="history-smalltalk"></details>

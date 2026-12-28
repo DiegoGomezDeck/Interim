@@ -27,8 +27,8 @@ TEST_CASE("RunCatalogue reads every run the web launcher offers, with no problem
 
 static const std::string EXECUTIVE_HELP = "Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.";
 
-TEST_CASE("Every web run that boots into the Alto Executive ends its help with the Executive's commands (Executive User's Guide, version 11), and the runs that boot elsewhere do not: bravox boots straight into Bravo X, animation, animbkup, chrisrock, fbrand3, gypsy, music, pygmalion, sampling-music, score-editor, shazam, simpulafns and twang boot the 1975 OS, whose command processor is the file command, with no Name.~ commands") {
-  const std::set<std::string> elsewhere = {"bravox.json", "animation.json", "animbkup.json", "chrisrock.json", "fbrand3.json", "gypsy.json", "music.json", "pygmalion.json", "sampling-music.json", "score-editor.json", "shazam.json", "simpulafns.json", "twang.json"};
+TEST_CASE("Every web run that boots into the Alto Executive ends its help with the Executive's commands (Executive User's Guide, version 11), and the runs that boot elsewhere do not: bravox boots straight into Bravo X, animation, animbkup, chrisrock, fbrand3, feasting, gypsy, music, pygmalion, sampling-music, score-editor, shazam, simpulafns and twang boot the 1975 OS, whose command processor is the file command, with no Name.~ commands") {
+  const std::set<std::string> elsewhere = {"bravox.json", "animation.json", "animbkup.json", "chrisrock.json", "fbrand3.json", "feasting.json", "gypsy.json", "music.json", "pygmalion.json", "sampling-music.json", "score-editor.json", "shazam.json", "simpulafns.json", "twang.json"};
   const RunFolderFiles        folder(CommittedRuns::runFolder());
   const RunCatalogue          catalogue(&folder);
   size_t                      found     = 0;
@@ -142,7 +142,7 @@ TEST_CASE("The web runs with a command that starts Pinball, at least one, have a
   CHECK(pinballs > 0);
 }
 
-TEST_CASE("Of the web runs only the six of the music of Smalltalk-72 say that they play through the audio DAC") {
+TEST_CASE("Of the web runs only the seven of the music of Smalltalk-72 say that they play through the audio DAC") {
   const RunFolderFiles  folder(CommittedRuns::runFolder());
   const RunCatalogue    catalogue(&folder);
   std::set<std::string> playing;
@@ -151,7 +151,7 @@ TEST_CASE("Of the web runs only the six of the music of Smalltalk-72 say that th
       playing.insert(catalogue.run(index).file());
     }
   }
-  CHECK(playing == std::set<std::string>{"chrisrock.json", "fbrand3.json", "music.json", "sampling-music.json", "score-editor.json", "twang.json"});
+  CHECK(playing == std::set<std::string>{"chrisrock.json", "fbrand3.json", "feasting.json", "music.json", "sampling-music.json", "score-editor.json", "twang.json"});
 }
 
 TEST_CASE("Of the web runs only Mockingbird, a program of the Dorado, says that it is a backport, and TeX, whose surviving sources cannot show a page on an Alto, that it is one in part") {
@@ -167,12 +167,12 @@ TEST_CASE("Of the web runs only Mockingbird, a program of the Dorado, says that 
 }
 
 static const std::map<std::string, std::set<std::string>> RUNS_ABOUT = {
-  {"smalltalk", {"animation.json", "animbkup.json", "chrisrock.json", "diablo44-blank.json", "fbrand3.json", "music.json", "pygmalion.json", "sampling-music.json", "score-editor.json", "shazam.json", "simpulafns.json", "smalltalk-74.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "twang.json", "xmsmall.json", "xmst76.json"}},
+  {"smalltalk", {"animation.json", "animbkup.json", "chrisrock.json", "diablo44-blank.json", "fbrand3.json", "feasting.json", "music.json", "pygmalion.json", "sampling-music.json", "score-editor.json", "shazam.json", "simpulafns.json", "smalltalk-74.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "twang.json", "xmsmall.json", "xmst76.json"}},
   {"games", {"astro-roids.json", "breakout.json", "clark-games.json", "cutie.json", "galaxian.json", "games.json", "gamesb.json", "invaders.json", "iran-wars.json", "kids.json", "life.json", "mastermind.json", "maze.json", "missile-command.json", "mugshot.json", "netboot-games.json", "othello.json", "pac-man-6.json", "pac-man.json", "pinball.json", "polish-pong.json", "pool.json", "reversi.json", "rubic.json", "star-wars.json", "trek-79.json", "turkey.json"}},
   {"demos", {"alto-clock.json", "dali-clock.json", "dancing-cube.json", "globe.json", "kal.json", "kaleidoscope.json", "kinetic.json", "petal.json", "polygons.json", "shazam.json", "simpulafns.json"}},
   {"office", {"ale.json", "bravo.json", "bravox.json", "bravox-bfs.json", "bravox54.json", "calculator.json", "cholla.json", "crumple.json", "dds.json", "draw.json", "fog.json", "font-sampler.json", "fred.json", "griffin.json", "gsl.json", "gypsy.json", "icarus.json", "laurel-jam.json", "loom.json", "markup.json", "mockingbird.json", "nonprog.json", "nonprog-bfs.json", "optical-mouse.json", "poppy.json", "proofreader.json", "sil.json", "speech-chip.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json", "straw.json", "symmetry.json", "tex.json", "ti-55.json", "ugh.json", "viewdata.json"}},
   {"network", {"cable-diag.json", "gateway.json", "ifs.json", "ivy.json", "onedisklily.json"}},
-  {"programming", {"animation.json", "animbkup.json", "basic.json", "bcpl.json", "bcplprog.json", "beads.json", "boggsifsscavdisk.json", "chrisrock.json", "diablo44-blank.json", "fbrand3.json", "jam.json", "johnsson-3kramtest.json", "josh.json", "laurel-jam.json", "menuedit.json", "mesa5.json", "mesa6.json", "mesaprog.json", "music.json", "poplar.json", "pygmalion.json", "sampling-music.json", "score-editor.json", "simmos.json", "smalltalk-74.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "tajo.json", "twang.json", "xmsmall.json", "xmst76.json"}},
+  {"programming", {"animation.json", "animbkup.json", "basic.json", "bcpl.json", "bcplprog.json", "beads.json", "boggsifsscavdisk.json", "chrisrock.json", "diablo44-blank.json", "fbrand3.json", "feasting.json", "jam.json", "johnsson-3kramtest.json", "josh.json", "laurel-jam.json", "menuedit.json", "mesa5.json", "mesa6.json", "mesaprog.json", "music.json", "poplar.json", "pygmalion.json", "sampling-music.json", "score-editor.json", "simmos.json", "smalltalk-74.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "tajo.json", "twang.json", "xmsmall.json", "xmst76.json"}},
   {"chips", {"beads.json", "icarus.json", "optical-mouse.json", "simmos.json", "speech-chip.json"}},
   {"tests", {"crttest.json", "diag.json", "diags.json", "dmt.json", "keytest.json", "madtest.json", "orbittest.json", "tdisk4.json", "tdisk8.json"}},
   {"system", {"alto-boots.json", "experimental.json", "ifs-trident.json", "neptune.json", "os12.5.empty.json", "os20.16.empty.json", "stancsl.json", "trident-blank.json"}}
@@ -223,6 +223,7 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"animation.json", ANIMATION_COMMANDS},
   {"music.json", {"12/18 1200", "@hh", "resume hh.sv2"}},
   {"chrisrock.json", {"12/18 1200", "@cj", "resume chrisrock.sv2", "mem ZSP - 3 _ 2048`", "for i _ PILER - 68 to PILER - 53 (mem i _ 0 - 1024)`", "cj4 p`", "cj4 p s`"}},
+  {"feasting.json", {"12/18 1200", "@fst", "resume feasting.sv2", "mem ZSP - 3 _ 2048`", "for i _ PILER - 68 to PILER - 53 (mem i _ 0 - 1024)`", "mem 0 - 18318 _ 0 - 1`", "feast p`", "feast p s s s p`"}},
   {"fbrand3.json", {"12/18 1200", "@b3", "resume fbrand3.sv2", "mem ZSP - 3 _ 2048`", "for i _ PILER - 68 to PILER - 53 (mem i _ 0 - 1024)`", "brand3 p`", "brand3 p s`"}},
   {"twang.json", {"12/18 1200", "@f", "resume ftest.sv2", "filin 'fuga10.mu'`", "fuga10 p`", "orgman timbre 'cello'`", "cello edit`"}},
   {"score-editor.json", {"12/18 1200", "@e", "resume emusic.sv2", "filin 'singlekbd'`", "\"mysong _ chorus 1`", "mysong edit`", "16`", "yes`", "filout 'mysong.mu' \"(mysong)`", "filin 'mysong.mu'`"}},
@@ -588,8 +589,8 @@ TEST_CASE("The web runs twang and sampling-music can start from a snapshot with 
   }
 }
 
-TEST_CASE("The web runs chrisrock and fbrand3 can start from a snapshot ready to play, as it takes an Alto two minutes and two long orders") {
-  for (const std::string& file : std::vector<std::string>{ "chrisrock", "fbrand3" }) {
+TEST_CASE("The web runs chrisrock, feasting and fbrand3 can start from a snapshot ready to play, as it takes an Alto two minutes and several long orders") {
+  for (const std::string& file : std::vector<std::string>{ "chrisrock", "feasting", "fbrand3" }) {
     CAPTURE(file);
     const Room room = roomOfRun(file + ".json");
     REQUIRE(room.snapshots().size() == 1);
