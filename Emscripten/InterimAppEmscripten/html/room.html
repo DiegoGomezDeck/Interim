@@ -340,7 +340,6 @@
     <script src="alto-activity.js"></script>
     <script src="alto-drives.js"></script>
     <script src="alto-printer.js"></script>
-    <script src="alto-turns.js"></script>
     <script src="help-panel.js"></script>
     <script src="page-log.js"></script>
     <script src="alto-card.js"></script>
@@ -507,25 +506,24 @@
       }
 
       function takeTheHelp(told) {
-        moreCommands = told.moreCommands;
-        turns.take(told.turns);
+        guide = told;
         showTheHelpInTheCards();
       }
 
       function showTheHelpInTheCards() {
         cards.forEach(function(card, machine) {
-          card.showHelp(moreCommands[machine] || "", turns.nextOf(machine) !== turns.NO_TURN);
+          card.showHelp(guide.moreCommands(machine), guide.guides(machine));
         });
       }
 
       function showTheTurn(turn) {
-        turns.goTo(turn);
-        cards[turns.machineOf(turn)].showTurn(turns.titleOf(turn), turns.stepsOf(turn));
+        guide.goTo(turn);
+        cards[guide.machineOf(turn)].showTurn(guide.titleOf(turn), guide.stepsOf(turn));
         help.markTheTurn(turn);
       }
 
       function goToTheTurn(turn) {
-        var machine = turns.machineOf(turn);
+        var machine = guide.machineOf(turn);
         if (PANEL_OVER_THE_CARD.matches) {
           showThePanel(false);
         }
@@ -663,10 +661,9 @@
       }
 
       function toggleCard(machine) {
-        var turn = turns.nextOf(machine);
         openCard(cardShown === machine ? NO_CARD : machine);
-        if (cardShown === machine && turn !== turns.NO_TURN) {
-          showTheTurn(turn);
+        if (cardShown === machine && guide.guides(machine)) {
+          showTheTurn(guide.turnOf(machine));
         }
         placeTheCard(Module.roomPlacement());
       }
@@ -1193,6 +1190,7 @@
         startedFrom = snapshot;
         machineRuns = plan.runs.map(readable);
         drives      = machineRuns.map(drivesOf);
+        guide       = new Module.TurnGuide();
         document.getElementById("roomName").textContent = plan.name;
         showBackgroundOf(plan);
         showTheRoom(url, plan);
@@ -1289,8 +1287,7 @@
       var roomWindow             = null;
       var pinch                  = RoomPinch(document.getElementById("roomScreens"), moveTheRoom, takeFromTheAlto);
       var help                   = HelpPanel(document.getElementById("roomGuide"), typeOn, goToTheTurn);
-      var turns                  = AltoTurns();
-      var moreCommands           = [];
+      var guide                  = null;
       var notice                 = RoomNotice(document.getElementById("roomNotice"));
       var openedFiles            = OpenedFiles();
       var choice                 = StartChoice(document.getElementById("roomChoice"));

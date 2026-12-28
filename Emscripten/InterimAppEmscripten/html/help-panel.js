@@ -5,7 +5,6 @@ function HelpPanel(element, typeOnTheAlto, goToTheTurn) {
   var ABOUT         = "about";
   var ABOUT_INTERIM = "about-interim";
   var DEMO_FILE     = /^(rooms|runs)\/([^\/]+)\.json$/;
-  var NO_TURNS      = { turns: [], moreCommands: [] };
   var running       = false;
   var hasAltos      = false;
 
@@ -43,22 +42,22 @@ function HelpPanel(element, typeOnTheAlto, goToTheTurn) {
   }
 
   function showTurns(fragment, sections, labels, commands, snapshotFile) {
-    var told = Module.helpTurns(fragment, sections, labels, commands, snapshotFile);
+    var guide = new Module.TurnGuide(fragment, sections, labels, commands, snapshotFile);
     if (fragment !== "") {
-      element.innerHTML = told.room;
+      element.innerHTML = guide.room();
     }
     if (labels.length === 1) {
-      element.insertAdjacentHTML("beforeend", told.moreCommands[0]);
+      element.insertAdjacentHTML("beforeend", guide.moreCommands(0));
     }
     enableButtons();
-    return told;
+    return guide;
   }
 
   function show(url, labels, ownHelp, commands, snapshotFile) {
     Module.showMarkedText(element, ownHelp);
     return fetchHelpOf(DEMO_FILE.exec(url)).then(function(fragment) {
       return fetchSections(Module.helpSections(fragment)).then(function(sections) { return showTurns(fragment, sections, labels, commands, snapshotFile); });
-    }).catch(function() { return NO_TURNS; });
+    }).catch(function() { return new Module.TurnGuide(); });
   }
 
   function markTheTurn(turn) {

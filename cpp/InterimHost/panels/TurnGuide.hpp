@@ -5,7 +5,7 @@
 #include "RunFolder.hpp"
 #include "help/HelpPage.hpp"
 #include "help/HelpTurns.hpp"
-#include "help/TurnOrder.hpp"
+#include "help/CurrentTurn.hpp"
 
 #include <string>
 
@@ -18,8 +18,7 @@ private:
   const Room        _room;
   const std::string _demo;
   const HelpTurns   _turns;
-  const TurnOrder   _order;
-  int               _current;
+  CurrentTurn       _current;
 
   HelpTurns turnsOfTheRoom() const;
 

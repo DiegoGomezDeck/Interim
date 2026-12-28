@@ -15,8 +15,7 @@ TurnGuide::TurnGuide(const RunFolder* help, const Room& room, const std::string&
   _room(room),
   _demo(demo),
   _turns(turnsOfTheRoom()),
-  _order(_turns.order()),
-  _current(0)
+  _current(_turns.order())
 {
 }
 
@@ -38,11 +37,11 @@ bool TurnGuide::has(int turn) const {
 }
 
 bool TurnGuide::guides(int machine) const {
-  return hasSeveralAltos() && _order.turnOf(machine, _current).has_value();
+  return hasSeveralAltos() && _current.of(machine).has_value();
 }
 
 int TurnGuide::current() const {
-  return _current;
+  return _current.number();
 }
 
 int TurnGuide::machineOf(int turn) const {
@@ -50,11 +49,11 @@ int TurnGuide::machineOf(int turn) const {
 }
 
 void TurnGuide::goTo(int turn) {
-  _current = turn;
+  _current.goTo(turn);
 }
 
 int TurnGuide::turnOf(int machine) const {
-  return _order.turnOf(machine, _current).value();
+  return _current.of(machine).value();
 }
 
 std::string TurnGuide::title(int machine) const {

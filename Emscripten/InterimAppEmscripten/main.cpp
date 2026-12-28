@@ -20,6 +20,7 @@
 #include "Run.hpp"
 #include "RunObject_Emscripten.hpp"
 #include "RunText.hpp"
+#include "TurnGuide_Emscripten.hpp"
 #include "activity/TaskGroup.hpp"
 #include "banner/AltoBanner.hpp"
 #include "disk/DiskUnit.hpp"
@@ -549,8 +550,6 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("origins", &Origins_Emscripten::origins);
   emscripten::function("helpSections", &HelpText_Emscripten::sections);
   emscripten::function("helpHTML", &HelpText_Emscripten::html);
-  emscripten::function("helpTurns", &HelpText_Emscripten::turns);
-  emscripten::function("helpTurnOf", &HelpText_Emscripten::turnOf);
   emscripten::function("showMarkedText", &MarkedTextElement_Emscripten::show);
   emscripten::class_<PageLog_Emscripten>("PageLog")
     .constructor<>()
@@ -568,6 +567,17 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
     .function("snapshotSaved", &PageLog_Emscripten::snapshotSaved)
     .function("snapshotNotSaved", &PageLog_Emscripten::snapshotNotSaved)
     .function("snapshotRefused", &PageLog_Emscripten::snapshotRefused);
+  emscripten::class_<TurnGuide_Emscripten>("TurnGuide")
+    .constructor<>()
+    .constructor<const std::string&, const val&, const val&, const val&, const std::string&>()
+    .function("room", &TurnGuide_Emscripten::room)
+    .function("moreCommands", &TurnGuide_Emscripten::moreCommands)
+    .function("goTo", &TurnGuide_Emscripten::goTo)
+    .function("guides", &TurnGuide_Emscripten::guides)
+    .function("turnOf", &TurnGuide_Emscripten::turnOf)
+    .function("machineOf", &TurnGuide_Emscripten::machineOf)
+    .function("titleOf", &TurnGuide_Emscripten::titleOf)
+    .function("stepsOf", &TurnGuide_Emscripten::stepsOf);
   emscripten::class_<LauncherRuns_Emscripten>("LauncherRuns")
     .constructor<const val&, const val&, const val&>()
     .function("runs", &LauncherRuns_Emscripten::runs)
