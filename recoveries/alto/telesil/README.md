@@ -28,7 +28,7 @@ Computer History Museum offers its files for non-commercial use only: read its t
 - **What travels is what you do.** A line goes to the other Alto as a small order, and so do a text and the movement of your pointer. The whole picture goes only at the start, or when somebody opens another one.
 - **The turn passes by itself.** Only one person draws at a time. When you press a button or a key, your Alto asks the others for the control.
 
-The sources have names and dates. The first is N. Wirth, on June 1, 1977: Niklaus Wirth, the author of Pascal, who [was at PARC then](https://softwarepreservation.computerhistory.org/mesa/). After him come S. Andler, C. Geschke, E. Satterthwaite, R. Johnsson and J. Sandman, until October 20.
+The sources have names and dates. The first is N. Wirth, on June 1, 1977. We take him for Niklaus Wirth, the author of Pascal. No source that we found says it: we deduce it from two facts. In January 1977 he was [at PARC on a sabbatical](https://softwarepreservation.computerhistory.org/mesa/), and in February he wrote there [sample programs in Mesa](https://softwarepreservation.computerhistory.org/mesa/doc/parc/Wirth-SoME_SAmple_Programs-1977.pdf), the language of TeleSil. After him come S. Andler, C. Geschke, E. Satterthwaite, R. Johnsson and J. Sandman, until October 20.
 
 ## What was missing
 
