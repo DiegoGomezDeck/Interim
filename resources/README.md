@@ -55,7 +55,8 @@ Every source is pinned, by commit or by digest, so every run produces the same f
 3. Unzips the PROMs into `restricted/roms/` and unpacks the compressed bitsavers and ContrAlto disk images.
 4. Clones [palo](https://github.com/hsnaves/palo) at a pinned commit and builds `par` three times: for Diablo 31 packs,
    for Diablo 44 packs and for 14-sector packs, with a fixed creation time so the packs it writes are reproducible.
-5. Builds packs from the CHM archive with `par`, each checked against a pinned sha256:
+5. Builds packs from the CHM archive with `par`, each checked against a pinned sha256. Those that take long stay in `.cache/assembled-packs/`,
+   named by their sha256, and the next run takes them from there while the pin is the same and the file still has it. `--write-manifest` builds them all again:
    - `tools/chm-copydisks`, `tools/chm-copydisk-pairs` and `tools/chm-two-drive-copydisks`: CopyDisk and BFS images
      turned into Diablo packs, with the orphan pages in `tools/chm-copydisk-orphan-pages` freed first;
    - `tools/chm-boot-file-packs`: Diablo 44 packs, one per row: name, sha256, disk the OS comes from, and the files to add.

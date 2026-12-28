@@ -37,6 +37,7 @@ readonly PAR_14_SECTORS="$CACHE/par-14-sectors"
 readonly PAR_FS="$CACHE/par-fs"
 readonly PAR_CREATION_TIME="315532800"
 readonly CONVERTED_DISKS="$CACHE/converted-disks"
+readonly ASSEMBLED_PACKS="$CACHE/assembled-packs"
 readonly REPAIRED_PACKS="$CACHE/repaired-packs"
 readonly OS_FILES="$CACHE/os-files"
 readonly PACK_FILES="$CACHE/pack-files"
@@ -226,10 +227,30 @@ assemble_boot_file_packs() {
   local name sha256 os_disk boot_files image
   while read -r name sha256 os_disk boot_files; do
     image="$CONVERTED_DISKS/$name"
+    if take_assembled_pack "$image" "$sha256"; then
+      continue
+    fi
     format_pack_with_os "$ALTO_FILES/$os_disk" "$image"
     insert_pack_files "$PAR_DIABLO44" "$image" $boot_files
-    verify_conversion "$name" "$image" "$sha256" || return 1
+    keep_assembled_pack "$name" "$image" "$sha256" || return 1
   done < "$CHM_BOOT_FILE_PACKS"
+}
+
+take_assembled_pack() {
+  local image="$1" sha256="$2"
+  local kept="$ASSEMBLED_PACKS/$sha256"
+  [ -e "$kept" ] && has_digest 256 "$sha256" "$kept" && cp "$kept" "$image"
+}
+
+keep_assembled_pack() {
+  local name="$1" image="$2" sha256="$3"
+  verify_conversion "$name" "$image" "$sha256" || return 1
+  mkdir -p "$ASSEMBLED_PACKS"
+  cp "$image" "$ASSEMBLED_PACKS/$sha256"
+}
+
+forget_assembled_packs() {
+  rm -rf "$ASSEMBLED_PACKS"
 }
 
 format_pack_with_os() {
@@ -250,14 +271,17 @@ assemble_program_packs() {
   download_parc_archive_files
   download_github_disks
   while read -r name sha256 os_disk files; do
+    image="$CONVERTED_DISKS/$name"
+    if take_assembled_pack "$image" "$sha256"; then
+      continue
+    fi
     if ! has_downloaded_files "$os_disk" $files; then
       log "leaving out $name, which lacks a file that could not be downloaded" >&2
       continue
     fi
-    image="$CONVERTED_DISKS/$name"
     cp "$(os_disk_of_program_pack "$os_disk")" "$image"
     change_pack_files "$image" $files
-    verify_conversion "$name" "$image" "$sha256" || return 1
+    keep_assembled_pack "$name" "$image" "$sha256" || return 1
   done < "$CHM_PROGRAM_PACKS"
 }
 
@@ -408,10 +432,13 @@ copy_14_sector_copydisks() {
   local name sha256 os_disk copydisk drives image
   while read -r name sha256 os_disk copydisk drives; do
     image="$CONVERTED_DISKS/$name"
+    if take_assembled_pack "$image" "$sha256"; then
+      continue
+    fi
     read_14_sector_copydisk "$copydisk" "$drives"
     format_pack_with_os "$ALTO_FILES/$os_disk" "$image"
     copy_14_sector_files "$image"
-    verify_conversion "$name" "$image" "$sha256" || return 1
+    keep_assembled_pack "$name" "$image" "$sha256" || return 1
   done < "$CHM_14_SECTOR_COPYDISKS"
 }
 
@@ -1058,6 +1085,9 @@ log_left_out() {
 main() {
   local changes left_out
   mkdir -p "$CACHE"
+  if [ "${1:-}" = "--write-manifest" ]; then
+    forget_assembled_packs
+  fi
   fetch_repository "$ALTO_FILES_URL" "$ALTO_FILES_COMMIT" "$ALTO_FILES"
   fetch_repository "$CONTRALTO2_URL" "$CONTRALTO2_COMMIT" "$CONTRALTO2"
   start_next_resources

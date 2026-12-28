@@ -529,11 +529,11 @@ runConvertCopydisks() {
 }
 
 runAssembleBootFilePacks() {
-   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; convert_copydisks; assemble_boot_file_packs' runAssembleBootFilePacks "${SANDBOX}/tools/fetch-resources.sh"
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; forget_assembled_packs; convert_copydisks; assemble_boot_file_packs' runAssembleBootFilePacks "${SANDBOX}/tools/fetch-resources.sh"
 }
 
 runAssembleProgramPacks() {
-   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; convert_copydisks; assemble_program_packs' runAssembleProgramPacks "${SANDBOX}/tools/fetch-resources.sh"
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; forget_assembled_packs; convert_copydisks; assemble_program_packs' runAssembleProgramPacks "${SANDBOX}/tools/fetch-resources.sh"
 }
 
 runPackFile() {
@@ -541,7 +541,15 @@ runPackFile() {
 }
 
 runCopy14SectorCopydisks() {
-   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; convert_copydisks; copy_14_sector_copydisks' runCopy14SectorCopydisks "${SANDBOX}/tools/fetch-resources.sh"
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; forget_assembled_packs; convert_copydisks; copy_14_sector_copydisks' runCopy14SectorCopydisks "${SANDBOX}/tools/fetch-resources.sh"
+}
+
+runAssemblePacks() {
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; convert_copydisks; assemble_boot_file_packs; assemble_program_packs; copy_14_sector_copydisks' runAssemblePacks "${SANDBOX}/tools/fetch-resources.sh"
+}
+
+contentsOfAssembledPacks() {
+   cat "${CACHE}/converted-disks/st76-boots.dsk44" "${CACHE}/converted-disks/jam.dsk" "${CACHE}/converted-disks/mesa6.dsk44" 2>&1
 }
 
 runBuildGypsyPack() {
@@ -1134,6 +1142,31 @@ assertFails "${STATUS}" "assemble_program_packs fails when a pack does not have 
 assertContains "${OUTPUT}" "fetch-resources: fred.dsk does not convert to the pinned sha256 $(grep '^fred.dsk ' "${SANDBOX}/tools/chm-program-packs" | cut -d ' ' -f 2)" "assemble_program_packs names the pack that does not have its pinned sha256"
 installFakeCopydisks
 
+installFakeCopydisks
+ASSEMBLED_PACKS="${CACHE}/assembled-packs"
+rm -rf "${ASSEMBLED_PACKS}"
+runAssemblePacks > /dev/null 2>&1 || true
+ASSEMBLED="$(contentsOfAssembledPacks)"
+rm -f "${SANDBOX}/par-calls" "${SANDBOX}/par-diablo44-calls" "${SANDBOX}/par-14-sectors-calls"
+STATUS=0
+runAssemblePacks > /dev/null 2>&1 || STATUS=$?
+assertEquals "0" "${STATUS}" "fetch-resources assembles its packs again and again"
+assertEquals "${ASSEMBLED}" "$(contentsOfAssembledPacks)" "fetch-resources takes the packs that it assembled before"
+assertEquals "" "$(cat "${SANDBOX}"/par-*calls 2>&1 | grep -E -- ' (-i|-f|-r|-d) ')" "fetch-resources does not assemble again a pack that it already has"
+
+PACK="${CACHE}/converted-disks/st76-boots.dsk44"
+KEPT_PACK="${ASSEMBLED_PACKS}/$(shasum -a 256 "${PACK}" | cut -d ' ' -f 1)"
+echo "changed by an Alto" >> "${PACK}"
+assertEquals "$(fakeBootFilePack disks/good/os20.16.empty.dsk 'Filene/Smalltalk-76/QuickSilver.boot!1' '_cd8_/alto/calendar.boot!2' '_cd8_/alto/xmcalendar.boot!2')" "$(cat "${KEPT_PACK}" 2>&1)" "fetch-resources keeps a pack apart from the one it places, so that a change in one does not reach the other"
+echo "damaged" > "${KEPT_PACK}"
+runAssemblePacks > /dev/null 2>&1 || true
+assertEquals "${ASSEMBLED}" "$(contentsOfAssembledPacks)" "fetch-resources assembles again a pack whose kept copy is damaged"
+
+echo "st76-boots.dsk44 $(fakeBootFilePack disks/good/os20.16.empty.dsk '_cd8_/alto/calendar.boot!2' | shasum -a 256 | cut -d ' ' -f 1) disks/good/os20.16.empty.dsk _cd8_/alto/calendar.boot!2" > "${SANDBOX}/tools/chm-boot-file-packs"
+runAssemblePacks > /dev/null 2>&1 || true
+assertEquals "$(fakeBootFilePack disks/good/os20.16.empty.dsk '_cd8_/alto/calendar.boot!2')" "$(cat "${PACK}" 2>&1)" "fetch-resources assembles again a pack whose row pins another sha256"
+cp "${SANDBOX}/boot-file-packs" "${SANDBOX}/tools/chm-boot-file-packs"
+
 assertEachRow "gypsy-pack/files" "https://xeroxparcarchive\.computerhistory\.org/[^ ]+ [^ /]+\. ${SHA256}" \
    "tools/gypsy-pack/files pins each file of Gypsy in the second PARC archive to a sha256, with its name in the pack"
 assertNoRepeated "gypsy-pack/files" 2 "tools/gypsy-pack/files names nothing twice"
@@ -1380,6 +1413,14 @@ assertMissing "${RESTRICTED}/disks/diablo/good/xmst76.dsk44" "place_github_disks
 assertEquals "document at $(grep -F " spruce-server.dsk " "${ROOT}/tools/github-disks" | cut -d ' ' -f 1)" "$(cat "${RESTRICTED}/disks/diablo/good/spruce-server.dsk" 2>&1)" "place_github_disks places the disks after one that does not have its pinned sha256"
 assertContains "${OUTPUT}" "fetch-resources: ${XMST76_URL} does not have the pinned sha256 $(grep -F " xmst76.dsk44 " "${SANDBOX}/tools/github-disks" | cut -d ' ' -f 3)" "place_github_disks names the disk that does not have its pinned sha256"
 rm -f "${DIFFERENT_URLS}"
+
+mkdir -p "${ASSEMBLED_PACKS}"
+echo "a pack" > "${ASSEMBLED_PACKS}/its-sha256"
+runMainWithoutMirrors > /dev/null 2>&1 || true
+assertEquals "a pack" "$(cat "${ASSEMBLED_PACKS}/its-sha256" 2>&1)" "fetch-resources keeps the packs that it assembled for the next run"
+runMainWithoutMirrors --write-manifest > /dev/null 2>&1 || true
+assertMissing "${ASSEMBLED_PACKS}/its-sha256" "fetch-resources --write-manifest assembles every pack again, so that the manifest comes from the recipes as they are now"
+rm -f "${SANDBOX}/pack-steps"
 
 mkdir -p "${INSTALLED}/screenshots"
 echo "a screenshot the user saved" > "${INSTALLED}/screenshots/games.png"
