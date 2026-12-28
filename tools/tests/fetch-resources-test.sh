@@ -236,7 +236,7 @@ fakeShazamPack() {
          AALLDEFS) printf "AALLDEFS. from to print.\r\nto show.\r\n'*****Keyboard translation*****\r\n^h60.^f0.'\r\n" ;;
          shazamfix.sm) echo "shazamfix.sm. from document at ${altorb}/shazamfix.sm" ;;
          basketball.movie) echo "basketball.movie. from basketball.movie. of ${SANDBOX}/resources/.cache/Contralto2/Contralto/Disks/music.dsk" ;;
-         shazammenus) printf 'shazammenus. from %s\n' "$(tr -d '\000' < "${ROOT}/tools/shazam-pack/shazammenus")" ;;
+         shazammenus) printf 'shazammenus. from %s\n' "$(LC_ALL=C tr -d '\000' < "${ROOT}/tools/shazam-pack/shazammenus")" ;;
          compile-shazam.cm) fakeOurFiles shazam compile-shazam.cm ;;
          *) echo "${name}. from ${name}. of animation.dsk" ;;
       esac
@@ -280,7 +280,7 @@ fakeOurFiles() {
    local program="$1" name
    shift
    for name in "$@"; do
-      echo "${name}. from $(tr '\n' '\r' < "${ROOT}/tools/${program}-pack/${name}")"
+      echo "${name}. from $(LC_ALL=C tr '\n' '\r' < "${ROOT}/tools/${program}-pack/${name}")"
    done
 }
 
@@ -375,7 +375,7 @@ fakePackFile() {
       return
    fi
    if [[ "${source}" == tools/*.txt ]]; then
-      tr '\n' '\r' < "${SANDBOX}/${source}"
+      LC_ALL=C tr '\n' '\r' < "${SANDBOX}/${source}"
       echo
       return
    fi
@@ -417,7 +417,7 @@ if [ "\$3" == "-e" ]; then
    exit 0
 fi
 if [ "\$3" == "-i" ]; then
-   echo "\$5 from \$(tr -d '\\000' < "\$4")" >> "\$2"
+   echo "\$5 from \$(LC_ALL=C tr -d '\\000' < "\$4")" >> "\$2"
    exit 0
 fi
 if [ "\$3" == "-s" ]; then
@@ -1272,7 +1272,7 @@ assertEachRow "tex-pack/pack" "tex-sources\.dsk44 ${SHA256}" "tools/tex-pack/pac
 
 cat > "${FAKE_BIN}/patch" <<'SCRIPT'
 #!/bin/bash
-echo "$(tr -d '\r' < "$4") with $(basename "$5")" > "$3"
+echo "$(LC_ALL=C tr -d '\r' < "$4") with $(basename "$5")" > "$3"
 SCRIPT
 chmod +x "${FAKE_BIN}/patch"
 mkdir -p "${RESTRICTED}/chm/_cd8_/alto"
