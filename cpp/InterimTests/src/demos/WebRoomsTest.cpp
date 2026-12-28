@@ -4,6 +4,7 @@
 #include "Room.hpp"
 #include "RoomJSON.hpp"
 #include "RoomLane.hpp"
+#include "RunJSON.hpp"
 #include "RunTopic.hpp"
 #include "demos/CommittedRuns.hpp"
 #include "demos/WebRooms.hpp"
@@ -385,10 +386,16 @@ TEST_CASE("The web's network-grapevine room can start from a snapshot with both 
 TEST_CASE("The web's Smalltalk room can start from a snapshot with the four Smalltalks open and the menu of Smalltalk-74 repaired, and its help says one thing to do in each") {
   const Room room = WebRooms::room("smalltalks.json");
   REQUIRE(room.snapshots().size() == 1);
-  CHECK(room.snapshots()[0].file() == "snapshots/four-smalltalks.snapshot");
+  CHECK(room.snapshots()[0].file() == "snapshots/four-smalltalks-repaired.snapshot");
   CHECK(room.snapshots()[0].help().find("`for i to 4 (@ turn 90 go 100)`") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("`@ wide 1. for i to 100 do (@ go i*3 turn 89)`") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("the repair that Dan Ingalls found") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("press RED at a corner, drag and release, and the rectangle inverts") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("`3+4` is written and selected") != std::string::npos);
+}
+
+TEST_CASE("The Smalltalk-74 of the web's Smalltalk room has the help of the run smalltalk-74") {
+  const RunFolderFiles runs(CommittedRuns::runFolder());
+  const Room           alone(RunJSON::read("smalltalk-74.json", runs.text("smalltalk-74.json")));
+  CHECK(WebRooms::room("smalltalks.json").machine(1).run().help() == alone.machine(0).run().help());
 }

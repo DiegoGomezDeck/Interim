@@ -68,7 +68,7 @@ static bool withoutPack() {
 }
 
 static std::string snapshotPath() {
-  return InterimResources::folder() + "/restricted/snapshots/smalltalk-74-menu.snapshot";
+  return InterimResources::folder() + "/restricted/snapshots/smalltalk-74-repaired.snapshot";
 }
 
 static bool withoutSnapshot() {
@@ -128,6 +128,14 @@ static void checkThatTheTurtleDraws(CabledRoomRun* roomRun, const ScreenPoint& d
   CHECK(dots(&alto, TURTLE_PAPER) > before + 2000);
 }
 
+static void checkThatTheArticleShows(CabledRoomRun* roomRun) {
+  CabledStation& alto = roomRun->station(0);
+  doIt(roomRun, "Show the screen of the article", TEXT, ARTICLE_CYCLES);
+  CHECK(dots(&alto, FIRST_LINES) == 0);
+  CHECK(dots(&alto, ARTICLE_HEADING) > 0);
+  CHECK(dots(&alto, UNDER_THE_CHEQUE) > 0);
+}
+
 TEST_CASE("Smalltalk-74, in the run smalltalk-74.json, repairs its menu as Dan Ingalls did, adds, draws with a turtle and shows the screen of the article of Scientific American, as its help says; written to build/InterimTests/smalltalk-74.png and smalltalk-74-article.png" * doctest::skip(withoutPack() || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   CabledRoomRun  roomRun(smalltalk74());
   CabledStation& alto = roomRun.station(0);
@@ -139,11 +147,8 @@ TEST_CASE("Smalltalk-74, in the run smalltalk-74.json, repairs its menu as Dan I
   doIt(&roomRun, "Add 3 and 4", DO_IT_BELOW_UNDO, DOIT_CYCLES);
   CHECK(alto.ink(ANSWER) == SEVEN);
   checkThatTheTurtleDraws(&roomRun, TEXT);
-  doIt(&roomRun, "Show the screen of the article", TEXT, ARTICLE_CYCLES);
+  checkThatTheArticleShows(&roomRun);
   alto.writeScreen("smalltalk-74-article.png");
-  CHECK(dots(&alto, FIRST_LINES) == 0);
-  CHECK(dots(&alto, ARTICLE_HEADING) > 0);
-  CHECK(dots(&alto, UNDER_THE_CHEQUE) > 0);
 }
 
 TEST_CASE("The run smalltalk-74 opened from its snapshot has its menu repaired: do it, in the YELLOW menu, makes the turtle draw" * doctest::skip(withoutSnapshot())) {
@@ -151,6 +156,14 @@ TEST_CASE("The run smalltalk-74 opened from its snapshot has its menu repaired: 
   roomRun.station(0).moveMouseTo(TEXT);
   roomRun.runFor(HAND_CYCLES);
   checkThatTheTurtleDraws(&roomRun, DO_IT_BELOW_UNDO);
+}
+
+TEST_CASE("The run smalltalk-74 opened from its snapshot shows the screen of the article after the spiral, the order that its help asks for" * doctest::skip(withoutSnapshot() || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+  CabledRoomRun roomRun(smalltalk74(), RoomSnapshot(snapshotPath()));
+  roomRun.station(0).moveMouseTo(TEXT);
+  roomRun.runFor(HAND_CYCLES);
+  checkThatTheTurtleDraws(&roomRun, DO_IT_BELOW_UNDO);
+  checkThatTheArticleShows(&roomRun);
 }
 
 TEST_CASE("In the run smalltalk-74 a dot added to the big A, the font editor, shows in the A of the notes, as every window uses that font" * doctest::skip(withoutSnapshot() || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {

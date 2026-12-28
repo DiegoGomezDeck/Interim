@@ -273,11 +273,11 @@ script downloads them, as they have the packs inside; without its file a room or
 | `twang-ready.snapshot` | The run `twang` with the fugue read: only `fuga10 p` is left |
 | `score-editor-song.snapshot` | The run `score-editor` with a song for two voices written with the mouse: only a click on `once` is left |
 | `sampling-music-ready.snapshot` | The run `sampling-music` with the fugue read: only `fuga10 p` is left |
-| `smalltalk-74-menu.snapshot` | The run `smalltalk-74` with its windows as they were found and its menu repaired, which the original needs after each start |
+| `smalltalk-74-repaired.snapshot` | The run `smalltalk-74` with its windows as they were found and its menu repaired, which the original needs after each start |
 | `optical-mouse-chip.snapshot` | The run `optical-mouse` with the whole chip drawn, which takes more than ten minutes, to go straight to its sensors and its corners |
 | `speech-chip.snapshot` | The run `speech-chip` with the whole chip drawn, which takes ten minutes, to go straight to its mouth and its author |
 | `network-poppy.snapshot` | The room `network-poppy` with its Gateway and Ivy in operation, and Poppy open for Alan and Adele: only `Info` is left |
-| `four-smalltalks.snapshot` | The room `smalltalks` with its four Smalltalks open and the menu of Smalltalk-74 repaired |
+| `four-smalltalks-repaired.snapshot` | The room `smalltalks` with its four Smalltalks open and the menu of Smalltalk-74 repaired |
 
 To offer one of yours, copy the exported or downloaded file to that folder and name it in the `snapshots` of its room or run file. Build the web page
 or the app again, and start `./serve-wasm.sh` again, as it lists them as it starts. `./fetch-resources.sh` keeps them.

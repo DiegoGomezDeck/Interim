@@ -567,10 +567,19 @@ TEST_CASE("The web run simpulafns can start from a snapshot with its polygons mo
 TEST_CASE("The web run smalltalk-74 can start from a snapshot with its menu repaired, and its help says that the repair is the one Dan Ingalls found, that the disk as it was kept does not have it, and how to choose do it") {
   const Room room = roomOfRun("smalltalk-74.json");
   REQUIRE(room.snapshots().size() == 1);
-  CHECK(room.snapshots()[0].file() == "snapshots/smalltalk-74-menu.snapshot");
+  CHECK(room.snapshots()[0].file() == "snapshots/smalltalk-74-repaired.snapshot");
   CHECK(room.snapshots()[0].help().find("Dan Ingalls") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("as it was kept") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("hold YELLOW") != std::string::npos);
+}
+
+TEST_CASE("The web run smalltalk-74 asks for the spiral before the screen of the article, in its help and in the one of its snapshot, as the original falls into Swat without it") {
+  const Room room = roomOfRun("smalltalk-74.json");
+  for (const std::string& help : std::vector<std::string>{ room.machine(0).run().help(), room.snapshots()[0].help() }) {
+    CAPTURE(help);
+    CHECK(help.find("Only after the spiral, `@ erase. showsa showcheck`") != std::string::npos);
+    CHECK(help.find("Swat") != std::string::npos);
+  }
 }
 
 TEST_CASE("The web run pygmalion can start from two snapshots, as it takes an Alto twelve minutes: one to teach Pygmalion a program with the mouse, and one with the icon factorial, whose help says how to evaluate it") {

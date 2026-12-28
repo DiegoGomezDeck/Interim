@@ -29,7 +29,7 @@ static const ScreenArea  AFTER_THE_SUM = { 84, 332, 12, 12 };
 static const ScreenArea  TURTLE_PAPER  = { 200, 300, 200, 160 };
 
 static std::string snapshotPath() {
-  return InterimResources::folder() + "/restricted/snapshots/four-smalltalks.snapshot";
+  return InterimResources::folder() + "/restricted/snapshots/four-smalltalks-repaired.snapshot";
 }
 
 static bool isBlank(const std::string& ink) {
