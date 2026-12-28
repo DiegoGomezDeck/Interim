@@ -9,6 +9,8 @@ bitsavers archives. None of it is in git. These scripts download it on each mach
 
 - `./fetch-resources.sh` (`tools/fetch-resources.sh`): everything the emulator, its tests and its runs need. It checks every
   file against `MANIFEST.sha256`; `./fetch-resources.sh --write-manifest` rewrites the manifest instead.
+  `./fetch-resources.sh list` shows the demos, and `./fetch-resources.sh <run or room>` (`tools/fetch-demo.sh`) gets the PROMs and packs of one, when none is built here:
+  it reads them in the file of the run or room, and finds each on the sites of `tools/fetch-resources.sh` by its path.
 - `./fetch-documentation.sh`: the schematics and manuals, to work on Interim, about 400 MB: the group `schematics-manuals` of
   `tools/fetch-preservation.sh`.
 - `tools/fetch-preservation.sh [group...]`: the documents and software kept for reference, into `restricted/preservation/`.

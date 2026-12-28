@@ -49,7 +49,11 @@ Both platforms need them. The repository has no ROMs and no disks, as they are X
    has whole. They take about 2 GB and a few minutes. When all is well it says how many files it verified, and then what it downloaded and changed; when a site does not answer, run it again.
    The messages `fs: check_disk_descriptor: DiskDescriptor. not found` on the way are normal.
 
-That is enough for nearly every demo. Eight more disks are on no site, and an emulated Alto makes them on your computer: they are for the mail and file server Ivy, TeX,
+**To try only one demo**, give its name: `./fetch-resources.sh pinball` gets the PROMs and the disk of Pinball, about 3 MB, in seconds. Then `./build-wasm.sh MODE=release` and `./serve-wasm.sh`
+show it on the web, or Xcode builds the app with it. Use those two instead of `./run-web.sh`, which downloads everything. The other cards of the Lobby stay there without their disks.
+`./fetch-resources.sh list` shows the demos, and which of them can be fetched alone: more than half. The rest need disks that are built from whole archives or on an emulated Alto, and come with `./fetch-resources.sh`.
+
+The whole download is enough for nearly every demo. Eight more disks are on no site, and an emulated Alto makes them on your computer: they are for the mail and file server Ivy, TeX,
 Mockingbird, Straw, Beads, SHAZAM, Poplar and TeleSil. `./build-packs.sh` makes those you lack, in one to two hours, now or any other day. A demo without its disk says which
 script makes only that one.
 

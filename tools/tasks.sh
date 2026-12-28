@@ -46,7 +46,10 @@ source "${ROOT}/tools/tasks/ios.sh"
 source "${ROOT}/tools/tasks/landing.sh"
 
 fetchResources() {
-   "${ROOT}/tools/fetch-resources.sh" "$@"
+   case "${1:-}" in
+      "" | --*) "${ROOT}/tools/fetch-resources.sh" "$@" ;;
+      *)        "${ROOT}/tools/fetch-demo.sh" "$@" ;;
+   esac
 }
 
 fetchDocumentation() {
