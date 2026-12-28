@@ -14,7 +14,7 @@ bytes() {
 }
 
 filler() {
-   head -c "$1" /dev/zero | tr '\0' '\252'
+   head -c "$1" /dev/zero | LC_ALL=C tr '\0' '\252'
 }
 
 { filler "${SECTOR_BYTES}"; filler "${BYTES_BEFORE_DATA}"; bytes 11 11 22 22 33 33 44 44; filler 504; } > "${SANDBOX}/damaged.dsk"

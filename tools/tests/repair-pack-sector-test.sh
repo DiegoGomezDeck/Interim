@@ -14,7 +14,7 @@ bytes() {
 }
 
 filler() {
-   head -c "$1" /dev/zero | tr '\0' '\252'
+   head -c "$1" /dev/zero | LC_ALL=C tr '\0' '\252'
 }
 
 SECTOR_BYTES=534
