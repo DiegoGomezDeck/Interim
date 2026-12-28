@@ -184,3 +184,18 @@ TEST_CASE("HelpPage makes its buttons look pressed as the web does, in the help 
   CHECK(contains(helpOf("two.json"), script));
   CHECK(contains(HelpPage(&help).entry("pygmalion"), script));
 }
+
+static const std::string STARTED = "<ol>\n  <li data-skipped=\"ready\" data-machine=\"0\" data-turn=\"Start it.\">\n    <code class=\"type\">Install</code>\n  </li>\n  <li data-machine=\"0\" data-turn=\"Write.\">\n    <code class=\"type\">Laurel</code>\n  </li>\n</ol>";
+static const std::string INSTALL = R"json({"name": "Mail", "machines": [{"label": "101", "drive0": null, "commands": [{"label": "Install", "text": "Install"}, {"label": "Mail", "text": "Laurel"}]}, {"label": "102", "drive0": null}]})json";
+
+TEST_CASE("HelpPage from a snapshot has the turns, the steps and the commands left in it") {
+  RunFolderFake help;
+  help.add("rooms/mail.html", STARTED);
+  const Room     room = RoomJSON::read("mail.json", INSTALL);
+  const HelpPage page(&help, "snapshots/ready.snapshot");
+  CHECK(page.turnsOf(room, "rooms/mail.json").size() == 1);
+  CHECK(contains(page.stepsOf(room, "rooms/mail.json", 0), "data-typed=\"Laurel&#13;\""));
+  CHECK_FALSE(contains(page.of(room, "rooms/mail.json"), "data-typed=\"Install"));
+  CHECK_FALSE(contains(page.moreCommandsOf(room, "rooms/mail.json", 0), "<button"));
+  CHECK(HelpPage(&help).turnsOf(room, "rooms/mail.json").size() == 2);
+}

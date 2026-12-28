@@ -16,6 +16,8 @@ private:
 
   bool isIn(const std::string& html, const RunCommand& command) const;
 
+  static std::string skippedCodeOf(const RunCommand& command);
+
   static std::string withAngleBrackets(const std::string& html);
 
 public:

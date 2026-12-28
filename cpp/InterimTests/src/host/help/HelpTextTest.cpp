@@ -66,3 +66,9 @@ TEST_CASE("HelpText with the shared sections has the commands of a section as bu
 TEST_CASE("HelpText leaves an include whose section is not there empty") {
   CHECK(HelpText("<details data-include=\"mouse\"></details>").with({}).html(ONE_ALTO) == "<details data-include=\"mouse\"></details>");
 }
+
+TEST_CASE("HelpText of a snapshot has only the steps left in it, and one of no snapshot is as it was") {
+  const HelpText text("<ol>\n  <li data-skipped=\"ready\">\n  </li>\n  <li>\n  </li>\n</ol>");
+  CHECK(text.startedFrom("ready").html(ONE_ALTO).find("<ol>\n  <li>\n  </li>\n</ol>") == 0);
+  CHECK(text.startedFrom("").html(ONE_ALTO) == "<ol>\n  <li>\n  </li>\n  <li>\n  </li>\n</ol>");
+}

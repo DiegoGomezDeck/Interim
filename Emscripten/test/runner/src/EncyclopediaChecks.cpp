@@ -185,7 +185,7 @@ void EncyclopediaChecks::testTheHelpOfADemoWithAnEntryLeadsToItsStory(Report& re
   const JSON button = page->evaluate(STORY_IN_THE_HEADER);
   report.check("encyclopedia: the header of the panel of that demo leads to its entry too, in another tab",
                button.stringify() == R"json({"name":"Its story","leads":"encyclopedia.html?entry=pygmalion _blank","seen":true,"overflows":false})json", button.stringify());
-  const JSON kept = page->evaluate("() => { introduceTheRoom(room.url, room.text.replace('\"entry\"', '\"formerly\"')); return !document.getElementById('roomStory').hidden; }");
+  const JSON kept = page->evaluate("() => { introduceTheRoom(room.url, room.text.replace('\"entry\"', '\"formerly\"'), FROM_SCRATCH); return !document.getElementById('roomStory').hidden; }");
   report.check("encyclopedia: a snapshot made before its demo had an entry keeps that button", kept == JSON(true), kept.stringify());
   checkNoPageErrors(report, *page);
 }

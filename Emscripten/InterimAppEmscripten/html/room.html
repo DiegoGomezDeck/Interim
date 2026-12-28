@@ -366,6 +366,7 @@
       var NOT_HALTED    = { machine: -1, text: "" };
       var SNAPSHOTS     = "snapshots.json";
       var NO_PROMS      = [];
+      var FROM_SCRATCH  = "";
       var NONE_SAVED    = [];
       var NOT_HERE      = null;
 
@@ -1137,12 +1138,12 @@
         document.getElementById("roomBackgroundCredit").textContent = plan.backgroundCredit;
       }
 
-      function showTheRoom(url, plan) {
+      function showTheRoom(url, plan, snapshotFile) {
         Module.showMarkedText(document.getElementById("roomPanelDescription"), plan.description);
         document.getElementById("roomInfo").hidden = false;
         document.getElementById("roomHelp").hidden = false;
         OriginsList(document.getElementById("roomOriginsList")).show(plan.origins);
-        help.show(url, plan.labels, plan.help, machineRuns.map(function(run) { return run.commands; })).then(takeTheHelp);
+        help.show(url, plan.labels, plan.help, machineRuns.map(function(run) { return run.commands; }), snapshotFile).then(takeTheHelp);
       }
 
       function offerTheStoryOf(plan) {
@@ -1203,7 +1204,7 @@
             fetching.abort();
             choice.close();
             showTheHelpOf(snapshot, opened.notes);
-            startFromSnapshot(url, opened, snapshot.label).catch(showThatItIsNotStarted);
+            startFromSnapshot(url, opened, snapshot.label, snapshot.file).catch(showThatItIsNotStarted);
           }, function(failure) {
             refuse(failure.message);
             log.snapshotRefused(snapshot.label, failure.message);
@@ -1233,8 +1234,8 @@
         });
       }
 
-      function startFromSnapshot(url, opened, name) {
-        introduceTheRoom(url, opened.text);
+      function startFromSnapshot(url, opened, name, file) {
+        introduceTheRoom(url, opened.text, file);
         log.startsFromSnapshot(url, opened.text, name);
         showStatus("Starting from the snapshot ...");
         return showTheAltos(url, opened.text).then(function() {
@@ -1274,11 +1275,11 @@
           if (carried.notes !== "") {
             showTheHelpOf({ label: label, help: "" }, carried.notes);
           }
-          return startFromSnapshot(carried.file, { bytes: bytes, text: carried.text, hasPROMs: carried.hasPROMs, packs: carried.packs }, label);
+          return startFromSnapshot(carried.file, { bytes: bytes, text: carried.text, hasPROMs: carried.hasPROMs, packs: carried.packs }, label, name);
         }).catch(showThatItIsNotStarted);
       }
 
-      function introduceTheRoom(url, text) {
+      function introduceTheRoom(url, text, snapshotFile) {
         var plan    = readRoom(url, text);
         room        = { url: url, text: text };
         labels      = plan.labels;
@@ -1286,7 +1287,7 @@
         drives      = machineRuns.map(drivesOf);
         document.getElementById("roomName").textContent = plan.name;
         showBackgroundOf(plan);
-        showTheRoom(url, plan);
+        showTheRoom(url, plan, snapshotFile);
         offerTheStoryOf(plan);
         return plan;
       }
@@ -1294,7 +1295,7 @@
       function loadTheRoom(url, reading) {
         Promise.all([reading, runtime.ready]).then(function(fetched) {
           var text = fetched[0];
-          return onlyTheSaved(introduceTheRoom(url, text).snapshots).then(function(snapshots) {
+          return onlyTheSaved(introduceTheRoom(url, text, FROM_SCRATCH).snapshots).then(function(snapshots) {
             if (snapshots.length === 0) {
               return startFromScratch(url, text);
             }

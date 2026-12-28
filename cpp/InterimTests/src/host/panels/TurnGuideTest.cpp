@@ -98,3 +98,11 @@ TEST_CASE("TurnGuide gives the commands of an Alto that no step types, and nothi
   CHECK(guide.moreCommands(1) == "");
   CHECK(TurnGuide(&empty, RoomJSON::read("mail.json", MAIL), DEMO).moreCommands(0) == "");
 }
+
+TEST_CASE("TurnGuide of a room started from a snapshot has only the turns left in it") {
+  RunFolderFake help;
+  help.add("rooms/mail.html", "<ol>\n  <li data-skipped=\"ready\" data-machine=\"1\" data-turn=\"Start FTP.\">\n  </li>\n  <li data-machine=\"0\" data-turn=\"Read it.\">\n  </li>\n</ol>");
+  const TurnGuide guide(&help, RoomJSON::read("mail.json", MAIL), DEMO, "snapshots/ready.snapshot");
+  CHECK(guide.title(0) == "Turn 1 of 1");
+  CHECK_FALSE(guide.guides(1));
+}

@@ -1,6 +1,7 @@
 #include "help/HelpText.hpp"
 
 #include "help/HelpHTML.hpp"
+#include "help/StepsLeft.hpp"
 #include "help/TextScanner.hpp"
 
 #include <algorithm>
@@ -38,6 +39,10 @@ HelpText HelpText::with(const std::map<std::string, std::string>& sections) cons
     whole += scanner.upTo(INCLUDE);
   }
   return HelpText(whole);
+}
+
+HelpText HelpText::startedFrom(const std::string& snapshotFile) const {
+  return HelpText(StepsLeft(_fragment, snapshotFile).fragment());
 }
 
 std::string HelpText::html(const std::vector<std::string>& labels) const {

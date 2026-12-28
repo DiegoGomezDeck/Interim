@@ -6,7 +6,12 @@
 const std::string TurnGuide::COMMANDS = "class=\"moreCommands\"";
 
 TurnGuide::TurnGuide(const RunFolder* help, const Room& room, const std::string& demo) :
-  _page(help),
+  TurnGuide(help, room, demo, "")
+{
+}
+
+TurnGuide::TurnGuide(const RunFolder* help, const Room& room, const std::string& demo, const std::string& snapshotFile) :
+  _page(help, snapshotFile),
   _room(room),
   _demo(demo),
   _turns(turnsOfTheRoom()),

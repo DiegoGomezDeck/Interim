@@ -1,38 +1,37 @@
 <p>Icons got their name here, in 1975, and they were for programming without writing: you work out one case with little drawings that hold values, and it remembers the steps. Its disk was lost. This is the program printed in the thesis, typed in again.</p>
 <p><a class="entry" href="encyclopedia.html?entry=pygmalion" target="_blank">Its story, in the Encyclopedia</a></p>
 <details data-include="disks"></details>
-<p>From scratch it takes about twelve minutes to start, nearly all with the screen white. If you opened it from a snapshot, go to step 6 to teach it a program, or to step 10 with the factorial.</p>
 <ol>
-  <li>
+  <li data-skipped="pygmalion-ready-to-teach pygmalion-factorial-of-3">
     <h3>Start Smalltalk-72</h3>
-    <p>Answer the date and call it:</p>
+    <p>From here to the screen of Pygmalion there are about twelve minutes, nearly all with the screen white. Answer the date and call it:</p>
     <p><code class="type">12/18 1200</code></p>
     <p><code class="type">smalltalk</code></p>
     <p class="see"><samp>-&gt;</samp>, in about ten seconds.</p>
   </li>
-  <li>
+  <li data-skipped="pygmalion-ready-to-teach pygmalion-factorial-of-3">
     <h3>Take the memory of the system</h3>
     <p><code class="type">junta</code></p>
     <p class="see"><samp>Welcome to SMALLTALK [May 5]</samp>, in ten seconds, in a window near the bottom.</p>
   </li>
-  <li>
+  <li data-skipped="pygmalion-ready-to-teach pygmalion-factorial-of-3">
     <h3>Make room</h3>
     <p>Pygmalion needs twice the memory that Smalltalk-72 leaves free.</p>
     <p><code class="type">mem 109 _ 0 - 512`</code></p>
     <p><code class="type">expand 200`</code></p>
     <p class="see">The window moves up, whole, with a prompt like a little hat. The ` at the end of a line is <kbd>Shift</kbd>+LF, which runs it, as <kbd>↓</kbd> does: <kbd>Return</kbd> only starts a new one.</p>
   </li>
-  <li>
+  <li data-skipped="pygmalion-ready-to-teach pygmalion-factorial-of-3">
     <h3>Load Pygmalion</h3>
     <p><code class="type">filin 'start.st'`</code></p>
     <p class="see">The screen goes white for eight to ten minutes, while the Alto reads the 89 definitions. At the end, an empty window with the prompt.</p>
   </li>
-  <li>
+  <li data-skipped="pygmalion-ready-to-teach pygmalion-factorial-of-3">
     <h3>Draw its screen</h3>
     <p><code class="type">init`</code></p>
     <p class="see">In a few seconds, a menu, and four windows below: <samp>mouse value</samp> is what the mouse carries, <samp>remembered</samp> is for the steps it learns, <samp>smalltalk</samp> is to type, and <samp>mouse</samp> says what each button will do.</p>
   </li>
-  <li>
+  <li data-skipped="pygmalion-factorial-of-3">
     <h3>Make an icon</h3>
     <p>The window <samp>mouse</samp> says what <b class="red">RED</b>, <b class="yellow">YELLOW</b> and <b class="blue">BLUE</b> do at each moment. Before each click wait for the <samp>ok</samp> of the last one, in <samp>smalltalk</samp>: a click made too soon is lost.</p>
     <p>Click <samp>create</samp> in the menu with <b class="red">RED</b>. Under the menu, at the left, click <b class="red">RED</b> for one corner, <b class="red">RED</b> a little below and to the right for the other, and <b class="blue">BLUE</b> to finish.</p>
@@ -45,7 +44,7 @@
     <p>Click the box with <b class="yellow">YELLOW</b>, which stores what the mouse carries. Then <samp>show</samp>, and the box with <b class="yellow">YELLOW</b>, to see its value and not its name.</p>
     <p class="see"><samp>5</samp> in the box.</p>
   </li>
-  <li>
+  <li data-skipped="pygmalion-factorial-of-3">
     <h3>Teach it to double</h3>
     <p>Click <samp>body</samp>, and the box with <b class="red">RED</b>. It asks if you want it saved in memory:</p>
     <p><code class="type">n`</code></p>
@@ -58,14 +57,14 @@
     <p>The mouse carries the 10 now: click your box with <b class="yellow">YELLOW</b>. Click <samp>remember</samp>, and <b class="red">RED</b> to stop.</p>
     <p class="see"><samp>stopped remembering...</samp></p>
   </li>
-  <li>
+  <li data-skipped="pygmalion-factorial-of-3">
     <h3>Now it does it alone</h3>
     <p>Click <samp>constant</samp>:</p>
     <p><code class="type">21`</code></p>
     <p>Click the box with <b class="yellow">YELLOW</b>, then <samp>eval</samp>, and the box with <b class="red">RED</b>.</p>
     <p class="see">It repeats your steps with the new number, and in less than a minute leaves <samp>42</samp>.</p>
   </li>
-  <li>
+  <li data-skipped="pygmalion-ready-to-teach pygmalion-factorial-of-3">
     <h3>An icon that knows the factorial</h3>
     <p>First take away the two icons you made: <samp>delete</samp>, and the icon with <b class="red">RED</b>, for each. Then put the mouse over the window <samp>smalltalk</samp>, and leave it there while you type.</p>
     <p><code class="type">filin 'factorial.st'`</code></p>
@@ -74,15 +73,15 @@
     <p><code class="type">store (6) value`</code></p>
     <p class="see">A <samp>3</samp> in <samp>mouse value</samp>, and then in the box of the icon. It is the sixth one, and that is what <samp>(6)</samp> means.</p>
   </li>
-  <li>
+  <li data-skipped="pygmalion-ready-to-teach">
     <h3>See it think</h3>
     <p>With the mouse over <samp>smalltalk</samp>:</p>
     <p><code class="type">Eval (6)`</code></p>
     <p class="see">It asks if 3 is 1. The answer, <samp>false</samp>, goes down the arrow of false. There it takes 1 away, calls itself with 2, and multiplies when it comes back. In less than eight minutes only the box is left, with a <samp>6</samp>.</p>
   </li>
-  <li>
+  <li data-skipped="pygmalion-ready-to-teach">
     <h3>The factorial of 6, the one that crashed</h3>
-    <p>It takes nearly all the memory, and what you did with the mouse took some: here too it can stop halfway. Open the snapshot of the factorial, and with the mouse over <samp>smalltalk</samp>:</p>
+    <p>It takes nearly all the memory, and what you do with the mouse takes some: after teaching an icon it can stop halfway, here too, and the snapshot of the factorial has the room it needs. With the mouse over <samp>smalltalk</samp>:</p>
     <p><code class="type">constant 6`</code></p>
     <p><code class="type">store (6) value`</code></p>
     <p><code class="type">Eval (6)`</code></p>

@@ -61,3 +61,9 @@ TEST_CASE("HelpTurns of a text with no turns has none, and shows the text whole,
   CHECK(turns.size() == 0);
   CHECK(turns.room() == "<ol>\n  <li><h3>Type</h3><button type=\"button\" class=\"type\" data-machine=\"0\" data-typed=\"Ftp&#13;\">Type <code>Ftp</code></button></li>\n</ol>");
 }
+
+TEST_CASE("HelpTurns names the Alto of each step folded after the turns") {
+  const HelpTurns turns("<ol>\n  <li data-machine=\"0\" data-turn=\"Write.\">\n  </li>\n</ol>\n<details><ol>\n  <li data-machine=\"1\">\n    <h3>Start</h3>\n  </li>\n</ol></details>", { "Alan", "Adele" });
+  CHECK(turns.size() == 1);
+  CHECK(turns.room().find("<h3><b class=\"machine\">Adele</b> Start</h3>") != std::string::npos);
+}

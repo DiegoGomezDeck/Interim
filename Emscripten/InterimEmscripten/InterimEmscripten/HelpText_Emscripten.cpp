@@ -46,8 +46,8 @@ std::string HelpText_Emscripten::html(const std::string& fragment, const val& se
   return wholeText(fragment, sections).html(emscripten::vecFromJSArray<std::string>(labels));
 }
 
-val HelpText_Emscripten::turns(const std::string& fragment, const val& sections, const val& labels, const val& commands) {
-  const HelpTurns turns    = wholeText(fragment, sections).turns(emscripten::vecFromJSArray<std::string>(labels));
+val HelpText_Emscripten::turns(const std::string& fragment, const val& sections, const val& labels, const val& commands, const std::string& snapshotFile) {
+  const HelpTurns turns    = wholeText(fragment, sections).startedFrom(snapshotFile).turns(emscripten::vecFromJSArray<std::string>(labels));
   const int       machines = commands["length"].as<int>();
   val             list     = val::array();
   val             more     = val::array();

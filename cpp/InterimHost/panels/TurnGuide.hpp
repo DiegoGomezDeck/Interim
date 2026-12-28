@@ -33,6 +33,8 @@ private:
 public:
   TurnGuide(const RunFolder* help, const Room& room, const std::string& demo);
 
+  TurnGuide(const RunFolder* help, const Room& room, const std::string& demo, const std::string& snapshotFile);
+
   bool has(int turn) const;
 
   bool guides(int machine) const;

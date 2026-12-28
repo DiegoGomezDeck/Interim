@@ -27,6 +27,7 @@ private:
   static const std::string TEXT_EXTENSION;
 
   const RunFolder* const _help;
+  const std::string      _snapshotFile;
 
   std::string fragmentOf(const Room& room, const std::string& demo) const;
 
@@ -52,6 +53,8 @@ private:
 
 public:
   explicit HelpPage(const RunFolder* help);
+
+  HelpPage(const RunFolder* help, const std::string& snapshotFile);
 
   std::string of(const Room& room, const std::string& demo) const;
 

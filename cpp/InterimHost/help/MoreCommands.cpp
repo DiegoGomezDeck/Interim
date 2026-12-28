@@ -25,7 +25,12 @@ std::string MoreCommands::buttonOf(const RunCommand& command) const {
 }
 
 bool MoreCommands::isIn(const std::string& html, const RunCommand& command) const {
-  return withAngleBrackets(html).find(withAngleBrackets(buttonOf(command))) != std::string::npos;
+  const std::string text = withAngleBrackets(html);
+  return text.find(withAngleBrackets(buttonOf(command))) != std::string::npos || text.find(withAngleBrackets(skippedCodeOf(command))) != std::string::npos;
+}
+
+std::string MoreCommands::skippedCodeOf(const RunCommand& command) {
+  return "<code class=\"skipped\">" + HelpHTML::escaped(command.text()) + "</code>";
 }
 
 std::string MoreCommands::withAngleBrackets(const std::string& html) {

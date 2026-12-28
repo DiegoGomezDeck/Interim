@@ -10,6 +10,7 @@
 #include "demos/WebRooms.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "help/HelpText.hpp"
+#include "help/StepsLeft.hpp"
 #include "help/TextScanner.hpp"
 
 #include <algorithm>
@@ -824,4 +825,22 @@ TEST_CASE("A help that says the printed sheets can be kept as PNG says that it i
       CHECK(help.compare(at, png.size() + 11, "as PNG on the web") == 0);
     }
   }
+}
+
+static std::vector<std::string> typedFrom(const std::string& demo, const std::string& snapshotFile) {
+  return commandsByMachine(StepsLeft(folder(HELP / "runs").text(demo + ".html"), snapshotFile).fragment())[0];
+}
+
+static bool isIn(const std::vector<std::string>& commands, const std::string& command) {
+  return std::find(commands.begin(), commands.end(), command) != commands.end();
+}
+
+TEST_CASE("The help of Pygmalion types only what serves in its snapshot: no factorial to evaluate where there is no icon yet, and nothing to start it") {
+  const std::vector<std::string> toTeach   = typedFrom("pygmalion", "snapshots/pygmalion-ready-to-teach.snapshot");
+  const std::vector<std::string> factorial = typedFrom("pygmalion", "snapshots/pygmalion-factorial-of-3.snapshot");
+  CHECK(isIn(typedFrom("pygmalion", ""), "init`"));
+  CHECK(toTeach.front() == "'double'`");
+  CHECK_FALSE(isIn(toTeach, "Eval (6)`"));
+  CHECK(factorial.front() == "Eval (6)`");
+  CHECK_FALSE(isIn(factorial, "init`"));
 }

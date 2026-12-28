@@ -66,7 +66,7 @@ std::string HelpTurns::room() const {
   for (int turn = 0; turn < size(); turn++) {
     html += "<li>" + buttonOf(turn, "turn", "") + " <span>" + _turns.at((size_t) turn).sentence + "</span></li>\n";
   }
-  return html + STEPS_END + withCommands(_after);
+  return html + STEPS_END + HelpHTML(_after, _labels).text();
 }
 
 std::string HelpTurns::stepsOf(int turn) const {

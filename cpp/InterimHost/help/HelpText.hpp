@@ -22,6 +22,8 @@ public:
 
   HelpText with(const std::map<std::string, std::string>& sections) const;
 
+  HelpText startedFrom(const std::string& snapshotFile) const;
+
   HelpTurns turns(const std::vector<std::string>& labels) const;
 
   std::string html(const std::vector<std::string>& labels) const;

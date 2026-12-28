@@ -77,7 +77,13 @@ const std::string HelpPage::UNFOLDED       = "<details open>";
 const std::string HelpPage::TEXT_EXTENSION = ".html";
 
 HelpPage::HelpPage(const RunFolder* help) :
-  _help(help)
+  HelpPage(help, "")
+{
+}
+
+HelpPage::HelpPage(const RunFolder* help, const std::string& snapshotFile) :
+  _help(help),
+  _snapshotFile(snapshotFile)
 {
 }
 
@@ -137,7 +143,7 @@ std::string HelpPage::fragmentOf(const Room& room, const std::string& demo) cons
 }
 
 HelpTurns HelpPage::turnsOf(const Room& room, const std::string& demo) const {
-  return wholeTextOf(_help->text(demo.substr(0, demo.rfind('.')) + TEXT_EXTENSION)).turns(labelsOf(room));
+  return wholeTextOf(_help->text(demo.substr(0, demo.rfind('.')) + TEXT_EXTENSION)).startedFrom(_snapshotFile).turns(labelsOf(room));
 }
 
 std::string HelpPage::stepsOf(const Room& room, const std::string& demo, int turn) const {

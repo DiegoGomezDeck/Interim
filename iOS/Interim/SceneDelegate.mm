@@ -236,11 +236,11 @@ static const char* const VERSION_FILE = "shared/version.html";
 - (void)startTheRoomOf:(const RoomSnapshot&)opened named:(NSString*)name {
   _chosen = std::make_unique<ChosenDemo>(ChosenDemo::carriedBy(opened));
   _log.write(LogText::startsFromSnapshot(_chosen->room(), name.UTF8String));
-  [self start:StartFromSnapshot(opened) help:[self helpOf:opened named:name]];
+  [self start:StartFromSnapshot(opened) from:name.UTF8String help:[self helpOf:opened named:name]];
 }
 
 - (std::string)helpOf:(const RoomSnapshot&)opened named:(NSString*)name {
-  const HelpPage page(_helpFolder.get());
+  const HelpPage page(_helpFolder.get(), name.UTF8String);
   if (opened.notes().isEmpty()) {
     return page.of(_chosen->room(), _chosen->name());
   }
@@ -278,19 +278,19 @@ static const char* const VERSION_FILE = "shared/version.html";
 - (void)startChoice:(StartChoiceViewController*)choice didOpen:(const RoomSnapshot&)opened of:(const NamedSnapshot&)snapshot {
   _chosen = std::make_unique<ChosenDemo>(_chosen->openedWith(opened));
   _log.write(LogText::startsFromSnapshot(_chosen->room(), snapshot.label()));
-  [self start:StartFromSnapshot(opened) help:HelpPage(_helpFolder.get()).of(_chosen->room(), _chosen->name(), snapshot, opened.notes())];
+  [self start:StartFromSnapshot(opened) from:snapshot.file() help:HelpPage(_helpFolder.get(), snapshot.file()).of(_chosen->room(), _chosen->name(), snapshot, opened.notes())];
 }
 
 - (void)startFromScratch {
   _log.write(LogText::startsFromScratch(_chosen->room()));
-  [self start:StartFromScratch(InterimBundle::restrictedFolder()) help:HelpPage(_helpFolder.get()).of(_chosen->room(), _chosen->name())];
+  [self start:StartFromScratch(InterimBundle::restrictedFolder()) from:"" help:HelpPage(_helpFolder.get()).of(_chosen->room(), _chosen->name())];
 }
 
-- (void)start:(const RoomStart&)start help:(const std::string&)help {
+- (void)start:(const RoomStart&)start from:(const std::string&)snapshotFile help:(const std::string&)help {
   _interim                       = std::make_shared<Interim_iOS>(InterimBundle::promFolder(), _chosen->room(), start, RoomThreads::LANES, _soundEngineMaker(), &_log);
   _alto                          = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView() input:[self input]];
   _alto.delegate                 = self;
-  _guide                         = std::make_unique<TurnGuide>(_helpFolder.get(), _chosen->room(), _chosen->name());
+  _guide                         = std::make_unique<TurnGuide>(_helpFolder.get(), _chosen->room(), _chosen->name(), snapshotFile);
   [_alto nameTheRoom:stringOf(_chosen->room().name())];
   [self showHelp:help];
   if (!_chosen->room().entry().empty()) {

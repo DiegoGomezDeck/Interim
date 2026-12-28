@@ -42,8 +42,8 @@ function HelpPanel(element, typeOnTheAlto, goToTheTurn) {
     return demo === null ? Promise.resolve("") : fetchHelp(demo[1] + "/" + demo[2]).catch(function() { return ""; });
   }
 
-  function showTurns(fragment, sections, labels, commands) {
-    var told = Module.helpTurns(fragment, sections, labels, commands);
+  function showTurns(fragment, sections, labels, commands, snapshotFile) {
+    var told = Module.helpTurns(fragment, sections, labels, commands, snapshotFile);
     if (fragment !== "") {
       element.innerHTML = told.room;
     }
@@ -54,10 +54,10 @@ function HelpPanel(element, typeOnTheAlto, goToTheTurn) {
     return told;
   }
 
-  function show(url, labels, ownHelp, commands) {
+  function show(url, labels, ownHelp, commands, snapshotFile) {
     Module.showMarkedText(element, ownHelp);
     return fetchHelpOf(DEMO_FILE.exec(url)).then(function(fragment) {
-      return fetchSections(Module.helpSections(fragment)).then(function(sections) { return showTurns(fragment, sections, labels, commands); });
+      return fetchSections(Module.helpSections(fragment)).then(function(sections) { return showTurns(fragment, sections, labels, commands, snapshotFile); });
     }).catch(function() { return NO_TURNS; });
   }
 
