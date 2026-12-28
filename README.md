@@ -3,9 +3,7 @@
 A Xerox Alto emulator that aims to run all Alto software and every Smalltalk from 72 to 80, in the browser, on the iPad and
 on the iPhone. It is named in honour of Alan Kay, who called the Alto the "interim Dynabook".
 
-| ![The windows of Smalltalk-76](resources/screenshots/smalltalk-76-xmsmall.png) | ![A drawing of three Altos in Griffin, with its menu open](resources/screenshots/griffin.png) | ![The table of Pinball](resources/screenshots/pinball.png) |
-|---|---|---|
-| Smalltalk-76, windows and a class browser | Griffin, an illustration program | Pinball, with its sound |
+![Five programs on the screen of the Alto: Smalltalk-76 draws a dragon curve over its windows, a ball runs in Pinball, Griffin paints three Altos joined by a ring, a player of Maze War shoots another, and Pygmalion works out a factorial with icons](docs/interim.gif)
 
 The Alto was built at Xerox PARC from 1973 on. Interim runs its original microcode and its original disks, cycle by cycle: Smalltalk,
 editors with fonts and with cut and paste, drawing programs, laser printing, mail and games, and several Altos at once

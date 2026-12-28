@@ -107,7 +107,7 @@ on them, which are Xerox's. They are not part of altorb.
 
 ### Pictures
 
-The [screenshots](resources/screenshots/README.md) show historical software, and two of the
+The [screenshots](resources/screenshots/README.md) and the [moving picture](docs/interim.gif) of the README show historical software, and two of the
 [background images](resources/backgrounds/README.md) reproduce published pictures. The pictures of the
 [Encyclopedia](resources/help/README.md#the-encyclopedia) show historical software too, and six of them reproduce pages and figures of
 David Canfield Smith's thesis and of the manual of Gypsy, both of 1975. They belong to their owners, and Interim's license does not cover them. Each folder's
