@@ -24,21 +24,6 @@ static const bool      LONG_SKIPPED       = WITHOUT_ROOM_PACKS || !LongAcceptanc
 static const long long ANSWER_CYCLES      = 30000000;
 static const long long EXECUTIVE_CYCLES   = 50000000;
 static const long long LAUREL_CYCLES      = 540000000;
-static const long long MAIL_CYCLES        = 120000000;
-static const long long FORM_CYCLES        = 20000000;
-static const int       NEW_FORM_X         = 90;
-static const int       FIELD_X            = 125;
-static const int       BODY_X             = 95;
-static const int       DELIVER_X          = 515;
-static const int       NEW_MAIL_X         = 255;
-static const int       DISPLAY_X          = 88;
-static const int       UPPER_MENU_Y       = 73;
-static const int       MIDDLE_MENU_Y      = 253;
-static const int       LOWER_MENU_Y       = 517;
-static const int       SUBJECT_Y          = 540;
-static const int       TO_Y               = 552;
-static const int       CC_Y               = 564;
-static const int       BODY_Y             = 588;
 
 static std::string snapshotPath() {
   return InterimResources::folder() + "/restricted/snapshots/network-mail.snapshot";
@@ -51,18 +36,8 @@ static void sendAndReadALetter(CabledRoomRun* roomRun) {
   CabledStation& adelesAlto = roomRun->station(3);
   LaurelUser     alan(roomRun, &alansAlto);
   LaurelUser     adele(roomRun, &adelesAlto);
-  alan.invoke(NEW_FORM_X, LOWER_MENU_Y);
-  roomRun->runFor(FORM_CYCLES);
-  alan.replace(FIELD_X, SUBJECT_Y, "Lunch");
-  alan.replace(FIELD_X, TO_Y, "Adele");
-  alan.remove(FIELD_X, CC_Y);
-  alan.replace(BODY_X, BODY_Y, "Hello Adele, this is Alan.");
-  alan.invoke(DELIVER_X, LOWER_MENU_Y);
-  roomRun->runFor(MAIL_CYCLES);
-  adele.invoke(NEW_MAIL_X, UPPER_MENU_Y);
-  roomRun->runFor(MAIL_CYCLES);
-  adele.invoke(DISPLAY_X, MIDDLE_MENU_Y);
-  roomRun->runFor(MAIL_CYCLES);
+  alan.deliver("Lunch", "Adele", "Hello Adele, this is Alan.");
+  adele.readNewMail();
   const std::string gatewayScreen = gateway.writeScreen("network-mail-gateway.png");
   const std::string ivyScreen     = ivy.writeScreen("network-mail-ivy.png");
   const std::string alanScreen    = alansAlto.writeScreen("network-mail-101.png");

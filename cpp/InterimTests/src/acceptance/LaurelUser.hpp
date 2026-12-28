@@ -13,6 +13,8 @@ private:
   static const long long CLICK_CYCLES  = 6000000;
   static const long long LETTER_CYCLES = 8000000;
   static const long long TYPING_CYCLES = 25000000;
+  static const long long FORM_CYCLES   = 20000000;
+  static const long long MAIL_CYCLES   = 120000000;
 
   CabledRoomRun* const _roomRun;
   CabledStation* const _alto;
@@ -33,6 +35,10 @@ public:
   void replace(int x, int y, const std::string& text);
 
   void remove(int x, int y);
+
+  void deliver(const std::string& subject, const std::string& to, const std::string& letter);
+
+  void readNewMail();
 
 };
 
