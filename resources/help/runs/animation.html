@@ -26,13 +26,34 @@
     <p>Drawing takes seconds: type the next line when the prompt is back.</p>
     <ul>
       <li><code class="type">for i to 4 (@ turn 90 go 100)`</code> a square</li>
-      <li><code class="type">@ home erase`</code> clears the screen</li>
+      <li><code class="type">@ home erase`</code> clears the screen: do it before each drawing</li>
       <li><code class="type">for i to 120 (@ go i turn 89)`</code> a square spiral</li>
+      <li><code class="type">for i _ 1 to 300 do (@ go i turn 89)`</code> the same spiral, longer, grows four arms, in some 12 seconds</li>
+      <li><code class="type">for i _ 10 to 200 by 10 (@ go i turn 90)`</code> a spiral of straight sides, each 10 dots longer than the one before</li>
       <li><code class="type">to square size (:size. for i to 4 (@ go size turn 90))`</code> defines square</li>
       <li><code class="type">for j to 12 (square 80. @ turn 30)`</code> a rosette of squares, with j because square uses i</li>
       <li><code class="type">"joe _ turtle`</code> makes a second turtle, joe</li>
       <li><code class="type">joe turn 45 go 80 turn 90 go 80`</code> draws with it</li>
       <li><code class="type">repeat (@ goto mx my)`</code> the turtle follows the mouse until <kbd>Esc</kbd></li>
+    </ul>
+  </li>
+  <li>
+    <h3>Change the pen</h3>
+    <p>With square defined, and the screen clear.</p>
+    <ul>
+      <li><code class="type">@ xor`</code> the pen inverts what it meets</li>
+      <li><code class="type">square 100`</code> a square. Type it again: the second one erases the first</li>
+      <li><code class="type">@ black`</code> the pen draws in black again</li>
+      <li><code class="type">"s _ string 1. s[1] _ 19. "v _ "(x width _ 5). v[1] _ atom s. evapply @ to v`</code> a pen 5 dots wide. Draw another square with it</li>
+      <li><code class="type">v[4] _ 1. evapply @ to v`</code> the thin pen again</li>
+    </ul>
+    <p>By hand, the wide pen is only <code>@'s width _ 5</code>, where <code>'s</code> is one character, <kbd>Ctrl</kbd>+<kbd>S</kbd>. A button cannot press <kbd>Ctrl</kbd>, so its line makes that character from its number, 19.</p>
+  </li>
+  <li>
+    <h3>Write with the mouse</h3>
+    <ul>
+      <li><code class="type">"word _ dispframe 0 100 0 100 string 10 noframe`</code> a small window, with no frame</li>
+      <li><code class="type">repeat (word put 'Alto' at mx my)`</code> the word goes where the mouse goes, and stays where it has been, until <kbd>Esc</kbd></li>
     </ul>
   </li>
   <li>
@@ -42,6 +63,32 @@
       <li><code class="type">"disp _ dispframe 16 480 8 220 string 2000`</code> opens it</li>
       <li><code class="type">disp clear`</code> empties it</li>
       <li><code class="type">show for`</code> prints how for is defined</li>
+      <li><code class="type">dp0 list`</code> the names of all the files of the disk, in more than a minute</li>
+    </ul>
+    <p>The list goes on below the window: clear both, with <code>disp clear</code> and <code>@ home erase</code>.</p>
+  </li>
+  <li>
+    <h3>Change square with the mouse</h3>
+    <p>With the text window at the top, and square defined.</p>
+    <p><code class="type">edit square`</code></p>
+    <p class="see">The program of square, <samp>: size . for i to 4 ()</samp>, and a menu at its right.</p>
+    <p>Click <b class="red">RED</b>, and wait some four seconds after each click:</p>
+    <ol>
+      <li>On <samp>Enter</samp>, to go into the last parentheses, where the turtle draws.</li>
+      <li>On <samp>Replace</samp>, which turns black.</li>
+      <li>Twice on the <samp>90</samp>: the first and the last word to replace. Smalltalk's sign to type appears.</li>
+    </ol>
+    <p><code class="type">120`</code></p>
+    <p>And click <b class="red">RED</b> on <samp>Exit</samp>.</p>
+    <p class="see"><samp>edited</samp>. Now <code>square 100</code> draws a triangle, and <code>show square</code> prints its <samp>turn 120</samp>.</p>
+  </li>
+  <li>
+    <h3>Open a second window</h3>
+    <p>Clear the screen first, with <code>@ home erase</code>.</p>
+    <ul>
+      <li><code class="type">"w _ dispframe 300 200 300 100 string 200`</code> 200 dots wide and 100 high, with its corner at 300, 300</li>
+      <li><code class="type">w _ 'Hello, Alto'`</code> writes in it</li>
+      <li><code class="type">w clear`</code> empties it</li>
     </ul>
   </li>
   <li>
@@ -64,6 +111,7 @@
   <li><kbd>Shift</kbd>+<kbd>2</kbd> types @, the turtle.</li>
   <li><kbd>←</kbd> types ←, which a paste types as _.</li>
   <li><kbd>Shift</kbd>+<kbd>'</kbd> types ☞, which a paste types as ".</li>
+  <li><kbd>Ctrl</kbd>+<kbd>S</kbd> types 's, one character. A paste cannot type it.</li>
   <li><kbd>Esc</kbd> closes an error window and stops a running program.</li>
 </ul>
 </details>

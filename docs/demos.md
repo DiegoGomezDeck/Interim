@@ -52,7 +52,8 @@ changed the computers that came after, or whose story should not be lost, have a
 - Smalltalk-72: the run `music` plays the Music System; the run `twang` plays a fugue of Bach with FM synthesis, and you change its sound by drawing the curves of a
   cello; in `score-editor` you write music with the mouse, hear it and keep it on the disk; `sampling-music` plays the same fugue from waves kept in memory. The runs `chrisrock`, `feasting` and `fbrand3` play three more pieces of the disk, silent until
   two orders do without the organ keyboard; in `feasting` a third order corrects one word of its fourth voice, saved wrong on the disk, which stopped the Alto. The six have a snapshot, as they take about two minutes to start. The run `animation` draws with turtles, one of them following the
-  mouse, and turns and grows boxes, objects of a class typed there.
+  mouse, and turns and grows boxes, objects of a class typed there. It also changes the turtle's pen, writes a word at the mouse, opens a second window, lists the files of the disk
+  and turns a square into a triangle by changing its program with the mouse, in the editor of 1975.
 - Smalltalk-74: the run `smalltalk-74` opens the windows that Alan Kay's group left on October 6, 1977, with the article for Scientific American. Its help repairs
   its menu, as Dan Ingalls did, and then adds, draws with the turtle, shows the screen of the article, changes a letter of the font and opens the programs of the
   system in windows. Its pack is that of the run `st76boot`, very probably the only one with Smalltalk-74 that was saved. It has a snapshot with the menu repaired.
