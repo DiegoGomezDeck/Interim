@@ -10,7 +10,8 @@
 
 class EdgePanels {
 private:
-  static constexpr double OVERLAY_GRIP   = 18;
+  static constexpr double OVERLAY_GRIP    = 18;
+  static constexpr double GAP_BEFORE_KEYS = 4;
 
   std::map<Edge, double> _thickness;
   std::set<Edge>         _open;
@@ -20,8 +21,10 @@ private:
 
   double gripOf(Edge edge) const;
 
+  double reachOf(Edge edge) const;
+
 public:
-  static constexpr double GRIP = 24;
+  static constexpr double GRIP = 14;
 
   void add(Edge edge, double thickness);
 

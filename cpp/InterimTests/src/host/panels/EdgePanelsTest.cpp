@@ -70,11 +70,11 @@ TEST_CASE("EdgePanels puts the side panels, open or closed, above an open bottom
   CHECK(panels.frameIn(Edge::LEFT, PAGE) == PageRect(-120, 0, 120, 700));
 }
 
-TEST_CASE("EdgePanels grips each panel by a strip that faces the middle of the page and gives the rest to its content") {
+TEST_CASE("EdgePanels gives a docked panel a strip of 14 points that faces the middle of the page, whose grip reaches over the gap before its keys, and the rest to its content") {
   const EdgePanels panels = threePanels();
   const PageRect   bounds(0, 0, 200, 1000);
-  CHECK(panels.gripIn(Edge::RIGHT, bounds) == PageRect(0, 0, EdgePanels::GRIP, 1000));
-  CHECK(panels.contentIn(Edge::RIGHT, bounds) == PageRect(EdgePanels::GRIP, 0, 200 - EdgePanels::GRIP, 1000));
+  CHECK(panels.gripIn(Edge::RIGHT, bounds) == PageRect(0, 0, 18, 1000));
+  CHECK(panels.contentIn(Edge::RIGHT, bounds) == PageRect(14, 0, 186, 1000));
 }
 
 TEST_CASE("EdgePanels tells which of its panels are overlays, laid over the page, and which are docked, the rest") {

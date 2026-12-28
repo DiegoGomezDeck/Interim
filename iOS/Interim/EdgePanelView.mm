@@ -36,8 +36,8 @@ static const CGFloat RIM_THICKNESS    = 2;
     _ground.backgroundColor     = panels->isOverlay(edge) ? RoomPalette.veil : RoomPalette.beige;
     [_grip addSubview:_handle];
     [self addSubview:_ground];
-    [self addSubview:_grip];
     [self addSubview:_content];
+    [self addSubview:_grip];
     [self addSubview:_rim];
   }
   return self;

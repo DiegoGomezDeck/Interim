@@ -15,7 +15,7 @@ Every button looks pressed while a finger holds it, and for at least 0.2 seconds
 
 Panels slide in from the edges of the page (`EdgePanelsController`, over `EdgePanels` and `EdgeSwipe` in
 `cpp/InterimHost`): a swipe from an edge towards the middle shows its panel, a swipe on the panel's grip (the strip
-with the handle that faces the screen) back towards the edge hides it, and several may be open at once. A closed panel leaves nothing on the page, so a screenshot of the device has only the Altos. A × at the top left
+with the handle that faces the screen, and in the keyboard and the keyset the 4 points free before their keys) back towards the edge hides it, and several may be open at once. A closed panel leaves nothing on the page, so a screenshot of the device has only the Altos. A × at the top left
 of each panel, always in sight, closes it too, as the × of the card of an Alto (`closeAtEdge:onTapOf:`); it is light
 (`CloseButton`) whatever the appearance of the device in the right panel and the card, which are always dark, and white on a black disc in the keyboard and the keyset, which are beige, grip included. The ground of a panel goes on to the edges of the
 screen, under the home indicator too (`PanelGround`), but its keys stay in the safe area, away from the gestures of the system. The bottom and
@@ -26,10 +26,10 @@ than it, and the pixel perfect one keeps its size, at the top of the page left f
 screen, never off the page. On an iPhone 15 (393 by 852 points, 59 above the page and 34 below) the antialiased screen
 is 393 by 524 points, 176.3 points down, and moves up to 59 points down, 392.4 by 523.2, when the 235.8 point keyboard
 opens; on an 11-inch iPad (24 above the page and 20 below) the pixel perfect screen is 606 by 808 points, 195 points
-down, and 55 with the 280 point keyboard open. The right panel is an overlay: it lies over the screen, which keeps
+down, and 60 with the 270 point keyboard open. The right panel is an overlay: it lies over the screen, which keeps
 its size and shows through the panel's black background at 0.65 alpha, so reading the info never makes the display
 smaller. With the keyboard and the keyset open on an 11-inch iPad in portrait (834 by 1194 points) the antialiased
-screen is 534 points wide, the page the keyset leaves, with the right panel open or not; docked, the right panel left it
+screen is 544 points wide, the page the keyset leaves, with the right panel open or not; docked, the right panel left it
 174, about a fifth of the page. The right edge, half the short side of the iPad wide, 417 points on an 11-inch one, in landscape too, has the × that closes it, the name of the room and Lobby, Overview, Pause, Snapshot and Its story at its top, and below them, down to the bottom,
 Info, Help, Using Interim and Appearance, which fold (`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard with
 the ×, Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset, under its ×. On an iPad the right panel opens by itself,
@@ -38,12 +38,12 @@ iPhone it waits for the swipe. When an Alto halts, its card
 opens by itself to show why.
 
 The panels fit the page at each layout (`PanelThicknesses`): on every iPad, from the iPad mini (744 points wide) up,
-they keep the thicknesses told here, 280 points for the keyboard, 300 for the keyset and half the short side for the right panel; on a
+they keep the thicknesses told here, 270 points for the keyboard, 290 for the keyset and half the short side for the right panel; on a
 narrower page, as an iPhone's, each takes a share of the width, at most: the keyboard 0.6
 of it, the keyset 0.45 and the right panel 0.9. On an iPhone SE (375 by 667 points) they are 225, 168.75 and 337.5
 points, and the keyboard leaves the antialiased screen 331.5 points of its 375; on an iPhone 15 (393 points wide)
 235.8, 176.85 and 353.7. The row of Paste and the mouse buttons keeps its share of the keyboard panel, 52 of 256
-points, so on an iPhone SE the keys are about 17 points wide and 27 tall.
+points, so on an iPhone SE the keys are about 17 points wide and 29 tall.
 
 ## Info
 
@@ -275,7 +275,7 @@ hands it to `PacedInput`, whose `PastedText` types it on the Alto as the web doe
 waits or is held, a line break as RETURN, skipping what the Alto keyboard cannot type, up to 16384 keystrokes. An
 empty clipboard types nothing.
 
-With none, the bottom panel (280 points: its grip and 256 for `KeyboardPanelView`, laid out by `KeyboardPanelLayout`)
+With none, the bottom panel (270 points: a strip of 14 with its handle and 256 for `KeyboardPanelView`, laid out by `KeyboardPanelLayout`)
 has a row of 52 points with the × at its left, as wide as two keys, Paste right of it, as wide as two and a half, Type half a key right of it, as wide, and RED,
 YELLOW and BLUE in the rest, and under
 it the Alto's own keyboard (`AltoKeyboardView`, laid out by `AltoKeyboardLayout`): the 61 keys of the Microswitch
@@ -294,7 +294,7 @@ itself.
 
 ## Keyset
 
-The left panel (300 points: its grip and 276 for the keys) draws the Alto's five-key keyset (`KeysetView`, laid out by
+The left panel (290 points: a strip of 14 with its handle and 276 for the keys) draws the Alto's five-key keyset (`KeysetView`, laid out by
 `KeysetLayout`): five tall keys side by side under the × that closes the panel, numbered 0 to 4 from left to right, as UTILIN's bits 8 to 12 number them.
 A key is held while a finger touches it, several at once for a chord (`KeysetTouches`), and is released when the last
 finger on it lifts. Its keys go through the same `InputPacer` as F5 to F9 of a hardware keyboard, which holds each

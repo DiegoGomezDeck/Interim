@@ -6,8 +6,8 @@
 
 class PanelThicknesses {
 private:
-  static constexpr double KEYBOARD_PANEL           = 280;
-  static constexpr double KEYSET_PANEL             = 300;
+  static constexpr double KEYBOARD_PANEL           = 270;
+  static constexpr double KEYSET_PANEL             = 290;
   static constexpr double KEYBOARD_PANEL_PER_WIDTH = 0.6;
   static constexpr double KEYSET_PANEL_PER_WIDTH   = 0.45;
   static constexpr double NARROWEST_IPAD           = 500;

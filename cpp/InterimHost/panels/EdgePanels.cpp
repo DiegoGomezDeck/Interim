@@ -78,8 +78,12 @@ double EdgePanels::gripOf(Edge edge) const {
   return isOverlay(edge) ? OVERLAY_GRIP : GRIP;
 }
 
+double EdgePanels::reachOf(Edge edge) const {
+  return isOverlay(edge) ? 0 : GAP_BEFORE_KEYS;
+}
+
 PageRect EdgePanels::gripIn(Edge edge, const PageRect& bounds) const {
-  return PanelEdge::of(edge).gripOf(bounds, gripOf(edge));
+  return PanelEdge::of(edge).gripOf(bounds, gripOf(edge) + reachOf(edge));
 }
 
 PageRect EdgePanels::contentIn(Edge edge, const PageRect& bounds) const {

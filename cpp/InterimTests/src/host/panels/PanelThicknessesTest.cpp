@@ -15,12 +15,12 @@ static const PageSize IPHONE_15(393, 759);
 
 static void checkIPadThicknesses(const PageSize& page, double halfOfTheShortSide) {
   const PanelThicknesses thicknesses(page);
-  CHECK(thicknesses.keyboardPanel() == doctest::Approx(280));
-  CHECK(thicknesses.keysetPanel() == doctest::Approx(300));
+  CHECK(thicknesses.keyboardPanel() == doctest::Approx(270));
+  CHECK(thicknesses.keysetPanel() == doctest::Approx(290));
   CHECK(thicknesses.rightPanel() == doctest::Approx(halfOfTheShortSide));
 }
 
-TEST_CASE("PanelThicknesses gives an 11-inch iPad in portrait 280 points for the keyboard, 300 for the keyset and half of its width, 417, for the right panel") {
+TEST_CASE("PanelThicknesses gives an 11-inch iPad in portrait 270 points for the keyboard, 290 for the keyset and half of its width, 417, for the right panel") {
   checkIPadThicknesses(IPAD_11, 417);
 }
 

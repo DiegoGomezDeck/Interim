@@ -313,7 +313,7 @@ static std::string folderWithTheBackgroundImage() {
   [self layOutThePage];
   [_controller.panels openAtEdge:Edge::BOTTOM];
   [_controller.view layoutIfNeeded];
-  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(0, 0, 834, 914)), @"%@", NSStringFromCGRect(_screenView.frame));
+  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(0, 0, 834, 924)), @"%@", NSStringFromCGRect(_screenView.frame));
 }
 
 - (void)testClosesEachPanelWithItsOwnButton {
@@ -353,7 +353,7 @@ static std::string folderWithTheBackgroundImage() {
   [self layOutThePage];
   [_controller.panels swipeFrom:AT_BOTTOM_EDGE by:UPWARDS];
   [_controller.view layoutIfNeeded];
-  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(0, 0, 834, 914)), @"%@", NSStringFromCGRect(_screenView.frame));
+  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(0, 0, 834, 924)), @"%@", NSStringFromCGRect(_screenView.frame));
 }
 
 - (void)testShrinksTheScreenIntoThePageTheNarrowerKeyboardOfAnIPhoneLeavesFree {
@@ -392,7 +392,7 @@ static std::string folderWithTheBackgroundImage() {
   [self layOutThePage];
   [_controller.panels swipeFrom:AT_LEFT_EDGE by:RIGHTWARDS];
   [_controller.view layoutIfNeeded];
-  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(300, 0, 534, 1194)), @"%@", NSStringFromCGRect(_screenView.frame));
+  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(290, 0, 544, 1194)), @"%@", NSStringFromCGRect(_screenView.frame));
 }
 
 - (void)testShrinksTheScreenIntoThePageTheNarrowerKeysetOfAnIPhoneLeavesFree {
@@ -567,7 +567,7 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertTrue(CGRectEqualToRect(roomScreens.frame, IPAD_11_PRO_PAGE), @"%@", NSStringFromCGRect(roomScreens.frame));
   [_controller.panels openAtEdge:Edge::BOTTOM];
   [_controller.view layoutIfNeeded];
-  XCTAssertTrue(CGRectEqualToRect(roomScreens.frame, CGRectMake(0, 0, 834, 914)), @"%@", NSStringFromCGRect(roomScreens.frame));
+  XCTAssertTrue(CGRectEqualToRect(roomScreens.frame, CGRectMake(0, 0, 834, 924)), @"%@", NSStringFromCGRect(roomScreens.frame));
 }
 
 - (void)testShowsTheScreensOfARoomOnceThePageShowsTheScreen {
