@@ -110,10 +110,20 @@ fetch_repository() {
   note_download "$url"
 }
 
+is_mac() {
+  [ "$(uname)" = Darwin ]
+}
+
+copy() {
+  if ! is_mac || ! cp -c "$@" 2> /dev/null; then
+    cp "$@"
+  fi
+}
+
 copy_tree() {
   local source="$1" target="$2"
   mkdir -p "$target"
-  cp -R "$source/." "$target/"
+  copy -R "$source/." "$target/"
 }
 
 remove_finder_files() {
@@ -237,14 +247,14 @@ assemble_boot_file_packs() {
 take_assembled_pack() {
   local image="$1" sha256="$2"
   local kept="$ASSEMBLED_PACKS/$sha256"
-  [ -e "$kept" ] && has_digest 256 "$sha256" "$kept" && cp "$kept" "$image"
+  [ -e "$kept" ] && has_digest 256 "$sha256" "$kept" && copy "$kept" "$image"
 }
 
 keep_assembled_pack() {
   local name="$1" image="$2" sha256="$3"
   verify_conversion "$name" "$image" "$sha256" || return 1
   mkdir -p "$ASSEMBLED_PACKS"
-  cp "$image" "$ASSEMBLED_PACKS/$sha256"
+  copy "$image" "$ASSEMBLED_PACKS/$sha256"
 }
 
 forget_assembled_packs() {
@@ -843,7 +853,7 @@ place_disk() {
     target="$RESTRICTED/disks/diablo/$state/${name%.dsk}-$origin.dsk"
   fi
   mkdir -p "$(dirname "$target")"
-  cp "$image" "$target"
+  copy "$image" "$target"
   echo "$digest $target" >> "$CACHE/placed-disks"
 }
 

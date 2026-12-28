@@ -654,6 +654,26 @@ runPlaceMirrors() {
    bash -c 'source "$1"; place_mirrors' runPlaceMirrors "${SANDBOX}/tools/fetch-resources.sh"
 }
 
+installSystemThatClones() {
+   mkdir -p "${SANDBOX}/clone-bin"
+   printf '#!/bin/bash\necho "%s"\n' "$1" > "${SANDBOX}/clone-bin/uname"
+   cat > "${SANDBOX}/clone-bin/cp" <<SCRIPT
+#!/bin/bash
+if [ "\$1" == "-c" ]; then
+   shift
+   [ ! -e "${SANDBOX}/cannot-clone" ] || exit 1
+   echo "\$*" >> "${SANDBOX}/clones"
+fi
+/bin/cp "\$@"
+SCRIPT
+   chmod +x "${SANDBOX}/clone-bin/uname" "${SANDBOX}/clone-bin/cp"
+}
+
+runCopyTree() {
+   rm -rf "${SANDBOX}/clones" "${SANDBOX}/copied-tree"
+   PATH="${SANDBOX}/clone-bin:${PATH}" bash -c 'source "$1"; copy_tree "$2" "$3"' runCopyTree "${SANDBOX}/tools/fetch-resources.sh" "${SANDBOX}/tree-to-copy" "${SANDBOX}/copied-tree"
+}
+
 installFakeMirrors() {
    local alto_files="${SANDBOX}/resources/.cache/alto_files" contralto2="${SANDBOX}/resources/.cache/Contralto2"
    mkdir -p "${alto_files}/chm" "${alto_files}/microcode" "${alto_files}/bitsavers/simulator/salto" \
@@ -1579,6 +1599,23 @@ echo "a file the patch added" > "${CHECKOUT}/Patched.cs"
 runFetchRepository "file://${PINNED_REPOSITORY}" "${PINNED_COMMIT}" "${CHECKOUT}" > /dev/null 2>&1 || true
 assertEquals "the pinned source" "$(cat "${CHECKOUT}/CPU.cs" 2>&1)" "fetch_repository restores a checkout at its pinned commit whose files were changed by hand"
 assertMissing "${CHECKOUT}/Patched.cs" "fetch_repository removes the files added by hand to a checkout at its pinned commit"
+
+mkdir -p "${SANDBOX}/tree-to-copy/microcode"
+echo "microcode" > "${SANDBOX}/tree-to-copy/microcode/AltoIICode3.mu"
+installSystemThatClones Darwin
+runCopyTree > /dev/null 2>&1 || true
+assertEquals "microcode" "$(cat "${SANDBOX}/copied-tree/microcode/AltoIICode3.mu" 2>&1)" "copy_tree copies a folder on a Mac"
+assertEquals "-R ${SANDBOX}/tree-to-copy/. ${SANDBOX}/copied-tree/" "$(cat "${SANDBOX}/clones" 2>&1)" "copy_tree clones the files on a Mac, which takes no time and no room"
+touch "${SANDBOX}/cannot-clone"
+STATUS=0
+runCopyTree > /dev/null 2>&1 || STATUS=$?
+assertEquals "0" "${STATUS}" "copy_tree goes on when the disk of the Mac cannot clone"
+assertEquals "microcode" "$(cat "${SANDBOX}/copied-tree/microcode/AltoIICode3.mu" 2>&1)" "copy_tree copies the files when the disk of the Mac cannot clone them"
+rm -f "${SANDBOX}/cannot-clone"
+installSystemThatClones Linux
+runCopyTree > /dev/null 2>&1 || true
+assertEquals "microcode" "$(cat "${SANDBOX}/copied-tree/microcode/AltoIICode3.mu" 2>&1)" "copy_tree copies a folder on Linux"
+assertMissing "${SANDBOX}/clones" "copy_tree does not ask the cp of Linux for a clone, which it writes another way"
 
 installFakeMirrors
 runPlaceMirrors > /dev/null 2>&1 || true
