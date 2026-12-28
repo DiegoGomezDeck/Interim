@@ -6,20 +6,14 @@
 #include "Room.hpp"
 #include "RoomLog_iOS.hpp"
 #include "Run.hpp"
-#include "audio/AudioSink.hpp"
 #include "files/PROMImageFiles.hpp"
-#include "input/HostPointer.hpp"
-#include "input/PacedInput.hpp"
 #include "network/PeerCable.hpp"
-#include "room/CycledMachine.hpp"
-#include "room/FocusableMachine.hpp"
 #include "room/RoomLock.hpp"
-#include "room/SteppedMachine.hpp"
 #include "running/RoomStart.hpp"
 #include "running/RunSession.hpp"
+#include "running/RunningMachine.hpp"
 #include "session/InterimSessionHost.hpp"
 #include "session/MillisClock.hpp"
-#include "snapshots/MachineSnapshot.hpp"
 
 #include <atomic>
 #include <dispatch/dispatch.h>
@@ -31,7 +25,7 @@
 @class AltoTitleView;
 
 
-class InterimMachine_iOS : public InterimSessionHost, public FocusableMachine, public SteppedMachine {
+class InterimMachine_iOS : public InterimSessionHost, public RunningMachine {
 private:
   const Run                                _run;
   const std::string                        _label;
@@ -70,23 +64,13 @@ public:
 
   InterimMachine_iOS& operator=(const InterimMachine_iOS&) = delete;
 
-  void step() override;
+  RunSession* runSession() override;
 
-  bool isHalted() const override;
+  void showPower() override;
 
   bool isOff() const;
 
-  void powerOff();
-
-  void powerOn();
-
-  void missPackets();
-
-  CycledMachine* cycledMachine();
-
   const Run& run() const;
-
-  const std::string& label() const;
 
   AltoScreenView* screenView() const;
 
@@ -99,14 +83,6 @@ public:
   const PeerCable* peerCable() const;
 
   long long cycles() const;
-
-  MachineSnapshot snapshot() const;
-
-  PacedInput* input() override;
-
-  HostPointer* pointer() override;
-
-  void connectAudioSink(AudioSink* sink) override;
 
   double nowMillis() override;
 

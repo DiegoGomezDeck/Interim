@@ -8,12 +8,8 @@
 
 #import <QuartzCore/QuartzCore.h>
 
-#include <mutex>
-#include <stdexcept>
 
-
-static const double   MILLIS_PER_SECOND = 1000;
-static const PageSize ALTO_SCREEN(606, 808);
+static const double MILLIS_PER_SECOND = 1000;
 
 Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const RoomStart& start, RoomThreads threads, id<SoundEngine> soundEngine) :
   _clock(this),
@@ -26,18 +22,9 @@ Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const 
   }),
   _lock(_runner->lock(), this, &_log),
   _machines(machinesOf(promFolder, room, start, &_clock, &_lock, &_log)),
-  _focus(focusableMachines(), _audioOutput.sink()),
-  _lockedFocus(&_focus, &_lock),
-  _stage(&_lockedFocus, room.size(), ALTO_SCREEN),
   _panelInfoView([[InfoView alloc] initWithLines:InfoText::of(room)]),
-  _pointer(&_focus, &_lock),
-  _input(&_focus, &_lock)
+  _room(room, runningMachines(), _audioOutput.sink(), &_clock, &_lock, _runner.get())
 {
-  _runner->start(steppedMachines(), cycledMachines(), &_clock);
-}
-
-Interim_iOS::~Interim_iOS() {
-  switchOff();
 }
 
 std::unique_ptr<RoomRunner> Interim_iOS::runnerOf(const Room& room, RoomThreads threads, FrameTimers* timers) {
@@ -57,88 +44,44 @@ std::vector<std::unique_ptr<InterimMachine_iOS>> Interim_iOS::machinesOf(const s
   return machines;
 }
 
-std::vector<FocusableMachine*> Interim_iOS::focusableMachines() const {
-  std::vector<FocusableMachine*> focusable;
+std::vector<RunningMachine*> Interim_iOS::runningMachines() const {
+  std::vector<RunningMachine*> running;
   for (const std::unique_ptr<InterimMachine_iOS>& machine : _machines) {
-    focusable.push_back(machine.get());
+    running.push_back(machine.get());
   }
-  return focusable;
-}
-
-std::vector<SteppedMachine*> Interim_iOS::steppedMachines() const {
-  std::vector<SteppedMachine*> stepped;
-  for (const std::unique_ptr<InterimMachine_iOS>& machine : _machines) {
-    stepped.push_back(machine.get());
-  }
-  return stepped;
-}
-
-std::vector<CycledMachine*> Interim_iOS::cycledMachines() const {
-  std::vector<CycledMachine*> cycled;
-  for (const std::unique_ptr<InterimMachine_iOS>& machine : _machines) {
-    cycled.push_back(machine->cycledMachine());
-  }
-  return cycled;
+  return running;
 }
 
 void Interim_iOS::step() {
-  if (_input.hasMotion()) {
-    _pointer.yieldMouse();
-  }
-  _input.handOverMotion();
-  _runner->frame();
+  _room.step();
 }
 
 void Interim_iOS::switchOff() {
-  _runner->stop();
+  _room.switchOff();
 }
 
 void Interim_iOS::pause() {
-  const std::lock_guard<RoomLock> locked(_lock);
-  _focus.pause();
-  _clock.pause();
+  _room.pause();
 }
 
 void Interim_iOS::resume() {
-  const std::lock_guard<RoomLock> locked(_lock);
-  for (const std::unique_ptr<InterimMachine_iOS>& machine : _machines) {
-    machine->missPackets();
-  }
-  _focus.resume();
-  _clock.resume();
+  _room.resume();
 }
 
 bool Interim_iOS::isPaused() const {
-  return _clock.isPaused();
+  return _room.isPaused();
 }
 
 void Interim_iOS::powerOff(int machine) {
-  const std::lock_guard<RoomLock> locked(_lock);
-  _machines.at((size_t) machine)->powerOff();
+  _room.powerOff(machine);
 }
 
 void Interim_iOS::powerOn(int machine) {
-  const std::lock_guard<RoomLock> locked(_lock);
-  _machines.at((size_t) machine)->powerOn();
+  _room.powerOn(machine);
 }
 
 RoomSnapshot Interim_iOS::snapshot() {
-  const std::lock_guard<RoomLock> locked(_lock);
-  std::vector<MachineSnapshot>    machines;
-  refuseAHaltedMachine();
-  _runner->awaitSilence();
-  for (const std::unique_ptr<InterimMachine_iOS>& machine : _machines) {
-    machines.push_back(machine->snapshot());
-  }
-  return RoomSnapshot(machines);
-}
-
-void Interim_iOS::refuseAHaltedMachine() const {
-  for (const std::unique_ptr<InterimMachine_iOS>& machine : _machines) {
-    if (machine->isHalted() && !machine->isOff()) {
-      throw std::runtime_error(machine->label() + " has halted");
-    }
-  }
+  return _room.snapshot();
 }
 
 int Interim_iOS::size() const {
@@ -150,18 +93,15 @@ InterimMachine_iOS* Interim_iOS::machine(int index) const {
 }
 
 RoomStage* Interim_iOS::stage() {
-  return &_stage;
+  return _room.stage();
 }
 
 InterimMachine_iOS* Interim_iOS::shownMachine() const {
-  return machine(_stage.focused().value_or(0));
+  return machine(_room.shownMachine());
 }
 
 std::vector<RunCommand> Interim_iOS::offeredCommands() const {
-  if (!_stage.focused().has_value()) {
-    return {};
-  }
-  return shownMachine()->run().commands();
+  return _room.offeredCommands();
 }
 
 AltoScreenView* Interim_iOS::screenView() const {
@@ -173,11 +113,11 @@ InfoView* Interim_iOS::panelInfoView() const {
 }
 
 RoomInput* Interim_iOS::input() {
-  return &_input;
+  return _room.input();
 }
 
 Pointer* Interim_iOS::pointer() {
-  return &_pointer;
+  return _room.pointer();
 }
 
 const AltoScreen* Interim_iOS::screen() const {

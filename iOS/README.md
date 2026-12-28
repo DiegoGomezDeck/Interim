@@ -363,9 +363,9 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
   opens its site in the browser. The app icon at the left of its bar opens `resources/help/about-interim.html`,
   what Interim is, its version, stamped by Bundle runs with the day and the commit, and doors to the other three. Above the rooms, A museum you can use opens `resources/help/about.html`, what the Alto was and what was made
   with it, on a `HelpPageViewController`. `Interim_iOS` takes the chosen room, or the chosen run as a `Room` of one
-  (`cpp/InterimShared`), keeps its `RoomStage` and the room's `InfoView` for the right panel and, through the `RoomRunner` (Strategy) it chooses for the room, `HostTurns` at each
+  (`cpp/InterimShared`), is the Facade of its `RunningRoom` (`cpp/InterimPlatform`), whose `RoomStage`, input and pointer it gives, keeps the room's `InfoView` for the right panel and, through the `RoomRunner` (Strategy) it chooses for the room, `HostTurns` at each
   step of the `CADisplayLink` in `SceneDelegate` or `LaneThreads` on a thread for each lane (Rooms), steps one `InterimMachine_iOS` for
-  each machine of the room: the `InterimSessionHost` that runs the `RunSession` (`cpp/InterimPlatform`) of the machine's
+  each machine of the room: the `RunningMachine` and `InterimSessionHost` that runs the `RunSession` (`cpp/InterimPlatform`) of the machine's
   `Run` with its PROMs and cable, and keeps its `AltoScreenView`, its `AltoTitleView` and its `AltoCardView`; `Interim_iOS` is the `MillisClock`
   they ask the time, shows the machine its `RoomStage` focuses, the first in the overview, and gives the host's audio output and `RoomInput` to the Alto its
   `RoomFocus` focuses, a room of one's only Alto. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,

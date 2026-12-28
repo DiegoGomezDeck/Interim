@@ -80,30 +80,16 @@ void InterimMachine_iOS::onTheMainThread(dispatch_block_t show) {
   }
 }
 
-void InterimMachine_iOS::step() {
-  _runSession.session()->step();
+RunSession* InterimMachine_iOS::runSession() {
+  return &_runSession;
 }
 
-bool InterimMachine_iOS::isHalted() const {
-  return _runSession.session()->isHalted();
+void InterimMachine_iOS::showPower() {
+  dispatch_async(dispatch_get_main_queue(), showingItsPower());
 }
 
 bool InterimMachine_iOS::isOff() const {
   return _runSession.session()->isOff();
-}
-
-void InterimMachine_iOS::powerOff() {
-  _runSession.session()->powerOff();
-  dispatch_async(dispatch_get_main_queue(), showingItsPower());
-}
-
-void InterimMachine_iOS::powerOn() {
-  _runSession.session()->powerOn();
-  dispatch_async(dispatch_get_main_queue(), showingItsPower());
-}
-
-void InterimMachine_iOS::missPackets() {
-  _runSession.session()->missPackets();
 }
 
 dispatch_block_t InterimMachine_iOS::showingItsPower() const {
@@ -120,16 +106,8 @@ dispatch_block_t InterimMachine_iOS::showingItsPower() const {
   };
 }
 
-CycledMachine* InterimMachine_iOS::cycledMachine() {
-  return _runSession.session();
-}
-
 const Run& InterimMachine_iOS::run() const {
   return _run;
-}
-
-const std::string& InterimMachine_iOS::label() const {
-  return _label;
 }
 
 AltoScreenView* InterimMachine_iOS::screenView() const {
@@ -154,22 +132,6 @@ const PeerCable* InterimMachine_iOS::peerCable() const {
 
 long long InterimMachine_iOS::cycles() const {
   return _runSession.session()->cycles();
-}
-
-MachineSnapshot InterimMachine_iOS::snapshot() const {
-  return _runSession.snapshot();
-}
-
-PacedInput* InterimMachine_iOS::input() {
-  return _runSession.session()->input();
-}
-
-HostPointer* InterimMachine_iOS::pointer() {
-  return _runSession.session()->pointer();
-}
-
-void InterimMachine_iOS::connectAudioSink(AudioSink* sink) {
-  _runSession.session()->connectAudioSink(sink);
 }
 
 double InterimMachine_iOS::nowMillis() {

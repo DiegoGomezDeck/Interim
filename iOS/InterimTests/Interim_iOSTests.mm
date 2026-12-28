@@ -232,7 +232,7 @@ static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
   SteppedInterim_iOS* stepped = &interim;
   InterimMachine_iOS* machine = interim.shownMachine();
   XCTAssertTrue(onAnotherThreadAndWait(^{
-    machine->step();
+    machine->runSession()->session()->step();
     stepped->stepAfter(STEP_MILLIS);
     machine->showHalt("Unimplemented task", 1234);
   }));
@@ -467,12 +467,12 @@ static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
   SteppedInterim_iOS interim(musicAndXmsmallRoom());
   Pointer*           pointer = interim.pointer();
   XCTAssertFalse(interim.stage()->focused().has_value());
-  XCTAssertNotEqual(pointer, interim.machine(0)->pointer());
-  XCTAssertNotEqual(pointer, interim.machine(1)->pointer());
+  XCTAssertNotEqual(pointer, interim.machine(0)->runSession()->session()->pointer());
+  XCTAssertNotEqual(pointer, interim.machine(1)->runSession()->session()->pointer());
   interim.stage()->resize(IPAD_LANDSCAPE, IPAD_LANDSCAPE, PIXELS_PER_POINT);
   XCTAssertTrue(interim.stage()->tap(middleOf(interim.stage()->placement().frameOf(1))));
   XCTAssertEqual(interim.pointer(), pointer);
-  XCTAssertNotEqual(pointer, interim.machine(1)->pointer());
+  XCTAssertNotEqual(pointer, interim.machine(1)->runSession()->session()->pointer());
 }
 
 - (void)testRunsEachAltoOfARoomWithNoCableOnTheThreadOfItsLaneWithNoStepOfTheHost {
