@@ -26,7 +26,7 @@ runWithFakeSteps() {
       export INTERIM_RESOURCES="${SANDBOX}/resources"
       export WASM_BUILD="${SANDBOX}/wasm"
       source "${ROOT}/tools/tasks.sh"
-      fetchResources() { record fetchResources; }
+      fetchResources() { record fetchResources "$@"; }
       buildPacks()     { record buildPacks; }
       buildWasm()      { record buildWasm "$@"; }
       serveWasm()      { record serveWasm "$@"; }
@@ -46,6 +46,19 @@ serveWasm release 8001" "$(steps)" "runWeb fetches the disks, builds the page an
 
 runWithFakeSteps runWeb > /dev/null
 assertEquals "serveWasm release 8000" "$(tail -n 1 "${STEPS}")" "runWeb serves on the port 8000 by default"
+
+runWithFakeSteps runWeb pinball > /dev/null
+assertEquals "fetchResources pinball
+buildWasm MODE=release
+serveWasm release 8000" "$(steps)" "runWeb fetches only the demo it is given"
+
+runWithFakeSteps runWeb pinball 8001 > /dev/null
+assertEquals "fetchResources pinball
+buildWasm MODE=release
+serveWasm release 8001" "$(steps)" "runWeb serves one demo on the port it is given after the demo"
+
+assertEquals "failed" "$(FAILING_STEP=fetchResources runWithFakeSteps runWeb griffin)" "runWeb fails when the demo cannot be fetched"
+assertEquals "fetchResources griffin" "$(steps)" "runWeb builds nothing when the demo cannot be fetched"
 
 assertEquals "failed" "$(FAILING_STEP=buildWasm runWithFakeSteps runWeb)" "runWeb fails when the build does"
 assertEquals "fetchResources

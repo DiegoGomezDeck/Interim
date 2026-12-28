@@ -92,7 +92,7 @@ contralto2/ROM/ACSOURCE.OLD
 contralto2/ROM/AltoI/00_23.BIN
 contralto2/ROM/AltoII/U55" "$(installed)" "fetch-demo installs every PROM, as the iOS app is not built without them all, and only the pack that the run names"
 assertEquals "games" "$(cat "${RESTRICTED}/contralto2/Disks/games.dsk")" "fetch-demo installs the pack as its site has it"
-assertContains "${OUTPUT}" "fetch-resources: pinball is ready: build and serve the web page with ./build-wasm.sh and ./serve-wasm.sh, or build the iOS app" "fetch-demo says that the demo is ready and how to see it"
+assertContains "${OUTPUT}" "fetch-resources: pinball has its PROMs and disks" "fetch-demo says that the demo has all it needs"
 
 fetchDemo pinball > /dev/null || true
 assertMissing "${ASKED_URLS}" "fetch-demo downloads nothing again"

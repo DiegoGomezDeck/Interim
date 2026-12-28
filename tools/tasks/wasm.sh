@@ -1,7 +1,20 @@
 runWeb() {
-   fetchResources \
+   if isPort "${1:-8000}"; then
+      runWebWith "" "${1:-8000}"
+   else
+      runWebWith "$1" "${2:-8000}"
+   fi
+}
+
+isPort() {
+   [[ "$1" =~ ^[0-9]+$ ]]
+}
+
+runWebWith() {
+   local demo="$1" port="$2"
+   fetchResources ${demo:+"${demo}"} \
       && buildWasm MODE=release \
-      && serveWasm release "${1:-8000}"
+      && serveWasm release "${port}"
 }
 
 buildWasm() {

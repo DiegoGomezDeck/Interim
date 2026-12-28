@@ -169,7 +169,7 @@ fetch_demo() {
     fi
     fetch_files "$demo" <<< "$missing" || return 1
   fi
-  log "$demo is ready: build and serve the web page with ./build-wasm.sh and ./serve-wasm.sh, or build the iOS app"
+  log "$demo has its PROMs and disks"
 }
 
 title_of_demo() {
