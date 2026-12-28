@@ -6,6 +6,7 @@
 #include "acceptance/AltoIPROMs.hpp"
 #include "acceptance/CabledRoomRun.hpp"
 #include "acceptance/CabledStation.hpp"
+#include "acceptance/InterimResources.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "acceptance/ScreenArea.hpp"
 #include "acceptance/ScreenPoint.hpp"
@@ -14,8 +15,10 @@
 #include "fakes/AudioSinkSpy.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "input/MouseButton.hpp"
+#include "snapshots/RoomSnapshot.hpp"
 
 #include <algorithm>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -66,9 +69,23 @@ static const std::vector<Note> BASS = {
   { 8, 29, MouseButton::RED }, { 10, 27, MouseButton::RED }, { 12, 22, MouseButton::RED }, { 14, 27, MouseButton::RED }
 };
 
+static const int         LOUDEST_ONE_VOICE = 10000;
+static const Note        FREE_NOTE         = { 20, 44, MouseButton::RED };
+static const std::string TWANG_READY       = "twang-ready.snapshot";
+static const std::string SAMPLING_READY    = "sampling-music-ready.snapshot";
+static const std::string SONG              = "score-editor-song.snapshot";
+
 static Room runNamed(const std::string& file) {
   const RunFolderFiles runs(CommittedRuns::runFolder());
   return Room(RunJSON::read(file, runs.text(file)));
+}
+
+static std::string snapshotPath(const std::string& name) {
+  return InterimResources::folder() + "/restricted/snapshots/" + name;
+}
+
+static bool withoutSnapshot(const std::string& name) {
+  return !AltoIPROMs::present() || !std::filesystem::exists(snapshotPath(name));
 }
 
 class MusicianAtAnAlto {
@@ -99,6 +116,14 @@ public:
     station().session()->connectAudioSink(&_sound);
     _roomRun.runFor(BOOT_CYCLES);
     type("Answer the date", BOOT_CYCLES);
+  }
+
+  MusicianAtAnAlto(const std::string& run, const std::string& snapshot) :
+    _room(runNamed(run)),
+    _roomRun(_room, RoomSnapshot(snapshotPath(snapshot))),
+    _sound()
+  {
+    station().session()->connectAudioSink(&_sound);
   }
 
   CabledStation& station() {
@@ -218,6 +243,29 @@ TEST_CASE("The Sampling Music System, in the run sampling-music.json, plays the 
   CHECK(musician.isSilent());
   musician.type("Take the sound of a sine wave", EDITOR_CYCLES);
   CHECK(musician.play() != first);
+}
+
+TEST_CASE("The run twang opened from its snapshot only needs its last order to play the fugue, and RED stops it" * doctest::skip(withoutSnapshot(TWANG_READY))) {
+  MusicianAtAnAlto musician("twang.json", TWANG_READY);
+  CHECK(loudnessOf(musician.play()) > 0);
+  musician.choose(ASIDE, ANSWER_CYCLES);
+  CHECK(musician.isSilent());
+}
+
+TEST_CASE("The run sampling-music opened from its snapshot only needs its last order to play the fugue, and RED stops it" * doctest::skip(withoutSnapshot(SAMPLING_READY))) {
+  MusicianAtAnAlto musician("sampling-music.json", SAMPLING_READY);
+  CHECK(loudnessOf(musician.play()) > 0);
+  musician.choose(ASIDE, ANSWER_CYCLES);
+  CHECK(musician.isSilent());
+}
+
+TEST_CASE("The run score-editor opened from its snapshot plays the two voices of its song with a click on once, and writes another note with RED" * doctest::skip(withoutSnapshot(SONG))) {
+  MusicianAtAnAlto  musician("score-editor.json", SONG);
+  const std::string song = musician.station().ink(SCORE);
+  musician.choose(ONCE, ANSWER_CYCLES);
+  CHECK(loudnessOf(musician.samplesSince(0)) > LOUDEST_ONE_VOICE);
+  musician.write({ FREE_NOTE });
+  CHECK(musician.station().ink(SCORE) != song);
 }
 
 TEST_SUITE_END();

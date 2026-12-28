@@ -582,6 +582,27 @@ TEST_CASE("The web run pygmalion can start from two snapshots, as it takes an Al
   CHECK(room.snapshots()[1].help().find("`Eval (6)`") != std::string::npos);
 }
 
+TEST_CASE("The web runs twang and sampling-music can start from a snapshot with the fugue read, as it takes an Alto two and a half minutes, and its help says how to play it, stop it and change its sound") {
+  for (const std::string& file : std::vector<std::string>{ "twang", "sampling-music" }) {
+    CAPTURE(file);
+    const Room room = roomOfRun(file + ".json");
+    REQUIRE(room.snapshots().size() == 1);
+    CHECK(room.snapshots()[0].file() == "snapshots/" + file + "-ready.snapshot");
+    CHECK(room.snapshots()[0].help().find("`fuga10 p`") != std::string::npos);
+    CHECK(room.snapshots()[0].help().find("RED stops it") != std::string::npos);
+    CHECK(room.snapshots()[0].help().find("`orgman timbre '") != std::string::npos);
+  }
+}
+
+TEST_CASE("The web run score-editor can start from a snapshot with a song for two voices written, and its help says that the song is not PARC's, how to hear it and how to start an empty one") {
+  const Room room = roomOfRun("score-editor.json");
+  REQUIRE(room.snapshots().size() == 1);
+  CHECK(room.snapshots()[0].file() == "snapshots/score-editor-song.snapshot");
+  CHECK(room.snapshots()[0].help().find("RED on `once`") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("not PARC's") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("`\"mysong _ chorus 1`") != std::string::npos);
+}
+
 TEST_CASE("The web run speech-chip can start from a snapshot with the whole chip drawn, which takes an Alto a long time, and its help says how to see its mouth, the name of its author and its pads") {
   const Room room = roomOfRun("speech-chip.json");
   REQUIRE(room.snapshots().size() == 1);
