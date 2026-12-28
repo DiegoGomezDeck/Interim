@@ -81,6 +81,7 @@ void HeadlessRoom::saveSnapshot(const std::string& path) {
 }
 
 RoomSnapshot HeadlessRoom::snapshot() {
+  _sessions.requireNoneHalted(_file.room());
   for (const std::unique_ptr<HeadlessLane>& lane : _lanes) {
     lane->awaitSilence();
   }

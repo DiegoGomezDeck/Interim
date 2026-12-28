@@ -1,9 +1,17 @@
 #include "doctest.h"
 
+#include "RoomJSON.hpp"
+#include "fakes/AltoIIPROMImagesFake.hpp"
+#include "fakes/MillisClockFake.hpp"
+#include "fakes/PROMImagesFake.hpp"
+#include "fakes/RefusingFunctionsFake.hpp"
 #include "platform/TemporaryFolder.hpp"
+#include "running/ConsoleSessionHost.hpp"
 #include "running/RoomOperator.hpp"
+#include "running/RunSession.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 
+#include <filesystem>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -47,4 +55,31 @@ TEST_CASE("RoomOperator starts from the snapshot it is given in the restricted r
   RoomSnapshot(none).writeTo(folder.file("none.snapshot"));
   CHECK(complaintAbout({folder.path(), room, script, "missing.snapshot"}) == "room-operator: no snapshot file " + folder.file("missing.snapshot") + "\n");
   CHECK(complaintAbout({folder.path(), room, script, "none.snapshot"}) == "room-operator: this snapshot has 0 Altos, and the room has 1 Alto\n");
+}
+
+static const std::string ONE = R"json({"machines": [{"label": "One", "drive0": null}]})json";
+
+static RoomSnapshot withItsAltoHalted() {
+  const PROMImagesFake  proms = AltoIIPROMImagesFake::refusing();
+  RefusingFunctionsFake unknown;
+  std::ostringstream    out;
+  MillisClockFake       clock;
+  ConsoleSessionHost    host(&clock, out);
+  RunSession            session(RoomJSON::read("one.json", ONE).machine(0).run(), &proms, "resources/restricted", &host);
+  session.session()->machine()->connect(Task::EMULATOR, &unknown);
+  session.session()->machine()->run(1);
+  REQUIRE(session.session()->isHalted());
+  return RoomSnapshot(std::vector<MachineSnapshot>{ session.snapshot() });
+}
+
+TEST_CASE("RoomOperator saves no snapshot of a room with an Alto that halted, as the web page and the iOS app do not, and says which one") {
+  const TemporaryFolder folder;
+  const std::string     room   = folder.write("halted.room", ONE);
+  const std::string     script = folder.write("halted.operator", "snapshot again.snapshot\n");
+  std::ostringstream    out;
+  std::ostringstream    err;
+  withItsAltoHalted().writeTo(folder.file("halted.snapshot"));
+  CHECK(RoomOperator::run({folder.path(), room, script, "halted.snapshot"}, out, err) != 0);
+  CHECK(err.str() == "room-operator: One has halted\n");
+  CHECK_FALSE(std::filesystem::exists(folder.file("again.snapshot")));
 }
