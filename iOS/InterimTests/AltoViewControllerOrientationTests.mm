@@ -60,7 +60,7 @@ static const CGRect  IPHONE_SE_WIDE   = { { 0, 0 }, { 667, 375 } };
   }
 }
 
-- (void)testGivesTheScreenTheWholeHeightInLandscapeOverTheHomeIndicatorButNotInPortrait {
+- (void)testGivesTheScreenTheWholeHeightOverTheHomeIndicatorInLandscapeAndInPortrait {
   _controller.additionalSafeAreaInsets = UIEdgeInsetsMake(0, 0, HOME_INDICATOR, 0);
   UIWindow* window                     = [[UIWindow alloc] initWithFrame:IPAD_11_PRO_WIDE];
   window.rootViewController            = _controller;
@@ -69,7 +69,8 @@ static const CGRect  IPHONE_SE_WIDE   = { { 0, 0 }, { 667, 375 } };
   XCTAssertLessThan(CGRectGetMaxY(_controller.panels.pageRect), CGRectGetMaxY(IPAD_11_PRO_WIDE));
   XCTAssertEqual(CGRectGetMaxY(_screenView.frame), CGRectGetMaxY(IPAD_11_PRO_WIDE));
   [self layOutThePage:IPAD_11_PRO_TALL];
-  XCTAssertEqual(CGRectGetMaxY(_screenView.frame), CGRectGetMaxY(_controller.panels.pageRect));
+  XCTAssertLessThan(CGRectGetMaxY(_controller.panels.pageRect), CGRectGetMaxY(IPAD_11_PRO_TALL));
+  XCTAssertEqual(CGRectGetMaxY(_screenView.frame), CGRectGetMaxY(IPAD_11_PRO_TALL));
   window.hidden = YES;
 }
 

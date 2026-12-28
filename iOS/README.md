@@ -119,7 +119,7 @@ skipped in the simulator.
 
 The panels work in landscape as in portrait: each slides in, the right one over the screen, which has the whole page while they
 are closed: its whole height too, down over the home indicator (`PageOverHomeIndicator`), so an 11-inch iPad shows the focused Alto
-at two pixels for each Alto point, 808 of its 834 points. In portrait the screen stays above the indicator.
+at two pixels for each Alto point, 808 of its 834 points. In portrait too, so the margin below the Altos is as the one above.
 
 The app turns to every orientation on iPad and iPhone and has no `UIRequiresFullScreen`, so iPadOS and iOS may resize
 its window (Apple TN3192). The layout only follows the page's size, so a window is laid out like a page of that size. The scene asks for
