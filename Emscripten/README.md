@@ -85,7 +85,7 @@ This folder is outside `cpp/`, so Babel never converts it.
     "Rooms".
 - `InterimAppEmscripten/`: `main.cpp` (embind, for `room.html`, `readRoom`, a room or run file read by `RoomJSON`
   as its name, description, help, runs (each the object `RunObject_Emscripten` makes of the `Run`, so no page keeps a copy of the run format), labels and snapshots, or its `problem`, `startRoom`, which makes its `RoomPage_Emscripten`,
-  `resizeRoom` (the place of `#roomScreens` and the window in window coordinates, and the device pixel ratio), `roomPlacement` (which Alto is
+  `resizeRoom` (the place of `#roomScreens` and the window in window coordinates, and the device pixel ratio), `showRoomTitleBars` (whether the title bars show and take space), `roomPlacement` (which Alto is
   focused, whether it is alone, and for each Alto whether it shows, where its screen and title go and whether its title is turned), `roomCard` (where a card of a size goes for an Alto),
   `roomLanes`, `readSnapshot` (why a snapshot does not open in the room, or nothing, the screen of each of its Altos as RGBA bytes, its notes, and the JSON of the room it opens in, its own or the page's), `roomCarriedBy` (the file name and the JSON of the room a snapshot carries, and its notes, or the `problem` that keeps it from opening), `wholeSnapshot` (the bytes of a snapshot with its disks back in it, or the `problem`), `snapshotToSave` (the bytes of a snapshot of the lanes given, with or without its disks and its ROMs, or the `problem`), `tapRoom`, `focusRoom`, `toggleRoomAlone`, `beginRoomPinch`, `pinchRoom` and `turnRoomWheel` (they answer whether the pinch changed the view), `showRoomOverview`, `roomFocused`
   (-1 in the overview), `playRoomSound`, `takesKey`, `takesMouseButton` and `isPasteShortcut`; for `room-worker.js`
@@ -648,8 +648,8 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   its part of real time, light blue at real time and red below it, a dotted line at the average of the bars and the speed now. It
   turns with the title, and a title up to 350 px long, as that of a thumbnail, keeps only the name. The Worker of the Alto keeps its
   `SpeedBars` (`cpp/InterimHost`) and `SpeedBarsObject_Emscripten` gives them to `Module.onAltoSpeedBars` once a second; the page draws them.
-- Title bars, in Appearance, the last part of the panel, folded at first, is on at first and hides or shows the titles of all the Altos, for a picture of the room without them. The screens stay where they
-  are. A hidden title shows while the pointer is over its place, so its icon still brings the room back from an Alto alone.
+- Title bars, in Appearance, the last part of the panel, folded at first, is on at first and hides or shows the titles of all the Altos, for a picture of the room without them. The screens slide to the
+  places that leave even margins, which count the title bars only while they show. A hidden title shows while the pointer is over its place, so its icon still brings the room back from an Alto alone.
 - Background and Border, under it (`html/room-look.css`), are for pictures too: they show where the display of each Alto ends. Background paints the page behind the Altos
   black, gray, white, beige or with the dither of the Smalltalk desktop, also behind an Alto alone; Original, the choice at first, is the background the room says, or gray when it says none. The Alto has no gray, so its screen always stands out on it.
   Border draws a line of 2 px, black, the choice at first, or white, outside the screen of every Alto; None leaves no line around any screen. The screens do not move, so a screen that takes the whole

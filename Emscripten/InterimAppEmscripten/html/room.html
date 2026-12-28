@@ -569,6 +569,17 @@
         placeTheRoom();
       }
 
+      function countTheTitleBars() {
+        Module.showRoomTitleBars(document.getElementById("roomTitles").checked);
+      }
+
+      function moveTheRoomForItsTitleBars() {
+        if (roomRect !== null) {
+          countTheTitleBars();
+          moveTheRoom();
+        }
+      }
+
       function putAt(element, place) {
         element.style.left = place.x - roomRect.x + "px";
         element.style.top  = place.y - roomRect.y + "px";
@@ -734,6 +745,7 @@
         if (failure !== "") {
           return Promise.reject(new Error(failure));
         }
+        countTheTitleBars();
         resizeTheRoom();
         listenToTheTaps(screens);
         listenToThePinches(screens);
@@ -1380,7 +1392,7 @@
         notice.sendToTheLobby(NO_ROOM_TEXT);
       }
 
-      RoomLook(document.getElementById("roomPanel"), document.getElementById("roomScreens"));
+      RoomLook(document.getElementById("roomPanel"), document.getElementById("roomScreens"), moveTheRoomForItsTitleBars);
       document.getElementById("roomLobby").addEventListener("click", askToGoBackToTheLobby);
       document.querySelector("#roomNotice .button").addEventListener("click", askToGoBackToTheLobby);
       document.getElementById("lobbyQuestion").addEventListener("close", giveTheAltoTheKeyboard);

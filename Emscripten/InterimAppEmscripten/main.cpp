@@ -243,6 +243,12 @@ static void resizeRoom(const val& page, const val& window, double devicePixelRat
   }
 }
 
+static void showRoomTitleBars(bool shown) {
+  if (roomPage != nullptr) {
+    roomPage->stage()->showTitleBars(shown);
+  }
+}
+
 static bool tapRoom(double x, double y) {
   return roomPage != nullptr && roomPage->stage()->tap(PagePoint(x, y));
 }
@@ -498,6 +504,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("roomPlacement", &roomPlacement);
   emscripten::function("roomCard", &roomCard);
   emscripten::function("resizeRoom", &resizeRoom);
+  emscripten::function("showRoomTitleBars", &showRoomTitleBars);
   emscripten::function("tapRoom", &tapRoom);
   emscripten::function("focusRoom", &focusRoom);
   emscripten::function("beginRoomPinch", &beginRoomPinch);
