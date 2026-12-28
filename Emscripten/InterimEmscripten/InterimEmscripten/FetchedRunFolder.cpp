@@ -9,6 +9,14 @@ FetchedRunFolder::FetchedRunFolder() :
 {
 }
 
+FetchedRunFolder::FetchedRunFolder(const std::vector<std::string>& fileNames, const std::vector<std::string>& texts) :
+  FetchedRunFolder()
+{
+  for (size_t index = 0; index < fileNames.size(); index++) {
+    add(fileNames[index], texts.at(index));
+  }
+}
+
 void FetchedRunFolder::add(const std::string& fileName, const std::string& text) {
   _fileNames.push_back(fileName);
   _texts[fileName] = text;

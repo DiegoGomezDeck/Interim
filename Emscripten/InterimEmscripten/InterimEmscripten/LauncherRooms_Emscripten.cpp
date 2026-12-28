@@ -13,20 +13,10 @@ using emscripten::val;
 
 
 LauncherRooms_Emscripten::LauncherRooms_Emscripten(const val& roomFiles, const val& roomTexts, const val& savedSnapshots) :
-  _roomFolder(folderOf(roomFiles, roomTexts)),
+  _roomFolder(emscripten::vecFromJSArray<std::string>(roomFiles), emscripten::vecFromJSArray<std::string>(roomTexts)),
   _rooms(&_roomFolder),
   _saved(emscripten::vecFromJSArray<std::string>(savedSnapshots))
 {
-}
-
-FetchedRunFolder LauncherRooms_Emscripten::folderOf(const val& files, const val& texts) {
-  const std::vector<std::string> fileNames = emscripten::vecFromJSArray<std::string>(files);
-  const std::vector<std::string> fetched   = emscripten::vecFromJSArray<std::string>(texts);
-  FetchedRunFolder               folder;
-  for (size_t index = 0; index < fileNames.size(); index++) {
-    folder.add(fileNames[index], fetched.at(index));
-  }
-  return folder;
 }
 
 val LauncherRooms_Emscripten::rooms() const {

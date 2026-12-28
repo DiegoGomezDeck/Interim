@@ -18,8 +18,6 @@ private:
   const RunCatalogue       _catalogue;
   const SavedResourceFiles _saved;
 
-  static FetchedRunFolder folderOf(const emscripten::val& files, const emscripten::val& texts);
-
   std::vector<Room> runsOffTheUDPCable() const;
 
   std::vector<NamedSnapshot> readyIn(const Room& run) const;

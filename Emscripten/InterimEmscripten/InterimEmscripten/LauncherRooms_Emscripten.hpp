@@ -17,8 +17,6 @@ private:
   const RoomCatalogue      _rooms;
   const SavedResourceFiles _saved;
 
-  static FetchedRunFolder folderOf(const emscripten::val& files, const emscripten::val& texts);
-
   emscripten::val roomOf(int index) const;
 
   std::vector<NamedSnapshot> readyIn(const Room& room) const;

@@ -10,20 +10,10 @@ using emscripten::val;
 
 
 LauncherRuns_Emscripten::LauncherRuns_Emscripten(const val& files, const val& texts, const val& savedSnapshots) :
-  _folder(folderOf(files, texts)),
+  _folder(emscripten::vecFromJSArray<std::string>(files), emscripten::vecFromJSArray<std::string>(texts)),
   _catalogue(&_folder),
   _saved(emscripten::vecFromJSArray<std::string>(savedSnapshots))
 {
-}
-
-FetchedRunFolder LauncherRuns_Emscripten::folderOf(const val& files, const val& texts) {
-  const std::vector<std::string> fileNames = emscripten::vecFromJSArray<std::string>(files);
-  const std::vector<std::string> fetched   = emscripten::vecFromJSArray<std::string>(texts);
-  FetchedRunFolder               folder;
-  for (size_t index = 0; index < fileNames.size(); index++) {
-    folder.add(fileNames[index], fetched.at(index));
-  }
-  return folder;
 }
 
 std::vector<Room> LauncherRuns_Emscripten::runsOffTheUDPCable() const {

@@ -16,6 +16,8 @@ private:
 public:
   FetchedRunFolder();
 
+  FetchedRunFolder(const std::vector<std::string>& fileNames, const std::vector<std::string>& texts);
+
   void add(const std::string& fileName, const std::string& text);
 
   std::vector<std::string> fileNames() const override;
