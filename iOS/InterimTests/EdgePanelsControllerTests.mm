@@ -167,7 +167,7 @@ static const CGPoint RIGHTWARDS       = { 100, 0 };
   [self checkRect:panel.ground.frame is:CGRectMake(0, 0, 200, 1194)];
 }
 
-- (void)testTakesTheBeigeOfADockedPanelAndItsRimToTheEdgesOfTheScreenButNotItsContent {
+- (void)testTakesTheBeigeOfADockedPanelToTheEdgesOfTheScreenButNotItsContent {
   PageWithSafeArea*     page    = [[PageWithSafeArea alloc] initWithFrame:IPAD_11_PRO_PAGE];
   UIView*               content = [[UIView alloc] initWithFrame:CGRectZero];
   EdgePanelsController* panels  = [[EdgePanelsController alloc] initWithPage:page];
@@ -177,7 +177,6 @@ static const CGPoint RIGHTWARDS       = { 100, 0 };
   [panel layoutIfNeeded];
   [self checkRect:panel.frame is:CGRectMake(0, 24, 200, 1150)];
   [self checkRect:panel.ground.frame is:CGRectMake(0, -24, 200, 1194)];
-  [self checkRect:panel.rim.frame is:CGRectMake(198, -24, 2, 1194)];
   [self checkRect:content.frame is:CGRectMake(0, 0, BUTTONS - EdgePanels::GRIP, 1150)];
 }
 
@@ -189,34 +188,23 @@ static const CGPoint RIGHTWARDS       = { 100, 0 };
   }
 }
 
-- (void)testShowsABlackRimOnTheInnerEdgeOfEachPanelWhenThePanelsStandOut {
-  UIView*               page   = [[UIView alloc] initWithFrame:IPAD_11_PRO_PAGE];
-  EdgePanelsController* panels = [[EdgePanelsController alloc] initWithPage:page];
-  [panels addPanel:[[UIView alloc] initWithFrame:CGRectZero] atEdge:Edge::BOTTOM thickness:BUTTONS];
-  [panels addPanel:[[UIView alloc] initWithFrame:CGRectZero] atEdge:Edge::LEFT thickness:BUTTONS];
-  [panels addOverlayPanel:[[UIView alloc] initWithFrame:CGRectZero] atEdge:Edge::RIGHT thickness:BUTTONS];
-  [panels makePanelsStandOut];
-  [self checkRimAtEdge:Edge::BOTTOM of:panels is:CGRectMake(0, 0, 834, 2)];
-  [self checkRimAtEdge:Edge::LEFT of:panels is:CGRectMake(BUTTONS - 2, 0, 2, 1194)];
-  [self checkRimAtEdge:Edge::RIGHT of:panels is:CGRectMake(0, 0, 2, 1194)];
-}
-
-- (void)testShowsNoRimOnAnOverlayPanelUntilThePanelsStandOut {
+- (void)testShowsABlackRimOnTheInnerEdgeOfAnOverlayPanelOnlyWhenThePanelsStandOut {
   UIView*               page   = [[UIView alloc] initWithFrame:IPAD_11_PRO_PAGE];
   EdgePanelsController* panels = [self overlayInfoPanelOn:page];
-  XCTAssertTrue(((EdgePanelView*) [panels panelAtEdge:Edge::RIGHT]).rim.hidden);
-}
-
-- (void)testAlwaysShowsTheRimOfADockedPanel {
-  XCTAssertFalse(((EdgePanelView*) [_panels panelAtEdge:Edge::RIGHT]).rim.hidden);
-}
-
-- (void)checkRimAtEdge:(Edge)edge of:(EdgePanelsController*)panels is:(CGRect)expected {
-  EdgePanelView* panel = (EdgePanelView*) [panels panelAtEdge:edge];
+  EdgePanelView*        panel  = (EdgePanelView*) [panels panelAtEdge:Edge::RIGHT];
+  XCTAssertTrue(panel.rim.hidden);
+  [panels makePanelsStandOut];
   [panel layoutIfNeeded];
   XCTAssertFalse(panel.rim.hidden);
   XCTAssertEqualObjects(panel.rim.backgroundColor, UIColor.blackColor);
-  [self checkRect:panel.rim.frame is:expected];
+  [self checkRect:panel.rim.frame is:CGRectMake(0, 0, 2, 1194)];
+}
+
+- (void)testNeverShowsARimOnADockedPanel {
+  EdgePanelView* panel = (EdgePanelView*) [_panels panelAtEdge:Edge::RIGHT];
+  XCTAssertTrue(panel.rim.hidden);
+  [_panels makePanelsStandOut];
+  XCTAssertTrue(panel.rim.hidden);
 }
 
 - (EdgePanelsController*)overlayInfoPanelOn:(UIView*)page {

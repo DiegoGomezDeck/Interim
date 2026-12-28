@@ -99,7 +99,7 @@ static const Edge           EDGES[]       = { Edge::BOTTOM, Edge::LEFT, Edge::RI
 
 - (void)makePanelsStandOut {
   for (EdgePanelView* panel in _views.allValues) {
-    panel.rim.hidden = NO;
+    [panel standOut];
   }
 }
 

@@ -12,6 +12,8 @@ enum class Edge;
 
 - (instancetype)initWithEdge:(Edge)edge content:(UIView*)content panels:(const EdgePanels*)panels NS_DESIGNATED_INITIALIZER;
 
+- (void)standOut;
+
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;

@@ -47,7 +47,7 @@ points, so on an iPhone SE the keys are about 17 points wide and 27 tall.
 
 ## Info
 
-The room the screen leaves shows the `backgroundImage` of the run or of the room, or its `backgroundColor` (see the web's README; `RunBackground`; the keyboard and the keyset always have a black rim on their inner edge, the right panel only over an image, `EdgePanelView`), plain gray (`#808080`) when it says neither, and black around an image with no color, so that no dither blurs the edges of the Alto screen (the lobby is on
+The room the screen leaves shows the `backgroundImage` of the run or of the room, or its `backgroundColor` (see the web's README; `RunBackground`; over an image the right panel has a black rim on its inner edge, `EdgePanelView`; the keyboard and the keyset have none), plain gray (`#808080`) when it says neither, and black around an image with no color, so that no dither blurs the edges of the Alto screen (the lobby is on
 the beige of the Alto's plastic, `LobbyPalette`, and shows the card of a run or a room on its `backgroundColor`, `RunBackground`). The right panel shows the room's or the run's name and description,
 with the commands between backticks in a monospaced font, the `backgroundCredit` of its image and where its packs and PROMs come from (`InfoView`, `InfoText::of`). How the
 fingers, a mouse and a keyboard work the Alto is in Using Interim. It is as tall as its text and scrolls when longer than its room. What belongs to one Alto is in its card.

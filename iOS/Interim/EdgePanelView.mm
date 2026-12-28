@@ -31,7 +31,7 @@ static const CGFloat RIM_THICKNESS    = 2;
     _rim                        = [[UIView alloc] initWithFrame:CGRectZero];
     _rim.backgroundColor        = UIColor.blackColor;
     _rim.userInteractionEnabled = NO;
-    _rim.hidden                 = panels->isOverlay(edge);
+    _rim.hidden                 = YES;
     _ground                     = [[UIView alloc] initWithFrame:CGRectZero];
     _ground.backgroundColor     = panels->isOverlay(edge) ? RoomPalette.veil : RoomPalette.beige;
     [_grip addSubview:_handle];
@@ -41,6 +41,10 @@ static const CGFloat RIM_THICKNESS    = 2;
     [self addSubview:_rim];
   }
   return self;
+}
+
+- (void)standOut {
+  _rim.hidden = !_panels->isOverlay(_edge);
 }
 
 - (void)layoutSubviews {
