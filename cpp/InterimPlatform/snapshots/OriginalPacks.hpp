@@ -37,7 +37,7 @@ public:
 
   RoomSnapshot takenOutOf(const RoomSnapshot& snapshot, const Room& room) const;
 
-  RoomSnapshot putBackIn(const RoomSnapshot& snapshot, const Room& room) const;
+  RoomSnapshot putBackIn(const RoomSnapshot& snapshot, const Room& today) const;
 
 };
 

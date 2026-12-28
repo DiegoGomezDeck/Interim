@@ -34,8 +34,7 @@ const std::string& OfferedSnapshots::refusal(int index) const {
 
 std::unique_ptr<RoomSnapshot> OfferedSnapshots::open(int index) {
   try {
-    const RoomSnapshot saved(file(index));
-    return std::make_unique<RoomSnapshot>(_packs.putBackIn(saved, saved.roomOr(_room)));
+    return std::make_unique<RoomSnapshot>(_packs.putBackIn(RoomSnapshot(file(index)), _room));
   }
   catch (const std::exception& refused) {
     _refusals.at((size_t) index) = refused.what();

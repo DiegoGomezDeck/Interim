@@ -204,8 +204,7 @@ static val snapshotToSave(const std::string& roomFile, const std::string& roomTe
 static val wholeSnapshot(const std::string& roomFile, const std::string& roomText, const val& bytes) {
   val whole = val::object();
   try {
-    const RoomSnapshot snapshot = snapshotIn(bytes);
-    whole.set("bytes", bytesOf(OriginalPacks(MODULE_FILES).putBackIn(snapshot, snapshot.roomOr(RoomJSON::read(roomFile, roomText))).bytes()));
+    whole.set("bytes", bytesOf(OriginalPacks(MODULE_FILES).putBackIn(snapshotIn(bytes), RoomJSON::read(roomFile, roomText)).bytes()));
   }
   catch (const std::exception& refused) {
     whole.set("problem", std::string(refused.what()));

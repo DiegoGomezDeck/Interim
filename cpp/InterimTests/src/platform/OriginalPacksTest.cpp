@@ -74,6 +74,23 @@ TEST_CASE("OriginalPacks take out of a snapshot what its packs have as the origi
   CHECK((again.bytes() == whole.bytes()));
 }
 
+TEST_CASE("OriginalPacks put back in a snapshot the packs of the room it carries, not those that the room has today") {
+  const RoomFile        saved("rooms/one.json", R"json({"machines": [{"label": "One", "drive0": "work.dsk"}]})json");
+  const RoomFile        today("rooms/one.json", R"json({"machines": [{"label": "One", "drive0": "newer.dsk"}]})json");
+  const PROMImagesFake  proms = AltoIIPROMImagesFake::running();
+  const TemporaryFolder folder;
+  const OriginalPacks   originals(folder.path());
+  std::ostringstream    out;
+  MillisClockFake       clock;
+  ConsoleSessionHost    host(&clock, out);
+  writeWorkIn(folder, 'x');
+  const RunSession   session(saved.room().machine(0).run(), &proms, folder.path(), &host);
+  const RoomSnapshot whole   = RoomSnapshot(std::vector<MachineSnapshot>{ session.snapshot() }).withRoomFile(saved);
+  const RoomSnapshot lighter = originals.takenOutOf(whole, saved.room());
+  REQUIRE_FALSE(OriginalPacks::neededBy(lighter, saved.room()).empty());
+  CHECK((originals.putBackIn(lighter, today.room()).bytes() == whole.bytes()));
+}
+
 TEST_CASE("OriginalPacks leave a snapshot with its packs whole as it is, and leave whole in it the pack whose original is not there") {
   const TemporaryFolder folder;
   writeWorkIn(folder, 'x');

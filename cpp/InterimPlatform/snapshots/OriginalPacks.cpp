@@ -108,7 +108,8 @@ RoomSnapshot OriginalPacks::takenOutOf(const RoomSnapshot& snapshot, const Room&
   return snapshot.withMachines(machines);
 }
 
-RoomSnapshot OriginalPacks::putBackIn(const RoomSnapshot& snapshot, const Room& room) const {
+RoomSnapshot OriginalPacks::putBackIn(const RoomSnapshot& snapshot, const Room& today) const {
+  const Room                   room     = snapshot.roomOr(today);
   std::vector<MachineSnapshot> machines = snapshot.machinesFor(room);
   for (size_t machine = 0; machine < machines.size(); machine++) {
     putBackIn(&machines[machine], room.machine((int) machine).run());

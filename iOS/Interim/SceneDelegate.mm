@@ -194,7 +194,7 @@ static NSString* stringOf(const std::string& text) {
   const bool isOutside = [file startAccessingSecurityScopedResource];
   try {
     const RoomSnapshot saved(file.fileSystemRepresentation);
-    const RoomSnapshot opened = OriginalPacks(InterimBundle::restrictedFolder()).putBackIn(saved, saved.roomOr(saved.roomFile().room()));
+    const RoomSnapshot opened = OriginalPacks(InterimBundle::restrictedFolder()).putBackIn(saved, saved.roomFile().room());
     opened.requirePROMs(PROMImageFiles(InterimBundle::promFolder()));
     [self leaveAndStart:opened named:file.lastPathComponent.stringByDeletingPathExtension];
   }
