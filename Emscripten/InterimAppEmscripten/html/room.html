@@ -351,6 +351,7 @@
     <script src="save-snapshot.js"></script>
     <script src="power-question.js"></script>
     <script src="room-pause.js"></script>
+    <script src="room-pinch.js"></script>
     <script src="module-files.js"></script>
     <script>
       var PROM_FOLDER   = "/proms";
@@ -359,7 +360,6 @@
       var ROM_FOLDER    = RESTRICTED + "contralto2/ROM/";
       var COMPRESSED    = ".gz";
       var NOT_FOCUSED   = -1;
-      var PINCH_REACH   = 16;
       var NO_CARD       = -1;
       var LOCAL_PACKS   = "from-your-computer/";
       var CARD_MARGINS  = 8;
@@ -754,8 +754,8 @@
         countTheTitleBars();
         resizeTheRoom();
         listenToTheTaps(screens);
-        listenToThePinches(screens);
         listenToTheInput(screens);
+        pinch.listen();
         listenToTheMouseButtons(pressMouseButton, releaseMouseButton);
         if (Module.roomFocused() !== NOT_FOCUSED) {
           giveTheAltoTheKeyboard();
@@ -990,7 +990,7 @@
 
       function takeTouch(kind) {
         return function(event) {
-          if (isPinching || !isTheFocusedScreen(event.target)) {
+          if (pinch.isPinching() || !isTheFocusedScreen(event.target)) {
             return;
           }
           event.preventDefault();
@@ -1002,96 +1002,10 @@
         };
       }
 
-      function fingersOnTheRoom(event) {
-        var screens = document.getElementById("roomScreens");
-        return Array.from(event.touches).filter(function(touch) { return screens.contains(touch.target); });
-      }
-
-      function pinchOf(fingers) {
-        var first  = fingers[0];
-        var second = fingers[1];
-        return { x: (first.clientX + second.clientX) / 2, y: (first.clientY + second.clientY) / 2, distance: Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY) };
-      }
-
-      function pinchTheRoom(scale, x, y) {
-        if (Module.pinchRoom(scale, x, y)) {
-          moveTheRoom();
-        }
-      }
-
-      function watchForAPinch(event) {
-        var fingers = fingersOnTheRoom(event);
-        isTouched = true;
-        if (isPinching) {
-          return;
-        }
-        pinchDistance = null;
-        if (fingers.length === 2) {
-          event.preventDefault();
-          pinchDistance = pinchOf(fingers).distance;
-        }
-      }
-
-      function isAPinch(pinch) {
-        return pinchDistance !== null && Math.abs(pinch.distance - pinchDistance) >= PINCH_REACH;
-      }
-
-      function beginThePinch(fingers, millis) {
-        isPinching = true;
-        takeFromTheAlto(fingers, millis);
-        Module.beginRoomPinch();
-      }
-
       function takeFromTheAlto(fingers, millis) {
         fingers.forEach(function(finger) {
           sendToTheFocusedAlto({ kind: "touchCancelled", finger: finger.identifier, x: 0, y: 0, millis: millis });
         });
-      }
-
-      function moveThePinch(event) {
-        var fingers = fingersOnTheRoom(event);
-        if (fingers.length !== 2) {
-          return;
-        }
-        var pinch = pinchOf(fingers);
-        event.preventDefault();
-        if (!isPinching && isAPinch(pinch)) {
-          beginThePinch(fingers, event.timeStamp);
-        }
-        if (isPinching) {
-          pinchTheRoom(pinch.distance / pinchDistance, pinch.x, pinch.y);
-        }
-      }
-
-      function endThePinch(event) {
-        if (isPinching) {
-          event.preventDefault();
-        }
-        isTouched  = fingersOnTheRoom(event).length > 0;
-        isPinching = isPinching && isTouched;
-      }
-
-      function pinchOnTheTrackpad(event) {
-        if (event.ctrlKey) {
-          event.preventDefault();
-          if (Module.turnRoomWheel(event.deltaY, event.timeStamp, event.clientX, event.clientY)) {
-            moveTheRoom();
-          }
-        }
-      }
-
-      function beginTheGesture(event) {
-        event.preventDefault();
-        if (!isTouched) {
-          Module.beginRoomPinch();
-        }
-      }
-
-      function moveTheGesture(event) {
-        event.preventDefault();
-        if (!isTouched) {
-          pinchTheRoom(event.scale, event.clientX, event.clientY);
-        }
       }
 
       function giveTheAltoTheKeyboard() {
@@ -1110,14 +1024,6 @@
         screens.addEventListener("toggle", function() { placeTheCard(Module.roomPlacement()); }, true);
       }
 
-      function listenToThePinches(screens) {
-        screens.addEventListener("touchstart", watchForAPinch, { capture: true, passive: false });
-        screens.addEventListener("touchmove", moveThePinch, { passive: false });
-        screens.addEventListener("wheel", pinchOnTheTrackpad, { passive: false });
-        screens.addEventListener("gesturestart", beginTheGesture);
-        screens.addEventListener("gesturechange", moveTheGesture);
-      }
-
       function listenToTheInput(screens) {
         screens.tabIndex = 0;
         screens.setAttribute("oncontextmenu", "return false");
@@ -1129,8 +1035,6 @@
         screens.addEventListener("touchmove", takeTouch("touchMoved"), { passive: false });
         screens.addEventListener("touchend", takeTouch("touchEnded"), { passive: false });
         screens.addEventListener("touchcancel", takeTouch("touchCancelled"));
-        screens.addEventListener("touchend", endThePinch, { passive: false });
-        screens.addEventListener("touchcancel", endThePinch);
         screens.addEventListener("paste", takePaste);
         window.addEventListener("mouseup", takeMouseButton("mouseUp"), true);
         window.addEventListener("blur", releaseAll);
@@ -1383,9 +1287,7 @@
       var cardShown              = NO_CARD;
       var roomRect               = null;
       var roomWindow             = null;
-      var isTouched              = false;
-      var isPinching             = false;
-      var pinchDistance          = null;
+      var pinch                  = RoomPinch(document.getElementById("roomScreens"), moveTheRoom, takeFromTheAlto);
       var help                   = HelpPanel(document.getElementById("roomGuide"), typeOn, goToTheTurn);
       var turns                  = AltoTurns();
       var moreCommands           = [];
