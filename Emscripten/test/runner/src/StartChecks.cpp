@@ -20,7 +20,7 @@ const std::string StartChecks::RUN_DOCTEST_UNCOLORED_WITH_THE_RESOURCES = R"(([r
   };
   window.Module = { arguments: ['--no-colors'], preRun: [preloadResources], onExit: status => console.log('EXIT ' + status) };
 })";
-const std::string StartChecks::FIRST_FRAME_ACTIVITY = R"({"halted":false,"cycles":0,"tasks":[],"mpc":"0","pc":"0","pcMoving":false,"drives":[],"tridents":[],"dac":0})";
+const std::string StartChecks::FIRST_FRAME_ACTIVITY = R"({"halted":false,"cycles":0,"groups":[{"name":"emulator","cycles":0},{"name":"display","cycles":0},{"name":"memory refresh","cycles":0},{"name":"disk","cycles":0},{"name":"Ethernet","cycles":0},{"name":"other","cycles":0}],"tasks":[],"mpc":"0","pc":"0","pcMoving":false,"drives":[],"tridents":[],"dac":0})";
 const std::string StartChecks::FETCH_THE_RUN_LATE   = R"(() => {
   const nativeFetch = window.fetch;
   window.fetch = async (url, options) => {

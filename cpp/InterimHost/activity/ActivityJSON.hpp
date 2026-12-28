@@ -16,6 +16,8 @@ private:
 
   static std::string text(const std::string& value);
 
+  static std::string groups(const AltoHardwareActivity& activity);
+
   static std::string task(const AltoHardwareActivity& activity, Task task);
 
   static std::string tasks(const AltoHardwareActivity& activity);

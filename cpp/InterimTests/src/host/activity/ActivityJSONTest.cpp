@@ -28,7 +28,7 @@ static const std::string IDLE_TASKS = "{\"name\":\"KSEC\",\"title\":\"disk secto
                                       "{\"name\":\"PART\",\"title\":\"parity\",\"group\":\"other\",\"cycles\":0},"
                                       "{\"name\":\"KWD\",\"title\":\"disk word\",\"group\":\"disk\",\"cycles\":0}";
 
-TEST_CASE("ActivityJSON writes one frame of activity as one JSON object for the page: halt, cycles, the named tasks in task order, each with the group its colour goes by, the emulator's MPC and the Nova PC in octal, the drives and the DAC") {
+TEST_CASE("ActivityJSON writes one frame of activity as one JSON object for the page: halt, cycles, the groups of tasks with theirs, the named tasks in task order, each with its group, the emulator's MPC and the Nova PC in octal, the drives and the DAC") {
   const NOPMicroInstructionMemoryFake microcode;
   AltoHardwareRig                     rig(&microcode);
   AltoHardware                        alto = rig.alto();
@@ -36,6 +36,8 @@ TEST_CASE("ActivityJSON writes one frame of activity as one JSON object for the 
   alto.run(CYCLES);
   CHECK(ActivityJSON::of(activity, RUNNING) ==
         "{\"halted\":false,\"cycles\":1000,"
+        "\"groups\":[{\"name\":\"emulator\",\"cycles\":1000},{\"name\":\"display\",\"cycles\":0},{\"name\":\"memory refresh\",\"cycles\":0},"
+        "{\"name\":\"disk\",\"cycles\":0},{\"name\":\"Ethernet\",\"cycles\":0},{\"name\":\"other\",\"cycles\":0}],"
         "\"tasks\":[{\"name\":\"emulator\",\"title\":\"emulator\",\"group\":\"emulator\",\"cycles\":1000}," + IDLE_TASKS + "],"
         "\"mpc\":\"0\",\"pc\":\"0\",\"pcMoving\":false,"
         "\"drives\":[{\"name\":\"DP0\",\"read\":false,\"write\":false,\"seek\":false,\"place\":[\"no pack\"]},"

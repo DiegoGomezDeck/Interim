@@ -11,6 +11,7 @@
 std::string ActivityJSON::of(const AltoHardwareActivity& activity, bool halted) {
   return "{\"halted\":" + boolean(halted) +
          ",\"cycles\":" + std::to_string(activity.frameCycles()) +
+         ",\"groups\":[" + groups(activity) + "]" +
          ",\"tasks\":[" + tasks(activity) + "]" +
          ",\"mpc\":" + text(Octal::text(activity.emulatorMPC())) +
          ",\"pc\":" + text(Octal::text(activity.novaPC())) +
@@ -18,6 +19,14 @@ std::string ActivityJSON::of(const AltoHardwareActivity& activity, bool halted) 
          ",\"drives\":[" + drive("DP0", activity.lights(DiskUnit::DP0)) + "," + drive("DP1", activity.lights(DiskUnit::DP1)) + "]" +
          ",\"tridents\":[" + tridents(activity) + "]" +
          ",\"dac\":" + std::to_string(activity.dacSamples()) + "}";
+}
+
+std::string ActivityJSON::groups(const AltoHardwareActivity& activity) {
+  std::string json;
+  for (const std::string& group : TaskGroup::all()) {
+    json += (json.empty() ? "" : ",") + ("{\"name\":" + text(group) + ",\"cycles\":" + std::to_string(activity.groupCycles(group)) + "}");
+  }
+  return json;
 }
 
 std::string ActivityJSON::tasks(const AltoHardwareActivity& activity) {

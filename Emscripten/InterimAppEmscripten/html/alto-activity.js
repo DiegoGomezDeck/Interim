@@ -101,21 +101,13 @@ function AltoActivity(tridents) {
     }
   }
 
-  function cyclesOfTheGroups(ran) {
-    return ran.reduce(function(groups, task) {
-      groups[task.group] = (groups[task.group] || 0) + task.cycles;
-      return groups;
-    }, {});
-  }
-
   function drawTheBars(activity) {
-    var groups = cyclesOfTheGroups(activity.tasks);
-    GROUPS.forEach(function(group) {
-      var cycles                     = groups[group] || 0;
-      var share                      = activity.cycles > 0 ? 100 * cycles / activity.cycles : 0;
-      bars[group].filled.style.width = share.toFixed(1) + "%";
-      bars[group].row.title          = grouped(cycles) + " cycles, " + share.toFixed(1) + "%";
-      setText(bars[group].share, Math.round(share) + "%");
+    activity.groups.forEach(function(group) {
+      var bar                = bars[group.name];
+      var share              = activity.cycles > 0 ? 100 * group.cycles / activity.cycles : 0;
+      bar.filled.style.width = share.toFixed(1) + "%";
+      bar.row.title          = grouped(group.cycles) + " cycles, " + share.toFixed(1) + "%";
+      setText(bar.share, Math.round(share) + "%");
     });
   }
 
@@ -147,7 +139,7 @@ function AltoActivity(tridents) {
     latest = null;
     setText(state, "Off");
     content.classList.add("off");
-    drawTheBars({ cycles: 0, tasks: [] });
+    drawTheBars({ cycles: 0, groups: GROUPS.map(function(name) { return { name: name, cycles: 0 }; }) });
     drawTheTasks([]);
     element.querySelectorAll(".light").forEach(function(light) { light.classList.remove("lit"); });
     setText(mpc, "-");

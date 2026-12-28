@@ -801,7 +801,7 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
     reads its pack only while it transfers, so read needs no task's cycles. There are no cylinder, head or sector
     lights for Trident drives.
   - The DAC's samples per frame.
-- **One source:** `ActivityJSON` gives each task its group (`TaskGroup`) and each drive the place of its heads as text
+- **One source:** `ActivityJSON` gives the cycles of each group of tasks (`TaskGroup::all`, `AltoHardwareActivity::groupCycles`, which `ActivityReport` takes too), each task its group and each drive the place of its heads as text
   (`HeadsPlace`), which the pages show as they come. The iOS app's `ActivityReport` takes the place from `HeadsPlace` too.
 - **In the card of an Alto** (`html/alto-activity.js`): Running / Halted / Off, a light blue bar for each group of tasks with its name and its part of the frame, the lights and cylinder of DP0 and DP1,
   a row for each Trident drive of its run and the Ethernet task's cycles; "Details", folded, has each task's cycles, the
