@@ -646,7 +646,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   spreading over an Alto shows it at whole device pixels, then filling the free space, then alone; pinching together goes back. A
   stop that looks the same as the one it leaves is skipped, and so are whole pixels that show the focused Alto less than 1.2
   times as large as the overview does.
-- Each Alto has a title (`html/alto-title.js`), the `label` the room file gives it, 36 px tall, black on light blue when it is focused and white on gray otherwise, as long as the short side of its screen, with the name at its start and the speed and the icon at its end: above its screen or turned on
+- Each Alto has a title (`html/alto-title.js`), the `label` the room file gives it, 38 px tall, down to the screen it touches, black on light blue when it is focused and white on gray otherwise, as long as the short side of its screen, with the name at its start and the speed and the icon at its end: above its screen or turned on
   its left, whichever leaves the screens larger; in the overview, turned titles change the rows of the screens only when they are at least 1.1 times as large; with focus, the place is chosen first for the focused Alto and then for the others, all alike. Its name opens and closes the Alto's card; its icon shows the Alto alone, filling the window
   over the panel (not the browser's full screen, which Esc leaves and Bravo needs), and brings the room back.
 - The title of each Alto, focused or not, shows its speed when it is longer than 350 px (`html/alto-speed-bars.js`): a bar for each second, as many as fit up to the last 40, as high as
@@ -657,7 +657,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   places that leave even margins, which count the title bars only while they show. A hidden title shows while the pointer is over its place, so its icon still brings the room back from an Alto alone.
 - Background and Border, under it (`html/room-look.css`), are for pictures too: they show where the display of each Alto ends. Background paints the page behind the Altos
   black, gray, white, beige or with the dither of the Smalltalk desktop, also behind an Alto alone; Original, the choice at first, is the background the room says, or gray when it says none. The Alto has no gray, so its screen always stands out on it.
-  Border draws a line of 2 px, black, the choice at first, or white, outside the screen of every Alto; None leaves no line around any screen. The screens do not move, so a screen that takes the whole
+  Border draws a line of 2 px, black, the choice at first, or white, outside the screen of every Alto and round its title, one piece; None leaves no line around them. The screens do not move, so a screen that takes the whole
   width shows no border at its sides. Neither choice is kept: a room opens on its background, with the black border and the titles, so without the titles it is ready for a picture.
 - The card of an Alto (`html/alto-card.js`), translucent, over its screen's corner, one open at a time, has at its top, always in sight, the × that closes it, its name, its status and its speed, red below real time, and under them Screenshot and Power off. In a room of several Altos come then the steps of the turn, each command with a Type button, the button of the next turn and the commands that no step types. Below, folded, are
   the printed sheets (`html/alto-printer.js`), This Alto, with its model and its drives (`html/alto-drives.js`), and

@@ -21,6 +21,17 @@ const std::string RoomLookChecks::GROUND                 = R"js(() => {
   };
 })js";
 const std::string RoomLookChecks::BORDERS                = "() => Array.from(document.querySelectorAll('#roomScreens > canvas')).map(canvas => getComputedStyle(canvas).boxShadow)";
+const std::string RoomLookChecks::TITLE_BORDERS          = R"js(() => Array.from(document.querySelectorAll('.altoTitle')).map(title => {
+  const style  = getComputedStyle(title);
+  const bar    = title.getBoundingClientRect();
+  const screen = document.querySelectorAll('#roomScreens > canvas')[Number(title.id.replace('altoTitle', ''))].getBoundingClientRect();
+  const turned = title.classList.contains('turned');
+  return {
+    line:    style.boxShadow.startsWith('none') ? 'none' : style.boxShadow.split(' 0px 0px 0px 2px')[0],
+    atFoot:  style.boxShadow.endsWith(turned ? '2px 0px 0px 0px inset' : '0px -2px 0px 0px inset'),
+    touches: Math.abs(turned ? bar.right - screen.left : bar.bottom - screen.top) < 0.1
+  };
+}))js";
 const std::string RoomLookChecks::STRAY_CHOICES          = R"js(() => {
   document.getElementById('roomBorders').scrollIntoView({ block: 'end' });
   const inside = (box, around) => box.left >= around.left && box.top >= around.top && box.right <= around.right && box.bottom <= around.bottom;
@@ -62,6 +73,14 @@ JSON RoomLookChecks::groundAfter(const Room& room, const std::string& choice) {
 JSON RoomLookChecks::bordersAfter(const Room& room, const std::string& choice) {
   room.page().click("input[name=roomBorder][value=" + choice + "]");
   return room.page().evaluate(BORDERS);
+}
+
+bool RoomLookChecks::touches(const JSON& titles) {
+  return titles[0]["touches"] == JSON(true) && titles[1]["touches"] == JSON(true);
+}
+
+bool RoomLookChecks::isBordered(const JSON& titles) {
+  return titles[0]["line"] == JSON("rgb(0, 0, 0)") && titles[1]["line"] == JSON("rgb(0, 0, 0)") && titles[0]["atFoot"] == JSON(true) && titles[1]["atFoot"] == JSON(true);
 }
 
 void RoomLookChecks::testRoomOpensOnItsOwnBackgroundWithABlackBorder(Report& report) const {
@@ -113,9 +132,14 @@ void RoomLookChecks::testPanelPutsABorderAroundEveryAltoAndTakesItAway(Report& r
   room->clickTheMiddleOf(screens[0]);
   const JSON focused = room->screenBoxes();
   const JSON atFirst = room->page().evaluate(BORDERS);
+  room->page().waitForTimeout(MOVE_MILLIS);
+  const JSON titles  = room->page().evaluate(TITLE_BORDERS);
   const JSON white   = bordersAfter(*room, "white");
   const JSON none    = bordersAfter(*room, "none");
+  const JSON bare    = room->page().evaluate(TITLE_BORDERS);
   const JSON black   = bordersAfter(*room, "black");
+  report.check("room: the title of every Alto, focused or not, touches its screen", touches(titles) && touches(bare), JSON::array({ titles, bare }).stringify());
+  report.check("room: the line of the border goes round the title too, and over its foot, where that of the screen is", isBordered(titles) && bare[0]["line"] == JSON("none") && bare[1]["line"] == JSON("none"), JSON::array({ titles, bare }).stringify());
   report.check("room: the screen of every Alto, focused or not, has outside it the black border of the start or the white one of the panel",
                atFirst == JSON::array({ "rgb(0, 0, 0) 0px 0px 0px 2px", "rgb(0, 0, 0) 0px 0px 0px 2px" }) && white == JSON::array({ "rgb(255, 255, 255) 0px 0px 0px 2px", "rgb(255, 255, 255) 0px 0px 0px 2px" }),
                JSON::array({ atFirst, white }).stringify());

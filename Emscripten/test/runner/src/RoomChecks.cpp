@@ -398,8 +398,8 @@ bool RoomChecks::titlesAboveOrTurnedBesideTheirScreens(const JSON& shown, const 
     const bool   turned = title["turned"].asBoolean();
     const double right  = title["x"].asNumber() + title["width"].asNumber();
     const double bottom = title["y"].asNumber() + title["height"].asNumber();
-    const bool   above  = std::abs(title["x"].asNumber() - screen["x"].asNumber()) <= 1 && bottom <= screen["y"].asNumber() && title["height"] == JSON(36) && title["width"].asNumber() <= screen["width"].asNumber() + 1;
-    const bool   beside = std::abs(title["y"].asNumber() - screen["y"].asNumber()) <= 1 && right <= screen["x"].asNumber() && title["width"] == JSON(36) && title["height"].asNumber() <= screen["height"].asNumber() + 1;
+    const bool   above  = std::abs(title["x"].asNumber() - screen["x"].asNumber()) <= 1 && bottom <= screen["y"].asNumber() && title["height"] == JSON(38) && title["width"].asNumber() <= screen["width"].asNumber() + 1;
+    const bool   beside = std::abs(title["y"].asNumber() - screen["y"].asNumber()) <= 1 && right <= screen["x"].asNumber() && title["width"] == JSON(38) && title["height"].asNumber() <= screen["height"].asNumber() + 1;
     if (title["text"] != labels[machine] || !(turned ? beside : above)) {
       return false;
     }

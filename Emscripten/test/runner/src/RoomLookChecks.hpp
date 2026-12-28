@@ -18,7 +18,9 @@ private:
   static const std::string PICTURE_PATH;
   static const std::string GROUND;
   static const std::string BORDERS;
+  static const std::string TITLE_BORDERS;
   static const std::string STRAY_CHOICES;
+  static constexpr int     MOVE_MILLIS = 500;
 
   const BrowserTests& _tests;
 
@@ -29,6 +31,10 @@ private:
   static JSON groundAfter(const Room& room, const std::string& choice);
 
   static JSON bordersAfter(const Room& room, const std::string& choice);
+
+  static bool touches(const JSON& titles);
+
+  static bool isBordered(const JSON& titles);
 
   void testRoomOpensOnItsOwnBackgroundWithABlackBorder(Report& report) const;
 
