@@ -226,7 +226,7 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
 
 - `name`: shown in the header of `room.html` and as the title of its card in the lobby.
 - `description`, `help`: optional, one line each: what the run is, and what the user can type at the Executive. Shown
-  in the panel of `room.html` and in the card of its Alto, and the description in the run's card in the lobby; nothing is shown when absent. The page
+  in the panel of `room.html`, and the description in the run's card in the lobby; nothing is shown when absent. The page
   never types the help: the user does. A command between backticks (`` `resume xmsmall.boot` ``) shows in monospace,
   without them; the rest is plain text, never HTML.
 - `screenshot`: optional, a PNG of the run's screen, path relative to `resources/`. The lobby shows it on
@@ -421,7 +421,7 @@ descriptions and the commands; a card found by a command says which. From the Hi
 false is left out and its problem shown under the grid (`#runsStatus`), one line a run. A run on the UDP cable
 (`"ethernet": "udp"`, which `room.html` refuses) is left out with nothing said (`LauncherRuns`):
 the iOS app runs it. Each card shows its screenshot
-on top (No screenshot until one is saved), its name, its description, its help, and small details: its system, its control RAM and the file name of each pack (the path relative to `restricted/` on hover). A click
+on top (No screenshot until one is saved), its name, its description and, on a phone or in a narrow or low window, small details: its system, its control RAM and the file name of each pack (the path relative to `restricted/` on hover). A click
 anywhere on a card opens `room.html?room=runs/<file>`. The card of a backport (`backport` in its JSON) says so in a label of the accent color, before everything else but Its story, the link of a card with an `entry` to the Encyclopedia. Before the details each card, a run's or a room's, draws what the demo has (`LobbyIcons` of `cpp/InterimHost`), with its name
 on hover: Ready to use, a room or a run with a snapshot that `snapshots.json` lists as saved; its topics, one or several of Smalltalk, Games, Demos, Office, Network, Programming, Chips, Tests and System,
 the `"topics"` of the JSON of the run or of the room (`["smalltalk", "programming"]`); Sound, a run with
@@ -530,6 +530,8 @@ http://127.0.0.1:8000/room.html?room=rooms/network-messenger.json
 http://127.0.0.1:8000/room.html?room=rooms/network-names.json
 http://127.0.0.1:8000/room.html?room=rooms/network-grapevine.json
 http://127.0.0.1:8000/room.html?room=rooms/network-netexec.json
+http://127.0.0.1:8000/room.html?room=rooms/network-photos.json
+http://127.0.0.1:8000/room.html?room=rooms/network-poppy.json
 http://127.0.0.1:8000/room.html?room=rooms/network-print.json
 http://127.0.0.1:8000/room.html?room=rooms/network-smalltalk-ftp.json
 http://127.0.0.1:8000/room.html?room=rooms/network-teleswat.json
@@ -630,7 +632,7 @@ http://127.0.0.1:8000/room.html?room=runs/xmsmall.json
 From scratch, `room.html` fetches the room, shows its Altos with the splash while it fetches the PROMs of every kind of Alto in it and their packs, and
 starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStage` (`cpp/InterimHost`):
 
-- A room of two or more starts in the overview (`OverviewArrangement`): every Alto the same size, as large as they all can, with even black gaps, none focused, so no Alto
+- A room of two or more starts in the overview (`OverviewArrangement`): every Alto the same size, as large as they all can, with even gaps, none focused, so no Alto
   gets the keyboard, the mouse or the speaker.
 - A key or a button let go out of the page sends it no event, so the page releases all those held on the focused Alto
   when its window loses the focus, and Shift and Ctrl when a key or mouse event says they are up (`modifiersSeen`), as
@@ -646,7 +648,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   spreading over an Alto shows it at whole device pixels, then filling the free space, then alone; pinching together goes back. A
   stop that looks the same as the one it leaves is skipped, and so are whole pixels that show the focused Alto less than 1.2
   times as large as the overview does.
-- Each Alto has a title (`html/alto-title.js`), the `label` the room file gives it, 38 px tall, down to the screen it touches, black on light blue when it is focused and white on gray otherwise, as long as the short side of its screen, with the name at its start and the speed and the icon at its end: above its screen or turned on
+- Each Alto has a title (`html/alto-title.js`), the `label` the room file gives it, 38 px tall, down to the screen it touches, black on light blue when it is focused and white on gray otherwise, as long as the short side of its screen, with the name, and under it the name of the snapshot it started from, at its start and the speed and the icon at its end: above its screen or turned on
   its left, whichever leaves the screens larger; in the overview, turned titles change the rows of the screens only when they are at least 1.1 times as large; with focus, the place is chosen first for the focused Alto and then for the others, all alike. Its name opens and closes the Alto's card; its icon shows the Alto alone, filling the window
   over the panel (not the browser's full screen, which Esc leaves and Bravo needs), and brings the room back.
 - The title of each Alto, focused or not, shows its speed when it is longer than 350 px (`html/alto-speed-bars.js`): a bar for each second, as many as fit up to the last 40, as high as
@@ -659,9 +661,9 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   black, gray, white, beige or with the dither of the Smalltalk desktop, also behind an Alto alone; Original, the choice at first, is the background the room says, or gray when it says none. The Alto has no gray, so its screen always stands out on it.
   Border draws a line of 2 px, black, the choice at first, or white, outside the screen of every Alto and round its title, one piece; None leaves no line around them. The screens do not move, so a screen that takes the whole
   width shows no border at its sides. Neither choice is kept: a room opens on its background, with the black border and the titles, so without the titles it is ready for a picture.
-- The card of an Alto (`html/alto-card.js`), translucent, over its screen's corner, one open at a time, has at its top, always in sight, the × that closes it, its name, its status and its speed, red below real time, and under them Screenshot and Power off. In a room of several Altos come then the steps of the turn, each command with a Type button, the button of the next turn and the commands that no step types. Below, folded, are
-  the printed sheets (`html/alto-printer.js`), This Alto, with its model and its drives (`html/alto-drives.js`), and
-  the activity of its hardware (`html/alto-activity.js`, see "Hardware activity"). It opens for any Alto without moving the focus. A command, enabled once every Worker has
+- The card of an Alto (`html/alto-card.js`), translucent, over its screen's corner, one open at a time, has at its top, always in sight, the × that closes it, its name, its status and its speed, red below real time, and under them Screenshot and Power off. In a room of several Altos come then the steps of the turn, each command with a Type button, the button of the next turn and the commands that no step types. Below, in parts that fold, open at first, are
+  the activity of its hardware (`html/alto-activity.js`, see "Hardware activity"), the printed sheets, if it has a printer (`html/alto-printer.js`),
+  and This Alto, with its model and its drives (`html/alto-drives.js`). It opens for any Alto without moving the focus. A command, enabled once every Worker has
   started, focuses its Alto, types the command on it only, through its Worker, as a paste, and gives
   `#roomScreens` the keyboard. The keys, clicks and moves on titles and cards do not reach the Alto.
 - The page asks `alto-turns.js` which turn each Alto has, which `TurnOrder` decides on iOS too: the current one, or the next of that Alto, or its last one when none is left; the title and the steps of a turn are the ones `HelpTurns` gives. `folding-part.js` makes the parts that fold, of the card and of the panel, each with its icon (`icon.js`), its name and a note, and `room-notice.js` shows the status at the bottom left of the room; a message in passing goes after 5 seconds.
@@ -688,11 +690,11 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
 - The Altos move to their new places in 0.3 s when the focus or the stop changes, at once when the window changes its size or the browser asks for reduced motion.
 - Each Alto's halt stops only that Alto, and the page keeps the halts in `window.interimHalts`.
 - The panel at the right (`#roomPanel`) has the × that closes it, the room's name and, as buttons with an icon, Lobby, Overview, Pause, Snapshot and Its story, and then four parts that fold, each with its own scroll: Info, the room's
-  description and background credit, Where its packs and PROMs come from (`#roomOrigins`, folded; unfolding it folds Help), the `Origins` of what its Altos run, Help (`html/help-panel.js`), the text of `help/rooms/<file>.html`, or of
+  description and background credit, Packs and PROMs, where they come from (`#roomOrigins`, folded), the `Origins` of what its Altos run, Help (`html/help-panel.js`), the text of `help/rooms/<file>.html`, or of
   `help/runs/<file>.html` for a run. In a run it has the steps, whose buttons, enabled once every Worker has
-  started, type the command on its Alto and give it the keyboard. In a room it has the turns: the button of each focuses its Alto and opens its card with the steps of the turn. A room or run without a text there shows the
+  started, type the command on its Alto and give it the keyboard. From a snapshot it has the steps left, and those already done are folded under them, as The other steps of the demo (`StepsLeft`). In a room it has the turns: the button of each focuses its Alto and opens its card with the steps of the turn. A room or run without a text there shows the
   `help` of its JSON. Using Interim is the general help (below), folded until the user opens it, which folds Help, and the last part is Appearance. In a window at least 1100 pixels wide and wider than tall the panel stays open beside the room; in a
-  smaller one it is closed, but with no room to start, and the tab at the right edge opens it over the room, translucent; the tab hides with the title bars (Title bars, in Appearance), for a picture with only the Altos, but its place still opens the panel and the pointer over it shows it. The × at its top left (`#closeRoomPanel`), which does not scroll, closes it, and gives the keyboard back to the Altos.
+  smaller one it is closed, and the tab at the right edge opens it over the room, translucent; the tab hides with the title bars (Title bars, in Appearance), for a picture with only the Altos, but its place still opens the panel and the pointer over it shows it. The × at its top left (`#closeRoomPanel`), which does not scroll, closes it, and gives the keyboard back to the Altos.
 - The page shows behind the Altos the room's `backgroundColor`, `backgroundImage` and `backgroundFit`, keys a room file
   says as a run file does (`html/background.js`), gray (`#808080`) when it says none of the first two, black around an image with no color, and its `backgroundCredit` in
   Info. The lobby paints the room's card with its `backgroundColor`, seen where its texts are beside the screenshot, as on a phone. What the runs say of a background does
@@ -760,7 +762,7 @@ page made by the test, not a Xerox sheet.
 
 ### Power
 
-- The button in the header of the card (`html/alto-card.js`), beside the Alto's name, says Power off, or Power on when the Alto is off. It is there only when
+- The button in the header of the card (`html/alto-card.js`), beside Screenshot, under the Alto's name, says Power off, or Power on when the Alto is off. It is there only when
   `Run::hasPowerButton()`.
 - Power off first asks in a dialog (`#powerQuestion`, `html/power-question.js`), with the texts of `PowerOffQuestion` of `cpp/InterimHost`, as the iOS app does. Power on asks nothing.
 - An Alto that is off is black, with a Power on button in its middle (`html/alto-off.js`), over its canvas. Any Alto that is off shows it, even one whose
@@ -769,7 +771,7 @@ page made by the test, not a Xerox sheet.
   removes the message of an Alto that halted.
 - `room-worker.js` passes `powerOff` and `powerOn` to `lanePowerOff` and `lanePowerOn`; the other Altos of the lane go on. `Module.onAltoPower` tells the page each Alto's power as
   its lane starts and at each change.
-- A pack changed in Drives starts the lane in a new Worker, where each Alto keeps its power: one that was off is still off, with the new pack.
+- A pack changed in This Alto starts the lane in a new Worker, where each Alto keeps its power: one that was off is still off, with the new pack.
 
 ## Hardware activity
 
@@ -832,9 +834,9 @@ loudspeaker, is the one that sounds; no known program uses both.
   of the device, a float in [-1, 1): the newest sample stored by the frame's cycle, held until a later frame reaches
   the next sample's cycle. A sample-and-hold in time, as the DAC holds its word until the next store: samples stored
   between two frames are skipped, silence before the first sample, the last sample while the Alto stores no more.
-- `PlaybackClock` gives the Alto cycle of each device frame: it counts in nanoseconds times the device's rate, so a
-  frame adds exactly 10^9 and a cycle is 170 times the rate (`AltoTiming::CYCLE_NANOSECONDS`, no copy of the Alto's
-  5.88 MHz). It never drifts: 17 s at 48 kHz are exactly 100,000,000 cycles.
+- `PlaybackClock` gives the Alto cycle of each device frame: it counts in units, as many in a cycle as the device's rate, so a
+  frame adds exactly `AltoTiming::CYCLES_PER_SECOND` units, the Alto's 5.88 MHz, with no copy of the number here. It never
+  drifts: 17 s at 48 kHz are exactly 99,960,000 cycles.
 - Playback trails the emulated time, a jitter buffer: the emulator runs in bursts, one per animation frame (up to
   `RealTimePacer::MAX_FRAME_MILLIS`), and the device pulls blocks of 2048 frames (about 43 ms). A sample stored in a
   cycle playback has already passed (the emulator fell behind real time, or the tab slept) moves playback back to

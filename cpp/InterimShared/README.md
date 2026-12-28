@@ -38,7 +38,7 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
 - `BackportJSON` reads the `backport` of a run or a room, `"full"` or `"partial"`, into the label of its card (`Room::backportLabel()`), Backport or Partial backport,
   empty when it says none, and refuses any other value.
 - `NamedSnapshot` is a snapshot of a room, its Altos as they were at one moment: the `label` a host offers it with, its
-  `file`, a path in the restricted resources as a pack's, and its `help`, what to do once it is open (none by default).
+  `name`, a short one that the titles of its Altos show (its label by default), its `file`, a path in the restricted resources as a pack's, and its `help`, what to do once it is open (none by default).
   `NamedSnapshotsJSON` refuses, in the words `RunCommandsJSON` has for commands, `snapshots` that are not a list and one
   without a `label` or a `file` (`the room x.json has snapshot 2 without a label or a file: ...`). `Room::snapshots()`
   are those the file names, in its order, and `Room::snapshotsIn` those that are there, the ones a host offers. One that

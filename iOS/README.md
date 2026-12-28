@@ -19,18 +19,16 @@ with the handle that faces the screen, and in the keyboard and the keyset the 4 
 of each panel, always in sight, closes it too, as the × of the card of an Alto (`closeAtEdge:onTapOf:`); it is light
 (`CloseButton`) whatever the appearance of the device in the right panel and the card, which are always dark, and white on a black disc in the keyboard and the keyset, which are beige, grip included. The ground of a panel goes on to the edges of the
 screen, under the home indicator too (`PanelGround`), but its keys stay in the safe area, away from the gestures of the system. The bottom and
-left panels are docked: the screen sits in the middle of the page they leave free, below the status bar or the Dynamic
-Island, with the black room around it as round the display of an Alto, and moves up into the middle of what the
+left panels are docked: the screen, with its title, sits in the middle of the page they leave free, below the Dynamic
+Island (the app hides the status bar), with the background of the room or the one chosen in Appearance around it, and moves up into the middle of what the
 keyboard leaves when it opens; the antialiased screen shrinks, in its proportions, when the page left free is smaller
-than it, and the pixel perfect one keeps its size, at the top of the page left free when that is shorter than the
-screen, never off the page. On an iPhone 15 (393 by 852 points, 59 above the page and 34 below) the antialiased screen
-is 393 by 524 points, 176.3 points down, and moves up to 59 points down, 392.4 by 523.2, when the 235.8 point keyboard
-opens; on an 11-inch iPad (24 above the page and 20 below) the pixel perfect screen is 606 by 808 points, 195 points
-down, and 60 with the 270 point keyboard open. The right panel is an overlay: it lies over the screen, which keeps
+than it, and the pixel perfect one goes to the largest whole number of pixels that fits there. On an iPhone 15 (393 by 852 points, 59 above the page and 34 below) the antialiased screen of a run
+is 377 by 502.7 points, 223.3 points down, and moves up to 116 points down, 335.4 by 447.2, when the 235.8 point keyboard
+opens; on an 11-inch iPad the pixel perfect screen is 606 by 808 points, with the 270 point keyboard open or not. The right panel is an overlay: it lies over the screen, which keeps
 its size and shows through the panel's black background at 0.65 alpha, so reading the info never makes the display
 smaller. With the keyboard and the keyset open on an 11-inch iPad in portrait (834 by 1194 points) the antialiased
-screen is 544 points wide, the page the keyset leaves, with the right panel open or not; docked, the right panel left it
-174, about a fifth of the page. The right edge, half the short side of the iPad wide, 417 points on an 11-inch one, in landscape too, has the × that closes it, the name of the room and Lobby, Overview, Pause, Snapshot and Its story at its top, and below them, down to the bottom,
+screen is 528 points wide, in the 544 that the keyset leaves, with the right panel open or not; docked, the right panel would take
+417 of those 544. The right edge, half the short side of the iPad wide, 417 points on an 11-inch one, in landscape too, has the × that closes it, the name of the room and Lobby, Overview, Pause, Snapshot and Its story at its top, and below them, down to the bottom,
 Info, Help, Using Interim and Appearance, which fold (`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard with
 the ×, Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset, under its ×. On an iPad the right panel opens by itself,
 with the help in it, each time a run, a room or a snapshot starts, and covers part of the screen until it is closed or swiped away; on an
@@ -39,9 +37,9 @@ opens by itself to show why.
 
 The panels fit the page at each layout (`PanelThicknesses`): on every iPad, from the iPad mini (744 points wide) up,
 they keep the thicknesses told here, 270 points for the keyboard, 290 for the keyset and half the short side for the right panel; on a
-narrower page, as an iPhone's, each takes a share of the width, at most: the keyboard 0.6
-of it, the keyset 0.45 and the right panel 0.9. On an iPhone SE (375 by 667 points) they are 225, 168.75 and 337.5
-points, and the keyboard leaves the antialiased screen 331.5 points of its 375; on an iPhone 15 (393 points wide)
+narrower page, as an iPhone's, the keyboard takes at most 0.6 of the width and the keyset 0.45. The right panel goes by the
+short side of the window: 0.9 of it when it is under 500 points, as an iPhone's, and half of it, and at least 360 points, from there up. On an iPhone SE (375 by 667 points) they are 225, 168.75 and 337.5
+points, and the keyboard leaves the antialiased screen of a run 299 points of the 375; on an iPhone 15 (393 points wide)
 235.8, 176.85 and 353.7. The row of Paste and the mouse buttons keeps its share of the keyboard panel, 52 of 256
 points, so on an iPhone SE the keys are about 17 points wide and 29 tall.
 
@@ -57,8 +55,8 @@ fingers, a mouse and a keyboard work the Alto is in Using Interim. It is as tall
 A tap on the title of an Alto opens its card (`AltoCardView`, laid out by `AltoCardLayout` of `cpp/InterimHost`) over the
 room, translucent, 393 points wide on an iPad, without taking the focus; another tap, or the × at its top left, closes it, and one is open at a time, beside the right panel if that is open too. At its top it shows
 its name and the Alto's status: running, at its speed once a second (in red below real time), or where it halted; under them Screenshot and Power off. In a room of several Altos come then the steps of the
-turn, each command with a Type button that focuses the Alto and types it, the button of the next turn and the commands that no step types; a room of one Alto has all that in the right panel. Below, folded, are
-Printed sheets, if it has a printer, This Alto, with its model, its control RAM and the packs in its drives (`InfoText::ofAltoOfARoom`), and Hardware activity, as the web shows it: a light blue bar for each group of tasks with its part of the frame, the
+turn, each command with a Type button that focuses the Alto and types it, the button of the next turn and the commands that no step types; a room of one Alto has all that in the right panel. Below, in parts that fold, are
+Printed sheets, if it has a printer, This Alto, the only one folded at first, and only in a room of several, with its model, its control RAM and the packs in its drives (`InfoText::ofAltoOfARoom`), and Hardware activity, the first of them, as the web shows it: a light blue bar for each group of tasks with its part of the frame, the
 read, write and seek lights of each drive and where its heads are, and in Details the cycles each task ran, the emulator's MPC and the Nova PC, and the DAC's samples. Screenshot shares the screen of the Alto as a PNG of 606 x 808, a pixel for each of its points, named after its run
 as on the web (`ShareSheet`): Photos, Files, Copy or another app. `InterimMachine_iOS` keeps its card up to date.
 
@@ -75,7 +73,7 @@ one, the fingers, the mouse, the keyset, the Altos on the screen, the printed sh
 (`HelpPageViewController`), its title light on the dark bar of the lobby in both appearances of the device. On an iPhone, or in a narrow window, the buttons of that bar, Open a snapshot, Encyclopedia, Using Interim and Credits, are in a menu, More, so that the title is whole. Its link to the keyboard demo opens the run `keytest`, after asking when a room is open. Help is the text of
 `resources/help/` of the room or the run, the one the web shows: `HelpPage` (`cpp/InterimHost/help`) makes it a page and
 `HelpView` shows it in a `WKWebView` with the web's `interim.css`. "Bundle runs" copies both into the bundle's `help`, with the pictures of the Encyclopedia and its `encyclopedia.css`. A
-button of a step focuses the Alto of the step, types the command on it and gives the hardware keyboard back to it. The help of a room of several Altos has its turns: the button of each focuses its Alto and opens its card with the steps of the turn (`HelpTurns`). A site a text
+button of a step focuses the Alto of the step, types the command on it and gives the hardware keyboard back to it. From a snapshot it has the steps left, and those already done are folded under them, as The other steps of the demo (`StepsLeft`). The help of a room of several Altos has its turns: the button of each focuses its Alto and opens its card with the steps of the turn (`HelpTurns`). A site a text
 links to opens in the browser, and the room stays in the app.
 
 ## Encyclopedia
@@ -176,7 +174,7 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
   Alto takes them, there is no Type. The Alto that loses the
   focus has every key and button held on it released.
 - Spreading two fingers on an Alto goes one stop on, and pinching them one back: overview, whole pixels, all the free
-  space, and that Alto alone, on black. A stop that looks the same as the one before is skipped,
+  space, and that Alto alone, on the color of the room or the Background chosen in Appearance. A stop that looks the same as the one before is skipped,
   and so are whole pixels when they do not show the focused Alto at least 1.2 times as large as the overview does, as on an iPhone.
 - Each Alto has a title (`AltoTitleView`) with its `label` and, under it, the name of the snapshot it started from, which opens its card, and an icon that shows it alone and brings the room
   back. Between them it shows the speed of the Alto (`AltoSpeedView`), focused or not: a bar for each second, as many as fit up to the last 40, light blue at real

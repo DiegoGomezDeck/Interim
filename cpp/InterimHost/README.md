@@ -43,8 +43,9 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `PageSize`, `PageRect`), which are open, where each one and its grip are and the page they leave free, which an
   overlay panel, laid over the page, leaves as it is and a docked one takes from, and resizes them to fit the page;
   `uncoveredIn` is what no open panel is over, overlays included, where `PausedSignLayout` puts the sign of a paused room, if it fits;
-  `PanelThicknesses` gives the keyboard, keyset and right panels the thicknesses they have on every iPad, 270 and 290
-  points and half its short side, and narrows them with a page narrower than an iPad mini's 744 points, as an iPhone's; `PanelEdge`
+  `PanelThicknesses` gives the keyboard and keyset panels the thicknesses they have on every iPad, 270 and 290
+  points, or 0.6 and 0.45 of the width of the page when that is less, as on an iPhone, and the right panel half the short side of the page,
+  at least 360 points, or 0.9 of it when it is under 500 points, as an iPhone's; `PanelEdge`
   (Strategy, one per edge) does the geometry. `EdgeSwipe` tells the `PanelChange` (Command) a swipe makes: one from an
   edge towards the middle shows its panel, one on an open panel back towards its edge hides it.
   `ButtonRowLayout` puts equal buttons side by side in an area, spacing apart, and finds the column under a point;
@@ -52,7 +53,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   button and when the last lifts.
   `MouseButtonsLayout` puts RED, YELLOW and BLUE side by side in an area, apart by the gaps of the keyboard's keys, and
   finds the button under a point; `MouseButtonTouches` holds the button each finger touches and tells its
-  `MouseButtonListener`. `RightPanelLayout` puts the button that closes the panel and the name of the room across its top, the buttons Lobby, Overview, Snapshot and Its story side by side under them,
+  `MouseButtonListener`. `RightPanelLayout` puts the button that closes the panel and the name of the room across its top, the buttons Lobby, Overview, Pause, Snapshot and Its story side by side under them,
   and the parts that fold under all, down to the bottom.
   `AltoKeyboardLayout` lays the 61 `AltoKeyCap`s of the Alto's Microswitch keyboard out in its five rows,
   each key where Xerox's KeyTest draws it for the Alto I (`KeyTestAlto1.asm` of `Indigo/AltoSource/KEYTEST.DM!1` in the CHM archive), the bottom blank key labelled SWAT, frames Abort right of the space bar and tells the keys a
@@ -64,7 +65,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `KeysetLayout` puts the five keyset keys side by side, 0 at the left to 4 at the right, under the button that closes the panel, and finds the key under a
   point; `KeysetTouches` holds the key each finger touches, several at once for a chord, and tells its
   `KeysetListener`.
-- Info (`panels/`): `InfoText` says the `model` of an Alto, its system and its control RAM, for its card, web and iOS, and gives the `InfoLine`s the iOS app shows: of a room (`of`), for its right panel, its name and description
+- Info (`panels/`): `InfoText` says the `model` of an Alto, its system and its control RAM, for its card, web and iOS, and gives the `InfoLine`s the iOS app shows: of a room (`of`), for its right panel, its description, the credit of its background and where its packs and PROMs come from
   (`MarkedText` splits them into `MarkedRun`s, plain or code, the commands between backticks, which the web pages
   show through `MarkedTextElement_Emscripten`); of one Alto (`ofAltoOfARoom`, or `ofTheOnlyAlto`, which leaves out what the panel already says), for its card,
   its kind and control RAM, its description and help, and its drives. `AltoCardLayout` places the parts of the card, the button that closes it at the left of its name and Screenshot and the power button side by side under them, `PartsStack` puts its parts that fold (`PanelPart`) one under the other, `PartTitleLayout` places the icon, name, detail and chevron of the title of a part, `ActivityLayout` the bars, lamps and details of the hardware activity, `PrintTrayLayout` the row of sheets and Share PDF, and `AppearanceLayout` the choices of Appearance, in the right panel. `TurnGuide` (`help/`) holds the current turn of a room and gives each Alto the title, the steps and the other commands its card shows; its turn is the current one, or its next one, or its last one when none is left. `PageOverHomeIndicator` gives a room the whole height of the page, `PanelGround` takes the ground of a panel from the safe area to the edges of the page, and `PageAboveKeyboard` is the page a room has with the
@@ -146,7 +147,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `RoomArrangement` (Template Method: it tries the two `TitlePlace`s, `TitleAbove` and `TurnedTitle`, both as long as the short side of the screen, and keeps the one with larger screens, above
   on a tie): `OverviewArrangement` (`ScreenRows`, the largest screens that all fit; turned titles change the rows only for screens at least 1.1 times as large), `FocusArrangement` (the focused one as large as its
   `ScreenScaling` lets it, the others in the `ThumbnailRows` below or on its right that leave it larger, their titles all in the place that shows them larger, whatever the focused one's) and `AloneArrangement` (the whole window). The
-  black gaps are even on each axis, round each screen with its title: `TitleBars` gives the `TitlePlace`s of titles that show or, after `showTitleBars(false)`, their `HiddenTitle`s (Decorator), which take no
+  gaps are even on each axis, round each screen with its title: `TitleBars` gives the `TitlePlace`s of titles that show or, after `showTitleBars(false)`, their `HiddenTitle`s (Decorator), which take no
   space of the gaps. The screens are as large in both cases. `cardOf` places an Alto's card. `PinchGesture` makes one turn, apart or together, of the scale of a pinch;
   `WheelPinch` does it with the wheel steps a trackpad sends.
 - Room turns (`room/`): `MachineTurns` advances the machines of one `RoomLane` (`cpp/InterimShared`) on one thread:
@@ -203,7 +204,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
 - Help (`help/`): `HelpText`, the help of a room or a run, an HTML fragment of `resources/help/` that says step by step
   how to do its demo. `sections()` are the names of the shared texts it includes (`resources/help/shared/`), `with` puts
   them inside, and `html` gives what a host shows (`HelpHTML`): each step with the label of its Alto, and each command as a
-  button with the machine it is for and what it types. The format is in `resources/help/README.md`.
+  button with the machine it is for and what it types. `StepsLeft` leaves in it, for a room started from a snapshot, the steps still to do, with those already done folded under them. The format is in `resources/help/README.md`.
   `HelpTurns` is the help of a room of several Altos as a script of turns: `room()` its text with a button for each turn in place of the steps, `titleOf` the title of one turn, its place among all, and `stepsOf` its steps and the button of the next. `TurnOrder` gives the turn that the card of an Alto shows: the current one or its next one, or its last one when none is left.
   `MoreCommands` lists the commands of an Alto that no step types.
   `HelpPage` makes it a whole page for a host with a web view, with the `help` of the JSON when there is no text,
@@ -233,6 +234,9 @@ folder is split into subfolders by the decision each hides, as the core is:
 - `input/`: what a host's keyboard, mouse and pointer press and move, paced.
 - `activity/`: what the Alto's tasks, drives and DAC did in a frame, as a host shows it.
 - `room/`: which Alto of a room a host's input goes to and is heard, and where each Alto of a room is on a page.
+- `lobby/`: the cards of the lobby and where their parts go, as the iOS app shows them.
+- `help/`: the help of a room or a run, its steps and its turns, as every host shows it.
+- `hytype/`: the HyType daisy-wheel printer and its paper.
 - `credits/`: who wrote, preserved and published the PROMs, packs and manuals, and where each pack and PROM comes from, as every host shows it.
 - `panels/`: the panels and what they show; only iOS lays them out, the web shows `MarkedText` too.
 
