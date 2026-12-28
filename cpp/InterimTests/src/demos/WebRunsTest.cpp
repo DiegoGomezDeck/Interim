@@ -275,7 +275,7 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"simmos.json", {"Mesa JaM (Util.jam).run (SimMOS.jam).run", "(a) (GND) (out) etrans (b) (GND) (out) etrans (out) (out) (VDD) dtrans", "(ins) [ (a) (b) ] .def (outs) [ (out) ] .def (a) (0011) .def (b) (0101) .def", "ins outs arraysim ins arraystrings outs arraystrings", "(Shift.jam) .run", "(Chip.jam) .run", ".quit"}},
   {"loom.json", {"RunMesa Tools.image loomtool", "1-5-2", "Type mine.weave"}},
   {"tajo.json", {"Mesa.image SmallAltoTajo Blow", "Memo", "Written on an Alto, in a window of its own.", "Type Memo"}},
-  {"kids.json", {"Mesa Maze", "Copy Page.press _ Maze.press; Spruce print Page.press", "Copy Page.press _ Maze-solutions.press; Spruce print Page.press", "Mesa Puzzle", "Zoo.words", "Copy Page.press _ Puzzle.press; Spruce print Page.press", "Mesa Math", "Copy Page.press _ Math.drill; Spruce print Page.press", "Copy Page.press _ Math.key; Spruce print Page.press"}},
+  {"kids.json", {"Mesa Maze", "Spruce/V print Maze.press", "Spruce/V print Maze-solutions.press", "Mesa Puzzle", "Zoo.words", "Spruce/V print Puzzle.press", "Mesa Math", "Spruce/V print Math.drill", "Spruce/V print Math.key"}},
   {"jam.json", {"JaM", "300 300 .translate 120 (0 0 .moveto 250 0 .drawto 3 .rotate) .cvx .rept -300 -300 .translate", ".erase", "(util.jam) .run", "(tree.jam) .run", "20 230 .translate 2 2 .scale 6 tree", ".quit"}},
   {"crttest.json", {"CRTTEST"}},
   {"dmt.json", {"BootFrom DMT.BOOT"}},
