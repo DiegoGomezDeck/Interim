@@ -121,7 +121,9 @@ at two pixels for each Alto point, 808 of its 834 points. In portrait too, so th
 
 The app turns to every orientation on iPad and iPhone and has no `UIRequiresFullScreen`, so iPadOS and iOS may resize
 its window (Apple TN3192). The layout only follows the page's size, so a window is laid out like a page of that size. The scene asks for
-windows no smaller than 375 by 375 points, the short side of an iPhone SE either way.
+windows no smaller than 375 by 375 points, the short side of an iPhone SE either way. `AltoViewController` defers the gestures
+of the system at the edges the panels come in from only while its window fills the screen: the edges of a smaller window are
+the system's, which resizes it from there.
 
 ## Build
 

@@ -108,6 +108,7 @@ static NSString* stringOf(const std::string& text) {
   [self fitThePanelsToThePage];
   _screen.frame = [_screen frameInPage:[self overTheHomeIndicator:_panels.pageRect] free:[self overTheHomeIndicator:_panels.freeRect]];
   [self placeThePausedView];
+  [self setNeedsUpdateOfScreenEdgesDeferringSystemGestures];
 }
 
 - (void)placeThePausedView {
@@ -400,7 +401,12 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (UIRectEdge)preferredScreenEdgesDeferringSystemGestures {
-  return UIRectEdgeBottom | UIRectEdgeLeft | UIRectEdgeRight;
+  return [self fillsTheScreen] ? UIRectEdgeBottom | UIRectEdgeLeft | UIRectEdgeRight : UIRectEdgeNone;
+}
+
+- (BOOL)fillsTheScreen {
+  UIWindow* window = self.view.window;
+  return CGSizeEqualToSize(window.bounds.size, window.windowScene.screen.bounds.size);
 }
 
 - (BOOL)prefersStatusBarHidden {

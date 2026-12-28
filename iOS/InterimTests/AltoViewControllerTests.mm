@@ -85,6 +85,19 @@ static std::string folderWithTheBackgroundImage() {
 
 @end
 
+@interface DeferredEdgesRecorder : AltoViewController
+@property(nonatomic) int updates;
+@end
+
+@implementation DeferredEdgesRecorder
+
+- (void)setNeedsUpdateOfScreenEdgesDeferringSystemGestures {
+  [super setNeedsUpdateOfScreenEdgesDeferringSystemGestures];
+  self.updates++;
+}
+
+@end
+
 @interface LobbyRequestCounter : NSObject <AltoViewControllerDelegate>
 @property(nonatomic) int requests;
 @property(nonatomic) int saves;
@@ -415,8 +428,40 @@ static std::string folderWithTheBackgroundImage() {
   [keyset touchEnded:finger];
 }
 
-- (void)testDefersTheSystemGesturesAtTheEdgesThePanelsComeInFrom {
+- (void)testDefersTheSystemGesturesAtTheEdgesThePanelsComeInFromWhenItsWindowFillsTheScreen {
+  UIWindow* window = [self windowOfTheWholeScreen];
+  [self showTheController:_controller in:window];
   XCTAssertEqual((NSUInteger) _controller.preferredScreenEdgesDeferringSystemGestures, (NSUInteger) (UIRectEdgeBottom | UIRectEdgeLeft | UIRectEdgeRight));
+}
+
+- (void)testLeavesTheEdgesOfASmallerWindowToTheSystemWhichResizesItFromThere {
+  UIWindow* window = [self windowOfTheWholeScreen];
+  window.frame     = CGRectInset(window.frame, 40, 40);
+  [self showTheController:_controller in:window];
+  XCTAssertEqual((NSUInteger) _controller.preferredScreenEdgesDeferringSystemGestures, (NSUInteger) UIRectEdgeNone);
+}
+
+- (void)testTellsTheSystemToAskForTheDeferredEdgesAgainWhenItsWindowIsResized {
+  DeferredEdgesRecorder* recorder = [[DeferredEdgesRecorder alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input];
+  UIWindow*              window   = [self windowOfTheWholeScreen];
+  [self showTheController:recorder in:window];
+  recorder.updates = 0;
+  window.frame     = CGRectInset(window.frame, 40, 40);
+  [window layoutIfNeeded];
+  XCTAssertGreaterThan(recorder.updates, 0);
+}
+
+- (UIWindow*)windowOfTheWholeScreen {
+  UIWindowScene* scene  = (UIWindowScene*) UIApplication.sharedApplication.connectedScenes.anyObject;
+  UIWindow*      window = [[UIWindow alloc] initWithWindowScene:scene];
+  window.frame          = scene.screen.bounds;
+  return window;
+}
+
+- (void)showTheController:(AltoViewController*)controller in:(UIWindow*)window {
+  window.rootViewController = controller;
+  window.hidden             = NO;
+  [window layoutIfNeeded];
 }
 
 - (void)testTappingLobbyAsksBeforeSwitchingTheAltoOff {
