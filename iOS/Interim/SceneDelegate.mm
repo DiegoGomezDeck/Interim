@@ -215,23 +215,26 @@ static const char* const VERSION_FILE = "shared/version.html";
 }
 
 - (void)leaveAndStart:(const RoomSnapshot&)opened named:(NSString*)name {
-  if (_alto == nil) {
-    [self startTheRoomOf:opened named:name];
-    return;
-  }
   const RoomSnapshot    kept     = opened;
   __weak SceneDelegate* weakSelf = self;
-  AltoViewController* const alto = _alto;
-  [self closeTheEncyclopediaAndThen:^{
-    [alto askToLeaveAndThen:^{
-      [weakSelf leaveForTheRoomOf:kept named:name];
-    }];
+  [self leaveTheRoomAndThen:^{
+    [weakSelf startTheRoomOf:kept named:name];
   }];
 }
 
-- (void)leaveForTheRoomOf:(const RoomSnapshot&)opened named:(NSString*)name {
-  [self altoViewControllerDidAskForLobby:_alto];
-  [self startTheRoomOf:opened named:name];
+- (void)leaveTheRoomAndThen:(void (^)(void))follow {
+  if (_alto == nil) {
+    follow();
+    return;
+  }
+  __weak SceneDelegate*     weakSelf = self;
+  AltoViewController* const alto     = _alto;
+  [self closeTheEncyclopediaAndThen:^{
+    [alto askToLeaveAndThen:^{
+      [weakSelf altoViewControllerDidAskForLobby:alto];
+      follow();
+    }];
+  }];
 }
 
 - (void)startTheRoomOf:(const RoomSnapshot&)opened named:(NSString*)name {
@@ -420,18 +423,13 @@ static const char* const VERSION_FILE = "shared/version.html";
     [self explain:missing of:run];
     return;
   }
-  if (_alto == nil) {
-    [self startRun:run];
-    return;
-  }
   __weak SceneDelegate* weakSelf = self;
-  [_alto askToLeaveAndThen:^{
-    [weakSelf leaveForTheDemoAt:index];
+  [self leaveTheRoomAndThen:^{
+    [weakSelf startTheDemoAt:index];
   }];
 }
 
-- (void)leaveForTheDemoAt:(int)index {
-  [self altoViewControllerDidAskForLobby:_alto];
+- (void)startTheDemoAt:(int)index {
   [self startRun:_catalogue->run(index)];
 }
 
