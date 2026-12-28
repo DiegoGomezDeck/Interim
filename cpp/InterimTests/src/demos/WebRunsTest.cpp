@@ -27,8 +27,8 @@ TEST_CASE("RunCatalogue reads every run the web launcher offers, with no problem
 
 static const std::string EXECUTIVE_HELP = "Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.";
 
-TEST_CASE("Every web run that boots into the Alto Executive ends its help with the Executive's commands (Executive User's Guide, version 11), and the runs that boot elsewhere do not: bravox boots straight into Bravo X, animation, animbkup, gypsy, music, pygmalion, sampling-music, score-editor, shazam and twang boot the 1975 OS, whose command processor is the file command, with no Name.~ commands") {
-  const std::set<std::string> elsewhere = {"bravox.json", "animation.json", "animbkup.json", "gypsy.json", "music.json", "pygmalion.json", "sampling-music.json", "score-editor.json", "shazam.json", "twang.json"};
+TEST_CASE("Every web run that boots into the Alto Executive ends its help with the Executive's commands (Executive User's Guide, version 11), and the runs that boot elsewhere do not: bravox boots straight into Bravo X, animation, animbkup, gypsy, music, pygmalion, sampling-music, score-editor, shazam, simpulafns and twang boot the 1975 OS, whose command processor is the file command, with no Name.~ commands") {
+  const std::set<std::string> elsewhere = {"bravox.json", "animation.json", "animbkup.json", "gypsy.json", "music.json", "pygmalion.json", "sampling-music.json", "score-editor.json", "shazam.json", "simpulafns.json", "twang.json"};
   const RunFolderFiles        folder(CommittedRuns::runFolder());
   const RunCatalogue          catalogue(&folder);
   size_t                      found     = 0;
@@ -167,9 +167,9 @@ TEST_CASE("Of the web runs only Mockingbird, a program of the Dorado, says that 
 }
 
 static const std::map<std::string, std::set<std::string>> RUNS_ABOUT = {
-  {"smalltalk", {"animation.json", "animbkup.json", "diablo44-blank.json", "music.json", "pygmalion.json", "sampling-music.json", "score-editor.json", "shazam.json", "smalltalk-74.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "twang.json", "xmsmall.json", "xmst76.json"}},
+  {"smalltalk", {"animation.json", "animbkup.json", "diablo44-blank.json", "music.json", "pygmalion.json", "sampling-music.json", "score-editor.json", "shazam.json", "simpulafns.json", "smalltalk-74.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "twang.json", "xmsmall.json", "xmst76.json"}},
   {"games", {"astro-roids.json", "breakout.json", "clark-games.json", "cutie.json", "galaxian.json", "games.json", "gamesb.json", "invaders.json", "iran-wars.json", "kids.json", "life.json", "mastermind.json", "maze.json", "missile-command.json", "mugshot.json", "netboot-games.json", "othello.json", "pac-man-6.json", "pac-man.json", "pinball.json", "polish-pong.json", "pool.json", "reversi.json", "rubic.json", "star-wars.json", "trek-79.json", "turkey.json"}},
-  {"demos", {"alto-clock.json", "dali-clock.json", "dancing-cube.json", "globe.json", "kal.json", "kaleidoscope.json", "kinetic.json", "petal.json", "polygons.json", "shazam.json"}},
+  {"demos", {"alto-clock.json", "dali-clock.json", "dancing-cube.json", "globe.json", "kal.json", "kaleidoscope.json", "kinetic.json", "petal.json", "polygons.json", "shazam.json", "simpulafns.json"}},
   {"office", {"ale.json", "bravo.json", "bravox.json", "bravox-bfs.json", "bravox54.json", "calculator.json", "cholla.json", "crumple.json", "dds.json", "draw.json", "fog.json", "font-sampler.json", "fred.json", "griffin.json", "gsl.json", "gypsy.json", "icarus.json", "laurel-jam.json", "markup.json", "mockingbird.json", "nonprog.json", "nonprog-bfs.json", "optical-mouse.json", "poppy.json", "proofreader.json", "sil.json", "speech-chip.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json", "straw.json", "symmetry.json", "tex.json", "ti-55.json", "ugh.json", "viewdata.json"}},
   {"network", {"cable-diag.json", "gateway.json", "ifs.json", "ivy.json", "onedisklily.json"}},
   {"programming", {"animation.json", "animbkup.json", "basic.json", "bcpl.json", "bcplprog.json", "beads.json", "boggsifsscavdisk.json", "diablo44-blank.json", "jam.json", "johnsson-3kramtest.json", "josh.json", "laurel-jam.json", "menuedit.json", "mesa5.json", "mesa6.json", "mesaprog.json", "music.json", "poplar.json", "pygmalion.json", "sampling-music.json", "score-editor.json", "simmos.json", "smalltalk-74.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "tajo.json", "twang.json", "xmsmall.json", "xmst76.json"}},
@@ -284,6 +284,7 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"pygmalion.json", {"12/18 1200", "smalltalk", "filin ALLDEFS", "junta", "mem 109 _ 0 - 512`", "expand 200`", "filin 'start.st'`", "init`", "filin 'factorial.st'`", "constant 3`", "store (6) value`", "Eval (6)`", "constant 6`"}},
   {"poplar.json", {"Mesa Poplar", "\"The quick brown fox\"/{(word \" \"?*),!}", "/sort", "Date _ {[integer, \"-\"* word, \"-\"* integer]/([d,m,y]: m \" \" d \", 19\" y)}", "\"23-Jan-78\"/Date", "\"fox\"/Date | \"not a date\"", "\"programs.txt\"/file", "/lines/length", "YearFirst _ (x: x/{[(... \", \"*), integer, ...]/([n,y,u]: y \" \" n)})", "\"programs.txt\"/file/lines//YearFirst/sort", "From _ (n: [n],,(n+1/From))", "1/From", "1/From/10", "quit"}},
   {"shazam.json", {"12/18 1200", "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V", "RESUME ASMALL.SV", "init`", "movie 1`", "ball`", "60`", "movieout 'ball.mov' ball`", "reset`", "moviein 'ball.mov'`", "display stop. \"f _ file 'basketball.movie'. \"s _ string 110. f next into s. f next. f next.`", "\"newpix _ vector 20. \"oldnos _ vector 20. \"nnewp _ 0. \"M _ (read of s) eval.`", "basketball`", "for i to nnewp (readpic f newpix[i] celpic). f close. display run`"}},
+  {"simpulafns.json", {"12/18 1200", "smalltalk", "filin ALLDEFS", "junta", "filin 'simpulafns.st'`", "filin 'manual.st'`", "Simpula schedule blob`", "PUT USER \"DO \"(kbck ? (ev) Simpula activate)`", "do 6 (Simpula schedule blob)`", "done`"}},
   {"smalltalk-74.json", {"resume ooze.sv", "peditor evals (\"editmenu _ menu 'undo\ncopy\npaste\ncut\ndo it\n(...)\nopen\ninclude' 1.)", "disp clear. cr. (3+4) print.", "@ wide 1. for i to 100 do (@ go i*3 turn 89)", "@ erase. showsa showcheck"}},
   {"markup.json", {"MARKUP"}},
   {"neptune.json", {"Neptune"}},
@@ -552,6 +553,14 @@ TEST_CASE("The web run shazam can start from a snapshot with the ball moving, as
   CHECK(room.snapshots()[0].file() == "snapshots/shazam-ball.snapshot");
   CHECK(room.snapshots()[0].help().find("copy") != std::string::npos);
   CHECK(room.snapshots()[0].help().find("BLUE") != std::string::npos);
+}
+
+TEST_CASE("The web run simpulafns can start from a snapshot with its polygons moving, as it takes an Alto four minutes, and its help says how to add another and let them go on") {
+  const Room room = roomOfRun("simpulafns.json");
+  REQUIRE(room.snapshots().size() == 1);
+  CHECK(room.snapshots()[0].file() == "snapshots/simpulafns-polygons.snapshot");
+  CHECK(room.snapshots()[0].help().find("`Simpula schedule blob`") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("`done`") != std::string::npos);
 }
 
 TEST_CASE("The web run smalltalk-74 can start from a snapshot with its menu repaired, and its help says that the repair is the one Dan Ingalls found, that the disk as it was kept does not have it, and how to choose do it") {

@@ -28,6 +28,7 @@ static const std::string CONTRALTO_2_DISKS = "https://github.com/jdersch/Contral
 static const std::string CONTRALTO_2_ROMS  = "https://github.com/jdersch/Contralto2/tree/e3681fbc30d129172b4c306aaee8c4e71ae1a458/ContraltoLib/ROM/";
 static const std::string PYGMALION         = "https://github.com/DiegoGomezDeck/parc-recoveries/tree/09ad18f40a4d87283d229a37f4f3472beecc6851/alto/pygmalion";
 static const std::string POPLAR            = "https://github.com/DiegoGomezDeck/parc-recoveries/tree/d64f94dedd237796e9a7afbbacd9f4a410f57cfb/alto/poplar";
+static const std::string SIMPULAFNS        = "https://archive.computerhistory.org/resources/access/text/2024/02/102805414-05-01-acc.pdf";
 static const std::string SPRUCE_SERVER     = "https://github.com/jdersch/Contralto2/blob/158729572672b2c39f45021a352ae6a5a37c71a2/Contralto/Disks/spruce-server.dsk";
 
 std::string Origins::introduction() {
@@ -47,6 +48,7 @@ std::vector<Origin> Origins::packs() {
     fromContrAlto2("xmsmall.dsk"),
     good("pygmalion.dsk", CONTRALTO_2, "Assembled by Interim: the Smalltalk-72 of animation.dsk, with Pygmalion, typed in from the listing in the thesis of David Canfield Smith, whose work it is, and changed by Interim to run.", PYGMALION),
     pack(DIABLO_PACKS + "shazam.dsk", CONTRALTO_2, "Made by Interim: the Smalltalk-72 of animation.dsk, whose drawing part an Alto compiles again with a correction of altorb, and SHAZAM, of the same disk, with the definitions and the menu pictures that altorb wrote and drew in the place of the lost ones. The movie of the basketball is of music.dsk.", CONTRALTO_2_DISKS + "animation.dsk"),
+    good("simpulafns.dsk", CONTRALTO_2, "Assembled by Interim: the Smalltalk-72 of animation.dsk, with SIMPULAFNS, typed in from a listing of PARC of January 1977 that the Computer History Museum keeps, with three characters changed, and three lines of the Smalltalk-72 manual of 1976.", SIMPULAFNS),
     good("spruce-server.dsk", CONTRALTO_2, AS_IT_IS, SPRUCE_SERVER),
     pack(TRIDENT_PACKS + "spruce-server.dsk300", CONTRALTO_2, "The disk image, unzipped.", CONTRALTO_2_DISKS + "spruce-server-t300.zip"),
     fromContrAlto("diablo44-blank.dsk44"),

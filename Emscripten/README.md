@@ -352,6 +352,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `twang.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@f`, `resume ftest.sv2`, then the fugue with `filin 'fuga10.mu'` and `fuga10 p`, and the curves of its sound with `cello edit` |
 | `score-editor.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@e`, `resume emusic.sv2`, `filin 'singlekbd'`, then a song written with the mouse, kept with `filout` and read with `filin` |
 | `sampling-music.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@m`, `resume music.sv2`, `filin 'singlekbd'`, then the fugue with `filin 'fuga10.mu'` and `fuga10 p` |
+| `simpulafns.json` | Alto I | 1K | `disks/diablo/good/simpulafns.dsk` | the date `12/18 1200`, `smalltalk`, `filin ALLDEFS` and `junta` for Smalltalk-72, then the listing of SIMPULAFNS, and polygons that take turns |
 | `smalltalk-74.json` | Alto II XM | 1K | `disks/diablo/repaired/st76boot.dsk`, that of `st76boot.json` | `resume ooze.sv` for Smalltalk-74, then the repair of its menu, a sum, a turtle and the screen of the article of Scientific American, each run with do it |
 | `st80-maststlk.json` | Alto II XM | 3K | `disks/diablo/good/maststlk.dsk` | `altost80 altost80feb8.im` |
 | `st80-asprstlk.json` | Alto II XM | 3K | `disks/diablo/good/asprstlk.dsk` | `fillram;d80load alto.im` |
