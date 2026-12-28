@@ -24,7 +24,6 @@ val RunObject_Emscripten::of(const Run& run) {
   object.set("help", run.help());
   object.set("screenshot", run.screenshot());
   object.set("system", run.systemName());
-  object.set("controlRAM", run.controlRAM());
   object.set("model", InfoText::model(run));
   object.set("hostAddress", run.hostAddress());
   object.set("drive0", run.drive0());

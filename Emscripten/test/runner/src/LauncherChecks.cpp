@@ -29,9 +29,9 @@ const std::string LauncherChecks::EXPECTED_LAUNCHER_CARDS = R"js(runs => {
   const cards      = runs.map(({ file, text }, index) => {
     const run    = JSON.parse(text);
     const drives = [packDetail(0, run.drive0)].concat(run.drive1 ? [packDetail(1, run.drive1)] : []);
-    return { href: 'room.html?room=runs/' + file, name: run.name, details: [{ text: read[index].system, title: null }, { text: read[index].controlRAM + ' control RAM', title: null }].concat(drives), description: run.description ? run.description.replace(/`/g, '') : null };
+    return { href: 'room.html?room=runs/' + file, name: run.name, details: [{ text: read[index].system, title: null }, { text: (run.controlRAM || '1K') + ' control RAM', title: null }].concat(drives), description: run.description ? run.description.replace(/`/g, '') : null };
   });
-  return { read: read.map(({ system, controlRAM }) => ({ system, controlRAM })), cards };
+  return { read: read.map(({ system }) => ({ system })), cards };
 })js";
 const std::string LauncherChecks::FILTERS            = R"js(() => {
   const texts = selector => Array.from(document.querySelectorAll(selector)).map(button => button.textContent);
