@@ -41,7 +41,8 @@ windows. It also runs on our own emulator, Interim. Load `ale.dsk` in drive 0.
 2. Hold Ctrl and press `I`. It asks `Input from file:`.
 3. Type `Details.ale` and Return. The plan appears.
 
-Drawing takes both hands: the mouse for the points and the keyset, the five keys beside the keyboard, for commands such as Draw and Move. We have not tried that, or printing.
+Drawing takes both hands: the mouse for the points and the keyset, the five keys beside the keyboard, for commands such as Draw and Move. On Interim we drew a table that way, wrote its name
+and saved the plan. We have not tried printing.
 
 ## To read
 

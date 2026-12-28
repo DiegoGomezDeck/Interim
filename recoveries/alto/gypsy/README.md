@@ -65,7 +65,8 @@ emulator, Interim, as an Alto I. For ContrAlto 2 we used its core with a small p
 6. Ctrl+B makes the selection bold. *File* saves the document.
 
 We saw all of that work on Interim, where the text was there after leaving Gypsy and starting it again. On ContrAlto 2 we opened a document, typed,
-selected, cut and pasted. We have not tried printing, the cassette or the keyset.
+selected, cut and pasted. On Interim we also printed it, with *Printer* and then *Start*, on a HyType, a daisy-wheel printer. We have not tried
+the cassette or the keyset.
 
 The [manual of April 1975](https://archive.org/details/bitsavers_xeroxaltomnTypescriptSystemApr75_537724) explains the rest. Its first page warns
 that PARC's own copy was "for playing only".

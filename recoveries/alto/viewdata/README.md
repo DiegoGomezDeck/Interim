@@ -39,7 +39,8 @@ windows. Set as an Alto I it draws the first view too. Load `viewdata.dsk` in dr
 3. Last, click RED straight above the first corner: the higher, the taller the peak.
 4. To zoom, click RED. Then click two opposite corners of the part that you want to see.
 
-BLUE goes back to the whole. The three buttons at once offer to write the drawing as a Press file, for the printer. We did not try those two.
+BLUE goes back to the whole. The three buttons at once offer to write the drawing as a Press file, for the printer. We tried those two on Interim: `P` and Return
+write `test.press`. We have not printed it.
 
 ## Thanks
 

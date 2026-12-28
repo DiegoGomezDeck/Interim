@@ -45,7 +45,7 @@ We ran it on [ContrAlto 2](https://github.com/jdersch/Contralto2), set as an Alt
 windows. Set as an Alto I, it checks `typo.txt` too. Load `proofreader.dsk` in drive 0.
 
 1. Type `Bravo` and Return.
-2. Type `i`, then a text with mistakes, and Esc. We wrote `The quik brown fox jumps over the lazy dgo.` and `Xerox Alto computer sentense.`
+2. Type `i`, then a text with mistakes, which must end with Return, or ProofReader never ends, and Esc. We wrote `The quik brown fox jumps over the lazy dgo.` and `Xerox Alto computer sentense.`
 3. Type `p`, then `typo.txt` and Esc. Type `q` and Return.
 4. Type `ProofReader typo.txt` and Return. It answers `15 words processed, 3 questionable spellings`.
 5. Type `Type QSpell.Tx` and Return, to see them: `quik (1)  dgo (1)  sentense (1)`.

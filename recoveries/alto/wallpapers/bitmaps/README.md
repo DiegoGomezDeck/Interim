@@ -62,7 +62,7 @@ In the telephone and the hen the menu of Griffin lies over the drawing. While Gr
   and the globe is `equinox`, on `games.dsk`. The figures move, so another screen will not give the same dots, and you may have to change the areas in [`bitmaps_wallpaper.py`](bitmaps_wallpaper.py).
 - `photo-parc`, `photo-milk`, `photo-peppers` and `photo-mandrill`: the building of PARC and three pictures that people used to test their programs. They are gray, in
   [files of the server Cyan](https://xeroxparcarchive.computerhistory.org/cyan/ais/.index.html): `reducedparc.ais`, `Milk-green.ais`, `Peppers-green.ais` and `Baboon-green.ais`. One Alto was the file server, another one ran ShowAIS, which reads
-  the photograph over the Ethernet and turns the grays into black and white dots; its command `P` gives 606 x 608 of them. We have not published a recipe for ShowAIS yet, so this is the part that you cannot repeat with what is here.
+  the photograph over the Ethernet and turns the grays into black and white dots; its command `P` gives 606 x 608 of them. The recipe of the [boot files](../../boot-files/README.md) has ShowAIS, but we have not published one for the server with the photographs, so this is the part that you cannot repeat with what is here.
 
 We ran all of it on our own emulator, Interim.
 

@@ -80,7 +80,8 @@ The manual describes another version. In this one an element of a list is `list/
 ## What we saw fail, and what we did not try
 
 - Element 100 of the endless list stops with "Internal overflow - register stack". Element 10 works.
-- We tried about 45 expressions. We did not try `btopen`, `store`, `fetch`, `edit`, `exec`, `dir`, `delete` or `subst`, nor files of more than 4 KB.
+- On Interim, `exec` answers "Mysterious Poplar Bug!!!", and Poplar goes on. `edit` leaves Poplar for Bravo, which is not on this pack, and the screen stays blank.
+- We tried about 45 expressions. We did not try `btopen`, `store`, `fetch`, `dir`, `delete` or `subst`, nor files of more than 4 KB.
 
 ## Whose it is
 

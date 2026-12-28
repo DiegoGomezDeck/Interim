@@ -10,13 +10,13 @@ What made it special were its tools for photographs, ten years before Photoshop:
 Its manual, of August 1980, says that it "works on Altos or D-machines, but performance on Altos is not spectacular". The compiled Straw that survives came later and is only for the D-machines, the Dolphin and the Dorado.
 With this recipe an Alto compiles it again.
 
-<img src="images/page.png" width="48%" alt="A page with a row of commas, black and white over black bars, the word Dichromatic in Old English letters, and below a photograph of a ball"> <img src="images/contrast.png" width="48%" alt="The ball with a panel over it: two scales of grays, and a small white flag moved to the left">
+<img src="images/page.png" width="48%" alt="A page with a row of commas, black and white over black bars, the word Dichromatic in Old English letters, and below a ball in grays"> <img src="images/contrast.png" width="48%" alt="The ball with a panel over it: two scales of grays, and a small white flag moved to the left">
 
 <img src="images/brighter.png" width="48%" alt="The ball, brighter, with its light side all white"> <img src="images/crop.png" width="48%" alt="The same ball, cropped by its top right corner">
 
-First, a page of 1980 with our photograph added, saved and opened again. Then the photograph alone: the panel of grays with the flag of the white moved, the brighter picture that comes out, and the same one cropped by a corner.
+First, a page of 1980 with our picture of a ball added, saved and opened again. A program computed it: it is not a photograph, but Straw treats it as one. Then the ball alone: the panel of grays with the flag of the white moved, the brighter picture that comes out, and the same one cropped by a corner.
 
-**There is no Xerox software here**, only a script, our changes, five small files of ours and these notes, with a photograph of ours to try. The script downloads the files from the sites that publish them. The
+**There is no Xerox software here**, only a script, our changes, five small files of ours and these notes, with a computed picture of ours to try. The script downloads the files from the sites that publish them. The
 Computer History Museum offers its files for non-commercial use only: read its terms before you run the script.
 
 ## What was missing
@@ -48,7 +48,7 @@ Load `straw.dsk44` in drive 0, as a Diablo 44.
 
 ## Use it
 
-Type `Mesa.image Straw` and Return. A list shows the Press files of the disk: click one with RED, the left button. `yyy-t.press` is a page of 1980, and `sphere.press` is our photograph.
+Type `Mesa.image Straw` and Return. A list shows the Press files of the disk: click one with RED, the left button. `yyy-t.press` is a page of 1980, and `sphere.press` is our ball.
 A page with a photograph takes more than a minute, and so does each change: wait until the picture is complete.
 
 - **Choose something**: BLUE, the right button, on it.

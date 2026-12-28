@@ -16,7 +16,7 @@ The archive keeps a `JaM.laurel` of June 1981, with the name of Brotz on it.
 
 On the left, the factorial of 10. On the right, a wave made with the sine and some asterisks. JaM has ended, and what it wrote stays there, as the text of a letter.
 
-**This version does not draw.** Its list of commands has the stack, numbers, text, files and the mouse, but none for lines or pictures. Whether the version that Warnock used had them, we do not know.
+**This version does not draw.** Its list of commands has the stack, numbers, text, files and the mouse, but none for lines or pictures: JaM loads those from other files, with a loader that Laurel 6 does not have. Laurel 6.1 has it, but this JaM does not start there. Brotz and Warnock may have used a Laurel in between, which we have not found.
 
 **There is no Xerox software here**, only a script, a list of addresses and these notes. The script downloads the programs from the site that publishes them. The
 Computer History Museum offers its files for non-commercial use only: read its terms before you run the script.

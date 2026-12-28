@@ -48,7 +48,7 @@ small program of ours in place of its windows. Load `griffin.dsk` in drive 0.
 4. Wait: it paints one shape after another, from the back to the front.
 5. *Quit*, and *Yes*, leave the program.
 
-We have opened pictures. We have not drawn new ones, saved them or printed them.
+We have opened pictures and, on Interim, drawn a star and deleted it. We have not saved pictures or printed them.
 
 ## To read
 

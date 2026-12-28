@@ -62,8 +62,8 @@ To add a link, from the root:
 2. Click **Directories**, which has a line about fonts.
 3. Click `AsHere`, and then `Back`. `Fonts` is now bold; click it.
 
-`Help` explains the other commands, and its text has links too. `Info` asks the server Ivy for the net, so here it shows an empty page: use `Get`. We have not tried `Bravo`,
-`SetX`, `AddX`, `SetDir` or `Login`. `Bravo` needs files that this pack does not have.
+`Help` explains the other commands, and its text has links too. `Info` asks the server Ivy for the net, so here it shows an empty page: use `Get`. In the room `network-poppy`
+of Interim, where Ivy is there, `Login` and `Info` work. We have not tried `Bravo`, `SetX`, `AddX` or `SetDir`. `Bravo` needs files that this pack does not have.
 
 ## To read
 
