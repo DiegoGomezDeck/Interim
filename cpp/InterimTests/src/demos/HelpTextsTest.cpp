@@ -932,6 +932,7 @@ TEST_CASE("The help of each demo has, from each of its snapshots, the steps that
   const std::map<std::pair<std::string, std::string>, std::vector<std::string>> left = {
     { { "rooms/network-control", "network-control" }, { "Open your eye", "Call the Gateway", "Ask for a name" } },
     { { "rooms/network-grapevine", "network-grapevine" }, { "Connect to Chelois", "Ask for two groups", "Leave Chelois", "Turn Chelois off", "Ask Aurora" } },
+    { { "rooms/network-grapevine-mail", "network-grapevine-mail" }, {} },
     { { "rooms/network-mail", "network-mail" }, {} },
     { { "rooms/network-netexec", "network-netexec" }, { "Bring the Network Executive", "See what the network offers", "Load one of them" } },
     { { "rooms/network-poppy", "network-poppy" }, { "Open the net of documents", "Add a link", "Share it", "Find the link of Alan", "Add one of hers" } },

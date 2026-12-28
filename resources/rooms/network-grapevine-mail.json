@@ -1,0 +1,208 @@
+{
+  "name": "Mail through Grapevine (network-grapevine-mail)",
+  "description": "A visitor writes to the curator with Laurel 6.1, the mail program of Xerox in 1983, and a server of Grapevine checks who they are and keeps the letter until it is read; the Mesa Alto Gateway tells them their net",
+  "help": "Open the snapshot: from scratch the server takes about twenty minutes of the Alto. Click or tap an Alto to type on it. The visitor, station 101, writes a letter to `Curator` with Laurel, and the curator, station 102, reads it with New mail and Display.",
+  "screenshot": "screenshots/network-grapevine-mail.png",
+  "topics": [
+    "office",
+    "network"
+  ],
+  "snapshots": [
+    {
+      "label": "Aurora is running and Laurel is open for both: only the letter is left",
+      "name": "Laurel open",
+      "file": "snapshots/network-grapevine-mail.snapshot",
+      "help": "The server is Aurora, with the registry of PARC of 1983 and two users more, the visitor and the curator, who have Laurel open. Left alone, Aurora shows only a bunch of grapes, until you press a key. Click or tap an Alto to type on it."
+    }
+  ],
+  "machines": [
+    {
+      "label": "Host 1: the Gateway",
+      "name": "Mesa Alto Gateway of 21-Jun-82 on net 14 (gateway-net-14)",
+      "description": "The Mesa Alto Gateway of 21 June 1982 by Murray and HGM, with a parameter file of ours that puts it on net 14, the one of Aurora in 1983: the server of Grapevine learns its net from it, and Laurel asks it for the names of the net (needs the 3K control RAM)",
+      "help": "The Gateway tells the others that this is net 14, and answers when they ask for a name: without it Laurel finds no server. From scratch, start it once the server is up. The Alto OS of its pack is not installed: type `Install`, answer `n` to the long installation dialog, give your name, as `museum`, and a disk name, as `Gateway`, and answer `n` to the password, and the Alto boots again. Then `RunMesa Gateway` starts the Gateway: after a minute or two it says it is in operation and lists its 43 boot files. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {
+          "label": "Install the OS",
+          "text": "Install"
+        },
+        {
+          "label": "Your name",
+          "text": "museum"
+        },
+        {
+          "label": "Name of the disk",
+          "text": "Gateway"
+        },
+        {
+          "label": "Start the Gateway",
+          "text": "RunMesa Gateway"
+        }
+      ],
+      "screenshot": "screenshots/gateway.png",
+      "controlRAM": "3K",
+      "drive0": "disks/diablo/good/gateway-net-14.dsk44",
+      "drive1": null,
+      "hostAddress": "1"
+    },
+    {
+      "label": "Host 2: the server",
+      "name": "Grapevine, the first server of its world (grapevine-first)",
+      "description": "A server of Grapevine, at the address of Aurora, one of those of PARC in 1983: host 2 of net 14. From scratch it is new and knows nobody; in the snapshot it is Aurora, with the registry of PARC (needs the 3K control RAM)",
+      "help": "The server starts with nothing, and with no other one to copy from, so it is the first server of its world. Start it before the Gateway, or it does not find its name. `Runmesa XDebug Fetch` installs the debugger of Mesa. Then `@Server.cm@`, and at the date `8-Dec-83 9:00`. It stops twice in the debugger: the first time press P and Return; the second time press S, E and M, type `RegRestart`, press the space bar and type `InitializeWorld[]`. Its password is `grapevine`, for each of its two names, and between them the debugger waits for P and Return. It is running when its window says `Up at`. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {
+          "label": "Install the debugger",
+          "text": "Runmesa XDebug Fetch"
+        },
+        {
+          "label": "Start the server",
+          "text": "@Server.cm@"
+        },
+        {
+          "label": "Date, by hand",
+          "text": "8-Dec-83 9:00"
+        },
+        {
+          "label": "Module of the first server",
+          "text": "RegRestart"
+        },
+        {
+          "label": "Make its world",
+          "text": "InitializeWorld[]"
+        },
+        {
+          "label": "Password of the server",
+          "text": "grapevine"
+        }
+      ],
+      "screenshot": "screenshots/network-grapevine.png",
+      "controlRAM": "3K",
+      "drive0": "disks/diablo/good/grapevine-first-dp0.dsk",
+      "drive1": "disks/diablo/good/grapevine-dp1.dsk",
+      "hostAddress": "2"
+    },
+    {
+      "label": "101: the visitor",
+      "name": "Laurel 6.1 (laurel-grapevine)",
+      "description": "Laurel 6.1 of 1983, the mail program of Xerox, with three of the programs that it runs, Maintain, NameMatch and RemoteTTY, and Chat (needs the 3K control RAM)",
+      "help": "The visitor writes the letter. Type `SetTime/mz`, the date `8-Dec-83 12:00` and the zone `Pacific`, so that the letters have a date, then `Login`, `Visitor` and the password `alto`, and `Laurel`. Click RED (left) on `New form`. `Topic` is already selected: press R, type the subject and press Esc. Click YELLOW (middle, or Option+click, Alt+click) on `Recipients`, press R, type `Curator` and press Esc, and do the same on `Message`, with your letter. Click YELLOW on `CopiesTo` and press D, to delete it. Then click RED on `Deliver`: it says `delivered`. RED on `Run`, and then `NameMatch`, looks for the names of Grapevine. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {
+          "label": "Set the date",
+          "text": "SetTime/mz"
+        },
+        {
+          "label": "The date",
+          "text": "8-Dec-83 12:00"
+        },
+        {
+          "label": "Time zone",
+          "text": "Pacific"
+        },
+        {
+          "label": "Sign in",
+          "text": "Login"
+        },
+        {
+          "label": "User name",
+          "text": "Visitor"
+        },
+        {
+          "label": "Password",
+          "text": "alto"
+        },
+        {
+          "label": "Start Laurel",
+          "text": "Laurel"
+        }
+      ],
+      "screenshot": "screenshots/network-grapevine-mail.png",
+      "controlRAM": "3K",
+      "drive0": "disks/diablo/good/laurel-grapevine.dsk",
+      "drive1": null,
+      "hostAddress": "101"
+    },
+    {
+      "label": "102: the curator",
+      "name": "Laurel 6.1 (laurel-grapevine)",
+      "description": "Laurel 6.1 of 1983, the mail program of Xerox, with three of the programs that it runs, Maintain, NameMatch and RemoteTTY, and Chat (needs the 3K control RAM)",
+      "help": "The curator reads the letter, and from scratch is also who adds both users to the registry: once the server runs, `Chat`, `2#`, `Wizard.gv` and the password `grapevine` lead to its Maintain, which makes the registry `Museum.gv`, kept by `FirstRS.gv`, and in it `Visitor.Museum` and `Curator.Museum`, with their letters in `FirstMS.ms`, whose address is `14#2#54`. Then type `SetTime/mz`, the date `8-Dec-83 12:00` and the zone `Pacific`, `Login`, `Curator` and `alto`, and `Laurel`. Once the visitor has delivered the letter, click RED (left) on `New mail`, in the top bar, and on `Display`, in the middle bar, to read it. RED on `Run` and `RemoteTTY` leaves the mail open to other Altos: from station 101, out of Laurel, `Chat` and `14#102#` read it. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {
+          "label": "Start Chat",
+          "text": "Chat"
+        },
+        {
+          "label": "Address of the server",
+          "text": "2#"
+        },
+        {
+          "label": "Name of the administrator",
+          "text": "Wizard.gv"
+        },
+        {
+          "label": "Password of the administrator",
+          "text": "grapevine"
+        },
+        {
+          "label": "The registry",
+          "text": "Museum.gv"
+        },
+        {
+          "label": "The server",
+          "text": "FirstRS.gv"
+        },
+        {
+          "label": "Address of its mail",
+          "text": "14#2#54"
+        },
+        {
+          "label": "The mail server",
+          "text": "FirstMS.ms"
+        },
+        {
+          "label": "The visitor",
+          "text": "Visitor.Museum"
+        },
+        {
+          "label": "Password of both",
+          "text": "alto"
+        },
+        {
+          "label": "The curator",
+          "text": "Curator.Museum"
+        },
+        {
+          "label": "Set the date",
+          "text": "SetTime/mz"
+        },
+        {
+          "label": "The date",
+          "text": "8-Dec-83 12:00"
+        },
+        {
+          "label": "Time zone",
+          "text": "Pacific"
+        },
+        {
+          "label": "Sign in",
+          "text": "Login"
+        },
+        {
+          "label": "User name",
+          "text": "Curator"
+        },
+        {
+          "label": "Start Laurel",
+          "text": "Laurel"
+        }
+      ],
+      "screenshot": "screenshots/network-grapevine-mail.png",
+      "controlRAM": "3K",
+      "drive0": "disks/diablo/good/laurel-grapevine.dsk",
+      "drive1": null,
+      "hostAddress": "102"
+    }
+  ]
+}

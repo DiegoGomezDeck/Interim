@@ -204,8 +204,8 @@ static const std::map<std::string, std::set<std::string>> ROOMS_ABOUT = {
   {"smalltalk", {"network-smalltalk-ftp.json", "smalltalks.json"}},
   {"games", {"network-battleship.json", "network-chess.json", "network-etherwatch.json", "network-go.json", "network-maze-war.json", "network-trek.json"}},
   {"demos", {}},
-  {"office", {"network-bravo-print.json", "network-ledger.json", "network-mail.json", "network-poppy.json", "network-print.json", "network-telesil.json", "network-tex.json"}},
-  {"network", {"network-battleship.json", "network-bravo-print.json", "network-chat.json", "network-chess.json", "network-control.json", "network-etherwatch.json", "network-go.json", "network-grapevine.json", "network-ledger.json", "network-mail.json", "network-maze-war.json", "network-messenger.json", "network-names.json", "network-netexec.json", "network-photos.json", "network-poppy.json", "network-print.json", "network-smalltalk-ftp.json", "network-telesil.json", "network-teleswat.json", "network-tex.json", "network-trek.json", "time-server.json", "two-stations.json"}},
+  {"office", {"network-bravo-print.json", "network-grapevine-mail.json", "network-ledger.json", "network-mail.json", "network-poppy.json", "network-print.json", "network-telesil.json", "network-tex.json"}},
+  {"network", {"network-battleship.json", "network-bravo-print.json", "network-chat.json", "network-chess.json", "network-control.json", "network-etherwatch.json", "network-go.json", "network-grapevine.json", "network-grapevine-mail.json", "network-ledger.json", "network-mail.json", "network-maze-war.json", "network-messenger.json", "network-names.json", "network-netexec.json", "network-photos.json", "network-poppy.json", "network-print.json", "network-smalltalk-ftp.json", "network-telesil.json", "network-teleswat.json", "network-tex.json", "network-trek.json", "time-server.json", "two-stations.json"}},
   {"programming", {"network-smalltalk-ftp.json", "network-teleswat.json", "smalltalks.json"}},
   {"chips", {}},
   {"tests", {}},
@@ -368,6 +368,31 @@ TEST_CASE("The web's network-grapevine room can start from a snapshot with both 
   const Room room = WebRooms::room("network-grapevine.json");
   REQUIRE(room.snapshots().size() == 1);
   CHECK(room.snapshots()[0].file() == "snapshots/network-grapevine.snapshot");
+}
+
+TEST_CASE("The web's network-grapevine-mail room puts on the room's cable the Mesa Alto Gateway of net 14, a server of Grapevine at the address 2 and two Altos with Laurel 6.1, stations 101 and 102, all with the 3K control RAM their Mesa needs") {
+  const Room room = WebRooms::room("network-grapevine-mail.json");
+  REQUIRE(room.size() == 4);
+  REQUIRE(room.lanes().size() == 1);
+  CHECK(room.lanes()[0].isOnTheRoomCable());
+  for (int machine = 0; machine < room.size(); machine++) {
+    CHECK(room.machine(machine).run().controlRAM() == "3K");
+  }
+  CHECK(room.machine(0).run().drive0() == "disks/diablo/good/gateway-net-14.dsk44");
+  CHECK(room.machine(0).run().hostAddress() == 1);
+  CHECK(room.machine(1).run().drive0() == "disks/diablo/good/grapevine-first-dp0.dsk");
+  CHECK(room.machine(1).run().drive1() == "disks/diablo/good/grapevine-dp1.dsk");
+  CHECK(room.machine(1).run().hostAddress() == 2);
+  CHECK(room.machine(2).run().drive0() == "disks/diablo/good/laurel-grapevine.dsk");
+  CHECK(room.machine(2).run().hostAddress() == 0101);
+  CHECK(room.machine(3).run().drive0() == "disks/diablo/good/laurel-grapevine.dsk");
+  CHECK(room.machine(3).run().hostAddress() == 0102);
+}
+
+TEST_CASE("The web's network-grapevine-mail room can start from a snapshot with Aurora running and Laurel open for the visitor and the curator") {
+  const Room room = WebRooms::room("network-grapevine-mail.json");
+  REQUIRE(room.snapshots().size() == 1);
+  CHECK(room.snapshots()[0].file() == "snapshots/network-grapevine-mail.snapshot");
 }
 
 TEST_CASE("The web's Smalltalk room can start from a snapshot with the four Smalltalks open and the menu of Smalltalk-74 repaired, and its help says whose the repair is") {

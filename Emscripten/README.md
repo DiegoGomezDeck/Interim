@@ -533,6 +533,7 @@ http://127.0.0.1:8000/room.html?room=rooms/network-maze-war.json
 http://127.0.0.1:8000/room.html?room=rooms/network-messenger.json
 http://127.0.0.1:8000/room.html?room=rooms/network-names.json
 http://127.0.0.1:8000/room.html?room=rooms/network-grapevine.json
+http://127.0.0.1:8000/room.html?room=rooms/network-grapevine-mail.json
 http://127.0.0.1:8000/room.html?room=rooms/network-netexec.json
 http://127.0.0.1:8000/room.html?room=rooms/network-photos.json
 http://127.0.0.1:8000/room.html?room=rooms/network-poppy.json
@@ -591,6 +592,9 @@ as the Gateway looks the name up in the `Pup-Network.directory` of its pack.
 Alto II on the non-programmers' disk, station 101, on the cable. `fetch-resources.sh` makes the disks of both servers from
 `PrimevalServer.bfs`, and those of Aurora have no registry, as it copies its own from Chelois (`tools/grapevine-pack/`). Chat on station 101 asks
 one or the other. From scratch it takes more than an hour and a half of the Altos, so it is a room to open from its snapshot.
+`network-grapevine-mail.json` puts that Gateway, one server of Grapevine, host 2, and two Alto IIs with Laurel 6.1, stations 101 and 102, on the cable.
+In its snapshot the server is Aurora, with the registry of PARC, and Laurel is open for a visitor and a curator, who write to each other. From scratch the server
+is the first one of its network, on `grapevine-first-dp0.dsk`: Mesa's debugger makes its registry, and Chat adds the two users.
 `network-netexec.json` puts the Gateway and an Alto II on the diagnostics disk, station 101, on the cable: with the
 Gateway in operation, `NetExec` brings the Network Executive over the cable, `?` lists the Gateway's boot files and
 `Boggs` and RETURN loads one of them. Its Gateway's pack, `gateway-display-off.dsk44`, is that of the run `gateway` with
