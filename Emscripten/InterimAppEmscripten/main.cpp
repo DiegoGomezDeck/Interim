@@ -54,7 +54,7 @@ using emscripten::val;
 
 
 static const int         NOT_FOCUSED  = -1;
-static const PageSize    ALTO_SCREEN(606, 808);
+static const PageSize    ALTO_SCREEN(FrameBuffer::WIDTH, FrameBuffer::HEIGHT);
 static const std::string MODULE_FILES = "";
 
 static std::unique_ptr<RoomPage_Emscripten>   roomPage;
