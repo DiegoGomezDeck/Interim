@@ -391,7 +391,7 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertEqualWithAccuracy(CGRectGetHeight(screen.frame), CGRectGetHeight(expected), ROUNDING);
 }
 
-- (void)testHidesTheTitlesOfAllTheAltosAndLeavesTheirScreensWhereTheyWere {
+- (void)testHidesTheTitlesOfAllTheAltosAndMovesTheirScreensToWhereTheyGoWithoutThem {
   const CGRect firstFrame  = _firstScreen.frame;
   const CGRect secondFrame = _secondScreen.frame;
   _view.showsTitles = NO;
@@ -399,11 +399,14 @@ static const CGFloat  ROUNDING      = 0.01;
   for (AltoTitleView* title in _view.titleViews) {
     XCTAssertEqual(title.alpha, 0);
   }
-  XCTAssertTrue(CGRectEqualToRect(_firstScreen.frame, firstFrame), @"%@", NSStringFromCGRect(_firstScreen.frame));
-  XCTAssertTrue(CGRectEqualToRect(_secondScreen.frame, secondFrame), @"%@", NSStringFromCGRect(_secondScreen.frame));
+  XCTAssertFalse(CGRectEqualToRect(_firstScreen.frame, firstFrame), @"%@", NSStringFromCGRect(_firstScreen.frame));
+  XCTAssertFalse(CGRectEqualToRect(_secondScreen.frame, secondFrame), @"%@", NSStringFromCGRect(_secondScreen.frame));
+  [self checkScreen:_firstScreen isAt:_stage->placement().frameOf(0)];
+  [self checkScreen:_secondScreen isAt:_stage->placement().frameOf(1)];
 }
 
-- (void)testShowsTheHiddenTitlesAgain {
+- (void)testShowsTheHiddenTitlesAgainAndMovesTheScreensBack {
+  const CGRect firstFrame = _firstScreen.frame;
   _view.showsTitles = NO;
   [_view layoutIfNeeded];
   _view.showsTitles = YES;
@@ -411,6 +414,7 @@ static const CGFloat  ROUNDING      = 0.01;
   for (AltoTitleView* title in _view.titleViews) {
     XCTAssertEqual(title.alpha, 1);
   }
+  XCTAssertTrue(CGRectEqualToRect(_firstScreen.frame, firstFrame), @"%@", NSStringFromCGRect(_firstScreen.frame));
 }
 
 @end

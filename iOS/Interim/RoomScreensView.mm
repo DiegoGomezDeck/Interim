@@ -88,8 +88,12 @@ static const CGFloat        CARD_MARGINS = 8;
 }
 
 - (void)setShowsTitles:(BOOL)showsTitles {
+  if (showsTitles == _showsTitles) {
+    return;
+  }
   _showsTitles = showsTitles;
-  [self setNeedsLayout];
+  _stage->showTitleBars(showsTitles);
+  [self showTheStage];
 }
 
 - (void)setBorderColor:(UIColor*)borderColor {
