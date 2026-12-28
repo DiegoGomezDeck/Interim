@@ -1,19 +1,24 @@
 runToolsTests() {
-   local results passed failed failedTests
+   runTestFiles "tools tests" "${ROOT}"/tools/tests/*-test.sh
+}
+
+runTestFiles() {
+   local name="$1" results passed failed failedTests
+   shift
    results="$(mktemp -d)"
-   export -f runToolsTest recordResult
-   printf '%s\0' "${ROOT}"/tools/tests/*-test.sh \
-      | xargs -0 -n 1 -P "$(processorCount)" bash -c 'runToolsTest "$@"' runToolsTest "${results}"
+   export -f runTestFile recordResult
+   printf '%s\0' "$@" \
+      | xargs -0 -n 1 -P "$(processorCount)" bash -c 'runTestFile "$@"' runTestFile "${results}"
    showFailedOutputs "${results}"
    passed="$(countResults "${results}" passed)"
    failed="$(countResults "${results}" failed)"
    failedTests="$(failedNames "${results}")"
    rm -r "${results}"
-   echo "tools tests: $((passed + failed)) run, ${failed} failed${failedTests:+: ${failedTests}}"
+   echo "${name}: $((passed + failed)) run, ${failed} failed${failedTests:+: ${failedTests}}"
    [ "${failed}" -eq 0 ]
 }
 
-runToolsTest() {
+runTestFile() {
    local results="$1" test="$2"
    recordResult "${results}" "${test##*/}" "${test}"
 }
