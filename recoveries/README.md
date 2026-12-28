@@ -1,4 +1,4 @@
-# parc-recoveries
+# Recoveries
 
 Recipes that bring software of Xerox PARC back to life, on emulators of its machines. Where a program never ran on the machine of the recipe, we call it a backport.
 
@@ -7,6 +7,27 @@ result. Each one also tells what was broken, how we found it, and what we have n
 
 Most of these programs are also demos of [Interim](https://github.com/DiegoGomezDeck/Interim), our own emulator of the Alto, for the browser, the iPad and the iPhone. Each demo has its disk
 and a help that says what to do. You build Interim on your computer, and its script downloads the disks or makes them. The recipes say which demo to open, and [here are all of them](https://github.com/DiegoGomezDeck/Interim/blob/main/docs/demos.md).
+
+## With another emulator
+
+The recipes do not need Interim: the disks they build are for any emulator of the machine that each one names. The simplest way is to get the whole repository, about 40 MB:
+
+```
+git clone https://github.com/DiegoGomezDeck/Interim.git
+cd Interim/recoveries
+```
+
+This folder also works alone. With Git 2.25 or later, this leaves out the other folders:
+
+```
+git clone --filter=blob:none --sparse https://github.com/DiegoGomezDeck/Interim.git
+cd Interim
+git sparse-checkout set recoveries
+```
+
+Take the whole folder, not one recipe: they share scripts, and some build on others.
+
+## The recipes
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Platform | Recovery | Year | What it is |
 |---|---|---|---|---|
@@ -49,7 +70,7 @@ There is one folder per platform and, inside it, one per recovery. The Alto come
 
 ## No Xerox files here
 
-This repository has only scripts, lists of addresses, notes, screenshots of the programs running and [wallpapers](alto/wallpapers/README.md) made of what they showed, and two pictures of the [chip of the optical mouse](alto/optical-mouse/README.md) made from PARC's drawing. There are two
+This folder has only scripts, lists of addresses, notes, screenshots of the programs running and [wallpapers](alto/wallpapers/README.md) made of what they showed, and two pictures of the [chip of the optical mouse](alto/optical-mouse/README.md) made from PARC's drawing. There are two
 exceptions: the [listing of Pygmalion](alto/pygmalion/README.md#whose-it-is), typed in from the thesis of its author, David Canfield Smith, whose work it is, and the [listing of Poplar](alto/poplar/README.md#whose-it-is), typed in from the scans of the Computer History Museum, the work of Jim Morris, Eric Schmidt and Philip Wadler at Xerox PARC. The files come from the
 [Xerox PARC archive](https://xeroxparcarchive.computerhistory.org/index.html) of the Computer History Museum, which offers them
 "for non-commercial use only", and from other public collections, which each recipe names. Read their terms before you run a recipe, and please
@@ -57,4 +78,4 @@ do not publish the disks you build without checking that you may.
 
 ## License
 
-[MIT](LICENSE), for our scripts and notes. It does not cover the listings of Pygmalion and Poplar, the chip of the optical mouse, the files that the scripts download, or the programs and pictures that the screenshots and the wallpapers show.
+[MIT](LICENSE), for our scripts and notes. It does not cover the listings of Pygmalion and Poplar, the lines of PARC's programs that the patches quote, the chip of the optical mouse, the files that the scripts download, or the programs and pictures that the screenshots and the wallpapers show.

@@ -24,7 +24,7 @@ Six to start with. Each one has a help that says step by step what to do and wha
 
 [All the demos](docs/demos.md): the runs, of one Alto, and the rooms, of several.
 
-Many of these programs had no disk that started. [parc-recoveries](https://github.com/DiegoGomezDeck/parc-recoveries) has the recipes that put them back together, for Interim and for other emulators.
+Many of these programs had no disk that started. [`recoveries`](recoveries/README.md) has the recipes that put them back together, for Interim and for other emulators.
 
 ## Get started
 
@@ -123,6 +123,7 @@ the C++ tests.
 | `java/InterimSDK` | The core and the shared runs converted to Java by Babel (`com.consultar.interim`, `com.consultar.interim.shared`) |
 | `java/InterimBabel` | The Babel conversion for Interim |
 | [`resources`](resources/README.md) | The run and room files every host reads; and the ROMs, disks and archives, fetched locally, never in git |
+| [`recoveries`](recoveries/README.md) | The recipes that bring software of Xerox PARC back to life, for any emulator. They use nothing outside their folder |
 | `docs` | The [demos](docs/demos.md), the [reference](docs/reference.md) and how to [maintain](docs/maintaining.md) Interim |
 | `tools` | Download, run-list and bundling scripts, and the tests of every script |
 
@@ -134,6 +135,7 @@ the C++ tests.
 | `./test-acceptance.sh [release\|debug]` | Builds and runs the C++ acceptance tests in parallel, on the real ROMs and disks (release by default) |
 | `./test-wasm.sh [release\|debug]` | Builds and runs the web host's unit and browser tests |
 | `./test-ios.sh [whole]` | On a Mac with Xcode, builds the iPad and iPhone app and runs its tests on the simulator of an iPad, and on that of an iPhone only those that depend on the device (all with `whole`) |
+| `./test-recoveries.sh` | Runs the tests of the recipes in `recoveries/`, which download what each one needs (needs Python 3) |
 | `./run-web.sh [port]` | Downloads what is missing, builds the web page and serves it |
 | `./build-packs.sh` | Makes, on an emulated Alto, the disks that no site has and that you lack |
 | `./build-wasm.sh MODE=release` | Builds the web page into `build/InterimEmscripten/release/app/` |
