@@ -87,8 +87,16 @@ The listing stays as printed. Our changes are in a patch, [`patches/pygmalion.tx
 
 We do not know if Smith had these two faults, or if the older Smalltalk avoided them. The figures of the thesis come from another version: their menu has other words.
 
-**Room.** The 89 definitions want about 14,000 words, and Smalltalk-72 starts with 6,600 free. Two lines get the rest: one removes a limit that keeps memory for animations, and `expand 200` takes 200 lines from the screen. Then we drop the editor of Smalltalk and a few more things that Pygmalion does not use. When Pygmalion has started, 4,884 words are free.
+**Room.** The 89 definitions want about 14,000 words, and Smalltalk-72, as it is on our disk, starts with 6,641 free. Two lines get the rest: one removes a limit that keeps memory for animations, and `expand 200` takes 200 lines from the screen. Then we drop the editor of Smalltalk and a few more things that Pygmalion does not use. When Pygmalion has started, 4,682 words are free.
 Pygmalion drew on 680 lines, and now there are 368, so we moved its windows: the menu lies along the top, and not down the left side.
+
+**There is a Smalltalk with more room.** Ours, the file `SMALLTALK.` of `animation.dsk`, is the version for animations, which keeps memory for them. The sources on the same disk also make the plain one, as [sumim showed us](https://github.com/DiegoGomezDeck/parc-recoveries/issues/1). [`setup/BUILD.CM`](https://github.com/sumim/altorb/blob/a999f55147583770bcb90b9460d05270938f6526/setup/BUILD.CM), of altorb, assembles it on the Alto itself, in about an hour. We did it, and got the same file as sumim, with this sha256:
+
+```
+e28d27883c0a06891effe89efe8af0146e0ff94578bc337877bff3a2a4850b5b
+```
+
+It starts with 11,657 words free, and with 5,308 when Pygmalion has started, on a screen of 484 lines after `expand 200`. It does not need the line `mem 109`. The factorials of 3 and of 6 come out right there too. Even so, the 680 lines of the thesis do not leave room for the 89 definitions. The script still makes the disk with the version for animations.
 
 **Two operations that failed.** They are `and` and `not`, and we do not know if they worked for Smith.
 - `and` left out its second value: "5 and false" gave 5. We put a pair of parentheses around the operation, and now it gives false.
@@ -109,13 +117,7 @@ It writes `pygmalion.dsk`, a Diablo 31 pack, and checks that it has the sha256 i
 
 It runs on our own emulator, Interim, where we took the pictures, and on [ContrAlto 2](https://github.com/jdersch/Contralto2), set as an Alto I, where we used its core with a small program of ours in place of its windows. There we only asked for the factorial of 3.
 
-Load `pygmalion.dsk` in drive 0. Give the date as `12/18 1200` and type `smalltalk`. At the `->`, type
-
-```
-filin ALLDEFS
-```
-
-and Return. The screen goes white for about two minutes. Type `junta` and Return, even if you do not see it, and wait for `Welcome to SMALLTALK [May 5]`.
+Load `pygmalion.dsk` in drive 0. Give the date as `12/18 1200` and type `smalltalk`. At the `->`, type `junta` and Return, and wait for `Welcome to SMALLTALK [May 5]`. There is no need to read `ALLDEFS`, the definitions of Smalltalk: the file `VMEM` of this disk is a Smalltalk saved with them already in.
 
 From here on the Down arrow runs a line; Return only starts another. For `←` press the Left arrow. The window is at the bottom, and most of it is below the screen, so you type these lines without seeing them well:
 
@@ -198,6 +200,6 @@ read by machine. The cover has a stamp: "Approved for public release; Distributi
 
 ## Thanks
 
-To David Canfield Smith; to Henry Lieberman and Alan Kay, for telling the story; to hsnaves, for [palo](https://github.com/hsnaves/palo); to Josh Dersch, for ContrAlto and its disks; to Stanford, the DTIC, archive.org and Google Books, for the scans.
+To David Canfield Smith; to sumim, author of [altorb](https://github.com/sumim/altorb), who [found](https://github.com/DiegoGomezDeck/parc-recoveries/issues/1) that `ALLDEFS` was already read and that a Smalltalk with more room can be made; to Henry Lieberman and Alan Kay, for telling the story; to hsnaves, for [palo](https://github.com/hsnaves/palo); to Josh Dersch, for ContrAlto and its disks; to Stanford, the DTIC, archive.org and Google Books, for the scans.
 
 The scripts and these notes are under the [MIT license](../../LICENSE). It does not cover the listing, or the files that the script downloads.
