@@ -12,10 +12,7 @@ style="$7"
 screenshots="$8"
 icon="$9"
 
-namedPath() {
-   local key="$1" run="$2"
-   grep -o "\"${key}\" *: *\"[^\"]*\"" "${run}" | sed -e 's/.*: *"\(.*\)"/\1/' || true
-}
+source "$(dirname "$0")/run-files.sh"
 
 bundleResource() {
    local path="$1"
@@ -43,13 +40,6 @@ bundlePack() {
 isTridentPack() {
    local path="$1"
    [[ "${path}" == *.dsk80 || "${path}" == *.dsk300 ]]
-}
-
-tridentPaths() {
-   local run="$1" drive
-   for drive in 0 1 2 3 4 5 6 7; do
-      namedPath "trident${drive}" "${run}" | grep -v -e '^blank T-' || true
-   done
 }
 
 bundleWhenThere() {
@@ -91,7 +81,7 @@ bundleNamedFiles() {
    local file="$1" owner="$2" path
    while IFS= read -r path; do
       bundlePack "${path}" "${owner}"
-   done < <(namedPath drive0 "${file}"; namedPath drive1 "${file}"; tridentPaths "${file}")
+   done < <(packPaths "${file}")
    while IFS= read -r path; do
       bundleWhenThere "${path}"
    done < <(namedPath file "${file}")
