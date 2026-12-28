@@ -2,6 +2,14 @@ runToolsTests() {
    runTestFiles "tools tests" "${ROOT}"/tools/tests/*-test.sh
 }
 
+runRecoveriesTests() {
+   local tests=() test
+   while IFS= read -r test; do
+      tests+=("${test}")
+   done < <(find "${ROOT}/recoveries" -path '*/tests/*' \( -name '*-test.sh' -o -name '*_test.py' \) | sort)
+   runTestFiles "recoveries tests" "${tests[@]}"
+}
+
 runTestFiles() {
    local name="$1" results passed failed failedTests
    shift
@@ -20,7 +28,9 @@ runTestFiles() {
 
 runTestFile() {
    local results="$1" test="$2"
-   recordResult "${results}" "${test##*/}" "${test}"
+   local interpreter="bash"
+   [ "${test##*.}" != "py" ] || interpreter="python3"
+   recordResult "${results}" "${test##*/}" "${interpreter}" "${test}"
 }
 
 failedNames() {

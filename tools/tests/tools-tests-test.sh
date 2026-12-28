@@ -73,4 +73,34 @@ status=0
 runToolsTestsInSandbox || status=$?
 assertEquals "0" "${status}" "runToolsTests runs the test files at the same time, one on each processor"
 
+RECIPES="${SANDBOX}/repo/recoveries/alto"
+
+installFakeRecipeTest() {
+   local recipe="$1" name="$2" script="$3"
+   mkdir -p "${RECIPES}/${recipe}/tests"
+   echo "${script}" > "${RECIPES}/${recipe}/tests/${name}"
+}
+
+runRecoveriesTestsInSandbox() {
+   bash -euo pipefail -c "source '${TESTS_HOME}/../tasks.sh'; ROOT='${SANDBOX}/repo'; processorCount() { echo 2; }; runRecoveriesTests" \
+      > "${SANDBOX}/output" 2>&1
+}
+
+installFakeRecipeTest gypsy build-gypsy-pack-test.sh 'echo "ok: gypsy"'
+installFakeRecipeTest wallpapers/fonts alto_font_test.py 'print("ok: fonts")'
+installFakeRecipeTest gypsy helper.sh 'exit 1'
+status=0
+runRecoveriesTestsInSandbox || status=$?
+assertEquals "ok alto_font_test.py
+ok build-gypsy-pack-test.sh" "$(grep -E '^(ok|FAILED) ' "${SANDBOX}/output" | sed -e 's/ ([0-9]* s)//' | sort)" \
+   "runRecoveriesTests runs the tests of every recipe, in bash and in Python, however deep its folder is"
+assertEquals "recoveries tests: 2 run, 0 failed" "$(tail -n 1 "${SANDBOX}/output")" "runRecoveriesTests ends with how many tests ran"
+assertEquals "0" "${status}" "runRecoveriesTests passes when the tests of every recipe pass"
+
+installFakeRecipeTest wallpapers/fonts alto_font_test.py 'raise SystemExit(1)'
+status=0
+runRecoveriesTestsInSandbox || status=$?
+assertEquals "recoveries tests: 2 run, 1 failed: alto_font_test.py" "$(tail -n 1 "${SANDBOX}/output")" "runRecoveriesTests names the tests that failed"
+assertEquals "1" "${status}" "runRecoveriesTests fails when a test of a recipe fails"
+
 [ "${FAILURES}" -eq 0 ]
