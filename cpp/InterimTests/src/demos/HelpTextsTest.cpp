@@ -150,7 +150,7 @@ static bool usesPack(const std::filesystem::path& file, const std::string& pack)
   return folder(file.parent_path()).text(file.filename().string()).find(pack) != std::string::npos;
 }
 
-TEST_CASE("Every help text says how to get the disks it needs, which are not in git, and the one that uses the pack of Ivy, that of TeX, that of Mockingbird, that of Straw, that of Beads, that of SHAZAM, that of Poplar or that of TeleSil how to build it") {
+TEST_CASE("Every help text says how to get the disks it needs, which are not in git, and the one that uses the pack of Ivy, that of TeX, that of Mockingbird, that of Straw, that of Beads, that of SHAZAM, that of Poplar, that of BOUNCE or that of TeleSil how to build it") {
   for (const char* kind : { "rooms", "runs" }) {
     for (const std::string& stem : stemsIn(HELP / kind)) {
       INFO(stem);
@@ -163,6 +163,7 @@ TEST_CASE("Every help text says how to get the disks it needs, which are not in 
       CHECK(includes(text, "beads-pack") == usesPack(RESOURCES / kind / (stem + ".json"), "disks/diablo/beads.dsk44"));
       CHECK(includes(text, "shazam-pack") == usesPack(RESOURCES / kind / (stem + ".json"), "disks/diablo/shazam.dsk"));
       CHECK(includes(text, "poplar-pack") == usesPack(RESOURCES / kind / (stem + ".json"), "disks/diablo/poplar.dsk44"));
+      CHECK(includes(text, "bounce-pack") == usesPack(RESOURCES / kind / (stem + ".json"), "disks/diablo/bounce.dsk"));
       CHECK(includes(text, "telesil-pack") == usesPack(RESOURCES / kind / (stem + ".json"), "disks/diablo/telesil.dsk44"));
     }
   }
@@ -531,6 +532,7 @@ static const std::map<std::string, std::string> RECIPE_OF_PACK = {
   { "ale.dsk", "ale" },
   { "alto-boots.dsk44", "boot-files" },
   { "beads.dsk44", "beads" },
+  { "bounce.dsk", "bounce" },
   { "cholla.dsk", "cholla" },
   { "crumple.dsk", "crumple" },
   { "dds.dsk", "dds" },

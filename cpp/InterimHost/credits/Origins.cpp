@@ -28,6 +28,7 @@ static const std::string CONTRALTO_2_DISKS = "https://github.com/jdersch/Contral
 static const std::string CONTRALTO_2_ROMS  = "https://github.com/jdersch/Contralto2/tree/e3681fbc30d129172b4c306aaee8c4e71ae1a458/ContraltoLib/ROM/";
 static const std::string GRAPEVINE         = PARC_ARCHIVE_SITE + "indigo/grapevine/.index.html";
 static const std::string PYGMALION         = "https://github.com/DiegoGomezDeck/Interim/tree/main/recoveries/alto/pygmalion";
+static const std::string BOUNCE            = "https://github.com/DiegoGomezDeck/Interim/tree/main/recoveries/alto/bounce";
 static const std::string POPLAR            = "https://github.com/DiegoGomezDeck/Interim/tree/main/recoveries/alto/poplar";
 static const std::string SIMPULAFNS        = "https://archive.computerhistory.org/resources/access/text/2024/02/102805414-05-01-acc.pdf";
 static const std::string SPRUCE_SERVER     = "https://github.com/jdersch/Contralto2/blob/158729572672b2c39f45021a352ae6a5a37c71a2/Contralto/Disks/spruce-server.dsk";
@@ -138,6 +139,7 @@ std::vector<Origin> Origins::packs() {
     good("grapevine-new-dp0.dsk", PARC_ARCHIVE, "Assembled by Interim: grapevine-dp0.dsk without the files of its registry index, queues and mailboxes, as the manual of Grapevine's administrators says for a new server.", GRAPEVINE),
     good("grapevine-first-dp0.dsk", PARC_ARCHIVE, "Assembled by Interim: grapevine-new-dp0.dsk with RegRestart.bcd, which Mesa's debugger needs to make the registry of the first server of a network.", GRAPEVINE),
     pack(DIABLO_PACKS + "poplar.dsk44", CHM, "Made by Interim: the listing of Poplar of July 1979, printed at PARC and copied from the pictures of its pages, with corrections in two modules and file access and small pieces of ours in the place of the lost ones, compiled and bound on an Alto by Xerox's own Mesa 5, from Mesa5-DP0.dsk44 and Mesa5-DP1.dsk44.", POPLAR),
+    pack(DIABLO_PACKS + "bounce.dsk", PARC_ARCHIVE, "Made by Interim: the listing of BOUNCE, printed at PARC in June 1975 and copied from the pictures of its pages, with the process primitives in the sources of Gypsy and small pieces of ours in the place of the lost ones, compiled and joined on an Alto by Xerox's own BCPL, from bcpl.dsk.", BOUNCE),
     good("gypsy.dsk", PARC_ARCHIVE, "Assembled by Interim: the files of Gypsy, on a copy of ContrAlto 2's music.dsk, whose OS is of 1975.", PARC_ARCHIVE_SITE + "ivy/fiala/bitblt/mott/.index.html")
   };
 }

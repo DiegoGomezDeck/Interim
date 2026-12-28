@@ -95,6 +95,9 @@ changed the computers that came after, or whose story should not be lost, have a
   other on the keyset, or on the keyboard. `./fetch-resources.sh` builds its pack from the program, in the same archive, and an outline of ours.
 - Fonts: in the run `fred` you draw a letter with curves in FRED, PrePress turns it into dots and Bravo writes with it. Its help goes step by step, and
   `./fetch-resources.sh` builds its pack from the programs in the archive of the Computer History Museum.
+- Processes and the mouse: in `bounce` you shove a ball, and it bounces from the edges for ever. It is BOUNCE, the example that Bob Metcalfe, co-inventor of Ethernet, wrote
+  for the process primitives of the Alto, printed in June 1975. No disk with it is known: `./build-bounce-pack.sh`, after `./fetch-resources.sh`, has an Alto compile the copy of
+  its listing, once, in 1 to 5 minutes, as the recipe [bounce](../recoveries/alto/bounce/README.md) tells. A small file is ours.
 - A language for texts: `poplar`, of 1978 and 1979, by Jim Morris, Eric Schmidt and Philip Wadler, cuts a phrase into words, reads a date, puts a file in order, and has a list with
   no end, as it works out nothing until it is needed. No disk with it is known: `./build-poplar-pack.sh`, after `./fetch-resources.sh`, has an Alto compile the copy of its printed
   listing, once, in 4 to 15 minutes, as the recipe [poplar](../recoveries/alto/poplar/README.md) tells. How it reads files is ours,

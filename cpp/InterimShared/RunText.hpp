@@ -16,6 +16,7 @@ private:
   static const std::string BEADS_PACK;
   static const std::string SHAZAM_PACK;
   static const std::string POPLAR_PACK;
+  static const std::string BOUNCE_PACK;
   static const std::string FETCH_RESOURCES;
   static const std::string BUILD_IVY_PACK;
   static const std::string BUILD_TEX_PACK;
@@ -24,6 +25,7 @@ private:
   static const std::string BUILD_BEADS_PACK;
   static const std::string BUILD_SHAZAM_PACK;
   static const std::string BUILD_POPLAR_PACK;
+  static const std::string BUILD_BOUNCE_PACK;
 
   static std::string pack(int unit, const std::string& path);
 
