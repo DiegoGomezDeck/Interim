@@ -21,6 +21,9 @@ RunningRoom::RunningRoom(const Room& room, const std::vector<RunningMachine*>& m
   _pointer(&_focus, lock),
   _input(&_focus, lock)
 {
+  if (_stage.focused().has_value()) {
+    _focus.focus(*_stage.focused());
+  }
   _runner->start(_sessions.stepped(), _sessions.cycled(), _clock);
 }
 

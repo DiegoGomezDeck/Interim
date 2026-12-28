@@ -22,6 +22,7 @@ public:
   _focus({ &_machine }, &_silence),
   _lock()
   {
+    _focus.focus(0);
   }
 
   RoomOfOneFake(const RoomOfOneFake&) = delete;

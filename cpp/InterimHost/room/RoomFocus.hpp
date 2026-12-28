@@ -22,8 +22,6 @@ private:
   FocusableMachine*                    _focused;
   bool                                 _isPaused;
 
-  bool isRoomOfOne() const;
-
   FocusableMachine* listener();
 
   void focusOn(FocusableMachine* machine);

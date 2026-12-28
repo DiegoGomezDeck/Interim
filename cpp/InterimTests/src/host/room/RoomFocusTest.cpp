@@ -109,13 +109,13 @@ TEST_CASE("RoomFocus back in the overview from the second Alto of a room of two 
   CHECK_FALSE(second.isHeardThrough(&speaker));
 }
 
-TEST_CASE("RoomFocus starts a room of one Alto focused on it, so a run plays as it does alone: the Alto takes the host's input and is heard") {
+TEST_CASE("RoomFocus of one Alto starts with none focused, as with several: its host says which one is") {
   FocusableMachineSpy only;
   AudioSinkSpy        speaker;
   RoomFocus           focus({ &only }, &speaker);
   typeInto(&focus);
-  CHECK_FALSE(isIdle(&only));
-  CHECK(only.isHeardThrough(&speaker));
+  CHECK(isIdle(&only));
+  CHECK_FALSE(only.isHeardThrough(&speaker));
 }
 
 TEST_CASE("RoomFocus moved from the first Alto of a room of two to the second releases RED, held down on the first, so the first does not keep it down") {
@@ -194,10 +194,11 @@ TEST_CASE("RoomFocus in the overview gives the host a pointer that moves no Alto
   CHECK_FALSE(isPointedAt(second));
 }
 
-TEST_CASE("RoomFocus of a room of one Alto gives the host that Alto's pointer") {
+TEST_CASE("RoomFocus focused on the only Alto of a room gives the host that Alto's pointer") {
   FocusableMachineSpy only;
   AudioSinkSpy        speaker;
   RoomFocus           focus({ &only }, &speaker);
+  focus.focus(0);
   pointWith(&focus);
   CHECK(isPointedAt(only));
 }
@@ -206,6 +207,7 @@ TEST_CASE("RoomFocus paused lets go of what was held down on the focused Alto, a
   FocusableMachineSpy machine;
   AudioSinkSpy        speaker;
   RoomFocus           focus({ &machine }, &speaker);
+  focus.focus(0);
   focus.input()->pacer()->keyDown(AltoKey::A);
   focus.pause();
   CHECK(keepsNothingDown(&machine));
@@ -226,6 +228,7 @@ TEST_CASE("RoomFocus paused keeps a text typed by a button for the focused Alto,
   FocusableMachineSpy machine;
   AudioSinkSpy        speaker;
   RoomFocus           focus({ &machine }, &speaker);
+  focus.focus(0);
   focus.pause();
   focus.paste("Hi");
   CHECK_FALSE(machine.input()->isAtRest());

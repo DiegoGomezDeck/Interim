@@ -64,6 +64,7 @@ TEST_CASE("BrowserInput presses the keyset key of a keyboard code, and leaves a 
   NoAudioSink         speaker;
   RoomFocus           focus({ &only }, &speaker);
   BrowserInput        input(&focus, NOT_APPLE);
+  focus.focus(0);
   CHECK(input.keyDown("F6"));
   CHECK(isTouched(only));
   CHECK_FALSE(input.keyDown("PrintScreen"));
@@ -75,6 +76,7 @@ TEST_CASE("BrowserInput presses and releases a mouse button of the browser on th
   NoAudioSink         speaker;
   RoomFocus           focus({ &only }, &speaker);
   BrowserInput        input(&focus, NOT_APPLE);
+  focus.focus(0);
   CHECK(input.mouseDown(MouseEventButtons::MAIN, NO_OPTION_KEY));
   CHECK(isTouched(only));
   CHECK(input.mouseUp(MouseEventButtons::MAIN));
@@ -88,6 +90,7 @@ TEST_CASE("BrowserInput hands a mouse move to the focused Alto's MouseHand") {
   NoAudioSink         speaker;
   RoomFocus           focus({ &only }, &speaker);
   BrowserInput        input(&focus, NOT_APPLE);
+  focus.focus(0);
   input.mouseMoved(3, -2);
   CHECK(only.input()->mouseHand()->isMoving());
 }
@@ -97,6 +100,7 @@ TEST_CASE("BrowserInput clicks RED on the focused Alto for a tap of a finger, he
   NoAudioSink         speaker;
   RoomFocus           focus({ &only }, &speaker);
   BrowserInput        input(&focus, NOT_APPLE);
+  focus.focus(0);
   InputDevices        expected;
   input.touchBegan(FINGER, PLACE, BEGAN);
   CHECK_FALSE(isTouched(only));
@@ -112,6 +116,7 @@ TEST_CASE("BrowserInput clicks BLUE on the focused Alto for a tap of two fingers
   NoAudioSink         speaker;
   RoomFocus           focus({ &only }, &speaker);
   BrowserInput        input(&focus, NOT_APPLE);
+  focus.focus(0);
   InputDevices        expected;
   input.touchBegan(FINGER, PLACE, BEGAN);
   input.touchBegan(SECOND_FINGER, PLACE, BEGAN);
@@ -128,6 +133,7 @@ TEST_CASE("BrowserInput keeps RED down for a tap of a finger while the page's RE
   NoAudioSink         speaker;
   RoomFocus           focus({ &only }, &speaker);
   BrowserInput        input(&focus, NOT_APPLE);
+  focus.focus(0);
   InputDevices        expected;
   expected.mouseButtonDown(MouseButton::RED);
   input.mouseDown(MouseEventButtons::MAIN, NO_OPTION_KEY);
@@ -144,6 +150,7 @@ TEST_CASE("BrowserInput hands a drag of a finger to the focused Alto's MouseHand
   NoAudioSink         speaker;
   RoomFocus           focus({ &only }, &speaker);
   BrowserInput        input(&focus, NOT_APPLE);
+  focus.focus(0);
   input.touchBegan(FINGER, PLACE, BEGAN);
   input.touchMoved(FINGER, PLACE, LATE);
   CHECK_FALSE(only.input()->mouseHand()->isMoving());
@@ -158,6 +165,7 @@ TEST_CASE("BrowserInput clicks nothing for a touch the browser cancels") {
   NoAudioSink         speaker;
   RoomFocus           focus({ &only }, &speaker);
   BrowserInput        input(&focus, NOT_APPLE);
+  focus.focus(0);
   input.touchBegan(FINGER, PLACE, BEGAN);
   input.touchCancelled(FINGER);
   input.touchEnded(FINGER, BEGAN);
@@ -169,6 +177,7 @@ TEST_CASE("BrowserInput releases every key and mouse button held on the focused 
   NoAudioSink         speaker;
   RoomFocus           focus({ &only }, &speaker);
   BrowserInput        input(&focus, NOT_APPLE);
+  focus.focus(0);
   input.keyDown("KeyA");
   input.keyDown("F6");
   input.mouseDown(MouseEventButtons::MAIN, NO_OPTION_KEY);
@@ -182,6 +191,7 @@ TEST_CASE("BrowserInput releases the Shift and Ctrl keys of the focused Alto tha
   NoAudioSink         speaker;
   RoomFocus           focus({ &only }, &speaker);
   BrowserInput        input(&focus, NOT_APPLE);
+  focus.focus(0);
   InputDevices        ctrlDown;
   ctrlDown.keyDown(AltoKey::CTRL);
   input.keyDown("ShiftLeft");
@@ -200,6 +210,7 @@ TEST_CASE("BrowserInput types a pasted text on the focused Alto") {
   NoAudioSink         speaker;
   RoomFocus           focus({ &only }, &speaker);
   BrowserInput        input(&focus, NOT_APPLE);
+  focus.focus(0);
   input.paste("Hi");
   only.input()->elapse(1);
   CHECK(only.input()->pacer()->hasWaitingChanges());
@@ -209,6 +220,7 @@ TEST_CASE("BrowserInput tells the paste shortcut of the platform, Cmd+V on an Ap
   FocusableMachineSpy only;
   NoAudioSink         speaker;
   RoomFocus           focus({ &only }, &speaker);
+  focus.focus(0);
   const BrowserInput  apple(&focus, APPLE);
   const BrowserInput  other(&focus, NOT_APPLE);
   CHECK(apple.isPaste("v", false, true));

@@ -136,7 +136,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   is connected to a `NoAudioSink`, silent, and its `InputPacer` releases every key, mouse button and keyset key the
   host held down on it (`releaseAll`), as if its keyboard and mouse were unplugged. `overview()` silences the focused Alto and gives the host's input to
   `NoMachine` again, releasing what the host held down on the focused Alto. `pause()` gives the input and the pointer to `NoMachine` too, releasing the same, until `resume()`;
-  the focus may change meanwhile, and `paste(text)` reaches the focused Alto, which types it once its turns come. A room of one Alto starts focused on it, so a run plays as it does alone. The web and iOS hosts start every run
+  the focus may change meanwhile, and `paste(text)` reaches the focused Alto, which types it once its turns come. It starts with none focused: `RoomStage` is the one that starts a room of one Alto focused on it, so a run plays as it does alone. The web and iOS hosts start every run
   as a room of one: they connect their audio output through a `RoomFocus` and their input devices ask it for the
   focused Alto's `input()` at each event; the iPad's `PointerMouse` moves the `RoomFocus`'s `pointer()`.
 - Room stage (`room/`): `RoomStage` holds what the web's `room.html` and the iOS app's `RoomScreensView` show of a room: the `RoomStop` (overview, whole pixels, fill, alone) and the

@@ -94,6 +94,20 @@ TEST_CASE("RunningRoom shows the Alto its stage focuses, the first in the overvi
   CHECK(rig.room.offeredCommands().at(0).typed() == rig.plan.machine(1).run().commands().at(0).typed());
 }
 
+TEST_CASE("RunningRoom of one Alto starts focused on it, so a run plays as it does alone: the Alto takes the keys of its host") {
+  const PROMImagesFake proms = AltoIIPROMImagesFake::running();
+  const Room           plan  = RoomJSON::read("one.json", R"json({"name": "One", "machines": [{"label": "Only", "hostAddress": "101", "drive0": null}]})json");
+  MillisClockFake      host;
+  RoomClock            clock(&host);
+  RoomLockSpy          lock;
+  HostTurns            turns(plan.lanes());
+  AudioSinkSpy         speaker;
+  RunningMachineFake   only(plan.machine(0).run(), &proms, &clock, &lock);
+  RunningRoom          room(plan, { &only }, &speaker, &clock, &lock, &turns);
+  room.input()->altoKeyDown(AltoKey::A);
+  CHECK(only.runSession()->session()->input()->pacer()->isAnyKeyDown());
+}
+
 TEST_CASE("RunningRoom gives the keys of its host to the Alto its stage focuses") {
   RunningRoomRig rig(AltoIIPROMImagesFake::running());
   rig.room.stage()->focus(1);

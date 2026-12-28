@@ -37,7 +37,6 @@ LaneWorker_Emscripten::LaneWorker_Emscripten(const RoomLane& lane, bool applePla
   _turns(lane, _sessions.stepped(), _sessions.cycled(), &_clock),
   _focused(NOT_FOCUSED)
 {
-  _focus.overview();
 }
 
 LaneWorker_Emscripten::~LaneWorker_Emscripten() {
