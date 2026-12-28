@@ -134,6 +134,12 @@ SCRIPT
 echo "Smalltalk-72 of $(cat "$1")" > "$2"
 SCRIPT
    chmod +x "${SANDBOX}/tools/smalltalk-72-source"
+   while read -r url name sha256; do
+      echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
+   done < "${ROOT}/tools/grapevine-pack/files" > "${SANDBOX}/tools/grapevine-pack/files"
+   for name in grapevine-dp0.dsk grapevine-dp1.dsk grapevine-new-dp0.dsk; do
+      echo "${name} $(fakeGrapevinePack "${name}" | shasum -a 256 | cut -d ' ' -f 1)"
+   done > "${SANDBOX}/tools/grapevine-pack/packs"
    cat > "${SANDBOX}/tools/tex-metrics" <<'SCRIPT'
 #!/bin/bash
 echo "metrics of $(cat "$1") as ${*:3}" > "$2"
@@ -204,6 +210,19 @@ fakeTeleSilPictures() {
 fakeBeadsPack() {
    fakeSourcesPack beads
    fakeOurFiles beads compile-beads.cm
+}
+
+fakeGrapevinePack() {
+   local drive=0 url
+   if [[ "$1" == *-dp1.dsk ]]; then
+      drive=1
+   fi
+   url="$(cut -d ' ' -f 1 "${ROOT}/tools/grapevine-pack/files")"
+   echo "drive ${drive} of document at ${url}"
+   echo converted
+   if [ "$1" == "grapevine-new-dp0.dsk" ]; then
+      sed 's/.*/converted/' "${ROOT}/tools/grapevine-pack/files-of-a-used-server"
+   fi
 }
 
 fakeShazamPack() {
@@ -545,6 +564,10 @@ runBuildTeleSilPack() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_telesil_pack' runBuildTeleSilPack "${SANDBOX}/tools/fetch-resources.sh"
 }
 
+runBuildGrapevinePacks() {
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_grapevine_packs' runBuildGrapevinePacks "${SANDBOX}/tools/fetch-resources.sh"
+}
+
 runBuildBeadsPack() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_beads_pack' runBuildBeadsPack "${SANDBOX}/tools/fetch-resources.sh"
 }
@@ -697,6 +720,7 @@ runMainWithoutMirrors() {
       build_straw_pack() { :; }
       build_telesil_pack() { :; }
       build_beads_pack() { :; }
+      build_grapevine_packs() { :; }
       build_shazam_pack() { :; }
       build_simpulafns_pack() { :; }
       repair_packs() { echo repair_packs >> "$ROOT/pack-steps"; }
@@ -914,6 +938,12 @@ assertEquals "$(grep '^gateway.dsk44 ' "${ROOT}/tools/chm-boot-file-packs" | cut
 assertEquals "$(sed 's/^TURN OFF DISPLAY: FALSE$/TURN OFF DISPLAY: TRUE/' "${ROOT}/tools/gateway-pack/NewGateway.txt")" \
    "$(cat "${ROOT}/tools/gateway-pack/display-off/NewGateway.txt" 2>&1)" \
    "the parameter file of display-off is that of gateway.dsk44 with TURN OFF DISPLAY: TRUE, as in Xerox's own NewGateway.txt"
+assertEquals "$(grep '^gateway.dsk44 ' "${ROOT}/tools/chm-boot-file-packs" | cut -d ' ' -f 3- | sed 's|tools/gateway-pack/NewGateway.txt|tools/gateway-pack/net-14/NewGateway.txt|')" \
+   "$(grep '^gateway-net-14.dsk44 ' "${ROOT}/tools/chm-boot-file-packs" | cut -d ' ' -f 3-)" \
+   "gateway-net-14.dsk44 is gateway.dsk44 with the parameter file of net-14"
+assertEquals "$(sed 's/^Ethernet: 1 1 0$/Ethernet: 14 1 0/' "${ROOT}/tools/gateway-pack/NewGateway.txt")" \
+   "$(cat "${ROOT}/tools/gateway-pack/net-14/NewGateway.txt" 2>&1)" \
+   "the parameter file of net-14 is that of gateway.dsk44 on net 14, where the Grapevine server Aurora was"
 
 installFakeCopydisks
 rm -f "${SANDBOX}/par-diablo44-calls" "${SANDBOX}/par-calls"
@@ -1260,6 +1290,31 @@ runBuildTeleSilPack > /dev/null 2>&1 || STATUS=$?
 assertEquals "$(fakeTeleSilPack)" "$(cat "${CACHE}/converted-disks/telesil-sources.dsk44" 2>&1)" "build_telesil_pack puts in a Diablo 44 pack with the OS the Mesa 6 compiler and its Pup package, the sources of TeleSil with our patches, the pictures of its dump, and our modules and command file with the line ends of the Alto"
 assertEquals "0" "${STATUS}" "build_telesil_pack builds the pack of the sources of TeleSil to its pinned sha256"
 assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/telesil-pack/files" | LC_ALL=C sort)" "$(downloadedUrls)" "build_telesil_pack downloads the files of TeleSil from the archive of the Computer History Museum"
+
+assertEachRow "grapevine-pack/files" "https://xeroxparcarchive\.computerhistory\.org/[^ ]+![0-9]+ [^ /]+ ${SHA256}" \
+   "tools/grapevine-pack/files pins the copydisk of the Grapevine server to a sha256, with its name"
+assertEachRow "grapevine-pack/packs" "grapevine-(dp0|dp1|new-dp0)\.dsk ${SHA256}" "tools/grapevine-pack/packs pins the packs of the Grapevine servers to a sha256 each"
+assertNoRepeated "grapevine-pack/packs" 1 "tools/grapevine-pack/packs names nothing twice"
+
+installFakeCopydisks
+rm -f "${SANDBOX}/par-calls" "${RECORDED_DOWNLOADS}"
+STATUS=0
+runBuildGrapevinePacks > /dev/null 2>&1 || STATUS=$?
+assertEquals "0" "${STATUS}" "build_grapevine_packs builds the packs of the Grapevine servers to their pinned sha256"
+for GRAPEVINE_PACK in grapevine-dp0.dsk grapevine-dp1.dsk; do
+   assertEquals "$(fakeGrapevinePack "${GRAPEVINE_PACK}")" "$(cat "${CACHE}/converted-disks/${GRAPEVINE_PACK}" 2>&1)" "build_grapevine_packs converts the copydisk of the server into ${GRAPEVINE_PACK}, as it was found"
+done
+assertEquals "$(fakeGrapevinePack grapevine-new-dp0.dsk)" "$(cat "${CACHE}/converted-disks/grapevine-new-dp0.dsk" 2>&1)" "build_grapevine_packs takes the registry and the queues of the used server out of a copy of its drive 0, for a new server"
+assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/grapevine-pack/files")" "$(downloadedUrls)" "build_grapevine_packs downloads the copydisk of the server from the archive of the Computer History Museum"
+assertEquals "3" "$(ls "${CACHE}/converted-disks" | grep -c '^grapevine.*\.dsk$')" "build_grapevine_packs leaves three packs, as the drive 1 of a new server is that of the used one"
+
+rm -rf "${DOWNLOADS}/grapevine" "${CACHE}"/converted-disks/grapevine*
+cut -d ' ' -f 1 "${ROOT}/tools/grapevine-pack/files" > "${FAILING_URLS}"
+STATUS=0
+OUTPUT="$(runBuildGrapevinePacks 2>&1)" || STATUS=$?
+rm -f "${FAILING_URLS}"
+assertEquals "0" "${STATUS}" "build_grapevine_packs goes on without the packs of the servers when their copydisk cannot be downloaded"
+assertContains "${OUTPUT}" "fetch-resources: leaving out the packs of Grapevine, which lack a file that could not be downloaded" "build_grapevine_packs says that it leaves them out"
 
 assertEachRow "beads-pack/files" "https://xeroxparcarchive\.computerhistory\.org/[^ ]+![0-9]+_/[^ /]+ [^ /]+ ${SHA256}" \
    "tools/beads-pack/files pins each file of Beads in the second PARC archive to a sha256, with its name"

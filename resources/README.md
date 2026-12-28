@@ -141,6 +141,10 @@ Every source is pinned, by commit or by digest, so every run produces the same f
    - `tools/beads-pack/`: `beads-sources.dsk44`, with all that an Alto needs to compile Beads (1980), laid out as `tools/tex-pack/` is. `files` has its sources, as they are,
      and four of its drawings, all from the [museum](https://xeroxparcarchive.computerhistory.org/indigo/beads/.index.html). `system-files` has the Mesa 5 compiler,
      from `Mesa5-DP0.dsk44` and `Mesa5-DP1.dsk44`, the two packs of one disk. Only `compile-beads.cm` is ours.
+   - `tools/grapevine-pack/`: the packs of two Grapevine servers (1983), with the registry of PARC as it was found. `files` has the disk of the server Chelois,
+     which its authors kept to make new servers from, in the [museum](https://xeroxparcarchive.computerhistory.org/indigo/grapevine/.index.html). It is a CopyDisk image of two drives, `grapevine-dp0.dsk`
+     and `grapevine-dp1.dsk`. A new server starts from the same disk without its registry, its queues and its mail, as the manual of its administrators says:
+     `grapevine-new-dp0.dsk` is the drive 0 without the files of `files-of-a-used-server`, and its drive 1 is that of Chelois. `packs` pins the three to a sha256.
    - `tools/shazam-pack/`: `shazam-sources.dsk`, a Diablo 31 pack with all that an Alto I needs to make SHAZAM (1975). `pack-files` names what it has, nearly all from
      ContrAlto 2's `animation.dsk`: its OS of 1975, the assembler, the modules of Smalltalk-72 and `shazam.sm`. `files` has, from
      [altorb](https://github.com/sumim/altorb) pinned by commit, the correction of `adisp.sr`, without which its two windows overlap, and `shazamfix.sm`, the definitions that

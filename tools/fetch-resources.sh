@@ -598,6 +598,39 @@ build_beads_pack() {
   verify_sources_pack beads
 }
 
+build_grapevine_packs() {
+  if ! download_files_of grapevine; then
+    log "leaving out the packs of Grapevine, which lack a file that could not be downloaded" >&2
+    return
+  fi
+  convert_grapevine_server
+  empty_grapevine_server
+  verify_grapevine_packs
+}
+
+convert_grapevine_server() {
+  local image0="$CONVERTED_DISKS/grapevine-dp0.dsk" image1="$CONVERTED_DISKS/grapevine-dp1.dsk"
+  "$SPLIT_TWO_DRIVE_COPYDISK" "$(sources_downloads grapevine)/PrimevalServer.bfs" "$image0" "$image1"
+  "$PAR" -1 "$image0" -2 "$image1" -ibfs -wfp -rw > "$image0.log"
+}
+
+empty_grapevine_server() {
+  local image0="$CONVERTED_DISKS/grapevine-new-dp0.dsk" image1="$CACHE/grapevine-new-dp1"
+  local file
+  cp "$CONVERTED_DISKS/grapevine-dp0.dsk" "$image0"
+  cp "$CONVERTED_DISKS/grapevine-dp1.dsk" "$image1"
+  while read -r file; do
+    "$PAR" -1 "$image0" -2 "$image1" -r "$file." -rw >> "$image0.log"
+  done < "$(sources_folder grapevine)/files-of-a-used-server"
+}
+
+verify_grapevine_packs() {
+  local name sha256
+  while read -r name sha256; do
+    verify_conversion "$name" "$CONVERTED_DISKS/$name" "$sha256" || return 1
+  done < "$(sources_folder grapevine)/packs"
+}
+
 build_shazam_pack() {
   local image="$(sources_image shazam)"
   if ! download_files_of shazam; then
@@ -1045,6 +1078,7 @@ main() {
   build_straw_pack
   build_telesil_pack
   build_beads_pack
+  build_grapevine_packs
   build_shazam_pack
   build_simpulafns_pack
   place_disks
