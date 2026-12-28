@@ -31,6 +31,14 @@ public class RunText {
       return path.substring(path.lastIndexOf('/') + 1);
    }
 
+   private static String namesOf(final List<String> packs) {
+      String files = "";
+      for (int index = 0; index < SharedConversions.toInt(packs.size()); index++) {
+         files += (index == 0 ? "" : ", ") + RunText.fileOf(packs.get(SharedConversions.toIndex(index)));
+      }
+      return files;
+   }
+
    private static String scriptFor(final String pack) {
       if (Objects.equals(RunText.fileOf(pack), RunText.IVY_PACK)) {
          return RunText.BUILD_IVY_PACK;
@@ -91,12 +99,13 @@ public class RunText {
       return details;
    }
 
+   public static String builtWithout(final List<String> packs) {
+      return "the app was built without " + RunText.namesOf(packs);
+   }
+
    public static String missingPacks(final List<String> packs) {
-      String files = "";
-      for (int index = 0; index < SharedConversions.toInt(packs.size()); index++) {
-         files += (index == 0 ? "" : ", ") + RunText.fileOf(packs.get(SharedConversions.toIndex(index)));
-      }
-      return "The app was built without " + files + ".\n\nRun " + RunText.scriptsFor(packs) + " and, when it ends, build the app again.";
+      return "The app was built without " + RunText.namesOf(packs) + ".\n\nRun " + RunText.scriptsFor(packs)
+            + " and, when it ends, build the app again.";
    }
 
    public static String notInTheApp(final List<String> packs) {
