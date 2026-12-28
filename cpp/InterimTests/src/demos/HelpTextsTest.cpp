@@ -551,6 +551,7 @@ static const std::map<std::string, std::string> RECIPE_OF_PACK = {
   { "simmos.dsk", "simmos" },
   { "stancsl.dsk", "stanford-disk" },
   { "straw.dsk44", "straw" },
+  { "telesil.dsk44", "telesil" },
   { "tex.dsk44", "tex" },
   { "ugh.dsk", "ugh" },
   { "viewdata.dsk", "viewdata" }
