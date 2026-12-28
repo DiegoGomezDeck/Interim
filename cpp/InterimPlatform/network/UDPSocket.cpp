@@ -56,6 +56,12 @@ sockaddr_in UDPSocket::endpointOf(const std::string& address, int port) {
   return endpoint;
 }
 
+std::string UDPSocket::addressOf(const sockaddr_in& endpoint) {
+  char address[INET_ADDRSTRLEN] = {};
+  inet_ntop(AF_INET, &endpoint.sin_addr, address, sizeof(address));
+  return address;
+}
+
 int UDPSocket::localPort() const {
   return _localPort;
 }

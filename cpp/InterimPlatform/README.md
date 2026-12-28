@@ -56,7 +56,9 @@ library (files, exceptions).
   never to the peer of its own name, and delivers every datagram that comes in. When it cannot send to a peer it
   loses that datagram, as a packet is lost on a cable, still sends it to the other peers and tells its
   `CableObserver` the peer's name, so a host can log it (`NoCableObserver`, Null Object, until one
-  registers). The iOS app joins and leaves its peers as Bonjour finds and loses them (`iOS/README.md`, Ethernet).
+  registers), and it tells its `PeerObserver` each peer that joins or leaves (`NoPeerObserver`, Null Object). `PeerCableLog`
+  is both observers: it writes them to a `LogSink`, and a peer that no packet reaches only once, until it joins or leaves.
+  The iOS app joins and leaves its peers as Bonjour finds and loses them (`iOS/README.md`, Ethernet).
 - `running/`: `AltoRun` is the `alto-run` command: it runs a run file's Alto with no screen, at real time, for the
   seconds it is given, on the host address it is given in octal (checked as `HostAddress` checks a run's) or the run's, its PROMs from ContrAlto 2's ROM folder of the restricted resources (`ROMFolderPROMs` in
   `files/`: a system's PROMs from its folder, the dispatch PROMs from the ROM folder) and its packs from them too,

@@ -28,6 +28,7 @@ private:
   static std::string pack(int unit, const std::string& path);
 
   static std::string fileOf(const std::string& path);
+  static std::string namesOf(const std::vector<std::string>& packs);
 
   static std::string scriptFor(const std::string& pack);
 
@@ -40,6 +41,7 @@ private:
 public:
   static std::vector<std::string> details(const Run& run);
 
+  static std::string builtWithout(const std::vector<std::string>& packs);
   static std::string missingPacks(const std::vector<std::string>& packs);
 
   static std::string notInTheApp(const std::vector<std::string>& packs);

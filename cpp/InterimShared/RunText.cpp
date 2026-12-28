@@ -88,12 +88,20 @@ std::string RunText::scriptsFor(const std::vector<std::string>& packs) {
   return withScript(shazam, BUILD_POPLAR_PACK, packs);
 }
 
-std::string RunText::missingPacks(const std::vector<std::string>& packs) {
+std::string RunText::namesOf(const std::vector<std::string>& packs) {
   std::string files = "";
   for (int index = 0; index < SharedConversions::toInt(packs.size()); index++) {
     files += (index == 0 ? "" : ", ") + fileOf(packs[SharedConversions::toIndex(index)]);
   }
-  return "The app was built without " + files + ".\n\nRun " + scriptsFor(packs) + " and, when it ends, build the app again.";
+  return files;
+}
+
+std::string RunText::builtWithout(const std::vector<std::string>& packs) {
+  return "the app was built without " + namesOf(packs);
+}
+
+std::string RunText::missingPacks(const std::vector<std::string>& packs) {
+  return "The app was built without " + namesOf(packs) + ".\n\nRun " + scriptsFor(packs) + " and, when it ends, build the app again.";
 }
 
 std::string RunText::notInTheApp(const std::vector<std::string>& packs) {

@@ -5,6 +5,7 @@
 #include "fakes/EthernetPacketWords.hpp"
 #include "fakes/FailingSocketCalls.hpp"
 #include "fakes/PacketReceiverSpy.hpp"
+#include "fakes/PeerObserverSpy.hpp"
 #include "network/PeerCable.hpp"
 
 #include <arpa/inet.h>
@@ -210,4 +211,18 @@ TEST_CASE("PeerCable refuses a socket it cannot make non-blocking, as receivePen
 TEST_CASE("PeerCable refuses a socket whose bound port it cannot learn, as Bonjour advertises that port to the peers") {
   const FailingSocketCalls calls("getsockname");
   CHECK_THROWS_WITH_AS(PeerCable(calls, ANY_FREE_PORT), "no UDP socket port", std::runtime_error);
+}
+
+TEST_CASE("PeerCable tells its peer observer who joins and who leaves, once each, and never itself") {
+  PeerCable       cable(ANY_FREE_PORT);
+  PeerObserverSpy observer;
+  cable.registerPeerObserver(&observer);
+  cable.nameItself("own");
+  cable.joinPeer("own", LOOPBACK, 1);
+  cable.joinPeer("iPad", "192.168.1.20", 1);
+  cable.joinPeer("iPad", "192.168.1.20", 1);
+  cable.leavePeer("iPad");
+  cable.leavePeer("iPad");
+  CHECK(observer.joined() == std::vector<std::string>{"iPad at 192.168.1.20"});
+  CHECK(observer.left() == std::vector<std::string>{"iPad at 192.168.1.20"});
 }

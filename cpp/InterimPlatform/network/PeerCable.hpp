@@ -4,7 +4,9 @@
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/PacketReceiver.hpp"
 #include "network/CableObserver.hpp"
+#include "network/NoPeerObserver.hpp"
 #include "network/PacketSocket.hpp"
+#include "network/PeerObserver.hpp"
 #include "network/SocketCalls.hpp"
 #include "session/EthernetCable.hpp"
 
@@ -18,6 +20,8 @@ private:
   PacketSocket                       _socket;
   std::map<std::string, sockaddr_in> _peers;
   std::string                        _ownName;
+  NoPeerObserver                     _noPeerObserver;
+  PeerObserver*                      _peerObserver;
 
 public:
   explicit PeerCable(int localPort);
@@ -37,6 +41,8 @@ public:
   void leavePeer(const std::string& name);
 
   void registerObserver(CableObserver* observer);
+
+  void registerPeerObserver(PeerObserver* observer);
 
   void registerReceiver(PacketReceiver* receiver) override;
 

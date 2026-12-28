@@ -17,6 +17,14 @@ Speed::Speed(long long cycles, double millis, int frames, double frameMillis) :
 {
 }
 
+long long Speed::cycles() const {
+  return _cycles;
+}
+
+double Speed::millis() const {
+  return _millis;
+}
+
 double Speed::cyclesPerSecond() const {
   return static_cast<double>(_cycles) * MILLIS_PER_SECOND / _millis;
 }

@@ -84,6 +84,11 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   (Strategy; `DeviceRandomSource` draws from the device's entropy) draws when the run is on the default 42B, so two
   devices that start the same run propose different stations.
 - Speed (`session/`): `Speed`, `SpeedMeter`, `SpeedText`.
+- Log (`log/`): what the apps log, one line for each event and never one a second. `LogText` has the texts, each after
+  `Interim:`, and `LogSink` (Strategy) is where a platform writes them: `LogSink_iOS` with `os_log`, `LogSink_Emscripten`
+  in the browser's console. `RoomLog` logs a room: each Alto that is ready or halts, by its label, the waits of the
+  host for the room's lock (it is a `RoomLockObserver`), and, by its `RoomPace`, one line when the room turns slow, after an Alto has
+  been below real time for 10 seconds, and one when every Alto has been back in real time for 10 seconds.
 - Input (`input/`): the core has the `PacedInput` of an Alto, which `input()` gives (its `InputPacer` and `PastedText`, and a `MouseHand`; its `InputRest` is their `InputObserver`, so that an Alto nobody touches does not ask them every cycle whether they are at rest), `MouseHand` (the hand on the core's
   `AIMMouse`, whose two encoders MADR.A32 decodes on every MOUSE read with no pacing of its own: it turns them count by
   count, a host move spread over half a field, never faster than a count every two MRT wakeups, 448 cycles, so that
@@ -222,6 +227,7 @@ Used by `cpp/InterimTests` (its tests are in `src/host/`, in the same subfolders
 folder is split into subfolders by the decision each hides, as the core is:
 
 - `session/`: running a run's Alto at real time, its speed and the Ethernet cable it is plugged into.
+- `log/`: the events the apps log and their texts, and the interface each platform writes them with.
 - `screen/`: the Alto's screen as pixels, and its scaling on a page.
 - `audio/`: the Alto's samples resampled to an audio output's rate.
 - `input/`: what a host's keyboard, mouse and pointer press and move, paced.

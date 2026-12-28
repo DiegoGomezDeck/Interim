@@ -28,6 +28,10 @@ TEST_CASE("RunText explains which packs the app lacks and how to put them in it"
         "The app was built without xmst76.dsk44, st76.dsk.\n\nRun ./fetch-resources.sh and, when it ends, build the app again.");
 }
 
+TEST_CASE("RunText names in one line the packs the app was built without") {
+  CHECK(RunText::builtWithout({"disks/diablo/good/xmst76.dsk44", "disks/diablo/good/st76.dsk"}) == "the app was built without xmst76.dsk44, st76.dsk");
+}
+
 TEST_CASE("RunText sends who lacks the pack of Ivy, which no archive has, to the script that builds it, after the one that fetches the others when they are missing too") {
   CHECK(RunText::missingPacks({"disks/trident/ivy.dsk300"}) ==
         "The app was built without ivy.dsk300.\n\nRun ./build-ivy-pack.sh and, when it ends, build the app again.");

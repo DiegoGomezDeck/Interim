@@ -26,3 +26,9 @@ TEST_CASE("Speed is below real time when its ratio, to two decimals as shown, is
   CHECK_FALSE(Speed(5880000, 1000, 60, 600).isBelowRealTime());
   CHECK_FALSE(Speed(7117647, 1000, 60, 600).isBelowRealTime());
 }
+
+TEST_CASE("Speed keeps the cycles and the time it was measured over, for whoever sends it to another thread") {
+  const Speed speed(5880000, 1000, 60, 600);
+  CHECK(speed.cycles() == 5880000);
+  CHECK(speed.millis() == 1000);
+}

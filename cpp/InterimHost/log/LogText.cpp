@@ -1,0 +1,91 @@
+#include "LogText.hpp"
+
+#include "session/SpeedText.hpp"
+
+#include <cctype>
+#include <cmath>
+
+
+static const std::string PREFIX            = "Interim: ";
+static const std::string MILLIS            = " ms";
+static const double      MILLIS_PER_SECOND = 1000;
+
+std::string LogText::of(const std::string& event) {
+  return PREFIX + event;
+}
+
+std::string LogText::quoted(const std::string& name) {
+  return "\"" + name + "\"";
+}
+
+std::string LogText::rounded(double number) {
+  return std::to_string(std::lround(number));
+}
+
+std::string LogText::version(const std::string& version) {
+  std::string line = version.substr(0, version.find('\n'));
+  if (!line.empty()) {
+    line[0] = (char) std::tolower((unsigned char) line[0]);
+  }
+  return of(line);
+}
+
+std::string LogText::starts(const Room& room, const std::string& start) {
+  return of("room " + quoted(room.name()) + " starts, " + std::to_string(room.size()) + (room.size() == 1 ? " Alto" : " Altos") + ", from " + start);
+}
+
+std::string LogText::startsFromScratch(const Room& room) {
+  return starts(room, "scratch");
+}
+
+std::string LogText::startsFromSnapshot(const Room& room, const std::string& snapshot) {
+  return starts(room, "the snapshot " + quoted(snapshot));
+}
+
+std::string LogText::notStarted(const std::string& reason) {
+  return of("room not started: " + reason);
+}
+
+std::string LogText::ready(const std::string& alto, double millis) {
+  return of(alto + " is ready in " + rounded(millis) + MILLIS);
+}
+
+std::string LogText::slow(const Speed& speed) {
+  return of("room is slow: " + SpeedText::ratio(speed) + " real time");
+}
+
+std::string LogText::backToRealTime(double slowMillis) {
+  return of("room is back to real time after " + rounded(slowMillis / MILLIS_PER_SECOND) + " s");
+}
+
+std::string LogText::halted(const std::string& alto, const std::string& reason, long long cycles) {
+  return of(alto + " halted at cycle " + std::to_string(cycles) + ": " + reason);
+}
+
+std::string LogText::hostWaited(double millis) {
+  return of("the screen and the input waited for the Altos " + rounded(millis) + MILLIS);
+}
+
+std::string LogText::snapshotSaved(const std::string& snapshot) {
+  return of("snapshot " + quoted(snapshot) + " saved");
+}
+
+std::string LogText::snapshotNotSaved(const std::string& reason) {
+  return of("snapshot not saved: " + reason);
+}
+
+std::string LogText::snapshotRefused(const std::string& snapshot, const std::string& reason) {
+  return of("snapshot " + quoted(snapshot) + " refused: " + reason);
+}
+
+std::string LogText::peerJoined(const std::string& address) {
+  return of("peer " + address + " joined the cable");
+}
+
+std::string LogText::peerLeft(const std::string& address) {
+  return of("peer " + address + " left the cable");
+}
+
+std::string LogText::couldNotSendTo(const std::string& peer) {
+  return of("could not send a packet to " + peer);
+}

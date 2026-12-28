@@ -29,6 +29,8 @@ public:
 
   static sockaddr_in endpointOf(const std::string& address, int port);
 
+  static std::string addressOf(const sockaddr_in& endpoint);
+
   int localPort() const;
 
   void enableBroadcast() const;

@@ -12,6 +12,10 @@ private:
 public:
   Speed(long long cycles, double millis, int frames, double frameMillis);
 
+  long long cycles() const;
+
+  double millis() const;
+
   double cyclesPerSecond() const;
 
   double realTimeRatio() const;
