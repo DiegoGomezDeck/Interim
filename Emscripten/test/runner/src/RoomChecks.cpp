@@ -201,6 +201,9 @@ const std::string RoomChecks::BROWSER_EVENTS_ON_THE_SCREEN       = R"js(() => {
       keysetKey:     taken(new KeyboardEvent('keydown', init({ code: 'F5', key: 'F5' }))),
       keyItLacks:    taken(new KeyboardEvent('keydown', init({ code: 'F12', key: 'F12' }))),
       pasteShortcut: taken(new KeyboardEvent('keydown', init({ code: 'KeyV', key: 'v', ctrlKey: true, metaKey: true }))),
+      commandKey:    taken(new KeyboardEvent('keydown', init({ code: 'KeyC', key: 'c', metaKey: true }))),
+      commandKeyset: taken(new KeyboardEvent('keydown', init({ code: 'F6', key: 'F6', metaKey: true }))),
+      commandKeyUp:  taken(new KeyboardEvent('keyup', init({ code: 'KeyA', key: 'a', metaKey: true }))),
       paste:         taken(new ClipboardEvent('paste', init({ clipboardData: clipboard }))),
       optionClick:   taken(new MouseEvent('mousedown', init({ button: 0, altKey: true }))),
       backButton:    taken(new MouseEvent('mousedown', init({ button: 3 }))),
@@ -551,10 +554,10 @@ void RoomChecks::testRoomPageTakesFromTheBrowserOnlyWhatAnAltoTakes(Report& repo
   const Room room(_tests, Room::XMSMALL_RUN, { { "**/ROM/AltoII/*", Route::neverAnswered() } });
   room.page().waitedForFunction("() => document.getElementById('altoScreen0') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const JSON events = room.page().evaluate(BROWSER_EVENTS_ON_THE_SCREEN);
-  report.check("room: the focused Alto takes from the browser its keys, its keyset keys, a pasted text, its mouse buttons and the context menu, and leaves it the keys and buttons the Alto lacks and the paste shortcut",
-               events["taken"].stringify() == R"json({"key":true,"keyUp":true,"keysetKey":true,"keyItLacks":false,"pasteShortcut":false,"paste":true,"optionClick":true,"backButton":false,"contextMenu":true})json", events["taken"].stringify());
-  report.check("room: the page sends the focused Alto the code of a key, the text of a paste and the button of a click, with its Option key",
-               events["sent"].stringify() == R"json([["keyDown","KeyA",false],["keyUp","KeyA",false],["keyDown","F5",false],["paste","Hi",false],["mouseDown",0,true]])json", events["sent"].stringify());
+  report.check("room: the focused Alto takes from the browser its keys, its keyset keys, a pasted text, its mouse buttons and the context menu, and leaves it the keys and buttons the Alto lacks, the paste shortcut and every key pressed with Command down",
+               events["taken"].stringify() == R"json({"key":true,"keyUp":true,"keysetKey":true,"keyItLacks":false,"pasteShortcut":false,"commandKey":false,"commandKeyset":false,"commandKeyUp":true,"paste":true,"optionClick":true,"backButton":false,"contextMenu":true})json", events["taken"].stringify());
+  report.check("room: the page sends the focused Alto the code of a key, also of one let go with Command down, the text of a paste and the button of a click, with its Option key",
+               events["sent"].stringify() == R"json([["keyDown","KeyA",false],["keyUp","KeyA",false],["keyDown","F5",false],["keyUp","KeyA",false],["paste","Hi",false],["mouseDown",0,true]])json", events["sent"].stringify());
   room.checkNoPageErrors(report);
 }
 

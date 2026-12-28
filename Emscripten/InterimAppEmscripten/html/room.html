@@ -905,9 +905,13 @@
         sendToTheFocusedAlto({ kind: "releaseAll" });
       }
 
+      function isTheBrowsers(keyDown) {
+        return keyDown.metaKey || Module.isPasteShortcut(keyDown.key, keyDown.ctrlKey, keyDown.metaKey);
+      }
+
       function takeKey(kind) {
         return function(event) {
-          if (isInTheControls(event.target) || kind === "keyDown" && Module.isPasteShortcut(event.key, event.ctrlKey, event.metaKey)) {
+          if (isInTheControls(event.target) || kind === "keyDown" && isTheBrowsers(event)) {
             return;
           }
           if (Module.takesKey(event.code)) {
