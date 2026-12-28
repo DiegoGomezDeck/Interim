@@ -1,0 +1,24 @@
+-- IdleKeys.mesa  2026, Interim
+DIRECTORY
+  IdleDefs USING [],
+  StreamDefs USING [GetDefaultKey, StreamHandle];
+
+IdleKeys: PROGRAM IMPORTS StreamDefs EXPORTS IdleDefs =
+  BEGIN OPEN StreamDefs;
+
+  keys: StreamHandle = GetDefaultKey[];
+  getKey: PROCEDURE [StreamHandle] RETURNS [UNSPECIFIED] = keys.get;
+  idle: PROCEDURE;
+
+  SetIdleProc: PUBLIC PROCEDURE [proc: PROCEDURE] =
+    BEGIN idle _ proc; keys.get _ GetKeyIdling END;
+
+  ResetIdleProc: PUBLIC PROCEDURE = BEGIN keys.get _ getKey END;
+
+  GetKeyIdling: PROCEDURE [stream: StreamHandle] RETURNS [UNSPECIFIED] =
+    BEGIN
+    WHILE stream.endof[stream] DO idle[] ENDLOOP;
+    RETURN[getKey[stream]]
+    END;
+
+  END.

@@ -1,0 +1,21 @@
+--- a/TeleSilPup.mesa
++++ b/TeleSilPup.mesa
+@@ -8,0 +9 @@
++  IdleDefs: FROM "IdleDefs",
+@@ -13 +13,0 @@
+-  StreamDefs: FROM "StreamDefs",
+@@ -21 +21 @@
+-    IODefs, OldPupDefs, SchedDefs, StreamDefs, StringDefs, SystemDefs,
++    IdleDefs, InlineDefs, IODefs, OldPupDefs, SchedDefs, StringDefs, SystemDefs,
+@@ -216 +216 @@
+-	    IF address=[pupVector.myNetwork, pupVector.myHost] OR address=[-1,0] THEN
++	    IF address=[pupVector.myNetwork, pupVector.myHost] OR address=[177777B,0] THEN
+@@ -265 +265 @@
+-  StreamDefs.SetIdleProc[SchedDefs.ScheduleeYields]; -- Idle process for keyboard input
++  IdleDefs.SetIdleProc[SchedDefs.ScheduleeYields]; -- Idle process for keyboard input
+@@ -282 +282 @@
+-      BEGIN cmd _ [control[grant, [-1,0]]]; SendCmd[@cmd] END;
++      BEGIN cmd _ [control[grant, [177777B,0]]]; SendCmd[@cmd] END;
+@@ -288 +288 @@
+-  StreamDefs.ResetIdleProc;  -- Reset idle process for keyboard input
++  IdleDefs.ResetIdleProc;  -- Reset idle process for keyboard input

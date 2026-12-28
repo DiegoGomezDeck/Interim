@@ -1,0 +1,18 @@
+-- SchedDefs.mesa  2026, Interim
+-- The coroutine scheduler that TeleSilResident implements; the file of 1977 is lost
+DIRECTORY
+  ControlDefs USING [ControlLink];
+
+SchedDefs: DEFINITIONS =
+  BEGIN
+
+  SchedHandle: TYPE = POINTER TO SchedObject;
+  SchedObject: TYPE = RECORD [
+    next, previous: SchedHandle,
+    returnlink: ControlDefs.ControlLink];
+
+  ScheduleeCreate: PROCEDURE [
+    proc: PROCEDURE [UNSPECIFIED], arg: UNSPECIFIED];
+  ScheduleeYields: PROCEDURE;
+
+  END.

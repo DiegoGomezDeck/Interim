@@ -1,0 +1,18 @@
+--- a/TeleSilIO.mesa
++++ b/TeleSilIO.mesa
+@@ -17,5 +16,0 @@
+-DEFINITIONS FROM 
+-  StreamDefs,	-- StreamHandle, CreateWordStream, ReadBlock,
+-		-- WriteBlock, destroy, get, put, endof
+-  SegmentDefs;	-- FileHandle, InsertFile, Read, Write, Append
+-
+@@ -25 +20 @@
+-    DirectoryDefs, IODefs, SegmentDefs, StreamDefs, StringDefs, SystemDefs,
++    DirectoryDefs, InlineDefs, IODefs, SegmentDefs, StreamDefs, StringDefs, SystemDefs,
+@@ -29,0 +25,3 @@
++  StreamDefs,	-- StreamHandle, CreateWordStream, ReadBlock,
++		-- WriteBlock, destroy, get, put, endof
++  SegmentDefs,	-- FileHandle, InsertFile, Read, Write, Append
+@@ -307 +305 @@
+-	IF fchar>'Z THEN fchar _ LOOPHOLE[BITAND[LOOPHOLE[fchar], 137B]];
++	IF fchar>'Z THEN fchar _ LOOPHOLE[BITAND[LOOPHOLE[fchar, CARDINAL], 137B]];

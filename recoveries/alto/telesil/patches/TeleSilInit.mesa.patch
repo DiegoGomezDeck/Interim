@@ -1,0 +1,44 @@
+--- a/TeleSilInit.mesa
++++ b/TeleSilInit.mesa
+@@ -4 +3,0 @@
+-  IODefs: FROM "IODefs",
+@@ -14 +13 @@
+-    IODefs, SegmentDefs, StringDefs, SystemDefs, TeleSilProcDefs
++    SegmentDefs, StringDefs, SystemDefs, TeleSilProcDefs
+@@ -78,13 +77,15 @@
+-FontRequests: ARRAY FontNumber OF short ImageDefs.FileRequest _ [
+-  [file: NIL, access: SegmentDefs.Read, link:,
+-    body: short[fill:, name: "Helvetica10.al."]],
+-  [file: NIL, access: SegmentDefs.Read, link:,
+-    body: short[fill:, name: "Helvetica8.al."]],
+-  [file: NIL, access: SegmentDefs.Read, link:,
+-    body: short[fill:, name: "Helvetica12.al."]],
+-  [file: NIL, access: SegmentDefs.Read, link:,
+-    body: short[fill:, name: "Arrows10.al."]]];
+-
+-DefaultFontRequest: short ImageDefs.FileRequest _ [
+-  file: NIL, access: SegmentDefs.Read, link:,
+-  body: short[fill:, name: "SysFont.al."]];
++FontRequests: ARRAY FontNumber OF ImageDefs.FileRequest _ [
++  [link: NIL, file: NIL, access: SegmentDefs.Read, name: "Helvetica10.al"],
++  [link: NIL, file: NIL, access: SegmentDefs.Read, name: "Helvetica8.al"],
++  [link: NIL, file: NIL, access: SegmentDefs.Read, name: "Helvetica12.al"],
++  [link: NIL, file: NIL, access: SegmentDefs.Read, name: "Arrows10.al"]];
++
++DefaultFontRequest: ImageDefs.FileRequest _
++  [link: NIL, file: NIL, access: SegmentDefs.Read, name: "SysFont.al"];
++
++FindFile: PROCEDURE[request: POINTER TO ImageDefs.FileRequest] =
++    BEGIN
++    request.file _ SegmentDefs.NewFile[
++      request.name, request.access, SegmentDefs.OldFileOnly
++      ! SegmentDefs.FileNameError => CONTINUE]
++    END;
+@@ -95,2 +96,2 @@
+-    FOR i IN FontNumber DO ImageDefs.AddFileRequest[@FontRequests[i]]; ENDLOOP;
+-    ImageDefs.AddFileRequest[@DefaultFontRequest];
++    FOR i IN FontNumber DO FindFile[@FontRequests[i]]; ENDLOOP;
++    FindFile[@DefaultFontRequest];
+@@ -119,2 +119,0 @@
+-START IODefs.StreamIO[NIL, NIL]; -- also starts keyboard process
+-STOP; -- wait for restart after looking up files

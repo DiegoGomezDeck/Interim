@@ -1,0 +1,81 @@
+--- a/TeleSilResident.mesa
++++ b/TeleSilResident.mesa
+@@ -8,0 +9 @@
++  BitBltDefs: FROM "BitBltDefs",
+@@ -11,0 +13,2 @@
++  FrameDefs: FROM "FrameDefs",
++  FrameOps: FROM "FrameOps",
+@@ -25,3 +27,0 @@
+-DEFINITIONS FROM
+-  InlineDefs;  -- BITAND, BITOR, BITXOR, BITNOT, BITSHIFT
+-
+@@ -29 +29 @@
+-TeleSilResident: PROGRAM
++TeleSilResident: MONITOR
+@@ -31,2 +31,2 @@
+-    DisplayDefs, FontDefs, IODefs, MiscDefs, ProcessDefs,
+-    SegmentDefs, StreamDefs, SystemDefs, TeleSilProcDefs
++    BitBltDefs, DisplayDefs, FontDefs, FrameDefs, FrameOps, InlineDefs, IODefs,
++    MiscDefs, ProcessDefs, RectangleDefs, SegmentDefs, StreamDefs, SystemDefs, TeleSilProcDefs
+@@ -35 +35,3 @@
+-OPEN TeleSilDefs;
++OPEN
++  InlineDefs,  -- BITAND, BITOR, BITXOR, BITNOT, BITSHIFT
++  TeleSilDefs;
+@@ -40,2 +42,2 @@
+-pMouseCoord: POINTER TO Coord= @MEMORY[424B];
+-MouseLoc: POINTER TO WORD= @MEMORY[177030B];
++pMouseCoord: POINTER TO Coord= LOOPHOLE[424B];
++MouseLoc: POINTER TO WORD= LOOPHOLE[177030B];
+@@ -64,3 +66,3 @@
+-IntMask: POINTER TO WORD = @MEMORY[421B];
+-pCursorCoord: POINTER TO Coord = @MEMORY[426B];
+-pCursorBM: POINTER TO CursorBitMap = @MEMORY[431B];
++IntMask: POINTER TO WORD = LOOPHOLE[421B];
++pCursorCoord: POINTER TO Coord = LOOPHOLE[426B];
++pCursorBM: POINTER TO CursorBitMap = LOOPHOLE[431B];
+@@ -84,2 +86,6 @@
+-TrackCursor: PROCEDURE=
+-  BEGIN  -- This is a process running at interrupt level 3 (every 1/60 sec)
++cursorLevel: ProcessDefs.InterruptLevel = 8;
++cursorPriority: ProcessDefs.Priority = 5;
++retrace: CONDITION;
++
++TrackCursor: ENTRY PROCEDURE=
++  BEGIN  -- This is a process running at interrupt level 8 (every 1/60 sec)
+@@ -89 +95 @@
+-    ProcessDefs.BLOCK
++    WAIT retrace
+@@ -123 +129 @@
+-DCBorg: POINTER TO RectangleDefs.DCBptr= @MEMORY[420B];
++DCBorg: POINTER TO RectangleDefs.DCBptr= LOOPHOLE[420B];
+@@ -127 +133,2 @@
+-BitBlt: MACHINE CODE [POINTER TO BBT] = LOOPHOLE[RectangleDefs.HardwareBitBlt];
++BitBlt: PROCEDURE [table: POINTER TO BBT] = INLINE
++  BEGIN BitBltDefs.BITBLT[LOOPHOLE[table]] END;
+@@ -225 +232 @@
+-  p _ p + BITAND[LOOPHOLE[p], 1];
++  p _ p + BITAND[LOOPHOLE[p, CARDINAL], 1];
+@@ -343 +350 @@
+-  self: FrameHandle _ REGISTER[Lreg];
++  self: FrameHandle _ FrameOps.MyLocalFrame[];
+@@ -346 +353 @@
+-  self.returnlink _ [frame[NULLFrame]];
++  self.returnlink _ [frame[NullFrame]];
+@@ -361 +368,2 @@
+-  self: FrameHandle _ REGISTER[Lreg];
++  self: FrameHandle _ FrameOps.MyLocalFrame[];
++  ProcessDefs.Yield[]; -- the Pup package runs in processes of its own
+@@ -369,0 +378,2 @@
++savedPriority: ProcessDefs.Priority;
++
+@@ -371,2 +381,7 @@
+-ProcessDefs.ActivateProcess[ProcessDefs.CreateProcessFromProcedure[TrackCursor, 3]];
+-IntMask^ _ BITOR[IntMask^, 10B];
++FrameDefs.MakeCodeResident[FrameDefs.GlobalFrame[TeleSilProcDefs.TeleSilResident]];
++savedPriority _ ProcessDefs.GetPriority[];
++ProcessDefs.SetPriority[cursorPriority];
++ProcessDefs.Detach[FORK TrackCursor];
++ProcessDefs.SetPriority[savedPriority];
++ProcessDefs.CV[cursorLevel] _ @retrace;
++IntMask^ _ BITOR[IntMask^, BITSHIFT[1, cursorLevel]];

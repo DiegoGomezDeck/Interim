@@ -1,0 +1,40 @@
+-- RectangleDefs.mesa  2026, Interim
+-- The part of the Mesa 3 interface of 1977 that TeleSil uses, over Mesa 6
+DIRECTORY
+  AltoDisplay USING [DCB, DCBHandle];
+
+RectangleDefs: DEFINITIONS =
+  BEGIN
+
+  BMptr: TYPE = POINTER;
+
+  DCBptr: TYPE = AltoDisplay.DCBHandle;
+  DCBnil: DCBptr = LOOPHOLE[0];
+
+  FCD: TYPE = MACHINE DEPENDENT RECORD [
+    widthORext: [0..77777B],
+    hasNoExtension: BOOLEAN,
+    height: [0..377B],
+    displacement: [0..377B]];
+  FCDptr: TYPE = POINTER TO FCD;
+
+  FontArray: TYPE = ARRAY [0..255] OF FCDptr;
+  FAptr: TYPE = POINTER TO FontArray;
+
+  FontHeader: TYPE = MACHINE DEPENDENT RECORD [
+    MaxHeight: CARDINAL,
+    variableWidth: BOOLEAN,
+    blank: [0..177B],
+    MaxWidth: [0..377B]];
+
+  Font: TYPE = MACHINE DEPENDENT RECORD [
+    FHeader: FontHeader,
+    FCDptrs: FontArray];
+  Fptr: TYPE = POINTER TO Font;
+
+  CONVERT: PROCEDURE [
+    char: CHARACTER, font: FAptr, dwa: BMptr, wordsPerLine: CARDINAL,
+    dba: [0..15]]
+    RETURNS [width: CARDINAL, newDba: [0..15], newDwa: BMptr];
+
+  END.

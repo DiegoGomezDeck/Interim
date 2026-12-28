@@ -1,0 +1,3 @@
+Compiler /-p RectangleDefs SchedDefs IdleDefs OldPupDefs TeleSilDefs TeleSilProcDefs Rectangles IdleKeys OldPup TeleSilResident TeleSilInit TeleSilDisplay TeleSilIO TeleSilPup TeleSilMain
+Mesa.image Binder TeleSil
+// TeleSil is compiled

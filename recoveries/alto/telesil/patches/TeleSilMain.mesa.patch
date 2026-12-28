@@ -1,0 +1,34 @@
+--- a/TeleSilMain.mesa
++++ b/TeleSilMain.mesa
+@@ -12,0 +13 @@
++  MiscDefs: FROM "MiscDefs",
+@@ -20,5 +20,0 @@
+-DEFINITIONS FROM
+-  StreamDefs,  -- StreamHandle, GetDefaultKey, endof, get
+-  SystemDefs,  -- AllocateHeapNode, AllocateHeapString, FreeHeapNode
+-  IODefs;  -- DEL, CR, StreamIO
+-
+@@ -29 +25,2 @@
+-    IODefs, StreamDefs, StringDefs, SystemDefs, TeleSilProcDefs
++    ImageDefs, InlineDefs, IODefs, MiscDefs, StreamDefs, StringDefs, SystemDefs,
++    TeleSilProcDefs
+@@ -32,0 +30,3 @@
++  StreamDefs,  -- StreamHandle, GetDefaultKey, endof, get
++  SystemDefs,  -- AllocateHeapNode, AllocateHeapString, FreeHeapNode
++  IODefs,  -- DEL, CR, StreamIO
+@@ -59 +59 @@
+-    IF ch IN ['a..'z] THEN LOOPHOLE[InlineDefs.BITAND[LOOPHOLE[ch], 337B]]
++    IF ch IN ['a..'z] THEN LOOPHOLE[InlineDefs.BITAND[LOOPHOLE[ch, CARDINAL], 337B]]
+@@ -82 +82 @@
+-    area => rover^ _ Object[next: , zone:, state: , body: area[]];
++    area => rover^ _ Object[next: , zone:, state: , body: area[shade: ]];
+@@ -557 +557 @@
+-CallDebugger: MACHINE CODE = INLINE[347B, 54B]; -- KFCB, sCallDebugger
++CallDebugger: PROCEDURE = BEGIN MiscDefs.CallDebugger["TeleSil"] END;
+@@ -652,0 +653 @@
++DCBorg: POINTER TO RectangleDefs.DCBptr= LOOPHOLE[420B];
+@@ -654,2 +655,2 @@
+-typeScriptDCB _ MEMORY[420B];
+-MEMORY[420B] _ RectangleDefs.DCBnil; -- Make display come up white
++typeScriptDCB _ DCBorg^;
++DCBorg^ _ RectangleDefs.DCBnil; -- Make display come up white

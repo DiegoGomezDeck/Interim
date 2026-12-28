@@ -1,0 +1,5 @@
+--- a/TeleSilDisplay.mesa
++++ b/TeleSilDisplay.mesa
+@@ -20 +20 @@
+-    DirectoryDefs, SegmentDefs, StringDefs, IODefs,
++    DirectoryDefs, RectangleDefs, SegmentDefs, StringDefs, IODefs,
