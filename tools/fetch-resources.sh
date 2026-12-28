@@ -63,7 +63,7 @@ readonly PACK_REPAIRS="$ROOT/tools/pack-repairs"
 readonly REPAIR_PACK_SECTOR="$ROOT/tools/repair-pack-sector"
 readonly GYPSY_FILES="$ROOT/tools/gypsy-pack/files"
 readonly GYPSY_PACK="$ROOT/tools/gypsy-pack/pack"
-readonly GYPSY_BASE_PACK="$CONTRALTO2/Contralto/Disks/music.dsk"
+readonly MUSIC_SYSTEM_PACK="$CONTRALTO2/Contralto/Disks/music.dsk"
 readonly FILES_GYPSY_REPLACES="chrisrock.sv2. emusic.sv2. fbrand3.sv2. feasting.sv2. ftest.sv2."
 readonly ANIMATION_PACK="$CONTRALTO2/Contralto/Disks/animation.dsk"
 readonly DOWNLOADS="$CACHE/downloads"
@@ -476,7 +476,7 @@ build_gypsy_pack() {
     return
   fi
   image="$CONVERTED_DISKS/$name"
-  cp "$GYPSY_BASE_PACK" "$image"
+  cp "$MUSIC_SYSTEM_PACK" "$image"
   : > "$image.log"
   remove_files "$image" $FILES_GYPSY_REPLACES
   insert_gypsy_files "$image"
@@ -604,6 +604,7 @@ build_shazam_pack() {
     return
   fi
   extract_animation_files
+  extract_animation_movie
   correct_animation_files
   insert_shazam_files "$image"
   "$PREPARE_PACK_FOR_1975_OS" "$image"
@@ -615,6 +616,11 @@ extract_animation_files() {
   rm -rf "$files"
   mkdir -p "$files"
   (cd "$files" && "$PAR" -1 "$ANIMATION_PACK" -s > extraction.log 2>&1) || true
+}
+
+extract_animation_movie() {
+  local files="$(sources_files shazam)"
+  "$PAR" -1 "$MUSIC_SYSTEM_PACK" -e basketball.movie. "$files/basketball.movie." >> "$files/extraction.log"
 }
 
 correct_animation_files() {

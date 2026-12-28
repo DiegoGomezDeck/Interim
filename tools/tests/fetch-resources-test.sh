@@ -209,6 +209,7 @@ fakeShazamPack() {
          VMEM) echo "VMEM. from OVMEM. of animation.dsk" ;;
          AALLDEFS) printf "AALLDEFS. from to print.\r\nto show.\r\n'*****Keyboard translation*****\r\n^h60.^f0.'\r\n" ;;
          shazamfix.sm) echo "shazamfix.sm. from document at ${altorb}/shazamfix.sm" ;;
+         basketball.movie) echo "basketball.movie. from basketball.movie. of ${SANDBOX}/resources/.cache/Contralto2/Contralto/Disks/music.dsk" ;;
          shazammenus) printf 'shazammenus. from %s\n' "$(tr -d '\000' < "${ROOT}/tools/shazam-pack/shazammenus")" ;;
          compile-shazam.cm) fakeOurFiles shazam compile-shazam.cm ;;
          *) echo "${name}. from ${name}. of animation.dsk" ;;
@@ -1259,7 +1260,7 @@ rm -f "${SANDBOX}/par-calls" "${RECORDED_DOWNLOADS}"
 PACK="${CACHE}/converted-disks/shazam-sources.dsk"
 STATUS=0
 runBuildShazamPack > /dev/null 2>&1 || STATUS=$?
-assertEquals "$(fakeShazamPack)" "$(cat "${PACK}" 2>&1)" "build_shazam_pack puts in a new Diablo 31 pack the files of the animation Smalltalk that SHAZAM needs, its virtual memory as new, the display source and the definitions that altorb corrects, the menu pictures, and our command file with the line ends of the Alto, and prepares it for the OS of 1975"
+assertEquals "$(fakeShazamPack)" "$(cat "${PACK}" 2>&1)" "build_shazam_pack puts in a new Diablo 31 pack the files of the animation Smalltalk that SHAZAM needs, its virtual memory as new, the display source and the definitions that altorb corrects, the menu pictures, the movie of the pack of the Music System, and our command file with the line ends of the Alto, and prepares it for the OS of 1975"
 assertEquals "0" "${STATUS}" "build_shazam_pack builds the pack of the sources of SHAZAM to its pinned sha256, though par finds the damaged file of the animation pack"
 assertEquals "-1 ${PACK} -f -rw
 -1 ${PACK} -b BOOT. -rw" "$(grep -E -- "^-1 ${PACK} -(f|b)" "${SANDBOX}/par-calls" 2>&1)" "build_shazam_pack formats the pack and makes it boot the OS of 1975"

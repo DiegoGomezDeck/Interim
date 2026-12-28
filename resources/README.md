@@ -140,6 +140,7 @@ Every source is pinned, by commit or by digest, so every run produces the same f
      ContrAlto 2's `animation.dsk`: its OS of 1975, the assembler, the modules of Smalltalk-72 and `shazam.sm`. `files` has, from
      [altorb](https://github.com/sumim/altorb) pinned by commit, the correction of `adisp.sr`, without which its two windows overlap, and `shazamfix.sm`, the definitions that
      the disk lacks. `shazammenus` is altorb's too: the pictures of the menus, whose file is lost, drawn again from a film of 1975, as its `setup/shazammenus.rb` writes them.
+     `basketball.movie` is an original movie of SHAZAM, from ContrAlto 2's `music.dsk`.
      `VMEM` is a copy of `OVMEM`, `AALLDEFS` is `ALLDEFS` without the editor, to make room, and `compile-shazam.cm` is ours: it assembles only the modules whose
      `.BR` on the disk is missing or older than its source, and gives the same Smalltalk, byte for byte, as assembling them all.
 6. Places the disks (see below), downloading `tools/github-disks` (sha256) into `.cache/downloads/` first.
