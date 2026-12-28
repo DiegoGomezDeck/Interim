@@ -101,6 +101,8 @@ library (files, exceptions).
   for a snapshot that carries none, or one this version cannot read. A step that
   changes the shape of a field the core saves goes on reading its old name (`SnapshotNamesTest` lists the names).
   `OfferedSnapshots` are the snapshots a room names whose file is there, for a host to offer: it opens one, or keeps why it was refused.
+  `ChosenDemo` is the room or run a user chose, its file and its name: opened with a snapshot it is the room the snapshot carries, with the name and the story of the
+  demo of today, and `carriedBy` is the demo of a snapshot opened by itself.
   `SnapshotContents` are what a user chooses that a snapshot carries, its disks, its PROMs and the notes, and leave the rest out of it.
   `UserSnapshots` are those a user saves of a demo, each a file named by its label in the demo's own folder: it lists, saves and
   removes them, and never writes one over another.

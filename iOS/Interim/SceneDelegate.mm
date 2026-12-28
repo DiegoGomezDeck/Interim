@@ -34,6 +34,7 @@
 #include "running/StartFromSnapshot.hpp"
 #include "session/DeviceRandomSource.hpp"
 #include "session/HostAddressProposal.hpp"
+#include "snapshots/ChosenDemo.hpp"
 #include "snapshots/OriginalPacks.hpp"
 #include "snapshots/RoomFile.hpp"
 #include "snapshots/SnapshotContents.hpp"
@@ -80,9 +81,7 @@ static NSString* stringOf(const std::string& text) {
   DeviceRandomSource              _random;
   HostAddressAlert*               _hostAddressAlert;
   int                             _cabledRun;
-  std::unique_ptr<Room>           _chosenRoom;
-  std::unique_ptr<RoomFile>       _chosenFile;
-  std::string                     _entry;
+  std::unique_ptr<ChosenDemo>     _chosen;
   std::unique_ptr<RoomSnapshot>   _taken;
   std::unique_ptr<TurnGuide>      _guide;
 }
@@ -228,18 +227,16 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)startTheRoomOf:(const RoomSnapshot&)opened named:(NSString*)name {
-  _chosenFile = std::make_unique<RoomFile>(opened.roomFile());
-  _chosenRoom = std::make_unique<Room>(opened.roomOr(_chosenFile->room()));
-  _entry      = _chosenRoom->entry();
+  _chosen = std::make_unique<ChosenDemo>(ChosenDemo::carriedBy(opened));
   [self start:StartFromSnapshot(opened) help:[self helpOf:opened named:name]];
 }
 
 - (std::string)helpOf:(const RoomSnapshot&)opened named:(NSString*)name {
   const HelpPage page(_helpFolder.get());
   if (opened.notes().isEmpty()) {
-    return page.of(*_chosenRoom, _chosenFile->demo());
+    return page.of(_chosen->room(), _chosen->name());
   }
-  return page.of(*_chosenRoom, _chosenFile->demo(), NamedSnapshot(name.UTF8String, name.UTF8String, ""), opened.notes());
+  return page.of(_chosen->room(), _chosen->name(), NamedSnapshot(name.UTF8String, name.UTF8String, ""), opened.notes());
 }
 
 - (void)hostAddressAlert:(HostAddressAlert*)alert didChoose:(int)hostAddress {
@@ -252,9 +249,7 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)enter:(const Room&)room file:(const RoomFile&)file {
-  _entry      = room.entry();
-  _chosenRoom = std::make_unique<Room>(room);
-  _chosenFile = std::make_unique<RoomFile>(file);
+  _chosen = std::make_unique<ChosenDemo>(file, room);
   if (room.snapshotsIn(InterimBundle::restrictedFolder(), &_files).empty() && [self userSnapshots].all().empty()) {
     [self startFromScratch];
     return;
@@ -265,7 +260,7 @@ static NSString* stringOf(const std::string& text) {
 
 - (UserSnapshots)userSnapshots {
   NSString* documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
-  return UserSnapshots([documents stringByAppendingPathComponent:SNAPSHOT_FOLDER].fileSystemRepresentation, _chosenFile->demo());
+  return UserSnapshots([documents stringByAppendingPathComponent:SNAPSHOT_FOLDER].fileSystemRepresentation, _chosen->name());
 }
 
 - (void)startChoiceDidChooseScratch:(StartChoiceViewController*)choice {
@@ -273,23 +268,22 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)startChoice:(StartChoiceViewController*)choice didOpen:(const RoomSnapshot&)opened of:(const NamedSnapshot&)snapshot {
-  _chosenRoom = std::make_unique<Room>(opened.roomOr(*_chosenRoom));
-  _chosenFile = std::make_unique<RoomFile>(_chosenFile->demo(), opened.roomFileOr(*_chosenFile).json());
-  [self start:StartFromSnapshot(opened) help:HelpPage(_helpFolder.get()).of(*_chosenRoom, _chosenFile->demo(), snapshot, opened.notes())];
+  _chosen = std::make_unique<ChosenDemo>(_chosen->openedWith(opened));
+  [self start:StartFromSnapshot(opened) help:HelpPage(_helpFolder.get()).of(_chosen->room(), _chosen->name(), snapshot, opened.notes())];
 }
 
 - (void)startFromScratch {
-  [self start:StartFromScratch(InterimBundle::restrictedFolder()) help:HelpPage(_helpFolder.get()).of(*_chosenRoom, _chosenFile->demo())];
+  [self start:StartFromScratch(InterimBundle::restrictedFolder()) help:HelpPage(_helpFolder.get()).of(_chosen->room(), _chosen->name())];
 }
 
 - (void)start:(const RoomStart&)start help:(const std::string&)help {
-  _interim                       = std::make_shared<Interim_iOS>(InterimBundle::promFolder(), *_chosenRoom, start, RoomThreads::LANES, _soundEngineMaker());
+  _interim                       = std::make_shared<Interim_iOS>(InterimBundle::promFolder(), _chosen->room(), start, RoomThreads::LANES, _soundEngineMaker());
   _alto                          = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView() input:[self input]];
   _alto.delegate                 = self;
-  _guide                         = std::make_unique<TurnGuide>(_helpFolder.get(), *_chosenRoom, _chosenFile->demo());
-  [_alto nameTheRoom:stringOf(_chosenRoom->name())];
+  _guide                         = std::make_unique<TurnGuide>(_helpFolder.get(), _chosen->room(), _chosen->name());
+  [_alto nameTheRoom:stringOf(_chosen->room().name())];
   [self showHelp:help];
-  if (!_entry.empty()) {
+  if (!_chosen->room().entry().empty()) {
     [_alto offerStory];
   }
   self.window.rootViewController = _alto;
@@ -473,7 +467,7 @@ static NSString* stringOf(const std::string& text) {
     return;
   }
   __weak SceneDelegate* weakSelf = self;
-  [_alto askToPowerOff:_chosenRoom->machine((int) machine).label() andThen:^{
+  [_alto askToPowerOff:_chosen->room().machine((int) machine).label() andThen:^{
     [weakSelf powerOffMachine:(int) machine];
   }];
 }
@@ -497,18 +491,18 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)altoViewControllerDidAskForTheStory:(AltoViewController*)controller {
-  [self read:[NSString stringWithUTF8String:_entry.c_str()]];
+  [self read:[NSString stringWithUTF8String:_chosen->room().entry().c_str()]];
 }
 
 - (void)altoViewControllerDidAskToSave:(AltoViewController*)controller {
   try {
-    _taken = std::make_unique<RoomSnapshot>(_interim->snapshot().withRoomFile(*_chosenFile));
+    _taken = std::make_unique<RoomSnapshot>(_interim->snapshot().withRoomFile(_chosen->file()));
   }
   catch (const std::exception& refused) {
     [self tell:NOT_SAVED because:refused.what()];
     return;
   }
-  NSString* const             proposal = [SaveSnapshotViewController proposalOf:[NSString stringWithUTF8String:_chosenFile->demo().c_str()] at:NSDate.date];
+  NSString* const             proposal = [SaveSnapshotViewController proposalOf:[NSString stringWithUTF8String:_chosen->name().c_str()] at:NSDate.date];
   SaveSnapshotViewController* question = [[SaveSnapshotViewController alloc] initWithProposal:proposal delegate:self];
   UINavigationController*     sheet    = [[UINavigationController alloc] initWithRootViewController:question];
   sheet.modalPresentationStyle         = UIModalPresentationFormSheet;
@@ -534,7 +528,7 @@ static NSString* stringOf(const std::string& text) {
   NSString*                           refusal  = nil;
   try {
     const SnapshotContents contents(disks, roms, notes);
-    [self userSnapshots].save(label.UTF8String, contents.chosenFrom(*taken, *_chosenRoom, OriginalPacks(InterimBundle::restrictedFolder())));
+    [self userSnapshots].save(label.UTF8String, contents.chosenFrom(*taken, _chosen->room(), OriginalPacks(InterimBundle::restrictedFolder())));
   }
   catch (const std::exception& refused) {
     refusal = [NSString stringWithUTF8String:refused.what()];
