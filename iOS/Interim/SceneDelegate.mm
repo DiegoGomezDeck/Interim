@@ -36,6 +36,7 @@
 #include "session/HostAddressProposal.hpp"
 #include "snapshots/OriginalPacks.hpp"
 #include "snapshots/RoomFile.hpp"
+#include "snapshots/SnapshotContents.hpp"
 #include "snapshots/UserSnapshots.hpp"
 
 #include <exception>
@@ -532,8 +533,8 @@ static NSString* stringOf(const std::string& text) {
   __weak SceneDelegate* const         weakSelf = self;
   NSString*                           refusal  = nil;
   try {
-    const RoomSnapshot chosen = disks ? *taken : OriginalPacks(InterimBundle::restrictedFolder()).takenOutOf(*taken, *_chosenRoom);
-    [self userSnapshots].save(label.UTF8String, (roms ? chosen : chosen.withoutPROMs()).withNotes(notes));
+    const SnapshotContents contents(disks, roms, notes);
+    [self userSnapshots].save(label.UTF8String, contents.chosenFrom(*taken, *_chosenRoom, OriginalPacks(InterimBundle::restrictedFolder())));
   }
   catch (const std::exception& refused) {
     refusal = [NSString stringWithUTF8String:refused.what()];

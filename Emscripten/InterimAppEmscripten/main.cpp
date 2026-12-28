@@ -36,6 +36,7 @@
 #include "snapshots/OriginalPacks.hpp"
 #include "snapshots/RoomFile.hpp"
 #include "snapshots/RoomSnapshot.hpp"
+#include "snapshots/SnapshotContents.hpp"
 
 #include <emscripten/bind.h>
 #include <emscripten/val.h>
@@ -187,13 +188,13 @@ static val snapshotToSave(const std::string& roomFile, const std::string& roomTe
     for (const val& lane : emscripten::vecFromJSArray<val>(lanes)) {
       taken.push_back(snapshotIn(lane));
     }
-    const RoomSnapshot whole   = RoomSnapshot::ofLanes(room, taken).withRoomFile(file).withNotes(SnapshotNotes(notes["description"].as<std::string>(), notes["author"].as<std::string>()));
+    const RoomSnapshot whole   = RoomSnapshot::ofLanes(room, taken).withRoomFile(file);
     const std::string  refusal = whole.refusalFor(room);
     if (!refusal.empty()) {
       throw std::runtime_error(refusal);
     }
-    const RoomSnapshot chosen = withDisks ? whole : OriginalPacks(MODULE_FILES).takenOutOf(whole, room);
-    saved.set("bytes", bytesOf((withPROMs ? chosen : chosen.withoutPROMs()).bytes()));
+    const SnapshotContents contents(withDisks, withPROMs, SnapshotNotes(notes["description"].as<std::string>(), notes["author"].as<std::string>()));
+    saved.set("bytes", bytesOf(contents.chosenFrom(whole, room, OriginalPacks(MODULE_FILES)).bytes()));
   }
   catch (const std::exception& refused) {
     saved.set("problem", std::string(refused.what()));
