@@ -8,7 +8,7 @@ source "$ROOT/../shared/diablo44.sh"
 trap 'rm -rf "$WORK"' EXIT
 
 readonly PACK="${1:-beads.dsk44}"
-readonly PACK_SHA256="6ed140ee66e317ea046af3ba271bf723ef3565ba2fcf58ca0927f4e0dd36b6eb"
+readonly PACK_SHA256="ad114d4040b9805dfd73e330b7e556758396fe34a62d4ba40db1241b49ceef4a"
 
 extract_mesa5_files() {
   local name
@@ -22,6 +22,6 @@ build_diablo44_tools
 format_pack_with_os "$WORK/pack"
 extract_mesa5_files
 insert_listed "$ROOT/mesa5-files"
-insert_sources "$ROOT/beads-files"
+insert_sources "$ROOT/beads-files" "$ROOT/patches"
 insert_text "$ROOT/compile-beads.cm"
 deliver_pack "$WORK/pack" "$PACK_SHA256" "$PACK"

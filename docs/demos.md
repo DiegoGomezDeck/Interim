@@ -110,8 +110,8 @@ changed the computers that came after, or whose story should not be lost, have a
 - `simmos` is SimMOS, a simulator of chips of 1980 that works inside JaM: you write a gate of three transistors and try it, then a shift register, and then a
   circuit of PARC with 581 transistors, where it finds wires that are not joined. `./fetch-resources.sh` builds its pack.
 - `beads` is Beads, of 1980, by Will Crowther, the author of the first adventure game: it takes the drawing of two inverters of a chip and squeezes it on the screen, in a
-  minute, to a quarter of its width and a fifth of its height. `./build-beads-pack.sh`, after `./fetch-resources.sh`, has an Alto compile its sources, as they are, once,
-  in 3 to 10 minutes.
+  minute, to a quarter of its width and a fifth of its height. `./build-beads-pack.sh`, after `./fetch-resources.sh`, has an Alto compile its sources, with
+  one character changed so that it opens more than one drawing, once, in 3 to 10 minutes.
 - `ale` draws plans to scale, in inches: ALE, of 1980, by Dick Sweet, opens the plans of his own kitchen, of 1982. You measure its island, draw a table of the size you want
   and see the sheets of the wiring, the pipes and the darkroom, with one hand on the mouse and the other on the keyset. `./fetch-resources.sh` builds its pack.
 - `loom` draws a cloth from the order of its threads and of the pedals of the loom: Loom, of June 1979, by Dick Sweet, weaves its one pattern, Puritan Maiden, and then one of

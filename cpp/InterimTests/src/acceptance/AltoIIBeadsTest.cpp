@@ -50,11 +50,18 @@ static void typeCommand(CabledRoomRun* roomRun, const Room& room, const std::str
   roomRun->runFor(cycles);
 }
 
+static void leaveTheDrawing(CabledRoomRun* roomRun) {
+  roomRun->station(0).type("q");
+  roomRun->runFor(PAUSE_CYCLES);
+  roomRun->station(0).type("n");
+  roomRun->runFor(PAUSE_CYCLES);
+}
+
 static long dots(const std::string& ink) {
   return std::count(ink.begin(), ink.end(), '#');
 }
 
-TEST_CASE("Beads, in the run beads.json, squeezes two inverters until their contacts fill what was clear, goes back to the Executive and, started again, draws a larger cell, as its help says" * doctest::skip(WITHOUT_PACK || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+TEST_CASE("Beads, in the run beads.json, squeezes two inverters until their contacts fill what was clear, then draws a larger cell without leaving, and goes back to the Executive, as its help says" * doctest::skip(WITHOUT_PACK || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const Room     room = beads();
   CabledRoomRun  roomRun(room);
   CabledStation& alto = roomRun.station(0);
@@ -68,18 +75,15 @@ TEST_CASE("Beads, in the run beads.json, squeezes two inverters until their cont
   roomRun.runFor(SQUEEZE_CYCLES);
   alto.writeScreen("beads-squeezed.png");
   CHECK(dots(alto.ink(CONTACT)) == CONTACT.width * CONTACT.height);
-  alto.type("q");
-  roomRun.runFor(PAUSE_CYCLES);
-  alto.type("n");
-  roomRun.runFor(PAUSE_CYCLES);
-  alto.type("\r");
-  waitForTheExecutive(&roomRun);
-  typeCommand(&roomRun, room, "Start Beads", START_CYCLES);
+  leaveTheDrawing(&roomRun);
   typeCommand(&roomRun, room, "Name a larger drawing", QUESTIONS_CYCLES);
   typeCommand(&roomRun, room, "Answer the questions", LARGER_DRAWING_CYCLES);
   alto.writeScreen("beads-larger.png");
   CHECK(dots(alto.ink(LARGER_DRAWING)) > LARGER_DRAWING.width * LARGER_DRAWING.height / 4);
   CHECK(dots(alto.ink(BELOW_THE_DRAWING)) == 0);
+  leaveTheDrawing(&roomRun);
+  alto.type("\r");
+  waitForTheExecutive(&roomRun);
 }
 
 TEST_SUITE_END();

@@ -1370,7 +1370,7 @@ assertEachRow "beads-pack/pack" "beads-sources\.dsk44 ${SHA256}" "tools/beads-pa
 rm -f "${RECORDED_DOWNLOADS}" "${SANDBOX}/par-diablo44-calls"
 STATUS=0
 runBuildBeadsPack > /dev/null 2>&1 || STATUS=$?
-assertEquals "$(fakeBeadsPack)" "$(cat "${CACHE}/converted-disks/beads-sources.dsk44" 2>&1)" "build_beads_pack puts in a Diablo 44 pack with the OS the Mesa 5 compiler, the sources of Beads as they are, its drawings, and our command file with the line ends of the Alto"
+assertEquals "$(fakeBeadsPack)" "$(cat "${CACHE}/converted-disks/beads-sources.dsk44" 2>&1)" "build_beads_pack puts in a Diablo 44 pack with the OS the Mesa 5 compiler, the sources of Beads with our patch, its drawings, and our command file with the line ends of the Alto"
 assertEquals "0" "${STATUS}" "build_beads_pack builds the pack of the sources of Beads to its pinned sha256"
 assertEquals "$(cut -d ' ' -f 1 "${ROOT}/tools/beads-pack/files" | LC_ALL=C sort)" "$(downloadedUrls)" "build_beads_pack downloads the files of Beads from the archive of the Computer History Museum"
 assertContains "$(cat "${SANDBOX}/par-diablo44-calls")" "-1 ${CACHE}/converted-disks/Mesa5-DP0.dsk44 -2 ${CACHE}/converted-disks/Mesa5-DP1.dsk44 -e Compiler.image. ${CACHE}/pack-files/Compiler.image." "build_beads_pack takes the Mesa 5 compiler from the two packs of its disk, whose files are on both"

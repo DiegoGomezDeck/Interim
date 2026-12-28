@@ -1,0 +1,7 @@
+--- a/beadsBelow4.mesa
++++ b/beadsBelow4.mesa
+@@ -54,3 +54,3 @@
+   FreeSegment[spit];
+-  IF noBelow >6000 THEN BEGIN
++  IF noBelow <6000 THEN BEGIN
+     FreeSegment[InlineDefs.LowHalf[belowData]];
