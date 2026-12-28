@@ -21,19 +21,19 @@
     <p>The three demos are written in the bottom pane of the <samp>Classes</samp> window, and the first, <samp>Rectangle new fromuser comp.</samp>, is already selected.</p>
     <p>Hold <b class="yellow">YELLOW</b> over the text, and release it on <samp>doit</samp> in the menu.</p>
     <p>Press <b class="red">RED</b> at a corner, drag, and release.</p>
-    <p class="see">The rectangle inverts. Do it again a little offset to outline it.</p>
+    <p class="see">The rectangle inverts. Choose <samp>doit</samp> again, and drag a little offset, to outline it.</p>
   </li>
   <li data-only="xmsmall">
     <h3>Jobs demo 2: outline text selections</h3>
     <p>Select the second, three lines from <samp>ParagraphEditor</samp> to its last quote: press <b class="red">RED</b> just before its first letter, drag to its end, and release.</p>
     <p>Hold <b class="yellow">YELLOW</b> over the text, and release it on <samp>doit</samp> in the menu.</p>
-    <p class="see">From then on every text selection shows outlined, not inverted, as after the change Ingalls made to compRect:.</p>
+    <p class="see">The screen goes black for about 20 seconds. From then on every text selection shows outlined, not inverted, as after the change Ingalls made to compRect:.</p>
   </li>
   <li data-only="xmsmall">
     <h3>Jobs demo 3: scroll by the pixel</h3>
     <p>Select the last line in the same way.</p>
     <p>Hold <b class="yellow">YELLOW</b> over the text, and release it on <samp>doit</samp> in the menu.</p>
-    <p>Hold <b class="red">RED</b> in the right half of the strip at the left of the pane, a few pixels below its top.</p>
+    <p>Hold <b class="red">RED</b> in the right half of the strip at the left of the pane, to the right of its small box and a few pixels below its top.</p>
     <p class="see">Every second or two the text climbs by those pixels, not by whole lines, as with the asFloat of Ingalls in scrollUp:.</p>
   </li>
   <li data-skipped="xmsmall">
@@ -42,21 +42,23 @@
     <p>Wait until all of it shows: Smalltalk writes slowly.</p>
     <p>Press <kbd>Esc</kbd>, which selects what you typed. Then hold <b class="yellow">YELLOW</b>, and release it on <samp>doit</samp> in the menu.</p>
     <p>Press <b class="red">RED</b> at a corner, drag, and release.</p>
-    <p class="see">The rectangle inverts. Do it again a little offset to outline it.</p>
+    <p class="see">The rectangle inverts. Choose <samp>doit</samp> again, and drag a little offset, to outline it.</p>
   </li>
   <li data-skipped="xmsmall">
     <h3>Jobs demo 2: outline text selections</h3>
+    <p>Move the mouse back over the pane.</p>
     <p><code class="type">ParagraphEditor understands: 'complementfrom: a to: b [super complementfrom: a to: b. super complementfrom: (a origin+2 rect: a corner+2) to: (b origin+2 rect: b corner+2)]'</code></p>
     <p>Wait until all of it shows: Smalltalk writes slowly.</p>
     <p>Press <kbd>Esc</kbd>, which selects what you typed. Then hold <b class="yellow">YELLOW</b>, and release it on <samp>doit</samp> in the menu.</p>
-    <p class="see">From then on every text selection shows outlined, not inverted, as after the change Ingalls made to compRect:.</p>
+    <p class="see">The screen goes black for about 20 seconds. From then on every text selection shows outlined, not inverted, as after the change Ingalls made to compRect:.</p>
   </li>
   <li data-skipped="xmsmall">
     <h3>Jobs demo 3: scroll by the pixel</h3>
+    <p>Move the mouse back over the pane.</p>
     <p><code class="type">ParagraphEditor understands: 'scrollUp: n [self scrollby: n asFloat/self lineheight]'</code></p>
     <p>Wait until all of it shows: Smalltalk writes slowly.</p>
     <p>Press <kbd>Esc</kbd>, which selects what you typed. Then hold <b class="yellow">YELLOW</b>, and release it on <samp>doit</samp> in the menu.</p>
-    <p>Hold <b class="red">RED</b> in the right half of a scroll bar, a few pixels below its top.</p>
+    <p>Hold <b class="red">RED</b> in the right half of a scroll bar, to the right of its small box and a few pixels below its top.</p>
     <p class="see">Every second or two the text climbs by those pixels, not by whole lines, as with the asFloat of Ingalls in scrollUp:.</p>
   </li>
 </ol>

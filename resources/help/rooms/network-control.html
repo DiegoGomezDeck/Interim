@@ -36,12 +36,12 @@
     <h3>Ask for a name</h3>
     <p>Click <b class="red">RED</b> on <samp>Name</samp>, and on <samp>Name-&gt;Address</samp> in the menu that comes.</p>
     <p><code class="type">Adele</code></p>
-    <p class="see"><samp>[1#102#0]</samp>: Adele is the Alto beside you, 102, and above the menu the count of <samp>Name</samp> goes up by one. Find the question and its answer there: <samp>[nameLookup,Adele]</samp> and <samp>[nameIs,1#102#0]</samp>.</p>
+    <p class="see"><samp>[1#102#0]</samp>: Adele is the Alto beside you, 102, and above the menu the count of <samp>Name</samp> goes up by one. Find the question and its answer on 102: <samp>[nameLookup,Adele]</samp> and <samp>[nameIs,1#102#0]</samp>.</p>
   </li>
 </ol>
 <h3>Now ask it more</h3>
 <p>On 101 click <b class="red">RED</b> on <samp>TopLevel</samp>, on <samp>Boot</samp> and on <samp>BootDir</samp>, one after another. They bring the 43 programs that the Gateway gives to the Altos of the net, each with its date. On 102, one <samp>bootDirReq</samp> and two <samp>bootDirReply</samp>: the whole list came in two packets.</p>
-<p>In the same way, <samp>TopLevel</samp>, <samp>Echo</samp> and <samp>EchoUser</samp>, and then <code>1#1#</code> and <kbd>Return</kbd>, show a <samp>!</samp> for each packet that the Gateway sends back. On 102 the lines fly: <samp>echoMe</samp> goes, <samp>iAmEcho</samp> comes back, each one a byte longer than the last. <kbd>Space</kbd> on 101 stops them, and shows <samp>Out</samp>, <samp>In</samp> and the part that came back: <samp>100%</samp> is a healthy network.</p>
+<p>In the same way, <samp>TopLevel</samp>, <samp>Echo</samp> and <samp>EchoUser</samp>, and then <code>1#1#</code> and <kbd>Return</kbd>, show a <samp>!</samp> for each packet that the Gateway sends back. On 102 the lines fly: <samp>echoMe</samp> goes, <samp>iAmEcho</samp> comes back, each one a byte longer than the last. <kbd>Space</kbd> on 101 stops them, and shows <samp>Out</samp>, <samp>In</samp> and the part that came back: <samp>99%</samp> or <samp>100%</samp> is a healthy network.</p>
 <p>To read them slowly, press <kbd>Space</kbd> on 102: the lines stop, PupWatch goes on listening, and another <kbd>Space</kbd> lets them go on. <kbd>R</kbd> shows the last ones once more, 40 at a time, with <kbd>Space</kbd> for the next. <kbd>H</kbd> and another address, as <code>1#101#</code>, watches another Alto, and <kbd>Q</kbd> quits.</p>
 <details><summary>What does a line of PupWatch say?</summary>
   <table>
