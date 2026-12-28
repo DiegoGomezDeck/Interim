@@ -8,6 +8,7 @@ public class RoomJSON {
 
    private static final String NONE             = "";
    private static final String MACHINES         = "machines";
+   private static final String ENTRY            = "entry";
    private static final String LABEL            = "label";
    private static final String HOST_ADDRESS     = "hostAddress";
    private static final String DRIVE_0          = "drive0";
@@ -83,7 +84,9 @@ public class RoomJSON {
 
    public static Room ofRun(final Run run, final FlatJSONObject json) {
       final String owner = RunJSON.nameOf(run.file());
-      return new Room(run).withBackportLabel(BackportJSON.readLabel(owner, json)).withSnapshots(NamedSnapshotsJSON.read(owner, json));
+      return new Room(run).withBackportLabel(BackportJSON.readLabel(owner, json))
+            .withEntry(json.textOr(RoomJSON.ENTRY, RoomJSON.NONE))
+            .withSnapshots(NamedSnapshotsJSON.read(owner, json));
    }
 
    public static Room read(final String file, final String json) {
@@ -95,7 +98,8 @@ public class RoomJSON {
       RoomJSON.refuseSharedHostAddresses(file, placed);
       return new Room(room.textOr("name", JSONFileName.nameOf(file)), room.textOr("description", RoomJSON.NONE), room.textOr("help", RoomJSON.NONE),
             room.textOr("screenshot", RoomJSON.NONE), FlagJSON.read("the room " + file, room, "featured"), TopicsJSON.read("the room " + file, room),
-            BackportJSON.readLabel("the room " + file, room), placed, NamedSnapshotsJSON.read("the room " + file, room));
+            BackportJSON.readLabel("the room " + file, room), room.textOr(RoomJSON.ENTRY, RoomJSON.NONE), placed,
+            NamedSnapshotsJSON.read("the room " + file, room));
    }
 
    public static String nameOfMachine(final String file, final Room room, int index) {

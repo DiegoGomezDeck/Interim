@@ -18,6 +18,7 @@ public class Room {
    private final boolean                  _featured;
    private final ArrayList<String>        _topics;
    private final String                   _backportLabel;
+   private final String                   _entry;
    private final ArrayList<RoomMachine>   _machines;
    private final ArrayList<RoomLane>      _lanes;
    private final ArrayList<NamedSnapshot> _snapshots;
@@ -63,7 +64,7 @@ public class Room {
    }
 
    public Room(final String name, final String description, final String help, final String screenshot, boolean featured, final List<String> topics,
-               final String backportLabel, final List<RoomMachine> machines, final List<NamedSnapshot> snapshots) {
+               final String backportLabel, final String entry, final List<RoomMachine> machines, final List<NamedSnapshot> snapshots) {
       _name          = name;
       _description   = description;
       _help          = help;
@@ -71,6 +72,7 @@ public class Room {
       _featured      = featured;
       _topics        = new ArrayList<>(topics);
       _backportLabel = backportLabel;
+      _entry         = entry;
       _machines      = new ArrayList<>(machines);
       _lanes         = new ArrayList<>(Room.lanesOf(machines));
       _snapshots     = new ArrayList<>(snapshots);
@@ -84,6 +86,7 @@ public class Room {
       _featured      = run.featured();
       _topics        = new ArrayList<>(run.topics());
       _backportLabel = Room.NONE;
+      _entry         = Room.NONE;
       _machines      = new ArrayList<>(Room.oneMachineOn(run));
       _lanes         = new ArrayList<>(Room.lanesOf(_machines));
       _snapshots     = new ArrayList<>();
@@ -139,7 +142,15 @@ public class Room {
    }
 
    public final Room withBackportLabel(final String backportLabel) {
-      return new Room(_name, _description, _help, _screenshot, _featured, _topics, backportLabel, _machines, _snapshots);
+      return new Room(_name, _description, _help, _screenshot, _featured, _topics, backportLabel, _entry, _machines, _snapshots);
+   }
+
+   public final String entry() {
+      return _entry;
+   }
+
+   public final Room withEntry(final String entry) {
+      return new Room(_name, _description, _help, _screenshot, _featured, _topics, _backportLabel, entry, _machines, _snapshots);
    }
 
    public final int size() {
@@ -159,7 +170,7 @@ public class Room {
    }
 
    public final Room withSnapshots(final List<NamedSnapshot> snapshots) {
-      return new Room(_name, _description, _help, _screenshot, _featured, _topics, _backportLabel, _machines, snapshots);
+      return new Room(_name, _description, _help, _screenshot, _featured, _topics, _backportLabel, _entry, _machines, snapshots);
    }
 
    public final List<String> missingPacksIn(final String restricted, ResourceFiles files) {

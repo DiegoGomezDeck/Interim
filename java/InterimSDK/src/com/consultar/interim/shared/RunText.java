@@ -11,12 +11,16 @@ public class RunText {
    private static final String MOCKINGBIRD_PACK       = "mockingbird.dsk44";
    private static final String STRAW_PACK             = "straw.dsk44";
    private static final String BEADS_PACK             = "beads.dsk44";
+   private static final String SHAZAM_PACK            = "shazam.dsk";
+   private static final String POPLAR_PACK            = "poplar.dsk44";
    private static final String FETCH_RESOURCES        = "./fetch-resources.sh";
    private static final String BUILD_IVY_PACK         = "./build-ivy-pack.sh";
    private static final String BUILD_TEX_PACK         = "./build-tex-pack.sh";
    private static final String BUILD_MOCKINGBIRD_PACK = "./build-mockingbird-pack.sh";
    private static final String BUILD_STRAW_PACK       = "./build-straw-pack.sh";
    private static final String BUILD_BEADS_PACK       = "./build-beads-pack.sh";
+   private static final String BUILD_SHAZAM_PACK      = "./build-shazam-pack.sh";
+   private static final String BUILD_POPLAR_PACK      = "./build-poplar-pack.sh";
 
    private static String pack(int unit, final String path) {
       final String file = path.isEmpty() ? "none" : RunText.fileOf(path);
@@ -40,7 +44,13 @@ public class RunText {
       if (Objects.equals(RunText.fileOf(pack), RunText.STRAW_PACK)) {
          return RunText.BUILD_STRAW_PACK;
       }
-      return Objects.equals(RunText.fileOf(pack), RunText.BEADS_PACK) ? RunText.BUILD_BEADS_PACK : RunText.FETCH_RESOURCES;
+      if (Objects.equals(RunText.fileOf(pack), RunText.BEADS_PACK)) {
+         return RunText.BUILD_BEADS_PACK;
+      }
+      if (Objects.equals(RunText.fileOf(pack), RunText.SHAZAM_PACK)) {
+         return RunText.BUILD_SHAZAM_PACK;
+      }
+      return Objects.equals(RunText.fileOf(pack), RunText.POPLAR_PACK) ? RunText.BUILD_POPLAR_PACK : RunText.FETCH_RESOURCES;
    }
 
    private static boolean makesOneOf(final String script, final List<String> packs) {
@@ -65,7 +75,9 @@ public class RunText {
       final String tex         = RunText.withScript(ivy, RunText.BUILD_TEX_PACK, packs);
       final String mockingbird = RunText.withScript(tex, RunText.BUILD_MOCKINGBIRD_PACK, packs);
       final String straw       = RunText.withScript(mockingbird, RunText.BUILD_STRAW_PACK, packs);
-      return RunText.withScript(straw, RunText.BUILD_BEADS_PACK, packs);
+      final String beads       = RunText.withScript(straw, RunText.BUILD_BEADS_PACK, packs);
+      final String shazam      = RunText.withScript(beads, RunText.BUILD_SHAZAM_PACK, packs);
+      return RunText.withScript(shazam, RunText.BUILD_POPLAR_PACK, packs);
    }
 
    public static List<String> details(final Run run) {
