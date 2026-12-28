@@ -56,9 +56,17 @@ std::optional<int> TurnGuide::turnFrom(int first, int machine) const {
   return std::nullopt;
 }
 
+std::optional<int> TurnGuide::lastTurnOf(int machine) const {
+  std::optional<int> last;
+  for (std::optional<int> turn = turnFrom(0, machine); turn.has_value(); turn = turnFrom(*turn + 1, machine)) {
+    last = turn;
+  }
+  return last;
+}
+
 int TurnGuide::turnOf(int machine) const {
   const std::optional<int> next = turnFrom(_current, machine);
-  return next.has_value() ? *next : turnFrom(0, machine).value();
+  return next.has_value() ? *next : lastTurnOf(machine).value();
 }
 
 std::string TurnGuide::title(int machine) const {

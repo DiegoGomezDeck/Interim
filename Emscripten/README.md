@@ -659,7 +659,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   the activity of its hardware (`html/alto-activity.js`, see "Hardware activity"). It opens for any Alto without moving the focus. A command, enabled once every Worker has
   started, focuses its Alto, types the command on it only, through its Worker, as a paste, and gives
   `#roomScreens` the keyboard. The keys, clicks and moves on titles and cards do not reach the Alto.
-- The page asks `alto-turns.js` which turn each Alto has: the current one, or the next of that Alto; the title and the steps of a turn are the ones `HelpTurns` gives. `folding-part.js` makes the parts that fold, of the card and of the panel, each with its icon (`icon.js`), its name and a note, and `room-notice.js` shows the status at the bottom left of the room; a message in passing goes after 5 seconds.
+- The page asks `alto-turns.js` which turn each Alto has: the current one, or the next of that Alto, or its last one when none is left; the title and the steps of a turn are the ones `HelpTurns` gives. `folding-part.js` makes the parts that fold, of the card and of the panel, each with its icon (`icon.js`), its name and a note, and `room-notice.js` shows the status at the bottom left of the room; a message in passing goes after 5 seconds.
 - Power off, in the card of an Alto whose run has a power button, turns that Alto off, as its switch did: it loses its memory and keeps its packs, so it asks first. See "Power".
 - This Alto, in the card, shows the pack of each Diablo drive. Download asks its Worker for the pack as the Alto has it now, with what it wrote
   (`lanePackImage`). Change… puts a `.dsk` of the computer in the drive and starts the Alto's lane again in a new Worker: that Alto,

@@ -16,6 +16,12 @@ static const std::string TURNS = "<ol>\n"
                                  "  <li data-machine=\"1\" data-turn=\"Stop FTP.\">Press Quit.</li>\n"
                                  "</ol>";
 
+static const std::string FTP_FIRST = "<ol>\n"
+                                     "  <li data-machine=\"1\" data-turn=\"Start FTP.\"><code class=\"type\">Ftp</code></li>\n"
+                                     "  <li data-machine=\"1\" data-turn=\"Stop FTP.\">Press Quit.</li>\n"
+                                     "  <li data-machine=\"0\" data-turn=\"Read it.\">Click the message.</li>\n"
+                                     "</ol>";
+
 static TurnGuide guideOf(const std::string& room, const std::string& text) {
   static RunFolderFake help;
   help = RunFolderFake();
@@ -63,12 +69,19 @@ TEST_CASE("TurnGuide goes to a turn, which is the one of the card of its Alto") 
   CHECK(guide.title(1) == "Turn 3 of 3");
 }
 
-TEST_CASE("TurnGuide shows in the card of another Alto its next turn, or its first one when none is left") {
+TEST_CASE("TurnGuide shows in the card of another Alto its next turn, or its last one when none is left") {
   TurnGuide guide = guideOf(MAIL, TURNS);
   guide.goTo(1);
   CHECK(guide.title(1) == "Turn 3 of 3");
   guide.goTo(2);
   CHECK(guide.title(0) == "Turn 2 of 3");
+}
+
+TEST_CASE("TurnGuide keeps in the card of an Alto that did all its turns the last of them") {
+  TurnGuide guide = guideOf(MAIL, FTP_FIRST);
+  guide.goTo(2);
+  CHECK(guide.title(1) == "Turn 2 of 3");
+  CHECK(contains(guide.steps(1), "Press Quit."));
 }
 
 TEST_CASE("TurnGuide ignores a turn the help does not have") {

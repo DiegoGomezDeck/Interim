@@ -26,6 +26,8 @@ private:
 
   std::optional<int> turnFrom(int first, int machine) const;
 
+  std::optional<int> lastTurnOf(int machine) const;
+
   int turnOf(int machine) const;
 
 public:
