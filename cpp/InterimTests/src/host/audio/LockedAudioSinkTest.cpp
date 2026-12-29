@@ -49,8 +49,8 @@ TEST_CASE("LockedAudioSink gives its ResamplingAudioSink the same stamped sample
   std::vector<float>  iOSLevels;
   for (int burst = 0; burst < BURSTS; burst++) {
     for (const StampedSample& stamped : sawtoothBurst(burst)) {
-      web.writeSample(stamped.cycle, stamped.sample);
-      locked.writeSample(stamped.cycle, stamped.sample);
+      web.writeSample(stamped.cycle(), stamped.sample());
+      locked.writeSample(stamped.cycle(), stamped.sample());
     }
     const std::vector<float> webBurst = playOnTheWeb(web, WEB_FRAMES);
     const std::vector<float> iOSBurst = playOnIOS(locked, WEB_FRAMES);

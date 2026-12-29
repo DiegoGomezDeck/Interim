@@ -2,9 +2,18 @@
 #define StampedSample_hpp
 
 
-struct StampedSample {
-  long long      cycle;
-  unsigned short sample;
+class StampedSample {
+private:
+  long long      _cycle;
+  unsigned short _sample;
+
+public:
+  StampedSample(long long cycle, unsigned short sample);
+
+  long long cycle() const;
+
+  unsigned short sample() const;
+
 };
 
 

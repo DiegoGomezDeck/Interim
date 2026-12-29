@@ -8,7 +8,7 @@
 static std::vector<long long> removeCycles(AudioSampleQueue& queue) {
   std::vector<long long> cycles;
   while (!queue.isEmpty()) {
-    cycles.push_back(queue.remove().cycle);
+    cycles.push_back(queue.remove().cycle());
   }
   return cycles;
 }
@@ -28,8 +28,8 @@ TEST_CASE("AudioSampleQueue removes its samples, each with its cycle, in the ord
   queue.add({30, 3});
 
   const StampedSample first = queue.remove();
-  CHECK(first.cycle == 10);
-  CHECK(first.sample == 1);
+  CHECK(first.cycle() == 10);
+  CHECK(first.sample() == 1);
   CHECK(removeCycles(queue) == std::vector<long long>({20, 30}));
 }
 
@@ -62,7 +62,7 @@ TEST_CASE("AudioSampleQueue shows its first sample, the oldest, without removing
   queue.add({10, 1});
   queue.add({20, 2});
 
-  CHECK(queue.first().cycle == 10);
-  CHECK(queue.first().sample == 1);
+  CHECK(queue.first().cycle() == 10);
+  CHECK(queue.first().sample() == 1);
   CHECK(removeCycles(queue) == std::vector<long long>({10, 20}));
 }

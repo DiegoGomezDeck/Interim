@@ -9,7 +9,7 @@ AudioSampleQueue::AudioSampleQueue(int capacity) :
   _size(0)
 {
   for (int place = 0; place < capacity; place++) {
-    _samples.push_back(StampedSample());
+    _samples.push_back(StampedSample(0, 0));
   }
 }
 
@@ -41,7 +41,7 @@ StampedSample AudioSampleQueue::remove() {
 }
 
 void AudioSampleQueue::removeStoredAfter(long long cycle) {
-  while (!isEmpty() && last().cycle > cycle) {
+  while (!isEmpty() && last().cycle() > cycle) {
     _size--;
   }
 }
