@@ -31,6 +31,7 @@
 #include "files/RunFolderFiles.hpp"
 #include "help/HelpPage.hpp"
 #include "log/LogText.hpp"
+#include "panels/MonitorChoice.hpp"
 #include "panels/TurnGuide.hpp"
 #include "room/RoomCatalogue.hpp"
 #include "room/RoomStage.hpp"
@@ -499,6 +500,7 @@ static const char* const VERSION_FILE = "shared/version.html";
 - (void)altoViewControllerDidAskForLobby:(AltoViewController*)controller {
   [_displayLink invalidate];
   _displayLink  = nil;
+  [_alto chooseOnTheMonitor:MonitorChoice()];
   _interim->switchOff();
   _pointerMouse = nil;
   _alto         = nil;
