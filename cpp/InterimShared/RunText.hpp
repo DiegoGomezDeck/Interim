@@ -1,8 +1,6 @@
 #ifndef RunText_hpp
 #define RunText_hpp
 
-#include "Run.hpp"
-
 #include <string>
 #include <vector>
 
@@ -27,8 +25,6 @@ private:
   static const std::string BUILD_POPLAR_PACK;
   static const std::string BUILD_BOUNCE_PACK;
 
-  static std::string pack(int unit, const std::string& path);
-
   static std::string fileOf(const std::string& path);
   static std::string namesOf(const std::vector<std::string>& packs);
 
@@ -41,8 +37,6 @@ private:
   static std::string scriptsFor(const std::vector<std::string>& packs);
 
 public:
-  static std::vector<std::string> details(const Run& run);
-
   static std::string builtWithout(const std::vector<std::string>& packs);
   static std::string missingPacks(const std::vector<std::string>& packs);
 

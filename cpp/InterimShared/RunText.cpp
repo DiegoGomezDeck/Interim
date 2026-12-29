@@ -21,22 +21,6 @@ const std::string RunText::BUILD_SHAZAM_PACK      = "./build-shazam-pack.sh";
 const std::string RunText::BUILD_POPLAR_PACK      = "./build-poplar-pack.sh";
 const std::string RunText::BUILD_BOUNCE_PACK      = "./build-bounce-pack.sh";
 
-std::vector<std::string> RunText::details(const Run& run) {
-  std::vector<std::string> details;
-  details.push_back(run.systemName());
-  details.push_back(run.controlRAM() + " control RAM");
-  details.push_back(pack(0, run.drive0()));
-  if (run.hasDrive1()) {
-    details.push_back(pack(1, run.drive1()));
-  }
-  return details;
-}
-
-std::string RunText::pack(int unit, const std::string& path) {
-  const std::string file = path.empty() ? "none" : fileOf(path);
-  return "drive " + std::to_string(unit) + ": " + file;
-}
-
 std::string RunText::fileOf(const std::string& path) {
   return path.substr(path.rfind('/') + 1);
 }
