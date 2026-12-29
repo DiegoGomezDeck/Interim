@@ -8,6 +8,7 @@
 #include "screen/PixelPerfectScaling.hpp"
 
 #include <algorithm>
+#include <stdexcept>
 
 
 static const AntialiasedScaling  FILLING;
@@ -150,28 +151,28 @@ ScreenPlacement RoomStage::placementWith(const RoomWiring& wiring, RoomStop stop
   const AltoDrawing     drawing = drawingAt(stop);
   const AltoPage        page    = pageAt(stop).withAlto(drawing.size());
   const PanelButton     button  = PanelButton(page.rect());
-  const ScreenPlacement whole   = drawing.drawnIn(pageAt(stop), arrangementIn(page, lanes, stop)->placement());
+  const ScreenPlacement whole   = drawing.drawnIn(pageAt(stop), placementIn(page, lanes, stop));
   if (!_hasPanelButton || !reachesThePanelButton(wiring, whole, stop)) {
     return whole;
   }
-  const ScreenPlacement above  = drawing.drawnIn(pageAt(stop), arrangementIn(page.withRect(button.pageAbove()), lanes, stop)->placement());
-  const ScreenPlacement beside = drawing.drawnIn(pageAt(stop), arrangementIn(page.withRect(button.pageBeside()), lanes, stop)->placement());
+  const ScreenPlacement above  = drawing.drawnIn(pageAt(stop), placementIn(page.withRect(button.pageAbove()), lanes, stop));
+  const ScreenPlacement beside = drawing.drawnIn(pageAt(stop), placementIn(page.withRect(button.pageBeside()), lanes, stop));
   return beside.isLargerThan(above) ? beside : above;
 }
 
-std::unique_ptr<RoomArrangement> RoomStage::arrangementIn(const AltoPage& page, const RowLanes& lanes, RoomStop stop) const {
+ScreenPlacement RoomStage::placementIn(const AltoPage& page, const RowLanes& lanes, RoomStop stop) const {
   const AltoPage free = page.withRect(lanes.between(page.rect()));
   switch (stop) {
     case RoomStop::OVERVIEW:
-      return std::make_unique<OverviewArrangement>(page, _machines, lanes);
+      return OverviewArrangement(page, _machines, lanes).placement();
     case RoomStop::WHOLE_PIXELS:
-      return std::make_unique<FocusArrangement>(free, _machines, _focused.value(), growsAtWholePixels(page) ? static_cast<const ScreenScaling&>(WHOLE) : FILLING);
+      return FocusArrangement(free, _machines, _focused.value(), growsAtWholePixels(page) ? static_cast<const ScreenScaling&>(WHOLE) : FILLING).placement();
     case RoomStop::FILL:
-      return std::make_unique<FocusArrangement>(free, _machines, _focused.value(), FILLING);
+      return FocusArrangement(free, _machines, _focused.value(), FILLING).placement();
     case RoomStop::ALONE:
-      return std::make_unique<AloneArrangement>(page, _focused.value());
+      return AloneArrangement(page, _focused.value()).placement();
   }
-  return nullptr;
+  throw std::logic_error("unknown stop of the room");
 }
 
 bool RoomStage::growsAtWholePixels(const AltoPage& page) const {

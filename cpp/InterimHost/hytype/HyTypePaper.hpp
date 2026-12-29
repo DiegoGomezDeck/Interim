@@ -7,8 +7,6 @@
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 
-#include <memory>
-
 
 class HyTypePaper {
 private:
@@ -25,10 +23,10 @@ private:
   static constexpr int TOP_EDGE          = (ROWS - SHEET_INCHES * DOTS_PER_INCH) / 2;
   static constexpr int SPREAD_DOTS       = 3;
 
-  NoPageSink                         _noPageSink;
-  PageSink*                          _pageSink;
-  const std::unique_ptr<PrintedPage> _sheet;
-  int                                _line;
+  NoPageSink         _noPageSink;
+  PageSink*          _pageSink;
+  PrintedPage* const _sheet;
+  int                _line;
 
   void ejectSheet();
 
@@ -42,6 +40,8 @@ public:
   HyTypePaper(const HyTypePaper&) = delete;
 
   HyTypePaper& operator=(const HyTypePaper&) = delete;
+
+  ~HyTypePaper();
 
   void connect(PageSink* pageSink);
 

@@ -4,15 +4,19 @@
 LaneTurns::LaneTurns(const RoomLane& lane, const std::vector<SteppedMachine*>& stepped, const std::vector<CycledMachine*>& cycled, RoomClock* clock) :
   _clock(clock),
   _cableLane(cableLaneOf(lane, cycled, clock)),
-  _turns(turnTakersOf(_cableLane.get(), stepped))
+  _turns(turnTakersOf(_cableLane, stepped))
 {
 }
 
-std::unique_ptr<CableLane> LaneTurns::cableLaneOf(const RoomLane& lane, const std::vector<CycledMachine*>& cycled, MillisClock* clock) {
+LaneTurns::~LaneTurns() {
+  delete _cableLane;
+}
+
+CableLane* LaneTurns::cableLaneOf(const RoomLane& lane, const std::vector<CycledMachine*>& cycled, MillisClock* clock) {
   if (!lane.isOnTheRoomCable()) {
     return nullptr;
   }
-  return std::make_unique<CableLane>(cycled, clock);
+  return new CableLane(cycled, clock);
 }
 
 std::vector<SteppedMachine*> LaneTurns::turnTakersOf(CableLane* cableLane, const std::vector<SteppedMachine*>& stepped) {

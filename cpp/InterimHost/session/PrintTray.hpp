@@ -6,14 +6,13 @@
 #include "dover/PrintedPage.hpp"
 #include "session/PrintTrayListener.hpp"
 
-#include <memory>
 #include <vector>
 
 
 class PrintTray : public PageSink {
 private:
-  PrintTrayListener* const                  _listener;
-  std::vector<std::unique_ptr<PrintedPage>> _pages;
+  PrintTrayListener* const  _listener;
+  std::vector<PrintedPage*> _pages;
 
 public:
   explicit PrintTray(PrintTrayListener* listener);
@@ -21,6 +20,8 @@ public:
   PrintTray(const PrintTray&) = delete;
 
   PrintTray& operator=(const PrintTray&) = delete;
+
+  ~PrintTray() override;
 
   void pagePrinted(const PrintedPage& page) override;
 

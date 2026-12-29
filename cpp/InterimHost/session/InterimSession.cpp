@@ -1,7 +1,5 @@
 #include "InterimSession.hpp"
 
-#include <utility>
-
 
 static const std::string    OFF         = "off";
 static const std::string    HYTYPE      = "HyType";
@@ -21,28 +19,35 @@ InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system
   _audioSink(&_noAudioSink),
   _hasAudioDAC(false),
   _hasLoudspeaker(false),
-  _hyTypePrinter(),
+  _hyTypePrinter(nullptr),
   _noCable(),
   _cable(&_noCable),
-  _transceiver(),
+  _transceiver(nullptr),
   _printTray(host),
   _host(host),
   _isOff(false),
   _haltedAtFrameStart(false),
   _frameStartMillis(0)
 {
-  connect(_powered.get());
+  connect(_powered);
 }
 
-std::unique_ptr<PoweredAlto> InterimSession::coldAlto() const {
-  return std::make_unique<PoweredAlto>(_proms, _system, _controlMemory, _hostAddress, _boards);
+InterimSession::~InterimSession() {
+  delete _transceiver;
+  delete _hyTypePrinter;
+  delete _powered;
+}
+
+PoweredAlto* InterimSession::coldAlto() const {
+  return new PoweredAlto(_proms, _system, _controlMemory, _hostAddress, _boards);
 }
 
 void InterimSession::startCold() {
-  std::unique_ptr<PoweredAlto> cold = coldAlto();
-  connect(cold.get());
+  PoweredAlto* const cold = coldAlto();
+  connect(cold);
   _screen.show(cold->screen());
-  _powered = std::move(cold);
+  delete _powered;
+  _powered = cold;
 }
 
 void InterimSession::connect(PoweredAlto* powered) {
@@ -62,7 +67,7 @@ void InterimSession::connect(PoweredAlto* powered) {
   powered->alto()->connectPageSink(&_printTray);
   powered->alto()->connectHostInterface(_cable);
   if (_transceiver != nullptr) {
-    powered->alto()->plugInto(_transceiver.get());
+    powered->alto()->plugInto(_transceiver);
   }
 }
 
@@ -100,7 +105,7 @@ void InterimSession::loadTridentPack(int drive, DiskPack* pack) {
 
 void InterimSession::connectAudioSink(AudioSink* sink) {
   _audioSink = sink;
-  connectSoundOf(_powered.get());
+  connectSoundOf(_powered);
 }
 
 void InterimSession::connectSoundOf(PoweredAlto* powered) {
@@ -121,14 +126,15 @@ void InterimSession::plugLoudspeaker() {
 }
 
 void InterimSession::plugHyTypePrinter() {
-  _hyTypePrinter = std::make_unique<HyTypePrinter>();
+  delete _hyTypePrinter;
+  _hyTypePrinter = new HyTypePrinter();
   _hyTypePrinter->connect(&_printTray);
-  plugHyTypePrinterInto(_powered.get());
+  plugHyTypePrinterInto(_powered);
 }
 
 void InterimSession::plugHyTypePrinterInto(PoweredAlto* powered) {
   _hyTypePrinter->outputLatched(powered->alto()->cycles(), NO_CURRENT);
-  powered->alto()->plugIntoUtilityPort(_hyTypePrinter.get());
+  powered->alto()->plugIntoUtilityPort(_hyTypePrinter);
 }
 
 void InterimSession::plugIntoCable(EthernetCable* cable) {
@@ -177,8 +183,9 @@ void InterimSession::startFrame(double startMillis) {
 }
 
 void InterimSession::plugInto(EthernetTransceiver* transceiver) {
-  _transceiver = std::make_unique<PoweredTransceiver>(transceiver);
-  _powered->alto()->plugInto(_transceiver.get());
+  delete _transceiver;
+  _transceiver = new PoweredTransceiver(transceiver);
+  _powered->alto()->plugInto(_transceiver);
 }
 
 void InterimSession::cycle() {

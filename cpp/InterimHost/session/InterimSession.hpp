@@ -30,7 +30,6 @@
 #include "system/AltoSystem.hpp"
 
 #include <map>
-#include <memory>
 #include <string>
 
 
@@ -41,7 +40,7 @@ private:
   const ControlMemoryConfiguration* const _controlMemory;
   const int                               _hostAddress;
   const AltoBoards                        _boards;
-  std::unique_ptr<PoweredAlto>            _powered;
+  PoweredAlto*                            _powered;
   PoweredScreen                           _screen;
   std::map<DiskUnit, DiskPack*>           _packs;
   std::map<int, DiskPack*>                _tridentPacks;
@@ -49,17 +48,17 @@ private:
   AudioSink*                              _audioSink;
   bool                                    _hasAudioDAC;
   bool                                    _hasLoudspeaker;
-  std::unique_ptr<HyTypePrinter>          _hyTypePrinter;
+  HyTypePrinter*                          _hyTypePrinter;
   NoEthernetCable                         _noCable;
   EthernetCable*                          _cable;
-  std::unique_ptr<PoweredTransceiver>     _transceiver;
+  PoweredTransceiver*                     _transceiver;
   PrintTray                               _printTray;
   InterimSessionHost* const               _host;
   bool                                    _isOff;
   bool                                    _haltedAtFrameStart;
   double                                  _frameStartMillis;
 
-  std::unique_ptr<PoweredAlto> coldAlto() const;
+  PoweredAlto* coldAlto() const;
 
   void startCold();
 
@@ -79,6 +78,8 @@ public:
   InterimSession(const InterimSession&) = delete;
 
   InterimSession& operator=(const InterimSession&) = delete;
+
+  ~InterimSession() override;
 
   void powerOff();
 

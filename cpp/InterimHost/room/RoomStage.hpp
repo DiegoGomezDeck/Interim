@@ -10,14 +10,12 @@
 #include "room/DrawnBox.hpp"
 #include "room/MachineFocus.hpp"
 #include "room/PinchTurn.hpp"
-#include "room/RoomArrangement.hpp"
 #include "room/RoomSchematic.hpp"
 #include "room/RoomStop.hpp"
 #include "room/RoomWiring.hpp"
 #include "room/ScreenPlacement.hpp"
 #include "screen/ScreenScaling.hpp"
 
-#include <memory>
 #include <optional>
 #include <vector>
 
@@ -67,7 +65,7 @@ private:
 
   bool reachesThePanelButton(const RoomWiring& wiring, const ScreenPlacement& placement, RoomStop stop) const;
 
-  std::unique_ptr<RoomArrangement> arrangementIn(const AltoPage& page, const RowLanes& lanes, RoomStop stop) const;
+  ScreenPlacement placementIn(const AltoPage& page, const RowLanes& lanes, RoomStop stop) const;
 
   bool growsAtWholePixels(const AltoPage& page) const;
 

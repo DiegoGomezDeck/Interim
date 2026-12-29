@@ -8,10 +8,14 @@
 HyTypePaper::HyTypePaper() :
   _noPageSink(),
   _pageSink(&_noPageSink),
-  _sheet(std::make_unique<PrintedPage>()),
+  _sheet(new PrintedPage()),
   _line(FIRST_LINE)
 {
   _sheet->setBitsPerInch(DOTS_PER_INCH);
+}
+
+HyTypePaper::~HyTypePaper() {
+  delete _sheet;
 }
 
 void HyTypePaper::connect(PageSink* pageSink) {

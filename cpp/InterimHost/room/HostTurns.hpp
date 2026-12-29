@@ -10,18 +10,23 @@
 #include "room/RoomRunner.hpp"
 #include "room/SteppedMachine.hpp"
 
-#include <memory>
 #include <vector>
 
 
 class HostTurns : public RoomRunner {
 private:
-  const std::vector<RoomLane>             _lanes;
-  NoRoomLock                              _lock;
-  std::vector<std::unique_ptr<LaneTurns>> _turns;
+  const std::vector<RoomLane> _lanes;
+  NoRoomLock                  _lock;
+  std::vector<LaneTurns*>     _turns;
 
 public:
   explicit HostTurns(const std::vector<RoomLane>& lanes);
+
+  HostTurns(const HostTurns&) = delete;
+
+  HostTurns& operator=(const HostTurns&) = delete;
+
+  ~HostTurns() override;
 
   RoomLock* lock() override;
 

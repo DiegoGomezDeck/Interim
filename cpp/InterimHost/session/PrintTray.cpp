@@ -7,13 +7,19 @@ PrintTray::PrintTray(PrintTrayListener* listener) :
 {
 }
 
+PrintTray::~PrintTray() {
+  for (PrintedPage* const page : _pages) {
+    delete page;
+  }
+}
+
 void PrintTray::pagePrinted(const PrintedPage& page) {
   putBack(page);
   _listener->pagePrinted(*this);
 }
 
 void PrintTray::putBack(const PrintedPage& page) {
-  _pages.push_back(std::unique_ptr<PrintedPage>(new PrintedPage(page)));
+  _pages.push_back(new PrintedPage(page));
 }
 
 int PrintTray::pages() const {
@@ -26,8 +32,8 @@ const PrintedPage& PrintTray::page(int index) const {
 
 std::vector<const PrintedPage*> PrintTray::sheetsPrintedBy(const Run& run) const {
   std::vector<const PrintedPage*> sheets;
-  for (const std::unique_ptr<PrintedPage>& page : _pages) {
-    sheets.insert(run.lastSheetOnTop() ? sheets.begin() : sheets.end(), page.get());
+  for (const PrintedPage* const page : _pages) {
+    sheets.insert(run.lastSheetOnTop() ? sheets.begin() : sheets.end(), page);
   }
   return sheets;
 }
