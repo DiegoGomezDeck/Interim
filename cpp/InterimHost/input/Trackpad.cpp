@@ -19,7 +19,8 @@ void Trackpad::began(int finger, const PagePoint& place, double millis) {
   if (_places.empty() || !isSoon(millis)) {
     beginGesture(millis);
   }
-  _places.insert_or_assign(finger, place);
+  _places.erase(finger);
+  _places.insert({ finger, place });
   _fingers++;
   _place = place;
 }

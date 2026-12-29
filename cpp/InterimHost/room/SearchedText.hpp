@@ -12,7 +12,9 @@ private:
 
   static bool isCapital(char character);
 
-  void add(const std::string& word);
+  static std::vector<std::string> wordsOf(const std::string& text);
+
+  static void add(std::vector<std::string>* words, const std::string& word);
 
 public:
   explicit SearchedText(const std::string& text);

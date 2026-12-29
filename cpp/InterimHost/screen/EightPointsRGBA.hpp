@@ -10,11 +10,11 @@ public:
   static constexpr int RGBA_BYTES = 4;
 
 private:
-  static const int           BYTE_VALUES  = 256;
-  static const int           LEFTMOST_BIT = 0200;
-  static const unsigned char BLACK        = 0;
-  static const unsigned char WHITE        = 255;
-  static const unsigned char OPAQUE       = 255;
+  static constexpr int           BYTE_VALUES  = 256;
+  static constexpr int           LEFTMOST_BIT = 0200;
+  static constexpr unsigned char BLACK        = 0;
+  static constexpr unsigned char WHITE        = 255;
+  static constexpr unsigned char OPAQUE       = 255;
 
   std::vector<unsigned char> _bytes;
 

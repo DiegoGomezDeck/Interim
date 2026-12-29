@@ -26,7 +26,7 @@ public:
 
   HostTurns& operator=(const HostTurns&) = delete;
 
-  ~HostTurns() override;
+  ~HostTurns();
 
   RoomLock* lock() override;
 

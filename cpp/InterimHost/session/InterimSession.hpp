@@ -79,7 +79,7 @@ public:
 
   InterimSession& operator=(const InterimSession&) = delete;
 
-  ~InterimSession() override;
+  ~InterimSession();
 
   void powerOff();
 

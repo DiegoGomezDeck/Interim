@@ -1,10 +1,9 @@
 #include "LogText.hpp"
 
 #include "log/HaltText.hpp"
+#include "room/SearchedText.hpp"
 #include "session/SpeedText.hpp"
 #include "SharedMath.hpp"
-
-#include <cctype>
 
 
 static const std::string PREFIX            = "Interim: ";
@@ -24,11 +23,8 @@ std::string LogText::rounded(double number) {
 }
 
 std::string LogText::version(const std::string& version) {
-  std::string line = version.substr(0, version.find('\n'));
-  if (!line.empty()) {
-    line[0] = (char) std::tolower((unsigned char) line[0]);
-  }
-  return of(line);
+  const std::string line = version.substr(0, version.find('\n'));
+  return of(line.empty() ? line : SearchedText::folded(line.substr(0, 1)) + line.substr(1));
 }
 
 std::string LogText::starts(const Room& room, const std::string& start) {

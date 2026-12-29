@@ -9,6 +9,7 @@
 class SpeedBars {
 private:
   static constexpr int    BARS      = 40;
+  static constexpr int    OLDEST    = 0;
   static constexpr double REAL_TIME = 1;
 
   std::vector<Speed> _speeds;

@@ -19,7 +19,10 @@ void EightPointsRGBA::addPoints(int bits) {
 }
 
 void EightPointsRGBA::addPoint(unsigned char shade) {
-  _bytes.insert(_bytes.end(), { shade, shade, shade, OPAQUE });
+  _bytes.push_back(shade);
+  _bytes.push_back(shade);
+  _bytes.push_back(shade);
+  _bytes.push_back(OPAQUE);
 }
 
 const unsigned char* EightPointsRGBA::of(int bits) const {

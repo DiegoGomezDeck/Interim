@@ -15,20 +15,19 @@ void HeldTouches::began(uintptr_t touch, int button) {
 }
 
 void HeldTouches::ended(uintptr_t touch) {
-  const auto held = _held.find(touch);
-  if (held == _held.end()) {
+  if (_held.count(touch) == 0) {
     return;
   }
-  const int button = held->second;
-  _held.erase(held);
+  const int button = _held.at(touch);
+  _held.erase(touch);
   if (!isHeld(button)) {
     _listener->buttonUp(button);
   }
 }
 
 bool HeldTouches::isHeld(int button) const {
-  for (const auto& touch : _held) {
-    if (touch.second == button) {
+  for (const auto& [touch, heldButton] : _held) {
+    if (heldButton == button) {
       return true;
     }
   }

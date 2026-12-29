@@ -1,6 +1,7 @@
 #include "HyTypePaper.hpp"
 
 #include "hytype/DaisyWheel.hpp"
+#include "words/Conversions.hpp"
 
 #include <algorithm>
 
@@ -53,7 +54,7 @@ void HyTypePaper::ink(int row, int column) {
   }
   const int bit  = ROWS - 1 - row;
   const int word = bit / WORD_BITS;
-  _sheet->setWord(column, word, (unsigned short) (_sheet->word(column, word) | (LEFTMOST_BIT >> (bit % WORD_BITS))));
+  _sheet->setWord(column, word, Conversions::toUnsignedShort(_sheet->word(column, word) | (LEFTMOST_BIT >> (bit % WORD_BITS))));
 }
 
 int HyTypePaper::dots(int units, int unitsPerInch) {

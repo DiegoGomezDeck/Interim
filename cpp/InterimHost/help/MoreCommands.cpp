@@ -4,6 +4,8 @@
 #include "help/TextScanner.hpp"
 
 
+static const std::string ENTITY = "&gt;";
+
 MoreCommands::MoreCommands(const std::vector<RunCommand>& commands, size_t machine) :
   _commands(commands),
   _machine(machine)
@@ -34,9 +36,8 @@ std::string MoreCommands::skippedCodeOf(const RunCommand& command) {
 }
 
 std::string MoreCommands::withAngleBrackets(const std::string& html) {
-  static const std::string ENTITY = "&gt;";
-  TextScanner              scanner(html);
-  std::string              text = scanner.upTo(ENTITY);
+  TextScanner scanner(html);
+  std::string text = scanner.upTo(ENTITY);
   while (scanner.skip(ENTITY)) {
     text += ">" + scanner.upTo(ENTITY);
   }

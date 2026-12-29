@@ -14,3 +14,7 @@ double PageSize::width() const {
 double PageSize::height() const {
   return _height;
 }
+
+bool PageSize::operator==(const PageSize& other) const {
+  return _width == other._width && _height == other._height;
+}

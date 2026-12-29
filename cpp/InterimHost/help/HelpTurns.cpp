@@ -5,8 +5,6 @@
 #include "help/MainSteps.hpp"
 #include "help/TextScanner.hpp"
 
-#include <cstdlib>
-
 
 const std::string HelpTurns::STEP         = "  <li data-machine=\"";
 const std::string HelpTurns::SENTENCE     = "\" data-turn=\"";
@@ -65,7 +63,7 @@ void HelpTurns::add(const std::string& step) {
   TextScanner       scanner(step);
   const std::string machine = scanner.upTo("\"");
   if (scanner.skip(SENTENCE)) {
-    _turns.push_back({ std::strtoul(machine.c_str(), nullptr, 10), scanner.upTo(SENTENCE_END), "" });
+    _turns.push_back({ SharedConversions::toIndex(std::stoi(machine)), scanner.upTo(SENTENCE_END), "" });
   }
   _turns.back().steps += STEP + machine;
   while (!scanner.atEnd()) {

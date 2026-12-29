@@ -9,6 +9,8 @@
 
 class MonitorChoice {
 private:
+  static const std::vector<MonitorChoice> ALL;
+
   std::string _name;
   std::string _detail;
   int         _quarterTurns;

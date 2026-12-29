@@ -7,24 +7,29 @@ static const std::string BLANKS = " \t\r\n\v\f";
 
 SearchedText::SearchedText(const std::string& text) :
   _text(text),
-  _words()
+  _words(wordsOf(text))
 {
-  std::string word;
+}
+
+std::vector<std::string> SearchedText::wordsOf(const std::string& text) {
+  std::vector<std::string> words;
+  std::string              word;
   for (size_t index = 0; index < text.size(); index++) {
     if (BLANKS.find(text[index]) == std::string::npos) {
       word += text[index];
     }
     else {
-      add(word);
+      add(&words, word);
       word = "";
     }
   }
-  add(word);
+  add(&words, word);
+  return words;
 }
 
-void SearchedText::add(const std::string& word) {
+void SearchedText::add(std::vector<std::string>* words, const std::string& word) {
   if (!word.empty()) {
-    _words.push_back(folded(word));
+    words->push_back(folded(word));
   }
 }
 

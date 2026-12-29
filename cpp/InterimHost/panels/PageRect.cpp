@@ -58,5 +58,5 @@ bool PageRect::meets(const PageRect& other) const {
 }
 
 bool PageRect::operator==(const PageRect& other) const {
-  return _corner == other._corner && width() == other.width() && height() == other.height();
+  return _corner == other._corner && _size == other._size;
 }

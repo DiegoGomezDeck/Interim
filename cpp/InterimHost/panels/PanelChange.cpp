@@ -33,5 +33,5 @@ void PanelChange::applyTo(EdgePanels* panels) const {
 }
 
 bool PanelChange::operator==(const PanelChange& other) const {
-  return _kind == other._kind && (isNone() || _edge == other._edge);
+  return _kind == other._kind && _edge == other._edge;
 }

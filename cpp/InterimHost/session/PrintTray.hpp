@@ -21,7 +21,7 @@ public:
 
   PrintTray& operator=(const PrintTray&) = delete;
 
-  ~PrintTray() override;
+  ~PrintTray();
 
   void pagePrinted(const PrintedPage& page) override;
 

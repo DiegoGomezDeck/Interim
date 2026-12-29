@@ -1,8 +1,7 @@
 #include "help/HelpHTML.hpp"
 
 #include "RunCommand.hpp"
-
-#include <cstdlib>
+#include "SharedConversions.hpp"
 
 
 const std::string HelpHTML::STEP        = "<li data-machine=\"";
@@ -43,7 +42,7 @@ void HelpHTML::addNext() {
 
 void HelpHTML::addStep() {
   const std::string machine = _fragment.upTo("\"");
-  _machine                  = std::strtoul(machine.c_str(), nullptr, 10);
+  _machine                  = SharedConversions::toIndex(std::stoi(machine));
   _isStepUntitled           = true;
   _html += STEP + machine;
 }

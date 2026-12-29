@@ -14,6 +14,8 @@ public:
 
   double height() const;
 
+  bool operator==(const PageSize& other) const;
+
 };
 
 

@@ -1,8 +1,15 @@
 #include "MonitorChoice.hpp"
 
+
 static const std::string PORTRAIT  = "Altos only, portrait";
 static const std::string LANDSCAPE = "Altos only, landscape";
 
+const std::vector<MonitorChoice> MonitorChoice::ALL = {
+  MonitorChoice(),
+  MonitorChoice(PORTRAIT, "Monitor turned clockwise", -1, false),
+  MonitorChoice(PORTRAIT, "Monitor turned counterclockwise", 1, false),
+  MonitorChoice(LANDSCAPE, "Monitor not turned", 0, false)
+};
 
 MonitorChoice::MonitorChoice() :
   MonitorChoice("Mirror", "The same as this screen", 0, true)
@@ -18,13 +25,7 @@ MonitorChoice::MonitorChoice(const std::string& name, const std::string& detail,
 }
 
 const std::vector<MonitorChoice>& MonitorChoice::all() {
-  static const std::vector<MonitorChoice> choices = {
-    MonitorChoice(),
-    MonitorChoice(PORTRAIT, "Monitor turned clockwise", -1, false),
-    MonitorChoice(PORTRAIT, "Monitor turned counterclockwise", 1, false),
-    MonitorChoice(LANDSCAPE, "Monitor not turned", 0, false)
-  };
-  return choices;
+  return ALL;
 }
 
 const std::string& MonitorChoice::name() const {
