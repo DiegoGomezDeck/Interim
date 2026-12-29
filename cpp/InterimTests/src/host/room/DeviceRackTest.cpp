@@ -121,6 +121,18 @@ TEST_CASE("DeviceRack is a piece of furniture around two devices or more, and a 
   CHECK(DeviceRack(monitorAt(1), {}).boxes().empty());
 }
 
+TEST_CASE("DeviceRack plugs the wire of a device by itself in the top of the keyboard, away from its side, where the cable of the mouse goes in") {
+  for (const AltoDevice& device : ALL) {
+    const PageRect monitor = monitorAt(1);
+    const PageRect wire    = DeviceRack(monitor, { device }).boxes().front().rect();
+    const PageRect frame   = DeviceRack(monitor, { device }).devices().front().frame();
+    CHECK(wire.maxY() == doctest::Approx(monitor.minY() + 391));
+    CHECK(wire.maxX() < monitor.minX() + 455 - 80 - 7);
+    CHECK(wire.minX() > frame.minX());
+    CHECK(wire.maxX() < frame.maxX());
+  }
+}
+
 TEST_CASE("RoomStage draws the devices of an Alto beside its monitor where it draws the Alto, and as icons where it shows only its screen") {
   MachineFocusSpy focus;
   RoomStage       stage(&focus, 1, ALTO);

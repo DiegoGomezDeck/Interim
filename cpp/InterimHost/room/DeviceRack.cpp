@@ -10,8 +10,8 @@
 static const double OUTLINE    = 2;
 static const double WIRE       = 2;
 static const double HALO       = 1;
-static const double PLUG       = 452;
-static const double PLUG_ABOVE = 417;
+static const double PLUG       = 440;
+static const double PLUG_ABOVE = 391;
 static const double MONITOR_AT = 80;
 
 DeviceRack::DeviceRack(const PageRect& monitor, const std::vector<AltoDevice>& devices) :
