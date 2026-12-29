@@ -35,7 +35,6 @@ val LauncherRooms_Emscripten::roomOf(int index) const {
   shown.set("description",   room.description());
   shown.set("altoCount",     room.size());
   shown.set("altos",         RoomText::altos(room));
-  shown.set("details",       val::array(RoomText::details(room)));
   shown.set("screenshot",    room.screenshot());
   shown.set("backportLabel", room.backportLabel());
   shown.set("entry",         room.entry());

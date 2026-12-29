@@ -18,8 +18,6 @@ private:
   const RunCatalogue       _catalogue;
   const SavedResourceFiles _saved;
 
-  static emscripten::val detailsOf(const Run& run);
-
   std::vector<Room> runsOffTheUDPCable() const;
 
   std::vector<NamedSnapshot> readyIn(const Room& run) const;

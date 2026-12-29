@@ -57,12 +57,12 @@ This folder is outside `cpp/`, so Babel never converts it.
     (`runs/games.json`), so a `RunCatalogue` reads them and says what is wrong with one as `room.html` does.
   - `LauncherRuns_Emscripten`: embind's `LauncherRuns`, the runs of the lobby: a `RunCatalogue` of a
     `FetchedRunFolder` without the runs on the UDP cable, which the web cannot run; `runs()` as
-    the pages' objects, each with its details (`RunText`), the path of its pack on those of a drive, its icons, Ready to use if the server has one of its snapshots, and `problems()`.
+    the pages' objects, each with its icons, Ready to use if the server has one of its snapshots, and `problems()`.
   - `LobbySelection_Emscripten`: embind's `LobbySelection`, which cards the lobby shows (`LobbySelection` of `cpp/InterimHost`), the
     rooms numbered first and then the runs: `filters()`, `filter()`, `choose(name)`, `search(text)`, `text()`, `shows(card)` and `commandFoundIn(card)`.
   - `LauncherRooms_Emscripten`: embind's `LauncherRooms`, the rooms of the lobby: a `RoomCatalogue`
     (`cpp/InterimHost`) of the fetched room files; `rooms()` as the lobby's objects (file,
-    name, description, how many Altos it has, the details, the label of each, and the screenshot of the
+    name, description, how many Altos it has and the screenshot of the
     room) and `problems()`.
   - `Credits_Emscripten`: embind's `credits`, the `introduction` and the `list` of `Credits` (`cpp/InterimHost`) as the
     lobby's objects (name, contribution and link).
@@ -427,7 +427,7 @@ false is left out and its problem shown under the grid (`#runsStatus`), one line
 (`"ethernet": "udp"`, which `room.html` refuses) is left out with nothing said (`LauncherRuns`):
 the iOS app runs it. Each card shows its screenshot
 (No screenshot until one is saved), its name and, except on a phone or in a narrow or low window, its description. A click
-anywhere on a card opens `room.html?room=runs/<file>`. The card of a backport (`backport` in its JSON) says so in a label of the accent color, before everything else but Its story, the link of a card with an `entry` to the Encyclopedia. Before the details each card, a run's or a room's, draws what the demo has (`LobbyIcons` of `cpp/InterimHost`), with its name
+anywhere on a card opens `room.html?room=runs/<file>`. The card of a backport (`backport` in its JSON) says so in a label of the accent color, before everything else but Its story, the link of a card with an `entry` to the Encyclopedia. Each card, a run's or a room's, draws what the demo has (`LobbyIcons` of `cpp/InterimHost`), with its name
 on hover: Ready to use, a room or a run with a snapshot that `snapshots.json` lists as saved; its topics, one or several of Smalltalk, Games, Demos, Office, Network, Programming, Chips, Tests and System,
 the `"topics"` of the JSON of the run or of the room (`["smalltalk", "programming"]`); Sound, a run with
 `"playsAudioDAC": true` (its Alto has an audio DAC, which its programs play through) or `"utilityPort": "loudspeaker"`; and Printer, one with `"printer": "dover"` or `"utilityPort": "hytype"`. A new run or room says its own in its JSON. Open… in its header opens a file of the computer;

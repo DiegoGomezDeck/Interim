@@ -35,7 +35,6 @@
       .cards .description { color: var(--text); }
       .cards .traits { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: auto 0 0; padding: 8px 0 0; }
       .cards .icons { display: contents; list-style: none; }
-      .cards .details { display: none; list-style: none; }
       .icons span, .cards .altoCount { position: relative; z-index: 1; display: flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 999px; background: var(--surface-high); color: var(--text); }
       .cards .altoCount { font-size: 13px; font-weight: 600; }
       .icons span::before { content: ""; width: 18px; height: 18px; background: currentColor; mask-size: contain; }
@@ -222,13 +221,12 @@
         return created;
       }
 
-      function cardOf(shown, file, details, saved) {
+      function cardOf(shown, file, saved) {
         var card   = element("li");
         var body   = element("div", "body");
         var title  = element("h2");
         var link   = element("a");
         var traits = element("div", "traits");
-        var list   = element("ul", "details");
         link.href        = ROOM_PAGE + file;
         link.textContent = shown.name;
         title.append(link);
@@ -236,8 +234,7 @@
         var description = appendLine(body, "description", shown.description);
         link.title      = description ? shown.name + "\n" + description.textContent : shown.name;
         body.append(foundLine());
-        list.append.apply(list, details);
-        traits.append.apply(traits, storyOf(shown).concat(backportLabelOf(shown), altoCountOf(shown), iconsOf(shown), list));
+        traits.append.apply(traits, storyOf(shown).concat(backportLabelOf(shown), altoCountOf(shown), iconsOf(shown)));
         body.append(traits);
         card.append(thumbnail(saved.includes(shown.screenshot) ? shown.screenshot : null), body);
         paint(card, shown);
@@ -303,11 +300,11 @@
       }
 
       function runCard(run, saved) {
-        return cardOf(run, run.file, run.details.map(titledDetail), saved);
+        return cardOf(run, run.file, saved);
       }
 
       function roomCard(room, saved) {
-        return cardOf(room, ROOM_FOLDER + room.file, room.details.map(detail), saved);
+        return cardOf(room, ROOM_FOLDER + room.file, saved);
       }
 
       function paint(card, shown) {
@@ -326,20 +323,6 @@
           image.src = path;
         }
         return frame;
-      }
-
-      function titledDetail(told) {
-        var shown = detail(told.text);
-        if (told.title) {
-          shown.title = told.title;
-        }
-        return shown;
-      }
-
-      function detail(text) {
-        var shown         = element("li");
-        shown.textContent = text;
-        return shown;
       }
 
       function appendLine(body, className, text) {

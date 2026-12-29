@@ -21,17 +21,14 @@ const std::string              LauncherChecks::NO_SCREENSHOT_CARD  = R"json({"th
 const std::string              LauncherChecks::ICON_LINKS          = R"json([{"rel":"icon","sizes":"16x16 32x32 48x48","href":"favicon.ico"},{"rel":"icon","sizes":"16x16","href":"icons/favicon-16.png"},{"rel":"icon","sizes":"32x32","href":"icons/favicon-32.png"},{"rel":"icon","sizes":"48x48","href":"icons/favicon-48.png"},{"rel":"icon","sizes":"192x192","href":"icons/icon-192.png"},{"rel":"icon","sizes":"512x512","href":"icons/icon-512.png"},{"rel":"apple-touch-icon","sizes":"180x180","href":"icons/apple-touch-icon.png"}])json";
 const std::string LauncherChecks::LAUNCHER_CARDS = R"js(() => Array.from(document.querySelectorAll('#runs > li')).map(card => {
   const shown = selector => card.querySelector(selector) === null ? null : card.querySelector(selector).textContent;
-  return { href: card.querySelector('h2 a').getAttribute('href'), name: shown('h2 a'), details: Array.from(card.querySelectorAll('.details li')).map(detail => ({ text: detail.textContent, title: detail.getAttribute('title') })), description: shown('.description') };
+  return { href: card.querySelector('h2 a').getAttribute('href'), name: shown('h2 a'), description: shown('.description') };
 }))js";
 const std::string LauncherChecks::EXPECTED_LAUNCHER_CARDS = R"js(runs => {
-  const packDetail = (unit, path) => ({ text: 'drive ' + unit + ': ' + (path ? path.split('/').pop() : 'none'), title: path || null });
-  const read       = runs.map(({ file, text }) => Module.readRoom('runs/' + file, text).runs[0]);
-  const cards      = runs.map(({ file, text }, index) => {
-    const run    = JSON.parse(text);
-    const drives = [packDetail(0, run.drive0)].concat(run.drive1 ? [packDetail(1, run.drive1)] : []);
-    return { href: 'room.html?room=runs/' + file, name: run.name, details: [{ text: read[index].system, title: null }, { text: (run.controlRAM || '1K') + ' control RAM', title: null }].concat(drives), description: run.description ? run.description.replace(/`/g, '') : null };
+  const cards = runs.map(({ file, text }) => {
+    const run = JSON.parse(text);
+    return { href: 'room.html?room=runs/' + file, name: run.name, description: run.description ? run.description.replace(/`/g, '') : null };
   });
-  return { read: read.map(({ system }) => ({ system })), cards };
+  return { cards };
 })js";
 const std::string LauncherChecks::FILTERS            = R"js(() => {
   const texts = selector => Array.from(document.querySelectorAll(selector)).map(button => button.textContent);
@@ -50,7 +47,7 @@ const std::string LauncherChecks::SEARCH             = "text => { const search =
 const std::string LauncherChecks::ALL                = "#filters button[data-filter=all]";
 const std::string LauncherChecks::LAUNCHER_ROOM_CARDS = R"js(() => Array.from(document.querySelectorAll('#rooms > li')).map(card => {
   const shown = selector => card.querySelector(selector) === null ? null : card.querySelector(selector).textContent;
-  return { href: card.querySelector('h2 a').getAttribute('href'), name: shown('h2 a'), details: Array.from(card.querySelectorAll('.details li')).map(detail => detail.textContent), description: shown('.description') };
+  return { href: card.querySelector('h2 a').getAttribute('href'), name: shown('h2 a'), description: shown('.description') };
 }))js";
 const std::string LauncherChecks::ALTO_COUNTS = R"js(() => Array.from(document.querySelectorAll('#rooms > li, #runs > li')).map(card => {
   const count = card.querySelector('.altoCount');
@@ -108,7 +105,7 @@ const std::string LauncherChecks::ROOM_AND_RUN_THUMBNAIL_SIZES = R"js(() => {
 })js";
 const std::string LauncherChecks::CARD_BOXES = R"js(() => {
   const box = element => { const rectangle = element.getBoundingClientRect(); return { left: Math.round(rectangle.left), top: Math.round(rectangle.top), right: Math.round(rectangle.right), bottom: Math.round(rectangle.bottom), width: Math.round(rectangle.width), height: Math.round(rectangle.height) }; };
-  return { cards: Array.from(document.querySelectorAll('#runs > li')).map(card => ({ card: box(card), thumbnail: box(card.querySelector('.thumbnail')), title: box(card.querySelector('h2')), body: box(card.querySelector('.body')), detailsShown: card.querySelector('.details li').checkVisibility(), described: card.querySelector('.description').checkVisibility() })), overflows: document.documentElement.scrollWidth > window.innerWidth };
+  return { cards: Array.from(document.querySelectorAll('#runs > li')).map(card => ({ card: box(card), thumbnail: box(card.querySelector('.thumbnail')), title: box(card.querySelector('h2')), body: box(card.querySelector('.body')), described: card.querySelector('.description').checkVisibility() })), overflows: document.documentElement.scrollWidth > window.innerWidth };
 })js";
 const std::string LauncherChecks::GRID_OF_CARDS = R"js(([boxes, columns]) => {
   const cards = boxes.cards;
@@ -120,7 +117,7 @@ const std::string LauncherChecks::GRID_OF_CARDS = R"js(([boxes, columns]) => {
   const inARow = cards => cards.every((card, index) => card.card.top === cards[0].card.top && (index === 0 || card.card.left > cards[index - 1].card.right));
   return cards.length === 5 && inARow(cards.slice(0, columns)) && cards[columns].card.left === cards[0].card.left && cards[columns].card.top > cards[0].card.bottom
     && sameSize(cards.map(card => card.card)) && altoScreen(cards[0].card)
-    && thumbnailsFillTheirCards(cards) && textsAtTheBottomOfTheirCards(cards) && cards.every(card => !card.detailsShown) && !boxes.overflows;
+    && thumbnailsFillTheirCards(cards) && textsAtTheBottomOfTheirCards(cards) && !boxes.overflows;
 })js";
 const std::string LauncherChecks::PANEL_OVER_THE_SCREENSHOT = R"js(() => {
   const card    = document.querySelector('#runs > li');
@@ -307,8 +304,7 @@ const std::string LauncherChecks::CARD_ICONS = R"js(cards => Array.from(document
   icons: Array.from(card.querySelectorAll('.icons [role=img]')).map(icon => {
     const box = icon.getBoundingClientRect();
     return { title: icon.title, label: icon.getAttribute('aria-label'), drawn: getComputedStyle(icon, '::before').maskImage.startsWith('url('), square: box.width > 0 && box.width === box.height };
-  }),
-  beforeTheDetails: card.querySelector('.icons') === null || card.querySelector('.icons').nextElementSibling === card.querySelector('.details')
+  })
 })))js";
 const std::string LauncherChecks::CARD_ICON_DRAWINGS = R"js(card =>
   new Set(Array.from(document.querySelectorAll(card + ' .icons [role=img]')).map(icon => getComputedStyle(icon, '::before').maskImage)).size)js";
@@ -430,7 +426,7 @@ void LauncherChecks::testLauncherListsTheRuns(Report& report) const {
                shownFirst == first, hrefs.stringify());
   showAll(*page);
   const JSON shown = page->evaluate(LAUNCHER_CARDS);
-  report.check("app: the launcher, once it shows all the runs, shows a card for each run file of runs/, in order, titled with its name linked to room.html with room=runs/<file>, its description, and small details: its Alto, its control RAM and the file name of each pack, the path relative to restricted/ as its title, drive 1 only when it holds one",
+  report.check("app: the launcher, once it shows all the runs, shows a card for each run file of runs/, in order, titled with its name linked to room.html with room=runs/<file>, and its description",
                shown == expected["cards"], shown.stringify());
   const JSON thumbnail = page->evaluate("() => { const thumbnail = document.querySelector('#runs > li .thumbnail'); thumbnail.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const box = thumbnail.getBoundingClientRect(); return { x: box.x, y: box.y, width: box.width, height: box.height }; }");
   page->mouseClick(thumbnail["x"].asNumber() + thumbnail["width"].asNumber() / 2, thumbnail["y"].asNumber() + thumbnail["height"].asNumber() / 2);
@@ -448,21 +444,16 @@ void LauncherChecks::testLauncherListsTheRoomsBeforeTheRuns(Report& report) cons
   const JSON before   = page->evaluate("() => document.getElementById('rooms') !== null && (document.getElementById('rooms').compareDocumentPosition(document.getElementById('runs')) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0");
   JSON       expected = JSON::array({});
   for (const CommittedFiles::File& room : rooms) {
-    JSON details = JSON::array({});
-    for (const JSON& machine : room.json["machines"].items()) {
-      details.add(machine["label"]);
-    }
     const JSON& description = room.json["description"];
     std::string unmarked    = description.kind() == JSON::Kind::STRING ? description.asString() : "";
     unmarked.erase(std::remove(unmarked.begin(), unmarked.end(), '`'), unmarked.end());
     JSON card = JSON::object({ { "href", "room.html?room=rooms/" + room.file }, { "name", room.json["name"] } });
-    card.set("details", details);
     card.set("description", unmarked.empty() ? JSON() : JSON(unmarked));
     expected.add(card);
   }
   JSON got = JSON::object({ { "before", before } });
   got.set("shown", shown);
-  report.check("app: the launcher shows a card for each room file of rooms/, in order, before the runs, the network-battleship room first, titled with its name linked to room.html with room=rooms/<file>, its description, and the labels of its Altos as details",
+  report.check("app: the launcher shows a card for each room file of rooms/, in order, before the runs, the network-battleship room first, titled with its name linked to room.html with room=rooms/<file>, and its description",
                !rooms.empty() && rooms[0].file == "network-battleship.json" && before.asBoolean() && shown == expected, got.stringify());
   report.check("app: the launcher's room cards are cards as the runs' are, of the same width",
                page->evaluate("() => document.querySelector('#rooms > li') !== null && document.querySelector('#rooms > li').getBoundingClientRect().width === document.querySelector('#runs > li').getBoundingClientRect().width").asBoolean(), "widths differ");
@@ -696,9 +687,9 @@ void LauncherChecks::testLauncherShowsWhatADemoHasAsIconsOnItsCard(Report& repor
   }));
   page->waitedForFunction("() => document.querySelectorAll('#rooms > li').length >= 2 && document.querySelectorAll('#runs > li').length >= 5", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const auto icon = [](const std::string& title) { return R"json({"title":")json" + title + R"json(","label":")json" + title + R"json(","drawn":true,"square":true})json"; };
-  const auto card = [](const std::string& icons) { return R"json({"icons":[)json" + icons + R"json(],"beforeTheDetails":true})json"; };
+  const auto card = [](const std::string& icons) { return R"json({"icons":[)json" + icons + "]}"; };
   const JSON runs = page->evaluate(CARD_ICONS, "#runs > li");
-  report.check("app: the launcher draws on the card of a run, before its details, its topics, one or several, a loudspeaker when it has sound, through the audio DAC or the utility port, and a printer when it has a Dover, each with its name as tooltip and label, Ready to use only when snapshots.json lists one of its snapshots as saved, and nothing when it has none of them",
+  report.check("app: the launcher draws on the card of a run its topics, one or several, a loudspeaker when it has sound, through the audio DAC or the utility port, and a printer when it has a Dover, each with its name as tooltip and label, Ready to use only when snapshots.json lists one of its snapshots as saved, and nothing when it has none of them",
                runs.stringify() == "[" + card(icon("Ready to use") + "," + icon("Demos")) + "," + card(icon("Games") + "," + icon("Sound")) + "," + card(icon("Smalltalk") + "," + icon("Programming") + "," + icon("Sound")) + "," + card("") + "," + card(icon("Printer")) + "]", runs.stringify());
   const JSON rooms = page->evaluate(CARD_ICONS, "#rooms > li");
   report.check("app: the launcher draws on the card of a room its topics, in their order however its file lists them, the icons of all its Altos, and Ready to use only when snapshots.json lists one of its snapshots as saved",
@@ -719,7 +710,7 @@ void LauncherChecks::testLauncherLabelsTheBackports(Report& report) const {
   }));
   page->waitedForFunction("() => document.querySelectorAll('#rooms > li').length >= 1 && document.querySelectorAll('#runs > li').length >= 3", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const JSON labels = page->evaluate(CARD_BACKPORT_LABELS);
-  report.check("app: the launcher labels first, before the icons and the details, the card of a room or of a run that says a backport, Backport or Partial backport, and no other card",
+  report.check("app: the launcher labels first, before the icons, the card of a room or of a run that says a backport, Backport or Partial backport, and no other card",
                labels.stringify() == R"json([["Partial backport"],["Backport"],[],["Partial backport"]])json", labels.stringify());
   checkNoPageErrors(report, page->errors());
 }
@@ -963,7 +954,7 @@ void LauncherChecks::testLauncherShowsTheRunsAsAGridOfCards(Report& report) cons
     routes.push_back({ "**/runs/" + files[index], App::servedRun(run) });
   }
   const Boxes wide = launcherBoxesOn(Device::window(1280, 900), routes, 4);
-  report.check("app: on a wide window the launcher lays out its cards as a grid, four a row, all of one width, each with the shape of the Alto screen, 606 x 808, filled by its thumbnail, with or without a screenshot, its texts over the bottom of it, without the details",
+  report.check("app: on a wide window the launcher lays out its cards as a grid, four a row, all of one width, each with the shape of the Alto screen, 606 x 808, filled by its thumbnail, with or without a screenshot, its texts over the bottom of it",
                wide.laidOut, wide.boxes.stringify());
   const Boxes tablet = launcherBoxesOn(Device::window(834, 900), routes, 3);
   report.check("app: on a window as wide as an 11-inch iPad upright the launcher puts three of those cards a row, as the iOS app does",

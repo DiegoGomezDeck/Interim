@@ -2,7 +2,6 @@
 
 #include "LobbyIconObjects_Emscripten.hpp"
 #include "RunObject_Emscripten.hpp"
-#include "RunText.hpp"
 #include "room/LobbyIcons.hpp"
 
 #include <string>
@@ -28,24 +27,10 @@ std::vector<Room> LauncherRuns_Emscripten::runsOffTheUDPCable() const {
   return runs;
 }
 
-val LauncherRuns_Emscripten::detailsOf(const Run& run) {
-  const std::vector<std::string> texts   = RunText::details(run);
-  const std::vector<std::string> titles  = { "", "", run.drive0(), run.drive1() };
-  val                            details = val::array();
-  for (size_t index = 0; index < texts.size(); index++) {
-    val detail = val::object();
-    detail.set("text", texts[index]);
-    detail.set("title", titles.at(index));
-    details.call<void>("push", detail);
-  }
-  return details;
-}
-
 val LauncherRuns_Emscripten::runs() const {
   val runs = val::array();
   for (const Room& run : runsOffTheUDPCable()) {
     val object = RunObject_Emscripten::of(run.machine(0).run());
-    object.set("details", detailsOf(run.machine(0).run()));
     object.set("backportLabel", run.backportLabel());
     object.set("entry", run.entry());
     object.set("icons", LobbyIconObjects_Emscripten::of(LobbyIcons::of(run, readyIn(run))));
