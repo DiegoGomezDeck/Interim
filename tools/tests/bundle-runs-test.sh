@@ -39,7 +39,7 @@ echo 'icons' > "${HELP}/encyclopedia/icons.html"
 echo 'icon' > "${HELP}/encyclopedia/pictures/icon.png"
 echo 'statue' > "${HELP}/encyclopedia/pictures/statue.jpg"
 echo 'using' > "${HELP}/using-interim.html"
-echo 'about' > "${HELP}/about.html"
+echo '<img src="screenshots/games.png" width="606"/><img src="screenshots/missing.png"/>' > "${HELP}/about.html"
 echo 'Version 1.0' > "${HELP}/shared/version.html"
 echo 'icon' > "${ICON}"
 echo 'format' > "${HELP}/README.md"
@@ -153,8 +153,8 @@ assertEquals "warning: the run missing.json names disks/missing.dsk, which is no
    "bundle-runs.sh does not warn of a missing snapshot, as of a missing screenshot"
 rm "${ROOMS}/demo.json" "${RUNS}/play.json"
 
-assertEquals "help/about.html help/encyclopedia.css help/encyclopedia/icons.html help/encyclopedia/pictures/icon.png help/encyclopedia/pictures/statue.jpg help/icons/icon-192.png help/interim.css help/pressed-buttons.js help/rooms/two.html help/shared/disks.html help/shared/version.html help/using-interim.html " "$(cd "${APP}" && find help -type f 2> /dev/null | LC_ALL=C sort | tr '\n' ' ')" \
-   "bundle-runs.sh bundles the help texts, not their README, in their folders under help, the general ones beside the web's style sheets and the icon they show, and the pictures of the Encyclopedia with its entries"
+assertEquals "help/about.html help/encyclopedia.css help/encyclopedia/icons.html help/encyclopedia/pictures/icon.png help/encyclopedia/pictures/statue.jpg help/icons/icon-192.png help/interim.css help/pressed-buttons.js help/rooms/two.html help/screenshots/games.png help/shared/disks.html help/shared/version.html help/using-interim.html " "$(cd "${APP}" && find help -type f 2> /dev/null | LC_ALL=C sort | tr '\n' ' ')" \
+   "bundle-runs.sh bundles the help texts, not their README, in their folders under help, the general ones beside the web's style sheets and the icon they show, the pictures of the Encyclopedia with its entries and the screenshots that the text on the Alto shows"
 git -C "${FAKES}" init -q
 git -C "${FAKES}" add resources/help/shared/version.html
 git -C "${FAKES}" -c user.name=Ada -c user.email=ada@example.com commit -q -m "First"
@@ -164,7 +164,7 @@ assertEquals "Version 1.0 ($(git -C "${FAKES}" log -1 --format='%cs, ')$(git -C 
 echo 'new' > "${HELP}/rooms/new.html"
 rm "${HELP}/rooms/two.html" "${HELP}/encyclopedia/pictures/statue.jpg"
 bundle || true
-assertEquals "help/about.html help/encyclopedia.css help/encyclopedia/icons.html help/encyclopedia/pictures/icon.png help/icons/icon-192.png help/interim.css help/pressed-buttons.js help/rooms/new.html help/shared/disks.html help/shared/version.html help/using-interim.html " "$(cd "${APP}" && find help -type f 2> /dev/null | LC_ALL=C sort | tr '\n' ' ')" \
+assertEquals "help/about.html help/encyclopedia.css help/encyclopedia/icons.html help/encyclopedia/pictures/icon.png help/icons/icon-192.png help/interim.css help/pressed-buttons.js help/rooms/new.html help/screenshots/games.png help/shared/disks.html help/shared/version.html help/using-interim.html " "$(cd "${APP}" && find help -type f 2> /dev/null | LC_ALL=C sort | tr '\n' ' ')" \
    "bundle-runs.sh bundles the help texts again from nothing"
 
 PHASE='"${PROJECT_DIR}/../tools/bundle-runs.sh" "${PROJECT_DIR}/../resources/runs" "${PROJECT_DIR}/../resources/restricted" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}" "${PROJECT_DIR}/../resources/rooms" "${PROJECT_DIR}/../resources/backgrounds" "${PROJECT_DIR}/../resources/help" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/interim.css" "${PROJECT_DIR}/../resources/screenshots" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/icons/icon-192.png"'

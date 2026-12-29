@@ -93,6 +93,16 @@ bundleNamedFiles() {
    done < <(namedPath backgroundImage "${file}")
 }
 
+bundleMuseumPictures() {
+   local picture
+   while IFS= read -r picture; do
+      if [ -f "${screenshots}/${picture}" ]; then
+         mkdir -p "${bundle}/help/screenshots"
+         cp "${screenshots}/${picture}" "${bundle}/help/screenshots/"
+      fi
+   done < <(grep -o 'src="screenshots/[^"]*"' "${help}/about.html" | sed -e 's|^src="screenshots/||' -e 's|"$||')
+}
+
 bundleHelp() {
    local kind
    for kind in "${help}"/*/; do
@@ -101,6 +111,7 @@ bundleHelp() {
    done
    cp -R "${help}/encyclopedia/pictures" "${bundle}/help/encyclopedia/"
    cp "${help}"/*.html "${style}" "$(dirname "${style}")/encyclopedia.css" "$(dirname "${style}")/pressed-buttons.js" "${bundle}/help/"
+   bundleMuseumPictures
    mkdir -p "${bundle}/help/icons"
    cp "${icon}" "${bundle}/help/icons/"
    "$(dirname "$0")/stamp-version.sh" "${help}/shared/version.html" "${bundle}/help/shared/version.html"
