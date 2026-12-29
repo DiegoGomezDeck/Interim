@@ -35,6 +35,10 @@ private:
 
   void addButtons(const PageRect& first, double pitch);
 
+  void addBoxOfTheSheets();
+
+  void addBoxOfTheBlankPaper();
+
 public:
   static DeviceDrawing of(DeviceKind kind);
 

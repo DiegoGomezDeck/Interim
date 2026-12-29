@@ -1,26 +1,38 @@
 #ifndef AltoGroup_hpp
 #define AltoGroup_hpp
 
+#include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
+#include "room/SpreadingWidth.hpp"
+
+#include <vector>
 
 
 class AltoGroup {
 private:
-  PageSize _size;
-  double   _foot;
-  double   _way;
-  double   _gap;
+  SpreadingWidth _left;
+  SpreadingWidth _right;
+  double         _height;
+  double         _foot;
 
-  AltoGroup(const PageSize& size, double foot, double way, double gap);
+  AltoGroup(const SpreadingWidth& left, const SpreadingWidth& right, double height, double foot);
 
 public:
   static AltoGroup of(const PageSize& alto);
 
   static AltoGroup withFoot(const PageSize& size, double foot);
 
-  static AltoGroup thatSpreads(const PageSize& size, double way, double gap);
+  static AltoGroup withLeft(const SpreadingWidth& left, const PageSize& alto);
 
-  const PageSize& size() const;
+  static AltoGroup thatSpreads(const PageSize& alto, double way, double gap);
+
+  static std::vector<AltoGroup> withoutSpreading(const std::vector<AltoGroup>& groups);
+
+  const SpreadingWidth& left() const;
+
+  const SpreadingWidth& right() const;
+
+  PageSize size() const;
 
   bool isLargerThan(const PageSize& alto) const;
 
@@ -30,9 +42,7 @@ public:
 
   double foot() const;
 
-  double widthAt(double zoom, double spare) const;
-
-  double widestAt(double zoom) const;
+  double leftOfTheAltoIn(const PageRect& group, double zoom) const;
 
 };
 

@@ -7,9 +7,9 @@
 #include <algorithm>
 
 
-TridentPlace::TridentPlace(const AltoFrames& alto, bool hasDover) :
+TridentPlace::TridentPlace(const AltoFrames& alto) :
   _alto(alto),
-  _right(hasDover ? alto.body().maxX() : alto.group().maxX()),
+  _right(alto.group().maxX()),
   _unit(alto.monitor().width() / MONITOR_WIDTH)
 {
 }

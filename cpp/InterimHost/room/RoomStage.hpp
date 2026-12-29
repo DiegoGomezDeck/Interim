@@ -54,9 +54,9 @@ private:
 
   ScreenPlacement placementOf(const std::vector<AltoGroup>& groups, const RoomWiring& wiring, RoomStop stop) const;
 
-  std::vector<AltoGroup> groupsWith(const RoomWiring& wiring, const PageSize& alto, bool hasDoversUnder, bool spreadsTridents) const;
+  std::vector<AltoGroup> groupsWith(const RoomWiring& wiring, const PageSize& alto, bool hasDoversUnder, bool spreads) const;
 
-  ScreenPlacement placementWithDovers(const RoomWiring& wiring, RoomStop stop, bool spreadsTridents) const;
+  ScreenPlacement placementWithDovers(const RoomWiring& wiring, RoomStop stop, bool spreads) const;
 
   static bool hasDover(const RoomWiring& wiring, int machine);
 
@@ -70,9 +70,7 @@ private:
 
   static void addWithShadows(const std::vector<DrawnBox>& pieces, const AltoFrames& alto, std::vector<DrawnBox>* boxes);
 
-  DoverPlace doverPlaceOf(int machine, const AltoFrames& alto) const;
-
-  static TridentPlace tridentPlaceOf(const RoomWiring& wiring, int machine, const AltoFrames& alto);
+  DoverPlace doverPlaceOf(const AltoFrames& alto) const;
 
   AltoDrawing drawingAt(RoomStop stop) const;
 
@@ -89,8 +87,6 @@ private:
   bool isInTheCabinet(const AltoDevice& device) const;
 
   std::vector<AltoDevice> devicesDrawnWith(int machine, bool isInTheirCabinet) const;
-
-  bool hasFurniture(int machine) const;
 
   std::vector<AltoDevice> devicesInTheCabinetOf(int machine) const;
 

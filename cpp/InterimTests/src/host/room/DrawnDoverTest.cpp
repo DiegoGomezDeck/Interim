@@ -4,9 +4,11 @@
 #include "fakes/MachineFocusSpy.hpp"
 #include "fakes/SameScreens.hpp"
 #include "host/room/ArrangementPages.hpp"
+#include "room/DeviceDrawing.hpp"
 #include "room/DrawingColors.hpp"
 #include "room/RoomStage.hpp"
 
+#include <cmath>
 #include <string>
 #include <vector>
 
@@ -82,7 +84,7 @@ TEST_CASE("RoomStage draws the Dover of a drawn Alto, not its icon, in the group
   }
 }
 
-TEST_CASE("RoomStage hides part of a Dover behind its Alto on a page with no width to spare, and takes it out until it is whole as the page gets wider") {
+TEST_CASE("RoomStage hides part of a Dover behind its Alto on a page with no width to spare, and takes it out by the left until it is whole as the page gets wider") {
   for (const AltoPortrait portrait : DRAWN) {
     double before = -1e9;
     for (const double width : { 900.0, 1100.0, 1300.0, 1500.0, 2600.0 }) {
@@ -91,14 +93,48 @@ TEST_CASE("RoomStage hides part of a Dover behind its Alto on a page with no wid
       open(AltoPage(PageRect(0, 0, width, 700), ALTO, 2), { DOVER }, portrait, &stage);
       const PageRect body  = stage.placement().framesOf(0).body();
       const PageRect dover = doversOf(stage)[0];
-      CHECK(dover.maxX() - body.maxX() >= before - ROUNDS);
-      before = dover.maxX() - body.maxX();
+      CHECK(dover.minX() < body.minX());
+      CHECK(body.minX() - dover.minX() >= before - ROUNDS);
+      before = body.minX() - dover.minX();
     }
     MachineFocusSpy focus;
     RoomStage       stage(&focus, 1, ALTO);
     open(AltoPage(PageRect(0, 0, 2600, 700), ALTO, 2), { DOVER }, portrait, &stage);
-    CHECK(doversOf(stage)[0].minX() >= stage.placement().framesOf(0).body().maxX());
+    CHECK(doversOf(stage)[0].maxX() <= stage.placement().framesOf(0).body().minX());
   }
+}
+
+TEST_CASE("RoomStage always shows the box where the sheets of a Dover come out, whole and off its Alto") {
+  for (const AltoPage& page : PAGES) {
+    for (const AltoPortrait portrait : DRAWN) {
+      for (const std::vector<std::string>& hardware : std::vector<std::vector<std::string>>({ { DOVER }, { FULL }, { "", DOVER }, { "", "", FULL, "" } })) {
+        MachineFocusSpy focus;
+        RoomStage       stage(&focus, (int) hardware.size(), ALTO);
+        open(page, hardware, portrait, &stage);
+        const int        machine = hardware.size() == 1 ? 0 : hardware.size() == 2 ? 1 : 2;
+        const AltoFrames alto    = stage.placement().framesOf(machine);
+        const PageRect   dover   = doversOf(stage)[0];
+        const double     scale   = dover.height() / 1054;
+        const PageRect   box(dover.minX(), dover.minY() + 130 * scale, 260 * scale, 470 * scale);
+        CHECK_FALSE(box.meets(alto.body()));
+      }
+    }
+  }
+}
+
+TEST_CASE("DeviceDrawing gives the Dover a box for its sheets high at the left and one for the blank paper low at the right, and a green light when it is ready") {
+  const PageRect              whole(0, 0, 1987, 1054);
+  const std::vector<DrawnBox> boxes   = DeviceDrawing::of(DeviceKind::DOVER).boxesIn(whole);
+  bool                        hasLeft = false, hasRight = false, isReady = false;
+  for (const DrawnBox& box : boxes) {
+    CHECK(isInside(box.rect(), whole));
+    hasLeft  = hasLeft || box.rect() == PageRect(0, 130, 260, 470);
+    hasRight = hasRight || box.rect() == PageRect(1660, 440, 327, 614);
+    isReady  = isReady || box.color() == DrawingColors::GREEN;
+  }
+  CHECK(hasLeft);
+  CHECK(hasRight);
+  CHECK(isReady);
 }
 
 TEST_CASE("RoomStage puts a Dover whole under its Alto where that leaves the Altos as large, as on an upright iPhone") {
@@ -108,38 +144,36 @@ TEST_CASE("RoomStage puts a Dover whole under its Alto where that leaves the Alt
   CHECK(doversOf(stage)[0].minY() > stage.placement().framesOf(0).body().maxY());
 }
 
-TEST_CASE("RoomStage paints a Dover before the Altos, so that it is behind, and none of it at the left of the middle of the monitor") {
+TEST_CASE("RoomStage paints a Dover before the Altos, so that it is behind, and none of it at the right of the middle of the monitor") {
   MachineFocusSpy focus;
   RoomStage       stage(&focus, 1, ALTO);
   open(AltoPage(PageRect(0, 0, 800, 700), ALTO, 2), { DOVER }, AltoPortrait::WITH_KEYBOARD, &stage);
   const std::vector<DrawnBox> boxes = stage.drawing();
   const PageRect              dover = doversOf(stage)[0];
-  CHECK(dover.minX() < stage.placement().framesOf(0).monitor().maxX());
+  CHECK(dover.maxX() > stage.placement().framesOf(0).monitor().minX());
   CHECK(isInside(boxes.front().rect(), dover));
   for (const DrawnBox& box : boxes) {
-    if (isInside(box.rect(), dover) && box.rect().minX() < stage.placement().framesOf(0).monitor().midX()) {
+    if (isInside(box.rect(), dover) && box.rect().maxX() > stage.placement().framesOf(0).monitor().midX() + ROUNDS) {
       CHECK(box.color() != DrawingColors::BLUE);
     }
   }
 }
 
-TEST_CASE("RoomStage takes a Dover further out where its Alto has a rack of devices, which would hide it") {
+TEST_CASE("RoomStage shows as much of a Dover with a rack of devices at the other side of its Alto as without it") {
   MachineFocusSpy focus;
   RoomStage       plain(&focus, 1, ALTO);
   RoomStage       full(&focus, 1, ALTO);
   const AltoPage  narrow(PageRect(0, 0, 640, 700), ALTO, 2);
   open(narrow, { DOVER }, AltoPortrait::WITH_KEYBOARD, &plain);
   open(narrow, { FULL }, AltoPortrait::WITH_KEYBOARD, &full);
-  const AltoFrames alone  = plain.placement().framesOf(0);
-  const AltoFrames racked = full.placement().framesOf(0);
-  CHECK(racked.group().width() / racked.body().width() > alone.group().width() / alone.body().width());
+  CHECK(full.placement() == plain.placement());
 }
 
-TEST_CASE("RoomStage ends the cable at the last Alto, not at its Dover") {
+TEST_CASE("RoomStage starts the cable at the first Alto, not at its Dover") {
   MachineFocusSpy focus;
   RoomStage       stage(&focus, 2, ALTO);
-  open(IPAD_LANDSCAPE, { "", DOVER }, AltoPortrait::WITH_KEYBOARD, &stage);
-  CHECK(stage.schematic().cable()[0].maxX() < stage.placement().framesOf(1).group().maxX());
+  open(AltoPage(PageRect(0, 0, 2600, 834), ALTO, 2), { DOVER, "" }, AltoPortrait::WITH_KEYBOARD, &stage);
+  CHECK(stage.schematic().cable()[0].minX() > doversOf(stage)[0].minX());
 }
 
 TEST_CASE("RoomStage lets a Dover go with the switch of the devices, and the Altos are as large as without it") {
@@ -152,4 +186,24 @@ TEST_CASE("RoomStage lets a Dover go with the switch of the devices, and the Alt
   plain.showWiring(false);
   CHECK(stage.placement() == plain.placement());
   CHECK(doversOf(stage).empty());
+}
+
+TEST_CASE("RoomStage keeps the Altos in columns with a Dover at the left of one of them") {
+  for (const AltoPage& page : { IPAD_PORTRAIT, IPHONE_PORTRAIT }) {
+    for (const AltoPortrait portrait : DRAWN) {
+      for (const std::vector<std::string>& hardware : std::vector<std::vector<std::string>>({ { DOVER, "", "", "" }, { "", DOVER, "", "" }, { "", "", "", DOVER } })) {
+        MachineFocusSpy focus;
+        RoomStage       stage(&focus, 4, ALTO);
+        open(page, hardware, portrait, &stage);
+        const ScreenPlacement placement = stage.placement();
+        for (int machine = 1; machine < 4; machine++) {
+          for (int other = 0; other < machine; other++) {
+            const PageRect one = placement.framesOf(machine).body();
+            const PageRect two = placement.framesOf(other).body();
+            CHECK((std::abs(one.minX() - two.minX()) < 1.1 || std::abs(one.minX() - two.minX()) > one.width() - 1));
+          }
+        }
+      }
+    }
+  }
 }

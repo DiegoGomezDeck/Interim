@@ -4,6 +4,7 @@
 #include "panels/PageRect.hpp"
 #include "room/AltoGroup.hpp"
 #include "room/AltoPage.hpp"
+#include "room/GroupColumn.hpp"
 #include "room/RowLanes.hpp"
 #include "room/TitlePlace.hpp"
 
@@ -28,15 +29,13 @@ private:
 
   std::vector<std::vector<AltoGroup>> rowsAsLongAs(const std::vector<AltoGroup>& row) const;
 
-  static std::vector<double> narrowestColumnsOf(const std::vector<std::vector<AltoGroup>>& rows, double zoom);
+  static std::vector<GroupColumn> narrowestColumnsOf(const std::vector<std::vector<AltoGroup>>& rows, double zoom);
 
-  static double widestOf(const std::vector<std::vector<AltoGroup>>& rows, size_t column, double zoom);
+  static double spareOf(const std::vector<GroupColumn>& columns, double free);
 
-  static double spareOf(const std::vector<double>& columns, double free);
+  static std::vector<GroupColumn> columnsOf(const std::vector<std::vector<AltoGroup>>& rows, double free, double zoom);
 
-  static std::vector<double> columnsOf(const std::vector<std::vector<AltoGroup>>& rows, double free, double zoom);
-
-  std::vector<double> columnsFor(const std::vector<AltoGroup>& row, double free, double zoom) const;
+  std::vector<GroupColumn> columnsFor(const std::vector<AltoGroup>& row, double free, double zoom) const;
 
 public:
   static std::vector<GroupRows> of(const std::vector<AltoGroup>& groups);

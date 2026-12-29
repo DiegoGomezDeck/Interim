@@ -12,6 +12,7 @@ static const int    GREY     = DrawingColors::GREY;
 static const int    METAL    = DrawingColors::METAL;
 static const int    BLUE     = DrawingColors::BLUE;
 static const int    YELLOW   = DrawingColors::YELLOW;
+static const int    GREEN    = DrawingColors::GREEN;
 static const int    RED      = DrawingColors::RED;
 static const double OUTLINE  = 2;
 static const double THIN     = 0.5;
@@ -62,23 +63,36 @@ DeviceDrawing DeviceDrawing::loudspeaker() {
 }
 
 DeviceDrawing DeviceDrawing::dover() {
-  DeviceDrawing drawing(PageSize(1739, 1054));
-  drawing.add(PageRect(142, 740, 1180, 300), 4, GREY, OUTLINE);
-  drawing.add(PageRect(12, 95, 1400, 665), 8, METAL, OUTLINE);
-  drawing.add(PageRect(32, 190, 690, 540), 4, BLUE, THIN);
-  drawing.add(PageRect(722, 190, 670, 540), 4, BLUE, THIN);
-  drawing.add(PageRect(0, 60, 1424, 70), 8, METAL, OUTLINE);
-  drawing.add(PageRect(1142, 0, 250, 62), 8, METAL, OUTLINE);
-  drawing.add(PageRect(1172, 18, 110, 26), 3, CHARCOAL, 0);
-  drawing.add(PageRect(1302, 20, 22, 22), 3, YELLOW, THIN);
-  drawing.add(PageRect(1334, 20, 22, 22), 3, RED, THIN);
-  drawing.add(PageRect(1412, 440, 327, 614), 6, METAL, OUTLINE);
-  drawing.add(PageRect(1452, 540, 247, 430), 4, CHARCOAL, 0);
-  for (int sheet = 0; sheet < 3; sheet++) {
-    drawing.add(PageRect(1474, 640 + sheet * 36, 203, 26), 0, KEY, THIN);
-  }
-  drawing.add(PageRect(1474, 840, 203, 100), 2, KEY, THIN);
+  DeviceDrawing drawing(PageSize(1987, 1054));
+  drawing.add(PageRect(390, 740, 1180, 300), 4, GREY, OUTLINE);
+  drawing.add(PageRect(260, 95, 1400, 665), 8, METAL, OUTLINE);
+  drawing.add(PageRect(280, 190, 690, 540), 4, BLUE, THIN);
+  drawing.add(PageRect(970, 190, 670, 540), 4, BLUE, THIN);
+  drawing.add(PageRect(248, 60, 1424, 70), 8, METAL, OUTLINE);
+  drawing.add(PageRect(1390, 0, 250, 62), 8, METAL, OUTLINE);
+  drawing.add(PageRect(1420, 18, 110, 26), 3, CHARCOAL, 0);
+  drawing.add(PageRect(1550, 20, 22, 22), 3, GREEN, THIN);
+  drawing.add(PageRect(1582, 20, 22, 22), 3, RED, THIN);
+  drawing.addBoxOfTheSheets();
+  drawing.addBoxOfTheBlankPaper();
   return drawing;
+}
+
+void DeviceDrawing::addBoxOfTheSheets() {
+  add(PageRect(0, 130, 260, 470), 8, METAL, OUTLINE);
+  add(PageRect(14, 144, 220, 382), 4, CHARCOAL, 0);
+}
+
+void DeviceDrawing::addBoxOfTheBlankPaper() {
+  add(PageRect(1660, 440, 327, 614), 6, METAL, OUTLINE);
+  add(PageRect(1700, 540, 247, 430), 4, CHARCOAL, 0);
+  add(PageRect(1722, 700, 203, 250), 0, KEY, THIN);
+  for (int sheet = 0; sheet < 6; sheet++) {
+    add(PageRect(1722, 735 + sheet * 34, 203, 2), 0, GREY, 0);
+  }
+  add(PageRect(1712, 640, 223, 26), 3, PACK, THIN);
+  add(PageRect(1752, 660, 26, 66), 3, PACK, THIN);
+  add(PageRect(1868, 660, 26, 66), 3, PACK, THIN);
 }
 
 DeviceDrawing DeviceDrawing::hyType() {

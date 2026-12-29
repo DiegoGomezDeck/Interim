@@ -18,6 +18,7 @@ public:
   static constexpr int LINE     = 0x5a6069;
   static constexpr int BLUE     = 0x4a6fb8;
   static constexpr int YELLOW   = 0xe8c53a;
+  static constexpr int GREEN    = 0x6fd36a;
   static constexpr int RED      = 0xd8573c;
 
 };

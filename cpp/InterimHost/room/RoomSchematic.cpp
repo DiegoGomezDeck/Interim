@@ -65,9 +65,9 @@ PageRect RoomSchematic::aroundTheAltos() const {
   double left  = startForItsName();
   double right = _page.minX();
   for (int machine = 0; machine < _wiring.machines(); machine++) {
-    const PageRect& body = _placement.framesOf(machine).body();
-    left  = std::min(left, std::min(startOf(machine), body.minX()) - PAST_THE_ALTO - CABLE);
-    right = std::max(right, std::max(endOf(machine), _placement.framesOf(machine).group().maxX()) + PAST_THE_ALTO + CABLE);
+    const PageRect& group = _placement.framesOf(machine).group();
+    left  = std::min(left, std::min(startOf(machine), group.minX()) - PAST_THE_ALTO - CABLE);
+    right = std::max(right, std::max(endOf(machine), group.maxX()) + PAST_THE_ALTO + CABLE);
   }
   for (const PlacedDevice& device : devices()) {
     right = std::max(right, device.frame().maxX() + PAST_THE_ALTO + CABLE);

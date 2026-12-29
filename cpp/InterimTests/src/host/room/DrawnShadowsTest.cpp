@@ -73,5 +73,5 @@ TEST_CASE("RoomStage paints the shadows of an Alto and its devices before them, 
 
 TEST_CASE("RoomStage paints the shadows of a Dover before it, under those of its Alto") {
   const std::vector<DrawnBox> drawing = drawingOf("{\"label\": \"One\", \"drive0\": null, \"printer\": \"dover\"}", AltoPortrait::WITH_KEYBOARD);
-  CHECK(shadowsIn(drawing).size() == 10);
+  CHECK(shadowsIn(drawing).size() == 9);
 }

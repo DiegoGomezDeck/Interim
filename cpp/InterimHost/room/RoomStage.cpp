@@ -169,14 +169,6 @@ bool RoomStage::hasDevicesOnTheFloor(const RoomWiring& wiring) const {
   return false;
 }
 
-TridentPlace RoomStage::tridentPlaceOf(const RoomWiring& wiring, int machine, const AltoFrames& alto) {
-  return TridentPlace(alto, hasDover(wiring, machine));
-}
-
-bool RoomStage::hasFurniture(int machine) const {
-  return devicesOnTheRackOf(machine).size() > 1;
-}
-
 bool RoomStage::hasDover(const RoomWiring& wiring, int machine) {
   if (!wiring.hasDrawnDevices()) {
     return false;
@@ -198,8 +190,8 @@ bool RoomStage::hasDrawnDover(const RoomWiring& wiring) {
   return false;
 }
 
-DoverPlace RoomStage::doverPlaceOf(int machine, const AltoFrames& alto) const {
-  return DoverPlace(alto, _portrait, hasFurniture(machine));
+DoverPlace RoomStage::doverPlaceOf(const AltoFrames& alto) const {
+  return DoverPlace(alto, _portrait);
 }
 
 void RoomStage::addWithShadows(const std::vector<DrawnBox>& pieces, const AltoFrames& alto, std::vector<DrawnBox>* boxes) {
@@ -218,10 +210,10 @@ std::vector<DrawnBox> RoomStage::drawing() const {
   const bool            isWired = wiring.hasDrawnDevices();
   for (int machine = 0; machine < _machines; machine++) {
     if (hasDover(wiring, machine)) {
-      addWithShadows(doverPlaceOf(machine, placed.framesOf(machine)).boxes(), placed.framesOf(machine), &boxes);
+      addWithShadows(doverPlaceOf(placed.framesOf(machine)).boxes(), placed.framesOf(machine), &boxes);
     }
     if (!devicesOnTheFloorOf(wiring, machine).empty()) {
-      addWithShadows(tridentPlaceOf(wiring, machine, placed.framesOf(machine)).boxes(), placed.framesOf(machine), &boxes);
+      addWithShadows(TridentPlace(placed.framesOf(machine)).boxes(), placed.framesOf(machine), &boxes);
     }
   }
   for (int machine = 0; machine < _machines; machine++) {
@@ -247,13 +239,13 @@ std::vector<DrawnDevice> RoomStage::drawnDevices() const {
       devices.push_back(device);
     }
     for (const AltoDevice& device : devicesOnTheFloorOf(wiring, machine)) {
-      devices.push_back(tridentPlaceOf(wiring, machine, frames).drawn(device));
+      devices.push_back(TridentPlace(frames).drawn(device));
     }
     for (const AltoDevice& device : devicesInTheCabinetOf(machine)) {
       devices.push_back(DrawnDevice::unnamed(device, AltoDrawing::secondDriveIn(frames.base())));
     }
     if (hasDover(wiring, machine)) {
-      devices.push_back(doverPlaceOf(machine, frames).drawn(AltoDevice(DeviceKind::DOVER, "Dover")));
+      devices.push_back(doverPlaceOf(frames).drawn(AltoDevice(DeviceKind::DOVER, "Dover")));
     }
   }
   return devices;
@@ -299,38 +291,38 @@ ScreenPlacement RoomStage::placementAt(RoomStop stop) const {
   return placementWith(wiringAt(stop), stop);
 }
 
-std::vector<AltoGroup> RoomStage::groupsWith(const RoomWiring& wiring, const PageSize& alto, bool hasDoversUnder, bool spreadsTridents) const {
+std::vector<AltoGroup> RoomStage::groupsWith(const RoomWiring& wiring, const PageSize& alto, bool hasDoversUnder, bool spreads) const {
   std::vector<AltoGroup> groups;
   for (int machine = 0; machine < _machines; machine++) {
     if (!hasDover(wiring, machine)) {
-      groups.push_back(spreadsTridents && !devicesOnTheFloorOf(wiring, machine).empty() ? TridentPlace::beside(alto) : AltoGroup::of(alto));
+      groups.push_back(devicesOnTheFloorOf(wiring, machine).empty() ? AltoGroup::of(alto) : TridentPlace::beside(alto));
     }
     else if (hasDoversUnder) {
       groups.push_back(DoverPlace::under(alto));
     }
     else {
-      groups.push_back(DoverPlace::behind(alto, _portrait, hasFurniture(machine)));
+      groups.push_back(DoverPlace::behind(alto, _portrait));
     }
   }
-  return groups;
+  return spreads ? groups : AltoGroup::withoutSpreading(groups);
 }
 
 ScreenPlacement RoomStage::placementWith(const RoomWiring& wiring, RoomStop stop) const {
   const ScreenPlacement kept = placementWithDovers(wiring, stop, false);
-  if (!hasDevicesOnTheFloor(wiring)) {
+  if (!hasDevicesOnTheFloor(wiring) && !hasDrawnDover(wiring)) {
     return kept;
   }
   const ScreenPlacement spread = placementWithDovers(wiring, stop, true);
   return kept.isLargerThan(spread) ? kept : spread;
 }
 
-ScreenPlacement RoomStage::placementWithDovers(const RoomWiring& wiring, RoomStop stop, bool spreadsTridents) const {
+ScreenPlacement RoomStage::placementWithDovers(const RoomWiring& wiring, RoomStop stop, bool spreads) const {
   const PageSize        alto   = drawingAt(stop).size();
-  const ScreenPlacement behind = placementOf(groupsWith(wiring, alto, false, spreadsTridents), wiring, stop);
+  const ScreenPlacement behind = placementOf(groupsWith(wiring, alto, false, spreads), wiring, stop);
   if (!hasDrawnDover(wiring)) {
     return behind;
   }
-  const ScreenPlacement under = placementOf(groupsWith(wiring, alto, true, spreadsTridents), wiring, stop);
+  const ScreenPlacement under = placementOf(groupsWith(wiring, alto, true, spreads), wiring, stop);
   return behind.isLargerThan(under) ? behind : under;
 }
 

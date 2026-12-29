@@ -37,7 +37,7 @@ private:
   double nameWidthOf(const AltoDevice& trident) const;
 
 public:
-  TridentPlace(const AltoFrames& alto, bool hasDover);
+  explicit TridentPlace(const AltoFrames& alto);
 
   static AltoGroup beside(const PageSize& alto);
 

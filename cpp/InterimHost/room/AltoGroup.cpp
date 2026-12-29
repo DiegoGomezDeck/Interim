@@ -1,52 +1,66 @@
 #include "AltoGroup.hpp"
 
-#include <algorithm>
 
-
-AltoGroup::AltoGroup(const PageSize& size, double foot, double way, double gap) :
-  _size(size),
-  _foot(foot),
-  _way(way),
-  _gap(gap)
+AltoGroup::AltoGroup(const SpreadingWidth& left, const SpreadingWidth& right, double height, double foot) :
+  _left(left),
+  _right(right),
+  _height(height),
+  _foot(foot)
 {
 }
 
 AltoGroup AltoGroup::of(const PageSize& alto) {
-  return AltoGroup(alto, 0, 0, 0);
+  return withFoot(alto, 0);
 }
 
 AltoGroup AltoGroup::withFoot(const PageSize& size, double foot) {
-  return AltoGroup(size, foot, 0, 0);
+  return AltoGroup(SpreadingWidth::none(), SpreadingWidth::fixed(size.width()), size.height(), foot);
 }
 
-AltoGroup AltoGroup::thatSpreads(const PageSize& size, double way, double gap) {
-  return AltoGroup(size, 0, way, gap);
+AltoGroup AltoGroup::withLeft(const SpreadingWidth& left, const PageSize& alto) {
+  return AltoGroup(left, SpreadingWidth::fixed(alto.width()), alto.height(), 0);
 }
 
-const PageSize& AltoGroup::size() const {
-  return _size;
+AltoGroup AltoGroup::thatSpreads(const PageSize& alto, double way, double gap) {
+  return AltoGroup(SpreadingWidth::none(), SpreadingWidth::from(alto.width(), way, gap), alto.height(), 0);
+}
+
+std::vector<AltoGroup> AltoGroup::withoutSpreading(const std::vector<AltoGroup>& groups) {
+  std::vector<AltoGroup> still;
+  for (const AltoGroup& group : groups) {
+    still.push_back(AltoGroup(SpreadingWidth::fixed(group._left.least()), SpreadingWidth::fixed(group._right.least()), group._height, group._foot));
+  }
+  return still;
+}
+
+const SpreadingWidth& AltoGroup::left() const {
+  return _left;
+}
+
+const SpreadingWidth& AltoGroup::right() const {
+  return _right;
+}
+
+PageSize AltoGroup::size() const {
+  return PageSize(_left.least() + _right.least(), _height);
 }
 
 bool AltoGroup::isLargerThan(const PageSize& alto) const {
-  return _size.width() > alto.width() || _size.height() > alto.height();
+  return size().width() > alto.width() || _height > alto.height();
 }
 
 bool AltoGroup::spreads() const {
-  return _way > 0;
+  return _left.spreads() || _right.spreads();
 }
 
 double AltoGroup::heightAt(double zoom) const {
-  return _size.height() * zoom + _foot;
+  return _height * zoom + _foot;
 }
 
 double AltoGroup::foot() const {
   return _foot;
 }
 
-double AltoGroup::widthAt(double zoom, double spare) const {
-  return _size.width() * zoom + std::max(0.0, std::min(spare, widestAt(zoom) - _size.width() * zoom));
-}
-
-double AltoGroup::widestAt(double zoom) const {
-  return _size.width() * zoom + _way * zoom + _gap;
+double AltoGroup::leftOfTheAltoIn(const PageRect& group, double zoom) const {
+  return _left.isNone() ? group.minX() : group.maxX() - _right.leastAt(zoom);
 }
