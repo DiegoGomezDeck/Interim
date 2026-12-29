@@ -1,5 +1,7 @@
 #include "ThumbnailRows.hpp"
 
+#include "SharedMath.hpp"
+
 #include <algorithm>
 #include <cmath>
 
@@ -53,7 +55,7 @@ bool ThumbnailRows::isBetterThan(const ThumbnailRows& other) const {
 }
 
 double ThumbnailRows::shownZoom() const {
-  return std::round(std::min(zoom(), _focusedZoom) * SAME_ZOOMS);
+  return SharedMath::round(std::min(zoom(), _focusedZoom) * SAME_ZOOMS);
 }
 
 bool ThumbnailRows::followsTheShapeOfThePage() const {

@@ -1,5 +1,7 @@
 #include "AltoPage.hpp"
 
+#include "SharedMath.hpp"
+
 #include <algorithm>
 #include <cmath>
 
@@ -49,7 +51,7 @@ double AltoPage::zoomFor(const ScreenScaling& scaling, double fitting) const {
 
 bool AltoPage::hasWholePixelsAt(double zoom) const {
   const double pixels = zoom * _pixelsPerPoint;
-  return std::round(pixels) >= 1 && std::abs(pixels - std::round(pixels)) < ROUNDING;
+  return SharedMath::round(pixels) >= 1 && std::abs(pixels - SharedMath::round(pixels)) < ROUNDING;
 }
 
 PageSize AltoPage::screenAt(double zoom) const {
@@ -71,5 +73,5 @@ PageRect AltoPage::centredWithTitle(double zoom, const TitlePlace& title) const 
 }
 
 double AltoPage::onWholePixel(double place) const {
-  return std::round(place * _pixelsPerPoint) / _pixelsPerPoint;
+  return SharedMath::round(place * _pixelsPerPoint) / _pixelsPerPoint;
 }

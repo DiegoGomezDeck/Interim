@@ -2,9 +2,9 @@
 
 #include "log/HaltText.hpp"
 #include "session/SpeedText.hpp"
+#include "SharedMath.hpp"
 
 #include <cctype>
-#include <cmath>
 
 
 static const std::string PREFIX            = "Interim: ";
@@ -20,7 +20,7 @@ std::string LogText::quoted(const std::string& name) {
 }
 
 std::string LogText::rounded(double number) {
-  return std::to_string(std::lround(number));
+  return std::to_string(SharedMath::roundToInt(number));
 }
 
 std::string LogText::version(const std::string& version) {

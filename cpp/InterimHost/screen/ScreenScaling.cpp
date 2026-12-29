@@ -1,5 +1,7 @@
 #include "ScreenScaling.hpp"
 
+#include "SharedMath.hpp"
+
 #include <algorithm>
 #include <cmath>
 
@@ -8,7 +10,7 @@ static const double WHOLE_PIXEL_TOLERANCE = 1e-9;
 
 bool ScreenScaling::isSmooth(double fitting, double pixelsPerPoint) const {
   const double pixels = pointsPerAltoPoint(fitting, pixelsPerPoint) * pixelsPerPoint;
-  return std::abs(pixels - std::round(pixels)) > WHOLE_PIXEL_TOLERANCE;
+  return std::abs(pixels - SharedMath::round(pixels)) > WHOLE_PIXEL_TOLERANCE;
 }
 
 PageRect ScreenScaling::screenIn(const PageRect& page, const PageRect& free, const PageSize& alto, double pixelsPerPoint) const {

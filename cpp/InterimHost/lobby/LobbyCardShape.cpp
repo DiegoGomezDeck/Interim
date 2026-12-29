@@ -1,9 +1,9 @@
 #include "LobbyCardShape.hpp"
 
 #include "display/FrameBuffer.hpp"
+#include "SharedMath.hpp"
 
 #include <algorithm>
-#include <cmath>
 
 
 LobbyCardShape::LobbyCardShape(double width, double bodyHeight, double sidePadding, double topPadding, double bottomPadding, bool showsDescription) :
@@ -17,11 +17,11 @@ LobbyCardShape::LobbyCardShape(double width, double bodyHeight, double sidePaddi
 }
 
 double LobbyCardShape::altoScreenHeight(double width) {
-  return std::round(width * FrameBuffer::HEIGHT / FrameBuffer::WIDTH);
+  return SharedMath::round(width * FrameBuffer::HEIGHT / FrameBuffer::WIDTH);
 }
 
 double LobbyCardShape::uncoveredHeight(double width, double bodyHeight) {
-  return std::max(std::round(width * LOWEST_UNCOVERED), altoScreenHeight(width) - bodyHeight);
+  return std::max(SharedMath::round(width * LOWEST_UNCOVERED), altoScreenHeight(width) - bodyHeight);
 }
 
 LobbyCardShape LobbyCardShape::large(double width, double bodyHeight) {
@@ -53,7 +53,7 @@ PageRect LobbyCardShape::uncoveredThumbnailFrame() const {
 }
 
 PageSize LobbyCardShape::thumbnailOf(const PageSize& screenshot) const {
-  return PageSize(width(), std::round(width() * screenshot.height() / screenshot.width()));
+  return PageSize(width(), SharedMath::round(width() * screenshot.height() / screenshot.width()));
 }
 
 PageRect LobbyCardShape::panelFrame() const {

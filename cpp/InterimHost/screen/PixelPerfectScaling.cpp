@@ -1,5 +1,7 @@
 #include "PixelPerfectScaling.hpp"
 
+#include "SharedMath.hpp"
+
 #include <algorithm>
 #include <cmath>
 
@@ -20,8 +22,8 @@ PageRect PixelPerfectScaling::screenViewFrame(const PageRect& page, const PageRe
   const double middleX         = std::clamp(free.midX(), page.minX() + halfWidth, page.maxX() - halfWidth);
   const double centred         = std::max(free.minY(), free.midY() - height / 2);
   const double top             = std::clamp(centred, page.minY(), page.maxY() - height);
-  const double wholePixelLeft  = std::round((middleX - page.width() / 2) * pixelsPerPoint) / pixelsPerPoint;
-  const double wholePixelTop   = std::round(top * pixelsPerPoint) / pixelsPerPoint;
+  const double wholePixelLeft  = SharedMath::round((middleX - page.width() / 2) * pixelsPerPoint) / pixelsPerPoint;
+  const double wholePixelTop   = SharedMath::round(top * pixelsPerPoint) / pixelsPerPoint;
   const double margin          = centringMargin(page.height(), height, pixelsPerPoint);
   return PageRect(PagePoint(wholePixelLeft, wholePixelTop - margin), page.size());
 }
