@@ -135,7 +135,8 @@ std::string HelpPage::unfolded(const std::string& fragment) {
 
 std::string HelpPage::fragmentOf(const Room& room, const std::string& demo) const {
   try {
-    return turnsOf(room, demo).room() + (room.size() == 1 ? missingCommandsOf(room, demo, 0) : "");
+    const HelpTurns turns = turnsOf(room, demo);
+    return turns.room() + (room.size() == 1 ? missingCommandsOf(room, 0, turns.whole()) : "");
   }
   catch (const std::runtime_error&) {
     return helpOfItsJSON(room);
@@ -151,11 +152,11 @@ std::string HelpPage::stepsOf(const Room& room, const std::string& demo, int tur
 }
 
 std::string HelpPage::moreCommandsOf(const Room& room, const std::string& demo, int machine) const {
-  return HEAD + missingCommandsOf(room, demo, machine) + TAIL;
+  return HEAD + missingCommandsOf(room, machine, turnsOf(room, demo).inTheCards()) + TAIL;
 }
 
-std::string HelpPage::missingCommandsOf(const Room& room, const std::string& demo, int machine) const {
-  return MoreCommands(room.machine(machine).run().commands(), (size_t) machine).missingIn(turnsOf(room, demo).whole());
+std::string HelpPage::missingCommandsOf(const Room& room, int machine, const std::string& told) {
+  return MoreCommands(room.machine(machine).run().commands(), (size_t) machine).missingIn(told);
 }
 
 std::string HelpPage::withItsSections(const std::string& fragment) const {

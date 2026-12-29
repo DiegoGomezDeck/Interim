@@ -25,16 +25,17 @@ TurnGuide_Emscripten::TurnGuide_Emscripten() :
 
 TurnGuide_Emscripten::TurnGuide_Emscripten(const std::string& fragment, const val& sections, const val& labels, const val& commands, const std::string& snapshotFile) :
   _turns(HelpText_Emscripten::whole(fragment, sections).startedFrom(snapshotFile).turns(emscripten::vecFromJSArray<std::string>(labels))),
-  _moreCommands(moreCommandsOf(_turns, commands)),
+  _moreCommands(moreCommandsOf(_turns.whole(), commands)),
+  _cardCommands(moreCommandsOf(_turns.inTheCards(), commands)),
   _current(_turns.order())
 {
 }
 
-std::vector<std::string> TurnGuide_Emscripten::moreCommandsOf(const HelpTurns& turns, const val& commands) {
+std::vector<std::string> TurnGuide_Emscripten::moreCommandsOf(const std::string& told, const val& commands) {
   std::vector<std::string> more;
   const int                machines = commands["length"].as<int>();
   for (int machine = 0; machine < machines; machine++) {
-    more.push_back(MoreCommands(commandsFrom(commands[machine]), (size_t) machine).missingIn(turns.whole()));
+    more.push_back(MoreCommands(commandsFrom(commands[machine]), (size_t) machine).missingIn(told));
   }
   return more;
 }
@@ -44,7 +45,15 @@ std::string TurnGuide_Emscripten::room() const {
 }
 
 std::string TurnGuide_Emscripten::moreCommands(int machine) const {
-  return machine < (int) _moreCommands.size() ? _moreCommands[(size_t) machine] : "";
+  return commandsOf(_moreCommands, machine);
+}
+
+std::string TurnGuide_Emscripten::cardCommands(int machine) const {
+  return commandsOf(_cardCommands, machine);
+}
+
+std::string TurnGuide_Emscripten::commandsOf(const std::vector<std::string>& commands, int machine) {
+  return machine < (int) commands.size() ? commands[(size_t) machine] : "";
 }
 
 void TurnGuide_Emscripten::goTo(int turn) {

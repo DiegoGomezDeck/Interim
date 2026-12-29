@@ -15,6 +15,9 @@ static const std::string              ROOM   = "<p>Mail.</p>\n"
                                                "</ol>\n"
                                                "<p>Now write.</p>";
 
+static const std::string NO_TURNS   = "<p>Go.</p>\n<ol>\n  <li><h3>Type</h3><code class=\"type\">Ftp</code></li>\n</ol>";
+static const std::string FTP_BUTTON = "<button type=\"button\" class=\"type\" data-machine=\"0\" data-typed=\"Ftp&#13;\">Type <code>Ftp</code></button>";
+
 TEST_CASE("HelpTurns has a turn for each step that says what its Alto does then, with the steps up to the next turn") {
   const HelpTurns turns(ROOM, LABELS);
   REQUIRE(turns.size() == 2);
@@ -55,11 +58,35 @@ TEST_CASE("HelpTurns escapes the name of an Alto in its button") {
   CHECK(HelpTurns(ROOM, { "A & <B>", "C" }).room().find("data-machine=\"0\">A &amp; &lt;B></button>") != std::string::npos);
 }
 
-TEST_CASE("HelpTurns of a text with no turns has none, and shows the text whole, with its steps") {
-  const std::string text = "<ol>\n  <li><h3>Type</h3><code class=\"type\">Ftp</code></li>\n</ol>";
-  const HelpTurns   turns(text, { "Alto II" });
+TEST_CASE("HelpTurns of a room of several Altos whose text has no turns has none, and shows the text whole, with its steps") {
+  const HelpTurns turns(NO_TURNS, LABELS);
   CHECK(turns.size() == 0);
-  CHECK(turns.room() == "<ol>\n  <li><h3>Type</h3><button type=\"button\" class=\"type\" data-machine=\"0\" data-typed=\"Ftp&#13;\">Type <code>Ftp</code></button></li>\n</ol>");
+  CHECK(turns.room() == "<p>Go.</p>\n<ol>\n  <li><h3>Type</h3>" + FTP_BUTTON + "</li>\n</ol>");
+}
+
+TEST_CASE("HelpTurns of the only Alto of a room has its steps, numbered and with no turn after them, and the text of the room has them too") {
+  const HelpTurns turns(NO_TURNS, { "Alto II" });
+  REQUIRE(turns.size() == 1);
+  CHECK(turns.machineOf(0) == 0);
+  CHECK(turns.titleOf(0) == "Steps");
+  CHECK(turns.stepsOf(0) == "<ol>\n  <li><h3>Type</h3>" + FTP_BUTTON + "</li>\n</ol>");
+  CHECK(turns.room() == "<p>Go.</p>\n" + turns.stepsOf(0));
+}
+
+TEST_CASE("HelpTurns of the only Alto of a room has none when its text has no steps") {
+  CHECK(HelpTurns("<p>Go.</p>", { "Alto II" }).size() == 0);
+}
+
+TEST_CASE("HelpTurns tells in the cards of several Altos all that the help of the room says") {
+  const HelpTurns turns(ROOM, LABELS);
+  CHECK(turns.inTheCards() == turns.whole());
+}
+
+TEST_CASE("HelpTurns tells in the card of the only Alto its steps and the commands already typed in the snapshot, and not the rest of the text") {
+  const HelpTurns turns(NO_TURNS + "\n<p><code class=\"type\">Bravo</code></p>\n<details class=\"skipped\"><code class=\"skipped\">Install</code></details>", { "Alto II" });
+  CHECK(turns.inTheCards().find("Ftp") != std::string::npos);
+  CHECK(turns.inTheCards().find("<code class=\"skipped\">Install</code>") != std::string::npos);
+  CHECK(turns.inTheCards().find("Bravo") == std::string::npos);
 }
 
 TEST_CASE("HelpTurns names the Alto of each step folded after the turns") {

@@ -36,9 +36,9 @@ static Run pinballRun() {
 }
 
 - (void)testShowsTheMachineOfAnAltoAsNamesWithTheirValuesInAColumn {
-  InfoView* alto = [[InfoView alloc] initWithLines:InfoText::ofTheOnlyAlto(pinballRun())];
-  XCTAssertEqualObjects(alto.textView.text, @"Model\tAlto II XM, 1K control RAM\nSound\tnone\nPrinter\tnone\nEthernet\thost address 42\nDrive 0\tgames.dsk\nDrive 1\tnone");
-  XCTAssertEqual(((NSParagraphStyle*) [alto.textView.attributedText attribute:NSParagraphStyleAttributeName atIndex:0 effectiveRange:nil]).tabStops.count, 1u);
+  InfoView* alto = [[InfoView alloc] initWithLines:InfoText::ofAltoWithoutItsHelp(pinballRun())];
+  XCTAssertEqualObjects(alto.textView.text, @"Bounce the ball off the bumpers. Type Bravo and RETURN.\nModel\tAlto II XM, 1K control RAM\nSound\tnone\nPrinter\tnone\nEthernet\thost address 42\nDrive 0\tgames.dsk\nDrive 1\tnone");
+  XCTAssertEqual(((NSParagraphStyle*) [alto.textView.attributedText attribute:NSParagraphStyleAttributeName atIndex:[alto.textView.text rangeOfString:@"Model"].location effectiveRange:nil]).tabStops.count, 1u);
 }
 
 - (void)testAsksForTheHeightItsTextTakesAtAWidth {

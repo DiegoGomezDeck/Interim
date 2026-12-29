@@ -645,6 +645,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
     .constructor<const std::string&, const val&, const val&, const val&, const std::string&>()
     .function("room", &TurnGuide_Emscripten::room)
     .function("moreCommands", &TurnGuide_Emscripten::moreCommands)
+    .function("cardCommands", &TurnGuide_Emscripten::cardCommands)
     .function("goTo", &TurnGuide_Emscripten::goTo)
     .function("guides", &TurnGuide_Emscripten::guides)
     .function("turnOf", &TurnGuide_Emscripten::turnOf)

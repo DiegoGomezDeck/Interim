@@ -22,8 +22,6 @@ private:
 
   HelpTurns turnsOfTheRoom() const;
 
-  bool hasSeveralAltos() const;
-
   int turnOf(int machine) const;
 
 public:

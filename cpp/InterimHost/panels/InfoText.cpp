@@ -21,12 +21,6 @@ std::vector<InfoLine> InfoText::of(const Room& room) {
   return lines;
 }
 
-std::vector<InfoLine> InfoText::ofTheOnlyAlto(const Run& run) {
-  std::vector<InfoLine> lines;
-  addMachine(&lines, run);
-  return lines;
-}
-
 std::vector<InfoLine> InfoText::ofAltoOfARoom(const Run& run) {
   std::vector<InfoLine> lines;
   addMarked(&lines, InfoStyle::DESCRIPTION, run.description());
@@ -35,7 +29,7 @@ std::vector<InfoLine> InfoText::ofAltoOfARoom(const Run& run) {
   return lines;
 }
 
-std::vector<InfoLine> InfoText::ofAltoOfARoomFromASnapshot(const Run& run) {
+std::vector<InfoLine> InfoText::ofAltoWithoutItsHelp(const Run& run) {
   std::vector<InfoLine> lines;
   addMarked(&lines, InfoStyle::DESCRIPTION, run.description());
   addMachine(&lines, run);

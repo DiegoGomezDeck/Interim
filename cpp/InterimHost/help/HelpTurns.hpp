@@ -20,13 +20,22 @@ private:
   static const std::string SENTENCE_END;
   static const std::string STEPS;
   static const std::string STEPS_END;
+  static const std::string DONE;
+  static const std::string DONE_END;
+  static const std::string STEPS_TITLE;
 
   const std::vector<std::string> _labels;
+  const bool                     _isToldWhole;
   std::string                    _before;
   std::vector<Turn>              _turns;
   std::string                    _after;
+  const std::string              _done;
+
+  void addTheStepsOfTheOnlyAlto(const std::string& steps);
 
   void add(const std::string& step);
+
+  static std::string doneIn(const std::string& fragment);
 
   std::string labelOf(size_t machine) const;
 
@@ -48,6 +57,8 @@ public:
   std::string room() const;
 
   std::string whole() const;
+
+  std::string inTheCards() const;
 
   std::string stepsOf(int turn) const;
 

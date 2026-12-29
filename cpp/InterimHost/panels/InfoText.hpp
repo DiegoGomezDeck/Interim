@@ -33,11 +33,9 @@ private:
 public:
   static std::vector<InfoLine> of(const Room& room);
 
-  static std::vector<InfoLine> ofTheOnlyAlto(const Run& run);
-
   static std::vector<InfoLine> ofAltoOfARoom(const Run& run);
 
-  static std::vector<InfoLine> ofAltoOfARoomFromASnapshot(const Run& run);
+  static std::vector<InfoLine> ofAltoWithoutItsHelp(const Run& run);
 
   static std::vector<InfoLine> devices(const Run& run);
 

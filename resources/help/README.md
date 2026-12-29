@@ -72,7 +72,7 @@ sentence of its `data-turn`; the steps are in the card of that Alto, with a butt
   `<h3>Now write to Adele</h3>`: the keys, the mouse buttons and the traps, these folded in a `<details>` if they are long. They say on which Alto, as they show in the panel
   of the room, and have no `class="type"`: only a step knows its Alto.
 
-A run has one Alto and no turns: the panel shows its steps.
+A run has one Alto and no turns: the panel shows its whole text, and the card of the Alto its first numbered steps that are not folded (`MainSteps`), with the commands that they do not type under them. So the `<ol>` with the steps of the demo goes first.
 
 ## The help of a snapshot
 

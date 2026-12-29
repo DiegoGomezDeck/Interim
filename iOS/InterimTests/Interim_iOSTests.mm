@@ -609,7 +609,7 @@ static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
   for (int machine = 0; machine < room.size(); machine++) {
     AltoCardView* card = interim.machine(machine)->cardView();
     XCTAssertEqualObjects(card.nameLabel.text, [NSString stringWithUTF8String:room.machine(machine).label().c_str()]);
-    XCTAssertTrue(card.altoPart.folded);
+    XCTAssertFalse(card.altoPart.folded);
   }
 }
 

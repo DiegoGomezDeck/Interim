@@ -899,6 +899,16 @@ TEST_CASE("The help of a demo with snapshots names no step by its number, which 
   }
 }
 
+TEST_CASE("The card of the only Alto of a run has the numbered steps of its help, whole, or none when it has none of its own") {
+  for (const std::string& stem : stemsIn(HELP / "runs")) {
+    INFO(stem);
+    const std::string text  = "\n" + folder(HELP / "runs").text(stem + ".html");
+    const HelpTurns   turns = HelpText(text).turns({ stem });
+    CHECK(turns.size() == (text.find("\n<ol>") == std::string::npos ? 0 : 1));
+    CHECK(closesEveryTagInOrder(turns.inTheCards()));
+  }
+}
+
 static std::vector<std::string> typedFrom(const std::string& demo, const std::string& snapshotFile) {
   return commandsByMachine(StepsLeft(folder(HELP / "runs").text(demo + ".html"), snapshotFile).fragment())[0];
 }

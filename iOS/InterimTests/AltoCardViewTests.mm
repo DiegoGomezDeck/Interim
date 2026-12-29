@@ -8,6 +8,7 @@
 
 #import <XCTest/XCTest.h>
 
+#include "RunJSON.hpp"
 #include "session/Speed.hpp"
 
 static const CGRect CARD        = { { 0, 0 }, { 393, 900 } };
@@ -88,10 +89,13 @@ static const CGSize ALTO_SCREEN = { 606, 808 };
   XCTAssertEqualObjects(_card.activityPart.detailLabel.text, @"Halted");
 }
 
-- (void)testShowsTheMachineOfTheOnlyAltoOfARoomUnfoldedAndOfOneOfSeveralFolded {
-  AltoCardView* alone = [[AltoCardView alloc] initWithLabel:@"102" run:TestRuns::blank() alone:YES];
+- (void)testShowsTheMachineUnfoldedAndAfterTheDescriptionForTheOnlyAltoOfARoomAndForOneOfSeveral {
+  const Run     pinball = RunJSON::read("pinball.json", R"json({"drive0": null, "description": "Bounce the ball.", "help": "Type Pinball."})json");
+  AltoCardView* alone   = [[AltoCardView alloc] initWithLabel:@"102" run:pinball alone:YES];
   XCTAssertFalse(alone.altoPart.folded);
-  XCTAssertTrue(_card.altoPart.folded);
+  XCTAssertFalse(_card.altoPart.folded);
+  XCTAssertTrue([alone.infoView.textView.text hasPrefix:@"Bounce the ball."], @"%@", alone.infoView.textView.text);
+  XCTAssertFalse([alone.infoView.textView.text containsString:@"Type Pinball."], @"%@", alone.infoView.textView.text);
   XCTAssertTrue([_card.infoView.textView.text containsString:@"Drive 0\tnone"], @"%@", _card.infoView.textView.text);
 }
 

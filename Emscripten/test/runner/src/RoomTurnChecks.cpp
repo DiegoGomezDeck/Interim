@@ -99,7 +99,7 @@ void RoomTurnChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testTurnFocusesItsAltoAndOpensItsCardOnItsSteps(report); });
   checks.add([this](Report& report) { testTitleOpensTheCardOnTheNextTurnOfItsAlto(report); });
   checks.add([this](Report& report) { testCardHasTheHelpAndTheCommandsThatNoStepTypes(report); });
-  checks.add([this](Report& report) { testPanelOfOneAltoHasWhatItsCardLeavesOut(report); });
+  checks.add([this](Report& report) { testCardOfTheOnlyAltoHasItsStepsAndCommandsAsThePanel(report); });
   checks.add([this](Report& report) { testTurnOnAPhoneClosesThePanelOverItsCard(report); });
   checks.add([this](Report& report) { testButtonThatTypesSetsTypeApartFromItsCommand(report); });
   checks.add([this](Report& report) { testButtonThatTypesFadesWholeWhileItIsDisabled(report); });
@@ -180,12 +180,15 @@ void RoomTurnChecks::testCardHasTheHelpAndTheCommandsThatNoStepTypes(Report& rep
   room->checkNoPageErrors(report);
 }
 
-void RoomTurnChecks::testPanelOfOneAltoHasWhatItsCardLeavesOut(Report& report) const {
+void RoomTurnChecks::testCardOfTheOnlyAltoHasItsStepsAndCommandsAsThePanel(Report& report) const {
   const auto room  = roomOf("runs/one", ONE_ALTO, HELP_OF_THE_RUN, Room::WINDOW);
   const JSON panel = room->page().evaluate(TURNS_IN_THE_PANEL);
   const JSON card  = cardAfterTheTurn(*room, "#altoTitle0 .name");
   report.check("room: the panel of one Alto has the commands of its steps and, after them, those that no step types", panel["typed"] == JSON::array({ "Ftp\r", "?\r" }) && panel["turns"].size() == 0, panel.stringify());
-  report.check("room: the card of the only Alto has no steps, no help and no description, which are in the panel", card["parts"] == JSON::array({ "Hardware activity", "This Alto" }) && card["description"].size() == 0, card.stringify());
+  report.check("room: the card of the only Alto has its steps, the commands that they do not type and its description, as the card of any other",
+               card["parts"] == JSON::array({ "Steps", "Help", "Hardware activity", "This Alto" }) && card["typed"] == JSON::array({ "Ftp\r" }) && card["description"] == JSON::array({ "One Alto" }), card.stringify());
+  const JSON more = room->page().evaluate("() => Array.from(document.querySelectorAll('#altoCard0 .help button.type')).map(button => button.dataset.typed)");
+  report.check("room: the help of the card of the only Alto offers only the commands that its steps do not type", more == JSON::array({ "?\r" }), more.stringify());
   room->checkNoPageErrors(report);
 }
 

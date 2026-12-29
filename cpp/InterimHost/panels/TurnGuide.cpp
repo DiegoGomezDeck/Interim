@@ -28,16 +28,12 @@ HelpTurns TurnGuide::turnsOfTheRoom() const {
   }
 }
 
-bool TurnGuide::hasSeveralAltos() const {
-  return _room.size() > 1;
-}
-
 bool TurnGuide::has(int turn) const {
   return turn >= 0 && turn < _turns.size();
 }
 
 bool TurnGuide::guides(int machine) const {
-  return hasSeveralAltos() && _current.of(machine).has_value();
+  return _current.of(machine).has_value();
 }
 
 int TurnGuide::current() const {
@@ -65,9 +61,6 @@ std::string TurnGuide::steps(int machine) const {
 }
 
 std::string TurnGuide::moreCommands(int machine) const {
-  if (!hasSeveralAltos()) {
-    return "";
-  }
   try {
     const std::string page = _page.moreCommandsOf(_room, _demo, machine);
     return page.find(COMMANDS) == std::string::npos ? "" : page;

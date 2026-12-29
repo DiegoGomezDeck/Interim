@@ -1,6 +1,7 @@
 #include "help/HelpTurns.hpp"
 
 #include "help/HelpHTML.hpp"
+#include "help/MainSteps.hpp"
 #include "help/TextScanner.hpp"
 
 #include <cstdlib>
@@ -11,15 +12,23 @@ const std::string HelpTurns::SENTENCE     = "\" data-turn=\"";
 const std::string HelpTurns::SENTENCE_END = "\">";
 const std::string HelpTurns::STEPS        = "<ol>\n" + STEP;
 const std::string HelpTurns::STEPS_END    = "</ol>";
+const std::string HelpTurns::DONE         = "<code class=\"skipped\">";
+const std::string HelpTurns::DONE_END     = "</code>";
+const std::string HelpTurns::STEPS_TITLE  = "Steps";
 
 HelpTurns::HelpTurns(const std::string& fragment, const std::vector<std::string>& labels) :
   _labels(labels),
+  _isToldWhole(fragment.find(SENTENCE) == std::string::npos),
   _before(),
   _turns(),
-  _after()
+  _after(),
+  _done(doneIn(fragment))
 {
-  if (fragment.find(SENTENCE) == std::string::npos) {
+  if (_isToldWhole) {
     _before = fragment;
+    if (_labels.size() == 1) {
+      addTheStepsOfTheOnlyAlto(MainSteps(fragment).html());
+    }
     return;
   }
   TextScanner scanner(fragment);
@@ -32,6 +41,23 @@ HelpTurns::HelpTurns(const std::string& fragment, const std::vector<std::string>
   while (!scanner.atEnd()) {
     _after += scanner.next();
   }
+}
+
+void HelpTurns::addTheStepsOfTheOnlyAlto(const std::string& steps) {
+  if (!steps.empty()) {
+    _turns.push_back({ 0, "", steps });
+  }
+}
+
+std::string HelpTurns::doneIn(const std::string& fragment) {
+  TextScanner scanner(fragment);
+  std::string done;
+  scanner.through(DONE);
+  while (!scanner.atEnd()) {
+    done += DONE + scanner.through(DONE_END) + DONE_END;
+    scanner.through(DONE);
+  }
+  return done;
 }
 
 void HelpTurns::add(const std::string& step) {
@@ -63,11 +89,14 @@ TurnOrder HelpTurns::order() const {
 }
 
 std::string HelpTurns::titleOf(int turn) const {
+  if (_isToldWhole) {
+    return STEPS_TITLE;
+  }
   return "Turn " + std::to_string(turn + 1) + " of " + std::to_string(size());
 }
 
 std::string HelpTurns::room() const {
-  if (_turns.empty()) {
+  if (_isToldWhole) {
     return HelpHTML(_before, _labels).text();
   }
   std::string html = withCommands(_before) + "<ol class=\"turns\">\n";
@@ -78,6 +107,9 @@ std::string HelpTurns::room() const {
 }
 
 std::string HelpTurns::stepsOf(int turn) const {
+  if (_isToldWhole) {
+    return withCommands(_turns.at((size_t) turn).steps);
+  }
   const std::string steps = "<ol class=\"steps\">\n" + withCommands(_turns.at((size_t) turn).steps) + STEPS_END;
   return turn + 1 == size() ? steps : steps + "\n" + buttonOf(turn + 1, "turn next", "Next: ");
 }
@@ -88,6 +120,13 @@ std::string HelpTurns::whole() const {
     html += stepsOf(turn);
   }
   return html;
+}
+
+std::string HelpTurns::inTheCards() const {
+  if (!_isToldWhole || _labels.size() != 1) {
+    return whole();
+  }
+  return _turns.empty() ? _done : stepsOf(0) + _done;
 }
 
 std::string HelpTurns::labelOf(size_t machine) const {

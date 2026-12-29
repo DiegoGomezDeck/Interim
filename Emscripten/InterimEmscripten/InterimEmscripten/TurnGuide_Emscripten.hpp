@@ -14,9 +14,12 @@ class TurnGuide_Emscripten {
 private:
   const HelpTurns                _turns;
   const std::vector<std::string> _moreCommands;
+  const std::vector<std::string> _cardCommands;
   CurrentTurn                    _current;
 
-  static std::vector<std::string> moreCommandsOf(const HelpTurns& turns, const emscripten::val& commands);
+  static std::vector<std::string> moreCommandsOf(const std::string& told, const emscripten::val& commands);
+
+  static std::string commandsOf(const std::vector<std::string>& commands, int machine);
 
 public:
   TurnGuide_Emscripten();
@@ -26,6 +29,8 @@ public:
   std::string room() const;
 
   std::string moreCommands(int machine) const;
+
+  std::string cardCommands(int machine) const;
 
   void goTo(int turn);
 

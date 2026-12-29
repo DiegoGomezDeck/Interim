@@ -43,7 +43,7 @@ private:
 
   void testCardHasTheHelpAndTheCommandsThatNoStepTypes(Report& report) const;
 
-  void testPanelOfOneAltoHasWhatItsCardLeavesOut(Report& report) const;
+  void testCardOfTheOnlyAltoHasItsStepsAndCommandsAsThePanel(Report& report) const;
 
   void testTurnOnAPhoneClosesThePanelOverItsCard(Report& report) const;
 

@@ -72,10 +72,7 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (std::vector<InfoLine>)linesOf:(const Run&)run alone:(BOOL)alone fromScratch:(BOOL)fromScratch {
-  if (alone) {
-    return InfoText::ofTheOnlyAlto(run);
-  }
-  return fromScratch ? InfoText::ofAltoOfARoom(run) : InfoText::ofAltoOfARoomFromASnapshot(run);
+  return alone || !fromScratch ? InfoText::ofAltoWithoutItsHelp(run) : InfoText::ofAltoOfARoom(run);
 }
 
 - (void)makeThePartsOf:(const Run&)run alone:(BOOL)alone fromScratch:(BOOL)fromScratch {
@@ -89,7 +86,6 @@ static NSString* stringOf(const std::string& text) {
   _altoPart               = [[PanelPartView alloc] initWithTitle:@"This Alto" symbol:@"cpu" body:_infoView];
   _activityView.delegate  = self;
   _printTrayView.delegate = self;
-  _altoPart.folded        = !alone;
   [self showTheCountOfSheets];
   for (PanelPartView* part in self.allParts) {
     part.delegate = self;

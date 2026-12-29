@@ -78,8 +78,9 @@ TEST_CASE("InfoText says each Trident drive with a pack, by its number, and leav
   CHECK(devices[4] == field("Trident 7", "blank T-80"));
 }
 
-TEST_CASE("InfoText of the only Alto of a room shows its model, with its control RAM, its devices, and the file of the pack in each drive, or none, as the panel has the rest") {
-  CHECK(InfoText::ofTheOnlyAlto(PINBALL) == std::vector<InfoLine>({
+TEST_CASE("InfoText of an Alto shows its model, with its control RAM, its devices, and the file of the pack in each drive, or none") {
+  const std::vector<InfoLine> lines = InfoText::ofAltoWithoutItsHelp(PINBALL);
+  CHECK(std::vector<InfoLine>(lines.begin() + 1, lines.end()) == std::vector<InfoLine>({
     field("Model", "Alto II XM, 1K control RAM"),
     field("Sound", "none"),
     field("Printer", "none"),
@@ -97,15 +98,15 @@ TEST_CASE("InfoText of an Alto of several shows first its own description and he
   CHECK(lines[2] == field("Model", "Alto II XM, 1K control RAM"));
 }
 
-TEST_CASE("InfoText of an Alto of several that starts from a snapshot leaves out its help, which tells what to do from scratch") {
-  const std::vector<InfoLine> lines = InfoText::ofAltoOfARoomFromASnapshot(PINBALL);
+TEST_CASE("InfoText of an Alto shows its description and leaves out its help where the help of the room, or a snapshot, has the place of it") {
+  const std::vector<InfoLine> lines = InfoText::ofAltoWithoutItsHelp(PINBALL);
   REQUIRE(lines.size() == 7);
   CHECK(lines[0] == InfoLine(InfoStyle::DESCRIPTION, { MarkedRun("Bounce the ball off ", false), MarkedRun("Pinball", true), MarkedRun("'s bumpers.", false) }));
   CHECK(lines[1] == field("Model", "Alto II XM, 1K control RAM"));
 }
 
 TEST_CASE("InfoText of an Alto of several leaves out the description and the help it does not have") {
-  CHECK(InfoText::ofAltoOfARoom(BLANK) == InfoText::ofTheOnlyAlto(BLANK));
+  CHECK(InfoText::ofAltoOfARoom(BLANK).front() == field("Model", "Alto I, 3K control RAM"));
 }
 
 TEST_CASE("InfoText says whose the image of the background is, under a heading, when the room says it") {

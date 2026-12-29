@@ -897,8 +897,8 @@ void RoomChecks::testRoomPageStartsARunAsOneFocusedAlto(Report& report) const {
   if (Room::skipsWithoutItsResources(report, _resources, "the page starts a run file as a room of one Alto, focused")) {
     return;
   }
-  const JSON noTexts = JSON::parse(R"json({"description":"","help":"","commands":[]})json");
-  const JSON xmsmall  = _runs.named("xmsmall.json");
+  const JSON xmsmall = _runs.named("xmsmall.json");
+  const JSON told    = JSON::object({ { "description", xmsmall["description"] }, { "help", "" }, { "commands", JSON::array({}) } });
   const Room room(_tests, Room::XMSMALL_RUN);
   room.statusOnceSettled();
   const JSON shown = room.page().evaluate(ONE_ALTO);
@@ -908,7 +908,7 @@ void RoomChecks::testRoomPageStartsARunAsOneFocusedAlto(Report& report) const {
   report.check("room: the page runs the Alto of a run in one Web Worker", workers.size() == 1, BrowserTests::json(workers));
   room.page().click("#altoTitle0 .name");
   const JSON offered = openCards(room);
-  report.check("room: the title of a run's Alto opens its card too, without the texts that are in the panel", isTheOnlyCard(offered, 0, xmsmall["name"], noTexts), offered.stringify());
+  report.check("room: the title of a run's Alto opens its card too, with the description of the run", isTheOnlyCard(offered, 0, xmsmall["name"], told), offered.stringify());
   room.page().click("#altoTitle0 .name");
   room.page().waitedForFunction("cycles => Module.roomCycles(0) > cycles || window.interimHalts.length > 0", JSON(App::EXECUTIVE_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
   const JSON rows   = JSON::array({ "altoScreen0", App::ABOVE_PROMPT.top, App::ABOVE_PROMPT.bottom });

@@ -33,7 +33,7 @@ private:
 
   std::string pageOf(const std::string& name) const;
 
-  std::string missingCommandsOf(const Room& room, const std::string& demo, int machine) const;
+  static std::string missingCommandsOf(const Room& room, int machine, const std::string& told);
 
   std::string withItsSections(const std::string& fragment) const;
 

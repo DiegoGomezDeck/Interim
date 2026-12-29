@@ -46,10 +46,13 @@ TEST_CASE("TurnGuide guides no Alto of a room whose help has no turns, nor of on
   CHECK_FALSE(TurnGuide(&empty, RoomJSON::read("mail.json", MAIL), DEMO).guides(0));
 }
 
-TEST_CASE("TurnGuide leaves a room of one Alto to the panel, its steps and its commands") {
-  const TurnGuide guide = guideOf(ONE, "<ol>\n  <li data-machine=\"0\" data-turn=\"Look.\">Look.</li>\n</ol>");
-  CHECK_FALSE(guide.guides(0));
-  CHECK(guide.moreCommands(0) == "");
+TEST_CASE("TurnGuide shows in the card of the only Alto its steps and the commands that they do not type, as the card of any other") {
+  const TurnGuide guide = guideOf(ONE, "<ol>\n  <li><code class=\"type\">Ftp</code></li>\n</ol>\n<p><code class=\"type\">Laurel</code></p>");
+  REQUIRE(guide.guides(0));
+  CHECK(guide.title(0) == "Steps");
+  CHECK(contains(guide.steps(0), "data-typed=\"Ftp&#13;\""));
+  CHECK_FALSE(contains(guide.steps(0), "Laurel"));
+  CHECK(contains(guide.moreCommands(0), "data-typed=\"Laurel&#13;\""));
 }
 
 TEST_CASE("TurnGuide shows in the card of an Alto its first turn, with its place among all") {
