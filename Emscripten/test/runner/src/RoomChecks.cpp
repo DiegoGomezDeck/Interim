@@ -1044,7 +1044,7 @@ void RoomChecks::testRoomPanelLeavesTheRoomItsSpaceOrCoversIt(Report& report) co
     room.page().click("#roomPanelToggle");
     const JSON open = room.page().evaluate(PANEL_PLACE);
     const JSON shown = JSON::object({ { "closed", closed }, { "open", open } });
-    report.check("room: on an " + phone.name() + " the tab opens the panel over the room, translucent, at the right",
+    report.check("room: on an " + phone.name() + " the button opens the panel over the room, translucent, at the right",
                  closed["shown"] == JSON(false) && open["shown"] == JSON(true) && open["overTheRoom"] == JSON(true) && open["atTheRight"] == JSON(true) && open["translucent"] == JSON(true) && open["overflows"] == JSON(false),
                  shown.stringify());
     room.page().click("#closeRoomPanel");

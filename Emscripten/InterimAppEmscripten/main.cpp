@@ -29,6 +29,7 @@
 #include "input/MouseEventButtons.hpp"
 #include "log/HaltText.hpp"
 #include "panels/AloneText.hpp"
+#include "panels/AltosOnly.hpp"
 #include "panels/BackToLobby.hpp"
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
@@ -120,6 +121,18 @@ static val questionOf(const std::string& question, const std::string& warning, c
 
 static val backToLobby(int altos) {
   return questionOf(BackToLobby::question(), BackToLobby::warning(altos), BackToLobby::confirmation());
+}
+
+static val altosOnly() {
+  val texts = val::object();
+  texts.set("howToLeave", AltosOnly::howToLeave());
+  texts.set("noticeMillis", AltosOnly::NOTICE_SECONDS * 1000);
+  texts.set("holdMillis", AltosOnly::HOLD_SECONDS * 1000);
+  return texts;
+}
+
+static bool isStill(double startX, double startY, double x, double y) {
+  return AltosOnly::isStill(PagePoint(startX, startY), PagePoint(x, y));
 }
 
 static val powerOffQuestion(const std::string& alto) {
@@ -255,6 +268,12 @@ static void resizeRoom(const val& page, const val& window, double devicePixelRat
 static void showRoomTitleBars(bool shown) {
   if (roomPage != nullptr) {
     roomPage->stage()->showTitleBars(shown);
+  }
+}
+
+static void showRoomPanelButton(bool shown) {
+  if (roomPage != nullptr) {
+    roomPage->stage()->showPanelButton(shown);
   }
 }
 
@@ -527,6 +546,8 @@ static std::string snapshotProposal(const std::string& demo) {
 EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("readRoom", &roomPlan);
   emscripten::function("backToLobby", &backToLobby);
+  emscripten::function("altosOnly", &altosOnly);
+  emscripten::function("isStill", &isStill);
   emscripten::function("powerOffQuestion", &powerOffQuestion);
   emscripten::function("readSnapshot", &readSnapshot);
   emscripten::function("roomCarriedBy", &roomCarriedBy);
@@ -537,6 +558,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("roomCard", &roomCard);
   emscripten::function("resizeRoom", &resizeRoom);
   emscripten::function("showRoomTitleBars", &showRoomTitleBars);
+  emscripten::function("showRoomPanelButton", &showRoomPanelButton);
   emscripten::function("tapRoom", &tapRoom);
   emscripten::function("focusRoom", &focusRoom);
   emscripten::function("beginRoomPinch", &beginRoomPinch);

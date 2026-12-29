@@ -15,8 +15,10 @@
 class RoomPanelChecks {
 private:
   static const std::string TWO_ALTOS;
+  static const std::string ONE_ALTO;
+  static const std::string COVERED_BY_THE_BUTTON;
   static const std::string PANEL;
-  static const std::string TAB;
+  static const std::string BUTTON;
   static const std::string NOTICE;
   static const std::string START_THE_CLOCK_OF_THE_NOTICE;
   static const std::string DRAW_ON_THE_SCREEN;
@@ -29,9 +31,9 @@ private:
 
   void testInfoStartsFoldedOnASmallPage(Report& report) const;
 
-  void testTabOpensThePanelAndItsCloseGivesItBack(Report& report) const;
+  void testButtonOpensThePanelAndItsCloseGivesItBack(Report& report) const;
 
-  void testTabHidesWithTheTitleBarsAndStillOpensThePanel(Report& report) const;
+  void testAltosMakeRoomForTheButton(Report& report) const;
 
   void testPageWithNoRoomLeadsToTheLobby(Report& report) const;
 

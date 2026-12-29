@@ -56,6 +56,7 @@ val RoomPage_Emscripten::placement() const {
   object.set("focused", _stage.focused().value_or(NOT_FOCUSED));
   object.set("alone", _stage.stop() == RoomStop::ALONE);
   object.set("machines", machines);
+  object.set("panelButton", RectObject_Emscripten::of(_stage.panelButton()));
   return object;
 }
 

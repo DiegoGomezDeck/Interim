@@ -19,9 +19,6 @@ private:
   static const std::string TOLD_FORTY;
   static const std::string ONE_ALTO;
   static const std::string LONG_NAME;
-  static const std::string TWO_ALTOS;
-  static const std::string SHOWN;
-  static const std::string MOVES;
   static const std::string LONG_TITLE;
   static const std::string SHORT_TITLE;
   static const std::string THUMBNAIL;
@@ -29,7 +26,6 @@ private:
   static const std::string TURNED;
   static const std::string ACCENT;
   static const Device      LARGE_WINDOW;
-  static constexpr int     MOVE_MILLIS = 500;
 
   const BrowserTests& _tests;
   const Resources     _resources;
@@ -55,10 +51,6 @@ private:
   void testTitleNamesTheSnapshotUnderTheAlto(Report& report) const;
 
   void testSpeedInTheTitleOpensTheCard(Report& report) const;
-
-  void testPanelHidesAndShowsTheTitlesOfAllTheAltos(Report& report) const;
-
-  void testHiddenTitleShowsUnderThePointer(Report& report) const;
 
   static JSON told(const Room& room, const std::string& place);
 

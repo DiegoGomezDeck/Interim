@@ -1,5 +1,6 @@
 #include "AltoActivityChecks.hpp"
 #include "AltoTitleChecks.hpp"
+#include "AltosOnlyChecks.hpp"
 #include "BrowserTests.hpp"
 #include "CheckConcurrency.hpp"
 #include "CheckList.hpp"
@@ -80,6 +81,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   const RoomChecks          rooms(tests);
   const AltoActivityChecks  activity(tests);
   const AltoTitleChecks     altoTitles(tests);
+  const AltosOnlyChecks     altosOnly(tests);
   const RoomDriveChecks     roomDrives(tests);
   const RoomFileChecks      roomFiles(tests);
   const RoomLookChecks      roomLook(tests);
@@ -116,6 +118,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   rooms.addTo(independent);
   activity.addTo(independent);
   altoTitles.addTo(independent);
+  altosOnly.addTo(independent);
   roomDrives.addTo(independent);
   roomFiles.addTo(independent);
   roomLook.addTo(independent);
