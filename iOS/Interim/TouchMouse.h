@@ -1,14 +1,14 @@
+#import "FingerSurface.h"
+
 #import <UIKit/UIKit.h>
 
 #include <memory>
-
-@class AltoScreenView;
 
 class RoomInput;
 
 @interface TouchMouse : NSObject
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(std::shared_ptr<RoomInput>)input NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithSurface:(UIView<FingerSurface>*)surface input:(std::shared_ptr<RoomInput>)input NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)init NS_UNAVAILABLE;
 
@@ -16,6 +16,6 @@ class RoomInput;
 
 - (void)fingerTapped:(UITapGestureRecognizer*)tap;
 
-- (void)followScreenView:(AltoScreenView*)screenView;
+- (void)followSurface:(UIView<FingerSurface>*)surface;
 
 @end

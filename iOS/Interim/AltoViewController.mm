@@ -70,7 +70,7 @@ static NSString* const RETURN = @"\r";
     _altos        = 1;
     _input        = input;
     _mouse        = [[HardwareMouse alloc] initWithListener:self];
-    _touchMouse   = [[TouchMouse alloc] initWithScreenView:screenView input:input];
+    _touchMouse   = [[TouchMouse alloc] initWithSurface:screenView input:input];
     _rightPanel   = [[RightPanelView alloc] initWithInfoView:panelInfoView];
     _keyboard     = [[KeyboardPanelView alloc] initWithKeyListener:input mouseButtonListener:input];
     _keyset       = [[KeysetView alloc] initWithListener:input];
@@ -233,7 +233,7 @@ static NSString* const RETURN = @"\r";
   [roomScreens.panelButton addTarget:self action:@selector(openThePanel) forControlEvents:UIControlEventPrimaryActionTriggered];
   [self showTheChosenBorder];
   _altos                   = (int) roomScreens.titleViews.count;
-  [_touchMouse followScreenView:nil];
+  [_touchMouse followSurface:nil];
   if (roomScreens.hasOverview) {
     [_rightPanel offerOverview];
     [_rightPanel.overviewButton addTarget:roomScreens action:@selector(showOverview) forControlEvents:UIControlEventPrimaryActionTriggered];
@@ -372,7 +372,7 @@ static NSString* const RETURN = @"\r";
 }
 
 - (void)followScreenView:(AltoScreenView*)screenView {
-  [_touchMouse followScreenView:screenView];
+  [_touchMouse followSurface:screenView];
 }
 
 - (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView {

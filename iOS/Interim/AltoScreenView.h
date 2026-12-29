@@ -1,14 +1,14 @@
+#import "FingerSurface.h"
 #import "PlacedInPage.h"
 
 #import <UIKit/UIKit.h>
 
 class AltoScreen;
 
-@interface AltoScreenView : UIView <PlacedInPage>
+@interface AltoScreenView : UIView <FingerSurface, PlacedInPage>
 
 @property(nonatomic, readonly) CALayer*  screenLayer;
 @property(nonatomic, readonly) CALayer*  borderLayer;
-@property(nonatomic, readonly) CGFloat   altoPointsPerPoint;
 @property(nonatomic, readonly) UIButton* powerOnButton;
 @property(nonatomic, readonly) UIImage*  shownFrame;
 

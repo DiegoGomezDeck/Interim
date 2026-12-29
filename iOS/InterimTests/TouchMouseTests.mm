@@ -55,7 +55,7 @@ static const CGRect TWICE_THE_ALTO_SCREEN = { { 0, 0 }, { 1212, 1616 } };
   _screenView       = [[AltoScreenView alloc] initWithScreen:_screen.get()];
   _screenView.frame = TWICE_THE_ALTO_SCREEN;
   [_screenView layoutIfNeeded];
-  _mouse            = [[TouchMouse alloc] initWithScreenView:_screenView input:_input];
+  _mouse            = [[TouchMouse alloc] initWithSurface:_screenView input:_input];
 }
 
 - (void)testMovesTheMouseAsManyAltoPointsAsTheFingerCrossesOnTheScreen {
@@ -114,13 +114,13 @@ static const CGRect TWICE_THE_ALTO_SCREEN = { { 0, 0 }, { 1212, 1616 } };
 
 - (void)testListensToFingersOnTheScreenOfTheAltoTheRoomFocusesOnly {
   AltoScreenView* focused = [[AltoScreenView alloc] initWithScreen:_screen.get()];
-  [_mouse followScreenView:focused];
+  [_mouse followSurface:focused];
   XCTAssertEqual(_screenView.gestureRecognizers.count, 0u);
   XCTAssertEqual(focused.gestureRecognizers.count, 4u);
 }
 
 - (void)testListensToNoScreenInTheOverviewOfARoom {
-  [_mouse followScreenView:nil];
+  [_mouse followSurface:nil];
   XCTAssertEqual(_screenView.gestureRecognizers.count, 0u);
 }
 
