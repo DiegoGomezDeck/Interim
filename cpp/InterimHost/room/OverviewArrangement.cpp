@@ -14,7 +14,7 @@ OverviewArrangement::OverviewArrangement(const AltoPage& page, int machines) :
 }
 
 OverviewArrangement::OverviewArrangement(const AltoPage& page, int machines, const RowLanes& lanes) :
-  OverviewArrangement(page, std::vector<AltoGroup>(SharedConversions::toIndex(machines), AltoGroup::of(page.alto())), lanes, FILLING)
+  OverviewArrangement(page, equalGroups(machines, AltoGroup::of(page.alto())), lanes, FILLING)
 {
 }
 
@@ -25,6 +25,14 @@ OverviewArrangement::OverviewArrangement(const AltoPage& page, const std::vector
   _lanes(lanes),
   _scaling(scaling)
 {
+}
+
+std::vector<AltoGroup> OverviewArrangement::equalGroups(int machines, const AltoGroup& group) {
+  std::vector<AltoGroup> groups;
+  for (int machine = 0; machine < machines; machine++) {
+    groups.push_back(group);
+  }
+  return groups;
 }
 
 GroupRows OverviewArrangement::largestRows(const TitlePlace& titles) const {

@@ -6,12 +6,14 @@
 
 class AltoFrames {
 private:
-  PageRect _body;
-  PageRect _monitor;
-  PageRect _base;
-  PageRect _side;
-  PageRect _screen;
-  PageRect _group;
+  const PageRect _body;
+  const PageRect _monitor;
+  const PageRect _base;
+  const PageRect _side;
+  const PageRect _screen;
+  const PageRect _group;
+
+  AltoFrames(const PageRect& body, const PageRect& monitor, const PageRect& base, const PageRect& side, const PageRect& screen, const PageRect& group);
 
 public:
   AltoFrames(const PageRect& body, const PageRect& monitor, const PageRect& base, const PageRect& side, const PageRect& screen);
