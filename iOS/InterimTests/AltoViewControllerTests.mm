@@ -14,8 +14,6 @@
 #import "KeyPressFake.h"
 #import "KeyboardPanelView.h"
 #import "LookChoiceSwatches.h"
-#import "MonitorSourceFake.h"
-#import "MonitorViewController.h"
 #import "KeysetView.h"
 #import "MouseButtonsView.h"
 #import "PanelPartView.h"
@@ -28,8 +26,6 @@
 #import "RoomScreensView.h"
 #import "TestRuns.hpp"
 #import "TileButton.h"
-#import "TrackpadPageView.h"
-#import "TrackpadView.h"
 
 #import <XCTest/XCTest.h>
 
@@ -43,7 +39,6 @@
 #include "input/PacedInput.hpp"
 #include "panels/RoomButton.hpp"
 #include "panels/Edge.hpp"
-#include "panels/MonitorChoice.hpp"
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
 #include "room/RoomFocus.hpp"
@@ -863,121 +858,6 @@ static std::string folderWithTheBackgroundImage() {
   [_controller pointerIsAt:CGPointMake(CGRectGetMidX(_screenView.frame), CGRectGetMidY(_screenView.frame))];
   [_controller mouseLeftButtonPressed:YES];
   XCTAssertFalse(InputDevicesComparison::buttonsReadAlike(_devices, untouched));
-}
-
-- (MonitorSourceFake*)plugAMonitor {
-  MonitorSourceFake* source = [[MonitorSourceFake alloc] init];
-  source.isAvailable        = YES;
-  _controller.monitorSource = source;
-  [_controller.view layoutIfNeeded];
-  return source;
-}
-
-- (TrackpadPageView*)trackpadPage {
-  for (UIView* view in _controller.view.subviews) {
-    if ([view isKindOfClass:TrackpadPageView.class]) {
-      return (TrackpadPageView*) view;
-    }
-  }
-  return nil;
-}
-
-- (void)chooseOnTheMonitor:(size_t)choice {
-  [_controller chooseOnTheMonitor:MonitorChoice::all()[choice]];
-  [_controller.view layoutIfNeeded];
-}
-
-- (void)testMirrorsUntilAskedAndOffersTheMonitorOnlyWhileThereIsOne {
-  RoomScreensView* roomScreens = [self showARoom];
-  TileButton*      tile        = [self rightPanelOf:_controller].monitorButton;
-  XCTAssertTrue(tile.hidden);
-  MonitorSourceFake* source = [self plugAMonitor];
-  XCTAssertFalse(tile.hidden);
-  XCTAssertFalse(source.isTaken);
-  XCTAssertEqual(roomScreens.superview, _controller.view);
-  XCTAssertEqual(((UIAction*) tile.menu.children[0]).state, UIMenuElementStateOn);
-  source.isAvailable = NO;
-  [_controller.view setNeedsLayout];
-  [_controller.view layoutIfNeeded];
-  XCTAssertTrue(tile.hidden);
-}
-
-- (void)testTakesOnlyTheAltosToTheMonitorAndLeavesATrackpadInTheirPlace {
-  RoomScreensView*   roomScreens = [self showARoom];
-  MonitorSourceFake* source      = [self plugAMonitor];
-  [self chooseOnTheMonitor:1];
-  XCTAssertTrue(source.isTaken);
-  XCTAssertEqual(roomScreens.superview, _controller.monitor.page);
-  XCTAssertTrue(roomScreens.altosOnly);
-  XCTAssertTrue(CGRectEqualToRect([self trackpadPage].frame, IPAD_11_PRO_PAGE));
-  XCTAssertEqual([self trackpadPage].trackpad.gestureRecognizers.count, 4u);
-  XCTAssertEqual(((UIAction*) [self rightPanelOf:_controller].monitorButton.menu.children[1]).state, UIMenuElementStateOn);
-}
-
-- (void)testKeepsTheSameTrackpadWhenTheMonitorIsTurned {
-  [self showARoom];
-  [self plugAMonitor];
-  [self chooseOnTheMonitor:1];
-  TrackpadPageView* page = [self trackpadPage];
-  [self chooseOnTheMonitor:3];
-  XCTAssertEqual([self trackpadPage], page);
-}
-
-- (void)testBringsTheAltosBackWhenTheMirrorIsChosen {
-  RoomScreensView*   roomScreens = [self showARoom];
-  MonitorSourceFake* source      = [self plugAMonitor];
-  [_controller followScreenView:_screenView];
-  [self chooseOnTheMonitor:1];
-  XCTAssertEqual(_screenView.gestureRecognizers.count, 0u);
-  [self chooseOnTheMonitor:0];
-  XCTAssertFalse(source.isTaken);
-  XCTAssertEqual(roomScreens.superview, _controller.view);
-  XCTAssertFalse(roomScreens.altosOnly);
-  XCTAssertNil([self trackpadPage]);
-  XCTAssertEqual(_screenView.gestureRecognizers.count, 4u);
-  XCTAssertTrue(CGRectEqualToRect(roomScreens.frame, IPAD_11_PRO_PAGE));
-}
-
-- (void)testBringsTheAltosBackWithTheRoomButtonStillHidden {
-  RoomScreensView* roomScreens = [self showARoom];
-  [self hideTheRoomButton];
-  [self plugAMonitor];
-  [self chooseOnTheMonitor:1];
-  XCTAssertFalse(_controller.hold.enabled);
-  [self chooseOnTheMonitor:0];
-  XCTAssertFalse(roomScreens.showsRoomButton);
-  XCTAssertEqual(roomScreens.panelButton.alpha, 0);
-  XCTAssertTrue(_controller.hold.enabled);
-}
-
-- (void)testBringsTheAltosBackWhenTheMonitorIsGone {
-  RoomScreensView* roomScreens = [self showARoom];
-  [self plugAMonitor];
-  [self chooseOnTheMonitor:2];
-  [_controller.monitor monitorIsGone];
-  XCTAssertEqual(roomScreens.superview, _controller.view);
-  XCTAssertNil([self trackpadPage]);
-}
-
-- (void)testLeavesTheMouseButtonsToTheKeyboardOnTheTrackpadPageWhileItIsOpen {
-  [self showARoom];
-  [self plugAMonitor];
-  [self chooseOnTheMonitor:1];
-  XCTAssertTrue([self trackpadPage].showsMouseButtons);
-  [_controller.panels openAtEdge:Edge::BOTTOM];
-  XCTAssertFalse([self trackpadPage].showsMouseButtons);
-}
-
-- (void)testTheTrackpadPageOpensTheRightPanelAndKeepsItsButton {
-  [self showARoom];
-  [self plugAMonitor];
-  [self chooseOnTheMonitor:1];
-  [[self trackpadPage].panelButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-  XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
-  [_controller hideTheRoomButtonOrBringItBack];
-  XCTAssertFalse(_controller.hidesTheRoomButton);
-  XCTAssertFalse(_controller.hold.enabled);
-  XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
 }
 
 - (PassingNotice*)hint {

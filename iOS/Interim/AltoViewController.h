@@ -1,5 +1,4 @@
 #import "HardwareMouse.h"
-#import "MonitorSource.h"
 #import "TextSource.h"
 
 #import <UIKit/UIKit.h>
@@ -13,11 +12,9 @@
 @class EdgePanelsController;
 @class HelpView;
 @class InfoView;
-@class MonitorViewController;
 @class PausedView;
 @class RoomScreensView;
 
-class MonitorChoice;
 class RoomInput;
 class Run;
 class RunCommand;
@@ -42,8 +39,6 @@ class RunCommand;
 @property(nonatomic, readonly) BOOL                          hidesTheRoomButton;
 @property(nonatomic, weak) id<AltoViewControllerDelegate>    delegate;
 @property(nonatomic) id<TextSource>                          clipboard;
-@property(nonatomic, readonly) MonitorViewController*        monitor;
-@property(nonatomic) id<MonitorSource>                       monitorSource;
 
 - (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(std::shared_ptr<RoomInput>)input NS_DESIGNATED_INITIALIZER;
 
@@ -80,8 +75,6 @@ class RunCommand;
 - (void)showBackgroundOf:(const Run&)run inFolder:(const std::string&)folder;
 
 - (void)typeCommandAt:(NSInteger)index;
-
-- (void)chooseOnTheMonitor:(const MonitorChoice&)choice;
 
 - (void)hideTheRoomButtonOrBringItBack;
 

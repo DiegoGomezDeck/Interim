@@ -1,6 +1,5 @@
 #import "AppDelegate.h"
 
-#import "MonitorSceneDelegate.h"
 #import "SceneDelegate.h"
 
 @implementation AppDelegate
@@ -9,12 +8,8 @@
     configurationForConnectingSceneSession:(UISceneSession*)sceneSession
                                    options:(UISceneConnectionOptions*)options {
   UISceneConfiguration* configuration = [UISceneConfiguration configurationWithName:nil sessionRole:sceneSession.role];
-  configuration.delegateClass = [self delegateClassFor:sceneSession.role];
+  configuration.delegateClass = [SceneDelegate class];
   return configuration;
-}
-
-- (Class)delegateClassFor:(UISceneSessionRole)role {
-  return [role isEqualToString:UIWindowSceneSessionRoleExternalDisplayNonInteractive] ? MonitorSceneDelegate.class : SceneDelegate.class;
 }
 
 @end

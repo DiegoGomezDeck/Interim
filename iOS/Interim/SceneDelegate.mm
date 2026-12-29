@@ -18,7 +18,6 @@
 #import "RoomScreensView.h"
 #import "RunListViewController.h"
 #import "SaveSnapshotViewController.h"
-#import "SceneAccessoryMonitor.h"
 #import "SilentEngine.h"
 #import "SpeakerEngine.h"
 #import "StartChoiceViewController.h"
@@ -33,7 +32,6 @@
 #include "files/RunFolderFiles.hpp"
 #include "help/HelpPage.hpp"
 #include "log/LogText.hpp"
-#include "panels/MonitorChoice.hpp"
 #include "panels/TurnGuide.hpp"
 #include "room/RoomCatalogue.hpp"
 #include "room/RoomStage.hpp"
@@ -475,9 +473,6 @@ static const char* const VERSION_FILE = "shared/version.html";
   _roomScreens          = [[RoomScreensView alloc] initWithScreenViews:screenViews titles:titles cards:cards stage:std::shared_ptr<RoomStage>(_interim, _interim->stage())];
   _roomScreens.delegate = self;
   [_alto showRoomScreens:_roomScreens];
-  if (_interim->size() == 1) {
-    _alto.monitorSource = [[SceneAccessoryMonitor alloc] initWithController:_alto monitor:_alto.monitor];
-  }
   [self roomScreensDidChangeFocus:_roomScreens];
 }
 
@@ -508,7 +503,6 @@ static const char* const VERSION_FILE = "shared/version.html";
 - (void)altoViewControllerDidAskForLobby:(AltoViewController*)controller {
   [_displayLink invalidate];
   _displayLink  = nil;
-  [_alto chooseOnTheMonitor:MonitorChoice()];
   _interim->switchOff();
   _pointerMouse = nil;
   _alto         = nil;

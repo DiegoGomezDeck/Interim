@@ -1,20 +1,22 @@
 #import "TouchMouse.h"
 
+#import "AltoScreenView.h"
+
 #include "input/FingerTap.hpp"
 #include "room/RoomInput.hpp"
 
 #include <optional>
 
 @implementation TouchMouse {
-  __weak UIView<FingerSurface>*         _surface;
+  __weak AltoScreenView*                _screenView;
   std::shared_ptr<RoomInput>            _input;
   NSMutableArray<UIGestureRecognizer*>* _recognizers;
 }
 
-- (instancetype)initWithSurface:(UIView<FingerSurface>*)surface input:(std::shared_ptr<RoomInput>)input {
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(std::shared_ptr<RoomInput>)input {
   self = [super init];
   if (self) {
-    _surface     = surface;
+    _screenView  = screenView;
     _input       = input;
     _recognizers = [NSMutableArray array];
     UIPanGestureRecognizer* pan = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(fingerDragged:)];
@@ -36,22 +38,22 @@
 - (void)listenToFingersWith:(UIGestureRecognizer*)recognizer {
   recognizer.allowedTouchTypes = @[ @(UITouchTypeDirect) ];
   [_recognizers addObject:recognizer];
-  [_surface addGestureRecognizer:recognizer];
+  [_screenView addGestureRecognizer:recognizer];
 }
 
-- (void)followSurface:(UIView<FingerSurface>*)surface {
+- (void)followScreenView:(AltoScreenView*)screenView {
   for (UIGestureRecognizer* recognizer in _recognizers) {
-    [_surface removeGestureRecognizer:recognizer];
-    [surface addGestureRecognizer:recognizer];
+    [_screenView removeGestureRecognizer:recognizer];
+    [screenView addGestureRecognizer:recognizer];
   }
-  _surface = surface;
+  _screenView = screenView;
 }
 
 - (void)fingerDragged:(UIPanGestureRecognizer*)pan {
-  const CGFloat altoPointsPerPoint = _surface.altoPointsPerPoint;
-  const CGPoint translation        = [pan translationInView:_surface];
+  const CGFloat altoPointsPerPoint = _screenView.altoPointsPerPoint;
+  const CGPoint translation        = [pan translationInView:_screenView];
   _input->mouseMoved(translation.x * altoPointsPerPoint, translation.y * altoPointsPerPoint);
-  [pan setTranslation:CGPointZero inView:_surface];
+  [pan setTranslation:CGPointZero inView:_screenView];
 }
 
 - (void)fingerTapped:(UITapGestureRecognizer*)tap {

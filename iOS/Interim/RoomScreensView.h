@@ -35,7 +35,6 @@ class RoomStage;
 @property(nonatomic) AltoPortrait                       portrait;
 @property(nonatomic) BOOL                               showsTitles;
 @property(nonatomic) BOOL                               showsRoomButton;
-@property(nonatomic) BOOL                               altosOnly;
 @property(nonatomic) UIColor*                           borderColor;
 @property(nonatomic) UIColor*                           aloneColor;
 

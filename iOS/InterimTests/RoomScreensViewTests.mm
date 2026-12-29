@@ -144,7 +144,7 @@ static const CGFloat  ROUNDING      = 0.01;
   return nil;
 }
 
-- (void)testDrawsTheCableAndTheDevicesUnderTheScreensUntilAskedNotToAndInAltosOnlyToo {
+- (void)testDrawsTheCableAndTheDevicesUnderTheScreensUntilAskedNotTo {
   XCTAssertFalse(_view.offersWiring);
   [self wireTheRoom];
   XCTAssertTrue(_view.offersWiring);
@@ -154,13 +154,7 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertEqualObjects(self.schematicView.accessibilityLabel, @"Ethernet, Dover, HyType");
   XCTAssertFalse(self.schematicView.userInteractionEnabled);
   XCTAssertEqual(_view.subviews.firstObject, self.schematicView);
-  _view.altosOnly = YES;
-  [_view layoutIfNeeded];
-  XCTAssertEqual(self.schematicView.deviceNames.count, (NSUInteger) 2);
   _view.showsWiring = NO;
-  [_view layoutIfNeeded];
-  XCTAssertEqualObjects(self.schematicView.deviceNames, @[]);
-  _view.altosOnly = NO;
   [_view layoutIfNeeded];
   XCTAssertEqualObjects(self.schematicView.deviceNames, @[]);
 }
@@ -484,10 +478,10 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertEqualWithAccuracy(CGRectGetHeight(screen.frame), CGRectGetHeight(expected), ROUNDING);
 }
 
-- (void)testAltosOnlyHidesTheTitlesAndMovesTheScreensToWhereTheyGoWithoutThem {
+- (void)testHidesTheTitlesAndMovesTheScreensToWhereTheyGoWithoutThem {
   const CGRect firstFrame  = _firstScreen.frame;
   const CGRect secondFrame = _secondScreen.frame;
-  _view.altosOnly = YES;
+  _view.showsTitles = NO;
   [_view layoutIfNeeded];
   for (AltoTitleView* title in _view.titleViews) {
     XCTAssertEqual(title.alpha, 0);
@@ -498,11 +492,11 @@ static const CGFloat  ROUNDING      = 0.01;
   [self checkScreen:_secondScreen isAt:_stage->placement().frameOf(1)];
 }
 
-- (void)testLeavingAltosOnlyShowsTheTitlesAgainAndMovesTheScreensBack {
+- (void)testShowsTheTitlesAgainAndMovesTheScreensBack {
   const CGRect firstFrame = _firstScreen.frame;
-  _view.altosOnly = YES;
+  _view.showsTitles = NO;
   [_view layoutIfNeeded];
-  _view.altosOnly = NO;
+  _view.showsTitles = YES;
   [_view layoutIfNeeded];
   for (AltoTitleView* title in _view.titleViews) {
     XCTAssertEqual(title.alpha, 1);
@@ -523,33 +517,10 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertEqual(_firstScreen.powerOnButton.alpha, 0);
 }
 
-- (void)testAltosOnlyGivesBackWhatIsChosen {
-  _view.showsTitles = NO;
-  _view.altosOnly   = YES;
-  _view.altosOnly   = NO;
-  [_view layoutIfNeeded];
-  XCTAssertEqual(_view.titleViews.firstObject.alpha, 0);
-  XCTAssertEqual(_view.panelButton.alpha, 1);
-}
-
 - (void)testPutsTheButtonOfThePanelWhereTheStageKeepsItsRoom {
   XCTAssertTrue(CGRectEqualToRect(_view.panelButton.frame, PageGeometry::cgRectOf(_stage->panelButton())), @"%@", NSStringFromCGRect(_view.panelButton.frame));
   XCTAssertEqual(_view.panelButton.alpha, 1);
   XCTAssertEqualObjects(_view.panelButton.accessibilityLabel, @"Open the panel");
-}
-
-- (void)testAltosOnlyHidesTheButtonOfThePanelAndTheOpenCard {
-  [self tapTheNameOf:0];
-  _view.altosOnly = YES;
-  [_view layoutIfNeeded];
-  XCTAssertEqual(_view.panelButton.alpha, 0);
-  XCTAssertTrue(_firstCard.hidden);
-  XCTAssertTrue(_secondCard.hidden);
-  XCTAssertEqual(_firstScreen.powerOnButton.alpha, 0);
-  _view.altosOnly = NO;
-  [_view layoutIfNeeded];
-  XCTAssertEqual(_view.panelButton.alpha, 1);
-  XCTAssertEqual(_firstScreen.powerOnButton.alpha, 1);
 }
 
 - (void)testLeavesATouchOnTheButtonOfThePanelToTheButton {

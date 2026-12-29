@@ -9,8 +9,6 @@
 #import "KeysetView.h"
 #import "LookChoice.h"
 #import "LookChoiceSwatches.h"
-#import "MonitorMenu.h"
-#import "MonitorViewController.h"
 #import "PageGeometry.hpp"
 #import "PassingNotice.h"
 #import "PasteboardTextSource.h"
@@ -22,15 +20,12 @@
 #import "RunCommandsMenu.h"
 #import "TileButton.h"
 #import "TouchMouse.h"
-#import "TrackpadPageView.h"
-#import "TrackpadView.h"
 
 #include "Run.hpp"
 #include "RunCommand.hpp"
 #include "lobby/LobbyPage.hpp"
 #include "panels/BackToLobby.hpp"
 #include "panels/Edge.hpp"
-#include "panels/MonitorChoice.hpp"
 #include "panels/PageOverHomeIndicator.hpp"
 #include "panels/PanelThicknesses.hpp"
 #include "panels/PausedSignLayout.hpp"
@@ -66,8 +61,6 @@ static NSString* const RETURN = @"\r";
   int                        _altos;
   PassingNotice*             _hint;
   BOOL                       _pointerIsOnAScreen;
-  AltoScreenView*            _touchedScreen;
-  TrackpadPageView*          _trackpadPage;
 }
 
 - (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(std::shared_ptr<RoomInput>)input {
@@ -77,7 +70,7 @@ static NSString* const RETURN = @"\r";
     _altos        = 1;
     _input        = input;
     _mouse        = [[HardwareMouse alloc] initWithListener:self];
-    _touchMouse   = [[TouchMouse alloc] initWithSurface:screenView input:input];
+    _touchMouse   = [[TouchMouse alloc] initWithScreenView:screenView input:input];
     _rightPanel   = [[RightPanelView alloc] initWithInfoView:panelInfoView];
     _keyboard     = [[KeyboardPanelView alloc] initWithKeyListener:input mouseButtonListener:input];
     _keyset       = [[KeysetView alloc] initWithListener:input];
@@ -87,7 +80,6 @@ static NSString* const RETURN = @"\r";
     _ground.userInteractionEnabled = NO;
     _ground.autoresizingMask       = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [self prepareToBringTheRoomButtonBack];
-    [self prepareTheMonitor];
     [_rightPanel.lobbyButton addTarget:self action:@selector(askToGoBackToLobby) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.snapshotButton addTarget:self action:@selector(askToSave) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.pauseButton addTarget:self action:@selector(askToPauseOrResume) forControlEvents:UIControlEventPrimaryActionTriggered];
@@ -135,9 +127,7 @@ static NSString* const RETURN = @"\r";
 
 - (void)viewDidLayoutSubviews {
   [super viewDidLayoutSubviews];
-  [self offerTheMonitorWhileThereIsOne];
   [self fitThePanelsToThePage];
-  _trackpadPage.showsMouseButtons = ![_panels isOpenAtEdge:Edge::BOTTOM];
   _screen.frame = [_screen frameInPage:[self overTheHomeIndicator:_panels.pageRect] free:[self overTheHomeIndicator:_panels.freeRect]];
   _rightPanel.appearanceView.wiringSwitch.on = _roomScreens.showsWiring;
   [self placeTheRoundButtonOverThePanel];
@@ -148,7 +138,7 @@ static NSString* const RETURN = @"\r";
 }
 
 - (void)placeTheRoundButtonOverThePanel {
-  UIButton* button = _trackpadPage != nil ? _trackpadPage.panelButton : _roomScreens.panelButton;
+  UIButton* button = _roomScreens.panelButton;
   if (button == nil || self.hidesTheRoomButton) {
     [_rightPanel placeNoRoundButton];
     return;
@@ -267,7 +257,7 @@ static NSString* const RETURN = @"\r";
   [self showTheChosenBorder];
   [self showTheChosenPortrait];
   _altos                   = (int) roomScreens.titleViews.count;
-  [self followScreenView:nil];
+  [_touchMouse followScreenView:nil];
   if (roomScreens.hasOverview) {
     [_rightPanel offerOverview];
     [_rightPanel.overviewButton addTarget:roomScreens action:@selector(showOverview) forControlEvents:UIControlEventPrimaryActionTriggered];
@@ -317,7 +307,7 @@ static NSString* const RETURN = @"\r";
 }
 
 - (BOOL)hidesTheRoomButton {
-  return _trackpadPage == nil && _roomScreens != nil && !_roomScreens.showsRoomButton;
+  return _roomScreens != nil && !_roomScreens.showsRoomButton;
 }
 
 - (BOOL)missesTheRoomButton {
@@ -336,9 +326,7 @@ static NSString* const RETURN = @"\r";
 }
 
 - (void)hideTheRoomButtonOrBringItBack {
-  if (_trackpadPage == nil) {
-    [self chooseTheRoomButton:self.hidesTheRoomButton];
-  }
+  [self chooseTheRoomButton:self.hidesTheRoomButton];
 }
 
 - (void)tellHowToBringTheRoomButtonBackOnceItIsMissed {
@@ -388,7 +376,6 @@ static NSString* const RETURN = @"\r";
 - (void)showTheChosenBackground {
   UIColor* color          = _rightPanel.appearanceView.background.chosen.color;
   _roomScreens.aloneColor = color == nil ? _roomColor : UIColor.clearColor;
-  _monitor.view.backgroundColor = color == nil ? self.view.backgroundColor : color;
   [_ground removeFromSuperview];
   if (color != nil) {
     _ground.backgroundColor = color;
@@ -414,72 +401,6 @@ static NSString* const RETURN = @"\r";
   _roomScreens.showsWiring = _rightPanel.appearanceView.wiringSwitch.on;
 }
 
-- (void)prepareTheMonitor {
-  __weak AltoViewController* weakSelf = self;
-  _monitor          = [[MonitorViewController alloc] initWithNibName:nil bundle:nil];
-  _monitor.whenGone = ^{
-    [weakSelf chooseOnTheMonitor:MonitorChoice()];
-  };
-  [self offerTheChoicesOfTheMonitorWith:MonitorChoice()];
-}
-
-- (void)setMonitorSource:(id<MonitorSource>)monitorSource {
-  _monitorSource = monitorSource;
-  [self.view setNeedsLayout];
-}
-
-- (void)offerTheMonitorWhileThereIsOne {
-  [_rightPanel offerMonitor:_monitorSource.isAvailable || _trackpadPage != nil];
-}
-
-- (void)offerTheChoicesOfTheMonitorWith:(const MonitorChoice&)chosen {
-  __weak AltoViewController* weakSelf = self;
-  _rightPanel.monitorButton.menu = [MonitorMenu menuWithChosen:chosen choose:^(const MonitorChoice& choice) {
-    [weakSelf chooseOnTheMonitor:choice];
-    [weakSelf closeTheRightPanelWhereItCoversTheRoom];
-  }];
-}
-
-- (void)chooseOnTheMonitor:(const MonitorChoice&)choice {
-  if (choice.isMirror()) {
-    [self bringTheAltosBack];
-  }
-  else {
-    [self takeTheAltosToTheMonitor];
-    [_monitor turnTo:choice];
-  }
-  _monitorSource.isTaken = !choice.isMirror();
-  [self offerTheChoicesOfTheMonitorWith:choice];
-  [self.view setNeedsLayout];
-  [self setNeedsUpdateOfHomeIndicatorAutoHidden];
-}
-
-- (void)takeTheAltosToTheMonitor {
-  if (_trackpadPage != nil) {
-    return;
-  }
-  _trackpadPage = [[TrackpadPageView alloc] initWithMouseButtonListener:_input];
-  [_trackpadPage.panelButton addTarget:self action:@selector(openThePanel) forControlEvents:UIControlEventPrimaryActionTriggered];
-  [self.view insertSubview:_trackpadPage aboveSubview:_roomScreens];
-  [_monitor showAltos:_roomScreens];
-  _roomScreens.altosOnly = YES;
-  _screen                = _trackpadPage;
-  [self followScreenView:_touchedScreen];
-}
-
-- (void)bringTheAltosBack {
-  if (_trackpadPage == nil) {
-    return;
-  }
-  [self releaseTheInput];
-  [self.view insertSubview:_roomScreens aboveSubview:_trackpadPage];
-  [_trackpadPage removeFromSuperview];
-  _trackpadPage          = nil;
-  _roomScreens.altosOnly = NO;
-  _screen                = _roomScreens;
-  [self followScreenView:_touchedScreen];
-}
-
 - (void)showInPlaceOfTheScreen:(UIView*)roomScreens {
   if (_screen.superview == self.view) {
     [_screen removeFromSuperview];
@@ -489,8 +410,7 @@ static NSString* const RETURN = @"\r";
 }
 
 - (void)followScreenView:(AltoScreenView*)screenView {
-  _touchedScreen = screenView;
-  [_touchMouse followSurface:_trackpadPage == nil ? screenView : _trackpadPage.trackpad];
+  [_touchMouse followScreenView:screenView];
 }
 
 - (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView {

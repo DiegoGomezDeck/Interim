@@ -132,26 +132,9 @@ static const CGFloat        CARD_MARGINS = 8;
   [self showWhatIsChosen];
 }
 
-- (void)setAltosOnly:(BOOL)altosOnly {
-  if (altosOnly == _altosOnly) {
-    return;
-  }
-  _altosOnly = altosOnly;
-  [self showCard:nil];
-  [self showWhatIsChosen];
-}
-
-- (BOOL)hasTitlesInSight {
-  return _showsTitles && !_altosOnly;
-}
-
-- (BOOL)hasButtonsInSight {
-  return _showsRoomButton && !_altosOnly;
-}
-
 - (void)showWhatIsChosen {
-  _stage->showTitleBars(self.hasTitlesInSight);
-  _stage->showPanelButton(self.hasButtonsInSight);
+  _stage->showTitleBars(_showsTitles);
+  _stage->showPanelButton(_showsRoomButton);
   [self showTheStage];
 }
 
@@ -176,7 +159,7 @@ static const CGFloat        CARD_MARGINS = 8;
   _schematicView.frame = self.bounds;
   _drawingView.frame   = self.bounds;
   _panelButton.frame   = PageGeometry::cgRectOf(_stage->panelButton());
-  _panelButton.alpha   = self.hasButtonsInSight ? 1 : 0;
+  _panelButton.alpha   = _showsRoomButton ? 1 : 0;
   [_schematicView showSchematic:_stage->schematic()];
   [_drawingView showBoxes:_stage->drawing()];
   [self placeTheCardBy:placement];
@@ -192,8 +175,8 @@ static const CGFloat        CARD_MARGINS = 8;
   const BOOL      shown   = placement.shows((int) machine);
   const BOOL      focused = _stage->focused() == (int) machine;
   screen.alpha = shown ? 1 : 0;
-  title.alpha  = shown && self.hasTitlesInSight ? 1 : 0;
-  screen.powerOnButton.alpha = self.hasButtonsInSight ? 1 : 0;
+  title.alpha  = shown && _showsTitles ? 1 : 0;
+  screen.powerOnButton.alpha = _showsRoomButton ? 1 : 0;
   [screen showBorderOf:_borderColor];
   [title showBorderOf:_borderColor];
   [title showFocused:focused];
@@ -222,7 +205,7 @@ static const CGFloat        CARD_MARGINS = 8;
   _openCard = card;
   [self tellThatTheCardOpens];
   for (AltoCardView* one in _cards) {
-    one.hidden = one != card || _altosOnly;
+    one.hidden = one != card;
   }
   [self setNeedsLayout];
 }

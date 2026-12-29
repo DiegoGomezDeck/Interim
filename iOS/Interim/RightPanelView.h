@@ -18,7 +18,6 @@
 @property(nonatomic, readonly) TileButton*     storyButton;
 @property(nonatomic, readonly) TileButton*     keyboardButton;
 @property(nonatomic, readonly) TileButton*     keysetButton;
-@property(nonatomic, readonly) TileButton*     monitorButton;
 @property(nonatomic, readonly) PanelPartView*  infoPart;
 @property(nonatomic, readonly) PanelPartView*  helpPart;
 @property(nonatomic, readonly) PanelPartView*  usingInterimPart;
@@ -40,8 +39,6 @@
 - (void)offerOverview;
 
 - (void)offerStory;
-
-- (void)offerMonitor:(BOOL)offered;
 
 - (void)showPaused:(BOOL)paused;
 

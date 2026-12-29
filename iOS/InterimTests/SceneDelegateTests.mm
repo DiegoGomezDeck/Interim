@@ -7,8 +7,6 @@
 #import "KeyboardPanelView.h"
 #import "LobbyPalette.h"
 #import "LoggedLines.h"
-#import "MonitorSourceFake.h"
-#import "MonitorViewController.h"
 #import "PausedView.h"
 #import "QuestionViewController.h"
 #import "RightPanelView.h"
@@ -29,7 +27,6 @@
 #include "files/RunFolderFiles.hpp"
 #include "help/SnapshotNotes.hpp"
 #include "panels/Edge.hpp"
-#include "panels/MonitorChoice.hpp"
 #include "room/RoomCatalogue.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
@@ -174,27 +171,6 @@ static NSString* const   YOURS        = @"Your snapshots";
   XCTAssertNotNil(alto.pausedView.superview);
   [delegate altoViewControllerDidAskToPauseOrResume:alto];
   XCTAssertNil(alto.pausedView.superview);
-}
-
-- (void)testOffersAMonitorToARunOfOneAltoAndLeavesARoomOfSeveralMirrored {
-  [self openTheRun:XMSMALL];
-  XCTAssertNotNil([self alto].monitorSource);
-  [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskForLobby:[self alto]];
-  [self openTheRoom:TWO_STATIONS];
-  XCTAssertNil([self alto].monitorSource);
-}
-
-- (void)testGivesTheMonitorBackWhenItLeavesARoomWhoseAltosAreOnIt {
-  [self openTheRun:XMSMALL];
-  AltoViewController* alto   = [self alto];
-  MonitorSourceFake*  source = [[MonitorSourceFake alloc] init];
-  alto.monitorSource         = source;
-  [alto chooseOnTheMonitor:MonitorChoice::all().back()];
-  XCTAssertTrue(source.isTaken);
-  XCTAssertEqual(alto.monitor.page.subviews.count, 1u);
-  [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskForLobby:alto];
-  XCTAssertFalse(source.isTaken);
-  XCTAssertEqual(alto.monitor.page.subviews.count, 0u);
 }
 
 - (void)testOpensARoomWithEveryAltoOfIt {

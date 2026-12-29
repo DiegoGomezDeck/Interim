@@ -62,14 +62,7 @@
   _pointer    = pointer;
 }
 
-- (BOOL)isOnThePageOfTheScreen {
-  return [_screenView isDescendantOfView:self.view];
-}
-
 - (void)moveMouseTo:(CGPoint)point {
-  if (![self isOnThePageOfTheScreen]) {
-    return;
-  }
   const CGPoint altoPoint = [_screenView altoPointAt:point];
   _pointer->moveTo((int) altoPoint.x, (int) altoPoint.y);
 }
