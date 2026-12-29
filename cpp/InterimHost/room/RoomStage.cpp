@@ -154,7 +154,7 @@ std::unique_ptr<RoomArrangement> RoomStage::arrangementIn(const AltoPage& page, 
 }
 
 bool RoomStage::growsAtWholePixels(const AltoPage& page) const {
-  return isRoomOfOne() || FocusArrangement(page, _machines, _focused.value(), WHOLE).placement().zoom() >= LEAST_FOCUS_GROWTH * arrangementIn(page, wiringAt(RoomStop::OVERVIEW).lanes(), RoomStop::OVERVIEW)->placement().zoom();
+  return isRoomOfOne() || FocusArrangement(page, _machines, _focused.value(), WHOLE).placement().zoom() >= LEAST_FOCUS_GROWTH * OverviewArrangement(page, _machines).placement().zoom();
 }
 
 PageRect RoomStage::cardOf(int machine, const PageSize& card) const {

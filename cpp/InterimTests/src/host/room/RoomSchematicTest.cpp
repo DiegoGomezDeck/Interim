@@ -252,3 +252,26 @@ TEST_CASE("RoomStage shows no wiring in a room with nothing to draw") {
   stage.resize(IPAD_LANDSCAPE.rect(), IPAD_LANDSCAPE.rect(), 2);
   CHECK_FALSE(stage.isWiringShown());
 }
+
+static void spreadOnTheFirst(RoomStage* stage) {
+  const PageRect screen = stage->placement().frameOf(0);
+  stage->spread(PagePoint(screen.midX(), screen.midY()));
+}
+
+TEST_CASE("RoomStage gives an Alto focused at whole pixels the same place with the wiring and without it") {
+  const AltoPage  page(PageRect(0, 0, 760, 1380), ALTO, 1);
+  MachineFocusSpy focus;
+  RoomStage       wired(&focus, 2, ALTO);
+  RoomStage       plain(&focus, 2, ALTO);
+  for (RoomStage* stage : { &wired, &plain }) {
+    stage->resize(page.rect(), page.rect(), 1);
+    stage->wire(wiringOf(clientAt("101") + ", " + SERVER));
+  }
+  wired.showWiring(true);
+  plain.showWiring(false);
+  spreadOnTheFirst(&wired);
+  spreadOnTheFirst(&plain);
+  REQUIRE(wired.stop() == RoomStop::WHOLE_PIXELS);
+  REQUIRE(plain.stop() == RoomStop::WHOLE_PIXELS);
+  CHECK(wired.placement() == plain.placement());
+}
