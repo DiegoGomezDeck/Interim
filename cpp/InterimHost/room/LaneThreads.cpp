@@ -18,7 +18,7 @@ RoomLock* LaneThreads::lock() {
 void LaneThreads::start(const std::vector<SteppedMachine*>& stepped, const std::vector<CycledMachine*>& cycled, RoomClock* clock) {
   for (int lane = 0; lane < (int) _lanes.size(); lane++) {
     const RoomLane& roomLane = _lanes.at((size_t) lane);
-    _threads.push_back(std::make_unique<LaneThread>(roomLane, LaneMachines::of(roomLane, stepped), LaneMachines::of(roomLane, cycled), clock, _locks.lane(lane), _timers));
+    _threads.push_back(std::make_unique<LaneThread>(roomLane, LaneMachines::stepped(roomLane, stepped), LaneMachines::cycled(roomLane, cycled), clock, _locks.lane(lane), _timers));
   }
   for (const std::unique_ptr<LaneThread>& thread : _threads) {
     thread->start();

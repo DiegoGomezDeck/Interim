@@ -103,10 +103,10 @@ static const CGFloat   ICON_LINE         = 1.7;
   }
 }
 
-- (void)drawIcon:(const std::vector<IconLine>&)lines in:(CGRect)square {
+- (void)drawIcon:(const std::vector<std::vector<PagePoint>>&)lines in:(CGRect)square {
   const CGFloat scale = square.size.width / DeviceIcon::SIDE;
   UIBezierPath* path  = [UIBezierPath bezierPath];
-  for (const IconLine& line : lines) {
+  for (const std::vector<PagePoint>& line : lines) {
     [path moveToPoint:[self pointOf:line.front() in:square scale:scale]];
     for (const PagePoint& point : line) {
       [path addLineToPoint:[self pointOf:point in:square scale:scale]];

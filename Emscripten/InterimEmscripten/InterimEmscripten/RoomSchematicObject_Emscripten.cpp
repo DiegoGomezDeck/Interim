@@ -42,7 +42,7 @@ val RoomSchematicObject_Emscripten::devices(const std::vector<PlacedDevice>& dev
 
 val RoomSchematicObject_Emscripten::icon(DeviceKind kind) {
   val lines = val::array();
-  for (const IconLine& line : DeviceIcon::of(kind)) {
+  for (const std::vector<PagePoint>& line : DeviceIcon::of(kind)) {
     val points = val::array();
     for (const PagePoint& point : line) {
       points.call<void>("push", point.x());

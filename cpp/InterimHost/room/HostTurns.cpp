@@ -22,7 +22,7 @@ RoomLock* HostTurns::lock() {
 
 void HostTurns::start(const std::vector<SteppedMachine*>& stepped, const std::vector<CycledMachine*>& cycled, RoomClock* clock) {
   for (const RoomLane& lane : _lanes) {
-    _turns.push_back(new LaneTurns(lane, LaneMachines::of(lane, stepped), LaneMachines::of(lane, cycled), clock));
+    _turns.push_back(new LaneTurns(lane, LaneMachines::stepped(lane, stepped), LaneMachines::cycled(lane, cycled), clock));
   }
 }
 

@@ -53,7 +53,7 @@ RoomSessions HeadlessRoom::sessionsOf(const std::vector<std::unique_ptr<Headless
 std::vector<std::unique_ptr<HeadlessLane>> HeadlessRoom::lanesOf(const Room& room, const std::vector<CycledMachine*>& machines) {
   std::vector<std::unique_ptr<HeadlessLane>> lanes;
   for (const RoomLane& lane : room.lanes()) {
-    lanes.push_back(std::make_unique<HeadlessLane>(LaneMachines::of(lane, machines)));
+    lanes.push_back(std::make_unique<HeadlessLane>(LaneMachines::cycled(lane, machines)));
   }
   return lanes;
 }

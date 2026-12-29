@@ -9,9 +9,9 @@ static const std::vector<DeviceKind> KINDS({ DeviceKind::AUDIO_DAC, DeviceKind::
 
 TEST_CASE("DeviceIcon draws each kind of device its own way, with lines that stay in its square") {
   for (size_t kind = 0; kind < KINDS.size(); kind++) {
-    const std::vector<IconLine> lines = DeviceIcon::of(KINDS[kind]);
+    const std::vector<std::vector<PagePoint>> lines = DeviceIcon::of(KINDS[kind]);
     CHECK_FALSE(lines.empty());
-    for (const IconLine& line : lines) {
+    for (const std::vector<PagePoint>& line : lines) {
       CHECK(line.size() > 1);
       for (const PagePoint& point : line) {
         CHECK(point.x() >= 1);
@@ -27,8 +27,8 @@ TEST_CASE("DeviceIcon draws each kind of device its own way, with lines that sta
 }
 
 TEST_CASE("DeviceIcon draws the same sound waves beside the two sound devices") {
-  const std::vector<IconLine> converter   = DeviceIcon::of(DeviceKind::AUDIO_DAC);
-  const std::vector<IconLine> loudspeaker = DeviceIcon::of(DeviceKind::LOUDSPEAKER);
+  const std::vector<std::vector<PagePoint>> converter   = DeviceIcon::of(DeviceKind::AUDIO_DAC);
+  const std::vector<std::vector<PagePoint>> loudspeaker = DeviceIcon::of(DeviceKind::LOUDSPEAKER);
   CHECK(converter[converter.size() - 1] == loudspeaker[loudspeaker.size() - 1]);
   CHECK(converter[converter.size() - 2] == loudspeaker[loudspeaker.size() - 2]);
 }
