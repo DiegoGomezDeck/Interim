@@ -35,9 +35,11 @@ private:
 
   void addCabinet(bool hasSecondDrive);
 
-  void addDrive(const PageRect& front, double packAt, double packHeight, double slotAt, double slotHeight, double lampsAt, double lamp);
+  void addWheel(const PageRect& wheel);
 
-  void addVents(double top, int count, double side);
+  void addDrive(const PageRect& front);
+
+  void addVents(double top);
 
   void addDesk(double left);
 

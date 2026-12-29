@@ -97,16 +97,21 @@ DeviceDrawing DeviceDrawing::hyType() {
 }
 
 DeviceDrawing DeviceDrawing::diablo() {
-  DeviceDrawing drawing(PageSize(466, 171));
-  drawing.add(PageRect(0, 0, 466, 171), 6, CREAM, OUTLINE);
-  drawing.add(PageRect(12, 14, 442, 143), 3, CHARCOAL, THIN);
-  drawing.add(PageRect(30, 28, 406, 46), 2, PACK, THIN);
-  drawing.add(PageRect(30, 82, 406, 26), 2, INK, 0);
-  drawing.add(PageRect(30, 124, 34, 16), 2, KEY, THIN);
-  drawing.add(PageRect(330, 122, 19, 19), 1, DrawingColors::WHITE, THIN);
-  drawing.add(PageRect(357, 122, 19, 19), 1, YELLOW, THIN);
-  drawing.add(PageRect(384, 122, 19, 19), 1, RED, THIN);
-  drawing.add(PageRect(411, 122, 19, 19), 1, RED, THIN);
+  DeviceDrawing drawing(PageSize(474, 134));
+  drawing.add(PageRect(0, 0, 474, 134), 3, CHARCOAL, OUTLINE);
+  drawing.add(PageRect(0, 0, 20, 134), 2, METAL, THIN);
+  drawing.add(PageRect(454, 0, 20, 134), 2, METAL, THIN);
+  drawing.add(PageRect(20, 0, 434, 9), 0, METAL, THIN);
+  drawing.add(PageRect(20, 36, 434, 9), 0, METAL, THIN);
+  drawing.add(PageRect(20, 90, 434, 9), 0, METAL, THIN);
+  drawing.add(PageRect(34, 62, 406, 4), 2, DrawingColors::LINE, 0);
+  drawing.add(PageRect(42, 110, 30, 14), 4, KEY, THIN);
+  drawing.add(PageRect(100, 111, 62, 12), 1, DrawingColors::PLATE, THIN);
+  drawing.add(PageRect(105, 113, 8, 8), 4, RED, 0);
+  drawing.add(PageRect(324, 107, 20, 18), 2, DrawingColors::WHITE, THIN);
+  drawing.add(PageRect(352, 107, 20, 18), 2, YELLOW, THIN);
+  drawing.add(PageRect(380, 107, 20, 18), 2, RED, THIN);
+  drawing.add(PageRect(408, 107, 20, 18), 2, RED, THIN);
   return drawing;
 }
 

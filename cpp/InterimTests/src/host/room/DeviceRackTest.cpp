@@ -5,6 +5,7 @@
 #include "host/room/ArrangementPages.hpp"
 #include "room/DeviceDrawing.hpp"
 #include "room/DeviceRack.hpp"
+#include "room/DrawingColors.hpp"
 #include "room/RoomStage.hpp"
 
 #include <vector>
@@ -41,6 +42,15 @@ static std::vector<std::string> namesOf(const std::vector<DrawnDevice>& devices)
     names.push_back(device.device().name());
   }
   return names;
+}
+
+static bool hasColor(int color, const std::vector<DrawnBox>& boxes) {
+  for (const DrawnBox& box : boxes) {
+    if (box.color() == color) {
+      return true;
+    }
+  }
+  return false;
 }
 
 TEST_CASE("DeviceDrawing draws each device inside its size, and every device its own way") {
@@ -140,10 +150,10 @@ TEST_CASE("RoomStage draws no devices with their switch off, nor with an Alto fo
   RoomStage       stage(&focus, 2, ALTO);
   open(FULL + ", " + FULL, AltoPortrait::WHOLE, &stage);
   CHECK(stage.drawnDevices().size() == 8);
-  const size_t drawn = stage.drawing().size();
+  CHECK(hasColor(DrawingColors::BLUE, stage.drawing()));
   stage.showWiring(false);
   CHECK(stage.drawnDevices().empty());
-  CHECK(stage.drawing().size() < drawn);
+  CHECK_FALSE(hasColor(DrawingColors::BLUE, stage.drawing()));
   stage.showWiring(true);
   stage.focus(1);
   CHECK(stage.drawnDevices().empty());

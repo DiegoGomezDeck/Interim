@@ -13,6 +13,9 @@ public:
   static constexpr int PACK     = 0xe9e9e6;
   static constexpr int GREY     = 0x8b9095;
   static constexpr int METAL    = 0xb3b7bb;
+  static constexpr int RIM      = 0x8d8a83;
+  static constexpr int PLATE    = 0x6d6a66;
+  static constexpr int LINE     = 0x5a6069;
   static constexpr int BLUE     = 0x4a6fb8;
   static constexpr int YELLOW   = 0xe8c53a;
   static constexpr int RED      = 0xd8573c;
