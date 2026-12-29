@@ -27,7 +27,26 @@ const std::string RoomPanelChecks::PANEL                         = R"js(() => {
 const std::string RoomPanelChecks::BUTTON                        = R"js(() => {
   const button = document.getElementById('roomPanelToggle');
   const box    = button.getBoundingClientRect();
-  return { panel: document.getElementById('roomPanel').checkVisibility(), button: button.checkVisibility(), inTheCorner: button.checkVisibility() && box.width === 44 && box.height === 44 && box.right === window.innerWidth - 12 && box.bottom === document.getElementById('roomScreens').getBoundingClientRect().bottom - 12, keyboard: document.activeElement.id };
+  return { panel: document.getElementById('roomPanel').checkVisibility(), button: button.title, inTheCorner: button.checkVisibility() && box.width === 44 && box.height === 44 && box.right === window.innerWidth - 12 && box.bottom === document.getElementById('roomScreens').getBoundingClientRect().bottom - 12, keyboard: document.activeElement.id };
+})js";
+const std::string RoomPanelChecks::TOGGLE                        = R"js(() => {
+  const button = document.getElementById('roomPanelToggle');
+  const panel  = document.getElementById('roomPanel');
+  const box    = button.getBoundingClientRect();
+  return {
+    panel:          panel.checkVisibility(),
+    onTop:          button.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)),
+    lit:            getComputedStyle(button).backgroundColor === 'rgb(138, 180, 255)',
+    underTheHeader: box.top >= panel.querySelector('header').getBoundingClientRect().bottom,
+    right:          window.innerWidth - box.right
+  };
+})js";
+const std::string RoomPanelChecks::END_OF_THE_PANEL              = R"js(isOpen => {
+  const parts = document.querySelector('#roomPanel > .parts');
+  const shown = Array.from(parts.children).filter(part => part.checkVisibility());
+  shown.forEach(part => part.open = isOpen);
+  parts.scrollTop = 100000;
+  return shown.at(-1).getBoundingClientRect().bottom <= document.getElementById('roomPanelToggle').getBoundingClientRect().top;
 })js";
 const std::string RoomPanelChecks::NOTICE                        = R"js(() => {
   const notice = document.getElementById('roomNotice');
@@ -51,6 +70,9 @@ void RoomPanelChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testInfoStartsFoldedOnASmallPage(report); });
   checks.add([this](Report& report) { testHeaderStaysInSightInALowPanel(report); });
   checks.add([this](Report& report) { testButtonOpensThePanelAndItsCloseGivesItBack(report); });
+  checks.add([this](Report& report) { testButtonStaysOverThePanelAndClosesIt(report); });
+  checks.add([this](Report& report) { testEndOfThePanelRisesOverTheButton(report); });
+  checks.add([this](Report& report) { testButtonGoesWithAnAltoAloneOverThePanel(report); });
   checks.add([this](Report& report) { testAltosMakeRoomForTheButton(report); });
   checks.add([this](Report& report) { testPageWithNoRoomLeadsToTheLobby(report); });
   checks.add([this](Report& report) { testNoticeThatItRunsPassesAndAnErrorStays(report); });
@@ -103,12 +125,54 @@ void RoomPanelChecks::testButtonOpensThePanelAndItsCloseGivesItBack(Report& repo
     const JSON open = room->page().evaluate(BUTTON);
     room->page().click("#closeRoomPanel");
     const JSON closed = room->page().evaluate(BUTTON);
-    report.check("room: on the " + device.name() + " a round button in the corner opens the panel, which takes the keyboard, and its close button leaves it there again",
-                 atOnce["panel"] == JSON(false) && atOnce["inTheCorner"] == JSON(true) && open == JSON::object({ { "panel", true }, { "button", false }, { "inTheCorner", false }, { "keyboard", "closeRoomPanel" } }) &&
-                   closed == JSON::object({ { "panel", false }, { "button", true }, { "inTheCorner", true }, { "keyboard", "roomScreens" } }),
+    report.check("room: on the " + device.name() + " a round button in the corner opens the panel, which takes the keyboard, and its close button gives the keyboard back",
+                 atOnce["panel"] == JSON(false) && atOnce["inTheCorner"] == JSON(true) && open == JSON::object({ { "panel", true }, { "button", "Close the panel" }, { "inTheCorner", true }, { "keyboard", "closeRoomPanel" } }) &&
+                   closed == JSON::object({ { "panel", false }, { "button", "Open the panel" }, { "inTheCorner", true }, { "keyboard", "roomScreens" } }),
                  JSON::array({ atOnce, open, closed }).stringify());
     room->checkNoPageErrors(report);
   }
+}
+
+void RoomPanelChecks::testButtonStaysOverThePanelAndClosesIt(Report& report) const {
+  for (const Device& device : { Device::window(1400, 900), Device::window(834, 1194), Device::window(500, 700), Device::IPHONE_15_PORTRAIT, Device::window(874, 402) }) {
+    const auto room = roomOfTwo(device);
+    if (!room->page().evaluate(BUTTON)["panel"].asBoolean()) {
+      room->page().click("#roomPanelToggle");
+    }
+    const JSON open = room->page().evaluate(TOGGLE);
+    room->page().click("#roomPanelToggle");
+    const JSON closed = room->page().evaluate(TOGGLE);
+    report.check("room: on the " + device.name() + " the round button stays in its place over the open panel, lit, under its header, and closes it",
+                 open == JSON::object({ { "panel", true }, { "onTop", true }, { "lit", true }, { "underTheHeader", true }, { "right", 12 } }) && closed == JSON::object({ { "panel", false }, { "onTop", true }, { "lit", false }, { "underTheHeader", true }, { "right", 12 } }),
+                 JSON::array({ open, closed }).stringify());
+    room->checkNoPageErrors(report);
+  }
+}
+
+void RoomPanelChecks::testEndOfThePanelRisesOverTheButton(Report& report) const {
+  for (const Device& device : { Device::window(1400, 900), Device::window(834, 1194), Device::window(500, 700), Device::IPHONE_15_PORTRAIT, Device::window(874, 402) }) {
+    const auto room = roomOfTwo(device);
+    if (!room->page().evaluate(BUTTON)["panel"].asBoolean()) {
+      room->page().click("#roomPanelToggle");
+    }
+    const JSON folded = room->page().evaluate(END_OF_THE_PANEL, JSON(false));
+    const JSON open   = room->page().evaluate(END_OF_THE_PANEL, JSON(true));
+    room->page().evaluate("() => document.getElementById('roomButton').click()");
+    const JSON hidden = room->page().evaluate("() => getComputedStyle(document.querySelector('#roomPanel > .parts')).paddingBottom");
+    report.check("room: on the " + device.name() + " the end of the panel rises over the round button, its parts folded or open, and no space is kept for it once hidden", folded == JSON(true) && open == JSON(true) && hidden == JSON("8px"),
+                 JSON::array({ folded, open, hidden }).stringify());
+    room->checkNoPageErrors(report);
+  }
+}
+
+void RoomPanelChecks::testButtonGoesWithAnAltoAloneOverThePanel(Report& report) const {
+  const auto room = roomOfTwo(Device::window(1400, 900));
+  room->page().click("#altoTitle0 .alone");
+  const JSON alone = room->page().evaluate("() => document.getElementById('roomPanelToggle').checkVisibility()");
+  room->page().click("#altoTitle0 .alone");
+  const JSON back = room->page().evaluate("() => document.getElementById('roomPanelToggle').checkVisibility()");
+  report.check("room: an Alto alone, over the panel beside the room, covers the round button too, and gives it back", alone == JSON(false) && back == JSON(true), JSON::array({ alone, back }).stringify());
+  room->checkNoPageErrors(report);
 }
 
 void RoomPanelChecks::testAltosMakeRoomForTheButton(Report& report) const {

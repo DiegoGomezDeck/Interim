@@ -21,6 +21,7 @@ private:
 
   const PageSize _panel;
   const int      _tiles;
+  const double   _buttonReach;
 
   double innerWidth() const;
 
@@ -31,7 +32,7 @@ private:
   int tilesInTheFirstRow() const;
 
 public:
-  RightPanelLayout(const PageSize& panel, int tiles);
+  RightPanelLayout(const PageSize& panel, int tiles, double buttonReach);
 
   PageRect headerFrame() const;
 
@@ -44,6 +45,8 @@ public:
   PageRect scrollFrame() const;
 
   PageRect partsArea() const;
+
+  bool hasPlaceForTheButton() const;
 
 };
 

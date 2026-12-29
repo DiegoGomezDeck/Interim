@@ -53,6 +53,31 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
   XCTAssertGreaterThan([_view.appearanceView sizeThatFits:RIGHT_PANEL.size].height, height);
 }
 
+- (void)testRaisesItsLastPartOverTheRoundButton {
+  const CGRect button = CGRectMake(335, 1044, 44, 44);
+  [self showTheHelp];
+  [_view placeTheRoundButtonAt:button shown:YES];
+  [_view layoutIfNeeded];
+  XCTAssertFalse(_view.roundButton.hidden);
+  XCTAssertEqualObjects(_view.roundButton.accessibilityLabel, @"Close the panel");
+  XCTAssertEqual(_view.subviews.lastObject, _view.roundButton);
+  XCTAssertLessThanOrEqual([self bottomOfTheLastPartOnceScrolled], CGRectGetMinY(button));
+  [self tapTheTitleOf:_view.appearancePart];
+  XCTAssertLessThanOrEqual([self bottomOfTheLastPartOnceScrolled], CGRectGetMinY(button));
+}
+
+- (CGFloat)bottomOfTheLastPartOnceScrolled {
+  UIScrollView* pieces = (UIScrollView*) _view.appearancePart.superview;
+  return CGRectGetMinY(pieces.frame) + CGRectGetMaxY(_view.appearancePart.frame) - (pieces.contentSize.height - CGRectGetHeight(pieces.bounds));
+}
+
+- (void)testHasNoRoundButtonWhereItWouldCoverTheTiles {
+  _view.frame = CGRectMake(0, 0, 400, 154);
+  [_view placeTheRoundButtonAt:CGRectMake(336, 98, 44, 44) shown:YES];
+  [_view layoutIfNeeded];
+  XCTAssertTrue(_view.roundButton.hidden);
+}
+
 - (void)testHeadsThePanelWithTheButtonThatClosesItAndTheNameOfTheRoom {
   _view.nameLabel.text = @"Laurel and Ivy";
   XCTAssertEqual(_view.closeButton.buttonType, UIButtonTypeClose);

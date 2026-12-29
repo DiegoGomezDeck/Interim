@@ -115,6 +115,7 @@ static NSString* const RETURN = @"\r";
   [_panels addPanel:_keyboard atEdge:Edge::BOTTOM thickness:thicknesses.keyboardPanel()];
   [_panels addPanel:_keyset atEdge:Edge::LEFT thickness:thicknesses.keysetPanel()];
   [_panels closeAtEdge:Edge::RIGHT onTapOf:_rightPanel.closeButton];
+  [_panels closeAtEdge:Edge::RIGHT onTapOf:_rightPanel.roundButton];
   [_panels closeAtEdge:Edge::BOTTOM onTapOf:_keyboard.closeButton];
   [_panels closeAtEdge:Edge::LEFT onTapOf:_keyset.closeButton];
   [self.view addSubview:_hint];
@@ -137,10 +138,22 @@ static NSString* const RETURN = @"\r";
   _trackpadPage.showsMouseButtons = ![_panels isOpenAtEdge:Edge::BOTTOM];
   _screen.frame = [_screen frameInPage:[self overTheHomeIndicator:_panels.pageRect] free:[self overTheHomeIndicator:_panels.freeRect]];
   _rightPanel.appearanceView.wiringSwitch.on = _roomScreens.showsWiring;
+  [self placeTheRoundButtonOverThePanel];
   [self placeThePausedView];
   [self tellHowToBringTheRoomButtonBackOnceItIsMissed];
   [_hint placeAtTheFootOf:_panels.pageRect];
   [self setNeedsUpdateOfScreenEdgesDeferringSystemGestures];
+}
+
+- (void)placeTheRoundButtonOverThePanel {
+  UIButton* button = _trackpadPage != nil ? _trackpadPage.panelButton : _roomScreens.panelButton;
+  if (button == nil || self.hidesTheRoomButton) {
+    [_rightPanel placeNoRoundButton];
+    return;
+  }
+  [_screen layoutIfNeeded];
+  [[_panels panelAtEdge:Edge::RIGHT] layoutIfNeeded];
+  [_rightPanel placeTheRoundButtonAt:[_rightPanel convertRect:button.bounds fromView:button] shown:[_panels isOpenAtEdge:Edge::RIGHT]];
 }
 
 - (void)placeThePausedView {

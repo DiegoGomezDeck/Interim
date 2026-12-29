@@ -4,4 +4,6 @@
 
 + (UIButton*)button;
 
++ (UIButton*)litButton;
+
 @end

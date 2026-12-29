@@ -9,6 +9,7 @@
 @interface RightPanelView : UIView
 
 @property(nonatomic, readonly) UIButton*       closeButton;
+@property(nonatomic, readonly) UIButton*       roundButton;
 @property(nonatomic, readonly) UILabel*        nameLabel;
 @property(nonatomic, readonly) TileButton*     lobbyButton;
 @property(nonatomic, readonly) TileButton*     overviewButton;
@@ -29,6 +30,10 @@
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
+
+- (void)placeTheRoundButtonAt:(CGRect)frame shown:(BOOL)shown;
+
+- (void)placeNoRoundButton;
 
 - (void)foldInfo;
 

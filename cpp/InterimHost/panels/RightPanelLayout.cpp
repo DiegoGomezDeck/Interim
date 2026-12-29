@@ -1,9 +1,10 @@
 #include "RightPanelLayout.hpp"
 
 
-RightPanelLayout::RightPanelLayout(const PageSize& panel, int tiles) :
+RightPanelLayout::RightPanelLayout(const PageSize& panel, int tiles, double buttonReach) :
   _panel(panel),
-  _tiles(tiles)
+  _tiles(tiles),
+  _buttonReach(buttonReach)
 {
 }
 
@@ -51,5 +52,9 @@ PageRect RightPanelLayout::scrollFrame() const {
 }
 
 PageRect RightPanelLayout::partsArea() const {
-  return PageRect(0, MARGIN, innerWidth(), scrollFrame().height() - 2 * MARGIN);
+  return PageRect(0, MARGIN, innerWidth(), scrollFrame().height() - 2 * MARGIN - (hasPlaceForTheButton() ? _buttonReach : 0));
+}
+
+bool RightPanelLayout::hasPlaceForTheButton() const {
+  return _buttonReach <= scrollFrame().height();
 }

@@ -707,6 +707,29 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
 }
 
+- (void)testTheRoundButtonStaysInItsPlaceOverTheOpenPanelAndClosesIt {
+  RoomScreensView* roomScreens = [self showARoom];
+  UIButton*        lit         = [self rightPanelOf:_controller].roundButton;
+  [_controller.panels closeAtEdge:Edge::RIGHT];
+  XCTAssertTrue(lit.hidden);
+  [roomScreens.panelButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertFalse(lit.hidden);
+  XCTAssertTrue(CGRectEqualToRect([_controller.view convertRect:lit.bounds fromView:lit], [_controller.view convertRect:roomScreens.panelButton.bounds fromView:roomScreens.panelButton]));
+  [lit sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertFalse([_controller.panels isOpenAtEdge:Edge::RIGHT]);
+  XCTAssertTrue(lit.hidden);
+}
+
+- (void)testThePanelHasNoRoundButtonWhileTheRoomHidesItsOwn {
+  [self showARoom];
+  RightPanelView* panel = [self rightPanelOf:_controller];
+  [_controller.panels openAtEdge:Edge::RIGHT];
+  [self turn:panel.appearanceView.roomButtonSwitch on:NO];
+  XCTAssertTrue(panel.roundButton.hidden);
+  [self turn:panel.appearanceView.roomButtonSwitch on:YES];
+  XCTAssertFalse(panel.roundButton.hidden);
+}
+
 - (void)testTheTilesOpenAndCloseTheKeyboardAndTheKeyset {
   [self layOutThePage];
   RightPanelView* panel = [self rightPanelOf:_controller];

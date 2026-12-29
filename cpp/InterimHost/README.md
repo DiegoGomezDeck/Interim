@@ -54,7 +54,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `MouseButtonsLayout` puts RED, YELLOW and BLUE side by side in an area, apart by the gaps of the keyboard's keys, and
   finds the button under a point; `MouseButtonTouches` holds the button each finger touches and tells its
   `MouseButtonListener`. `RightPanelLayout` puts the button that closes the panel and the name of the room across its top, the buttons Lobby, Overview, Pause, Snapshot, Its story, Keyboard and Keyset under them, up to five in a row and more in two, lower in a low panel,
-  and the parts that fold under all, down to the bottom. `AppearanceLayout` puts the switches of Appearance over its rows, and `RoomButton` has the texts of the switch that hides the room button, its times and how far a finger held still may move.
+  and the parts that fold under all, down to the bottom, or to the top of the round button where it shows over the panel. `AppearanceLayout` puts the switches of Appearance over its rows, and `RoomButton` has the texts of the switch that hides the room button, its times and how far a finger held still may move.
   `MonitorChoice` are the choices for a connected monitor, the mirror or the Altos only, with the page a turned monitor gives and how to turn it, and `TrackpadPageLayout` puts the trackpad, the mouse buttons and the button of the panel on the page
   of the device meanwhile.
   `AltoKeyboardLayout` lays the 61 `AltoKeyCap`s of the Alto's Microswitch keyboard out in its five rows,

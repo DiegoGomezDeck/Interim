@@ -19,6 +19,8 @@ private:
   static const std::string COVERED_BY_THE_BUTTON;
   static const std::string PANEL;
   static const std::string BUTTON;
+  static const std::string TOGGLE;
+  static const std::string END_OF_THE_PANEL;
   static const std::string NOTICE;
   static const std::string START_THE_CLOCK_OF_THE_NOTICE;
   static const std::string DRAW_ON_THE_SCREEN;
@@ -34,6 +36,12 @@ private:
   void testHeaderStaysInSightInALowPanel(Report& report) const;
 
   void testButtonOpensThePanelAndItsCloseGivesItBack(Report& report) const;
+
+  void testButtonStaysOverThePanelAndClosesIt(Report& report) const;
+
+  void testEndOfThePanelRisesOverTheButton(Report& report) const;
+
+  void testButtonGoesWithAnAltoAloneOverThePanel(Report& report) const;
 
   void testAltosMakeRoomForTheButton(Report& report) const;
 

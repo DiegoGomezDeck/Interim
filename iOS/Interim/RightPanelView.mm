@@ -6,6 +6,7 @@
 #import "HelpView.h"
 #import "InfoView.h"
 #import "PageGeometry.hpp"
+#import "PanelButtonView.h"
 #import "PanelPartView.h"
 #import "RoomPalette.h"
 #import "TileButton.h"
@@ -25,6 +26,8 @@ static const CGFloat NAME_SIZE = 17;
   InfoView*     _infoView;
   HelpView*     _helpView;
   HelpView*     _usingInterimView;
+  CGFloat       _buttonReach;
+  BOOL          _showsRoundButton;
 }
 
 - (instancetype)initWithInfoView:(InfoView*)infoView {
@@ -34,6 +37,7 @@ static const CGFloat NAME_SIZE = 17;
     _header                  = [[UIView alloc] initWithFrame:CGRectZero];
     _infoView                = infoView;
     _closeButton             = [CloseButton onDark];
+    _roundButton             = [PanelButtonView litButton];
     _nameLabel               = [[UILabel alloc] initWithFrame:CGRectZero];
     _lobbyButton             = [TileButton tileTitled:@"Lobby" symbol:@"square.grid.2x2"];
     _overviewButton          = [TileButton tileTitled:@"Overview" symbol:@"rectangle.split.2x1"];
@@ -76,6 +80,7 @@ static const CGFloat NAME_SIZE = 17;
     part.delegate = self;
     [_pieces addSubview:part];
   }
+  [self addSubview:_roundButton];
 }
 
 - (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView {
@@ -101,6 +106,22 @@ static const CGFloat NAME_SIZE = 17;
   if (part == _usingInterimPart && !part.folded) {
     _helpPart.folded = YES;
   }
+  [self setNeedsLayout];
+}
+
+- (void)placeTheRoundButtonAt:(CGRect)frame shown:(BOOL)shown {
+  _roundButton.frame = frame;
+  _showsRoundButton  = shown;
+  [self keepForTheRoundButton:CGRectGetMaxY(self.bounds) - CGRectGetMinY(frame)];
+}
+
+- (void)placeNoRoundButton {
+  _showsRoundButton = NO;
+  [self keepForTheRoundButton:0];
+}
+
+- (void)keepForTheRoundButton:(CGFloat)reach {
+  _buttonReach = reach;
   [self setNeedsLayout];
 }
 
@@ -149,7 +170,7 @@ static const CGFloat NAME_SIZE = 17;
 - (void)layoutSubviews {
   [super layoutSubviews];
   NSArray<TileButton*>*  tiles = [self shownTiles];
-  const RightPanelLayout layout(PageGeometry::sizeOf(self.bounds.size), (int) tiles.count);
+  const RightPanelLayout layout(PageGeometry::sizeOf(self.bounds.size), (int) tiles.count, _buttonReach);
   _pieces.frame      = PageGeometry::cgRectOf(layout.scrollFrame());
   _header.frame      = PageGeometry::cgRectOf(layout.headerFrame());
   _closeButton.frame = PageGeometry::cgRectOf(layout.closeFrame());
@@ -157,6 +178,7 @@ static const CGFloat NAME_SIZE = 17;
   for (NSUInteger place = 0; place < tiles.count; place++) {
     tiles[place].frame = PageGeometry::cgRectOf(layout.tileFrame((int) place));
   }
+  _roundButton.hidden = !_showsRoundButton || !layout.hasPlaceForTheButton();
   [self placeThePartsIn:layout.partsArea()];
 }
 

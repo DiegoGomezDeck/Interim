@@ -20,8 +20,10 @@
       #roomPage { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; }
       #roomDesk { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
       #roomPanel { position: absolute; z-index: 7; top: 0; right: 0; bottom: 0; }
-      #roomPanel[hidden], #roomPanelToggle[hidden] { display: none; }
-      #roomPanelToggle { position: absolute; z-index: 6; right: 12px; bottom: 12px; justify-content: center; width: 44px; height: 44px; min-height: 0; padding: 0; border-color: var(--veil-edge); border-radius: 22px; background: var(--veil); color: var(--veil-text); }
+      #roomPanel[hidden] { display: none; }
+      #roomPanelToggle { position: absolute; z-index: 8; right: 12px; bottom: 12px; justify-content: center; width: 44px; height: 44px; min-height: 0; padding: 0; border-color: var(--veil-edge); border-radius: 22px; background: var(--veil); color: var(--veil-text); }
+      #roomPanelToggle[aria-expanded="true"] { border-color: var(--accent); background: var(--accent); color: var(--background); }
+      #roomPage:not(.withoutRoomButton) > #roomPanel > .parts { padding-bottom: calc(8px + var(--button-reach, 56px)); scroll-padding-bottom: calc(8px + var(--button-reach, 56px)); }
       #roomPanelToggle .icon { width: 22px; height: 22px; }
       #roomHint { position: absolute; z-index: 8; bottom: 24px; left: 50%; box-sizing: border-box; width: max-content; max-width: calc(100% - 24px); margin: 0; padding: 12px 18px; border-radius: 12px; background: rgba(0, 0, 0, 0.8); color: var(--veil-text); font-size: 15px; line-height: 20px; text-align: center; transform: translateX(-50%); pointer-events: none; }
       #roomHint[hidden] { display: none; }
@@ -158,6 +160,7 @@
       #saveQuestion #saveProblem:empty { display: none; }
       @media (min-width: 1100px) and (min-aspect-ratio: 1/1) {
         #roomPanel { position: static; }
+        #roomPage:has(> #roomPanel:not([hidden])):has(#roomScreens.alone) > #roomPanelToggle { display: none; }
       }
       @media not all and (min-width: 1100px) and (min-aspect-ratio: 1/1) {
         #roomPage:has(> #roomPanel:not([hidden])) #roomScreens:not(.alone) ~ #roomPaused { left: calc((100% - var(--panel-width)) / 2); }
@@ -656,11 +659,11 @@
       }
 
       function placeThePanelButton(place) {
+        var page            = document.getElementById("roomPage");
         var button          = document.getElementById("roomPanelToggle");
-        button.style.right  = "auto";
         button.style.bottom = "auto";
-        button.style.left   = place.x + "px";
         button.style.top    = place.y + "px";
+        page.style.setProperty("--button-reach", page.clientHeight - place.y + "px");
       }
 
       function heightOfTheCard(page, screen) {
@@ -1101,9 +1104,15 @@
 
       function showThePanel(shown) {
         document.getElementById("roomPanel").hidden = !shown;
-        document.getElementById("roomPanelToggle").hidden = shown;
-        document.getElementById("roomPanelToggle").setAttribute("aria-expanded", shown);
+        tellWhatTheToggleDoes(shown ? "Close the panel" : "Open the panel", shown);
         roomButton.tellWhenItIsMissed();
+      }
+
+      function tellWhatTheToggleDoes(action, shown) {
+        var toggle   = document.getElementById("roomPanelToggle");
+        toggle.title = action;
+        toggle.setAttribute("aria-label", action);
+        toggle.setAttribute("aria-expanded", shown);
       }
 
       function openThePanel() {
@@ -1118,6 +1127,15 @@
       function closeThePanel() {
         showThePanel(false);
         giveTheAltoTheKeyboard();
+      }
+
+      function openOrCloseThePanel() {
+        if (isThePanelOpen()) {
+          closeThePanel();
+        }
+        else {
+          openThePanel();
+        }
       }
 
       function showThatItIsNotStarted(failure) {
@@ -1376,7 +1394,7 @@
         moveTheRoomForWhatShows();
       });
       document.getElementById("roomTitles").addEventListener("change", showOrHideTheTitles);
-      document.getElementById("roomPanelToggle").addEventListener("click", openThePanel);
+      document.getElementById("roomPanelToggle").addEventListener("click", openOrCloseThePanel);
       document.getElementById("closeRoomPanel").addEventListener("click", closeThePanel);
       ROOM_BESIDE_THE_PANEL.addEventListener("change", function(event) { showThePanel(event.matches); });
 
