@@ -24,11 +24,6 @@ public class RunText {
    private static final String BUILD_POPLAR_PACK      = "./build-poplar-pack.sh";
    private static final String BUILD_BOUNCE_PACK      = "./build-bounce-pack.sh";
 
-   private static String pack(int unit, final String path) {
-      final String file = path.isEmpty() ? "none" : RunText.fileOf(path);
-      return "drive " + String.valueOf(unit) + ": " + file;
-   }
-
    private static String fileOf(final String path) {
       return path.substring(path.lastIndexOf('/') + 1);
    }
@@ -92,17 +87,6 @@ public class RunText {
       final String shazam      = RunText.withScript(beads, RunText.BUILD_SHAZAM_PACK, packs);
       final String poplar      = RunText.withScript(shazam, RunText.BUILD_POPLAR_PACK, packs);
       return RunText.withScript(poplar, RunText.BUILD_BOUNCE_PACK, packs);
-   }
-
-   public static List<String> details(final Run run) {
-      ArrayList<String> details = new ArrayList<>();
-      details.add(run.systemName());
-      details.add(run.controlRAM() + " control RAM");
-      details.add(RunText.pack(0, run.drive0()));
-      if (run.hasDrive1()) {
-         details.add(RunText.pack(1, run.drive1()));
-      }
-      return details;
    }
 
    public static String builtWithout(final List<String> packs) {
