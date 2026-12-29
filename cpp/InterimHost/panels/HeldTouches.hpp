@@ -9,15 +9,14 @@
 
 class HeldTouches {
 private:
-  ButtonListener* const    _listener;
   std::map<uintptr_t, int> _held;
 
 public:
-  explicit HeldTouches(ButtonListener* listener);
+  HeldTouches();
 
-  void began(uintptr_t touch, int button);
+  void began(uintptr_t touch, int button, ButtonListener* listener);
 
-  void ended(uintptr_t touch);
+  void ended(uintptr_t touch, ButtonListener* listener);
 
   bool isHeld(int button) const;
 

@@ -1,27 +1,26 @@
 #include "HeldTouches.hpp"
 
 
-HeldTouches::HeldTouches(ButtonListener* listener) :
-  _listener(listener),
+HeldTouches::HeldTouches() :
   _held()
 {
 }
 
-void HeldTouches::began(uintptr_t touch, int button) {
+void HeldTouches::began(uintptr_t touch, int button, ButtonListener* listener) {
   if (!isHeld(button)) {
-    _listener->buttonDown(button);
+    listener->buttonDown(button);
   }
   _held[touch] = button;
 }
 
-void HeldTouches::ended(uintptr_t touch) {
+void HeldTouches::ended(uintptr_t touch, ButtonListener* listener) {
   if (_held.count(touch) == 0) {
     return;
   }
   const int button = _held.at(touch);
   _held.erase(touch);
   if (!isHeld(button)) {
-    _listener->buttonUp(button);
+    listener->buttonUp(button);
   }
 }
 

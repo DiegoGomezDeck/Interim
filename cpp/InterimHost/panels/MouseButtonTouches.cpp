@@ -3,19 +3,19 @@
 
 MouseButtonTouches::MouseButtonTouches(MouseButtonListener* listener) :
   _listener(listener),
-  _held(this)
+  _held()
 {
 }
 
 void MouseButtonTouches::began(uintptr_t touch, const PagePoint& point, const MouseButtonsLayout& layout) {
   const std::optional<MouseButton> button = layout.buttonAt(point);
   if (button.has_value()) {
-    _held.began(touch, (int) *button);
+    _held.began(touch, (int) *button, this);
   }
 }
 
 void MouseButtonTouches::ended(uintptr_t touch) {
-  _held.ended(touch);
+  _held.ended(touch, this);
 }
 
 bool MouseButtonTouches::isHeld(MouseButton button) const {
