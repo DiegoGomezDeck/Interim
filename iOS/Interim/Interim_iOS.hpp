@@ -16,13 +16,15 @@
 #include "room/RoomInput.hpp"
 #include "room/RoomRunner.hpp"
 #include "room/RoomStage.hpp"
+#include "room/RunningMachine.hpp"
+#include "room/RunningRoom.hpp"
 #include "room/TimedRoomLock.hpp"
 #include "running/RoomStart.hpp"
-#include "running/RunningMachine.hpp"
-#include "running/RunningRoom.hpp"
+#include "running/RunSessions.hpp"
 #include "screen/AltoScreen.hpp"
 #include "session/MillisClock.hpp"
 #include "snapshots/RoomSnapshot.hpp"
+#include "snapshots/RoomSnapshots.hpp"
 
 #include <memory>
 #include <string>
@@ -45,12 +47,15 @@ private:
   const std::vector<std::unique_ptr<InterimMachine_iOS>> _machines;
   InfoView* const                                        _panelInfoView;
   RunningRoom                                            _room;
+  RoomSnapshots                                          _snapshots;
 
   static std::unique_ptr<RoomRunner> runnerOf(const Room& room, RoomThreads threads, FrameTimers* timers);
 
   static std::vector<std::unique_ptr<InterimMachine_iOS>> machinesOf(const std::string& promFolder, const Room& room, const RoomStart& start, MillisClock* clock, RoomLock* lock, RoomLog* log, LogSink* sink);
 
   std::vector<RunningMachine*> runningMachines() const;
+
+  RunSessions runSessions() const;
 
 public:
   Interim_iOS(const std::string& promFolder, const Room& room, const RoomStart& start, RoomThreads threads, id<SoundEngine> soundEngine, LogSink* sink);

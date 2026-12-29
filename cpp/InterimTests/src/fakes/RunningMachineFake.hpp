@@ -4,9 +4,9 @@
 #include "Run.hpp"
 #include "cpu/PROMImages.hpp"
 #include "fakes/RoomLockSpy.hpp"
+#include "room/RunningMachine.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
-#include "running/RunningMachine.hpp"
 #include "session/MillisClock.hpp"
 
 #include <sstream>
@@ -32,12 +32,16 @@ public:
   {
   }
 
-  RunSession* runSession() override {
+  RunSession* runSession() {
     return &_runSession;
   }
 
-  void showPower() override {
-    const std::string power = _runSession.session()->isOff() ? "off" : "on";
+  InterimSession* session() override {
+    return _runSession.session();
+  }
+
+  void showPower(bool on) override {
+    const std::string power = on ? "on" : "off";
     _powersShown.push_back(power + (_lock->isLocked() ? " with the room locked" : ""));
   }
 

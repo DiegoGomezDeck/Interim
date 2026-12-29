@@ -2,16 +2,9 @@
 
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
-#include "fakes/RefusingFunctionsFake.hpp"
 #include "fakes/RunningRoomRig.hpp"
 #include "input/AltoKey.hpp"
-#include "running/ConsoleSessionHost.hpp"
-#include "running/RunSession.hpp"
-#include "running/StartFromSnapshot.hpp"
-#include "snapshots/RoomSnapshot.hpp"
 
-#include <sstream>
-#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -57,30 +50,6 @@ TEST_CASE("RunningRoom turns one Alto off and on while the other goes on, and ha
   CHECK(rig.left.cycles() > 0);
   CHECK(rig.left.powersShown() == std::vector<std::string>{ "off with the room locked", "on with the room locked" });
   CHECK(rig.right.powersShown().empty());
-}
-
-TEST_CASE("RunningRoom takes a snapshot from which every Alto goes on where it was") {
-  RunningRoomRig rig(AltoIIPROMImagesFake::running());
-  rig.runAFrame();
-  const RoomSnapshot taken = rig.room.snapshot();
-  REQUIRE(taken.refusalFor(rig.plan) == "");
-  const PROMImagesFake proms = AltoIIPROMImagesFake::running();
-  std::ostringstream   out;
-  ConsoleSessionHost   host(&rig.host, out);
-  RunSession           again = StartFromSnapshot(taken).sessionOf(rig.plan, 1, &proms, &host);
-  CHECK(again.session()->cycles() == rig.right.cycles());
-  CHECK_FALSE(rig.lock.isLocked());
-}
-
-TEST_CASE("RunningRoom refuses a snapshot with an Alto that halted, by its label, and takes one with an Alto that is off") {
-  RunningRoomRig        rig(AltoIIPROMImagesFake::refusing());
-  RefusingFunctionsFake unknown;
-  rig.right.runSession()->session()->machine()->connect(Task::EMULATOR, &unknown);
-  rig.room.powerOff(0);
-  CHECK_NOTHROW(rig.room.snapshot());
-  rig.runAFrame();
-  CHECK_THROWS_WITH_AS(rig.room.snapshot(), "Right has halted", std::runtime_error);
-  CHECK_FALSE(rig.lock.isLocked());
 }
 
 TEST_CASE("RunningRoom shows the Alto its stage focuses, the first in the overview, and offers the commands of the focused one only") {

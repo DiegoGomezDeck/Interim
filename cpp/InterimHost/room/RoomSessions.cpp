@@ -1,30 +1,44 @@
 #include "RoomSessions.hpp"
 
+#include "SharedConversions.hpp"
+
 #include <stdexcept>
 
 
-RoomSessions::RoomSessions(const std::vector<RunSession*>& sessions) :
+RoomSessions::RoomSessions(const std::vector<InterimSession*>& sessions) :
   _sessions(sessions)
 {
 }
 
 std::vector<FocusableMachine*> RoomSessions::focusable() const {
-  return machines<FocusableMachine>();
+  std::vector<FocusableMachine*> machines;
+  for (InterimSession* session : _sessions) {
+    machines.push_back(session);
+  }
+  return machines;
 }
 
 std::vector<SteppedMachine*> RoomSessions::stepped() const {
-  return machines<SteppedMachine>();
+  std::vector<SteppedMachine*> machines;
+  for (InterimSession* session : _sessions) {
+    machines.push_back(session);
+  }
+  return machines;
 }
 
 std::vector<CycledMachine*> RoomSessions::cycled() const {
-  return machines<CycledMachine>();
+  std::vector<CycledMachine*> machines;
+  for (InterimSession* session : _sessions) {
+    machines.push_back(session);
+  }
+  return machines;
 }
 
 std::optional<int> RoomSessions::haltedOne() const {
   for (size_t index = 0; index < _sessions.size(); index++) {
-    const InterimSession* session = _sessions[index]->session();
+    const InterimSession* session = _sessions[index];
     if (session->isHalted() && !session->isOff()) {
-      return (int) index;
+      return SharedConversions::toInt(index);
     }
   }
   return std::nullopt;
@@ -35,12 +49,4 @@ void RoomSessions::requireNoneHalted(const Room& room) const {
   if (halted.has_value()) {
     throw std::runtime_error(room.machine(*halted).label() + " has halted");
   }
-}
-
-RoomSnapshot RoomSessions::snapshot() const {
-  std::vector<MachineSnapshot> machines;
-  for (const RunSession* session : _sessions) {
-    machines.push_back(session->snapshot());
-  }
-  return RoomSnapshot(machines);
 }

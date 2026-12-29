@@ -40,7 +40,7 @@ InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Room
     showPrintedPages();
   }
   if (isOff()) {
-    showingItsPower()();
+    showingPower(false)();
   }
 }
 
@@ -87,21 +87,24 @@ RunSession* InterimMachine_iOS::runSession() {
   return &_runSession;
 }
 
-void InterimMachine_iOS::showPower() {
-  _log->powered(_index, !isOff());
-  dispatch_async(dispatch_get_main_queue(), showingItsPower());
+InterimSession* InterimMachine_iOS::session() {
+  return _runSession.session();
+}
+
+void InterimMachine_iOS::showPower(bool on) {
+  _log->powered(_index, on);
+  dispatch_async(dispatch_get_main_queue(), showingPower(on));
 }
 
 bool InterimMachine_iOS::isOff() const {
   return _runSession.session()->isOff();
 }
 
-dispatch_block_t InterimMachine_iOS::showingItsPower() const {
+dispatch_block_t InterimMachine_iOS::showingPower(bool on) const {
   AltoScreenView* screen = _screenView;
   AltoTitleView*  title  = _titleView;
   AltoCardView*   card   = _cardView;
   UIImage*        frame  = [screen paintFrame];
-  const BOOL      on     = !isOff();
   return ^{
     [screen showPaintedFrame:frame];
     [screen showPower:on];

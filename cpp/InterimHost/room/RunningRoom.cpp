@@ -1,9 +1,11 @@
 #include "RunningRoom.hpp"
 
+#include "SharedConversions.hpp"
 #include "display/FrameBuffer.hpp"
 #include "panels/PageSize.hpp"
 
 #include <mutex>
+#include <optional>
 
 
 static const PageSize ALTO_SCREEN(FrameBuffer::WIDTH, FrameBuffer::HEIGHT);
@@ -33,9 +35,9 @@ RunningRoom::~RunningRoom() {
 }
 
 RoomSessions RunningRoom::sessionsOf(const std::vector<RunningMachine*>& machines) {
-  std::vector<RunSession*> sessions;
+  std::vector<InterimSession*> sessions;
   for (RunningMachine* machine : machines) {
-    sessions.push_back(machine->runSession());
+    sessions.push_back(machine->session());
   }
   return RoomSessions(sessions);
 }
@@ -61,7 +63,7 @@ void RunningRoom::pause() {
 void RunningRoom::resume() {
   const std::lock_guard<RoomLock> locked(*_lock);
   for (RunningMachine* machine : _machines) {
-    machine->runSession()->session()->missPackets();
+    machine->session()->missPackets();
   }
   _focus.resume();
   _clock->resume();
@@ -73,23 +75,16 @@ bool RunningRoom::isPaused() const {
 
 void RunningRoom::powerOff(int machine) {
   const std::lock_guard<RoomLock> locked(*_lock);
-  RunningMachine* const           off = _machines.at((size_t) machine);
-  off->runSession()->session()->powerOff();
-  off->showPower();
+  RunningMachine* const           off = _machines.at(SharedConversions::toIndex(machine));
+  off->session()->powerOff();
+  off->showPower(false);
 }
 
 void RunningRoom::powerOn(int machine) {
   const std::lock_guard<RoomLock> locked(*_lock);
-  RunningMachine* const           on = _machines.at((size_t) machine);
-  on->runSession()->session()->powerOn();
-  on->showPower();
-}
-
-RoomSnapshot RunningRoom::snapshot() {
-  const std::lock_guard<RoomLock> locked(*_lock);
-  _sessions.requireNoneHalted(_room);
-  _runner->awaitSilence();
-  return _sessions.snapshot();
+  RunningMachine* const           on = _machines.at(SharedConversions::toIndex(machine));
+  on->session()->powerOn();
+  on->showPower(true);
 }
 
 RoomStage* RunningRoom::stage() {
@@ -97,7 +92,8 @@ RoomStage* RunningRoom::stage() {
 }
 
 int RunningRoom::shownMachine() const {
-  return _stage.focused().value_or(0);
+  const std::optional<int> focused = _stage.focused();
+  return focused.value_or(0);
 }
 
 std::vector<RunCommand> RunningRoom::offeredCommands() const {

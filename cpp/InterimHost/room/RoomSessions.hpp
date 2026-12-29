@@ -5,8 +5,7 @@
 #include "room/CycledMachine.hpp"
 #include "room/FocusableMachine.hpp"
 #include "room/SteppedMachine.hpp"
-#include "running/RunSession.hpp"
-#include "snapshots/RoomSnapshot.hpp"
+#include "session/InterimSession.hpp"
 
 #include <optional>
 #include <vector>
@@ -14,19 +13,10 @@
 
 class RoomSessions {
 private:
-  const std::vector<RunSession*> _sessions;
-
-  template <typename Machine>
-  std::vector<Machine*> machines() const {
-    std::vector<Machine*> machines;
-    for (RunSession* session : _sessions) {
-      machines.push_back(session->session());
-    }
-    return machines;
-  }
+  const std::vector<InterimSession*> _sessions;
 
 public:
-  explicit RoomSessions(const std::vector<RunSession*>& sessions);
+  explicit RoomSessions(const std::vector<InterimSession*>& sessions);
 
   std::vector<FocusableMachine*> focusable() const;
 
@@ -37,8 +27,6 @@ public:
   std::optional<int> haltedOne() const;
 
   void requireNoneHalted(const Room& room) const;
-
-  RoomSnapshot snapshot() const;
 
 };
 

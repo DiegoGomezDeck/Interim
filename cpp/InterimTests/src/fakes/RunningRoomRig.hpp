@@ -10,7 +10,9 @@
 #include "fakes/RunningMachineFake.hpp"
 #include "room/HostTurns.hpp"
 #include "room/RoomClock.hpp"
-#include "running/RunningRoom.hpp"
+#include "room/RunningRoom.hpp"
+#include "running/RunSessions.hpp"
+#include "snapshots/RoomSnapshots.hpp"
 
 #include <string>
 
@@ -36,6 +38,7 @@ public:
   RunningMachineFake left;
   RunningMachineFake right;
   RunningRoom        room;
+  RoomSnapshots      snapshots;
 
   explicit RunningRoomRig(const PROMImagesFake& proms) :
     _proms(proms),
@@ -48,7 +51,8 @@ public:
     speaker(),
     left(plan.machine(0).run(), &_proms, &clock, &lock),
     right(plan.machine(1).run(), &_proms, &clock, &lock),
-    room(plan, { &left, &right }, &speaker, &clock, &lock, &turns)
+    room(plan, { &left, &right }, &speaker, &clock, &lock, &turns),
+    snapshots(plan, &lock, &turns, RunSessions({ left.runSession(), right.runSession() }))
   {
   }
 

@@ -12,10 +12,9 @@
 #include "room/RoomInput.hpp"
 #include "room/RoomLock.hpp"
 #include "room/RoomRunner.hpp"
+#include "room/RoomSessions.hpp"
 #include "room/RoomStage.hpp"
-#include "running/RoomSessions.hpp"
-#include "running/RunningMachine.hpp"
-#include "snapshots/RoomSnapshot.hpp"
+#include "room/RunningMachine.hpp"
 
 #include <vector>
 
@@ -58,8 +57,6 @@ public:
   void powerOff(int machine);
 
   void powerOn(int machine);
-
-  RoomSnapshot snapshot();
 
   RoomStage* stage();
 

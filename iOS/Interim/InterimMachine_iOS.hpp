@@ -10,9 +10,9 @@
 #include "network/PeerCable.hpp"
 #include "network/PeerCableLog.hpp"
 #include "room/RoomLock.hpp"
+#include "room/RunningMachine.hpp"
 #include "running/RoomStart.hpp"
 #include "running/RunSession.hpp"
-#include "running/RunningMachine.hpp"
 #include "session/InterimSessionHost.hpp"
 #include "session/MillisClock.hpp"
 
@@ -54,7 +54,7 @@ private:
 
   static std::unique_ptr<BonjourPeers_iOS> bonjourPeersOf(PeerCable* cable);
 
-  dispatch_block_t showingItsPower() const;
+  dispatch_block_t showingPower(bool on) const;
 
   static void onTheMainThread(dispatch_block_t show);
 
@@ -65,9 +65,11 @@ public:
 
   InterimMachine_iOS& operator=(const InterimMachine_iOS&) = delete;
 
-  RunSession* runSession() override;
+  RunSession* runSession();
 
-  void showPower() override;
+  InterimSession* session() override;
+
+  void showPower(bool on) override;
 
   bool isOff() const;
 

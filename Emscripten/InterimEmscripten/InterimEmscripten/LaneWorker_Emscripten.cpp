@@ -30,7 +30,8 @@ LaneWorker_Emscripten::LaneWorker_Emscripten(const RoomLane& lane, bool applePla
   _clock(&_browser),
   _roomMachines(roomMachinesOf(lane)),
   _machines(machinesOf(_roomMachines, make, &_clock)),
-  _sessions(sessionsOf(_machines)),
+  _runSessions(runSessionsOf(_machines)),
+  _sessions(_runSessions.sessions()),
   _sound(),
   _focus(_sessions.focusable(), &_sound),
   _input(&_focus, applePlatform),
@@ -59,12 +60,12 @@ std::vector<std::unique_ptr<InterimMachine_Emscripten>> LaneWorker_Emscripten::m
   return machines;
 }
 
-RoomSessions LaneWorker_Emscripten::sessionsOf(const std::vector<std::unique_ptr<InterimMachine_Emscripten>>& machines) {
+RunSessions LaneWorker_Emscripten::runSessionsOf(const std::vector<std::unique_ptr<InterimMachine_Emscripten>>& machines) {
   std::vector<RunSession*> sessions;
   for (const std::unique_ptr<InterimMachine_Emscripten>& machine : machines) {
     sessions.push_back(machine->runSession());
   }
-  return RoomSessions(sessions);
+  return RunSessions(sessions);
 }
 
 void LaneWorker_Emscripten::start() {
@@ -147,7 +148,7 @@ std::optional<int> LaneWorker_Emscripten::haltedMachine() const {
 
 RoomSnapshot LaneWorker_Emscripten::snapshot() {
   _turns.awaitSilence();
-  return _sessions.snapshot();
+  return _runSessions.snapshot();
 }
 
 BrowserInput* LaneWorker_Emscripten::input() {

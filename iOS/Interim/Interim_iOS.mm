@@ -25,7 +25,8 @@ Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const 
   _lock(_runner->lock(), this, &_log),
   _machines(machinesOf(promFolder, room, start, &_clock, &_lock, &_log, sink)),
   _panelInfoView([[InfoView alloc] initWithLines:InfoText::of(room)]),
-  _room(room, runningMachines(), _audioOutput.sink(), &_clock, &_lock, _runner.get())
+  _room(room, runningMachines(), _audioOutput.sink(), &_clock, &_lock, _runner.get()),
+  _snapshots(room, &_lock, _runner.get(), runSessions())
 {
 }
 
@@ -52,6 +53,14 @@ std::vector<RunningMachine*> Interim_iOS::runningMachines() const {
     running.push_back(machine.get());
   }
   return running;
+}
+
+RunSessions Interim_iOS::runSessions() const {
+  std::vector<RunSession*> sessions;
+  for (const std::unique_ptr<InterimMachine_iOS>& machine : _machines) {
+    sessions.push_back(machine->runSession());
+  }
+  return RunSessions(sessions);
 }
 
 void Interim_iOS::step() {
@@ -83,7 +92,7 @@ void Interim_iOS::powerOn(int machine) {
 }
 
 RoomSnapshot Interim_iOS::snapshot() {
-  return _room.snapshot();
+  return _snapshots.take();
 }
 
 int Interim_iOS::size() const {

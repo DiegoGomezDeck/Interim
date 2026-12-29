@@ -10,7 +10,8 @@ HeadlessRoom::HeadlessRoom(const RoomFile& file, const std::string& restricted, 
   _file(file),
   _restricted(restricted),
   _stations(stationsOf(file.room(), restricted, out)),
-  _sessions(sessionsOf(_stations)),
+  _runSessions(runSessionsOf(_stations)),
+  _sessions(_runSessions.sessions()),
   _lanes(lanesOf(file.room(), _sessions.cycled()))
 {
 }
@@ -19,7 +20,8 @@ HeadlessRoom::HeadlessRoom(const RoomFile& today, const RoomSnapshot& snapshot, 
   _file(snapshot.roomFileOr(today)),
   _restricted(restricted),
   _stations(stationsOf(snapshot.roomOr(today.room()), snapshot, restricted, out)),
-  _sessions(sessionsOf(_stations)),
+  _runSessions(runSessionsOf(_stations)),
+  _sessions(_runSessions.sessions()),
   _lanes(lanesOf(_file.room(), _sessions.cycled()))
 {
 }
@@ -42,12 +44,12 @@ std::vector<std::unique_ptr<HeadlessStation>> HeadlessRoom::stationsOf(const Roo
   return stations;
 }
 
-RoomSessions HeadlessRoom::sessionsOf(const std::vector<std::unique_ptr<HeadlessStation>>& stations) {
+RunSessions HeadlessRoom::runSessionsOf(const std::vector<std::unique_ptr<HeadlessStation>>& stations) {
   std::vector<RunSession*> sessions;
   for (const std::unique_ptr<HeadlessStation>& station : stations) {
     sessions.push_back(station->runSession());
   }
-  return RoomSessions(sessions);
+  return RunSessions(sessions);
 }
 
 std::vector<std::unique_ptr<HeadlessLane>> HeadlessRoom::lanesOf(const Room& room, const std::vector<CycledMachine*>& machines) {
@@ -85,7 +87,7 @@ RoomSnapshot HeadlessRoom::snapshot() {
   for (const std::unique_ptr<HeadlessLane>& lane : _lanes) {
     lane->awaitSilence();
   }
-  return _sessions.snapshot().withRoomFile(_file);
+  return _runSessions.snapshot().withRoomFile(_file);
 }
 
 void HeadlessRoom::savePicture(int station, const std::string& path) {
