@@ -10,6 +10,10 @@ private:
   std::string              _text;
   std::vector<std::string> _words;
 
+  static bool isCapital(char character);
+
+  void add(const std::string& word);
+
 public:
   explicit SearchedText(const std::string& text);
 

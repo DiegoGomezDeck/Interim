@@ -1,9 +1,10 @@
 #include "MouseEventButtons.hpp"
 
 
-MouseEventButtons::MouseEventButtons() :
-  _pressed{ usualMouseButton(MAIN), usualMouseButton(AUXILIARY), usualMouseButton(SECONDARY) }
-{
+MouseEventButtons::MouseEventButtons() {
+  for (int button = 0; button < BUTTONS; button++) {
+    _pressed[button] = usualMouseButton(button);
+  }
 }
 
 bool MouseEventButtons::isMouseButton(int button) {

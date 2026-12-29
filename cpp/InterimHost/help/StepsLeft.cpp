@@ -81,7 +81,7 @@ void StepsLeft::addEndOfTheSteps() {
 void StepsLeft::closeTheStepsLeft() {
   const std::size_t noSteps = _html.rfind(NO_STEPS);
   if (noSteps != std::string::npos && noSteps + NO_STEPS.size() == _html.size()) {
-    _html.resize(noSteps);
+    _html = _html.substr(0, noSteps);
   }
   else {
     _html += STEPS_END + "\n";

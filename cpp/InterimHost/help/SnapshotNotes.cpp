@@ -20,7 +20,11 @@ std::string SnapshotNotes::trimmed(const std::string& text) {
   if (first == std::string::npos) {
     return "";
   }
-  return text.substr(first, text.find_last_not_of(BLANKS) - first + 1);
+  size_t end = text.size();
+  while (BLANKS.find(text[end - 1]) != std::string::npos) {
+    end--;
+  }
+  return text.substr(first, end - first);
 }
 
 const std::string& SnapshotNotes::description() const {
