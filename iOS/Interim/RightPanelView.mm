@@ -61,19 +61,18 @@ static const CGFloat NAME_SIZE = 17;
   _header.backgroundColor                = RoomPalette.header;
   _nameLabel.font                        = [UIFont systemFontOfSize:NAME_SIZE weight:UIFontWeightSemibold];
   _nameLabel.textColor                   = UIColor.whiteColor;
-  _pieces.clipsToBounds                  = NO;
   _pieces.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
 }
 
 - (void)addThePieces {
+  [self addSubview:_pieces];
   for (UIView* piece in @[_header, _closeButton, _nameLabel, _lobbyButton, _overviewButton, _pauseButton, _snapshotButton, _storyButton, _keyboardButton, _keysetButton]) {
-    [_pieces addSubview:piece];
+    [self addSubview:piece];
   }
   for (PanelPartView* part in @[_infoPart, _helpPart, _usingInterimPart, _appearancePart]) {
     part.delegate = self;
     [_pieces addSubview:part];
   }
-  [self addSubview:_pieces];
 }
 
 - (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView {
@@ -139,15 +138,15 @@ static const CGFloat NAME_SIZE = 17;
 - (void)layoutSubviews {
   [super layoutSubviews];
   NSArray<TileButton*>*  tiles = [self shownTiles];
-  const RightPanelLayout layout(self.bounds.size.width, (int) tiles.count);
-  _pieces.frame      = self.bounds;
+  const RightPanelLayout layout(PageGeometry::sizeOf(self.bounds.size), (int) tiles.count);
+  _pieces.frame      = PageGeometry::cgRectOf(layout.scrollFrame());
   _header.frame      = PageGeometry::cgRectOf(layout.headerFrame());
   _closeButton.frame = PageGeometry::cgRectOf(layout.closeFrame());
   _nameLabel.frame   = PageGeometry::cgRectOf(layout.nameFrame());
   for (NSUInteger place = 0; place < tiles.count; place++) {
     tiles[place].frame = PageGeometry::cgRectOf(layout.tileFrame((int) place));
   }
-  [self placeThePartsIn:layout.partsArea(self.bounds.size.height)];
+  [self placeThePartsIn:layout.partsArea()];
 }
 
 - (void)placeThePartsIn:(const PageRect&)area {
@@ -157,14 +156,14 @@ static const CGFloat NAME_SIZE = 17;
                                [_helpPart partWithBodyOf:_helpView.contentHeight],
                                [_usingInterimPart partWithBodyOf:_usingInterimView.contentHeight],
                                [_appearancePart partWithBodyOf:[_appearanceView sizeThatFits:width].height]);
-  const CGFloat below = self.bounds.size.height - area.maxY();
+  const CGFloat below = _pieces.bounds.size.height - area.maxY();
   _infoPart.frame           = PageGeometry::cgRectOf(parts.infoFrame());
   _helpPart.frame           = PageGeometry::cgRectOf(parts.helpFrame());
   _usingInterimPart.frame   = PageGeometry::cgRectOf(parts.usingInterimFrame());
   _appearancePart.frame     = PageGeometry::cgRectOf(parts.appearanceFrame());
   _helpView.scrolls         = !parts.isLongerThanItsArea();
   _usingInterimView.scrolls = !parts.isLongerThanItsArea();
-  _pieces.contentSize       = CGSizeMake(self.bounds.size.width, parts.isLongerThanItsArea() ? parts.bottom() + below : self.bounds.size.height);
+  _pieces.contentSize       = CGSizeMake(self.bounds.size.width, parts.isLongerThanItsArea() ? parts.bottom() + below : _pieces.bounds.size.height);
 }
 
 @end

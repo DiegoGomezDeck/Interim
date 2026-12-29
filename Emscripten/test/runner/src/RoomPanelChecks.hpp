@@ -31,6 +31,8 @@ private:
 
   void testInfoStartsFoldedOnASmallPage(Report& report) const;
 
+  void testHeaderStaysInSightInALowPanel(Report& report) const;
+
   void testButtonOpensThePanelAndItsCloseGivesItBack(Report& report) const;
 
   void testAltosMakeRoomForTheButton(Report& report) const;

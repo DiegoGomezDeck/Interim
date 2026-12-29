@@ -13,6 +13,7 @@ private:
   static constexpr double PASTE_COLUMN   = 2;
   static constexpr double COMMAND_COLUMN = 5;
   static constexpr double MOUSE_COLUMN   = 8;
+  static constexpr double NARROW         = 700;
 
   const PageRect _area;
 
@@ -24,6 +25,8 @@ private:
 
 public:
   explicit KeyboardPanelLayout(const PageRect& area);
+
+  bool hasRoomForDetails() const;
 
   PageRect keysArea() const;
 

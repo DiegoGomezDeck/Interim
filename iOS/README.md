@@ -70,7 +70,7 @@ its printed pages; the other Altos go on. A room with an Alto off can be saved, 
 
 ## Help
 
-Under the buttons the right panel has four parts, Info, Help, Using Interim and Appearance, each with its own scroll; a tap on its title, whose chevron turns, folds
+Under the buttons, which stay in sight and are lower in a panel under 500 points high, the right panel has four parts, Info, Help, Using Interim and Appearance, each with its own scroll, or all with one where they do not fit; a tap on its title, whose chevron turns, folds
 or unfolds it, and the others take its space (`PanelPartsLayout` of `cpp/InterimHost`). Using Interim starts folded, and it and Help
 fold each other. It is the general help of the apps, `resources/help/using-interim.html`: the drawing of the Alto's keyboard with the key of today for each
 one, the fingers, the mouse, the keyset, the Altos on the screen, the printed sheets and how to keep the work. Using Interim in the bar of the lobby shows it too, on a page of its own
@@ -158,7 +158,7 @@ proportion of the Alto screen, 606 by 808, the screenshot on the whole card, or 
 same card, smaller and without the description, which VoiceOver still says: two in portrait and four in landscape. `LobbyThumbnails` keeps the
 last ones drawn, so that a long lobby scrolls without reading them again. Like the web lobby, it starts on the Highlights, the rooms and runs that say `"featured": true`, or on All with none
 (`LobbySelection` of `cpp/InterimHost`). Over the cards (`LobbyToolsView`, a view of the list itself and not one of its reusable headers, so that the keyboard stays while the cards change), a button for each filter that has some card (`LobbyFiltersView`: Highlights, All,
-Ready to use, each topic, Sound, Printer), in as many rows as they need or, on an iPhone, in one that scrolls sideways, and a field that finds a text in the names, the descriptions and
+Ready to use, each topic, Sound, Printer), in as many rows as they need or, on an iPhone, in one that scrolls sideways (on a low page, as an iPhone's in landscape, A museum you can use, without its second line, is beside the field, `LobbyPage::hasItsToolsInARow`), and a field that finds a text in the names, the descriptions and
 the commands, in all the demos when the Highlights are chosen; a card found by one of its commands says which, as `Command: Pinball`. Choosing one boots it with its packs in drives 0 and 1 and its control
 RAM. To choose another, tap Lobby, at the top of the right panel, and confirm (`BackToLobby` of `cpp/InterimHost`): the Alto, or every Alto of the room, is switched off, whatever it had
 in memory is lost, and the lobby shows again. A run boots the Alto it names, an Alto I or an Alto II XM.
@@ -189,7 +189,7 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
   It is as long as the short side of the screen, turned or not: the name at its start, the speed and the icon at its end.
   It is above the screen, or turned on its left, whichever leaves larger screens (in the overview, turned titles
   change the rows of the screens only when they are at least 1.1 times as large: four Altos stay in a row on an iPad in landscape); with focus, first the title of the focused Alto and then those of the others, all alike,
-  each where it leaves larger screens; 38 points tall, down to the screen it touches, black on light blue on the focused Alto and white on gray on the others.
+  each where it leaves larger screens; with no room for the speed, up to 350 points long, it has the name in up to two lines of 12 points, without that of the snapshot; 38 points tall, down to the screen it touches, black on light blue on the focused Alto and white on gray on the others.
 - Altos only, in Appearance, the last part of the right panel, folded at first, leaves nothing on the page but the Altos on their background, for a picture: no title, panel, button, card nor home indicator, and no room kept
   for them. A line (`PassingNotice`) says how to leave it, for two seconds: a finger held still for two seconds, anywhere, or a button of the mouse on the background, which no Alto gets (`AltosOnly` in `cpp/InterimHost` has the texts
   and the times). Command with Return enters it and leaves it too. Pinching two fingers together still brings the room back from an Alto alone.
@@ -284,7 +284,7 @@ waits or is held, a line break as RETURN, skipping what the Alto keyboard cannot
 empty clipboard types nothing.
 
 With none, the bottom panel (270 points: a strip of 14 with its handle and 256 for `KeyboardPanelView`, laid out by `KeyboardPanelLayout`)
-has a row of 52 points with the × at its left, as wide as two keys, Paste right of it, as wide as two and a half, Type half a key right of it, as wide, and RED,
+has, on a page wider than 700 points (a narrower one captions Paste and Type with that word alone), a row of 52 points with the × at its left, as wide as two keys, Paste right of it, as wide as two and a half, Type half a key right of it, as wide, and RED,
 YELLOW and BLUE in the rest, and under
 it the Alto's own keyboard (`AltoKeyboardView`, laid out by `AltoKeyboardLayout`): the 61 keys of the Microswitch
 keyboard in its five rows, where Xerox's KeyTest draws them for the Alto I: DEL at the right end of the digits, BS right

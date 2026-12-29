@@ -53,7 +53,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   button and when the last lifts.
   `MouseButtonsLayout` puts RED, YELLOW and BLUE side by side in an area, apart by the gaps of the keyboard's keys, and
   finds the button under a point; `MouseButtonTouches` holds the button each finger touches and tells its
-  `MouseButtonListener`. `RightPanelLayout` puts the button that closes the panel and the name of the room across its top, the buttons Lobby, Overview, Pause, Snapshot, Its story, Keyboard and Keyset under them, up to five in a row and more in two,
+  `MouseButtonListener`. `RightPanelLayout` puts the button that closes the panel and the name of the room across its top, the buttons Lobby, Overview, Pause, Snapshot, Its story, Keyboard and Keyset under them, up to five in a row and more in two, lower in a low panel,
   and the parts that fold under all, down to the bottom. `AppearanceLayout` puts Altos only over the rows of Appearance, and `AltosOnly` has its texts, its times and how far a finger held still may move.
   `AltoKeyboardLayout` lays the 61 `AltoKeyCap`s of the Alto's Microswitch keyboard out in its five rows,
   each key where Xerox's KeyTest draws it for the Alto I (`KeyTestAlto1.asm` of `Indigo/AltoSource/KEYTEST.DM!1` in the CHM archive), the bottom blank key labelled SWAT, frames Abort right of the space bar and tells the keys a
@@ -73,7 +73,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   Alto: running, at the speed its `SpeedMeter` measures, with a warning below real time, or where it halted.
   `SpeedBars` keeps the last 40 `Speed`s of an Alto, one a second, for the graph in its title: a bar each, as high as its
   part of real time, whether it is below real time, and the average of the newest ones. `SpeedBarsLayout`
-  places the bars that fit and their dots, and `AltoTitleLayout` the parts of a title: the name at its start, and at its end the bars that fit, the speed now and the icon.
+  places the bars that fit and their dots, and `AltoTitleLayout` the parts of a title: the name at its start, and at its end the bars that fit, the speed now and the icon; a title with no speed gives the name two lines.
 - Running (`session/`): `RealTimePacer` (the cycles a real Alto runs in the time since the previous frame), which the session asks
   the `Alto` to run; the `Alto` halts at what is not emulated yet, or at what its microcode does wrong (an undefined
   ALUF, BANKSEL 3, the disk's STROBE without SENDADR or INCRECNO past the last record), and keeps why: running it throws

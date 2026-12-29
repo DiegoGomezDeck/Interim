@@ -67,6 +67,12 @@ TEST_CASE("KeyboardPanelLayout gives the row the same share of a shorter panel a
   CHECK(layout.keysArea() == PageRect(0, 26, 341, 102));
 }
 
+TEST_CASE("KeyboardPanelLayout has room for what Paste and Type do only on a page that is not narrow") {
+  CHECK(KeyboardPanelLayout(PageRect(0, 0, 744, 270)).hasRoomForDetails());
+  CHECK(KeyboardPanelLayout(PageRect(0, 0, 956, 200)).hasRoomForDetails());
+  CHECK_FALSE(KeyboardPanelLayout(PageRect(0, 0, 440, 264)).hasRoomForDetails());
+}
+
 TEST_CASE("KeyboardPanelLayout keeps the keys of an iPhone SE's panel 27 points tall, under a row of 41") {
   const KeyboardPanelLayout layout(IPHONE_SE_PANEL);
   CHECK(layout.mouseButtonsArea().height() == doctest::Approx(41).epsilon(0.01));

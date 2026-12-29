@@ -142,6 +142,19 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
   XCTAssertGreaterThan(((UIScrollView*) _view.subviews.firstObject).contentSize.height, CGRectGetHeight(SHORT_PANEL));
 }
 
+- (void)testKeepsItsHeaderInSightWhileAShortPanelScrolls {
+  [self showTheHelp];
+  _view.frame = SHORT_PANEL;
+  [_view layoutIfNeeded];
+  UIScrollView* const scroll = (UIScrollView*) _view.subviews.firstObject;
+  for (UIView* piece in @[ _view.closeButton, _view.nameLabel, _view.lobbyButton, _view.pauseButton ]) {
+    XCTAssertFalse([piece isDescendantOfView:scroll]);
+    XCTAssertLessThanOrEqual(CGRectGetMaxY(piece.frame), CGRectGetMinY(scroll.frame));
+  }
+  XCTAssertTrue([_view.helpPart isDescendantOfView:scroll]);
+  XCTAssertTrue(scroll.clipsToBounds);
+}
+
 - (void)testGivesAHelpItsWholeHeightOnceItsPageTellsItWhereThePanelIsShort {
   [self showTheHelp];
   _view.frame = SHORT_PANEL;

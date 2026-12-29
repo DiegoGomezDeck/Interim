@@ -459,7 +459,7 @@ their own, so a room keeps running.
 
 ### Encyclopedia
 
-Encyclopedia in the lobby's header (`#openEncyclopedia`), or on a phone the link in the text on the Alto, opens `encyclopedia.html`: the list of the
+Encyclopedia in the lobby's header (`#openEncyclopedia`), whose buttons go in a row of their own on a phone, opens `encyclopedia.html`: the list of the
 entries, `help/encyclopedia.html`, or with `?entry=<name>` the entry `help/encyclopedia/<name>.html`, and the list when nobody wrote it. The page needs no wasm. Its × goes from an entry to the list and
 from the list to the lobby, and its header has the demo of the entry, which opens in another tab. `encyclopedia.css` is its look, white pages on the beige of the Alto's plastic, which the iOS app
 uses too. The build copies the pictures to `encyclopedia/pictures/`, beside the page, where the same `src` finds them as in the iOS app.
@@ -661,7 +661,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   over the panel (not the browser's full screen, which Esc leaves and Bravo needs), and brings the room back.
 - The title of each Alto, focused or not, shows its speed when it is longer than 350 px (`html/alto-speed-bars.js`): a bar for each second, as many as fit up to the last 40, as high as
   its part of real time, light blue at real time and red below it, a dotted line at the average of the bars and the speed now. It
-  turns with the title, and a title up to 350 px long, as that of a thumbnail, keeps only the name. The Worker of the Alto keeps its
+  turns with the title, and a title up to 350 px long, as that of a thumbnail, keeps only the name, in up to two lines of a smaller letter, and leaves out that of the snapshot. The Worker of the Alto keeps its
   `SpeedBars` (`cpp/InterimHost`) and `SpeedBarsObject_Emscripten` gives them to `Module.onAltoSpeedBars` once a second; the page draws them.
 - Altos only, in Appearance, the last part of the panel, folded at first, leaves nothing on the page but the Altos on their background, for a picture (`html/altos-only.js`): no title, panel, button, card nor notice, and no room kept
   for them. A line says how to leave it, for two seconds: a finger held still for two seconds, anywhere, or a mouse button held on the background (`html/hold-still.js`), which no Alto gets. Command with Return enters it and leaves it too.
@@ -697,7 +697,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
 - On a phone every control of the page and the card is at least 44 px tall, and the page has no bar above the room, whose name is at the top of the panel.
 - The Altos move to their new places in 0.3 s when the focus or the stop changes, at once when the window changes its size or the browser asks for reduced motion.
 - Each Alto's halt stops only that Alto, and the page keeps the halts in `window.interimHalts`.
-- The panel at the right (`#roomPanel`) has the × that closes it, the room's name and, as buttons with an icon, Lobby, Overview, Pause, Snapshot and Its story, and then four parts that fold, each with its own scroll: Info, the room's
+- The panel at the right (`#roomPanel`) has the × that closes it, the room's name and, as buttons with an icon, Lobby, Overview, Pause, Snapshot and Its story, and then four parts that fold, each with its own scroll, or all with one under the header in a window up to 500 pixels high: Info, the room's
   description and background credit, Packs and PROMs, where they come from (`#roomOrigins`, folded), the `Origins` of what its Altos run, Help (`html/help-panel.js`), the text of `help/rooms/<file>.html`, or of
   `help/runs/<file>.html` for a run. In a run it has the steps, whose buttons, enabled once every Worker has
   started, type the command on its Alto and give it the keyboard. From a snapshot it has the steps left, and those already done are folded under them, as The other steps of the demo (`StepsLeft`). In a room it has the turns: the button of each focuses its Alto and opens its card with the steps of the turn. A room or run without a text there shows the

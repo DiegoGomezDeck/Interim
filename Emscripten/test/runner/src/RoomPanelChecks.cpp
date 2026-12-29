@@ -49,6 +49,7 @@ RoomPanelChecks::RoomPanelChecks(const BrowserTests& tests) :
 void RoomPanelChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testPanelHasTheNameTheButtonsAndTheParts(report); });
   checks.add([this](Report& report) { testInfoStartsFoldedOnASmallPage(report); });
+  checks.add([this](Report& report) { testHeaderStaysInSightInALowPanel(report); });
   checks.add([this](Report& report) { testButtonOpensThePanelAndItsCloseGivesItBack(report); });
   checks.add([this](Report& report) { testAltosMakeRoomForTheButton(report); });
   checks.add([this](Report& report) { testPageWithNoRoomLeadsToTheLobby(report); });
@@ -79,6 +80,19 @@ void RoomPanelChecks::testInfoStartsFoldedOnASmallPage(Report& report) const {
     report.check("room: on the " + device.name() + " the panel starts with Info folded, so the help is what shows", open == JSON::array({ "Help" }), open.stringify());
     room->checkNoPageErrors(report);
   }
+}
+
+void RoomPanelChecks::testHeaderStaysInSightInALowPanel(Report& report) const {
+  const auto room = roomOfTwo(Device::window(874, 402));
+  room->page().click("#roomPanelToggle");
+  const JSON scrolled = room->page().evaluate(R"js(() => {
+    const parts = document.querySelector('#roomPanel .parts');
+    document.querySelectorAll('#roomPanel .part').forEach(part => part.open = true);
+    parts.scrollTop = 10000;
+    return { moved: parts.scrollTop > 0, close: document.getElementById('closeRoomPanel').getBoundingClientRect().top >= 0, panel: document.getElementById('roomPanel').scrollTop };
+  })js");
+  report.check("room: in a low panel, as a phone's in landscape, the parts scroll and the header, with its buttons, stays in sight", scrolled == JSON::object({ { "moved", true }, { "close", true }, { "panel", 0 } }), scrolled.stringify());
+  room->checkNoPageErrors(report);
 }
 
 void RoomPanelChecks::testButtonOpensThePanelAndItsCloseGivesItBack(Report& report) const {

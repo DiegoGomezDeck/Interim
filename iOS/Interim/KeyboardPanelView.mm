@@ -10,20 +10,27 @@
 
 #include "panels/KeyboardPanelLayout.hpp"
 
-static const CGFloat CORNER_RADIUS = 6;
+static NSString* const PASTE         = @"Paste";
+static NSString* const PASTE_DETAIL  = @"text → Alto";
+static const CGFloat   CORNER_RADIUS = 6;
 
 @implementation KeyboardPanelView {
   MouseButtonsView* _mouseButtons;
   AltoKeyboardView* _keyboard;
+  NSString*         _typeTitle;
+  NSString*         _typeDetail;
+  BOOL              _hidesDetails;
 }
 
 - (instancetype)initWithKeyListener:(std::shared_ptr<AltoKeyListener>)keyListener mouseButtonListener:(std::shared_ptr<MouseButtonListener>)mouseButtonListener {
   self = [super initWithFrame:CGRectZero];
   if (self) {
     _closeButton       = [CloseButton onBeige];
-    _pasteButton       = [self buttonTitled:@"Paste" detail:@"text → Alto"];
-    _typeButton        = [self buttonTitled:@"" detail:@""];
+    _pasteButton       = [self newButton];
+    _typeButton        = [self newButton];
     _typeButton.hidden = YES;
+    _typeTitle         = @"";
+    _typeDetail        = @"";
     _mouseButtons      = [[MouseButtonsView alloc] initWithListener:mouseButtonListener];
     _keyboard          = [[AltoKeyboardView alloc] initWithListener:keyListener];
     [self addSubview:_closeButton];
@@ -31,13 +38,13 @@ static const CGFloat CORNER_RADIUS = 6;
     [self addSubview:_typeButton];
     [self addSubview:_mouseButtons];
     [self addSubview:_keyboard];
+    [self captionTheButtons];
   }
   return self;
 }
 
-- (UIButton*)buttonTitled:(NSString*)title detail:(NSString*)detail {
+- (UIButton*)newButton {
   UIButton* button = [UIButton buttonWithType:UIButtonTypeSystem];
-  [self caption:button title:title detail:detail];
   button.titleLabel.numberOfLines             = 2;
   button.titleLabel.textAlignment             = NSTextAlignmentCenter;
   button.titleLabel.adjustsFontSizeToFitWidth = YES;
@@ -49,12 +56,26 @@ static const CGFloat CORNER_RADIUS = 6;
 }
 
 - (void)offerTypeTitled:(NSString*)title detail:(NSString*)detail {
-  [self caption:_typeButton title:title detail:detail];
+  _typeTitle         = title;
+  _typeDetail        = detail;
   _typeButton.hidden = NO;
+  [self captionTheButtons];
 }
 
 - (void)withdrawType {
   _typeButton.hidden = YES;
+}
+
+- (void)captionTheButtons {
+  [self caption:_pasteButton title:PASTE detail:_hidesDetails ? @"" : PASTE_DETAIL];
+  [self caption:_typeButton title:_typeTitle detail:_hidesDetails ? @"" : _typeDetail];
+}
+
+- (void)hideDetails:(BOOL)hides {
+  if (_hidesDetails != hides) {
+    _hidesDetails = hides;
+    [self captionTheButtons];
+  }
 }
 
 - (void)caption:(UIButton*)button title:(NSString*)title detail:(NSString*)detail {
@@ -64,6 +85,7 @@ static const CGFloat CORNER_RADIUS = 6;
 - (void)layoutSubviews {
   [super layoutSubviews];
   const KeyboardPanelLayout layout = KeyboardPanelLayout(PageGeometry::rectOf(self.bounds));
+  [self hideDetails:!layout.hasRoomForDetails()];
   _closeButton.frame  = PageGeometry::cgRectOf(layout.closeFrame());
   _pasteButton.frame  = PageGeometry::cgRectOf(layout.pasteFrame());
   _typeButton.frame   = PageGeometry::cgRectOf(layout.commandFrame());

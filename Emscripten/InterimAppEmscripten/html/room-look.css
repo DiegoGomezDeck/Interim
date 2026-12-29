@@ -78,8 +78,8 @@ html:not([data-border="none"]) .altoTitle.turned { box-shadow: 0 0 0 2px var(--b
   #roomPanel { position: static; }
 }
 @media (max-height: 500px) {
-  #roomPanel, .altoCard { overflow-y: auto; }
-  .parts { flex: none; overflow: visible; }
+  .altoCard { overflow-y: auto; }
+  .altoCard .parts { flex: none; overflow: visible; }
   .part.grows[open] { flex: none; }
   .part.grows[open] > .partBody { position: static; }
   #roomInfo > .partBody { max-height: none; }

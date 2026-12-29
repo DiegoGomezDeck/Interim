@@ -59,8 +59,12 @@ static const CGFloat ACCURACY       = 0.001;
   [self expect:_view.pasteButton at:CGRectMake(82, 4, 93.5, 44)];
 }
 
-- (void)testShrinksTheCaptionOfPasteToFitTheNarrowerKeysOfAnIPhone {
-  XCTAssertTrue(_view.pasteButton.titleLabel.adjustsFontSizeToFitWidth);
+- (void)testCaptionsPasteAndTypeWithOneWordOnANarrowPage {
+  [_view offerTypeTitled:@"Type" detail:@"resume xmsmall.boot"];
+  _view.frame = CGRectMake(0, 0, 440, 264);
+  [_view layoutIfNeeded];
+  XCTAssertEqualObjects([_view.pasteButton attributedTitleForState:UIControlStateNormal].string, @"Paste");
+  XCTAssertEqualObjects([_view.typeButton attributedTitleForState:UIControlStateNormal].string, @"Type");
 }
 
 - (void)testHidesTypeRightOfPasteUntilARunOffersCommands {

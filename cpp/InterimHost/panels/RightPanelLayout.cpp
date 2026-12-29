@@ -1,18 +1,18 @@
 #include "RightPanelLayout.hpp"
 
 
-RightPanelLayout::RightPanelLayout(double width, int tiles) :
-  _width(width),
+RightPanelLayout::RightPanelLayout(const PageSize& panel, int tiles) :
+  _panel(panel),
   _tiles(tiles)
 {
 }
 
 double RightPanelLayout::innerWidth() const {
-  return _width - MARGIN;
+  return _panel.width() - MARGIN;
 }
 
 PageRect RightPanelLayout::headerFrame() const {
-  return PageRect(-GRIP, 0, _width + GRIP, tileFrame(_tiles - 1).maxY() + BOTTOM);
+  return PageRect(-GRIP, 0, _panel.width() + GRIP, tileFrame(_tiles - 1).maxY() + BOTTOM);
 }
 
 PageRect RightPanelLayout::closeFrame() const {
@@ -30,7 +30,7 @@ PageRect RightPanelLayout::tileFrame(int tile) const {
   const int    column  = tile % first;
   const int    columns = row == 0 ? first : _tiles - first;
   const double width   = (innerWidth() - (columns - 1) * TILE_GAP) / columns;
-  return PageRect(column * (width + TILE_GAP), closeFrame().maxY() + TILE_GAP + row * (TILE_HEIGHT + TILE_GAP), width, TILE_HEIGHT);
+  return PageRect(column * (width + TILE_GAP), closeFrame().maxY() + TILE_GAP + row * (tileHeight() + TILE_GAP), width, tileHeight());
 }
 
 int RightPanelLayout::rows() const {
@@ -41,7 +41,15 @@ int RightPanelLayout::tilesInTheFirstRow() const {
   return (_tiles + rows() - 1) / rows();
 }
 
-PageRect RightPanelLayout::partsArea(double height) const {
-  const double top = headerFrame().maxY() + MARGIN;
-  return PageRect(0, top, innerWidth(), height - top - MARGIN);
+double RightPanelLayout::tileHeight() const {
+  return _panel.height() <= LOW_PANEL ? LOW_TILE_HEIGHT : TILE_HEIGHT;
+}
+
+PageRect RightPanelLayout::scrollFrame() const {
+  const double top = headerFrame().maxY();
+  return PageRect(0, top, _panel.width(), _panel.height() - top);
+}
+
+PageRect RightPanelLayout::partsArea() const {
+  return PageRect(0, MARGIN, innerWidth(), scrollFrame().height() - 2 * MARGIN);
 }

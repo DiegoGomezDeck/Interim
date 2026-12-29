@@ -8,6 +8,10 @@ KeyboardPanelLayout::KeyboardPanelLayout(const PageRect& area) :
 {
 }
 
+bool KeyboardPanelLayout::hasRoomForDetails() const {
+  return _area.width() > NARROW;
+}
+
 PageRect KeyboardPanelLayout::keysArea() const {
   return PageRect(_area.minX(), _area.minY() + rowHeight(), _area.width(), _area.height() - rowHeight());
 }
