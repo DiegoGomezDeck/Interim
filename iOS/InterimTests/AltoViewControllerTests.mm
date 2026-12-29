@@ -408,11 +408,20 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(290, 0, 544, 1194)), @"%@", NSStringFromCGRect(_screenView.frame));
 }
 
-- (void)testShrinksTheScreenIntoThePageTheNarrowerKeysetOfAnIPhoneLeavesFree {
+- (void)testShrinksTheScreenIntoThePageOverTheRowOfTheKeysetOfAnIPhone {
   [self layOutThePage:IPHONE_SE_PAGE];
   [_controller.panels openAtEdge:Edge::LEFT];
   [_controller.view layoutIfNeeded];
-  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(168.75, 0, 206.25, 667)), @"%@", NSStringFromCGRect(_screenView.frame));
+  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(0, 0, 375, 573)), @"%@", NSStringFromCGRect(_screenView.frame));
+}
+
+- (void)testPutsTheRowOfTheKeysetOfAnIPhoneOverItsKeyboard {
+  [self layOutThePage:IPHONE_SE_PAGE];
+  [_controller.panels openAtEdge:Edge::LEFT];
+  [_controller.panels openAtEdge:Edge::BOTTOM];
+  [_controller.view layoutIfNeeded];
+  const CGRect keyset = [_controller.panels panelAtEdge:Edge::LEFT].frame;
+  XCTAssertTrue(CGRectEqualToRect(keyset, CGRectMake(0, 348, 375, 94)), @"%@", NSStringFromCGRect(keyset));
 }
 
 - (void)testPressesTheKeysetKeysTouchedInTheKeyset {

@@ -93,6 +93,12 @@ static const CGPoint RIGHTWARDS       = { 100, 0 };
   [self checkRect:_panels.freeRect is:CGRectMake(0, 0, 684, 1194)];
 }
 
+- (void)testLaysAPanelAlongAnotherEdgeOfThePage {
+  [_panels openAtEdge:Edge::RIGHT];
+  [_panels layPanelAtEdge:Edge::RIGHT along:Edge::BOTTOM];
+  [self checkRect:[_panels panelAtEdge:Edge::RIGHT].frame is:CGRectMake(0, 994, 834, 200)];
+}
+
 - (void)testPutsThePanelContentBesideItsGrip {
   [_panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
   UIView* panel = [_panels panelAtEdge:Edge::RIGHT];

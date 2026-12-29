@@ -14,6 +14,7 @@ private:
   static constexpr double GAP_BEFORE_KEYS = 4;
 
   std::map<Edge, double> _thickness;
+  std::map<Edge, Edge>   _sides;
   std::set<Edge>         _open;
   std::set<Edge>         _overlays;
 
@@ -31,6 +32,10 @@ public:
   void addOverlay(Edge edge, double thickness);
 
   void resize(Edge edge, double thickness);
+
+  void lay(Edge edge, Edge side);
+
+  Edge sideOf(Edge edge) const;
 
   bool has(Edge edge) const;
 

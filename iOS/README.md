@@ -37,10 +37,10 @@ opens by itself to show why.
 
 The panels fit the page at each layout (`PanelThicknesses`): on every iPad, from the iPad mini (744 points wide) up,
 they keep the thicknesses told here, 270 points for the keyboard, 290 for the keyset and half the short side for the right panel; on a
-narrower page, as an iPhone's, the keyboard takes at most 0.6 of the width and the keyset 0.45. On a page under 500 points high, as an iPhone's in landscape or a low window of the iPad, the keyboard takes at most 200 points: its keys are lower, as wide as before. The right panel goes by the
-short side of the window: 0.9 of it when it is under 500 points, as an iPhone's, and half of it, and at least 360 points, from there up. On an iPhone SE (375 by 667 points) they are 225, 168.75 and 337.5
+narrower page, as an iPhone's, the keyboard takes at most 0.6 of the width and the keyset is a row along the bottom, 94 points high, over the keyboard when both are open, or takes 0.45 of the width at the left if the page is not taller than wide. On a page under 500 points high, as an iPhone's in landscape or a low window of the iPad, the keyboard takes at most 200 points: its keys are lower, as wide as before. The right panel goes by the
+short side of the window: 0.9 of it when it is under 500 points, as an iPhone's, and half of it, and at least 360 points, from there up. On an iPhone SE (375 by 667 points) they are 225, 94 and 337.5
 points, and the keyboard leaves the antialiased screen of a run 299 points of the 375; on an iPhone 15 (393 points wide)
-235.8, 176.85 and 353.7. The row of Paste and the mouse buttons keeps its share of the keyboard panel, 52 of 256
+235.8, 94 and 353.7. The row of Paste and the mouse buttons keeps its share of the keyboard panel, 52 of 256
 points, so on an iPhone SE the keys are about 17 points wide and 29 tall.
 
 ## Info
@@ -298,7 +298,7 @@ itself.
 ## Keyset
 
 The left panel (290 points: a strip of 14 with its handle and 276 for the keys) draws the Alto's five-key keyset (`KeysetView`, laid out by
-`KeysetLayout`): five tall keys side by side under the × that closes the panel, numbered 0 to 4 from left to right, as UTILIN's bits 8 to 12 number them.
+`KeysetLayout`): five tall keys side by side under the × that closes the panel, or five in a row at its right on a narrow page, where the panel lies along the bottom, numbered 0 to 4 from left to right, as UTILIN's bits 8 to 12 number them.
 A key is held while a finger touches it, several at once for a chord (`KeysetTouches`), and is released when the last
 finger on it lifts. Its keys go through the same `InputPacer` as F5 to F9 of a hardware keyboard, which holds each
 change of a keyset key six fields, and of a mouse button twelve, so a quick tap or chord reaches the Alto. They are for fingers

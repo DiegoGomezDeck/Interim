@@ -56,6 +56,15 @@ using Events = std::vector<std::string>;
   }
 }
 
+- (void)testShowsTheButtonThatClosesItAtTheLeftOfItsKeysInARowAlongTheBottomOfThePage {
+  _view.frame = CGRectMake(0, 0, 440, 80);
+  [_view layoutIfNeeded];
+  XCTAssertTrue(CGRectEqualToRect(_view.closeButton.frame, CGRectMake(8, 18, 44, 44)), @"%@", NSStringFromCGRect(_view.closeButton.frame));
+  for (UILabel* key in [self keys]) {
+    XCTAssertGreaterThanOrEqual(CGRectGetMinX(key.frame), CGRectGetMaxX(_view.closeButton.frame));
+  }
+}
+
 - (void)testListensToEveryFingerOnIt {
   XCTAssertTrue(_view.multipleTouchEnabled);
 }

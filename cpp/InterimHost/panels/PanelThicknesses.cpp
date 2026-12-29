@@ -17,7 +17,15 @@ bool PanelThicknesses::isLow() const {
 }
 
 double PanelThicknesses::keysetPanel() const {
-  return atMost(KEYSET_PANEL, KEYSET_PANEL_PER_WIDTH);
+  return keysetSide() == Edge::BOTTOM ? KEYSET_ROW : atMost(KEYSET_PANEL, KEYSET_PANEL_PER_WIDTH);
+}
+
+Edge PanelThicknesses::keysetSide() const {
+  return isNarrowAndUpright() ? Edge::BOTTOM : Edge::LEFT;
+}
+
+bool PanelThicknesses::isNarrowAndUpright() const {
+  return _page.width() < NARROWEST_IPAD && _page.height() > _page.width();
 }
 
 double PanelThicknesses::rightPanel() const {

@@ -1,6 +1,7 @@
 #ifndef PanelThicknesses_hpp
 #define PanelThicknesses_hpp
 
+#include "panels/Edge.hpp"
 #include "panels/PageSize.hpp"
 
 
@@ -10,6 +11,7 @@ private:
   static constexpr double LOW_KEYBOARD_PANEL       = 200;
   static constexpr double LOWEST_WHOLE_PAGE        = 500;
   static constexpr double KEYSET_PANEL             = 290;
+  static constexpr double KEYSET_ROW               = 94;
   static constexpr double KEYBOARD_PANEL_PER_WIDTH = 0.6;
   static constexpr double KEYSET_PANEL_PER_WIDTH   = 0.45;
   static constexpr double NARROWEST_IPAD           = 500;
@@ -22,6 +24,8 @@ private:
 
   bool isLow() const;
 
+  bool isNarrowAndUpright() const;
+
   double atMost(double thickness, double perWidth) const;
 
 public:
@@ -30,6 +34,8 @@ public:
   double keyboardPanel() const;
 
   double keysetPanel() const;
+
+  Edge keysetSide() const;
 
   double rightPanel() const;
 

@@ -77,6 +77,11 @@ static const Edge           EDGES[]       = { Edge::BOTTOM, Edge::LEFT, Edge::RI
   [self layOutPanels];
 }
 
+- (void)layPanelAtEdge:(Edge)edge along:(Edge)side {
+  _panels.lay(edge, side);
+  [self layOutPanels];
+}
+
 - (BOOL)isOpenAtEdge:(Edge)edge {
   return _panels.isOpen(edge);
 }

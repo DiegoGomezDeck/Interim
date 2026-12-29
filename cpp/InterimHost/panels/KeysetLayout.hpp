@@ -11,11 +11,16 @@
 
 class KeysetLayout {
 private:
-  static constexpr double SPACING    = 8;
-  static constexpr double CLOSE_SIZE = 44;
+  static constexpr double SPACING           = 8;
+  static constexpr double CLOSE_SIZE        = 44;
+  static constexpr double WIDE_FOR_ITS_KEYS = 2;
 
   const PageRect        _area;
   const ButtonRowLayout _row;
+
+  static bool isWide(const PageRect& area);
+
+  static PageRect besideTheCloseButton(const PageRect& area);
 
   static PageRect underTheCloseButton(const PageRect& area);
 

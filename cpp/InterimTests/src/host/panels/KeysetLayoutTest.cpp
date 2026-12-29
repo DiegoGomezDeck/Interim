@@ -34,3 +34,15 @@ TEST_CASE("KeysetLayout finds no key in the gaps between the keys, over them or 
   CHECK_FALSE(LAYOUT.keyAt(PagePoint(30, 30)).has_value());
   CHECK_FALSE(LAYOUT.keyAt(PagePoint(300, 500)).has_value());
 }
+
+TEST_CASE("KeysetLayout puts the five keys in a row at the right of the button that closes it in an area more than twice as wide as tall") {
+  const KeysetLayout layout(PageRect(10, 600, 440, 80));
+  CHECK(layout.closeFrame() == PageRect(18, 618, 44, 44));
+  CHECK(layout.frameOf(KeysetKey::KEY_0) == PageRect(70, 608, 68, 64));
+  CHECK(layout.frameOf(KeysetKey::KEY_4).maxX() == doctest::Approx(442));
+  CHECK(layout.keyAt(PagePoint(100, 640)) == KeysetKey::KEY_0);
+}
+
+TEST_CASE("KeysetLayout keeps the keys under the button in the low area that the keyboard leaves the keyset of an iPhone in landscape") {
+  CHECK(KeysetLayout(PageRect(0, 0, 276, 219)).frameOf(KeysetKey::KEY_0) == PageRect(8, 60, 45.6, 151));
+}

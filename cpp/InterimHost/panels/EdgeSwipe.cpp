@@ -29,7 +29,7 @@ bool EdgeSwipe::showsPanelOf(Edge edge, const EdgePanels& panels, const PageRect
 }
 
 bool EdgeSwipe::hidesPanelOf(Edge edge, const EdgePanels& panels, const PageRect& page) const {
-  return panels.isOpen(edge) && panels.frameIn(edge, page).contains(_start) && goesOut(edge);
+  return panels.isOpen(edge) && panels.frameIn(edge, page).contains(_start) && goesOut(panels.sideOf(edge));
 }
 
 bool EdgeSwipe::goesOut(Edge edge) const {

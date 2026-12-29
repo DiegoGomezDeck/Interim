@@ -126,6 +126,7 @@ static NSString* stringOf(const std::string& text) {
   const PanelThicknesses thicknesses = [self panelThicknesses];
   [_panels resizePanelAtEdge:Edge::RIGHT thickness:[self panelThicknessesInTheWholeView].rightPanel()];
   [_panels resizePanelAtEdge:Edge::BOTTOM thickness:thicknesses.keyboardPanel()];
+  [_panels layPanelAtEdge:Edge::LEFT along:thicknesses.keysetSide()];
   [_panels resizePanelAtEdge:Edge::LEFT thickness:thicknesses.keysetPanel()];
 }
 

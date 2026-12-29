@@ -34,19 +34,28 @@ TEST_CASE("PanelThicknesses gives every iPad the same keyboard and keyset, from 
 TEST_CASE("PanelThicknesses narrows the panels with the page on a page narrower than an iPad mini, as an iPhone SE's") {
   const PanelThicknesses thicknesses(IPHONE_SE);
   CHECK(thicknesses.keyboardPanel() == doctest::Approx(225));
-  CHECK(thicknesses.keysetPanel() == doctest::Approx(168.75));
+  CHECK(thicknesses.keysetPanel() == doctest::Approx(94));
   CHECK(thicknesses.rightPanel() == doctest::Approx(337.5));
 }
 
 TEST_CASE("PanelThicknesses narrows the panels of an iPhone 15 by its width") {
   const PanelThicknesses thicknesses(IPHONE_15);
   CHECK(thicknesses.keyboardPanel() == doctest::Approx(235.8));
-  CHECK(thicknesses.keysetPanel() == doctest::Approx(176.85));
+  CHECK(thicknesses.keysetPanel() == doctest::Approx(94));
   CHECK(thicknesses.rightPanel() == doctest::Approx(353.7));
 }
 
 TEST_CASE("PanelThicknesses gives an iPhone in landscape the right panel it has in portrait, nine tenths of its short side") {
   CHECK(PanelThicknesses(PageSize(844, 390)).rightPanel() == doctest::Approx(351));
+}
+
+TEST_CASE("PanelThicknesses lays the keyset along the bottom of a page both narrow and upright, 94 points high, and at the left of any other") {
+  CHECK(PanelThicknesses(IPHONE_15).keysetSide() == Edge::BOTTOM);
+  CHECK(PanelThicknesses(PageSize(499, 1000)).keysetSide() == Edge::BOTTOM);
+  CHECK(PanelThicknesses(PageSize(500, 1000)).keysetSide() == Edge::LEFT);
+  CHECK(PanelThicknesses(IPAD_11).keysetSide() == Edge::LEFT);
+  CHECK(PanelThicknesses(PageSize(480, 400)).keysetSide() == Edge::LEFT);
+  CHECK(PanelThicknesses(PageSize(480, 400)).keysetPanel() == doctest::Approx(216));
 }
 
 TEST_CASE("PanelThicknesses gives the keyboard at most 200 points on a low page, as an iPhone's in landscape or a low window of the iPad") {

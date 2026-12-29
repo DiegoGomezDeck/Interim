@@ -152,3 +152,48 @@ TEST_CASE("EdgePanels leaves uncovered what no open panel is over, those that co
   panels.open(Edge::BOTTOM);
   CHECK(panels.uncoveredIn(PAGE) == PageRect(0, 0, 600, 700));
 }
+
+static EdgePanels withTheKeysetAlongTheBottom() {
+  EdgePanels panels = threePanels();
+  panels.lay(Edge::LEFT, Edge::BOTTOM);
+  return panels;
+}
+
+TEST_CASE("EdgePanels lays the panel of an edge along another one, over the panel of that one if it is open") {
+  EdgePanels panels = withTheKeysetAlongTheBottom();
+  panels.open(Edge::LEFT);
+  CHECK(panels.frameIn(Edge::LEFT, PAGE) == PageRect(0, 880, 800, 120));
+  CHECK(panels.freeIn(PAGE) == PageRect(0, 0, 800, 880));
+  panels.open(Edge::BOTTOM);
+  CHECK(panels.frameIn(Edge::BOTTOM, PAGE) == PageRect(0, 700, 800, 300));
+  CHECK(panels.frameIn(Edge::LEFT, PAGE) == PageRect(0, 580, 800, 120));
+  CHECK(panels.freeIn(PAGE) == PageRect(0, 0, 800, 580));
+  CHECK(panels.uncoveredIn(PAGE) == PageRect(0, 0, 800, 580));
+}
+
+TEST_CASE("EdgePanels puts the right panel above every open panel along the bottom") {
+  EdgePanels panels = withTheKeysetAlongTheBottom();
+  panels.open(Edge::LEFT);
+  panels.open(Edge::RIGHT);
+  CHECK(panels.frameIn(Edge::RIGHT, PAGE) == PageRect(600, 0, 200, 880));
+}
+
+TEST_CASE("EdgePanels hides a closed panel laid along the bottom under the page, not behind the open keyboard") {
+  EdgePanels panels = withTheKeysetAlongTheBottom();
+  panels.open(Edge::BOTTOM);
+  CHECK(panels.frameIn(Edge::LEFT, PAGE) == PageRect(0, 1000, 800, 120));
+}
+
+TEST_CASE("EdgePanels grips a panel laid along the bottom by its top") {
+  const EdgePanels panels = withTheKeysetAlongTheBottom();
+  const PageRect   bounds(0, 0, 800, 120);
+  CHECK(panels.gripIn(Edge::LEFT, bounds) == PageRect(0, 0, 800, 18));
+  CHECK(panels.contentIn(Edge::LEFT, bounds) == PageRect(0, 14, 800, 106));
+}
+
+TEST_CASE("EdgePanels lays a panel back along its own edge") {
+  EdgePanels panels = withTheKeysetAlongTheBottom();
+  panels.lay(Edge::LEFT, Edge::LEFT);
+  panels.open(Edge::LEFT);
+  CHECK(panels.frameIn(Edge::LEFT, PAGE) == PageRect(0, 0, 120, 1000));
+}

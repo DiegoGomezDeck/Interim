@@ -44,7 +44,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   overlay panel, laid over the page, leaves as it is and a docked one takes from, and resizes them to fit the page;
   `uncoveredIn` is what no open panel is over, overlays included, where `PausedSignLayout` puts the sign of a paused room, if it fits;
   `PanelThicknesses` gives the keyboard and keyset panels the thicknesses they have on every iPad, 270 and 290
-  points, or 0.6 and 0.45 of the width of the page when that is less, as on an iPhone, the keyboard at most 200 points on a page under 500 points high, and the right panel half the short side of the page,
+  points, or 0.6 and 0.45 of the width of the page when that is less, as on an iPhone, the keyset as a row of 94 points along the bottom (`keysetSide`, laid there by `EdgePanels::lay`) when such a page is upright, the keyboard at most 200 points on a page under 500 points high, and the right panel half the short side of the page,
   at least 360 points, or 0.9 of it when it is under 500 points, as an iPhone's; `PanelEdge`
   (Strategy, one per edge) does the geometry. `EdgeSwipe` tells the `PanelChange` (Command) a swipe makes: one from an
   edge towards the middle shows its panel, one on an open panel back towards its edge hides it.
@@ -62,7 +62,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   and tells its `AltoKeyListener`. `KeyboardPanelLayout` lays the bottom panel out as a row of the button that closes it, Paste, Type (the run's
   commands) and the mouse buttons above the keys, which keep their width; the row keeps the share of the panel it has on the iPad, 52 of 256
   points.
-  `KeysetLayout` puts the five keyset keys side by side, 0 at the left to 4 at the right, under the button that closes the panel, and finds the key under a
+  `KeysetLayout` puts the five keyset keys side by side, 0 at the left to 4 at the right, under the button that closes the panel, or at its right in an area more than twice as wide as tall, and finds the key under a
   point; `KeysetTouches` holds the key each finger touches, several at once for a chord, and tells its
   `KeysetListener`.
 - Info (`panels/`): `InfoText` says the `model` of an Alto, its system and its control RAM, for its card, web and iOS, and gives the `InfoLine`s the iOS app shows: of a room (`of`), for its right panel, its description, the credit of its background and where its packs and PROMs come from

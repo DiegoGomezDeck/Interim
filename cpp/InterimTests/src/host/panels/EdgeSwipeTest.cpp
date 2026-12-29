@@ -60,3 +60,12 @@ TEST_CASE("EdgeSwipe from the edge of an open panel changes nothing, as it is al
   panels.open(Edge::RIGHT);
   CHECK(changeOf(EdgeSwipe(PagePoint(790, 500), PagePoint(-60, 0)), panels).isNone());
 }
+
+TEST_CASE("EdgeSwipe shows a panel laid along another edge from its own edge, and hides it towards the one it is along") {
+  EdgePanels panels = threePanels();
+  panels.lay(Edge::LEFT, Edge::BOTTOM);
+  CHECK(changeOf(EdgeSwipe(PagePoint(5, 500), PagePoint(60, 0)), panels) == PanelChange::show(Edge::LEFT));
+  panels.open(Edge::LEFT);
+  CHECK(changeOf(EdgeSwipe(PagePoint(400, 890), PagePoint(0, 60)), panels) == PanelChange::hide(Edge::LEFT));
+  CHECK(changeOf(EdgeSwipe(PagePoint(400, 890), PagePoint(-60, 0)), panels).isNone());
+}
