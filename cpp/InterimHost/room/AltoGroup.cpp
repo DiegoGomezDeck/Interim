@@ -31,6 +31,10 @@ bool AltoGroup::isLargerThan(const PageSize& alto) const {
   return _size.width() > alto.width() || _size.height() > alto.height();
 }
 
+bool AltoGroup::spreads() const {
+  return _way > 0;
+}
+
 double AltoGroup::heightAt(double zoom) const {
   return _size.height() * zoom + _foot;
 }

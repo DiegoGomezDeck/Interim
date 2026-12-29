@@ -24,6 +24,8 @@ public:
 
   bool isLargerThan(const PageSize& alto) const;
 
+  bool spreads() const;
+
   double heightAt(double zoom) const;
 
   double foot() const;

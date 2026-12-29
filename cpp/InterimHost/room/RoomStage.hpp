@@ -15,6 +15,7 @@
 #include "room/RoomSchematic.hpp"
 #include "room/RoomStop.hpp"
 #include "room/RoomWiring.hpp"
+#include "room/TridentPlace.hpp"
 #include "room/ScreenPlacement.hpp"
 #include "screen/ScreenScaling.hpp"
 
@@ -53,15 +54,25 @@ private:
 
   ScreenPlacement placementOf(const std::vector<AltoGroup>& groups, const RoomWiring& wiring, RoomStop stop) const;
 
-  std::vector<AltoGroup> groupsWith(const RoomWiring& wiring, const PageSize& alto, bool hasDoversUnder) const;
+  std::vector<AltoGroup> groupsWith(const RoomWiring& wiring, const PageSize& alto, bool hasDoversUnder, bool spreadsTridents) const;
+
+  ScreenPlacement placementWithDovers(const RoomWiring& wiring, RoomStop stop, bool spreadsTridents) const;
 
   static bool hasDover(const RoomWiring& wiring, int machine);
+
+  bool isOnTheFloor(const AltoDevice& device) const;
+
+  std::vector<AltoDevice> devicesOnTheFloorOf(const RoomWiring& wiring, int machine) const;
+
+  bool hasDevicesOnTheFloor(const RoomWiring& wiring) const;
 
   static bool hasDrawnDover(const RoomWiring& wiring);
 
   static void addWithShadows(const std::vector<DrawnBox>& pieces, const AltoFrames& alto, std::vector<DrawnBox>* boxes);
 
   DoverPlace doverPlaceOf(int machine, const AltoFrames& alto) const;
+
+  static TridentPlace tridentPlaceOf(const RoomWiring& wiring, int machine, const AltoFrames& alto);
 
   AltoDrawing drawingAt(RoomStop stop) const;
 

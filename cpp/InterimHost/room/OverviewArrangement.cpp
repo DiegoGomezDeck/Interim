@@ -49,8 +49,9 @@ ScreenPlacement OverviewArrangement::placedWith(const TitlePlace& titles) const 
   std::map<int, TitledScreen> screens;
   int                         machine = 0;
   for (const PageRect& group : rows.spreadIn(_page, zoom, titles, _lanes)) {
-    const PageRect alto    = _page.placed(group.minX(), group.minY(), zoom);
-    const bool     isAlone = !_groups[SharedConversions::toIndex(machine)].isLargerThan(_page.alto());
+    const PageRect   alto    = _page.placed(group.minX(), group.minY(), zoom);
+    const AltoGroup& asked   = _groups[SharedConversions::toIndex(machine)];
+    const bool       isAlone = !asked.isLargerThan(_page.alto()) && !asked.spreads();
     screens.insert({ machine++, TitledScreen(AltoFrames::ofTheScreen(alto).withGroup(isAlone ? alto : PageRect(alto.minX(), alto.minY(), group.width(), group.height())), titles) });
   }
   return ScreenPlacement(screens, zoom);
