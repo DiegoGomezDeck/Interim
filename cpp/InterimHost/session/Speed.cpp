@@ -17,6 +17,21 @@ Speed::Speed(long long cycles, double millis, int frames, double frameMillis) :
 {
 }
 
+Speed::Speed(const Speed& other) :
+  _cycles(other._cycles),
+  _millis(other._millis),
+  _frames(other._frames),
+  _frameMillis(other._frameMillis)
+{
+}
+
+void Speed::measure(long long cycles, double millis, int frames, double frameMillis) {
+  _cycles      = cycles;
+  _millis      = millis;
+  _frames      = frames;
+  _frameMillis = frameMillis;
+}
+
 long long Speed::cycles() const {
   return _cycles;
 }

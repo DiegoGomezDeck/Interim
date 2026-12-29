@@ -32,3 +32,15 @@ TEST_CASE("Speed keeps the cycles and the time it was measured over, for whoever
   CHECK(speed.cycles() == 5880000);
   CHECK(speed.millis() == 1000);
 }
+
+TEST_CASE("Speed measures again in the same object, and a copy keeps what it measured before") {
+  Speed       speed(5880000, 1000, 60, 600);
+  const Speed copy(speed);
+  speed.measure(2940000, 500, 20, 400);
+  CHECK(speed.cycles()         == 2940000);
+  CHECK(speed.millis()         == 500);
+  CHECK(speed.millisPerFrame() == 20);
+  CHECK(copy.cycles()          == 5880000);
+  CHECK(copy.millis()          == 1000);
+  CHECK(copy.millisPerFrame()  == 10);
+}

@@ -21,7 +21,7 @@ bool SpeedMeter::frameRan(long long cycles, double startMillis, double endMillis
   if (!windowIsOver(startMillis)) {
     return false;
   }
-  _speed = Speed(cycles - _startCycles, startMillis - _startMillis, _frames, _frameMillis);
+  _speed.measure(cycles - _startCycles, startMillis - _startMillis, _frames, _frameMillis);
   startWindow(cycles, startMillis);
   return true;
 }

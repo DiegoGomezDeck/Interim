@@ -12,6 +12,12 @@ private:
 public:
   Speed(long long cycles, double millis, int frames, double frameMillis);
 
+  Speed(const Speed& other);
+
+  Speed& operator=(const Speed& other) = default;
+
+  void measure(long long cycles, double millis, int frames, double frameMillis);
+
   long long cycles() const;
 
   double millis() const;
