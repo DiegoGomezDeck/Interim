@@ -1,7 +1,5 @@
 #include "help/TextScanner.hpp"
 
-#include <algorithm>
-
 
 TextScanner::TextScanner(const std::string& text) :
   _text(text),
@@ -22,7 +20,8 @@ bool TextScanner::skip(const std::string& expected) {
 }
 
 std::string TextScanner::upTo(const std::string& mark) {
-  const size_t      end    = std::min(_text.find(mark, _position), _text.size());
+  const size_t      found  = _text.find(mark, _position);
+  const size_t      end    = found == std::string::npos ? _text.size() : found;
   const std::string passed = _text.substr(_position, end - _position);
   _position                = end;
   return passed;

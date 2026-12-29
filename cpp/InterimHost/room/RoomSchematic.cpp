@@ -1,5 +1,7 @@
 #include "RoomSchematic.hpp"
 
+#include "SharedConversions.hpp"
+
 #include <algorithm>
 
 
@@ -90,7 +92,7 @@ std::vector<PlacedDevice> RoomSchematic::devices() const {
   for (int machine = 0; machine < _wiring.machines(); machine++) {
     const std::vector<AltoDevice>& devices = _wiring.devicesOf(machine);
     for (size_t place = 0; place < devices.size(); place++) {
-      placed.push_back(PlacedDevice(devices[place], _placement.framesOf(machine), (int) place, (int) devices.size(), _wiring.hasDevicesBeside()));
+      placed.push_back(PlacedDevice(devices[place], _placement.framesOf(machine), SharedConversions::toInt(place), SharedConversions::toInt(devices.size()), _wiring.hasDevicesBeside()));
     }
   }
   return placed;

@@ -1,8 +1,10 @@
 #include "AudioSampleQueue.hpp"
 
+#include "SharedConversions.hpp"
+
 
 AudioSampleQueue::AudioSampleQueue(int capacity) :
-  _samples((size_t) capacity),
+  _samples(SharedConversions::toIndex(capacity)),
   _first(0),
   _size(0)
 {
@@ -16,16 +18,16 @@ void AudioSampleQueue::add(const StampedSample& sample) {
   if (isFull()) {
     remove();
   }
-  _samples[(size_t) indexAt(_size)] = sample;
+  _samples[SharedConversions::toIndex(indexAt(_size))] = sample;
   _size++;
 }
 
 bool AudioSampleQueue::isFull() const {
-  return _size == (int) _samples.size();
+  return _size == SharedConversions::toInt(_samples.size());
 }
 
 const StampedSample& AudioSampleQueue::first() const {
-  return _samples[(size_t) _first];
+  return _samples[SharedConversions::toIndex(_first)];
 }
 
 StampedSample AudioSampleQueue::remove() {
@@ -42,9 +44,9 @@ void AudioSampleQueue::removeStoredAfter(long long cycle) {
 }
 
 const StampedSample& AudioSampleQueue::last() const {
-  return _samples[(size_t) indexAt(_size - 1)];
+  return _samples[SharedConversions::toIndex(indexAt(_size - 1))];
 }
 
 int AudioSampleQueue::indexAt(int position) const {
-  return (_first + position) % (int) _samples.size();
+  return (_first + position) % SharedConversions::toInt(_samples.size());
 }

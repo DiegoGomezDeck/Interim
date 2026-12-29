@@ -1,5 +1,7 @@
 #include "WrappedRows.hpp"
 
+#include "SharedConversions.hpp"
+
 #include <algorithm>
 
 
@@ -43,7 +45,7 @@ void WrappedRows::centerRow() {
 }
 
 PageRect WrappedRows::frameOf(int index) const {
-  return _frames.at(static_cast<size_t>(index));
+  return _frames.at(SharedConversions::toIndex(index));
 }
 
 double WrappedRows::height() const {

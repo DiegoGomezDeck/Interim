@@ -2,6 +2,7 @@
 #define LaneMachines_hpp
 
 #include "RoomLane.hpp"
+#include "SharedConversions.hpp"
 
 #include <vector>
 
@@ -12,7 +13,7 @@ public:
   static std::vector<Machine*> of(const RoomLane& lane, const std::vector<Machine*>& roomMachines) {
     std::vector<Machine*> machines;
     for (int index = 0; index < lane.size(); index++) {
-      machines.push_back(roomMachines.at((size_t) lane.machine(index)));
+      machines.push_back(roomMachines.at(SharedConversions::toIndex(lane.machine(index))));
     }
     return machines;
   }

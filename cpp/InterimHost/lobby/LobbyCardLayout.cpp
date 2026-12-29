@@ -1,5 +1,7 @@
 #include "LobbyCardLayout.hpp"
 
+#include "SharedConversions.hpp"
+
 
 LobbyCardLayout::LobbyCardLayout(const LobbyCardShape& shape, const std::vector<double>& textHeights, double traitsHeight) :
   _shape(shape),
@@ -15,13 +17,13 @@ double LobbyCardLayout::withGap(double height) {
 double LobbyCardLayout::textTop(int text) const {
   double top = _shape.textCorner().y();
   for (int above = 0; above < text; above++) {
-    top += withGap(_textHeights.at(static_cast<size_t>(above)));
+    top += withGap(_textHeights.at(SharedConversions::toIndex(above)));
   }
   return top;
 }
 
 double LobbyCardLayout::textsHeight() const {
-  return textTop(static_cast<int>(_textHeights.size())) - _shape.textCorner().y();
+  return textTop(SharedConversions::toInt(_textHeights.size())) - _shape.textCorner().y();
 }
 
 double LobbyCardLayout::bodyHeight() const {
@@ -29,7 +31,7 @@ double LobbyCardLayout::bodyHeight() const {
 }
 
 PageRect LobbyCardLayout::textFrame(int text) const {
-  return PageRect(_shape.textCorner().x(), textTop(text), _shape.bodyWidth(), _textHeights.at(static_cast<size_t>(text)));
+  return PageRect(_shape.textCorner().x(), textTop(text), _shape.bodyWidth(), _textHeights.at(SharedConversions::toIndex(text)));
 }
 
 PageRect LobbyCardLayout::traitsFrame() const {

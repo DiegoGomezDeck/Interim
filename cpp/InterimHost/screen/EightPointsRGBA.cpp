@@ -1,10 +1,12 @@
 #include "EightPointsRGBA.hpp"
 
+#include "SharedConversions.hpp"
+
 
 EightPointsRGBA::EightPointsRGBA() :
   _bytes()
 {
-  _bytes.reserve((size_t) (BYTE_VALUES * POINTS * RGBA_BYTES));
+  _bytes.reserve(SharedConversions::toIndex(BYTE_VALUES * POINTS * RGBA_BYTES));
   for (int bits = 0; bits < BYTE_VALUES; bits++) {
     addPoints(bits);
   }
@@ -21,5 +23,5 @@ void EightPointsRGBA::addPoint(unsigned char shade) {
 }
 
 const unsigned char* EightPointsRGBA::of(int bits) const {
-  return &_bytes[(size_t) (bits * POINTS * RGBA_BYTES)];
+  return &_bytes[SharedConversions::toIndex(bits * POINTS * RGBA_BYTES)];
 }

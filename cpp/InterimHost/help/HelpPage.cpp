@@ -1,5 +1,6 @@
 #include "help/HelpPage.hpp"
 
+#include "SharedConversions.hpp"
 #include "help/HelpHTML.hpp"
 #include "help/MoreCommands.hpp"
 #include "panels/MarkedText.hpp"
@@ -144,7 +145,7 @@ std::string HelpPage::moreCommandsOf(const Room& room, const std::string& demo, 
 }
 
 std::string HelpPage::missingCommandsOf(const Room& room, int machine, const std::string& told) {
-  return MoreCommands(room.machine(machine).run().commands(), (size_t) machine).missingIn(told);
+  return MoreCommands(room.machine(machine).run().commands(), SharedConversions::toIndex(machine)).missingIn(told);
 }
 
 std::string HelpPage::withItsSections(const std::string& fragment) const {

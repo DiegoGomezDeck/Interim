@@ -1,5 +1,7 @@
 #include "RoomFocus.hpp"
 
+#include "SharedConversions.hpp"
+
 
 RoomFocus::RoomFocus(const std::vector<FocusableMachine*>& machines, AudioSink* speaker) :
   _machines(machines),
@@ -12,7 +14,7 @@ RoomFocus::RoomFocus(const std::vector<FocusableMachine*>& machines, AudioSink* 
 }
 
 void RoomFocus::focus(int machine) {
-  focusOn(_machines.at((size_t) machine));
+  focusOn(_machines.at(SharedConversions::toIndex(machine)));
 }
 
 void RoomFocus::overview() {

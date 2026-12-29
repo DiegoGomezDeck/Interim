@@ -1,5 +1,7 @@
 #include "SpeedBars.hpp"
 
+#include "SharedConversions.hpp"
+
 #include <algorithm>
 
 
@@ -20,11 +22,11 @@ void SpeedBars::clear() {
 }
 
 int SpeedBars::size() const {
-  return static_cast<int>(_speeds.size());
+  return SharedConversions::toInt(_speeds.size());
 }
 
 const Speed& SpeedBars::speedOf(int bar) const {
-  return _speeds.at(static_cast<size_t>(bar));
+  return _speeds.at(SharedConversions::toIndex(bar));
 }
 
 double SpeedBars::heightOf(int bar) const {

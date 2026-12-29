@@ -1,5 +1,6 @@
 #include "RoomWiring.hpp"
 
+#include "SharedConversions.hpp"
 #include "room/AltoDevices.hpp"
 
 #include <algorithm>
@@ -28,7 +29,7 @@ RoomWiring RoomWiring::of(const Room& room, const std::vector<Run>& runs) {
   RoomWiring wiring;
   for (int machine = 0; machine < room.size(); machine++) {
     wiring._onTheCable.push_back(room.machine(machine).isOnTheRoomCable());
-    wiring._devices.push_back(AltoDevices::of(runs[(size_t) machine]));
+    wiring._devices.push_back(AltoDevices::of(runs[SharedConversions::toIndex(machine)]));
   }
   return wiring;
 }
@@ -44,7 +45,7 @@ bool RoomWiring::hasDevicesBeside() const {
 }
 
 int RoomWiring::machines() const {
-  return (int) _devices.size();
+  return SharedConversions::toInt(_devices.size());
 }
 
 bool RoomWiring::isEmpty() const {
@@ -60,11 +61,11 @@ bool RoomWiring::hasDevices() const {
 }
 
 bool RoomWiring::isOnTheCable(int machine) const {
-  return _onTheCable[(size_t) machine];
+  return _onTheCable[SharedConversions::toIndex(machine)];
 }
 
 const std::vector<AltoDevice>& RoomWiring::devicesOf(int machine) const {
-  return _devices[(size_t) machine];
+  return _devices[SharedConversions::toIndex(machine)];
 }
 
 RowLanes RoomWiring::lanes() const {

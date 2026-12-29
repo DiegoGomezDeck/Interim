@@ -1,5 +1,6 @@
 #include "help/HelpTurns.hpp"
 
+#include "SharedConversions.hpp"
 #include "help/HelpHTML.hpp"
 #include "help/MainSteps.hpp"
 #include "help/TextScanner.hpp"
@@ -73,11 +74,11 @@ void HelpTurns::add(const std::string& step) {
 }
 
 int HelpTurns::size() const {
-  return (int) _turns.size();
+  return SharedConversions::toInt(_turns.size());
 }
 
 int HelpTurns::machineOf(int turn) const {
-  return (int) _turns.at((size_t) turn).machine;
+  return SharedConversions::toInt(_turns.at(SharedConversions::toIndex(turn)).machine);
 }
 
 TurnOrder HelpTurns::order() const {
@@ -101,16 +102,16 @@ std::string HelpTurns::room() const {
   }
   std::string html = withCommands(_before) + "<ol class=\"turns\">\n";
   for (int turn = 0; turn < size(); turn++) {
-    html += "<li>" + buttonOf(turn, "turn", "") + " <span>" + _turns.at((size_t) turn).sentence + "</span></li>\n";
+    html += "<li>" + buttonOf(turn, "turn", "") + " <span>" + _turns.at(SharedConversions::toIndex(turn)).sentence + "</span></li>\n";
   }
   return html + STEPS_END + HelpHTML(_after, _labels).text();
 }
 
 std::string HelpTurns::stepsOf(int turn) const {
   if (_isToldWhole) {
-    return withCommands(_turns.at((size_t) turn).steps);
+    return withCommands(_turns.at(SharedConversions::toIndex(turn)).steps);
   }
-  const std::string steps = "<ol class=\"steps\">\n" + withCommands(_turns.at((size_t) turn).steps) + STEPS_END;
+  const std::string steps = "<ol class=\"steps\">\n" + withCommands(_turns.at(SharedConversions::toIndex(turn)).steps) + STEPS_END;
   return turn + 1 == size() ? steps : steps + "\n" + buttonOf(turn + 1, "turn next", "Next: ");
 }
 
@@ -134,7 +135,7 @@ std::string HelpTurns::labelOf(size_t machine) const {
 }
 
 std::string HelpTurns::buttonOf(int turn, const std::string& kind, const std::string& prefix) const {
-  const size_t machine = _turns.at((size_t) turn).machine;
+  const size_t machine = _turns.at(SharedConversions::toIndex(turn)).machine;
   return "<button type=\"button\" class=\"" + kind + "\" data-turn=\"" + std::to_string(turn) + "\" data-machine=\"" + std::to_string(machine) + "\">" + prefix + labelOf(machine) + "</button>";
 }
 

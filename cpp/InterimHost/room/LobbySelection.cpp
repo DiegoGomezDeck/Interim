@@ -1,6 +1,7 @@
 #include "LobbySelection.hpp"
 
 #include "RunTopic.hpp"
+#include "SharedConversions.hpp"
 
 
 LobbySelection::LobbySelection(const std::vector<LobbyEntry>& entries) :
@@ -63,7 +64,7 @@ void LobbySelection::search(const std::string& text) {
 }
 
 const LobbyEntry& LobbySelection::entry(int index) const {
-  return _entries.at(static_cast<size_t>(index));
+  return _entries.at(SharedConversions::toIndex(index));
 }
 
 bool LobbySelection::shows(int index) const {

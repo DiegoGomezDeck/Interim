@@ -1,5 +1,7 @@
 #include "PrintTray.hpp"
 
+#include "SharedConversions.hpp"
+
 
 PrintTray::PrintTray(PrintTrayListener* listener) :
   _listener(listener),
@@ -23,11 +25,11 @@ void PrintTray::putBack(const PrintedPage& page) {
 }
 
 int PrintTray::pages() const {
-  return (int) _pages.size();
+  return SharedConversions::toInt(_pages.size());
 }
 
 const PrintedPage& PrintTray::page(int index) const {
-  return *_pages[(size_t) index];
+  return *_pages[SharedConversions::toIndex(index)];
 }
 
 std::vector<const PrintedPage*> PrintTray::sheetsPrintedBy(const Run& run) const {

@@ -2,6 +2,7 @@
 
 #include "RoomJSON.hpp"
 #include "RunCatalogue.hpp"
+#include "SharedConversions.hpp"
 
 #include <exception>
 
@@ -36,15 +37,15 @@ void RoomCatalogue::add(const RunFolder* folder, const std::string& file) {
 }
 
 int RoomCatalogue::size() const {
-  return (int) _rooms.size();
+  return SharedConversions::toInt(_rooms.size());
 }
 
 const std::string& RoomCatalogue::file(int index) const {
-  return _files.at((size_t) index);
+  return _files.at(SharedConversions::toIndex(index));
 }
 
 const Room& RoomCatalogue::room(int index) const {
-  return _rooms.at((size_t) index);
+  return _rooms.at(SharedConversions::toIndex(index));
 }
 
 const std::vector<std::string>& RoomCatalogue::problems() const {
