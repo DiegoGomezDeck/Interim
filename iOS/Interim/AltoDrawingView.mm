@@ -7,6 +7,24 @@
   std::vector<DrawnBox> _boxes;
 }
 
++ (void)drawBoxes:(const std::vector<DrawnBox>&)boxes {
+  for (const DrawnBox& box : boxes) {
+    [self drawBox:box];
+  }
+}
+
++ (void)drawBox:(const DrawnBox&)box {
+  const CGFloat inset = box.edge() / 2;
+  UIBezierPath* path  = [UIBezierPath bezierPathWithRoundedRect:CGRectInset(PageGeometry::cgRectOf(box.rect()), inset, inset) cornerRadius:MAX(0, box.corner() - inset)];
+  [[RoomPalette colorOf:box.color()] setFill];
+  [path fill];
+  if (box.edge() > 0) {
+    path.lineWidth = box.edge();
+    [RoomPalette.schematicInk setStroke];
+    [path stroke];
+  }
+}
+
 - (instancetype)initWithFrame:(CGRect)frame {
   self = [super initWithFrame:frame];
   if (self) {
@@ -28,21 +46,7 @@
 }
 
 - (void)drawRect:(CGRect)rect {
-  for (const DrawnBox& box : _boxes) {
-    [self drawBox:box];
-  }
-}
-
-- (void)drawBox:(const DrawnBox&)box {
-  const CGFloat inset = box.edge() / 2;
-  UIBezierPath* path  = [UIBezierPath bezierPathWithRoundedRect:CGRectInset(PageGeometry::cgRectOf(box.rect()), inset, inset) cornerRadius:MAX(0, box.corner() - inset)];
-  [[RoomPalette colorOf:box.color()] setFill];
-  [path fill];
-  if (box.edge() > 0) {
-    path.lineWidth = box.edge();
-    [RoomPalette.schematicInk setStroke];
-    [path stroke];
-  }
+  [AltoDrawingView drawBoxes:_boxes];
 }
 
 @end
