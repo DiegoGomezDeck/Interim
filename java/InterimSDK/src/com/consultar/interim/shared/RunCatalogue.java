@@ -30,7 +30,7 @@ public class RunCatalogue {
          final String text = folder.text(fileName);
          final Run    run  = RunJSON.read(fileName, text);
          _rooms.add(RoomJSON.ofRun(run, new FlatJSONObject(text)));
-         _runs.add(new Run(run));
+         _runs.add(run);
       }
       catch (final RuntimeException unreadable) {
          _problems.add(unreadable.getMessage());

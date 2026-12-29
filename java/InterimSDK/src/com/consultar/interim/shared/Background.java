@@ -34,13 +34,6 @@ public class Background {
       _credit = credit;
    }
 
-   public Background(final Background other) {
-      _color  = other._color;
-      _image  = other._image;
-      _fit    = other._fit;
-      _credit = other._credit;
-   }
-
    public final String color() {
       return hasColor() ? _color : colorWhenNoneIsSaid();
    }

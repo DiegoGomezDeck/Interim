@@ -8,7 +8,7 @@ public class RoomMachine {
 
    public RoomMachine(final String label, final Run run, boolean onTheRoomCable) {
       _label          = label;
-      _run            = new Run(run);
+      _run            = run;
       _onTheRoomCable = onTheRoomCable;
    }
 

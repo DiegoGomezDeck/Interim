@@ -48,7 +48,7 @@ public class Room {
             lanes.add(new RoomLane(index, Room.ON_THE_ROOM_CABLE));
          }
          else {
-            lanes.get(SharedConversions.toIndex(cableLane)).add(index);
+            lanes.set(SharedConversions.toIndex(cableLane), lanes.get(SharedConversions.toIndex(cableLane)).with(index));
          }
       }
       return lanes;
@@ -200,7 +200,7 @@ public class Room {
       for (int index = 0; index < SharedConversions.toInt(_snapshots.size()); index++) {
          final NamedSnapshot snapshot = _snapshots.get(SharedConversions.toIndex(index));
          if (RestrictedPath.isIn(restricted, snapshot.file(), files)) {
-            there.add(new NamedSnapshot(snapshot));
+            there.add(snapshot);
          }
       }
       return there;

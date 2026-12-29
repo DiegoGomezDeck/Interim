@@ -14,13 +14,6 @@ public class NamedSnapshot {
       _help  = help;
    }
 
-   public NamedSnapshot(final NamedSnapshot other) {
-      _label = other._label;
-      _name  = other._name;
-      _file  = other._file;
-      _help  = other._help;
-   }
-
    public final String label() {
       return _label;
    }
