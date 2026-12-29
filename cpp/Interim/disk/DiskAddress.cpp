@@ -21,6 +21,10 @@ DiskAddress DiskAddress::fromVDA(int vda) {
   return DiskAddress(track / HEADS, track % HEADS, vda % TRACK_SECTORS);
 }
 
+int DiskAddress::vdaOf(int cylinder, int head, int sector) {
+  return (cylinder * HEADS + head) * TRACK_SECTORS + sector;
+}
+
 int DiskAddress::cylinder() const {
   return _cylinder;
 }
@@ -34,5 +38,5 @@ int DiskAddress::sector() const {
 }
 
 int DiskAddress::vda() const {
-  return (_cylinder * HEADS + _head) * TRACK_SECTORS + _sector;
+  return vdaOf(_cylinder, _head, _sector);
 }

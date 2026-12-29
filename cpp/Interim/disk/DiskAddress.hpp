@@ -26,6 +26,8 @@ public:
 
   static DiskAddress fromVDA(int vda);
 
+  static int vdaOf(int cylinder, int head, int sector);
+
   int cylinder() const;
 
   int head() const;

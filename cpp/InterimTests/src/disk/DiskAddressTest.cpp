@@ -25,3 +25,10 @@ TEST_CASE("DiskAddress finds the cylinder, head and sector of a virtual disk add
   CHECK(address.head()     == 1);
   CHECK(address.sector()   == 11);
 }
+
+TEST_CASE("DiskAddress tells the virtual disk address of a cylinder, head and sector with no address made for it") {
+  const int cylinder = 20;
+  const int head     = 1;
+  const int sector   = 11;
+  CHECK(DiskAddress::vdaOf(cylinder, head, sector) == cylinder * 24 + head * 12 + sector);
+}
