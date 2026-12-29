@@ -10,12 +10,12 @@
 
 
 std::string ActivityJSON::of(const AltoHardwareActivity& activity, bool halted) {
-  return "{\"halted\":" + boolean(halted) +
+  return "{\"halted\":" + booleanOf(halted) +
          ",\"groups\":[" + groups(activity) + "]" +
          ",\"tasks\":[" + tasks(activity) + "]" +
          ",\"mpc\":" + text(Octal::text(activity.emulatorMPC())) +
          ",\"pc\":" + text(Octal::text(activity.novaPC())) +
-         ",\"pcMoving\":" + boolean(activity.isNovaPCMoving()) +
+         ",\"pcMoving\":" + booleanOf(activity.isNovaPCMoving()) +
          ",\"drives\":[" + drive("DP0", activity.lights(DiskUnit::DP0)) + "," + drive("DP1", activity.lights(DiskUnit::DP1)) + "]" +
          ",\"tridents\":[" + tridents(activity) + "]" +
          ",\"dac\":" + text(GroupedDigits::of(activity.dacSamples())) + "}";
@@ -46,9 +46,9 @@ std::string ActivityJSON::task(const AltoHardwareActivity& activity, Task task) 
 
 std::string ActivityJSON::drive(const std::string& name, const DiabloLights& lights) {
   return "{\"name\":" + text(name) +
-         ",\"read\":" + boolean(lights.isReading()) +
-         ",\"write\":" + boolean(lights.isWriting()) +
-         ",\"seek\":" + boolean(lights.isSeeking()) +
+         ",\"read\":" + booleanOf(lights.isReading()) +
+         ",\"write\":" + booleanOf(lights.isWriting()) +
+         ",\"seek\":" + booleanOf(lights.isSeeking()) +
          ",\"place\":[" + place(lights) + "]}";
 }
 
@@ -72,11 +72,11 @@ std::string ActivityJSON::tridents(const AltoHardwareActivity& activity) {
 
 std::string ActivityJSON::trident(int drive, const TridentLights& lights) {
   return "{\"name\":" + text("Trident " + std::to_string(drive)) +
-         ",\"read\":" + boolean(lights.isReading()) +
-         ",\"write\":" + boolean(lights.isWriting()) + "}";
+         ",\"read\":" + booleanOf(lights.isReading()) +
+         ",\"write\":" + booleanOf(lights.isWriting()) + "}";
 }
 
-std::string ActivityJSON::boolean(bool value) {
+std::string ActivityJSON::booleanOf(bool value) {
   return value ? "true" : "false";
 }
 

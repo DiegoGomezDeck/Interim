@@ -34,8 +34,9 @@ const PrintedPage& PrintTray::page(int index) const {
 
 std::vector<const PrintedPage*> PrintTray::sheetsPrintedBy(const Run& run) const {
   std::vector<const PrintedPage*> sheets;
-  for (const PrintedPage* const page : _pages) {
-    sheets.insert(run.lastSheetOnTop() ? sheets.begin() : sheets.end(), page);
+  const int                       last = pages() - 1;
+  for (int index = 0; index <= last; index++) {
+    sheets.push_back(&page(run.lastSheetOnTop() ? last - index : index));
   }
   return sheets;
 }

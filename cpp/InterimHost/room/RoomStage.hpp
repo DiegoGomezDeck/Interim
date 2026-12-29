@@ -69,6 +69,8 @@ private:
 
   bool growsAtWholePixels(const AltoPage& page) const;
 
+  const ScreenScaling& scalingAtWholePixels(const AltoPage& page) const;
+
   bool hasStop(int stop) const;
 
   bool step(int direction);

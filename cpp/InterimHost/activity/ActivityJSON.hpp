@@ -12,7 +12,7 @@
 
 class ActivityJSON {
 private:
-  static std::string boolean(bool value);
+  static std::string booleanOf(bool value);
 
   static std::string text(const std::string& value);
 

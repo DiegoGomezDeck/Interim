@@ -166,7 +166,7 @@ ScreenPlacement RoomStage::placementIn(const AltoPage& page, const RowLanes& lan
     case RoomStop::OVERVIEW:
       return OverviewArrangement(page, _machines, lanes).placement();
     case RoomStop::WHOLE_PIXELS:
-      return FocusArrangement(free, _machines, _focused.value(), growsAtWholePixels(page) ? static_cast<const ScreenScaling&>(WHOLE) : FILLING).placement();
+      return FocusArrangement(free, _machines, _focused.value(), scalingAtWholePixels(page)).placement();
     case RoomStop::FILL:
       return FocusArrangement(free, _machines, _focused.value(), FILLING).placement();
     case RoomStop::ALONE:
@@ -177,6 +177,13 @@ ScreenPlacement RoomStage::placementIn(const AltoPage& page, const RowLanes& lan
 
 bool RoomStage::growsAtWholePixels(const AltoPage& page) const {
   return isRoomOfOne() || FocusArrangement(page, _machines, _focused.value(), WHOLE).placement().zoom() >= LEAST_FOCUS_GROWTH * OverviewArrangement(page, _machines).placement().zoom();
+}
+
+const ScreenScaling& RoomStage::scalingAtWholePixels(const AltoPage& page) const {
+  if (growsAtWholePixels(page)) {
+    return WHOLE;
+  }
+  return FILLING;
 }
 
 PageRect RoomStage::cardOf(int machine, const PageSize& card) const {

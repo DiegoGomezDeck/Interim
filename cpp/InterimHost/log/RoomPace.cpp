@@ -73,11 +73,11 @@ double RoomPace::slowMillis() const {
 }
 
 const Speed& RoomPace::slowest() const {
-  int slowest = _late.begin()->first;
+  const Speed* slowest = nullptr;
   for (const auto& [machine, speed] : _late) {
-    if (speed.realTimeRatio() < _late.at(slowest).realTimeRatio()) {
-      slowest = machine;
+    if (slowest == nullptr || speed.realTimeRatio() < slowest->realTimeRatio()) {
+      slowest = &speed;
     }
   }
-  return _late.at(slowest);
+  return *slowest;
 }
