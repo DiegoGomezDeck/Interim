@@ -8,6 +8,7 @@
 #import "InfoView.h"
 #import "PageGeometry.hpp"
 #import "PanelPartView.h"
+#import "RoomSchematicView.h"
 #import "RoomScreensView.h"
 #import "TestRuns.hpp"
 #import "TileButton.h"
@@ -16,6 +17,8 @@
 
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
+#include "Room.hpp"
+#include "RoomMachine.hpp"
 #include "room/RoomFocus.hpp"
 #include "room/RoomStage.hpp"
 #include "room/RoomStop.hpp"
@@ -124,6 +127,40 @@ static const CGFloat  ROUNDING      = 0.01;
 - (void)testShowsTheScreenOfEveryAltoOfTheRoom {
   XCTAssertEqual(_firstScreen.superview, _view);
   XCTAssertEqual(_secondScreen.superview, _view);
+}
+
+- (void)wireTheRoom {
+  const std::vector<RoomMachine> machines({ RoomMachine("101", TestRuns::printing(), true), RoomMachine("102", TestRuns::printingOnHyType(), true) });
+  _stage->wire(RoomWiring::of(Room("Wired", "", "", "", false, {}, "", "", machines, {})));
+}
+
+- (RoomSchematicView*)schematicView {
+  for (UIView* view in _view.subviews) {
+    if ([view isKindOfClass:RoomSchematicView.class]) {
+      return (RoomSchematicView*) view;
+    }
+  }
+  return nil;
+}
+
+- (void)testDrawsTheCableAndTheDevicesUnderTheScreensOnlyWhenAskedAndNotInAltosOnly {
+  XCTAssertFalse(_view.offersWiring);
+  [self wireTheRoom];
+  XCTAssertTrue(_view.offersWiring);
+  [_view layoutIfNeeded];
+  XCTAssertEqualObjects(self.schematicView.deviceNames, @[]);
+  _view.showsWiring = YES;
+  [_view layoutIfNeeded];
+  XCTAssertEqualObjects(self.schematicView.deviceNames, (@[@"Dover", @"HyType"]));
+  XCTAssertEqualObjects(self.schematicView.accessibilityLabel, @"Ethernet, Dover, HyType");
+  XCTAssertFalse(self.schematicView.userInteractionEnabled);
+  XCTAssertEqual(_view.subviews.firstObject, self.schematicView);
+  _view.altosOnly = YES;
+  [_view layoutIfNeeded];
+  XCTAssertEqualObjects(self.schematicView.deviceNames, @[]);
+  _view.altosOnly = NO;
+  [_view layoutIfNeeded];
+  XCTAssertEqual(self.schematicView.deviceNames.count, (NSUInteger) 2);
 }
 
 - (void)testLetsTheBackgroundOfThePageShowAroundTheScreens {

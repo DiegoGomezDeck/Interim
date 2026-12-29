@@ -18,6 +18,7 @@
 @property(class, nonatomic, readonly) UIColor* unlitLamp;
 @property(class, nonatomic, readonly) UIColor* originalGround;
 @property(class, nonatomic, readonly) UIColor* swatchEdge;
+@property(class, nonatomic, readonly) UIColor* schematicInk;
 @property(class, nonatomic, readonly) UIColor* veil;
 @property(class, nonatomic, readonly) UIColor* header;
 @property(class, nonatomic, readonly) UIColor* button;

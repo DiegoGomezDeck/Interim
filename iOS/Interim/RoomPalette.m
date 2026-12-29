@@ -77,6 +77,10 @@ static const CGFloat LINE_ALPHA          = 0.28;
   return [self red:0x8b green:0x93 blue:0x9e];
 }
 
++ (UIColor*)schematicInk {
+  return self.background;
+}
+
 + (UIColor*)veil {
   return [UIColor colorWithWhite:0 alpha:VEIL_ALPHA];
 }

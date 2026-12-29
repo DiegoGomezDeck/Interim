@@ -85,6 +85,7 @@ static NSString* const RETURN = @"\r";
     [_pausedView.resumeButton addTarget:self action:@selector(askToPauseOrResume) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.storyButton addTarget:self action:@selector(askForTheStory) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.appearanceView.altosOnlyButton addTarget:self action:@selector(enterAltosOnly) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [_rightPanel.appearanceView.wiringSwitch addTarget:self action:@selector(showTheChosenWiring) forControlEvents:UIControlEventValueChanged];
     [_rightPanel.keyboardButton addTarget:self action:@selector(openOrCloseTheKeyboard) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.keysetButton addTarget:self action:@selector(openOrCloseTheKeyset) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.appearanceView.background addTarget:self action:@selector(showTheChosenBackground) forControlEvents:UIControlEventValueChanged];
@@ -228,6 +229,7 @@ static NSString* const RETURN = @"\r";
   }
   _screen                  = roomScreens;
   _roomScreens             = roomScreens;
+  [self offerTheWiringOf:roomScreens];
   [roomScreens.panelButton addTarget:self action:@selector(openThePanel) forControlEvents:UIControlEventPrimaryActionTriggered];
   [self showTheChosenBorder];
   _altos                   = (int) roomScreens.titleViews.count;
@@ -350,6 +352,15 @@ static NSString* const RETURN = @"\r";
 
 - (void)showTheChosenBorder {
   _roomScreens.borderColor = _rightPanel.appearanceView.border.chosen.color;
+}
+
+- (void)offerTheWiringOf:(RoomScreensView*)roomScreens {
+  _rightPanel.appearanceView.offersWiring = roomScreens.offersWiring;
+  [_rightPanel setNeedsLayout];
+}
+
+- (void)showTheChosenWiring {
+  _roomScreens.showsWiring = _rightPanel.appearanceView.wiringSwitch.on;
 }
 
 - (void)showInPlaceOfTheScreen:(UIView*)roomScreens {

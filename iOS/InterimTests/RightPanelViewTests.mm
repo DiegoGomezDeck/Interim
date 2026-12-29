@@ -44,6 +44,15 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
   [_view layoutIfNeeded];
 }
 
+- (void)testOffersTheCableAndTheDevicesOnlyInAWiredRoom {
+  const CGFloat height = [_view.appearanceView sizeThatFits:RIGHT_PANEL.size].height;
+  XCTAssertTrue(_view.appearanceView.wiringSwitch.hidden);
+  XCTAssertFalse(_view.appearanceView.wiringSwitch.on);
+  _view.appearanceView.offersWiring = YES;
+  XCTAssertFalse(_view.appearanceView.wiringSwitch.hidden);
+  XCTAssertGreaterThan([_view.appearanceView sizeThatFits:RIGHT_PANEL.size].height, height);
+}
+
 - (void)testHeadsThePanelWithTheButtonThatClosesItAndTheNameOfTheRoom {
   _view.nameLabel.text = @"Laurel and Ivy";
   XCTAssertEqual(_view.closeButton.buttonType, UIButtonTypeClose);

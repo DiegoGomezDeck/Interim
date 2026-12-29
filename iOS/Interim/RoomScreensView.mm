@@ -6,6 +6,7 @@
 #import "AltoTitleView.h"
 #import "PageGeometry.hpp"
 #import "PanelButtonView.h"
+#import "RoomSchematicView.h"
 
 #include "panels/AltoCardLayout.hpp"
 #include "panels/PageAboveKeyboard.hpp"
@@ -28,6 +29,7 @@ static const CGFloat        CARD_MARGINS = 8;
   std::shared_ptr<RoomStage> _stage;
   PinchGesture               _fingers;
   std::optional<int>         _toldFocus;
+  RoomSchematicView*         _schematicView;
 }
 
 - (instancetype)initWithScreenViews:(NSArray<AltoScreenView*>*)screenViews titles:(NSArray<AltoTitleView*>*)titles cards:(NSArray<AltoCardView*>*)cards stage:(std::shared_ptr<RoomStage>)stage {
@@ -39,10 +41,11 @@ static const CGFloat        CARD_MARGINS = 8;
     _toldFocus           = stage->focused();
     _titleViews          = titles;
     _panelButton         = [PanelButtonView button];
+    _schematicView       = [[RoomSchematicView alloc] initWithFrame:CGRectZero];
     _aloneColor          = UIColor.blackColor;
     self.backgroundColor = UIColor.clearColor;
     _stage->showPanelButton(true);
-    for (NSArray<UIView*>* views in @[screenViews, _titleViews, @[_panelButton], cards]) {
+    for (NSArray<UIView*>* views in @[@[_schematicView], screenViews, _titleViews, @[_panelButton], cards]) {
       for (UIView* view in views) {
         [self addSubview:view];
       }
@@ -89,6 +92,20 @@ static const CGFloat        CARD_MARGINS = 8;
   return _screenViews.count > 1;
 }
 
+- (BOOL)offersWiring {
+  return _stage->isWired();
+}
+
+- (void)setShowsWiring:(BOOL)showsWiring {
+  _showsWiring = showsWiring;
+  [self showTheWiring];
+  [self showTheStage];
+}
+
+- (void)showTheWiring {
+  _stage->showWiring(_showsWiring && !_altosOnly);
+}
+
 - (void)setAltosOnly:(BOOL)altosOnly {
   if (altosOnly == _altosOnly) {
     return;
@@ -96,6 +113,7 @@ static const CGFloat        CARD_MARGINS = 8;
   _altosOnly = altosOnly;
   _stage->showTitleBars(!altosOnly);
   _stage->showPanelButton(!altosOnly);
+  [self showTheWiring];
   [self showCard:nil];
   [self showTheStage];
 }
@@ -119,8 +137,10 @@ static const CGFloat        CARD_MARGINS = 8;
   for (NSUInteger machine = 0; machine < _screenViews.count; machine++) {
     [self placeMachine:machine by:placement];
   }
-  _panelButton.frame = PageGeometry::cgRectOf(_stage->panelButton());
-  _panelButton.alpha = _altosOnly ? 0 : 1;
+  _schematicView.frame = self.bounds;
+  _panelButton.frame   = PageGeometry::cgRectOf(_stage->panelButton());
+  _panelButton.alpha   = _altosOnly ? 0 : 1;
+  [_schematicView showSchematic:_stage->schematic()];
   [self placeTheCardBy:placement];
 }
 

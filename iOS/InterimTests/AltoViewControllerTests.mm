@@ -725,6 +725,15 @@ static std::string folderWithTheBackgroundImage() {
   }
 }
 
+- (void)testTheSwitchOfTheAppearanceShowsTheCableAndTheDevices {
+  RoomScreensView* roomScreens = [self showARoom];
+  UISwitch*        wiring      = [self rightPanelOf:_controller].appearanceView.wiringSwitch;
+  XCTAssertFalse(roomScreens.showsWiring);
+  wiring.on = YES;
+  [wiring sendActionsForControlEvents:UIControlEventValueChanged];
+  XCTAssertTrue(roomScreens.showsWiring);
+}
+
 - (void)testAltosOnlySaysHowToLeaveIt {
   [self showARoom];
   PassingNotice* notice = [self leavingNotice];

@@ -28,6 +28,8 @@ class RoomStage;
 @property(nonatomic, readonly) AltoCardView*            openCard;
 @property(nonatomic, readonly) BOOL                     hasOverview;
 @property(nonatomic, readonly) UIButton*                panelButton;
+@property(nonatomic, readonly) BOOL                     offersWiring;
+@property(nonatomic) BOOL                               showsWiring;
 @property(nonatomic) BOOL                               altosOnly;
 @property(nonatomic) UIColor*                           borderColor;
 @property(nonatomic) UIColor*                           aloneColor;
