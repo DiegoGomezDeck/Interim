@@ -7,6 +7,11 @@
 
 
 class SpeedText {
+private:
+  static std::string withOneDecimal(double value);
+
+  static std::string withTwoDecimals(double value);
+
 public:
   static std::string of(const Speed& speed);
 

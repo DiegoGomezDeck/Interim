@@ -1,26 +1,28 @@
 #include "SpeedText.hpp"
 
-#include <cstdio>
+#include "SharedMath.hpp"
 
 
 static const double MILLION = 1000000;
 
-static const int TEXT_SIZE = 64;
-
 std::string SpeedText::of(const Speed& speed) {
-  char text[TEXT_SIZE];
-  snprintf(text, sizeof(text), "%.1f Mcycles/s · ", speed.cyclesPerSecond() / MILLION);
-  return text + ratio(speed) + " real time";
+  return withOneDecimal(speed.cyclesPerSecond() / MILLION) + " Mcycles/s · " + ratio(speed) + " real time";
 }
 
 std::string SpeedText::ratio(const Speed& speed) {
-  char text[TEXT_SIZE];
-  snprintf(text, sizeof(text), "%.2f×", speed.realTimeRatio());
-  return text;
+  return withTwoDecimals(speed.realTimeRatio()) + "×";
 }
 
 std::string SpeedText::withFrameTime(const Speed& speed) {
-  char frameTime[TEXT_SIZE];
-  snprintf(frameTime, sizeof(frameTime), " · %.1f ms/frame", speed.millisPerFrame());
-  return of(speed) + frameTime;
+  return of(speed) + " · " + withOneDecimal(speed.millisPerFrame()) + " ms/frame";
+}
+
+std::string SpeedText::withOneDecimal(double value) {
+  const int tenths = SharedMath::roundToInt(value * 10);
+  return std::to_string(tenths / 10) + "." + std::to_string(tenths % 10);
+}
+
+std::string SpeedText::withTwoDecimals(double value) {
+  const int hundredths = SharedMath::roundToInt(value * 100);
+  return std::to_string(hundredths / 100) + "." + std::to_string(hundredths / 10 % 10) + std::to_string(hundredths % 10);
 }
