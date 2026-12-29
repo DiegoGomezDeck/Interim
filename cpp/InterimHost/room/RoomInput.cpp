@@ -21,10 +21,10 @@ bool RoomInput::isOption(int usage) {
 
 bool RoomInput::keyDown(int usage) {
   if (isOption(usage)) {
-    _optionsDown.insert(usage);
+    _optionsDown[usage] = true;
   }
   if (_codes.isCommand(usage)) {
-    _commandsDown.insert(usage);
+    _commandsDown[usage] = true;
   }
   if (!_commandsDown.empty()) {
     return false;

@@ -27,7 +27,7 @@ bool RoomPace::ran(int machine, const Speed& speed) {
 void RoomPace::measure(int machine, const Speed& speed) {
   _late.erase(machine);
   if (speed.isBelowRealTime()) {
-    _late.emplace(machine, speed);
+    _late.insert({ machine, speed });
   }
 }
 
@@ -59,7 +59,7 @@ void RoomPace::turn(double sinceMillis) {
 
 void RoomPace::stopped(int machine) {
   _late.erase(machine);
-  _stopped.insert(machine);
+  _stopped[machine] = true;
 }
 
 void RoomPace::started(int machine) {

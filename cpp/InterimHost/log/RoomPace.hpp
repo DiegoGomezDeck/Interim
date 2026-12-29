@@ -6,14 +6,13 @@
 
 #include <map>
 #include <optional>
-#include <set>
 
 
 class RoomPace {
 private:
   MillisClock* const    _clock;
   std::map<int, Speed>  _late;
-  std::set<int>         _stopped;
+  std::map<int, bool>   _stopped;
   bool                  _isSlow;
   std::optional<double> _turningSinceMillis;
   double                _slowSinceMillis;

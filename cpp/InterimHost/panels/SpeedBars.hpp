@@ -3,7 +3,7 @@
 
 #include "session/Speed.hpp"
 
-#include <deque>
+#include <vector>
 
 
 class SpeedBars {
@@ -11,7 +11,7 @@ private:
   static constexpr int    BARS      = 40;
   static constexpr double REAL_TIME = 1;
 
-  std::deque<Speed> _speeds;
+  std::vector<Speed> _speeds;
 
   const Speed& speedOf(int bar) const;
 

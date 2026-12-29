@@ -13,7 +13,7 @@ SpeedBars::SpeedBars() :
 void SpeedBars::add(const Speed& speed) {
   _speeds.push_back(speed);
   if (size() > BARS) {
-    _speeds.pop_front();
+    _speeds.erase(_speeds.begin());
   }
 }
 

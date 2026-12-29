@@ -5,7 +5,6 @@
 #include "panels/PageRect.hpp"
 
 #include <map>
-#include <set>
 
 
 class EdgePanels {
@@ -15,8 +14,8 @@ private:
 
   std::map<Edge, double> _thickness;
   std::map<Edge, Edge>   _sides;
-  std::set<Edge>         _open;
-  std::set<Edge>         _overlays;
+  std::map<Edge, bool>   _open;
+  std::map<Edge, bool>   _overlays;
 
   PageRect roomFor(Edge edge, const PageRect& page) const;
 

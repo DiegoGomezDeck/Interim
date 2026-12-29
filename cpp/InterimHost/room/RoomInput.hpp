@@ -10,7 +10,7 @@
 #include "room/RoomFocus.hpp"
 #include "room/RoomLock.hpp"
 
-#include <set>
+#include <map>
 #include <string>
 
 
@@ -19,14 +19,14 @@ private:
   static const int LEFT_OPTION  = 0xE2;
   static const int RIGHT_OPTION = 0xE6;
 
-  RoomFocus* const  _focus;
-  RoomLock* const   _lock;
-  const HIDKeyCodes _codes;
-  std::set<int>     _optionsDown;
-  std::set<int>     _commandsDown;
-  MouseEventButtons _buttons;
-  double            _owedX;
-  double            _owedY;
+  RoomFocus* const    _focus;
+  RoomLock* const     _lock;
+  const HIDKeyCodes   _codes;
+  std::map<int, bool> _optionsDown;
+  std::map<int, bool> _commandsDown;
+  MouseEventButtons   _buttons;
+  double              _owedX;
+  double              _owedY;
 
   static bool isOption(int usage);
 

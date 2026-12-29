@@ -9,7 +9,7 @@ void EdgePanels::add(Edge edge, double thickness) {
 
 void EdgePanels::addOverlay(Edge edge, double thickness) {
   add(edge, thickness);
-  _overlays.insert(edge);
+  _overlays[edge] = true;
 }
 
 void EdgePanels::resize(Edge edge, double thickness) {
@@ -41,7 +41,7 @@ bool EdgePanels::isOpen(Edge edge) const {
 
 void EdgePanels::open(Edge edge) {
   if (has(edge)) {
-    _open.insert(edge);
+    _open[edge] = true;
   }
 }
 
@@ -61,9 +61,12 @@ PageRect EdgePanels::roomFor(Edge edge, const PageRect& page) const {
     return page;
   }
   PageRect room = page;
-  for (auto below = _open.begin(); below != _open.end() && *below != edge; ++below) {
-    if (sideOf(*below) == Edge::BOTTOM) {
-      room = PanelEdge::of(Edge::BOTTOM).remainderOf(room, _thickness.at(*below));
+  for (const auto& [below, thickness] : _thickness) {
+    if (below == edge && isOpen(edge)) {
+      return room;
+    }
+    if (isOpen(below) && sideOf(below) == Edge::BOTTOM) {
+      room = PanelEdge::of(Edge::BOTTOM).remainderOf(room, thickness);
     }
   }
   return room;
