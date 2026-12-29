@@ -3,6 +3,7 @@
 #include "room/AloneArrangement.hpp"
 #include "room/FocusArrangement.hpp"
 #include "room/OverviewArrangement.hpp"
+#include "room/PanelButton.hpp"
 #include "screen/AntialiasedScaling.hpp"
 #include "screen/PixelPerfectScaling.hpp"
 
@@ -23,7 +24,8 @@ RoomStage::RoomStage(MachineFocus* focus, int machines, const PageSize& alto) :
   _stop(machines == 1 ? RoomStop::FILL : RoomStop::OVERVIEW),
   _stopWithFocus(RoomStop::FILL),
   _stopBeforeAlone(_stop),
-  _focused()
+  _focused(),
+  _hasPanelButton(false)
 {
   if (isRoomOfOne()) {
     _focused = 0;
@@ -49,35 +51,59 @@ void RoomStage::showTitleBars(bool shown) {
   _window = _window.withTitleBars(titleBars);
 }
 
-std::unique_ptr<RoomArrangement> RoomStage::arrangementAt(RoomStop stop) const {
+void RoomStage::showPanelButton(bool shown) {
+  _hasPanelButton = shown;
+}
+
+PageRect RoomStage::panelButton() const {
+  return PanelButton(pageAt(_stop).rect()).frame();
+}
+
+const AltoPage& RoomStage::pageAt(RoomStop stop) const {
+  return stop == RoomStop::ALONE ? _window : _page;
+}
+
+ScreenPlacement RoomStage::placement() const {
+  return placementAt(_stop);
+}
+
+ScreenPlacement RoomStage::placementAt(RoomStop stop) const {
+  const AltoPage&       page   = pageAt(stop);
+  const PanelButton     button = PanelButton(page.rect());
+  const ScreenPlacement whole  = placementIn(page, stop);
+  if (!_hasPanelButton || !whole.reaches(button.frame())) {
+    return whole;
+  }
+  const ScreenPlacement above  = placementIn(page.withRect(button.pageAbove()), stop);
+  const ScreenPlacement beside = placementIn(page.withRect(button.pageBeside()), stop);
+  return beside.isLargerThan(above) ? beside : above;
+}
+
+ScreenPlacement RoomStage::placementIn(const AltoPage& page, RoomStop stop) const {
+  return arrangementIn(page, stop)->placement();
+}
+
+std::unique_ptr<RoomArrangement> RoomStage::arrangementIn(const AltoPage& page, RoomStop stop) const {
   switch (stop) {
     case RoomStop::OVERVIEW:
-      return std::make_unique<OverviewArrangement>(_page, _machines);
+      return std::make_unique<OverviewArrangement>(page, _machines);
     case RoomStop::WHOLE_PIXELS:
-      return growsAtWholePixels() ? focusedIn(WHOLE) : focusedIn(FILLING);
+      return std::make_unique<FocusArrangement>(page, _machines, _focused.value(), growsAtWholePixels(page) ? static_cast<const ScreenScaling&>(WHOLE) : FILLING);
     case RoomStop::FILL:
-      return focusedIn(FILLING);
+      return std::make_unique<FocusArrangement>(page, _machines, _focused.value(), FILLING);
     case RoomStop::ALONE:
-      return std::make_unique<AloneArrangement>(_window, _focused.value());
+      return std::make_unique<AloneArrangement>(page, _focused.value());
   }
   return nullptr;
 }
 
-std::unique_ptr<RoomArrangement> RoomStage::focusedIn(const ScreenScaling& scaling) const {
-  return std::make_unique<FocusArrangement>(_page, _machines, _focused.value(), scaling);
-}
-
-bool RoomStage::growsAtWholePixels() const {
-  return isRoomOfOne() || focusedIn(WHOLE)->placement().zoom() >= LEAST_FOCUS_GROWTH * arrangementAt(RoomStop::OVERVIEW)->placement().zoom();
-}
-
-ScreenPlacement RoomStage::placement() const {
-  return arrangementAt(_stop)->placement();
+bool RoomStage::growsAtWholePixels(const AltoPage& page) const {
+  return isRoomOfOne() || FocusArrangement(page, _machines, _focused.value(), WHOLE).placement().zoom() >= LEAST_FOCUS_GROWTH * placementIn(page, RoomStop::OVERVIEW).zoom();
 }
 
 PageRect RoomStage::cardOf(int machine, const PageSize& card) const {
   const PageRect  frame = placement().frameOf(machine);
-  const PageRect& page  = _stop == RoomStop::ALONE ? _window.rect() : _page.rect();
+  const PageRect& page  = pageAt(_stop).rect();
   const double    left  = std::max(page.minX(), std::min(frame.minX() + CARD_INSET, page.maxX() - card.width() - CARD_INSET));
   const double    top   = std::max(page.minY(), std::min(frame.minY() + CARD_INSET, page.maxY() - card.height() - CARD_INSET));
   return PageRect(PagePoint(left, top), card);
@@ -143,7 +169,7 @@ bool RoomStage::turn(PinchTurn turn, const PagePoint& point) {
 bool RoomStage::step(int direction) {
   const ScreenPlacement shown = placement();
   for (int stop = static_cast<int>(_stop) + direction; hasStop(stop); stop += direction) {
-    if (!(arrangementAt(static_cast<RoomStop>(stop))->placement() == shown)) {
+    if (!(placementAt(static_cast<RoomStop>(stop)) == shown)) {
       stopAt(static_cast<RoomStop>(stop));
       return true;
     }

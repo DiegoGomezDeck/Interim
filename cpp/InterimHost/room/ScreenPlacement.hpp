@@ -29,6 +29,8 @@ public:
 
   std::optional<int> machineAt(const PagePoint& point) const;
 
+  bool reaches(const PageRect& place) const;
+
   bool isLargerThan(const ScreenPlacement& other) const;
 
   bool operator==(const ScreenPlacement& other) const;

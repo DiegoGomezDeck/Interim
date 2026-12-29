@@ -35,6 +35,8 @@ public:
 
   bool contains(const PagePoint& point) const;
 
+  bool meets(const PageRect& other) const;
+
   bool operator==(const PageRect& other) const;
 
 };

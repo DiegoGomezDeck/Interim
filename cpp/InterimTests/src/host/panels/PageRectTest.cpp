@@ -46,3 +46,11 @@ TEST_CASE("PagePoint is equal to another at the same place only") {
   CHECK_FALSE(PagePoint(1, 2) == PagePoint(0, 2));
   CHECK_FALSE(PagePoint(1, 2) == PagePoint(1, 0));
 }
+
+TEST_CASE("PageRect meets another one that takes part of its place, and not one that only touches it") {
+  const PageRect rect(10, 10, 20, 20);
+  CHECK(rect.meets(PageRect(29, 29, 20, 20)));
+  CHECK(rect.meets(PageRect(0, 15, 100, 5)));
+  CHECK_FALSE(rect.meets(PageRect(30, 10, 20, 20)));
+  CHECK_FALSE(rect.meets(PageRect(10, 0, 20, 10)));
+}

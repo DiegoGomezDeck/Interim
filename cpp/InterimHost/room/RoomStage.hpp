@@ -29,16 +29,21 @@ private:
   RoomStop            _stopWithFocus;
   RoomStop            _stopBeforeAlone;
   std::optional<int>  _focused;
+  bool                _hasPanelButton;
 
   bool isRoomOfOne() const;
 
   bool hasMachine(int machine) const;
 
-  std::unique_ptr<RoomArrangement> arrangementAt(RoomStop stop) const;
+  const AltoPage& pageAt(RoomStop stop) const;
 
-  std::unique_ptr<RoomArrangement> focusedIn(const ScreenScaling& scaling) const;
+  ScreenPlacement placementAt(RoomStop stop) const;
 
-  bool growsAtWholePixels() const;
+  ScreenPlacement placementIn(const AltoPage& page, RoomStop stop) const;
+
+  std::unique_ptr<RoomArrangement> arrangementIn(const AltoPage& page, RoomStop stop) const;
+
+  bool growsAtWholePixels(const AltoPage& page) const;
 
   bool hasStop(int stop) const;
 
@@ -58,6 +63,10 @@ public:
   void resize(const PageRect& page, const PageRect& window, double pixelsPerPoint);
 
   void showTitleBars(bool shown);
+
+  void showPanelButton(bool shown);
+
+  PageRect panelButton() const;
 
   ScreenPlacement placement() const;
 

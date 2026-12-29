@@ -27,3 +27,10 @@ TEST_CASE("ScreenPlacement finds the Alto whose screen a point is on, none in a 
   CHECK_FALSE(placement.machineAt(PagePoint(150, 100)).has_value());
   CHECK_FALSE(placement.machineAt(PagePoint(31, 30)).has_value());
 }
+
+TEST_CASE("ScreenPlacement reaches a place that a screen or its title takes part of") {
+  const ScreenPlacement placement({ { 0, TitledScreen(PageRect(100, 100, 200, 300), TitleBars::shown().above()) } }, 1);
+  CHECK(placement.reaches(PageRect(290, 390, 44, 44)));
+  CHECK(placement.reaches(PageRect(100, 60, 44, 10)));
+  CHECK_FALSE(placement.reaches(PageRect(300, 400, 44, 44)));
+}

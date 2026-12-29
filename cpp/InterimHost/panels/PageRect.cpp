@@ -53,6 +53,10 @@ bool PageRect::contains(const PagePoint& point) const {
   return point.x() >= minX() && point.x() < maxX() && point.y() >= minY() && point.y() < maxY();
 }
 
+bool PageRect::meets(const PageRect& other) const {
+  return minX() < other.maxX() && other.minX() < maxX() && minY() < other.maxY() && other.minY() < maxY();
+}
+
 bool PageRect::operator==(const PageRect& other) const {
   return _corner == other._corner && width() == other.width() && height() == other.height();
 }

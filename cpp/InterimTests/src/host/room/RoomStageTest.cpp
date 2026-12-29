@@ -6,6 +6,7 @@
 #include "room/AloneArrangement.hpp"
 #include "room/FocusArrangement.hpp"
 #include "room/OverviewArrangement.hpp"
+#include "room/PanelButton.hpp"
 #include "room/RoomStage.hpp"
 #include "screen/AntialiasedScaling.hpp"
 #include "screen/PixelPerfectScaling.hpp"
@@ -233,4 +234,42 @@ TEST_CASE("RoomStage counts the title bars of the Altos in its placement while t
   stage.toggleAlone(1);
   stage.showTitleBars(true);
   CHECK(stage.placement() == OverviewArrangement(IPAD_LANDSCAPE, 4).placement());
+}
+
+TEST_CASE("RoomStage leaves the Altos where they are while its panel button reaches none") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 1, ALTO);
+  putOn(IPAD_LANDSCAPE, 2, &stage);
+  stage.showPanelButton(true);
+  CHECK(stage.placement() == FocusArrangement(IPAD_LANDSCAPE, 1, 0, FILL).placement());
+  CHECK(stage.panelButton() == PanelButton(IPAD_LANDSCAPE.rect()).frame());
+}
+
+TEST_CASE("RoomStage makes room for its panel button above it or at its left, where the Altos are larger, and gives the Altos the whole page back without it") {
+  MachineFocusSpy focus;
+  RoomStage       upright(&focus, 1, ALTO);
+  putOn(IPAD_PORTRAIT, 2, &upright);
+  upright.showPanelButton(true);
+  const PanelButton button(IPAD_PORTRAIT.rect());
+  CHECK(upright.placement() == FocusArrangement(IPAD_PORTRAIT.withRect(button.pageAbove()), 1, 0, FILL).placement());
+  CHECK_FALSE(upright.placement().reaches(button.frame()));
+  upright.showPanelButton(false);
+  CHECK(upright.placement() == FocusArrangement(IPAD_PORTRAIT, 1, 0, FILL).placement());
+
+  const AltoPage overTheKeyboard(PageRect(0, 0, 440, 600), ALTO, 3);
+  RoomStage      low(&focus, 1, ALTO);
+  putOn(overTheKeyboard, 3, &low);
+  low.showPanelButton(true);
+  CHECK(low.placement() == FocusArrangement(overTheKeyboard.withRect(PanelButton(overTheKeyboard.rect()).pageBeside()), 1, 0, FILL).placement());
+}
+
+TEST_CASE("RoomStage puts its panel button in the whole window while an Alto is alone, and makes room for it there too") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 2, ALTO);
+  const PageRect  window(0, 0, 834, 1194);
+  stage.resize(PageRect(0, 0, 834, 1000), window, 2);
+  stage.showPanelButton(true);
+  stage.toggleAlone(1);
+  CHECK(stage.panelButton() == PanelButton(window).frame());
+  CHECK(stage.placement() == AloneArrangement(IPAD_PORTRAIT.withRect(PanelButton(window).pageAbove()), 1).placement());
 }
