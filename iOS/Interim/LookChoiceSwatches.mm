@@ -82,6 +82,10 @@ static const CGFloat RING_RADIUS = 11;
   [self sendActionsForControlEvents:UIControlEventValueChanged];
 }
 
+- (NSUInteger)chosenIndex {
+  return [_choices indexOfObject:_chosen];
+}
+
 - (void)layoutSubviews {
   [super layoutSubviews];
   const AppearanceLayout layout(self.bounds.size.width);
@@ -97,7 +101,7 @@ static const CGFloat RING_RADIUS = 11;
 }
 
 - (void)ringTheChosenOne {
-  const CGRect  swatch = _swatches[[_choices indexOfObject:_chosen]].frame;
+  const CGRect  swatch = _swatches[self.chosenIndex].frame;
   const CGSize  size   = _chosen.swatch.size;
   const CGFloat around = RING_WIDTH + RING_GAP;
   _ring.bounds = CGRectMake(0, 0, size.width + 2 * around, size.height + 2 * around);

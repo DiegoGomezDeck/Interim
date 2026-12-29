@@ -1,17 +1,26 @@
 #include "TitledScreen.hpp"
 
-TitledScreen::TitledScreen(const PageRect& frame, const TitlePlace& title) :
-  _frame(frame),
+TitledScreen::TitledScreen(const PageRect& screen, const TitlePlace& title) :
+  TitledScreen(AltoFrames::ofTheScreen(screen), title)
+{
+}
+
+TitledScreen::TitledScreen(const AltoFrames& frames, const TitlePlace& title) :
+  _frames(frames),
   _title(&title)
 {
 }
 
-const PageRect& TitledScreen::frame() const {
-  return _frame;
+TitledScreen TitledScreen::withFrames(const AltoFrames& frames) const {
+  return TitledScreen(frames, *_title);
+}
+
+const AltoFrames& TitledScreen::frames() const {
+  return _frames;
 }
 
 PageRect TitledScreen::title() const {
-  return _title->titleOf(_frame);
+  return _title->titleOf(_frames.monitor());
 }
 
 bool TitledScreen::hasTurnedTitle() const {
@@ -19,5 +28,5 @@ bool TitledScreen::hasTurnedTitle() const {
 }
 
 bool TitledScreen::operator==(const TitledScreen& other) const {
-  return _title == other._title && _frame == other._frame;
+  return _title == other._title && _frames == other._frames;
 }

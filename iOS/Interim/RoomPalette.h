@@ -25,4 +25,6 @@
 @property(class, nonatomic, readonly) UIColor* buttonBorder;
 @property(class, nonatomic, readonly) UIColor* line;
 
++ (UIColor*)colorOf:(int)rgb;
+
 @end

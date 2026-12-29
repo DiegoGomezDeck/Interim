@@ -35,6 +35,10 @@ AltoPage AltoPage::withTitleBars(const TitleBars& titleBars) const {
   return AltoPage(_rect, _alto, _pixelsPerPoint, titleBars);
 }
 
+AltoPage AltoPage::withAlto(const PageSize& alto) const {
+  return AltoPage(_rect, alto, _pixelsPerPoint, _titleBars);
+}
+
 AltoPage AltoPage::withRect(const PageRect& rect) const {
   return AltoPage(rect, _alto, _pixelsPerPoint, _titleBars);
 }

@@ -23,6 +23,7 @@ void RoomSchematicChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testDrawsThemOnlyInTheOverview(report); });
   checks.add([this](Report& report) { testDrawsTheDevicesOfTheOnlyAltoOfARun(report); });
   checks.add([this](Report& report) { testDrawsThemWithTheTitleBarsAndTheRoomButtonOffToo(report); });
+  checks.add([this](Report& report) { testDrawsEachAltoAroundItsScreenAsChosen(report); });
   checks.add([this](Report& report) { testOffersNothingWhereThereIsNothingToDraw(report); });
   checks.add([this](Report& report) { testDrawsTheSecondDriveOnceItHasAPackFromTheComputer(report); });
 }
@@ -99,6 +100,33 @@ void RoomSchematicChecks::testDrawsThemWithTheTitleBarsAndTheRoomButtonOffToo(Re
   const JSON shown = room->page().evaluate(SHOWN);
   report.check("room: the cable and the devices go only by their own switch: with the title bars and the room button off they are still drawn", shown["drops"] == JSON(2) && shown["devices"] == JSON::array({ "Dover", "Trident T-300" }), shown.stringify());
   room->checkNoPageErrors(report);
+}
+
+void RoomSchematicChecks::testDrawsEachAltoAroundItsScreenAsChosen(Report& report) const {
+  const std::string look = R"js(() => ({
+    boxes: document.querySelectorAll('#altoDrawing rect').length,
+    width: document.getElementById('altoScreen0').getBoundingClientRect().width,
+    chosen: document.querySelector('#roomAltos .chosen').textContent
+  }))js";
+  for (const std::string& json : { WIRED, RUN }) {
+    const auto room   = roomOf(json, Device::window(1440, 900));
+    const auto choose = [this, &room](const std::string& value) {
+      openTheAppearance(*room);
+      room->page().click("#roomAltos label:has([value='" + value + "'])");
+      room->page().waitForTimeout(MOVE_MILLIS);
+    };
+    const JSON screen = room->page().evaluate(look);
+    choose("1");
+    const JSON withKeyboard = room->page().evaluate(look);
+    choose("2");
+    const JSON whole = room->page().evaluate(look);
+    choose("0");
+    const JSON again = room->page().evaluate(look);
+    report.check("room: Altos, in Appearance, shows the screen of each Alto at first, or draws the Alto around it with its keyboard or whole, the screen smaller each time",
+                 screen["boxes"] == JSON(0) && screen["chosen"] == JSON("Screen") && again.stringify() == screen.stringify() && withKeyboard["boxes"].asNumber() > 0 && withKeyboard["chosen"] == JSON("With keyboard") && whole["boxes"].asNumber() > withKeyboard["boxes"].asNumber() && whole["chosen"] == JSON("Whole Alto") && screen["width"].asNumber() > withKeyboard["width"].asNumber() && withKeyboard["width"].asNumber() > whole["width"].asNumber(),
+                 JSON::array({ screen, withKeyboard, whole, again }).stringify());
+    room->checkNoPageErrors(report);
+  }
 }
 
 void RoomSchematicChecks::testOffersNothingWhereThereIsNothingToDraw(Report& report) const {

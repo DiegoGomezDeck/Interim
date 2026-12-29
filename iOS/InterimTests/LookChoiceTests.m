@@ -33,8 +33,12 @@
   XCTAssertEqualObjects(borders[2].color, UIColor.whiteColor);
 }
 
+- (void)testOffersTheScreenOfTheAltosFirstThenTheirKeyboardAndTheWholeAlto {
+  XCTAssertEqualObjects([self namesOf:[LookChoice altos]], (@[ @"Screen", @"With keyboard", @"Whole Alto" ]));
+}
+
 - (void)testShowsASwatchOfEachChoiceTheOnesWithoutAColorToo {
-  for (LookChoice* choice in [[LookChoice borders] arrayByAddingObjectsFromArray:[LookChoice backgroundsAtScale:2]]) {
+  for (LookChoice* choice in [[[LookChoice borders] arrayByAddingObjectsFromArray:[LookChoice backgroundsAtScale:2]] arrayByAddingObjectsFromArray:[LookChoice altos]]) {
     XCTAssertTrue(CGSizeEqualToSize(choice.swatch.size, CGSizeMake(32, 28)), @"%@", choice.name);
   }
 }

@@ -13,6 +13,10 @@ static const CGFloat LINE_ALPHA          = 0.28;
   return [UIColor colorWithRed:red / FULL_COMPONENT green:green / FULL_COMPONENT blue:blue / FULL_COMPONENT alpha:1];
 }
 
++ (UIColor*)colorOf:(int)rgb {
+  return [self red:rgb >> 16 green:(rgb >> 8) & 0xff blue:rgb & 0xff];
+}
+
 + (UIColor*)background {
   return [self red:0x12 green:0x14 blue:0x17];
 }

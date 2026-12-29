@@ -788,6 +788,14 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertFalse(roomScreens.showsWiring);
 }
 
+- (void)testTheAltosOfTheAppearanceChooseHowEachAltoIsDrawn {
+  RoomScreensView* roomScreens = [self showAWiredRoom];
+  XCTAssertTrue(roomScreens.portrait == AltoPortrait::SCREEN);
+  [[self rightPanelOf:_controller].appearanceView.altos chooseAt:2];
+  XCTAssertTrue(roomScreens.portrait == AltoPortrait::WHOLE);
+  XCTAssertFalse(_stage->drawing().empty());
+}
+
 - (void)testTheSwitchOfTheAppearanceIsOffWhereTheDevicesWouldMakeTheAltosMuchSmallerUntilItIsTurnedOn {
   RoomScreensView* roomScreens = [self showAWiredRoom];
   UISwitch*        wiring      = [self rightPanelOf:_controller].appearanceView.wiringSwitch;

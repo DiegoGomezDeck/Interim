@@ -210,6 +210,7 @@
       <div id="roomDesk">
         <div id="roomScreens" class="overview">
           <div id="roomSchematic"></div>
+          <svg id="altoDrawing" aria-hidden="true"></svg>
           <div id="roomBackdrop"></div>
           <ul id="roomChoice" aria-label="Where to start" hidden></ul>
         </div>
@@ -278,6 +279,14 @@
               <label class="switch"><span class="switchName">Title bars</span><input type="checkbox" role="switch" id="roomTitles" autocomplete="off" checked disabled></label>
               <label id="roomWiringChoice" class="switch" hidden><span class="switchName">Cable and devices<span>The Ethernet and what is plugged into each Alto</span></span><input type="checkbox" role="switch" id="roomWiring" autocomplete="off"></label>
               <label class="switch"><span class="switchName">Room button<span>The round one, and the other buttons and signs over the room</span></span><input type="checkbox" role="switch" id="roomButton" autocomplete="off" checked disabled></label>
+              <div id="roomAltos" class="look" role="radiogroup" aria-labelledby="roomAltosName">
+                <div class="lookName"><span id="roomAltosName">Altos</span><span class="chosen"></span></div>
+                <div class="choices">
+                  <label title="Screen"><input type="radio" name="roomAltos" value="0" aria-label="Screen" autocomplete="off" checked><svg class="swatch portrait" viewBox="0 0 32 28" aria-hidden="true"><rect class="paper" x="9" y="4" width="14" height="19"/></svg></label>
+                  <label title="With keyboard"><input type="radio" name="roomAltos" value="1" aria-label="With keyboard" autocomplete="off"><svg class="swatch portrait" viewBox="0 0 32 28" aria-hidden="true"><rect class="housing" x="10" y="2" width="12" height="15" rx="1.5"/><rect class="paper" x="12" y="4" width="8" height="10.5"/><rect class="housing" x="6" y="18" width="17" height="6" rx="1"/><rect class="housing" x="25" y="20" width="3" height="4" rx="1"/></svg></label>
+                  <label title="Whole Alto"><input type="radio" name="roomAltos" value="2" aria-label="Whole Alto" autocomplete="off"><svg class="swatch portrait" viewBox="0 0 32 28" aria-hidden="true"><rect class="housing" x="11" y="1" width="9" height="11" rx="1"/><rect class="paper" x="12.5" y="2.5" width="6" height="7.5"/><rect class="housing" x="9" y="13" width="13" height="3" rx=".5"/><rect class="housing" x="8" y="17" width="15" height="9.5" rx=".5"/><rect class="housing" x="24" y="13.5" width="2.5" height="3" rx=".5"/></svg></label>
+                </div>
+              </div>
               <div id="roomGrounds" class="look" role="radiogroup" aria-labelledby="roomGroundsName">
                 <div class="lookName"><span id="roomGroundsName">Background</span><span class="chosen"></span></div>
                 <div class="choices">
@@ -350,6 +359,7 @@
     <script src="alto-title.js"></script>
     <script src="hold-still.js"></script>
     <script src="room-button.js"></script>
+    <script src="alto-drawing.js"></script>
     <script src="room-schematic.js"></script>
     <script src="alto-off.js"></script>
     <script src="alto-activity.js"></script>
@@ -584,6 +594,7 @@
         roomRect   = rectOf(document.getElementById("roomScreens"));
         Module.resizeRoom(roomRect, roomWindow, window.devicePixelRatio);
         Module.showRoomTitleBars(document.getElementById("roomTitles").checked);
+        Module.drawRoomAltosAs(Number(document.querySelector("[name=roomAltos]:checked").value));
         Module.showRoomPanelButton(roomButton.isShown() && !isThePanelBesideTheRoom());
         document.getElementById("roomWiringChoice").hidden = !Module.isRoomWired();
         document.getElementById("roomWiring").checked = Module.isRoomWiringShown();
@@ -658,6 +669,7 @@
         screens.classList.toggle("alone", placement.alone);
         document.getElementById("roomOverview").disabled = isOverview;
         enableMouseButtons(!isOverview);
+        drawing.show(placement.drawing, roomRect);
         schematic.show(placement.schematic, roomRect);
         placeThePanelButton(placement.panelButton);
         closeTheCardOnceItsAltoLosesTheFocus(focused);
@@ -1360,6 +1372,7 @@
       var roomRect               = null;
       var roomWindow             = null;
       var pinch                  = RoomPinch(document.getElementById("roomScreens"), moveTheRoom, takeFromTheAlto);
+      var drawing                = AltoDrawing(document.getElementById("altoDrawing"));
       var schematic              = RoomSchematic(document.getElementById("roomSchematic"));
       var roomButton             = RoomButton(document.getElementById("roomPage"), document.getElementById("roomButton"), document.getElementById("roomHint"), isThePanelOpen, isOnTheBackground, takeFromTheAlto, moveTheRoomForWhatShows, giveTheAltoTheKeyboard);
       var help                   = HelpPanel(document.getElementById("roomGuide"), typeOn, goToTheTurn);
@@ -1410,6 +1423,7 @@
         Module.showRoomWiring(event.target.checked);
         moveTheRoomForWhatShows();
       });
+      document.getElementById("roomAltos").addEventListener("change", moveTheRoomForWhatShows);
       document.getElementById("roomTitles").addEventListener("change", showOrHideTheTitles);
       document.getElementById("roomPanelToggle").addEventListener("click", openOrCloseThePanel);
       document.getElementById("closeRoomPanel").addEventListener("click", closeThePanel);

@@ -5,6 +5,7 @@
 @interface LookChoiceSwatches : UIControl
 
 @property(nonatomic, readonly) LookChoice*         chosen;
+@property(nonatomic, readonly) NSUInteger          chosenIndex;
 @property(nonatomic, readonly) UILabel*            chosenLabel;
 @property(nonatomic, readonly) NSArray<UIButton*>* swatches;
 

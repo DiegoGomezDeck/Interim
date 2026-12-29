@@ -31,6 +31,24 @@ static const CGFloat SLASH        = 2;
   ];
 }
 
++ (NSArray<LookChoice*>*)altos {
+  return @[
+    [self altoNamed:@"Screen" housings:@[] paper:CGRectMake(9, 4, 14, 19)],
+    [self altoNamed:@"With keyboard" housings:@[[NSValue valueWithCGRect:CGRectMake(10, 2, 12, 15)], [NSValue valueWithCGRect:CGRectMake(6, 18, 17, 6)], [NSValue valueWithCGRect:CGRectMake(25, 20, 3, 4)]] paper:CGRectMake(12, 4, 8, 10.5)],
+    [self altoNamed:@"Whole Alto" housings:@[[NSValue valueWithCGRect:CGRectMake(11, 1, 9, 11)], [NSValue valueWithCGRect:CGRectMake(9, 13, 13, 3)], [NSValue valueWithCGRect:CGRectMake(8, 17, 15, 9.5)], [NSValue valueWithCGRect:CGRectMake(24, 13.5, 2.5, 3)]] paper:CGRectMake(12.5, 2.5, 6, 7.5)]
+  ];
+}
+
++ (instancetype)altoNamed:(NSString*)name housings:(NSArray<NSValue*>*)housings paper:(CGRect)paper {
+  return [self choiceNamed:name color:nil swatch:[self swatchPainted:^{
+    [self fill:SWATCH with:self.middleGray];
+    for (NSValue* housing in housings) {
+      [self fillAndEdge:housing.CGRectValue with:RoomPalette.beige];
+    }
+    [self fillAndEdge:paper with:UIColor.whiteColor];
+  }]];
+}
+
 + (UIColor*)middleGray {
   return [UIColor colorWithRed:MIDDLE_GRAY green:MIDDLE_GRAY blue:MIDDLE_GRAY alpha:1];
 }
@@ -90,6 +108,11 @@ static const CGFloat SLASH        = 2;
     [edge stroke];
   }];
   return [painted imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal];
+}
+
++ (void)fillAndEdge:(CGRect)rect with:(UIColor*)color {
+  [self fill:rect with:RoomPalette.schematicInk];
+  [self fill:CGRectInset(rect, EDGE, EDGE) with:color];
 }
 
 + (void)fill:(CGRect)rect with:(UIColor*)color {

@@ -160,8 +160,8 @@ TEST_CASE("RoomSchematic puts the devices of an Alto side by side under its scre
 }
 
 TEST_CASE("RoomSchematic names a device only where its name fits") {
-  CHECK(PlacedDevice(AltoDevice(DeviceKind::TRIDENT, "Trident T-300"), PageRect(0, 0, 200, 267), 0, 2, false).hasName());
-  CHECK_FALSE(PlacedDevice(AltoDevice(DeviceKind::TRIDENT, "Trident T-300"), PageRect(0, 0, 137, 183), 0, 2, false).hasName());
+  CHECK(PlacedDevice(AltoDevice(DeviceKind::TRIDENT, "Trident T-300"), AltoFrames::ofTheScreen(PageRect(0, 0, 200, 267)), 0, 2, false).hasName());
+  CHECK_FALSE(PlacedDevice(AltoDevice(DeviceKind::TRIDENT, "Trident T-300"), AltoFrames::ofTheScreen(PageRect(0, 0, 137, 183)), 0, 2, false).hasName());
 }
 
 TEST_CASE("RoomSchematic of a room of two is only in the overview: with an Alto focused nothing is drawn and the screens are as without it") {

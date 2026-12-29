@@ -3,6 +3,7 @@
 
 #include "panels/PageRect.hpp"
 #include "room/AltoDevice.hpp"
+#include "room/AltoFrames.hpp"
 
 
 class PlacedDevice {
@@ -18,11 +19,12 @@ private:
 
   AltoDevice _device;
   PagePoint  _plug;
+  double     _lead;
   double     _slot;
   bool       _isBeside;
 
 public:
-  PlacedDevice(const AltoDevice& device, const PageRect& screen, int place, int devices, bool isBeside);
+  PlacedDevice(const AltoDevice& device, const AltoFrames& alto, int place, int devices, bool isBeside);
 
   const AltoDevice& device() const;
 

@@ -26,13 +26,14 @@ static NSString* const WIRING_DETAIL = @"The Ethernet and what is plugged into e
     _titleBars  = [[SwitchRowView alloc] initWithName:TITLE_BARS detail:@""];
     _wiring     = [[SwitchRowView alloc] initWithName:WIRING detail:WIRING_DETAIL];
     _roomButton = [[SwitchRowView alloc] initWithName:@(RoomButton::name().c_str()) detail:@(RoomButton::detail().c_str())];
+    _altos      = [[LookChoiceSwatches alloc] initWithTitle:@"Altos" choices:[LookChoice altos]];
     _background = [[LookChoiceSwatches alloc] initWithTitle:@"Background" choices:[LookChoice backgroundsAtScale:self.traitCollection.displayScale]];
     _border     = [[LookChoiceSwatches alloc] initWithTitle:@"Border" choices:[LookChoice borders]];
     [_border chooseAt:BLACK_BORDER];
     self.titleBarsSwitch.on  = YES;
     self.roomButtonSwitch.on = YES;
     self.offersWiring        = NO;
-    for (UIView* piece in @[_titleBars, _wiring, _roomButton, _background, _border]) {
+    for (UIView* piece in @[_titleBars, _wiring, _roomButton, _altos, _background, _border]) {
       [self addSubview:piece];
     }
   }
@@ -67,8 +68,9 @@ static NSString* const WIRING_DETAIL = @"The Ethernet and what is plugged into e
   _titleBars.frame  = PageGeometry::cgRectOf(layout.titleBarsFrame());
   _wiring.frame     = PageGeometry::cgRectOf(layout.wiringFrame());
   _roomButton.frame = PageGeometry::cgRectOf(layout.roomButtonFrame());
-  _background.frame = PageGeometry::cgRectOf(layout.lookFrame(0));
-  _border.frame     = PageGeometry::cgRectOf(layout.lookFrame(1));
+  _altos.frame      = PageGeometry::cgRectOf(layout.lookFrame(0));
+  _background.frame = PageGeometry::cgRectOf(layout.lookFrame(1));
+  _border.frame     = PageGeometry::cgRectOf(layout.lookFrame(2));
 }
 
 @end

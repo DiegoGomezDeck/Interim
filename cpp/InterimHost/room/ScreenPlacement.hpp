@@ -19,7 +19,11 @@ public:
 
   double zoom() const;
 
+  const std::map<int, TitledScreen>& screens() const;
+
   bool shows(int machine) const;
+
+  const AltoFrames& framesOf(int machine) const;
 
   PageRect frameOf(int machine) const;
 

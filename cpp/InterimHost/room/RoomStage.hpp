@@ -4,7 +4,10 @@
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
+#include "room/AltoDrawing.hpp"
 #include "room/AltoPage.hpp"
+#include "room/AltoPortrait.hpp"
+#include "room/DrawnBox.hpp"
 #include "room/MachineFocus.hpp"
 #include "room/PinchTurn.hpp"
 #include "room/RoomArrangement.hpp"
@@ -16,6 +19,7 @@
 
 #include <memory>
 #include <optional>
+#include <vector>
 
 
 class RoomStage {
@@ -35,6 +39,7 @@ private:
   bool                _hasPanelButton;
   RoomWiring          _wiring;
   std::optional<bool> _wiringChoice;
+  AltoPortrait        _portrait;
 
   bool isRoomOfOne() const;
 
@@ -45,6 +50,8 @@ private:
   ScreenPlacement placementAt(RoomStop stop) const;
 
   ScreenPlacement placementWith(const RoomWiring& wiring, RoomStop stop) const;
+
+  AltoDrawing drawingAt(RoomStop stop) const;
 
   bool showsTheWholeRoom(RoomStop stop) const;
 
@@ -92,6 +99,10 @@ public:
   bool isWiringShown() const;
 
   void showWiring(bool shown);
+
+  void drawAltosAs(AltoPortrait portrait);
+
+  std::vector<DrawnBox> drawing() const;
 
   RoomSchematic schematic() const;
 

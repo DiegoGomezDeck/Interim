@@ -15,12 +15,20 @@ double ScreenPlacement::zoom() const {
   return _zoom;
 }
 
+const std::map<int, TitledScreen>& ScreenPlacement::screens() const {
+  return _screens;
+}
+
+const AltoFrames& ScreenPlacement::framesOf(int machine) const {
+  return _screens.at(machine).frames();
+}
+
 bool ScreenPlacement::shows(int machine) const {
   return _screens.count(machine) > 0;
 }
 
 PageRect ScreenPlacement::frameOf(int machine) const {
-  return _screens.at(machine).frame();
+  return framesOf(machine).screen();
 }
 
 PageRect ScreenPlacement::titleOf(int machine) const {
@@ -33,7 +41,7 @@ bool ScreenPlacement::hasTurnedTitle(int machine) const {
 
 std::optional<int> ScreenPlacement::machineAt(const PagePoint& point) const {
   for (const auto& [machine, screen] : _screens) {
-    if (screen.frame().contains(point)) {
+    if (screen.frames().body().contains(point)) {
       return machine;
     }
   }
@@ -42,7 +50,7 @@ std::optional<int> ScreenPlacement::machineAt(const PagePoint& point) const {
 
 bool ScreenPlacement::reaches(const PageRect& place) const {
   return std::any_of(_screens.begin(), _screens.end(), [&place](const auto& shown) {
-    return shown.second.frame().meets(place) || shown.second.title().meets(place);
+    return shown.second.frames().body().meets(place) || shown.second.title().meets(place);
   });
 }
 

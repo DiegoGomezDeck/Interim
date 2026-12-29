@@ -1,6 +1,7 @@
 #import "RoomScreensView.h"
 
 #import "AltoCardView.h"
+#import "AltoDrawingView.h"
 #import "AltoScreenView.h"
 #import "AltoSpeedView.h"
 #import "AltoTitleView.h"
@@ -30,6 +31,7 @@ static const CGFloat        CARD_MARGINS = 8;
   PinchGesture               _fingers;
   std::optional<int>         _toldFocus;
   RoomSchematicView*         _schematicView;
+  AltoDrawingView*           _drawingView;
 }
 
 - (instancetype)initWithScreenViews:(NSArray<AltoScreenView*>*)screenViews titles:(NSArray<AltoTitleView*>*)titles cards:(NSArray<AltoCardView*>*)cards stage:(std::shared_ptr<RoomStage>)stage {
@@ -42,12 +44,13 @@ static const CGFloat        CARD_MARGINS = 8;
     _titleViews          = titles;
     _panelButton         = [PanelButtonView button];
     _schematicView       = [[RoomSchematicView alloc] initWithFrame:CGRectZero];
+    _drawingView         = [[AltoDrawingView alloc] initWithFrame:CGRectZero];
     _aloneColor          = UIColor.blackColor;
     self.backgroundColor = UIColor.clearColor;
     _showsTitles         = YES;
     _showsRoomButton     = YES;
     _stage->showPanelButton(true);
-    for (NSArray<UIView*>* views in @[@[_schematicView], screenViews, _titleViews, @[_panelButton], cards]) {
+    for (NSArray<UIView*>* views in @[@[_schematicView, _drawingView], screenViews, _titleViews, @[_panelButton], cards]) {
       for (UIView* view in views) {
         [self addSubview:view];
       }
@@ -108,6 +111,12 @@ static const CGFloat        CARD_MARGINS = 8;
   [self showTheStage];
 }
 
+- (void)setPortrait:(AltoPortrait)portrait {
+  _portrait = portrait;
+  _stage->drawAltosAs(portrait);
+  [self showTheStage];
+}
+
 - (void)fitTheStage {
   const PageRect page = PageGeometry::rectOf(self.bounds);
   _stage->resize(page, page, self.traitCollection.displayScale);
@@ -165,9 +174,11 @@ static const CGFloat        CARD_MARGINS = 8;
     [self placeMachine:machine by:placement];
   }
   _schematicView.frame = self.bounds;
+  _drawingView.frame   = self.bounds;
   _panelButton.frame   = PageGeometry::cgRectOf(_stage->panelButton());
   _panelButton.alpha   = self.hasButtonsInSight ? 1 : 0;
   [_schematicView showSchematic:_stage->schematic()];
+  [_drawingView showBoxes:_stage->drawing()];
   [self placeTheCardBy:placement];
 }
 

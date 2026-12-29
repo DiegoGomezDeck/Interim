@@ -8,6 +8,7 @@
 @property(nonatomic, readonly) UISwitch*           wiringSwitch;
 @property(nonatomic, readonly) UISwitch*           roomButtonSwitch;
 @property(nonatomic) BOOL                          offersWiring;
+@property(nonatomic, readonly) LookChoiceSwatches* altos;
 @property(nonatomic, readonly) LookChoiceSwatches* background;
 @property(nonatomic, readonly) LookChoiceSwatches* border;
 

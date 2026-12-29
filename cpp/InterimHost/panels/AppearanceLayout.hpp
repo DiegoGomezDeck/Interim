@@ -18,7 +18,7 @@ private:
   static constexpr double NAME_GAP           = 8;
   static constexpr double SWATCHES_HEIGHT    = 44;
   static constexpr double LEAST_SWATCHES     = 270;
-  static constexpr int    LOOKS              = 2;
+  static constexpr int    LOOKS              = 3;
 
   const double _width;
   const bool   _offersWiring;

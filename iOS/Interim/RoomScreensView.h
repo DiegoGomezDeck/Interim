@@ -2,6 +2,8 @@
 
 #import <UIKit/UIKit.h>
 
+#include "room/AltoPortrait.hpp"
+
 #include <memory>
 
 @class AltoCardView;
@@ -30,6 +32,7 @@ class RoomStage;
 @property(nonatomic, readonly) UIButton*                panelButton;
 @property(nonatomic, readonly) BOOL                     offersWiring;
 @property(nonatomic) BOOL                               showsWiring;
+@property(nonatomic) AltoPortrait                       portrait;
 @property(nonatomic) BOOL                               showsTitles;
 @property(nonatomic) BOOL                               showsRoomButton;
 @property(nonatomic) BOOL                               altosOnly;

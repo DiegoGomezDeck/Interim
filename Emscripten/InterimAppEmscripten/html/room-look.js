@@ -13,6 +13,7 @@ function RoomLook(panel) {
     nameTheChoice(choices);
   }
 
+  listenTo(panel.querySelector("#roomAltos"), function() {});
   listenTo(panel.querySelector("#roomGrounds"), function(ground) { root.dataset.ground = ground; });
   listenTo(panel.querySelector("#roomBorders"), function(border) { root.dataset.border = border; });
 }

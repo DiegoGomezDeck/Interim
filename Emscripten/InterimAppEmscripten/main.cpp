@@ -37,6 +37,7 @@
 #include "panels/PowerOffQuestion.hpp"
 #include "panels/StartText.hpp"
 #include "room/RoomText.hpp"
+#include "room/AltoPortrait.hpp"
 #include "room/RoomWiring.hpp"
 #include "screen/FrameBufferScreen.hpp"
 #include "screen/ScreenRGBA.hpp"
@@ -291,6 +292,12 @@ static void wireRoom(const std::string& roomFile, const std::string& roomText, c
   if (roomPage != nullptr) {
     const Room room = RoomJSON::read(roomFile, roomText);
     roomPage->stage()->wire(RoomWiring::of(room, runsWithTheirPacks(room, drives)));
+  }
+}
+
+static void drawRoomAltosAs(int portrait) {
+  if (roomPage != nullptr) {
+    roomPage->stage()->drawAltosAs(static_cast<AltoPortrait>(portrait));
   }
 }
 
@@ -583,6 +590,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("showRoomPanelButton", &showRoomPanelButton);
   emscripten::function("wireRoom", &wireRoom);
   emscripten::function("isRoomWired", &isRoomWired);
+  emscripten::function("drawRoomAltosAs", &drawRoomAltosAs);
   emscripten::function("isRoomWiringShown", &isRoomWiringShown);
   emscripten::function("showRoomWiring", &showRoomWiring);
   emscripten::function("tapRoom", &tapRoom);

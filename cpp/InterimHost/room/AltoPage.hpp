@@ -30,6 +30,8 @@ public:
 
   AltoPage withTitleBars(const TitleBars& titleBars) const;
 
+  AltoPage withAlto(const PageSize& alto) const;
+
   AltoPage withRect(const PageRect& rect) const;
 
   double zoomFor(const ScreenScaling& scaling, double fitting) const;

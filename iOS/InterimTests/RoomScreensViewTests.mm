@@ -9,6 +9,7 @@
 #import "PageGeometry.hpp"
 #import "PanelPartView.h"
 #import "RoomSchematicView.h"
+#import "AltoDrawingView.h"
 #import "RoomScreensView.h"
 #import "TestRuns.hpp"
 #import "TileButton.h"
@@ -162,6 +163,30 @@ static const CGFloat  ROUNDING      = 0.01;
   _view.altosOnly = NO;
   [_view layoutIfNeeded];
   XCTAssertEqualObjects(self.schematicView.deviceNames, @[]);
+}
+
+- (AltoDrawingView*)drawingView {
+  for (UIView* view in _view.subviews) {
+    if ([view isKindOfClass:AltoDrawingView.class]) {
+      return (AltoDrawingView*) view;
+    }
+  }
+  return nil;
+}
+
+- (void)testDrawsEachAltoAroundItsSmallerScreenOnceAskedTo {
+  const CGFloat width = CGRectGetWidth(_firstScreen.frame);
+  XCTAssertEqual(self.drawingView.boxCount, (NSUInteger) 0);
+  XCTAssertFalse(self.drawingView.userInteractionEnabled);
+  _view.portrait = AltoPortrait::WHOLE;
+  [_view layoutIfNeeded];
+  XCTAssertGreaterThan(self.drawingView.boxCount, (NSUInteger) 0);
+  XCTAssertLessThan(CGRectGetWidth(_firstScreen.frame), width);
+  [self checkScreen:_firstScreen isAt:_stage->placement().frameOf(0)];
+  _view.portrait = AltoPortrait::SCREEN;
+  [_view layoutIfNeeded];
+  XCTAssertEqual(self.drawingView.boxCount, (NSUInteger) 0);
+  XCTAssertEqualWithAccuracy(CGRectGetWidth(_firstScreen.frame), width, 0.01);
 }
 
 - (void)testLetsTheBackgroundOfThePageShowAroundTheScreens {

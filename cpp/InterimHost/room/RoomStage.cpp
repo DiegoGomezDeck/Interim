@@ -27,7 +27,8 @@ RoomStage::RoomStage(MachineFocus* focus, int machines, const PageSize& alto) :
   _focused(),
   _hasPanelButton(false),
   _wiring(RoomWiring::none()),
-  _wiringChoice()
+  _wiringChoice(),
+  _portrait(AltoPortrait::SCREEN)
 {
   if (isRoomOfOne()) {
     _focused = 0;
@@ -88,6 +89,25 @@ void RoomStage::showWiring(bool shown) {
   _wiringChoice = shown;
 }
 
+void RoomStage::drawAltosAs(AltoPortrait portrait) {
+  _portrait = portrait;
+}
+
+AltoDrawing RoomStage::drawingAt(RoomStop stop) const {
+  return AltoDrawing::of(showsTheWholeRoom(stop) ? _portrait : AltoPortrait::SCREEN, _page.alto());
+}
+
+std::vector<DrawnBox> RoomStage::drawing() const {
+  const ScreenPlacement placed  = placement();
+  const AltoDrawing     drawing = drawingAt(_stop);
+  std::vector<DrawnBox> boxes;
+  for (const auto& [machine, screen] : placed.screens()) {
+    const std::vector<DrawnBox> alto = drawing.boxesIn(screen.frames().body());
+    boxes.insert(boxes.end(), alto.begin(), alto.end());
+  }
+  return boxes;
+}
+
 bool RoomStage::showsTheWholeRoom(RoomStop stop) const {
   return stop == RoomStop::OVERVIEW || (isRoomOfOne() && stop != RoomStop::ALONE);
 }
@@ -126,15 +146,16 @@ ScreenPlacement RoomStage::placementAt(RoomStop stop) const {
 }
 
 ScreenPlacement RoomStage::placementWith(const RoomWiring& wiring, RoomStop stop) const {
-  const RowLanes        lanes  = wiring.lanes();
-  const AltoPage&       page   = pageAt(stop);
-  const PanelButton     button = PanelButton(page.rect());
-  const ScreenPlacement whole  = arrangementIn(page, lanes, stop)->placement();
+  const RowLanes        lanes   = wiring.lanes();
+  const AltoDrawing     drawing = drawingAt(stop);
+  const AltoPage        page    = pageAt(stop).withAlto(drawing.size());
+  const PanelButton     button  = PanelButton(page.rect());
+  const ScreenPlacement whole   = drawing.drawnIn(pageAt(stop), arrangementIn(page, lanes, stop)->placement());
   if (!_hasPanelButton || !reachesThePanelButton(wiring, whole, stop)) {
     return whole;
   }
-  const ScreenPlacement above  = arrangementIn(page.withRect(button.pageAbove()), lanes, stop)->placement();
-  const ScreenPlacement beside = arrangementIn(page.withRect(button.pageBeside()), lanes, stop)->placement();
+  const ScreenPlacement above  = drawing.drawnIn(pageAt(stop), arrangementIn(page.withRect(button.pageAbove()), lanes, stop)->placement());
+  const ScreenPlacement beside = drawing.drawnIn(pageAt(stop), arrangementIn(page.withRect(button.pageBeside()), lanes, stop)->placement());
   return beside.isLargerThan(above) ? beside : above;
 }
 
@@ -158,7 +179,7 @@ bool RoomStage::growsAtWholePixels(const AltoPage& page) const {
 }
 
 PageRect RoomStage::cardOf(int machine, const PageSize& card) const {
-  const PageRect  frame = placement().frameOf(machine);
+  const PageRect  frame = placement().framesOf(machine).monitor();
   const PageRect& page  = pageAt(_stop).rect();
   const double    left  = std::max(page.minX(), std::min(frame.minX() + CARD_INSET, page.maxX() - card.width() - CARD_INSET));
   const double    top   = std::max(page.minY(), std::min(frame.minY() + CARD_INSET, page.maxY() - card.height() - CARD_INSET));

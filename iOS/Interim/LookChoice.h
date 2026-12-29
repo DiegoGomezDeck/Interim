@@ -10,4 +10,6 @@
 
 + (NSArray<LookChoice*>*)borders;
 
++ (NSArray<LookChoice*>*)altos;
+
 @end
