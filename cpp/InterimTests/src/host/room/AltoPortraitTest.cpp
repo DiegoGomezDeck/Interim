@@ -2,6 +2,7 @@
 
 #include "RoomJSON.hpp"
 #include "fakes/MachineFocusSpy.hpp"
+#include "fakes/SameScreens.hpp"
 #include "host/panels/GeometryPrinting.hpp"
 #include "host/room/ArrangementPages.hpp"
 #include "room/RoomStage.hpp"

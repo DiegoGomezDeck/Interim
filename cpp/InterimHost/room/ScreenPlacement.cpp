@@ -63,6 +63,11 @@ bool ScreenPlacement::isLargerThan(const ScreenPlacement& other) const {
   return _zoom > other._zoom + SAME_ZOOM;
 }
 
-bool ScreenPlacement::operator==(const ScreenPlacement& other) const {
-  return _screens == other._screens;
+bool ScreenPlacement::hasTheScreensOf(const ScreenPlacement& other) const {
+  for (const auto& [machine, screen] : _screens) {
+    if (!other.shows(machine) || !(other._screens.at(machine) == screen)) {
+      return false;
+    }
+  }
+  return _screens.size() == other._screens.size();
 }

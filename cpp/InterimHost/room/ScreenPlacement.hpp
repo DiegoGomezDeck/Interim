@@ -39,7 +39,7 @@ public:
 
   bool isLargerThan(const ScreenPlacement& other) const;
 
-  bool operator==(const ScreenPlacement& other) const;
+  bool hasTheScreensOf(const ScreenPlacement& other) const;
 
 };
 

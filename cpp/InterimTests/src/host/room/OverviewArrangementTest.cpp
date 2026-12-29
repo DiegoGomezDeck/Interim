@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "fakes/SameScreens.hpp"
 #include "host/room/ArrangementPages.hpp"
 #include "room/OverviewArrangement.hpp"
 

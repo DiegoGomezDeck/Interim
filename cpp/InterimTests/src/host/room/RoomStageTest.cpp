@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "fakes/MachineFocusSpy.hpp"
+#include "fakes/SameScreens.hpp"
 #include "host/panels/GeometryPrinting.hpp"
 #include "host/room/ArrangementPages.hpp"
 #include "room/AloneArrangement.hpp"

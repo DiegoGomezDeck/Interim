@@ -247,7 +247,7 @@ bool RoomStage::turn(PinchTurn turn, const PagePoint& point) {
 bool RoomStage::step(int direction) {
   const ScreenPlacement shown = placement();
   for (int stop = static_cast<int>(_stop) + direction; hasStop(stop); stop += direction) {
-    if (!(placementAt(static_cast<RoomStop>(stop)) == shown)) {
+    if (!placementAt(static_cast<RoomStop>(stop)).hasTheScreensOf(shown)) {
       stopAt(static_cast<RoomStop>(stop));
       return true;
     }
