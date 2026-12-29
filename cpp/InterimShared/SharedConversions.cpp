@@ -13,6 +13,10 @@ int SharedConversions::truncated(double value) {
   return (int) value;
 }
 
+double SharedConversions::toDouble(long long value) {
+  return (double) value;
+}
+
 int SharedConversions::codeOf(char character) {
   return (unsigned char) character;
 }

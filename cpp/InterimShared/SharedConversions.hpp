@@ -12,6 +12,8 @@ public:
 
   static int truncated(double value);
 
+  static double toDouble(long long value);
+
   static int codeOf(char character);
 
   static char charOf(int code);

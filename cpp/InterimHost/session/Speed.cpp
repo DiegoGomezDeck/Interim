@@ -1,11 +1,12 @@
 #include "Speed.hpp"
 
+#include "SharedConversions.hpp"
 #include "SharedMath.hpp"
 #include "timing/AltoTiming.hpp"
 
 
 static const double MILLIS_PER_SECOND      = 1000;
-static const double REAL_CYCLES_PER_SECOND = static_cast<double>(AltoTiming::CYCLES_PER_SECOND);
+static const double REAL_CYCLES_PER_SECOND = SharedConversions::toDouble(AltoTiming::CYCLES_PER_SECOND);
 static const double SHOWN_RATIO_STEPS      = 100;
 
 Speed::Speed(long long cycles, double millis, int frames, double frameMillis) :
@@ -25,7 +26,7 @@ double Speed::millis() const {
 }
 
 double Speed::cyclesPerSecond() const {
-  return static_cast<double>(_cycles) * MILLIS_PER_SECOND / _millis;
+  return SharedConversions::toDouble(_cycles) * MILLIS_PER_SECOND / _millis;
 }
 
 double Speed::realTimeRatio() const {
