@@ -19,26 +19,32 @@ AltoHardwareActivity::AltoHardwareActivity(AltoHardware* alto) :
   _frameStartNovaPC(0)
 {
   for (int drive = 0; drive < DRIVES; drive++) {
-    _disks[drive]    = new DiskActivity();
-    _isLoaded[drive] = false;
+    _disks[drive]  = new DiskActivity();
+    _lights[drive] = new DiabloLights(_disks[drive], &_tasks);
   }
   for (int drive = 0; drive < TRIDENT_DRIVES; drive++) {
-    _tridents[drive]        = new DiskActivity();
-    _isTridentLoaded[drive] = false;
+    _tridents[drive]      = new DiskActivity();
+    _tridentLights[drive] = new TridentLights(_tridents[drive]);
   }
   countEveryTaskButTheEmulator();
   startFrame();
 }
 
 AltoHardwareActivity::~AltoHardwareActivity() {
-  for (CountingTaskSpecificFunctions* functions : _countingFunctions) {
+  for (const CountingTaskSpecificFunctions* functions : _countingFunctions) {
     delete functions;
   }
-  for (CountingDiskPack* pack : _countingPacks) {
+  for (const CountingDiskPack* pack : _countingPacks) {
     delete pack;
   }
-  for (CountingAudioSink* sink : _countingSinks) {
+  for (const CountingAudioSink* sink : _countingSinks) {
     delete sink;
+  }
+  for (const DiabloLights* lights : _lights) {
+    delete lights;
+  }
+  for (const TridentLights* lights : _tridentLights) {
+    delete lights;
   }
   for (const DiskActivity* disk : _disks) {
     delete disk;
@@ -60,13 +66,13 @@ void AltoHardwareActivity::count(Task task) {
 }
 
 DiskPack* AltoHardwareActivity::counting(DiskUnit unit, DiskPack* pack) {
-  const int drive  = (int) unit;
-  _isLoaded[drive] = true;
+  const int drive = (int) unit;
+  _lights[drive]->load();
   return counting(pack, _disks[drive]);
 }
 
 DiskPack* AltoHardwareActivity::countingTrident(int drive, DiskPack* pack) {
-  _isTridentLoaded[drive] = true;
+  _tridentLights[drive]->load();
   return counting(pack, _tridents[drive]);
 }
 
@@ -124,13 +130,12 @@ bool AltoHardwareActivity::isNovaPCMoving() const {
   return novaPC() != _frameStartNovaPC;
 }
 
-DiabloLights AltoHardwareActivity::lights(DiskUnit unit) const {
-  const int drive = (int) unit;
-  return DiabloLights(_isLoaded[drive], *_disks[drive], _tasks.cycles(Task::KWD));
+const DiabloLights& AltoHardwareActivity::lights(DiskUnit unit) const {
+  return *_lights[(int) unit];
 }
 
-TridentLights AltoHardwareActivity::tridentLights(int drive) const {
-  return TridentLights(_isTridentLoaded[drive], *_tridents[drive]);
+const TridentLights& AltoHardwareActivity::tridentLights(int drive) const {
+  return *_tridentLights[drive];
 }
 
 int AltoHardwareActivity::dacSamples() const {

@@ -2,16 +2,19 @@
 #define DiabloLights_hpp
 
 #include "activity/DiskActivity.hpp"
+#include "activity/TaskActivity.hpp"
 
 
 class DiabloLights {
 private:
-  const bool         _loaded;
-  const DiskActivity _activity;
-  const int          _diskWordCycles;
+  const DiskActivity* const _activity;
+  const TaskActivity* const _tasks;
+  bool                      _isLoaded;
 
 public:
-  DiabloLights(bool loaded, const DiskActivity& activity, int diskWordCycles);
+  DiabloLights(const DiskActivity* activity, const TaskActivity* tasks);
+
+  void load();
 
   bool isLoaded() const;
 

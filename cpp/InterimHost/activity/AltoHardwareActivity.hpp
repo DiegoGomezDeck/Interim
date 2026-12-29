@@ -35,8 +35,8 @@ private:
   AudioActivity                               _audio;
   std::vector<CountingTaskSpecificFunctions*> _countingFunctions;
   std::vector<CountingDiskPack*>              _countingPacks;
-  bool                                        _isLoaded[DRIVES];
-  bool                                        _isTridentLoaded[TRIDENT_DRIVES];
+  DiabloLights*                               _lights[DRIVES];
+  TridentLights*                              _tridentLights[TRIDENT_DRIVES];
   std::vector<CountingAudioSink*>             _countingSinks;
   long long                                   _frameStartCycles;
   int                                         _frameStartNovaPC;
@@ -80,9 +80,9 @@ public:
 
   bool isNovaPCMoving() const;
 
-  DiabloLights lights(DiskUnit unit) const;
+  const DiabloLights& lights(DiskUnit unit) const;
 
-  TridentLights tridentLights(int drive) const;
+  const TridentLights& tridentLights(int drive) const;
 
   int dacSamples() const;
 

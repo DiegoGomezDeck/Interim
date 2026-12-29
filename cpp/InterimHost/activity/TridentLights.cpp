@@ -1,20 +1,24 @@
 #include "TridentLights.hpp"
 
 
-TridentLights::TridentLights(bool loaded, const DiskActivity& activity) :
-  _loaded(loaded),
-  _activity(activity)
+TridentLights::TridentLights(const DiskActivity* activity) :
+  _activity(activity),
+  _isLoaded(false)
 {
 }
 
+void TridentLights::load() {
+  _isLoaded = true;
+}
+
 bool TridentLights::isLoaded() const {
-  return _loaded;
+  return _isLoaded;
 }
 
 bool TridentLights::isReading() const {
-  return _activity.wordsRead() > 0 && !isWriting();
+  return _activity->wordsRead() > 0 && !isWriting();
 }
 
 bool TridentLights::isWriting() const {
-  return _activity.wordsWritten() > 0;
+  return _activity->wordsWritten() > 0;
 }

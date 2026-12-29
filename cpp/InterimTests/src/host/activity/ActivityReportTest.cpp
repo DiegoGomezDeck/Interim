@@ -2,13 +2,13 @@
 
 #include "activity/ActivityReport.hpp"
 #include "activity/AltoHardwareActivity.hpp"
-#include "activity/DiabloLights.hpp"
 #include "activity/DiskActivity.hpp"
 #include "activity/TridentLights.hpp"
 #include "audio/AudioDAC.hpp"
 #include "disk/PackGeometry.hpp"
 #include "fakes/AltoHardwareRig.hpp"
 #include "fakes/AudioSinkSpy.hpp"
+#include "fakes/DiabloLightsRig.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/TridentPackFake.hpp"
 #include "input/InputDevices.hpp"
@@ -82,16 +82,21 @@ TEST_CASE("ActivityReport shows the lamps of both Diablo drives, unlit and with 
 }
 
 TEST_CASE("ActivityReport lights the lamps of a drive that reads, writes or seeks and says the cylinder its heads are on") {
-  const bool        loaded = true;
-  const std::string place  = "cylinder \u2007" "12";
-  DiskActivity      reading;
-  DiskActivity      writing;
-  reading.readWord(11, 1, 3);
-  reading.readWord(12, 1, 3);
-  writing.wroteWord(12, 1, 3);
-  CHECK(ActivityReport::diablo("DP0", DiabloLights(loaded, DiskActivity(), 0)) == diablo("DP0", UNLIT, UNLIT, UNLIT, "loaded"));
-  CHECK(ActivityReport::diablo("DP0", DiabloLights(loaded, reading, 10)) == diablo("DP0", LIT, UNLIT, LIT, place));
-  CHECK(ActivityReport::diablo("DP1", DiabloLights(loaded, writing, 10)) == diablo("DP1", UNLIT, LIT, UNLIT, place));
+  const std::string place = "cylinder \u2007" "12";
+  DiabloLightsRig   idle;
+  DiabloLightsRig   reading;
+  DiabloLightsRig   writing;
+  idle.lights.load();
+  reading.lights.load();
+  writing.lights.load();
+  reading.disk.readWord(11, 1, 3);
+  reading.disk.readWord(12, 1, 3);
+  reading.runDiskWordTask();
+  writing.disk.wroteWord(12, 1, 3);
+  writing.runDiskWordTask();
+  CHECK(ActivityReport::diablo("DP0", idle.lights) == diablo("DP0", UNLIT, UNLIT, UNLIT, "loaded"));
+  CHECK(ActivityReport::diablo("DP0", reading.lights) == diablo("DP0", LIT, UNLIT, LIT, place));
+  CHECK(ActivityReport::diablo("DP1", writing.lights) == diablo("DP1", UNLIT, LIT, UNLIT, place));
 }
 
 TEST_CASE("ActivityReport shows each Trident drive that holds a pack after the Diablo drives, with its two lamps") {
@@ -103,7 +108,7 @@ TEST_CASE("ActivityReport shows each Trident drive that holds a pack after the D
   const std::vector<ActivityDrive> drives = ActivityReport(alto.activity).drives();
   REQUIRE(drives.size() == 3);
   CHECK(drives[2] == trident("Trident 3", UNLIT, UNLIT));
-  CHECK(ActivityReport::trident("Trident 1", TridentLights(true, reading)) == trident("Trident 1", LIT, UNLIT));
+  CHECK(ActivityReport::trident("Trident 1", TridentLights(&reading)) == trident("Trident 1", LIT, UNLIT));
 }
 
 TEST_CASE("ActivityReport details the cycles of each named task, their thousands apart, and of an unused one only when it ran") {

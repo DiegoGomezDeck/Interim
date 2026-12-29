@@ -250,3 +250,14 @@ TEST_CASE("AltoHardwareActivity counts the pack the Alto loads into a Trident dr
   activity.startFrame();
   CHECK_FALSE(activity.tridentLights(0).isReading());
 }
+
+TEST_CASE("AltoHardwareActivity gives the same lights of each drive every time, so asking for them in each frame makes nothing new") {
+  const NOPMicroInstructionMemoryFake microcode;
+  AltoHardwareRig                     rig(&microcode);
+  AltoHardware                        alto = rig.alto();
+  const AltoHardwareActivity          activity(&alto);
+  CHECK(&activity.lights(DiskUnit::DP0) == &activity.lights(DiskUnit::DP0));
+  CHECK(&activity.lights(DiskUnit::DP0) != &activity.lights(DiskUnit::DP1));
+  CHECK(&activity.tridentLights(0) == &activity.tridentLights(0));
+  CHECK(&activity.tridentLights(0) != &activity.tridentLights(1));
+}

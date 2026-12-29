@@ -6,11 +6,13 @@
 
 class TridentLights {
 private:
-  const bool         _loaded;
-  const DiskActivity _activity;
+  const DiskActivity* const _activity;
+  bool                      _isLoaded;
 
 public:
-  TridentLights(bool loaded, const DiskActivity& activity);
+  explicit TridentLights(const DiskActivity* activity);
+
+  void load();
 
   bool isLoaded() const;
 
