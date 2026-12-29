@@ -27,7 +27,7 @@ FLAGS_STAMP := $(BUILD_DIR)/flags
 $(call stampFlags,$(FLAGS_STAMP),$(CXX) $(CXXFLAGS) $(LDFLAGS))
 
 DSK_LS_SOURCES  := $(CPP_DIR)/InterimTools/dsk-ls.cpp \
-                   $(wildcard $(CORE_DIR)/filesystem/*.cpp $(CORE_DIR)/words/*.cpp) $(CORE_DIR)/disk/DiskAddress.cpp $(CORE_DIR)/disk/PackGeometry.cpp \
+                   $(wildcard $(CORE_DIR)/filesystem/*.cpp $(CORE_DIR)/words/*.cpp) $(CORE_DIR)/disk/DiabloPackLayout.cpp $(CORE_DIR)/disk/DiskAddress.cpp $(CORE_DIR)/disk/PackGeometry.cpp \
                    $(PLATFORM_CODE_DIR)/files/DiskPackFile.cpp $(wildcard $(PLATFORM_CODE_DIR)/listing/*.cpp)
 RUNNING_SOURCES := $(CORE_SOURCES) $(SHARED_CODE_SOURCES) $(HOST_CODE_SOURCES) \
                    $(wildcard $(PLATFORM_CODE_DIR)/files/*.cpp $(PLATFORM_CODE_DIR)/hashing/*.cpp $(PLATFORM_CODE_DIR)/images/*.cpp $(PLATFORM_CODE_DIR)/network/*.cpp $(PLATFORM_CODE_DIR)/running/*.cpp $(PLATFORM_CODE_DIR)/screen/*.cpp $(PLATFORM_CODE_DIR)/snapshots/*.cpp)
