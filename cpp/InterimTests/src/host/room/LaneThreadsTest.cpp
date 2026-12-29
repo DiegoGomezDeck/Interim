@@ -62,9 +62,8 @@ TEST_CASE("LaneThreads awaits the silence of the room's cable for a snapshot") {
   SteppedMachineSpy        second("second", &steps, NEVER_HALTS);
   CycledMachineSpy         firstCycled("first", &events, NEVER_HALTS);
   CycledMachineSpy         secondCycled("second", &events, NEVER_HALTS);
-  RoomLane                 cabled(0, ON_THE_CABLE);
+  const RoomLane           cabled = RoomLane(0, ON_THE_CABLE).with(1);
   FrameTimersFake          timers;
-  cabled.add(1);
   LaneThreads              threads({ cabled }, &timers);
   threads.start({ &first, &second }, { &firstCycled, &secondCycled }, &clock);
   timers.fire(0);

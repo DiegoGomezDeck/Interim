@@ -17,9 +17,7 @@ static const bool   ON_THE_CABLE  = true;
 static const bool   OFF_THE_CABLE = false;
 
 static RoomLane laneOfTwo(bool onTheRoomCable) {
-  RoomLane lane(0, onTheRoomCable);
-  lane.add(1);
-  return lane;
+  return RoomLane(0, onTheRoomCable).with(1);
 }
 
 TEST_CASE("LaneTurns steps each machine of a lane off the room's cable once a turn, in the lane's order, each with its own pacer, as MachineTurns does") {

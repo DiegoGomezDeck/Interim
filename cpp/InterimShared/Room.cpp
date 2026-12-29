@@ -63,7 +63,7 @@ std::vector<RoomLane> Room::lanesOf(const std::vector<RoomMachine>& machines) {
       lanes.push_back(RoomLane(index, ON_THE_ROOM_CABLE));
     }
     else {
-      lanes[SharedConversions::toIndex(cableLane)].add(index);
+      lanes[SharedConversions::toIndex(cableLane)] = lanes[SharedConversions::toIndex(cableLane)].with(index);
     }
   }
   return lanes;

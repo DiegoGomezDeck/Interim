@@ -12,9 +12,7 @@
 static const int NEVER_HALTS = 1000000;
 
 static RoomLane laneOfTheFirstAndTheThird() {
-  RoomLane lane(0, true);
-  lane.add(2);
-  return lane;
+  return RoomLane(0, true).with(2);
 }
 
 TEST_CASE("LaneMachines picks the stepped machines of a lane out of the room's, in the lane's order") {

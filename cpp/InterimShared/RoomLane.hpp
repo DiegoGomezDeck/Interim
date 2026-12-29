@@ -9,10 +9,12 @@ private:
   std::vector<int> _machines;
   bool             _onTheRoomCable;
 
+  RoomLane(const std::vector<int>& machines, bool onTheRoomCable);
+
 public:
   RoomLane(int machine, bool onTheRoomCable);
 
-  void add(int machine);
+  RoomLane with(int machine) const;
 
   int size() const;
 

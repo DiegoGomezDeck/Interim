@@ -4,14 +4,20 @@
 
 
 RoomLane::RoomLane(int machine, bool onTheRoomCable) :
-  _machines(),
-  _onTheRoomCable(onTheRoomCable)
+  RoomLane(std::vector<int>{ machine }, onTheRoomCable)
 {
-  add(machine);
 }
 
-void RoomLane::add(int machine) {
-  _machines.push_back(machine);
+RoomLane::RoomLane(const std::vector<int>& machines, bool onTheRoomCable) :
+  _machines(machines),
+  _onTheRoomCable(onTheRoomCable)
+{
+}
+
+RoomLane RoomLane::with(int machine) const {
+  std::vector<int> machines = _machines;
+  machines.push_back(machine);
+  return RoomLane(machines, _onTheRoomCable);
 }
 
 int RoomLane::size() const {
