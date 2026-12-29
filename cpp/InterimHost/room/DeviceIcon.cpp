@@ -1,5 +1,7 @@
 #include "DeviceIcon.hpp"
 
+#include "SharedConversions.hpp"
+
 #include <cmath>
 
 
@@ -89,7 +91,7 @@ std::vector<PagePoint> DeviceIcon::box(double left, double top, double right, do
 }
 
 std::vector<PagePoint> DeviceIcon::arc(const PagePoint& centre, double across, double down, double fromDegrees, double toDegrees) {
-  const int steps = (int) std::ceil((toDegrees - fromDegrees) / STEP_DEGREES);
+  const int steps = SharedConversions::truncated(std::ceil((toDegrees - fromDegrees) / STEP_DEGREES));
   std::vector<PagePoint>  line;
   for (int step = 0; step <= steps; step++) {
     const double angle = (fromDegrees + step * (toDegrees - fromDegrees) / steps) * RADIANS;

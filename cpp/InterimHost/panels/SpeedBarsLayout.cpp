@@ -1,5 +1,7 @@
 #include "SpeedBarsLayout.hpp"
 
+#include "SharedConversions.hpp"
+
 #include <algorithm>
 
 
@@ -14,7 +16,7 @@ double SpeedBarsLayout::topOf(double height) const {
 }
 
 int SpeedBarsLayout::firstBar() const {
-  const int fitting = static_cast<int>((_chart.width() + BAR_GAP) / (BAR_WIDTH + BAR_GAP));
+  const int fitting = SharedConversions::truncated((_chart.width() + BAR_GAP) / (BAR_WIDTH + BAR_GAP));
   return std::max(0, _bars.size() - fitting);
 }
 

@@ -1,5 +1,7 @@
 #include "RoomInput.hpp"
 
+#include "SharedConversions.hpp"
+
 #include <mutex>
 
 
@@ -75,7 +77,7 @@ void RoomInput::keysetKeyUp(KeysetKey key) {
 }
 
 int RoomInput::takeWholePoints(double* owed) {
-  const int wholePoints = (int) *owed;
+  const int wholePoints = SharedConversions::truncated(*owed);
   *owed -= wholePoints;
   return wholePoints;
 }
@@ -86,7 +88,7 @@ void RoomInput::mouseMoved(double dx, double dy) {
 }
 
 bool RoomInput::hasMotion() const {
-  return (int) _owedX != 0 || (int) _owedY != 0;
+  return SharedConversions::truncated(_owedX) != 0 || SharedConversions::truncated(_owedY) != 0;
 }
 
 void RoomInput::handOverMotion() {

@@ -1,5 +1,7 @@
 #include "Trackpad.hpp"
 
+#include "SharedConversions.hpp"
+
 #include <cmath>
 
 
@@ -73,8 +75,8 @@ bool Trackpad::isWithinReach(int finger, const PagePoint& place) const {
 }
 
 void Trackpad::drag(const PagePoint& place) {
-  const int dx = (int) (place.x() - _place.x());
-  const int dy = (int) (place.y() - _place.y());
+  const int dx = SharedConversions::truncated(place.x() - _place.x());
+  const int dy = SharedConversions::truncated(place.y() - _place.y());
   if (dx == 0 && dy == 0) {
     return;
   }

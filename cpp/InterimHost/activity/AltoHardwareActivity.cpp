@@ -1,11 +1,11 @@
 #include "AltoHardwareActivity.hpp"
 
+#include "SharedMath.hpp"
 #include "activity/TaskGroup.hpp"
 #include "activity/TaskTitle.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "microcode/Tasks.hpp"
-
-#include <cmath>
+#include "words/Conversions.hpp"
 
 
 AltoHardwareActivity::AltoHardwareActivity(AltoHardware* alto) :
@@ -81,7 +81,7 @@ AudioSink* AltoHardwareActivity::counting(AudioSink* sink) {
 }
 
 int AltoHardwareActivity::frameCycles() const {
-  return (int) (_alto->clock()->cycles() - _frameStartCycles);
+  return Conversions::lowIntOf(_alto->clock()->cycles() - _frameStartCycles);
 }
 
 int AltoHardwareActivity::taskCycles(Task task) const {
@@ -101,7 +101,7 @@ int AltoHardwareActivity::groupCycles(const std::string& group) const {
 }
 
 int AltoHardwareActivity::groupPercent(const std::string& group) const {
-  return frameCycles() == 0 ? 0 : (int) std::lround(100.0 * groupCycles(group) / frameCycles());
+  return frameCycles() == 0 ? 0 : SharedMath::roundToInt(100.0 * groupCycles(group) / frameCycles());
 }
 
 bool AltoHardwareActivity::isShown(Task task) const {

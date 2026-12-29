@@ -1,7 +1,8 @@
 #include "HostPointer.hpp"
 
+#include "SharedMath.hpp"
+
 #include <algorithm>
-#include <cmath>
 
 
 HostPointer::HostPointer(const MouseLocation* location, MouseFollower* follower, int screenWidth, int screenHeight) :
@@ -57,7 +58,7 @@ void HostPointer::moveTo(int x, int y) {
   }
   _x = x;
   _y = y;
-  _follower->follow((int) std::lround(_mouseX), (int) std::lround(_mouseY));
+  _follower->follow(SharedMath::roundToInt(_mouseX), SharedMath::roundToInt(_mouseY));
 }
 
 void HostPointer::yieldMouse() {

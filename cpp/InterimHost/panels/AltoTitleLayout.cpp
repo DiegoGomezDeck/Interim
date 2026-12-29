@@ -1,5 +1,7 @@
 #include "AltoTitleLayout.hpp"
 
+#include "SharedConversions.hpp"
+
 #include <algorithm>
 
 
@@ -24,7 +26,7 @@ double AltoTitleLayout::padding() const {
 int AltoTitleLayout::bars() const {
   const double withoutBars = PADDING + _nameLength + PADDING + SPEED_PADDING + FIGURE_GAP + FIGURE_LENGTH + SPEED_PADDING + ICON_LENGTH;
   const double free        = _title.width() - withoutBars;
-  return showsTheSpeed() ? std::clamp(static_cast<int>((free + BAR_GAP) / (BAR_WIDTH + BAR_GAP)), 0, MOST_BARS) : 0;
+  return showsTheSpeed() ? std::clamp(SharedConversions::truncated((free + BAR_GAP) / (BAR_WIDTH + BAR_GAP)), 0, MOST_BARS) : 0;
 }
 
 double AltoTitleLayout::barsLength() const {

@@ -1,5 +1,7 @@
 #include "LobbyPage.hpp"
 
+#include "SharedConversions.hpp"
+
 #include <algorithm>
 #include <cmath>
 
@@ -38,7 +40,7 @@ double LobbyPage::narrowestCard() const {
 }
 
 int LobbyPage::columns() const {
-  return std::max(1, static_cast<int>((contentWidth() + gap()) / (narrowestCard() + gap())));
+  return std::max(1, SharedConversions::truncated((contentWidth() + gap()) / (narrowestCard() + gap())));
 }
 
 double LobbyPage::cardWidth() const {

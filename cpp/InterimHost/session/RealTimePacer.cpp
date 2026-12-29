@@ -1,5 +1,6 @@
 #include "RealTimePacer.hpp"
 
+#include "SharedConversions.hpp"
 #include "timing/AltoTiming.hpp"
 
 #include <algorithm>
@@ -29,7 +30,7 @@ double RealTimePacer::millisSincePreviousFrame(double nowMillis) {
 }
 
 int RealTimePacer::takeWholeOwedCycles() {
-  const int wholeCycles = (int) _owedCycles;
+  const int wholeCycles = SharedConversions::truncated(_owedCycles);
   _owedCycles          -= wholeCycles;
   return wholeCycles;
 }

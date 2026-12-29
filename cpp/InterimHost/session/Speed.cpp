@@ -1,8 +1,7 @@
 #include "Speed.hpp"
 
+#include "SharedMath.hpp"
 #include "timing/AltoTiming.hpp"
-
-#include <cmath>
 
 
 static const double MILLIS_PER_SECOND      = 1000;
@@ -34,7 +33,7 @@ double Speed::realTimeRatio() const {
 }
 
 bool Speed::isBelowRealTime() const {
-  return std::round(realTimeRatio() * SHOWN_RATIO_STEPS) < SHOWN_RATIO_STEPS;
+  return SharedMath::round(realTimeRatio() * SHOWN_RATIO_STEPS) < SHOWN_RATIO_STEPS;
 }
 
 double Speed::millisPerFrame() const {
