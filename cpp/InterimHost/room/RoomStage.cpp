@@ -27,7 +27,7 @@ RoomStage::RoomStage(MachineFocus* focus, int machines, const PageSize& alto) :
   _focused(),
   _hasPanelButton(false),
   _wiring(RoomWiring::none()),
-  _showsWiring(false)
+  _wiringChoice()
 {
   if (isRoomOfOne()) {
     _focused = 0;
@@ -61,12 +61,21 @@ void RoomStage::wire(const RoomWiring& wiring) {
   _wiring = wiring;
 }
 
+bool RoomStage::isWiringShown() const {
+  return isWired() && (_wiringChoice.has_value() ? *_wiringChoice : hasSpaceForTheWiring());
+}
+
+bool RoomStage::hasSpaceForTheWiring() const {
+  const RoomStop wholeRoom = isRoomOfOne() ? RoomStop::FILL : RoomStop::OVERVIEW;
+  return placementWith(_wiring, wholeRoom).zoom() >= LEAST_WIRED_SIZE * placementWith(RoomWiring::none(), wholeRoom).zoom();
+}
+
 bool RoomStage::isWired() const {
   return !_wiring.isEmpty();
 }
 
 void RoomStage::showWiring(bool shown) {
-  _showsWiring = shown;
+  _wiringChoice = shown;
 }
 
 bool RoomStage::showsTheWholeRoom(RoomStop stop) const {
@@ -74,20 +83,20 @@ bool RoomStage::showsTheWholeRoom(RoomStop stop) const {
 }
 
 RoomWiring RoomStage::wiringAt(RoomStop stop) const {
-  return _showsWiring && showsTheWholeRoom(stop) ? _wiring : RoomWiring::none();
+  return showsTheWholeRoom(stop) && isWiringShown() ? _wiring : RoomWiring::none();
 }
 
 RoomSchematic RoomStage::schematic() const {
-  return schematicOf(placement(), _stop);
+  return schematicOf(wiringAt(_stop), placement(), _stop);
 }
 
-RoomSchematic RoomStage::schematicOf(const ScreenPlacement& placement, RoomStop stop) const {
-  return RoomSchematic(pageAt(stop).rect(), placement, wiringAt(stop));
+RoomSchematic RoomStage::schematicOf(const RoomWiring& wiring, const ScreenPlacement& placement, RoomStop stop) const {
+  return RoomSchematic(pageAt(stop).rect(), placement, wiring);
 }
 
-bool RoomStage::reachesThePanelButton(const ScreenPlacement& placement, RoomStop stop) const {
+bool RoomStage::reachesThePanelButton(const RoomWiring& wiring, const ScreenPlacement& placement, RoomStop stop) const {
   const PageRect button = PanelButton(pageAt(stop).rect()).frame();
-  return placement.reaches(button) || schematicOf(placement, stop).reaches(button);
+  return placement.reaches(button) || schematicOf(wiring, placement, stop).reaches(button);
 }
 
 PageRect RoomStage::panelButton() const {
@@ -103,24 +112,24 @@ ScreenPlacement RoomStage::placement() const {
 }
 
 ScreenPlacement RoomStage::placementAt(RoomStop stop) const {
+  return placementWith(wiringAt(stop), stop);
+}
+
+ScreenPlacement RoomStage::placementWith(const RoomWiring& wiring, RoomStop stop) const {
+  const RowLanes        lanes  = wiring.lanes();
   const AltoPage&       page   = pageAt(stop);
   const PanelButton     button = PanelButton(page.rect());
-  const ScreenPlacement whole  = placementIn(page, stop);
-  if (!_hasPanelButton || !reachesThePanelButton(whole, stop)) {
+  const ScreenPlacement whole  = arrangementIn(page, lanes, stop)->placement();
+  if (!_hasPanelButton || !reachesThePanelButton(wiring, whole, stop)) {
     return whole;
   }
-  const ScreenPlacement above  = placementIn(page.withRect(button.pageAbove()), stop);
-  const ScreenPlacement beside = placementIn(page.withRect(button.pageBeside()), stop);
+  const ScreenPlacement above  = arrangementIn(page.withRect(button.pageAbove()), lanes, stop)->placement();
+  const ScreenPlacement beside = arrangementIn(page.withRect(button.pageBeside()), lanes, stop)->placement();
   return beside.isLargerThan(above) ? beside : above;
 }
 
-ScreenPlacement RoomStage::placementIn(const AltoPage& page, RoomStop stop) const {
-  return arrangementIn(page, stop)->placement();
-}
-
-std::unique_ptr<RoomArrangement> RoomStage::arrangementIn(const AltoPage& page, RoomStop stop) const {
-  const RowLanes lanes = wiringAt(stop).lanes();
-  const AltoPage free  = page.withRect(lanes.between(page.rect()));
+std::unique_ptr<RoomArrangement> RoomStage::arrangementIn(const AltoPage& page, const RowLanes& lanes, RoomStop stop) const {
+  const AltoPage free = page.withRect(lanes.between(page.rect()));
   switch (stop) {
     case RoomStop::OVERVIEW:
       return std::make_unique<OverviewArrangement>(page, _machines, lanes);
@@ -135,7 +144,7 @@ std::unique_ptr<RoomArrangement> RoomStage::arrangementIn(const AltoPage& page, 
 }
 
 bool RoomStage::growsAtWholePixels(const AltoPage& page) const {
-  return isRoomOfOne() || FocusArrangement(page, _machines, _focused.value(), WHOLE).placement().zoom() >= LEAST_FOCUS_GROWTH * placementIn(page, RoomStop::OVERVIEW).zoom();
+  return isRoomOfOne() || FocusArrangement(page, _machines, _focused.value(), WHOLE).placement().zoom() >= LEAST_FOCUS_GROWTH * arrangementIn(page, wiringAt(RoomStop::OVERVIEW).lanes(), RoomStop::OVERVIEW)->placement().zoom();
 }
 
 PageRect RoomStage::cardOf(int machine, const PageSize& card) const {

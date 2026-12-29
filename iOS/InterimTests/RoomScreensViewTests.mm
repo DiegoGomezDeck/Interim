@@ -143,24 +143,25 @@ static const CGFloat  ROUNDING      = 0.01;
   return nil;
 }
 
-- (void)testDrawsTheCableAndTheDevicesUnderTheScreensOnlyWhenAskedAndNotInAltosOnly {
+- (void)testDrawsTheCableAndTheDevicesUnderTheScreensUntilAskedNotToAndInAltosOnlyToo {
   XCTAssertFalse(_view.offersWiring);
   [self wireTheRoom];
   XCTAssertTrue(_view.offersWiring);
   [_view layoutIfNeeded];
-  XCTAssertEqualObjects(self.schematicView.deviceNames, @[]);
-  _view.showsWiring = YES;
-  [_view layoutIfNeeded];
+  XCTAssertTrue(_view.showsWiring);
   XCTAssertEqualObjects(self.schematicView.deviceNames, (@[@"Dover", @"HyType"]));
   XCTAssertEqualObjects(self.schematicView.accessibilityLabel, @"Ethernet, Dover, HyType");
   XCTAssertFalse(self.schematicView.userInteractionEnabled);
   XCTAssertEqual(_view.subviews.firstObject, self.schematicView);
   _view.altosOnly = YES;
   [_view layoutIfNeeded];
+  XCTAssertEqual(self.schematicView.deviceNames.count, (NSUInteger) 2);
+  _view.showsWiring = NO;
+  [_view layoutIfNeeded];
   XCTAssertEqualObjects(self.schematicView.deviceNames, @[]);
   _view.altosOnly = NO;
   [_view layoutIfNeeded];
-  XCTAssertEqual(self.schematicView.deviceNames.count, (NSUInteger) 2);
+  XCTAssertEqualObjects(self.schematicView.deviceNames, @[]);
 }
 
 - (void)testLetsTheBackgroundOfThePageShowAroundTheScreens {

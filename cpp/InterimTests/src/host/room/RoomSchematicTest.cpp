@@ -139,3 +139,56 @@ TEST_CASE("RoomStage is wired when its room has a cable or a device to draw, wit
     CHECK(stage.isWired());
   }
 }
+
+static void open(int machines, const AltoPage& page, RoomStage* stage) {
+  stage->showPanelButton(true);
+  stage->resize(page.rect(), page.rect(), 2);
+  stage->wire(wiringOf(machines == 1 ? SERVER : clientAt("101") + ", " + SERVER));
+}
+
+TEST_CASE("RoomStage shows the wiring at first where its screens stay about as large as without it, with one Alto or more") {
+  for (const int machines : { 1, 2 }) {
+    MachineFocusSpy focus;
+    RoomStage       roomy(&focus, machines, ALTO);
+    RoomStage       tight(&focus, machines, ALTO);
+    open(machines, IPAD_LANDSCAPE, &roomy);
+    open(machines, IPHONE_LANDSCAPE, &tight);
+    CHECK(roomy.isWiringShown());
+    CHECK(roomy.schematic().devices().size() == 2);
+    CHECK_FALSE(tight.isWiringShown());
+    CHECK(tight.schematic().devices().empty());
+  }
+}
+
+TEST_CASE("RoomStage goes by the page it has until someone chooses whether the wiring shows, and from then on by the choice") {
+  for (const int machines : { 1, 2 }) {
+    MachineFocusSpy focus;
+    RoomStage       stage(&focus, machines, ALTO);
+    open(machines, IPHONE_LANDSCAPE, &stage);
+    stage.resize(IPAD_LANDSCAPE.rect(), IPAD_LANDSCAPE.rect(), 2);
+    CHECK(stage.isWiringShown());
+    stage.showWiring(false);
+    CHECK_FALSE(stage.isWiringShown());
+    CHECK(stage.schematic().devices().empty());
+    stage.showWiring(true);
+    stage.resize(IPHONE_LANDSCAPE.rect(), IPHONE_LANDSCAPE.rect(), 2);
+    CHECK(stage.isWiringShown());
+    CHECK(stage.schematic().devices().size() == 2);
+  }
+}
+
+TEST_CASE("RoomStage says that the wiring shows while an Alto is focused too, as it comes back in the overview") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 2, ALTO);
+  open(2, IPAD_LANDSCAPE, &stage);
+  stage.focus(1);
+  CHECK(stage.isWiringShown());
+  CHECK(stage.schematic().devices().empty());
+}
+
+TEST_CASE("RoomStage shows no wiring in a room with nothing to draw") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 2, ALTO);
+  stage.resize(IPAD_LANDSCAPE.rect(), IPAD_LANDSCAPE.rect(), 2);
+  CHECK_FALSE(stage.isWiringShown());
+}

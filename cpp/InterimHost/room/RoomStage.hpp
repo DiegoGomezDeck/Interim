@@ -22,6 +22,7 @@ class RoomStage {
 private:
   static constexpr double CARD_INSET         = 4;
   static constexpr double LEAST_FOCUS_GROWTH = 1.2;
+  static constexpr double LEAST_WIRED_SIZE   = 0.85;
 
   MachineFocus* const _focus;
   const int           _machines;
@@ -33,7 +34,7 @@ private:
   std::optional<int>  _focused;
   bool                _hasPanelButton;
   RoomWiring          _wiring;
-  bool                _showsWiring;
+  std::optional<bool> _wiringChoice;
 
   bool isRoomOfOne() const;
 
@@ -43,17 +44,19 @@ private:
 
   ScreenPlacement placementAt(RoomStop stop) const;
 
+  ScreenPlacement placementWith(const RoomWiring& wiring, RoomStop stop) const;
+
   bool showsTheWholeRoom(RoomStop stop) const;
+
+  bool hasSpaceForTheWiring() const;
 
   RoomWiring wiringAt(RoomStop stop) const;
 
-  RoomSchematic schematicOf(const ScreenPlacement& placement, RoomStop stop) const;
+  RoomSchematic schematicOf(const RoomWiring& wiring, const ScreenPlacement& placement, RoomStop stop) const;
 
-  bool reachesThePanelButton(const ScreenPlacement& placement, RoomStop stop) const;
+  bool reachesThePanelButton(const RoomWiring& wiring, const ScreenPlacement& placement, RoomStop stop) const;
 
-  ScreenPlacement placementIn(const AltoPage& page, RoomStop stop) const;
-
-  std::unique_ptr<RoomArrangement> arrangementIn(const AltoPage& page, RoomStop stop) const;
+  std::unique_ptr<RoomArrangement> arrangementIn(const AltoPage& page, const RowLanes& lanes, RoomStop stop) const;
 
   bool growsAtWholePixels(const AltoPage& page) const;
 
@@ -81,6 +84,8 @@ public:
   void wire(const RoomWiring& wiring);
 
   bool isWired() const;
+
+  bool isWiringShown() const;
 
   void showWiring(bool shown);
 

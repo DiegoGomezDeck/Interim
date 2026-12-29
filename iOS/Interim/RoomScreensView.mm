@@ -96,14 +96,19 @@ static const CGFloat        CARD_MARGINS = 8;
   return _stage->isWired();
 }
 
+- (BOOL)showsWiring {
+  [self fitTheStage];
+  return _stage->isWiringShown();
+}
+
 - (void)setShowsWiring:(BOOL)showsWiring {
-  _showsWiring = showsWiring;
-  [self showTheWiring];
+  _stage->showWiring(showsWiring);
   [self showTheStage];
 }
 
-- (void)showTheWiring {
-  _stage->showWiring(_showsWiring && !_altosOnly);
+- (void)fitTheStage {
+  const PageRect page = PageGeometry::rectOf(self.bounds);
+  _stage->resize(page, page, self.traitCollection.displayScale);
 }
 
 - (void)setAltosOnly:(BOOL)altosOnly {
@@ -113,7 +118,6 @@ static const CGFloat        CARD_MARGINS = 8;
   _altosOnly = altosOnly;
   _stage->showTitleBars(!altosOnly);
   _stage->showPanelButton(!altosOnly);
-  [self showTheWiring];
   [self showCard:nil];
   [self showTheStage];
 }
@@ -130,8 +134,7 @@ static const CGFloat        CARD_MARGINS = 8;
 
 - (void)layoutSubviews {
   [super layoutSubviews];
-  const PageRect page = PageGeometry::rectOf(self.bounds);
-  _stage->resize(page, page, self.traitCollection.displayScale);
+  [self fitTheStage];
   const ScreenPlacement placement = _stage->placement();
   self.backgroundColor = [self isAlone] ? _aloneColor : UIColor.clearColor;
   for (NSUInteger machine = 0; machine < _screenViews.count; machine++) {

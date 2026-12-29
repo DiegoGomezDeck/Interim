@@ -281,6 +281,10 @@ static bool isRoomWired() {
   return roomPage != nullptr && roomPage->stage()->isWired();
 }
 
+static bool isRoomWiringShown() {
+  return roomPage != nullptr && roomPage->stage()->isWiringShown();
+}
+
 static void showRoomWiring(bool shown) {
   if (roomPage != nullptr) {
     roomPage->stage()->showWiring(shown);
@@ -570,6 +574,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("showRoomTitleBars", &showRoomTitleBars);
   emscripten::function("showRoomPanelButton", &showRoomPanelButton);
   emscripten::function("isRoomWired", &isRoomWired);
+  emscripten::function("isRoomWiringShown", &isRoomWiringShown);
   emscripten::function("showRoomWiring", &showRoomWiring);
   emscripten::function("tapRoom", &tapRoom);
   emscripten::function("focusRoom", &focusRoom);

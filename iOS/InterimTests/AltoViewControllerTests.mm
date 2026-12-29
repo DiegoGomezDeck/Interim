@@ -34,6 +34,8 @@
 #import <XCTest/XCTest.h>
 
 #include "Background.hpp"
+#include "Room.hpp"
+#include "RoomMachine.hpp"
 #include "Run.hpp"
 #include "display/FrameBuffer.hpp"
 #include "input/InputDevices.hpp"
@@ -47,6 +49,7 @@
 #include "room/RoomFocus.hpp"
 #include "room/RoomInput.hpp"
 #include "room/RoomStage.hpp"
+#include "room/RoomWiring.hpp"
 #include "screen/FrameBufferScreen.hpp"
 
 #include <memory>
@@ -731,11 +734,24 @@ static std::string folderWithTheBackgroundImage() {
 }
 
 - (void)testTheSwitchOfTheAppearanceShowsTheCableAndTheDevices {
-  RoomScreensView* roomScreens = [self showARoom];
+  RoomScreensView* roomScreens = [self showAWiredRoom];
   UISwitch*        wiring      = [self rightPanelOf:_controller].appearanceView.wiringSwitch;
+  XCTAssertTrue(roomScreens.showsWiring);
+  XCTAssertTrue(wiring.on);
+  wiring.on = NO;
+  [wiring sendActionsForControlEvents:UIControlEventValueChanged];
   XCTAssertFalse(roomScreens.showsWiring);
+}
+
+- (void)testTheSwitchOfTheAppearanceIsOffWhereTheDevicesWouldMakeTheAltosMuchSmallerUntilItIsTurnedOn {
+  RoomScreensView* roomScreens = [self showAWiredRoom];
+  UISwitch*        wiring      = [self rightPanelOf:_controller].appearanceView.wiringSwitch;
+  [self layOutThePage:CGRectMake(0, 0, 440, 956)];
+  XCTAssertFalse(wiring.on);
   wiring.on = YES;
   [wiring sendActionsForControlEvents:UIControlEventValueChanged];
+  [self layOutThePage:CGRectMake(0, 0, 430, 932)];
+  XCTAssertTrue(wiring.on);
   XCTAssertTrue(roomScreens.showsWiring);
 }
 
@@ -884,6 +900,15 @@ static std::string folderWithTheBackgroundImage() {
     }
   }
   return nil;
+}
+
+- (RoomScreensView*)showAWiredRoom {
+  const std::vector<RoomMachine> machines({ RoomMachine("101", TestRuns::printing(), true), RoomMachine("102", TestRuns::printingOnHyType(), true) });
+  RoomScreensView*               roomScreens = [self roomScreens];
+  _stage->wire(RoomWiring::of(Room("Wired", "", "", "", false, {}, "", "", machines, {})));
+  [_controller showRoomScreens:roomScreens];
+  [self layOutThePage];
+  return roomScreens;
 }
 
 - (RoomScreensView*)showARoom {

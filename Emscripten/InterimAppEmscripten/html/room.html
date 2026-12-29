@@ -25,7 +25,7 @@
       #roomPanelToggle .icon { width: 22px; height: 22px; }
       #roomLeaving { position: absolute; z-index: 8; bottom: 24px; left: 50%; box-sizing: border-box; width: max-content; max-width: calc(100% - 24px); margin: 0; padding: 12px 18px; border-radius: 12px; background: rgba(0, 0, 0, 0.8); color: var(--veil-text); font-size: 15px; line-height: 20px; text-align: center; transform: translateX(-50%); pointer-events: none; }
       #roomLeaving[hidden] { display: none; }
-      .altosOnly :is(#roomPanel, #roomPanelToggle, #roomSchematic, #roomNotice, #roomPaused, .mouseButtons, .altoTitle, .altoCard, .altoOff button) { display: none !important; }
+      .altosOnly :is(#roomPanel, #roomPanelToggle, #roomNotice, #roomPaused, .mouseButtons, .altoTitle, .altoCard, .altoOff button) { display: none !important; }
       #roomNotice { position: absolute; z-index: 2; bottom: 12px; left: 12px; display: flex; align-items: center; gap: 12px; max-width: min(400px, calc(100% - 24px)); padding: 8px 14px; border-radius: 10px; background: rgba(0, 0, 0, 0.8); color: var(--veil-text); pointer-events: none; }
       #roomNotice:has(#roomStatus:empty), #roomNotice.gone, #roomNotice:not(.atTheLobbyDoor) .button { display: none; }
       #roomNotice .button { flex: none; pointer-events: auto; }
@@ -572,8 +572,8 @@
         roomRect   = rectOf(document.getElementById("roomScreens"));
         Module.resizeRoom(roomRect, roomWindow, window.devicePixelRatio);
         Module.showRoomTitleBars(!altosOnly.isOn());
-        Module.showRoomWiring(document.getElementById("roomWiring").checked && !altosOnly.isOn());
         Module.showRoomPanelButton(!altosOnly.isOn() && !isThePanelBesideTheRoom());
+        document.getElementById("roomWiring").checked = Module.isRoomWiringShown();
       }
 
       function isThePanelBesideTheRoom() {
@@ -1359,7 +1359,8 @@
       document.getElementById("saveQuestion").addEventListener("close", giveTheAltoTheKeyboard);
       document.getElementById("roomSave").addEventListener("click", askWhatToSave);
       document.getElementById("roomOverview").addEventListener("click", showTheOverview);
-      document.getElementById("roomWiring").addEventListener("change", function() {
+      document.getElementById("roomWiring").addEventListener("change", function(event) {
+        Module.showRoomWiring(event.target.checked);
         measureTheRoom();
         moveTheRoom();
       });

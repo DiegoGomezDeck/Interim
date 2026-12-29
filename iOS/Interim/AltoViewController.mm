@@ -135,6 +135,7 @@ static NSString* const RETURN = @"\r";
   [self fitThePanelsToThePage];
   _trackpadPage.showsMouseButtons = ![_panels isOpenAtEdge:Edge::BOTTOM];
   _screen.frame = [_screen frameInPage:[self overTheHomeIndicator:_panels.pageRect] free:[self overTheHomeIndicator:_panels.freeRect]];
+  _rightPanel.appearanceView.wiringSwitch.on = _roomScreens.showsWiring;
   [self placeThePausedView];
   [_leavingNotice placeAtTheFootOf:_panels.pageRect];
   [self setNeedsUpdateOfScreenEdgesDeferringSystemGestures];

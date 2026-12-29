@@ -21,7 +21,11 @@ private:
 
   std::unique_ptr<Room> roomOf(const std::string& json, const Device& device) const;
 
+  void openTheAppearance(const Room& room) const;
+
   void toggleTheWiring(const Room& room) const;
+
+  void enterAltosOnly(const Room& room) const;
 
   void testDrawsTheCableAndTheDevicesOfEachAlto(Report& report) const;
 
@@ -29,7 +33,7 @@ private:
 
   void testDrawsTheDevicesOfTheOnlyAltoOfARun(Report& report) const;
 
-  void testAltosOnlyHidesThem(Report& report) const;
+  void testAltosOnlyDrawsThemWhileTheChoiceIsOn(Report& report) const;
 
   void testOffersNothingWhereThereIsNothingToDraw(Report& report) const;
 
