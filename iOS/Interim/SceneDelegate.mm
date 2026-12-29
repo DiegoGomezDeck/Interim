@@ -10,6 +10,7 @@
 #import "HelpView.h"
 #import "HelpViews.h"
 #import "HostAddressAlert.h"
+#import "LobbyPalette.h"
 #import "LogSink_iOS.hpp"
 #import "PanelPartView.h"
 #import "PointerMouse.h"
@@ -182,11 +183,11 @@ static const char* const VERSION_FILE = "shared/version.html";
 }
 
 - (HelpPageViewController*)pageOfTheEntry:(NSString*)entry {
-  return [[HelpPageViewController alloc] initWithHelpView:[self helpViewOf:HelpPage(_helpFolder.get()).entry(entry.UTF8String)] title:ENCYCLOPEDIA];
+  return [[HelpPageViewController alloc] initWithHelpView:[self helpViewOf:HelpPage(_helpFolder.get()).entry(entry.UTF8String)] title:ENCYCLOPEDIA ground:LobbyPalette.beige];
 }
 
 - (void)showPage:(const std::string&)page title:(NSString*)title over:(RunListViewController*)runList {
-  HelpPageViewController* controller = [[HelpPageViewController alloc] initWithHelpView:[self helpViewOf:page] title:title];
+  HelpPageViewController* controller = [[HelpPageViewController alloc] initWithHelpView:[self helpViewOf:page] title:title ground:LobbyPalette.background];
   [runList.navigationController pushViewController:controller animated:YES];
 }
 

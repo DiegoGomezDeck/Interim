@@ -2,16 +2,17 @@
 
 #import "HelpView.h"
 #import "LobbyBar.h"
-#import "LobbyPalette.h"
 
 @implementation HelpPageViewController {
   HelpView* _helpView;
+  UIColor*  _ground;
 }
 
-- (instancetype)initWithHelpView:(HelpView*)helpView title:(NSString*)title {
+- (instancetype)initWithHelpView:(HelpView*)helpView title:(NSString*)title ground:(UIColor*)ground {
   self = [super initWithNibName:nil bundle:nil];
   if (self) {
     _helpView  = helpView;
+    _ground    = ground;
     self.title = title;
     [LobbyBar dress:self.navigationItem];
   }
@@ -20,8 +21,8 @@
 
 - (void)viewDidLoad {
   [super viewDidLoad];
-  self.view.backgroundColor = LobbyPalette.beige;
-  _helpView.backgroundColor = LobbyPalette.background;
+  self.view.backgroundColor = _ground;
+  _helpView.backgroundColor = _ground;
   [self.view addSubview:_helpView];
 }
 

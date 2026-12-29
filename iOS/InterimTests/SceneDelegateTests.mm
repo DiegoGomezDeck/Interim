@@ -5,6 +5,7 @@
 #import "HelpView.h"
 #import "InterimBundle.hpp"
 #import "KeyboardPanelView.h"
+#import "LobbyPalette.h"
 #import "LoggedLines.h"
 #import "MonitorSourceFake.h"
 #import "MonitorViewController.h"
@@ -292,6 +293,7 @@ static NSString* const   YOURS        = @"Your snapshots";
   [(id<RunListDelegate>) _scene.delegate runListDidAskForAbout:(RunListViewController*) navigation.topViewController];
   [self waitForTheNavigationToSettleOn:HelpPageViewController.class];
   XCTAssertEqualObjects(navigation.topViewController.title, @"The Xerox Alto");
+  XCTAssertEqualObjects(navigation.topViewController.view.backgroundColor, LobbyPalette.background);
   [navigation popViewControllerAnimated:NO];
   [self waitForTheNavigationToSettleOn:RunListViewController.class];
 }
@@ -303,6 +305,7 @@ static NSString* const   YOURS        = @"Your snapshots";
   [scene runList:(RunListViewController*) navigation.topViewController didAskToRead:@""];
   [self waitForTheNavigationToSettleOn:HelpPageViewController.class];
   XCTAssertEqualObjects(navigation.topViewController.title, @"Encyclopedia");
+  XCTAssertEqualObjects(navigation.topViewController.view.backgroundColor, LobbyPalette.beige);
   [scene helpView:nil didAskToRead:@"pygmalion"];
   XCTAssertEqual(navigation.viewControllers.count, 3u);
   XCTAssertEqualObjects(navigation.topViewController.title, @"Encyclopedia");
