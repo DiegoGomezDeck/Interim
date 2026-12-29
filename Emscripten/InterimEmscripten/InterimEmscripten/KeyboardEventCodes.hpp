@@ -2,6 +2,7 @@
 #define KeyboardEventCodes_hpp
 
 #include "input/AltoKey.hpp"
+#include "input/HIDKeyCodes.hpp"
 #include "input/KeysetKey.hpp"
 
 #include <map>
@@ -10,8 +11,10 @@
 
 class KeyboardEventCodes {
 private:
-  std::map<std::string, AltoKey>   _altoKeys;
-  std::map<std::string, KeysetKey> _keysetKeys;
+  static const int UNKNOWN = 0;
+
+  const HIDKeyCodes          _keys;
+  std::map<std::string, int> _usages;
 
   void addLetters();
 
@@ -20,6 +23,8 @@ private:
   void addOthers();
 
   void addKeysetKeys();
+
+  int usageOf(const std::string& code) const;
 
 public:
   KeyboardEventCodes();

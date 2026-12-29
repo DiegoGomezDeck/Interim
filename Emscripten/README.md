@@ -38,7 +38,8 @@ This folder is outside `cpp/`, so Babel never converts it.
     any other size is refused with the sizes it knows.
 - `InterimEmscripten/InterimEmscripten/`: the browser host. Files named `*_Emscripten.cpp` use Emscripten's APIs; the
   rest is plain C++ in the browser's own terms, tested natively and in Chrome (`test/unit/`).
-  - `KeyboardEventCodes`: browser codes to `AltoKey` and `KeysetKey`. The browser's mouse buttons go to `MouseButton`
+  - `KeyboardEventCodes`: the key of the HID table (`HIDKeyCodes` of `cpp/InterimHost`, the one of the iOS app) that each browser code is, and
+    through it its `AltoKey` or `KeysetKey`. The browser's mouse buttons go to `MouseButton`
     through `MouseEventButtons`, in `cpp/InterimHost`.
   - `PasteShortcut`: whether a keydown is the paste shortcut, Cmd+V on an Apple platform (`navigator.platform`),
     Ctrl+V elsewhere, by the V the key types in the user's layout.

@@ -9,6 +9,18 @@
 
 class HIDKeyCodes {
 private:
+  std::map<int, AltoKey>   _altoKeys;
+  std::map<int, KeysetKey> _keysetKeys;
+
+  void addLetters();
+
+  void addDigits();
+
+  void addOthers();
+
+  void addKeysetKeys();
+
+public:
   static constexpr int KEYBOARD_A                   = 0x04;
   static constexpr int KEYBOARD_1                   = 0x1E;
   static constexpr int KEYBOARD_0                   = 0x27;
@@ -47,18 +59,6 @@ private:
   static constexpr int KEYBOARD_RIGHT_SHIFT         = 0xE5;
   static constexpr int KEYBOARD_RIGHT_GUI           = 0xE7;
 
-  std::map<int, AltoKey>   _altoKeys;
-  std::map<int, KeysetKey> _keysetKeys;
-
-  void addLetters();
-
-  void addDigits();
-
-  void addOthers();
-
-  void addKeysetKeys();
-
-public:
   HIDKeyCodes();
 
   bool isAltoKey(int usage) const;

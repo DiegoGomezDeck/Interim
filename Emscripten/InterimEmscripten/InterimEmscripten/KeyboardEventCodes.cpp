@@ -9,97 +9,73 @@ KeyboardEventCodes::KeyboardEventCodes() {
 }
 
 void KeyboardEventCodes::addLetters() {
-  _altoKeys["KeyA"] = AltoKey::A;
-  _altoKeys["KeyB"] = AltoKey::B;
-  _altoKeys["KeyC"] = AltoKey::C;
-  _altoKeys["KeyD"] = AltoKey::D;
-  _altoKeys["KeyE"] = AltoKey::E;
-  _altoKeys["KeyF"] = AltoKey::F;
-  _altoKeys["KeyG"] = AltoKey::G;
-  _altoKeys["KeyH"] = AltoKey::H;
-  _altoKeys["KeyI"] = AltoKey::I;
-  _altoKeys["KeyJ"] = AltoKey::J;
-  _altoKeys["KeyK"] = AltoKey::K;
-  _altoKeys["KeyL"] = AltoKey::L;
-  _altoKeys["KeyM"] = AltoKey::M;
-  _altoKeys["KeyN"] = AltoKey::N;
-  _altoKeys["KeyO"] = AltoKey::O;
-  _altoKeys["KeyP"] = AltoKey::P;
-  _altoKeys["KeyQ"] = AltoKey::Q;
-  _altoKeys["KeyR"] = AltoKey::R;
-  _altoKeys["KeyS"] = AltoKey::S;
-  _altoKeys["KeyT"] = AltoKey::T;
-  _altoKeys["KeyU"] = AltoKey::U;
-  _altoKeys["KeyV"] = AltoKey::V;
-  _altoKeys["KeyW"] = AltoKey::W;
-  _altoKeys["KeyX"] = AltoKey::X;
-  _altoKeys["KeyY"] = AltoKey::Y;
-  _altoKeys["KeyZ"] = AltoKey::Z;
+  for (char letter = 'A'; letter <= 'Z'; letter++) {
+    _usages[std::string("Key") + letter] = HIDKeyCodes::KEYBOARD_A + letter - 'A';
+  }
 }
 
 void KeyboardEventCodes::addDigits() {
-  _altoKeys["Digit0"] = AltoKey::DIGIT_0;
-  _altoKeys["Digit1"] = AltoKey::DIGIT_1;
-  _altoKeys["Digit2"] = AltoKey::DIGIT_2;
-  _altoKeys["Digit3"] = AltoKey::DIGIT_3;
-  _altoKeys["Digit4"] = AltoKey::DIGIT_4;
-  _altoKeys["Digit5"] = AltoKey::DIGIT_5;
-  _altoKeys["Digit6"] = AltoKey::DIGIT_6;
-  _altoKeys["Digit7"] = AltoKey::DIGIT_7;
-  _altoKeys["Digit8"] = AltoKey::DIGIT_8;
-  _altoKeys["Digit9"] = AltoKey::DIGIT_9;
+  for (char digit = '1'; digit <= '9'; digit++) {
+    _usages[std::string("Digit") + digit] = HIDKeyCodes::KEYBOARD_1 + digit - '1';
+  }
+  _usages["Digit0"] = HIDKeyCodes::KEYBOARD_0;
 }
 
 void KeyboardEventCodes::addOthers() {
-  _altoKeys["Space"]         = AltoKey::SPACE;
-  _altoKeys["Period"]        = AltoKey::PERIOD;
-  _altoKeys["Comma"]         = AltoKey::COMMA;
-  _altoKeys["Quote"]         = AltoKey::QUOTE;
-  _altoKeys["Backslash"]     = AltoKey::BACKSLASH;
-  _altoKeys["IntlBackslash"] = AltoKey::BACKSLASH;
-  _altoKeys["Slash"]         = AltoKey::SLASH;
-  _altoKeys["Equal"]         = AltoKey::PLUS;
-  _altoKeys["Minus"]         = AltoKey::MINUS;
-  _altoKeys["Escape"]        = AltoKey::ESC;
-  _altoKeys["Delete"]        = AltoKey::DEL;
-  _altoKeys["ArrowLeft"]     = AltoKey::ARROW;
-  _altoKeys["ShiftLeft"]     = AltoKey::SHIFT_LEFT;
-  _altoKeys["ShiftRight"]    = AltoKey::SHIFT_RIGHT;
-  _altoKeys["ControlLeft"]   = AltoKey::CTRL;
-  _altoKeys["ControlRight"]  = AltoKey::CTRL;
-  _altoKeys["Enter"]         = AltoKey::RETURN;
-  _altoKeys["F1"]            = AltoKey::BLANK_TOP;
-  _altoKeys["F2"]            = AltoKey::BLANK_MIDDLE;
-  _altoKeys["F3"]            = AltoKey::BLANK_BOTTOM;
-  _altoKeys["F4"]            = AltoKey::LOCK;
-  _altoKeys["Backspace"]     = AltoKey::BS;
-  _altoKeys["Tab"]           = AltoKey::TAB;
-  _altoKeys["Semicolon"]     = AltoKey::SEMICOLON;
-  _altoKeys["BracketLeft"]   = AltoKey::LEFT_BRACKET;
-  _altoKeys["BracketRight"]  = AltoKey::RIGHT_BRACKET;
-  _altoKeys["ArrowDown"]     = AltoKey::LF;
+  _usages["Space"]         = HIDKeyCodes::KEYBOARD_SPACEBAR;
+  _usages["Period"]        = HIDKeyCodes::KEYBOARD_PERIOD;
+  _usages["Comma"]         = HIDKeyCodes::KEYBOARD_COMMA;
+  _usages["Quote"]         = HIDKeyCodes::KEYBOARD_QUOTE;
+  _usages["Backslash"]     = HIDKeyCodes::KEYBOARD_BACKSLASH;
+  _usages["IntlBackslash"] = HIDKeyCodes::KEYBOARD_NON_US_BACKSLASH;
+  _usages["Slash"]         = HIDKeyCodes::KEYBOARD_SLASH;
+  _usages["Equal"]         = HIDKeyCodes::KEYBOARD_EQUAL_SIGN;
+  _usages["Minus"]         = HIDKeyCodes::KEYBOARD_HYPHEN;
+  _usages["Escape"]        = HIDKeyCodes::KEYBOARD_ESCAPE;
+  _usages["Delete"]        = HIDKeyCodes::KEYBOARD_DELETE_FORWARD;
+  _usages["ArrowLeft"]     = HIDKeyCodes::KEYBOARD_LEFT_ARROW;
+  _usages["ShiftLeft"]     = HIDKeyCodes::KEYBOARD_LEFT_SHIFT;
+  _usages["ShiftRight"]    = HIDKeyCodes::KEYBOARD_RIGHT_SHIFT;
+  _usages["ControlLeft"]   = HIDKeyCodes::KEYBOARD_LEFT_CONTROL;
+  _usages["ControlRight"]  = HIDKeyCodes::KEYBOARD_RIGHT_CONTROL;
+  _usages["Enter"]         = HIDKeyCodes::KEYBOARD_RETURN_OR_ENTER;
+  _usages["F1"]            = HIDKeyCodes::KEYBOARD_F1;
+  _usages["F2"]            = HIDKeyCodes::KEYBOARD_F2;
+  _usages["F3"]            = HIDKeyCodes::KEYBOARD_F3;
+  _usages["F4"]            = HIDKeyCodes::KEYBOARD_F4;
+  _usages["Backspace"]     = HIDKeyCodes::KEYBOARD_DELETE_OR_BACKSPACE;
+  _usages["Tab"]           = HIDKeyCodes::KEYBOARD_TAB;
+  _usages["Semicolon"]     = HIDKeyCodes::KEYBOARD_SEMICOLON;
+  _usages["BracketLeft"]   = HIDKeyCodes::KEYBOARD_OPEN_BRACKET;
+  _usages["BracketRight"]  = HIDKeyCodes::KEYBOARD_CLOSE_BRACKET;
+  _usages["ArrowDown"]     = HIDKeyCodes::KEYBOARD_DOWN_ARROW;
 }
 
 void KeyboardEventCodes::addKeysetKeys() {
-  _keysetKeys["F5"] = KeysetKey::KEY_0;
-  _keysetKeys["F6"] = KeysetKey::KEY_1;
-  _keysetKeys["F7"] = KeysetKey::KEY_2;
-  _keysetKeys["F8"] = KeysetKey::KEY_3;
-  _keysetKeys["F9"] = KeysetKey::KEY_4;
+  _usages["F5"] = HIDKeyCodes::KEYBOARD_F5;
+  _usages["F6"] = HIDKeyCodes::KEYBOARD_F6;
+  _usages["F7"] = HIDKeyCodes::KEYBOARD_F7;
+  _usages["F8"] = HIDKeyCodes::KEYBOARD_F8;
+  _usages["F9"] = HIDKeyCodes::KEYBOARD_F9;
+}
+
+int KeyboardEventCodes::usageOf(const std::string& code) const {
+  const auto usage = _usages.find(code);
+  return usage == _usages.end() ? UNKNOWN : usage->second;
 }
 
 bool KeyboardEventCodes::isAltoKey(const std::string& code) const {
-  return _altoKeys.count(code) != 0;
+  return _keys.isAltoKey(usageOf(code));
 }
 
 AltoKey KeyboardEventCodes::altoKey(const std::string& code) const {
-  return _altoKeys.at(code);
+  return _keys.altoKey(usageOf(code));
 }
 
 bool KeyboardEventCodes::isKeysetKey(const std::string& code) const {
-  return _keysetKeys.count(code) != 0;
+  return _keys.isKeysetKey(usageOf(code));
 }
 
 KeysetKey KeyboardEventCodes::keysetKey(const std::string& code) const {
-  return _keysetKeys.at(code);
+  return _keys.keysetKey(usageOf(code));
 }
