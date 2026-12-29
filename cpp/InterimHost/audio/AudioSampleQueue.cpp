@@ -4,10 +4,13 @@
 
 
 AudioSampleQueue::AudioSampleQueue(int capacity) :
-  _samples(SharedConversions::toIndex(capacity)),
+  _samples(),
   _first(0),
   _size(0)
 {
+  for (int place = 0; place < capacity; place++) {
+    _samples.push_back(StampedSample());
+  }
 }
 
 bool AudioSampleQueue::isEmpty() const {

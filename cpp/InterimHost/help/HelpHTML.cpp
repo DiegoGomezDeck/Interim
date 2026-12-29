@@ -76,7 +76,12 @@ std::string HelpHTML::escaped(const std::string& plain) {
 std::string HelpHTML::replaced(const std::string& text, char character, const std::string& entity) {
   std::string result;
   for (const char each : text) {
-    result += each == character ? entity : std::string(1, each);
+    if (each == character) {
+      result += entity;
+    }
+    else {
+      result += each;
+    }
   }
   return result;
 }
