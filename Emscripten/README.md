@@ -232,7 +232,7 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
 - `screenshot`: optional, a PNG of the run's screen, path relative to `resources/`. The lobby shows it on
   the whole of the run's card, which has the proportion of the Alto screen, 606 by 808, under a dark translucent panel with the name, the
   description and the icons over the bottom, that blurs it softly, without the Alto, control RAM and packs; on a phone, or in a narrow or
-  low window, at the left of all of them. No screenshot when absent, not saved or when it cannot be fetched. The lobby
+  low window, the card is smaller and leaves out the description too. No screenshot when absent, not saved or when it cannot be fetched. The lobby
   asks only for the screenshots listed in the page's `screenshots.json`, which the build writes from
   `resources/screenshots/` (`tools/list-screenshots.sh`, every PNG there, a room's as a run's) as it copies them into the page, so a
   run with no saved screenshot causes no 404. They are in git, but Interim's license does not cover them (`resources/screenshots/README.md`).
@@ -420,13 +420,13 @@ else is fetched; a missing PROM or pack is named with its folder.
 ### The Interim Alto Lobby
 
 `index.html`, the lobby, the root of the site (`http://127.0.0.1:8000/`), shows rooms and runs as cards
-in a grid (one column on a phone). It starts on the Highlights, the rooms and runs that say `"featured": true`; the buttons above the cards
+in a grid (two columns on a phone, four when it lies). It starts on the Highlights, the rooms and runs that say `"featured": true`; the buttons above the cards
 (`#filters`) show All, or those with one icon, and there is a button only for the icons that some card has; Encyclopedia, the cards with an `entry`, has its button there and no icon on the card, which says Its story. `#search` finds the words of a text in the names, the
 descriptions and the commands; a card found by a command says which. From the Highlights a search looks in All, until its text is empty; Highlights empties it. A run whose `featured` is not true or
 false is left out and its problem shown under the grid (`#runsStatus`), one line a run. A run on the UDP cable
 (`"ethernet": "udp"`, which `room.html` refuses) is left out with nothing said (`LauncherRuns`):
 the iOS app runs it. Each card shows its screenshot
-on top (No screenshot until one is saved), its name, its description and, on a phone or in a narrow or low window, small details: its system, its control RAM and the file name of each pack (the path relative to `restricted/` on hover). A click
+(No screenshot until one is saved), its name and, except on a phone or in a narrow or low window, its description. A click
 anywhere on a card opens `room.html?room=runs/<file>`. The card of a backport (`backport` in its JSON) says so in a label of the accent color, before everything else but Its story, the link of a card with an `entry` to the Encyclopedia. Before the details each card, a run's or a room's, draws what the demo has (`LobbyIcons` of `cpp/InterimHost`), with its name
 on hover: Ready to use, a room or a run with a snapshot that `snapshots.json` lists as saved; its topics, one or several of Smalltalk, Games, Demos, Office, Network, Programming, Chips, Tests and System,
 the `"topics"` of the JSON of the run or of the room (`["smalltalk", "programming"]`); Sound, a run with
@@ -509,10 +509,9 @@ snapshot, and its description and author, above the room's. The page types nothi
 
 The lobby shows the rooms first, under the title Rooms with the short help "Spaces with several Altos
 connected over Ethernet" beside it, as cards over the runs' grid (`#rooms`), the runs under Runs with
-"One Alto", as the iOS app's sections, each title on a strip with the side margins of the cards, as on an iPad, or, on a phone or in a narrow or low
-window, on a `.caption`; with no room it shows neither title. Each room card has its
-name linked to `room.html?room=rooms/<file>`, its description, its number of Altos in a circle before its icons and its details: the label of
-each Alto, in the room's order. Its thumbnail is the room's `screenshot`, a path in `resources/` as a run's (for example
+"One Alto", as the iOS app's sections, each title on a strip with the side margins of the cards, lower and in a smaller font on a phone or in a narrow or low
+window; with no room it shows neither title. Each room card has its
+name linked to `room.html?room=rooms/<file>`, its description, its number of Altos in a circle before its icons. Its thumbnail is the room's `screenshot`, a path in `resources/` as a run's (for example
 `screenshots/network-maze-war.png`), or, when the room says none, the screenshot of its first Alto, as on iOS
 (`Room::screenshot`), when `screenshots.json` lists it as saved, and "No screenshot" otherwise, as a run's.
 A room whose file is wrong is left out and its
@@ -706,7 +705,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   smaller one it is closed, and the tab at the right edge opens it over the room, translucent; the tab hides with the title bars (Title bars, in Appearance), for a picture with only the Altos, but its place still opens the panel and the pointer over it shows it. The × at its top left (`#closeRoomPanel`), which does not scroll, closes it, and gives the keyboard back to the Altos.
 - The page shows behind the Altos the room's `backgroundColor`, `backgroundImage` and `backgroundFit`, keys a room file
   says as a run file does (`html/background.js`), gray (`#808080`) when it says none of the first two, black around an image with no color, and its `backgroundCredit` in
-  Info. The lobby paints the room's card with its `backgroundColor`, seen where its texts are beside the screenshot, as on a phone. What the runs say of a background does
+  Info. The lobby paints the room's card with its `backgroundColor`, seen where the screenshot does not reach. What the runs say of a background does
   not show in a room.
 - A screen with room for less than a tenth above whole device pixels for each Alto point shows them pixel for pixel; any other fills its room.
 

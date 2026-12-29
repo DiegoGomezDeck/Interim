@@ -32,6 +32,7 @@ private:
   struct Boxes {
     JSON                     boxes;
     bool                     laidOut;
+    bool                     described;
     std::vector<std::string> errors;
   };
 
@@ -57,7 +58,6 @@ private:
   static const std::string              CARD_BOXES;
   static const std::string              GRID_OF_CARDS;
   static const std::string              PANEL_OVER_THE_SCREENSHOT;
-  static const std::string              LIST_OF_ROWS;
   static const std::string              ICON_LINKS;
   static const std::string              HELP_IS_SHOWN;
   static const std::string              HELP_PANEL;
@@ -86,8 +86,7 @@ private:
   static const std::string              CARD_ICON_DRAWINGS;
   static const std::string              CARD_BACKPORT_LABELS;
   static const JSON                     DESKTOP_CORNER;
-  static const int                      SMALL_THUMBNAIL_PIXELS = 96;
-  static const int                      PLAIN_GRAY             = 0x80;
+  static const int                      PLAIN_GRAY = 0x80;
 
   const BrowserTests&  _tests;
   const CommittedFiles _runs;
@@ -98,7 +97,9 @@ private:
   void testLauncherListsTheRoomsBeforeTheRuns(Report& report) const;
 
   void testLauncherTitlesTheRoomsAndTheRunsWithAShortHelp(Report& report) const;
-  void testLauncherPutsTheTitlesOfAWideWindowOnStripsAsWideAsTheCards(Report& report) const;
+  void testLauncherPutsItsTitlesOnStripsAsWideAsTheCards(Report& report) const;
+
+  void checkTheStripsIn(Report& report, int width, const std::string& look) const;
 
   void testLauncherSaysWhatIsWrongWithARoom(Report& report) const;
 
@@ -192,7 +193,7 @@ private:
 
   static std::vector<std::string> screenshotsAskedFor(const Page& page);
 
-  Boxes launcherBoxesAt(int width, const App::Routes& routes, const std::string& layout) const;
+  Boxes launcherBoxesOn(const Device& window, const App::Routes& routes, int columns) const;
 
   JSON servedIcon(Page& page, const std::string& url) const;
 

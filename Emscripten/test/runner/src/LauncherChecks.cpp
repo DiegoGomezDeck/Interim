@@ -108,29 +108,19 @@ const std::string LauncherChecks::ROOM_AND_RUN_THUMBNAIL_SIZES = R"js(() => {
 })js";
 const std::string LauncherChecks::CARD_BOXES = R"js(() => {
   const box = element => { const rectangle = element.getBoundingClientRect(); return { left: Math.round(rectangle.left), top: Math.round(rectangle.top), right: Math.round(rectangle.right), bottom: Math.round(rectangle.bottom), width: Math.round(rectangle.width), height: Math.round(rectangle.height) }; };
-  return { cards: Array.from(document.querySelectorAll('#runs > li')).map(card => ({ card: box(card), thumbnail: box(card.querySelector('.thumbnail')), title: box(card.querySelector('h2')), body: box(card.querySelector('.body')), detailsShown: card.querySelector('.details li').checkVisibility() })), overflows: document.documentElement.scrollWidth > window.innerWidth };
+  return { cards: Array.from(document.querySelectorAll('#runs > li')).map(card => ({ card: box(card), thumbnail: box(card.querySelector('.thumbnail')), title: box(card.querySelector('h2')), body: box(card.querySelector('.body')), detailsShown: card.querySelector('.details li').checkVisibility(), described: card.querySelector('.description').checkVisibility() })), overflows: document.documentElement.scrollWidth > window.innerWidth };
 })js";
-const std::string LauncherChecks::GRID_OF_CARDS = R"js(([boxes]) => {
+const std::string LauncherChecks::GRID_OF_CARDS = R"js(([boxes, columns]) => {
   const cards = boxes.cards;
   const sameSize = boxes => boxes.every(box => box.width === boxes[0].width && box.height === boxes[0].height);
   const border = 1;
   const thumbnailsFillTheirCards = cards => cards.every(({ card, thumbnail }) => thumbnail.left - card.left <= border && thumbnail.top - card.top <= border && card.right - thumbnail.right <= border && card.bottom - thumbnail.bottom <= border);
   const textsAtTheBottomOfTheirCards = cards => cards.every(({ card, title, body }) => title.top >= body.top && body.top > card.top + card.height / 2 && card.bottom - body.bottom <= border);
   const altoScreen = box => Math.abs(box.width * 808 - box.height * 606) <= 808;
-  return cards.length === 5 && cards[0].card.top === cards[1].card.top && cards[1].card.top === cards[2].card.top && cards[1].card.left > cards[0].card.right
+  const inARow = cards => cards.every((card, index) => card.card.top === cards[0].card.top && (index === 0 || card.card.left > cards[index - 1].card.right));
+  return cards.length === 5 && inARow(cards.slice(0, columns)) && cards[columns].card.left === cards[0].card.left && cards[columns].card.top > cards[0].card.bottom
     && sameSize(cards.map(card => card.card)) && altoScreen(cards[0].card)
     && thumbnailsFillTheirCards(cards) && textsAtTheBottomOfTheirCards(cards) && cards.every(card => !card.detailsShown) && !boxes.overflows;
-})js";
-const std::string LauncherChecks::LIST_OF_ROWS = R"js(([boxes, smallThumbnailPixels]) => {
-  const rows = boxes.cards;
-  const sameSize = boxes => boxes.every(box => box.width === boxes[0].width && box.height === boxes[0].height);
-  const thumbnailsBesideTheirTitles = rows => {
-    const border = 1;
-    return rows.every(({ card, thumbnail, title }) => thumbnail.left - card.left <= border && thumbnail.top - card.top <= border && title.left >= thumbnail.right && title.top < thumbnail.bottom);
-  };
-  const threeByFour = box => Math.abs(box.width * 4 - box.height * 3) <= 4;
-  return rows.length === 5 && rows.every((row, index) => row.card.left === rows[0].card.left && (index === 0 || row.card.top >= rows[index - 1].card.bottom))
-    && thumbnailsBesideTheirTitles(rows) && sameSize(rows.map(row => row.thumbnail)) && threeByFour(rows[0].thumbnail) && rows[0].thumbnail.width <= smallThumbnailPixels && rows.every(row => row.detailsShown) && !boxes.overflows;
 })js";
 const std::string LauncherChecks::PANEL_OVER_THE_SCREENSHOT = R"js(() => {
   const card    = document.querySelector('#runs > li');
@@ -339,7 +329,7 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherListsTheRuns(report); });
   checks.add([this](Report& report) { testLauncherListsTheRoomsBeforeTheRuns(report); });
   checks.add([this](Report& report) { testLauncherTitlesTheRoomsAndTheRunsWithAShortHelp(report); });
-  checks.add([this](Report& report) { testLauncherPutsTheTitlesOfAWideWindowOnStripsAsWideAsTheCards(report); });
+  checks.add([this](Report& report) { testLauncherPutsItsTitlesOnStripsAsWideAsTheCards(report); });
   checks.add([this](Report& report) { testLauncherSaysWhatIsWrongWithARoom(report); });
   checks.add([this](Report& report) { testLauncherShowsTheDescriptionButNotTheHelpOfARun(report); });
   checks.add([this](Report& report) { testLauncherClampsTheTitleAndDescriptionOfACardToTwoLines(report); });
@@ -515,9 +505,12 @@ JSON LauncherChecks::colorsOfTheEdgesBeside(const JSON& title, const Page& page,
   return JSON::array({ edgeAt(0), edgeAt(width - 4) });
 }
 
-void LauncherChecks::testLauncherPutsTheTitlesOfAWideWindowOnStripsAsWideAsTheCards(Report& report) const {
-  const int  width = 1600;
-  const JSON look  = JSON::parse(R"json({"font":"20px","help":"15px","padding":"10px 10px","sides":[0,0],"textInset":16,"color":"rgb(18, 20, 23)","scrolls":false})json");
+void LauncherChecks::testLauncherPutsItsTitlesOnStripsAsWideAsTheCards(Report& report) const {
+  checkTheStripsIn(report, 1600, R"json({"font":"20px","help":"15px","padding":"10px 10px","sides":[0,0],"textInset":16,"color":"rgb(18, 20, 23)","scrolls":false})json");
+  checkTheStripsIn(report, 390, R"json({"font":"17px","help":"13px","padding":"10px 10px","sides":[0,0],"textInset":11,"color":"rgb(18, 20, 23)","scrolls":false})json");
+}
+
+void LauncherChecks::checkTheStripsIn(Report& report, int width, const std::string& look) const {
   const JSON beige = JSON::array({ JSON::array({ BEIGE }), JSON::array({ BEIGE }) });
   const auto page  = openLauncher(App::withoutPROMs({}), Device::window(width, 900));
   page->waitedForFunction("() => document.querySelectorAll('#runs > li').length > 0", JSON(), App::STATUS_TIMEOUT_MILLIS);
@@ -525,8 +518,8 @@ void LauncherChecks::testLauncherPutsTheTitlesOfAWideWindowOnStripsAsWideAsTheCa
   for (const std::string kind : { "rooms", "runs" }) {
     const JSON title = page->evaluate(SECTION_TITLE_LOOK, JSON::array({ "#" + kind + "Title", "#" + kind }));
     const JSON edges = colorsOfTheEdgesBeside(title, *page, width);
-    report.check("app: on a wide window the title of the " + kind + " is, as on the iPad, on a strip with the side margins of the cards, taller and with a larger font, its text as far inside as the texts of a card",
-                 title["look"] == look && edges == beige, title.stringify() + edges.stringify());
+    report.check("app: in a window " + std::to_string(width) + " wide the title of the " + kind + " is, as in the iOS app, on a strip with the side margins of the cards, its text as far inside as the texts of a card",
+                 title["look"] == JSON::parse(look) && edges == beige, title.stringify() + edges.stringify());
   }
   checkNoPageErrors(report, page->errors());
 }
@@ -642,23 +635,18 @@ void LauncherChecks::testLauncherShowsTheBackgroundColorOfARunOnItsCard(Report& 
     { "paper.json", JSON::parse(R"json({"name":"Paper","description":"Light, type `?`","backgroundColor":"#f3ead2","drive0":null})json") },
     { "plain.json", JSON::parse(R"json({"name":"Plain","description":"No color, type `?`","drive0":null})json") }
   };
-  const Device      phone  = Device::window(390, 900);
-  const std::string light  = "rgb(230, 232, 235)";
-  const std::string dark   = "rgb(18, 20, 23)";
-  const JSON        green  = JSON::object({ { "card", "rgb(36, 72, 62)" }, { "title", light }, { "description", light }, { "code", light } });
-  const JSON        paper  = JSON::object({ { "card", "rgb(243, 234, 210)" }, { "title", dark }, { "description", dark }, { "code", light } });
-  const JSON        plain  = JSON::object({ { "card", "rgb(27, 30, 35)" }, { "title", light }, { "description", light }, { "code", light } });
-  const auto        page   = openLauncherWithRuns(runs);
-  const JSON        wide   = page->evaluate(CARD_COLORS, "#runs > li");
-  report.check("app: on a wide window the texts of the card of a run are light, on the dark panel, whatever its backgroundColor",
-               wide.size() >= 3 && wide[0] == green && wide[1] == JSON::object({ { "card", "rgb(243, 234, 210)" }, { "title", light }, { "description", light }, { "code", light } }) && wide[2] == plain, wide.stringify());
-  const auto        narrow = openLauncherWithRuns(runs, phone);
-  const JSON        colors = narrow->evaluate(CARD_COLORS, "#runs > li");
-  report.check("app: on a phone-wide window the launcher paints the card of a run with its backgroundColor, its texts dark on a light color and light on a dark one, its commands as always",
-               colors.size() >= 2 && colors[0] == green && colors[1] == paper, colors.stringify());
-  report.check("app: the launcher leaves the card of a run with no backgroundColor as it was", colors.size() >= 3 && colors[2] == plain, colors.stringify());
-  checkNoPageErrors(report, page->errors());
-  checkNoPageErrors(report, narrow->errors());
+  const auto cardOn = [](const std::string& color) {
+    const std::string light = "rgb(230, 232, 235)";
+    return JSON::object({ { "card", color }, { "title", light }, { "description", light }, { "code", light } });
+  };
+  const JSON expected = JSON::array({ cardOn("rgb(36, 72, 62)"), cardOn("rgb(243, 234, 210)"), cardOn("rgb(27, 30, 35)") });
+  for (const int width : { 1280, 390 }) {
+    const auto page   = openLauncherWithRuns(runs, Device::window(width, 900));
+    const JSON colors = page->evaluate(CARD_COLORS, "#runs > li");
+    report.check("app: in a window " + std::to_string(width) + " wide the card of a run has its backgroundColor, or the one of every card when it says none, and its texts are light, on the dark panel, whatever that color",
+                 colors == expected, colors.stringify());
+    checkNoPageErrors(report, page->errors());
+  }
 }
 
 void LauncherChecks::testLauncherShowsTheNumberOfAltosOfARoomInACircle(Report& report) const {
@@ -688,11 +676,10 @@ void LauncherChecks::testLauncherShowsTheBackgroundColorOfARoomOnItsCard(Report&
   showAll(*page);
   page->waitedForFunction("() => document.querySelectorAll('#rooms > li').length >= 2", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const std::string light  = "rgb(230, 232, 235)";
-  const std::string dark   = "rgb(18, 20, 23)";
-  const JSON        paper  = JSON::object({ { "card", "rgb(243, 234, 210)" }, { "title", dark }, { "description", dark }, { "code", light } });
+  const JSON        paper  = JSON::object({ { "card", "rgb(243, 234, 210)" }, { "title", light }, { "description", light }, { "code", light } });
   const JSON        plain  = JSON::object({ { "card", "rgb(27, 30, 35)" }, { "title", light }, { "description", light }, { "code", light } });
   const JSON        colors = page->evaluate(CARD_COLORS, "#rooms > li");
-  report.check("app: on a phone-wide window the launcher paints the card of a room with its backgroundColor, as a run's, and leaves the card of a room with none as it was",
+  report.check("app: on a phone-wide window the launcher paints the card of a room with its backgroundColor, as a run's, its texts light on the dark panel, and leaves the card of a room with none as it was",
                colors.size() == 2 && colors[0] == paper && colors[1] == plain, colors.stringify());
   checkNoPageErrors(report, page->errors());
 }
@@ -959,12 +946,12 @@ void LauncherChecks::testLauncherShowsOnARoomTheScreenshotTheRoomSays(Report& re
   checkNoPageErrors(report, listed.errors);
 }
 
-LauncherChecks::Boxes LauncherChecks::launcherBoxesAt(int width, const App::Routes& routes, const std::string& layout) const {
-  const auto page = openLauncher(routes, Device::window(width, 900));
+LauncherChecks::Boxes LauncherChecks::launcherBoxesOn(const Device& window, const App::Routes& routes, int columns) const {
+  const auto page = openLauncher(routes, window);
   showAll(*page);
   page->waitedForFunction("() => document.querySelectorAll('#runs > li').length >= 5 && document.querySelector('#runs .thumbnail img') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const JSON boxes = page->evaluate(CARD_BOXES);
-  return { boxes, page->evaluate(layout, JSON::array({ boxes, SMALL_THUMBNAIL_PIXELS })).asBoolean(), page->errors() };
+  return { boxes, page->evaluate(GRID_OF_CARDS, JSON::array({ boxes, columns })).asBoolean(), boxes["cards"][0]["described"].asBoolean(), page->errors() };
 }
 
 void LauncherChecks::testLauncherShowsTheRunsAsAGridOfCards(Report& report) const {
@@ -978,24 +965,30 @@ void LauncherChecks::testLauncherShowsTheRunsAsAGridOfCards(Report& report) cons
     run.set("drive0", "contralto2/Disks/" + std::to_string(index) + ".dsk");
     routes.push_back({ "**/runs/" + files[index], App::servedRun(run) });
   }
-  const Boxes wide = launcherBoxesAt(1280, routes, GRID_OF_CARDS);
-  report.check("app: on a wide window the launcher lays out its cards as a grid, at least three a row, all of one width, each with the shape of the Alto screen, 606 x 808, filled by its thumbnail, with or without a screenshot, its texts over the bottom of it, without the details",
+  const Boxes wide = launcherBoxesOn(Device::window(1280, 900), routes, 4);
+  report.check("app: on a wide window the launcher lays out its cards as a grid, four a row, all of one width, each with the shape of the Alto screen, 606 x 808, filled by its thumbnail, with or without a screenshot, its texts over the bottom of it, without the details",
                wide.laidOut, wide.boxes.stringify());
-  const Boxes tablet = launcherBoxesAt(834, routes, GRID_OF_CARDS);
+  const Boxes tablet = launcherBoxesOn(Device::window(834, 900), routes, 3);
   report.check("app: on a window as wide as an 11-inch iPad upright the launcher puts three of those cards a row, as the iOS app does",
-               tablet.laidOut && tablet.boxes["cards"][3]["card"]["left"] == tablet.boxes["cards"][0]["card"]["left"], tablet.boxes.stringify());
+               tablet.laidOut, tablet.boxes.stringify());
   const auto page = openLauncher(routes, Device::window(1280, 900));
   showAll(*page);
   page->waitedForFunction("() => { const picture = document.querySelector('#runs .thumbnail img'); return picture !== null && picture.naturalWidth > 0; }", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const JSON panel = page->evaluate(PANEL_OVER_THE_SCREENSHOT);
   report.check("app: on a wide window a card of the launcher shows its whole screenshot, its texts on a dark panel at 70 % that blurs it softly, and opens from the screenshot and from the panel",
                panel == JSON::parse(R"json({"wholePicture":true,"color":"rgba(18, 20, 23, 0.7)","blur":"blur(1.5px)","behindTheTexts":true,"opensAnywhere":true})json"), panel.stringify());
-  const Boxes narrow = launcherBoxesAt(390, routes, LIST_OF_ROWS);
-  report.check("app: on a phone-wide window the launcher shows its runs as a list of rows, one under the other, each with a small thumbnail in the 3:4 of the whole Alto screen beside its title and its details, with no sideways scrolling",
-               narrow.laidOut, narrow.boxes.stringify());
+  const Boxes phone = launcherBoxesOn(Device::window(390, 900), routes, 2);
+  report.check("app: on a phone-wide window the launcher puts two of those cards a row, as the iOS app does, with no sideways scrolling",
+               phone.laidOut, phone.boxes.stringify());
+  const Boxes lying = launcherBoxesOn(Device::window(844, 390), routes, 4);
+  report.check("app: on a window as low as a lying phone the launcher puts four of those cards a row, as the iOS app does",
+               lying.laidOut, lying.boxes.stringify());
+  report.check("app: the launcher leaves the description out of the small cards of a phone, upright or lying, and shows it on the others",
+               wide.described && tablet.described && !phone.described && !lying.described, phone.boxes.stringify());
   std::vector<std::string> errors = wide.errors;
   errors.insert(errors.end(), tablet.errors.begin(), tablet.errors.end());
-  errors.insert(errors.end(), narrow.errors.begin(), narrow.errors.end());
+  errors.insert(errors.end(), phone.errors.begin(), phone.errors.end());
+  errors.insert(errors.end(), lying.errors.begin(), lying.errors.end());
   checkNoPageErrors(report, errors);
 }
 
