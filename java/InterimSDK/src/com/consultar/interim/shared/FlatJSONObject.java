@@ -1,8 +1,8 @@
 package com.consultar.interim.shared;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
+import java.util.TreeMap;
 
 public class FlatJSONObject {
 
@@ -18,20 +18,20 @@ public class FlatJSONObject {
 
    private final String                          _json;
    private int                                   _at;
-   private HashMap<String, String>               _texts;
-   private HashMap<String, Boolean>              _nulls;
-   private HashMap<String, Boolean>              _booleans;
-   private HashMap<String, List<FlatJSONObject>> _lists;
-   private HashMap<String, List<String>>         _textLists;
+   private TreeMap<String, String>               _texts;
+   private TreeMap<String, Boolean>              _nulls;
+   private TreeMap<String, Boolean>              _booleans;
+   private TreeMap<String, List<FlatJSONObject>> _lists;
+   private TreeMap<String, List<String>>         _textLists;
 
    private FlatJSONObject(final String json, int at) {
       _json      = json;
       _at        = at;
-      _texts     = new HashMap<>();
-      _nulls     = new HashMap<>();
-      _booleans  = new HashMap<>();
-      _lists     = new HashMap<>();
-      _textLists = new HashMap<>();
+      _texts     = new TreeMap<>();
+      _nulls     = new TreeMap<>();
+      _booleans  = new TreeMap<>();
+      _lists     = new TreeMap<>();
+      _textLists = new TreeMap<>();
       readObject();
    }
 
@@ -308,11 +308,11 @@ public class FlatJSONObject {
    public FlatJSONObject(final String json) {
       _json      = json;
       _at        = 0;
-      _texts     = new HashMap<>();
-      _nulls     = new HashMap<>();
-      _booleans  = new HashMap<>();
-      _lists     = new HashMap<>();
-      _textLists = new HashMap<>();
+      _texts     = new TreeMap<>();
+      _nulls     = new TreeMap<>();
+      _booleans  = new TreeMap<>();
+      _lists     = new TreeMap<>();
+      _textLists = new TreeMap<>();
       readObject();
       expectTheEnd();
    }

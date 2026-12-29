@@ -20,6 +20,11 @@ public class InterimBabel {
    private static final String SHARED_PACKAGE = CORE_PACKAGE + ".shared";
    private static final Path   SDK_SOURCES    = Paths.get("java", "InterimSDK", "src");
 
+   private static final TypeRule SORTED_MAP = TypeRule.typeRule("std::map", //
+                                                                TypeRule.javaType("java.util.Map"), //
+                                                                TypeRule.implementation("java.util.TreeMap") //
+   );
+
    private static ParserOptions createParserOptions(final Path root) throws IOException {
       final List<String>      defines           = List.of();
       final List<Path>        includes          = List.of(CORE, SHARED);
@@ -32,7 +37,7 @@ public class InterimBabel {
    }
 
    private static TranslationOptions createTranslationOptions() {
-      final BabelRules         rules          = StdRules.RULES;
+      final BabelRules         rules          = StdRules.RULES.withReplaced(TypeRules.MAP, SORTED_MAP);
       final JavaConventions    conventions    = new JavaConventions("dispose", ToString.from("description"),
             new SameNameSourceConvention("GlobalMembers"));
       final BabelOptimizations optimizations  = new BabelOptimizations().omitsSuperfluousDispose();
