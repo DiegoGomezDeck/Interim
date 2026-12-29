@@ -55,6 +55,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   finds the button under a point; `MouseButtonTouches` holds the button each finger touches and tells its
   `MouseButtonListener`. `RightPanelLayout` puts the button that closes the panel and the name of the room across its top, the buttons Lobby, Overview, Pause, Snapshot, Its story, Keyboard and Keyset under them, up to five in a row and more in two, lower in a low panel,
   and the parts that fold under all, down to the bottom. `AppearanceLayout` puts Altos only over the rows of Appearance, and `AltosOnly` has its texts, its times and how far a finger held still may move.
+  `MonitorChoice` are the choices for a connected monitor, the mirror or the Altos only, with the page a turned monitor gives and how to turn it, and `TrackpadPageLayout` puts the trackpad, the mouse buttons and the button of the panel on the page
+  of the device meanwhile.
   `AltoKeyboardLayout` lays the 61 `AltoKeyCap`s of the Alto's Microswitch keyboard out in its five rows,
   each key where Xerox's KeyTest draws it for the Alto I (`KeyTestAlto1.asm` of `Indigo/AltoSource/KEYTEST.DM!1` in the CHM archive), the bottom blank key labelled SWAT, frames Abort right of the space bar and tells the keys a
   point holds: the key under it, or left shift and SWAT together on Abort, the chord the Alto OS reads as an abort.
