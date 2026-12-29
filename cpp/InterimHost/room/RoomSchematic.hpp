@@ -16,6 +16,7 @@ private:
   static constexpr double CABLE_ABOVE = 10;
   static constexpr double DROP        = 2;
   static constexpr double TRANSCEIVER = 12;
+  static constexpr double TERMINATOR  = 16;
   static constexpr double NAME_WIDTH  = 70;
   static constexpr double NAME_HEIGHT = 16;
   static constexpr double NAME_GAP    = 3;
@@ -32,6 +33,8 @@ private:
 
   std::vector<int> machinesOnTheCable() const;
 
+  PageRect terminatorAt(double left, double cableHeight) const;
+
 public:
   RoomSchematic(const PageRect& page, const ScreenPlacement& placement, const RoomWiring& wiring);
 
@@ -42,6 +45,8 @@ public:
   std::vector<PageRect> drops() const;
 
   std::vector<PageRect> transceivers() const;
+
+  std::vector<PageRect> terminators() const;
 
   std::vector<PlacedDevice> devices() const;
 

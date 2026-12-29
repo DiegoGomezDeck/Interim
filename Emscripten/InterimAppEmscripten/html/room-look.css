@@ -61,9 +61,11 @@ html:not([data-border="none"]) .altoTitle.turned { box-shadow: 0 0 0 2px var(--b
 .switch input:checked::before { background: var(--background); transform: translateX(18px); }
 .switch input:focus-visible { outline: 3px solid var(--veil-text); outline-offset: 1px; }
 
-#roomSchematic { position: absolute; inset: 0; pointer-events: none; }
+#roomSchematic { position: absolute; inset: 0; isolation: isolate; pointer-events: none; }
 #roomSchematic > * { position: absolute; box-sizing: border-box; }
-#roomSchematic :is(.cable, .drop, .wire) { background: #121417; box-shadow: 0 0 0 1px #fff; }
+#roomSchematic :is(.cable, .terminator, .drop, .wire) { background: #121417; }
+#roomSchematic :is(.drop, .wire) { box-shadow: 0 0 0 1px #fff; }
+#roomSchematic :is(.cable, .terminator)::before { position: absolute; z-index: -1; inset: -1px; background: #fff; content: ""; }
 #roomSchematic :is(.transceiver, .device) { border: 2px solid #121417; background: #fff; box-shadow: 0 0 0 1px #fff; }
 #roomSchematic .transceiver { border-radius: 3px; }
 #roomSchematic .device { display: flex; align-items: center; justify-content: center; border-radius: 8px; }

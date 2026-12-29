@@ -70,6 +70,74 @@ TEST_CASE("RoomSchematic joins the cable of each row at the left, so it is one c
   }
 }
 
+static std::string clientsOnTheCable(int machines) {
+  std::string clients = clientAt("101");
+  for (int machine = 1; machine < machines; machine++) {
+    clients += ", " + clientAt("10" + std::to_string(machine + 1));
+  }
+  return clients;
+}
+
+TEST_CASE("RoomSchematic ends the cable of one row with a terminator at each end, larger than a transceiver") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 2, ALTO);
+  show(wiringOf(clientsOnTheCable(2)), IPAD_LANDSCAPE, &stage);
+  const RoomSchematic         schematic   = stage.schematic();
+  const PageRect              cable       = schematic.cable()[0];
+  const std::vector<PageRect> terminators = schematic.terminators();
+  REQUIRE(terminators.size() == 2);
+  CHECK(terminators[0].minX() == cable.minX());
+  CHECK(terminators[1].maxX() == cable.maxX());
+  for (const PageRect& terminator : terminators) {
+    CHECK(terminator.midY() == cable.midY());
+    CHECK(terminator.width() == terminator.height());
+    CHECK(terminator.width() > schematic.transceivers()[0].width());
+  }
+}
+
+TEST_CASE("RoomSchematic ends the cable of several rows with a terminator at the right of each row, as the rows are joined at the left") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 4, ALTO);
+  show(wiringOf(clientsOnTheCable(4)), IPHONE_PORTRAIT, &stage);
+  const std::vector<PageRect> cable       = stage.schematic().cable();
+  const std::vector<PageRect> terminators = stage.schematic().terminators();
+  REQUIRE(terminators.size() == 2);
+  for (size_t row = 0; row < terminators.size(); row++) {
+    CHECK(terminators[row].maxX() == cable[row].maxX());
+    CHECK(terminators[row].midY() == cable[row].midY());
+  }
+}
+
+TEST_CASE("RoomSchematic keeps the terminators inside the page and off the screens, the transceivers, the name of the cable and the button that opens the panel") {
+  for (const AltoPage& page : { IPAD_LANDSCAPE, IPAD_PORTRAIT, IPAD_MINI_PORTRAIT, IPHONE_LANDSCAPE, IPHONE_PORTRAIT, WEB_RETINA }) {
+    for (const int machines : { 1, 2, 3, 4 }) {
+      MachineFocusSpy focus;
+      RoomStage       stage(&focus, machines, ALTO);
+      stage.showPanelButton(true);
+      show(wiringOf(clientsOnTheCable(machines)), page, &stage);
+      const RoomSchematic schematic = stage.schematic();
+      CHECK(isInside(schematic.cableName()[0], page.rect()));
+      REQUIRE(schematic.terminators().size() >= 2);
+      for (const PageRect& terminator : schematic.terminators()) {
+        CHECK(isInside(terminator, page.rect()));
+        CHECK_FALSE(terminator.meets(schematic.cableName()[0]));
+        CHECK_FALSE(terminator.meets(stage.panelButton()));
+        for (int machine = 0; machine < machines; machine++) {
+          CHECK_FALSE(terminator.meets(stage.placement().frameOf(machine)));
+          CHECK_FALSE(terminator.meets(schematic.transceivers()[(size_t) machine]));
+        }
+      }
+    }
+  }
+}
+
+TEST_CASE("RoomSchematic has no terminators in a room without a cable") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 1, ALTO);
+  show(wiringOf(RUN), IPAD_LANDSCAPE, &stage);
+  CHECK(stage.schematic().terminators().empty());
+}
+
 TEST_CASE("RoomSchematic puts the devices of an Alto side by side under its screen or beside it, inside the page and off the button that opens the panel") {
   for (const AltoPage& page : { IPAD_LANDSCAPE, IPAD_PORTRAIT, IPAD_MINI_PORTRAIT, IPHONE_LANDSCAPE, IPHONE_PORTRAIT, WEB_RETINA }) {
     MachineFocusSpy focus;

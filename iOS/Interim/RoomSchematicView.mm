@@ -54,7 +54,7 @@ static const CGFloat   ICON_LINE         = 1.7;
     return;
   }
   [self drawLines:_schematic->drops()];
-  [self drawLines:_schematic->cable()];
+  [self drawLines:[self cableWithItsTerminators]];
   for (const PageRect& transceiver : _schematic->transceivers()) {
     [self drawBox:PageGeometry::cgRectOf(transceiver) corner:TRANSCEIVER_ROUND];
   }
@@ -64,6 +64,13 @@ static const CGFloat   ICON_LINE         = 1.7;
   for (const PlacedDevice& placed : _schematic->devices()) {
     [self drawDevice:placed];
   }
+}
+
+- (std::vector<PageRect>)cableWithItsTerminators {
+  std::vector<PageRect>       pieces      = _schematic->cable();
+  const std::vector<PageRect> terminators = _schematic->terminators();
+  pieces.insert(pieces.end(), terminators.begin(), terminators.end());
+  return pieces;
 }
 
 - (void)drawLines:(const std::vector<PageRect>&)lines {

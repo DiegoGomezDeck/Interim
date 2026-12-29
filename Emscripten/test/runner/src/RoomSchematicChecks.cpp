@@ -10,7 +10,7 @@ const std::string RoomSchematicChecks::RUN      = R"json({"name":"Run","drive0":
 const std::string RoomSchematicChecks::BARE_RUN = R"json({"name":"Bare","drive0":null})json";
 const std::string RoomSchematicChecks::SHOWN    = R"js(() => {
   const shown = selector => Array.from(document.querySelectorAll('#roomSchematic ' + selector)).filter(found => found.checkVisibility()).length;
-  return { cable: shown('.cable'), drops: shown('.drop'), transceivers: shown('.transceiver'), devices: Array.from(document.querySelectorAll('#roomSchematic .device')).filter(found => found.checkVisibility()).map(found => found.getAttribute('aria-label')) };
+  return { cable: shown('.cable'), drops: shown('.drop'), transceivers: shown('.transceiver'), terminators: shown('.terminator'), devices: Array.from(document.querySelectorAll('#roomSchematic .device')).filter(found => found.checkVisibility()).map(found => found.getAttribute('aria-label')) };
 })js";
 
 RoomSchematicChecks::RoomSchematicChecks(const BrowserTests& tests) :
@@ -49,7 +49,7 @@ void RoomSchematicChecks::toggleTheWiring(const Room& room) const {
 static const Device TINY = Device::window(280, 280);
 
 static JSON nothingDrawn() {
-  return JSON::object({ { "cable", 0 }, { "drops", 0 }, { "transceivers", 0 }, { "devices", JSON::array({}) } });
+  return JSON::object({ { "cable", 0 }, { "drops", 0 }, { "transceivers", 0 }, { "terminators", 0 }, { "devices", JSON::array({}) } });
 }
 
 void RoomSchematicChecks::testDrawsTheCableAndTheDevicesOfEachAlto(Report& report) const {
@@ -63,7 +63,7 @@ void RoomSchematicChecks::testDrawsTheCableAndTheDevicesOfEachAlto(Report& repor
     const JSON drawn      = hasSpace ? atFirst : onceChosen;
     const JSON notDrawn   = hasSpace ? onceChosen : atFirst;
     report.check("room: on the " + device.name() + " the Ethernet and the devices of each Alto are " + (hasSpace ? "drawn at first, until" : "not drawn at first, as the Altos would be much smaller, until") + " Cable and devices, in Appearance, says otherwise",
-                 drawn[0] == JSON(true) && drawn[1]["cable"].asNumber() >= 1 && drawn[1]["drops"] == JSON(2) && drawn[1]["transceivers"] == JSON(2) && drawn[1]["devices"] == JSON::array({ "Dover", "Trident T-300" }) && notDrawn == JSON::array({ false, nothingDrawn() }), JSON::array({ atFirst, onceChosen }).stringify());
+                 drawn[0] == JSON(true) && drawn[1]["cable"].asNumber() >= 1 && drawn[1]["drops"] == JSON(2) && drawn[1]["transceivers"] == JSON(2) && drawn[1]["terminators"] == JSON(2) && drawn[1]["devices"] == JSON::array({ "Dover", "Trident T-300" }) && notDrawn == JSON::array({ false, nothingDrawn() }), JSON::array({ atFirst, onceChosen }).stringify());
     room->checkNoPageErrors(report);
   }
 }

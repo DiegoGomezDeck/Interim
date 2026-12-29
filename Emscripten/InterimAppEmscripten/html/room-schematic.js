@@ -53,6 +53,7 @@ function RoomSchematic(layer) {
     layer.replaceChildren.apply(layer, names.concat(
       pieces("drop", schematic.drops),
       pieces("cable", schematic.cable),
+      pieces("terminator", schematic.terminators),
       pieces("transceiver", schematic.transceivers),
       schematic.devices.flatMap(function(device) { return deviceOf(device, origin); })
     ));

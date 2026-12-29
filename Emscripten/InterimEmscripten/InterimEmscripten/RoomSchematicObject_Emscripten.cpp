@@ -12,6 +12,7 @@ val RoomSchematicObject_Emscripten::of(const RoomSchematic& schematic) {
   object.set("cableName", rects(schematic.cableName()));
   object.set("drops", rects(schematic.drops()));
   object.set("transceivers", rects(schematic.transceivers()));
+  object.set("terminators", rects(schematic.terminators()));
   object.set("devices", devices(schematic.devices()));
   return object;
 }
