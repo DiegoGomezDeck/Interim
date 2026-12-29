@@ -17,6 +17,8 @@ private:
 public:
   ScreenPlacement(const std::map<int, TitledScreen>& screens, double zoom);
 
+  ScreenPlacement(int machine, const TitledScreen& screen, double zoom);
+
   double zoom() const;
 
   const std::map<int, TitledScreen>& screens() const;

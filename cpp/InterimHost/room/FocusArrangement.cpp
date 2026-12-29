@@ -24,11 +24,12 @@ ScreenPlacement FocusArrangement::placedWith(const TitlePlace& titles) const {
   const double                       zoom       = _page.zoomFor(_scaling, largestZoomWithThumbnails(titles));
   const std::optional<ThumbnailRows> thumbnails = ThumbnailRows::largest(_page, zoom, titles, _machines - 1);
   if (!thumbnails.has_value()) {
-    return ScreenPlacement({ { _focused, TitledScreen(_page.centredWithTitle(zoom, titles), titles) } }, zoom);
+    return ScreenPlacement(_focused, TitledScreen(_page.centredWithTitle(zoom, titles), titles), zoom);
   }
   const double                thumbnailZoom = _page.zoomFor(AntialiasedScaling(), std::min(thumbnails->zoom(), zoom));
   const std::vector<PageRect> places        = thumbnails->frames(thumbnailZoom);
-  std::map<int, TitledScreen> screens       = { { _focused, TitledScreen(thumbnails->focusedFrame(thumbnailZoom), titles) } };
+  std::map<int, TitledScreen> screens;
+  screens.insert({ _focused, TitledScreen(thumbnails->focusedFrame(thumbnailZoom), titles) });
   for (int thumbnail = 0; thumbnail < _machines - 1; thumbnail++) {
     screens.insert({ machineOfThumbnail(thumbnail), TitledScreen(places.at(SharedConversions::toIndex(thumbnail)), thumbnails->titles()) });
   }

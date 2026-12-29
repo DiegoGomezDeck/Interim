@@ -9,6 +9,13 @@ ScreenPlacement::ScreenPlacement(const std::map<int, TitledScreen>& screens, dou
 {
 }
 
+ScreenPlacement::ScreenPlacement(int machine, const TitledScreen& screen, double zoom) :
+  _screens(),
+  _zoom(zoom)
+{
+  _screens.insert({ machine, screen });
+}
+
 double ScreenPlacement::zoom() const {
   return _zoom;
 }
