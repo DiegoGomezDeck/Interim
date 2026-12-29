@@ -10,12 +10,8 @@ RoomSchematic::RoomSchematic(const PageRect& page, const ScreenPlacement& placem
 {
 }
 
-double RoomSchematic::topOf(int machine) const {
-  return std::min(_placement.framesOf(machine).monitor().minY(), _placement.titleOf(machine).minY());
-}
-
 double RoomSchematic::cableOver(int machine) const {
-  return topOf(machine) - CABLE_ABOVE - CABLE;
+  return _placement.topOf(machine) - CABLE_ABOVE - CABLE;
 }
 
 std::vector<int> RoomSchematic::machinesOnTheCable() const {
@@ -64,7 +60,7 @@ std::vector<PageRect> RoomSchematic::cableName() const {
 std::vector<PageRect> RoomSchematic::drops() const {
   std::vector<PageRect> drops;
   for (int machine : machinesOnTheCable()) {
-    drops.emplace_back(_placement.framesOf(machine).monitor().midX() - DROP / 2, cableOver(machine), DROP, topOf(machine) - cableOver(machine));
+    drops.emplace_back(_placement.framesOf(machine).monitor().midX() - DROP / 2, cableOver(machine), DROP, _placement.topOf(machine) - cableOver(machine));
   }
   return drops;
 }

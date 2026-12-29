@@ -23,6 +23,10 @@ PageRect TitledScreen::title() const {
   return _title->titleOf(_frames.monitor());
 }
 
+double TitledScreen::top() const {
+  return _frames.monitor().minY() - _title->spaceAbove();
+}
+
 bool TitledScreen::hasTurnedTitle() const {
   return _title->isTurned();
 }

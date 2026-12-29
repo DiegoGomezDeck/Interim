@@ -128,3 +128,32 @@ TEST_CASE("RoomStage gives the focus to a drawn Alto tapped anywhere on its draw
   CHECK(stage.tap(PagePoint(base.midX(), base.midY())));
   CHECK(stage.focused() == 1);
 }
+
+TEST_CASE("RoomSchematic drops from the cable to the top of each Alto, or of its title above it where the title bars show, in each portrait") {
+  for (const AltoPage& page : PAGES) {
+    for (const int machines : ALTOS) {
+      for (const AltoPortrait portrait : { AltoPortrait::SCREEN, AltoPortrait::WITH_KEYBOARD, AltoPortrait::WHOLE }) {
+        for (const bool hasTitles : { false, true }) {
+          MachineFocusSpy focus;
+          RoomStage       stage(&focus, machines, ALTO);
+          open(page, machines, portrait, &stage);
+          stage.showWiring(true);
+          stage.showTitleBars(hasTitles);
+          const RoomSchematic         schematic = stage.schematic();
+          const ScreenPlacement       placement = stage.placement();
+          const std::vector<PageRect> drops     = schematic.drops();
+          REQUIRE(drops.size() == (size_t) machines);
+          for (int machine = 0; machine < machines; machine++) {
+            const bool     isUnderItsTitle = hasTitles && !placement.hasTurnedTitle(machine);
+            const PageRect top             = isUnderItsTitle ? placement.titleOf(machine) : placement.framesOf(machine).monitor();
+            CHECK(drops[(size_t) machine].maxY() == doctest::Approx(top.minY()));
+            for (const PlacedDevice& device : schematic.devices()) {
+              CHECK_FALSE(drops[(size_t) machine].meets(device.frame()));
+            }
+          }
+          CHECK(isInside(schematic.cableName()[0], page.rect()));
+        }
+      }
+    }
+  }
+}

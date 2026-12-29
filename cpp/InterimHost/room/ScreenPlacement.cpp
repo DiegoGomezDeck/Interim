@@ -35,6 +35,10 @@ PageRect ScreenPlacement::titleOf(int machine) const {
   return _screens.at(machine).title();
 }
 
+double ScreenPlacement::topOf(int machine) const {
+  return _screens.at(machine).top();
+}
+
 bool ScreenPlacement::hasTurnedTitle(int machine) const {
   return _screens.at(machine).hasTurnedTitle();
 }

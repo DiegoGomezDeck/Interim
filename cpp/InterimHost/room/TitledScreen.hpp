@@ -22,6 +22,8 @@ public:
 
   PageRect title() const;
 
+  double top() const;
+
   bool hasTurnedTitle() const;
 
   bool operator==(const TitledScreen& other) const;

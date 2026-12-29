@@ -25,8 +25,6 @@ private:
   const ScreenPlacement _placement;
   const RoomWiring      _wiring;
 
-  double topOf(int machine) const;
-
   double cableOver(int machine) const;
 
   std::vector<double> cableHeights() const;

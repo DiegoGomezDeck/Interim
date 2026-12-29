@@ -29,6 +29,8 @@ public:
 
   PageRect titleOf(int machine) const;
 
+  double topOf(int machine) const;
+
   bool hasTurnedTitle(int machine) const;
 
   std::optional<int> machineAt(const PagePoint& point) const;
