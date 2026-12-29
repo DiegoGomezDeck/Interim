@@ -18,6 +18,13 @@ public class PrintedPage {
       clear();
    }
 
+   public PrintedPage(final PrintedPage other) {
+      _bitsPerInch = other._bitsPerInch;
+      for (int index = 0; index < PrintedPage.WORDS; index++) {
+         _words[index] = other._words[index];
+      }
+   }
+
    public final void clear() {
       for (int index = 0; index < PrintedPage.WORDS; index++) {
          _words[index] = (short) 0;

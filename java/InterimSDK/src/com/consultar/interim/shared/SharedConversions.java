@@ -14,6 +14,10 @@ public class SharedConversions {
       return (int) value;
    }
 
+   public static double toDouble(long value) {
+      return (double) value;
+   }
+
    public static int codeOf(char character) {
       return (byte) character & 0xFF;
    }
