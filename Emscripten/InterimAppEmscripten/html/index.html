@@ -88,8 +88,9 @@
         .masthead .button { padding: 0 8px; }
       }
       @media (max-width: 480px) {
-        #openEncyclopedia { display: none; }
-        #openHelp { width: min-content; line-height: 18px; white-space: normal; }
+        .masthead { flex-wrap: wrap; gap: 8px 6px; top: -44px; }
+        .brand { flex: 1 0 calc(100% - 44px); }
+        .masthead .button { flex: auto; justify-content: center; padding: 0 4px; font-size: 13px; }
       }
       #lobbyHelp { --line: rgba(255, 255, 255, 0.28); position: fixed; z-index: 3; top: 0; right: 0; bottom: 0; width: min(417px, 90%); border-left: 1px solid var(--line); background: var(--background); color: white; }
       #lobbyHelp header { display: flex; flex: none; align-items: center; gap: 4px; height: 65px; padding: 0 6px; border-bottom: 1px solid var(--line); }

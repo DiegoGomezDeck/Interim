@@ -30,6 +30,8 @@ public:
 
   bool isCompact() const;
 
+  bool hasItsToolsInARow() const;
+
   double gap() const;
 
   double sideMargin() const;

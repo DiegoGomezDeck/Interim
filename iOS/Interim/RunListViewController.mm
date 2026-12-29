@@ -416,7 +416,7 @@ static NSString* textOf(const std::string& text) {
 - (void)placeTheTools {
   const UIEdgeInsets insets = [self bandInsets];
   const CGFloat      width  = [self widthBetweenTheMargins];
-  _tools.frame              = CGRectMake(insets.left, insets.top, width, [_tools heightForWidth:width compact:[self page].isCompact()]);
+  _tools.frame              = CGRectMake(insets.left, insets.top, width, [_tools heightForPage:[self page] width:width]);
 }
 
 - (UIEdgeInsets)bandInsets {

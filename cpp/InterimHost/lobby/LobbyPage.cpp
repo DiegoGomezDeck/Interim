@@ -13,6 +13,10 @@ bool LobbyPage::isCompact() const {
   return _page.width() <= COMPACT_WIDTH || _page.height() <= COMPACT_HEIGHT;
 }
 
+bool LobbyPage::hasItsToolsInARow() const {
+  return _page.height() <= COMPACT_HEIGHT && _page.width() > _page.height();
+}
+
 double LobbyPage::gap() const {
   return isCompact() ? COMPACT_GAP : GAP;
 }

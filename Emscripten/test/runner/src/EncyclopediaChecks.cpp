@@ -61,7 +61,7 @@ EncyclopediaChecks::EncyclopediaChecks(const BrowserTests& tests) :
 
 void EncyclopediaChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testTheLobbyLeadsToTheEncyclopediaAndBack(report); });
-  checks.add([this](Report& report) { testTheTextOnTheAltoLeadsToTheEncyclopediaOnAPhone(report); });
+  checks.add([this](Report& report) { testAPhoneHasTheEncyclopediaInItsHeaderAndInTheTextOnTheAlto(report); });
   checks.add([this](Report& report) { testAnEntryShowsItsStoryWithItsPictures(report); });
   checks.add([this](Report& report) { testThePagesAreBlackAndWhiteOnBeigeWithALightBlueTab(report); });
   checks.add([this](Report& report) { testAnEntryNobodyWroteIsTheList(report); });
@@ -103,7 +103,7 @@ void EncyclopediaChecks::testTheLobbyLeadsToTheEncyclopediaAndBack(Report& repor
   checkNoPageErrors(report, *page);
 }
 
-void EncyclopediaChecks::testTheTextOnTheAltoLeadsToTheEncyclopediaOnAPhone(Report& report) const {
+void EncyclopediaChecks::testAPhoneHasTheEncyclopediaInItsHeaderAndInTheTextOnTheAlto(Report& report) const {
   auto page = _tests.newPage(Device::window(375, 667));
   page->goTo("/app/");
   page->waitedForFunction("() => document.querySelector('#about a.entry') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
@@ -111,8 +111,8 @@ void EncyclopediaChecks::testTheTextOnTheAltoLeadsToTheEncyclopediaOnAPhone(Repo
   page->click("#about a.entry");
   page->waitedForFunction(HAS_A_TITLE, JSON(), App::STATUS_TIMEOUT_MILLIS);
   const JSON shown = page->evaluate(SHOWN);
-  report.check("encyclopedia: on a phone, whose header has no room for it, the text on the Alto leads to the Encyclopedia",
-               lobby == JSON::object({ { "overflows", false }, { "inTheHeader", false } }) && shown["address"] == JSON(LIST) && shown["overflows"] == JSON(false), JSON::object({ { "lobby", lobby }, { "shown", shown } }).stringify());
+  report.check("encyclopedia: a phone has it in the header of the lobby too, and the text on the Alto leads to it",
+               lobby == JSON::object({ { "overflows", false }, { "inTheHeader", true } }) && shown["address"] == JSON(LIST) && shown["overflows"] == JSON(false), JSON::object({ { "lobby", lobby }, { "shown", shown } }).stringify());
   checkNoPageErrors(report, *page);
 }
 

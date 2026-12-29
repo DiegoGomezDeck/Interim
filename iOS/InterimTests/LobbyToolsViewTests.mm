@@ -2,12 +2,18 @@
 
 #import <XCTest/XCTest.h>
 
+#include "lobby/LobbyPage.hpp"
 #include "room/LobbyIcon.hpp"
 
-static const CGFloat IPAD_WIDTH    = 1146;
-static const CGFloat IPHONE_WIDTH  = 378;
-static const CGFloat SEARCH_HEIGHT = 44;
-static const CGFloat GAP           = 12;
+static const CGFloat IPAD_WIDTH      = 1146;
+static const CGFloat IPHONE_WIDTH    = 378;
+static const CGFloat LANDSCAPE_WIDTH = 932;
+static const CGFloat SEARCH_HEIGHT   = 44;
+static const CGFloat GAP             = 12;
+
+static const LobbyPage IPAD(PageSize(1194, 834));
+static const LobbyPage IPHONE(PageSize(402, 874));
+static const LobbyPage IPHONE_IN_LANDSCAPE(PageSize(956, 440));
 
 @interface LobbyToolsViewTests : XCTestCase
 @end
@@ -23,7 +29,7 @@ static const CGFloat GAP           = 12;
 }
 
 - (void)testGivesItsToolsTheirSizesWhileItHasNoneOfItsOwn {
-  [_tools heightForWidth:IPAD_WIDTH compact:NO];
+  [_tools heightForPage:IPAD width:IPAD_WIDTH];
   [_tools layoutIfNeeded];
   XCTAssertTrue(CGSizeEqualToSize(_tools.bounds.size, CGSizeZero));
   XCTAssertEqual(_tools.aboutButton.bounds.size.width, 820);
@@ -33,9 +39,25 @@ static const CGFloat GAP           = 12;
   XCTAssertGreaterThanOrEqual(_tools.filtersView.bounds.size.height, SEARCH_HEIGHT);
 }
 
+- (void)testPutsTheMuseumAndTheSearchInOneRowOnALowPageAndTheMuseumLosesItsSecondLine {
+  const CGFloat height = [_tools heightForPage:IPHONE_IN_LANDSCAPE width:LANDSCAPE_WIDTH];
+  _tools.frame = CGRectMake(0, 0, LANDSCAPE_WIDTH, height);
+  [_tools layoutIfNeeded];
+  const CGRect about  = [_tools.aboutButton convertRect:_tools.aboutButton.bounds toView:_tools];
+  const CGRect search = [_tools.searchField convertRect:_tools.searchField.bounds toView:_tools];
+  XCTAssertNil(_tools.aboutButton.configuration.subtitle);
+  XCTAssertEqualWithAccuracy(CGRectGetMinY(about), CGRectGetMinY(search), 1);
+  XCTAssertEqualWithAccuracy(CGRectGetHeight(about), SEARCH_HEIGHT, 1);
+  XCTAssertEqualWithAccuracy(CGRectGetMinX(search), CGRectGetMaxX(about) + GAP, 1);
+  XCTAssertEqualWithAccuracy(CGRectGetMaxX(search), LANDSCAPE_WIDTH, 1);
+  XCTAssertEqualWithAccuracy(height, SEARCH_HEIGHT + GAP + _tools.filtersView.bounds.size.height, 1);
+  [_tools heightForPage:IPHONE width:IPHONE_WIDTH];
+  XCTAssertNotNil(_tools.aboutButton.configuration.subtitle);
+}
+
 - (void)testIsAsTallAsItsToolsOneUnderTheOther {
   for (const CGFloat width : { IPAD_WIDTH, IPHONE_WIDTH }) {
-    const CGFloat height = [_tools heightForWidth:width compact:width == IPHONE_WIDTH];
+    const CGFloat height = [_tools heightForPage:width == IPHONE_WIDTH ? IPHONE : IPAD width:width];
     _tools.frame = CGRectMake(0, 0, width, height);
     [_tools layoutIfNeeded];
     const CGFloat tools = _tools.aboutButton.bounds.size.height + _tools.searchField.bounds.size.height + _tools.filtersView.bounds.size.height;

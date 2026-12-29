@@ -3,6 +3,8 @@
 #import "LobbyPalette.h"
 #import "PressedLook.h"
 
+#include "lobby/LobbyPage.hpp"
+
 static NSString* const ABOUT         = @"A museum you can use";
 static NSString* const ABOUT_HELP    = @"What the Xerox Alto was, who made it and what grew up on it";
 static NSString* const ABOUT_ICON    = @"chevron.forward";
@@ -16,6 +18,7 @@ static const CGFloat   GAP           = 12;
 
 @implementation LobbyToolsView {
   UIStackView*        _stack;
+  UIStackView*        _firstTools;
   NSLayoutConstraint* _aboutWidth;
   NSLayoutConstraint* _searchWidth;
   NSLayoutConstraint* _filtersWidth;
@@ -28,7 +31,8 @@ static const CGFloat   GAP           = 12;
     _aboutButton   = [LobbyToolsView newAboutButton];
     _searchField   = [LobbyToolsView newSearchField];
     _filtersView   = filtersView;
-    _stack         = [LobbyToolsView newStackOf:@[ _aboutButton, _searchField, _filtersView ]];
+    _firstTools    = [LobbyToolsView newStackOf:@[ _aboutButton, _searchField ]];
+    _stack         = [LobbyToolsView newStackOf:@[ _firstTools, _filtersView ]];
     [self addSubview:_stack];
     _aboutWidth    = [_aboutButton.widthAnchor constraintEqualToConstant:0];
     _searchWidth   = [_searchField.widthAnchor constraintEqualToConstant:0];
@@ -87,12 +91,26 @@ static const CGFloat   GAP           = 12;
   return field;
 }
 
-- (CGFloat)heightForWidth:(CGFloat)width compact:(BOOL)compact {
-  _aboutWidth.constant    = MIN(width, WIDEST_ABOUT);
-  _searchWidth.constant   = compact ? width : MIN(width, WIDEST_SEARCH);
+- (CGFloat)heightForPage:(const LobbyPage&)page width:(CGFloat)width {
+  const BOOL inARow = page.hasItsToolsInARow();
+  [self putTheMuseumAndTheSearchInARow:inARow];
+  _aboutWidth.constant    = inARow ? (width - GAP) / 2 : MIN(width, WIDEST_ABOUT);
+  _searchWidth.constant   = inARow ? (width - GAP) / 2 : page.isCompact() ? width : MIN(width, WIDEST_SEARCH);
   _filtersWidth.constant  = width;
-  _filtersHeight.constant = [_filtersView placeButtonsInWidth:width wrapped:!compact];
+  _filtersHeight.constant = [_filtersView placeButtonsInWidth:width wrapped:!page.isCompact()];
   return ceil([_stack systemLayoutSizeFittingSize:UILayoutFittingCompressedSize].height);
+}
+
+- (void)putTheMuseumAndTheSearchInARow:(BOOL)inARow {
+  const UILayoutConstraintAxis axis = inARow ? UILayoutConstraintAxisHorizontal : UILayoutConstraintAxisVertical;
+  if (_firstTools.axis == axis) {
+    return;
+  }
+  UIButtonConfiguration* configuration = _aboutButton.configuration;
+  configuration.subtitle     = inARow ? nil : ABOUT_HELP;
+  _aboutButton.configuration = configuration;
+  _firstTools.axis           = axis;
+  _firstTools.alignment      = inARow ? UIStackViewAlignmentFill : UIStackViewAlignmentLeading;
 }
 
 @end

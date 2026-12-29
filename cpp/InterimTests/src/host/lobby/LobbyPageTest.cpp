@@ -60,3 +60,11 @@ TEST_CASE("LobbyPage gives every card the proportion of the Alto screen, and lea
   CHECK(LobbyPage(IPAD_PORTRAIT).cardShape(160).showsDescription());
   CHECK_FALSE(LobbyPage(IPHONE_PORTRAIT).cardShape(130).showsDescription());
 }
+
+TEST_CASE("LobbyPage puts the museum and the search in one row on a low page wider than tall, to leave its height to the cards") {
+  CHECK(LobbyPage(PageSize(956, 440)).hasItsToolsInARow());
+  CHECK(LobbyPage(PageSize(667, 375)).hasItsToolsInARow());
+  CHECK_FALSE(LobbyPage(PageSize(440, 956)).hasItsToolsInARow());
+  CHECK_FALSE(LobbyPage(PageSize(375, 400)).hasItsToolsInARow());
+  CHECK_FALSE(LobbyPage(PageSize(1194, 834)).hasItsToolsInARow());
+}

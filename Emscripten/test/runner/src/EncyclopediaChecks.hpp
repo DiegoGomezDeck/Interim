@@ -34,7 +34,7 @@ private:
 
   void testTheLobbyLeadsToTheEncyclopediaAndBack(Report& report) const;
 
-  void testTheTextOnTheAltoLeadsToTheEncyclopediaOnAPhone(Report& report) const;
+  void testAPhoneHasTheEncyclopediaInItsHeaderAndInTheTextOnTheAlto(Report& report) const;
 
   void testAnEntryShowsItsStoryWithItsPictures(Report& report) const;
 

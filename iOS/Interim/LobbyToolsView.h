@@ -1,5 +1,7 @@
 #import "LobbyFiltersView.h"
 
+class LobbyPage;
+
 @interface LobbyToolsView : UIView
 
 @property(nonatomic, readonly) UIButton*          aboutButton;
@@ -12,6 +14,6 @@
 
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
 
-- (CGFloat)heightForWidth:(CGFloat)width compact:(BOOL)compact;
+- (CGFloat)heightForPage:(const LobbyPage&)page width:(CGFloat)width;
 
 @end
