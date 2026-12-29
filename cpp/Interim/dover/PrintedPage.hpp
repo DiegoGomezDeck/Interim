@@ -20,6 +20,8 @@ private:
 public:
   PrintedPage();
 
+  PrintedPage(const PrintedPage& other);
+
   void clear();
 
   unsigned short word(int scanLine, int word) const;

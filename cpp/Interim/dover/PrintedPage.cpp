@@ -7,6 +7,14 @@ PrintedPage::PrintedPage() :
   clear();
 }
 
+PrintedPage::PrintedPage(const PrintedPage& other) :
+  _bitsPerInch(other._bitsPerInch)
+{
+  for (int index = 0; index < WORDS; index++) {
+    _words[index] = other._words[index];
+  }
+}
+
 void PrintedPage::clear() {
   for (int index = 0; index < WORDS; index++) {
     _words[index] = 0;
