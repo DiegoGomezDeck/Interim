@@ -96,6 +96,46 @@ std::vector<PlacedDevice> RoomSchematic::devices() const {
   return placed;
 }
 
+std::vector<PageRect> RoomSchematic::cableWithItsTerminators() const {
+  std::vector<PageRect> pieces = cable();
+  for (const PageRect& terminator : terminators()) {
+    pieces.push_back(terminator);
+  }
+  return pieces;
+}
+
+DrawnBox RoomSchematic::haloOf(const PageRect& rect, double corner) {
+  return DrawnBox(PageRect(rect.minX() - HALO, rect.minY() - HALO, rect.width() + 2 * HALO, rect.height() + 2 * HALO), corner, WHITE, 0);
+}
+
+void RoomSchematic::addLines(const std::vector<PageRect>& lines, std::vector<DrawnBox>* boxes) {
+  for (const PageRect& line : lines) {
+    boxes->push_back(haloOf(line, 0));
+  }
+  for (const PageRect& line : lines) {
+    boxes->push_back(DrawnBox(line, 0, INK, 0));
+  }
+}
+
+void RoomSchematic::addEdged(const PageRect& rect, double corner, std::vector<DrawnBox>* boxes) {
+  boxes->push_back(haloOf(rect, corner + HALO));
+  boxes->push_back(DrawnBox(rect, corner, WHITE, EDGE));
+}
+
+std::vector<DrawnBox> RoomSchematic::boxes() const {
+  std::vector<DrawnBox> boxes;
+  addLines(drops(), &boxes);
+  addLines(cableWithItsTerminators(), &boxes);
+  for (const PageRect& transceiver : transceivers()) {
+    addEdged(transceiver, TRANSCEIVER_CORNER, &boxes);
+  }
+  for (const PlacedDevice& device : devices()) {
+    addLines({ device.wire() }, &boxes);
+    addEdged(device.icon(), DEVICE_CORNER, &boxes);
+  }
+  return boxes;
+}
+
 bool RoomSchematic::reaches(const PageRect& place) const {
   for (const PlacedDevice& device : devices()) {
     if (device.frame().meets(place)) {

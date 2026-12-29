@@ -160,6 +160,62 @@ TEST_CASE("RoomSchematic puts the devices of an Alto side by side under its scre
   }
 }
 
+static const int INK   = 0x121417;
+static const int WHITE = 0xffffff;
+
+static bool isBox(const DrawnBox& box, const PageRect& rect, double corner, int color, double edge) {
+  return box.rect() == rect && box.corner() == corner && box.color() == color && box.edge() == edge;
+}
+
+static PageRect around(const PageRect& rect) {
+  return PageRect(rect.minX() - 1, rect.minY() - 1, rect.width() + 2, rect.height() + 2);
+}
+
+TEST_CASE("RoomSchematic draws a device as its wire in ink and the box of its icon, white with an edge of ink, each over a white halo") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 1, ALTO);
+  show(wiringOf("{\"label\": \"Run\", \"drive0\": null, \"printer\": \"dover\"}"), IPAD_LANDSCAPE, &stage);
+  const RoomSchematic         schematic = stage.schematic();
+  const std::vector<DrawnBox> boxes     = schematic.boxes();
+  REQUIRE(schematic.devices().size() == 1);
+  const PlacedDevice device = schematic.devices()[0];
+  REQUIRE(boxes.size() == 4);
+  CHECK(isBox(boxes[0], around(device.wire()), 0, WHITE, 0));
+  CHECK(isBox(boxes[1], device.wire(), 0, INK, 0));
+  CHECK(isBox(boxes[2], around(device.icon()), 9, WHITE, 0));
+  CHECK(isBox(boxes[3], device.icon(), 8, WHITE, 2));
+}
+
+TEST_CASE("RoomSchematic draws the drops, over them the cable with its terminators and over these the transceivers, and no halo cuts the ink of its own group") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 2, ALTO);
+  show(wiringOf(clientsOnTheCable(2)), IPAD_LANDSCAPE, &stage);
+  const RoomSchematic         schematic = stage.schematic();
+  const std::vector<DrawnBox> boxes     = schematic.boxes();
+  REQUIRE(boxes.size() == 14);
+  CHECK(isBox(boxes[0], around(schematic.drops()[0]), 0, WHITE, 0));
+  CHECK(isBox(boxes[1], around(schematic.drops()[1]), 0, WHITE, 0));
+  CHECK(isBox(boxes[2], schematic.drops()[0], 0, INK, 0));
+  CHECK(isBox(boxes[3], schematic.drops()[1], 0, INK, 0));
+  CHECK(isBox(boxes[4], around(schematic.cable()[0]), 0, WHITE, 0));
+  CHECK(isBox(boxes[5], around(schematic.terminators()[0]), 0, WHITE, 0));
+  CHECK(isBox(boxes[6], around(schematic.terminators()[1]), 0, WHITE, 0));
+  CHECK(isBox(boxes[7], schematic.cable()[0], 0, INK, 0));
+  CHECK(isBox(boxes[8], schematic.terminators()[0], 0, INK, 0));
+  CHECK(isBox(boxes[9], schematic.terminators()[1], 0, INK, 0));
+  CHECK(isBox(boxes[10], around(schematic.transceivers()[0]), 4, WHITE, 0));
+  CHECK(isBox(boxes[11], schematic.transceivers()[0], 3, WHITE, 2));
+  CHECK(isBox(boxes[12], around(schematic.transceivers()[1]), 4, WHITE, 0));
+  CHECK(isBox(boxes[13], schematic.transceivers()[1], 3, WHITE, 2));
+}
+
+TEST_CASE("RoomSchematic draws no boxes in a room with nothing plugged in") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 2, ALTO);
+  show(wiringOf(OFFLINE + ", " + OFFLINE), IPAD_LANDSCAPE, &stage);
+  CHECK(stage.schematic().boxes().empty());
+}
+
 TEST_CASE("RoomSchematic names a device only where its name fits") {
   CHECK(PlacedDevice(AltoDevice(DeviceKind::TRIDENT, "Trident T-300"), AltoFrames::ofTheScreen(PageRect(0, 0, 200, 267)), 0, 2, false).hasName());
   CHECK_FALSE(PlacedDevice(AltoDevice(DeviceKind::TRIDENT, "Trident T-300"), AltoFrames::ofTheScreen(PageRect(0, 0, 137, 183)), 0, 2, false).hasName());
