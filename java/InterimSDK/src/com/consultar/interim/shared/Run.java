@@ -192,6 +192,10 @@ public class Run {
       return _playsAudioDAC;
    }
 
+   public final boolean hasSound() {
+      return hasLoudspeaker() || playsAudioDAC();
+   }
+
    public final List<String> topics() {
       return _topics;
    }

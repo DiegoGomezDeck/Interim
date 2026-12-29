@@ -157,6 +157,15 @@ public class Room {
       return SharedConversions.toInt(_machines.size());
    }
 
+   public final boolean hasSound() {
+      for (int index = 0; index < size(); index++) {
+         if (machine(index).run().hasSound()) {
+            return true;
+         }
+      }
+      return false;
+   }
+
    public final RoomMachine machine(int index) {
       return _machines.get(SharedConversions.toIndex(index));
    }
