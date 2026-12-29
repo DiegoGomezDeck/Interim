@@ -5,8 +5,10 @@
 
 static const unsigned short EDGE_WORDS[] = { 0x0000, 0x0001, 0x7FFF, 0x8000, 0xFFFE, 0xFFFF };
 
-static ALUOutput execute(ALUFunction aluf, unsigned short bus, unsigned short t) {
-  return ALU().execute(aluf, bus, t, false);
+static ALUOutput execute(ALUFunction aluf, unsigned short bus, unsigned short t, bool skip = false) {
+  ALUOutput output;
+  ALU().execute(aluf, bus, t, skip, &output);
+  return output;
 }
 
 TEST_CASE("ALU BUS passes the bus through with no carry") {
@@ -126,7 +128,7 @@ TEST_CASE("ALU BUS+SKIP adds one to the bus when SKIP is set") {
   const unsigned short bus    = 0x1234;
   const unsigned short t      = 0x5678;
   const bool           skip   = true;
-  const ALUOutput      output = ALU().execute(ALUFunction::BUS_PLUS_SKIP, bus, t, skip);
+  const ALUOutput      output = execute(ALUFunction::BUS_PLUS_SKIP, bus, t, skip);
   CHECK(output.word() == bus + 1);
   CHECK_FALSE(output.carry());
 }
@@ -135,7 +137,7 @@ TEST_CASE("ALU BUS+SKIP passes the bus through when SKIP is clear") {
   const unsigned short bus    = 0x1234;
   const unsigned short t      = 0x5678;
   const bool           skip   = false;
-  const ALUOutput      output = ALU().execute(ALUFunction::BUS_PLUS_SKIP, bus, t, skip);
+  const ALUOutput      output = execute(ALUFunction::BUS_PLUS_SKIP, bus, t, skip);
   CHECK(output.word() == bus);
   CHECK_FALSE(output.carry());
 }
@@ -145,7 +147,7 @@ TEST_CASE("ALU BUS+SKIP of 0xFFFF with SKIP set wraps around to 0 and carries ou
   const unsigned short t       = 0x5678;
   const bool           skip    = true;
   const unsigned short zero    = 0x0000;
-  const ALUOutput      output  = ALU().execute(ALUFunction::BUS_PLUS_SKIP, allOnes, t, skip);
+  const ALUOutput      output  = execute(ALUFunction::BUS_PLUS_SKIP, allOnes, t, skip);
   CHECK(output.word() == zero);
   CHECK(output.carry());
 }
@@ -175,7 +177,7 @@ TEST_CASE("ALU ALUF 16B and 17B pass the bus through with no carry, for SKIP 0 a
   const bool           skips[2]     = {false, true};
   for (const ALUFunction aluf : functions) {
     for (const bool skip : skips) {
-      const ALUOutput output = ALU().execute(aluf, bus, t, skip);
+      const ALUOutput output = execute(aluf, bus, t, skip);
       CHECK(output.word() == bus);
       CHECK_FALSE(output.carry());
     }
@@ -215,4 +217,12 @@ TEST_CASE("ALU arithmetic results are the unbounded results modulo 0x10000") {
       CHECK(execute(ALUFunction::BUS_PLUS_T_PLUS_1, bus, t).word()   == ((bus + t + 1) & low16Bits));
     }
   }
+}
+
+TEST_CASE("ALU leaves in the ALUOutput it is given the result of the last function, with nothing of the one before") {
+  ALUOutput output;
+  ALU().execute(ALUFunction::BUS_PLUS_1, 0xFFFF, 0x0000, false, &output);
+  ALU().execute(ALUFunction::BUS, 0x1234, 0x0000, false, &output);
+  CHECK(output.word() == 0x1234);
+  CHECK_FALSE(output.carry());
 }

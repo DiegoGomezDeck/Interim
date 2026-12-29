@@ -4,11 +4,13 @@
 
 class ALUOutput {
 private:
-  const unsigned short _word;
-  const bool           _carry;
+  unsigned short _word;
+  bool           _carry;
 
 public:
-  ALUOutput(unsigned short word, bool carry);
+  ALUOutput();
+
+  void hold(unsigned short word, bool carry);
 
   unsigned short word() const;
 

@@ -24,6 +24,7 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _memoryInterface(systemType->newMemoryInterface(mainMemory)),
   _registers(),
   _taskAnswers(),
+  _aluOutput(),
   _onDeck(NULL),
   _priorityEncoder(),
   _currentTask(Task::EMULATOR),
@@ -264,15 +265,15 @@ bool Processor::usesRAMRelatedFunctions(Task task) const {
 
 int Processor::execute(const MicroInstruction& instruction, Task task, int address) {
   const unsigned short busWord       = _ramRelatedFunctions.completeRDRAM(bus(instruction, task), address);
-  const ALUOutput      aluOutput     = alu(instruction, busWord);
   const unsigned short shifterOutput = _shifter.shift(instruction.f1(), _registers.l());
-  _ramRelatedFunctions.completeWRTRAM(_registers.m(), aluOutput.word());
-  const int f1Modifier = executeF1(instruction, busWord, aluOutput.word(), task);
+  executeALU(instruction, busWord);
+  _ramRelatedFunctions.completeWRTRAM(_registers.m(), _aluOutput.word());
+  const int f1Modifier = executeF1(instruction, busWord, _aluOutput.word(), task);
   const int modifier   = f1Modifier | nextModifier(instruction, busWord, shifterOutput, task);
   loadR(instruction, shifterOutput);
-  loadT(instruction, busWord, aluOutput.word());
-  loadL(instruction, aluOutput, task);
-  startMemoryReference(instruction, aluOutput.word(), task);
+  loadT(instruction, busWord, _aluOutput.word());
+  loadL(instruction, task);
+  startMemoryReference(instruction, _aluOutput.word(), task);
   store(instruction, busWord);
   block(instruction, task);
   return modifier;
@@ -346,8 +347,8 @@ unsigned short Processor::taskSpecificBusSource(const MicroInstruction& instruct
   return taskSpecificFunctions(task)->executeBS(instruction, &_registers);
 }
 
-ALUOutput Processor::alu(const MicroInstruction& instruction, unsigned short busWord) const {
-  return _alu.execute(instruction.aluf(), busWord, _registers.t(), _registers.skip());
+void Processor::executeALU(const MicroInstruction& instruction, unsigned short busWord) {
+  _alu.execute(instruction.aluf(), busWord, _registers.t(), _registers.skip(), &_aluOutput);
 }
 
 void Processor::loadR(const MicroInstruction& instruction, unsigned short shifterOutput) {
@@ -367,13 +368,13 @@ void Processor::loadControlRAMAddressRegister(unsigned short aluWord) {
   _controlRAM.loadAddress(aluWord);
 }
 
-void Processor::loadL(const MicroInstruction& instruction, const ALUOutput& aluOutput, Task task) {
+void Processor::loadL(const MicroInstruction& instruction, Task task) {
   if (instruction.loadL()) {
-    _registers.loadL(aluOutput.word());
+    _registers.loadL(_aluOutput.word());
     if (usesRAMRelatedFunctions(task)) {
-      _registers.loadM(aluOutput.word());
+      _registers.loadM(_aluOutput.word());
     }
-    _registers.loadALUC0(aluOutput.carry());
+    _registers.loadALUC0(_aluOutput.carry());
   }
 }
 

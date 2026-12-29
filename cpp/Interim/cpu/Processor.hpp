@@ -64,6 +64,7 @@ private:
   MemoryInterface* const              _memoryInterface;
   Registers                           _registers;
   TaskAnswers                         _taskAnswers;
+  ALUOutput                           _aluOutput;
   const MicroInstruction*             _onDeck;
   int                                 _mpc[Tasks::COUNT];
   PriorityEncoder                     _priorityEncoder;
@@ -102,7 +103,7 @@ private:
 
   unsigned short constant(const MicroInstruction& instruction) const;
 
-  ALUOutput alu(const MicroInstruction& instruction, unsigned short busWord) const;
+  void executeALU(const MicroInstruction& instruction, unsigned short busWord);
 
   void loadR(const MicroInstruction& instruction, unsigned short shifterOutput);
 
@@ -110,7 +111,7 @@ private:
 
   void loadControlRAMAddressRegister(unsigned short aluWord);
 
-  void loadL(const MicroInstruction& instruction, const ALUOutput& aluOutput, Task task);
+  void loadL(const MicroInstruction& instruction, Task task);
 
   void startMemoryReference(const MicroInstruction& instruction, unsigned short aluWord, Task task);
 

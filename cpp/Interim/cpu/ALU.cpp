@@ -5,50 +5,63 @@
 #include <stdexcept>
 
 
-ALUOutput ALU::execute(ALUFunction aluf, unsigned short bus, unsigned short t, bool skip) const {
+void ALU::execute(ALUFunction aluf, unsigned short bus, unsigned short t, bool skip, ALUOutput* output) const {
   switch (aluf) {
     case ALUFunction::BUS:
     case ALUFunction::UNDEFINED_16:
     case ALUFunction::UNDEFINED_17:
-      return logic(bus);
+      logic(bus, output);
+      break;
     case ALUFunction::T:
-      return logic(t);
+      logic(t, output);
+      break;
     case ALUFunction::BUS_OR_T:
-      return logic(bus | t);
+      logic(bus | t, output);
+      break;
     case ALUFunction::BUS_AND_T:
     case ALUFunction::BUS_DOT_T:
-      return logic(bus & t);
+      logic(bus & t, output);
+      break;
     case ALUFunction::BUS_XOR_T:
-      return logic(bus ^ t);
+      logic(bus ^ t, output);
+      break;
     case ALUFunction::BUS_PLUS_1:
-      return plus(bus, ZERO, true);
+      plus(bus, ZERO, true, output);
+      break;
     case ALUFunction::BUS_MINUS_1:
-      return minus(bus, ZERO, false);
+      minus(bus, ZERO, false, output);
+      break;
     case ALUFunction::BUS_PLUS_T:
-      return plus(bus, t, false);
+      plus(bus, t, false, output);
+      break;
     case ALUFunction::BUS_MINUS_T:
-      return minus(bus, t, true);
+      minus(bus, t, true, output);
+      break;
     case ALUFunction::BUS_MINUS_T_MINUS_1:
-      return minus(bus, t, false);
+      minus(bus, t, false, output);
+      break;
     case ALUFunction::BUS_PLUS_T_PLUS_1:
-      return plus(bus, t, true);
+      plus(bus, t, true, output);
+      break;
     case ALUFunction::BUS_PLUS_SKIP:
-      return plus(bus, ZERO, skip);
+      plus(bus, ZERO, skip, output);
+      break;
     case ALUFunction::BUS_AND_NOT_T:
-      return logic(bus & ~t);
+      logic(bus & ~t, output);
+      break;
     default:
       throw std::logic_error("undefined ALU function");
   }
 }
 
-ALUOutput ALU::logic(int word) const {
-  return ALUOutput(Word16::fromInt(word), false);
+void ALU::logic(int word, ALUOutput* output) const {
+  output->hold(Word16::fromInt(word), false);
 }
 
-ALUOutput ALU::plus(unsigned short a, unsigned short b, bool carryIn) const {
-  return ALUOutput(Word16::addWithCarry(a, b, carryIn), Word16::carryOfAddWithCarry(a, b, carryIn));
+void ALU::plus(unsigned short a, unsigned short b, bool carryIn, ALUOutput* output) const {
+  output->hold(Word16::addWithCarry(a, b, carryIn), Word16::carryOfAddWithCarry(a, b, carryIn));
 }
 
-ALUOutput ALU::minus(unsigned short a, unsigned short b, bool carryIn) const {
-  return plus(a, Word16::complement(b), carryIn);
+void ALU::minus(unsigned short a, unsigned short b, bool carryIn, ALUOutput* output) const {
+  plus(a, Word16::complement(b), carryIn, output);
 }

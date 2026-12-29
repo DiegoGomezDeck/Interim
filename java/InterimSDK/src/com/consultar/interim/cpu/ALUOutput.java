@@ -2,10 +2,15 @@ package com.consultar.interim.cpu;
 
 public class ALUOutput {
 
-   private final short   _word;
-   private final boolean _carry;
+   private short   _word;
+   private boolean _carry;
 
-   public ALUOutput(short word, boolean carry) {
+   public ALUOutput() {
+      _word  = (short) 0;
+      _carry = false;
+   }
+
+   public final void hold(short word, boolean carry) {
       _word  = word;
       _carry = carry;
    }

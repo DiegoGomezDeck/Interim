@@ -33,6 +33,7 @@ public class Processor {
    private final MemoryInterface   _memoryInterface;
    private Registers               _registers;
    private TaskAnswers             _taskAnswers;
+   private ALUOutput               _aluOutput;
    private MicroInstruction        _onDeck;
    private int[]                   _mpc                   = new int[16];
    private PriorityEncoder         _priorityEncoder;
@@ -129,8 +130,8 @@ public class Processor {
       return _constantMemory.read(instruction.constantAddress());
    }
 
-   private ALUOutput alu(final MicroInstruction instruction, short busWord) {
-      return _alu.execute(instruction.aluf(), busWord, _registers.t(), _registers.skip());
+   private void executeALU(final MicroInstruction instruction, short busWord) {
+      _alu.execute(instruction.aluf(), busWord, _registers.t(), _registers.skip(), _aluOutput);
    }
 
    private void loadR(final MicroInstruction instruction, short shifterOutput) {
@@ -150,13 +151,13 @@ public class Processor {
       _controlRAM.loadAddress(aluWord);
    }
 
-   private void loadL(final MicroInstruction instruction, final ALUOutput aluOutput, Task task) {
+   private void loadL(final MicroInstruction instruction, Task task) {
       if (instruction.loadL()) {
-         _registers.loadL(aluOutput.word());
+         _registers.loadL(_aluOutput.word());
          if (usesRAMRelatedFunctions(task)) {
-            _registers.loadM(aluOutput.word());
+            _registers.loadM(_aluOutput.word());
          }
-         _registers.loadALUC0(aluOutput.carry());
+         _registers.loadALUC0(_aluOutput.carry());
       }
    }
 
@@ -204,16 +205,16 @@ public class Processor {
    }
 
    private int execute(final MicroInstruction instruction, Task task, int address) {
-      final short     busWord       = _ramRelatedFunctions.completeRDRAM(bus(instruction, task), address);
-      final ALUOutput aluOutput     = alu(instruction, busWord);
-      final short     shifterOutput = _shifter.shift(instruction.f1(), _registers.l());
-      _ramRelatedFunctions.completeWRTRAM(_registers.m(), aluOutput.word());
-      final int f1Modifier = executeF1(instruction, busWord, aluOutput.word(), task);
+      final short busWord       = _ramRelatedFunctions.completeRDRAM(bus(instruction, task), address);
+      final short shifterOutput = _shifter.shift(instruction.f1(), _registers.l());
+      executeALU(instruction, busWord);
+      _ramRelatedFunctions.completeWRTRAM(_registers.m(), _aluOutput.word());
+      final int f1Modifier = executeF1(instruction, busWord, _aluOutput.word(), task);
       final int modifier   = f1Modifier | nextModifier(instruction, busWord, shifterOutput, task);
       loadR(instruction, shifterOutput);
-      loadT(instruction, busWord, aluOutput.word());
-      loadL(instruction, aluOutput, task);
-      startMemoryReference(instruction, aluOutput.word(), task);
+      loadT(instruction, busWord, _aluOutput.word());
+      loadL(instruction, task);
+      startMemoryReference(instruction, _aluOutput.word(), task);
       store(instruction, busWord);
       block(instruction, task);
       return modifier;
@@ -278,6 +279,7 @@ public class Processor {
       _memoryInterface             = systemType.newMemoryInterface(mainMemory);
       _registers                   = new Registers();
       _taskAnswers                 = new TaskAnswers();
+      _aluOutput                   = new ALUOutput();
       _onDeck                      = null;
       _priorityEncoder             = new PriorityEncoder();
       _currentTask                 = Task.EMULATOR;

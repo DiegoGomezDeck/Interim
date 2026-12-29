@@ -9,14 +9,14 @@ class ALU {
 private:
   static const unsigned short ZERO = 0;
 
-  ALUOutput logic(int word) const;
+  void logic(int word, ALUOutput* output) const;
 
-  ALUOutput plus(unsigned short a, unsigned short b, bool carryIn) const;
+  void plus(unsigned short a, unsigned short b, bool carryIn, ALUOutput* output) const;
 
-  ALUOutput minus(unsigned short a, unsigned short b, bool carryIn) const;
+  void minus(unsigned short a, unsigned short b, bool carryIn, ALUOutput* output) const;
 
 public:
-  ALUOutput execute(ALUFunction aluf, unsigned short bus, unsigned short t, bool skip) const;
+  void execute(ALUFunction aluf, unsigned short bus, unsigned short t, bool skip, ALUOutput* output) const;
 
 };
 
