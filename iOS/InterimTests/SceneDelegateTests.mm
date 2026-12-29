@@ -172,6 +172,14 @@ static NSString* const   YOURS        = @"Your snapshots";
   XCTAssertNil(alto.pausedView.superview);
 }
 
+- (void)testOffersAMonitorToARunOfOneAltoAndLeavesARoomOfSeveralMirrored {
+  [self openTheRun:XMSMALL];
+  XCTAssertNotNil([self alto].monitorSource);
+  [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskForLobby:[self alto]];
+  [self openTheRoom:TWO_STATIONS];
+  XCTAssertNil([self alto].monitorSource);
+}
+
 - (void)testOpensARoomWithEveryAltoOfIt {
   [self openTheRoom:TWO_STATIONS];
   XCTAssertTrue([[self shownController] isKindOfClass:AltoViewController.class]);

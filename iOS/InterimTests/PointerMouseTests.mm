@@ -97,6 +97,13 @@ static const CGRect TWICE_THE_ALTO_SCREEN_WIDER = { { 0, 0 }, { 1312, 1616 } };
   [self checkAltoMouseIsAtX:100 y:150];
 }
 
+- (void)testLeavesTheAltoMouseAloneWhileItsScreenIsOnAnotherPage {
+  [self hoverAt:CGPointMake(50 + 200, 300)];
+  [_screenView removeFromSuperview];
+  [self hoverAt:CGPointMake(50 + 20, 40)];
+  [self checkAltoMouseIsAtX:100 y:150];
+}
+
 - (void)testFollowsThePointerWhileAMouseButtonIsDown {
   TouchFake* touch = [[TouchFake alloc] init];
   touch.location = CGPointMake(50 + 20, 40);

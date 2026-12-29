@@ -1,6 +1,10 @@
 @import XCTest;
 @import UIKit;
 
+#import "AppDelegate.h"
+#import "MonitorSceneDelegate.h"
+#import "SceneDelegate.h"
+
 static const CGSize IPHONE_SE_SMALLEST_SIDES = { 375, 375 };
 
 @interface AppBundleTests : XCTestCase
@@ -12,6 +16,12 @@ static const CGSize IPHONE_SE_SMALLEST_SIDES = { 375, 375 };
   NSDictionary* info = NSBundle.mainBundle.infoDictionary;
   XCTAssertEqualObjects(info[@"CFBundleShortVersionString"], @"1.0");
   XCTAssertEqualObjects(info[@"CFBundleVersion"], @"1");
+}
+
+- (void)testOpensNoSecondLobbyOnAMonitor {
+  AppDelegate* app = [[AppDelegate alloc] init];
+  XCTAssertEqual([app delegateClassFor:UIWindowSceneSessionRoleExternalDisplayNonInteractive], MonitorSceneDelegate.class);
+  XCTAssertEqual([app delegateClassFor:UIWindowSceneSessionRoleApplication], SceneDelegate.class);
 }
 
 - (void)testTurnsToEveryOrientationOnAnIPadAndAnIPhoneSoItsSceneCanBeResized {

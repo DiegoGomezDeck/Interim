@@ -99,6 +99,18 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
   XCTAssertGreaterThan(CGRectGetMinY(_view.storyButton.frame), CGRectGetMaxY(_view.lobbyButton.frame));
 }
 
+- (void)testOffersTheMonitorOnlyWhileThereIsOne {
+  XCTAssertTrue(_view.monitorButton.hidden);
+  [_view offerMonitor:YES];
+  [_view layoutIfNeeded];
+  XCTAssertEqualObjects(_view.monitorButton.tileTitle, @"Monitor");
+  XCTAssertTrue(_view.monitorButton.showsMenuAsPrimaryAction);
+  [self checkRow:@[ _view.lobbyButton, _view.pauseButton, _view.snapshotButton ]];
+  [self checkRow:@[ _view.keyboardButton, _view.keysetButton, _view.monitorButton ]];
+  [_view offerMonitor:NO];
+  XCTAssertTrue(_view.monitorButton.hidden);
+}
+
 - (void)checkRow:(NSArray<TileButton*>*)tiles {
   for (NSUInteger tile = 0; tile < tiles.count; tile++) {
     XCTAssertFalse(tiles[tile].hidden);

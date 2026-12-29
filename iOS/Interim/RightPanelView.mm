@@ -42,6 +42,7 @@ static const CGFloat NAME_SIZE = 17;
     _storyButton             = [TileButton tileTitled:@"Its story" symbol:@"book"];
     _keyboardButton          = [TileButton tileTitled:@"Keyboard" symbol:@"keyboard"];
     _keysetButton            = [TileButton tileTitled:@"Keyset" symbol:@"pianokeys"];
+    _monitorButton           = [TileButton tileTitled:@"Monitor" symbol:@"display"];
     _appearanceView          = [[AppearanceView alloc] initWithFrame:CGRectZero];
     _infoPart                = [[PanelPartView alloc] initWithTitle:@"Info" symbol:@"info.circle" body:infoView];
     _helpPart                = [[PanelPartView alloc] initWithTitle:@"Help" symbol:@"list.bullet" body:nil];
@@ -49,6 +50,7 @@ static const CGFloat NAME_SIZE = 17;
     _appearancePart          = [[PanelPartView alloc] initWithTitle:@"Appearance" symbol:@"slider.horizontal.3" body:_appearanceView];
     _overviewButton.hidden   = YES;
     _storyButton.hidden      = YES;
+    _monitorButton.hidden    = YES;
     _usingInterimPart.folded = YES;
     _appearancePart.folded   = YES;
     [self styleThePanel];
@@ -58,15 +60,16 @@ static const CGFloat NAME_SIZE = 17;
 }
 
 - (void)styleThePanel {
-  _header.backgroundColor                = RoomPalette.header;
-  _nameLabel.font                        = [UIFont systemFontOfSize:NAME_SIZE weight:UIFontWeightSemibold];
-  _nameLabel.textColor                   = UIColor.whiteColor;
-  _pieces.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+  _header.backgroundColor                 = RoomPalette.header;
+  _nameLabel.font                         = [UIFont systemFontOfSize:NAME_SIZE weight:UIFontWeightSemibold];
+  _nameLabel.textColor                    = UIColor.whiteColor;
+  _pieces.contentInsetAdjustmentBehavior  = UIScrollViewContentInsetAdjustmentNever;
+  _monitorButton.showsMenuAsPrimaryAction = YES;
 }
 
 - (void)addThePieces {
   [self addSubview:_pieces];
-  for (UIView* piece in @[_header, _closeButton, _nameLabel, _lobbyButton, _overviewButton, _pauseButton, _snapshotButton, _storyButton, _keyboardButton, _keysetButton]) {
+  for (UIView* piece in @[_header, _closeButton, _nameLabel, _lobbyButton, _overviewButton, _pauseButton, _snapshotButton, _storyButton, _keyboardButton, _keysetButton, _monitorButton]) {
     [self addSubview:piece];
   }
   for (PanelPartView* part in @[_infoPart, _helpPart, _usingInterimPart, _appearancePart]) {
@@ -116,6 +119,14 @@ static const CGFloat NAME_SIZE = 17;
   [self setNeedsLayout];
 }
 
+- (void)offerMonitor:(BOOL)offered {
+  if (offered == !_monitorButton.hidden) {
+    return;
+  }
+  _monitorButton.hidden = !offered;
+  [self setNeedsLayout];
+}
+
 - (void)showPaused:(BOOL)paused {
   if (paused) {
     [_pauseButton showTitle:@"Resume" symbol:@"play.fill"];
@@ -127,7 +138,7 @@ static const CGFloat NAME_SIZE = 17;
 
 - (NSArray<TileButton*>*)shownTiles {
   NSMutableArray<TileButton*>* shown = [NSMutableArray array];
-  for (TileButton* tile in @[_lobbyButton, _overviewButton, _pauseButton, _snapshotButton, _storyButton, _keyboardButton, _keysetButton]) {
+  for (TileButton* tile in @[_lobbyButton, _overviewButton, _pauseButton, _snapshotButton, _storyButton, _keyboardButton, _keysetButton, _monitorButton]) {
     if (!tile.hidden) {
       [shown addObject:tile];
     }

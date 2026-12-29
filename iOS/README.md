@@ -197,6 +197,11 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
   or with `DesktopDither`, also behind an Alto alone; Original, the choice at first, is the background of the room, or gray when it says none. The Alto has no gray, so its screen always stands out on it. Border draws a line of 2 points, black, the choice at first, or white, outside
   the screen of every Alto and round its title, one piece (`AltoScreenView`'s `borderLayer`, `AltoTitleView`'s `borderView`); None leaves no line around them. The screens do not move, so a screen as wide as the page shows no border at its sides.
   Neither choice is kept: a room opens on its background, with the black border, so in Altos only it is ready for a picture.
+- Monitor, in the right panel, only while a monitor, a projector or an AirPlay receiver is connected to a device with iOS 27 or later, and only in a room of one Alto, chooses what the monitor shows (`MonitorChoice` in `cpp/InterimHost`).
+  Mirror, the choice each time a room opens, is what the system does by itself. Altos only takes the `RoomScreensView` to the page of the monitor (`MonitorViewController`), as Altos only leaves it, and puts in its place a
+  `TrackpadPageView`: a trackpad that moves the mouse 1.5 Alto points for each point of the finger, with the taps of the Alto's screen (`TouchMouse`, over any `FingerSurface`), and RED, YELLOW and BLUE, which the keyboard brings
+  while it is open. The monitor may be turned: Interim turns the page against it, clockwise or counterclockwise, since the system can't tell how a monitor stands. The device does not sleep meanwhile. When the monitor goes, the Alto comes back.
+  The system gives the page to the app only while its registration is enabled (`SceneAccessoryMonitor`, a `MonitorSource`), and `MonitorSceneDelegate` attaches the window. An app built with an SDK older than iOS 27 only mirrors. On an iPad whose apps are in windows the system may not offer the monitor.
 - The Altos move to their places in 0.3 s, unless Reduce Motion is on in Settings > Accessibility.
 - With the keyboard open the room shrinks into the page above it (`PageAboveKeyboard`), unless that is under 40 % of
   the page or 250 points, as on an iPhone in landscape: there the keyboard covers the room.
