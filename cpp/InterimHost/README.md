@@ -44,7 +44,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   overlay panel, laid over the page, leaves as it is and a docked one takes from, and resizes them to fit the page;
   `uncoveredIn` is what no open panel is over, overlays included, where `PausedSignLayout` puts the sign of a paused room, if it fits;
   `PanelThicknesses` gives the keyboard and keyset panels the thicknesses they have on every iPad, 270 and 290
-  points, or 0.6 and 0.45 of the width of the page when that is less, as on an iPhone, and the right panel half the short side of the page,
+  points, or 0.6 and 0.45 of the width of the page when that is less, as on an iPhone, the keyboard at most 200 points on a page under 500 points high, and the right panel half the short side of the page,
   at least 360 points, or 0.9 of it when it is under 500 points, as an iPhone's; `PanelEdge`
   (Strategy, one per edge) does the geometry. `EdgeSwipe` tells the `PanelChange` (Command) a swipe makes: one from an
   edge towards the middle shows its panel, one on an open panel back towards its edge hides it.

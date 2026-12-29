@@ -49,6 +49,13 @@ TEST_CASE("PanelThicknesses gives an iPhone in landscape the right panel it has 
   CHECK(PanelThicknesses(PageSize(844, 390)).rightPanel() == doctest::Approx(351));
 }
 
+TEST_CASE("PanelThicknesses gives the keyboard at most 200 points on a low page, as an iPhone's in landscape or a low window of the iPad") {
+  CHECK(PanelThicknesses(PageSize(844, 390)).keyboardPanel() == doctest::Approx(200));
+  CHECK(PanelThicknesses(PageSize(800, 499)).keyboardPanel() == doctest::Approx(200));
+  CHECK(PanelThicknesses(PageSize(300, 400)).keyboardPanel() == doctest::Approx(180));
+  CHECK(PanelThicknesses(PageSize(800, 500)).keyboardPanel() == doctest::Approx(270));
+}
+
 TEST_CASE("PanelThicknesses says that the right panel covers the room on an iPhone in portrait, and that a card fits beside it on an iPad and on an iPhone in landscape") {
   CHECK(PanelThicknesses(IPHONE_15).rightPanelCoversTheRoom());
   CHECK_FALSE(PanelThicknesses(IPAD_11).rightPanelCoversTheRoom());

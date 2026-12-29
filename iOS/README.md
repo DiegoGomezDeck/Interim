@@ -37,7 +37,7 @@ opens by itself to show why.
 
 The panels fit the page at each layout (`PanelThicknesses`): on every iPad, from the iPad mini (744 points wide) up,
 they keep the thicknesses told here, 270 points for the keyboard, 290 for the keyset and half the short side for the right panel; on a
-narrower page, as an iPhone's, the keyboard takes at most 0.6 of the width and the keyset 0.45. The right panel goes by the
+narrower page, as an iPhone's, the keyboard takes at most 0.6 of the width and the keyset 0.45. On a page under 500 points high, as an iPhone's in landscape or a low window of the iPad, the keyboard takes at most 200 points: its keys are lower, as wide as before. The right panel goes by the
 short side of the window: 0.9 of it when it is under 500 points, as an iPhone's, and half of it, and at least 360 points, from there up. On an iPhone SE (375 by 667 points) they are 225, 168.75 and 337.5
 points, and the keyboard leaves the antialiased screen of a run 299 points of the 375; on an iPhone 15 (393 points wide)
 235.8, 176.85 and 353.7. The row of Paste and the mouse buttons keeps its share of the keyboard panel, 52 of 256
@@ -194,7 +194,7 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
   Neither choice is kept: a room opens on its background, with the black border and the titles, so without the titles it is ready for a picture.
 - The Altos move to their places in 0.3 s, unless Reduce Motion is on in Settings > Accessibility.
 - With the keyboard open the room shrinks into the page above it (`PageAboveKeyboard`), unless that is under 40 % of
-  the page, as on an iPhone in landscape: there the keyboard covers the room.
+  the page or 250 points, as on an iPhone in landscape: there the keyboard covers the room.
 - Its story, at the top of the right panel of a room or a run with an `entry`, opens it over the whole screen.
 - Overview, beside Lobby at the top of the right panel of a room, goes back to the overview.
 - Pause, at the top of the right panel, stops every Alto of the room, its sound and its cable (`Interim_iOS::pause`), and a `PausedView` says so

@@ -7,6 +7,8 @@
 class PanelThicknesses {
 private:
   static constexpr double KEYBOARD_PANEL           = 270;
+  static constexpr double LOW_KEYBOARD_PANEL       = 200;
+  static constexpr double LOWEST_WHOLE_PAGE        = 500;
   static constexpr double KEYSET_PANEL             = 290;
   static constexpr double KEYBOARD_PANEL_PER_WIDTH = 0.6;
   static constexpr double KEYSET_PANEL_PER_WIDTH   = 0.45;
@@ -17,6 +19,8 @@ private:
   static constexpr double MOST_OF_THE_ROOM         = 0.6;
 
   const PageSize _page;
+
+  bool isLow() const;
 
   double atMost(double thickness, double perWidth) const;
 

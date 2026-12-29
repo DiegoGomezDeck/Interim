@@ -9,7 +9,11 @@ PanelThicknesses::PanelThicknesses(const PageSize& page) :
 }
 
 double PanelThicknesses::keyboardPanel() const {
-  return atMost(KEYBOARD_PANEL, KEYBOARD_PANEL_PER_WIDTH);
+  return atMost(isLow() ? LOW_KEYBOARD_PANEL : KEYBOARD_PANEL, KEYBOARD_PANEL_PER_WIDTH);
+}
+
+bool PanelThicknesses::isLow() const {
+  return _page.height() < LOWEST_WHOLE_PAGE;
 }
 
 double PanelThicknesses::keysetPanel() const {
