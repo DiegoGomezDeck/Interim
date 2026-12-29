@@ -40,8 +40,6 @@ public:
 
   Alto* alto();
 
-  const Alto* alto() const;
-
   const FrameBufferScreen* screen() const;
 
   AltoHardwareActivity* activity();

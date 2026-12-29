@@ -20,10 +20,6 @@ Alto* PoweredAlto::alto() {
   return &_alto;
 }
 
-const Alto* PoweredAlto::alto() const {
-  return &_alto;
-}
-
 const FrameBufferScreen* PoweredAlto::screen() const {
   return &_screen;
 }
