@@ -516,7 +516,7 @@ static NSString* const RETURN = @"\r";
 }
 
 - (UIRectEdge)preferredScreenEdgesDeferringSystemGestures {
-  return [self fillsTheScreen] ? UIRectEdgeBottom | UIRectEdgeLeft | UIRectEdgeRight : UIRectEdgeNone;
+  return [self fillsTheScreen] ? UIRectEdgeBottom : UIRectEdgeNone;
 }
 
 - (BOOL)fillsTheScreen {

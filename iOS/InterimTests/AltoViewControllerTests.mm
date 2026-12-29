@@ -466,10 +466,10 @@ static std::string folderWithTheBackgroundImage() {
   [keyset touchEnded:finger];
 }
 
-- (void)testDefersTheSystemGesturesAtTheEdgesThePanelsComeInFromWhenItsWindowFillsTheScreen {
+- (void)testDefersTheSystemGesturesOnlyAtTheBottomEdgeWhereTheKeyboardComesInFromWhenItsWindowFillsTheScreen {
   UIWindow* window = [self windowOfTheWholeScreen];
   [self showTheController:_controller in:window];
-  XCTAssertEqual((NSUInteger) _controller.preferredScreenEdgesDeferringSystemGestures, (NSUInteger) (UIRectEdgeBottom | UIRectEdgeLeft | UIRectEdgeRight));
+  XCTAssertEqual((NSUInteger) _controller.preferredScreenEdgesDeferringSystemGestures, (NSUInteger) UIRectEdgeBottom);
 }
 
 - (void)testLeavesTheEdgesOfASmallerWindowToTheSystemWhichResizesItFromThere {
