@@ -32,3 +32,9 @@ TEST_CASE("DiskAddress tells the virtual disk address of a cylinder, head and se
   const int sector   = 11;
   CHECK(DiskAddress::vdaOf(cylinder, head, sector) == cylinder * 24 + head * 12 + sector);
 }
+
+TEST_CASE("DiskAddress tells the cylinder and head of a real disk address with no address made for it, as the controller asks for them in every disk command") {
+  const unsigned short rda = 0xB0A4;
+  CHECK(DiskAddress::cylinderOf(rda) == 0x14);
+  CHECK(DiskAddress::headOf(rda)     == 1);
+}

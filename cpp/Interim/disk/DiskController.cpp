@@ -108,7 +108,7 @@ void DiskController::loadKADR(unsigned short bus) {
   _kadr.load(bus);
   _syncWordWritten = false;
   _selectedDrive   = drive(A_14.isSetIn(_kdata) ? DiskUnit::DP1 : DiskUnit::DP0);
-  _selectedDrive->selectHead(DiskAddress::fromRDA(_kdata).head());
+  _selectedDrive->selectHead(DiskAddress::headOf(_kdata));
   _restore         = A_15.isSetIn(_kdata);
   sampleREADY();
 }
@@ -229,7 +229,7 @@ long long DiskController::carryNanoseconds() const {
 }
 
 void DiskController::strobe() {
-  seek(_sendadr && !_restore ? DiskAddress::fromRDA(_kdata).cylinder() : 0);
+  seek(_sendadr && !_restore ? DiskAddress::cylinderOf(_kdata) : 0);
 }
 
 bool DiskController::isBitCounting() const {

@@ -26,6 +26,10 @@ public:
 
   static DiskAddress fromVDA(int vda);
 
+  static int cylinderOf(unsigned short rda);
+
+  static int headOf(unsigned short rda);
+
   static int vdaOf(int cylinder, int head, int sector);
 
   int cylinder() const;

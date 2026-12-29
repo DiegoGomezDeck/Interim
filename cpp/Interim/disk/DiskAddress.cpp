@@ -13,12 +13,20 @@ DiskAddress::DiskAddress(int cylinder, int head, int sector) :
 }
 
 DiskAddress DiskAddress::fromRDA(unsigned short rda) {
-  return DiskAddress(CYLINDER.extractFrom(rda), HEAD.extractFrom(rda), SECTOR.extractFrom(rda));
+  return DiskAddress(cylinderOf(rda), headOf(rda), SECTOR.extractFrom(rda));
 }
 
 DiskAddress DiskAddress::fromVDA(int vda) {
   const int track = vda / TRACK_SECTORS;
   return DiskAddress(track / HEADS, track % HEADS, vda % TRACK_SECTORS);
+}
+
+int DiskAddress::cylinderOf(unsigned short rda) {
+  return CYLINDER.extractFrom(rda);
+}
+
+int DiskAddress::headOf(unsigned short rda) {
+  return HEAD.extractFrom(rda);
 }
 
 int DiskAddress::vdaOf(int cylinder, int head, int sector) {
