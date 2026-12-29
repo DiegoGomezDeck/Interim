@@ -27,7 +27,7 @@
       #roomPanelToggle .icon { width: 22px; height: 22px; }
       #roomHint { position: absolute; z-index: 8; bottom: 24px; left: 50%; box-sizing: border-box; width: max-content; max-width: calc(100% - 24px); margin: 0; padding: 12px 18px; border-radius: 12px; background: rgba(0, 0, 0, 0.8); color: var(--veil-text); font-size: 15px; line-height: 20px; text-align: center; transform: translateX(-50%); pointer-events: none; }
       #roomHint[hidden] { display: none; }
-      .withoutRoomButton :is(#roomPanelToggle, #roomNotice, #roomPaused, .mouseButtons, .altoOff button) { display: none !important; }
+      .withoutRoomButton :is(#roomPanelToggle, #roomNotice:not(.warning, .atTheLobbyDoor), #roomPaused, .mouseButtons, .altoOff button) { display: none !important; }
       #roomNotice { position: absolute; z-index: 2; bottom: 12px; left: 12px; display: flex; align-items: center; gap: 12px; max-width: min(400px, calc(100% - 24px)); padding: 8px 14px; border-radius: 10px; background: rgba(0, 0, 0, 0.8); color: var(--veil-text); pointer-events: none; }
       #roomNotice:has(#roomStatus:empty), #roomNotice.gone, #roomNotice:not(.atTheLobbyDoor) .button { display: none; }
       #roomNotice .button { flex: none; pointer-events: auto; }
@@ -275,7 +275,7 @@
           <details id="roomAppearance" class="part">
             <summary><svg class="icon" aria-hidden="true"><use href="#icon-appearance"/></svg><span class="partName">Appearance</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
             <div class="partBody">
-              <label class="switch"><span class="switchName">Title bars</span><input type="checkbox" role="switch" id="roomTitles" autocomplete="off" checked></label>
+              <label class="switch"><span class="switchName">Title bars</span><input type="checkbox" role="switch" id="roomTitles" autocomplete="off" checked disabled></label>
               <label id="roomWiringChoice" class="switch" hidden><span class="switchName">Cable and devices<span>The Ethernet and what is plugged into each Alto</span></span><input type="checkbox" role="switch" id="roomWiring" autocomplete="off"></label>
               <label class="switch"><span class="switchName">Room button<span>The round one, and the other buttons and signs over the room</span></span><input type="checkbox" role="switch" id="roomButton" autocomplete="off" checked disabled></label>
               <div id="roomGrounds" class="look" role="radiogroup" aria-labelledby="roomGroundsName">
@@ -560,6 +560,10 @@
         return element instanceof Element && element.closest(".altoTitle, .altoOff, .altoCard") !== null;
       }
 
+      function isOnTheBackground(element) {
+        return !isInTheControls(element) && element.closest("#roomScreens > canvas, #roomNotice, .mouseButtons") === null;
+      }
+
       function screenCanvases() {
         return Array.from(document.querySelectorAll("#roomScreens > canvas"));
       }
@@ -793,6 +797,7 @@
           return Promise.reject(new Error(failure));
         }
         resizeTheRoom();
+        document.getElementById("roomTitles").disabled = false;
         document.getElementById("roomButton").disabled = false;
         document.getElementById("roomWiringChoice").hidden = !Module.isRoomWired();
         listenToTheTaps(screens);
@@ -1353,7 +1358,7 @@
       var roomWindow             = null;
       var pinch                  = RoomPinch(document.getElementById("roomScreens"), moveTheRoom, takeFromTheAlto);
       var schematic              = RoomSchematic(document.getElementById("roomSchematic"));
-      var roomButton             = RoomButton(document.getElementById("roomPage"), document.getElementById("roomButton"), document.getElementById("roomHint"), isThePanelOpen, takeFromTheAlto, moveTheRoomForWhatShows, giveTheAltoTheKeyboard);
+      var roomButton             = RoomButton(document.getElementById("roomPage"), document.getElementById("roomButton"), document.getElementById("roomHint"), isThePanelOpen, isOnTheBackground, takeFromTheAlto, moveTheRoomForWhatShows, giveTheAltoTheKeyboard);
       var help                   = HelpPanel(document.getElementById("roomGuide"), typeOn, goToTheTurn);
       var guide                  = null;
       var notice                 = RoomNotice(document.getElementById("roomNotice"));
@@ -1427,7 +1432,7 @@
         onAltoHalted: function(machine, reason, cycles) {
           window.interimHalts.push({ machine: machine, reason: reason, cycles: cycles });
           halted = { machine: machine, text: Module.haltText(labels[machine] || "Alto " + (machine + 1), reason, cycles) };
-          showStatus(halted.text);
+          notice.warn(halted.text);
         },
         onAltoPagePrinted: function(machine, pages, png) {
           cards[machine].addSheet(png);

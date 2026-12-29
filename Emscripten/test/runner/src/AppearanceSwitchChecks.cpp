@@ -35,6 +35,10 @@ void AppearanceSwitchChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testTheMouseHeldOnAnAltoIsForTheAlto(report); });
   checks.add([this](Report& report) { testAFingerHeldAnywhereBringsTheRoomButtonBackAndAMovingOneDoesNot(report); });
   checks.add([this](Report& report) { testCommandReturnHidesTheRoomButtonAndBringsItBack(report); });
+  checks.add([this](Report& report) { testAHaltIsToldWithTheRoomButtonHidden(report); });
+  checks.add([this](Report& report) { testCommandReturnDoesNothingBehindAQuestionNorWhenHeld(report); });
+  checks.add([this](Report& report) { testTheMouseHeldOnACardIsForTheCard(report); });
+  checks.add([this](Report& report) { testTheSwitchesWaitForTheRoom(report); });
 }
 
 std::unique_ptr<Room> AppearanceSwitchChecks::roomOfTwo(const Device& device) const {
@@ -62,6 +66,7 @@ void AppearanceSwitchChecks::testAllOffLeavesNothingOnThePageButTheAltos(Report&
   for (const Device& device : { Room::WINDOW, Device::window(1280, 800), Device::IPHONE_15_PORTRAIT }) {
     const auto room = roomOfTwo(device);
     turnOff(*room, { "#roomTitles", "#roomButton" });
+    room->page().evaluate("() => notice.show('Running.')");
     room->page().waitForTimeout(HOLD_MILLIS);
     const JSON shown = room->page().evaluate(SHOWN);
     report.check("room: on the " + device.name() + " with Title bars and Room button off and the panel closed there is nothing on the page but the Altos",
@@ -170,4 +175,53 @@ void AppearanceSwitchChecks::testCommandReturnHidesTheRoomButtonAndBringsItBack(
   const JSON        on    = room->page().evaluate(press);
   report.check("room: Command with Return hides the room button and brings it back", off == JSON(false) && on == JSON(true), JSON::array({ off, on }).stringify());
   room->checkNoPageErrors(report);
+}
+
+void AppearanceSwitchChecks::testAHaltIsToldWithTheRoomButtonHidden(Report& report) const {
+  const std::string shown = "() => { const notice = document.getElementById('roomNotice'); return notice.checkVisibility() ? document.getElementById('roomStatus').textContent : ''; }";
+  const auto        room  = roomOfTwo();
+  hideTheRoomButton(*room);
+  const JSON notStarted = room->page().evaluate(shown);
+  room->page().evaluate("() => notice.show('Running.')");
+  const JSON running = room->page().evaluate(shown);
+  room->page().evaluate("() => Module.onAltoHalted(1, 'the microcode jumped to 0', 1234)");
+  const JSON halted = room->page().evaluate(shown);
+  report.check("room: with the room button hidden the page still says that a room did not start or that an Alto halted, and nothing else",
+               notStarted.asString().find("Not started") == 0 && running == JSON("") && halted.asString().find("the microcode jumped to 0") != std::string::npos, JSON::array({ notStarted, running, halted }).stringify());
+  room->checkNoPageErrors(report);
+}
+
+void AppearanceSwitchChecks::testCommandReturnDoesNothingBehindAQuestionNorWhenHeld(Report& report) const {
+  const std::string press = "repeat => { document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter', code: 'Enter', metaKey: true, repeat: repeat })); return document.getElementById('roomButton').checked; }";
+  const auto        room  = roomOfTwo();
+  const JSON        off   = room->page().evaluate(press, JSON(false));
+  const JSON        held  = room->page().evaluate(press, JSON(true));
+  room->page().evaluate("() => document.getElementById('lobbyQuestion').showModal()");
+  const JSON behind = room->page().evaluate(press, JSON(false));
+  report.check("room: Command with Return held changes the room button once, and not behind an open question", off == JSON(false) && held == JSON(false) && behind == JSON(false), JSON::array({ off, held, behind }).stringify());
+  room->checkNoPageErrors(report);
+}
+
+void AppearanceSwitchChecks::testTheMouseHeldOnACardIsForTheCard(Report& report) const {
+  const std::string isTaken = "selector => !document.querySelector(selector).dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0, clientX: 3, clientY: 3 }))";
+  const auto        room    = roomOfTwo();
+  hideTheRoomButton(*room);
+  room->page().click("#altoTitle0 .label");
+  const JSON card = room->page().evaluate(isTaken, "#altoCard0 h2");
+  room->page().waitForTimeout(HOLD_MILLIS);
+  const JSON back       = room->page().evaluate(IS_SHOWN);
+  const JSON background = room->page().evaluate(isTaken, "#roomScreens");
+  report.check("room: with the room button hidden the mouse held on a card is for its text, and only on the background brings the button back", card == JSON(false) && back == JSON(false) && background == JSON(true),
+               JSON::array({ card, back, background }).stringify());
+  room->checkNoPageErrors(report);
+}
+
+void AppearanceSwitchChecks::testTheSwitchesWaitForTheRoom(Report& report) const {
+  const std::string disabled = "() => ['roomTitles', 'roomButton'].map(id => document.getElementById(id).disabled)";
+  const Room        none(_tests, "");
+  none.statusOnceSettled();
+  const JSON before = none.page().evaluate(disabled);
+  const JSON after  = roomOfTwo()->page().evaluate(disabled);
+  report.check("room: the switches of Appearance wait for the Altos of the room", before == JSON::array({ true, true }) && after == JSON::array({ false, false }), JSON::array({ before, after }).stringify());
+  none.checkNoPageErrors(report);
 }

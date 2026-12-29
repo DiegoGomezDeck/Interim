@@ -75,6 +75,7 @@ void RoomPanelChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testEndOfThePanelRisesOverTheButton(report); });
   checks.add([this](Report& report) { testButtonGoesWithAnAltoAloneOverThePanel(report); });
   checks.add([this](Report& report) { testCardClosesWhenItsAltoLosesTheFocus(report); });
+  checks.add([this](Report& report) { testCommandGoesToTheAltoOfItsCardWhicheverHasTheFocus(report); });
   checks.add([this](Report& report) { testAltosMakeRoomForTheButton(report); });
   checks.add([this](Report& report) { testPageWithNoRoomLeadsToTheLobby(report); });
   checks.add([this](Report& report) { testNoticeThatItRunsPassesAndAnErrorStays(report); });
@@ -193,6 +194,23 @@ void RoomPanelChecks::testCardClosesWhenItsAltoLosesTheFocus(Report& report) con
   const JSON stillThere  = after("Module.focusRoom(1)");
   report.check("room: the card of an Alto closes when its Alto loses the focus, to another Alto or to the overview, and stays when its Alto takes it",
                given == first && toTheOther == none && toTheRoom == none && ofUnfocused == second && stillThere == second, JSON::array({ given, toTheOther, toTheRoom, ofUnfocused, stillThere }).stringify());
+  room->checkNoPageErrors(report);
+}
+
+void RoomPanelChecks::testCommandGoesToTheAltoOfItsCardWhicheverHasTheFocus(Report& report) const {
+  const auto room   = roomOfTwo();
+  const JSON pasted = room->page().evaluate(R"js(() => {
+    const pasted = [];
+    workerOf = [0, 1].map(machine => ({ postMessage: message => { if (message.kind === 'paste') { pasted.push([machine, message.text]); } } }));
+    Module.focusRoom(1);
+    moveTheRoom();
+    toggleCard(0);
+    cards[0].showTurn('Turn', '<button type="button" class="type" data-machine="0" data-typed="Bravo/e">Type</button>');
+    cards[0].enable(true);
+    document.querySelector('#altoCard0 button.type').click();
+    return pasted;
+  })js");
+  report.check("room: a command of the card of an Alto goes to that Alto while another has the focus", pasted.stringify() == R"json([[0,"Bravo/e"]])json", pasted.stringify());
   room->checkNoPageErrors(report);
 }
 

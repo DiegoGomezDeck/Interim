@@ -1,4 +1,4 @@
-function RoomButton(page, choice, hint, isPanelOpen, takeFromTheAlto, moveTheRoom, giveTheAltoTheKeyboard) {
+function RoomButton(page, choice, hint, isPanelOpen, isOnTheBackground, takeFromTheAlto, moveTheRoom, giveTheAltoTheKeyboard) {
   var RETURN = "Enter";
   var hiding = 0;
 
@@ -44,16 +44,22 @@ function RoomButton(page, choice, hint, isPanelOpen, takeFromTheAlto, moveTheRoo
     choose(true);
   }
 
+  function isBehindAQuestion() {
+    return document.querySelector("dialog[open]") !== null;
+  }
+
   function changeWithTheKeyboard(event) {
-    if (event.metaKey && event.key === RETURN && !choice.disabled) {
+    if (event.metaKey && event.key === RETURN && !choice.disabled && !isBehindAQuestion()) {
       event.preventDefault();
       event.stopPropagation();
-      choose(!isShown());
+      if (!event.repeat) {
+        choose(!isShown());
+      }
     }
   }
 
   choice.addEventListener("change", showWhatIsChosen);
   window.addEventListener("keydown", changeWithTheKeyboard, true);
-  HoldStill(page, isMissed, function(element) { return element.closest("#roomScreens > canvas") !== null; }, bringBackHeld);
+  HoldStill(page, isMissed, isOnTheBackground, bringBackHeld);
   return { isShown: isShown, tellWhenItIsMissed: tellWhenItIsMissed };
 }

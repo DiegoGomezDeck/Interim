@@ -49,6 +49,14 @@ private:
 
   void testCommandReturnHidesTheRoomButtonAndBringsItBack(Report& report) const;
 
+  void testAHaltIsToldWithTheRoomButtonHidden(Report& report) const;
+
+  void testCommandReturnDoesNothingBehindAQuestionNorWhenHeld(Report& report) const;
+
+  void testTheMouseHeldOnACardIsForTheCard(Report& report) const;
+
+  void testTheSwitchesWaitForTheRoom(Report& report) const;
+
 public:
   explicit AppearanceSwitchChecks(const BrowserTests& tests);
 

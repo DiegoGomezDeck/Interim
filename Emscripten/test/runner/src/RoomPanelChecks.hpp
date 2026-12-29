@@ -46,6 +46,8 @@ private:
 
   void testCardClosesWhenItsAltoLosesTheFocus(Report& report) const;
 
+  void testCommandGoesToTheAltoOfItsCardWhicheverHasTheFocus(Report& report) const;
+
   void testAltosMakeRoomForTheButton(Report& report) const;
 
   void testPageWithNoRoomLeadsToTheLobby(Report& report) const;

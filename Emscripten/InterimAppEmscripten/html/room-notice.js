@@ -18,6 +18,10 @@ function RoomNotice(element) {
     passing = setTimeout(function() { element.className = "gone"; }, PASSING_MILLIS);
   }
 
+  function warn(words) {
+    say(words, "warning");
+  }
+
   function sendToTheLobby(words) {
     say(words, "atTheLobbyDoor");
   }
@@ -26,5 +30,5 @@ function RoomNotice(element) {
     return text.textContent === words;
   }
 
-  return { show: show, pass: pass, sendToTheLobby: sendToTheLobby, says: says };
+  return { show: show, pass: pass, warn: warn, sendToTheLobby: sendToTheLobby, says: says };
 }

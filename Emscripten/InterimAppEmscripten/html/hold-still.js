@@ -1,4 +1,4 @@
-function HoldStill(element, isWatching, isForTheAlto, held) {
+function HoldStill(element, isWatching, isOnTheBackground, held) {
   var waiting = 0;
   var start   = null;
 
@@ -25,7 +25,7 @@ function HoldStill(element, isWatching, isForTheAlto, held) {
   }
 
   function watchTheMouse(event) {
-    if (isWatching() && !isForTheAlto(event.target)) {
+    if (isWatching() && isOnTheBackground(event.target)) {
       event.stopPropagation();
       event.preventDefault();
       wait(event, event);
