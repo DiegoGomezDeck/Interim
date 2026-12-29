@@ -10,6 +10,8 @@ private:
 public:
   StampedSample(long long cycle, unsigned short sample);
 
+  void restamp(long long cycle, unsigned short sample);
+
   long long cycle() const;
 
   unsigned short sample() const;

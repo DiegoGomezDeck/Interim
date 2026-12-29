@@ -17,11 +17,11 @@ bool AudioSampleQueue::isEmpty() const {
   return _size == 0;
 }
 
-void AudioSampleQueue::add(const StampedSample& sample) {
+void AudioSampleQueue::add(long long cycle, unsigned short sample) {
   if (isFull()) {
-    remove();
+    removeFirst();
   }
-  _samples[SharedConversions::toIndex(indexAt(_size))] = sample;
+  _samples[SharedConversions::toIndex(indexAt(_size))].restamp(cycle, sample);
   _size++;
 }
 
@@ -33,11 +33,9 @@ const StampedSample& AudioSampleQueue::first() const {
   return _samples[SharedConversions::toIndex(_first)];
 }
 
-StampedSample AudioSampleQueue::remove() {
-  const StampedSample sample = first();
+void AudioSampleQueue::removeFirst() {
   _first = indexAt(1);
   _size--;
-  return sample;
 }
 
 void AudioSampleQueue::removeStoredAfter(long long cycle) {

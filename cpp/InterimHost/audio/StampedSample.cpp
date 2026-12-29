@@ -7,6 +7,11 @@ StampedSample::StampedSample(long long cycle, unsigned short sample) :
 {
 }
 
+void StampedSample::restamp(long long cycle, unsigned short sample) {
+  _cycle  = cycle;
+  _sample = sample;
+}
+
 long long StampedSample::cycle() const {
   return _cycle;
 }

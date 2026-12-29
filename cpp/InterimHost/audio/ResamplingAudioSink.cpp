@@ -17,7 +17,7 @@ void ResamplingAudioSink::writeSample(long long cycle, unsigned short sample) {
     _clock.moveTo(cycle - LATENCY_CYCLES);
   }
   _queue.removeStoredAfter(cycle);
-  _queue.add(StampedSample(cycle, sample));
+  _queue.add(cycle, sample);
 }
 
 bool ResamplingAudioSink::isLate(long long cycle) const {
@@ -36,6 +36,7 @@ float ResamplingAudioSink::nextLevel() {
 
 void ResamplingAudioSink::holdSamplesUntil(long long cycle) {
   while (!_queue.isEmpty() && _queue.first().cycle() <= cycle) {
-    _sample = _queue.remove().sample();
+    _sample = _queue.first().sample();
+    _queue.removeFirst();
   }
 }

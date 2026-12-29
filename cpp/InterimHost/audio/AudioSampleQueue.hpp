@@ -23,11 +23,11 @@ public:
 
   bool isEmpty() const;
 
-  void add(const StampedSample& sample);
+  void add(long long cycle, unsigned short sample);
 
   const StampedSample& first() const;
 
-  StampedSample remove();
+  void removeFirst();
 
   void removeStoredAfter(long long cycle);
 
