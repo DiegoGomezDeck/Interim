@@ -62,15 +62,19 @@ void RoomStage::wire(const RoomWiring& wiring) {
 }
 
 bool RoomStage::isWired() const {
-  return !isRoomOfOne() && !_wiring.isEmpty();
+  return !_wiring.isEmpty();
 }
 
 void RoomStage::showWiring(bool shown) {
   _showsWiring = shown;
 }
 
+bool RoomStage::showsTheWholeRoom(RoomStop stop) const {
+  return stop == RoomStop::OVERVIEW || (isRoomOfOne() && stop != RoomStop::ALONE);
+}
+
 RoomWiring RoomStage::wiringAt(RoomStop stop) const {
-  return _showsWiring && stop == RoomStop::OVERVIEW ? _wiring : RoomWiring::none();
+  return _showsWiring && showsTheWholeRoom(stop) ? _wiring : RoomWiring::none();
 }
 
 RoomSchematic RoomStage::schematic() const {
@@ -115,13 +119,15 @@ ScreenPlacement RoomStage::placementIn(const AltoPage& page, RoomStop stop) cons
 }
 
 std::unique_ptr<RoomArrangement> RoomStage::arrangementIn(const AltoPage& page, RoomStop stop) const {
+  const RowLanes lanes = wiringAt(stop).lanes();
+  const AltoPage free  = page.withRect(lanes.between(page.rect()));
   switch (stop) {
     case RoomStop::OVERVIEW:
-      return std::make_unique<OverviewArrangement>(page, _machines, wiringAt(stop).lanes());
+      return std::make_unique<OverviewArrangement>(page, _machines, lanes);
     case RoomStop::WHOLE_PIXELS:
-      return std::make_unique<FocusArrangement>(page, _machines, _focused.value(), growsAtWholePixels(page) ? static_cast<const ScreenScaling&>(WHOLE) : FILLING);
+      return std::make_unique<FocusArrangement>(free, _machines, _focused.value(), growsAtWholePixels(page) ? static_cast<const ScreenScaling&>(WHOLE) : FILLING);
     case RoomStop::FILL:
-      return std::make_unique<FocusArrangement>(page, _machines, _focused.value(), FILLING);
+      return std::make_unique<FocusArrangement>(free, _machines, _focused.value(), FILLING);
     case RoomStop::ALONE:
       return std::make_unique<AloneArrangement>(page, _focused.value());
   }

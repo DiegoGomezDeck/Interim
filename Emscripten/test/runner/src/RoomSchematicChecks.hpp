@@ -14,6 +14,7 @@ private:
 
   static const std::string WIRED;
   static const std::string UNWIRED;
+  static const std::string RUN;
   static const std::string SHOWN;
 
   const BrowserTests& _tests;
@@ -25,6 +26,8 @@ private:
   void testDrawsTheCableAndTheDevicesOfEachAlto(Report& report) const;
 
   void testDrawsThemOnlyInTheOverview(Report& report) const;
+
+  void testDrawsTheDevicesOfTheOnlyAltoOfARun(Report& report) const;
 
   void testAltosOnlyHidesThem(Report& report) const;
 

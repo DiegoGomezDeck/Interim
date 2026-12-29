@@ -88,7 +88,7 @@ TEST_CASE("RoomSchematic names a device only where its name fits") {
   CHECK_FALSE(PlacedDevice(AltoDevice(DeviceKind::TRIDENT, "Trident T-300"), PageRect(0, 0, 137, 183), 0, 2).hasName());
 }
 
-TEST_CASE("RoomSchematic is only in the overview: with an Alto focused nothing is drawn and the screens are as without it") {
+TEST_CASE("RoomSchematic of a room of two is only in the overview: with an Alto focused nothing is drawn and the screens are as without it") {
   MachineFocusSpy focus;
   RoomStage       wired(&focus, 2, ALTO);
   RoomStage       plain(&focus, 2, ALTO);
@@ -106,13 +106,36 @@ TEST_CASE("RoomSchematic is only in the overview: with an Alto focused nothing i
   CHECK(wired.schematic().devices().empty());
 }
 
-TEST_CASE("RoomStage is wired when its room has two or more Altos and a cable or a device to draw") {
+TEST_CASE("RoomSchematic puts the devices of the only Alto of a room under its screen too, at each stop but alone, inside the page and off the button that opens the panel") {
+  for (const AltoPage& page : { IPAD_LANDSCAPE, IPAD_PORTRAIT, IPAD_MINI_PORTRAIT, IPHONE_LANDSCAPE, IPHONE_PORTRAIT, WEB_RETINA }) {
+    MachineFocusSpy focus;
+    RoomStage       stage(&focus, 1, ALTO);
+    stage.showPanelButton(true);
+    show(wiringOf(SERVER), page, &stage);
+    for (const RoomStop stop : { RoomStop::FILL, RoomStop::WHOLE_PIXELS }) {
+      if (stop == RoomStop::WHOLE_PIXELS && !stage.pinch()) {
+        continue;
+      }
+      const std::vector<PlacedDevice> devices = stage.schematic().devices();
+      REQUIRE(devices.size() == 2);
+      CHECK(devices[0].wire().minY() == stage.placement().frameOf(0).maxY());
+      CHECK(isInside(stage.placement().titleOf(0), page.rect()));
+      for (const PlacedDevice& device : devices) {
+        CHECK(isInside(device.frame(), page.rect()));
+        CHECK_FALSE(device.frame().meets(stage.panelButton()));
+      }
+    }
+    stage.toggleAlone(0);
+    CHECK(stage.schematic().devices().empty());
+  }
+}
+
+TEST_CASE("RoomStage is wired when its room has a cable or a device to draw, with one Alto or more") {
   MachineFocusSpy focus;
-  RoomStage       two(&focus, 2, ALTO);
-  RoomStage       one(&focus, 1, ALTO);
-  CHECK_FALSE(two.isWired());
-  two.wire(wiringOf(clientAt("101") + ", " + SERVER));
-  one.wire(wiringOf(SERVER));
-  CHECK(two.isWired());
-  CHECK_FALSE(one.isWired());
+  for (const int machines : { 1, 2 }) {
+    RoomStage stage(&focus, machines, ALTO);
+    CHECK_FALSE(stage.isWired());
+    stage.wire(wiringOf(SERVER));
+    CHECK(stage.isWired());
+  }
 }

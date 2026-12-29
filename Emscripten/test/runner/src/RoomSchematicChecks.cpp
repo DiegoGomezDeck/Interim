@@ -6,6 +6,7 @@
 
 const std::string RoomSchematicChecks::WIRED   = R"json({"name":"Wired","machines":[{"label":"Client","drive0":null,"hostAddress":"101"},{"label":"Server","drive0":null,"hostAddress":"3","printer":"dover","trident0":"blank T-300"}]})json";
 const std::string RoomSchematicChecks::UNWIRED = R"json({"name":"Unwired","machines":[{"label":"One","drive0":null},{"label":"Two","drive0":null}]})json";
+const std::string RoomSchematicChecks::RUN     = R"json({"name":"Run","drive0":null,"playsAudioDAC":true,"utilityPort":"hytype"})json";
 const std::string RoomSchematicChecks::SHOWN   = R"js(() => {
   const shown = selector => Array.from(document.querySelectorAll('#roomSchematic ' + selector)).filter(found => found.checkVisibility()).length;
   return { cable: shown('.cable'), drops: shown('.drop'), transceivers: shown('.transceiver'), devices: Array.from(document.querySelectorAll('#roomSchematic .device')).filter(found => found.checkVisibility()).map(found => found.getAttribute('aria-label')) };
@@ -19,6 +20,7 @@ RoomSchematicChecks::RoomSchematicChecks(const BrowserTests& tests) :
 void RoomSchematicChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testDrawsTheCableAndTheDevicesOfEachAlto(report); });
   checks.add([this](Report& report) { testDrawsThemOnlyInTheOverview(report); });
+  checks.add([this](Report& report) { testDrawsTheDevicesOfTheOnlyAltoOfARun(report); });
   checks.add([this](Report& report) { testAltosOnlyHidesThem(report); });
   checks.add([this](Report& report) { testOffersNothingWhereThereIsNothingToDraw(report); });
 }
@@ -68,6 +70,16 @@ void RoomSchematicChecks::testDrawsThemOnlyInTheOverview(Report& report) const {
   const JSON overview = room->page().evaluate(SHOWN);
   report.check("room: the cable and the devices go while an Alto is focused and come back in the overview", focused == nothingDrawn() && overview["drops"] == JSON(2), JSON::array({ focused, overview }).stringify());
   room->checkNoPageErrors(report);
+}
+
+void RoomSchematicChecks::testDrawsTheDevicesOfTheOnlyAltoOfARun(Report& report) const {
+  for (const Device& device : { Device::window(1280, 800), Device::IPHONE_15_PORTRAIT }) {
+    const auto room = roomOf(RUN, device);
+    toggleTheWiring(*room);
+    const JSON shown = room->page().evaluate(SHOWN);
+    report.check("room: on the " + device.name() + " Cable and devices draws the devices of the only Alto of a run too", shown["cable"] == JSON(0) && shown["devices"] == JSON::array({ "Audio DAC", "HyType" }), shown.stringify());
+    room->checkNoPageErrors(report);
+  }
 }
 
 void RoomSchematicChecks::testAltosOnlyHidesThem(Report& report) const {

@@ -43,6 +43,8 @@ private:
 
   ScreenPlacement placementAt(RoomStop stop) const;
 
+  bool showsTheWholeRoom(RoomStop stop) const;
+
   RoomWiring wiringAt(RoomStop stop) const;
 
   RoomSchematic schematicOf(const ScreenPlacement& placement, RoomStop stop) const;

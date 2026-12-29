@@ -15,7 +15,7 @@ static const CGFloat    DETAIL_SIZE  = 12;
 static const CGFloat    WIRING_GAP   = 12;
 
 static NSString* const WIRING        = @"Cable and devices";
-static NSString* const WIRING_DETAIL = @"In the overview, around the Altos";
+static NSString* const WIRING_DETAIL = @"The Ethernet and what is plugged into each Alto";
 
 @implementation AppearanceView {
   UILabel* _wiringLabel;
