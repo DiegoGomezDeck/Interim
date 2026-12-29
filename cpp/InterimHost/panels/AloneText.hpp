@@ -8,6 +8,8 @@ class AloneText {
 public:
   static std::string offeredWhen(bool isAlone);
 
+  static std::string tileWhen(bool isAlone);
+
 };
 
 

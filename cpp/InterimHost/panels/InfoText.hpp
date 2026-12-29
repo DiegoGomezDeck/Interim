@@ -39,6 +39,8 @@ public:
 
   static std::vector<InfoLine> devices(const Run& run);
 
+  static InfoLine snapshot(const std::string& name);
+
   static std::string model(const Run& run);
 
   static std::string off();

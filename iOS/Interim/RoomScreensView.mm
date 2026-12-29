@@ -186,10 +186,19 @@ static const CGFloat        CARD_MARGINS = 8;
   [title showBorderOf:_borderColor];
   [title showFocused:focused];
   [title showAlone:[self isAlone]];
+  [_cards[machine] showAlone:[self isAlone]];
   if (shown) {
     screen.frame = PageGeometry::cgRectOf(placement.frameOf((int) machine));
-    [title placeIn:PageGeometry::cgRectOf(placement.titleOf((int) machine)) turned:placement.hasTurnedTitle((int) machine)];
+    [self place:title ofMachine:(int) machine by:placement];
   }
+}
+
+- (void)place:(AltoTitleView*)title ofMachine:(int)machine by:(const ScreenPlacement&)placement {
+  if (_stage->hasNamesOnTheMonitors()) {
+    [title stickOn:PageGeometry::cgRectOf(placement.framesOf(machine).monitor())];
+    return;
+  }
+  [title placeIn:PageGeometry::cgRectOf(placement.titleOf(machine)) turned:placement.hasTurnedTitle(machine)];
 }
 
 - (void)placeTheCardBy:(const ScreenPlacement&)placement {
@@ -245,6 +254,12 @@ static const CGFloat        CARD_MARGINS = 8;
 
 - (void)altoCardDidAskToClose:(AltoCardView*)card {
   [self showCard:nil];
+}
+
+- (void)altoCardDidAskToShowAloneOrTheRoom:(AltoCardView*)card {
+  [self showCard:nil];
+  _stage->toggleAlone((int) [_cards indexOfObject:card]);
+  [self showTheStage];
 }
 
 - (void)altoCardDidChangeSize:(AltoCardView*)card {

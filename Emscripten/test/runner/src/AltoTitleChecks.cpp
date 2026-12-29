@@ -35,7 +35,7 @@ const std::string AltoTitleChecks::READ_TITLES          = R"js(() => {
   };
   window.interimTitleTold = (placed, isTurned, speeds) => {
     Module.onAltoSpeedBars(0, speeds);
-    titles[0].show({ shown: true, title: placed }, isTurned, false, false);
+    titles[0].show({ shown: true, title: placed, sticker: null }, isTurned, false, false);
     return window.interimTitleOf(0);
   };
 })js";

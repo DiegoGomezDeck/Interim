@@ -9,6 +9,7 @@ class Speed;
 @property(nonatomic, readonly) UIView*        borderView;
 @property(nonatomic, readonly) UIButton*      nameButton;
 @property(nonatomic, readonly) UILabel*       shortNameLabel;
+@property(nonatomic, readonly) UILabel*       stickerLabel;
 @property(nonatomic, readonly) AltoSpeedView* speedView;
 @property(nonatomic, readonly) UIButton*      aloneButton;
 
@@ -21,6 +22,8 @@ class Speed;
 - (void)nameTheSnapshot:(NSString*)name;
 
 - (void)placeIn:(CGRect)title turned:(BOOL)turned;
+
+- (void)stickOn:(CGRect)monitor;
 
 - (void)showBorderOf:(UIColor*)color;
 

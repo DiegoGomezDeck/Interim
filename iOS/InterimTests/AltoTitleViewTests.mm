@@ -68,6 +68,30 @@ static const CGFloat ROUNDING = 0.01;
   XCTAssertLessThanOrEqual(2 * _title.shortNameLabel.font.lineHeight, CGRectGetHeight(SHORT));
 }
 
+- (void)testIsOnlyItsNameOnTheMonitorOfADrawnAltoAndABarAgain {
+  [_title stickOn:CGRectMake(100, 50, 310, 385)];
+  [_title layoutIfNeeded];
+  XCTAssertTrue(CGRectEqualToRect(_title.frame, CGRectMake(100, 375, 310, 60)), @"%@", NSStringFromCGRect(_title.frame));
+  XCTAssertTrue(CGRectEqualToRect(_title.nameButton.frame, _title.bounds));
+  XCTAssertFalse(_title.stickerLabel.hidden);
+  XCTAssertEqualObjects(_title.stickerLabel.text, @"101 Alto II XM");
+  XCTAssertTrue(CGRectContainsRect(_title.bounds, _title.stickerLabel.frame), @"%@", NSStringFromCGRect(_title.stickerLabel.frame));
+  XCTAssertNil(_title.nameButton.configuration.attributedTitle);
+  XCTAssertNil(_title.nameButton.configuration.image);
+  XCTAssertTrue(_title.shortNameLabel.hidden);
+  XCTAssertTrue(_title.speedView.hidden);
+  XCTAssertTrue(_title.aloneButton.hidden);
+  XCTAssertTrue(_title.borderView.hidden);
+  XCTAssertEqualObjects(_title.backgroundColor, UIColor.clearColor);
+  XCTAssertEqualObjects(_title.nameButton.accessibilityLabel, @"101 Alto II XM");
+  [_title placeIn:ABOVE turned:NO];
+  [_title layoutIfNeeded];
+  XCTAssertTrue(_title.stickerLabel.hidden);
+  XCTAssertFalse(_title.aloneButton.hidden);
+  XCTAssertFalse(_title.borderView.hidden);
+  XCTAssertNotNil(_title.nameButton.configuration.image);
+}
+
 - (void)testTakesTheWholePlaceAboveItsScreen {
   [_title placeIn:ABOVE turned:NO];
   XCTAssertEqualWithAccuracy(CGRectGetMinX(_title.frame), 100, ROUNDING);

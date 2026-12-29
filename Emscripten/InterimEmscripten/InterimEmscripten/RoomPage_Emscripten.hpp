@@ -7,6 +7,7 @@
 #include "audio/AudioSink.hpp"
 #include "audio/NoAudioSink.hpp"
 #include "panels/PagePoint.hpp"
+#include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
 #include "room/MachineFocus.hpp"
 #include "room/PinchGesture.hpp"
@@ -31,6 +32,8 @@ private:
   WheelPinch                                    _trackpad;
 
   AudioSink* speaker();
+
+  static emscripten::val stickerOn(const PageRect& monitor);
 
 public:
   RoomPage_Emscripten(const Room& room, const PageSize& alto);

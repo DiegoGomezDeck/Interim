@@ -13,6 +13,7 @@
 
 #include "Run.hpp"
 #include "activity/ActivityReport.hpp"
+#include "panels/AloneText.hpp"
 #include "panels/AltoCardLayout.hpp"
 #include "panels/AltoStatus.hpp"
 #include "panels/InfoText.hpp"
@@ -25,6 +26,9 @@ static const CGFloat RADIUS      = 12;
 static const CGFloat BORDER      = 1;
 static const CGFloat NAME_SIZE   = 17;
 static const CGFloat STATUS_SIZE = 13;
+
+static NSString* const ALONE_ICON = @"arrow.up.left.and.arrow.down.right";
+static NSString* const ROOM_ICON  = @"arrow.down.right.and.arrow.up.left";
 
 static NSString* stringOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
@@ -40,6 +44,8 @@ static NSString* stringOf(const std::string& text) {
   BOOL          _isOn;
   NSString*     _screenshotName;
   NSString*     _shownTurn;
+
+  std::vector<InfoLine> _lines;
 }
 
 - (instancetype)initWithLabel:(NSString*)label run:(const Run&)run alone:(BOOL)alone {
@@ -54,6 +60,7 @@ static NSString* stringOf(const std::string& text) {
     _nameLabel        = [[UILabel alloc] initWithFrame:CGRectZero];
     _statusLabel      = [[UILabel alloc] initWithFrame:CGRectZero];
     _closeButton      = [CloseButton onDark];
+    _aloneButton      = [TileButton tileTitled:@"" symbol:ALONE_ICON];
     _screenshotButton = [TileButton tileTitled:@"Screenshot" symbol:@"camera"];
     _powerButton      = [TileButton tileTitled:@"Power off" symbol:@"power"];
     _screenshotName   = [stringOf(run.file()).lastPathComponent.stringByDeletingPathExtension stringByAppendingPathExtension:@"png"];
@@ -63,8 +70,9 @@ static NSString* stringOf(const std::string& text) {
     [self listenToTheButtons];
     _powerButton.hidden = !run.hasPowerButton();
     [self showPowerButton:YES];
+    [self showAlone:NO];
     [self showStatus];
-    for (UIView* piece in @[_header, _nameLabel, _statusLabel, _closeButton, _screenshotButton, _powerButton, _parts]) {
+    for (UIView* piece in @[_header, _nameLabel, _statusLabel, _closeButton, _aloneButton, _screenshotButton, _powerButton, _parts]) {
       [self addSubview:piece];
     }
   }
@@ -78,7 +86,8 @@ static NSString* stringOf(const std::string& text) {
 - (void)makeThePartsOf:(const Run&)run alone:(BOOL)alone fromScratch:(BOOL)fromScratch {
   _activityView           = [[ActivityView alloc] initWithFrame:CGRectZero];
   _printTrayView          = [PrintTrayView trayOf:run];
-  _infoView               = [[InfoView alloc] initWithLines:[self linesOf:run alone:alone fromScratch:fromScratch]];
+  _lines                  = [self linesOf:run alone:alone fromScratch:fromScratch];
+  _infoView               = [[InfoView alloc] initWithLines:_lines];
   _turnPart               = [[PanelPartView alloc] initWithTitle:@"" symbol:@"list.bullet" body:nil];
   _moreCommandsPart       = [[PanelPartView alloc] initWithTitle:@"More commands" symbol:@"keyboard" body:nil];
   _activityPart           = [[PanelPartView alloc] initWithTitle:@"Hardware activity" symbol:@"waveform.path.ecg" body:_activityView];
@@ -122,6 +131,7 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)listenToTheButtons {
+  [_aloneButton addTarget:self action:@selector(askToShowAloneOrTheRoom) forControlEvents:UIControlEventPrimaryActionTriggered];
   [_powerButton addTarget:self action:@selector(askForPower) forControlEvents:UIControlEventPrimaryActionTriggered];
   [_closeButton addTarget:self action:@selector(askToClose) forControlEvents:UIControlEventPrimaryActionTriggered];
   [_screenshotButton addTarget:self action:@selector(shareTheScreenshot) forControlEvents:UIControlEventPrimaryActionTriggered];
@@ -150,6 +160,21 @@ static NSString* stringOf(const std::string& text) {
   part.body   = page;
   part.hidden = page == nil;
   [self changeSize];
+}
+
+- (void)nameTheSnapshot:(NSString*)name {
+  std::vector<InfoLine> lines = _lines;
+  if (name.length > 0) {
+    lines.push_back(InfoText::snapshot(name.UTF8String));
+  }
+  _infoView      = [[InfoView alloc] initWithLines:lines];
+  _altoPart.body = _infoView;
+  [self changeSize];
+}
+
+- (void)showAlone:(BOOL)alone {
+  [_aloneButton showTitle:stringOf(AloneText::tileWhen(alone)) symbol:alone ? ROOM_ICON : ALONE_ICON];
+  _aloneButton.accessibilityLabel = stringOf(AloneText::offeredWhen(alone));
 }
 
 - (void)showPower:(BOOL)on {
@@ -228,12 +253,16 @@ static NSString* stringOf(const std::string& text) {
   [self.delegate altoCard:self didAskForPower:!_isOn];
 }
 
+- (void)askToShowAloneOrTheRoom {
+  [self.delegate altoCardDidAskToShowAloneOrTheRoom:self];
+}
+
 - (void)askToClose {
   [self.delegate altoCardDidAskToClose:self];
 }
 
 - (AltoCardLayout)layoutIn:(CGFloat)width {
-  const int     tiles  = _powerButton.hidden ? 1 : 2;
+  const int     tiles  = _powerButton.hidden ? 2 : 3;
   const CGFloat texts  = AltoCardLayout(width, 0, tiles).statusFrame().width();
   const CGFloat status = ceil([_statusLabel sizeThatFits:CGSizeMake(texts, CGFLOAT_MAX)].height);
   return AltoCardLayout(width, status, tiles);
@@ -264,8 +293,9 @@ static NSString* stringOf(const std::string& text) {
   _closeButton.frame      = PageGeometry::cgRectOf(layout.closeFrame());
   _nameLabel.frame        = PageGeometry::cgRectOf(layout.nameFrame());
   _statusLabel.frame      = PageGeometry::cgRectOf(layout.statusFrame());
-  _screenshotButton.frame = PageGeometry::cgRectOf(layout.tileFrame(0));
-  _powerButton.frame      = _powerButton.hidden ? CGRectZero : PageGeometry::cgRectOf(layout.tileFrame(1));
+  _aloneButton.frame      = PageGeometry::cgRectOf(layout.tileFrame(0));
+  _screenshotButton.frame = PageGeometry::cgRectOf(layout.tileFrame(1));
+  _powerButton.frame      = _powerButton.hidden ? CGRectZero : PageGeometry::cgRectOf(layout.tileFrame(2));
   _parts.frame            = PageGeometry::cgRectOf(layout.partsFrame(self.bounds.size.height));
   [self placeTheParts];
 }

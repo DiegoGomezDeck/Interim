@@ -26,6 +26,7 @@ void RoomSchematicChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testDrawsThemWithTheTitleBarsAndTheRoomButtonOffToo(report); });
   checks.add([this](Report& report) { testDrawsEachAltoAroundItsScreenAsChosen(report); });
   checks.add([this](Report& report) { testDrawsTheDevicesWithEachDrawnAlto(report); });
+  checks.add([this](Report& report) { testNamesEachDrawnAltoOnItsMonitor(report); });
   checks.add([this](Report& report) { testOffersNothingWhereThereIsNothingToDraw(report); });
   checks.add([this](Report& report) { testDrawsTheSecondDriveOnceItHasAPackFromTheComputer(report); });
 }
@@ -181,6 +182,59 @@ void RoomSchematicChecks::testDrawsTheDevicesWithEachDrawnAlto(Report& report) c
   const JSON whole = wired->page().evaluate(look);
   report.check("room: a Dover is drawn with its Alto too, inside the page and with its name", whole["icons"] == none && whole["drawn"] == JSON::array({ "Trident T-300", "Dover" }) && whole["names"] == whole["drawn"] && whole["inside"] == JSON(true), whole.stringify());
   wired->checkNoPageErrors(report);
+}
+
+void RoomSchematicChecks::testNamesEachDrawnAltoOnItsMonitor(Report& report) const {
+  const std::string look = R"js(() => {
+    const seen    = found => found.checkVisibility();
+    const title   = document.getElementById('altoTitle0');
+    const label   = title.querySelector('.label');
+    const screen  = document.getElementById('altoScreen0').getBoundingClientRect();
+    const place   = title.getBoundingClientRect();
+    const sticker = label.getBoundingClientRect();
+    const pressed = document.elementFromPoint(sticker.x + sticker.width / 2, sticker.y + sticker.height / 2);
+    return {
+      name:    label.textContent,
+      isUnder: sticker.top >= screen.bottom,
+      isTall:  place.height >= 44,
+      opens:   title.querySelector('.name').contains(pressed),
+      parts:   ['.icon', '.speed', '.alone'].map(part => seen(title.querySelector(part))),
+      opacity: getComputedStyle(title).opacity,
+      width:   Math.round(screen.width)
+    };
+  })js";
+  for (const std::string& json : { WIRED, RUN }) {
+    for (const Device& device : { Device::window(1440, 900), Device::IPHONE_15_PORTRAIT }) {
+      const auto room = roomOf(json, device);
+      const JSON bar  = room->page().evaluate(look);
+      openTheAppearance(*room);
+      room->page().click("#roomAltos label:has([value='1'])");
+      room->page().waitForTimeout(MOVE_MILLIS);
+      room->page().click("#closeRoomPanel");
+      room->page().waitForTimeout(MOVE_MILLIS);
+      const JSON sticker = room->page().evaluate(look);
+      report.check("room: on the " + device.name() + " the name of a drawn Alto is on its monitor, under its screen, with nothing else of the title bar, and in a place as tall as a finger",
+                   bar["isUnder"] == JSON(false) && sticker["name"] == bar["name"] && sticker["isUnder"] == JSON(true) && sticker["isTall"] == JSON(true) && sticker["opens"] == JSON(true) && sticker["parts"] == JSON::array({ false, false, false }), JSON::array({ bar, sticker }).stringify());
+      room->page().click("#altoTitle0 .label");
+      const JSON opened = room->page().evaluate("() => { const card = document.getElementById('altoCard0'); return { open: card.checkVisibility(), alone: card.querySelector('.alone').textContent }; }");
+      room->page().click("#altoCard0 .alone");
+      room->page().waitForTimeout(MOVE_MILLIS);
+      const JSON alone = room->page().evaluate("() => ({ alone: Module.roomPlacement().alone, card: document.getElementById('altoCard0').checkVisibility(), bar: !document.getElementById('altoTitle0').classList.contains('sticker'), back: document.querySelector('#altoCard0 .alone').textContent })");
+      report.check("room: on the " + device.name() + " the name on the monitor opens the card of its Alto, which shows it alone, with its title bar again",
+                   opened == JSON::object({ { "open", true }, { "alone", "Alone" } }) && alone == JSON::object({ { "alone", true }, { "card", false }, { "bar", true }, { "back", "Room" } }), JSON::array({ opened, alone }).stringify());
+      room->checkNoPageErrors(report);
+    }
+  }
+  const auto room = roomOf(WIRED, Device::window(1440, 900));
+  openTheAppearance(*room);
+  room->page().click("#roomAltos label:has([value='2'])");
+  room->page().waitForTimeout(MOVE_MILLIS);
+  const JSON shown = room->page().evaluate(look);
+  room->page().click("#roomTitles");
+  room->page().waitForTimeout(MOVE_MILLIS);
+  const JSON hidden = room->page().evaluate(look);
+  report.check("room: Title bars hides the names on the monitors too, and leaves the Altos as large", shown["opacity"] == JSON("1") && hidden["opacity"] == JSON("0") && shown["width"] == hidden["width"], JSON::array({ shown, hidden }).stringify());
+  room->checkNoPageErrors(report);
 }
 
 void RoomSchematicChecks::testOffersNothingWhereThereIsNothingToDraw(Report& report) const {

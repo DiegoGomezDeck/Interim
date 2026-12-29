@@ -18,6 +18,7 @@ static const CGSize ALTO_SCREEN = { 606, 808 };
 
 @property(nonatomic, readonly) NSNumber* power;
 @property(nonatomic, readonly) NSInteger closes;
+@property(nonatomic, readonly) NSInteger alones;
 @property(nonatomic, readonly) NSInteger halts;
 @property(nonatomic, readonly) NSInteger sizes;
 
@@ -31,6 +32,10 @@ static const CGSize ALTO_SCREEN = { 606, 808 };
 
 - (void)altoCardDidAskToClose:(AltoCardView*)card {
   _closes++;
+}
+
+- (void)altoCardDidAskToShowAloneOrTheRoom:(AltoCardView*)card {
+  _alones++;
 }
 
 - (void)altoCardDidShowHalt:(AltoCardView*)card {
@@ -224,6 +229,24 @@ static const CGSize ALTO_SCREEN = { 606, 808 };
 - (void)testHasNoPowerButtonForAnAltoWhosePowerIsAuto {
   AltoCardView* automatic = [[AltoCardView alloc] initWithLabel:@"103" run:TestRuns::powered(Run::AUTO) alone:NO];
   XCTAssertTrue(automatic.powerButton.hidden);
+}
+
+- (void)testAsksToShowItsAltoAloneAndOnceItIsAloneTheRoomAgain {
+  XCTAssertEqualObjects(_card.aloneButton.tileTitle, @"Alone");
+  XCTAssertEqualObjects(_card.aloneButton.accessibilityLabel, @"Show only this Alto");
+  [_card.aloneButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertEqual(_recorder.alones, 1);
+  [_card showAlone:YES];
+  XCTAssertEqualObjects(_card.aloneButton.tileTitle, @"Room");
+  XCTAssertEqualObjects(_card.aloneButton.accessibilityLabel, @"Show the room again");
+}
+
+- (void)testNamesTheSnapshotThatItsAltoStartedFrom {
+  [_card nameTheSnapshot:@""];
+  XCTAssertFalse([_card.infoView.textView.text containsString:@"Snapshot"]);
+  [_card nameTheSnapshot:@"Factorial of 3"];
+  XCTAssertTrue([_card.infoView.textView.text containsString:@"Snapshot\tFactorial of 3"]);
+  XCTAssertEqual(_card.altoPart.body, _card.infoView);
 }
 
 - (void)testAsksToClose {

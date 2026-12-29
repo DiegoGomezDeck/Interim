@@ -45,7 +45,7 @@ private:
 
   bool hasMachine(int machine) const;
 
-  const AltoPage& pageAt(RoomStop stop) const;
+  AltoPage pageAt(RoomStop stop) const;
 
   ScreenPlacement placementAt(RoomStop stop) const;
 
@@ -71,7 +71,7 @@ private:
 
   RoomWiring roomiestWiring() const;
 
-  bool drawsAltos() const;
+  bool drawsAltosAt(RoomStop stop) const;
 
   bool isInTheCabinet(const AltoDevice& device) const;
 
@@ -125,6 +125,8 @@ public:
   void showWiring(bool shown);
 
   void drawAltosAs(AltoPortrait portrait);
+
+  bool hasNamesOnTheMonitors() const;
 
   std::vector<DrawnBox> drawing() const;
 

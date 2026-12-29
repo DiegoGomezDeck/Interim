@@ -16,6 +16,8 @@ public:
 
   static TitleBars hidden();
 
+  static TitleBars onTheMonitors();
+
   const TitlePlace& above() const;
 
   const TitlePlace& turned() const;

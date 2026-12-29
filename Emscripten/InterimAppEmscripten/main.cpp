@@ -633,6 +633,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("activityText", &activityText);
   emscripten::function("startText", &startText);
   emscripten::function("aloneText", &AloneText::offeredWhen);
+  emscripten::function("aloneTile", &AloneText::tileWhen);
   emscripten::function("haltText", &haltText);
   emscripten::function("snapshotProposal", &snapshotProposal);
   emscripten::function("notOnTheServer", &RunText::notOnTheServer);

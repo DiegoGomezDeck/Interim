@@ -82,6 +82,10 @@
       .altoTitle .icon { width: 18px; height: 18px; }
       .altoTitle.tiny .name { padding-inline-start: 4px; }
       .altoTitle.tiny .label { margin-inline-end: 4px; }
+      .altoTitle.sticker { background: none; }
+      .altoTitle.sticker .name { position: relative; padding: 0; color: #121417; }
+      .altoTitle.sticker .label { position: absolute; left: 50%; display: block; transform: translateX(-50%); box-sizing: border-box; margin: 0; padding: 0 6px; border-radius: 2px; background: #fbf9f2; box-shadow: inset 0 0 0 0.7px #121417; font-weight: 600; white-space: nowrap; }
+      .altoTitle.sticker :is(.icon, .speed, .alone, .snapshot) { display: none; }
       #roomScreens.withoutTitles .altoTitle:not(:hover, :focus-within) { opacity: 0; }
       @media (hover: none) {
         #roomScreens.withoutTitles .altoTitle { pointer-events: none; }
@@ -525,7 +529,7 @@
           canvas.width     = 606;
           canvas.height    = 808;
           titles[machine]  = AltoTitle(machine, labels[machine], startedFrom.name, toggleCard, toggleAlone);
-          cards[machine]   = AltoCard(machine, labels[machine], machineRuns[machine], count > 1, startedFrom === FROM_SCRATCH, { type: typeOn, goToTheTurn: goToTheTurn, power: powerOnOrAsk, ask: askTheAlto, changePack: changePack, saveTheScreen: saveTheScreen, close: closeTheCard });
+          cards[machine]   = AltoCard(machine, labels[machine], machineRuns[machine], count > 1, startedFrom === FROM_SCRATCH, startedFrom.name, { type: typeOn, toggleAlone: toggleAloneFromTheCard, goToTheTurn: goToTheTurn, power: powerOnOrAsk, ask: askTheAlto, changePack: changePack, saveTheScreen: saveTheScreen, close: closeTheCard });
           offs[machine]    = AltoOff(machine, labels[machine], powerOn);
           screens.append(canvas, offs[machine].element, titles[machine].element, cards[machine].element);
         }
@@ -665,6 +669,7 @@
         screenCanvases().forEach(function(canvas, machine) {
           placeCanvas(canvas, placement.machines[machine], machine === focused, !isOverview && machine !== focused);
           placeTitle(titles[machine], placement.machines[machine], machine === focused, placement.alone);
+          cards[machine].showAlone(placement.alone);
           placeOff(offs[machine], placement.machines[machine], machine === focused);
         });
         screens.classList.toggle("overview", isOverview);
@@ -736,6 +741,11 @@
         Module.toggleRoomAlone(machine);
         moveTheRoom();
         giveTheAltoTheKeyboard();
+      }
+
+      function toggleAloneFromTheCard(machine) {
+        closeTheCard();
+        toggleAlone(machine);
       }
 
       function typeOn(machine, typed) {

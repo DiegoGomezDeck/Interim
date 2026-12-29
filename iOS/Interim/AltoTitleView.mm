@@ -7,6 +7,8 @@
 
 #include "panels/AloneText.hpp"
 #include "panels/AltoTitleLayout.hpp"
+#include "room/DrawingColors.hpp"
+#include "room/NameSticker.hpp"
 
 static const CGFloat   BORDER_WIDTH   = 2;
 static const CGFloat   NAME_SIZE      = 15;
@@ -15,6 +17,9 @@ static const CGFloat   SNAPSHOT_SIZE  = 11;
 static const CGFloat   ICON_SIZE      = 13;
 static const CGFloat   CHEVRON_SIZE   = 12;
 static const CGFloat   CHEVRON_GAP    = 6;
+static const CGFloat   STICKER_EDGE   = 0.7;
+static const CGFloat   STICKER_CORNER = 2;
+static const CGFloat   STICKER_SIDES  = 12;
 static NSString* const CARD_ICON      = @"chevron.down";
 static NSString* const ALONE_ICON     = @"arrow.up.left.and.arrow.down.right";
 static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
@@ -25,6 +30,8 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
   BOOL      _focused;
   BOOL      _isShort;
   BOOL      _isAThumbnail;
+  BOOL      _isASticker;
+  CGRect    _stickerPlace;
 }
 
 - (instancetype)initWithLabel:(NSString*)label {
@@ -37,6 +44,7 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
     _shortNameLabel.font                   = [UIFont systemFontOfSize:SHORT_SIZE weight:UIFontWeightBold];
     _shortNameLabel.text                   = label;
     _shortNameLabel.hidden                 = YES;
+    _stickerLabel                          = [self labelOfTheSticker];
     _speedView                             = [[AltoSpeedView alloc] init];
     _aloneButton                           = [UIButton buttonWithType:UIButtonTypeCustom];
     _borderView.userInteractionEnabled     = NO;
@@ -46,6 +54,7 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
       [PressedLook follow:button];
     }
     [_nameButton addSubview:_shortNameLabel];
+    [_nameButton addSubview:_stickerLabel];
     [self addSubview:_borderView];
     [self addSubview:_nameButton];
     [self addSubview:_speedView];
@@ -56,20 +65,35 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
   return self;
 }
 
+- (UILabel*)labelOfTheSticker {
+  UILabel* label = [[UILabel alloc] initWithFrame:CGRectZero];
+  label.text               = _label;
+  label.textAlignment      = NSTextAlignmentCenter;
+  label.lineBreakMode      = NSLineBreakByTruncatingTail;
+  label.textColor          = RoomPalette.schematicInk;
+  label.backgroundColor    = [RoomPalette colorOf:DrawingColors::KEY];
+  label.layer.borderColor  = RoomPalette.schematicInk.CGColor;
+  label.layer.borderWidth  = STICKER_EDGE;
+  label.layer.cornerRadius = STICKER_CORNER;
+  label.clipsToBounds      = YES;
+  label.hidden             = YES;
+  return label;
+}
+
 - (void)showTheName {
   UIButtonConfiguration* configuration = [UIButtonConfiguration plainButtonConfiguration];
   configuration.baseForegroundColor = [self ink];
   configuration.contentInsets       = NSDirectionalEdgeInsetsZero;
-  if (!_isShort) {
+  if (!_isShort && !_isASticker) {
     [self showTheWholeNameIn:configuration];
   }
-  if (!_isAThumbnail) {
+  if (!_isAThumbnail && !_isASticker) {
     configuration.image                                = [UIImage systemImageNamed:CARD_ICON];
     configuration.imagePadding                         = CHEVRON_GAP;
     configuration.preferredSymbolConfigurationForImage = [UIImageSymbolConfiguration configurationWithPointSize:CHEVRON_SIZE weight:UIImageSymbolWeightBold];
   }
   _nameButton.configuration = configuration;
-  _shortNameLabel.hidden    = !_isShort;
+  _shortNameLabel.hidden    = !_isShort || _isASticker;
   _shortNameLabel.textColor = [self ink];
 }
 
@@ -103,6 +127,7 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
 }
 
 - (void)placeIn:(CGRect)title turned:(BOOL)turned {
+  [self showAsASticker:NO];
   const CGFloat thickness = turned ? title.size.width : title.size.height;
   const CGFloat length    = turned ? title.size.height : title.size.width;
   const CGFloat across    = (turned ? thickness : length) / 2;
@@ -110,6 +135,27 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
   self.transform = turned ? CGAffineTransformMakeRotation(-M_PI_2) : CGAffineTransformIdentity;
   self.bounds    = CGRectMake(0, 0, length, thickness);
   self.center    = CGPointMake(title.origin.x + across, title.origin.y + down);
+}
+
+- (void)stickOn:(CGRect)monitor {
+  const NameSticker sticker(PageGeometry::rectOf(monitor));
+  const PageRect    label = sticker.label();
+  const CGRect      place = PageGeometry::cgRectOf(sticker.place());
+  _stickerLabel.font = [UIFont systemFontOfSize:sticker.textSize() weight:UIFontWeightSemibold];
+  const CGFloat width = MIN(label.width(), ceil([_stickerLabel sizeThatFits:CGSizeZero].width) + STICKER_SIDES);
+  _stickerPlace  = CGRectMake(label.midX() - width / 2 - CGRectGetMinX(place), label.minY() - CGRectGetMinY(place), width, label.height());
+  self.transform = CGAffineTransformIdentity;
+  self.frame     = place;
+  [self showAsASticker:YES];
+}
+
+- (void)showAsASticker:(BOOL)isASticker {
+  if (_isASticker != isASticker) {
+    _isASticker = isASticker;
+    [self showTheFocus];
+  }
+  _stickerLabel.hidden = !isASticker;
+  [self setNeedsLayout];
 }
 
 - (void)showBorderOf:(UIColor*)color {
@@ -125,7 +171,7 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
 }
 
 - (void)showTheFocus {
-  self.backgroundColor   = _focused ? RoomPalette.accent : RoomPalette.unfocusedTitle;
+  self.backgroundColor   = _isASticker ? UIColor.clearColor : _focused ? RoomPalette.accent : RoomPalette.unfocusedTitle;
   _aloneButton.tintColor = [self ink];
   [self showTheName];
 }
@@ -144,6 +190,13 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
   [_speedView clear];
 }
 
+- (void)layOutTheSticker {
+  _nameButton.frame   = self.bounds;
+  _stickerLabel.frame = _stickerPlace;
+  _speedView.hidden   = YES;
+  _aloneButton.hidden = YES;
+}
+
 - (void)showWhatFitsIn:(const AltoTitleLayout&)layout {
   const BOOL isShort      = layout.nameLines() > 1;
   const BOOL isAThumbnail = !layout.showsTheIcons();
@@ -157,6 +210,11 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
 
 - (void)layoutSubviews {
   [super layoutSubviews];
+  _borderView.hidden = _isASticker;
+  if (_isASticker) {
+    [self layOutTheSticker];
+    return;
+  }
   const PageSize size = PageGeometry::sizeOf(self.bounds.size);
   [self showWhatFitsIn:AltoTitleLayout(size, 0)];
   const AltoTitleLayout layout(size, [self lengthOfTheName]);

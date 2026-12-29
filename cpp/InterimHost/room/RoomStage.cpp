@@ -102,8 +102,12 @@ AltoDrawing RoomStage::drawingAt(RoomStop stop) const {
   return AltoDrawing::of(showsTheWholeRoom(stop) ? _portrait : AltoPortrait::SCREEN, _page.alto(), false);
 }
 
-bool RoomStage::drawsAltos() const {
-  return showsTheWholeRoom(_stop) && _portrait != AltoPortrait::SCREEN;
+bool RoomStage::drawsAltosAt(RoomStop stop) const {
+  return showsTheWholeRoom(stop) && _portrait != AltoPortrait::SCREEN;
+}
+
+bool RoomStage::hasNamesOnTheMonitors() const {
+  return drawsAltosAt(_stop);
 }
 
 bool RoomStage::isInTheCabinet(const AltoDevice& device) const {
@@ -162,7 +166,7 @@ DoverPlace RoomStage::doverPlaceOf(int machine, const AltoFrames& alto) const {
 
 std::vector<DrawnBox> RoomStage::drawing() const {
   std::vector<DrawnBox> boxes;
-  if (!drawsAltos()) {
+  if (!drawsAltosAt(_stop)) {
     return boxes;
   }
   const ScreenPlacement placed  = placement();
@@ -187,7 +191,7 @@ std::vector<DrawnBox> RoomStage::drawing() const {
 std::vector<DrawnDevice> RoomStage::drawnDevices() const {
   std::vector<DrawnDevice> devices;
   const RoomWiring         wiring = wiringAt(_stop);
-  if (!drawsAltos() || !wiring.hasDrawnDevices()) {
+  if (!drawsAltosAt(_stop) || !wiring.hasDrawnDevices()) {
     return devices;
   }
   const ScreenPlacement placed = placement();
@@ -231,7 +235,10 @@ PageRect RoomStage::panelButton() const {
   return PanelButton(pageAt(_stop).rect()).frame();
 }
 
-const AltoPage& RoomStage::pageAt(RoomStop stop) const {
+AltoPage RoomStage::pageAt(RoomStop stop) const {
+  if (drawsAltosAt(stop)) {
+    return _page.withTitleBars(TitleBars::onTheMonitors());
+  }
   return stop == RoomStop::ALONE ? _window : _page;
 }
 
@@ -318,7 +325,7 @@ const ScreenScaling& RoomStage::scalingAtWholePixels(const AltoPage& page) const
 
 PageRect RoomStage::cardOf(int machine, const PageSize& card) const {
   const PageRect  frame = placement().framesOf(machine).monitor();
-  const PageRect& page  = pageAt(_stop).rect();
+  const PageRect  page  = pageAt(_stop).rect();
   const double    left  = std::max(page.minX(), std::min(frame.minX() + CARD_INSET, page.maxX() - card.width() - CARD_INSET));
   const double    top   = std::max(page.minY(), std::min(frame.minY() + CARD_INSET, page.maxY() - card.height() - CARD_INSET));
   return PageRect(PagePoint(left, top), card);

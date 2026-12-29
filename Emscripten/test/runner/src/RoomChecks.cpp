@@ -163,7 +163,7 @@ const std::string RoomChecks::ALTOS_BEFORE_THEY_START             = R"js(() => {
     status:  document.getElementById('roomStatus').textContent,
     splash:  screen.classList.contains('splash'),
     inView:  box.width > 0 && box.top >= 0 && box.bottom <= window.innerHeight,
-    enabled: document.querySelectorAll('#altoCard0 button:not(.close):not([disabled])').length
+    enabled: document.querySelectorAll('#altoCard0 button:not(.close, .alone):not([disabled])').length
   };
 })js";
 const std::string RoomChecks::SAY_THE_PACK_FILES                 = R"js(

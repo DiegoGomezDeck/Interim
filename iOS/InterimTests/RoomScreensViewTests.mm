@@ -257,6 +257,21 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertTrue(_secondCard.hidden);
 }
 
+- (void)testNamesEachDrawnAltoOnItsMonitorAndItsNameOpensItsCardWhichShowsItAlone {
+  _view.portrait = AltoPortrait::WITH_KEYBOARD;
+  [_view layoutIfNeeded];
+  XCTAssertFalse(_view.titleViews[1].stickerLabel.hidden);
+  [self checkTitle:1];
+  [self tapTheNameOf:1];
+  XCTAssertEqual(_view.openCard, _secondCard);
+  [_secondCard.aloneButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [_view layoutIfNeeded];
+  XCTAssertNil(_view.openCard);
+  XCTAssertTrue(_stage->stop() == RoomStop::ALONE);
+  XCTAssertTrue(_view.titleViews[1].stickerLabel.hidden);
+  XCTAssertEqualObjects(_secondCard.aloneButton.tileTitle, @"Room");
+}
+
 - (void)testShowsOneCardAtATime {
   [self tapTheNameOf:0];
   [self tapTheNameOf:1];

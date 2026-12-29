@@ -90,6 +90,10 @@ TEST_CASE("InfoText of an Alto shows its model, with its control RAM, its device
   }));
 }
 
+TEST_CASE("InfoText names the snapshot that an Alto started from") {
+  CHECK(InfoText::snapshot("Factorial of 3") == field("Snapshot", "Factorial of 3"));
+}
+
 TEST_CASE("InfoText of an Alto of several shows first its own description and help, with their commands in code") {
   const std::vector<InfoLine> lines = InfoText::ofAltoOfARoom(PINBALL);
   REQUIRE(lines.size() == 8);

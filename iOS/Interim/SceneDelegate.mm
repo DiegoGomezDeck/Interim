@@ -469,6 +469,7 @@ static const char* const VERSION_FILE = "shared/version.html";
     [titles addObject:_interim->machine(machine)->titleView()];
     [titles.lastObject nameTheSnapshot:stringOf(_snapshotName)];
     [cards addObject:_interim->machine(machine)->cardView()];
+    [cards.lastObject nameTheSnapshot:stringOf(_snapshotName)];
   }
   _roomScreens          = [[RoomScreensView alloc] initWithScreenViews:screenViews titles:titles cards:cards stage:std::shared_ptr<RoomStage>(_interim, _interim->stage())];
   _roomScreens.delegate = self;

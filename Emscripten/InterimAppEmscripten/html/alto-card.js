@@ -1,4 +1,4 @@
-function AltoCard(machine, label, run, isInARoom, isFromScratch, controls) {
+function AltoCard(machine, label, run, isInARoom, isFromScratch, snapshotName, controls) {
   var element  = document.createElement("section");
   var speed    = part("p", "speed", "");
   var activity = AltoActivity(run.tridents);
@@ -14,6 +14,7 @@ function AltoCard(machine, label, run, isInARoom, isFromScratch, controls) {
   var help     = helpPart();
   var parts    = part("div", "parts", "");
   var shot     = tile("screenshot", "camera", "Screenshot", function() { controls.saveTheScreen(machine, fileName + ".png"); });
+  var alone    = tile("alone", "alone", "", function() { controls.toggleAlone(machine); });
   var power    = tile("power", "power", "Power off", function() { controls.power(machine, off); });
   var started  = false;
   var off      = false;
@@ -56,7 +57,7 @@ function AltoCard(machine, label, run, isInARoom, isFromScratch, controls) {
     var tiles = part("div", "tiles", "");
     name.append(part("h2", "", label), speed);
     title.append(closeButton(), name);
-    tiles.append(shot, power);
+    tiles.append(alone, shot, power);
     made.append(title, tiles);
     return made;
   }
@@ -83,6 +84,9 @@ function AltoCard(machine, label, run, isInARoom, isFromScratch, controls) {
     content.append(hardware("Model", run.model));
     run.devices.forEach(function(device) { content.append(hardware(device.name, device.value)); });
     content.append(drives.element);
+    if (snapshotName !== "") {
+      content.append(hardware("Snapshot", snapshotName));
+    }
     return FoldingPart("chip", "This Alto", "thisAlto", content).element;
   }
 
@@ -139,6 +143,12 @@ function AltoCard(machine, label, run, isInARoom, isFromScratch, controls) {
     }
   }
 
+  function showAlone(isAlone) {
+    alone.replaceChildren(Icon(isAlone ? "room" : "alone"), part("span", "", Module.aloneTile(isAlone)));
+    alone.title = Module.aloneText(isAlone);
+    alone.setAttribute("aria-label", alone.title);
+  }
+
   function showSpeed(text, belowRealTime) {
     speed.textContent = text;
     speed.classList.toggle("slow", belowRealTime);
@@ -149,10 +159,12 @@ function AltoCard(machine, label, run, isInARoom, isFromScratch, controls) {
   element.hidden    = true;
   element.setAttribute("aria-label", label);
   power.hidden            = !run.hasPowerButton;
+  alone.disabled          = false;
   turnPart.element.hidden = true;
   steps.offerTurns();
   showHelp("", false);
+  showAlone(false);
   parts.append(turnPart.element, help.element, activity.element, printer.element, thisAlto());
   element.append(header(), parts);
-  return { element: element, show: show, enable: enable, showHelp: showHelp, showTurn: showTurn, showPower: showPower, showSpeed: showSpeed, showActivity: showActivity, addSheet: printer.addSheet, clearSheets: printer.clear, takePDF: printer.takePDF, savePack: drives.savePack };
+  return { element: element, show: show, enable: enable, showHelp: showHelp, showTurn: showTurn, showPower: showPower, showAlone: showAlone, showSpeed: showSpeed, showActivity: showActivity, addSheet: printer.addSheet, clearSheets: printer.clear, takePDF: printer.takePDF, savePack: drives.savePack };
 }

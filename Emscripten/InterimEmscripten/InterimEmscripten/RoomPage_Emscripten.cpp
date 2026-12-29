@@ -4,6 +4,7 @@
 #include "DrawnDevicesObject_Emscripten.hpp"
 #include "RectObject_Emscripten.hpp"
 #include "RoomSchematicObject_Emscripten.hpp"
+#include "room/NameSticker.hpp"
 #include "room/ScreenPlacement.hpp"
 
 using emscripten::val;
@@ -43,6 +44,14 @@ bool RoomPage_Emscripten::wheelTurned(double delta, double millis, const PagePoi
   return _stage.turn(_trackpad.turned(delta, millis), point);
 }
 
+val RoomPage_Emscripten::stickerOn(const PageRect& monitor) {
+  const NameSticker sticker(monitor);
+  val               object = val::object();
+  object.set("label", RectObject_Emscripten::of(sticker.label()));
+  object.set("textSize", sticker.textSize());
+  return object;
+}
+
 val RoomPage_Emscripten::placement() const {
   const ScreenPlacement placement = _stage.placement();
   val                   machines  = val::array();
@@ -53,6 +62,7 @@ val RoomPage_Emscripten::placement() const {
       placed.set("screen", RectObject_Emscripten::of(placement.frameOf(machine)));
       placed.set("title", RectObject_Emscripten::of(placement.titleOf(machine)));
       placed.set("turned", placement.hasTurnedTitle(machine));
+      placed.set("sticker", _stage.hasNamesOnTheMonitors() ? stickerOn(placement.framesOf(machine).monitor()) : val::null());
     }
     machines.call<void>("push", placed);
   }

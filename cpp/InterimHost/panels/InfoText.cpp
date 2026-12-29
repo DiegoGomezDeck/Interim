@@ -45,6 +45,10 @@ void InfoText::addMachine(std::vector<InfoLine>* lines, const Run& run) {
   lines->push_back(field("Drive 1", packIn(run.drive1())));
 }
 
+InfoLine InfoText::snapshot(const std::string& name) {
+  return field("Snapshot", name);
+}
+
 std::vector<InfoLine> InfoText::devices(const Run& run) {
   std::vector<InfoLine> devices;
   devices.push_back(field("Sound", present(run.playsAudioDAC(), AUDIO_DAC, run.hasLoudspeaker(), LOUDSPEAKER)));
