@@ -19,7 +19,7 @@ private:
   std::vector<std::vector<AltoDevice>> _devices;
   bool                                 _isBeside;
 
-  RoomWiring();
+  RoomWiring(const std::vector<bool>& onTheCable, const std::vector<std::vector<AltoDevice>>& devices, bool isBeside);
 
 public:
   static RoomWiring none();

@@ -4,15 +4,15 @@
 #include "room/AltoDevices.hpp"
 
 
-RoomWiring::RoomWiring() :
-  _onTheCable(),
-  _devices(),
-  _isBeside(false)
+RoomWiring::RoomWiring(const std::vector<bool>& onTheCable, const std::vector<std::vector<AltoDevice>>& devices, bool isBeside) :
+  _onTheCable(onTheCable),
+  _devices(devices),
+  _isBeside(isBeside)
 {
 }
 
 RoomWiring RoomWiring::none() {
-  return RoomWiring();
+  return RoomWiring({}, {}, false);
 }
 
 RoomWiring RoomWiring::of(const Room& room) {
@@ -24,18 +24,17 @@ RoomWiring RoomWiring::of(const Room& room) {
 }
 
 RoomWiring RoomWiring::of(const Room& room, const std::vector<Run>& runs) {
-  RoomWiring wiring;
+  std::vector<bool>                    onTheCable;
+  std::vector<std::vector<AltoDevice>> devices;
   for (int machine = 0; machine < room.size(); machine++) {
-    wiring._onTheCable.push_back(room.machine(machine).isOnTheRoomCable());
-    wiring._devices.push_back(AltoDevices::of(runs[SharedConversions::toIndex(machine)]));
+    onTheCable.push_back(room.machine(machine).isOnTheRoomCable());
+    devices.push_back(AltoDevices::of(runs[SharedConversions::toIndex(machine)]));
   }
-  return wiring;
+  return RoomWiring(onTheCable, devices, false);
 }
 
 RoomWiring RoomWiring::withDevicesBeside() const {
-  RoomWiring wiring = *this;
-  wiring._isBeside = true;
-  return wiring;
+  return RoomWiring(_onTheCable, _devices, true);
 }
 
 bool RoomWiring::hasDevicesBeside() const {
