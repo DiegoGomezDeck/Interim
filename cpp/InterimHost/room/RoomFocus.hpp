@@ -26,6 +26,9 @@ private:
 
   void focusOn(FocusableMachine* machine);
 
+protected:
+  RoomFocus(const std::vector<FocusableMachine*>& machines, AudioSink* speaker, FocusableMachine* focused);
+
 public:
   RoomFocus(const std::vector<FocusableMachine*>& machines, AudioSink* speaker);
 

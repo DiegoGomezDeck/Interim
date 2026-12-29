@@ -6,23 +6,24 @@
 #include "input/PacedInput.hpp"
 #include "room/NoRoomLock.hpp"
 #include "room/RoomFocus.hpp"
+#include "room/RoomLock.hpp"
+#include "room/SingleMachineFocus.hpp"
 
 
 class RoomOfOneFake {
 private:
   PacedInputMachineFake _machine;
   NoAudioSink           _silence;
-  RoomFocus             _focus;
+  SingleMachineFocus    _focus;
   NoRoomLock            _lock;
 
 public:
   explicit RoomOfOneFake(PacedInput* input) :
   _machine(input),
   _silence(),
-  _focus({ &_machine }, &_silence),
+  _focus(&_machine, &_silence),
   _lock()
   {
-    _focus.focus(0);
   }
 
   RoomOfOneFake(const RoomOfOneFake&) = delete;

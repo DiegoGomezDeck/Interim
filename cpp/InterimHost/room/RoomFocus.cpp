@@ -13,6 +13,17 @@ RoomFocus::RoomFocus(const std::vector<FocusableMachine*>& machines, AudioSink* 
 {
 }
 
+RoomFocus::RoomFocus(const std::vector<FocusableMachine*>& machines, AudioSink* speaker, FocusableMachine* focused) :
+  _machines(machines),
+  _speaker(speaker),
+  _silence(),
+  _noMachine(),
+  _focused(focused),
+  _isPaused(false)
+{
+  _focused->connectAudioSink(_speaker);
+}
+
 void RoomFocus::focus(int machine) {
   focusOn(_machines.at(SharedConversions::toIndex(machine)));
 }
