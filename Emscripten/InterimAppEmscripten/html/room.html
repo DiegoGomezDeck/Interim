@@ -585,6 +585,7 @@
         Module.resizeRoom(roomRect, roomWindow, window.devicePixelRatio);
         Module.showRoomTitleBars(document.getElementById("roomTitles").checked);
         Module.showRoomPanelButton(roomButton.isShown() && !isThePanelBesideTheRoom());
+        document.getElementById("roomWiringChoice").hidden = !Module.isRoomWired();
         document.getElementById("roomWiring").checked = Module.isRoomWiringShown();
       }
 
@@ -799,7 +800,6 @@
         resizeTheRoom();
         document.getElementById("roomTitles").disabled = false;
         document.getElementById("roomButton").disabled = false;
-        document.getElementById("roomWiringChoice").hidden = !Module.isRoomWired();
         listenToTheTaps(screens);
         listenToTheInput(screens);
         pinch.listen();
@@ -832,6 +832,9 @@
 
       function changePack(machine, unit, file) {
         drives[machine][unit] = localPack(file, machine, unit);
+        Module.wireRoom(room.url, room.text, drives.map(pathsOf));
+        measureTheRoom();
+        moveTheRoom();
         restartTheLane(lanes.findIndex(function(machines) { return machines.includes(machine); }));
       }
 

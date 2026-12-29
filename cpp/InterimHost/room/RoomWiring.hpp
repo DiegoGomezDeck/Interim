@@ -2,6 +2,7 @@
 #define RoomWiring_hpp
 
 #include "Room.hpp"
+#include "Run.hpp"
 #include "room/AltoDevice.hpp"
 #include "room/RowLanes.hpp"
 
@@ -24,6 +25,8 @@ public:
   static RoomWiring none();
 
   static RoomWiring of(const Room& room);
+
+  static RoomWiring of(const Room& room, const std::vector<Run>& runs);
 
   RoomWiring withDevicesBeside() const;
 

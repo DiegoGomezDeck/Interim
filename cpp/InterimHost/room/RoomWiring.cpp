@@ -17,10 +17,18 @@ RoomWiring RoomWiring::none() {
 }
 
 RoomWiring RoomWiring::of(const Room& room) {
+  std::vector<Run> runs;
+  for (int machine = 0; machine < room.size(); machine++) {
+    runs.push_back(room.machine(machine).run());
+  }
+  return of(room, runs);
+}
+
+RoomWiring RoomWiring::of(const Room& room, const std::vector<Run>& runs) {
   RoomWiring wiring;
   for (int machine = 0; machine < room.size(); machine++) {
     wiring._onTheCable.push_back(room.machine(machine).isOnTheRoomCable());
-    wiring._devices.push_back(AltoDevices::of(room.machine(machine).run()));
+    wiring._devices.push_back(AltoDevices::of(runs[(size_t) machine]));
   }
   return wiring;
 }

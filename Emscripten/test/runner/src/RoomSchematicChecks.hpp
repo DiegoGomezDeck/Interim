@@ -15,6 +15,7 @@ private:
   static const std::string WIRED;
   static const std::string UNWIRED;
   static const std::string RUN;
+  static const std::string BARE_RUN;
   static const std::string SHOWN;
 
   const BrowserTests& _tests;
@@ -34,6 +35,8 @@ private:
   void testDrawsThemWithTheTitleBarsAndTheRoomButtonOffToo(Report& report) const;
 
   void testOffersNothingWhereThereIsNothingToDraw(Report& report) const;
+
+  void testDrawsTheSecondDriveOnceItHasAPackFromTheComputer(Report& report) const;
 
 public:
   explicit RoomSchematicChecks(const BrowserTests& tests);

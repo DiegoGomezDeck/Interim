@@ -37,6 +37,7 @@
 #include "panels/PowerOffQuestion.hpp"
 #include "panels/StartText.hpp"
 #include "room/RoomText.hpp"
+#include "room/RoomWiring.hpp"
 #include "screen/FrameBufferScreen.hpp"
 #include "screen/ScreenRGBA.hpp"
 #include "session/SystemName.hpp"
@@ -277,6 +278,22 @@ static void showRoomPanelButton(bool shown) {
   }
 }
 
+static std::vector<Run> runsWithTheirPacks(const Room& room, const val& drives) {
+  std::vector<Run> runs;
+  for (int machine = 0; machine < room.size(); machine++) {
+    const val packs = drives[machine];
+    runs.push_back(room.machine(machine).run().withPacks(packs[0].as<std::string>(), packs[1].as<std::string>()));
+  }
+  return runs;
+}
+
+static void wireRoom(const std::string& roomFile, const std::string& roomText, const val& drives) {
+  if (roomPage != nullptr) {
+    const Room room = RoomJSON::read(roomFile, roomText);
+    roomPage->stage()->wire(RoomWiring::of(room, runsWithTheirPacks(room, drives)));
+  }
+}
+
 static bool isRoomWired() {
   return roomPage != nullptr && roomPage->stage()->isWired();
 }
@@ -361,15 +378,6 @@ static std::string startLaneMadeBy(const std::function<std::unique_ptr<LaneWorke
   laneWorker->focus(focused);
   laneWorker->start();
   return "";
-}
-
-static std::vector<Run> runsWithTheirPacks(const Room& room, const val& drives) {
-  std::vector<Run> runs;
-  for (int machine = 0; machine < room.size(); machine++) {
-    const val packs = drives[machine];
-    runs.push_back(room.machine(machine).run().withPacks(packs[0].as<std::string>(), packs[1].as<std::string>()));
-  }
-  return runs;
 }
 
 static std::string startLane(const std::string& promFolder, const std::string& roomFile, const std::string& roomText, int lane, int focused, const val& drives) {
@@ -573,6 +581,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("resizeRoom", &resizeRoom);
   emscripten::function("showRoomTitleBars", &showRoomTitleBars);
   emscripten::function("showRoomPanelButton", &showRoomPanelButton);
+  emscripten::function("wireRoom", &wireRoom);
   emscripten::function("isRoomWired", &isRoomWired);
   emscripten::function("isRoomWiringShown", &isRoomWiringShown);
   emscripten::function("showRoomWiring", &showRoomWiring);
