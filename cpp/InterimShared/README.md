@@ -75,8 +75,10 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   as ContrAlto 2's New Trident makes them; `BlankTridentGeometry` in `cpp/InterimHost` turns them into the core's
   `PackGeometry`.
 - `SharedConversions`: the only casts that lose bits, as `words/Conversions` is in the core, between the `int` indexes
-  the classes count with and the `size_t` of the standard containers, and between a `char` and its code. Babel exempts
-  it from its lossy cast rule.
+  the classes count with and the `size_t` of the standard containers, between a `char` and its code, and from a `double`
+  to an `int` without its decimals (`truncated`). Babel exempts it from its lossy cast rule.
+- `SharedMath`: the mathematics that C++ and Java do differently, written once for every port. `round` takes a half away
+  from zero, as C's `round`; Java's `Math.round` takes it up.
 
 Used by `cpp/InterimTests` (its tests are in `src/shared/`), by the Emscripten host and by the iOS app. The folder is
 flat, and so is its include root (`-I cpp/InterimShared`): `#include "RunJSON.hpp"`.

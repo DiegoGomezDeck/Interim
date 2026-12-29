@@ -9,6 +9,10 @@ int SharedConversions::toInt(size_t value) {
   return (int) value;
 }
 
+int SharedConversions::truncated(double value) {
+  return (int) value;
+}
+
 int SharedConversions::codeOf(char character) {
   return (unsigned char) character;
 }

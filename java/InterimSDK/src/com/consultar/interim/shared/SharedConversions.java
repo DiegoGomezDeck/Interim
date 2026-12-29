@@ -10,6 +10,10 @@ public class SharedConversions {
       return value;
    }
 
+   public static int truncated(double value) {
+      return (int) value;
+   }
+
    public static int codeOf(char character) {
       return (byte) character & 0xFF;
    }

@@ -10,6 +10,8 @@ public:
 
   static int toInt(size_t value);
 
+  static int truncated(double value);
+
   static int codeOf(char character);
 
   static char charOf(int code);
