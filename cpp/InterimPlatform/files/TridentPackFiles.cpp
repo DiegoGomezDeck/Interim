@@ -29,10 +29,6 @@ std::unique_ptr<TridentPackFile> TridentPackFiles::packOf(const std::string& sou
   return std::make_unique<TridentPackFile>(source);
 }
 
-PackGeometry TridentPackFiles::geometryOf(const std::string& source) {
-  return BlankTridentPack::isNamed(source) ? BlankTridentGeometry::named(source) : TridentPackFile::geometryOf(source);
-}
-
 int TridentPackFiles::drives() const {
   return (int) _packs.size();
 }

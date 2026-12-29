@@ -1,7 +1,8 @@
 #include "MachineHardware.hpp"
 
 #include "HostAddress.hpp"
-#include "files/TridentPackFiles.hpp"
+#include "session/RunAssembly.hpp"
+#include "session/TridentPackGeometry.hpp"
 
 
 static const std::string NONE      = "";
@@ -17,7 +18,7 @@ MachineHardware::MachineHardware(const Run& run) :
   _systemName(run.systemName()),
   _controlRAM(run.controlRAM()),
   _hostAddress(run.hostAddress()),
-  _boards(run.hasTridentBoard(), run.printsOnDover()),
+  _boards(RunAssembly::boardsOf(run)),
   _diabloPacks({ diabloPackOf(run.drive0()), diabloPackOf(run.drive1()) }),
   _tridentPacks()
 {
@@ -69,7 +70,7 @@ std::string MachineHardware::tridentPackOf(const std::string& source) {
   if (source.empty()) {
     return NONE;
   }
-  return TridentPackFiles::geometryOf(source).heads() == PackGeometry::T80.heads() ? T80 : T300;
+  return TridentPackGeometry::of(source).heads() == PackGeometry::T80.heads() ? T80 : T300;
 }
 
 const std::string& MachineHardware::systemName() const {
@@ -78,10 +79,6 @@ const std::string& MachineHardware::systemName() const {
 
 std::string MachineHardware::hostAddress() const {
   return HostAddress::textOf(_hostAddress);
-}
-
-const AltoBoards& MachineHardware::boards() const {
-  return _boards;
 }
 
 const PackGeometry& MachineHardware::tridentGeometry(int drive) const {

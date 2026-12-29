@@ -1,6 +1,6 @@
 #include "RunSession.hpp"
 
-#include "session/ControlRAMSize.hpp"
+#include "session/RunAssembly.hpp"
 #include "session/SystemName.hpp"
 
 #include <utility>
@@ -10,26 +10,16 @@ RunSession::RunSession(const Run& run, const KeptPROMs& proms, std::unique_ptr<c
   _hardware(run),
   _proms(proms),
   _packs(std::move(packs)),
-  _session(&_proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), _hardware.boards(), host)
+  _session(RunAssembly::sessionOf(run, &_proms, host))
 {
   _packs->loadInto(&_session);
-  if (run.playsAudioDAC()) {
-    _session.plugAudioDAC();
-  }
-  if (run.hasLoudspeaker()) {
-    _session.plugLoudspeaker();
-  }
-  if (run.printsOnHyType()) {
-    _session.plugHyTypePrinter();
-  }
+  RunAssembly::plugDevicesOf(run, &_session);
 }
 
 RunSession::RunSession(const Run& run, const PROMImages* proms, const std::string& restricted, InterimSessionHost* host) :
   RunSession(run, KeptPROMs(SystemName::named(run.systemName()), *proms), std::make_unique<const RunPacks>(run, restricted), host)
 {
-  if (!run.startsByItself()) {
-    _session.powerOff();
-  }
+  RunAssembly::startFromScratch(run, &_session);
 }
 
 RunSession::RunSession(const Run& run, const PROMImages* proms, const MachineSnapshot& snapshot, InterimSessionHost* host) :

@@ -31,11 +31,6 @@ static std::string writeTemporaryTridentPack(const std::string& name, const std:
   return path.string();
 }
 
-TEST_CASE("TridentPackFile sizes an image as ContrAlto 2 does: 2074 bytes a sector, 76063950 for a T-80 and 289043010 for a T-300") {
-  CHECK(TridentPackFile::imageBytes(PackGeometry::T80)  == T80_IMAGE_BYTES);
-  CHECK(TridentPackFile::imageBytes(PackGeometry::T300) == 289043010);
-}
-
 TEST_CASE("TridentPackFile makes a blank pack of a geometry: every word 0, an image of the geometry's size") {
   const TridentPackFile pack(PackGeometry::T80);
   CHECK(pack.geometry().heads()                               == 5);
@@ -119,7 +114,7 @@ TEST_CASE("TridentPackFile reads an image compressed with gzip, under the image'
 TEST_CASE("TridentPackFile refuses an image whose size is not its geometry's, as ContrAlto 2 does, a name that is neither .dsk80 nor .dsk300, and a missing image") {
   CHECK_THROWS_AS(TridentPackFile(writeTemporaryTridentPack("one-sector.dsk80", std::string(SECTOR_BYTES, '\0'))), std::runtime_error);
   CHECK_THROWS_AS(TridentPackFile(writeTemporaryTridentPack("one-sector.dsk300", std::string(SECTOR_BYTES, '\0'))), std::runtime_error);
-  CHECK_THROWS_AS(TridentPackFile(writeTemporaryTridentPack("one-sector.dsk", std::string(SECTOR_BYTES, '\0'))), std::runtime_error);
+  CHECK_THROWS_AS(TridentPackFile(writeTemporaryTridentPack("one-sector.dsk", std::string(SECTOR_BYTES, '\0'))), std::invalid_argument);
   CHECK_THROWS_AS(TridentPackFile("/nonexistent/Interim/missing.dsk300"), std::runtime_error);
 }
 

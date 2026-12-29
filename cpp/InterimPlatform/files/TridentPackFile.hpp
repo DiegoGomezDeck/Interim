@@ -6,7 +6,6 @@
 #include "files/ByteSource.hpp"
 #include "files/Deflater.hpp"
 #include "files/PackImage.hpp"
-#include "trident/TridentDrive.hpp"
 
 #include <stddef.h>
 #include <string>
@@ -15,21 +14,11 @@
 
 class TridentPackFile : public PackImage {
 private:
-  static const int WORD_BYTES             = 2;
-  static const int SKIPPED_BYTES          = 2;
-  static const int HEADER_BYTES           = WORD_BYTES * TridentDrive::HEADER_WORDS;
-  static const int LABEL_BYTES            = WORD_BYTES * TridentDrive::LABEL_WORDS;
-  static const int HEADER_AND_LABEL_BYTES = HEADER_BYTES + LABEL_BYTES;
-  static const int DATA_BYTES             = WORD_BYTES * TridentDrive::DATA_WORDS;
-  static const int SECTOR_BYTES           = SKIPPED_BYTES + HEADER_AND_LABEL_BYTES + DATA_BYTES;
+  static const int WORD_BYTES = 2;
 
   PackGeometry                            _geometry;
   std::vector<unsigned char>              _headersAndLabels;
   std::vector<std::vector<unsigned char>> _data;
-
-  static bool endsWith(const std::string& path, const std::string& extension);
-
-  static int recordOffset(DiskRecord record);
 
   static bool isZero(const std::vector<unsigned char>& bytes, size_t first, size_t count);
 
@@ -49,10 +38,6 @@ public:
   explicit TridentPackFile(const PackGeometry& geometry);
 
   TridentPackFile(const PackGeometry& geometry, ByteSource* image, const std::string& name);
-
-  static PackGeometry geometryOf(const std::string& path);
-
-  static size_t imageBytes(const PackGeometry& geometry);
 
   PackGeometry geometry() const override;
 
