@@ -2,18 +2,12 @@
 
 
 std::vector<unsigned char> PrintedPageRows::of(const PrintedPage& page) {
-  std::vector<unsigned char> rows((size_t) (ROW_BYTES * HEIGHT), 0xFF);
+  std::vector<unsigned char> rows;
+  rows.reserve((size_t) (ROW_BYTES * HEIGHT));
   for (int row = 0; row < HEIGHT; row++) {
-    const int bit = HEIGHT - 1 - row;
-    for (int scanLine = 0; scanLine < WIDTH; scanLine++) {
-      if (ink(page, scanLine, bit)) {
-        rows[(size_t) (row * ROW_BYTES + scanLine / BYTE_BITS)] &= (unsigned char) ~(0x80 >> (scanLine % BYTE_BITS));
-      }
+    for (int rowByte = 0; rowByte < ROW_BYTES; rowByte++) {
+      rows.push_back((unsigned char) SheetPixels::byteAt(page, row, rowByte));
     }
   }
   return rows;
-}
-
-bool PrintedPageRows::ink(const PrintedPage& page, int scanLine, int bit) {
-  return (page.word(scanLine, bit / WORD_BITS) & (0100000 >> (bit % WORD_BITS))) != 0;
 }
