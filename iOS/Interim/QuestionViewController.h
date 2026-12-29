@@ -28,6 +28,6 @@
 
 - (UITextField*)askForTextLike:(NSString*)proposal;
 
-- (void)answerFirst;
+- (void)answerWithReturn;
 
 @end

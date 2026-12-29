@@ -25,6 +25,7 @@ static const UILayoutPriority  IF_IT_FITS   = 600;
   NSMutableArray<QuestionAnswer*>* _offered;
   UIStackView*                     _pieces;
   UIStackView*                     _row;
+  QuestionAnswer*                  _answerOfReturn;
 }
 
 + (instancetype)telling:(NSString*)title because:(NSString*)reason {
@@ -34,9 +35,10 @@ static const UILayoutPriority  IF_IT_FITS   = 600;
 }
 
 + (instancetype)asking:(NSString*)title warning:(NSString*)warning confirmation:(NSString*)confirmation andThen:(void (^)(void))confirmed {
-  QuestionViewController* asked = [[self alloc] initWithTitle:title message:warning];
-  [asked offer:CANCEL andThen:^{}];
+  QuestionViewController* asked  = [[self alloc] initWithTitle:title message:warning];
+  QuestionAnswer*         cancel = [asked offer:CANCEL andThen:^{}];
   [asked offerFirst:confirmation andThen:confirmed];
+  asked->_answerOfReturn = cancel;
   return asked;
 }
 
@@ -110,6 +112,7 @@ static const UILayoutPriority  IF_IT_FITS   = 600;
 }
 
 - (QuestionAnswer*)add:(QuestionAnswer*)answer {
+  _answerOfReturn = answer;
   [_offered addObject:answer];
   [_row addArrangedSubview:answer.button];
   [answer.button addTarget:self action:@selector(tapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
@@ -176,7 +179,7 @@ static const UILayoutPriority  IF_IT_FITS   = 600;
 }
 
 - (NSArray<UIKeyCommand*>*)keyCommands {
-  NSArray<UIKeyCommand*>* commands = @[ [UIKeyCommand keyCommandWithInput:RETURN modifierFlags:0 action:@selector(answerFirst)],
+  NSArray<UIKeyCommand*>* commands = @[ [UIKeyCommand keyCommandWithInput:RETURN modifierFlags:0 action:@selector(answerWithReturn)],
                                         [UIKeyCommand keyCommandWithInput:UIKeyInputEscape modifierFlags:0 action:@selector(turnDown)] ];
   for (UIKeyCommand* command in commands) {
     command.wantsPriorityOverSystemBehavior = YES;
@@ -189,8 +192,8 @@ static const UILayoutPriority  IF_IT_FITS   = 600;
   return YES;
 }
 
-- (void)answerFirst {
-  [self answer:_offered.lastObject];
+- (void)answerWithReturn {
+  [self answer:_answerOfReturn];
 }
 
 - (void)turnDown {

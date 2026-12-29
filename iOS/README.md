@@ -14,7 +14,7 @@ Every button looks pressed while a finger holds it, and for at least 0.2 seconds
 `TileButton` and `CloseButton` have it. The keys of the keyboard and the keyset and RED, YELLOW and BLUE change their own colours for the same time. The buttons of the system's bars and menus keep the system's look.
 
 What the app asks or says over a page is a `QuestionViewController`, in the look of the web's dialogs: a dark card in the middle of the dimmed page, above the keyboard, with its `QuestionAnswer`s side by side, the main one, light blue, at the right.
-It answers to a finger, to the mouse and to Return and Escape. The choices of the system, as its share sheet and its file picker, keep its look.
+It answers to a finger, to the mouse and to Return and Escape. Before going back to the Lobby or powering an Alto off, Return cancels, as on the web, and only its button confirms. The choices of the system, as its share sheet and its file picker, keep its look.
 
 Panels slide in from the edges of the page (`EdgePanelsController`, over `EdgePanels` and `EdgeSwipe` in
 `cpp/InterimHost`): a swipe from an edge towards the middle shows its panel, a swipe on the panel's grip (the strip

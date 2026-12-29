@@ -15,6 +15,7 @@ static const NSTimeInterval  LIMIT       = 5;
 @end
 
 @implementation QuestionViewControllerTests {
+  UIWindow*               _window;
   QuestionViewController* _question;
   int                     _confirmed;
   int                     _cancelled;
@@ -115,29 +116,55 @@ static const NSTimeInterval  LIMIT       = 5;
 
 - (void)testDoesNotAnswerWithReturnWhileTheMainAnswerIsDisabled {
   _question.answers[1].button.enabled = NO;
-  [_question answerFirst];
+  [_question answerWithReturn];
   XCTAssertFalse(_question.isAnswered);
 }
 
-- (void)testClosesAndThenDoesWhatItsAnswerSays {
-  UIWindowScene* scene      = (UIWindowScene*) UIApplication.sharedApplication.connectedScenes.anyObject;
-  UIWindow*      window     = [[UIWindow alloc] initWithWindowScene:scene];
-  window.rootViewController = [[UIViewController alloc] init];
-  window.hidden             = NO;
-  [window.rootViewController presentViewController:_question animated:NO completion:nil];
-  [_question.answers[1].button sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-  [_question.answers[1].button sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-  [self waitUntilAnswered];
-  XCTAssertNil(window.rootViewController.presentedViewController);
+- (void)testReturnGivesTheMainAnswer {
+  [self present:_question];
+  [_question answerWithReturn];
+  [self waitUntilClosed];
   XCTAssertEqual(_confirmed, 1);
   XCTAssertEqual(_cancelled, 0);
 }
 
-- (void)waitUntilAnswered {
+- (void)testReturnCancelsWhatNeedsAConfirmation {
+  __weak QuestionViewControllerTests* weakSelf = self;
+  QuestionViewController*             asked    = [QuestionViewController asking:@"Back to the Lobby?" warning:@"It is lost." confirmation:@"Back to the Lobby" andThen:^{
+    [weakSelf confirmed];
+  }];
+  [self present:asked];
+  [asked answerWithReturn];
+  [self waitUntilClosed];
+  XCTAssertTrue(asked.isAnswered);
+  XCTAssertNil(_window.rootViewController.presentedViewController);
+  XCTAssertEqual(_confirmed, 0);
+}
+
+- (void)testClosesAndThenDoesWhatItsAnswerSays {
+  [self present:_question];
+  [_question.answers[1].button sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [_question.answers[1].button sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [self waitUntilClosed];
+  XCTAssertNil(_window.rootViewController.presentedViewController);
+  XCTAssertEqual(_confirmed, 1);
+  XCTAssertEqual(_cancelled, 0);
+}
+
+- (void)present:(QuestionViewController*)question {
+  UIWindowScene* scene       = (UIWindowScene*) UIApplication.sharedApplication.connectedScenes.anyObject;
+  _window                    = [[UIWindow alloc] initWithWindowScene:scene];
+  _window.rootViewController = [[UIViewController alloc] init];
+  _window.hidden             = NO;
+  [_window.rootViewController presentViewController:question animated:NO completion:nil];
+}
+
+- (void)waitUntilClosed {
   NSDate* const limit = [NSDate dateWithTimeIntervalSinceNow:LIMIT];
-  while (_confirmed == 0 && limit.timeIntervalSinceNow > 0) {
+  while (_window.rootViewController.presentedViewController != nil && limit.timeIntervalSinceNow > 0) {
     [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.02]];
   }
+  [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.02]];
 }
 
 @end
