@@ -7,6 +7,7 @@
 #include "room/AltoDrawing.hpp"
 #include "room/AltoPage.hpp"
 #include "room/AltoPortrait.hpp"
+#include "room/DoverPlace.hpp"
 #include "room/DrawnBox.hpp"
 #include "room/DrawnDevice.hpp"
 #include "room/MachineFocus.hpp"
@@ -50,6 +51,16 @@ private:
 
   ScreenPlacement placementWith(const RoomWiring& wiring, RoomStop stop) const;
 
+  ScreenPlacement placementOf(const std::vector<AltoGroup>& groups, const RoomWiring& wiring, RoomStop stop) const;
+
+  std::vector<AltoGroup> groupsWith(const RoomWiring& wiring, const PageSize& alto, bool hasDoversUnder) const;
+
+  static bool hasDover(const RoomWiring& wiring, int machine);
+
+  static bool hasDrawnDover(const RoomWiring& wiring);
+
+  DoverPlace doverPlaceOf(int machine, const AltoFrames& alto) const;
+
   AltoDrawing drawingAt(RoomStop stop) const;
 
   bool showsTheWholeRoom(RoomStop stop) const;
@@ -60,13 +71,13 @@ private:
 
   RoomWiring roomiestWiring() const;
 
-  RoomWiring wiringOfIcons() const;
-
   bool drawsAltos() const;
 
   bool isInTheCabinet(const AltoDevice& device) const;
 
   std::vector<AltoDevice> devicesDrawnWith(int machine, bool isInTheirCabinet) const;
+
+  bool hasFurniture(int machine) const;
 
   std::vector<AltoDevice> devicesInTheCabinetOf(int machine) const;
 
@@ -78,7 +89,7 @@ private:
 
   bool reachesThePanelButton(const RoomWiring& wiring, const ScreenPlacement& placement, RoomStop stop) const;
 
-  ScreenPlacement placementIn(const AltoPage& page, const RowLanes& lanes, RoomStop stop) const;
+  ScreenPlacement placementIn(const AltoPage& page, const std::vector<AltoGroup>& groups, const RowLanes& lanes, RoomStop stop) const;
 
   bool growsAtWholePixels(const AltoPage& page) const;
 

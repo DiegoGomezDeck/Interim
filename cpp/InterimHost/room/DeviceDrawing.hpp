@@ -19,6 +19,8 @@ private:
 
   static DeviceDrawing loudspeaker();
 
+  static DeviceDrawing dover();
+
   static DeviceDrawing hyType();
 
   static DeviceDrawing diablo();

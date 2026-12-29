@@ -9,6 +9,7 @@ static const int    CHARCOAL = DrawingColors::CHARCOAL;
 static const int    KEY      = DrawingColors::KEY;
 static const int    PACK     = DrawingColors::PACK;
 static const int    GREY     = DrawingColors::GREY;
+static const int    METAL    = DrawingColors::METAL;
 static const int    BLUE     = DrawingColors::BLUE;
 static const int    YELLOW   = DrawingColors::YELLOW;
 static const int    RED      = DrawingColors::RED;
@@ -36,9 +37,9 @@ DeviceDrawing DeviceDrawing::of(DeviceKind kind) {
     case DeviceKind::TRIDENT_T300:
       return tridentT300();
     case DeviceKind::DOVER:
-      break;
+      return dover();
   }
-  return DeviceDrawing(PageSize(1, 1));
+  return dover();
 }
 
 DeviceDrawing DeviceDrawing::audioDAC() {
@@ -57,6 +58,26 @@ DeviceDrawing DeviceDrawing::loudspeaker() {
   drawing.addKnobs(PageRect(25, 24, 80, 80), 0, 1, GREY);
   drawing.add(PageRect(47, 46, 36, 36), 18, INK, 0);
   drawing.addKnobs(PageRect(45, 122, 40, 40), 0, 1, GREY);
+  return drawing;
+}
+
+DeviceDrawing DeviceDrawing::dover() {
+  DeviceDrawing drawing(PageSize(1739, 1054));
+  drawing.add(PageRect(142, 740, 1180, 300), 4, GREY, OUTLINE);
+  drawing.add(PageRect(12, 95, 1400, 665), 8, METAL, OUTLINE);
+  drawing.add(PageRect(32, 190, 690, 540), 4, BLUE, THIN);
+  drawing.add(PageRect(722, 190, 670, 540), 4, BLUE, THIN);
+  drawing.add(PageRect(0, 60, 1424, 70), 8, METAL, OUTLINE);
+  drawing.add(PageRect(1142, 0, 250, 62), 8, METAL, OUTLINE);
+  drawing.add(PageRect(1172, 18, 110, 26), 3, CHARCOAL, 0);
+  drawing.add(PageRect(1302, 20, 22, 22), 3, YELLOW, THIN);
+  drawing.add(PageRect(1334, 20, 22, 22), 3, RED, THIN);
+  drawing.add(PageRect(1412, 440, 327, 614), 6, METAL, OUTLINE);
+  drawing.add(PageRect(1452, 540, 247, 430), 4, CHARCOAL, 0);
+  for (int sheet = 0; sheet < 3; sheet++) {
+    drawing.add(PageRect(1474, 640 + sheet * 36, 203, 26), 0, KEY, THIN);
+  }
+  drawing.add(PageRect(1474, 840, 203, 100), 2, KEY, THIN);
   return drawing;
 }
 

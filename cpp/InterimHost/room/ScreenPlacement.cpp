@@ -59,7 +59,7 @@ std::optional<int> ScreenPlacement::machineAt(const PagePoint& point) const {
 
 bool ScreenPlacement::reaches(const PageRect& place) const {
   for (const auto& [machine, screen] : _screens) {
-    if (screen.frames().body().meets(place) || screen.title().meets(place)) {
+    if (screen.frames().group().meets(place) || screen.title().meets(place)) {
       return true;
     }
   }

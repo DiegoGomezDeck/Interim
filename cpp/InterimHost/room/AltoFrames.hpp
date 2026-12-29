@@ -11,11 +11,16 @@ private:
   PageRect _base;
   PageRect _side;
   PageRect _screen;
+  PageRect _group;
 
 public:
   AltoFrames(const PageRect& body, const PageRect& monitor, const PageRect& base, const PageRect& side, const PageRect& screen);
 
   static AltoFrames ofTheScreen(const PageRect& screen);
+
+  AltoFrames withGroup(const PageRect& group) const;
+
+  const PageRect& group() const;
 
   const PageRect& body() const;
 

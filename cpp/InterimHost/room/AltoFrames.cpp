@@ -6,12 +6,23 @@ AltoFrames::AltoFrames(const PageRect& body, const PageRect& monitor, const Page
   _monitor(monitor),
   _base(base),
   _side(side),
-  _screen(screen)
+  _screen(screen),
+  _group(body)
 {
 }
 
 AltoFrames AltoFrames::ofTheScreen(const PageRect& screen) {
   return AltoFrames(screen, screen, screen, screen, screen);
+}
+
+AltoFrames AltoFrames::withGroup(const PageRect& group) const {
+  AltoFrames frames = *this;
+  frames._group     = group;
+  return frames;
+}
+
+const PageRect& AltoFrames::group() const {
+  return _group;
 }
 
 const PageRect& AltoFrames::body() const {
@@ -35,5 +46,5 @@ const PageRect& AltoFrames::screen() const {
 }
 
 bool AltoFrames::operator==(const AltoFrames& other) const {
-  return _body == other._body && _screen == other._screen;
+  return _body == other._body && _screen == other._screen && _group == other._group;
 }

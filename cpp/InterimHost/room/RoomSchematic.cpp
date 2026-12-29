@@ -67,7 +67,7 @@ PageRect RoomSchematic::aroundTheAltos() const {
   for (int machine = 0; machine < _wiring.machines(); machine++) {
     const PageRect& body = _placement.framesOf(machine).body();
     left  = std::min(left, std::min(startOf(machine), body.minX()) - PAST_THE_ALTO - CABLE);
-    right = std::max(right, std::max(endOf(machine), body.maxX()) + PAST_THE_ALTO + CABLE);
+    right = std::max(right, std::max(endOf(machine), _placement.framesOf(machine).group().maxX()) + PAST_THE_ALTO + CABLE);
   }
   for (const PlacedDevice& device : devices()) {
     right = std::max(right, device.frame().maxX() + PAST_THE_ALTO + CABLE);
@@ -112,6 +112,9 @@ std::vector<PageRect> RoomSchematic::terminators() const {
 
 std::vector<PlacedDevice> RoomSchematic::devices() const {
   std::vector<PlacedDevice> placed;
+  if (_wiring.hasDrawnDevices()) {
+    return placed;
+  }
   for (int machine = 0; machine < _wiring.machines(); machine++) {
     const std::vector<AltoDevice>& devices = _wiring.devicesOf(machine);
     for (size_t place = 0; place < devices.size(); place++) {

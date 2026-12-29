@@ -18,7 +18,7 @@ public:
 
   const std::string& name() const;
 
-  bool isDrawnWithItsAlto() const;
+  bool fitsOnARack() const;
 
   bool operator==(const AltoDevice& other) const;
 

@@ -15,7 +15,7 @@ const std::string& AltoDevice::name() const {
   return _name;
 }
 
-bool AltoDevice::isDrawnWithItsAlto() const {
+bool AltoDevice::fitsOnARack() const {
   return _kind != DeviceKind::DOVER;
 }
 

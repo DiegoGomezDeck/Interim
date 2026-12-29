@@ -174,6 +174,13 @@ void RoomSchematicChecks::testDrawsTheDevicesWithEachDrawnAlto(Report& report) c
                screen["icons"] == devices && screen["drawn"] == none && withKeyboard["icons"] == none && withKeyboard["drawn"] == devices && withKeyboard["names"] == devices && withKeyboard["inside"] == JSON(true) && off["drawn"] == none,
                JSON::array({ screen, withKeyboard, off }).stringify());
   room->checkNoPageErrors(report);
+  const auto wired = roomOf(WIRED, Device::window(1440, 900));
+  openTheAppearance(*wired);
+  wired->page().click("#roomAltos label:has([value='2'])");
+  wired->page().waitForTimeout(MOVE_MILLIS);
+  const JSON whole = wired->page().evaluate(look);
+  report.check("room: a Dover is drawn with its Alto too, inside the page and with its name", whole["icons"] == none && whole["drawn"] == JSON::array({ "Trident T-300", "Dover" }) && whole["names"] == whole["drawn"] && whole["inside"] == JSON(true), whole.stringify());
+  wired->checkNoPageErrors(report);
 }
 
 void RoomSchematicChecks::testOffersNothingWhereThereIsNothingToDraw(Report& report) const {

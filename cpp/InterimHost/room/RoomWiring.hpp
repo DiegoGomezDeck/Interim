@@ -18,8 +18,9 @@ private:
   std::vector<bool>                    _onTheCable;
   std::vector<std::vector<AltoDevice>> _devices;
   bool                                 _isBeside;
+  bool                                 _isDrawn;
 
-  RoomWiring(const std::vector<bool>& onTheCable, const std::vector<std::vector<AltoDevice>>& devices, bool isBeside);
+  RoomWiring(const std::vector<bool>& onTheCable, const std::vector<std::vector<AltoDevice>>& devices, bool isBeside, bool isDrawn);
 
 public:
   static RoomWiring none();
@@ -30,7 +31,9 @@ public:
 
   RoomWiring withDevicesBeside() const;
 
-  RoomWiring withoutDrawnDevices() const;
+  RoomWiring withDrawnDevices() const;
+
+  bool hasDrawnDevices() const;
 
   bool hasDevicesBeside() const;
 

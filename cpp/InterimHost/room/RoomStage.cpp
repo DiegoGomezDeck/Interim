@@ -69,13 +69,11 @@ bool RoomStage::isWiringShown() const {
 }
 
 RoomWiring RoomStage::roomiestWiring() const {
-  const RoomWiring under  = wiringOfIcons();
-  const RoomWiring beside = under.withDevicesBeside();
-  return hasSpaceFor(under) || zoomWith(under) >= zoomWith(beside) ? under : beside;
-}
-
-RoomWiring RoomStage::wiringOfIcons() const {
-  return _portrait == AltoPortrait::SCREEN ? _wiring : _wiring.withoutDrawnDevices();
+  if (_portrait != AltoPortrait::SCREEN) {
+    return _wiring.withDrawnDevices();
+  }
+  const RoomWiring beside = _wiring.withDevicesBeside();
+  return hasSpaceFor(_wiring) || zoomWith(_wiring) >= zoomWith(beside) ? _wiring : beside;
 }
 
 double RoomStage::zoomWith(const RoomWiring& wiring) const {
@@ -114,11 +112,11 @@ bool RoomStage::isInTheCabinet(const AltoDevice& device) const {
 
 std::vector<AltoDevice> RoomStage::devicesDrawnWith(int machine, bool isInTheirCabinet) const {
   std::vector<AltoDevice> devices;
-  if (!isWiringShown()) {
+  if (_wiring.isEmpty()) {
     return devices;
   }
   for (const AltoDevice& device : _wiring.devicesOf(machine)) {
-    if (device.isDrawnWithItsAlto() && isInTheCabinet(device) == isInTheirCabinet) {
+    if (device.fitsOnARack() && isInTheCabinet(device) == isInTheirCabinet) {
       devices.push_back(device);
     }
   }
@@ -133,16 +131,53 @@ std::vector<AltoDevice> RoomStage::devicesOnTheRackOf(int machine) const {
   return devicesDrawnWith(machine, false);
 }
 
+bool RoomStage::hasFurniture(int machine) const {
+  return devicesOnTheRackOf(machine).size() > 1;
+}
+
+bool RoomStage::hasDover(const RoomWiring& wiring, int machine) {
+  if (!wiring.hasDrawnDevices()) {
+    return false;
+  }
+  for (const AltoDevice& device : wiring.devicesOf(machine)) {
+    if (device.kind() == DeviceKind::DOVER) {
+      return true;
+    }
+  }
+  return false;
+}
+
+bool RoomStage::hasDrawnDover(const RoomWiring& wiring) {
+  for (int machine = 0; machine < wiring.machines(); machine++) {
+    if (hasDover(wiring, machine)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+DoverPlace RoomStage::doverPlaceOf(int machine, const AltoFrames& alto) const {
+  return DoverPlace(alto, _portrait, hasFurniture(machine));
+}
+
 std::vector<DrawnBox> RoomStage::drawing() const {
   std::vector<DrawnBox> boxes;
   if (!drawsAltos()) {
     return boxes;
   }
-  const ScreenPlacement placed = placement();
+  const ScreenPlacement placed  = placement();
+  const RoomWiring      wiring  = wiringAt(_stop);
+  const bool            isWired = wiring.hasDrawnDevices();
+  for (int machine = 0; machine < _machines; machine++) {
+    if (hasDover(wiring, machine)) {
+      const std::vector<DrawnBox> dover = doverPlaceOf(machine, placed.framesOf(machine)).boxes();
+      boxes.insert(boxes.end(), dover.begin(), dover.end());
+    }
+  }
   for (int machine = 0; machine < _machines; machine++) {
     const AltoFrames&           frames = placed.framesOf(machine);
-    const std::vector<DrawnBox> alto   = AltoDrawing::of(_portrait, _page.alto(), !devicesInTheCabinetOf(machine).empty()).boxesIn(frames.body());
-    const std::vector<DrawnBox> rack   = DeviceRack(frames.monitor(), devicesOnTheRackOf(machine)).boxes();
+    const std::vector<DrawnBox> alto   = AltoDrawing::of(_portrait, _page.alto(), isWired && !devicesInTheCabinetOf(machine).empty()).boxesIn(frames.body());
+    const std::vector<DrawnBox> rack   = DeviceRack(frames.monitor(), isWired ? devicesOnTheRackOf(machine) : std::vector<AltoDevice>()).boxes();
     boxes.insert(boxes.end(), alto.begin(), alto.end());
     boxes.insert(boxes.end(), rack.begin(), rack.end());
   }
@@ -151,7 +186,8 @@ std::vector<DrawnBox> RoomStage::drawing() const {
 
 std::vector<DrawnDevice> RoomStage::drawnDevices() const {
   std::vector<DrawnDevice> devices;
-  if (!drawsAltos()) {
+  const RoomWiring         wiring = wiringAt(_stop);
+  if (!drawsAltos() || !wiring.hasDrawnDevices()) {
     return devices;
   }
   const ScreenPlacement placed = placement();
@@ -162,6 +198,9 @@ std::vector<DrawnDevice> RoomStage::drawnDevices() const {
     }
     for (const AltoDevice& device : devicesInTheCabinetOf(machine)) {
       devices.push_back(DrawnDevice::unnamed(device, AltoDrawing::secondDriveIn(frames.base())));
+    }
+    if (hasDover(wiring, machine)) {
+      devices.push_back(doverPlaceOf(machine, frames).drawn(AltoDevice(DeviceKind::DOVER, "Dover")));
     }
   }
   return devices;
@@ -204,28 +243,61 @@ ScreenPlacement RoomStage::placementAt(RoomStop stop) const {
   return placementWith(wiringAt(stop), stop);
 }
 
+std::vector<AltoGroup> RoomStage::groupsWith(const RoomWiring& wiring, const PageSize& alto, bool hasDoversUnder) const {
+  std::vector<AltoGroup> groups;
+  for (int machine = 0; machine < _machines; machine++) {
+    if (!hasDover(wiring, machine)) {
+      groups.push_back(AltoGroup::of(alto));
+    }
+    else if (hasDoversUnder) {
+      groups.push_back(DoverPlace::under(alto));
+    }
+    else {
+      groups.push_back(DoverPlace::behind(alto, _portrait, hasFurniture(machine)));
+    }
+  }
+  return groups;
+}
+
 ScreenPlacement RoomStage::placementWith(const RoomWiring& wiring, RoomStop stop) const {
+  const PageSize        alto   = drawingAt(stop).size();
+  const ScreenPlacement behind = placementOf(groupsWith(wiring, alto, false), wiring, stop);
+  if (!hasDrawnDover(wiring)) {
+    return behind;
+  }
+  const ScreenPlacement under = placementOf(groupsWith(wiring, alto, true), wiring, stop);
+  return behind.isLargerThan(under) ? behind : under;
+}
+
+ScreenPlacement RoomStage::placementOf(const std::vector<AltoGroup>& groups, const RoomWiring& wiring, RoomStop stop) const {
   const RowLanes        lanes   = wiring.lanes();
   const AltoDrawing     drawing = drawingAt(stop);
   const AltoPage        page    = pageAt(stop).withAlto(drawing.size());
   const PanelButton     button  = PanelButton(page.rect());
-  const ScreenPlacement whole   = drawing.drawnIn(pageAt(stop), placementIn(page, lanes, stop));
+  const ScreenPlacement whole   = drawing.drawnIn(pageAt(stop), placementIn(page, groups, lanes, stop));
   if (!_hasPanelButton || !reachesThePanelButton(wiring, whole, stop)) {
     return whole;
   }
-  const ScreenPlacement above  = drawing.drawnIn(pageAt(stop), placementIn(page.withRect(button.pageAbove()), lanes, stop));
-  const ScreenPlacement beside = drawing.drawnIn(pageAt(stop), placementIn(page.withRect(button.pageBeside()), lanes, stop));
+  const ScreenPlacement above  = drawing.drawnIn(pageAt(stop), placementIn(page.withRect(button.pageAbove()), groups, lanes, stop));
+  const ScreenPlacement beside = drawing.drawnIn(pageAt(stop), placementIn(page.withRect(button.pageBeside()), groups, lanes, stop));
   return beside.isLargerThan(above) ? beside : above;
 }
 
-ScreenPlacement RoomStage::placementIn(const AltoPage& page, const RowLanes& lanes, RoomStop stop) const {
-  const AltoPage free = page.withRect(lanes.between(page.rect()));
+ScreenPlacement RoomStage::placementIn(const AltoPage& page, const std::vector<AltoGroup>& groups, const RowLanes& lanes, RoomStop stop) const {
+  const AltoPage free              = page.withRect(lanes.between(page.rect()));
+  const bool     isOneWithItsDover = isRoomOfOne() && groups.front().isLargerThan(page.alto());
   switch (stop) {
     case RoomStop::OVERVIEW:
-      return OverviewArrangement(page, _machines, lanes).placement();
+      return OverviewArrangement(page, groups, lanes, FILLING).placement();
     case RoomStop::WHOLE_PIXELS:
+      if (isOneWithItsDover) {
+        return OverviewArrangement(page, groups, lanes, WHOLE).placement();
+      }
       return FocusArrangement(free, _machines, _focused.value(), scalingAtWholePixels(page)).placement();
     case RoomStop::FILL:
+      if (isOneWithItsDover) {
+        return OverviewArrangement(page, groups, lanes, FILLING).placement();
+      }
       return FocusArrangement(free, _machines, _focused.value(), FILLING).placement();
     case RoomStop::ALONE:
       return AloneArrangement(page, _focused.value()).placement();

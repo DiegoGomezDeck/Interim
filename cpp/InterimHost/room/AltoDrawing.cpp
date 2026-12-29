@@ -175,7 +175,7 @@ ScreenPlacement AltoDrawing::drawnIn(const AltoPage& page, const ScreenPlacement
   for (const auto& [machine, titled] : bodies.screens()) {
     const PageRect& body   = titled.frames().body();
     const PageRect  screen = placed(_frames.screen(), body, zoom);
-    screens.insert({ machine, titled.withFrames(AltoFrames(body, placed(_frames.monitor(), body, zoom), placed(_frames.base(), body, zoom), placed(_frames.side(), body, zoom), page.placed(screen.minX(), screen.minY(), zoom))) });
+    screens.insert({ machine, titled.withFrames(AltoFrames(body, placed(_frames.monitor(), body, zoom), placed(_frames.base(), body, zoom), placed(_frames.side(), body, zoom), page.placed(screen.minX(), screen.minY(), zoom)).withGroup(titled.frames().group())) });
   }
   return ScreenPlacement(screens, zoom);
 }

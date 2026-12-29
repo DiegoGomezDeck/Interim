@@ -1,10 +1,12 @@
 #include "OverviewArrangement.hpp"
 
+#include "SharedConversions.hpp"
 #include "screen/AntialiasedScaling.hpp"
 
 #include <map>
-#include <vector>
 
+
+static const AntialiasedScaling FILLING;
 
 OverviewArrangement::OverviewArrangement(const AltoPage& page, int machines) :
   OverviewArrangement(page, machines, RowLanes::none())
@@ -12,16 +14,22 @@ OverviewArrangement::OverviewArrangement(const AltoPage& page, int machines) :
 }
 
 OverviewArrangement::OverviewArrangement(const AltoPage& page, int machines, const RowLanes& lanes) :
-  RoomArrangement(page.titleBars()),
-  _page(page),
-  _machines(machines),
-  _lanes(lanes)
+  OverviewArrangement(page, std::vector<AltoGroup>(SharedConversions::toIndex(machines), AltoGroup::of(page.alto())), lanes, FILLING)
 {
 }
 
-ScreenRows OverviewArrangement::largestRows(const TitlePlace& titles) const {
-  const std::vector<ScreenRows> candidates = ScreenRows::of(_machines);
-  size_t                        largest    = 0;
+OverviewArrangement::OverviewArrangement(const AltoPage& page, const std::vector<AltoGroup>& groups, const RowLanes& lanes, const ScreenScaling& scaling) :
+  RoomArrangement(page.titleBars()),
+  _page(page),
+  _groups(groups),
+  _lanes(lanes),
+  _scaling(scaling)
+{
+}
+
+GroupRows OverviewArrangement::largestRows(const TitlePlace& titles) const {
+  const std::vector<GroupRows> candidates = GroupRows::of(_groups);
+  size_t                       largest    = 0;
   for (size_t index = 1; index < candidates.size(); index++) {
     if (candidates[index].zoomIn(_page, titles, _lanes) > candidates[largest].zoomIn(_page, titles, _lanes)) {
       largest = index;
@@ -36,12 +44,14 @@ bool OverviewArrangement::isWorthTurning(const ScreenPlacement& above, const Scr
 }
 
 ScreenPlacement OverviewArrangement::placedWith(const TitlePlace& titles) const {
-  const ScreenRows            rows    = largestRows(titles);
-  const double                zoom    = _page.zoomFor(AntialiasedScaling(), rows.zoomIn(_page, titles, _lanes));
+  const GroupRows             rows    = largestRows(titles);
+  const double                zoom    = _page.zoomFor(_scaling, rows.zoomIn(_page, titles, _lanes));
   std::map<int, TitledScreen> screens;
   int                         machine = 0;
-  for (const PageRect& frame : rows.spreadIn(_page, zoom, titles, _lanes)) {
-    screens.insert({ machine++, TitledScreen(frame, titles) });
+  for (const PageRect& group : rows.spreadIn(_page, zoom, titles, _lanes)) {
+    const PageRect alto    = _page.placed(group.minX(), group.minY(), zoom);
+    const bool     isAlone = !_groups[SharedConversions::toIndex(machine)].isLargerThan(_page.alto());
+    screens.insert({ machine++, TitledScreen(AltoFrames::ofTheScreen(alto).withGroup(isAlone ? alto : PageRect(alto.minX(), alto.minY(), group.width(), group.height())), titles) });
   }
   return ScreenPlacement(screens, zoom);
 }

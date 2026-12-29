@@ -4,15 +4,16 @@
 #include "room/AltoDevices.hpp"
 
 
-RoomWiring::RoomWiring(const std::vector<bool>& onTheCable, const std::vector<std::vector<AltoDevice>>& devices, bool isBeside) :
+RoomWiring::RoomWiring(const std::vector<bool>& onTheCable, const std::vector<std::vector<AltoDevice>>& devices, bool isBeside, bool isDrawn) :
   _onTheCable(onTheCable),
   _devices(devices),
-  _isBeside(isBeside)
+  _isBeside(isBeside),
+  _isDrawn(isDrawn)
 {
 }
 
 RoomWiring RoomWiring::none() {
-  return RoomWiring({}, {}, false);
+  return RoomWiring({}, {}, false, false);
 }
 
 RoomWiring RoomWiring::of(const Room& room) {
@@ -30,25 +31,19 @@ RoomWiring RoomWiring::of(const Room& room, const std::vector<Run>& runs) {
     onTheCable.push_back(room.machine(machine).isOnTheRoomCable());
     devices.push_back(AltoDevices::of(runs[SharedConversions::toIndex(machine)]));
   }
-  return RoomWiring(onTheCable, devices, false);
+  return RoomWiring(onTheCable, devices, false, false);
 }
 
 RoomWiring RoomWiring::withDevicesBeside() const {
-  return RoomWiring(_onTheCable, _devices, true);
+  return RoomWiring(_onTheCable, _devices, true, false);
 }
 
-RoomWiring RoomWiring::withoutDrawnDevices() const {
-  std::vector<std::vector<AltoDevice>> kept;
-  for (const std::vector<AltoDevice>& devices : _devices) {
-    std::vector<AltoDevice> others;
-    for (const AltoDevice& device : devices) {
-      if (!device.isDrawnWithItsAlto()) {
-        others.push_back(device);
-      }
-    }
-    kept.push_back(others);
-  }
-  return RoomWiring(_onTheCable, kept, _isBeside);
+RoomWiring RoomWiring::withDrawnDevices() const {
+  return RoomWiring(_onTheCable, _devices, false, true);
+}
+
+bool RoomWiring::hasDrawnDevices() const {
+  return _isDrawn;
 }
 
 bool RoomWiring::hasDevicesBeside() const {
@@ -91,7 +86,7 @@ const std::vector<AltoDevice>& RoomWiring::devicesOf(int machine) const {
 
 RowLanes RoomWiring::lanes() const {
   const double above = hasCable() ? CABLE_LANE : 0;
-  if (!hasDevices()) {
+  if (_isDrawn || !hasDevices()) {
     return RowLanes(above, 0, 0);
   }
   return _isBeside ? RowLanes(above, 0, DEVICES_BESIDE_LANE) : RowLanes(above, DEVICES_LANE, 0);
