@@ -5,7 +5,6 @@
 #include "fakes/ResourceFilesFake.hpp"
 
 #include <string>
-#include <type_traits>
 #include <vector>
 
 
@@ -93,11 +92,6 @@ TEST_CASE("Run with other Diablo packs is the same run with those packs in its d
   CHECK(chosen.background().color() == "#24483e");
   CHECK_FALSE(printing.withPacks("", "").hasDrive0());
   CHECK(printing.drive0() == "disks/spruce.dsk");
-}
-
-TEST_CASE("Run is copied only by its copy constructor, never implicitly, as Java has no implicit copy") {
-  CHECK(std::is_constructible<Run, const Run&>::value);
-  CHECK_FALSE(std::is_convertible<const Run&, Run>::value);
 }
 
 TEST_CASE("Run's copy is the same run, every field of the original, with commands and Trident packs of its own") {

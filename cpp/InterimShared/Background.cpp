@@ -28,14 +28,6 @@ Background::Background(const std::string& color, const std::string& image, const
 {
 }
 
-Background::Background(const Background& other) :
-  _color(other._color),
-  _image(other._image),
-  _fit(other._fit),
-  _credit(other._credit)
-{
-}
-
 const std::string& Background::color() const {
   return hasColor() ? _color : colorWhenNoneIsSaid();
 }

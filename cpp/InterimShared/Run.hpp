@@ -46,8 +46,6 @@ public:
       const std::string& drive1, bool featured, bool printsOnDover, const std::string& utilityPort, bool playsAudioDAC, const std::vector<std::string>& topics,
       const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents, const Background& background, const std::string& power);
 
-  explicit Run(const Run& other);
-
   const std::string& file() const;
 
   const std::string& name() const;
