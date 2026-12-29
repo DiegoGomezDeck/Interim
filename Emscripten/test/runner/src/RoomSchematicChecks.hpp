@@ -1,0 +1,41 @@
+#ifndef RoomSchematicChecks_hpp
+#define RoomSchematicChecks_hpp
+
+#include "CheckList.hpp"
+#include "Room.hpp"
+
+#include <memory>
+#include <string>
+
+
+class RoomSchematicChecks {
+private:
+  static constexpr int MOVE_MILLIS = 400;
+
+  static const std::string WIRED;
+  static const std::string UNWIRED;
+  static const std::string SHOWN;
+
+  const BrowserTests& _tests;
+
+  std::unique_ptr<Room> roomOf(const std::string& json, const Device& device) const;
+
+  void toggleTheWiring(const Room& room) const;
+
+  void testDrawsTheCableAndTheDevicesOfEachAlto(Report& report) const;
+
+  void testDrawsThemOnlyInTheOverview(Report& report) const;
+
+  void testAltosOnlyHidesThem(Report& report) const;
+
+  void testOffersNothingWhereThereIsNothingToDraw(Report& report) const;
+
+public:
+  explicit RoomSchematicChecks(const BrowserTests& tests);
+
+  void addTo(CheckList& checks) const;
+
+};
+
+
+#endif

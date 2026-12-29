@@ -11,6 +11,7 @@
 #include "room/MachineFocus.hpp"
 #include "room/PinchGesture.hpp"
 #include "room/RoomStage.hpp"
+#include "room/RoomWiring.hpp"
 #include "room/WheelPinch.hpp"
 
 #include <emscripten/val.h>

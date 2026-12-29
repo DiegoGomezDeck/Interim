@@ -24,6 +24,7 @@
 #include "RoomFileChecks.hpp"
 #include "RoomLookChecks.hpp"
 #include "RoomPanelChecks.hpp"
+#include "RoomSchematicChecks.hpp"
 #include "RoomTurnChecks.hpp"
 #include "RunChecks.hpp"
 #include "RunFileChecks.hpp"
@@ -82,6 +83,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   const AltoActivityChecks  activity(tests);
   const AltoTitleChecks     altoTitles(tests);
   const AltosOnlyChecks     altosOnly(tests);
+  const RoomSchematicChecks roomSchematic(tests);
   const RoomDriveChecks     roomDrives(tests);
   const RoomFileChecks      roomFiles(tests);
   const RoomLookChecks      roomLook(tests);
@@ -119,6 +121,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   activity.addTo(independent);
   altoTitles.addTo(independent);
   altosOnly.addTo(independent);
+  roomSchematic.addTo(independent);
   roomDrives.addTo(independent);
   roomFiles.addTo(independent);
   roomLook.addTo(independent);

@@ -1,6 +1,7 @@
 #include "RoomPage_Emscripten.hpp"
 
 #include "RectObject_Emscripten.hpp"
+#include "RoomSchematicObject_Emscripten.hpp"
 #include "room/ScreenPlacement.hpp"
 
 using emscripten::val;
@@ -17,6 +18,7 @@ RoomPage_Emscripten::RoomPage_Emscripten(const Room& room, const PageSize& alto)
   _fingers(),
   _trackpad()
 {
+  _stage.wire(RoomWiring::of(room));
 }
 
 AudioSink* RoomPage_Emscripten::speaker() {
@@ -56,6 +58,7 @@ val RoomPage_Emscripten::placement() const {
   object.set("focused", _stage.focused().value_or(NOT_FOCUSED));
   object.set("alone", _stage.stop() == RoomStop::ALONE);
   object.set("machines", machines);
+  object.set("schematic", RoomSchematicObject_Emscripten::of(_stage.schematic()));
   object.set("panelButton", RectObject_Emscripten::of(_stage.panelButton()));
   return object;
 }

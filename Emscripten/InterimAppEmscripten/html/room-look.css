@@ -55,6 +55,24 @@ html:not([data-border="none"]) .altoTitle.turned { box-shadow: 0 0 0 2px var(--b
 #roomAltosOnly::after { content: ""; position: absolute; inset: 0; }
 #roomAltosOnly:disabled { color: var(--faint); }
 
+.wiringChoice { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border-top: 1px solid var(--veil-line); cursor: pointer; }
+.wiringChoice[hidden] { display: none; }
+.wiringName { flex: 1; min-width: 0; line-height: 18px; }
+.wiringName > span { display: block; color: var(--veil-muted); font-size: 12px; line-height: 16px; }
+.wiringChoice input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
+.wiringChoice input:focus-visible { outline: 3px solid var(--veil-text); outline-offset: 3px; }
+
+#roomSchematic { position: absolute; inset: 0; pointer-events: none; }
+#roomSchematic > * { position: absolute; box-sizing: border-box; }
+#roomSchematic :is(.cable, .drop, .wire) { background: #121417; box-shadow: 0 0 0 1px #fff; }
+#roomSchematic :is(.transceiver, .device) { border: 2px solid #121417; background: #fff; box-shadow: 0 0 0 1px #fff; }
+#roomSchematic .transceiver { border-radius: 3px; }
+#roomSchematic .device { display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+#roomSchematic svg { width: 26px; height: 26px; fill: none; stroke: #121417; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#roomSchematic :is(.cableName, .deviceName) { display: flex; color: #fff; font-size: 12px; font-weight: 600; line-height: 16px; white-space: nowrap; }
+#roomSchematic .deviceName { justify-content: center; }
+#roomSchematic :is(.cableName, .deviceName) > span { padding: 0 5px; border-radius: 4px; background: #3a3f4a; }
+
 .look { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; padding: 4px 8px 4px 14px; border-top: 1px solid var(--veil-line); }
 .look .lookName { flex: none; width: 88px; line-height: 18px; }
 .look .chosen { display: block; color: var(--veil-muted); font-size: 12px; line-height: 15px; }
