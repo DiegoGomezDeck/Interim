@@ -24,6 +24,8 @@ class RunCatalogue;
 
 - (void)runListDidAskToOpenASnapshot:(RunListViewController*)runList;
 
+- (void)runListDidAppear:(RunListViewController*)runList;
+
 @end
 
 @interface RunListViewController : UICollectionViewController <UICollectionViewDelegateFlowLayout>

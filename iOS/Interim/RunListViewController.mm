@@ -134,6 +134,11 @@ static NSString* textOf(const std::string& text) {
   [LobbyBar lightenTheBarOf:self];
 }
 
+- (void)viewDidAppear:(BOOL)animated {
+  [super viewDidAppear:animated];
+  [_delegate runListDidAppear:self];
+}
+
 - (void)dressTheBar {
   [LobbyBar dress:self.navigationItem];
   self.navigationItem.titleView         = [self titleLabel];

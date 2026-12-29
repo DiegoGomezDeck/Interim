@@ -78,7 +78,8 @@ one, the fingers, the mouse, the keyset, the Altos on the screen, the printed sh
 `resources/help/` of the room or the run, the one the web shows: `HelpPage` (`cpp/InterimHost/help`) makes it a page and
 `HelpView` shows it in a `WKWebView` with the web's `interim.css`. "Bundle runs" copies both into the bundle's `help`, with the pictures of the Encyclopedia and its `encyclopedia.css`. A
 button of a step focuses the Alto of the step, types the command on it and gives the hardware keyboard back to it. From a snapshot it has the steps left, and those already done are folded under them, as The other steps of the demo (`StepsLeft`). The help of a room of several Altos has its turns: the button of each focuses its Alto and opens its card with the steps of the turn (`HelpTurns`). A site a text
-links to opens in the browser, and the room stays in the app.
+links to opens in the browser, and the room stays in the app. The first page of a `WKWebView` waits for WebKit to start, so once the lobby shows, `HelpViews` gets an empty
+`HelpView` ready, and the next page opened, the text on the Alto, the Encyclopedia or any other, goes in it.
 
 ## Encyclopedia
 

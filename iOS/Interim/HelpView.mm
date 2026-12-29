@@ -54,7 +54,9 @@ static NSString* const MARK_TURN      = @"document.querySelectorAll('.turns butt
 
 @end
 
-@implementation HelpView
+@implementation HelpView {
+  NSURL* _folder;
+}
 
 - (instancetype)initWithPage:(const std::string&)page folder:(const std::string&)folder {
   self = [super initWithFrame:CGRectZero];
@@ -68,10 +70,14 @@ static NSString* const MARK_TURN      = @"document.querySelectorAll('.turns butt
     _webView = [[WKWebView alloc] initWithFrame:CGRectZero configuration:configuration];
     [self letThePanelShowThrough];
     [self addSubview:_webView];
-    [_webView loadHTMLString:[NSString stringWithUTF8String:page.c_str()]
-                     baseURL:[NSURL fileURLWithPath:[NSString stringWithUTF8String:folder.c_str()] isDirectory:YES]];
+    _folder = [NSURL fileURLWithPath:[NSString stringWithUTF8String:folder.c_str()] isDirectory:YES];
+    [self showPage:page];
   }
   return self;
+}
+
+- (void)showPage:(const std::string&)page {
+  [_webView loadHTMLString:[NSString stringWithUTF8String:page.c_str()] baseURL:_folder];
 }
 
 - (void)letThePanelShowThrough {

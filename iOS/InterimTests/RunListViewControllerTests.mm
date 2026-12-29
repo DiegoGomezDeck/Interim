@@ -58,6 +58,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 @property(nonatomic, readonly) int                        aboutInterimRequests;
 @property(nonatomic, readonly) int                        aboutRequests;
 @property(nonatomic, readonly) int                        openRequests;
+@property(nonatomic, readonly) int                        appearances;
 
 @end
 
@@ -99,6 +100,10 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 
 - (void)runListDidAskToOpenASnapshot:(RunListViewController*)runList {
   _openRequests++;
+}
+
+- (void)runListDidAppear:(RunListViewController*)runList {
+  _appearances++;
 }
 
 @end
@@ -999,6 +1004,12 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   [self listTheFolderWithRooms];
   XCTAssertEqualObjects([self captionIn:[self partsUnderSection:ROOMS].lastObject],
                         @"machine 1 of the room nowhere.json has no drive0: it names the pack of drive 0, or null");
+}
+
+- (void)testTellsItsDelegateEachTimeItAppears {
+  const int before = _delegate.appearances;
+  [_controller viewDidAppear:NO];
+  XCTAssertEqual(_delegate.appearances, before + 1);
 }
 
 @end

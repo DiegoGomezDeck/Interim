@@ -35,6 +35,8 @@
 
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
 
+- (void)showPage:(const std::string&)page;
+
 - (void)takeMessage:(id)message;
 
 - (void)takeDemo:(NSString*)demo;

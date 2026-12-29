@@ -8,6 +8,7 @@
 #import "AltoViewController.h"
 #import "HelpPageViewController.h"
 #import "HelpView.h"
+#import "HelpViews.h"
 #import "HostAddressAlert.h"
 #import "LogSink_iOS.hpp"
 #import "PanelPartView.h"
@@ -84,6 +85,7 @@ static const char* const VERSION_FILE = "shared/version.html";
   std::shared_ptr<Interim_iOS>    _interim;
   AltoViewController*             _alto;
   UINavigationController*         _encyclopedia;
+  HelpViews*                      _helpViews;
   RoomScreensView*                _roomScreens;
   PointerMouse*                   _pointerMouse;
   CADisplayLink*                  _displayLink;
@@ -116,6 +118,7 @@ static const char* const VERSION_FILE = "shared/version.html";
   _roomFolder = std::make_unique<RunFolderFiles>(InterimBundle::roomFolder());
   _rooms      = std::make_unique<RoomCatalogue>(_roomFolder.get());
   _helpFolder = std::make_unique<RunFolderFiles>(InterimBundle::helpFolder());
+  _helpViews  = [[HelpViews alloc] initWithFolder:InterimBundle::helpFolder()];
   _log.write(LogText::version(_helpFolder->text(VERSION_FILE)));
   UIWindowScene* windowScene               = (UIWindowScene*) scene;
   windowScene.sizeRestrictions.minimumSize = SMALLEST_PAGE;
@@ -156,6 +159,10 @@ static const char* const VERSION_FILE = "shared/version.html";
 - (void)runList:(RunListViewController*)runList didChooseRoomAt:(int)index {
   const std::string& file = _rooms->file(index);
   [self enter:_rooms->room(index) file:RoomFile("rooms/" + file, _roomFolder->text(file))];
+}
+
+- (void)runListDidAppear:(RunListViewController*)runList {
+  [_helpViews getOneReady];
 }
 
 - (void)runListDidAskForHelp:(RunListViewController*)runList {
@@ -324,7 +331,7 @@ static const char* const VERSION_FILE = "shared/version.html";
 }
 
 - (HelpView*)helpViewOf:(const std::string&)page {
-  HelpView* helpView = [[HelpView alloc] initWithPage:page folder:InterimBundle::helpFolder()];
+  HelpView* helpView = [_helpViews viewOf:page];
   helpView.delegate  = self;
   return helpView;
 }
