@@ -41,6 +41,10 @@ private:
 
   void addVents(double top);
 
+  static PageRect keyboardAt(double left);
+
+  void addShadowOfTheKeyboard(double left);
+
   void addDesk(double left);
 
   void addKeys(double left);
@@ -51,6 +55,8 @@ private:
 
 public:
   static AltoDrawing of(AltoPortrait portrait, const PageSize& alto, bool hasSecondDrive);
+
+  static double unitOf(const AltoFrames& alto);
 
   static PageRect secondDriveIn(const PageRect& cabinet);
 

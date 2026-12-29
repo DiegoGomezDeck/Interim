@@ -126,6 +126,7 @@ void RoomSchematicChecks::testDrawsThemWithTheTitleBarsAndTheRoomButtonOffToo(Re
 void RoomSchematicChecks::testDrawsEachAltoAroundItsScreenAsChosen(Report& report) const {
   const std::string look = R"js(() => ({
     boxes: document.querySelectorAll('#altoDrawing rect').length,
+    shadows: Array.from(document.querySelectorAll('#altoDrawing .shadow')).filter(shadow => document.getElementById(shadow.getAttribute('filter').slice(5, -1)) !== null).length,
     width: document.getElementById('altoScreen0').getBoundingClientRect().width,
     chosen: document.querySelector('#roomAltos .chosen').textContent
   }))js";
@@ -146,6 +147,8 @@ void RoomSchematicChecks::testDrawsEachAltoAroundItsScreenAsChosen(Report& repor
     report.check("room: Altos, in Appearance, shows the screen of each Alto at first, or draws the Alto around it with its keyboard or whole, the screen smaller each time",
                  screen["boxes"] == JSON(0) && screen["chosen"] == JSON("Screen") && again.stringify() == screen.stringify() && withKeyboard["boxes"].asNumber() > 0 && withKeyboard["chosen"] == JSON("With keyboard") && whole["boxes"].asNumber() > withKeyboard["boxes"].asNumber() && whole["chosen"] == JSON("Whole Alto") && screen["width"].asNumber() > withKeyboard["width"].asNumber() && withKeyboard["width"].asNumber() > whole["width"].asNumber(),
                  JSON::array({ screen, withKeyboard, whole, again }).stringify());
+    report.check("room: each whole piece of a drawn Alto has a blurred shadow, and an Alto shown as its screen has none",
+                 screen["shadows"] == JSON(0) && withKeyboard["shadows"].asNumber() >= 5 && whole["shadows"].asNumber() > withKeyboard["shadows"].asNumber(), JSON::array({ screen, withKeyboard, whole }).stringify());
     room->checkNoPageErrors(report);
   }
 }

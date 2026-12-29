@@ -2,6 +2,7 @@
 
 #include "room/AloneArrangement.hpp"
 #include "room/DeviceRack.hpp"
+#include "room/DrawnShadows.hpp"
 #include "room/FocusArrangement.hpp"
 #include "room/OverviewArrangement.hpp"
 #include "room/PanelButton.hpp"
@@ -164,6 +165,12 @@ DoverPlace RoomStage::doverPlaceOf(int machine, const AltoFrames& alto) const {
   return DoverPlace(alto, _portrait, hasFurniture(machine));
 }
 
+void RoomStage::addWithShadows(const std::vector<DrawnBox>& pieces, const AltoFrames& alto, std::vector<DrawnBox>* boxes) {
+  const std::vector<DrawnBox> shadows = DrawnShadows::of(pieces, AltoDrawing::unitOf(alto));
+  boxes->insert(boxes->end(), shadows.begin(), shadows.end());
+  boxes->insert(boxes->end(), pieces.begin(), pieces.end());
+}
+
 std::vector<DrawnBox> RoomStage::drawing() const {
   std::vector<DrawnBox> boxes;
   if (!drawsAltosAt(_stop)) {
@@ -174,16 +181,15 @@ std::vector<DrawnBox> RoomStage::drawing() const {
   const bool            isWired = wiring.hasDrawnDevices();
   for (int machine = 0; machine < _machines; machine++) {
     if (hasDover(wiring, machine)) {
-      const std::vector<DrawnBox> dover = doverPlaceOf(machine, placed.framesOf(machine)).boxes();
-      boxes.insert(boxes.end(), dover.begin(), dover.end());
+      addWithShadows(doverPlaceOf(machine, placed.framesOf(machine)).boxes(), placed.framesOf(machine), &boxes);
     }
   }
   for (int machine = 0; machine < _machines; machine++) {
     const AltoFrames&           frames = placed.framesOf(machine);
-    const std::vector<DrawnBox> alto   = AltoDrawing::of(_portrait, _page.alto(), isWired && !devicesInTheCabinetOf(machine).empty()).boxesIn(frames.body());
+    std::vector<DrawnBox>       pieces = AltoDrawing::of(_portrait, _page.alto(), isWired && !devicesInTheCabinetOf(machine).empty()).boxesIn(frames.body());
     const std::vector<DrawnBox> rack   = DeviceRack(frames.monitor(), isWired ? devicesOnTheRackOf(machine) : std::vector<AltoDevice>()).boxes();
-    boxes.insert(boxes.end(), alto.begin(), alto.end());
-    boxes.insert(boxes.end(), rack.begin(), rack.end());
+    pieces.insert(pieces.end(), rack.begin(), rack.end());
+    addWithShadows(pieces, frames, &boxes);
   }
   return boxes;
 }

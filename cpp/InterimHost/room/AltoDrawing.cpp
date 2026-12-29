@@ -13,13 +13,13 @@ static const int    KEY      = DrawingColors::KEY;
 static const double OUTLINE  = 2;
 static const double THIN     = 0.5;
 
-static const double   SCREEN_WIDTH   = 210;
-static const double   BASE_WIDTH     = 470;
-static const double   KEYBOARD_WIDTH = 440;
-static const double   MOUSE_RIGHT    = 554;
-static const double   DESK_HEIGHT    = 525;
-static const double   WHOLE_HEIGHT   = 891;
-static const double   OVERHANG       = 10;
+static const double   SCREEN_WIDTH    = 210;
+static const double   BASE_WIDTH      = 470;
+static const double   KEYBOARD_WIDTH  = 440;
+static const double   MOUSE_RIGHT     = 554;
+static const double   DESK_HEIGHT     = 525;
+static const double   WHOLE_HEIGHT    = 891;
+static const double   OVERHANG        = 10;
 static const PageRect MONITOR(80, 0, 310, 385);
 static const PageRect CABINET(0, 501, 490, 390);
 static const PageRect CASE(0, 501, 490, 356);
@@ -28,11 +28,12 @@ static const PageRect WHEEL(28, 867, 34, 24);
 static const PageRect ONLY_DRIVE(8, 531, 474, 134);
 static const PageRect SECOND_DRIVE(8, 527, 474, 134);
 static const PageRect LOWER_DRIVE(8, 667, 474, 134);
-static const double   VENT_GAP       = 16;
-static const double   VENT_PITCH     = 15.5;
-static const double   SLOT_PITCH     = 65;
-static const int      SLOTS          = 6;
-static const double   KEY_PITCH      = KEYBOARD_WIDTH / 19;
+static const double   VENT_GAP        = 16;
+static const double   VENT_PITCH      = 15.5;
+static const double   SLOT_PITCH      = 65;
+static const int      SLOTS           = 6;
+static const double   KEY_PITCH       = KEYBOARD_WIDTH / 19;
+static const double   KEYBOARD_CORNER = 7;
 
 AltoDrawing::AltoDrawing(const AltoFrames& frames, double unit) :
   _frames(frames),
@@ -63,6 +64,7 @@ AltoDrawing AltoDrawing::withKeyboard(const PageSize& alto) {
 AltoDrawing AltoDrawing::whole(const PageSize& alto, bool hasSecondDrive) {
   AltoDrawing drawing(framesOf(alto, OVERHANG, CABINET, CABINET, WHOLE_HEIGHT), alto.width() / SCREEN_WIDTH);
   drawing.addCabinet(hasSecondDrive);
+  drawing.addShadowOfTheKeyboard(OVERHANG);
   drawing.addDesk(OVERHANG);
   return drawing;
 }
@@ -121,6 +123,10 @@ void AltoDrawing::addVents(double top) {
   }
 }
 
+double AltoDrawing::unitOf(const AltoFrames& alto) {
+  return alto.monitor().width() / MONITOR.width();
+}
+
 PageRect AltoDrawing::secondDriveIn(const PageRect& cabinet) {
   const double scale = cabinet.width() / CABINET.width();
   return PageRect(cabinet.minX() + (SECOND_DRIVE.minX() - CABINET.minX()) * scale, cabinet.minY() + (SECOND_DRIVE.minY() - CABINET.minY()) * scale, SECOND_DRIVE.width() * scale, SECOND_DRIVE.height() * scale);
@@ -130,9 +136,17 @@ void AltoDrawing::addDesk(double left) {
   add(PageRect(left + 145, 379, 180, 41), 0, CHARCOAL, OUTLINE);
   add(PageRect(left, 415, BASE_WIDTH, 80), 4, DrawingColors::SHADE, OUTLINE);
   addMouse(left);
-  add(PageRect(left + (BASE_WIDTH - KEYBOARD_WIDTH) / 2, 391, KEYBOARD_WIDTH, DESK_HEIGHT - 391), 7, CREAM, OUTLINE);
+  add(keyboardAt(left), KEYBOARD_CORNER, CREAM, OUTLINE);
   addKeys(left + (BASE_WIDTH - KEYBOARD_WIDTH) / 2);
   addMonitor(left);
+}
+
+PageRect AltoDrawing::keyboardAt(double left) {
+  return PageRect(left + (BASE_WIDTH - KEYBOARD_WIDTH) / 2, 391, KEYBOARD_WIDTH, DESK_HEIGHT - 391);
+}
+
+void AltoDrawing::addShadowOfTheKeyboard(double left) {
+  _boxes.push_back(DrawnBox::shadowOf(scaled(keyboardAt(left), _unit), KEYBOARD_CORNER * _unit, BoxShadow(_unit)));
 }
 
 void AltoDrawing::addKeys(double left) {
@@ -192,7 +206,7 @@ std::vector<DrawnBox> AltoDrawing::boxesIn(const PageRect& body) const {
   const double          zoom = body.width() / _frames.body().width();
   std::vector<DrawnBox> boxes;
   for (const DrawnBox& box : _boxes) {
-    boxes.push_back(DrawnBox(placed(box.rect(), body, zoom), box.corner() * zoom, box.color(), box.edge()));
+    boxes.push_back(box.placedIn(placed(box.rect(), body, zoom), zoom));
   }
   return boxes;
 }

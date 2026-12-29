@@ -59,6 +59,8 @@ private:
 
   static bool hasDrawnDover(const RoomWiring& wiring);
 
+  static void addWithShadows(const std::vector<DrawnBox>& pieces, const AltoFrames& alto, std::vector<DrawnBox>* boxes);
+
   DoverPlace doverPlaceOf(int machine, const AltoFrames& alto) const;
 
   AltoDrawing drawingAt(RoomStop stop) const;
