@@ -24,44 +24,44 @@ public class ALU {
       case UNDEFINED_16:
       case UNDEFINED_17:
          logic(bus & 0xFFFF, output);
-            break;
+         break;
       case T:
          logic(t & 0xFFFF, output);
-            break;
+         break;
       case BUS_OR_T:
          logic(bus & 0xFFFF | t & 0xFFFF, output);
-            break;
+         break;
       case BUS_AND_T:
       case BUS_DOT_T:
          logic(bus & 0xFFFF & (t & 0xFFFF), output);
-            break;
+         break;
       case BUS_XOR_T:
          logic(bus & 0xFFFF ^ t & 0xFFFF, output);
-            break;
+         break;
       case BUS_PLUS_1:
          plus(bus, ALU.ZERO, true, output);
-            break;
+         break;
       case BUS_MINUS_1:
          minus(bus, ALU.ZERO, false, output);
-            break;
+         break;
       case BUS_PLUS_T:
          plus(bus, t, false, output);
-            break;
+         break;
       case BUS_MINUS_T:
          minus(bus, t, true, output);
-            break;
+         break;
       case BUS_MINUS_T_MINUS_1:
          minus(bus, t, false, output);
-            break;
+         break;
       case BUS_PLUS_T_PLUS_1:
          plus(bus, t, true, output);
-            break;
+         break;
       case BUS_PLUS_SKIP:
          plus(bus, ALU.ZERO, skip, output);
-            break;
+         break;
       case BUS_AND_NOT_T:
          logic(bus & 0xFFFF & ~(t & 0xFFFF), output);
-            break;
+         break;
       default:
          throw new RuntimeException("undefined ALU function");
       }
