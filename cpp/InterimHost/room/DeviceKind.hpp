@@ -7,7 +7,8 @@ enum class DeviceKind {
   DOVER,
   HYTYPE,
   SECOND_DIABLO,
-  TRIDENT
+  TRIDENT_T80,
+  TRIDENT_T300
 };
 
 

@@ -1,6 +1,7 @@
 #include "RoomPage_Emscripten.hpp"
 
 #include "AltoDrawingObject_Emscripten.hpp"
+#include "DrawnDevicesObject_Emscripten.hpp"
 #include "RectObject_Emscripten.hpp"
 #include "RoomSchematicObject_Emscripten.hpp"
 #include "room/ScreenPlacement.hpp"
@@ -61,6 +62,7 @@ val RoomPage_Emscripten::placement() const {
   object.set("machines", machines);
   object.set("schematic", RoomSchematicObject_Emscripten::of(_stage.schematic()));
   object.set("drawing", AltoDrawingObject_Emscripten::of(_stage.drawing()));
+  object.set("drawnDevices", DrawnDevicesObject_Emscripten::of(_stage.drawnDevices()));
   object.set("panelButton", RectObject_Emscripten::of(_stage.panelButton()));
   return object;
 }

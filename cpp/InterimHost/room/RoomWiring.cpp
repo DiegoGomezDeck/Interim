@@ -37,6 +37,20 @@ RoomWiring RoomWiring::withDevicesBeside() const {
   return RoomWiring(_onTheCable, _devices, true);
 }
 
+RoomWiring RoomWiring::withoutDrawnDevices() const {
+  std::vector<std::vector<AltoDevice>> kept;
+  for (const std::vector<AltoDevice>& devices : _devices) {
+    std::vector<AltoDevice> others;
+    for (const AltoDevice& device : devices) {
+      if (!device.isDrawnWithItsAlto()) {
+        others.push_back(device);
+      }
+    }
+    kept.push_back(others);
+  }
+  return RoomWiring(_onTheCable, kept, _isBeside);
+}
+
 bool RoomWiring::hasDevicesBeside() const {
   return _isBeside;
 }

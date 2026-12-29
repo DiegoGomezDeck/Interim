@@ -10,6 +10,7 @@
 #import "PanelPartView.h"
 #import "RoomSchematicView.h"
 #import "AltoDrawingView.h"
+#import "DrawnDevicesView.h"
 #import "RoomScreensView.h"
 #import "TestRuns.hpp"
 #import "TileButton.h"
@@ -181,6 +182,30 @@ static const CGFloat  ROUNDING      = 0.01;
   [_view layoutIfNeeded];
   XCTAssertEqual(self.drawingView.boxCount, (NSUInteger) 0);
   XCTAssertEqualWithAccuracy(CGRectGetWidth(_firstScreen.frame), width, 0.01);
+}
+
+- (DrawnDevicesView*)devicesView {
+  for (UIView* view in _view.subviews) {
+    if ([view isKindOfClass:DrawnDevicesView.class]) {
+      return (DrawnDevicesView*) view;
+    }
+  }
+  return nil;
+}
+
+- (void)testDrawsTheDevicesWithEachDrawnAltoAndAsIconsByItsScreen {
+  [self wireTheRoom];
+  [_view layoutIfNeeded];
+  XCTAssertEqualObjects(self.devicesView.deviceNames, @[]);
+  XCTAssertFalse(self.devicesView.userInteractionEnabled);
+  _view.portrait = AltoPortrait::WITH_KEYBOARD;
+  [_view layoutIfNeeded];
+  XCTAssertEqualObjects(self.devicesView.deviceNames, @[@"HyType"]);
+  XCTAssertEqualObjects(self.devicesView.accessibilityLabel, @"HyType");
+  XCTAssertEqualObjects(self.schematicView.deviceNames, @[@"Dover"]);
+  _view.showsWiring = NO;
+  [_view layoutIfNeeded];
+  XCTAssertEqualObjects(self.devicesView.deviceNames, @[]);
 }
 
 - (void)testLetsTheBackgroundOfThePageShowAroundTheScreens {

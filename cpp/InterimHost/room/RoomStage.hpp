@@ -8,6 +8,7 @@
 #include "room/AltoPage.hpp"
 #include "room/AltoPortrait.hpp"
 #include "room/DrawnBox.hpp"
+#include "room/DrawnDevice.hpp"
 #include "room/MachineFocus.hpp"
 #include "room/PinchTurn.hpp"
 #include "room/RoomSchematic.hpp"
@@ -59,6 +60,18 @@ private:
 
   RoomWiring roomiestWiring() const;
 
+  RoomWiring wiringOfIcons() const;
+
+  bool drawsAltos() const;
+
+  bool isInTheCabinet(const AltoDevice& device) const;
+
+  std::vector<AltoDevice> devicesDrawnWith(int machine, bool isInTheirCabinet) const;
+
+  std::vector<AltoDevice> devicesInTheCabinetOf(int machine) const;
+
+  std::vector<AltoDevice> devicesOnTheRackOf(int machine) const;
+
   RoomWiring wiringAt(RoomStop stop) const;
 
   RoomSchematic schematicOf(const RoomWiring& wiring, const ScreenPlacement& placement, RoomStop stop) const;
@@ -103,6 +116,8 @@ public:
   void drawAltosAs(AltoPortrait portrait);
 
   std::vector<DrawnBox> drawing() const;
+
+  std::vector<DrawnDevice> drawnDevices() const;
 
   RoomSchematic schematic() const;
 

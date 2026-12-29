@@ -209,7 +209,7 @@ TEST_CASE("RoomSchematic puts the devices of an Alto side by side under its scre
     const PageRect                  screen  = stage.placement().frameOf(1);
     REQUIRE(devices.size() == 2);
     CHECK(devices[0].device().kind() == DeviceKind::DOVER);
-    CHECK(devices[1].device().kind() == DeviceKind::TRIDENT);
+    CHECK(devices[1].device().kind() == DeviceKind::TRIDENT_T300);
     CHECK(isPluggedInto(screen, devices[0]));
     CHECK(isPluggedInto(screen, devices[1]));
     CHECK_FALSE(devices[0].icon().meets(devices[1].icon()));
@@ -277,8 +277,8 @@ TEST_CASE("RoomSchematic draws no boxes in a room with nothing plugged in") {
 }
 
 TEST_CASE("RoomSchematic names a device only where its name fits") {
-  CHECK(PlacedDevice(AltoDevice(DeviceKind::TRIDENT, "Trident T-300"), AltoFrames::ofTheScreen(PageRect(0, 0, 200, 267)), 0, 2, false).hasName());
-  CHECK_FALSE(PlacedDevice(AltoDevice(DeviceKind::TRIDENT, "Trident T-300"), AltoFrames::ofTheScreen(PageRect(0, 0, 137, 183)), 0, 2, false).hasName());
+  CHECK(PlacedDevice(AltoDevice(DeviceKind::TRIDENT_T300, "Trident T-300"), AltoFrames::ofTheScreen(PageRect(0, 0, 200, 267)), 0, 2, false).hasName());
+  CHECK_FALSE(PlacedDevice(AltoDevice(DeviceKind::TRIDENT_T300, "Trident T-300"), AltoFrames::ofTheScreen(PageRect(0, 0, 137, 183)), 0, 2, false).hasName());
 }
 
 TEST_CASE("RoomSchematic of a room of two is only in the overview: with an Alto focused nothing is drawn and the screens are as without it") {

@@ -25,6 +25,7 @@ void RoomSchematicChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testDrawsTheDevicesOfTheOnlyAltoOfARun(report); });
   checks.add([this](Report& report) { testDrawsThemWithTheTitleBarsAndTheRoomButtonOffToo(report); });
   checks.add([this](Report& report) { testDrawsEachAltoAroundItsScreenAsChosen(report); });
+  checks.add([this](Report& report) { testDrawsTheDevicesWithEachDrawnAlto(report); });
   checks.add([this](Report& report) { testOffersNothingWhereThereIsNothingToDraw(report); });
   checks.add([this](Report& report) { testDrawsTheSecondDriveOnceItHasAPackFromTheComputer(report); });
 }
@@ -146,6 +147,33 @@ void RoomSchematicChecks::testDrawsEachAltoAroundItsScreenAsChosen(Report& repor
                  JSON::array({ screen, withKeyboard, whole, again }).stringify());
     room->checkNoPageErrors(report);
   }
+}
+
+void RoomSchematicChecks::testDrawsTheDevicesWithEachDrawnAlto(Report& report) const {
+  const std::string look = R"js(() => {
+    const drawn = Array.from(document.querySelectorAll('#drawnDevices .device'));
+    const boxes = document.getElementById('altoDrawing').getBoundingClientRect();
+    return {
+      icons: Array.from(document.querySelectorAll('#roomSchematic .device')).map(found => found.getAttribute('aria-label')),
+      drawn: drawn.map(found => found.getAttribute('aria-label')),
+      names: Array.from(document.querySelectorAll('#drawnDevices .deviceName')).map(found => found.textContent),
+      inside: drawn.every(found => { const place = found.getBoundingClientRect(); return place.width > 0 && place.left >= boxes.left && place.right <= boxes.right && place.top >= boxes.top && place.bottom <= boxes.bottom; })
+    };
+  })js";
+  const auto room   = roomOf(RUN, Device::window(1440, 900));
+  const JSON screen = room->page().evaluate(look);
+  openTheAppearance(*room);
+  room->page().click("#roomAltos label:has([value='1'])");
+  room->page().waitForTimeout(MOVE_MILLIS);
+  const JSON withKeyboard = room->page().evaluate(look);
+  toggleTheWiring(*room);
+  const JSON off     = room->page().evaluate(look);
+  const JSON devices = JSON::array({ "Audio DAC", "HyType" });
+  const JSON none    = JSON::array({});
+  report.check("room: the devices are icons by the screen of an Alto, and drawn beside its monitor, with their names, where the Alto is drawn; Cable and devices hides both",
+               screen["icons"] == devices && screen["drawn"] == none && withKeyboard["icons"] == none && withKeyboard["drawn"] == devices && withKeyboard["names"] == devices && withKeyboard["inside"] == JSON(true) && off["drawn"] == none,
+               JSON::array({ screen, withKeyboard, off }).stringify());
+  room->checkNoPageErrors(report);
 }
 
 void RoomSchematicChecks::testOffersNothingWhereThereIsNothingToDraw(Report& report) const {

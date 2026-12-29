@@ -1,6 +1,7 @@
 #include "RoomStage.hpp"
 
 #include "room/AloneArrangement.hpp"
+#include "room/DeviceRack.hpp"
 #include "room/FocusArrangement.hpp"
 #include "room/OverviewArrangement.hpp"
 #include "room/PanelButton.hpp"
@@ -68,8 +69,13 @@ bool RoomStage::isWiringShown() const {
 }
 
 RoomWiring RoomStage::roomiestWiring() const {
-  const RoomWiring beside = _wiring.withDevicesBeside();
-  return hasSpaceFor(_wiring) || zoomWith(_wiring) >= zoomWith(beside) ? _wiring : beside;
+  const RoomWiring under  = wiringOfIcons();
+  const RoomWiring beside = under.withDevicesBeside();
+  return hasSpaceFor(under) || zoomWith(under) >= zoomWith(beside) ? under : beside;
+}
+
+RoomWiring RoomStage::wiringOfIcons() const {
+  return _portrait == AltoPortrait::SCREEN ? _wiring : _wiring.withoutDrawnDevices();
 }
 
 double RoomStage::zoomWith(const RoomWiring& wiring) const {
@@ -95,18 +101,70 @@ void RoomStage::drawAltosAs(AltoPortrait portrait) {
 }
 
 AltoDrawing RoomStage::drawingAt(RoomStop stop) const {
-  return AltoDrawing::of(showsTheWholeRoom(stop) ? _portrait : AltoPortrait::SCREEN, _page.alto());
+  return AltoDrawing::of(showsTheWholeRoom(stop) ? _portrait : AltoPortrait::SCREEN, _page.alto(), false);
+}
+
+bool RoomStage::drawsAltos() const {
+  return showsTheWholeRoom(_stop) && _portrait != AltoPortrait::SCREEN;
+}
+
+bool RoomStage::isInTheCabinet(const AltoDevice& device) const {
+  return _portrait == AltoPortrait::WHOLE && device.kind() == DeviceKind::SECOND_DIABLO;
+}
+
+std::vector<AltoDevice> RoomStage::devicesDrawnWith(int machine, bool isInTheirCabinet) const {
+  std::vector<AltoDevice> devices;
+  if (!isWiringShown()) {
+    return devices;
+  }
+  for (const AltoDevice& device : _wiring.devicesOf(machine)) {
+    if (device.isDrawnWithItsAlto() && isInTheCabinet(device) == isInTheirCabinet) {
+      devices.push_back(device);
+    }
+  }
+  return devices;
+}
+
+std::vector<AltoDevice> RoomStage::devicesInTheCabinetOf(int machine) const {
+  return devicesDrawnWith(machine, true);
+}
+
+std::vector<AltoDevice> RoomStage::devicesOnTheRackOf(int machine) const {
+  return devicesDrawnWith(machine, false);
 }
 
 std::vector<DrawnBox> RoomStage::drawing() const {
-  const ScreenPlacement placed  = placement();
-  const AltoDrawing     drawing = drawingAt(_stop);
   std::vector<DrawnBox> boxes;
-  for (const auto& [machine, screen] : placed.screens()) {
-    const std::vector<DrawnBox> alto = drawing.boxesIn(screen.frames().body());
+  if (!drawsAltos()) {
+    return boxes;
+  }
+  const ScreenPlacement placed = placement();
+  for (int machine = 0; machine < _machines; machine++) {
+    const AltoFrames&           frames = placed.framesOf(machine);
+    const std::vector<DrawnBox> alto   = AltoDrawing::of(_portrait, _page.alto(), !devicesInTheCabinetOf(machine).empty()).boxesIn(frames.body());
+    const std::vector<DrawnBox> rack   = DeviceRack(frames.monitor(), devicesOnTheRackOf(machine)).boxes();
     boxes.insert(boxes.end(), alto.begin(), alto.end());
+    boxes.insert(boxes.end(), rack.begin(), rack.end());
   }
   return boxes;
+}
+
+std::vector<DrawnDevice> RoomStage::drawnDevices() const {
+  std::vector<DrawnDevice> devices;
+  if (!drawsAltos()) {
+    return devices;
+  }
+  const ScreenPlacement placed = placement();
+  for (int machine = 0; machine < _machines; machine++) {
+    const AltoFrames& frames = placed.framesOf(machine);
+    for (const DrawnDevice& device : DeviceRack(frames.monitor(), devicesOnTheRackOf(machine)).devices()) {
+      devices.push_back(device);
+    }
+    for (const AltoDevice& device : devicesInTheCabinetOf(machine)) {
+      devices.push_back(DrawnDevice::unnamed(device, AltoDrawing::secondDriveIn(frames.base())));
+    }
+  }
+  return devices;
 }
 
 bool RoomStage::showsTheWholeRoom(RoomStop stop) const {

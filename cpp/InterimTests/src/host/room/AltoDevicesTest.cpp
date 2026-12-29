@@ -24,8 +24,8 @@ TEST_CASE("AltoDevices tells the two sound devices and the two printers apart, e
 TEST_CASE("AltoDevices has the second Diablo and each Trident drive with a pack, by the size of the pack") {
   CHECK(devicesOf("{\"drive0\": null, \"drive1\": \"disks/diablo/games.dsk\", \"trident0\": \"disks/trident/ivy.dsk300\", \"trident7\": \"blank T-80\"}") == std::vector<AltoDevice>({
     AltoDevice(DeviceKind::SECOND_DIABLO, "Second Diablo"),
-    AltoDevice(DeviceKind::TRIDENT, "Trident T-300"),
-    AltoDevice(DeviceKind::TRIDENT, "Trident T-80")
+    AltoDevice(DeviceKind::TRIDENT_T300, "Trident T-300"),
+    AltoDevice(DeviceKind::TRIDENT_T80, "Trident T-80")
   }));
-  CHECK(devicesOf("{\"drive0\": null, \"trident0\": \"blank T-300\"}") == std::vector<AltoDevice>({ AltoDevice(DeviceKind::TRIDENT, "Trident T-300") }));
+  CHECK(devicesOf("{\"drive0\": null, \"trident0\": \"blank T-300\"}") == std::vector<AltoDevice>({ AltoDevice(DeviceKind::TRIDENT_T300, "Trident T-300") }));
 }

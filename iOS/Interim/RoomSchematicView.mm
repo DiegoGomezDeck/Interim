@@ -1,6 +1,7 @@
 #import "RoomSchematicView.h"
 
 #import "AltoDrawingView.h"
+#import "NamePlate.h"
 #import "PageGeometry.hpp"
 #import "RoomPalette.h"
 
@@ -10,12 +11,10 @@
 #include <memory>
 #include <vector>
 
-static NSString* const ETHERNET     = @"Ethernet";
-static const CGFloat   NAME_CORNER  = 4;
-static const CGFloat   NAME_SIZE    = 12;
-static const CGFloat   NAME_PADDING = 5;
-static const CGFloat   ICON_SIDE    = 26;
-static const CGFloat   ICON_LINE    = 1.7;
+static NSString* const ETHERNET  = @"Ethernet";
+static const CGFloat   NAME_SIZE = 12;
+static const CGFloat   ICON_SIDE = 26;
+static const CGFloat   ICON_LINE = 1.7;
 
 @implementation RoomSchematicView {
   std::unique_ptr<RoomSchematic> _schematic;
@@ -52,7 +51,7 @@ static const CGFloat   ICON_LINE    = 1.7;
   }
   [AltoDrawingView drawBoxes:_schematic->boxes()];
   for (const PageRect& name : _schematic->cableName()) {
-    [self drawName:ETHERNET in:PageGeometry::cgRectOf(name) centred:NO];
+    [NamePlate drawName:ETHERNET at:CGPointMake(name.minX(), name.midY())];
   }
   for (const PlacedDevice& placed : _schematic->devices()) {
     [self drawDevice:placed];
@@ -63,7 +62,7 @@ static const CGFloat   ICON_LINE    = 1.7;
   const CGRect icon = PageGeometry::cgRectOf(placed.icon());
   [self drawIcon:DeviceIcon::of(placed.device().kind()) in:CGRectInset(icon, (icon.size.width - ICON_SIDE) / 2, (icon.size.height - ICON_SIDE) / 2)];
   if (placed.hasName()) {
-    [self drawName:@(placed.device().name().c_str()) in:PageGeometry::cgRectOf(placed.name()) centred:YES];
+    [NamePlate drawName:@(placed.device().name().c_str()) size:NAME_SIZE centredIn:PageGeometry::cgRectOf(placed.name())];
   }
 }
 
@@ -85,16 +84,6 @@ static const CGFloat   ICON_LINE    = 1.7;
 
 - (CGPoint)pointOf:(const PagePoint&)point in:(CGRect)square scale:(CGFloat)scale {
   return CGPointMake(CGRectGetMinX(square) + point.x() * scale, CGRectGetMinY(square) + point.y() * scale);
-}
-
-- (void)drawName:(NSString*)name in:(CGRect)place centred:(BOOL)centred {
-  NSDictionary* attributes = @{ NSFontAttributeName : [UIFont systemFontOfSize:NAME_SIZE weight:UIFontWeightSemibold], NSForegroundColorAttributeName : UIColor.whiteColor };
-  const CGSize  size       = [name sizeWithAttributes:attributes];
-  const CGFloat width      = size.width + 2 * NAME_PADDING;
-  const CGFloat left       = centred ? CGRectGetMidX(place) - width / 2 : CGRectGetMinX(place);
-  [RoomPalette.unfocusedTitle setFill];
-  [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(left, CGRectGetMinY(place), width, place.size.height) cornerRadius:NAME_CORNER] fill];
-  [name drawAtPoint:CGPointMake(left + NAME_PADDING, CGRectGetMidY(place) - size.height / 2) withAttributes:attributes];
 }
 
 @end

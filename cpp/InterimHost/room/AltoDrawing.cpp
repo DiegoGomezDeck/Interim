@@ -1,15 +1,15 @@
 #include "AltoDrawing.hpp"
 
+#include "room/DrawingColors.hpp"
+
 #include <map>
 
 
-static const int    INK      = 0x121417;
-static const int    CREAM    = 0xefe6cf;
-static const int    SHADE    = 0xd9ceb1;
-static const int    CHARCOAL = 0x2b2d31;
-static const int    KEY      = 0xfbf9f2;
-static const int    PACK     = 0xe9e9e6;
-static const int    LAMPS[]  = { 0xffffff, 0xe8c53a, 0xd8573c, 0xd8573c };
+static const int    INK      = DrawingColors::INK;
+static const int    CREAM    = DrawingColors::CREAM;
+static const int    CHARCOAL = DrawingColors::CHARCOAL;
+static const int    KEY      = DrawingColors::KEY;
+static const int    LAMPS[]  = { DrawingColors::WHITE, DrawingColors::YELLOW, DrawingColors::RED, DrawingColors::RED };
 static const double OUTLINE  = 2;
 static const double THIN     = 0.5;
 
@@ -22,6 +22,7 @@ static const double   WHOLE_HEIGHT   = 891;
 static const double   OVERHANG       = 10;
 static const PageRect MONITOR(80, 0, 310, 385);
 static const PageRect CABINET(0, 501, 490, 390);
+static const PageRect SECOND_DRIVE(0, 525, 490, 118);
 static const double   KEY_PITCH      = KEYBOARD_WIDTH / 19;
 
 AltoDrawing::AltoDrawing(const AltoFrames& frames, double unit) :
@@ -31,14 +32,14 @@ AltoDrawing::AltoDrawing(const AltoFrames& frames, double unit) :
 {
 }
 
-AltoDrawing AltoDrawing::of(AltoPortrait portrait, const PageSize& alto) {
+AltoDrawing AltoDrawing::of(AltoPortrait portrait, const PageSize& alto, bool hasSecondDrive) {
   switch (portrait) {
     case AltoPortrait::SCREEN:
       return AltoDrawing(AltoFrames::ofTheScreen(PageRect(PagePoint(0, 0), alto)), 1);
     case AltoPortrait::WITH_KEYBOARD:
       return withKeyboard(alto);
     case AltoPortrait::WHOLE:
-      return whole(alto);
+      return whole(alto, hasSecondDrive);
   }
   return AltoDrawing(AltoFrames::ofTheScreen(PageRect(PagePoint(0, 0), alto)), 1);
 }
@@ -50,9 +51,9 @@ AltoDrawing AltoDrawing::withKeyboard(const PageSize& alto) {
   return drawing;
 }
 
-AltoDrawing AltoDrawing::whole(const PageSize& alto) {
+AltoDrawing AltoDrawing::whole(const PageSize& alto, bool hasSecondDrive) {
   AltoDrawing drawing(framesOf(alto, OVERHANG, CABINET, CABINET, WHOLE_HEIGHT), alto.width() / SCREEN_WIDTH);
-  drawing.addCabinet();
+  drawing.addCabinet(hasSecondDrive);
   drawing.addDesk(OVERHANG);
   return drawing;
 }
@@ -78,27 +79,48 @@ void AltoDrawing::add(const PageRect& rect, double corner, int color, double edg
   _boxes.push_back(DrawnBox(scaled(rect, _unit), corner * _unit, color, edge));
 }
 
-void AltoDrawing::addCabinet() {
+void AltoDrawing::addCabinet(bool hasSecondDrive) {
   const double left  = CABINET.minX();
   const double top   = CABINET.minY();
   const double width = CABINET.width();
   add(CABINET, 4, CREAM, OUTLINE);
-  add(PageRect(left + 12, top + 45, width - 24, 150), 3, CHARCOAL, OUTLINE);
-  add(PageRect(left + 40, top + 60, width - 80, 42), 2, PACK, THIN);
-  add(PageRect(left + 40, top + 112, width - 80, 30), 2, INK, 0);
-  double lamp = left + width - 150;
+  if (hasSecondDrive) {
+    addDrive(SECOND_DRIVE, 14, 34, 54, 24, 90, 17);
+    addDrive(PageRect(left + 12, top + 160, width - 24, 118), 14, 34, 54, 24, 90, 17);
+    addVents(top + 296, 5, 60);
+    return;
+  }
+  addDrive(PageRect(left + 12, top + 45, width - 24, 150), 15, 42, 67, 30, 115, 18);
+  addVents(top + 226, 8, 60);
+}
+
+void AltoDrawing::addDrive(const PageRect& front, double packAt, double packHeight, double slotAt, double slotHeight, double lampsAt, double lamp) {
+  const double left  = CABINET.minX() + 40;
+  const double width = CABINET.width() - 80;
+  add(front, 3, CHARCOAL, OUTLINE);
+  add(PageRect(left, front.minY() + packAt, width, packHeight), 2, DrawingColors::PACK, THIN);
+  add(PageRect(left, front.minY() + slotAt, width, slotHeight), 2, INK, 0);
+  double at = CABINET.maxX() - 150;
   for (int color : LAMPS) {
-    add(PageRect(lamp, top + 160, 18, 18), 1, color, THIN);
-    lamp += 26;
+    add(PageRect(at, front.minY() + lampsAt, lamp, lamp), 1, color, THIN);
+    at += 26;
   }
-  for (int vent = 0; vent < 8; vent++) {
-    add(PageRect(left + 60, top + 226 + vent * 17, width - 120, 5), 0, INK, 0);
+}
+
+void AltoDrawing::addVents(double top, int count, double side) {
+  for (int vent = 0; vent < count; vent++) {
+    add(PageRect(CABINET.minX() + side, top + vent * 17, CABINET.width() - 2 * side, 5), 0, INK, 0);
   }
+}
+
+PageRect AltoDrawing::secondDriveIn(const PageRect& cabinet) {
+  const double scale = cabinet.width() / CABINET.width();
+  return PageRect(cabinet.minX(), cabinet.minY() + (SECOND_DRIVE.minY() - CABINET.minY()) * scale, cabinet.width(), SECOND_DRIVE.height() * scale);
 }
 
 void AltoDrawing::addDesk(double left) {
   add(PageRect(left + 145, 379, 180, 41), 0, CHARCOAL, OUTLINE);
-  add(PageRect(left, 415, BASE_WIDTH, 80), 4, SHADE, OUTLINE);
+  add(PageRect(left, 415, BASE_WIDTH, 80), 4, DrawingColors::SHADE, OUTLINE);
   addMouse(left);
   add(PageRect(left + (BASE_WIDTH - KEYBOARD_WIDTH) / 2, 391, KEYBOARD_WIDTH, DESK_HEIGHT - 391), 7, CREAM, OUTLINE);
   addKeys(left + (BASE_WIDTH - KEYBOARD_WIDTH) / 2);
@@ -121,8 +143,8 @@ void AltoDrawing::addKeys(double left) {
 
 void AltoDrawing::addMouse(double left) {
   const double mouse = left + MOUSE_RIGHT - 56;
-  add(PageRect(left + 450, 417, mouse + 32 - left - 450, 8), 0, 0xffffff, 0);
-  add(PageRect(mouse + 24, 417, 8, 27), 0, 0xffffff, 0);
+  add(PageRect(left + 450, 417, mouse + 32 - left - 450, 8), 0, DrawingColors::WHITE, 0);
+  add(PageRect(mouse + 24, 417, 8, 27), 0, DrawingColors::WHITE, 0);
   add(PageRect(left + 450, 419, mouse + 30 - left - 450, 4), 0, INK, 0);
   add(PageRect(mouse + 26, 419, 4, 25), 0, INK, 0);
   add(PageRect(mouse, 439, 56, 78), 6, CREAM, OUTLINE);

@@ -38,6 +38,8 @@ private:
 
   void testDrawsEachAltoAroundItsScreenAsChosen(Report& report) const;
 
+  void testDrawsTheDevicesWithEachDrawnAlto(Report& report) const;
+
   void testOffersNothingWhereThereIsNothingToDraw(Report& report) const;
 
   void testDrawsTheSecondDriveOnceItHasAPackFromTheComputer(Report& report) const;

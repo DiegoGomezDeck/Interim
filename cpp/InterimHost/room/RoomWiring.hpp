@@ -30,6 +30,8 @@ public:
 
   RoomWiring withDevicesBeside() const;
 
+  RoomWiring withoutDrawnDevices() const;
+
   bool hasDevicesBeside() const;
 
   int machines() const;

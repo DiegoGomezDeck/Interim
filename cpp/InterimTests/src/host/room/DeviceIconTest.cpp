@@ -5,7 +5,7 @@
 #include <vector>
 
 
-static const std::vector<DeviceKind> KINDS({ DeviceKind::AUDIO_DAC, DeviceKind::LOUDSPEAKER, DeviceKind::DOVER, DeviceKind::HYTYPE, DeviceKind::SECOND_DIABLO, DeviceKind::TRIDENT });
+static const std::vector<DeviceKind> KINDS({ DeviceKind::AUDIO_DAC, DeviceKind::LOUDSPEAKER, DeviceKind::DOVER, DeviceKind::HYTYPE, DeviceKind::SECOND_DIABLO, DeviceKind::TRIDENT_T80 });
 
 TEST_CASE("DeviceIcon draws each kind of device its own way, with lines that stay in its square") {
   for (size_t kind = 0; kind < KINDS.size(); kind++) {

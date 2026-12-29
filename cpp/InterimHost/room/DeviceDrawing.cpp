@@ -1,0 +1,149 @@
+#include "DeviceDrawing.hpp"
+
+#include "room/DrawingColors.hpp"
+
+
+static const int    INK      = DrawingColors::INK;
+static const int    CREAM    = DrawingColors::CREAM;
+static const int    CHARCOAL = DrawingColors::CHARCOAL;
+static const int    KEY      = DrawingColors::KEY;
+static const int    PACK     = DrawingColors::PACK;
+static const int    GREY     = DrawingColors::GREY;
+static const int    BLUE     = DrawingColors::BLUE;
+static const int    YELLOW   = DrawingColors::YELLOW;
+static const int    RED      = DrawingColors::RED;
+static const double OUTLINE  = 2;
+static const double THIN     = 0.5;
+
+DeviceDrawing::DeviceDrawing(const PageSize& size) :
+  _size(size),
+  _boxes()
+{
+}
+
+DeviceDrawing DeviceDrawing::of(DeviceKind kind) {
+  switch (kind) {
+    case DeviceKind::AUDIO_DAC:
+      return audioDAC();
+    case DeviceKind::LOUDSPEAKER:
+      return loudspeaker();
+    case DeviceKind::HYTYPE:
+      return hyType();
+    case DeviceKind::SECOND_DIABLO:
+      return diablo();
+    case DeviceKind::TRIDENT_T80:
+      return tridentT80();
+    case DeviceKind::TRIDENT_T300:
+      return tridentT300();
+    case DeviceKind::DOVER:
+      break;
+  }
+  return DeviceDrawing(PageSize(1, 1));
+}
+
+DeviceDrawing DeviceDrawing::audioDAC() {
+  DeviceDrawing drawing(PageSize(150, 62));
+  drawing.add(PageRect(0, 0, 150, 62), 5, CHARCOAL, OUTLINE);
+  drawing.addKnobs(PageRect(12, 14, 34, 34), 48, 2, CREAM);
+  drawing.add(PageRect(108, 18, 28, 10), 2, YELLOW, THIN);
+  drawing.add(PageRect(108, 36, 28, 10), 2, KEY, THIN);
+  return drawing;
+}
+
+DeviceDrawing DeviceDrawing::loudspeaker() {
+  DeviceDrawing drawing(PageSize(130, 190));
+  drawing.add(PageRect(0, 0, 130, 190), 10, CREAM, OUTLINE);
+  drawing.add(PageRect(12, 12, 106, 166), 6, CHARCOAL, THIN);
+  drawing.addKnobs(PageRect(25, 24, 80, 80), 0, 1, GREY);
+  drawing.add(PageRect(47, 46, 36, 36), 18, INK, 0);
+  drawing.addKnobs(PageRect(45, 122, 40, 40), 0, 1, GREY);
+  return drawing;
+}
+
+DeviceDrawing DeviceDrawing::hyType() {
+  DeviceDrawing drawing(PageSize(597, 302));
+  drawing.add(PageRect(150, 0, 300, 150), 2, KEY, THIN);
+  for (int line = 0; line < 3; line++) {
+    drawing.add(PageRect(190, 24 + line * 24, line == 1 ? 170 : 220, 6), 0, GREY, 0);
+  }
+  drawing.add(PageRect(20, 96, 560, 34), 14, CHARCOAL, OUTLINE);
+  drawing.add(PageRect(0, 112, 597, 190), 18, CREAM, OUTLINE);
+  drawing.add(PageRect(60, 128, 477, 46), 6, CHARCOAL, THIN);
+  drawing.add(PageRect(280, 136, 40, 30), 4, PACK, THIN);
+  drawing.add(PageRect(470, 230, 60, 22), 4, CHARCOAL, 0);
+  drawing.add(PageRect(540, 232, 18, 18), 3, RED, THIN);
+  return drawing;
+}
+
+DeviceDrawing DeviceDrawing::diablo() {
+  DeviceDrawing drawing(PageSize(466, 171));
+  drawing.add(PageRect(0, 0, 466, 171), 6, CREAM, OUTLINE);
+  drawing.add(PageRect(12, 14, 442, 143), 3, CHARCOAL, THIN);
+  drawing.add(PageRect(30, 28, 406, 46), 2, PACK, THIN);
+  drawing.add(PageRect(30, 82, 406, 26), 2, INK, 0);
+  drawing.add(PageRect(30, 124, 34, 16), 2, KEY, THIN);
+  drawing.add(PageRect(330, 122, 19, 19), 1, DrawingColors::WHITE, THIN);
+  drawing.add(PageRect(357, 122, 19, 19), 1, YELLOW, THIN);
+  drawing.add(PageRect(384, 122, 19, 19), 1, RED, THIN);
+  drawing.add(PageRect(411, 122, 19, 19), 1, RED, THIN);
+  return drawing;
+}
+
+DeviceDrawing DeviceDrawing::tridentT80() {
+  DeviceDrawing drawing(PageSize(452, 267));
+  drawing.add(PageRect(0, 0, 452, 267), 6, CHARCOAL, OUTLINE);
+  drawing.add(PageRect(8, 8, 436, 42), 3, BLUE, THIN);
+  drawing.add(PageRect(16, 64, 420, 192), 5, CREAM, THIN);
+  drawing.add(PageRect(28, 76, 396, 168), 3, BLUE, THIN);
+  drawing.addButtons(PageRect(50, 18, 20, 20), 24);
+  drawing.add(PageRect(350, 18, 20, 20), 1, INK, THIN);
+  drawing.add(PageRect(390, 18, 20, 20), 1, INK, THIN);
+  return drawing;
+}
+
+DeviceDrawing DeviceDrawing::tridentT300() {
+  DeviceDrawing drawing(PageSize(507, 914));
+  drawing.add(PageRect(26, 870, 455, 44), 2, CHARCOAL, OUTLINE);
+  drawing.add(PageRect(6, 120, 495, 760), 6, CREAM, OUTLINE);
+  drawing.add(PageRect(0, 0, 507, 124), 14, BLUE, OUTLINE);
+  drawing.add(PageRect(30, 150, 447, 300), 4, BLUE, THIN);
+  drawing.addButtons(PageRect(56, 80, 26, 26), 34);
+  for (int vent = 0; vent < 8; vent++) {
+    drawing.add(PageRect(66, 500 + vent * 40, 375, 14), 0, INK, 0);
+  }
+  return drawing;
+}
+
+void DeviceDrawing::add(const PageRect& rect, double corner, int color, double edge) {
+  _boxes.push_back(DrawnBox(rect, corner, color, edge));
+}
+
+void DeviceDrawing::addKnobs(const PageRect& first, double pitch, int count, int color) {
+  for (int knob = 0; knob < count; knob++) {
+    add(PageRect(first.minX() + knob * pitch, first.minY(), first.width(), first.height()), first.width() / 2, color, THIN);
+  }
+}
+
+void DeviceDrawing::addButtons(const PageRect& first, double pitch) {
+  for (int button = 0; button < 4; button++) {
+    add(PageRect(first.minX() + button * pitch, first.minY(), first.width(), first.height()), 1, button < 2 ? KEY : RED, THIN);
+  }
+}
+
+const PageSize& DeviceDrawing::size() const {
+  return _size;
+}
+
+double DeviceDrawing::heightFor(double width) const {
+  return width * _size.height() / _size.width();
+}
+
+std::vector<DrawnBox> DeviceDrawing::boxesIn(const PageRect& frame) const {
+  const double          scale = frame.width() / _size.width();
+  std::vector<DrawnBox> boxes;
+  for (const DrawnBox& box : _boxes) {
+    const PageRect& rect = box.rect();
+    boxes.push_back(DrawnBox(PageRect(frame.minX() + rect.minX() * scale, frame.minY() + rect.minY() * scale, rect.width() * scale, rect.height() * scale), box.corner() * scale, box.color(), box.edge()));
+  }
+  return boxes;
+}

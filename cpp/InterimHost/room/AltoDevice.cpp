@@ -15,6 +15,10 @@ const std::string& AltoDevice::name() const {
   return _name;
 }
 
+bool AltoDevice::isDrawnWithItsAlto() const {
+  return _kind != DeviceKind::DOVER;
+}
+
 bool AltoDevice::operator==(const AltoDevice& other) const {
   return _kind == other._kind && _name == other._name;
 }

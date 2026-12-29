@@ -211,6 +211,7 @@
         <div id="roomScreens" class="overview">
           <div id="roomSchematic"></div>
           <svg id="altoDrawing" aria-hidden="true"></svg>
+          <div id="drawnDevices"></div>
           <div id="roomBackdrop"></div>
           <ul id="roomChoice" aria-label="Where to start" hidden></ul>
         </div>
@@ -361,6 +362,7 @@
     <script src="room-button.js"></script>
     <script src="alto-drawing.js"></script>
     <script src="room-schematic.js"></script>
+    <script src="drawn-devices.js"></script>
     <script src="alto-off.js"></script>
     <script src="alto-activity.js"></script>
     <script src="alto-drives.js"></script>
@@ -670,6 +672,7 @@
         document.getElementById("roomOverview").disabled = isOverview;
         enableMouseButtons(!isOverview);
         drawing.show(placement.drawing, roomRect);
+        drawnDevices.show(placement.drawnDevices, roomRect);
         schematic.show(placement.schematic, roomRect);
         placeThePanelButton(placement.panelButton);
         closeTheCardOnceItsAltoLosesTheFocus(focused);
@@ -1373,6 +1376,7 @@
       var roomWindow             = null;
       var pinch                  = RoomPinch(document.getElementById("roomScreens"), moveTheRoom, takeFromTheAlto);
       var drawing                = AltoDrawing(document.getElementById("altoDrawing"));
+      var drawnDevices           = DrawnDevices(document.getElementById("drawnDevices"));
       var schematic              = RoomSchematic(document.getElementById("roomSchematic"));
       var roomButton             = RoomButton(document.getElementById("roomPage"), document.getElementById("roomButton"), document.getElementById("roomHint"), isThePanelOpen, isOnTheBackground, takeFromTheAlto, moveTheRoomForWhatShows, giveTheAltoTheKeyboard);
       var help                   = HelpPanel(document.getElementById("roomGuide"), typeOn, goToTheTurn);
