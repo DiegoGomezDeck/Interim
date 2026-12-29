@@ -47,6 +47,7 @@ private:
   std::map<int, DiskPack*>                _tridentPacks;
   NoAudioSink                             _noAudioSink;
   AudioSink*                              _audioSink;
+  bool                                    _hasAudioDAC;
   bool                                    _hasLoudspeaker;
   std::unique_ptr<HyTypePrinter>          _hyTypePrinter;
   NoEthernetCable                         _noCable;
@@ -63,6 +64,8 @@ private:
   void startCold();
 
   void connect(PoweredAlto* powered);
+
+  void connectSoundOf(PoweredAlto* powered);
 
   void plugHyTypePrinterInto(PoweredAlto* powered);
 
@@ -90,6 +93,8 @@ public:
   void loadTridentPack(int drive, DiskPack* pack);
 
   void connectAudioSink(AudioSink* sink) override;
+
+  void plugAudioDAC();
 
   void plugLoudspeaker();
 

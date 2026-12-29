@@ -97,7 +97,7 @@ the last page first; with a HyType, last. An Alto without a printer has no such 
 
 ## Sound
 
-The app plays what the Alto stores at 177776B, the audio DAC, and the loudspeaker in the utility port of an Alto whose run
+The app plays what the Alto stores at 177776B when its run has `"playsAudioDAC": true`, the audio DAC, and the loudspeaker in the utility port of an Alto whose run
 has `"utilityPort": "loudspeaker"`, as the web page does: `Interim_iOS` connects an
 `AudioOutput_iOS`, over a `SoundEngine`, to its `InterimSession`, and the Alto writes
 to it, through the counter of the session's `AltoHardwareActivity`, every sample stamped with the cycle it stored it in. Its `ResamplingAudioSink` (`cpp/InterimHost`, the same the

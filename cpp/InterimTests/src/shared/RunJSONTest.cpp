@@ -96,7 +96,7 @@ TEST_CASE("RunJSON refuses a device other than the loudspeaker and the HyType pr
                        "the run x.json says utilityPort true: it is \"loudspeaker\", \"hytype\" or null", std::invalid_argument);
 }
 
-TEST_CASE("RunJSON reads \"playsAudioDAC\": true as a run whose programs play through the audio DAC every Alto has; runs without it, or with false, play nothing there") {
+TEST_CASE("RunJSON reads \"playsAudioDAC\": true as a run whose Alto has an audio DAC, which its programs play through; runs without it, or with false, have none") {
   CHECK(RunJSON::read("music.json", "{\"playsAudioDAC\": true, \"drive0\": null}").playsAudioDAC());
   CHECK_FALSE(RunJSON::read("bare.json", BARE_RUN).playsAudioDAC());
   CHECK_FALSE(RunJSON::read("bare.json", "{\"playsAudioDAC\": false, \"drive0\": null}").playsAudioDAC());

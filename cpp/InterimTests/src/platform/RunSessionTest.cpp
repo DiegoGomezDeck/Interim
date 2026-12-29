@@ -13,6 +13,7 @@
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/TridentMicroInstructionMemoryFake.hpp"
 #include "fakes/UTILOUTMicrocodeFake.hpp"
+#include "memory/MainMemory.hpp"
 #include "microcode/Task.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
@@ -91,6 +92,25 @@ static std::vector<unsigned short> heardFromUTILOUT(const std::string& json) {
 TEST_CASE("RunSession plugs a loudspeaker into the utility port of the Alto of a run that says so, and nothing into another's") {
   CHECK(heardFromUTILOUT("{\"drive0\": null, \"utilityPort\": \"loudspeaker\"}") == std::vector<unsigned short>({Loudspeaker::PUSHED}));
   CHECK(heardFromUTILOUT("{\"drive0\": null}").empty());
+}
+
+static std::vector<unsigned short> heardFromAudioDAC(const std::string& json) {
+  const int            audioDAC = 0177776;
+  const PROMImagesFake proms    = AltoIIPROMImagesFake::running();
+  std::ostringstream   out;
+  MillisClockFake      clock;
+  ConsoleSessionHost   host(&clock, out);
+  AudioSinkSpy         sink;
+  RunSession           running(RunJSON::read("music.json", json), &proms, RESTRICTED, &host);
+  running.session()->connectAudioSink(&sink);
+  const_cast<MainMemory&>(running.session()->machine()->mainMemory()).write(audioDAC, 0123, Task::EMULATOR, false);
+  return sink.samples();
+}
+
+TEST_CASE("RunSession plugs an audio DAC into the Alto of a run that plays through it, and none into another's") {
+  CHECK(heardFromAudioDAC("{\"drive0\": null, \"playsAudioDAC\": true}") == std::vector<unsigned short>({ 0123 }));
+  CHECK(heardFromAudioDAC("{\"drive0\": null}").empty());
+  CHECK(heardFromAudioDAC("{\"drive0\": null, \"utilityPort\": \"loudspeaker\"}").empty());
 }
 
 static int sheetsFedFromUTILOUT(const std::string& json) {

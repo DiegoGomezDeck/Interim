@@ -430,7 +430,7 @@ the iOS app runs it. Each card shows its screenshot
 anywhere on a card opens `room.html?room=runs/<file>`. The card of a backport (`backport` in its JSON) says so in a label of the accent color, before everything else but Its story, the link of a card with an `entry` to the Encyclopedia. Before the details each card, a run's or a room's, draws what the demo has (`LobbyIcons` of `cpp/InterimHost`), with its name
 on hover: Ready to use, a room or a run with a snapshot that `snapshots.json` lists as saved; its topics, one or several of Smalltalk, Games, Demos, Office, Network, Programming, Chips, Tests and System,
 the `"topics"` of the JSON of the run or of the room (`["smalltalk", "programming"]`); Sound, a run with
-`"playsAudioDAC": true` (its programs play through the audio DAC) or `"utilityPort": "loudspeaker"`; and Printer, one with `"printer": "dover"` or `"utilityPort": "hytype"`. A new run or room says its own in its JSON. Open… in its header opens a file of the computer;
+`"playsAudioDAC": true` (its Alto has an audio DAC, which its programs play through) or `"utilityPort": "loudspeaker"`; and Printer, one with `"printer": "dover"` or `"utilityPort": "hytype"`. A new run or room says its own in its JSON. Open… in its header opens a file of the computer;
 `room.html` links back to it as Lobby; once its Altos run, the button first asks in a dialog (`#lobbyQuestion`), as the iOS app does and with the
 same texts (`BackToLobby` of `cpp/InterimHost`), as they are switched off and lose what they had in memory. Closing the tab or going
 Back in the browser asks nothing. The lobby reads `runs/index.json`, the run files as a JSON array, which the build writes with
@@ -825,7 +825,7 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
 
 ## Sound
 
-The core's `AudioDAC` hands every word the Alto stores at 177776B to an `AudioSink` (Observer) with the cycle of the
+Only an Alto whose run has `"playsAudioDAC": true` has the audio DAC. The core's `AudioDAC` hands every word the Alto stores at 177776B to an `AudioSink` (Observer) with the cycle of the
 store (`writeSample(cycle, sample)`), read from the `CycleClock` of its `AltoHardware` (`AltoHardware::clock()`, the Scheduler's
 cycles, 170.068 ns each). The page plays each sample at the time the Alto wrote it, as the hardware does, instead of
 assuming a steady 13 kHz as ContrAlto 2's `SDLAudioSink` does. ST-72 Music's FM microcode (music.dsk on the Alto I),

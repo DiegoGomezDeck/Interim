@@ -116,6 +116,12 @@ public:
 
 };
 
+static const int AUDIO_DAC = 0177776;
+
+static void writeInMemory(InterimSession* session, int address, unsigned short word) {
+  const_cast<MainMemory&>(session->machine()->mainMemory()).write(address, word, Task::EMULATOR, false);
+}
+
 TEST_CASE("InterimSession runs no cycles in its first step, then those a real Alto runs in the host's time since the previous step") {
   const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
   const AltoIIXMSystem       system;
@@ -198,6 +204,37 @@ TEST_CASE("InterimSession with nothing plugged into its Alto's utility port is s
   session.connectAudioSink(&sink);
   UTILOUTMicrocodeFake::storeAtUTILOUT(session.machine(), UTILOUT_9);
   CHECK(sink.samples().empty());
+}
+
+TEST_CASE("InterimSession with an audio DAC plugged into its Alto is heard through its audio sink, whichever of the two is connected first") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  AudioSinkSpy               before;
+  AudioSinkSpy               after;
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  session.connectAudioSink(&before);
+  session.plugAudioDAC();
+  writeInMemory(&session, AUDIO_DAC, 0123);
+  session.connectAudioSink(&after);
+  writeInMemory(&session, AUDIO_DAC, 0456);
+  CHECK(before.samples() == std::vector<unsigned short>({ 0123 }));
+  CHECK(after.samples() == std::vector<unsigned short>({ 0456 }));
+}
+
+TEST_CASE("InterimSession with no audio DAC is silent, whatever its program stores at 177776B, and counts no samples") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  AudioSinkSpy               sink;
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  session.connectAudioSink(&sink);
+  writeInMemory(&session, AUDIO_DAC, 0123);
+  session.step();
+  CHECK(sink.samples().empty());
+  CHECK(host.dacSamples == std::vector<int>({0}));
 }
 
 TEST_CASE("InterimSession runs an Alto with the Orbit board it is given, and starts with no sheet in its print tray") {
@@ -461,12 +498,7 @@ TEST_CASE("InterimSession opened from a snapshot types the rest of a text half p
   CHECK_FALSE(shows(typed, &saved));
 }
 
-static const int R5        = 5;
-static const int AUDIO_DAC = 0177776;
-
-static void writeInMemory(InterimSession* session, int address, unsigned short word) {
-  const_cast<MainMemory&>(session->machine()->mainMemory()).write(address, word, Task::EMULATOR, false);
-}
+static const int R5 = 5;
 
 static unsigned short readFromMemory(InterimSession* session, int address) {
   return session->machine()->mainMemory().read(address, Task::EMULATOR, false);
@@ -604,6 +636,7 @@ TEST_CASE("InterimSession powered on again sounds on the speaker its host connec
   AudioSinkSpy               speaker;
   InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
   session.connectAudioSink(&speaker);
+  session.plugAudioDAC();
   session.powerOff();
   session.powerOn();
   writeInMemory(&session, AUDIO_DAC, 0123);

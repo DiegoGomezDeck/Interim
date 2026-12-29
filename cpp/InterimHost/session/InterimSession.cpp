@@ -19,6 +19,7 @@ InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system
   _tridentPacks(),
   _noAudioSink(),
   _audioSink(&_noAudioSink),
+  _hasAudioDAC(false),
   _hasLoudspeaker(false),
   _hyTypePrinter(),
   _noCable(),
@@ -51,7 +52,7 @@ void InterimSession::connect(PoweredAlto* powered) {
   for (const auto& [drive, pack] : _tridentPacks) {
     powered->loadTridentPack(drive, pack);
   }
-  powered->connectAudioSink(_audioSink);
+  connectSoundOf(powered);
   if (_hasLoudspeaker) {
     powered->plugLoudspeaker();
   }
@@ -99,7 +100,19 @@ void InterimSession::loadTridentPack(int drive, DiskPack* pack) {
 
 void InterimSession::connectAudioSink(AudioSink* sink) {
   _audioSink = sink;
-  _powered->connectAudioSink(sink);
+  connectSoundOf(_powered.get());
+}
+
+void InterimSession::connectSoundOf(PoweredAlto* powered) {
+  powered->connectLoudspeaker(_audioSink);
+  if (_hasAudioDAC) {
+    powered->connectAudioDAC(_audioSink);
+  }
+}
+
+void InterimSession::plugAudioDAC() {
+  _hasAudioDAC = true;
+  _powered->connectAudioDAC(_audioSink);
 }
 
 void InterimSession::plugLoudspeaker() {

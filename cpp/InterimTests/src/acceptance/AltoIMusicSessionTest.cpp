@@ -120,6 +120,7 @@ TEST_CASE("Alto I session plays the Smalltalk-72 Music System from music.dsk ali
   float                        previousLevel = 0;
   size_t                       nextTyped     = 0;
   session.loadPack(DiskUnit::DP0, &pack);
+  session.plugAudioDAC();
   session.connectAudioSink(&hosts);
   session.step();
   while (session.cycles() < cycles && !session.isHalted()) {

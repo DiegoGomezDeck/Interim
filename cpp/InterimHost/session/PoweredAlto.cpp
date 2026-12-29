@@ -56,8 +56,11 @@ void PoweredAlto::loadTridentPack(int drive, DiskPack* pack) {
   _alto.loadTridentPack(drive, _activity.countingTrident(drive, pack));
 }
 
-void PoweredAlto::connectAudioSink(AudioSink* sink) {
+void PoweredAlto::connectAudioDAC(AudioSink* sink) {
   _alto.connectAudioSink(_activity.counting(sink));
+}
+
+void PoweredAlto::connectLoudspeaker(AudioSink* sink) {
   _loudspeaker.connect(sink);
 }
 

@@ -15,7 +15,8 @@ What Interim emulates, the hosts it runs on, its disks and its tools, in detail.
 - Main memory: one bank on the Alto I, 256 KW in four 64 KW banks on the Alto II XM
 - Two Diablo 31 or 44 drives
 - Display, cursor, keyboard, mouse and keyset
-- Audio DAC at 177776B (the Smalltalk-72 Music System)
+- Audio DAC at 177776B (the Smalltalk-72 Music System), a device that is put on the Alto or not: a run, or a machine of a room, with `"playsAudioDAC": true` has one,
+  and without the key what a program stores there is not heard
 - Ethernet controller, word by word at the cable's rate: an in-process `EthernetHub`, a timed cable stepped once per
   microcycle, with carrier, deferral and collisions the microcode backs off from; ContrAlto's UDP encapsulation
   carries whole packets, without collisions. The Altos of a room share an `EthernetHub`, on the web and on iOS.

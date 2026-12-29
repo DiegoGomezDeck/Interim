@@ -58,7 +58,9 @@ public:
 
   void loadTridentPack(int drive, DiskPack* pack);
 
-  void connectAudioSink(AudioSink* sink);
+  void connectAudioDAC(AudioSink* sink);
+
+  void connectLoudspeaker(AudioSink* sink);
 
   void plugLoudspeaker();
 

@@ -13,6 +13,9 @@ RunSession::RunSession(const Run& run, const KeptPROMs& proms, std::unique_ptr<c
   _session(&_proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), _hardware.boards(), host)
 {
   _packs->loadInto(&_session);
+  if (run.playsAudioDAC()) {
+    _session.plugAudioDAC();
+  }
   if (run.hasLoudspeaker()) {
     _session.plugLoudspeaker();
   }

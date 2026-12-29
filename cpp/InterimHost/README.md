@@ -15,7 +15,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `PacedInput` between them, then shows the host the frame,
   the speed once a second, the frame's activity and, once, the halt. A host is an Adapter (`InterimMachine_iOS`, `InterimMachine_Emscripten`, one for each Alto of a room): it calls
   `step()` from its frame loop (`CADisplayLink`, the browser's main loop), draws `screen()`, feeds `input()` and connects its audio output with
-  `connectAudioSink`. `plugLoudspeaker` plugs its `Loudspeaker` into the Alto's utility port, which has nothing plugged into it until then. `plugIntoCable` plugs the Alto's Ethernet into an `EthernetCable`, a `PacketEncapsulation` whose
+  `connectAudioSink`. `plugAudioDAC` puts the audio DAC in the Alto: without it, what a program stores at 177776B is not heard nor counted. `plugLoudspeaker` plugs its `Loudspeaker` into the Alto's utility port, which has nothing plugged into it until then. `plugIntoCable` plugs the Alto's Ethernet into an `EthernetCable`, a `PacketEncapsulation` whose
   `receivePending()` the session calls before each frame's cycles (`UDPEncapsulation` in `cpp/InterimPlatform` is one);
   until then it is plugged into `NoEthernetCable` (Null Object). `powerOff()` and `powerOn()` turn the Alto off and on alone:
   off, `isOff()`, it is halted for whoever steps it, its screen is black, the packet it was sending is cut
