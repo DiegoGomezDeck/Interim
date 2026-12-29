@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The Xerox Alto</title>
+    <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="icon" type="image/png" href="icons/favicon-16.png" sizes="16x16">
+    <link rel="icon" type="image/png" href="icons/favicon-32.png" sizes="32x32">
+    <link rel="icon" type="image/png" href="icons/favicon-48.png" sizes="48x48">
+    <link rel="icon" type="image/png" href="icons/icon-192.png" sizes="192x192">
+    <link rel="icon" type="image/png" href="icons/icon-512.png" sizes="512x512">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
+    <link rel="stylesheet" href="interim.css">
+    <link rel="stylesheet" href="encyclopedia.css">
+  </head>
+  <body>
+    <header class="masthead">
+      <a id="closeMuseum" class="button close" href="./" aria-label="Close" title="Close">×</a>
+      <h1 class="brand">The Xerox Alto</h1>
+    </header>
+    <main id="museum" class="encyclopedia"></main>
+    <script src="pressed-buttons.js"></script>
+    <script>
+      function show(text) {
+        document.getElementById("museum").innerHTML = text;
+      }
+
+      fetch("help/about.html").then(function(response) { return response.text(); }).then(show);
+    </script>
+  </body>
+</html>

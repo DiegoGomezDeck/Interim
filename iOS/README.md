@@ -76,7 +76,7 @@ fold each other. It is the general help of the apps, `resources/help/using-inter
 one, the fingers, the mouse, the keyset, the Altos on the screen, the printed sheets and how to keep the work. Using Interim in the bar of the lobby shows it too, on a page of its own
 (`HelpPageViewController`), its title light on the dark bar of the lobby in both appearances of the device. On an iPhone, or in a narrow window, the buttons of that bar, Open a snapshot, Encyclopedia, Using Interim and Credits, are in a menu, More, so that the title is whole. Its link to the keyboard demo opens the run `keytest`, after asking when a room is open. Help is the text of
 `resources/help/` of the room or the run, the one the web shows: `HelpPage` (`cpp/InterimHost/help`) makes it a page and
-`HelpView` shows it in a `WKWebView` with the web's `interim.css`. "Bundle runs" copies both into the bundle's `help`, with the pictures of the Encyclopedia and its `encyclopedia.css`. A
+`HelpView` shows it in a `WKWebView` with the web's `interim.css`. "Bundle runs" copies both into the bundle's `help`, with the pictures of the Encyclopedia and its `encyclopedia.css`, and the screenshots that the text on the Alto shows. A
 button of a step focuses the Alto of the step, types the command on it and gives the hardware keyboard back to it. From a snapshot it has the steps left, and those already done are folded under them, as The other steps of the demo (`StepsLeft`). The help of a room of several Altos has its turns: the button of each focuses its Alto and opens its card with the steps of the turn (`HelpTurns`). A site a text
 links to opens in the browser, and the room stays in the app. The first page of a `WKWebView` waits for WebKit to start, so once the lobby shows, `HelpViews` gets an empty
 `HelpView` ready, and the next page opened, the text on the Alto, the Encyclopedia or any other, goes in it.
@@ -379,7 +379,7 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
   (`cpp/InterimHost`) first, and Credits in its bar pushes `CreditsViewController`, the `Credits` of `cpp/InterimHost` and under them its `Origins`, where each pack and PROM comes from: each
   opens its site in the browser. The app icon at the left of its bar opens `resources/help/about-interim.html`,
   what Interim is, its version, stamped by Bundle runs with the day and the commit, and doors to the other three. Above the rooms, A museum you can use opens `resources/help/about.html`, what the Alto was and what was made
-  with it, on a `HelpPageViewController`. `Interim_iOS` takes the chosen room, or the chosen run as a `Room` of one
+  with it, on a `HelpPageViewController` with the look of the Encyclopedia. `Interim_iOS` takes the chosen room, or the chosen run as a `Room` of one
   (`cpp/InterimShared`), is the Facade of its `RunningRoom` (`cpp/InterimPlatform`), whose `RoomStage`, input and pointer it gives, keeps the room's `InfoView` for the right panel and, through the `RoomRunner` (Strategy) it chooses for the room, `HostTurns` at each
   step of the `CADisplayLink` in `SceneDelegate` or `LaneThreads` on a thread for each lane (Rooms), steps one `InterimMachine_iOS` for
   each machine of the room: the `RunningMachine` and `InterimSessionHost` that runs the `RunSession` (`cpp/InterimPlatform`) of the machine's

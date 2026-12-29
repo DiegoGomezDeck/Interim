@@ -213,7 +213,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `MoreCommands` lists the commands of an Alto that no step types.
   `HelpPage` makes it a whole page for a host with a web view, with the `help` of the JSON when there is no text,
   and the label, the help and the `SnapshotNotes` (the description and author typed by whoever saved it, shown as typed) of the snapshot the room starts from, if any, above it. `usingInterim()` is the page of the general help,
-  `resources/help/using-interim.html`, and `about()` that of the text on the Alto, `resources/help/about.html`, unfolded. The page tells its host
+  `resources/help/using-interim.html`, and `about()` that of the text on the Alto, `resources/help/about.html`, in the look of the Encyclopedia. The page tells its host
   what to type, which demo to open and which site to browse.
 - Credits (`credits/`): `Credits` introduces and lists each `Credit`: a site or a person, what it gave and the link to download it from.
   The lobby of the web and the iOS app's `CreditsViewController` show them. `Origins` says of each pack and of the PROMs where that

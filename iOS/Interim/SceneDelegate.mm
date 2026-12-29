@@ -61,7 +61,7 @@ static NSString* const NOT_OPENED             = @"Not opened";
 static NSString* const USING_INTERIM          = @"Using Interim";
 static NSString* const ABOUT_INTERIM          = @"About Interim";
 static NSString* const ENCYCLOPEDIA           = @"Encyclopedia";
-static NSString* const MUSEUM_DOOR            = @"#about";
+static NSString* const MUSEUM_DOOR            = @"museum.html";
 static NSString* const HELP_DOOR              = @"#lobbyHelp";
 static NSString* const CREDITS_DOOR           = @"#credits";
 static NSString* const THE_ALTO               = @"The Xerox Alto";
@@ -167,15 +167,15 @@ static const char* const VERSION_FILE = "shared/version.html";
 }
 
 - (void)runListDidAskForHelp:(RunListViewController*)runList {
-  [self showPage:HelpPage(_helpFolder.get()).usingInterim() title:USING_INTERIM over:runList];
+  [self showPage:HelpPage(_helpFolder.get()).usingInterim() title:USING_INTERIM ground:LobbyPalette.background over:runList];
 }
 
 - (void)runListDidAskForAboutInterim:(RunListViewController*)runList {
-  [self showPage:HelpPage(_helpFolder.get()).aboutInterim() title:ABOUT_INTERIM over:runList];
+  [self showPage:HelpPage(_helpFolder.get()).aboutInterim() title:ABOUT_INTERIM ground:LobbyPalette.background over:runList];
 }
 
 - (void)runListDidAskForAbout:(RunListViewController*)runList {
-  [self showPage:HelpPage(_helpFolder.get()).about() title:THE_ALTO over:runList];
+  [self showPage:HelpPage(_helpFolder.get()).about() title:THE_ALTO ground:LobbyPalette.beige over:runList];
 }
 
 - (void)runList:(RunListViewController*)runList didAskToRead:(NSString*)entry {
@@ -186,8 +186,8 @@ static const char* const VERSION_FILE = "shared/version.html";
   return [[HelpPageViewController alloc] initWithHelpView:[self helpViewOf:HelpPage(_helpFolder.get()).entry(entry.UTF8String)] title:ENCYCLOPEDIA ground:LobbyPalette.beige];
 }
 
-- (void)showPage:(const std::string&)page title:(NSString*)title over:(RunListViewController*)runList {
-  HelpPageViewController* controller = [[HelpPageViewController alloc] initWithHelpView:[self helpViewOf:page] title:title ground:LobbyPalette.background];
+- (void)showPage:(const std::string&)page title:(NSString*)title ground:(UIColor*)ground over:(RunListViewController*)runList {
+  HelpPageViewController* controller = [[HelpPageViewController alloc] initWithHelpView:[self helpViewOf:page] title:title ground:ground];
   [runList.navigationController pushViewController:controller animated:YES];
 }
 

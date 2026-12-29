@@ -448,14 +448,14 @@ and in the iOS app, where a touch that selects it types nothing.
 ### About Interim
 
 The icon before the title of the lobby (`#openInterim`) opens a dialog (`#aboutInterim`) with `help/about-interim.html`: what Interim is,
-its version with the day and the commit of the build, its licence, and doors to the museum, the general help and the credits, which
+its version with the day and the commit of the build, its licence, and doors to the museum, a page of its own, the general help and the credits, which
 close it, as the × at its top left does. `build-wasm.sh` stamps the version (`tools/stamp-version.sh`); a bare `make` leaves it without day nor commit.
 
 ### What the Alto was
 
-Above the rooms the lobby tells what the Alto was and what was made with it (`#about`), the text `help/about.html`: its first
-paragraph in sight, the rest when the user unfolds it. Its links, as those of the history each help ends with, open in a tab of
-their own, so a room keeps running.
+Above the rooms, A museum you can use (`#openMuseum`) opens `museum.html`, as in the iOS app: what the Alto was and what was made with it, the text
+`help/about.html` in the look of the Encyclopedia, with pictures of `screenshots/`. The page needs no wasm, and its × goes to the lobby. Its links, as those of the
+history each help ends with, open in a tab of their own, so a room keeps running.
 
 ### Encyclopedia
 

@@ -12,6 +12,7 @@
 #include "LauncherChecks.hpp"
 #include "LayoutChecks.hpp"
 #include "LogChecks.hpp"
+#include "MuseumChecks.hpp"
 #include "MusicChecks.hpp"
 #include "PageChecks.hpp"
 #include "ParallelChecks.hpp"
@@ -74,6 +75,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   const LauncherChecks      launcher(tests);
   const LogChecks           logs(tests);
   const EncyclopediaChecks  encyclopedia(tests);
+  const MuseumChecks        museum(tests);
   const RunChecks           runs(tests);
   const SmalltalkChecks     smalltalk(tests);
   const MusicChecks         music(tests);
@@ -115,6 +117,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   launcher.addTo(independent);
   logs.addTo(independent);
   encyclopedia.addTo(independent);
+  museum.addTo(independent);
   runs.addTo(independent);
   independent.take(std::move(longOnes));
   rooms.addTo(independent);

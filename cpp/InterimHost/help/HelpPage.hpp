@@ -22,8 +22,6 @@ private:
   static const std::string ABOUT;
   static const std::string ABOUT_INTERIM;
   static const std::string ENCYCLOPEDIA;
-  static const std::string FOLDED;
-  static const std::string UNFOLDED;
   static const std::string TEXT_EXTENSION;
 
   const RunFolder* const _help;
@@ -38,8 +36,6 @@ private:
   std::string withItsSections(const std::string& fragment) const;
 
   HelpText wholeTextOf(const std::string& fragment) const;
-
-  static std::string unfolded(const std::string& fragment);
 
   static std::string helpOfItsJSON(const Room& room);
 

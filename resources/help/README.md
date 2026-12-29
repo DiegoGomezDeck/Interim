@@ -2,8 +2,8 @@
 
 How to do the demo of each room (`rooms/`) and each run (`runs/`), from start to end. Each text has the name of its JSON
 file. `using-interim.html` is the general help of the apps: the keyboard, the mouse, the fingers and the rest that every room
-shares. The lobby shows it, and the panel of every room, under Using Interim. `about.html` is the text of the lobby on the
-Alto and what was made with it. `encyclopedia.html` is the list of the entries of the Encyclopedia, and `encyclopedia/` has them (see
+shares. The lobby shows it, and the panel of every room, under Using Interim. `about.html` is the museum, the page on the
+Alto and what was made with it that the lobby opens. `encyclopedia.html` is the list of the entries of the Encyclopedia, and `encyclopedia/` has them (see
 "The Encyclopedia"). `about-interim.html` is what the icon of the lobby opens: what Interim is, its version, its licence and
 the doors to the rest. `shared/` has the sections that several texts
 include. We write them, so they are in git.
@@ -29,7 +29,7 @@ the iOS app show.
 | `class="onlyWeb"`, `class="onlyIOS"` | What only one of the apps shows (`interim.css`) |
 | `<a class="demo" href="room.html?room=runs/keytest.json" target="_blank">` | Opens a demo: the web in another tab, the iOS app in place of the room, after asking |
 | `<a class="entry" href="encyclopedia.html?entry=pygmalion">` | Opens an entry of the Encyclopedia, or its list without `?entry`. In the help of a room or a run it takes `target="_blank"`: the web opens it in another tab, the iOS app over the room, which keeps running |
-| `<a class="door" href="#credits">` | Leads to another part of the lobby, only in `about-interim.html`: `#about`, `#lobbyHelp` or `#credits` |
+| `<a class="door" href="#credits">` | Leads to another part of the lobby, only in `about-interim.html`: `museum.html`, `#lobbyHelp` or `#credits` |
 | `<a href="https://..." target="_blank" rel="noopener">` | Opens a site: the web in another tab, the iOS app in the browser. Only https |
 
 The page shows the `description` of the JSON above the text, so the text does not repeat it. Every text includes `disks`,
@@ -45,14 +45,15 @@ program (its banner or its title), the date of its file (the creation date, whic
 that of this version and the first one can be older) or the date of its manual. Leave out a year with none of them, and the dates of
 the packs that a script of ours makes: 1 January 1980.
 
-`about.html`, the text of the lobby, lists in `<ul class="inventions">` what was invented on the Alto, one line each: who, when, a link
-to the source and, where a run shows it, its demo. If something came before, the line says so. A demo link opens a run, not a room,
-as the iOS app only opens those. `<ul class="legacy">` lists what came of it later, on other computers, one line each with a link to its source.
+`about.html`, the museum, has the look of the Encyclopedia (`encyclopedia.css`). Its sections list in `<ul class="inventions">` what was invented on the Alto, one piece each: its
+name in an `<h3>` with a link to the source, who, when and, where a run shows it, its demo. If something came before, the piece says so. A demo link opens a run, not a room,
+as the iOS app only opens those. A piece can have, before its text, a picture of `resources/screenshots/`, `src="screenshots/bravo.png"` with its size and an `alt`; "Bundle runs"
+copies to the iOS app the ones it names. `<ul class="legacy">` lists what came of it later, on other computers, one line each with a link to its source.
 
 `shared/version.html` is the version of both apps, that of the iOS project. `tools/stamp-version.sh` adds to it, in the page and in the
 bundle, the day and the commit of the build, and `changed` when the files built were not those of the commit.
 
-A drawing of a help is an SVG of ours, never a screenshot. The entries of the Encyclopedia do have pictures.
+A drawing of a help is an SVG of ours, never a screenshot. The museum and the entries of the Encyclopedia do have pictures.
 
 The commands of an Alto that no step types show by themselves, under More commands, at the end of its help (`MoreCommands`), so a text does not list them again: it includes
 `card-commands`, and its list only explains the programs that need it, with no button. The buttons are for the numbered steps.
@@ -125,7 +126,7 @@ The general texts are part of the change that makes them old. Look at them when 
 | What is new | Where it is told |
 |---|---|
 | A control, a gesture or something that the apps do | `using-interim.html`, under the class of the app that has it |
-| A program that shows something first made, or grown, on the Alto | `about.html`, in one line with its source and its demo |
+| A program that shows something first made, or grown, on the Alto | `about.html`, in one piece of its section, with its source, its demo and its picture |
 | A program with a long story to tell | An entry of the Encyclopedia, once it is written |
 | A program that is not as it was kept | Its history. `about.html` says it of all of them |
 | A demo of a program that has a recipe in [`recoveries`](../../recoveries/README.md) | A link to the recipe, at the end of its history or, when others share the history, above it. The recipe names the demo |

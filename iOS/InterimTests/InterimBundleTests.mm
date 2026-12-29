@@ -96,6 +96,8 @@ static const char* const FIRST_ROOM          = "network-battleship.json";
   XCTAssertTrue(HelpPage(&help).aboutInterim().find("<p class=\"version\">Version ") != std::string::npos);
   XCTAssertTrue([NSFileManager.defaultManager fileExistsAtPath:[NSString stringWithUTF8String:(InterimBundle::helpFolder() + "/icons/icon-192.png").c_str()]]);
   XCTAssertTrue(HelpPage(&help).about().find("https://en.wikipedia.org/wiki/Xerox_Alto") != std::string::npos);
+  XCTAssertTrue(HelpPage(&help).about().find("screenshots/bravo.png") != std::string::npos);
+  XCTAssertTrue([NSFileManager.defaultManager fileExistsAtPath:@((InterimBundle::rootFolder() + "/help/screenshots/bravo.png").c_str())]);
   XCTAssertFalse(help.text("interim.css").empty());
   XCTAssertFalse(help.text("pressed-buttons.js").empty());
 }

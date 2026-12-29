@@ -215,17 +215,14 @@ const std::string LauncherChecks::ABOUT_INTERIM          = R"js(() => {
     overflows:   document.documentElement.scrollWidth > innerWidth
   };
 })js";
-const std::string LauncherChecks::ABOUT_IS_SHOWN = "() => document.querySelector('#about h2') !== null";
-const std::string LauncherChecks::ABOUT = R"js(() => {
-  const about = document.getElementById('about');
-  const links = Array.from(about.querySelectorAll('a'));
+const std::string LauncherChecks::MUSEUM_BUTTON = R"js(() => {
+  const button = document.getElementById('openMuseum');
   return {
-    title:      about.querySelector('h2').textContent,
-    lead:       about.querySelector('p').checkVisibility(),
-    rest:       about.querySelector('details li').checkVisibility(),
-    alto:       links[0].href,
-    ownTabs:    links.every(link => link.matches('.entry') || link.target === '_blank'),
-    aboveRooms: Boolean(about.compareDocumentPosition(document.getElementById('roomsTitle')) & Node.DOCUMENT_POSITION_FOLLOWING),
+    title:      button.querySelector('strong').textContent,
+    help:       button.querySelector('span').textContent,
+    page:       button.getAttribute('href'),
+    tall:       button.getBoundingClientRect().height >= 44,
+    aboveRooms: Boolean(button.compareDocumentPosition(document.getElementById('roomsTitle')) & Node.DOCUMENT_POSITION_FOLLOWING),
     overflows:  document.documentElement.scrollWidth > innerWidth
   };
 })js";
@@ -358,8 +355,8 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherShowsTheCreditsOnAPhone(report); });
   checks.add([this](Report& report) { testLauncherShowsTheGeneralHelp(report); });
   checks.add([this](Report& report) { testLauncherTellsWhatInterimIsFromItsIcon(report); });
-  checks.add([this](Report& report) { testTheDoorsOfTheTextAboutInterimLeadToTheMuseumTheHelpAndTheCredits(report); });
-  checks.add([this](Report& report) { testLauncherTellsWhatTheAltoWas(report); });
+  checks.add([this](Report& report) { testTheDoorsOfTheTextAboutInterimLeadToTheHelpAndTheCredits(report); });
+  checks.add([this](Report& report) { testLauncherLeadsToTheMuseum(report); });
   checks.add([this](Report& report) { testAppLinksToTheLauncher(report); });
   checks.add([this](Report& report) { testEveryPageLinksTheInterimIcons(report); });
   checks.add([this](Report& report) { testTheIconHasNoLightBlue(report); });
@@ -1114,10 +1111,10 @@ void LauncherChecks::testLauncherTellsWhatInterimIsFromItsIcon(Report& report) c
   }
 }
 
-void LauncherChecks::testTheDoorsOfTheTextAboutInterimLeadToTheMuseumTheHelpAndTheCredits(Report& report) const {
+void LauncherChecks::testTheDoorsOfTheTextAboutInterimLeadToTheHelpAndTheCredits(Report& report) const {
   const auto page = openLauncherWithARun();
   page->waitedForFunction(ABOUT_INTERIM_IS_READY, JSON(), App::STATUS_TIMEOUT_MILLIS);
-  for (const std::string door : { "#about", "#credits", "#lobbyHelp" }) {
+  for (const std::string door : { "#credits", "#lobbyHelp" }) {
     page->click("#openInterim");
     page->click("#aboutInterim a.door[href='" + door + "']");
     const JSON shown  = page->evaluate(ABOUT_INTERIM);
@@ -1128,18 +1125,14 @@ void LauncherChecks::testTheDoorsOfTheTextAboutInterimLeadToTheMuseumTheHelpAndT
   checkNoPageErrors(report, page->errors());
 }
 
-void LauncherChecks::testLauncherTellsWhatTheAltoWas(Report& report) const {
-  const auto page = openLauncherWithARun();
-  page->waitedForFunction(ABOUT_IS_SHOWN, JSON(), App::STATUS_TIMEOUT_MILLIS);
-  const JSON folded = page->evaluate(ABOUT);
-  page->click("#about summary");
-  const JSON unfolded = page->evaluate(ABOUT);
-  const JSON shown    = JSON::object({ { "folded", folded }, { "unfolded", unfolded } });
-  report.check("app: the launcher tells above the rooms what the Alto was, its first paragraph in sight and the rest when the user unfolds it",
-               folded["title"] == JSON("A museum you can use") && folded["aboveRooms"] == JSON(true) && folded["lead"] == JSON(true) && folded["rest"] == JSON(false) && unfolded["rest"] == JSON(true) && unfolded["overflows"] == JSON(false), shown.stringify());
-  report.check("app: the text on the Alto links to its article in Wikipedia, and every link of it but the one to the Encyclopedia opens in a tab of its own",
-               folded["alto"] == JSON("https://en.wikipedia.org/wiki/Xerox_Alto") && folded["ownTabs"] == JSON(true), shown.stringify());
-  checkNoPageErrors(report, page->errors());
+void LauncherChecks::testLauncherLeadsToTheMuseum(Report& report) const {
+  for (const Device& device : { Device::window(1280, 800), Device::window(375, 667) }) {
+    const auto page   = openLauncherWithARun(device);
+    const JSON button = page->evaluate(MUSEUM_BUTTON);
+    report.check("app: the launcher has above the rooms the button of the museum, with the words of the iOS app",
+                 button == JSON::object({ { "title", "A museum you can use" }, { "help", "What the Xerox Alto was, who made it and what grew up on it" }, { "page", "museum.html" }, { "tall", true }, { "aboveRooms", true }, { "overflows", false } }), button.stringify());
+    checkNoPageErrors(report, page->errors());
+  }
 }
 
 void LauncherChecks::testLauncherOpensAFileFromTheComputer(Report& report) const {

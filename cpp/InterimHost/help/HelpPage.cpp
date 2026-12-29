@@ -2,7 +2,6 @@
 
 #include "help/HelpHTML.hpp"
 #include "help/MoreCommands.hpp"
-#include "help/TextScanner.hpp"
 #include "panels/MarkedText.hpp"
 #include "room/RoomText.hpp"
 
@@ -72,8 +71,6 @@ const std::string HelpPage::USING_INTERIM  = "using-interim";
 const std::string HelpPage::ABOUT          = "about";
 const std::string HelpPage::ABOUT_INTERIM  = "about-interim";
 const std::string HelpPage::ENCYCLOPEDIA   = "encyclopedia";
-const std::string HelpPage::FOLDED         = "<details>";
-const std::string HelpPage::UNFOLDED       = "<details open>";
 const std::string HelpPage::TEXT_EXTENSION = ".html";
 
 HelpPage::HelpPage(const RunFolder* help) :
@@ -108,7 +105,7 @@ std::string HelpPage::pageOf(const std::string& name) const {
 }
 
 std::string HelpPage::about() const {
-  return HEAD + unfolded(_help->text(ABOUT + TEXT_EXTENSION)) + TAIL;
+  return ENCYCLOPEDIA_HEAD + _help->text(ABOUT + TEXT_EXTENSION) + ENCYCLOPEDIA_TAIL;
 }
 
 std::string HelpPage::encyclopedia() const {
@@ -122,15 +119,6 @@ std::string HelpPage::entry(const std::string& name) const {
   catch (const std::runtime_error&) {
     return encyclopedia();
   }
-}
-
-std::string HelpPage::unfolded(const std::string& fragment) {
-  TextScanner scanner(fragment);
-  std::string whole = scanner.upTo(FOLDED);
-  while (scanner.skip(FOLDED)) {
-    whole += UNFOLDED + scanner.upTo(FOLDED);
-  }
-  return whole;
 }
 
 std::string HelpPage::fragmentOf(const Room& room, const std::string& demo) const {

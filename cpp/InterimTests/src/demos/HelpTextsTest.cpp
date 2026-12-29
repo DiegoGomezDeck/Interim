@@ -300,7 +300,7 @@ TEST_CASE("The text about Interim has its icon, its version and the doors to the
     }
   }
   CHECK(text.find("<a class=\"door\" href=\"#lobbyHelp\">Using Interim</a>") != std::string::npos);
-  CHECK(doors == std::vector<std::string>({ "a class=\"door\" href=\"#about\"", "a class=\"door\" href=\"#lobbyHelp\"", "a class=\"door\" href=\"#credits\"" }));
+  CHECK(doors == std::vector<std::string>({ "a class=\"door\" href=\"museum.html\"", "a class=\"door\" href=\"#lobbyHelp\"", "a class=\"door\" href=\"#credits\"" }));
 }
 
 static const std::string DEMO = "a class=\"demo\" href=\"room.html?room=runs/";
@@ -595,15 +595,18 @@ TEST_CASE("The text of the lobby on the Alto links to the published recipes") {
   CHECK(folder(HELP).text("about.html").find("\"https://github.com/DiegoGomezDeck/Interim/tree/main/recoveries\"") != std::string::npos);
 }
 
-static const std::string INVENTIONS = "<ul class=\"inventions\">\n";
-static const std::string LEGACY     = "<ul class=\"legacy\">\n";
+static const std::string INVENTIONS = "<ul class=\"inventions\">";
+static const std::string LEGACY     = "<ul class=\"legacy\">";
+static const std::string SCREENSHOT = "img src=\"screenshots/";
 
 static std::vector<std::string> itemsOf(const std::string& list, const std::string& text) {
-  const std::size_t        start = text.find(list) + list.size();
-  std::istringstream       lines(text.substr(start, text.find("</ul>", start) - start));
   std::vector<std::string> items;
-  for (std::string line; std::getline(lines, line) && line.find("<li>") != std::string::npos;) {
-    items.push_back(line);
+  TextScanner              lists(text);
+  for (lists.through(list); !lists.atEnd(); lists.through(list)) {
+    TextScanner itemsLeft(lists.through("</ul>"));
+    for (itemsLeft.through("<li>"); !itemsLeft.atEnd(); itemsLeft.through("<li>")) {
+      items.push_back(itemsLeft.through("</li>"));
+    }
   }
   return items;
 }
@@ -623,6 +626,25 @@ TEST_CASE("The text of the lobby tells what was invented on the Alto, each with 
   const std::string text = folder(HELP).text("about.html");
   CHECK(text.find(DEMO) != std::string::npos);
   checkThatEveryItemLinksToASite(INVENTIONS, text);
+  for (const std::string& item : itemsOf(INVENTIONS, text)) {
+    INFO(item);
+    CHECK(item.find("<h3>") != std::string::npos);
+  }
+}
+
+TEST_CASE("Every picture of the text of the lobby on the Alto is a screenshot that is there, and says its size and what it shows") {
+  const std::set<std::string> screenshots = asSet(folder(HELP.parent_path() / "screenshots").fileNames());
+  int                         pictures    = 0;
+  for (const std::string& tag : tagsOf(folder(HELP).text("about.html"))) {
+    if (tag.rfind("img ", 0) == 0) {
+      INFO(tag);
+      pictures++;
+      CHECK(tag.rfind(SCREENSHOT, 0) == 0);
+      CHECK(screenshots.count(attributeOf(tag, SCREENSHOT)) == 1);
+      CHECK(std::regex_search(tag, std::regex(" width=\"[0-9]+\" height=\"[0-9]+\" alt=\"[^\"]+\"")));
+    }
+  }
+  CHECK(pictures > 0);
 }
 
 TEST_CASE("The text of the lobby tells what came of the Alto, each with a link to its source") {

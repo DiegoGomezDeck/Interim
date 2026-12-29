@@ -2,7 +2,6 @@ function HelpPanel(element, typeOnTheAlto, goToTheTurn) {
   var HELP_FOLDER   = "help/";
   var SHARED        = "shared/";
   var USING_INTERIM = "using-interim";
-  var ABOUT         = "about";
   var ABOUT_INTERIM = "about-interim";
   var DEMO_FILE     = /^(rooms|runs)\/([^\/]+)\.json$/;
   var running       = false;
@@ -75,10 +74,6 @@ function HelpPanel(element, typeOnTheAlto, goToTheTurn) {
     return showText(USING_INTERIM);
   }
 
-  function showAbout() {
-    return showText(ABOUT);
-  }
-
   function showAboutInterim() {
     return showText(ABOUT_INTERIM);
   }
@@ -109,5 +104,5 @@ function HelpPanel(element, typeOnTheAlto, goToTheTurn) {
       goToTheTurn(Number(turn.dataset.turn));
     }
   });
-  return { show: show, showHTML: showHTML, markTheTurn: markTheTurn, offerTurns: offerTurns, showUsingInterim: showUsingInterim, showAbout: showAbout, showAboutInterim: showAboutInterim, enable: enable };
+  return { show: show, showHTML: showHTML, markTheTurn: markTheTurn, offerTurns: offerTurns, showUsingInterim: showUsingInterim, showAboutInterim: showAboutInterim, enable: enable };
 }

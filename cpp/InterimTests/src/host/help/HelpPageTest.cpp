@@ -120,13 +120,14 @@ TEST_CASE("HelpPage asks the host, as the message open, for the demo of a link i
 
 static std::string about() {
   RunFolderFake help;
-  help.add("about.html", "<h2>A museum</h2><details><summary>Read on</summary><p>Smalltalk</p></details>");
+  help.add("about.html", "<h1>A museum</h1><img src=\"screenshots/bravo.png\"/>");
   return HelpPage(&help).about();
 }
 
-TEST_CASE("HelpPage about is the text that tells what the Alto was, a whole page with what the lobby of the web folds in sight") {
+TEST_CASE("HelpPage about is the text that tells what the Alto was, a whole page in the look of the Encyclopedia") {
   CHECK(about().find("<!DOCTYPE html>") == 0);
-  CHECK(contains(about(), "<h2>A museum</h2><details open><summary>Read on</summary><p>Smalltalk</p></details>"));
+  CHECK(contains(about(), "<link rel=\"stylesheet\" href=\"encyclopedia.css\">"));
+  CHECK(contains(about(), "<main class=\"encyclopedia\">\n<h1>A museum</h1><img src=\"screenshots/bravo.png\"/>"));
 }
 
 TEST_CASE("HelpPage asks the host, as the message browse, for the site of a link outside the app instead of leaving the page") {

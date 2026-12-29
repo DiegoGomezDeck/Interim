@@ -61,7 +61,7 @@ EncyclopediaChecks::EncyclopediaChecks(const BrowserTests& tests) :
 
 void EncyclopediaChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testTheLobbyLeadsToTheEncyclopediaAndBack(report); });
-  checks.add([this](Report& report) { testAPhoneHasTheEncyclopediaInItsHeaderAndInTheTextOnTheAlto(report); });
+  checks.add([this](Report& report) { testAPhoneHasTheEncyclopediaInTheHeaderOfTheLobby(report); });
   checks.add([this](Report& report) { testAnEntryShowsItsStoryWithItsPictures(report); });
   checks.add([this](Report& report) { testThePagesAreBlackAndWhiteOnBeigeWithALightBlueTab(report); });
   checks.add([this](Report& report) { testAnEntryNobodyWroteIsTheList(report); });
@@ -103,15 +103,14 @@ void EncyclopediaChecks::testTheLobbyLeadsToTheEncyclopediaAndBack(Report& repor
   checkNoPageErrors(report, *page);
 }
 
-void EncyclopediaChecks::testAPhoneHasTheEncyclopediaInItsHeaderAndInTheTextOnTheAlto(Report& report) const {
+void EncyclopediaChecks::testAPhoneHasTheEncyclopediaInTheHeaderOfTheLobby(Report& report) const {
   auto page = _tests.newPage(Device::window(375, 667));
   page->goTo("/app/");
-  page->waitedForFunction("() => document.querySelector('#about a.entry') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const JSON lobby = page->evaluate("() => ({ overflows: document.documentElement.scrollWidth > innerWidth, inTheHeader: document.getElementById('openEncyclopedia').checkVisibility() })");
-  page->click("#about a.entry");
+  page->click("#openEncyclopedia");
   page->waitedForFunction(HAS_A_TITLE, JSON(), App::STATUS_TIMEOUT_MILLIS);
   const JSON shown = page->evaluate(SHOWN);
-  report.check("encyclopedia: a phone has it in the header of the lobby too, and the text on the Alto leads to it",
+  report.check("encyclopedia: a phone has it in the header of the lobby too",
                lobby == JSON::object({ { "overflows", false }, { "inTheHeader", true } }) && shown["address"] == JSON(LIST) && shown["overflows"] == JSON(false), JSON::object({ { "lobby", lobby }, { "shown", shown } }).stringify());
   checkNoPageErrors(report, *page);
 }

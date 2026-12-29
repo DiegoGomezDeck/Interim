@@ -293,7 +293,7 @@ static NSString* const   YOURS        = @"Your snapshots";
   [(id<RunListDelegate>) _scene.delegate runListDidAskForAbout:(RunListViewController*) navigation.topViewController];
   [self waitForTheNavigationToSettleOn:HelpPageViewController.class];
   XCTAssertEqualObjects(navigation.topViewController.title, @"The Xerox Alto");
-  XCTAssertEqualObjects(navigation.topViewController.view.backgroundColor, LobbyPalette.background);
+  XCTAssertEqualObjects(navigation.topViewController.view.backgroundColor, LobbyPalette.beige);
   [navigation popViewControllerAnimated:NO];
   [self waitForTheNavigationToSettleOn:RunListViewController.class];
 }
@@ -380,7 +380,7 @@ static NSString* const   YOURS        = @"Your snapshots";
   UINavigationController*               navigation = (UINavigationController*) [self shownController];
   id<RunListDelegate, HelpViewDelegate> scene      = (id<RunListDelegate, HelpViewDelegate>) _scene.delegate;
   NSDictionary<NSString*, NSArray*>*    places     = @{
-    @"#about" : @[ HelpPageViewController.class, @"The Xerox Alto" ],
+    @"museum.html" : @[ HelpPageViewController.class, @"The Xerox Alto" ],
     @"#lobbyHelp" : @[ HelpPageViewController.class, @"Using Interim" ],
     @"#credits" : @[ CreditsViewController.class, @"Credits" ]
   };

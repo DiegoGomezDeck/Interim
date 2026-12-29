@@ -63,8 +63,7 @@ private:
   static const std::string              HELP_PANEL;
   static const std::string              ABOUT_INTERIM_IS_READY;
   static const std::string              ABOUT_INTERIM;
-  static const std::string              ABOUT_IS_SHOWN;
-  static const std::string              ABOUT;
+  static const std::string              MUSEUM_BUTTON;
   static const std::string              ICON_LINKS_OF;
   static const std::string              PIXELS_OF_ANOTHER_GRAY;
   static const std::string              COLORS_OF_A_PICTURE;
@@ -155,9 +154,9 @@ private:
 
   void testLauncherTellsWhatInterimIsFromItsIcon(Report& report) const;
 
-  void testTheDoorsOfTheTextAboutInterimLeadToTheMuseumTheHelpAndTheCredits(Report& report) const;
+  void testTheDoorsOfTheTextAboutInterimLeadToTheHelpAndTheCredits(Report& report) const;
 
-  void testLauncherTellsWhatTheAltoWas(Report& report) const;
+  void testLauncherLeadsToTheMuseum(Report& report) const;
 
   void testLauncherOpensAFileFromTheComputer(Report& report) const;
 
