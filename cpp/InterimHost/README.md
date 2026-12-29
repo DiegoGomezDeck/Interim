@@ -200,8 +200,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   taller than 500, as an iPhone's or a small window of an iPad, small ones of at least 160. `LobbyCardShape` is a card of either size, given the height its
   texts need: the proportion of the Alto screen, 606 by 808, with the screenshot on all of it, whole across its width, and
   its texts on a panel over the bottom, which leaves uncovered at least a third of its width (the card gets taller instead). The small one has less space around its texts and no description; `LobbyCardLayout` stacks the texts and puts the traits at the bottom of a
-  card, `WrappedRows` places the traits in as many rows as they need, and `CoveringPicture` covers the place of the
-  screenshot with it, from its top.
+  card, and `WrappedRows` places the traits in as many rows as they need.
 - Help (`help/`): `HelpText`, the help of a room or a run, an HTML fragment of `resources/help/` that says step by step
   how to do its demo. `sections()` are the names of the shared texts it includes (`resources/help/shared/`), `with` puts
   them inside, and `html` gives what a host shows (`HelpHTML`): each step with the label of its Alto, and each command as a

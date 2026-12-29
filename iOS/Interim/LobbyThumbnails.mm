@@ -4,7 +4,6 @@
 
 #import <CoreImage/CoreImage.h>
 
-#include "lobby/CoveringPicture.hpp"
 #include "lobby/LobbyCardShape.hpp"
 
 static const NSUInteger MOST_KEPT = 60;
@@ -34,7 +33,7 @@ static const NSUInteger MOST_KEPT = 60;
   if (screenshot == nil) {
     return nil;
   }
-  UIImage* sharp     = [self cover:shape.thumbnailOf(PageGeometry::sizeOf(screenshot.size)) with:screenshot];
+  UIImage* sharp     = [self draw:screenshot as:shape.thumbnailOf(PageGeometry::sizeOf(screenshot.size))];
   UIImage* thumbnail = [self blur:sharp underThePanelOf:shape];
   [_kept setObject:thumbnail forKey:key];
   return thumbnail;
@@ -76,12 +75,11 @@ static const NSUInteger MOST_KEPT = 60;
   return format;
 }
 
-- (UIImage*)cover:(const PageSize&)size with:(UIImage*)screenshot {
+- (UIImage*)draw:(UIImage*)screenshot as:(const PageSize&)size {
   const CGRect place = PageGeometry::cgRectOf(PageRect(PagePoint(0, 0), size));
-  const CGRect frame = PageGeometry::cgRectOf(CoveringPicture::frameIn(size, PageGeometry::sizeOf(screenshot.size)));
   return [[[UIGraphicsImageRenderer alloc] initWithSize:place.size format:[self format]] imageWithActions:^(UIGraphicsImageRendererContext* context) {
     CGContextSetInterpolationQuality(context.CGContext, kCGInterpolationHigh);
-    [screenshot drawInRect:frame];
+    [screenshot drawInRect:place];
   }];
 }
 
