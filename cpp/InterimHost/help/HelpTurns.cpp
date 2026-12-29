@@ -15,6 +15,13 @@ const std::string HelpTurns::DONE         = "<code class=\"skipped\">";
 const std::string HelpTurns::DONE_END     = "</code>";
 const std::string HelpTurns::STEPS_TITLE  = "Steps";
 
+HelpTurns::Turn::Turn(size_t turnMachine, const std::string& turnSentence, const std::string& turnSteps) :
+  machine(turnMachine),
+  sentence(turnSentence),
+  steps(turnSteps)
+{
+}
+
 HelpTurns::HelpTurns(const std::string& fragment, const std::vector<std::string>& labels) :
   _labels(labels),
   _isToldWhole(fragment.find(SENTENCE) == std::string::npos),
@@ -44,7 +51,7 @@ HelpTurns::HelpTurns(const std::string& fragment, const std::vector<std::string>
 
 void HelpTurns::addTheStepsOfTheOnlyAlto(const std::string& steps) {
   if (!steps.empty()) {
-    _turns.push_back({ 0, "", steps });
+    _turns.push_back(Turn(0, "", steps));
   }
 }
 
@@ -63,7 +70,7 @@ void HelpTurns::add(const std::string& step) {
   TextScanner       scanner(step);
   const std::string machine = scanner.upTo("\"");
   if (scanner.skip(SENTENCE)) {
-    _turns.push_back({ SharedConversions::toIndex(std::stoi(machine)), scanner.upTo(SENTENCE_END), "" });
+    _turns.push_back(Turn(SharedConversions::toIndex(std::stoi(machine)), scanner.upTo(SENTENCE_END), ""));
   }
   _turns.back().steps += STEP + machine;
   while (!scanner.atEnd()) {

@@ -1,79 +1,71 @@
 #include "AltoKeyboardLayout.hpp"
 
-#include <initializer_list>
+#include "panels/LabelledKey.hpp"
 
 
-namespace {
+static const double KEY           = 1;
+static const double WIDE_KEY      = 2;
+static const double DIGITS_COLUMN = 1;
+static const double TAB_COLUMN    = 1.0 / 3;
+static const double CTRL_COLUMN   = 2.0 / 3;
+static const double LOCK_COLUMN   = 0;
+static const double SPACE_COLUMN  = 11.0 / 3;
+static const double SPACE_WIDTH   = 9;
+static const int    ABORT_ROW     = 4;
+static const double ABORT_WIDTH   = 3.5;
+static const double ABORT_COLUMN  = AltoKeyboardLayout::COLUMNS - ABORT_WIDTH;
 
-  struct LabelledKey {
-    AltoKey     key;
-    const char* label;
-    double      width;
-  };
-
-  const double KEY           = 1;
-  const double WIDE_KEY      = 2;
-  const double DIGITS_COLUMN = 1;
-  const double TAB_COLUMN    = 1.0 / 3;
-  const double CTRL_COLUMN   = 2.0 / 3;
-  const double LOCK_COLUMN   = 0;
-  const double SPACE_COLUMN  = 11.0 / 3;
-  const double SPACE_WIDTH   = 9;
-  const int    ABORT_ROW     = 4;
-  const double ABORT_WIDTH   = 3.5;
-  const double ABORT_COLUMN  = AltoKeyboardLayout::COLUMNS - ABORT_WIDTH;
-
-  void addKeys(std::vector<AltoKeyCap>* keyCaps, int row, double column, std::initializer_list<LabelledKey> keys) {
-    for (const LabelledKey& key : keys) {
-      keyCaps->push_back(AltoKeyCap{ key.key, key.label, row, column, key.width });
-      column += key.width;
-    }
+static void addKeys(std::vector<AltoKeyCap>* keyCaps, int row, double firstColumn, const std::vector<LabelledKey>& keys) {
+  double column = firstColumn;
+  for (const LabelledKey& key : keys) {
+    keyCaps->push_back(AltoKeyCap(key.key(), key.label(), row, column, key.width()));
+    column += key.width();
   }
-
-  std::vector<AltoKeyCap> microswitchKeyCaps() {
-    std::vector<AltoKeyCap> keyCaps;
-    addKeys(&keyCaps, 0, DIGITS_COLUMN, {
-      { AltoKey::ESC, "ESC", KEY }, { AltoKey::DIGIT_1, "!\n1", KEY }, { AltoKey::DIGIT_2, "@\n2", KEY },
-      { AltoKey::DIGIT_3, "#\n3", KEY }, { AltoKey::DIGIT_4, "$\n4", KEY }, { AltoKey::DIGIT_5, "%\n5", KEY },
-      { AltoKey::DIGIT_6, "~\n6", KEY }, { AltoKey::DIGIT_7, "&\n7", KEY }, { AltoKey::DIGIT_8, "*\n8", KEY },
-      { AltoKey::DIGIT_9, "(\n9", KEY }, { AltoKey::DIGIT_0, ")\n0", KEY }, { AltoKey::MINUS, "-", KEY },
-      { AltoKey::PLUS, "+\n=", KEY }, { AltoKey::BACKSLASH, "|\n\\", KEY }, { AltoKey::LF, "LF", KEY },
-      { AltoKey::DEL, "DEL", KEY }
-    });
-    addKeys(&keyCaps, 1, TAB_COLUMN, {
-      { AltoKey::TAB, "TAB", WIDE_KEY }, { AltoKey::Q, "Q", KEY }, { AltoKey::W, "W", KEY }, { AltoKey::E, "E", KEY },
-      { AltoKey::R, "R", KEY }, { AltoKey::T, "T", KEY }, { AltoKey::Y, "Y", KEY }, { AltoKey::U, "U", KEY },
-      { AltoKey::I, "I", KEY }, { AltoKey::O, "O", KEY }, { AltoKey::P, "P", KEY },
-      { AltoKey::LEFT_BRACKET, "{\n[", KEY }, { AltoKey::RIGHT_BRACKET, "}\n]", KEY },
-      { AltoKey::ARROW, "\u2191\n\u2190", KEY }, { AltoKey::BS, "BS", KEY }, { AltoKey::BLANK_TOP, "", KEY }
-    });
-    addKeys(&keyCaps, 2, CTRL_COLUMN, {
-      { AltoKey::CTRL, "CTRL", WIDE_KEY }, { AltoKey::A, "A", KEY }, { AltoKey::S, "S", KEY }, { AltoKey::D, "D", KEY },
-      { AltoKey::F, "F", KEY }, { AltoKey::G, "G", KEY }, { AltoKey::H, "H", KEY }, { AltoKey::J, "J", KEY },
-      { AltoKey::K, "K", KEY }, { AltoKey::L, "L", KEY }, { AltoKey::SEMICOLON, ":\n;", KEY },
-      { AltoKey::QUOTE, "\"\n'", KEY }, { AltoKey::RETURN, "RETURN", WIDE_KEY }, { AltoKey::BLANK_MIDDLE, "", KEY }
-    });
-    addKeys(&keyCaps, 3, LOCK_COLUMN, {
-      { AltoKey::LOCK, "LOCK", KEY }, { AltoKey::SHIFT_LEFT, "SHIFT", WIDE_KEY }, { AltoKey::Z, "Z", KEY }, { AltoKey::X, "X", KEY },
-      { AltoKey::C, "C", KEY }, { AltoKey::V, "V", KEY }, { AltoKey::B, "B", KEY }, { AltoKey::N, "N", KEY },
-      { AltoKey::M, "M", KEY }, { AltoKey::COMMA, "<\n,", KEY }, { AltoKey::PERIOD, ">\n.", KEY },
-      { AltoKey::SLASH, "?\n/", KEY }, { AltoKey::SHIFT_RIGHT, "SHIFT", WIDE_KEY }, { AltoKey::BLANK_BOTTOM, "SWAT", KEY }
-    });
-    addKeys(&keyCaps, 4, SPACE_COLUMN, {
-      { AltoKey::SPACE, "", SPACE_WIDTH }
-    });
-    return keyCaps;
-  }
-
 }
 
+static std::vector<AltoKeyCap> microswitchKeyCaps() {
+  std::vector<AltoKeyCap> keyCaps;
+  addKeys(&keyCaps, 0, DIGITS_COLUMN, {
+    LabelledKey(AltoKey::ESC, "ESC", KEY), LabelledKey(AltoKey::DIGIT_1, "!\n1", KEY), LabelledKey(AltoKey::DIGIT_2, "@\n2", KEY),
+    LabelledKey(AltoKey::DIGIT_3, "#\n3", KEY), LabelledKey(AltoKey::DIGIT_4, "$\n4", KEY), LabelledKey(AltoKey::DIGIT_5, "%\n5", KEY),
+    LabelledKey(AltoKey::DIGIT_6, "~\n6", KEY), LabelledKey(AltoKey::DIGIT_7, "&\n7", KEY), LabelledKey(AltoKey::DIGIT_8, "*\n8", KEY),
+    LabelledKey(AltoKey::DIGIT_9, "(\n9", KEY), LabelledKey(AltoKey::DIGIT_0, ")\n0", KEY), LabelledKey(AltoKey::MINUS, "-", KEY),
+    LabelledKey(AltoKey::PLUS, "+\n=", KEY), LabelledKey(AltoKey::BACKSLASH, "|\n\\", KEY), LabelledKey(AltoKey::LF, "LF", KEY),
+    LabelledKey(AltoKey::DEL, "DEL", KEY)
+  });
+  addKeys(&keyCaps, 1, TAB_COLUMN, {
+    LabelledKey(AltoKey::TAB, "TAB", WIDE_KEY), LabelledKey(AltoKey::Q, "Q", KEY), LabelledKey(AltoKey::W, "W", KEY), LabelledKey(AltoKey::E, "E", KEY),
+    LabelledKey(AltoKey::R, "R", KEY), LabelledKey(AltoKey::T, "T", KEY), LabelledKey(AltoKey::Y, "Y", KEY), LabelledKey(AltoKey::U, "U", KEY),
+    LabelledKey(AltoKey::I, "I", KEY), LabelledKey(AltoKey::O, "O", KEY), LabelledKey(AltoKey::P, "P", KEY),
+    LabelledKey(AltoKey::LEFT_BRACKET, "{\n[", KEY), LabelledKey(AltoKey::RIGHT_BRACKET, "}\n]", KEY),
+    LabelledKey(AltoKey::ARROW, "\u2191\n\u2190", KEY), LabelledKey(AltoKey::BS, "BS", KEY), LabelledKey(AltoKey::BLANK_TOP, "", KEY)
+  });
+  addKeys(&keyCaps, 2, CTRL_COLUMN, {
+    LabelledKey(AltoKey::CTRL, "CTRL", WIDE_KEY), LabelledKey(AltoKey::A, "A", KEY), LabelledKey(AltoKey::S, "S", KEY), LabelledKey(AltoKey::D, "D", KEY),
+    LabelledKey(AltoKey::F, "F", KEY), LabelledKey(AltoKey::G, "G", KEY), LabelledKey(AltoKey::H, "H", KEY), LabelledKey(AltoKey::J, "J", KEY),
+    LabelledKey(AltoKey::K, "K", KEY), LabelledKey(AltoKey::L, "L", KEY), LabelledKey(AltoKey::SEMICOLON, ":\n;", KEY),
+    LabelledKey(AltoKey::QUOTE, "\"\n'", KEY), LabelledKey(AltoKey::RETURN, "RETURN", WIDE_KEY), LabelledKey(AltoKey::BLANK_MIDDLE, "", KEY)
+  });
+  addKeys(&keyCaps, 3, LOCK_COLUMN, {
+    LabelledKey(AltoKey::LOCK, "LOCK", KEY), LabelledKey(AltoKey::SHIFT_LEFT, "SHIFT", WIDE_KEY), LabelledKey(AltoKey::Z, "Z", KEY), LabelledKey(AltoKey::X, "X", KEY),
+    LabelledKey(AltoKey::C, "C", KEY), LabelledKey(AltoKey::V, "V", KEY), LabelledKey(AltoKey::B, "B", KEY), LabelledKey(AltoKey::N, "N", KEY),
+    LabelledKey(AltoKey::M, "M", KEY), LabelledKey(AltoKey::COMMA, "<\n,", KEY), LabelledKey(AltoKey::PERIOD, ">\n.", KEY),
+    LabelledKey(AltoKey::SLASH, "?\n/", KEY), LabelledKey(AltoKey::SHIFT_RIGHT, "SHIFT", WIDE_KEY), LabelledKey(AltoKey::BLANK_BOTTOM, "SWAT", KEY)
+  });
+  addKeys(&keyCaps, 4, SPACE_COLUMN, {
+    LabelledKey(AltoKey::SPACE, "", SPACE_WIDTH)
+  });
+  return keyCaps;
+}
+
+static const std::vector<AltoKeyCap> KEY_CAPS    = microswitchKeyCaps();
+static const std::vector<AltoKey>    ABORT_CHORD = { AltoKey::SHIFT_LEFT, AltoKey::BLANK_BOTTOM };
+
 const std::vector<AltoKeyCap>& AltoKeyboardLayout::keyCaps() {
-  static const std::vector<AltoKeyCap> KEY_CAPS = microswitchKeyCaps();
   return KEY_CAPS;
 }
 
 const std::vector<AltoKey>& AltoKeyboardLayout::abortChord() {
-  static const std::vector<AltoKey> ABORT_CHORD = { AltoKey::SHIFT_LEFT, AltoKey::BLANK_BOTTOM };
   return ABORT_CHORD;
 }
 
@@ -135,7 +127,7 @@ std::vector<AltoKey> AltoKeyboardLayout::keysAt(const PagePoint& point) const {
   }
   const std::optional<AltoKey> key = keyAt(point);
   if (!key.has_value()) {
-    return {};
+    return std::vector<AltoKey>();
   }
-  return { *key };
+  return std::vector<AltoKey>{ *key };
 }

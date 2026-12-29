@@ -13,6 +13,8 @@ struct AltoKeyCap {
   double      column;
   double      width;
 
+  AltoKeyCap(AltoKey itsKey, const std::string& itsLabel, int itsRow, double itsColumn, double itsWidth);
+
   bool isSpecial() const;
 
 };

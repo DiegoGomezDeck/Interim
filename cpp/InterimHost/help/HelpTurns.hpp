@@ -13,6 +13,9 @@ private:
     size_t      machine;
     std::string sentence;
     std::string steps;
+
+    Turn(size_t turnMachine, const std::string& turnSentence, const std::string& turnSteps);
+
   };
 
   static const std::string STEP;
