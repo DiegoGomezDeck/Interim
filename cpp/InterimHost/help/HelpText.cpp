@@ -40,9 +40,8 @@ HelpText HelpText::with(const std::map<std::string, std::string>& sections) cons
   TextScanner scanner(_fragment);
   std::string whole = scanner.upTo(INCLUDE);
   while (scanner.skip(INCLUDE)) {
-    const std::string name    = scanner.through(INCLUDE_END);
-    const auto        section = sections.find(name);
-    whole += section == sections.end() ? INCLUDE + name + INCLUDE_END : ">" + section->second;
+    const std::string name = scanner.through(INCLUDE_END);
+    whole += sections.count(name) == 0 ? INCLUDE + name + INCLUDE_END : ">" + sections.at(name);
     whole += scanner.upTo(INCLUDE);
   }
   return HelpText(whole);

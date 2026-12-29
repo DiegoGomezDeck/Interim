@@ -23,8 +23,7 @@ void EdgePanels::lay(Edge edge, Edge side) {
 }
 
 Edge EdgePanels::sideOf(Edge edge) const {
-  const auto side = _sides.find(edge);
-  return side == _sides.end() ? edge : side->second;
+  return _sides.count(edge) == 0 ? edge : _sides.at(edge);
 }
 
 bool EdgePanels::has(Edge edge) const {

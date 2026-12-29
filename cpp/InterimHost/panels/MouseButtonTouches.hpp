@@ -15,16 +15,16 @@ private:
   MouseButtonListener* const _listener;
   HeldTouches                _held;
 
-  void buttonDown(int button) override;
-
-  void buttonUp(int button) override;
-
 public:
   explicit MouseButtonTouches(MouseButtonListener* listener);
 
   void began(uintptr_t touch, const PagePoint& point, const MouseButtonsLayout& layout);
 
   void ended(uintptr_t touch);
+
+  void buttonDown(int button) override;
+
+  void buttonUp(int button) override;
 
   bool isHeld(MouseButton button) const;
 

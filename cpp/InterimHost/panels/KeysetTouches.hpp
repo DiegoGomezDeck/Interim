@@ -15,16 +15,16 @@ private:
   KeysetListener* const _listener;
   HeldTouches           _held;
 
-  void buttonDown(int button) override;
-
-  void buttonUp(int button) override;
-
 public:
   explicit KeysetTouches(KeysetListener* listener);
 
   void began(uintptr_t touch, const PagePoint& point, const KeysetLayout& layout);
 
   void ended(uintptr_t touch);
+
+  void buttonDown(int button) override;
+
+  void buttonUp(int button) override;
 
   bool isHeld(KeysetKey key) const;
 

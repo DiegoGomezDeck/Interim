@@ -1,5 +1,7 @@
 #include "AltoKeyTouches.hpp"
 
+#include "SharedConversions.hpp"
+
 
 AltoKeyTouches::AltoKeyTouches(AltoKeyListener* listener) :
   _listener(listener),
@@ -21,22 +23,22 @@ void AltoKeyTouches::began(uintptr_t touch, const PagePoint& point, const AltoKe
 }
 
 void AltoKeyTouches::ended(uintptr_t touch) {
-  const auto held = _held.find(touch);
-  if (held == _held.end()) {
+  if (_held.count(touch) == 0) {
     return;
   }
-  const std::vector<AltoKey> keys = held->second;
-  _held.erase(held);
-  for (auto key = keys.rbegin(); key != keys.rend(); key++) {
-    if (!isHeld(*key)) {
-      _listener->altoKeyUp(*key);
+  const std::vector<AltoKey> keys = _held.at(touch);
+  _held.erase(touch);
+  for (int index = SharedConversions::toInt(keys.size()) - 1; index >= 0; index--) {
+    const AltoKey key = keys[SharedConversions::toIndex(index)];
+    if (!isHeld(key)) {
+      _listener->altoKeyUp(key);
     }
   }
 }
 
 bool AltoKeyTouches::isHeld(AltoKey key) const {
-  for (const auto& touch : _held) {
-    for (const AltoKey held : touch.second) {
+  for (const auto& [touch, keys] : _held) {
+    for (const AltoKey held : keys) {
       if (held == key) {
         return true;
       }
