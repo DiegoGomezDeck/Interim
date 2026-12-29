@@ -84,7 +84,8 @@ static NSString* const RETURN = @"\r";
     _clipboard    = [[PasteboardTextSource alloc] init];
     _pausedView   = [[PausedView alloc] initWithFrame:CGRectZero];
     _ground       = [[UIView alloc] initWithFrame:CGRectZero];
-    _ground.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    _ground.userInteractionEnabled = NO;
+    _ground.autoresizingMask       = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [self prepareToBringTheRoomButtonBack];
     [self prepareTheMonitor];
     [_rightPanel.lobbyButton addTarget:self action:@selector(askToGoBackToLobby) forControlEvents:UIControlEventPrimaryActionTriggered];
@@ -219,6 +220,11 @@ static NSString* const RETURN = @"\r";
   return [presses objectsPassingTest:^BOOL(UIPress* press, BOOL* stop) {
     return press.key == nil || !self->_input->keyUp((int) press.key.keyCode);
   }];
+}
+
+- (void)presentViewController:(UIViewController*)controller animated:(BOOL)animated completion:(void (^)(void))completion {
+  [self releaseTheInput];
+  [super presentViewController:controller animated:animated completion:completion];
 }
 
 - (void)releaseTheInput {

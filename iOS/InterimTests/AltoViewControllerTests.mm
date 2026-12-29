@@ -199,6 +199,12 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertFalse(_paced->pacer()->isAnyKeyDown());
 }
 
+- (void)testReleasesTheKeysHeldWhenAQuestionOpens {
+  [_controller pressesBegan:_pressesOfA withEvent:nil];
+  [_controller askToLeaveAndThen:^{}];
+  XCTAssertFalse(_paced->pacer()->isAnyKeyDown());
+}
+
 - (void)testTakesTheKeysAgainWhenTheAppStoppedBeingActiveWithCommandHeld {
   [_controller pressesBegan:[NSSet setWithObject:[[KeyPressFake alloc] initWithKeyCode:UIKeyboardHIDUsageKeyboardLeftGUI]] withEvent:nil];
   [self stopBeingActive];
@@ -814,6 +820,15 @@ static std::string folderWithTheBackgroundImage() {
 - (void)hideTheRoomButton {
   [_controller hideTheRoomButtonOrBringItBack];
   [_controller.view layoutIfNeeded];
+}
+
+- (void)testTheMarginsOfTheRoomTakeTheHoldWithABackgroundChosenToo {
+  RoomScreensView* roomScreens = [self showARoom];
+  [[self rightPanelOf:_controller].appearanceView.background chooseAt:2];
+  [[self rightPanelOf:_controller].appearanceView.background sendActionsForControlEvents:UIControlEventValueChanged];
+  [_controller.panels closeAtEdge:Edge::RIGHT];
+  roomScreens.frame = CGRectInset(_controller.view.bounds, 60, 60);
+  XCTAssertEqual([_controller.view hitTest:CGPointMake(30, 300) withEvent:nil], _controller.view);
 }
 
 - (void)testHoldingStillBringsTheRoomButtonBack {
