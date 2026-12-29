@@ -42,6 +42,7 @@ RoomPanelChecks::RoomPanelChecks(const BrowserTests& tests) :
 
 void RoomPanelChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testPanelHasTheNameTheButtonsAndTheParts(report); });
+  checks.add([this](Report& report) { testInfoStartsFoldedOnASmallPage(report); });
   checks.add([this](Report& report) { testTabOpensThePanelAndItsCloseGivesItBack(report); });
   checks.add([this](Report& report) { testTabHidesWithTheTitleBarsAndStillOpensThePanel(report); });
   checks.add([this](Report& report) { testPageWithNoRoomLeadsToTheLobby(report); });
@@ -62,6 +63,16 @@ void RoomPanelChecks::testPanelHasTheNameTheButtonsAndTheParts(Report& report) c
   report.check("room: with no bar above it, the panel has the name of the room, its buttons with an icon each, and its parts, with Appearance the last and closed",
                shown.stringify() == R"json({"masthead":false,"name":["Two"],"buttons":["Lobby","Overview","Pause","Snapshot","Its story"],"drawn":true,"parts":["Info","Help","Using Interim","Appearance"],"open":["Info","Help"]})json", shown.stringify());
   room->checkNoPageErrors(report);
+}
+
+void RoomPanelChecks::testInfoStartsFoldedOnASmallPage(Report& report) const {
+  for (const Device& device : { Device::IPHONE_15_PORTRAIT, Device::window(700, 900), Device::window(900, 500) }) {
+    const auto room = roomOfTwo(device);
+    room->page().click("#roomPanelToggle");
+    const JSON open = room->page().evaluate(PANEL)["open"];
+    report.check("room: on the " + device.name() + " the panel starts with Info folded, so the help is what shows", open == JSON::array({ "Help" }), open.stringify());
+    room->checkNoPageErrors(report);
+  }
 }
 
 void RoomPanelChecks::testTabOpensThePanelAndItsCloseGivesItBack(Report& report) const {

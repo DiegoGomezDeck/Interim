@@ -27,6 +27,8 @@ private:
 
   void testPanelHasTheNameTheButtonsAndTheParts(Report& report) const;
 
+  void testInfoStartsFoldedOnASmallPage(Report& report) const;
+
   void testTabOpensThePanelAndItsCloseGivesItBack(Report& report) const;
 
   void testTabHidesWithTheTitleBarsAndStillOpensThePanel(Report& report) const;
