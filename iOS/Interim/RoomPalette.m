@@ -1,6 +1,5 @@
 #import "RoomPalette.h"
 
-static const CGFloat FULL_COMPONENT      = 255;
 static const CGFloat VEIL_ALPHA          = 0.65;
 static const CGFloat HEADER_ALPHA        = 0.3;
 static const CGFloat BUTTON_ALPHA        = 0.45;
@@ -9,56 +8,12 @@ static const CGFloat LINE_ALPHA          = 0.28;
 
 @implementation RoomPalette
 
-+ (UIColor*)red:(int)red green:(int)green blue:(int)blue {
-  return [UIColor colorWithRed:red / FULL_COMPONENT green:green / FULL_COMPONENT blue:blue / FULL_COMPONENT alpha:1];
-}
-
 + (UIColor*)colorOf:(int)rgb {
   return [self red:rgb >> 16 green:(rgb >> 8) & 0xff blue:rgb & 0xff];
 }
 
-+ (UIColor*)background {
-  return [self red:0x12 green:0x14 blue:0x17];
-}
-
-+ (UIColor*)surface {
-  return [self red:0x1b green:0x1e blue:0x23];
-}
-
-+ (UIColor*)highSurface {
-  return [self red:0x23 green:0x27 blue:0x2e];
-}
-
-+ (UIColor*)edge {
-  return [self red:0x2e green:0x33 blue:0x3b];
-}
-
-+ (UIColor*)text {
-  return [self red:0xe6 green:0xe8 blue:0xeb];
-}
-
-+ (UIColor*)secondaryText {
-  return [self red:0xd0 green:0xd4 blue:0xda];
-}
-
-+ (UIColor*)muted {
-  return [self red:0x9a green:0xa1 blue:0xab];
-}
-
 + (UIColor*)faint {
   return [self red:0x6b green:0x72 blue:0x7c];
-}
-
-+ (UIColor*)accent {
-  return [self red:0x8a green:0xb4 blue:0xff];
-}
-
-+ (UIColor*)danger {
-  return [self red:0xff green:0x66 blue:0x66];
-}
-
-+ (UIColor*)beige {
-  return [self red:0xe6 green:0xdb blue:0xc0];
 }
 
 + (UIColor*)unfocusedTitle {

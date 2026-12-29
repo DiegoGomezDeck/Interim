@@ -34,7 +34,7 @@ static const CGFloat SIDE      = 4;
   if (enabled) {
     return [self lookOf:title words:RoomPalette.background ground:RoomPalette.accent border:RoomPalette.accent];
   }
-  return [self lookOf:title words:RoomPalette.faint ground:RoomPalette.highSurface border:RoomPalette.edge];
+  return [self lookOf:title words:RoomPalette.faint ground:RoomPalette.highSurface border:RoomPalette.border];
 }
 
 + (UIButtonConfiguration*)lookOf:(NSString*)title words:(UIColor*)words ground:(UIColor*)ground border:(UIColor*)border {

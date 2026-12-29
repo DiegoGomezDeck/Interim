@@ -7,7 +7,7 @@ one to the other (Rooms).
 
 ## Panels
 
-The colours of the room are in `RoomPalette`: the light blue of what is chosen or can be tapped, the red of a warning and the grays; the lobby's are in `LobbyPalette`. `TileButton` is a button with an icon over its name, and `PanelPartView` a part that folds.
+The colours that the lobby and the room share are in `InterimPalette`: the light blue of what is chosen or can be tapped, the red of a warning, the grays and the beige of the Alto's plastic; `RoomPalette` and `LobbyPalette` add those of their own. `TileButton` is a button with an icon over its name, and `PanelPartView` a part that folds.
 
 Every button looks pressed while a finger holds it, and for at least 0.2 seconds, so that a quick tap can be seen, also in a video of the screen; its action never waits for the look
 (`PressedLook`, which covers it with a `PressedVeil`: light blue, or white where the button is light blue already). A button made by hand needs one line, `[PressedLook follow:button]`; those of

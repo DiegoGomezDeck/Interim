@@ -1,27 +1,7 @@
-#import <UIKit/UIKit.h>
+#import "InterimPalette.h"
 
-@interface LobbyPalette : NSObject
+@interface LobbyPalette : InterimPalette
 
-+ (UIColor*)background;
-
-+ (UIColor*)beige;
-
-+ (UIColor*)panel;
-
-+ (UIColor*)surface;
-
-+ (UIColor*)highSurface;
-
-+ (UIColor*)border;
-
-+ (UIColor*)text;
-
-+ (UIColor*)secondaryText;
-
-+ (UIColor*)muted;
-
-+ (UIColor*)accent;
-
-+ (UIColor*)danger;
+@property(class, nonatomic, readonly) UIColor* panel;
 
 @end
