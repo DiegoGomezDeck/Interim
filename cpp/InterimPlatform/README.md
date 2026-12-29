@@ -32,11 +32,8 @@ library (files, exceptions).
 - `screen/`: `ScreenText` finds a text on the Alto's screen by drawing it with an `ALFont`, a font in the .AL format of the
   Hardware Manual's CONVERT instruction, as a `TextImage`. `SwatTitle`
   tells whether the title of Swat, the debugger, is on it.
-- `printing/`: `PrintedPageRows` stands a Dover sheet (`cpp/Interim/dover/PrintedPage`) up as the paper comes out,
-  1-bit rows with 0 for black: the first scan-line is the leftmost column and its first bit the bottom pixel.
-  `PrintedPagePNG` writes those rows as a PNG, with the sheet's bits per inch in `pHYs`. `PrintedPagesPDF` writes sheets as
-  a PDF 1.4 of Letter pages, each sheet's rows an uncompressed 1-bit image placed at its bits per inch from the bottom
-  left corner, not scaled to fit.
+- `printing/`: `PrintedPageRows` are the bytes of the `SheetPixels` of a Dover sheet (`cpp/InterimHost`), and `PrintedPagePNG` writes them as a PNG, with the
+  sheet's bits per inch in `pHYs`. `PrintedPagesPDF` gives the PDF that `SheetsPDF` (`cpp/InterimHost`) writes as a list of bytes, a `ByteList`.
 - `network/`: `UDPSocket` is a non-blocking IPv4 UDP socket bound to a port, that sends a datagram to an endpoint and
   receives the next one waiting with its source; `PacketDatagram` is the `UDPEncapsulationFrame` datagram of a packet
   and the packet a datagram delivers to a receiver. `PacketSocket` is a `UDPSocket` that sends a packet to each of its
@@ -85,11 +82,9 @@ library (files, exceptions).
   `room-operator <restricted> <room.json> <script> [<snapshot>]`.
   `HeadlessRoom` is that room running, and `ProgressRoom`, its Decorator, says each 5% of the script's cycles that it has
   run. `./build-ivy-pack.sh` builds the IFS pack with it.
-  `RoomSessions` are the `RunSession`s of a room, or of one lane of it, in its order: what its focus, its turns and its cable need of them, which one halted, if
-  any, by its label for whoever cannot go on with it, and the snapshot of them all. The three hosts run their Altos through it.
-  `RunningRoom` is a room a person watches and works at, apart from its platform: it steps the Altos through the `RoomRunner` it is given, holds the
-  `RoomStage`, the `RoomInput` and the pointer of the focused one, pauses and resumes them all, turns each off and on, and takes their snapshot, refused while one has
-  halted. A platform gives it a `RunningMachine` for each Alto, its `RunSession` and how it shows its power, and its speaker, clock, lock and runner.
+  `RunSessions` are the `RunSession`s of a room, or of one lane of it, in its order: the `InterimSession` of each, for the `RoomSessions` of `cpp/InterimHost`, and
+  the snapshot of them all. The three hosts take it through them. `RoomSnapshots` (`snapshots/`) takes the one of a `RunningRoom`, with the room locked and its cable
+  silent, and refuses it while an Alto has halted.
   `RunSession` is a `Run` running: its `InterimSession`, of the run's system, control RAM, host address and Trident
   board, with the run's `RunPacks` in its drives, which outlive it, and the Dover of a run that prints. The host gives the PROMs, where the restricted
   resources are and the `InterimSessionHost`, and may ask for the pack in a Diablo drive, as the web's downloads do; the cable, the displays and the clock stay with it.

@@ -15,7 +15,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `PacedInput` between them, then shows the host the frame,
   the speed once a second, the frame's activity and, once, the halt. A host is an Adapter (`InterimMachine_iOS`, `InterimMachine_Emscripten`, one for each Alto of a room): it calls
   `step()` from its frame loop (`CADisplayLink`, the browser's main loop), draws `screen()`, feeds `input()` and connects its audio output with
-  `connectAudioSink`. `plugAudioDAC` puts the audio DAC in the Alto: without it, what a program stores at 177776B is not heard nor counted. `plugLoudspeaker` plugs its `Loudspeaker` into the Alto's utility port, which has nothing plugged into it until then. `plugIntoCable` plugs the Alto's Ethernet into an `EthernetCable`, a `PacketEncapsulation` whose
+  `connectAudioSink`. A new host starts from `InterimMachine`, an abstract class that already tells the time and shows the printed sheets: it fills in `showPower`, `showSheet`
+  and the steps of `InterimSessionHost`, and calls `showWhatItStartsWith` (Template Method) once its session is open. `plugAudioDAC` puts the audio DAC in the Alto: without it, what a program stores at 177776B is not heard nor counted. `plugLoudspeaker` plugs its `Loudspeaker` into the Alto's utility port, which has nothing plugged into it until then. `plugIntoCable` plugs the Alto's Ethernet into an `EthernetCable`, a `PacketEncapsulation` whose
   `receivePending()` the session calls before each frame's cycles (`UDPEncapsulation` in `cpp/InterimPlatform` is one);
   until then it is plugged into `NoEthernetCable` (Null Object). `powerOff()` and `powerOn()` turn the Alto off and on alone:
   off, `isOff()`, it is halted for whoever steps it, its screen is black, the packet it was sending is cut
@@ -49,7 +50,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   (Strategy, one per edge) does the geometry. `EdgeSwipe` tells the `PanelChange` (Command) a swipe makes: one from an
   edge towards the middle shows its panel, one on an open panel back towards its edge hides it.
   `ButtonRowLayout` puts equal buttons side by side in an area, spacing apart, and finds the column under a point;
-  `HeldTouches` holds the button each finger touches and tells its `ButtonListener` when the first finger touches a
+  `HeldTouches` holds the button each finger touches and tells the `ButtonListener` it is given when the first finger touches a
   button and when the last lifts.
   `MouseButtonsLayout` puts RED, YELLOW and BLUE side by side in an area, apart by the gaps of the keyboard's keys, and
   finds the button under a point; `MouseButtonTouches` holds the button each finger touches and tells its
@@ -78,7 +79,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   the `Alto` to run; the `Alto` halts at what is not emulated yet, or at what its microcode does wrong (an undefined
   ALUF, BANKSEL 3, the disk's STROBE without SENDADR or INCRECNO past the last record), and keeps why: running it throws
   nothing.
-- Runs (`session/`): `SystemName` (the core's `AltoSystem` a run names, `AltoISystem` or `AltoIIXMSystem`, with its PROMs, system
+- Runs (`session/`): `RunAssembly` (the `InterimSession` of a run with its system, control RAM and boards; then the audio DAC, loudspeaker or
+  HyType printer it plugs in, and whether it waits for its power button: a host loads the packs), `SystemName` (the core's `AltoSystem` a run names, `AltoISystem` or `AltoIIXMSystem`, with its PROMs, system
   type and main memory), `ControlRAMSize` (`1K` or `3K`, as a run names it), `BlankTridentGeometry` (the `PackGeometry`
   of the blank Trident pack a run names, `blank T-80` or `blank T-300`). `HostAddressProposal` proposes the Ethernet host address a host
   asks for when it starts a run on the cable: the one the run names, or one from 1 to 375B that a `RandomSource`
@@ -126,6 +128,9 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   The manual does not say where the paper sits or how long an operation takes. The choices: the carriage's left margin is an inch to
   the left of the sheet, which centres Gypsy's text; the first line is an inch below its top; and the printer is always ready, so it prints as fast as
   the program asks, faster than the real one.
+- Printed sheets (`printing/`): `SheetPixels` stands a Dover sheet (`cpp/Interim/dover/PrintedPage`) up as the paper comes out, 1-bit rows with 0 for black: the
+  first scan-line is the leftmost column and its first bit the bottom pixel. `SheetsPDF` writes sheets, byte by byte to a `ByteSink`, as a PDF 1.4 of Letter
+  pages, each sheet's rows an uncompressed 1-bit image placed at its bits per inch from the bottom left corner, not scaled to fit.
 - Activity (`activity/`): `AltoHardwareActivity`, `DiabloLights`, `TaskTitle` (the name and the manual's title of each task), `TaskGroup` (emulator, disk, display...; `all` lists them in the order a host shows them), `HeadsPlace` (where the heads of a drive are, as text), `ActivityJSON` (one frame
   for the card of the web) and `ActivityReport` (the same frame for the card of the iOS app: an `ActivityGroup` for each bar, with its share of the cycles, an `ActivityDrive`
   for each drive, with its lamps and heads, and the `ActivityDetail`s of the emulator, the tasks and the DAC). `AltoHardwareActivity::groupPercent` gives the shares
@@ -183,6 +188,11 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `HostTurns` at each frame of the host, on its thread, with a `NoRoomLock`, and `LaneThreads`, a `LaneThread` for each lane, which holds
   the lane's `LaneLock` while it steps it at the frames of a `FrameTimer` of its own. The host makes those timers, each on a thread of its
   own (`FrameTimers`, Abstract Factory): it is all a platform has to give.
+- Running room (`room/`): `RoomSessions` are the `InterimSession`s of a room, or of one lane of it, in its order: what its focus, its turns and its cable need of
+  them, and which one halted, if any, by its label for whoever cannot go on with it. The three hosts run their Altos through it.
+  `RunningRoom` is a room a person watches and works at, apart from its platform: it steps the Altos through the `RoomRunner` it is given, holds the
+  `RoomStage`, the `RoomInput` and the pointer of the focused one, pauses and resumes them all, and turns each off and on. A platform gives it a `RunningMachine`
+  for each Alto, its `InterimSession` and how it shows its power, and its speaker, clock, lock and runner.
 - Room lists (`room/`): `RoomCatalogue` reads the room files of a `RunFolder` (sorted and filtered as
   `RunCatalogue::catalogueFiles` lists run files), each with `RoomJSON`, and leaves
   out, saying why, a room it refuses; the web lobby and the iOS app's list show its rooms before the
@@ -237,6 +247,7 @@ folder is split into subfolders by the decision each hides, as the core is:
 - `room/`: which Alto of a room a host's input goes to and is heard, and where each Alto of a room is on a page.
 - `lobby/`: the cards of the lobby and where their parts go, as the iOS app shows them.
 - `help/`: the help of a room or a run, its steps and its turns, as every host shows it.
+- `printing/`: the sheets an Alto printed as a PDF.
 - `hytype/`: the HyType daisy-wheel printer and its paper.
 - `credits/`: who wrote, preserved and published the PROMs, packs and manuals, and where each pack and PROM comes from, as every host shows it.
 - `panels/`: the panels and what they show; only iOS lays them out, the web shows `MarkedText` too.
