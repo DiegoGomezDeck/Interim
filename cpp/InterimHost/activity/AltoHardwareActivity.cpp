@@ -11,17 +11,21 @@
 AltoHardwareActivity::AltoHardwareActivity(AltoHardware* alto) :
   _alto(alto),
   _tasks(),
-  _disks(),
-  _tridents(),
   _audio(),
   _countingFunctions(),
   _countingPacks(),
-  _isLoaded(),
-  _isTridentLoaded(),
   _countingSinks(),
   _frameStartCycles(0),
   _frameStartNovaPC(0)
 {
+  for (int drive = 0; drive < DRIVES; drive++) {
+    _disks[drive]    = new DiskActivity();
+    _isLoaded[drive] = false;
+  }
+  for (int drive = 0; drive < TRIDENT_DRIVES; drive++) {
+    _tridents[drive]        = new DiskActivity();
+    _isTridentLoaded[drive] = false;
+  }
   countEveryTaskButTheEmulator();
   startFrame();
 }
@@ -35,6 +39,12 @@ AltoHardwareActivity::~AltoHardwareActivity() {
   }
   for (CountingAudioSink* sink : _countingSinks) {
     delete sink;
+  }
+  for (const DiskActivity* disk : _disks) {
+    delete disk;
+  }
+  for (const DiskActivity* trident : _tridents) {
+    delete trident;
   }
 }
 
@@ -52,12 +62,12 @@ void AltoHardwareActivity::count(Task task) {
 DiskPack* AltoHardwareActivity::counting(DiskUnit unit, DiskPack* pack) {
   const int drive  = (int) unit;
   _isLoaded[drive] = true;
-  return counting(pack, &_disks[drive]);
+  return counting(pack, _disks[drive]);
 }
 
 DiskPack* AltoHardwareActivity::countingTrident(int drive, DiskPack* pack) {
   _isTridentLoaded[drive] = true;
-  return counting(pack, &_tridents[drive]);
+  return counting(pack, _tridents[drive]);
 }
 
 DiskPack* AltoHardwareActivity::counting(DiskPack* pack, DiskActivity* activity) {
@@ -116,11 +126,11 @@ bool AltoHardwareActivity::isNovaPCMoving() const {
 
 DiabloLights AltoHardwareActivity::lights(DiskUnit unit) const {
   const int drive = (int) unit;
-  return DiabloLights(_isLoaded[drive], _disks[drive], _tasks.cycles(Task::KWD));
+  return DiabloLights(_isLoaded[drive], *_disks[drive], _tasks.cycles(Task::KWD));
 }
 
 TridentLights AltoHardwareActivity::tridentLights(int drive) const {
-  return TridentLights(_isTridentLoaded[drive], _tridents[drive]);
+  return TridentLights(_isTridentLoaded[drive], *_tridents[drive]);
 }
 
 int AltoHardwareActivity::dacSamples() const {
@@ -129,11 +139,11 @@ int AltoHardwareActivity::dacSamples() const {
 
 void AltoHardwareActivity::startFrame() {
   _tasks.clear();
-  for (DiskActivity& disk : _disks) {
-    disk.clear();
+  for (DiskActivity* const disk : _disks) {
+    disk->clear();
   }
-  for (DiskActivity& trident : _tridents) {
-    trident.clear();
+  for (DiskActivity* const trident : _tridents) {
+    trident->clear();
   }
   _audio.clear();
   _frameStartCycles = _alto->clock()->cycles();

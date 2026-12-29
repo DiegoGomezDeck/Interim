@@ -30,8 +30,8 @@ private:
 
   AltoHardware* const                         _alto;
   TaskActivity                                _tasks;
-  DiskActivity                                _disks[DRIVES];
-  DiskActivity                                _tridents[TRIDENT_DRIVES];
+  DiskActivity*                               _disks[DRIVES];
+  DiskActivity*                               _tridents[TRIDENT_DRIVES];
   AudioActivity                               _audio;
   std::vector<CountingTaskSpecificFunctions*> _countingFunctions;
   std::vector<CountingDiskPack*>              _countingPacks;
