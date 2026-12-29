@@ -37,6 +37,7 @@ private:
   void testDrawsThemWithTheTitleBarsAndTheRoomButtonOffToo(Report& report) const;
 
   void testDrawsEachAltoAroundItsScreenAsChosen(Report& report) const;
+  void testGoesToTheOverviewWhenADrawingIsChosen(Report& report) const;
 
   void testDrawsTheDevicesWithEachDrawnAlto(Report& report) const;
 

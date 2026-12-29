@@ -99,6 +99,13 @@ void RoomStage::drawAltosAs(AltoPortrait portrait) {
   _portrait = portrait;
 }
 
+void RoomStage::choosePortrait(AltoPortrait portrait) {
+  drawAltosAs(portrait);
+  if (portrait != AltoPortrait::SCREEN && !showsTheWholeRoom(_stop)) {
+    stopAt(isRoomOfOne() ? _stopBeforeAlone : RoomStop::OVERVIEW);
+  }
+}
+
 AltoDrawing RoomStage::drawingAt(RoomStop stop) const {
   return AltoDrawing::of(showsTheWholeRoom(stop) ? _portrait : AltoPortrait::SCREEN, _page.alto(), false);
 }

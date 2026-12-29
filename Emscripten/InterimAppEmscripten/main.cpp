@@ -301,6 +301,12 @@ static void drawRoomAltosAs(int portrait) {
   }
 }
 
+static void chooseRoomAltos(int portrait) {
+  if (roomPage != nullptr) {
+    roomPage->stage()->choosePortrait(static_cast<AltoPortrait>(portrait));
+  }
+}
+
 static bool isRoomWired() {
   return roomPage != nullptr && roomPage->stage()->isWired();
 }
@@ -591,6 +597,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("wireRoom", &wireRoom);
   emscripten::function("isRoomWired", &isRoomWired);
   emscripten::function("drawRoomAltosAs", &drawRoomAltosAs);
+  emscripten::function("chooseRoomAltos", &chooseRoomAltos);
   emscripten::function("isRoomWiringShown", &isRoomWiringShown);
   emscripten::function("showRoomWiring", &showRoomWiring);
   emscripten::function("tapRoom", &tapRoom);

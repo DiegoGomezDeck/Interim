@@ -158,3 +158,47 @@ TEST_CASE("RoomSchematic drops from the cable to the top of each Alto, or of the
     }
   }
 }
+
+TEST_CASE("RoomStage goes to the overview when a drawing of the Altos is chosen, the one already chosen too, from an Alto with the focus or alone") {
+  for (const AltoPortrait portrait : DRAWN) {
+    for (const bool isAlone : { false, true }) {
+      for (const AltoPortrait before : { AltoPortrait::SCREEN, portrait }) {
+        MachineFocusSpy focus;
+        RoomStage       stage(&focus, 2, ALTO);
+        open(IPAD_LANDSCAPE, 2, before, &stage);
+        stage.focus(1);
+        if (isAlone) {
+          stage.toggleAlone(1);
+        }
+        stage.choosePortrait(portrait);
+        CHECK(stage.stop() == RoomStop::OVERVIEW);
+        CHECK_FALSE(stage.focused().has_value());
+        CHECK(focus.focuses().back() == MachineFocusSpy::OVERVIEW);
+        CHECK_FALSE(stage.drawing().empty());
+      }
+    }
+  }
+}
+
+TEST_CASE("RoomStage leaves the only Alto of a room no longer alone when a drawing of it is chosen, and with the focus") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 1, ALTO);
+  open(IPAD_LANDSCAPE, 1, AltoPortrait::SCREEN, &stage);
+  stage.toggleAlone(0);
+  stage.choosePortrait(AltoPortrait::WHOLE);
+  CHECK(stage.stop() == RoomStop::FILL);
+  CHECK(stage.focused() == 0);
+  CHECK_FALSE(stage.drawing().empty());
+}
+
+TEST_CASE("RoomStage stays where it is when only the screens of the Altos are chosen, and when a drawing is chosen in the overview") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 2, ALTO);
+  open(IPAD_LANDSCAPE, 2, AltoPortrait::WHOLE, &stage);
+  stage.choosePortrait(AltoPortrait::WITH_KEYBOARD);
+  CHECK(focus.focuses().empty());
+  stage.focus(1);
+  stage.choosePortrait(AltoPortrait::SCREEN);
+  CHECK(stage.focused() == 1);
+  CHECK(stage.stop() == RoomStop::FILL);
+}

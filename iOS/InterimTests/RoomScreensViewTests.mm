@@ -426,6 +426,14 @@ static const CGFloat  ROUNDING      = 0.01;
   [self checkScreen:_secondScreen isAt:_stage->placement().frameOf(1)];
 }
 
+- (void)testGoesBackToTheOverviewAndSaysSoWhenADrawingOfTheAltosIsChosen {
+  [_view tapAt:[self middleOf:_secondScreen]];
+  [_view choosePortrait:AltoPortrait::WHOLE];
+  XCTAssertFalse(_stage->focused().has_value());
+  XCTAssertTrue(_view.portrait == AltoPortrait::WHOLE);
+  XCTAssertEqual(_recorder.changes, 2);
+}
+
 - (void)testListensForTapsAndPinchesOnTheRoomButNotOnItsTitlesAndCards {
   XCTAssertEqual(_view.gestureRecognizers.count, (NSUInteger) 2);
   XCTAssertTrue([_view.gestureRecognizers[0] isKindOfClass:UITapGestureRecognizer.class]);

@@ -25,6 +25,7 @@ void RoomSchematicChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testDrawsTheDevicesOfTheOnlyAltoOfARun(report); });
   checks.add([this](Report& report) { testDrawsThemWithTheTitleBarsAndTheRoomButtonOffToo(report); });
   checks.add([this](Report& report) { testDrawsEachAltoAroundItsScreenAsChosen(report); });
+  checks.add([this](Report& report) { testGoesToTheOverviewWhenADrawingIsChosen(report); });
   checks.add([this](Report& report) { testDrawsTheDevicesWithEachDrawnAlto(report); });
   checks.add([this](Report& report) { testNamesEachDrawnAltoOnItsMonitor(report); });
   checks.add([this](Report& report) { testOffersNothingWhereThereIsNothingToDraw(report); });
@@ -151,6 +152,33 @@ void RoomSchematicChecks::testDrawsEachAltoAroundItsScreenAsChosen(Report& repor
                  screen["shadows"] == JSON(0) && withKeyboard["shadows"].asNumber() >= 5 && whole["shadows"].asNumber() > withKeyboard["shadows"].asNumber(), JSON::array({ screen, withKeyboard, whole }).stringify());
     room->checkNoPageErrors(report);
   }
+}
+
+void RoomSchematicChecks::testGoesToTheOverviewWhenADrawingIsChosen(Report& report) const {
+  const std::string look = "() => ({ inOverview: document.getElementById('roomOverview').disabled, isDrawn: document.querySelectorAll('#altoDrawing rect').length > 0 })";
+  const auto        room  = roomOf(WIRED, Device::window(1440, 900));
+  const auto        focus = [&room]() {
+    room->page().click("#altoScreen1");
+    room->page().waitForTimeout(MOVE_MILLIS);
+  };
+  const auto choose = [&room, &look](const std::string& value) {
+    room->page().click("#roomAltos label:has([value='" + value + "'])");
+    room->page().waitForTimeout(MOVE_MILLIS);
+    return room->page().evaluate(look);
+  };
+  openTheAppearance(*room);
+  focus();
+  const JSON focused = room->page().evaluate(look);
+  const JSON chosen  = choose("2");
+  focus();
+  const JSON same = choose("2");
+  focus();
+  const JSON screen   = choose("0");
+  const JSON away     = JSON::object({ { "inOverview", false }, { "isDrawn", false } });
+  const JSON overview = JSON::object({ { "inOverview", true }, { "isDrawn", true } });
+  report.check("room: choosing a drawing of the Altos with one focused goes to the overview, the drawing already chosen too, and choosing their screens stays where it is",
+               focused == away && chosen == overview && same == overview && screen == away, JSON::array({ focused, chosen, same, screen }).stringify());
+  room->checkNoPageErrors(report);
 }
 
 void RoomSchematicChecks::testDrawsTheDevicesWithEachDrawnAlto(Report& report) const {

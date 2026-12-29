@@ -1437,7 +1437,12 @@
         Module.showRoomWiring(event.target.checked);
         moveTheRoomForWhatShows();
       });
-      document.getElementById("roomAltos").addEventListener("change", moveTheRoomForWhatShows);
+      document.querySelectorAll("[name=roomAltos]").forEach(function(choice) {
+        choice.addEventListener("click", function() {
+          Module.chooseRoomAltos(Number(choice.value));
+          moveTheRoomForWhatShows();
+        });
+      });
       document.getElementById("roomTitles").addEventListener("change", showOrHideTheTitles);
       document.getElementById("roomPanelToggle").addEventListener("click", openOrCloseThePanel);
       document.getElementById("closeRoomPanel").addEventListener("click", closeThePanel);

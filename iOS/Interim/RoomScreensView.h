@@ -57,5 +57,6 @@ class RoomStage;
 - (void)openCardOfMachine:(NSInteger)machine;
 
 - (void)showOverview;
+- (void)choosePortrait:(AltoPortrait)portrait;
 
 @end

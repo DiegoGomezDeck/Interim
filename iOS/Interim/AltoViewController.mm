@@ -90,7 +90,7 @@ static NSString* const RETURN = @"\r";
     [_rightPanel.appearanceView.wiringSwitch addTarget:self action:@selector(showTheChosenWiring) forControlEvents:UIControlEventValueChanged];
     [_rightPanel.keyboardButton addTarget:self action:@selector(openOrCloseTheKeyboard) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.keysetButton addTarget:self action:@selector(openOrCloseTheKeyset) forControlEvents:UIControlEventPrimaryActionTriggered];
-    [_rightPanel.appearanceView.altos addTarget:self action:@selector(showTheChosenPortrait) forControlEvents:UIControlEventValueChanged];
+    [_rightPanel.appearanceView.altos addTarget:self action:@selector(portraitChosen) forControlEvents:UIControlEventValueChanged];
     [_rightPanel.appearanceView.background addTarget:self action:@selector(showTheChosenBackground) forControlEvents:UIControlEventValueChanged];
     [_rightPanel.appearanceView.border addTarget:self action:@selector(showTheChosenBorder) forControlEvents:UIControlEventValueChanged];
     [_keyboard.pasteButton addTarget:self action:@selector(pasteFromClipboard) forControlEvents:UIControlEventPrimaryActionTriggered];
@@ -384,8 +384,16 @@ static NSString* const RETURN = @"\r";
   }
 }
 
+- (AltoPortrait)chosenPortrait {
+  return static_cast<AltoPortrait>(_rightPanel.appearanceView.altos.chosenIndex);
+}
+
+- (void)portraitChosen {
+  [_roomScreens choosePortrait:self.chosenPortrait];
+}
+
 - (void)showTheChosenPortrait {
-  _roomScreens.portrait = static_cast<AltoPortrait>(_rightPanel.appearanceView.altos.chosenIndex);
+  _roomScreens.portrait = self.chosenPortrait;
 }
 
 - (void)showTheChosenBorder {

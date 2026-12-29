@@ -120,6 +120,12 @@ static const CGFloat        CARD_MARGINS = 8;
   [self showTheStage];
 }
 
+- (void)choosePortrait:(AltoPortrait)portrait {
+  _portrait = portrait;
+  _stage->choosePortrait(portrait);
+  [self showTheStage];
+}
+
 - (void)fitTheStage {
   const PageRect page = PageGeometry::rectOf(self.bounds);
   _stage->resize(page, page, self.traitCollection.displayScale);

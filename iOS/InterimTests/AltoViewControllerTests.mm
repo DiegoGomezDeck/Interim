@@ -791,6 +791,19 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertFalse(_stage->drawing().empty());
 }
 
+- (void)testADrawingOfTheAltosChosenInTheAppearanceGoesToTheOverviewTheOneAlreadyChosenToo {
+  LookChoiceSwatches* altos = [self rightPanelOf:_controller].appearanceView.altos;
+  [self showAWiredRoom];
+  for (int time = 0; time < 2; time++) {
+    _stage->focus(1);
+    [altos chooseAt:2];
+    XCTAssertFalse(_stage->focused().has_value());
+  }
+  _stage->focus(1);
+  [altos chooseAt:0];
+  XCTAssertEqual(_stage->focused().value_or(-1), 1);
+}
+
 - (void)testTheSwitchOfTheAppearanceIsOffWhereTheDevicesWouldMakeTheAltosMuchSmallerUntilItIsTurnedOn {
   RoomScreensView* roomScreens = [self showAWiredRoom];
   UISwitch*        wiring      = [self rightPanelOf:_controller].appearanceView.wiringSwitch;

@@ -128,6 +128,8 @@ public:
 
   void drawAltosAs(AltoPortrait portrait);
 
+  void choosePortrait(AltoPortrait portrait);
+
   bool hasNamesOnTheMonitors() const;
 
   std::vector<DrawnBox> drawing() const;
