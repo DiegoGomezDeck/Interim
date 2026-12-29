@@ -2,8 +2,6 @@
 
 #include "SharedConversions.hpp"
 
-#include <algorithm>
-
 
 RoomSchematic::RoomSchematic(const PageRect& page, const ScreenPlacement& placement, const RoomWiring& wiring) :
   _page(page),
@@ -99,6 +97,10 @@ std::vector<PlacedDevice> RoomSchematic::devices() const {
 }
 
 bool RoomSchematic::reaches(const PageRect& place) const {
-  const std::vector<PlacedDevice> placed = devices();
-  return std::any_of(placed.begin(), placed.end(), [&place](const PlacedDevice& device) { return device.frame().meets(place); });
+  for (const PlacedDevice& device : devices()) {
+    if (device.frame().meets(place)) {
+      return true;
+    }
+  }
+  return false;
 }

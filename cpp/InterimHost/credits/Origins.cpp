@@ -1,7 +1,5 @@
 #include "Origins.hpp"
 
-#include <algorithm>
-
 
 const std::string Origins::ALTO_FILES   = "alto_files";
 const std::string Origins::BITSAVERS    = "Bitsavers: PROMs and packs";
@@ -184,11 +182,24 @@ std::vector<std::string> Origins::packsOf(const Run& run) {
 }
 
 void Origins::addOnce(std::vector<Origin>* origins, const std::vector<Origin>& known, const std::string& path) {
-  const auto isOfThePath = [&path](const Origin& origin) { return origin.path() == path; };
-  const auto found       = std::find_if(known.begin(), known.end(), isOfThePath);
-  if (found != known.end() && std::none_of(origins->begin(), origins->end(), isOfThePath)) {
-    origins->push_back(*found);
+  if (has(*origins, path)) {
+    return;
   }
+  for (const Origin& origin : known) {
+    if (origin.path() == path) {
+      origins->push_back(origin);
+      return;
+    }
+  }
+}
+
+bool Origins::has(const std::vector<Origin>& origins, const std::string& path) {
+  for (const Origin& origin : origins) {
+    if (origin.path() == path) {
+      return true;
+    }
+  }
+  return false;
 }
 
 Origin Origins::pack(const std::string& path, const std::string& site, const std::string& account, const std::string& link) {

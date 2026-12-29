@@ -40,6 +40,8 @@ private:
 
   static std::vector<std::string> packsOf(const Run& run);
 
+  static bool has(const std::vector<Origin>& origins, const std::string& path);
+
   static void addOnce(std::vector<Origin>* origins, const std::vector<Origin>& known, const std::string& path);
 
 public:

@@ -4,8 +4,6 @@
 #include "help/StepsLeft.hpp"
 #include "help/TextScanner.hpp"
 
-#include <algorithm>
-
 
 const std::string HelpText::INCLUDE     = " data-include=\"";
 const std::string HelpText::INCLUDE_END = "\">";
@@ -21,12 +19,21 @@ std::vector<std::string> HelpText::sections() const {
   scanner.through(INCLUDE);
   while (!scanner.atEnd()) {
     const std::string name = scanner.through(INCLUDE_END);
-    if (std::find(names.begin(), names.end(), name) == names.end()) {
+    if (!has(names, name)) {
       names.push_back(name);
     }
     scanner.through(INCLUDE);
   }
   return names;
+}
+
+bool HelpText::has(const std::vector<std::string>& names, const std::string& name) {
+  for (const std::string& each : names) {
+    if (each == name) {
+      return true;
+    }
+  }
+  return false;
 }
 
 HelpText HelpText::with(const std::map<std::string, std::string>& sections) const {

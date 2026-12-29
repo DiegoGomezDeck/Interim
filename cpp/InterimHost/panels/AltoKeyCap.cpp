@@ -1,8 +1,5 @@
 #include "AltoKeyCap.hpp"
 
-#include <algorithm>
-#include <iterator>
-
 
 static const AltoKey SPECIAL_KEYS[] = {
   AltoKey::ESC, AltoKey::LF, AltoKey::DEL, AltoKey::TAB, AltoKey::BS, AltoKey::CTRL, AltoKey::RETURN, AltoKey::LOCK,
@@ -10,5 +7,10 @@ static const AltoKey SPECIAL_KEYS[] = {
 };
 
 bool AltoKeyCap::isSpecial() const {
-  return std::find(std::begin(SPECIAL_KEYS), std::end(SPECIAL_KEYS), key) != std::end(SPECIAL_KEYS);
+  for (const AltoKey special : SPECIAL_KEYS) {
+    if (special == key) {
+      return true;
+    }
+  }
+  return false;
 }

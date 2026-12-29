@@ -27,6 +27,8 @@ private:
 
   double gapOfTheFocused(double black, int gapsOfTheThumbnails, double leastOfTheFocused, double leastOfAThumbnail) const;
 
+  double shownZoom() const;
+
   bool followsTheShapeOfThePage() const;
 
 public:

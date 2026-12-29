@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <tuple>
 
 
 static const double SAME_ZOOMS = 10000;
@@ -41,10 +40,20 @@ const TitlePlace& ThumbnailRows::titles() const {
 }
 
 bool ThumbnailRows::isBetterThan(const ThumbnailRows& other) const {
-  const auto rankOf = [](const ThumbnailRows& thumbnails) {
-    return std::make_tuple(std::round(std::min(thumbnails.zoom(), thumbnails._focusedZoom) * SAME_ZOOMS), !thumbnails._titles->isTurned(), thumbnails.followsTheShapeOfThePage(), -thumbnails._rows.rows());
-  };
-  return rankOf(*this) > rankOf(other);
+  if (shownZoom() != other.shownZoom()) {
+    return shownZoom() > other.shownZoom();
+  }
+  if (_titles->isTurned() != other._titles->isTurned()) {
+    return other._titles->isTurned();
+  }
+  if (followsTheShapeOfThePage() != other.followsTheShapeOfThePage()) {
+    return followsTheShapeOfThePage();
+  }
+  return _rows.rows() < other._rows.rows();
+}
+
+double ThumbnailRows::shownZoom() const {
+  return std::round(std::min(zoom(), _focusedZoom) * SAME_ZOOMS);
 }
 
 bool ThumbnailRows::followsTheShapeOfThePage() const {

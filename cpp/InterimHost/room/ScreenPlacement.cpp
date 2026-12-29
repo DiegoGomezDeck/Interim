@@ -1,7 +1,5 @@
 #include "ScreenPlacement.hpp"
 
-#include <algorithm>
-
 
 static const double SAME_ZOOM = 1e-9;
 
@@ -53,9 +51,12 @@ std::optional<int> ScreenPlacement::machineAt(const PagePoint& point) const {
 }
 
 bool ScreenPlacement::reaches(const PageRect& place) const {
-  return std::any_of(_screens.begin(), _screens.end(), [&place](const auto& shown) {
-    return shown.second.frames().body().meets(place) || shown.second.title().meets(place);
-  });
+  for (const auto& [machine, screen] : _screens) {
+    if (screen.frames().body().meets(place) || screen.title().meets(place)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 bool ScreenPlacement::isLargerThan(const ScreenPlacement& other) const {

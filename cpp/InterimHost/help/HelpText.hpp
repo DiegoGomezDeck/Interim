@@ -15,6 +15,8 @@ private:
 
   const std::string _fragment;
 
+  static bool has(const std::vector<std::string>& names, const std::string& name);
+
 public:
   explicit HelpText(const std::string& fragment);
 

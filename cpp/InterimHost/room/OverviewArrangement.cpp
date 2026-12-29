@@ -2,7 +2,6 @@
 
 #include "screen/AntialiasedScaling.hpp"
 
-#include <algorithm>
 #include <map>
 #include <vector>
 
@@ -22,9 +21,13 @@ OverviewArrangement::OverviewArrangement(const AltoPage& page, int machines, con
 
 ScreenRows OverviewArrangement::largestRows(const TitlePlace& titles) const {
   const std::vector<ScreenRows> candidates = ScreenRows::of(_machines);
-  return *std::max_element(candidates.begin(), candidates.end(), [this, &titles](const ScreenRows& one, const ScreenRows& other) {
-    return one.zoomIn(_page, titles, _lanes) < other.zoomIn(_page, titles, _lanes);
-  });
+  size_t                        largest    = 0;
+  for (size_t index = 1; index < candidates.size(); index++) {
+    if (candidates[index].zoomIn(_page, titles, _lanes) > candidates[largest].zoomIn(_page, titles, _lanes)) {
+      largest = index;
+    }
+  }
+  return candidates[largest];
 }
 
 bool OverviewArrangement::isWorthTurning(const ScreenPlacement& above, const ScreenPlacement& turned) const {

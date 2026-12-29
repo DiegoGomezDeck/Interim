@@ -1,7 +1,5 @@
 #include "RoomPace.hpp"
 
-#include <algorithm>
-
 
 static const double STEADY_MILLIS = 10000;
 
@@ -75,7 +73,11 @@ double RoomPace::slowMillis() const {
 }
 
 const Speed& RoomPace::slowest() const {
-  return std::min_element(_late.begin(), _late.end(), [](const auto& one, const auto& other) {
-    return one.second.realTimeRatio() < other.second.realTimeRatio();
-  })->second;
+  int slowest = _late.begin()->first;
+  for (const auto& [machine, speed] : _late) {
+    if (speed.realTimeRatio() < _late.at(slowest).realTimeRatio()) {
+      slowest = machine;
+    }
+  }
+  return _late.at(slowest);
 }

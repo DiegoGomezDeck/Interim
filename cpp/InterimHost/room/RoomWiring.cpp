@@ -3,8 +3,6 @@
 #include "SharedConversions.hpp"
 #include "room/AltoDevices.hpp"
 
-#include <algorithm>
-
 
 RoomWiring::RoomWiring() :
   _onTheCable(),
@@ -53,11 +51,21 @@ bool RoomWiring::isEmpty() const {
 }
 
 bool RoomWiring::hasCable() const {
-  return std::count(_onTheCable.begin(), _onTheCable.end(), true) > 0;
+  for (int machine = 0; machine < machines(); machine++) {
+    if (isOnTheCable(machine)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 bool RoomWiring::hasDevices() const {
-  return std::any_of(_devices.begin(), _devices.end(), [](const std::vector<AltoDevice>& devices) { return !devices.empty(); });
+  for (const std::vector<AltoDevice>& devices : _devices) {
+    if (!devices.empty()) {
+      return true;
+    }
+  }
+  return false;
 }
 
 bool RoomWiring::isOnTheCable(int machine) const {
