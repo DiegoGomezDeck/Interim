@@ -6,6 +6,6 @@
 
 + (LobbyCaptionView*)pill;
 
-+ (LobbyCaptionView*)stripOfWidth:(CGFloat)width;
++ (LobbyCaptionView*)stripOfWidth:(CGFloat)width textInset:(CGFloat)inset;
 
 @end

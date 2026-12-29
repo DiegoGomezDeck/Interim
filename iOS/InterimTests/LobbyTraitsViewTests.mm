@@ -18,7 +18,7 @@ static const int     ALTOS        = 2;
 
 - (void)setUp {
   _traits = [[LobbyTraitsView alloc] init];
-  [_traits showStory:NO backportLabel:"Backport" altoCount:ALTOS named:"2 Altos" icons:{ LobbyIcon::printer(), LobbyIcon::sound() } details:{ "drive 0: games.dsk" }];
+  [_traits showStory:NO backportLabel:"Backport" altoCount:ALTOS named:"2 Altos" icons:{ LobbyIcon::printer(), LobbyIcon::sound() }];
 }
 
 - (NSArray<NSValue*>*)sizes {
@@ -36,7 +36,7 @@ static const int     ALTOS        = 2;
 }
 
 - (void)testPutsTheButtonOfTheStoryFirstAndTallEnoughForAFinger {
-  [_traits showStory:YES backportLabel:"Backport" altoCount:0 named:"" icons:{} details:{}];
+  [_traits showStory:YES backportLabel:"Backport" altoCount:0 named:"" icons:{}];
   [self layOutAtWidth:CARD_WIDTH];
   XCTAssertEqualObjects(_traits.texts, (@[ @"Its story", @"Backport" ]));
   XCTAssertEqual(_traits.subviews.firstObject, _traits.storyButton);

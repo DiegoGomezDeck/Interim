@@ -30,7 +30,7 @@ double LobbyPage::sideMargin() const {
 }
 
 double LobbyPage::narrowestCard() const {
-  return isCompact() ? LYING_CARD_WIDTH : CARD_WIDTH;
+  return isCompact() ? SMALL_CARD_WIDTH : CARD_WIDTH;
 }
 
 int LobbyPage::columns() const {
@@ -42,5 +42,5 @@ double LobbyPage::cardWidth() const {
 }
 
 LobbyCardShape LobbyPage::cardShape(double bodyHeight) const {
-  return isCompact() ? LobbyCardShape::lying(cardWidth(), bodyHeight) : LobbyCardShape::upright(cardWidth(), bodyHeight);
+  return isCompact() ? LobbyCardShape::small(cardWidth(), bodyHeight) : LobbyCardShape::large(cardWidth(), bodyHeight);
 }

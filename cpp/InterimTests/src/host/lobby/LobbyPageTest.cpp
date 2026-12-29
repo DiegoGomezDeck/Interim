@@ -20,17 +20,24 @@ TEST_CASE("LobbyPage fits as many upright cards of at least 240 side by side as 
   CHECK_FALSE(portrait.isCompact());
 }
 
-TEST_CASE("LobbyPage puts lying cards, 10 apart and 12 from its sides, on a page as narrow or as low as an iPhone's") {
+TEST_CASE("LobbyPage puts small cards of at least 160, 10 apart and 12 from its sides, on a page as narrow or as low as an iPhone's, two a row in portrait and four in landscape") {
   const LobbyPage portrait(IPHONE_PORTRAIT);
   const LobbyPage landscape(IPHONE_LANDSCAPE);
   CHECK(portrait.isCompact());
-  CHECK(portrait.columns() == 1);
-  CHECK(portrait.cardWidth() == 378);
+  CHECK(portrait.columns() == 2);
+  CHECK(portrait.cardWidth() == 184);
   CHECK(portrait.gap() == 10);
   CHECK(portrait.sideMargin() == 12);
   CHECK(landscape.isCompact());
-  CHECK(landscape.columns() == 2);
-  CHECK(landscape.cardWidth() == 358);
+  CHECK(landscape.columns() == 4);
+  CHECK(landscape.cardWidth() == 174);
+}
+
+TEST_CASE("LobbyPage puts as many small cards as fit on a small window of an iPad") {
+  const LobbyPage window(PageSize(600, 800));
+  CHECK(window.isCompact());
+  CHECK(window.columns() == 3);
+  CHECK(window.cardWidth() == 185);
 }
 
 TEST_CASE("LobbyPage keeps one column on a page narrower than a card") {
@@ -46,8 +53,10 @@ TEST_CASE("LobbyPage centers its cards on a page wider than 1240, as the web lob
   CHECK(page.sideMargin() == 63 + 24);
 }
 
-TEST_CASE("LobbyPage gives its upright cards the proportion of the Alto screen and its lying ones the height of their body") {
+TEST_CASE("LobbyPage gives every card the proportion of the Alto screen, and leaves the description out of the small ones") {
   CHECK(LobbyPage(IPAD_PORTRAIT).cardShape(160).height() == 331);
   CHECK(LobbyPage(IPAD_LANDSCAPE).cardShape(160).height() == 367);
-  CHECK(LobbyPage(IPHONE_PORTRAIT).cardShape(160).height() == 160);
+  CHECK(LobbyPage(IPHONE_PORTRAIT).cardShape(130).height() == 245);
+  CHECK(LobbyPage(IPAD_PORTRAIT).cardShape(160).showsDescription());
+  CHECK_FALSE(LobbyPage(IPHONE_PORTRAIT).cardShape(130).showsDescription());
 }

@@ -148,9 +148,9 @@ the system's, which resizes it from there.
 The app starts on the Interim Alto Lobby, the runs sorted by file name as the web lobby sorts them, each on a card with the
 look of the web's (`LobbyCardCell`, `LobbyPalette`): its screenshot (or "No screenshot"), its name, its description, Its story when it has an entry in the Encyclopedia, the label of a backport, the icons of what the
 demo has, the web's (`LobbyIcons`), drawn with SF Symbols (`LobbyIconImages`), Ready to use, its topics, Sound and
-Printer, and its Alto, control RAM and packs. The cards have the widths of the web lobby's (`LobbyPage`): on an iPad as many as fit side by side, three in portrait on an 11-inch one and four in landscape, each with the
-proportion of the Alto screen, 606 by 808, the screenshot on the whole card, or a wide one, as a room's, whole across its top, and the texts on a dark translucent panel over the bottom, under which the screenshot is softly blurred (`LobbyThumbnails`), as tall as the longest texts of its row need, without the Alto, control RAM and packs, to leave the screen in sight (`LobbyCardShape`); on an iPhone, or in a narrow window, the
-screenshot, 72 by 96 points, which it covers from its top, at the left of the texts. `LobbyThumbnails` keeps the
+Printer. The cards have the widths of the web lobby's (`LobbyPage`): on an iPad as many as fit side by side, three in portrait on an 11-inch one and four in landscape, each with the
+proportion of the Alto screen, 606 by 808, the screenshot on the whole card, or a wide one, as a room's, whole across its top, and the texts on a dark translucent panel over the bottom, under which the screenshot is softly blurred (`LobbyThumbnails`), as tall as the longest texts of its row need, without the Alto, control RAM and packs, to leave the screen in sight (`LobbyCardShape`); on an iPhone, or in a small window, the
+same card, smaller and without the description, which VoiceOver still says: two in portrait and four in landscape. `LobbyThumbnails` keeps the
 last ones drawn, so that a long lobby scrolls without reading them again. Like the web lobby, it starts on the Highlights, the rooms and runs that say `"featured": true`, or on All with none
 (`LobbySelection` of `cpp/InterimHost`). Over the cards (`LobbyToolsView`, a view of the list itself and not one of its reusable headers, so that the keyboard stays while the cards change), a button for each filter that has some card (`LobbyFiltersView`: Highlights, All,
 Ready to use, each topic, Sound, Printer), in as many rows as they need or, on an iPhone, in one that scrolls sideways, and a field that finds a text in the names, the descriptions and
@@ -160,7 +160,7 @@ in memory is lost, and the lobby shows again. A run boots the Alto it names, an 
 
 ## Rooms
 
-Above the runs the lobby shows the rooms of the bundle's room files, under Rooms, with the short help "Spaces with several Altos connected over Ethernet" beside the title (the runs under Runs, with "One Alto"), on a strip with the side margins of the cards on an iPad (`LobbyCaptionView`), sorted by file
+Above the runs the lobby shows the rooms of the bundle's room files, under Rooms, with the short help "Spaces with several Altos connected over Ethernet" beside the title (the runs under Runs, with "One Alto"), on a strip with the side margins of the cards (`LobbyCaptionView`), sorted by file
 name, network-battleship first: its screenshot (the room's own `screenshot`, or, when it says none, its first Alto's), its name, its description, its number of Altos in a circle before its icons and, on an iPhone, the
 label of each (`RoomText`), dimmed, with the script that gets it, when the app lacks a pack of one of its runs. A room whose file is wrong is left out
 and the lobby says why under the rooms.

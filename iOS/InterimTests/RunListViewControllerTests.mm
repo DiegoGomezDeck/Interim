@@ -255,36 +255,38 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   XCTAssertEqual(smalltalk.size.height, games.size.height);
 }
 
-- (void)testPutsTheCardsOneUnderTheOtherOnAnIPhone {
+- (void)testPutsTheCardsOfAnIPhoneTwoARow {
   [self showAPageOf:IPHONE];
   const CGRect games     = [self frameOfCard:0];
   const CGRect smalltalk = [self frameOfCard:1];
-  XCTAssertEqual(games.size.width, 378);
-  XCTAssertEqual(smalltalk.origin.x, games.origin.x);
-  XCTAssertEqual(smalltalk.origin.y, CGRectGetMaxY(games) + 10);
+  XCTAssertEqual(games.origin.x, 12);
+  XCTAssertEqual(games.size.width, 184);
+  XCTAssertEqual(smalltalk.origin.x, CGRectGetMaxX(games) + 10);
+  XCTAssertEqual(smalltalk.origin.y, games.origin.y);
 }
 
-- (void)testPutsTheScreenshotOnTheWholeCardOnAnIPadUnderAPanelWithTheTextsAndAtTheirLeftOnAnIPhone {
-  LobbyCardCell* upright = [self cardAt:0];
-  XCTAssertTrue(CGRectEqualToRect(upright.thumbnailView.frame, CGRectMake(0, 0, 248, 331)));
-  XCTAssertEqual(CGRectGetMaxY(upright.panelView.frame), 331);
-  XCTAssertEqual(upright.panelView.frame.size.width, 248);
-  XCTAssertEqual(upright.panelView.frame.origin.y, upright.nameLabel.frame.origin.y - 14);
-  XCTAssertEqual(CGRectGetMaxY(upright.noScreenshotLabel.frame), upright.panelView.frame.origin.y);
+- (void)testPutsTheScreenshotOnTheWholeCardUnderAPanelWithTheTextsOnAnIPadAndOnAnIPhone {
+  [self checkThatTheScreenshotFillsACardOf:CGSizeMake(248, 331) withItsNameUnderTheTopOfThePanelBy:14];
   [self showAPageOf:IPHONE];
-  LobbyCardCell* lying = [self cardAt:0];
-  XCTAssertTrue(CGRectEqualToRect(lying.thumbnailView.frame, CGRectMake(0, 0, 72, 96)));
-  XCTAssertTrue(CGRectIsEmpty(lying.panelView.frame));
-  XCTAssertGreaterThan(lying.nameLabel.frame.origin.x, CGRectGetMaxX(lying.thumbnailView.frame));
+  [self checkThatTheScreenshotFillsACardOf:CGSizeMake(184, 245) withItsNameUnderTheTopOfThePanelBy:9];
 }
 
-- (void)testGivesTheCardsOfAnIPadTheProportionOfTheAltoScreenUprightAndLyingAndLeavesTheOnesOfAnIPhoneAsLowAsTheirTexts {
+- (void)checkThatTheScreenshotFillsACardOf:(CGSize)size withItsNameUnderTheTopOfThePanelBy:(CGFloat)padding {
+  LobbyCardCell* card = [self cardAt:0];
+  XCTAssertTrue(CGRectEqualToRect(card.thumbnailView.frame, CGRectMake(0, 0, size.width, size.height)));
+  XCTAssertEqual(CGRectGetMaxY(card.panelView.frame), size.height);
+  XCTAssertEqual(card.panelView.frame.size.width, size.width);
+  XCTAssertEqual(card.panelView.frame.origin.y, card.nameLabel.frame.origin.y - padding);
+  XCTAssertEqual(CGRectGetMaxY(card.noScreenshotLabel.frame), card.panelView.frame.origin.y);
+}
+
+- (void)testGivesTheCardsTheProportionOfTheAltoScreenOnAnIPadUprightAndLyingAndOnAnIPhone {
   XCTAssertEqual([self frameOfCard:0].size.height, 331);
   [self showAPageOf:IPAD_LANDSCAPE];
   XCTAssertEqual([self frameOfCard:0].size.width, 275);
   XCTAssertEqual([self frameOfCard:0].size.height, 367);
   [self showAPageOf:IPHONE];
-  XCTAssertLessThan([self frameOfCard:0].size.height, 200);
+  XCTAssertEqual([self frameOfCard:0].size.height, 245);
 }
 
 - (void)testPutsTheNamesOfTheCardsOfARowAtTheSameHeight {
@@ -322,8 +324,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   XCTAssertEqualObjects(green.nameLabel.textColor, LobbyPalette.text);
   XCTAssertEqualObjects(paper.nameLabel.textColor, LobbyPalette.text);
   [self showAPageOf:IPHONE];
-  XCTAssertEqualObjects([self cardAt:0].nameLabel.textColor, LobbyPalette.text);
-  XCTAssertEqualObjects([self cardAt:1].nameLabel.textColor, LobbyPalette.background);
+  XCTAssertEqualObjects([self cardAt:1].nameLabel.textColor, LobbyPalette.text);
 }
 
 - (void)testShowsTheCardOfARunWithNoBackgroundColorOnTheSurfaceOfTheWeb {
@@ -480,7 +481,7 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   XCTAssertEqualObjects([self cardAt:1].nameLabel.text, @"Smalltalk-80");
 }
 
-- (void)testShowsNoTechnicalDetailOnTheCardsOfAnIPadToLeaveTheScreenshotInSight {
+- (void)testShowsNoTechnicalDetailOnTheCardsToLeaveTheScreenshotInSight {
   _folder.add("a-games.json", GAMES_WITH_SOUND);
   [self listTheFolderWithRooms];
   XCTAssertEqualObjects([self cardAt:0].traitsView.texts, (@[ @"Games", @"Sound" ]));
@@ -559,16 +560,19 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   [self checkTheTraitsOfTheCardsInSight];
 }
 
-- (void)testDescribesARunAndDetailsItsAltoControlRAMAndPacksOnAnIPhone {
+- (void)testLeavesTheDescriptionOutOfTheSmallCardsOfAnIPhone {
+  XCTAssertFalse([self cardAt:0].descriptionLabel.hidden);
   [self showAPageOf:IPHONE];
-  XCTAssertEqualObjects([self cardAt:0].descriptionLabel.text, @"Alto games");
-  XCTAssertEqualObjects([self cardAt:0].traitsView.texts, (@[ @"Alto II XM", @"1K control RAM", @"drive 0: games.dsk" ]));
+  XCTAssertTrue([self cardAt:0].descriptionLabel.hidden);
+  XCTAssertLessThan([self cardAt:0].nameLabel.font.pointSize, [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline].pointSize);
 }
 
-- (void)testSpeaksACardAsOneButtonWithAllItsTexts {
-  [self showAPageOf:IPHONE];
-  XCTAssertTrue([self cardAt:0].isAccessibilityElement);
-  XCTAssertEqualObjects([self cardAt:0].accessibilityLabel, @"Games, Alto games, Alto II XM, 1K control RAM, drive 0: games.dsk");
+- (void)testSpeaksACardAsOneButtonWithAllItsTextsAndTheDescriptionThatAnIPhoneDoesNotShow {
+  for (const CGSize page : { IPAD, IPHONE }) {
+    [self showAPageOf:page];
+    XCTAssertTrue([self cardAt:0].isAccessibilityElement);
+    XCTAssertEqualObjects([self cardAt:0].accessibilityLabel, @"Games, Alto games");
+  }
 }
 
 - (NSArray<NSString*>*)iconsOf:(LobbyCardCell*)card {
@@ -610,12 +614,11 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   XCTAssertEqual([self cardAt:1].accessibilityCustomActions.count, 0u);
 }
 
-- (void)testDrawsWhatARunHasBeforeItsDetailsOnAnIPhone {
+- (void)testDrawsWhatARunHasOnAnIPhone {
   _folder.add("a-games.json", GAMES_WITH_SOUND);
   [self listTheFolder];
   [self showAPageOf:IPHONE];
   XCTAssertEqualObjects([self iconsOf:[self cardAt:0]], (@[ @"Games", @"Sound" ]));
-  XCTAssertEqualObjects([self cardAt:0].traitsView.texts, (@[ @"Games", @"Sound", @"Alto II XM", @"1K control RAM", @"drive 0: games.dsk" ]));
 }
 
 - (void)testDrawsThatARunIsADemo {
@@ -727,7 +730,8 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   XCTAssertGreaterThan([self whiteOf:upright at:CGPointMake(133, 325)], 0.95);
   XCTAssertLessThan([self whiteOf:upright at:CGPointMake(115, 325)], 0.05);
   [self showAPageOf:IPHONE];
-  XCTAssertGreaterThan([self whiteOf:[self cardAt:0].thumbnailView.image at:CGPointMake(39, 90)], 0.95);
+  XCTAssertLessThan([self whiteOf:[self cardAt:0].thumbnailView.image at:CGPointMake(80, 30)], 0.05);
+  XCTAssertGreaterThan([self whiteOf:[self cardAt:0].thumbnailView.image at:CGPointMake(104, 30)], 0.95);
 }
 
 - (void)testShowsTheWholeWidthOfAWideScreenshotOnTheCardOfAnIPad {
@@ -946,21 +950,25 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
   }
 }
 
-- (void)testKeepsTheTitleOfEachSectionOnAPillOnAnIPhone {
+- (void)testPutsTheTitleOfEachSectionOnAnIPhoneOnTheStripOfAnIPadAsWideAsItsCards {
   [self listTheFolderWithRooms];
   [self showAPageOf:IPHONE];
-  const CGRect pill = [self frameOfTitleOverSection:RUNS];
-  XCTAssertEqual(pill.origin.x, 12);
-  XCTAssertLessThan(pill.size.width, 200);
-  XCTAssertLessThan(pill.size.height, 40);
+  for (const NSInteger section : { ROOMS, RUNS }) {
+    const CGRect      strip = [self frameOfTitleOverSection:section];
+    LobbyCaptionView* title = (LobbyCaptionView*) [self partsOverSection:section].firstObject;
+    XCTAssertEqual(strip.origin.x, 12);
+    XCTAssertEqual(strip.size.width, IPHONE.width - 24);
+    XCTAssertEqual(title.layer.cornerRadius, 0);
+    XCTAssertEqual(title.label.frame.origin.x, 11);
+  }
 }
 
-- (void)testDescribesARoomAndDetailsItsAltosOnAnIPhone {
+- (void)testSaysOnTheCardOfARoomThatAPackIsNotInTheApp {
   [self listTheFolderWithRooms];
-  [self showAPageOf:IPHONE];
-  XCTAssertEqualObjects([self roomAt:1].descriptionLabel.text, @"Side by side");
-  XCTAssertEqualObjects([self roomAt:1].traitsView.texts, (@[ @"2 Altos", @"Alto I", @"Alto II" ]));
-  XCTAssertEqualObjects([self roomAt:1].noteLabel.text, @"Not in the app: ./fetch-resources.sh, then build again");
+  for (const CGSize page : { IPAD, IPHONE }) {
+    [self showAPageOf:page];
+    XCTAssertEqualObjects([self roomAt:1].noteLabel.text, @"Not in the app: ./fetch-resources.sh, then build again");
+  }
 }
 
 - (void)testExplainsWhichPackTheAppLacksWhenTheUserTapsAnUnavailableRoom {

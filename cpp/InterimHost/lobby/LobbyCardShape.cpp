@@ -6,15 +6,13 @@
 #include <cmath>
 
 
-LobbyCardShape::LobbyCardShape(const PageSize& size, const PageSize& thumbnail, const PageRect& panel, const PagePoint& bodyCorner, double sidePadding, double topPadding,
-                               double bottomPadding) :
-  _size(size),
-  _thumbnail(thumbnail),
-  _panel(panel),
-  _bodyCorner(bodyCorner),
+LobbyCardShape::LobbyCardShape(double width, double bodyHeight, double sidePadding, double topPadding, double bottomPadding, bool showsDescription) :
+  _size(width, uncoveredHeight(width, bodyHeight) + bodyHeight),
+  _panel(0, uncoveredHeight(width, bodyHeight), width, bodyHeight),
   _sidePadding(sidePadding),
   _topPadding(topPadding),
-  _bottomPadding(bottomPadding)
+  _bottomPadding(bottomPadding),
+  _showsDescription(showsDescription)
 {
 }
 
@@ -22,19 +20,20 @@ double LobbyCardShape::altoScreenHeight(double width) {
   return std::round(width * FrameBuffer::HEIGHT / FrameBuffer::WIDTH);
 }
 
-LobbyCardShape LobbyCardShape::upright(double width, double bodyHeight) {
-  const double   uncovered = std::max(std::round(width * LOWEST_UNCOVERED), altoScreenHeight(width) - bodyHeight);
-  const PageSize size(width, uncovered + bodyHeight);
-  return LobbyCardShape(size, size, PageRect(0, uncovered, width, bodyHeight), PagePoint(0, uncovered), SIDE_PADDING, TOP_PADDING, BOTTOM_PADDING);
+double LobbyCardShape::uncoveredHeight(double width, double bodyHeight) {
+  return std::max(std::round(width * LOWEST_UNCOVERED), altoScreenHeight(width) - bodyHeight);
 }
 
-LobbyCardShape LobbyCardShape::lying(double width, double bodyHeight) {
-  return LobbyCardShape(PageSize(width, std::max(LYING_THUMBNAIL_HEIGHT, bodyHeight)), PageSize(LYING_THUMBNAIL_WIDTH, LYING_THUMBNAIL_HEIGHT), PageRect(0, 0, 0, 0),
-                        PagePoint(LYING_THUMBNAIL_WIDTH, 0), LYING_SIDE_PADDING, LYING_PADDING, LYING_PADDING);
+LobbyCardShape LobbyCardShape::large(double width, double bodyHeight) {
+  return LobbyCardShape(width, bodyHeight, SIDE_PADDING, TOP_PADDING, BOTTOM_PADDING, true);
 }
 
-bool LobbyCardShape::isUpright() const {
-  return _panel.width() > 0;
+LobbyCardShape LobbyCardShape::small(double width, double bodyHeight) {
+  return LobbyCardShape(width, bodyHeight, SMALL_SIDE_PADDING, SMALL_TOP_PADDING, SMALL_BOTTOM_PADDING, false);
+}
+
+bool LobbyCardShape::showsDescription() const {
+  return _showsDescription;
 }
 
 double LobbyCardShape::width() const {
@@ -46,15 +45,15 @@ double LobbyCardShape::height() const {
 }
 
 PageRect LobbyCardShape::thumbnailFrame() const {
-  return PageRect(PagePoint(0, 0), _thumbnail);
+  return PageRect(PagePoint(0, 0), _size);
 }
 
 PageRect LobbyCardShape::uncoveredThumbnailFrame() const {
-  return PageRect(0, 0, _thumbnail.width(), _thumbnail.height() - _panel.height());
+  return PageRect(0, 0, width(), height() - _panel.height());
 }
 
 PageSize LobbyCardShape::thumbnailOf(const PageSize& screenshot) const {
-  return isUpright() ? PageSize(width(), std::round(width() * screenshot.height() / screenshot.width())) : _thumbnail;
+  return PageSize(width(), std::round(width() * screenshot.height() / screenshot.width()));
 }
 
 PageRect LobbyCardShape::panelFrame() const {
@@ -62,15 +61,15 @@ PageRect LobbyCardShape::panelFrame() const {
 }
 
 double LobbyCardShape::panelBlur() const {
-  return _panel.width() * PANEL_BLUR;
+  return width() * PANEL_BLUR;
 }
 
 PagePoint LobbyCardShape::textCorner() const {
-  return PagePoint(_bodyCorner.x() + _sidePadding, _bodyCorner.y() + _topPadding);
+  return PagePoint(_sidePadding, uncoveredThumbnailFrame().height() + _topPadding);
 }
 
 double LobbyCardShape::bodyWidth() const {
-  return width() - _bodyCorner.x() - 2 * _sidePadding;
+  return width() - 2 * _sidePadding;
 }
 
 double LobbyCardShape::topPadding() const {

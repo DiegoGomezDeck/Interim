@@ -471,14 +471,11 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (LobbyCaptionView*)titleOf:(NSString*)title help:(NSString*)help {
+  LobbyCaptionView* strip = [LobbyCaptionView stripOfWidth:[self widthBetweenTheMargins] textInset:[self page].cardShape(UNMEASURED).textCorner().x()];
   if ([self page].isCompact()) {
-    return [self caption:[LobbyCaptionView pill]
-                  saying:title
-                      in:[UIFont preferredFontForTextStyle:UIFontTextStyleHeadline]
-                    help:help
-                      in:[UIFont preferredFontForTextStyle:UIFontTextStyleFootnote]];
+    return [self caption:strip saying:title in:[UIFont preferredFontForTextStyle:UIFontTextStyleHeadline] help:help in:[UIFont preferredFontForTextStyle:UIFontTextStyleFootnote]];
   }
-  return [self caption:[LobbyCaptionView stripOfWidth:[self widthBetweenTheMargins]] saying:title in:[self stripFont] help:help in:[UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline]];
+  return [self caption:strip saying:title in:[self stripFont] help:help in:[UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline]];
 }
 
 - (UIFont*)stripFont {

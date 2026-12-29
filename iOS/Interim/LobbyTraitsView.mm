@@ -40,7 +40,7 @@ static NSString* textOf(const std::string& text) {
   return self;
 }
 
-- (void)showStory:(BOOL)hasStory backportLabel:(const std::string&)backportLabel altoCount:(int)altoCount named:(const std::string&)altos icons:(const std::vector<LobbyIcon>&)icons details:(const std::vector<std::string>&)details {
+- (void)showStory:(BOOL)hasStory backportLabel:(const std::string&)backportLabel altoCount:(int)altoCount named:(const std::string&)altos icons:(const std::vector<LobbyIcon>&)icons {
   for (UIView* shown in self.subviews) {
     [shown removeFromSuperview];
   }
@@ -57,9 +57,6 @@ static NSString* textOf(const std::string& text) {
   for (const LobbyIcon& icon : icons) {
     [self addTrait:[self viewOf:icon] saying:textOf(icon.title())];
   }
-  for (const std::string& detail : details) {
-    [self addTrait:[self pillOf:textOf(detail)] saying:textOf(detail)];
-  }
   [self setNeedsLayout];
 }
 
@@ -74,7 +71,6 @@ static NSString* textOf(const std::string& text) {
 - (void)addBackportPillSaying:(NSString*)text {
   UILabel* pill = [self pillOf:text];
   [self addTrait:pill saying:text];
-  pill.textColor       = LobbyPalette.background;
   pill.backgroundColor = LobbyPalette.accent;
 }
 
@@ -100,7 +96,7 @@ static NSString* textOf(const std::string& text) {
   UILabel* pill      = [[UILabel alloc] init];
   pill.text          = text;
   pill.font          = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption1];
-  pill.textColor     = LobbyPalette.muted;
+  pill.textColor     = LobbyPalette.background;
   pill.textAlignment = NSTextAlignmentCenter;
   const CGSize size = [pill sizeThatFits:CGSizeZero];
   pill.bounds        = CGRectMake(0, 0, ceil(size.width) + 2 * PILL_PADDING, ceil(size.height) + 2 * PILL_MARGIN);

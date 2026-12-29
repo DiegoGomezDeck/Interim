@@ -17,10 +17,9 @@ static NSString* const COMMAND_FOUND     = @"Command: ";
 static const CGFloat   RADIUS            = 10;
 static const CGFloat   BORDER_WIDTH      = 1;
 static const CGFloat   UNAVAILABLE_ALPHA = 0.5;
+static const CGFloat   SMALL_NAME_SIZE   = 15;
 static const NSInteger MOST_LINES        = 2;
 static const NSInteger ANY_LINES         = 0;
-
-static const std::vector<std::string> NO_DETAILS;
 
 static NSString* textOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
@@ -67,25 +66,26 @@ static NSString* textOf(const std::string& text) {
   label.font                              = [UIFont preferredFontForTextStyle:style];
   label.adjustsFontForContentSizeCategory = YES;
   label.numberOfLines                     = lines;
+  label.textColor                         = LobbyPalette.text;
   return label;
 }
 
+- (UIFont*)smallNameFont {
+  return [[UIFontMetrics metricsForTextStyle:UIFontTextStyleSubheadline] scaledFontForFont:[UIFont systemFontOfSize:SMALL_NAME_SIZE weight:UIFontWeightSemibold]];
+}
+
 - (void)showCard:(const LobbyCard&)card command:(const std::string&)command shape:(const LobbyCardShape&)shape {
-  UIColor* textColor    = shape.isUpright() ? LobbyPalette.text : [RunBackground cardTextColorOf:card.background()];
-  UIColor* commandColor = shape.isUpright() ? LobbyPalette.text : [RunBackground cardAccentColorOf:card.background()];
   _shape                           = shape;
   _nameLabel.text                  = textOf(card.name());
   _descriptionLabel.text           = textOf(card.description());
   _commandLabel.text               = command.empty() ? nil : [COMMAND_FOUND stringByAppendingString:textOf(command)];
   _noteLabel.text                  = textOf(card.note());
-  _nameLabel.textColor             = textColor;
-  _descriptionLabel.textColor      = textColor;
-  _commandLabel.textColor          = commandColor;
-  _noteLabel.textColor             = textColor;
+  _nameLabel.font                  = shape.showsDescription() ? [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline] : [self smallNameFont];
+  _descriptionLabel.hidden         = !shape.showsDescription();
   _nameLabel.alpha                 = card.isAvailable() ? 1 : UNAVAILABLE_ALPHA;
   _thumbnailView.alpha             = card.isAvailable() ? 1 : UNAVAILABLE_ALPHA;
   self.contentView.backgroundColor = [RunBackground cardColorOf:card.background()];
-  [_traitsView showStory:!card.entry().empty() backportLabel:card.backportLabel() altoCount:card.altoCount() named:card.altos() icons:card.icons() details:shape.isUpright() ? NO_DETAILS : card.details()];
+  [_traitsView showStory:!card.entry().empty() backportLabel:card.backportLabel() altoCount:card.altoCount() named:card.altos() icons:card.icons()];
   self.accessibilityLabel         = [self spokenText];
   self.accessibilityCustomActions = card.entry().empty() ? @[] : @[ [self storyAction] ];
   [self setNeedsLayout];
@@ -127,7 +127,7 @@ static NSString* textOf(const std::string& text) {
   const CGFloat       width = _shape->bodyWidth();
   std::vector<double> heights;
   for (UILabel* label in [self textLabels]) {
-    heights.push_back(label.text.length == 0 ? 0 : ceil([label sizeThatFits:CGSizeMake(width, CGFLOAT_MAX)].height));
+    heights.push_back(label.hidden || label.text.length == 0 ? 0 : ceil([label sizeThatFits:CGSizeMake(width, CGFLOAT_MAX)].height));
   }
   return LobbyCardLayout(*_shape, heights, [_traitsView heightForWidth:width]);
 }

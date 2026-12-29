@@ -4,7 +4,7 @@
 
 static const CGFloat      PILL_RADIUS   = 6;
 static const UIEdgeInsets PILL_PADDING  = {2, 8, 2, 8};
-static const UIEdgeInsets STRIP_PADDING = {10, 16, 10, 16};
+static const CGFloat      STRIP_PADDING = 10;
 
 @implementation LobbyCaptionView
 
@@ -14,8 +14,8 @@ static const UIEdgeInsets STRIP_PADDING = {10, 16, 10, 16};
   return pill;
 }
 
-+ (LobbyCaptionView*)stripOfWidth:(CGFloat)width {
-  LobbyCaptionView* strip = [[LobbyCaptionView alloc] initWithPadding:STRIP_PADDING];
++ (LobbyCaptionView*)stripOfWidth:(CGFloat)width textInset:(CGFloat)inset {
+  LobbyCaptionView* strip = [[LobbyCaptionView alloc] initWithPadding:UIEdgeInsetsMake(STRIP_PADDING, inset, STRIP_PADDING, inset)];
   [strip.widthAnchor constraintEqualToConstant:width].active = YES;
   return strip;
 }

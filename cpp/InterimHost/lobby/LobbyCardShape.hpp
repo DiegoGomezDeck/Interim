@@ -8,34 +8,34 @@
 
 class LobbyCardShape {
 private:
-  static constexpr double LOWEST_UNCOVERED       = 1.0 / 3.0;
-  static constexpr double PANEL_BLUR             = 0.005;
-  static constexpr double LYING_THUMBNAIL_WIDTH  = 72;
-  static constexpr double LYING_THUMBNAIL_HEIGHT = 96;
-  static constexpr double SIDE_PADDING           = 16;
-  static constexpr double TOP_PADDING            = 14;
-  static constexpr double BOTTOM_PADDING         = 16;
-  static constexpr double LYING_SIDE_PADDING     = 12;
-  static constexpr double LYING_PADDING          = 10;
+  static constexpr double LOWEST_UNCOVERED     = 1.0 / 3.0;
+  static constexpr double PANEL_BLUR           = 0.005;
+  static constexpr double SIDE_PADDING         = 16;
+  static constexpr double TOP_PADDING          = 14;
+  static constexpr double BOTTOM_PADDING       = 16;
+  static constexpr double SMALL_SIDE_PADDING   = 11;
+  static constexpr double SMALL_TOP_PADDING    = 9;
+  static constexpr double SMALL_BOTTOM_PADDING = 11;
 
-  PageSize  _size;
-  PageSize  _thumbnail;
-  PageRect  _panel;
-  PagePoint _bodyCorner;
-  double    _sidePadding;
-  double    _topPadding;
-  double    _bottomPadding;
+  PageSize _size;
+  PageRect _panel;
+  double   _sidePadding;
+  double   _topPadding;
+  double   _bottomPadding;
+  bool     _showsDescription;
 
-  LobbyCardShape(const PageSize& size, const PageSize& thumbnail, const PageRect& panel, const PagePoint& bodyCorner, double sidePadding, double topPadding, double bottomPadding);
+  LobbyCardShape(double width, double bodyHeight, double sidePadding, double topPadding, double bottomPadding, bool showsDescription);
 
   static double altoScreenHeight(double width);
 
+  static double uncoveredHeight(double width, double bodyHeight);
+
 public:
-  static LobbyCardShape upright(double width, double bodyHeight);
+  static LobbyCardShape large(double width, double bodyHeight);
 
-  static LobbyCardShape lying(double width, double bodyHeight);
+  static LobbyCardShape small(double width, double bodyHeight);
 
-  bool isUpright() const;
+  bool showsDescription() const;
 
   double width() const;
 

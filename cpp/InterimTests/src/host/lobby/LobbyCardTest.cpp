@@ -31,19 +31,17 @@ static std::vector<std::string> titlesOf(const LobbyCard& card) {
   return titles;
 }
 
-TEST_CASE("LobbyCard of a run says its name and its description, and its Alto, its control RAM and its packs apart") {
+TEST_CASE("LobbyCard of a run says its name and its description") {
   const LobbyCard card = gamesWith(NOTHING);
   CHECK(card.name() == "Games");
   CHECK(card.description() == "Alto games");
-  CHECK(card.details() == std::vector<std::string>{"Alto II XM", "1K control RAM", "drive 0: games.dsk"});
   CHECK(titlesOf(card) == std::vector<std::string>{"Games"});
 }
 
-TEST_CASE("LobbyCard of a room says how many Altos it has and the label of each, and is ready to use when its snapshot is there") {
+TEST_CASE("LobbyCard of a room says how many Altos it has, and is ready to use when its snapshot is there") {
   ResourceFilesFake files;
   CHECK(twoWith(files).altoCount() == 2);
   CHECK(twoWith(files).altos() == "2 Altos");
-  CHECK(twoWith(files).details() == std::vector<std::string>{"101", "102"});
   CHECK(titlesOf(twoWith(files)) == std::vector<std::string>{"Printer"});
   files.add("app/restricted/snapshots/ready.snapshot");
   CHECK(titlesOf(twoWith(files)) == std::vector<std::string>{"Ready to use", "Printer"});

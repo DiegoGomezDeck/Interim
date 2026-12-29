@@ -55,16 +55,4 @@ static const CGFloat FULL_COMPONENT = 255;
   return background.hasColor() ? [self colorIn:background] : LobbyPalette.surface;
 }
 
-+ (UIColor*)cardTextColorOf:(const Background&)background {
-  return [self isLight:background] ? LobbyPalette.background : LobbyPalette.text;
-}
-
-+ (UIColor*)cardAccentColorOf:(const Background&)background {
-  return [self isLight:background] ? LobbyPalette.background : LobbyPalette.accent;
-}
-
-+ (BOOL)isLight:(const Background&)background {
-  return background.hasColor() && BackgroundColor(background.color()).isLight();
-}
-
 @end
