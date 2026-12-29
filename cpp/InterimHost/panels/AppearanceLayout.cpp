@@ -20,17 +20,25 @@ bool AppearanceLayout::fitsBesideTheName() const {
   return _width - RIGHT - besideTheName() >= LEAST_SWATCHES;
 }
 
-PageRect AppearanceLayout::altosOnlyFrame() const {
-  return PageRect(LEFT, 0, _width - 2 * LEFT, ALTOS_ONLY_HEIGHT);
+PageRect AppearanceLayout::rowUnder(const PageRect& row, double height) const {
+  return PageRect(LEFT, row.maxY(), _width - 2 * LEFT, height);
+}
+
+PageRect AppearanceLayout::titleBarsFrame() const {
+  return PageRect(LEFT, 0, _width - 2 * LEFT, TITLE_BARS_HEIGHT);
 }
 
 PageRect AppearanceLayout::wiringFrame() const {
-  return PageRect(LEFT, altosOnlyFrame().maxY(), _width - 2 * LEFT, _offersWiring ? WIRING_HEIGHT : 0);
+  return rowUnder(titleBarsFrame(), _offersWiring ? WIRING_HEIGHT : 0);
+}
+
+PageRect AppearanceLayout::roomButtonFrame() const {
+  return rowUnder(wiringFrame(), ROOM_BUTTON_HEIGHT);
 }
 
 PageRect AppearanceLayout::lookFrame(int look) const {
   const double height = swatchesFrame().maxY() + PADDING;
-  return PageRect(0, wiringFrame().maxY() + look * height, _width, height);
+  return PageRect(0, roomButtonFrame().maxY() + look * height, _width, height);
 }
 
 PageRect AppearanceLayout::lookNameFrame() const {

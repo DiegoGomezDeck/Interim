@@ -21,7 +21,7 @@ void RoomSchematicChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testDrawsTheCableAndTheDevicesOfEachAlto(report); });
   checks.add([this](Report& report) { testDrawsThemOnlyInTheOverview(report); });
   checks.add([this](Report& report) { testDrawsTheDevicesOfTheOnlyAltoOfARun(report); });
-  checks.add([this](Report& report) { testAltosOnlyDrawsThemWhileTheChoiceIsOn(report); });
+  checks.add([this](Report& report) { testDrawsThemWithTheTitleBarsAndTheRoomButtonOffToo(report); });
   checks.add([this](Report& report) { testOffersNothingWhereThereIsNothingToDraw(report); });
 }
 
@@ -41,12 +41,6 @@ void RoomSchematicChecks::openTheAppearance(const Room& room) const {
 void RoomSchematicChecks::toggleTheWiring(const Room& room) const {
   openTheAppearance(room);
   room.page().click("#roomWiring");
-  room.page().waitForTimeout(MOVE_MILLIS);
-}
-
-void RoomSchematicChecks::enterAltosOnly(const Room& room) const {
-  openTheAppearance(room);
-  room.page().click("#roomAltosOnly");
   room.page().waitForTimeout(MOVE_MILLIS);
 }
 
@@ -91,16 +85,15 @@ void RoomSchematicChecks::testDrawsTheDevicesOfTheOnlyAltoOfARun(Report& report)
   }
 }
 
-void RoomSchematicChecks::testAltosOnlyDrawsThemWhileTheChoiceIsOn(Report& report) const {
+void RoomSchematicChecks::testDrawsThemWithTheTitleBarsAndTheRoomButtonOffToo(Report& report) const {
   const auto room = roomOf(WIRED, Device::window(1440, 900));
-  enterAltosOnly(*room);
-  const JSON on = room->page().evaluate(SHOWN);
-  room->page().evaluate("() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', metaKey: true })); }");
+  openTheAppearance(*room);
+  room->page().click("#roomTitles");
+  room->page().click("#roomButton");
+  room->page().click("#closeRoomPanel");
   room->page().waitForTimeout(MOVE_MILLIS);
-  toggleTheWiring(*room);
-  enterAltosOnly(*room);
-  const JSON off = room->page().evaluate(SHOWN);
-  report.check("room: Altos only draws the cable and the devices while Cable and devices is on", on["drops"] == JSON(2) && on["devices"] == JSON::array({ "Dover", "Trident T-300" }) && off == nothingDrawn(), JSON::array({ on, off }).stringify());
+  const JSON shown = room->page().evaluate(SHOWN);
+  report.check("room: the cable and the devices go only by their own switch: with the title bars and the room button off they are still drawn", shown["drops"] == JSON(2) && shown["devices"] == JSON::array({ "Dover", "Trident T-300" }), shown.stringify());
   room->checkNoPageErrors(report);
 }
 

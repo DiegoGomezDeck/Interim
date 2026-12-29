@@ -6,21 +6,24 @@
 
 class AppearanceLayout {
 private:
-  static constexpr double LEFT              = 14;
-  static constexpr double RIGHT             = 8;
-  static constexpr double ALTOS_ONLY_HEIGHT = 52;
-  static constexpr double WIRING_HEIGHT     = 52;
-  static constexpr double LINE              = 1;
-  static constexpr double PADDING           = 4;
-  static constexpr double NAME_WIDTH        = 88;
-  static constexpr double NAME_HEIGHT       = 33;
-  static constexpr double NAME_GAP          = 8;
-  static constexpr double SWATCHES_HEIGHT   = 44;
-  static constexpr double LEAST_SWATCHES    = 270;
-  static constexpr int    LOOKS             = 2;
+  static constexpr double LEFT               = 14;
+  static constexpr double RIGHT              = 8;
+  static constexpr double TITLE_BARS_HEIGHT  = 48;
+  static constexpr double WIRING_HEIGHT      = 52;
+  static constexpr double ROOM_BUTTON_HEIGHT = 52;
+  static constexpr double LINE               = 1;
+  static constexpr double PADDING            = 4;
+  static constexpr double NAME_WIDTH         = 88;
+  static constexpr double NAME_HEIGHT        = 33;
+  static constexpr double NAME_GAP           = 8;
+  static constexpr double SWATCHES_HEIGHT    = 44;
+  static constexpr double LEAST_SWATCHES     = 270;
+  static constexpr int    LOOKS              = 2;
 
   const double _width;
   const bool   _offersWiring;
+
+  PageRect rowUnder(const PageRect& row, double height) const;
 
   double besideTheName() const;
 
@@ -33,9 +36,11 @@ public:
 
   AppearanceLayout(double width, bool offersWiring);
 
-  PageRect altosOnlyFrame() const;
+  PageRect titleBarsFrame() const;
 
   PageRect wiringFrame() const;
+
+  PageRect roomButtonFrame() const;
 
   PageRect lookFrame(int look) const;
 

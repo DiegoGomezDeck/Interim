@@ -41,7 +41,7 @@
 #include "input/InputDevices.hpp"
 #include "input/MouseButton.hpp"
 #include "input/PacedInput.hpp"
-#include "panels/AltosOnly.hpp"
+#include "panels/RoomButton.hpp"
 #include "panels/Edge.hpp"
 #include "panels/MonitorChoice.hpp"
 #include "panels/PageRect.hpp"
@@ -720,17 +720,33 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertFalse([_controller.panels isOpenAtEdge:Edge::LEFT]);
 }
 
-- (void)testAltosOnlyClosesThePanelsAndHidesTheHomeIndicator {
+- (void)turn:(UISwitch*)control on:(BOOL)on {
+  control.on = on;
+  [control sendActionsForControlEvents:UIControlEventValueChanged];
+  [_controller.view layoutIfNeeded];
+}
+
+- (void)testTheSwitchOfTheTitleBarsHidesOnlyTheTitles {
   RoomScreensView* roomScreens = [self showARoom];
-  for (const Edge edge : { Edge::RIGHT, Edge::BOTTOM, Edge::LEFT }) {
-    [_controller.panels openAtEdge:edge];
-  }
-  [[self rightPanelOf:_controller].appearanceView.altosOnlyButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-  XCTAssertTrue(roomScreens.altosOnly);
+  UISwitch*        titleBars   = [self rightPanelOf:_controller].appearanceView.titleBarsSwitch;
+  XCTAssertTrue(titleBars.on);
+  [self turn:titleBars on:NO];
+  XCTAssertFalse(roomScreens.showsTitles);
+  XCTAssertTrue(roomScreens.showsRoomButton);
+  [self turn:titleBars on:YES];
+  XCTAssertTrue(roomScreens.showsTitles);
+}
+
+- (void)testTheSwitchOfTheRoomButtonHidesItAndTheHomeIndicatorAndLeavesThePanelOpen {
+  RoomScreensView* roomScreens = [self showARoom];
+  UISwitch*        roomButton  = [self rightPanelOf:_controller].appearanceView.roomButtonSwitch;
+  XCTAssertTrue(roomButton.on);
+  [_controller.panels openAtEdge:Edge::RIGHT];
+  [self turn:roomButton on:NO];
+  XCTAssertFalse(roomScreens.showsRoomButton);
+  XCTAssertTrue(roomScreens.showsTitles);
   XCTAssertTrue(_controller.prefersHomeIndicatorAutoHidden);
-  for (const Edge edge : { Edge::RIGHT, Edge::BOTTOM, Edge::LEFT }) {
-    XCTAssertFalse([_controller.panels isOpenAtEdge:edge]);
-  }
+  XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
 }
 
 - (void)testTheSwitchOfTheAppearanceShowsTheCableAndTheDevices {
@@ -755,32 +771,45 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertTrue(roomScreens.showsWiring);
 }
 
-- (void)testAltosOnlySaysHowToLeaveIt {
+- (void)testSaysHowToBringTheRoomButtonBackOnceThePanelIsClosed {
   [self showARoom];
-  PassingNotice* notice = [self leavingNotice];
+  PassingNotice* notice = [self hint];
+  [_controller.panels openAtEdge:Edge::RIGHT];
+  [self turn:[self rightPanelOf:_controller].appearanceView.roomButtonSwitch on:NO];
   XCTAssertTrue(notice.hidden);
-  [_controller enterAltosOnly];
+  XCTAssertFalse(_controller.hold.enabled);
+  [_controller.panels closeAtEdge:Edge::RIGHT];
+  [_controller.view layoutIfNeeded];
   XCTAssertFalse(notice.hidden);
-  XCTAssertEqualObjects(notice.text, @(AltosOnly::howToLeave().c_str()));
-  [_controller enterOrLeaveAltosOnly];
+  XCTAssertTrue(_controller.hold.enabled);
+  XCTAssertEqualObjects(notice.text, @(RoomButton::howToBringBack().c_str()));
+  [_controller hideTheRoomButtonOrBringItBack];
+  [_controller.view layoutIfNeeded];
   XCTAssertTrue(notice.hidden);
 }
 
-- (void)testHoldingStillLeavesAltosOnly {
+- (void)hideTheRoomButton {
+  [_controller hideTheRoomButtonOrBringItBack];
+  [_controller.view layoutIfNeeded];
+}
+
+- (void)testHoldingStillBringsTheRoomButtonBack {
   RoomScreensView* roomScreens = [self showARoom];
   XCTAssertFalse(_controller.hold.enabled);
-  [_controller enterAltosOnly];
+  [self hideTheRoomButton];
   XCTAssertTrue(_controller.hold.enabled);
-  XCTAssertEqual(_controller.hold.minimumPressDuration, AltosOnly::HOLD_SECONDS);
+  XCTAssertEqual(_controller.hold.minimumPressDuration, RoomButton::HOLD_SECONDS);
   HoldFake* hold = [[HoldFake alloc] init];
   [_controller heldStill:hold];
-  XCTAssertFalse(roomScreens.altosOnly);
+  [_controller.view layoutIfNeeded];
+  XCTAssertTrue(roomScreens.showsRoomButton);
+  XCTAssertTrue([self rightPanelOf:_controller].appearanceView.roomButtonSwitch.on);
   XCTAssertFalse(_controller.hold.enabled);
 }
 
-- (void)testInAltosOnlyTheMouseButtonHeldOnTheBackgroundDoesNotReachTheAlto {
+- (void)testWithTheRoomButtonHiddenTheMouseButtonHeldOnTheBackgroundDoesNotReachTheAlto {
   [self showARoom];
-  [_controller enterAltosOnly];
+  [self hideTheRoomButton];
   InputDevices untouched;
   [_controller pointerIsAt:CGPointMake(1, 1)];
   [_controller mouseLeftButtonPressed:YES];
@@ -834,7 +863,6 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertTrue(source.isTaken);
   XCTAssertEqual(roomScreens.superview, _controller.monitor.page);
   XCTAssertTrue(roomScreens.altosOnly);
-  XCTAssertFalse(_controller.isAltosOnly);
   XCTAssertTrue(CGRectEqualToRect([self trackpadPage].frame, IPAD_11_PRO_PAGE));
   XCTAssertEqual([self trackpadPage].trackpad.gestureRecognizers.count, 4u);
   XCTAssertEqual(((UIAction*) [self rightPanelOf:_controller].monitorButton.menu.children[1]).state, UIMenuElementStateOn);
@@ -864,6 +892,18 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertTrue(CGRectEqualToRect(roomScreens.frame, IPAD_11_PRO_PAGE));
 }
 
+- (void)testBringsTheAltosBackWithTheRoomButtonStillHidden {
+  RoomScreensView* roomScreens = [self showARoom];
+  [self hideTheRoomButton];
+  [self plugAMonitor];
+  [self chooseOnTheMonitor:1];
+  XCTAssertFalse(_controller.hold.enabled);
+  [self chooseOnTheMonitor:0];
+  XCTAssertFalse(roomScreens.showsRoomButton);
+  XCTAssertEqual(roomScreens.panelButton.alpha, 0);
+  XCTAssertTrue(_controller.hold.enabled);
+}
+
 - (void)testBringsTheAltosBackWhenTheMonitorIsGone {
   RoomScreensView* roomScreens = [self showARoom];
   [self plugAMonitor];
@@ -882,18 +922,19 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertFalse([self trackpadPage].showsMouseButtons);
 }
 
-- (void)testTheTrackpadPageOpensTheRightPanelAndHasNoAltosOnlyOfItsOwn {
+- (void)testTheTrackpadPageOpensTheRightPanelAndKeepsItsButton {
   [self showARoom];
   [self plugAMonitor];
   [self chooseOnTheMonitor:1];
   [[self trackpadPage].panelButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
   XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
-  [_controller enterOrLeaveAltosOnly];
-  XCTAssertFalse(_controller.isAltosOnly);
+  [_controller hideTheRoomButtonOrBringItBack];
+  XCTAssertFalse(_controller.hidesTheRoomButton);
+  XCTAssertFalse(_controller.hold.enabled);
   XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
 }
 
-- (PassingNotice*)leavingNotice {
+- (PassingNotice*)hint {
   for (UIView* view in _controller.view.subviews) {
     if ([view isKindOfClass:PassingNotice.class]) {
       return (PassingNotice*) view;

@@ -87,11 +87,11 @@ static const int HOLD = (int) InputPacer::HOLD_CYCLES;
   XCTAssertTrue(commands.firstObject.action == @selector(paste:));
 }
 
-- (void)testShowsTheAltosOnlyWithCommandReturnOfAHardwareKeyboard {
+- (void)testHidesTheRoomButtonOrBringsItBackWithCommandReturnOfAHardwareKeyboard {
   UIKeyCommand* command = _controller.keyCommands.lastObject;
   XCTAssertEqualObjects(command.input, @"\r");
   XCTAssertEqual(command.modifierFlags, UIKeyModifierCommand);
-  XCTAssertTrue(command.action == @selector(enterOrLeaveAltosOnly));
+  XCTAssertTrue(command.action == @selector(hideTheRoomButtonOrBringItBack));
 }
 
 - (void)testThePasteActionTypesTheTextOfTheClipboardOnTheAlto {

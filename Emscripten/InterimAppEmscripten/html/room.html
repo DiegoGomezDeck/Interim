@@ -23,9 +23,9 @@
       #roomPanel[hidden], #roomPanelToggle[hidden] { display: none; }
       #roomPanelToggle { position: absolute; z-index: 6; right: 12px; bottom: 12px; justify-content: center; width: 44px; height: 44px; min-height: 0; padding: 0; border-color: var(--veil-edge); border-radius: 22px; background: var(--veil); color: var(--veil-text); }
       #roomPanelToggle .icon { width: 22px; height: 22px; }
-      #roomLeaving { position: absolute; z-index: 8; bottom: 24px; left: 50%; box-sizing: border-box; width: max-content; max-width: calc(100% - 24px); margin: 0; padding: 12px 18px; border-radius: 12px; background: rgba(0, 0, 0, 0.8); color: var(--veil-text); font-size: 15px; line-height: 20px; text-align: center; transform: translateX(-50%); pointer-events: none; }
-      #roomLeaving[hidden] { display: none; }
-      .altosOnly :is(#roomPanel, #roomPanelToggle, #roomNotice, #roomPaused, .mouseButtons, .altoTitle, .altoCard, .altoOff button) { display: none !important; }
+      #roomHint { position: absolute; z-index: 8; bottom: 24px; left: 50%; box-sizing: border-box; width: max-content; max-width: calc(100% - 24px); margin: 0; padding: 12px 18px; border-radius: 12px; background: rgba(0, 0, 0, 0.8); color: var(--veil-text); font-size: 15px; line-height: 20px; text-align: center; transform: translateX(-50%); pointer-events: none; }
+      #roomHint[hidden] { display: none; }
+      .withoutRoomButton :is(#roomPanelToggle, #roomNotice, #roomPaused, .mouseButtons, .altoOff button) { display: none !important; }
       #roomNotice { position: absolute; z-index: 2; bottom: 12px; left: 12px; display: flex; align-items: center; gap: 12px; max-width: min(400px, calc(100% - 24px)); padding: 8px 14px; border-radius: 10px; background: rgba(0, 0, 0, 0.8); color: var(--veil-text); pointer-events: none; }
       #roomNotice:has(#roomStatus:empty), #roomNotice.gone, #roomNotice:not(.atTheLobbyDoor) .button { display: none; }
       #roomNotice .button { flex: none; pointer-events: auto; }
@@ -80,6 +80,10 @@
       .altoTitle .icon { width: 18px; height: 18px; }
       .altoTitle.tiny .name { padding-inline-start: 4px; }
       .altoTitle.tiny .label { margin-inline-end: 4px; }
+      #roomScreens.withoutTitles .altoTitle:not(:hover, :focus-within) { opacity: 0; }
+      @media (hover: none) {
+        #roomScreens.withoutTitles .altoTitle { pointer-events: none; }
+      }
       .altoCard { position: absolute; z-index: 3; display: flex; flex-direction: column; width: min(393px, calc(100% - 8px)); overflow: hidden; border: 1px solid var(--veil-line); border-radius: 12px; background: var(--veil); overflow-wrap: anywhere; cursor: default; }
       .altoCard[hidden] { display: none; }
       .altoCard .speed { margin: 0; color: var(--veil-muted); font-size: 13px; line-height: 17px; letter-spacing: -0.1px; font-variant-numeric: tabular-nums; }
@@ -221,7 +225,7 @@
         </div>
       </div>
       <button type="button" id="roomPanelToggle" aria-label="Open the panel" title="Open the panel" aria-controls="roomPanel" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-panel"/></svg></button>
-      <p id="roomLeaving" role="status" hidden></p>
+      <p id="roomHint" role="status" hidden></p>
       <aside id="roomPanel" class="helpPanel" aria-label="The room and its help" hidden>
         <header>
           <div class="panelTitle">
@@ -268,8 +272,9 @@
           <details id="roomAppearance" class="part">
             <summary><svg class="icon" aria-hidden="true"><use href="#icon-appearance"/></svg><span class="partName">Appearance</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
             <div class="partBody">
-              <div class="altosOnlyChoice"><button type="button" id="roomAltosOnly" aria-describedby="roomAltosOnlyDetail" disabled>Altos only</button><span id="roomAltosOnlyDetail">Nothing else on the page, for a picture</span></div>
-              <label id="roomWiringChoice" class="wiringChoice" hidden><span class="wiringName">Cable and devices<span>The Ethernet and what is plugged into each Alto</span></span><input type="checkbox" id="roomWiring" autocomplete="off"></label>
+              <label class="switch"><span class="switchName">Title bars</span><input type="checkbox" role="switch" id="roomTitles" autocomplete="off" checked></label>
+              <label id="roomWiringChoice" class="switch" hidden><span class="switchName">Cable and devices<span>The Ethernet and what is plugged into each Alto</span></span><input type="checkbox" role="switch" id="roomWiring" autocomplete="off"></label>
+              <label class="switch"><span class="switchName">Room button<span>The round one, and the other buttons and signs over the room</span></span><input type="checkbox" role="switch" id="roomButton" autocomplete="off" checked disabled></label>
               <div id="roomGrounds" class="look" role="radiogroup" aria-labelledby="roomGroundsName">
                 <div class="lookName"><span id="roomGroundsName">Background</span><span class="chosen"></span></div>
                 <div class="choices">
@@ -341,7 +346,7 @@
     <script src="alto-speed-bars.js"></script>
     <script src="alto-title.js"></script>
     <script src="hold-still.js"></script>
-    <script src="altos-only.js"></script>
+    <script src="room-button.js"></script>
     <script src="room-schematic.js"></script>
     <script src="alto-off.js"></script>
     <script src="alto-activity.js"></script>
@@ -571,13 +576,13 @@
         roomWindow = windowBesideTheMouseButtons();
         roomRect   = rectOf(document.getElementById("roomScreens"));
         Module.resizeRoom(roomRect, roomWindow, window.devicePixelRatio);
-        Module.showRoomTitleBars(!altosOnly.isOn());
-        Module.showRoomPanelButton(!altosOnly.isOn() && !isThePanelBesideTheRoom());
+        Module.showRoomTitleBars(document.getElementById("roomTitles").checked);
+        Module.showRoomPanelButton(roomButton.isShown() && !isThePanelBesideTheRoom());
         document.getElementById("roomWiring").checked = Module.isRoomWiringShown();
       }
 
       function isThePanelBesideTheRoom() {
-        return ROOM_BESIDE_THE_PANEL.matches && !document.getElementById("roomPanel").hidden;
+        return ROOM_BESIDE_THE_PANEL.matches && isThePanelOpen();
       }
 
       function resizeTheRoom() {
@@ -592,11 +597,13 @@
       }
 
       function moveTheRoomForWhatShows() {
-        showThePanel(false);
-        closeTheCard();
         measureTheRoom();
         moveTheRoom();
-        giveTheAltoTheKeyboard();
+      }
+
+      function showOrHideTheTitles(event) {
+        document.getElementById("roomScreens").classList.toggle("withoutTitles", !event.target.checked);
+        moveTheRoomForWhatShows();
       }
 
       function putAt(element, place) {
@@ -775,7 +782,7 @@
           return Promise.reject(new Error(failure));
         }
         resizeTheRoom();
-        document.getElementById("roomAltosOnly").disabled = false;
+        document.getElementById("roomButton").disabled = false;
         document.getElementById("roomWiringChoice").hidden = !Module.isRoomWired();
         listenToTheTaps(screens);
         listenToTheInput(screens);
@@ -1096,11 +1103,16 @@
         document.getElementById("roomPanel").hidden = !shown;
         document.getElementById("roomPanelToggle").hidden = shown;
         document.getElementById("roomPanelToggle").setAttribute("aria-expanded", shown);
+        roomButton.tellWhenItIsMissed();
       }
 
       function openThePanel() {
         showThePanel(true);
         document.getElementById("closeRoomPanel").focus();
+      }
+
+      function isThePanelOpen() {
+        return !document.getElementById("roomPanel").hidden;
       }
 
       function closeThePanel() {
@@ -1314,7 +1326,7 @@
       var roomWindow             = null;
       var pinch                  = RoomPinch(document.getElementById("roomScreens"), moveTheRoom, takeFromTheAlto);
       var schematic              = RoomSchematic(document.getElementById("roomSchematic"));
-      var altosOnly              = AltosOnly(document.getElementById("roomPage"), document.getElementById("roomAltosOnly"), document.getElementById("roomLeaving"), takeFromTheAlto, moveTheRoomForWhatShows);
+      var roomButton             = RoomButton(document.getElementById("roomPage"), document.getElementById("roomButton"), document.getElementById("roomHint"), isThePanelOpen, takeFromTheAlto, moveTheRoomForWhatShows, giveTheAltoTheKeyboard);
       var help                   = HelpPanel(document.getElementById("roomGuide"), typeOn, goToTheTurn);
       var guide                  = null;
       var notice                 = RoomNotice(document.getElementById("roomNotice"));
@@ -1361,9 +1373,9 @@
       document.getElementById("roomOverview").addEventListener("click", showTheOverview);
       document.getElementById("roomWiring").addEventListener("change", function(event) {
         Module.showRoomWiring(event.target.checked);
-        measureTheRoom();
-        moveTheRoom();
+        moveTheRoomForWhatShows();
       });
+      document.getElementById("roomTitles").addEventListener("change", showOrHideTheTitles);
       document.getElementById("roomPanelToggle").addEventListener("click", openThePanel);
       document.getElementById("closeRoomPanel").addEventListener("click", closeThePanel);
       ROOM_BESIDE_THE_PANEL.addEventListener("change", function(event) { showThePanel(event.matches); });

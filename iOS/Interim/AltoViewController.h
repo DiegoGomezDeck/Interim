@@ -39,7 +39,7 @@ class RunCommand;
 @property(nonatomic, readonly) EdgePanelsController*         panels;
 @property(nonatomic, readonly) PausedView*                   pausedView;
 @property(nonatomic, readonly) UILongPressGestureRecognizer* hold;
-@property(nonatomic, readonly) BOOL                          isAltosOnly;
+@property(nonatomic, readonly) BOOL                          hidesTheRoomButton;
 @property(nonatomic, weak) id<AltoViewControllerDelegate>    delegate;
 @property(nonatomic) id<TextSource>                          clipboard;
 @property(nonatomic, readonly) MonitorViewController*        monitor;
@@ -81,11 +81,9 @@ class RunCommand;
 
 - (void)typeCommandAt:(NSInteger)index;
 
-- (void)enterAltosOnly;
-
 - (void)chooseOnTheMonitor:(const MonitorChoice&)choice;
 
-- (void)enterOrLeaveAltosOnly;
+- (void)hideTheRoomButtonOrBringItBack;
 
 - (void)heldStill:(UILongPressGestureRecognizer*)hold;
 

@@ -30,6 +30,8 @@ class RoomStage;
 @property(nonatomic, readonly) UIButton*                panelButton;
 @property(nonatomic, readonly) BOOL                     offersWiring;
 @property(nonatomic) BOOL                               showsWiring;
+@property(nonatomic) BOOL                               showsTitles;
+@property(nonatomic) BOOL                               showsRoomButton;
 @property(nonatomic) BOOL                               altosOnly;
 @property(nonatomic) UIColor*                           borderColor;
 @property(nonatomic) UIColor*                           aloneColor;

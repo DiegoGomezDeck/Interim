@@ -25,15 +25,13 @@ private:
 
   void toggleTheWiring(const Room& room) const;
 
-  void enterAltosOnly(const Room& room) const;
-
   void testDrawsTheCableAndTheDevicesOfEachAlto(Report& report) const;
 
   void testDrawsThemOnlyInTheOverview(Report& report) const;
 
   void testDrawsTheDevicesOfTheOnlyAltoOfARun(Report& report) const;
 
-  void testAltosOnlyDrawsThemWhileTheChoiceIsOn(Report& report) const;
+  void testDrawsThemWithTheTitleBarsAndTheRoomButtonOffToo(Report& report) const;
 
   void testOffersNothingWhereThereIsNothingToDraw(Report& report) const;
 

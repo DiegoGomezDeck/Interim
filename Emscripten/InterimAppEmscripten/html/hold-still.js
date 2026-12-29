@@ -13,7 +13,7 @@ function HoldStill(element, isWatching, isForTheAlto, held) {
     waiting = setTimeout(function() {
       stop();
       held(event);
-    }, Module.altosOnly().holdMillis);
+    }, Module.roomButton().holdMillis);
   }
 
   function watchTheFinger(event) {

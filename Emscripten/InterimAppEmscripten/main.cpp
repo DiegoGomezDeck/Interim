@@ -29,7 +29,7 @@
 #include "input/MouseEventButtons.hpp"
 #include "log/HaltText.hpp"
 #include "panels/AloneText.hpp"
-#include "panels/AltosOnly.hpp"
+#include "panels/RoomButton.hpp"
 #include "panels/BackToLobby.hpp"
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
@@ -123,16 +123,16 @@ static val backToLobby(int altos) {
   return questionOf(BackToLobby::question(), BackToLobby::warning(altos), BackToLobby::confirmation());
 }
 
-static val altosOnly() {
+static val roomButton() {
   val texts = val::object();
-  texts.set("howToLeave", AltosOnly::howToLeave());
-  texts.set("noticeMillis", AltosOnly::NOTICE_SECONDS * 1000);
-  texts.set("holdMillis", AltosOnly::HOLD_SECONDS * 1000);
+  texts.set("howToBringBack", RoomButton::howToBringBack());
+  texts.set("noticeMillis", RoomButton::NOTICE_SECONDS * 1000);
+  texts.set("holdMillis", RoomButton::HOLD_SECONDS * 1000);
   return texts;
 }
 
 static bool isStill(double startX, double startY, double x, double y) {
-  return AltosOnly::isStill(PagePoint(startX, startY), PagePoint(x, y));
+  return RoomButton::isStill(PagePoint(startX, startY), PagePoint(x, y));
 }
 
 static val powerOffQuestion(const std::string& alto) {
@@ -560,7 +560,7 @@ static std::string snapshotProposal(const std::string& demo) {
 EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("readRoom", &roomPlan);
   emscripten::function("backToLobby", &backToLobby);
-  emscripten::function("altosOnly", &altosOnly);
+  emscripten::function("roomButton", &roomButton);
   emscripten::function("isStill", &isStill);
   emscripten::function("powerOffQuestion", &powerOffQuestion);
   emscripten::function("readSnapshot", &readSnapshot);

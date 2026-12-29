@@ -44,6 +44,8 @@ static const CGFloat        CARD_MARGINS = 8;
     _schematicView       = [[RoomSchematicView alloc] initWithFrame:CGRectZero];
     _aloneColor          = UIColor.blackColor;
     self.backgroundColor = UIColor.clearColor;
+    _showsTitles         = YES;
+    _showsRoomButton     = YES;
     _stage->showPanelButton(true);
     for (NSArray<UIView*>* views in @[@[_schematicView], screenViews, _titleViews, @[_panelButton], cards]) {
       for (UIView* view in views) {
@@ -111,14 +113,36 @@ static const CGFloat        CARD_MARGINS = 8;
   _stage->resize(page, page, self.traitCollection.displayScale);
 }
 
+- (void)setShowsTitles:(BOOL)showsTitles {
+  _showsTitles = showsTitles;
+  [self showWhatIsChosen];
+}
+
+- (void)setShowsRoomButton:(BOOL)showsRoomButton {
+  _showsRoomButton = showsRoomButton;
+  [self showWhatIsChosen];
+}
+
 - (void)setAltosOnly:(BOOL)altosOnly {
   if (altosOnly == _altosOnly) {
     return;
   }
   _altosOnly = altosOnly;
-  _stage->showTitleBars(!altosOnly);
-  _stage->showPanelButton(!altosOnly);
   [self showCard:nil];
+  [self showWhatIsChosen];
+}
+
+- (BOOL)hasTitlesInSight {
+  return _showsTitles && !_altosOnly;
+}
+
+- (BOOL)hasButtonsInSight {
+  return _showsRoomButton && !_altosOnly;
+}
+
+- (void)showWhatIsChosen {
+  _stage->showTitleBars(self.hasTitlesInSight);
+  _stage->showPanelButton(self.hasButtonsInSight);
   [self showTheStage];
 }
 
@@ -142,7 +166,7 @@ static const CGFloat        CARD_MARGINS = 8;
   }
   _schematicView.frame = self.bounds;
   _panelButton.frame   = PageGeometry::cgRectOf(_stage->panelButton());
-  _panelButton.alpha   = _altosOnly ? 0 : 1;
+  _panelButton.alpha   = self.hasButtonsInSight ? 1 : 0;
   [_schematicView showSchematic:_stage->schematic()];
   [self placeTheCardBy:placement];
 }
@@ -157,8 +181,8 @@ static const CGFloat        CARD_MARGINS = 8;
   const BOOL      shown   = placement.shows((int) machine);
   const BOOL      focused = _stage->focused() == (int) machine;
   screen.alpha = shown ? 1 : 0;
-  title.alpha  = shown && !_altosOnly ? 1 : 0;
-  screen.powerOnButton.alpha = _altosOnly ? 0 : 1;
+  title.alpha  = shown && self.hasTitlesInSight ? 1 : 0;
+  screen.powerOnButton.alpha = self.hasButtonsInSight ? 1 : 0;
   [screen showBorderOf:_borderColor];
   [title showBorderOf:_borderColor];
   [title showFocused:focused];

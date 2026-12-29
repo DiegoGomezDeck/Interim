@@ -1,12 +1,12 @@
-#ifndef AltosOnly_hpp
-#define AltosOnly_hpp
+#ifndef RoomButton_hpp
+#define RoomButton_hpp
 
 #include "panels/PagePoint.hpp"
 
 #include <string>
 
 
-class AltosOnly {
+class RoomButton {
 public:
   static constexpr double NOTICE_SECONDS = 2;
   static constexpr double HOLD_SECONDS   = 2;
@@ -16,7 +16,7 @@ public:
 
   static std::string detail();
 
-  static std::string howToLeave();
+  static std::string howToBringBack();
 
   static bool isStill(const PagePoint& start, const PagePoint& now);
 

@@ -460,6 +460,28 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertTrue(CGRectEqualToRect(_firstScreen.frame, firstFrame), @"%@", NSStringFromCGRect(_firstScreen.frame));
 }
 
+- (void)testHidesTheTitlesAndTheButtonsEachByItsOwnChoice {
+  _view.showsTitles = NO;
+  [_view layoutIfNeeded];
+  XCTAssertEqual(_view.titleViews.firstObject.alpha, 0);
+  XCTAssertEqual(_view.panelButton.alpha, 1);
+  _view.showsTitles     = YES;
+  _view.showsRoomButton = NO;
+  [_view layoutIfNeeded];
+  XCTAssertEqual(_view.titleViews.firstObject.alpha, 1);
+  XCTAssertEqual(_view.panelButton.alpha, 0);
+  XCTAssertEqual(_firstScreen.powerOnButton.alpha, 0);
+}
+
+- (void)testAltosOnlyGivesBackWhatIsChosen {
+  _view.showsTitles = NO;
+  _view.altosOnly   = YES;
+  _view.altosOnly   = NO;
+  [_view layoutIfNeeded];
+  XCTAssertEqual(_view.titleViews.firstObject.alpha, 0);
+  XCTAssertEqual(_view.panelButton.alpha, 1);
+}
+
 - (void)testPutsTheButtonOfThePanelWhereTheStageKeepsItsRoom {
   XCTAssertTrue(CGRectEqualToRect(_view.panelButton.frame, PageGeometry::cgRectOf(_stage->panelButton())), @"%@", NSStringFromCGRect(_view.panelButton.frame));
   XCTAssertEqual(_view.panelButton.alpha, 1);

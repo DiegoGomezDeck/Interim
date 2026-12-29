@@ -49,18 +49,17 @@ html:not([data-border="none"]) .altoTitle.turned { box-shadow: 0 0 0 2px var(--b
 #roomOrigins > summary { min-height: 28px; line-height: 28px; font-weight: 600; cursor: pointer; }
 #roomSnapshot { border-bottom: 1px solid var(--veil-line); background: var(--veil-title); }
 
-.altosOnlyChoice { position: relative; padding: 6px 14px 8px; }
-.altosOnlyChoice > span { display: block; color: var(--veil-muted); font-size: 12px; line-height: 16px; }
-#roomAltosOnly { min-height: 20px; padding: 0; border: 0; background: none; color: var(--accent); font-size: 15px; font-weight: 600; line-height: 20px; }
-#roomAltosOnly::after { content: ""; position: absolute; inset: 0; }
-#roomAltosOnly:disabled { color: var(--faint); }
-
-.wiringChoice { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border-top: 1px solid var(--veil-line); cursor: pointer; }
-.wiringChoice[hidden] { display: none; }
-.wiringName { flex: 1; min-width: 0; line-height: 18px; }
-.wiringName > span { display: block; color: var(--veil-muted); font-size: 12px; line-height: 16px; }
-.wiringChoice input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
-.wiringChoice input:focus-visible { outline: 3px solid var(--veil-text); outline-offset: 3px; }
+.switch { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; cursor: pointer; }
+.switch + .switch { border-top: 1px solid var(--veil-line); }
+.switch[hidden] { display: none; }
+.switchName { flex: 1; min-width: 0; line-height: 18px; }
+.switchName > span { display: block; color: var(--veil-muted); font-size: 12px; line-height: 16px; }
+.switch:has(.switchName > span) { min-height: 52px; }
+.switch input { appearance: none; flex: none; box-sizing: border-box; width: 46px; height: 28px; margin: 0; padding: 2px; border: 1px solid #8b939e; border-radius: 14px; background: var(--veil-button); cursor: pointer; }
+.switch input::before { content: ""; display: block; width: 22px; height: 22px; border-radius: 11px; background: #fff; }
+.switch input:checked { background: var(--accent); }
+.switch input:checked::before { background: var(--background); transform: translateX(18px); }
+.switch input:focus-visible { outline: 3px solid var(--veil-text); outline-offset: 1px; }
 
 #roomSchematic { position: absolute; inset: 0; pointer-events: none; }
 #roomSchematic > * { position: absolute; box-sizing: border-box; }

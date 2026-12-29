@@ -189,8 +189,10 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
 - (void)testOffersTheLooksOfTheRoomInTheAppearance {
   AppearanceView* appearance = _view.appearanceView;
   XCTAssertEqual(_view.appearancePart.body, appearance);
-  XCTAssertEqualObjects(appearance.altosOnlyButton.configuration.attributedTitle.string, @"Altos only");
-  XCTAssertGreaterThanOrEqual(CGRectGetHeight(appearance.altosOnlyButton.frame), LEAST_TOUCH_SIDE);
+  XCTAssertTrue(appearance.titleBarsSwitch.on);
+  XCTAssertEqualObjects(appearance.titleBarsSwitch.accessibilityLabel, @"Title bars");
+  XCTAssertTrue(appearance.roomButtonSwitch.on);
+  XCTAssertEqualObjects(appearance.roomButtonSwitch.accessibilityLabel, @"Room button");
   XCTAssertEqualObjects(appearance.background.chosen.name, @"Original");
   XCTAssertEqualObjects(appearance.border.chosen.name, @"Black");
 }
