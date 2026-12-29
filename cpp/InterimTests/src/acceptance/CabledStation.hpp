@@ -2,10 +2,10 @@
 #define CabledStation_hpp
 
 #include "Run.hpp"
-#include "acceptance/QuietSessionHost.hpp"
 #include "acceptance/ScreenArea.hpp"
 #include "acceptance/ScreenPoint.hpp"
 #include "display/FrameBuffer.hpp"
+#include "fakes/QuietSessionHost.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "input/MouseButton.hpp"
