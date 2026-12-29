@@ -11,26 +11,18 @@ std::vector<LobbyIcon> LobbyIcons::of(const Room& room, const std::vector<NamedS
       icons.push_back(LobbyIcon::of(topic));
     }
   }
-  if (anyOf(room, hasSound)) {
+  if (room.hasSound()) {
     icons.push_back(LobbyIcon::sound());
   }
-  if (anyOf(room, hasPrinter)) {
+  if (hasPrinter(room)) {
     icons.push_back(LobbyIcon::printer());
   }
   return icons;
 }
 
-bool LobbyIcons::hasSound(const Run& run) {
-  return run.hasLoudspeaker() || run.playsAudioDAC();
-}
-
-bool LobbyIcons::hasPrinter(const Run& run) {
-  return run.prints();
-}
-
-bool LobbyIcons::anyOf(const Room& room, bool (*has)(const Run& run)) {
+bool LobbyIcons::hasPrinter(const Room& room) {
   for (int machine = 0; machine < room.size(); machine++) {
-    if (has(room.machine(machine).run())) {
+    if (room.machine(machine).run().prints()) {
       return true;
     }
   }

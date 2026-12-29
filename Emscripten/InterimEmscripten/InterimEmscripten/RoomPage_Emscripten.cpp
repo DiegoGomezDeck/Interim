@@ -11,11 +11,16 @@ static const int NOT_FOCUSED = -1;
 RoomPage_Emscripten::RoomPage_Emscripten(const Room& room, const PageSize& alto) :
   _machines(room.size()),
   _lanes(room.lanes()),
-  _audioOutput(),
+  _audioOutput(room.hasSound() ? std::make_unique<AudioOutput_Emscripten>() : nullptr),
+  _silence(),
   _stage(this, room.size(), alto),
   _fingers(),
   _trackpad()
 {
+}
+
+AudioSink* RoomPage_Emscripten::speaker() {
+  return _audioOutput == nullptr ? &_silence : _audioOutput->sink();
 }
 
 RoomStage* RoomPage_Emscripten::stage() {
@@ -78,6 +83,6 @@ void RoomPage_Emscripten::play(const val& cycles, const val& samples) {
   const std::vector<double>         stamps = emscripten::convertJSArrayToNumberVector<double>(cycles);
   const std::vector<unsigned short> levels = emscripten::convertJSArrayToNumberVector<unsigned short>(samples);
   for (size_t sample = 0; sample < stamps.size() && sample < levels.size(); sample++) {
-    _audioOutput.sink()->writeSample((long long) stamps[sample], levels[sample]);
+    speaker()->writeSample((long long) stamps[sample], levels[sample]);
   }
 }

@@ -129,6 +129,15 @@ int Room::size() const {
   return SharedConversions::toInt(_machines.size());
 }
 
+bool Room::hasSound() const {
+  for (int index = 0; index < size(); index++) {
+    if (machine(index).run().hasSound()) {
+      return true;
+    }
+  }
+  return false;
+}
+
 const RoomMachine& Room::machine(int index) const {
   return _machines.at(SharedConversions::toIndex(index));
 }

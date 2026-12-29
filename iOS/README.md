@@ -108,7 +108,8 @@ when headphones come out, and once an interruption ends, as a call or Siri. The 
 (`cpp/InterimTests`) plays the Smalltalk-72 Music System from music.dsk through a session and checks that the iOS
 output and the web's get the same stamped samples and render the same levels.
 
-The engine of the app is `SpeakerEngine`, an `AVAudioEngine` that plays through an `AVAudioSourceNode`. The tests give
+The engine of the app is `SpeakerEngine`, an `AVAudioEngine` that plays through an `AVAudioSourceNode`. A room where no Alto has a sound
+device (`Room::hasSound`) gets a `SilentEngine` (Null Object), and the app then leaves the audio of the device alone. The tests give
 `Interim_iOS`, and the `soundEngineMaker` of `SceneDelegate`, a `SoundEngineFake`: in the simulator, `AVAudioEngine` ends the
 app when the sound server of the Mac does not answer. For that reason `SpeakerEngineTests` run on a device only, and are
 skipped in the simulator.

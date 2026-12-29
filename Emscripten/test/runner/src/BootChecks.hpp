@@ -23,7 +23,6 @@ private:
   static const std::vector<std::pair<std::string, bool>> PASTED_TEXT_KEYS;
   static const App::Rows                                 PASTED_LINES;
   static const App::Rows                                 TYPED_LINES;
-  static const int                                       AUDIO_MILLIS           = 500;
   static const int                                       PASTE_TIMEOUT_MILLIS   = 30000;
   static const long long                                 TYPED_LINE_CYCLES      = 60000000;
   static const int                                       CURSOR_TOP             = 0;
@@ -40,7 +39,7 @@ private:
 
   void checkSpeedColourAgreesWithItsRatio(Report& report, const App& app) const;
 
-  void checkAudio(Report& report, const App& app) const;
+  void checkOpensNoSoundOutput(Report& report, const App& app) const;
 
   void checkScriptsParseInJavaScriptCore(Report& report, const App& app) const;
 

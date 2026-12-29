@@ -89,7 +89,7 @@ void BootChecks::testAppBootsXMSMALL(Report& report) const {
   app.saveTheScreen(_tests.build().output("xmsmall-question.png"));
   const JSON compiled = page.evaluate("() => window.interimCompiledFunctions.length");
   report.check("app: compiles no JavaScript at run time with new Function, embind and emval included", compiled == JSON(0), compiled.stringify());
-  checkAudio(report, app);
+  checkOpensNoSoundOutput(report, app);
   checkScriptsParseInJavaScriptCore(report, app);
   app.checkNoPageErrors(report);
 }
@@ -99,15 +99,9 @@ void BootChecks::checkSpeedColourAgreesWithItsRatio(Report& report, const App& a
   report.check("app: shows its speed in red only when the ratio it shows is below 1.00× real time", !shown["ratio"].isNull() && (shown["colour"] == JSON(App::LIGHT_RED)) == (shown["ratio"].asNumber() < 1), shown.stringify());
 }
 
-void BootChecks::checkAudio(Report& report, const App& app) const {
-  const std::string audioContexts = "() => window.interimAudioContexts.map(context => ({ state: context.state, seconds: context.currentTime }))";
-  const JSON        before        = app.page().evaluate(audioContexts);
-  app.page().waitForTimeout(AUDIO_MILLIS);
-  const JSON after   = app.page().evaluate(audioContexts);
-  const bool playing = before.items().size() == 1 && after.items().size() == 1 && after[0]["state"] == JSON("running") && after[0]["seconds"].asNumber() > before[0]["seconds"].asNumber();
-  JSON       got     = JSON::object({ { "before", before } });
-  got.set("after", after);
-  report.check("app: plays the Alto's DAC through one AudioContext, running and advancing after the user's gestures", playing, got.stringify());
+void BootChecks::checkOpensNoSoundOutput(Report& report, const App& app) const {
+  const JSON opened = app.page().evaluate("() => window.interimAudioContexts.length");
+  report.check("app: opens no sound output, no AudioContext, for a run whose Alto has no sound device", opened == JSON(0), opened.stringify());
 }
 
 void BootChecks::checkScriptsParseInJavaScriptCore(Report& report, const App& app) const {

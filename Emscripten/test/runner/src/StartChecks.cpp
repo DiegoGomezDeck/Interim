@@ -141,7 +141,7 @@ void StartChecks::testAppSaysItCannotFetchTheDispatchPROM(Report& report) const 
 }
 
 JSON StartChecks::altoIMusic() {
-  return JSON::object({ { "name", "Music on an Alto I" }, { "system", "Alto I" }, { "controlRAM", "1K" }, { "drive0", "contralto2/Disks/music.dsk" }, { "drive1", JSON() } });
+  return JSON::object({ { "name", "Music on an Alto I" }, { "system", "Alto I" }, { "controlRAM", "1K" }, { "drive0", "contralto2/Disks/music.dsk" }, { "drive1", JSON() }, { "playsAudioDAC", true } });
 }
 
 void StartChecks::testAppSaysItCannotFetchTheAltoIPROMs(Report& report) const {
@@ -156,7 +156,7 @@ void StartChecks::testAppBootsARunOfTheAltoI(Report& report) const {
     report.log("SKIP app: a run of the Alto I fetches the Alto I PROMs and boots music.dsk (no Alto I PROMs or no music.dsk in " + _resources.folder() + "/restricted/contralto2)");
     return;
   }
-  const App         app(_tests, "?room=runs/alto-i.json", { { "**/runs/alto-i.json", App::servedRun(altoIMusic()) } });
+  const App         app(_tests, "?room=runs/alto-i.json", { { "**/runs/alto-i.json", App::servedRun(altoIMusic()) } }, App::recordingCompiledFunctions({ { App::RECORD_AUDIO_CONTEXTS, JSON() } }));
   const std::string status = app.statusOnceSettled();
   const std::string run    = app.run();
   std::vector<std::string> fetched;
@@ -179,5 +179,18 @@ void StartChecks::testAppBootsARunOfTheAltoI(Report& report) const {
   const int  ink    = app.blackPoints({ 0, 808 });
   const bool booted = shown["cycles"].asNumber() > ALTO_I_DATE_PROMPT_CYCLE && shown["halt"].isNull() && ink > 0;
   report.check("app: the Alto I boots music.dsk past cycle " + std::to_string(ALTO_I_DATE_PROMPT_CYCLE) + " with no halt, its screen showing the OS's text (the date prompt)", booted, JSON::object({ { "shown", shown }, { "ink", ink } }).stringify());
+  checkAudio(report, app);
   app.checkNoPageErrors(report);
+}
+
+void StartChecks::checkAudio(Report& report, const App& app) const {
+  app.page().click("#altoScreen0");
+  const std::string audioContexts = "() => window.interimAudioContexts.map(context => ({ state: context.state, seconds: context.currentTime }))";
+  const JSON        before        = app.page().evaluate(audioContexts);
+  app.page().waitForTimeout(AUDIO_MILLIS);
+  const JSON after   = app.page().evaluate(audioContexts);
+  const bool playing = before.items().size() == 1 && after.items().size() == 1 && after[0]["state"] == JSON("running") && after[0]["seconds"].asNumber() > before[0]["seconds"].asNumber();
+  JSON       got     = JSON::object({ { "before", before } });
+  got.set("after", after);
+  report.check("app: plays the Alto's DAC through one AudioContext, running and advancing after the user's gestures", playing, got.stringify());
 }

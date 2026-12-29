@@ -10,11 +10,7 @@
 
 class LobbyIcons {
 private:
-  static bool hasSound(const Run& run);
-
-  static bool hasPrinter(const Run& run);
-
-  static bool anyOf(const Room& room, bool (*has)(const Run& run));
+  static bool hasPrinter(const Room& room);
 
 public:
   static std::vector<LobbyIcon> of(const Room& room, const std::vector<NamedSnapshot>& ready);

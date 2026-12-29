@@ -18,6 +18,7 @@ private:
   static const int         UNIT_TESTS_TIMEOUT_MILLIS  = 600000;
   static const int         EXECUTIVE_TIMEOUT_MILLIS   = 180000;
   static const long long   ALTO_I_DATE_PROMPT_CYCLE   = 30000000;
+  static const int         AUDIO_MILLIS               = 500;
   static const std::string RUN_DOCTEST_UNCOLORED_WITH_THE_RESOURCES;
   static const std::string FIRST_FRAME_ACTIVITY;
   static const std::string FETCH_THE_RUN_LATE;
@@ -30,6 +31,8 @@ private:
   void checkNoUnitTestSkipped(Report& report, const std::vector<std::string>& summary) const;
 
   void testAppShowsTheScreenAndTheBanner(Report& report) const;
+
+  void checkAudio(Report& report, const App& app) const;
 
   App openARunWithoutPacks(const std::string& system, App::Routes routes) const;
 

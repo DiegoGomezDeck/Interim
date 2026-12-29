@@ -75,6 +75,8 @@ public:
 
   int size() const;
 
+  bool hasSound() const;
+
   const RoomMachine& machine(int index) const;
 
   const std::vector<RoomLane>& lanes() const;

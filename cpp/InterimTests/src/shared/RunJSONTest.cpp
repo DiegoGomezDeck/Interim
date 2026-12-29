@@ -117,6 +117,13 @@ TEST_CASE("RunJSON refuses topics that are not a list of the names of RunTopic")
                        "the run x.json says topics a list: it is a list of topics", std::invalid_argument);
 }
 
+TEST_CASE("RunJSON reads a run whose Alto has an audio DAC, or a loudspeaker in its utility port, as one that has sound, and any other as one that has none") {
+  CHECK(RunJSON::read("music.json", "{\"playsAudioDAC\": true, \"drive0\": null}").hasSound());
+  CHECK(RunJSON::read("games.json", "{\"utilityPort\": \"loudspeaker\", \"drive0\": null}").hasSound());
+  CHECK_FALSE(RunJSON::read("gypsy.json", "{\"utilityPort\": \"hytype\", \"drive0\": null}").hasSound());
+  CHECK_FALSE(RunJSON::read("bare.json", BARE_RUN).hasSound());
+}
+
 TEST_CASE("RunJSON refuses a playsAudioDAC other than true or false") {
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"playsAudioDAC\": \"loud\", \"drive0\": null}"),
                        "the run x.json says playsAudioDAC \"loud\": it is true or false", std::invalid_argument);

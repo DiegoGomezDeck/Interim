@@ -262,3 +262,8 @@ TEST_CASE("RoomJSON reads the snapshots a run file names as a room's, and refuse
   CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"drive0\": null, \"snapshots\": [{\"label\": \"Ready\"}]}"),
                        "the run x.json has snapshot 1 without a label or a file: a snapshot has both, as strings", std::invalid_argument);
 }
+
+TEST_CASE("RoomJSON reads a room as one that has sound when any of its Altos has it") {
+  CHECK(RoomJSON::read("two.json", "{\"machines\": [{\"label\": \"One\", \"drive0\": null}, {\"label\": \"Two\", \"playsAudioDAC\": true, \"drive0\": null}]}").hasSound());
+  CHECK_FALSE(RoomJSON::read("two.json", "{\"machines\": [{\"label\": \"One\", \"drive0\": null}, {\"label\": \"Two\", \"drive0\": null}]}").hasSound());
+}

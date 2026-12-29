@@ -39,6 +39,7 @@ static const std::string TWO_STATIONS = "two-stations.json";
 static const std::string KEYTEST      = "keytest.json";
 static const std::string XMSMALL      = "xmsmall.json";
 static const std::string PYGMALION    = "pygmalion.json";
+static const std::string MUSIC        = "music.json";
 static const NSUInteger  PACK_BYTES   = 203 * 24 * 534;
 static const int         NOT_THERE    = -1;
 static const double      LIMIT        = 10;
@@ -134,12 +135,26 @@ static NSString* const   YOURS        = @"Your snapshots";
   return ((KeyboardPanelView*) [self viewOfClass:KeyboardPanelView.class in:[[self alto].panels panelAtEdge:Edge::BOTTOM]]).typeButton;
 }
 
-- (void)testOpensARunAsARoomOfOneAltoWithItsSoundOnTheEngineTheMakerGives {
+- (void)testOpensARunAsARoomOfOneAlto {
   [self openTheRun:XMSMALL];
   XCTAssertTrue([[self shownController] isKindOfClass:AltoViewController.class]);
   XCTAssertEqual([self roomScreens].titleViews.count, 1u);
   XCTAssertFalse([self roomScreens].hasOverview);
+}
+
+- (void)testPlaysARunWhoseAltoHasASoundDeviceOnTheEngineTheMakerGives {
+  [self openTheRun:MUSIC];
   XCTAssertTrue(_soundEngine.render != nil);
+}
+
+- (void)testMakesNoSoundEngineForARunWhoseAltoHasNoSoundDevice {
+  __block int makes = 0;
+  ((SceneDelegate*) _scene.delegate).soundEngineMaker = ^{
+    makes++;
+    return (id<SoundEngine>) [[SoundEngineFake alloc] init];
+  };
+  [self openTheRun:XMSMALL];
+  XCTAssertEqual(makes, 0);
 }
 
 - (void)testPausesTheRoomAndKeepsItPausedAfterAVisitToTheBackgroundUntilAskedToResume {

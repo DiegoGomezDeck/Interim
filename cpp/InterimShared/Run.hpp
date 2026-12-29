@@ -98,6 +98,8 @@ public:
 
   bool playsAudioDAC() const;
 
+  bool hasSound() const;
+
   const std::vector<std::string>& topics() const;
 
   const std::vector<RunCommand>& commands() const;

@@ -15,6 +15,7 @@
 #import "RoomScreensView.h"
 #import "RunListViewController.h"
 #import "SaveSnapshotViewController.h"
+#import "SilentEngine.h"
 #import "SpeakerEngine.h"
 #import "StartChoiceViewController.h"
 
@@ -290,9 +291,13 @@ static const char* const VERSION_FILE = "shared/version.html";
   [self start:StartFromScratch(InterimBundle::restrictedFolder()) from:"" called:"" help:HelpPage(_helpFolder.get()).of(_chosen->room(), _chosen->name())];
 }
 
+- (id<SoundEngine>)soundEngine {
+  return _chosen->room().hasSound() ? _soundEngineMaker() : [[SilentEngine alloc] init];
+}
+
 - (void)start:(const RoomStart&)start from:(const std::string&)snapshotFile called:(const std::string&)snapshotName help:(const std::string&)help {
   _snapshotName                  = snapshotName;
-  _interim                       = std::make_shared<Interim_iOS>(InterimBundle::promFolder(), _chosen->room(), start, RoomThreads::LANES, _soundEngineMaker(), &_log);
+  _interim                       = std::make_shared<Interim_iOS>(InterimBundle::promFolder(), _chosen->room(), start, RoomThreads::LANES, [self soundEngine], &_log);
   _alto                          = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView() input:[self input]];
   _alto.delegate                 = self;
   _guide                         = std::make_unique<TurnGuide>(_helpFolder.get(), _chosen->room(), _chosen->name(), snapshotFile);

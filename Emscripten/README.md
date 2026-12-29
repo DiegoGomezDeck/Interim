@@ -855,7 +855,7 @@ loudspeaker, is the one that sounds; no known program uses both.
   trails the Alto by 0.1 to 0.25 s, plus the node's block.
 - The queue holds 32768 samples, the 0.25 s playback may trail at one store every 45 cycles (131 kHz; the Nova
   sawtooth stores one every 80 cycles). When it is full, the oldest sample is dropped, so memory stays bounded.
-- `AudioOutput_Emscripten` opens an `AudioContext` at the device's rate and a `ScriptProcessorNode` of 2048 frames,
+- A room has an `AudioOutput_Emscripten` only if one of its Altos has a sound device (`Room::hasSound`). It opens an `AudioContext` at the device's rate and a `ScriptProcessorNode` of 2048 frames,
   one channel, connected to its destination; its `onaudioprocess` (`EM_JS`) asks the wasm for each block
   (`render(frames)`) and copies it from `HEAPF32`. Browsers start an `AudioContext` only after a user gesture: the
   page starts the Alto by itself, so a `pointerdown` or `keydown` anywhere in the page resumes it.

@@ -163,6 +163,10 @@ bool Run::playsAudioDAC() const {
   return _playsAudioDAC;
 }
 
+bool Run::hasSound() const {
+  return hasLoudspeaker() || playsAudioDAC();
+}
+
 const std::vector<std::string>& Run::topics() const {
   return _topics;
 }
