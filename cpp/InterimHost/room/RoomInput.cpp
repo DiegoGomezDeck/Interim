@@ -76,12 +76,6 @@ void RoomInput::keysetKeyUp(KeysetKey key) {
   _focus->input()->pacer()->keysetKeyUp(key);
 }
 
-int RoomInput::takeWholePoints(double* owed) {
-  const int wholePoints = SharedConversions::truncated(*owed);
-  *owed -= wholePoints;
-  return wholePoints;
-}
-
 void RoomInput::mouseMoved(double dx, double dy) {
   _owedX += dx;
   _owedY += dy;
@@ -92,8 +86,10 @@ bool RoomInput::hasMotion() const {
 }
 
 void RoomInput::handOverMotion() {
-  const int x = takeWholePoints(&_owedX);
-  const int y = takeWholePoints(&_owedY);
+  const int x = SharedConversions::truncated(_owedX);
+  const int y = SharedConversions::truncated(_owedY);
+  _owedX -= x;
+  _owedY -= y;
   if (x != 0 || y != 0) {
     const std::lock_guard<RoomLock> locked(*_lock);
     _focus->input()->mouseMoved(x, y);
@@ -115,12 +111,24 @@ void RoomInput::mouseButtonClicked(MouseButton button) {
   _focus->input()->pacer()->mouseButtonClicked(button);
 }
 
+void RoomInput::buttonDown(int button) {
+  if (MouseEventButtons::isMouseButton(button)) {
+    mouseButtonDown(_buttons.press(button, !_optionsDown.empty()));
+  }
+}
+
+void RoomInput::buttonUp(int button) {
+  if (MouseEventButtons::isMouseButton(button)) {
+    mouseButtonUp(_buttons.release(button));
+  }
+}
+
 void RoomInput::leftButtonDown() {
-  mouseButtonDown(_buttons.press(MouseEventButtons::MAIN, !_optionsDown.empty()));
+  buttonDown(MouseEventButtons::MAIN);
 }
 
 void RoomInput::leftButtonUp() {
-  mouseButtonUp(_buttons.release(MouseEventButtons::MAIN));
+  buttonUp(MouseEventButtons::MAIN);
 }
 
 void RoomInput::paste(const std::string& text) {

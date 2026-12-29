@@ -2,6 +2,7 @@
 
 #include "fakes/InputDevicesComparison.hpp"
 #include "fakes/PacedInputMachineFake.hpp"
+#include "fakes/RefusingMachineFake.hpp"
 #include "fakes/RoomLockSpy.hpp"
 #include "fakes/RoomOfOneFake.hpp"
 #include "audio/NoAudioSink.hpp"
@@ -17,6 +18,8 @@
 #include "room/NoRoomLock.hpp"
 #include "room/RoomFocus.hpp"
 #include "room/RoomInput.hpp"
+
+#include <stdexcept>
 
 
 static const int KEYBOARD_A         = 0x04;
@@ -172,4 +175,68 @@ TEST_CASE("RoomInput gives the focused Alto its keys, buttons, motion and pastes
   input.releaseAll();
   CHECK(lock.locks() == 7);
   CHECK_FALSE(lock.isLocked());
+}
+
+TEST_CASE("RoomInput leaves the room unlocked when the Alto refuses a key") {
+  RefusingMachineFake machine;
+  NoAudioSink         speaker;
+  RoomFocus           focus({ &machine }, &speaker);
+  RoomLockSpy         lock;
+  RoomInput           input(&focus, &lock);
+  focus.focus(0);
+  CHECK_THROWS_AS(input.keyDown(KEYBOARD_A), std::runtime_error);
+  CHECK(lock.locks() == 1);
+  CHECK_FALSE(lock.isLocked());
+}
+
+static void checkButton(int button, MouseButton pressed) {
+  InputDevices  devices;
+  InputDevices  down;
+  InputDevices  allUp;
+  PacedInput    paced(&devices);
+  RoomOfOneFake room(&paced);
+  RoomInput     input(room.focus(), room.lock());
+  down.mouseButtonDown(pressed);
+  input.buttonDown(button);
+  CHECK(InputDevicesComparison::buttonsReadAlike(devices, down));
+  paced.elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES);
+  input.buttonUp(button);
+  paced.elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES);
+  CHECK(InputDevicesComparison::buttonsReadAlike(devices, allUp));
+}
+
+TEST_CASE("RoomInput presses the Alto's red, yellow and blue buttons with the main, auxiliary and secondary ones of the host's mouse") {
+  checkButton(0, MouseButton::RED);
+  checkButton(1, MouseButton::YELLOW);
+  checkButton(2, MouseButton::BLUE);
+}
+
+TEST_CASE("RoomInput presses the yellow button with the main one while Option is held, and releases it though Option is up by then") {
+  InputDevices  devices;
+  InputDevices  yellowDown;
+  InputDevices  allUp;
+  PacedInput    paced(&devices);
+  RoomOfOneFake room(&paced);
+  RoomInput     input(room.focus(), room.lock());
+  yellowDown.mouseButtonDown(MouseButton::YELLOW);
+  input.keyDown(KEYBOARD_LEFT_ALT);
+  input.buttonDown(0);
+  CHECK(InputDevicesComparison::buttonsReadAlike(devices, yellowDown));
+  input.keyUp(KEYBOARD_LEFT_ALT);
+  paced.elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES);
+  input.buttonUp(0);
+  paced.elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES);
+  CHECK(InputDevicesComparison::buttonsReadAlike(devices, allUp));
+}
+
+TEST_CASE("RoomInput leaves the buttons that the Alto's mouse lacks to the system") {
+  InputDevices  devices;
+  InputDevices  allUp;
+  PacedInput    paced(&devices);
+  RoomOfOneFake room(&paced);
+  RoomInput     input(room.focus(), room.lock());
+  input.buttonDown(3);
+  CHECK(InputDevicesComparison::buttonsReadAlike(devices, allUp));
+  input.buttonUp(3);
+  CHECK(InputDevicesComparison::buttonsReadAlike(devices, allUp));
 }

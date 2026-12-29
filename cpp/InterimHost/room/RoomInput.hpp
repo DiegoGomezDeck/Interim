@@ -30,8 +30,6 @@ private:
 
   static bool isOption(int usage);
 
-  static int takeWholePoints(double* owed);
-
 public:
   RoomInput(RoomFocus* focus, RoomLock* lock);
 
@@ -58,6 +56,10 @@ public:
   void mouseButtonUp(MouseButton button) override;
 
   void mouseButtonClicked(MouseButton button);
+
+  void buttonDown(int button);
+
+  void buttonUp(int button);
 
   void leftButtonDown();
 
