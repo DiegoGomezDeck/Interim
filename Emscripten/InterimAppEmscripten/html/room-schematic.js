@@ -1,6 +1,10 @@
 function RoomSchematic(layer) {
-  var SVG  = "http://www.w3.org/2000/svg";
-  var SIDE = 24;
+  var SVG     = "http://www.w3.org/2000/svg";
+  var SIDE    = 24;
+  var boxes   = document.createElementNS(SVG, "svg");
+  var drawing = AltoDrawing(boxes);
+  boxes.setAttribute("class", "boxes");
+  boxes.setAttribute("aria-hidden", "true");
 
   function place(element, rect, origin) {
     element.style.left   = rect.x - origin.x + "px";
@@ -24,7 +28,7 @@ function RoomSchematic(layer) {
     return element;
   }
 
-  function drawing(lines) {
+  function pictureOf(lines) {
     var svg = document.createElementNS(SVG, "svg");
     svg.setAttribute("viewBox", [0, 0, SIDE, SIDE].join(" "));
     svg.setAttribute("aria-hidden", "true");
@@ -40,23 +44,26 @@ function RoomSchematic(layer) {
     var icon = piece("device", device.icon, origin);
     icon.setAttribute("role", "img");
     icon.setAttribute("aria-label", device.name);
-    icon.append(drawing(device.lines));
-    return [piece("wire", device.wire, origin), icon].concat(device.showsName ? [label("deviceName", device.name, device.label, origin)] : []);
+    icon.append(pictureOf(device.lines));
+    return [icon].concat(device.showsName ? [label("deviceName", device.name, device.label, origin)] : []);
+  }
+
+  function toWholePixels(length) {
+    return Math.round(length * window.devicePixelRatio) / window.devicePixelRatio;
+  }
+
+  function sharp(box, origin) {
+    var left   = toWholePixels(box.rect.x - origin.x);
+    var top    = toWholePixels(box.rect.y - origin.y);
+    var right  = toWholePixels(box.rect.x - origin.x + box.rect.width);
+    var bottom = toWholePixels(box.rect.y - origin.y + box.rect.height);
+    return { rect: { x: left, y: top, width: right - left, height: bottom - top }, corner: box.corner, color: box.color, edge: box.edge };
   }
 
   function show(schematic, origin) {
-    function pieces(name, rects) {
-      return rects.map(function(rect) { return piece(name, rect, origin); });
-    }
-
     var names = schematic.cableName.map(function(rect) { return label("cableName", "Ethernet", rect, origin); });
-    layer.replaceChildren.apply(layer, names.concat(
-      pieces("drop", schematic.drops),
-      pieces("cable", schematic.cable),
-      pieces("terminator", schematic.terminators),
-      pieces("transceiver", schematic.transceivers),
-      schematic.devices.flatMap(function(device) { return deviceOf(device, origin); })
-    ));
+    drawing.show(schematic.boxes.map(function(box) { return sharp(box, origin); }), { x: 0, y: 0 });
+    layer.replaceChildren.apply(layer, [boxes].concat(names, schematic.devices.flatMap(function(device) { return deviceOf(device, origin); })));
   }
 
   return { show: show };

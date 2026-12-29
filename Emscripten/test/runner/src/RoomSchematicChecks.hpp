@@ -28,6 +28,8 @@ private:
 
   void testDrawsTheCableAndTheDevicesOfEachAlto(Report& report) const;
 
+  void testDrawsTheBoxesOnWholePixels(Report& report) const;
+
   void testDrawsThemOnlyInTheOverview(Report& report) const;
 
   void testDrawsTheDevicesOfTheOnlyAltoOfARun(Report& report) const;

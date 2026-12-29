@@ -1,5 +1,6 @@
 #include "RoomSchematicObject_Emscripten.hpp"
 
+#include "AltoDrawingObject_Emscripten.hpp"
 #include "RectObject_Emscripten.hpp"
 #include "room/DeviceIcon.hpp"
 
@@ -8,11 +9,8 @@ using emscripten::val;
 
 val RoomSchematicObject_Emscripten::of(const RoomSchematic& schematic) {
   val object = val::object();
-  object.set("cable", rects(schematic.cable()));
+  object.set("boxes", AltoDrawingObject_Emscripten::of(schematic.boxes()));
   object.set("cableName", rects(schematic.cableName()));
-  object.set("drops", rects(schematic.drops()));
-  object.set("transceivers", rects(schematic.transceivers()));
-  object.set("terminators", rects(schematic.terminators()));
   object.set("devices", devices(schematic.devices()));
   return object;
 }
@@ -31,7 +29,6 @@ val RoomSchematicObject_Emscripten::devices(const std::vector<PlacedDevice>& dev
     val object = val::object();
     object.set("name", device.device().name());
     object.set("showsName", device.hasName());
-    object.set("wire", RectObject_Emscripten::of(device.wire()));
     object.set("icon", RectObject_Emscripten::of(device.icon()));
     object.set("label", RectObject_Emscripten::of(device.name()));
     object.set("lines", icon(device.device().kind()));

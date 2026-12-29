@@ -10,7 +10,7 @@ const std::string RoomSchematicChecks::RUN      = R"json({"name":"Run","drive0":
 const std::string RoomSchematicChecks::BARE_RUN = R"json({"name":"Bare","drive0":null})json";
 const std::string RoomSchematicChecks::SHOWN    = R"js(() => {
   const shown = selector => Array.from(document.querySelectorAll('#roomSchematic ' + selector)).filter(found => found.checkVisibility()).length;
-  return { cable: shown('.cable'), drops: shown('.drop'), transceivers: shown('.transceiver'), terminators: shown('.terminator'), devices: Array.from(document.querySelectorAll('#roomSchematic .device')).filter(found => found.checkVisibility()).map(found => found.getAttribute('aria-label')) };
+  return { boxes: shown('.boxes rect'), cableNames: shown('.cableName'), devices: Array.from(document.querySelectorAll('#roomSchematic .device')).filter(found => found.checkVisibility()).map(found => found.getAttribute('aria-label')) };
 })js";
 
 RoomSchematicChecks::RoomSchematicChecks(const BrowserTests& tests) :
@@ -20,6 +20,7 @@ RoomSchematicChecks::RoomSchematicChecks(const BrowserTests& tests) :
 
 void RoomSchematicChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testDrawsTheCableAndTheDevicesOfEachAlto(report); });
+  checks.add([this](Report& report) { testDrawsTheBoxesOnWholePixels(report); });
   checks.add([this](Report& report) { testDrawsThemOnlyInTheOverview(report); });
   checks.add([this](Report& report) { testDrawsTheDevicesOfTheOnlyAltoOfARun(report); });
   checks.add([this](Report& report) { testDrawsThemWithTheTitleBarsAndTheRoomButtonOffToo(report); });
@@ -47,10 +48,12 @@ void RoomSchematicChecks::toggleTheWiring(const Room& room) const {
   room.page().waitForTimeout(MOVE_MILLIS);
 }
 
-static const Device TINY = Device::window(280, 280);
+static const Device TINY        = Device::window(280, 280);
+static const int    WIRED_BOXES = 22;
+static const int    RUN_BOXES   = 8;
 
 static JSON nothingDrawn() {
-  return JSON::object({ { "cable", 0 }, { "drops", 0 }, { "transceivers", 0 }, { "terminators", 0 }, { "devices", JSON::array({}) } });
+  return JSON::object({ { "boxes", 0 }, { "cableNames", 0 }, { "devices", JSON::array({}) } });
 }
 
 void RoomSchematicChecks::testDrawsTheCableAndTheDevicesOfEachAlto(Report& report) const {
@@ -64,9 +67,25 @@ void RoomSchematicChecks::testDrawsTheCableAndTheDevicesOfEachAlto(Report& repor
     const JSON drawn      = hasSpace ? atFirst : onceChosen;
     const JSON notDrawn   = hasSpace ? onceChosen : atFirst;
     report.check("room: on the " + device.name() + " the Ethernet and the devices of each Alto are " + (hasSpace ? "drawn at first, until" : "not drawn at first, as the Altos would be much smaller, until") + " Cable and devices, in Appearance, says otherwise",
-                 drawn[0] == JSON(true) && drawn[1]["cable"].asNumber() >= 1 && drawn[1]["drops"] == JSON(2) && drawn[1]["transceivers"] == JSON(2) && drawn[1]["terminators"] == JSON(2) && drawn[1]["devices"] == JSON::array({ "Dover", "Trident T-300" }) && notDrawn == JSON::array({ false, nothingDrawn() }), JSON::array({ atFirst, onceChosen }).stringify());
+                 drawn[0] == JSON(true) && drawn[1]["boxes"].asNumber() >= WIRED_BOXES && drawn[1]["cableNames"] == JSON(1) && drawn[1]["devices"] == JSON::array({ "Dover", "Trident T-300" }) && notDrawn == JSON::array({ false, nothingDrawn() }), JSON::array({ atFirst, onceChosen }).stringify());
     room->checkNoPageErrors(report);
   }
+}
+
+void RoomSchematicChecks::testDrawsTheBoxesOnWholePixels(Report& report) const {
+  const std::string blurred = R"js(() => {
+    const isWhole = length => Math.abs(length - Math.round(length)) < 0.001;
+    return Array.from(document.querySelectorAll('#roomSchematic .boxes rect')).map(box => {
+      const edge = Number(box.getAttribute('stroke-width')) / 2;
+      const [x, y, width, height] = ['x', 'y', 'width', 'height'].map(name => Number(box.getAttribute(name)));
+      return [x - edge, y - edge, x + width + edge, y + height + edge];
+    }).filter(sides => !sides.every(isWhole));
+  })js";
+  const auto room  = roomOf(WIRED, Device::window(700, 900));
+  const JSON shown = room->page().evaluate(SHOWN);
+  const JSON found = room->page().evaluate(blurred);
+  report.check("room: the boxes of the cable and the devices have their sides on whole pixels, so none looks blurred", shown["boxes"].asNumber() > 0 && found == JSON::array({}), found.stringify());
+  room->checkNoPageErrors(report);
 }
 
 void RoomSchematicChecks::testDrawsThemOnlyInTheOverview(Report& report) const {
@@ -77,7 +96,7 @@ void RoomSchematicChecks::testDrawsThemOnlyInTheOverview(Report& report) const {
   room->page().click("#roomOverview");
   room->page().waitForTimeout(MOVE_MILLIS);
   const JSON overview = room->page().evaluate(SHOWN);
-  report.check("room: the cable and the devices go while an Alto is focused and come back in the overview", focused == nothingDrawn() && overview["drops"] == JSON(2), JSON::array({ focused, overview }).stringify());
+  report.check("room: the cable and the devices go while an Alto is focused and come back in the overview", focused == nothingDrawn() && overview["boxes"] == JSON(WIRED_BOXES), JSON::array({ focused, overview }).stringify());
   room->checkNoPageErrors(report);
 }
 
@@ -85,7 +104,7 @@ void RoomSchematicChecks::testDrawsTheDevicesOfTheOnlyAltoOfARun(Report& report)
   for (const Device& device : { Device::window(1440, 900), Device::IPHONE_15_PORTRAIT }) {
     const auto room = roomOf(RUN, device);
     const JSON shown = room->page().evaluate(SHOWN);
-    report.check("room: on the " + device.name() + " the devices of the only Alto of a run are drawn at first too", shown["cable"] == JSON(0) && shown["devices"] == JSON::array({ "Audio DAC", "HyType" }), shown.stringify());
+    report.check("room: on the " + device.name() + " the devices of the only Alto of a run are drawn at first too", shown["boxes"] == JSON(RUN_BOXES) && shown["cableNames"] == JSON(0) && shown["devices"] == JSON::array({ "Audio DAC", "HyType" }), shown.stringify());
     room->checkNoPageErrors(report);
   }
 }
@@ -98,7 +117,7 @@ void RoomSchematicChecks::testDrawsThemWithTheTitleBarsAndTheRoomButtonOffToo(Re
   room->page().click("#closeRoomPanel");
   room->page().waitForTimeout(MOVE_MILLIS);
   const JSON shown = room->page().evaluate(SHOWN);
-  report.check("room: the cable and the devices go only by their own switch: with the title bars and the room button off they are still drawn", shown["drops"] == JSON(2) && shown["devices"] == JSON::array({ "Dover", "Trident T-300" }), shown.stringify());
+  report.check("room: the cable and the devices go only by their own switch: with the title bars and the room button off they are still drawn", shown["boxes"] == JSON(WIRED_BOXES) && shown["devices"] == JSON::array({ "Dover", "Trident T-300" }), shown.stringify());
   room->checkNoPageErrors(report);
 }
 
