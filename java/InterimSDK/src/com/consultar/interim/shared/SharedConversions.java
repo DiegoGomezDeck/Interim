@@ -2,6 +2,8 @@ package com.consultar.interim.shared;
 
 public class SharedConversions {
 
+   private static final int FIRST_PRINTABLE = 0x20;
+
    public static int toIndex(int value) {
       return value;
    }
@@ -18,8 +20,8 @@ public class SharedConversions {
       return (double) value;
    }
 
-   public static int codeOf(char character) {
-      return (byte) character & 0xFF;
+   public static boolean isControl(char character) {
+      return character >= 0 && character < SharedConversions.FIRST_PRINTABLE;
    }
 
    public static char charOf(int code) {

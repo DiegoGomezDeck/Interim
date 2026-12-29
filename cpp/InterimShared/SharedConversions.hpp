@@ -5,6 +5,9 @@
 
 
 class SharedConversions {
+private:
+  static const int FIRST_PRINTABLE = 0x20;
+
 public:
   static size_t toIndex(int value);
 
@@ -14,7 +17,7 @@ public:
 
   static double toDouble(long long value);
 
-  static int codeOf(char character);
+  static bool isControl(char character);
 
   static char charOf(int code);
 

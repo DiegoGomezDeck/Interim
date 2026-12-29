@@ -9,10 +9,11 @@ TEST_CASE("SharedConversions makes the index of a list or a text from an int, an
   CHECK(SharedConversions::toInt((size_t) 42)  == 42);
 }
 
-TEST_CASE("SharedConversions gives the code of a character, from 0 to 255, also of the bytes above 127 of UTF-8") {
-  CHECK(SharedConversions::codeOf('A')    == 65);
-  CHECK(SharedConversions::codeOf('\x1F') == 0x1F);
-  CHECK(SharedConversions::codeOf('\xC3') == 0xC3);
+TEST_CASE("SharedConversions tells a control character of ASCII from a printable one and from the bytes above 127 of UTF-8") {
+  CHECK(SharedConversions::isControl('\x1F'));
+  CHECK(SharedConversions::isControl('\0'));
+  CHECK_FALSE(SharedConversions::isControl(' '));
+  CHECK_FALSE(SharedConversions::isControl('\xC3'));
 }
 
 TEST_CASE("SharedConversions gives the character of a code from 0 to 255") {

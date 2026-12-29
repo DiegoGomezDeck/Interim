@@ -167,7 +167,7 @@ std::string FlatJSONObject::readString() {
     if (isAt('\\')) {
       text += readEscape();
     }
-    else if (SharedConversions::codeOf(current()) < FIRST_PRINTABLE) {
+    else if (SharedConversions::isControl(current())) {
       refuse("a control character in a string");
     }
     else {

@@ -16,7 +16,6 @@ private:
   static const std::string A_LIST;
   static const int         NOT_HEXADECIMAL = -1;
   static const int         UNICODE_DIGITS  = 4;
-  static const char        FIRST_PRINTABLE = ' ';
 
   const std::string                                  _json;
   int                                                _at;

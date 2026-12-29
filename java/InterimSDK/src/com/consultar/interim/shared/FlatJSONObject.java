@@ -6,31 +6,30 @@ import java.util.TreeMap;
 
 public class FlatJSONObject {
 
-   private static final String NULL_WORD                    = "null";
-   private static final String TRUE_WORD                    = "true";
-   private static final String FALSE_WORD                   = "false";
+   private static final String NULL_WORD = "null";
+   private static final String TRUE_WORD = "true";
+   private static final String FALSE_WORD = "false";
    private static final String LOWERCASE_HEXADECIMAL_DIGITS = "0123456789abcdef";
    private static final String UPPERCASE_HEXADECIMAL_DIGITS = "0123456789ABCDEF";
-   private static final String A_LIST                       = "a list";
-   private static final int    NOT_HEXADECIMAL              = -1;
-   private static final int    UNICODE_DIGITS               = 4;
-   private static final char   FIRST_PRINTABLE              = ' ';
+   private static final String A_LIST = "a list";
+   private static final int NOT_HEXADECIMAL = -1;
+   private static final int UNICODE_DIGITS = 4;
 
-   private final String                          _json;
-   private int                                   _at;
-   private TreeMap<String, String>               _texts;
-   private TreeMap<String, Boolean>              _nulls;
-   private TreeMap<String, Boolean>              _booleans;
+   private final String _json;
+   private int _at;
+   private TreeMap<String, String> _texts;
+   private TreeMap<String, Boolean> _nulls;
+   private TreeMap<String, Boolean> _booleans;
    private TreeMap<String, List<FlatJSONObject>> _lists;
-   private TreeMap<String, List<String>>         _textLists;
+   private TreeMap<String, List<String>> _textLists;
 
    private FlatJSONObject(final String json, int at) {
-      _json      = json;
-      _at        = at;
-      _texts     = new TreeMap<>();
-      _nulls     = new TreeMap<>();
-      _booleans  = new TreeMap<>();
-      _lists     = new TreeMap<>();
+      _json = json;
+      _at = at;
+      _texts = new TreeMap<>();
+      _nulls = new TreeMap<>();
+      _booleans = new TreeMap<>();
+      _lists = new TreeMap<>();
       _textLists = new TreeMap<>();
       readObject();
    }
@@ -66,12 +65,13 @@ public class FlatJSONObject {
          _at++;
          readMember();
       }
-      else if (isAt('}')) {
-         _at++;
-      }
-      else {
-         refuse("expected , or }");
-      }
+      else
+         if (isAt('}')) {
+            _at++;
+         }
+         else {
+            refuse("expected , or }");
+         }
    }
 
    private void readValue(final String key) {
@@ -79,24 +79,28 @@ public class FlatJSONObject {
       if (isAt('"')) {
          _texts.put(key, readString());
       }
-      else if (isAtWord(FlatJSONObject.NULL_WORD)) {
-         skip(FlatJSONObject.NULL_WORD);
-         _nulls.put(key, true);
-      }
-      else if (isAtWord(FlatJSONObject.TRUE_WORD)) {
-         skip(FlatJSONObject.TRUE_WORD);
-         _booleans.put(key, true);
-      }
-      else if (isAtWord(FlatJSONObject.FALSE_WORD)) {
-         skip(FlatJSONObject.FALSE_WORD);
-         _booleans.put(key, false);
-      }
-      else if (isAt('[')) {
-         readList(key);
-      }
-      else {
-         refuse("expected a string, true, false, null or a list");
-      }
+      else
+         if (isAtWord(FlatJSONObject.NULL_WORD)) {
+            skip(FlatJSONObject.NULL_WORD);
+            _nulls.put(key, true);
+         }
+         else
+            if (isAtWord(FlatJSONObject.TRUE_WORD)) {
+               skip(FlatJSONObject.TRUE_WORD);
+               _booleans.put(key, true);
+            }
+            else
+               if (isAtWord(FlatJSONObject.FALSE_WORD)) {
+                  skip(FlatJSONObject.FALSE_WORD);
+                  _booleans.put(key, false);
+               }
+               else
+                  if (isAt('[')) {
+                     readList(key);
+                  }
+                  else {
+                     refuse("expected a string, true, false, null or a list");
+                  }
    }
 
    private void readList(final String key) {
@@ -106,21 +110,22 @@ public class FlatJSONObject {
          _at++;
          _lists.put(key, new ArrayList<>());
       }
-      else if (isAt('"')) {
-         _textLists.put(key, readTexts());
-      }
-      else {
-         _lists.put(key, readElements());
-      }
+      else
+         if (isAt('"')) {
+            _textLists.put(key, readTexts());
+         }
+         else {
+            _lists.put(key, readElements());
+         }
    }
 
    private List<FlatJSONObject> readElements() {
       ArrayList<FlatJSONObject> elements = new ArrayList<>();
-      boolean                   more     = true;
+      boolean more = true;
       while (more) {
          skipWhitespace();
          elements.add(new FlatJSONObject(_json, _at));
-         _at  = elements.get(elements.size() - 1)._at;
+         _at = elements.get(elements.size() - 1)._at;
          more = readsAnotherElement();
       }
       return elements;
@@ -128,7 +133,7 @@ public class FlatJSONObject {
 
    private List<String> readTexts() {
       ArrayList<String> texts = new ArrayList<>();
-      boolean           more  = true;
+      boolean more = true;
       while (more) {
          skipWhitespace();
          texts.add(readString());
@@ -165,13 +170,14 @@ public class FlatJSONObject {
          if (isAt('\\')) {
             text += readEscape();
          }
-         else if (SharedConversions.codeOf(current()) < FlatJSONObject.FIRST_PRINTABLE) {
-            refuse("a control character in a string");
-         }
-         else {
-            text += current();
-            _at++;
-         }
+         else
+            if (SharedConversions.isControl(current())) {
+               refuse("a control character in a string");
+            }
+            else {
+               text += current();
+               _at++;
+            }
       }
       _at++;
       return text;
@@ -184,38 +190,38 @@ public class FlatJSONObject {
       _at++;
       String text = "";
       switch (code) {
-      case '"':
-      case '\\':
-      case '/':
-         text += code;
-         break;
-      case 'b':
-         text += '\u0008';
-         break;
-      case 'f':
-         text += '\u000c';
-         break;
-      case 'n':
-         text += '\n';
-         break;
-      case 'r':
-         text += '\r';
-         break;
-      case 't':
-         text += '\t';
-         break;
-      case 'u':
-         text += FlatJSONObject.utf8Of(readHexadecimal());
-         break;
-      default:
-         refuseAt("unknown escape \\" + code, escape);
+         case '"':
+         case '\\':
+         case '/':
+            text += code;
+            break;
+         case 'b':
+            text += '\u0008';
+            break;
+         case 'f':
+            text += '\u000c';
+            break;
+         case 'n':
+            text += '\n';
+            break;
+         case 'r':
+            text += '\r';
+            break;
+         case 't':
+            text += '\t';
+            break;
+         case 'u':
+            text += FlatJSONObject.utf8Of(readHexadecimal());
+            break;
+         default:
+            refuseAt("unknown escape \\" + code, escape);
       }
       return text;
    }
 
    private int readHexadecimal() {
-      final int digits    = _at;
-      int       character = 0;
+      final int digits = _at;
+      int character = 0;
       for (int digit = 0; digit < FlatJSONObject.UNICODE_DIGITS; digit++) {
          final int value = isAtEnd() ? FlatJSONObject.NOT_HEXADECIMAL : FlatJSONObject.hexadecimalValueOf(current());
          if (value == FlatJSONObject.NOT_HEXADECIMAL) {
@@ -244,15 +250,16 @@ public class FlatJSONObject {
       if (character < 0x80) {
          text += SharedConversions.charOf(character);
       }
-      else if (character < 0x800) {
-         text += SharedConversions.charOf(0xC0 | (character >> 6));
-         text += SharedConversions.charOf(0x80 | (character & 0x3F));
-      }
-      else {
-         text += SharedConversions.charOf(0xE0 | (character >> 12));
-         text += SharedConversions.charOf(0x80 | ((character >> 6) & 0x3F));
-         text += SharedConversions.charOf(0x80 | (character & 0x3F));
-      }
+      else
+         if (character < 0x800) {
+            text += SharedConversions.charOf(0xC0 | (character >> 6));
+            text += SharedConversions.charOf(0x80 | (character & 0x3F));
+         }
+         else {
+            text += SharedConversions.charOf(0xE0 | (character >> 12));
+            text += SharedConversions.charOf(0x80 | ((character >> 6) & 0x3F));
+            text += SharedConversions.charOf(0x80 | (character & 0x3F));
+         }
       return text;
    }
 
@@ -306,12 +313,12 @@ public class FlatJSONObject {
    }
 
    public FlatJSONObject(final String json) {
-      _json      = json;
-      _at        = 0;
-      _texts     = new TreeMap<>();
-      _nulls     = new TreeMap<>();
-      _booleans  = new TreeMap<>();
-      _lists     = new TreeMap<>();
+      _json = json;
+      _at = 0;
+      _texts = new TreeMap<>();
+      _nulls = new TreeMap<>();
+      _booleans = new TreeMap<>();
+      _lists = new TreeMap<>();
       _textLists = new TreeMap<>();
       readObject();
       expectTheEnd();

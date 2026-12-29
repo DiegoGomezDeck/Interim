@@ -17,8 +17,8 @@ double SharedConversions::toDouble(long long value) {
   return (double) value;
 }
 
-int SharedConversions::codeOf(char character) {
-  return (unsigned char) character;
+bool SharedConversions::isControl(char character) {
+  return character >= 0 && character < FIRST_PRINTABLE;
 }
 
 char SharedConversions::charOf(int code) {
