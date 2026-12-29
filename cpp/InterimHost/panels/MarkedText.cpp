@@ -10,7 +10,7 @@ std::vector<MarkedRun> MarkedText::runsOf(const std::string& text) {
   while (start <= text.size()) {
     const size_t backtick = std::min(text.find(BACKTICK, start), text.size());
     if (backtick > start) {
-      runs.emplace_back(text.substr(start, backtick - start), isCode);
+      runs.push_back(MarkedRun(text.substr(start, backtick - start), isCode));
     }
     isCode = !isCode;
     start  = backtick + 1;

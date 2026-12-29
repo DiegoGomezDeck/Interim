@@ -42,10 +42,10 @@ std::vector<PageRect> RoomSchematic::cable() const {
   const std::vector<double> heights = cableHeights();
   std::vector<PageRect>     pieces;
   for (double height : heights) {
-    pieces.emplace_back(_page.minX() + MARGIN, height, _page.width() - 2 * MARGIN, CABLE);
+    pieces.push_back(PageRect(_page.minX() + MARGIN, height, _page.width() - 2 * MARGIN, CABLE));
   }
   if (heights.size() > 1) {
-    pieces.emplace_back(_page.minX() + MARGIN, heights.front(), CABLE, heights.back() + CABLE - heights.front());
+    pieces.push_back(PageRect(_page.minX() + MARGIN, heights.front(), CABLE, heights.back() + CABLE - heights.front()));
   }
   return pieces;
 }
@@ -60,7 +60,7 @@ std::vector<PageRect> RoomSchematic::cableName() const {
 std::vector<PageRect> RoomSchematic::drops() const {
   std::vector<PageRect> drops;
   for (int machine : machinesOnTheCable()) {
-    drops.emplace_back(_placement.framesOf(machine).monitor().midX() - DROP / 2, cableOver(machine), DROP, _placement.topOf(machine) - cableOver(machine));
+    drops.push_back(PageRect(_placement.framesOf(machine).monitor().midX() - DROP / 2, cableOver(machine), DROP, _placement.topOf(machine) - cableOver(machine)));
   }
   return drops;
 }
@@ -68,7 +68,7 @@ std::vector<PageRect> RoomSchematic::drops() const {
 std::vector<PageRect> RoomSchematic::transceivers() const {
   std::vector<PageRect> transceivers;
   for (int machine : machinesOnTheCable()) {
-    transceivers.emplace_back(_placement.framesOf(machine).monitor().midX() - TRANSCEIVER / 2, cableOver(machine) + (CABLE - TRANSCEIVER) / 2, TRANSCEIVER, TRANSCEIVER);
+    transceivers.push_back(PageRect(_placement.framesOf(machine).monitor().midX() - TRANSCEIVER / 2, cableOver(machine) + (CABLE - TRANSCEIVER) / 2, TRANSCEIVER, TRANSCEIVER));
   }
   return transceivers;
 }
@@ -90,7 +90,7 @@ std::vector<PlacedDevice> RoomSchematic::devices() const {
   for (int machine = 0; machine < _wiring.machines(); machine++) {
     const std::vector<AltoDevice>& devices = _wiring.devicesOf(machine);
     for (size_t place = 0; place < devices.size(); place++) {
-      placed.emplace_back(devices[place], _placement.framesOf(machine), (int) place, (int) devices.size(), _wiring.hasDevicesBeside());
+      placed.push_back(PlacedDevice(devices[place], _placement.framesOf(machine), (int) place, (int) devices.size(), _wiring.hasDevicesBeside()));
     }
   }
   return placed;

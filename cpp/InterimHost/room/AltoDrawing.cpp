@@ -75,7 +75,7 @@ PageRect AltoDrawing::placed(const PageRect& rect, const PageRect& body, double 
 }
 
 void AltoDrawing::add(const PageRect& rect, double corner, int color, double edge) {
-  _boxes.emplace_back(scaled(rect, _unit), corner * _unit, color, edge);
+  _boxes.push_back(DrawnBox(scaled(rect, _unit), corner * _unit, color, edge));
 }
 
 void AltoDrawing::addCabinet() {
@@ -162,7 +162,7 @@ std::vector<DrawnBox> AltoDrawing::boxesIn(const PageRect& body) const {
   const double          zoom = body.width() / _frames.body().width();
   std::vector<DrawnBox> boxes;
   for (const DrawnBox& box : _boxes) {
-    boxes.emplace_back(placed(box.rect(), body, zoom), box.corner() * zoom, box.color(), box.edge());
+    boxes.push_back(DrawnBox(placed(box.rect(), body, zoom), box.corner() * zoom, box.color(), box.edge()));
   }
   return boxes;
 }

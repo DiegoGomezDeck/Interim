@@ -18,7 +18,7 @@ ActivityReport::ActivityReport(const AltoHardwareActivity& activity) :
 std::vector<ActivityGroup> ActivityReport::groupsOf(const AltoHardwareActivity& activity) {
   std::vector<ActivityGroup> groups;
   for (const std::string& group : TaskGroup::all()) {
-    groups.emplace_back(group, activity.groupPercent(group));
+    groups.push_back(ActivityGroup(group, activity.groupPercent(group)));
   }
   return groups;
 }
@@ -46,12 +46,12 @@ std::vector<ActivityDetail> ActivityReport::detailsOf(const AltoHardwareActivity
   for (int number = 0; number < Tasks::COUNT; number++) {
     const Task task = (Task) number;
     if (activity.isShown(task)) {
-      details.emplace_back(TaskTitle::nameOf(task), GroupedDigits::of(activity.taskCycles(task)));
+      details.push_back(ActivityDetail(TaskTitle::nameOf(task), GroupedDigits::of(activity.taskCycles(task))));
     }
   }
-  details.emplace_back("Emulator MPC", Octal::text(activity.emulatorMPC()));
-  details.emplace_back("Nova PC", Octal::text(activity.novaPC()));
-  details.emplace_back("DAC samples", GroupedDigits::of(activity.dacSamples()));
+  details.push_back(ActivityDetail("Emulator MPC", Octal::text(activity.emulatorMPC())));
+  details.push_back(ActivityDetail("Nova PC", Octal::text(activity.novaPC())));
+  details.push_back(ActivityDetail("DAC samples", GroupedDigits::of(activity.dacSamples())));
   return details;
 }
 

@@ -6,23 +6,23 @@ static const std::string T300 = "300";
 std::vector<AltoDevice> AltoDevices::of(const Run& run) {
   std::vector<AltoDevice> devices;
   if (run.playsAudioDAC()) {
-    devices.emplace_back(DeviceKind::AUDIO_DAC, "Audio DAC");
+    devices.push_back(AltoDevice(DeviceKind::AUDIO_DAC, "Audio DAC"));
   }
   if (run.hasLoudspeaker()) {
-    devices.emplace_back(DeviceKind::LOUDSPEAKER, "Loudspeaker");
+    devices.push_back(AltoDevice(DeviceKind::LOUDSPEAKER, "Loudspeaker"));
   }
   if (run.printsOnDover()) {
-    devices.emplace_back(DeviceKind::DOVER, "Dover");
+    devices.push_back(AltoDevice(DeviceKind::DOVER, "Dover"));
   }
   if (run.printsOnHyType()) {
-    devices.emplace_back(DeviceKind::HYTYPE, "HyType");
+    devices.push_back(AltoDevice(DeviceKind::HYTYPE, "HyType"));
   }
   if (run.hasDrive1()) {
-    devices.emplace_back(DeviceKind::SECOND_DIABLO, "Second Diablo");
+    devices.push_back(AltoDevice(DeviceKind::SECOND_DIABLO, "Second Diablo"));
   }
   for (const std::string& pack : run.tridents()) {
     if (!pack.empty()) {
-      devices.emplace_back(DeviceKind::TRIDENT, tridentWith(pack));
+      devices.push_back(AltoDevice(DeviceKind::TRIDENT, tridentWith(pack)));
     }
   }
   return devices;

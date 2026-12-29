@@ -93,7 +93,7 @@ IconLine DeviceIcon::arc(const PagePoint& centre, double across, double down, do
   IconLine  line;
   for (int step = 0; step <= steps; step++) {
     const double angle = (fromDegrees + step * (toDegrees - fromDegrees) / steps) * RADIANS;
-    line.emplace_back(centre.x() + across * std::cos(angle), centre.y() + down * std::sin(angle));
+    line.push_back(PagePoint(centre.x() + across * std::cos(angle), centre.y() + down * std::sin(angle)));
   }
   return line;
 }

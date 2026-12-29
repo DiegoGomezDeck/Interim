@@ -102,7 +102,7 @@ InfoLine InfoText::plain(InfoStyle style, const std::string& text) {
 
 void InfoText::addMarked(std::vector<InfoLine>* lines, InfoStyle style, const std::string& text) {
   if (!text.empty()) {
-    lines->emplace_back(style, MarkedText::runsOf(text));
+    lines->push_back(InfoLine(style, MarkedText::runsOf(text)));
   }
 }
 
