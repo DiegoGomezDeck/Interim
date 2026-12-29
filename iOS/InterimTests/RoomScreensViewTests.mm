@@ -254,6 +254,31 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertNil(_view.openCard);
 }
 
+- (void)testClosesTheCardOfAnAltoThatLosesTheFocusToAnother {
+  [_view focusMachine:0];
+  [self tapTheNameOf:0];
+  [_view focusMachine:1];
+  XCTAssertNil(_view.openCard);
+  XCTAssertTrue(_firstCard.hidden);
+}
+
+- (void)testClosesTheCardOfAnAltoThatLosesTheFocusWithAPinch {
+  SpreadFake* fingers = [[SpreadFake alloc] init];
+  fingers.middle      = [self middleOf:_firstScreen];
+  [self move:fingers to:2];
+  [self tapTheNameOf:0];
+  [self move:fingers to:0.5];
+  XCTAssertFalse(_stage->focused().has_value());
+  XCTAssertNil(_view.openCard);
+}
+
+- (void)testKeepsTheCardOfAnAltoThatTakesTheFocus {
+  [_view focusMachine:0];
+  [self tapTheNameOf:1];
+  [_view focusMachine:1];
+  XCTAssertEqual(_view.openCard, _secondCard);
+}
+
 - (void)testOpensTheCardOfAnAltoThatHalts {
   [_secondCard showHalt:"the microcode jumped to 0" atCycle:1234];
   XCTAssertEqual(_view.openCard, _secondCard);

@@ -319,10 +319,17 @@ static const CGFloat        CARD_MARGINS = 8;
   [self showTheStage];
 }
 
+- (void)closeTheCardOfTheAltoThatHadTheFocus {
+  if (_toldFocus.has_value() && _openCard == _cards[(NSUInteger) *_toldFocus]) {
+    [self showCard:nil];
+  }
+}
+
 - (void)showTheStage {
   [self setNeedsLayout];
   [self moveToTheirPlaces];
   if (_toldFocus != _stage->focused()) {
+    [self closeTheCardOfTheAltoThatHadTheFocus];
     _toldFocus = _stage->focused();
     [self.delegate roomScreensDidChangeFocus:self];
   }

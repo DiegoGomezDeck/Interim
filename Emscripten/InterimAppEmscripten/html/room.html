@@ -655,6 +655,7 @@
         enableMouseButtons(!isOverview);
         schematic.show(placement.schematic, roomRect);
         placeThePanelButton(placement.panelButton);
+        closeTheCardOnceItsAltoLosesTheFocus(focused);
         placeTheCard(placement);
       }
 
@@ -694,6 +695,13 @@
 
       function closeTheCard() {
         openCard(NO_CARD);
+      }
+
+      function closeTheCardOnceItsAltoLosesTheFocus(focused) {
+        if (focused !== focusedLast && cardShown !== NO_CARD && cardShown === focusedLast) {
+          closeTheCard();
+        }
+        focusedLast = focused;
       }
 
       function toggleCard(machine) {
@@ -1340,6 +1348,7 @@
       var isAltoOff              = [];
       var halted                 = NOT_HALTED;
       var cardShown              = NO_CARD;
+      var focusedLast            = NOT_FOCUSED;
       var roomRect               = null;
       var roomWindow             = null;
       var pinch                  = RoomPinch(document.getElementById("roomScreens"), moveTheRoom, takeFromTheAlto);

@@ -57,7 +57,7 @@ fingers, a mouse and a keyboard work the Alto is in Using Interim. It is as tall
 ## The card of an Alto
 
 A tap on the title of an Alto opens its card (`AltoCardView`, laid out by `AltoCardLayout` of `cpp/InterimHost`) over the
-room, translucent, 393 points wide on an iPad, without taking the focus; another tap, or the × at its top left, closes it, and one is open at a time, beside the right panel if that is open too. At its top it shows
+room, translucent, 393 points wide on an iPad, without taking the focus; another tap, or the × at its top left, closes it, as does its Alto losing the focus, and one is open at a time, beside the right panel if that is open too. At its top it shows
 its name and the Alto's status: running, at its speed once a second (in red below real time), or where it halted; under them Screenshot and Power off. Then come the steps of the
 turn, each command with a Type button that focuses the Alto and types it, the button of the next turn and the commands that no step types; the only Alto of a room has the numbered steps of its help, which the right panel has too. Below, in parts that fold, are
 Printed sheets, if it has a printer, This Alto, with its description, its model, its control RAM, its devices (sound, printer, Ethernet, Trident packs) and the packs in its drives (`InfoText::ofAltoOfARoom`, or `ofAltoWithoutItsHelp`), and Hardware activity, the first of them, as the web shows it: a light blue bar for each group of tasks with its part of the frame, the

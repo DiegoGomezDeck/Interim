@@ -48,6 +48,7 @@ const std::string RoomPanelChecks::END_OF_THE_PANEL              = R"js(isOpen =
   parts.scrollTop = 100000;
   return shown.at(-1).getBoundingClientRect().bottom <= document.getElementById('roomPanelToggle').getBoundingClientRect().top;
 })js";
+const std::string RoomPanelChecks::SHOWN_CARDS                   = "() => Array.from(document.querySelectorAll('.altoCard')).filter(card => card.checkVisibility()).map(card => card.id)";
 const std::string RoomPanelChecks::NOTICE                        = R"js(() => {
   const notice = document.getElementById('roomNotice');
   const lobby  = notice.querySelector('a');
@@ -73,6 +74,7 @@ void RoomPanelChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testButtonStaysOverThePanelAndClosesIt(report); });
   checks.add([this](Report& report) { testEndOfThePanelRisesOverTheButton(report); });
   checks.add([this](Report& report) { testButtonGoesWithAnAltoAloneOverThePanel(report); });
+  checks.add([this](Report& report) { testCardClosesWhenItsAltoLosesTheFocus(report); });
   checks.add([this](Report& report) { testAltosMakeRoomForTheButton(report); });
   checks.add([this](Report& report) { testPageWithNoRoomLeadsToTheLobby(report); });
   checks.add([this](Report& report) { testNoticeThatItRunsPassesAndAnErrorStays(report); });
@@ -172,6 +174,25 @@ void RoomPanelChecks::testButtonGoesWithAnAltoAloneOverThePanel(Report& report) 
   room->page().click("#altoTitle0 .alone");
   const JSON back = room->page().evaluate("() => document.getElementById('roomPanelToggle').checkVisibility()");
   report.check("room: an Alto alone, over the panel beside the room, covers the round button too, and gives it back", alone == JSON(false) && back == JSON(true), JSON::array({ alone, back }).stringify());
+  room->checkNoPageErrors(report);
+}
+
+void RoomPanelChecks::testCardClosesWhenItsAltoLosesTheFocus(Report& report) const {
+  const auto room  = roomOfTwo(Device::window(1400, 900));
+  const auto after = [&room](const std::string& action) {
+    room->page().evaluate("() => { " + action + "; moveTheRoom(); }");
+    return room->page().evaluate(SHOWN_CARDS);
+  };
+  const JSON first       = JSON::array({ "altoCard0" });
+  const JSON second      = JSON::array({ "altoCard1" });
+  const JSON none        = JSON::array({});
+  const JSON given       = after("toggleCard(0); Module.focusRoom(0)");
+  const JSON toTheOther  = after("Module.focusRoom(1)");
+  const JSON toTheRoom   = after("toggleCard(1); Module.showRoomOverview()");
+  const JSON ofUnfocused = after("Module.focusRoom(0); moveTheRoom(); toggleCard(1)");
+  const JSON stillThere  = after("Module.focusRoom(1)");
+  report.check("room: the card of an Alto closes when its Alto loses the focus, to another Alto or to the overview, and stays when its Alto takes it",
+               given == first && toTheOther == none && toTheRoom == none && ofUnfocused == second && stillThere == second, JSON::array({ given, toTheOther, toTheRoom, ofUnfocused, stillThere }).stringify());
   room->checkNoPageErrors(report);
 }
 

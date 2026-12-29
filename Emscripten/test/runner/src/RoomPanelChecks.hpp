@@ -21,6 +21,7 @@ private:
   static const std::string BUTTON;
   static const std::string TOGGLE;
   static const std::string END_OF_THE_PANEL;
+  static const std::string SHOWN_CARDS;
   static const std::string NOTICE;
   static const std::string START_THE_CLOCK_OF_THE_NOTICE;
   static const std::string DRAW_ON_THE_SCREEN;
@@ -42,6 +43,8 @@ private:
   void testEndOfThePanelRisesOverTheButton(Report& report) const;
 
   void testButtonGoesWithAnAltoAloneOverThePanel(Report& report) const;
+
+  void testCardClosesWhenItsAltoLosesTheFocus(Report& report) const;
 
   void testAltosMakeRoomForTheButton(Report& report) const;
 
