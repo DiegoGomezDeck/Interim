@@ -4,6 +4,7 @@
 #include "Room.hpp"
 #include "RoomJSON.hpp"
 #include "Run.hpp"
+#include "RunJSON.hpp"
 #include "panels/InfoText.hpp"
 
 #include <ostream>
@@ -46,9 +47,43 @@ TEST_CASE("InfoText says the model of an Alto: its system and its control RAM") 
   CHECK(InfoText::model(BLANK) == "Alto I, 3K control RAM");
 }
 
-TEST_CASE("InfoText of the only Alto of a room shows its model, with its control RAM, and the file of the pack in each drive, or none, as the panel has the rest") {
+static std::vector<InfoLine> devicesOf(const std::string& json) {
+  return InfoText::devices(RunJSON::read("some.json", json));
+}
+
+TEST_CASE("InfoText says the devices of an Alto with nothing plugged in: no sound, no printer, and its host address on the Ethernet, in octal") {
+  CHECK(devicesOf("{\"drive0\": null, \"hostAddress\": \"101\"}") == std::vector<InfoLine>({
+    field("Sound", "none"),
+    field("Printer", "none"),
+    field("Ethernet", "host address 101")
+  }));
+}
+
+TEST_CASE("InfoText says which device gives an Alto its sound: the audio DAC or the loudspeaker on the utility port, or both") {
+  CHECK(devicesOf("{\"drive0\": null, \"playsAudioDAC\": true}").front() == field("Sound", "audio DAC"));
+  CHECK(devicesOf("{\"drive0\": null, \"utilityPort\": \"loudspeaker\"}").front() == field("Sound", "loudspeaker on the utility port"));
+  CHECK(devicesOf("{\"drive0\": null, \"playsAudioDAC\": true, \"utilityPort\": \"loudspeaker\"}").front() == field("Sound", "audio DAC, loudspeaker on the utility port"));
+}
+
+TEST_CASE("InfoText says which printer an Alto has: the Dover, on its Orbit board, or the HyType on the utility port, or both") {
+  CHECK(devicesOf("{\"drive0\": null, \"printer\": \"dover\"}")[1] == field("Printer", "Dover laser printer, with its Orbit board"));
+  CHECK(devicesOf("{\"drive0\": null, \"utilityPort\": \"hytype\"}")[1] == field("Printer", "HyType daisy wheel printer on the utility port"));
+  CHECK(devicesOf("{\"drive0\": null, \"printer\": \"dover\", \"utilityPort\": \"hytype\"}")[1] == field("Printer", "Dover laser printer, with its Orbit board, HyType daisy wheel printer on the utility port"));
+}
+
+TEST_CASE("InfoText says each Trident drive with a pack, by its number, and leaves out the ones without") {
+  const std::vector<InfoLine> devices = devicesOf("{\"drive0\": null, \"trident0\": \"disks/trident/ivy.dsk300\", \"trident7\": \"blank T-80\"}");
+  REQUIRE(devices.size() == 5);
+  CHECK(devices[3] == field("Trident 0", "ivy.dsk300"));
+  CHECK(devices[4] == field("Trident 7", "blank T-80"));
+}
+
+TEST_CASE("InfoText of the only Alto of a room shows its model, with its control RAM, its devices, and the file of the pack in each drive, or none, as the panel has the rest") {
   CHECK(InfoText::ofTheOnlyAlto(PINBALL) == std::vector<InfoLine>({
     field("Model", "Alto II XM, 1K control RAM"),
+    field("Sound", "none"),
+    field("Printer", "none"),
+    field("Ethernet", "host address 42"),
     field("Drive 0", "games.dsk"),
     field("Drive 1", "none")
   }));
@@ -56,7 +91,7 @@ TEST_CASE("InfoText of the only Alto of a room shows its model, with its control
 
 TEST_CASE("InfoText of an Alto of several shows first its own description and help, with their commands in code") {
   const std::vector<InfoLine> lines = InfoText::ofAltoOfARoom(PINBALL);
-  REQUIRE(lines.size() == 5);
+  REQUIRE(lines.size() == 8);
   CHECK(lines[0] == InfoLine(InfoStyle::DESCRIPTION, { MarkedRun("Bounce the ball off ", false), MarkedRun("Pinball", true), MarkedRun("'s bumpers.", false) }));
   CHECK(lines[1] == InfoLine(InfoStyle::HELP, { MarkedRun("Type ", false), MarkedRun("Pinball", true), MarkedRun(" and RETURN.", false) }));
   CHECK(lines[2] == field("Model", "Alto II XM, 1K control RAM"));
@@ -64,7 +99,7 @@ TEST_CASE("InfoText of an Alto of several shows first its own description and he
 
 TEST_CASE("InfoText of an Alto of several that starts from a snapshot leaves out its help, which tells what to do from scratch") {
   const std::vector<InfoLine> lines = InfoText::ofAltoOfARoomFromASnapshot(PINBALL);
-  REQUIRE(lines.size() == 4);
+  REQUIRE(lines.size() == 7);
   CHECK(lines[0] == InfoLine(InfoStyle::DESCRIPTION, { MarkedRun("Bounce the ball off ", false), MarkedRun("Pinball", true), MarkedRun("'s bumpers.", false) }));
   CHECK(lines[1] == field("Model", "Alto II XM, 1K control RAM"));
 }

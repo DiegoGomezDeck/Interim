@@ -25,6 +25,7 @@ val RunObject_Emscripten::of(const Run& run) {
   object.set("screenshot", run.screenshot());
   object.set("system", run.systemName());
   object.set("model", InfoText::model(run));
+  object.set("devices", devicesOf(InfoText::devices(run)));
   object.set("hostAddress", run.hostAddress());
   object.set("drive0", run.drive0());
   object.set("drive1", run.drive1());
@@ -37,6 +38,17 @@ val RunObject_Emscripten::of(const Run& run) {
   object.set("commands", commandsOf(run.commands()));
   BackgroundObject_Emscripten::addTo(&object, run.background());
   return object;
+}
+
+val RunObject_Emscripten::devicesOf(const std::vector<InfoLine>& devices) {
+  val list = val::array();
+  for (const InfoLine& device : devices) {
+    val object = val::object();
+    object.set("name", device.runs().front().text());
+    object.set("value", device.runs().back().text());
+    list.call<void>("push", object);
+  }
+  return list;
 }
 
 val RunObject_Emscripten::commandsOf(const std::vector<RunCommand>& commands) {

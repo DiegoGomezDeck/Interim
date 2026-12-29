@@ -3,6 +3,7 @@
 
 #include "Run.hpp"
 #include "RunCommand.hpp"
+#include "panels/InfoLine.hpp"
 
 #include <emscripten/val.h>
 
@@ -13,6 +14,8 @@
 class RunObject_Emscripten {
 private:
   static const std::string NO_UDP;
+
+  static emscripten::val devicesOf(const std::vector<InfoLine>& devices);
 
   static emscripten::val commandsOf(const std::vector<RunCommand>& commands);
 

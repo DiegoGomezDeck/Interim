@@ -71,14 +71,20 @@ function AltoCard(machine, label, run, isInARoom, isFromScratch, controls) {
     return FoldingPart("commands", "Help", "help", content);
   }
 
+  function hardware(name, value) {
+    var row = part("div", "hardware", "");
+    row.append(part("span", "label", name), part("span", "machine", value));
+    return row;
+  }
+
   function thisAlto() {
     var content = part("div", "", "");
-    var model   = part("div", "drive", "");
-    model.append(part("span", "label", "Model"), part("span", "machine", run.model));
     if (isInARoom) {
       content.append(marked("description", run.description));
     }
-    content.append(model, drives.element);
+    content.append(hardware("Model", run.model));
+    run.devices.forEach(function(device) { content.append(hardware(device.name, device.value)); });
+    content.append(drives.element);
     return FoldingPart("chip", "This Alto", "thisAlto", content).element;
   }
 

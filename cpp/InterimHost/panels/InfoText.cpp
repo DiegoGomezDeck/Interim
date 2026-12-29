@@ -1,10 +1,17 @@
 #include "InfoText.hpp"
 
+#include "HostAddress.hpp"
 #include "credits/Origins.hpp"
 #include "panels/MarkedText.hpp"
 
 
-static const std::string NO_PACK = "none";
+static const std::string NONE         = "none";
+static const std::string AUDIO_DAC    = "audio DAC";
+static const std::string LOUDSPEAKER  = "loudspeaker on the utility port";
+static const std::string DOVER        = "Dover laser printer, with its Orbit board";
+static const std::string HYTYPE       = "HyType daisy wheel printer on the utility port";
+static const std::string HOST_ADDRESS = "host address ";
+static const std::string AND_ANOTHER  = ", ";
 
 std::vector<InfoLine> InfoText::of(const Room& room) {
   std::vector<InfoLine> lines;
@@ -37,12 +44,42 @@ std::vector<InfoLine> InfoText::ofAltoOfARoomFromASnapshot(const Run& run) {
 
 void InfoText::addMachine(std::vector<InfoLine>* lines, const Run& run) {
   lines->push_back(field("Model", model(run)));
+  for (const InfoLine& device : devices(run)) {
+    lines->push_back(device);
+  }
   lines->push_back(field("Drive 0", packIn(run.drive0())));
   lines->push_back(field("Drive 1", packIn(run.drive1())));
 }
 
+std::vector<InfoLine> InfoText::devices(const Run& run) {
+  std::vector<InfoLine> devices;
+  devices.push_back(field("Sound", present(run.playsAudioDAC(), AUDIO_DAC, run.hasLoudspeaker(), LOUDSPEAKER)));
+  devices.push_back(field("Printer", present(run.printsOnDover(), DOVER, run.printsOnHyType(), HYTYPE)));
+  devices.push_back(field("Ethernet", HOST_ADDRESS + HostAddress::textOf(run.hostAddress())));
+  addTridents(&devices, run.tridents());
+  return devices;
+}
+
+void InfoText::addTridents(std::vector<InfoLine>* devices, const std::vector<std::string>& tridents) {
+  for (size_t drive = 0; drive < tridents.size(); drive++) {
+    if (!tridents[drive].empty()) {
+      devices->push_back(field("Trident " + std::to_string(drive), packIn(tridents[drive])));
+    }
+  }
+}
+
+std::string InfoText::present(bool hasOne, const std::string& one, bool hasOther, const std::string& other) {
+  if (hasOne && hasOther) {
+    return one + AND_ANOTHER + other;
+  }
+  if (hasOne) {
+    return one;
+  }
+  return hasOther ? other : NONE;
+}
+
 std::string InfoText::packIn(const std::string& drive) {
-  return drive.empty() ? NO_PACK : drive.substr(drive.rfind('/') + 1);
+  return drive.empty() ? NONE : drive.substr(drive.rfind('/') + 1);
 }
 
 std::string InfoText::model(const Run& run) {

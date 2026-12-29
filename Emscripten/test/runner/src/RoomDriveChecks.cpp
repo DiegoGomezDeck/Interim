@@ -12,6 +12,7 @@ const std::string RoomDriveChecks::DRIVES_OF            = R"js(machine => Array.
   pack:     drive.querySelector('.pack').textContent,
   download: !drive.querySelector('.downloadPack').disabled
 })))js";
+const std::string RoomDriveChecks::HARDWARE_OF          = R"js(machine => Array.from(document.querySelectorAll('#altoCard' + machine + ' .hardware')).map(row => Array.from(row.children).map(part => part.textContent).join(': ')))js";
 const std::string RoomDriveChecks::PRINTER_OF           = R"js(machine => {
   const printer = document.querySelector('#altoCard' + machine + ' .printer');
   return printer === null ? null : { shown: !printer.hidden, empty: !printer.querySelector('p').hidden, sheets: printer.querySelectorAll('img').length, pdf: !printer.querySelector('.downloadPDF').disabled };
@@ -60,10 +61,21 @@ RoomDriveChecks::RoomDriveChecks(const BrowserTests& tests) :
 }
 
 void RoomDriveChecks::addTo(CheckList& checks) const {
+  checks.add([this](Report& report) { testCardTellsTheDevicesOfItsAlto(report); });
   checks.add([this](Report& report) { testCardDownloadsThePackOfADrive(report); });
   checks.add([this](Report& report) { testCardBootsAPackFromTheComputer(report); });
   checks.add([this](Report& report) { testCardRestartsOnlyTheAltosOnTheCableOfItsAlto(report); });
   checks.add([this](Report& report) { testCardShowsTheSheetsItsAltoPrints(report); });
+}
+
+void RoomDriveChecks::testCardTellsTheDevicesOfItsAlto(Report& report) const {
+  const JSON equipped = JSON::parse(R"json({"machines":[{"label":"Bare","drive0":null,"hostAddress":"101"},
+                                            {"label":"Equipped","drive0":null,"hostAddress":"102","utilityPort":"loudspeaker","printer":"dover","trident0":"blank T-300"}]})json");
+  const Room room(_tests, "?room=rooms/equipped.json", { { "**/rooms/equipped.json", App::servedRun(equipped) } });
+  room.page().waitedForFunction("() => document.querySelector('#altoCard1') !== null", JSON(), App::EXECUTIVE_TIMEOUT_MILLIS);
+  const JSON hardware = room.page().evaluate("() => [0, 1].map(" + HARDWARE_OF + ")");
+  report.check("room: the card of each Alto tells its model and the devices it has: its sound, its printer, its host address on the Ethernet and its Trident packs",
+               hardware.stringify() == R"json([["Model: Alto II XM, 1K control RAM","Sound: none","Printer: none","Ethernet: host address 101"],["Model: Alto II XM, 1K control RAM","Sound: loudspeaker on the utility port","Printer: Dover laser printer, with its Orbit board","Ethernet: host address 102","Trident 0: blank T-300"]])json", hardware.stringify());
 }
 
 void RoomDriveChecks::testCardDownloadsThePackOfADrive(Report& report) const {

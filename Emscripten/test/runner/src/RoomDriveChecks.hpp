@@ -14,6 +14,7 @@
 class RoomDriveChecks {
 private:
   static const std::string DRIVES_OF;
+  static const std::string HARDWARE_OF;
   static const std::string PRINTER_OF;
   static const std::string RECORD_LOWEST_CYCLES;
   static const std::string PRINT_TWO_SHEETS;
@@ -25,6 +26,8 @@ private:
 
   const BrowserTests& _tests;
   const Resources     _resources;
+
+  void testCardTellsTheDevicesOfItsAlto(Report& report) const;
 
   void testCardDownloadsThePackOfADrive(Report& report) const;
 

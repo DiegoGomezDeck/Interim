@@ -22,6 +22,10 @@ private:
 
   static void addMachine(std::vector<InfoLine>* lines, const Run& run);
 
+  static void addTridents(std::vector<InfoLine>* devices, const std::vector<std::string>& tridents);
+
+  static std::string present(bool hasOne, const std::string& one, bool hasOther, const std::string& other);
+
   static std::string packIn(const std::string& drive);
 
   static InfoLine field(const std::string& name, const std::string& value);
@@ -34,6 +38,8 @@ public:
   static std::vector<InfoLine> ofAltoOfARoom(const Run& run);
 
   static std::vector<InfoLine> ofAltoOfARoomFromASnapshot(const Run& run);
+
+  static std::vector<InfoLine> devices(const Run& run);
 
   static std::string model(const Run& run);
 
