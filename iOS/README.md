@@ -206,7 +206,7 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
 - With the keyboard open the room shrinks into the page above it (`PageAboveKeyboard`), unless that is under 40 % of
   the page or 250 points, as on an iPhone in landscape: there the keyboard covers the room.
 - Its story, at the top of the right panel of a room or a run with an `entry`, opens it over the whole screen.
-- Cable and devices, in Appearance, only in a room with something to draw, and on at first where that leaves the Altos at least 85% of their size (`RoomStage::isWiringShown`) until someone chooses, draws the Ethernet cable and the devices of each Alto
+- Cable and devices, in Appearance, only in a room with something to draw, and on at first, until someone chooses, where the Altos keep at least 85% of their size and their whole pixels (`RoomStage::isWiringShown`). The devices go under each Alto with their names or, where that would not leave it so, beside it without them. It draws the Ethernet cable and the devices of each Alto
   around the Altos of the overview, or around the only Alto of a room unless it is alone (`RoomSchematicView`, from the `RoomSchematic` of the stage, as on the web).
 - Overview, beside Lobby at the top of the right panel of a room, goes back to the overview.
 - Pause, at the top of the right panel, stops every Alto of the room, its sound and its cable (`Interim_iOS::pause`), and a `PausedView` says so

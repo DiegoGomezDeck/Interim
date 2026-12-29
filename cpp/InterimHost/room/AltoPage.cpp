@@ -4,6 +4,8 @@
 #include <cmath>
 
 
+static const double ROUNDING = 1e-6;
+
 AltoPage::AltoPage(const PageRect& rect, const PageSize& alto, double pixelsPerPoint) :
   AltoPage(rect, alto, pixelsPerPoint, TitleBars::shown())
 {
@@ -39,6 +41,11 @@ AltoPage AltoPage::withRect(const PageRect& rect) const {
 
 double AltoPage::zoomFor(const ScreenScaling& scaling, double fitting) const {
   return scaling.pointsPerAltoPoint(std::max(0.0, fitting), _pixelsPerPoint);
+}
+
+bool AltoPage::hasWholePixelsAt(double zoom) const {
+  const double pixels = zoom * _pixelsPerPoint;
+  return std::round(pixels) >= 1 && std::abs(pixels - std::round(pixels)) < ROUNDING;
 }
 
 PageSize AltoPage::screenAt(double zoom) const {

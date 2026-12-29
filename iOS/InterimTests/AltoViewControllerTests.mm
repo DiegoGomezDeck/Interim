@@ -785,11 +785,11 @@ static std::string folderWithTheBackgroundImage() {
 - (void)testTheSwitchOfTheAppearanceIsOffWhereTheDevicesWouldMakeTheAltosMuchSmallerUntilItIsTurnedOn {
   RoomScreensView* roomScreens = [self showAWiredRoom];
   UISwitch*        wiring      = [self rightPanelOf:_controller].appearanceView.wiringSwitch;
-  [self layOutThePage:CGRectMake(0, 0, 440, 956)];
+  [self layOutThePage:CGRectMake(0, 0, 280, 280)];
   XCTAssertFalse(wiring.on);
   wiring.on = YES;
   [wiring sendActionsForControlEvents:UIControlEventValueChanged];
-  [self layOutThePage:CGRectMake(0, 0, 430, 932)];
+  [self layOutThePage:CGRectMake(0, 0, 290, 290)];
   XCTAssertTrue(wiring.on);
   XCTAssertTrue(roomScreens.showsWiring);
 }

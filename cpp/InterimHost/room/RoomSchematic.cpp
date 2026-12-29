@@ -78,7 +78,7 @@ std::vector<PlacedDevice> RoomSchematic::devices() const {
   for (int machine = 0; machine < _wiring.machines(); machine++) {
     const std::vector<AltoDevice>& devices = _wiring.devicesOf(machine);
     for (size_t place = 0; place < devices.size(); place++) {
-      placed.emplace_back(devices[place], _placement.frameOf(machine), (int) place, (int) devices.size());
+      placed.emplace_back(devices[place], _placement.frameOf(machine), (int) place, (int) devices.size(), _wiring.hasDevicesBeside());
     }
   }
   return placed;

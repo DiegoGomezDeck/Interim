@@ -44,15 +44,17 @@ void RoomSchematicChecks::toggleTheWiring(const Room& room) const {
   room.page().waitForTimeout(MOVE_MILLIS);
 }
 
+static const Device TINY = Device::window(280, 280);
+
 static JSON nothingDrawn() {
   return JSON::object({ { "cable", 0 }, { "drops", 0 }, { "transceivers", 0 }, { "devices", JSON::array({}) } });
 }
 
 void RoomSchematicChecks::testDrawsTheCableAndTheDevicesOfEachAlto(Report& report) const {
   const std::string chosen = "() => document.getElementById('roomWiring').checked";
-  for (const Device& device : { Device::window(1440, 900), Device::PHONES[1] }) {
+  for (const Device& device : { Device::window(1440, 900), Device::PHONES[1], TINY }) {
     const auto room       = roomOf(WIRED, device);
-    const bool hasSpace   = device.name() != Device::PHONES[1].name();
+    const bool hasSpace   = device.name() != TINY.name();
     const JSON atFirst    = JSON::array({ room->page().evaluate(chosen), room->page().evaluate(SHOWN) });
     toggleTheWiring(*room);
     const JSON onceChosen = JSON::array({ room->page().evaluate(chosen), room->page().evaluate(SHOWN) });

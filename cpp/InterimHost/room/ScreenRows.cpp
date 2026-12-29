@@ -30,14 +30,14 @@ int ScreenRows::screensIn(int row) const {
 }
 
 double ScreenRows::zoomIn(const AltoPage& area, const TitlePlace& titles, const RowLanes& lanes) const {
-  const double width  = area.rect().width() - (widest() + 1) * titles.gapBeside();
+  const double width  = area.rect().width() - (widest() + 1) * titles.gapBeside() - widest() * lanes.beside();
   const double height = area.rect().height() - (_rows + 1) * titles.gapAbove() - _rows * lanes.height();
   return std::min(width / (widest() * area.alto().width()), height / (_rows * area.alto().height()));
 }
 
 std::vector<PageRect> ScreenRows::spreadIn(const AltoPage& area, double zoom, const TitlePlace& titles, const RowLanes& lanes) const {
   const PageSize        screen = area.screenAt(zoom);
-  const PageSize        titled(titles.spaceBeside() + screen.width(), lanes.above() + titles.spaceAbove() + screen.height() + lanes.below());
+  const PageSize        titled(titles.spaceBeside() + screen.width() + lanes.beside(), lanes.above() + titles.spaceAbove() + screen.height() + lanes.below());
   const double          gapOfRows = gapAmong(area.rect().height(), titled.height(), _rows);
   std::vector<PageRect> frames;
   for (int row = 0; row < _rows; row++) {

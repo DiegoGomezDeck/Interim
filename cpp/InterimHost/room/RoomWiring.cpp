@@ -7,7 +7,8 @@
 
 RoomWiring::RoomWiring() :
   _onTheCable(),
-  _devices()
+  _devices(),
+  _isBeside(false)
 {
 }
 
@@ -22,6 +23,16 @@ RoomWiring RoomWiring::of(const Room& room) {
     wiring._devices.push_back(AltoDevices::of(room.machine(machine).run()));
   }
   return wiring;
+}
+
+RoomWiring RoomWiring::withDevicesBeside() const {
+  RoomWiring wiring = *this;
+  wiring._isBeside = true;
+  return wiring;
+}
+
+bool RoomWiring::hasDevicesBeside() const {
+  return _isBeside;
 }
 
 int RoomWiring::machines() const {
@@ -49,5 +60,9 @@ const std::vector<AltoDevice>& RoomWiring::devicesOf(int machine) const {
 }
 
 RowLanes RoomWiring::lanes() const {
-  return RowLanes(hasCable() ? CABLE_LANE : 0, hasDevices() ? DEVICES_LANE : 0);
+  const double above = hasCable() ? CABLE_LANE : 0;
+  if (!hasDevices()) {
+    return RowLanes(above, 0, 0);
+  }
+  return _isBeside ? RowLanes(above, 0, DEVICES_BESIDE_LANE) : RowLanes(above, DEVICES_LANE, 0);
 }

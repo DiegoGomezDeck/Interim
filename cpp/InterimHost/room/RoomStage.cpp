@@ -62,12 +62,22 @@ void RoomStage::wire(const RoomWiring& wiring) {
 }
 
 bool RoomStage::isWiringShown() const {
-  return isWired() && (_wiringChoice.has_value() ? *_wiringChoice : hasSpaceForTheWiring());
+  return isWired() && (_wiringChoice.has_value() ? *_wiringChoice : hasSpaceFor(roomiestWiring()));
 }
 
-bool RoomStage::hasSpaceForTheWiring() const {
-  const RoomStop wholeRoom = isRoomOfOne() ? RoomStop::FILL : RoomStop::OVERVIEW;
-  return placementWith(_wiring, wholeRoom).zoom() >= LEAST_WIRED_SIZE * placementWith(RoomWiring::none(), wholeRoom).zoom();
+RoomWiring RoomStage::roomiestWiring() const {
+  const RoomWiring beside = _wiring.withDevicesBeside();
+  return hasSpaceFor(_wiring) || zoomWith(_wiring) >= zoomWith(beside) ? _wiring : beside;
+}
+
+double RoomStage::zoomWith(const RoomWiring& wiring) const {
+  return placementWith(wiring, isRoomOfOne() ? RoomStop::FILL : RoomStop::OVERVIEW).zoom();
+}
+
+bool RoomStage::hasSpaceFor(const RoomWiring& wiring) const {
+  const double wired = zoomWith(wiring);
+  const double plain = zoomWith(RoomWiring::none());
+  return wired >= LEAST_WIRED_SIZE * plain && (_page.hasWholePixelsAt(wired) || !_page.hasWholePixelsAt(plain));
 }
 
 bool RoomStage::isWired() const {
@@ -83,7 +93,7 @@ bool RoomStage::showsTheWholeRoom(RoomStop stop) const {
 }
 
 RoomWiring RoomStage::wiringAt(RoomStop stop) const {
-  return showsTheWholeRoom(stop) && isWiringShown() ? _wiring : RoomWiring::none();
+  return showsTheWholeRoom(stop) && isWiringShown() ? roomiestWiring() : RoomWiring::none();
 }
 
 RoomSchematic RoomStage::schematic() const {

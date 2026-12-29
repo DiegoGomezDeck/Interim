@@ -10,11 +10,13 @@
 
 class RoomWiring {
 private:
-  static constexpr double CABLE_LANE   = 34;
-  static constexpr double DEVICES_LANE = 70;
+  static constexpr double CABLE_LANE          = 34;
+  static constexpr double DEVICES_LANE        = 70;
+  static constexpr double DEVICES_BESIDE_LANE = 52;
 
   std::vector<bool>                    _onTheCable;
   std::vector<std::vector<AltoDevice>> _devices;
+  bool                                 _isBeside;
 
   RoomWiring();
 
@@ -22,6 +24,10 @@ public:
   static RoomWiring none();
 
   static RoomWiring of(const Room& room);
+
+  RoomWiring withDevicesBeside() const;
+
+  bool hasDevicesBeside() const;
 
   int machines() const;
 

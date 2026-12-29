@@ -14,13 +14,15 @@ private:
   static constexpr double NAME_GAP    = 2;
   static constexpr double WIDEST_SLOT = 112;
   static constexpr double LEAST_SLOT  = 92;
+  static constexpr double SLOT_BESIDE = 48;
 
   AltoDevice _device;
   PagePoint  _plug;
   double     _slot;
+  bool       _isBeside;
 
 public:
-  PlacedDevice(const AltoDevice& device, const PageRect& screen, int place, int devices);
+  PlacedDevice(const AltoDevice& device, const PageRect& screen, int place, int devices, bool isBeside);
 
   const AltoDevice& device() const;
 

@@ -34,6 +34,8 @@ public:
 
   double zoomFor(const ScreenScaling& scaling, double fitting) const;
 
+  bool hasWholePixelsAt(double zoom) const;
+
   PageSize screenAt(double zoom) const;
 
   PageRect placed(double x, double y, double zoom) const;

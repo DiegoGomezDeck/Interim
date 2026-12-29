@@ -74,10 +74,16 @@ TEST_CASE("OverviewArrangement shows five Altos in one row on a low page") {
 }
 
 TEST_CASE("OverviewArrangement leaves in each row a lane above the titles and another below the screens, which moves the Altos but makes them smaller only where the page is low") {
-  const ScreenPlacement four = OverviewArrangement(IPAD_LANDSCAPE, 4, RowLanes(34, 70)).placement();
+  const ScreenPlacement four = OverviewArrangement(IPAD_LANDSCAPE, 4, RowLanes(34, 70, 0)).placement();
   CHECK(isAt(four.frameOf(0), 8.00, 225.50, 288.50, 384.67));
-  const ScreenPlacement two = OverviewArrangement(IPAD_LANDSCAPE, 2, RowLanes(34, 70)).placement();
+  const ScreenPlacement two = OverviewArrangement(IPAD_LANDSCAPE, 2, RowLanes(34, 70, 0)).placement();
   CHECK(two.titleOf(0).minY() >= 34);
   CHECK(two.frameOf(0).maxY() <= 834 - 70);
   CHECK(two.zoom() < OverviewArrangement(IPAD_LANDSCAPE, 2).placement().zoom());
+}
+
+TEST_CASE("OverviewArrangement leaves the lane beside each screen free, inside the page") {
+  const ScreenPlacement two = OverviewArrangement(IPAD_LANDSCAPE, 2, RowLanes(0, 0, 52)).placement();
+  CHECK(two.frameOf(0).maxX() + 52 <= two.titleOf(1).minX());
+  CHECK(two.frameOf(1).maxX() + 52 <= IPAD_LANDSCAPE.rect().maxX());
 }

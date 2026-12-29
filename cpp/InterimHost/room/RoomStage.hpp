@@ -48,7 +48,11 @@ private:
 
   bool showsTheWholeRoom(RoomStop stop) const;
 
-  bool hasSpaceForTheWiring() const;
+  double zoomWith(const RoomWiring& wiring) const;
+
+  bool hasSpaceFor(const RoomWiring& wiring) const;
+
+  RoomWiring roomiestWiring() const;
 
   RoomWiring wiringAt(RoomStop stop) const;
 
