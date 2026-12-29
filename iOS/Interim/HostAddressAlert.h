@@ -3,6 +3,7 @@
 #include <string>
 
 @class HostAddressAlert;
+@class QuestionViewController;
 
 @protocol HostAddressAlertListener <NSObject>
 
@@ -12,7 +13,7 @@
 
 @interface HostAddressAlert : NSObject
 
-@property(nonatomic, readonly) UIAlertController* controller;
+@property(nonatomic, readonly) QuestionViewController* controller;
 
 - (instancetype)initWithProposal:(const std::string&)proposal listener:(id<HostAddressAlertListener>)listener NS_DESIGNATED_INITIALIZER;
 

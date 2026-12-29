@@ -1,6 +1,5 @@
 #import "CreditsViewController.h"
 
-#import "LobbyBar.h"
 #import "LobbyPalette.h"
 
 #include "credits/Credits.hpp"
@@ -45,33 +44,21 @@ static std::vector<CreditRow> rowsOf(const std::vector<Origin>& origins) {
 }
 
 - (instancetype)initWithLinkOpener:(LinkOpener)linkOpener {
-  self = [super initWithStyle:UITableViewStyleInsetGrouped];
+  self = [super initWithTitle:TITLE];
   if (self) {
     _sections   = { rowsOf(Credits::all()), rowsOf(Origins::all()) };
     _linkOpener = [linkOpener copy];
-    self.title  = TITLE;
-    [LobbyBar dress:self.navigationItem];
   }
   return self;
 }
 
 - (void)viewDidLoad {
   [super viewDidLoad];
-  self.tableView.backgroundColor = LobbyPalette.beige;
   [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:CELL];
-}
-
-- (void)viewWillAppear:(BOOL)animated {
-  [super viewWillAppear:animated];
-  self.navigationController.navigationBar.tintColor = LobbyPalette.text;
 }
 
 - (NSString*)tableView:(UITableView*)tableView titleForHeaderInSection:(NSInteger)section {
   return textOf(section == ORIGINS ? Origins::introduction() : Credits::introduction());
-}
-
-- (void)tableView:(UITableView*)tableView willDisplayHeaderView:(UIView*)view forSection:(NSInteger)section {
-  ((UITableViewHeaderFooterView*) view).textLabel.textColor = LobbyPalette.background;
 }
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView*)tableView {
@@ -91,7 +78,6 @@ static std::vector<CreditRow> rowsOf(const std::vector<Origin>& origins) {
   content.textProperties.color          = LobbyPalette.accent;
   content.secondaryTextProperties.color = LobbyPalette.muted;
   cell.contentConfiguration             = content;
-  cell.backgroundColor                  = LobbyPalette.surface;
   return cell;
 }
 

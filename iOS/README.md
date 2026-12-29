@@ -11,7 +11,10 @@ The colours of the room are in `RoomPalette`: the light blue of what is chosen o
 
 Every button looks pressed while a finger holds it, and for at least 0.2 seconds, so that a quick tap can be seen, also in a video of the screen; its action never waits for the look
 (`PressedLook`, which covers it with a `PressedVeil`: light blue, or white where the button is light blue already). A button made by hand needs one line, `[PressedLook follow:button]`; those of
-`TileButton` and `CloseButton` have it. The keys of the keyboard and the keyset and RED, YELLOW and BLUE change their own colours for the same time. The buttons of the system's bars, menus and alerts keep the system's look.
+`TileButton` and `CloseButton` have it. The keys of the keyboard and the keyset and RED, YELLOW and BLUE change their own colours for the same time. The buttons of the system's bars and menus keep the system's look.
+
+What the app asks or says over a page is a `QuestionViewController`, in the look of the web's dialogs: a dark card in the middle of the dimmed page, above the keyboard, with its `QuestionAnswer`s side by side, the main one, light blue, at the right.
+It answers to a finger, to the mouse and to Return and Escape. The choices of the system, as its share sheet and its file picker, keep its look.
 
 Panels slide in from the edges of the page (`EdgePanelsController`, over `EdgePanels` and `EdgeSwipe` in
 `cpp/InterimHost`): a swipe from an edge towards the middle shows its panel, a swipe on the panel's grip (the strip
@@ -237,7 +240,7 @@ Console.app, choose the iPad, press Start and search for `Interim:`.
 When the app has a snapshot that the room or run names, choosing it asks first where to start, in
 `StartChoiceViewController`: from scratch, in a block of its own at the top, or from one of the snapshots, each with its help and the
 screen every Alto had as it was saved (`SnapshotScreenImages`), black until it is read, in the background, and the description and author it was saved with, if any. With none it asks nothing and
-starts from scratch. A snapshot that does not open, as it is damaged or carries no room and is of another hardware than today's, stays in the
+starts from scratch. It, `SaveSnapshotViewController` and `CreditsViewController` are `LobbyTableViewController`s: dark cards on the beige of the Lobby, under its dark bar, with the clock and the battery light over it. A snapshot that does not open, as it is damaged or carries no room and is of another hardware than today's, stays in the
 list, dim, with the reason in red under it, and the others can still be chosen; Back goes to the lobby. Started from
 a snapshot, every Alto goes on where it was, with the packs and the PROMs of the snapshot, and Help shows the help of the snapshot above
 the room's. The app types nothing for the user. A run on the cable asks for its station number before.
@@ -247,7 +250,7 @@ the room's. The app types nothing for the user. A run on the cable asks for its 
 Snapshot, at the top of the right panel, takes a snapshot of every Alto of the room at the moment of the tap and then asks for its name in a
 `SaveSnapshotViewController`, which proposes the file name of the room or run, the date and the time, as `network-mail-2026-12-23 17.45`; a description and an author may be typed too, and show where the snapshot is chosen, and in Help once it is opened; a name already used gets a number after it, so no snapshot is
 ever written over. The room waits, for a moment too short to see, until no packet is on its cable; with a halted Alto
-nothing is saved, and an alert says why. The packs of a run live in memory only, so this is also the way to keep what was
+nothing is saved, and a `QuestionViewController` says why. The packs of a run live in memory only, so this is also the way to keep what was
 written on them. The snapshots are in the app's Documents, in `Snapshots/rooms/<room>/` or `Snapshots/runs/<run>/`
 (`UserSnapshots`), and stay there when the app is updated.
 
@@ -258,7 +261,7 @@ something is missing or is another one, the snapshot is not opened and the app s
 
 The Files app shows them under On My iPad, Interim (`UIFileSharingEnabled`). The folder button of the lobby, a tap in Files and AirDrop
 open any `.snapshot` file (`com.consultar.interim.snapshot`, declared in `Info.plist`) in the room it carries, though the app does not have it, and never copy or delete the file.
-With a room open the app asks before it leaves it. A file that is damaged, or saved before snapshots carried their room, is not opened, and an alert says why.
+With a room open the app asks before it leaves it. A file that is damaged, or saved before snapshots carried their room, is not opened, and a `QuestionViewController` says why.
 
 They are listed under Your snapshots in `StartChoiceViewController`, which then asks where to start also in a room or run with no
 snapshots of its own. Swipe one to the left to delete it, with no more questions, or to export it with the share sheet (AirDrop, Files).
@@ -342,7 +345,7 @@ Each Alto on the cable needs its own Ethernet host address, its station number. 
 `SceneDelegate` asks for it with a `HostAddressAlert`: one field on the number pad, in octal, with the address
 `HostAddressProposal` (`cpp/InterimHost/session`) proposes, the run's own `hostAddress` or, for a run on the default 42B, one
 from 1 to 375B a `DeviceRandomSource` draws. Start stays off while the field is not an address from 1 to 375B, and the
-alert then says why in the words that refuse such a `hostAddress` in a run file (`HostAddress`, `cpp/InterimShared`). The run starts on the
+question then says why in the words that refuse such a `hostAddress` in a run file (`HostAddress`, `cpp/InterimShared`). The run starts on the
 address chosen (`Run::onHostAddress`); Cancel leaves the list as it was. A run with no cable asks for nothing.
 
 To try the cable: run **Ethernet cable (diag)** (`runs/cable-diag.json`, under All) on an iPhone and an iPad

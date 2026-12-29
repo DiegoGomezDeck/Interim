@@ -1,15 +1,13 @@
+#import "LobbyTableViewController.h"
+
 #import <UIKit/UIKit.h>
 
 typedef void (^LinkOpener)(NSURL* link);
 
-@interface CreditsViewController : UITableViewController
+@interface CreditsViewController : LobbyTableViewController
 
 - (instancetype)initWithLinkOpener:(LinkOpener)linkOpener NS_DESIGNATED_INITIALIZER;
 
-- (instancetype)initWithStyle:(UITableViewStyle)style NS_UNAVAILABLE;
-
-- (instancetype)initWithNibName:(NSString*)nibName bundle:(NSBundle*)bundle NS_UNAVAILABLE;
-
-- (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
+- (instancetype)initWithTitle:(NSString*)title NS_UNAVAILABLE;
 
 @end

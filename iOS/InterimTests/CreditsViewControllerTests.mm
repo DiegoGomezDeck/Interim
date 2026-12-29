@@ -42,25 +42,11 @@ static NSString* textOf(const std::string& text) {
   XCTAssertEqualObjects(_controller.title, @"Credits");
 }
 
-- (void)testShowsItsDarkCardsOnTheBeigeOfTheLobbyWithTheirLinksInLightBlue {
+- (void)testShowsItsLinksInLightBlueOnTheCardsOfTheLobby {
   UIListContentConfiguration* content = [self contentOfRow:0 inSection:0];
-  XCTAssertEqualObjects(_controller.tableView.backgroundColor, LobbyPalette.beige);
-  XCTAssertEqualObjects([self cellOfRow:0 inSection:0].backgroundColor, LobbyPalette.surface);
+  XCTAssertTrue([_controller isKindOfClass:LobbyTableViewController.class]);
   XCTAssertEqualObjects(content.textProperties.color, LobbyPalette.accent);
   XCTAssertEqualObjects(content.secondaryTextProperties.color, LobbyPalette.muted);
-}
-
-- (void)testIntroducesThemInBlackOnTheBeige {
-  UITableViewHeaderFooterView* header = [[UITableViewHeaderFooterView alloc] initWithReuseIdentifier:nil];
-  [_controller tableView:_controller.tableView willDisplayHeaderView:header forSection:0];
-  XCTAssertEqualObjects(header.textLabel.textColor, LobbyPalette.background);
-}
-
-- (void)testHasTheBarOfTheLobby {
-  UINavigationController* navigation = [[UINavigationController alloc] initWithRootViewController:_controller];
-  [_controller viewWillAppear:NO];
-  XCTAssertEqualObjects(_controller.navigationItem.scrollEdgeAppearance.backgroundColor, LobbyPalette.surface);
-  XCTAssertEqualObjects(navigation.navigationBar.tintColor, LobbyPalette.text);
 }
 
 - (void)testIntroducesTheCreditsAboveThem {

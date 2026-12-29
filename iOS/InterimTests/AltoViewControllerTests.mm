@@ -20,6 +20,7 @@
 #import "PassingNotice.h"
 #import "PausedView.h"
 #import "PressedVeil.h"
+#import "QuestionViewController.h"
 #import "RightPanelView.h"
 #import "RoomOfOneFake.hpp"
 #import "RoomScreensView.h"
@@ -502,13 +503,10 @@ static std::string folderWithTheBackgroundImage() {
 }
 
 - (void)testTappingLobbyAsksBeforeSwitchingTheAltoOff {
-  UIAlertController* alert = [self tapLobby];
-  XCTAssertTrue([alert isKindOfClass:UIAlertController.class]);
-  XCTAssertEqual(alert.preferredStyle, UIAlertControllerStyleAlert);
-  XCTAssertEqualObjects(alert.title, @"Back to the Lobby?");
-  XCTAssertEqualObjects([alert.actions valueForKey:@"title"], (@[ @"Back to the Lobby", @"Cancel" ]));
-  XCTAssertEqual(alert.actions[0].style, UIAlertActionStyleDestructive);
-  XCTAssertEqual(alert.actions[1].style, UIAlertActionStyleCancel);
+  QuestionViewController* question = [self tapLobby];
+  XCTAssertTrue([question isKindOfClass:QuestionViewController.class]);
+  XCTAssertEqualObjects(question.title, @"Back to the Lobby?");
+  XCTAssertEqualObjects([question.answers valueForKey:@"title"], (@[ @"Cancel", @"Back to the Lobby" ]));
 }
 
 - (void)testWarnsThatEveryAltoOfTheRoomIsSwitchedOff {
@@ -522,10 +520,10 @@ static std::string folderWithTheBackgroundImage() {
   [_recorder askToLeaveAndThen:^{
     left++;
   }];
-  UIAlertController* alert = (UIAlertController*) _recorder.presented;
-  XCTAssertEqualObjects(alert.title, @"Back to the Lobby?");
+  QuestionViewController* question = (QuestionViewController*) _recorder.presented;
+  XCTAssertEqualObjects(question.title, @"Back to the Lobby?");
   XCTAssertEqual(left, 0);
-  [self choose:@"Back to the Lobby" in:alert];
+  [self choose:@"Back to the Lobby" in:question];
   XCTAssertEqual(left, 1);
   XCTAssertEqual(_lobbyRequests.requests, 0);
 }
@@ -536,14 +534,13 @@ static std::string folderWithTheBackgroundImage() {
   [_recorder askToPowerOff:"Alan" andThen:^{
     poweredOff++;
   }];
-  UIAlertController* alert = (UIAlertController*) _recorder.presented;
-  XCTAssertEqualObjects(alert.title, @"Power off Alan?");
-  XCTAssertEqualObjects(alert.message, @"Whatever it has in memory is lost. Its disks stay as they are.");
-  XCTAssertEqualObjects([alert.actions valueForKey:@"title"], (@[ @"Power off", @"Cancel" ]));
-  XCTAssertEqual(alert.actions[0].style, UIAlertActionStyleDestructive);
-  [self choose:@"Cancel" in:alert];
+  QuestionViewController* question = (QuestionViewController*) _recorder.presented;
+  XCTAssertEqualObjects(question.title, @"Power off Alan?");
+  XCTAssertEqualObjects(question.message, @"Whatever it has in memory is lost. Its disks stay as they are.");
+  XCTAssertEqualObjects([question.answers valueForKey:@"title"], (@[ @"Cancel", @"Power off" ]));
+  [self choose:@"Cancel" in:question];
   XCTAssertEqual(poweredOff, 0);
-  [self choose:@"Power off" in:alert];
+  [self choose:@"Power off" in:question];
   XCTAssertEqual(poweredOff, 1);
 }
 
@@ -864,27 +861,26 @@ static std::string folderWithTheBackgroundImage() {
   [_recorder.view layoutIfNeeded];
 }
 
-- (UIAlertController*)tapLobby {
+- (QuestionViewController*)tapLobby {
   [self showTheRecorder];
-  return [self alertOfTheLobbyButton];
+  return [self questionOfTheLobbyButton];
 }
 
-- (UIAlertController*)tapLobbyInARoom {
+- (QuestionViewController*)tapLobbyInARoom {
   [self showTheRecorder];
   [_recorder showRoomScreens:[self roomScreens]];
-  return [self alertOfTheLobbyButton];
+  return [self questionOfTheLobbyButton];
 }
 
-- (UIAlertController*)alertOfTheLobbyButton {
+- (QuestionViewController*)questionOfTheLobbyButton {
   [[self rightPanelOf:_recorder].lobbyButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-  return (UIAlertController*) _recorder.presented;
+  return (QuestionViewController*) _recorder.presented;
 }
 
-- (void)choose:(NSString*)title in:(UIAlertController*)alert {
-  for (UIAlertAction* action in alert.actions) {
-    void (^handler)(UIAlertAction*) = [action valueForKey:@"handler"];
-    if ([action.title isEqualToString:title] && handler != nil) {
-      handler(action);
+- (void)choose:(NSString*)title in:(QuestionViewController*)question {
+  for (QuestionAnswer* answer in question.answers) {
+    if ([answer.title isEqualToString:title]) {
+      answer.chosen();
     }
   }
 }

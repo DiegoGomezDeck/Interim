@@ -13,6 +13,7 @@
 #import "PassingNotice.h"
 #import "PasteboardTextSource.h"
 #import "PausedView.h"
+#import "QuestionViewController.h"
 #import "RightPanelView.h"
 #import "RoomScreensView.h"
 #import "RunBackground.h"
@@ -499,12 +500,7 @@ static NSString* const RETURN = @"\r";
 }
 
 - (void)ask:(const std::string&)question warning:(const std::string&)warning confirmation:(const std::string&)confirmation andThen:(void (^)(void))confirmed {
-  UIAlertController* alert = [UIAlertController alertControllerWithTitle:stringOf(question) message:stringOf(warning) preferredStyle:UIAlertControllerStyleAlert];
-  [alert addAction:[UIAlertAction actionWithTitle:stringOf(confirmation) style:UIAlertActionStyleDestructive handler:^(UIAlertAction* action) {
-    confirmed();
-  }]];
-  [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
-  [self presentViewController:alert animated:YES completion:nil];
+  [self presentViewController:[QuestionViewController asking:stringOf(question) warning:stringOf(warning) confirmation:stringOf(confirmation) andThen:confirmed] animated:YES completion:nil];
 }
 
 - (void)askToPauseOrResume {

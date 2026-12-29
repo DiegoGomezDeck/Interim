@@ -1,3 +1,4 @@
+#import "LobbyPalette.h"
 #import "SaveSnapshotViewController.h"
 
 #import <XCTest/XCTest.h>
@@ -48,6 +49,17 @@
 - (void)testAsksForTheNameOfTheSnapshotWithTheProposal {
   XCTAssertEqualObjects(_controller.title, @"Save a snapshot");
   XCTAssertEqualObjects(_controller.nameField.text, @"2026-12-23 12.05");
+}
+
+- (void)testReadsOnTheDarkCardsOfTheLobby {
+  XCTAssertTrue([_controller isKindOfClass:LobbyTableViewController.class]);
+  XCTAssertEqualObjects(_controller.nameField.textColor, LobbyPalette.text);
+  XCTAssertEqualObjects(_controller.authorField.textColor, LobbyPalette.text);
+  XCTAssertEqualObjects(_controller.descriptionView.textColor, LobbyPalette.text);
+}
+
+- (void)testNamesTheTileThatOpenedIt {
+  XCTAssertTrue([[self footerOf:0] containsString:@"when you tapped Snapshot"]);
 }
 
 - (void)testAsksWhetherTheDisksAndTheROMsGoInAndSaysWhatItMeans {

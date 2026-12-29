@@ -1,4 +1,6 @@
 #import "HostAddressAlert.h"
+#import "QuestionViewController.h"
+#import "QuestionViewController.h"
 
 #import <XCTest/XCTest.h>
 
@@ -40,13 +42,13 @@ static NSString* const START = @"Start";
 }
 
 - (UITextField*)field {
-  return _alert.controller.textFields.firstObject;
+  return _alert.controller.field;
 }
 
-- (UIAlertAction*)start {
-  for (UIAlertAction* action in _alert.controller.actions) {
-    if ([action.title isEqualToString:START]) {
-      return action;
+- (QuestionAnswer*)start {
+  for (QuestionAnswer* answer in _alert.controller.answers) {
+    if ([answer.title isEqualToString:START]) {
+      return answer;
     }
   }
   return nil;
@@ -58,17 +60,15 @@ static NSString* const START = @"Start";
 }
 
 - (void)testAsksForTheStationNumberInOneFieldWithTheProposalOnANumberPad {
-  XCTAssertEqual(_alert.controller.preferredStyle, UIAlertControllerStyleAlert);
-  XCTAssertEqual(_alert.controller.textFields.count, 1u);
   XCTAssertEqualObjects([self field].text, @"101");
   XCTAssertEqual([self field].keyboardType, UIKeyboardTypeNumberPad);
-  XCTAssertTrue([self start].enabled);
-  XCTAssertEqualObjects(_alert.controller.preferredAction, [self start]);
+  XCTAssertTrue([self start].button.enabled);
+  XCTAssertEqual(_alert.controller.answers.lastObject, [self start]);
 }
 
 - (void)testRefusesToStartOnAnAddressTheBackplaneCannotWireWithTheWordsOfARunFile {
   [self type:@"400"];
-  XCTAssertFalse([self start].enabled);
+  XCTAssertFalse([self start].button.enabled);
   XCTAssertEqualObjects(_alert.controller.message, @"\"400\": it is the Alto's Ethernet host address in octal, \"1\" to \"375\"");
 }
 
@@ -76,7 +76,7 @@ static NSString* const START = @"Start";
   NSString* asked = _alert.controller.message;
   [self type:@"0"];
   [self type:@"102"];
-  XCTAssertTrue([self start].enabled);
+  XCTAssertTrue([self start].button.enabled);
   XCTAssertEqualObjects(_alert.controller.message, asked);
 }
 

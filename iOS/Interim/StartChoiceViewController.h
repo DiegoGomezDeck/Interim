@@ -1,3 +1,5 @@
+#import "LobbyTableViewController.h"
+
 #import <UIKit/UIKit.h>
 
 #include <string>
@@ -18,7 +20,7 @@ class UserSnapshots;
 
 @end
 
-@interface StartChoiceViewController : UITableViewController
+@interface StartChoiceViewController : LobbyTableViewController
 
 - (instancetype)initWithRoom:(const Room&)room
                   restricted:(const std::string&)restricted
@@ -27,14 +29,10 @@ class UserSnapshots;
                        files:(const ResourceFiles*)files
                     delegate:(id<StartChoiceDelegate>)delegate NS_DESIGNATED_INITIALIZER;
 
+- (instancetype)initWithTitle:(NSString*)title NS_UNAVAILABLE;
+
 - (void)deleteSnapshotAt:(int)index;
 
 - (NSURL*)fileOfSnapshotAt:(int)index;
-
-- (instancetype)initWithStyle:(UITableViewStyle)style NS_UNAVAILABLE;
-
-- (instancetype)initWithNibName:(NSString*)nibName bundle:(NSBundle*)bundle NS_UNAVAILABLE;
-
-- (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
 
 @end

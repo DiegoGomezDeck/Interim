@@ -4,4 +4,6 @@
 
 + (void)dress:(UINavigationItem*)item;
 
++ (void)lightenTheBarOf:(UIViewController*)page;
+
 @end

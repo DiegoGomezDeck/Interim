@@ -1,9 +1,11 @@
 #import "SaveSnapshotViewController.h"
 
+#import "LobbyPalette.h"
+
 #include "snapshots/SnapshotProposal.hpp"
 
 static NSString* const  TITLE              = @"Save a snapshot";
-static NSString* const  ASKED              = @"Everything here as it was when you tapped Save. You can start from it the next time you open this, or send it to someone.";
+static NSString* const  ASKED              = @"Everything here as it was when you tapped Snapshot. You can start from it the next time you open this, or send it to someone.";
 static NSString* const  DESCRIPTION        = @"Description";
 static NSString* const  AUTHOR             = @"Author";
 static NSString* const  ABOUT_NOTES        = @"What this snapshot is and who made it, if you want to say it. They show when someone chooses or opens it.";
@@ -26,7 +28,7 @@ static const CGFloat    DESCRIPTION_HEIGHT = 88;
 }
 
 - (instancetype)initWithProposal:(NSString*)proposal delegate:(id<SaveSnapshotViewControllerDelegate>)delegate {
-  self = [super initWithStyle:UITableViewStyleInsetGrouped];
+  self = [super initWithTitle:TITLE];
   if (self) {
     _delegate                              = delegate;
     _nameField                             = [SaveSnapshotViewController fieldWith:proposal];
@@ -38,7 +40,6 @@ static const CGFloat    DESCRIPTION_HEIGHT = 88;
     _cells                                 = @[ [self cellHolding:_nameField], [self cellHolding:_descriptionView], [self cellHolding:_authorField], [self cellOf:DISKS control:_disksSwitch], [self cellOf:ROMS control:_romsSwitch] ];
     _headers                               = @[ NOTHING, DESCRIPTION, AUTHOR, NOTHING, NOTHING ];
     _footers                               = @[ ASKED, NOTHING, ABOUT_NOTES, ABOUT_DISKS, ABOUT_ROMS ];
-    self.title                             = TITLE;
     self.modalInPresentation               = YES;
     self.navigationItem.leftBarButtonItem  = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCancel target:self action:@selector(cancel)];
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemSave target:self action:@selector(choose)];
@@ -49,6 +50,7 @@ static const CGFloat    DESCRIPTION_HEIGHT = 88;
 + (UITextField*)fieldWith:(NSString*)proposal {
   UITextField* field    = [[UITextField alloc] init];
   field.text            = proposal;
+  field.textColor       = LobbyPalette.text;
   field.clearButtonMode = UITextFieldViewModeAlways;
   return field;
 }
@@ -56,6 +58,7 @@ static const CGFloat    DESCRIPTION_HEIGHT = 88;
 + (UITextView*)emptyTextView {
   UITextView* view                       = [[UITextView alloc] init];
   view.font                              = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
+  view.textColor                         = LobbyPalette.text;
   view.backgroundColor                   = UIColor.clearColor;
   view.textContainerInset                = UIEdgeInsetsZero;
   view.textContainer.lineFragmentPadding = 0;
@@ -89,6 +92,7 @@ static const CGFloat    DESCRIPTION_HEIGHT = 88;
   UITableViewCell*            cell    = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
   UIListContentConfiguration* content = [cell defaultContentConfiguration];
   content.text                        = text;
+  content.textProperties.color        = LobbyPalette.text;
   cell.contentConfiguration           = content;
   cell.selectionStyle                 = UITableViewCellSelectionStyleNone;
   cell.accessoryView                  = control;

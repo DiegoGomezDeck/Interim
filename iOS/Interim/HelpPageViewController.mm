@@ -27,7 +27,7 @@
 
 - (void)viewWillAppear:(BOOL)animated {
   [super viewWillAppear:animated];
-  self.navigationController.navigationBar.tintColor = LobbyPalette.text;
+  [LobbyBar lightenTheBarOf:self];
 }
 
 - (void)viewDidLayoutSubviews {

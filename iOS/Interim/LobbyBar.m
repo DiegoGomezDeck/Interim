@@ -14,4 +14,10 @@
   item.scrollEdgeAppearance = bar;
 }
 
++ (void)lightenTheBarOf:(UIViewController*)page {
+  UINavigationBar* bar = page.navigationController.navigationBar;
+  bar.tintColor = LobbyPalette.text;
+  bar.barStyle  = UIBarStyleBlack;
+}
+
 @end

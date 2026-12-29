@@ -1,5 +1,6 @@
 #import "StartChoiceViewController.h"
 
+#import "LobbyPalette.h"
 #import "LogSink_iOS.hpp"
 #import "SnapshotScreenImages.hpp"
 
@@ -60,7 +61,7 @@ static NSString* textOf(const std::string& text) {
                         user:(const UserSnapshots&)user
                        files:(const ResourceFiles*)files
                     delegate:(id<StartChoiceDelegate>)delegate {
-  self = [super initWithStyle:UITableViewStyleInsetGrouped];
+  self = [super initWithTitle:textOf(room.name())];
   if (self) {
     _room      = std::make_unique<const Room>(room);
     _user      = std::make_unique<const UserSnapshots>(user);
@@ -73,7 +74,6 @@ static NSString* textOf(const std::string& text) {
     _screens   = [NSMutableDictionary dictionary];
     _notes     = [NSMutableDictionary dictionary];
     [self listTheUsers];
-    self.title = textOf(room.name());
   }
   return self;
 }
@@ -171,19 +171,21 @@ static NSString* textOf(const std::string& text) {
 - (void)showScratchIn:(UIListContentConfiguration*)content {
   content.text                                         = textOf(StartText::fromScratch());
   content.textProperties.font                          = [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];
-  content.textProperties.color                         = self.view.tintColor;
+  content.textProperties.color                         = LobbyPalette.accent;
   content.secondaryText                                = textOf(StartText::aboutScratch());
+  content.secondaryTextProperties.color                = LobbyPalette.secondaryText;
   content.image                                        = [UIImage systemImageNamed:POWER];
-  content.imageProperties.tintColor                    = self.view.tintColor;
+  content.imageProperties.tintColor                    = LobbyPalette.accent;
   content.imageProperties.preferredSymbolConfiguration = [UIImageSymbolConfiguration configurationWithPointSize:ICON_POINTS];
 }
 
 - (void)show:(int)index of:(const OfferedSnapshots&)offered in:(UIListContentConfiguration*)content cell:(UITableViewCell*)cell {
-  const bool refused              = offered.isRefused(index);
-  content.text                    = textOf(offered.snapshot(index).label());
-  content.textProperties.color    = refused ? UIColor.tertiaryLabelColor : UIColor.labelColor;
-  content.secondaryAttributedText = [self detailsOf:index of:offered font:content.secondaryTextProperties.font];
-  cell.selectionStyle             = refused ? UITableViewCellSelectionStyleNone : UITableViewCellSelectionStyleDefault;
+  const bool refused                    = offered.isRefused(index);
+  content.text                          = textOf(offered.snapshot(index).label());
+  content.textProperties.color          = refused ? LobbyPalette.muted : LobbyPalette.text;
+  content.secondaryTextProperties.color = LobbyPalette.secondaryText;
+  content.secondaryAttributedText       = [self detailsOf:index of:offered font:content.secondaryTextProperties.font];
+  cell.selectionStyle                   = refused ? UITableViewCellSelectionStyleNone : UITableViewCellSelectionStyleDefault;
 }
 
 - (NSAttributedString*)detailsOf:(int)index of:(const OfferedSnapshots&)offered font:(UIFont*)font {
@@ -193,7 +195,7 @@ static NSString* textOf(const std::string& text) {
   [self endTheLineOf:details];
   if (offered.isRefused(index)) {
     [details appendAttributedString:[[NSAttributedString alloc] initWithString:[NOT_OPENED stringByAppendingString:textOf(offered.refusal(index))]
-                                                                    attributes:@{ NSForegroundColorAttributeName : UIColor.systemRedColor }]];
+                                                                    attributes:@{ NSForegroundColorAttributeName : LobbyPalette.danger }]];
   }
   else {
     [details appendAttributedString:[self screensOf:offered.file(index)]];

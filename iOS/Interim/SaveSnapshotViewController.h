@@ -1,3 +1,5 @@
+#import "LobbyTableViewController.h"
+
 #import <UIKit/UIKit.h>
 
 #include "help/SnapshotNotes.hpp"
@@ -12,7 +14,7 @@
 
 @end
 
-@interface SaveSnapshotViewController : UITableViewController
+@interface SaveSnapshotViewController : LobbyTableViewController
 
 @property(nonatomic, readonly) UITextField* nameField;
 @property(nonatomic, readonly) UITextView*  descriptionView;
@@ -24,11 +26,7 @@
 
 - (instancetype)initWithProposal:(NSString*)proposal delegate:(id<SaveSnapshotViewControllerDelegate>)delegate NS_DESIGNATED_INITIALIZER;
 
-- (instancetype)initWithStyle:(UITableViewStyle)style NS_UNAVAILABLE;
-
-- (instancetype)initWithNibName:(NSString*)name bundle:(NSBundle*)bundle NS_UNAVAILABLE;
-
-- (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
+- (instancetype)initWithTitle:(NSString*)title NS_UNAVAILABLE;
 
 - (void)choose;
 

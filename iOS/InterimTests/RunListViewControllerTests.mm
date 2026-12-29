@@ -5,6 +5,7 @@
 #import "LobbyIconImages.h"
 #import "LobbyPalette.h"
 #import "LobbyToolsView.h"
+#import "QuestionViewController.h"
 #import "ResourceFilesFake.hpp"
 #import "RunFolderFake.hpp"
 #import "RunListViewController.h"
@@ -652,10 +653,10 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 
 - (void)testExplainsWhichPackTheAppLacksWhenTheUserTapsAnUnavailableRun {
   [self chooseCard:1 inSection:RUNS];
-  UIAlertController* alert = (UIAlertController*) _controller.presentedViewController;
-  XCTAssertTrue([alert isKindOfClass:UIAlertController.class]);
-  XCTAssertEqualObjects(alert.title, @"Smalltalk-80");
-  XCTAssertEqualObjects(alert.message, @"The app was built without maststlk.dsk.\n\nRun ./fetch-resources.sh and, when it ends, build the app again.");
+  QuestionViewController* question = (QuestionViewController*) _controller.presentedViewController;
+  XCTAssertTrue([question isKindOfClass:QuestionViewController.class]);
+  XCTAssertEqualObjects(question.title, @"Smalltalk-80");
+  XCTAssertEqualObjects(question.message, @"The app was built without maststlk.dsk.\n\nRun ./fetch-resources.sh and, when it ends, build the app again.");
   XCTAssertEqualObjects(_delegate.chosen, @[]);
 }
 
@@ -974,10 +975,10 @@ static const CGFloat     ROOM_SCREENSHOT_WHITE  = 0;
 - (void)testExplainsWhichPackTheAppLacksWhenTheUserTapsAnUnavailableRoom {
   [self listTheFolderWithRooms];
   [self chooseCard:1 inSection:ROOMS];
-  UIAlertController* alert = (UIAlertController*) _controller.presentedViewController;
-  XCTAssertTrue([alert isKindOfClass:UIAlertController.class]);
-  XCTAssertEqualObjects(alert.title, @"Music and games");
-  XCTAssertEqualObjects(alert.message, @"The app was built without music.dsk.\n\nRun ./fetch-resources.sh and, when it ends, build the app again.");
+  QuestionViewController* question = (QuestionViewController*) _controller.presentedViewController;
+  XCTAssertTrue([question isKindOfClass:QuestionViewController.class]);
+  XCTAssertEqualObjects(question.title, @"Music and games");
+  XCTAssertEqualObjects(question.message, @"The app was built without music.dsk.\n\nRun ./fetch-resources.sh and, when it ends, build the app again.");
   XCTAssertEqualObjects(_delegate.chosenRooms, @[]);
 }
 

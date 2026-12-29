@@ -1,5 +1,7 @@
 #import "HostAddressAlert.h"
 
+#import "QuestionViewController.h"
+
 #include "HostAddress.hpp"
 
 static NSString* const   TITLE  = @"Station number";
@@ -11,14 +13,14 @@ static const std::string QUOTE  = "\"";
 @implementation HostAddressAlert {
   __weak id<HostAddressAlertListener> _listener;
   UITextField*                        _field;
-  UIAlertAction*                      _start;
+  QuestionAnswer*                     _start;
 }
 
 - (instancetype)initWithProposal:(const std::string&)proposal listener:(id<HostAddressAlertListener>)listener {
   self = [super init];
   if (self) {
     _listener   = listener;
-    _controller = [UIAlertController alertControllerWithTitle:TITLE message:ASKED preferredStyle:UIAlertControllerStyleAlert];
+    _controller = [[QuestionViewController alloc] initWithTitle:TITLE message:ASKED];
     [self addFieldProposing:[NSString stringWithUTF8String:proposal.c_str()]];
     [self addActions];
   }
@@ -26,29 +28,23 @@ static const std::string QUOTE  = "\"";
 }
 
 - (void)addFieldProposing:(NSString*)proposal {
-  __weak HostAddressAlert* weakSelf = self;
-  [_controller addTextFieldWithConfigurationHandler:^(UITextField* field) {
-    field.text         = proposal;
-    field.keyboardType = UIKeyboardTypeNumberPad;
-    [field addTarget:weakSelf action:@selector(textDidChange) forControlEvents:UIControlEventEditingChanged];
-  }];
-  _field = _controller.textFields.firstObject;
+  _field              = [_controller askForTextLike:proposal];
+  _field.keyboardType = UIKeyboardTypeNumberPad;
+  [_field addTarget:self action:@selector(textDidChange) forControlEvents:UIControlEventEditingChanged];
 }
 
 - (void)addActions {
   __weak HostAddressAlert* weakSelf = self;
-  _start = [UIAlertAction actionWithTitle:START style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) {
+  [_controller offer:CANCEL andThen:^{}];
+  _start = [_controller offerFirst:START andThen:^{
     [weakSelf choose];
   }];
-  [_controller addAction:[UIAlertAction actionWithTitle:CANCEL style:UIAlertActionStyleCancel handler:nil]];
-  [_controller addAction:_start];
-  _controller.preferredAction = _start;
 }
 
 - (void)textDidChange {
   const std::string typed = [self typed];
-  _start.enabled          = HostAddress::isHostAddress(typed);
-  _controller.message     = _start.enabled ? ASKED : [NSString stringWithUTF8String:HostAddress::complaintAbout(QUOTE + typed + QUOTE).c_str()];
+  _start.button.enabled   = HostAddress::isHostAddress(typed);
+  _controller.message     = _start.button.enabled ? ASKED : [NSString stringWithUTF8String:HostAddress::complaintAbout(QUOTE + typed + QUOTE).c_str()];
 }
 
 - (void)choose {

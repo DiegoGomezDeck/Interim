@@ -37,6 +37,10 @@ static const CGFloat PANEL_ALPHA    = 0.70;
   return [self red:0xe6 green:0xe8 blue:0xeb];
 }
 
++ (UIColor*)secondaryText {
+  return [self red:0xd0 green:0xd4 blue:0xda];
+}
+
 + (UIColor*)muted {
   return [self red:0x9a green:0xa1 blue:0xab];
 }

@@ -155,7 +155,7 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
 - (void)testOffersTheLooksOfTheRoomInTheAppearance {
   AppearanceView* appearance = _view.appearanceView;
   XCTAssertEqual(_view.appearancePart.body, appearance);
-  XCTAssertEqualObjects(appearance.altosOnlyButton.configuration.title, @"Altos only");
+  XCTAssertEqualObjects(appearance.altosOnlyButton.configuration.attributedTitle.string, @"Altos only");
   XCTAssertGreaterThanOrEqual(CGRectGetHeight(appearance.altosOnlyButton.frame), LEAST_TOUCH_SIDE);
   XCTAssertEqualObjects(appearance.background.chosen.name, @"Original");
   XCTAssertEqualObjects(appearance.border.chosen.name, @"Black");

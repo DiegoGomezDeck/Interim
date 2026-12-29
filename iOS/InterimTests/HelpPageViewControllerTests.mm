@@ -35,6 +35,7 @@
   UINavigationController* navigation = [[UINavigationController alloc] initWithRootViewController:controller];
   [controller viewWillAppear:NO];
   XCTAssertEqualObjects(navigation.navigationBar.tintColor, LobbyPalette.text);
+  XCTAssertEqual(navigation.navigationBar.barStyle, UIBarStyleBlack);
 }
 
 @end

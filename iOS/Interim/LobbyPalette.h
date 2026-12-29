@@ -16,6 +16,8 @@
 
 + (UIColor*)text;
 
++ (UIColor*)secondaryText;
+
 + (UIColor*)muted;
 
 + (UIColor*)accent;

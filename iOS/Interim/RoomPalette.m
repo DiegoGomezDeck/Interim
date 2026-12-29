@@ -17,8 +17,16 @@ static const CGFloat LINE_ALPHA          = 0.28;
   return [self red:0x12 green:0x14 blue:0x17];
 }
 
++ (UIColor*)surface {
+  return [self red:0x1b green:0x1e blue:0x23];
+}
+
 + (UIColor*)highSurface {
   return [self red:0x23 green:0x27 blue:0x2e];
+}
+
++ (UIColor*)edge {
+  return [self red:0x2e green:0x33 blue:0x3b];
 }
 
 + (UIColor*)text {
@@ -31,6 +39,10 @@ static const CGFloat LINE_ALPHA          = 0.28;
 
 + (UIColor*)muted {
   return [self red:0x9a green:0xa1 blue:0xab];
+}
+
++ (UIColor*)faint {
+  return [self red:0x6b green:0x72 blue:0x7c];
 }
 
 + (UIColor*)accent {

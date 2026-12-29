@@ -9,6 +9,7 @@
 #import "LobbyThumbnails.h"
 #import "LobbyToolsView.h"
 #import "PageGeometry.hpp"
+#import "QuestionViewController.h"
 
 #include "ResourceFiles.hpp"
 #include "Room.hpp"
@@ -42,7 +43,6 @@ static NSString* const MORE_ICON      = @"ellipsis.circle";
 static NSString* const NONE_FOUND     = @"No demo has that text.";
 static NSString* const TITLE_ICON     = @"TitleIcon";
 static NSString* const ABOUT_INTERIM  = @"About Interim";
-static NSString* const OK             = @"OK";
 static NSString* const LINE           = @"\n";
 static NSString* const SPACE          = @"  ";
 static const CGFloat   BAND_PADDING   = 12;
@@ -127,6 +127,11 @@ static NSString* textOf(const std::string& text) {
   [self offerTheTools];
   [self selectTheCards];
   [self registerForTraitChanges:@[ UITraitPreferredContentSizeCategory.class ] withAction:@selector(showTheCardsAgain)];
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+  [super viewWillAppear:animated];
+  [LobbyBar lightenTheBarOf:self];
 }
 
 - (void)dressTheBar {
@@ -520,9 +525,7 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (void)explain:(const LobbyCard&)card {
-  UIAlertController* alert = [UIAlertController alertControllerWithTitle:textOf(card.name()) message:textOf(card.explanation()) preferredStyle:UIAlertControllerStyleAlert];
-  [alert addAction:[UIAlertAction actionWithTitle:OK style:UIAlertActionStyleDefault handler:nil]];
-  [self presentViewController:alert animated:YES completion:nil];
+  [self presentViewController:[QuestionViewController telling:textOf(card.name()) because:textOf(card.explanation())] animated:YES completion:nil];
 }
 
 @end

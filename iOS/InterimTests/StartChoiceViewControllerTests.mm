@@ -1,6 +1,7 @@
 #import "StartChoiceViewController.h"
 
 #import "InterimBundle.hpp"
+#import "LobbyPalette.h"
 #import "MillisClockFake.hpp"
 
 #import <XCTest/XCTest.h>
@@ -129,6 +130,15 @@ static const char* const ONE = "{\"name\": \"One\", \"drive0\": null, \"snapshot
   XCTAssertEqualObjects([self contentOfRow:1].text, @"Ready");
   XCTAssertEqualObjects([self contentOfRow:1].secondaryAttributedText.string, [@"Only SetTime is left\n" stringByAppendingString:ONE_SCREEN]);
   XCTAssertEqualObjects([self contentOfRow:2].text, @"Damaged");
+}
+
+- (void)testReadsOnTheDarkCardsOfTheLobby {
+  UIListContentConfiguration* const scratch = [self contentOfRow:0];
+  XCTAssertTrue([_controller isKindOfClass:LobbyTableViewController.class]);
+  XCTAssertEqualObjects(scratch.textProperties.color, LobbyPalette.accent);
+  XCTAssertEqualObjects(scratch.secondaryTextProperties.color, LobbyPalette.secondaryText);
+  XCTAssertEqualObjects([self contentOfRow:1].textProperties.color, LobbyPalette.text);
+  XCTAssertEqualObjects([self contentOfRow:1].secondaryTextProperties.color, LobbyPalette.secondaryText);
 }
 
 - (void)testSetsStartingFromScratchApartWithAnIconAColorOfItsOwnAndWhatItMeans {

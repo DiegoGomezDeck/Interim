@@ -12,6 +12,7 @@
 #import "LogSink_iOS.hpp"
 #import "PanelPartView.h"
 #import "PointerMouse.h"
+#import "QuestionViewController.h"
 #import "RoomScreensView.h"
 #import "RunListViewController.h"
 #import "SaveSnapshotViewController.h"
@@ -440,11 +441,7 @@ static const char* const VERSION_FILE = "shared/version.html";
 
 - (void)explain:(const std::vector<std::string>&)missing of:(const Run&)run {
   _log.write(LogText::notStarted(RunText::builtWithout(missing)));
-  UIAlertController* alert = [UIAlertController alertControllerWithTitle:[NSString stringWithUTF8String:run.name().c_str()]
-                                                                 message:[NSString stringWithUTF8String:RunText::missingPacks(missing).c_str()]
-                                                          preferredStyle:UIAlertControllerStyleAlert];
-  [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
-  [self.window.rootViewController presentViewController:alert animated:YES completion:nil];
+  [self tell:[NSString stringWithUTF8String:run.name().c_str()] because:RunText::missingPacks(missing).c_str()];
 }
 
 - (std::shared_ptr<RoomInput>)input {
@@ -566,9 +563,7 @@ static const char* const VERSION_FILE = "shared/version.html";
 }
 
 - (void)tell:(NSString*)title because:(const char*)reason {
-  UIAlertController* alert = [UIAlertController alertControllerWithTitle:title message:[NSString stringWithUTF8String:reason] preferredStyle:UIAlertControllerStyleAlert];
-  [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
-  [self.window.rootViewController presentViewController:alert animated:YES completion:nil];
+  [self.window.rootViewController presentViewController:[QuestionViewController telling:title because:[NSString stringWithUTF8String:reason]] animated:YES completion:nil];
 }
 
 - (void)sceneDidDisconnect:(UIScene*)scene {

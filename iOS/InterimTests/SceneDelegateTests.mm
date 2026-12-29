@@ -7,6 +7,7 @@
 #import "KeyboardPanelView.h"
 #import "LoggedLines.h"
 #import "PausedView.h"
+#import "QuestionViewController.h"
 #import "RightPanelView.h"
 #import "RoomScreensView.h"
 #import "RunListViewController.h"
@@ -187,9 +188,9 @@ static NSString* const   YOURS        = @"Your snapshots";
   [self askForPower:YES];
   XCTAssertNil([self alto].presentedViewController);
   [self askForPower:NO];
-  UIAlertController* alert = (UIAlertController*) [self alto].presentedViewController;
-  XCTAssertTrue([alert isKindOfClass:UIAlertController.class]);
-  XCTAssertTrue([alert.title hasPrefix:@"Power off "]);
+  QuestionViewController* question = (QuestionViewController*) [self alto].presentedViewController;
+  XCTAssertTrue([question isKindOfClass:QuestionViewController.class]);
+  XCTAssertTrue([question.title hasPrefix:@"Power off "]);
   [self dismissWhatIsPresented];
 }
 
@@ -378,7 +379,7 @@ static NSString* const   YOURS        = @"Your snapshots";
   XCTSkipUnless([self hasThePack:@"alto-boots.dsk44"], @"no alto-boots.dsk44 in the bundle");
   [self openTheRun:XMSMALL];
   [(id<HelpViewDelegate>) _scene.delegate helpView:nil didAskToOpen:@"runs/keytest.json"];
-  XCTAssertTrue([[self alto].presentedViewController isKindOfClass:UIAlertController.class]);
+  XCTAssertTrue([[self alto].presentedViewController isKindOfClass:QuestionViewController.class]);
   [self dismissWhatIsPresented];
 }
 
@@ -391,10 +392,10 @@ static NSString* const   YOURS        = @"Your snapshots";
 
 - (void)waitForTheQuestionOverTheRoom {
   NSDate* const limit = [NSDate dateWithTimeIntervalSinceNow:LIMIT];
-  while (![[self alto].presentedViewController isKindOfClass:UIAlertController.class] && limit.timeIntervalSinceNow > 0) {
+  while (![[self alto].presentedViewController isKindOfClass:QuestionViewController.class] && limit.timeIntervalSinceNow > 0) {
     [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:TRY_SECONDS]];
   }
-  XCTAssertTrue([[self alto].presentedViewController isKindOfClass:UIAlertController.class]);
+  XCTAssertTrue([[self alto].presentedViewController isKindOfClass:QuestionViewController.class]);
   [self dismissWhatIsPresented];
 }
 
@@ -438,7 +439,7 @@ static NSString* const   YOURS        = @"Your snapshots";
 - (void)testAsksBeforeLeavingARoomForASnapshotFromAFile {
   [self openTheRoom:TWO_STATIONS];
   [self pick:[self aSnapshotOfARoomTheAppDoesNotHave]];
-  XCTAssertTrue([[self alto].presentedViewController isKindOfClass:UIAlertController.class]);
+  XCTAssertTrue([[self alto].presentedViewController isKindOfClass:QuestionViewController.class]);
   XCTAssertEqual([self roomScreens].titleViews.count, 2u);
   [self dismissWhatIsPresented];
 }
@@ -454,10 +455,10 @@ static NSString* const   YOURS        = @"Your snapshots";
   NSURL* const file = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:@"SceneDelegateTests.txt"]];
   [@"no snapshot" writeToURL:file atomically:YES encoding:NSUTF8StringEncoding error:nil];
   [self pick:file];
-  UIAlertController* const alert = (UIAlertController*) [self shownController].presentedViewController;
+  QuestionViewController* const question = (QuestionViewController*) [self shownController].presentedViewController;
   XCTAssertTrue([[self shownController] isKindOfClass:UINavigationController.class]);
-  XCTAssertEqualObjects(alert.title, @"Not opened");
-  XCTAssertEqualObjects(alert.message, @"this is not a snapshot of Interim");
+  XCTAssertEqualObjects(question.title, @"Not opened");
+  XCTAssertEqualObjects(question.message, @"this is not a snapshot of Interim");
   XCTAssertTrue([LoggedLines show:@"Interim: snapshot \"SceneDelegateTests\" refused: this is not a snapshot of Interim" since:start]);
   [self dismissWhatIsPresented];
 }
@@ -466,8 +467,8 @@ static NSString* const   YOURS        = @"Your snapshots";
   NSString* const folder = NSTemporaryDirectory();
   [[NSMutableData dataWithLength:PACK_BYTES] writeToFile:[folder stringByAppendingPathComponent:@"nowhere.dsk"] atomically:YES];
   [self pick:[self writeASnapshot:RoomFile("rooms/light.json", "{\"machines\": [{\"label\": \"Alone\", \"drive0\": \"nowhere.dsk\"}]}") withoutTheDisksOf:folder.fileSystemRepresentation]];
-  UIAlertController* const alert = (UIAlertController*) [self shownController].presentedViewController;
-  XCTAssertEqualObjects(alert.message, @"the disk nowhere.dsk is not here, and this snapshot does not carry it whole");
+  QuestionViewController* const question = (QuestionViewController*) [self shownController].presentedViewController;
+  XCTAssertEqualObjects(question.message, @"the disk nowhere.dsk is not here, and this snapshot does not carry it whole");
   [self dismissWhatIsPresented];
 }
 
