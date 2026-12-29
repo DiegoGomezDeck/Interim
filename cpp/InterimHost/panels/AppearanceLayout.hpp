@@ -8,7 +8,7 @@ class AppearanceLayout {
 private:
   static constexpr double LEFT              = 14;
   static constexpr double RIGHT             = 8;
-  static constexpr double TITLE_BARS_HEIGHT = 48;
+  static constexpr double ALTOS_ONLY_HEIGHT = 52;
   static constexpr double LINE              = 1;
   static constexpr double PADDING           = 4;
   static constexpr double NAME_WIDTH        = 88;
@@ -29,7 +29,7 @@ private:
 public:
   explicit AppearanceLayout(double width);
 
-  PageRect titleBarsFrame() const;
+  PageRect altosOnlyFrame() const;
 
   PageRect lookFrame(int look) const;
 

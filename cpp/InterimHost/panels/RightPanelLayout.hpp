@@ -14,11 +14,16 @@ private:
   static constexpr double TILE_GAP    = 6;
   static constexpr double TILE_HEIGHT = 56;
   static constexpr double BOTTOM      = 10;
+  static constexpr int    MOST_IN_ROW = 5;
 
   const double _width;
   const int    _tiles;
 
   double innerWidth() const;
+
+  int rows() const;
+
+  int tilesInTheFirstRow() const;
 
 public:
   RightPanelLayout(double width, int tiles);

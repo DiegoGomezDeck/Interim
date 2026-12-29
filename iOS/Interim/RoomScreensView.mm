@@ -5,6 +5,7 @@
 #import "AltoSpeedView.h"
 #import "AltoTitleView.h"
 #import "PageGeometry.hpp"
+#import "PanelButtonView.h"
 
 #include "panels/AltoCardLayout.hpp"
 #include "panels/PageAboveKeyboard.hpp"
@@ -37,10 +38,11 @@ static const CGFloat        CARD_MARGINS = 8;
     _stage               = stage;
     _toldFocus           = stage->focused();
     _titleViews          = titles;
-    _showsTitles         = YES;
+    _panelButton         = [PanelButtonView button];
     _aloneColor          = UIColor.blackColor;
     self.backgroundColor = UIColor.clearColor;
-    for (NSArray<UIView*>* views in @[screenViews, _titleViews, cards]) {
+    _stage->showPanelButton(true);
+    for (NSArray<UIView*>* views in @[screenViews, _titleViews, @[_panelButton], cards]) {
       for (UIView* view in views) {
         [self addSubview:view];
       }
@@ -87,12 +89,14 @@ static const CGFloat        CARD_MARGINS = 8;
   return _screenViews.count > 1;
 }
 
-- (void)setShowsTitles:(BOOL)showsTitles {
-  if (showsTitles == _showsTitles) {
+- (void)setAltosOnly:(BOOL)altosOnly {
+  if (altosOnly == _altosOnly) {
     return;
   }
-  _showsTitles = showsTitles;
-  _stage->showTitleBars(showsTitles);
+  _altosOnly = altosOnly;
+  _stage->showTitleBars(!altosOnly);
+  _stage->showPanelButton(!altosOnly);
+  [self showCard:nil];
   [self showTheStage];
 }
 
@@ -115,6 +119,8 @@ static const CGFloat        CARD_MARGINS = 8;
   for (NSUInteger machine = 0; machine < _screenViews.count; machine++) {
     [self placeMachine:machine by:placement];
   }
+  _panelButton.frame = PageGeometry::cgRectOf(_stage->panelButton());
+  _panelButton.alpha = _altosOnly ? 0 : 1;
   [self placeTheCardBy:placement];
 }
 
@@ -128,7 +134,8 @@ static const CGFloat        CARD_MARGINS = 8;
   const BOOL      shown   = placement.shows((int) machine);
   const BOOL      focused = _stage->focused() == (int) machine;
   screen.alpha = shown ? 1 : 0;
-  title.alpha  = shown && _showsTitles ? 1 : 0;
+  title.alpha  = shown && !_altosOnly ? 1 : 0;
+  screen.powerOnButton.alpha = _altosOnly ? 0 : 1;
   [screen showBorderOf:_borderColor];
   [title showBorderOf:_borderColor];
   [title showFocused:focused];
@@ -157,7 +164,7 @@ static const CGFloat        CARD_MARGINS = 8;
   _openCard = card;
   [self tellThatTheCardOpens];
   for (AltoCardView* one in _cards) {
-    one.hidden = one != card;
+    one.hidden = one != card || _altosOnly;
   }
   [self setNeedsLayout];
 }
@@ -205,7 +212,7 @@ static const CGFloat        CARD_MARGINS = 8;
 }
 
 - (BOOL)gestureRecognizer:(UIGestureRecognizer*)recognizer shouldReceiveTouch:(UITouch*)touch {
-  return ![self isOnATitleOrTheCard:touch.view] && ![self isOnAPowerOnButton:touch.view] && ![self isTap:recognizer onTheFocusedScreen:touch.view];
+  return ![touch.view isDescendantOfView:_panelButton] && ![self isOnATitleOrTheCard:touch.view] && ![self isOnAPowerOnButton:touch.view] && ![self isTap:recognizer onTheFocusedScreen:touch.view];
 }
 
 - (BOOL)isTap:(UIGestureRecognizer*)recognizer onTheFocusedScreen:(UIView*)view {
@@ -247,6 +254,10 @@ static const CGFloat        CARD_MARGINS = 8;
   if (_stage->turn(_fingers.changed(pinch.scale), PageGeometry::pointOf([pinch locationInView:self]))) {
     [self showTheStage];
   }
+}
+
+- (BOOL)hasAScreenAt:(CGPoint)point {
+  return _stage->placement().machineAt(PageGeometry::pointOf(point)).has_value();
 }
 
 - (void)focusMachine:(NSInteger)machine {

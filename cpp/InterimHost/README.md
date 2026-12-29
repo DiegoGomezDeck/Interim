@@ -53,8 +53,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   button and when the last lifts.
   `MouseButtonsLayout` puts RED, YELLOW and BLUE side by side in an area, apart by the gaps of the keyboard's keys, and
   finds the button under a point; `MouseButtonTouches` holds the button each finger touches and tells its
-  `MouseButtonListener`. `RightPanelLayout` puts the button that closes the panel and the name of the room across its top, the buttons Lobby, Overview, Pause, Snapshot and Its story side by side under them,
-  and the parts that fold under all, down to the bottom.
+  `MouseButtonListener`. `RightPanelLayout` puts the button that closes the panel and the name of the room across its top, the buttons Lobby, Overview, Pause, Snapshot, Its story, Keyboard and Keyset under them, up to five in a row and more in two,
+  and the parts that fold under all, down to the bottom. `AppearanceLayout` puts Altos only over the rows of Appearance, and `AltosOnly` has its texts, its times and how far a finger held still may move.
   `AltoKeyboardLayout` lays the 61 `AltoKeyCap`s of the Alto's Microswitch keyboard out in its five rows,
   each key where Xerox's KeyTest draws it for the Alto I (`KeyTestAlto1.asm` of `Indigo/AltoSource/KEYTEST.DM!1` in the CHM archive), the bottom blank key labelled SWAT, frames Abort right of the space bar and tells the keys a
   point holds: the key under it, or left shift and SWAT together on Abort, the chord the Alto OS reads as an abort.
@@ -149,7 +149,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   on a tie): `OverviewArrangement` (`ScreenRows`, the largest screens that all fit; turned titles change the rows only for screens at least 1.1 times as large), `FocusArrangement` (the focused one as large as its
   `ScreenScaling` lets it, the others in the `ThumbnailRows` below or on its right that leave it larger, their titles all in the place that shows them larger, whatever the focused one's) and `AloneArrangement` (the whole window). The
   gaps are even on each axis, round each screen with its title: `TitleBars` gives the `TitlePlace`s of titles that show or, after `showTitleBars(false)`, their `HiddenTitle`s (Decorator), which take no
-  space of the gaps. The screens are as large in both cases. `cardOf` places an Alto's card. `PinchGesture` makes one turn, apart or together, of the scale of a pinch;
+  space of the gaps. The screens are as large in both cases. After `showPanelButton(true)` the stage keeps the Altos off the `PanelButton`, at the bottom right of the window: a placement that `reaches` it is made again in the page above it and
+  in the one beside it, and the one with larger screens stays. `cardOf` places an Alto's card. `PinchGesture` makes one turn, apart or together, of the scale of a pinch;
   `WheelPinch` does it with the wheel steps a trackpad sends.
 - Room turns (`room/`): `MachineTurns` advances the machines of one `RoomLane` (`cpp/InterimShared`) on one thread:
   each `step()` steps every `SteppedMachine` of the lane that has not halted, once, in the lane's order, each with

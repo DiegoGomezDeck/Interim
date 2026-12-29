@@ -14,13 +14,13 @@ bool AppearanceLayout::fitsBesideTheName() const {
   return _width - RIGHT - besideTheName() >= LEAST_SWATCHES;
 }
 
-PageRect AppearanceLayout::titleBarsFrame() const {
-  return PageRect(LEFT, 0, _width - 2 * LEFT, TITLE_BARS_HEIGHT);
+PageRect AppearanceLayout::altosOnlyFrame() const {
+  return PageRect(LEFT, 0, _width - 2 * LEFT, ALTOS_ONLY_HEIGHT);
 }
 
 PageRect AppearanceLayout::lookFrame(int look) const {
   const double height = swatchesFrame().maxY() + PADDING;
-  return PageRect(0, TITLE_BARS_HEIGHT + look * height, _width, height);
+  return PageRect(0, ALTOS_ONLY_HEIGHT + look * height, _width, height);
 }
 
 PageRect AppearanceLayout::lookNameFrame() const {

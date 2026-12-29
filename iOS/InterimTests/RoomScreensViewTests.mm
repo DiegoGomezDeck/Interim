@@ -396,10 +396,10 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertEqualWithAccuracy(CGRectGetHeight(screen.frame), CGRectGetHeight(expected), ROUNDING);
 }
 
-- (void)testHidesTheTitlesOfAllTheAltosAndMovesTheirScreensToWhereTheyGoWithoutThem {
+- (void)testAltosOnlyHidesTheTitlesAndMovesTheScreensToWhereTheyGoWithoutThem {
   const CGRect firstFrame  = _firstScreen.frame;
   const CGRect secondFrame = _secondScreen.frame;
-  _view.showsTitles = NO;
+  _view.altosOnly = YES;
   [_view layoutIfNeeded];
   for (AltoTitleView* title in _view.titleViews) {
     XCTAssertEqual(title.alpha, 0);
@@ -410,16 +410,45 @@ static const CGFloat  ROUNDING      = 0.01;
   [self checkScreen:_secondScreen isAt:_stage->placement().frameOf(1)];
 }
 
-- (void)testShowsTheHiddenTitlesAgainAndMovesTheScreensBack {
+- (void)testLeavingAltosOnlyShowsTheTitlesAgainAndMovesTheScreensBack {
   const CGRect firstFrame = _firstScreen.frame;
-  _view.showsTitles = NO;
+  _view.altosOnly = YES;
   [_view layoutIfNeeded];
-  _view.showsTitles = YES;
+  _view.altosOnly = NO;
   [_view layoutIfNeeded];
   for (AltoTitleView* title in _view.titleViews) {
     XCTAssertEqual(title.alpha, 1);
   }
   XCTAssertTrue(CGRectEqualToRect(_firstScreen.frame, firstFrame), @"%@", NSStringFromCGRect(_firstScreen.frame));
+}
+
+- (void)testPutsTheButtonOfThePanelWhereTheStageKeepsItsRoom {
+  XCTAssertTrue(CGRectEqualToRect(_view.panelButton.frame, PageGeometry::cgRectOf(_stage->panelButton())), @"%@", NSStringFromCGRect(_view.panelButton.frame));
+  XCTAssertEqual(_view.panelButton.alpha, 1);
+  XCTAssertEqualObjects(_view.panelButton.accessibilityLabel, @"Open the panel");
+}
+
+- (void)testAltosOnlyHidesTheButtonOfThePanelAndTheOpenCard {
+  [self tapTheNameOf:0];
+  _view.altosOnly = YES;
+  [_view layoutIfNeeded];
+  XCTAssertEqual(_view.panelButton.alpha, 0);
+  XCTAssertTrue(_firstCard.hidden);
+  XCTAssertTrue(_secondCard.hidden);
+  XCTAssertEqual(_firstScreen.powerOnButton.alpha, 0);
+  _view.altosOnly = NO;
+  [_view layoutIfNeeded];
+  XCTAssertEqual(_view.panelButton.alpha, 1);
+  XCTAssertEqual(_firstScreen.powerOnButton.alpha, 1);
+}
+
+- (void)testLeavesATouchOnTheButtonOfThePanelToTheButton {
+  XCTAssertFalse([self listensToATouchOn:_view.panelButton]);
+}
+
+- (void)testTellsAScreenFromTheBackground {
+  XCTAssertTrue([_view hasAScreenAt:CGPointMake(CGRectGetMidX(_firstScreen.frame), CGRectGetMidY(_firstScreen.frame))]);
+  XCTAssertFalse([_view hasAScreenAt:CGPointMake(1, 1)]);
 }
 
 @end

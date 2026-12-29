@@ -10,6 +10,7 @@
 #import "LookChoice.h"
 #import "LookChoiceSwatches.h"
 #import "PageGeometry.hpp"
+#import "PassingNotice.h"
 #import "PasteboardTextSource.h"
 #import "PausedView.h"
 #import "RightPanelView.h"
@@ -22,6 +23,7 @@
 #include "Run.hpp"
 #include "RunCommand.hpp"
 #include "lobby/LobbyPage.hpp"
+#include "panels/AltosOnly.hpp"
 #include "panels/BackToLobby.hpp"
 #include "panels/Edge.hpp"
 #include "panels/PageOverHomeIndicator.hpp"
@@ -37,6 +39,11 @@ static NSString* stringOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
 }
 
+static NSString* const RETURN = @"\r";
+
+@interface AltoViewController () <UIGestureRecognizerDelegate>
+@end
+
 @implementation AltoViewController {
   UIView<PlacedInPage>*      _screen;
   std::shared_ptr<RoomInput> _input;
@@ -51,6 +58,8 @@ static NSString* stringOf(const std::string& text) {
   UIView*                    _ground;
   UIColor*                   _roomColor;
   int                        _altos;
+  PassingNotice*             _leavingNotice;
+  BOOL                       _pointerIsOnAScreen;
 }
 
 - (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(std::shared_ptr<RoomInput>)input {
@@ -68,12 +77,15 @@ static NSString* stringOf(const std::string& text) {
     _pausedView   = [[PausedView alloc] initWithFrame:CGRectZero];
     _ground       = [[UIView alloc] initWithFrame:CGRectZero];
     _ground.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    [self prepareToShowOnlyTheAltos];
     [_rightPanel.lobbyButton addTarget:self action:@selector(askToGoBackToLobby) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.snapshotButton addTarget:self action:@selector(askToSave) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.pauseButton addTarget:self action:@selector(askToPauseOrResume) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_pausedView.resumeButton addTarget:self action:@selector(askToPauseOrResume) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.storyButton addTarget:self action:@selector(askForTheStory) forControlEvents:UIControlEventPrimaryActionTriggered];
-    [_rightPanel.appearanceView.titleBarsSwitch addTarget:self action:@selector(showOrHideTheTitles) forControlEvents:UIControlEventValueChanged];
+    [_rightPanel.appearanceView.altosOnlyButton addTarget:self action:@selector(enterAltosOnly) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [_rightPanel.keyboardButton addTarget:self action:@selector(openOrCloseTheKeyboard) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [_rightPanel.keysetButton addTarget:self action:@selector(openOrCloseTheKeyset) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.appearanceView.background addTarget:self action:@selector(showTheChosenBackground) forControlEvents:UIControlEventValueChanged];
     [_rightPanel.appearanceView.border addTarget:self action:@selector(showTheChosenBorder) forControlEvents:UIControlEventValueChanged];
     [_keyboard.pasteButton addTarget:self action:@selector(pasteFromClipboard) forControlEvents:UIControlEventPrimaryActionTriggered];
@@ -94,6 +106,9 @@ static NSString* stringOf(const std::string& text) {
   [_panels closeAtEdge:Edge::RIGHT onTapOf:_rightPanel.closeButton];
   [_panels closeAtEdge:Edge::BOTTOM onTapOf:_keyboard.closeButton];
   [_panels closeAtEdge:Edge::LEFT onTapOf:_keyset.closeButton];
+  [self.view addSubview:_leavingNotice];
+  [self.view addGestureRecognizer:_hold];
+  [self.view addGestureRecognizer:[[UIHoverGestureRecognizer alloc] initWithTarget:self action:@selector(pointerHovered:)]];
 }
 
 - (PanelThicknesses)panelThicknesses {
@@ -109,6 +124,7 @@ static NSString* stringOf(const std::string& text) {
   [self fitThePanelsToThePage];
   _screen.frame = [_screen frameInPage:[self overTheHomeIndicator:_panels.pageRect] free:[self overTheHomeIndicator:_panels.freeRect]];
   [self placeThePausedView];
+  [_leavingNotice placeAtTheFootOf:_panels.pageRect];
   [self setNeedsUpdateOfScreenEdgesDeferringSystemGestures];
 }
 
@@ -116,7 +132,7 @@ static NSString* stringOf(const std::string& text) {
   const CGRect           uncovered = [self overTheHomeIndicator:_panels.uncoveredRect];
   const PausedSignLayout layout(PageGeometry::rectOf(uncovered), PageGeometry::sizeOf([_pausedView sizeThatFits:uncovered.size]));
   _pausedView.frame  = PageGeometry::cgRectOf(layout.frame());
-  _pausedView.hidden = !layout.fits();
+  _pausedView.hidden = self.isAltosOnly || !layout.fits();
 }
 
 - (CGRect)overTheHomeIndicator:(CGRect)free {
@@ -182,11 +198,12 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (NSArray<UIKeyCommand*>*)keyCommands {
-  return @[[UIKeyCommand keyCommandWithInput:@"v" modifierFlags:UIKeyModifierCommand action:@selector(paste:)]];
+  return @[[UIKeyCommand keyCommandWithInput:@"v" modifierFlags:UIKeyModifierCommand action:@selector(paste:)],
+           [UIKeyCommand keyCommandWithInput:RETURN modifierFlags:UIKeyModifierCommand action:@selector(enterOrLeaveAltosOnly)]];
 }
 
 - (BOOL)canPerformAction:(SEL)action withSender:(id)sender {
-  return action == @selector(paste:) || [super canPerformAction:action withSender:sender];
+  return action == @selector(paste:) || action == @selector(enterOrLeaveAltosOnly) || [super canPerformAction:action withSender:sender];
 }
 
 - (void)paste:(id)sender {
@@ -210,7 +227,7 @@ static NSString* stringOf(const std::string& text) {
   }
   _screen                  = roomScreens;
   _roomScreens             = roomScreens;
-  _roomScreens.showsTitles = _rightPanel.appearanceView.titleBarsSwitch.on;
+  [roomScreens.panelButton addTarget:self action:@selector(openThePanel) forControlEvents:UIControlEventPrimaryActionTriggered];
   [self showTheChosenBorder];
   _altos                   = (int) roomScreens.titleViews.count;
   [_touchMouse followScreenView:nil];
@@ -220,8 +237,103 @@ static NSString* stringOf(const std::string& text) {
   }
 }
 
-- (void)showOrHideTheTitles {
-  _roomScreens.showsTitles = _rightPanel.appearanceView.titleBarsSwitch.on;
+- (void)prepareToShowOnlyTheAltos {
+  _leavingNotice             = [[PassingNotice alloc] initWithFrame:CGRectZero];
+  _pointerIsOnAScreen        = YES;
+  _hold                      = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(heldStill:)];
+  _hold.minimumPressDuration = AltosOnly::HOLD_SECONDS;
+  _hold.allowableMovement    = AltosOnly::STILL;
+  _hold.delegate             = self;
+  _hold.enabled              = NO;
+}
+
+- (void)openThePanel {
+  [_panels openAtEdge:Edge::RIGHT];
+}
+
+- (void)openOrCloseTheKeyboard {
+  [self openOrCloseThePanelAtEdge:Edge::BOTTOM];
+}
+
+- (void)openOrCloseTheKeyset {
+  [self openOrCloseThePanelAtEdge:Edge::LEFT];
+}
+
+- (void)openOrCloseThePanelAtEdge:(Edge)edge {
+  if ([_panels isOpenAtEdge:edge]) {
+    [_panels closeAtEdge:edge];
+  }
+  else {
+    [_panels openAtEdge:edge];
+  }
+  [self closeTheRightPanelWhereItCoversTheRoom];
+}
+
+- (void)closeTheRightPanelWhereItCoversTheRoom {
+  if ([self panelThicknessesInTheWholeView].rightPanelCoversTheRoom()) {
+    [_panels closeAtEdge:Edge::RIGHT];
+  }
+}
+
+- (BOOL)isAltosOnly {
+  return _roomScreens.altosOnly;
+}
+
+- (void)enterAltosOnly {
+  for (const Edge edge : { Edge::RIGHT, Edge::BOTTOM, Edge::LEFT }) {
+    [_panels closeAtEdge:edge];
+  }
+  [self showOnlyTheAltos:YES];
+  [_leavingNotice say:stringOf(AltosOnly::howToLeave()) forSeconds:AltosOnly::NOTICE_SECONDS];
+}
+
+- (void)leaveAltosOnly {
+  [self showOnlyTheAltos:NO];
+  [_leavingNotice stop];
+}
+
+- (void)enterOrLeaveAltosOnly {
+  if (self.isAltosOnly) {
+    [self leaveAltosOnly];
+  }
+  else {
+    [self enterAltosOnly];
+  }
+}
+
+- (void)showOnlyTheAltos:(BOOL)only {
+  _roomScreens.altosOnly = only;
+  _hold.enabled          = only;
+  [self.view setNeedsLayout];
+  [self setNeedsUpdateOfHomeIndicatorAutoHidden];
+}
+
+- (BOOL)prefersHomeIndicatorAutoHidden {
+  return self.isAltosOnly;
+}
+
+- (void)heldStill:(UILongPressGestureRecognizer*)hold {
+  if (hold.state == UIGestureRecognizerStateBegan) {
+    [self leaveAltosOnly];
+  }
+}
+
+- (BOOL)gestureRecognizer:(UIGestureRecognizer*)recognizer shouldReceiveTouch:(UITouch*)touch {
+  return touch.type != UITouchTypeIndirectPointer || ![_roomScreens hasAScreenAt:[touch locationInView:_roomScreens]];
+}
+
+- (void)pointerHovered:(UIHoverGestureRecognizer*)hover {
+  if (hover.state == UIGestureRecognizerStateBegan || hover.state == UIGestureRecognizerStateChanged) {
+    [self pointerIsAt:[hover locationInView:_roomScreens]];
+  }
+}
+
+- (void)pointerIsAt:(CGPoint)point {
+  _pointerIsOnAScreen = [_roomScreens hasAScreenAt:point];
+}
+
+- (BOOL)isHeldToLeave:(BOOL)pressed {
+  return pressed && self.isAltosOnly && !_pointerIsOnAScreen;
 }
 
 - (void)showTheChosenBackground {
@@ -258,9 +370,7 @@ static NSString* stringOf(const std::string& text) {
 
 - (void)showTurn:(NSInteger)turn {
   [_helpView markTurn:turn];
-  if ([self panelThicknessesInTheWholeView].rightPanelCoversTheRoom()) {
-    [_panels closeAtEdge:Edge::RIGHT];
-  }
+  [self closeTheRightPanelWhereItCoversTheRoom];
 }
 
 - (void)offerStory {
@@ -342,6 +452,9 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)mouseLeftButtonPressed:(BOOL)pressed {
+  if ([self isHeldToLeave:pressed]) {
+    return;
+  }
   if (pressed) {
     _input->leftButtonDown();
   }
@@ -359,6 +472,9 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)mouseButton:(MouseButton)button pressed:(BOOL)pressed {
+  if ([self isHeldToLeave:pressed]) {
+    return;
+  }
   if (pressed) {
     _input->mouseButtonDown(button);
   }

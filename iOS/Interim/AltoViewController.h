@@ -33,10 +33,12 @@ class RunCommand;
 
 @interface AltoViewController : UIViewController <HardwareMouseListener>
 
-@property(nonatomic, readonly) EdgePanelsController*     panels;
-@property(nonatomic, readonly) PausedView*               pausedView;
-@property(nonatomic, weak) id<AltoViewControllerDelegate> delegate;
-@property(nonatomic) id<TextSource>                       clipboard;
+@property(nonatomic, readonly) EdgePanelsController*         panels;
+@property(nonatomic, readonly) PausedView*                   pausedView;
+@property(nonatomic, readonly) UILongPressGestureRecognizer* hold;
+@property(nonatomic, readonly) BOOL                          isAltosOnly;
+@property(nonatomic, weak) id<AltoViewControllerDelegate>    delegate;
+@property(nonatomic) id<TextSource>                          clipboard;
 
 - (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(std::shared_ptr<RoomInput>)input NS_DESIGNATED_INITIALIZER;
 
@@ -73,5 +75,13 @@ class RunCommand;
 - (void)showBackgroundOf:(const Run&)run inFolder:(const std::string&)folder;
 
 - (void)typeCommandAt:(NSInteger)index;
+
+- (void)enterAltosOnly;
+
+- (void)enterOrLeaveAltosOnly;
+
+- (void)heldStill:(UILongPressGestureRecognizer*)hold;
+
+- (void)pointerIsAt:(CGPoint)point;
 
 @end

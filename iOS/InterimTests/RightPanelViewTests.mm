@@ -73,17 +73,29 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
   XCTAssertEqualObjects(_view.pauseButton.configuration.image, pause);
 }
 
-- (void)testSharesTheRowAmongTheFiveTilesOfARoomWithAStory {
+- (void)testSharesTheRowAmongTheFiveTilesOfARunWithNoStory {
+  XCTAssertEqualObjects(_view.keyboardButton.tileTitle, @"Keyboard");
+  XCTAssertEqualObjects(_view.keysetButton.tileTitle, @"Keyset");
+  [self checkRow:@[ _view.lobbyButton, _view.pauseButton, _view.snapshotButton, _view.keyboardButton, _view.keysetButton ]];
+}
+
+- (void)testPutsTheSevenTilesOfARoomWithAStoryInTwoRows {
   [_view offerOverview];
   [_view offerStory];
   [_view layoutIfNeeded];
   XCTAssertEqualObjects(_view.overviewButton.tileTitle, @"Overview");
   XCTAssertEqualObjects(_view.storyButton.tileTitle, @"Its story");
-  NSArray<TileButton*>* tiles = @[ _view.lobbyButton, _view.overviewButton, _view.pauseButton, _view.snapshotButton, _view.storyButton ];
-  for (NSUInteger tile = 1; tile < tiles.count; tile++) {
+  [self checkRow:@[ _view.lobbyButton, _view.overviewButton, _view.pauseButton, _view.snapshotButton ]];
+  [self checkRow:@[ _view.storyButton, _view.keyboardButton, _view.keysetButton ]];
+  XCTAssertGreaterThan(CGRectGetMinY(_view.storyButton.frame), CGRectGetMaxY(_view.lobbyButton.frame));
+}
+
+- (void)checkRow:(NSArray<TileButton*>*)tiles {
+  for (NSUInteger tile = 0; tile < tiles.count; tile++) {
     XCTAssertFalse(tiles[tile].hidden);
-    XCTAssertGreaterThan(CGRectGetMinX(tiles[tile].frame), CGRectGetMaxX(tiles[tile - 1].frame));
     XCTAssertGreaterThanOrEqual(CGRectGetWidth(tiles[tile].frame), LEAST_TOUCH_SIDE);
+    XCTAssertEqual(CGRectGetMinY(tiles[tile].frame), CGRectGetMinY(tiles[0].frame));
+    XCTAssertTrue(tile == 0 || CGRectGetMinX(tiles[tile].frame) > CGRectGetMaxX(tiles[tile - 1].frame));
   }
 }
 
@@ -143,7 +155,8 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
 - (void)testOffersTheLooksOfTheRoomInTheAppearance {
   AppearanceView* appearance = _view.appearanceView;
   XCTAssertEqual(_view.appearancePart.body, appearance);
-  XCTAssertTrue(appearance.titleBarsSwitch.on);
+  XCTAssertEqualObjects(appearance.altosOnlyButton.configuration.title, @"Altos only");
+  XCTAssertGreaterThanOrEqual(CGRectGetHeight(appearance.altosOnlyButton.frame), LEAST_TOUCH_SIDE);
   XCTAssertEqualObjects(appearance.background.chosen.name, @"Original");
   XCTAssertEqualObjects(appearance.border.chosen.name, @"Black");
 }

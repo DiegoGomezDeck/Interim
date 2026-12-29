@@ -82,10 +82,16 @@ static const int HOLD = (int) InputPacer::HOLD_CYCLES;
 
 - (void)testPastesWithCommandVOfAHardwareKeyboard {
   NSArray<UIKeyCommand*>* commands = _controller.keyCommands;
-  XCTAssertEqual(commands.count, 1u);
   XCTAssertEqualObjects(commands.firstObject.input, @"v");
   XCTAssertEqual(commands.firstObject.modifierFlags, UIKeyModifierCommand);
   XCTAssertTrue(commands.firstObject.action == @selector(paste:));
+}
+
+- (void)testShowsTheAltosOnlyWithCommandReturnOfAHardwareKeyboard {
+  UIKeyCommand* command = _controller.keyCommands.lastObject;
+  XCTAssertEqualObjects(command.input, @"\r");
+  XCTAssertEqual(command.modifierFlags, UIKeyModifierCommand);
+  XCTAssertTrue(command.action == @selector(enterOrLeaveAltosOnly));
 }
 
 - (void)testThePasteActionTypesTheTextOfTheClipboardOnTheAlto {

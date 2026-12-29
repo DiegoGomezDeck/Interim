@@ -15,7 +15,8 @@ Every button looks pressed while a finger holds it, and for at least 0.2 seconds
 
 Panels slide in from the edges of the page (`EdgePanelsController`, over `EdgePanels` and `EdgeSwipe` in
 `cpp/InterimHost`): a swipe from an edge towards the middle shows its panel, a swipe on the panel's grip (the strip
-with the handle that faces the screen, and in the keyboard and the keyset the 4 points free before their keys) back towards the edge hides it, and several may be open at once. A closed panel leaves nothing on the page, so a screenshot of the device has only the Altos. A × at the top left
+with the handle that faces the screen, and in the keyboard and the keyset the 4 points free before their keys) back towards the edge hides it, and several may be open at once. None of it needs a finger: the round button at the bottom right of the room (`PanelButtonView`), always in sight, opens the right panel, and its tiles Keyboard and Keyset
+open and close the other two (they close the right panel too where it covers most of the room). `RoomStage` places the button and keeps the Altos off it: a screen or title that would reach it takes the page above it or beside it, whichever leaves larger screens. A × at the top left
 of each panel, always in sight, closes it too, as the × of the card of an Alto (`closeAtEdge:onTapOf:`); it is light
 (`CloseButton`) whatever the appearance of the device in the right panel and the card, which are always dark, and white on a black disc in the keyboard and the keyset, which are beige, grip included. The ground of a panel goes on to the edges of the
 screen, under the home indicator too (`PanelGround`), but its keys stay in the safe area, away from the gestures of the system. The bottom and
@@ -28,7 +29,7 @@ opens; on an 11-inch iPad the pixel perfect screen is 606 by 808 points, with th
 its size and shows through the panel's black background at 0.65 alpha, so reading the info never makes the display
 smaller. With the keyboard and the keyset open on an 11-inch iPad in portrait (834 by 1194 points) the antialiased
 screen is 528 points wide, in the 544 that the keyset leaves, with the right panel open or not; docked, the right panel would take
-417 of those 544. The right edge, half the short side of the iPad wide, 417 points on an 11-inch one, in landscape too, has the × that closes it, the name of the room and Lobby, Overview, Pause, Snapshot and Its story at its top, and below them, down to the bottom,
+417 of those 544. The right edge, half the short side of the iPad wide, 417 points on an 11-inch one, in landscape too, has the × that closes it, the name of the room and Lobby, Overview, Pause, Snapshot, Its story, Keyboard and Keyset, up to five in a row, at its top, and below them, down to the bottom,
 Info, Help, Using Interim and Appearance, which fold (`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard with
 the ×, Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset, under its ×. The right panel opens by itself,
 with the help in it, each time a run, a room or a snapshot starts, and covers part of the screen, or nearly all of it on an iPhone, until it is closed or swiped away. On a
@@ -186,12 +187,13 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
   It is above the screen, or turned on its left, whichever leaves larger screens (in the overview, turned titles
   change the rows of the screens only when they are at least 1.1 times as large: four Altos stay in a row on an iPad in landscape); with focus, first the title of the focused Alto and then those of the others, all alike,
   each where it leaves larger screens; 38 points tall, down to the screen it touches, black on light blue on the focused Alto and white on gray on the others.
-- Title bars, in Appearance, the last part of the right panel, folded at first, is on at first and hides or shows the titles of all the Altos, for a picture of the room without them. The
-  screens slide to the places that leave even margins, which count the title bars only while they show, and pinching two fingers together still brings the room back from an Alto alone.
+- Altos only, in Appearance, the last part of the right panel, folded at first, leaves nothing on the page but the Altos on their background, for a picture: no title, panel, button, card nor home indicator, and no room kept
+  for them. A line (`PassingNotice`) says how to leave it, for two seconds: a finger held still for two seconds, anywhere, or a button of the mouse on the background, which no Alto gets (`AltosOnly` in `cpp/InterimHost` has the texts
+  and the times). Command with Return enters it and leaves it too. Pinching two fingers together still brings the room back from an Alto alone.
 - Background and Border, rows of swatches under it (the choices of `LookChoice`), are for pictures too: they show where the display of each Alto ends. Background paints the page black, gray, white, beige
   or with `DesktopDither`, also behind an Alto alone; Original, the choice at first, is the background of the room, or gray when it says none. The Alto has no gray, so its screen always stands out on it. Border draws a line of 2 points, black, the choice at first, or white, outside
   the screen of every Alto and round its title, one piece (`AltoScreenView`'s `borderLayer`, `AltoTitleView`'s `borderView`); None leaves no line around them. The screens do not move, so a screen as wide as the page shows no border at its sides.
-  Neither choice is kept: a room opens on its background, with the black border and the titles, so without the titles it is ready for a picture.
+  Neither choice is kept: a room opens on its background, with the black border, so in Altos only it is ready for a picture.
 - The Altos move to their places in 0.3 s, unless Reduce Motion is on in Settings > Accessibility.
 - With the keyboard open the room shrinks into the page above it (`PageAboveKeyboard`), unless that is under 40 % of
   the page or 250 points, as on an iPhone in landscape: there the keyboard covers the room.

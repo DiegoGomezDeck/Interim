@@ -17,6 +17,7 @@
 #import "KeysetView.h"
 #import "MouseButtonsView.h"
 #import "PanelPartView.h"
+#import "PassingNotice.h"
 #import "PausedView.h"
 #import "PressedVeil.h"
 #import "RightPanelView.h"
@@ -33,6 +34,7 @@
 #include "input/InputDevices.hpp"
 #include "input/MouseButton.hpp"
 #include "input/PacedInput.hpp"
+#include "panels/AltosOnly.hpp"
 #include "panels/Edge.hpp"
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
@@ -121,6 +123,17 @@ static std::string folderWithTheBackgroundImage() {
 
 - (void)altoViewControllerDidAskForTheStory:(AltoViewController*)controller {
   self.readings++;
+}
+
+@end
+
+@interface HoldFake : UILongPressGestureRecognizer
+@end
+
+@implementation HoldFake
+
+- (UIGestureRecognizerState)state {
+  return UIGestureRecognizerStateBegan;
 }
 
 @end
@@ -683,18 +696,88 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertFalse(_stage->focused().has_value());
 }
 
-- (void)testTheTitleBarsSwitchHidesTheTitlesOfAllTheAltosAndShowsThemAgain {
+- (void)testTheButtonOfTheRoomOpensTheRightPanel {
+  RoomScreensView* roomScreens = [self showARoom];
+  [roomScreens.panelButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
+}
+
+- (void)testTheTilesOpenAndCloseTheKeyboardAndTheKeyset {
+  [self layOutThePage];
+  RightPanelView* panel = [self rightPanelOf:_controller];
+  [panel.keyboardButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [panel.keysetButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::BOTTOM]);
+  XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::LEFT]);
+  [panel.keyboardButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [panel.keysetButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertFalse([_controller.panels isOpenAtEdge:Edge::BOTTOM]);
+  XCTAssertFalse([_controller.panels isOpenAtEdge:Edge::LEFT]);
+}
+
+- (void)testAltosOnlyClosesThePanelsAndHidesTheHomeIndicator {
+  RoomScreensView* roomScreens = [self showARoom];
+  for (const Edge edge : { Edge::RIGHT, Edge::BOTTOM, Edge::LEFT }) {
+    [_controller.panels openAtEdge:edge];
+  }
+  [[self rightPanelOf:_controller].appearanceView.altosOnlyButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertTrue(roomScreens.altosOnly);
+  XCTAssertTrue(_controller.prefersHomeIndicatorAutoHidden);
+  for (const Edge edge : { Edge::RIGHT, Edge::BOTTOM, Edge::LEFT }) {
+    XCTAssertFalse([_controller.panels isOpenAtEdge:edge]);
+  }
+}
+
+- (void)testAltosOnlySaysHowToLeaveIt {
+  [self showARoom];
+  PassingNotice* notice = [self leavingNotice];
+  XCTAssertTrue(notice.hidden);
+  [_controller enterAltosOnly];
+  XCTAssertFalse(notice.hidden);
+  XCTAssertEqualObjects(notice.text, @(AltosOnly::howToLeave().c_str()));
+  [_controller enterOrLeaveAltosOnly];
+  XCTAssertTrue(notice.hidden);
+}
+
+- (void)testHoldingStillLeavesAltosOnly {
+  RoomScreensView* roomScreens = [self showARoom];
+  XCTAssertFalse(_controller.hold.enabled);
+  [_controller enterAltosOnly];
+  XCTAssertTrue(_controller.hold.enabled);
+  XCTAssertEqual(_controller.hold.minimumPressDuration, AltosOnly::HOLD_SECONDS);
+  HoldFake* hold = [[HoldFake alloc] init];
+  [_controller heldStill:hold];
+  XCTAssertFalse(roomScreens.altosOnly);
+  XCTAssertFalse(_controller.hold.enabled);
+}
+
+- (void)testInAltosOnlyTheMouseButtonHeldOnTheBackgroundDoesNotReachTheAlto {
+  [self showARoom];
+  [_controller enterAltosOnly];
+  InputDevices untouched;
+  [_controller pointerIsAt:CGPointMake(1, 1)];
+  [_controller mouseLeftButtonPressed:YES];
+  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, untouched));
+  [_controller pointerIsAt:CGPointMake(CGRectGetMidX(_screenView.frame), CGRectGetMidY(_screenView.frame))];
+  [_controller mouseLeftButtonPressed:YES];
+  XCTAssertFalse(InputDevicesComparison::buttonsReadAlike(_devices, untouched));
+}
+
+- (PassingNotice*)leavingNotice {
+  for (UIView* view in _controller.view.subviews) {
+    if ([view isKindOfClass:PassingNotice.class]) {
+      return (PassingNotice*) view;
+    }
+  }
+  return nil;
+}
+
+- (RoomScreensView*)showARoom {
   RoomScreensView* roomScreens = [self roomScreens];
   [self layOutThePage];
   [_controller showRoomScreens:roomScreens];
-  UISwitch* titleBars = [self rightPanelOf:_controller].appearanceView.titleBarsSwitch;
-  XCTAssertTrue(roomScreens.showsTitles);
-  titleBars.on = NO;
-  [titleBars sendActionsForControlEvents:UIControlEventValueChanged];
-  XCTAssertFalse(roomScreens.showsTitles);
-  titleBars.on = YES;
-  [titleBars sendActionsForControlEvents:UIControlEventValueChanged];
-  XCTAssertTrue(roomScreens.showsTitles);
+  [_controller.view layoutIfNeeded];
+  return roomScreens;
 }
 
 - (void)testPaintsTheChosenBackgroundOverTheImageOfTheRoomAndGivesItBack {

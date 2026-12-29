@@ -27,7 +27,8 @@ class RoomStage;
 @property(nonatomic, readonly) NSArray<AltoTitleView*>* titleViews;
 @property(nonatomic, readonly) AltoCardView*            openCard;
 @property(nonatomic, readonly) BOOL                     hasOverview;
-@property(nonatomic) BOOL                               showsTitles;
+@property(nonatomic, readonly) UIButton*                panelButton;
+@property(nonatomic) BOOL                               altosOnly;
 @property(nonatomic) UIColor*                           borderColor;
 @property(nonatomic) UIColor*                           aloneColor;
 
@@ -42,6 +43,8 @@ class RoomStage;
 - (void)roomPinched:(UIPinchGestureRecognizer*)pinch;
 
 - (void)tapAt:(CGPoint)point;
+
+- (BOOL)hasAScreenAt:(CGPoint)point;
 
 - (void)focusMachine:(NSInteger)machine;
 

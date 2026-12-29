@@ -4,7 +4,7 @@
 
 @interface AppearanceView : UIView
 
-@property(nonatomic, readonly) UISwitch*           titleBarsSwitch;
+@property(nonatomic, readonly) UIButton*           altosOnlyButton;
 @property(nonatomic, readonly) LookChoiceSwatches* background;
 @property(nonatomic, readonly) LookChoiceSwatches* border;
 

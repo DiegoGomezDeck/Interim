@@ -40,6 +40,8 @@ static const CGFloat NAME_SIZE = 17;
     _pauseButton             = [TileButton tileTitled:@"Pause" symbol:@"pause.fill"];
     _snapshotButton          = [TileButton tileTitled:@"Snapshot" image:[FloppyIcon image]];
     _storyButton             = [TileButton tileTitled:@"Its story" symbol:@"book"];
+    _keyboardButton          = [TileButton tileTitled:@"Keyboard" symbol:@"keyboard"];
+    _keysetButton            = [TileButton tileTitled:@"Keyset" symbol:@"pianokeys"];
     _appearanceView          = [[AppearanceView alloc] initWithFrame:CGRectZero];
     _infoPart                = [[PanelPartView alloc] initWithTitle:@"Info" symbol:@"info.circle" body:infoView];
     _helpPart                = [[PanelPartView alloc] initWithTitle:@"Help" symbol:@"list.bullet" body:nil];
@@ -64,7 +66,7 @@ static const CGFloat NAME_SIZE = 17;
 }
 
 - (void)addThePieces {
-  for (UIView* piece in @[_header, _closeButton, _nameLabel, _lobbyButton, _overviewButton, _pauseButton, _snapshotButton, _storyButton]) {
+  for (UIView* piece in @[_header, _closeButton, _nameLabel, _lobbyButton, _overviewButton, _pauseButton, _snapshotButton, _storyButton, _keyboardButton, _keysetButton]) {
     [_pieces addSubview:piece];
   }
   for (PanelPartView* part in @[_infoPart, _helpPart, _usingInterimPart, _appearancePart]) {
@@ -126,7 +128,7 @@ static const CGFloat NAME_SIZE = 17;
 
 - (NSArray<TileButton*>*)shownTiles {
   NSMutableArray<TileButton*>* shown = [NSMutableArray array];
-  for (TileButton* tile in @[_lobbyButton, _overviewButton, _pauseButton, _snapshotButton, _storyButton]) {
+  for (TileButton* tile in @[_lobbyButton, _overviewButton, _pauseButton, _snapshotButton, _storyButton, _keyboardButton, _keysetButton]) {
     if (!tile.hidden) {
       [shown addObject:tile];
     }
