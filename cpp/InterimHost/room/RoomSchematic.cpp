@@ -2,6 +2,8 @@
 
 #include "SharedConversions.hpp"
 
+#include <algorithm>
+
 
 RoomSchematic::RoomSchematic(const PageRect& page, const ScreenPlacement& placement, const RoomWiring& wiring) :
   _page(page),
@@ -24,37 +26,68 @@ std::vector<int> RoomSchematic::machinesOnTheCable() const {
   return machines;
 }
 
-std::vector<double> RoomSchematic::cableHeights() const {
-  std::vector<double> heights;
-  for (int machine : machinesOnTheCable()) {
-    if (heights.empty() || heights.back() != cableOver(machine)) {
-      heights.push_back(cableOver(machine));
-    }
-  }
-  return heights;
+double RoomSchematic::startOf(int machine) const {
+  return std::min(_placement.framesOf(machine).monitor().minX(), _placement.titleOf(machine).minX());
 }
 
-PageRect RoomSchematic::terminatorAt(double left, double cableHeight) const {
-  return PageRect(left, cableHeight + (CABLE - TERMINATOR) / 2, TERMINATOR, TERMINATOR);
+double RoomSchematic::endOf(int machine) const {
+  return std::max(_placement.framesOf(machine).monitor().maxX(), _placement.titleOf(machine).maxX());
+}
+
+double RoomSchematic::startForItsName() const {
+  return transceivers().front().minX() - NAME_GAP - NAME_WIDTH - NAME_GAP - TERMINATOR;
+}
+
+double RoomSchematic::insideThePage(double x) const {
+  return std::max(_page.minX() + MARGIN, std::min(x, _page.maxX() - MARGIN));
+}
+
+std::vector<PageRect> RoomSchematic::cableRows() const {
+  std::vector<PageRect> rows;
+  double                start = 0;
+  for (int machine : machinesOnTheCable()) {
+    const double height = cableOver(machine);
+    if (rows.empty()) {
+      start = insideThePage(std::min(startOf(machine) - PAST_THE_ALTO - TERMINATOR, startForItsName()));
+    }
+    else if (rows.back().minY() == height) {
+      rows.pop_back();
+    }
+    else {
+      start = insideThePage(startOf(machine) - PAST_THE_ALTO - TERMINATOR);
+    }
+    rows.push_back(PageRect(start, height, insideThePage(endOf(machine) + PAST_THE_ALTO + TERMINATOR) - start, CABLE));
+  }
+  return rows;
+}
+
+PageRect RoomSchematic::aroundTheAltos() const {
+  double left  = startForItsName();
+  double right = _page.minX();
+  for (int machine = 0; machine < _wiring.machines(); machine++) {
+    const PageRect& body = _placement.framesOf(machine).body();
+    left  = std::min(left, std::min(startOf(machine), body.minX()) - PAST_THE_ALTO - CABLE);
+    right = std::max(right, std::max(endOf(machine), body.maxX()) + PAST_THE_ALTO + CABLE);
+  }
+  for (const PlacedDevice& device : devices()) {
+    right = std::max(right, device.frame().maxX() + PAST_THE_ALTO + CABLE);
+  }
+  return PageRect(insideThePage(left), _page.minY(), insideThePage(right) - insideThePage(left), _page.height());
+}
+
+CableRoute RoomSchematic::route() const {
+  return _wiring.hasCable() ? CableRoute(cableRows(), aroundTheAltos()) : CableRoute({}, _page);
 }
 
 std::vector<PageRect> RoomSchematic::cable() const {
-  const std::vector<double> heights = cableHeights();
-  std::vector<PageRect>     pieces;
-  for (double height : heights) {
-    pieces.push_back(PageRect(_page.minX() + MARGIN, height, _page.width() - 2 * MARGIN, CABLE));
-  }
-  if (heights.size() > 1) {
-    pieces.push_back(PageRect(_page.minX() + MARGIN, heights.front(), CABLE, heights.back() + CABLE - heights.front()));
-  }
-  return pieces;
+  return route().pieces();
 }
 
 std::vector<PageRect> RoomSchematic::cableName() const {
   if (!_wiring.hasCable()) {
     return {};
   }
-  return { PageRect(_page.minX() + MARGIN + TERMINATOR + NAME_GAP, cableHeights().front() - NAME_GAP - NAME_HEIGHT, NAME_WIDTH, NAME_HEIGHT) };
+  return { PageRect(cable().front().minX() + TERMINATOR + NAME_GAP, transceivers().front().minY() - NAME_HEIGHT, NAME_WIDTH, NAME_HEIGHT) };
 }
 
 std::vector<PageRect> RoomSchematic::drops() const {
@@ -74,15 +107,7 @@ std::vector<PageRect> RoomSchematic::transceivers() const {
 }
 
 std::vector<PageRect> RoomSchematic::terminators() const {
-  const std::vector<double> heights = cableHeights();
-  std::vector<PageRect>     terminators;
-  if (heights.size() == 1) {
-    terminators.push_back(terminatorAt(_page.minX() + MARGIN, heights.front()));
-  }
-  for (double height : heights) {
-    terminators.push_back(terminatorAt(_page.maxX() - MARGIN - TERMINATOR, height));
-  }
-  return terminators;
+  return route().terminators(TERMINATOR);
 }
 
 std::vector<PlacedDevice> RoomSchematic::devices() const {

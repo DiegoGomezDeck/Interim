@@ -7,6 +7,7 @@
 #include "host/room/ArrangementPages.hpp"
 #include "room/RoomStage.hpp"
 
+#include <algorithm>
 #include <vector>
 
 
@@ -96,7 +97,59 @@ TEST_CASE("RoomSchematic ends the cable of one row with a terminator at each end
   }
 }
 
-TEST_CASE("RoomSchematic ends the cable of several rows with a terminator at the right of each row, as the rows are joined at the left") {
+static double endOf(const ScreenPlacement& placement, int machine) {
+  return std::max(placement.framesOf(machine).monitor().maxX(), placement.titleOf(machine).maxX());
+}
+
+static double startOf(const ScreenPlacement& placement, int machine) {
+  return std::min(placement.framesOf(machine).monitor().minX(), placement.titleOf(machine).minX());
+}
+
+TEST_CASE("RoomSchematic ends the cable just past the monitors of the first and the last Alto on it, not at the edges of the page") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 3, ALTO);
+  show(wiringOf(clientsOnTheCable(2) + ", " + OFFLINE), AltoPage(PageRect(0, 0, 2600, 834), ALTO, 2), &stage);
+  for (const AltoPortrait portrait : { AltoPortrait::SCREEN, AltoPortrait::WITH_KEYBOARD, AltoPortrait::WHOLE }) {
+    stage.drawAltosAs(portrait);
+    const PageRect cable = stage.schematic().cable()[0];
+    CHECK(cable.minX() == doctest::Approx(startOf(stage.placement(), 0) - 24));
+    CHECK(cable.maxX() == doctest::Approx(endOf(stage.placement(), 1) + 24));
+  }
+}
+
+TEST_CASE("RoomSchematic takes the cable through every row, joined at the left and at the right by turns, with a terminator only at each of its two ends") {
+  for (const int rows : { 2, 3, 4, 5 }) {
+    const PageRect  page(0, 0, 230, rows * 300);
+    MachineFocusSpy focus;
+    RoomStage       stage(&focus, rows, ALTO);
+    show(wiringOf(clientsOnTheCable(rows)), AltoPage(page, ALTO, 2), &stage);
+    const std::vector<PageRect> cable       = stage.schematic().cable();
+    const std::vector<PageRect> terminators = stage.schematic().terminators();
+    REQUIRE(cable.size() == (size_t) (2 * rows - 1));
+    REQUIRE(terminators.size() == 2);
+    for (int row = 0; row + 1 < rows; row++) {
+      const PageRect riser = cable[(size_t) (rows + row)];
+      const PageRect upper = cable[(size_t) row];
+      const PageRect lower = cable[(size_t) (row + 1)];
+      CHECK(riser.minY() == upper.minY());
+      CHECK(riser.maxY() == lower.maxY());
+      for (const PageRect& joined : { upper, lower }) {
+        CHECK((row % 2 == 0 ? riser.minX() == joined.minX() : riser.maxX() == joined.maxX()));
+      }
+      for (int machine = 0; machine < rows; machine++) {
+        CHECK_FALSE(stage.placement().framesOf(machine).body().meets(riser));
+        CHECK_FALSE(stage.placement().titleOf(machine).meets(riser));
+      }
+    }
+    CHECK(terminators[0].maxX() == cable[0].maxX());
+    CHECK(terminators[0].midY() == cable[0].midY());
+    const PageRect last = cable[(size_t) (rows - 1)];
+    CHECK(terminators[1].midY() == last.midY());
+    CHECK((rows % 2 == 0 ? terminators[1].maxX() == last.maxX() : terminators[1].minX() == last.minX()));
+  }
+}
+
+TEST_CASE("RoomSchematic ends the cable of two rows with a terminator at the right of each, as they are joined at the left") {
   MachineFocusSpy focus;
   RoomStage       stage(&focus, 4, ALTO);
   show(wiringOf(clientsOnTheCable(4)), IPHONE_PORTRAIT, &stage);
@@ -118,7 +171,14 @@ TEST_CASE("RoomSchematic keeps the terminators inside the page and off the scree
       show(wiringOf(clientsOnTheCable(machines)), page, &stage);
       const RoomSchematic schematic = stage.schematic();
       CHECK(isInside(schematic.cableName()[0], page.rect()));
-      REQUIRE(schematic.terminators().size() >= 2);
+      REQUIRE(schematic.terminators().size() == 2);
+      for (const PageRect& transceiver : schematic.transceivers()) {
+        CHECK_FALSE(schematic.cableName()[0].meets(transceiver));
+      }
+      for (const PageRect& piece : schematic.cable()) {
+        CHECK(isInside(piece, page.rect()));
+        CHECK_FALSE(piece.meets(stage.panelButton()));
+      }
       for (const PageRect& terminator : schematic.terminators()) {
         CHECK(isInside(terminator, page.rect()));
         CHECK_FALSE(terminator.meets(schematic.cableName()[0]));

@@ -2,6 +2,7 @@
 #define RoomSchematic_hpp
 
 #include "panels/PageRect.hpp"
+#include "room/CableRoute.hpp"
 #include "room/DrawnBox.hpp"
 #include "room/PlacedDevice.hpp"
 #include "room/RoomWiring.hpp"
@@ -15,6 +16,7 @@ private:
   static constexpr double MARGIN             = 3;
   static constexpr double CABLE              = 4;
   static constexpr double CABLE_ABOVE        = 10;
+  static constexpr double PAST_THE_ALTO      = 8;
   static constexpr double DROP               = 2;
   static constexpr double TRANSCEIVER        = 12;
   static constexpr double TRANSCEIVER_CORNER = 3;
@@ -34,11 +36,21 @@ private:
 
   double cableOver(int machine) const;
 
-  std::vector<double> cableHeights() const;
+  double startOf(int machine) const;
+
+  double endOf(int machine) const;
+
+  double startForItsName() const;
+
+  double insideThePage(double x) const;
+
+  std::vector<PageRect> cableRows() const;
+
+  PageRect aroundTheAltos() const;
+
+  CableRoute route() const;
 
   std::vector<int> machinesOnTheCable() const;
-
-  PageRect terminatorAt(double left, double cableHeight) const;
 
   std::vector<PageRect> cableWithItsTerminators() const;
 
