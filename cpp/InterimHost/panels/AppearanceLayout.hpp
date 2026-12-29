@@ -9,6 +9,7 @@ private:
   static constexpr double LEFT              = 14;
   static constexpr double RIGHT             = 8;
   static constexpr double ALTOS_ONLY_HEIGHT = 52;
+  static constexpr double WIRING_HEIGHT     = 52;
   static constexpr double LINE              = 1;
   static constexpr double PADDING           = 4;
   static constexpr double NAME_WIDTH        = 88;
@@ -19,6 +20,7 @@ private:
   static constexpr int    LOOKS             = 2;
 
   const double _width;
+  const bool   _offersWiring;
 
   double besideTheName() const;
 
@@ -29,7 +31,11 @@ private:
 public:
   explicit AppearanceLayout(double width);
 
+  AppearanceLayout(double width, bool offersWiring);
+
   PageRect altosOnlyFrame() const;
+
+  PageRect wiringFrame() const;
 
   PageRect lookFrame(int look) const;
 

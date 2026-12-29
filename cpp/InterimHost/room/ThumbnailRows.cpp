@@ -33,7 +33,7 @@ std::optional<ThumbnailRows> ThumbnailRows::largest(const AltoPage& page, double
 }
 
 double ThumbnailRows::zoom() const {
-  return _rows.zoomIn(areaBeyond(_isBelow ? _focusedTitle->gapAbove() : _focusedTitle->gapBeside()), *_titles);
+  return _rows.zoomIn(areaBeyond(_isBelow ? _focusedTitle->gapAbove() : _focusedTitle->gapBeside()), *_titles, RowLanes::none());
 }
 
 const TitlePlace& ThumbnailRows::titles() const {
@@ -86,5 +86,5 @@ PageRect ThumbnailRows::focusedFrame(double zoom) const {
 }
 
 std::vector<PageRect> ThumbnailRows::frames(double zoom) const {
-  return _rows.spreadIn(areaBeyond(startOfTheFocused(zoom)), zoom, *_titles);
+  return _rows.spreadIn(areaBeyond(startOfTheFocused(zoom)), zoom, *_titles, RowLanes::none());
 }

@@ -1,0 +1,40 @@
+#ifndef PlacedDevice_hpp
+#define PlacedDevice_hpp
+
+#include "panels/PageRect.hpp"
+#include "room/AltoDevice.hpp"
+
+
+class PlacedDevice {
+private:
+  static constexpr double LEAD        = 12;
+  static constexpr double WIRE        = 2;
+  static constexpr double ICON        = 36;
+  static constexpr double NAME_HEIGHT = 16;
+  static constexpr double NAME_GAP    = 2;
+  static constexpr double WIDEST_SLOT = 112;
+  static constexpr double LEAST_SLOT  = 92;
+
+  AltoDevice _device;
+  PagePoint  _plug;
+  double     _slot;
+
+public:
+  PlacedDevice(const AltoDevice& device, const PageRect& screen, int place, int devices);
+
+  const AltoDevice& device() const;
+
+  bool hasName() const;
+
+  PageRect wire() const;
+
+  PageRect icon() const;
+
+  PageRect name() const;
+
+  PageRect frame() const;
+
+};
+
+
+#endif

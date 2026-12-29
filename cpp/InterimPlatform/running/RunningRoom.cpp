@@ -24,6 +24,7 @@ RunningRoom::RunningRoom(const Room& room, const std::vector<RunningMachine*>& m
   if (_stage.focused().has_value()) {
     _focus.focus(*_stage.focused());
   }
+  _stage.wire(RoomWiring::of(room));
   _runner->start(_sessions.stepped(), _sessions.cycled(), _clock);
 }
 

@@ -2,7 +2,13 @@
 
 
 AppearanceLayout::AppearanceLayout(double width) :
-  _width(width)
+  AppearanceLayout(width, false)
+{
+}
+
+AppearanceLayout::AppearanceLayout(double width, bool offersWiring) :
+  _width(width),
+  _offersWiring(offersWiring)
 {
 }
 
@@ -18,9 +24,13 @@ PageRect AppearanceLayout::altosOnlyFrame() const {
   return PageRect(LEFT, 0, _width - 2 * LEFT, ALTOS_ONLY_HEIGHT);
 }
 
+PageRect AppearanceLayout::wiringFrame() const {
+  return PageRect(LEFT, altosOnlyFrame().maxY(), _width - 2 * LEFT, _offersWiring ? WIRING_HEIGHT : 0);
+}
+
 PageRect AppearanceLayout::lookFrame(int look) const {
   const double height = swatchesFrame().maxY() + PADDING;
-  return PageRect(0, ALTOS_ONLY_HEIGHT + look * height, _width, height);
+  return PageRect(0, wiringFrame().maxY() + look * height, _width, height);
 }
 
 PageRect AppearanceLayout::lookNameFrame() const {

@@ -8,7 +8,9 @@
 #include "room/MachineFocus.hpp"
 #include "room/PinchTurn.hpp"
 #include "room/RoomArrangement.hpp"
+#include "room/RoomSchematic.hpp"
 #include "room/RoomStop.hpp"
+#include "room/RoomWiring.hpp"
 #include "room/ScreenPlacement.hpp"
 #include "screen/ScreenScaling.hpp"
 
@@ -30,6 +32,8 @@ private:
   RoomStop            _stopBeforeAlone;
   std::optional<int>  _focused;
   bool                _hasPanelButton;
+  RoomWiring          _wiring;
+  bool                _showsWiring;
 
   bool isRoomOfOne() const;
 
@@ -38,6 +42,12 @@ private:
   const AltoPage& pageAt(RoomStop stop) const;
 
   ScreenPlacement placementAt(RoomStop stop) const;
+
+  RoomWiring wiringAt(RoomStop stop) const;
+
+  RoomSchematic schematicOf(const ScreenPlacement& placement, RoomStop stop) const;
+
+  bool reachesThePanelButton(const ScreenPlacement& placement, RoomStop stop) const;
 
   ScreenPlacement placementIn(const AltoPage& page, RoomStop stop) const;
 
@@ -65,6 +75,14 @@ public:
   void showTitleBars(bool shown);
 
   void showPanelButton(bool shown);
+
+  void wire(const RoomWiring& wiring);
+
+  bool isWired() const;
+
+  void showWiring(bool shown);
+
+  RoomSchematic schematic() const;
 
   PageRect panelButton() const;
 

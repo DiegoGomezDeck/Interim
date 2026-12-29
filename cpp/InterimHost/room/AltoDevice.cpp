@@ -1,0 +1,20 @@
+#include "AltoDevice.hpp"
+
+
+AltoDevice::AltoDevice(DeviceKind kind, const std::string& name) :
+  _kind(kind),
+  _name(name)
+{
+}
+
+DeviceKind AltoDevice::kind() const {
+  return _kind;
+}
+
+const std::string& AltoDevice::name() const {
+  return _name;
+}
+
+bool AltoDevice::operator==(const AltoDevice& other) const {
+  return _kind == other._kind && _name == other._name;
+}

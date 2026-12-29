@@ -35,7 +35,7 @@ ScreenPlacement FocusArrangement::placedWith(const TitlePlace& titles) const {
 }
 
 double FocusArrangement::largestZoom(const TitlePlace& titles) const {
-  return std::max(0.0, ScreenRows(1, 1).zoomIn(_page, titles));
+  return std::max(0.0, ScreenRows(1, 1).zoomIn(_page, titles, RowLanes::none()));
 }
 
 double FocusArrangement::largestZoomWithThumbnails(const TitlePlace& titles) const {

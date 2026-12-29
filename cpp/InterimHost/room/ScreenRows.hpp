@@ -3,6 +3,7 @@
 
 #include "panels/PageRect.hpp"
 #include "room/AltoPage.hpp"
+#include "room/RowLanes.hpp"
 #include "room/TitlePlace.hpp"
 
 #include <vector>
@@ -26,9 +27,9 @@ public:
 
   int widest() const;
 
-  double zoomIn(const AltoPage& area, const TitlePlace& titles) const;
+  double zoomIn(const AltoPage& area, const TitlePlace& titles, const RowLanes& lanes) const;
 
-  std::vector<PageRect> spreadIn(const AltoPage& area, double zoom, const TitlePlace& titles) const;
+  std::vector<PageRect> spreadIn(const AltoPage& area, double zoom, const TitlePlace& titles, const RowLanes& lanes) const;
 
 };
 

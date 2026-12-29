@@ -26,3 +26,11 @@ TEST_CASE("AppearanceLayout puts the swatches under the name on an iPhone, a fin
   CHECK(IPHONE.lookFrame(1) == PageRect(0, 138, 325, 86));
   CHECK(IPHONE.height() == 224);
 }
+
+TEST_CASE("AppearanceLayout gives the choice of the cable and the devices a row under Altos only where it is offered, and moves the looks down") {
+  const AppearanceLayout wired(391, true);
+  CHECK(wired.wiringFrame() == PageRect(14, 52, 363, 52));
+  CHECK(wired.lookFrame(0) == PageRect(0, 104, 391, 53));
+  CHECK(wired.height() == IPAD.height() + 52);
+  CHECK(IPAD.wiringFrame().height() == 0);
+}

@@ -3,6 +3,7 @@
 
 #include "room/AltoPage.hpp"
 #include "room/RoomArrangement.hpp"
+#include "room/RowLanes.hpp"
 #include "room/ScreenRows.hpp"
 
 
@@ -12,6 +13,7 @@ private:
 
   const AltoPage _page;
   const int      _machines;
+  const RowLanes _lanes;
 
   ScreenRows largestRows(const TitlePlace& titles) const;
 
@@ -22,6 +24,8 @@ protected:
 
 public:
   OverviewArrangement(const AltoPage& page, int machines);
+
+  OverviewArrangement(const AltoPage& page, int machines, const RowLanes& lanes);
 
 };
 

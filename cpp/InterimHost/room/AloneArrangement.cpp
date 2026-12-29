@@ -26,7 +26,7 @@ ScreenPlacement AloneArrangement::placement() const {
 }
 
 ScreenPlacement AloneArrangement::placedWith(const TitlePlace& titles) const {
-  return placed(ScreenRows(1, 1).zoomIn(_page, titles), titles);
+  return placed(ScreenRows(1, 1).zoomIn(_page, titles, RowLanes::none()), titles);
 }
 
 ScreenPlacement AloneArrangement::placed(double fitting, const TitlePlace& titles) const {

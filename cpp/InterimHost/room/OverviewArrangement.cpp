@@ -8,16 +8,22 @@
 
 
 OverviewArrangement::OverviewArrangement(const AltoPage& page, int machines) :
+  OverviewArrangement(page, machines, RowLanes::none())
+{
+}
+
+OverviewArrangement::OverviewArrangement(const AltoPage& page, int machines, const RowLanes& lanes) :
   RoomArrangement(page.titleBars()),
   _page(page),
-  _machines(machines)
+  _machines(machines),
+  _lanes(lanes)
 {
 }
 
 ScreenRows OverviewArrangement::largestRows(const TitlePlace& titles) const {
   const std::vector<ScreenRows> candidates = ScreenRows::of(_machines);
   return *std::max_element(candidates.begin(), candidates.end(), [this, &titles](const ScreenRows& one, const ScreenRows& other) {
-    return one.zoomIn(_page, titles) < other.zoomIn(_page, titles);
+    return one.zoomIn(_page, titles, _lanes) < other.zoomIn(_page, titles, _lanes);
   });
 }
 
@@ -28,10 +34,10 @@ bool OverviewArrangement::isWorthTurning(const ScreenPlacement& above, const Scr
 
 ScreenPlacement OverviewArrangement::placedWith(const TitlePlace& titles) const {
   const ScreenRows            rows    = largestRows(titles);
-  const double                zoom    = _page.zoomFor(AntialiasedScaling(), rows.zoomIn(_page, titles));
+  const double                zoom    = _page.zoomFor(AntialiasedScaling(), rows.zoomIn(_page, titles, _lanes));
   std::map<int, TitledScreen> screens;
   int                         machine = 0;
-  for (const PageRect& frame : rows.spreadIn(_page, zoom, titles)) {
+  for (const PageRect& frame : rows.spreadIn(_page, zoom, titles, _lanes)) {
     screens.insert({ machine++, TitledScreen(frame, titles) });
   }
   return ScreenPlacement(screens, zoom);
