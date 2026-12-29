@@ -2,11 +2,28 @@
 
 #include "disk/DiabloDrive.hpp"
 #include "disk/DiskRecord.hpp"
+#include "disk/PackGeometry.hpp"
 #include "fakes/DiskPackFake.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 
 
 static const int WORD_TIMES = 347;
+
+class MeasuredPackSpy : public DiskPackFake {
+public:
+  mutable int measures;
+
+  MeasuredPackSpy() :
+    measures(0)
+  {
+  }
+
+  PackGeometry geometry() const override {
+    measures++;
+    return DiskPackFake::geometry();
+  }
+
+};
 
 TEST_CASE("DiabloDrive without a pack is not loaded and reads 0 in every word time of a sector (ContrAlto's 347 word times)") {
   const unsigned short zero = 0;
@@ -305,4 +322,16 @@ TEST_CASE("DiabloDrive with its arm on a cylinder past the end of a short pack i
   drive.write(DiabloDrive::syncWordTime(DiskRecord::HEADER) + 1, 0123456);
   drive.moveArmTo(0);
   CHECK(pack.writes() == 0);
+}
+
+TEST_CASE("DiabloDrive measures its pack when it is loaded and not again for each sector, so a port may measure it anew each time it is asked") {
+  MeasuredPackSpy pack;
+  DiabloDrive     drive;
+  drive.loadPack(&pack);
+  const int measuresToLoad = pack.measures;
+  drive.selectSector(1);
+  drive.selectHead(1);
+  drive.moveArmTo(7);
+  CHECK(pack.measures == measuresToLoad);
+  CHECK(drive.cylinders() == pack.geometry().cylinders());
 }

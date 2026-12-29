@@ -29,6 +29,7 @@ private:
 
   const DiabloModel* _model;
   DiskPack*          _pack;
+  int                _cylinders;
   int                _cylinder;
   int                _destinationCylinder;
   bool               _seeking;
@@ -38,7 +39,9 @@ private:
   int                _syncWordTimes[RECORDS];
   unsigned short     _words[WORD_TIMES];
 
-  static const DiabloModel* modelFor(const DiskPack* pack);
+  static const DiabloModel* modelOf(int cylinders);
+
+  static int cylindersOf(const DiskPack* pack);
 
   bool isOnPack() const;
 
