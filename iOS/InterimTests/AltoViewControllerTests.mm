@@ -304,6 +304,21 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertEqual(CGRectGetWidth([self rightPanelOf:_controller].frame), 337.5 - 18);
 }
 
+- (void)testOpensTheHelpInTheRightPanelWithInfoFoldedOnASmallPage {
+  [self layOutThePage:IPHONE_SE_PAGE];
+  [_controller openTheHelp];
+  XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
+  XCTAssertTrue([self rightPanelOf:_controller].infoPart.folded);
+  XCTAssertFalse([self rightPanelOf:_controller].helpPart.folded);
+}
+
+- (void)testOpensTheHelpInTheRightPanelUnderInfoOnAnIPad {
+  [self layOutThePage];
+  [_controller openTheHelp];
+  XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
+  XCTAssertFalse([self rightPanelOf:_controller].infoPart.folded);
+}
+
 - (void)testHeadsTheRightPanelWithTheNameOfTheRoom {
   [self layOutThePage];
   [_controller nameTheRoom:@"Laurel and Ivy"];

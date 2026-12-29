@@ -100,6 +100,11 @@ static const CGFloat NAME_SIZE = 17;
   [self setNeedsLayout];
 }
 
+- (void)foldInfo {
+  _infoPart.folded = YES;
+  [self setNeedsLayout];
+}
+
 - (void)offerOverview {
   _overviewButton.hidden = NO;
   [self setNeedsLayout];

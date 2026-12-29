@@ -30,9 +30,9 @@ smaller. With the keyboard and the keyset open on an 11-inch iPad in portrait (8
 screen is 528 points wide, in the 544 that the keyset leaves, with the right panel open or not; docked, the right panel would take
 417 of those 544. The right edge, half the short side of the iPad wide, 417 points on an 11-inch one, in landscape too, has the × that closes it, the name of the room and Lobby, Overview, Pause, Snapshot and Its story at its top, and below them, down to the bottom,
 Info, Help, Using Interim and Appearance, which fold (`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard with
-the ×, Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset, under its ×. On an iPad the right panel opens by itself,
-with the help in it, each time a run, a room or a snapshot starts, and covers part of the screen until it is closed or swiped away; on an
-iPhone it waits for the swipe. When an Alto halts, its card
+the ×, Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset, under its ×. The right panel opens by itself,
+with the help in it, each time a run, a room or a snapshot starts, and covers part of the screen, or nearly all of it on an iPhone, until it is closed or swiped away. On a
+small page (`LobbyPage::isCompact`), as an iPhone's or a small window's, Info starts folded, so the help is what shows. When an Alto halts, its card
 opens by itself to show why.
 
 The panels fit the page at each layout (`PanelThicknesses`): on every iPad, from the iPad mini (744 points wide) up,

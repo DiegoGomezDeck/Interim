@@ -193,12 +193,7 @@ static NSString* const   YOURS        = @"Your snapshots";
   [self dismissWhatIsPresented];
 }
 
-- (BOOL)isOnAnIPad {
-  return UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad;
-}
-
-- (void)testOpensTheHelpByItselfOnAnIPadEachTimeARunOrARoomStarts {
-  XCTSkipUnless([self isOnAnIPad], @"the help opens by itself only on an iPad");
+- (void)testOpensTheHelpByItselfEachTimeARunOrARoomStarts {
   [self openTheRun:XMSMALL];
   XCTAssertTrue([[self alto].panels isOpenAtEdge:Edge::RIGHT]);
   [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskForLobby:[self alto]];
@@ -206,17 +201,10 @@ static NSString* const   YOURS        = @"Your snapshots";
   XCTAssertTrue([[self alto].panels isOpenAtEdge:Edge::RIGHT]);
 }
 
-- (void)testKeepsTheScreensStillWhileTheHelpSlidesInOnAnIPad {
-  XCTSkipUnless([self isOnAnIPad], @"the help opens by itself only on an iPad");
+- (void)testKeepsTheScreensStillWhileTheHelpSlidesIn {
   [self openTheRoom:TWO_STATIONS];
   XCTAssertFalse(CGRectIsEmpty([self roomScreens].frame));
   XCTAssertEqual([self roomScreens].layer.animationKeys.count, 0u);
-}
-
-- (void)testLeavesTheHelpClosedOnAnIPhone {
-  XCTSkipIf([self isOnAnIPad], @"the help opens by itself on an iPad");
-  [self openTheRun:XMSMALL];
-  XCTAssertFalse([[self alto].panels isOpenAtEdge:Edge::RIGHT]);
 }
 
 - (void)testOffersTypeForTheFocusedAltoOfARoomAndNotInItsOverview {

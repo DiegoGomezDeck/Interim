@@ -21,6 +21,7 @@
 
 #include "Run.hpp"
 #include "RunCommand.hpp"
+#include "lobby/LobbyPage.hpp"
 #include "panels/BackToLobby.hpp"
 #include "panels/Edge.hpp"
 #include "panels/PageOverHomeIndicator.hpp"
@@ -275,11 +276,12 @@ static NSString* stringOf(const std::string& text) {
   }
 }
 
-- (void)openTheHelpOnAnIPad {
-  if (self.traitCollection.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
-    [self.view layoutIfNeeded];
-    [_panels openAtEdge:Edge::RIGHT];
+- (void)openTheHelp {
+  if (LobbyPage(PageGeometry::sizeOf(self.view.bounds.size)).isCompact()) {
+    [_rightPanel foldInfo];
   }
+  [self.view layoutIfNeeded];
+  [_panels openAtEdge:Edge::RIGHT];
 }
 
 - (void)typeText:(NSString*)text {

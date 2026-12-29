@@ -60,7 +60,7 @@ class RunCommand;
 
 - (void)showPaused:(BOOL)paused;
 
-- (void)openTheHelpOnAnIPad;
+- (void)openTheHelp;
 
 - (void)askToLeaveAndThen:(void (^)(void))leave;
 

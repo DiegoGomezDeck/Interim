@@ -27,6 +27,8 @@
 
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
 
+- (void)foldInfo;
+
 - (void)offerOverview;
 
 - (void)offerStory;

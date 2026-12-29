@@ -32,7 +32,7 @@ INTERIM_IPHONE="${INTERIM_IPHONE:-iPhone 17}"
 IPHONE_TESTS=(
    InterimTests/AltoScreenViewTests
    InterimTests/TouchMouseTests
-   InterimTests/SceneDelegateTests/testLeavesTheHelpClosedOnAnIPhone
+   InterimTests/SceneDelegateTests/testOpensTheHelpByItselfEachTimeARunOrARoomStarts
    InterimTests/RunListViewControllerTests/testShowsItsWholeTitleInTheBarOfAnIPadAndOfAnIPhone
 )
 APP_ABORTED=134

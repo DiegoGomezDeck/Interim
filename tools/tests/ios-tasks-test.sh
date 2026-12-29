@@ -86,7 +86,7 @@ assertNothingFound "$(grep -F -e 'id=NEW-IPAD ' "${RAN}" | grep -e '-only-testin
    "testIOS runs the whole suite on the iPad"
 assertEquals "InterimTests/AltoScreenViewTests
 InterimTests/TouchMouseTests
-InterimTests/SceneDelegateTests/testLeavesTheHelpClosedOnAnIPhone
+InterimTests/SceneDelegateTests/testOpensTheHelpByItselfEachTimeARunOrARoomStarts
 InterimTests/RunListViewControllerTests/testShowsItsWholeTitleInTheBarOfAnIPadAndOfAnIPhone" "$(testsAskedOfTheIPhone)" \
    "testIOS runs on the iPhone only the tests that depend on the device"
 assertEquals "xcrun simctl shutdown NEW-IPAD
