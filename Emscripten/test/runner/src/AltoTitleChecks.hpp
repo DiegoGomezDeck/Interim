@@ -22,6 +22,8 @@ private:
   static const std::string LONG_TITLE;
   static const std::string SHORT_TITLE;
   static const std::string THUMBNAIL;
+  static const std::string THUMBNAIL_AS_HIGH;
+  static const std::string SHORT_TURNED;
   static const std::string MIDDLE;
   static const std::string TURNED;
   static const std::string ACCENT;
@@ -45,6 +47,8 @@ private:
   void testTitleShowsTheBarsThatFit(Report& report) const;
 
   void testShortTitleKeepsOnlyTheName(Report& report) const;
+
+  void testShortTitleGivesALongNameTwoLines(Report& report) const;
 
   void testTitleSetsTheNameApartFromTheSpeed(Report& report) const;
 

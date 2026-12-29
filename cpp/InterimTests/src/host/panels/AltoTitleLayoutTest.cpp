@@ -47,6 +47,13 @@ TEST_CASE("AltoTitleLayout of a thumbnail has only the name") {
   CHECK(layout.aloneFrame().width() == 0);
 }
 
+TEST_CASE("AltoTitleLayout gives the name two lines in a title with no speed, after the icon if there is one") {
+  CHECK(AltoTitleLayout(PageSize(351, THICKNESS), NAME).nameLines() == 1);
+  CHECK(AltoTitleLayout(PageSize(350, THICKNESS), NAME).nameLines() == 2);
+  CHECK(AltoTitleLayout(PageSize(262, THICKNESS), NAME).linesFrame() == PageRect(20, 0, 178, 38));
+  CHECK(AltoTitleLayout(PageSize(112, THICKNESS), NAME).linesFrame() == PageRect(0, 0, 104, 38));
+}
+
 TEST_CASE("AltoTitleLayout puts the border outside the title, but on it where it touches its screen, whose border is there") {
   CHECK(AltoTitleLayout(PageSize(606, THICKNESS), 120).borderFrame(2) == PageRect(-2, -2, 610, 40));
 }

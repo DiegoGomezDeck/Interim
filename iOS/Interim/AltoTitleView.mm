@@ -10,7 +10,7 @@
 
 static const CGFloat   BORDER_WIDTH   = 2;
 static const CGFloat   NAME_SIZE      = 15;
-static const CGFloat   THUMBNAIL_SIZE = 11;
+static const CGFloat   SHORT_SIZE     = 12;
 static const CGFloat   SNAPSHOT_SIZE  = 11;
 static const CGFloat   ICON_SIZE      = 13;
 static const CGFloat   CHEVRON_SIZE   = 12;
@@ -23,6 +23,7 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
   NSString* _label;
   NSString* _snapshotName;
   BOOL      _focused;
+  BOOL      _isShort;
   BOOL      _isAThumbnail;
 }
 
@@ -32,6 +33,10 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
     _label                                 = [label copy];
     _borderView                            = [[UIView alloc] initWithFrame:CGRectZero];
     _nameButton                            = [UIButton buttonWithConfiguration:[UIButtonConfiguration plainButtonConfiguration] primaryAction:nil];
+    _shortNameLabel                        = [[UILabel alloc] initWithFrame:CGRectZero];
+    _shortNameLabel.font                   = [UIFont systemFontOfSize:SHORT_SIZE weight:UIFontWeightBold];
+    _shortNameLabel.text                   = label;
+    _shortNameLabel.hidden                 = YES;
     _speedView                             = [[AltoSpeedView alloc] init];
     _aloneButton                           = [UIButton buttonWithType:UIButtonTypeCustom];
     _borderView.userInteractionEnabled     = NO;
@@ -40,6 +45,7 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
     for (UIControl* button in @[ _nameButton, _speedView, _aloneButton ]) {
       [PressedLook follow:button];
     }
+    [_nameButton addSubview:_shortNameLabel];
     [self addSubview:_borderView];
     [self addSubview:_nameButton];
     [self addSubview:_speedView];
@@ -51,17 +57,11 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
 }
 
 - (void)showTheName {
-  UIFont*                font          = [UIFont systemFontOfSize:_isAThumbnail ? THUMBNAIL_SIZE : NAME_SIZE weight:UIFontWeightBold];
   UIButtonConfiguration* configuration = [UIButtonConfiguration plainButtonConfiguration];
-  configuration.attributedTitle     = [[NSAttributedString alloc] initWithString:_label attributes:@{ NSFontAttributeName : font, NSForegroundColorAttributeName : [self ink] }];
-  configuration.titleLineBreakMode  = NSLineBreakByTruncatingTail;
   configuration.baseForegroundColor = [self ink];
   configuration.contentInsets       = NSDirectionalEdgeInsetsZero;
-  if (_snapshotName.length > 0 && !_isAThumbnail) {
-    configuration.attributedSubtitle    = [[NSAttributedString alloc] initWithString:_snapshotName attributes:@{ NSFontAttributeName : [UIFont systemFontOfSize:SNAPSHOT_SIZE], NSForegroundColorAttributeName : [self ink] }];
-    configuration.subtitleLineBreakMode = NSLineBreakByTruncatingTail;
-    configuration.titlePadding          = 0;
-    configuration.titleAlignment        = UIButtonConfigurationTitleAlignmentLeading;
+  if (!_isShort) {
+    [self showTheWholeNameIn:configuration];
   }
   if (!_isAThumbnail) {
     configuration.image                                = [UIImage systemImageNamed:CARD_ICON];
@@ -69,6 +69,23 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
     configuration.preferredSymbolConfigurationForImage = [UIImageSymbolConfiguration configurationWithPointSize:CHEVRON_SIZE weight:UIImageSymbolWeightBold];
   }
   _nameButton.configuration = configuration;
+  _shortNameLabel.hidden    = !_isShort;
+  _shortNameLabel.textColor = [self ink];
+}
+
+- (void)showTheWholeNameIn:(UIButtonConfiguration*)configuration {
+  configuration.attributedTitle    = [self name:_label in:[UIFont systemFontOfSize:NAME_SIZE weight:UIFontWeightBold]];
+  configuration.titleLineBreakMode = NSLineBreakByTruncatingTail;
+  if (_snapshotName.length > 0) {
+    configuration.attributedSubtitle    = [self name:_snapshotName in:[UIFont systemFontOfSize:SNAPSHOT_SIZE]];
+    configuration.subtitleLineBreakMode = NSLineBreakByTruncatingTail;
+    configuration.titlePadding          = 0;
+    configuration.titleAlignment        = UIButtonConfigurationTitleAlignmentLeading;
+  }
+}
+
+- (NSAttributedString*)name:(NSString*)name in:(UIFont*)font {
+  return [[NSAttributedString alloc] initWithString:name attributes:@{ NSFontAttributeName : font, NSForegroundColorAttributeName : [self ink] }];
 }
 
 - (void)nameTheSnapshot:(NSString*)name {
@@ -127,9 +144,13 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
   [_speedView clear];
 }
 
-- (void)showAsAThumbnail:(BOOL)isAThumbnail {
-  if (_isAThumbnail != isAThumbnail) {
-    _isAThumbnail = isAThumbnail;
+- (void)showWhatFitsIn:(const AltoTitleLayout&)layout {
+  const BOOL isShort      = layout.nameLines() > 1;
+  const BOOL isAThumbnail = !layout.showsTheIcons();
+  if (_isShort != isShort || _isAThumbnail != isAThumbnail) {
+    _isShort                      = isShort;
+    _isAThumbnail                 = isAThumbnail;
+    _shortNameLabel.numberOfLines = layout.nameLines();
     [self showTheName];
   }
 }
@@ -137,14 +158,15 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
 - (void)layoutSubviews {
   [super layoutSubviews];
   const PageSize size = PageGeometry::sizeOf(self.bounds.size);
-  [self showAsAThumbnail:!AltoTitleLayout(size, 0).showsTheIcons()];
+  [self showWhatFitsIn:AltoTitleLayout(size, 0)];
   const AltoTitleLayout layout(size, [self lengthOfTheName]);
-  _borderView.frame   = PageGeometry::cgRectOf(layout.borderFrame(BORDER_WIDTH));
-  _nameButton.frame   = PageGeometry::cgRectOf(layout.nameFrame());
-  _speedView.frame    = PageGeometry::cgRectOf(layout.speedFrame());
-  _aloneButton.frame  = PageGeometry::cgRectOf(layout.aloneFrame());
-  _speedView.hidden   = !layout.showsTheSpeed();
-  _aloneButton.hidden = !layout.showsTheIcons();
+  _borderView.frame     = PageGeometry::cgRectOf(layout.borderFrame(BORDER_WIDTH));
+  _nameButton.frame     = PageGeometry::cgRectOf(layout.nameFrame());
+  _shortNameLabel.frame = PageGeometry::cgRectOf(layout.linesFrame());
+  _speedView.frame      = PageGeometry::cgRectOf(layout.speedFrame());
+  _aloneButton.frame    = PageGeometry::cgRectOf(layout.aloneFrame());
+  _speedView.hidden     = !layout.showsTheSpeed();
+  _aloneButton.hidden   = !layout.showsTheIcons();
   [_speedView placeBarsIn:PageGeometry::cgRectOf(layout.barsFrame()) figureIn:PageGeometry::cgRectOf(layout.figureFrame())];
 }
 

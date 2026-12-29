@@ -20,6 +20,7 @@ private:
   static constexpr double FIGURE_GAP            = 6;
   static constexpr double FIGURE_LENGTH         = 35;
   static constexpr double ICON_LENGTH           = 44;
+  static constexpr double CARD_ICON_LENGTH      = 20;
 
   const PageSize _title;
   const double   _nameLength;
@@ -42,6 +43,10 @@ public:
   int bars() const;
 
   PageRect nameFrame() const;
+
+  int nameLines() const;
+
+  PageRect linesFrame() const;
 
   PageRect speedFrame() const;
 

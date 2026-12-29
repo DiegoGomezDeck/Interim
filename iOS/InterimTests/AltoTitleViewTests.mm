@@ -6,8 +6,11 @@
 
 #include "session/Speed.hpp"
 
+#include <initializer_list>
+
 static const CGRect  ABOVE    = { { 100, 50 }, { 400, 38 } };
 static const CGRect  ON_LEFT  = { { 100, 50 }, { 38, 400 } };
+static const CGRect  SHORT    = { { 100, 50 }, { 262, 38 } };
 static const CGRect  NARROW   = { { 100, 50 }, { 60, 38 } };
 static const CGFloat ROUNDING = 0.01;
 
@@ -43,11 +46,26 @@ static const CGFloat ROUNDING = 0.01;
   XCTAssertLessThanOrEqual([_title.nameButton sizeThatFits:CGSizeZero].height, 38);
 }
 
-- (void)testDoesNotNameTheSnapshotOfAThumbnail {
+- (void)testDoesNotNameTheSnapshotInAShortTitleNorInAThumbnail {
   [_title nameTheSnapshot:@"Factorial of 3"];
-  [_title placeIn:NARROW turned:NO];
+  for (const CGRect place : { SHORT, NARROW }) {
+    [_title placeIn:place turned:NO];
+    [_title layoutIfNeeded];
+    XCTAssertNil(_title.nameButton.configuration.attributedSubtitle);
+  }
+}
+
+- (void)testShowsTheNameInTwoSmallerLinesInAShortTitle {
+  XCTAssertTrue(_title.shortNameLabel.hidden);
+  [_title placeIn:SHORT turned:NO];
   [_title layoutIfNeeded];
-  XCTAssertNil(_title.nameButton.configuration.attributedSubtitle);
+  XCTAssertFalse(_title.shortNameLabel.hidden);
+  XCTAssertNil(_title.nameButton.configuration.attributedTitle);
+  XCTAssertNotNil(_title.nameButton.configuration.image);
+  XCTAssertEqualObjects(_title.shortNameLabel.text, @"101 Alto II XM");
+  XCTAssertEqual(_title.shortNameLabel.numberOfLines, 2);
+  XCTAssertEqual(_title.shortNameLabel.font.pointSize, 12);
+  XCTAssertLessThanOrEqual(2 * _title.shortNameLabel.font.lineHeight, CGRectGetHeight(SHORT));
 }
 
 - (void)testTakesTheWholePlaceAboveItsScreen {
@@ -98,14 +116,15 @@ static const CGFloat ROUNDING = 0.01;
   XCTAssertFalse(_title.aloneButton.hidden);
 }
 
-- (void)testShowsOnlyTheNameSmallerOverAThumbnail {
+- (void)testShowsOnlyTheNameInTwoLinesOverAThumbnail {
   [_title placeIn:CGRectMake(100, 50, 140, 38) turned:NO];
   [_title layoutIfNeeded];
   XCTAssertTrue(_title.aloneButton.hidden);
   XCTAssertNil(_title.nameButton.configuration.image);
-  XCTAssertEqual([self fontOfTheName].pointSize, 11);
+  XCTAssertFalse(_title.shortNameLabel.hidden);
   [_title placeIn:ABOVE turned:NO];
   [_title layoutIfNeeded];
+  XCTAssertTrue(_title.shortNameLabel.hidden);
   XCTAssertEqual([self fontOfTheName].pointSize, 15);
 }
 

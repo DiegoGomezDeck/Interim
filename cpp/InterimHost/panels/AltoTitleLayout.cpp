@@ -46,6 +46,15 @@ PageRect AltoTitleLayout::nameFrame() const {
   return PageRect(padding(), 0, std::max(0.0, speedFrame().minX() - 2 * padding()), _title.height());
 }
 
+int AltoTitleLayout::nameLines() const {
+  return showsTheSpeed() ? 1 : 2;
+}
+
+PageRect AltoTitleLayout::linesFrame() const {
+  const double start = showsTheIcons() ? CARD_ICON_LENGTH : 0;
+  return PageRect(start, 0, std::max(0.0, nameFrame().width() - start), _title.height());
+}
+
 PageRect AltoTitleLayout::speedFrame() const {
   return PageRect(aloneFrame().minX() - speedLength(), SPEED_MARGIN, speedLength(), speedHeight());
 }

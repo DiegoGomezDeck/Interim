@@ -8,6 +8,7 @@ class Speed;
 
 @property(nonatomic, readonly) UIView*        borderView;
 @property(nonatomic, readonly) UIButton*      nameButton;
+@property(nonatomic, readonly) UILabel*       shortNameLabel;
 @property(nonatomic, readonly) AltoSpeedView* speedView;
 @property(nonatomic, readonly) UIButton*      aloneButton;
 

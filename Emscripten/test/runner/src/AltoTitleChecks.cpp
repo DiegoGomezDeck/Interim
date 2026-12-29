@@ -8,7 +8,7 @@
 #include <regex>
 
 
-const std::string AltoTitleChecks::READ_TITLES = R"js(() => {
+const std::string AltoTitleChecks::READ_TITLES          = R"js(() => {
   const boxOf = element => { const box = element.getBoundingClientRect(); return { x: box.x, y: box.y, width: box.width, height: box.height }; };
   window.interimTitleOf = machine => {
     const title  = document.getElementById('altoTitle' + machine);
@@ -39,17 +39,19 @@ const std::string AltoTitleChecks::READ_TITLES = R"js(() => {
     return window.interimTitleOf(0);
   };
 })js";
-const std::string AltoTitleChecks::TOLD_TITLE  = "([placed, turned]) => window.interimTitleTold(placed, turned, window.interimThreeSpeeds)";
-const std::string AltoTitleChecks::TOLD_FORTY  = "([placed, turned]) => window.interimTitleTold(placed, turned, window.interimFortySpeeds)";
-const std::string AltoTitleChecks::ONE_ALTO    = R"json({"name":"One","machines":[{"label":"101 Alto II XM","drive0":null}]})json";
-const std::string AltoTitleChecks::LONG_NAME   = R"json({"name":"One","machines":[{"label":"101: Alan, with the museum disks","drive0":null}]})json";
-const std::string AltoTitleChecks::LONG_TITLE  = R"json([{"width":600,"height":36},false])json";
-const std::string AltoTitleChecks::SHORT_TITLE = R"json([{"width":340,"height":36},false])json";
-const std::string AltoTitleChecks::THUMBNAIL   = R"json([{"width":140,"height":24},false])json";
-const std::string AltoTitleChecks::MIDDLE      = R"json([{"width":450,"height":36},false])json";
-const std::string AltoTitleChecks::TURNED      = R"json([{"width":36,"height":600},true])json";
-const std::string AltoTitleChecks::ACCENT      = "rgb(138, 180, 255)";
-const Device      AltoTitleChecks::LARGE_WINDOW = Device::window(1800, 1000);
+const std::string AltoTitleChecks::TOLD_TITLE           = "([placed, turned]) => window.interimTitleTold(placed, turned, window.interimThreeSpeeds)";
+const std::string AltoTitleChecks::TOLD_FORTY           = "([placed, turned]) => window.interimTitleTold(placed, turned, window.interimFortySpeeds)";
+const std::string AltoTitleChecks::ONE_ALTO             = R"json({"name":"One","machines":[{"label":"101 Alto II XM","drive0":null}]})json";
+const std::string AltoTitleChecks::LONG_NAME            = R"json({"name":"One","machines":[{"label":"101: Alan, with the museum disks","drive0":null}]})json";
+const std::string AltoTitleChecks::LONG_TITLE           = R"json([{"width":600,"height":36},false])json";
+const std::string AltoTitleChecks::SHORT_TITLE          = R"json([{"width":340,"height":36},false])json";
+const std::string AltoTitleChecks::THUMBNAIL            = R"json([{"width":140,"height":24},false])json";
+const std::string AltoTitleChecks::THUMBNAIL_AS_HIGH    = R"json([{"width":140,"height":38},false])json";
+const std::string AltoTitleChecks::SHORT_TURNED         = R"json([{"width":38,"height":262},true])json";
+const std::string AltoTitleChecks::MIDDLE               = R"json([{"width":450,"height":36},false])json";
+const std::string AltoTitleChecks::TURNED               = R"json([{"width":36,"height":600},true])json";
+const std::string AltoTitleChecks::ACCENT               = "rgb(138, 180, 255)";
+const Device      AltoTitleChecks::LARGE_WINDOW         = Device::window(1800, 1000);
 
 AltoTitleChecks::AltoTitleChecks(const BrowserTests& tests) :
   _tests(tests),
@@ -64,6 +66,7 @@ void AltoTitleChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testTitleIsAsLongAsTheShortSideOfItsScreen(report); });
   checks.add([this](Report& report) { testTitleShowsTheBarsThatFit(report); });
   checks.add([this](Report& report) { testShortTitleKeepsOnlyTheName(report); });
+  checks.add([this](Report& report) { testShortTitleGivesALongNameTwoLines(report); });
   checks.add([this](Report& report) { testTitleSetsTheNameApartFromTheSpeed(report); });
   checks.add([this](Report& report) { testTitleNamesTheSnapshotUnderTheAlto(report); });
   checks.add([this](Report& report) { testSpeedInTheTitleOpensTheCard(report); });
@@ -179,6 +182,20 @@ void AltoTitleChecks::testShortTitleKeepsOnlyTheName(Report& report) const {
   report.check("room: a short title, as that of a thumbnail, shows the name without the speed", brief["chart"]["width"] == JSON(0) && brief["figure"]["width"] == JSON(0) && brief["label"]["width"].asNumber() > 0, brief.stringify());
   const JSON again = told(*room, LONG_TITLE);
   report.check("room: the speed comes back when the title has room for it", isNear(again["chart"]["width"], 119) && again["figure"]["width"].asNumber() > 0, again.stringify());
+  room->checkNoPageErrors(report);
+}
+
+void AltoTitleChecks::testShortTitleGivesALongNameTwoLines(Report& report) const {
+  const auto room = roomOfOne();
+  room->page().evaluate("() => { document.querySelector('#altoTitle0 .label').prepend('A name too long for a line of a title as short as this one: '); }");
+  for (const std::string& title : { SHORT_TITLE, THUMBNAIL_AS_HIGH, SHORT_TURNED }) {
+    const JSON  shown  = told(*room, title);
+    const JSON& label  = shown["label"];
+    const JSON& box    = shown["title"];
+    const char* across = title == SHORT_TURNED ? "width" : "height";
+    report.check("room: a name too long for a short title, turned or not, takes two lines of 15, inside it",
+                 isNear(label[across], 30) && label["x"].asNumber() >= box["x"].asNumber() && label["y"].asNumber() >= box["y"].asNumber() && bottomOf(label) <= bottomOf(box), shown.stringify());
+  }
   room->checkNoPageErrors(report);
 }
 
