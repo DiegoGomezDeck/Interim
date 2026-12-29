@@ -118,3 +118,30 @@ TEST_CASE("RoomStage keeps a Trident T-300 beside the monitor where the cabinet 
   open(IPAD_LANDSCAPE, { T300 }, AltoPortrait::WITH_KEYBOARD, &stage);
   CHECK(drawn(DeviceKind::TRIDENT_T300, stage)->frame().maxY() < stage.placement().framesOf(0).base().minY());
 }
+
+TEST_CASE("RoomStage keeps the whole Altos of rows as long as each other in columns, whichever of them has a Trident T-300 beside it") {
+  for (const AltoPage& page : PAGES) {
+    for (const std::vector<std::string>& hardware : std::vector<std::vector<std::string>>({ { "", T300, "", "" }, { T300, "", "", "" }, { "", "", T300, "" }, { T300, "", "", T300 }, { "", T300 }, { T300, "", "", "", "", T300 } })) {
+      MachineFocusSpy focus;
+      RoomStage       stage(&focus, (int) hardware.size(), ALTO);
+      open(page, hardware, AltoPortrait::WHOLE, &stage);
+      std::vector<std::vector<double>> rows;
+      double                           top = -1;
+      for (int machine = 0; machine < (int) hardware.size(); machine++) {
+        const PageRect body = stage.placement().framesOf(machine).body();
+        if (body.minY() > top + ROUNDS) {
+          rows.push_back({});
+          top = body.minY();
+        }
+        rows.back().push_back(body.minX());
+      }
+      for (const std::vector<double>& row : rows) {
+        if (row.size() == rows.front().size()) {
+          for (size_t column = 0; column < row.size(); column++) {
+            CHECK(row[column] == doctest::Approx(rows.front()[column]).epsilon(0.002));
+          }
+        }
+      }
+    }
+  }
+}

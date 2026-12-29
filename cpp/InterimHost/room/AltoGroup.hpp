@@ -32,6 +32,8 @@ public:
 
   double widthAt(double zoom, double spare) const;
 
+  double widestAt(double zoom) const;
+
 };
 
 

@@ -12,6 +12,8 @@
 
 class GroupRows {
 private:
+  static constexpr double ROUNDS = 1e-6;
+
   std::vector<std::vector<AltoGroup>> _rows;
 
   explicit GroupRows(const std::vector<std::vector<AltoGroup>>& rows);
@@ -24,7 +26,17 @@ private:
 
   static const AltoGroup& tallestOf(const std::vector<AltoGroup>& row);
 
-  static std::vector<double> widthsOf(const std::vector<AltoGroup>& row, double free, double zoom);
+  std::vector<std::vector<AltoGroup>> rowsAsLongAs(const std::vector<AltoGroup>& row) const;
+
+  static std::vector<double> narrowestColumnsOf(const std::vector<std::vector<AltoGroup>>& rows, double zoom);
+
+  static double widestOf(const std::vector<std::vector<AltoGroup>>& rows, size_t column, double zoom);
+
+  static double spareOf(const std::vector<double>& columns, double free);
+
+  static std::vector<double> columnsOf(const std::vector<std::vector<AltoGroup>>& rows, double free, double zoom);
+
+  std::vector<double> columnsFor(const std::vector<AltoGroup>& row, double free, double zoom) const;
 
 public:
   static std::vector<GroupRows> of(const std::vector<AltoGroup>& groups);

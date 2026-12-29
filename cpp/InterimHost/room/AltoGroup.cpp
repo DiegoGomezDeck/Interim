@@ -44,5 +44,9 @@ double AltoGroup::foot() const {
 }
 
 double AltoGroup::widthAt(double zoom, double spare) const {
-  return _size.width() * zoom + std::max(0.0, std::min(spare, _way * zoom + _gap));
+  return _size.width() * zoom + std::max(0.0, std::min(spare, widestAt(zoom) - _size.width() * zoom));
+}
+
+double AltoGroup::widestAt(double zoom) const {
+  return _size.width() * zoom + _way * zoom + _gap;
 }

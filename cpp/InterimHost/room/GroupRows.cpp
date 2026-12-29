@@ -86,15 +86,59 @@ double GroupRows::zoomIn(const AltoPage& area, const TitlePlace& titles, const R
   return std::min(zoom, free / height);
 }
 
-std::vector<double> GroupRows::widthsOf(const std::vector<AltoGroup>& row, double free, double zoom) {
-  std::vector<double> widths;
-  double              spare = free - widthOf(row) * zoom;
-  for (const AltoGroup& group : row) {
-    const double width = group.widthAt(zoom, spare);
-    spare -= width - group.size().width() * zoom;
-    widths.push_back(width);
+std::vector<std::vector<AltoGroup>> GroupRows::rowsAsLongAs(const std::vector<AltoGroup>& row) const {
+  std::vector<std::vector<AltoGroup>> rows;
+  for (const std::vector<AltoGroup>& other : _rows) {
+    if (other.size() == row.size()) {
+      rows.push_back(other);
+    }
   }
-  return widths;
+  return rows;
+}
+
+std::vector<double> GroupRows::narrowestColumnsOf(const std::vector<std::vector<AltoGroup>>& rows, double zoom) {
+  std::vector<double> columns(rows.front().size(), 0);
+  for (const std::vector<AltoGroup>& row : rows) {
+    for (size_t column = 0; column < row.size(); column++) {
+      columns[column] = std::max(columns[column], row[column].size().width() * zoom);
+    }
+  }
+  return columns;
+}
+
+double GroupRows::widestOf(const std::vector<std::vector<AltoGroup>>& rows, size_t column, double zoom) {
+  double widest = 0;
+  for (const std::vector<AltoGroup>& row : rows) {
+    widest = std::max(widest, row[column].widestAt(zoom));
+  }
+  return widest;
+}
+
+double GroupRows::spareOf(const std::vector<double>& columns, double free) {
+  double spare = free;
+  for (double column : columns) {
+    spare -= column;
+  }
+  return spare;
+}
+
+std::vector<double> GroupRows::columnsOf(const std::vector<std::vector<AltoGroup>>& rows, double free, double zoom) {
+  std::vector<double> columns = narrowestColumnsOf(rows, zoom);
+  double              spare   = std::max(0.0, spareOf(columns, free));
+  for (size_t column = 0; column < columns.size(); column++) {
+    const double more = std::max(0.0, std::min(spare, widestOf(rows, column, zoom) - columns[column]));
+    columns[column] += more;
+    spare -= more;
+  }
+  return columns;
+}
+
+std::vector<double> GroupRows::columnsFor(const std::vector<AltoGroup>& row, double free, double zoom) const {
+  const std::vector<std::vector<AltoGroup>> aligned = rowsAsLongAs(row);
+  if (spareOf(narrowestColumnsOf(aligned, zoom), free) < -ROUNDS) {
+    return columnsOf({ row }, free, zoom);
+  }
+  return columnsOf(aligned, free, zoom);
 }
 
 std::vector<PageRect> GroupRows::spreadIn(const AltoPage& area, double zoom, const TitlePlace& titles, const RowLanes& lanes) const {
@@ -107,17 +151,18 @@ std::vector<PageRect> GroupRows::spreadIn(const AltoPage& area, double zoom, con
   std::vector<PageRect> places;
   double                top = area.rect().minY() + gapOfRows;
   for (const std::vector<AltoGroup>& row : _rows) {
-    const int                 groups = SharedConversions::toInt(row.size());
-    const std::vector<double> widths = widthsOf(row, area.rect().width() - (groups + 1) * titles.gapBeside() - groups * lanes.beside(), zoom);
-    double                    taken  = groups * (titles.spaceBeside() + lanes.beside());
-    for (double width : widths) {
-      taken += width;
+    const int                 groups  = SharedConversions::toInt(row.size());
+    const std::vector<double> columns = columnsFor(row, area.rect().width() - (groups + 1) * titles.gapBeside() - groups * lanes.beside(), zoom);
+    double                    taken   = groups * (titles.spaceBeside() + lanes.beside());
+    for (double column : columns) {
+      taken += column;
     }
     const double gap  = (area.rect().width() - taken) / (groups + 1);
     double       left = area.rect().minX() + gap;
     for (size_t index = 0; index < row.size(); index++) {
-      places.push_back(PageRect(left + titles.spaceBeside(), top + above, widths[index], row[index].heightAt(zoom)));
-      left += titles.spaceBeside() + widths[index] + lanes.beside() + gap;
+      const double width = row[index].widthAt(zoom, columns[index] - row[index].size().width() * zoom);
+      places.push_back(PageRect(left + titles.spaceBeside(), top + above, width, row[index].heightAt(zoom)));
+      left += titles.spaceBeside() + columns[index] + lanes.beside() + gap;
     }
     top += above + tallestOf(row).heightAt(zoom) + lanes.below() + gapOfRows;
   }
