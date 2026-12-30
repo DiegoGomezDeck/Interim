@@ -292,6 +292,7 @@ const std::string LauncherChecks::GROUNDS_OF_THE_ICONS = R"js(() => Promise.all(
   return Array.from(context.getImageData(icon.width / 16, icon.height / 2, 1, 1).data.subarray(0, 3)).join('/');
 })))js";
 const std::string LauncherChecks::BEIGE       = "230/219/192";
+const std::string LauncherChecks::CREAM       = "239/230/207";
 const std::string LauncherChecks::WHITE       = "255/255/255";
 const std::string LauncherChecks::LIGHT_BLUE  = "138/180/255";
 const std::string LauncherChecks::CARD_COLORS = R"js(cards => Array.from(document.querySelectorAll(cards)).map(card => ({
@@ -356,7 +357,7 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testAppLinksToTheLauncher(report); });
   checks.add([this](Report& report) { testEveryPageLinksTheInterimIcons(report); });
   checks.add([this](Report& report) { testTheIconHasNoLightBlue(report); });
-  checks.add([this](Report& report) { testTheSplashHasTheBeigeOfTheAlto(report); });
+  checks.add([this](Report& report) { testTheSplashHasTheCreamOfTheDrawnAltos(report); });
   checks.add([this](Report& report) { testLauncherShowsTheBeigeOfTheAlto(report); });
   checks.add([this](Report& report) { testAppShowsPlainGrayAroundTheAltoScreen(report); });
   checks.add([this](Report& report) { testEveryPageKeepsItsTextsOffTheDesktop(report); });
@@ -1230,11 +1231,11 @@ void LauncherChecks::testTheIconHasNoLightBlue(Report& report) const {
   }
 }
 
-void LauncherChecks::testTheSplashHasTheBeigeOfTheAlto(Report& report) const {
+void LauncherChecks::testTheSplashHasTheCreamOfTheDrawnAltos(Report& report) const {
   const auto              page   = openLauncher(App::withoutPROMs());
   const JSON              colors = page->evaluate(COLORS_OF_A_PICTURE, Base64::encoded(TestSite::readFile(_tests.build().app("splash.png"))));
   const std::vector<JSON> all    = colors.items();
-  report.check("app: the splash draws the Alto in its beige", std::find(all.begin(), all.end(), JSON(BEIGE)) != all.end(), std::to_string(all.size()) + " colors");
+  report.check("app: the splash draws the Alto in the cream of the drawn Altos of a room", std::find(all.begin(), all.end(), JSON(CREAM)) != all.end(), std::to_string(all.size()) + " colors");
   report.check("app: the splash has no light blue", std::find(all.begin(), all.end(), JSON(LIGHT_BLUE)) == all.end(), std::to_string(all.size()) + " colors");
 }
 

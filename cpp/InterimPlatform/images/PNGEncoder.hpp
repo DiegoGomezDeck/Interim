@@ -7,8 +7,10 @@
 
 class PNGEncoder {
 private:
-  static const int           BIT_DEPTH          = 1;
+  static const int           BITS_OF_A_GRAY     = 1;
+  static const int           BITS_OF_A_COLOR    = 8;
   static const int           GRAYSCALE          = 0;
+  static const int           RGB                = 2;
   static const int           DEFLATE            = 0;
   static const int           ADAPTIVE_FILTERING = 0;
   static const int           NO_INTERLACE       = 0;
@@ -30,11 +32,11 @@ private:
 
   static void append(std::vector<unsigned char>& bytes, const std::vector<unsigned char>& more);
 
-  static std::vector<unsigned char> header(int width, int height);
+  static std::vector<unsigned char> header(int width, int height, int bitDepth, int colorType);
 
   static std::vector<unsigned char> physicalDimensions(int pixelsPerMetre);
 
-  static std::vector<unsigned char> scanlines(int width, int height, const std::vector<unsigned char>& rows);
+  static std::vector<unsigned char> scanlines(size_t rowBytes, int height, const std::vector<unsigned char>& rows);
 
   static std::vector<unsigned char> zlibStream(const std::vector<unsigned char>& data);
 
@@ -46,6 +48,8 @@ public:
   static std::vector<unsigned char> encode(int width, int height, const std::vector<unsigned char>& rows);
 
   static std::vector<unsigned char> encode(int width, int height, int pixelsPerMetre, const std::vector<unsigned char>& rows);
+
+  static std::vector<unsigned char> encodeColors(int width, int height, const std::vector<unsigned char>& rows);
 
 };
 

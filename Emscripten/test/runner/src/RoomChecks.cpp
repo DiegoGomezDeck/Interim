@@ -162,6 +162,7 @@ const std::string RoomChecks::ALTOS_BEFORE_THEY_START             = R"js(() => {
   return {
     status:  document.getElementById('roomStatus').textContent,
     splash:  screen.classList.contains('splash'),
+    scaling: getComputedStyle(screen).imageRendering,
     inView:  box.width > 0 && box.top >= 0 && box.bottom <= window.innerHeight,
     enabled: document.querySelectorAll('#altoCard0 button:not(.close, .alone):not([disabled])').length
   };
@@ -511,7 +512,7 @@ void RoomChecks::testRoomPageShowsItsAltosWhileItFetchesTheirPROMs(Report& repor
   room.page().waitedForFunction("() => document.getElementById('altoScreen0') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const JSON shown = room.page().evaluate(ALTOS_BEFORE_THEY_START);
   report.check("room: while the page fetches the PROMs of its Altos it shows their screens, with the Interim splash, and their cards, with no button that needs an Alto running",
-               shown.stringify() == R"json({"status":"Fetching the PROMs and the packs ...","splash":true,"inView":true,"enabled":0})json", shown.stringify());
+               shown.stringify() == R"json({"status":"Fetching the PROMs and the packs ...","splash":true,"scaling":"auto","inView":true,"enabled":0})json", shown.stringify());
   room.checkNoPageErrors(report);
 }
 

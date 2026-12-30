@@ -84,5 +84,7 @@ assertEquals "1" "$(roomOperatorLinkCommand | grep -c -e 'hashing/CRC32.o' || tr
    "room-operator links the checksums of its pictures"
 assertEquals "1" "$(roomOperatorLinkCommand | grep -c -e 'screen/ScreenText.o' || true)" \
    "room-operator links what finds a text on the screen"
+assertEquals "1" "$(grep -c -e ' -o [^ ]*/build/InterimTools/splash-picture *$' "${FAKES}/plan" || true)" \
+   "the tools link splash-picture into build/InterimTools"
 
 [ "${FAILURES}" -eq 0 ]

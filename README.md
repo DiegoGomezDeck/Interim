@@ -125,7 +125,7 @@ the C++ tests.
 | [`cpp/InterimPlatform`](cpp/InterimPlatform/README.md) | File Adapters and platform code the hosts and tests share |
 | [`cpp/InterimHost`](cpp/InterimHost/README.md) | Native C++ every host shares: sessions, rooms, input pacing, activity, panel layout |
 | [`cpp/InterimTests`](cpp/InterimTests/README.md) | doctest unit and acceptance tests, from the command line or Xcode |
-| `cpp/InterimTools` | Native tools (`dsk-ls`, `alto-run`, `room-operator`) |
+| `cpp/InterimTools` | Native tools (`dsk-ls`, `alto-run`, `room-operator`, `splash-picture`) |
 | [`Emscripten`](Emscripten/README.md) | The web host |
 | [`iOS`](iOS/README.md) | The iPad and iPhone app |
 | `java/InterimSDK` | The core and the shared runs converted to Java by Babel (`com.consultar.interim`, `com.consultar.interim.shared`) |

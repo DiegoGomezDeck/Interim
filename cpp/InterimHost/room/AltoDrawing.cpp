@@ -196,6 +196,14 @@ PageSize AltoDrawing::size() const {
   return _frames.body().size();
 }
 
+double AltoDrawing::unitIn(const PageRect& body) const {
+  return _unit * body.width() / _frames.body().width();
+}
+
+PageRect AltoDrawing::screenIn(const PageRect& body) const {
+  return placed(_frames.screen(), body, body.width() / _frames.body().width());
+}
+
 ScreenPlacement AltoDrawing::drawnIn(const AltoPage& page, const ScreenPlacement& bodies) const {
   if (isEmpty()) {
     return bodies;

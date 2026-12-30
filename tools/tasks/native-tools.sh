@@ -12,6 +12,18 @@ runAltoWithNoScreen() {
    "${TOOLS_BUILD}/alto-run" "${RESOURCES}/restricted" "$@"
 }
 
+buildSplash() {
+   local images="${ROOT}/iOS/Interim/Assets.xcassets/AltoAtRest.imageset"
+   buildTools || return
+   paintSplash 2 "${ROOT}/Emscripten/InterimAppEmscripten/html/splash.png" \
+      && paintSplash 2 "${images}/AltoAtRest@2x.png" \
+      && paintSplash 3 "${images}/AltoAtRest@3x.png"
+}
+
+paintSplash() {
+   "${TOOLS_BUILD}/splash-picture" "${ROOT}/tools/splash/motto.png" "$1" "$2"
+}
+
 buildIvyPack() {
    if [ ! -e "${IVY}" ]; then
       buildIvyWithItsUsers || return

@@ -125,7 +125,7 @@ int App::blackPointsOfThePNG(const std::string& bytes, const Rows& rows) const {
   const data = canvas.getContext('2d').getImageData(0, top, bitmap.width, bottom - top).data;
   let black = 0;
   for (let i = 0; i < data.length; i += 4) {
-    black += data[i] === 0 && data[i + 3] === 255 ? 1 : 0;
+    black += data[i] < 32 && data[i + 3] === 255 ? 1 : 0;
   }
   return black;
 })", JSON::array({ Base64::encoded(bytes), rows.top, rows.bottom })).asNumber());

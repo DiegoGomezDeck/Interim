@@ -1,6 +1,7 @@
 # Builds the native command line tools of Interim into <repo>/build/InterimTools/.
 #
 #   make           dsk-ls, which lists the files of an Alto .dsk (./dsk-ls.sh at the repository root runs it),
+#                  splash-picture, which paints the splash of the web and iOS from the drawing of the Alto (./build-splash.sh runs it),
 #                  alto-run, which runs a run file's Alto with no screen, maybe on the UDP cable (./alto-run.sh runs it), and
 #                  room-operator, which runs a room's Altos with no screen and types on them what a script says
 #                  (./build-ivy-pack.sh, ./build-tex-pack.sh, ./build-mockingbird-pack.sh, ./build-straw-pack.sh,
@@ -17,6 +18,7 @@ OBJ_DIR       := $(BUILD_DIR)/obj
 DSK_LS        := $(BUILD_DIR)/dsk-ls
 ALTO_RUN      := $(BUILD_DIR)/alto-run
 ROOM_OPERATOR := $(BUILD_DIR)/room-operator
+SPLASH        := $(BUILD_DIR)/splash-picture
 
 CXXFLAGS := $(EMULATOR_FLAGS) -O2 -flto $(STDLIB)
 LDFLAGS  := $(STDLIB) -O2 -flto
@@ -29,16 +31,19 @@ DSK_LS_SOURCES  := $(CPP_DIR)/InterimTools/dsk-ls.cpp \
                    $(PLATFORM_CODE_DIR)/files/DiskPackFile.cpp $(wildcard $(PLATFORM_CODE_DIR)/listing/*.cpp)
 RUNNING_SOURCES := $(CORE_SOURCES) $(SHARED_CODE_SOURCES) $(HOST_CODE_SOURCES) \
                    $(wildcard $(PLATFORM_CODE_DIR)/files/*.cpp $(PLATFORM_CODE_DIR)/hashing/*.cpp $(PLATFORM_CODE_DIR)/images/*.cpp $(PLATFORM_CODE_DIR)/network/*.cpp $(PLATFORM_CODE_DIR)/running/*.cpp $(PLATFORM_CODE_DIR)/screen/*.cpp $(PLATFORM_CODE_DIR)/snapshots/*.cpp)
+SPLASH_SOURCES  := $(CPP_DIR)/InterimTools/splash-picture.cpp $(CORE_SOURCES) $(SHARED_CODE_SOURCES) $(HOST_CODE_SOURCES) \
+                   $(wildcard $(PLATFORM_CODE_DIR)/files/*.cpp $(PLATFORM_CODE_DIR)/hashing/*.cpp $(PLATFORM_CODE_DIR)/images/*.cpp $(PLATFORM_CODE_DIR)/splash/*.cpp)
 
 objectsOf = $(patsubst $(CPP_DIR)/%.cpp,$(OBJ_DIR)/%.o,$(1))
 
 DSK_LS_OBJECTS        := $(call objectsOf,$(DSK_LS_SOURCES))
 ALTO_RUN_OBJECTS      := $(call objectsOf,$(CPP_DIR)/InterimTools/alto-run.cpp $(RUNNING_SOURCES))
 ROOM_OPERATOR_OBJECTS := $(call objectsOf,$(CPP_DIR)/InterimTools/room-operator.cpp $(RUNNING_SOURCES))
+SPLASH_OBJECTS        := $(call objectsOf,$(SPLASH_SOURCES))
 
 .PHONY: all clean
 
-all: $(DSK_LS) $(ALTO_RUN) $(ROOM_OPERATOR)
+all: $(DSK_LS) $(ALTO_RUN) $(ROOM_OPERATOR) $(SPLASH)
 
 $(DSK_LS): $(DSK_LS_OBJECTS) $(FLAGS_STAMP)
 	$(CXX) $(filter %.o,$^) $(LDFLAGS) -o $@
@@ -49,6 +54,9 @@ $(ALTO_RUN): $(ALTO_RUN_OBJECTS) $(FLAGS_STAMP)
 $(ROOM_OPERATOR): $(ROOM_OPERATOR_OBJECTS) $(FLAGS_STAMP)
 	$(CXX) $(filter %.o,$^) $(LDFLAGS) -lz -o $@
 
+$(SPLASH): $(SPLASH_OBJECTS) $(FLAGS_STAMP)
+	$(CXX) $(filter %.o,$^) $(LDFLAGS) -lz -o $@
+
 $(OBJ_DIR)/%.o: $(CPP_DIR)/%.cpp $(FLAGS_STAMP)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
@@ -56,4 +64,4 @@ $(OBJ_DIR)/%.o: $(CPP_DIR)/%.cpp $(FLAGS_STAMP)
 clean:
 	rm -rf $(BUILD_DIR)
 
--include $(DSK_LS_OBJECTS:.o=.d) $(ALTO_RUN_OBJECTS:.o=.d) $(ROOM_OPERATOR_OBJECTS:.o=.d)
+-include $(DSK_LS_OBJECTS:.o=.d) $(ALTO_RUN_OBJECTS:.o=.d) $(ROOM_OPERATOR_OBJECTS:.o=.d) $(SPLASH_OBJECTS:.o=.d)

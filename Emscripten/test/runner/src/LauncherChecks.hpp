@@ -71,6 +71,7 @@ private:
   static const std::string              TEXTS_ON_THE_DESKTOP;
   static const std::string              GROUNDS_OF_THE_ICONS;
   static const std::string              BEIGE;
+  static const std::string              CREAM;
   static const std::string              WHITE;
   static const std::string              LIGHT_BLUE;
   static const std::string              CREDITS;
@@ -168,7 +169,7 @@ private:
 
   void testTheIconHasNoLightBlue(Report& report) const;
 
-  void testTheSplashHasTheBeigeOfTheAlto(Report& report) const;
+  void testTheSplashHasTheCreamOfTheDrawnAltos(Report& report) const;
 
   void testLauncherShowsTheBeigeOfTheAlto(Report& report) const;
 

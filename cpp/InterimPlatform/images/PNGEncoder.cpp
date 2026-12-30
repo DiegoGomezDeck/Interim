@@ -1,5 +1,6 @@
 #include "PNGEncoder.hpp"
 
+#include "files/Deflater.hpp"
 #include "hashing/Adler32.hpp"
 #include "hashing/CRC32.hpp"
 
@@ -9,7 +10,7 @@ const unsigned char PNGEncoder::SIGNATURE[] = { 0x89, 'P', 'N', 'G', '\r', '\n',
 std::vector<unsigned char> PNGEncoder::encode(int width, int height, const std::vector<unsigned char>& rows) {
   PNGEncoder encoder;
   encoder._png.assign(SIGNATURE, SIGNATURE + SIGNATURE_BYTES);
-  encoder.appendChunk("IHDR", header(width, height));
+  encoder.appendChunk("IHDR", header(width, height, BITS_OF_A_GRAY, GRAYSCALE));
   encoder.appendImage(width, height, rows);
   return encoder._png;
 }
@@ -17,23 +18,32 @@ std::vector<unsigned char> PNGEncoder::encode(int width, int height, const std::
 std::vector<unsigned char> PNGEncoder::encode(int width, int height, int pixelsPerMetre, const std::vector<unsigned char>& rows) {
   PNGEncoder encoder;
   encoder._png.assign(SIGNATURE, SIGNATURE + SIGNATURE_BYTES);
-  encoder.appendChunk("IHDR", header(width, height));
+  encoder.appendChunk("IHDR", header(width, height, BITS_OF_A_GRAY, GRAYSCALE));
   encoder.appendChunk("pHYs", physicalDimensions(pixelsPerMetre));
   encoder.appendImage(width, height, rows);
   return encoder._png;
 }
 
+std::vector<unsigned char> PNGEncoder::encodeColors(int width, int height, const std::vector<unsigned char>& rows) {
+  PNGEncoder encoder;
+  encoder._png.assign(SIGNATURE, SIGNATURE + SIGNATURE_BYTES);
+  encoder.appendChunk("IHDR", header(width, height, BITS_OF_A_COLOR, RGB));
+  encoder.appendChunk("IDAT", Deflater::compressed(scanlines((size_t) width * 3, height, rows)));
+  encoder.appendChunk("IEND", std::vector<unsigned char>());
+  return encoder._png;
+}
+
 void PNGEncoder::appendImage(int width, int height, const std::vector<unsigned char>& rows) {
-  appendChunk("IDAT", zlibStream(scanlines(width, height, rows)));
+  appendChunk("IDAT", zlibStream(scanlines((size_t) (width + 7) / 8, height, rows)));
   appendChunk("IEND", std::vector<unsigned char>());
 }
 
-std::vector<unsigned char> PNGEncoder::header(int width, int height) {
+std::vector<unsigned char> PNGEncoder::header(int width, int height, int bitDepth, int colorType) {
   std::vector<unsigned char> header;
   appendBigEndian(header, (unsigned int) width);
   appendBigEndian(header, (unsigned int) height);
-  header.push_back(BIT_DEPTH);
-  header.push_back(GRAYSCALE);
+  header.push_back((unsigned char) bitDepth);
+  header.push_back((unsigned char) colorType);
   header.push_back(DEFLATE);
   header.push_back(ADAPTIVE_FILTERING);
   header.push_back(NO_INTERLACE);
@@ -48,8 +58,7 @@ std::vector<unsigned char> PNGEncoder::physicalDimensions(int pixelsPerMetre) {
   return dimensions;
 }
 
-std::vector<unsigned char> PNGEncoder::scanlines(int width, int height, const std::vector<unsigned char>& rows) {
-  const size_t               rowBytes = (size_t) (width + 7) / 8;
+std::vector<unsigned char> PNGEncoder::scanlines(size_t rowBytes, int height, const std::vector<unsigned char>& rows) {
   std::vector<unsigned char> scanlines;
   for (size_t row = 0; row < (size_t) height; row++) {
     scanlines.push_back(NO_FILTER);

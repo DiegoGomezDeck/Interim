@@ -97,7 +97,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   `startLane` and `startLaneFromSnapshot`, which start one lane of the room in a Web Worker (`LaneWorker_Emscripten`), and `laneFocus`,
   `laneKeyDown`, `laneKeyUp`, `laneMouseDown`, `laneMouseUp`, `laneMouseMoved`, `laneTouchBegan`, `laneTouchMoved`, `laneTouchEnded`, `laneTouchCancelled`, `lanePaste`, `lanePowerOff`, `lanePowerOn`, `lanePause`, `laneResume` and `laneSnapshot`; `systemPROMs`; and `taskGroups`, the names of `TaskGroup::all`, which `alto-activity.js` draws a bar for; logs the `AltoBanner` as one monospace message
   to the console, on a page, not in a Worker), `html/index.html` (the lobby, the root of the site, which loads the same wasm to read the runs),
-  `html/room.html` (the page that runs the Altos of a room or a run; each canvas shows `html/splash.png`, the iOS launch splash, pixelated,
+  `html/room.html` (the page that runs the Altos of a room or a run; each canvas shows `html/splash.png`, the launch splash of iOS at 2x, scaled smoothly,
   while the page fetches and until its first `Module.onAltoActivity`, the first frame, and keeps it when the Alto cannot start; the page around them is
   plain gray, or the background of the room or run, so no dither blurs the edges of the Alto screen), `html/alto.html` (the address of a run before it opened in `room.html`: it goes there, so a saved link works), `html/interim.css` (the dark look both pages share, the lobby on
   `--beige`, the color of the Alto's plastic; `--desktop` is the 50% black and white dither of the Smalltalk desktop, which a room offers as its background: a 2 by 2 PNG drawn pixelated

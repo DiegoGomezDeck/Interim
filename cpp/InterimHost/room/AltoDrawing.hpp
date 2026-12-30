@@ -62,6 +62,10 @@ public:
 
   PageSize size() const;
 
+  double unitIn(const PageRect& body) const;
+
+  PageRect screenIn(const PageRect& body) const;
+
   ScreenPlacement drawnIn(const AltoPage& page, const ScreenPlacement& bodies) const;
 
   std::vector<DrawnBox> boxesIn(const PageRect& body) const;
