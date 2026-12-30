@@ -387,8 +387,10 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
   the key presses to `RoomInput`, `BonjourPeers_iOS` joins the `PeerCable` of a run on the cable to the other
   Interims Bonjour finds, and `InterimBundle` finds the PROMs, the runs and their restricted resources in the app.
 - `Interim/Assets.xcassets`: the app's icon, `AppIcon`, one 1024 by 1024 PNG that Xcode scales to each size, and
-  `RestingAlto`, the Alto of the rooms and Interim on a white page, 768 by 1024 pixels, painted by `./build-splash.sh`, which `RestingAltoScreen.storyboard` fits in the page, white around
-  it, while the app launches. iOS may keep showing the launch screen of an earlier build after an update, so a change of
-  the drawing gives new names to the image and to the storyboard. iOS allows a
-  launch screen 25 MB in memory, at four bytes a pixel.
+  the icon of the run list's bar, `TitleIcon`.
+- `Interim/LooseAlto.png`: the Alto of the rooms and Interim on a white page, 768 by 1024 pixels, painted by
+  `./build-splash.sh`, which `LooseAltoScreen.storyboard` fits in the page, white around it, while the app launches.
+  iOS may keep the launch screen and the asset catalog of an earlier build after an update, so the image is a file of
+  its own, out of the catalog, and a change of the drawing gives new names to the image and to the storyboard. iOS
+  allows a launch screen 25 MB in memory, at four bytes a pixel.
 - `InterimTests/`: XCTest tests, run inside the app.

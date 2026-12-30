@@ -7,7 +7,7 @@ source "${TESTS_HOME}/assertions.sh"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 PROJECT="${ROOT}/iOS/Interim.xcodeproj/project.pbxproj"
 ASSETS="${ROOT}/iOS/Interim/Assets.xcassets"
-LAUNCH_SCREEN="${ROOT}/iOS/Interim/RestingAltoScreen.storyboard"
+LAUNCH_SCREEN="${ROOT}/iOS/Interim/LooseAltoScreen.storyboard"
 
 imageNamed() {
    local contents="$1" wanted="$2"
@@ -93,18 +93,18 @@ assertEquals "Debug Release " "$(appConfigurations | cut -d ' ' -f 2 | tr '\n' '
 while read -r configuration name; do
    assertEquals "AppIcon" "$(settingOf "${configuration}" ASSETCATALOG_COMPILER_APPICON_NAME)" \
       "the app, ${name}, takes its icon from the AppIcon set"
-   assertEquals "RestingAltoScreen" "$(settingOf "${configuration}" INFOPLIST_KEY_UILaunchStoryboardName)" \
-      "the app, ${name}, shows RestingAltoScreen.storyboard while it launches"
+   assertEquals "LooseAltoScreen" "$(settingOf "${configuration}" INFOPLIST_KEY_UILaunchStoryboardName)" \
+      "the app, ${name}, shows LooseAltoScreen.storyboard while it launches"
    assertEquals "" "$(settingOf "${configuration}" INFOPLIST_KEY_UILaunchScreen_Generation)" \
       "the app, ${name}, asks for no generated, empty, launch screen"
 done < <(appConfigurations)
 
 SPLASH_NAME="$(launchScreenImage)"
-assertEquals "RestingAlto" "${SPLASH_NAME}" \
-   "the launch screen shows the RestingAlto image"
-SPLASH="${ASSETS}/${SPLASH_NAME}.imageset/$(imageNamed "${ASSETS}/${SPLASH_NAME}.imageset/Contents.json" '{"idiom": "universal"}')"
+assertEquals "LooseAlto.png" "${SPLASH_NAME}" \
+   "the launch screen shows LooseAlto.png"
+SPLASH="${ROOT}/iOS/Interim/${SPLASH_NAME}"
 assertEquals "768x1024" "$(pngSize "${SPLASH}")" \
-   "the RestingAlto set of the app's asset catalog names one splash of 768 by 1024 pixels, 3 MB in memory, far from the 25 MB that iOS allows a launch screen"
+   "the splash is a file of the app of 768 by 1024 pixels, out of the asset catalog, which iOS may keep from an earlier build, 3 MB in memory, far from the 25 MB that iOS allows a launch screen"
 assertEquals "2" "$(pngColourType "${SPLASH}")" \
    "the splash is an RGB PNG, the plastic of its Alto in beige"
 assertEquals "#ffffff" "$(firstPixel "${SPLASH}")" \

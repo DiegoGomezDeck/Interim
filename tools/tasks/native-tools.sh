@@ -13,10 +13,9 @@ runAltoWithNoScreen() {
 }
 
 buildSplash() {
-   local images="${ROOT}/iOS/Interim/Assets.xcassets/RestingAlto.imageset"
    buildTools || return
    paintSplash 2 "${ROOT}/Emscripten/InterimAppEmscripten/html/splash.png" \
-      && paintSplash 1 "${images}/RestingAlto.png"
+      && paintSplash 1 "${ROOT}/iOS/Interim/LooseAlto.png"
 }
 
 paintSplash() {

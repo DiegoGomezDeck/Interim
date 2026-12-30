@@ -12,7 +12,6 @@
 static const int                   ROWS_APART = 16;
 static const int                   ROUNDING   = 2;
 static const std::filesystem::path REPOSITORY = std::filesystem::path(__FILE__).parent_path() / ".." / ".." / ".." / "..";
-static const std::filesystem::path IOS_IMAGES = REPOSITORY / "iOS" / "Interim" / "Assets.xcassets" / "RestingAlto.imageset";
 
 static int distance(int color, int other) {
   int farthest = 0;
@@ -43,5 +42,5 @@ TEST_CASE("The splash of the web and the one of iOS are what SplashDrawing paint
     CHECK(pixelsThatDiffer(drawing, picture, scale) == 0);
   };
   check(REPOSITORY / "Emscripten" / "InterimAppEmscripten" / "html" / "splash.png", 2);
-  check(IOS_IMAGES / "RestingAlto.png", 1);
+  check(REPOSITORY / "iOS" / "Interim" / "LooseAlto.png", 1);
 }

@@ -85,7 +85,7 @@ assertRunsTheNativeTool alto-run "/somewhere/resources/restricted runs/ftp-serve
 rm -f "${SANDBOX}/tool-calls"
 answer 0 0
 runTask buildSplash > /dev/null 2>&1 || true
-IOS_SPLASH="${ROOT}/iOS/Interim/Assets.xcassets/RestingAlto.imageset/RestingAlto"
+IOS_SPLASH="${ROOT}/iOS/Interim/LooseAlto"
 assertEquals "splash-picture ${ROOT}/tools/splash/motto.png 2 ${ROOT}/Emscripten/InterimAppEmscripten/html/splash.png
 splash-picture ${ROOT}/tools/splash/motto.png 1 ${IOS_SPLASH}.png" "$(cat "${SANDBOX}/tool-calls" 2> /dev/null)" \
    "buildSplash paints the splash of the web, twice as large as its page, and the one of iOS, as large as its page"
