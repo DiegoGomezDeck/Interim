@@ -15,8 +15,8 @@ static std::ostream& operator<<(std::ostream& stream, const InfoLine& line) {
   return stream << (int) line.style() << " \"" << line.text() << "\"";
 }
 
-static const Run PINBALL("pinball.json", "Pinball", "Bounce the ball off `Pinball`'s bumpers.", "Type `Pinball` and RETURN.", "", "Alto II XM", "1K", 042, "none", "contralto2/Disks/games.dsk", "", false, false, "", false, {}, {}, {}, Background::none(), Run::AUTO_AND_BUTTON);
-static const Run BLANK("blank.json", "Blank", "", "", "", "Alto I", "3K", 042, "none", "", "", false, false, "", false, {}, {}, {}, Background::none(), Run::AUTO_AND_BUTTON);
+static const Run PINBALL("pinball.json", "Pinball", "Bounce the ball off `Pinball`'s bumpers.", "Type `Pinball` and RETURN.", "", "Alto II XM", "1K", 042, "none", "contralto2/Disks/games.dsk", "", false, false, "", false, {}, {}, {}, Background::none(), Run::AUTO_AND_BUTTON, "");
+static const Run BLANK("blank.json", "Blank", "", "", "", "Alto I", "3K", 042, "none", "", "", false, false, "", false, {}, {}, {}, Background::none(), Run::AUTO_AND_BUTTON, "");
 
 static Room twoStations() {
   return RoomJSON::read("two-stations.json", "{\"name\": \"Two stations\", \"description\": \"On a `cable`\", "
@@ -36,6 +36,10 @@ TEST_CASE("InfoText of a room says under a heading, last, where its packs and th
   CHECK(lines[1] == InfoLine(InfoStyle::HEADING, { MarkedRun("Packs and PROMs", false) }));
   CHECK(lines[2] == InfoLine(InfoStyle::TEXT, { MarkedRun("games.dsk: ContrAlto 2. The disk image, as it is there.", false) }));
   CHECK(lines[3].text().rfind("PROMs of the Alto II XM: ContrAlto 2. ", 0) == 0);
+}
+
+TEST_CASE("InfoText of a room with no pack and with ROMs of its own has no heading of where they come from") {
+  CHECK(InfoText::of(RoomJSON::read("sieve.json", "{\"roms\": \"roms/sieve\", \"drive0\": null}")).empty());
 }
 
 static InfoLine field(const std::string& name, const std::string& value) {
@@ -114,7 +118,7 @@ TEST_CASE("InfoText of an Alto of several leaves out the description and the hel
 }
 
 TEST_CASE("InfoText says whose the image of the background is, under a heading, when the room says it") {
-  const Run                   parc("parc.json", "PARC", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, "", false, {}, {}, {}, Background("#000000", "backgrounds/parc.jpg", "fill", "PARC, 2006"), Run::AUTO_AND_BUTTON);
+  const Run                   parc("parc.json", "PARC", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, "", false, {}, {}, {}, Background("#000000", "backgrounds/parc.jpg", "fill", "PARC, 2006"), Run::AUTO_AND_BUTTON, "");
   const std::vector<InfoLine> lines = InfoText::of(Room(parc));
   REQUIRE(lines.size() >= 2);
   CHECK(lines[0] == InfoLine(InfoStyle::HEADING, { MarkedRun("Background", false) }));

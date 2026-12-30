@@ -25,6 +25,9 @@ const std::string RunJSON::DOVER                = "dover";
 const std::string RunJSON::UTILITY_PORT         = "utilityPort";
 const std::string RunJSON::TRIDENT              = "trident";
 const int         RunJSON::TRIDENT_DRIVES       = 8;
+const std::string RunJSON::ROMS                 = "roms";
+const std::string RunJSON::ROMS_FOLDER          = "roms/";
+const std::string RunJSON::ROM_FOLDER_LETTERS   = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
 Run RunJSON::read(const std::string& file, const std::string& json) {
   return runOf(nameOf(file), file, objectOf(file, json));
@@ -57,7 +60,8 @@ Run RunJSON::runOf(const std::string& owner, const std::string& file, const Flat
              RunCommandsJSON::read(owner, run),
              tridents(owner, run),
              BackgroundJSON::read(owner, run),
-             power(owner, run));
+             power(owner, run),
+             roms(owner, run));
 }
 
 FlatJSONObject RunJSON::objectOf(const std::string& file, const std::string& json) {
@@ -148,6 +152,24 @@ bool RunJSON::hasTridentDrive(const FlatJSONObject& run) {
     }
   }
   return false;
+}
+
+std::string RunJSON::roms(const std::string& owner, const FlatJSONObject& run) {
+  if (!run.has(ROMS) || run.isNull(ROMS)) {
+    return NONE;
+  }
+  if (!run.hasText(ROMS) || !isROMFolder(run.text(ROMS))) {
+    throw std::invalid_argument(owner + " says " + ROMS + " " + run.said(ROMS) + ": it is " + quoted(ROMS_FOLDER) + " and the name of a folder there, of letters, digits, - and _, or null");
+  }
+  return run.text(ROMS);
+}
+
+bool RunJSON::isROMFolder(const std::string& text) {
+  return text.size() > ROMS_FOLDER.size() && text.substr(0, ROMS_FOLDER.size()) == ROMS_FOLDER && isROMFolderName(text.substr(ROMS_FOLDER.size()));
+}
+
+bool RunJSON::isROMFolderName(const std::string& name) {
+  return name.find_first_not_of(ROM_FOLDER_LETTERS) == std::string::npos;
 }
 
 std::string RunJSON::pack(const std::string& owner, const FlatJSONObject& run, const std::string& key, const std::string& named) {

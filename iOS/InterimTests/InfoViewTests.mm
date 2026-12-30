@@ -11,7 +11,7 @@
 static const CGRect INFO_AREA = { { 0, 0 }, { 300, 600 } };
 
 static Run pinballRun() {
-  return Run("pinball.json", "Pinball", "Bounce the ball off the bumpers. Type `Bravo` and RETURN.", "", "", "Alto II XM", "1K", 042, "none", "contralto2/Disks/games.dsk", "", false, false, "", false, {}, {}, {}, Background::none(), Run::AUTO_AND_BUTTON);
+  return Run("pinball.json", "Pinball", "Bounce the ball off the bumpers. Type `Bravo` and RETURN.", "", "", "Alto II XM", "1K", 042, "none", "contralto2/Disks/games.dsk", "", false, false, "", false, {}, {}, {}, Background::none(), Run::AUTO_AND_BUTTON, "");
 }
 
 @interface InfoViewTests : XCTestCase

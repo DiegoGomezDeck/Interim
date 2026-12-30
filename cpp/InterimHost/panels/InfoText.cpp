@@ -118,6 +118,9 @@ void InfoText::addCredit(std::vector<InfoLine>* lines, const std::string& credit
 }
 
 void InfoText::addOrigins(std::vector<InfoLine>* lines, const std::vector<Origin>& origins) {
+  if (origins.empty()) {
+    return;
+  }
   lines->push_back(plain(InfoStyle::HEADING, "Packs and PROMs"));
   for (const Origin& origin : origins) {
     lines->push_back(plain(InfoStyle::TEXT, origin.name() + ": " + origin.site() + ". " + origin.account()));

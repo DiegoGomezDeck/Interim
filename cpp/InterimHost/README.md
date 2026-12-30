@@ -225,7 +225,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
 - Credits (`credits/`): `Credits` introduces and lists each `Credit`: a site or a person, what it gave and the link to download it from.
   The lobby of the web and the iOS app's `CreditsViewController` show them. `Origins` says of each pack and of the PROMs where that
   very one was taken from (`Origin`): a site of the `Credits`, a link to the file or folder, and what was done to it. Both hosts list them under the
-  credits, and `Origins::of(room)`, those of the packs and PROMs of a room, with the room's name and description. A pack that a run or a room
+  credits, and `Origins::of(room)`, those of the packs and PROMs of a room, but not of an Alto with ROMs of its own, with the room's name and description. A pack that a run or a room
   names and `Origins` does not know fails `PackOriginsTest`.
 - Lobby (`panels/`): `BackToLobby` is what both hosts ask before they go back to the lobby and switch off the Alto of a run or the Altos of a
   room: the question, its warning and the title of its button. `PowerOffQuestion` is what they ask, in the same way, before they power off one Alto from its card.

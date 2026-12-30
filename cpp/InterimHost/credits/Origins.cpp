@@ -170,7 +170,10 @@ std::vector<Origin> Origins::of(const Room& room) {
     }
   }
   for (int machine = 0; machine < room.size(); machine++) {
-    addOnce(&origins, known, room.machine(machine).run().systemName());
+    const Run& run = room.machine(machine).run();
+    if (!run.hasOwnROMs()) {
+      addOnce(&origins, known, run.systemName());
+    }
   }
   return origins;
 }

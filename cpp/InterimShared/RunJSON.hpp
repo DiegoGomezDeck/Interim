@@ -25,6 +25,9 @@ private:
   static const std::string UTILITY_PORT;
   static const std::string TRIDENT;
   static const int         TRIDENT_DRIVES;
+  static const std::string ROMS;
+  static const std::string ROMS_FOLDER;
+  static const std::string ROM_FOLDER_LETTERS;
 
   static FlatJSONObject objectOf(const std::string& file, const std::string& json);
 
@@ -46,6 +49,12 @@ private:
   static std::vector<std::string> tridents(const std::string& owner, const FlatJSONObject& run);
 
   static bool hasTridentDrive(const FlatJSONObject& run);
+
+  static std::string roms(const std::string& owner, const FlatJSONObject& run);
+
+  static bool isROMFolder(const std::string& text);
+
+  static bool isROMFolderName(const std::string& name);
 
   static std::string pack(const std::string& owner, const FlatJSONObject& run, const std::string& key, const std::string& named);
 

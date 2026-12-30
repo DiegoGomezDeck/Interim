@@ -16,7 +16,7 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   than `none` (the default) or `udp`, says a `featured` other than true or false, or `commands` that are not a list of
   objects, each with a `label` and a `text`, both strings and not empty, or a `trident0` to `trident7` that is not a
   string or null; a run that names any of them has a Trident board of 8 drives (`tridents()`), one that names none has
-  none. It refuses a `utilityPort` other than `"loudspeaker"` (`hasLoudspeaker()`), `"hytype"`, the HyType printer (`printsOnHyType()`), or null, the default: nothing plugged in
+  none. It refuses `roms` that are not `roms/` and the name of a folder there, of letters, digits, - and _, or null, so none leaves `resources/roms/`. It refuses a `utilityPort` other than `"loudspeaker"` (`hasLoudspeaker()`), `"hytype"`, the HyType printer (`printsOnHyType()`), or null, the default: nothing plugged in
   (`prints()` is true of a run with a HyType or a Dover, and `hasSound()` of one with a loudspeaker or an audio DAC, and of a room with such an Alto), a
   `playsAudioDAC` other than true or false (the default), which plugs an audio DAC into its Alto for its programs to play through, and `topics`
   that are not a list of the names of `RunTopic::all()` (none by default; `TopicsJSON`), which a room says once, for all its Altos; a new topic is one more line there, with its name and its title, and a drawing by that name in each host. A
@@ -65,6 +65,7 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   and one on the diagnostics disk on the cable as hosts 101, 102 and 103, for `EtherWatch` on 103 to watch the packets of
   the Maze War of the other two; `network-control.json` puts the Gateway and two Alto IIs on `network-watch.dsk` on the cable
   as hosts 1, 101 and 102, for `GateControl` to ask the Gateway and `PupWatch` to show the packets.
+- `Run::romFolderIn` is the folder of the ROM images of its Alto: its own (`hasOwnROMs()`), which its `roms` name in `resources/roms/`, or the one of Xerox's images that the host gives.
 - A `Run` finds its packs and screenshot in the restricted resources folder (`drive0In`, `tridentsIn`, `screenshotIn`;
   a blank Trident pack needs no file; `RestrictedPath` puts a path the run gives in that folder and tells whether it is there) and asks `ResourceFiles` (Strategy; `LocalResourceFiles` looks at the device)
   whether it is available. It keeps its `system`

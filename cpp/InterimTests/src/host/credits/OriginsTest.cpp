@@ -49,3 +49,10 @@ TEST_CASE("Origins of a room leave out the blank packs and those it does not kno
   const Room room = RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"One\", \"drive0\": \"from-your-computer/0-0.dsk\", \"drive1\": null, \"trident0\": \"blank T-80\"}]}");
   CHECK(namesOf(Origins::of(room)) == std::vector<std::string>({ "PROMs of the Alto II XM" }));
 }
+
+TEST_CASE("Origins of a room leave out the PROMs of an Alto with ROMs of its own, which come from Interim") {
+  const Room own  = RoomJSON::read("x.json", "{\"roms\": \"roms/sieve\", \"drive0\": null}");
+  const Room both = RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"One\", \"roms\": \"roms/sieve\", \"drive0\": null}, {\"label\": \"Two\", \"system\": \"Alto I\", \"drive0\": null}]}");
+  CHECK(Origins::of(own).empty());
+  CHECK(namesOf(Origins::of(both)) == std::vector<std::string>({ "PROMs of the Alto I" }));
+}

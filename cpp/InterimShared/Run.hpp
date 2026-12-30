@@ -33,6 +33,7 @@ private:
   const std::vector<std::string> _tridents;
   const Background               _background;
   const std::string              _power;
+  const std::string              _roms;
 
 public:
   static const std::string AUTO_AND_BUTTON;
@@ -44,7 +45,7 @@ public:
   Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
       const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,
       const std::string& drive1, bool featured, bool printsOnDover, const std::string& utilityPort, bool playsAudioDAC, const std::vector<std::string>& topics,
-      const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents, const Background& background, const std::string& power);
+      const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents, const Background& background, const std::string& power, const std::string& roms);
 
   const std::string& file() const;
 
@@ -108,9 +109,15 @@ public:
 
   bool hasPowerButton() const;
 
+  const std::string& roms() const;
+
+  bool hasOwnROMs() const;
+
   bool hasTridentBoard() const;
 
   const std::vector<std::string>& tridents() const;
+
+  std::string romFolderIn(const std::string& folder, const std::string& xeroxROMFolder) const;
 
   std::string drive0In(const std::string& restricted) const;
 

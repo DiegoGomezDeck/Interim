@@ -375,3 +375,20 @@ TEST_CASE("RunJSON refuses a drive 0 or 1 that is neither a pack nor null, as it
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"drive0\": []}"), "the run x.json says drive0 a list: it names the pack of drive 0, or null", std::invalid_argument);
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"drive0\": null, \"drive1\": false}"), "the run x.json says drive1 false: it names the pack of drive 1, or null", std::invalid_argument);
 }
+
+TEST_CASE("RunJSON reads \"roms\" as the folder of the run's own ROM images; runs without it, or with null, use those of Xerox") {
+  const Run sieve = RunJSON::read("sieve.json", "{\"roms\": \"roms/sieve\", \"drive0\": null}");
+  CHECK(sieve.hasOwnROMs());
+  CHECK(sieve.roms() == "roms/sieve");
+  CHECK(RunJSON::read("x.json", "{\"roms\": \"roms/Sieve-2_b\", \"drive0\": null}").roms() == "roms/Sieve-2_b");
+  CHECK_FALSE(RunJSON::read("bare.json", BARE_RUN).hasOwnROMs());
+  CHECK_FALSE(RunJSON::read("x.json", "{\"roms\": null, \"drive0\": null}").hasOwnROMs());
+}
+
+TEST_CASE("RunJSON refuses roms that are not the name of a folder of resources/roms/") {
+  for (const std::string& roms : { "\"sieve\"", "\"roms/\"", "\"roms\"", "\"\"", "\"/roms/sieve\"", "\"roms/..\"", "\"roms/../restricted\"", "\"roms/%2e%2e\"", "\"roms/sieve/\"", "\"roms/a/b\"", "\"restricted/roms\"", "true" }) {
+    CAPTURE(roms);
+    CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"roms\": " + roms + ", \"drive0\": null}"),
+                         ("the run x.json says roms " + roms + ": it is \"roms/\" and the name of a folder there, of letters, digits, - and _, or null").c_str(), std::invalid_argument);
+  }
+}

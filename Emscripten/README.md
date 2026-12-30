@@ -281,6 +281,11 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
   the Alto has a row of lights for each drive with a pack. What the Alto writes on a Trident pack
   lasts until the next reset: there is no Download pack for them yet. Any other value is a problem:
   `the run runs/x.json says trident2 true: it names a Trident pack, or null`.
+- `roms`: optional, the folder of the Alto's own ROM images, relative to `resources/`: `"roms/sieve"`, for microcode written for Interim, with
+  nothing of Xerox. The folder is in `resources/roms/`, in git, and has the images flat, with the names of its `system`: `U55`, `U64`, `U65`, `U63`, `U53`,
+  `U60`, `U61`, `U62`, `C0` ... `C3` and `ACSOURCE.OLD` for an Alto II XM. With no `roms`, or null, the images are those of Xerox (see below). Each
+  machine of a room says its own. Any other value is a problem:
+  `the run runs/x.json says roms "sieve": it is "roms/" and the name of a folder there, of letters, digits, - and _, or null`.
 - `featured`: optional, also in a room, `true` for a run the lobby and the iOS app's list show before the user asks for all of them;
   `false` when absent. Any other value is a problem: the lobby and the iOS app leave the run out and say
   `the run runs/x.json says featured "yes": it is true or false`, and `room.html` does not start it, saying the same.
@@ -396,7 +401,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 The runs with Pinball (`pinball.json`, `games.json`, `gamesb.json`, `netboot-games.json` and `alto-boots.json`) also have
 `"utilityPort": "loudspeaker"`, the loudspeaker Pinball sounds through (see "Sound").
 
-The PROMs always come from `restricted/contralto2/ROM/`: the system's folder (`AltoII/U55`... `C3`, or
+The PROMs of a run with no `roms` come from `restricted/contralto2/ROM/`: the system's folder (`AltoII/U55`... `C3`, or
 `AltoI/00_23.BIN`... `37_23.BIN` and `C0_23.BIN`... `C3_23.BIN`, as `Module.systemPROMs` names them) and the dispatch
 PROM it names as `dispatch`: `ACSOURCE.OLD`, the Alto II 2KCTL.U3, for the Alto II XM, and `ACSOURCE.NEW`, the Alto I's DP14,
 for the Alto I.

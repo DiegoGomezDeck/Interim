@@ -15,7 +15,7 @@ const std::string Run::HYTYPE          = "hytype";
 Run::Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
          const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,
          const std::string& drive1, bool featured, bool printsOnDover, const std::string& utilityPort, bool playsAudioDAC, const std::vector<std::string>& topics,
-         const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents, const Background& background, const std::string& power) :
+         const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents, const Background& background, const std::string& power, const std::string& roms) :
   _file(file),
   _name(name),
   _description(description),
@@ -35,7 +35,8 @@ Run::Run(const std::string& file, const std::string& name, const std::string& de
   _commands(commands),
   _tridents(tridents),
   _background(background),
-  _power(power)
+  _power(power),
+  _roms(roms)
 {
 }
 
@@ -76,11 +77,11 @@ int Run::hostAddress() const {
 }
 
 Run Run::onHostAddress(int hostAddress) const {
-  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, _background, _power);
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, _background, _power, _roms);
 }
 
 Run Run::onBackground(const Background& background) const {
-  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, background, _power);
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, background, _power, _roms);
 }
 
 const std::string& Run::ethernet() const {
@@ -108,7 +109,7 @@ bool Run::hasDrive1() const {
 }
 
 Run Run::withPacks(const std::string& drive0, const std::string& drive1) const {
-  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, drive0, drive1, _featured, _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, _background, _power);
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, drive0, drive1, _featured, _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, _background, _power, _roms);
 }
 
 bool Run::featured() const {
@@ -163,12 +164,24 @@ bool Run::hasPowerButton() const {
   return _power != AUTO;
 }
 
+const std::string& Run::roms() const {
+  return _roms;
+}
+
+bool Run::hasOwnROMs() const {
+  return !_roms.empty();
+}
+
 bool Run::hasTridentBoard() const {
   return !_tridents.empty();
 }
 
 const std::vector<std::string>& Run::tridents() const {
   return _tridents;
+}
+
+std::string Run::romFolderIn(const std::string& folder, const std::string& xeroxROMFolder) const {
+  return hasOwnROMs() ? RestrictedPath::in(folder, _roms) : xeroxROMFolder;
 }
 
 std::string Run::drive0In(const std::string& restricted) const {

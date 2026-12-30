@@ -89,7 +89,7 @@ static const PageRect IPAD_LANDSCAPE(0, 0, 1194, 834);
 static const double   PIXELS_PER_POINT = 2;
 
 static Run runOnTheCable() {
-  return Run("cable.json", "On the cable", "", "", "", "Alto II XM", "1K", 0101, "udp", "", "", false, false, "", false, {}, {}, {}, Background::none(), Run::AUTO_AND_BUTTON);
+  return Run("cable.json", "On the cable", "", "", "", "Alto II XM", "1K", 0101, "udp", "", "", false, false, "", false, {}, {}, {}, Background::none(), Run::AUTO_AND_BUTTON, "");
 }
 
 static const int          STEPS_TO_MEASURE      = 21;

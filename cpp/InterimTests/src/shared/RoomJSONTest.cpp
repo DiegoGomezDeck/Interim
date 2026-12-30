@@ -267,3 +267,11 @@ TEST_CASE("RoomJSON reads a room as one that has sound when any of its Altos has
   CHECK(RoomJSON::read("two.json", "{\"machines\": [{\"label\": \"One\", \"drive0\": null}, {\"label\": \"Two\", \"playsAudioDAC\": true, \"drive0\": null}]}").hasSound());
   CHECK_FALSE(RoomJSON::read("two.json", "{\"machines\": [{\"label\": \"One\", \"drive0\": null}, {\"label\": \"Two\", \"drive0\": null}]}").hasSound());
 }
+
+TEST_CASE("RoomJSON gives each machine of a room its own ROMs or those of Xerox, as it says") {
+  const Room room = RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"Sieve\", \"roms\": \"roms/sieve\", \"drive0\": null}, {\"label\": \"Xerox\", \"drive0\": null}]}");
+  CHECK(room.machine(0).run().roms() == "roms/sieve");
+  CHECK_FALSE(room.machine(1).run().hasOwnROMs());
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"One\", \"roms\": \"sieve\", \"drive0\": null}]}"),
+                       "machine 1 of the room x.json says roms \"sieve\": it is \"roms/\" and the name of a folder there, of letters, digits, - and _, or null", std::invalid_argument);
+}
