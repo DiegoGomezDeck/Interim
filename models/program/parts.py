@@ -76,10 +76,16 @@ def part(parent, name, mesh, paint, bevel=0, pictures=(), carve=(), smooth=35, s
     colour(item.data, paint)
     unwrap(item.data, paint, pictures)
     item.data.transform(Matrix.Scale(MILLIMETRE, 4))
-    item.data.shade_smooth()
-    item.data.set_sharp_from_angle(angle=math.radians(smooth))
+    shade(item, smooth)
     item.parent = parent
     return item
+
+
+def shade(item, smooth):
+    item.data.shade_smooth()
+    item.data.set_sharp_from_angle(angle=math.radians(smooth))
+    item.modifiers.new('large faces stay flat', 'WEIGHTED_NORMAL').keep_sharp = True
+    apply_modifiers(item)
 
 
 def to_blender(name, mesh):
@@ -105,11 +111,15 @@ def subtract(item, cutter):
     bpy.context.scene.collection.objects.link(tool)
     change = item.modifiers.new('carve', 'BOOLEAN')
     change.operation, change.solver, change.object = 'DIFFERENCE', 'EXACT', tool
-    bpy.context.view_layer.update()
-    carved = bpy.data.meshes.new_from_object(item.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    item.modifiers.clear()
-    item.data = carved
+    apply_modifiers(item)
     bpy.data.objects.remove(tool)
+
+
+def apply_modifiers(item):
+    bpy.context.view_layer.update()
+    changed = bpy.data.meshes.new_from_object(item.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    item.modifiers.clear()
+    item.data = changed
 
 
 def colour(data, paint):
@@ -182,6 +192,7 @@ def lettering(parent, name, text, paint, size, at, turn=(0, 0, 0), align='CENTER
     colour(data, paint)
     unwrap(data, paint, ())
     data.transform(Matrix.Scale(MILLIMETRE, 4))
+    data.shade_flat()
     item.parent = parent
     return item
 

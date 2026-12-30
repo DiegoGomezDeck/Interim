@@ -1,5 +1,6 @@
 import itertools
 import json
+import math
 import pathlib
 import random
 import re
@@ -72,6 +73,20 @@ def extent(name):
     bpy.context.view_layer.update()
     corners = [corner for item in solids(name) for corner in corners_of(item)]
     return [(min(c[i] for c in corners), max(c[i] for c in corners)) for i in range(3)]
+
+
+def has_a_bent_face(data):
+    largest_beside = np.zeros((len(data.vertices), 2))
+    for face in data.polygons:
+        for vertex in face.vertices:
+            largest_beside[vertex] = sorted((*largest_beside[vertex], face.area))[1:]
+    return any(
+        face.area > 20 * largest_beside[data.loops[corner].vertex_index][0]
+        and face.normal.angle(data.corner_normals[corner].vector, 0) > math.radians(5)
+        for face in data.polygons
+        for corner in face.loop_indices
+        if face.area == largest_beside[data.loops[corner].vertex_index][1]
+    )
 
 
 class ModelTest(unittest.TestCase):
@@ -171,6 +186,10 @@ class ModelTest(unittest.TestCase):
                 if all(edge.is_manifold for edge in work.edges):
                     self.assertGreater(work.calc_volume(signed=True), 0, item.name)
                 work.free()
+
+    def test_a_rounded_edge_does_not_bend_the_light_of_the_flat_face_beside_it(self):
+        bent = {item.name for item in bpy.data.objects if item.type == 'MESH' and has_a_bent_face(item.data)}
+        self.assertEqual(set(), bent)
 
     def test_every_face_has_colour_and_place_in_the_texture(self):
         for item in bpy.data.objects:
