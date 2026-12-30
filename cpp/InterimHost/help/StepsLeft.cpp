@@ -1,5 +1,7 @@
 #include "help/StepsLeft.hpp"
 
+#include "TextPrefix.hpp"
+
 
 const std::string StepsLeft::SKIPPED         = "\n  <li data-skipped=\"";
 const std::string StepsLeft::ONLY            = "\n  <li data-only=\"";
@@ -104,7 +106,7 @@ bool StepsLeft::isOfThisStart(const std::string& snapshots) const {
 
 std::string StepsLeft::nameOf(const std::string& snapshotFile) {
   const std::string name = snapshotFile.substr(snapshotFile.rfind('/') + 1);
-  return name.substr(0, name.rfind(EXTENSION));
+  return TextPrefix::upTo(name, name.rfind(EXTENSION));
 }
 
 bool StepsLeft::isKnown(const std::string& fragment, const std::string& snapshot) {

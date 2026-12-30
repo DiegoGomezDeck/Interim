@@ -1,6 +1,7 @@
 #include "help/HelpPage.hpp"
 
 #include "SharedConversions.hpp"
+#include "TextPrefix.hpp"
 #include "help/HelpHTML.hpp"
 #include "help/MoreCommands.hpp"
 #include "panels/MarkedText.hpp"
@@ -133,7 +134,7 @@ std::string HelpPage::fragmentOf(const Room& room, const std::string& demo) cons
 }
 
 HelpTurns HelpPage::turnsOf(const Room& room, const std::string& demo) const {
-  return wholeTextOf(_help->text(demo.substr(0, demo.rfind('.')) + TEXT_EXTENSION)).startedFrom(_snapshotFile).turns(labelsOf(room));
+  return wholeTextOf(_help->text(TextPrefix::upTo(demo, demo.rfind('.')) + TEXT_EXTENSION)).startedFrom(_snapshotFile).turns(labelsOf(room));
 }
 
 std::string HelpPage::stepsOf(const Room& room, const std::string& demo, int turn) const {

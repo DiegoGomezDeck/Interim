@@ -4,6 +4,7 @@
 #include "room/SearchedText.hpp"
 #include "session/SpeedText.hpp"
 #include "SharedMath.hpp"
+#include "TextPrefix.hpp"
 
 
 static const std::string PREFIX            = "Interim: ";
@@ -23,7 +24,7 @@ std::string LogText::rounded(double number) {
 }
 
 std::string LogText::version(const std::string& version) {
-  const std::string line = version.substr(0, version.find('\n'));
+  const std::string line = TextPrefix::upTo(version, version.find('\n'));
   return of(line.empty() ? line : SearchedText::folded(line.substr(0, 1)) + line.substr(1));
 }
 
