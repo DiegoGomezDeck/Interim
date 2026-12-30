@@ -9,6 +9,7 @@
 
 #include "Run.hpp"
 #include "panels/PrintTrayLayout.hpp"
+#include "printing/SheetCountText.hpp"
 
 static const CGFloat BUTTON_RADIUS    = 9;
 static const CGFloat BUTTON_SIZE      = 14;
@@ -100,8 +101,7 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
 }
 
 - (NSString*)countText {
-  const NSUInteger sheets = _thumbnails.count;
-  return sheets == 0 ? @"No sheets yet" : sheets == 1 ? @"1 sheet" : [NSString stringWithFormat:@"%lu sheets", (unsigned long) sheets];
+  return [NSString stringWithUTF8String:SheetCountText::of((int) _thumbnails.count).c_str()];
 }
 
 - (void)numberThePages {

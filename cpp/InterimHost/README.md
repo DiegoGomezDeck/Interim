@@ -131,6 +131,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
 - Printed sheets (`printing/`): `SheetPixels` stands a Dover sheet (`cpp/Interim/dover/PrintedPage`) up as the paper comes out, 1-bit rows with 0 for black: the
   first scan-line is the leftmost column and its first bit the bottom pixel. `SheetsPDF` writes sheets, byte by byte to a `ByteSink`, as a PDF 1.4 of Letter
   pages, each sheet's rows an uncompressed 1-bit image placed at its bits per inch from the bottom left corner, not scaled to fit.
+  `SheetCountText` says how many sheets an Alto printed.
 - Activity (`activity/`): `AltoHardwareActivity`, `DiabloLights`, `TaskTitle` (the name and the manual's title of each task), `TaskGroup` (emulator, disk, display...; `all` lists them in the order a host shows them), `HeadsPlace` (where the heads of a drive are, as text), `ActivityJSON` (one frame
   for the card of the web) and `ActivityReport` (the same frame for the card of the iOS app: an `ActivityGroup` for each bar, with its share of the cycles, an `ActivityDrive`
   for each drive, with its lamps and heads, and the `ActivityDetail`s of the emulator, the tasks and the DAC). `AltoHardwareActivity::groupPercent` gives the shares
