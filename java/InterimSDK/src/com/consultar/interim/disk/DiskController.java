@@ -12,68 +12,66 @@ import com.consultar.interim.words.Word16Field;
 
 public class DiskController {
 
-   private static final long        STSKENA_NANOSECONDS = 2 * AltoTiming.NOMINAL_CYCLE_NANOSECONDS;
-   private static final long        WAKEKWD_NANOSECONDS = AltoTiming.NOMINAL_CYCLE_NANOSECONDS;
-   private static final long        WDALLOW_NANOSECONDS = 2 * AltoTiming.NOMINAL_CYCLE_NANOSECONDS;
-   private static final long        SECLATE_NANOSECONDS = 86000;
-   private static final long        READY_NANOSECONDS   = 2070000;
-   private static final long        ADDRACK_NANOSECONDS = 35000;
-   private static final long        TIMEOUT_NANOSECONDS = 69000;
-   private static final int         SECTOR_SHIFT        = 12;
-   private static final short       SECTOR_BITS         = (short) 0170000;
-   private static final short       S_4_TO_7            = (short) 07400;
-   private static final short       SEEKFAIL            = (short) 0200;
-   private static final short       SEEK                = (short) 0100;
-   private static final short       NOTRDY              = (short) 040;
-   private static final short       DATALATE            = (short) 020;
-   private static final short       CHSM                = (short) 04;
-   private static final short       S_12_14_15          = (short) 013;
-   private static final short       FATAL_ERRORS        = (short) (DiskController.SEEKFAIL & 0xFFFF | DiskController.NOTRDY & 0xFFFF
-         | DiskController.DATALATE & 0xFFFF);
-   private static final short       ERROR_LATCHES       = (short) (DiskController.SEEKFAIL & 0xFFFF | DiskController.NOTRDY & 0xFFFF
-         | DiskController.DATALATE & 0xFFFF | DiskController.CHSM & 0xFFFF);
-   private static final Word16Field A_14                = new Word16Field(1, 1);
-   private static final Word16Field A_15                = new Word16Field(0, 1);
-   private static final Word16Field XFEROFF             = new Word16Field(14, 1);
-   private static final Word16Field WDINHIB             = new Word16Field(13, 1);
-   private static final Word16Field WFFO                = new Word16Field(11, 1);
-   private static final Word16Field SENDADR             = new Word16Field(10, 1);
+   private static final long STSKENA_NANOSECONDS = 2 * AltoTiming.NOMINAL_CYCLE_NANOSECONDS;
+   private static final long WAKEKWD_NANOSECONDS = AltoTiming.NOMINAL_CYCLE_NANOSECONDS;
+   private static final long WDALLOW_NANOSECONDS = 2 * AltoTiming.NOMINAL_CYCLE_NANOSECONDS;
+   private static final long SECLATE_NANOSECONDS = 86000;
+   private static final long READY_NANOSECONDS = 2070000;
+   private static final long ADDRACK_NANOSECONDS = 35000;
+   private static final long TIMEOUT_NANOSECONDS = 69000;
+   private static final int SECTOR_SHIFT = 12;
+   private static final short SECTOR_BITS = (short) 0170000;
+   private static final short S_4_TO_7 = (short) 07400;
+   private static final short SEEKFAIL = (short) 0200;
+   private static final short SEEK = (short) 0100;
+   private static final short NOTRDY = (short) 040;
+   private static final short DATALATE = (short) 020;
+   private static final short CHSM = (short) 04;
+   private static final short S_12_14_15 = (short) 013;
+   private static final short FATAL_ERRORS = (short) (DiskController.SEEKFAIL & 0xFFFF | DiskController.NOTRDY & 0xFFFF | DiskController.DATALATE & 0xFFFF);
+   private static final short ERROR_LATCHES = (short) (DiskController.SEEKFAIL & 0xFFFF | DiskController.NOTRDY & 0xFFFF | DiskController.DATALATE & 0xFFFF | DiskController.CHSM & 0xFFFF);
+   private static final Word16Field A_14 = new Word16Field(1, 1);
+   private static final Word16Field A_15 = new Word16Field(0, 1);
+   private static final Word16Field XFEROFF = new Word16Field(14, 1);
+   private static final Word16Field WDINHIB = new Word16Field(13, 1);
+   private static final Word16Field WFFO = new Word16Field(11, 1);
+   private static final Word16Field SENDADR = new Word16Field(10, 1);
 
-   private final Scheduler       _scheduler;
+   private final Scheduler _scheduler;
    private final PriorityEncoder _wakeups;
-   private DiskSectorPulse       _sectorPulse;
-   private DiskWordTime          _wordTime;
-   private DiskCarry             _carry;
-   private DiskSeclate           _seclateTime;
-   private DiskReadyOneShot      _readyOneShotEnd;
-   private DiskSeekEnd           _drive0SeekEnd;
-   private DiskSeekEnd           _drive1SeekEnd;
-   private DiskStrobon           _strobonTime;
-   private DiskSTSKENA           _stskenaTime;
-   private DiskWAKEKWDT          _wakekwdtTime;
-   private DiabloDrive           _drive0;
-   private DiabloDrive           _drive1;
-   private DiabloDrive           _selectedDrive;
-   private int                   _sector;
-   private int                   _sectorWordTime;
-   private int                   _wordTimesLeft;
-   private short                 _kstat;
-   private boolean               _seclate;
-   private boolean               _readyOneShot;
-   private boolean               _xferoff;
-   private boolean               _wdinhib;
-   private boolean               _wffo;
-   private boolean               _sendadr;
-   private boolean               _bitCounterEnabled;
-   private boolean               _wdinit;
-   private boolean               _wddone;
-   private boolean               _kdataLoaded;
-   private boolean               _syncWordWritten;
-   private short                 _inputData;
-   private short                 _kdata;
-   private KADR                  _kadr;
-   private boolean               _strobon;
-   private boolean               _restore;
+   private DiskSectorPulse _sectorPulse;
+   private DiskWordTime _wordTime;
+   private DiskCarry _carry;
+   private DiskSeclate _seclateTime;
+   private DiskReadyOneShot _readyOneShotEnd;
+   private DiskSeekEnd _drive0SeekEnd;
+   private DiskSeekEnd _drive1SeekEnd;
+   private DiskStrobon _strobonTime;
+   private DiskSTSKENA _stskenaTime;
+   private DiskWAKEKWDT _wakekwdtTime;
+   private DiabloDrive _drive0;
+   private DiabloDrive _drive1;
+   private DiabloDrive _selectedDrive;
+   private int _sector;
+   private int _sectorWordTime;
+   private int _wordTimesLeft;
+   private short _kstat;
+   private boolean _seclate;
+   private boolean _readyOneShot;
+   private boolean _xferoff;
+   private boolean _wdinhib;
+   private boolean _wffo;
+   private boolean _sendadr;
+   private boolean _bitCounterEnabled;
+   private boolean _wdinit;
+   private boolean _wddone;
+   private boolean _kdataLoaded;
+   private boolean _syncWordWritten;
+   private short _inputData;
+   private short _kdata;
+   private KADR _kadr;
+   private boolean _strobon;
+   private boolean _restore;
 
    private void setKSTAT(short bits) {
       _kstat = Word16.fromInt(_kstat & 0xFFFF | bits & 0xFFFF);
@@ -112,15 +110,15 @@ public class DiskController {
    }
 
    private void nextSector() {
-      _sector          = (_sector + 1) % DiskAddress.TRACK_SECTORS;
-      _kstat           = Word16.fromInt((_kstat & 0xFFFF & ~(DiskController.SECTOR_BITS & 0xFFFF)) | (_sector << DiskController.SECTOR_SHIFT));
+      _sector = (_sector + 1) % DiskAddress.TRACK_SECTORS;
+      _kstat = Word16.fromInt((_kstat & 0xFFFF & ~(DiskController.SECTOR_BITS & 0xFFFF)) | (_sector << DiskController.SECTOR_SHIFT));
       _syncWordWritten = false;
       _selectedDrive.selectSector(_sector);
    }
 
    private void startWordTimes(long sinceSectorPulse, long skew) {
       _sectorWordTime = Conversions.lowIntOf(sinceSectorPulse / wordNanoseconds());
-      _wordTimesLeft  = Conversions.lowIntOf((_selectedDrive.model().sectorNanoseconds() - sinceSectorPulse) / wordNanoseconds());
+      _wordTimesLeft = Conversions.lowIntOf((_selectedDrive.model().sectorNanoseconds() - sinceSectorPulse) / wordNanoseconds());
       _scheduler.reschedule(_wordTime, AltoTiming.schedulerNanoseconds(wordNanoseconds()) - skew);
    }
 
@@ -132,9 +130,10 @@ public class DiskController {
       if (wordDone && _wdinhib) {
          _wddone = true;
       }
-      else if (wordDone) {
-         _scheduler.reschedule(_wakekwdtTime, DiskController.WAKEKWD_NANOSECONDS);
-      }
+      else
+         if (wordDone) {
+            _scheduler.reschedule(_wakekwdtTime, DiskController.WAKEKWD_NANOSECONDS);
+         }
    }
 
    private boolean rwGates() {
@@ -147,21 +146,23 @@ public class DiskController {
          if (!_xferoff && _kadr.isWrite()) {
             writeWord();
          }
-         else if (!_xferoff) {
-            _inputData = word;
-         }
+         else
+            if (!_xferoff) {
+               _inputData = word;
+            }
       }
       if (!_kadr.isWrite() && !_wffo && (word & 0xFFFF) == (DiabloDrive.SYNC_WORD & 0xFFFF)) {
          _bitCounterEnabled = true;
       }
-      else if (_kadr.isWrite() && _wffo && (_kdata & 0xFFFF) == (DiabloDrive.SYNC_WORD & 0xFFFF) && !_syncWordWritten) {
-         startRecordWrite();
-      }
+      else
+         if (_kadr.isWrite() && _wffo && (_kdata & 0xFFFF) == (DiabloDrive.SYNC_WORD & 0xFFFF) && !_syncWordWritten) {
+            startRecordWrite();
+         }
    }
 
    private void writeWord() {
       if (_kdataLoaded) {
-         _inputData   = _kdata;
+         _inputData = _kdata;
          _kdataLoaded = false;
       }
       if (_syncWordWritten) {
@@ -206,8 +207,7 @@ public class DiskController {
       if (cylinder == _selectedDrive.cylinder()) {
          return;
       }
-      _scheduler.schedule(seekEndOf(_selectedDrive),
-                          AltoTiming.schedulerNanoseconds(DiabloDrive.seekNanoseconds(Math.abs(cylinder - _selectedDrive.cylinder()))));
+      _scheduler.schedule(seekEndOf(_selectedDrive), AltoTiming.schedulerNanoseconds(DiabloDrive.seekNanoseconds(Math.abs(cylinder - _selectedDrive.cylinder()))));
       _selectedDrive.startSeek(cylinder);
    }
 
@@ -237,41 +237,41 @@ public class DiskController {
    }
 
    public DiskController(Scheduler scheduler, PriorityEncoder wakeups) {
-      _scheduler         = scheduler;
-      _wakeups           = wakeups;
-      _sectorPulse       = new DiskSectorPulse();
-      _wordTime          = new DiskWordTime();
-      _carry             = new DiskCarry();
-      _seclateTime       = new DiskSeclate();
-      _readyOneShotEnd   = new DiskReadyOneShot();
-      _drive0SeekEnd     = new DiskSeekEnd();
-      _drive1SeekEnd     = new DiskSeekEnd();
-      _strobonTime       = new DiskStrobon();
-      _stskenaTime       = new DiskSTSKENA();
-      _wakekwdtTime      = new DiskWAKEKWDT();
-      _drive0            = new DiabloDrive();
-      _drive1            = new DiabloDrive();
-      _selectedDrive     = _drive0;
-      _sector            = 0;
-      _sectorWordTime    = 0;
-      _wordTimesLeft     = 0;
-      _kstat             = (short) 0;
-      _seclate           = false;
-      _readyOneShot      = false;
-      _xferoff           = true;
-      _wdinhib           = true;
-      _wffo              = false;
-      _sendadr           = false;
+      _scheduler = scheduler;
+      _wakeups = wakeups;
+      _sectorPulse = new DiskSectorPulse();
+      _wordTime = new DiskWordTime();
+      _carry = new DiskCarry();
+      _seclateTime = new DiskSeclate();
+      _readyOneShotEnd = new DiskReadyOneShot();
+      _drive0SeekEnd = new DiskSeekEnd();
+      _drive1SeekEnd = new DiskSeekEnd();
+      _strobonTime = new DiskStrobon();
+      _stskenaTime = new DiskSTSKENA();
+      _wakekwdtTime = new DiskWAKEKWDT();
+      _drive0 = new DiabloDrive();
+      _drive1 = new DiabloDrive();
+      _selectedDrive = _drive0;
+      _sector = 0;
+      _sectorWordTime = 0;
+      _wordTimesLeft = 0;
+      _kstat = (short) 0;
+      _seclate = false;
+      _readyOneShot = false;
+      _xferoff = true;
+      _wdinhib = true;
+      _wffo = false;
+      _sendadr = false;
       _bitCounterEnabled = false;
-      _wdinit            = false;
-      _wddone            = false;
-      _kdataLoaded       = false;
-      _syncWordWritten   = false;
-      _inputData         = (short) 0;
-      _kdata             = (short) 0;
-      _kadr              = new KADR();
-      _strobon           = false;
-      _restore           = false;
+      _wdinit = false;
+      _wddone = false;
+      _kdataLoaded = false;
+      _syncWordWritten = false;
+      _inputData = (short) 0;
+      _kdata = (short) 0;
+      _kadr = new KADR();
+      _strobon = false;
+      _restore = false;
    }
 
    public final void loadPack(DiskUnit unit, DiskPack pack) {
@@ -320,33 +320,34 @@ public class DiskController {
    }
 
    public final void loadKDATA(short bus) {
-      _kdata       = bus;
+      _kdata = bus;
       _kdataLoaded = true;
    }
 
    public final void loadKADR(short bus) {
       _kadr.load(bus);
       _syncWordWritten = false;
-      _selectedDrive   = drive(DiskController.A_14.isSetIn(_kdata) ? DiskUnit.DP1 : DiskUnit.DP0);
-      _selectedDrive.selectHead(DiskAddress.fromRDA(_kdata).head());
+      _selectedDrive = drive(DiskController.A_14.isSetIn(_kdata) ? DiskUnit.DP1 : DiskUnit.DP0);
+      _selectedDrive.selectHead(DiskAddress.headOf(_kdata));
       _restore = DiskController.A_15.isSetIn(_kdata);
       sampleREADY();
    }
 
    public final void loadKCOMM(short bus) {
       final boolean wasInhibited = _wdinhib;
-      _xferoff           = DiskController.XFEROFF.isSetIn(bus);
-      _wdinhib           = DiskController.WDINHIB.isSetIn(bus);
-      _wffo              = DiskController.WFFO.isSetIn(bus);
-      _sendadr           = DiskController.SENDADR.isSetIn(bus);
+      _xferoff = DiskController.XFEROFF.isSetIn(bus);
+      _wdinhib = DiskController.WDINHIB.isSetIn(bus);
+      _wffo = DiskController.WFFO.isSetIn(bus);
+      _sendadr = DiskController.SENDADR.isSetIn(bus);
       _bitCounterEnabled = _wffo;
       if (_wdinhib) {
          _wdinit = true;
          _wakeups.removeWakeup(Task.KWD);
       }
-      else if (wasInhibited && _wddone) {
-         _scheduler.reschedule(_wakekwdtTime, DiskController.WDALLOW_NANOSECONDS);
-      }
+      else
+         if (wasInhibited && _wddone) {
+            _scheduler.reschedule(_wakekwdtTime, DiskController.WDALLOW_NANOSECONDS);
+         }
    }
 
    public final void clrstat() {
@@ -408,7 +409,7 @@ public class DiskController {
    }
 
    public final void strobe() {
-      seek(_sendadr && !_restore ? DiskAddress.fromRDA(_kdata).cylinder() : 0);
+      seek(_sendadr && !_restore ? DiskAddress.cylinderOf(_kdata) : 0);
    }
 
    public final boolean strobon() {
@@ -513,24 +514,24 @@ public class DiskController {
       reader.openSection("drive 1");
       _drive1.restoreFrom(reader);
       reader.closeSection();
-      _selectedDrive     = reader.readBool("selectsDrive1", _selectedDrive == _drive1) ? _drive1 : _drive0;
-      _sector            = reader.readInt("sector", _sector);
-      _sectorWordTime    = reader.readInt("sectorWordTime", _sectorWordTime);
-      _wordTimesLeft     = reader.readInt("wordTimesLeft", _wordTimesLeft);
-      _kstat             = reader.readWord("KSTAT", _kstat);
-      _seclate           = reader.readBool("SECLATE", _seclate);
-      _readyOneShot      = reader.readBool("readyOneShot", _readyOneShot);
-      _xferoff           = reader.readBool("XFEROFF", _xferoff);
-      _wdinhib           = reader.readBool("WDINHIB", _wdinhib);
-      _wffo              = reader.readBool("WFFO", _wffo);
-      _sendadr           = reader.readBool("SENDADR", _sendadr);
+      _selectedDrive = reader.readBool("selectsDrive1", _selectedDrive == _drive1) ? _drive1 : _drive0;
+      _sector = reader.readInt("sector", _sector);
+      _sectorWordTime = reader.readInt("sectorWordTime", _sectorWordTime);
+      _wordTimesLeft = reader.readInt("wordTimesLeft", _wordTimesLeft);
+      _kstat = reader.readWord("KSTAT", _kstat);
+      _seclate = reader.readBool("SECLATE", _seclate);
+      _readyOneShot = reader.readBool("readyOneShot", _readyOneShot);
+      _xferoff = reader.readBool("XFEROFF", _xferoff);
+      _wdinhib = reader.readBool("WDINHIB", _wdinhib);
+      _wffo = reader.readBool("WFFO", _wffo);
+      _sendadr = reader.readBool("SENDADR", _sendadr);
       _bitCounterEnabled = reader.readBool("bitCounterEnabled", _bitCounterEnabled);
-      _wdinit            = reader.readBool("WDINIT", _wdinit);
-      _wddone            = reader.readBool("WDDONE", _wddone);
-      _kdataLoaded       = reader.readBool("kdataLoaded", _kdataLoaded);
-      _syncWordWritten   = reader.readBool("syncWordWritten", _syncWordWritten);
-      _inputData         = reader.readWord("inputData", _inputData);
-      _kdata             = reader.readWord("KDATA", _kdata);
+      _wdinit = reader.readBool("WDINIT", _wdinit);
+      _wddone = reader.readBool("WDDONE", _wddone);
+      _kdataLoaded = reader.readBool("kdataLoaded", _kdataLoaded);
+      _syncWordWritten = reader.readBool("syncWordWritten", _syncWordWritten);
+      _inputData = reader.readWord("inputData", _inputData);
+      _kdata = reader.readWord("KDATA", _kdata);
       _kadr.restoreFrom(reader);
       _strobon = reader.readBool("STROBON", _strobon);
       _restore = reader.readBool("restore", _restore);
