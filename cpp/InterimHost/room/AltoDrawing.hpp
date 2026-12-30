@@ -47,6 +47,8 @@ private:
 
   void addDesk(double left);
 
+  void addBaseOfTheMonitor(double left);
+
   void addKeys(double left);
 
   void addMouse(double left);

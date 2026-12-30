@@ -133,12 +133,17 @@ PageRect AltoDrawing::secondDriveIn(const PageRect& cabinet) {
 }
 
 void AltoDrawing::addDesk(double left) {
-  add(PageRect(left + 145, 379, 180, 41), 0, CHARCOAL, OUTLINE);
-  add(PageRect(left, 415, BASE_WIDTH, 80), 4, DrawingColors::SHADE, OUTLINE);
+  addBaseOfTheMonitor(left);
   addMouse(left);
   add(keyboardAt(left), KEYBOARD_CORNER, CREAM, OUTLINE);
   addKeys(left + (BASE_WIDTH - KEYBOARD_WIDTH) / 2);
   addMonitor(left);
+}
+
+void AltoDrawing::addBaseOfTheMonitor(double left) {
+  add(PageRect(left, 322, BASE_WIDTH, 170), 6, CREAM, OUTLINE);
+  add(PageRect(left + 15, 378, KEYBOARD_WIDTH, 40), 3, CHARCOAL, 0);
+  add(PageRect(left + 175, 378, 120, 9), 0, INK, 0);
 }
 
 PageRect AltoDrawing::keyboardAt(double left) {

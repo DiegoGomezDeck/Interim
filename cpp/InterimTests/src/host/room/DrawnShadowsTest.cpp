@@ -64,14 +64,14 @@ TEST_CASE("RoomStage paints the shadows of an Alto and its devices before them, 
   const std::string alto = "{\"label\": \"One\", \"drive0\": null, \"playsAudioDAC\": true, \"utilityPort\": \"loudspeaker\"}";
   const std::vector<DrawnBox> withKeyboard = drawingOf(alto, AltoPortrait::WITH_KEYBOARD);
   const std::vector<DrawnBox> shadows      = shadowsIn(withKeyboard);
-  REQUIRE(shadows.size() == 6);
+  REQUIRE(shadows.size() == 5);
   for (size_t box = 0; box < withKeyboard.size(); box++) {
     CHECK(withKeyboard[box].isAShadow() == (box < shadows.size()));
   }
-  CHECK(shadowsIn(drawingOf(alto, AltoPortrait::WHOLE)).size() == 9);
+  CHECK(shadowsIn(drawingOf(alto, AltoPortrait::WHOLE)).size() == 8);
 }
 
 TEST_CASE("RoomStage paints the shadows of a Dover before it, under those of its Alto") {
   const std::vector<DrawnBox> drawing = drawingOf("{\"label\": \"One\", \"drive0\": null, \"printer\": \"dover\"}", AltoPortrait::WITH_KEYBOARD);
-  CHECK(shadowsIn(drawing).size() == 9);
+  CHECK(shadowsIn(drawing).size() == 8);
 }

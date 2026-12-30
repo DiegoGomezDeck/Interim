@@ -35,6 +35,43 @@ static int countOf(int color, const std::vector<DrawnBox>& boxes) {
   return count;
 }
 
+static std::vector<DrawnBox> withKeyboard() {
+  return AltoDrawing::of(AltoPortrait::WITH_KEYBOARD, ALTO, false).boxesIn(PageRect(0, 0, 554, 525));
+}
+
+static DrawnBox boxOf(double width, double height, int color, const std::vector<DrawnBox>& boxes) {
+  for (const DrawnBox& box : boxes) {
+    if (box.color() == color && !box.isAShadow() && box.rect().width() == doctest::Approx(width) && box.rect().height() == doctest::Approx(height)) {
+      return box;
+    }
+  }
+  FAIL("no box of ", width, " by ", height);
+  return boxes.front();
+}
+
+static bool isInside(const PageRect& rect, const PageRect& other) {
+  const double rounds = 1e-6;
+  return rect.minX() >= other.minX() - rounds && rect.minY() >= other.minY() - rounds && rect.maxX() <= other.maxX() + rounds && rect.maxY() <= other.maxY() + rounds;
+}
+
+TEST_CASE("AltoDrawing shows the whole base of the monitor, which comes up behind the keyboard and holds it between its sides") {
+  for (const std::vector<DrawnBox>& boxes : { wholeAlto(false), withKeyboard() }) {
+    const PageRect base     = boxOf(470, 170, DrawingColors::CREAM, boxes).rect();
+    const PageRect monitor  = boxOf(310, 385, DrawingColors::CREAM, boxes).rect();
+    const PageRect keyboard = boxOf(440, 134, DrawingColors::CREAM, boxes).rect();
+    CHECK(base.minY() < monitor.maxY());
+    CHECK(base.maxY() > keyboard.minY());
+    CHECK(base.minX() < keyboard.minX());
+    CHECK(base.maxX() > keyboard.maxX());
+  }
+}
+
+TEST_CASE("AltoDrawing leaves nothing of an Alto out of its body") {
+  for (const DrawnBox& box : wholeAlto(true)) {
+    CHECK((box.isAShadow() || isInside(box.rect(), BODY)));
+  }
+}
+
 TEST_CASE("AltoDrawing vents the cabinet with rows of six short slots, fewer rows under a second drive") {
   const std::vector<PageRect> one = slotsOf(wholeAlto(false));
   const std::vector<PageRect> two = slotsOf(wholeAlto(true));
