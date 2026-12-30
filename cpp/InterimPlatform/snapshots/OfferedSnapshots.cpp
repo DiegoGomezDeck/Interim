@@ -3,7 +3,7 @@
 #include <exception>
 
 
-OfferedSnapshots::OfferedSnapshots(const Room& room, const std::string& restricted, const OriginalPacks& packs, const PROMImages* proms, const ResourceFiles* files) :
+OfferedSnapshots::OfferedSnapshots(const Room& room, const std::string& restricted, const OriginalPacks& packs, const InstalledPROMs& proms, const ResourceFiles* files) :
   _room(room),
   _restricted(restricted),
   _packs(packs),
@@ -36,7 +36,7 @@ const std::string& OfferedSnapshots::refusal(int index) const {
 std::unique_ptr<RoomSnapshot> OfferedSnapshots::open(int index) {
   try {
     std::unique_ptr<RoomSnapshot> opened = std::make_unique<RoomSnapshot>(_packs.putBackIn(RoomSnapshot(file(index)), _room));
-    opened->requirePROMs(*_proms);
+    opened->requirePROMs(_room, _proms);
     return opened;
   }
   catch (const std::exception& refused) {

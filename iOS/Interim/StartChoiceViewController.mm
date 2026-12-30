@@ -8,7 +8,7 @@
 
 #include "ResourceFiles.hpp"
 #include "Room.hpp"
-#include "files/PROMImageFiles.hpp"
+#include "files/InstalledPROMs.hpp"
 #include "log/LogText.hpp"
 #include "panels/MarkedText.hpp"
 #include "panels/StartText.hpp"
@@ -42,22 +42,22 @@ static NSString* textOf(const std::string& text) {
 }
 
 @implementation StartChoiceViewController {
-  std::unique_ptr<const Room>          _room;
-  std::unique_ptr<const UserSnapshots> _user;
-  const ResourceFiles*                 _files;
-  std::unique_ptr<const OriginalPacks> _packs;
-  std::unique_ptr<const PROMImages>    _proms;
-  std::unique_ptr<OfferedSnapshots>    _named;
-  std::unique_ptr<OfferedSnapshots>    _saved;
-  __weak id<StartChoiceDelegate>       _delegate;
-  dispatch_queue_t                     _reading;
+  std::unique_ptr<const Room>           _room;
+  std::unique_ptr<const UserSnapshots>  _user;
+  const ResourceFiles*                  _files;
+  std::unique_ptr<const OriginalPacks>  _packs;
+  std::unique_ptr<const InstalledPROMs> _proms;
+  std::unique_ptr<OfferedSnapshots>     _named;
+  std::unique_ptr<OfferedSnapshots>     _saved;
+  __weak id<StartChoiceDelegate>        _delegate;
+  dispatch_queue_t                      _reading;
   NSMutableDictionary<NSString*, NSArray<UIImage*>*>* _screens;
   NSMutableDictionary<NSString*, NSString*>*          _notes;
 }
 
 - (instancetype)initWithRoom:(const Room&)room
                   restricted:(const std::string&)restricted
-                  promFolder:(const std::string&)promFolder
+                       proms:(const InstalledPROMs&)proms
                         user:(const UserSnapshots&)user
                        files:(const ResourceFiles*)files
                     delegate:(id<StartChoiceDelegate>)delegate {
@@ -67,8 +67,8 @@ static NSString* textOf(const std::string& text) {
     _user      = std::make_unique<const UserSnapshots>(user);
     _files     = files;
     _packs     = std::make_unique<const OriginalPacks>(restricted);
-    _proms     = std::make_unique<const PROMImageFiles>(promFolder);
-    _named     = std::make_unique<OfferedSnapshots>(room, restricted, *_packs, _proms.get(), files);
+    _proms     = std::make_unique<const InstalledPROMs>(proms);
+    _named     = std::make_unique<OfferedSnapshots>(room, restricted, *_packs, *_proms, files);
     _delegate  = delegate;
     _reading   = dispatch_queue_create(QUEUE, dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INITIATED, 0));
     _screens   = [NSMutableDictionary dictionary];
@@ -120,7 +120,7 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (void)listTheUsers {
-  _saved = std::make_unique<OfferedSnapshots>(_room->withSnapshots(_user->all()), _user->folder(), *_packs, _proms.get(), _files);
+  _saved = std::make_unique<OfferedSnapshots>(_room->withSnapshots(_user->all()), _user->folder(), *_packs, *_proms, _files);
 }
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView*)tableView {

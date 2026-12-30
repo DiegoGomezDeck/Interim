@@ -23,6 +23,7 @@
 #include "disk/DiskUnit.hpp"
 #include "dover/PrintedPage.hpp"
 #include "files/DiskPackFile.hpp"
+#include "files/InstalledPROMs.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "fakes/LogSinkSpy.hpp"
@@ -112,19 +113,19 @@ private:
 
 public:
   explicit SteppedInterim_iOS(const Run& run) :
-    Interim_iOS(InterimBundle::promFolder(), Room(run), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST, [[SoundEngineFake alloc] init], &_logged),
+    Interim_iOS(InterimBundle::installedPROMs(), Room(run), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST, [[SoundEngineFake alloc] init], &_logged),
     _nowMillis(0)
   {
   }
 
   explicit SteppedInterim_iOS(const Room& room) :
-    Interim_iOS(InterimBundle::promFolder(), room, StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST, [[SoundEngineFake alloc] init], &_logged),
+    Interim_iOS(InterimBundle::installedPROMs(), room, StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST, [[SoundEngineFake alloc] init], &_logged),
     _nowMillis(0)
   {
   }
 
   SteppedInterim_iOS(const Room& room, const RoomSnapshot& snapshot) :
-    Interim_iOS(InterimBundle::promFolder(), room, StartFromSnapshot(snapshot), RoomThreads::HOST, [[SoundEngineFake alloc] init], &_logged),
+    Interim_iOS(InterimBundle::installedPROMs(), room, StartFromSnapshot(snapshot), RoomThreads::HOST, [[SoundEngineFake alloc] init], &_logged),
     _nowMillis(0)
   {
   }
@@ -391,14 +392,26 @@ static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
 
 - (void)testPlugsTheAltoOfARunOnTheUDPCableIntoAPeerCableOnAPortOfItsOwn {
   LogSinkSpy  logged;
-  Interim_iOS interim(InterimBundle::promFolder(), Room(runOnTheCable()), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST, [[SoundEngineFake alloc] init], &logged);
+  Interim_iOS interim(InterimBundle::installedPROMs(), Room(runOnTheCable()), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST, [[SoundEngineFake alloc] init], &logged);
   XCTAssertTrue(interim.peerCable() != nullptr);
   XCTAssertGreaterThan(interim.peerCable()->localPort(), 0);
 }
 
+- (void)testRunsAnAltoWithTheROMsThatItsRunNamesWhereThereAreNoneOfXerox {
+  NSString* const resources = [NSTemporaryDirectory() stringByAppendingPathComponent:@"InterimTests-OwnROMs"];
+  NSString* const roms      = [resources stringByAppendingPathComponent:@"roms"];
+  [NSFileManager.defaultManager removeItemAtPath:resources error:nil];
+  [NSFileManager.defaultManager createDirectoryAtPath:roms withIntermediateDirectories:YES attributes:nil error:nil];
+  [NSFileManager.defaultManager copyItemAtPath:@(InterimBundle::promFolder().c_str()) toPath:[roms stringByAppendingPathComponent:@"sieve"] error:nil];
+  const Room  room = RoomJSON::read("sieve.json", "{\"roms\": \"roms/sieve\", \"drive0\": null}");
+  LogSinkSpy  logged;
+  Interim_iOS interim(InstalledPROMs(resources.UTF8String, "nowhere"), room, StartFromScratch("nowhere"), RoomThreads::HOST, [[SoundEngineFake alloc] init], &logged);
+  XCTAssertFalse(interim.machine(0)->isOff());
+}
+
 - (void)testLeavesTheAltoOfARunOnNoCableUnplugged {
   LogSinkSpy  logged;
-  Interim_iOS interim(InterimBundle::promFolder(), Room(TestRuns::blank()), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST, [[SoundEngineFake alloc] init], &logged);
+  Interim_iOS interim(InterimBundle::installedPROMs(), Room(TestRuns::blank()), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST, [[SoundEngineFake alloc] init], &logged);
   XCTAssertTrue(interim.peerCable() == nullptr);
 }
 
@@ -503,7 +516,7 @@ static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
 
 - (void)testRunsEachAltoOfARoomWithNoCableOnTheThreadOfItsLaneWithNoStepOfTheHost {
   LogSinkSpy  logged;
-  Interim_iOS interim(InterimBundle::promFolder(), musicAndXmsmallRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, [[SoundEngineFake alloc] init], &logged);
+  Interim_iOS interim(InterimBundle::installedPROMs(), musicAndXmsmallRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, [[SoundEngineFake alloc] init], &logged);
   NSDate*     giveUp = [NSDate dateWithTimeIntervalSinceNow:LANE_SECONDS];
   while ((interim.machine(0)->screenView().screenLayer.contents == nil || interim.machine(1)->screenView().screenLayer.contents == nil) && giveUp.timeIntervalSinceNow > 0) {
     [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:MAIN_QUEUE_POLL_SECONDS]];
@@ -514,7 +527,7 @@ static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
 
 - (void)testRunsTheAltosOnTheCableOfARoomOnTheThreadOfTheirOneLaneWithNoStepOfTheHost {
   LogSinkSpy  logged;
-  Interim_iOS interim(InterimBundle::promFolder(), twoStationsRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, [[SoundEngineFake alloc] init], &logged);
+  Interim_iOS interim(InterimBundle::installedPROMs(), twoStationsRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, [[SoundEngineFake alloc] init], &logged);
   NSDate*     giveUp = [NSDate dateWithTimeIntervalSinceNow:LANE_SECONDS];
   while ((interim.machine(0)->screenView().screenLayer.contents == nil || interim.machine(1)->screenView().screenLayer.contents == nil) && giveUp.timeIntervalSinceNow > 0) {
     [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:MAIN_QUEUE_POLL_SECONDS]];
@@ -525,7 +538,7 @@ static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
 
 - (void)testStopsTheAltosOnTheThreadsOfTheLanesWhileItIsPausedAndRunsThemOnAfterwards {
   LogSinkSpy  logged;
-  Interim_iOS interim(InterimBundle::promFolder(), musicAndXmsmallRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, [[SoundEngineFake alloc] init], &logged);
+  Interim_iOS interim(InterimBundle::installedPROMs(), musicAndXmsmallRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, [[SoundEngineFake alloc] init], &logged);
   untilTheAltoPasses(interim, 0);
   interim.pause();
   const long long cycles = interim.machine(0)->cycles();
@@ -539,7 +552,7 @@ static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
 
 - (void)testStopsTheThreadsOfTheLanesOnceItIsSwitchedOff {
   LogSinkSpy  logged;
-  Interim_iOS interim(InterimBundle::promFolder(), musicAndXmsmallRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, [[SoundEngineFake alloc] init], &logged);
+  Interim_iOS interim(InterimBundle::installedPROMs(), musicAndXmsmallRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, [[SoundEngineFake alloc] init], &logged);
   NSDate*     giveUp = [NSDate dateWithTimeIntervalSinceNow:LANE_SECONDS];
   while (![interim.machine(0)->cardView().statusLabel.text containsString:@"Mcycles/s"] && giveUp.timeIntervalSinceNow > 0) {
     [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:MAIN_QUEUE_POLL_SECONDS]];
@@ -561,7 +574,7 @@ static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
 
 - (void)testStepsARoomOfOneOnTheHostThreadThoughAskedForLaneThreads {
   LogSinkSpy  logged;
-  Interim_iOS interim(InterimBundle::promFolder(), Room(xmsmallRun()), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, [[SoundEngineFake alloc] init], &logged);
+  Interim_iOS interim(InterimBundle::installedPROMs(), Room(xmsmallRun()), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, [[SoundEngineFake alloc] init], &logged);
   untilTheMainQueueIsDrained();
   XCTAssertNil(interim.screenView().screenLayer.contents);
   interim.step();
@@ -703,7 +716,7 @@ static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
 - (void)testTakesASnapshotOfARoomWhoseLanesRunOnTheirThreads {
   const Room  room = twoStationsRoom();
   LogSinkSpy  logged;
-  Interim_iOS interim(InterimBundle::promFolder(), room, StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, [[SoundEngineFake alloc] init], &logged);
+  Interim_iOS interim(InterimBundle::installedPROMs(), room, StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, [[SoundEngineFake alloc] init], &logged);
   [NSThread sleepForTimeInterval:SECONDS_OF_SOME_FRAMES];
   XCTAssertEqual(interim.snapshot().refusalFor(room), "");
   const long long cycles = interim.machine(0)->cycles();

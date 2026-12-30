@@ -15,6 +15,10 @@ std::string InterimBundle::promFolder() {
   return folder("proms");
 }
 
+InstalledPROMs InterimBundle::installedPROMs() {
+  return InstalledPROMs(rootFolder(), promFolder());
+}
+
 std::string InterimBundle::runFolder() {
   return folder("runs");
 }

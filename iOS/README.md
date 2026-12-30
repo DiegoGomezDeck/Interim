@@ -385,7 +385,7 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
   changes of focus `SceneDelegate` follows, in the page its `EdgePanelsController` leaves free, and the room's `InfoView` in the
   right panel, and hands
   the key presses to `RoomInput`, `BonjourPeers_iOS` joins the `PeerCable` of a run on the cable to the other
-  Interims Bonjour finds, and `InterimBundle` finds the PROMs, the runs and their restricted resources in the app.
+  Interims Bonjour finds, and `InterimBundle` finds the PROMs (`InstalledPROMs`: those of Xerox in `proms/`, those that a run names with `roms` in `roms/`), the runs and their restricted resources in the app.
 - `Interim/Assets.xcassets`: the app's icon, `AppIcon`, one 1024 by 1024 PNG that Xcode scales to each size, and
   the icon of the run list's bar, `TitleIcon`.
 - `Interim/LooseAlto.png`: the Alto of the rooms and Interim on a white page, 768 by 1024 pixels, painted by

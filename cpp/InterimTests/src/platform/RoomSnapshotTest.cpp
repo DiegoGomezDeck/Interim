@@ -3,10 +3,11 @@
 #include "Room.hpp"
 #include "RoomJSON.hpp"
 #include "dover/PrintedPage.hpp"
+#include "fakes/AltoIIPROMFolderFake.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/MillisClockFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
-#include "files/PROMImageFiles.hpp"
+#include "files/InstalledPROMs.hpp"
 #include "help/SnapshotNotes.hpp"
 #include "platform/TemporaryFolder.hpp"
 #include "running/ConsoleSessionHost.hpp"
@@ -31,6 +32,8 @@ static const std::string STATION_103 = "{\"drive0\": null, \"label\": \"Three\",
 static const std::string PLAIN       = "{\"drive0\": null, \"label\": \"Alone\"}";
 static const std::string THREE_K     = "{\"drive0\": null, \"controlRAM\": \"3K\", \"label\": \"Alone\"}";
 static const std::string THREE_K_101 = "{\"drive0\": null, \"controlRAM\": \"3K\", \"label\": \"One\", \"hostAddress\": \"101\"}";
+
+static const InstalledPROMs NO_PROMS("nowhere", "nowhere");
 
 static Room roomOf(const std::string& machines) {
   return RoomJSON::read("some.json", "{\"machines\": [" + machines + "]}");
@@ -275,12 +278,26 @@ TEST_CASE("RoomSnapshot has the PROMs of every Alto, so it opens where there are
 }
 
 TEST_CASE("RoomSnapshot saved without the PROMs says so when they are not here either") {
-  const RoomSnapshot   light = RoomSnapshot::from(snapshotOf(PLAIN).withoutPROMs().bytes());
-  const PROMImagesFake here  = AltoIIPROMImagesFake::running();
+  const RoomSnapshot    light = RoomSnapshot::from(snapshotOf(PLAIN).withoutPROMs().bytes());
+  const Room            room  = roomOf(PLAIN);
+  const TemporaryFolder folder;
+  AltoIIPROMFolderFake::writeRunning(folder.path());
   CHECK_FALSE(light.hasPROMs());
-  CHECK_NOTHROW(light.requirePROMs(here));
-  CHECK_NOTHROW(snapshotOf(PLAIN).requirePROMs(PROMImageFiles("nowhere")));
-  CHECK_THROWS_WITH_AS(light.requirePROMs(PROMImageFiles("nowhere")), "the ROMs of the Alto II XM are not here, and this snapshot does not carry them", std::runtime_error);
+  CHECK_NOTHROW(light.requirePROMs(room, InstalledPROMs("nowhere", folder.path())));
+  CHECK_NOTHROW(snapshotOf(PLAIN).requirePROMs(room, NO_PROMS));
+  CHECK_THROWS_WITH_AS(light.requirePROMs(room, NO_PROMS), "the ROMs of the Alto II XM are not here, and this snapshot does not carry them", std::runtime_error);
+}
+
+TEST_CASE("RoomSnapshot saved without the PROMs asks for each Alto those of its machine in the room, its own or Xerox's") {
+  const std::string     own   = R"json({"label": "Own", "hostAddress": "102", "roms": "roms/sieve", "drive0": null})json";
+  const Room            room  = roomOf(STATION_101 + ", " + own);
+  const RoomSnapshot    light = snapshotOf(STATION_101 + ", " + own).withoutPROMs();
+  const TemporaryFolder folder;
+  AltoIIPROMFolderFake::writeRunning(folder.file("xerox"));
+  CHECK_THROWS_AS(light.requirePROMs(room, InstalledPROMs(folder.path(), folder.file("xerox"))), std::runtime_error);
+  AltoIIPROMFolderFake::writeRunningFlat(folder.file("roms/sieve"));
+  CHECK_NOTHROW(light.requirePROMs(room, InstalledPROMs(folder.path(), folder.file("xerox"))));
+  CHECK_THROWS_AS(light.requirePROMs(room, InstalledPROMs(folder.path(), "nowhere")), std::runtime_error);
 }
 
 static void printSheet(RunSession* session, unsigned short firstWord, int bitsPerInch) {

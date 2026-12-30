@@ -16,12 +16,12 @@
 
 static const int ANY_FREE_PORT = 0;
 
-InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Room& room, int machine, const RoomStart& start, MillisClock* clock, RoomLock* lock, RoomLog* log, LogSink* sink) :
+InterimMachine_iOS::InterimMachine_iOS(const InstalledPROMs& proms, const Room& room, int machine, const RoomStart& start, MillisClock* clock, RoomLock* lock, RoomLog* log, LogSink* sink) :
   _index(machine),
   _run(room.machine(machine).run()),
   _clock(clock),
   _log(log),
-  _proms(promFolder),
+  _proms(proms.of(_run)),
   _peerCableLog(sink),
   _peerCable(peerCableFor(_run, &_peerCableLog)),
   _bonjourPeers(bonjourPeersOf(_peerCable.get())),

@@ -1,6 +1,8 @@
 #ifndef InterimBundle_hpp
 #define InterimBundle_hpp
 
+#include "files/InstalledPROMs.hpp"
+
 #include <string>
 
 
@@ -12,6 +14,8 @@ public:
   static std::string rootFolder();
 
   static std::string promFolder();
+
+  static InstalledPROMs installedPROMs();
 
   static std::string runFolder();
 

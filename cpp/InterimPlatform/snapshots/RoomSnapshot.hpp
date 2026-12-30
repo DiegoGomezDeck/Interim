@@ -2,6 +2,7 @@
 #define RoomSnapshot_hpp
 
 #include "Room.hpp"
+#include "files/InstalledPROMs.hpp"
 #include "help/SnapshotNotes.hpp"
 #include "snapshots/MachineSnapshot.hpp"
 #include "snapshots/NamedBlocks.hpp"
@@ -84,7 +85,7 @@ public:
 
   bool hasPROMs() const;
 
-  void requirePROMs(const PROMImages& installed) const;
+  void requirePROMs(const Room& today, const InstalledPROMs& installed) const;
 
   std::string refusalFor(const Room& room) const;
 

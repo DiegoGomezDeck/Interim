@@ -4,7 +4,7 @@
 #include "NamedSnapshot.hpp"
 #include "ResourceFiles.hpp"
 #include "Room.hpp"
-#include "cpu/PROMImages.hpp"
+#include "files/InstalledPROMs.hpp"
 #include "snapshots/OriginalPacks.hpp"
 #include "snapshots/RoomSnapshot.hpp"
 
@@ -18,12 +18,12 @@ private:
   const Room                       _room;
   const std::string                _restricted;
   const OriginalPacks              _packs;
-  const PROMImages* const          _proms;
+  const InstalledPROMs             _proms;
   const std::vector<NamedSnapshot> _snapshots;
   std::vector<std::string>         _refusals;
 
 public:
-  OfferedSnapshots(const Room& room, const std::string& restricted, const OriginalPacks& packs, const PROMImages* proms, const ResourceFiles* files);
+  OfferedSnapshots(const Room& room, const std::string& restricted, const OriginalPacks& packs, const InstalledPROMs& proms, const ResourceFiles* files);
 
   int size() const;
 

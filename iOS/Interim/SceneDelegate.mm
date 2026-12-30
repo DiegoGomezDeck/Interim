@@ -28,7 +28,6 @@
 #include "RunCatalogue.hpp"
 #include "RunText.hpp"
 #include "files/LocalResourceFiles.hpp"
-#include "files/PROMImageFiles.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "help/HelpPage.hpp"
 #include "log/LogText.hpp"
@@ -212,7 +211,7 @@ static const char* const VERSION_FILE = "shared/version.html";
   try {
     const RoomSnapshot saved(file.fileSystemRepresentation);
     const RoomSnapshot opened = OriginalPacks(InterimBundle::restrictedFolder()).putBackIn(saved, saved.roomFile().room());
-    opened.requirePROMs(PROMImageFiles(InterimBundle::promFolder()));
+    opened.requirePROMs(saved.roomFile().room(), InterimBundle::installedPROMs());
     [self leaveAndStart:opened named:file.lastPathComponent.stringByDeletingPathExtension];
   }
   catch (const std::exception& refused) {
@@ -276,7 +275,7 @@ static const char* const VERSION_FILE = "shared/version.html";
     [self startFromScratch];
     return;
   }
-  StartChoiceViewController* choice = [[StartChoiceViewController alloc] initWithRoom:room restricted:InterimBundle::restrictedFolder() promFolder:InterimBundle::promFolder() user:[self userSnapshots] files:&_files delegate:self];
+  StartChoiceViewController* choice = [[StartChoiceViewController alloc] initWithRoom:room restricted:InterimBundle::restrictedFolder() proms:InterimBundle::installedPROMs() user:[self userSnapshots] files:&_files delegate:self];
   [(UINavigationController*) self.window.rootViewController pushViewController:choice animated:YES];
 }
 
@@ -306,7 +305,7 @@ static const char* const VERSION_FILE = "shared/version.html";
 
 - (void)start:(const RoomStart&)start from:(const std::string&)snapshotFile called:(const std::string&)snapshotName help:(const std::string&)help {
   _snapshotName                  = snapshotName;
-  _interim                       = std::make_shared<Interim_iOS>(InterimBundle::promFolder(), _chosen->room(), start, RoomThreads::LANES, [self soundEngine], &_log);
+  _interim                       = std::make_shared<Interim_iOS>(InterimBundle::installedPROMs(), _chosen->room(), start, RoomThreads::LANES, [self soundEngine], &_log);
   _alto                          = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView() input:[self input]];
   _alto.delegate                 = self;
   _guide                         = std::make_unique<TurnGuide>(_helpFolder.get(), _chosen->room(), _chosen->name(), snapshotFile);

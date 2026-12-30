@@ -221,9 +221,11 @@ bool RoomSnapshot::hasPROMs() const {
   return true;
 }
 
-void RoomSnapshot::requirePROMs(const PROMImages& installed) const {
-  for (const MachineSnapshot& machine : _machines) {
-    machine.promsOr(installed);
+void RoomSnapshot::requirePROMs(const Room& today, const InstalledPROMs& installed) const {
+  const Room                          room     = roomOr(today);
+  const std::vector<MachineSnapshot>& machines = machinesFor(room);
+  for (int machine = 0; machine < room.size(); machine++) {
+    machines[(size_t) machine].promsOr(installed.of(room.machine(machine).run()));
   }
 }
 

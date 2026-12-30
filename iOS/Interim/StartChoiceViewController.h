@@ -4,6 +4,7 @@
 
 #include <string>
 
+class InstalledPROMs;
 class NamedSnapshot;
 class ResourceFiles;
 class Room;
@@ -24,7 +25,7 @@ class UserSnapshots;
 
 - (instancetype)initWithRoom:(const Room&)room
                   restricted:(const std::string&)restricted
-                  promFolder:(const std::string&)promFolder
+                       proms:(const InstalledPROMs&)proms
                         user:(const UserSnapshots&)user
                        files:(const ResourceFiles*)files
                     delegate:(id<StartChoiceDelegate>)delegate NS_DESIGNATED_INITIALIZER;

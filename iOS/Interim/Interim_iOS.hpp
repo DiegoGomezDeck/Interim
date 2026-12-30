@@ -51,14 +51,14 @@ private:
 
   static std::unique_ptr<RoomRunner> runnerOf(const Room& room, RoomThreads threads, FrameTimers* timers);
 
-  static std::vector<std::unique_ptr<InterimMachine_iOS>> machinesOf(const std::string& promFolder, const Room& room, const RoomStart& start, MillisClock* clock, RoomLock* lock, RoomLog* log, LogSink* sink);
+  static std::vector<std::unique_ptr<InterimMachine_iOS>> machinesOf(const InstalledPROMs& proms, const Room& room, const RoomStart& start, MillisClock* clock, RoomLock* lock, RoomLog* log, LogSink* sink);
 
   std::vector<RunningMachine*> runningMachines() const;
 
   RunSessions runSessions() const;
 
 public:
-  Interim_iOS(const std::string& promFolder, const Room& room, const RoomStart& start, RoomThreads threads, id<SoundEngine> soundEngine, LogSink* sink);
+  Interim_iOS(const InstalledPROMs& proms, const Room& room, const RoomStart& start, RoomThreads threads, id<SoundEngine> soundEngine, LogSink* sink);
 
   Interim_iOS(const Interim_iOS&) = delete;
 

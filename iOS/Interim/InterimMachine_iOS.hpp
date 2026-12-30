@@ -4,7 +4,8 @@
 #include "BonjourPeers_iOS.hpp"
 #include "Room.hpp"
 #include "Run.hpp"
-#include "files/PROMImageFiles.hpp"
+#include "files/InstalledPROMs.hpp"
+#include "files/ROMFolderPROMs.hpp"
 #include "log/LogSink.hpp"
 #include "log/RoomLog.hpp"
 #include "network/PeerCable.hpp"
@@ -32,7 +33,7 @@ private:
   const Run                                _run;
   MillisClock* const                       _clock;
   RoomLog* const                           _log;
-  const PROMImageFiles                     _proms;
+  const ROMFolderPROMs                     _proms;
   PeerCableLog                             _peerCableLog;
   const std::unique_ptr<PeerCable>         _peerCable;
   const std::unique_ptr<BonjourPeers_iOS>  _bonjourPeers;
@@ -59,7 +60,7 @@ private:
   static void onTheMainThread(dispatch_block_t show);
 
 public:
-  InterimMachine_iOS(const std::string& promFolder, const Room& room, int machine, const RoomStart& start, MillisClock* clock, RoomLock* lock, RoomLog* log, LogSink* sink);
+  InterimMachine_iOS(const InstalledPROMs& proms, const Room& room, int machine, const RoomStart& start, MillisClock* clock, RoomLock* lock, RoomLog* log, LogSink* sink);
 
   InterimMachine_iOS(const InterimMachine_iOS&) = delete;
 
