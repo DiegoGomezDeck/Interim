@@ -7,7 +7,7 @@ source "${TESTS_HOME}/assertions.sh"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 PROJECT="${ROOT}/iOS/Interim.xcodeproj/project.pbxproj"
 ASSETS="${ROOT}/iOS/Interim/Assets.xcassets"
-LAUNCH_SCREEN="${ROOT}/iOS/Interim/AltoAtRestScreen.storyboard"
+LAUNCH_SCREEN="${ROOT}/iOS/Interim/RestingAltoScreen.storyboard"
 
 imageNamed() {
    local contents="$1" wanted="$2"
@@ -93,24 +93,22 @@ assertEquals "Debug Release " "$(appConfigurations | cut -d ' ' -f 2 | tr '\n' '
 while read -r configuration name; do
    assertEquals "AppIcon" "$(settingOf "${configuration}" ASSETCATALOG_COMPILER_APPICON_NAME)" \
       "the app, ${name}, takes its icon from the AppIcon set"
-   assertEquals "AltoAtRestScreen" "$(settingOf "${configuration}" INFOPLIST_KEY_UILaunchStoryboardName)" \
-      "the app, ${name}, shows AltoAtRestScreen.storyboard while it launches"
+   assertEquals "RestingAltoScreen" "$(settingOf "${configuration}" INFOPLIST_KEY_UILaunchStoryboardName)" \
+      "the app, ${name}, shows RestingAltoScreen.storyboard while it launches"
    assertEquals "" "$(settingOf "${configuration}" INFOPLIST_KEY_UILaunchScreen_Generation)" \
       "the app, ${name}, asks for no generated, empty, launch screen"
 done < <(appConfigurations)
 
 SPLASH_NAME="$(launchScreenImage)"
-assertEquals "AltoAtRest" "${SPLASH_NAME}" \
-   "the launch screen shows the AltoAtRest image"
-for scale in 2 3; do
-   SPLASH="${ASSETS}/${SPLASH_NAME}.imageset/$(imageNamed "${ASSETS}/${SPLASH_NAME}.imageset/Contents.json" "{\"idiom\": \"universal\", \"scale\": \"${scale}x\"}")"
-   assertEquals "$((768 * scale))x$((1024 * scale))" "$(pngSize "${SPLASH}")" \
-      "the AltoAtRest set of the app's asset catalog names the splash of 768 by 1024 points at ${scale}x, the Alto and Interim on a white page"
-   assertEquals "2" "$(pngColourType "${SPLASH}")" \
-      "the splash at ${scale}x is an RGB PNG, the plastic of its Alto in beige"
-   assertEquals "#ffffff" "$(firstPixel "${SPLASH}")" \
-      "the page of the splash at ${scale}x is white"
-done
+assertEquals "RestingAlto" "${SPLASH_NAME}" \
+   "the launch screen shows the RestingAlto image"
+SPLASH="${ASSETS}/${SPLASH_NAME}.imageset/$(imageNamed "${ASSETS}/${SPLASH_NAME}.imageset/Contents.json" '{"idiom": "universal"}')"
+assertEquals "768x1024" "$(pngSize "${SPLASH}")" \
+   "the RestingAlto set of the app's asset catalog names one splash of 768 by 1024 pixels, 3 MB in memory, far from the 25 MB that iOS allows a launch screen"
+assertEquals "2" "$(pngColourType "${SPLASH}")" \
+   "the splash is an RGB PNG, the plastic of its Alto in beige"
+assertEquals "#ffffff" "$(firstPixel "${SPLASH}")" \
+   "the page of the splash is white"
 assertEquals "1" "$(launchScreenAttribute '<imageView .*contentMode="scaleAspectFit"')" \
    "the launch screen fits the splash in the page, in its proportions"
 assertEquals "1" "$(launchScreenAttribute '<color key="backgroundColor" white="1" alpha="1"')" \

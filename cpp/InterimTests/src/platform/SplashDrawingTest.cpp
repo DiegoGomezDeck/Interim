@@ -12,7 +12,7 @@
 static const int                   ROWS_APART = 16;
 static const int                   ROUNDING   = 2;
 static const std::filesystem::path REPOSITORY = std::filesystem::path(__FILE__).parent_path() / ".." / ".." / ".." / "..";
-static const std::filesystem::path IOS_IMAGES = REPOSITORY / "iOS" / "Interim" / "Assets.xcassets" / "AltoAtRest.imageset";
+static const std::filesystem::path IOS_IMAGES = REPOSITORY / "iOS" / "Interim" / "Assets.xcassets" / "RestingAlto.imageset";
 
 static int distance(int color, int other) {
   int farthest = 0;
@@ -33,7 +33,7 @@ static int pixelsThatDiffer(const SplashDrawing& drawing, const PNGPicture& pict
   return different;
 }
 
-TEST_CASE("The splash of the web and the ones of iOS are what SplashDrawing paints with the drawing of the whole Alto: ./build-splash.sh makes them again") {
+TEST_CASE("The splash of the web and the one of iOS are what SplashDrawing paints with the drawing of the whole Alto: ./build-splash.sh makes them again") {
   const SplashDrawing drawing(PNGPicture::read((REPOSITORY / "tools" / "splash" / "motto.png").string()));
   const auto          check = [&drawing](const std::filesystem::path& path, int scale) {
     INFO(path.string());
@@ -43,6 +43,5 @@ TEST_CASE("The splash of the web and the ones of iOS are what SplashDrawing pain
     CHECK(pixelsThatDiffer(drawing, picture, scale) == 0);
   };
   check(REPOSITORY / "Emscripten" / "InterimAppEmscripten" / "html" / "splash.png", 2);
-  check(IOS_IMAGES / "AltoAtRest@2x.png", 2);
-  check(IOS_IMAGES / "AltoAtRest@3x.png", 3);
+  check(IOS_IMAGES / "RestingAlto.png", 1);
 }
