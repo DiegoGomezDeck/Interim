@@ -6,27 +6,35 @@ static const double EDGE_OF_A_PIECE = 2;
 std::vector<DrawnBox> DrawnShadows::of(const std::vector<DrawnBox>& boxes, double unit) {
   const std::vector<DrawnBox> pieces = piecesOf(boxes);
   std::vector<DrawnBox>       shadows;
-  for (size_t piece = 0; piece < pieces.size(); piece++) {
-    if (!isInsideAnother(piece, pieces)) {
-      shadows.push_back(DrawnBox::shadowOf(pieces[piece].rect(), pieces[piece].corner(), BoxShadow(unit)));
+  for (size_t box = 0; box < boxes.size(); box++) {
+    if (isAPiece(boxes[box]) && !hasItsOwnShadow(box, boxes) && !isInsideAnother(boxes[box], pieces)) {
+      shadows.push_back(DrawnBox::shadowOf(boxes[box].rect(), boxes[box].corner(), BoxShadow(unit)));
     }
   }
   return shadows;
 }
 
+bool DrawnShadows::isAPiece(const DrawnBox& box) {
+  return box.edge() >= EDGE_OF_A_PIECE;
+}
+
+bool DrawnShadows::hasItsOwnShadow(size_t box, const std::vector<DrawnBox>& boxes) {
+  return box > 0 && boxes[box - 1].isAShadow() && boxes[box - 1].rect() == boxes[box].rect();
+}
+
 std::vector<DrawnBox> DrawnShadows::piecesOf(const std::vector<DrawnBox>& boxes) {
   std::vector<DrawnBox> pieces;
   for (const DrawnBox& box : boxes) {
-    if (box.edge() >= EDGE_OF_A_PIECE) {
+    if (isAPiece(box)) {
       pieces.push_back(box);
     }
   }
   return pieces;
 }
 
-bool DrawnShadows::isInsideAnother(size_t piece, const std::vector<DrawnBox>& pieces) {
-  for (size_t other = 0; other < pieces.size(); other++) {
-    if (other != piece && isInside(pieces[piece].rect(), pieces[other].rect())) {
+bool DrawnShadows::isInsideAnother(const DrawnBox& piece, const std::vector<DrawnBox>& pieces) {
+  for (const DrawnBox& other : pieces) {
+    if (!(other.rect() == piece.rect()) && isInside(piece.rect(), other.rect())) {
       return true;
     }
   }

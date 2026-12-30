@@ -14,8 +14,12 @@ TridentPlace::TridentPlace(const AltoFrames& alto) :
 {
 }
 
+PageSize TridentPlace::sizeWithPartOf(const PageSize& alto) {
+  return PageSize(alto.width() * (CABINET_WIDTH + SHOWN) / CABINET_WIDTH, alto.height());
+}
+
 AltoGroup TridentPlace::beside(const PageSize& alto) {
-  return AltoGroup::thatSpreads(alto, alto.width() * (CABINET_WIDTH + WIDTH - BODY_WIDTH) / BODY_WIDTH, GAP);
+  return AltoGroup::thatSpreads(sizeWithPartOf(alto), alto.width() * (WIDTH - SHOWN) / CABINET_WIDTH, GAP);
 }
 
 PageRect TridentPlace::frame() const {

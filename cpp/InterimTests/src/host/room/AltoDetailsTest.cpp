@@ -9,9 +9,9 @@
 #include <vector>
 
 
-static const PageRect BODY(0, 0, 564, 891);
+static const PageRect BODY(0, 0, 490, 979);
 static const double   KEYBOARD_BOTTOM = 525;
-static const double   PLATFORM_TOP    = 855;
+static const double   PLATFORM_TOP    = 943;
 
 static std::vector<DrawnBox> wholeAlto(bool hasSecondDrive) {
   return AltoDrawing::of(AltoPortrait::WHOLE, ALTO, hasSecondDrive).boxesIn(BODY);
@@ -36,7 +36,7 @@ static int countOf(int color, const std::vector<DrawnBox>& boxes) {
 }
 
 static std::vector<DrawnBox> withKeyboard() {
-  return AltoDrawing::of(AltoPortrait::WITH_KEYBOARD, ALTO, false).boxesIn(PageRect(0, 0, 554, 525));
+  return AltoDrawing::of(AltoPortrait::WITH_KEYBOARD, ALTO, false).boxesIn(PageRect(0, 0, 490, 600));
 }
 
 static DrawnBox boxOf(double width, double height, int color, const std::vector<DrawnBox>& boxes) {
@@ -52,6 +52,18 @@ static DrawnBox boxOf(double width, double height, int color, const std::vector<
 static bool isInside(const PageRect& rect, const PageRect& other) {
   const double rounds = 1e-6;
   return rect.minX() >= other.minX() - rounds && rect.minY() >= other.minY() - rounds && rect.maxX() <= other.maxX() + rounds && rect.maxY() <= other.maxY() + rounds;
+}
+
+TEST_CASE("AltoDrawing rests the mouse on the top of the cabinet, in front of the keyboard and at its right") {
+  for (const std::vector<DrawnBox>& boxes : { wholeAlto(false), wholeAlto(true), withKeyboard() }) {
+    const PageRect mouse    = boxOf(50, 56, DrawingColors::CREAM, boxes).rect();
+    const PageRect top      = boxOf(490, 163, DrawingColors::SHADE, boxes).rect();
+    const PageRect keyboard = boxOf(440, 134, DrawingColors::CREAM, boxes).rect();
+    CHECK(isInside(mouse, top));
+    CHECK(mouse.minY() >= keyboard.maxY());
+    CHECK(mouse.minX() > keyboard.midX());
+    CHECK(mouse.maxX() < keyboard.maxX());
+  }
 }
 
 TEST_CASE("AltoDrawing shows the whole base of the monitor, which comes up behind the keyboard and holds it between its sides") {

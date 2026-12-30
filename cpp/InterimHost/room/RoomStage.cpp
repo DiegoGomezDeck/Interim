@@ -294,14 +294,16 @@ ScreenPlacement RoomStage::placementAt(RoomStop stop) const {
 std::vector<AltoGroup> RoomStage::groupsWith(const RoomWiring& wiring, const PageSize& alto, bool hasDoversUnder, bool spreads) const {
   std::vector<AltoGroup> groups;
   for (int machine = 0; machine < _machines; machine++) {
+    const bool     hasTrident  = !devicesOnTheFloorOf(wiring, machine).empty();
+    const PageSize withDevices = hasTrident ? TridentPlace::sizeWithPartOf(alto) : alto;
     if (!hasDover(wiring, machine)) {
-      groups.push_back(devicesOnTheFloorOf(wiring, machine).empty() ? AltoGroup::of(alto) : TridentPlace::beside(alto));
+      groups.push_back(hasTrident ? TridentPlace::beside(alto) : AltoGroup::of(alto));
     }
     else if (hasDoversUnder) {
-      groups.push_back(DoverPlace::under(alto));
+      groups.push_back(DoverPlace::under(alto, withDevices));
     }
     else {
-      groups.push_back(DoverPlace::behind(alto, _portrait));
+      groups.push_back(DoverPlace::behind(alto, withDevices, _portrait));
     }
   }
   return spreads ? groups : AltoGroup::withoutSpreading(groups);

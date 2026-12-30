@@ -23,7 +23,7 @@ private:
 
   static AltoDrawing whole(const PageSize& alto, bool hasSecondDrive);
 
-  static AltoFrames framesOf(const PageSize& alto, double left, const PageRect& base, const PageRect& side, double height);
+  static AltoFrames framesOf(const PageSize& alto, const PageRect& base, const PageRect& side, double height);
 
   static PageRect scaled(const PageRect& rect, double scale);
 
@@ -33,6 +33,10 @@ private:
 
   void add(const PageRect& rect, double corner, int color, double edge);
 
+  void addWithItsShadow(const PageRect& rect, double corner);
+
+  void addTop();
+
   void addCabinet(bool hasSecondDrive);
 
   void addWheel(const PageRect& wheel);
@@ -41,19 +45,13 @@ private:
 
   void addVents(double top);
 
-  static PageRect keyboardAt(double left);
+  void addDesk();
 
-  void addShadowOfTheKeyboard(double left);
+  void addBaseOfTheMonitor();
 
-  void addDesk(double left);
+  void addKeys();
 
-  void addBaseOfTheMonitor(double left);
-
-  void addKeys(double left);
-
-  void addMouse(double left);
-
-  void addMonitor(double left);
+  void addMouse();
 
 public:
   static AltoDrawing of(AltoPortrait portrait, const PageSize& alto, bool hasSecondDrive);

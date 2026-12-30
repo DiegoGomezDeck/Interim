@@ -15,8 +15,8 @@
 class TridentPlace {
 private:
   static constexpr double MONITOR_WIDTH     = 310;
-  static constexpr double BODY_WIDTH        = 564;
   static constexpr double CABINET_WIDTH     = 490;
+  static constexpr double SHOWN             = 74;
   static constexpr double WIDTH             = 140;
   static constexpr double GAP               = 8;
   static constexpr double WIRE_ABOVE        = 110;
@@ -38,6 +38,8 @@ private:
 
 public:
   explicit TridentPlace(const AltoFrames& alto);
+
+  static PageSize sizeWithPartOf(const PageSize& alto);
 
   static AltoGroup beside(const PageSize& alto);
 

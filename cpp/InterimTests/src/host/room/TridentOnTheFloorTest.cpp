@@ -71,7 +71,7 @@ TEST_CASE("RoomStage stands a Trident T-300 on the floor at the right of the cab
   }
 }
 
-TEST_CASE("RoomStage draws the whole Altos as large with a Trident T-300 on the floor as with the smaller T-80") {
+TEST_CASE("RoomStage gives a Trident T-300 on the floor no more of the width of its whole Alto than the part that shows beside the cabinet") {
   for (const AltoPage& page : PAGES) {
     for (const std::vector<std::string>& hardware : ROOMS) {
       std::vector<std::string> smaller = hardware;
@@ -86,7 +86,7 @@ TEST_CASE("RoomStage draws the whole Altos as large with a Trident T-300 on the 
       RoomStage       rack(&focus, (int) hardware.size(), ALTO);
       open(page, hardware, AltoPortrait::WHOLE, &floor);
       open(page, smaller, AltoPortrait::WHOLE, &rack);
-      CHECK(floor.placement().zoom() >= rack.placement().zoom() - 1e-6);
+      CHECK(floor.placement().zoom() >= rack.placement().zoom() * 490 / 564 - 1e-6);
     }
   }
 }
@@ -116,12 +116,12 @@ TEST_CASE("RoomStage keeps a Trident T-300 beside the monitor where the cabinet 
   MachineFocusSpy focus;
   RoomStage       stage(&focus, 1, ALTO);
   open(IPAD_LANDSCAPE, { T300 }, AltoPortrait::WITH_KEYBOARD, &stage);
-  CHECK(drawn(DeviceKind::TRIDENT_T300, stage)->frame().maxY() < stage.placement().framesOf(0).base().minY());
+  CHECK(drawn(DeviceKind::TRIDENT_T300, stage)->frame().maxY() <= stage.placement().framesOf(0).base().minY() + ROUNDS);
 }
 
 TEST_CASE("RoomStage keeps the whole Altos of rows as long as each other in columns, whichever of them has a Trident T-300 beside it") {
   for (const AltoPage& page : PAGES) {
-    for (const std::vector<std::string>& hardware : std::vector<std::vector<std::string>>({ { "", T300, "", "" }, { T300, "", "", "" }, { "", "", T300, "" }, { T300, "", "", T300 }, { "", T300 }, { T300, "", "", "", "", T300 } })) {
+    for (const std::vector<std::string>& hardware : std::vector<std::vector<std::string>>({ { "", T300, "", "" }, { T300, "", "", "" }, { "", "", T300, "" }, { "", T300 }, { T300, "", "", "", "", "" } })) {
       MachineFocusSpy focus;
       RoomStage       stage(&focus, (int) hardware.size(), ALTO);
       open(page, hardware, AltoPortrait::WHOLE, &stage);

@@ -18,7 +18,8 @@ private:
   static constexpr double WIDTH         = 1987;
   static constexpr double HEIGHT        = 1054;
   static constexpr double MONITOR_WIDTH = 310;
-  static constexpr double SHOWN         = 0.25;
+  static constexpr double BODY_WIDTH    = 490;
+  static constexpr double SHOWN         = 0.29;
   static constexpr double GAP           = 8;
   static constexpr double FOOT          = 24;
   static constexpr double LARGE_NAME    = 12;
@@ -57,9 +58,9 @@ private:
 public:
   DoverPlace(const AltoFrames& alto, AltoPortrait portrait);
 
-  static AltoGroup behind(const PageSize& alto, AltoPortrait portrait);
+  static AltoGroup behind(const PageSize& alto, const PageSize& withDevices, AltoPortrait portrait);
 
-  static AltoGroup under(const PageSize& alto);
+  static AltoGroup under(const PageSize& alto, const PageSize& withDevices);
 
   DrawnDevice drawn(const AltoDevice& dover) const;
 

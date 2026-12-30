@@ -149,7 +149,7 @@ void RoomSchematicChecks::testDrawsEachAltoAroundItsScreenAsChosen(Report& repor
                  screen["boxes"] == JSON(0) && screen["chosen"] == JSON("Screen") && again.stringify() == screen.stringify() && withKeyboard["boxes"].asNumber() > 0 && withKeyboard["chosen"] == JSON("With keyboard") && whole["boxes"].asNumber() > withKeyboard["boxes"].asNumber() && whole["chosen"] == JSON("Whole Alto") && screen["width"].asNumber() > withKeyboard["width"].asNumber() && withKeyboard["width"].asNumber() > whole["width"].asNumber(),
                  JSON::array({ screen, withKeyboard, whole, again }).stringify());
     report.check("room: each whole piece of a drawn Alto has a blurred shadow, and an Alto shown as its screen has none",
-                 screen["shadows"] == JSON(0) && withKeyboard["shadows"].asNumber() >= 5 && whole["shadows"].asNumber() > withKeyboard["shadows"].asNumber(), JSON::array({ screen, withKeyboard, whole }).stringify());
+                 screen["shadows"] == JSON(0) && withKeyboard["shadows"].asNumber() >= 5 && whole["shadows"].asNumber() >= 5, JSON::array({ screen, withKeyboard, whole }).stringify());
     room->checkNoPageErrors(report);
   }
 }

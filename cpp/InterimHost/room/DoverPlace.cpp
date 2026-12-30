@@ -17,19 +17,18 @@ double DoverPlace::scaleIn(AltoPortrait portrait) {
   return portrait == AltoPortrait::WHOLE ? 0.5 : 0.4;
 }
 
-AltoGroup DoverPlace::behind(const PageSize& alto, AltoPortrait portrait) {
-  const double bodyWidth = portrait == AltoPortrait::WHOLE ? 564 : 554;
-  const double dover     = alto.width() * WIDTH * scaleIn(portrait) / bodyWidth;
-  const double shown     = alto.width() * SHOWN;
-  return AltoGroup::withLeft(SpreadingWidth::from(shown, dover - shown, GAP), alto);
+AltoGroup DoverPlace::behind(const PageSize& alto, const PageSize& withDevices, AltoPortrait portrait) {
+  const double dover = alto.width() * WIDTH * scaleIn(portrait) / BODY_WIDTH;
+  const double shown = alto.width() * SHOWN;
+  return AltoGroup::withLeft(SpreadingWidth::from(shown, dover - shown, GAP), withDevices);
 }
 
-AltoGroup DoverPlace::under(const PageSize& alto) {
-  return AltoGroup::withFoot(PageSize(alto.width(), alto.height() + alto.width() * HEIGHT / WIDTH), FOOT);
+AltoGroup DoverPlace::under(const PageSize& alto, const PageSize& withDevices) {
+  return AltoGroup::withFoot(PageSize(withDevices.width(), alto.height() + alto.width() * HEIGHT / WIDTH), FOOT);
 }
 
 double DoverPlace::floorBehind() const {
-  return _alto.body().minY() + (_portrait == AltoPortrait::WHOLE ? 720 : 495) * _unit;
+  return _alto.body().minY() + (_portrait == AltoPortrait::WHOLE ? 808 : 570) * _unit;
 }
 
 double DoverPlace::floorBeside() const {
@@ -95,7 +94,7 @@ void DoverPlace::addWireTo(const PageRect& frame, std::vector<DrawnBox>* boxes) 
   const double from = frame.maxX() - 160 * frame.width() / WIDTH;
   const double to   = _alto.base().minX() + inside;
   if (from < _alto.base().minX()) {
-    const double height = _alto.body().minY() + (_portrait == AltoPortrait::WHOLE ? 700 : 480) * _unit;
+    const double height = _alto.body().minY() + (_portrait == AltoPortrait::WHOLE ? 788 : 555) * _unit;
     addWire(PageRect(from, height, to - from, WIRE), boxes);
   }
 }

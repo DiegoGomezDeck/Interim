@@ -60,18 +60,36 @@ TEST_CASE("BoxShadow falls to the right and down, as soft and as far as the draw
   CHECK(BoxShadow::OPACITY == 0.55);
 }
 
-TEST_CASE("RoomStage paints the shadows of an Alto and its devices before them, and the one of its keyboard over its cabinet too") {
+TEST_CASE("DrawnShadows gives no second shadow to a piece painted right after its own") {
+  CHECK(DrawnShadows::of({ DrawnBox::shadowOf(MONITOR.rect(), MONITOR.corner(), BoxShadow(1)), MONITOR, BEZEL }, 1).empty());
+}
+
+TEST_CASE("RoomStage paints first the shadows of the cabinet of an Alto and of its devices, and the one of what stands on the cabinet over it, before its piece") {
   const std::string alto = "{\"label\": \"One\", \"drive0\": null, \"playsAudioDAC\": true, \"utilityPort\": \"loudspeaker\"}";
-  const std::vector<DrawnBox> withKeyboard = drawingOf(alto, AltoPortrait::WITH_KEYBOARD);
-  const std::vector<DrawnBox> shadows      = shadowsIn(withKeyboard);
-  REQUIRE(shadows.size() == 5);
-  for (size_t box = 0; box < withKeyboard.size(); box++) {
-    CHECK(withKeyboard[box].isAShadow() == (box < shadows.size()));
+  for (const AltoPortrait portrait : { AltoPortrait::WITH_KEYBOARD, AltoPortrait::WHOLE }) {
+    const std::vector<DrawnBox> drawing = drawingOf(alto, portrait);
+    std::vector<double>         standing;
+    size_t                      first = 0;
+    while (drawing[first].isAShadow()) {
+      first++;
+    }
+    CHECK(first == (portrait == AltoPortrait::WHOLE ? 4 : 3));
+    for (size_t box = first; box < drawing.size(); box++) {
+      if (drawing[box].isAShadow()) {
+        REQUIRE(box + 1 < drawing.size());
+        CHECK(drawing[box + 1].rect() == drawing[box].rect());
+        standing.push_back(drawing[box].rect().width() / drawing[first].rect().width() * 490);
+      }
+    }
+    REQUIRE(standing.size() == 4);
+    CHECK(standing[0] == doctest::Approx(470));
+    CHECK(standing[1] == doctest::Approx(440));
+    CHECK(standing[2] == doctest::Approx(50));
+    CHECK(standing[3] == doctest::Approx(310));
   }
-  CHECK(shadowsIn(drawingOf(alto, AltoPortrait::WHOLE)).size() == 8);
 }
 
 TEST_CASE("RoomStage paints the shadows of a Dover before it, under those of its Alto") {
   const std::vector<DrawnBox> drawing = drawingOf("{\"label\": \"One\", \"drive0\": null, \"printer\": \"dover\"}", AltoPortrait::WITH_KEYBOARD);
-  CHECK(shadowsIn(drawing).size() == 8);
+  CHECK(shadowsIn(drawing).size() == 11);
 }

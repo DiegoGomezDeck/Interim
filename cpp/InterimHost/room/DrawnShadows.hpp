@@ -10,7 +10,11 @@ class DrawnShadows {
 private:
   static bool isInside(const PageRect& rect, const PageRect& other);
 
-  static bool isInsideAnother(size_t piece, const std::vector<DrawnBox>& pieces);
+  static bool isInsideAnother(const DrawnBox& piece, const std::vector<DrawnBox>& pieces);
+
+  static bool isAPiece(const DrawnBox& box);
+
+  static bool hasItsOwnShadow(size_t box, const std::vector<DrawnBox>& boxes);
 
   static std::vector<DrawnBox> piecesOf(const std::vector<DrawnBox>& boxes);
 
