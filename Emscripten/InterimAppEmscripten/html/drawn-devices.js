@@ -22,7 +22,6 @@ function DrawnDevices(layer) {
     word.textContent       = device.name;
     label.style.fontSize   = device.nameSize + "px";
     label.style.lineHeight = device.label.height + "px";
-    label.classList.toggle("onPlate", device.hasNamePlate);
     label.setAttribute("aria-hidden", "true");
     label.append(word);
     return label;

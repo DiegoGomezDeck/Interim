@@ -38,7 +38,7 @@ DrawnDevice TridentPlace::drawn(const AltoDevice& trident) const {
   }
   const double nameHeight = DrawnDevice::nameHeightFor(NAME_SIZE);
   const double nameLeft   = std::min(shown.midX() - nameWidth / 2, _right - nameWidth);
-  return DrawnDevice(trident, shown, PageRect(nameLeft, place.maxY() - NAME_ABOVE * _unit - nameHeight / 2, nameWidth, nameHeight), true);
+  return DrawnDevice(trident, shown, PageRect(nameLeft, place.maxY() - NAME_ABOVE * _unit - nameHeight / 2, nameWidth, nameHeight));
 }
 
 std::vector<DrawnBox> TridentPlace::boxes() const {

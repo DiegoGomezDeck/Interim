@@ -1,11 +1,10 @@
 #include "DrawnDevice.hpp"
 
 
-DrawnDevice::DrawnDevice(const AltoDevice& device, const PageRect& frame, const PageRect& name, bool hasNamePlate) :
+DrawnDevice::DrawnDevice(const AltoDevice& device, const PageRect& frame, const PageRect& name) :
   _device(device),
   _frame(frame),
-  _name(name),
-  _hasNamePlate(hasNamePlate)
+  _name(name)
 {
 }
 
@@ -14,7 +13,7 @@ double DrawnDevice::nameHeightFor(double nameSize) {
 }
 
 DrawnDevice DrawnDevice::unnamed(const AltoDevice& device, const PageRect& frame) {
-  return DrawnDevice(device, frame, PageRect(frame.minX(), frame.maxY(), frame.width(), 0), false);
+  return DrawnDevice(device, frame, PageRect(frame.minX(), frame.maxY(), frame.width(), 0));
 }
 
 const AltoDevice& DrawnDevice::device() const {
@@ -35,8 +34,4 @@ const PageRect& DrawnDevice::name() const {
 
 double DrawnDevice::nameSize() const {
   return _name.height() - NAME_PADDING;
-}
-
-bool DrawnDevice::hasNamePlate() const {
-  return _hasNamePlate;
 }

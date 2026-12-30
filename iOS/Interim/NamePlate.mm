@@ -21,10 +21,6 @@ static const CGFloat NAME_SIZE = 12;
   [self writeName:name size:size color:UIColor.whiteColor centredIn:place];
 }
 
-+ (void)writeName:(NSString*)name size:(CGFloat)size centredIn:(CGRect)place {
-  [self writeName:name size:size color:RoomPalette.schematicInk centredIn:place];
-}
-
 + (void)writeName:(NSString*)name size:(CGFloat)size color:(UIColor*)color centredIn:(CGRect)place {
   NSDictionary* attributes = [self attributesOf:size color:color];
   const CGSize  written    = [name sizeWithAttributes:attributes];

@@ -12,10 +12,9 @@ private:
   AltoDevice _device;
   PageRect   _frame;
   PageRect   _name;
-  bool       _hasNamePlate;
 
 public:
-  DrawnDevice(const AltoDevice& device, const PageRect& frame, const PageRect& name, bool hasNamePlate);
+  DrawnDevice(const AltoDevice& device, const PageRect& frame, const PageRect& name);
 
   static double nameHeightFor(double nameSize);
 
@@ -30,8 +29,6 @@ public:
   const PageRect& name() const;
 
   double nameSize() const;
-
-  bool hasNamePlate() const;
 
 };
 

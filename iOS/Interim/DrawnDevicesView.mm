@@ -40,13 +40,7 @@
 }
 
 - (void)drawNameOf:(const DrawnDevice&)device {
-  NSString*    name  = @(device.device().name().c_str());
-  const CGRect place = PageGeometry::cgRectOf(device.name());
-  if (device.hasNamePlate()) {
-    [NamePlate drawName:name size:device.nameSize() centredIn:place];
-    return;
-  }
-  [NamePlate writeName:name size:device.nameSize() centredIn:place];
+  [NamePlate drawName:@(device.device().name().c_str()) size:device.nameSize() centredIn:PageGeometry::cgRectOf(device.name())];
 }
 
 @end

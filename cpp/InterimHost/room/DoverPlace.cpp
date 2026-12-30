@@ -77,7 +77,7 @@ double DoverPlace::lastShown() const {
 
 DrawnDevice DoverPlace::drawn(const AltoDevice& dover) const {
   const PageRect place = frame();
-  return DrawnDevice(dover, PageRect(place.minX(), place.minY(), std::min(place.maxX(), lastShown()) - place.minX(), place.height()), nameIn(place), true);
+  return DrawnDevice(dover, PageRect(place.minX(), place.minY(), std::min(place.maxX(), lastShown()) - place.minX(), place.height()), nameIn(place));
 }
 
 void DoverPlace::addWire(const PageRect& wire, std::vector<DrawnBox>* boxes) {
