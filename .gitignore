@@ -2,6 +2,7 @@
 /.cache/
 /tmp/
 
+__pycache__/
 /java/*/bin/
 xcuserdata/
 /iOS/Team.xcconfig

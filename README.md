@@ -132,6 +132,7 @@ the C++ tests.
 | `java/InterimBabel` | The Babel conversion for Interim |
 | [`resources`](resources/README.md) | The run and room files every host reads; and the ROMs, disks and archives, fetched locally, never in git |
 | [`recoveries`](recoveries/README.md) | The recipes that bring software of Xerox PARC back to life, for any emulator. They use nothing outside their folder |
+| [`models`](models/README.md) | The Alto II in 3D, outside and inside, to scale, and the program that builds it |
 | `docs` | The [demos](docs/demos.md), the [reference](docs/reference.md) and how to [maintain](docs/maintaining.md) Interim |
 | `tools` | Download, run-list and bundling scripts, and the tests of every script |
 
@@ -144,6 +145,7 @@ the C++ tests.
 | `./test-wasm.sh [release\|debug]` | Builds and runs the web host's unit and browser tests |
 | `./test-ios.sh [whole]` | On a Mac with Xcode, builds the iPad and iPhone app and runs its tests on the simulator of an iPad, and on that of an iPhone only those that depend on the device (all with `whole`) |
 | `./test-recoveries.sh` | Runs the tests of the recipes in `recoveries/`, which download what each one needs (needs Python 3, with Pillow and NumPy for those that make pictures) |
+| `./test-models.sh` | Runs the tests of the program that builds the Alto in 3D (needs Python 3.13; downloads Blender's library for Python the first time) |
 | `./run-web.sh [demo] [port]` | Downloads what is missing, or only one demo, builds the web page and serves it |
 | `./build-packs.sh` | Makes, on an emulated Alto, the disks that no site has and that you lack |
 | `./build-wasm.sh MODE=release` | Builds the web page into `build/InterimEmscripten/release/app/` |

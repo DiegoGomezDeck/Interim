@@ -44,6 +44,7 @@ source "${ROOT}/tools/tasks/wasm.sh"
 source "${ROOT}/tools/tasks/publishing.sh"
 source "${ROOT}/tools/tasks/ios.sh"
 source "${ROOT}/tools/tasks/landing.sh"
+source "${ROOT}/tools/tasks/models.sh"
 
 fetchResources() {
    case "${1:-}" in

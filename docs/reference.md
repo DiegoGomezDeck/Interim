@@ -96,6 +96,7 @@ None are in git (see [resources/README.md](../resources/README.md)).
 ## Tools
 
 - `./build-splash.sh` paints the splash of the web and iOS again from the drawing of the Alto, after a change of it.
+- `./build-models.sh` builds the Alto in 3D of [`models/`](../models/README.md) again, after a change of its program.
 - `./dsk-ls.sh pack.dsk` lists the files of an Alto Diablo pack image in SysDir's order, one per line, for scripts:
   `name,bytes,created,written`, e.g. `aclock.run,12622,1916-02-10T16:09:23Z,1988-02-15T16:22:13Z` (the times from
   the leader page, ISO 8601 in UTC, as the Alto counts them from 1901 in GMT; an Alto whose clock was never set
