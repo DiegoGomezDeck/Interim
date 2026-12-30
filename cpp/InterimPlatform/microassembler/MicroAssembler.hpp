@@ -11,8 +11,6 @@
 
 class MicroAssembler {
 private:
-  static const int WORDS = 1024;
-
   static std::vector<SourceLine> linesOf(const std::string& source);
 
   static std::vector<unsigned int> wordsOf(const Microprogram& program);

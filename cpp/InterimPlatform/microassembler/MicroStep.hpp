@@ -28,6 +28,8 @@ public:
 
   const std::vector<std::string>& targets() const;
 
+  bool hasTwoTargets() const;
+
   const MicroInstructionDraft& draft() const;
 
   bool branches() const;

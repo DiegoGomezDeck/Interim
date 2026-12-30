@@ -37,7 +37,8 @@ static const std::map<Task, std::map<std::string, SpecialFunction2>> F2_FROM_THE
 
 static const std::set<std::string> BRANCHES = {"BUS=0", "SH<0", "SH=0", "ALUCY", "EVENFIELD"};
 
-static const std::string STORE = "MD";
+static const std::string NO_ACTIVITY = "NOP";
+static const std::string STORE       = "MD";
 
 template <typename Function>
 static const Function* find(const std::map<std::string, Function>& functions, const std::string& name) {
@@ -60,6 +61,9 @@ static bool performFound(const Function* function, MicroInstructionDraft* draft)
 }
 
 void MicroFunctions::perform(const std::string& name, Task task, MicroInstructionDraft* draft) {
+  if (name == NO_ACTIVITY) {
+    return;
+  }
   if (!performFound(find(F1_OF_EVERY_TASK, name), draft) && !performFound(find(F2_OF_EVERY_TASK, name), draft) &&
       !performFound(findOf(F1_OF_A_TASK, task, name), draft) && !performFound(findOf(F2_OF_A_TASK, task, name), draft)) {
     throw std::invalid_argument("unknown function " + name);

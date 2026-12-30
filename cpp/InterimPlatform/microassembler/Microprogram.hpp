@@ -30,7 +30,11 @@ private:
 
   void readInstruction(int line, const std::string& text);
 
-  std::string withoutLabel(const std::string& text);
+  void define(const std::string& label);
+
+  int successorNamed(const std::string& target, const MicroStep& step) const;
+
+  int stepAfter(int step) const;
 
 public:
   Microprogram();

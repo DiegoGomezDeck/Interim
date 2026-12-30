@@ -80,23 +80,21 @@ void Microprogram::readInstruction(int line, const std::string& text) {
   if (_tasks.empty()) {
     throw std::invalid_argument("a microinstruction before any .task");
   }
-  const std::string clauses = withoutLabel(text);
+  std::string clauses = text;
+  for (size_t colon = clauses.find(':'); MicroText::isName(clauses.substr(0, colon)) && colon != std::string::npos; colon = clauses.find(':')) {
+    define(clauses.substr(0, colon));
+    clauses = MicroText::trimmed(clauses.substr(colon + 1));
+  }
   if (!clauses.empty()) {
     _steps.push_back(MicroStep(line, _task, _taskStarts, MicroInstructionParser(clauses, _task, &_symbols, &_constants)));
     _taskStarts = false;
   }
 }
 
-std::string Microprogram::withoutLabel(const std::string& text) {
-  const size_t      colon = text.find(':');
-  const std::string label = colon == std::string::npos ? "" : text.substr(0, colon);
-  if (!MicroText::isName(label)) {
-    return text;
-  }
+void Microprogram::define(const std::string& label) {
   if (!_labels.insert({label, (int) _steps.size()}).second) {
     throw std::invalid_argument("two microinstructions are " + label);
   }
-  return MicroText::trimmed(text.substr(colon + 1));
 }
 
 const std::vector<MicroStep>& Microprogram::steps() const {
@@ -108,9 +106,32 @@ const ConstantLayout& Microprogram::constants() const {
 }
 
 std::vector<int> Microprogram::successorsOf(int step) const {
+  const MicroStep& named = _steps[(size_t) step];
+  if (named.targets().empty()) {
+    return {stepAfter(step)};
+  }
   std::vector<int> successors;
-  for (const std::string& target : _steps[(size_t) step].targets()) {
-    successors.push_back(_labels.at(target));
+  for (const std::string& target : named.targets()) {
+    successors.push_back(successorNamed(target, named));
   }
   return successors;
+}
+
+int Microprogram::successorNamed(const std::string& target, const MicroStep& step) const {
+  const std::map<std::string, int>::const_iterator found = _labels.find(target);
+  if (found == _labels.end() || found->second == (int) _steps.size()) {
+    throw MicrocodeError(step.line(), "no microinstruction is " + target);
+  }
+  return found->second;
+}
+
+int Microprogram::stepAfter(int step) const {
+  const size_t next = (size_t) step + 1;
+  if (next == _steps.size()) {
+    throw MicrocodeError(_steps[(size_t) step].line(), "nothing comes after the last microinstruction");
+  }
+  if (_steps[next].startsTask()) {
+    throw MicrocodeError(_steps[(size_t) step].line(), "it would run into another task");
+  }
+  return (int) next;
 }

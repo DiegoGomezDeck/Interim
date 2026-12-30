@@ -42,10 +42,11 @@ TEST_CASE("MicroAssembler reads an R register onto the bus and loads L and MAR f
 }
 
 TEST_CASE("MicroAssembler leaves the bus with no source when no clause names one") {
-  const MicroInstruction instruction = instructionOf("TASK");
+  const MicroInstruction instruction = instructionOf("BLOCK");
   CHECK(instruction.bs() == BusSource::NONE);
-  CHECK(instruction.f1() == SpecialFunction1::TASK);
+  CHECK(instruction.f1() == SpecialFunction1::BLOCK);
   CHECK(!instruction.loadL());
+  CHECK(instructionOf("NOP").word() == instructionOf("BLOCK").word() - instructionOf("BLOCK").f1Alone().word());
 }
 
 TEST_CASE("MicroAssembler knows the ALU functions of the manual by what they compute") {
@@ -109,10 +110,10 @@ TEST_CASE("MicroAssembler refuses what it does not know, with its line") {
 }
 
 TEST_CASE("MicroAssembler lays the constants out itself, apart from the bus sources, and reads each with the function field that is free") {
-  const AssembledMicrocode microcode = MicroAssembler::assemble(EMULATOR + ".constant MASK 17B\nLOOP: T<- MASK, SH<0, :NEXT\nNEXT: L<- 100000B, TASK, :LAST\nLAST: MD<- 15, :LOOP");
+  const AssembledMicrocode microcode = MicroAssembler::assemble(EMULATOR + ".constant MASK 17B\nLOOP: T<- MASK\nL<- 100000B, TASK\nMD<- 15, :LOOP");
   const MicroInstruction   first(microcode.word(0));
-  const MicroInstruction   second(microcode.word(1));
-  const MicroInstruction   third(microcode.word(2));
+  const MicroInstruction   second(microcode.word(first.next()));
+  const MicroInstruction   third(microcode.word(second.next()));
   CHECK(first.f1() == SpecialFunction1::CONSTANT);
   CHECK(second.f2() == SpecialFunction2::CONSTANT);
   CHECK(microcode.constant(first.constantAddress()) == 017);
@@ -132,14 +133,14 @@ TEST_CASE("MicroAssembler never puts a constant where RSELECT is 37B, which woul
     source += "I" + std::to_string(constant) + ": T<- " + std::to_string(constant) + ", :I0\n";
   }
   const AssembledMicrocode microcode = MicroAssembler::assemble(source);
-  CHECK(MicroInstruction(microcode.word(123)).rsel() == 036);
+  CHECK(MicroInstruction(microcode.word(020 + 122)).rsel() == 036);
   CHECK(refusalOf(source + "MORE: T<- 1000, :I0\n") == "line 126: no room for one more constant");
 }
 
 TEST_CASE("MicroAssembler computes constants and register numbers from others, in octal with a B and in decimal without it") {
   const AssembledMicrocode microcode = MicroAssembler::assemble(EMULATOR + ".constant START 2756B\n.constant BEFORE START - 1 - 38 // a line before\n.register X 3 + 2\nLOOP: T<- BEFORE, :NEXT\nNEXT: T<- X, :LOOP");
   CHECK(microcode.constant(MicroInstruction(microcode.word(0)).constantAddress()) == 02756 - 39);
-  CHECK(MicroInstruction(microcode.word(1)).rsel() == 5);
+  CHECK(MicroInstruction(microcode.word(020)).rsel() == 5);
   CHECK(refusalOf(".constant A 5\n.constant A 6") == "line 2: A has a meaning already");
   CHECK(refusalOf(".register A 5\n.register C 5") == "line 2: C would share its register with A");
   CHECK(refusalOf(".register A 40B") == "line 1: no register for A");
@@ -148,7 +149,8 @@ TEST_CASE("MicroAssembler computes constants and register numbers from others, i
 
 TEST_CASE("MicroAssembler knows the functions of each task, and gives them to no other") {
   const auto ofTask = [](const std::string& task, const std::string& clauses) {
-    return MicroInstruction(MicroAssembler::assemble(".task " + task + "\nLOOP: " + clauses + ", :LOOP").word(0));
+    const AssembledMicrocode microcode = MicroAssembler::assemble(".task EMULATOR\nLOOP: NOP, :BUS\n.task " + task + "\nBUS: " + clauses + ", :BUS");
+    return MicroInstruction(microcode.word(MicroInstruction(microcode.word(0)).next()));
   };
   CHECK(ofTask("KSEC", "CLRSTAT").f1() == SpecialFunction1::TASK_SPECIFIC_14);
   CHECK(ofTask("KSEC", "KCOMM<- 60000B").f1() == SpecialFunction1::TASK_SPECIFIC_15);
@@ -160,4 +162,81 @@ TEST_CASE("MicroAssembler knows the functions of each task, and gives them to no
   CHECK(refusalOf(".task DWT\nLOOP: CLRSTAT, :LOOP") == "line 2: unknown function CLRSTAT");
   CHECK(refusalOf(".task DHT\nLOOP: SETMODE<- 100000B, :LOOP") == "line 2: SETMODE is only for a constant whose bit 0 is 0, as it branches on that bit");
   CHECK(refusalOf(".register S 41B\n.task DWT\nLOOP: T<- S, :LOOP") == "line 3: only the emulator task has S registers and M");
+}
+
+static int nextOf(const AssembledMicrocode& microcode, int address) {
+  return MicroInstruction(microcode.word(address)).next();
+}
+
+TEST_CASE("MicroAssembler goes on to the next microinstruction of the source when none is named, and starts each task at its number") {
+  const AssembledMicrocode microcode = MicroAssembler::assemble(".task EMULATOR\nTASK\nL<- T, :LAST\n.task MRT\nBLOCK\nLAST: T<- 0, :LAST\n");
+  CHECK(MicroInstruction(microcode.word(0)).f1() == SpecialFunction1::TASK);
+  CHECK(MicroInstruction(microcode.word(010)).f1() == SpecialFunction1::BLOCK);
+  const int second = nextOf(microcode, 0);
+  const int last   = nextOf(microcode, second);
+  CHECK(second > 017);
+  CHECK(MicroInstruction(microcode.word(second)).loadL());
+  CHECK(last == nextOf(microcode, 010));
+  CHECK(last == nextOf(microcode, last));
+  CHECK(microcode.instructionCount() == 4);
+}
+
+TEST_CASE("MicroAssembler places the two targets of a branch on addresses that differ in the low bit, the one for a false condition first") {
+  const std::string        branch    = ".task EMULATOR\n.register X 5\nLOOP: X<- L, SH=0\nTASK, :MORE|DONE\nDONE: L<- T, :LOOP\nMORE: T<- X, :LOOP\n";
+  const AssembledMicrocode microcode = MicroAssembler::assemble(branch);
+  const int                more      = nextOf(microcode, nextOf(microcode, 0));
+  CHECK(more % 2 == 0);
+  CHECK(MicroInstruction(microcode.word(more)).loadT());
+  CHECK(MicroInstruction(microcode.word(more + 1)).loadL());
+}
+
+TEST_CASE("MicroAssembler shares the two targets among the branches that have the same") {
+  const AssembledMicrocode microcode = MicroAssembler::assemble(".task EMULATOR\nA: SH=0\nL<- T, :YES|NO\nYES: ALUCY\nT<- 0, :YES|NO\nNO: L<- T, :A\n");
+  const int                yes       = nextOf(microcode, nextOf(microcode, 0));
+  CHECK(nextOf(microcode, nextOf(microcode, yes)) == yes);
+}
+
+TEST_CASE("MicroAssembler refuses the branches that the hardware cannot take") {
+  CHECK(refusalOf(".task 0\nA: SH=0\nL<- T, :A\n") == "line 2: a branch, but the next microinstruction names one target");
+  CHECK(refusalOf(".task 0\nA: L<- T\nT<- 0, :B|C\nB: TASK, :A\nC: TASK, :A\n") == "line 3: two targets, but the microinstruction before it does not branch");
+  CHECK(refusalOf(".task 0\nT<- 0, :B|C\nB: TASK, :B\nC: TASK, :C\n") == "line 2: two targets, but a task starts here");
+  CHECK(refusalOf(".task 0\nA: SH=0\nL<- T, :B|C\nB: SH<0\nL<- T, :D|C\nC: L<- T, :A\nD: L<- T, :A\n") == "line 5: D|C cannot be neighbours, as one of them already has another address");
+  CHECK(refusalOf(".task 0\nA: SH=0\nL<- T, :B|C|D\nB: C: D: L<- T, :A\n") == "line 3: more than two targets");
+}
+
+TEST_CASE("MicroAssembler refuses to branch, or to ask for a task switch again, in the microinstruction after a TASK, as section 2.4 of the manual says") {
+  CHECK(refusalOf(".task 0\nA: TASK\nSH=0\nL<- T, :A|B\nB: TASK, :A\n") == "line 2: the microinstruction after a TASK cannot branch");
+  CHECK(refusalOf(".task 0\nA: TASK\nTASK, :A\n") == "line 2: the microinstruction after a TASK cannot have another");
+}
+
+TEST_CASE("MicroAssembler refuses MD in the microinstruction after MAR<-, as section 2.3 of the manual says") {
+  CHECK(refusalOf(".task 0\nA: MAR<- L<- T\nL<- MD, :A\n") == "line 2: one microinstruction must come between MAR<- and MD");
+  CHECK(refusalOf(".task 0\nA: MAR<- L<- T\nMD<- 0, :A\n") == "line 2: one microinstruction must come between MAR<- and MD");
+}
+
+TEST_CASE("MicroAssembler refuses microinstructions with nowhere to go, and names that are missing or repeated") {
+  CHECK(refusalOf(".task 0\nA: TASK, :B\n") == "line 2: no microinstruction is B");
+  CHECK(refusalOf(".task 0\nA: L<- T\nA: TASK, :A\n") == "line 3: two microinstructions are A");
+  CHECK(refusalOf(".task 0\nA: L<- T\n") == "line 2: nothing comes after the last microinstruction");
+  CHECK(refusalOf(".task 0\nA: L<- T\n.task 1\nB: TASK, :B\n") == "line 2: it would run into another task");
+  CHECK(refusalOf(".task 0\nA: TASK, :A\n.task EMULATOR\nB: TASK, :B\n") == "line 3: task EMULATOR starts twice");
+  CHECK(refusalOf(".task 20B\n") == "line 1: no task 20B");
+}
+
+TEST_CASE("MicroAssembler repeats lines, with # for the number of the copy and ## for that of the next one, 0 in the last") {
+  const AssembledMicrocode microcode = MicroAssembler::assemble(".repeat 3\n.register X# 5 + #\n.end\n.task 0\n.repeat 3\nA#: T<- X#, :A##\n.end\n");
+  const int                second    = nextOf(microcode, 0);
+  const int                third     = nextOf(microcode, second);
+  CHECK(MicroInstruction(microcode.word(0)).rsel() == 5);
+  CHECK(MicroInstruction(microcode.word(second)).rsel() == 6);
+  CHECK(MicroInstruction(microcode.word(third)).rsel() == 7);
+  CHECK(nextOf(microcode, third) == 0);
+  CHECK(refusalOf(".repeat 2\n.repeat 2\n.end\n") == "line 2: a .repeat inside another");
+  CHECK(refusalOf(".repeat 2\n.task 0\n") == "line 1: a .repeat without its .end");
+  CHECK(refusalOf(".end\n") == "line 1: an .end without its .repeat");
+  CHECK(refusalOf(".repeat X\n.end\n") == "line 1: .repeat takes a number of copies");
+}
+
+TEST_CASE("MicroAssembler refuses more microinstructions than the ROM has") {
+  CHECK(refusalOf(".task 0\nA: T<- 0\n.repeat 1023\nT<- 0\n.end\nT<- 0, :A\n").find("the ROM has no room") != std::string::npos);
 }

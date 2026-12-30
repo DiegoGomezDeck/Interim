@@ -27,6 +27,10 @@ const std::vector<std::string>& MicroStep::targets() const {
   return _targets;
 }
 
+bool MicroStep::hasTwoTargets() const {
+  return _targets.size() == 2;
+}
+
 const MicroInstructionDraft& MicroStep::draft() const {
   return _draft;
 }
