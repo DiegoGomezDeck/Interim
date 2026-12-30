@@ -29,7 +29,7 @@ function DrawnDevices(layer) {
 
   function show(devices, origin) {
     layer.replaceChildren.apply(layer, devices.flatMap(function(device) {
-      return [pictureOf(device, origin)].concat(device.showsName ? [labelOf(device, origin)] : []);
+      return [pictureOf(device, origin), labelOf(device, origin)];
     }));
   }
 

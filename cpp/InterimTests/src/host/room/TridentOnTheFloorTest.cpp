@@ -62,7 +62,7 @@ TEST_CASE("RoomStage stands a Trident T-300 on the floor at the right of the cab
       CHECK(isInside(trident->name(), page.rect()));
       for (int other = 0; other < (int) hardware.size(); other++) {
         CHECK((other == machine || !stage.placement().framesOf(other).body().meets(trident->frame())));
-        CHECK((other == machine || !trident->hasName() || !stage.placement().framesOf(other).body().meets(trident->name())));
+        CHECK((other == machine || !stage.placement().framesOf(other).body().meets(trident->name())));
       }
       for (const DrawnBox& box : stage.drawing()) {
         CHECK(isInside(box.rect(), page.rect()));

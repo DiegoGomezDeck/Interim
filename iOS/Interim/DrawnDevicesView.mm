@@ -33,9 +33,7 @@
 
 - (void)drawRect:(CGRect)rect {
   for (const DrawnDevice& device : _devices) {
-    if (device.hasName()) {
-      [self drawNameOf:device];
-    }
+    [self drawNameOf:device];
   }
 }
 

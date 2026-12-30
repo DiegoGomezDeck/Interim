@@ -25,8 +25,6 @@ public:
 
   const PageRect& frame() const;
 
-  bool hasName() const;
-
   const PageRect& name() const;
 
   double nameSize() const;

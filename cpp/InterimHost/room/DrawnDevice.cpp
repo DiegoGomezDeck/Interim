@@ -28,10 +28,6 @@ const PageRect& DrawnDevice::frame() const {
   return _frame;
 }
 
-bool DrawnDevice::hasName() const {
-  return _name.height() > 0;
-}
-
 const PageRect& DrawnDevice::name() const {
   return _name;
 }

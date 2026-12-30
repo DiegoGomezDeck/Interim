@@ -114,7 +114,6 @@ TEST_CASE("DeviceRack writes the name of every device under it, off the other na
       const PageRect                 monitor = monitorAt(zoom);
       const std::vector<DrawnDevice> devices = DeviceRack(monitor, std::vector<AltoDevice>(ALL.begin(), ALL.begin() + (long) many), PAGE).devices();
       for (const DrawnDevice& device : devices) {
-        CHECK(device.hasName());
         CHECK(device.nameSize() >= 8);
         CHECK(device.nameSize() <= 12);
         CHECK(device.name().minY() >= device.frame().maxY());
@@ -178,7 +177,6 @@ TEST_CASE("RoomStage draws the second drive in the cabinet of the whole Alto, ov
   const std::vector<DrawnDevice> devices = stage.drawnDevices();
   REQUIRE(namesOf(devices) == std::vector<std::string>({ "Audio DAC", "Loudspeaker", "Trident T-80", "Second Diablo" }));
   CHECK(isInside(devices[3].frame(), stage.placement().framesOf(0).base()));
-  CHECK(devices[3].hasName());
   CHECK(isInside(devices[3].name(), devices[3].frame()));
 }
 
@@ -219,7 +217,6 @@ TEST_CASE("RoomStage writes the name of every device it draws, inside the page, 
       CHECK(stage.drawnDevices().size() == 8);
       for (const DrawnDevice& device : stage.drawnDevices()) {
         INFO(device.device().name());
-        CHECK(device.hasName());
         CHECK(isInside(device.name(), page.rect()));
       }
     }
