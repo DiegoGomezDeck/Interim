@@ -88,6 +88,20 @@ const std::string RoomTurnChecks::TYPE_BUTTONS       = R"js(() => Array.from(doc
   };
 }))js";
 
+const std::string RoomTurnChecks::LOOKS_OF_THE_CARD  = R"js(() => {
+  const lookOf = selector => {
+    const button = document.querySelector('#altoCard0 .steps ' + selector);
+    const look   = () => getComputedStyle(button);
+    button.disabled = false;
+    const idle   = { border: look().borderTopColor, background: look().backgroundColor, text: look().color };
+    button.classList.add('pressed');
+    const pressed = { tint: look().boxShadow, text: look().color };
+    button.classList.remove('pressed');
+    return { ...idle, pressed };
+  };
+  return { type: lookOf('button.type'), next: lookOf('button.next') };
+})js";
+
 RoomTurnChecks::RoomTurnChecks(const BrowserTests& tests) :
   _tests(tests)
 {
@@ -102,6 +116,7 @@ void RoomTurnChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testCardOfTheOnlyAltoHasItsStepsAndCommandsAsThePanel(report); });
   checks.add([this](Report& report) { testTurnOnAPhoneClosesThePanelOverItsCard(report); });
   checks.add([this](Report& report) { testButtonThatTypesSetsTypeApartFromItsCommand(report); });
+  checks.add([this](Report& report) { testNextLooksAsTheButtonsThatType(report); });
   checks.add([this](Report& report) { testButtonThatTypesFadesWholeWhileItIsDisabled(report); });
 }
 
@@ -213,13 +228,27 @@ void RoomTurnChecks::testButtonThatTypesSetsTypeApartFromItsCommand(Report& repo
   }
 }
 
+void RoomTurnChecks::testNextLooksAsTheButtonsThatType(Report& report) const {
+  const auto room = roomOfTwo();
+  cardAfterTheTurn(*room, "#roomGuide .turns > li:nth-child(1) button.turn");
+  const JSON  looks  = room->page().evaluate(LOOKS_OF_THE_CARD);
+  const JSON& type   = looks["type"];
+  const JSON  accent = JSON("rgb(138, 180, 255)");
+  report.check("room: in the card of an Alto Next looks as the buttons that type, idle and pressed, with the light blue in the border and the text and not in the background, and white text over the tint of a pressed one",
+               looks["next"] == type && type["border"] == accent && type["text"] == accent && type["background"] != accent && type["pressed"]["text"] == JSON("rgb(255, 255, 255)"), looks.stringify());
+  room->checkNoPageErrors(report);
+}
+
 void RoomTurnChecks::testButtonThatTypesFadesWholeWhileItIsDisabled(Report& report) const {
-  const auto room  = roomOf("runs/one", ONE_ALTO, HELP_OF_THE_RUN, Room::WINDOW);
-  const JSON shown = room->page().evaluate(R"js(() => {
-    const button = document.querySelector('#roomGuide button.type');
-    const looks  = [true, false].map(disabled => { button.disabled = disabled; return { opacity: getComputedStyle(button).opacity, sameColor: getComputedStyle(button).color === getComputedStyle(button.querySelector('code')).color }; });
-    return looks;
-  })js");
-  report.check("room: a button that types fades as one, Type and its command, while it is disabled", shown.stringify() == R"json([{"opacity":"0.5","sameColor":true},{"opacity":"1","sameColor":true}])json", shown.stringify());
+  const auto room = roomOf("runs/one", ONE_ALTO, HELP_OF_THE_RUN, Room::WINDOW);
+  cardAfterTheTurn(*room, "#altoTitle0 .name");
+  for (const char* place : { "#roomGuide", "#altoCard0 .steps" }) {
+    const JSON shown = room->page().evaluate(R"js(place => {
+      const button = document.querySelector(place + ' button.type');
+      const looks  = [true, false].map(disabled => { button.disabled = disabled; return { opacity: getComputedStyle(button).opacity, colors: [button, button.querySelector('code')].map(part => getComputedStyle(part).color + getComputedStyle(part).borderLeftColor) }; });
+      return { opacities: looks.map(look => look.opacity), sameColors: looks[0].colors.join() === looks[1].colors.join() };
+    })js", JSON(place));
+    report.check("room: a button that types, in " + std::string(place) + ", fades as one, Type and its command, while it is disabled", shown.stringify() == R"json({"opacities":["0.5","1"],"sameColors":true})json", shown.stringify());
+  }
   room->checkNoPageErrors(report);
 }

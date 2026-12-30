@@ -14,7 +14,7 @@
   --veil:         rgba(0, 0, 0, 0.65);
   --veil-title:   rgba(0, 0, 0, 0.3);
   --veil-button:  rgba(0, 0, 0, 0.45);
-  --veil-label:   rgba(255, 255, 255, 0.16);
+  --veil-label:   #22262d;
   --veil-line:    rgba(255, 255, 255, 0.28);
   --veil-edge:    rgba(255, 255, 255, 0.6);
   --veil-text:    #ffffff;
@@ -77,7 +77,7 @@ button:hover:not(:disabled), .button:hover { border-color: var(--accent); text-d
 button:disabled { color: var(--faint); cursor: default; }
 button[hidden], .button[hidden] { display: none; }
 .pressed { --pressed: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: inset 0 0 0 100vmax var(--pressed) !important; }
-.confirmation.pressed, .next.pressed, #roomResume.pressed, [aria-pressed="true"].pressed, [aria-current].pressed, .altoTitle.focused > .pressed { --pressed: rgba(255, 255, 255, 0.55); }
+.confirmation.pressed, #roomResume.pressed, [aria-pressed="true"].pressed, [aria-current].pressed, .altoTitle.focused > .pressed { --pressed: rgba(255, 255, 255, 0.55); }
 .pressed > img { opacity: 0.45; }
 .close { flex: none; justify-content: center; width: 32px; min-height: 32px; padding: 0; border: 0; background: none; font-size: 18px; }
 
@@ -185,18 +185,20 @@ dialog p { margin: 0 0 20px; color: var(--muted); }
 .helpText .red { color: #ff453a; }
 .helpText .yellow { color: #ffd60a; }
 .helpText .blue { color: #409cff; }
-.helpText button.type { display: flex; gap: 12px; width: fit-content; max-width: 100%; min-height: 44px; padding: 0 0 0 12px; overflow: hidden; border-color: var(--veil-edge); border-radius: 9px; background: var(--veil-label); font-size: 12px; line-height: 20px; overflow-wrap: normal; text-align: start; }
-.helpText button.type:disabled { color: var(--text); opacity: 0.5; }
-.helpText button.type code { align-self: stretch; padding: 11px 14px; border: 0; border-left: 1px solid var(--veil-edge); border-radius: 0; background: var(--surface-high); font-size: 13px; line-height: 20px; }
+.helpText button.type { display: flex; gap: 12px; width: fit-content; max-width: 100%; min-height: 44px; padding: 0 0 0 12px; overflow: hidden; border-radius: 9px; background: var(--veil-label); font-size: 12px; line-height: 20px; overflow-wrap: normal; text-align: start; text-shadow: none; }
+.helpText button.type:disabled { opacity: 0.5; }
+.helpText button.type code { align-self: stretch; padding: 11px 14px; border: 0; border-left: 1px solid var(--accent); border-radius: 0; background: var(--surface-high); font-size: 13px; font-weight: 400; line-height: 20px; }
 
 .helpText > ol.turns { display: grid; grid-template-columns: 16px fit-content(50%) 1fr; column-gap: 10px; }
 .helpText > ol.turns > li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-height: 56px; padding: 4px 0; }
 .helpText > ol.turns > li::before { position: static; width: auto; height: auto; border: 0; color: var(--muted); font-size: 14px; line-height: 19px; text-align: end; }
 .helpText > ol.turns > li > span { min-width: 0; line-height: 19px; }
-.helpText button.turn { justify-content: space-between; min-width: 122px; min-height: 44px; padding: 4px 12px; border-color: var(--veil-muted); border-radius: 9px; background: #22262d; color: var(--veil-text); font-size: 14px; font-weight: 600; line-height: 18px; text-align: start; text-shadow: none; }
+.helpText button.turn { justify-content: space-between; min-width: 122px; min-height: 44px; padding: 4px 12px; border-color: var(--veil-muted); border-radius: 9px; background: var(--veil-label); color: var(--veil-text); font-size: 14px; font-weight: 600; line-height: 18px; text-align: start; text-shadow: none; }
 .helpText button.turn::after { content: ""; flex: none; width: 7px; height: 7px; margin-inline-end: 2px; border: solid; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
-.helpText button.turn[aria-current], .helpText button.turn[aria-pressed="true"], .helpText button.next { border-color: var(--accent); background: var(--accent); color: var(--background); }
-.helpText button.next { justify-content: center; gap: 10px; width: 100%; min-height: 48px; margin-top: 6px; font-size: 15px; font-weight: 700; }
+.helpText button.turn[aria-current], .helpText button.turn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--background); }
+.helpText button.next { justify-content: center; gap: 10px; width: 100%; min-height: 48px; margin-top: 6px; font-size: 15px; }
+.helpText button.type, .helpText button.next { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.helpText button.type.pressed, .helpText button.next.pressed { color: var(--text); }
 .helpText button.turn:disabled { opacity: 0.5; }
 .helpText > ol.turns + h3, .helpText > ol.turns + p, .helpText > * + h3:has(+ .moreCommands) { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
 .helpText > ol.steps > li { padding-inline-start: 0; }

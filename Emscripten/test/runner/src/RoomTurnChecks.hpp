@@ -24,6 +24,7 @@ private:
   static const std::string LONG_RUN;
   static const std::string HELP_OF_LONG_RUN;
   static const std::string TYPE_BUTTONS;
+  static const std::string LOOKS_OF_THE_CARD;
 
   const BrowserTests& _tests;
 
@@ -48,6 +49,8 @@ private:
   void testTurnOnAPhoneClosesThePanelOverItsCard(Report& report) const;
 
   void testButtonThatTypesSetsTypeApartFromItsCommand(Report& report) const;
+
+  void testNextLooksAsTheButtonsThatType(Report& report) const;
 
   void testButtonThatTypesFadesWholeWhileItIsDisabled(Report& report) const;
 
