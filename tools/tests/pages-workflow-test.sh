@@ -33,7 +33,13 @@ assertEquals "" "$(job deploy | grep -e 'run:' -e 'checkout' || true)" \
    "the job that publishes runs no code of the repository"
 assertContains "$(job build)" "        run: ./build-alto-viewer.sh" \
    "the site has the viewer of the Alto in 3D"
+assertContains "$(job build)" "        run: ./build-demo-site.sh prime-sieve" \
+   "the site has the demo of the prime sieve"
 assertContains "$(job build)" "          path: build/sites" \
    "the site is every page built in build/sites, each in its folder"
+
+for source in cpp/Interim cpp/InterimHost cpp/InterimPlatform cpp/InterimShared Emscripten/InterimAppEmscripten Emscripten/InterimEmscripten resources/roms/sieve; do
+   assertContains "$(workflow)" "      - ${source}/**" "a change in ${source} publishes the prime sieve again"
+done
 
 [ "${FAILURES}" -eq 0 ]

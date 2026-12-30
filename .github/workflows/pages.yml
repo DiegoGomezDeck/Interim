@@ -6,9 +6,27 @@ on:
     paths:
       - .github/workflows/pages.yml
       - build-alto-viewer.sh
+      - build-demo-site.sh
+      - cpp/common.mk
+      - cpp/Interim/**
+      - cpp/InterimHost/**
+      - cpp/InterimPlatform/**
+      - cpp/InterimShared/**
+      - cpp/warning-flags.rsp
+      - Emscripten/InterimAppEmscripten/**
+      - Emscripten/InterimEmscripten/**
+      - Emscripten/Makefile
       - models/**
+      - resources/help/runs/prime-sieve.html
+      - resources/help/shared/history-prime-sieve.html
+      - resources/roms/sieve/**
+      - resources/runs/prime-sieve.json
       - tools/assemble-alto-viewer.sh
+      - tools/demo-site.sh
+      - tools/run-files.sh
       - tools/tasks/models.sh
+      - tools/tasks/publishing.sh
+      - tools/tasks/wasm.sh
   workflow_dispatch:
 
 permissions: { contents: read }
@@ -33,6 +51,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libgl1 libsm6 libxext6 libxfixes3 libxi6 libxkbcommon0 libxrender1
       - name: The Alto in 3D, in alto-3d/
         run: ./build-alto-viewer.sh
+      - name: The prime sieve, in prime-sieve/
+        run: ./build-demo-site.sh prime-sieve
       - uses: actions/upload-pages-artifact@v5
         with:
           path: build/sites
