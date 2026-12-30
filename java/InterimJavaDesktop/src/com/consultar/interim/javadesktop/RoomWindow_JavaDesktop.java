@@ -113,7 +113,7 @@ public final class RoomWindow_JavaDesktop implements RoomControlsView_JavaDeskto
       _viewMenu   = new ViewMenu_JavaDesktop(_panel, room.size());
       _signs      = new ScreenSigns_JavaDesktop(controls, room.size());
       _side       = new RoomSidePanel_JavaDesktop(room, help, this, this);
-      _sideScroll = new JScrollPane(_side, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED, ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+      _sideScroll = SmoothWheel_JavaDesktop.on(new JScrollPane(_side, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED, ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER));
       for (final String label : labels) {
          _titles.add(INTERIM + label);
          _isOn.add(true);

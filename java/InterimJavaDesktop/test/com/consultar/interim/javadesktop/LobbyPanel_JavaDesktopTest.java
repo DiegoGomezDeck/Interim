@@ -3,6 +3,7 @@ package com.consultar.interim.javadesktop;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.awt.*;
+import java.awt.event.*;
 import java.io.*;
 import java.nio.file.*;
 import java.util.ArrayList;
@@ -194,6 +195,13 @@ class LobbyPanel_JavaDesktopTest {
       assertEquals("Open a snapshot or a disk pack from your computer", open.getToolTipText());
       open.doClick();
       assertEquals(List.of(OPEN), chosen);
+   }
+
+   @Test
+   void theCardsFollowTheFingersOnTheTrackpad() {
+      final JScrollPane scroll = partsOf(panel(300, 400), JScrollPane.class).findFirst().orElseThrow();
+      scroll.dispatchEvent(new MouseWheelEvent(scroll, MouseEvent.MOUSE_WHEEL, 0, 0, 0, 0, 0, 0, 0, false, MouseWheelEvent.WHEEL_UNIT_SCROLL, 1, 0, 0.4));
+      assertEquals(4, scroll.getVerticalScrollBar().getValue());
    }
 
 }

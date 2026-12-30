@@ -87,7 +87,7 @@ public final class LobbyPanel_JavaDesktop extends JPanel {
    }
 
    private static JScrollPane scrolling(final JComponent cards) {
-      final JScrollPane scroll = new JScrollPane(cards, ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS, ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+      final JScrollPane scroll = SmoothWheel_JavaDesktop.on(new JScrollPane(cards, ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS, ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER));
       scroll.setBorder(BorderFactory.createEmptyBorder());
       scroll.getViewport().setBackground(LobbyPalette_JavaDesktop.BEIGE);
       return scroll;
