@@ -1,0 +1,5 @@
+Registry: PA
+Printer: 4#
+PrintedBy: $
+RunPath: [Ivy]<Laurel>
+NewMailTune: CEGCEG
