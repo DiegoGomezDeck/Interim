@@ -19,6 +19,7 @@ class GlobalMembersOrigins {
    static final String CONTRALTO_2_ROMS  = "https://github.com/jdersch/Contralto2/tree/e3681fbc30d129172b4c306aaee8c4e71ae1a458/ContraltoLib/ROM/";
    static final String GRAPEVINE         = GlobalMembersOrigins.PARC_ARCHIVE_SITE + "indigo/grapevine/.index.html";
    static final String PYGMALION         = "https://github.com/DiegoGomezDeck/Interim/tree/main/recoveries/alto/pygmalion";
+   static final String BLACKJACK         = "https://github.com/DiegoGomezDeck/Interim/tree/main/recoveries/alto/blackjack";
    static final String BOUNCE            = "https://github.com/DiegoGomezDeck/Interim/tree/main/recoveries/alto/bounce";
    static final String POPLAR            = "https://github.com/DiegoGomezDeck/Interim/tree/main/recoveries/alto/poplar";
    static final String SIMPULAFNS        = "https://archive.computerhistory.org/resources/access/text/2024/02/102805414-05-01-acc.pdf";

@@ -119,6 +119,10 @@ public class Origins {
                                  GlobalMembersOrigins.CONTRALTO_2_DISKS + "spruce-server-t300.zip"),
                     Origins.fromContrAlto("diablo44-blank.dsk44"), Origins.fromContrAlto("xmst76.dsk44"), Origins.fromAltoFiles("allgames.dsk"),
                     Origins.fromAltoFiles("bravox.dsk"), Origins.fromAltoFiles("Clark-Games.dsk"), Origins.fromAltoFiles("experimental.dsk"),
+                    Origins
+                          .good("blackjack.dsk", Origins.ALTO_FILES,
+                                "Assembled by Interim: the typeface Clarity14, from the Computer History Museum, and bjfont, the pictures of the cards, drawn by Interim in the place of the lost ones, on a copy of alto_files' games.dsk.",
+                                GlobalMembersOrigins.BLACKJACK),
                     Origins.good("games-alto-files.dsk", Origins.ALTO_FILES, GlobalMembersOrigins.AS_IT_IS,
                                  GlobalMembersOrigins.ALTO_FILES_SITE + "disks/good/games.dsk"),
                     Origins.fromAltoFiles("gamesb.dsk"), Origins.fromAltoFiles("gsl.dsk"), Origins.fromAltoFiles("Josh.dsk"),
