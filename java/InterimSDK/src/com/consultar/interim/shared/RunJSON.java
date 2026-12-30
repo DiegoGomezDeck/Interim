@@ -3,6 +3,7 @@ package com.consultar.interim.shared;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.IntStream;
 
 public class RunJSON {
 
@@ -21,6 +22,9 @@ public class RunJSON {
    private static final String UTILITY_PORT         = "utilityPort";
    private static final String TRIDENT              = "trident";
    private static final int    TRIDENT_DRIVES       = 8;
+   private static final String ROMS                 = "roms";
+   private static final String ROMS_FOLDER          = "roms/";
+   private static final String ROM_FOLDER_LETTERS   = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
    private static FlatJSONObject objectOf(final String file, final String json) {
       try {
@@ -116,6 +120,29 @@ public class RunJSON {
       return false;
    }
 
+   private static String roms(final String owner, final FlatJSONObject run) {
+      if (!run.has(RunJSON.ROMS) || run.isNull(RunJSON.ROMS)) {
+         return RunJSON.NONE;
+      }
+      if (!run.hasText(RunJSON.ROMS) || !RunJSON.isROMFolder(run.text(RunJSON.ROMS))) {
+         throw new IllegalArgumentException(owner + " says " + RunJSON.ROMS + " " + run.said(RunJSON.ROMS) + ": it is "
+               + RunJSON.quoted(RunJSON.ROMS_FOLDER) + " and the name of a folder there, of letters, digits, - and _, or null");
+      }
+      return run.text(RunJSON.ROMS);
+   }
+
+   private static boolean isROMFolder(final String text) {
+      return text.length() > RunJSON.ROMS_FOLDER.length() && Objects.equals(text.substring(0, 0 + RunJSON.ROMS_FOLDER.length()), RunJSON.ROMS_FOLDER)
+            && RunJSON.isROMFolderName(text.substring(RunJSON.ROMS_FOLDER.length()));
+   }
+
+   private static boolean isROMFolderName(final String name) {
+      return IntStream.range(0, name.length())
+            .filter((position) -> RunJSON.ROM_FOLDER_LETTERS.indexOf(name.charAt(position)) < 0)
+            .findFirst()
+            .orElse(-1) == -1;
+   }
+
    private static String pack(final String owner, final FlatJSONObject run, final String key, final String named) {
       if (run.isBoolean(key) || run.isList(key)) {
          throw new IllegalArgumentException(owner + " says " + key + " " + run.said(key) + ": it names " + named + ", or null");
@@ -146,7 +173,7 @@ public class RunJSON {
             RunJSON.pack(owner, run, "drive0", "the pack of drive 0"), RunJSON.pack(owner, run, "drive1", "the pack of drive 1"),
             FlagJSON.read(owner, run, "featured"), RunJSON.printsOnDover(owner, run), RunJSON.utilityPort(owner, run),
             FlagJSON.read(owner, run, "playsAudioDAC"), TopicsJSON.read(owner, run), RunCommandsJSON.read(owner, run), RunJSON.tridents(owner, run),
-            BackgroundJSON.read(owner, run), RunJSON.power(owner, run));
+            BackgroundJSON.read(owner, run), RunJSON.power(owner, run), RunJSON.roms(owner, run));
    }
 
    public void dispose() {

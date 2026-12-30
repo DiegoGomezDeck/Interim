@@ -28,6 +28,7 @@ public class Run {
    private final ArrayList<String>     _tridents;
    private final Background            _background;
    private final String                _power;
+   private final String                _roms;
 
    public static final String AUTO_AND_BUTTON = "auto+button";
    public static final String AUTO            = "auto";
@@ -38,7 +39,7 @@ public class Run {
    public Run(final String file, final String name, final String description, final String help, final String screenshot, final String systemName,
               final String controlRAM, int hostAddress, final String ethernet, final String drive0, final String drive1, boolean featured,
               boolean printsOnDover, final String utilityPort, boolean playsAudioDAC, final List<String> topics, final List<RunCommand> commands,
-              final List<String> tridents, final Background background, final String power) {
+              final List<String> tridents, final Background background, final String power, final String roms) {
       _file          = file;
       _name          = name;
       _description   = description;
@@ -59,6 +60,7 @@ public class Run {
       _tridents      = new ArrayList<>(tridents);
       _background    = background;
       _power         = power;
+      _roms          = roms;
    }
 
    public final String file() {
@@ -104,12 +106,12 @@ public class Run {
 
    public final Run onHostAddress(int hostAddress) {
       return new Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured,
-            _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, _background, _power);
+            _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, _background, _power, _roms);
    }
 
    public final Run onBackground(final Background background) {
       return new Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, _drive0, _drive1, _featured,
-            _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, background, _power);
+            _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, background, _power, _roms);
    }
 
    public final String ethernet() {
@@ -138,7 +140,7 @@ public class Run {
 
    public final Run withPacks(final String drive0, final String drive1) {
       return new Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, drive0, drive1, _featured,
-            _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, _background, _power);
+            _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, _background, _power, _roms);
    }
 
    public final boolean featured() {
@@ -193,12 +195,24 @@ public class Run {
       return !Objects.equals(_power, Run.AUTO);
    }
 
+   public final String roms() {
+      return _roms;
+   }
+
+   public final boolean hasOwnROMs() {
+      return !_roms.isEmpty();
+   }
+
    public final boolean hasTridentBoard() {
       return !_tridents.isEmpty();
    }
 
    public final List<String> tridents() {
       return _tridents;
+   }
+
+   public final String romFolderIn(final String folder, final String xeroxROMFolder) {
+      return hasOwnROMs() ? RestrictedPath.in(folder, _roms) : xeroxROMFolder;
    }
 
    public final String drive0In(final String restricted) {
