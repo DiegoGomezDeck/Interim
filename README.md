@@ -47,7 +47,7 @@ Interim runs on two platforms, with the same demos. Choose one, or both:
 
 ### First, the Alto's disks
 
-Both platforms need them. The repository has no ROMs and no disks, as they are Xerox's: a script downloads them to your computer.
+Both platforms need them. The repository has no Alto ROMs and no disks, as they are Xerox's: a script downloads them to your computer.
 
 1. Install the tools:
    - **macOS:** `xcode-select --install`, unless you have Xcode.
@@ -137,7 +137,8 @@ the C++ tests.
 | [`iOS`](iOS/README.md) | The iPad and iPhone app |
 | `java/InterimSDK` | The core and the shared runs converted to Java by Babel (`com.consultar.interim`, `com.consultar.interim.shared`) |
 | `java/InterimBabel` | The Babel conversion for Interim |
-| [`resources`](resources/README.md) | The run and room files every host reads; and the ROMs, disks and archives, fetched locally, never in git |
+| [`microcode/sieve`](microcode/sieve/README.md) | Microcode of our own for the Alto II: the sieve of Eratosthenes, with no disk and no Xerox software |
+| [`resources`](resources/README.md) | The run and room files every host reads; the PROM images of our own microcode; and the ROMs, disks and archives, fetched locally, never in git |
 | [`recoveries`](recoveries/README.md) | The recipes that bring software of Xerox PARC back to life, for any emulator. They use nothing outside their folder |
 | [`models`](models/README.md) | The Alto II in 3D, outside and inside, to scale, and the program that builds it. [Turn it in your browser](https://diegogomezdeck.github.io/Interim/alto-3d/) |
 | `docs` | The [demos](docs/demos.md), the [reference](docs/reference.md), how to [port](docs/porting.md) Interim and how to [maintain](docs/maintaining.md) it |

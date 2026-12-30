@@ -140,8 +140,8 @@ None are in git (see [resources/README.md](../resources/README.md)).
 
 ## Microcode of our own
 
-`./assemble-microcode.sh` reads a text with the names of the Alto Hardware Manual. It knows some of the Alto's functions,
-not all.
+`./assemble-microcode.sh` reads a text with the names of the Alto Hardware Manual. [`microcode/sieve/sieve.mu`](../microcode/sieve/sieve.mu) is an example. It knows what that microcode uses, not all of
+the Alto's functions.
 
 - A line is a microinstruction, a directive or a comment, from `//` to the end of the line. A number is decimal, or octal with a `B` after it: `100000B`.
 - A microinstruction is a list of clauses, with commas between them, maybe with a label before and the next one after: `LOOP: L<- COUNT - 1, TASK, :LOOP`. With no next one

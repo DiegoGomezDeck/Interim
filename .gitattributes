@@ -5,3 +5,4 @@
 *.zip binary
 *.png binary
 *.blend binary
+/resources/roms/** binary
