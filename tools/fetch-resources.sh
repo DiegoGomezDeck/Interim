@@ -582,6 +582,10 @@ build_bounce_pack() {
   build_recipe_pack bounce
 }
 
+build_blackjack_pack() {
+  build_recipe_pack blackjack
+}
+
 build_recipe_pack() {
   local program="$1"
   local name sha256 built image
@@ -1141,6 +1145,7 @@ main() {
   build_pygmalion_pack
   build_poplar_pack
   build_bounce_pack
+  build_blackjack_pack
   build_pack_once tex
   build_pack_once mockingbird
   build_pack_once straw

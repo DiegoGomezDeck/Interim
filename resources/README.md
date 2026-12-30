@@ -129,6 +129,9 @@ Every source is pinned, by commit or by digest, so every run produces the same f
    - `tools/bounce-pack/`: `bounce-sources.dsk`, with all that an Alto needs to compile BOUNCE (1975). No disk with it is known: its recipe,
      [bounce](../recoveries/alto/bounce/README.md), makes it from the printed listing, sources of Gypsy and the BCPL compiler, and says what in it is not PARC's.
      `pack` has the name of the pack and its sha256.
+   - `tools/blackjack-pack/`: `blackjack.dsk`, with BlackJack (1980) and all that it needs to play. The file with its cards is lost: its recipe,
+     [blackjack](../recoveries/alto/blackjack/README.md), makes another with our drawings, and adds it to alto_files' `games.dsk`. It needs `python3`.
+     `pack` has the name of the pack and its sha256.
    - `tools/tex-pack/`: `tex-sources.dsk44`, with all that an Alto needs to compile TeX (1980), a Diablo 44 pack, as a Diablo 31
      fills up before the end. `system-files` has the Mesa 6 compiler and its definitions, `files` the sources in the
      [museum](https://xeroxparcarchive.computerhistory.org/cyan/tex/mesatex79sources/.index.html), one per row: URL, name and sha256. The three `.patch` files are our changes, with LF where the Alto has CR.

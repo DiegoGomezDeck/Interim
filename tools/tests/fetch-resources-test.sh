@@ -755,6 +755,7 @@ runMainWithoutMirrors() {
       build_pygmalion_pack() { :; }
       build_poplar_pack() { :; }
       build_bounce_pack() { :; }
+      build_blackjack_pack() { :; }
       build_grapevine_packs() { :; }
       build_pack_once() { echo "$1" >> "$ROOT/packs-built-once"; }
       repair_packs() { echo repair_packs >> "$ROOT/pack-steps"; }
@@ -1293,6 +1294,16 @@ STATUS=0
 runBuildRecipePack bounce > /dev/null 2>&1 || STATUS=$?
 assertEquals "0" "${STATUS}" "build_bounce_pack builds the pack of the sources of BOUNCE to its pinned sha256"
 assertEquals "the pack of the recipe" "$(cat "${CACHE}/converted-disks/bounce-sources.dsk" 2>&1)" "build_bounce_pack takes the pack that the recipe writes"
+
+assertEachRow "blackjack-pack/pack" "blackjack\.dsk ${SHA256}" "tools/blackjack-pack/pack pins the pack of BlackJack to a sha256"
+assertEquals "$(sed -n 's/^readonly PACK_SHA256="\(.*\)"$/\1/p' "${ROOT}/recoveries/alto/blackjack/build-blackjack-pack.sh")" "$(cut -d ' ' -f 2 "${ROOT}/tools/blackjack-pack/pack")" "tools/blackjack-pack/pack pins the pack that the recipe of BlackJack builds"
+mkdir -p "${SANDBOX}/tools/blackjack-pack"
+echo "blackjack.dsk $(echo "the pack of the recipe" | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/blackjack-pack/pack"
+installRecipe blackjack 'echo "the pack of the recipe" > "$1"'
+STATUS=0
+runBuildRecipePack blackjack > /dev/null 2>&1 || STATUS=$?
+assertEquals "0" "${STATUS}" "build_blackjack_pack builds the pack of BlackJack to its pinned sha256"
+assertEquals "the pack of the recipe" "$(cat "${CACHE}/converted-disks/blackjack.dsk" 2>&1)" "build_blackjack_pack takes the pack that the recipe writes"
 
 assertEachRow "tex-pack/files" "https://xeroxparcarchive\.computerhistory\.org/[^ ]+![0-9]+ [^ /]+ ${SHA256}" \
    "tools/tex-pack/files pins each file of TeX in the second PARC archive to a sha256, with its name"
