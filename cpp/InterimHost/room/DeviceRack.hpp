@@ -11,27 +11,21 @@
 class DeviceRack {
 private:
   static constexpr double MONITOR_WIDTH     = 310;
+  static constexpr double LEFT              = 1;
+  static constexpr double WIDTH             = 88;
+  static constexpr double WIDEST_IN_A_SHELF = 80;
+  static constexpr double HEIGHT            = 322;
   static constexpr double GAP               = 6;
-  static constexpr double WIDTH             = 158;
-  static constexpr double WIDEST_DEVICE     = 146;
-  static constexpr double HEIGHT            = 389;
   static constexpr double SHELF             = 1.6;
-  static constexpr double LARGE_NAME        = 12;
-  static constexpr double SMALL_NAME        = 10;
-  static constexpr double LARGE_FROM        = 0.6;
-  static constexpr double NAME_LANE         = 7;
-  static constexpr double WIDTH_OF_A_LETTER = 0.56;
-  static constexpr double SIDES_OF_A_NAME   = 10;
-  static constexpr double LEAST_NAMED_SCALE = 0.55;
 
   PageRect                _monitor;
   std::vector<AltoDevice> _devices;
   double                  _unit;
-  double                  _nameSize;
-  bool                    _isNamed;
   double                  _scale;
 
-  static double widthOf(DeviceKind kind);
+  static double ownWidthOf(DeviceKind kind);
+
+  double widthOf(const AltoDevice& device) const;
 
   double heightOf(const AltoDevice& device) const;
 
@@ -39,17 +33,13 @@ private:
 
   double bottom() const;
 
-  double laneFor(bool isNamed) const;
+  double lane() const;
 
-  double scaleFor(bool isNamed) const;
-
-  bool namesFit() const;
+  double scaleThatFits() const;
 
   double heightOfAll() const;
 
   DrawnDevice placedOver(const AltoDevice& device, double floor) const;
-
-  void addWire(const DrawnDevice& device, std::vector<DrawnBox>* boxes) const;
 
 public:
   DeviceRack(const PageRect& monitor, const std::vector<AltoDevice>& devices);

@@ -7,26 +7,18 @@
 #include <algorithm>
 
 
-static const double OUTLINE    = 2;
-static const double WIRE       = 2;
-static const double HALO       = 1;
-static const double PLUG       = 440;
-static const double PLUG_ABOVE = 391;
-static const double MONITOR_AT = 80;
+static const double OUTLINE = 2;
 
 DeviceRack::DeviceRack(const PageRect& monitor, const std::vector<AltoDevice>& devices) :
   _monitor(monitor),
   _devices(devices),
   _unit(monitor.width() / MONITOR_WIDTH),
-  _nameSize(_unit > LARGE_FROM ? LARGE_NAME : SMALL_NAME),
-  _isNamed(false),
   _scale(1)
 {
-  _isNamed = namesFit() && scaleFor(true) >= LEAST_NAMED_SCALE;
-  _scale   = scaleFor(_isNamed);
+  _scale = scaleThatFits();
 }
 
-double DeviceRack::widthOf(DeviceKind kind) {
+double DeviceRack::ownWidthOf(DeviceKind kind) {
   switch (kind) {
     case DeviceKind::TRIDENT_T300:
       return 84;
@@ -39,38 +31,33 @@ double DeviceRack::widthOf(DeviceKind kind) {
   }
 }
 
+double DeviceRack::widthOf(const AltoDevice& device) const {
+  return std::min(ownWidthOf(device.kind()), isFurniture() ? WIDEST_IN_A_SHELF : WIDTH) * _unit;
+}
+
 double DeviceRack::heightOf(const AltoDevice& device) const {
-  return DeviceDrawing::of(device.kind()).heightFor(widthOf(device.kind())) * _unit;
+  return DeviceDrawing::of(device.kind()).heightFor(widthOf(device));
 }
 
 double DeviceRack::left() const {
-  return _monitor.maxX() + GAP * _unit;
+  return _monitor.maxX() + LEFT * _unit;
 }
 
 double DeviceRack::bottom() const {
   return _monitor.minY() + HEIGHT * _unit;
 }
 
-double DeviceRack::laneFor(bool isNamed) const {
-  return GAP * _unit + (isNamed ? _nameSize + NAME_LANE : 0);
+double DeviceRack::lane() const {
+  return isFurniture() ? GAP * _unit : 0;
 }
 
-double DeviceRack::scaleFor(bool isNamed) const {
+double DeviceRack::scaleThatFits() const {
   double height = 0;
   for (const AltoDevice& device : _devices) {
     height += heightOf(device);
   }
-  const double free = (HEIGHT - GAP) * _unit - laneFor(isNamed) * SharedConversions::toInt(_devices.size());
-  return std::max(0.0, std::min(1.0, free / height));
-}
-
-bool DeviceRack::namesFit() const {
-  for (const AltoDevice& device : _devices) {
-    if (SharedConversions::toInt(device.name().size()) * _nameSize * WIDTH_OF_A_LETTER + SIDES_OF_A_NAME > WIDTH * _unit) {
-      return false;
-    }
-  }
-  return true;
+  const double free = HEIGHT * _unit - lane() * (SharedConversions::toInt(_devices.size()) + 1);
+  return std::min(1.0, free / height);
 }
 
 bool DeviceRack::isFurniture() const {
@@ -78,41 +65,27 @@ bool DeviceRack::isFurniture() const {
 }
 
 double DeviceRack::heightOfAll() const {
-  double height = GAP * _unit;
+  double height = lane();
   for (const AltoDevice& device : _devices) {
-    height += heightOf(device) * _scale + laneFor(_isNamed);
+    height += heightOf(device) * _scale + lane();
   }
   return height;
 }
 
 DrawnDevice DeviceRack::placedOver(const AltoDevice& device, double floor) const {
-  const double   ground = _isNamed ? floor - _nameSize - NAME_LANE : floor;
-  const double   width  = std::min(widthOf(device.kind()) * _scale, WIDEST_DEVICE) * _unit;
-  const double   height = DeviceDrawing::of(device.kind()).heightFor(width);
-  const PageRect frame(left() + (WIDTH * _unit - width) / 2, ground - height, width, height);
-  if (!_isNamed) {
-    return DrawnDevice::unnamed(device, frame);
-  }
-  const double nameHeight = DrawnDevice::nameHeightFor(_nameSize);
-  return DrawnDevice(device, frame, PageRect(left(), ground + (_nameSize + NAME_LANE - nameHeight) / 2, WIDTH * _unit, nameHeight), !isFurniture());
+  const double width  = widthOf(device) * _scale;
+  const double height = heightOf(device) * _scale;
+  return DrawnDevice::unnamed(device, PageRect(left() + (WIDTH * _unit - width) / 2, floor - height, width, height));
 }
 
 std::vector<DrawnDevice> DeviceRack::devices() const {
   std::vector<DrawnDevice> placed;
-  double                   floor = bottom() - heightOfAll() + GAP * _unit;
+  double                   floor = bottom() - heightOfAll();
   for (const AltoDevice& device : _devices) {
-    floor += heightOf(device) * _scale + laneFor(_isNamed);
+    floor += lane() + heightOf(device) * _scale;
     placed.push_back(placedOver(device, floor));
   }
   return placed;
-}
-
-void DeviceRack::addWire(const DrawnDevice& device, std::vector<DrawnBox>* boxes) const {
-  const double   middle = _monitor.minX() + (PLUG - MONITOR_AT) * _unit;
-  const double   top    = device.frame().midY();
-  const PageRect wire(middle - WIRE / 2, top, WIRE, _monitor.minY() + PLUG_ABOVE * _unit - top);
-  boxes->push_back(DrawnBox(PageRect(wire.minX() - HALO, wire.minY(), WIRE + 2 * HALO, wire.height()), 0, DrawingColors::WHITE, 0));
-  boxes->push_back(DrawnBox(wire, 0, DrawingColors::INK, 0));
 }
 
 std::vector<DrawnBox> DeviceRack::boxes() const {
@@ -122,10 +95,7 @@ std::vector<DrawnBox> DeviceRack::boxes() const {
   }
   for (const DrawnDevice& device : devices()) {
     if (isFurniture()) {
-      boxes.push_back(DrawnBox(PageRect(left(), device.frame().maxY(), WIDTH * _unit, SHELF), 0, DrawingColors::INK, 0));
-    }
-    else {
-      addWire(device, &boxes);
+      boxes.push_back(DrawnBox(PageRect(left(), device.frame().maxY(), WIDTH * _unit, SHELF * _unit), 0, DrawingColors::INK, 0));
     }
     for (const DrawnBox& box : DeviceDrawing::of(device.device().kind()).boxesIn(device.frame())) {
       boxes.push_back(box);

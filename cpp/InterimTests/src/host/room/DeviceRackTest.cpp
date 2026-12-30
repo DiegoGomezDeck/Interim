@@ -8,6 +8,7 @@
 #include "room/DrawingColors.hpp"
 #include "room/RoomStage.hpp"
 
+#include <algorithm>
 #include <vector>
 
 
@@ -53,6 +54,14 @@ static bool hasColor(int color, const std::vector<DrawnBox>& boxes) {
   return false;
 }
 
+static double lowestOf(const std::vector<DrawnBox>& boxes) {
+  double lowest = 0;
+  for (const DrawnBox& box : boxes) {
+    lowest = std::max(lowest, box.rect().maxY());
+  }
+  return lowest;
+}
+
 TEST_CASE("DeviceDrawing draws each device inside its size, and every device its own way") {
   std::vector<size_t> counts;
   for (const AltoDevice& device : ALL) {
@@ -70,7 +79,7 @@ TEST_CASE("DeviceDrawing keeps the proportions of its device in the width it is 
   CHECK(drawing.heightFor(drawing.size().width() / 2) == doctest::Approx(drawing.size().height() / 2));
 }
 
-TEST_CASE("DeviceRack puts the devices of an Alto one over the other at the right of its monitor, no higher than it nor lower") {
+TEST_CASE("DeviceRack stands the devices of an Alto one over the other on the base of its monitor, at its right, no higher than it") {
   for (const double zoom : { 0.25, 0.5, 1.0, 2.0 }) {
     for (size_t many = 1; many <= ALL.size(); many++) {
       const PageRect                 monitor = monitorAt(zoom);
@@ -81,56 +90,38 @@ TEST_CASE("DeviceRack puts the devices of an Alto one over the other at the righ
         const PageRect frame = devices[place].frame();
         CHECK(devices[place].device() == ALL[place]);
         CHECK(frame.minX() > monitor.maxX());
-        CHECK(frame.maxX() <= monitor.maxX() + 164 * zoom + ROUNDS);
+        CHECK(frame.maxX() <= monitor.maxX() + 90 * zoom + ROUNDS);
         CHECK(frame.minY() >= monitor.minY());
-        CHECK(frame.maxY() <= monitor.maxY() + 4 * zoom + ROUNDS);
         if (place > 0) {
           CHECK(frame.minY() > devices[place - 1].frame().maxY());
         }
-        if (devices[place].hasName()) {
-          CHECK_FALSE(devices[place].name().meets(frame));
-          CHECK(devices[place].name().maxY() <= monitor.maxY() + 4 * zoom + ROUNDS);
-        }
       }
+      CHECK(lowestOf(rack.boxes()) == doctest::Approx(monitor.minY() + 322 * zoom));
     }
   }
 }
 
-TEST_CASE("DeviceRack names its devices, all or none, where the names fit") {
-  CHECK(DeviceRack(monitorAt(1), { SECOND_DIABLO, T80 }).devices()[0].hasName());
-  CHECK(DeviceRack(monitorAt(1), { SECOND_DIABLO, T80 }).devices()[1].hasName());
-  CHECK_FALSE(DeviceRack(monitorAt(0.25), { SECOND_DIABLO, T80 }).devices()[0].hasName());
-  CHECK_FALSE(DeviceRack(monitorAt(0.25), { SECOND_DIABLO, T80 }).devices()[1].hasName());
+TEST_CASE("DeviceRack writes no names, which do not fit beside the monitor") {
+  for (const double zoom : { 0.25, 1.0, 2.0 }) {
+    for (const DrawnDevice& device : DeviceRack(monitorAt(zoom), ALL).devices()) {
+      CHECK_FALSE(device.hasName());
+    }
+  }
 }
 
-TEST_CASE("DeviceRack writes the names on itself, and the one of a device by itself on a plate of its own") {
-  CHECK_FALSE(DeviceRack(monitorAt(1), { SECOND_DIABLO, T80 }).devices()[0].hasNamePlate());
-  CHECK(DeviceRack(monitorAt(1), { T80 }).devices()[0].hasNamePlate());
-  CHECK(DeviceRack(monitorAt(1), { T80 }).devices()[0].nameSize() == 12);
-  CHECK(DeviceRack(monitorAt(0.55), { DAC }).devices()[0].nameSize() == 10);
-}
-
-TEST_CASE("DeviceRack is a piece of furniture around two devices or more, and a device by itself has a wire instead") {
+TEST_CASE("DeviceRack is a piece of furniture around two devices or more, and a device by itself stands with none") {
   const DeviceRack rack(monitorAt(1), { SECOND_DIABLO, T80 });
   const DrawnBox   furniture = rack.boxes().front();
   CHECK(rack.isFurniture());
   for (const DrawnBox& box : rack.boxes()) {
     CHECK(isInside(box.rect(), furniture.rect()));
   }
-  CHECK_FALSE(DeviceRack(monitorAt(1), { T80 }).isFurniture());
-  CHECK(DeviceRack(monitorAt(1), {}).boxes().empty());
-}
-
-TEST_CASE("DeviceRack plugs the wire of a device by itself in the top of the keyboard, away from its side, where the cable of the mouse goes in") {
-  for (const AltoDevice& device : ALL) {
-    const PageRect monitor = monitorAt(1);
-    const PageRect wire    = DeviceRack(monitor, { device }).boxes().front().rect();
-    const PageRect frame   = DeviceRack(monitor, { device }).devices().front().frame();
-    CHECK(wire.maxY() == doctest::Approx(monitor.minY() + 391));
-    CHECK(wire.maxX() < monitor.minX() + 455 - 80 - 7);
-    CHECK(wire.minX() > frame.minX());
-    CHECK(wire.maxX() < frame.maxX());
+  const DeviceRack alone(monitorAt(1), { T80 });
+  CHECK_FALSE(alone.isFurniture());
+  for (const DrawnBox& box : alone.boxes()) {
+    CHECK(isInside(box.rect(), alone.devices().front().frame()));
   }
+  CHECK(DeviceRack(monitorAt(1), {}).boxes().empty());
 }
 
 TEST_CASE("RoomStage draws the devices of an Alto beside its monitor where it draws the Alto, and as icons where it shows only its screen") {
