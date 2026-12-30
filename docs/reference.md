@@ -135,8 +135,8 @@ None are in git (see [resources/README.md](../resources/README.md)).
 - `tools/fetch-preservation.sh`: see [Disk images, ROMs and documents](#disk-images-roms-and-documents).
 - `tools/list-runs.sh runs/` prints the run or room files of a folder as a JSON list, the web lobby's
   `runs/index.json` and `rooms/index.json`.
-- `tools/bundle-runs.sh runs/ restricted/ bundle/ rooms/ backgrounds/ help/ style.css screenshots/ icon.png` copies the runs, the rooms and the packs,
-  screenshots, snapshots and background images the runs and the rooms name into the iOS app's bundle, with the help, its style and the icon.
+- `tools/bundle-runs.sh runs/ restricted/ bundle/ rooms/ backgrounds/ help/ style.css screenshots/ icon.png roms/` copies the runs, the rooms and the packs,
+  screenshots, snapshots, background images and ROM images of their own the runs and the rooms name into the iOS app's bundle, with the help, its style and the icon.
 
 ## Microcode of our own
 

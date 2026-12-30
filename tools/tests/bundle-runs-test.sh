@@ -15,6 +15,7 @@ BACKGROUNDS="${FAKES}/backgrounds"
 HELP="${FAKES}/resources/help"
 STYLE="${FAKES}/interim.css"
 ICON="${FAKES}/icon-192.png"
+ROMS="${FAKES}/roms"
 RESTRICTED="${FAKES}/restricted"
 SCREENSHOTS="${FAKES}/screenshots"
 APP="${FAKES}/Interim.app"
@@ -24,7 +25,7 @@ bundledFiles() {
 }
 
 bundle() {
-   "${ROOT}/tools/bundle-runs.sh" "${RUNS}" "${RESTRICTED}" "${APP}" "${ROOMS}" "${BACKGROUNDS}" "${HELP}" "${STYLE}" "${SCREENSHOTS}" "${ICON}" 2> "${FAKES}/warnings"
+   "${ROOT}/tools/bundle-runs.sh" "${RUNS}" "${RESTRICTED}" "${APP}" "${ROOMS}" "${BACKGROUNDS}" "${HELP}" "${STYLE}" "${SCREENSHOTS}" "${ICON}" "${ROMS}" 2> "${FAKES}/warnings"
 }
 
 mkdir -p "${HELP}/rooms" "${HELP}/shared" "${HELP}/encyclopedia/pictures" "${RUNS}" "${ROOMS}" "${RESTRICTED}/contralto2/Disks" "${RESTRICTED}/disks" "${SCREENSHOTS}" "${APP}"
@@ -153,6 +154,27 @@ assertEquals "warning: the run missing.json names disks/missing.dsk, which is no
    "bundle-runs.sh does not warn of a missing snapshot, as of a missing screenshot"
 rm "${ROOMS}/demo.json" "${RUNS}/play.json"
 
+mkdir -p "${ROMS}/sieve" "${ROMS}/unnamed"
+echo 'u55' > "${ROMS}/sieve/U55"
+echo 'c0' > "${ROMS}/sieve/C0"
+echo 'unnamed' > "${ROMS}/unnamed/U55"
+echo '{"name": "Sieve", "roms": "roms/sieve", "drive0": null}' > "${RUNS}/sieve.json"
+echo '{"name": "Both", "machines": [{"label": "Sieve", "roms": "roms/sieve", "drive0": null}, {"label": "Lost", "roms": "roms/lost", "drive0": null}]}' > "${ROOMS}/both.json"
+mv "${RESTRICTED}" "${RESTRICTED}-away"
+STATUS=0
+bundle || STATUS=$?
+mv "${RESTRICTED}-away" "${RESTRICTED}"
+assertEquals "0 roms/sieve/C0 roms/sieve/U55 rooms/both.json runs/games.json runs/missing.json runs/sieve.json screenshots/games.png " "${STATUS} $(bundledFiles)" \
+   "bundle-runs.sh bundles the ROM images that a run or a machine of a room names, and no other, also with no restricted resources"
+assertEquals "u55" "$(cat "${APP}/roms/sieve/U55")" \
+   "bundle-runs.sh bundles a ROM image as it is"
+assertEquals "warning: the room both.json names roms/lost, which is not there: the iOS app cannot start its Alto" "$(grep lost "${FAKES}/warnings" || true)" \
+   "bundle-runs.sh warns, as Xcode shows it, of the ROM images it does not find"
+rm "${RUNS}/sieve.json" "${ROOMS}/both.json"
+bundle || true
+assertEquals "restricted/disks/games.dsk runs/games.json runs/missing.json screenshots/games.png " "$(bundledFiles)" \
+   "bundle-runs.sh bundles the ROM images again from nothing"
+
 assertEquals "help/about.html help/encyclopedia.css help/encyclopedia/icons.html help/encyclopedia/pictures/icon.png help/encyclopedia/pictures/statue.jpg help/icons/icon-192.png help/interim.css help/pressed-buttons.js help/rooms/two.html help/screenshots/games.png help/shared/disks.html help/shared/version.html help/using-interim.html " "$(cd "${APP}" && find help -type f 2> /dev/null | LC_ALL=C sort | tr '\n' ' ')" \
    "bundle-runs.sh bundles the help texts, not their README, in their folders under help, the general ones beside the web's style sheets and the icon they show, the pictures of the Encyclopedia with its entries and the screenshots that the text on the Alto shows"
 git -C "${FAKES}" init -q
@@ -167,8 +189,8 @@ bundle || true
 assertEquals "help/about.html help/encyclopedia.css help/encyclopedia/icons.html help/encyclopedia/pictures/icon.png help/icons/icon-192.png help/interim.css help/pressed-buttons.js help/rooms/new.html help/screenshots/games.png help/shared/disks.html help/shared/version.html help/using-interim.html " "$(cd "${APP}" && find help -type f 2> /dev/null | LC_ALL=C sort | tr '\n' ' ')" \
    "bundle-runs.sh bundles the help texts again from nothing"
 
-PHASE='"${PROJECT_DIR}/../tools/bundle-runs.sh" "${PROJECT_DIR}/../resources/runs" "${PROJECT_DIR}/../resources/restricted" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}" "${PROJECT_DIR}/../resources/rooms" "${PROJECT_DIR}/../resources/backgrounds" "${PROJECT_DIR}/../resources/help" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/interim.css" "${PROJECT_DIR}/../resources/screenshots" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/icons/icon-192.png"'
+PHASE='"${PROJECT_DIR}/../tools/bundle-runs.sh" "${PROJECT_DIR}/../resources/runs" "${PROJECT_DIR}/../resources/restricted" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}" "${PROJECT_DIR}/../resources/rooms" "${PROJECT_DIR}/../resources/backgrounds" "${PROJECT_DIR}/../resources/help" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/interim.css" "${PROJECT_DIR}/../resources/screenshots" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/icons/icon-192.png" "${PROJECT_DIR}/../resources/roms"'
 assertEquals "1" "$(grep -c -F -e "$(printf '%s' "${PHASE}" | sed -e 's/"/\\"/g')" "${ROOT}/iOS/Interim.xcodeproj/project.pbxproj")" \
-   "the iOS app's Bundle runs phase bundles the web's runs, rooms, helps, screenshots and backgrounds, with the packs of the restricted resources"
+   "the iOS app's Bundle runs phase bundles the web's runs, rooms, helps, screenshots, backgrounds and ROM images, with the packs of the restricted resources"
 
 [ "${FAILURES}" -eq 0 ]

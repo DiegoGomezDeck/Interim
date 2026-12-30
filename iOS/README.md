@@ -139,7 +139,7 @@ other edges, and all those of a smaller window, are the system's, which resizes 
    `resources/runs/`, the room files of `resources/rooms/`,
    the screenshots both name from `resources/screenshots/`, and the packs and snapshots from `resources/restricted/`, a Trident pack (`trident0` ... `trident7`) compressed with gzip
    under its own name, which `TridentPackFile` reads with zlib (`-lz`); the `backgroundImage` of each run and each room, from
-   `resources/backgrounds/` or from `resources/restricted/`, goes at the path it says; it warns of each pack or image it lacks, and the list shows that run as
+   `resources/backgrounds/` or from `resources/restricted/`, goes at the path it says, and so do the ROM images that an Alto names with `roms`, from `resources/roms/`; it warns of each pack or image it lacks, and the list shows that run as
    unavailable (the app target turns user script sandboxing off for it, as the files it copies vary). The packs, the snapshots and the PROMs never go
    into git, and an app that bundles them must not be distributed.
 2. Open `Interim.xcodeproj`, choose an iPad or an iPhone, a simulator or a real one, and Product > Run (⌘R) or Test

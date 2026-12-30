@@ -11,6 +11,7 @@ help="$6"
 style="$7"
 screenshots="$8"
 icon="$9"
+roms="${10}"
 
 source "$(dirname "$0")/run-files.sh"
 
@@ -77,6 +78,17 @@ bundleBackground() {
    fi
 }
 
+bundleROMs() {
+   local path="$1" owner="$2" source
+   source="${roms}/${path#roms/}"
+   if [ -d "${source}" ]; then
+      mkdir -p "${bundle}/${path}"
+      cp "${source}"/* "${bundle}/${path}/"
+   else
+      echo "warning: ${owner} names ${path}, which is not there: the iOS app cannot start its Alto" >&2
+   fi
+}
+
 bundleNamedFiles() {
    local file="$1" owner="$2" path
    while IFS= read -r path; do
@@ -91,6 +103,9 @@ bundleNamedFiles() {
    while IFS= read -r path; do
       bundleBackground "${path}" "${owner}"
    done < <(namedPath backgroundImage "${file}")
+   while IFS= read -r path; do
+      bundleROMs "${path}" "${owner}"
+   done < <(namedPath roms "${file}")
 }
 
 bundleMuseumPictures() {
@@ -117,7 +132,7 @@ bundleHelp() {
    "$(dirname "$0")/stamp-version.sh" "${help}/shared/version.html" "${bundle}/help/shared/version.html"
 }
 
-rm -rf "${bundle}/help" "${bundle}/runs" "${bundle}/rooms" "${bundle}/restricted" "${bundle}/screenshots" "${bundle}/backgrounds"
+rm -rf "${bundle}/help" "${bundle}/runs" "${bundle}/rooms" "${bundle}/restricted" "${bundle}/screenshots" "${bundle}/backgrounds" "${bundle}/roms"
 mkdir -p "${bundle}/runs" "${bundle}/rooms" "${bundle}/restricted"
 for run in "${runs}"/*.json; do
    if [ -e "${run}" ] && [ "$(basename "${run}")" != "index.json" ]; then
