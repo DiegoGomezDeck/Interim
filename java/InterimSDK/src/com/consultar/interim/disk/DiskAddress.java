@@ -4,12 +4,12 @@ import com.consultar.interim.words.Word16Field;
 
 public class DiskAddress {
 
-   public static final int HEADS = 2;
-   public static final int TRACK_SECTORS = 12;
-   public static final int CYLINDER_PAGES = DiskAddress.HEADS * DiskAddress.TRACK_SECTORS;
-   private static final Word16Field SECTOR = new Word16Field(12, 4);
-   private static final Word16Field CYLINDER = new Word16Field(3, 9);
-   private static final Word16Field HEAD = new Word16Field(2, 1);
+   public static final int          HEADS          = 2;
+   public static final int          TRACK_SECTORS  = 12;
+   public static final int          CYLINDER_PAGES = DiskAddress.HEADS * DiskAddress.TRACK_SECTORS;
+   private static final Word16Field SECTOR         = new Word16Field(12, 4);
+   private static final Word16Field CYLINDER       = new Word16Field(3, 9);
+   private static final Word16Field HEAD           = new Word16Field(2, 1);
 
    private int _cylinder;
    private int _head;
@@ -17,8 +17,8 @@ public class DiskAddress {
 
    public DiskAddress(int cylinder, int head, int sector) {
       _cylinder = cylinder;
-      _head = head;
-      _sector = sector;
+      _head     = head;
+      _sector   = sector;
    }
 
    public static DiskAddress fromRDA(short rda) {
