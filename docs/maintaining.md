@@ -4,6 +4,7 @@ What whoever merges and publishes changes needs, apart from the [README](../READ
 
 - [Land a batch of patches](#land-a-batch-of-patches)
 - [Publish the web page](#publish-the-web-page)
+- [A site with one demo](#a-site-with-one-demo)
 - [Check everything](#check-everything)
 - [Check the iPad and iPhone app](#check-the-ipad-and-iphone-app)
 - [The Java SDK](#the-java-sdk)
@@ -27,6 +28,11 @@ committed, the branch moved while the checks ran, or the changes did not need ev
 `./publish-web.sh` downloads and makes the disks that are missing, builds the page from scratch and sends it with rsync, with only the disks,
 backgrounds and snapshots that a run or a room names. If it would delete files from the site, it shows them and asks first. The first time it asks
 where to publish, and remembers it in `~/.config/interim/publish-destination`.
+
+## A site with one demo
+
+`./build-demo-site.sh prime-sieve` makes `build/sites/prime-sieve/`, a site with that demo alone, for any web server that has HTTPS: its `index.html`
+opens the demo, with no Lobby. It takes only a run whose ROMs are ours (`roms`) and that has no disk, so that the site has no file of Xerox.
 
 ## Check everything
 

@@ -31,6 +31,7 @@ runWithFakeSteps() {
       buildWasm()      { record buildWasm "$@"; }
       serveWasm()      { record serveWasm "$@"; }
       publishPage()    { record publishPage "$@"; }
+      makeDemoSite()   { record makeDemoSite "$@"; }
       "$@"
    ) > "${SANDBOX}/output" 2>&1 && echo done || echo failed
 }
@@ -83,6 +84,13 @@ for step in fetchResources buildPacks buildWasm; do
    assertEquals "${step}" "$(tail -n 1 "${STEPS}" | cut -d ' ' -f 1)" "publishWeb stops at ${step} when it fails"
 done
 
+assertEquals "done" "$(runWithFakeSteps buildDemoSite prime-sieve)" "buildDemoSite does all the steps"
+assertEquals "buildWasm MODE=release
+makeDemoSite prime-sieve" "$(steps)" "buildDemoSite builds the page and makes the site of the demo, and fetches nothing"
+assertEquals "failed" "$(FAILING_STEP=buildWasm runWithFakeSteps buildDemoSite prime-sieve)" "buildDemoSite fails when the build does"
+assertEquals "buildWasm MODE=release" "$(steps)" "buildDemoSite makes no site when the build fails"
+
+assertEquals 'buildDemoSite "$1"' "$(tail -n 1 "${ROOT}/build-demo-site.sh" 2> /dev/null)" "build-demo-site.sh builds the site of a demo"
 assertEquals 'runWeb "$@"' "$(tail -n 1 "${ROOT}/run-web.sh" 2> /dev/null)" "run-web.sh runs the web page"
 assertEquals "publishWeb" "$(tail -n 1 "${ROOT}/publish-web.sh" 2> /dev/null)" "publish-web.sh publishes the web page"
 

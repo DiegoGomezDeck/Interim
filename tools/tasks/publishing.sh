@@ -26,3 +26,14 @@ askPublishDestination() {
 publishPage() {
    "${ROOT}/tools/publish-page.sh" "${WASM_BUILD}/release/app" "${RESOURCES}/restricted" "$1"
 }
+
+buildDemoSite() {
+   local demo="$1"
+   buildWasm MODE=release && makeDemoSite "${demo}"
+}
+
+makeDemoSite() {
+   local site="${DEMO_SITES}/$1"
+   "${ROOT}/tools/demo-site.sh" "${WASM_BUILD}/release/app" "$1" "${site}" \
+      && echo "The site is in ${site}"
+}
