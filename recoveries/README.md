@@ -67,6 +67,7 @@ Take the whole folder, not one recipe: they share scripts, and some build on oth
 | <a href="alto/poplar/README.md"><img src="alto/poplar/images/thumbnail.png" width="160" alt="Poplar"></a> | Xerox Alto II, compiled on one with 3K of control RAM | [Poplar](alto/poplar/README.md) | 1979 | A language for text, with lists that have no end, typed in from its paper listing and running again. Builds on [Mesa 5](alto/mesa-5/README.md) |
 | <a href="alto/telesil/README.md"><img src="alto/telesil/images/thumbnail.png" width="160" alt="TeleSil"></a> | Xerox Alto II with 3K of control RAM, two of them | [TeleSil](alto/telesil/README.md) | 1977 | Two people draw on one page through the Ethernet: our adaptation of it to a later Mesa. Builds on [Mesa 6](alto/mesa-6/README.md) |
 | <a href="alto/bounce/README.md"><img src="alto/bounce/images/thumbnail.png" width="160" alt="BOUNCE"></a> | Xerox Alto II | [BOUNCE](alto/bounce/README.md) | 1975 | A ball that you shove with the mouse, by Bob Metcalfe, co-inventor of Ethernet, typed in from its paper listing and compiled again |
+| <a href="alto/blackjack/README.md"><img src="alto/blackjack/images/thumbnail.png" width="160" alt="BlackJack"></a> | Xerox Alto II | [BlackJack](alto/blackjack/README.md) | 1980 | A game that teaches you to count cards. Its file of card pictures is lost: the program is the original, and the cards are ours |
 
 There is one folder per platform and, inside it, one per recovery. The Alto comes first; other machines of PARC can follow.
 

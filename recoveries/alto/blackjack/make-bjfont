@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+# Usage: ./make-bjfont cards.txt bjfont
+
+import struct
+import sys
+
+CHARACTERS    = 0o400
+SEGMENT_WIDTH = 16
+BLANK         = ['.']
+NO_CHARACTER  = '-'
+
+
+def turned(rows):
+    return [row[::-1] for row in reversed(rows)]
+
+
+def drawings_in(text):
+    drawings = {}
+    for block in text.strip().split('\n\n'):
+        title, *rows             = block.split('\n')
+        upright, turned_round, _ = title.split()
+        for code, picture in [(upright, rows), (turned_round, turned(rows))]:
+            if code != NO_CHARACTER:
+                drawings[int(code, 8)] = picture
+    return drawings
+
+
+def segments_of(rows):
+    return [[row[start:start + SEGMENT_WIDTH] for row in rows] for start in range(0, len(rows[0]), SEGMENT_WIDTH)]
+
+
+def word_of(dots):
+    return int(dots.ljust(SEGMENT_WIDTH, '.').replace('.', '0').replace('#', '1'), 2)
+
+
+def width_that_ends(segment):
+    return 2 * min(len(segment[0]) + 1, SEGMENT_WIDTH) + 1
+
+
+def width_that_goes_on_in(extension):
+    return 2 * (extension - CHARACTERS)
+
+
+def segments_by_code(drawings):
+    segments  = {}
+    extension = CHARACTERS
+    for code, rows in drawings.items():
+        *wide, last = segments_of(rows)
+        for segment in wide:
+            segments[code] = (segment, width_that_goes_on_in(extension))
+            code           = extension
+            extension     += 1
+        segments[code] = (last, width_that_ends(last))
+    return segments
+
+
+def font_of(drawings):
+    segments  = segments_by_code(drawings)
+    size      = max(CHARACTERS, max(segments) + 1)
+    pictures  = []
+    addresses = {}
+    for code, (rows, width) in [(None, (BLANK, width_that_ends(BLANK))), *segments.items()]:
+        pictures       += map(word_of, rows)
+        addresses[code] = size + len(pictures)
+        pictures       += [width, len(rows)]
+    return [addresses.get(code, addresses[None]) - code for code in range(size)] + pictures
+
+
+def main(cards, target):
+    with open(cards, encoding='ascii') as file:
+        font = font_of(drawings_in(file.read()))
+    with open(target, 'wb') as file:
+        file.write(struct.pack('>%dH' % (len(font) + 1), len(font), *font))
+
+
+main(*sys.argv[1:])
