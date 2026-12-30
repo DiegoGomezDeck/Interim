@@ -15,6 +15,7 @@ private:
 
 public:
   static const int CONSTANTS = 256;
+  static const int USABLE    = RSELECTS_BESIDE_REFRESH * UNMASKED_SOURCES;
 
   ConstantLayout();
 

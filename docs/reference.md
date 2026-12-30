@@ -103,6 +103,9 @@ None are in git (see [resources/README.md](../resources/README.md)).
   the leader page, ISO 8601 in UTC, as the Alto counts them from 1901 in GMT; an Alto whose clock was never set
   counts from 0 at boot, hence the times early in 1901; empty when never set; Alto file names hold only letters,
   digits and `+-.!$`, never a comma). It builds the native tool (`cpp/InterimTools`) when needed.
+- `./assemble-microcode.sh source.mu folder` makes the PROM images of an Alto II from [microcode of our own](#microcode-of-our-own), and says how many microinstructions
+  and constants it has. It writes them into the folder, with the names of the chips: U53, U55 and U60 to U65 of the microcode, C0 to C3 of the constants, and ACSOURCE.OLD,
+  all 0, as it has no dispatch of Nova instructions. What the hardware cannot do it refuses, with the number of the line.
 - `./alto-run.sh run.json seconds [interface] [host address]` runs the Alto of a run file with no screen, at real time, for the seconds
   given, on the Ethernet host address given in octal or else the run's (an empty interface, `""`, is the first that broadcasts), its PROMs and packs, Diablo and Trident, from the restricted resources (`INTERIM_RESOURCES`), and says how many cycles it ran or
   where it halted, and a line for each sheet its Dover prints (`printed sheet 1`), which it does not keep. A run with `"ethernet": "udp"` is plugged into ContrAlto 2's UDP cable: the Alto's packets go out as
@@ -134,6 +137,22 @@ None are in git (see [resources/README.md](../resources/README.md)).
   `runs/index.json` and `rooms/index.json`.
 - `tools/bundle-runs.sh runs/ restricted/ bundle/ rooms/ backgrounds/ help/ style.css screenshots/ icon.png` copies the runs, the rooms and the packs,
   screenshots, snapshots and background images the runs and the rooms name into the iOS app's bundle, with the help, its style and the icon.
+
+## Microcode of our own
+
+`./assemble-microcode.sh` reads a text with the names of the Alto Hardware Manual. It knows some of the Alto's functions,
+not all.
+
+- A line is a microinstruction, a directive or a comment, from `//` to the end of the line. A number is decimal, or octal with a `B` after it: `100000B`.
+- A microinstruction is a list of clauses, with commas between them, maybe with a label before and the next one after: `LOOP: L<- COUNT - 1, TASK, :LOOP`. With no next one
+  it goes on to the line below. `:FALSE|TRUE` are the two targets of the branch of the microinstruction before it: the second is where it goes when the condition holds.
+- A clause is a load, with `<-`, or a function. A load can have several destinations, `MAR<- L<- ADDRESS + 1`, and its source is a register, a constant, `MD`, `M`,
+  or what the ALU makes of one of them and `T` or 1 (`+`, `-`, `AND`, `OR`...). Destinations: `L`, `T`, `MAR`, `MD` and an R register, from `L`, `L LSH 1`, `L RSH 1` or `L LCY 8`, or an S register, from `M`.
+  Functions: `NOP`, `TASK`, `BLOCK`, `BUS=0`, `SH<0`, `SH=0` and `ALUCY`.
+- Only for one task: `EVENFIELD` (DVT), `SETMODE<-` (DHT), `DDR<-` (DWT), `XPREG<-` and `CSR<-` (CURT), `KCOMM<-` and `CLRSTAT` (KSEC).
+- `.constant NAME expression` names a number, and `.register NAME number` an R register, 0 to 37B, or an S register, 41B to 77B. The tool places the constants in their PROM.
+- `.task NAME`, or its number, says of which task are the microinstructions below; the first one goes to the address where that task starts.
+- `.repeat times` to `.end` writes the lines between them so many times. `#` in them is the number of the copy, from 0, and `##` that of the next copy, 0 in the last.
 
 ## Sources
 

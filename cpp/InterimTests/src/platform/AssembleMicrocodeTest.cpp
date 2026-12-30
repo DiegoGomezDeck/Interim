@@ -1,0 +1,52 @@
+#include "doctest.h"
+
+#include "files/PROMImageFiles.hpp"
+#include "microassembler/AssembleMicrocode.hpp"
+#include "microassembler/AssembledPROMs.hpp"
+#include "microassembler/MicroAssembler.hpp"
+#include "platform/TemporaryFolder.hpp"
+
+#include <filesystem>
+#include <sstream>
+#include <string>
+
+
+static const std::string LOOP = ".task EMULATOR\nLOOP: T<- 5\nL<- T, :LOOP\n";
+
+TEST_CASE("AssembleMicrocode writes the PROM images of a source in a folder that it makes, and says how much of the ROMs they fill") {
+  const TemporaryFolder folder;
+  const std::string     proms = folder.file("roms/loop");
+  std::ostringstream    out;
+  std::ostringstream    err;
+  CHECK(AssembleMicrocode::run({folder.write("loop.mu", LOOP), proms}, out, err) == 0);
+  CHECK(err.str() == "");
+  CHECK(out.str() == "2 microinstructions of 1024, 1 constants of 124\n");
+  const AssembledPROMs expected(MicroAssembler::assemble(LOOP));
+  const PROMImageFiles written(proms);
+  for (const std::string& prom : expected.names()) {
+    REQUIRE(written.size(prom) == expected.size(prom));
+    for (int address = 0; address < expected.size(prom); address++) {
+      CHECK(written.read(prom, address) == expected.read(prom, address));
+    }
+  }
+}
+
+TEST_CASE("AssembleMicrocode tells the line that it cannot assemble, fails and writes nothing") {
+  const TemporaryFolder folder;
+  const std::string     source = folder.write("wrong.mu", ".task EMULATOR\nLOOP: JUMP, :LOOP\n");
+  std::ostringstream    out;
+  std::ostringstream    err;
+  CHECK(AssembleMicrocode::run({source, folder.file("roms")}, out, err) != 0);
+  CHECK(err.str() == "assemble-microcode: " + source + ", line 2: unknown function JUMP\n");
+  CHECK(!std::filesystem::exists(folder.file("roms")));
+}
+
+TEST_CASE("AssembleMicrocode tells how to use it, and that it cannot read a source") {
+  std::ostringstream out;
+  std::ostringstream err;
+  CHECK(AssembleMicrocode::run({"alone.mu"}, out, err) != 0);
+  CHECK(err.str() == "Usage: ./assemble-microcode.sh <source.mu> <folder>\n");
+  std::ostringstream missing;
+  CHECK(AssembleMicrocode::run({"/nonexistent/Interim/a.mu", "/nonexistent/Interim"}, out, missing) != 0);
+  CHECK(missing.str() == "assemble-microcode: no microcode source /nonexistent/Interim/a.mu\n");
+}

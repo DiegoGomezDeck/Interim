@@ -23,6 +23,7 @@ SCRIPT
    installFakeTool dsk-ls
    installFakeTool alto-run
    installFakeTool splash-picture
+   installFakeTool assemble-microcode
 }
 
 installFakeTool() {
@@ -81,6 +82,7 @@ installFakes
 
 assertRunsTheNativeTool dsk-ls "path/to/pack.dsk" listDiskPackFiles path/to/pack.dsk
 assertRunsTheNativeTool alto-run "/somewhere/resources/restricted runs/ftp-server.json 60 en0" runAltoWithNoScreen runs/ftp-server.json 60 en0
+assertRunsTheNativeTool assemble-microcode "sieve.mu roms/sieve" assembleMicrocode sieve.mu roms/sieve
 
 rm -f "${SANDBOX}/tool-calls"
 answer 0 0

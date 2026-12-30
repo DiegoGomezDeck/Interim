@@ -70,10 +70,12 @@ SCRIPT
 
 buildInterimToolsTree() {
    local cpp="${SANDBOX}/repo/cpp"
-   mkdir -p "${cpp}/InterimTools" "${cpp}/Interim/disk" "${cpp}/InterimPlatform/files"
+   mkdir -p "${cpp}/InterimTools" "${cpp}/Interim/disk" "${cpp}/Interim/cpu" "${cpp}/InterimPlatform/files"
    cp "${ROOT}/cpp/InterimTools/Makefile" "${cpp}/InterimTools/"
-   for source in InterimTools/dsk-ls InterimTools/alto-run InterimTools/room-operator InterimTools/splash-picture \
-      Interim/disk/DiabloPackLayout Interim/disk/DiskAddress Interim/disk/PackGeometry InterimPlatform/files/DiskPackFile; do
+   for source in InterimTools/dsk-ls InterimTools/alto-run InterimTools/room-operator InterimTools/splash-picture InterimTools/assemble-microcode \
+      Interim/disk/DiabloPackLayout Interim/disk/DiskAddress Interim/disk/PackGeometry InterimPlatform/files/DiskPackFile \
+      Interim/cpu/MicroInstruction Interim/cpu/MicroInstructionField Interim/cpu/AltoIIMicrocodePROMs Interim/cpu/AltoIIConstantPROMs \
+      Interim/cpu/OldDispatchPROMChip; do
       echo "int $(basename "${source}" | tr '-' '_')() { return 0; }" > "${cpp}/${source}.cpp"
    done
 }
@@ -163,9 +165,9 @@ assertCompilesAgain() {
 }
 
 buildInterimToolsTree
-assertCompilesAgain cpp/InterimTools 12 "the native tools"
+assertCompilesAgain cpp/InterimTools 18 "the native tools"
 compilationsMaking cpp/InterimTools CXX="${SANDBOX}/compiler" all > /dev/null
-assertEquals "12" "$(compilationsMaking cpp/InterimTools CXX="${SANDBOX}/compiler" BUILD_DIR=../../build/InterimTools all)" \
+assertEquals "18" "$(compilationsMaking cpp/InterimTools CXX="${SANDBOX}/compiler" BUILD_DIR=../../build/InterimTools all)" \
    "the native tools compile every source again when their build folder has another name, as the headers each object needs are recorded with the old one"
 buildBrowserTestsTree
 assertCompilesAgain Emscripten/test/runner 3 "the browser test runner and its unit tests"

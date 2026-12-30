@@ -22,6 +22,11 @@ paintSplash() {
    "${TOOLS_BUILD}/splash-picture" "${ROOT}/tools/splash/motto.png" "$1" "$2"
 }
 
+assembleMicrocode() {
+   buildTools || return
+   "${TOOLS_BUILD}/assemble-microcode" "$@"
+}
+
 buildIvyPack() {
    if [ ! -e "${IVY}" ]; then
       buildIvyWithItsUsers || return

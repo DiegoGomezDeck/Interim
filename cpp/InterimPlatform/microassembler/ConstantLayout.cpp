@@ -15,7 +15,7 @@ int ConstantLayout::addressOf(unsigned short constant) {
   if (found != _addresses.end()) {
     return found->second;
   }
-  if (count() == RSELECTS_BESIDE_REFRESH * UNMASKED_SOURCES) {
+  if (count() == USABLE) {
     throw std::invalid_argument("no room for one more constant");
   }
   const int address = count() / UNMASKED_SOURCES * SOURCE_VALUES + count() % UNMASKED_SOURCES;
@@ -28,7 +28,7 @@ int ConstantLayout::count() const {
 }
 
 std::vector<unsigned short> ConstantLayout::memory() const {
-  std::vector<unsigned short> memory(CONSTANTS, Word16::fromInt(~0));
+  std::vector<unsigned short> memory((size_t) CONSTANTS, Word16::fromInt(~0));
   for (const std::pair<const unsigned short, int>& constant : _addresses) {
     memory[(size_t) constant.second] = constant.first;
   }

@@ -2,7 +2,8 @@
 #
 #   make           dsk-ls, which lists the files of an Alto .dsk (./dsk-ls.sh at the repository root runs it),
 #                  splash-picture, which paints the splash of the web and iOS from the drawing of the Alto (./build-splash.sh runs it),
-#                  alto-run, which runs a run file's Alto with no screen, maybe on the UDP cable (./alto-run.sh runs it), and
+#                  assemble-microcode, which makes the PROM images of an Alto II from microcode of our own (./assemble-microcode.sh
+#                  runs it), alto-run, which runs a run file's Alto with no screen, maybe on the UDP cable (./alto-run.sh runs it), and
 #                  room-operator, which runs a room's Altos with no screen and types on them what a script says
 #                  (./build-ivy-pack.sh, ./build-tex-pack.sh, ./build-mockingbird-pack.sh, ./build-straw-pack.sh,
 #                  ./build-beads-pack.sh, ./build-shazam-pack.sh, ./build-poplar-pack.sh, ./build-bounce-pack.sh and
@@ -13,12 +14,13 @@
 REPO_DIR := ../..
 include $(REPO_DIR)/cpp/common.mk
 
-BUILD_DIR     ?= $(BUILD_HOME)/InterimTools
-OBJ_DIR       := $(BUILD_DIR)/obj
-DSK_LS        := $(BUILD_DIR)/dsk-ls
-ALTO_RUN      := $(BUILD_DIR)/alto-run
-ROOM_OPERATOR := $(BUILD_DIR)/room-operator
-SPLASH        := $(BUILD_DIR)/splash-picture
+BUILD_DIR          ?= $(BUILD_HOME)/InterimTools
+OBJ_DIR            := $(BUILD_DIR)/obj
+DSK_LS             := $(BUILD_DIR)/dsk-ls
+ASSEMBLE_MICROCODE := $(BUILD_DIR)/assemble-microcode
+ALTO_RUN           := $(BUILD_DIR)/alto-run
+ROOM_OPERATOR      := $(BUILD_DIR)/room-operator
+SPLASH             := $(BUILD_DIR)/splash-picture
 
 CXXFLAGS := $(EMULATOR_FLAGS) -O2 -flto $(STDLIB)
 LDFLAGS  := $(STDLIB) -O2 -flto
@@ -26,26 +28,33 @@ LDFLAGS  := $(STDLIB) -O2 -flto
 FLAGS_STAMP := $(BUILD_DIR)/flags
 $(call stampFlags,$(FLAGS_STAMP),$(CXX) $(CXXFLAGS) $(LDFLAGS))
 
-DSK_LS_SOURCES  := $(CPP_DIR)/InterimTools/dsk-ls.cpp \
-                   $(wildcard $(CORE_DIR)/filesystem/*.cpp $(CORE_DIR)/words/*.cpp) $(CORE_DIR)/disk/DiabloPackLayout.cpp $(CORE_DIR)/disk/DiskAddress.cpp $(CORE_DIR)/disk/PackGeometry.cpp \
-                   $(PLATFORM_CODE_DIR)/files/DiskPackFile.cpp $(wildcard $(PLATFORM_CODE_DIR)/listing/*.cpp)
-RUNNING_SOURCES := $(CORE_SOURCES) $(SHARED_CODE_SOURCES) $(HOST_CODE_SOURCES) \
-                   $(wildcard $(PLATFORM_CODE_DIR)/files/*.cpp $(PLATFORM_CODE_DIR)/hashing/*.cpp $(PLATFORM_CODE_DIR)/images/*.cpp $(PLATFORM_CODE_DIR)/network/*.cpp $(PLATFORM_CODE_DIR)/running/*.cpp $(PLATFORM_CODE_DIR)/screen/*.cpp $(PLATFORM_CODE_DIR)/snapshots/*.cpp)
-SPLASH_SOURCES  := $(CPP_DIR)/InterimTools/splash-picture.cpp $(CORE_SOURCES) $(SHARED_CODE_SOURCES) $(HOST_CODE_SOURCES) \
-                   $(wildcard $(PLATFORM_CODE_DIR)/files/*.cpp $(PLATFORM_CODE_DIR)/hashing/*.cpp $(PLATFORM_CODE_DIR)/images/*.cpp $(PLATFORM_CODE_DIR)/splash/*.cpp)
+DSK_LS_SOURCES             := $(CPP_DIR)/InterimTools/dsk-ls.cpp \
+                              $(wildcard $(CORE_DIR)/filesystem/*.cpp $(CORE_DIR)/words/*.cpp) $(CORE_DIR)/disk/DiabloPackLayout.cpp $(CORE_DIR)/disk/DiskAddress.cpp $(CORE_DIR)/disk/PackGeometry.cpp \
+                              $(PLATFORM_CODE_DIR)/files/DiskPackFile.cpp $(wildcard $(PLATFORM_CODE_DIR)/listing/*.cpp)
+ASSEMBLE_MICROCODE_SOURCES := $(CPP_DIR)/InterimTools/assemble-microcode.cpp $(wildcard $(PLATFORM_CODE_DIR)/microassembler/*.cpp $(CORE_DIR)/words/*.cpp) \
+                              $(CORE_DIR)/cpu/MicroInstruction.cpp $(CORE_DIR)/cpu/MicroInstructionField.cpp $(CORE_DIR)/cpu/AltoIIMicrocodePROMs.cpp \
+                              $(CORE_DIR)/cpu/AltoIIConstantPROMs.cpp $(CORE_DIR)/cpu/OldDispatchPROMChip.cpp
+RUNNING_SOURCES            := $(CORE_SOURCES) $(SHARED_CODE_SOURCES) $(HOST_CODE_SOURCES) \
+                              $(wildcard $(PLATFORM_CODE_DIR)/files/*.cpp $(PLATFORM_CODE_DIR)/hashing/*.cpp $(PLATFORM_CODE_DIR)/images/*.cpp $(PLATFORM_CODE_DIR)/network/*.cpp $(PLATFORM_CODE_DIR)/running/*.cpp $(PLATFORM_CODE_DIR)/screen/*.cpp $(PLATFORM_CODE_DIR)/snapshots/*.cpp)
+SPLASH_SOURCES             := $(CPP_DIR)/InterimTools/splash-picture.cpp $(CORE_SOURCES) $(SHARED_CODE_SOURCES) $(HOST_CODE_SOURCES) \
+                              $(wildcard $(PLATFORM_CODE_DIR)/files/*.cpp $(PLATFORM_CODE_DIR)/hashing/*.cpp $(PLATFORM_CODE_DIR)/images/*.cpp $(PLATFORM_CODE_DIR)/splash/*.cpp)
 
 objectsOf = $(patsubst $(CPP_DIR)/%.cpp,$(OBJ_DIR)/%.o,$(1))
 
-DSK_LS_OBJECTS        := $(call objectsOf,$(DSK_LS_SOURCES))
-ALTO_RUN_OBJECTS      := $(call objectsOf,$(CPP_DIR)/InterimTools/alto-run.cpp $(RUNNING_SOURCES))
-ROOM_OPERATOR_OBJECTS := $(call objectsOf,$(CPP_DIR)/InterimTools/room-operator.cpp $(RUNNING_SOURCES))
-SPLASH_OBJECTS        := $(call objectsOf,$(SPLASH_SOURCES))
+DSK_LS_OBJECTS             := $(call objectsOf,$(DSK_LS_SOURCES))
+ASSEMBLE_MICROCODE_OBJECTS := $(call objectsOf,$(ASSEMBLE_MICROCODE_SOURCES))
+ALTO_RUN_OBJECTS           := $(call objectsOf,$(CPP_DIR)/InterimTools/alto-run.cpp $(RUNNING_SOURCES))
+ROOM_OPERATOR_OBJECTS      := $(call objectsOf,$(CPP_DIR)/InterimTools/room-operator.cpp $(RUNNING_SOURCES))
+SPLASH_OBJECTS             := $(call objectsOf,$(SPLASH_SOURCES))
 
 .PHONY: all clean
 
-all: $(DSK_LS) $(ALTO_RUN) $(ROOM_OPERATOR) $(SPLASH)
+all: $(DSK_LS) $(ASSEMBLE_MICROCODE) $(ALTO_RUN) $(ROOM_OPERATOR) $(SPLASH)
 
 $(DSK_LS): $(DSK_LS_OBJECTS) $(FLAGS_STAMP)
+	$(CXX) $(filter %.o,$^) $(LDFLAGS) -o $@
+
+$(ASSEMBLE_MICROCODE): $(ASSEMBLE_MICROCODE_OBJECTS) $(FLAGS_STAMP)
 	$(CXX) $(filter %.o,$^) $(LDFLAGS) -o $@
 
 $(ALTO_RUN): $(ALTO_RUN_OBJECTS) $(FLAGS_STAMP)
@@ -64,4 +73,4 @@ $(OBJ_DIR)/%.o: $(CPP_DIR)/%.cpp $(FLAGS_STAMP)
 clean:
 	rm -rf $(BUILD_DIR)
 
--include $(DSK_LS_OBJECTS:.o=.d) $(ALTO_RUN_OBJECTS:.o=.d) $(ROOM_OPERATOR_OBJECTS:.o=.d) $(SPLASH_OBJECTS:.o=.d)
+-include $(DSK_LS_OBJECTS:.o=.d) $(ASSEMBLE_MICROCODE_OBJECTS:.o=.d) $(ALTO_RUN_OBJECTS:.o=.d) $(ROOM_OPERATOR_OBJECTS:.o=.d) $(SPLASH_OBJECTS:.o=.d)

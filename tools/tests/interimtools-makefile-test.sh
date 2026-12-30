@@ -37,6 +37,10 @@ roomOperatorLinkCommand() {
    grep -e ' -o [^ ]*/build/InterimTools/room-operator *$' "${FAKES}/plan" || true
 }
 
+assembleMicrocodeLinkCommand() {
+   grep -e ' -o [^ ]*/build/InterimTools/assemble-microcode *$' "${FAKES}/plan" || true
+}
+
 planMake
 assertEquals "1" "$(linkCommand | wc -l | tr -d ' ')" \
    "the tools link dsk-ls into build/InterimTools"
@@ -86,5 +90,11 @@ assertEquals "1" "$(roomOperatorLinkCommand | grep -c -e 'screen/ScreenText.o' |
    "room-operator links what finds a text on the screen"
 assertEquals "1" "$(grep -c -e ' -o [^ ]*/build/InterimTools/splash-picture *$' "${FAKES}/plan" || true)" \
    "the tools link splash-picture into build/InterimTools"
+assertEquals "1" "$(assembleMicrocodeLinkCommand | wc -l | tr -d ' ')" \
+   "the tools link assemble-microcode into build/InterimTools"
+assertEquals "1" "$(assembleMicrocodeLinkCommand | grep -c -e 'microassembler/MicroAssembler.o' || true)" \
+   "assemble-microcode links the platform's microassembler"
+assertEquals "0" "$(assembleMicrocodeLinkCommand | grep -c -e 'Processor.o' || true)" \
+   "assemble-microcode links no emulator code it does not need"
 
 [ "${FAILURES}" -eq 0 ]
