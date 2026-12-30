@@ -14,12 +14,12 @@ private:
   double                 _left;
   double                 _right;
 
-  static double widened(double width, double widest, double* spare);
+  static double moreFor(double width, double widest, double spare);
 
 public:
   GroupColumn(const std::vector<AltoGroup>& groups, double zoom);
 
-  void widen(double* spare);
+  double widen(double spare);
 
   double width() const;
 

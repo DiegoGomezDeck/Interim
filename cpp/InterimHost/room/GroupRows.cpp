@@ -3,7 +3,6 @@
 #include "SharedConversions.hpp"
 
 #include <algorithm>
-#include <limits>
 
 
 GroupRows::GroupRows(const std::vector<std::vector<AltoGroup>>& rows) :
@@ -74,16 +73,18 @@ const AltoGroup& GroupRows::tallestOf(const std::vector<AltoGroup>& row) {
 }
 
 double GroupRows::zoomIn(const AltoPage& area, const TitlePlace& titles, const RowLanes& lanes) const {
-  double zoom   = std::numeric_limits<double>::max();
   double height = 0;
   double free   = area.rect().height() - (rows() + 1) * titles.gapAbove() - rows() * lanes.height();
   for (const std::vector<AltoGroup>& row : _rows) {
-    const int groups = SharedConversions::toInt(row.size());
-    zoom = std::min(zoom, (area.rect().width() - (groups + 1) * titles.gapBeside() - groups * lanes.beside()) / widthOf(row));
     height += tallestOf(row).size().height();
     free -= tallestOf(row).foot();
   }
-  return std::min(zoom, free / height);
+  double zoom = free / height;
+  for (const std::vector<AltoGroup>& row : _rows) {
+    const int groups = SharedConversions::toInt(row.size());
+    zoom             = std::min(zoom, (area.rect().width() - (groups + 1) * titles.gapBeside() - groups * lanes.beside()) / widthOf(row));
+  }
+  return zoom;
 }
 
 std::vector<std::vector<AltoGroup>> GroupRows::rowsAsLongAs(const std::vector<AltoGroup>& row) const {
@@ -120,7 +121,7 @@ std::vector<GroupColumn> GroupRows::columnsOf(const std::vector<std::vector<Alto
   std::vector<GroupColumn> columns = narrowestColumnsOf(rows, zoom);
   double                   spare   = std::max(0.0, spareOf(columns, free));
   for (GroupColumn& column : columns) {
-    column.widen(&spare);
+    spare = column.widen(spare);
   }
   return columns;
 }
