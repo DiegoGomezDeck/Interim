@@ -64,7 +64,7 @@ None are in git (see [resources/README.md](../resources/README.md)).
 
 - `./fetch-resources.sh` downloads the PROMs, the disk packs, the microcode sources and the CHM and bitsavers archives
   into `resources/` from pinned commits and URLs, and checks every file against `resources/MANIFEST.sha256`.
-- `./fetch-resources.sh <run or room>` gets only the PROMs and the packs that the file of that run or room names, checked against the same manifest, and
+- `./fetch-resources.sh <run or room>` gets only the PROMs, none when every Alto of the demo names ROMs of its own, and the packs that the file of that run or room names, checked against the same manifest, and
   keeps what is already there. `./fetch-resources.sh list` shows the demos and which can be fetched alone: those whose packs a site has as they are, or compressed.
 - `./build-ivy-pack.sh`, after it, builds the disk of the server Ivy, which no archive has and which the rooms
   `network-mail`, `network-office`, `network-poppy` and `network-photos` use (see [Tools](#tools)). Run it once, if you want those rooms: it takes from 7 to

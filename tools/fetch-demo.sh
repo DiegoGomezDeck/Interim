@@ -29,7 +29,9 @@ file_of_demo() {
 
 files_of_demo() {
   local file="$1"
-  proms
+  if usesROMsOfXerox "$file"; then
+    proms
+  fi
   packPaths "$file" | LC_ALL=C sort -u
 }
 

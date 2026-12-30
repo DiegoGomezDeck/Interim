@@ -275,4 +275,16 @@ assertEquals "fetch-resources.sh --write-manifest" "$(fetchResourcesOfTasks --wr
 assertEquals "fetch-demo.sh pinball" "$(fetchResourcesOfTasks pinball)" "fetchResources gets one demo when it is given its name"
 assertEquals "fetch-demo.sh list" "$(fetchResourcesOfTasks list)" "fetchResources lists the demos"
 
+removeDownloads
+echo '{"name": "Sieve", "roms": "roms/sieve", "drive0": null}' > "${RESOURCES}/runs/sieve.json"
+OUTPUT="$(fetchDemo sieve)" || true
+assertEquals "" "$(installed)" "fetch-demo installs no PROM of Xerox for a run that names ROMs of its own"
+assertMissing "${ASKED_URLS}" "fetch-demo downloads nothing for a run with ROMs of its own and no pack"
+assertContains "${OUTPUT}" "fetch-resources: sieve has its PROMs and disks" "fetch-demo says that a run with ROMs of its own is ready"
+assertContains "$(fetchDemo list)" "  sieve                     Sieve" "fetch-demo lists a run with ROMs of its own among those it gets alone"
+
+echo '{"name": "Both", "machines": [{"label": "Sieve", "roms": "roms/sieve", "drive0": null}, {"label": "Xerox", "drive0": null}]}' > "${RESOURCES}/rooms/both.json"
+OUTPUT="$(fetchDemo both)" || true
+assertEquals "contralto2/ROM/ACSOURCE.OLD contralto2/ROM/AltoI/00_23.BIN contralto2/ROM/AltoII/U55" "$(installed | tr '\n' ' ' | sed 's/ $//')" "fetch-demo installs the PROMs of Xerox for a room where any of its Altos names no ROMs of its own"
+
 [ "${FAILURES}" -eq 0 ]
