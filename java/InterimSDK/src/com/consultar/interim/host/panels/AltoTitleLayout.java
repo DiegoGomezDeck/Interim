@@ -4,20 +4,21 @@ import com.consultar.interim.shared.SharedConversions;
 
 public class AltoTitleLayout {
 
-   private static final int    MOST_BARS             = 40;
-   private static final double LONGEST_THUMBNAIL     = 150;
-   private static final double LONGEST_WITH_NO_SPEED = 350;
-   private static final double PADDING               = 10;
-   private static final double THUMBNAIL_PADDING     = 4;
-   private static final double SPEED_MARGIN          = 5;
-   private static final double SPEED_PADDING         = 8;
-   private static final double BAR_WIDTH             = 2;
-   private static final double BAR_GAP               = 1;
-   private static final double BARS_HEIGHT           = 14;
-   private static final double FIGURE_GAP            = 6;
-   private static final double FIGURE_LENGTH         = 35;
-   private static final double ICON_LENGTH           = 44;
-   private static final double CARD_ICON_LENGTH      = 20;
+   private static final int    MOST_BARS              = 40;
+   private static final double LONGEST_THUMBNAIL      = 150;
+   private static final double LONGEST_WITH_NO_SPEED  = 220;
+   private static final double LONGEST_WITH_TWO_LINES = 350;
+   private static final double PADDING                = 10;
+   private static final double THUMBNAIL_PADDING      = 4;
+   private static final double SPEED_MARGIN           = 5;
+   private static final double SPEED_PADDING          = 8;
+   private static final double BAR_WIDTH              = 2;
+   private static final double BAR_GAP                = 1;
+   private static final double BARS_HEIGHT            = 14;
+   private static final double FIGURE_GAP             = 6;
+   private static final double FIGURE_LENGTH          = 35;
+   private static final double ICON_LENGTH            = 44;
+   private static final double CARD_ICON_LENGTH       = 20;
 
    private final PageSize _title;
    private final double   _nameLength;
@@ -71,7 +72,7 @@ public class AltoTitleLayout {
    }
 
    public final int nameLines() {
-      return showsTheSpeed() ? 1 : 2;
+      return _title.width() > AltoTitleLayout.LONGEST_WITH_TWO_LINES ? 1 : 2;
    }
 
    public final PageRect linesFrame() {
