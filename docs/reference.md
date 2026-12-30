@@ -53,10 +53,10 @@ A run that names no Trident pack or no printer is an Alto without that board.
   rooms and runs and bundles their packs locally, with edge panels for the Alto keyboard, the keyset, the mouse buttons,
   the room's info and printed pages and a card for each Alto, a hardware keyboard, a USB or Bluetooth mouse or touch, and landscape on iPad
   and iPhone.
-- **InterimHost** ([cpp/InterimHost/README.md](../cpp/InterimHost/README.md)): the portable C++ both hosts share, tested
+- **InterimHost** ([cpp/InterimHost/README.md](../cpp/InterimHost/README.md)): the portable C++ every host shares, tested
   with the rest.
-- **Java**: only the SDK for now. `./convert.sh` regenerates `java/InterimSDK` from the core and the shared runs and `./java-compile.sh`
-  compiles it; there is no Java host yet.
+- **Java**: the desktop, `java/InterimJavaDesktop`, a window in Swing with the same rooms and runs, which `./run-java-desktop.sh` opens. It runs on
+  `java/InterimSDK`, which `./convert.sh` regenerates from the core, the shared runs and most of InterimHost, and `./java-compile.sh` compiles.
 
 ## Disk images, ROMs and documents
 

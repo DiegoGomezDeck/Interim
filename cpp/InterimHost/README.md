@@ -1,6 +1,6 @@
 # InterimHost
 
-Native C++ every host shares: the web page (`Emscripten/`), the iOS app and a Java host to come. It runs the core's
+Native C++ every host shares: the web page (`Emscripten/`), the iOS app and, converted to Java, the Java desktop. It runs the core's
 `Alto` at real time, measures its speed, takes its screen to RGBA pixels, its sound to an audio output's levels and its
 activity to a panel, with no browser, UIKit or Java API: what is particular to a platform stays in its host
 (`Emscripten/InterimEmscripten/InterimEmscripten/` for the browser).
