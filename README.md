@@ -1,7 +1,7 @@
 # Interim
 
 A Xerox Alto emulator that aims to run all Alto software and every Smalltalk from 72 to 80, in the browser, on the iPad and
-on the iPhone. It is named in honour of Alan Kay, who called the Alto the "interim Dynabook".
+the iPhone, and in a Java window on the desktop. It is named in honour of Alan Kay, who called the Alto the "interim Dynabook".
 
 ![Five programs on the screen of the Alto: Smalltalk-76 draws a dragon curve over its windows, a ball runs in Pinball, Griffin paints three Altos joined by a ring, a player of Maze War shoots another, and Pygmalion works out a factorial with icons](docs/interim.gif)
 
@@ -20,6 +20,9 @@ Six to start with. Each one has a help that says step by step what to do and wha
 - **`network-maze-war`**: Maze War for two, on an Ethernet cable.
 - **`pinball`**: a pinball table of 1978, with its sound.
 
+One more runs on the web with nothing to install: the **[prime sieve](https://diegogomezdeck.github.io/Interim/prime-sieve/)**, where an Alto with no disk finds the primes below 1,000,000 in the memory that its screen shows.
+It has nothing of Xerox's inside: its [microcode](microcode/sieve/README.md) is our own.
+
 [All the demos](docs/demos.md): the runs, of one Alto, and the rooms, of several.
 
 Many of these programs had no disk that started. [`recoveries`](recoveries/README.md) has the recipes that put them back together, for Interim and for other emulators.
@@ -33,21 +36,21 @@ Many of these programs had no disk that started. [`recoveries`](recoveries/READM
 
 ## Get started
 
-Interim runs on two platforms, with the same demos. Choose one, or both:
+Interim runs on three platforms, with the same demos. Choose one, or more:
 
-| | [Web](#run-it-on-the-web) | [iPad and iPhone](#run-it-on-an-ipad-or-an-iphone) |
-|---|---|---|
-| **What it is** | A page that your own computer serves to its browser | An app that you build and install with Xcode |
-| **You build it on** | macOS or Linux | macOS |
-| **You need** | Docker and Python 3 | Xcode 26 or later and, for a real device, an Apple Account; a free one is enough |
-| **Keyboard and mouse** | Those of the computer | An Alto keyboard on the screen and your fingers, or a keyboard and a mouse plugged in |
-| **Room on the disk** | About 7 GB, half of it Docker's image of the compiler | About 3 GB, besides Xcode and its simulators |
-| **The Alto's disks** | Read from `resources/` as each demo opens | Copied inside the app as it is built |
-| **Altos on other devices** | No: a room has its cable inside the page | Yes: the run `cable-diag` is on one cable with the other iPads and iPhones of the same Wi-Fi |
+| | [Web](#run-it-on-the-web) | [iPad and iPhone](#run-it-on-an-ipad-or-an-iphone) | [Java desktop](#run-it-in-java) |
+|---|---|---|---|
+| **What it is** | A page that your own computer serves to its browser | An app that you build and install with Xcode | A window of its own on your computer |
+| **You build it on** | macOS or Linux | macOS | macOS or Linux |
+| **You need** | Docker and Python 3 | Xcode 26 or later and, for a real device, an Apple Account; a free one is enough | A JDK 21 or later |
+| **Keyboard and mouse** | Those of the computer | An Alto keyboard on the screen and your fingers, or a keyboard and a mouse plugged in | Those of the computer |
+| **Room on the disk** | About 7 GB, half of it Docker's image of the compiler | About 3 GB, besides Xcode and its simulators | About 2 GB, besides the JDK |
+| **The Alto's disks** | Read from `resources/` as each demo opens | Copied inside the app as it is built | Read from `resources/` as each demo opens |
+| **Altos on other devices** | No: a room has its cable inside the page | Yes: the run `cable-diag` is on one cable with the other iPads and iPhones of the same Wi-Fi | No: a room has its cable inside the program |
 
 ### First, the Alto's disks
 
-Both platforms need them. The repository has no Alto ROMs and no disks, as they are Xerox's: a script downloads them to your computer.
+All three need them. The repository has no Alto ROMs and no disks, as they are Xerox's: a script downloads them to your computer.
 
 1. Install the tools:
    - **macOS:** `xcode-select --install`, unless you have Xcode.
@@ -57,7 +60,7 @@ Both platforms need them. The repository has no Alto ROMs and no disks, as they 
    The messages `fs: check_disk_descriptor: DiskDescriptor. not found` on the way are normal.
 
 **To try only one demo** on the web, with [Docker](https://docs.docker.com/get-started/get-docker/) started, run `./run-web.sh pinball` instead: it gets the PROMs and the disk of Pinball, about 3 MB, builds the page and
-serves it at `http://127.0.0.1:8000/`. For the iPad and iPhone, `./fetch-resources.sh pinball` gets the same files and Xcode builds the app with them. The other cards of the Lobby stay there without their disks.
+serves it at `http://127.0.0.1:8000/`. For the iPad and iPhone, `./fetch-resources.sh pinball` gets the same files and Xcode builds the app with them. The other cards of the Lobby stay there without their disks. In Java, after the same script, `./run-java-desktop.sh pinball` opens it.
 `./fetch-resources.sh list` shows the demos, and which of them can be fetched alone: more than half. The rest need disks that are built from whole archives or on an emulated Alto, and come with `./fetch-resources.sh`.
 
 The whole download is enough for nearly every demo. Nine more disks are on no site, and an emulated Alto makes them on your computer: they are for the mail and file server Ivy, TeX,
@@ -97,14 +100,21 @@ Xcode comes without iOS. If it shows a Get button at the top of the window as yo
 
 With a free account the app stops opening after 7 days: run it from Xcode again. Build it again too after you download or make more disks.
 
+### Run it in Java
+
+1. Install a JDK 21 or later, with `java` and `javac` on the PATH.
+2. Run `./run-java-desktop.sh`. It compiles the program and opens the Interim Alto Lobby, with the demos whose disks you have. The Encyclopedia is not in it.
+
+Given a name, it opens that run or room, `./run-java-desktop.sh pinball`; given a file, a disk pack, `./run-java-desktop.sh path/to/pack.dsk`, or a snapshot, `./run-java-desktop.sh path/to/name.snapshot`.
+
 ### Update it
 
-After `git pull`, run `./run-web.sh` again. For the iPad and iPhone, run `./fetch-resources.sh` and then the app from Xcode. Both keep the disks you made.
+After `git pull`, run `./run-web.sh` again. For the iPad and iPhone, run `./fetch-resources.sh` and then the app from Xcode; for Java, the same script and then `./run-java-desktop.sh`. All keep the disks you made.
 
 ### Your first demo
 
 In the Lobby choose **Pinball**. The Alto starts from its disk and, in a few seconds, shows the Executive, where you type commands. The help has the command to type, `Pinball`, what you will see, and the keys of the game. Using Interim, below the help, says which key of today is each key of the Alto and how to press the three buttons of its mouse.
-The help is on the right; where it does not fit, the tab at the right edge opens it on the web, and a swipe in from that edge on the iPad and iPhone.
+The help is on the right; where it does not show, the round button at the bottom right opens it.
 
 ## Ports by others
 
@@ -121,11 +131,7 @@ Interim is checked against.
 
 One core in C++ serves every target: native, WebAssembly and Java. The Java SDK in `java/InterimSDK` is converted from the core with Babel, a
 C++ to Java converter that is not part of this repository. Nothing else needs it: neither the web page, nor the app, nor
-the C++ tests.
-
-The Java desktop, in `java/InterimJavaDesktop`, needs no Babel either: it compiles the Java SDK as it is committed. It needs a JDK 21 or later, with `java` and `javac` on the PATH,
-and the ROMs and disks of `./fetch-resources.sh`. `./run-java-desktop.sh` opens the Lobby. Given a name, it opens that run or room, `./run-java-desktop.sh pinball`; given a file, a disk pack,
-`./run-java-desktop.sh path/to/pack.dsk`, or a snapshot, `./run-java-desktop.sh path/to/name.snapshot`.
+the C++ tests, nor the Java desktop, which compiles the Java SDK as it is committed.
 
 ## Layout
 
