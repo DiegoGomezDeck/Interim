@@ -18,6 +18,7 @@ private:
   static const std::string TWO_ALTOS;
   static const std::string RECORD_THE_PRESSED_LOOKS;
   static const std::string LOOKS_THAT_ENDED;
+  static const std::string HOLD_THE_TIMERS;
   static const std::string ENABLE_EVERY_BUTTON;
   static const std::string BUTTONS_THAT_LOOK_THE_SAME_WHILE_HELD;
   static const std::string LOOKS_PRESSED;

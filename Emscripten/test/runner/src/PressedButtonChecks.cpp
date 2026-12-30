@@ -29,6 +29,15 @@ const std::string PressedButtonChecks::RECORD_THE_PRESSED_LOOKS = R"js(() => {
   };
 })js";
 const std::string PressedButtonChecks::LOOKS_THAT_ENDED         = "() => window.interimLooks.length > 0 ? window.interimLooks : null";
+const std::string PressedButtonChecks::HOLD_THE_TIMERS          = R"js(() => {
+  const waiting = new Map();
+  let   last    = 0;
+  window.setTimeout           = change => { waiting.set(++last, change); return last; };
+  window.clearTimeout         = timer => waiting.delete(timer);
+  window.interimEndTheTimers = () => Array.from(waiting.values()).forEach(change => change());
+  window.interimScrolls       = 0;
+  document.addEventListener('pointercancel', () => { window.interimScrolls++; });
+})js";
 const std::string PressedButtonChecks::ENABLE_EVERY_BUTTON      = "() => document.querySelectorAll('button:disabled').forEach(button => { button.disabled = false; })";
 const std::string PressedButtonChecks::BUTTONS_THAT_LOOK_THE_SAME_WHILE_HELD = R"js(() => {
   const BUTTONS = 'button, .button, .story, summary, .cards > li, .look label, .encyclopedia a.demo';
@@ -148,12 +157,13 @@ void PressedButtonChecks::testAFingerThatScrollsTheLobbyPressesNoCard(Report& re
   const TouchScreen         touch(*page);
   const TouchScreen::Finger finger = TouchScreen::middleOf(page->boundingBox(".cards > li"));
   page->evaluate("() => { window.interimLooks = []; }");
+  page->evaluate(HOLD_THE_TIMERS);
   touch.start({ finger });
   touch.move({ { finger.x, finger.y - 60, finger.id } });
   touch.end();
-  page->waitForTimeout(LONGEST_LOOK_MILLIS);
-  const JSON looks = page->evaluate("() => window.interimLooks");
-  report.check("app: a finger that scrolls the lobby does not make the card under it look pressed", looks.size() == 0, looks.stringify());
+  page->waitForFunction("() => window.interimScrolls === 1");
+  const JSON shown = page->evaluate("() => { window.interimEndTheTimers(); return { looks: window.interimLooks, pressed: document.querySelectorAll('.cards > li.pressed').length }; }");
+  report.check("app: a finger that scrolls the lobby does not make the card under it look pressed", shown.stringify() == R"json({"looks":[],"pressed":0})json", shown.stringify());
 }
 
 void PressedButtonChecks::testADisabledButtonDoesNotLookPressed(Report& report) const {
