@@ -107,7 +107,7 @@ None are in git (see [resources/README.md](../resources/README.md)).
   and constants it has. It writes them into the folder, with the names of the chips: U53, U55 and U60 to U65 of the microcode, C0 to C3 of the constants, and ACSOURCE.OLD,
   all 0, as it has no dispatch of Nova instructions. What the hardware cannot do it refuses, with the number of the line.
 - `./alto-run.sh run.json seconds [interface] [host address]` runs the Alto of a run file with no screen, at real time, for the seconds
-  given, on the Ethernet host address given in octal or else the run's (an empty interface, `""`, is the first that broadcasts), its PROMs and packs, Diablo and Trident, from the restricted resources (`INTERIM_RESOURCES`), and says how many cycles it ran or
+  given, on the Ethernet host address given in octal or else the run's (an empty interface, `""`, is the first that broadcasts), its packs, Diablo and Trident, and its PROMs from the restricted resources (`INTERIM_RESOURCES`), or its PROMs from the folder of `resources/roms/` that its `roms` name ([Runs](../Emscripten/README.md#runs)), and says how many cycles it ran or
   where it halted, and a line for each sheet its Dover prints (`printed sheet 1`), which it does not keep. A run with `"ethernet": "udp"` is plugged into ContrAlto 2's UDP cable: the Alto's packets go out as
   broadcasts on port 42424 of the interface's subnet (the one named, or the first that is up and broadcasts) and the
   packets of the other stations on it come in, a line for each: `sent to 0 from 101, type 1000, 13 words`.
@@ -121,12 +121,12 @@ None are in git (see [resources/README.md](../resources/README.md)).
   start. Run it once, after `./fetch-resources.sh`; it takes from 7 to 25 minutes, depending on the computer. Run again, it
   leaves a complete pack as it is, and adds the documents of Poppy and the photographs, in about 5 minutes each, to one that lacks them. To make the
   pack again from nothing, delete it first.
-- `build/InterimTools/room-operator restricted/ room.json script [snapshot]`, built by `make -C cpp/InterimTools`,
+- `build/InterimTools/room-operator resources/ restricted/ room.json script [snapshot]`, built by `make -C cpp/InterimTools`,
   runs a room with no screen, as fast as the computer can, while a script works at it, a step on each line:
   `run 60000000` cycles, `type 0 Trek/B\r` at the first Alto, `save 0 file`, its Trident pack, or without one that of its drive 0, `picture 0 file.png`, its
   screen, `await 0 900000000 Alto Executive/`, which runs until that text comes onto its screen and fails if it has not in those cycles, or at once if the Alto falls into Swat,
   or `snapshot file`, the whole room as it is at that moment, its packs included. Given that file as `snapshot`, the room it carries goes
-  on from there, whatever `room.json` says today. The files are in the restricted resources: packs and snapshots hold Xerox software. Give a
+  on from there, whatever `room.json` says today. The files are in the restricted resources: packs and snapshots hold Xerox software. The ROMs that an Alto of the room names with `roms` are in `resources/`. Give a
   snapshot made again a new name: a web server may let browsers keep the old file.
   A wait looks at the screen each second of Alto time and reads it with the `SysFont.Al` of the pack in drive 0. A text that is already there
   must go and come back, so `await 0 900000000 Alto Executive/` right after typing a program's name waits until the program has

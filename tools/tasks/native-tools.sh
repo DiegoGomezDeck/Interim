@@ -9,7 +9,7 @@ listDiskPackFiles() {
 
 runAltoWithNoScreen() {
    buildTools || return
-   "${TOOLS_BUILD}/alto-run" "${RESOURCES}/restricted" "$@"
+   "${TOOLS_BUILD}/alto-run" "${ROOT}/resources" "${RESOURCES}/restricted" "$@"
 }
 
 buildSplash() {
@@ -75,7 +75,7 @@ holds() {
 }
 
 operateIvyRoom() {
-   if ! "${TOOLS_BUILD}/room-operator" "${RESOURCES}/restricted" "${IVY_PACK}/$1.room.json" "${IVY_PACK}/$1.operator"; then
+   if ! "${TOOLS_BUILD}/room-operator" "${ROOT}/resources" "${RESOURCES}/restricted" "${IVY_PACK}/$1.room.json" "${IVY_PACK}/$1.operator"; then
       rm -f "${IVY_IN_PROGRESS}"
       return 1
    fi
@@ -155,7 +155,7 @@ compileOnAlto() {
 
 operateCompilation() {
    local folder="${ROOT}/tools/$1-pack"
-   "${TOOLS_BUILD}/room-operator" "${RESOURCES}/restricted" "${folder}/compile.room.json" "${folder}/compile.operator"
+   "${TOOLS_BUILD}/room-operator" "${ROOT}/resources" "${RESOURCES}/restricted" "${folder}/compile.room.json" "${folder}/compile.operator"
 }
 
 hasProgram() {

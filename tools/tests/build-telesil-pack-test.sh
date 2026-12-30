@@ -55,7 +55,7 @@ TELESIL="${ROOT}/tools/telesil-pack"
 
 answer 0 0 "TeleSil.bcd"
 assertEquals "built" "$(buildPack)" "buildTeleSilPack builds the pack of TeleSil"
-assertEquals "${RESOURCES_FOLDER}/restricted ${TELESIL}/compile.room.json ${TELESIL}/compile.operator" "$(cat "${SANDBOX}/room-operator-arguments")" "buildTeleSilPack has an operator compile TeleSil on an Alto"
+assertEquals "${ROOT}/resources ${RESOURCES_FOLDER}/restricted ${TELESIL}/compile.room.json ${TELESIL}/compile.operator" "$(cat "${SANDBOX}/room-operator-arguments")" "buildTeleSilPack has an operator compile TeleSil on an Alto"
 assertEquals "- Compiling TeleSil on an Alto takes from 3 to 15 minutes, once
 - resources/restricted/disks/diablo/telesil.dsk44 is ready" "$(cat "${SANDBOX}/output")" "buildTeleSilPack says how long it takes before it starts"
 assertEquals "telesil.dsk44" "$(ls "${PACK%/*}")" "buildTeleSilPack leaves the pack alone in its folder"

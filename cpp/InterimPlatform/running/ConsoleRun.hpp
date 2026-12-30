@@ -27,7 +27,7 @@ private:
   RunSession           _runSession;
 
 public:
-  ConsoleRun(const Run& run, const std::string& restricted, EthernetCable* cable, RunClock* clock, std::ostream& out);
+  ConsoleRun(const Run& run, const std::string& resources, const std::string& restricted, EthernetCable* cable, RunClock* clock, std::ostream& out);
 
   ConsoleRun(const ConsoleRun&) = delete;
 

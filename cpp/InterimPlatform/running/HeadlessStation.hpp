@@ -28,9 +28,9 @@ private:
   ALFont sysFont() const;
 
 public:
-  HeadlessStation(const Run& run, const std::string& restricted, std::ostream& out);
+  HeadlessStation(const Run& run, const std::string& resources, const std::string& restricted, std::ostream& out);
 
-  HeadlessStation(const Run& run, const MachineSnapshot& snapshot, const std::string& restricted, std::ostream& out);
+  HeadlessStation(const Run& run, const MachineSnapshot& snapshot, const std::string& resources, const std::string& restricted, std::ostream& out);
 
   HeadlessStation(const HeadlessStation&) = delete;
 

@@ -55,7 +55,7 @@ MOCKINGBIRD="${ROOT}/tools/mockingbird-pack"
 
 answer 0 0 "music.bcd"
 assertEquals "built" "$(buildPack)" "buildMockingbirdPack builds the pack of Mockingbird"
-assertEquals "${RESOURCES_FOLDER}/restricted ${MOCKINGBIRD}/compile.room.json ${MOCKINGBIRD}/compile.operator" "$(cat "${SANDBOX}/room-operator-arguments")" "buildMockingbirdPack has an operator compile Mockingbird on an Alto"
+assertEquals "${ROOT}/resources ${RESOURCES_FOLDER}/restricted ${MOCKINGBIRD}/compile.room.json ${MOCKINGBIRD}/compile.operator" "$(cat "${SANDBOX}/room-operator-arguments")" "buildMockingbirdPack has an operator compile Mockingbird on an Alto"
 assertEquals "- Compiling Mockingbird on an Alto takes from 15 to 30 minutes, once
 - resources/restricted/disks/diablo/mockingbird.dsk44 is ready" "$(cat "${SANDBOX}/output")" "buildMockingbirdPack says how long it takes before it starts"
 assertEquals "mockingbird.dsk44" "$(ls "${PACK%/*}")" "buildMockingbirdPack leaves the pack alone in its folder"

@@ -6,40 +6,40 @@
 #include <filesystem>
 
 
-HeadlessRoom::HeadlessRoom(const RoomFile& file, const std::string& restricted, std::ostream& out) :
+HeadlessRoom::HeadlessRoom(const RoomFile& file, const std::string& resources, const std::string& restricted, std::ostream& out) :
   _file(file),
   _restricted(restricted),
-  _stations(stationsOf(file.room(), restricted, out)),
+  _stations(stationsOf(file.room(), resources, restricted, out)),
   _runSessions(runSessionsOf(_stations)),
   _sessions(_runSessions.sessions()),
   _lanes(lanesOf(file.room(), _sessions.cycled()))
 {
 }
 
-HeadlessRoom::HeadlessRoom(const RoomFile& today, const RoomSnapshot& snapshot, const std::string& restricted, std::ostream& out) :
+HeadlessRoom::HeadlessRoom(const RoomFile& today, const RoomSnapshot& snapshot, const std::string& resources, const std::string& restricted, std::ostream& out) :
   _file(snapshot.roomFileOr(today)),
   _restricted(restricted),
-  _stations(stationsOf(snapshot.roomOr(today.room()), snapshot, restricted, out)),
+  _stations(stationsOf(snapshot.roomOr(today.room()), snapshot, resources, restricted, out)),
   _runSessions(runSessionsOf(_stations)),
   _sessions(_runSessions.sessions()),
   _lanes(lanesOf(_file.room(), _sessions.cycled()))
 {
 }
 
-std::vector<std::unique_ptr<HeadlessStation>> HeadlessRoom::stationsOf(const Room& room, const std::string& restricted, std::ostream& out) {
+std::vector<std::unique_ptr<HeadlessStation>> HeadlessRoom::stationsOf(const Room& room, const std::string& resources, const std::string& restricted, std::ostream& out) {
   std::vector<std::unique_ptr<HeadlessStation>> stations;
   for (int index = 0; index < room.size(); index++) {
-    stations.push_back(std::make_unique<HeadlessStation>(room.machine(index).run(), restricted, out));
+    stations.push_back(std::make_unique<HeadlessStation>(room.machine(index).run(), resources, restricted, out));
   }
   return stations;
 }
 
-std::vector<std::unique_ptr<HeadlessStation>> HeadlessRoom::stationsOf(const Room& room, const RoomSnapshot& snapshot, const std::string& restricted, std::ostream& out) {
+std::vector<std::unique_ptr<HeadlessStation>> HeadlessRoom::stationsOf(const Room& room, const RoomSnapshot& snapshot, const std::string& resources, const std::string& restricted, std::ostream& out) {
   const RoomSnapshot                            whole    = OriginalPacks(restricted).putBackIn(snapshot, room);
   const std::vector<MachineSnapshot>&           machines = whole.machinesFor(room);
   std::vector<std::unique_ptr<HeadlessStation>> stations;
   for (int index = 0; index < room.size(); index++) {
-    stations.push_back(std::make_unique<HeadlessStation>(room.machine(index).run(), machines[(size_t) index], restricted, out));
+    stations.push_back(std::make_unique<HeadlessStation>(room.machine(index).run(), machines[(size_t) index], resources, restricted, out));
   }
   return stations;
 }

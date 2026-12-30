@@ -26,9 +26,9 @@ private:
   const RoomSessions                                  _sessions;
   const std::vector<std::unique_ptr<HeadlessLane>>    _lanes;
 
-  static std::vector<std::unique_ptr<HeadlessStation>> stationsOf(const Room& room, const std::string& restricted, std::ostream& out);
+  static std::vector<std::unique_ptr<HeadlessStation>> stationsOf(const Room& room, const std::string& resources, const std::string& restricted, std::ostream& out);
 
-  static std::vector<std::unique_ptr<HeadlessStation>> stationsOf(const Room& room, const RoomSnapshot& snapshot, const std::string& restricted, std::ostream& out);
+  static std::vector<std::unique_ptr<HeadlessStation>> stationsOf(const Room& room, const RoomSnapshot& snapshot, const std::string& resources, const std::string& restricted, std::ostream& out);
 
   static std::vector<std::unique_ptr<HeadlessLane>> lanesOf(const Room& room, const std::vector<CycledMachine*>& machines);
 
@@ -37,9 +37,9 @@ private:
   HeadlessStation& station(int index) const;
 
 public:
-  HeadlessRoom(const RoomFile& file, const std::string& restricted, std::ostream& out);
+  HeadlessRoom(const RoomFile& file, const std::string& resources, const std::string& restricted, std::ostream& out);
 
-  HeadlessRoom(const RoomFile& today, const RoomSnapshot& snapshot, const std::string& restricted, std::ostream& out);
+  HeadlessRoom(const RoomFile& today, const RoomSnapshot& snapshot, const std::string& resources, const std::string& restricted, std::ostream& out);
 
   HeadlessRoom(const HeadlessRoom&) = delete;
 

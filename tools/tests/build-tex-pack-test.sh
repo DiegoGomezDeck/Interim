@@ -55,7 +55,7 @@ TEX="${ROOT}/tools/tex-pack"
 
 answer 0 0 "Tex.bcd"
 assertEquals "built" "$(buildPack)" "buildTexPack builds the pack of TeX"
-assertEquals "${RESOURCES_FOLDER}/restricted ${TEX}/compile.room.json ${TEX}/compile.operator" "$(cat "${SANDBOX}/room-operator-arguments")" "buildTexPack has an operator compile TeX on an Alto"
+assertEquals "${ROOT}/resources ${RESOURCES_FOLDER}/restricted ${TEX}/compile.room.json ${TEX}/compile.operator" "$(cat "${SANDBOX}/room-operator-arguments")" "buildTexPack has an operator compile TeX on an Alto"
 assertEquals "- Compiling TeX on an Alto takes from 10 to 20 minutes, once
 - resources/restricted/disks/diablo/tex.dsk44 is ready" "$(cat "${SANDBOX}/output")" "buildTexPack says how long it takes before it starts"
 assertEquals "tex.dsk44" "$(ls "${PACK%/*}")" "buildTexPack leaves the pack alone in its folder"

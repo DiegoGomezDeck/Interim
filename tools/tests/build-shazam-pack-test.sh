@@ -55,7 +55,7 @@ SHAZAM="${ROOT}/tools/shazam-pack"
 
 answer 0 0 "ASMALL.SV"
 assertEquals "built" "$(buildPack)" "buildShazamPack builds the pack of SHAZAM"
-assertEquals "${RESOURCES_FOLDER}/restricted ${SHAZAM}/compile.room.json ${SHAZAM}/compile.operator" "$(cat "${SANDBOX}/room-operator-arguments")" "buildShazamPack has an operator compile SHAZAM on an Alto"
+assertEquals "${ROOT}/resources ${RESOURCES_FOLDER}/restricted ${SHAZAM}/compile.room.json ${SHAZAM}/compile.operator" "$(cat "${SANDBOX}/room-operator-arguments")" "buildShazamPack has an operator compile SHAZAM on an Alto"
 assertEquals "- Compiling SHAZAM on an Alto takes from 4 to 15 minutes, once
 - resources/restricted/disks/diablo/shazam.dsk is ready" "$(cat "${SANDBOX}/output")" "buildShazamPack says how long it takes before it starts"
 assertEquals "shazam.dsk" "$(ls "${PACK%/*}")" "buildShazamPack leaves the pack alone in its folder"

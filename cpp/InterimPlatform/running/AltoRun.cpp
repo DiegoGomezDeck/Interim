@@ -19,19 +19,19 @@ static const std::string DIGITS         = "0123456789";
 static const int         UDP_CABLE_PORT = 42424;
 
 int AltoRun::run(const std::vector<std::string>& arguments, RunClock* clock, std::ostream& out, std::ostream& err) {
-  if (arguments.size() < 3 || arguments.size() > 5) {
+  if (arguments.size() < 4 || arguments.size() > 6) {
     err << USAGE;
     return FAILURE;
   }
   try {
-    const Run run     = onHostAddress(runIn(arguments[1]), arguments);
-    const int seconds = secondsOf(arguments[2]);
+    const Run run     = onHostAddress(runIn(arguments[2]), arguments);
+    const int seconds = secondsOf(arguments[3]);
     if (run.isOnUDPCable()) {
-      runCabled(run, arguments[0], seconds, arguments.size() >= 4 ? arguments[3] : "", clock, out);
+      runCabled(run, arguments[0], arguments[1], seconds, arguments.size() >= 5 ? arguments[4] : "", clock, out);
     }
     else {
       NoEthernetCable noCable;
-      runFor(run, arguments[0], seconds, &noCable, clock, out);
+      runFor(run, arguments[0], arguments[1], seconds, &noCable, clock, out);
     }
     return SUCCESS;
   }
@@ -51,13 +51,13 @@ Run AltoRun::runIn(const std::string& path) {
 }
 
 Run AltoRun::onHostAddress(const Run& run, const std::vector<std::string>& arguments) {
-  if (arguments.size() < 5) {
+  if (arguments.size() < 6) {
     return Run(run);
   }
-  if (!HostAddress::isHostAddress(arguments[4])) {
-    throw std::invalid_argument("the host address " + HostAddress::complaintAbout("\"" + arguments[4] + "\""));
+  if (!HostAddress::isHostAddress(arguments[5])) {
+    throw std::invalid_argument("the host address " + HostAddress::complaintAbout("\"" + arguments[5] + "\""));
   }
-  return run.onHostAddress(HostAddress::of(arguments[4]));
+  return run.onHostAddress(HostAddress::of(arguments[5]));
 }
 
 int AltoRun::secondsOf(const std::string& text) {
@@ -67,15 +67,15 @@ int AltoRun::secondsOf(const std::string& text) {
   return std::stoi(text);
 }
 
-void AltoRun::runCabled(const Run& run, const std::string& restricted, int seconds, const std::string& interface, RunClock* clock, std::ostream& out) {
+void AltoRun::runCabled(const Run& run, const std::string& resources, const std::string& restricted, int seconds, const std::string& interface, RunClock* clock, std::ostream& out) {
   const BroadcastInterface chosen = BroadcastInterface::onThisMachine(interface);
   UDPEncapsulation         udp(UDP_CABLE_PORT, chosen.address(), chosen.broadcast(), UDP_CABLE_PORT);
   PacketTrace              trace(&udp, out);
   out << "plugged into the UDP cable on " << chosen.name() << ", " << chosen.address() << ", broadcasting to " << chosen.broadcast() << " port " << UDP_CABLE_PORT
       << "\n" << std::flush;
-  runFor(run, restricted, seconds, &trace, clock, out);
+  runFor(run, resources, restricted, seconds, &trace, clock, out);
 }
 
-void AltoRun::runFor(const Run& run, const std::string& restricted, int seconds, EthernetCable* cable, RunClock* clock, std::ostream& out) {
-  ConsoleRun(run, restricted, cable, clock, out).runFor(seconds);
+void AltoRun::runFor(const Run& run, const std::string& resources, const std::string& restricted, int seconds, EthernetCable* cable, RunClock* clock, std::ostream& out) {
+  ConsoleRun(run, resources, restricted, cable, clock, out).runFor(seconds);
 }

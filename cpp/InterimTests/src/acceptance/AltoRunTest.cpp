@@ -25,7 +25,7 @@ TEST_CASE("AltoRun boots the run it is given from the restricted resources and r
   RunClockFake       clock;
   std::ostringstream out;
   std::ostringstream err;
-  CHECK(AltoRun::run({InterimResources::folder() + "/restricted", path.string(), "1"}, &clock, out, err) == 0);
+  CHECK(AltoRun::run({InterimResources::folder(), InterimResources::folder() + "/restricted", path.string(), "1"}, &clock, out, err) == 0);
   CHECK(err.str() == "");
   CHECK(out.str() == "ran " + std::to_string(AltoTiming::CYCLES_PER_SECOND) + " cycles\n");
 }

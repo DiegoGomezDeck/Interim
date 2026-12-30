@@ -31,7 +31,7 @@ TEST_CASE("ConsoleRun says a line for each sheet the Dover prints and keeps none
   std::ostringstream out;
   NoEthernetCable    noCable;
   RunClockFake       clock;
-  ConsoleRun         run(WebRooms::room("network-print.json").machine(PRINT_SERVER).run(), InterimResources::folder() + "/restricted", &noCable, &clock, out);
+  ConsoleRun         run(WebRooms::room("network-print.json").machine(PRINT_SERVER).run(), InterimResources::folder(), InterimResources::folder() + "/restricted", &noCable, &clock, out);
   runUntil(run.session(), EXECUTIVE_CYCLE);
   run.session()->input()->paste("Spruce print align.press\r");
   runUntil(run.session(), PRINTED_CYCLE);
@@ -43,7 +43,7 @@ TEST_CASE("ConsoleRun has no power button to press, so it powers on the Alto of 
   std::ostringstream out;
   NoEthernetCable    noCable;
   RunClockFake       clock;
-  ConsoleRun         run(RunJSON::read("waiting.json", "{\"drive0\": null, \"power\": \"button\"}"), InterimResources::folder() + "/restricted", &noCable, &clock, out);
+  ConsoleRun         run(RunJSON::read("waiting.json", "{\"drive0\": null, \"power\": \"button\"}"), InterimResources::folder(), InterimResources::folder() + "/restricted", &noCable, &clock, out);
   CHECK_FALSE(run.session()->isOff());
   run.runFor(1);
   CHECK(run.session()->cycles() > 0);

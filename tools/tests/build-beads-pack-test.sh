@@ -55,7 +55,7 @@ BEADS="${ROOT}/tools/beads-pack"
 
 answer 0 0 "beads.bcd"
 assertEquals "built" "$(buildPack)" "buildBeadsPack builds the pack of Beads"
-assertEquals "${RESOURCES_FOLDER}/restricted ${BEADS}/compile.room.json ${BEADS}/compile.operator" "$(cat "${SANDBOX}/room-operator-arguments")" "buildBeadsPack has an operator compile Beads on an Alto"
+assertEquals "${ROOT}/resources ${RESOURCES_FOLDER}/restricted ${BEADS}/compile.room.json ${BEADS}/compile.operator" "$(cat "${SANDBOX}/room-operator-arguments")" "buildBeadsPack has an operator compile Beads on an Alto"
 assertEquals "- Compiling Beads on an Alto takes from 3 to 10 minutes, once
 - resources/restricted/disks/diablo/beads.dsk44 is ready" "$(cat "${SANDBOX}/output")" "buildBeadsPack says how long it takes before it starts"
 assertEquals "beads.dsk44" "$(ls "${PACK%/*}")" "buildBeadsPack leaves the pack alone in its folder"

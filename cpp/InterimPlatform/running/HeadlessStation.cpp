@@ -1,10 +1,10 @@
 #include "HeadlessStation.hpp"
 
+#include "files/InstalledPROMs.hpp"
 #include "files/PackFileWords.hpp"
 #include "images/FrameBufferPNGFile.hpp"
 #include "screen/ScreenText.hpp"
 #include "screen/SwatTitle.hpp"
-#include "session/SystemName.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -12,24 +12,23 @@
 #include <vector>
 
 
-static const std::string ROM_FOLDER    = "/contralto2/ROM";
 static const std::string SYS_FONT      = "SysFont.Al";
 static const int         TRIDENT_DRIVE = 0;
 
-HeadlessStation::HeadlessStation(const Run& run, const std::string& restricted, std::ostream& out) :
+HeadlessStation::HeadlessStation(const Run& run, const std::string& resources, const std::string& restricted, std::ostream& out) :
   _restricted(restricted),
   _clock(),
   _host(&_clock, out),
-  _proms(restricted + ROM_FOLDER, SystemName::named(run.systemName()).promFolder()),
+  _proms(InstalledPROMs::withContrAlto2sIn(resources, restricted).of(run)),
   _session(run, &_proms, restricted, &_host)
 {
 }
 
-HeadlessStation::HeadlessStation(const Run& run, const MachineSnapshot& snapshot, const std::string& restricted, std::ostream& out) :
+HeadlessStation::HeadlessStation(const Run& run, const MachineSnapshot& snapshot, const std::string& resources, const std::string& restricted, std::ostream& out) :
   _restricted(restricted),
   _clock(),
   _host(&_clock, out),
-  _proms(restricted + ROM_FOLDER, SystemName::named(run.systemName()).promFolder()),
+  _proms(InstalledPROMs::withContrAlto2sIn(resources, restricted).of(run)),
   _session(run, &_proms, snapshot, &_host)
 {
 }

@@ -55,7 +55,7 @@ STRAW="${ROOT}/tools/straw-pack"
 
 answer 0 0 "Straw.bcd"
 assertEquals "built" "$(buildPack)" "buildStrawPack builds the pack of Straw"
-assertEquals "${RESOURCES_FOLDER}/restricted ${STRAW}/compile.room.json ${STRAW}/compile.operator" "$(cat "${SANDBOX}/room-operator-arguments")" "buildStrawPack has an operator compile Straw on an Alto"
+assertEquals "${ROOT}/resources ${RESOURCES_FOLDER}/restricted ${STRAW}/compile.room.json ${STRAW}/compile.operator" "$(cat "${SANDBOX}/room-operator-arguments")" "buildStrawPack has an operator compile Straw on an Alto"
 assertEquals "- Compiling Straw on an Alto takes from 5 to 15 minutes, once
 - resources/restricted/disks/diablo/straw.dsk44 is ready" "$(cat "${SANDBOX}/output")" "buildStrawPack says how long it takes before it starts"
 assertEquals "straw.dsk44" "$(ls "${PACK%/*}")" "buildStrawPack leaves the pack alone in its folder"

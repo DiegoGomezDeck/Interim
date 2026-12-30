@@ -18,15 +18,22 @@ private:
     }
   }
 
-public:
-  static void writeRunning(const std::filesystem::path& romFolder) {
-    const std::filesystem::path systemFolder = romFolder / "AltoII";
-    const PROMImagesFake        proms        = AltoIIPROMImagesFake::running();
+  static void writeRunning(const std::filesystem::path& systemFolder, const std::filesystem::path& romFolder) {
+    const PROMImagesFake proms = AltoIIPROMImagesFake::running();
     std::filesystem::create_directories(systemFolder);
     for (const char* prom : {"U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62", "C0", "C1", "C2", "C3"}) {
       write(proms, prom, systemFolder);
     }
     write(proms, "ACSOURCE.OLD", romFolder);
+  }
+
+public:
+  static void writeRunning(const std::filesystem::path& romFolder) {
+    writeRunning(romFolder / "AltoII", romFolder);
+  }
+
+  static void writeRunningFlat(const std::filesystem::path& folder) {
+    writeRunning(folder, folder);
   }
 
 };

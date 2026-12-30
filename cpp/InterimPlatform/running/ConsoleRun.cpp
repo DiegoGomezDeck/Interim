@@ -1,14 +1,12 @@
 #include "ConsoleRun.hpp"
 
-#include "session/SystemName.hpp"
+#include "files/InstalledPROMs.hpp"
 
 
-static const std::string ROM_FOLDER = "/contralto2/ROM";
-
-ConsoleRun::ConsoleRun(const Run& run, const std::string& restricted, EthernetCable* cable, RunClock* clock, std::ostream& out) :
+ConsoleRun::ConsoleRun(const Run& run, const std::string& resources, const std::string& restricted, EthernetCable* cable, RunClock* clock, std::ostream& out) :
   _clock(clock),
   _out(out),
-  _proms(restricted + ROM_FOLDER, SystemName::named(run.systemName()).promFolder()),
+  _proms(InstalledPROMs::withContrAlto2sIn(resources, restricted).of(run)),
   _host(clock, out),
   _sheetLines(out),
   _runSession(run, &_proms, restricted, &_host)

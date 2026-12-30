@@ -55,7 +55,7 @@ BOUNCE="${ROOT}/tools/bounce-pack"
 
 answer 0 0 "bounce.RUN"
 assertEquals "built" "$(buildPack)" "buildBouncePack builds the pack of BOUNCE"
-assertEquals "${RESOURCES_FOLDER}/restricted ${BOUNCE}/compile.room.json ${BOUNCE}/compile.operator" "$(cat "${SANDBOX}/room-operator-arguments")" "buildBouncePack has an operator compile BOUNCE on an Alto"
+assertEquals "${ROOT}/resources ${RESOURCES_FOLDER}/restricted ${BOUNCE}/compile.room.json ${BOUNCE}/compile.operator" "$(cat "${SANDBOX}/room-operator-arguments")" "buildBouncePack has an operator compile BOUNCE on an Alto"
 assertEquals "- Compiling BOUNCE on an Alto takes from 1 to 5 minutes, once
 - resources/restricted/disks/diablo/bounce.dsk is ready" "$(cat "${SANDBOX}/output")" "buildBouncePack says how long it takes before it starts"
 assertEquals "bounce.dsk" "$(ls "${PACK%/*}")" "buildBouncePack leaves the pack alone in its folder"

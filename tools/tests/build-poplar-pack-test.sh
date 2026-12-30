@@ -55,7 +55,7 @@ POPLAR="${ROOT}/tools/poplar-pack"
 
 answer 0 0 "Poplar.bcd"
 assertEquals "built" "$(buildPack)" "buildPoplarPack builds the pack of Poplar"
-assertEquals "${RESOURCES_FOLDER}/restricted ${POPLAR}/compile.room.json ${POPLAR}/compile.operator" "$(cat "${SANDBOX}/room-operator-arguments")" "buildPoplarPack has an operator compile Poplar on an Alto"
+assertEquals "${ROOT}/resources ${RESOURCES_FOLDER}/restricted ${POPLAR}/compile.room.json ${POPLAR}/compile.operator" "$(cat "${SANDBOX}/room-operator-arguments")" "buildPoplarPack has an operator compile Poplar on an Alto"
 assertEquals "- Compiling Poplar on an Alto takes from 4 to 15 minutes, once
 - resources/restricted/disks/diablo/poplar.dsk44 is ready" "$(cat "${SANDBOX}/output")" "buildPoplarPack says how long it takes before it starts"
 assertEquals "poplar.dsk44" "$(ls "${PACK%/*}")" "buildPoplarPack leaves the pack alone in its folder"

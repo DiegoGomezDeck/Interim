@@ -70,7 +70,8 @@ library (files, exceptions).
   The iOS app joins and leaves its peers as Bonjour finds and loses them (`iOS/README.md`, Ethernet).
 - `running/`: `AltoRun` is the `alto-run` command: it runs a run file's Alto with no screen, at real time, for the
   seconds it is given, on the host address it is given in octal (checked as `HostAddress` checks a run's) or the run's, its PROMs from ContrAlto 2's ROM folder of the restricted resources (`ROMFolderPROMs` in
-  `files/`: a system's PROMs from its folder, the dispatch PROMs from the ROM folder) and its packs from them too,
+  `files/`: a system's PROMs from its folder, the dispatch PROMs from the ROM folder), or from the folder of its own that the run names in the resources (`InstalledPROMs`, which every
+  host asks for the PROMs of a run), and its packs from the restricted ones too,
   through a `RunSession`. `RunPacks`: the packs of a run, read from the restricted resources, that it loads into an `InterimSession`,
   the Diablo packs into drives 0 and 1 and its Trident packs (`TridentPackFiles`) into their drives.
   When the run says `"ethernet": "udp"` it plugs the Alto into the UDP cable on the interface named, or the first that
@@ -84,7 +85,7 @@ library (files, exceptions).
   `type 0 IFS\r` at the first Alto, `save 0 file`, its Trident pack, `picture 0 file.png`, its screen, `await 0 900000000 Alto Executive/`,
   which runs the room until the text comes onto that Alto's screen and fails if it has not in those cycles or it is in Swat, the debugger, or `snapshot file`, the whole room
   once its cable is silent, unless an Alto of it halted, all files in the restricted resources. Given such a file after the script, it starts from it, in the room the file carries:
-  `room-operator <restricted> <room.json> <script> [<snapshot>]`.
+  `room-operator <resources> <restricted> <room.json> <script> [<snapshot>]`.
   `HeadlessRoom` is that room running, and `ProgressRoom`, its Decorator, says each 5% of the script's cycles that it has
   run. `./build-ivy-pack.sh` builds the IFS pack with it.
   `RunSessions` are the `RunSession`s of a room, or of one lane of it, in its order: the `InterimSession` of each, for the `RoomSessions` of `cpp/InterimHost`, and

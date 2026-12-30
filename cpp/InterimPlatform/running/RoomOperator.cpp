@@ -10,9 +10,9 @@
 #include <stdexcept>
 
 
-static const std::string USAGE         = "Usage: room-operator <restricted> <room.json> <script> [<snapshot>]\n";
-static const size_t      FROM_SCRATCH  = 3;
-static const size_t      FROM_SNAPSHOT = 4;
+static const std::string USAGE         = "Usage: room-operator <resources> <restricted> <room.json> <script> [<snapshot>]\n";
+static const size_t      FROM_SCRATCH  = 4;
+static const size_t      FROM_SNAPSHOT = 5;
 
 int RoomOperator::run(const std::vector<std::string>& arguments, std::ostream& out, std::ostream& err) {
   if (arguments.size() != FROM_SCRATCH && arguments.size() != FROM_SNAPSHOT) {
@@ -20,8 +20,8 @@ int RoomOperator::run(const std::vector<std::string>& arguments, std::ostream& o
     return FAILURE;
   }
   try {
-    const RoomFile                      room = roomFileAt(arguments[1]);
-    const OperatorScript                script(textOf(arguments[2]));
+    const RoomFile                      room = roomFileAt(arguments[2]);
+    const OperatorScript                script(textOf(arguments[3]));
     const std::unique_ptr<HeadlessRoom> running = roomRunning(room, arguments, out);
     ProgressRoom                        progress(running.get(), script.cycles(), out);
     script.performOn(&progress);
@@ -35,9 +35,9 @@ int RoomOperator::run(const std::vector<std::string>& arguments, std::ostream& o
 
 std::unique_ptr<HeadlessRoom> RoomOperator::roomRunning(const RoomFile& room, const std::vector<std::string>& arguments, std::ostream& out) {
   if (arguments.size() == FROM_SCRATCH) {
-    return std::make_unique<HeadlessRoom>(room, arguments[0], out);
+    return std::make_unique<HeadlessRoom>(room, arguments[0], arguments[1], out);
   }
-  return std::make_unique<HeadlessRoom>(room, RoomSnapshot((std::filesystem::path(arguments[0]) / arguments[3]).string()), arguments[0], out);
+  return std::make_unique<HeadlessRoom>(room, RoomSnapshot((std::filesystem::path(arguments[1]) / arguments[4]).string()), arguments[0], arguments[1], out);
 }
 
 std::string RoomOperator::textOf(const std::string& path) {

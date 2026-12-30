@@ -27,7 +27,7 @@ SCRIPT
    cat > "${FAKE_TOOLS}/room-operator" <<SCRIPT
 #!/bin/bash
 printf '%s\n' "\$*" >> "${SANDBOX}/room-operator-arguments"
-script="\$(basename "\$3" .operator)"
+script="\$(basename "\$4" .operator)"
 echo "Ivy after \${script}" > "${PACK_IN_PROGRESS}"
 if [ "\${script}" = "\$(cat "${SANDBOX}/script-that-fails")" ]; then exit 1; fi
 if [ "\${script}" = "store-poppy" ] && [ ! -e "${SANDBOX}/ivy-refuses-files" ]; then
@@ -59,11 +59,11 @@ buildPack() {
 
 installFakes
 IVY="${ROOT}/tools/ivy-pack"
-INITIALISE="${RESOURCES_FOLDER}/restricted ${IVY}/initialise.room.json ${IVY}/initialise.operator"
-ENROL="${RESOURCES_FOLDER}/restricted ${IVY}/enrol.room.json ${IVY}/enrol.operator"
+INITIALISE="${ROOT}/resources ${RESOURCES_FOLDER}/restricted ${IVY}/initialise.room.json ${IVY}/initialise.operator"
+ENROL="${ROOT}/resources ${RESOURCES_FOLDER}/restricted ${IVY}/enrol.room.json ${IVY}/enrol.operator"
 
-STORE_POPPY="${RESOURCES_FOLDER}/restricted ${IVY}/store-poppy.room.json ${IVY}/store-poppy.operator"
-STORE_PHOTOS="${RESOURCES_FOLDER}/restricted ${IVY}/store-photos.room.json ${IVY}/store-photos.operator"
+STORE_POPPY="${ROOT}/resources ${RESOURCES_FOLDER}/restricted ${IVY}/store-poppy.room.json ${IVY}/store-poppy.operator"
+STORE_PHOTOS="${ROOT}/resources ${RESOURCES_FOLDER}/restricted ${IVY}/store-photos.room.json ${IVY}/store-photos.operator"
 
 answer 0 none
 assertEquals "built" "$(buildPack)" "buildIvyPack builds the pack of the file server Ivy"
