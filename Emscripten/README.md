@@ -318,6 +318,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `games.json`, `diag.json`, `bcpl.json`, `nonprog.json`, `bravox54.json` | Alto II XM | 1K | `contralto2/Disks/<name>.dsk` | |
 | `astro-roids.json`, `dali-clock.json`, `missile-command.json`, `pinball.json`, `star-wars.json` | Alto II XM | 1K | `contralto2/Disks/games.dsk`, the pack of `games.json` | `BootFrom AstroRoids.boot`, `dali`, `missile`, `Pinball` and `StarWars` |
 | `breakout.json`, `galaxian.json`, `invaders.json`, `pac-man.json`, `polish-pong.json`, `pool.json` | Alto II XM | 1K | `contralto2/Disks/games.dsk`, the pack of `games.json` | `breakout`, `BootFrom galaxian.boot`, `Invaders`, `pacman7`, `ppong` and `pool` |
+| `blackjack.json` | Alto II XM | 1K | `disks/diablo/good/blackjack.dsk`, built by `fetch-resources.sh` | `BlackJack`, then Return, the space bar, `d` and `s` |
 | `iran-wars.json` | Alto II XM | 1K | `disks/diablo/good/netboot-games.dsk44`, the pack of `netboot-games.json` | `BootFrom IranWars.boot` |
 | `pac-man-6.json` | Alto II XM | 1K | `disks/diablo/good/gamesb.dsk`, the pack of `gamesb.json` | `Z-PACMAN` |
 | `cutie.json`, `life.json`, `mastermind.json`, `maze.json`, `mugshot.json`, `othello.json`, `rubic.json`, `trek-79.json` | Alto II XM | 1K | `contralto2/Disks/games.dsk`, the pack of `games.json` | `cutie`, `Life64`, `MasterMind`, `maze`, `MugShot`, `othello`, `rubic` and `SpaceWar` |

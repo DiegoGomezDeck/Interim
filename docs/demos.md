@@ -166,6 +166,8 @@ Each one of these has its run, its picture and its keys:
   fly into the trench of the Death Star.
 - `invaders`, `galaxian`, `breakout`, `pac-man`, version 7, and `pac-man-6`, version 6.2, follow the arcade games of their names; `iran-wars` is
   Invaders with OPEC tankers and oil wells.
+- `blackjack` can also teach you to count cards. The program is of 1980; the file with its cards is lost, and the recipe [blackjack](../recoveries/alto/blackjack/README.md)
+  tells how we drew others.
 - `polish-pong` is a Pong with no paddles, and `pool` a pool table, both played with the mouse.
 - `trek-79` is the Star Trek of the 70s for one player; `othello`, `reversi` and `mastermind` play against you.
 - `life` is the Game of Life of Conway, `rubic` the cube of Rubik, `cutie` and `turkey` two sliding puzzles, `mugshot` faces in pieces, and

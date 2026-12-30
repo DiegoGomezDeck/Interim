@@ -26,6 +26,7 @@ static const std::string CONTRALTO_2_DISKS = "https://github.com/jdersch/Contral
 static const std::string CONTRALTO_2_ROMS  = "https://github.com/jdersch/Contralto2/tree/e3681fbc30d129172b4c306aaee8c4e71ae1a458/ContraltoLib/ROM/";
 static const std::string GRAPEVINE         = PARC_ARCHIVE_SITE + "indigo/grapevine/.index.html";
 static const std::string PYGMALION         = "https://github.com/DiegoGomezDeck/Interim/tree/main/recoveries/alto/pygmalion";
+static const std::string BLACKJACK         = "https://github.com/DiegoGomezDeck/Interim/tree/main/recoveries/alto/blackjack";
 static const std::string BOUNCE            = "https://github.com/DiegoGomezDeck/Interim/tree/main/recoveries/alto/bounce";
 static const std::string POPLAR            = "https://github.com/DiegoGomezDeck/Interim/tree/main/recoveries/alto/poplar";
 static const std::string SIMPULAFNS        = "https://archive.computerhistory.org/resources/access/text/2024/02/102805414-05-01-acc.pdf";
@@ -57,6 +58,7 @@ std::vector<Origin> Origins::packs() {
     fromAltoFiles("bravox.dsk"),
     fromAltoFiles("Clark-Games.dsk"),
     fromAltoFiles("experimental.dsk"),
+    good("blackjack.dsk", ALTO_FILES, "Assembled by Interim: the typeface Clarity14, from the Computer History Museum, and bjfont, the pictures of the cards, drawn by Interim in the place of the lost ones, on a copy of alto_files' games.dsk.", BLACKJACK),
     good("games-alto-files.dsk", ALTO_FILES, AS_IT_IS, ALTO_FILES_SITE + "disks/good/games.dsk"),
     fromAltoFiles("gamesb.dsk"),
     fromAltoFiles("gsl.dsk"),
