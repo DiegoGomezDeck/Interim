@@ -282,7 +282,7 @@ TEST_CASE("The web rooms featured are the ones chosen for the Highlights of the 
       featured.insert(catalogue.file(index));
     }
   }
-  CHECK(featured == std::set<std::string>{"network-bravo-print.json", "network-chat.json", "network-mail.json", "network-maze-war.json", "network-teleswat.json", "network-trek.json", "smalltalks.json"});
+  CHECK(featured == std::set<std::string>{"network-bravo-print.json", "network-chat.json", "network-mail.json", "network-maze-war.json", "network-office.json", "network-teleswat.json", "network-trek.json", "smalltalks.json"});
 }
 
 TEST_CASE("A web room says its topics once, for all its Altos: the lobby does not read those of a machine") {

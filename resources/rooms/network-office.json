@@ -3,6 +3,7 @@
   "description": "Six Altos with much of what Xerox plugged into them. Alan writes to Adele, her loudspeaker plays when the letter comes, and she prints it on the Dover laser printer. Ivy keeps the mail on a Trident disk, and beside them Gypsy, with no cable, prints on its daisy wheel",
   "help": "Alan writes to Adele, and she prints his letter. Before the first time, make Ivy's disk in the repository, as no archive has it: run `./fetch-resources.sh` and then `./build-ivy-pack.sh`, once; the second one takes from 7 to 25 minutes. Click or tap an Alto to type on it. 1. On the Gateway type `Install`, press `n`, without Return, type your name and a name for the disk, and press `n`. Once it has booted again type `RunMesa Gateway`. 2. On Ivy type `SetTime/mz`, the date `22-Dec-84 12:00` and the zone `-1`, and then `IFS`. 3. On Spruce type `Spruce Server`. 4. On Alan and on Adele type `Login`, the name and the password `alto`. 5. Once the Gateway shows its last lines, HostWatcher and TimeChecker, type `Laurel` on both. 6. On Alan fill in a New form for Adele and click Deliver. 7. In five minutes at most Adele's loudspeaker plays: click New mail, Display, Hardcopy and Hardcopy again, and the Dover prints the letter. 8. On Gypsy type `12/18 1200` and `gypsy`, write, and press Printer and Start.",
   "screenshot": "screenshots/network-office.png",
+  "featured": true,
   "topics": ["office", "network"],
   "snapshots": [
     {
