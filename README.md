@@ -132,7 +132,7 @@ the C++ tests.
 | `java/InterimBabel` | The Babel conversion for Interim |
 | [`resources`](resources/README.md) | The run and room files every host reads; and the ROMs, disks and archives, fetched locally, never in git |
 | [`recoveries`](recoveries/README.md) | The recipes that bring software of Xerox PARC back to life, for any emulator. They use nothing outside their folder |
-| [`models`](models/README.md) | The Alto II in 3D, outside and inside, to scale, and the program that builds it |
+| [`models`](models/README.md) | The Alto II in 3D, outside and inside, to scale, and the program that builds it. [Turn it in your browser](https://diegogomezdeck.github.io/Interim/alto-3d/) |
 | `docs` | The [demos](docs/demos.md), the [reference](docs/reference.md) and how to [maintain](docs/maintaining.md) Interim |
 | `tools` | Download, run-list and bundling scripts, and the tests of every script |
 

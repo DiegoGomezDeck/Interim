@@ -2,7 +2,9 @@
 
 ## The Xerox Alto II
 
-![The Alto II of the model, closed, and open with its drive and its card cage drawn out](alto-ii.png)
+[![The Alto II of the model, closed, and open with its drive and its card cage drawn out](alto-ii.png)](https://diegogomezdeck.github.io/Interim/alto-3d/)
+
+**[Turn it in your browser](https://diegogomezdeck.github.io/Interim/alto-3d/)**: about 10 MB, with textures or in plain colors.
 
 A model to scale of a real Alto II, outside and inside: the cabinet with its Diablo 31 drive, the monitor and its base, the keyboard, the mouse and the keyset; and, within, the card cage, the backplane, the power supplies and the tube.
 Every part has its own name. The mouse and the keyset stand on the cabinet, in front of the keyboard.
@@ -25,11 +27,16 @@ The program is the original, and the Blender files come out of it: a change made
 | Command | What it does |
 |---|---|
 | `./build-models.sh` | Builds both Blender files, and leaves each one as USDZ (Mac, iPad and iPhone) and as GLB (the web and most 3D programs) in `build/models/` |
+| `./build-alto-viewer.sh` | Makes the page that shows the model in a browser, in `build/sites/alto-3d/`: the Blender files of this folder as GLB, compressed, with [`viewer/index.html`](viewer/index.html) and Google's [model-viewer](https://modelviewer.dev), which it downloads |
 | `./test-models.sh` | Runs the tests of the program |
 
 They need Python 3.13, and not Blender: the first time they download Blender's library for Python, from 250 to 430 MB. It does not exist for Macs with Intel.
 
 The main measures are in [`measures.py`](program/measures.py), the colors in [`palette.py`](program/palette.py) and the chips of each card in [`card-layouts.json`](program/card-layouts.json).
+
+To see that page on your computer: `python3 -m http.server --directory build/sites`, and open <http://localhost:8000/alto-3d/>.
+
+GitHub makes and publishes it again after each change of the model: [`pages.yml`](../.github/workflows/pages.yml) publishes the whole of `build/sites/`, where each page has its folder. A new page is one more step there.
 
 ## Measures
 

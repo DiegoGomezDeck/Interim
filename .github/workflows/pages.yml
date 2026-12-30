@@ -1,0 +1,51 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/pages.yml
+      - build-alto-viewer.sh
+      - models/**
+      - tools/assemble-alto-viewer.sh
+      - tools/tasks/models.sh
+  workflow_dispatch:
+
+permissions: { contents: read }
+
+concurrency: { group: pages }
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build every page
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install what Blender's library needs
+        run: sudo apt-get update && sudo apt-get install -y libgl1 libsm6 libxext6 libxfixes3 libxi6 libxkbcommon0 libxrender1
+      - name: The Alto in 3D, in alto-3d/
+        run: ./build-alto-viewer.sh
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/sites
+
+  deploy:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: { pages: write, id-token: write }
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: publish
