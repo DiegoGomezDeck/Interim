@@ -225,7 +225,7 @@ void RoomSnapshot::requirePROMs(const Room& today, const InstalledPROMs& install
   const Room                          room     = roomOr(today);
   const std::vector<MachineSnapshot>& machines = machinesFor(room);
   for (int machine = 0; machine < room.size(); machine++) {
-    machines[(size_t) machine].promsOr(installed.of(room.machine(machine).run()));
+    machines[SharedConversions::toIndex(machine)].promsOr(installed.of(room.machine(machine).run()));
   }
 }
 
