@@ -52,7 +52,7 @@ C++ unit tests of Interim (`cpp/Interim`), of the runs every host shares (`cpp/I
   cycles RDRAM and WRTRAM take. The verdicts of DMT and MADTEST in `AltoIIDiagnosticsTest`, which test the control RAM
   with WRTRAM and RDRAM, are the Xerox diagnostics' own result checks of the same clock stop.
   `AltoIIEthernetTest` puts two Alto IIs on an `EthernetHub` and Ethernet-boots one from a packet the other's microcode
-  sends (manual 3.3, 7.1), the Altos, the boot station and the hub stepped in turns of one microcycle; two Altos whose
+  sends (manual 3.3, 7.1), the Altos and the boot station in turns of the time a signal takes to cross the hub's cable; two Altos whose
   transmitters start in the same microcycle collide, back off as their microcode does and both get their packets
   through (manual 7.2, 7.3). `AltoIIActivityTest` boots xmsmall.dsk with every task's functions and the pack decorated by
   the activity counters (`cpp/Interim/activity/`) and checks, with `AltoIIHashes`, that the processor's state at every

@@ -4,17 +4,19 @@
 #include "fakes/MillisClockFake.hpp"
 #include "room/CableLane.hpp"
 
+#include <algorithm>
 #include <stdexcept>
 #include <string>
 #include <vector>
 
 
 static const int    NEVER                = 1000000;
+static const int    TURN_CYCLES          = 1000;
 static const int    CYCLES_IN_ONE_MILLI  = 5880;
 static const double ONE_MILLI            = 1;
 static const double FIRST_FRAME_MILLIS   = 0;
 
-TEST_CASE("CableLane plugs each of its machines into a port of its own on one EthernetHub: what one transmits is carrier at the others once the hub has cycled, and none at itself") {
+TEST_CASE("CableLane plugs each of its machines into a port of its own on one EthernetHub: what one transmits is carrier at the others once it has crossed the cable, and none at itself") {
   std::vector<std::string> events;
   MillisClockFake          clock;
   CycledMachineSpy         first("first", &events, NEVER);
@@ -35,7 +37,7 @@ TEST_CASE("CableLane plugs each of its machines into a port of its own on one Et
   CHECK_FALSE(first.transceiver()->carrier());
 }
 
-TEST_CASE("CableLane starts the frame of each machine at its clock's time, runs the cycles real time owes the lane, one pacer for all, in turns of one cycle, machine by machine in the lane's order, the hub cycling after each turn, then ends each frame") {
+TEST_CASE("CableLane starts the frame of each machine at its clock's time, runs the cycles real time owes the lane, one pacer for all, in turns of 1000, machine by machine in the lane's order, and a last turn of the cycles left, then ends each frame") {
   std::vector<std::string> events;
   MillisClockFake          clock;
   CycledMachineSpy         first("first", &events, NEVER);
@@ -49,10 +51,12 @@ TEST_CASE("CableLane starts the frame of each machine at its clock's time, runs 
   REQUIRE(events.size() == 2 + 2 * CYCLES_IN_ONE_MILLI + 2);
   CHECK(events[0] == "first starts at " + std::to_string(ONE_MILLI));
   CHECK(events[1] == "second starts at " + std::to_string(ONE_MILLI));
-  for (int turn = 0; turn < CYCLES_IN_ONE_MILLI; turn++) {
-    CHECK(events[(size_t) (2 + 2 * turn)] == "first cycles");
-    CHECK(events[(size_t) (3 + 2 * turn)] == "second cycles");
+  std::vector<std::string> turns;
+  for (int left = CYCLES_IN_ONE_MILLI; left > 0; left -= TURN_CYCLES) {
+    turns.insert(turns.end(), (size_t) std::min(left, TURN_CYCLES), "first cycles");
+    turns.insert(turns.end(), (size_t) std::min(left, TURN_CYCLES), "second cycles");
   }
+  CHECK(std::vector<std::string>(events.begin() + 2, events.end() - 2) == turns);
   CHECK(events[events.size() - 2] == "first ends");
   CHECK(events[events.size() - 1] == "second ends");
   CHECK(lane.cycles() == CYCLES_IN_ONE_MILLI);

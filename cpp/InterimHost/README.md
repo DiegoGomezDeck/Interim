@@ -168,9 +168,11 @@ image, which each platform has its own way for.
 - Room cable (`room/`): `CableLane` (Composite, a `SteppedMachine` for `MachineTurns`) is the lane of the room's
   cable (`RoomLane::isOnTheRoomCable`). It adds each of its `CycledMachine`s to the core's `EthernetStations`, which
   owns the room's `EthernetHub` and plugs each `EthernetStation` into a port of its own. Each `step()` asks its `MillisClock` the time once, starts the frame of every machine not halted,
-  has the `EthernetStations` run the cycles one `RealTimePacer` owes the lane, in turns of one microcycle, each machine in
-  the lane's order and then the hub (as `AltoIIEthernetTest` runs two Altos; the result does not depend on the order, which that test
-  checks), and ends every frame. It is halted once all its machines are. A snapshot holds the Altos and not what is on
+  has the `EthernetStations` run the cycles one `RealTimePacer` owes the lane, in turns of 1000 microcycles, each machine in
+  the lane's order and then the hub, and ends every frame. 1000 cycles, 0.17 ms, is what a signal takes to cross the cable (`EthernetHub::PROPAGATION_CYCLES`):
+  what an Alto sends in a turn is due after it, so no Alto needs another during its turn, only its own `EthernetHubPort`, which has a clock, what it
+  sent and what will arrive. Between two turns the hub carries what was sent (`endTurn`). So the result depends neither on the order of the machines
+  nor on the length of the turns (`AltoIIEthernetTest` and `EthernetStationsTest` check it). It is halted once all its machines are. A snapshot holds the Altos and not what is on
   their cable, so `awaitSilence()` first runs the lane on until no packet is on it, or throws after a second of Alto
   time; `LaneTurns::awaitSilence()` does it for a lane, and nothing for one off the cable.
 - Room locks (`room/`): a host whose lanes run on threads of their own touches a room's Altos from its own thread

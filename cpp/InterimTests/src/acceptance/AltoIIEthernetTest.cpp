@@ -28,8 +28,6 @@ static const OneKRAMConfiguration ONE_K_RAM;
 
 static const bool           WITHOUT_PROMS            = !AltoIIPROMs::present();
 static const int            BOOT_CYCLES              = 200000;
-static const int            RECEIVER_STARTED_CYCLES  = 1000;
-static const int            BOOT_PACKET_ON_CABLE     = 35;
 static const unsigned short BREATH_OF_LIFE           = 0602;
 static const unsigned short TO_BOOT_FROM_HOST_1      = 0177401;
 static const unsigned short TO_BOOT_FROM_HOST_2      = 0177402;
@@ -56,6 +54,7 @@ static const unsigned short AND_2_1_SZR              = 0147404;
 static const unsigned short AND_2_0                  = 0143400;
 static const unsigned short JMP_BACK_2               = 000776;
 static const unsigned short R37_BIT_13               = 4;
+static const unsigned short HOST_ADDRESS_BIT         = 0100;
 static const unsigned short JMP_TO_ITSELF            = 000400;
 static const int            CONSTANTS                = 040;
 static const int            PACKET_TO_SEND           = 0100;
@@ -66,7 +65,7 @@ static const unsigned short CLOCK_OF_RANDOM_077      = 0374;
 static const unsigned short LOAD_OF_7_TICKS          = 07;
 static const unsigned short INPUT_BUFFER_WORDS       = 0100;
 static const unsigned short SIO_AC0_0_TO_7           = 0077400;
-static const unsigned short LOAD_AFTER_ONE_COLLISION = 3;
+static const unsigned short LOAD_AFTER_5_COLLISIONS  = 077;
 
 class AltoIIOnEthernet : public EthernetStation {
 private:
@@ -245,6 +244,7 @@ static BreathOfLifeProgram startingTransmitter(const std::vector<unsigned short>
 static BreathOfLifeProgram sendingFromItsHostAddress(const std::vector<unsigned short>& packetToSend) {
   const int           zero          = CONSTANTS;
   const int           r37Bit13      = CONSTANTS + 12;
+  const int           addressBit    = CONSTANTS + 13;
   BreathOfLifeProgram program       = startingTransmitter({
     (unsigned short) (LDA_2 | r37Bit13),
     RCLK,
@@ -256,10 +256,11 @@ static BreathOfLifeProgram sendingFromItsHostAddress(const std::vector<unsigned 
     (unsigned short) (LDA_0 | zero),
     SIO,
     (unsigned short) (STA_0 | PACKET_TO_SEND),
+    (unsigned short) (LDA_2 | addressBit),
     AND_2_0,
     SIT
   }, packetToSend, STOPPED_CLOCK, ZEROED_LOAD, NO_INPUT_BUFFER);
-  program.data(r37Bit13, {R37_BIT_13});
+  program.data(r37Bit13, {R37_BIT_13, HOST_ADDRESS_BIT});
   return program;
 }
 
@@ -277,7 +278,6 @@ TEST_CASE("Alto II Ethernet boot: with <BS> down, the microcode reads the Breath
   BreathOfLifeProgram  program = looping(TO_BOOT_FROM_HOST_1, mark);
   stations.add(&bootServer);
   stations.add(&alto);
-  stations.run(RECEIVER_STARTED_CYCLES);
   bootServer.send(program.words());
   stations.run(BOOT_CYCLES);
   CHECK(readMemory(alto.memory(), 1, program.words().size()) == program.words());
@@ -292,7 +292,6 @@ TEST_CASE("Alto II Ethernet reset: a program the Alto Ethernet-boots issues SIO 
   BreathOfLifeProgram  program = resetting();
   stations.add(&bootServer);
   stations.add(&alto);
-  stations.run(RECEIVER_STARTED_CYCLES);
   bootServer.send(program.words());
   stations.run(BOOT_CYCLES);
   CHECK(alto.memory().read(EPLOC, Task::EMULATOR, false) == RESET_COMMAND_STATUS);
@@ -309,10 +308,12 @@ static void checkTransmitsTheBreathOfLifePacketItPointsEOPLOCAt(unsigned short c
   BreathOfLifeProgram  program      = sending(packetToSend.words(), clock, load, inputBufferCount);
   stations.add(&bootServer);
   stations.add(&sender);
-  stations.run(RECEIVER_STARTED_CYCLES);
   bootServer.send(program.words());
-  stations.run(BOOT_PACKET_ON_CABLE);
-  receiver.run(RECEIVER_STARTED_CYCLES + BOOT_PACKET_ON_CABLE);
+  stations.run(1);
+  while (!stations.isCableSilent()) {
+    stations.run(1);
+  }
+  receiver.run((int) stations.cycles());
   stations.add(&receiver);
   stations.run(BOOT_CYCLES);
   CHECK(sender.memory().read(EPLOC, Task::EMULATOR, false) == OUTPUT_DONE_GOOD_STATUS);
@@ -344,17 +345,16 @@ TEST_CASE("Alto II Ethernet reset during the countdown: a program the Alto Ether
   BreathOfLifeProgram  program      = startingAndResetting(packetToSend.words(), CLOCK_OF_RANDOM_077, LOAD_OF_7_TICKS);
   stations.add(&bootServer);
   stations.add(&alto);
-  stations.run(RECEIVER_STARTED_CYCLES);
   bootServer.send(program.words());
   stations.run(BOOT_CYCLES);
   CHECK(alto.memory().read(EPLOC, Task::EMULATOR, false) == RESET_COMMAND_STATUS);
   CHECK(bootServer.received().empty());
 }
 
-TEST_CASE("Two Alto IIs on an EthernetHub that Ethernet-boot from the same packet start their transmitters in the same microcycle, collide, wait intervals that differ by their host addresses, and both send their packets whole, each posting output done with ELLOC 3, one collision (manual 7.1 EPLOC and ELLOC, 7.2 carrier and collisions, 7.3 retransmission interval; AltoIICode3.mu EODCOL, EOECOL, EOREST, EORST2)" * doctest::skip(WITHOUT_PROMS)) {
+TEST_CASE("Two Alto IIs on an EthernetHub that Ethernet-boot from the same packet start their transmitters in the same microcycle, collide, wait intervals that differ by their host addresses, and both send their packets whole, each posting output done with ELLOC 77B, five collisions, for the random numbers of their addresses, 20B apart, first part them in an interval longer than the time a signal takes to cross the cable (manual 7.1 EPLOC and ELLOC, 7.2 carrier and collisions, 7.3 retransmission interval; AltoIICode3.mu EODCOL, EOECOL, EOREST, EORST2)" * doctest::skip(WITHOUT_PROMS)) {
   const unsigned short mark          = 0135246;
   const int            firstAddress  = 042;
-  const int            secondAddress = 046;
+  const int            secondAddress = 0142;
   const int            dataWords     = 64;
   const ROMFolderPROMs proms         = AltoPROMs::of(ALTO_II_XM);
   EthernetStationFake  bootServer;
@@ -367,15 +367,14 @@ TEST_CASE("Two Alto IIs on an EthernetHub that Ethernet-boot from the same packe
   stations.add(&bootServer);
   stations.add(&first);
   stations.add(&second);
-  stations.run(RECEIVER_STARTED_CYCLES);
   bootServer.send(program.words());
   stations.run(BOOT_CYCLES);
   std::vector<unsigned short> fromFirst  = packetToSend.words();
   std::vector<unsigned short> fromSecond = packetToSend.words();
   fromFirst[0]                           = SIO_AC0_0_TO_7 | firstAddress;
   fromSecond[0]                          = SIO_AC0_0_TO_7 | secondAddress;
-  CHECK(first.memory().read(ELLOC, Task::EMULATOR, false) == LOAD_AFTER_ONE_COLLISION);
-  CHECK(second.memory().read(ELLOC, Task::EMULATOR, false) == LOAD_AFTER_ONE_COLLISION);
+  CHECK(first.memory().read(ELLOC, Task::EMULATOR, false) == LOAD_AFTER_5_COLLISIONS);
+  CHECK(second.memory().read(ELLOC, Task::EMULATOR, false) == LOAD_AFTER_5_COLLISIONS);
   CHECK(first.memory().read(EPLOC, Task::EMULATOR, false) == OUTPUT_DONE_GOOD_STATUS);
   CHECK(second.memory().read(EPLOC, Task::EMULATOR, false) == OUTPUT_DONE_GOOD_STATUS);
   REQUIRE(bootServer.received().size() == 2);
@@ -401,7 +400,7 @@ static const size_t MAIN_MEMORY_WORDS = 0200000;
 static CableOutcome collideTakingTurns(bool firstTakesTheFirstTurn) {
   const unsigned short mark          = 0135246;
   const int            firstAddress  = 042;
-  const int            secondAddress = 046;
+  const int            secondAddress = 0142;
   const int            dataWords     = 64;
   const ROMFolderPROMs proms         = AltoPROMs::of(ALTO_II_XM);
   EthernetStationFake  bootServer;
@@ -414,13 +413,12 @@ static CableOutcome collideTakingTurns(bool firstTakesTheFirstTurn) {
   stations.add(&bootServer);
   stations.add(firstTakesTheFirstTurn ? &first : &second);
   stations.add(firstTakesTheFirstTurn ? &second : &first);
-  stations.run(RECEIVER_STARTED_CYCLES);
   bootServer.send(program.words());
   stations.run(BOOT_CYCLES);
   return CableOutcome(readMemory(first.memory(), 0, MAIN_MEMORY_WORDS), readMemory(second.memory(), 0, MAIN_MEMORY_WORDS), bootServer.received());
 }
 
-TEST_CASE("Two Alto IIs on an EthernetHub that take turns of one microcycle end the same whichever takes the first turn: both Ethernet-boot from one packet, collide and retransmit, and their memories and the packets the boot server receives are the same, word for word, in either order, so a room's cable lane is a reference whatever the order of its machines" * doctest::skip(WITHOUT_PROMS)) {
+TEST_CASE("Two Alto IIs on an EthernetHub end the same whichever takes the first turn: both Ethernet-boot from one packet, collide and retransmit, and their memories and the packets the boot server receives are the same, word for word, in either order, so a room's cable lane is a reference whatever the order of its machines" * doctest::skip(WITHOUT_PROMS)) {
   const CableOutcome firstFirst  = collideTakingTurns(true);
   const CableOutcome secondFirst = collideTakingTurns(false);
   REQUIRE(firstFirst.received.size() == 2);

@@ -14,7 +14,7 @@ EthernetStations::~EthernetStations() {
 }
 
 void EthernetStations::add(EthernetStation* station) {
-  EthernetHubPort* const port = new EthernetHubPort(&_hub);
+  EthernetHubPort* const port = new EthernetHubPort();
   _hub.plug(port);
   _stations[_count] = station;
   _ports[_count]    = port;
@@ -23,9 +23,12 @@ void EthernetStations::add(EthernetStation* station) {
 }
 
 void EthernetStations::run(int cycles) {
+  int left = cycles;
   findRunning();
-  for (int ran = 0; ran < cycles; ran++) {
-    cycle();
+  while (left > 0) {
+    const int turn = left < EthernetHub::PROPAGATION_CYCLES ? left : EthernetHub::PROPAGATION_CYCLES;
+    takeTurns(turn);
+    left -= turn;
   }
 }
 
@@ -35,13 +38,20 @@ void EthernetStations::findRunning() {
   }
 }
 
-void EthernetStations::cycle() {
+void EthernetStations::takeTurns(int cycles) {
   for (int station = 0; station < _count; station++) {
+    takeTurn(station, cycles);
+  }
+  _hub.endTurn(cycles);
+}
+
+void EthernetStations::takeTurn(int station, int cycles) {
+  for (int cycle = 0; cycle < cycles; cycle++) {
     if (_running[station]) {
       _stations[station]->cycle();
     }
+    _ports[station]->cycle();
   }
-  _hub.cycle();
 }
 
 bool EthernetStations::isHalted() const {
@@ -54,12 +64,7 @@ bool EthernetStations::isHalted() const {
 }
 
 bool EthernetStations::isCableSilent() const {
-  for (int station = 0; station < _count; station++) {
-    if (_ports[station]->isTransmitting() || _ports[station]->isSignallingAt(_hub.cycles())) {
-      return false;
-    }
-  }
-  return true;
+  return _hub.isSilent();
 }
 
 long long EthernetStations::cycles() const {

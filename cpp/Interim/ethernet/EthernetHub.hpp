@@ -1,6 +1,8 @@
 #ifndef EthernetHub_hpp
 #define EthernetHub_hpp
 
+#include "ethernet/EthernetCableEvent.hpp"
+#include "ethernet/EthernetCableQueue.hpp"
 #include "timing/CycleClock.hpp"
 
 class EthernetHubPort;
@@ -9,35 +11,38 @@ class EthernetHubPort;
 class EthernetHub : public CycleClock {
 public:
   static const int MAX_PORTS          = 256;
-  static const int PROPAGATION_CYCLES = 1;
+  static const int PROPAGATION_CYCLES = 1000;
 
 private:
+  static const int            NO_PORT = -1;
+  static const unsigned short NO_WORD = 0;
+
   EthernetHubPort* _ports[MAX_PORTS];
   int              _portCount;
   long long        _cycles;
-  EthernetHubPort* _heard;
+  int              _signalling;
+  int              _heard;
   bool             _garbled;
-  bool             _busy;
 
-  void carryWords();
+  void carrySent();
 
-  void endHeardSignal();
+  long long nextArrival() const;
 
-  void hearNewSignals();
+  void carryArrivalsAt(long long cycle);
 
-  void endGarbledSignals();
+  void carryWords(long long cycle);
 
-  void detectCollisions();
+  void endSignals(long long cycle);
 
-  bool isAnyPortSignalling() const;
+  void startSignals(long long cycle);
 
-  bool isAnyPortBusy() const;
+  void endGarbledSignals(long long cycle);
 
-  void startCarrierAtReceivers();
+  void endPacket(long long cycle);
 
-  void carryWordToReceivers(unsigned short word);
+  bool hasSent(int port, EthernetCableEvent event, long long cycle) const;
 
-  void endCarrierAtReceivers();
+  void tellOthers(int sender, long long cycle, EthernetCableEvent event, unsigned short word);
 
 public:
   EthernetHub();
@@ -46,13 +51,9 @@ public:
 
   long long cycles() const;
 
-  void cycle();
+  void endTurn(int cycles);
 
-  void transmissionStarted();
-
-  bool isBusy() const;
-
-  bool carrierAt(const EthernetHubPort* port) const;
+  bool isSilent() const;
 
 };
 

@@ -13,6 +13,7 @@
 
 static const int    NEVER_HALTS   = 1000000;
 static const double ONE_MILLI     = 1;
+static const int    TURN_CYCLES   = 1000;
 static const bool   ON_THE_CABLE  = true;
 static const bool   OFF_THE_CABLE = false;
 
@@ -36,7 +37,7 @@ TEST_CASE("LaneTurns steps each machine of a lane off the room's cable once a tu
   CHECK_FALSE(firstCycled.isPlugged());
 }
 
-TEST_CASE("LaneTurns runs the machines of the lane of the room's cable as one CableLane: plugged into its hub, in turns of one cycle, none stepped a frame on its own") {
+TEST_CASE("LaneTurns runs the machines of the lane of the room's cable as one CableLane: plugged into its hub, in turns of the 1000 cycles its cable takes to carry a signal, none stepped a frame on its own") {
   std::vector<std::string> steps;
   std::vector<std::string> events;
   MillisClockFake          host;
@@ -52,10 +53,11 @@ TEST_CASE("LaneTurns runs the machines of the lane of the room's cable as one Ca
   CHECK(steps.empty());
   CHECK(firstCycled.isPlugged());
   CHECK(secondCycled.isPlugged());
-  REQUIRE(events.size() > 6);
+  REQUIRE(events.size() > 6 + TURN_CYCLES);
   CHECK(events[4] == "first starts at " + std::to_string(ONE_MILLI));
   CHECK(events[6] == "first cycles");
-  CHECK(events[7] == "second cycles");
+  CHECK(events[5 + TURN_CYCLES] == "first cycles");
+  CHECK(events[6 + TURN_CYCLES] == "second cycles");
 }
 
 TEST_CASE("LaneTurns awaits the silence of its lane's cable for a snapshot, and runs no cycle of a lane off the cable, which has none to wait for") {

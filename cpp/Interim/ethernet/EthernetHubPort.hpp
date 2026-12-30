@@ -1,36 +1,37 @@
 #ifndef EthernetHubPort_hpp
 #define EthernetHubPort_hpp
 
+#include "ethernet/EthernetCableEvent.hpp"
+#include "ethernet/EthernetCableQueue.hpp"
 #include "ethernet/EthernetTransceiver.hpp"
 #include "ethernet/EthernetTransceiverObserver.hpp"
 #include "ethernet/NoEthernetTransceiverObserver.hpp"
-#include "words/RingIndex.hpp"
-
-class EthernetHub;
+#include "timing/CycleClock.hpp"
 
 
-class EthernetHubPort : public EthernetTransceiver {
+class EthernetHubPort : public EthernetTransceiver, public CycleClock {
 private:
-  static const int       WORDS_ON_CABLE = 4;
-  static const long long NO_CYCLE       = -1;
+  static const unsigned short NO_WORD = 0;
 
-  EthernetHub* const            _hub;
   NoEthernetTransceiverObserver _noObserver;
   EthernetTransceiverObserver*  _observer;
+  long long                     _cycles;
   bool                          _transmitting;
   bool                          _collisionDetected;
-  long long                     _signalStart;
-  long long                     _signalEnd;
-  unsigned short                _words[WORDS_ON_CABLE];
-  long long                     _wordArrivals[WORDS_ON_CABLE];
-  RingIndex                     _ring;
+  int                           _signalsHeard;
+  EthernetCableQueue            _sent;
+  EthernetCableQueue            _arriving;
 
   void stopTransmitting();
 
-  void forgetWordsAfter(long long cycle);
+  void hearNext();
+
+  void detectCollision();
 
 public:
-  explicit EthernetHubPort(EthernetHub* hub);
+  EthernetHubPort();
+
+  void pluggedAt(long long cycle);
 
   void attach(EthernetTransceiverObserver* observer);
 
@@ -42,27 +43,17 @@ public:
 
   void abortTransmission();
 
-  bool startsSignalAt(long long cycle) const;
+  long long cycles() const;
 
-  bool endsSignalAt(long long cycle) const;
+  void cycle();
 
-  bool isSignallingAt(long long cycle) const;
+  void hearArrived();
 
-  bool hasWordAt(long long cycle) const;
+  EthernetCableQueue* sent();
 
-  bool isTransmitting() const;
+  EthernetCableQueue* arriving();
 
-  bool isBusyAt(long long cycle) const;
-
-  unsigned short takeWord();
-
-  void carrierStarted();
-
-  void wordReceived(unsigned short word);
-
-  void carrierEnded();
-
-  void collisionDetected();
+  bool isSilent() const;
 
 };
 

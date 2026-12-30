@@ -12,43 +12,68 @@
 #include <vector>
 
 
-static const int            PROPAGATION_CYCLES = 1;
+static const int            PROPAGATION_CYCLES = 1000;
 static const int            BIT_CYCLES         = 2;
 static const int            WORD_CYCLES        = 32;
 static const int            FIRST_WORD_CYCLES  = BIT_CYCLES + WORD_CYCLES;
 static const unsigned short CHECKSUM           = 0177777;
 
-static void run(EthernetHub& hub, int cycles) {
-  for (int cycle = 0; cycle < cycles; cycle++) {
-    hub.cycle();
-  }
-}
+class PluggedCable {
+private:
+  EthernetHub                   _hub;
+  std::vector<EthernetHubPort*> _ports;
 
-static void transmitEveryWordTime(EthernetHub& hub, EthernetHubPort& port, const std::vector<unsigned short>& words) {
-  for (unsigned short word : words) {
-    port.transmit(word);
-    run(hub, WORD_CYCLES);
+public:
+  PluggedCable() :
+    _hub(),
+    _ports()
+  {
   }
-  port.endTransmission();
-}
+
+  EthernetHub* hub() {
+    return &_hub;
+  }
+
+  void plug(EthernetHubPort* port) {
+    _hub.plug(port);
+    _ports.push_back(port);
+  }
+
+  void run(int cycles) {
+    for (int cycle = 0; cycle < cycles; cycle++) {
+      for (EthernetHubPort* port : _ports) {
+        port->cycle();
+      }
+      _hub.endTurn(1);
+    }
+  }
+
+  void transmitEveryWordTime(EthernetHubPort* sender, const std::vector<unsigned short>& words) {
+    for (unsigned short word : words) {
+      sender->transmit(word);
+      run(WORD_CYCLES);
+    }
+    sender->endTransmission();
+  }
+};
 
 TEST_CASE("EthernetHub carries the words a port transmits to the observers of the other ports at the cable's pace: carrier when the leading edge of the sync bit has crossed the cable, a propagation cycle after the first word starts, each word once its 16 bits have followed the sync bit, and carrier ends with the last word's last bit (manual 7.0, 7.2)") {
   const std::vector<unsigned short> words = {0000042, 0000602, CHECKSUM};
-  EthernetHub                       hub;
-  EthernetHubPort                   sender(&hub);
-  EthernetHubPort                   first(&hub);
-  EthernetHubPort                   second(&hub);
-  EthernetTransceiverObserverSpy    firstObserver(&hub);
-  EthernetTransceiverObserverSpy    secondObserver(&hub);
-  hub.plug(&sender);
-  hub.plug(&first);
-  hub.plug(&second);
+  PluggedCable                      cable;
+  EthernetHubPort                   sender;
+  EthernetHubPort                   first;
+  EthernetHubPort                   second;
+  EthernetTransceiverObserverSpy    firstObserver(&first);
+  EthernetTransceiverObserverSpy    secondObserver(&second);
+  cable.plug(&sender);
+  cable.plug(&first);
+  cable.plug(&second);
   first.attach(&firstObserver);
   second.attach(&secondObserver);
-  run(hub, 5);
-  const long long start = hub.cycles();
-  transmitEveryWordTime(hub, sender, words);
-  run(hub, FIRST_WORD_CYCLES);
+  cable.run(5);
+  const long long start = cable.hub()->cycles();
+  cable.transmitEveryWordTime(&sender, words);
+  cable.run(PROPAGATION_CYCLES + FIRST_WORD_CYCLES);
   const long long firstWord = start + PROPAGATION_CYCLES + FIRST_WORD_CYCLES;
   for (const EthernetTransceiverObserverSpy* observer : {&firstObserver, &secondObserver}) {
     CHECK(observer->carrierStarts() == std::vector<long long>({start + PROPAGATION_CYCLES}));
@@ -58,120 +83,133 @@ TEST_CASE("EthernetHub carries the words a port transmits to the observers of th
   }
 }
 
-TEST_CASE("EthernetHub is busy from the transmission of a port until the last bit of its last word has crossed the cable") {
-  EthernetHub     hub;
-  EthernetHubPort sender(&hub);
-  EthernetHubPort receiver(&hub);
-  hub.plug(&sender);
-  hub.plug(&receiver);
-  run(hub, 5);
-  CHECK_FALSE(hub.isBusy());
+TEST_CASE("EthernetHub is not silent from the transmission of a port until the last bit of its last word has crossed the cable") {
+  PluggedCable    cable;
+  EthernetHubPort sender;
+  EthernetHubPort receiver;
+  cable.plug(&sender);
+  cable.plug(&receiver);
+  cable.run(5);
+  CHECK(cable.hub()->isSilent());
   sender.transmit(CHECKSUM);
-  CHECK(hub.isBusy());
-  run(hub, FIRST_WORD_CYCLES);
+  CHECK_FALSE(cable.hub()->isSilent());
+  cable.run(FIRST_WORD_CYCLES);
   sender.endTransmission();
-  run(hub, PROPAGATION_CYCLES + BIT_CYCLES - 1);
-  CHECK(hub.isBusy());
-  hub.cycle();
-  CHECK_FALSE(hub.isBusy());
+  cable.run(PROPAGATION_CYCLES + BIT_CYCLES - 1);
+  CHECK_FALSE(cable.hub()->isSilent());
+  cable.run(1);
+  CHECK(cable.hub()->isSilent());
 }
 
 TEST_CASE("EthernetHub does not carry a transmission back to the port that sent it: an Alto does not receive its own packet, as ContrAlto 2 drops the UDP datagrams it sent") {
-  EthernetHub                    hub;
-  EthernetHubPort                sender(&hub);
-  EthernetHubPort                other(&hub);
-  EthernetTransceiverObserverSpy senderObserver(&hub);
-  hub.plug(&sender);
-  hub.plug(&other);
+  PluggedCable                   cable;
+  EthernetHubPort                sender;
+  EthernetHubPort                other;
+  EthernetTransceiverObserverSpy senderObserver(&sender);
+  cable.plug(&sender);
+  cable.plug(&other);
   sender.attach(&senderObserver);
-  transmitEveryWordTime(hub, sender, {0000042, CHECKSUM});
-  run(hub, FIRST_WORD_CYCLES);
+  cable.transmitEveryWordTime(&sender, {0000042, CHECKSUM});
+  cable.run(PROPAGATION_CYCLES + FIRST_WORD_CYCLES);
   CHECK(senderObserver.carrierStarts().empty());
   CHECK(senderObserver.words().empty());
   CHECK(senderObserver.carrierEnds().empty());
 }
 
 TEST_CASE("EthernetHubPort with no observer attached drops the collision the hub detects in its transmission") {
-  EthernetHub                    hub;
-  EthernetHubPort                unobserved(&hub);
-  EthernetHubPort                other(&hub);
-  EthernetTransceiverObserverSpy observer(&hub);
-  hub.plug(&unobserved);
-  hub.plug(&other);
+  PluggedCable                   cable;
+  EthernetHubPort                unobserved;
+  EthernetHubPort                other;
+  EthernetTransceiverObserverSpy observer(&other);
+  cable.plug(&unobserved);
+  cable.plug(&other);
   other.attach(&observer);
   unobserved.transmit(0000042);
   other.transmit(0000043);
-  run(hub, WORD_CYCLES);
+  cable.run(PROPAGATION_CYCLES + WORD_CYCLES);
   CHECK(observer.collisions().size() == 1);
 }
 
 TEST_CASE("EthernetHub takes up to 256 ports, the stations an Ethernet connects (manual 7.0)") {
   const int                                     maxPorts = 256;
-  EthernetHub                                   hub;
+  PluggedCable                                  cable;
   std::vector<std::unique_ptr<EthernetHubPort>> ports;
   for (int port = 0; port <= maxPorts; port++) {
-    ports.push_back(std::make_unique<EthernetHubPort>(&hub));
+    ports.push_back(std::make_unique<EthernetHubPort>());
   }
   for (int port = 0; port < maxPorts; port++) {
-    hub.plug(ports[(size_t) port].get());
+    cable.plug(ports[(size_t) port].get());
   }
-  CHECK_THROWS_AS(hub.plug(ports.back().get()), std::logic_error);
+  CHECK_THROWS_AS(cable.plug(ports.back().get()), std::logic_error);
+}
+
+TEST_CASE("EthernetHub plugs a port at the cycle its cable is at, and none while a packet is on the cable, whose start that port did not hear") {
+  PluggedCable    cable;
+  EthernetHubPort sender;
+  EthernetHubPort late;
+  EthernetHubPort tooSoon;
+  cable.plug(&sender);
+  cable.run(5);
+  cable.plug(&late);
+  CHECK(late.cycles() == 5);
+  sender.transmit(CHECKSUM);
+  CHECK_THROWS_AS(cable.plug(&tooSoon), std::logic_error);
 }
 
 TEST_CASE("EthernetHubPort senses carrier while another port's transmission is on the cable, from a propagation cycle after it starts until its last bit has passed, a bit after it ends, and never its own transmission (manual 7.2: carrier, the envelope of a passing packet)") {
-  EthernetHub     hub;
-  EthernetHubPort sender(&hub);
-  EthernetHubPort other(&hub);
-  hub.plug(&sender);
-  hub.plug(&other);
+  PluggedCable    cable;
+  EthernetHubPort sender;
+  EthernetHubPort other;
+  cable.plug(&sender);
+  cable.plug(&other);
   sender.transmit(0000042);
+  cable.run(PROPAGATION_CYCLES - 1);
   CHECK_FALSE(other.carrier());
-  hub.cycle();
+  cable.run(1);
   CHECK(other.carrier());
   CHECK_FALSE(sender.carrier());
-  run(hub, WORD_CYCLES - 1);
+  cable.run(WORD_CYCLES - 1);
   sender.transmit(CHECKSUM);
-  run(hub, WORD_CYCLES);
+  cable.run(WORD_CYCLES);
   sender.endTransmission();
-  run(hub, PROPAGATION_CYCLES + BIT_CYCLES - 1);
+  cable.run(PROPAGATION_CYCLES + BIT_CYCLES - 1);
   CHECK(other.carrier());
-  hub.cycle();
+  cable.run(1);
   CHECK_FALSE(other.carrier());
 }
 
 TEST_CASE("EthernetHub ends the carrier of an aborted transmission a bit after the abort, and the word it was sending never arrives (manual 7.3 reset command: an interrupted packet is an incomplete transmission to its receivers)") {
-  EthernetHub                    hub;
-  EthernetHubPort                sender(&hub);
-  EthernetHubPort                other(&hub);
-  EthernetTransceiverObserverSpy observer(&hub);
-  hub.plug(&sender);
-  hub.plug(&other);
+  PluggedCable                   cable;
+  EthernetHubPort                sender;
+  EthernetHubPort                other;
+  EthernetTransceiverObserverSpy observer(&other);
+  cable.plug(&sender);
+  cable.plug(&other);
   other.attach(&observer);
   sender.transmit(0000042);
-  run(hub, 10);
-  const long long abort = hub.cycles();
+  cable.run(10);
+  const long long abort = cable.hub()->cycles();
   sender.abortTransmission();
-  run(hub, 2 * FIRST_WORD_CYCLES);
+  cable.run(PROPAGATION_CYCLES + 2 * FIRST_WORD_CYCLES);
   CHECK(observer.carrierStarts().size() == 1);
   CHECK(observer.words().empty());
   CHECK(observer.carrierEnds() == std::vector<long long>({abort + PROPAGATION_CYCLES + BIT_CYCLES}));
 }
 
-TEST_CASE("EthernetHub, advanced a cycle after each EthernetController's cycle, carries the packet one controller sends into the input FIFO of another's started receiver while it is sent, the first word arriving before the sender's transmitter is done, then the checksum word") {
+TEST_CASE("EthernetHub, advanced a cycle after each EthernetController's cycle, carries the packet one controller sends into the input FIFO of another's started receiver, then the checksum word") {
   const std::vector<unsigned short> words       = {0000042, 0000602, 0123456};
   const int                         hostAddress = 042;
-  EthernetHub                       hub;
-  EthernetHubPort                   senderPort(&hub);
-  EthernetHubPort                   receiverPort(&hub);
+  PluggedCable                      cable;
+  EthernetHubPort                   senderPort;
+  EthernetHubPort                   receiverPort;
   Scheduler                         senderScheduler;
   Scheduler                         receiverScheduler;
   PriorityEncoder                   senderWakeups;
   PriorityEncoder                   receiverWakeups;
   EthernetController                sender(&senderScheduler, &senderWakeups, hostAddress);
   EthernetController                receiver(&receiverScheduler, &receiverWakeups, hostAddress);
-  bool                              receivedBeforeSenderDone = false;
-  hub.plug(&senderPort);
-  hub.plug(&receiverPort);
+  cable.plug(&senderPort);
+  cable.plug(&receiverPort);
   sender.reset();
   receiver.reset();
   sender.connectTransceiver(&senderPort);
@@ -182,15 +220,11 @@ TEST_CASE("EthernetHub, advanced a cycle after each EthernetController's cycle, 
     sender.writeOutputFIFO(word);
   }
   sender.endTransmission();
-  for (int cycle = 0; cycle < 1000; cycle++) {
+  for (int cycle = 0; cycle < 2000; cycle++) {
     senderScheduler.cycle();
     receiverScheduler.cycle();
-    hub.cycle();
-    if (!receiver.fifoEmpty() && !sender.operationDone()) {
-      receivedBeforeSenderDone = true;
-    }
+    cable.run(1);
   }
-  CHECK(receivedBeforeSenderDone);
   for (unsigned short word : words) {
     CHECK(receiver.readInputFIFO() == word);
   }
@@ -199,37 +233,57 @@ TEST_CASE("EthernetHub, advanced a cycle after each EthernetController's cycle, 
 }
 
 TEST_CASE("EthernetHub tells two ports that start transmitting in the same cycle, too close to sense each other's carrier, of the collision, once each, when the other's leading edge reaches them; the other ports hear nothing of the garbled packets but sense carrier until both have stopped, and hear the next packet whole (manual 7.2: 'collisions can only happen because of delay in sensing carrier'; collisions 'detected at the transceiver')") {
-  EthernetHub                    hub;
-  EthernetHubPort                first(&hub);
-  EthernetHubPort                second(&hub);
-  EthernetHubPort                listener(&hub);
-  EthernetTransceiverObserverSpy firstObserver(&hub);
-  EthernetTransceiverObserverSpy secondObserver(&hub);
-  EthernetTransceiverObserverSpy listenerObserver(&hub);
-  hub.plug(&first);
-  hub.plug(&second);
-  hub.plug(&listener);
+  PluggedCable                   cable;
+  EthernetHubPort                first;
+  EthernetHubPort                second;
+  EthernetHubPort                listener;
+  EthernetTransceiverObserverSpy firstObserver(&first);
+  EthernetTransceiverObserverSpy secondObserver(&second);
+  EthernetTransceiverObserverSpy listenerObserver(&listener);
+  cable.plug(&first);
+  cable.plug(&second);
+  cable.plug(&listener);
   first.attach(&firstObserver);
   second.attach(&secondObserver);
   listener.attach(&listenerObserver);
-  const long long start = hub.cycles();
+  const long long start = cable.hub()->cycles();
   first.transmit(0000042);
   second.transmit(0000043);
-  run(hub, 2 * WORD_CYCLES);
+  cable.run(PROPAGATION_CYCLES + 2 * WORD_CYCLES);
   CHECK(firstObserver.collisions() == std::vector<long long>({start + PROPAGATION_CYCLES}));
   CHECK(secondObserver.collisions() == std::vector<long long>({start + PROPAGATION_CYCLES}));
   CHECK(listener.carrier());
   first.abortTransmission();
-  run(hub, WORD_CYCLES);
+  cable.run(WORD_CYCLES);
   CHECK(listener.carrier());
   second.abortTransmission();
-  run(hub, PROPAGATION_CYCLES + BIT_CYCLES);
+  cable.run(PROPAGATION_CYCLES + BIT_CYCLES);
   CHECK_FALSE(listener.carrier());
   CHECK(listenerObserver.carrierStarts().empty());
   CHECK(listenerObserver.words().empty());
   CHECK(listenerObserver.carrierEnds().empty());
-  transmitEveryWordTime(hub, first, {0000044, CHECKSUM});
-  run(hub, FIRST_WORD_CYCLES);
+  cable.transmitEveryWordTime(&first, {0000044, CHECKSUM});
+  cable.run(PROPAGATION_CYCLES + FIRST_WORD_CYCLES);
   CHECK(listenerObserver.words() == std::vector<unsigned short>({0000044, CHECKSUM}));
   CHECK(firstObserver.collisions().size() == 1);
+}
+
+TEST_CASE("EthernetHub carries two packets of one port that are on the cable at the same time, the second started before the first has arrived, whole and one after the other") {
+  const int                      gapCycles = 100;
+  PluggedCable                   cable;
+  EthernetHubPort                sender;
+  EthernetHubPort                receiver;
+  EthernetTransceiverObserverSpy observer(&receiver);
+  cable.plug(&sender);
+  cable.plug(&receiver);
+  receiver.attach(&observer);
+  cable.transmitEveryWordTime(&sender, {0000042, CHECKSUM});
+  cable.run(gapCycles);
+  cable.transmitEveryWordTime(&sender, {0000043, CHECKSUM});
+  CHECK(observer.carrierStarts().empty());
+  cable.run(PROPAGATION_CYCLES + FIRST_WORD_CYCLES);
+  const long long secondStart = 2 * WORD_CYCLES + gapCycles + PROPAGATION_CYCLES;
+  CHECK(observer.carrierStarts() == std::vector<long long>({PROPAGATION_CYCLES, secondStart}));
+  CHECK(observer.words() == std::vector<unsigned short>({0000042, CHECKSUM, 0000043, CHECKSUM}));
+  CHECK(observer.carrierEnds() == std::vector<long long>({PROPAGATION_CYCLES + FIRST_WORD_CYCLES + WORD_CYCLES, secondStart + FIRST_WORD_CYCLES + WORD_CYCLES}));
 }

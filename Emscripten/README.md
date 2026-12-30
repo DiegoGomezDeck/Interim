@@ -732,9 +732,8 @@ The Altos of a room run in Web Workers, one for each lane of the room (`Room::la
 with no cable has a lane, and so a Worker, of its own, with its own pacer, so each
 Alto runs at real time as long as the device has a core for it; the Altos on the room's cable, when a room says a
 `hostAddress`, share one lane, and one Worker runs them as one `CableLane` (`cpp/InterimHost`, chosen by
-`LaneTurns`): plugged into the room's `EthernetHub`, in turns of one microcycle, with one pacer, so both run at one
-speed: 0.67× real time each for `two-stations.json` in headless Chrome on 4 cores (0.75× in turns of a frame, with
-no cable, before). Measured in
+`LaneTurns`): plugged into the room's `EthernetHub`, in turns of 1000 microcycles, with one pacer, so all run at one
+speed. Measured in
 headless Chrome on 4 cores, over the first 60 s: the runs `music` and `xmsmall` in one room, 1.00× for both
 Altos (0.93× on the page's one thread before), `smalltalks.json`, with three Altos then, 1.00× for each (0.67× before). A room of more Altos than the device
 has cores falls below real time again, each Alto on its own, and its card shows it in red.

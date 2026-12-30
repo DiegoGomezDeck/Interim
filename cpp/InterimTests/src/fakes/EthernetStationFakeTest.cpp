@@ -7,7 +7,8 @@
 
 
 static const int WORD_CYCLES     = 32;
-static const int MAX_WAIT_CYCLES = 1000;
+static const int CROSSED_CYCLES  = 1000 + WORD_CYCLES;
+static const int MAX_WAIT_CYCLES = 3000;
 
 static int cyclesToReceive(const std::vector<unsigned short>& words) {
   EthernetStationFake sender;
@@ -38,7 +39,7 @@ TEST_CASE("EthernetStationFake defers to a station whose carrier is on the cable
   stations.add(&first);
   stations.add(&second);
   first.send(firstWords);
-  stations.run(WORD_CYCLES);
+  stations.run(CROSSED_CYCLES);
   second.send(secondWords);
   stations.run(MAX_WAIT_CYCLES);
   CHECK(second.received() == std::vector<std::vector<unsigned short>>({firstWords}));

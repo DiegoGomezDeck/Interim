@@ -9,6 +9,7 @@
 #include "disk/DiskUnit.hpp"
 #include "dover/PrintedPage.hpp"
 #include "ethernet/EthernetFunctions.hpp"
+#include "ethernet/EthernetHub.hpp"
 #include "ethernet/EthernetTiming.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/AudioSinkSpy.hpp"
@@ -711,7 +712,7 @@ TEST_CASE("InterimSession powered off cuts the packet it was sending: the cable 
   first.powerOff();
   lane.awaitSilence();
   CHECK(lane.cycles() > cut);
-  CHECK(lane.cycles() < cut + EthernetTiming::WORD_CYCLES);
+  CHECK(lane.cycles() < cut + EthernetHub::PROPAGATION_CYCLES + EthernetTiming::WORD_CYCLES);
   CHECK(first.cycles() == 0);
   CHECK(second.cycles() == lane.cycles());
   first.powerOn();

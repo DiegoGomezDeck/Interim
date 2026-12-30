@@ -16,7 +16,9 @@ private:
 
   void findRunning();
 
-  void cycle();
+  void takeTurns(int cycles);
+
+  void takeTurn(int station, int cycles);
 
 public:
   EthernetStations();
