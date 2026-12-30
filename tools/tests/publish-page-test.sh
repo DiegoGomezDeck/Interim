@@ -33,6 +33,8 @@ makeBuild() {
    write "${APP}/runs/spruce.json" '{"drive0": "disks/spruce.dsk", "drive1": "disks/fonts.dsk",
  "trident0": "disks/trident/spruce.dsk300"}'
    write "${APP}/runs/blank.json" '{"drive0": "disks/games.dsk", "trident0": "blank T-80"}'
+   write "${APP}/runs/sieve.json" '{"roms": "roms/sieve", "drive0": null}'
+   write "${APP}/roms/sieve/U55" sieve
    write "${APP}/screenshots/games.png" png
    chmod 600 "${APP}/screenshots/games.png"
    write "${RESTRICTED}/contralto2/ROM/AltoII/U55" rom
@@ -79,10 +81,12 @@ restricted/disks/spruce.dsk
 restricted/disks/trident/ivy.dsk300.gz
 restricted/disks/trident/spruce.dsk300.gz
 restricted/snapshots/ready.snapshot
+roms/sieve/U55
 room.html
 rooms/mail.json
 runs/blank.json
 runs/games.json
+runs/sieve.json
 runs/spruce.json
 screenshots/games.png
 snapshots.json" "$(filesOf "${SITE}")" "publish-page sends the page, the PROMs, and only the restricted files that a run or a room names"

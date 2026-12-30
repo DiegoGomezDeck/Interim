@@ -176,7 +176,7 @@ testToolsAndReleaseIfChanged() {
    if changesNativeTests "$1"; then
       testToolsWhileReleaseTestsRun
    else
-      echo "No change in cpp/, resources/runs/, resources/rooms/ nor resources/help/: the release tests are skipped."
+      echo "No change in cpp/, resources/runs/, resources/rooms/, resources/roms/ nor resources/help/: the release tests are skipped."
       timedStep "tools tests" runToolsTests
    fi
 }
@@ -195,7 +195,7 @@ testToolsWhileReleaseTestsRun() {
 }
 
 changesNativeTests() {
-   changesAny "$1" cpp/ resources/runs/ resources/rooms/ resources/help/
+   changesAny "$1" cpp/ resources/runs/ resources/rooms/ resources/roms/ resources/help/
 }
 
 buildWasmIfChanged() {
@@ -205,7 +205,7 @@ buildWasmIfChanged() {
 }
 
 changesWasm() {
-   changesAny "$1" cpp/ Emscripten/ resources/runs/ resources/rooms/ resources/help/
+   changesAny "$1" cpp/ Emscripten/ resources/runs/ resources/rooms/ resources/roms/ resources/help/
 }
 
 testWasmIfChanged() {
@@ -213,7 +213,7 @@ testWasmIfChanged() {
       timedStep "wasm build" buildWasm \
          && timedStep "wasm browser tests" testWasm release
    else
-      echo "No change in cpp/, Emscripten/, resources/runs/, resources/rooms/ nor resources/help/: the wasm is not built nor tested."
+      echo "No change in cpp/, Emscripten/, resources/runs/, resources/rooms/, resources/roms/ nor resources/help/: the wasm is not built nor tested."
    fi
 }
 

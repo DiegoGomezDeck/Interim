@@ -112,6 +112,18 @@ assertEquals 'backgrounds: balloons.png byte.jpg screenshots: games.png
 ["screenshots/games.png"]' "$(picturesOfThePage)" \
    "app deletes the screenshots and background images of a previous build that no longer exist, and lists the screenshots again"
 
+makeROMs() {
+   make -s -C "${ROOT}/Emscripten" MODE=release BUILD_DIR="${BUILD}" RESOURCES_DIR="${FAKES}/resources" roms
+}
+
+mkdir -p "${FAKES}/resources/roms/sieve" "${FAKES}/resources/roms/gone"
+touch "${FAKES}/resources/roms/sieve/U55" "${FAKES}/resources/roms/sieve/ACSOURCE.OLD" "${FAKES}/resources/roms/sieve/gone" "${FAKES}/resources/roms/gone/U55"
+makeROMs || true
+rm -r "${FAKES}/resources/roms/sieve/gone" "${FAKES}/resources/roms/gone"
+makeROMs || true
+assertEquals "roms/sieve/ACSOURCE.OLD roms/sieve/U55" "$(cd "${BUILD}/app" && find roms -type f 2> /dev/null | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//')" \
+   "app copies the ROM images of resources/roms/, as the page's roms/, and deletes those of a previous build that no longer exist"
+
 planMake MODE=release unit-test PLATFORM=native
 assertEquals "${BUILD}/unit-native/InterimEmscriptenUnitTests" "$(linkCommands | tail -1)" \
    "unit-test PLATFORM=native builds the host's doctest suite with clang++ and runs it"

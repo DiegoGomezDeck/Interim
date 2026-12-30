@@ -3,7 +3,7 @@
 # browser host (InterimEmscripten) and the page.
 #
 #   make MODE=release                              the page, in build/InterimEmscripten/release/app/ (room.html, and
-#                                                  index.html, the launcher, with runs/ and rooms/ and their index.json)
+#                                                  index.html, the launcher, with runs/ and rooms/ and their index.json, and roms/)
 #   make MODE=release tests                        the browser test programs (test/browser/*.cpp) and the host's
 #                                                  doctest suite (test/unit and the tests of the shared host and
 #                                                  runs code, cpp/InterimTests/src/host and src/shared), for
@@ -62,6 +62,7 @@ ROOMS_DIR         := $(RESOURCES_DIR)/rooms
 HELP_DIR          := $(RESOURCES_DIR)/help
 SCREENSHOTS_DIR   := $(RESOURCES_DIR)/screenshots
 BACKGROUNDS_DIR   := $(RESOURCES_DIR)/backgrounds
+ROMS_DIR          := $(RESOURCES_DIR)/roms
 
 WASM_BUILD     ?= $(BUILD_HOME)/InterimEmscripten
 BUILD_DIR      := $(WASM_BUILD)/$(MODE)
@@ -114,12 +115,15 @@ APP_SCREENSHOT_FILES := $(patsubst $(SCREENSHOTS_DIR)/%,$(BUILD_DIR)/app/screens
 SCREENSHOT_LIST      := $(BUILD_DIR)/app/screenshots.json
 BACKGROUND_FILES     := $(wildcard $(BACKGROUNDS_DIR)/*.jpg $(BACKGROUNDS_DIR)/*.png)
 APP_BACKGROUND_FILES := $(patsubst $(BACKGROUNDS_DIR)/%,$(BUILD_DIR)/app/backgrounds/%,$(BACKGROUND_FILES))
+ROM_FILES            := $(wildcard $(ROMS_DIR)/*/*)
+APP_ROM_FILES        := $(patsubst $(ROMS_DIR)/%,$(BUILD_DIR)/app/roms/%,$(ROM_FILES))
 staleFiles            = $(filter-out $(2),$(wildcard $(1)/*))
 STALE_RUN_FILES      := $(call staleFiles,$(BUILD_DIR)/app/runs,$(APP_RUN_FILES) $(RUN_LIST))
 STALE_ROOM_FILES     := $(call staleFiles,$(BUILD_DIR)/app/rooms,$(APP_ROOM_FILES) $(ROOM_LIST))
 STALE_SCREENSHOTS    := $(call staleFiles,$(BUILD_DIR)/app/screenshots,$(APP_SCREENSHOT_FILES))
 STALE_BACKGROUNDS    := $(call staleFiles,$(BUILD_DIR)/app/backgrounds,$(APP_BACKGROUND_FILES))
-STALE_FILES          := $(STALE_RUN_FILES) $(STALE_ROOM_FILES) $(STALE_SCREENSHOTS) $(STALE_BACKGROUNDS)
+STALE_ROMS           := $(call staleFiles,$(BUILD_DIR)/app/roms/*,$(APP_ROM_FILES))
+STALE_FILES          := $(STALE_RUN_FILES) $(STALE_ROOM_FILES) $(STALE_SCREENSHOTS) $(STALE_BACKGROUNDS) $(STALE_ROMS)
 APP_LDFLAGS          := -sFORCE_FILESYSTEM=1 -sEXPORTED_RUNTIME_METHODS=FS
 LIB                  := $(BUILD_DIR)/libInterimEmscripten.a
 BROWSER_TESTS        := $(patsubst $(BROWSER_TEST_DIR)/%.cpp,$(BUILD_DIR)/test/%.js,$(BROWSER_TEST_SOURCES))
@@ -139,11 +143,13 @@ else
 endif
 UNIT_OBJECTS := $(foreach s,$(UNIT_SOURCES),$(call unitObject,$(s)))
 
-.PHONY: app pictures lib tests unit-test $(STALE_FILES)
+.PHONY: app pictures roms lib tests unit-test $(STALE_FILES)
 
-app: $(APP_JS) $(APP_FILES) $(APP_RUN_FILES) $(APP_ROOM_FILES) $(APP_HELP_FILES) $(APP_ENTRY_PICTURES) $(RUN_LIST) $(ROOM_LIST) pictures
+app: $(APP_JS) $(APP_FILES) $(APP_RUN_FILES) $(APP_ROOM_FILES) $(APP_HELP_FILES) $(APP_ENTRY_PICTURES) $(RUN_LIST) $(ROOM_LIST) pictures roms
 
 pictures: $(APP_SCREENSHOT_FILES) $(SCREENSHOT_LIST) $(APP_BACKGROUND_FILES) $(STALE_BACKGROUNDS)
+
+roms: $(APP_ROM_FILES) $(STALE_ROMS)
 
 lib: $(LIB)
 
@@ -178,6 +184,10 @@ $(BUILD_DIR)/app/screenshots/%: $(SCREENSHOTS_DIR)/%
 	cp $< $@
 
 $(BUILD_DIR)/app/backgrounds/%: $(BACKGROUNDS_DIR)/%
+	@mkdir -p $(@D)
+	cp $< $@
+
+$(BUILD_DIR)/app/roms/%: $(ROMS_DIR)/%
 	@mkdir -p $(@D)
 	cp $< $@
 

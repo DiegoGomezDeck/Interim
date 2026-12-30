@@ -1,7 +1,8 @@
 # Resources
 
 The run files (`runs/`) and the room files (`rooms/`), which the web and the iOS app share, are ours and are in git: see
-"Runs" and "Rooms" in `Emscripten/README.md`. The PROM images of `roms/sieve/` are ours too, and in git: `./assemble-microcode.sh` makes them of [`microcode/sieve`](../microcode/sieve/README.md). So are their help texts (`help/`), which say how to do each demo. In git too, but
+"Runs" and "Rooms" in `Emscripten/README.md`. So are their help texts (`help/`), which say how to do each demo, and the ROM images written for Interim (`roms/`), a
+folder for each, with nothing of Xerox, which a run or a machine of a room names with its `roms`: `./assemble-microcode.sh` makes those of `roms/sieve/` of [`microcode/sieve`](../microcode/sieve/README.md). In git too, but
 not ours to license, are the pictures of the lobby (`screenshots/`), those of the Encyclopedia (`help/encyclopedia/pictures/`) and two of the images behind the Altos (`backgrounds/`).
 
 The rest is historical Alto material: microcode PROMs, disk images, microcode sources, documents and the CHM and
@@ -17,7 +18,7 @@ bitsavers archives. None of it is in git. These scripts download it on each mach
 
 ## What may be published
 
-Interim is MIT. Only what we write is published under that license: the code, the tools, our microcode with its PROM images in `roms/sieve/`, the runs, the rooms, their help texts,
+Interim is MIT. Only what we write is published under that license: the code, the tools, the runs, the rooms, their help texts, our microcode with its ROM images in `roms/`,
 the two backgrounds with balloons, this README and `MANIFEST.sha256`. The other pictures in `screenshots/` and `backgrounds/`,
 and those of the Encyclopedia, are in git and outside that license: the README of each folder, and that of `help/` for the Encyclopedia, says what they show and where they come from.
 So are the listing of SIMPULAFNS and the lines of the Smalltalk-72 manual in `tools/simpulafns-pack/`, and the lines of PARC's sources that the `.patch` files in `tools/` quote. The rest is fetched

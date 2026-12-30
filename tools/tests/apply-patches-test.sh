@@ -189,8 +189,8 @@ assertRecorded "$(landingOf tmp/scripts.mbox)
 runToolsTests
 git -C ${ROOT} push" \
    "applyPatches only runs the tools tests, which watch every folder, for patches that change only scripts, iOS, Java, the manifest and documents"
-assertOutput "No change in cpp/, resources/runs/, resources/rooms/ nor resources/help/: the release tests are skipped.
-No change in cpp/, Emscripten/, resources/runs/, resources/rooms/ nor resources/help/: the wasm is not built nor tested.
+assertOutput "No change in cpp/, resources/runs/, resources/rooms/, resources/roms/ nor resources/help/: the release tests are skipped.
+No change in cpp/, Emscripten/, resources/runs/, resources/rooms/, resources/roms/ nor resources/help/: the wasm is not built nor tested.
 The changes did not need every check, and the tree before them is not verified: the tree is not recorded as verified." \
    "applyPatches says which steps it skips, and that the tree is not recorded"
 
@@ -220,6 +220,7 @@ git -C ${ROOT} push" \
 assertTestsAllFor "cpp/InterimTests/src/cpu/ALUTest.cpp"
 assertTestsAllFor "resources/runs/xmsmall.json"
 assertTestsAllFor "resources/rooms/two-stations.json"
+assertTestsAllFor "resources/roms/sieve/U55"
 assertTestsAllFor "resources/help/rooms/two-stations.html"
 
 CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox
