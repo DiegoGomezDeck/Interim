@@ -12,8 +12,9 @@
 
 @implementation FoldCounter
 
-- (void)panelPartDidFoldOrUnfold:(PanelPartView*)part {
+- (void)panelPartDidAskToFoldOrUnfold:(PanelPartView*)part {
   _folds++;
+  [part foldOrUnfold];
 }
 
 @end
@@ -52,6 +53,27 @@
   XCTAssertFalse(_body.hidden);
   XCTAssertTrue([_part partWithBodyOf:100].height() == PanelPart::titleHeight() + 100);
   XCTAssertEqual(_counter.folds, 2);
+}
+
+- (void)testCoversItsWholeBodyWhileItFoldsAndHidesItAtTheEnd {
+  [_part beginMoving];
+  [_part foldOrUnfold];
+  _part.frame = CGRectMake(0, 0, 377, 44);
+  [_part layoutIfNeeded];
+  XCTAssertFalse(_body.hidden);
+  XCTAssertTrue(CGRectEqualToRect(_body.frame, CGRectMake(0, 44, 377, 100)), @"%@", NSStringFromCGRect(_body.frame));
+  [_part endMoving];
+  XCTAssertTrue(_body.hidden);
+}
+
+- (void)testKeepsItsBodyInSightUntilTheLastOfTheMovesThatOverlapEnds {
+  [_part beginMoving];
+  [_part beginMoving];
+  [_part foldOrUnfold];
+  [_part endMoving];
+  XCTAssertFalse(_body.hidden);
+  [_part endMoving];
+  XCTAssertTrue(_body.hidden);
 }
 
 - (void)testShowsAnotherBodyInPlaceOfTheOneItHad {

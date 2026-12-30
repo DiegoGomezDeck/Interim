@@ -6,6 +6,7 @@
 #import "InfoView.h"
 #import "PageGeometry.hpp"
 #import "PanelPartView.h"
+#import "PartsMotion.h"
 #import "PrintTrayView.h"
 #import "RoomPalette.h"
 #import "ShareSheet.h"
@@ -224,8 +225,12 @@ static NSString* stringOf(const std::string& text) {
   [self showTheCountOfSheets];
 }
 
-- (void)panelPartDidFoldOrUnfold:(PanelPartView*)part {
-  [self changeSize];
+- (void)panelPartDidAskToFoldOrUnfold:(PanelPartView*)part {
+  [PartsMotion move:self.shownParts by:^{
+    [part foldOrUnfold];
+    [self changeSize];
+    [self.superview layoutIfNeeded];
+  }];
 }
 
 - (void)activityViewDidChangeHeight:(ActivityView*)activityView {

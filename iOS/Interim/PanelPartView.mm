@@ -17,6 +17,7 @@ static NSString* const CHEVRON     = @"chevron.right";
   UIImageView* _icon;
   UILabel*     _name;
   UIImageView* _chevron;
+  NSInteger    _moves;
 }
 
 - (instancetype)initWithTitle:(NSString*)title symbol:(NSString*)symbol body:(UIView*)body {
@@ -31,7 +32,7 @@ static NSString* const CHEVRON     = @"chevron.right";
     for (UIView* piece in @[_icon, _name, _detailLabel, _chevron]) {
       [_titleButton addSubview:piece];
     }
-    [_titleButton addTarget:self action:@selector(foldOrUnfold) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [_titleButton addTarget:self action:@selector(askToFoldOrUnfold) forControlEvents:UIControlEventPrimaryActionTriggered];
     [PressedLook follow:_titleButton];
     [self addSubview:_titleButton];
     [self rename:title];
@@ -70,8 +71,8 @@ static NSString* const CHEVRON     = @"chevron.right";
 
 - (void)setBody:(UIView*)body {
   [_body removeFromSuperview];
-  _body        = body;
-  _body.hidden = _folded;
+  _body = body;
+  [self hideTheBodyOnceCovered];
   if (body != nil) {
     [self addSubview:body];
   }
@@ -80,14 +81,32 @@ static NSString* const CHEVRON     = @"chevron.right";
 
 - (void)setFolded:(BOOL)folded {
   _folded                         = folded;
-  _body.hidden                    = folded;
   _chevron.transform              = folded ? CGAffineTransformIdentity : CGAffineTransformMakeRotation(M_PI_2);
   _titleButton.accessibilityValue = folded ? @"Folded" : @"Unfolded";
+  [self hideTheBodyOnceCovered];
+}
+
+- (void)hideTheBodyOnceCovered {
+  _body.hidden = _folded && _moves == 0;
+}
+
+- (void)askToFoldOrUnfold {
+  [self.delegate panelPartDidAskToFoldOrUnfold:self];
 }
 
 - (void)foldOrUnfold {
   self.folded = !_folded;
-  [self.delegate panelPartDidFoldOrUnfold:self];
+}
+
+- (void)beginMoving {
+  _moves++;
+  [self hideTheBodyOnceCovered];
+}
+
+- (void)endMoving {
+  _moves--;
+  [self hideTheBodyOnceCovered];
+  [self setNeedsLayout];
 }
 
 - (PanelPart)partWithBodyOf:(CGFloat)height {
@@ -105,7 +124,16 @@ static NSString* const CHEVRON     = @"chevron.right";
   _detailLabel.frame = PageGeometry::cgRectOf(title.detailFrame(nameWidth));
   _chevron.bounds    = CGRectMake(0, 0, title.chevronFrame().width(), title.chevronFrame().height());
   _chevron.center    = CGPointMake(title.chevronFrame().midX(), title.chevronFrame().midY());
-  _body.frame        = CGRectMake(0, titleHeight, self.bounds.size.width, MAX(0, self.bounds.size.height - titleHeight));
+  [self placeTheBodyUnder:titleHeight];
+}
+
+- (void)placeTheBodyUnder:(CGFloat)titleHeight {
+  const CGFloat uncovered = MAX(0, self.bounds.size.height - titleHeight);
+  const CGFloat height    = _moves == 0 ? uncovered : MAX(uncovered, _body.bounds.size.height);
+  [UIView performWithoutAnimation:^{
+    self->_body.frame = CGRectMake(0, titleHeight, self.bounds.size.width, height);
+    [self->_body layoutIfNeeded];
+  }];
 }
 
 @end

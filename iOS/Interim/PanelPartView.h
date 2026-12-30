@@ -6,7 +6,7 @@ class PanelPart;
 
 @protocol PanelPartViewDelegate <NSObject>
 
-- (void)panelPartDidFoldOrUnfold:(PanelPartView*)part;
+- (void)panelPartDidAskToFoldOrUnfold:(PanelPartView*)part;
 
 @end
 
@@ -23,6 +23,12 @@ class PanelPart;
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
+
+- (void)foldOrUnfold;
+
+- (void)beginMoving;
+
+- (void)endMoving;
 
 - (void)rename:(NSString*)title;
 

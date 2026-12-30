@@ -71,7 +71,7 @@ its printed pages; the other Altos go on. A room with an Alto off can be saved, 
 ## Help
 
 Under the buttons, which stay in sight and are lower in a panel under 500 points high, the right panel has four parts, Info, Help, Using Interim and Appearance, each with its own scroll, or all with one where they do not fit; a tap on its title, whose chevron turns, folds
-or unfolds it, and the others take its space (`PanelPartsLayout` of `cpp/InterimHost`). Using Interim starts folded, and it and Help
+or unfolds it, and the others take its space (`PanelPartsLayout` of `cpp/InterimHost`). The parts of the panel, and those of the card of an Alto, move to their new places in a quarter of a second, each body staying still while the part uncovers or covers it (`PartsMotion`); with Reduce Motion they change at once. Using Interim starts folded, and it and Help
 fold each other. It is the general help of the apps, `resources/help/using-interim.html`: the drawing of the Alto's keyboard with the key of today for each
 one, the fingers, the mouse, the keyset, the Altos on the screen, the printed sheets and how to keep the work. Using Interim in the bar of the lobby shows it too, on a page of its own
 (`HelpPageViewController`), its title light on the dark bar of the lobby in both appearances of the device. On an iPhone, or in a narrow window, the buttons of that bar, Open a snapshot, Encyclopedia, Using Interim and Credits, are in a menu, More, so that the title is whole. Its link to the keyboard demo opens the run `keytest`, after asking when a room is open. Help is the text of

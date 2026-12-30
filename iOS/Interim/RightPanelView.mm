@@ -8,6 +8,7 @@
 #import "PageGeometry.hpp"
 #import "PanelButtonView.h"
 #import "PanelPartView.h"
+#import "PartsMotion.h"
 #import "RoomPalette.h"
 #import "TileButton.h"
 
@@ -73,11 +74,15 @@ static const CGFloat NAME_SIZE = 17;
   for (UIView* piece in @[_header, _closeButton, _nameLabel, _lobbyButton, _overviewButton, _pauseButton, _snapshotButton, _storyButton, _keyboardButton, _keysetButton]) {
     [self addSubview:piece];
   }
-  for (PanelPartView* part in @[_infoPart, _helpPart, _usingInterimPart, _appearancePart]) {
+  for (PanelPartView* part in self.parts) {
     part.delegate = self;
     [_pieces addSubview:part];
   }
   [self addSubview:_roundButton];
+}
+
+- (NSArray<PanelPartView*>*)parts {
+  return @[_infoPart, _helpPart, _usingInterimPart, _appearancePart];
 }
 
 - (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView {
@@ -96,7 +101,15 @@ static const CGFloat NAME_SIZE = 17;
   part.body = page;
 }
 
-- (void)panelPartDidFoldOrUnfold:(PanelPartView*)part {
+- (void)panelPartDidAskToFoldOrUnfold:(PanelPartView*)part {
+  [PartsMotion move:self.parts by:^{
+    [self foldOrUnfold:part];
+    [self layoutIfNeeded];
+  }];
+}
+
+- (void)foldOrUnfold:(PanelPartView*)part {
+  [part foldOrUnfold];
   if (part == _helpPart && !part.folded) {
     _usingInterimPart.folded = YES;
   }
