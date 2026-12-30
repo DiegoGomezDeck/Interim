@@ -65,11 +65,11 @@
       .altoTitle.turned { writing-mode: vertical-rl; text-orientation: sideways; transform: rotate(180deg); }
       .altoTitle button { min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
       .altoTitle .name { flex: 1; justify-content: flex-start; gap: 6px; padding-inline-start: 10px; }
-      .altoTitle .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-inline-end: 8px; }
+      .altoTitle .label { overflow: hidden; text-align: start; text-overflow: ellipsis; white-space: nowrap; margin-inline-end: 8px; }
       .altoTitle .snapshot { display: block; overflow: hidden; font-size: 11px; font-weight: 400; line-height: 13px; text-overflow: ellipsis; }
       .altoTitle .snapshot:empty, .altoTitle.brief .snapshot { display: none; }
       .altoTitle .label:has(> .snapshot:not(:empty)) { line-height: 17px; }
-      .altoTitle.brief .label { display: -webkit-box; -webkit-box-orient: block-axis; -webkit-line-clamp: 2; font-size: 12px; line-height: 15px; text-align: start; white-space: normal; }
+      .altoTitle.brief .label { display: -webkit-box; -webkit-box-orient: block-axis; -webkit-line-clamp: 2; font-size: 12px; line-height: 15px; white-space: normal; }
       .altoTitle .speed { display: flex; flex: none; align-items: center; gap: 6px; block-size: 28px; margin-inline-start: auto; padding-inline: 8px; border-radius: 6px; background: var(--background); color: var(--accent); font-size: 12px; font-weight: 400; line-height: 16px; font-variant-numeric: tabular-nums; }
       .altoTitle .speed.unmeasured, .altoTitle.speedless .speed, .altoTitle.tiny .icon, .altoTitle.tiny .alone { display: none; }
       .altoTitle .bars { position: relative; display: flex; align-items: flex-end; justify-content: flex-end; gap: 1px; block-size: 14px; }

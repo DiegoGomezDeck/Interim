@@ -237,8 +237,13 @@ void AltoTitleChecks::testTitleNamesTheSnapshotUnderTheAlto(Report& report) cons
   report.check("room: the name of the snapshot goes under that of the Alto, inside a title as high as without it, and the speed stays",
                titled["title"] == plain["title"] && name["y"].asNumber() >= titled["label"]["y"].asNumber() + 15 && name["y"].asNumber() + name["height"].asNumber() <= bottomOf(titled["title"]) && titled["label"]["y"].asNumber() >= titled["title"]["y"].asNumber() && titled["bars"].size() == 3,
                JSON::array({ plain, titled, name }).stringify());
+  const std::string starts = "() => ['.label', '.snapshot'].map(part => { const range = document.createRange(); range.selectNodeContents(document.querySelector('#altoTitle0 ' + part).firstChild); const box = range.getBoundingClientRect(); return { left: box.left, bottom: box.bottom }; })";
+  const JSON        left   = room->page().evaluate(starts);
+  report.check("room: the names of the Alto and of its snapshot start at the same place, as on iOS", isNear(left[0]["left"], left[1]["left"].asNumber()), left.stringify());
   told(*room, TURNED);
   const JSON turned = room->page().evaluate(named);
+  const JSON bottom = room->page().evaluate(starts);
+  report.check("room: in a turned title they start at the same place too", isNear(bottom[0]["bottom"], bottom[1]["bottom"].asNumber()), bottom.stringify());
   report.check("room: in a turned title the name of the snapshot turns too", turned["height"].asNumber() > turned["width"].asNumber(), turned.stringify());
   told(*room, THUMBNAIL);
   const JSON thumbnail = room->page().evaluate(named);
