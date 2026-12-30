@@ -39,6 +39,7 @@ unit tests: `./test.sh`. Those that need them are skipped, with a message.
 | The Alto in 3D in `models/` | `./test-models.sh`. GitHub does not run it, as it downloads Blender's library for Python |
 | The web page | `./test-wasm.sh`, with Docker |
 | The iPad and iPhone app | `./test-ios.sh`, or Product > Test, in Xcode |
+| The Java desktop in `java/InterimJavaDesktop` | `./test-java-desktop.sh`, with a JDK 21 or later. GitHub does not run it |
 | What the Alto does | `./test-acceptance.sh`, which needs the ROMs and disks |
 
 ## Send it

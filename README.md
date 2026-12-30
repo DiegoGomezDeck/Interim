@@ -123,6 +123,10 @@ One core in C++ serves every target: native, WebAssembly and Java. The Java SDK 
 C++ to Java converter that is not part of this repository. Nothing else needs it: neither the web page, nor the app, nor
 the C++ tests.
 
+The Java desktop, in `java/InterimJavaDesktop`, needs no Babel either: it compiles the Java SDK as it is committed. It needs a JDK 21 or later, with `java` and `javac` on the PATH,
+and the ROMs and disks of `./fetch-resources.sh`. `./run-java-desktop.sh` opens the Lobby. Given a name, it opens that run or room, `./run-java-desktop.sh pinball`; given a file, a disk pack,
+`./run-java-desktop.sh path/to/pack.dsk`, or a snapshot, `./run-java-desktop.sh path/to/name.snapshot`.
+
 ## Layout
 
 | Folder | What |
@@ -136,6 +140,7 @@ the C++ tests.
 | [`Emscripten`](Emscripten/README.md) | The web host |
 | [`iOS`](iOS/README.md) | The iPad and iPhone app |
 | `java/InterimSDK` | The core, the shared runs and the host code converted to Java by Babel (`com.consultar.interim`, its `shared`, its `host` and the snapshots of its `platform`) |
+| `java/InterimJavaDesktop` | The Java desktop: a window in Swing on the Java SDK, with the Lobby, the rooms, their sound, the printed sheets and the snapshots, and its JUnit tests |
 | `java/InterimBabel` | The Babel conversion for Interim |
 | [`microcode/sieve`](microcode/sieve/README.md) | Microcode of our own for the Alto II: the sieve of Eratosthenes, with no disk and no Xerox software |
 | [`resources`](resources/README.md) | The run and room files every host reads; the PROM images of our own microcode; and the ROMs, disks and archives, fetched locally, never in git |
@@ -154,7 +159,9 @@ the C++ tests.
 | `./test-ios.sh [whole]` | On a Mac with Xcode, builds the iPad and iPhone app and runs its tests on the simulator of an iPad, and on that of an iPhone only those that depend on the device (all with `whole`) |
 | `./test-recoveries.sh` | Runs the tests of the recipes in `recoveries/`, which download what each one needs (needs Python 3, with Pillow and NumPy for those that make pictures) |
 | `./test-models.sh` | Runs the tests of the program that builds the Alto in 3D (needs Python 3.13; downloads Blender's library for Python the first time) |
+| `./test-java-desktop.sh` | Compiles the Java SDK, the Java desktop and its tests, and runs them with JUnit, with no window. The first time it downloads JUnit's console launcher 1.13.4 from Maven Central (`repo1.maven.org`), checks its SHA-256 and keeps it in `resources/.cache/java/` |
 | `./run-web.sh [demo] [port]` | Downloads what is missing, or only one demo, builds the web page and serves it |
+| `./run-java-desktop.sh [run, room, pack.dsk or file.snapshot]` | Compiles the Java SDK and the Java desktop and opens its window: the Lobby, or the run, the room, the disk pack or the snapshot it is given |
 | `./build-packs.sh` | Makes, on an emulated Alto, the disks that no site has and that you lack |
 | `./build-wasm.sh MODE=release` | Builds the web page into `build/InterimEmscripten/release/app/` |
 | `./serve-wasm.sh [release\|debug] [port]` | Serves the page at `http://127.0.0.1:8000/` with the local `resources/restricted`; the browser asks for each file before it uses its copy (`Cache-Control: no-cache`), so a reload shows the last build |

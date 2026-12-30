@@ -36,7 +36,7 @@ opens the demo, with no Lobby. It takes only a run whose ROMs are ours (`roms`) 
 
 ## Check everything
 
-`./verify.sh` runs all the tests of the scripts (`tools/tests/*-test.sh`, naming the failing ones at the end), then every C++ test, unit and acceptance, in debug and release, then converts, format-checks and compiles the Java SDK and fails if the committed SDK is stale. It needs Babel for that last part.
+`./verify.sh` runs all the tests of the scripts (`tools/tests/*-test.sh`, naming the failing ones at the end), then every C++ test, unit and acceptance, in debug and release, then converts, format-checks and compiles the Java SDK and fails if the committed SDK is stale. It needs Babel for that last part. It does not run the tests of the Java desktop: `./test-java-desktop.sh` does.
 
 ## Check the iPad and iPhone app
 
@@ -63,7 +63,7 @@ files or zlib (`WRITTEN_IN_JAVA` in `InterimBabel.java`): same package, names an
   the image of `Emscripten/test/runner/Dockerfile`. Without it they use Docker, unless `em++` is on the PATH: then they
   need clang++ with libc++, Chrome and chromedriver locally. With it, the test that reads a printed PDF back with poppler's `pdfimages` runs it in an image of
   its own (`tools/pdfimages-in-container/`) when this computer has none. `apply-patches.sh` uses docker by default.
-- `INTERIM_RESOURCES`: where the tests, `serve-wasm.sh`, `alto-run.sh`, `publish-web.sh` and the scripts that make packs on an emulated Alto
+- `INTERIM_RESOURCES`: where the tests, `serve-wasm.sh`, `run-java-desktop.sh`, `alto-run.sh`, `publish-web.sh` and the scripts that make packs on an emulated Alto
   find `resources/` (by default the checkout's).
 - `INTERIM_LONG_TESTS=1`: also runs the long acceptance tests (MADTEST, BFSTest, OrbitTest, the Mesa Gateway,
   printing, some of the rooms...).
