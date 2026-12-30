@@ -71,7 +71,7 @@ public:
     for (size_t digit = 0; digit < hex.size(); digit += 2) {
       bytes.push_back((unsigned char) std::stoi(hex.substr(digit, 2), nullptr, HEX_RADIX));
     }
-    return RoomSnapshot(bytes);
+    return RoomSnapshot::from(bytes);
   }
 
   static std::string contentOf(const RoomSnapshot& snapshot) {

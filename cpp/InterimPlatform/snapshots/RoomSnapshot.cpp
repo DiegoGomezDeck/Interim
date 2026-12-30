@@ -1,13 +1,14 @@
 #include "RoomSnapshot.hpp"
 
 #include "HostAddress.hpp"
+#include "SharedConversions.hpp"
+#include "files/Bytes.hpp"
+#include "hashing/CRC32.hpp"
+#include "snapshots/SnapshotBytes.hpp"
+#include "words/Conversions.hpp"
 
-#include <algorithm>
-#include <fstream>
-#include <iterator>
 #include <map>
 #include <stdexcept>
-#include <zlib.h>
 
 
 static const std::string SIGNATURE      = "Interim snapshot";
@@ -18,6 +19,20 @@ static const std::string AUTHOR         = "author";
 static const size_t      CHECKSUM_BYTES = 4;
 static const int         BYTE_BITS      = 8;
 
+RoomSnapshot::RoomSnapshot(const std::vector<MachineSnapshot>& machines, const std::optional<RoomFile>& roomFile, const SnapshotNotes& notes) :
+  _machines(machines),
+  _roomFile(roomFile),
+  _notes(notes)
+{
+}
+
+RoomSnapshot::RoomSnapshot(const RoomSnapshot& that) :
+  _machines(that._machines),
+  _roomFile(that._roomFile),
+  _notes(that._notes)
+{
+}
+
 RoomSnapshot::RoomSnapshot(const std::vector<MachineSnapshot>& machines) :
   _machines(machines),
   _roomFile(),
@@ -25,51 +40,49 @@ RoomSnapshot::RoomSnapshot(const std::vector<MachineSnapshot>& machines) :
 {
 }
 
-RoomSnapshot::RoomSnapshot(const std::vector<unsigned char>& bytes) :
-  _machines(),
-  _roomFile(),
-  _notes()
+RoomSnapshot::RoomSnapshot(const NamedBlocks& blocks) :
+  _machines(machinesIn(blocks)),
+  _roomFile(roomFileIn(blocks)),
+  _notes(notesIn(blocks))
 {
-  const NamedBlocks blocks(blocksIn(bytes));
-  _roomFile = roomFileIn(blocks);
-  _notes    = notesIn(blocks);
-  while (blocks.has(nameOf(_machines.size()))) {
-    _machines.push_back(MachineSnapshot(blocks.at(nameOf(_machines.size()))));
-  }
 }
 
 RoomSnapshot::RoomSnapshot(const std::string& path) :
-  RoomSnapshot(bytesOf(path))
+  RoomSnapshot(NamedBlocks(blocksIn(SnapshotBytes::readFrom(path))))
 {
+}
+
+std::vector<MachineSnapshot> RoomSnapshot::machinesIn(const NamedBlocks& blocks) {
+  std::vector<MachineSnapshot> machines;
+  while (blocks.has(nameOf(machines.size()))) {
+    machines.push_back(MachineSnapshot(blocks.at(nameOf(machines.size()))));
+  }
+  return machines;
+}
+
+RoomSnapshot RoomSnapshot::from(const std::vector<unsigned char>& bytes) {
+  return RoomSnapshot(NamedBlocks(blocksIn(bytes)));
 }
 
 RoomSnapshot RoomSnapshot::ofLanes(const Room& room, const std::vector<RoomSnapshot>& lanes) {
   std::map<int, const MachineSnapshot*> places;
   for (size_t lane = 0; lane < lanes.size(); lane++) {
     for (int index = 0; index < room.lanes().at(lane).size(); index++) {
-      places[room.lanes()[lane].machine(index)] = &lanes[lane]._machines.at((size_t) index);
+      places[room.lanes()[lane].machine(index)] = &lanes[lane]._machines.at(SharedConversions::toIndex(index));
     }
   }
   std::vector<MachineSnapshot> machines;
-  for (const auto& [place, machine] : places) {
-    machines.push_back(*machine);
+  for (const auto& place : places) {
+    machines.push_back(*place.second);
   }
   return RoomSnapshot(machines);
-}
-
-std::vector<unsigned char> RoomSnapshot::bytesOf(const std::string& path) {
-  std::ifstream file(path, std::ios::binary);
-  if (!file) {
-    throw std::runtime_error("no snapshot file " + path);
-  }
-  return std::vector<unsigned char>((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
 }
 
 std::optional<RoomFile> RoomSnapshot::roomFileIn(const NamedBlocks& blocks) {
   if (!blocks.has(ROOM_DEMO) || !blocks.has(ROOM_JSON)) {
     return std::nullopt;
   }
-  return RoomFile::at(textOf(blocks.at(ROOM_DEMO)), textOf(blocks.at(ROOM_JSON)));
+  return RoomFile::at(Bytes::textOf(blocks.at(ROOM_DEMO)), Bytes::textOf(blocks.at(ROOM_JSON)));
 }
 
 SnapshotNotes RoomSnapshot::notesIn(const NamedBlocks& blocks) {
@@ -77,27 +90,15 @@ SnapshotNotes RoomSnapshot::notesIn(const NamedBlocks& blocks) {
 }
 
 std::string RoomSnapshot::textIn(const NamedBlocks& blocks, const std::string& name) {
-  return blocks.has(name) ? textOf(blocks.at(name)) : "";
-}
-
-std::string RoomSnapshot::textOf(const std::vector<unsigned char>& block) {
-  return std::string(block.begin(), block.end());
-}
-
-std::vector<unsigned char> RoomSnapshot::blockOf(const std::string& text) {
-  return std::vector<unsigned char>(text.begin(), text.end());
+  return blocks.has(name) ? Bytes::textOf(blocks.at(name)) : "";
 }
 
 RoomSnapshot RoomSnapshot::withRoomFile(const RoomFile& file) const {
-  RoomSnapshot autonomous(*this);
-  autonomous._roomFile = file;
-  return autonomous;
+  return RoomSnapshot(_machines, file, _notes);
 }
 
 RoomSnapshot RoomSnapshot::withNotes(const SnapshotNotes& notes) const {
-  RoomSnapshot noted(*this);
-  noted._notes = notes;
-  return noted;
+  return RoomSnapshot(_machines, _roomFile, notes);
 }
 
 const SnapshotNotes& RoomSnapshot::notes() const {
@@ -105,16 +106,15 @@ const SnapshotNotes& RoomSnapshot::notes() const {
 }
 
 RoomSnapshot RoomSnapshot::withMachines(const std::vector<MachineSnapshot>& machines) const {
-  RoomSnapshot changed(machines);
-  changed._roomFile = _roomFile;
-  changed._notes    = _notes;
-  return changed;
+  return RoomSnapshot(machines, _roomFile, _notes);
 }
 
 RoomSnapshot RoomSnapshot::withoutPROMs() const {
-  std::vector<MachineSnapshot> machines = _machines;
-  for (MachineSnapshot& machine : machines) {
-    machine.removePROMs();
+  std::vector<MachineSnapshot> machines;
+  for (const MachineSnapshot& machine : _machines) {
+    MachineSnapshot lighter(machine);
+    lighter.removePROMs();
+    machines.push_back(lighter);
   }
   return withMachines(machines);
 }
@@ -152,23 +152,23 @@ std::string RoomSnapshot::nameOf(size_t machine) {
 }
 
 std::vector<unsigned char> RoomSnapshot::blocksIn(const std::vector<unsigned char>& bytes) {
-  if (bytes.size() < SIGNATURE.size() || !std::equal(SIGNATURE.begin(), SIGNATURE.end(), bytes.begin())) {
+  const std::vector<unsigned char> signature = Bytes::ofText(SIGNATURE);
+  if (bytes.size() < signature.size() || !(Bytes::part(bytes, 0, signature.size()) == signature)) {
     throw std::runtime_error("this is not a snapshot of Interim");
   }
-  const long                       checksum = (long) SIGNATURE.size();
-  const long                       first    = std::min(checksum + (long) CHECKSUM_BYTES, (long) bytes.size());
-  const std::vector<unsigned char> blocks(bytes.begin() + first, bytes.end());
-  if (checksumOf(blocks) != std::vector<unsigned char>(bytes.begin() + checksum, bytes.begin() + first)) {
+  const size_t first = signature.size() + CHECKSUM_BYTES;
+  if (bytes.size() < first || !(checksumOf(Bytes::part(bytes, first, bytes.size() - first)) == Bytes::part(bytes, signature.size(), CHECKSUM_BYTES))) {
     throw std::runtime_error("the snapshot is damaged");
   }
-  return blocks;
+  return Bytes::part(bytes, first, bytes.size() - first);
 }
 
 std::vector<unsigned char> RoomSnapshot::checksumOf(const std::vector<unsigned char>& bytes) {
-  const unsigned long        checksum = crc32(0, bytes.data(), (unsigned int) bytes.size());
+  CRC32                      checksum;
   std::vector<unsigned char> written;
-  for (int shift = ((int) CHECKSUM_BYTES - 1) * BYTE_BITS; shift >= 0; shift -= BYTE_BITS) {
-    written.push_back((unsigned char) (checksum >> shift));
+  checksum.add(bytes);
+  for (int shift = (SharedConversions::toInt(CHECKSUM_BYTES) - 1) * BYTE_BITS; shift >= 0; shift -= BYTE_BITS) {
+    written.push_back(SharedConversions::toByte(Conversions::toInt(checksum.value() >> shift)));
   }
   return written;
 }
@@ -179,47 +179,46 @@ std::vector<unsigned char> RoomSnapshot::bytes() const {
     blocks.add(nameOf(machine), _machines[machine].bytes());
   }
   if (_roomFile.has_value()) {
-    blocks.add(ROOM_DEMO, blockOf(_roomFile->demo()));
-    blocks.add(ROOM_JSON, blockOf(_roomFile->json()));
+    blocks.add(ROOM_DEMO, Bytes::ofText(_roomFile->demo()));
+    blocks.add(ROOM_JSON, Bytes::ofText(_roomFile->json()));
   }
   if (!_notes.description().empty()) {
-    blocks.add(DESCRIPTION, blockOf(_notes.description()));
+    blocks.add(DESCRIPTION, Bytes::ofText(_notes.description()));
   }
   if (!_notes.author().empty()) {
-    blocks.add(AUTHOR, blockOf(_notes.author()));
+    blocks.add(AUTHOR, Bytes::ofText(_notes.author()));
   }
   const std::vector<unsigned char> written  = blocks.bytes();
   const std::vector<unsigned char> checksum = checksumOf(written);
-  std::vector<unsigned char>       bytes(SIGNATURE.begin(), SIGNATURE.end());
+  std::vector<unsigned char>       bytes    = Bytes::ofText(SIGNATURE);
   bytes.insert(bytes.end(), checksum.begin(), checksum.end());
   bytes.insert(bytes.end(), written.begin(), written.end());
   return bytes;
 }
 
 void RoomSnapshot::writeTo(const std::string& path) const {
-  const std::vector<unsigned char> written = bytes();
-  std::ofstream                    file(path, std::ios::binary);
-  file.write((const char*) written.data(), (std::streamsize) written.size());
-  file.close();
-  if (!file) {
-    throw std::runtime_error("cannot write the snapshot " + path);
-  }
+  SnapshotBytes::writeTo(path, bytes());
 }
 
 std::string RoomSnapshot::countOf(int machines) {
   return machines == 1 ? "1 Alto" : std::to_string(machines) + " Altos";
 }
 
-std::vector<std::unique_ptr<FrameBuffer>> RoomSnapshot::screens() const {
-  std::vector<std::unique_ptr<FrameBuffer>> screens;
-  for (const MachineSnapshot& machine : _machines) {
-    screens.push_back(machine.screen());
-  }
-  return screens;
+int RoomSnapshot::size() const {
+  return SharedConversions::toInt(_machines.size());
+}
+
+void RoomSnapshot::restoreScreen(int machine, FrameBuffer* screen) const {
+  _machines.at(SharedConversions::toIndex(machine)).restoreScreen(screen);
 }
 
 bool RoomSnapshot::hasPROMs() const {
-  return std::all_of(_machines.begin(), _machines.end(), [](const MachineSnapshot& machine) { return machine.hasPROMs(); });
+  for (const MachineSnapshot& machine : _machines) {
+    if (!machine.hasPROMs()) {
+      return false;
+    }
+  }
+  return true;
 }
 
 void RoomSnapshot::requirePROMs(const PROMImages& installed) const {
@@ -229,11 +228,11 @@ void RoomSnapshot::requirePROMs(const PROMImages& installed) const {
 }
 
 std::string RoomSnapshot::refusalFor(const Room& room) const {
-  if ((int) _machines.size() != room.size()) {
-    return "this snapshot has " + countOf((int) _machines.size()) + ", and the room has " + countOf(room.size());
+  if (size() != room.size()) {
+    return "this snapshot has " + countOf(size()) + ", and the room has " + countOf(room.size());
   }
   for (size_t machine = 0; machine < _machines.size(); machine++) {
-    const std::string difference = _machines[machine].hardware().differenceFrom(MachineHardware(room.machine((int) machine).run()));
+    const std::string difference = _machines[machine].hardware().differenceFrom(MachineHardware(room.machine(SharedConversions::toInt(machine)).run()));
     if (!difference.empty()) {
       return machineToldApart(machine) + " of this snapshot " + difference;
     }
@@ -246,8 +245,13 @@ std::string RoomSnapshot::machineToldApart(size_t machine) const {
 }
 
 bool RoomSnapshot::isOnlyOneOnItsAddress(size_t machine) const {
-  const std::string address = _machines[machine].hardware().hostAddress();
-  return std::count_if(_machines.begin(), _machines.end(), [&address](const MachineSnapshot& other) { return other.hardware().hostAddress() == address; }) == 1;
+  int onTheAddress = 0;
+  for (const MachineSnapshot& other : _machines) {
+    if (other.hardware().hostAddress() == _machines[machine].hardware().hostAddress()) {
+      onTheAddress++;
+    }
+  }
+  return onTheAddress == 1;
 }
 
 const std::vector<MachineSnapshot>& RoomSnapshot::machinesFor(const Room& room) const {

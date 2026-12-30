@@ -12,6 +12,10 @@ public class SharedConversions {
       return value;
    }
 
+   public static byte toByte(int value) {
+      return (byte) value;
+   }
+
    public static int truncated(double value) {
       return (int) value;
    }

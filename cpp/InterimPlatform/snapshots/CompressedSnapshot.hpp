@@ -2,10 +2,7 @@
 #define CompressedSnapshot_hpp
 
 #include "snapshot/Snapshot.hpp"
-#include "snapshot/SnapshotReader.hpp"
-#include "snapshot/SnapshotWriter.hpp"
 
-#include <memory>
 #include <vector>
 
 
@@ -13,18 +10,22 @@ class CompressedSnapshot {
 private:
   static const int BYTE_BITS = 8;
 
-  static std::vector<unsigned char> bytesOf(const Snapshot& snapshot);
+  Snapshot* const _snapshot;
 
 public:
-  template <class Originator>
-  static std::vector<unsigned char> savedBy(const Originator& originator) {
-    const std::unique_ptr<Snapshot> snapshot = std::make_unique<Snapshot>();
-    SnapshotWriter                  writer(snapshot.get());
-    originator.saveTo(&writer);
-    return bytesOf(*snapshot);
-  }
+  CompressedSnapshot();
 
-  static std::unique_ptr<Snapshot> snapshotIn(const std::vector<unsigned char>& compressed);
+  explicit CompressedSnapshot(const std::vector<unsigned char>& compressed);
+
+  ~CompressedSnapshot();
+
+  CompressedSnapshot(const CompressedSnapshot&) = delete;
+
+  CompressedSnapshot& operator=(const CompressedSnapshot&) = delete;
+
+  Snapshot* snapshot() const;
+
+  std::vector<unsigned char> bytes() const;
 
 };
 

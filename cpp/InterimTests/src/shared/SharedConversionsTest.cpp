@@ -21,6 +21,11 @@ TEST_CASE("SharedConversions gives the character of a code from 0 to 255") {
   CHECK(SharedConversions::charOf(0xC3) == '\xC3');
 }
 
+TEST_CASE("SharedConversions gives the low byte of an int") {
+  CHECK(SharedConversions::toByte(0x1FE) == 0xFE);
+  CHECK(SharedConversions::toByte(7)     == 7);
+}
+
 TEST_CASE("SharedConversions truncates a double to the int nearer to zero") {
   CHECK(SharedConversions::truncated(2.9)  == 2);
   CHECK(SharedConversions::truncated(-2.9) == -2);

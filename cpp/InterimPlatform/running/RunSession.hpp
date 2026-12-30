@@ -12,18 +12,17 @@
 #include "snapshots/MachineHardware.hpp"
 #include "snapshots/MachineSnapshot.hpp"
 
-#include <memory>
 #include <string>
 
 
 class RunSession {
 private:
-  const MachineHardware                 _hardware;
-  const KeptPROMs                       _proms;
-  const std::unique_ptr<const RunPacks> _packs;
-  InterimSession                        _session;
+  const MachineHardware _hardware;
+  const KeptPROMs       _proms;
+  const RunPacks        _packs;
+  InterimSession        _session;
 
-  RunSession(const Run& run, const KeptPROMs& proms, std::unique_ptr<const RunPacks> packs, InterimSessionHost* host);
+  void fit(const Run& run);
 
 public:
   RunSession(const Run& run, const PROMImages* proms, const std::string& restricted, InterimSessionHost* host);
@@ -36,7 +35,9 @@ public:
 
   InterimSession* session();
 
+#ifdef C_CODE
   const InterimSession* session() const;
+#endif
 
   const DiskPackFile* pack(DiskUnit unit) const;
 

@@ -1,10 +1,10 @@
 #include "OriginalPacks.hpp"
 
 #include "BlankTridentPack.hpp"
+#include "SharedConversions.hpp"
 #include "files/LocalResourceFiles.hpp"
 #include "files/TridentPackFiles.hpp"
 
-#include <filesystem>
 #include <stdexcept>
 
 
@@ -28,7 +28,7 @@ bool OriginalPacks::isHere(const std::string& source) {
 }
 
 std::string OriginalPacks::nameOf(const std::string& source) {
-  return std::filesystem::path(source).filename().string();
+  return source.substr(source.rfind("/") + 1);
 }
 
 void OriginalPacks::requireHere(const std::string& source) {
@@ -51,31 +51,29 @@ void OriginalPacks::takeOutOf(MachineSnapshot* machine, const Run& run) const {
     }
   }
   const std::vector<std::string> tridents = run.tridentsIn(_restricted);
-  for (size_t drive = 0; drive < tridents.size(); drive++) {
-    if (!tridents[drive].empty() && isHere(tridents[drive])) {
-      machine->keepOnlyChangesOfTrident((int) drive, *TridentPackFiles({ tridents[drive] }).pack(0));
+  for (int drive = 0; drive < SharedConversions::toInt(tridents.size()); drive++) {
+    if (!tridents[SharedConversions::toIndex(drive)].empty() && isHere(tridents[SharedConversions::toIndex(drive)])) {
+      machine->keepOnlyChangesOfTrident(drive, *TridentPackFiles({ tridents[SharedConversions::toIndex(drive)] }).pack(0));
     }
   }
 }
 
 void OriginalPacks::putBackIn(MachineSnapshot* machine, const Run& run) const {
   for (const DiskUnit unit : UNITS) {
-    const std::unique_ptr<PackChanges> changes = machine->changesOf(unit);
-    if (changes != nullptr) {
+    if (machine->hasChangesOf(unit)) {
       requireHere(sourceOf(run, unit));
       DiskPackFile pack(sourceOf(run, unit));
-      change(&pack, *changes, sourceOf(run, unit));
+      change(&pack, machine->changesOf(unit), sourceOf(run, unit));
       machine->addPack(unit, pack);
     }
   }
   const std::vector<std::string> tridents = run.tridentsIn(_restricted);
-  for (size_t drive = 0; drive < tridents.size(); drive++) {
-    const std::unique_ptr<PackChanges> changes = machine->changesOfTrident((int) drive);
-    if (changes != nullptr) {
-      requireHere(tridents[drive]);
-      const TridentPackFiles packs({ tridents[drive] });
-      change(packs.pack(0), *changes, tridents[drive]);
-      machine->addTridentPack((int) drive, *packs.pack(0));
+  for (int drive = 0; drive < SharedConversions::toInt(tridents.size()); drive++) {
+    if (machine->hasChangesOfTrident(drive)) {
+      requireHere(tridents[SharedConversions::toIndex(drive)]);
+      const TridentPackFiles packs({ tridents[SharedConversions::toIndex(drive)] });
+      change(packs.pack(0), machine->changesOfTrident(drive), tridents[SharedConversions::toIndex(drive)]);
+      machine->addTridentPack(drive, *packs.pack(0));
     }
   }
 }
@@ -85,15 +83,15 @@ std::vector<std::string> OriginalPacks::neededBy(const RoomSnapshot& snapshot, c
   std::vector<std::string>            needed;
   for (int machine = 0; machine < room.size(); machine++) {
     const Run&             run   = room.machine(machine).run();
-    const MachineSnapshot& saved = machines[(size_t) machine];
+    const MachineSnapshot& saved = machines[SharedConversions::toIndex(machine)];
     for (const DiskUnit unit : UNITS) {
-      if (saved.changesOf(unit) != nullptr) {
+      if (saved.hasChangesOf(unit)) {
         needed.push_back(fileOf(run, unit));
       }
     }
-    for (size_t drive = 0; drive < run.tridents().size(); drive++) {
-      if (saved.changesOfTrident((int) drive) != nullptr && !BlankTridentPack::isNamed(run.tridents()[drive])) {
-        needed.push_back(run.tridents()[drive]);
+    for (int drive = 0; drive < SharedConversions::toInt(run.tridents().size()); drive++) {
+      if (saved.hasChangesOfTrident(drive) && !BlankTridentPack::isNamed(run.tridents()[SharedConversions::toIndex(drive)])) {
+        needed.push_back(run.tridents()[SharedConversions::toIndex(drive)]);
       }
     }
   }
@@ -101,18 +99,22 @@ std::vector<std::string> OriginalPacks::neededBy(const RoomSnapshot& snapshot, c
 }
 
 RoomSnapshot OriginalPacks::takenOutOf(const RoomSnapshot& snapshot, const Room& room) const {
-  std::vector<MachineSnapshot> machines = snapshot.machinesFor(room);
-  for (size_t machine = 0; machine < machines.size(); machine++) {
-    takeOutOf(&machines[machine], room.machine((int) machine).run());
+  std::vector<MachineSnapshot> machines;
+  for (const MachineSnapshot& saved : snapshot.machinesFor(room)) {
+    MachineSnapshot machine(saved);
+    takeOutOf(&machine, room.machine(SharedConversions::toInt(machines.size())).run());
+    machines.push_back(machine);
   }
   return snapshot.withMachines(machines);
 }
 
 RoomSnapshot OriginalPacks::putBackIn(const RoomSnapshot& snapshot, const Room& today) const {
-  const Room                   room     = snapshot.roomOr(today);
-  std::vector<MachineSnapshot> machines = snapshot.machinesFor(room);
-  for (size_t machine = 0; machine < machines.size(); machine++) {
-    putBackIn(&machines[machine], room.machine((int) machine).run());
+  const Room                   room = snapshot.roomOr(today);
+  std::vector<MachineSnapshot> machines;
+  for (const MachineSnapshot& saved : snapshot.machinesFor(room)) {
+    MachineSnapshot machine(saved);
+    putBackIn(&machine, room.machine(SharedConversions::toInt(machines.size())).run());
+    machines.push_back(machine);
   }
   return snapshot.withMachines(machines);
 }

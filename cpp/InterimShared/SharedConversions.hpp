@@ -13,6 +13,8 @@ public:
 
   static int toInt(size_t value);
 
+  static unsigned char toByte(int value);
+
   static int truncated(double value);
 
   static double toDouble(long long value);

@@ -62,7 +62,7 @@ static RoomSnapshot snapshotOf(const std::string& machines) {
 }
 
 static RoomSnapshot opened(const std::vector<unsigned char>& bytes) {
-  return RoomSnapshot(bytes);
+  return RoomSnapshot::from(bytes);
 }
 
 static std::string refusal(const std::string& snapshot, const std::string& room) {
@@ -70,13 +70,13 @@ static std::string refusal(const std::string& snapshot, const std::string& room)
 }
 
 TEST_CASE("RoomSnapshot holds every Alto of a room in bytes, and gives them back in the room's order, each as it was") {
-  const PROMImagesFake                           proms = AltoIIPROMImagesFake::running();
-  const Room                                     room  = roomOf(STATION_101 + ", " + STATION_102);
+  const PROMImagesFake                           proms    = AltoIIPROMImagesFake::running();
+  const Room                                     room     = roomOf(STATION_101 + ", " + STATION_102);
   std::ostringstream                             out;
   MillisClockFake                                clock;
   ConsoleSessionHost                             host(&clock, out);
-  const std::vector<std::unique_ptr<RunSession>> saved = running(room, &proms, &host);
-  const RoomSnapshot                             snapshot(snapshotOf(saved).bytes());
+  const std::vector<std::unique_ptr<RunSession>> saved    = running(room, &proms, &host);
+  const RoomSnapshot                             snapshot = RoomSnapshot::from(snapshotOf(saved).bytes());
   REQUIRE(snapshot.machinesFor(room).size() == 2);
   for (int machine = 0; machine < room.size(); machine++) {
     RunSession opened(room.machine(machine).run(), &proms, snapshot.machinesFor(room)[(size_t) machine], &host);
@@ -95,7 +95,7 @@ TEST_CASE("RoomSnapshot keeps which Altos of the room were off, and an Alto open
   const std::vector<std::unique_ptr<RunSession>> saved  = running(room, &proms, &host);
   saved[0]->session()->powerOn();
   saved[1]->session()->powerOff();
-  const RoomSnapshot snapshot(snapshotOf(saved).bytes());
+  const RoomSnapshot snapshot = RoomSnapshot::from(snapshotOf(saved).bytes());
   RunSession         first(room.machine(0).run(), &proms, snapshot.machinesFor(room)[0], &host);
   RunSession         second(room.machine(1).run(), &proms, snapshot.machinesFor(room)[1], &host);
   CHECK_FALSE(first.session()->isOff());
@@ -183,11 +183,15 @@ TEST_CASE("RoomSnapshot gives the screen of every Alto as it was, in the room's 
   ConsoleSessionHost                       host(&clock, out);
   std::vector<std::unique_ptr<RunSession>> saved = running(roomOf(STATION_101 + ", " + STATION_102), &proms, &host);
   saved[1]->session()->machine()->run(SOME_SCANLINES);
-  const std::vector<std::unique_ptr<FrameBuffer>> screens = RoomSnapshot(snapshotOf(saved).bytes()).screens();
-  REQUIRE(screens.size() == 2);
-  CHECK(wordsOf(*screens[0]) == wordsOf(saved[0]->session()->machine()->frameBuffer()));
-  CHECK(wordsOf(*screens[1]) == wordsOf(saved[1]->session()->machine()->frameBuffer()));
-  CHECK(wordsOf(*screens[0]) != wordsOf(*screens[1]));
+  const RoomSnapshot                 snapshot = RoomSnapshot::from(snapshotOf(saved).bytes());
+  const std::unique_ptr<FrameBuffer> first    = std::make_unique<FrameBuffer>();
+  const std::unique_ptr<FrameBuffer> second   = std::make_unique<FrameBuffer>();
+  REQUIRE(snapshot.size() == 2);
+  snapshot.restoreScreen(0, first.get());
+  snapshot.restoreScreen(1, second.get());
+  CHECK(wordsOf(*first)  == wordsOf(saved[0]->session()->machine()->frameBuffer()));
+  CHECK(wordsOf(*second) == wordsOf(saved[1]->session()->machine()->frameBuffer()));
+  CHECK(wordsOf(*first)  != wordsOf(*second));
 }
 
 static const std::string PLAIN_ROOM = "{\"name\": \"Mine\", \"machines\": [" + PLAIN + "]}";
@@ -197,10 +201,10 @@ static std::string nameOpenedBy(const RoomSnapshot& snapshot) {
 }
 
 TEST_CASE("RoomSnapshot carries the file of its room, and opens in that room and not in today's, whatever its hardware") {
-  const RoomSnapshot saved = snapshotOf(PLAIN).withRoomFile(RoomFile("rooms/mine.json", PLAIN_ROOM));
-  const RoomSnapshot opened(saved.bytes());
-  const Room         room = opened.roomOr(roomOf(THREE_K_101 + ", " + STATION_102));
-  const RoomFile     file = opened.roomFileOr(RoomFile("rooms/today.json", "{}"));
+  const RoomSnapshot saved  = snapshotOf(PLAIN).withRoomFile(RoomFile("rooms/mine.json", PLAIN_ROOM));
+  const RoomSnapshot opened = RoomSnapshot::from(saved.bytes());
+  const Room         room   = opened.roomOr(roomOf(THREE_K_101 + ", " + STATION_102));
+  const RoomFile     file   = opened.roomFileOr(RoomFile("rooms/today.json", "{}"));
   CHECK(room.name() == "Mine");
   CHECK(opened.refusalFor(room) == "");
   CHECK(file.demo() == "rooms/mine.json");
@@ -209,28 +213,28 @@ TEST_CASE("RoomSnapshot carries the file of its room, and opens in that room and
 
 TEST_CASE("RoomSnapshot saved before it carried the file of its room opens in today's") {
   const RoomFile     today("rooms/today.json", PLAIN_ROOM);
-  const RoomSnapshot opened(snapshotOf(PLAIN).bytes());
+  const RoomSnapshot opened = RoomSnapshot::from(snapshotOf(PLAIN).bytes());
   CHECK(nameOpenedBy(opened) == "some");
   CHECK(opened.roomFileOr(today).demo() == "rooms/today.json");
 }
 
 TEST_CASE("RoomSnapshot whose room says what this version cannot read opens in today's") {
   const RoomFile     today("rooms/today.json", PLAIN_ROOM);
-  const RoomSnapshot opened(snapshotOf(PLAIN).withRoomFile(RoomFile("rooms/mine.json", "{\"machines\": 7}")).bytes());
+  const RoomSnapshot opened = RoomSnapshot::from(snapshotOf(PLAIN).withRoomFile(RoomFile("rooms/mine.json", "{\"machines\": 7}")).bytes());
   CHECK(nameOpenedBy(opened) == "some");
   CHECK(opened.roomFileOr(today).demo() == "rooms/today.json");
 }
 
 TEST_CASE("RoomSnapshot of a run on the UDP cable opens at the host address it was saved with, which its user chose and its file does not say") {
-  const std::string    json = "{\"drive0\": null, \"ethernet\": \"udp\"}";
+  const std::string    json   = "{\"drive0\": null, \"ethernet\": \"udp\"}";
   const RoomFile       file("runs/cabled.json", json);
   const Room           saved(file.room().machine(0).run().onHostAddress(0123));
-  const PROMImagesFake proms = AltoIIPROMImagesFake::running();
+  const PROMImagesFake proms  = AltoIIPROMImagesFake::running();
   std::ostringstream   out;
   MillisClockFake      clock;
   ConsoleSessionHost   host(&clock, out);
-  const RoomSnapshot   opened(snapshotOf(running(saved, &proms, &host)).withRoomFile(file).bytes());
-  const Room           room = opened.roomOr(file.room());
+  const RoomSnapshot   opened = RoomSnapshot::from(snapshotOf(running(saved, &proms, &host)).withRoomFile(file).bytes());
+  const Room           room   = opened.roomOr(file.room());
   CHECK(room.machine(0).run().hostAddress() == 0123);
   CHECK(opened.refusalFor(room) == "");
 }
@@ -238,9 +242,9 @@ TEST_CASE("RoomSnapshot of a run on the UDP cable opens at the host address it w
 TEST_CASE("RoomSnapshot carries the notes of who saved it, also without its PROMs and with other Altos in it, and one saved without them or before there were any has none") {
   const SnapshotNotes notes("The Gateway knows the net.\nType `SetTime` on 101.", "Ada");
   const RoomSnapshot  saved = snapshotOf(PLAIN).withNotes(notes);
-  CHECK(RoomSnapshot(saved.bytes()).notes().text() == notes.text());
-  CHECK(RoomSnapshot(saved.withoutPROMs().bytes()).notes().text() == notes.text());
-  CHECK(RoomSnapshot(snapshotOf(PLAIN).withNotes(SnapshotNotes("", "")).bytes()).notes().isEmpty());
+  CHECK(RoomSnapshot::from(saved.bytes()).notes().text() == notes.text());
+  CHECK(RoomSnapshot::from(saved.withoutPROMs().bytes()).notes().text() == notes.text());
+  CHECK(RoomSnapshot::from(snapshotOf(PLAIN).withNotes(SnapshotNotes("", "")).bytes()).notes().isEmpty());
   CHECK(snapshotOf(PLAIN).withNotes(SnapshotNotes("", "")).bytes() == snapshotOf(PLAIN).bytes());
 }
 
@@ -252,17 +256,17 @@ TEST_CASE("RoomSnapshot opened with no room at hand, as a file of the user, give
 }
 
 TEST_CASE("RoomSnapshot takes from the file it is read from only the folder and the name of its room, as the file may come from anyone") {
-  const RoomSnapshot opened(snapshotOf(PLAIN).withRoomFile(RoomFile("../../../rooms/mine.json", PLAIN_ROOM)).bytes());
+  const RoomSnapshot opened = RoomSnapshot::from(snapshotOf(PLAIN).withRoomFile(RoomFile("../../../rooms/mine.json", PLAIN_ROOM)).bytes());
   CHECK(opened.roomFile().demo() == "rooms/mine.json");
 }
 
 TEST_CASE("RoomSnapshot has the PROMs of every Alto, so it opens where there are none, with the microcode it was saved with, and a snapshot of it has them too") {
   const PROMImagesFake none;
-  const Room           room = roomOf(STATION_101 + ", " + STATION_102);
+  const Room           room  = roomOf(STATION_101 + ", " + STATION_102);
   std::ostringstream   out;
   MillisClockFake      clock;
   ConsoleSessionHost   host(&clock, out);
-  const RoomSnapshot   saved(snapshotOf(STATION_101 + ", " + STATION_102).bytes());
+  const RoomSnapshot   saved = RoomSnapshot::from(snapshotOf(STATION_101 + ", " + STATION_102).bytes());
   RunSession           opened(room.machine(1).run(), &none, saved.machinesFor(room)[1], &host);
   opened.session()->machine()->run(SOME_SCANLINES);
   CHECK(saved.hasPROMs());
@@ -271,7 +275,7 @@ TEST_CASE("RoomSnapshot has the PROMs of every Alto, so it opens where there are
 }
 
 TEST_CASE("RoomSnapshot saved without the PROMs says so when they are not here either") {
-  const RoomSnapshot   light = RoomSnapshot(snapshotOf(PLAIN).withoutPROMs().bytes());
+  const RoomSnapshot   light = RoomSnapshot::from(snapshotOf(PLAIN).withoutPROMs().bytes());
   const PROMImagesFake here  = AltoIIPROMImagesFake::running();
   CHECK_FALSE(light.hasPROMs());
   CHECK_NOTHROW(light.requirePROMs(here));
@@ -297,10 +301,10 @@ TEST_CASE("RoomSnapshot has the sheets each Alto had printed, in the order they 
   for (unsigned short sheet = 1; sheet <= 11; sheet++) {
     printSheet(saved[1].get(), sheet, 300 + sheet);
   }
-  const RoomSnapshot snapshot(snapshotOf(saved).bytes());
+  const RoomSnapshot snapshot = RoomSnapshot::from(snapshotOf(saved).bytes());
   RunSession         none(room.machine(0).run(), &proms, snapshot.machinesFor(room)[0], &host);
   RunSession         eleven(room.machine(1).run(), &proms, snapshot.machinesFor(room)[1], &host);
-  const PrintTray&   tray = eleven.session()->printTray();
+  const PrintTray&   tray     = eleven.session()->printTray();
   CHECK(none.session()->printTray().pages() == 0);
   REQUIRE(tray.pages() == 11);
   for (int page = 0; page < tray.pages(); page++) {

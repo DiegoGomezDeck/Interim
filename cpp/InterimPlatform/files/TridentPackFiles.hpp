@@ -3,21 +3,28 @@
 
 #include "files/TridentPackFile.hpp"
 
-#include <memory>
 #include <string>
 #include <vector>
 
 
 class TridentPackFiles {
 private:
-  std::vector<std::unique_ptr<TridentPackFile>> _packs;
+  std::vector<TridentPackFile*> _packs;
 
-  static std::unique_ptr<TridentPackFile> packOf(const std::string& source);
+  static TridentPackFile* createPackOf(const std::string& source);
 
 public:
+  TridentPackFiles();
+
   explicit TridentPackFiles(const std::vector<std::string>& sources);
 
-  explicit TridentPackFiles(std::vector<std::unique_ptr<TridentPackFile>> packs);
+  ~TridentPackFiles();
+
+  TridentPackFiles(const TridentPackFiles&) = delete;
+
+  TridentPackFiles& operator=(const TridentPackFiles&) = delete;
+
+  void add(TridentPackFile* pack);
 
   int drives() const;
 

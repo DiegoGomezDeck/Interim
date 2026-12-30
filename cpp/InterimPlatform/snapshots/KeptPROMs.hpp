@@ -18,6 +18,8 @@ private:
 public:
   KeptPROMs(const AltoSystem& system, const PROMImages& images);
 
+  KeptPROMs(const KeptPROMs& that);
+
   explicit KeptPROMs(const std::vector<unsigned char>& bytes);
 
   int size(const std::string& prom) const override;

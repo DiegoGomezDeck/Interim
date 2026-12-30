@@ -1,6 +1,7 @@
 #include "PackChanges.hpp"
 
-#include <zlib.h>
+#include "files/Bytes.hpp"
+#include "hashing/CRC32.hpp"
 
 
 static const std::string ORIGINAL = "original";
@@ -11,7 +12,7 @@ PackChanges::PackChanges(const PackImage& original, const PackImage& changed) :
   _blocks.add(ORIGINAL, checksumOf(original));
   for (int sector = 0; sector < original.geometry().sectorCount(); sector++) {
     const std::vector<unsigned char> image = changed.imageOf(sector);
-    if (image != original.imageOf(sector)) {
+    if (!(image == original.imageOf(sector))) {
       _blocks.add(std::to_string(sector), image);
     }
   }
@@ -23,13 +24,11 @@ PackChanges::PackChanges(const std::vector<unsigned char>& bytes) :
 }
 
 std::vector<unsigned char> PackChanges::checksumOf(const PackImage& pack) {
-  unsigned long checksum = 0;
+  CRC32 checksum;
   for (int sector = 0; sector < pack.geometry().sectorCount(); sector++) {
-    const std::vector<unsigned char> image = pack.imageOf(sector);
-    checksum = crc32(checksum, image.data(), (unsigned int) image.size());
+    checksum.add(pack.imageOf(sector));
   }
-  const std::string text = std::to_string(checksum);
-  return std::vector<unsigned char>(text.begin(), text.end());
+  return Bytes::ofText(std::to_string(checksum.value()));
 }
 
 bool PackChanges::areOf(const PackImage& pack) const {

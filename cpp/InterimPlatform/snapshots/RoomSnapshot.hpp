@@ -7,17 +7,17 @@
 #include "snapshots/NamedBlocks.hpp"
 #include "snapshots/RoomFile.hpp"
 
-#include <memory>
 #include <optional>
+#include <stddef.h>
 #include <string>
 #include <vector>
 
 
 class RoomSnapshot {
 private:
-  std::vector<MachineSnapshot> _machines;
-  std::optional<RoomFile>      _roomFile;
-  SnapshotNotes                _notes;
+  const std::vector<MachineSnapshot> _machines;
+  const std::optional<RoomFile>      _roomFile;
+  const SnapshotNotes                _notes;
 
   static std::string nameOf(size_t machine);
 
@@ -29,15 +29,15 @@ private:
 
   static std::string textIn(const NamedBlocks& blocks, const std::string& name);
 
-  static std::string textOf(const std::vector<unsigned char>& block);
-
-  static std::vector<unsigned char> blockOf(const std::string& text);
+  static std::vector<MachineSnapshot> machinesIn(const NamedBlocks& blocks);
 
   static std::vector<unsigned char> checksumOf(const std::vector<unsigned char>& bytes);
 
   static std::vector<unsigned char> blocksIn(const std::vector<unsigned char>& bytes);
 
-  static std::vector<unsigned char> bytesOf(const std::string& path);
+  explicit RoomSnapshot(const NamedBlocks& blocks);
+
+  RoomSnapshot(const std::vector<MachineSnapshot>& machines, const std::optional<RoomFile>& roomFile, const SnapshotNotes& notes);
 
   bool opensInItsOwnRoom() const;
 
@@ -48,11 +48,13 @@ private:
   std::string machineToldApart(size_t machine) const;
 
 public:
+  RoomSnapshot(const RoomSnapshot& that);
+
   explicit RoomSnapshot(const std::vector<MachineSnapshot>& machines);
 
-  explicit RoomSnapshot(const std::vector<unsigned char>& bytes);
-
   explicit RoomSnapshot(const std::string& path);
+
+  static RoomSnapshot from(const std::vector<unsigned char>& bytes);
 
   static RoomSnapshot ofLanes(const Room& room, const std::vector<RoomSnapshot>& lanes);
 
@@ -76,7 +78,9 @@ public:
 
   void writeTo(const std::string& path) const;
 
-  std::vector<std::unique_ptr<FrameBuffer>> screens() const;
+  int size() const;
+
+  void restoreScreen(int machine, FrameBuffer* screen) const;
 
   bool hasPROMs() const;
 

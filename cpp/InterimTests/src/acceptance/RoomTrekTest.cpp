@@ -62,7 +62,7 @@ TEST_CASE("The web's network-trek room puts two Alto IIs on allgames.dsk on the 
   CHECK(klingonShip.find('.') != std::string::npos);
   CHECK(klingon.ink(SIGHTED_TERRAN) == terranShip);
   CHECK(terran.ink(SIGHTED_KLINGON) == klingonShip);
-  const RoomSnapshot snapshot(roomRun.snapshot().bytes());
+  const RoomSnapshot snapshot = RoomSnapshot::from(roomRun.snapshot().bytes());
   CabledRoomRun      opened(room, snapshot);
   CHECK(opened.station(1).ink(SIGHTED_TERRAN) == terranShip);
   CHECK(opened.station(0).ink(SIGHTED_KLINGON) == klingonShip);

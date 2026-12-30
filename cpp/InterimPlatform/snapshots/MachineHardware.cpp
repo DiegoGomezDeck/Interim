@@ -1,6 +1,7 @@
 #include "MachineHardware.hpp"
 
 #include "HostAddress.hpp"
+#include "SharedConversions.hpp"
 #include "session/RunAssembly.hpp"
 #include "session/TridentPackGeometry.hpp"
 
@@ -22,10 +23,9 @@ MachineHardware::MachineHardware(const Run& run) :
   _diabloPacks({ diabloPackOf(run.drive0()), diabloPackOf(run.drive1()) }),
   _tridentPacks()
 {
-  for (const std::string& source : run.tridents()) {
-    _tridentPacks.push_back(tridentPackOf(source));
+  for (size_t drive = 0; drive < SharedConversions::toIndex(TRIDENT_DRIVES); drive++) {
+    _tridentPacks.push_back(drive < run.tridents().size() ? tridentPackOf(run.tridents()[drive]) : NONE);
   }
-  _tridentPacks.resize((size_t) TRIDENT_DRIVES);
 }
 
 MachineHardware::MachineHardware(SnapshotReader* reader) :
@@ -51,10 +51,10 @@ void MachineHardware::saveTo(SnapshotWriter* writer) const {
   writer->writeBool("Trident board", _boards.hasTrident());
   writer->writeBool("Dover", _boards.hasOrbit());
   for (int drive = 0; drive < DIABLO_DRIVES; drive++) {
-    writer->writeText(DIABLO + std::to_string(drive), _diabloPacks[(size_t) drive]);
+    writer->writeText(DIABLO + std::to_string(drive), _diabloPacks[SharedConversions::toIndex(drive)]);
   }
   for (int drive = 0; drive < TRIDENT_DRIVES; drive++) {
-    writer->writeText(TRIDENT + std::to_string(drive), _tridentPacks[(size_t) drive]);
+    writer->writeText(TRIDENT + std::to_string(drive), _tridentPacks[SharedConversions::toIndex(drive)]);
   }
 }
 
@@ -82,7 +82,7 @@ std::string MachineHardware::hostAddress() const {
 }
 
 const PackGeometry& MachineHardware::tridentGeometry(int drive) const {
-  return _tridentPacks.at((size_t) drive) == T80 ? PackGeometry::T80 : PackGeometry::T300;
+  return _tridentPacks.at(SharedConversions::toIndex(drive)) == T80 ? PackGeometry::T80 : PackGeometry::T300;
 }
 
 std::string MachineHardware::differenceFrom(const MachineHardware& room) const {
@@ -105,10 +105,10 @@ std::vector<std::string> MachineHardware::features() const {
     _boards.hasOrbit() ? "has a Dover printer" : "has no Dover printer"
   };
   for (int drive = 0; drive < DIABLO_DRIVES; drive++) {
-    features.push_back(packIn(DIABLO + std::to_string(drive), _diabloPacks[(size_t) drive]));
+    features.push_back(packIn(DIABLO + std::to_string(drive), _diabloPacks[SharedConversions::toIndex(drive)]));
   }
   for (int drive = 0; drive < TRIDENT_DRIVES; drive++) {
-    features.push_back(packIn(TRIDENT + std::to_string(drive), _tridentPacks[(size_t) drive]));
+    features.push_back(packIn(TRIDENT + std::to_string(drive), _tridentPacks[SharedConversions::toIndex(drive)]));
   }
   return features;
 }

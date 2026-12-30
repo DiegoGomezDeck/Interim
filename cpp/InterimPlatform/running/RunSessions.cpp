@@ -1,6 +1,11 @@
 #include "RunSessions.hpp"
 
 
+RunSessions::RunSessions(const RunSessions& that) :
+  _runSessions(that._runSessions)
+{
+}
+
 RunSessions::RunSessions(const std::vector<RunSession*>& runSessions) :
   _runSessions(runSessions)
 {

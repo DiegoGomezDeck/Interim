@@ -13,6 +13,8 @@ private:
   const std::vector<RunSession*> _runSessions;
 
 public:
+  RunSessions(const RunSessions& that);
+
   explicit RunSessions(const std::vector<RunSession*>& runSessions);
 
   std::vector<InterimSession*> sessions() const;

@@ -64,10 +64,10 @@ TEST_CASE("OriginalPacks take out of a snapshot what its packs have as the origi
   writeWorkIn(folder, 'x');
   const OriginalPacks originals(folder.path());
   const RoomSnapshot  whole   = PackedRoom(folder).snapshotWith(0123456);
-  const RoomSnapshot  lighter = RoomSnapshot(originals.takenOutOf(whole, ROOM.room()).bytes());
+  const RoomSnapshot  lighter = RoomSnapshot::from(originals.takenOutOf(whole, ROOM.room()).bytes());
   const RoomSnapshot  again   = originals.putBackIn(lighter, ROOM.room());
-  CHECK((onlyMachineOf(lighter).pack(DiskUnit::DP0) == nullptr));
-  CHECK((onlyMachineOf(lighter).tridentPack(0) == nullptr));
+  CHECK_FALSE(onlyMachineOf(lighter).hasPack(DiskUnit::DP0));
+  CHECK_FALSE(onlyMachineOf(lighter).hasTridentPack(0));
   CHECK(lighter.roomFile().json() == ROOM.json());
   CHECK((OriginalPacks::neededBy(lighter, ROOM.room()) == std::vector<std::string>{ "work.dsk" }));
   CHECK(OriginalPacks::neededBy(again, ROOM.room()).empty());
@@ -98,7 +98,7 @@ TEST_CASE("OriginalPacks leave a snapshot with its packs whole as it is, and lea
   const RoomSnapshot  whole = PackedRoom(folder).snapshotWith(0123456);
   CHECK((originals.putBackIn(whole, ROOM.room()).bytes() == whole.bytes()));
   std::filesystem::remove(folder.file("work.dsk"));
-  CHECK((onlyMachineOf(originals.takenOutOf(whole, ROOM.room())).pack(DiskUnit::DP0) != nullptr));
+  CHECK(onlyMachineOf(originals.takenOutOf(whole, ROOM.room())).hasPack(DiskUnit::DP0));
 }
 
 TEST_CASE("OriginalPacks say which pack a snapshot does not carry is not there, or is not the one it was saved with") {

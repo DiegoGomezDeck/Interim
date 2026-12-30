@@ -6,11 +6,7 @@
 
 class CRC32 {
 private:
-  static const unsigned int POLYNOMIAL = 0xEDB88320u;
-  static const unsigned int ALL_ONES   = 0xFFFFFFFFu;
-  static const int          BYTE_BITS  = 8;
-
-  unsigned int _register;
+  unsigned int _value;
 
 public:
   CRC32();

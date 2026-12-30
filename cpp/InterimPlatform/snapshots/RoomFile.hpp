@@ -3,7 +3,6 @@
 
 #include "Room.hpp"
 
-#include <filesystem>
 #include <string>
 
 
@@ -12,7 +11,11 @@ private:
   std::string _demo;
   std::string _json;
 
-  static bool isAName(const std::filesystem::path& part);
+  static std::string folderOf(const std::string& path);
+
+  static std::string nameIn(const std::string& path);
+
+  static bool isAName(const std::string& part);
 
 public:
   RoomFile(const std::string& demo, const std::string& json);

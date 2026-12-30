@@ -3,6 +3,7 @@
 
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
+#include "dover/PrintedPage.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/TridentPackFile.hpp"
 #include "session/InterimSession.hpp"
@@ -12,7 +13,6 @@
 #include "snapshots/NamedBlocks.hpp"
 #include "snapshots/PackChanges.hpp"
 
-#include <memory>
 #include <string>
 #include <vector>
 
@@ -21,6 +21,12 @@ class MachineSnapshot {
 private:
   NamedBlocks     _blocks;
   MachineHardware _hardware;
+
+  static std::vector<unsigned char> savedBy(const MachineHardware& hardware);
+
+  static std::vector<unsigned char> savedBy(const InterimSession& session);
+
+  static std::vector<unsigned char> savedBy(const PrintedPage& sheet);
 
   static MachineHardware hardwareIn(const NamedBlocks& blocks);
 
@@ -36,12 +42,16 @@ private:
 
   void putBackSheets(InterimSession* session) const;
 
+  static void putBackSheet(const std::vector<unsigned char>& compressed, InterimSession* session);
+
   void addChanges(const std::string& pack, const PackChanges& changes);
 
-  std::unique_ptr<PackChanges> changesIn(const std::string& pack) const;
+  PackChanges changesIn(const std::string& pack) const;
 
 public:
   MachineSnapshot(const MachineHardware& hardware, const InterimSession& session);
+
+  MachineSnapshot(const MachineSnapshot& that);
 
   explicit MachineSnapshot(const std::vector<unsigned char>& bytes);
 
@@ -53,9 +63,13 @@ public:
 
   void keepOnlyChangesOfTrident(int drive, const TridentPackFile& original);
 
-  std::unique_ptr<PackChanges> changesOf(DiskUnit unit) const;
+  bool hasChangesOf(DiskUnit unit) const;
 
-  std::unique_ptr<PackChanges> changesOfTrident(int drive) const;
+  bool hasChangesOfTrident(int drive) const;
+
+  PackChanges changesOf(DiskUnit unit) const;
+
+  PackChanges changesOfTrident(int drive) const;
 
   void addPROMs(const KeptPROMs& proms);
 
@@ -67,11 +81,15 @@ public:
 
   const MachineHardware& hardware() const;
 
-  std::unique_ptr<DiskPackFile> pack(DiskUnit unit) const;
+  bool hasPack(DiskUnit unit) const;
 
-  std::unique_ptr<TridentPackFile> tridentPack(int drive) const;
+  bool hasTridentPack(int drive) const;
 
-  std::unique_ptr<FrameBuffer> screen() const;
+  DiskPackFile* createPack(DiskUnit unit) const;
+
+  TridentPackFile* createTridentPack(int drive) const;
+
+  void restoreScreen(FrameBuffer* screen) const;
 
   void restore(InterimSession* session) const;
 

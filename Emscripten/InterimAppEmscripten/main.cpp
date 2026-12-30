@@ -142,7 +142,7 @@ static val powerOffQuestion(const std::string& alto) {
 }
 
 static RoomSnapshot snapshotIn(const val& bytes) {
-  return RoomSnapshot(emscripten::convertJSArrayToNumberVector<unsigned char>(bytes));
+  return RoomSnapshot::from(emscripten::convertJSArrayToNumberVector<unsigned char>(bytes));
 }
 
 static val bytesOf(const std::vector<unsigned char>& bytes) {
@@ -191,7 +191,9 @@ static val readSnapshot(const std::string& roomFile, const std::string& roomText
     read.set("roomText", snapshot.roomFileOr(today).json());
     read.set("hasPROMs", snapshot.hasPROMs());
     read.set("notes", snapshot.notes().text());
-    for (const std::unique_ptr<FrameBuffer>& screen : snapshot.screens()) {
+    for (int machine = 0; machine < snapshot.size(); machine++) {
+      const std::unique_ptr<FrameBuffer> screen = std::make_unique<FrameBuffer>();
+      snapshot.restoreScreen(machine, screen.get());
       screens.call<void>("push", pictureOf(*screen));
     }
     read.set("packs", val::array(OriginalPacks::neededBy(snapshot, snapshot.roomOr(today.room()))));

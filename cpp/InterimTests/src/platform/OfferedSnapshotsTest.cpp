@@ -117,7 +117,7 @@ TEST_CASE("OfferedSnapshots gives back whole the disks a snapshot does not carry
   OfferedSnapshots                    offered(WITH_A_DISK.room(), folder.path(), OriginalPacks(folder.path()), &PROMS, &files);
   const std::unique_ptr<RoomSnapshot> opened = offered.open(0);
   REQUIRE((opened != nullptr));
-  CHECK((opened->machinesFor(WITH_A_DISK.room())[0].pack(DiskUnit::DP0) != nullptr));
+  CHECK(opened->machinesFor(WITH_A_DISK.room())[0].hasPack(DiskUnit::DP0));
   std::filesystem::remove(folder.file("work.dsk"));
   CHECK((offered.open(0) == nullptr));
   CHECK(offered.refusal(0) == "the disk work.dsk is not here, and this snapshot does not carry it whole");

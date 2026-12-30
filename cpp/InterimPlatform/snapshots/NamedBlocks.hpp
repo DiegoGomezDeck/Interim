@@ -16,12 +16,14 @@ private:
 
   static void append(const std::vector<unsigned char>& part, std::vector<unsigned char>* bytes);
 
-  static std::vector<unsigned char> next(const std::vector<unsigned char>& bytes, size_t* at);
+  static std::vector<unsigned char> partAt(const std::vector<unsigned char>& bytes, size_t at);
 
   static size_t lengthAt(const std::vector<unsigned char>& bytes, size_t at);
 
 public:
   NamedBlocks();
+
+  NamedBlocks(const NamedBlocks& that);
 
   explicit NamedBlocks(const std::vector<unsigned char>& bytes);
 

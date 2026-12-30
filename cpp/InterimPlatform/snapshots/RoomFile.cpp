@@ -5,7 +5,8 @@
 #include <stdexcept>
 
 
-static const std::string UNNAMED = "room.json";
+static const std::string UNNAMED   = "room.json";
+static const std::string SEPARATOR = "/";
 
 RoomFile::RoomFile(const std::string& demo, const std::string& json) :
   _demo(demo),
@@ -14,17 +15,26 @@ RoomFile::RoomFile(const std::string& demo, const std::string& json) :
 }
 
 RoomFile RoomFile::at(const std::string& path, const std::string& json) {
-  const std::filesystem::path file(path);
-  const std::filesystem::path folder = file.parent_path().filename();
-  const std::filesystem::path name   = file.filename();
+  const std::string folder = nameIn(folderOf(path));
+  const std::string name   = nameIn(path);
   if (!isAName(name)) {
     return RoomFile(UNNAMED, json);
   }
-  return RoomFile((isAName(folder) ? folder / name : name).generic_string(), json);
+  return RoomFile(isAName(folder) ? folder + SEPARATOR + name : name, json);
 }
 
-bool RoomFile::isAName(const std::filesystem::path& part) {
-  return !part.empty() && part != "." && part != ".." && part != "/";
+std::string RoomFile::folderOf(const std::string& path) {
+  const size_t separator = path.rfind(SEPARATOR);
+  return separator == std::string::npos ? "" : path.substr(0, separator);
+}
+
+std::string RoomFile::nameIn(const std::string& path) {
+  const size_t separator = path.rfind(SEPARATOR);
+  return separator == std::string::npos ? path : path.substr(separator + 1);
+}
+
+bool RoomFile::isAName(const std::string& part) {
+  return !part.empty() && part != "." && part != "..";
 }
 
 const std::string& RoomFile::demo() const {
@@ -40,11 +50,11 @@ bool RoomFile::isReadable() const {
     room();
     return true;
   }
-  catch (const std::invalid_argument& unreadable) {
+  catch (const std::invalid_argument&) {
     return false;
   }
 }
 
 Room RoomFile::room() const {
-  return RoomJSON::read(std::filesystem::path(_demo).filename().string(), _json);
+  return RoomJSON::read(nameIn(_demo), _json);
 }

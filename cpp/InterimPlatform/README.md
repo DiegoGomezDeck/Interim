@@ -14,6 +14,7 @@ library (files, exceptions).
   memory; `Inflater` is a `ByteSource`.
   `RunFolderFiles` is the `RunFolder` of a folder of run files and `LocalResourceFiles` the
   `ResourceFiles` that look at the device's files (`cpp/InterimShared`'s `RunCatalogue`, `Run`).
+  `Bytes` turns a text into its UTF-8 bytes and back, and copies a part of a list of bytes.
   `PackFileWords` gives the data words of a file of an Alto pack, by its name.
 - `listing/`: `AltoFileListing` writes the files of an `AltoFileSystem` (`cpp/Interim/filesystem/`) one per line,
   `name,bytes,created,written`, the times as ISO 8601 in UTC or empty when never set, in SysDir's order. `DskLs` is
@@ -98,9 +99,9 @@ library (files, exceptions).
   needs an Alto to have, and says in words how another differs. `MachineSnapshot` is one Alto: its hardware, its state, the sheets it has printed (`printed sheet 1` and on, each compressed, in the order they came out; none in one saved before it had them),
   its packs whole, as they are at that moment, and its PROMs (`KeptPROMs`), so opening it needs no file; one saved before it had them opens with the PROMs of the host. `OriginalPacks` takes out of a room snapshot what its packs have as those installed do, leaving of each its `PackChanges` (the checksum of the original
   and the sectors that changed), and puts it back from the same packs of the room it opens in; a pack not installed stays whole, and one missing or changed is refused by name. `RoomSnapshot` is the file: every
-  Alto of a room, from bytes or a path, to bytes or a path. It refuses bytes that are not a snapshot or are damaged;
+  Alto of a room, from bytes (`from`) or a path, to bytes or a path (`SnapshotBytes` reads and writes the file). It refuses bytes that are not a snapshot or are damaged;
   `refusalFor(room)` says why a room cannot open it, empty when it can, and `machinesFor(room)` gives its Altos only to
-  a room that can. `screens()` gives the `FrameBuffer` of each Alto as it was saved, with no Alto built, for a host to show. `withNotes` puts in it the `SnapshotNotes` of whoever saves it, a description and an author, each written only if there is one. Names, texts and pack files are not hardware and never keep a snapshot from opening. `withRoomFile` puts in it the `RoomFile` it was saved in, its demo (`rooms/x.json` or `runs/x.json`) and its JSON, and
+  a room that can. `restoreScreen` puts in a `FrameBuffer` the screen of an Alto as it was saved, with no Alto built, for a host to show. `withNotes` puts in it the `SnapshotNotes` of whoever saves it, a description and an author, each written only if there is one. Names, texts and pack files are not hardware and never keep a snapshot from opening. `withRoomFile` puts in it the `RoomFile` it was saved in, its demo (`rooms/x.json` or `runs/x.json`) and its JSON, and
   `roomFileOr(today)` and `roomOr(today)` give that file and its `Room`, a run on the UDP cable at the host address it was saved with. They give today's
   for a snapshot that carries none, or one this version cannot read. A step that
   changes the shape of a field the core saves goes on reading its old name (`SnapshotNamesTest` lists the names).

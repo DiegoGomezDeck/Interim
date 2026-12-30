@@ -1,11 +1,10 @@
 #include "MachineSnapshot.hpp"
 
-#include "dover/PrintedPage.hpp"
 #include "files/Deflater.hpp"
 #include "files/Inflater.hpp"
 #include "session/SystemName.hpp"
-#include "snapshot/Snapshot.hpp"
 #include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 #include "snapshots/CompressedSnapshot.hpp"
 
 #include <stdexcept>
@@ -21,9 +20,15 @@ MachineSnapshot::MachineSnapshot(const MachineHardware& hardware, const InterimS
   _blocks(),
   _hardware(hardware)
 {
-  _blocks.add(HARDWARE, CompressedSnapshot::savedBy(hardware));
-  _blocks.add(STATE, CompressedSnapshot::savedBy(session));
+  _blocks.add(HARDWARE, savedBy(hardware));
+  _blocks.add(STATE, savedBy(session));
   addSheets(session.printTray());
+}
+
+MachineSnapshot::MachineSnapshot(const MachineSnapshot& that) :
+  _blocks(that._blocks),
+  _hardware(that._hardware)
+{
 }
 
 MachineSnapshot::MachineSnapshot(const std::vector<unsigned char>& bytes) :
@@ -32,9 +37,30 @@ MachineSnapshot::MachineSnapshot(const std::vector<unsigned char>& bytes) :
 {
 }
 
+std::vector<unsigned char> MachineSnapshot::savedBy(const MachineHardware& hardware) {
+  const CompressedSnapshot saved;
+  SnapshotWriter           writer(saved.snapshot());
+  hardware.saveTo(&writer);
+  return saved.bytes();
+}
+
+std::vector<unsigned char> MachineSnapshot::savedBy(const InterimSession& session) {
+  const CompressedSnapshot saved;
+  SnapshotWriter           writer(saved.snapshot());
+  session.saveTo(&writer);
+  return saved.bytes();
+}
+
+std::vector<unsigned char> MachineSnapshot::savedBy(const PrintedPage& sheet) {
+  const CompressedSnapshot saved;
+  SnapshotWriter           writer(saved.snapshot());
+  sheet.saveTo(&writer);
+  return saved.bytes();
+}
+
 MachineHardware MachineSnapshot::hardwareIn(const NamedBlocks& blocks) {
-  const std::unique_ptr<Snapshot> snapshot = CompressedSnapshot::snapshotIn(blocks.at(HARDWARE));
-  SnapshotReader                  reader(snapshot.get());
+  const CompressedSnapshot saved(blocks.at(HARDWARE));
+  SnapshotReader           reader(saved.snapshot());
   return MachineHardware(&reader);
 }
 
@@ -67,32 +93,39 @@ void MachineSnapshot::addChanges(const std::string& pack, const PackChanges& cha
   _blocks.add(changesOf(pack), Deflater::compressed(changes.bytes()));
 }
 
-std::unique_ptr<PackChanges> MachineSnapshot::changesIn(const std::string& pack) const {
-  if (!_blocks.has(changesOf(pack))) {
-    return nullptr;
-  }
-  return std::make_unique<PackChanges>(Inflater::inflated(_blocks.at(changesOf(pack))));
+PackChanges MachineSnapshot::changesIn(const std::string& pack) const {
+  return PackChanges(Inflater::inflated(_blocks.at(changesOf(pack))));
 }
 
 void MachineSnapshot::keepOnlyChangesOf(DiskUnit unit, const DiskPackFile& original) {
-  const std::unique_ptr<DiskPackFile> whole = pack(unit);
-  if (whole != nullptr && whole->bytes().size() == original.bytes().size()) {
+  const DiskPackFile* whole = createPack(unit);
+  if (whole != nullptr && whole->geometry().sectorCount() == original.geometry().sectorCount()) {
     addChanges(nameOf(unit), PackChanges(original, *whole));
   }
+  delete whole;
 }
 
 void MachineSnapshot::keepOnlyChangesOfTrident(int drive, const TridentPackFile& original) {
-  const std::unique_ptr<TridentPackFile> whole = tridentPack(drive);
+  const TridentPackFile* whole = createTridentPack(drive);
   if (whole != nullptr && whole->geometry().sectorCount() == original.geometry().sectorCount()) {
     addChanges(nameOfTrident(drive), PackChanges(original, *whole));
   }
+  delete whole;
 }
 
-std::unique_ptr<PackChanges> MachineSnapshot::changesOf(DiskUnit unit) const {
+bool MachineSnapshot::hasChangesOf(DiskUnit unit) const {
+  return _blocks.has(changesOf(nameOf(unit)));
+}
+
+bool MachineSnapshot::hasChangesOfTrident(int drive) const {
+  return _blocks.has(changesOf(nameOfTrident(drive)));
+}
+
+PackChanges MachineSnapshot::changesOf(DiskUnit unit) const {
   return changesIn(nameOf(unit));
 }
 
-std::unique_ptr<PackChanges> MachineSnapshot::changesOfTrident(int drive) const {
+PackChanges MachineSnapshot::changesOfTrident(int drive) const {
   return changesIn(nameOfTrident(drive));
 }
 
@@ -124,35 +157,41 @@ const MachineHardware& MachineSnapshot::hardware() const {
   return _hardware;
 }
 
-std::unique_ptr<DiskPackFile> MachineSnapshot::pack(DiskUnit unit) const {
-  if (!_blocks.has(nameOf(unit))) {
-    return nullptr;
-  }
-  return std::make_unique<DiskPackFile>(Inflater::inflated(_blocks.at(nameOf(unit))));
+bool MachineSnapshot::hasPack(DiskUnit unit) const {
+  return _blocks.has(nameOf(unit));
 }
 
-std::unique_ptr<TridentPackFile> MachineSnapshot::tridentPack(int drive) const {
+bool MachineSnapshot::hasTridentPack(int drive) const {
+  return _blocks.has(nameOfTrident(drive));
+}
+
+DiskPackFile* MachineSnapshot::createPack(DiskUnit unit) const {
+  if (!hasPack(unit)) {
+    return nullptr;
+  }
+  return new DiskPackFile(Inflater::inflated(_blocks.at(nameOf(unit))));
+}
+
+TridentPackFile* MachineSnapshot::createTridentPack(int drive) const {
+  if (!hasTridentPack(drive)) {
+    return nullptr;
+  }
   const std::string name = nameOfTrident(drive);
-  if (!_blocks.has(name)) {
-    return nullptr;
-  }
-  Inflater image(_blocks.at(name));
-  return std::make_unique<TridentPackFile>(_hardware.tridentGeometry(drive), &image, name);
+  Inflater          image(_blocks.at(name));
+  return new TridentPackFile(_hardware.tridentGeometry(drive), &image, name);
 }
 
-std::unique_ptr<FrameBuffer> MachineSnapshot::screen() const {
-  const std::unique_ptr<Snapshot> state  = CompressedSnapshot::snapshotIn(_blocks.at(STATE));
-  std::unique_ptr<FrameBuffer>    screen = std::make_unique<FrameBuffer>();
-  SnapshotReader                  reader(state.get());
+void MachineSnapshot::restoreScreen(FrameBuffer* screen) const {
+  const CompressedSnapshot state(_blocks.at(STATE));
+  SnapshotReader           reader(state.snapshot());
   reader.openSection(DISPLAY);
   reader.openSection(FRAME_BUFFER);
   screen->restoreFrom(&reader);
-  return screen;
 }
 
 void MachineSnapshot::restore(InterimSession* session) const {
-  const std::unique_ptr<Snapshot> state = CompressedSnapshot::snapshotIn(_blocks.at(STATE));
-  SnapshotReader                  reader(state.get());
+  const CompressedSnapshot state(_blocks.at(STATE));
+  SnapshotReader           reader(state.snapshot());
   session->restoreFrom(&reader);
   putBackSheets(session);
 }
@@ -163,18 +202,23 @@ std::string MachineSnapshot::nameOfSheet(int page) {
 
 void MachineSnapshot::addSheets(const PrintTray& tray) {
   for (int page = 0; page < tray.pages(); page++) {
-    _blocks.add(nameOfSheet(page), CompressedSnapshot::savedBy(tray.page(page)));
+    _blocks.add(nameOfSheet(page), savedBy(tray.page(page)));
   }
 }
 
 void MachineSnapshot::putBackSheets(InterimSession* session) const {
-  const std::unique_ptr<PrintedPage> sheet = std::make_unique<PrintedPage>();
   for (int page = 0; _blocks.has(nameOfSheet(page)); page++) {
-    const std::unique_ptr<Snapshot> saved = CompressedSnapshot::snapshotIn(_blocks.at(nameOfSheet(page)));
-    SnapshotReader                  reader(saved.get());
-    sheet->restoreFrom(&reader);
-    session->putBackInPrintTray(*sheet);
+    putBackSheet(_blocks.at(nameOfSheet(page)), session);
   }
+}
+
+void MachineSnapshot::putBackSheet(const std::vector<unsigned char>& compressed, InterimSession* session) {
+  const CompressedSnapshot saved(compressed);
+  SnapshotReader           reader(saved.snapshot());
+  PrintedPage*             sheet = new PrintedPage();
+  sheet->restoreFrom(&reader);
+  session->putBackInPrintTray(*sheet);
+  delete sheet;
 }
 
 std::vector<unsigned char> MachineSnapshot::bytes() const {

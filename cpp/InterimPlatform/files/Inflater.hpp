@@ -3,22 +3,24 @@
 
 #include "files/ByteSource.hpp"
 
+#include <stddef.h>
 #include <vector>
-#include <zlib.h>
 
+
+struct z_stream_s;
 
 class Inflater : public ByteSource {
 private:
   static const size_t CHUNK_BYTES = 1 << 16;
 
   const std::vector<unsigned char> _compressed;
-  z_stream                         _stream;
+  z_stream_s* const                _stream;
   bool                             _ended;
 
 public:
   explicit Inflater(const std::vector<unsigned char>& compressed);
 
-  ~Inflater() override;
+  ~Inflater();
 
   Inflater(const Inflater&) = delete;
 
