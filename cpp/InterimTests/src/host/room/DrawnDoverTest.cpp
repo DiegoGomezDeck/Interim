@@ -8,6 +8,7 @@
 #include "room/DrawingColors.hpp"
 #include "room/RoomStage.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <string>
 #include <vector>
@@ -118,6 +119,20 @@ TEST_CASE("RoomStage always shows the box where the sheets of a Dover come out, 
         const PageRect   box(dover.minX(), dover.minY() + 130 * scale, 260 * scale, 470 * scale);
         CHECK_FALSE(box.meets(alto.body()));
       }
+    }
+  }
+}
+
+TEST_CASE("RoomStage writes the name of a Dover in the middle of the part of it that shows, not at its left end") {
+  for (const AltoPortrait portrait : DRAWN) {
+    for (const double width : { 900.0, 1100.0, 1300.0, 1500.0, 2600.0 }) {
+      MachineFocusSpy focus;
+      RoomStage       stage(&focus, 1, ALTO);
+      open(AltoPage(PageRect(0, 0, width, 700), ALTO, 2), { DOVER }, portrait, &stage);
+      const PageRect name  = stage.drawnDevices()[0].name();
+      const PageRect dover = doversOf(stage)[0];
+      const double   shown = std::min(dover.maxX(), stage.placement().framesOf(0).body().minX()) - dover.minX();
+      CHECK(name.midX() - dover.minX() == doctest::Approx(shown / 2).epsilon(0.03));
     }
   }
 }

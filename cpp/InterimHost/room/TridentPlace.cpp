@@ -1,7 +1,7 @@
 #include "TridentPlace.hpp"
 
-#include "SharedConversions.hpp"
 #include "room/DeviceDrawing.hpp"
+#include "room/DeviceLetters.hpp"
 #include "room/DrawingColors.hpp"
 
 #include <algorithm>
@@ -28,21 +28,14 @@ PageRect TridentPlace::frame() const {
   return PageRect(_right - width, _alto.body().maxY() - height, width, height);
 }
 
-double TridentPlace::nameWidthOf(const AltoDevice& trident) const {
-  return SharedConversions::toInt(trident.name().size()) * NAME_SIZE * WIDTH_OF_A_LETTER + SIDES_OF_A_NAME;
-}
-
 DrawnDevice TridentPlace::drawn(const AltoDevice& trident) const {
   const PageRect place = frame();
   const double   left  = std::max(place.minX(), _alto.base().maxX());
   const PageRect shown(left, place.minY(), place.maxX() - left, place.height());
-  const double   nameWidth = nameWidthOf(trident);
-  if (nameWidth > WIDEST_NAME * _unit) {
-    return DrawnDevice::unnamed(trident, shown);
-  }
-  const double nameHeight = DrawnDevice::nameHeightFor(NAME_SIZE);
-  const double nameLeft   = std::min(shown.midX() - nameWidth / 2, _right - nameWidth);
-  return DrawnDevice(trident, shown, PageRect(nameLeft, place.maxY() - NAME_ABOVE * _unit - nameHeight / 2, nameWidth, nameHeight));
+  const DeviceLetters letters   = DeviceLetters::fitting(trident.name(), WIDEST_NAME * _unit, NAME_SIZE);
+  const double        nameWidth = letters.widthOf(trident.name());
+  const double        nameLeft  = std::min(shown.midX() - nameWidth / 2, _right - nameWidth);
+  return DrawnDevice(trident, shown, PageRect(nameLeft, place.maxY() - NAME_ABOVE * _unit - letters.height() / 2, nameWidth, letters.height()));
 }
 
 std::vector<DrawnBox> TridentPlace::boxes() const {

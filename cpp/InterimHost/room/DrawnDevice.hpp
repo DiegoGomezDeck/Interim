@@ -8,6 +8,7 @@
 class DrawnDevice {
 private:
   static constexpr double NAME_PADDING = 4;
+  static constexpr double LARGEST_NAME = 12;
 
   AltoDevice _device;
   PageRect   _frame;
@@ -18,7 +19,7 @@ public:
 
   static double nameHeightFor(double nameSize);
 
-  static DrawnDevice unnamed(const AltoDevice& device, const PageRect& frame);
+  static DrawnDevice namedInside(const AltoDevice& device, const PageRect& frame);
 
   const AltoDevice& device() const;
 

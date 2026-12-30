@@ -9,10 +9,12 @@
 
 static const double OUTLINE = 2;
 
-DeviceRack::DeviceRack(const PageRect& monitor, const std::vector<AltoDevice>& devices) :
+DeviceRack::DeviceRack(const PageRect& monitor, const std::vector<AltoDevice>& devices, const PageRect& page) :
   _monitor(monitor),
+  _page(page),
   _devices(devices),
   _unit(monitor.width() / MONITOR_WIDTH),
+  _letters(lettersThatFit()),
   _scale(1)
 {
   _scale = scaleThatFits();
@@ -47,6 +49,24 @@ double DeviceRack::bottom() const {
   return _monitor.minY() + HEIGHT * _unit;
 }
 
+std::string DeviceRack::longestName() const {
+  std::string longest = " ";
+  for (const AltoDevice& device : _devices) {
+    longest = device.name().size() > longest.size() ? device.name() : longest;
+  }
+  return longest;
+}
+
+DeviceLetters DeviceRack::lettersThatFit() const {
+  const double lane    = MOST_FOR_NAMES * HEIGHT * _unit / std::max(1, SharedConversions::toInt(_devices.size()));
+  const double highest = lane - ABOVE_A_NAME - DrawnDevice::nameHeightFor(0);
+  return DeviceLetters(std::min(highest, DeviceLetters::fitting(longestName(), WIDTH * _unit, LARGEST_NAME).size()));
+}
+
+double DeviceRack::laneOfAName() const {
+  return _letters.height() + ABOVE_A_NAME;
+}
+
 double DeviceRack::lane() const {
   return isFurniture() ? GAP * _unit : 0;
 }
@@ -56,7 +76,7 @@ double DeviceRack::scaleThatFits() const {
   for (const AltoDevice& device : _devices) {
     height += heightOf(device);
   }
-  const double free = HEIGHT * _unit - lane() * (SharedConversions::toInt(_devices.size()) + 1);
+  const double free = HEIGHT * _unit - lane() - laneOfAName() * SharedConversions::toInt(_devices.size());
   return std::min(1.0, free / height);
 }
 
@@ -67,23 +87,31 @@ bool DeviceRack::isFurniture() const {
 double DeviceRack::heightOfAll() const {
   double height = lane();
   for (const AltoDevice& device : _devices) {
-    height += heightOf(device) * _scale + lane();
+    height += heightOf(device) * _scale + laneOfAName();
   }
   return height;
+}
+
+PageRect DeviceRack::nameUnder(const PageRect& frame, const std::string& name) const {
+  const double width = _letters.widthOf(name);
+  const double left  = std::max(frame.midX() - width / 2, _monitor.maxX() - EDGE_OF_A_MONITOR * _unit);
+  return PageRect(std::min(left, _page.maxX() - width), frame.maxY() + ABOVE_A_NAME, width, _letters.height());
 }
 
 DrawnDevice DeviceRack::placedOver(const AltoDevice& device, double floor) const {
   const double width  = widthOf(device) * _scale;
   const double height = heightOf(device) * _scale;
-  return DrawnDevice::unnamed(device, PageRect(left() + (WIDTH * _unit - width) / 2, floor - height, width, height));
+  const PageRect frame(left() + (WIDTH * _unit - width) / 2, floor - height, width, height);
+  return DrawnDevice(device, frame, nameUnder(frame, device.name()));
 }
 
 std::vector<DrawnDevice> DeviceRack::devices() const {
   std::vector<DrawnDevice> placed;
-  double                   floor = bottom() - heightOfAll();
+  double                   floor = bottom() - heightOfAll() + lane();
   for (const AltoDevice& device : _devices) {
-    floor += lane() + heightOf(device) * _scale;
+    floor += heightOf(device) * _scale;
     placed.push_back(placedOver(device, floor));
+    floor += laneOfAName();
   }
   return placed;
 }

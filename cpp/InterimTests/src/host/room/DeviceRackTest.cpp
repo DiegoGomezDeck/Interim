@@ -26,6 +26,12 @@ static bool isInside(const PageRect& rect, const PageRect& page) {
   return rect.minX() >= page.minX() - ROUNDS && rect.minY() >= page.minY() - ROUNDS && rect.maxX() <= page.maxX() + ROUNDS && rect.maxY() <= page.maxY() + ROUNDS;
 }
 
+static bool meets(const PageRect& rect, const PageRect& other) {
+  return rect.minX() < other.maxX() - ROUNDS && other.minX() < rect.maxX() - ROUNDS && rect.minY() < other.maxY() - ROUNDS && other.minY() < rect.maxY() - ROUNDS;
+}
+
+static const PageRect PAGE(0, 0, 2000, 2000);
+
 static PageRect monitorAt(double zoom) {
   return PageRect(100, 50, 310 * zoom, 385 * zoom);
 }
@@ -83,7 +89,7 @@ TEST_CASE("DeviceRack stands the devices of an Alto one over the other on the ba
   for (const double zoom : { 0.25, 0.5, 1.0, 2.0 }) {
     for (size_t many = 1; many <= ALL.size(); many++) {
       const PageRect                 monitor = monitorAt(zoom);
-      const DeviceRack               rack(monitor, std::vector<AltoDevice>(ALL.begin(), ALL.begin() + (long) many));
+      const DeviceRack               rack(monitor, std::vector<AltoDevice>(ALL.begin(), ALL.begin() + (long) many), PAGE);
       const std::vector<DrawnDevice> devices = rack.devices();
       REQUIRE(devices.size() == many);
       for (size_t place = 0; place < many; place++) {
@@ -96,32 +102,59 @@ TEST_CASE("DeviceRack stands the devices of an Alto one over the other on the ba
           CHECK(frame.minY() > devices[place - 1].frame().maxY());
         }
       }
-      CHECK(lowestOf(rack.boxes()) == doctest::Approx(monitor.minY() + 322 * zoom));
+      CHECK(lowestOf(rack.boxes()) <= monitor.minY() + 322 * zoom + ROUNDS);
+      CHECK(devices.back().name().maxY() == doctest::Approx(monitor.minY() + 322 * zoom));
     }
   }
 }
 
-TEST_CASE("DeviceRack writes no names, which do not fit beside the monitor") {
-  for (const double zoom : { 0.25, 1.0, 2.0 }) {
-    for (const DrawnDevice& device : DeviceRack(monitorAt(zoom), ALL).devices()) {
-      CHECK_FALSE(device.hasName());
+TEST_CASE("DeviceRack writes the name of every device under it, off the other names and devices, however small the Alto is") {
+  for (const double zoom : { 0.25, 0.37, 0.5, 1.0, 2.0 }) {
+    for (size_t many = 1; many <= 5; many++) {
+      const PageRect                 monitor = monitorAt(zoom);
+      const std::vector<DrawnDevice> devices = DeviceRack(monitor, std::vector<AltoDevice>(ALL.begin(), ALL.begin() + (long) many), PAGE).devices();
+      for (const DrawnDevice& device : devices) {
+        CHECK(device.hasName());
+        CHECK(device.nameSize() >= 8);
+        CHECK(device.nameSize() <= 12);
+        CHECK(device.name().minY() >= device.frame().maxY());
+        CHECK(device.name().minX() >= monitor.maxX() - 10 * zoom - ROUNDS);
+        for (const DrawnDevice& other : devices) {
+          CHECK_FALSE(meets(device.name(), other.frame()));
+          CHECK((other.device() == device.device() || !meets(device.name(), other.name())));
+        }
+      }
     }
   }
+}
+
+TEST_CASE("DeviceRack keeps the names inside the page, over the edge of the monitor if they have to") {
+  const PageRect monitor = monitorAt(0.37);
+  const PageRect page(0, 0, monitor.maxX() + 36, 700);
+  for (const DrawnDevice& device : DeviceRack(monitor, { LOUDSPEAKER, T80 }, page).devices()) {
+    CHECK(device.name().maxX() <= page.maxX());
+    CHECK(device.name().minX() < monitor.maxX());
+  }
+}
+
+TEST_CASE("DeviceRack writes the names of an Alto in letters of one size") {
+  const std::vector<DrawnDevice> devices = DeviceRack(monitorAt(0.8), { HYTYPE, LOUDSPEAKER }, PAGE).devices();
+  CHECK(devices[0].nameSize() == devices[1].nameSize());
 }
 
 TEST_CASE("DeviceRack is a piece of furniture around two devices or more, and a device by itself stands with none") {
-  const DeviceRack rack(monitorAt(1), { SECOND_DIABLO, T80 });
+  const DeviceRack rack(monitorAt(1), { SECOND_DIABLO, T80 }, PAGE);
   const DrawnBox   furniture = rack.boxes().front();
   CHECK(rack.isFurniture());
   for (const DrawnBox& box : rack.boxes()) {
     CHECK(isInside(box.rect(), furniture.rect()));
   }
-  const DeviceRack alone(monitorAt(1), { T80 });
+  const DeviceRack alone(monitorAt(1), { T80 }, PAGE);
   CHECK_FALSE(alone.isFurniture());
   for (const DrawnBox& box : alone.boxes()) {
     CHECK(isInside(box.rect(), alone.devices().front().frame()));
   }
-  CHECK(DeviceRack(monitorAt(1), {}).boxes().empty());
+  CHECK(DeviceRack(monitorAt(1), {}, PAGE).boxes().empty());
 }
 
 TEST_CASE("RoomStage draws the devices of an Alto beside its monitor where it draws the Alto, and as icons where it shows only its screen") {
@@ -145,7 +178,8 @@ TEST_CASE("RoomStage draws the second drive in the cabinet of the whole Alto, ov
   const std::vector<DrawnDevice> devices = stage.drawnDevices();
   REQUIRE(namesOf(devices) == std::vector<std::string>({ "Audio DAC", "Loudspeaker", "Trident T-80", "Second Diablo" }));
   CHECK(isInside(devices[3].frame(), stage.placement().framesOf(0).base()));
-  CHECK_FALSE(devices[3].hasName());
+  CHECK(devices[3].hasName());
+  CHECK(isInside(devices[3].name(), devices[3].frame()));
 }
 
 TEST_CASE("RoomStage draws no devices with their switch off, nor with an Alto focused, nor alone") {
@@ -172,5 +206,22 @@ TEST_CASE("RoomStage gives the drawn Altos the same size with small devices and 
     const double wired = stage.placement().zoom();
     stage.showWiring(false);
     CHECK(stage.placement().zoom() == wired);
+  }
+}
+
+TEST_CASE("RoomStage writes the name of every device it draws, inside the page, on an iPad and on an iPhone") {
+  for (const AltoPage& page : { IPAD_LANDSCAPE, IPAD_PORTRAIT, IPHONE_PORTRAIT, IPHONE_LANDSCAPE, WEB_RETINA }) {
+    for (const AltoPortrait portrait : { AltoPortrait::WITH_KEYBOARD, AltoPortrait::WHOLE }) {
+      MachineFocusSpy focus;
+      RoomStage       stage(&focus, 2, ALTO);
+      open(FULL + ", " + FULL, portrait, &stage);
+      stage.resize(page.rect(), page.rect(), 2);
+      CHECK(stage.drawnDevices().size() == 8);
+      for (const DrawnDevice& device : stage.drawnDevices()) {
+        INFO(device.device().name());
+        CHECK(device.hasName());
+        CHECK(isInside(device.name(), page.rect()));
+      }
+    }
   }
 }

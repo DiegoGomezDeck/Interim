@@ -2,9 +2,11 @@
 #define DeviceRack_hpp
 
 #include "panels/PageRect.hpp"
+#include "room/DeviceLetters.hpp"
 #include "room/DrawnBox.hpp"
 #include "room/DrawnDevice.hpp"
 
+#include <string>
 #include <vector>
 
 
@@ -17,10 +19,16 @@ private:
   static constexpr double HEIGHT            = 322;
   static constexpr double GAP               = 6;
   static constexpr double SHELF             = 1.6;
+  static constexpr double EDGE_OF_A_MONITOR = 10;
+  static constexpr double LARGEST_NAME      = 12;
+  static constexpr double ABOVE_A_NAME      = 1;
+  static constexpr double MOST_FOR_NAMES    = 0.85;
 
   PageRect                _monitor;
+  PageRect                _page;
   std::vector<AltoDevice> _devices;
   double                  _unit;
+  DeviceLetters           _letters;
   double                  _scale;
 
   static double ownWidthOf(DeviceKind kind);
@@ -33,6 +41,14 @@ private:
 
   double bottom() const;
 
+  double laneOfAName() const;
+
+  DeviceLetters lettersThatFit() const;
+
+  std::string longestName() const;
+
+  PageRect nameUnder(const PageRect& frame, const std::string& name) const;
+
   double lane() const;
 
   double scaleThatFits() const;
@@ -42,7 +58,7 @@ private:
   DrawnDevice placedOver(const AltoDevice& device, double floor) const;
 
 public:
-  DeviceRack(const PageRect& monitor, const std::vector<AltoDevice>& devices);
+  DeviceRack(const PageRect& monitor, const std::vector<AltoDevice>& devices, const PageRect& page);
 
   bool isFurniture() const;
 

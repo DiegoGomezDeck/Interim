@@ -219,7 +219,7 @@ std::vector<DrawnBox> RoomStage::drawing() const {
   for (int machine = 0; machine < _machines; machine++) {
     const AltoFrames&           frames = placed.framesOf(machine);
     std::vector<DrawnBox>       pieces = AltoDrawing::of(_portrait, _page.alto(), isWired && !devicesInTheCabinetOf(machine).empty()).boxesIn(frames.body());
-    const std::vector<DrawnBox> rack   = DeviceRack(frames.monitor(), isWired ? devicesOnTheRackOf(machine) : std::vector<AltoDevice>()).boxes();
+    const std::vector<DrawnBox> rack   = DeviceRack(frames.monitor(), isWired ? devicesOnTheRackOf(machine) : std::vector<AltoDevice>(), _page.rect()).boxes();
     pieces.insert(pieces.end(), rack.begin(), rack.end());
     addWithShadows(pieces, frames, &boxes);
   }
@@ -235,14 +235,14 @@ std::vector<DrawnDevice> RoomStage::drawnDevices() const {
   const ScreenPlacement placed = placement();
   for (int machine = 0; machine < _machines; machine++) {
     const AltoFrames& frames = placed.framesOf(machine);
-    for (const DrawnDevice& device : DeviceRack(frames.monitor(), devicesOnTheRackOf(machine)).devices()) {
+    for (const DrawnDevice& device : DeviceRack(frames.monitor(), devicesOnTheRackOf(machine), _page.rect()).devices()) {
       devices.push_back(device);
     }
     for (const AltoDevice& device : devicesOnTheFloorOf(wiring, machine)) {
       devices.push_back(TridentPlace(frames).drawn(device));
     }
     for (const AltoDevice& device : devicesInTheCabinetOf(machine)) {
-      devices.push_back(DrawnDevice::unnamed(device, AltoDrawing::secondDriveIn(frames.base())));
+      devices.push_back(DrawnDevice::namedInside(device, AltoDrawing::secondDriveIn(frames.base())));
     }
     if (hasDover(wiring, machine)) {
       devices.push_back(doverPlaceOf(frames).drawn(AltoDevice(DeviceKind::DOVER, "Dover")));

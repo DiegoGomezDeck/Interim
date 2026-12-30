@@ -202,8 +202,8 @@ void RoomSchematicChecks::testDrawsTheDevicesWithEachDrawnAlto(Report& report) c
   const JSON off     = room->page().evaluate(look);
   const JSON devices = JSON::array({ "Audio DAC", "HyType" });
   const JSON none    = JSON::array({});
-  report.check("room: the devices are icons by the screen of an Alto, and drawn beside its monitor, with no names under them, where the Alto is drawn; Cable and devices hides both",
-               screen["icons"] == devices && screen["drawn"] == none && withKeyboard["icons"] == none && withKeyboard["drawn"] == devices && withKeyboard["names"] == none && withKeyboard["inside"] == JSON(true) && off["drawn"] == none,
+  report.check("room: the devices are icons by the screen of an Alto, and drawn beside its monitor, each with its name, where the Alto is drawn; Cable and devices hides both",
+               screen["icons"] == devices && screen["drawn"] == none && withKeyboard["icons"] == none && withKeyboard["drawn"] == devices && withKeyboard["names"] == devices && withKeyboard["inside"] == JSON(true) && off["drawn"] == none,
                JSON::array({ screen, withKeyboard, off }).stringify());
   room->checkNoPageErrors(report);
   const auto wired = roomOf(WIRED, Device::window(1440, 900));

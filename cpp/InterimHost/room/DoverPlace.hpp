@@ -15,19 +15,22 @@
 
 class DoverPlace {
 private:
-  static constexpr double WIDTH         = 1987;
-  static constexpr double HEIGHT        = 1054;
-  static constexpr double MONITOR_WIDTH = 310;
-  static constexpr double BODY_WIDTH    = 490;
-  static constexpr double SHOWN         = 0.29;
-  static constexpr double GAP           = 8;
-  static constexpr double FOOT          = 24;
-  static constexpr double LARGE_NAME    = 12;
-  static constexpr double SMALL_NAME    = 10;
-  static constexpr double LARGE_FROM    = 0.45;
-  static constexpr double NAME_WIDTH    = 48;
-  static constexpr double WIRE          = 2;
-  static constexpr double HALO          = 1;
+  static constexpr double WIDTH                     = 1987;
+  static constexpr double HEIGHT                    = 1054;
+  static constexpr double MONITOR_WIDTH             = 310;
+  static constexpr double BODY_WIDTH                = 490;
+  static constexpr double SHOWN                     = 0.29;
+  static constexpr double GAP                       = 8;
+  static constexpr double FOOT                      = 24;
+  static constexpr double LARGE_NAME                = 12;
+  static constexpr double SMALL_NAME                = 10;
+  static constexpr double LARGE_FROM                = 0.45;
+  static constexpr double NAME_WIDTH                = 48;
+  static constexpr double WIRE                      = 2;
+  static constexpr double HALO                      = 1;
+  static constexpr double START_OF_THE_FOOT         = 390;
+  static constexpr double MIDDLE_OF_THE_FOOT        = 980;
+  static constexpr double MIDDLE_HEIGHT_OF_THE_FOOT = 890;
 
   AltoFrames   _alto;
   AltoPortrait _portrait;

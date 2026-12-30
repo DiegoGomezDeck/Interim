@@ -102,14 +102,14 @@ TEST_CASE("RoomStage takes a Trident T-300 out from behind the cabinet, until it
   }
 }
 
-TEST_CASE("RoomStage names the Trident T-300 of one of four whole Altos in a row on an iPad, and none where the name would hide the cabinet") {
+TEST_CASE("RoomStage names the Trident T-300 of one of four whole Altos in a row on an iPad, and in smaller letters on an iPhone") {
   MachineFocusSpy focus;
   RoomStage       stage(&focus, 4, ALTO);
   open(IPAD_LANDSCAPE, { "", T300, "", "" }, AltoPortrait::WHOLE, &stage);
   REQUIRE(stage.placement().framesOf(0).body().minY() == stage.placement().framesOf(3).body().minY());
-  CHECK(drawn(DeviceKind::TRIDENT_T300, stage)->hasName());
+  CHECK(drawn(DeviceKind::TRIDENT_T300, stage)->nameSize() == 10);
   open(IPHONE_LANDSCAPE, { "", T300, "", "" }, AltoPortrait::WHOLE, &stage);
-  CHECK_FALSE(drawn(DeviceKind::TRIDENT_T300, stage)->hasName());
+  CHECK(drawn(DeviceKind::TRIDENT_T300, stage)->nameSize() == 8);
 }
 
 TEST_CASE("RoomStage keeps a Trident T-300 beside the monitor where the cabinet is not drawn") {
