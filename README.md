@@ -24,6 +24,13 @@ Six to start with. Each one has a help that says step by step what to do and wha
 
 Many of these programs had no disk that started. [`recoveries`](recoveries/README.md) has the recipes that put them back together, for Interim and for other emulators.
 
+## The Alto in 3D
+
+[![The Alto II in 3D: closed, and open with its disk drive and its card cage drawn out](models/alto-ii.png)](https://diegogomezdeck.github.io/Interim/alto-3d/)
+
+**[Turn it in your browser](https://diegogomezdeck.github.io/Interim/alto-3d/)**, on a computer or a phone, with nothing to install. It is a model to scale of a real Alto II, outside and inside.
+[`models`](models/README.md) has its Blender files, the program that builds them, and where each measure comes from.
+
 ## Get started
 
 Interim runs on two platforms, with the same demos. Choose one, or both:
