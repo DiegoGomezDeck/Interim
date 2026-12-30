@@ -356,6 +356,7 @@
     <script src="pressed-buttons.js"></script>
     <script src="icon.js"></script>
     <script src="folding-part.js"></script>
+    <script src="parts-motion.js"></script>
     <script src="room-notice.js"></script>
     <script src="room-look.js"></script>
     <script src="background.js"></script>
@@ -1411,6 +1412,7 @@
       window.interimSoundSamples = {};
 
       document.getElementById("roomInfo").open = !SMALL_PAGE.matches;
+      PartsMotion(document.getElementById("roomPage"));
       showThePanel(ROOM_BESIDE_THE_PANEL.matches);
       if (PARAMETERS.get("room")) {
         loadTheRoom(PARAMETERS.get("room"), fetchText(PARAMETERS.get("room"), "room"));

@@ -34,13 +34,14 @@ html:not([data-border="none"]) .altoTitle.turned { box-shadow: 0 0 0 2px var(--b
 .part > summary:focus-visible { outline: 3px solid var(--veil-text); outline-offset: -3px; }
 .part > summary .icon:first-child { color: var(--accent); }
 .part > summary .icon:last-child, .details > summary .icon { width: 18px; height: 18px; color: var(--veil-muted); }
+.part > summary .icon:last-child { transition: transform 0.25s ease-in-out; }
 .part[open] > summary .icon:last-child, .details[open] > summary .icon { transform: rotate(90deg); }
 .partName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .partNote { color: var(--veil-muted); font-size: 13px; font-weight: 400; }
 .partBody { padding: 12px 14px; }
 .partBody:has(> .helpPanelPart), #roomAppearance > .partBody { padding: 0; }
 .part.grows[open] { flex: 1 0 200px; }
-.part.grows[open] > .partBody { position: absolute; inset: 44px 0 0; overflow-y: auto; scrollbar-width: thin; }
+.part.grows > .partBody { position: absolute; inset: 44px 0 0; overflow-y: auto; scrollbar-width: thin; }
 
 #roomInfo > .partBody { max-height: 40vh; overflow-y: auto; }
 #roomInfo p:last-of-type { margin-bottom: 0; }
@@ -101,10 +102,13 @@ html:not([data-border="none"]) .altoTitle.turned { box-shadow: 0 0 0 2px var(--b
 @media (min-width: 1100px) and (min-aspect-ratio: 1/1) {
   #roomPanel { position: static; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .part > summary .icon:last-child { transition: none; }
+}
 @media (max-height: 500px) {
   .altoCard { overflow-y: auto; }
   .altoCard .parts { flex: none; overflow: visible; }
   .part.grows[open] { flex: none; }
-  .part.grows[open] > .partBody { position: static; }
+  .part.grows > .partBody { position: static; }
   #roomInfo > .partBody { max-height: none; }
 }

@@ -4,6 +4,8 @@
 #include "PNGSize.hpp"
 #include "Route.hpp"
 
+#include <algorithm>
+
 
 const std::string RoomPanelChecks::TWO_ALTOS                     = R"json({"name":"Two","description":"A letter","entry":"laurel","machines":[{"label":"101: Alan","drive0":null},{"label":"102: Adele","drive0":null}]})json";
 const std::string RoomPanelChecks::ONE_ALTO                      = R"json({"name":"One","machines":[{"label":"101 Alto II XM","drive0":null}]})json";
@@ -60,6 +62,32 @@ const std::string RoomPanelChecks::START_THE_CLOCK_OF_THE_NOTICE = R"js(() => {
   notice.pass('Running.');
 })js";
 const std::string RoomPanelChecks::DRAW_ON_THE_SCREEN            = "() => { document.getElementById('altoScreen0').getContext('2d').fillRect(0, 0, 606, 808); enableTheAlto(0, true); }";
+const std::string RoomPanelChecks::WHILE_IT_FOLDS                = R"js(async selector => {
+  const part    = document.querySelector(selector);
+  const last    = Array.from(part.parentElement.children).filter(one => one.checkVisibility()).at(-1);
+  const body    = part.querySelector('.partBody');
+  const height  = () => part.getBoundingClientRect().height;
+  const ends    = [height()];
+  const steps   = [];
+  const bottoms = [last.getBoundingClientRect().bottom];
+  part.querySelector('summary').click();
+  const until = performance.now() + 500;
+  while (performance.now() < until) {
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    steps.push({ height: height(), shown: body.checkVisibility() });
+    bottoms.push(last.getBoundingClientRect().bottom);
+  }
+  ends.push(height());
+  const between = steps.filter(step => step.height > Math.min(...ends) + 1 && step.height < Math.max(...ends) - 1);
+  return {
+    grows:     ends[1] > ends[0] + 1,
+    shrinks:   ends[1] < ends[0] - 1,
+    between:   between.length > 0,
+    inSight:   between.every(step => step.shown),
+    open:      part.open && body.checkVisibility(),
+    lastMoves: Math.max(...bottoms) - Math.min(...bottoms) > 1
+  };
+})js";
 
 RoomPanelChecks::RoomPanelChecks(const BrowserTests& tests) :
   _tests(tests)
@@ -81,6 +109,9 @@ void RoomPanelChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testNoticeThatItRunsPassesAndAnErrorStays(report); });
   checks.add([this](Report& report) { testScreenshotOfTheCardHasThePointsOfTheAlto(report); });
   checks.add([this](Report& report) { testCardStaysUnderTheTitleOfItsAlto(report); });
+  checks.add([this](Report& report) { testPartsFoldAndUnfoldStepByStep(report); });
+  checks.add([this](Report& report) { testPartsFoldAtOnceWithReducedMotion(report); });
+  checks.add([this](Report& report) { testPartTurnsBackFromWhereItIs(report); });
 }
 
 std::unique_ptr<Room> RoomPanelChecks::roomOfTwo(const Device& device) const {
@@ -269,5 +300,54 @@ void RoomPanelChecks::testCardStaysUnderTheTitleOfItsAlto(Report& report) const 
   const JSON shown = room->page().evaluate("() => ({ title: Module.roomPlacement().machines[0].title, card: document.getElementById('altoCard0').getBoundingClientRect().toJSON(), room: document.getElementById('roomScreens').getBoundingClientRect().toJSON() })");
   report.check("room: on a phone the card of the Alto with the focus leaves its title in view, and stays in the room",
                shown["card"]["y"].asNumber() >= shown["title"]["y"].asNumber() + shown["title"]["height"].asNumber() && shown["card"]["bottom"].asNumber() <= shown["room"]["bottom"].asNumber() && shown["card"]["height"].asNumber() > 300, shown.stringify());
+  room->checkNoPageErrors(report);
+}
+
+void RoomPanelChecks::testPartsFoldAndUnfoldStepByStep(Report& report) const {
+  const auto room = roomOfTwo(Device::window(1400, 900));
+  room->page().showMotion(true);
+  room->page().evaluate("() => { toggleCard(0); moveTheRoom(); }");
+  const JSON folds    = JSON::parse(R"json({"grows":false,"shrinks":true,"between":true,"inSight":true,"open":false})json");
+  const JSON unfolds  = JSON::parse(R"json({"grows":true,"shrinks":false,"between":true,"inSight":true,"open":true})json");
+  const auto isSeenTo = [](const JSON& shown, const JSON& expected) {
+    return std::all_of(expected.keys().begin(), expected.keys().end(), [&shown, &expected](const std::string& key) { return shown[key] == expected[key]; });
+  };
+  for (const std::string part : { "#roomInfo", "#roomHelp", "#roomAppearance", "#altoCard0 .thisAlto", "#altoCard0 .activity" }) {
+    const bool startsOpen = room->page().evaluate("selector => document.querySelector(selector).open", JSON(part)).asBoolean();
+    const JSON first      = room->page().evaluate(WHILE_IT_FOLDS, JSON(part));
+    const JSON second     = room->page().evaluate(WHILE_IT_FOLDS, JSON(part));
+    report.check("room: the part " + part + " folds and unfolds step by step, its body in sight until it is covered", isSeenTo(startsOpen ? first : second, folds) && isSeenTo(startsOpen ? second : first, unfolds), JSON::array({ first, second }).stringify());
+  }
+  const JSON swapped = room->page().evaluate(WHILE_IT_FOLDS, JSON("#roomUse"));
+  report.check("room: Using Interim unfolds while Help folds, and the parts under them stay still", isSeenTo(swapped, unfolds) && swapped["lastMoves"] == JSON(false) && room->page().evaluate("() => document.getElementById('roomHelp').open") == JSON(false), swapped.stringify());
+  room->checkNoPageErrors(report);
+}
+
+void RoomPanelChecks::testPartsFoldAtOnceWithReducedMotion(Report& report) const {
+  const auto room  = roomOfTwo(Device::window(1400, 900));
+  const JSON shown = room->page().evaluate(WHILE_IT_FOLDS, JSON("#roomHelp"));
+  report.check("room: with reduced motion asked of the browser, a part folds at once", shown["shrinks"] == JSON(true) && shown["between"] == JSON(false) && shown["open"] == JSON(false), shown.stringify());
+  room->checkNoPageErrors(report);
+}
+
+void RoomPanelChecks::testPartTurnsBackFromWhereItIs(Report& report) const {
+  const auto room = roomOfTwo(Device::window(1400, 900));
+  room->page().showMotion(true);
+  const JSON shown = room->page().evaluate(R"js(async () => {
+    const part   = document.getElementById('roomAppearance');
+    const title  = part.querySelector('summary');
+    const height = () => part.getBoundingClientRect().height;
+    const folded = height();
+    title.click();
+    while (height() < folded + 40) {
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    }
+    const before = height();
+    title.click();
+    const after = height();
+    await new Promise(resolve => setTimeout(resolve, 500));
+    return { jump: Math.abs(after - before) > 1, backToFolded: height() === folded, open: part.open };
+  })js");
+  report.check("room: a part touched again while it unfolds folds from where it is", shown == JSON::parse(R"json({"jump":false,"backToFolded":true,"open":false})json"), shown.stringify());
   room->checkNoPageErrors(report);
 }

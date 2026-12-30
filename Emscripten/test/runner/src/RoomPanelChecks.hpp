@@ -25,6 +25,7 @@ private:
   static const std::string NOTICE;
   static const std::string START_THE_CLOCK_OF_THE_NOTICE;
   static const std::string DRAW_ON_THE_SCREEN;
+  static const std::string WHILE_IT_FOLDS;
 
   const BrowserTests& _tests;
 
@@ -57,6 +58,12 @@ private:
   void testScreenshotOfTheCardHasThePointsOfTheAlto(Report& report) const;
 
   void testCardStaysUnderTheTitleOfItsAlto(Report& report) const;
+
+  void testPartsFoldAndUnfoldStepByStep(Report& report) const;
+
+  void testPartsFoldAtOnceWithReducedMotion(Report& report) const;
+
+  void testPartTurnsBackFromWhereItIs(Report& report) const;
 
 public:
   explicit RoomPanelChecks(const BrowserTests& tests);
