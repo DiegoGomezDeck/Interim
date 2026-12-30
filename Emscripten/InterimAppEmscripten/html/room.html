@@ -446,14 +446,25 @@
         return run;
       }
 
-      function fetchPROMs(system) {
+      function xeroxPROMsOf(system) {
         var systemPROMs = Module.systemPROMs(system);
         var folder      = ROM_FOLDER + systemPROMs.folder + "/";
-        var names       = systemPROMs.names.map(function(name) { return folder + name; }).concat([ROM_FOLDER + systemPROMs.dispatch]);
-        return Promise.all(names.map(function(url) {
-          return fetchBuffer(url).then(function(buffer) { return { name: url.substring(url.lastIndexOf("/") + 1), buffer: buffer }; });
+        var urls        = systemPROMs.names.map(function(name) { return folder + name; }).concat([ROM_FOLDER + systemPROMs.dispatch]);
+        return { title: system + " PROMs from " + folder, urls: urls, folder: PROM_FOLDER };
+      }
+
+      function ownROMsOf(run) {
+        var systemPROMs = Module.systemPROMs(run.system);
+        var urls        = systemPROMs.names.concat([systemPROMs.dispatch]).map(function(name) { return run.roms + "/" + name; });
+        return { title: "ROMs of " + run.roms + "/", urls: urls, folder: "/" + run.roms };
+      }
+
+      function fetchPROMs(run) {
+        var proms = run.roms ? ownROMsOf(run) : xeroxPROMsOf(run.system);
+        return Promise.all(proms.urls.map(function(url) {
+          return fetchBuffer(url).then(function(buffer) { return { path: proms.folder + url.substring(url.lastIndexOf("/")), buffer: buffer }; });
         })).catch(function(failure) {
-          throw new Error("cannot fetch the " + system + " PROMs from " + folder + " (" + failure.message + ")");
+          throw new Error("cannot fetch the " + proms.title + " (" + failure.message + ")");
         });
       }
 
@@ -493,19 +504,20 @@
         return pack.read().then(function(buffer) { return { path: "/" + pack.path, buffer: buffer }; });
       }
 
-      function distinct(values) {
-        return values.filter(function(value, index) { return values.indexOf(value) === index; });
-      }
-
       function distinctPacks(packs) {
         var paths = packs.map(function(pack) { return pack.path; });
         return packs.filter(function(pack, index) { return paths.indexOf(pack.path) === index; });
       }
 
+      function withDistinctPROMs(runs) {
+        return runs.filter(function(run, index) {
+          return runs.findIndex(function(other) { return other.system === run.system && other.roms === run.roms; }) === index;
+        });
+      }
+
       function fetchPROMsOf(runs) {
-        var systems = distinct(runs.map(function(run) { return run.system; }));
-        return Promise.all(systems.map(fetchPROMs)).then(function(fetched) {
-          return fetched.reduce(function(all, system) { return all.concat(system); }, []);
+        return Promise.all(withDistinctPROMs(runs).map(fetchPROMs)).then(function(fetched) {
+          return fetched.reduce(function(all, proms) { return all.concat(proms); }, []);
         });
       }
 
@@ -947,7 +959,7 @@
       }
 
       function blankScreensText() {
-        var blank = labels.filter(function(label, machine) { return drives[machine][0] === null; });
+        var blank = labels.filter(function(label, machine) { return drives[machine][0] === null && !machineRuns[machine].roms; });
         return blank.length === 0 ? "" : " No pack in drive 0 of " + blank.join(", ") + ": nothing boots, so the screen stays blank.";
       }
 
@@ -1125,6 +1137,7 @@
         Module.showMarkedText(document.getElementById("roomPanelDescription"), plan.description);
         document.getElementById("roomInfo").hidden = false;
         document.getElementById("roomHelp").hidden = false;
+        document.getElementById("roomOrigins").hidden = plan.origins.length === 0;
         OriginsList(document.getElementById("roomOriginsList")).show(plan.origins);
         help.show(url, plan.labels, plan.help, machineRuns.map(function(run) { return run.commands; }), startedFrom.file).then(takeTheHelp);
       }

@@ -2,6 +2,7 @@
 
 #include "SpeedBarsObject_Emscripten.hpp"
 #include "activity/ActivityJSON.hpp"
+#include "files/InstalledPROMs.hpp"
 #include "printing/PrintedPagePNG.hpp"
 #include "printing/PrintedPagesPDF.hpp"
 #include "session/SpeedText.hpp"
@@ -11,13 +12,14 @@
 using emscripten::val;
 
 
-static const std::string NO_FOLDER = "";
+static const std::string NO_FOLDER  = "";
+static const std::string MEMFS_ROOT = "";
 
 InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::string& promFolder, const Run& run, MillisClock* clock) :
   _index(index),
   _run(run),
   _clock(clock),
-  _proms(promFolder),
+  _proms(InstalledPROMs(MEMFS_ROOT, promFolder).of(run)),
   _runSession(run, &_proms, NO_FOLDER, this),
   _display(index, _runSession.session()->screen()),
   _speedBars()
@@ -28,7 +30,7 @@ InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::strin
   _index(index),
   _run(run),
   _clock(clock),
-  _proms(promFolder),
+  _proms(InstalledPROMs(MEMFS_ROOT, promFolder).of(run)),
   _runSession(run, &_proms, snapshot, this),
   _display(index, _runSession.session()->screen()),
   _speedBars()

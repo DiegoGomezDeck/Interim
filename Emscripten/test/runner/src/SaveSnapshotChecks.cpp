@@ -2,6 +2,7 @@
 
 #include "App.hpp"
 #include "Device.hpp"
+#include "RoomWithOwnROMs.hpp"
 #include "Route.hpp"
 
 
@@ -44,6 +45,7 @@ void SaveSnapshotChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageDownloadsASnapshotThatOpensWithNothingOnTheServer(report); });
   checks.add([this](Report& report) { testRoomPageShowsTheNotesOfWhoeverSavedASnapshot(report); });
   checks.add([this](Report& report) { testRoomPageLeavesOutOfASnapshotTheDisksAndTheROMs(report); });
+  checks.add([this](Report& report) { testSnapshotOfAltosWithROMsOfTheirOwnOpensWithThem(report); });
   checks.add([this](Report& report) { testRoomPageSaysWhyItSavesNoSnapshot(report); });
   checks.add([this](Report& report) { testRoomPageAsksWhatToSaveWholeOnAPhone(report); });
 }
@@ -173,6 +175,33 @@ void SaveSnapshotChecks::testRoomPageLeavesOutOfASnapshotTheDisksAndTheROMs(Repo
   without->route("**/restricted/**", Route::notFound());
   const JSON refused = openedFromTheLobby(*without, light);
   report.check("lobby: a snapshot saved without its disks is not started where they are not, and the page says so", refused["status"].asString().rfind("Not started: cannot fetch", 0) == 0, refused.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void SaveSnapshotChecks::testSnapshotOfAltosWithROMsOfTheirOwnOpensWithThem(Report& report) const {
+  const Room room(_tests, RoomWithOwnROMs::QUERY, RoomWithOwnROMs::served());
+  room.statusOnceSettled();
+  room.page().click("#roomSave");
+  isTaken(room);
+  const Page::Download whole = room.page().download("#saveDownload");
+  room.page().click("#roomSave");
+  isTaken(room);
+  room.page().click("#saveROMs");
+  const Page::Download light  = room.page().download("#saveDownload");
+  const JSON           cycles = room.cycles();
+  const auto           bare   = _tests.newPage();
+  bare->route("**/roms/**", Route::notFound());
+  const JSON opened = openedFromTheLobby(*bare, whole);
+  report.check("lobby: a snapshot of Altos with ROMs of their own carries them, and opens where the server has none of them",
+               opened.stringify() == R"({"status":"Running.","name":"Own ROMs"})" && RoomWithOwnROMs::romsFetchedBy(*bare).empty() && isRunningFrom(*bare, cycles), opened.stringify());
+  const auto served = _tests.newPage();
+  for (const auto& [glob, route] : RoomWithOwnROMs::servedROMs()) {
+    served->route(glob, route);
+  }
+  const JSON                     filled  = openedFromTheLobby(*served, light);
+  const std::vector<std::string> fetched = RoomWithOwnROMs::romsFetchedBy(*served);
+  report.check("lobby: a snapshot of Altos with ROMs of their own saved without them takes those of the server, and none of Xerox",
+               filled.stringify() == R"({"status":"Running.","name":"Own ROMs"})" && fetched == RoomWithOwnROMs::files(), BrowserTests::json(fetched));
   room.checkNoPageErrors(report);
 }
 

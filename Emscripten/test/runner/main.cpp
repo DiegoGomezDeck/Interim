@@ -21,6 +21,7 @@
 #include "PowerChecks.hpp"
 #include "PressedButtonChecks.hpp"
 #include "ProgramChecks.hpp"
+#include "ROMChecks.hpp"
 #include "RoomChecks.hpp"
 #include "RoomDriveChecks.hpp"
 #include "RoomFileChecks.hpp"
@@ -83,6 +84,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   const SpruceChecks        spruce(tests);
   const CableChecks         cable(tests);
   const RoomChecks          rooms(tests);
+  const ROMChecks           ownROMs(tests);
   const AltoActivityChecks  activity(tests);
   const AltoTitleChecks     altoTitles(tests);
   const AltoViewerChecks    altoViewer(tests);
@@ -123,6 +125,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   runs.addTo(independent);
   independent.take(std::move(longOnes));
   rooms.addTo(independent);
+  ownROMs.addTo(independent);
   activity.addTo(independent);
   altoTitles.addTo(independent);
   altoViewer.addTo(independent);

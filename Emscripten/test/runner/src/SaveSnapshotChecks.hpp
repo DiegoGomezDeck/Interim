@@ -45,6 +45,8 @@ private:
 
   void testRoomPageLeavesOutOfASnapshotTheDisksAndTheROMs(Report& report) const;
 
+  void testSnapshotOfAltosWithROMsOfTheirOwnOpensWithThem(Report& report) const;
+
   void testRoomPageSaysWhyItSavesNoSnapshot(Report& report) const;
 
   void testRoomPageAsksWhatToSaveWholeOnAPhone(Report& report) const;

@@ -26,6 +26,7 @@ val RunObject_Emscripten::of(const Run& run) {
   object.set("system", run.systemName());
   object.set("model", InfoText::model(run));
   object.set("devices", devicesOf(InfoText::devices(run)));
+  object.set("roms", run.roms());
   object.set("hostAddress", run.hostAddress());
   object.set("drive0", run.drive0());
   object.set("drive1", run.drive1());

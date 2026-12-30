@@ -6,7 +6,7 @@
 #include "activity/AltoHardwareActivity.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
-#include "files/PROMImageFiles.hpp"
+#include "files/ROMFolderPROMs.hpp"
 #include "panels/SpeedBars.hpp"
 #include "running/RunSession.hpp"
 #include "session/InterimSessionHost.hpp"
@@ -24,7 +24,7 @@ private:
   const int                _index;
   const Run                _run;
   MillisClock* const       _clock;
-  const PROMImageFiles     _proms;
+  const ROMFolderPROMs     _proms;
   RunSession               _runSession;
   PostedDisplay_Emscripten _display;
   SpeedBars                _speedBars;

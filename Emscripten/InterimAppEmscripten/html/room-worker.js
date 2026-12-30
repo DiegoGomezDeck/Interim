@@ -22,7 +22,7 @@ function setPower(power) {
 
 function start(message) {
   Module.FS.mkdirTree(message.promFolder);
-  message.proms.forEach(function(prom) { writeFile(message.promFolder + "/" + prom.name, prom.buffer); });
+  message.proms.forEach(function(prom) { writeFile(prom.path, prom.buffer); });
   var failure = withFiles(message.packs, function() { return startLane(message); });
   if (failure === "" && message.powers) {
     message.powers.forEach(setPower);

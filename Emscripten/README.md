@@ -78,7 +78,7 @@ This folder is outside `cpp/`, so Babel never converts it.
     `BlankTridentPack` names, which is not fetched), or the `problem`
     that keeps the web from running it: a run on the UDP cable, as a browser has no UDP.
   - `AudioOutput_Emscripten` (the page's speaker), `InterimMachine_Emscripten` (one Alto
-    of a room, in its Web Worker: its PROMs, read from the PROM folder, the `RunSession` of `cpp/InterimPlatform` that runs its `Run` with
+    of a room, in its Web Worker: its PROMs, read from the PROM folder or from that of the `roms` of its `Run`, the `RunSession` of `cpp/InterimPlatform` that runs its `Run` with
     the packs at the run's paths, and the `InterimSessionHost` Adapter of it, as `Interim_iOS`'s machines are; it knows
     its index in the room and passes it first to `Module.onAltoSpeed`, `onAltoSpeedBars`, `onAltoActivity`, `onAltoPagePrinted` and
     `onAltoHalted`, and its halt stops only it; a `FocusableMachine`), and its `PostedDisplay_Emscripten`, which posts each
@@ -127,7 +127,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   not with 1K) when `restricted/disks/diablo/good/` has the packs; with the Alto I PROMs and `music.dsk`, a run of the
   Alto I fetches `ROM/AltoI/` and boots, and `runs/music.json` plays its music (DAC samples) when the test types what
   its help says; with or without them, no run, a missing or wrong run, missing
-  PROMs, Alto II XM or Alto I, or `ROM/ACSOURCE.OLD` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
+  PROMs, Alto II XM or Alto I, or `ROM/ACSOURCE.OLD` (answered 404 by a route), a room whose Altos name `roms` of their own (images of zeros served by routes, with no `restricted/`: each folder fetched once, two of one cable with different ROMs, a missing folder, its snapshots with and without the ROMs), the drives, the buttons disabled until the runtime is ready, the
   lobby, its rooms before its runs, the screenshot of their first Alto and the problem of a wrong room, `room.html` (every Alto of the room started in
   the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, the one of `runs/xmsmall.json`, which starts focused, with the keyboard and no Overview button, a ? typed on the focused Alto, the panel with the help of a room, of a run and of a room with none, beside the room or over it, and the command of a step typed on its Alto, each Alto's title, the background and the border chosen in the panel, and the card a title opens with its description, speed, hardware activity, drives, printed sheets, screenshot, help and commands, a run and a room opened from the computer, a run in a phone, the command typed on it only, one Alto alone, a stop for each pinch on the trackpad and with two fingers, the Altos moving to their places, or at once with reduced motion, which every other check asks for, the screens at whole device pixels when there is room for less than a tenth above them, the focused music Alto heard and no other, the power button of a room with an Alto of each `power`, the problem of a wrong room, the choice between starting from scratch and a snapshot, and `SetTime` on the `time-server` room opened from its snapshot, when it is there; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time), its Highlights, its filters and its search, and its Open…, the Download of a pack (see "Download pack"), the screenshots (see "Screenshot"; the lobby's
   thumbnail is a PNG served by a route).
@@ -211,7 +211,7 @@ They also open `room.html` in WebKit itself, WebKitGTK's MiniBrowser driven by `
 and fail on any error a page throws, when they are installed (on Linux `apt-get install webkit2gtk-driver xvfb`;
 `WEBKIT_WEBDRIVER` and `WEBKIT_MINIBROWSER` name others; with no `DISPLAY` they start `Xvfb`); otherwise that check is skipped.
 
-The ROMs and disks are never built in: `serve-wasm.sh` links the checkout's `resources/restricted` into the served
+The build copies `resources/roms/`, the ROM images written for Interim, beside `runs/`. The ROMs of Xerox and the disks are never built in: `serve-wasm.sh` links the checkout's `resources/restricted` into the served
 build folder as `restricted/`. `tools/serve-page.py` serves that folder with `Cache-Control: no-cache`: the browser asks
 before it uses its copy of a file, and gets the file again only if it has changed.
 
@@ -421,7 +421,8 @@ computer. `alto.html?run=runs/<file>`, the address of a run before, goes to `roo
 The page fetches the run, then its PROMs and packs, and starts the Alto of the run's system with its control RAM.
 A run that cannot be fetched, is not JSON, names a system other than the Alto I or the Alto II XM or
 a control RAM other than 1K or 3K is refused before anything
-else is fetched; a missing PROM or pack is named with its folder.
+else is fetched; a missing PROM or pack is named with its folder. Of a run that names its `roms` the page fetches the images from that folder,
+`roms/sieve/U55`, and nothing from `restricted/` but its packs.
 
 ### The Interim Alto Lobby
 
@@ -704,7 +705,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   A snapshot, known by its first bytes, starts where it was saved in the room it carries (`roomCarriedBy`), which the server need not have, nor its packs, nor the PROMs; Help shows its description and author, if it has them;
   one saved without its disks or its PROMs takes from it those it lacks, and the page puts the disks back in it (`wholeSnapshot`) before the Workers start. The browser keeps the last one opened in its `indexedDB`, as it takes megabytes, and the page is `room.html?snapshot=<file>`.
   One that is damaged, or was saved before snapshots carried their room, is not started, and the status says why.
-- The status says why a room is not started ("Not started: ...") and which Altos have no pack in drive 0, so nothing boots on them.
+- The status says why a room is not started ("Not started: ...") and which Altos have no pack in drive 0, so nothing boots on them; an Alto whose run names its `roms` is not one of them, as its ROMs may need no pack.
 - On a phone every control of the page and the card is at least 44 px tall, and the page has no bar above the room, whose name is at the top of the panel.
 - The Altos move to their new places in 0.3 s when the focus or the stop changes, at once when the window changes its size or the browser asks for reduced motion.
 - Each Alto's halt stops only that Alto, and the page keeps the halts in `window.interimHalts`.
@@ -720,9 +721,10 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
   not show in a room.
 - A screen with room for less than a tenth above whole device pixels for each Alto point shows them pixel for pixel; any other fills its room.
 
-The PROMs of every kind of Alto go in one folder, `/proms`: the names of the Alto I's (`AltoI/NN_23.BIN`,
+The PROMs of Xerox of every kind of Alto go in one folder, `/proms`: the names of the Alto I's (`AltoI/NN_23.BIN`,
 `AltoI/C0_23.BIN`...) and the Alto II's do not collide and the dispatch PROMs are shared, so no kind needs a folder of
-its own. Each pack goes at its run's path in MEMFS (`/` + the path relative to `restricted/`), so the paths of every
+its own. The images that a run names with `roms` go in the folder of that name, `/roms/<folder>`, so each Alto of a room, also of one lane, runs with its own (`InstalledPROMs`), and the page
+fetches those of a folder once. Each pack goes at its run's path in MEMFS (`/` + the path relative to `restricted/`), so the paths of every
 run of the room resolve unchanged.
 
 The Altos of a room run in Web Workers, one for each lane of the room (`Room::lanes()`, `cpp/InterimShared`): an Alto
