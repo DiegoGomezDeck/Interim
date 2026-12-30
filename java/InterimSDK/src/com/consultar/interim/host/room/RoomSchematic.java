@@ -1,0 +1,203 @@
+package com.consultar.interim.host.room;
+
+import com.consultar.interim.host.panels.PageRect;
+import com.consultar.interim.shared.SharedConversions;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+public class RoomSchematic {
+
+   private static final double MARGIN = 3;
+   private static final double CABLE = 4;
+   private static final double CABLE_ABOVE = 10;
+   private static final double PAST_THE_ALTO = 8;
+   private static final double DROP = 2;
+   private static final double TRANSCEIVER = 12;
+   private static final double TRANSCEIVER_CORNER = 3;
+   private static final double TERMINATOR = 16;
+   private static final double DEVICE_CORNER = 8;
+   private static final double HALO = 1;
+   private static final double EDGE = 2;
+   private static final double NAME_WIDTH = 70;
+   private static final double NAME_HEIGHT = 16;
+   private static final double NAME_GAP = 3;
+   private static final int INK = 0x121417;
+   private static final int WHITE = 0xffffff;
+
+   private final PageRect _page;
+   private final ScreenPlacement _placement;
+   private final RoomWiring _wiring;
+
+   private double cableOver(int machine) {
+      return _placement.topOf(machine) - RoomSchematic.CABLE_ABOVE - RoomSchematic.CABLE;
+   }
+
+   private double startOf(int machine) {
+      return Math.min(_placement.framesOf(machine).monitor().minX(), _placement.titleOf(machine).minX());
+   }
+
+   private double endOf(int machine) {
+      return Math.max(_placement.framesOf(machine).monitor().maxX(), _placement.titleOf(machine).maxX());
+   }
+
+   private double startForItsName() {
+      return transceivers().get(0).minX() - RoomSchematic.NAME_GAP - RoomSchematic.NAME_WIDTH - RoomSchematic.NAME_GAP - RoomSchematic.TERMINATOR;
+   }
+
+   private double insideThePage(double x) {
+      return Math.max(_page.minX() + RoomSchematic.MARGIN, Math.min(x, _page.maxX() - RoomSchematic.MARGIN));
+   }
+
+   private List<PageRect> cableRows() {
+      ArrayList<PageRect> rows = new ArrayList<>();
+      double start = 0;
+      for (int machine : machinesOnTheCable()) {
+         final double height = cableOver(machine);
+         if (rows.isEmpty()) {
+            start = insideThePage(Math.min(startOf(machine), startForItsName()));
+         }
+         else
+            if (rows.get(rows.size() - 1).minY() == height) {
+               rows.remove(rows.size() - 1);
+            }
+            else {
+               start = insideThePage(startOf(machine));
+            }
+         rows.add(new PageRect(start, height, insideThePage(endOf(machine)) - start, RoomSchematic.CABLE));
+      }
+      return rows;
+   }
+
+   private PageRect aroundTheAltos() {
+      double left = startForItsName();
+      double right = _page.minX();
+      for (int machine = 0; machine < _wiring.machines(); machine++) {
+         final PageRect group = _placement.framesOf(machine).group();
+         left = Math.min(left, Math.min(startOf(machine), group.minX()) - RoomSchematic.PAST_THE_ALTO - RoomSchematic.CABLE);
+         right = Math.max(right, Math.max(endOf(machine), group.maxX()) + RoomSchematic.PAST_THE_ALTO + RoomSchematic.CABLE);
+      }
+      for (final PlacedDevice device : devices()) {
+         right = Math.max(right, device.frame().maxX() + RoomSchematic.PAST_THE_ALTO + RoomSchematic.CABLE);
+      }
+      return new PageRect(insideThePage(left), _page.minY(), insideThePage(right) - insideThePage(left), _page.height());
+   }
+
+   private CableRoute route() {
+      return _wiring.hasCable() ? new CableRoute(cableRows(), aroundTheAltos()) : new CableRoute(new ArrayList<>(), _page);
+   }
+
+   private List<Integer> machinesOnTheCable() {
+      ArrayList<Integer> machines = new ArrayList<>();
+      for (int machine = 0; machine < _wiring.machines(); machine++) {
+         if (_wiring.isOnTheCable(machine)) {
+            machines.add(machine);
+         }
+      }
+      return machines;
+   }
+
+   private List<PageRect> cableWithItsTerminators() {
+      List<PageRect> pieces = cable();
+      for (final PageRect terminator : terminators()) {
+         pieces.add(terminator);
+      }
+      return pieces;
+   }
+
+   private static DrawnBox haloOf(final PageRect rect, double corner) {
+      return new DrawnBox(new PageRect(rect.minX() - RoomSchematic.HALO, rect.minY() - RoomSchematic.HALO, rect.width() + 2 * RoomSchematic.HALO, rect.height() + 2 * RoomSchematic.HALO), corner, RoomSchematic.WHITE, 0);
+   }
+
+   private static void addLines(final List<PageRect> lines, List<DrawnBox> boxes) {
+      for (final PageRect line : lines) {
+         boxes.add(RoomSchematic.haloOf(line, 0));
+      }
+      for (final PageRect line : lines) {
+         boxes.add(new DrawnBox(line, 0, RoomSchematic.INK, 0));
+      }
+   }
+
+   private static void addEdged(final PageRect rect, double corner, List<DrawnBox> boxes) {
+      boxes.add(RoomSchematic.haloOf(rect, corner + RoomSchematic.HALO));
+      boxes.add(new DrawnBox(rect, corner, RoomSchematic.WHITE, RoomSchematic.EDGE));
+   }
+
+   public RoomSchematic(final PageRect page, final ScreenPlacement placement, final RoomWiring wiring) {
+      _page = page;
+      _placement = placement;
+      _wiring = wiring;
+   }
+
+   public final List<PageRect> cable() {
+      return route().pieces();
+   }
+
+   public final List<PageRect> cableName() {
+      if (!_wiring.hasCable()) {
+         return new ArrayList<>();
+      }
+      return new ArrayList<>(Arrays.asList(new PageRect(cable().get(0).minX() + RoomSchematic.TERMINATOR + RoomSchematic.NAME_GAP, transceivers().get(0).minY() - RoomSchematic.NAME_HEIGHT, RoomSchematic.NAME_WIDTH, RoomSchematic.NAME_HEIGHT)));
+   }
+
+   public final List<PageRect> drops() {
+      ArrayList<PageRect> drops = new ArrayList<>();
+      for (int machine : machinesOnTheCable()) {
+         drops.add(new PageRect(_placement.framesOf(machine).monitor().midX() - RoomSchematic.DROP / 2, cableOver(machine), RoomSchematic.DROP, _placement.topOf(machine) - cableOver(machine)));
+      }
+      return drops;
+   }
+
+   public final List<PageRect> transceivers() {
+      ArrayList<PageRect> transceivers = new ArrayList<>();
+      for (int machine : machinesOnTheCable()) {
+         transceivers.add(new PageRect(_placement.framesOf(machine).monitor().midX() - RoomSchematic.TRANSCEIVER / 2, cableOver(machine) + (RoomSchematic.CABLE - RoomSchematic.TRANSCEIVER) / 2, RoomSchematic.TRANSCEIVER, RoomSchematic.TRANSCEIVER));
+      }
+      return transceivers;
+   }
+
+   public final List<PageRect> terminators() {
+      return route().terminators(RoomSchematic.TERMINATOR);
+   }
+
+   public final List<PlacedDevice> devices() {
+      ArrayList<PlacedDevice> placed = new ArrayList<>();
+      if (_wiring.hasDrawnDevices()) {
+         return placed;
+      }
+      for (int machine = 0; machine < _wiring.machines(); machine++) {
+         final List<AltoDevice> devices = _wiring.devicesOf(machine);
+         for (int place = 0; place < devices.size(); place++) {
+            placed.add(new PlacedDevice(devices.get(place), _placement.framesOf(machine), SharedConversions.toInt(place), SharedConversions.toInt(devices.size()), _wiring.hasDevicesBeside()));
+         }
+      }
+      return placed;
+   }
+
+   public final List<DrawnBox> boxes() {
+      ArrayList<DrawnBox> boxes = new ArrayList<>();
+      RoomSchematic.addLines(drops(), boxes);
+      RoomSchematic.addLines(cableWithItsTerminators(), boxes);
+      for (final PageRect transceiver : transceivers()) {
+         RoomSchematic.addEdged(transceiver, RoomSchematic.TRANSCEIVER_CORNER, boxes);
+      }
+      for (final PlacedDevice device : devices()) {
+         RoomSchematic.addLines(new ArrayList<>(Arrays.asList(device.wire())), boxes);
+         RoomSchematic.addEdged(device.icon(), RoomSchematic.DEVICE_CORNER, boxes);
+      }
+      return boxes;
+   }
+
+   public final boolean reaches(final PageRect place) {
+      for (final PlacedDevice device : devices()) {
+         if (device.frame().meets(place)) {
+            return true;
+         }
+      }
+      return false;
+   }
+
+   public void dispose() {
+   }
+
+}
