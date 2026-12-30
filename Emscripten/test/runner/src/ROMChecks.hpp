@@ -18,6 +18,8 @@ private:
 
   void testRoomPageHidesWherePacksAndPROMsComeFromWhenThereAreNone(Report& report) const;
 
+  void testRoomPageOfOneDemoOpensItAndOffersNothingElse(Report& report) const;
+
 public:
   explicit ROMChecks(const BrowserTests& tests);
 

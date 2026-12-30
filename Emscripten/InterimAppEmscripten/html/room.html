@@ -33,6 +33,7 @@
       #roomNotice .button { flex: none; pointer-events: auto; }
       #roomScreens.alone ~ #roomNotice { z-index: 6; }
       #roomScreens:not(:has(> canvas)) ~ #roomNotice.atTheLobbyDoor { top: 50%; bottom: auto; left: 50%; flex-direction: column; width: max-content; padding: 20px; transform: translate(-50%, -50%); }
+      [data-demo] :is(#roomLobby, #roomSave, #roomStory, #roomUse, #roomNotice .button) { display: none; }
       #roomStatus { min-width: 0; margin: 0; overflow-wrap: anywhere; }
       #roomPaused { position: absolute; z-index: 2; top: 50%; left: 50%; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 20px; border-radius: 14px; background: rgba(0, 0, 0, 0.8); color: var(--veil-text); transform: translate(-50%, -50%); }
       #roomPaused[hidden] { display: none; }
@@ -1383,6 +1384,7 @@
       }
 
       var PARAMETERS             = new URLSearchParams(location.search);
+      var ONLY_DEMO              = document.documentElement.dataset.demo;
       var labels                 = [];
       var startedFrom            = FROM_SCRATCH;
       var machineRuns            = [];
@@ -1427,7 +1429,10 @@
       document.getElementById("roomInfo").open = !SMALL_PAGE.matches;
       PartsMotion(document.getElementById("roomPage"));
       showThePanel(ROOM_BESIDE_THE_PANEL.matches);
-      if (PARAMETERS.get("room")) {
+      if (ONLY_DEMO) {
+        loadTheRoom(ONLY_DEMO, fetchText(ONLY_DEMO, "room"));
+      }
+      else if (PARAMETERS.get("room")) {
         loadTheRoom(PARAMETERS.get("room"), fetchText(PARAMETERS.get("room"), "room"));
       }
       else if (PARAMETERS.get("opened")) {
@@ -1468,7 +1473,9 @@
           window.interimReady = true;
           log                 = pageLog.start();
           runtime.started();
-          HelpPanel(document.getElementById("roomUsingInterim"), typeOn).showUsingInterim();
+          if (!ONLY_DEMO) {
+            HelpPanel(document.getElementById("roomUsingInterim"), typeOn).showUsingInterim();
+          }
         },
         onAltoSpeed: function(machine, text, belowRealTime) {
           cards[machine].showSpeed(text, belowRealTime);

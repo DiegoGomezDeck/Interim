@@ -3,6 +3,7 @@
 
 #include "App.hpp"
 #include "Page.hpp"
+#include "TestBuild.hpp"
 
 #include <string>
 #include <vector>
@@ -10,6 +11,7 @@
 
 class RoomWithOwnROMs {
 private:
+  static const std::string ROOM_FILE;
   static const std::string ROOM;
   static const std::string ONE_FOLDER;
   static const std::string OTHER_FOLDER;
@@ -30,6 +32,8 @@ public:
   static App::Routes served();
 
   static App::Routes servedROMs();
+
+  static App::Routes servedAsTheOnlyDemo(const TestBuild& build);
 
   static App::Routes withATruncatedOtherROM();
 

@@ -4,9 +4,12 @@
 #include "Route.hpp"
 
 #include <algorithm>
+#include <fstream>
+#include <iterator>
 
 
 const std::string RoomWithOwnROMs::QUERY        = "?room=rooms/own-roms.json";
+const std::string RoomWithOwnROMs::ROOM_FILE    = "rooms/own-roms.json";
 const std::string RoomWithOwnROMs::ONE_FOLDER   = "roms/one";
 const std::string RoomWithOwnROMs::OTHER_FOLDER = "roms/other";
 const std::string RoomWithOwnROMs::ROOM         = R"json({"name":"Own ROMs","machines":[{"label":"One","hostAddress":"101","roms":"roms/one","drive0":null},
@@ -27,6 +30,16 @@ App::Routes RoomWithOwnROMs::served() {
   App::Routes       routes = room();
   const App::Routes roms   = servedROMs();
   routes.insert(routes.end(), roms.begin(), roms.end());
+  return routes;
+}
+
+App::Routes RoomWithOwnROMs::servedAsTheOnlyDemo(const TestBuild& build) {
+  const std::string opening = "<html ";
+  std::ifstream     file(build.app("room.html"));
+  std::string       page((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+  page.replace(page.find(opening), opening.size(), opening + "data-demo=\"" + ROOM_FILE + "\" ");
+  App::Routes routes = served();
+  routes.push_back({ "**/room.html", Route::fulfill(200, "text/html", page) });
   return routes;
 }
 
