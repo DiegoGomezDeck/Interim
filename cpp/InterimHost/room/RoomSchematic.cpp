@@ -48,15 +48,15 @@ std::vector<PageRect> RoomSchematic::cableRows() const {
   for (int machine : machinesOnTheCable()) {
     const double height = cableOver(machine);
     if (rows.empty()) {
-      start = insideThePage(std::min(startOf(machine) - PAST_THE_ALTO - TERMINATOR, startForItsName()));
+      start = insideThePage(std::min(startOf(machine), startForItsName()));
     }
     else if (rows.back().minY() == height) {
       rows.pop_back();
     }
     else {
-      start = insideThePage(startOf(machine) - PAST_THE_ALTO - TERMINATOR);
+      start = insideThePage(startOf(machine));
     }
-    rows.push_back(PageRect(start, height, insideThePage(endOf(machine) + PAST_THE_ALTO + TERMINATOR) - start, CABLE));
+    rows.push_back(PageRect(start, height, insideThePage(endOf(machine)) - start, CABLE));
   }
   return rows;
 }

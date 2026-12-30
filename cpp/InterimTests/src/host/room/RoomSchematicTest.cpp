@@ -105,15 +105,40 @@ static double startOf(const ScreenPlacement& placement, int machine) {
   return std::min(placement.framesOf(machine).monitor().minX(), placement.titleOf(machine).minX());
 }
 
-TEST_CASE("RoomSchematic ends the cable just past the monitors of the first and the last Alto on it, not at the edges of the page") {
+TEST_CASE("RoomSchematic starts and ends the cable level with the first and the last Alto on it, not at the edges of the page") {
   MachineFocusSpy focus;
   RoomStage       stage(&focus, 3, ALTO);
   show(wiringOf(clientsOnTheCable(2) + ", " + OFFLINE), AltoPage(PageRect(0, 0, 2600, 834), ALTO, 2), &stage);
   for (const AltoPortrait portrait : { AltoPortrait::SCREEN, AltoPortrait::WITH_KEYBOARD, AltoPortrait::WHOLE }) {
     stage.drawAltosAs(portrait);
     const PageRect cable = stage.schematic().cable()[0];
-    CHECK(cable.minX() == doctest::Approx(startOf(stage.placement(), 0) - 24));
-    CHECK(cable.maxX() == doctest::Approx(endOf(stage.placement(), 1) + 24));
+    CHECK(cable.minX() == doctest::Approx(startOf(stage.placement(), 0)));
+    CHECK(cable.maxX() == doctest::Approx(endOf(stage.placement(), 1)));
+  }
+}
+
+static bool isOverTheColumnOf(const ScreenPlacement& placement, int machine, const PageRect& terminator) {
+  const PageRect body  = placement.framesOf(machine).body();
+  const double   start = std::min(body.minX(), startOf(placement, machine));
+  const double   end   = std::max(body.maxX(), endOf(placement, machine));
+  return terminator.minX() < end && terminator.maxX() > start;
+}
+
+TEST_CASE("RoomSchematic keeps the terminator off the column of the Alto that follows the last one on the cable and is not on it") {
+  for (const AltoPage& page : { IPAD_LANDSCAPE, IPAD_PORTRAIT, IPAD_MINI_PORTRAIT, IPHONE_LANDSCAPE, IPHONE_PORTRAIT, WEB_RETINA }) {
+    for (const int connected : { 1, 2, 3, 4, 5 }) {
+      MachineFocusSpy focus;
+      RoomStage       stage(&focus, connected + 1, ALTO);
+      show(wiringOf(clientsOnTheCable(connected) + ", " + OFFLINE), page, &stage);
+      for (const AltoPortrait portrait : { AltoPortrait::SCREEN, AltoPortrait::WITH_KEYBOARD, AltoPortrait::WHOLE }) {
+        stage.drawAltosAs(portrait);
+        const ScreenPlacement placement = stage.placement();
+        if (placement.topOf(connected) != placement.topOf(connected - 1)) {
+          continue;
+        }
+        CHECK_FALSE(isOverTheColumnOf(placement, connected, stage.schematic().terminators().back()));
+      }
+    }
   }
 }
 
