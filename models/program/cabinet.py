@@ -17,14 +17,14 @@ HALF = m.CABINET_WIDTH / 2
 DEEP = m.CABINET_DEPTH
 HIGH = m.CABINET_HEIGHT
 WALL = 8
+TOP = 8
 
 
 def cabinet(parent):
     whole = group('Cabinet', parent)
     side(whole, -1)
     side(whole, 1)
-    part(whole, 'Cabinet top', box(-HALF, HALF, 0, DEEP, HIGH - 12, HIGH), 'cabinet', 2.5)
-    part(whole, 'Cabinet top lip', box(-HALF + WALL, HALF - WALL, 2, 14, HIGH - 22, HIGH - 11), 'cabinet')
+    part(whole, 'Cabinet top', box(-HALF, HALF, 0, DEEP, HIGH - TOP, HIGH), 'cabinet', 2.5)
     part(whole, 'Cabinet floor', box(-HALF + 3, HALF - 3, 6, DEEP - 6, 0, 14), 'cabinet', 1)
     for sign in (-1, 1):
         rack_rail(whole, 'front', sign, 24)
@@ -35,7 +35,7 @@ def cabinet(parent):
 
 def side(whole, sign):
     name = 'left' if sign < 0 else 'right'
-    wall = box(-HALF, -HALF + WALL, 0, DEEP, 0, HIGH - 12.4)
+    wall = box(-HALF, -HALF + WALL, 0, DEEP, 0, HIGH - TOP - 0.4)
     pocket = side_plate(
         rounded_rectangle(m.HANDLE_WIDTH, m.HANDLE_HEIGHT, 5, centre=(m.HANDLE_Y, m.HANDLE_Z)), -HALF - 5, -HALF + 17
     )

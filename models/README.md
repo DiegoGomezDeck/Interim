@@ -43,10 +43,11 @@ In millimeters: width, height and depth. One unit of the files is one meter.
 | Keyset | 140 x 38 x 146 | Science Museum Group, object co8430452 |
 | Mouse | 51 x 41 x 76 | Science Museum Group, object co8430456 |
 | Diablo 31 | 444.5 x 175 x 581 | Diablo Series 30 Product Description, 81502A |
-| Frame of the monitor, grille, front of the drive, wheels | | Worked out on four photos at once, with a mean error of 2 mm |
+| Frame of the monitor, grille, front of the drive, wheels | | Worked out on four photos at once, with a mean error of 3 mm |
 
 ## What is estimated
 
+- Where the mouse and the keyset plug in is a guess: at the back of the monitor's base.
 - The keyboard and the monitor stand 45 mm further back than in the photos, to leave room for the keyset.
 - The inside was measured by eye on photos of the restored Alto of Y Combinator. Expect errors of 1 or 2 cm.
 - Which card goes in which slot is not researched. The wires, the small components and the numbers on the chips are only indicative.

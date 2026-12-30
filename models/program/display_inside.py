@@ -1,6 +1,20 @@
+import math
+
 import measures as m
 from parts import group, part
-from shapes import bowed_rectangle, box, cylinder, front_plate, frustum, loft, merged, side_plate, tube
+from shapes import (
+    bowed_rectangle,
+    box,
+    circle,
+    cylinder,
+    front_plate,
+    frustum,
+    loft,
+    merged,
+    rectangle,
+    side_plate,
+    tube,
+)
 
 AXIS = m.RASTER_BOTTOM + m.RASTER_HEIGHT / 2
 
@@ -63,9 +77,12 @@ def frame(whole):
 
 
 def parts(whole):
-    part(whole, 'Monitor board', box(-98, 98, 318, 320, 118, 300), 'board green')
+    neck = circle(26, 32, (0, AXIS))
+    part(whole, 'Monitor board', front_plate(rectangle(-98, 98, 118, 300), 318, 320, [neck]), 'board green')
     for i in range(24):
         x, z = -86 + 34 * (i % 6), 132 + 42 * (i // 6)
+        if math.hypot(x, z - AXIS) < 36:
+            continue
         paint = ('wire blue', 'chip black', 'chip gold', 'wire orange')[i % 4]
         part(whole, 'Monitor component', cylinder('y', (x, 304, z), 14, 4 + i % 3 * 2, 14), paint, 0.5)
     for x, z in ((-62, 92), (56, 300)):
@@ -80,7 +97,7 @@ def parts(whole):
             [
                 (-60 + 8 * i, 262, 104),
                 (-80 + 10 * i, 286, 150 + 10 * i),
-                (-50 + 20 * i, 300, 210),
+                (-50 + 6 * i, 300, 210),
                 (-20 + 14 * i, 316, 250),
             ],
             1.5,
@@ -103,7 +120,13 @@ def base_inside(whole):
     part(whole, 'Base bracket', box(-170, 170, 186, 402, 22, 24), 'aluminium')
     for i in range(3):
         run = tube(
-            [(-20 + 20 * i, 380, 60), (-40 + 30 * i, 330, 84), (-20 + 24 * i, 262, 92), (-12 + 12 * i, 236, 108)],
+            [
+                (-20 + 20 * i, 380, 60),
+                (-24 + 24 * i, 325, 82),
+                (-12 + 12 * i, 301, 108),
+                (-12 + 12 * i, 285, 129),
+                (-12 + 12 * i, 268, 140),
+            ],
             3,
             8,
             6,

@@ -1,28 +1,76 @@
+import itertools
 import json
 import pathlib
 import random
+import re
 import unittest
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 import build
 import measures as m
 import parts
 
+ASSEMBLIES = {
+    'Cabinet',
+    'Front panel',
+    'Platform',
+    'Chassis',
+    'Diablo 31',
+    'Monitor base',
+    'Monitor',
+    'Keyboard',
+    'Keyboard cable',
+    'Mouse',
+    'Mouse cable',
+    'Keyset',
+    'Keyset cable',
+}
 CARD_LAYOUTS = json.loads((pathlib.Path(__file__).parents[1] / 'card-layouts.json').read_text())
+
+
+def solids(name):
+    item = bpy.data.objects[name]
+    below = [solid for child in item.children if child.name not in ASSEMBLIES for solid in solids(child.name)]
+    return [item, *below] if item.type == 'MESH' else below
+
+
+def corners_of(item):
+    return [item.matrix_world @ vertex.co * 1000 for vertex in item.data.vertices]
+
+
+def crossings(assemblies, moved=None):
+    bpy.context.view_layer.update()
+    moved = moved or {}
+    placed = [(name, Solid(item, moved.get(name, (0, 0, 0)))) for name in sorted(assemblies) for item in solids(name)]
+    return {
+        tuple(sorted((one.name, other.name)))
+        for (assembly, one), (another, other) in itertools.combinations(placed, 2)
+        if assembly != another and one.crosses(other)
+    }
+
+
+class Solid:
+    TOUCH = 0.5
+
+    def __init__(self, item, moved):
+        corners = np.array(corners_of(item)) + moved
+        self.name = re.sub(r'\.\d+$', '', item.name)
+        self.low, self.high = corners.min(0), corners.max(0)
+        self.surface = BVHTree.FromPolygons(corners.tolist(), [tuple(face.vertices) for face in item.data.polygons])
+
+    def crosses(self, other):
+        shared = np.minimum(self.high, other.high) - np.maximum(self.low, other.low)
+        return shared.min() > self.TOUCH and bool(self.surface.overlap(other.surface))
 
 
 def extent(name):
     bpy.context.view_layer.update()
-    corners = []
-    stack = [bpy.data.objects[name]]
-    while stack:
-        item = stack.pop()
-        stack += item.children
-        if item.type == 'MESH':
-            corners += [item.matrix_world @ v.co * 1000 for v in item.data.vertices]
+    corners = [corner for item in solids(name) for corner in corners_of(item)]
     return [(min(c[i] for c in corners), max(c[i] for c in corners)) for i in range(3)]
 
 
@@ -54,7 +102,7 @@ class ModelTest(unittest.TestCase):
         self.assertSize('Keyset', (140, 146, 38), 4)
 
     def test_drive_has_the_size_of_its_manual(self):
-        self.assertSize('Diablo body', (17.5 * 25.4 + 22, None, None), 3)
+        self.assertSize('Diablo body', (17.5 * 25.4 + 6, None, None), 3)
         self.assertAlmostEqual(6.875 * 25.4, extent('Diablo body')[2][1] - extent('Diablo body')[2][0], delta=6)
 
     def test_chassis_and_drive_fit_inside_the_cabinet(self):
@@ -77,6 +125,28 @@ class ModelTest(unittest.TestCase):
             self.assertLess(y1, keyboard_front, name)
             self.assertAlmostEqual(m.CABINET_HEIGHT, z0, delta=0.5, msg=name)
         self.assertLess(extent('Keyset')[0][1], extent('Mouse')[0][0])
+
+    def test_nothing_goes_through_anything_else_closed_or_while_it_opens(self):
+        joined = {
+            ('Monitor cable', 'Monitor shell'),
+            ('Monitor shell', 'Pedestal'),
+            ('Keyboard cable', 'Keyboard shell'),
+            ('Keyset cable', 'Keyset hood'),
+            ('Keyset cable', 'Keyset tray'),
+            ('Mouse cable', 'Mouse shell'),
+        }
+        self.assertEqual(set(), crossings(ASSEMBLIES) - joined)
+        for way in (0.25, 0.5, 0.75, 1):
+            opened = {'Chassis': (0, -330 * way, 0), 'Diablo 31': (0, -250 * way, 0)}
+            self.assertEqual(set(), crossings(ASSEMBLIES - {'Front panel'}, opened) - joined, way)
+
+    def test_what_moves_or_shows_inside_has_room(self):
+        spindle = {('Platter', 'Spindle'), ('Platter hub', 'Spindle')}
+        self.assertEqual(set(), crossings({'Cartridge', 'Diablo body'}) - spindle)
+        self.assertEqual(set(), crossings({'Cathode ray tube', 'Monitor electronics'}))
+        self.assertEqual(set(), crossings({'Base inside', 'Base shell'}))
+        self.assertEqual(set(), crossings({'Head positioner', 'Diablo boards'}))
+        self.assertEqual(set(), crossings({'Head positioner', 'Diablo rear'}))
 
     def test_wheels_stand_on_the_floor(self):
         self.assertAlmostEqual(m.FLOOR, extent('Platform')[2][0], delta=0.5)

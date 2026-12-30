@@ -41,7 +41,7 @@ def body(whole):
         part(whole, 'Diablo side', wall if sign < 0 else wall.mirrored(), 'ear metal')
         rail = box(-HALF, -HALF + 18, -20, BACK - 40, 528, 535)
         part(whole, 'Diablo top rail', rail if sign < 0 else rail.mirrored(), 'aluminium', 1)
-        slide = box(-HALF - 11, -HALF - 1, -10, BACK, LOW + 30, LOW + 74)
+        slide = box(-HALF - 3, -HALF + 1, -10, BACK, LOW + 30, LOW + 74)
         part(whole, 'Rack slide', slide if sign < 0 else slide.mirrored(), 'steel', 1.5)
         posts = [box(-HALF + 2, -HALF + 14, y, y + 12, LOW + 96, 528) for y in (-10, 250, BACK - 56)]
         post = merged(posts)
@@ -55,7 +55,7 @@ def body(whole):
         'panel black',
     )
     for sign in (-1, 1):
-        ramp = [(-HALF + 8, 60), (-HALF + 70, 60), (-HALF + 24, 190), (-HALF + 120, 330), (-HALF + 8, 330)]
+        ramp = [(-HALF + 8, 60), (-HALF + 42, 60), (-HALF + 20, 190), (-HALF + 114, 330), (-HALF + 8, 330)]
         guard = prism(ramp, DECK - 30, DECK + 42)
         part(whole, 'Dust cover', guard if sign < 0 else guard.mirrored(), 'panel black', 4)
     part(whole, 'Spindle motor', cylinder('z', (*SPINDLE, LOW + 8), 60, 62, 40), 'ear metal', 2)
@@ -136,7 +136,7 @@ def mechanism(whole):
                 (-20, y - 30, DECK + 20),
                 (-60 - 5 * i, y - 10, DECK + 40),
                 (-110 - 4 * i, y + 40, DECK + 10),
-                (-150, y + 90, DECK - 30),
+                (-138, y + 58, DECK - 30),
             ],
             1.3,
             6,
