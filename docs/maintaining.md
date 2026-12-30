@@ -47,7 +47,8 @@ you close a batch. It stops at the first abort of the app.
 
 ## The Java SDK
 
-`java/InterimSDK` is generated, never edited by hand. These scripts need Babel, and the formatter's libraries, BrownieLibs, by default next to the checkout:
+`java/InterimSDK/src` is generated, never edited by hand. `java/InterimSDK/src-by-hand` has the Java of the few classes of `cpp/InterimPlatform` that use
+files or zlib (`WRITTEN_IN_JAVA` in `InterimBabel.java`): same package, names and methods as Babel would give them. These scripts need Babel, and the formatter's libraries, BrownieLibs, by default next to the checkout:
 
 | Script | What |
 |---|---|

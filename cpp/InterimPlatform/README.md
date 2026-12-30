@@ -1,7 +1,7 @@
 # InterimPlatform
 
 Native C++ shared by the hosts and the tests: the code a platform needs and the core only sees through its interfaces.
-Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder, and the code here may use the whole standard
+Babel converts `cpp/Interim`, `cpp/InterimShared` and `cpp/InterimHost`, never this folder, and the code here may use the whole standard
 library (files, exceptions).
 
 - `files/`: `PROMImageFiles` reads the PROM images that `PROMImages` gives to the core; `DiskPackFile` reads a `.dsk`

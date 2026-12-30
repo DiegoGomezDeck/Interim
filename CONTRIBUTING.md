@@ -24,7 +24,7 @@ unit tests: `./test.sh`. Those that need them are skipped, with a message.
 - **English** in the code, the tests, the documents and the commit messages.
 - **The hardware as it was.** When you change what is emulated, say which source shows it. The [reference](docs/reference.md#sources) ranks them:
   the original ROMs and disks, then the original documentation, then other emulators. `./fetch-documentation.sh` downloads the schematics and manuals, about 400 MB.
-- **The core stays portable.** `cpp/Interim` and `cpp/InterimShared` are written in the subset of C++ that Babel converts to Java, with no platform code. You do not need Babel, nor to
+- **The core stays portable.** `cpp/Interim`, `cpp/InterimShared` and `cpp/InterimHost` are written in the subset of C++ that Babel converts to Java, with no platform code. You do not need Babel, nor to
   touch `java/InterimSDK`: the maintainer generates it again after the merge.
 - **The documents too.** Update the README, the pages in `docs/` and the help of the demos that your change touches. The general texts of the apps
   too: [when something new lands](resources/help/README.md#when-something-new-lands).

@@ -9,7 +9,9 @@ BABEL_CP="${BABEL_HOME}/bin:${BABEL_HOME}/lib/javax.json-1.1.4.jar:${BABEL_HOME}
 CLASSES="${BABEL_DIR}/bin"
 SDK_PACKAGE="java/InterimSDK/src/com/consultar/interim"
 SHARED_PACKAGE="${SDK_PACKAGE}/shared"
-CONVERTED_FOLDERS="cpp/Interim cpp/InterimShared"
+HOST_PACKAGE="${SDK_PACKAGE}/host"
+PLATFORM_PACKAGE="${SDK_PACKAGE}/platform"
+CONVERTED_FOLDERS="cpp/Interim cpp/InterimShared cpp/InterimHost cpp/InterimPlatform"
 
 rm -rf "${CLASSES}"
 mkdir -p "${CLASSES}"
@@ -19,6 +21,10 @@ headerOf() {
    local java="$1" source
    if [[ "${java}" == "${SHARED_PACKAGE}/"* ]]; then
       source="cpp/InterimShared/${java#"${SHARED_PACKAGE}/"}"
+   elif [[ "${java}" == "${HOST_PACKAGE}/"* ]]; then
+      source="cpp/InterimHost/${java#"${HOST_PACKAGE}/"}"
+   elif [[ "${java}" == "${PLATFORM_PACKAGE}/"* ]]; then
+      source="cpp/InterimPlatform/${java#"${PLATFORM_PACKAGE}/"}"
    else
       source="cpp/Interim/${java#"${SDK_PACKAGE}/"}"
    fi

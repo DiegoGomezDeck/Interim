@@ -130,12 +130,12 @@ the C++ tests.
 | `cpp/Interim` | The core, which Babel converts |
 | [`cpp/InterimShared`](cpp/InterimShared/README.md) | The runs every host and the Java SDK share: the run file, its JSON and the run lists, which Babel converts too |
 | [`cpp/InterimPlatform`](cpp/InterimPlatform/README.md) | File Adapters and platform code the hosts and tests share |
-| [`cpp/InterimHost`](cpp/InterimHost/README.md) | Native C++ every host shares: sessions, rooms, input pacing, activity, panel layout |
+| [`cpp/InterimHost`](cpp/InterimHost/README.md) | Native C++ every host shares: sessions, rooms, input pacing, activity, panel layout; Babel converts most of it |
 | [`cpp/InterimTests`](cpp/InterimTests/README.md) | doctest unit and acceptance tests, from the command line or Xcode |
 | `cpp/InterimTools` | Native tools (`dsk-ls`, `assemble-microcode`, `alto-run`, `room-operator`, `splash-picture`) |
 | [`Emscripten`](Emscripten/README.md) | The web host |
 | [`iOS`](iOS/README.md) | The iPad and iPhone app |
-| `java/InterimSDK` | The core and the shared runs converted to Java by Babel (`com.consultar.interim`, `com.consultar.interim.shared`) |
+| `java/InterimSDK` | The core, the shared runs and the host code converted to Java by Babel (`com.consultar.interim`, its `shared`, its `host` and the snapshots of its `platform`) |
 | `java/InterimBabel` | The Babel conversion for Interim |
 | [`microcode/sieve`](microcode/sieve/README.md) | Microcode of our own for the Alto II: the sieve of Eratosthenes, with no disk and no Xerox software |
 | [`resources`](resources/README.md) | The run and room files every host reads; the PROM images of our own microcode; and the ROMs, disks and archives, fetched locally, never in git |

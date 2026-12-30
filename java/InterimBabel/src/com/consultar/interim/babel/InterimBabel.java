@@ -13,12 +13,27 @@ import com.consultar.babel.rules.*;
 
 public class InterimBabel {
 
-   private static final Path   CPP            = Paths.get("cpp");
-   private static final Path   CORE           = CPP.resolve("Interim");
-   private static final Path   SHARED         = CPP.resolve("InterimShared");
-   private static final String CORE_PACKAGE   = "com.consultar.interim";
-   private static final String SHARED_PACKAGE = CORE_PACKAGE + ".shared";
-   private static final Path   SDK_SOURCES    = Paths.get("java", "InterimSDK", "src");
+   private static final Path   CPP              = Paths.get("cpp");
+   private static final Path   CORE             = CPP.resolve("Interim");
+   private static final Path   SHARED           = CPP.resolve("InterimShared");
+   private static final Path   HOST             = CPP.resolve("InterimHost");
+   private static final Path   PLATFORM         = CPP.resolve("InterimPlatform");
+   private static final String CORE_PACKAGE     = "com.consultar.interim";
+   private static final String SHARED_PACKAGE   = CORE_PACKAGE + ".shared";
+   private static final String HOST_PACKAGE     = CORE_PACKAGE + ".host";
+   private static final String PLATFORM_PACKAGE = CORE_PACKAGE + ".platform";
+   private static final Path   SDK_SOURCES      = Paths.get("java", "InterimSDK", "src");
+
+   private static final Set<String> WITH_THREADS_OF_THE_PLATFORM = Set.of("audio/LockedAudioSink", "log/RoomLog", "room/FrameTimers", "room/LaneLock",
+         "room/LaneLocks", "room/LaneThread", "room/LaneThreads");
+   private static final Set<String> WITH_RANDOM_OF_THE_PLATFORM  = Set.of("session/DeviceRandomSource");
+   private static final Set<String> WITH_BYTES_OF_AN_IMAGE       = Set.of("screen/EightPointsRGBA", "screen/ScreenRGBA");
+   private static final Set<String> SNAPSHOTS_OF_THE_PLATFORM    = Set.of("files/InstalledPROMs", "files/PackImage", "files/TridentPackFiles", "running/RoomStart",
+         "running/RunPacks", "running/RunSession", "running/RunSessions", "running/StartFromScratch", "running/StartFromSnapshot", "snapshots/CompressedSnapshot",
+         "snapshots/KeptPROMs", "snapshots/MachineHardware", "snapshots/MachineSnapshot", "snapshots/NamedBlocks", "snapshots/OriginalPacks",
+         "snapshots/PackChanges", "snapshots/RoomFile", "snapshots/RoomSnapshot", "snapshots/RoomSnapshots", "snapshots/SnapshotContents");
+   private static final Set<String> WRITTEN_IN_JAVA              = Set.of("files/Bytes", "files/Deflater", "files/DiskPackFile", "files/Inflater",
+         "files/LocalResourceFiles", "files/PROMImageFiles", "files/ROMFolderPROMs", "files/TridentPackFile", "hashing/CRC32", "snapshots/SnapshotBytes");
 
    private static final TypeRule SORTED_MAP = TypeRule.typeRule("std::map", //
                                                                 TypeRule.javaType("java.util.Map"), //
@@ -27,7 +42,7 @@ public class InterimBabel {
 
    private static ParserOptions createParserOptions(final Path root) throws IOException {
       final List<String>      defines           = List.of();
-      final List<Path>        includes          = List.of(CORE, SHARED);
+      final List<Path>        includes          = List.of(CORE, SHARED, HOST, PLATFORM);
       final ConditionalMacros conditionalMacros = new ConditionalMacros("C_CODE", "JAVA_CODE");
       final ClangWarnings     clangWarnings     = ClangWarnings.FAIL;
       final List<String>      warningFlags      = WarningFlags.read(root.resolve(CPP.resolve("warning-flags.rsp")));
@@ -59,6 +74,12 @@ public class InterimBabel {
    }
 
    private static String javaPackageOf(final Path folder) {
+      if (folder.startsWith(HOST)) {
+         return javaPackageOf(HOST_PACKAGE, HOST.relativize(folder));
+      }
+      if (folder.startsWith(PLATFORM)) {
+         return javaPackageOf(PLATFORM_PACKAGE, PLATFORM.relativize(folder));
+      }
       if (folder.startsWith(SHARED)) {
          return javaPackageOf(SHARED_PACKAGE, SHARED.relativize(folder));
       }
@@ -85,6 +106,8 @@ public class InterimBabel {
    private static List<Path> convertedFolders(final Path root) throws IOException {
       final List<Path> folders = new ArrayList<>(foldersUnder(root, CORE));
       folders.addAll(foldersUnder(root, SHARED));
+      folders.addAll(foldersUnder(root, HOST));
+      folders.addAll(foldersUnder(root, PLATFORM));
       return folders;
    }
 
@@ -97,7 +120,27 @@ public class InterimBabel {
    }
 
    private static List<Path> sourcesOf(final Path root, final Path folder) throws IOException {
-      return ProjectSources.of(root.resolve(folder));
+      return ProjectSources.of(root.resolve(folder)).stream().filter(source -> isConverted(root, source)).collect(Collectors.toList());
+   }
+
+   private static boolean isConverted(final Path root, final Path source) {
+      if (source.startsWith(root.resolve(PLATFORM))) {
+         return SNAPSHOTS_OF_THE_PLATFORM.contains(nameIn(root.resolve(PLATFORM), source));
+      }
+      if (!source.startsWith(root.resolve(HOST))) {
+         return true;
+      }
+      final String name = nameIn(root.resolve(HOST), source);
+      return Stream.of(WITH_THREADS_OF_THE_PLATFORM, WITH_RANDOM_OF_THE_PLATFORM, WITH_BYTES_OF_AN_IMAGE)
+                   .noneMatch(names -> names.contains(name));
+   }
+
+   private static String nameIn(final Path top, final Path source) {
+      return top.relativize(source).toString().replace(File.separatorChar, '/').replaceFirst("\\.[ch]pp$", "");
+   }
+
+   private static List<Path> headersWrittenInJava(final Path root) {
+      return WRITTEN_IN_JAVA.stream().sorted().map(name -> root.resolve(PLATFORM).resolve(name + ".hpp")).collect(Collectors.toList());
    }
 
    private static List<Path> sourcesOutside(final Path root, final List<Path> folders, final Path folder) throws IOException {
@@ -107,6 +150,7 @@ public class InterimBabel {
             sources.addAll(sourcesOf(root, each));
          }
       }
+      sources.addAll(headersWrittenInJava(root));
       return sources;
    }
 
@@ -143,7 +187,7 @@ public class InterimBabel {
       System.out.println("-----------------");
 
       if (args.length < 1) {
-         throw new RuntimeException("Usage: InterimBabel <Interim root folder> [<core or shared folder>...]");
+         throw new RuntimeException("Usage: InterimBabel <Interim root folder> [<core, shared or host folder>...]");
       }
 
       final Path       root    = Paths.get(args[0]).toAbsolutePath().normalize();

@@ -18,7 +18,7 @@ failIfJavaIsNotFormatted() {
 compileJava() {
    rm -rf "${SDK_CLASSES}"
    mkdir -p "${SDK_CLASSES}"
-   javac -encoding UTF-8 -Xlint:all -Werror -d "${SDK_CLASSES}" $(find "${SDK_SOURCES}" -name '*.java') || return
+   javac -encoding UTF-8 -Xlint:all -Werror -d "${SDK_CLASSES}" $(find "${SDK_SOURCES}" "${SDK_SOURCES_BY_HAND}" -name '*.java') || return
    echo "Java SDK compiled into ${SDK_CLASSES}"
 }
 
@@ -33,7 +33,7 @@ failIfSdkIsStale() {
 
 failIfConvertedSourcesAreNotCommitted() {
    local uncommitted
-   uncommitted="$(git -C "${ROOT}" status --porcelain -- cpp/Interim cpp/InterimShared)" || return
+   uncommitted="$(git -C "${ROOT}" status --porcelain -- cpp/Interim cpp/InterimShared cpp/InterimHost)" || return
    if [ -n "${uncommitted}" ]; then
       echo "${uncommitted}"
       echo "The Java SDK comes from this C++, which is not committed: commit it or put it aside, then run ./update-java-sdk.sh again."

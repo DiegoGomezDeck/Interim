@@ -1,7 +1,6 @@
 # Porting Interim
 
-How to bring Interim to a new computer or toolkit. It says only what a port has already checked, so it is short: today, one Alto in one window, as
-the Java desktop does.
+How to bring Interim to a new computer or toolkit. It says only what a port has already checked, so it is short: today, one Alto in one window.
 
 - [What you get and what you write](#what-you-get-and-what-you-write)
 - [Open an Alto](#open-an-alto)
@@ -75,5 +74,5 @@ What `showSpeed` and `showActivity` receive is valid during the call. To show it
 
 - A `RoomFocus` of several Altos starts with none focused: until `focus` is called, everything typed goes nowhere, and no error says so.
 - Without `handOverMotion()`, the mouse does not move.
-- If the session steps in another thread than the one of the events, the step has to take the same `RoomLock` as `RoomInput`. In the Java desktop both run in the event thread.
+- If the session steps in another thread than the one of the events, the step has to take the same `RoomLock` as `RoomInput`.
 - `mouseMoved` and `handOverMotion` have to run in the same thread: they take no lock between them.

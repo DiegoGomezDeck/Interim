@@ -4,7 +4,8 @@ Native C++ every host shares: the web page (`Emscripten/`), the iOS app and a Ja
 `Alto` at real time, measures its speed, takes its screen to RGBA pixels, its sound to an audio output's levels and its
 activity to a panel, with no browser, UIKit or Java API: what is particular to a platform stays in its host
 (`Emscripten/InterimEmscripten/InterimEmscripten/` for the browser).
-Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
+Babel converts it too (`com.consultar.interim.host`), except the classes that `InterimBabel` names: the ones with threads, random numbers or bytes of an
+image, which each platform has its own way for.
 
 - Session (`session/`): `InterimSession` (Facade) holds the core's `Alto`, built from the PROM images, `AltoSystem`, control RAM, Ethernet host address and `AltoBoards`
   (the Trident controller, the Orbit) of a run (it holds the ROMs, `InputDevices`, their `PacedInput`, `AudioDAC`, main memory

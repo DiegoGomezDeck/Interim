@@ -12,16 +12,20 @@ RUNS="${SANDBOX}/runs"
 STARTED_TOGETHER="${SANDBOX}/started-together"
 SDK_CPU="${REPO}/java/InterimSDK/src/com/consultar/interim/cpu"
 SDK_SHARED="${REPO}/java/InterimSDK/src/com/consultar/interim/shared"
+SDK_ROOM="${REPO}/java/InterimSDK/src/com/consultar/interim/host/room"
+SDK_SNAPSHOTS="${REPO}/java/InterimSDK/src/com/consultar/interim/platform/snapshots"
 
 trap 'rm -rf "${SANDBOX}"' EXIT
 
 buildRepo() {
-   mkdir -p "${REPO}/java/InterimBabel/src" "${REPO}/cpp/Interim/words" "${REPO}/cpp/Interim/cpu" "${REPO}/cpp/Interim/disk" "${REPO}/cpp/InterimShared"
+   mkdir -p "${REPO}/java/InterimBabel/src" "${REPO}/cpp/Interim/words" "${REPO}/cpp/Interim/cpu" "${REPO}/cpp/Interim/disk" "${REPO}/cpp/InterimShared" \
+      "${REPO}/cpp/InterimHost/room" "${REPO}/cpp/InterimPlatform/snapshots"
    cp "${ROOT}/java/InterimBabel/convert.sh" "${REPO}/java/InterimBabel/"
    touch "${REPO}/java/InterimBabel/src/InterimBabel.java" "${REPO}/cpp/Interim/words/Word16.cpp" "${REPO}/cpp/Interim/cpu/ALU.hpp" "${REPO}/cpp/Interim/disk/DiskController.cpp" \
-      "${REPO}/cpp/InterimShared/Run.hpp"
-   mkdir -p "${SDK_CPU}" "${SDK_SHARED}"
-   touch "${SDK_CPU}/ALU.java" "${SDK_CPU}/RemovedFromCore.java" "${SDK_SHARED}/Run.java" "${SDK_SHARED}/RemovedFromShared.java"
+      "${REPO}/cpp/InterimShared/Run.hpp" "${REPO}/cpp/InterimHost/room/RoomInput.hpp" "${REPO}/cpp/InterimPlatform/snapshots/NamedBlocks.hpp"
+   mkdir -p "${SDK_CPU}" "${SDK_SHARED}" "${SDK_ROOM}" "${SDK_SNAPSHOTS}"
+   touch "${SDK_CPU}/ALU.java" "${SDK_CPU}/RemovedFromCore.java" "${SDK_SHARED}/Run.java" "${SDK_SHARED}/RemovedFromShared.java" \
+      "${SDK_ROOM}/RoomInput.java" "${SDK_ROOM}/RemovedFromHost.java" "${SDK_SNAPSHOTS}/NamedBlocks.java" "${SDK_SNAPSHOTS}/RemovedFromPlatform.java"
 }
 
 installFakeJava() {
@@ -75,8 +79,8 @@ output="$(runConvert)" || status=$?
 [ "${status}" -eq 0 ] && [ "$(grep -c '^javac$' "${RUNS}")" == "1" ] && passed=yes || passed=no
 report "${passed}" "compiles InterimBabel once" "status ${status}, runs: $(cat "${RUNS}")"
 
-[ "$(grep '^end ' "${RUNS}" | sort | tr '\n' ' ')" == "end cpp/Interim/cpu end cpp/Interim/disk end cpp/Interim/words end cpp/InterimShared " ] && passed=yes || passed=no
-report "${passed}" "converts every core folder and the shared runs folder, cpp/InterimShared, each in its own Babel run" "runs: $(cat "${RUNS}")"
+[ "$(grep '^end ' "${RUNS}" | sort | tr '\n' ' ')" == "end cpp/Interim/cpu end cpp/Interim/disk end cpp/Interim/words end cpp/InterimHost/room end cpp/InterimPlatform/snapshots end cpp/InterimShared " ] && passed=yes || passed=no
+report "${passed}" "converts every folder of the core, of the shared runs, cpp/InterimShared, of cpp/InterimHost and of cpp/InterimPlatform, each in its own Babel run" "runs: $(cat "${RUNS}")"
 
 [ "$(sed -n 2,4p "${RUNS}" | grep -c '^start ')" == "3" ] && passed=yes || passed=no
 report "${passed}" "runs as many folders' conversions at the same time as CONVERSION_JOBS says, whatever the cores" "runs: $(cat "${RUNS}")"
@@ -95,6 +99,18 @@ report "${passed}" "removes the SDK's shared Java files whose C++ header is gone
 
 grep -qx "Removed java/InterimSDK/src/com/consultar/interim/shared/RemovedFromShared.java: no cpp/InterimShared/RemovedFromShared.hpp" <<< "${output}" && passed=yes || passed=no
 report "${passed}" "says which shared Java files it removes and why" "${output}"
+
+[ ! -e "${SDK_ROOM}/RemovedFromHost.java" ] && [ -e "${SDK_ROOM}/RoomInput.java" ] && passed=yes || passed=no
+report "${passed}" "removes the SDK's host Java files whose C++ header is gone from cpp/InterimHost, and keeps the others" "$(ls "${SDK_ROOM}")"
+
+grep -qx "Removed java/InterimSDK/src/com/consultar/interim/host/room/RemovedFromHost.java: no cpp/InterimHost/room/RemovedFromHost.hpp" <<< "${output}" && passed=yes || passed=no
+report "${passed}" "says which host Java files it removes and why" "${output}"
+
+[ ! -e "${SDK_SNAPSHOTS}/RemovedFromPlatform.java" ] && [ -e "${SDK_SNAPSHOTS}/NamedBlocks.java" ] && passed=yes || passed=no
+report "${passed}" "removes the SDK's platform Java files whose C++ header is gone from cpp/InterimPlatform, and keeps the others" "$(ls "${SDK_SNAPSHOTS}")"
+
+grep -qx "Removed java/InterimSDK/src/com/consultar/interim/platform/snapshots/RemovedFromPlatform.java: no cpp/InterimPlatform/snapshots/RemovedFromPlatform.hpp" <<< "${output}" && passed=yes || passed=no
+report "${passed}" "says which platform Java files it removes and why" "${output}"
 
 status=0
 output="$(FAILING_FOLDER=cpp/Interim/disk runConvert)" || status=$?
