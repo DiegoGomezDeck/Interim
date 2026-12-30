@@ -16,9 +16,10 @@ public final class LobbyCards_JavaDesktop extends JPanel implements Scrollable {
    private static final String RUNS_HELP        = "One Alto";
 
    private final transient Lobby_JavaDesktop                _lobby;
-   private final transient List<LobbyCardPanel_JavaDesktop> _cards = new ArrayList<>();
-   private final LobbyCaption_JavaDesktop                   _rooms = new LobbyCaption_JavaDesktop(ROOMS, ROOMS_HELP);
-   private final LobbyCaption_JavaDesktop                   _runs  = new LobbyCaption_JavaDesktop(RUNS, RUNS_HELP);
+   private final transient List<LobbyCardPanel_JavaDesktop> _cards  = new ArrayList<>();
+   private final transient PictureLoader_JavaDesktop        _loader = new BackgroundPictureLoader_JavaDesktop();
+   private final LobbyCaption_JavaDesktop                   _rooms  = new LobbyCaption_JavaDesktop(ROOMS, ROOMS_HELP);
+   private final LobbyCaption_JavaDesktop                   _runs   = new LobbyCaption_JavaDesktop(RUNS, RUNS_HELP);
 
    public LobbyCards_JavaDesktop(final Lobby_JavaDesktop lobby, final Consumer<String> onChoice) {
       super(new LobbyCardsLayout_JavaDesktop());
@@ -34,7 +35,7 @@ public final class LobbyCards_JavaDesktop extends JPanel implements Scrollable {
    private void addCards(final int first, final int end, final Consumer<String> onChoice) {
       for (int demo = first; demo < end; demo++) {
          final String                     argument = _lobby.argumentOf(demo);
-         final LobbyCardPanel_JavaDesktop card     = new LobbyCardPanel_JavaDesktop(_lobby.card(demo), _lobby.traitsOf(demo), () -> onChoice.accept(argument));
+         final LobbyCardPanel_JavaDesktop card     = new LobbyCardPanel_JavaDesktop(_lobby.card(demo), _lobby.traitsOf(demo), _loader, () -> onChoice.accept(argument));
          _cards.add(card);
          add(card);
       }

@@ -25,9 +25,9 @@ public final class LobbyCardPanel_JavaDesktop extends JButton {
    private String                                     _command = "";
    private transient LobbyCardShape                   _shape   = LobbyCardShape.large(0, 0);
 
-   public LobbyCardPanel_JavaDesktop(final LobbyCard card, final String traits, final Runnable onChoice) {
+   public LobbyCardPanel_JavaDesktop(final LobbyCard card, final String traits, final PictureLoader_JavaDesktop loader, final Runnable onChoice) {
       _card      = card;
-      _thumbnail = new LobbyThumbnail_JavaDesktop(card.screenshot());
+      _thumbnail = new LobbyThumbnail_JavaDesktop(card.screenshot(), loader, this::repaint);
       _traits    = traits;
       setContentAreaFilled(false);
       setBorderPainted(false);

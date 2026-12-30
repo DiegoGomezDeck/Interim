@@ -12,12 +12,17 @@ public class LobbyThumbnail_JavaDesktop {
 
    private static final Image NONE = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
 
-   private final String _path;
-   private Image        _drawn      = null;
-   private int          _drawnWidth = 0;
+   private final String                    _path;
+   private final PictureLoader_JavaDesktop _loader;
+   private final Runnable                  _onArrival;
+   private Image                           _drawn      = NONE;
+   private int                             _drawnWidth = 0;
+   private boolean                         _isLoading  = false;
 
-   public LobbyThumbnail_JavaDesktop(final String path) {
-      _path = path;
+   public LobbyThumbnail_JavaDesktop(final String path, final PictureLoader_JavaDesktop loader, final Runnable onArrival) {
+      _path      = path;
+      _loader    = loader;
+      _onArrival = onArrival;
    }
 
    private static BufferedImage read(final String path) {
@@ -37,10 +42,17 @@ public class LobbyThumbnail_JavaDesktop {
       return new ImageIcon(screenshot.getScaledInstance(width, -1, Image.SCALE_SMOOTH)).getImage();
    }
 
+   private void arrived(final Image drawn, final int width) {
+      _drawn      = drawn;
+      _drawnWidth = width;
+      _isLoading  = false;
+      _onArrival.run();
+   }
+
    private Image imageIn(final int width) {
-      if (width != _drawnWidth) {
-         _drawn      = drawnIn(width);
-         _drawnWidth = width;
+      if (width != _drawnWidth && !_isLoading) {
+         _isLoading = true;
+         _loader.load(() -> drawnIn(width), drawn -> arrived(drawn, width));
       }
       return _drawn;
    }

@@ -26,7 +26,7 @@ class LobbyCardPanel_JavaDesktopTest {
       resources.installRun("games", fields);
       resources.installScreenshot("games.png", Color.RED);
       final Lobby_JavaDesktop lobby = resources.lobby();
-      return new LobbyCardPanel_JavaDesktop(lobby.card(0), lobby.traitsOf(0), () -> chosen++);
+      return new LobbyCardPanel_JavaDesktop(lobby.card(0), lobby.traitsOf(0), PictureLoaderFake.AT_ONCE, () -> chosen++);
    }
 
    private static Painting paintingOf(final LobbyCardPanel_JavaDesktop card) {
