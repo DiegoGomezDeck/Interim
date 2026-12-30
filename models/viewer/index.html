@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>The Xerox Alto II in 3D</title>
+    <style>
+      html, body { height: 100%; margin: 0; background: #d9d6cf; color: #26241f; font: 16px system-ui, sans-serif; }
+      body { display: flex; flex-direction: column; }
+      main { position: relative; flex: 1; min-height: 0; }
+      model-viewer { display: block; width: 100%; height: 100%; }
+      [role="status"] { position: absolute; top: 50%; right: 16px; left: 16px; margin: 0; text-align: center; pointer-events: none; }
+      [role="status"]:not(:empty) { width: fit-content; margin: 0 auto; padding: 8px 14px; border-radius: 6px; background: #f3f1ec; }
+      footer { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 12px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background: #f3f1ec; }
+      button { min-height: 44px; padding: 8px 14px; border: 1px solid #8a857a; border-radius: 6px; background: #fff; color: inherit; font: inherit; }
+      button[aria-pressed="true"] { background: #26241f; color: #fff; }
+      a { color: inherit; }
+    </style>
+    <script type="module" src="model-viewer.min.js"></script>
+  </head>
+  <body>
+    <main>
+      <model-viewer alt="A Xerox Alto II with its monitor, keyboard, mouse and keyset" camera-controls auto-rotate camera-orbit="-35deg 72deg auto" shadow-intensity="1" tone-mapping="neutral"></model-viewer>
+      <p role="status"></p>
+    </main>
+    <footer>
+      <button aria-pressed="false" data-model="alto-ii-textures">Textures</button>
+      <button aria-pressed="false" data-model="alto-ii-colors">Plain colors</button>
+      <span>The Xerox Alto II, to scale. Drag to turn it, scroll or pinch to zoom.</span>
+      <a href="https://github.com/DiegoGomezDeck/Interim/tree/main/models">About the model</a>
+      <a href="https://github.com/DiegoGomezDeck/Interim">Interim, an Alto emulator</a>
+    </footer>
+    <script>
+      const viewer    = document.querySelector("model-viewer");
+      const status    = document.querySelector("[role=status]");
+      const buttons   = document.querySelectorAll("button");
+      const addresses = new Map();
+
+      async function unpack(model) {
+        const response = await fetch(model + ".glb.gz");
+        if (!response.ok) {
+          throw new Error(response.status + " " + response.url);
+        }
+        const unpacked = response.body.pipeThrough(new DecompressionStream("gzip"));
+        return URL.createObjectURL(await new Response(unpacked).blob());
+      }
+
+      async function addressOf(model) {
+        if (!addresses.has(model)) {
+          addresses.set(model, await unpack(model));
+        }
+        return addresses.get(model);
+      }
+
+      function press(pressed) {
+        buttons.forEach(button => button.setAttribute("aria-pressed", button === pressed));
+      }
+
+      function isPressed(button) {
+        return button.getAttribute("aria-pressed") === "true";
+      }
+
+      async function outcomeOf(model) {
+        try {
+          return { address: await addressOf(model), notice: "" };
+        }
+        catch (error) {
+          return { address: null, notice: "The model did not load. Press its button to try again." };
+        }
+      }
+
+      async function show(button) {
+        press(button);
+        status.textContent = "Loading the model…";
+        const { address, notice } = await outcomeOf(button.dataset.model);
+        if (!isPressed(button)) {
+          return;
+        }
+        status.textContent = notice;
+        if (address !== null) {
+          viewer.setAttribute("src", address);
+        }
+      }
+
+      buttons.forEach(button => button.addEventListener("click", () => show(button)));
+      show(buttons[0]);
+    </script>
+  </body>
+</html>

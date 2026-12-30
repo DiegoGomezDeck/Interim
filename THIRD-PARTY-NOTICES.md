@@ -137,6 +137,11 @@ Both belong to their owners, and Interim's license does not cover them. The `.pa
 - The programs, fonts and pictures that the screenshots and the [wallpapers](recoveries/alto/wallpapers/README.md) show.
 - The lines of PARC's programs that the `.patch` files quote: only our changes are ours.
 
+## In the page of the Alto in 3D
+
+`build-alto-viewer.sh` downloads [model-viewer](https://github.com/google/model-viewer) 4.4.0, copyright Google LLC, and puts it unmodified in the page, with its Apache License 2.0 beside it, in `model-viewer.LICENSE`.
+The library holds others, such as three.js and Lit; their notices are inside its file.
+
 ## Not in this repository
 
 The ROMs, disk images, microcode sources and documents of the Alto belong to Xerox, PARC and their authors. Apart from what is listed above, no copy of them is here: the scripts

@@ -9,6 +9,7 @@ SANDBOX="$(mktemp -d)"
 STEPS="${SANDBOX}/steps"
 BUILT="${SANDBOX}/build"
 PROGRAM="${ROOT}/models/program"
+SITE="${SANDBOX}/site"
 
 trap 'rm -rf "${SANDBOX}"' EXIT
 
@@ -35,7 +36,9 @@ runTask() {
    (
       export INTERIM_PYTHON="${SANDBOX}/python"
       export MODELS_BUILD="${BUILT}"
+      export ALTO_VIEWER="${SITE}"
       source "${ROOT}/tools/tasks.sh"
+      assembleAltoViewer() { echo "assemble $*" >> "${STEPS}"; }
       "$1"
    ) > "${SANDBOX}/output" 2>&1 && echo done || echo failed
 }
@@ -43,8 +46,9 @@ runTask() {
 installFakePython
 SETUP="-m venv ${BUILT}/python
 -m pip install --quiet --requirement ${PROGRAM}/requirements.txt"
+EXPORTING="${PROGRAM}/export.py ${BUILT} ${ROOT}/models/alto-ii-textures.blend ${ROOT}/models/alto-ii-colors.blend"
 BUILDING="${PROGRAM}/build.py ${ROOT}/resources/screenshots/smalltalk-76-dragon-curve.png ${ROOT}/models
-${PROGRAM}/export.py ${BUILT} ${ROOT}/models/alto-ii-textures.blend ${ROOT}/models/alto-ii-colors.blend"
+${EXPORTING}"
 
 answer 1 0
 assertEquals "failed" "$(runTask buildModels)" "buildModels fails when the libraries do not install"
@@ -66,5 +70,10 @@ assertEquals "${BUILDING%%$'\n'*}" "$(cat "${STEPS}")" "buildModels exports noth
 answer 0 0
 assertEquals "done" "$(runTask testModels)" "testModels runs the tests of the program"
 assertEquals "-m unittest discover --start-directory ${PROGRAM} --top-level-directory ${PROGRAM}" "$(cat "${STEPS}")" "testModels finds every test of the program"
+
+answer 0 0
+assertEquals "done" "$(runTask buildAltoViewer)" "buildAltoViewer builds the page of the Alto in 3D"
+assertEquals "${EXPORTING}
+assemble ${BUILT} ${SITE}" "$(cat "${STEPS}")" "buildAltoViewer exports the Blender files of the repository, without building them again, and assembles the page with them"
 
 exit "${FAILURES}"
