@@ -104,6 +104,7 @@ std::vector<Origin> Origins::packs() {
     assembledFrom("gateway-net-14.dsk44", CHM, "the files of gateway.dsk44, with a configuration of Interim that puts it on net 14", CHM_SITE + "Ibis/AltoGateway/.index.html"),
     good("menuedit.dsk", CHM, "Assembled by Interim: MenuEdit and three files it needs, with a program of Interim, on a copy of alto_files' bcpl.dsk.", CHM_SITE + "_cd8_/alto/.index.html"),
     good("messenger.dsk", CHM, "Assembled by Interim: Messenger and the DMT of Easter of 1981 from Bitsavers' Alto_Netboot_Files.zip, with a user.cm of Interim, on a copy of alto_files' diag.dsk.", CHM_SITE + "Io/Murray/.index.html"),
+    good("office.dsk", CHM, "Assembled by Interim: a Laurel.Profile of Interim, with the printer and the tune of new mail, on a copy of alto_files' nonprog.dsk.", ALTO_FILES_SITE),
     assembledFrom("st76-boots.dsk44", CHM, "boot files of Smalltalk-76 and of two calendars", CHM_SITE + "Filene/Smalltalk-76/.index.html"),
     assembledFrom("viewdata.dsk", CHM, "ViewData, with a table of Interim for it to draw", CHM_SITE + "_cd8_/alto/.index.html"),
     pack(TRIDENT_PACKS + "ivy.dsk300", CHM, "Made by Interim: a blank pack that Xerox's own TFU and IFS, on IFS.dsk, certified and initialized, where the users of the demos were created and the documents of Poppy and the photographs, from the PARC archive, were stored.",

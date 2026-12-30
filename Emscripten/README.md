@@ -536,6 +536,7 @@ http://127.0.0.1:8000/room.html?room=rooms/network-names.json
 http://127.0.0.1:8000/room.html?room=rooms/network-grapevine.json
 http://127.0.0.1:8000/room.html?room=rooms/network-grapevine-mail.json
 http://127.0.0.1:8000/room.html?room=rooms/network-netexec.json
+http://127.0.0.1:8000/room.html?room=rooms/network-office.json
 http://127.0.0.1:8000/room.html?room=rooms/network-photos.json
 http://127.0.0.1:8000/room.html?room=rooms/network-poppy.json
 http://127.0.0.1:8000/room.html?room=rooms/network-print.json
@@ -608,7 +609,9 @@ NetExec loads from the Gateway, its disk starts, and the `eventRFC` of its user.
 `network-mail.json` puts the Gateway, the IFS file server Ivy (the run `ivy`), host 3, and two Alto IIs on the
 non-programmers' disk, Alan's and Adele's, on the cable: Alan writes to Adele with Laurel, Ivy keeps the message and
 Adele reads it. Laurel 6 speaks to Ivy's own mail server (MTP), not to Grapevine, because the Gateway's directory gives
-the registry `PA` one address, Ivy's mail socket. `network-poppy.json` has the same Gateway and Ivy, and two Alto IIs with the pack of the run `poppy`: Info
+the registry `PA` one address, Ivy's mail socket. `network-office.json` adds to them Spruce, the print server with its Dover (the run
+`spruce-print`), as host 4, and puts Alan and Adele on `office.dsk`, whose Laurel.Profile, from `tools/office-pack/`, names that printer, `4#`, and the tune that
+the loudspeaker plays when a letter comes. Its sixth Alto, the run `gypsy` with its daisy wheel, is not on the cable. `network-poppy.json` has the same Gateway and Ivy, and two Alto IIs with the pack of the run `poppy`: Info
 brings `[Ivy]<Poppy>Documentation.Root` over the cable, and its links name other files of Ivy. Poppy writes a new link only in
 the local copy of the index, `IvyPoppyDocumentation.Root$+`, and `Ftp` stores that one on Ivy. `network-photos.json` has Ivy with no Gateway, and an Alto II with the pack of the run `alto-boots`, whose
 `ShowAIS.boot` reads `[Ivy]<AIS>parc.ais` and the other photographs from Ivy as it draws them: with no Gateway there are no names, so it connects to the address, `3#`. In every room with a cable, the card of each Alto says what that Alto does

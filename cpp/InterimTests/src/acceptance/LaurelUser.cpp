@@ -9,6 +9,7 @@ static const int BODY_X        = 95;
 static const int DELIVER_X     = 515;
 static const int NEW_MAIL_X    = 255;
 static const int DISPLAY_X     = 88;
+static const int HARDCOPY_X    = 510;
 static const int UPPER_MENU_Y  = 73;
 static const int MIDDLE_MENU_Y = 253;
 static const int LOWER_MENU_Y  = 517;
@@ -60,6 +61,13 @@ void LaurelUser::readNewMail() {
   _roomRun->runFor(MAIL_CYCLES);
   invoke(DISPLAY_X, MIDDLE_MENU_Y);
   _roomRun->runFor(MAIL_CYCLES);
+}
+
+void LaurelUser::hardcopy() {
+  invoke(HARDCOPY_X, MIDDLE_MENU_Y);
+  _roomRun->runFor(MAIL_CYCLES);
+  invoke(HARDCOPY_X, MIDDLE_MENU_Y);
+  _roomRun->runFor(PRINT_CYCLES);
 }
 
 void LaurelUser::click(MouseButton button, int x, int y) {

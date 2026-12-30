@@ -15,6 +15,7 @@ private:
   static const long long TYPING_CYCLES = 25000000;
   static const long long FORM_CYCLES   = 20000000;
   static const long long MAIL_CYCLES   = 120000000;
+  static const long long PRINT_CYCLES  = 500000000;
 
   CabledRoomRun* const _roomRun;
   CabledStation* const _alto;
@@ -39,6 +40,8 @@ public:
   void deliver(const std::string& subject, const std::string& to, const std::string& letter);
 
   void readNewMail();
+
+  void hardcopy();
 
 };
 

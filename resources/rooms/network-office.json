@@ -1,0 +1,119 @@
+{
+  "name": "An office with all its machines (network-office)",
+  "description": "Six Altos with much of what Xerox plugged into them. Alan writes to Adele, her loudspeaker plays when the letter comes, and she prints it on the Dover laser printer. Ivy keeps the mail on a Trident disk, and beside them Gypsy, with no cable, prints on its daisy wheel",
+  "help": "Alan writes to Adele, and she prints his letter. Before the first time, make Ivy's disk in the repository, as no archive has it: run `./fetch-resources.sh` and then `./build-ivy-pack.sh`, once; the second one takes from 7 to 25 minutes. Click or tap an Alto to type on it. 1. On the Gateway type `Install`, press `n`, without Return, type your name and a name for the disk, and press `n`. Once it has booted again type `RunMesa Gateway`. 2. On Ivy type `SetTime/mz`, the date `22-Dec-84 12:00` and the zone `-1`, and then `IFS`. 3. On Spruce type `Spruce Server`. 4. On Alan and on Adele type `Login`, the name and the password `alto`. 5. Once the Gateway shows its last lines, HostWatcher and TimeChecker, type `Laurel` on both. 6. On Alan fill in a New form for Adele and click Deliver. 7. In five minutes at most Adele's loudspeaker plays: click New mail, Display, Hardcopy and Hardcopy again, and the Dover prints the letter. 8. On Gypsy type `12/18 1200` and `gypsy`, write, and press Printer and Start.",
+  "screenshot": "screenshots/network-office.png",
+  "topics": ["office", "network"],
+  "snapshots": [
+    {
+      "label": "Everything is running: only the letter is left",
+      "name": "Office open",
+      "file": "snapshots/network-office.snapshot",
+      "help": "Ivy serves the mail, Spruce the printer, the Gateway is in operation, Alan and Adele have Laurel open, and Gypsy shows its File Cabinet: only the letter is left. Click or tap an Alto to type on it."
+    }
+  ],
+  "machines": [
+    {
+      "label": "Gateway",
+      "name": "Mesa Alto Gateway of 21-Jun-82 (gateway)",
+      "description": "The Mesa Alto Gateway of 21 June 1982 by Murray and HGM, on the Diablo 44 that NewGatewayDisk.cm describes: host 1 on net 1, a boot server for the 43 Alto boot files that Brio served, Breath of Life, gateway information and a time server for Madrid (needs the 3K control RAM)",
+      "help": "The Alto OS of this pack is not installed: type `Install`, answer `n` to the long installation dialog, give your name, as `museum`, and a disk name, as `Gateway`, and answer `n` to the password, and the Alto boots again. Then `InstallSwat` installs Swat, the debugger the Gateway falls into on an error, and `RunMesa Gateway` starts the Gateway: after a minute or two it says it is in operation and lists its 43 boot files. It reads NewGateway.txt, its parameter file, which says it is host 1, the hostAddress of this run. With no other time server on the net the date stays unknown, so its time server does not answer yet. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Install the OS", "text": "Install"},
+        {"label": "Your name", "text": "museum"},
+        {"label": "Name of the disk", "text": "Gateway"},
+        {"label": "Start the Gateway", "text": "RunMesa Gateway"}
+      ],
+      "screenshot": "screenshots/gateway.png",
+      "controlRAM": "3K",
+      "hostAddress": "1",
+      "drive0": "disks/diablo/good/gateway.dsk44",
+      "drive1": null
+    },
+    {
+      "label": "Ivy, mail",
+      "name": "IFS file and mail server Ivy (ivy)",
+      "description": "The Interim File System 1.38.1 of 1984, a file and mail server on a Trident T-300 with the users Alan and Adele, as host 3",
+      "help": "Type `SetTime/mz`, the date `22-Dec-84 12:00` and the zone `-1`: IFS runs only with a clock near its own year, 1984. Then type `IFS`: the screen goes black, with IFS in the cursor, and it serves files, mail, names and the time to the other Altos on its cable, with nothing to show here. Its users are System, with the password IFS, and Alan and Adele, with the password alto. No archive has its pack: before the first time run `./fetch-resources.sh` and then `./build-ivy-pack.sh` in the repository, once, from 7 to 25 minutes, where the original TFU and IFS certify a blank T-300 and make its file system. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Set the date", "text": "SetTime/mz"},
+        {"label": "A date near 1984", "text": "22-Dec-84 12:00"},
+        {"label": "Time zone", "text": "-1"},
+        {"label": "Start IFS", "text": "IFS"}
+      ],
+      "screenshot": "screenshots/ivy.png",
+      "controlRAM": "1K",
+      "hostAddress": "3",
+      "drive0": "disks/diablo/good/IFS.dsk",
+      "drive1": null,
+      "trident0": "disks/trident/ivy.dsk300"
+    },
+    {
+      "label": "Alan",
+      "name": "Non-programmers' disk, for the office (office)",
+      "description": "The non-programmers' disk with a Laurel.Profile of ours, which names the printer and the tune of new mail, and a loudspeaker to play it",
+      "help": "Alan writes the letter. Type `Login`, and at `User Name:` type `Alan` and at `Password:` `alto`, with Return after each. Once Ivy runs IFS and the Gateway shows its last lines, type `Laurel`: in about a minute and a half, the first time, it says `Mailbox empty`. Click RED (left) on `New form`. `Topic` is already selected: press R, type the subject and press Esc. Click YELLOW (middle, or Option+click, Alt+click) on `Recipients`, press R, type `Adele` and press Esc, and do the same on `Message`, with your letter. Click YELLOW on `CopiesTo` and press D, to delete it. Then click RED on `Deliver`: it says `delivered`. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Sign in", "text": "Login"},
+        {"label": "User name", "text": "Alan"},
+        {"label": "Password", "text": "alto"},
+        {"label": "Start Laurel", "text": "Laurel"}
+      ],
+      "screenshot": "screenshots/non-programmer-disk.png",
+      "controlRAM": "1K",
+      "drive0": "disks/diablo/good/office.dsk",
+      "drive1": null,
+      "hostAddress": "101",
+      "utilityPort": "loudspeaker"
+    },
+    {
+      "label": "Adele",
+      "name": "Non-programmers' disk, for the office (office)",
+      "description": "The non-programmers' disk with a Laurel.Profile of ours, which names the printer and the tune of new mail, and a loudspeaker to play it",
+      "help": "Adele reads the letter. Type `Login`, and at `User Name:` type `Adele` and at `Password:` `alto`, with Return after each. Once Ivy runs IFS and the Gateway shows its last lines, type `Laurel`: in about a minute and a half, the first time, it says `Mailbox empty`. Laurel looks for mail every five minutes: when Alan's letter is there the loudspeaker plays, and above her name it says `You have new mail`. Click RED (left) on `New mail`, in the top bar, and then on `Display`, in the middle bar, to read it. To print it, click RED on `Hardcopy`, at the right of the middle bar, and once more on the `Hardcopy` that comes in its place. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Sign in", "text": "Login"},
+        {"label": "User name", "text": "Adele"},
+        {"label": "Password", "text": "alto"},
+        {"label": "Start Laurel", "text": "Laurel"}
+      ],
+      "screenshot": "screenshots/non-programmer-disk.png",
+      "controlRAM": "1K",
+      "drive0": "disks/diablo/good/office.dsk",
+      "drive1": null,
+      "hostAddress": "102",
+      "utilityPort": "loudspeaker"
+    },
+    {
+      "label": "Spruce, printer",
+      "name": "Spruce prints align.press (spruce-print)",
+      "description": "Spruce print server on two Diablo packs, with the Orbit board and a Dover printer",
+      "help": "Spruce is the print server. Type `Spruce Server` and Return, and leave it running: there is nothing else to type here. It says `Spooling and Printing`, and soon after Adele prints, `Printing Complete`. The Dover prints 2 sheets, the letter and Spruce's break page, which this card shows, to keep as PDF, or as PNG on the web. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start the print server", "text": "Spruce Server"}
+      ],
+      "screenshot": "screenshots/spruce-print.png",
+      "controlRAM": "1K",
+      "printer": "dover",
+      "drive0": "disks/diablo/good/spruce-server-1.dsk",
+      "drive1": "disks/diablo/good/spruce-server-2.dsk",
+      "hostAddress": "4"
+    },
+    {
+      "label": "Gypsy",
+      "name": "Gypsy (gypsy)",
+      "description": "The first editor with cut, copy and paste as today, and with no modes, by Larry Tesler and Timothy Mott at PARC, in 1975, on the Alto I, with its daisy-wheel printer. It works alone, with no cable",
+      "help": "When the OS asks for the date, type `12/18 1200` and Return. At the Executive type `gypsy` and Return: the File Cabinet appears in about 15 s. Mouse: left RED. Press RED on the second Find, the one over An empty text document, then on Fetch the Working Draft: the first time each takes a few seconds. The first folder, Miscellaneous programs, opens a page for programs, with no bold. Type, and the text goes in at the caret, which RED moves. Drag with RED to select: what you type takes the place of what is selected. A double click of YELLOW, the middle button, takes a whole word. ESC cuts it to the Waste Basket, at the bottom, and Shift+ESC pastes it, as many times as you want; on the web, while the Alto has your mouse, the first press only gives it back, so press again. Ctrl+B makes it bold. File, at the top, saves the document, Drafts goes back to its folder, Printer and then Start print it, on a daisy-wheel printer whose sheets show in this card, and Quit to the Executive.",
+      "commands": [
+        {"label": "Answer the date", "text": "12/18 1200"},
+        {"label": "Gypsy", "text": "gypsy"}
+      ],
+      "screenshot": "screenshots/gypsy.png",
+      "system": "Alto I",
+      "controlRAM": "1K",
+      "utilityPort": "hytype",
+      "drive0": "disks/diablo/good/gypsy.dsk",
+      "drive1": null
+    }
+  ]
+}

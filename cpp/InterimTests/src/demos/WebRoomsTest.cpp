@@ -17,15 +17,23 @@
 #include <vector>
 
 
-TEST_CASE("The web's rooms connect their Altos with the room's cable, but for the four Smalltalks side by side") {
-  std::vector<std::string> withNoCable;
+static int altosOffTheCable(const Room& room) {
+  int off = 0;
+  for (int machine = 0; machine < room.size(); machine++) {
+    off += room.machine(machine).isOnTheRoomCable() ? 0 : 1;
+  }
+  return off;
+}
+
+TEST_CASE("The web's rooms connect all their Altos with the room's cable, but for the four Smalltalks side by side and the Gypsy of the office, which works alone") {
+  std::map<std::string, int> offTheCable;
   for (const std::string& file : RunFolderFiles(CommittedRuns::roomFolder()).fileNames()) {
-    const std::vector<RoomLane> lanes = WebRooms::room(file).lanes();
-    if (lanes.size() != 1 || !lanes[0].isOnTheRoomCable()) {
-      withNoCable.push_back(file);
+    const int off = altosOffTheCable(WebRooms::room(file));
+    if (off > 0) {
+      offTheCable[file] = off;
     }
   }
-  CHECK(withNoCable == std::vector<std::string>{ "smalltalks.json" });
+  CHECK(offTheCable == std::map<std::string, int>{ { "network-office.json", 1 }, { "smalltalks.json", 4 } });
 }
 
 TEST_CASE("The web's Smalltalk room puts Smalltalk-72 on an Alto I, Smalltalk-74 and Smalltalk-76 on an Alto II XM each and Smalltalk-80 on an Alto II XM with the 3K control RAM side by side") {
@@ -96,6 +104,12 @@ TEST_CASE("The web's network-mail room can start from a snapshot with its server
   CHECK(room.snapshots()[0].file() == "snapshots/network-mail.snapshot");
 }
 
+TEST_CASE("The web's network-office room can start from a snapshot with its servers in operation, Laurel open for both and Gypsy at its File Cabinet") {
+  const Room room = WebRooms::room("network-office.json");
+  REQUIRE(room.snapshots().size() == 1);
+  CHECK(room.snapshots()[0].file() == "snapshots/network-office.snapshot");
+}
+
 TEST_CASE("The web's network-netexec room can start from a snapshot with its Gateway in operation (rooms/network-netexec.json)") {
   const Room room = WebRooms::room("network-netexec.json");
   REQUIRE(room.snapshots().size() == 1);
@@ -162,6 +176,26 @@ TEST_CASE("The web's network-mail room puts the Mesa Alto Gateway, the IFS file 
   CHECK(room.machine(3).run().hostAddress() == 0102);
 }
 
+TEST_CASE("The web's network-office room puts the Gateway, Ivy on its Trident, Alan's and Adele's Altos with Laurel and a loudspeaker, and the print server with its two Diablos and its Dover on the room's cable, and beside them Gypsy, on an Alto I with a HyType and no cable") {
+  const Room room = WebRooms::room("network-office.json");
+  REQUIRE(room.size() == 6);
+  CHECK(room.machine(0).run().drive0() == "disks/diablo/good/gateway.dsk44");
+  CHECK(room.machine(0).run().hostAddress() == 1);
+  CHECK(room.machine(1).run().tridents()[0] == "disks/trident/ivy.dsk300");
+  CHECK(room.machine(1).run().hostAddress() == 3);
+  for (int station = 2; station < 4; station++) {
+    CHECK(room.machine(station).run().drive0() == "disks/diablo/good/office.dsk");
+    CHECK(room.machine(station).run().hasLoudspeaker());
+    CHECK(room.machine(station).run().hostAddress() == 0101 + station - 2);
+  }
+  CHECK(room.machine(4).run().drive1() == "disks/diablo/good/spruce-server-2.dsk");
+  CHECK(room.machine(4).run().printsOnDover());
+  CHECK(room.machine(4).run().hostAddress() == 4);
+  CHECK(room.machine(5).run().systemName() == "Alto I");
+  CHECK(room.machine(5).run().printsOnHyType());
+  CHECK_FALSE(room.machine(5).isOnTheRoomCable());
+}
+
 TEST_CASE("The web's network-poppy room puts the Gateway, which knows the name Ivy, the IFS file server Ivy, whose pack has the documents of Poppy, and two Alto IIs with Poppy, Alan's and Adele's, on the room's cable") {
   const Room room = WebRooms::room("network-poppy.json");
   REQUIRE(room.size() == 4);
@@ -204,8 +238,8 @@ static const std::map<std::string, std::set<std::string>> ROOMS_ABOUT = {
   {"smalltalk", {"network-smalltalk-ftp.json", "smalltalks.json"}},
   {"games", {"network-battleship.json", "network-chess.json", "network-etherwatch.json", "network-go.json", "network-maze-war.json", "network-trek.json"}},
   {"demos", {}},
-  {"office", {"network-bravo-print.json", "network-grapevine-mail.json", "network-ledger.json", "network-mail.json", "network-poppy.json", "network-print.json", "network-telesil.json", "network-tex.json"}},
-  {"network", {"network-battleship.json", "network-bravo-print.json", "network-chat.json", "network-chess.json", "network-control.json", "network-etherwatch.json", "network-go.json", "network-grapevine.json", "network-grapevine-mail.json", "network-ledger.json", "network-mail.json", "network-maze-war.json", "network-messenger.json", "network-names.json", "network-netexec.json", "network-photos.json", "network-poppy.json", "network-print.json", "network-smalltalk-ftp.json", "network-telesil.json", "network-teleswat.json", "network-tex.json", "network-trek.json", "time-server.json", "two-stations.json"}},
+  {"office", {"network-bravo-print.json", "network-grapevine-mail.json", "network-ledger.json", "network-mail.json", "network-office.json", "network-poppy.json", "network-print.json", "network-telesil.json", "network-tex.json"}},
+  {"network", {"network-battleship.json", "network-bravo-print.json", "network-chat.json", "network-chess.json", "network-control.json", "network-etherwatch.json", "network-go.json", "network-grapevine.json", "network-grapevine-mail.json", "network-ledger.json", "network-mail.json", "network-maze-war.json", "network-messenger.json", "network-names.json", "network-netexec.json", "network-office.json", "network-photos.json", "network-poppy.json", "network-print.json", "network-smalltalk-ftp.json", "network-telesil.json", "network-teleswat.json", "network-tex.json", "network-trek.json", "time-server.json", "two-stations.json"}},
   {"programming", {"network-smalltalk-ftp.json", "network-teleswat.json", "smalltalks.json"}},
   {"chips", {}},
   {"tests", {}},
@@ -311,7 +345,7 @@ TEST_CASE("The web's network-ledger room says in the help of 101 the letters of 
 }
 
 TEST_CASE("The web's rooms with the server Ivy say in their help the scripts that make the disks they need, as Ivy's comes in no archive: fetch-resources.sh and then build-ivy-pack.sh, before their first step") {
-  for (const char* file : { "network-mail.json", "network-photos.json", "network-poppy.json" }) {
+  for (const char* file : { "network-mail.json", "network-office.json", "network-photos.json", "network-poppy.json" }) {
     INFO(file);
     const std::string help      = WebRooms::room(file).help();
     const size_t      fetch     = help.find("`./fetch-resources.sh`");

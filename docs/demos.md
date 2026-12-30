@@ -230,11 +230,12 @@ of a run file, so it needs no other file. All of them run at once; a click or a 
 | `network-ledger` | Ledger turns a list of invented checks into the account book of a home, and the Dover prints it | yes |
 | `network-tex` | TeX sets a page in the Alto's fonts, another of mathematics in Knuth's Computer Modern and a line of yours, and the Dover prints them. Make its disk first, once: `./fetch-resources.sh` and then `./build-tex-pack.sh` | yes |
 | `network-mail` | Alan writes to Adele with Laurel, through an IFS file server. Make its disk first, once: `./fetch-resources.sh` and then `./build-ivy-pack.sh` | yes |
+| `network-office` | An office with all its machines, on six Altos: Alan writes to Adele with Laurel, her loudspeaker plays when the letter comes, and the Dover prints it; beside them Gypsy, with no cable, prints on its daisy wheel. Make the server's disk first, once, as for `network-mail` | yes |
 | `network-poppy` | Alan and Adele read with Poppy the documents of an IFS file server, and share a link. Make the server's disk first, once, as for `network-mail`; if you made it before it had these documents, run `./build-ivy-pack.sh` again | yes |
 | `network-photos` | An Alto shows with ShowAIS the photographs of an IFS file server. Make the server's disk first, once, as for `network-mail`; if you made it before it had the photographs, run `./build-ivy-pack.sh` again | yes |
 | `network-smalltalk-ftp` | Smalltalk-76 fetches a picture from another Alto and shows it | yes |
 
-`time-server`, `network-netexec`, `network-control`, `network-mail` and `network-poppy` can start from a [snapshot](#snapshots) with their servers ready, `network-telesil` with its two Altos connected, `network-grapevine` with its two servers running, `network-grapevine-mail` with its server running and Laurel open for both, and `smalltalks` with its four Smalltalks open.
+`time-server`, `network-netexec`, `network-control`, `network-mail` and `network-poppy` can start from a [snapshot](#snapshots) with their servers ready, `network-telesil` with its two Altos connected, `network-office` with its servers ready, Laurel open for both and Gypsy at its File Cabinet, `network-grapevine` with its two servers running, `network-grapevine-mail` with its server running and Laurel open for both, and `smalltalks` with its four Smalltalks open.
 
 ## Snapshots
 
@@ -273,6 +274,7 @@ script downloads them, as they have the packs inside; without its file a room or
 | `network-grapevine-repaired.snapshot` | The room `network-grapevine` with Chelois and Aurora running, the damaged file of the mailboxes of Chelois made again, the registry copied, and Chat at the question of the address |
 | `network-grapevine-mail.snapshot` | The room `network-grapevine-mail` with Aurora running, the registry of PARC and two users more, and Laurel open for the visitor and the curator: only the letter is left to write |
 | `network-mail.snapshot` | The room `network-mail` with its mail server and its Gateway in operation, and Laurel open for Alan and Adele: only the letter is left to write |
+| `network-office.snapshot` | The room `network-office` with its mail server, its print server and its Gateway in operation, Laurel open for Alan and Adele, and Gypsy at its File Cabinet |
 | `xmsmall.snapshot` | The run `xmsmall` with Smalltalk-76 open and the three demos Steve Jobs saw written, the first one selected: only `doit` is left |
 | `griffin-three-altos.snapshot` | The run `griffin` with the three Altos of AltoCover drawn, which takes ten minutes, to draw on top of them |
 | `simmos-ready.snapshot` | The run `simmos` with SimMOS loaded, which takes two and a half minutes, to go straight to the first gate |
