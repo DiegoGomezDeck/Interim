@@ -1,6 +1,7 @@
 function AltoTitle(machine, label, snapshotName, toggleCard, toggleAlone) {
-  var BESIDE_THE_BARS = 108;
+  var BESIDE_THE_BARS = 115;
   var BRIEF           = 350;
+  var SPEEDLESS       = 220;
   var TINY            = 150;
 
   var element = document.createElement("div");
@@ -37,7 +38,9 @@ function AltoTitle(machine, label, snapshotName, toggleCard, toggleAlone) {
 
   function showWhatFits(length, isTurned) {
     element.classList.toggle("brief", length <= BRIEF);
+    element.classList.toggle("speedless", length <= SPEEDLESS);
     element.classList.toggle("tiny", length <= TINY);
+    speed.fitIn(0);
     speed.fitIn(length - (isTurned ? text.offsetTop + text.scrollHeight : text.offsetLeft + text.scrollWidth) - BESIDE_THE_BARS);
   }
 

@@ -75,7 +75,7 @@ image, which each platform has its own way for.
   Alto: running, at the speed its `SpeedMeter` measures, with a warning below real time, or where it halted.
   `SpeedBars` keeps the last 40 `Speed`s of an Alto, one a second, for the graph in its title: a bar each, as high as its
   part of real time, whether it is below real time, and the average of the newest ones. `SpeedBarsLayout`
-  places the bars that fit and their dots, and `AltoTitleLayout` the parts of a title: the name at its start, and at its end the bars that fit, the speed now and the icon; a title with no speed gives the name two lines.
+  places the bars that fit and their dots, and `AltoTitleLayout` the parts of a title: the name at its start, and at its end the bars that fit, the speed now and the icon; a short title gives the name two lines, and a shorter one leaves out the speed.
 - Running (`session/`): `RealTimePacer` (the cycles a real Alto runs in the time since the previous frame), which the session asks
   the `Alto` to run; the `Alto` halts at what is not emulated yet, or at what its microcode does wrong (an undefined
   ALUF, BANKSEL 3, the disk's STROBE without SENDADR or INCRECNO past the last record), and keeps why: running it throws

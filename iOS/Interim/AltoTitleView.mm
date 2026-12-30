@@ -122,8 +122,12 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
   return _focused ? RoomPalette.background : UIColor.whiteColor;
 }
 
-- (CGFloat)lengthOfTheName {
-  return ceil([_nameButton sizeThatFits:CGSizeZero].width);
+- (CGFloat)lengthOfTheNameIn:(const AltoTitleLayout&)layout {
+  return _isShort ? layout.linesFrame().minX() + [self lengthOfTheShortName] : ceil([_nameButton sizeThatFits:CGSizeZero].width);
+}
+
+- (CGFloat)lengthOfTheShortName {
+  return ceil([_shortNameLabel textRectForBounds:CGRectInfinite limitedToNumberOfLines:1].size.width);
 }
 
 - (void)placeIn:(CGRect)title turned:(BOOL)turned {
@@ -216,8 +220,9 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
     return;
   }
   const PageSize size = PageGeometry::sizeOf(self.bounds.size);
-  [self showWhatFitsIn:AltoTitleLayout(size, 0)];
-  const AltoTitleLayout layout(size, [self lengthOfTheName]);
+  const AltoTitleLayout fitting(size, 0);
+  [self showWhatFitsIn:fitting];
+  const AltoTitleLayout layout(size, [self lengthOfTheNameIn:fitting]);
   _borderView.frame     = PageGeometry::cgRectOf(layout.borderFrame(BORDER_WIDTH));
   _nameButton.frame     = PageGeometry::cgRectOf(layout.nameFrame());
   _shortNameLabel.frame = PageGeometry::cgRectOf(layout.linesFrame());

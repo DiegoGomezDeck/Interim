@@ -133,8 +133,17 @@ static const CGFloat ROUNDING = 0.01;
   XCTAssertEqualWithAccuracy(CGRectGetMaxX(_title.speedView.frame), CGRectGetMinX(_title.aloneButton.frame), ROUNDING);
 }
 
+- (void)testShowsTheSpeedAfterTheWholeNameInTheTitleOfAnAltoOfARoomOfSix {
+  AltoTitleView* title = [[AltoTitleView alloc] initWithLabel:@"Spruce, printer"];
+  [title placeIn:CGRectMake(100, 50, 261, 38) turned:NO];
+  [title layoutIfNeeded];
+  XCTAssertFalse(title.speedView.hidden);
+  XCTAssertGreaterThanOrEqual(CGRectGetMinX(title.speedView.frame), CGRectGetMaxX(title.nameButton.frame));
+  XCTAssertLessThanOrEqual([title.shortNameLabel textRectForBounds:CGRectInfinite limitedToNumberOfLines:1].size.width, CGRectGetWidth(title.shortNameLabel.frame));
+}
+
 - (void)testLeavesOutTheSpeedOverANarrowScreen {
-  [_title placeIn:CGRectMake(100, 50, 350, 38) turned:NO];
+  [_title placeIn:CGRectMake(100, 50, 220, 38) turned:NO];
   [_title layoutIfNeeded];
   XCTAssertTrue(_title.speedView.hidden);
   XCTAssertFalse(_title.aloneButton.hidden);

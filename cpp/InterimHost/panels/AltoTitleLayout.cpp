@@ -49,7 +49,7 @@ PageRect AltoTitleLayout::nameFrame() const {
 }
 
 int AltoTitleLayout::nameLines() const {
-  return showsTheSpeed() ? 1 : 2;
+  return _title.width() > LONGEST_WITH_TWO_LINES ? 1 : 2;
 }
 
 PageRect AltoTitleLayout::linesFrame() const {

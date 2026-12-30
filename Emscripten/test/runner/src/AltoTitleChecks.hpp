@@ -19,8 +19,12 @@ private:
   static const std::string TOLD_FORTY;
   static const std::string ONE_ALTO;
   static const std::string LONG_NAME;
+  static const std::string SHORT_NAME;
   static const std::string LONG_TITLE;
   static const std::string SHORT_TITLE;
+  static const std::string NO_SPEED_TITLE;
+  static const std::string TITLE_OF_SIX;
+  static const std::string TURNED_OF_SIX;
   static const std::string THUMBNAIL;
   static const std::string THUMBNAIL_AS_HIGH;
   static const std::string SHORT_TURNED;
@@ -45,6 +49,8 @@ private:
   void testTitleIsAsLongAsTheShortSideOfItsScreen(Report& report) const;
 
   void testTitleShowsTheBarsThatFit(Report& report) const;
+
+  void testTitleInARoomOfSixShowsTheSpeed(Report& report) const;
 
   void testShortTitleKeepsOnlyTheName(Report& report) const;
 

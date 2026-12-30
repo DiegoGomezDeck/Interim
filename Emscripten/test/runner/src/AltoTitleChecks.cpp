@@ -43,8 +43,12 @@ const std::string AltoTitleChecks::TOLD_TITLE           = "([placed, turned]) =>
 const std::string AltoTitleChecks::TOLD_FORTY           = "([placed, turned]) => window.interimTitleTold(placed, turned, window.interimFortySpeeds)";
 const std::string AltoTitleChecks::ONE_ALTO             = R"json({"name":"One","machines":[{"label":"101 Alto II XM","drive0":null}]})json";
 const std::string AltoTitleChecks::LONG_NAME            = R"json({"name":"One","machines":[{"label":"101: Alan, with the museum disks","drive0":null}]})json";
+const std::string AltoTitleChecks::SHORT_NAME           = R"json({"name":"One","machines":[{"label":"Spruce, printer","drive0":null}]})json";
 const std::string AltoTitleChecks::LONG_TITLE           = R"json([{"width":600,"height":36},false])json";
 const std::string AltoTitleChecks::SHORT_TITLE          = R"json([{"width":340,"height":36},false])json";
+const std::string AltoTitleChecks::NO_SPEED_TITLE       = R"json([{"width":220,"height":36},false])json";
+const std::string AltoTitleChecks::TITLE_OF_SIX         = R"json([{"width":261,"height":38},false])json";
+const std::string AltoTitleChecks::TURNED_OF_SIX        = R"json([{"width":38,"height":261},true])json";
 const std::string AltoTitleChecks::THUMBNAIL            = R"json([{"width":140,"height":24},false])json";
 const std::string AltoTitleChecks::THUMBNAIL_AS_HIGH    = R"json([{"width":140,"height":38},false])json";
 const std::string AltoTitleChecks::SHORT_TURNED         = R"json([{"width":38,"height":262},true])json";
@@ -65,6 +69,7 @@ void AltoTitleChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testTitleTurnsItsSpeedWithItsName(report); });
   checks.add([this](Report& report) { testTitleIsAsLongAsTheShortSideOfItsScreen(report); });
   checks.add([this](Report& report) { testTitleShowsTheBarsThatFit(report); });
+  checks.add([this](Report& report) { testTitleInARoomOfSixShowsTheSpeed(report); });
   checks.add([this](Report& report) { testShortTitleKeepsOnlyTheName(report); });
   checks.add([this](Report& report) { testShortTitleGivesALongNameTwoLines(report); });
   checks.add([this](Report& report) { testTitleSetsTheNameApartFromTheSpeed(report); });
@@ -176,9 +181,25 @@ void AltoTitleChecks::testTitleShowsTheBarsThatFit(Report& report) const {
   room->checkNoPageErrors(report);
 }
 
+void AltoTitleChecks::testTitleInARoomOfSixShowsTheSpeed(Report& report) const {
+  const auto room = roomOf(SHORT_NAME);
+  told(*room, NO_SPEED_TITLE);
+  const JSON   shown = room->page().evaluate(TOLD_FORTY, JSON::parse(TITLE_OF_SIX));
+  const double bars  = static_cast<double>(shown["bars"].size());
+  report.check("room: the title of an Alto in a room of six shows its speed, with the bars that fit after the whole name, in one line",
+               bars > 0 && bars < 40 && isNear(shown["chart"]["width"], 3 * bars - 1) && shown["figure"]["width"].asNumber() > 0 && isNear(shown["label"]["height"], 15) &&
+                 rightOf(shown["label"]) <= shown["chart"]["x"].asNumber() && std::abs(rightOf(shown["alone"]) - rightOf(shown["title"])) <= 0.6,
+               shown.stringify());
+  const JSON turned = room->page().evaluate(TOLD_FORTY, JSON::parse(TURNED_OF_SIX));
+  report.check("room: a turned title of a room of six shows its speed too, after the whole name",
+               turned["bars"].size() == shown["bars"].size() && turned["figure"]["height"].asNumber() > 0 && isNear(turned["label"]["width"], 15) && turned["label"]["y"].asNumber() >= bottomOf(turned["chart"]),
+               turned.stringify());
+  room->checkNoPageErrors(report);
+}
+
 void AltoTitleChecks::testShortTitleKeepsOnlyTheName(Report& report) const {
   const auto room  = roomOfOne();
-  const JSON brief = told(*room, SHORT_TITLE);
+  const JSON brief = told(*room, NO_SPEED_TITLE);
   report.check("room: a short title, as that of a thumbnail, shows the name without the speed", brief["chart"]["width"] == JSON(0) && brief["figure"]["width"] == JSON(0) && brief["label"]["width"].asNumber() > 0, brief.stringify());
   const JSON again = told(*room, LONG_TITLE);
   report.check("room: the speed comes back when the title has room for it", isNear(again["chart"]["width"], 119) && again["figure"]["width"].asNumber() > 0, again.stringify());

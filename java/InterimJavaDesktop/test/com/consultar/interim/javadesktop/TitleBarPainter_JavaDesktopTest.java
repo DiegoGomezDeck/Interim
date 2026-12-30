@@ -12,7 +12,8 @@ class TitleBarPainter_JavaDesktopTest {
    private static final int      DANGER  = 0xFF6666;
    private static final int      GROUND  = 0x121417;
    private static final int      LAST    = 511;
-   private static final PageRect NARROW  = new PageRect(20, 10, 300, 38);
+   private static final PageRect NARROW  = new PageRect(20, 10, 210, 38);
+   private static final PageRect OF_SIX  = new PageRect(20, 10, 261, 38);
    private static final PageRect ABOVE   = new PageRect(20, 10, 606, 38);
    private static final PageRect BESIDE  = new PageRect(10, 20, 38, 606);
 
@@ -73,9 +74,16 @@ class TitleBarPainter_JavaDesktopTest {
    }
 
    @Test
+   void theTitleBarOfAnAltoOfARoomOfSixShowsItsSpeed() {
+      final Painting bar = paintingOf(measuredAt(1, 1), OF_SIX, false, false);
+      assertEquals(GROUND, bar.colorAt(20 + 261 - 44 - 4, 10 + 19));
+      assertTrue(bar.lightestIn(20 + 261 - 44 - 43, 14, 35, 28) > 0x40);
+   }
+
+   @Test
    void aShortTitleBarHasNoRoomForTheSpeed() {
       final Painting bar = paintingOf(measuredAt(1, 1), NARROW, false, false);
-      assertEquals(BAR, bar.colorAt(20 + 300 - 44 - 20, 10 + 25));
+      assertEquals(BAR, bar.colorAt(20 + 210 - 44 - 20, 10 + 25));
    }
 
    @Test
