@@ -2,7 +2,7 @@ package com.consultar.interim.host.room;
 
 public class PinchGesture {
 
-   private static final double APART_SCALE = 1.15;
+   private static final double APART_SCALE    = 1.15;
    private static final double TOGETHER_SCALE = 1 / PinchGesture.APART_SCALE;
 
    private boolean _turned;

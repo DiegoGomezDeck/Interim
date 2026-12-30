@@ -11,11 +11,11 @@ public class TurnGuide {
 
    private static final String COMMANDS = "class=\"moreCommands\"";
 
-   private final HelpPage _page;
-   private final Room _room;
-   private final String _demo;
+   private final HelpPage  _page;
+   private final Room      _room;
+   private final String    _demo;
    private final HelpTurns _turns;
-   private CurrentTurn _current;
+   private CurrentTurn     _current;
 
    private HelpTurns turnsOfTheRoom() {
       try {
@@ -35,10 +35,10 @@ public class TurnGuide {
    }
 
    public TurnGuide(RunFolder help, final Room room, final String demo, final String snapshotFile) {
-      _page = new HelpPage(help, snapshotFile);
-      _room = room;
-      _demo = demo;
-      _turns = turnsOfTheRoom();
+      _page    = new HelpPage(help, snapshotFile);
+      _room    = room;
+      _demo    = demo;
+      _turns   = turnsOfTheRoom();
       _current = new CurrentTurn(_turns.order());
    }
 

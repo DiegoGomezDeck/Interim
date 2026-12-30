@@ -10,11 +10,12 @@ public class SheetPixels {
 
    private static boolean isInk(final PrintedPage sheet, int row, int column) {
       final int bit = SheetPixels.HEIGHT - 1 - row;
-      return column < SheetPixels.WIDTH && (sheet.word(column, bit / SheetPixels.WORD_BITS) & 0xFFFF & (0100000 >> (bit % SheetPixels.WORD_BITS))) != 0;
+      return column < SheetPixels.WIDTH
+            && (sheet.word(column, bit / SheetPixels.WORD_BITS) & 0xFFFF & (0100000 >> (bit % SheetPixels.WORD_BITS))) != 0;
    }
 
-   public static final int WIDTH = PrintedPage.SCANLINES;
-   public static final int HEIGHT = PrintedPage.SCANLINE_WORDS * SheetPixels.WORD_BITS;
+   public static final int WIDTH     = PrintedPage.SCANLINES;
+   public static final int HEIGHT    = PrintedPage.SCANLINE_WORDS * SheetPixels.WORD_BITS;
    public static final int ROW_BYTES = (SheetPixels.WIDTH + SheetPixels.BYTE_BITS - 1) / SheetPixels.BYTE_BITS;
 
    public static int byteAt(final PrintedPage sheet, int row, int rowByte) {

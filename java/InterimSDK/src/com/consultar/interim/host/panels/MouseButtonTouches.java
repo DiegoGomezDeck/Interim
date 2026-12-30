@@ -5,11 +5,11 @@ import com.consultar.interim.input.MouseButton;
 public class MouseButtonTouches implements ButtonListener {
 
    private final MouseButtonListener _listener;
-   private HeldTouches _held;
+   private HeldTouches               _held;
 
    public MouseButtonTouches(MouseButtonListener listener) {
       _listener = listener;
-      _held = new HeldTouches();
+      _held     = new HeldTouches();
    }
 
    public final void began(long touch, final PagePoint point, final MouseButtonsLayout layout) {

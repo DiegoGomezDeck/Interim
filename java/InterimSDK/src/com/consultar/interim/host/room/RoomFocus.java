@@ -11,11 +11,11 @@ import java.util.List;
 public class RoomFocus implements MachineFocus {
 
    private final ArrayList<FocusableMachine> _machines;
-   private final AudioSink _speaker;
-   private NoAudioSink _silence;
-   private NoMachine _noMachine;
-   private FocusableMachine _focused;
-   private boolean _isPaused;
+   private final AudioSink                   _speaker;
+   private NoAudioSink                       _silence;
+   private NoMachine                         _noMachine;
+   private FocusableMachine                  _focused;
+   private boolean                           _isPaused;
 
    private FocusableMachine listener() {
       return _isPaused ? _noMachine : _focused;
@@ -29,22 +29,22 @@ public class RoomFocus implements MachineFocus {
    }
 
    protected RoomFocus(final List<FocusableMachine> machines, AudioSink speaker, FocusableMachine focused) {
-      _machines = new ArrayList<>(machines);
-      _speaker = speaker;
-      _silence = new NoAudioSink();
+      _machines  = new ArrayList<>(machines);
+      _speaker   = speaker;
+      _silence   = new NoAudioSink();
       _noMachine = new NoMachine();
-      _focused = focused;
-      _isPaused = false;
+      _focused   = focused;
+      _isPaused  = false;
       _focused.connectAudioSink(_speaker);
    }
 
    public RoomFocus(final List<FocusableMachine> machines, AudioSink speaker) {
-      _machines = new ArrayList<>(machines);
-      _speaker = speaker;
-      _silence = new NoAudioSink();
+      _machines  = new ArrayList<>(machines);
+      _speaker   = speaker;
+      _silence   = new NoAudioSink();
       _noMachine = new NoMachine();
-      _focused = _noMachine;
-      _isPaused = false;
+      _focused   = _noMachine;
+      _isPaused  = false;
    }
 
    // public RoomFocus(final RoomFocus unused1) { /* no implementation */ }

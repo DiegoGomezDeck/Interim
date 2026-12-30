@@ -10,7 +10,7 @@ public class LaneTurns {
 
    private final RoomClock _clock;
    private final CableLane _cableLane;
-   private MachineTurns _turns;
+   private MachineTurns    _turns;
 
    private static CableLane cableLaneOf(final RoomLane lane, final List<CycledMachine> cycled, MillisClock clock) {
       if (!lane.isOnTheRoomCable()) {
@@ -27,9 +27,9 @@ public class LaneTurns {
    }
 
    public LaneTurns(final RoomLane lane, final List<SteppedMachine> stepped, final List<CycledMachine> cycled, RoomClock clock) {
-      _clock = clock;
+      _clock     = clock;
       _cableLane = LaneTurns.cableLaneOf(lane, cycled, clock);
-      _turns = new MachineTurns(LaneTurns.turnTakersOf(_cableLane, stepped));
+      _turns     = new MachineTurns(LaneTurns.turnTakersOf(_cableLane, stepped));
    }
 
    // public LaneTurns(final LaneTurns unused1) { /* no implementation */ }

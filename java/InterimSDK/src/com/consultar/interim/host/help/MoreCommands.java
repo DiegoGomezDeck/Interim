@@ -7,7 +7,7 @@ import java.util.List;
 public class MoreCommands {
 
    private final ArrayList<RunCommand> _commands;
-   private final int _machine;
+   private final int                   _machine;
 
    private String buttonOf(final RunCommand command) {
       return HelpHTML.buttonThatTypes(HelpHTML.escaped(command.text()), _machine);
@@ -15,7 +15,8 @@ public class MoreCommands {
 
    private boolean isIn(final String html, final RunCommand command) {
       final String text = MoreCommands.withAngleBrackets(html);
-      return text.indexOf(MoreCommands.withAngleBrackets(buttonOf(command))) != -1 || text.indexOf(MoreCommands.withAngleBrackets(MoreCommands.skippedCodeOf(command))) != -1;
+      return text.indexOf(MoreCommands.withAngleBrackets(buttonOf(command))) != -1
+            || text.indexOf(MoreCommands.withAngleBrackets(MoreCommands.skippedCodeOf(command))) != -1;
    }
 
    private static String skippedCodeOf(final RunCommand command) {
@@ -24,7 +25,7 @@ public class MoreCommands {
 
    private static String withAngleBrackets(final String html) {
       TextScanner scanner = new TextScanner(html);
-      String text = scanner.upTo(GlobalMembersMoreCommands.ENTITY);
+      String      text    = scanner.upTo(GlobalMembersMoreCommands.ENTITY);
       while (scanner.skip(GlobalMembersMoreCommands.ENTITY)) {
          text += ">" + scanner.upTo(GlobalMembersMoreCommands.ENTITY);
       }
@@ -33,7 +34,7 @@ public class MoreCommands {
 
    public MoreCommands(final List<RunCommand> commands, int machine) {
       _commands = new ArrayList<>(commands);
-      _machine = machine;
+      _machine  = machine;
    }
 
    public final String missingIn(final String html) {

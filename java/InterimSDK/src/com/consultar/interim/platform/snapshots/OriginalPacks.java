@@ -55,7 +55,9 @@ public class OriginalPacks {
       final List<String> tridents = run.tridentsIn(_restricted);
       for (int drive = 0; drive < SharedConversions.toInt(tridents.size()); drive++) {
          if (!tridents.get(SharedConversions.toIndex(drive)).isEmpty() && OriginalPacks.isHere(tridents.get(SharedConversions.toIndex(drive)))) {
-            machine.keepOnlyChangesOfTrident(drive, new TridentPackFiles(new ArrayList<>(Arrays.asList(tridents.get(SharedConversions.toIndex(drive))))).pack(0));
+            machine.keepOnlyChangesOfTrident(drive,
+                                             new TridentPackFiles(new ArrayList<>(Arrays.asList(tridents.get(SharedConversions.toIndex(drive)))))
+                                                   .pack(0));
          }
       }
    }
@@ -86,9 +88,9 @@ public class OriginalPacks {
 
    public static List<String> neededBy(final RoomSnapshot snapshot, final Room room) {
       final List<MachineSnapshot> machines = snapshot.machinesFor(room);
-      ArrayList<String> needed = new ArrayList<>();
+      ArrayList<String>           needed   = new ArrayList<>();
       for (int machine = 0; machine < room.size(); machine++) {
-         final Run run = room.machine(machine).run();
+         final Run             run   = room.machine(machine).run();
          final MachineSnapshot saved = machines.get(SharedConversions.toIndex(machine));
          for (final DiskUnit unit : GlobalMembersOriginalPacks.UNITS) {
             if (saved.hasChangesOf(unit)) {
@@ -115,7 +117,7 @@ public class OriginalPacks {
    }
 
    public final RoomSnapshot putBackIn(final RoomSnapshot snapshot, final Room today) {
-      final Room room = snapshot.roomOr(today);
+      final Room                 room     = snapshot.roomOr(today);
       ArrayList<MachineSnapshot> machines = new ArrayList<>();
       for (final MachineSnapshot saved : snapshot.machinesFor(room)) {
          MachineSnapshot machine = new MachineSnapshot(saved);

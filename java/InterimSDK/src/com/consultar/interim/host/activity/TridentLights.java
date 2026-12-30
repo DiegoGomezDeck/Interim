@@ -5,7 +5,7 @@ import com.consultar.interim.activity.DiskActivity;
 public class TridentLights {
 
    private final DiskActivity _activity;
-   private boolean _isLoaded;
+   private boolean            _isLoaded;
 
    public TridentLights(DiskActivity activity) {
       _activity = activity;

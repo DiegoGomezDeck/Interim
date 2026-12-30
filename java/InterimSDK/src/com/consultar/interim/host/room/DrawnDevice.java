@@ -8,13 +8,13 @@ public class DrawnDevice {
    private static final double LARGEST_NAME = 12;
 
    private AltoDevice _device;
-   private PageRect _frame;
-   private PageRect _name;
+   private PageRect   _frame;
+   private PageRect   _name;
 
    public DrawnDevice(final AltoDevice device, final PageRect frame, final PageRect name) {
       _device = device;
-      _frame = frame;
-      _name = name;
+      _frame  = frame;
+      _name   = name;
    }
 
    public static double nameHeightFor(double nameSize) {
@@ -23,7 +23,7 @@ public class DrawnDevice {
 
    public static DrawnDevice namedInside(final AltoDevice device, final PageRect frame) {
       final DeviceLetters letters = DeviceLetters.fitting(device.name(), frame.width() / 2, DrawnDevice.LARGEST_NAME);
-      final double width = letters.widthOf(device.name());
+      final double        width   = letters.widthOf(device.name());
       return new DrawnDevice(device, frame, new PageRect(frame.midX() - width / 2, frame.midY() - letters.height() / 2, width, letters.height()));
    }
 

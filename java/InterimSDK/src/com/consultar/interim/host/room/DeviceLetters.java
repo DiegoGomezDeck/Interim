@@ -4,9 +4,9 @@ import com.consultar.interim.shared.SharedConversions;
 
 public class DeviceLetters {
 
-   private static final double SMALLEST = 8;
+   private static final double SMALLEST          = 8;
    private static final double WIDTH_OF_A_LETTER = 0.56;
-   private static final double SIDES_OF_A_NAME = 10;
+   private static final double SIDES_OF_A_NAME   = 10;
 
    private double _size;
 

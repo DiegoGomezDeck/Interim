@@ -10,12 +10,12 @@ public class MouseButtonsLayout {
 
    private static int columnOf(MouseButton button) {
       switch (button) {
-         case RED:
-            return 0;
-         case YELLOW:
-            return 1;
-         case BLUE:
-            return 2;
+      case RED:
+         return 0;
+      case YELLOW:
+         return 1;
+      case BLUE:
+         return 2;
       }
       return 0;
    }

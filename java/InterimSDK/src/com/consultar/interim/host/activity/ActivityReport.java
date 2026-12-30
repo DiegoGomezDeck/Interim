@@ -12,9 +12,9 @@ import java.util.Objects;
 
 public class ActivityReport {
 
-   private ArrayList<ActivityGroup> _groups;
-   private ArrayList<ActivityDrive> _drives;
-   private String _ether;
+   private ArrayList<ActivityGroup>  _groups;
+   private ArrayList<ActivityDrive>  _drives;
+   private String                    _ether;
    private ArrayList<ActivityDetail> _details;
 
    private static List<ActivityGroup> groupsOf(final AltoHardwareActivity activity) {
@@ -26,7 +26,8 @@ public class ActivityReport {
    }
 
    private static List<ActivityDrive> drivesOf(final AltoHardwareActivity activity) {
-      ArrayList<ActivityDrive> drives = new ArrayList<>(Arrays.asList(ActivityReport.diablo("DP0", activity.lights(DiskUnit.DP0)), ActivityReport.diablo("DP1", activity.lights(DiskUnit.DP1))));
+      ArrayList<ActivityDrive> drives = new ArrayList<>(
+            Arrays.asList(ActivityReport.diablo("DP0", activity.lights(DiskUnit.DP0)), ActivityReport.diablo("DP1", activity.lights(DiskUnit.DP1))));
       for (int drive = 0; drive < AltoHardwareActivity.TRIDENT_DRIVES; drive++) {
          if (activity.tridentLights(drive).isLoaded()) {
             drives.add(ActivityReport.trident("Trident " + String.valueOf(drive), activity.tridentLights(drive)));
@@ -50,17 +51,21 @@ public class ActivityReport {
    }
 
    public static ActivityDrive diablo(final String name, final DiabloLights lights) {
-      return new ActivityDrive(name, new ArrayList<>(Arrays.asList(MarkedRun.lamp("read", lights.isReading()), MarkedRun.lamp("write", lights.isWriting()), MarkedRun.lamp("seek", lights.isSeeking()))), HeadsPlace.of(lights).get(0));
+      return new ActivityDrive(name,
+            new ArrayList<>(Arrays.asList(MarkedRun.lamp("read", lights.isReading()), MarkedRun.lamp("write", lights.isWriting()),
+                                          MarkedRun.lamp("seek", lights.isSeeking()))),
+            HeadsPlace.of(lights).get(0));
    }
 
    public static ActivityDrive trident(final String name, final TridentLights lights) {
-      return new ActivityDrive(name, new ArrayList<>(Arrays.asList(MarkedRun.lamp("read", lights.isReading()), MarkedRun.lamp("write", lights.isWriting()))), "");
+      return new ActivityDrive(name,
+            new ArrayList<>(Arrays.asList(MarkedRun.lamp("read", lights.isReading()), MarkedRun.lamp("write", lights.isWriting()))), "");
    }
 
    public ActivityReport(final AltoHardwareActivity activity) {
-      _groups = new ArrayList<>(ActivityReport.groupsOf(activity));
-      _drives = new ArrayList<>(ActivityReport.drivesOf(activity));
-      _ether = GroupedDigits.of(activity.taskCycles(Task.ETHER)) + " cycles";
+      _groups  = new ArrayList<>(ActivityReport.groupsOf(activity));
+      _drives  = new ArrayList<>(ActivityReport.drivesOf(activity));
+      _ether   = GroupedDigits.of(activity.taskCycles(Task.ETHER)) + " cycles";
       _details = new ArrayList<>(ActivityReport.detailsOf(activity));
    }
 
@@ -86,7 +91,8 @@ public class ActivityReport {
          return false;
       }
       final ActivityReport other = (ActivityReport) object;
-      return _groups.equals(other._groups) && _drives.equals(other._drives) && Objects.equals(_ether, other._ether) && _details.equals(other._details);
+      return _groups.equals(other._groups) && _drives.equals(other._drives) && Objects.equals(_ether, other._ether)
+            && _details.equals(other._details);
    }
 
    @Override

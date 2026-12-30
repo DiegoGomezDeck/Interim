@@ -7,12 +7,12 @@ import java.util.Objects;
 
 public class ActivityDrive {
 
-   private String _name;
+   private String               _name;
    private ArrayList<MarkedRun> _lamps;
-   private String _place;
+   private String               _place;
 
    public ActivityDrive(final String name, final List<MarkedRun> lamps, final String place) {
-      _name = name;
+      _name  = name;
       _lamps = new ArrayList<>(lamps);
       _place = place;
    }

@@ -6,8 +6,8 @@ import java.util.ArrayList;
 public class AudioSampleQueue {
 
    private ArrayList<StampedSample> _samples;
-   private int _first;
-   private int _size;
+   private int                      _first;
+   private int                      _size;
 
    private boolean isFull() {
       return _size == SharedConversions.toInt(_samples.size());
@@ -23,8 +23,8 @@ public class AudioSampleQueue {
 
    public AudioSampleQueue(int capacity) {
       _samples = new ArrayList<>();
-      _first = 0;
-      _size = 0;
+      _first   = 0;
+      _size    = 0;
       for (int place = 0; place < capacity; place++) {
          _samples.add(new StampedSample(0, (short) 0));
       }

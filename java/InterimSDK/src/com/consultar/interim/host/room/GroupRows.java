@@ -17,12 +17,12 @@ public class GroupRows {
    }
 
    private static GroupRows evenly(final List<AltoGroup> groups, int rows) {
-      final int machines = SharedConversions.toInt(groups.size());
-      ArrayList<List<AltoGroup>> split = new ArrayList<>();
-      int next = 0;
+      final int                  machines = SharedConversions.toInt(groups.size());
+      ArrayList<List<AltoGroup>> split    = new ArrayList<>();
+      int                        next     = 0;
       for (int row = 0; row < rows; row++) {
-         final int inTheRow = machines / rows + (row < machines % rows ? 1 : 0);
-         ArrayList<AltoGroup> placed = new ArrayList<>();
+         final int            inTheRow = machines / rows + (row < machines % rows ? 1 : 0);
+         ArrayList<AltoGroup> placed   = new ArrayList<>();
          for (int column = 0; column < inTheRow; column++) {
             placed.add(groups.get(next++));
          }
@@ -35,7 +35,7 @@ public class GroupRows {
       ArrayList<AltoGroup> row = new ArrayList<>();
       for (int next = from; next < groups.size(); next++) {
          row.add(groups.get(next));
-         final int left = SharedConversions.toInt(groups.size() - next) - 1;
+         final int                  left  = SharedConversions.toInt(groups.size() - next) - 1;
          ArrayList<List<AltoGroup>> split = new ArrayList<>(above);
          split.add(new ArrayList<>(row));
          if (rows == 1 && left == 0) {
@@ -97,7 +97,7 @@ public class GroupRows {
 
    private static List<GroupColumn> columnsOf(final List<List<AltoGroup>> rows, double free, double zoom) {
       List<GroupColumn> columns = GroupRows.narrowestColumnsOf(rows, zoom);
-      double spare = Math.max(0.0, GroupRows.spareOf(columns, free));
+      double            spare   = Math.max(0.0, GroupRows.spareOf(columns, free));
       for (GroupColumn column : columns) {
          spare = column.widen(spare);
       }
@@ -127,10 +127,10 @@ public class GroupRows {
 
    public final double zoomIn(final AltoPage area, final TitlePlace titles, final RowLanes lanes) {
       double height = 0;
-      double free = area.rect().height() - (rows() + 1) * titles.gapAbove() - rows() * lanes.height();
+      double free   = area.rect().height() - (rows() + 1) * titles.gapAbove() - rows() * lanes.height();
       for (final List<AltoGroup> row : _rows) {
          height += GroupRows.tallestOf(row).size().height();
-         free -= GroupRows.tallestOf(row).foot();
+         free   -= GroupRows.tallestOf(row).foot();
       }
       double zoom = free / height;
       for (final List<AltoGroup> row : _rows) {
@@ -141,23 +141,23 @@ public class GroupRows {
    }
 
    public final List<PageRect> spreadIn(final AltoPage area, double zoom, final TitlePlace titles, final RowLanes lanes) {
-      final double above = lanes.above() + titles.spaceAbove();
-      double rowsAlone = 0;
+      final double above     = lanes.above() + titles.spaceAbove();
+      double       rowsAlone = 0;
       for (final List<AltoGroup> row : _rows) {
          rowsAlone += above + GroupRows.tallestOf(row).heightAt(zoom) + lanes.below();
       }
-      final double gapOfRows = (area.rect().height() - rowsAlone) / (rows() + 1);
-      ArrayList<PageRect> places = new ArrayList<>();
-      double top = area.rect().minY() + gapOfRows;
+      final double        gapOfRows = (area.rect().height() - rowsAlone) / (rows() + 1);
+      ArrayList<PageRect> places    = new ArrayList<>();
+      double              top       = area.rect().minY() + gapOfRows;
       for (final List<AltoGroup> row : _rows) {
-         final int groups = SharedConversions.toInt(row.size());
+         final int               groups  = SharedConversions.toInt(row.size());
          final List<GroupColumn> columns = columnsFor(row, area.rect().width() - (groups + 1) * titles.gapBeside() - groups * lanes.beside(), zoom);
-         double taken = groups * (titles.spaceBeside() + lanes.beside());
+         double                  taken   = groups * (titles.spaceBeside() + lanes.beside());
          for (final GroupColumn column : columns) {
             taken += column.width();
          }
-         final double gap = (area.rect().width() - taken) / (groups + 1);
-         double left = area.rect().minX() + gap;
+         final double gap  = (area.rect().width() - taken) / (groups + 1);
+         double       left = area.rect().minX() + gap;
          for (int index = 0; index < row.size(); index++) {
             places.add(columns.get(index).placeOf(row.get(index), left + titles.spaceBeside(), top + above));
             left += titles.spaceBeside() + columns.get(index).width() + lanes.beside() + gap;

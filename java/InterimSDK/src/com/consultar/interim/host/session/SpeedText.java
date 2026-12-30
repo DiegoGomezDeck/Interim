@@ -15,7 +15,8 @@ public class SpeedText {
    }
 
    public static String of(final Speed speed) {
-      return SpeedText.withOneDecimal(speed.cyclesPerSecond() / GlobalMembersSpeedText.MILLION) + " Mcycles/s \u00b7 " + SpeedText.ratio(speed) + " real time";
+      return SpeedText.withOneDecimal(speed.cyclesPerSecond() / GlobalMembersSpeedText.MILLION) + " Mcycles/s \u00b7 " + SpeedText.ratio(speed)
+            + " real time";
    }
 
    public static String ratio(final Speed speed) {

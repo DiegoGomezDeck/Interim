@@ -8,14 +8,14 @@ public class HelpTurns {
 
    private static class Turn {
 
-      public int machine;
+      public int    machine;
       public String sentence;
       public String steps;
 
       public Turn(int turnMachine, final String turnSentence, final String turnSteps) {
-         machine = turnMachine;
+         machine  = turnMachine;
          sentence = turnSentence;
-         steps = turnSteps;
+         steps    = turnSteps;
       }
 
       public void dispose() {
@@ -23,21 +23,21 @@ public class HelpTurns {
 
    }
 
-   private static final String STEP = "  <li data-machine=\"";
-   private static final String SENTENCE = "\" data-turn=\"";
+   private static final String STEP         = "  <li data-machine=\"";
+   private static final String SENTENCE     = "\" data-turn=\"";
    private static final String SENTENCE_END = "\">";
-   private static final String STEPS = "<ol>\n" + HelpTurns.STEP;
-   private static final String STEPS_END = "</ol>";
-   private static final String DONE = "<code class=\"skipped\">";
-   private static final String DONE_END = "</code>";
-   private static final String STEPS_TITLE = "Steps";
+   private static final String STEPS        = "<ol>\n" + HelpTurns.STEP;
+   private static final String STEPS_END    = "</ol>";
+   private static final String DONE         = "<code class=\"skipped\">";
+   private static final String DONE_END     = "</code>";
+   private static final String STEPS_TITLE  = "Steps";
 
    private final ArrayList<String> _labels;
-   private final boolean _isToldWhole;
-   private String _before;
-   private ArrayList<Turn> _turns;
-   private String _after;
-   private final String _done;
+   private final boolean           _isToldWhole;
+   private String                  _before;
+   private ArrayList<Turn>         _turns;
+   private String                  _after;
+   private final String            _done;
 
    private void addTheStepsOfTheOnlyAlto(final String steps) {
       if (!steps.isEmpty()) {
@@ -46,7 +46,7 @@ public class HelpTurns {
    }
 
    private void add(final String step) {
-      TextScanner scanner = new TextScanner(step);
+      TextScanner  scanner = new TextScanner(step);
       final String machine = scanner.upTo("\"");
       if (scanner.skip(HelpTurns.SENTENCE)) {
          _turns.add(new Turn(SharedConversions.toIndex(Integer.parseInt(machine)), scanner.upTo(HelpTurns.SENTENCE_END), ""));
@@ -59,7 +59,7 @@ public class HelpTurns {
 
    private static String doneIn(final String fragment) {
       TextScanner scanner = new TextScanner(fragment);
-      String done = "";
+      String      done    = "";
       scanner.through(HelpTurns.DONE);
       while (!scanner.atEnd()) {
          done += HelpTurns.DONE + scanner.through(HelpTurns.DONE_END) + HelpTurns.DONE_END;
@@ -74,7 +74,8 @@ public class HelpTurns {
 
    private String buttonOf(int turn, final String kind, final String prefix) {
       final int machine = _turns.get(SharedConversions.toIndex(turn)).machine;
-      return "<button type=\"button\" class=\"" + kind + "\" data-turn=\"" + String.valueOf(turn) + "\" data-machine=\"" + String.valueOf(machine) + "\">" + prefix + labelOf(machine) + "</button>";
+      return "<button type=\"button\" class=\"" + kind + "\" data-turn=\"" + String.valueOf(turn) + "\" data-machine=\"" + String.valueOf(machine)
+            + "\">" + prefix + labelOf(machine) + "</button>";
    }
 
    private String withCommands(final String fragment) {
@@ -82,12 +83,12 @@ public class HelpTurns {
    }
 
    public HelpTurns(final String fragment, final List<String> labels) {
-      _labels = new ArrayList<>(labels);
+      _labels      = new ArrayList<>(labels);
       _isToldWhole = fragment.indexOf(HelpTurns.SENTENCE) == -1;
-      _before = "";
-      _turns = new ArrayList<>();
-      _after = "";
-      _done = HelpTurns.doneIn(fragment);
+      _before      = "";
+      _turns       = new ArrayList<>();
+      _after       = "";
+      _done        = HelpTurns.doneIn(fragment);
       if (_isToldWhole) {
          _before = fragment;
          if (_labels.size() == 1) {

@@ -2,7 +2,7 @@ package com.consultar.interim.host.panels;
 
 public class EdgeSwipe {
 
-   private static final double EDGE_ZONE = 44;
+   private static final double EDGE_ZONE      = 44;
    private static final double SHORTEST_SWIPE = 48;
 
    private final PagePoint _start;
@@ -31,7 +31,7 @@ public class EdgeSwipe {
 
    public EdgeSwipe(final PagePoint start, final PagePoint move) {
       _start = start;
-      _move = move;
+      _move  = move;
    }
 
    public final PanelChange changeOf(final EdgePanels panels, final PageRect page) {

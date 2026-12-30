@@ -29,10 +29,12 @@ public class AltoKeyboardLayout {
    }
 
    private PageRect frameAt(int row, double column, double width) {
-      return new PageRect(_area.minX() + AltoKeyboardLayout.SPACING + column * keyWidth(), _area.minY() + AltoKeyboardLayout.SPACING + row * rowHeight(), width * keyWidth() - AltoKeyboardLayout.SPACING, rowHeight() - AltoKeyboardLayout.SPACING);
+      return new PageRect(_area.minX() + AltoKeyboardLayout.SPACING + column * keyWidth(),
+            _area.minY() + AltoKeyboardLayout.SPACING + row * rowHeight(), width * keyWidth() - AltoKeyboardLayout.SPACING,
+            rowHeight() - AltoKeyboardLayout.SPACING);
    }
 
-   public static final int ROWS = 5;
+   public static final int    ROWS    = 5;
    public static final double COLUMNS = 52.0 / 3;
 
    public AltoKeyboardLayout(final PageRect area) {
@@ -56,7 +58,8 @@ public class AltoKeyboardLayout {
    }
 
    public final PageRect abortFrame() {
-      return frameAt(GlobalMembersAltoKeyboardLayout.ABORT_ROW, GlobalMembersAltoKeyboardLayout.ABORT_COLUMN, GlobalMembersAltoKeyboardLayout.ABORT_WIDTH);
+      return frameAt(GlobalMembersAltoKeyboardLayout.ABORT_ROW, GlobalMembersAltoKeyboardLayout.ABORT_COLUMN,
+                     GlobalMembersAltoKeyboardLayout.ABORT_WIDTH);
    }
 
    public final AltoKey keyAt(final PagePoint point) {

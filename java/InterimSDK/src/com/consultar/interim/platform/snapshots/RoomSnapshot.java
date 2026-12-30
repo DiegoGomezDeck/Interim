@@ -19,8 +19,8 @@ import java.util.TreeMap;
 public class RoomSnapshot {
 
    private final ArrayList<MachineSnapshot> _machines;
-   private final RoomFile _roomFile;
-   private final SnapshotNotes _notes;
+   private final RoomFile                   _roomFile;
+   private final SnapshotNotes              _notes;
 
    private static String nameOf(int machine) {
       return "Alto " + String.valueOf(machine + 1);
@@ -38,7 +38,8 @@ public class RoomSnapshot {
    }
 
    private static SnapshotNotes notesIn(final NamedBlocks blocks) {
-      return new SnapshotNotes(RoomSnapshot.textIn(blocks, GlobalMembersRoomSnapshot.DESCRIPTION), RoomSnapshot.textIn(blocks, GlobalMembersRoomSnapshot.AUTHOR));
+      return new SnapshotNotes(RoomSnapshot.textIn(blocks, GlobalMembersRoomSnapshot.DESCRIPTION),
+            RoomSnapshot.textIn(blocks, GlobalMembersRoomSnapshot.AUTHOR));
    }
 
    private static String textIn(final NamedBlocks blocks, final String name) {
@@ -54,10 +55,11 @@ public class RoomSnapshot {
    }
 
    private static List<Byte> checksumOf(final List<Byte> bytes) {
-      CRC32 checksum = new CRC32();
-      ArrayList<Byte> written = new ArrayList<>();
+      CRC32           checksum = new CRC32();
+      ArrayList<Byte> written  = new ArrayList<>();
       checksum.add(bytes);
-      for (int shift = (SharedConversions.toInt(GlobalMembersRoomSnapshot.CHECKSUM_BYTES) - 1) * GlobalMembersRoomSnapshot.BYTE_BITS; shift >= 0; shift -= GlobalMembersRoomSnapshot.BYTE_BITS) {
+      for (int shift = (SharedConversions.toInt(GlobalMembersRoomSnapshot.CHECKSUM_BYTES) - 1)
+            * GlobalMembersRoomSnapshot.BYTE_BITS; shift >= 0; shift -= GlobalMembersRoomSnapshot.BYTE_BITS) {
          written.add(SharedConversions.toByte(Conversions.toInt(checksum.value() >>> shift)));
       }
       return written;
@@ -69,7 +71,8 @@ public class RoomSnapshot {
          throw new IllegalStateException("this is not a snapshot of Interim");
       }
       final int first = signature.size() + GlobalMembersRoomSnapshot.CHECKSUM_BYTES;
-      if (bytes.size() < first || !RoomSnapshot.checksumOf(Bytes.part(bytes, first, bytes.size() - first)).equals(Bytes.part(bytes, signature.size(), GlobalMembersRoomSnapshot.CHECKSUM_BYTES))) {
+      if (bytes.size() < first || !RoomSnapshot.checksumOf(Bytes.part(bytes, first, bytes.size() - first))
+            .equals(Bytes.part(bytes, signature.size(), GlobalMembersRoomSnapshot.CHECKSUM_BYTES))) {
          throw new IllegalStateException("the snapshot is damaged");
       }
       return Bytes.part(bytes, first, bytes.size() - first);
@@ -78,13 +81,13 @@ public class RoomSnapshot {
    private RoomSnapshot(final NamedBlocks blocks) {
       _machines = new ArrayList<>(RoomSnapshot.machinesIn(blocks));
       _roomFile = RoomSnapshot.roomFileIn(blocks);
-      _notes = RoomSnapshot.notesIn(blocks);
+      _notes    = RoomSnapshot.notesIn(blocks);
    }
 
    private RoomSnapshot(final List<MachineSnapshot> machines, final RoomFile roomFile, final SnapshotNotes notes) {
       _machines = new ArrayList<>(machines);
       _roomFile = roomFile;
-      _notes = notes;
+      _notes    = notes;
    }
 
    private boolean opensInItsOwnRoom() {
@@ -110,19 +113,20 @@ public class RoomSnapshot {
    }
 
    private String machineToldApart(int machine) {
-      return isOnlyOneOnItsAddress(machine) ? "the Alto " + _machines.get(machine).hardware().hostAddress() : "the Alto number " + String.valueOf(machine + 1);
+      return isOnlyOneOnItsAddress(machine) ? "the Alto " + _machines.get(machine).hardware().hostAddress()
+            : "the Alto number " + String.valueOf(machine + 1);
    }
 
    public RoomSnapshot(final RoomSnapshot that) {
       _machines = new ArrayList<>(that._machines);
       _roomFile = that._roomFile;
-      _notes = that._notes;
+      _notes    = that._notes;
    }
 
    public RoomSnapshot(final List<MachineSnapshot> machines) {
       _machines = new ArrayList<>(machines);
       _roomFile = null;
-      _notes = new SnapshotNotes();
+      _notes    = new SnapshotNotes();
    }
 
    public RoomSnapshot(final String path) {
@@ -204,9 +208,9 @@ public class RoomSnapshot {
       if (!_notes.author().isEmpty()) {
          blocks.add(GlobalMembersRoomSnapshot.AUTHOR, Bytes.ofText(_notes.author()));
       }
-      final List<Byte> written = blocks.bytes();
+      final List<Byte> written  = blocks.bytes();
       final List<Byte> checksum = RoomSnapshot.checksumOf(written);
-      List<Byte> bytes = Bytes.ofText(GlobalMembersRoomSnapshot.SIGNATURE);
+      List<Byte>       bytes    = Bytes.ofText(GlobalMembersRoomSnapshot.SIGNATURE);
       bytes.addAll(checksum);
       bytes.addAll(written);
       return bytes;
@@ -234,7 +238,7 @@ public class RoomSnapshot {
    }
 
    public final void requirePROMs(final Room today, final InstalledPROMs installed) {
-      final Room room = roomOr(today);
+      final Room                  room     = roomOr(today);
       final List<MachineSnapshot> machines = machinesFor(room);
       for (int machine = 0; machine < room.size(); machine++) {
          machines.get(SharedConversions.toIndex(machine)).promsOr(installed.of(room.machine(machine).run()));
@@ -246,7 +250,9 @@ public class RoomSnapshot {
          return "this snapshot has " + RoomSnapshot.countOf(size()) + ", and the room has " + RoomSnapshot.countOf(room.size());
       }
       for (int machine = 0; machine < _machines.size(); machine++) {
-         final String difference = _machines.get(machine).hardware().differenceFrom(new MachineHardware(room.machine(SharedConversions.toInt(machine)).run()));
+         final String difference = _machines.get(machine)
+               .hardware()
+               .differenceFrom(new MachineHardware(room.machine(SharedConversions.toInt(machine)).run()));
          if (!difference.isEmpty()) {
             return machineToldApart(machine) + " of this snapshot " + difference;
          }

@@ -12,9 +12,9 @@ public class LobbyEntry {
    private static final String NO_COMMAND = "";
 
    private ArrayList<LobbyIcon> _filters;
-   private String _text;
-   private ArrayList<String> _commands;
-   private ArrayList<String> _commandTexts;
+   private String               _text;
+   private ArrayList<String>    _commands;
+   private ArrayList<String>    _commandTexts;
 
    private String commandWith(final String word) {
       for (int index = 0; index < _commands.size(); index++) {
@@ -26,9 +26,9 @@ public class LobbyEntry {
    }
 
    public LobbyEntry(final Room room, final List<NamedSnapshot> ready) {
-      _filters = new ArrayList<>();
-      _text = SearchedText.folded(room.name() + "\n" + room.description());
-      _commands = new ArrayList<>();
+      _filters      = new ArrayList<>();
+      _text         = SearchedText.folded(room.name() + "\n" + room.description());
+      _commands     = new ArrayList<>();
       _commandTexts = new ArrayList<>();
       if (room.featured()) {
          _filters.add(LobbyIcon.highlights());

@@ -4,13 +4,13 @@ import com.consultar.interim.host.session.MillisClock;
 
 public class TimedRoomLock implements RoomLock {
 
-   private final RoomLock _lock;
-   private final MillisClock _clock;
+   private final RoomLock         _lock;
+   private final MillisClock      _clock;
    private final RoomLockObserver _observer;
 
    public TimedRoomLock(RoomLock lock, MillisClock clock, RoomLockObserver observer) {
-      _lock = lock;
-      _clock = clock;
+      _lock     = lock;
+      _clock    = clock;
       _observer = observer;
    }
 

@@ -98,8 +98,12 @@ public class InfoText {
 
    public static List<InfoLine> devices(final Run run) {
       ArrayList<InfoLine> devices = new ArrayList<>();
-      devices.add(InfoText.field("Sound", InfoText.present(run.playsAudioDAC(), GlobalMembersInfoText.AUDIO_DAC, run.hasLoudspeaker(), GlobalMembersInfoText.LOUDSPEAKER)));
-      devices.add(InfoText.field("Printer", InfoText.present(run.printsOnDover(), GlobalMembersInfoText.DOVER, run.printsOnHyType(), GlobalMembersInfoText.HYTYPE)));
+      devices.add(InfoText
+            .field("Sound",
+                   InfoText.present(run.playsAudioDAC(), GlobalMembersInfoText.AUDIO_DAC, run.hasLoudspeaker(), GlobalMembersInfoText.LOUDSPEAKER)));
+      devices.add(InfoText
+            .field("Printer",
+                   InfoText.present(run.printsOnDover(), GlobalMembersInfoText.DOVER, run.printsOnHyType(), GlobalMembersInfoText.HYTYPE)));
       devices.add(InfoText.field("Ethernet", GlobalMembersInfoText.HOST_ADDRESS + HostAddress.textOf(run.hostAddress())));
       InfoText.addTridents(devices, run.tridents());
       return devices;

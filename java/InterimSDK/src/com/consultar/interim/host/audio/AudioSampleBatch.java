@@ -6,11 +6,11 @@ import java.util.List;
 
 public class AudioSampleBatch implements AudioSink {
 
-   private ArrayList<Long> _cycles;
+   private ArrayList<Long>  _cycles;
    private ArrayList<Short> _samples;
 
    public AudioSampleBatch() {
-      _cycles = new ArrayList<>();
+      _cycles  = new ArrayList<>();
       _samples = new ArrayList<>();
    }
 

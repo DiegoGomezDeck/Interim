@@ -7,9 +7,9 @@ public class Credit {
    private String _link;
 
    public Credit(final String name, final String contribution, final String link) {
-      _name = name;
+      _name         = name;
       _contribution = contribution;
-      _link = link;
+      _link         = link;
    }
 
    public final String name() {

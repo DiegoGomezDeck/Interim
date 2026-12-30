@@ -38,10 +38,11 @@ public class DrawnShadows {
    }
 
    public static List<DrawnBox> of(final List<DrawnBox> boxes, double unit) {
-      final List<DrawnBox> pieces = DrawnShadows.piecesOf(boxes);
-      ArrayList<DrawnBox> shadows = new ArrayList<>();
+      final List<DrawnBox> pieces  = DrawnShadows.piecesOf(boxes);
+      ArrayList<DrawnBox>  shadows = new ArrayList<>();
       for (int box = 0; box < boxes.size(); box++) {
-         if (DrawnShadows.isAPiece(boxes.get(box)) && !DrawnShadows.hasItsOwnShadow(box, boxes) && !DrawnShadows.isInsideAnother(boxes.get(box), pieces)) {
+         if (DrawnShadows.isAPiece(boxes.get(box)) && !DrawnShadows.hasItsOwnShadow(box, boxes)
+               && !DrawnShadows.isInsideAnother(boxes.get(box), pieces)) {
             shadows.add(DrawnBox.shadowOf(boxes.get(box).rect(), boxes.get(box).corner(), new BoxShadow(unit)));
          }
       }

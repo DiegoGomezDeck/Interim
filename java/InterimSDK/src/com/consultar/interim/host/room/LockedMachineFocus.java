@@ -3,11 +3,11 @@ package com.consultar.interim.host.room;
 public class LockedMachineFocus implements MachineFocus {
 
    private final MachineFocus _focus;
-   private final RoomLock _lock;
+   private final RoomLock     _lock;
 
    public LockedMachineFocus(MachineFocus focus, RoomLock lock) {
       _focus = focus;
-      _lock = lock;
+      _lock  = lock;
    }
 
    @Override

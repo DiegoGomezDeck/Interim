@@ -13,13 +13,13 @@ import java.util.List;
 
 public class RunPacks {
 
-   private DiskPackFile _pack0;
-   private DiskPackFile _pack1;
+   private DiskPackFile     _pack0;
+   private DiskPackFile     _pack1;
    private TridentPackFiles _tridentPacks;
 
    private RunPacks(final List<String> tridents) {
-      _pack0 = null;
-      _pack1 = null;
+      _pack0        = null;
+      _pack1        = null;
       _tridentPacks = new TridentPackFiles(tridents);
    }
 

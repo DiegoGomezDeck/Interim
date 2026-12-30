@@ -8,20 +8,20 @@ import java.util.List;
 
 public class RoomWiring {
 
-   private static final double CABLE_LANE = 34;
-   private static final double DEVICES_LANE = 70;
+   private static final double CABLE_LANE          = 34;
+   private static final double DEVICES_LANE        = 70;
    private static final double DEVICES_BESIDE_LANE = 52;
 
-   private ArrayList<Boolean> _onTheCable;
+   private ArrayList<Boolean>          _onTheCable;
    private ArrayList<List<AltoDevice>> _devices;
-   private boolean _isBeside;
-   private boolean _isDrawn;
+   private boolean                     _isBeside;
+   private boolean                     _isDrawn;
 
    private RoomWiring(final List<Boolean> onTheCable, final List<List<AltoDevice>> devices, boolean isBeside, boolean isDrawn) {
       _onTheCable = new ArrayList<>(onTheCable);
-      _devices = new ArrayList<>(devices);
-      _isBeside = isBeside;
-      _isDrawn = isDrawn;
+      _devices    = new ArrayList<>(devices);
+      _isBeside   = isBeside;
+      _isDrawn    = isDrawn;
    }
 
    public static RoomWiring none() {
@@ -37,8 +37,8 @@ public class RoomWiring {
    }
 
    public static RoomWiring of(final Room room, final List<Run> runs) {
-      ArrayList<Boolean> onTheCable = new ArrayList<>();
-      ArrayList<List<AltoDevice>> devices = new ArrayList<>();
+      ArrayList<Boolean>          onTheCable = new ArrayList<>();
+      ArrayList<List<AltoDevice>> devices    = new ArrayList<>();
       for (int machine = 0; machine < room.size(); machine++) {
          onTheCable.add(room.machine(machine).isOnTheRoomCable());
          devices.add(AltoDevices.of(runs.get(SharedConversions.toIndex(machine))));

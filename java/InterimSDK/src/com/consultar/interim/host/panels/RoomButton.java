@@ -3,8 +3,8 @@ package com.consultar.interim.host.panels;
 public class RoomButton {
 
    public static final double NOTICE_SECONDS = 2;
-   public static final double HOLD_SECONDS = 2;
-   public static final double STILL = 10;
+   public static final double HOLD_SECONDS   = 2;
+   public static final double STILL          = 10;
 
    public static String name() {
       return GlobalMembersRoomButton.NAME;

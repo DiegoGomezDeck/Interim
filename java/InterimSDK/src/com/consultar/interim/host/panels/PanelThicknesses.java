@@ -2,18 +2,18 @@ package com.consultar.interim.host.panels;
 
 public class PanelThicknesses {
 
-   private static final double KEYBOARD_PANEL = 270;
-   private static final double LOW_KEYBOARD_PANEL = 200;
-   private static final double LOWEST_WHOLE_PAGE = 500;
-   private static final double KEYSET_PANEL = 290;
-   private static final double KEYSET_ROW = 94;
+   private static final double KEYBOARD_PANEL           = 270;
+   private static final double LOW_KEYBOARD_PANEL       = 200;
+   private static final double LOWEST_WHOLE_PAGE        = 500;
+   private static final double KEYSET_PANEL             = 290;
+   private static final double KEYSET_ROW               = 94;
    private static final double KEYBOARD_PANEL_PER_WIDTH = 0.6;
-   private static final double KEYSET_PANEL_PER_WIDTH = 0.45;
-   private static final double NARROWEST_IPAD = 500;
-   private static final double RIGHT_PANEL_ON_AN_IPAD = 0.5;
-   private static final double LEAST_ON_AN_IPAD = 360;
+   private static final double KEYSET_PANEL_PER_WIDTH   = 0.45;
+   private static final double NARROWEST_IPAD           = 500;
+   private static final double RIGHT_PANEL_ON_AN_IPAD   = 0.5;
+   private static final double LEAST_ON_AN_IPAD         = 360;
    private static final double RIGHT_PANEL_ON_AN_IPHONE = 0.9;
-   private static final double MOST_OF_THE_ROOM = 0.6;
+   private static final double MOST_OF_THE_ROOM         = 0.6;
 
    private final PageSize _page;
 
@@ -38,7 +38,8 @@ public class PanelThicknesses {
    }
 
    public final double keysetPanel() {
-      return keysetSide() == Edge.BOTTOM ? PanelThicknesses.KEYSET_ROW : atMost(PanelThicknesses.KEYSET_PANEL, PanelThicknesses.KEYSET_PANEL_PER_WIDTH);
+      return keysetSide() == Edge.BOTTOM ? PanelThicknesses.KEYSET_ROW
+            : atMost(PanelThicknesses.KEYSET_PANEL, PanelThicknesses.KEYSET_PANEL_PER_WIDTH);
    }
 
    public final Edge keysetSide() {
@@ -47,7 +48,8 @@ public class PanelThicknesses {
 
    public final double rightPanel() {
       final double shortSide = Math.min(_page.width(), _page.height());
-      return shortSide < PanelThicknesses.NARROWEST_IPAD ? PanelThicknesses.RIGHT_PANEL_ON_AN_IPHONE * shortSide : Math.max(PanelThicknesses.LEAST_ON_AN_IPAD, PanelThicknesses.RIGHT_PANEL_ON_AN_IPAD * shortSide);
+      return shortSide < PanelThicknesses.NARROWEST_IPAD ? PanelThicknesses.RIGHT_PANEL_ON_AN_IPHONE * shortSide
+            : Math.max(PanelThicknesses.LEAST_ON_AN_IPAD, PanelThicknesses.RIGHT_PANEL_ON_AN_IPAD * shortSide);
    }
 
    public final boolean rightPanelCoversTheRoom() {

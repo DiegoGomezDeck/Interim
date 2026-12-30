@@ -8,26 +8,26 @@ import java.util.List;
 
 public class RoomSchematic {
 
-   private static final double MARGIN = 3;
-   private static final double CABLE = 4;
-   private static final double CABLE_ABOVE = 10;
-   private static final double PAST_THE_ALTO = 8;
-   private static final double DROP = 2;
-   private static final double TRANSCEIVER = 12;
+   private static final double MARGIN             = 3;
+   private static final double CABLE              = 4;
+   private static final double CABLE_ABOVE        = 10;
+   private static final double PAST_THE_ALTO      = 8;
+   private static final double DROP               = 2;
+   private static final double TRANSCEIVER        = 12;
    private static final double TRANSCEIVER_CORNER = 3;
-   private static final double TERMINATOR = 16;
-   private static final double DEVICE_CORNER = 8;
-   private static final double HALO = 1;
-   private static final double EDGE = 2;
-   private static final double NAME_WIDTH = 70;
-   private static final double NAME_HEIGHT = 16;
-   private static final double NAME_GAP = 3;
-   private static final int INK = 0x121417;
-   private static final int WHITE = 0xffffff;
+   private static final double TERMINATOR         = 16;
+   private static final double DEVICE_CORNER      = 8;
+   private static final double HALO               = 1;
+   private static final double EDGE               = 2;
+   private static final double NAME_WIDTH         = 70;
+   private static final double NAME_HEIGHT        = 16;
+   private static final double NAME_GAP           = 3;
+   private static final int    INK                = 0x121417;
+   private static final int    WHITE              = 0xffffff;
 
-   private final PageRect _page;
+   private final PageRect        _page;
    private final ScreenPlacement _placement;
-   private final RoomWiring _wiring;
+   private final RoomWiring      _wiring;
 
    private double cableOver(int machine) {
       return _placement.topOf(machine) - RoomSchematic.CABLE_ABOVE - RoomSchematic.CABLE;
@@ -50,31 +50,30 @@ public class RoomSchematic {
    }
 
    private List<PageRect> cableRows() {
-      ArrayList<PageRect> rows = new ArrayList<>();
-      double start = 0;
+      ArrayList<PageRect> rows  = new ArrayList<>();
+      double              start = 0;
       for (int machine : machinesOnTheCable()) {
          final double height = cableOver(machine);
          if (rows.isEmpty()) {
             start = insideThePage(Math.min(startOf(machine), startForItsName()));
          }
-         else
-            if (rows.get(rows.size() - 1).minY() == height) {
-               rows.remove(rows.size() - 1);
-            }
-            else {
-               start = insideThePage(startOf(machine));
-            }
+         else if (rows.get(rows.size() - 1).minY() == height) {
+            rows.remove(rows.size() - 1);
+         }
+         else {
+            start = insideThePage(startOf(machine));
+         }
          rows.add(new PageRect(start, height, insideThePage(endOf(machine)) - start, RoomSchematic.CABLE));
       }
       return rows;
    }
 
    private PageRect aroundTheAltos() {
-      double left = startForItsName();
+      double left  = startForItsName();
       double right = _page.minX();
       for (int machine = 0; machine < _wiring.machines(); machine++) {
          final PageRect group = _placement.framesOf(machine).group();
-         left = Math.min(left, Math.min(startOf(machine), group.minX()) - RoomSchematic.PAST_THE_ALTO - RoomSchematic.CABLE);
+         left  = Math.min(left, Math.min(startOf(machine), group.minX()) - RoomSchematic.PAST_THE_ALTO - RoomSchematic.CABLE);
          right = Math.max(right, Math.max(endOf(machine), group.maxX()) + RoomSchematic.PAST_THE_ALTO + RoomSchematic.CABLE);
       }
       for (final PlacedDevice device : devices()) {
@@ -106,7 +105,8 @@ public class RoomSchematic {
    }
 
    private static DrawnBox haloOf(final PageRect rect, double corner) {
-      return new DrawnBox(new PageRect(rect.minX() - RoomSchematic.HALO, rect.minY() - RoomSchematic.HALO, rect.width() + 2 * RoomSchematic.HALO, rect.height() + 2 * RoomSchematic.HALO), corner, RoomSchematic.WHITE, 0);
+      return new DrawnBox(new PageRect(rect.minX() - RoomSchematic.HALO, rect.minY() - RoomSchematic.HALO, rect.width() + 2 * RoomSchematic.HALO,
+            rect.height() + 2 * RoomSchematic.HALO), corner, RoomSchematic.WHITE, 0);
    }
 
    private static void addLines(final List<PageRect> lines, List<DrawnBox> boxes) {
@@ -124,9 +124,9 @@ public class RoomSchematic {
    }
 
    public RoomSchematic(final PageRect page, final ScreenPlacement placement, final RoomWiring wiring) {
-      _page = page;
+      _page      = page;
       _placement = placement;
-      _wiring = wiring;
+      _wiring    = wiring;
    }
 
    public final List<PageRect> cable() {
@@ -137,13 +137,15 @@ public class RoomSchematic {
       if (!_wiring.hasCable()) {
          return new ArrayList<>();
       }
-      return new ArrayList<>(Arrays.asList(new PageRect(cable().get(0).minX() + RoomSchematic.TERMINATOR + RoomSchematic.NAME_GAP, transceivers().get(0).minY() - RoomSchematic.NAME_HEIGHT, RoomSchematic.NAME_WIDTH, RoomSchematic.NAME_HEIGHT)));
+      return new ArrayList<>(Arrays.asList(new PageRect(cable().get(0).minX() + RoomSchematic.TERMINATOR + RoomSchematic.NAME_GAP,
+            transceivers().get(0).minY() - RoomSchematic.NAME_HEIGHT, RoomSchematic.NAME_WIDTH, RoomSchematic.NAME_HEIGHT)));
    }
 
    public final List<PageRect> drops() {
       ArrayList<PageRect> drops = new ArrayList<>();
       for (int machine : machinesOnTheCable()) {
-         drops.add(new PageRect(_placement.framesOf(machine).monitor().midX() - RoomSchematic.DROP / 2, cableOver(machine), RoomSchematic.DROP, _placement.topOf(machine) - cableOver(machine)));
+         drops.add(new PageRect(_placement.framesOf(machine).monitor().midX() - RoomSchematic.DROP / 2, cableOver(machine), RoomSchematic.DROP,
+               _placement.topOf(machine) - cableOver(machine)));
       }
       return drops;
    }
@@ -151,7 +153,8 @@ public class RoomSchematic {
    public final List<PageRect> transceivers() {
       ArrayList<PageRect> transceivers = new ArrayList<>();
       for (int machine : machinesOnTheCable()) {
-         transceivers.add(new PageRect(_placement.framesOf(machine).monitor().midX() - RoomSchematic.TRANSCEIVER / 2, cableOver(machine) + (RoomSchematic.CABLE - RoomSchematic.TRANSCEIVER) / 2, RoomSchematic.TRANSCEIVER, RoomSchematic.TRANSCEIVER));
+         transceivers.add(new PageRect(_placement.framesOf(machine).monitor().midX() - RoomSchematic.TRANSCEIVER / 2,
+               cableOver(machine) + (RoomSchematic.CABLE - RoomSchematic.TRANSCEIVER) / 2, RoomSchematic.TRANSCEIVER, RoomSchematic.TRANSCEIVER));
       }
       return transceivers;
    }
@@ -168,7 +171,8 @@ public class RoomSchematic {
       for (int machine = 0; machine < _wiring.machines(); machine++) {
          final List<AltoDevice> devices = _wiring.devicesOf(machine);
          for (int place = 0; place < devices.size(); place++) {
-            placed.add(new PlacedDevice(devices.get(place), _placement.framesOf(machine), SharedConversions.toInt(place), SharedConversions.toInt(devices.size()), _wiring.hasDevicesBeside()));
+            placed.add(new PlacedDevice(devices.get(place), _placement.framesOf(machine), SharedConversions.toInt(place),
+                  SharedConversions.toInt(devices.size()), _wiring.hasDevicesBeside()));
          }
       }
       return placed;

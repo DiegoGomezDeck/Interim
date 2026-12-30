@@ -11,11 +11,11 @@ public class WrappedRows {
 
    private static final double GAP = 6;
 
-   private final double _width;
+   private final double        _width;
    private ArrayList<PageRect> _frames;
-   private double _rowTop;
-   private double _rowHeight;
-   private int _rowStart;
+   private double              _rowTop;
+   private double              _rowHeight;
+   private int                 _rowStart;
 
    private double leftForNext() {
       return _frames.size() == _rowStart ? 0 : _frames.get(_frames.size() - 1).maxX() + WrappedRows.GAP;
@@ -31,9 +31,9 @@ public class WrappedRows {
 
    private void startRow() {
       centerRow();
-      _rowTop += _rowHeight + WrappedRows.GAP;
-      _rowHeight = 0;
-      _rowStart = _frames.size();
+      _rowTop    += _rowHeight + WrappedRows.GAP;
+      _rowHeight  = 0;
+      _rowStart   = _frames.size();
    }
 
    private void centerRow() {
@@ -44,11 +44,11 @@ public class WrappedRows {
    }
 
    public WrappedRows(double width, final List<PageSize> sizes) {
-      _width = width;
-      _frames = new ArrayList<>();
-      _rowTop = 0;
+      _width     = width;
+      _frames    = new ArrayList<>();
+      _rowTop    = 0;
       _rowHeight = 0;
-      _rowStart = 0;
+      _rowStart  = 0;
       for (final PageSize size : sizes) {
          place(new PageSize(Math.min(size.width(), _width), size.height()));
       }

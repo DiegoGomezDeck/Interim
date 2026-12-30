@@ -5,10 +5,10 @@ import java.util.Objects;
 public class ActivityGroup {
 
    private String _name;
-   private int _percent;
+   private int    _percent;
 
    public ActivityGroup(final String name, int percent) {
-      _name = name;
+      _name    = name;
       _percent = percent;
    }
 

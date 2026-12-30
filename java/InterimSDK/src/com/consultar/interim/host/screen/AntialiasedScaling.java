@@ -7,7 +7,7 @@ public class AntialiasedScaling extends ScreenScaling {
 
    @Override
    public double pointsPerAltoPoint(double fitting, double pixelsPerPoint) {
-      final double pixels = fitting * pixelsPerPoint;
+      final double pixels      = fitting * pixelsPerPoint;
       final double wholePixels = Math.floor(pixels);
       if (wholePixels >= 1 && pixels < wholePixels * GlobalMembersAntialiasedScaling.WHOLE_PIXELS_REACH) {
          return wholePixels / pixelsPerPoint;

@@ -2,10 +2,10 @@ package com.consultar.interim.host.panels;
 
 public class PartTitleLayout {
 
-   private static final double SIDE = 14;
-   private static final double ICON = 20;
+   private static final double SIDE    = 14;
+   private static final double ICON    = 20;
    private static final double CHEVRON = 16;
-   private static final double GAP = 10;
+   private static final double GAP     = 10;
 
    private final double _width;
 

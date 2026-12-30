@@ -10,11 +10,12 @@ import java.util.Objects;
 public class LobbySelection {
 
    private ArrayList<LobbyEntry> _entries;
-   private String _chosen;
-   private SearchedText _searched;
+   private String                _chosen;
+   private SearchedText          _searched;
 
    private static List<LobbyIcon> everyFilter() {
-      ArrayList<LobbyIcon> every = new ArrayList<>(Arrays.asList(LobbyIcon.highlights(), LobbyIcon.all(), LobbyIcon.ready(), LobbyIcon.encyclopedia()));
+      ArrayList<LobbyIcon> every = new ArrayList<>(
+            Arrays.asList(LobbyIcon.highlights(), LobbyIcon.all(), LobbyIcon.ready(), LobbyIcon.encyclopedia()));
       for (final RunTopic topic : RunTopic.all()) {
          every.add(LobbyIcon.of(topic));
       }
@@ -37,8 +38,8 @@ public class LobbySelection {
    }
 
    public LobbySelection(final List<LobbyEntry> entries) {
-      _entries = new ArrayList<>(entries);
-      _chosen = LobbyIcon.highlights().name();
+      _entries  = new ArrayList<>(entries);
+      _chosen   = LobbyIcon.highlights().name();
       _searched = new SearchedText("");
       if (!hasEntriesIn(_chosen)) {
          _chosen = LobbyIcon.all().name();

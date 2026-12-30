@@ -18,16 +18,16 @@ public class PixelPerfectScaling extends ScreenScaling {
 
    @Override
    public PageRect screenViewFrame(final PageRect page, final PageRect free, final PageSize alto, double pixelsPerPoint) {
-      final double fitting = Math.min(page.width() / alto.width(), page.height() / alto.height());
-      final double points = pointsPerAltoPoint(fitting, pixelsPerPoint);
-      final double halfWidth = alto.width() * points / 2;
-      final double height = alto.height() * points;
-      final double middleX = Math.max(page.minX() + halfWidth, Math.min(free.midX(), page.maxX() - halfWidth));
-      final double centred = Math.max(free.minY(), free.midY() - height / 2);
-      final double top = Math.max(page.minY(), Math.min(centred, page.maxY() - height));
+      final double fitting        = Math.min(page.width() / alto.width(), page.height() / alto.height());
+      final double points         = pointsPerAltoPoint(fitting, pixelsPerPoint);
+      final double halfWidth      = alto.width() * points / 2;
+      final double height         = alto.height() * points;
+      final double middleX        = Math.max(page.minX() + halfWidth, Math.min(free.midX(), page.maxX() - halfWidth));
+      final double centred        = Math.max(free.minY(), free.midY() - height / 2);
+      final double top            = Math.max(page.minY(), Math.min(centred, page.maxY() - height));
       final double wholePixelLeft = SharedMath.round((middleX - page.width() / 2) * pixelsPerPoint) / pixelsPerPoint;
-      final double wholePixelTop = SharedMath.round(top * pixelsPerPoint) / pixelsPerPoint;
-      final double margin = ScreenScaling.centringMargin(page.height(), height, pixelsPerPoint);
+      final double wholePixelTop  = SharedMath.round(top * pixelsPerPoint) / pixelsPerPoint;
+      final double margin         = ScreenScaling.centringMargin(page.height(), height, pixelsPerPoint);
       return new PageRect(new PagePoint(wholePixelLeft, wholePixelTop - margin), page.size());
    }
 

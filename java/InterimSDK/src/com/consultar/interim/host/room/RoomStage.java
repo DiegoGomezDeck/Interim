@@ -9,22 +9,22 @@ import java.util.List;
 
 public class RoomStage {
 
-   private static final double CARD_INSET = 4;
+   private static final double CARD_INSET         = 4;
    private static final double LEAST_FOCUS_GROWTH = 1.2;
-   private static final double LEAST_WIRED_SIZE = 0.85;
+   private static final double LEAST_WIRED_SIZE   = 0.85;
 
    private final MachineFocus _focus;
-   private final int _machines;
-   private AltoPage _page;
-   private AltoPage _window;
-   private RoomStop _stop;
-   private RoomStop _stopWithFocus;
-   private RoomStop _stopBeforeAlone;
-   private Integer _focused;
-   private boolean _hasPanelButton;
-   private RoomWiring _wiring;
-   private Boolean _wiringChoice;
-   private AltoPortrait _portrait;
+   private final int          _machines;
+   private AltoPage           _page;
+   private AltoPage           _window;
+   private RoomStop           _stop;
+   private RoomStop           _stopWithFocus;
+   private RoomStop           _stopBeforeAlone;
+   private Integer            _focused;
+   private boolean            _hasPanelButton;
+   private RoomWiring         _wiring;
+   private Boolean            _wiringChoice;
+   private AltoPortrait       _portrait;
 
    private boolean isRoomOfOne() {
       return _machines == 1;
@@ -55,15 +55,15 @@ public class RoomStage {
    }
 
    private ScreenPlacement placementOf(final List<AltoGroup> groups, final RoomWiring wiring, RoomStop stop) {
-      final RowLanes lanes = wiring.lanes();
-      final AltoDrawing drawing = drawingAt(stop);
-      final AltoPage page = pageAt(stop).withAlto(drawing.size());
-      final PanelButton button = new PanelButton(page.rect());
-      final ScreenPlacement whole = drawing.drawnIn(pageAt(stop), placementIn(page, groups, lanes, stop));
+      final RowLanes        lanes   = wiring.lanes();
+      final AltoDrawing     drawing = drawingAt(stop);
+      final AltoPage        page    = pageAt(stop).withAlto(drawing.size());
+      final PanelButton     button  = new PanelButton(page.rect());
+      final ScreenPlacement whole   = drawing.drawnIn(pageAt(stop), placementIn(page, groups, lanes, stop));
       if (!_hasPanelButton || !reachesThePanelButton(wiring, whole, stop)) {
          return whole;
       }
-      final ScreenPlacement above = drawing.drawnIn(pageAt(stop), placementIn(page.withRect(button.pageAbove()), groups, lanes, stop));
+      final ScreenPlacement above  = drawing.drawnIn(pageAt(stop), placementIn(page.withRect(button.pageAbove()), groups, lanes, stop));
       final ScreenPlacement beside = drawing.drawnIn(pageAt(stop), placementIn(page.withRect(button.pageBeside()), groups, lanes, stop));
       return beside.isLargerThan(above) ? beside : above;
    }
@@ -71,24 +71,23 @@ public class RoomStage {
    private List<AltoGroup> groupsWith(final RoomWiring wiring, final PageSize alto, boolean hasDoversUnder, boolean spreads) {
       ArrayList<AltoGroup> groups = new ArrayList<>();
       for (int machine = 0; machine < _machines; machine++) {
-         final boolean hasTrident = !devicesOnTheFloorOf(wiring, machine).isEmpty();
+         final boolean  hasTrident  = !devicesOnTheFloorOf(wiring, machine).isEmpty();
          final PageSize withDevices = hasTrident ? TridentPlace.sizeWithPartOf(alto) : alto;
          if (!RoomStage.hasDover(wiring, machine)) {
             groups.add(hasTrident ? TridentPlace.beside(alto) : AltoGroup.of(alto));
          }
-         else
-            if (hasDoversUnder) {
-               groups.add(DoverPlace.under(alto, withDevices));
-            }
-            else {
-               groups.add(DoverPlace.behind(alto, withDevices, _portrait));
-            }
+         else if (hasDoversUnder) {
+            groups.add(DoverPlace.under(alto, withDevices));
+         }
+         else {
+            groups.add(DoverPlace.behind(alto, withDevices, _portrait));
+         }
       }
       return spreads ? new ArrayList<>(groups) : AltoGroup.withoutSpreading(groups);
    }
 
    private ScreenPlacement placementWithDovers(final RoomWiring wiring, RoomStop stop, boolean spreads) {
-      final PageSize alto = drawingAt(stop).size();
+      final PageSize        alto   = drawingAt(stop).size();
       final ScreenPlacement behind = placementOf(groupsWith(wiring, alto, false, spreads), wiring, stop);
       if (!RoomStage.hasDrawnDover(wiring)) {
          return behind;
@@ -223,29 +222,30 @@ public class RoomStage {
    }
 
    private ScreenPlacement placementIn(final AltoPage page, final List<AltoGroup> groups, final RowLanes lanes, RoomStop stop) {
-      final AltoPage free = page.withRect(lanes.between(page.rect()));
-      final boolean isOneInAGroup = isRoomOfOne() && (groups.get(0).isLargerThan(page.alto()) || groups.get(0).spreads());
+      final AltoPage free          = page.withRect(lanes.between(page.rect()));
+      final boolean  isOneInAGroup = isRoomOfOne() && (groups.get(0).isLargerThan(page.alto()) || groups.get(0).spreads());
       switch (stop) {
-         case OVERVIEW:
+      case OVERVIEW:
+         return new OverviewArrangement(page, groups, lanes, GlobalMembersRoomStage.FILLING).placement();
+      case WHOLE_PIXELS:
+         if (isOneInAGroup) {
+            return new OverviewArrangement(page, groups, lanes, GlobalMembersRoomStage.WHOLE).placement();
+         }
+         return new FocusArrangement(free, _machines, _focused, scalingAtWholePixels(page)).placement();
+      case FILL:
+         if (isOneInAGroup) {
             return new OverviewArrangement(page, groups, lanes, GlobalMembersRoomStage.FILLING).placement();
-         case WHOLE_PIXELS:
-            if (isOneInAGroup) {
-               return new OverviewArrangement(page, groups, lanes, GlobalMembersRoomStage.WHOLE).placement();
-            }
-            return new FocusArrangement(free, _machines, _focused, scalingAtWholePixels(page)).placement();
-         case FILL:
-            if (isOneInAGroup) {
-               return new OverviewArrangement(page, groups, lanes, GlobalMembersRoomStage.FILLING).placement();
-            }
-            return new FocusArrangement(free, _machines, _focused, GlobalMembersRoomStage.FILLING).placement();
-         case ALONE:
-            return new AloneArrangement(page, _focused).placement();
+         }
+         return new FocusArrangement(free, _machines, _focused, GlobalMembersRoomStage.FILLING).placement();
+      case ALONE:
+         return new AloneArrangement(page, _focused).placement();
       }
       throw new RuntimeException("unknown stop of the room");
    }
 
    private boolean growsAtWholePixels(final AltoPage page) {
-      return isRoomOfOne() || new FocusArrangement(page, _machines, _focused, GlobalMembersRoomStage.WHOLE).placement().zoom() >= RoomStage.LEAST_FOCUS_GROWTH * new OverviewArrangement(page, _machines).placement().zoom();
+      return isRoomOfOne() || new FocusArrangement(page, _machines, _focused, GlobalMembersRoomStage.WHOLE).placement()
+            .zoom() >= RoomStage.LEAST_FOCUS_GROWTH * new OverviewArrangement(page, _machines).placement().zoom();
    }
 
    private ScreenScaling scalingAtWholePixels(final AltoPage page) {
@@ -295,18 +295,18 @@ public class RoomStage {
    }
 
    public RoomStage(MachineFocus focus, int machines, final PageSize alto) {
-      _focus = focus;
-      _machines = machines;
-      _page = new AltoPage(GlobalMembersRoomStage.NO_PAGE, alto, 1);
-      _window = _page;
-      _stop = machines == 1 ? RoomStop.FILL : RoomStop.OVERVIEW;
-      _stopWithFocus = RoomStop.FILL;
+      _focus           = focus;
+      _machines        = machines;
+      _page            = new AltoPage(GlobalMembersRoomStage.NO_PAGE, alto, 1);
+      _window          = _page;
+      _stop            = machines == 1 ? RoomStop.FILL : RoomStop.OVERVIEW;
+      _stopWithFocus   = RoomStop.FILL;
       _stopBeforeAlone = _stop;
-      _focused = null;
-      _hasPanelButton = false;
-      _wiring = RoomWiring.none();
-      _wiringChoice = null;
-      _portrait = AltoPortrait.SCREEN;
+      _focused         = null;
+      _hasPanelButton  = false;
+      _wiring          = RoomWiring.none();
+      _wiringChoice    = null;
+      _portrait        = AltoPortrait.SCREEN;
       if (isRoomOfOne()) {
          _focused = 0;
       }
@@ -317,13 +317,13 @@ public class RoomStage {
    // public final RoomStage operator=(final RoomStage unused1) { /* no implementation */ }
 
    public final void resize(final PageRect page, final PageRect window, double pixelsPerPoint) {
-      _page = new AltoPage(page, _page.alto(), pixelsPerPoint).withTitleBars(_page.titleBars());
+      _page   = new AltoPage(page, _page.alto(), pixelsPerPoint).withTitleBars(_page.titleBars());
       _window = new AltoPage(window, _page.alto(), pixelsPerPoint).withTitleBars(_page.titleBars());
    }
 
    public final void showTitleBars(boolean shown) {
       final TitleBars titleBars = shown ? TitleBars.shown() : TitleBars.hidden();
-      _page = _page.withTitleBars(titleBars);
+      _page   = _page.withTitleBars(titleBars);
       _window = _window.withTitleBars(titleBars);
    }
 
@@ -367,9 +367,9 @@ public class RoomStage {
       if (!drawsAltosAt(_stop)) {
          return boxes;
       }
-      final ScreenPlacement placed = placement();
-      final RoomWiring wiring = wiringAt(_stop);
-      final boolean isWired = wiring.hasDrawnDevices();
+      final ScreenPlacement placed  = placement();
+      final RoomWiring      wiring  = wiringAt(_stop);
+      final boolean         isWired = wiring.hasDrawnDevices();
       for (int machine = 0; machine < _machines; machine++) {
          if (RoomStage.hasDover(wiring, machine)) {
             RoomStage.addWithShadows(doverPlaceOf(placed.framesOf(machine)).boxes(), placed.framesOf(machine), boxes);
@@ -379,9 +379,11 @@ public class RoomStage {
          }
       }
       for (int machine = 0; machine < _machines; machine++) {
-         final AltoFrames frames = placed.framesOf(machine);
-         List<DrawnBox> pieces = AltoDrawing.of(_portrait, _page.alto(), isWired && !devicesInTheCabinetOf(machine).isEmpty()).boxesIn(frames.body());
-         final List<DrawnBox> rack = new DeviceRack(frames.monitor(), isWired ? devicesOnTheRackOf(machine) : new ArrayList<>(), _page.rect()).boxes();
+         final AltoFrames     frames = placed.framesOf(machine);
+         List<DrawnBox>       pieces = AltoDrawing.of(_portrait, _page.alto(), isWired && !devicesInTheCabinetOf(machine).isEmpty())
+               .boxesIn(frames.body());
+         final List<DrawnBox> rack   = new DeviceRack(frames.monitor(), isWired ? devicesOnTheRackOf(machine) : new ArrayList<>(), _page.rect())
+               .boxes();
          pieces.addAll(rack);
          RoomStage.addWithShadows(pieces, frames, boxes);
       }
@@ -390,7 +392,7 @@ public class RoomStage {
 
    public final List<DrawnDevice> drawnDevices() {
       ArrayList<DrawnDevice> devices = new ArrayList<>();
-      final RoomWiring wiring = wiringAt(_stop);
+      final RoomWiring       wiring  = wiringAt(_stop);
       if (!drawsAltosAt(_stop) || !wiring.hasDrawnDevices()) {
          return devices;
       }
@@ -427,9 +429,9 @@ public class RoomStage {
 
    public final PageRect cardOf(int machine, final PageSize card) {
       final PageRect frame = placement().framesOf(machine).monitor();
-      final PageRect page = pageAt(_stop).rect();
-      final double left = Math.max(page.minX(), Math.min(frame.minX() + RoomStage.CARD_INSET, page.maxX() - card.width() - RoomStage.CARD_INSET));
-      final double top = Math.max(page.minY(), Math.min(frame.minY() + RoomStage.CARD_INSET, page.maxY() - card.height() - RoomStage.CARD_INSET));
+      final PageRect page  = pageAt(_stop).rect();
+      final double   left  = Math.max(page.minX(), Math.min(frame.minX() + RoomStage.CARD_INSET, page.maxX() - card.width() - RoomStage.CARD_INSET));
+      final double   top   = Math.max(page.minY(), Math.min(frame.minY() + RoomStage.CARD_INSET, page.maxY() - card.height() - RoomStage.CARD_INSET));
       return new PageRect(new PagePoint(left, top), card);
    }
 
@@ -471,12 +473,12 @@ public class RoomStage {
 
    public final boolean turn(PinchTurn turn, final PagePoint point) {
       switch (turn) {
-         case NONE:
-            return false;
-         case APART:
-            return spread(point);
-         case TOGETHER:
-            return pinch();
+      case NONE:
+         return false;
+      case APART:
+         return spread(point);
+      case TOGETHER:
+         return pinch();
       }
       return false;
    }
@@ -494,7 +496,7 @@ public class RoomStage {
       if (isRoomOfOne()) {
          return;
       }
-      _stop = RoomStop.OVERVIEW;
+      _stop    = RoomStop.OVERVIEW;
       _focused = null;
       _focus.overview();
    }

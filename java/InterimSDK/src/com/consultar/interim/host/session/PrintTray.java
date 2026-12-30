@@ -10,11 +10,11 @@ import java.util.List;
 public class PrintTray implements PageSink {
 
    private final PrintTrayListener _listener;
-   private ArrayList<PrintedPage> _pages;
+   private ArrayList<PrintedPage>  _pages;
 
    public PrintTray(PrintTrayListener listener) {
       _listener = listener;
-      _pages = new ArrayList<>();
+      _pages    = new ArrayList<>();
    }
 
    // public PrintTray(final PrintTray unused1) { /* no implementation */ }
@@ -49,7 +49,7 @@ public class PrintTray implements PageSink {
 
    public final List<PrintedPage> sheetsPrintedBy(final Run run) {
       ArrayList<PrintedPage> sheets = new ArrayList<>();
-      final int last = pages() - 1;
+      final int              last   = pages() - 1;
       for (int index = 0; index <= last; index++) {
          sheets.add(page(run.lastSheetOnTop() ? last - index : index));
       }

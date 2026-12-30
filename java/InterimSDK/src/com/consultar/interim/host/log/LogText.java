@@ -10,7 +10,8 @@ import com.consultar.interim.shared.TextPrefix;
 public class LogText {
 
    private static String starts(final Room room, final String start) {
-      return LogText.of("room " + LogText.quoted(room.name()) + " starts, " + String.valueOf(room.size()) + (room.size() == 1 ? " Alto" : " Altos") + ", from " + start);
+      return LogText.of("room " + LogText.quoted(room.name()) + " starts, " + String.valueOf(room.size()) + (room.size() == 1 ? " Alto" : " Altos")
+            + ", from " + start);
    }
 
    private static String quoted(final String name) {

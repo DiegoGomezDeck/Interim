@@ -9,8 +9,8 @@ public class RowLanes {
    private double _beside;
 
    public RowLanes(double above, double below, double beside) {
-      _above = above;
-      _below = below;
+      _above  = above;
+      _below  = below;
       _beside = beside;
    }
 

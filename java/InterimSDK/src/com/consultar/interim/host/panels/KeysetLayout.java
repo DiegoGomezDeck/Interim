@@ -4,11 +4,11 @@ import com.consultar.interim.input.KeysetKey;
 
 public class KeysetLayout {
 
-   private static final double SPACING = 8;
-   private static final double CLOSE_SIZE = 44;
+   private static final double SPACING           = 8;
+   private static final double CLOSE_SIZE        = 44;
    private static final double WIDE_FOR_ITS_KEYS = 2;
 
-   private final PageRect _area;
+   private final PageRect        _area;
    private final ButtonRowLayout _row;
 
    private static boolean isWide(final PageRect area) {
@@ -29,7 +29,8 @@ public class KeysetLayout {
 
    public KeysetLayout(final PageRect area) {
       _area = area;
-      _row = new ButtonRowLayout(KeysetLayout.isWide(area) ? KeysetLayout.besideTheCloseButton(area) : KeysetLayout.underTheCloseButton(area), KeysetLayout.KEYS, KeysetLayout.SPACING);
+      _row  = new ButtonRowLayout(KeysetLayout.isWide(area) ? KeysetLayout.besideTheCloseButton(area) : KeysetLayout.underTheCloseButton(area),
+            KeysetLayout.KEYS, KeysetLayout.SPACING);
    }
 
    public final PageRect closeFrame() {

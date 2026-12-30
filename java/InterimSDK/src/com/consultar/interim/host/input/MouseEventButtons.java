@@ -25,7 +25,7 @@ public class MouseEventButtons {
       return MouseEventButtons.usualMouseButton(button);
    }
 
-   public static final int MAIN = 0;
+   public static final int MAIN      = 0;
    public static final int AUXILIARY = 1;
    public static final int SECONDARY = 2;
 

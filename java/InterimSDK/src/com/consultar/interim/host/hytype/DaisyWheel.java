@@ -8,8 +8,8 @@ public class DaisyWheel {
       return (character < DaisyWheel.FIRST ? 'w' : character) - DaisyWheel.FIRST;
    }
 
-   public static final int WIDTH = DaisyWheelGlyphs.WIDTH;
-   public static final int HEIGHT = DaisyWheelGlyphs.HEIGHT;
+   public static final int WIDTH    = DaisyWheelGlyphs.WIDTH;
+   public static final int HEIGHT   = DaisyWheelGlyphs.HEIGHT;
    public static final int BASELINE = DaisyWheelGlyphs.BASELINE;
 
    public static boolean hasInk(int character, int row, int column) {

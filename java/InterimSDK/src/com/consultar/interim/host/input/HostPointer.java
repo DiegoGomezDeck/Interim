@@ -6,14 +6,14 @@ public class HostPointer implements Pointer {
 
    private final MouseLocation _location;
    private final MouseFollower _follower;
-   private final int _maxX;
-   private final int _maxY;
-   private boolean _hasPlace;
-   private boolean _hasYielded;
-   private int _x;
-   private int _y;
-   private double _mouseX;
-   private double _mouseY;
+   private final int           _maxX;
+   private final int           _maxY;
+   private boolean             _hasPlace;
+   private boolean             _hasYielded;
+   private int                 _x;
+   private int                 _y;
+   private double              _mouseX;
+   private double              _mouseY;
 
    private static double movedAlong(double mouse, int from, int to, int max) {
       if (to > from) {
@@ -26,28 +26,28 @@ public class HostPointer implements Pointer {
    }
 
    private void takeMouseBack() {
-      _mouseX = Math.max(0, Math.min(_location.x(), _maxX));
-      _mouseY = Math.max(0, Math.min(_location.y(), _maxY));
+      _mouseX     = Math.max(0, Math.min(_location.x(), _maxX));
+      _mouseY     = Math.max(0, Math.min(_location.y(), _maxY));
       _hasYielded = false;
    }
 
    private void placeAt(int x, int y) {
-      _mouseX = x;
-      _mouseY = y;
+      _mouseX   = x;
+      _mouseY   = y;
       _hasPlace = true;
    }
 
    public HostPointer(MouseLocation location, MouseFollower follower, int screenWidth, int screenHeight) {
-      _location = location;
-      _follower = follower;
-      _maxX = screenWidth - 1;
-      _maxY = screenHeight - 1;
-      _hasPlace = false;
+      _location   = location;
+      _follower   = follower;
+      _maxX       = screenWidth - 1;
+      _maxY       = screenHeight - 1;
+      _hasPlace   = false;
       _hasYielded = false;
-      _x = 0;
-      _y = 0;
-      _mouseX = 0;
-      _mouseY = 0;
+      _x          = 0;
+      _y          = 0;
+      _mouseX     = 0;
+      _mouseY     = 0;
    }
 
    @Override

@@ -8,16 +8,16 @@ import com.consultar.interim.shared.SharedMath;
 
 public class AltoPage {
 
-   private PageRect _rect;
-   private PageSize _alto;
-   private double _pixelsPerPoint;
+   private PageRect  _rect;
+   private PageSize  _alto;
+   private double    _pixelsPerPoint;
    private TitleBars _titleBars;
 
    private AltoPage(final PageRect rect, final PageSize alto, double pixelsPerPoint, final TitleBars titleBars) {
-      _rect = rect;
-      _alto = alto;
+      _rect           = rect;
+      _alto           = alto;
       _pixelsPerPoint = pixelsPerPoint;
-      _titleBars = titleBars;
+      _titleBars      = titleBars;
    }
 
    private double onWholePixel(double place) {

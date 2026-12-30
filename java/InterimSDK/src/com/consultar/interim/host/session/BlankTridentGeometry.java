@@ -13,7 +13,8 @@ public class BlankTridentGeometry {
       if (Objects.equals(name, BlankTridentPack.T300)) {
          return PackGeometry.T300;
       }
-      throw new IllegalArgumentException("no blank Trident pack is named " + name + ": it is \"" + BlankTridentPack.T80 + "\" or \"" + BlankTridentPack.T300 + "\"");
+      throw new IllegalArgumentException(
+            "no blank Trident pack is named " + name + ": it is \"" + BlankTridentPack.T80 + "\" or \"" + BlankTridentPack.T300 + "\"");
    }
 
    public void dispose() {

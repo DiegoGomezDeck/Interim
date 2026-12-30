@@ -14,18 +14,18 @@ import java.util.TreeMap;
 
 public class HelpPage {
 
-   private static final String HEAD = "<!DOCTYPE html>\n<html class=\"ios\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<link rel=\"stylesheet\" href=\"interim.css\">\n<style>html, body { background: transparent; }</style>\n</head>\n<body class=\"helpPanelPart helpText\">\n";
-   private static final String TAIL = "\n<script src=\"pressed-buttons.js\"></script>\n<script>\ndocument.addEventListener(\"click\", function(event) {\n  var button = event.target.closest(\"button.type\");\n  var turn   = event.target.closest(\"button.turn\");\n  var link   = event.target.closest(\"a.demo\");\n  var door   = event.target.closest(\"a.door\");\n  var entry  = event.target.closest(\"a.entry\");\n  var site   = event.target.closest(\"a[href^='https:']\");\n  if (button !== null) {\n    window.webkit.messageHandlers.type.postMessage({ machine: Number(button.dataset.machine), typed: button.dataset.typed });\n  }\n  if (turn !== null) {\n    window.webkit.messageHandlers.turn.postMessage(Number(turn.dataset.turn));\n  }\n  if (link !== null) {\n    event.preventDefault();\n    window.webkit.messageHandlers.open.postMessage(new URLSearchParams(link.search).get(\"room\"));\n  }\n  if (door !== null) {\n    event.preventDefault();\n    window.webkit.messageHandlers.enter.postMessage(door.getAttribute(\"href\"));\n  }\n  if (entry !== null) {\n    event.preventDefault();\n    window.webkit.messageHandlers.read.postMessage(new URLSearchParams(entry.search).get(\"entry\") || \"\");\n  }\n  if (site !== null) {\n    event.preventDefault();\n    window.webkit.messageHandlers.browse.postMessage(site.href);\n  }\n});\n</script>\n</body>\n</html>\n";
+   private static final String HEAD              = "<!DOCTYPE html>\n<html class=\"ios\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<link rel=\"stylesheet\" href=\"interim.css\">\n<style>html, body { background: transparent; }</style>\n</head>\n<body class=\"helpPanelPart helpText\">\n";
+   private static final String TAIL              = "\n<script src=\"pressed-buttons.js\"></script>\n<script>\ndocument.addEventListener(\"click\", function(event) {\n  var button = event.target.closest(\"button.type\");\n  var turn   = event.target.closest(\"button.turn\");\n  var link   = event.target.closest(\"a.demo\");\n  var door   = event.target.closest(\"a.door\");\n  var entry  = event.target.closest(\"a.entry\");\n  var site   = event.target.closest(\"a[href^='https:']\");\n  if (button !== null) {\n    window.webkit.messageHandlers.type.postMessage({ machine: Number(button.dataset.machine), typed: button.dataset.typed });\n  }\n  if (turn !== null) {\n    window.webkit.messageHandlers.turn.postMessage(Number(turn.dataset.turn));\n  }\n  if (link !== null) {\n    event.preventDefault();\n    window.webkit.messageHandlers.open.postMessage(new URLSearchParams(link.search).get(\"room\"));\n  }\n  if (door !== null) {\n    event.preventDefault();\n    window.webkit.messageHandlers.enter.postMessage(door.getAttribute(\"href\"));\n  }\n  if (entry !== null) {\n    event.preventDefault();\n    window.webkit.messageHandlers.read.postMessage(new URLSearchParams(entry.search).get(\"entry\") || \"\");\n  }\n  if (site !== null) {\n    event.preventDefault();\n    window.webkit.messageHandlers.browse.postMessage(site.href);\n  }\n});\n</script>\n</body>\n</html>\n";
    private static final String ENCYCLOPEDIA_HEAD = "<!DOCTYPE html>\n<html class=\"ios\" lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<link rel=\"stylesheet\" href=\"encyclopedia.css\">\n</head>\n<body>\n<main class=\"encyclopedia\">\n";
    private static final String ENCYCLOPEDIA_TAIL = "</main>" + HelpPage.TAIL;
-   private static final String USING_INTERIM = "using-interim";
-   private static final String ABOUT = "about";
-   private static final String ABOUT_INTERIM = "about-interim";
-   private static final String ENCYCLOPEDIA = "encyclopedia";
-   private static final String TEXT_EXTENSION = ".html";
+   private static final String USING_INTERIM     = "using-interim";
+   private static final String ABOUT             = "about";
+   private static final String ABOUT_INTERIM     = "about-interim";
+   private static final String ENCYCLOPEDIA      = "encyclopedia";
+   private static final String TEXT_EXTENSION    = ".html";
 
    private final RunFolder _help;
-   private final String _snapshotFile;
+   private final String    _snapshotFile;
 
    private String fragmentOf(final Room room, final String demo) {
       try {
@@ -50,7 +50,7 @@ public class HelpPage {
    }
 
    private HelpText wholeTextOf(final String fragment) {
-      final HelpText text = new HelpText(fragment);
+      final HelpText          text     = new HelpText(fragment);
       TreeMap<String, String> sections = new TreeMap<>();
       for (final String name : text.sections()) {
          sections.put(name, _help.text("shared/" + name + HelpPage.TEXT_EXTENSION));
@@ -92,7 +92,7 @@ public class HelpPage {
    }
 
    public HelpPage(RunFolder help, final String snapshotFile) {
-      _help = help;
+      _help         = help;
       _snapshotFile = snapshotFile;
    }
 
@@ -105,7 +105,8 @@ public class HelpPage {
    }
 
    public final HelpTurns turnsOf(final Room room, final String demo) {
-      return wholeTextOf(_help.text(TextPrefix.upTo(demo, demo.lastIndexOf('.')) + HelpPage.TEXT_EXTENSION)).startedFrom(_snapshotFile).turns(HelpPage.labelsOf(room));
+      return wholeTextOf(_help.text(TextPrefix.upTo(demo, demo.lastIndexOf('.')) + HelpPage.TEXT_EXTENSION)).startedFrom(_snapshotFile)
+            .turns(HelpPage.labelsOf(room));
    }
 
    public final String stepsOf(final Room room, final String demo, int turn) {

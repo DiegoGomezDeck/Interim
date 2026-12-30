@@ -5,13 +5,13 @@ import com.consultar.interim.timing.AltoTiming;
 public class PlaybackClock {
 
    private final long _cycleUnits;
-   private long _cycle;
-   private long _units;
+   private long       _cycle;
+   private long       _units;
 
    public PlaybackClock(int framesPerSecond) {
       _cycleUnits = framesPerSecond;
-      _cycle = 0;
-      _units = 0;
+      _cycle      = 0;
+      _units      = 0;
    }
 
    public final long cycle() {

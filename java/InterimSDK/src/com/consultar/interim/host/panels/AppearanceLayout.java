@@ -2,21 +2,21 @@ package com.consultar.interim.host.panels;
 
 public class AppearanceLayout {
 
-   private static final double LEFT = 14;
-   private static final double RIGHT = 8;
-   private static final double TITLE_BARS_HEIGHT = 48;
-   private static final double WIRING_HEIGHT = 52;
+   private static final double LEFT               = 14;
+   private static final double RIGHT              = 8;
+   private static final double TITLE_BARS_HEIGHT  = 48;
+   private static final double WIRING_HEIGHT      = 52;
    private static final double ROOM_BUTTON_HEIGHT = 52;
-   private static final double LINE = 1;
-   private static final double PADDING = 4;
-   private static final double NAME_WIDTH = 88;
-   private static final double NAME_HEIGHT = 33;
-   private static final double NAME_GAP = 8;
-   private static final double SWATCHES_HEIGHT = 44;
-   private static final double LEAST_SWATCHES = 270;
-   private static final int LOOKS = 3;
+   private static final double LINE               = 1;
+   private static final double PADDING            = 4;
+   private static final double NAME_WIDTH         = 88;
+   private static final double NAME_HEIGHT        = 33;
+   private static final double NAME_GAP           = 8;
+   private static final double SWATCHES_HEIGHT    = 44;
+   private static final double LEAST_SWATCHES     = 270;
+   private static final int    LOOKS              = 3;
 
-   private final double _width;
+   private final double  _width;
    private final boolean _offersWiring;
 
    private PageRect rowUnder(final PageRect row, double height) {
@@ -33,7 +33,7 @@ public class AppearanceLayout {
 
    private PageRect swatchesFrame() {
       final double left = fitsBesideTheName() ? besideTheName() : AppearanceLayout.LEFT;
-      final double top = AppearanceLayout.LINE + AppearanceLayout.PADDING + (fitsBesideTheName() ? 0 : AppearanceLayout.NAME_HEIGHT);
+      final double top  = AppearanceLayout.LINE + AppearanceLayout.PADDING + (fitsBesideTheName() ? 0 : AppearanceLayout.NAME_HEIGHT);
       return new PageRect(left, top, _width - AppearanceLayout.RIGHT - left, AppearanceLayout.SWATCHES_HEIGHT);
    }
 
@@ -42,7 +42,7 @@ public class AppearanceLayout {
    }
 
    public AppearanceLayout(double width, boolean offersWiring) {
-      _width = width;
+      _width        = width;
       _offersWiring = offersWiring;
    }
 
@@ -65,12 +65,15 @@ public class AppearanceLayout {
 
    public final PageRect lookNameFrame() {
       final double top = AppearanceLayout.LINE + AppearanceLayout.PADDING;
-      return fitsBesideTheName() ? new PageRect(AppearanceLayout.LEFT, top + (AppearanceLayout.SWATCHES_HEIGHT - AppearanceLayout.NAME_HEIGHT) / 2, AppearanceLayout.NAME_WIDTH, AppearanceLayout.NAME_HEIGHT) : new PageRect(AppearanceLayout.LEFT, top, _width - AppearanceLayout.LEFT - AppearanceLayout.RIGHT, AppearanceLayout.NAME_HEIGHT);
+      return fitsBesideTheName()
+            ? new PageRect(AppearanceLayout.LEFT, top + (AppearanceLayout.SWATCHES_HEIGHT - AppearanceLayout.NAME_HEIGHT) / 2,
+                  AppearanceLayout.NAME_WIDTH, AppearanceLayout.NAME_HEIGHT)
+            : new PageRect(AppearanceLayout.LEFT, top, _width - AppearanceLayout.LEFT - AppearanceLayout.RIGHT, AppearanceLayout.NAME_HEIGHT);
    }
 
    public final PageRect swatchFrame(int swatch, int swatches) {
-      final PageRect all = swatchesFrame();
-      final double width = all.width() / swatches;
+      final PageRect all   = swatchesFrame();
+      final double   width = all.width() / swatches;
       return new PageRect(all.minX() + swatch * width, all.minY(), width, all.height());
    }
 

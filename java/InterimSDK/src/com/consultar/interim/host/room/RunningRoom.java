@@ -11,17 +11,17 @@ import java.util.List;
 
 public class RunningRoom {
 
-   private final Room _room;
+   private final Room                      _room;
    private final ArrayList<RunningMachine> _machines;
-   private final RoomSessions _sessions;
-   private final RoomClock _clock;
-   private final RoomLock _lock;
-   private final RoomRunner _runner;
-   private RoomFocus _focus;
-   private LockedMachineFocus _lockedFocus;
-   private RoomStage _stage;
-   private LockedRoomPointer _pointer;
-   private RoomInput _input;
+   private final RoomSessions              _sessions;
+   private final RoomClock                 _clock;
+   private final RoomLock                  _lock;
+   private final RoomRunner                _runner;
+   private RoomFocus                       _focus;
+   private LockedMachineFocus              _lockedFocus;
+   private RoomStage                       _stage;
+   private LockedRoomPointer               _pointer;
+   private RoomInput                       _input;
 
    private static RoomSessions sessionsOf(final List<RunningMachine> machines) {
       ArrayList<InterimSession> sessions = new ArrayList<>();
@@ -32,17 +32,17 @@ public class RunningRoom {
    }
 
    public RunningRoom(final Room room, final List<RunningMachine> machines, AudioSink speaker, RoomClock clock, RoomLock lock, RoomRunner runner) {
-      _room = room;
-      _machines = new ArrayList<>(machines);
-      _sessions = RunningRoom.sessionsOf(machines);
-      _clock = clock;
-      _lock = lock;
-      _runner = runner;
-      _focus = new RoomFocus(_sessions.focusable(), speaker);
+      _room        = room;
+      _machines    = new ArrayList<>(machines);
+      _sessions    = RunningRoom.sessionsOf(machines);
+      _clock       = clock;
+      _lock        = lock;
+      _runner      = runner;
+      _focus       = new RoomFocus(_sessions.focusable(), speaker);
       _lockedFocus = new LockedMachineFocus(_focus, lock);
-      _stage = new RoomStage(_lockedFocus, room.size(), GlobalMembersRunningRoom.ALTO_SCREEN);
-      _pointer = new LockedRoomPointer(_focus, lock);
-      _input = new RoomInput(_focus, lock);
+      _stage       = new RoomStage(_lockedFocus, room.size(), GlobalMembersRunningRoom.ALTO_SCREEN);
+      _pointer     = new LockedRoomPointer(_focus, lock);
+      _input       = new RoomInput(_focus, lock);
       if (_stage.focused() != null) {
          _focus.focus(_stage.focused());
       }

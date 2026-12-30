@@ -4,17 +4,17 @@ import com.consultar.interim.host.panels.PageRect;
 
 public class DrawnBox {
 
-   private PageRect _rect;
-   private double _corner;
-   private int _color;
-   private double _edge;
+   private PageRect  _rect;
+   private double    _corner;
+   private int       _color;
+   private double    _edge;
    private BoxShadow _shadow;
 
    private DrawnBox(final PageRect rect, double corner, int color, double edge, final BoxShadow shadow) {
-      _rect = rect;
+      _rect   = rect;
       _corner = corner;
-      _color = color;
-      _edge = edge;
+      _color  = color;
+      _edge   = edge;
       _shadow = shadow;
    }
 

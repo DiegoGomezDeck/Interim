@@ -28,11 +28,11 @@ public abstract class ScreenScaling {
 
    public final PageRect screenInView(final PageRect view, final PageSize alto, double pixelsPerPoint) {
       final double fitting = Math.min(view.width() / alto.width(), view.height() / alto.height());
-      final double points = pointsPerAltoPoint(fitting, pixelsPerPoint);
-      final double width = alto.width() * points;
-      final double height = alto.height() * points;
-      final double left = ScreenScaling.centringMargin(view.width(), width, pixelsPerPoint);
-      final double top = ScreenScaling.centringMargin(view.height(), height, pixelsPerPoint);
+      final double points  = pointsPerAltoPoint(fitting, pixelsPerPoint);
+      final double width   = alto.width() * points;
+      final double height  = alto.height() * points;
+      final double left    = ScreenScaling.centringMargin(view.width(), width, pixelsPerPoint);
+      final double top     = ScreenScaling.centringMargin(view.height(), height, pixelsPerPoint);
       return new PageRect(view.minX() + left, view.minY() + top, width, height);
    }
 

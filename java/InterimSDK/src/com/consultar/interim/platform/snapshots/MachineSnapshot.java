@@ -17,33 +17,33 @@ import java.util.List;
 
 public class MachineSnapshot {
 
-   private NamedBlocks _blocks;
+   private NamedBlocks     _blocks;
    private MachineHardware _hardware;
 
    private static List<Byte> savedBy(final MachineHardware hardware) {
-      final CompressedSnapshot saved = new CompressedSnapshot();
-      SnapshotWriter writer = new SnapshotWriter(saved.snapshot());
+      final CompressedSnapshot saved  = new CompressedSnapshot();
+      SnapshotWriter           writer = new SnapshotWriter(saved.snapshot());
       hardware.saveTo(writer);
       return saved.bytes();
    }
 
    private static List<Byte> savedBy(final InterimSession session) {
-      final CompressedSnapshot saved = new CompressedSnapshot();
-      SnapshotWriter writer = new SnapshotWriter(saved.snapshot());
+      final CompressedSnapshot saved  = new CompressedSnapshot();
+      SnapshotWriter           writer = new SnapshotWriter(saved.snapshot());
       session.saveTo(writer);
       return saved.bytes();
    }
 
    private static List<Byte> savedBy(final PrintedPage sheet) {
-      final CompressedSnapshot saved = new CompressedSnapshot();
-      SnapshotWriter writer = new SnapshotWriter(saved.snapshot());
+      final CompressedSnapshot saved  = new CompressedSnapshot();
+      SnapshotWriter           writer = new SnapshotWriter(saved.snapshot());
       sheet.saveTo(writer);
       return saved.bytes();
    }
 
    private static MachineHardware hardwareIn(final NamedBlocks blocks) {
-      final CompressedSnapshot saved = new CompressedSnapshot(blocks.at(GlobalMembersMachineSnapshot.HARDWARE));
-      SnapshotReader reader = new SnapshotReader(saved.snapshot());
+      final CompressedSnapshot saved  = new CompressedSnapshot(blocks.at(GlobalMembersMachineSnapshot.HARDWARE));
+      SnapshotReader           reader = new SnapshotReader(saved.snapshot());
       return new MachineHardware(reader);
    }
 
@@ -76,9 +76,9 @@ public class MachineSnapshot {
    }
 
    private static void putBackSheet(final List<Byte> compressed, InterimSession session) {
-      final CompressedSnapshot saved = new CompressedSnapshot(compressed);
-      SnapshotReader reader = new SnapshotReader(saved.snapshot());
-      PrintedPage sheet = new PrintedPage();
+      final CompressedSnapshot saved  = new CompressedSnapshot(compressed);
+      SnapshotReader           reader = new SnapshotReader(saved.snapshot());
+      PrintedPage              sheet  = new PrintedPage();
       sheet.restoreFrom(reader);
       session.putBackInPrintTray(sheet);
       if (sheet != null) {
@@ -96,7 +96,7 @@ public class MachineSnapshot {
    }
 
    public MachineSnapshot(final MachineHardware hardware, final InterimSession session) {
-      _blocks = new NamedBlocks();
+      _blocks   = new NamedBlocks();
       _hardware = hardware;
       _blocks.add(GlobalMembersMachineSnapshot.HARDWARE, MachineSnapshot.savedBy(hardware));
       _blocks.add(GlobalMembersMachineSnapshot.STATE, MachineSnapshot.savedBy(session));
@@ -104,12 +104,12 @@ public class MachineSnapshot {
    }
 
    public MachineSnapshot(final MachineSnapshot that) {
-      _blocks = new NamedBlocks(that._blocks);
+      _blocks   = new NamedBlocks(that._blocks);
       _hardware = that._hardware;
    }
 
    public MachineSnapshot(final List<Byte> bytes) {
-      _blocks = new NamedBlocks(bytes);
+      _blocks   = new NamedBlocks(bytes);
       _hardware = MachineSnapshot.hardwareIn(_blocks);
    }
 
@@ -208,22 +208,22 @@ public class MachineSnapshot {
       if (!hasTridentPack(drive)) {
          return null;
       }
-      final String name = MachineSnapshot.nameOfTrident(drive);
-      Inflater image = new Inflater(_blocks.at(name));
+      final String name  = MachineSnapshot.nameOfTrident(drive);
+      Inflater     image = new Inflater(_blocks.at(name));
       return new TridentPackFile(_hardware.tridentGeometry(drive), image, name);
    }
 
    public final void restoreScreen(FrameBuffer screen) {
-      final CompressedSnapshot state = new CompressedSnapshot(_blocks.at(GlobalMembersMachineSnapshot.STATE));
-      SnapshotReader reader = new SnapshotReader(state.snapshot());
+      final CompressedSnapshot state  = new CompressedSnapshot(_blocks.at(GlobalMembersMachineSnapshot.STATE));
+      SnapshotReader           reader = new SnapshotReader(state.snapshot());
       reader.openSection(GlobalMembersMachineSnapshot.DISPLAY);
       reader.openSection(GlobalMembersMachineSnapshot.FRAME_BUFFER);
       screen.restoreFrom(reader);
    }
 
    public final void restore(InterimSession session) {
-      final CompressedSnapshot state = new CompressedSnapshot(_blocks.at(GlobalMembersMachineSnapshot.STATE));
-      SnapshotReader reader = new SnapshotReader(state.snapshot());
+      final CompressedSnapshot state  = new CompressedSnapshot(_blocks.at(GlobalMembersMachineSnapshot.STATE));
+      SnapshotReader           reader = new SnapshotReader(state.snapshot());
       session.restoreFrom(reader);
       putBackSheets(session);
    }

@@ -9,11 +9,11 @@ public class Origin {
    private String _link;
 
    public Origin(final String path, final String name, final String site, final String account, final String link) {
-      _path = path;
-      _name = name;
-      _site = site;
+      _path    = path;
+      _name    = name;
+      _site    = site;
       _account = account;
-      _link = link;
+      _link    = link;
    }
 
    public final String path() {

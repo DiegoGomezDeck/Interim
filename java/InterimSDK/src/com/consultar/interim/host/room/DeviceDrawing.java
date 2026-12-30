@@ -7,11 +7,11 @@ import java.util.List;
 
 public class DeviceDrawing {
 
-   private PageSize _size;
+   private PageSize            _size;
    private ArrayList<DrawnBox> _boxes;
 
    private DeviceDrawing(final PageSize size) {
-      _size = size;
+      _size  = size;
       _boxes = new ArrayList<>();
    }
 
@@ -115,13 +115,15 @@ public class DeviceDrawing {
 
    private void addKnobs(final PageRect first, double pitch, int count, int color) {
       for (int knob = 0; knob < count; knob++) {
-         add(new PageRect(first.minX() + knob * pitch, first.minY(), first.width(), first.height()), first.width() / 2, color, GlobalMembersDeviceDrawing.THIN);
+         add(new PageRect(first.minX() + knob * pitch, first.minY(), first.width(), first.height()), first.width() / 2, color,
+             GlobalMembersDeviceDrawing.THIN);
       }
    }
 
    private void addButtons(final PageRect first, double pitch) {
       for (int button = 0; button < 4; button++) {
-         add(new PageRect(first.minX() + button * pitch, first.minY(), first.width(), first.height()), 1, button < 2 ? GlobalMembersDeviceDrawing.KEY : GlobalMembersDeviceDrawing.RED, GlobalMembersDeviceDrawing.THIN);
+         add(new PageRect(first.minX() + button * pitch, first.minY(), first.width(), first.height()), 1,
+             button < 2 ? GlobalMembersDeviceDrawing.KEY : GlobalMembersDeviceDrawing.RED, GlobalMembersDeviceDrawing.THIN);
       }
    }
 
@@ -144,20 +146,20 @@ public class DeviceDrawing {
 
    public static DeviceDrawing of(DeviceKind kind) {
       switch (kind) {
-         case AUDIO_DAC:
-            return DeviceDrawing.audioDAC();
-         case LOUDSPEAKER:
-            return DeviceDrawing.loudspeaker();
-         case HYTYPE:
-            return DeviceDrawing.hyType();
-         case SECOND_DIABLO:
-            return DeviceDrawing.diablo();
-         case TRIDENT_T80:
-            return DeviceDrawing.tridentT80();
-         case TRIDENT_T300:
-            return DeviceDrawing.tridentT300();
-         case DOVER:
-            return DeviceDrawing.dover();
+      case AUDIO_DAC:
+         return DeviceDrawing.audioDAC();
+      case LOUDSPEAKER:
+         return DeviceDrawing.loudspeaker();
+      case HYTYPE:
+         return DeviceDrawing.hyType();
+      case SECOND_DIABLO:
+         return DeviceDrawing.diablo();
+      case TRIDENT_T80:
+         return DeviceDrawing.tridentT80();
+      case TRIDENT_T300:
+         return DeviceDrawing.tridentT300();
+      case DOVER:
+         return DeviceDrawing.dover();
       }
       return DeviceDrawing.dover();
    }
@@ -171,11 +173,13 @@ public class DeviceDrawing {
    }
 
    public final List<DrawnBox> boxesIn(final PageRect frame) {
-      final double scale = frame.width() / _size.width();
+      final double        scale = frame.width() / _size.width();
       ArrayList<DrawnBox> boxes = new ArrayList<>();
       for (final DrawnBox box : _boxes) {
          final PageRect rect = box.rect();
-         boxes.add(new DrawnBox(new PageRect(frame.minX() + rect.minX() * scale, frame.minY() + rect.minY() * scale, rect.width() * scale, rect.height() * scale), box.corner() * scale, box.color(), box.edge()));
+         boxes.add(new DrawnBox(
+               new PageRect(frame.minX() + rect.minX() * scale, frame.minY() + rect.minY() * scale, rect.width() * scale, rect.height() * scale),
+               box.corner() * scale, box.color(), box.edge()));
       }
       return boxes;
    }

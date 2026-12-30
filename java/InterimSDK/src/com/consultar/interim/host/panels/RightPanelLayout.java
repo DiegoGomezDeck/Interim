@@ -2,21 +2,21 @@ package com.consultar.interim.host.panels;
 
 public class RightPanelLayout {
 
-   private static final double GRIP = 18;
-   private static final double MARGIN = 8;
-   private static final double TOP = 6;
-   private static final double CLOSE = 44;
-   private static final double NAME_GAP = 4;
-   private static final double TILE_GAP = 6;
-   private static final double TILE_HEIGHT = 56;
-   private static final double LOW_PANEL = 500;
+   private static final double GRIP            = 18;
+   private static final double MARGIN          = 8;
+   private static final double TOP             = 6;
+   private static final double CLOSE           = 44;
+   private static final double NAME_GAP        = 4;
+   private static final double TILE_GAP        = 6;
+   private static final double TILE_HEIGHT     = 56;
+   private static final double LOW_PANEL       = 500;
    private static final double LOW_TILE_HEIGHT = 44;
-   private static final double BOTTOM = 10;
-   private static final int MOST_IN_ROW = 5;
+   private static final double BOTTOM          = 10;
+   private static final int    MOST_IN_ROW     = 5;
 
    private final PageSize _panel;
-   private final int _tiles;
-   private final double _buttonReach;
+   private final int      _tiles;
+   private final double   _buttonReach;
 
    private double innerWidth() {
       return _panel.width() - RightPanelLayout.MARGIN;
@@ -35,8 +35,8 @@ public class RightPanelLayout {
    }
 
    public RightPanelLayout(final PageSize panel, int tiles, double buttonReach) {
-      _panel = panel;
-      _tiles = tiles;
+      _panel       = panel;
+      _tiles       = tiles;
       _buttonReach = buttonReach;
    }
 
@@ -54,12 +54,13 @@ public class RightPanelLayout {
    }
 
    public final PageRect tileFrame(int tile) {
-      final int first = tilesInTheFirstRow();
-      final int row = tile / first;
-      final int column = tile % first;
-      final int columns = row == 0 ? first : _tiles - first;
-      final double width = (innerWidth() - (columns - 1) * RightPanelLayout.TILE_GAP) / columns;
-      return new PageRect(column * (width + RightPanelLayout.TILE_GAP), closeFrame().maxY() + RightPanelLayout.TILE_GAP + row * (tileHeight() + RightPanelLayout.TILE_GAP), width, tileHeight());
+      final int    first   = tilesInTheFirstRow();
+      final int    row     = tile / first;
+      final int    column  = tile % first;
+      final int    columns = row == 0 ? first : _tiles - first;
+      final double width   = (innerWidth() - (columns - 1) * RightPanelLayout.TILE_GAP) / columns;
+      return new PageRect(column * (width + RightPanelLayout.TILE_GAP),
+            closeFrame().maxY() + RightPanelLayout.TILE_GAP + row * (tileHeight() + RightPanelLayout.TILE_GAP), width, tileHeight());
    }
 
    public final PageRect scrollFrame() {
@@ -68,7 +69,8 @@ public class RightPanelLayout {
    }
 
    public final PageRect partsArea() {
-      return new PageRect(0, RightPanelLayout.MARGIN, innerWidth(), scrollFrame().height() - 2 * RightPanelLayout.MARGIN - (hasPlaceForTheButton() ? _buttonReach : 0));
+      return new PageRect(0, RightPanelLayout.MARGIN, innerWidth(),
+            scrollFrame().height() - 2 * RightPanelLayout.MARGIN - (hasPlaceForTheButton() ? _buttonReach : 0));
    }
 
    public final boolean hasPlaceForTheButton() {

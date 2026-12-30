@@ -8,15 +8,15 @@ import com.consultar.interim.shared.Room;
 
 public class RoomSnapshots {
 
-   private final Room _room;
-   private final RoomLock _lock;
-   private final RoomRunner _runner;
+   private final Room        _room;
+   private final RoomLock    _lock;
+   private final RoomRunner  _runner;
    private final RunSessions _runSessions;
 
    public RoomSnapshots(final Room room, RoomLock lock, RoomRunner runner, final RunSessions runSessions) {
-      _room = room;
-      _lock = lock;
-      _runner = runner;
+      _room        = room;
+      _lock        = lock;
+      _runner      = runner;
       _runSessions = new RunSessions(runSessions);
    }
 

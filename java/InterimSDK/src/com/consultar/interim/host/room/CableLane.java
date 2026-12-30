@@ -10,12 +10,12 @@ import java.util.List;
 public class CableLane implements SteppedMachine {
 
    public static final long LONGEST_WAIT_CYCLES = AltoTiming.CYCLES_PER_SECOND;
-   private static final int ONE_CYCLE = 1;
+   private static final int ONE_CYCLE           = 1;
 
    private final ArrayList<CycledMachine> _machines;
-   private final MillisClock _clock;
-   private EthernetStations _stations;
-   private RealTimePacer _pacer;
+   private final MillisClock              _clock;
+   private EthernetStations               _stations;
+   private RealTimePacer                  _pacer;
 
    private List<CycledMachine> runningMachines() {
       ArrayList<CycledMachine> running = new ArrayList<>();
@@ -29,9 +29,9 @@ public class CableLane implements SteppedMachine {
 
    public CableLane(final List<CycledMachine> machines, MillisClock clock) {
       _machines = new ArrayList<>(machines);
-      _clock = clock;
+      _clock    = clock;
       _stations = new EthernetStations();
-      _pacer = new RealTimePacer();
+      _pacer    = new RealTimePacer();
       for (CycledMachine machine : _machines) {
          _stations.add(machine);
       }
@@ -43,8 +43,8 @@ public class CableLane implements SteppedMachine {
 
    @Override
    public void step() {
-      final double startMillis = _clock.nowMillis();
-      final List<CycledMachine> running = runningMachines();
+      final double              startMillis = _clock.nowMillis();
+      final List<CycledMachine> running     = runningMachines();
       for (CycledMachine machine : running) {
          machine.startFrame(startMillis);
       }

@@ -7,7 +7,7 @@ import java.util.Objects;
 
 public class HelpText {
 
-   private static final String INCLUDE = " data-include=\"";
+   private static final String INCLUDE     = " data-include=\"";
    private static final String INCLUDE_END = "\">";
 
    private final String _fragment;
@@ -26,8 +26,8 @@ public class HelpText {
    }
 
    public final List<String> sections() {
-      ArrayList<String> names = new ArrayList<>();
-      TextScanner scanner = new TextScanner(_fragment);
+      ArrayList<String> names   = new ArrayList<>();
+      TextScanner       scanner = new TextScanner(_fragment);
       scanner.through(HelpText.INCLUDE);
       while (!scanner.atEnd()) {
          final String name = scanner.through(HelpText.INCLUDE_END);
@@ -41,7 +41,7 @@ public class HelpText {
 
    public final HelpText with(final Map<String, String> sections) {
       TextScanner scanner = new TextScanner(_fragment);
-      String whole = scanner.upTo(HelpText.INCLUDE);
+      String      whole   = scanner.upTo(HelpText.INCLUDE);
       while (scanner.skip(HelpText.INCLUDE)) {
          final String name = scanner.through(HelpText.INCLUDE_END);
          whole += !sections.containsKey(name) ? HelpText.INCLUDE + name + HelpText.INCLUDE_END : ">" + sections.get(name);

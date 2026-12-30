@@ -2,10 +2,10 @@ package com.consultar.interim.host.panels;
 
 public class PrintTrayLayout {
 
-   private static final double SIDE = 14;
+   private static final double SIDE   = 14;
    private static final double MARGIN = 12;
-   private static final double SHEET = 110;
-   private static final double GAP = 8;
+   private static final double SHEET  = 110;
+   private static final double GAP    = 8;
    private static final double BUTTON = 44;
 
    private final double _width;

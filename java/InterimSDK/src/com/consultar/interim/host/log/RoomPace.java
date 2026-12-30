@@ -6,13 +6,13 @@ import java.util.TreeMap;
 
 public class RoomPace {
 
-   private final MillisClock _clock;
-   private TreeMap<Integer, Speed> _late;
+   private final MillisClock         _clock;
+   private TreeMap<Integer, Speed>   _late;
    private TreeMap<Integer, Boolean> _stopped;
-   private boolean _isSlow;
-   private Double _turningSinceMillis;
-   private double _slowSinceMillis;
-   private double _slowMillis;
+   private boolean                   _isSlow;
+   private Double                    _turningSinceMillis;
+   private double                    _slowSinceMillis;
+   private double                    _slowMillis;
 
    private void measure(int machine, final Speed speed) {
       _late.remove(machine);
@@ -26,7 +26,7 @@ public class RoomPace {
          _turningSinceMillis = null;
          return false;
       }
-      final double nowMillis = _clock.nowMillis();
+      final double nowMillis   = _clock.nowMillis();
       final double sinceMillis = _turningSinceMillis != null ? _turningSinceMillis : nowMillis;
       _turningSinceMillis = sinceMillis;
       if (nowMillis - sinceMillis < GlobalMembersRoomPace.STEADY_MILLIS) {
@@ -43,18 +43,18 @@ public class RoomPace {
       else {
          _slowSinceMillis = sinceMillis;
       }
-      _isSlow = !_isSlow;
+      _isSlow             = !_isSlow;
       _turningSinceMillis = null;
    }
 
    public RoomPace(MillisClock clock) {
-      _clock = clock;
-      _late = new TreeMap<>();
-      _stopped = new TreeMap<>();
-      _isSlow = false;
+      _clock              = clock;
+      _late               = new TreeMap<>();
+      _stopped            = new TreeMap<>();
+      _isSlow             = false;
       _turningSinceMillis = null;
-      _slowSinceMillis = 0;
-      _slowMillis = 0;
+      _slowSinceMillis    = 0;
+      _slowMillis         = 0;
    }
 
    public final boolean ran(int machine, final Speed speed) {

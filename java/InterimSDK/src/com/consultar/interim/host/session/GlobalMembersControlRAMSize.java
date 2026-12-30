@@ -5,7 +5,7 @@ import com.consultar.interim.cpu.ThreeKRAMConfiguration;
 
 class GlobalMembersControlRAMSize {
 
-   static final OneKRAMConfiguration ONE_K_RAM = new OneKRAMConfiguration();
+   static final OneKRAMConfiguration   ONE_K_RAM   = new OneKRAMConfiguration();
    static final ThreeKRAMConfiguration THREE_K_RAM = new ThreeKRAMConfiguration();
 
 }

@@ -8,21 +8,21 @@ import java.util.List;
 public class SheetsPDF {
 
    private static final int FIRST_PAGE_OBJECT = 3;
-   private static final int OBJECTS_PER_PAGE = 3;
-   private static final int POINTS_PER_INCH = 72;
-   private static final int DECIMALS = 4;
-   private static final int TEN_THOUSANDTHS = 10000;
-   private static final int OFFSET_DIGITS = 10;
-   private static final int LETTER_WIDTH = 612;
-   private static final int LETTER_HEIGHT = 792;
+   private static final int OBJECTS_PER_PAGE  = 3;
+   private static final int POINTS_PER_INCH   = 72;
+   private static final int DECIMALS          = 4;
+   private static final int TEN_THOUSANDTHS   = 10000;
+   private static final int OFFSET_DIGITS     = 10;
+   private static final int LETTER_WIDTH      = 612;
+   private static final int LETTER_HEIGHT     = 792;
 
-   private final ByteSink _bytes;
-   private int _size;
+   private final ByteSink     _bytes;
+   private int                _size;
    private ArrayList<Integer> _offsets;
 
    private SheetsPDF(ByteSink bytes) {
-      _bytes = bytes;
-      _size = 0;
+      _bytes   = bytes;
+      _size    = 0;
       _offsets = new ArrayList<>();
    }
 
@@ -35,11 +35,12 @@ public class SheetsPDF {
    }
 
    private static String page(int object) {
-      return "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + String.valueOf(SheetsPDF.LETTER_WIDTH) + " " + String.valueOf(SheetsPDF.LETTER_HEIGHT) + "] /Resources << /XObject << /Sheet " + String.valueOf(object + 2) + " 0 R >> >> /Contents " + String.valueOf(object + 1) + " 0 R >>";
+      return "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + String.valueOf(SheetsPDF.LETTER_WIDTH) + " " + String.valueOf(SheetsPDF.LETTER_HEIGHT)
+            + "] /Resources << /XObject << /Sheet " + String.valueOf(object + 2) + " 0 R >> >> /Contents " + String.valueOf(object + 1) + " 0 R >>";
    }
 
    private static String placing(final PrintedPage sheet) {
-      final String width = SheetsPDF.points(SheetPixels.WIDTH, sheet.bitsPerInch());
+      final String width  = SheetsPDF.points(SheetPixels.WIDTH, sheet.bitsPerInch());
       final String height = SheetsPDF.points(SheetPixels.HEIGHT, sheet.bitsPerInch());
       return "q " + width + " 0 0 " + height + " 0 0 cm /Sheet Do Q\n";
    }
@@ -50,7 +51,7 @@ public class SheetsPDF {
       }
       final int inPoints = pixels * SheetsPDF.POINTS_PER_INCH;
       final int decimals = (2 * SheetsPDF.TEN_THOUSANDTHS * (inPoints % bitsPerInch) + bitsPerInch) / (2 * bitsPerInch);
-      final int rounded = SheetsPDF.TEN_THOUSANDTHS * (inPoints / bitsPerInch) + decimals;
+      final int rounded  = SheetsPDF.TEN_THOUSANDTHS * (inPoints / bitsPerInch) + decimals;
       return String.valueOf(rounded / SheetsPDF.TEN_THOUSANDTHS) + "." + SheetsPDF.padded(rounded % SheetsPDF.TEN_THOUSANDTHS, SheetsPDF.DECIMALS);
    }
 
@@ -115,7 +116,8 @@ public class SheetsPDF {
    }
 
    private void addImage(final PrintedPage sheet) {
-      beginStream("<< /Type /XObject /Subtype /Image /Width " + String.valueOf(SheetPixels.WIDTH) + " /Height " + String.valueOf(SheetPixels.HEIGHT) + " /ColorSpace /DeviceGray /BitsPerComponent 1", SheetPixels.ROW_BYTES * SheetPixels.HEIGHT);
+      beginStream("<< /Type /XObject /Subtype /Image /Width " + String.valueOf(SheetPixels.WIDTH) + " /Height " + String.valueOf(SheetPixels.HEIGHT)
+            + " /ColorSpace /DeviceGray /BitsPerComponent 1", SheetPixels.ROW_BYTES * SheetPixels.HEIGHT);
       for (int row = 0; row < SheetPixels.HEIGHT; row++) {
          for (int rowByte = 0; rowByte < SheetPixels.ROW_BYTES; rowByte++) {
             addByte(SheetPixels.byteAt(sheet, row, rowByte));
@@ -125,7 +127,7 @@ public class SheetsPDF {
    }
 
    private void addCrossReferenceTable() {
-      final int xref = _size;
+      final int    xref = _size;
       final String size = String.valueOf(_offsets.size() + 1);
       add("xref\n0 " + size + "\n0000000000 65535 f \n");
       for (int offset : _offsets) {

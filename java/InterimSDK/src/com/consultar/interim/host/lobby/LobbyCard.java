@@ -12,18 +12,18 @@ import java.util.List;
 
 public class LobbyCard {
 
-   private final Room _room;
-   private final int _altoCount;
+   private final Room                 _room;
+   private final int                  _altoCount;
    private final ArrayList<LobbyIcon> _icons;
-   private final ArrayList<String> _missingPacks;
-   private final String _screenshot;
+   private final ArrayList<String>    _missingPacks;
+   private final String               _screenshot;
 
    private LobbyCard(final Room room, int altoCount, final String folder, final String restricted, ResourceFiles files) {
-      _room = room;
-      _altoCount = altoCount;
-      _icons = new ArrayList<>(LobbyIcons.of(room, room.snapshotsIn(restricted, files)));
+      _room         = room;
+      _altoCount    = altoCount;
+      _icons        = new ArrayList<>(LobbyIcons.of(room, room.snapshotsIn(restricted, files)));
       _missingPacks = new ArrayList<>(room.missingPacksIn(restricted, files));
-      _screenshot = room.hasScreenshotIn(folder, files) ? room.screenshotIn(folder) : "";
+      _screenshot   = room.hasScreenshotIn(folder, files) ? room.screenshotIn(folder) : "";
    }
 
    public static LobbyCard ofRoom(final Room room, final String folder, final String restricted, ResourceFiles files) {

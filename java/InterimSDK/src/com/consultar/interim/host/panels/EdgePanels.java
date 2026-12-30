@@ -5,13 +5,13 @@ import java.util.TreeMap;
 
 public class EdgePanels {
 
-   private static final double OVERLAY_GRIP = 18;
+   private static final double OVERLAY_GRIP    = 18;
    private static final double GAP_BEFORE_KEYS = 4;
 
-   private TreeMap<Edge, Double> _thickness = new TreeMap<>();
-   private TreeMap<Edge, Edge> _sides = new TreeMap<>();
-   private TreeMap<Edge, Boolean> _open = new TreeMap<>();
-   private TreeMap<Edge, Boolean> _overlays = new TreeMap<>();
+   private TreeMap<Edge, Double>  _thickness = new TreeMap<>();
+   private TreeMap<Edge, Edge>    _sides     = new TreeMap<>();
+   private TreeMap<Edge, Boolean> _open      = new TreeMap<>();
+   private TreeMap<Edge, Boolean> _overlays  = new TreeMap<>();
 
    private PageRect roomFor(Edge edge, final PageRect page) {
       if (!isOpen(edge) && sideOf(edge) == Edge.BOTTOM) {
@@ -19,7 +19,7 @@ public class EdgePanels {
       }
       PageRect room = page;
       for (final Map.Entry<Edge, Double> belowAndThickness : _thickness.entrySet()) {
-         final Edge below = belowAndThickness.getKey();
+         final Edge   below     = belowAndThickness.getKey();
          final double thickness = belowAndThickness.getValue();
          if (below == edge && isOpen(edge)) {
             return room;
@@ -88,15 +88,15 @@ public class EdgePanels {
 
    public final PageRect frameIn(Edge edge, final PageRect page) {
       final PanelEdge panelEdge = PanelEdge.of(sideOf(edge));
-      final PageRect room = roomFor(edge, page);
-      final double thickness = _thickness.get(edge);
+      final PageRect  room      = roomFor(edge, page);
+      final double    thickness = _thickness.get(edge);
       return isOpen(edge) ? panelEdge.stripOf(room, thickness) : panelEdge.stripBeyond(room, thickness);
    }
 
    public final PageRect freeIn(final PageRect page) {
       PageRect free = page;
       for (final Map.Entry<Edge, Double> edgeAndThickness : _thickness.entrySet()) {
-         final Edge edge = edgeAndThickness.getKey();
+         final Edge   edge      = edgeAndThickness.getKey();
          final double thickness = edgeAndThickness.getValue();
          if (isOpen(edge) && !isOverlay(edge)) {
             free = PanelEdge.of(sideOf(edge)).remainderOf(free, thickness);
@@ -108,7 +108,7 @@ public class EdgePanels {
    public final PageRect uncoveredIn(final PageRect page) {
       PageRect uncovered = page;
       for (final Map.Entry<Edge, Double> edgeAndThickness : _thickness.entrySet()) {
-         final Edge edge = edgeAndThickness.getKey();
+         final Edge   edge      = edgeAndThickness.getKey();
          final double thickness = edgeAndThickness.getValue();
          if (isOpen(edge)) {
             uncovered = PanelEdge.of(sideOf(edge)).remainderOf(uncovered, thickness);

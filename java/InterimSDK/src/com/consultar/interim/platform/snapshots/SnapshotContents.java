@@ -5,14 +5,14 @@ import com.consultar.interim.shared.Room;
 
 public class SnapshotContents {
 
-   private final boolean _withDisks;
-   private final boolean _withPROMs;
+   private final boolean       _withDisks;
+   private final boolean       _withPROMs;
    private final SnapshotNotes _notes;
 
    public SnapshotContents(boolean withDisks, boolean withPROMs, final SnapshotNotes notes) {
       _withDisks = withDisks;
       _withPROMs = withPROMs;
-      _notes = notes;
+      _notes     = notes;
    }
 
    public final RoomSnapshot chosenFrom(final RoomSnapshot whole, final Room room, final OriginalPacks packs) {

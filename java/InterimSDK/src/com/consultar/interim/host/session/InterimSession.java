@@ -25,28 +25,28 @@ import java.util.TreeMap;
 
 public class InterimSession implements FocusableMachine, SteppedMachine, CycledMachine {
 
-   private final PROMImages _proms;
-   private final AltoSystem _system;
+   private final PROMImages                 _proms;
+   private final AltoSystem                 _system;
    private final ControlMemoryConfiguration _controlMemory;
-   private final int _hostAddress;
-   private final AltoBoards _boards;
-   private PoweredAlto _powered;
-   private PoweredScreen _screen;
-   private TreeMap<DiskUnit, DiskPack> _packs;
-   private TreeMap<Integer, DiskPack> _tridentPacks;
-   private NoAudioSink _noAudioSink;
-   private AudioSink _audioSink;
-   private boolean _hasAudioDAC;
-   private boolean _hasLoudspeaker;
-   private HyTypePrinter _hyTypePrinter;
-   private NoEthernetCable _noCable;
-   private EthernetCable _cable;
-   private PoweredTransceiver _transceiver;
-   private PrintTray _printTray;
-   private final InterimSessionHost _host;
-   private boolean _isOff;
-   private boolean _haltedAtFrameStart;
-   private double _frameStartMillis;
+   private final int                        _hostAddress;
+   private final AltoBoards                 _boards;
+   private PoweredAlto                      _powered;
+   private PoweredScreen                    _screen;
+   private TreeMap<DiskUnit, DiskPack>      _packs;
+   private TreeMap<Integer, DiskPack>       _tridentPacks;
+   private NoAudioSink                      _noAudioSink;
+   private AudioSink                        _audioSink;
+   private boolean                          _hasAudioDAC;
+   private boolean                          _hasLoudspeaker;
+   private HyTypePrinter                    _hyTypePrinter;
+   private NoEthernetCable                  _noCable;
+   private EthernetCable                    _cable;
+   private PoweredTransceiver               _transceiver;
+   private PrintTray                        _printTray;
+   private final InterimSessionHost         _host;
+   private boolean                          _isOff;
+   private boolean                          _haltedAtFrameStart;
+   private double                           _frameStartMillis;
 
    private PoweredAlto coldAlto() {
       return new PoweredAlto(_proms, _system, _controlMemory, _hostAddress, _boards);
@@ -69,8 +69,8 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
          powered.loadPack(unit, pack);
       }
       for (final Map.Entry<Integer, DiskPack> driveAndPack : _tridentPacks.entrySet()) {
-         final int drive = driveAndPack.getKey();
-         final DiskPack pack = driveAndPack.getValue();
+         final int      drive = driveAndPack.getKey();
+         final DiskPack pack  = driveAndPack.getValue();
          powered.loadTridentPack(drive, pack);
       }
       connectSoundOf(powered);
@@ -111,29 +111,30 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
       }
    }
 
-   public InterimSession(PROMImages proms, AltoSystem system, ControlMemoryConfiguration controlMemory, int hostAddress, final AltoBoards boards, InterimSessionHost host) {
-      _proms = proms;
-      _system = system;
-      _controlMemory = controlMemory;
-      _hostAddress = hostAddress;
-      _boards = boards;
-      _powered = coldAlto();
-      _screen = new PoweredScreen(_powered.screen());
-      _packs = new TreeMap<>();
-      _tridentPacks = new TreeMap<>();
-      _noAudioSink = new NoAudioSink();
-      _audioSink = _noAudioSink;
-      _hasAudioDAC = false;
-      _hasLoudspeaker = false;
-      _hyTypePrinter = null;
-      _noCable = new NoEthernetCable();
-      _cable = _noCable;
-      _transceiver = null;
-      _printTray = new PrintTray(host);
-      _host = host;
-      _isOff = false;
+   public InterimSession(PROMImages proms, AltoSystem system, ControlMemoryConfiguration controlMemory, int hostAddress, final AltoBoards boards,
+                         InterimSessionHost host) {
+      _proms              = proms;
+      _system             = system;
+      _controlMemory      = controlMemory;
+      _hostAddress        = hostAddress;
+      _boards             = boards;
+      _powered            = coldAlto();
+      _screen             = new PoweredScreen(_powered.screen());
+      _packs              = new TreeMap<>();
+      _tridentPacks       = new TreeMap<>();
+      _noAudioSink        = new NoAudioSink();
+      _audioSink          = _noAudioSink;
+      _hasAudioDAC        = false;
+      _hasLoudspeaker     = false;
+      _hyTypePrinter      = null;
+      _noCable            = new NoEthernetCable();
+      _cable              = _noCable;
+      _transceiver        = null;
+      _printTray          = new PrintTray(host);
+      _host               = host;
+      _isOff              = false;
       _haltedAtFrameStart = false;
-      _frameStartMillis = 0;
+      _frameStartMillis   = 0;
       connect(_powered);
    }
 
@@ -263,7 +264,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
    @Override
    public void startFrame(double startMillis) {
       _haltedAtFrameStart = _powered.alto().isHalted();
-      _frameStartMillis = startMillis;
+      _frameStartMillis   = startMillis;
       _powered.mouseFollower().step();
       _cable.receivePending();
    }

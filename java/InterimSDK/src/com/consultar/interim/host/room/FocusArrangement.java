@@ -10,12 +10,12 @@ import java.util.TreeMap;
 public class FocusArrangement extends RoomArrangement {
 
    private static final double LEAST_THUMBNAIL_HEIGHT = 100;
-   private static final double LEAST_THUMBNAIL_SHARE = 0.25;
-   private static final int HALVINGS = 60;
+   private static final double LEAST_THUMBNAIL_SHARE  = 0.25;
+   private static final int    HALVINGS               = 60;
 
-   private final AltoPage _page;
-   private final int _machines;
-   private final int _focused;
+   private final AltoPage      _page;
+   private final int           _machines;
+   private final int           _focused;
    private final ScreenScaling _scaling;
 
    private double largestZoom(final TitlePlace titles) {
@@ -45,7 +45,8 @@ public class FocusArrangement extends RoomArrangement {
          return true;
       }
       final ThumbnailRows thumbnails = ThumbnailRows.largest(_page, zoom, titles, _machines - 1);
-      return thumbnails != null && thumbnails.zoom() >= Math.min(FocusArrangement.LEAST_THUMBNAIL_HEIGHT / _page.alto().height(), zoom * FocusArrangement.LEAST_THUMBNAIL_SHARE);
+      return thumbnails != null && thumbnails.zoom() >= Math.min(FocusArrangement.LEAST_THUMBNAIL_HEIGHT / _page.alto().height(),
+                                                                 zoom * FocusArrangement.LEAST_THUMBNAIL_SHARE);
    }
 
    private int machineOfThumbnail(int thumbnail) {
@@ -54,14 +55,14 @@ public class FocusArrangement extends RoomArrangement {
 
    @Override
    protected ScreenPlacement placedWith(final TitlePlace titles) {
-      final double zoom = _page.zoomFor(_scaling, largestZoomWithThumbnails(titles));
+      final double        zoom       = _page.zoomFor(_scaling, largestZoomWithThumbnails(titles));
       final ThumbnailRows thumbnails = ThumbnailRows.largest(_page, zoom, titles, _machines - 1);
       if (thumbnails == null) {
          return new ScreenPlacement(_focused, new TitledScreen(_page.centredWithTitle(zoom, titles), titles), zoom);
       }
-      final double thumbnailZoom = _page.zoomFor(new AntialiasedScaling(), Math.min(thumbnails.zoom(), zoom));
-      final List<PageRect> places = thumbnails.frames(thumbnailZoom);
-      TreeMap<Integer, TitledScreen> screens = new TreeMap<>();
+      final double                   thumbnailZoom = _page.zoomFor(new AntialiasedScaling(), Math.min(thumbnails.zoom(), zoom));
+      final List<PageRect>           places        = thumbnails.frames(thumbnailZoom);
+      TreeMap<Integer, TitledScreen> screens       = new TreeMap<>();
       screens.putIfAbsent(_focused, new TitledScreen(thumbnails.focusedFrame(thumbnailZoom), titles));
       for (int thumbnail = 0; thumbnail < _machines - 1; thumbnail++) {
          screens.putIfAbsent(machineOfThumbnail(thumbnail), new TitledScreen(places.get(SharedConversions.toIndex(thumbnail)), thumbnails.titles()));
@@ -71,10 +72,10 @@ public class FocusArrangement extends RoomArrangement {
 
    public FocusArrangement(final AltoPage page, int machines, int focused, final ScreenScaling scaling) {
       super(page.titleBars());
-      _page = page;
+      _page     = page;
       _machines = machines;
-      _focused = focused;
-      _scaling = scaling;
+      _focused  = focused;
+      _scaling  = scaling;
    }
 
 }

@@ -3,15 +3,15 @@ package com.consultar.interim.host.panels;
 public class ButtonRowLayout {
 
    private final PageRect _area;
-   private final int _buttons;
-   private final double _spacing;
+   private final int      _buttons;
+   private final double   _spacing;
 
    private double buttonWidth() {
       return (_area.width() - (_buttons + 1) * _spacing) / _buttons;
    }
 
    public ButtonRowLayout(final PageRect area, int buttons, double spacing) {
-      _area = area;
+      _area    = area;
       _buttons = buttons;
       _spacing = spacing;
    }

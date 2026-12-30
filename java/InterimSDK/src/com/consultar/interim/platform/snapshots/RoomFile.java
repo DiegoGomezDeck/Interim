@@ -30,7 +30,7 @@ public class RoomFile {
 
    public static RoomFile at(final String path, final String json) {
       final String folder = RoomFile.nameIn(RoomFile.folderOf(path));
-      final String name = RoomFile.nameIn(path);
+      final String name   = RoomFile.nameIn(path);
       if (!RoomFile.isAName(name)) {
          return new RoomFile(GlobalMembersRoomFile.UNNAMED, json);
       }

@@ -8,11 +8,11 @@ public class DiabloLights {
 
    private final DiskActivity _activity;
    private final TaskActivity _tasks;
-   private boolean _isLoaded;
+   private boolean            _isLoaded;
 
    public DiabloLights(DiskActivity activity, TaskActivity tasks) {
       _activity = activity;
-      _tasks = tasks;
+      _tasks    = tasks;
       _isLoaded = false;
    }
 

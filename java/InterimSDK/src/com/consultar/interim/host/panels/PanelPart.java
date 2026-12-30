@@ -5,10 +5,10 @@ public class PanelPart {
    private static final double TITLE_HEIGHT = 44;
 
    private boolean _isOpen;
-   private double _shownHeight;
+   private double  _shownHeight;
 
    private PanelPart(boolean isOpen, double shownHeight) {
-      _isOpen = isOpen;
+      _isOpen      = isOpen;
       _shownHeight = shownHeight;
    }
 

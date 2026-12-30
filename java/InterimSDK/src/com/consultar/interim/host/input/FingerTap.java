@@ -8,14 +8,14 @@ public class FingerTap {
 
    public static MouseButton buttonOf(int fingers) {
       switch (fingers) {
-         case 1:
-            return MouseButton.RED;
-         case 2:
-            return MouseButton.BLUE;
-         case FingerTap.MOST_FINGERS:
-            return MouseButton.YELLOW;
-         default:
-            return null;
+      case 1:
+         return MouseButton.RED;
+      case 2:
+         return MouseButton.BLUE;
+      case FingerTap.MOST_FINGERS:
+         return MouseButton.YELLOW;
+      default:
+         return null;
       }
    }
 

@@ -5,15 +5,15 @@ import com.consultar.interim.timing.AltoTiming;
 
 public class ResamplingAudioSink implements AudioSink {
 
-   public static final int QUEUE_SAMPLES = 1 << 15;
-   public static final long LATENCY_CYCLES = AltoTiming.CYCLES_PER_SECOND / 10;
-   public static final long MAX_LEAD_CYCLES = AltoTiming.CYCLES_PER_SECOND / 4;
-   private static final short SILENCE = (short) 0100000;
-   private static final float MID_SCALE = 32768.0f;
+   public static final int    QUEUE_SAMPLES   = 1 << 15;
+   public static final long   LATENCY_CYCLES  = AltoTiming.CYCLES_PER_SECOND / 10;
+   public static final long   MAX_LEAD_CYCLES = AltoTiming.CYCLES_PER_SECOND / 4;
+   private static final short SILENCE         = (short) 0100000;
+   private static final float MID_SCALE       = 32768.0f;
 
    private AudioSampleQueue _queue;
-   private PlaybackClock _clock;
-   private short _sample;
+   private PlaybackClock    _clock;
+   private short            _sample;
 
    private boolean isLate(long cycle) {
       return cycle < _clock.cycle();
@@ -35,8 +35,8 @@ public class ResamplingAudioSink implements AudioSink {
    }
 
    public ResamplingAudioSink(int framesPerSecond) {
-      _queue = new AudioSampleQueue(ResamplingAudioSink.QUEUE_SAMPLES);
-      _clock = new PlaybackClock(framesPerSecond);
+      _queue  = new AudioSampleQueue(ResamplingAudioSink.QUEUE_SAMPLES);
+      _clock  = new PlaybackClock(framesPerSecond);
       _sample = ResamplingAudioSink.SILENCE;
    }
 

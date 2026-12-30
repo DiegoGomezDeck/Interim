@@ -5,11 +5,11 @@ import com.consultar.interim.host.input.Pointer;
 public class LockedRoomPointer implements Pointer {
 
    private final RoomFocus _focus;
-   private final RoomLock _lock;
+   private final RoomLock  _lock;
 
    public LockedRoomPointer(RoomFocus focus, RoomLock lock) {
       _focus = focus;
-      _lock = lock;
+      _lock  = lock;
    }
 
    @Override

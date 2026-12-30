@@ -5,11 +5,11 @@ import com.consultar.interim.input.KeysetKey;
 public class KeysetTouches implements ButtonListener {
 
    private final KeysetListener _listener;
-   private HeldTouches _held;
+   private HeldTouches          _held;
 
    public KeysetTouches(KeysetListener listener) {
       _listener = listener;
-      _held = new HeldTouches();
+      _held     = new HeldTouches();
    }
 
    public final void began(long touch, final PagePoint point, final KeysetLayout layout) {

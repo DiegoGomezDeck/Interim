@@ -8,8 +8,8 @@ public class SpreadingWidth {
 
    private SpreadingWidth(double least, double way, double gap) {
       _least = least;
-      _way = way;
-      _gap = gap;
+      _way   = way;
+      _gap   = gap;
    }
 
    public static SpreadingWidth none() {

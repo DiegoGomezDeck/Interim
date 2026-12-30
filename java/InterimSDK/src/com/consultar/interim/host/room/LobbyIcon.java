@@ -8,7 +8,7 @@ public class LobbyIcon {
    private String _title;
 
    private LobbyIcon(final String name, final String title) {
-      _name = name;
+      _name  = name;
       _title = title;
    }
 

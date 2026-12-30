@@ -11,7 +11,7 @@ import java.util.List;
 public class RoomCatalogue {
 
    private ArrayList<String> _files;
-   private ArrayList<Room> _rooms;
+   private ArrayList<Room>   _rooms;
    private ArrayList<String> _problems;
 
    private void addAll(RunFolder folder) {
@@ -31,8 +31,8 @@ public class RoomCatalogue {
    }
 
    public RoomCatalogue(RunFolder folder) {
-      _files = new ArrayList<>();
-      _rooms = new ArrayList<>();
+      _files    = new ArrayList<>();
+      _rooms    = new ArrayList<>();
       _problems = new ArrayList<>();
       try {
          addAll(folder);

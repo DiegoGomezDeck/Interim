@@ -9,14 +9,14 @@ public class AltoGroup {
 
    private SpreadingWidth _left;
    private SpreadingWidth _right;
-   private double _height;
-   private double _foot;
+   private double         _height;
+   private double         _foot;
 
    private AltoGroup(final SpreadingWidth left, final SpreadingWidth right, double height, double foot) {
-      _left = left;
-      _right = right;
+      _left   = left;
+      _right  = right;
       _height = height;
-      _foot = foot;
+      _foot   = foot;
    }
 
    public static AltoGroup of(final PageSize alto) {

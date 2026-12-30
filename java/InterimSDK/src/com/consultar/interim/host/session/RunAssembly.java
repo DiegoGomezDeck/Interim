@@ -22,7 +22,8 @@ public class RunAssembly {
    }
 
    public static InterimSession sessionOf(final Run run, PROMImages proms, InterimSessionHost host) {
-      return new InterimSession(proms, SystemName.named(run.systemName()), ControlRAMSize.named(run.controlRAM()), run.hostAddress(), RunAssembly.boardsOf(run), host);
+      return new InterimSession(proms, SystemName.named(run.systemName()), ControlRAMSize.named(run.controlRAM()), run.hostAddress(),
+            RunAssembly.boardsOf(run), host);
    }
 
    public static void loadPacksOf(final Run run, final String restricted, PackOpener packs, InterimSession session) {

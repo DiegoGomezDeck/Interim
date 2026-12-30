@@ -17,26 +17,26 @@ import com.consultar.interim.system.AltoSystem;
 
 public class PoweredAlto {
 
-   private Alto _alto;
-   private final MouseLocation _mouseLocation;
+   private Alto                    _alto;
+   private final MouseLocation     _mouseLocation;
    private final FrameBufferScreen _screen;
-   private AltoHardwareActivity _activity;
-   private Loudspeaker _loudspeaker;
-   private RealTimePacer _pacer;
-   private MouseFollower _mouseFollower;
-   private HostPointer _pointer;
-   private SpeedMeter _speedMeter;
+   private AltoHardwareActivity    _activity;
+   private Loudspeaker             _loudspeaker;
+   private RealTimePacer           _pacer;
+   private MouseFollower           _mouseFollower;
+   private HostPointer             _pointer;
+   private SpeedMeter              _speedMeter;
 
    public PoweredAlto(PROMImages proms, AltoSystem system, ControlMemoryConfiguration controlMemory, int hostAddress, final AltoBoards boards) {
-      _alto = new Alto(proms, system, controlMemory, hostAddress, boards);
+      _alto          = new Alto(proms, system, controlMemory, hostAddress, boards);
       _mouseLocation = new MouseLocation(_alto.mainMemory());
-      _screen = new FrameBufferScreen(_alto.frameBuffer());
-      _activity = new AltoHardwareActivity(_alto.machine());
-      _loudspeaker = new Loudspeaker();
-      _pacer = new RealTimePacer();
+      _screen        = new FrameBufferScreen(_alto.frameBuffer());
+      _activity      = new AltoHardwareActivity(_alto.machine());
+      _loudspeaker   = new Loudspeaker();
+      _pacer         = new RealTimePacer();
       _mouseFollower = new MouseFollower(_mouseLocation, _alto.input());
-      _pointer = new HostPointer(_mouseLocation, _mouseFollower, _screen.width(), _screen.height());
-      _speedMeter = new SpeedMeter(GlobalMembersPoweredAlto.ONE_SECOND_MILLIS);
+      _pointer       = new HostPointer(_mouseLocation, _mouseFollower, _screen.width(), _screen.height());
+      _speedMeter    = new SpeedMeter(GlobalMembersPoweredAlto.ONE_SECOND_MILLIS);
    }
 
    // public PoweredAlto(final PoweredAlto unused1) { /* no implementation */ }

@@ -7,7 +7,8 @@ import java.util.List;
 public class AltoDevices {
 
    private static AltoDevice tridentWith(final String pack) {
-      final boolean isT300 = pack.length() >= GlobalMembersAltoDevices.T300.length() && pack.startsWith(GlobalMembersAltoDevices.T300, pack.length() - GlobalMembersAltoDevices.T300.length());
+      final boolean isT300 = pack.length() >= GlobalMembersAltoDevices.T300.length()
+            && pack.startsWith(GlobalMembersAltoDevices.T300, pack.length() - GlobalMembersAltoDevices.T300.length());
       return isT300 ? new AltoDevice(DeviceKind.TRIDENT_T300, "Trident T-300") : new AltoDevice(DeviceKind.TRIDENT_T80, "Trident T-80");
    }
 

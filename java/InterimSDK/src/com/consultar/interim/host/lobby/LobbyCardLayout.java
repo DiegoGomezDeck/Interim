@@ -7,12 +7,12 @@ import java.util.List;
 
 public class LobbyCardLayout {
 
-   private static final double GAP = 6;
+   private static final double GAP             = 6;
    private static final double GAP_OVER_TRAITS = 8;
 
-   private final LobbyCardShape _shape;
+   private final LobbyCardShape    _shape;
    private final ArrayList<Double> _textHeights;
-   private final double _traitsHeight;
+   private final double            _traitsHeight;
 
    private static double withGap(double height) {
       return height > 0 ? height + LobbyCardLayout.GAP : 0;
@@ -31,8 +31,8 @@ public class LobbyCardLayout {
    }
 
    public LobbyCardLayout(final LobbyCardShape shape, final List<Double> textHeights, double traitsHeight) {
-      _shape = shape;
-      _textHeights = new ArrayList<>(textHeights);
+      _shape        = shape;
+      _textHeights  = new ArrayList<>(textHeights);
       _traitsHeight = traitsHeight;
    }
 

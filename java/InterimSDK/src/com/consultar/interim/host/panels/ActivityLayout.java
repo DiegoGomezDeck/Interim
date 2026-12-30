@@ -2,33 +2,33 @@ package com.consultar.interim.host.panels;
 
 public class ActivityLayout {
 
-   private static final double SIDE = 14;
-   private static final double TOP = 12;
-   private static final double BOTTOM = 6;
-   private static final double GROUP_HEIGHT = 22;
-   private static final double GROUP_NAME = 100;
-   private static final double BAR_HEIGHT = 9;
+   private static final double SIDE          = 14;
+   private static final double TOP           = 12;
+   private static final double BOTTOM        = 6;
+   private static final double GROUP_HEIGHT  = 22;
+   private static final double GROUP_NAME    = 100;
+   private static final double BAR_HEIGHT    = 9;
    private static final double PERCENT_WIDTH = 34;
-   private static final double GAP = 10;
-   private static final double GROUPS_GAP = 6;
-   private static final double ROW_HEIGHT = 30;
-   private static final double DRIVE_NAME = 64;
-   private static final double LAMP_WIDTH = 44;
-   private static final double LAMP_HEIGHT = 22;
-   private static final double LAMP_GAP = 6;
-   private static final double FOLD_HEIGHT = 40;
+   private static final double GAP           = 10;
+   private static final double GROUPS_GAP    = 6;
+   private static final double ROW_HEIGHT    = 30;
+   private static final double DRIVE_NAME    = 64;
+   private static final double LAMP_WIDTH    = 44;
+   private static final double LAMP_HEIGHT   = 22;
+   private static final double LAMP_GAP      = 6;
+   private static final double FOLD_HEIGHT   = 40;
    private static final double DETAIL_HEIGHT = 18;
-   private static final double DETAIL_GAP = 6;
-   private static final double COLUMN_GAP = 24;
-   private static final double DETAILS_TOP = 4;
-   private static final double NOTE_GAP = 10;
-   private static final double NOTE_HEIGHT = 32;
-   private static final double NOTHING = 46;
+   private static final double DETAIL_GAP    = 6;
+   private static final double COLUMN_GAP    = 24;
+   private static final double DETAILS_TOP   = 4;
+   private static final double NOTE_GAP      = 10;
+   private static final double NOTE_HEIGHT   = 32;
+   private static final double NOTHING       = 46;
 
-   private final double _width;
-   private final int _groups;
-   private final int _drives;
-   private final int _details;
+   private final double  _width;
+   private final int     _groups;
+   private final int     _drives;
+   private final int     _details;
    private final boolean _detailsOpen;
 
    private double innerWidth() {
@@ -52,10 +52,10 @@ public class ActivityLayout {
    }
 
    public ActivityLayout(double width, int groups, int drives, int details, boolean detailsOpen) {
-      _width = width;
-      _groups = groups;
-      _drives = drives;
-      _details = details;
+      _width       = width;
+      _groups      = groups;
+      _drives      = drives;
+      _details     = details;
       _detailsOpen = detailsOpen;
    }
 
@@ -65,7 +65,8 @@ public class ActivityLayout {
 
    public final PageRect barFrame(int group) {
       final double left = groupNameFrame(group).maxX() + ActivityLayout.GAP;
-      return new PageRect(left, groupTop(group) + (ActivityLayout.GROUP_HEIGHT - ActivityLayout.BAR_HEIGHT) / 2, percentFrame(group).minX() - ActivityLayout.GAP - left, ActivityLayout.BAR_HEIGHT);
+      return new PageRect(left, groupTop(group) + (ActivityLayout.GROUP_HEIGHT - ActivityLayout.BAR_HEIGHT) / 2,
+            percentFrame(group).minX() - ActivityLayout.GAP - left, ActivityLayout.BAR_HEIGHT);
    }
 
    public final PageRect filledBarFrame(int group, int percent) {
@@ -74,7 +75,8 @@ public class ActivityLayout {
    }
 
    public final PageRect percentFrame(int group) {
-      return new PageRect(_width - ActivityLayout.SIDE - ActivityLayout.PERCENT_WIDTH, groupTop(group), ActivityLayout.PERCENT_WIDTH, ActivityLayout.GROUP_HEIGHT);
+      return new PageRect(_width - ActivityLayout.SIDE - ActivityLayout.PERCENT_WIDTH, groupTop(group), ActivityLayout.PERCENT_WIDTH,
+            ActivityLayout.GROUP_HEIGHT);
    }
 
    public final PageRect driveNameFrame(int drive) {
@@ -82,7 +84,8 @@ public class ActivityLayout {
    }
 
    public final PageRect lampFrame(int drive, int lamp) {
-      return new PageRect(driveNameFrame(drive).maxX() + lamp * (ActivityLayout.LAMP_WIDTH + ActivityLayout.LAMP_GAP), rowTop(drive) + (ActivityLayout.ROW_HEIGHT - ActivityLayout.LAMP_HEIGHT) / 2, ActivityLayout.LAMP_WIDTH, ActivityLayout.LAMP_HEIGHT);
+      return new PageRect(driveNameFrame(drive).maxX() + lamp * (ActivityLayout.LAMP_WIDTH + ActivityLayout.LAMP_GAP),
+            rowTop(drive) + (ActivityLayout.ROW_HEIGHT - ActivityLayout.LAMP_HEIGHT) / 2, ActivityLayout.LAMP_WIDTH, ActivityLayout.LAMP_HEIGHT);
    }
 
    public final PageRect placeFrame(int drive, int lamps) {
@@ -105,7 +108,8 @@ public class ActivityLayout {
 
    public final PageRect detailFrame(int detail) {
       final double width = (innerWidth() - ActivityLayout.COLUMN_GAP) / 2;
-      return new PageRect(ActivityLayout.SIDE + (detail % 2) * (width + ActivityLayout.COLUMN_GAP), detailsTop() + (detail / 2) * (ActivityLayout.DETAIL_HEIGHT + ActivityLayout.DETAIL_GAP), width, ActivityLayout.DETAIL_HEIGHT);
+      return new PageRect(ActivityLayout.SIDE + (detail % 2) * (width + ActivityLayout.COLUMN_GAP),
+            detailsTop() + (detail / 2) * (ActivityLayout.DETAIL_HEIGHT + ActivityLayout.DETAIL_GAP), width, ActivityLayout.DETAIL_HEIGHT);
    }
 
    public final PageRect noteFrame() {

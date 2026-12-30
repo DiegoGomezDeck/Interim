@@ -6,10 +6,10 @@ import com.consultar.interim.ethernet.EthernetTransceiverObserver;
 public class PoweredTransceiver implements EthernetTransceiver {
 
    private final EthernetTransceiver _cable;
-   private boolean _isTransmitting;
+   private boolean                   _isTransmitting;
 
    public PoweredTransceiver(EthernetTransceiver cable) {
-      _cable = cable;
+      _cable          = cable;
       _isTransmitting = false;
    }
 

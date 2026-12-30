@@ -5,7 +5,7 @@ import java.util.Objects;
 public class AltoDevice {
 
    private DeviceKind _kind;
-   private String _name;
+   private String     _name;
 
    public AltoDevice(DeviceKind kind, final String name) {
       _kind = kind;

@@ -5,17 +5,17 @@ import com.consultar.interim.input.AltoKey;
 public class AltoKeyCap {
 
    public AltoKey key;
-   public String label;
-   public int row;
-   public double column;
-   public double width;
+   public String  label;
+   public int     row;
+   public double  column;
+   public double  width;
 
    public AltoKeyCap(AltoKey itsKey, final String itsLabel, int itsRow, double itsColumn, double itsWidth) {
-      key = itsKey;
-      label = itsLabel;
-      row = itsRow;
+      key    = itsKey;
+      label  = itsLabel;
+      row    = itsRow;
       column = itsColumn;
-      width = itsWidth;
+      width  = itsWidth;
    }
 
    public final boolean isSpecial() {

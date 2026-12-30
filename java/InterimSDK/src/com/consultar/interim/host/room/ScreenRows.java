@@ -20,7 +20,7 @@ public class ScreenRows {
 
    public ScreenRows(int screens, int rows) {
       _screens = screens;
-      _rows = rows;
+      _rows    = rows;
    }
 
    public static List<ScreenRows> of(int screens) {
@@ -40,16 +40,17 @@ public class ScreenRows {
    }
 
    public final double zoomIn(final AltoPage area, final TitlePlace titles, final RowLanes lanes) {
-      final double width = area.rect().width() - (widest() + 1) * titles.gapBeside() - widest() * lanes.beside();
+      final double width  = area.rect().width() - (widest() + 1) * titles.gapBeside() - widest() * lanes.beside();
       final double height = area.rect().height() - (_rows + 1) * titles.gapAbove() - _rows * lanes.height();
       return Math.min(width / (widest() * area.alto().width()), height / (_rows * area.alto().height()));
    }
 
    public final List<PageRect> spreadIn(final AltoPage area, double zoom, final TitlePlace titles, final RowLanes lanes) {
-      final PageSize screen = area.screenAt(zoom);
-      final PageSize titled = new PageSize(titles.spaceBeside() + screen.width() + lanes.beside(), lanes.above() + titles.spaceAbove() + screen.height() + lanes.below());
-      final double gapOfRows = ScreenRows.gapAmong(area.rect().height(), titled.height(), _rows);
-      ArrayList<PageRect> frames = new ArrayList<>();
+      final PageSize      screen    = area.screenAt(zoom);
+      final PageSize      titled    = new PageSize(titles.spaceBeside() + screen.width() + lanes.beside(),
+            lanes.above() + titles.spaceAbove() + screen.height() + lanes.below());
+      final double        gapOfRows = ScreenRows.gapAmong(area.rect().height(), titled.height(), _rows);
+      ArrayList<PageRect> frames    = new ArrayList<>();
       for (int row = 0; row < _rows; row++) {
          final double gap = ScreenRows.gapAmong(area.rect().width(), titled.width(), screensIn(row));
          final double top = area.rect().minY() + gapOfRows + row * (titled.height() + gapOfRows) + lanes.above() + titles.spaceAbove();

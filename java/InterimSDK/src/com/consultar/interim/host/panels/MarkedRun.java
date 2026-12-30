@@ -4,7 +4,7 @@ import java.util.Objects;
 
 public class MarkedRun {
 
-   private String _text;
+   private String  _text;
    private RunMark _mark;
 
    private MarkedRun(final String text, RunMark mark) {

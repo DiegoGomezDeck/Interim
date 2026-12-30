@@ -6,7 +6,7 @@ import java.util.List;
 
 public class SearchedText {
 
-   private String _text;
+   private String            _text;
    private ArrayList<String> _words;
 
    private static boolean isCapital(char character) {
@@ -15,7 +15,7 @@ public class SearchedText {
 
    private static List<String> wordsOf(final String text) {
       ArrayList<String> words = new ArrayList<>();
-      String word = "";
+      String            word  = "";
       for (int index = 0; index < text.length(); index++) {
          if (GlobalMembersSearchedText.BLANKS.indexOf(text.charAt(index)) == -1) {
             word += text.charAt(index);
@@ -36,7 +36,7 @@ public class SearchedText {
    }
 
    public SearchedText(final String text) {
-      _text = text;
+      _text  = text;
       _words = new ArrayList<>(SearchedText.wordsOf(text));
    }
 

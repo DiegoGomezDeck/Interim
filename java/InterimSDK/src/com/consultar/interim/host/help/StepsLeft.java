@@ -4,52 +4,49 @@ import com.consultar.interim.shared.TextPrefix;
 
 public class StepsLeft {
 
-   private static final String SKIPPED = "\n  <li data-skipped=\"";
-   private static final String ONLY = "\n  <li data-only=\"";
-   private static final String STEP = "\n  <li";
-   private static final String STEP_END = "\n  </li>";
-   private static final String STEPS_END = "\n</ol>";
-   private static final String TURN = " data-turn=\"";
-   private static final String TURN_LEFT = " data-turn-left=\"";
-   private static final String NO_STEPS = "<ol>";
-   private static final String COMMAND = "<code class=\"type\">";
+   private static final String SKIPPED         = "\n  <li data-skipped=\"";
+   private static final String ONLY            = "\n  <li data-only=\"";
+   private static final String STEP            = "\n  <li";
+   private static final String STEP_END        = "\n  </li>";
+   private static final String STEPS_END       = "\n</ol>";
+   private static final String TURN            = " data-turn=\"";
+   private static final String TURN_LEFT       = " data-turn-left=\"";
+   private static final String NO_STEPS        = "<ol>";
+   private static final String COMMAND         = "<code class=\"type\">";
    private static final String SKIPPED_COMMAND = "<code class=\"skipped\">";
-   private static final String SKIPPED_STEPS = "<details class=\"skipped\"><summary>The other steps of the demo</summary>\n<ol>";
-   private static final String WHOLE_HELP = "<details class=\"skipped\"><summary>How to do it from scratch</summary>\n";
-   private static final String FOLD_END = "\n</details>";
-   private static final String EXTENSION = ".snapshot";
+   private static final String SKIPPED_STEPS   = "<details class=\"skipped\"><summary>The other steps of the demo</summary>\n<ol>";
+   private static final String WHOLE_HELP      = "<details class=\"skipped\"><summary>How to do it from scratch</summary>\n";
+   private static final String FOLD_END        = "\n</details>";
+   private static final String EXTENSION       = ".snapshot";
 
-   private final String _snapshot;
+   private final String  _snapshot;
    private final boolean _isKnown;
-   private TextScanner _scanner;
-   private boolean _isInTheSteps;
-   private String _html;
-   private String _skipped;
+   private TextScanner   _scanner;
+   private boolean       _isInTheSteps;
+   private String        _html;
+   private String        _skipped;
 
    private void addNext() {
       if (_scanner.skip(StepsLeft.SKIPPED)) {
          addUnlessSkipped();
       }
-      else
-         if (_scanner.skip(StepsLeft.ONLY)) {
-            addIfOfThisStart();
-         }
-         else
-            if (_scanner.skip(StepsLeft.TURN_LEFT)) {
-               addTurnOfThisStart();
-            }
-            else
-               if (_isInTheSteps && _scanner.skip(StepsLeft.STEPS_END)) {
-                  addEndOfTheSteps();
-               }
-               else {
-                  _html += _scanner.next();
-               }
+      else if (_scanner.skip(StepsLeft.ONLY)) {
+         addIfOfThisStart();
+      }
+      else if (_scanner.skip(StepsLeft.TURN_LEFT)) {
+         addTurnOfThisStart();
+      }
+      else if (_isInTheSteps && _scanner.skip(StepsLeft.STEPS_END)) {
+         addEndOfTheSteps();
+      }
+      else {
+         _html += _scanner.next();
+      }
    }
 
    private void addUnlessSkipped() {
       final boolean isSkipped = isOfThisStart(_scanner.through("\""));
-      final String step = takeStep();
+      final String  step      = takeStep();
       if (isSkipped) {
          _skipped += StepsLeft.onlyToRead(step);
       }
@@ -60,7 +57,7 @@ public class StepsLeft {
 
    private void addIfOfThisStart() {
       final boolean isLeft = isOfThisStart(_scanner.through("\""));
-      final String step = takeStep();
+      final String  step   = takeStep();
       _html += isLeft ? step : "";
    }
 
@@ -121,29 +118,28 @@ public class StepsLeft {
 
    private static String onlyToRead(final String step) {
       TextScanner scanner = new TextScanner(step);
-      String text = "";
+      String      text    = "";
       while (!scanner.atEnd()) {
          if (scanner.skip(StepsLeft.COMMAND)) {
             text += StepsLeft.SKIPPED_COMMAND;
          }
-         else
-            if (scanner.skip(StepsLeft.TURN)) {
-               scanner.through("\"");
-            }
-            else {
-               text += scanner.next();
-            }
+         else if (scanner.skip(StepsLeft.TURN)) {
+            scanner.through("\"");
+         }
+         else {
+            text += scanner.next();
+         }
       }
       return text;
    }
 
    public StepsLeft(final String fragment, final String snapshotFile) {
-      _snapshot = StepsLeft.nameOf(snapshotFile);
-      _isKnown = StepsLeft.isKnown(fragment, _snapshot);
-      _scanner = new TextScanner(fragment);
+      _snapshot     = StepsLeft.nameOf(snapshotFile);
+      _isKnown      = StepsLeft.isKnown(fragment, _snapshot);
+      _scanner      = new TextScanner(fragment);
       _isInTheSteps = false;
-      _html = "";
-      _skipped = "";
+      _html         = "";
+      _skipped      = "";
    }
 
    public final String fragment() {

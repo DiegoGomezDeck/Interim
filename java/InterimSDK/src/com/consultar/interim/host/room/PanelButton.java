@@ -4,7 +4,7 @@ import com.consultar.interim.host.panels.PageRect;
 
 public class PanelButton {
 
-   private static final double SIZE = 44;
+   private static final double SIZE   = 44;
    private static final double MARGIN = 12;
 
    private final PageRect _page;
@@ -14,7 +14,8 @@ public class PanelButton {
    }
 
    public final PageRect frame() {
-      return new PageRect(_page.maxX() - PanelButton.MARGIN - PanelButton.SIZE, _page.maxY() - PanelButton.MARGIN - PanelButton.SIZE, PanelButton.SIZE, PanelButton.SIZE);
+      return new PageRect(_page.maxX() - PanelButton.MARGIN - PanelButton.SIZE, _page.maxY() - PanelButton.MARGIN - PanelButton.SIZE,
+            PanelButton.SIZE, PanelButton.SIZE);
    }
 
    public final PageRect pageAbove() {

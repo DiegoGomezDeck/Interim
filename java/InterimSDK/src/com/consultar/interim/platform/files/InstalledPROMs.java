@@ -9,7 +9,7 @@ public class InstalledPROMs {
    private final String _xeroxROMFolder;
 
    public InstalledPROMs(final String resources, final String xeroxROMFolder) {
-      _resources = resources;
+      _resources      = resources;
       _xeroxROMFolder = xeroxROMFolder;
    }
 

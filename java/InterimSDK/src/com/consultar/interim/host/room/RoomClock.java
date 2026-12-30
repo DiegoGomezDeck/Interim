@@ -5,15 +5,15 @@ import com.consultar.interim.host.session.MillisClock;
 public class RoomClock implements MillisClock {
 
    private final MillisClock _host;
-   private boolean _isPaused;
-   private double _pausedAtMillis;
-   private double _lostMillis;
+   private boolean           _isPaused;
+   private double            _pausedAtMillis;
+   private double            _lostMillis;
 
    public RoomClock(MillisClock host) {
-      _host = host;
-      _isPaused = false;
+      _host           = host;
+      _isPaused       = false;
       _pausedAtMillis = 0;
-      _lostMillis = 0;
+      _lostMillis     = 0;
    }
 
    // public RoomClock(final RoomClock unused1) { /* no implementation */ }
@@ -22,12 +22,12 @@ public class RoomClock implements MillisClock {
 
    public final void pause() {
       _pausedAtMillis = nowMillis();
-      _isPaused = true;
+      _isPaused       = true;
    }
 
    public final void resume() {
       _lostMillis = _host.nowMillis() - nowMillis();
-      _isPaused = false;
+      _isPaused   = false;
    }
 
    public final boolean isPaused() {

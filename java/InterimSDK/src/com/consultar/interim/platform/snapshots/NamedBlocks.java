@@ -10,7 +10,7 @@ import java.util.TreeMap;
 public class NamedBlocks {
 
    private static final int LENGTH_BYTES = 4;
-   private static final int BYTE_BITS = 8;
+   private static final int BYTE_BITS    = 8;
 
    private TreeMap<String, List<Byte>> _blocks;
 
@@ -49,9 +49,9 @@ public class NamedBlocks {
       _blocks = new TreeMap<>();
       int at = 0;
       while (at < bytes.size()) {
-         final List<Byte> name = NamedBlocks.partAt(bytes, at);
-         final int blockAt = at + NamedBlocks.LENGTH_BYTES + name.size();
-         final List<Byte> block = NamedBlocks.partAt(bytes, blockAt);
+         final List<Byte> name    = NamedBlocks.partAt(bytes, at);
+         final int        blockAt = at + NamedBlocks.LENGTH_BYTES + name.size();
+         final List<Byte> block   = NamedBlocks.partAt(bytes, blockAt);
          add(Bytes.textOf(name), block);
          at = blockAt + NamedBlocks.LENGTH_BYTES + block.size();
       }

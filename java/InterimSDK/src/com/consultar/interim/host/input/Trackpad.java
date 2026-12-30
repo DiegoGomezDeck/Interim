@@ -7,20 +7,20 @@ import java.util.TreeMap;
 public class Trackpad {
 
    public static final double TAP_MILLIS = 300;
-   public static final double TAP_REACH = 16;
+   public static final double TAP_REACH  = 16;
 
-   private final TrackpadListener _listener;
+   private final TrackpadListener      _listener;
    private TreeMap<Integer, PagePoint> _places;
-   private int _fingers;
-   private PagePoint _place;
-   private double _beganMillis;
-   private boolean _mayBeTap;
+   private int                         _fingers;
+   private PagePoint                   _place;
+   private double                      _beganMillis;
+   private boolean                     _mayBeTap;
 
    private void beginGesture(double millis) {
       _places.clear();
-      _fingers = 0;
+      _fingers     = 0;
       _beganMillis = millis;
-      _mayBeTap = true;
+      _mayBeTap    = true;
    }
 
    private boolean isFollowed(int finger) {
@@ -51,12 +51,12 @@ public class Trackpad {
    }
 
    public Trackpad(TrackpadListener listener) {
-      _listener = listener;
-      _places = new TreeMap<>();
-      _fingers = 0;
-      _place = new PagePoint(0, 0);
+      _listener    = listener;
+      _places      = new TreeMap<>();
+      _fingers     = 0;
+      _place       = new PagePoint(0, 0);
       _beganMillis = 0;
-      _mayBeTap = false;
+      _mayBeTap    = false;
    }
 
    public final void began(int finger, final PagePoint place, double millis) {
@@ -75,7 +75,7 @@ public class Trackpad {
       }
       if (_mayBeTap) {
          _mayBeTap = false;
-         _place = place;
+         _place    = place;
          return;
       }
       if (_fingers == 1) {

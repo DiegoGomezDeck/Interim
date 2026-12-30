@@ -8,7 +8,7 @@ public class ActivityDetail {
    private String _value;
 
    public ActivityDetail(final String name, final String value) {
-      _name = name;
+      _name  = name;
       _value = value;
    }
 

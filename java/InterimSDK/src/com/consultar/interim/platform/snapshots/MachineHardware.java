@@ -17,13 +17,13 @@ import java.util.Objects;
 
 public class MachineHardware {
 
-   private static final int DIABLO_DRIVES = 2;
+   private static final int DIABLO_DRIVES  = 2;
    private static final int TRIDENT_DRIVES = TridentController.DRIVES;
 
-   private String _systemName;
-   private String _controlRAM;
-   private int _hostAddress;
-   private AltoBoards _boards;
+   private String            _systemName;
+   private String            _controlRAM;
+   private int               _hostAddress;
+   private AltoBoards        _boards;
    private ArrayList<String> _diabloPacks;
    private ArrayList<String> _tridentPacks;
 
@@ -31,7 +31,8 @@ public class MachineHardware {
       if (image.isEmpty()) {
          return GlobalMembersMachineHardware.NONE;
       }
-      final boolean isDiablo44 = image.length() > GlobalMembersMachineHardware.DSK44.length() && image.startsWith(GlobalMembersMachineHardware.DSK44, image.length() - GlobalMembersMachineHardware.DSK44.length());
+      final boolean isDiablo44 = image.length() > GlobalMembersMachineHardware.DSK44.length()
+            && image.startsWith(GlobalMembersMachineHardware.DSK44, image.length() - GlobalMembersMachineHardware.DSK44.length());
       return isDiablo44 ? GlobalMembersMachineHardware.DIABLO_44 : GlobalMembersMachineHardware.DIABLO_31;
    }
 
@@ -39,7 +40,8 @@ public class MachineHardware {
       if (source.isEmpty()) {
          return GlobalMembersMachineHardware.NONE;
       }
-      return TridentPackGeometry.of(source).heads() == PackGeometry.T80.heads() ? GlobalMembersMachineHardware.T80 : GlobalMembersMachineHardware.T300;
+      return TridentPackGeometry.of(source).heads() == PackGeometry.T80.heads() ? GlobalMembersMachineHardware.T80
+            : GlobalMembersMachineHardware.T300;
    }
 
    private static String packIn(final String drive, final String pack) {
@@ -47,34 +49,40 @@ public class MachineHardware {
    }
 
    private List<String> features() {
-      ArrayList<String> features = new ArrayList<>(Arrays.asList("is an " + _systemName, "has " + _controlRAM + " of control RAM", "has host address " + hostAddress(), _boards.hasTrident() ? "has a Trident board" : "has no Trident board", _boards.hasOrbit() ? "has a Dover printer" : "has no Dover printer"));
+      ArrayList<String> features = new ArrayList<>(
+            Arrays.asList("is an " + _systemName, "has " + _controlRAM + " of control RAM", "has host address " + hostAddress(),
+                          _boards.hasTrident() ? "has a Trident board" : "has no Trident board",
+                          _boards.hasOrbit() ? "has a Dover printer" : "has no Dover printer"));
       for (int drive = 0; drive < MachineHardware.DIABLO_DRIVES; drive++) {
-         features.add(MachineHardware.packIn(GlobalMembersMachineHardware.DIABLO + String.valueOf(drive), _diabloPacks.get(SharedConversions.toIndex(drive))));
+         features.add(MachineHardware.packIn(GlobalMembersMachineHardware.DIABLO + String.valueOf(drive),
+                                             _diabloPacks.get(SharedConversions.toIndex(drive))));
       }
       for (int drive = 0; drive < MachineHardware.TRIDENT_DRIVES; drive++) {
-         features.add(MachineHardware.packIn(GlobalMembersMachineHardware.TRIDENT + String.valueOf(drive), _tridentPacks.get(SharedConversions.toIndex(drive))));
+         features.add(MachineHardware.packIn(GlobalMembersMachineHardware.TRIDENT + String.valueOf(drive),
+                                             _tridentPacks.get(SharedConversions.toIndex(drive))));
       }
       return features;
    }
 
    public MachineHardware(final Run run) {
-      _systemName = run.systemName();
-      _controlRAM = run.controlRAM();
-      _hostAddress = run.hostAddress();
-      _boards = RunAssembly.boardsOf(run);
-      _diabloPacks = new ArrayList<>(Arrays.asList(MachineHardware.diabloPackOf(run.drive0()), MachineHardware.diabloPackOf(run.drive1())));
+      _systemName   = run.systemName();
+      _controlRAM   = run.controlRAM();
+      _hostAddress  = run.hostAddress();
+      _boards       = RunAssembly.boardsOf(run);
+      _diabloPacks  = new ArrayList<>(Arrays.asList(MachineHardware.diabloPackOf(run.drive0()), MachineHardware.diabloPackOf(run.drive1())));
       _tridentPacks = new ArrayList<>();
       for (int drive = 0; drive < SharedConversions.toIndex(MachineHardware.TRIDENT_DRIVES); drive++) {
-         _tridentPacks.add(drive < run.tridents().size() ? MachineHardware.tridentPackOf(run.tridents().get(drive)) : GlobalMembersMachineHardware.NONE);
+         _tridentPacks
+               .add(drive < run.tridents().size() ? MachineHardware.tridentPackOf(run.tridents().get(drive)) : GlobalMembersMachineHardware.NONE);
       }
    }
 
    public MachineHardware(SnapshotReader reader) {
-      _systemName = reader.readText("system", GlobalMembersMachineHardware.NONE);
-      _controlRAM = reader.readText("control RAM", GlobalMembersMachineHardware.NONE);
-      _hostAddress = reader.readInt("host address", 0);
-      _boards = new AltoBoards(reader.readBool("Trident board", false), reader.readBool("Dover", false));
-      _diabloPacks = new ArrayList<>();
+      _systemName   = reader.readText("system", GlobalMembersMachineHardware.NONE);
+      _controlRAM   = reader.readText("control RAM", GlobalMembersMachineHardware.NONE);
+      _hostAddress  = reader.readInt("host address", 0);
+      _boards       = new AltoBoards(reader.readBool("Trident board", false), reader.readBool("Dover", false));
+      _diabloPacks  = new ArrayList<>();
       _tridentPacks = new ArrayList<>();
       for (int drive = 0; drive < MachineHardware.DIABLO_DRIVES; drive++) {
          _diabloPacks.add(reader.readText(GlobalMembersMachineHardware.DIABLO + String.valueOf(drive), GlobalMembersMachineHardware.NONE));
@@ -107,11 +115,12 @@ public class MachineHardware {
    }
 
    public final PackGeometry tridentGeometry(int drive) {
-      return Objects.equals(_tridentPacks.get(SharedConversions.toIndex(drive)), GlobalMembersMachineHardware.T80) ? PackGeometry.T80 : PackGeometry.T300;
+      return Objects.equals(_tridentPacks.get(SharedConversions.toIndex(drive)), GlobalMembersMachineHardware.T80) ? PackGeometry.T80
+            : PackGeometry.T300;
    }
 
    public final String differenceFrom(final MachineHardware room) {
-      final List<String> own = features();
+      final List<String> own    = features();
       final List<String> others = room.features();
       for (int feature = 0; feature < own.size(); feature++) {
          if (!Objects.equals(own.get(feature), others.get(feature))) {

@@ -12,13 +12,14 @@ public class AltoFrames {
    private final PageRect _screen;
    private final PageRect _group;
 
-   private AltoFrames(final PageRect body, final PageRect monitor, final PageRect base, final PageRect side, final PageRect screen, final PageRect group) {
-      _body = body;
+   private AltoFrames(final PageRect body, final PageRect monitor, final PageRect base, final PageRect side, final PageRect screen,
+                      final PageRect group) {
+      _body    = body;
       _monitor = monitor;
-      _base = base;
-      _side = side;
-      _screen = screen;
-      _group = group;
+      _base    = base;
+      _side    = side;
+      _screen  = screen;
+      _group   = group;
    }
 
    public AltoFrames(final PageRect body, final PageRect monitor, final PageRect base, final PageRect side, final PageRect screen) {

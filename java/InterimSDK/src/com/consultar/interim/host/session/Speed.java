@@ -5,31 +5,31 @@ import com.consultar.interim.shared.SharedMath;
 
 public class Speed {
 
-   private long _cycles;
+   private long   _cycles;
    private double _millis;
-   private int _frames;
+   private int    _frames;
    private double _frameMillis;
 
    public Speed(long cycles, double millis, int frames, double frameMillis) {
-      _cycles = cycles;
-      _millis = millis;
-      _frames = frames;
+      _cycles      = cycles;
+      _millis      = millis;
+      _frames      = frames;
       _frameMillis = frameMillis;
    }
 
    public Speed(final Speed other) {
-      _cycles = other._cycles;
-      _millis = other._millis;
-      _frames = other._frames;
+      _cycles      = other._cycles;
+      _millis      = other._millis;
+      _frames      = other._frames;
       _frameMillis = other._frameMillis;
    }
 
    // public final Speed operator=(final Speed other) { /* no implementation */ }
 
    public final void measure(long cycles, double millis, int frames, double frameMillis) {
-      _cycles = cycles;
-      _millis = millis;
-      _frames = frames;
+      _cycles      = cycles;
+      _millis      = millis;
+      _frames      = frames;
       _frameMillis = frameMillis;
    }
 

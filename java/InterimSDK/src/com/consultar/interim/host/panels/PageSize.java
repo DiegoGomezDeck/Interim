@@ -6,7 +6,7 @@ public class PageSize {
    private double _height;
 
    public PageSize(double width, double height) {
-      _width = width;
+      _width  = width;
       _height = height;
    }
 

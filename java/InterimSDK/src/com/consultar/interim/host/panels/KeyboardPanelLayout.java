@@ -2,14 +2,14 @@ package com.consultar.interim.host.panels;
 
 public class KeyboardPanelLayout {
 
-   private static final double SPACING = 4;
-   private static final double ROW_SHARE = 52.0 / 256;
-   private static final double CLOSE_COLUMNS = 2;
+   private static final double SPACING        = 4;
+   private static final double ROW_SHARE      = 52.0 / 256;
+   private static final double CLOSE_COLUMNS  = 2;
    private static final double BUTTON_COLUMNS = 2.5;
-   private static final double PASTE_COLUMN = 2;
+   private static final double PASTE_COLUMN   = 2;
    private static final double COMMAND_COLUMN = 5;
-   private static final double MOUSE_COLUMN = 8;
-   private static final double NARROW = 700;
+   private static final double MOUSE_COLUMN   = 8;
+   private static final double NARROW         = 700;
 
    private final PageRect _area;
 
@@ -22,7 +22,8 @@ public class KeyboardPanelLayout {
    }
 
    private PageRect buttonFrame(double column, double columns) {
-      return new PageRect(_area.minX() + column * keyWidth() + KeyboardPanelLayout.SPACING, _area.minY() + KeyboardPanelLayout.SPACING, columns * keyWidth() - KeyboardPanelLayout.SPACING, rowHeight() - 2 * KeyboardPanelLayout.SPACING);
+      return new PageRect(_area.minX() + column * keyWidth() + KeyboardPanelLayout.SPACING, _area.minY() + KeyboardPanelLayout.SPACING,
+            columns * keyWidth() - KeyboardPanelLayout.SPACING, rowHeight() - 2 * KeyboardPanelLayout.SPACING);
    }
 
    public KeyboardPanelLayout(final PageRect area) {

@@ -16,9 +16,9 @@ import com.consultar.interim.shared.Run;
 public class RunSession {
 
    private final MachineHardware _hardware;
-   private final KeptPROMs _proms;
-   private final RunPacks _packs;
-   private InterimSession _session;
+   private final KeptPROMs       _proms;
+   private final RunPacks        _packs;
+   private InterimSession        _session;
 
    private void fit(final Run run) {
       _packs.loadInto(_session);
@@ -27,18 +27,18 @@ public class RunSession {
 
    public RunSession(final Run run, PROMImages proms, final String restricted, InterimSessionHost host) {
       _hardware = new MachineHardware(run);
-      _proms = new KeptPROMs(SystemName.named(run.systemName()), proms);
-      _packs = new RunPacks(run, restricted);
-      _session = RunAssembly.sessionOf(run, _proms, host);
+      _proms    = new KeptPROMs(SystemName.named(run.systemName()), proms);
+      _packs    = new RunPacks(run, restricted);
+      _session  = RunAssembly.sessionOf(run, _proms, host);
       fit(run);
       RunAssembly.startFromScratch(run, _session);
    }
 
    public RunSession(final Run run, PROMImages proms, final MachineSnapshot snapshot, InterimSessionHost host) {
       _hardware = new MachineHardware(run);
-      _proms = snapshot.promsOr(proms);
-      _packs = new RunPacks(snapshot);
-      _session = RunAssembly.sessionOf(run, _proms, host);
+      _proms    = snapshot.promsOr(proms);
+      _packs    = new RunPacks(snapshot);
+      _session  = RunAssembly.sessionOf(run, _proms, host);
       fit(run);
       snapshot.restore(_session);
    }

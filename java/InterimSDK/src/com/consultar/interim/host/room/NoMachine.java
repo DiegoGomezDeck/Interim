@@ -9,12 +9,12 @@ import com.consultar.interim.input.PacedInput;
 public class NoMachine implements FocusableMachine {
 
    private InputDevices _devices;
-   private PacedInput _input;
-   private NoPointer _pointer;
+   private PacedInput   _input;
+   private NoPointer    _pointer;
 
    public NoMachine() {
       _devices = new InputDevices();
-      _input = new PacedInput(_devices);
+      _input   = new PacedInput(_devices);
       _pointer = new NoPointer();
    }
 

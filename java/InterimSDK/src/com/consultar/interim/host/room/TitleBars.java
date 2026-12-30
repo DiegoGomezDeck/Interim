@@ -6,7 +6,7 @@ public class TitleBars {
    private TitlePlace _turned;
 
    private TitleBars(final TitlePlace above, final TitlePlace turned) {
-      _above = above;
+      _above  = above;
       _turned = turned;
    }
 

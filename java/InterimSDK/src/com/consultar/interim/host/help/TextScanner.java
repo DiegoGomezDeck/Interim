@@ -3,10 +3,10 @@ package com.consultar.interim.host.help;
 public class TextScanner {
 
    private final String _text;
-   private int _position;
+   private int          _position;
 
    public TextScanner(final String text) {
-      _text = text;
+      _text     = text;
       _position = 0;
    }
 
@@ -23,8 +23,8 @@ public class TextScanner {
    }
 
    public final String upTo(final String mark) {
-      final int found = _text.indexOf(mark, _position);
-      final int end = found == -1 ? _text.length() : found;
+      final int    found  = _text.indexOf(mark, _position);
+      final int    end    = found == -1 ? _text.length() : found;
       final String passed = _text.substring(_position, _position + (end - _position));
       _position = end;
       return passed;

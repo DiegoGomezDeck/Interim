@@ -9,9 +9,9 @@ public class PanelGround {
    }
 
    public static PageRect of(final PageRect page, final PageRect safe, final PageRect panel) {
-      final double left = PanelGround.outwards(panel.minX(), safe.minX(), page.minX());
-      final double top = PanelGround.outwards(panel.minY(), safe.minY(), page.minY());
-      final double right = PanelGround.outwards(panel.maxX(), safe.maxX(), page.maxX());
+      final double left   = PanelGround.outwards(panel.minX(), safe.minX(), page.minX());
+      final double top    = PanelGround.outwards(panel.minY(), safe.minY(), page.minY());
+      final double right  = PanelGround.outwards(panel.maxX(), safe.maxX(), page.maxX());
       final double bottom = PanelGround.outwards(panel.maxY(), safe.maxY(), page.maxY());
       return new PageRect(left, top, right - left, bottom - top);
    }

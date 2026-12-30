@@ -6,12 +6,12 @@ import java.util.Objects;
 
 public class InfoLine {
 
-   private InfoStyle _style;
+   private InfoStyle            _style;
    private ArrayList<MarkedRun> _runs;
 
    public InfoLine(InfoStyle style, final List<MarkedRun> runs) {
       _style = style;
-      _runs = new ArrayList<>(runs);
+      _runs  = new ArrayList<>(runs);
    }
 
    public final InfoStyle style() {

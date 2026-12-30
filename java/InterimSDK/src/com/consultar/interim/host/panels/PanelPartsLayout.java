@@ -5,11 +5,11 @@ import java.util.Arrays;
 
 public class PanelPartsLayout {
 
-   private static final double LEAST_HELP = 200;
+   private static final double LEAST_HELP            = 200;
    private static final double PANEL_HEIGHTS_OF_INFO = 2.5;
-   private static final int PARTS = 4;
+   private static final int    PARTS                 = 4;
 
-   private final PageRect _area;
+   private final PageRect  _area;
    private final PanelPart _info;
    private final PanelPart _help;
    private final PanelPart _usingInterim;
@@ -20,7 +20,8 @@ public class PanelPartsLayout {
    }
 
    private double heightForInfoAndHelp() {
-      return _area.height() - (PanelPartsLayout.PARTS - 1) * PartsStack.GAP - PanelPartsLayout.PARTS * PanelPart.titleHeight() - _appearance.shownHeight();
+      return _area.height() - (PanelPartsLayout.PARTS - 1) * PartsStack.GAP - PanelPartsLayout.PARTS * PanelPart.titleHeight()
+            - _appearance.shownHeight();
    }
 
    private double mostInfo() {
@@ -40,20 +41,23 @@ public class PanelPartsLayout {
       if (!help.isOpen()) {
          return help;
       }
-      return PanelPart.open(leavesTooLittleHelp() ? Math.max(help.shownHeight(), PanelPartsLayout.LEAST_HELP) : heightForInfoAndHelp() - shownInfo().shownHeight());
+      return PanelPart.open(leavesTooLittleHelp() ? Math.max(help.shownHeight(), PanelPartsLayout.LEAST_HELP)
+            : heightForInfoAndHelp() - shownInfo().shownHeight());
    }
 
    private PageRect frame(int part) {
-      final PageRect frame = new PartsStack(_area.width(), new ArrayList<>(Arrays.asList(shownInfo(), shownHelp(_help), shownHelp(_usingInterim), _appearance))).frame(part);
+      final PageRect frame = new PartsStack(_area.width(),
+            new ArrayList<>(Arrays.asList(shownInfo(), shownHelp(_help), shownHelp(_usingInterim), _appearance))).frame(part);
       return new PageRect(_area.minX(), _area.minY() + frame.minY(), frame.width(), frame.height());
    }
 
-   public PanelPartsLayout(final PageRect area, final PanelPart info, final PanelPart help, final PanelPart usingInterim, final PanelPart appearance) {
-      _area = area;
-      _info = info;
-      _help = help;
+   public PanelPartsLayout(final PageRect area, final PanelPart info, final PanelPart help, final PanelPart usingInterim,
+                           final PanelPart appearance) {
+      _area         = area;
+      _info         = info;
+      _help         = help;
       _usingInterim = usingInterim;
-      _appearance = appearance;
+      _appearance   = appearance;
    }
 
    public final PageRect infoFrame() {

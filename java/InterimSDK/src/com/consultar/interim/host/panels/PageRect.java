@@ -5,16 +5,16 @@ import java.util.Objects;
 public class PageRect {
 
    private PagePoint _corner;
-   private PageSize _size;
+   private PageSize  _size;
 
    public PageRect(double x, double y, double width, double height) {
       _corner = new PagePoint(x, y);
-      _size = new PageSize(width, height);
+      _size   = new PageSize(width, height);
    }
 
    public PageRect(final PagePoint corner, final PageSize size) {
       _corner = corner;
-      _size = size;
+      _size   = size;
    }
 
    public final double minX() {

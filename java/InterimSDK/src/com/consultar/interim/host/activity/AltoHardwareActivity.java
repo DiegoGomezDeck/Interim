@@ -20,22 +20,22 @@ import java.util.Objects;
 
 public class AltoHardwareActivity {
 
-   public static final int TRIDENT_DRIVES = TridentController.DRIVES;
-   private static final int DRIVES = 2;
-   private static final int NOVA_PC = 6;
+   public static final int  TRIDENT_DRIVES = TridentController.DRIVES;
+   private static final int DRIVES         = 2;
+   private static final int NOVA_PC        = 6;
 
-   private final AltoHardware _alto;
-   private TaskActivity _tasks;
-   private DiskActivity[] _disks = new DiskActivity[2];
-   private DiskActivity[] _tridents = new DiskActivity[8];
-   private AudioActivity _audio;
+   private final AltoHardware                       _alto;
+   private TaskActivity                             _tasks;
+   private DiskActivity[]                           _disks         = new DiskActivity[2];
+   private DiskActivity[]                           _tridents      = new DiskActivity[8];
+   private AudioActivity                            _audio;
    private ArrayList<CountingTaskSpecificFunctions> _countingFunctions;
-   private ArrayList<CountingDiskPack> _countingPacks;
-   private DiabloLights[] _lights = new DiabloLights[2];
-   private TridentLights[] _tridentLights = new TridentLights[8];
-   private ArrayList<CountingAudioSink> _countingSinks;
-   private long _frameStartCycles;
-   private int _frameStartNovaPC;
+   private ArrayList<CountingDiskPack>              _countingPacks;
+   private DiabloLights[]                           _lights        = new DiabloLights[2];
+   private TridentLights[]                          _tridentLights = new TridentLights[8];
+   private ArrayList<CountingAudioSink>             _countingSinks;
+   private long                                     _frameStartCycles;
+   private int                                      _frameStartNovaPC;
 
    private void countEveryTaskButTheEmulator() {
       for (int number = Task.EMULATOR.getValue() + 1; number < Tasks.COUNT; number++) {
@@ -58,20 +58,20 @@ public class AltoHardwareActivity {
    }
 
    public AltoHardwareActivity(AltoHardware alto) {
-      _alto = alto;
-      _tasks = new TaskActivity();
-      _audio = new AudioActivity();
+      _alto              = alto;
+      _tasks             = new TaskActivity();
+      _audio             = new AudioActivity();
       _countingFunctions = new ArrayList<>();
-      _countingPacks = new ArrayList<>();
-      _countingSinks = new ArrayList<>();
-      _frameStartCycles = 0;
-      _frameStartNovaPC = 0;
+      _countingPacks     = new ArrayList<>();
+      _countingSinks     = new ArrayList<>();
+      _frameStartCycles  = 0;
+      _frameStartNovaPC  = 0;
       for (int drive = 0; drive < AltoHardwareActivity.DRIVES; drive++) {
-         _disks[drive] = new DiskActivity();
+         _disks[drive]  = new DiskActivity();
          _lights[drive] = new DiabloLights(_disks[drive], _tasks);
       }
       for (int drive = 0; drive < AltoHardwareActivity.TRIDENT_DRIVES; drive++) {
-         _tridents[drive] = new DiskActivity();
+         _tridents[drive]      = new DiskActivity();
          _tridentLights[drive] = new TridentLights(_tridents[drive]);
       }
       countEveryTaskButTheEmulator();

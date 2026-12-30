@@ -8,28 +8,28 @@ import com.consultar.interim.shared.SharedMath;
 
 public class LobbyCardShape {
 
-   private static final double LOWEST_UNCOVERED = 1.0 / 3.0;
-   private static final double PANEL_BLUR = 0.005;
-   private static final double SIDE_PADDING = 16;
-   private static final double TOP_PADDING = 14;
-   private static final double BOTTOM_PADDING = 16;
-   private static final double SMALL_SIDE_PADDING = 11;
-   private static final double SMALL_TOP_PADDING = 9;
+   private static final double LOWEST_UNCOVERED     = 1.0 / 3.0;
+   private static final double PANEL_BLUR           = 0.005;
+   private static final double SIDE_PADDING         = 16;
+   private static final double TOP_PADDING          = 14;
+   private static final double BOTTOM_PADDING       = 16;
+   private static final double SMALL_SIDE_PADDING   = 11;
+   private static final double SMALL_TOP_PADDING    = 9;
    private static final double SMALL_BOTTOM_PADDING = 11;
 
    private PageSize _size;
    private PageRect _panel;
-   private double _sidePadding;
-   private double _topPadding;
-   private double _bottomPadding;
-   private boolean _showsDescription;
+   private double   _sidePadding;
+   private double   _topPadding;
+   private double   _bottomPadding;
+   private boolean  _showsDescription;
 
    private LobbyCardShape(double width, double bodyHeight, double sidePadding, double topPadding, double bottomPadding, boolean showsDescription) {
-      _size = new PageSize(width, LobbyCardShape.uncoveredHeight(width, bodyHeight) + bodyHeight);
-      _panel = new PageRect(0, LobbyCardShape.uncoveredHeight(width, bodyHeight), width, bodyHeight);
-      _sidePadding = sidePadding;
-      _topPadding = topPadding;
-      _bottomPadding = bottomPadding;
+      _size             = new PageSize(width, LobbyCardShape.uncoveredHeight(width, bodyHeight) + bodyHeight);
+      _panel            = new PageRect(0, LobbyCardShape.uncoveredHeight(width, bodyHeight), width, bodyHeight);
+      _sidePadding      = sidePadding;
+      _topPadding       = topPadding;
+      _bottomPadding    = bottomPadding;
       _showsDescription = showsDescription;
    }
 
@@ -46,7 +46,8 @@ public class LobbyCardShape {
    }
 
    public static LobbyCardShape small(double width, double bodyHeight) {
-      return new LobbyCardShape(width, bodyHeight, LobbyCardShape.SMALL_SIDE_PADDING, LobbyCardShape.SMALL_TOP_PADDING, LobbyCardShape.SMALL_BOTTOM_PADDING, false);
+      return new LobbyCardShape(width, bodyHeight, LobbyCardShape.SMALL_SIDE_PADDING, LobbyCardShape.SMALL_TOP_PADDING,
+            LobbyCardShape.SMALL_BOTTOM_PADDING, false);
    }
 
    public final boolean showsDescription() {

@@ -4,12 +4,12 @@ public abstract class PanelEdge {
 
    public static PanelEdge of(Edge edge) {
       switch (edge) {
-         case BOTTOM:
-            return GlobalMembersPanelEdge.BOTTOM;
-         case LEFT:
-            return GlobalMembersPanelEdge.LEFT;
-         case RIGHT:
-            return GlobalMembersPanelEdge.RIGHT;
+      case BOTTOM:
+         return GlobalMembersPanelEdge.BOTTOM;
+      case LEFT:
+         return GlobalMembersPanelEdge.LEFT;
+      case RIGHT:
+         return GlobalMembersPanelEdge.RIGHT;
       }
       return GlobalMembersPanelEdge.BOTTOM;
    }

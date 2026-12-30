@@ -6,8 +6,8 @@ import java.util.ArrayList;
 
 public class SpeedBars {
 
-   private static final int BARS = 40;
-   private static final int OLDEST = 0;
+   private static final int    BARS      = 40;
+   private static final int    OLDEST    = 0;
    private static final double REAL_TIME = 1;
 
    private ArrayList<Speed> _speeds;

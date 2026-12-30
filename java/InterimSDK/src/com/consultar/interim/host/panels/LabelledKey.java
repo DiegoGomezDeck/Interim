@@ -5,11 +5,11 @@ import com.consultar.interim.input.AltoKey;
 public class LabelledKey {
 
    private final AltoKey _key;
-   private final String _label;
-   private final double _width;
+   private final String  _label;
+   private final double  _width;
 
    public LabelledKey(AltoKey key, final String label, double width) {
-      _key = key;
+      _key   = key;
       _label = label;
       _width = width;
    }

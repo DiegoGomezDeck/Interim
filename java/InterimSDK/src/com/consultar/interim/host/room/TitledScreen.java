@@ -14,7 +14,7 @@ public class TitledScreen {
 
    public TitledScreen(final AltoFrames frames, final TitlePlace title) {
       _frames = frames;
-      _title = title;
+      _title  = title;
    }
 
    public final TitledScreen withFrames(final AltoFrames frames) {

@@ -3,10 +3,10 @@ package com.consultar.interim.host.help;
 public class CurrentTurn {
 
    private final TurnOrder _order;
-   private int _number;
+   private int             _number;
 
    public CurrentTurn(final TurnOrder order) {
-      _order = order;
+      _order  = order;
       _number = 0;
    }
 

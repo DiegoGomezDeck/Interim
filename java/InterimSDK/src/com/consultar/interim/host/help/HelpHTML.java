@@ -7,39 +7,37 @@ import java.util.List;
 
 public class HelpHTML {
 
-   private static final String STEP = "<li data-machine=\"";
-   private static final String TITLE = "<h3>";
-   private static final String COMMAND = "<code class=\"type\">";
+   private static final String STEP        = "<li data-machine=\"";
+   private static final String TITLE       = "<h3>";
+   private static final String COMMAND     = "<code class=\"type\">";
    private static final String COMMAND_END = "</code>";
 
    private final ArrayList<String> _labels;
-   private TextScanner _fragment;
-   private int _machine;
-   private boolean _isStepUntitled;
-   private String _html;
+   private TextScanner             _fragment;
+   private int                     _machine;
+   private boolean                 _isStepUntitled;
+   private String                  _html;
 
    private void addNext() {
       if (_fragment.skip(HelpHTML.STEP)) {
          addStep();
       }
-      else
-         if (_fragment.skip(HelpHTML.TITLE)) {
-            addTitle();
-         }
-         else
-            if (_fragment.skip(HelpHTML.COMMAND)) {
-               addButton();
-            }
-            else {
-               _html += _fragment.next();
-            }
+      else if (_fragment.skip(HelpHTML.TITLE)) {
+         addTitle();
+      }
+      else if (_fragment.skip(HelpHTML.COMMAND)) {
+         addButton();
+      }
+      else {
+         _html += _fragment.next();
+      }
    }
 
    private void addStep() {
       final String machine = _fragment.upTo("\"");
-      _machine = SharedConversions.toIndex(Integer.parseInt(machine));
-      _isStepUntitled = true;
-      _html += HelpHTML.STEP + machine;
+      _machine         = SharedConversions.toIndex(Integer.parseInt(machine));
+      _isStepUntitled  = true;
+      _html           += HelpHTML.STEP + machine;
    }
 
    private void addTitle() {
@@ -73,11 +71,11 @@ public class HelpHTML {
    }
 
    public HelpHTML(final String fragment, final List<String> labels) {
-      _labels = new ArrayList<>(labels);
-      _fragment = new TextScanner(fragment);
-      _machine = 0;
+      _labels         = new ArrayList<>(labels);
+      _fragment       = new TextScanner(fragment);
+      _machine        = 0;
       _isStepUntitled = false;
-      _html = "";
+      _html           = "";
    }
 
    public final String text() {
@@ -89,7 +87,8 @@ public class HelpHTML {
 
    public static String buttonThatTypes(final String command, int machine) {
       final String typed = HelpHTML.replaced(HelpHTML.replaced(new RunCommand("", command).typed(), '"', "&quot;"), '\r', "&#13;");
-      return "<button type=\"button\" class=\"type\" data-machine=\"" + String.valueOf(machine) + "\" data-typed=\"" + typed + "\">Type <code>" + command + HelpHTML.COMMAND_END + "</button>";
+      return "<button type=\"button\" class=\"type\" data-machine=\"" + String.valueOf(machine) + "\" data-typed=\"" + typed + "\">Type <code>"
+            + command + HelpHTML.COMMAND_END + "</button>";
    }
 
    public static String escaped(final String plain) {

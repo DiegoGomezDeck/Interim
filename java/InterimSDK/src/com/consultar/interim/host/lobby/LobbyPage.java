@@ -5,15 +5,15 @@ import com.consultar.interim.shared.SharedConversions;
 
 public class LobbyPage {
 
-   private static final double WIDEST = 1240;
-   private static final double COMPACT_WIDTH = 700;
-   private static final double COMPACT_HEIGHT = 500;
-   private static final double CARD_WIDTH = 240;
+   private static final double WIDEST           = 1240;
+   private static final double COMPACT_WIDTH    = 700;
+   private static final double COMPACT_HEIGHT   = 500;
+   private static final double CARD_WIDTH       = 240;
    private static final double SMALL_CARD_WIDTH = 160;
-   private static final double GAP = 20;
-   private static final double COMPACT_GAP = 10;
-   private static final double MARGIN = 24;
-   private static final double COMPACT_MARGIN = 12;
+   private static final double GAP              = 20;
+   private static final double COMPACT_GAP      = 10;
+   private static final double MARGIN           = 24;
+   private static final double COMPACT_MARGIN   = 12;
 
    private final PageSize _page;
 

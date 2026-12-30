@@ -8,7 +8,10 @@ public class SnapshotNotes {
    private String _author;
 
    private static String trimmed(final String text) {
-      final int first = IntStream.range(0, text.length()).filter((position) -> GlobalMembersSnapshotNotes.BLANKS.indexOf(text.charAt(position)) < 0).findFirst().orElse(-1);
+      final int first = IntStream.range(0, text.length())
+            .filter((position) -> GlobalMembersSnapshotNotes.BLANKS.indexOf(text.charAt(position)) < 0)
+            .findFirst()
+            .orElse(-1);
       if (first == -1) {
          return "";
       }
@@ -25,7 +28,7 @@ public class SnapshotNotes {
 
    public SnapshotNotes(final String description, final String author) {
       _description = SnapshotNotes.trimmed(description);
-      _author = SnapshotNotes.trimmed(author);
+      _author      = SnapshotNotes.trimmed(author);
    }
 
    public final String description() {

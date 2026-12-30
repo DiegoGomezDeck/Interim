@@ -7,7 +7,7 @@ import java.util.List;
 public class CableRoute {
 
    private final ArrayList<PageRect> _rows;
-   private final PageRect _around;
+   private final PageRect            _around;
 
    private int last() {
       return _rows.size() - 1;
@@ -25,19 +25,19 @@ public class CableRoute {
 
    private PageRect along(int row) {
       final PageRect free = _rows.get(row);
-      final double from = isJoined(row, true) ? _around.minX() : free.minX();
-      final double to = isJoined(row, false) ? _around.maxX() : free.maxX();
+      final double   from = isJoined(row, true) ? _around.minX() : free.minX();
+      final double   to   = isJoined(row, false) ? _around.maxX() : free.maxX();
       return new PageRect(from, free.minY(), to - from, free.height());
    }
 
    private PageRect downFrom(int upper) {
       final double thickness = _rows.get(upper).height();
-      final double left = CableRoute.isJoinedAtTheLeft(upper) ? _around.minX() : _around.maxX() - thickness;
+      final double left      = CableRoute.isJoinedAtTheLeft(upper) ? _around.minX() : _around.maxX() - thickness;
       return new PageRect(left, _rows.get(upper).minY(), thickness, _rows.get(upper + 1).maxY() - _rows.get(upper).minY());
    }
 
    public CableRoute(final List<PageRect> rows, final PageRect around) {
-      _rows = new ArrayList<>(rows);
+      _rows   = new ArrayList<>(rows);
       _around = around;
    }
 
@@ -56,7 +56,7 @@ public class CableRoute {
       ArrayList<PageRect> terminators = new ArrayList<>();
       for (int row = 0; row < _rows.size(); row++) {
          final PageRect cable = along(row);
-         final double top = cable.midY() - side / 2;
+         final double   top   = cable.midY() - side / 2;
          if (!isJoined(row, true)) {
             terminators.add(new PageRect(cable.minX(), top, side, side));
          }

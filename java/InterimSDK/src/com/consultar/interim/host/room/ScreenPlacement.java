@@ -8,16 +8,16 @@ import java.util.TreeMap;
 public class ScreenPlacement {
 
    private TreeMap<Integer, TitledScreen> _screens;
-   private double _zoom;
+   private double                         _zoom;
 
    public ScreenPlacement(final Map<Integer, TitledScreen> screens, double zoom) {
       _screens = new TreeMap<>(screens);
-      _zoom = zoom;
+      _zoom    = zoom;
    }
 
    public ScreenPlacement(int machine, final TitledScreen screen, double zoom) {
       _screens = new TreeMap<>();
-      _zoom = zoom;
+      _zoom    = zoom;
       _screens.putIfAbsent(machine, screen);
    }
 
@@ -55,8 +55,8 @@ public class ScreenPlacement {
 
    public final Integer machineAt(final PagePoint point) {
       for (final Map.Entry<Integer, TitledScreen> machineAndScreen : _screens.entrySet()) {
-         final int machine = machineAndScreen.getKey();
-         final TitledScreen screen = machineAndScreen.getValue();
+         final int          machine = machineAndScreen.getKey();
+         final TitledScreen screen  = machineAndScreen.getValue();
          if (screen.frames().body().contains(point)) {
             return machine;
          }
@@ -79,8 +79,8 @@ public class ScreenPlacement {
 
    public final boolean hasTheScreensOf(final ScreenPlacement other) {
       for (final Map.Entry<Integer, TitledScreen> machineAndScreen : _screens.entrySet()) {
-         final int machine = machineAndScreen.getKey();
-         final TitledScreen screen = machineAndScreen.getValue();
+         final int          machine = machineAndScreen.getKey();
+         final TitledScreen screen  = machineAndScreen.getValue();
          if (!other.shows(machine) || !other._screens.get(machine).equals(screen)) {
             return false;
          }

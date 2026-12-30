@@ -7,12 +7,12 @@ import java.util.List;
 public class HostTurns implements RoomRunner {
 
    private final ArrayList<RoomLane> _lanes;
-   private NoRoomLock _lock;
-   private ArrayList<LaneTurns> _turns;
+   private NoRoomLock                _lock;
+   private ArrayList<LaneTurns>      _turns;
 
    public HostTurns(final List<RoomLane> lanes) {
       _lanes = new ArrayList<>(lanes);
-      _lock = new NoRoomLock();
+      _lock  = new NoRoomLock();
       _turns = new ArrayList<>();
    }
 

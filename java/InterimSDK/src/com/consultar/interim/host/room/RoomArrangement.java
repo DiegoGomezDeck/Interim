@@ -18,7 +18,7 @@ public abstract class RoomArrangement {
    }
 
    public ScreenPlacement placement() {
-      final ScreenPlacement above = placedWith(_titleBars.above());
+      final ScreenPlacement above  = placedWith(_titleBars.above());
       final ScreenPlacement turned = placedWith(_titleBars.turned());
       return isWorthTurning(above, turned) ? turned : above;
    }

@@ -5,7 +5,7 @@ import java.util.List;
 
 public class PartsStack {
 
-   private final double _width;
+   private final double               _width;
    private final ArrayList<PanelPart> _parts;
 
    private double topOf(int part) {

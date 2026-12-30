@@ -7,7 +7,7 @@ public class PausedSignLayout {
 
    public PausedSignLayout(final PageRect uncovered, final PageSize sign) {
       _uncovered = uncovered;
-      _sign = sign;
+      _sign      = sign;
    }
 
    public final boolean fits() {

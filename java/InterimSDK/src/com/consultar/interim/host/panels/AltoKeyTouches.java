@@ -8,12 +8,12 @@ import java.util.TreeMap;
 
 public class AltoKeyTouches {
 
-   private final AltoKeyListener _listener;
+   private final AltoKeyListener        _listener;
    private TreeMap<Long, List<AltoKey>> _held;
 
    public AltoKeyTouches(AltoKeyListener listener) {
       _listener = listener;
-      _held = new TreeMap<>();
+      _held     = new TreeMap<>();
    }
 
    public final void began(long touch, final PagePoint point, final AltoKeyboardLayout layout) {

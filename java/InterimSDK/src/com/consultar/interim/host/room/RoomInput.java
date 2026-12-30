@@ -13,31 +13,31 @@ import java.util.TreeMap;
 
 public class RoomInput implements AltoKeyListener, KeysetListener, MouseButtonListener {
 
-   private static final int LEFT_OPTION = 0xE2;
+   private static final int LEFT_OPTION  = 0xE2;
    private static final int RIGHT_OPTION = 0xE6;
 
-   private final RoomFocus _focus;
-   private final RoomLock _lock;
-   private final HIDKeyCodes _codes;
+   private final RoomFocus           _focus;
+   private final RoomLock            _lock;
+   private final HIDKeyCodes         _codes;
    private TreeMap<Integer, Boolean> _optionsDown;
    private TreeMap<Integer, Boolean> _commandsDown;
-   private MouseEventButtons _buttons;
-   private double _owedX;
-   private double _owedY;
+   private MouseEventButtons         _buttons;
+   private double                    _owedX;
+   private double                    _owedY;
 
    private static boolean isOption(int usage) {
       return usage == RoomInput.LEFT_OPTION || usage == RoomInput.RIGHT_OPTION;
    }
 
    public RoomInput(RoomFocus focus, RoomLock lock) {
-      _focus = focus;
-      _lock = lock;
-      _codes = new HIDKeyCodes();
-      _optionsDown = new TreeMap<>();
+      _focus        = focus;
+      _lock         = lock;
+      _codes        = new HIDKeyCodes();
+      _optionsDown  = new TreeMap<>();
       _commandsDown = new TreeMap<>();
-      _buttons = new MouseEventButtons();
-      _owedX = 0;
-      _owedY = 0;
+      _buttons      = new MouseEventButtons();
+      _owedX        = 0;
+      _owedY        = 0;
    }
 
    public final boolean keyDown(int usage) {
