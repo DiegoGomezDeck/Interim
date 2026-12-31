@@ -8,6 +8,7 @@ import com.consultar.interim.disk.DiskPack;
 import com.consultar.interim.disk.DiskUnit;
 import com.consultar.interim.dover.PrintedPage;
 import com.consultar.interim.ethernet.EthernetTransceiver;
+import com.consultar.interim.host.activity.CableActivity;
 import com.consultar.interim.host.hytype.HyTypePrinter;
 import com.consultar.interim.host.hytype.HyTypeWork;
 import com.consultar.interim.host.input.HostPointer;
@@ -42,6 +43,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
    private HyTypePrinter                    _hyTypePrinter;
    private final HyTypeWork                 _noTyping;
    private NoEthernetCable                  _noCable;
+   private final CableActivity              _silence;
    private EthernetCable                    _cable;
    private PoweredTransceiver               _transceiver;
    private PrintTray                        _printTray;
@@ -131,6 +133,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
       _hyTypePrinter      = null;
       _noTyping           = new HyTypeWork();
       _noCable            = new NoEthernetCable();
+      _silence            = new CableActivity();
       _cable              = _noCable;
       _transceiver        = null;
       _printTray          = new PrintTray(host);
@@ -231,6 +234,10 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
       return _hyTypePrinter != null ? _hyTypePrinter.work() : _noTyping;
    }
 
+   public final CableActivity cableActivity() {
+      return _transceiver != null ? _transceiver.activity() : _silence;
+   }
+
    public final void putBackInPrintTray(final PrintedPage page) {
       _printTray.putBack(page);
    }
@@ -289,6 +296,9 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
       _powered.activity().startFrame();
       if (_hyTypePrinter != null) {
          _hyTypePrinter.startFrame();
+      }
+      if (_transceiver != null) {
+         _transceiver.startFrame();
       }
       showHaltOnce(_haltedAtFrameStart);
    }

@@ -16,6 +16,7 @@ public class RoomSchematic {
    private static final double DROP               = 2;
    private static final double TRANSCEIVER        = 12;
    private static final double TRANSCEIVER_CORNER = 3;
+   private static final double TRANSCEIVER_LAMP   = 8;
    private static final double TERMINATOR         = 16;
    private static final double DEVICE_CORNER      = 8;
    private static final double HALO               = 1;
@@ -95,6 +96,11 @@ public class RoomSchematic {
          }
       }
       return machines;
+   }
+
+   private PageRect transceiverOf(int machine) {
+      return new PageRect(_placement.framesOf(machine).monitor().midX() - RoomSchematic.TRANSCEIVER / 2,
+            cableOver(machine) + (RoomSchematic.CABLE - RoomSchematic.TRANSCEIVER) / 2, RoomSchematic.TRANSCEIVER, RoomSchematic.TRANSCEIVER);
    }
 
    private List<PageRect> cableWithItsTerminators() {
@@ -181,8 +187,7 @@ public class RoomSchematic {
    public final List<PageRect> transceivers() {
       ArrayList<PageRect> transceivers = new ArrayList<>();
       for (int machine : machinesOnTheCable()) {
-         transceivers.add(new PageRect(_placement.framesOf(machine).monitor().midX() - RoomSchematic.TRANSCEIVER / 2,
-               cableOver(machine) + (RoomSchematic.CABLE - RoomSchematic.TRANSCEIVER) / 2, RoomSchematic.TRANSCEIVER, RoomSchematic.TRANSCEIVER));
+         transceivers.add(transceiverOf(machine));
       }
       return transceivers;
    }
@@ -228,6 +233,16 @@ public class RoomSchematic {
                lights.add(new DeviceLight(machine, light, device.lamp()));
             }
          }
+      }
+      return lights;
+   }
+
+   public final List<DeviceLight> transceiverLights() {
+      ArrayList<DeviceLight> lights = new ArrayList<>();
+      for (int machine : machinesOnTheCable()) {
+         final PageRect transceiver = transceiverOf(machine);
+         lights.add(new DeviceLight(machine, AltoLights.TRANSCEIVER, new PageRect(transceiver.midX() - RoomSchematic.TRANSCEIVER_LAMP / 2,
+               transceiver.midY() - RoomSchematic.TRANSCEIVER_LAMP / 2, RoomSchematic.TRANSCEIVER_LAMP, RoomSchematic.TRANSCEIVER_LAMP)));
       }
       return lights;
    }

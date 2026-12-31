@@ -2,6 +2,7 @@ package com.consultar.interim.host.room;
 
 import com.consultar.interim.disk.DiskUnit;
 import com.consultar.interim.host.activity.AltoHardwareActivity;
+import com.consultar.interim.host.activity.CableActivity;
 
 public class AltoLights {
 
@@ -13,14 +14,15 @@ public class AltoLights {
    public static final int     FIRST_TRIDENT = 4;
    public static final int     DOVER         = AltoLights.FIRST_TRIDENT + AltoHardwareActivity.TRIDENT_DRIVES;
    public static final int     HYTYPE        = AltoLights.DOVER + 1;
-   public static final int     COUNT         = AltoLights.HYTYPE + 1;
+   public static final int     TRANSCEIVER   = AltoLights.HYTYPE + 1;
+   public static final int     COUNT         = AltoLights.TRANSCEIVER + 1;
    private static final int    SOFT          = 010000;
    private static final int    LOUD          = 040000;
    private static final double DIM           = 0.6;
    private static final double HALF          = 0.8;
    private static final double WHOLE         = 1;
 
-   private DeviceWork[] _works = new DeviceWork[14];
+   private DeviceWork[] _works = new DeviceWork[15];
    private double       _volume;
 
    private static DeviceWork workOf(boolean isReading, boolean isWriting) {
@@ -42,6 +44,10 @@ public class AltoLights {
       for (int light = 0; light < AltoLights.COUNT; light++) {
          _works[light] = DeviceWork.IDLE;
       }
+   }
+
+   public static DeviceWork workOf(final CableActivity cable) {
+      return cable.hasCollided() ? DeviceWork.COLLIDING : AltoLights.workOf(cable.isReceiving(), cable.isSending());
    }
 
    public static AltoLights of(final AltoHardwareActivity activity) {
@@ -109,6 +115,8 @@ public class AltoLights {
          return DrawingColors.INCOMING;
       case GIVING_OUT:
          return DrawingColors.OUTGOING;
+      case COLLIDING:
+         return DrawingColors.CLASHING;
       }
       return DrawingColors.LIGHT;
    }

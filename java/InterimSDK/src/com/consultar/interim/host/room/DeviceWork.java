@@ -4,7 +4,8 @@ public enum DeviceWork {
 
    IDLE,
    TAKING_IN,
-   GIVING_OUT;
+   GIVING_OUT,
+   COLLIDING;
 
    public int getValue() {
       return ordinal();

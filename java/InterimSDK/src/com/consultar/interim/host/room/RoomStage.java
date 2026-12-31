@@ -472,7 +472,12 @@ public class RoomStage {
    }
 
    public final List<DeviceLight> lights() {
-      return drawsAltosAt(_stop) ? lightsOfTheDrawing() : schematic().lights();
+      final RoomSchematic drawn  = schematic();
+      List<DeviceLight>   lights = drawsAltosAt(_stop) ? lightsOfTheDrawing() : drawn.lights();
+      for (final DeviceLight light : drawn.transceiverLights()) {
+         lights.add(light);
+      }
+      return lights;
    }
 
    public final List<PrintedSheets> printedSheets() {

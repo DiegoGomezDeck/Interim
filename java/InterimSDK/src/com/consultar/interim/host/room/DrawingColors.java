@@ -21,6 +21,7 @@ public interface DrawingColors {
    public static final int LIGHT    = 0x50555d;
    public static final int INCOMING = 0x8ab4ff;
    public static final int OUTGOING = 0xffb020;
+   public static final int CLASHING = 0xff5a4d;
 
    void dispose();
 
