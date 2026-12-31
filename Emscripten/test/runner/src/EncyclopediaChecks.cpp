@@ -54,7 +54,7 @@ const std::string EncyclopediaChecks::EXPECTED_LOOK = R"json({"ground":"rgb(230,
 const std::string EncyclopediaChecks::LIST = "/app/encyclopedia.html";
 const std::string EncyclopediaChecks::PYGMALION = "/app/encyclopedia.html?entry=pygmalion";
 const std::string EncyclopediaChecks::PEOPLE = "/app/encyclopedia.html?entry=people";
-const std::string EncyclopediaChecks::KAY = "/app/encyclopedia.html?entry=kay";
+const std::map<std::string, std::string> EncyclopediaChecks::PAGES_OF_PERSONS = { { "kay", "Alan Kay" }, { "thacker", "Chuck Thacker" } };
 
 EncyclopediaChecks::EncyclopediaChecks(const BrowserTests& tests) :
   _tests(tests)
@@ -143,13 +143,15 @@ void EncyclopediaChecks::testThePageOfThePeopleOffersNoDemoInItsHeader(Report& r
 }
 
 void EncyclopediaChecks::testThePageOfAPersonShowsTheScreensOfTheirDemos(Report& report) const {
-  for (const Device& device : { Device::window(1280, 800), Device::window(375, 667) }) {
-    const auto page  = open(KAY, device);
-    const bool drawn = page->waitedForFunction(PICTURES_ARE_LOADED, JSON(), App::STATUS_TIMEOUT_MILLIS);
-    const JSON shown = page->evaluate(SHOWN);
-    report.check("encyclopedia: the page of a person shows the screens of their demos, each of the size it says, and has no sideways scrolling",
-                 drawn && shown["title"] == JSON("Alan Kay - Encyclopedia") && shown["overflows"] == JSON(false), shown.stringify());
-    checkNoPageErrors(report, *page);
+  for (const auto& [entry, name] : PAGES_OF_PERSONS) {
+    for (const Device& device : { Device::window(1280, 800), Device::window(375, 667) }) {
+      const auto page  = open(LIST + "?entry=" + entry, device);
+      const bool drawn = page->waitedForFunction(PICTURES_ARE_LOADED, JSON(), App::STATUS_TIMEOUT_MILLIS);
+      const JSON shown = page->evaluate(SHOWN);
+      report.check("encyclopedia: the page of " + name + " shows the screens of their demos, each of the size it says, and has no sideways scrolling",
+                   drawn && shown["title"] == JSON(name + " - Encyclopedia") && shown["overflows"] == JSON(false), shown.stringify());
+      checkNoPageErrors(report, *page);
+    }
   }
 }
 

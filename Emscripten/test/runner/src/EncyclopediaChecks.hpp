@@ -8,6 +8,7 @@
 #include "Page.hpp"
 #include "Report.hpp"
 
+#include <map>
 #include <memory>
 #include <string>
 
@@ -26,7 +27,7 @@ private:
   static const std::string LIST;
   static const std::string PYGMALION;
   static const std::string PEOPLE;
-  static const std::string KAY;
+  static const std::map<std::string, std::string> PAGES_OF_PERSONS;
 
   const BrowserTests& _tests;
 

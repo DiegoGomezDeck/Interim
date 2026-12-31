@@ -1,0 +1,76 @@
+<p class="tab">Chuck Thacker</p>
+<article>
+  <header class="hero">
+    <div>
+      <h1>Chuck Thacker</h1>
+      <p class="lede">He wanted to build particle accelerators. He designed the Alto in little more than three months, with what he had at hand, and then had to fight the faults of its memory chips.</p>
+      <p><a class="demo" href="room.html?room=runs/sil.json" target="_blank">Try Sil</a></p>
+    </div>
+    <figure><img src="screenshots/sil.png" width="606" height="808" alt="A drawing of a circuit: two lines, A and B, go into a box XOR and a box AND, and out come Sum and Carry"/><figcaption>A circuit that adds two digits, drawn in Sil, the program with which PARC drew its machines. The circuit is ours. On Interim.</figcaption></figure>
+  </header>
+  <dl class="facts">
+    <div><dt>Born</dt><dd>1943, in Pasadena, California</dd></div>
+    <div><dt>At PARC</dt><dd>From its first days to 1983, in the Computer Science Laboratory</dd></div>
+    <div><dt>Before</dt><dd>Physics, a workshop, and two large computers in Berkeley</dd></div>
+    <div><dt>After</dt><dd>Digital and Microsoft. Died in 2017</dd></div>
+    <div><dt>Gave us</dt><dd>The Alto, the machine that all of this runs on</dd></div>
+  </dl>
+  <nav class="parts" aria-label="Parts of this entry"><a href="#workshop">The workshop</a><a href="#months">Three months</a><a href="#simple">Few parts</a><a href="#intel">Against Intel</a><a href="#sil">Sil</a><a href="#after">After</a><a href="#try">To try</a><a href="#read">To read</a></nav>
+  <section id="workshop">
+    <h2>The workshop</h2>
+    <p>Thacker studied physics, and what he liked in it was the machines. When he left Berkeley, in 1967, he went to work for Jack Hawley, who was in the phone book as an inventor. He made him an offer: “I'll design your electronics for you, if you teach me how to run all your machine tools.” Years later Hawley made mice.</p>
+    <p>One day somebody who came by the shop told him that a project of the university needed an engineer. It had a computer that many people used at once, each at a keyboard, and you could write a program and see at once what it did. He went, and never did the doctorate that he had planned: “in some ways the best decision and in some ways the worst decision in my life”. There he met Butler Lampson and Peter Deutsch.</p>
+    <p>They left the university together to make a larger one. For it Thacker wrote a program that punched a paper tape, the tape moved a drill, and the drill made holes in a board, and in the holes they put diodes: that was the microcode, the inner program of the machine. The machine worked. The money ran out. Bob Taylor was looking for people for PARC, and Thacker believed that he was the first of them to arrive.</p>
+  </section>
+  <section id="months">
+    <h2>Three months</h2>
+    <p>Kay told the story of the bet: Thacker had said that he could make a whole computer in three months. He began on November 22, 1972. Ed McCreight took the disk. Thacker took the processor, the memory and the screen. In April 1973 the first two were working.</p>
+    <p>To go fast, they took what they had. The boards of the memory came from MAXC, the large computer that they had just made for the laboratory. The look of the screen came from another project in the building. The orders that a program gives to the machine came from the Nova, a small computer that they knew well.</p>
+    <p>It had no programs yet, but with microcode alone they made the Cookie Monster of the Muppets eat a cookie on the screen. That day, Thacker said, he saw that they really had something. It was drawn by <a class="entry" href="encyclopedia.html?entry=kay">Alan Kay</a>, whose money had paid for the first ones.</p>
+  </section>
+  <section id="simple">
+    <h2>As few parts as possible</h2>
+    <p>In other computers the disk, the screen and the rest each had circuits of their own, and they took turns to reach the memory. In the Alto there is one processor, and it does the work of all of them. It has 16 tasks, and goes from one to another in a single step: a moment to feed the screen, another for the disk, another for your program. So the circuits of each device are few, and the machine is cheap. They found out later that another machine had done it before, the TX-2.</p>
+    <p>It has a price. The screen alone takes two thirds of what the memory can give, and that is why some programs turn it off to go faster. But an Alto was always the same, for it had one owner. The large computers of the time, shared by all, only went well when the others had gone home. The Alto has a good property, Thacker wrote, which Jim Morris had pointed out: it does not run faster at night.</p>
+    <p>He also wrote what was wrong. A program could reach 128 K bytes of memory, and that, he said, was a fairly serious error. It was too little, and soon.</p>
+  </section>
+  <section id="intel">
+    <h2>The war with Intel</h2>
+    <p>The memory was made of a new chip, the 1103 of Intel. In MAXC it had seemed perfect. So Thacker left out of the Alto the circuits that correct an error. “Mistake”, he said in 2007. MAXC was failing all the time. It corrected the errors and wrote down that it had, and nobody read it.</p>
+    <blockquote><p>And so this turned into an arms race between me and Intel.</p><footer>Chuck Thacker, 2007, page 12 of his interview</footer></blockquote>
+    <figure class="side"><img src="screenshots/dmt.png" width="606" height="808" alt="A black screen with four lines of text in the middle, among them 0 Bad main memory chips, and a small planet in a corner"/><figcaption>DMT, in its version of 1979, has gone over the memory 20 times and found no bad chip. On Interim.</figcaption></figure>
+    <p>He wrote a program for each fault that he found. At night the Altos that nobody was using tested their memory, and sent mail to the technicians, who changed the bad boards in the morning.</p>
+    <p>One of his programs of that time is still here: DMT, which he made early in 1973 out of small tests. He does not say the name of the one that ran at night, and here we speculate: it was very probably this one. Later it got a small planet that jumps from place to place, and it learned to use the network. An Alto with DMT was an Alto with nobody at it, and it said so to who asked. Two people at PARC made use of that, and wrote programs that went from one idle Alto to another: the first worms.</p>
+    <p>The second model, the Alto II, corrects its errors. That one was the work of John Ellenby and a group in Los Angeles. Thacker, by then, was busy with other machines.</p>
+  </section>
+  <section id="sil">
+    <h2>The Alto draws machines</h2>
+    <p>To design the machines that came after they used the Alto. Sil, for simple illustrator, draws lines, boxes and words, and knows nothing about circuits. But other programs read its drawings, and made from them the list of the wires of a board. Thacker wrote its manual with Bob Sproull and Roger Bates.</p>
+    <p>One of those machines was the Dorado, an Alto many times faster, which he began. It was so loud, he wrote, that people compared it to a 747 taking off. The Smalltalk that Steve Jobs saw ran on one.</p>
+  </section>
+  <section id="after">
+    <h2>After PARC</h2>
+    <p>In 1983 he left Xerox with Taylor, and they set up a laboratory for Digital. There he made computers with several processors, when that was rare, and fast networks. In 1997 he went to Microsoft, to help to open its laboratory in Cambridge, and then he worked on the hardware of the Tablet PC. In his last years he worked with chips that can be wired again with a program, <a href="https://en.wikipedia.org/wiki/Field-programmable_gate_array" target="_blank" rel="noopener">FPGAs</a>, so that others could try new kinds of computer without making a chip.</p>
+    <p>He shared the <a href="https://en.wikipedia.org/wiki/Charles_Stark_Draper_Prize" target="_blank" rel="noopener">Draper Prize</a> of 2004 with Kay, Lampson and Taylor, and received the <a href="https://en.wikipedia.org/wiki/Turing_Award" target="_blank" rel="noopener">Turing Award</a> of 2009. When they asked him what he had learned in his life, he answered with Einstein: make things as simple as possible, but no simpler. And of what he was proud:</p>
+    <blockquote><p>if you do careful engineering, and keep it simple, you can build things that are very high performance</p><footer>Chuck Thacker, 2007, page 31</footer></blockquote>
+  </section>
+  <section id="try">
+    <h2>To try</h2>
+    <ul>
+      <li><b>Sil</b>: open a circuit of PARC, and draw one of your own.</li>
+      <li><b>DMT</b>: the test of the memory, with its planet. Hold S to see what it has found.</li>
+      <li><b>Optical mouse</b>: a chip made at PARC, open in Icarus, to see what came after boards with wires.</li>
+    </ul>
+    <p><a class="demo" href="room.html?room=runs/sil.json" target="_blank">Sil</a> <a class="demo" href="room.html?room=runs/dmt.json" target="_blank">DMT</a> <a class="demo" href="room.html?room=runs/optical-mouse.json" target="_blank">Optical mouse</a></p>
+  </section>
+  <section id="read">
+    <h2>To read</h2>
+    <ul>
+      <li><a href="https://archive.computerhistory.org/resources/text/Oral_History/Thacker_Charles/Thacker_Charles_1.oral_history.2007.1026581226.pdf" target="_blank" rel="noopener">Oral History of Charles (Chuck) Thacker</a>, with Al Kossow, 2007, of the Computer History Museum. What he says here comes from it</li>
+      <li><a href="https://bwlampson.site/38-AltoSoftware/ThackerAltoHardware.pdf" target="_blank" rel="noopener">Personal Distributed Computing: The Alto and Ethernet Hardware</a>, by Chuck Thacker, 1986</li>
+      <li><a href="https://worrydream.com/EarlyHistoryOfSmalltalk/" target="_blank" rel="noopener">The Early History of Smalltalk</a>, by Alan Kay, 1993, for the bet</li>
+      <li><a href="https://en.wikipedia.org/wiki/Charles_P._Thacker" target="_blank" rel="noopener">Charles P. Thacker</a> in Wikipedia</li>
+    </ul>
+    <p class="small">The pictures are of Interim's screen. The others who were there are in <a class="entry" href="encyclopedia.html?entry=people">People</a>.</p>
+  </section>
+</article>
