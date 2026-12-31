@@ -2,27 +2,36 @@ package com.consultar.interim.host.panels;
 
 public class AppearanceLayout {
 
-   private static final double LEFT                   = 14;
-   private static final double RIGHT                  = 8;
-   private static final double TITLE_BARS_HEIGHT      = 48;
-   private static final double WIRING_HEIGHT          = 52;
-   private static final double HARDWARE_SOUND_HEIGHT  = 52;
-   private static final double FANS_AND_MOTORS_HEIGHT = 52;
-   private static final double ROOM_BUTTON_HEIGHT     = 52;
-   private static final double LINE                   = 1;
-   private static final double PADDING                = 4;
-   private static final double NAME_WIDTH             = 88;
-   private static final double NAME_HEIGHT            = 33;
-   private static final double NAME_GAP               = 8;
-   private static final double SWATCHES_HEIGHT        = 44;
-   private static final double LEAST_SWATCHES         = 270;
-   private static final int    LOOKS                  = 3;
+   private static final double LEFT                         = 14;
+   private static final double RIGHT                        = 8;
+   private static final double TITLE_BARS_HEIGHT            = 48;
+   private static final double WIRING_HEIGHT                = 52;
+   private static final double HARDWARE_SOUND_HEIGHT        = 52;
+   private static final double FANS_AND_MOTORS_HEIGHT       = 52;
+   private static final double ROOM_BUTTON_HEIGHT           = 52;
+   private static final double BACKGROUND_AND_BORDER_HEIGHT = 44;
+   private static final double LINE                         = 1;
+   private static final double PADDING                      = 4;
+   private static final double NAME_WIDTH                   = 88;
+   private static final double NAME_HEIGHT                  = 33;
+   private static final double NAME_GAP                     = 8;
+   private static final double SWATCHES_HEIGHT              = 44;
+   private static final double LEAST_SWATCHES               = 270;
 
    private final double  _width;
    private final boolean _offersWiring;
+   private final boolean _showsBackgroundAndBorder;
 
    private PageRect rowUnder(final PageRect row, double height) {
       return new PageRect(AppearanceLayout.LEFT, row.maxY(), _width - 2 * AppearanceLayout.LEFT, height);
+   }
+
+   private PageRect fullRowUnder(final PageRect row, double height) {
+      return new PageRect(0, row.maxY(), _width, height);
+   }
+
+   private double lookHeight() {
+      return swatchesFrame().maxY() + AppearanceLayout.PADDING;
    }
 
    private double besideTheName() {
@@ -40,12 +49,13 @@ public class AppearanceLayout {
    }
 
    public AppearanceLayout(double width) {
-      this(width, false);
+      this(width, false, false);
    }
 
-   public AppearanceLayout(double width, boolean offersWiring) {
-      _width        = width;
-      _offersWiring = offersWiring;
+   public AppearanceLayout(double width, boolean offersWiring, boolean showsBackgroundAndBorder) {
+      _width                    = width;
+      _offersWiring             = offersWiring;
+      _showsBackgroundAndBorder = showsBackgroundAndBorder;
    }
 
    public final PageRect titleBarsFrame() {
@@ -68,9 +78,20 @@ public class AppearanceLayout {
       return rowUnder(fansAndMotorsFrame(), AppearanceLayout.ROOM_BUTTON_HEIGHT);
    }
 
-   public final PageRect lookFrame(int look) {
-      final double height = swatchesFrame().maxY() + AppearanceLayout.PADDING;
-      return new PageRect(0, roomButtonFrame().maxY() + look * height, _width, height);
+   public final PageRect altosFrame() {
+      return fullRowUnder(roomButtonFrame(), lookHeight());
+   }
+
+   public final PageRect backgroundAndBorderFrame() {
+      return rowUnder(altosFrame(), AppearanceLayout.BACKGROUND_AND_BORDER_HEIGHT);
+   }
+
+   public final PageRect backgroundFrame() {
+      return fullRowUnder(backgroundAndBorderFrame(), lookHeight());
+   }
+
+   public final PageRect borderFrame() {
+      return fullRowUnder(backgroundFrame(), lookHeight());
    }
 
    public final PageRect lookNameFrame() {
@@ -88,7 +109,7 @@ public class AppearanceLayout {
    }
 
    public final double height() {
-      return lookFrame(AppearanceLayout.LOOKS - 1).maxY();
+      return (_showsBackgroundAndBorder ? borderFrame() : backgroundAndBorderFrame()).maxY();
    }
 
    public void dispose() {
