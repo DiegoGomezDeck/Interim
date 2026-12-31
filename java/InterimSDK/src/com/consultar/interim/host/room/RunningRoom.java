@@ -32,6 +32,30 @@ public class RunningRoom {
       return new RoomSessions(sessions);
    }
 
+   private void start() {
+      if (_stage.focused() != null) {
+         _focus.focus(_stage.focused());
+      }
+      _stage.wire(RoomWiring.of(_room));
+      _runner.start(_sessions.stepped(), _sessions.cycled(), _clock);
+   }
+
+   public RunningRoom(final Room room, final List<RunningMachine> machines, RoomClock clock, RoomLock lock, RoomRunner runner) {
+      _room        = room;
+      _machines    = new ArrayList<>(machines);
+      _sessions    = RunningRoom.sessionsOf(machines);
+      _clock       = clock;
+      _lock        = lock;
+      _runner      = runner;
+      _focus       = new RoomFocus(_sessions.focusable());
+      _lockedFocus = new LockedMachineFocus(_focus, lock);
+      _focuses     = new MachineFocuses(_lockedFocus);
+      _stage       = new RoomStage(_focuses, room.size(), GlobalMembersRunningRoom.ALTO_SCREEN);
+      _pointer     = new LockedRoomPointer(_focus, lock);
+      _input       = new RoomInput(_focus, lock);
+      start();
+   }
+
    public RunningRoom(final Room room, final List<RunningMachine> machines, AudioSink speaker, RoomClock clock, RoomLock lock, RoomRunner runner) {
       _room        = room;
       _machines    = new ArrayList<>(machines);
@@ -45,11 +69,7 @@ public class RunningRoom {
       _stage       = new RoomStage(_focuses, room.size(), GlobalMembersRunningRoom.ALTO_SCREEN);
       _pointer     = new LockedRoomPointer(_focus, lock);
       _input       = new RoomInput(_focus, lock);
-      if (_stage.focused() != null) {
-         _focus.focus(_stage.focused());
-      }
-      _stage.wire(RoomWiring.of(room));
-      _runner.start(_sessions.stepped(), _sessions.cycled(), _clock);
+      start();
    }
 
    public void dispose() {

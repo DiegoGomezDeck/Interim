@@ -2,20 +2,21 @@ package com.consultar.interim.host.panels;
 
 public class AppearanceLayout {
 
-   private static final double LEFT                  = 14;
-   private static final double RIGHT                 = 8;
-   private static final double TITLE_BARS_HEIGHT     = 48;
-   private static final double WIRING_HEIGHT         = 52;
-   private static final double HARDWARE_SOUND_HEIGHT = 52;
-   private static final double ROOM_BUTTON_HEIGHT    = 52;
-   private static final double LINE                  = 1;
-   private static final double PADDING               = 4;
-   private static final double NAME_WIDTH            = 88;
-   private static final double NAME_HEIGHT           = 33;
-   private static final double NAME_GAP              = 8;
-   private static final double SWATCHES_HEIGHT       = 44;
-   private static final double LEAST_SWATCHES        = 270;
-   private static final int    LOOKS                 = 3;
+   private static final double LEFT                   = 14;
+   private static final double RIGHT                  = 8;
+   private static final double TITLE_BARS_HEIGHT      = 48;
+   private static final double WIRING_HEIGHT          = 52;
+   private static final double HARDWARE_SOUND_HEIGHT  = 52;
+   private static final double FANS_AND_MOTORS_HEIGHT = 52;
+   private static final double ROOM_BUTTON_HEIGHT     = 52;
+   private static final double LINE                   = 1;
+   private static final double PADDING                = 4;
+   private static final double NAME_WIDTH             = 88;
+   private static final double NAME_HEIGHT            = 33;
+   private static final double NAME_GAP               = 8;
+   private static final double SWATCHES_HEIGHT        = 44;
+   private static final double LEAST_SWATCHES         = 270;
+   private static final int    LOOKS                  = 3;
 
    private final double  _width;
    private final boolean _offersWiring;
@@ -59,8 +60,12 @@ public class AppearanceLayout {
       return rowUnder(wiringFrame(), AppearanceLayout.HARDWARE_SOUND_HEIGHT);
    }
 
+   public final PageRect fansAndMotorsFrame() {
+      return rowUnder(hardwareSoundFrame(), AppearanceLayout.FANS_AND_MOTORS_HEIGHT);
+   }
+
    public final PageRect roomButtonFrame() {
-      return rowUnder(hardwareSoundFrame(), AppearanceLayout.ROOM_BUTTON_HEIGHT);
+      return rowUnder(fansAndMotorsFrame(), AppearanceLayout.ROOM_BUTTON_HEIGHT);
    }
 
    public final PageRect lookFrame(int look) {
