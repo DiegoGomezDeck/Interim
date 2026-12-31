@@ -1016,6 +1016,7 @@ void RoomChecks::testRoomPanelShowsTheHelpOfARun(Report& report) const {
 void RoomChecks::testRoomPanelLetsItsHelpBeSelectedButNotTheTextOfItsButtons(Report& report) const {
   const Room room(_tests, Room::XMSMALL_RUN, App::withoutPROMs());
   room.statusOnceSettled();
+  room.page().waitedForFunction("() => document.querySelector('#roomGuide > ol') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const JSON selected = room.page().evaluate(SELECTED_IN_THE_HELP);
   report.check("room: the help of the panel can be selected, but not the text of its buttons", selected == JSON::object({ { "title", true }, { "command", false } }), selected.stringify());
 }
