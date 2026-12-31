@@ -1,6 +1,6 @@
 import hytype_measures as h
-from parts import group, part
-from shapes import box, circle, side_plate
+from parts import group, lettering, part
+from shapes import box, circle, front_plate, side_plate
 
 HALF = h.COVER_HALF_WIDTH
 INNER = HALF - 0.6
@@ -32,6 +32,14 @@ def cover(parent):
 
 def lid(whole):
     part(whole, 'Lid', skin([(8, 120), (FRONT_EDGE, TOP), (SEAM, TOP)]), 'cream')
+    badge(whole)
+
+
+def badge(whole):
+    part(whole, 'Cover badge', box(-214, -172, 4.6, 6.6, 136, 147), 'badge metal', 0.3)
+    mark = front_plate([(-212, 141.5), (-205, 137.5), (-205, 145.5)], 4.4, 4.7)
+    part(whole, 'Cover badge mark', mark, 'button orange')
+    lettering(whole, 'Cover badge name', 'Diablo', 'legend dark', 7, (-188, 4.5, 141.5), (90, 0, 0))
 
 
 def skin(line, inwards=-1):

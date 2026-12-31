@@ -44,7 +44,8 @@ The measures are those of Diablo's *Model 1200 HyType I Printer Maintenance Manu
 
 - **Measured on the drawings of figure 2-1**, with an error of about 1 mm: the side frames, the platen, the knobs, the gears, the pulleys, the paper bail and the size of the wheel.
 - **By eye, on the photos of the manual:** the carriage, the hammer, the ribbon cartridge, the mechanical stops and the motors.
-- **Guessed:** every color, as the manual is in black and white; the chips of the boards; the fins of the heat sink; the way the paper rises behind the bail; and which letter is on which petal, which the model leaves out. That the Alto's printer had this cover is not known either.
+- **From Diablo's color brochure of 1973** (Computer History Museum, 102646256): the main colors, the plates over the logic boards and the badge. They are read by eye on a scan: expect small differences of tone.
+- **Guessed:** the green of the logic boards, the components of the boards, the fins of the heat sink, the way the paper rises behind the bail, and which letter is on which petal, which the model leaves out. That the Alto's printer had this cover is not known either.
 
 ## The Dover printer
 

@@ -9,6 +9,7 @@ from shapes import box, circle, cylinder, front_plate, frustum, merged, prism, s
 
 __all__ = ['hytype', 'sheet_line']
 
+COMPONENT_PAINTS = ('ribbon', 'power blue', 'olive', 'chip black', 'socket red', 'zinc', 'chip black')
 INSIDE = h.HALF_FRAME - h.FRAME_THICKNESS / 2 - 0.5
 
 
@@ -30,11 +31,12 @@ def frame(parent):
     whole = group('Frame', parent)
     for name, centre in (('left', -h.HALF_FRAME), ('right', h.HALF_FRAME)):
         half = h.FRAME_THICKNESS / 2
-        part(whole, f'Side frame {name}', side_plate(h.FRAME_OUTLINE, centre - half, centre + half), 'aluminium', 0.4)
+        part(whole, f'Side frame {name}', side_plate(h.FRAME_OUTLINE, centre - half, centre + half), 'panel black', 0.4)
         for y in h.FOOT_Y:
             foot = [(13.8, 0), (15.2, 9.5), (17, 9.6), (17, 11), (13, 11.2), (12, 13), (4, 16), (4, 19)]
             part(whole, 'Foot', frustum(foot, 40).moved(centre, y), 'rubber')
-    part(whole, 'Front panel', box(-INSIDE, INSIDE, 2, 4, 33, 66), 'pedestal', 0.4)
+    part(whole, 'Front panel', box(-INSIDE, INSIDE, 2, 4, 33, 66), 'diablo blue', 0.4)
+    plates(whole)
     for name, (y, z) in (('Front rail', h.FRONT_RAIL), ('Rear rail', h.REAR_RAIL)):
         part(whole, name, cylinder('x', (-INSIDE, y, z), 2 * INSIDE, h.RAIL_RADIUS, 32), 'chrome')
     part(whole, 'Cross channel', box(-INSIDE, INSIDE, 55, 75, 66, 78), 'aluminium', 0.5)
@@ -47,6 +49,12 @@ def frame(parent):
     part(whole, 'Carriage drive motor', motor, 'pedestal', 1.5)
     part(whole, 'Carriage drive pulley', cylinder('x', (-214, 270, 95), 16, 15, 32), 'aluminium', 0.8)
     return whole
+
+
+def plates(whole):
+    ways = [box(x - 18, x + 18, 5, 23, 60, 70) for x in (-CONNECTOR_X, CONNECTOR_X)]
+    part(whole, 'Front plate', box(-INSIDE, INSIDE, 4.5, 44, 63.5, 65), 'ear metal', carve=ways)
+    part(whole, 'Rear plate', box(-206, 206, 76, 232, 62, 63.5), 'ear metal')
 
 
 def cable_end(whole, sign):
@@ -92,8 +100,9 @@ def electronics(parent):
     for x in (-CONNECTOR_X, CONNECTOR_X):
         part(whole, 'Main board connector', box(x - 14, x + 14, 9, 19, 31.6, 47), 'cream', 0.6)
     part(whole, 'Heat sink', heat_sink(), 'panel black')
-    part(whole, 'Combo board', box(-208, 208, 317, 319, 44, 172), 'board green')
-    part(whole, 'Combo components', merged(combo_components()), 'chip black')
+    part(whole, 'Combo board', box(-208, 208, 317, 319, 44, 172), 'board clear')
+    for i, paint in enumerate(COMPONENT_PAINTS):
+        part(whole, 'Combo components', merged(combo_components()[i :: len(COMPONENT_PAINTS)]), paint)
     return whole
 
 
@@ -110,9 +119,9 @@ def rows_of_chips():
 
 def combo_components():
     return [
-        box(x - 4, x + 4, 309, 316.6, z - 7, z + 7) if row else box(x - 6, x + 6, 304, 316.6, z - 8, z + 8)
-        for row, z in enumerate((64, 88, 112, 136, 158))
-        for x in range(-190, 191, 20)
+        box(x - 1.4, x + 1.4, 313, 316.6, z - 5, z + 5)
+        for row, z in enumerate((64, 84, 104, 124, 144, 162))
+        for x in range(-198 + row % 3, 199, 9)
     ]
 
 

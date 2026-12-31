@@ -66,6 +66,8 @@ PAINTS = {
     'copper': Paint('#a5542f', 0.35, 0.7),
     'platter': Paint('#5b3a2a', 0.18, 0.3),
     'cartridge': Paint('#e9e7e0', 0.4),
+    'diablo blue': Paint('#86aecb', 0.45),
+    'board clear': Paint('#8a8c80', 0.4),
     'dover light': Paint('#b3b6ba', 0.5, tile=400, texture='dover-light'),
     'dover grey': Paint('#8f9296', 0.5, tile=400, texture='dover-grey'),
     'dover dark': Paint('#66696b', 0.55, tile=400, texture='dover-dark'),

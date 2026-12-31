@@ -58,6 +58,21 @@ class HyTypeTest(unittest.TestCase):
         for axis, inches in enumerate((23.220, 15.578, 7.784)):
             self.assertExtent('Cover', axis, inches)
 
+    def test_plates_hide_the_logic_boards_from_above(self):
+        plates = [extent(name, ASSEMBLIES) for name in ('Front plate', 'Rear plate')]
+        for name in ('Main logic board', 'Forward logic board'):
+            board = extent(name, ASSEMBLIES)
+            for plate in plates:
+                self.assertGreater(plate[2][0], board[2][1], name)
+        covered = sum(high - low for low, high in (plate[1] for plate in plates))
+        self.assertGreater(covered, 0.6 * (extent('Main logic board', ASSEMBLIES)[1][1] - 7))
+
+    def test_the_badge_of_diablo_lies_on_the_lid(self):
+        lid, badge = extent('Lid', ASSEMBLIES), extent('Cover badge', ASSEMBLIES)
+        self.assertLess(badge[1][0], lid[1][0] + 2)
+        self.assertGreater(badge[2][0], lid[2][0])
+        self.assertLess(badge[2][1], lid[2][1])
+
     def test_wheel_looks_the_same_after_each_of_its_96_steps(self):
         petals = bpy.data.objects['Petals']
         places = []

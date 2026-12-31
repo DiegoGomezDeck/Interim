@@ -74,13 +74,13 @@ def platform(head):
     window = [(-26, -61), (26, -61), (26, -26), (-26, -26)]
     holes = [circle(4, 20, (x, y)) for x in (-34, 34) for y in (-38, -50, -62)]
     holes += [circle(5, 20, (x, -78)) for x in (-26, 0, 26)]
-    part(head, 'Ribbon carriage platform', prism(outline, 14.5, 18.2, [window, *holes]), 'aluminium', 0.4)
+    part(head, 'Ribbon carriage platform', prism(outline, 14.5, 18.2, [window, *holes]), 'diablo blue', 0.4)
     for x in (-31, 31):
         part(head, 'Platform post', box(x - 2.5, x + 2.5, -72, -66, -6, 14.5), 'aluminium', 0.5)
 
 
 def ribbon_motor(head):
-    part(head, 'Ribbon drive motor', box(-57, -38, -76, -57, -10, 10), 'fan black', 1)
+    part(head, 'Ribbon drive motor', box(-57, -38, -76, -57, -10, 10), 'pedestal', 1)
     part(head, 'Ribbon drive mount', box(-41, -37, -72, -62, 10, 14.5), 'steel', 0.4)
 
 
@@ -120,7 +120,7 @@ def ribbon_cartridge(head):
     shell = [(-32, -118), (32, -118), (42, -106), (40, -9), (35, -9), (27, -64), (-27, -64), (-35, -9), (-40, -9)]
     shell.append((-42, -106))
     part(whole, 'Cartridge shell', prism(shell, 20, 37.5), 'panel black', 0.8)
-    part(whole, 'Cartridge label', prism(rounded_rectangle(44, 16, 1, 3, (0, -90)), 37.5, 37.7), 'label')
+    part(whole, 'Cartridge label', prism(rounded_rectangle(44, 16, 1, 3, (0, -90)), 37.5, 37.7), 'badge metal')
     part(whole, 'Ribbon advance knob', cylinder('z', (-30, -100, 37.5), 5, 7, 24), 'cream', 0.6)
     for sign in (-1, 1):
         ends = [(sign * 37.5, -9), (sign * 33, 0.3)]
@@ -140,7 +140,7 @@ def ribbon_strip(ends):
 def carriage_cables(parent):
     whole = group('Carriage cables', parent)
     for side in (-1, 1):
-        flexible(whole, f'Carriage cable loop {cable_name(side)}', cable_loop(side, 0), 'rubber', 80)
+        flexible(whole, f'Carriage cable loop {cable_name(side)}', cable_loop(side, 0), 'ribbon', 80)
     return whole
 
 
@@ -154,8 +154,8 @@ def cable_loop(side, carriage_x):
     bulge = side * min(205, side * outside + 45)
     path = [
         (board, 14, 44),
-        (board, 14, 54),
-        ((board + bulge) / 2, 14, 66),
+        (board, 14, 68),
+        ((board + bulge) / 2, 14, 76),
         (bulge, 15, 84),
         ((moving + bulge) / 2, 19, 110),
         (moving, 22, 122),
