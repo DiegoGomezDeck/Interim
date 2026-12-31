@@ -209,15 +209,13 @@ static NSString* const   YOURS        = @"Your snapshots";
   XCTAssertEqual([self roomScreens].layer.animationKeys.count, 0u);
 }
 
-- (void)testOffersTypeForTheFocusedAltoOfARoomAndNotInItsOverview {
+- (void)testOffersTypeForTheFocusedAltoOfARoomFromTheStart {
   [self openTheRoom:TWO_STATIONS];
   UIButton* type = [self typeButton];
   XCTAssertNotNil(type);
-  XCTAssertTrue(type.hidden);
+  XCTAssertFalse(type.hidden);
   [[self roomScreens] focusMachine:1];
   XCTAssertFalse(type.hidden);
-  [[self roomScreens] showOverview];
-  XCTAssertTrue(type.hidden);
 }
 
 - (void)testHeadsThePanelWithTheNameOfTheRoom {

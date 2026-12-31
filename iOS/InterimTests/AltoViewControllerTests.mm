@@ -691,15 +691,14 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertFalse([self rightPanelOf:_controller].overviewButton.hidden);
 }
 
-- (void)testTheOverviewButtonTakesTheRoomBackToTheOverview {
+- (void)testTheOverviewButtonTakesTheRoomBackToTheOverviewWithTheFocusWhereItWas {
   RoomScreensView* roomScreens = [self roomScreens];
   [self layOutThePage];
   [_controller showRoomScreens:roomScreens];
-  [_controller.view layoutIfNeeded];
-  [roomScreens tapAt:CGPointMake(CGRectGetMidX(_otherScreenView.frame), CGRectGetMidY(_otherScreenView.frame))];
-  XCTAssertTrue(_stage->focused().has_value());
+  _stage->enlarge(1);
   [[self rightPanelOf:_controller].overviewButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-  XCTAssertFalse(_stage->focused().has_value());
+  XCTAssertTrue(_stage->stop() == RoomStop::OVERVIEW);
+  XCTAssertEqual(_stage->focused().value_or(-1), 1);
 }
 
 - (void)testTheButtonOfTheRoomOpensTheRightPanel {
@@ -794,14 +793,14 @@ static std::string folderWithTheBackgroundImage() {
 - (void)testADrawingOfTheAltosChosenInTheAppearanceGoesToTheOverviewTheOneAlreadyChosenToo {
   LookChoiceSwatches* altos = [self rightPanelOf:_controller].appearanceView.altos;
   [self showAWiredRoom];
+  _stage->enlarge(1);
   for (int time = 0; time < 2; time++) {
-    _stage->focus(1);
     [altos chooseAt:2];
-    XCTAssertFalse(_stage->focused().has_value());
+    XCTAssertTrue(_stage->stop() == RoomStop::OVERVIEW);
+    _stage->enlarge(1);
   }
-  _stage->focus(1);
   [altos chooseAt:0];
-  XCTAssertEqual(_stage->focused().value_or(-1), 1);
+  XCTAssertTrue(_stage->stop() == RoomStop::FILL);
 }
 
 - (void)testTheSwitchOfTheAppearanceStaysAsChosenOnASmallPageToo {

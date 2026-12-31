@@ -52,11 +52,11 @@ TEST_CASE("RunningRoom turns one Alto off and on while the other goes on, and ha
   CHECK(rig.right.powersShown().empty());
 }
 
-TEST_CASE("RunningRoom shows the Alto its stage focuses, the first in the overview, and offers the commands of the focused one only") {
+TEST_CASE("RunningRoom shows the Alto its stage focuses, the first from the start, and offers the commands of the focused one only") {
   RunningRoomRig rig(AltoIIPROMImagesFake::running());
-  CHECK_FALSE(rig.room.stage()->focused().has_value());
+  CHECK(rig.room.stage()->focused() == 0);
   CHECK(rig.room.shownMachine() == 0);
-  CHECK(rig.room.offeredCommands().empty());
+  CHECK(rig.room.offeredCommands().size() == rig.plan.machine(0).run().commands().size());
   rig.room.stage()->focus(1);
   CHECK(rig.room.shownMachine() == 1);
   REQUIRE(rig.room.offeredCommands().size() == 1);

@@ -14,7 +14,8 @@ function AltoCard(machine, label, run, isInARoom, isFromScratch, snapshotName, c
   var help     = helpPart();
   var parts    = part("div", "parts", "");
   var shot     = tile("screenshot", "camera", "Screenshot", function() { controls.saveTheScreen(machine, fileName + ".png"); });
-  var alone    = tile("alone", "alone", "", function() { controls.toggleAlone(machine); });
+  var larger   = tile("enlarge", "alone", Module.largerTile(), function() { controls.enlarge(machine); });
+  var smaller  = tile("reduce", "room", Module.smallerTile(), controls.reduce);
   var power    = tile("power", "power", "Power off", function() { controls.power(machine, off); });
   var started  = false;
   var off      = false;
@@ -57,7 +58,7 @@ function AltoCard(machine, label, run, isInARoom, isFromScratch, snapshotName, c
     var tiles = part("div", "tiles", "");
     name.append(part("h2", "", label), speed);
     title.append(closeButton(), name);
-    tiles.append(alone, shot, power);
+    tiles.append(larger, smaller, shot, power);
     made.append(title, tiles);
     return made;
   }
@@ -143,10 +144,15 @@ function AltoCard(machine, label, run, isInARoom, isFromScratch, snapshotName, c
     }
   }
 
-  function showAlone(isAlone) {
-    alone.replaceChildren(Icon(isAlone ? "room" : "alone"), part("span", "", Module.aloneTile(isAlone)));
-    alone.title = Module.aloneText(isAlone);
-    alone.setAttribute("aria-label", alone.title);
+  function offer(button, isOffered, says) {
+    button.hidden = !isOffered;
+    button.title  = says;
+    button.setAttribute("aria-label", says);
+  }
+
+  function showSizes(placed, isAlone) {
+    offer(larger, placed.canEnlarge, Module.largerText(placed.largest));
+    offer(smaller, placed.canReduce, Module.smallerText(isAlone));
   }
 
   function showSpeed(text, belowRealTime) {
@@ -159,12 +165,12 @@ function AltoCard(machine, label, run, isInARoom, isFromScratch, snapshotName, c
   element.hidden    = true;
   element.setAttribute("aria-label", label);
   power.hidden            = !run.hasPowerButton;
-  alone.disabled          = false;
+  larger.disabled         = false;
+  smaller.disabled        = false;
   turnPart.element.hidden = true;
   steps.offerTurns();
   showHelp("", false);
-  showAlone(false);
   parts.append(turnPart.element, help.element, activity.element, printer.element, thisAlto());
   element.append(header(), parts);
-  return { element: element, show: show, enable: enable, showHelp: showHelp, showTurn: showTurn, showPower: showPower, showAlone: showAlone, showSpeed: showSpeed, showActivity: showActivity, addSheet: printer.addSheet, clearSheets: printer.clear, openSheets: printer.openPDF, takePDF: printer.takePDF, savePack: drives.savePack };
+  return { element: element, show: show, enable: enable, showHelp: showHelp, showTurn: showTurn, showPower: showPower, showSizes: showSizes, showSpeed: showSpeed, showActivity: showActivity, addSheet: printer.addSheet, clearSheets: printer.clear, openSheets: printer.openPDF, takePDF: printer.takePDF, savePack: drives.savePack };
 }

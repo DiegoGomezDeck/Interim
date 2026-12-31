@@ -5,8 +5,8 @@
 #import "PressedLook.h"
 #import "RoomPalette.h"
 
-#include "panels/AloneText.hpp"
 #include "panels/AltoTitleLayout.hpp"
+#include "panels/SizeText.hpp"
 #include "room/DrawingColors.hpp"
 #include "room/NameSticker.hpp"
 
@@ -20,18 +20,25 @@ static const CGFloat   CHEVRON_GAP    = 6;
 static const CGFloat   STICKER_EDGE   = 0.7;
 static const CGFloat   STICKER_CORNER = 2;
 static const CGFloat   STICKER_SIDES  = 12;
+static const CGFloat   CHIP_CORNER    = 0.25;
+static const CGFloat   CHIP_SYMBOL    = 0.55;
 static NSString* const CARD_ICON      = @"chevron.down";
-static NSString* const ALONE_ICON     = @"arrow.up.left.and.arrow.down.right";
-static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
+static NSString* const LARGER_ICON    = @"arrow.up.left.and.arrow.down.right";
+static NSString* const SMALLER_ICON   = @"arrow.down.right.and.arrow.up.left";
 
 @implementation AltoTitleView {
-  NSString* _label;
-  NSString* _snapshotName;
-  BOOL      _focused;
-  BOOL      _isShort;
-  BOOL      _isAThumbnail;
-  BOOL      _isASticker;
-  CGRect    _stickerPlace;
+  NSString*    _label;
+  NSString*    _snapshotName;
+  BOOL         _focused;
+  BOOL         _isShort;
+  BOOL         _isAThumbnail;
+  BOOL         _isASticker;
+  BOOL         _offersLarger;
+  BOOL         _offersSmaller;
+  CGRect       _monitor;
+  CGRect       _stickerPlace;
+  UIImageView* _enlargeChip;
+  UIImageView* _reduceChip;
 }
 
 - (instancetype)initWithLabel:(NSString*)label {
@@ -46,11 +53,14 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
     _shortNameLabel.hidden                 = YES;
     _stickerLabel                          = [self labelOfTheSticker];
     _speedView                             = [[AltoSpeedView alloc] init];
-    _aloneButton                           = [UIButton buttonWithType:UIButtonTypeCustom];
+    _enlargeButton                         = [UIButton buttonWithType:UIButtonTypeCustom];
+    _reduceButton                          = [UIButton buttonWithType:UIButtonTypeCustom];
+    _enlargeChip                           = [self chipOf:LARGER_ICON in:_enlargeButton];
+    _reduceChip                            = [self chipOf:SMALLER_ICON in:_reduceButton];
     _borderView.userInteractionEnabled     = NO;
     _nameButton.accessibilityLabel         = label;
     _nameButton.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeading;
-    for (UIControl* button in @[ _nameButton, _speedView, _aloneButton ]) {
+    for (UIControl* button in @[ _nameButton, _speedView, _enlargeButton, _reduceButton ]) {
       [PressedLook follow:button];
     }
     [_nameButton addSubview:_shortNameLabel];
@@ -58,11 +68,20 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
     [self addSubview:_borderView];
     [self addSubview:_nameButton];
     [self addSubview:_speedView];
-    [self addSubview:_aloneButton];
+    [self addSubview:_reduceButton];
+    [self addSubview:_enlargeButton];
     [self showTheFocus];
-    [self showAlone:NO];
+    [self offerLarger:YES smaller:NO largest:NO alone:NO];
   }
   return self;
+}
+
+- (UIImageView*)chipOf:(NSString*)symbol in:(UIButton*)button {
+  UIImageView* chip = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:symbol]];
+  chip.contentMode       = UIViewContentModeCenter;
+  chip.layer.borderColor = RoomPalette.schematicInk.CGColor;
+  [button addSubview:chip];
+  return chip;
 }
 
 - (UILabel*)labelOfTheSticker {
@@ -146,6 +165,7 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
   const CGRect      place = PageGeometry::cgRectOf(sticker.place());
   _stickerLabel.font = [UIFont systemFontOfSize:sticker.textSize() weight:UIFontWeightSemibold];
   const CGFloat width = MIN(label.width(), ceil([_stickerLabel sizeThatFits:CGSizeZero].width) + STICKER_SIDES);
+  _monitor       = monitor;
   _stickerPlace  = CGRectMake(label.midX() - width / 2 - CGRectGetMinX(place), label.minY() - CGRectGetMinY(place), width, label.height());
   self.transform = CGAffineTransformIdentity;
   self.frame     = place;
@@ -176,14 +196,27 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
 - (void)showTheFocus {
   self.backgroundColor          = _isASticker ? UIColor.clearColor : _focused ? RoomPalette.accent : RoomPalette.unfocusedTitle;
   _stickerLabel.backgroundColor = _focused ? RoomPalette.accent : [RoomPalette colorOf:DrawingColors::KEY];
-  _aloneButton.tintColor        = [self ink];
+  _enlargeChip.backgroundColor  = _isASticker ? _stickerLabel.backgroundColor : UIColor.clearColor;
+  _reduceChip.backgroundColor   = _enlargeChip.backgroundColor;
+  _enlargeButton.tintColor      = _isASticker ? RoomPalette.schematicInk : [self ink];
+  _reduceButton.tintColor       = _enlargeButton.tintColor;
   [self showTheName];
 }
 
-- (void)showAlone:(BOOL)alone {
-  UIImageSymbolConfiguration* size = [UIImageSymbolConfiguration configurationWithPointSize:ICON_SIZE weight:UIImageSymbolWeightBold];
-  [_aloneButton setImage:[UIImage systemImageNamed:alone ? ROOM_ICON : ALONE_ICON withConfiguration:size] forState:UIControlStateNormal];
-  _aloneButton.accessibilityLabel = [NSString stringWithUTF8String:AloneText::offeredWhen(alone).c_str()];
+- (void)offerLarger:(BOOL)larger smaller:(BOOL)smaller largest:(BOOL)largest alone:(BOOL)alone {
+  _offersLarger                     = larger;
+  _offersSmaller                    = smaller;
+  _enlargeButton.accessibilityLabel = @(SizeText::largerWhen(largest).c_str());
+  _reduceButton.accessibilityLabel  = @(SizeText::smallerWhen(alone).c_str());
+  [self setNeedsLayout];
+}
+
+- (void)drawTheArrowsOf:(CGFloat)size {
+  UIImageSymbolConfiguration* symbol = [UIImageSymbolConfiguration configurationWithPointSize:size weight:UIImageSymbolWeightBold];
+  for (UIImageView* chip in @[_enlargeChip, _reduceChip]) {
+    chip.preferredSymbolConfiguration = symbol;
+    chip.layer.borderWidth            = _isASticker ? STICKER_EDGE : 0;
+  }
 }
 
 - (void)showSpeed:(const Speed&)speed {
@@ -198,7 +231,20 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
   _nameButton.frame   = self.bounds;
   _stickerLabel.frame = _stickerPlace;
   _speedView.hidden   = YES;
-  _aloneButton.hidden = YES;
+  const NameSticker sticker(PageGeometry::rectOf(_monitor));
+  [self drawTheArrowsOf:sticker.enlargeIcon().width() * CHIP_SYMBOL];
+  [self place:_enlargeButton chip:_enlargeChip at:sticker.enlargePlace() icon:sticker.enlargeIcon()];
+  [self place:_reduceButton chip:_reduceChip at:sticker.reducePlace() icon:sticker.reduceIcon()];
+  _enlargeButton.hidden = !_offersLarger || !sticker.hasArrows();
+  _reduceButton.hidden  = !_offersSmaller || !sticker.hasArrows();
+}
+
+- (void)place:(UIButton*)button chip:(UIView*)chip at:(const PageRect&)place icon:(const PageRect&)icon {
+  const CGRect finger = PageGeometry::cgRectOf(place);
+  const CGRect drawn  = PageGeometry::cgRectOf(icon);
+  button.frame            = CGRectOffset(finger, -CGRectGetMinX(self.frame), -CGRectGetMinY(self.frame));
+  chip.frame              = CGRectOffset(drawn, -CGRectGetMinX(finger), -CGRectGetMinY(finger));
+  chip.layer.cornerRadius = drawn.size.width * CHIP_CORNER;
 }
 
 - (void)showWhatFitsIn:(const AltoTitleLayout&)layout {
@@ -220,16 +266,22 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
     return;
   }
   const PageSize size = PageGeometry::sizeOf(self.bounds.size);
-  const AltoTitleLayout fitting(size, 0);
+  const BOOL            hasBothArrows = _offersLarger && _offersSmaller;
+  const AltoTitleLayout fitting(size, 0, hasBothArrows);
   [self showWhatFitsIn:fitting];
-  const AltoTitleLayout layout(size, [self lengthOfTheNameIn:fitting]);
+  const AltoTitleLayout layout(size, [self lengthOfTheNameIn:fitting], hasBothArrows);
+  [self drawTheArrowsOf:ICON_SIZE];
   _borderView.frame     = PageGeometry::cgRectOf(layout.borderFrame(BORDER_WIDTH));
   _nameButton.frame     = PageGeometry::cgRectOf(layout.nameFrame());
   _shortNameLabel.frame = PageGeometry::cgRectOf(layout.linesFrame());
   _speedView.frame      = PageGeometry::cgRectOf(layout.speedFrame());
-  _aloneButton.frame    = PageGeometry::cgRectOf(layout.aloneFrame());
+  _enlargeButton.frame  = PageGeometry::cgRectOf(layout.aloneFrame());
+  _reduceButton.frame   = PageGeometry::cgRectOf(hasBothArrows ? layout.reduceFrame() : layout.aloneFrame());
+  _enlargeChip.frame    = _enlargeButton.bounds;
+  _reduceChip.frame     = _reduceButton.bounds;
   _speedView.hidden     = !layout.showsTheSpeed();
-  _aloneButton.hidden   = !layout.showsTheIcons();
+  _enlargeButton.hidden = !_offersLarger || !layout.showsTheIcons();
+  _reduceButton.hidden  = !_offersSmaller || !layout.showsTheIcons();
   [_speedView placeBarsIn:PageGeometry::cgRectOf(layout.barsFrame()) figureIn:PageGeometry::cgRectOf(layout.figureFrame())];
 }
 

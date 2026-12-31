@@ -20,7 +20,9 @@ class Speed;
 
 - (void)altoCardDidAskToClose:(AltoCardView*)card;
 
-- (void)altoCardDidAskToShowAloneOrTheRoom:(AltoCardView*)card;
+- (void)altoCardDidAskToEnlarge:(AltoCardView*)card;
+
+- (void)altoCardDidAskToReduce:(AltoCardView*)card;
 
 - (void)altoCardDidShowHalt:(AltoCardView*)card;
 
@@ -33,7 +35,8 @@ class Speed;
 @property(nonatomic, readonly) UILabel*             nameLabel;
 @property(nonatomic, readonly) UILabel*             statusLabel;
 @property(nonatomic, readonly) UIButton*            closeButton;
-@property(nonatomic, readonly) TileButton*          aloneButton;
+@property(nonatomic, readonly) TileButton*          enlargeButton;
+@property(nonatomic, readonly) TileButton*          reduceButton;
 @property(nonatomic, readonly) TileButton*          screenshotButton;
 @property(nonatomic, readonly) TileButton*          powerButton;
 @property(nonatomic, readonly) PanelPartView*       turnPart;
@@ -64,7 +67,7 @@ class Speed;
 
 - (void)nameTheSnapshot:(NSString*)name;
 
-- (void)showAlone:(BOOL)alone;
+- (void)offerLarger:(BOOL)larger smaller:(BOOL)smaller largest:(BOOL)largest alone:(BOOL)alone;
 
 - (void)showPower:(BOOL)on;
 

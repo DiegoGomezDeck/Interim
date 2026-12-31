@@ -11,6 +11,16 @@ private:
 
   double labelHeight() const;
 
+  double labelWidth() const;
+
+  double iconSize() const;
+
+  double iconInset() const;
+
+  PageRect iconAt(double middle) const;
+
+  PageRect fingerAt(double middle) const;
+
 public:
   explicit NameSticker(const PageRect& monitor);
 
@@ -19,6 +29,16 @@ public:
   double textSize() const;
 
   PageRect place() const;
+
+  bool hasArrows() const;
+
+  PageRect enlargeIcon() const;
+
+  PageRect enlargePlace() const;
+
+  PageRect reduceIcon() const;
+
+  PageRect reducePlace() const;
 
 };
 

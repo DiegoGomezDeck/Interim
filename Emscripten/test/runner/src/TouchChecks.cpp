@@ -170,8 +170,8 @@ void TouchChecks::testRoomPageTakesAFingerAsATrackpad(Report& report) const {
   const JSON buttons = shownMouseButtons(page);
   const JSON boxes   = room.screenBoxes();
   const JSON screen  = boxes[1];
-  report.check("room: on a phone the buttons RED, YELLOW and BLUE show below the Altos, in view, disabled in the overview and enabled once an Alto is focused",
-               areInReach(buttons, screen, phone) && areInViewWithNoScrolling(buttons, phone) && overviewButtons.size() == 3 && areAll(true, overviewButtons) && areAll(false, buttons), JSON::object({ { "overviewButtons", overviewButtons }, { "buttons", buttons } }).stringify());
+  report.check("room: on a phone the buttons RED, YELLOW and BLUE show below the Altos, in view and enabled, in the overview too, for the Alto with the focus",
+               areInReach(buttons, screen, phone) && areInViewWithNoScrolling(buttons, phone) && overviewButtons.size() == 3 && areAll(false, overviewButtons) && areAll(false, buttons), JSON::object({ { "overviewButtons", overviewButtons }, { "buttons", buttons } }).stringify());
   const int  step   = dragStepAboveThePrompt(screen);
   const JSON before = inkCorner(page, Room::screenOf(1));
   touch.drag(TouchScreen::middleOf(screen), step, DRAG_STEPS);

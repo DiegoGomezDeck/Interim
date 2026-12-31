@@ -94,13 +94,13 @@ class RoomPanel_JavaDesktopTest {
    }
 
    @Test
-   void theOverviewShowsTheScreenOfEveryAltoWithItsTitleBarAndNoneFocused() {
+   void theOverviewShowsTheScreenOfEveryAltoWithItsTitleBarAndTheFirstFocused() {
       final RoomPanel_JavaDesktop panel   = panelOf(2, TWO_AT_1X);
       final BufferedImage         picture = paintingOf(panel);
       for (final int machine : List.of(FIRST, SECOND)) {
          final PageRect title = panel.titleFrameOf(machine);
          assertEquals(BLACK, colorAt(picture, panel.screenFrameOf(machine).midX(), panel.screenFrameOf(machine).midY()));
-         assertEquals(BAR, colorAt(picture, title.minX() + 2, title.minY() + 2));
+         assertEquals(machine == FIRST ? FOCUSED : BAR, colorAt(picture, title.minX() + 2, title.minY() + 2));
       }
    }
 
@@ -127,13 +127,13 @@ class RoomPanel_JavaDesktopTest {
    }
 
    @Test
-   void theOverviewTakesTheFocusAwayAgain() {
+   void theOverviewKeepsTheFocus() {
       final RoomPanel_JavaDesktop panel = panelOf(2, TWO_AT_1X);
-      panel.tap((int) panel.screenFrameOf(FIRST).midX(), (int) panel.screenFrameOf(FIRST).midY());
+      panel.tap((int) panel.screenFrameOf(SECOND).midX(), (int) panel.screenFrameOf(SECOND).midY());
       panel.showOverview();
-      assertEquals(List.of("focus 0", "overview"), focus.calls);
+      assertEquals(List.of("focus 1"), focus.calls);
       assertEquals(List.of("stage", "stage"), changes);
-      assertFalse(panel.isFocused(FIRST));
+      assertTrue(panel.isFocused(SECOND));
    }
 
    @Test
@@ -172,11 +172,12 @@ class RoomPanel_JavaDesktopTest {
    }
 
    @Test
-   void theOverviewHasNoAltoToShowAlone() {
+   void theOverviewShowsAloneTheAltoWithTheFocus() {
       final RoomPanel_JavaDesktop panel = panelOf(2, TWO_AT_1X);
       panel.toggleAlone();
-      assertFalse(panel.isAlone());
-      assertEquals(List.of(), changes);
+      assertTrue(panel.isAlone());
+      assertTrue(panel.shows(FIRST));
+      assertFalse(panel.shows(SECOND));
    }
 
    @Test
@@ -188,15 +189,16 @@ class RoomPanel_JavaDesktopTest {
    }
 
    @Test
-   void spreadingTheOverviewOverAnAltoFocusesItAndPinchingShowsTheOverviewAgain() {
+   void spreadingTheOverviewOverAnAltoFocusesItAndPinchingShowsTheOverviewAgainWithTheSameFocus() {
       final RoomPanel_JavaDesktop panel  = panelOf(2, TWO_AT_1X);
       final PageRect              second = panel.screenFrameOf(SECOND);
       panel.turn(PinchTurn.APART, (int) second.midX(), (int) second.midY());
       assertTrue(panel.isFocused(SECOND));
       assertEquals(RoomStop.WHOLE_PIXELS, panel.stage().stop());
       panel.turn(PinchTurn.TOGETHER, 0, 0);
-      assertFalse(panel.isFocused(SECOND));
-      assertEquals(List.of("focus 1", "overview"), focus.calls);
+      assertEquals(RoomStop.OVERVIEW, panel.stage().stop());
+      assertTrue(panel.isFocused(SECOND));
+      assertEquals(List.of("focus 1"), focus.calls);
       assertEquals(List.of("stage", "stage"), changes);
    }
 

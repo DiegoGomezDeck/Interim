@@ -28,7 +28,9 @@ void CableChecks::addTo(CheckList& checks) const {
 }
 
 void CableChecks::focus(const Room& room, int machine) {
-  room.clickTheMiddleOf(room.screenBoxes()[static_cast<size_t>(machine)]);
+  if (room.page().evaluate("() => Module.roomFocused()") != JSON(machine)) {
+    room.clickTheMiddleOf(room.screenBoxes()[static_cast<size_t>(machine)]);
+  }
   App::waitForTheAnswerOf(room.page(), machine);
 }
 

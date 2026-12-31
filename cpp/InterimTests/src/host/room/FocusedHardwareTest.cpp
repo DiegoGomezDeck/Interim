@@ -4,6 +4,7 @@
 #include "fakes/MachineFocusSpy.hpp"
 #include "host/panels/GeometryPrinting.hpp"
 #include "host/room/ArrangementPages.hpp"
+#include "host/room/LargeAlto.hpp"
 #include "room/RoomStage.hpp"
 
 #include <vector>
@@ -97,7 +98,7 @@ TEST_CASE("RoomStage draws the cable, the Altos and their devices around an Alto
             MachineFocusSpy focus;
             RoomStage       stage(&focus, machines, ALTO);
             open(page, portrait, officeOf(machines, offTheCable), &stage);
-            stage.focus(focused);
+            LargeAlto::show(focused, &stage);
             CAPTURE(page.rect().width());
             CAPTURE((int) portrait);
             CAPTURE(machines);
@@ -121,7 +122,7 @@ TEST_CASE("RoomStage shows the Alto with the focus larger than the others, drawn
     RoomStage       stage(&focus, 4, ALTO);
     open(IPAD_LANDSCAPE, portrait, officeOf(4, 4), &stage);
     const double inTheOverview = stage.placement().frameOf(1).width();
-    stage.focus(1);
+    LargeAlto::show(1, &stage);
     CHECK(stage.placement().frameOf(1).width() > inTheOverview);
     CHECK(stage.placement().frameOf(1).width() > 1.5 * stage.placement().frameOf(0).width());
     CHECK_FALSE(stage.placement().frameOf(0) == stage.placement().frameOf(1));
@@ -136,7 +137,7 @@ TEST_CASE("RoomStage draws the devices, their lights, the sheets of the Dovers a
     const size_t devices = stage.drawnDevices().size();
     const size_t lights  = stage.lights().size();
     REQUIRE(devices == 3);
-    stage.focus(1);
+    LargeAlto::show(1, &stage);
     CHECK(stage.hasNamesOnTheMonitors());
     CHECK_FALSE(stage.drawing().empty());
     CHECK(stage.drawnDevices().size() == devices);
@@ -155,7 +156,7 @@ TEST_CASE("RoomSchematic runs one straight cable over an Alto with the focus and
   MachineFocusSpy focus;
   RoomStage       stage(&focus, 6, ALTO);
   open(PAGES.back(), AltoPortrait::WHOLE, officeOf(6, 5), &stage);
-  stage.focus(2);
+  LargeAlto::show(2, &stage);
   const RoomSchematic schematic = stage.schematic();
   REQUIRE(schematic.cable().size() == 1);
   CHECK(schematic.drops()[2].minY() == schematic.drops()[0].minY());

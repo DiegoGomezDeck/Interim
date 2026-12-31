@@ -14,12 +14,12 @@
 
 #include "Run.hpp"
 #include "activity/ActivityReport.hpp"
-#include "panels/AloneText.hpp"
 #include "panels/AltoCardLayout.hpp"
 #include "panels/AltoStatus.hpp"
 #include "panels/InfoText.hpp"
 #include "panels/PanelPart.hpp"
 #include "panels/PartsStack.hpp"
+#include "panels/SizeText.hpp"
 
 #include <vector>
 
@@ -28,8 +28,8 @@ static const CGFloat BORDER      = 1;
 static const CGFloat NAME_SIZE   = 17;
 static const CGFloat STATUS_SIZE = 13;
 
-static NSString* const ALONE_ICON = @"arrow.up.left.and.arrow.down.right";
-static NSString* const ROOM_ICON  = @"arrow.down.right.and.arrow.up.left";
+static NSString* const LARGER_ICON  = @"arrow.up.left.and.arrow.down.right";
+static NSString* const SMALLER_ICON = @"arrow.down.right.and.arrow.up.left";
 
 static NSString* stringOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
@@ -61,7 +61,8 @@ static NSString* stringOf(const std::string& text) {
     _nameLabel        = [[UILabel alloc] initWithFrame:CGRectZero];
     _statusLabel      = [[UILabel alloc] initWithFrame:CGRectZero];
     _closeButton      = [CloseButton onDark];
-    _aloneButton      = [TileButton tileTitled:@"" symbol:ALONE_ICON];
+    _enlargeButton    = [TileButton tileTitled:stringOf(SizeText::larger()) symbol:LARGER_ICON];
+    _reduceButton     = [TileButton tileTitled:stringOf(SizeText::smaller()) symbol:SMALLER_ICON];
     _screenshotButton = [TileButton tileTitled:@"Screenshot" symbol:@"camera"];
     _powerButton      = [TileButton tileTitled:@"Power off" symbol:@"power"];
     _screenshotName   = [stringOf(run.file()).lastPathComponent.stringByDeletingPathExtension stringByAppendingPathExtension:@"png"];
@@ -71,9 +72,9 @@ static NSString* stringOf(const std::string& text) {
     [self listenToTheButtons];
     _powerButton.hidden = !run.hasPowerButton();
     [self showPowerButton:YES];
-    [self showAlone:NO];
+    [self offerLarger:YES smaller:NO largest:NO alone:NO];
     [self showStatus];
-    for (UIView* piece in @[_header, _nameLabel, _statusLabel, _closeButton, _aloneButton, _screenshotButton, _powerButton, _parts]) {
+    for (UIView* piece in @[_header, _nameLabel, _statusLabel, _closeButton, _enlargeButton, _reduceButton, _screenshotButton, _powerButton, _parts]) {
       [self addSubview:piece];
     }
   }
@@ -132,7 +133,8 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)listenToTheButtons {
-  [_aloneButton addTarget:self action:@selector(askToShowAloneOrTheRoom) forControlEvents:UIControlEventPrimaryActionTriggered];
+  [_enlargeButton addTarget:self action:@selector(askToEnlarge) forControlEvents:UIControlEventPrimaryActionTriggered];
+  [_reduceButton addTarget:self action:@selector(askToReduce) forControlEvents:UIControlEventPrimaryActionTriggered];
   [_powerButton addTarget:self action:@selector(askForPower) forControlEvents:UIControlEventPrimaryActionTriggered];
   [_closeButton addTarget:self action:@selector(askToClose) forControlEvents:UIControlEventPrimaryActionTriggered];
   [_screenshotButton addTarget:self action:@selector(shareTheScreenshot) forControlEvents:UIControlEventPrimaryActionTriggered];
@@ -173,9 +175,22 @@ static NSString* stringOf(const std::string& text) {
   [self changeSize];
 }
 
-- (void)showAlone:(BOOL)alone {
-  [_aloneButton showTitle:stringOf(AloneText::tileWhen(alone)) symbol:alone ? ROOM_ICON : ALONE_ICON];
-  _aloneButton.accessibilityLabel = stringOf(AloneText::offeredWhen(alone));
+- (void)offerLarger:(BOOL)larger smaller:(BOOL)smaller largest:(BOOL)largest alone:(BOOL)alone {
+  _enlargeButton.hidden             = !larger;
+  _reduceButton.hidden              = !smaller;
+  _enlargeButton.accessibilityLabel = stringOf(SizeText::largerWhen(largest));
+  _reduceButton.accessibilityLabel  = stringOf(SizeText::smallerWhen(alone));
+  [self setNeedsLayout];
+}
+
+- (NSArray<TileButton*>*)shownTiles {
+  NSMutableArray<TileButton*>* shown = [NSMutableArray array];
+  for (TileButton* tile in @[_enlargeButton, _reduceButton, _screenshotButton, _powerButton]) {
+    if (!tile.hidden) {
+      [shown addObject:tile];
+    }
+  }
+  return shown;
 }
 
 - (void)showPower:(BOOL)on {
@@ -258,8 +273,12 @@ static NSString* stringOf(const std::string& text) {
   [self.delegate altoCard:self didAskForPower:!_isOn];
 }
 
-- (void)askToShowAloneOrTheRoom {
-  [self.delegate altoCardDidAskToShowAloneOrTheRoom:self];
+- (void)askToEnlarge {
+  [self.delegate altoCardDidAskToEnlarge:self];
+}
+
+- (void)askToReduce {
+  [self.delegate altoCardDidAskToReduce:self];
 }
 
 - (void)askToClose {
@@ -267,7 +286,7 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (AltoCardLayout)layoutIn:(CGFloat)width {
-  const int     tiles  = _powerButton.hidden ? 2 : 3;
+  const int     tiles  = (int) self.shownTiles.count;
   const CGFloat texts  = AltoCardLayout(width, 0, tiles).statusFrame().width();
   const CGFloat status = ceil([_statusLabel sizeThatFits:CGSizeMake(texts, CGFLOAT_MAX)].height);
   return AltoCardLayout(width, status, tiles);
@@ -294,15 +313,21 @@ static NSString* stringOf(const std::string& text) {
 - (void)layoutSubviews {
   [super layoutSubviews];
   const AltoCardLayout layout = [self layoutIn:self.bounds.size.width];
-  _header.frame           = PageGeometry::cgRectOf(layout.headerFrame());
-  _closeButton.frame      = PageGeometry::cgRectOf(layout.closeFrame());
-  _nameLabel.frame        = PageGeometry::cgRectOf(layout.nameFrame());
-  _statusLabel.frame      = PageGeometry::cgRectOf(layout.statusFrame());
-  _aloneButton.frame      = PageGeometry::cgRectOf(layout.tileFrame(0));
-  _screenshotButton.frame = PageGeometry::cgRectOf(layout.tileFrame(1));
-  _powerButton.frame      = _powerButton.hidden ? CGRectZero : PageGeometry::cgRectOf(layout.tileFrame(2));
-  _parts.frame            = PageGeometry::cgRectOf(layout.partsFrame(self.bounds.size.height));
+  _header.frame      = PageGeometry::cgRectOf(layout.headerFrame());
+  _closeButton.frame = PageGeometry::cgRectOf(layout.closeFrame());
+  _nameLabel.frame   = PageGeometry::cgRectOf(layout.nameFrame());
+  _statusLabel.frame = PageGeometry::cgRectOf(layout.statusFrame());
+  _parts.frame       = PageGeometry::cgRectOf(layout.partsFrame(self.bounds.size.height));
+  [self placeTheTilesBy:layout];
   [self placeTheParts];
+}
+
+- (void)placeTheTilesBy:(const AltoCardLayout&)layout {
+  int place = 0;
+  for (TileButton* tile in self.shownTiles) {
+    tile.frame = PageGeometry::cgRectOf(layout.tileFrame(place));
+    place++;
+  }
 }
 
 - (void)placeTheParts {

@@ -120,8 +120,7 @@ const std::string RoomChecks::OPEN_CARDS                         = R"js(() => Ar
 const std::string RoomChecks::WIDTHS_WHILE_THE_FOCUS_GOES_TO     = R"js(async machine => {
   const screen = document.getElementById('altoScreen' + machine);
   const widths = [screen.getBoundingClientRect().width];
-  const box    = screen.getBoundingClientRect();
-  screen.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0, clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 }));
+  document.querySelector('#altoTitle' + machine + ' .enlarge').click();
   const until = performance.now() + 600;
   while (performance.now() < until) {
     await new Promise(resolve => requestAnimationFrame(resolve));
@@ -164,7 +163,7 @@ const std::string RoomChecks::ALTOS_BEFORE_THEY_START             = R"js(() => {
     splash:  screen.classList.contains('splash'),
     scaling: getComputedStyle(screen).imageRendering,
     inView:  box.width > 0 && box.top >= 0 && box.bottom <= window.innerHeight,
-    enabled: document.querySelectorAll('#altoCard0 button:not(.close, .alone):not([disabled])').length
+    enabled: document.querySelectorAll('#altoCard0 button:not(.close, .enlarge, .reduce):not([disabled])').length
   };
 })js";
 const std::string RoomChecks::SAY_THE_PACK_FILES                 = R"js(
@@ -465,15 +464,19 @@ void RoomChecks::testRoomPageFocusesTheAltoClickedAndGoesBackToTheOverview(Repor
   const Room room(_tests, Room::MUSIC_XMSMALL_ROOM, {}, { { App::RECORD_POINTER_LOCK_REQUESTS, JSON() } });
   room.statusOnceSettled();
   const JSON overview = focusOf(room);
-  report.check("room: the page starts in the overview, no Alto focused, its Overview button disabled", overview["focused"] == JSON(-1) && overview["overviewButton"] == JSON(true), overview.stringify());
+  report.check("room: the page starts in the overview, its first Alto focused, its Overview button disabled", overview["focused"] == JSON(0) && overview["overviewButton"] == JSON(true), overview.stringify());
   room.clickTheMiddleOf(room.screenBoxes()[1]);
+  JSON inPlace = JSON::object({ { "focused", room.page().evaluate("() => Module.roomFocused()") } });
+  inPlace.set("boxes", room.screenBoxes());
+  report.check("room: a click on the second Alto of the overview gives it the focus where it is, no Alto larger", inPlace["focused"] == JSON(1) && inPlace["boxes"][0]["width"] == inPlace["boxes"][1]["width"], inPlace.stringify());
+  room.page().click("#altoTitle1 .enlarge");
   const JSON boxes   = room.screenBoxes();
   JSON       focused = focusOf(room);
   focused.set("locks", room.page().evaluate("() => window.interimPointerLockRequests"));
   const bool bigAndThumbnail = boxes.size() == 2 && boxes[1]["height"].asNumber() > 1.4 * boxes[0]["height"].asNumber() && boxes[0]["x"].asNumber() > boxes[1]["x"].asNumber() + boxes[1]["width"].asNumber();
   JSON       shown           = JSON::object({ { "focused", focused } });
   shown.set("boxes", boxes);
-  report.check("room: a click on the second Alto of the overview focuses it: it is shown big, the first as a thumbnail in the strip on its right, and the Overview button is enabled; the click does not lock the pointer",
+  report.check("room: the outward arrows of the second Alto make it large, the first a thumbnail in the strip on its right, and the Overview button is enabled; the click does not lock the pointer",
                focused["focused"] == JSON(1) && focused["overviewButton"] == JSON(false) && bigAndThumbnail && focused["locks"].size() == 0, shown.stringify());
   const bool speedShown = room.page().waitedForFunction("pattern => Array.from(document.querySelectorAll('.altoCard .speed')).every(speed => new RegExp(pattern).test(speed.textContent))", App::SPEED_TEXT, App::SPEED_TIMEOUT_MILLIS);
   report.check("room: the card of each Alto shows its speed", speedShown, JSON(room.page().textContent("#altoCard1 .speed")).stringify());
@@ -486,8 +489,8 @@ void RoomChecks::testRoomPageFocusesTheAltoClickedAndGoesBackToTheOverview(Repor
   room.page().click("#roomOverview");
   JSON back = JSON::object({ { "focused", room.page().evaluate("() => Module.roomFocused()") } });
   back.set("boxes", room.screenBoxes());
-  report.check("room: the Overview button goes back to the overview: no Alto focused, both screens as big again",
-               back["focused"] == JSON(-1) && back["boxes"][0]["width"] == back["boxes"][1]["width"] && back["boxes"][0]["height"] == back["boxes"][1]["height"], back.stringify());
+  report.check("room: the Overview button goes back to the overview: both screens as big again, the focus where it was",
+               back["focused"] == JSON(0) && back["boxes"][0]["width"] == back["boxes"][1]["width"] && back["boxes"][0]["height"] == back["boxes"][1]["height"], back.stringify());
   room.checkNoPageErrors(report);
 }
 
@@ -822,20 +825,20 @@ void RoomChecks::testRoomPageOpensTheCardOfAnAltoByItsTitle(Report& report) cons
   room.page().click("#altoTitle0 .name");
   const JSON first   = openCards(room);
   const JSON focused = room.page().evaluate("() => Module.roomFocused()");
-  report.check("room: a click on the title of an Alto of the overview opens its card, translucent, whole over the room, with its name, machine, description, help and its commands, and focuses no Alto",
-               closed.size() == 0 && isTheOnlyCard(first, 0, given[0]["label"], given[0]) && focused == JSON(NOT_FOCUSED), JSON::object({ { "closed", closed }, { "first", first }, { "focused", focused } }).stringify());
+  report.check("room: a click on the title of an Alto of the overview opens its card, translucent, whole over the room, with its name, machine, description, help and its commands, and leaves the focus where it was",
+               closed.size() == 0 && isTheOnlyCard(first, 0, given[0]["label"], given[0]) && focused == JSON(0), JSON::object({ { "closed", closed }, { "first", first }, { "focused", focused } }).stringify());
   room.page().click("#altoCard0 .close");
-  room.clickTheMiddleOf(room.screenBoxes()[0]);
-  room.page().click("#altoTitle1 .name");
-  const JSON second = openCards(room);
-  const JSON kept   = room.page().evaluate("() => ({ focused: Module.roomFocused(), keyboard: document.activeElement.id })");
-  report.check("room: the card of another Alto opens with the focus and the keyboard still on the focused one", isTheOnlyCard(second, 1, given[1]["label"], given[1]) && kept == JSON::object({ { "focused", 0 }, { "keyboard", "roomScreens" } }),
-               JSON::object({ { "second", second }, { "kept", kept } }).stringify());
+  room.clickTheMiddleOf(room.screenBoxes()[1]);
   room.page().click("#altoTitle0 .name");
+  const JSON other = openCards(room);
+  const JSON kept   = room.page().evaluate("() => ({ focused: Module.roomFocused(), keyboard: document.activeElement.id })");
+  report.check("room: the card of another Alto opens with the focus and the keyboard still on the focused one", isTheOnlyCard(other, 0, given[0]["label"], given[0]) && kept == JSON::object({ { "focused", 1 }, { "keyboard", "roomScreens" } }),
+               JSON::object({ { "other", other }, { "kept", kept } }).stringify());
+  room.page().click("#altoTitle1 .name");
   const JSON moved = openCards(room);
-  room.page().click("#altoCard0 .close");
+  room.page().click("#altoCard1 .close");
   const JSON none = openCards(room);
-  report.check("room: one card is open at a time, and its × closes it", moved.size() == 1 && moved[0]["card"] == JSON("altoCard0") && none.size() == 0, JSON::object({ { "moved", moved }, { "none", none } }).stringify());
+  report.check("room: one card is open at a time, and its × closes it", moved.size() == 1 && moved[0]["card"] == JSON("altoCard1") && none.size() == 0, JSON::object({ { "moved", moved }, { "none", none } }).stringify());
   room.checkNoPageErrors(report);
 }
 
@@ -931,7 +934,7 @@ void RoomChecks::testRoomPageOffersTheOverviewInARoomOfTwo(Report& report) const
   const Room room(_tests);
   room.statusOnceSettled();
   const JSON shown = room.page().evaluate(ONE_ALTO);
-  report.check("room: a room of two Altos keeps its Overview button, and gives neither Alto the keyboard until one is focused", shown["overview"] == JSON(true) && shown["focused"] == JSON(NOT_FOCUSED) && shown["keyboard"] == JSON(""), shown.stringify());
+  report.check("room: a room of two Altos keeps its Overview button, and gives its first Alto the keyboard from the start", shown["overview"] == JSON(true) && shown["focused"] == JSON(0) && shown["keyboard"] == JSON("roomScreens"), shown.stringify());
   room.checkNoPageErrors(report);
 }
 
@@ -945,12 +948,12 @@ void RoomChecks::testRoomPageTitlesEachAltoWithTheLabelOfTheRoom(Report& report)
   const JSON  overview    = room.page().evaluate(TITLES_AND_SCREENS);
   const auto& screens     = overview["screens"].items();
   const bool  allBordered = std::all_of(screens.begin(), screens.end(), [](const JSON& screen) { return hasBlackBorder(screen); });
-  report.check("room: in the overview each Alto of the two-stations room shows the label rooms/two-stations.json gives it in a title as short as it can, above its screen or turned on its left, each screen with a black border",
-               titlesAboveOrTurnedBesideTheirScreens(overview, labels) && allBordered && overview["titles"][0]["colour"] == overview["titles"][1]["colour"], JSON::object({ { "labels", labels }, { "overview", overview } }).stringify());
-  room.clickTheMiddleOf(room.screenBoxes()[1]);
+  report.check("room: in the overview, its first Alto focused, each Alto of the two-stations room shows the label rooms/two-stations.json gives it in a title as short as it can, above its screen or turned on its left, each screen with a black border",
+               titlesAboveOrTurnedBesideTheirScreens(overview, labels) && allBordered && overview["titles"][0]["colour"] == JSON("rgb(138, 180, 255)"), JSON::object({ { "labels", labels }, { "overview", overview } }).stringify());
+  room.page().click("#altoTitle1 .enlarge");
   const JSON focused = room.page().evaluate(TITLES_AND_SCREENS);
-  report.check("room: with station 102 focused, its title is light blue and 101's is gray, and its big screen and 101's thumbnail keep the black border",
-               titlesAboveOrTurnedBesideTheirScreens(focused, labels) && focused["titles"][1]["colour"] == JSON("rgb(138, 180, 255)") && focused["titles"][0]["colour"] == overview["titles"][0]["colour"] && hasBlackBorder(focused["screens"][1]) &&
+  report.check("room: with station 102 larger and focused, its title is light blue and 101's is gray, and its big screen and 101's thumbnail keep the black border",
+               titlesAboveOrTurnedBesideTheirScreens(focused, labels) && focused["titles"][1]["colour"] == JSON("rgb(138, 180, 255)") && focused["titles"][0]["colour"] == overview["titles"][1]["colour"] && hasBlackBorder(focused["screens"][1]) &&
                  hasBlackBorder(focused["screens"][0]) && focused["screens"][1]["height"].asNumber() > focused["screens"][0]["height"].asNumber(),
                JSON::object({ { "labels", labels }, { "focused", focused } }).stringify());
   room.checkNoPageErrors(report);
@@ -1065,19 +1068,19 @@ void RoomChecks::testRoomPageShowsOneAltoAlone(Report& report) const {
   }
   const Room room(_tests);
   room.statusOnceSettled();
-  room.clickTheMiddleOf(room.screenBoxes()[0]);
+  room.page().click("#altoTitle1 .enlarge");
   const JSON focused = room.page().evaluate(TITLES_AND_SCREENS);
-  room.page().click("#altoTitle1 .alone");
+  room.page().click("#altoTitle1 .enlarge");
   const JSON alone    = room.page().evaluate(TITLES_AND_SCREENS);
   const JSON onTop    = room.page().evaluate("() => ({ focused: Module.roomFocused(), corner: document.elementFromPoint(1, 1).id, keyboard: document.activeElement.id })");
   const JSON& screen  = alone["screens"][1];
   const bool  isAlone = screen["y"].asNumber() <= 1 && screen["height"].asNumber() >= Room::WINDOW.height() - 2 && alone["screens"][0]["shown"] == JSON(false) && alone["titles"][0]["shown"] == JSON(false) && alone["titles"][1]["shown"] == JSON(true);
-  report.check("room: the icon of an Alto's title shows it alone: focused, as tall as the window, over the panel, its title in the black margin, no other Alto shown",
+  report.check("room: the outward arrows of the large Alto show it alone: focused, as tall as the window, over the panel, its title in the black margin, no other Alto shown",
                isAlone && onTop == JSON::object({ { "focused", 1 }, { "corner", "roomBackdrop" }, { "keyboard", "roomScreens" } }), JSON::object({ { "alone", alone }, { "onTop", onTop } }).stringify());
-  room.page().click("#altoTitle1 .alone");
+  room.page().click("#altoTitle1 .reduce");
   const JSON back = room.page().evaluate(TITLES_AND_SCREENS);
-  report.check("room: the same icon brings the room back as it was, with the Alto still focused",
-               back["screens"][0]["shown"] == JSON(true) && back["screens"][1]["width"] == focused["screens"][0]["width"] && room.page().evaluate("() => Module.roomFocused()") == JSON(1), back.stringify());
+  report.check("room: its inward arrows bring the room back as it was, with the Alto still focused",
+               back["screens"][0]["shown"] == JSON(true) && back["screens"][1]["width"] == focused["screens"][1]["width"] && room.page().evaluate("() => Module.roomFocused()") == JSON(1), back.stringify());
   room.checkNoPageErrors(report);
 }
 
@@ -1100,8 +1103,8 @@ void RoomChecks::testRoomPageGoesAStopWithEachPinchOnTheTrackpad(Report& report)
   }
   const JSON after  = room.screenBoxes();
   const auto widthOf = [&shown](size_t stop) { return shown[stop]["width"].asNumber(); };
-  report.check("room: each pinch on the trackpad goes one stop: spreading over an Alto of the overview focuses it at whole pixels, then fills the free space, then leaves it alone; and together back to the overview",
-               shown[0]["focused"] == JSON(1) && widthOf(0) == 606 && widthOf(1) > widthOf(0) && shown[1]["alone"] == JSON(false) && shown[2]["alone"] == JSON(true) && widthOf(2) > widthOf(1) && widthOf(3) == widthOf(1) && widthOf(4) == widthOf(0) && shown[5]["focused"] == JSON(NOT_FOCUSED) && after == overview,
+  report.check("room: each pinch on the trackpad goes one stop: spreading over an Alto of the overview focuses it at whole pixels, then fills the free space, then leaves it alone; and together back to the overview, where it keeps the focus",
+               shown[0]["focused"] == JSON(1) && widthOf(0) == 606 && widthOf(1) > widthOf(0) && shown[1]["alone"] == JSON(false) && shown[2]["alone"] == JSON(true) && widthOf(2) > widthOf(1) && widthOf(3) == widthOf(1) && widthOf(4) == widthOf(0) && shown[5]["focused"] == JSON(1) && after == overview,
                shown.stringify());
   const auto& stops = shown.items();
   report.check("room: a pinch on the trackpad does not zoom the page", std::all_of(stops.begin(), stops.end(), [](const JSON& stop) { return stop["scale"] == JSON(1) && stop["ratio"] == JSON(1); }), shown.stringify());

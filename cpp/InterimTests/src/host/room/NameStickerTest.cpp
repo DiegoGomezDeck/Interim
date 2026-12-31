@@ -4,6 +4,7 @@
 #include "fakes/SameScreens.hpp"
 #include "host/panels/GeometryPrinting.hpp"
 #include "host/room/ArrangementPages.hpp"
+#include "host/room/LargeAlto.hpp"
 #include "room/AltoDrawing.hpp"
 #include "room/NameSticker.hpp"
 #include "room/OverviewArrangement.hpp"
@@ -26,17 +27,40 @@ static void open(const AltoPage& page, AltoPortrait portrait, RoomStage* stage) 
 TEST_CASE("NameSticker is on the lower edge of the monitor, centred, and is pressed anywhere from the screen down") {
   const PageRect    monitor(100, 50, 310, 385);
   const NameSticker sticker(monitor);
-  CHECK(sticker.label() == PageRect(110, 404, 290, 27));
+  CHECK(sticker.label() == PageRect(156, 404, 198, 27));
   CHECK(sticker.textSize() == 15);
   CHECK(sticker.place() == PageRect(100, 375, 310, 60));
 }
 
 TEST_CASE("NameSticker of a small monitor keeps a height and a letter that can be read, and a place for a finger") {
-  const PageRect    monitor(100, 50, 155, 192.5);
+  const PageRect    monitor(100, 50, 124, 154);
   const NameSticker sticker(monitor);
-  CHECK(sticker.label() == PageRect(105, 225.5, 145, 15));
+  CHECK(sticker.label() == PageRect(104, 187.4, 116, 15));
   CHECK(sticker.textSize() == 10.5);
-  CHECK(sticker.place() == PageRect(100, 212.5, 155, FINGER));
+  CHECK(sticker.place() == PageRect(100, 180, 124, FINGER));
+  CHECK_FALSE(sticker.hasArrows());
+}
+
+TEST_CASE("NameSticker has its arrows at both sides of the name, each with a place for a finger") {
+  const NameSticker sticker(PageRect(100, 50, 310, 385));
+  CHECK(sticker.hasArrows());
+  CHECK(sticker.reduceIcon() == PageRect(128, 405.5, 24, 24));
+  CHECK(sticker.enlargeIcon() == PageRect(358, 405.5, 24, 24));
+  CHECK(sticker.reducePlace() == PageRect(118, 375, 44, 60));
+  CHECK(sticker.enlargePlace() == PageRect(348, 375, 44, 60));
+}
+
+TEST_CASE("NameSticker keeps its arrows on the monitor, and its name between them, down to the smallest one that has them") {
+  for (const double width : { 150.0, 190.0, 400.0, 700.0 }) {
+    const PageRect    monitor(0, 0, width, width * 385 / 310);
+    const NameSticker sticker(monitor);
+    CHECK(sticker.hasArrows());
+    CHECK(sticker.reducePlace().minX() >= 0);
+    CHECK(sticker.enlargePlace().maxX() <= width);
+    CHECK(sticker.reduceIcon().maxX() < sticker.label().minX());
+    CHECK(sticker.enlargeIcon().minX() > sticker.label().maxX());
+    CHECK(sticker.label().width() >= 75);
+  }
 }
 
 TEST_CASE("NameSticker of a tiny monitor is whole inside the place where it is pressed") {
@@ -92,7 +116,7 @@ TEST_CASE("RoomStage keeps the title bar over an Alto shown as its screen or alo
   open(IPAD_LANDSCAPE, AltoPortrait::SCREEN, &stage);
   CHECK_FALSE(stage.hasNamesOnTheMonitors());
   stage.drawAltosAs(AltoPortrait::WHOLE);
-  stage.focus(1);
+  LargeAlto::show(1, &stage);
   CHECK(stage.hasNamesOnTheMonitors());
   stage.toggleAlone(1);
   const ScreenPlacement alone = stage.placement();

@@ -94,13 +94,13 @@ void RoomSchematicChecks::testDrawsTheBoxesOnWholePixels(Report& report) const {
 
 void RoomSchematicChecks::testDrawsThemWithAnAltoFocusedToo(Report& report) const {
   const auto room = roomOf(WIRED, Device::window(1440, 900));
-  room->page().click("#altoScreen0");
+  room->page().click("#altoTitle0 .enlarge");
   room->page().waitForTimeout(MOVE_MILLIS);
   const JSON focused = room->page().evaluate(SHOWN);
-  room->page().evaluate("() => { Module.toggleRoomAlone(0); moveTheRoom(); }");
+  room->page().click("#altoTitle0 .enlarge");
   room->page().waitForTimeout(MOVE_MILLIS);
   const JSON alone = room->page().evaluate(SHOWN);
-  report.check("room: the cable and the devices are drawn with an Alto focused too, and go while one is alone", focused["boxes"].asNumber() >= WIRED_BOXES && focused["devices"] == JSON::array({ "Dover", "Trident T-300" }) && alone == nothingDrawn(), JSON::array({ focused, alone }).stringify());
+  report.check("room: the cable and the devices are drawn with an Alto made larger too, and go while one is alone", focused["boxes"].asNumber() >= WIRED_BOXES && focused["devices"] == JSON::array({ "Dover", "Trident T-300" }) && alone == nothingDrawn(), JSON::array({ focused, alone }).stringify());
   room->checkNoPageErrors(report);
 }
 
@@ -159,7 +159,7 @@ void RoomSchematicChecks::testGoesToTheOverviewWhenADrawingIsChosen(Report& repo
   const std::string look = "() => ({ inOverview: document.getElementById('roomOverview').disabled, isDrawn: document.querySelectorAll('#altoDrawing rect').length > 0 })";
   const auto        room  = roomOf(WIRED, Device::window(1440, 900));
   const auto        focus = [&room]() {
-    room->page().click("#altoScreen1");
+    room->page().click("#altoTitle1 .enlarge");
     room->page().waitForTimeout(MOVE_MILLIS);
   };
   const auto choose = [&room, &look](const std::string& value) {
@@ -230,7 +230,7 @@ void RoomSchematicChecks::testNamesEachDrawnAltoOnItsMonitor(Report& report) con
       isUnder: sticker.top >= screen.bottom,
       isTall:  place.height >= 44,
       opens:   title.querySelector('.name').contains(pressed),
-      parts:   ['.icon', '.speed', '.alone'].map(part => seen(title.querySelector(part))),
+      parts:   ['.name .icon', '.speed'].map(part => seen(title.querySelector(part))),
       opacity: getComputedStyle(title).opacity,
       width:   Math.round(screen.width)
     };
@@ -246,14 +246,20 @@ void RoomSchematicChecks::testNamesEachDrawnAltoOnItsMonitor(Report& report) con
       room->page().waitForTimeout(MOVE_MILLIS);
       const JSON sticker = room->page().evaluate(look);
       report.check("room: on the " + device.name() + " the name of a drawn Alto is on its monitor, under its screen, with nothing else of the title bar, and in a place as tall as a finger",
-                   bar["isUnder"] == JSON(false) && sticker["name"] == bar["name"] && sticker["isUnder"] == JSON(true) && sticker["isTall"] == JSON(true) && sticker["opens"] == JSON(true) && sticker["parts"] == JSON::array({ false, false, false }), JSON::array({ bar, sticker }).stringify());
+                   bar["isUnder"] == JSON(false) && sticker["name"] == bar["name"] && sticker["isUnder"] == JSON(true) && sticker["isTall"] == JSON(true) && sticker["opens"] == JSON(true) && sticker["parts"] == JSON::array({ false, false }), JSON::array({ bar, sticker }).stringify());
       room->page().click("#altoTitle0 .label");
-      const JSON opened = room->page().evaluate("() => { const card = document.getElementById('altoCard0'); return { open: card.checkVisibility(), alone: card.querySelector('.alone').textContent }; }");
-      room->page().click("#altoCard0 .alone");
+      const JSON opened = room->page().evaluate("() => { const card = document.getElementById('altoCard0'); return { open: card.checkVisibility(), larger: card.querySelector('.enlarge').textContent }; }");
+      while (room->page().evaluate("() => Module.roomPlacement().alone") == JSON(false)) {
+        if (room->page().evaluate("() => document.getElementById('altoCard0').hidden") == JSON(true)) {
+          room->page().click("#altoTitle0 .label");
+        }
+        room->page().click("#altoCard0 .enlarge");
+        room->page().waitForTimeout(MOVE_MILLIS);
+      }
       room->page().waitForTimeout(MOVE_MILLIS);
-      const JSON alone = room->page().evaluate("() => ({ alone: Module.roomPlacement().alone, card: document.getElementById('altoCard0').checkVisibility(), bar: !document.getElementById('altoTitle0').classList.contains('sticker'), back: document.querySelector('#altoCard0 .alone').textContent })");
-      report.check("room: on the " + device.name() + " the name on the monitor opens the card of its Alto, which shows it alone, with its title bar again",
-                   opened == JSON::object({ { "open", true }, { "alone", "Alone" } }) && alone == JSON::object({ { "alone", true }, { "card", false }, { "bar", true }, { "back", "Room" } }), JSON::array({ opened, alone }).stringify());
+      const JSON alone = room->page().evaluate("() => ({ alone: Module.roomPlacement().alone, card: document.getElementById('altoCard0').checkVisibility(), bar: !document.getElementById('altoTitle0').classList.contains('sticker'), back: document.querySelector('#altoCard0 .reduce').textContent })");
+      report.check("room: on the " + device.name() + " the name on the monitor opens the card of its Alto, which makes it larger until it is alone, with its title bar again",
+                   opened == JSON::object({ { "open", true }, { "larger", "Larger" } }) && alone == JSON::object({ { "alone", true }, { "card", false }, { "bar", true }, { "back", "Smaller" } }), JSON::array({ opened, alone }).stringify());
       room->checkNoPageErrors(report);
     }
   }

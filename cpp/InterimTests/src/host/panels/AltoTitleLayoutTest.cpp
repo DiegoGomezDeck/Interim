@@ -67,3 +67,12 @@ TEST_CASE("AltoTitleLayout gives the name two lines in a title no longer than 35
 TEST_CASE("AltoTitleLayout puts the border outside the title, but on it where it touches its screen, whose border is there") {
   CHECK(AltoTitleLayout(PageSize(606, THICKNESS), 120).borderFrame(2) == PageRect(-2, -2, 610, 40));
 }
+
+TEST_CASE("AltoTitleLayout has a second button before the first in the title of an Alto that can be made larger and smaller, and the speed before both") {
+  const AltoTitleLayout layout(PageSize(606, THICKNESS), NAME, true);
+  CHECK(layout.aloneFrame() == PageRect(562, 0, 44, 38));
+  CHECK(layout.reduceFrame() == PageRect(518, 0, 44, 38));
+  CHECK(layout.speedFrame() == PageRect(342, 5, 176, 28));
+  CHECK(layout.nameFrame() == PageRect(10, 0, 322, 38));
+  CHECK(AltoTitleLayout(PageSize(606, THICKNESS), NAME).reduceFrame().width() == 0);
+}

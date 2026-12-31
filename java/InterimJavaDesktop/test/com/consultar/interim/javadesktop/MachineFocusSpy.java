@@ -16,9 +16,4 @@ class MachineFocusSpy implements MachineFocus {
       calls.add("focus " + machine);
    }
 
-   @Override
-   public void overview() {
-      calls.add("overview");
-   }
-
 }

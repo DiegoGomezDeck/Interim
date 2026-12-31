@@ -76,8 +76,7 @@ public class ScreenSigns_JavaDesktop implements LayoutManager {
    }
 
    private PageRect uncovered() {
-      final Integer focused = _panel.stage().focused();
-      return focused != null ? _panel.screenFrameOf(focused) : new PageRect(0, 0, _panel.getWidth(), _panel.getHeight());
+      return _panel.isInTheOverview() ? new PageRect(0, 0, _panel.getWidth(), _panel.getHeight()) : _panel.screenFrameOf(_panel.stage().focused());
    }
 
    @Override

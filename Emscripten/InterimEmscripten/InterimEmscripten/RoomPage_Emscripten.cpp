@@ -50,11 +50,21 @@ bool RoomPage_Emscripten::wheelTurned(double delta, double millis, const PagePoi
   return _stage.turn(_trackpad.turned(delta, millis), point);
 }
 
+val RoomPage_Emscripten::arrowOf(const PageRect& icon, const PageRect& place) {
+  val object = val::object();
+  object.set("icon", RectObject_Emscripten::of(icon));
+  object.set("place", RectObject_Emscripten::of(place));
+  return object;
+}
+
 val RoomPage_Emscripten::stickerOn(const PageRect& monitor) {
   const NameSticker sticker(monitor);
   val               object = val::object();
   object.set("label", RectObject_Emscripten::of(sticker.label()));
   object.set("textSize", sticker.textSize());
+  object.set("hasArrows", sticker.hasArrows());
+  object.set("enlarge", arrowOf(sticker.enlargeIcon(), sticker.enlargePlace()));
+  object.set("reduce", arrowOf(sticker.reduceIcon(), sticker.reducePlace()));
   return object;
 }
 
@@ -64,6 +74,9 @@ val RoomPage_Emscripten::placement() const {
   for (int machine = 0; machine < _machines; machine++) {
     val placed = val::object();
     placed.set("shown", placement.shows(machine));
+    placed.set("canEnlarge", _stage.canEnlarge());
+    placed.set("canReduce", _stage.canReduce(machine));
+    placed.set("largest", _stage.isTheLargest(machine));
     if (placement.shows(machine)) {
       placed.set("screen", RectObject_Emscripten::of(placement.frameOf(machine)));
       placed.set("title", RectObject_Emscripten::of(placement.titleOf(machine)));
@@ -74,6 +87,7 @@ val RoomPage_Emscripten::placement() const {
   }
   val object = val::object();
   object.set("focused", _stage.focused().value_or(NOT_FOCUSED));
+  object.set("overview", _stage.stop() == RoomStop::OVERVIEW);
   object.set("alone", _stage.stop() == RoomStop::ALONE);
   object.set("machines", machines);
   object.set("schematic", RoomSchematicObject_Emscripten::of(_stage.schematic()));
@@ -108,10 +122,6 @@ val RoomPage_Emscripten::lanes() const {
 
 void RoomPage_Emscripten::focus(int machine) {
   val::module_property("onRoomFocus")(machine);
-}
-
-void RoomPage_Emscripten::overview() {
-  val::module_property("onRoomFocus")(NOT_FOCUSED);
 }
 
 void RoomPage_Emscripten::play(const val& cycles, const val& samples) {

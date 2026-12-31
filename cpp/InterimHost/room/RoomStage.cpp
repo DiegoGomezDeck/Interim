@@ -28,17 +28,13 @@ RoomStage::RoomStage(MachineFocus* focus, int machines, const PageSize& alto) :
   _page(NO_PAGE, alto, 1),
   _window(_page),
   _stop(machines == 1 ? RoomStop::FILL : RoomStop::OVERVIEW),
-  _stopWithFocus(RoomStop::FILL),
   _stopBeforeAlone(_stop),
-  _focused(),
+  _focused(0),
   _hasPanelButton(false),
   _wiring(RoomWiring::none()),
   _showsWiring(true),
   _portrait(AltoPortrait::SCREEN)
 {
-  if (isRoomOfOne()) {
-    _focused = 0;
-  }
 }
 
 bool RoomStage::isRoomOfOne() const {
@@ -462,13 +458,7 @@ bool RoomStage::tap(const PagePoint& point) {
 }
 
 bool RoomStage::focus(int machine) {
-  if (!hasMachine(machine) || !moveFocus(machine)) {
-    return false;
-  }
-  if (_stop == RoomStop::OVERVIEW) {
-    stopAt(_stopWithFocus);
-  }
-  return true;
+  return hasMachine(machine) && moveFocus(machine);
 }
 
 bool RoomStage::moveFocus(int machine) {
@@ -533,9 +523,6 @@ void RoomStage::stopAt(RoomStop stop) {
   if (stop == RoomStop::ALONE) {
     _stopBeforeAlone = _stop;
   }
-  else {
-    _stopWithFocus = stop;
-  }
   _stop = stop;
 }
 
@@ -553,8 +540,39 @@ void RoomStage::showOverview() {
     return;
   }
   _stop = RoomStop::OVERVIEW;
-  _focused.reset();
-  _focus->overview();
+}
+
+bool RoomStage::isTheLargest(int machine) const {
+  return machine == _focused && _stop != RoomStop::OVERVIEW;
+}
+
+bool RoomStage::canEnlarge() const {
+  return _stop != RoomStop::ALONE;
+}
+
+bool RoomStage::canReduce(int machine) const {
+  return isTheLargest(machine) && (_stop == RoomStop::ALONE || !isRoomOfOne());
+}
+
+void RoomStage::enlarge(int machine) {
+  if (!hasMachine(machine) || !canEnlarge()) {
+    return;
+  }
+  const bool     wasTheLargest = isTheLargest(machine);
+  const RoomStop before        = _stop;
+  const double   width         = placement().frameOf(machine).width();
+  moveFocus(machine);
+  if (!wasTheLargest) {
+    stopAt(RoomStop::FILL);
+  }
+  if (wasTheLargest || placement().frameOf(machine).width() <= width) {
+    stopAt(before);
+    stopAt(RoomStop::ALONE);
+  }
+}
+
+void RoomStage::reduce() {
+  stopAt(_stop == RoomStop::ALONE ? _stopBeforeAlone : RoomStop::OVERVIEW);
 }
 
 std::optional<int> RoomStage::focused() const {

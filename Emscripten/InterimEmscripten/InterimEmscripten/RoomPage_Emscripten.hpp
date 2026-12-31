@@ -35,6 +35,8 @@ private:
 
   AudioSink* speaker();
 
+  static emscripten::val arrowOf(const PageRect& icon, const PageRect& place);
+
   static emscripten::val stickerOn(const PageRect& monitor);
 
 public:
@@ -59,8 +61,6 @@ public:
   emscripten::val lanes() const;
 
   void focus(int machine) override;
-
-  void overview() override;
 
   void play(const emscripten::val& cycles, const emscripten::val& samples);
 

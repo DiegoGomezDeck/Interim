@@ -59,11 +59,11 @@ class ViewMenu_JavaDesktopTest {
    }
 
    @Test
-   void theOverviewIsOfferedOnlyWhileAnAltoOfSeveralIsFocused() {
+   void theOverviewIsOfferedOnlyWhileAnAltoOfSeveralIsLarge() {
       final ViewMenu_JavaDesktop menu = new ViewMenu_JavaDesktop(look, 2);
-      menu.showFocused(false);
+      menu.showInTheOverview(true);
       assertFalse(menu.menu().getItem(OVERVIEW).isEnabled());
-      menu.showFocused(true);
+      menu.showInTheOverview(false);
       assertTrue(menu.menu().getItem(OVERVIEW).isEnabled());
       menu.menu().getItem(OVERVIEW).doClick();
       assertEquals(List.of("overview"), look.looks);
@@ -80,9 +80,6 @@ class ViewMenu_JavaDesktopTest {
    @Test
    void theShownAltoCanBeShownAloneAndThenTheRoomAgainAsTheWebOffersIt() {
       final ViewMenu_JavaDesktop menu = new ViewMenu_JavaDesktop(look, 2);
-      menu.showFocused(false);
-      assertFalse(menu.menu().getItem(ALONE).isEnabled());
-      menu.showFocused(true);
       assertTrue(menu.menu().getItem(ALONE).isEnabled());
       assertEquals("Show only this Alto", textOf(menu, ALONE));
       menu.menu().getItem(ALONE).doClick();

@@ -13,8 +13,3 @@ void LockedMachineFocus::focus(int machine) {
   const std::lock_guard<RoomLock> locked(*_lock);
   _focus->focus(machine);
 }
-
-void LockedMachineFocus::overview() {
-  const std::lock_guard<RoomLock> locked(*_lock);
-  _focus->overview();
-}

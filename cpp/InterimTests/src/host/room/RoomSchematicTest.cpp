@@ -5,6 +5,7 @@
 #include "fakes/SameScreens.hpp"
 #include "host/panels/GeometryPrinting.hpp"
 #include "host/room/ArrangementPages.hpp"
+#include "host/room/LargeAlto.hpp"
 #include "room/RoomStage.hpp"
 
 #include <algorithm>
@@ -455,7 +456,7 @@ TEST_CASE("RoomStage shows the wiring while an Alto is focused too, and says so 
   MachineFocusSpy focus;
   RoomStage       stage(&focus, 2, ALTO);
   open(2, IPAD_LANDSCAPE, &stage);
-  stage.focus(1);
+  LargeAlto::show(1, &stage);
   CHECK(stage.isWiringShown());
   CHECK(stage.schematic().devices().size() == 2);
   stage.toggleAlone(1);

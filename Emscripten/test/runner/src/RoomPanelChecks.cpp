@@ -201,9 +201,10 @@ void RoomPanelChecks::testEndOfThePanelRisesOverTheButton(Report& report) const 
 
 void RoomPanelChecks::testButtonGoesWithAnAltoAloneOverThePanel(Report& report) const {
   const auto room = roomOfTwo(Device::window(1400, 900));
-  room->page().click("#altoTitle0 .alone");
+  room->page().click("#altoTitle0 .enlarge");
+  room->page().click("#altoTitle0 .enlarge");
   const JSON alone = room->page().evaluate("() => document.getElementById('roomPanelToggle').checkVisibility()");
-  room->page().click("#altoTitle0 .alone");
+  room->page().click("#altoTitle0 .reduce");
   const JSON back = room->page().evaluate("() => document.getElementById('roomPanelToggle').checkVisibility()");
   report.check("room: an Alto alone, over the panel beside the room, covers the round button too, and gives it back", alone == JSON(false) && back == JSON(true), JSON::array({ alone, back }).stringify());
   room->checkNoPageErrors(report);
@@ -220,10 +221,10 @@ void RoomPanelChecks::testCardClosesWhenItsAltoLosesTheFocus(Report& report) con
   const JSON none        = JSON::array({});
   const JSON given       = after("toggleCard(0); Module.focusRoom(0)");
   const JSON toTheOther  = after("Module.focusRoom(1)");
-  const JSON toTheRoom   = after("toggleCard(1); Module.showRoomOverview()");
+  const JSON toTheRoom   = after("toggleCard(1); showTheOverview()");
   const JSON ofUnfocused = after("Module.focusRoom(0); moveTheRoom(); toggleCard(1)");
   const JSON stillThere  = after("Module.focusRoom(1)");
-  report.check("room: the card of an Alto closes when its Alto loses the focus, to another Alto or to the overview, and stays when its Alto takes it",
+  report.check("room: the card of an Alto closes when its Alto loses the focus to another and with the Overview button, and stays when its Alto takes it",
                given == first && toTheOther == none && toTheRoom == none && ofUnfocused == second && stillThere == second, JSON::array({ given, toTheOther, toTheRoom, ofUnfocused, stillThere }).stringify());
   room->checkNoPageErrors(report);
 }
@@ -295,7 +296,7 @@ void RoomPanelChecks::testScreenshotOfTheCardHasThePointsOfTheAlto(Report& repor
 
 void RoomPanelChecks::testCardStaysUnderTheTitleOfItsAlto(Report& report) const {
   const auto room = roomOfTwo(Device::IPHONE_15_PORTRAIT);
-  room->clickTheMiddleOf(room->screenBoxes()[0]);
+  room->page().evaluate("() => enlarge(0)");
   room->page().click("#altoTitle0 .name");
   const JSON shown = room->page().evaluate("() => ({ title: Module.roomPlacement().machines[0].title, card: document.getElementById('altoCard0').getBoundingClientRect().toJSON(), room: document.getElementById('roomScreens').getBoundingClientRect().toJSON() })");
   report.check("room: on a phone the card of the Alto with the focus leaves its title in view, and stays in the room",

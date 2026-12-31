@@ -23,23 +23,18 @@ public:
     _lockedAtEachCall.push_back(machine >= 0 && _lock->isLocked());
   }
 
-  void overview() override {
-    _lockedAtEachCall.push_back(_lock->isLocked());
-  }
-
   const std::vector<bool>& lockedAtEachCall() const {
     return _lockedAtEachCall;
   }
 
 };
 
-TEST_CASE("LockedMachineFocus focuses and goes back to the overview with the room locked, so no lane steps an Alto while its focus moves its input and sound") {
+TEST_CASE("LockedMachineFocus focuses with the room locked, so no lane steps an Alto while its focus moves its input and sound") {
   RoomLockSpy        lock;
   LockWatchingFocus  focus(&lock);
   LockedMachineFocus locked(&focus, &lock);
   locked.focus(1);
-  locked.overview();
-  CHECK(focus.lockedAtEachCall() == std::vector<bool>{ true, true });
+  CHECK(focus.lockedAtEachCall() == std::vector<bool>{ true });
   CHECK_FALSE(lock.isLocked());
-  CHECK(lock.locks() == 2);
+  CHECK(lock.locks() == 1);
 }

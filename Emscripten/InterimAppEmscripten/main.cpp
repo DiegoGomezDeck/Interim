@@ -28,13 +28,13 @@
 #include "display/FrameBuffer.hpp"
 #include "input/MouseEventButtons.hpp"
 #include "log/HaltText.hpp"
-#include "panels/AloneText.hpp"
 #include "panels/RoomButton.hpp"
 #include "panels/BackToLobby.hpp"
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
 #include "panels/PowerOffQuestion.hpp"
+#include "panels/SizeText.hpp"
 #include "panels/StartText.hpp"
 #include "room/RoomText.hpp"
 #include "room/AltoPortrait.hpp"
@@ -345,9 +345,15 @@ static bool turnRoomWheel(double delta, double millis, double x, double y) {
   return roomPage != nullptr && roomPage->wheelTurned(delta, millis, PagePoint(x, y));
 }
 
-static void toggleRoomAlone(int machine) {
+static void enlargeInTheRoom(int machine) {
   if (roomPage != nullptr) {
-    roomPage->stage()->toggleAlone(machine);
+    roomPage->stage()->enlarge(machine);
+  }
+}
+
+static void reduceInTheRoom() {
+  if (roomPage != nullptr) {
+    roomPage->stage()->reduce();
   }
 }
 
@@ -611,7 +617,8 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("beginRoomPinch", &beginRoomPinch);
   emscripten::function("pinchRoom", &pinchRoom);
   emscripten::function("turnRoomWheel", &turnRoomWheel);
-  emscripten::function("toggleRoomAlone", &toggleRoomAlone);
+  emscripten::function("enlargeInTheRoom", &enlargeInTheRoom);
+  emscripten::function("reduceInTheRoom", &reduceInTheRoom);
   emscripten::function("showRoomOverview", &showRoomOverview);
   emscripten::function("cableLit", &cableLit);
   emscripten::function("roomFocused", &roomFocused);
@@ -646,8 +653,10 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("taskGroups", &taskGroups);
   emscripten::function("activityText", &activityText);
   emscripten::function("startText", &startText);
-  emscripten::function("aloneText", &AloneText::offeredWhen);
-  emscripten::function("aloneTile", &AloneText::tileWhen);
+  emscripten::function("largerText", &SizeText::largerWhen);
+  emscripten::function("largerTile", &SizeText::larger);
+  emscripten::function("smallerText", &SizeText::smallerWhen);
+  emscripten::function("smallerTile", &SizeText::smaller);
   emscripten::function("haltText", &haltText);
   emscripten::function("snapshotProposal", &snapshotProposal);
   emscripten::function("notOnTheServer", &RunText::notOnTheServer);

@@ -5,6 +5,7 @@
 #include "fakes/SameScreens.hpp"
 #include "host/panels/GeometryPrinting.hpp"
 #include "host/room/ArrangementPages.hpp"
+#include "host/room/LargeAlto.hpp"
 #include "room/RoomStage.hpp"
 
 #include <vector>
@@ -161,14 +162,13 @@ TEST_CASE("RoomStage goes to the overview when a drawing of the Altos is chosen,
         MachineFocusSpy focus;
         RoomStage       stage(&focus, 2, ALTO);
         open(IPAD_LANDSCAPE, 2, before, &stage);
-        stage.focus(1);
+        LargeAlto::show(1, &stage);
         if (isAlone) {
           stage.toggleAlone(1);
         }
         stage.choosePortrait(portrait);
         CHECK(stage.stop() == RoomStop::OVERVIEW);
-        CHECK_FALSE(stage.focused().has_value());
-        CHECK(focus.focuses().back() == MachineFocusSpy::OVERVIEW);
+        CHECK(stage.focused() == 1);
         CHECK_FALSE(stage.drawing().empty());
       }
     }
@@ -192,7 +192,7 @@ TEST_CASE("RoomStage stays where it is when only the screens of the Altos are ch
   open(IPAD_LANDSCAPE, 2, AltoPortrait::WHOLE, &stage);
   stage.choosePortrait(AltoPortrait::WITH_KEYBOARD);
   CHECK(focus.focuses().empty());
-  stage.focus(1);
+  LargeAlto::show(1, &stage);
   stage.choosePortrait(AltoPortrait::SCREEN);
   CHECK(stage.focused() == 1);
   CHECK(stage.stop() == RoomStop::FILL);

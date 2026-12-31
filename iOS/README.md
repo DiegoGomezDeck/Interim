@@ -58,7 +58,7 @@ fingers, a mouse and a keyboard work the Alto is in Using Interim. It is as tall
 
 A tap on the title of an Alto opens its card (`AltoCardView`, laid out by `AltoCardLayout` of `cpp/InterimHost`) over the
 room, translucent, 393 points wide on an iPad, without taking the focus; another tap, or the × at its top left, closes it, as does its Alto losing the focus, and one is open at a time, beside the right panel if that is open too. At its top it shows
-its name and the Alto's status: running, at its speed once a second (in red below real time), or where it halted; under them Alone (or Room, once it is alone), Screenshot and Power off. Then come the steps of the
+its name and the Alto's status: running, at its speed once a second (in red below real time), or where it halted; under them Larger and Smaller, those that its size offers, Screenshot and Power off. Then come the steps of the
 turn, each command with a Type button that focuses the Alto and types it, the button of the next turn and the commands that no step types; the only Alto of a room has the numbered steps of its help, which the right panel has too. Below, in parts that fold, are
 Printed sheets, if it has a printer, This Alto, with its description, its model, its control RAM, its devices (sound, printer, Ethernet, Trident packs) and the packs in its drives (`InfoText::ofAltoOfARoom`, or `ofAltoWithoutItsHelp`), and Hardware activity, the first of them, as the web shows it: a light blue bar for each group of tasks with its part of the frame, the
 read, write and seek lights of each drive and where its heads are, and in Details the cycles each task ran, the emulator's MPC and the Nova PC, and the DAC's samples. Screenshot shares the screen of the Alto as a PNG of 606 x 808, a pixel for each of its points, named after its run
@@ -174,20 +174,18 @@ and the lobby says why under the rooms.
 Choosing a room starts every Alto in it, each with its own screen, placed by a `RoomStage` (`cpp/InterimHost`) in a
 `RoomScreensView` on the page the panels leave free:
 
-- A room of two or more starts in the overview: every Alto the same size, as large as they all fit, none focused, so the
-  keyboard, the fingers, the iPad's pointer and the speaker go to none.
-- A tap on an Alto focuses it: as large as the page allows, the others in the space it leaves below it or on its right. The
+- A room of two or more starts in the overview: every Alto the same size, as large as they all fit, the first one focused.
+- A tap on an Alto focuses it, and nothing moves in the overview: its title turns light blue or, with the title bars off, its border is light blue for a second (`AltoScreenView flashBorderOf:`). With an Alto large, the one tapped takes its place, so the large one always has the focus. The
   fingers, the iPad's pointer, the keyboard and the speaker follow the focused Alto (`TouchMouse` and `PointerMouse` follow
-  its screen, `RoomFocus` gives it the input, the pointer and the sound), and Type shows its commands; in the overview, where no
-  Alto takes them, there is no Type. The Alto that loses the
+  its screen, `RoomFocus` gives it the input, the pointer and the sound), and Type shows its commands. The Alto that loses the
   focus has every key and button held on it released.
+- The arrows in the title of an Alto, or Larger and Smaller in its card (`SizeText`), change its size: outward, as large as the page allows, the others in the space it leaves below it or on its right, and then alone; inward, back. `RoomStage::canEnlarge` and `canReduce` say which ones show. They skip whole pixels, and the large Alto of a page that would not show it larger so: it goes straight to alone.
 - Spreading two fingers on an Alto goes one stop on, and pinching them one back: overview, whole pixels, all the free
   space, and that Alto alone, on the color of the room or the Background chosen in Appearance. A stop that looks the same as the one before is skipped,
   and so are whole pixels when they do not show the focused Alto at least 1.2 times as large as the overview does, as on an iPhone.
-- Each Alto has a title (`AltoTitleView`) with its `label` and, under it, the name of the snapshot it started from, which opens its card, and an icon that shows it alone and brings the room
-  back. Between them it shows the speed of the Alto (`AltoSpeedView`), focused or not: a bar for each second, as many as fit up to the last 40, light blue at real
+- Each Alto has a title (`AltoTitleView`) with its `label` and, under it, the name of the snapshot it started from, which opens its card, and at its end the arrows of its size. Between them it shows the speed of the Alto (`AltoSpeedView`), focused or not: a bar for each second, as many as fit up to the last 40, light blue at real
   time and red below it, dots at their average, and the speed now, alone where the title has no room for a bar. A tap on it opens the card too.
-  It is as long as the short side of the screen, turned or not: the name at its start, the speed and the icon at its end.
+  It is as long as the short side of the screen, turned or not: the name at its start, the speed and the arrows at its end. The stickers of the drawn Altos have the arrows too, when they are at least 150 points wide.
   It is above the screen, or turned on its left, whichever leaves larger screens (in the overview, turned titles
   change the rows of the screens only when they are at least 1.1 times as large: four Altos stay in a row on an iPad in landscape); with focus, first the title of the focused Alto and then those of the others, all alike,
   each where it leaves larger screens; with no room for the speed, up to 350 points long, it has the name in up to two lines of 12 points, without that of the snapshot; 38 points tall, down to the screen it touches, black on light blue on the focused Alto and white on gray on the others.
@@ -209,7 +207,7 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
 - Sheets of a Dover, as on the web: `DoverSheetsView`, one for each Alto, takes them from the `PrintTrayView` of its card, and opens the same PDF.
 - Paper of a HyType, as on the web: `HyTypePaperView`, one for each Alto, takes the `HyTypeWork` of each frame that typed from `InterimMachine_iOS`.
 - Lights of the cable, as on the web: `DeviceLightsView` paints that of the transceiver of its Alto with the others. `CableSignalView` paints the thin line inside the cable, on with any packet (`CableLight`).
-- Overview, beside Lobby at the top of the right panel of a room, goes back to the overview.
+- Overview, beside Lobby at the top of the right panel of a room, goes back to the overview, with the same Alto focused.
 - Pause, at the top of the right panel, stops every Alto of the room, its sound and its cable (`Interim_iOS::pause`), and a `PausedView` says so
   in the middle of what the open panels leave (`PausedSignLayout`), and waits for one to close where it does not fit, as on an iPhone. Its Resume, or the one that takes the place of Pause in the panel, goes on from the same cycle: the `RoomClock`
   of the room leaves out the time it was paused, so no Alto runs to catch up. Nothing held stays pressed, what the keyboard and the mouse do
@@ -323,7 +321,7 @@ only, as the mouse buttons: a click of the iPad's pointer presses none.
 A USB or Bluetooth mouse works the Alto's. Its buttons come from GameController (`HardwareMouse`): the left one is RED,
 the middle one YELLOW and the right one BLUE; Option and the left button is YELLOW too, for a mouse with no middle
 button, as on the web (`MouseEventButtons`). Its moves come from iPadOS's pointer, which the app never asks to lock: the Alto's mouse follows it by moves of
-its own (`PointerMouse`, over the focused Alto's `Pointer`, which `RoomFocus` gives, none in a room's overview) on all the page, also past the screen's edges and over the panels, and the
+its own (`PointerMouse`, over the focused Alto's `Pointer`, which `RoomFocus` gives) on all the page, also past the screen's edges and over the panels, and the
 pointer is hidden over the screen. Only fingers swipe the panels in from the edges, so a drag
 of the mouse from an edge is the Alto's.
 
@@ -384,8 +382,8 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
   step of the `CADisplayLink` in `SceneDelegate` or `LaneThreads` on a thread for each lane (Rooms), steps one `InterimMachine_iOS` for
   each machine of the room: the `RunningMachine` and `InterimSessionHost` that runs the `RunSession` (`cpp/InterimPlatform`) of the machine's
   `Run` with its PROMs and cable, and keeps its `AltoScreenView`, its `AltoTitleView` and its `AltoCardView`; `Interim_iOS` is the `MillisClock`
-  they ask the time, shows the machine its `RoomStage` focuses, the first in the overview, and gives the host's audio output and `RoomInput` to the Alto its
-  `RoomFocus` focuses, a room of one's only Alto. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
+  they ask the time, shows the machine its `RoomStage` focuses, and gives the host's audio output and `RoomInput` to the Alto its
+  `RoomFocus` focuses. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
   `AltoViewController` places the `RoomScreensView` of every Alto's screen, whose
   changes of focus `SceneDelegate` follows, in the page its `EdgePanelsController` leaves free, and the room's `InfoView` in the
   right panel, and hands

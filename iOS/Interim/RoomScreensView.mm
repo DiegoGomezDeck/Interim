@@ -12,6 +12,7 @@
 #import "AltoTitleView.h"
 #import "PageGeometry.hpp"
 #import "PanelButtonView.h"
+#import "RoomPalette.h"
 #import "RoomSchematicView.h"
 
 #include "panels/AltoCardLayout.hpp"
@@ -98,12 +99,13 @@ static const CGFloat        CARD_MARGINS = 8;
 - (void)listenToTheTitles {
   for (AltoTitleView* title in _titleViews) {
     const NSInteger machine = (NSInteger) [_titleViews indexOfObject:title];
-    title.nameButton.tag  = machine;
-    title.speedView.tag   = machine;
-    title.aloneButton.tag = machine;
+    title.nameButton.tag    = machine;
+    title.speedView.tag     = machine;
+    title.enlargeButton.tag = machine;
     [title.nameButton addTarget:self action:@selector(titleTapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
     [title.speedView addTarget:self action:@selector(titleTapped:) forControlEvents:UIControlEventTouchUpInside];
-    [title.aloneButton addTarget:self action:@selector(aloneTapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [title.enlargeButton addTarget:self action:@selector(enlargeTapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [title.reduceButton addTarget:self action:@selector(reduce) forControlEvents:UIControlEventPrimaryActionTriggered];
   }
 }
 
@@ -297,12 +299,19 @@ static const CGFloat        CARD_MARGINS = 8;
   [screen showBorderOf:_borderColor];
   [title showBorderOf:_borderColor];
   [title showFocused:focused];
-  [title showAlone:[self isAlone]];
-  [_cards[machine] showAlone:[self isAlone]];
+  [self offerTheSizesOf:(int) machine];
   if (shown) {
     screen.frame = PageGeometry::cgRectOf(placement.frameOf((int) machine));
     [self place:title ofMachine:(int) machine by:placement];
   }
+}
+
+- (void)offerTheSizesOf:(int)machine {
+  const BOOL larger  = _stage->canEnlarge();
+  const BOOL smaller = _stage->canReduce(machine);
+  const BOOL largest = _stage->isTheLargest(machine);
+  [_titleViews[(NSUInteger) machine] offerLarger:larger smaller:smaller largest:largest alone:[self isAlone]];
+  [_cards[(NSUInteger) machine] offerLarger:larger smaller:smaller largest:largest alone:[self isAlone]];
 }
 
 - (void)place:(AltoTitleView*)title ofMachine:(int)machine by:(const ScreenPlacement&)placement {
@@ -351,8 +360,17 @@ static const CGFloat        CARD_MARGINS = 8;
   [self showCard:card == _openCard ? nil : card];
 }
 
-- (void)aloneTapped:(UIButton*)alone {
-  _stage->toggleAlone((int) alone.tag);
+- (void)enlargeTapped:(UIButton*)enlarge {
+  [self enlargeMachine:(int) enlarge.tag];
+}
+
+- (void)enlargeMachine:(int)machine {
+  _stage->enlarge(machine);
+  [self showTheStage];
+}
+
+- (void)reduce {
+  _stage->reduce();
   [self showTheStage];
 }
 
@@ -368,10 +386,14 @@ static const CGFloat        CARD_MARGINS = 8;
   [self showCard:nil];
 }
 
-- (void)altoCardDidAskToShowAloneOrTheRoom:(AltoCardView*)card {
+- (void)altoCardDidAskToEnlarge:(AltoCardView*)card {
   [self showCard:nil];
-  _stage->toggleAlone((int) [_cards indexOfObject:card]);
-  [self showTheStage];
+  [self enlargeMachine:(int) [_cards indexOfObject:card]];
+}
+
+- (void)altoCardDidAskToReduce:(AltoCardView*)card {
+  [self showCard:nil];
+  [self reduce];
 }
 
 - (void)altoCardDidChangeSize:(AltoCardView*)card {
@@ -457,7 +479,14 @@ static const CGFloat        CARD_MARGINS = 8;
   if (_toldFocus != _stage->focused()) {
     [self closeTheCardOfTheAltoThatHadTheFocus];
     _toldFocus = _stage->focused();
+    [self showWhereTheFocusIs];
     [self.delegate roomScreensDidChangeFocus:self];
+  }
+}
+
+- (void)showWhereTheFocusIs {
+  if (!_showsTitles && _toldFocus.has_value()) {
+    [_screenViews[(NSUInteger) *_toldFocus] flashBorderOf:RoomPalette.accent];
   }
 }
 

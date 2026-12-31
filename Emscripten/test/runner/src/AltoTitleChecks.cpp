@@ -22,7 +22,7 @@ const std::string AltoTitleChecks::READ_TITLES          = R"js(() => {
       chart:   boxOf(title.querySelector('.bars')),
       bars:    Array.from(title.querySelectorAll('.bars .bar')).map(bar => Object.assign(boxOf(bar), { colour: getComputedStyle(bar).backgroundColor })),
       average: title.querySelector('.average') && boxOf(title.querySelector('.average')),
-      alone:   boxOf(title.querySelector('.alone'))
+      alone:   boxOf(title.querySelector('.enlarge'))
     };
   };
   window.interimThreeSpeeds = {
@@ -35,7 +35,7 @@ const std::string AltoTitleChecks::READ_TITLES          = R"js(() => {
   };
   window.interimTitleTold = (placed, isTurned, speeds) => {
     Module.onAltoSpeedBars(0, speeds);
-    titles[0].show({ shown: true, title: placed, sticker: null }, isTurned, false, false);
+    titles[0].show({ shown: true, title: placed, sticker: null, canEnlarge: true, canReduce: false, largest: false }, isTurned, false, false);
     return window.interimTitleOf(0);
   };
 })js";

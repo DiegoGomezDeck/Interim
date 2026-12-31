@@ -3,6 +3,7 @@
 #include "RoomJSON.hpp"
 #include "fakes/MachineFocusSpy.hpp"
 #include "host/room/ArrangementPages.hpp"
+#include "host/room/LargeAlto.hpp"
 #include "room/DeviceDrawing.hpp"
 #include "room/DeviceRack.hpp"
 #include "room/DrawingColors.hpp"
@@ -190,7 +191,7 @@ TEST_CASE("RoomStage draws no devices with their switch off, nor with an Alto al
   CHECK(stage.drawnDevices().empty());
   CHECK_FALSE(hasColor(DrawingColors::BLUE, stage.drawing()));
   stage.showWiring(true);
-  stage.focus(1);
+  LargeAlto::show(1, &stage);
   CHECK(stage.drawnDevices().size() == 8);
   stage.toggleAlone(1);
   CHECK(stage.drawnDevices().empty());

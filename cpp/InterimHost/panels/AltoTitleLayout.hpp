@@ -25,8 +25,11 @@ private:
 
   const PageSize _title;
   const double   _nameLength;
+  const bool     _hasBothArrows;
 
   double padding() const;
+
+  double iconsLength() const;
 
   double speedHeight() const;
 
@@ -36,6 +39,8 @@ private:
 
 public:
   AltoTitleLayout(const PageSize& title, double nameLength);
+
+  AltoTitleLayout(const PageSize& title, double nameLength, bool hasBothArrows);
 
   bool showsTheIcons() const;
 
@@ -56,6 +61,8 @@ public:
   PageRect figureFrame() const;
 
   PageRect aloneFrame() const;
+
+  PageRect reduceFrame() const;
 
   PageRect borderFrame(double width) const;
 

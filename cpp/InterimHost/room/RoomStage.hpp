@@ -37,7 +37,6 @@ private:
   AltoPage            _page;
   AltoPage            _window;
   RoomStop            _stop;
-  RoomStop            _stopWithFocus;
   RoomStop            _stopBeforeAlone;
   std::optional<int>  _focused;
   bool                _hasPanelButton;
@@ -183,6 +182,16 @@ public:
   void toggleAlone(int machine);
 
   void showOverview();
+
+  bool isTheLargest(int machine) const;
+
+  bool canEnlarge() const;
+
+  bool canReduce(int machine) const;
+
+  void enlarge(int machine);
+
+  void reduce();
 
   std::optional<int> focused() const;
 

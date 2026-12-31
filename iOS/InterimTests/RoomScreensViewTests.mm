@@ -290,19 +290,43 @@ static const CGFloat  ROUNDING      = 0.01;
   [self checkTitle:1];
 }
 
-- (void)testShowsAnAltoAloneOnBlackWithTheIconOfItsTitleAndTheRoomAgain {
-  [_view.titleViews[1].aloneButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+- (void)tapEnlargeOf:(NSUInteger)machine {
+  [_view.titleViews[machine].enlargeButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
   [_view layoutIfNeeded];
+}
+
+- (void)tapReduceOf:(NSUInteger)machine {
+  [_view.titleViews[machine].reduceButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [_view layoutIfNeeded];
+}
+
+- (void)testMakesAnAltoLargerThenShowsItAloneOnBlackWithTheArrowsOfItsTitleAndGoesBackTheSameWay {
+  [self tapEnlargeOf:1];
+  XCTAssertTrue(_stage->stop() == RoomStop::FILL);
+  XCTAssertEqual(_stage->focused().value_or(-1), 1);
+  [self tapEnlargeOf:1];
   XCTAssertTrue(_stage->stop() == RoomStop::ALONE);
   XCTAssertEqual(_firstScreen.alpha, 0);
   XCTAssertEqual(_view.titleViews[0].alpha, 0);
   XCTAssertEqual(_secondScreen.alpha, 1);
   XCTAssertEqualObjects(_view.backgroundColor, UIColor.blackColor);
+  XCTAssertTrue(_view.titleViews[1].enlargeButton.hidden);
   XCTAssertEqual(_recorder.changes, 1);
-  [_view.titleViews[1].aloneButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-  [_view layoutIfNeeded];
+  [self tapReduceOf:1];
+  XCTAssertTrue(_stage->stop() == RoomStop::FILL);
   XCTAssertEqual(_firstScreen.alpha, 1);
   XCTAssertEqualObjects(_view.backgroundColor, UIColor.clearColor);
+  [self tapReduceOf:1];
+  XCTAssertTrue(_stage->stop() == RoomStop::OVERVIEW);
+  XCTAssertEqual(_stage->focused().value_or(-1), 1);
+}
+
+- (void)testShowsTheBorderOfTheAltoThatTakesTheFocusForAMomentWhereNoTitleTellsIt {
+  [_view focusMachine:1];
+  XCTAssertEqual(_secondScreen.borderLayer.animationKeys.count, 0u);
+  _view.showsTitles = NO;
+  [_view focusMachine:0];
+  XCTAssertEqual(_firstScreen.borderLayer.animationKeys.count, 1u);
 }
 
 - (void)testOpensTheCardOfAnAltoWithItsTitleWithoutFocusingItAndClosesItWithTheTitleAgain {
@@ -318,19 +342,22 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertTrue(_secondCard.hidden);
 }
 
-- (void)testNamesEachDrawnAltoOnItsMonitorAndItsNameOpensItsCardWhichShowsItAlone {
+- (void)testNamesEachDrawnAltoOnItsMonitorAndItsNameOpensItsCardWhichMakesItLarger {
   _view.portrait = AltoPortrait::WITH_KEYBOARD;
   [_view layoutIfNeeded];
   XCTAssertFalse(_view.titleViews[1].stickerLabel.hidden);
   [self checkTitle:1];
   [self tapTheNameOf:1];
   XCTAssertEqual(_view.openCard, _secondCard);
-  [_secondCard.aloneButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertTrue(_secondCard.reduceButton.hidden);
+  [_secondCard.enlargeButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
   [_view layoutIfNeeded];
   XCTAssertNil(_view.openCard);
-  XCTAssertTrue(_stage->stop() == RoomStop::ALONE);
-  XCTAssertTrue(_view.titleViews[1].stickerLabel.hidden);
-  XCTAssertEqualObjects(_secondCard.aloneButton.tileTitle, @"Room");
+  XCTAssertTrue(_stage->stop() == RoomStop::FILL);
+  XCTAssertFalse(_secondCard.reduceButton.hidden);
+  [_secondCard.reduceButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [_view layoutIfNeeded];
+  XCTAssertTrue(_stage->stop() == RoomStop::OVERVIEW);
 }
 
 - (void)testDrawsTheAltosWithOneFocusedTooAndMarksItsName {
@@ -359,8 +386,8 @@ static const CGFloat  ROUNDING      = 0.01;
 
 - (void)testClosesTheCardOfAnAltoTheRoomNoLongerShows {
   [self tapTheNameOf:0];
-  [_view.titleViews[1].aloneButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-  [_view layoutIfNeeded];
+  [self tapEnlargeOf:1];
+  [self tapEnlargeOf:1];
   XCTAssertTrue(_firstCard.hidden);
 }
 
@@ -393,14 +420,14 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertTrue(_firstCard.hidden);
 }
 
-- (void)testClosesTheCardOfAnAltoThatLosesTheFocusWithAPinch {
+- (void)testKeepsTheCardOfTheAltoWithTheFocusOnAPinch {
   SpreadFake* fingers = [[SpreadFake alloc] init];
   fingers.middle      = [self middleOf:_firstScreen];
   [self move:fingers to:2];
   [self tapTheNameOf:0];
   [self move:fingers to:0.5];
-  XCTAssertFalse(_stage->focused().has_value());
-  XCTAssertNil(_view.openCard);
+  XCTAssertEqual(_stage->focused().value_or(-1), 0);
+  XCTAssertEqual(_view.openCard, _firstCard);
 }
 
 - (void)testKeepsTheCardOfAnAltoThatTakesTheFocus {
@@ -426,8 +453,9 @@ static const CGFloat  ROUNDING      = 0.01;
   [_view roomPinched:fingers];
   XCTAssertTrue(_stage->stop() == first);
   [self move:fingers to:0.5];
-  XCTAssertFalse(_stage->focused().has_value());
-  XCTAssertEqual(_recorder.changes, 2);
+  XCTAssertTrue(_stage->stop() == RoomStop::OVERVIEW);
+  XCTAssertEqual(_stage->focused().value_or(-1), 1);
+  XCTAssertEqual(_recorder.changes, 1);
 }
 
 - (void)testDrawsNoBorderInTheOverviewWithoutAChosenOne {
@@ -456,8 +484,8 @@ static const CGFloat  ROUNDING      = 0.01;
 
 - (void)testShowsAnAltoAloneOnTheColorItIsGiven {
   _view.aloneColor = UIColor.clearColor;
-  [_view.titleViews[1].aloneButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-  [_view layoutIfNeeded];
+  [self tapEnlargeOf:1];
+  [self tapEnlargeOf:1];
   XCTAssertEqualObjects(_view.backgroundColor, UIColor.clearColor);
 }
 
@@ -483,27 +511,39 @@ static const CGFloat  ROUNDING      = 0.01;
 
 - (void)testSaysNothingOfATapOnTheFocusedAlto {
   [_view tapAt:[self middleOf:_firstScreen]];
-  [_view layoutIfNeeded];
-  [_view tapAt:[self middleOf:_firstScreen]];
   XCTAssertEqual(_stage->focused().value_or(-1), 0);
-  XCTAssertEqual(_recorder.changes, 1);
+  XCTAssertEqual(_recorder.changes, 0);
 }
 
-- (void)testGoesBackToTheOverviewAndSaysSo {
-  [_view tapAt:[self middleOf:_secondScreen]];
+- (void)testGoesBackToTheOverviewWithTheFocusWhereItWas {
+  [self tapEnlargeOf:1];
   [_view showOverview];
-  XCTAssertFalse(_stage->focused().has_value());
-  XCTAssertEqual(_recorder.changes, 2);
+  XCTAssertTrue(_stage->stop() == RoomStop::OVERVIEW);
+  XCTAssertEqual(_stage->focused().value_or(-1), 1);
+  XCTAssertEqual(_recorder.changes, 1);
   [_view layoutIfNeeded];
   [self checkScreen:_secondScreen isAt:_stage->placement().frameOf(1)];
 }
 
-- (void)testGoesBackToTheOverviewAndSaysSoWhenADrawingOfTheAltosIsChosen {
+- (void)testGivesTheFocusToAnotherAltoInTheOverviewWhereItIsAndSaysSo {
   [_view tapAt:[self middleOf:_secondScreen]];
-  [_view choosePortrait:AltoPortrait::WHOLE];
-  XCTAssertFalse(_stage->focused().has_value());
-  XCTAssertTrue(_view.portrait == AltoPortrait::WHOLE);
+  [_view showOverview];
+  [_view layoutIfNeeded];
+  const CGRect place = _firstScreen.frame;
+  [_view tapAt:[self middleOf:_firstScreen]];
+  [_view layoutIfNeeded];
+  XCTAssertTrue(CGRectEqualToRect(_firstScreen.frame, place));
+  XCTAssertEqual(_stage->focused().value_or(-1), 0);
   XCTAssertEqual(_recorder.changes, 2);
+}
+
+- (void)testGoesBackToTheOverviewWithTheFocusWhereItWasWhenADrawingOfTheAltosIsChosen {
+  [self tapEnlargeOf:1];
+  [_view choosePortrait:AltoPortrait::WHOLE];
+  XCTAssertTrue(_stage->stop() == RoomStop::OVERVIEW);
+  XCTAssertEqual(_stage->focused().value_or(-1), 1);
+  XCTAssertTrue(_view.portrait == AltoPortrait::WHOLE);
+  XCTAssertEqual(_recorder.changes, 1);
 }
 
 - (void)testListensForTapsAndPinchesOnTheRoomButNotOnItsTitlesAndCards {

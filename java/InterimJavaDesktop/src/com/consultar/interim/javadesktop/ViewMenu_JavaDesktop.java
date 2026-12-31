@@ -48,9 +48,8 @@ public class ViewMenu_JavaDesktop {
       return _menu;
    }
 
-   public void showFocused(final boolean isFocused) {
-      _overview.setEnabled(isFocused);
-      _alone.setEnabled(isFocused);
+   public void showInTheOverview(final boolean isInTheOverview) {
+      _overview.setEnabled(!isInTheOverview);
    }
 
    public void showAlone(final boolean isAlone) {

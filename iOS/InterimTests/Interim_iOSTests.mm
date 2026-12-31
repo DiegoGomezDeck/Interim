@@ -436,7 +436,7 @@ static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
 - (void)testStartsARoomOfTwoAltosInTheOverviewShowingTheFirstAltosScreen {
   SteppedInterim_iOS interim(musicAndXmsmallRoom());
   XCTAssertEqual(interim.size(), 2);
-  XCTAssertFalse(interim.stage()->focused().has_value());
+  XCTAssertEqual(interim.stage()->focused().value_or(-1), 0);
   XCTAssertEqual(interim.shownMachine(), interim.machine(0));
   XCTAssertEqual(interim.screenView(), interim.machine(0)->screenView());
 }
@@ -499,13 +499,12 @@ static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
   XCTAssertEqual(interim.screenView(), interim.machine(1)->screenView());
   XCTAssertEqual(interim.panelInfoView(), panel);
   interim.stage()->showOverview();
-  XCTAssertEqual(interim.shownMachine(), interim.machine(0));
+  XCTAssertEqual(interim.shownMachine(), interim.machine(1));
 }
 
-- (void)testGivesOnePointerThatIsOfNoAltoInTheOverviewAndMovesTheMouseOfTheAltoTheRoomFocusesNowWithTheRoomLocked {
+- (void)testGivesOnePointerThatIsOfNoAltoAndMovesTheMouseOfTheAltoTheRoomFocusesNowWithTheRoomLocked {
   SteppedInterim_iOS interim(musicAndXmsmallRoom());
   Pointer*           pointer = interim.pointer();
-  XCTAssertFalse(interim.stage()->focused().has_value());
   XCTAssertNotEqual(pointer, interim.machine(0)->runSession()->session()->pointer());
   XCTAssertNotEqual(pointer, interim.machine(1)->runSession()->session()->pointer());
   interim.stage()->resize(IPAD_LANDSCAPE, IPAD_LANDSCAPE, PIXELS_PER_POINT);
@@ -600,9 +599,8 @@ static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
   }
 }
 
-- (void)testOffersTheCommandsOfTheFocusedAltoOnlyAndNoneInTheOverview {
+- (void)testOffersTheCommandsOfTheFocusedAltoOnlyInTheOverviewToo {
   SteppedInterim_iOS interim(twoStationsRoom());
-  XCTAssertEqual(interim.offeredCommands().size(), 0u);
   interim.stage()->resize(IPAD_LANDSCAPE, IPAD_LANDSCAPE, PIXELS_PER_POINT);
   XCTAssertTrue(interim.stage()->tap(middleOf(interim.stage()->placement().frameOf(1))));
   const std::vector<RunCommand>& given   = interim.machine(1)->run().commands();
@@ -611,7 +609,7 @@ static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
   XCTAssertEqual(offered.size(), given.size());
   XCTAssertEqual(offered.at(0).typed(), given.at(0).typed());
   interim.stage()->showOverview();
-  XCTAssertEqual(interim.offeredCommands().size(), 0u);
+  XCTAssertEqual(interim.offeredCommands().size(), given.size());
 }
 
 - (void)testShowsTheDescriptionOfTheRoomInThePanelAndEachAltoInACardOfItsOwn {

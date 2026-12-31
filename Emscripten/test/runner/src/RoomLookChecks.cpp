@@ -129,7 +129,7 @@ void RoomLookChecks::testPanelPaintsTheBackgroundOfAnAltoAlone(Report& report) c
 void RoomLookChecks::testPanelPutsABorderAroundEveryAltoAndTakesItAway(Report& report) const {
   const auto room    = this->room();
   const JSON screens = room->screenBoxes();
-  room->clickTheMiddleOf(screens[0]);
+  room->clickTheMiddleOf(screens[1]);
   const JSON focused = room->screenBoxes();
   const JSON atFirst = room->page().evaluate(BORDERS);
   room->page().waitForTimeout(MOVE_MILLIS);

@@ -75,7 +75,7 @@ image, which each platform has its own way for.
   Alto: running, at the speed its `SpeedMeter` measures, with a warning below real time, or where it halted.
   `SpeedBars` keeps the last 40 `Speed`s of an Alto, one a second, for the graph in its title: a bar each, as high as its
   part of real time, whether it is below real time, and the average of the newest ones. `SpeedBarsLayout`
-  places the bars that fit and their dots, and `AltoTitleLayout` the parts of a title: the name at its start, and at its end the bars that fit, the speed now and the icon; a short title gives the name two lines, and a shorter one leaves out the speed.
+  places the bars that fit and their dots, and `AltoTitleLayout` the parts of a title: the name at its start, and at its end the bars that fit, the speed now and the arrows of the size; a short title gives the name two lines, and a shorter one leaves out the speed.
 - Running (`session/`): `RealTimePacer` (the cycles a real Alto runs in the time since the previous frame), which the session asks
   the `Alto` to run; the `Alto` halts at what is not emulated yet, or at what its microcode does wrong (an undefined
   ALUF, BANKSEL 3, the disk's STROBE without SENDADR or INCRECNO past the last record), and keeps why: running it throws
@@ -140,17 +140,17 @@ image, which each platform has its own way for.
   and `GroupedDigits` sets the thousands apart.
 - Room (`room/`): `FocusableMachine`, what the focus of a room needs of each of its Altos: the `PacedInput` a host's
   input goes to, the `Pointer` that moves its mouse and the `AudioSink` it is heard through; `InterimSession` is one. `RoomFocus` holds which Alto of a room
-  is focused: in the overview none is, and the host's `input()` goes to `NoMachine` (Null Object), whose
+  is focused: until it is told, none is, and the host's `input()` goes to `NoMachine` (Null Object), whose
   `PacedInput` no Alto reads, its `pointer()` is a `NoPointer`, and no Alto is heard; `focus(machine)`, the Alto's index in the room, gives the host's
   `input()` and `pointer()` to that Alto only and connects the host's audio sink to it, the only Alto heard; the Alto it focused before
   is connected to a `NoAudioSink`, silent, and its `InputPacer` releases every key, mouse button and keyset key the
-  host held down on it (`releaseAll`), as if its keyboard and mouse were unplugged. `overview()` silences the focused Alto and gives the host's input to
-  `NoMachine` again, releasing what the host held down on the focused Alto. `pause()` gives the input and the pointer to `NoMachine` too, releasing the same, until `resume()`;
-  the focus may change meanwhile, and `paste(text)` reaches the focused Alto, which types it once its turns come. It starts with none focused: `RoomStage` is the one that starts a room of one Alto focused on it, so a run plays as it does alone. The web and iOS hosts start every run
+  host held down on it (`releaseAll`), as if its keyboard and mouse were unplugged. `pause()` gives the input and the pointer to
+  `NoMachine` again, releasing the same, until `resume()`;
+  the focus may change meanwhile, and `paste(text)` reaches the focused Alto, which types it once its turns come. It starts with none focused: `RoomStage` is the one that starts a room focused on its first Alto. The web and iOS hosts start every run
   as a room of one: they connect their audio output through a `RoomFocus` and their input devices ask it for the
   focused Alto's `input()` at each event; the iPad's `PointerMouse` moves the `RoomFocus`'s `pointer()`.
 - Room stage (`room/`): `RoomStage` holds what the web's `room.html` and the iOS app's `RoomScreensView` show of a room: the `RoomStop` (overview, whole pixels, fill, alone) and the
-  focused Alto. A tap focuses an Alto and does nothing on the focused one or a gap; `spread` and `pinch` go one stop, skipping one that shows
+  focused Alto, the first one at the start. A tap focuses an Alto without leaving the stop, so the large one is always the focused one, and does nothing on the focused one or a gap; `enlarge(machine)` and `reduce()`, the arrows of a title, go from the overview to fill and to alone, and back, straight to alone where fill shows it no larger, while `canEnlarge` and `canReduce` say which arrow an Alto has; `spread` and `pinch` go one stop, skipping one that shows
   the same as the stop they leave, as whole pixels do where they would not show the focused Alto 1.2 times as large as the overview: they fill the space there; `toggleAlone` shows one Alto alone and comes back; a room of one has no overview. It tells the room's
   `MachineFocus` of each change of focus. `placement()` is the `ScreenPlacement` of the stop, the frame and title of each Alto it shows, made by a
   `RoomArrangement` (Template Method: it tries the two `TitlePlace`s, `TitleAbove` and `TurnedTitle`, both as long as the short side of the screen, and keeps the one with larger screens, above
@@ -241,7 +241,7 @@ image, which each platform has its own way for.
   names and `Origins` does not know fails `PackOriginsTest`.
 - Lobby (`panels/`): `BackToLobby` is what both hosts ask before they go back to the lobby and switch off the Alto of a run or the Altos of a
   room: the question, its warning and the title of its button. `PowerOffQuestion` is what they ask, in the same way, before they power off one Alto from its card.
-- Texts that both hosts show: `StartText` (where to start a demo) and `AloneText` (`panels/`), `ActivityText` (`activity/`), and `HaltText` (`log/`), which the log and the page of the web share.
+- Texts that both hosts show: `StartText` (where to start a demo), `SizeText` and, for Java, `AloneText` (`panels/`), `ActivityText` (`activity/`), and `HaltText` (`log/`), which the log and the page of the web share.
 - Runs: the run files and their lists are in `cpp/InterimShared` (`Run`, `RunJSON`, `RunCatalogue`,
   `RunText`). `RunCommandsCaption` (`panels/`) captions the button that types a run's commands: `Type` and the text of the one
   command, or how many there are to choose from in a menu. A run's `system` is kept as a name, which `SystemName` turns

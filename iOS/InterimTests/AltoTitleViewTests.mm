@@ -80,14 +80,13 @@ static const CGFloat ROUNDING = 0.01;
   XCTAssertNil(_title.nameButton.configuration.image);
   XCTAssertTrue(_title.shortNameLabel.hidden);
   XCTAssertTrue(_title.speedView.hidden);
-  XCTAssertTrue(_title.aloneButton.hidden);
   XCTAssertTrue(_title.borderView.hidden);
   XCTAssertEqualObjects(_title.backgroundColor, UIColor.clearColor);
   XCTAssertEqualObjects(_title.nameButton.accessibilityLabel, @"101 Alto II XM");
   [_title placeIn:ABOVE turned:NO];
   [_title layoutIfNeeded];
   XCTAssertTrue(_title.stickerLabel.hidden);
-  XCTAssertFalse(_title.aloneButton.hidden);
+  XCTAssertFalse(_title.enlargeButton.hidden);
   XCTAssertFalse(_title.borderView.hidden);
   XCTAssertNotNil(_title.nameButton.configuration.image);
 }
@@ -109,7 +108,7 @@ static const CGFloat ROUNDING = 0.01;
   [_title placeIn:ABOVE turned:NO];
   [_title layoutIfNeeded];
   XCTAssertEqual(CGRectGetMinX(_title.nameButton.frame), 10);
-  XCTAssertEqualWithAccuracy(CGRectGetMaxX(_title.aloneButton.frame), 400, ROUNDING);
+  XCTAssertEqualWithAccuracy(CGRectGetMaxX(_title.enlargeButton.frame), 400, ROUNDING);
 }
 
 - (void)testTurnsOnTheLeftOfItsScreenFromTheTopReadingUpwards {
@@ -122,7 +121,7 @@ static const CGFloat ROUNDING = 0.01;
   XCTAssertEqualWithAccuracy(CGRectGetHeight(_title.frame), 400, ROUNDING);
   [_title layoutIfNeeded];
   const CGRect name  = [_title convertRect:_title.nameButton.frame toView:page];
-  const CGRect alone = [_title convertRect:_title.aloneButton.frame toView:page];
+  const CGRect alone = [_title convertRect:_title.enlargeButton.frame toView:page];
   XCTAssertGreaterThan(CGRectGetMidY(name), CGRectGetMidY(alone));
 }
 
@@ -130,7 +129,7 @@ static const CGFloat ROUNDING = 0.01;
   [_title placeIn:ON_LEFT turned:YES];
   [_title layoutIfNeeded];
   XCTAssertGreaterThanOrEqual(CGRectGetMinX(_title.speedView.frame), CGRectGetMaxX(_title.nameButton.frame));
-  XCTAssertEqualWithAccuracy(CGRectGetMaxX(_title.speedView.frame), CGRectGetMinX(_title.aloneButton.frame), ROUNDING);
+  XCTAssertEqualWithAccuracy(CGRectGetMaxX(_title.speedView.frame), CGRectGetMinX(_title.enlargeButton.frame), ROUNDING);
 }
 
 - (void)testShowsTheSpeedAfterTheWholeNameInTheTitleOfAnAltoOfARoomOfSix {
@@ -146,13 +145,13 @@ static const CGFloat ROUNDING = 0.01;
   [_title placeIn:CGRectMake(100, 50, 220, 38) turned:NO];
   [_title layoutIfNeeded];
   XCTAssertTrue(_title.speedView.hidden);
-  XCTAssertFalse(_title.aloneButton.hidden);
+  XCTAssertFalse(_title.enlargeButton.hidden);
 }
 
 - (void)testShowsOnlyTheNameInTwoLinesOverAThumbnail {
   [_title placeIn:CGRectMake(100, 50, 140, 38) turned:NO];
   [_title layoutIfNeeded];
-  XCTAssertTrue(_title.aloneButton.hidden);
+  XCTAssertTrue(_title.enlargeButton.hidden);
   XCTAssertNil(_title.nameButton.configuration.image);
   XCTAssertFalse(_title.shortNameLabel.hidden);
   [_title placeIn:ABOVE turned:NO];
@@ -195,10 +194,44 @@ static const CGFloat ROUNDING = 0.01;
   XCTAssertEqualObjects(_title.nameButton.configuration.baseForegroundColor, UIColor.whiteColor);
 }
 
-- (void)testSaysWhatItsIconDoes {
-  XCTAssertEqualObjects(_title.aloneButton.accessibilityLabel, @"Show only this Alto");
-  [_title showAlone:YES];
-  XCTAssertEqualObjects(_title.aloneButton.accessibilityLabel, @"Show the room again");
+- (void)testSaysWhatItsArrowsDo {
+  XCTAssertEqualObjects(_title.enlargeButton.accessibilityLabel, @"Make this Alto larger");
+  [_title offerLarger:YES smaller:YES largest:YES alone:NO];
+  XCTAssertEqualObjects(_title.enlargeButton.accessibilityLabel, @"Show only this Alto");
+  XCTAssertEqualObjects(_title.reduceButton.accessibilityLabel, @"Show every Alto as large as the others");
+  [_title offerLarger:NO smaller:YES largest:YES alone:YES];
+  XCTAssertEqualObjects(_title.reduceButton.accessibilityLabel, @"Show the room again");
+}
+
+- (void)testHasBothArrowsAtItsEndForAnAltoThatCanBeMadeLargerAndSmallerAndOneInTheirPlaceForTheRest {
+  [_title placeIn:ABOVE turned:NO];
+  [_title layoutIfNeeded];
+  XCTAssertTrue(_title.reduceButton.hidden);
+  [_title offerLarger:YES smaller:YES largest:YES alone:NO];
+  [_title layoutIfNeeded];
+  XCTAssertFalse(_title.reduceButton.hidden);
+  XCTAssertEqualWithAccuracy(CGRectGetMaxX(_title.enlargeButton.frame), 400, ROUNDING);
+  XCTAssertEqualWithAccuracy(CGRectGetMaxX(_title.reduceButton.frame), CGRectGetMinX(_title.enlargeButton.frame), ROUNDING);
+  XCTAssertEqualWithAccuracy(CGRectGetMaxX(_title.speedView.frame), CGRectGetMinX(_title.reduceButton.frame), ROUNDING);
+  [_title offerLarger:NO smaller:YES largest:YES alone:YES];
+  [_title layoutIfNeeded];
+  XCTAssertTrue(_title.enlargeButton.hidden);
+  XCTAssertEqualWithAccuracy(CGRectGetMaxX(_title.reduceButton.frame), 400, ROUNDING);
+}
+
+- (void)testHasItsArrowsAtBothSidesOfItsNameOnAMonitorAndNoneOnASmallOne {
+  [_title offerLarger:YES smaller:YES largest:YES alone:NO];
+  [_title stickOn:CGRectMake(100, 50, 310, 385)];
+  [_title layoutIfNeeded];
+  XCTAssertFalse(_title.reduceButton.hidden);
+  XCTAssertFalse(_title.enlargeButton.hidden);
+  XCTAssertLessThan(CGRectGetMidX(_title.reduceButton.frame), CGRectGetMinX(_title.stickerLabel.frame));
+  XCTAssertGreaterThan(CGRectGetMidX(_title.enlargeButton.frame), CGRectGetMaxX(_title.stickerLabel.frame));
+  XCTAssertTrue(CGRectContainsRect(_title.bounds, _title.enlargeButton.frame));
+  [_title stickOn:CGRectMake(100, 50, 124, 154)];
+  [_title layoutIfNeeded];
+  XCTAssertTrue(_title.reduceButton.hidden);
+  XCTAssertTrue(_title.enlargeButton.hidden);
 }
 
 - (void)testDrawsABorderOfTheChosenColorAroundItAndTakesItAwayWithNoColor {

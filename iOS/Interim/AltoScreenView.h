@@ -34,4 +34,6 @@ class AltoScreen;
 
 - (void)showBorderOf:(UIColor*)color;
 
+- (void)flashBorderOf:(UIColor*)color;
+
 @end

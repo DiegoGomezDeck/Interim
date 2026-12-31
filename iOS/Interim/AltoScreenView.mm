@@ -17,6 +17,10 @@ static const CGFloat BORDER_WIDTH   = 2;
 static const CGFloat POWER_RADIUS   = 10;
 static const CGFloat POWER_SIZE     = 15;
 static const CGFloat POWER_SMALLEST = 0.5;
+static const CGFloat FLASH_WIDTH    = 3;
+
+static const CFTimeInterval FLASH_SECONDS = 1;
+static NSString* const      FLASH         = @"flash";
 
 @implementation AltoScreenView {
   CGSize                           _size;
@@ -109,6 +113,19 @@ static const CGFloat POWER_SMALLEST = 0.5;
     self.borderLayer.borderWidth = color == nil ? 0 : BORDER_WIDTH;
   }];
   [self setNeedsLayout];
+}
+
+- (void)flashBorderOf:(UIColor*)color {
+  CABasicAnimation* colored = [CABasicAnimation animationWithKeyPath:@"borderColor"];
+  CABasicAnimation* wide    = [CABasicAnimation animationWithKeyPath:@"borderWidth"];
+  CAAnimationGroup* flash   = [CAAnimationGroup animation];
+  colored.fromValue = (id) color.CGColor;
+  colored.toValue   = (id) color.CGColor;
+  wide.fromValue    = @(FLASH_WIDTH);
+  wide.toValue      = @(FLASH_WIDTH);
+  flash.animations  = @[colored, wide];
+  flash.duration    = FLASH_SECONDS;
+  [_borderLayer addAnimation:flash forKey:FLASH];
 }
 
 - (void)placeAgain {

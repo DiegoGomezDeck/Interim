@@ -44,7 +44,7 @@
       #roomScreens { position: relative; flex: 1; min-width: 0; min-height: 0; outline: none; touch-action: none; }
       #roomScreens > canvas { position: absolute; display: block; image-rendering: pixelated; cursor: none; background: #fff; }
       #roomScreens > canvas.splash { background: #fff url(splash.png) center / contain no-repeat; image-rendering: auto; }
-      #roomScreens.overview > canvas, #roomScreens > canvas.thumbnail { cursor: pointer; }
+      #roomScreens.overview > canvas:not(.focused), #roomScreens > canvas.thumbnail { cursor: pointer; }
       #roomScreens .away { visibility: hidden; }
       #roomBackdrop { position: fixed; inset: 0; background: var(--ground, var(--room-color)); image-rendering: pixelated; opacity: 0; pointer-events: none; }
       #roomScreens.alone { z-index: 5; }
@@ -71,7 +71,7 @@
       .altoTitle .label:has(> .snapshot:not(:empty)) { line-height: 17px; }
       .altoTitle.brief .label { display: -webkit-box; -webkit-box-orient: block-axis; -webkit-line-clamp: 2; font-size: 12px; line-height: 15px; white-space: normal; }
       .altoTitle .speed { display: flex; flex: none; align-items: center; gap: 6px; block-size: 28px; margin-inline-start: auto; padding-inline: 8px; border-radius: 6px; background: var(--background); color: var(--accent); font-size: 12px; font-weight: 400; line-height: 16px; font-variant-numeric: tabular-nums; }
-      .altoTitle .speed.unmeasured, .altoTitle.speedless .speed, .altoTitle.tiny .icon, .altoTitle.tiny .alone { display: none; }
+      .altoTitle .speed.unmeasured, .altoTitle.speedless .speed, .altoTitle.tiny:not(.sticker) .icon, .altoTitle.tiny:not(.sticker) .arrow, .altoTitle .arrow[hidden] { display: none; }
       .altoTitle .bars { position: relative; display: flex; align-items: flex-end; justify-content: flex-end; gap: 1px; block-size: 14px; }
       .altoTitle .withoutBars .bars { display: none; }
       .altoTitle .bar { flex: none; inline-size: 2px; background: var(--accent); }
@@ -79,7 +79,7 @@
       .altoTitle .average { position: absolute; inset-inline: 0; border-block-end: 1px dotted #fff; }
       .altoTitle .figure { inline-size: 34px; text-align: end; }
       .altoTitle .figure.slow { color: var(--danger); }
-      .altoTitle .alone { flex: none; justify-content: center; inline-size: 44px; }
+      .altoTitle .arrow { flex: none; justify-content: center; inline-size: 44px; }
       .altoTitle .icon { width: 18px; height: 18px; }
       .altoTitle.tiny .name { padding-inline-start: 4px; }
       .altoTitle.tiny .label { margin-inline-end: 4px; }
@@ -87,7 +87,10 @@
       .altoTitle.sticker .name { position: relative; padding: 0; color: #121417; }
       .altoTitle.sticker .label { position: absolute; left: 50%; display: block; transform: translateX(-50%); box-sizing: border-box; margin: 0; padding: 0 6px; border-radius: 2px; background: #fbf9f2; box-shadow: inset 0 0 0 0.7px #121417; font-weight: 600; white-space: nowrap; }
       .altoTitle.sticker.focused .label { background: var(--accent); }
-      .altoTitle.sticker :is(.icon, .speed, .alone, .snapshot) { display: none; }
+      .altoTitle.sticker :is(.name .icon, .speed, .snapshot), .altoTitle.sticker.withoutArrows .arrow { display: none; }
+      .altoTitle.sticker .arrow { position: absolute; inset-block: 0; }
+      .altoTitle.sticker .arrow .icon { position: absolute; box-sizing: border-box; padding: 2px; border: 1px solid #121417; border-radius: 25%; background: #fbf9f2; color: #121417; }
+      .altoTitle.sticker.focused .arrow .icon { background: var(--accent); }
       #roomScreens.withoutTitles .altoTitle:not(:hover, :focus-within) { opacity: 0; }
       @media (hover: none) {
         #roomScreens.withoutTitles .altoTitle { pointer-events: none; }
@@ -403,6 +406,7 @@
       var LOCAL_PACKS   = "from-your-computer/";
       var CARD_MARGINS  = 8;
       var LEAST_CARD    = 400;
+      var FOCUS_MILLIS  = 1000;
       var NO_ROOM_TEXT  = "No room: choose one in the Lobby, or open one there from your computer.";
       var WORKER_SCRIPT = "room-worker.js";
       var THREADS       = "threads";
@@ -550,8 +554,8 @@
           canvas.className = "splash";
           canvas.width     = 606;
           canvas.height    = 808;
-          titles[machine]  = AltoTitle(machine, labels[machine], startedFrom.name, toggleCard, toggleAlone);
-          cards[machine]   = AltoCard(machine, labels[machine], machineRuns[machine], count > 1, startedFrom === FROM_SCRATCH, startedFrom.name, { type: typeOn, toggleAlone: toggleAloneFromTheCard, goToTheTurn: goToTheTurn, power: powerOnOrAsk, ask: askTheAlto, changePack: changePack, saveTheScreen: saveTheScreen, close: closeTheCard });
+          titles[machine]  = AltoTitle(machine, labels[machine], startedFrom.name, toggleCard, enlarge, reduce);
+          cards[machine]   = AltoCard(machine, labels[machine], machineRuns[machine], count > 1, startedFrom === FROM_SCRATCH, startedFrom.name, { type: typeOn, enlarge: enlargeFromTheCard, reduce: reduceFromTheCard, goToTheTurn: goToTheTurn, power: powerOnOrAsk, ask: askTheAlto, changePack: changePack, saveTheScreen: saveTheScreen, close: closeTheCard });
           offs[machine]    = AltoOff(machine, labels[machine], powerOn);
           screens.append(canvas, offs[machine].element, titles[machine].element, cards[machine].element);
         }
@@ -683,21 +687,28 @@
         }
       }
 
+      function showWhereTheFocusGoes(focused) {
+        var hasMoved = focusedLast !== NOT_FOCUSED && focused !== focusedLast;
+        if (hasMoved && document.getElementById("roomScreens").classList.contains("withoutTitles")) {
+          screenCanvases()[focused].animate({ outline: ["2px solid var(--accent)", "2px solid var(--accent)"] }, FOCUS_MILLIS);
+        }
+      }
+
       function placeTheRoom() {
         var placement  = Module.roomPlacement();
         var focused    = placement.focused;
-        var isOverview = focused === NOT_FOCUSED;
+        var isOverview = placement.overview;
         var screens    = document.getElementById("roomScreens");
         screenCanvases().forEach(function(canvas, machine) {
           placeCanvas(canvas, placement.machines[machine], machine === focused, !isOverview && machine !== focused);
           placeTitle(titles[machine], placement.machines[machine], machine === focused, placement.alone);
-          cards[machine].showAlone(placement.alone);
+          cards[machine].showSizes(placement.machines[machine], placement.alone);
           placeOff(offs[machine], placement.machines[machine], machine === focused);
         });
         screens.classList.toggle("overview", isOverview);
         screens.classList.toggle("alone", placement.alone);
         document.getElementById("roomOverview").disabled = isOverview;
-        enableMouseButtons(!isOverview);
+        enableMouseButtons(focused !== NOT_FOCUSED);
         drawing.show(placement.drawing, roomRect);
         drawnDevices.show(placement.drawnDevices, roomRect);
         schematic.show(placement.schematic, roomRect);
@@ -705,6 +716,7 @@
         doverSheets.place(placement.printedSheets, roomRect);
         typedPaper.place(placement.typingPlaces, roomRect);
         placeThePanelButton(placement.panelButton);
+        showWhereTheFocusGoes(focused);
         closeTheCardOnceItsAltoLosesTheFocus(focused);
         placeTheCard(placement);
       }
@@ -762,15 +774,26 @@
         placeTheCard(Module.roomPlacement());
       }
 
-      function toggleAlone(machine) {
-        Module.toggleRoomAlone(machine);
+      function enlarge(machine) {
+        Module.enlargeInTheRoom(machine);
         moveTheRoom();
         giveTheAltoTheKeyboard();
       }
 
-      function toggleAloneFromTheCard(machine) {
+      function reduce() {
+        Module.reduceInTheRoom();
+        moveTheRoom();
+        giveTheAltoTheKeyboard();
+      }
+
+      function enlargeFromTheCard(machine) {
         closeTheCard();
-        toggleAlone(machine);
+        enlarge(machine);
+      }
+
+      function reduceFromTheCard() {
+        closeTheCard();
+        reduce();
       }
 
       function typeOn(machine, typed) {
@@ -1076,8 +1099,12 @@
         sendToTheFocusedAlto({ kind: "mouseUp", button: button });
       }
 
+      function notePointer(event) {
+        isAFinger = event.pointerType === "touch";
+      }
+
       function takeMouseMove(event) {
-        if (isInTheControls(event.target)) {
+        if (isAFinger || isInTheControls(event.target)) {
           return;
         }
         event.preventDefault();
@@ -1136,6 +1163,8 @@
         screens.addEventListener("keydown", takeKey("keyDown"), true);
         screens.addEventListener("keyup", takeKey("keyUp"), true);
         screens.addEventListener("mousedown", takeMouseButton("mouseDown"), true);
+        screens.addEventListener("pointerdown", notePointer, true);
+        screens.addEventListener("pointermove", notePointer, true);
         screens.addEventListener("mousemove", takeMouseMove, true);
         screens.addEventListener("touchstart", takeTouch("touchBegan"), { passive: false });
         screens.addEventListener("touchmove", takeTouch("touchMoved"), { passive: false });
@@ -1384,7 +1413,11 @@
           document.exitPointerLock();
         }
         Module.showRoomOverview();
+        closeTheCard();
         moveTheRoom();
+        if (Module.roomFocused() !== NOT_FOCUSED) {
+          giveTheAltoTheKeyboard();
+        }
       }
 
       function askToGoBackToTheLobby(event) {
@@ -1439,6 +1472,7 @@
       var powering               = PowerQuestion(document.getElementById("powerQuestion"), powerOff);
       var pausing                = RoomPause(document.getElementById("roomPause"), document.getElementById("roomPaused"), pauseOrResume);
       var focusingPress          = false;
+      var isAFinger              = false;
       var runtime                = {};
       var pageLog                = PageLog();
       var log                    = null;

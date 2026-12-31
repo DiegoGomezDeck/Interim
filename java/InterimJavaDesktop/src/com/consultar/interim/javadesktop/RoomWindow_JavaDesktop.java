@@ -222,7 +222,7 @@ public final class RoomWindow_JavaDesktop implements RoomControlsView_JavaDeskto
    public void stageChanged() {
       showTheTitle();
       showTheMachine();
-      _viewMenu.showFocused(shownMachine() != null);
+      _viewMenu.showInTheOverview(_panel.isInTheOverview());
       _viewMenu.showAlone(_panel.isAlone());
       _side.followTheFocus(shownMachine());
       for (int machine = 0; machine < _titles.size(); machine++) {

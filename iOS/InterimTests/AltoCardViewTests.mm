@@ -18,7 +18,8 @@ static const CGSize ALTO_SCREEN = { 606, 808 };
 
 @property(nonatomic, readonly) NSNumber* power;
 @property(nonatomic, readonly) NSInteger closes;
-@property(nonatomic, readonly) NSInteger alones;
+@property(nonatomic, readonly) NSInteger enlarged;
+@property(nonatomic, readonly) NSInteger reduced;
 @property(nonatomic, readonly) NSInteger halts;
 @property(nonatomic, readonly) NSInteger sizes;
 
@@ -34,8 +35,12 @@ static const CGSize ALTO_SCREEN = { 606, 808 };
   _closes++;
 }
 
-- (void)altoCardDidAskToShowAloneOrTheRoom:(AltoCardView*)card {
-  _alones++;
+- (void)altoCardDidAskToEnlarge:(AltoCardView*)card {
+  _enlarged++;
+}
+
+- (void)altoCardDidAskToReduce:(AltoCardView*)card {
+  _reduced++;
 }
 
 - (void)altoCardDidShowHalt:(AltoCardView*)card {
@@ -231,14 +236,19 @@ static const CGSize ALTO_SCREEN = { 606, 808 };
   XCTAssertTrue(automatic.powerButton.hidden);
 }
 
-- (void)testAsksToShowItsAltoAloneAndOnceItIsAloneTheRoomAgain {
-  XCTAssertEqualObjects(_card.aloneButton.tileTitle, @"Alone");
-  XCTAssertEqualObjects(_card.aloneButton.accessibilityLabel, @"Show only this Alto");
-  [_card.aloneButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-  XCTAssertEqual(_recorder.alones, 1);
-  [_card showAlone:YES];
-  XCTAssertEqualObjects(_card.aloneButton.tileTitle, @"Room");
-  XCTAssertEqualObjects(_card.aloneButton.accessibilityLabel, @"Show the room again");
+- (void)testAsksForItsAltoLargerOrSmallerWithTheTilesThatDoSomethingNow {
+  XCTAssertEqualObjects(_card.enlargeButton.tileTitle, @"Larger");
+  XCTAssertEqualObjects(_card.reduceButton.tileTitle, @"Smaller");
+  XCTAssertTrue(_card.reduceButton.hidden);
+  [_card offerLarger:YES smaller:YES largest:YES alone:NO];
+  XCTAssertFalse(_card.reduceButton.hidden);
+  XCTAssertEqualObjects(_card.enlargeButton.accessibilityLabel, @"Show only this Alto");
+  [_card.enlargeButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [_card.reduceButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertEqual(_recorder.enlarged, 1);
+  XCTAssertEqual(_recorder.reduced, 1);
+  [_card offerLarger:NO smaller:YES largest:YES alone:YES];
+  XCTAssertTrue(_card.enlargeButton.hidden);
 }
 
 - (void)testNamesTheSnapshotThatItsAltoStartedFrom {

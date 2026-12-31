@@ -11,7 +11,8 @@ class Speed;
 @property(nonatomic, readonly) UILabel*       shortNameLabel;
 @property(nonatomic, readonly) UILabel*       stickerLabel;
 @property(nonatomic, readonly) AltoSpeedView* speedView;
-@property(nonatomic, readonly) UIButton*      aloneButton;
+@property(nonatomic, readonly) UIButton*      enlargeButton;
+@property(nonatomic, readonly) UIButton*      reduceButton;
 
 - (instancetype)initWithLabel:(NSString*)label NS_DESIGNATED_INITIALIZER;
 
@@ -29,7 +30,7 @@ class Speed;
 
 - (void)showFocused:(BOOL)focused;
 
-- (void)showAlone:(BOOL)alone;
+- (void)offerLarger:(BOOL)larger smaller:(BOOL)smaller largest:(BOOL)largest alone:(BOOL)alone;
 
 - (void)showSpeed:(const Speed&)speed;
 

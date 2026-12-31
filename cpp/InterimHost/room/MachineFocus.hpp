@@ -9,8 +9,6 @@ public:
 
   virtual void focus(int machine) = 0;
 
-  virtual void overview() = 0;
-
 };
 
 

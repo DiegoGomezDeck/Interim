@@ -7,8 +7,20 @@
 
 AltoTitleLayout::AltoTitleLayout(const PageSize& title, double nameLength) :
   _title(title),
-  _nameLength(nameLength)
+  _nameLength(nameLength),
+  _hasBothArrows(false)
 {
+}
+
+AltoTitleLayout::AltoTitleLayout(const PageSize& title, double nameLength, bool hasBothArrows) :
+  _title(title),
+  _nameLength(nameLength),
+  _hasBothArrows(hasBothArrows)
+{
+}
+
+double AltoTitleLayout::iconsLength() const {
+  return _hasBothArrows ? 2 * ICON_LENGTH : ICON_LENGTH;
 }
 
 bool AltoTitleLayout::showsTheIcons() const {
@@ -24,7 +36,7 @@ double AltoTitleLayout::padding() const {
 }
 
 int AltoTitleLayout::bars() const {
-  const double withoutBars = PADDING + _nameLength + PADDING + SPEED_PADDING + FIGURE_GAP + FIGURE_LENGTH + SPEED_PADDING + ICON_LENGTH;
+  const double withoutBars = PADDING + _nameLength + PADDING + SPEED_PADDING + FIGURE_GAP + FIGURE_LENGTH + SPEED_PADDING + iconsLength();
   const double free        = _title.width() - withoutBars;
   return showsTheSpeed() ? std::clamp(SharedConversions::truncated((free + BAR_GAP) / (BAR_WIDTH + BAR_GAP)), 0, MOST_BARS) : 0;
 }
@@ -58,7 +70,7 @@ PageRect AltoTitleLayout::linesFrame() const {
 }
 
 PageRect AltoTitleLayout::speedFrame() const {
-  return PageRect(aloneFrame().minX() - speedLength(), SPEED_MARGIN, speedLength(), speedHeight());
+  return PageRect(reduceFrame().minX() - speedLength(), SPEED_MARGIN, speedLength(), speedHeight());
 }
 
 PageRect AltoTitleLayout::barsFrame() const {
@@ -72,6 +84,12 @@ PageRect AltoTitleLayout::figureFrame() const {
 PageRect AltoTitleLayout::aloneFrame() const {
   const double length = showsTheIcons() ? ICON_LENGTH : 0;
   return PageRect(_title.width() - length, 0, length, _title.height());
+}
+
+PageRect AltoTitleLayout::reduceFrame() const {
+  const PageRect alone  = aloneFrame();
+  const double   length = _hasBothArrows ? alone.width() : 0;
+  return PageRect(alone.minX() - length, 0, length, _title.height());
 }
 
 PageRect AltoTitleLayout::borderFrame(double width) const {

@@ -26,12 +26,12 @@ static void putOn(const AltoPage& page, double pixelsPerPoint, RoomStage* stage)
   stage->resize(page.rect(), page.rect(), pixelsPerPoint);
 }
 
-TEST_CASE("RoomStage starts a room of two or more in the overview, none focused, and a room of one with its Alto filling the page") {
+TEST_CASE("RoomStage starts a room of two or more in the overview, its first Alto focused, and a room of one with its Alto filling the page") {
   MachineFocusSpy focus;
   RoomStage       two(&focus, 2, ALTO);
   putOn(IPAD_PORTRAIT, 2, &two);
   CHECK(two.stop() == RoomStop::OVERVIEW);
-  CHECK_FALSE(two.focused().has_value());
+  CHECK(two.focused() == 0);
   CHECK(two.placement() == OverviewArrangement(IPAD_PORTRAIT, 2).placement());
 
   RoomStage one(&focus, 1, ALTO);
@@ -42,10 +42,11 @@ TEST_CASE("RoomStage starts a room of two or more in the overview, none focused,
   CHECK(focus.focuses().empty());
 }
 
-TEST_CASE("RoomStage focuses the Alto a tap is on as large as it can, and moves the focus to a thumbnail tapped; a tap on the focused one or in a gap does nothing") {
+TEST_CASE("RoomStage moves the focus to a thumbnail tapped, which takes the place of the large one; a tap on the focused one or in a gap does nothing") {
   MachineFocusSpy focus;
   RoomStage       stage(&focus, 3, ALTO);
   putOn(IPAD_PORTRAIT, 2, &stage);
+  stage.enlarge(0);
   CHECK(stage.tap(middleOf(stage.placement().frameOf(1))));
   CHECK(stage.focused() == 1);
   CHECK(stage.stop() == RoomStop::FILL);
@@ -79,7 +80,8 @@ TEST_CASE("RoomStage goes one stop with each spread: the Alto under the fingers 
   CHECK(stage.pinch());
   CHECK(stage.stop() == RoomStop::OVERVIEW);
   CHECK_FALSE(stage.pinch());
-  CHECK(focus.focuses() == std::vector<int>({ 2, MachineFocusSpy::OVERVIEW }));
+  CHECK(stage.focused() == 2);
+  CHECK(focus.focuses() == std::vector<int>({ 2 }));
 }
 
 TEST_CASE("RoomStage skips the stop that shows the same as the one it leaves, whole pixels and filling on an iPad in landscape") {
@@ -116,27 +118,97 @@ TEST_CASE("RoomStage has no overview for a room of one: a pinch at whole pixels 
   CHECK(stage.focused() == 0);
 }
 
-TEST_CASE("RoomStage keeps whole pixels when the focus moves, and when an Alto is tapped again after the overview") {
+TEST_CASE("RoomStage keeps whole pixels when the focus moves to another Alto, which takes the place of the large one") {
   MachineFocusSpy focus;
   RoomStage       stage(&focus, 3, ALTO);
   putOn(IPAD_PORTRAIT, 2, &stage);
   stage.spread(middleOf(stage.placement().frameOf(0)));
   CHECK(stage.focus(1));
   CHECK(stage.stop() == RoomStop::WHOLE_PIXELS);
-  stage.showOverview();
-  CHECK(stage.focus(2));
-  CHECK(stage.stop() == RoomStop::WHOLE_PIXELS);
+  CHECK(stage.isTheLargest(1));
+}
+
+TEST_CASE("RoomStage gives the focus to the Alto tapped in the overview, where it is, none of them larger") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 3, ALTO);
+  putOn(IPAD_LANDSCAPE, 2, &stage);
+  const ScreenPlacement overview = stage.placement();
+  CHECK(stage.tap(middleOf(overview.frameOf(2))));
+  CHECK(stage.focused() == 2);
+  CHECK(stage.stop() == RoomStop::OVERVIEW);
+  CHECK(stage.placement() == overview);
+  CHECK_FALSE(stage.tap(middleOf(overview.frameOf(2))));
+  CHECK(focus.focuses() == std::vector<int>({ 2 }));
+}
+
+TEST_CASE("RoomStage enlarges an Alto one step at a time, with the focus: the largest, then alone; and reduces it back to the overview, where it keeps the focus") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 3, ALTO);
+  putOn(IPAD_PORTRAIT, 2, &stage);
+  CHECK_FALSE(stage.canReduce(0));
+  stage.enlarge(1);
+  CHECK(stage.stop() == RoomStop::FILL);
+  CHECK(stage.isTheLargest(1));
+  CHECK(stage.canReduce(1));
+  CHECK_FALSE(stage.canReduce(0));
+  CHECK(stage.canEnlarge());
+  stage.enlarge(1);
+  CHECK(stage.stop() == RoomStop::ALONE);
+  CHECK_FALSE(stage.canEnlarge());
+  stage.enlarge(1);
+  CHECK(stage.stop() == RoomStop::ALONE);
+  CHECK(stage.canReduce(1));
+  stage.reduce();
+  CHECK(stage.stop() == RoomStop::FILL);
+  stage.reduce();
+  CHECK(stage.stop() == RoomStop::OVERVIEW);
+  CHECK(stage.focused() == 1);
+  CHECK(focus.focuses() == std::vector<int>({ 1 }));
+}
+
+TEST_CASE("RoomStage takes an Alto alone at once where the large one would be no larger than in the overview, two Altos on an iPhone in landscape, and reduces it back there") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 2, ALTO);
+  putOn(IPHONE_LANDSCAPE, 3, &stage);
+  stage.enlarge(1);
+  CHECK(stage.stop() == RoomStop::ALONE);
+  CHECK(stage.focused() == 1);
+  stage.reduce();
+  CHECK(stage.stop() == RoomStop::OVERVIEW);
+}
+
+TEST_CASE("RoomStage enlarges another Alto in the place of the largest, and none that the room does not have") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 3, ALTO);
+  putOn(IPAD_PORTRAIT, 2, &stage);
+  stage.enlarge(1);
+  stage.enlarge(2);
+  CHECK(stage.stop() == RoomStop::FILL);
+  CHECK(stage.isTheLargest(2));
+  stage.enlarge(3);
+  CHECK(stage.isTheLargest(2));
+}
+
+TEST_CASE("RoomStage enlarges the Alto of a room of one to the whole window, and reduces it to its room, where it cannot be reduced") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 1, ALTO);
+  putOn(IPAD_PORTRAIT, 2, &stage);
+  CHECK_FALSE(stage.canReduce(0));
+  stage.enlarge(0);
+  CHECK(stage.stop() == RoomStop::ALONE);
+  CHECK(stage.canReduce(0));
+  stage.reduce();
+  CHECK(stage.stop() == RoomStop::FILL);
 }
 
 TEST_CASE("RoomStage has nothing to do to focus the Alto already focused, nor one the room does not have") {
   MachineFocusSpy focus;
   RoomStage       stage(&focus, 2, ALTO);
   putOn(IPAD_PORTRAIT, 2, &stage);
-  CHECK(stage.focus(0));
   CHECK_FALSE(stage.focus(0));
   CHECK_FALSE(stage.focus(-1));
   CHECK_FALSE(stage.focus(2));
-  CHECK(focus.focuses() == std::vector<int>({ 0 }));
+  CHECK(focus.focuses().empty());
 }
 
 TEST_CASE("RoomStage takes an Alto alone at once, from any stop, and comes back to the stop it left") {
@@ -148,7 +220,7 @@ TEST_CASE("RoomStage takes an Alto alone at once, from any stop, and comes back 
   CHECK(stage.focused() == 1);
   stage.toggleAlone(1);
   CHECK(stage.stop() == RoomStop::OVERVIEW);
-  CHECK_FALSE(stage.focused().has_value());
+  CHECK(stage.focused() == 1);
   stage.spread(middleOf(stage.placement().frameOf(0)));
   stage.toggleAlone(2);
   CHECK(stage.focused() == 2);

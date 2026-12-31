@@ -30,10 +30,10 @@ changed the computers that came after, or whose story should not be lost, have a
 
 - **The Lobby** draws on each demo what it has: Ready to use (a prepared snapshot), its topics (Smalltalk, Games, Demos, Office,
   Network, Programming, Chips, Tests and System), Sound and Printer.
-- **Focus:** in a room on the web, a click on an Alto focuses it: it grows and takes the keyboard and the mouse. Pinching on a trackpad or a
+- **Focus:** in a room a click or a tap on an Alto focuses it: it takes the keyboard, the mouse and the sound, and nothing moves. The arrows of its title make it larger and smaller. Pinching on a trackpad or a
   touch screen goes, a stop at a time, from the overview to whole pixels, to all the free space and to one Alto alone, and back.
 - **The title of each Alto** shows its speed, a bar for each second, up to the last 40, light blue at real time and red below it, with dots at their
-  average. Its icon shows that Alto alone in the window, and brings the room back.
+  average. Its arrows make that Alto larger, then alone in the window, and bring the room back.
 - **The card of each Alto**, which its title opens, has its name, its speed, Screenshot and Power off, which leaves it black with a Power on
   button in its middle, to start again one that hangs. Under them, in a room of several Altos, are the steps of its turn, whose buttons type each command on it, and
   then, in parts that fold, what its hardware does (tasks, disks, network), the sheets it prints, and its model and its drives, where the web can download a pack with what

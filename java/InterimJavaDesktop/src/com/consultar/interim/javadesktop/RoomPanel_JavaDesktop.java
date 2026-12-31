@@ -262,6 +262,10 @@ public class RoomPanel_JavaDesktop extends JPanel implements RoomTaps_JavaDeskto
       }
    }
 
+   public boolean isInTheOverview() {
+      return _stage.stop() == RoomStop.OVERVIEW;
+   }
+
    public boolean isAlone() {
       return _stage.stop() == RoomStop.ALONE;
    }

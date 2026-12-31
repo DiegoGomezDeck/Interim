@@ -15,8 +15,6 @@ public:
 
   void focus(int machine) override;
 
-  void overview() override;
-
 };
 
 

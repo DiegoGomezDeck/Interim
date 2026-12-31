@@ -43,10 +43,6 @@ class DrawnRoom {
       }
 
       @Override
-      public void overview() {
-      }
-
-      @Override
       public void dispose() {
       }
 
