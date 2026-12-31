@@ -1,9 +1,7 @@
-import math
-
 import bpy
 
 import dover_measures as d
-from dover_paper import TRAY_SLOPE, down_the_tray
+from dover_paper import SLOPE, down_the_tray
 
 INSIDE = (-d.HALF_WIDTH + d.SHEET_WIDTH / 2 + 5, d.EXIT_HEIGHT)
 OUTSIDE = (-d.HALF_WIDTH - d.SHEET_WIDTH / 2 - 6, d.EXIT_HEIGHT)
@@ -33,7 +31,7 @@ def deliver(way):
         fallen = (way - FREE) / (1 - FREE)
         place = between(OUTSIDE, resting_place(), fallen**2)
     sheet.location = (place[0] / 1000, d.PAPER_MIDDLE / 1000, place[1] / 1000)
-    sheet.rotation_euler = (0, -math.radians(TRAY_SLOPE) * fallen, 0)
+    sheet.rotation_euler = (0, -SLOPE * fallen, 0)
 
 
 def resting_place():

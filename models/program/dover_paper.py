@@ -4,13 +4,14 @@ import dover_measures as d
 from parts import group, material, part
 from shapes import box
 
-TRAY_SLOPE = 36
-TRAY_HEAD = (-d.HALF_WIDTH - 9, 822)
+SLOPE = math.radians(d.TRAY_SLOPE)
+TRAY_FOOT = d.TRAY_BOTTOM + d.TRAY_CLEARANCE + 3
+TRAY_HEAD = (-d.HALF_WIDTH - 3, TRAY_FOOT + (d.SHEET_WIDTH + d.TRAY_ROOM) * math.sin(SLOPE))
 HALF_LENGTH = d.SHEET_LENGTH / 2
 
 
 def down_the_tray(along, above):
-    c, s = math.cos(math.radians(TRAY_SLOPE)), math.sin(math.radians(TRAY_SLOPE))
+    c, s = math.cos(SLOPE), math.sin(SLOPE)
     return TRAY_HEAD[0] - along * c - above * s, TRAY_HEAD[1] - along * s + above * c
 
 
@@ -40,7 +41,7 @@ def moving_sheet(parent):
 
 def sloped(whole, place):
     whole.location = (place[0] / 1000, d.PAPER_MIDDLE / 1000, place[1] / 1000)
-    whole.rotation_euler = (0, -math.radians(TRAY_SLOPE), 0)
+    whole.rotation_euler = (0, -SLOPE, 0)
 
 
 def page_box(height):

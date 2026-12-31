@@ -1,6 +1,7 @@
 import unittest
 
 import bpy
+from mathutils import Vector
 
 import dover
 import dover_measures as d
@@ -20,6 +21,12 @@ ASSEMBLIES = {
     'Delivered sheets',
     'Moving sheet',
 }
+
+
+def ray_meets(name, start, way, reach):
+    item = bpy.data.objects[name]
+    place = item.matrix_world.inverted()
+    return item.ray_cast(place @ (Vector(start) / 1000), place.to_3x3() @ Vector(way), distance=reach / 1000)[0]
 
 
 class DoverTest(unittest.TestCase):
@@ -56,10 +63,10 @@ class DoverTest(unittest.TestCase):
 
     def test_the_pile_of_delivered_sheets_grows(self):
         heights = []
-        for sheets in (1, 50):
+        for sheets in (1, 100):
             motion.pile_up(sheets)
             heights.append(extent('Delivered sheets', ASSEMBLIES)[2][1])
-        self.assertAlmostEqual(49 * d.SHEET_THICKNESS, heights[1] - heights[0], delta=2)
+        self.assertAlmostEqual(99 * d.SHEET_THICKNESS, heights[1] - heights[0], delta=3)
         self.assertNothingCrosses()
 
     def test_the_stack_shrinks_from_below_and_keeps_its_top_at_the_feeding_level(self):
@@ -69,6 +76,21 @@ class DoverTest(unittest.TestCase):
             self.assertAlmostEqual(d.FEED_LEVEL, high, delta=0.5)
             self.assertAlmostEqual(sheets * d.SHEET_THICKNESS + d.LIFT_THICKNESS, high - low, delta=1)
             self.assertNothingCrosses(sheets)
+
+    def test_the_tray_takes_the_longest_paper_of_the_machine(self):
+        front, rear = (extent(f'Tray panel {name}', ASSEMBLIES)[1] for name in ('front', 'rear'))
+        self.assertGreater(rear[0] - front[1], 14 * 25.4)
+        self.assertAlmostEqual(d.PAPER_MIDDLE, (front[1] + rear[0]) / 2, places=3)
+
+    def test_the_bottom_of_the_tray_stands_three_eighths_of_an_inch_over_the_edge_of_its_panels(self):
+        panel = extent('Tray panel front', ASSEMBLIES)[2]
+        bottom = extent('Spring loaded bottom', ASSEMBLIES)[2]
+        self.assertAlmostEqual(3 / 8 * 25.4, bottom[0] - panel[0], delta=1)
+
+    def test_a_hand_reaches_the_pile_through_the_notch_of_the_tray(self):
+        ways = [d.PAPER_MIDDLE, d.PAPER_MIDDLE + 120]
+        stops = [ray_meets('Spring loaded bottom', (-d.TRAY_END - 50, y, d.TRAY_BOTTOM + 60), (1, 0, 0), 70) for y in ways]
+        self.assertEqual([False, True], stops)
 
     def test_page_picture_covers_the_sheet_from_corner_to_corner(self):
         data = bpy.data.objects['Moving page'].data

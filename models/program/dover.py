@@ -161,22 +161,32 @@ def gear_case(whole):
 
 def receiving_tray(parent):
     whole = group('Receiving tray', parent)
-    half, thick = d.SHEET_LENGTH / 2 + 12, 24
-    outline = rounded_rectangle(
-        d.TRAY_WIDTH - 1, d.TRAY_TOP - d.TRAY_BOTTOM, 22, 6, (-(HALF + 1 + d.TRAY_END) / 2, (d.TRAY_TOP + d.TRAY_BOTTOM) / 2)
-    )
-    for name, y in (('front', d.PAPER_MIDDLE - half - thick), ('rear', d.PAPER_MIDDLE + half)):
-        part(whole, f'Tray panel {name}', front_plate(outline, y, y + thick), 'dover light', 2)
-    y0, y1 = d.PAPER_MIDDLE - half + 1, d.PAPER_MIDDLE + half - 1
-    bottom = front_plate(tray_bottom(), y0, y1)
-    part(whole, 'Spring loaded bottom', bottom, 'aluminium', 0.5)
-    for z in (700, 740):
-        part(whole, 'Tray bar', box(-HALF - 14, -HALF - 5, y0 - 1, y1 + 1, z - 6, z + 6), 'steel', 0.6)
+    half, thick = d.TRAY_LENGTH / 2, d.TRAY_PANEL
+    tray_panel(whole, 'front', d.PAPER_MIDDLE - half - thick, d.PAPER_MIDDLE - half, -1)
+    tray_panel(whole, 'rear', d.PAPER_MIDDLE + half, d.PAPER_MIDDLE + half + thick, 1)
+    start, end = d.PAPER_MIDDLE - half + 1, d.PAPER_MIDDLE + half - 1
+    middle = (d.PAPER_MIDDLE - d.TRAY_NOTCH / 2, d.PAPER_MIDDLE + d.TRAY_NOTCH / 2)
+    notch = box(-d.TRAY_END - 1, -d.TRAY_END + 40, *middle, d.TRAY_BOTTOM, d.TRAY_BOTTOM + 150)
+    part(whole, 'Spring loaded bottom', front_plate(tray_bottom(), start, end), 'dover light', carve=[notch])
+    for z in (750, 785):
+        part(whole, 'Tray bar', box(-HALF - 3, -HALF - 0.6, start, end, z - 9, z + 9), 'steel', 0.6)
     return whole
 
 
+def tray_panel(whole, name, start, end, outside):
+    width, height = d.TRAY_WIDTH - 1, d.TRAY_TOP - d.TRAY_BOTTOM
+    middle = (-(HALF + 1 + d.TRAY_END) / 2, (d.TRAY_TOP + d.TRAY_BOTTOM) / 2)
+    edge = rounded_rectangle(width, height, 16, 6, middle)
+    recess = rounded_rectangle(width - 18, height - 18, 8, 6, middle)
+    face = (start, start + 4) if outside < 0 else (end - 4, end)
+    core = (start + 4, end) if outside < 0 else (start, end - 4)
+    part(whole, f'Tray panel {name}', front_plate(edge, *core), 'dover light', 0.6)
+    part(whole, f'Tray panel rim {name}', front_plate(edge, *face, [recess]), 'dover light', 0.6)
+
+
 def tray_bottom():
-    top, foot = down_the_tray(-6, -1), down_the_tray(d.SHEET_WIDTH + 1.5, -1)
-    lip, back = down_the_tray(d.SHEET_WIDTH + 1.5, 16), down_the_tray(d.SHEET_WIDTH + 3.5, 16)
-    under, end = down_the_tray(d.SHEET_WIDTH + 3.5, -3), down_the_tray(-6, -3)
-    return [top, foot, lip, back, under, end]
+    outside = -d.TRAY_END + 1.5
+    top, foot = down_the_tray(0, -0.5), down_the_tray(d.SHEET_WIDTH + d.TRAY_ROOM, -0.5)
+    under, end = down_the_tray(d.SHEET_WIDTH + d.TRAY_ROOM, -3), down_the_tray(0, -3)
+    lip = d.TRAY_BOTTOM + d.TRAY_CLEARANCE + d.TRAY_LIP
+    return [top, foot, (foot[0], lip), (outside, lip), (outside, under[1]), under, end]

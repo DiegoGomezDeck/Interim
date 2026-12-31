@@ -62,9 +62,10 @@ It moves. With the Blender file open, [`dover_motion.py`](program/dover_motion.p
 
 - **Published:** 68 inches wide, 31 7/8 deep and 41 1/2 high, in the Computer History Museum, catalog number X750.86.
 - **Measured on Xerox's assembly drawing 216600**, on the scale of its one legible dimension: the main cabinet, the plinth, the top covers and the control hood.
-- **From the manual of the Xerox 7000:** the paper enters at the right and comes out at the left, the feeder holds 2,000 sheets, the bottom of the tray slopes and the rear doors have vents.
+- **From the manual of the Xerox 7000:** the paper enters at the right and comes out at the left, the feeder holds 2,000 sheets, for paper of up to 14 inches, and the rear doors have vents.
+- **The receiving tray, on the figures of that manual** (2-111 and 3-234 to 3-236 of 600P81587 and 600P81722): its panels with a rim, the bottom that slopes 34 degrees down to the front and stands 3/8 of an inch over their edge, the lip with a notch for the hand, and room for 14 inches.
 - **Worked out on a photo of MIT's Dover** (Computer History Museum, 102803906): the paper feeder, the frame of the doors, the control panel and the colors.
-- **By eye:** the size and the shape of the receiving tray, of which no photo on a Dover was found; the depth at which the wheels stand; the vents; and the lamps of the panel. The model takes the 68 inches to include the feeder and the tray.
+- **By eye:** the height at which the receiving tray hangs, as no photo of it on a Dover was found; the depth at which the wheels stand; the vents; and the lamps of the panel. The model takes the 68 inches to include the feeder and the tray, which gives the tray its depth.
 - **Left out:** the inside.
 
 ## Building them
