@@ -208,6 +208,7 @@ void InterimMachine_iOS::showHalt(const std::string& reason, long long cycles) {
 }
 
 void InterimMachine_iOS::pagePrinted(const PrintTray& tray) {
+  _lights.printed();
   showPrintedPage(tray, tray.pages() - 1);
 }
 

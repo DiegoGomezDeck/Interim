@@ -76,6 +76,10 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
   return images;
 }
 
+- (NSArray<UIImage*>*)printedImages {
+  return _lastSheetOnTop ? self.pageImages.reverseObjectEnumerator.allObjects : self.pageImages;
+}
+
 + (UIImage*)thumbnailOf:(UIImage*)sheet {
   UIGraphicsImageRendererFormat* format = [UIGraphicsImageRendererFormat defaultFormat];
   const CGSize                   size   = CGSizeMake(THUMBNAIL_PIXELS * sheet.size.width / sheet.size.height, THUMBNAIL_PIXELS);
@@ -98,6 +102,9 @@ static const CGFloat THUMBNAIL_PIXELS = 444;
   _shareButton.enabled = YES;
   [self setNeedsLayout];
   [self.delegate printTrayDidGetASheet:self];
+  if (self.sheetCameOut != nil) {
+    self.sheetCameOut();
+  }
 }
 
 - (NSString*)countText {

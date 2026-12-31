@@ -3,6 +3,7 @@
 #import "AltoCardView.h"
 #import "AltoDrawingView.h"
 #import "DeviceLightsView.h"
+#import "DoverSheetsView.h"
 #import "DrawnDevicesView.h"
 #import "AltoScreenView.h"
 #import "AltoSpeedView.h"
@@ -35,6 +36,7 @@ static const CGFloat        CARD_MARGINS = 8;
   RoomSchematicView*         _schematicView;
   AltoDrawingView*           _drawingView;
   DrawnDevicesView*          _devicesView;
+  NSArray<DoverSheetsView*>* _sheetsViews;
 }
 
 - (instancetype)initWithScreenViews:(NSArray<AltoScreenView*>*)screenViews titles:(NSArray<AltoTitleView*>*)titles cards:(NSArray<AltoCardView*>*)cards stage:(std::shared_ptr<RoomStage>)stage {
@@ -49,12 +51,13 @@ static const CGFloat        CARD_MARGINS = 8;
     _schematicView       = [[RoomSchematicView alloc] initWithFrame:CGRectZero];
     _drawingView         = [[AltoDrawingView alloc] initWithFrame:CGRectZero];
     _devicesView         = [[DrawnDevicesView alloc] initWithFrame:CGRectZero];
+    _sheetsViews         = [RoomScreensView sheetsOf:cards titles:titles];
     _aloneColor          = UIColor.blackColor;
     self.backgroundColor = UIColor.clearColor;
     _showsTitles         = YES;
     _showsRoomButton     = YES;
     _stage->showPanelButton(true);
-    for (NSArray<UIView*>* views in @[@[_schematicView, _drawingView, _devicesView], screenViews, _titleViews, @[_panelButton], cards]) {
+    for (NSArray<UIView*>* views in @[@[_schematicView, _drawingView, _devicesView], _sheetsViews, screenViews, _titleViews, @[_panelButton], cards]) {
       for (UIView* view in views) {
         [self addSubview:view];
       }
@@ -69,6 +72,14 @@ static const CGFloat        CARD_MARGINS = 8;
     [self listenWith:[[UIPinchGestureRecognizer alloc] initWithTarget:self action:@selector(roomPinched:)]];
   }
   return self;
+}
+
++ (NSArray<DoverSheetsView*>*)sheetsOf:(NSArray<AltoCardView*>*)cards titles:(NSArray<AltoTitleView*>*)titles {
+  NSMutableArray<DoverSheetsView*>* sheets = [NSMutableArray array];
+  for (NSUInteger machine = 0; machine < cards.count; machine++) {
+    [sheets addObject:[[DoverSheetsView alloc] initWithTray:cards[machine].printTrayView name:titles[machine].nameButton.accessibilityLabel]];
+  }
+  return sheets;
 }
 
 - (void)listenWith:(UIGestureRecognizer*)recognizer {
@@ -175,6 +186,7 @@ static const CGFloat        CARD_MARGINS = 8;
   [_drawingView showBoxes:_stage->drawing()];
   [_devicesView showDevices:_stage->drawnDevices()];
   [self placeTheLights];
+  [self placeTheSheets];
   [self placeTheCardBy:placement];
 }
 
@@ -199,6 +211,17 @@ static const CGFloat        CARD_MARGINS = 8;
   for (NSUInteger machine = 0; machine < _lightsViews.count; machine++) {
     _lightsViews[machine].frame = self.bounds;
     [_lightsViews[machine] placeLights:lights[machine]];
+  }
+}
+
+- (void)placeTheSheets {
+  std::vector<std::optional<PrintedSheets>> places(_sheetsViews.count);
+  for (const PrintedSheets& sheets : _stage->printedSheets()) {
+    places[(size_t) sheets.machine()] = sheets;
+  }
+  for (NSUInteger machine = 0; machine < _sheetsViews.count; machine++) {
+    _sheetsViews[machine].frame = self.bounds;
+    [_sheetsViews[machine] placeSheets:places[machine]];
   }
 }
 

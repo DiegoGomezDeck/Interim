@@ -13,10 +13,12 @@ class Run;
 @interface PrintTrayView : UIView
 
 @property(nonatomic, readonly) NSArray<UIImage*>*    pageImages;
+@property(nonatomic, readonly) NSArray<UIImage*>*    printedImages;
 @property(nonatomic, readonly) NSString*             countText;
 @property(nonatomic, readonly) UIButton*             shareButton;
 @property(nonatomic, weak) id<PrintTrayViewDelegate> delegate;
 @property(nonatomic, copy) NSData* (^pdfProvider)(void);
+@property(nonatomic, copy) void (^sheetCameOut)(void);
 
 + (instancetype)trayOf:(const Run&)run;
 
