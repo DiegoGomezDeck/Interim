@@ -1,11 +1,10 @@
 #include "RoomWithOwnROMs.hpp"
 
+#include "MarkedPage.hpp"
 #include "Resources.hpp"
 #include "Route.hpp"
 
 #include <algorithm>
-#include <fstream>
-#include <iterator>
 
 
 const std::string RoomWithOwnROMs::QUERY        = "?room=rooms/own-roms.json";
@@ -34,12 +33,8 @@ App::Routes RoomWithOwnROMs::served() {
 }
 
 App::Routes RoomWithOwnROMs::servedAsTheOnlyDemo(const TestBuild& build) {
-  const std::string opening = "<html ";
-  std::ifstream     file(build.app("room.html"));
-  std::string       page((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-  page.replace(page.find(opening), opening.size(), opening + "data-demo=\"" + ROOM_FILE + "\" ");
   App::Routes routes = served();
-  routes.push_back({ "**/room.html", Route::fulfill(200, "text/html", page) });
+  routes.push_back({ "**/room.html", MarkedPage::with(build, "room.html", "data-demo=\"" + ROOM_FILE + "\"") });
   return routes;
 }
 
