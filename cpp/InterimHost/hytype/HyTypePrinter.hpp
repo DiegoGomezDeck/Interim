@@ -2,6 +2,8 @@
 #define HyTypePrinter_hpp
 
 #include "dover/PageSink.hpp"
+#include "hardwaresound/HardwareNoiseSink.hpp"
+#include "hardwaresound/NoHardwareNoiseSink.hpp"
 #include "hytype/HyTypePaper.hpp"
 #include "hytype/HyTypeWork.hpp"
 #include "snapshot/SnapshotReader.hpp"
@@ -22,11 +24,13 @@ private:
   static constexpr int            CHARACTER           = 0000177;
   static constexpr int            BLACKEST            = 8;
 
-  HyTypePaper    _paper;
-  unsigned short _utilout;
-  int            _carriage;
-  int            _strikes;
-  HyTypeWork     _work;
+  HyTypePaper         _paper;
+  unsigned short      _utilout;
+  int                 _carriage;
+  int                 _strikes;
+  HyTypeWork          _work;
+  NoHardwareNoiseSink _silence;
+  HardwareNoiseSink*  _noises;
 
   static int displacementIn(unsigned short word);
 
@@ -50,6 +54,8 @@ public:
   HyTypePrinter& operator=(const HyTypePrinter&) = delete;
 
   void connect(PageSink* pageSink);
+
+  void connectNoises(HardwareNoiseSink* noises);
 
   void outputLatched(long long cycle, unsigned short word) override;
 

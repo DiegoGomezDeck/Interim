@@ -1,5 +1,7 @@
 #include "InterimSession.hpp"
 
+#include "SharedConversions.hpp"
+
 
 static const std::string    OFF         = "off";
 static const std::string    HYTYPE      = "HyType";
@@ -19,6 +21,9 @@ InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system
   _audioSink(&_noAudioSink),
   _hasAudioDAC(false),
   _hasLoudspeaker(false),
+  _noNoises(),
+  _noises(&_noNoises),
+  _seekNoises(&_noNoises),
   _hyTypePrinter(nullptr),
   _noTyping(),
   _noCable(),
@@ -61,6 +66,7 @@ void InterimSession::connect(PoweredAlto* powered) {
     powered->loadTridentPack(drive, pack);
   }
   connectSoundOf(powered);
+  powered->alto()->connectSeekObserver(&_seekNoises);
   if (_hasLoudspeaker) {
     powered->plugLoudspeaker();
   }
@@ -78,6 +84,7 @@ void InterimSession::powerOff() {
   if (_transceiver != nullptr) {
     _transceiver->powerOff();
   }
+  tellThatItIsOff();
   startCold();
   _isOff = true;
 }
@@ -118,6 +125,27 @@ void InterimSession::connectSoundOf(PoweredAlto* powered) {
   }
 }
 
+void InterimSession::connectNoises(HardwareNoiseSink* noises) {
+  _noises = noises;
+  _seekNoises.connect(noises);
+  if (_hyTypePrinter != nullptr) {
+    _hyTypePrinter->connectNoises(noises);
+  }
+  if (_isOff) {
+    tellThatItIsOff();
+  }
+}
+
+void InterimSession::tellThatItRuns() {
+  if (!_isOff) {
+    _noises->writeNoise(cycles(), HardwareNoise::RUNNING, SharedConversions::toInt(_packs.size()));
+  }
+}
+
+void InterimSession::tellThatItIsOff() {
+  _noises->writeNoise(cycles(), HardwareNoise::SWITCHED_OFF, 0);
+}
+
 void InterimSession::plugAudioDAC() {
   _hasAudioDAC = true;
   _powered->connectAudioDAC(_audioSink);
@@ -132,6 +160,7 @@ void InterimSession::plugHyTypePrinter() {
   delete _hyTypePrinter;
   _hyTypePrinter = new HyTypePrinter();
   _hyTypePrinter->connect(&_printedPages);
+  _hyTypePrinter->connectNoises(_noises);
   plugHyTypePrinterInto(_powered);
 }
 
@@ -209,6 +238,7 @@ void InterimSession::cycle() {
 
 void InterimSession::endFrame() {
   deliverPrintedPages();
+  tellThatItRuns();
   _host->showFrame();
   measureSpeed(_frameStartMillis);
   _host->showActivity(*_powered->activity(), _powered->alto()->isHalted());

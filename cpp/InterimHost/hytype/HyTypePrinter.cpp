@@ -8,7 +8,9 @@ HyTypePrinter::HyTypePrinter() :
   _utilout(0),
   _carriage(0),
   _strikes(0),
-  _work()
+  _work(),
+  _silence(),
+  _noises(&_silence)
 {
   rest();
 }
@@ -23,6 +25,10 @@ void HyTypePrinter::connect(PageSink* pageSink) {
   _paper.connect(pageSink);
 }
 
+void HyTypePrinter::connectNoises(HardwareNoiseSink* noises) {
+  _noises = noises;
+}
+
 int HyTypePrinter::displacementIn(unsigned short word) {
   const int magnitude = word & MAGNITUDE;
   return (word & NEGATIVE) != 0 ? -magnitude : magnitude;
@@ -32,7 +38,7 @@ bool HyTypePrinter::isStrobed(unsigned short word, int strobe) const {
   return (word & strobe) != 0 && (_utilout & strobe) == 0;
 }
 
-void HyTypePrinter::outputLatched(long long, unsigned short word) {
+void HyTypePrinter::outputLatched(long long cycle, unsigned short word) {
   if (isStrobed(word, RESTORE)) {
     restore();
   }
@@ -44,6 +50,7 @@ void HyTypePrinter::outputLatched(long long, unsigned short word) {
   }
   if (isStrobed(word, DAISY_STROBE) && (word & RIBBON_UP) != 0) {
     print(word & CHARACTER);
+    _noises->writeNoise(cycle, HardwareNoise::STRIKE, 1);
   }
   _utilout = word;
 }

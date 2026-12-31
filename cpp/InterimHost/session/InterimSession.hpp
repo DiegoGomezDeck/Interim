@@ -9,6 +9,9 @@
 #include "disk/DiskUnit.hpp"
 #include "dover/PrintedPage.hpp"
 #include "ethernet/EthernetTransceiver.hpp"
+#include "hardwaresound/HardwareNoiseSink.hpp"
+#include "hardwaresound/NoHardwareNoiseSink.hpp"
+#include "hardwaresound/SeekNoises.hpp"
 #include "hytype/HyTypePrinter.hpp"
 #include "input/HostPointer.hpp"
 #include "input/PacedInput.hpp"
@@ -49,6 +52,9 @@ private:
   AudioSink*                              _audioSink;
   bool                                    _hasAudioDAC;
   bool                                    _hasLoudspeaker;
+  NoHardwareNoiseSink                     _noNoises;
+  HardwareNoiseSink*                      _noises;
+  SeekNoises                              _seekNoises;
   HyTypePrinter*                          _hyTypePrinter;
   const HyTypeWork                        _noTyping;
   NoEthernetCable                         _noCable;
@@ -71,6 +77,10 @@ private:
   void connectSoundOf(PoweredAlto* powered);
 
   void plugHyTypePrinterInto(PoweredAlto* powered);
+
+  void tellThatItRuns();
+
+  void tellThatItIsOff();
 
   void measureSpeed(double startMillis);
 
@@ -98,6 +108,8 @@ public:
   void loadTridentPack(int drive, DiskPack* pack);
 
   void connectAudioSink(AudioSink* sink) override;
+
+  void connectNoises(HardwareNoiseSink* noises);
 
   void plugAudioDAC();
 
