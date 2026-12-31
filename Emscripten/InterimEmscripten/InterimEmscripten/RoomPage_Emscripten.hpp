@@ -4,8 +4,6 @@
 #include "AudioOutput_Emscripten.hpp"
 #include "Room.hpp"
 #include "RoomLane.hpp"
-#include "audio/AudioSink.hpp"
-#include "audio/NoAudioSink.hpp"
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
@@ -18,22 +16,18 @@
 
 #include <emscripten/val.h>
 
-#include <memory>
 #include <vector>
 
 
 class RoomPage_Emscripten : public MachineFocus {
 private:
-  const int                                     _machines;
-  const std::vector<RoomLane>                   _lanes;
-  const std::unique_ptr<AudioOutput_Emscripten> _audioOutput;
-  NoAudioSink                                   _silence;
-  RoomStage                                     _stage;
-  PinchGesture                                  _fingers;
-  WheelPinch                                    _trackpad;
-  CableLight                                    _cableLight;
-
-  AudioSink* speaker();
+  const int                   _machines;
+  const std::vector<RoomLane> _lanes;
+  AudioOutput_Emscripten      _audioOutput;
+  RoomStage                   _stage;
+  PinchGesture                _fingers;
+  WheelPinch                  _trackpad;
+  CableLight                  _cableLight;
 
   static emscripten::val arrowOf(const PageRect& icon, const PageRect& place);
 
@@ -63,6 +57,12 @@ public:
   void focus(int machine) override;
 
   void play(const emscripten::val& cycles, const emscripten::val& samples);
+
+  void playNoises(int machine, const emscripten::val& cycles, const emscripten::val& noises, const emscripten::val& sizes);
+
+  bool isHardwareSoundOn();
+
+  void switchHardwareSoundTo(bool on);
 
 };
 

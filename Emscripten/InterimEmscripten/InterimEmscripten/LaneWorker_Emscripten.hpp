@@ -59,6 +59,8 @@ private:
 
   void sendSound();
 
+  void sendNoises() const;
+
 public:
   static constexpr int NOT_FOCUSED = -1;
 

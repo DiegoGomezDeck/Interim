@@ -118,7 +118,13 @@ image, which each platform has its own way for.
   `AudioSampleBatch` keeps the samples an Alto writes, each with its cycle, until cleared: a Web Worker running a
   room's focused Alto sends them to the page at the end of each frame, and the page writes them into its
   `ResamplingAudioSink`.
-  `Loudspeaker` is a device to plug into the utility port, a `UtilityPortDevice` of the core: it turns UTILOUT[9], the bit
+  `SoundMixer` adds several `SoundSource`s (Composite), within what a device can play.
+- Sound of the hardware (`hardwaresound/`): an `InterimSession` tells a `HardwareNoiseSink` (Observer, `connectNoises`) each `HardwareNoise` of its Alto with its cycle: that it runs and with how many Diablo packs, that it is
+  switched off, a seek and the cylinders it crosses (`SeekNoises`, Adapter of the core's `SeekObserver`) and a strike of its HyType. `AltoHardwareSound` synthesizes from them, one level at a time, what a restored Alto was measured to sound like
+  ([`sounds/`](../../sounds/README.md)): `FanSound` and `DiskSound` play their tones from a `Waveform` over a `ShapedNoise`, white noise with the level measured in each octave (`BandLevels`), and `NoiseBursts` the seeks, the heads that come down and the strikes.
+  `NoiseSchedule` gives each noise its place in the playback, as `PlaybackClock` does with a sample. An Alto that is not run, as in a pause, is silent; one switched off has its disk brake, and gain speed when it is on again. `RoomHardwareSound` hears all the Altos of a room,
+  12 dB softer those without the focus, and has the switch. `HardwareNoiseBatch` is to noises what `AudioSampleBatch` is to samples. Nothing is known of the sound of a Trident or a Dover, so they are silent.
+- Devices that sound (`audio/`): `Loudspeaker` is a device to plug into the utility port, a `UtilityPortDevice` of the core: it turns UTILOUT[9], the bit
   Pinball toggles for each tone, into samples of the sink the DAC writes, one each time the bit changes. The Alto had no
   loudspeaker of its own; the circuit people built is not documented, so its level (120000B, a quarter of the output's) is a choice.
 - Daisy-wheel printer (`hytype/`): `HyTypePrinter` is the Diablo HyType of the Hardware Manual (5.4.1), a `UtilityPortDevice`: each strobe of UTILOUT moves

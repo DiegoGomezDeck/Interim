@@ -11,7 +11,7 @@ One of the goals of Interim is to bring back the whole experience of using an Al
 - **The printed page**: [what the Dover and the HyType print](Emscripten/README.md#printer), as a PDF.
 - **The models in 3D**: [the Alto to scale](models/README.md), outside and inside, which [turns in your browser](https://diegogomezdeck.github.io/Interim/alto-3d/), and its printers, the [HyType](https://diegogomezdeck.github.io/Interim/alto-3d/#hytype) and the [Dover](https://diegogomezdeck.github.io/Interim/alto-3d/#dover), which turn there too.
 - **The models to print**: a small Alto for your desk (in progress).
-- **The sounds**: [its fans, its Diablo drive and the HyType](sounds/README.md), one by one. The other devices, and hearing them in the emulator, are in progress.
+- **The sounds**: [its fans, its Diablo drive and the HyType](sounds/README.md), one by one. They are [heard in the emulator](Emscripten/README.md#sound) as its hardware works. The other devices are in progress.
 - **The history**: who made each program, when, and why it mattered, in the help of each demo and in the [Encyclopedia](resources/help/README.md#the-encyclopedia).
 
 And the final boss: an exact replica of the Alto, and one that works (some day, we hope soon!).

@@ -20,18 +20,16 @@ static const int NOT_FOCUSED = -1;
 RoomPage_Emscripten::RoomPage_Emscripten(const Room& room, const PageSize& alto) :
   _machines(room.size()),
   _lanes(room.lanes()),
-  _audioOutput(room.hasSound() ? std::make_unique<AudioOutput_Emscripten>() : nullptr),
-  _silence(),
+  _audioOutput(room.size()),
   _stage(this, room.size(), alto),
   _fingers(),
   _trackpad(),
   _cableLight(room.size())
 {
   _stage.wire(RoomWiring::of(room));
-}
-
-AudioSink* RoomPage_Emscripten::speaker() {
-  return _audioOutput == nullptr ? &_silence : _audioOutput->sink();
+  if (_stage.focused().has_value()) {
+    _audioOutput.hardwareSound()->focus(*_stage.focused());
+  }
 }
 
 RoomStage* RoomPage_Emscripten::stage() {
@@ -121,6 +119,7 @@ val RoomPage_Emscripten::lanes() const {
 }
 
 void RoomPage_Emscripten::focus(int machine) {
+  _audioOutput.hardwareSound()->focus(machine);
   val::module_property("onRoomFocus")(machine);
 }
 
@@ -128,6 +127,24 @@ void RoomPage_Emscripten::play(const val& cycles, const val& samples) {
   const std::vector<double>         stamps = emscripten::convertJSArrayToNumberVector<double>(cycles);
   const std::vector<unsigned short> levels = emscripten::convertJSArrayToNumberVector<unsigned short>(samples);
   for (size_t sample = 0; sample < stamps.size() && sample < levels.size(); sample++) {
-    speaker()->writeSample((long long) stamps[sample], levels[sample]);
+    _audioOutput.sink()->writeSample((long long) stamps[sample], levels[sample]);
   }
+}
+
+void RoomPage_Emscripten::playNoises(int machine, const val& cycles, const val& noises, const val& sizes) {
+  const std::vector<double> stamps = emscripten::convertJSArrayToNumberVector<double>(cycles);
+  const std::vector<int>    kinds  = emscripten::convertJSArrayToNumberVector<int>(noises);
+  const std::vector<int>    counts = emscripten::convertJSArrayToNumberVector<int>(sizes);
+  HardwareNoiseSink* const  alto   = _audioOutput.hardwareSound()->noisesOf(machine);
+  for (size_t noise = 0; noise < stamps.size(); noise++) {
+    alto->writeNoise((long long) stamps[noise], static_cast<HardwareNoise>(kinds[noise]), counts[noise]);
+  }
+}
+
+bool RoomPage_Emscripten::isHardwareSoundOn() {
+  return _audioOutput.hardwareSound()->isOn();
+}
+
+void RoomPage_Emscripten::switchHardwareSoundTo(bool on) {
+  _audioOutput.hardwareSound()->switchTo(on);
 }

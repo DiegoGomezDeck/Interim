@@ -87,6 +87,7 @@ void LaneWorker_Emscripten::step() {
   _turns.step();
   sendCycles();
   sendSound();
+  sendNoises();
 }
 
 void LaneWorker_Emscripten::sendCycles() const {
@@ -105,6 +106,12 @@ void LaneWorker_Emscripten::sendSound() {
   val::module_property("onRoomSound")(_focused, val(typed_memory_view(cycles.size(), cycles.data())).call<val>("slice"),
                                       val(typed_memory_view(samples.size(), samples.data())).call<val>("slice"));
   _sound.clear();
+}
+
+void LaneWorker_Emscripten::sendNoises() const {
+  for (const std::unique_ptr<InterimMachine_Emscripten>& machine : _machines) {
+    machine->sendNoises();
+  }
 }
 
 int LaneWorker_Emscripten::laneIndexOf(int roomMachine) const {

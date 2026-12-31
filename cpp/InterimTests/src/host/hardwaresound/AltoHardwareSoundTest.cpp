@@ -132,6 +132,20 @@ TEST_CASE("AltoHardwareSound keeps the time between two seeks that reach the hos
   CHECK(second - first == doctest::Approx(0.12).epsilon(0.1));
 }
 
+TEST_CASE("AltoHardwareSound forgets the seeks of the time when nobody listened, as in a browser before the first click, instead of sounding them all together") {
+  PlayedAlto   heard;
+  PlayedAlto   unheard;
+  const double seconds = 20;
+  const double between = 0.1;
+  heard.sound.writeNoise(cycleAt(seconds), HardwareNoise::SEEK, SEEK_TRACKS);
+  for (double at = 0; at < seconds; at += between) {
+    unheard.sound.writeNoise(cycleAt(at), HardwareNoise::SEEK, SEEK_TRACKS);
+  }
+  heard.waitWithoutRunning(0.4);
+  unheard.waitWithoutRunning(0.4);
+  CHECK(unheard.listener.loudness() < heard.listener.loudness() + 6);
+}
+
 TEST_CASE("AltoHardwareSound falls silent when its Alto stops running, as in a pause, and comes back with it at full speed") {
   PlayedAlto alto;
   alto.run(1, ONE_DISK);

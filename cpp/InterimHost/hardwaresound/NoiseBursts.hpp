@@ -23,6 +23,8 @@ public:
 
   ~NoiseBursts();
 
+  void forgetAll();
+
   void add(NoiseBurst* burst);
 
   double next(long long frame);

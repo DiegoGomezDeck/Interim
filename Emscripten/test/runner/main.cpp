@@ -10,6 +10,7 @@
 #include "ChromeDriver.hpp"
 #include "EncyclopediaChecks.hpp"
 #include "EntranceChecks.hpp"
+#include "HardwareSoundChecks.hpp"
 #include "Interruption.hpp"
 #include "IsolationChecks.hpp"
 #include "LauncherChecks.hpp"
@@ -97,6 +98,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   const RoomDriveChecks     roomDrives(tests);
   const RoomFileChecks      roomFiles(tests);
   const RoomLookChecks      roomLook(tests);
+  const HardwareSoundChecks hardwareSound(tests);
   const RoomPanelChecks     roomPanels(tests);
   const RoomTurnChecks      roomTurns(tests);
   const PauseChecks         pause(tests);
@@ -139,6 +141,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   roomSchematic.addTo(independent);
   roomDrives.addTo(independent);
   roomFiles.addTo(independent);
+  hardwareSound.addTo(independent);
   roomLook.addTo(independent);
   roomPanels.addTo(independent);
   roomTurns.addTo(independent);

@@ -33,6 +33,7 @@ long long AltoHardwareSound::framesIn(double seconds) const {
 }
 
 void AltoHardwareSound::writeNoise(long long cycle, HardwareNoise noise, int size) {
+  forgetWhatNobodyHeard(cycle);
   const long long frame = _schedule.frameOf(cycle);
   switch (noise) {
     case HardwareNoise::RUNNING:
@@ -49,6 +50,14 @@ void AltoHardwareSound::writeNoise(long long cycle, HardwareNoise noise, int siz
     case HardwareNoise::STRIKE:
       strike(frame);
       break;
+  }
+}
+
+void AltoHardwareSound::forgetWhatNobodyHeard(long long cycle) {
+  if (_schedule.isTooFarAhead(cycle)) {
+    _seeks.forgetAll();
+    _strikes.forgetAll();
+    _nextStrikeFrame = _schedule.frame();
   }
 }
 

@@ -11,6 +11,7 @@
 
 #include <emscripten/val.h>
 
+using emscripten::typed_memory_view;
 using emscripten::val;
 
 
@@ -25,8 +26,10 @@ InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::strin
   _runSession(run, &_proms, NO_FOLDER, this),
   _display(index, _runSession.session()->screen()),
   _speedBars(),
-  _lights()
+  _lights(),
+  _noises()
 {
+  _runSession.session()->connectNoises(&_noises);
 }
 
 InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::string& promFolder, const Run& run, const MachineSnapshot& snapshot, MillisClock* clock) :
@@ -37,8 +40,10 @@ InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::strin
   _runSession(run, &_proms, snapshot, this),
   _display(index, _runSession.session()->screen()),
   _speedBars(),
-  _lights()
+  _lights(),
+  _noises()
 {
+  _runSession.session()->connectNoises(&_noises);
 }
 
 RunSession* InterimMachine_Emscripten::runSession() {
@@ -63,6 +68,22 @@ void InterimMachine_Emscripten::showPower() const {
   if (!onPower.isUndefined()) {
     onPower(_index, _runSession.session()->isOff());
   }
+}
+
+void InterimMachine_Emscripten::sendNoises() {
+  if (_noises.isEmpty()) {
+    return;
+  }
+  const std::vector<double> cycles(_noises.cycles().begin(), _noises.cycles().end());
+  std::vector<int>          kinds;
+  for (const HardwareNoise noise : _noises.noises()) {
+    kinds.push_back(static_cast<int>(noise));
+  }
+  const std::vector<int>& sizes = _noises.sizes();
+  val::module_property("onAltoNoises")(_index, val(typed_memory_view(cycles.size(), cycles.data())).call<val>("slice"),
+                                       val(typed_memory_view(kinds.size(), kinds.data())).call<val>("slice"),
+                                       val(typed_memory_view(sizes.size(), sizes.data())).call<val>("slice"));
+  _noises.clear();
 }
 
 long long InterimMachine_Emscripten::cycles() const {

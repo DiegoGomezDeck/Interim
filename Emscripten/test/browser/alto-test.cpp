@@ -60,6 +60,7 @@ EM_JS(void, countFramesRequested, (), {
 EM_JS(void, postNothing, (), {
   Module.takeAltoFrameBuffer = function() { return null; };
   Module.onAltoCycles        = function() {};
+  Module.onAltoNoises        = function() {};
 });
 
 EM_JS(void, recordHalts, (), {

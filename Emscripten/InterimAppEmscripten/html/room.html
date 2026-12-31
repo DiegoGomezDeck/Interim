@@ -293,6 +293,7 @@
             <div class="partBody">
               <label class="switch"><span class="switchName">Title bars</span><input type="checkbox" role="switch" id="roomTitles" autocomplete="off" checked disabled></label>
               <label id="roomWiringChoice" class="switch" hidden><span class="switchName">Cable and devices<span>The Ethernet and what is plugged into each Alto</span></span><input type="checkbox" role="switch" id="roomWiring" autocomplete="off"></label>
+              <label class="switch"><span class="switchName">Sound of the hardware<span>The fans, the disks and the HyType of each Alto</span></span><input type="checkbox" role="switch" id="roomHardwareSound" autocomplete="off" checked disabled></label>
               <label class="switch"><span class="switchName">Room button<span>The round one, and the other buttons and signs over the room</span></span><input type="checkbox" role="switch" id="roomButton" autocomplete="off" checked disabled></label>
               <div id="roomAltos" class="look" role="radiogroup" aria-labelledby="roomAltosName">
                 <div class="lookName"><span id="roomAltosName">Altos</span><span class="chosen"></span></div>
@@ -875,6 +876,7 @@
         resizeTheRoom();
         document.getElementById("roomTitles").disabled = false;
         document.getElementById("roomButton").disabled = false;
+        document.getElementById("roomHardwareSound").disabled = false;
         listenToTheTaps(screens);
         listenToTheInput(screens);
         pinch.listen();
@@ -1023,6 +1025,11 @@
         Module.playRoomSound(message.cycles, message.samples);
       }
 
+      function playNoises(message) {
+        window.interimHardwareNoises[message.machine] = (window.interimHardwareNoises[message.machine] || 0) + message.noises.length;
+        Module.playAltoNoises(message.machine, message.cycles, message.noises, message.sizes);
+      }
+
       function showTheSpeed(message) {
         Module.onAltoSpeed(message.machine, message.text, message.belowRealTime);
         log.ran(message.machine, message.cycles, message.millis);
@@ -1049,7 +1056,8 @@
         printedPagesPDF: function(message) { cards[message.machine].takePDF(message.bytes); },
         pack: function(message) { cards[message.machine].savePack(message.unit, message.bytes); },
         snapshot: function(message, worker) { snapshotTakers.get(worker)(message); },
-        sound: playSound
+        sound: playSound,
+        noises: playNoises
       };
 
       function sendToTheFocusedAlto(message) {
@@ -1499,6 +1507,7 @@
       runtime.ready              = new Promise(function(resolve) { runtime.started = resolve; });
       window.interimHalts        = [];
       window.interimSoundSamples = {};
+      window.interimHardwareNoises = {};
 
       document.getElementById("roomInfo").open = !SMALL_PAGE.matches;
       PartsMotion(document.getElementById("roomPage"));
@@ -1516,6 +1525,9 @@
       document.getElementById("roomWiring").addEventListener("change", function(event) {
         Module.showRoomWiring(event.target.checked);
         moveTheRoomForWhatShows();
+      });
+      document.getElementById("roomHardwareSound").addEventListener("change", function(event) {
+        Module.switchHardwareSoundTo(event.target.checked);
       });
       document.querySelectorAll("[name=roomAltos]").forEach(function(choice) {
         choice.addEventListener("click", function() {

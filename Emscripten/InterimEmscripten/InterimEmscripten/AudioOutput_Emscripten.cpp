@@ -34,9 +34,11 @@ EM_JS(EM_VAL, AudioOutput_Emscripten_resumer, (EM_VAL context), {
   return Emval.toHandle(() => audio.resume().catch(() => {}));
 });
 
-AudioOutput_Emscripten::AudioOutput_Emscripten() :
+AudioOutput_Emscripten::AudioOutput_Emscripten(int altos) :
   _context(val::global("AudioContext").new_()),
   _sink(_context["sampleRate"].as<int>()),
+  _hardwareSound(altos, _context["sampleRate"].as<int>()),
+  _mixer({ &_sink, &_hardwareSound }),
   _block((size_t) BLOCK_FRAMES),
   _processor(_context.call<val>("createScriptProcessor", BLOCK_FRAMES, NO_INPUT, MONO)),
   _resume(val::take_ownership(AudioOutput_Emscripten_resumer(_context.as_handle())))
@@ -63,10 +65,14 @@ AudioSink* AudioOutput_Emscripten::sink() {
   return &_sink;
 }
 
+RoomHardwareSound* AudioOutput_Emscripten::hardwareSound() {
+  return &_hardwareSound;
+}
+
 const float* AudioOutput_Emscripten::render(int frames) {
   _block.resize((size_t) frames);
   for (float& level : _block) {
-    level = _sink.nextLevel();
+    level = _mixer.nextLevel();
   }
   return _block.data();
 }

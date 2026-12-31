@@ -1,6 +1,8 @@
 #include "NoiseBursts.hpp"
 
 
+static const int OLDEST = 0;
+
 NoiseBursts::NoiseBursts(const std::vector<double>& decibels, int seed, int framesPerSecond) :
   _noise(decibels, seed, framesPerSecond),
   _bursts()
@@ -8,9 +10,14 @@ NoiseBursts::NoiseBursts(const std::vector<double>& decibels, int seed, int fram
 }
 
 NoiseBursts::~NoiseBursts() {
+  forgetAll();
+}
+
+void NoiseBursts::forgetAll() {
   for (const NoiseBurst* burst : _bursts) {
     delete burst;
   }
+  _bursts.clear();
 }
 
 void NoiseBursts::add(NoiseBurst* burst) {
@@ -30,8 +37,8 @@ double NoiseBursts::next(long long frame) {
 }
 
 void NoiseBursts::forgetThoseOver(long long frame) {
-  while (!_bursts.empty() && _bursts[0]->isOver(frame)) {
-    delete _bursts[0];
-    _bursts.erase(_bursts.begin());
+  while (!_bursts.empty() && _bursts[OLDEST]->isOver(frame)) {
+    delete _bursts[OLDEST];
+    _bursts.erase(_bursts.begin() + OLDEST);
   }
 }

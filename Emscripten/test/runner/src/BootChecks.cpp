@@ -89,7 +89,7 @@ void BootChecks::testAppBootsXMSMALL(Report& report) const {
   app.saveTheScreen(_tests.build().output("xmsmall-question.png"));
   const JSON compiled = page.evaluate("() => window.interimCompiledFunctions.length");
   report.check("app: compiles no JavaScript at run time with new Function, embind and emval included", compiled == JSON(0), compiled.stringify());
-  checkOpensNoSoundOutput(report, app);
+  checkOpensOneSoundOutput(report, app);
   checkScriptsParseInJavaScriptCore(report, app);
   app.checkNoPageErrors(report);
 }
@@ -99,9 +99,9 @@ void BootChecks::checkSpeedColourAgreesWithItsRatio(Report& report, const App& a
   report.check("app: shows its speed in red only when the ratio it shows is below 1.00× real time", !shown["ratio"].isNull() && (shown["colour"] == JSON(App::LIGHT_RED)) == (shown["ratio"].asNumber() < 1), shown.stringify());
 }
 
-void BootChecks::checkOpensNoSoundOutput(Report& report, const App& app) const {
+void BootChecks::checkOpensOneSoundOutput(Report& report, const App& app) const {
   const JSON opened = app.page().evaluate("() => window.interimAudioContexts.length");
-  report.check("app: opens no sound output, no AudioContext, for a run whose Alto has no sound device", opened == JSON(0), opened.stringify());
+  report.check("app: opens one sound output, one AudioContext, for a run whose Alto has no sound device: its hardware sounds", opened == JSON(1), opened.stringify());
 }
 
 void BootChecks::checkScriptsParseInJavaScriptCore(Report& report, const App& app) const {

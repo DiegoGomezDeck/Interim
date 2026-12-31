@@ -3,6 +3,8 @@
 
 #include "audio/AudioSink.hpp"
 #include "audio/ResamplingAudioSink.hpp"
+#include "audio/SoundMixer.hpp"
+#include "hardwaresound/RoomHardwareSound.hpp"
 
 #include <emscripten/val.h>
 
@@ -16,6 +18,8 @@ public:
 private:
   emscripten::val     _context;
   ResamplingAudioSink _sink;
+  RoomHardwareSound   _hardwareSound;
+  SoundMixer          _mixer;
   std::vector<float>  _block;
   emscripten::val     _processor;
   emscripten::val     _resume;
@@ -23,7 +27,7 @@ private:
   void listenForGestures(const char* method) const;
 
 public:
-  AudioOutput_Emscripten();
+  explicit AudioOutput_Emscripten(int altos);
 
   AudioOutput_Emscripten(const AudioOutput_Emscripten&) = delete;
 
@@ -32,6 +36,8 @@ public:
   ~AudioOutput_Emscripten();
 
   AudioSink* sink();
+
+  RoomHardwareSound* hardwareSound();
 
   const float* render(int frames);
 

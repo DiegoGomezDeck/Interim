@@ -378,6 +378,22 @@ static void playRoomSound(const val& cycles, const val& samples) {
   }
 }
 
+static void playAltoNoises(int machine, const val& cycles, const val& noises, const val& sizes) {
+  if (roomPage != nullptr) {
+    roomPage->playNoises(machine, cycles, noises, sizes);
+  }
+}
+
+static bool isHardwareSoundOn() {
+  return roomPage != nullptr && roomPage->isHardwareSoundOn();
+}
+
+static void switchHardwareSoundTo(bool on) {
+  if (roomPage != nullptr) {
+    roomPage->switchHardwareSoundTo(on);
+  }
+}
+
 static bool takesKey(const std::string& code) {
   const KeyboardEventCodes codes;
   return codes.isAltoKey(code) || codes.isKeysetKey(code);
@@ -624,6 +640,9 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("roomFocused", &roomFocused);
   emscripten::function("roomLanes", &roomLanes);
   emscripten::function("playRoomSound", &playRoomSound);
+  emscripten::function("playAltoNoises", &playAltoNoises);
+  emscripten::function("isHardwareSoundOn", &isHardwareSoundOn);
+  emscripten::function("switchHardwareSoundTo", &switchHardwareSoundTo);
   emscripten::function("takesKey", &takesKey);
   emscripten::function("isPasteShortcut", &isPasteShortcut);
   emscripten::function("takesMouseButton", &takesMouseButton);

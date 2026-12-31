@@ -150,6 +150,9 @@ var Module = {
   },
   onRoomSound: function(machine, cycles, samples) {
     postMessage({ kind: "sound", machine: machine, cycles: cycles, samples: samples }, [cycles.buffer, samples.buffer]);
+  },
+  onAltoNoises: function(machine, cycles, noises, sizes) {
+    postMessage({ kind: "noises", machine: machine, cycles: cycles, noises: noises, sizes: sizes }, [cycles.buffer, noises.buffer, sizes.buffer]);
   }
 };
 

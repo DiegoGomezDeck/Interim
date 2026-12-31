@@ -39,7 +39,7 @@ private:
 
   void checkSpeedColourAgreesWithItsRatio(Report& report, const App& app) const;
 
-  void checkOpensNoSoundOutput(Report& report, const App& app) const;
+  void checkOpensOneSoundOutput(Report& report, const App& app) const;
 
   void checkScriptsParseInJavaScriptCore(Report& report, const App& app) const;
 

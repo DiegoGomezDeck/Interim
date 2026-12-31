@@ -40,6 +40,8 @@ private:
 
   long long framesIn(double seconds) const;
 
+  void forgetWhatNobodyHeard(long long cycle);
+
   void running(int disks);
 
   void switchOff();

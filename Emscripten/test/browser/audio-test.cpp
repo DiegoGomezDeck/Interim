@@ -11,6 +11,7 @@
 using emscripten::val;
 
 
+static const int            ONE_ALTO               = 1;
 static const unsigned short HALF_UP                = 0140000;
 static const unsigned short HALF_DOWN              = 0040000;
 static const long long      TEN_MILLISECOND_CYCLES = AltoTiming::CYCLES_PER_SECOND / 100;
@@ -67,7 +68,7 @@ static int framesAtLevel(val channel, float level) {
 }
 
 static void checkProcessor() {
-  AudioOutput_Emscripten output;
+  AudioOutput_Emscripten output(ONE_ALTO);
   val                    processor = lastProcessor();
   const int              frames    = processor["bufferSize"].as<int>();
   const std::string      connected = recorded()["connections"].call<std::string>("join", std::string(","));
@@ -76,14 +77,14 @@ static void checkProcessor() {
 }
 
 static void checkSilence() {
-  AudioOutput_Emscripten output;
+  AudioOutput_Emscripten output(ONE_ALTO);
   val                    channel = process(lastProcessor());
   const int              silent  = framesAtLevel(channel, 0.0f);
   TestReport::check("AudioOutput_Emscripten plays silence before the Alto writes a sample", silent == AudioOutput_Emscripten::BLOCK_FRAMES, std::to_string(silent));
 }
 
 static void checkSamples() {
-  AudioOutput_Emscripten output;
+  AudioOutput_Emscripten output(ONE_ALTO);
   output.sink()->writeSample(0, HALF_UP);
   output.sink()->writeSample(TEN_MILLISECOND_CYCLES, HALF_DOWN);
   val       processor  = lastProcessor();
@@ -96,8 +97,19 @@ static void checkSamples() {
   TestReport::check("AudioOutput_Emscripten repeats the last sample to the end of the block", down == AudioOutput_Emscripten::BLOCK_FRAMES - held, std::to_string(down));
 }
 
+static void checkHardwareSound() {
+  AudioOutput_Emscripten output(ONE_ALTO);
+  output.hardwareSound()->noisesOf(0)->writeNoise(0, HardwareNoise::RUNNING, 0);
+  val       processor = lastProcessor();
+  const int silent    = framesAtLevel(process(processor), 0.0f);
+  output.hardwareSound()->switchTo(false);
+  const int silentWhenOff = framesAtLevel(process(processor), 0.0f);
+  TestReport::check("AudioOutput_Emscripten plays the sound of the hardware of its Altos with the samples of its sink", silent < AudioOutput_Emscripten::BLOCK_FRAMES / 2, std::to_string(silent));
+  TestReport::check("AudioOutput_Emscripten plays nothing of the hardware once it is switched off", silentWhenOff == AudioOutput_Emscripten::BLOCK_FRAMES, std::to_string(silentWhenOff));
+}
+
 static void checkResumeOn(const std::string& type) {
-  AudioOutput_Emscripten output;
+  AudioOutput_Emscripten output(ONE_ALTO);
   const int              before = recorded()["resumes"].as<int>();
   val::global("document").call<bool>("dispatchEvent", val::global("Event").new_(type));
   const int resumes = recorded()["resumes"].as<int>() - before;
@@ -108,7 +120,7 @@ static void checkClose() {
   const int closesBefore = recorded()["closes"].as<int>();
   val       processor    = val::null();
   {
-    AudioOutput_Emscripten output;
+    AudioOutput_Emscripten output(ONE_ALTO);
     processor = lastProcessor();
   }
   const int closes = recorded()["closes"].as<int>() - closesBefore;
@@ -125,6 +137,7 @@ int main() {
   checkProcessor();
   checkSilence();
   checkSamples();
+  checkHardwareSound();
   checkResumeOn("pointerdown");
   checkResumeOn("keydown");
   checkClose();

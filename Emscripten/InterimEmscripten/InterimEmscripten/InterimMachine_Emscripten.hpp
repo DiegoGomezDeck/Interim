@@ -7,6 +7,7 @@
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
+#include "hardwaresound/HardwareNoiseBatch.hpp"
 #include "panels/SpeedBars.hpp"
 #include "running/RunSession.hpp"
 #include "room/HeldLights.hpp"
@@ -30,6 +31,7 @@ private:
   PostedDisplay_Emscripten _display;
   SpeedBars                _speedBars;
   HeldLights               _lights;
+  HardwareNoiseBatch       _noises;
 
   void showLights() const;
 
@@ -55,6 +57,8 @@ public:
   void showPower() const;
 
   void showPrintedPages() const;
+
+  void sendNoises();
 
   long long cycles() const;
 
