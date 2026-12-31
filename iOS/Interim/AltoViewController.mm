@@ -2,8 +2,8 @@
 
 #import "AltoScreenView.h"
 #import "AppearanceView.h"
-#import "DeskPartsView.h"
 #import "EdgePanelsController.h"
+#import "HelpPlacesView.h"
 #import "HelpView.h"
 #import "InfoView.h"
 #import "KeyboardPanelView.h"
@@ -269,7 +269,7 @@ static NSString* const RETURN = @"\r";
 
 - (void)openTheHelpOfTheDeskOf:(RoomScreensView*)roomScreens {
   __weak AltoViewController* weakSelf    = self;
-  roomScreens.deskPartsView.helpListener = ^(NSString* section) {
+  roomScreens.helpPlacesView.helpListener = ^(NSString* section) {
     [weakSelf openTheHelpOn:section];
   };
 }

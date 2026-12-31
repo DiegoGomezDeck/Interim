@@ -12,9 +12,9 @@
 #import "RoomSchematicView.h"
 #import "AltoDrawingView.h"
 #import "CableSignalView.h"
-#import "DeskPartsView.h"
 #import "DeviceLightsView.h"
 #import "DrawnDevicesView.h"
+#import "HelpPlacesView.h"
 #import "RoomScreensView.h"
 #import "TestRuns.hpp"
 #import "TileButton.h"
@@ -217,13 +217,13 @@ static const CGFloat  ROUNDING      = 0.01;
 
 - (void)testAsksForTheHelpOfTheDrawnKeyboardOrMouseTouchedAndLeavesTheFocusWhereItWas {
   NSMutableArray<NSString*>* asked = [NSMutableArray array];
-  _view.deskPartsView.helpListener = ^(NSString* section) {
+  _view.helpPlacesView.helpListener = ^(NSString* section) {
     [asked addObject:section];
   };
-  XCTAssertEqualObjects(_view.deskPartsView.buttons, @[]);
+  XCTAssertEqualObjects(_view.helpPlacesView.buttons, @[]);
   _view.portrait = AltoPortrait::WITH_KEYBOARD;
   [_view layoutIfNeeded];
-  NSArray<UIButton*>*      buttons = _view.deskPartsView.buttons;
+  NSArray<UIButton*>*      buttons = _view.helpPlacesView.buttons;
   const std::optional<int> focused = _stage->focused();
   XCTAssertEqual(buttons.count, (NSUInteger) 4);
   XCTAssertEqualObjects(buttons.lastObject.accessibilityLabel, @"How to use the keyboard");
@@ -237,14 +237,14 @@ static const CGFloat  ROUNDING      = 0.01;
   TouchOnAView* touch = [[TouchOnAView alloc] init];
   _view.portrait      = AltoPortrait::WITH_KEYBOARD;
   [_view layoutIfNeeded];
-  UIButton* keyboard = _view.deskPartsView.buttons.lastObject;
+  UIButton* keyboard = _view.helpPlacesView.buttons.lastObject;
   touch.touched      = keyboard;
   for (UIGestureRecognizer* recognizer in _view.gestureRecognizers) {
     const BOOL isTap = [recognizer isKindOfClass:UITapGestureRecognizer.class];
     XCTAssertEqual([recognizer.delegate gestureRecognizer:recognizer shouldReceiveTouch:touch], !isTap);
   }
   XCTAssertEqual([_view hitTest:keyboard.center withEvent:nil], keyboard);
-  XCTAssertNotEqual([_view hitTest:CGPointMake(1, 1) withEvent:nil], _view.deskPartsView);
+  XCTAssertNotEqual([_view hitTest:CGPointMake(1, 1) withEvent:nil], _view.helpPlacesView);
 }
 
 - (CableSignalView*)signalView {

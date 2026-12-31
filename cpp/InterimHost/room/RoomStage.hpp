@@ -7,11 +7,11 @@
 #include "room/AltoDrawing.hpp"
 #include "room/AltoPage.hpp"
 #include "room/AltoPortrait.hpp"
-#include "room/DeskPart.hpp"
 #include "room/DeviceLight.hpp"
 #include "room/DoverPlace.hpp"
 #include "room/DrawnBox.hpp"
 #include "room/DrawnDevice.hpp"
+#include "room/HelpPlace.hpp"
 #include "room/MachineFocus.hpp"
 #include "room/PinchTurn.hpp"
 #include "room/PrintedSheets.hpp"
@@ -160,7 +160,7 @@ public:
 
   std::vector<TypingPlace> typingPlaces() const;
 
-  std::vector<DeskPart> deskParts() const;
+  std::vector<HelpPlace> helpPlaces() const;
 
   RoomSchematic schematic() const;
 

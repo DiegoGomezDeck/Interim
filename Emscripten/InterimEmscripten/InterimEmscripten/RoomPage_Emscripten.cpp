@@ -3,7 +3,7 @@
 #include "AltoDrawingObject_Emscripten.hpp"
 #include "DeviceLightsObject_Emscripten.hpp"
 #include "DrawnDevicesObject_Emscripten.hpp"
-#include "DeskPartsObject_Emscripten.hpp"
+#include "HelpPlacesObject_Emscripten.hpp"
 #include "PrintedSheetsObject_Emscripten.hpp"
 #include "RectObject_Emscripten.hpp"
 #include "RoomSchematicObject_Emscripten.hpp"
@@ -95,7 +95,7 @@ val RoomPage_Emscripten::placement() const {
   object.set("lights", DeviceLightsObject_Emscripten::of(_stage.lights()));
   object.set("printedSheets", PrintedSheetsObject_Emscripten::of(_stage.printedSheets()));
   object.set("typingPlaces", TypingObject_Emscripten::of(_stage.typingPlaces()));
-  object.set("deskParts", DeskPartsObject_Emscripten::of(_stage.deskParts()));
+  object.set("helpPlaces", HelpPlacesObject_Emscripten::of(_stage.helpPlaces()));
   object.set("panelButton", RectObject_Emscripten::of(_stage.panelButton()));
   return object;
 }

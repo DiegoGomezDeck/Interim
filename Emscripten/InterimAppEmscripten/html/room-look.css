@@ -76,8 +76,8 @@ html:not([data-border="none"]) .altoTitle.turned { box-shadow: 0 0 0 2px var(--b
 #roomDesk:has(> #roomPaused:not([hidden])) #deviceLights .wave { animation-play-state: paused; }
 @keyframes soundWave { from { transform: scale(var(--start)); opacity: 1; } to { transform: scale(1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #deviceLights .on .wave { animation-play-state: paused; } }
-#deskParts { position: absolute; inset: 0; pointer-events: none; }
-#deskParts button { position: absolute; border: 0; padding: 0; background: none; cursor: pointer; pointer-events: auto; }
+#helpPlaces { position: absolute; inset: 0; pointer-events: none; }
+#helpPlaces button { position: absolute; border: 0; padding: 0; background: none; cursor: pointer; pointer-events: auto; }
 #doverSheets { position: absolute; inset: 0; pointer-events: none; }
 #doverSheets > div > * { position: absolute; }
 #doverSheets .sheetsBox { overflow: hidden; }

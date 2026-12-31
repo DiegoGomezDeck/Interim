@@ -1,9 +1,9 @@
-#import "DeskPartsView.h"
+#import "HelpPlacesView.h"
 
 #import "PageGeometry.hpp"
 
-@implementation DeskPartsView {
-  std::vector<DeskPart> _parts;
+@implementation HelpPlacesView {
+  std::vector<HelpPlace> _places;
 }
 
 - (instancetype)initWithFrame:(CGRect)frame {
@@ -20,32 +20,32 @@
   return hit == self ? nil : hit;
 }
 
-- (void)placeParts:(const std::vector<DeskPart>&)parts {
-  if (parts == _parts) {
+- (void)placeHelp:(const std::vector<HelpPlace>&)places {
+  if (places == _places) {
     return;
   }
-  _parts = parts;
+  _places = places;
   [_buttons makeObjectsPerformSelector:@selector(removeFromSuperview)];
   NSMutableArray<UIButton*>* buttons = [NSMutableArray array];
-  for (const DeskPart& part : parts) {
-    [buttons addObject:[self buttonOf:part]];
+  for (const HelpPlace& place : places) {
+    [buttons addObject:[self buttonOf:place]];
   }
   _buttons = [buttons copy];
 }
 
-- (UIButton*)buttonOf:(const DeskPart&)part {
+- (UIButton*)buttonOf:(const HelpPlace&)place {
   UIButton* button = [UIButton buttonWithType:UIButtonTypeCustom];
-  button.frame                     = PageGeometry::cgRectOf(part.button());
-  button.accessibilityLabel        = @(part.label().c_str());
+  button.frame                     = PageGeometry::cgRectOf(place.button());
+  button.accessibilityLabel        = @(place.label().c_str());
   button.pointerInteractionEnabled = YES;
-  [button addTarget:self action:@selector(partTapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
+  [button addTarget:self action:@selector(placeTapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
   [self addSubview:button];
   return button;
 }
 
-- (void)partTapped:(UIButton*)button {
+- (void)placeTapped:(UIButton*)button {
   if (self.helpListener != nil) {
-    self.helpListener(@(_parts[[_buttons indexOfObject:button]].section().c_str()));
+    self.helpListener(@(_places[[_buttons indexOfObject:button]].section().c_str()));
   }
 }
 

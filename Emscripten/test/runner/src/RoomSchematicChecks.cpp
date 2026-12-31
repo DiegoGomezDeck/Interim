@@ -454,12 +454,12 @@ void RoomSchematicChecks::testOpensTheHelpOfTheDrawnKeyboardAndMouse(Report& rep
   for (const Device& device : { Device::window(1440, 900), Device::IPHONE_15_PORTRAIT }) {
     const auto room = roomOf(WIRED, device);
     openTheAppearance(*room);
-    const JSON onlyScreens = room->page().evaluate("() => document.querySelectorAll('#deskParts button').length");
+    const JSON onlyScreens = room->page().evaluate("() => document.querySelectorAll('#helpPlaces button').length");
     room->page().click("#roomAltos label:has([value='1'])");
     for (const std::string& part : { "mouse", "keyboard" }) {
       room->page().click("#closeRoomPanel");
       room->page().waitForTimeout(MOVE_MILLIS);
-      room->page().click("#deskParts button[aria-label='How to use the " + part + "']:nth-last-of-type(-n+2)");
+      room->page().click("#helpPlaces button[aria-label='How to use the " + part + "']:nth-last-of-type(-n+2)");
       const JSON shown = room->page().evaluate(touched);
       const JSON open  = part == "mouse" ? JSON::array({ "mouse: Mouse", "mouse: With your fingers" }) : JSON::array({ "keyboard: Keyboard" });
       report.check("room: on the " + device.name() + ", touching the drawn " + part + " of the Alto without the focus opens the panel at its help, and the focus and the keyboard stay where they were",

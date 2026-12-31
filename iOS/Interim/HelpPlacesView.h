@@ -1,14 +1,14 @@
 #import <UIKit/UIKit.h>
 
-#include "room/DeskPart.hpp"
+#include "room/HelpPlace.hpp"
 
 #include <vector>
 
-@interface DeskPartsView : UIView
+@interface HelpPlacesView : UIView
 
 @property(nonatomic, readonly) NSArray<UIButton*>* buttons;
 @property(nonatomic, copy) void (^helpListener)(NSString* section);
 
-- (void)placeParts:(const std::vector<DeskPart>&)parts;
+- (void)placeHelp:(const std::vector<HelpPlace>&)places;
 
 @end

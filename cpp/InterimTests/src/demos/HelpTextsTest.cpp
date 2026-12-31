@@ -13,7 +13,7 @@
 #include "help/HelpText.hpp"
 #include "help/StepsLeft.hpp"
 #include "help/TextScanner.hpp"
-#include "room/DeskPart.hpp"
+#include "room/HelpPlace.hpp"
 
 #include <algorithm>
 #include <filesystem>
@@ -271,7 +271,7 @@ TEST_CASE("The general help is parts that fold, with only the first one, the key
 TEST_CASE("The general help has the part that each thing on the desk of a drawn Alto opens, in the web and in the iOS app") {
   const std::string text = folder(HELP).text("using-interim.html");
   const PageRect    body(0, 0, 490, 600);
-  for (const DeskPart& part : { DeskPart::keyboardIn(body), DeskPart::mouseIn(body) }) {
+  for (const HelpPlace& part : { HelpPlace::keyboardIn(body), HelpPlace::mouseIn(body) }) {
     const std::string section = " data-section=\"" + part.section() + "\"";
     for (const std::string& host : { "onlyWeb", "onlyIOS" }) {
       INFO(part.section() << " " << host);

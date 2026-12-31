@@ -613,16 +613,16 @@ std::vector<TypingPlace> RoomStage::typingPlaces() const {
   return places;
 }
 
-std::vector<DeskPart> RoomStage::deskParts() const {
-  std::vector<DeskPart> parts;
+std::vector<HelpPlace> RoomStage::helpPlaces() const {
+  std::vector<HelpPlace> places;
   if (!drawsAltosAt(_stop)) {
-    return parts;
+    return places;
   }
   const ScreenPlacement placed = placement();
   for (int machine : placed.machines()) {
     const PageRect& body = placed.framesOf(machine).body();
-    parts.push_back(DeskPart::mouseIn(body));
-    parts.push_back(DeskPart::keyboardIn(body));
+    places.push_back(HelpPlace::mouseIn(body));
+    places.push_back(HelpPlace::keyboardIn(body));
   }
-  return parts;
+  return places;
 }

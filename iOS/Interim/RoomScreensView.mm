@@ -3,10 +3,10 @@
 #import "AltoCardView.h"
 #import "AltoDrawingView.h"
 #import "CableSignalView.h"
-#import "DeskPartsView.h"
 #import "DeviceLightsView.h"
 #import "DoverSheetsView.h"
 #import "DrawnDevicesView.h"
+#import "HelpPlacesView.h"
 #import "HyTypePaperView.h"
 #import "AltoScreenView.h"
 #import "AltoSpeedView.h"
@@ -61,14 +61,14 @@ static const CGFloat        CARD_MARGINS = 8;
     _cableLight          = std::make_unique<CableLight>((int) screenViews.count);
     _drawingView         = [[AltoDrawingView alloc] initWithFrame:CGRectZero];
     _devicesView         = [[DrawnDevicesView alloc] initWithFrame:CGRectZero];
-    _deskPartsView       = [[DeskPartsView alloc] initWithFrame:CGRectZero];
+    _helpPlacesView      = [[HelpPlacesView alloc] initWithFrame:CGRectZero];
     _sheetsViews         = [RoomScreensView sheetsOf:cards titles:titles];
     _aloneColor          = UIColor.blackColor;
     self.backgroundColor = UIColor.clearColor;
     _showsTitles         = YES;
     _showsRoomButton     = YES;
     _stage->showPanelButton(true);
-    for (NSArray<UIView*>* views in @[@[_schematicView, _signalView, _drawingView, _devicesView, _deskPartsView], _sheetsViews, screenViews, _titleViews, @[_panelButton], cards]) {
+    for (NSArray<UIView*>* views in @[@[_schematicView, _signalView, _drawingView, _devicesView, _helpPlacesView], _sheetsViews, screenViews, _titleViews, @[_panelButton], cards]) {
       for (UIView* view in views) {
         [self addSubview:view];
       }
@@ -193,14 +193,14 @@ static const CGFloat        CARD_MARGINS = 8;
   _signalView.frame    = self.bounds;
   _drawingView.frame   = self.bounds;
   _devicesView.frame   = self.bounds;
-  _deskPartsView.frame = self.bounds;
+  _helpPlacesView.frame = self.bounds;
   _panelButton.frame   = PageGeometry::cgRectOf(_stage->panelButton());
   _panelButton.alpha   = _showsRoomButton ? 1 : 0;
   [_schematicView showSchematic:_stage->schematic()];
   [_signalView placeLine:_stage->schematic().signalLine()];
   [_drawingView showBoxes:_stage->drawing()];
   [_devicesView showDevices:_stage->drawnDevices()];
-  [_deskPartsView placeParts:_stage->deskParts()];
+  [_helpPlacesView placeHelp:_stage->helpPlaces()];
   [self placeTheLights];
   [self placeTheSheets];
   [self placeThePapers];
@@ -411,15 +411,15 @@ static const CGFloat        CARD_MARGINS = 8;
 }
 
 - (BOOL)gestureRecognizer:(UIGestureRecognizer*)recognizer shouldReceiveTouch:(UITouch*)touch {
-  return ![touch.view isDescendantOfView:_panelButton] && ![self isOnATitleOrTheCard:touch.view] && ![self isOnAPowerOnButton:touch.view] && ![self isTap:recognizer onTheFocusedScreen:touch.view] && ![self isTap:recognizer onADeskPart:touch.view];
+  return ![touch.view isDescendantOfView:_panelButton] && ![self isOnATitleOrTheCard:touch.view] && ![self isOnAPowerOnButton:touch.view] && ![self isTap:recognizer onTheFocusedScreen:touch.view] && ![self isTap:recognizer onAHelpPlace:touch.view];
 }
 
 - (BOOL)isTap:(UIGestureRecognizer*)recognizer onTheFocusedScreen:(UIView*)view {
   return [recognizer isKindOfClass:UITapGestureRecognizer.class] && _stage->focused().has_value() && [view isDescendantOfView:_screenViews[(NSUInteger) *_stage->focused()]];
 }
 
-- (BOOL)isTap:(UIGestureRecognizer*)recognizer onADeskPart:(UIView*)view {
-  return [recognizer isKindOfClass:UITapGestureRecognizer.class] && [view isDescendantOfView:_deskPartsView];
+- (BOOL)isTap:(UIGestureRecognizer*)recognizer onAHelpPlace:(UIView*)view {
+  return [recognizer isKindOfClass:UITapGestureRecognizer.class] && [view isDescendantOfView:_helpPlacesView];
 }
 
 - (BOOL)isOnATitleOrTheCard:(UIView*)view {
