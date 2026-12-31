@@ -1357,6 +1357,24 @@
         return plan;
       }
 
+      function openTheRoomAsked() {
+        if (ONLY_DEMO) {
+          loadTheRoom(ONLY_DEMO, fetchText(ONLY_DEMO, "room"));
+        }
+        else if (PARAMETERS.get("room")) {
+          loadTheRoom(PARAMETERS.get("room"), fetchText(PARAMETERS.get("room"), "room"));
+        }
+        else if (PARAMETERS.get("opened")) {
+          loadTheRoom(PARAMETERS.get("opened"), openedFiles.readRoom(PARAMETERS.get("opened")));
+        }
+        else if (PARAMETERS.get("snapshot")) {
+          openTheSnapshot(PARAMETERS.get("snapshot"), openedFiles.readSnapshot(PARAMETERS.get("snapshot")));
+        }
+        else {
+          notice.sendToTheLobby(NO_ROOM_TEXT);
+        }
+      }
+
       function loadTheRoom(url, reading) {
         Promise.all([reading, runtime.ready]).then(function(fetched) {
           var text = fetched[0];
@@ -1483,21 +1501,7 @@
       document.getElementById("roomInfo").open = !SMALL_PAGE.matches;
       PartsMotion(document.getElementById("roomPage"));
       showThePanel(ROOM_BESIDE_THE_PANEL.matches);
-      if (ONLY_DEMO) {
-        loadTheRoom(ONLY_DEMO, fetchText(ONLY_DEMO, "room"));
-      }
-      else if (PARAMETERS.get("room")) {
-        loadTheRoom(PARAMETERS.get("room"), fetchText(PARAMETERS.get("room"), "room"));
-      }
-      else if (PARAMETERS.get("opened")) {
-        loadTheRoom(PARAMETERS.get("opened"), openedFiles.readRoom(PARAMETERS.get("opened")));
-      }
-      else if (PARAMETERS.get("snapshot")) {
-        openTheSnapshot(PARAMETERS.get("snapshot"), openedFiles.readSnapshot(PARAMETERS.get("snapshot")));
-      }
-      else {
-        notice.sendToTheLobby(NO_ROOM_TEXT);
-      }
+      openTheRoomAsked();
 
       RoomLook(document.getElementById("roomPanel"));
       document.getElementById("roomLobby").addEventListener("click", askToGoBackToTheLobby);
