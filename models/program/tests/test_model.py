@@ -1,20 +1,14 @@
-import itertools
 import json
-import math
 import pathlib
-import random
-import re
 import unittest
 
-import bmesh
 import bpy
-import numpy as np
-from mathutils import Vector
-from mathutils.bvhtree import BVHTree
 
 import build
 import measures as m
 import parts
+from tests import crossings as solid_parts
+from tests.faces import bent_parts, inside_out_parts, reversed_parts
 
 ASSEMBLIES = {
     'Cabinet',
@@ -34,59 +28,12 @@ ASSEMBLIES = {
 CARD_LAYOUTS = json.loads((pathlib.Path(__file__).parents[1] / 'card-layouts.json').read_text())
 
 
-def solids(name):
-    item = bpy.data.objects[name]
-    below = [solid for child in item.children if child.name not in ASSEMBLIES for solid in solids(child.name)]
-    return [item, *below] if item.type == 'MESH' else below
-
-
-def corners_of(item):
-    return [item.matrix_world @ vertex.co * 1000 for vertex in item.data.vertices]
+def extent(name):
+    return solid_parts.extent(name, ASSEMBLIES)
 
 
 def crossings(assemblies, moved=None):
-    bpy.context.view_layer.update()
-    moved = moved or {}
-    placed = [(name, Solid(item, moved.get(name, (0, 0, 0)))) for name in sorted(assemblies) for item in solids(name)]
-    return {
-        tuple(sorted((one.name, other.name)))
-        for (assembly, one), (another, other) in itertools.combinations(placed, 2)
-        if assembly != another and one.crosses(other)
-    }
-
-
-class Solid:
-    TOUCH = 0.5
-
-    def __init__(self, item, moved):
-        corners = np.array(corners_of(item)) + moved
-        self.name = re.sub(r'\.\d+$', '', item.name)
-        self.low, self.high = corners.min(0), corners.max(0)
-        self.surface = BVHTree.FromPolygons(corners.tolist(), [tuple(face.vertices) for face in item.data.polygons])
-
-    def crosses(self, other):
-        shared = np.minimum(self.high, other.high) - np.maximum(self.low, other.low)
-        return shared.min() > self.TOUCH and bool(self.surface.overlap(other.surface))
-
-
-def extent(name):
-    bpy.context.view_layer.update()
-    corners = [corner for item in solids(name) for corner in corners_of(item)]
-    return [(min(c[i] for c in corners), max(c[i] for c in corners)) for i in range(3)]
-
-
-def has_a_bent_face(data):
-    largest_beside = np.zeros((len(data.vertices), 2))
-    for face in data.polygons:
-        for vertex in face.vertices:
-            largest_beside[vertex] = sorted((*largest_beside[vertex], face.area))[1:]
-    return any(
-        face.area > 20 * largest_beside[data.loops[corner].vertex_index][0]
-        and face.normal.angle(data.corner_normals[corner].vector, 0) > math.radians(5)
-        for face in data.polygons
-        for corner in face.loop_indices
-        if face.area == largest_beside[data.loops[corner].vertex_index][1]
-    )
+    return solid_parts.crossings(assemblies, ASSEMBLIES, moved)
 
 
 class ModelTest(unittest.TestCase):
@@ -167,29 +114,13 @@ class ModelTest(unittest.TestCase):
         self.assertAlmostEqual(m.FLOOR, extent('Platform')[2][0], delta=0.5)
 
     def test_every_surface_seen_from_outside_faces_the_viewer(self):
-        chance, reversed_parts = random.Random(1), set()
-        graph = bpy.context.evaluated_depsgraph_get()
-        centre = Vector((0, 0.35, 0.45))
-        for _ in range(40000):
-            sight = Vector([chance.gauss(0, 1) for _ in range(3)]).normalized()
-            aim = centre + Vector([chance.uniform(-0.5, 0.5) for _ in range(3)])
-            hit, _, normal, _, item, _ = bpy.context.scene.ray_cast(graph, aim - sight * 3, sight)
-            if hit and normal.dot(sight) > 0.01:
-                reversed_parts.add(item.name)
-        self.assertEqual(set(), reversed_parts)
+        self.assertEqual(set(), reversed_parts((0, 0.35, 0.45), 0.5, 3))
 
     def test_every_closed_part_faces_outwards(self):
-        for item in bpy.data.objects:
-            if item.type == 'MESH':
-                work = bmesh.new()
-                work.from_mesh(item.data)
-                if all(edge.is_manifold for edge in work.edges):
-                    self.assertGreater(work.calc_volume(signed=True), 0, item.name)
-                work.free()
+        self.assertEqual(set(), inside_out_parts())
 
     def test_a_rounded_edge_does_not_bend_the_light_of_the_flat_face_beside_it(self):
-        bent = {item.name for item in bpy.data.objects if item.type == 'MESH' and has_a_bent_face(item.data)}
-        self.assertEqual(set(), bent)
+        self.assertEqual(set(), bent_parts())
 
     def test_every_face_has_colour_and_place_in_the_texture(self):
         for item in bpy.data.objects:
