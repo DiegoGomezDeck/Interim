@@ -115,6 +115,7 @@ TEST_CASE("RunAssembly plugs a loudspeaker or a HyType printer into the utility 
 
   RunAssemblyRig gypsy("{\"drive0\": null, \"utilityPort\": \"hytype\"}");
   UTILOUTMicrocodeFake::storeAtUTILOUT(gypsy.session.machine(), FEED_1023);
+  gypsy.session.deliverPrintedPages();
   CHECK(gypsy.session.printTray().pages() == 2);
 }
 

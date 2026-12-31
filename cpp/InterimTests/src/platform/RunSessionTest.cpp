@@ -121,6 +121,7 @@ static int sheetsFedFromUTILOUT(const std::string& json) {
   ConsoleSessionHost   host(&clock, out);
   RunSession           running(RunJSON::read("gypsy.json", json), &proms, RESTRICTED, &host);
   UTILOUTMicrocodeFake::storeAtUTILOUT(running.session()->machine(), feed1023);
+  running.session()->deliverPrintedPages();
   return running.session()->printTray().pages();
 }
 

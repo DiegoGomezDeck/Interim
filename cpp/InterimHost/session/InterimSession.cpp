@@ -26,6 +26,7 @@ InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system
   _cable(&_noCable),
   _transceiver(nullptr),
   _printTray(host),
+  _printedPages(),
   _host(host),
   _isOff(false),
   _haltedAtFrameStart(false),
@@ -66,7 +67,7 @@ void InterimSession::connect(PoweredAlto* powered) {
   if (_hyTypePrinter != nullptr) {
     plugHyTypePrinterInto(powered);
   }
-  powered->alto()->connectPageSink(&_printTray);
+  powered->alto()->connectPageSink(&_printedPages);
   powered->alto()->connectHostInterface(_cable);
   if (_transceiver != nullptr) {
     powered->alto()->plugInto(_transceiver);
@@ -130,7 +131,7 @@ void InterimSession::plugLoudspeaker() {
 void InterimSession::plugHyTypePrinter() {
   delete _hyTypePrinter;
   _hyTypePrinter = new HyTypePrinter();
-  _hyTypePrinter->connect(&_printTray);
+  _hyTypePrinter->connect(&_printedPages);
   plugHyTypePrinterInto(_powered);
 }
 
@@ -154,6 +155,10 @@ void InterimSession::plugIntoCable(EthernetCable* cable) {
 
 void InterimSession::missPackets() {
   _cable->dropPending();
+}
+
+void InterimSession::deliverPrintedPages() {
+  _printedPages.deliverTo(&_printTray);
 }
 
 const PrintTray& InterimSession::printTray() const {
@@ -203,6 +208,7 @@ void InterimSession::cycle() {
 }
 
 void InterimSession::endFrame() {
+  deliverPrintedPages();
   _host->showFrame();
   measureSpeed(_frameStartMillis);
   _host->showActivity(*_powered->activity(), _powered->alto()->isHalted());

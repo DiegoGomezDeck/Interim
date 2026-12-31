@@ -21,7 +21,8 @@ std::vector<InterimSession*> RunSessions::sessions() const {
 
 RoomSnapshot RunSessions::snapshot() const {
   std::vector<MachineSnapshot> machines;
-  for (const RunSession* runSession : _runSessions) {
+  for (RunSession* runSession : _runSessions) {
+    runSession->session()->deliverPrintedPages();
     machines.push_back(runSession->snapshot());
   }
   return RoomSnapshot(machines);

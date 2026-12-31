@@ -113,6 +113,7 @@ public:
   }
 
   void pagePrinted(const PrintTray& tray) override {
+    shown.push_back("page " + std::to_string(tray.pages()));
   }
 
 };
@@ -833,7 +834,8 @@ TEST_CASE("InterimSession opened from a snapshot that does not say whether its A
   CHECK(opened.cycles() == CYCLES_IN_TEN_MILLIS);
 }
 
-static const unsigned short FEED_300 = 0100454;
+static const unsigned short FEED_300  = 0100454;
+static const unsigned short FEED_1000 = 0101750;
 
 TEST_CASE("InterimSession keeps the paper of the HyType printer plugged into its Alto where it was when the Alto is powered off and on: the printer has a power supply of its own (manual 5.4.1)") {
   const PROMImagesFake       proms = AltoIIPROMImagesFake::holding(UTILOUTMicrocodeFake());
@@ -847,6 +849,23 @@ TEST_CASE("InterimSession keeps the paper of the HyType printer plugged into its
   session.powerOff();
   session.powerOn();
   UTILOUTMicrocodeFake::storeAtUTILOUT(session.machine(), FEED_300);
+  session.deliverPrintedPages();
+  CHECK(session.printTray().pages() == 1);
+}
+
+TEST_CASE("InterimSession tells its host of a page that its Alto printed in a frame at the end of the frame, as the Alto may run on a thread that cannot touch the host's page") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::holding(UTILOUTMicrocodeFake());
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  session.plugHyTypePrinter();
+  session.startFrame(0);
+  UTILOUTMicrocodeFake::storeAtUTILOUT(session.machine(), FEED_1000);
+  CHECK(host.shown.empty());
+  session.endFrame();
+  REQUIRE_FALSE(host.shown.empty());
+  CHECK(host.shown[0] == "page 1");
   CHECK(session.printTray().pages() == 1);
 }
 
@@ -864,6 +883,7 @@ TEST_CASE("InterimSession opened from a snapshot has the paper of its HyType pri
   opened.powerOff();
   opened.powerOn();
   UTILOUTMicrocodeFake::storeAtUTILOUT(opened.machine(), FEED_300);
+  opened.deliverPrintedPages();
   CHECK(opened.printTray().pages() == 1);
 }
 
@@ -881,6 +901,7 @@ TEST_CASE("InterimSession opened from a snapshot saved without a HyType printer 
   opened.plugHyTypePrinter();
   opened.restoreFrom(&reader);
   UTILOUTMicrocodeFake::storeAtUTILOUT(opened.machine(), FEED_300);
+  opened.deliverPrintedPages();
   CHECK(opened.printTray().pages() == 0);
 }
 

@@ -19,6 +19,7 @@
 #include "session/EthernetCable.hpp"
 #include "session/InterimSessionHost.hpp"
 #include "session/NoEthernetCable.hpp"
+#include "session/PageQueue.hpp"
 #include "session/PoweredAlto.hpp"
 #include "session/PoweredScreen.hpp"
 #include "session/PoweredTransceiver.hpp"
@@ -55,6 +56,7 @@ private:
   EthernetCable*                          _cable;
   PoweredTransceiver*                     _transceiver;
   PrintTray                               _printTray;
+  PageQueue                               _printedPages;
   InterimSessionHost* const               _host;
   bool                                    _isOff;
   bool                                    _haltedAtFrameStart;
@@ -106,6 +108,8 @@ public:
   void plugIntoCable(EthernetCable* cable);
 
   void missPackets();
+
+  void deliverPrintedPages();
 
   const PrintTray& printTray() const;
 
