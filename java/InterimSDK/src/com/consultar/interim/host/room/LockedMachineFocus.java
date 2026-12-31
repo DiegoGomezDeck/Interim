@@ -22,18 +22,6 @@ public class LockedMachineFocus implements MachineFocus {
       }
    }
 
-   @Override
-   public void overview() {
-      final RoomLock locked = _lock;
-      locked.lock();
-      try {
-         _focus.overview();
-      }
-      finally {
-         locked.unlock();
-      }
-   }
-
    public void dispose() {
    }
 

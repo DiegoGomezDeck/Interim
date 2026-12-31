@@ -22,9 +22,14 @@ public class AltoTitleLayout {
 
    private final PageSize _title;
    private final double   _nameLength;
+   private final boolean  _hasBothArrows;
 
    private double padding() {
       return showsTheIcons() ? AltoTitleLayout.PADDING : AltoTitleLayout.THUMBNAIL_PADDING;
+   }
+
+   private double iconsLength() {
+      return _hasBothArrows ? 2 * AltoTitleLayout.ICON_LENGTH : AltoTitleLayout.ICON_LENGTH;
    }
 
    private double speedHeight() {
@@ -44,8 +49,15 @@ public class AltoTitleLayout {
    }
 
    public AltoTitleLayout(final PageSize title, double nameLength) {
-      _title      = title;
-      _nameLength = nameLength;
+      _title         = title;
+      _nameLength    = nameLength;
+      _hasBothArrows = false;
+   }
+
+   public AltoTitleLayout(final PageSize title, double nameLength, boolean hasBothArrows) {
+      _title         = title;
+      _nameLength    = nameLength;
+      _hasBothArrows = hasBothArrows;
    }
 
    public final boolean showsTheIcons() {
@@ -58,7 +70,7 @@ public class AltoTitleLayout {
 
    public final int bars() {
       final double withoutBars = AltoTitleLayout.PADDING + _nameLength + AltoTitleLayout.PADDING + AltoTitleLayout.SPEED_PADDING
-            + AltoTitleLayout.FIGURE_GAP + AltoTitleLayout.FIGURE_LENGTH + AltoTitleLayout.SPEED_PADDING + AltoTitleLayout.ICON_LENGTH;
+            + AltoTitleLayout.FIGURE_GAP + AltoTitleLayout.FIGURE_LENGTH + AltoTitleLayout.SPEED_PADDING + iconsLength();
       final double free        = _title.width() - withoutBars;
       return showsTheSpeed()
             ? Math.max(0,
@@ -81,7 +93,7 @@ public class AltoTitleLayout {
    }
 
    public final PageRect speedFrame() {
-      return new PageRect(aloneFrame().minX() - speedLength(), AltoTitleLayout.SPEED_MARGIN, speedLength(), speedHeight());
+      return new PageRect(reduceFrame().minX() - speedLength(), AltoTitleLayout.SPEED_MARGIN, speedLength(), speedHeight());
    }
 
    public final PageRect barsFrame() {
@@ -97,6 +109,12 @@ public class AltoTitleLayout {
    public final PageRect aloneFrame() {
       final double length = showsTheIcons() ? AltoTitleLayout.ICON_LENGTH : 0;
       return new PageRect(_title.width() - length, 0, length, _title.height());
+   }
+
+   public final PageRect reduceFrame() {
+      final PageRect alone  = aloneFrame();
+      final double   length = _hasBothArrows ? alone.width() : 0;
+      return new PageRect(alone.minX() - length, 0, length, _title.height());
    }
 
    public final PageRect borderFrame(double width) {

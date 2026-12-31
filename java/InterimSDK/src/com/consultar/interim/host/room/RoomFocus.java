@@ -56,8 +56,7 @@ public class RoomFocus implements MachineFocus {
       focusOn(_machines.get(SharedConversions.toIndex(machine)));
    }
 
-   @Override
-   public void overview() {
+   public final void overview() {
       focusOn(_noMachine);
    }
 

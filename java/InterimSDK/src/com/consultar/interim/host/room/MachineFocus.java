@@ -6,6 +6,4 @@ public interface MachineFocus {
 
    void focus(int machine);
 
-   void overview();
-
 }

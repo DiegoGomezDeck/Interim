@@ -18,7 +18,6 @@ public class RoomStage {
    private AltoPage           _page;
    private AltoPage           _window;
    private RoomStop           _stop;
-   private RoomStop           _stopWithFocus;
    private RoomStop           _stopBeforeAlone;
    private Integer            _focused;
    private boolean            _hasPanelButton;
@@ -338,9 +337,6 @@ public class RoomStage {
       if (stop == RoomStop.ALONE) {
          _stopBeforeAlone = _stop;
       }
-      else {
-         _stopWithFocus = stop;
-      }
       _stop = stop;
    }
 
@@ -359,16 +355,12 @@ public class RoomStage {
       _page            = new AltoPage(GlobalMembersRoomStage.NO_PAGE, alto, 1);
       _window          = _page;
       _stop            = machines == 1 ? RoomStop.FILL : RoomStop.OVERVIEW;
-      _stopWithFocus   = RoomStop.FILL;
       _stopBeforeAlone = _stop;
-      _focused         = null;
+      _focused         = 0;
       _hasPanelButton  = false;
       _wiring          = RoomWiring.none();
       _showsWiring     = true;
       _portrait        = AltoPortrait.SCREEN;
-      if (isRoomOfOne()) {
-         _focused = 0;
-      }
    }
 
    // public RoomStage(final RoomStage unused1) { /* no implementation */ }
@@ -547,13 +539,7 @@ public class RoomStage {
    }
 
    public final boolean focus(int machine) {
-      if (!hasMachine(machine) || !moveFocus(machine)) {
-         return false;
-      }
-      if (_stop == RoomStop.OVERVIEW) {
-         stopAt(_stopWithFocus);
-      }
-      return true;
+      return hasMachine(machine) && moveFocus(machine);
    }
 
    public final boolean spread(final PagePoint point) {
@@ -598,9 +584,40 @@ public class RoomStage {
       if (isRoomOfOne()) {
          return;
       }
-      _stop    = RoomStop.OVERVIEW;
-      _focused = null;
-      _focus.overview();
+      _stop = RoomStop.OVERVIEW;
+   }
+
+   public final boolean isTheLargest(int machine) {
+      return _focused != null && _focused == machine && _stop != RoomStop.OVERVIEW;
+   }
+
+   public final boolean canEnlarge() {
+      return _stop != RoomStop.ALONE;
+   }
+
+   public final boolean canReduce(int machine) {
+      return isTheLargest(machine) && (_stop == RoomStop.ALONE || !isRoomOfOne());
+   }
+
+   public final void enlarge(int machine) {
+      if (!hasMachine(machine) || !canEnlarge()) {
+         return;
+      }
+      final boolean  wasTheLargest = isTheLargest(machine);
+      final RoomStop before        = _stop;
+      final double   width         = placement().frameOf(machine).width();
+      moveFocus(machine);
+      if (!wasTheLargest) {
+         stopAt(RoomStop.FILL);
+      }
+      if (wasTheLargest || placement().frameOf(machine).width() <= width) {
+         stopAt(before);
+         stopAt(RoomStop.ALONE);
+      }
+   }
+
+   public final void reduce() {
+      stopAt(_stop == RoomStop.ALONE ? _stopBeforeAlone : RoomStop.OVERVIEW);
    }
 
    public final Integer focused() {
