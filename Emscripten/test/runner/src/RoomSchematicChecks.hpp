@@ -30,7 +30,7 @@ private:
 
   void testDrawsTheBoxesOnWholePixels(Report& report) const;
 
-  void testDrawsThemOnlyInTheOverview(Report& report) const;
+  void testDrawsThemWithAnAltoFocusedToo(Report& report) const;
 
   void testDrawsTheDevicesOfTheOnlyAltoOfARun(Report& report) const;
 

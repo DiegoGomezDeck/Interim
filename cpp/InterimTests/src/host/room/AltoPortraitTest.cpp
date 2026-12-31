@@ -94,17 +94,12 @@ TEST_CASE("RoomStage draws the whole Alto smaller than the one with its keyboard
   CHECK(zooms[1] > zooms[2]);
 }
 
-TEST_CASE("RoomStage draws no Alto around an Alto with the focus nor around one alone: they are as large as without the drawing") {
+TEST_CASE("RoomStage draws no Alto around one alone: it is as large as without the drawing") {
   MachineFocusSpy focus;
   RoomStage       drawn(&focus, 2, ALTO);
   RoomStage       plain(&focus, 2, ALTO);
   open(IPAD_LANDSCAPE, 2, AltoPortrait::WHOLE, &drawn);
   open(IPAD_LANDSCAPE, 2, AltoPortrait::SCREEN, &plain);
-  for (RoomStage* stage : { &drawn, &plain }) {
-    stage->focus(1);
-  }
-  CHECK(drawn.placement() == plain.placement());
-  CHECK(drawn.drawing().empty());
   for (RoomStage* stage : { &drawn, &plain }) {
     stage->toggleAlone(1);
   }

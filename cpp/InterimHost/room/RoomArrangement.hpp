@@ -1,9 +1,13 @@
 #ifndef RoomArrangement_hpp
 #define RoomArrangement_hpp
 
+#include "panels/PageRect.hpp"
+#include "room/AltoGroup.hpp"
+#include "room/AltoPage.hpp"
 #include "room/ScreenPlacement.hpp"
 #include "room/TitleBars.hpp"
 #include "room/TitlePlace.hpp"
+#include "room/TitledScreen.hpp"
 
 
 class RoomArrangement {
@@ -12,6 +16,8 @@ private:
 
 protected:
   explicit RoomArrangement(const TitleBars& titleBars);
+
+  static TitledScreen screenIn(const AltoPage& page, const PageRect& place, const AltoGroup& group, double zoom, const TitlePlace& titles);
 
   virtual ScreenPlacement placedWith(const TitlePlace& titles) const = 0;
 

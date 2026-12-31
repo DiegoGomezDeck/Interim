@@ -28,6 +28,14 @@ const AltoFrames& ScreenPlacement::framesOf(int machine) const {
   return _screens.at(machine).frames();
 }
 
+std::vector<int> ScreenPlacement::machines() const {
+  std::vector<int> machines;
+  for (const auto& [machine, screen] : _screens) {
+    machines.push_back(machine);
+  }
+  return machines;
+}
+
 bool ScreenPlacement::shows(int machine) const {
   return _screens.count(machine) > 0;
 }

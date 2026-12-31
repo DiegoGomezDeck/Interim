@@ -26,6 +26,8 @@ public:
 
   static AltoGroup thatSpreads(const PageSize& alto, double way, double gap);
 
+  static std::vector<AltoGroup> equalTo(const AltoGroup& group, int groups);
+
   static std::vector<AltoGroup> withoutSpreading(const std::vector<AltoGroup>& groups);
 
   const SpreadingWidth& left() const;

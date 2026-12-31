@@ -3,7 +3,8 @@
 
 #include "panels/PageRect.hpp"
 #include "room/AltoPage.hpp"
-#include "room/ScreenRows.hpp"
+#include "room/GroupRows.hpp"
+#include "room/RowLanes.hpp"
 #include "room/TitlePlace.hpp"
 
 #include <optional>
@@ -13,17 +14,23 @@
 class ThumbnailRows {
 private:
   AltoPage          _page;
+  const GroupRows*  _focused;
   double            _focusedZoom;
   const TitlePlace* _focusedTitle;
   const TitlePlace* _titles;
-  ScreenRows        _rows;
+  const GroupRows*  _rows;
+  RowLanes          _lanes;
   bool              _isBelow;
+
+  double widthOfTheFocused() const;
+
+  double heightOfTheFocused() const;
 
   AltoPage areaBeyond(double gap) const;
 
-  double evenGap(double zoom) const;
+  AltoPage areaOfTheFocused(double gap) const;
 
-  double startOfTheFocused(double zoom) const;
+  double evenGap(double zoom) const;
 
   double gapOfTheFocused(double black, int gapsOfTheThumbnails, double leastOfTheFocused, double leastOfAThumbnail) const;
 
@@ -32,9 +39,9 @@ private:
   bool followsTheShapeOfThePage() const;
 
 public:
-  ThumbnailRows(const AltoPage& page, double focusedZoom, const TitlePlace& focusedTitle, const TitlePlace& titles, const ScreenRows& rows, bool isBelow);
+  ThumbnailRows(const AltoPage& page, const GroupRows& focused, double focusedZoom, const TitlePlace& focusedTitle, const TitlePlace& titles, const GroupRows& rows, const RowLanes& lanes, bool isBelow);
 
-  static std::optional<ThumbnailRows> largest(const AltoPage& page, double focusedZoom, const TitlePlace& focusedTitle, int thumbnails);
+  static std::optional<ThumbnailRows> largest(const AltoPage& page, const GroupRows& focused, double focusedZoom, const TitlePlace& focusedTitle, const std::vector<GroupRows>& arrangements, const RowLanes& lanes);
 
   double zoom() const;
 
@@ -42,9 +49,9 @@ public:
 
   bool isBetterThan(const ThumbnailRows& other) const;
 
-  PageRect focusedFrame(double zoom) const;
+  PageRect focusedGroup(double zoom) const;
 
-  std::vector<PageRect> frames(double zoom) const;
+  std::vector<PageRect> groups(double zoom) const;
 
 };
 

@@ -180,7 +180,7 @@ TEST_CASE("RoomStage draws the second drive in the cabinet of the whole Alto, ov
   CHECK(isInside(devices[3].name(), devices[3].frame()));
 }
 
-TEST_CASE("RoomStage draws no devices with their switch off, nor with an Alto focused, nor alone") {
+TEST_CASE("RoomStage draws no devices with their switch off, nor with an Alto alone") {
   MachineFocusSpy focus;
   RoomStage       stage(&focus, 2, ALTO);
   open(FULL + ", " + FULL, AltoPortrait::WHOLE, &stage);
@@ -191,7 +191,7 @@ TEST_CASE("RoomStage draws no devices with their switch off, nor with an Alto fo
   CHECK_FALSE(hasColor(DrawingColors::BLUE, stage.drawing()));
   stage.showWiring(true);
   stage.focus(1);
-  CHECK(stage.drawnDevices().empty());
+  CHECK(stage.drawnDevices().size() == 8);
   stage.toggleAlone(1);
   CHECK(stage.drawnDevices().empty());
 }

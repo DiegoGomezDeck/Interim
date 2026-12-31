@@ -25,6 +25,14 @@ AltoGroup AltoGroup::thatSpreads(const PageSize& alto, double way, double gap) {
   return AltoGroup(SpreadingWidth::none(), SpreadingWidth::from(alto.width(), way, gap), alto.height(), 0);
 }
 
+std::vector<AltoGroup> AltoGroup::equalTo(const AltoGroup& group, int groups) {
+  std::vector<AltoGroup> equal;
+  for (int index = 0; index < groups; index++) {
+    equal.push_back(group);
+  }
+  return equal;
+}
+
 std::vector<AltoGroup> AltoGroup::withoutSpreading(const std::vector<AltoGroup>& groups) {
   std::vector<AltoGroup> still;
   for (const AltoGroup& group : groups) {

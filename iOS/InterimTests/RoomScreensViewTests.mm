@@ -303,6 +303,17 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertEqualObjects(_secondCard.aloneButton.tileTitle, @"Room");
 }
 
+- (void)testDrawsTheAltosWithOneFocusedTooAndMarksItsName {
+  _view.portrait = AltoPortrait::WITH_KEYBOARD;
+  [_view tapAt:[self middleOf:_secondScreen]];
+  [_view layoutIfNeeded];
+  XCTAssertEqual(_stage->focused().value_or(-1), 1);
+  XCTAssertGreaterThan(self.drawingView.boxCount, (NSUInteger) 0);
+  XCTAssertFalse(_view.titleViews[1].stickerLabel.hidden);
+  XCTAssertEqualObjects(_view.titleViews[1].stickerLabel.backgroundColor, RoomPalette.accent);
+  XCTAssertNotEqualObjects(_view.titleViews[0].stickerLabel.backgroundColor, RoomPalette.accent);
+}
+
 - (void)testShowsOneCardAtATime {
   [self tapTheNameOf:0];
   [self tapTheNameOf:1];

@@ -86,16 +86,16 @@ TEST_CASE("RoomStage gives the drawn Altos the space of the title bars that they
   CHECK(larger > 0);
 }
 
-TEST_CASE("RoomStage keeps the title bar over an Alto shown as its screen, with the focus or alone") {
+TEST_CASE("RoomStage keeps the title bar over an Alto shown as its screen or alone, and names a drawn one on its monitor with the focus too") {
   MachineFocusSpy focus;
   RoomStage       stage(&focus, 2, ALTO);
   open(IPAD_LANDSCAPE, AltoPortrait::SCREEN, &stage);
   CHECK_FALSE(stage.hasNamesOnTheMonitors());
   stage.drawAltosAs(AltoPortrait::WHOLE);
   stage.focus(1);
-  const ScreenPlacement focused = stage.placement();
-  CHECK_FALSE(stage.hasNamesOnTheMonitors());
-  CHECK(std::min(focused.titleOf(1).width(), focused.titleOf(1).height()) == 38);
+  CHECK(stage.hasNamesOnTheMonitors());
   stage.toggleAlone(1);
+  const ScreenPlacement alone = stage.placement();
   CHECK_FALSE(stage.hasNamesOnTheMonitors());
+  CHECK(std::min(alone.titleOf(1).width(), alone.titleOf(1).height()) == 38);
 }

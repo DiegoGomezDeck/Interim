@@ -20,8 +20,6 @@ private:
   const RowLanes               _lanes;
   const ScreenScaling&         _scaling;
 
-  static std::vector<AltoGroup> equalGroups(int machines, const AltoGroup& group);
-
   GroupRows largestRows(const TitlePlace& titles) const;
 
 protected:

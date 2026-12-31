@@ -1,8 +1,6 @@
 #ifndef RowLanes_hpp
 #define RowLanes_hpp
 
-#include "panels/PageRect.hpp"
-
 
 class RowLanes {
 private:
@@ -22,8 +20,6 @@ public:
   double beside() const;
 
   double height() const;
-
-  PageRect between(const PageRect& page) const;
 
 };
 

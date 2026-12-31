@@ -306,24 +306,6 @@ TEST_CASE("RoomSchematic names a device only where its name fits") {
   CHECK_FALSE(PlacedDevice(AltoDevice(DeviceKind::TRIDENT_T300, "Trident T-300"), AltoFrames::ofTheScreen(PageRect(0, 0, 137, 183)), 0, 2, false).hasName());
 }
 
-TEST_CASE("RoomSchematic of a room of two is only in the overview: with an Alto focused nothing is drawn and the screens are as without it") {
-  MachineFocusSpy focus;
-  RoomStage       wired(&focus, 2, ALTO);
-  RoomStage       plain(&focus, 2, ALTO);
-  show(wiringOf(clientAt("101") + ", " + SERVER), IPAD_LANDSCAPE, &wired);
-  show(wiringOf(clientAt("101") + ", " + SERVER), IPAD_LANDSCAPE, &plain);
-  plain.showWiring(false);
-  CHECK(plain.schematic().cable().empty());
-  CHECK(plain.schematic().cableName().empty());
-  CHECK(plain.schematic().devices().empty());
-  CHECK_FALSE(wired.placement() == plain.placement());
-  wired.focus(1);
-  plain.focus(1);
-  CHECK(wired.placement() == plain.placement());
-  CHECK(wired.schematic().cable().empty());
-  CHECK(wired.schematic().devices().empty());
-}
-
 TEST_CASE("RoomSchematic puts the devices of the only Alto of a room by its screen too, at each stop but alone, inside the page and off the button that opens the panel") {
   for (const AltoPage& page : { IPAD_LANDSCAPE, IPAD_PORTRAIT, IPAD_MINI_PORTRAIT, IPHONE_LANDSCAPE, IPHONE_PORTRAIT, WEB_RETINA }) {
     MachineFocusSpy focus;
@@ -368,17 +350,15 @@ static void open(int machines, const AltoPage& page, RoomStage* stage) {
   stage->wire(wiringOf(machines == 1 ? RUN : clientAt("101") + ", " + SERVER));
 }
 
-TEST_CASE("RoomStage shows the wiring at first where its screens stay about as large as without it, with one Alto or more") {
+TEST_CASE("RoomStage shows the wiring at first on every page, also where its screens get smaller or lose their whole pixels, with one Alto or more") {
   for (const int machines : { 1, 2 }) {
-    MachineFocusSpy focus;
-    RoomStage       roomy(&focus, machines, ALTO);
-    RoomStage       tight(&focus, machines, ALTO);
-    open(machines, IPAD_LANDSCAPE, &roomy);
-    open(machines, tightFor(machines), &tight);
-    CHECK(roomy.isWiringShown());
-    CHECK(roomy.schematic().devices().size() == 2);
-    CHECK_FALSE(tight.isWiringShown());
-    CHECK(tight.schematic().devices().empty());
+    for (const AltoPage& page : { IPAD_LANDSCAPE, tightFor(machines), IPHONE_PORTRAIT, IPHONE_LANDSCAPE }) {
+      MachineFocusSpy focus;
+      RoomStage       stage(&focus, machines, ALTO);
+      open(machines, page, &stage);
+      CHECK(stage.isWiringShown());
+      CHECK(stage.schematic().devices().size() == 2);
+    }
   }
 }
 
@@ -415,43 +395,30 @@ TEST_CASE("RoomStage draws the devices of the only Alto of a room at first on an
   CHECK(stage.placement().zoom() == 1);
 }
 
-TEST_CASE("RoomStage keeps the wiring off at first where it would take the whole pixels from the screens on either side, however little they would shrink") {
-  for (const double pixelsPerPoint : { 1, 2 }) {
-    const PageRect  page(0, 0, ALTO.width() + 90, ALTO.height() + 20);
-    MachineFocusSpy focus;
-    RoomStage       stage(&focus, 1, ALTO);
-    stage.resize(page, page, pixelsPerPoint);
-    stage.wire(wiringOf(RUN));
-    CHECK_FALSE(stage.isWiringShown());
-    CHECK(stage.placement().zoom() == 1);
-    stage.showWiring(true);
-    CHECK(stage.isWiringShown());
-    CHECK(stage.placement().zoom() < 1);
-  }
-}
-
-TEST_CASE("RoomStage goes by the page it has until someone chooses whether the wiring shows, and from then on by the choice") {
+TEST_CASE("RoomStage hides and shows the wiring as chosen, on whatever page") {
   for (const int machines : { 1, 2 }) {
     MachineFocusSpy focus;
     RoomStage       stage(&focus, machines, ALTO);
-    open(machines, tightFor(machines), &stage);
-    stage.resize(IPAD_LANDSCAPE.rect(), IPAD_LANDSCAPE.rect(), 2);
-    CHECK(stage.isWiringShown());
+    open(machines, IPAD_LANDSCAPE, &stage);
     stage.showWiring(false);
     CHECK_FALSE(stage.isWiringShown());
     CHECK(stage.schematic().devices().empty());
-    stage.showWiring(true);
     stage.resize(tightFor(machines).rect(), tightFor(machines).rect(), 2);
+    CHECK_FALSE(stage.isWiringShown());
+    stage.showWiring(true);
     CHECK(stage.isWiringShown());
     CHECK(stage.schematic().devices().size() == 2);
   }
 }
 
-TEST_CASE("RoomStage says that the wiring shows while an Alto is focused too, as it comes back in the overview") {
+TEST_CASE("RoomStage shows the wiring while an Alto is focused too, and says so while one is alone, as it comes back") {
   MachineFocusSpy focus;
   RoomStage       stage(&focus, 2, ALTO);
   open(2, IPAD_LANDSCAPE, &stage);
   stage.focus(1);
+  CHECK(stage.isWiringShown());
+  CHECK(stage.schematic().devices().size() == 2);
+  stage.toggleAlone(1);
   CHECK(stage.isWiringShown());
   CHECK(stage.schematic().devices().empty());
 }
@@ -461,27 +428,4 @@ TEST_CASE("RoomStage shows no wiring in a room with nothing to draw") {
   RoomStage       stage(&focus, 2, ALTO);
   stage.resize(IPAD_LANDSCAPE.rect(), IPAD_LANDSCAPE.rect(), 2);
   CHECK_FALSE(stage.isWiringShown());
-}
-
-static void spreadOnTheFirst(RoomStage* stage) {
-  const PageRect screen = stage->placement().frameOf(0);
-  stage->spread(PagePoint(screen.midX(), screen.midY()));
-}
-
-TEST_CASE("RoomStage gives an Alto focused at whole pixels the same place with the wiring and without it") {
-  const AltoPage  page(PageRect(0, 0, 760, 1380), ALTO, 1);
-  MachineFocusSpy focus;
-  RoomStage       wired(&focus, 2, ALTO);
-  RoomStage       plain(&focus, 2, ALTO);
-  for (RoomStage* stage : { &wired, &plain }) {
-    stage->resize(page.rect(), page.rect(), 1);
-    stage->wire(wiringOf(clientAt("101") + ", " + SERVER));
-  }
-  wired.showWiring(true);
-  plain.showWiring(false);
-  spreadOnTheFirst(&wired);
-  spreadOnTheFirst(&plain);
-  REQUIRE(wired.stop() == RoomStop::WHOLE_PIXELS);
-  REQUIRE(plain.stop() == RoomStop::WHOLE_PIXELS);
-  CHECK(wired.placement() == plain.placement());
 }

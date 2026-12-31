@@ -7,6 +7,7 @@
 
 #include <map>
 #include <optional>
+#include <vector>
 
 
 class ScreenPlacement {
@@ -22,6 +23,8 @@ public:
   double zoom() const;
 
   const std::map<int, TitledScreen>& screens() const;
+
+  std::vector<int> machines() const;
 
   bool shows(int machine) const;
 

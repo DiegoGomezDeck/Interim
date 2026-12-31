@@ -617,8 +617,10 @@ void RoomChecks::testRoomPageShowsTheScreensAtWholePixelsWhenThereIsRoomForLessT
   for (const int devicePixels : { 1, 2 }) {
     const Room room(_tests, Room::MUSIC_XMSMALL_ROOM, {}, {}, windowJustAboveTheAlto(devicePixels));
     room.statusOnceSettled();
+    room.page().evaluate("() => document.getElementById('roomWiring').click()");
+    room.page().waitForTimeout(MOVE_MILLIS);
     const JSON screens = room.page().evaluate(TITLES_AND_SCREENS)["screens"];
-    report.check("room: in an overview with room for less than a tenth above the Alto screen, at " + std::to_string(devicePixels) + " device pixels per CSS pixel, each canvas shows the Alto pixel for pixel, so the stippled grays keep their pattern",
+    report.check("room: with Cable and devices off, in an overview with room for less than a tenth above the Alto screen, at " + std::to_string(devicePixels) + " device pixels per CSS pixel, each canvas shows the Alto pixel for pixel, so the stippled grays keep their pattern",
                  areAtOnePointAPoint(screens), screens.stringify());
     room.checkNoPageErrors(report);
   }

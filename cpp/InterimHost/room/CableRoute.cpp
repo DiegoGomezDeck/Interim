@@ -1,9 +1,10 @@
 #include "CableRoute.hpp"
 
 
-CableRoute::CableRoute(const std::vector<PageRect>& rows, const PageRect& around) :
+CableRoute::CableRoute(const std::vector<PageRect>& rows, const PageRect& around, bool isJoinedFirstAtTheLeft) :
   _rows(rows),
-  _around(around)
+  _around(around),
+  _isJoinedFirstAtTheLeft(isJoinedFirstAtTheLeft)
 {
 }
 
@@ -11,8 +12,8 @@ size_t CableRoute::last() const {
   return _rows.size() - 1;
 }
 
-bool CableRoute::isJoinedAtTheLeft(size_t upper) {
-  return upper % 2 == 0;
+bool CableRoute::isJoinedAtTheLeft(size_t upper) const {
+  return (upper % 2 == 0) == _isJoinedFirstAtTheLeft;
 }
 
 bool CableRoute::isJoined(size_t row, bool atTheLeft) const {

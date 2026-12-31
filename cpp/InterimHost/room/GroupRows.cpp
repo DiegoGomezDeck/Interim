@@ -19,6 +19,14 @@ std::vector<GroupRows> GroupRows::of(const std::vector<AltoGroup>& groups) {
   return arrangements;
 }
 
+std::vector<GroupRows> GroupRows::evenOf(const std::vector<AltoGroup>& groups) {
+  std::vector<GroupRows> arrangements;
+  for (int rows = 1; rows <= SharedConversions::toInt(groups.size()); rows++) {
+    arrangements.push_back(evenly(groups, rows));
+  }
+  return arrangements;
+}
+
 GroupRows GroupRows::evenly(const std::vector<AltoGroup>& groups, int rows) {
   const int                           machines = SharedConversions::toInt(groups.size());
   std::vector<std::vector<AltoGroup>> split;
@@ -52,6 +60,30 @@ void GroupRows::addSplits(const std::vector<AltoGroup>& groups, size_t from, int
 
 int GroupRows::rows() const {
   return SharedConversions::toInt(_rows.size());
+}
+
+int GroupRows::longest() const {
+  int longest = 0;
+  for (const std::vector<AltoGroup>& row : _rows) {
+    longest = std::max(longest, SharedConversions::toInt(row.size()));
+  }
+  return longest;
+}
+
+double GroupRows::widthAt(double zoom, const TitlePlace& titles, const RowLanes& lanes) const {
+  double width = 0;
+  for (const std::vector<AltoGroup>& row : _rows) {
+    width = std::max(width, widthOf(row) * zoom + SharedConversions::toInt(row.size()) * (titles.spaceBeside() + lanes.beside()));
+  }
+  return width;
+}
+
+double GroupRows::heightAt(double zoom, const TitlePlace& titles, const RowLanes& lanes) const {
+  double height = 0;
+  for (const std::vector<AltoGroup>& row : _rows) {
+    height += lanes.above() + titles.spaceAbove() + tallestOf(row).heightAt(zoom) + lanes.below();
+  }
+  return height;
 }
 
 double GroupRows::widthOf(const std::vector<AltoGroup>& row) {
@@ -135,12 +167,8 @@ std::vector<GroupColumn> GroupRows::columnsFor(const std::vector<AltoGroup>& row
 }
 
 std::vector<PageRect> GroupRows::spreadIn(const AltoPage& area, double zoom, const TitlePlace& titles, const RowLanes& lanes) const {
-  const double above     = lanes.above() + titles.spaceAbove();
-  double       rowsAlone = 0;
-  for (const std::vector<AltoGroup>& row : _rows) {
-    rowsAlone += above + tallestOf(row).heightAt(zoom) + lanes.below();
-  }
-  const double          gapOfRows = (area.rect().height() - rowsAlone) / (rows() + 1);
+  const double          above     = lanes.above() + titles.spaceAbove();
+  const double          gapOfRows = (area.rect().height() - heightAt(zoom, titles, lanes)) / (rows() + 1);
   std::vector<PageRect> places;
   double                top = area.rect().minY() + gapOfRows;
   for (const std::vector<AltoGroup>& row : _rows) {

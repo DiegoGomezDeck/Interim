@@ -40,7 +40,15 @@ private:
 public:
   static std::vector<GroupRows> of(const std::vector<AltoGroup>& groups);
 
+  static std::vector<GroupRows> evenOf(const std::vector<AltoGroup>& groups);
+
   int rows() const;
+
+  int longest() const;
+
+  double widthAt(double zoom, const TitlePlace& titles, const RowLanes& lanes) const;
+
+  double heightAt(double zoom, const TitlePlace& titles, const RowLanes& lanes) const;
 
   double zoomIn(const AltoPage& area, const TitlePlace& titles, const RowLanes& lanes) const;
 

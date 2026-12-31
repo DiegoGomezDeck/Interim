@@ -216,14 +216,14 @@ ScreenPlacement AltoDrawing::drawnIn(const AltoPage& page, const ScreenPlacement
   if (isEmpty()) {
     return bodies;
   }
-  const double                zoom = bodies.zoom();
   std::map<int, TitledScreen> screens;
   for (const auto& [machine, titled] : bodies.screens()) {
     const PageRect& body   = titled.frames().body();
+    const double    zoom   = body.width() / _frames.body().width();
     const PageRect  screen = placed(_frames.screen(), body, zoom);
     screens.insert({ machine, titled.withFrames(AltoFrames(body, placed(_frames.monitor(), body, zoom), placed(_frames.base(), body, zoom), placed(_frames.side(), body, zoom), page.placed(screen.minX(), screen.minY(), zoom)).withGroup(titled.frames().group())) });
   }
-  return ScreenPlacement(screens, zoom);
+  return ScreenPlacement(screens, bodies.zoom());
 }
 
 std::vector<DrawnBox> AltoDrawing::boxesIn(const PageRect& body) const {

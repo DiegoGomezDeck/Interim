@@ -60,14 +60,14 @@ TEST_CASE("RoomStage gives a light to each device with its icon or its drawing, 
   CHECK(lightsOf(1, stage) == OF_THE_WHOLE);
 }
 
-TEST_CASE("RoomStage keeps the light of the first drive with the cable and the devices hidden, and has none with an Alto focused among others") {
+TEST_CASE("RoomStage keeps the light of the first drive with the cable and the devices hidden, and has none with an Alto alone") {
   MachineFocusSpy focus;
   RoomStage       stage(&focus, 2, ALTO);
   open(PLAIN + ", " + FULL, AltoPortrait::WHOLE, &stage);
   stage.showWiring(false);
   CHECK(lightsOf(1, stage) == std::vector<int>({ AltoLights::FIRST_DIABLO }));
   stage.showWiring(true);
-  stage.focus(1);
+  stage.toggleAlone(1);
   CHECK(stage.lights().empty());
 }
 
@@ -131,7 +131,7 @@ TEST_CASE("RoomStage gives the place of the printed sheets of each Dover, in its
   stage.showWiring(false);
   CHECK(stage.printedSheets().empty());
   stage.showWiring(true);
-  stage.focus(1);
+  stage.toggleAlone(1);
   CHECK(stage.printedSheets().empty());
 }
 

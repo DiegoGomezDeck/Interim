@@ -804,16 +804,16 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertEqual(_stage->focused().value_or(-1), 1);
 }
 
-- (void)testTheSwitchOfTheAppearanceIsOffWhereTheDevicesWouldMakeTheAltosMuchSmallerUntilItIsTurnedOn {
+- (void)testTheSwitchOfTheAppearanceStaysAsChosenOnASmallPageToo {
   RoomScreensView* roomScreens = [self showAWiredRoom];
   UISwitch*        wiring      = [self rightPanelOf:_controller].appearanceView.wiringSwitch;
   [self layOutThePage:CGRectMake(0, 0, 280, 280)];
-  XCTAssertFalse(wiring.on);
-  wiring.on = YES;
+  XCTAssertTrue(wiring.on);
+  wiring.on = NO;
   [wiring sendActionsForControlEvents:UIControlEventValueChanged];
   [self layOutThePage:CGRectMake(0, 0, 290, 290)];
-  XCTAssertTrue(wiring.on);
-  XCTAssertTrue(roomScreens.showsWiring);
+  XCTAssertFalse(wiring.on);
+  XCTAssertFalse(roomScreens.showsWiring);
 }
 
 - (void)testSaysHowToBringTheRoomButtonBackOnceThePanelIsClosed {

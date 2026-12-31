@@ -10,10 +10,11 @@ class CableRoute {
 private:
   const std::vector<PageRect> _rows;
   const PageRect              _around;
+  const bool                  _isJoinedFirstAtTheLeft;
 
   size_t last() const;
 
-  static bool isJoinedAtTheLeft(size_t upper);
+  bool isJoinedAtTheLeft(size_t upper) const;
 
   bool isJoined(size_t row, bool atTheLeft) const;
 
@@ -22,7 +23,7 @@ private:
   PageRect downFrom(size_t upper) const;
 
 public:
-  CableRoute(const std::vector<PageRect>& rows, const PageRect& around);
+  CableRoute(const std::vector<PageRect>& rows, const PageRect& around, bool isJoinedFirstAtTheLeft);
 
   std::vector<PageRect> pieces() const;
 

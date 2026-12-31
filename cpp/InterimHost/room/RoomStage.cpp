@@ -33,7 +33,7 @@ RoomStage::RoomStage(MachineFocus* focus, int machines, const PageSize& alto) :
   _focused(),
   _hasPanelButton(false),
   _wiring(RoomWiring::none()),
-  _wiringChoice(),
+  _showsWiring(true),
   _portrait(AltoPortrait::SCREEN)
 {
   if (isRoomOfOne()) {
@@ -69,7 +69,7 @@ void RoomStage::wire(const RoomWiring& wiring) {
 }
 
 bool RoomStage::isWiringShown() const {
-  return isWired() && (_wiringChoice.has_value() ? *_wiringChoice : hasSpaceFor(roomiestWiring()));
+  return isWired() && _showsWiring;
 }
 
 RoomWiring RoomStage::roomiestWiring() const {
@@ -95,7 +95,7 @@ bool RoomStage::isWired() const {
 }
 
 void RoomStage::showWiring(bool shown) {
-  _wiringChoice = shown;
+  _showsWiring = shown;
 }
 
 void RoomStage::drawAltosAs(AltoPortrait portrait) {
@@ -110,11 +110,11 @@ void RoomStage::choosePortrait(AltoPortrait portrait) {
 }
 
 AltoDrawing RoomStage::drawingAt(RoomStop stop) const {
-  return AltoDrawing::of(showsTheWholeRoom(stop) ? _portrait : AltoPortrait::SCREEN, _page.alto(), false);
+  return AltoDrawing::of(showsTheHardware(stop) ? _portrait : AltoPortrait::SCREEN, _page.alto(), false);
 }
 
 bool RoomStage::drawsAltosAt(RoomStop stop) const {
-  return showsTheWholeRoom(stop) && _portrait != AltoPortrait::SCREEN;
+  return showsTheHardware(stop) && _portrait != AltoPortrait::SCREEN;
 }
 
 bool RoomStage::hasNamesOnTheMonitors() const {
@@ -211,7 +211,7 @@ std::vector<DrawnBox> RoomStage::drawing() const {
   const ScreenPlacement placed  = placement();
   const RoomWiring      wiring  = wiringAt(_stop);
   const bool            isWired = wiring.hasDrawnDevices();
-  for (int machine = 0; machine < _machines; machine++) {
+  for (int machine : placed.machines()) {
     if (hasDover(wiring, machine)) {
       addWithShadows(doverPlaceOf(placed.framesOf(machine)).boxes(), placed.framesOf(machine), &boxes);
     }
@@ -219,7 +219,7 @@ std::vector<DrawnBox> RoomStage::drawing() const {
       addWithShadows(TridentPlace(placed.framesOf(machine)).boxes(), placed.framesOf(machine), &boxes);
     }
   }
-  for (int machine = 0; machine < _machines; machine++) {
+  for (int machine : placed.machines()) {
     const AltoFrames&           frames = placed.framesOf(machine);
     std::vector<DrawnBox>       pieces = AltoDrawing::of(_portrait, _page.alto(), isWired && !devicesInTheCabinetOf(machine).empty()).boxesIn(frames.body());
     const std::vector<DrawnBox> rack   = DeviceRack(frames.monitor(), isWired ? devicesOnTheRackOf(machine) : std::vector<AltoDevice>(), _page.rect()).boxes();
@@ -236,7 +236,7 @@ std::vector<DrawnDevice> RoomStage::drawnDevices() const {
     return devices;
   }
   const ScreenPlacement placed = placement();
-  for (int machine = 0; machine < _machines; machine++) {
+  for (int machine : placed.machines()) {
     const AltoFrames& frames = placed.framesOf(machine);
     for (const DrawnDevice& device : DeviceRack(frames.monitor(), devicesOnTheRackOf(machine), _page.rect()).devices()) {
       devices.push_back(device);
@@ -266,7 +266,7 @@ std::vector<DeviceLight> RoomStage::lights() const {
 std::vector<PageRect> RoomStage::coversOfTheWaves() const {
   std::vector<PageRect> covers;
   const ScreenPlacement placed = placement();
-  for (int machine = 0; machine < _machines; machine++) {
+  for (int machine : placed.machines()) {
     covers.push_back(placed.framesOf(machine).monitor());
   }
   for (const DrawnDevice& device : drawnDevices()) {
@@ -295,7 +295,7 @@ std::vector<DeviceLight> RoomStage::lightsOfTheDrawing() const {
   const bool                  isWired = wiring.hasDrawnDevices();
   const std::vector<PageRect> covers  = coversOfTheWaves();
   const ScreenPlacement       placed  = placement();
-  for (int machine = 0; machine < _machines; machine++) {
+  for (int machine : placed.machines()) {
     const AltoFrames&             frames  = placed.framesOf(machine);
     const std::vector<AltoDevice> cabinet = isWired ? devicesInTheCabinetOf(machine) : std::vector<AltoDevice>();
     if (_portrait == AltoPortrait::WHOLE) {
@@ -317,12 +317,16 @@ std::vector<DeviceLight> RoomStage::lightsOfTheDrawing() const {
   return lights;
 }
 
+bool RoomStage::showsTheHardware(RoomStop stop) {
+  return stop != RoomStop::ALONE;
+}
+
 bool RoomStage::showsTheWholeRoom(RoomStop stop) const {
   return stop == RoomStop::OVERVIEW || (isRoomOfOne() && stop != RoomStop::ALONE);
 }
 
 RoomWiring RoomStage::wiringAt(RoomStop stop) const {
-  return showsTheWholeRoom(stop) && isWiringShown() ? roomiestWiring() : RoomWiring::none();
+  return showsTheHardware(stop) && isWiringShown() ? roomiestWiring() : RoomWiring::none();
 }
 
 RoomSchematic RoomStage::schematic() const {
@@ -409,8 +413,7 @@ ScreenPlacement RoomStage::placementOf(const std::vector<AltoGroup>& groups, con
 }
 
 ScreenPlacement RoomStage::placementIn(const AltoPage& page, const std::vector<AltoGroup>& groups, const RowLanes& lanes, RoomStop stop) const {
-  const AltoPage free          = page.withRect(lanes.between(page.rect()));
-  const bool     isOneInAGroup = isRoomOfOne() && (groups.front().isLargerThan(page.alto()) || groups.front().spreads());
+  const bool isOneInAGroup = isRoomOfOne() && (groups.front().isLargerThan(page.alto()) || groups.front().spreads());
   switch (stop) {
     case RoomStop::OVERVIEW:
       return OverviewArrangement(page, groups, lanes, FILLING).placement();
@@ -418,24 +421,24 @@ ScreenPlacement RoomStage::placementIn(const AltoPage& page, const std::vector<A
       if (isOneInAGroup) {
         return OverviewArrangement(page, groups, lanes, WHOLE).placement();
       }
-      return FocusArrangement(free, _machines, _focused.value(), scalingAtWholePixels(page)).placement();
+      return FocusArrangement(page, groups, _focused.value(), lanes, scalingAtWholePixels(page, groups, lanes)).placement();
     case RoomStop::FILL:
       if (isOneInAGroup) {
         return OverviewArrangement(page, groups, lanes, FILLING).placement();
       }
-      return FocusArrangement(free, _machines, _focused.value(), FILLING).placement();
+      return FocusArrangement(page, groups, _focused.value(), lanes, FILLING).placement();
     case RoomStop::ALONE:
       return AloneArrangement(page, _focused.value()).placement();
   }
   throw std::logic_error("unknown stop of the room");
 }
 
-bool RoomStage::growsAtWholePixels(const AltoPage& page) const {
-  return isRoomOfOne() || FocusArrangement(page, _machines, _focused.value(), WHOLE).placement().zoom() >= LEAST_FOCUS_GROWTH * OverviewArrangement(page, _machines).placement().zoom();
+bool RoomStage::growsAtWholePixels(const AltoPage& page, const std::vector<AltoGroup>& groups, const RowLanes& lanes) const {
+  return isRoomOfOne() || FocusArrangement(page, groups, _focused.value(), lanes, WHOLE).placement().zoom() >= LEAST_FOCUS_GROWTH * OverviewArrangement(page, groups, lanes, FILLING).placement().zoom();
 }
 
-const ScreenScaling& RoomStage::scalingAtWholePixels(const AltoPage& page) const {
-  if (growsAtWholePixels(page)) {
+const ScreenScaling& RoomStage::scalingAtWholePixels(const AltoPage& page, const std::vector<AltoGroup>& groups, const RowLanes& lanes) const {
+  if (growsAtWholePixels(page, groups, lanes)) {
     return WHOLE;
   }
   return FILLING;
@@ -565,7 +568,7 @@ std::vector<PrintedSheets> RoomStage::printedSheets() const {
   std::vector<PrintedSheets> sheets;
   const RoomWiring           wiring = wiringAt(_stop);
   const ScreenPlacement      placed = placement();
-  for (int machine = 0; machine < _machines; machine++) {
+  for (int machine : placed.machines()) {
     if (hasDover(wiring, machine)) {
       sheets.push_back(PrintedSheets::ofADover(machine, doverPlaceOf(placed.framesOf(machine)).frame()));
     }
@@ -579,7 +582,7 @@ std::vector<TypingPlace> RoomStage::typingPlaces() const {
     return places;
   }
   const ScreenPlacement placed = placement();
-  for (int machine = 0; machine < _machines; machine++) {
+  for (int machine : placed.machines()) {
     const PageRect& monitor = placed.framesOf(machine).monitor();
     double          ceiling = monitor.minY();
     for (const DrawnDevice& device : DeviceRack(monitor, devicesOnTheRackOf(machine), _page.rect()).devices()) {

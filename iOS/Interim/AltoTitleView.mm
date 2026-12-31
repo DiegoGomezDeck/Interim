@@ -71,7 +71,6 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
   label.textAlignment      = NSTextAlignmentCenter;
   label.lineBreakMode      = NSLineBreakByTruncatingTail;
   label.textColor          = RoomPalette.schematicInk;
-  label.backgroundColor    = [RoomPalette colorOf:DrawingColors::KEY];
   label.layer.borderColor  = RoomPalette.schematicInk.CGColor;
   label.layer.borderWidth  = STICKER_EDGE;
   label.layer.cornerRadius = STICKER_CORNER;
@@ -175,8 +174,9 @@ static NSString* const ROOM_ICON      = @"arrow.down.right.and.arrow.up.left";
 }
 
 - (void)showTheFocus {
-  self.backgroundColor   = _isASticker ? UIColor.clearColor : _focused ? RoomPalette.accent : RoomPalette.unfocusedTitle;
-  _aloneButton.tintColor = [self ink];
+  self.backgroundColor          = _isASticker ? UIColor.clearColor : _focused ? RoomPalette.accent : RoomPalette.unfocusedTitle;
+  _stickerLabel.backgroundColor = _focused ? RoomPalette.accent : [RoomPalette colorOf:DrawingColors::KEY];
+  _aloneButton.tintColor        = [self ink];
   [self showTheName];
 }
 

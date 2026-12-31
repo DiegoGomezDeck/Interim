@@ -50,6 +50,7 @@ private:
   static const int         NOT_FOCUSED                = -1;
   static const int         ANSWER_TIMEOUT_MILLIS      = 20000;
   static const int         TRACKPAD_REST_MILLIS       = 400;
+  static const int         MOVE_MILLIS                = 500;
   static const int         FTP_TIMEOUT_MILLIS         = 30000;
 
   const BrowserTests&  _tests;

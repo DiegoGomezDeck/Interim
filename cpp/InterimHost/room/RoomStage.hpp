@@ -42,7 +42,7 @@ private:
   std::optional<int>  _focused;
   bool                _hasPanelButton;
   RoomWiring          _wiring;
-  std::optional<bool> _wiringChoice;
+  bool                _showsWiring;
   AltoPortrait        _portrait;
 
   bool isRoomOfOne() const;
@@ -83,6 +83,8 @@ private:
 
   std::vector<DeviceLight> lightsOfTheDrawing() const;
 
+  static bool showsTheHardware(RoomStop stop);
+
   bool showsTheWholeRoom(RoomStop stop) const;
 
   double zoomWith(const RoomWiring& wiring) const;
@@ -109,9 +111,9 @@ private:
 
   ScreenPlacement placementIn(const AltoPage& page, const std::vector<AltoGroup>& groups, const RowLanes& lanes, RoomStop stop) const;
 
-  bool growsAtWholePixels(const AltoPage& page) const;
+  bool growsAtWholePixels(const AltoPage& page, const std::vector<AltoGroup>& groups, const RowLanes& lanes) const;
 
-  const ScreenScaling& scalingAtWholePixels(const AltoPage& page) const;
+  const ScreenScaling& scalingAtWholePixels(const AltoPage& page, const std::vector<AltoGroup>& groups, const RowLanes& lanes) const;
 
   bool hasStop(int stop) const;
 

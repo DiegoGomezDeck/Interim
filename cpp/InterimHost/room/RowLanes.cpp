@@ -27,7 +27,3 @@ double RowLanes::beside() const {
 double RowLanes::height() const {
   return _above + _below;
 }
-
-PageRect RowLanes::between(const PageRect& page) const {
-  return PageRect(page.minX(), page.minY() + _above, page.width() - _beside, page.height() - height());
-}

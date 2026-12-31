@@ -9,17 +9,28 @@
 RoomSchematic::RoomSchematic(const PageRect& page, const ScreenPlacement& placement, const RoomWiring& wiring) :
   _page(page),
   _placement(placement),
-  _wiring(wiring)
+  _wiring(wiring),
+  _levels(placement, CABLE_ABOVE + CABLE)
 {
 }
 
 double RoomSchematic::cableOver(int machine) const {
-  return _placement.topOf(machine) - CABLE_ABOVE - CABLE;
+  return _levels.levelOf(machine);
+}
+
+std::vector<int> RoomSchematic::machinesShown() const {
+  std::vector<int> machines;
+  for (int machine : _placement.machines()) {
+    if (machine < _wiring.machines()) {
+      machines.push_back(machine);
+    }
+  }
+  return machines;
 }
 
 std::vector<int> RoomSchematic::machinesOnTheCable() const {
   std::vector<int> machines;
-  for (int machine = 0; machine < _wiring.machines(); machine++) {
+  for (int machine : machinesShown()) {
     if (_wiring.isOnTheCable(machine)) {
       machines.push_back(machine);
     }
@@ -35,49 +46,86 @@ double RoomSchematic::endOf(int machine) const {
   return std::max(_placement.framesOf(machine).monitor().maxX(), _placement.titleOf(machine).maxX());
 }
 
+PageRect RoomSchematic::firstTransceiver() const {
+  const std::vector<int> row   = machinesByRow().front();
+  int                    first = row.front();
+  for (int machine : row) {
+    first = startOf(machine) < startOf(first) ? machine : first;
+  }
+  return transceiverOf(first);
+}
+
 double RoomSchematic::startForItsName() const {
-  return transceivers().front().minX() - NAME_GAP - NAME_WIDTH - NAME_GAP - TERMINATOR;
+  return firstTransceiver().minX() - NAME_GAP - NAME_WIDTH - NAME_GAP - TERMINATOR;
 }
 
 double RoomSchematic::insideThePage(double x) const {
   return std::max(_page.minX() + MARGIN, std::min(x, _page.maxX() - MARGIN));
 }
 
-std::vector<PageRect> RoomSchematic::cableRows() const {
-  std::vector<PageRect> rows;
-  double                start = 0;
-  for (int machine : machinesOnTheCable()) {
-    const double height = cableOver(machine);
-    if (rows.empty()) {
-      start = insideThePage(std::min(startOf(machine), startForItsName()));
+std::vector<std::vector<int>> RoomSchematic::machinesByRow() const {
+  std::vector<std::vector<int>> rows;
+  for (const std::vector<int>& row : _levels.rows()) {
+    std::vector<int> onTheCable;
+    for (int machine : row) {
+      if (_wiring.isOnTheCable(machine)) {
+        onTheCable.push_back(machine);
+      }
     }
-    else if (rows.back().minY() == height) {
-      rows.pop_back();
+    if (!onTheCable.empty()) {
+      rows.push_back(onTheCable);
     }
-    else {
-      start = insideThePage(startOf(machine));
-    }
-    rows.push_back(PageRect(start, height, insideThePage(endOf(machine)) - start, CABLE));
   }
   return rows;
 }
 
+std::vector<PageRect> RoomSchematic::cableRows() const {
+  std::vector<PageRect> rows;
+  for (const std::vector<int>& row : machinesByRow()) {
+    double start = rows.empty() ? startForItsName() : _page.maxX();
+    double end   = _page.minX();
+    for (int machine : row) {
+      start = std::min(start, startOf(machine));
+      end   = std::max(end, endOf(machine));
+    }
+    rows.push_back(PageRect(insideThePage(start), cableOver(row.front()), insideThePage(end) - insideThePage(start), CABLE));
+  }
+  return rows;
+}
+
+bool RoomSchematic::hasTheCableBelow() const {
+  for (int machine : machinesShown()) {
+    if (_levels.runsBelow(machine)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 PageRect RoomSchematic::aroundTheAltos() const {
-  double left  = startForItsName();
-  double right = _page.minX();
-  for (int machine = 0; machine < _wiring.machines(); machine++) {
+  const bool hasOneBeside = hasTheCableBelow();
+  double     left         = hasOneBeside ? _page.maxX() : startForItsName();
+  double     right        = _page.minX();
+  double     beside       = _page.minX();
+  for (int machine : machinesShown()) {
     const PageRect& group = _placement.framesOf(machine).group();
-    left  = std::min(left, std::min(startOf(machine), group.minX()) - PAST_THE_ALTO - CABLE);
+    if (_levels.runsBelow(machine)) {
+      beside = std::max(beside, std::max(endOf(machine), group.maxX()) + OFF_THE_ONE_BESIDE);
+    }
+    else {
+      left = std::min(left, std::min(startOf(machine), group.minX()) - PAST_THE_ALTO - CABLE);
+    }
     right = std::max(right, std::max(endOf(machine), group.maxX()) + PAST_THE_ALTO + CABLE);
   }
   for (const PlacedDevice& device : devices()) {
     right = std::max(right, device.frame().maxX() + PAST_THE_ALTO + CABLE);
   }
+  left = std::max(left, beside);
   return PageRect(insideThePage(left), _page.minY(), insideThePage(right) - insideThePage(left), _page.height());
 }
 
 CableRoute RoomSchematic::route() const {
-  return _wiring.hasCable() ? CableRoute(cableRows(), aroundTheAltos()) : CableRoute({}, _page);
+  return _wiring.hasCable() ? CableRoute(cableRows(), aroundTheAltos(), !hasTheCableBelow()) : CableRoute({}, _page, true);
 }
 
 std::vector<PageRect> RoomSchematic::cable() const {
@@ -88,7 +136,7 @@ std::vector<PageRect> RoomSchematic::cableName() const {
   if (!_wiring.hasCable()) {
     return {};
   }
-  return { PageRect(cable().front().minX() + TERMINATOR + NAME_GAP, transceivers().front().minY() - NAME_HEIGHT, NAME_WIDTH, NAME_HEIGHT) };
+  return { PageRect(cable().front().minX() + TERMINATOR + NAME_GAP, firstTransceiver().minY() - NAME_HEIGHT, NAME_WIDTH, NAME_HEIGHT) };
 }
 
 std::vector<PageRect> RoomSchematic::drops() const {
@@ -138,7 +186,7 @@ std::vector<PlacedDevice> RoomSchematic::devicesOf(int machine) const {
 
 std::vector<PlacedDevice> RoomSchematic::devices() const {
   std::vector<PlacedDevice> placed;
-  for (int machine = 0; machine < _wiring.machines(); machine++) {
+  for (int machine : machinesShown()) {
     const std::vector<PlacedDevice> devices = devicesOf(machine);
     placed.insert(placed.end(), devices.begin(), devices.end());
   }
@@ -153,7 +201,7 @@ std::vector<PageRect> RoomSchematic::coversOfTheWaves() const {
       covers.push_back(device.plate());
     }
   }
-  for (int machine = 0; machine < _wiring.machines(); machine++) {
+  for (int machine : machinesShown()) {
     covers.push_back(_placement.framesOf(machine).screen());
   }
   return covers;
@@ -162,7 +210,7 @@ std::vector<PageRect> RoomSchematic::coversOfTheWaves() const {
 std::vector<DeviceLight> RoomSchematic::lights() const {
   std::vector<DeviceLight>    lights;
   const std::vector<PageRect> covers = coversOfTheWaves();
-  for (int machine = 0; machine < _wiring.machines(); machine++) {
+  for (int machine : machinesShown()) {
     for (const PlacedDevice& device : devicesOf(machine)) {
       const int      light = AltoLights::indexOf(device.device());
       const PageRect icon  = device.icon();
@@ -179,7 +227,7 @@ std::vector<DeviceLight> RoomSchematic::lights() const {
 
 std::vector<PrintedSheets> RoomSchematic::printedSheets() const {
   std::vector<PrintedSheets> sheets;
-  for (int machine = 0; machine < _wiring.machines(); machine++) {
+  for (int machine : machinesShown()) {
     for (const PlacedDevice& device : devicesOf(machine)) {
       if (device.device().kind() == DeviceKind::DOVER) {
         sheets.push_back(PrintedSheets::ofAnIcon(machine, device.icon()));

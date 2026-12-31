@@ -14,7 +14,7 @@ OverviewArrangement::OverviewArrangement(const AltoPage& page, int machines) :
 }
 
 OverviewArrangement::OverviewArrangement(const AltoPage& page, int machines, const RowLanes& lanes) :
-  OverviewArrangement(page, equalGroups(machines, AltoGroup::of(page.alto())), lanes, FILLING)
+  OverviewArrangement(page, AltoGroup::equalTo(AltoGroup::of(page.alto()), machines), lanes, FILLING)
 {
 }
 
@@ -25,14 +25,6 @@ OverviewArrangement::OverviewArrangement(const AltoPage& page, const std::vector
   _lanes(lanes),
   _scaling(scaling)
 {
-}
-
-std::vector<AltoGroup> OverviewArrangement::equalGroups(int machines, const AltoGroup& group) {
-  std::vector<AltoGroup> groups;
-  for (int machine = 0; machine < machines; machine++) {
-    groups.push_back(group);
-  }
-  return groups;
 }
 
 GroupRows OverviewArrangement::largestRows(const TitlePlace& titles) const {
@@ -56,12 +48,9 @@ ScreenPlacement OverviewArrangement::placedWith(const TitlePlace& titles) const 
   const double                zoom    = _page.zoomFor(_scaling, rows.zoomIn(_page, titles, _lanes));
   std::map<int, TitledScreen> screens;
   int                         machine = 0;
-  for (const PageRect& group : rows.spreadIn(_page, zoom, titles, _lanes)) {
-    const AltoGroup& asked   = _groups[SharedConversions::toIndex(machine)];
-    const double     left    = asked.leftOfTheAltoIn(group, zoom);
-    const PageRect   alto    = _page.placed(left, group.minY(), zoom);
-    const bool       isAlone = !asked.isLargerThan(_page.alto()) && !asked.spreads();
-    screens.insert({ machine++, TitledScreen(AltoFrames::ofTheScreen(alto).withGroup(isAlone ? alto : PageRect(alto.minX() - (left - group.minX()), alto.minY(), group.width(), group.height())), titles) });
+  for (const PageRect& place : rows.spreadIn(_page, zoom, titles, _lanes)) {
+    screens.insert({ machine, screenIn(_page, place, _groups[SharedConversions::toIndex(machine)], zoom, titles) });
+    machine++;
   }
   return ScreenPlacement(screens, zoom);
 }
