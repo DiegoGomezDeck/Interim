@@ -883,3 +883,19 @@ TEST_CASE("InterimSession opened from a snapshot saved without a HyType printer 
   UTILOUTMicrocodeFake::storeAtUTILOUT(opened.machine(), FEED_300);
   CHECK(opened.printTray().pages() == 0);
 }
+
+TEST_CASE("InterimSession tells what its Alto sent and heard on the cable in a frame, and starts the next one with nothing; off a cable, it tells nothing") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  const CycleClockFake       clock;
+  EthernetTransceiverSpy     cable(&clock);
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  CHECK_FALSE(session.cableActivity().hasCollided());
+  static_cast<CycledMachine*>(&session)->plugInto(&cable);
+  cable.detectCollision();
+  CHECK(session.cableActivity().hasCollided());
+  session.step();
+  CHECK_FALSE(session.cableActivity().hasCollided());
+}

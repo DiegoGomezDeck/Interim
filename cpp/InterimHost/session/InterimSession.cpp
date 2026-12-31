@@ -22,6 +22,7 @@ InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system
   _hyTypePrinter(nullptr),
   _noTyping(),
   _noCable(),
+  _silence(),
   _cable(&_noCable),
   _transceiver(nullptr),
   _printTray(host),
@@ -137,6 +138,10 @@ const HyTypeWork& InterimSession::typing() const {
   return _hyTypePrinter != nullptr ? _hyTypePrinter->work() : _noTyping;
 }
 
+const CableActivity& InterimSession::cableActivity() const {
+  return _transceiver != nullptr ? _transceiver->activity() : _silence;
+}
+
 void InterimSession::plugHyTypePrinterInto(PoweredAlto* powered) {
   _hyTypePrinter->outputLatched(powered->alto()->cycles(), NO_CURRENT);
   powered->alto()->plugIntoUtilityPort(_hyTypePrinter);
@@ -204,6 +209,9 @@ void InterimSession::endFrame() {
   _powered->activity()->startFrame();
   if (_hyTypePrinter != nullptr) {
     _hyTypePrinter->startFrame();
+  }
+  if (_transceiver != nullptr) {
+    _transceiver->startFrame();
   }
   showHaltOnce(_haltedAtFrameStart);
 }

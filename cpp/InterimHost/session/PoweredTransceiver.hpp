@@ -1,14 +1,19 @@
 #ifndef PoweredTransceiver_hpp
 #define PoweredTransceiver_hpp
 
+#include "activity/CableActivity.hpp"
 #include "ethernet/EthernetTransceiver.hpp"
 #include "ethernet/EthernetTransceiverObserver.hpp"
+#include "ethernet/NoEthernetTransceiverObserver.hpp"
 
 
-class PoweredTransceiver : public EthernetTransceiver {
+class PoweredTransceiver : public EthernetTransceiver, public EthernetTransceiverObserver {
 private:
-  EthernetTransceiver* const _cable;
-  bool                       _isTransmitting;
+  EthernetTransceiver* const    _cable;
+  NoEthernetTransceiverObserver _noObserver;
+  EthernetTransceiverObserver*  _observer;
+  bool                          _isTransmitting;
+  CableActivity                 _activity;
 
 public:
   explicit PoweredTransceiver(EthernetTransceiver* cable);
@@ -23,7 +28,19 @@ public:
 
   void abortTransmission() override;
 
+  void carrierStarted() override;
+
+  void wordReceived(unsigned short word) override;
+
+  void carrierEnded() override;
+
+  void collisionDetected() override;
+
   void powerOff();
+
+  const CableActivity& activity() const;
+
+  void startFrame();
 
 };
 

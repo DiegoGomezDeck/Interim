@@ -51,6 +51,7 @@ private:
   HyTypePrinter*                          _hyTypePrinter;
   const HyTypeWork                        _noTyping;
   NoEthernetCable                         _noCable;
+  const CableActivity                     _silence;
   EthernetCable*                          _cable;
   PoweredTransceiver*                     _transceiver;
   PrintTray                               _printTray;
@@ -109,6 +110,8 @@ public:
   const PrintTray& printTray() const;
 
   const HyTypeWork& typing() const;
+
+  const CableActivity& cableActivity() const;
 
   void putBackInPrintTray(const PrintedPage& page);
 

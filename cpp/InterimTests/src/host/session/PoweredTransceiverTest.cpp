@@ -52,3 +52,31 @@ TEST_CASE("PoweredTransceiver sends nothing to the cable when the Alto loses its
   CHECK(cable.aborts() == 1);
   CHECK(cable.ends() == 1);
 }
+
+TEST_CASE("PoweredTransceiver passes on to the Alto's Ethernet board what the cable tells, and counts in each frame what went by") {
+  const CycleClockFake           clock;
+  EthernetTransceiverSpy         cable(&clock);
+  EthernetTransceiverObserverSpy board(&clock);
+  PoweredTransceiver             transceiver(&cable);
+  transceiver.attach(&board);
+  transceiver.carrierStarted();
+  CHECK_FALSE(transceiver.activity().isReceiving());
+  transceiver.wordReceived(0123);
+  transceiver.carrierEnded();
+  CHECK(board.carrierStarts().size() == 1);
+  CHECK(board.words() == std::vector<unsigned short>({ 0123 }));
+  CHECK(board.carrierEnds().size() == 1);
+  CHECK(transceiver.activity().isReceiving());
+  CHECK_FALSE(transceiver.activity().isSending());
+  transceiver.startFrame();
+  CHECK_FALSE(transceiver.activity().isReceiving());
+  transceiver.transmit(0456);
+  CHECK(transceiver.activity().isSending());
+  CHECK_FALSE(transceiver.activity().hasCollided());
+  cable.detectCollision();
+  CHECK(board.collisions().size() == 1);
+  CHECK(transceiver.activity().hasCollided());
+  transceiver.startFrame();
+  CHECK_FALSE(transceiver.activity().isSending());
+  CHECK_FALSE(transceiver.activity().hasCollided());
+}
