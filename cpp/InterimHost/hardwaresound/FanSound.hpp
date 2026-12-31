@@ -1,6 +1,7 @@
 #ifndef FanSound_hpp
 #define FanSound_hpp
 
+#include "hardwaresound/AltoVoice.hpp"
 #include "hardwaresound/ShapedNoise.hpp"
 #include "hardwaresound/Waveform.hpp"
 
@@ -11,12 +12,13 @@ private:
 
   const Waveform* const _tones;
   const double          _framesPerSecond;
+  const double          _pace;
   ShapedNoise           _air;
   double                _turn;
   double                _speed;
 
 public:
-  FanSound(const Waveform* tones, int framesPerSecond);
+  FanSound(const Waveform* tones, const AltoVoice& voice, int framesPerSecond);
 
   void startAtFullSpeed();
 

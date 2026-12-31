@@ -61,3 +61,12 @@ TEST_CASE("LockedHardwareSound leaves the samples as they are while it is switch
   locked.switchTo(true);
   CHECK(mixedOver(&locked, 0.25f) != std::vector<float>(BLOCK_FRAMES, 0.25f));
 }
+
+TEST_CASE("LockedHardwareSound switches the fans and the motors of its RoomHardwareSound") {
+  RoomHardwareSound   sound(ALTOS, DEVICE_RATE);
+  LockedHardwareSound locked(ALTOS, &sound);
+  locked.switchFansAndMotorsTo(false);
+  CHECK_FALSE(sound.areFansAndMotorsOn());
+  locked.switchFansAndMotorsTo(true);
+  CHECK(sound.areFansAndMotorsOn());
+}

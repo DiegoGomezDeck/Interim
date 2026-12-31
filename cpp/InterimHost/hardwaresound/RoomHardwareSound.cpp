@@ -7,12 +7,13 @@
 RoomHardwareSound::RoomHardwareSound(int altos, int framesPerSecond) :
   _waveforms(),
   _altos(),
-  _furtherAway(SharedConversions::toFloat(SoundMath::decibels(FURTHER_AWAY))),
+  _notChosen(SharedConversions::toFloat(SoundMath::decibels(NOT_CHOSEN))),
   _focused(0),
-  _isOn(true)
+  _isOn(true),
+  _areFansAndMotorsOn(true)
 {
   for (int alto = 0; alto < altos; alto++) {
-    _altos.push_back(new AltoHardwareSound(&_waveforms, framesPerSecond));
+    _altos.push_back(new AltoHardwareSound(&_waveforms, AltoVoice(alto), framesPerSecond));
   }
 }
 
@@ -38,8 +39,19 @@ bool RoomHardwareSound::isOn() const {
   return _isOn;
 }
 
+void RoomHardwareSound::switchFansAndMotorsTo(bool on) {
+  _areFansAndMotorsOn = on;
+  for (AltoHardwareSound* alto : _altos) {
+    alto->hearFansAndMotors(on);
+  }
+}
+
+bool RoomHardwareSound::areFansAndMotorsOn() const {
+  return _areFansAndMotorsOn;
+}
+
 float RoomHardwareSound::loudnessOf(int alto) const {
-  return alto == _focused ? 1.0f : _furtherAway;
+  return alto == _focused ? 1.0f : _notChosen;
 }
 
 float RoomHardwareSound::nextLevel() {

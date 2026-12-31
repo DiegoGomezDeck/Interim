@@ -29,6 +29,8 @@ public:
 
   void switchTo(bool on);
 
+  void switchFansAndMotorsTo(bool on);
+
   void mixInto(float* levels, int frames);
 
 };

@@ -11,13 +11,14 @@
 
 class RoomHardwareSound : public SoundSource {
 private:
-  static constexpr double FURTHER_AWAY = -12;
+  static constexpr double NOT_CHOSEN = -3;
 
   const HardwareWaveforms         _waveforms;
   std::vector<AltoHardwareSound*> _altos;
-  const float                     _furtherAway;
+  const float                     _notChosen;
   int                             _focused;
   bool                            _isOn;
+  bool                            _areFansAndMotorsOn;
 
   float loudnessOf(int alto) const;
 
@@ -37,6 +38,10 @@ public:
   void switchTo(bool on);
 
   bool isOn() const;
+
+  void switchFansAndMotorsTo(bool on);
+
+  bool areFansAndMotorsOn() const;
 
   float nextLevel() override;
 

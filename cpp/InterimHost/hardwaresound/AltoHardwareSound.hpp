@@ -2,7 +2,9 @@
 #define AltoHardwareSound_hpp
 
 #include "audio/SoundSource.hpp"
+#include "hardwaresound/AltoVoice.hpp"
 #include "hardwaresound/DiskSound.hpp"
+#include "hardwaresound/Fade.hpp"
 #include "hardwaresound/FanSound.hpp"
 #include "hardwaresound/HardwareNoiseSink.hpp"
 #include "hardwaresound/HardwareWaveforms.hpp"
@@ -12,7 +14,8 @@
 
 class AltoHardwareSound : public SoundSource, public HardwareNoiseSink {
 public:
-  static constexpr double VOLUME = 10;
+  static constexpr double VOLUME     = 10;
+  static constexpr double BACKGROUND = -6;
 
 private:
   static constexpr double STRIKE_VOLUME       = -4;
@@ -21,7 +24,8 @@ private:
   static constexpr double LOAD_VOLUME         = 5;
   static constexpr double LOAD_RING_SECONDS   = 0.035;
   static constexpr double STOPPED_SECONDS     = 0.25;
-  static constexpr double FADE_SECONDS        = 0.05;
+  static constexpr double PRESENCE_SECONDS    = 0.05;
+  static constexpr double BACKGROUND_SECONDS  = 0.1;
 
   const int     _framesPerSecond;
   NoiseSchedule _schedule;
@@ -36,7 +40,10 @@ private:
   double        _disksLoudness;
   long long     _lastRunningFrame;
   long long     _nextStrikeFrame;
-  double        _presence;
+  bool          _hearsFansAndMotors;
+  Fade          _presence;
+  Fade          _fansLoudness;
+  Fade          _motorsLoudness;
 
   long long framesIn(double seconds) const;
 
@@ -52,16 +59,22 @@ private:
 
   bool isPresent() const;
 
+  bool areMotorsHeard() const;
+
+  double nextOfFans();
+
   double nextOfDisk();
 
 public:
-  AltoHardwareSound(const HardwareWaveforms* waveforms, int framesPerSecond);
+  AltoHardwareSound(const HardwareWaveforms* waveforms, const AltoVoice& voice, int framesPerSecond);
 
   AltoHardwareSound(const AltoHardwareSound&) = delete;
 
   AltoHardwareSound& operator=(const AltoHardwareSound&) = delete;
 
   void writeNoise(long long cycle, HardwareNoise noise, int size) override;
+
+  void hearFansAndMotors(bool areHeard);
 
   float nextLevel() override;
 

@@ -28,6 +28,11 @@ void LockedHardwareSound::switchTo(bool on) {
   _sound->switchTo(on);
 }
 
+void LockedHardwareSound::switchFansAndMotorsTo(bool on) {
+  const std::lock_guard<std::mutex> lock(_mutex);
+  _sound->switchFansAndMotorsTo(on);
+}
+
 void LockedHardwareSound::mixInto(float* levels, int frames) {
   const std::lock_guard<std::mutex> lock(_mutex);
   for (int frame = 0; frame < frames; frame++) {

@@ -6,11 +6,12 @@
 
 static const int SEED = 1;
 
-DiskSound::DiskSound(const Waveform* tones, int framesPerSecond) :
+DiskSound::DiskSound(const Waveform* tones, const AltoVoice& voice, int framesPerSecond) :
   _tones(tones),
   _framesPerSecond(framesPerSecond),
-  _air({ -52, -44, -42, -48, -49, -55, -63 }, SEED, framesPerSecond),
-  _turn(0),
+  _pace(voice.pace()),
+  _air({ -52, -44, -42, -48, -49, -55, -63 }, voice.seedFrom(SEED), framesPerSecond),
+  _turn(voice.firstTurn()),
   _speed(0)
 {
 }
@@ -33,7 +34,7 @@ double DiskSound::next(bool isPowered) {
   } else {
     _speed = std::max(0.0, _speed - TURNS_LOST_PER_SECOND / TURNS_PER_SECOND / _framesPerSecond);
   }
-  _turn += _speed * TURNS_PER_SECOND / _framesPerSecond;
+  _turn += _speed * _pace * TURNS_PER_SECOND / _framesPerSecond;
   _turn -= std::floor(_turn);
   return (_tones->at(_turn) + _air.next()) * _speed * _speed;
 }

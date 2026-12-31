@@ -9,7 +9,7 @@
 
 
 static const double FRAME        = 1.0 / 60;
-static const double VOLUME       = AltoHardwareSound::VOLUME;
+static const double BACKGROUND   = AltoHardwareSound::VOLUME + AltoHardwareSound::BACKGROUND;
 static const double SILENT       = -90;
 static const int    NO_DISK      = 0;
 static const int    ONE_DISK     = 1;
@@ -31,7 +31,7 @@ public:
   PlayedAlto() :
     _waveforms(),
     _second(0),
-    sound(&_waveforms, Listener::FRAMES_PER_SECOND),
+    sound(&_waveforms, AltoVoice(0), Listener::FRAMES_PER_SECOND),
     listener()
   {
   }
@@ -61,19 +61,62 @@ TEST_CASE("AltoHardwareSound is silent until its Alto runs") {
   CHECK(alto.listener.loudness() < SILENT);
 }
 
-TEST_CASE("AltoHardwareSound has the fans of the Alto with the tones and the levels measured on a restored Alto (sounds/README.md)") {
+TEST_CASE("AltoHardwareSound has the fans of the Alto with the tones and the levels measured on a restored Alto (sounds/README.md), and all of them lower, so that they do not cover the rest") {
   PlayedAlto alto;
   alto.run(2, NO_DISK);
   CHECK(alto.listener.loudestHertz(200, 300, 1) == doctest::Approx(236).epsilon(0.03));
-  CHECK(alto.listener.loudnessBetween(125, 250) == doctest::Approx(VOLUME - 49.5).epsilon(0.08));
-  CHECK(alto.listener.loudnessBetween(1000, 2000) == doctest::Approx(VOLUME - 51).epsilon(0.08));
-  CHECK(alto.listener.loudnessBetween(4000, 8000) == doctest::Approx(VOLUME - 59).epsilon(0.08));
+  CHECK(alto.listener.loudnessBetween(125, 250) == doctest::Approx(BACKGROUND - 49.5).epsilon(0.08));
+  CHECK(alto.listener.loudnessBetween(1000, 2000) == doctest::Approx(BACKGROUND - 51).epsilon(0.08));
+  CHECK(alto.listener.loudnessBetween(4000, 8000) == doctest::Approx(BACKGROUND - 59).epsilon(0.08));
 }
 
 TEST_CASE("AltoHardwareSound has the note of a Diablo 31, the 25th harmonic of its 25 turns a second, when the Alto has a pack") {
   PlayedAlto alto;
   alto.run(1, ONE_DISK);
   CHECK(alto.listener.loudestHertz(300, 900, 0.5) == doctest::Approx(625).epsilon(0.01));
+}
+
+TEST_CASE("AltoHardwareSound has the note of the Diablo no more than 5 dB over the octaves under it, as the loudest one measured (sounds/README.md)") {
+  PlayedAlto alto;
+  alto.run(1, ONE_DISK);
+  CHECK(alto.listener.loudnessBetween(600, 650) < alto.listener.loudnessBetween(125, 500) + 5);
+}
+
+TEST_CASE("AltoHardwareSound without its fans and motors is silent while the disk just spins, and still rattles as the heads move and hears the HyType") {
+  PlayedAlto alto;
+  alto.sound.hearFansAndMotors(false);
+  alto.run(2, ONE_DISK);
+  alto.sound.writeNoise(cycleAt(2), HardwareNoise::SEEK, SEEK_TRACKS);
+  alto.run(1, ONE_DISK);
+  alto.sound.writeNoise(cycleAt(3), HardwareNoise::STRIKE, 1);
+  alto.run(1, ONE_DISK);
+  CHECK(alto.listener.loudness(1.5, 2) < SILENT);
+  CHECK(alto.listener.loudness(2, 2.2) > -50);
+  CHECK(alto.listener.loudness(3, 3.1) > -50);
+}
+
+TEST_CASE("AltoHardwareSound without its fans and motors still hears the disk brake, gain speed and its heads come down, and then is silent again") {
+  PlayedAlto alto;
+  alto.sound.hearFansAndMotors(false);
+  alto.run(2, ONE_DISK);
+  alto.sound.writeNoise(cycleAt(alto.second()), HardwareNoise::SWITCHED_OFF, 0);
+  alto.waitWithoutRunning(12);
+  alto.run(15, ONE_DISK);
+  CHECK(alto.listener.loudness(1.5, 2) < SILENT);
+  CHECK(alto.listener.loudness(3, 5) > -50);
+  CHECK(alto.listener.loudness(13, 14) < SILENT);
+  CHECK(alto.listener.loudness(20, 22) > -50);
+  CHECK(alto.listener.loudness(28, 29) < SILENT);
+}
+
+TEST_CASE("AltoHardwareSound hears its fans and motors again as before once they are asked for") {
+  PlayedAlto alto;
+  alto.run(1, ONE_DISK);
+  alto.sound.hearFansAndMotors(false);
+  alto.run(2, ONE_DISK);
+  alto.sound.hearFansAndMotors(true);
+  alto.run(3, ONE_DISK);
+  CHECK(alto.listener.loudness(5, 6) == doctest::Approx(alto.listener.loudness(0.5, 1)).epsilon(0.03));
 }
 
 TEST_CASE("AltoHardwareSound with two Diablo drives is louder than with one") {

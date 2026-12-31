@@ -10,11 +10,11 @@
 
 static const double SILENCE = 0.00001;
 
-AltoHardwareSound::AltoHardwareSound(const HardwareWaveforms* waveforms, int framesPerSecond) :
+AltoHardwareSound::AltoHardwareSound(const HardwareWaveforms* waveforms, const AltoVoice& voice, int framesPerSecond) :
   _framesPerSecond(framesPerSecond),
   _schedule(framesPerSecond),
-  _fans(waveforms->fans(), framesPerSecond),
-  _disk(waveforms->disk(), framesPerSecond),
+  _fans(waveforms->fans(), voice, framesPerSecond),
+  _disk(waveforms->disk(), voice, framesPerSecond),
   _seeks({ -46, -35, -33, -33, -36, -41, -50 }, 2, framesPerSecond),
   _headLoads({ -46, -34, -30, -33, -28, -25, -29 }, 3, framesPerSecond),
   _strikes({ -33, -28, -23, -24, -25, -31, -45 }, 2000, framesPerSecond),
@@ -24,7 +24,10 @@ AltoHardwareSound::AltoHardwareSound(const HardwareWaveforms* waveforms, int fra
   _disksLoudness(1),
   _lastRunningFrame(0),
   _nextStrikeFrame(0),
-  _presence(0)
+  _hearsFansAndMotors(true),
+  _presence(0, PRESENCE_SECONDS, framesPerSecond),
+  _fansLoudness(1, BACKGROUND_SECONDS, framesPerSecond),
+  _motorsLoudness(1, BACKGROUND_SECONDS, framesPerSecond)
 {
 }
 
@@ -101,9 +104,22 @@ bool AltoHardwareSound::isPresent() const {
   return !_isPowered || _schedule.frame() - _lastRunningFrame < framesIn(STOPPED_SECONDS);
 }
 
+void AltoHardwareSound::hearFansAndMotors(bool areHeard) {
+  _hearsFansAndMotors = areHeard;
+}
+
+bool AltoHardwareSound::areMotorsHeard() const {
+  const bool justSpins = _disks > 0 && _disk.isAtFullSpeed();
+  return _hearsFansAndMotors || !justSpins;
+}
+
+double AltoHardwareSound::nextOfFans() {
+  return _fans.next(_isPowered) * _fansLoudness.next(_hearsFansAndMotors);
+}
+
 double AltoHardwareSound::nextOfDisk() {
   const bool   wasAtFullSpeed = _disk.isAtFullSpeed();
-  const double level          = _disk.next(_disks > 0) * _disksLoudness;
+  const double level          = _disk.next(_disks > 0) * _disksLoudness * _motorsLoudness.next(areMotorsHeard());
   if (!wasAtFullSpeed && _disk.isAtFullSpeed()) {
     loadHeads();
   }
@@ -112,17 +128,18 @@ double AltoHardwareSound::nextOfDisk() {
 
 float AltoHardwareSound::nextLevel() {
   _schedule.advance();
-  _presence += ((isPresent() ? 1 : 0) - _presence) / (FADE_SECONDS * _framesPerSecond);
-  if (_presence < SILENCE) {
+  const double presence = _presence.next(isPresent());
+  if (presence < SILENCE) {
     return 0;
   }
-  const long long frame = _schedule.frame();
-  double          level = _seeks.next(frame) + _headLoads.next(frame) + _strikes.next(frame);
+  double background = 0;
   if (_isPowered || !_fans.isStill()) {
-    level += _fans.next(_isPowered);
+    background += nextOfFans();
   }
   if (_disks > 0 || !_disk.isStill()) {
-    level += nextOfDisk();
+    background += nextOfDisk();
   }
-  return SharedConversions::toFloat(level * _presence * SoundMath::decibels(VOLUME));
+  const long long frame = _schedule.frame();
+  const double    level = _seeks.next(frame) + _headLoads.next(frame) + _strikes.next(frame) + background * SoundMath::decibels(BACKGROUND);
+  return SharedConversions::toFloat(level * presence * SoundMath::decibels(VOLUME));
 }
