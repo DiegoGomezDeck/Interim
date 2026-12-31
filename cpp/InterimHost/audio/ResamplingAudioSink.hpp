@@ -4,10 +4,11 @@
 #include "audio/AudioSampleQueue.hpp"
 #include "audio/AudioSink.hpp"
 #include "audio/PlaybackClock.hpp"
+#include "audio/SoundSource.hpp"
 #include "timing/AltoTiming.hpp"
 
 
-class ResamplingAudioSink : public AudioSink {
+class ResamplingAudioSink : public AudioSink, public SoundSource {
 public:
   static constexpr int       QUEUE_SAMPLES        = 1 << 15;
   static constexpr long long LATENCY_CYCLES  = AltoTiming::CYCLES_PER_SECOND / 10;
@@ -34,7 +35,7 @@ public:
 
   void writeSample(long long cycle, unsigned short sample) override;
 
-  float nextLevel();
+  float nextLevel() override;
 
 };
 
