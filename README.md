@@ -38,6 +38,8 @@ Many of these programs had no disk that started. [`recoveries`](recoveries/READM
 **[Turn it in your browser](https://diegogomezdeck.github.io/Interim/alto-3d/)**, on a computer or a phone, with nothing to install. It is a model to scale of a real Alto II, outside and inside.
 [`models`](models/README.md) has its Blender files, the program that builds them, and where each measure comes from.
 
+[`sounds`](sounds/README.md) has how it sounded: its fans, its disk drive and its printer, one by one.
+
 ## Get started
 
 Interim runs on three platforms, with the same demos. Choose one, or more:
@@ -156,6 +158,7 @@ the C++ tests, nor the Java desktop, which compiles the Java SDK as it is commit
 | [`resources`](resources/README.md) | The run and room files every host reads; the PROM images of our own microcode; and the ROMs, disks and archives, fetched locally, never in git |
 | [`recoveries`](recoveries/README.md) | The recipes that bring software of Xerox PARC back to life, for any emulator. They use nothing outside their folder |
 | [`models`](models/README.md) | The Alto II in 3D, outside and inside, and its printers, the HyType and the Dover, to scale, and the program that builds them. [Turn it in your browser](https://diegogomezdeck.github.io/Interim/alto-3d/) |
+| [`sounds`](sounds/README.md) | The sound of the Alto's fans, of its Diablo drive and of the HyType, one file for each, and the program that synthesizes them |
 | `docs` | The [demos](docs/demos.md), the [reference](docs/reference.md), how to [port](docs/porting.md) Interim and how to [maintain](docs/maintaining.md) it |
 | `tools` | Download, run-list and bundling scripts, and the tests of every script |
 
@@ -169,6 +172,7 @@ the C++ tests, nor the Java desktop, which compiles the Java SDK as it is commit
 | `./test-ios.sh [whole]` | On a Mac with Xcode, builds the iPad and iPhone app and runs its tests on the simulator of an iPad, and on that of an iPhone only those that depend on the device (all with `whole`) |
 | `./test-recoveries.sh` | Runs the tests of the recipes in `recoveries/`, which download what each one needs (needs Python 3, with Pillow and NumPy for those that make pictures) |
 | `./test-models.sh` | Runs the tests of the program that builds the models in 3D (needs Python 3.13; downloads Blender's library for Python the first time) |
+| `./test-sounds.sh` | Runs the tests of the program that makes the sounds of the hardware (needs Python 3.13; downloads NumPy and PyAV the first time) |
 | `./test-java-desktop.sh` | Compiles the Java SDK, the Java desktop and its tests, and runs them with JUnit, with no window. The first time it downloads JUnit's console launcher 1.13.4 from Maven Central (`repo1.maven.org`), checks its SHA-256 and keeps it in `resources/.cache/java/` |
 | `./run-web.sh [demo] [port]` | Downloads what is missing, or only one demo, builds the web page and serves it |
 | `./run-java-desktop.sh [run, room, pack.dsk or file.snapshot]` | Compiles the Java SDK and the Java desktop and opens its window: the Lobby, or the run, the room, the disk pack or the snapshot it is given |

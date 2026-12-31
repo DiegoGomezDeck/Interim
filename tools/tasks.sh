@@ -56,6 +56,7 @@ source "${ROOT}/tools/tasks/ios.sh"
 source "${ROOT}/tools/tasks/landing.sh"
 source "${ROOT}/tools/tasks/python.sh"
 source "${ROOT}/tools/tasks/models.sh"
+source "${ROOT}/tools/tasks/sounds.sh"
 
 fetchResources() {
    case "${1:-}" in

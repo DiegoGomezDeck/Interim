@@ -98,6 +98,7 @@ None are in git (see [resources/README.md](../resources/README.md)).
 - `./build-splash.sh` paints the splash of the web and iOS again from the drawing of the Alto, after a change of it.
 - `./build-icons.sh` paints the icons of the web and iOS again from the same drawing.
 - `./build-models.sh` builds the models in 3D of [`models/`](../models/README.md) again, after a change of its program.
+- `./build-sounds.sh` makes the sounds of [`sounds/`](../sounds/README.md) again, after a change of its program.
 - `./build-alto-viewer.sh` makes the page that shows them in a browser, in `build/sites/alto-3d/`, as GitHub does to publish it.
 - `./dsk-ls.sh pack.dsk` lists the files of an Alto Diablo pack image in SysDir's order, one per line, for scripts:
   `name,bytes,created,written`, e.g. `aclock.run,12622,1916-02-10T16:09:23Z,1988-02-15T16:22:13Z` (the times from
