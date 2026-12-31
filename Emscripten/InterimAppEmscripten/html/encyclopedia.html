@@ -54,9 +54,11 @@
       }
 
       function offerItsDemo() {
-        var demo       = document.querySelector("#encyclopedia a.demo").cloneNode(true);
-        demo.className = "button tryIt";
-        document.querySelector(".masthead").append(demo);
+        document.querySelectorAll("#encyclopedia .hero a.demo").forEach(function(link) {
+          var demo       = link.cloneNode(true);
+          demo.className = "button tryIt";
+          document.querySelector(".masthead").append(demo);
+        });
       }
 
       var entry = new URLSearchParams(location.search).get("entry") || "";
