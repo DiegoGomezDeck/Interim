@@ -25,7 +25,9 @@ makeBuild() {
    RESTRICTED="${BUILD}/restricted"
    SITE="${SANDBOX}/$1/site"
    mkdir -p "${SITE}"
-   write "${APP}/room.html" room
+   write "${APP}/room.html" '<html lang="en">room'
+   write "${APP}/index.html" '<html lang="en">lobby'
+   write "${APP}/help/games.html" '<p>games'
    write "${APP}/rooms/mail.json" '{"machines": [{"label": "Ivy", "drive0": "disks/ivy.dsk", "trident0": "disks/trident/ivy.dsk300"}, {"label": "Alan", "drive0": "disks/games.dsk"}],
  "snapshots": [{"label": "Ready", "file": "snapshots/ready.snapshot"}, {"label": "Lost", "file": "snapshots/lost.snapshot"}],
  "backgroundImage": "restricted/backgrounds/byte.jpg", "backgroundCredit": "restricted/backgrounds/credit.jpg"}'
@@ -69,10 +71,17 @@ published() {
    cat "${SITE}/$1" 2> /dev/null || echo "nothing"
 }
 
+modified() {
+   python3 -c 'import os, sys; print(int(os.path.getmtime(sys.argv[1])))' "$1"
+}
+
 makeBuild new
+touch -t 202601020304 "${APP}/room.html"
 before="$(contentOf "${BUILD}")"
 assertEquals "published" "$(publish "")" "publish-page asks nothing when it deletes nothing"
-assertEquals "restricted/backgrounds/byte.jpg
+assertEquals "help/games.html
+index.html
+restricted/backgrounds/byte.jpg
 restricted/contralto2/ROM/AltoII/U55
 restricted/disks/fonts.dsk
 restricted/disks/games.dsk
@@ -90,6 +99,10 @@ runs/sieve.json
 runs/spruce.json
 screenshots/games.png
 snapshots.json" "$(filesOf "${SITE}")" "publish-page sends the page, the PROMs, and only the restricted files that a run or a room names"
+assertEquals '<html data-public lang="en">lobby
+<html data-public lang="en">room' "$(printf '%s\n' "$(published index.html)" "$(published room.html)")" "publish-page marks each page as public, so that it asks first"
+assertEquals "<p>games" "$(published help/games.html)" "publish-page leaves the texts as they are"
+assertEquals "$(modified "${APP}/room.html")" "$(modified "${SITE}/room.html")" "publish-page keeps the date of a page it marks, so that rsync sends it again only when it changes"
 assertEquals "trident" "$(gzip -dc "${SITE}/restricted/disks/trident/spruce.dsk300.gz")" "publish-page compresses the Trident packs, as the page fetches them"
 assertEquals '["snapshots/ready.snapshot"]' "$(published snapshots.json)" "publish-page lists the snapshots it sent, not those named and never saved"
 assertNothingFound "$(find "${SITE}" ! -perm -o+r)" "publish-page lets the web server read every file"

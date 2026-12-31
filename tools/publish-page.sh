@@ -32,6 +32,15 @@ copyPage() {
    chmod -R u+w "${site}"
 }
 
+markPagesAsPublic() {
+   local page
+   for page in "${site}"/*.html; do
+      sed 's|<html |<html data-public |' "${page}" > "${page}.public"
+      touch -r "${page}" "${page}.public"
+      mv "${page}.public" "${page}"
+   done
+}
+
 copyRestricted() {
    local file
    while IFS= read -r file; do
@@ -56,6 +65,7 @@ listSnapshots() {
 
 prepareSite() {
    copyPage
+   markPagesAsPublic
    copyRestricted <<< "contralto2/ROM"
    restrictedBackgrounds | copyRestricted
    namedPaths 'drive[01]' | copyRestricted

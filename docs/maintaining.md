@@ -29,6 +29,9 @@ committed, the branch moved while the checks ran, or the changes did not need ev
 backgrounds and snapshots that a run or a room names. If it would delete files from the site, it shows them and asks first. The first time it asks
 where to publish, and remembers it in `~/.config/interim/publish-destination`.
 
+The pages it sends are marked as public, so each visitor sees the notice about whose the programs are, once, before anything else. Its text is
+`Emscripten/InterimAppEmscripten/html/entrance.html`.
+
 ## A site with one demo
 
 `./build-demo-site.sh prime-sieve` makes `build/sites/prime-sieve/`, a site with that demo alone, for any web server that has HTTPS: its `index.html`
