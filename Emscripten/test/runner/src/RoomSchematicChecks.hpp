@@ -47,6 +47,8 @@ private:
 
   void testDrawsTheSecondDriveOnceItHasAPackFromTheComputer(Report& report) const;
 
+  void testLightsEachDeviceAtWork(Report& report) const;
+
 public:
   explicit RoomSchematicChecks(const BrowserTests& tests);
 

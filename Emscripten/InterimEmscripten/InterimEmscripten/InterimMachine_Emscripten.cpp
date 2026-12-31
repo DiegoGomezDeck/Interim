@@ -1,5 +1,6 @@
 #include "InterimMachine_Emscripten.hpp"
 
+#include "DeviceLightsObject_Emscripten.hpp"
 #include "SpeedBarsObject_Emscripten.hpp"
 #include "activity/ActivityJSON.hpp"
 #include "files/InstalledPROMs.hpp"
@@ -22,7 +23,8 @@ InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::strin
   _proms(InstalledPROMs(MEMFS_ROOT, promFolder).of(run)),
   _runSession(run, &_proms, NO_FOLDER, this),
   _display(index, _runSession.session()->screen()),
-  _speedBars()
+  _speedBars(),
+  _lights()
 {
 }
 
@@ -33,7 +35,8 @@ InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::strin
   _proms(InstalledPROMs(MEMFS_ROOT, promFolder).of(run)),
   _runSession(run, &_proms, snapshot, this),
   _display(index, _runSession.session()->screen()),
-  _speedBars()
+  _speedBars(),
+  _lights()
 {
 }
 
@@ -43,6 +46,8 @@ RunSession* InterimMachine_Emscripten::runSession() {
 
 void InterimMachine_Emscripten::powerOff() {
   _runSession.session()->powerOff();
+  _lights.turnOff();
+  showLights();
   showPower();
 }
 
@@ -91,6 +96,16 @@ void InterimMachine_Emscripten::showActivity(const AltoHardwareActivity& activit
   val onActivity = val::module_property("onAltoActivity");
   if (!onActivity.isUndefined()) {
     onActivity(_index, ActivityJSON::of(activity, halted));
+  }
+  if (_lights.ran(activity)) {
+    showLights();
+  }
+}
+
+void InterimMachine_Emscripten::showLights() const {
+  val onLights = val::module_property("onAltoLights");
+  if (!onLights.isUndefined()) {
+    onLights(_index, DeviceLightsObject_Emscripten::of(_lights.lights()));
   }
 }
 

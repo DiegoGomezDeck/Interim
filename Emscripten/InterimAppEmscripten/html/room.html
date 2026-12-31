@@ -217,6 +217,7 @@
           <div id="roomSchematic"></div>
           <svg id="altoDrawing" aria-hidden="true"></svg>
           <div id="drawnDevices"></div>
+          <svg id="deviceLights" aria-hidden="true"></svg>
           <div id="roomBackdrop"></div>
           <ul id="roomChoice" aria-label="Where to start" hidden></ul>
         </div>
@@ -369,6 +370,7 @@
     <script src="alto-drawing.js"></script>
     <script src="room-schematic.js"></script>
     <script src="drawn-devices.js"></script>
+    <script src="device-lights.js"></script>
     <script src="alto-off.js"></script>
     <script src="alto-activity.js"></script>
     <script src="alto-drives.js"></script>
@@ -693,6 +695,7 @@
         drawing.show(placement.drawing, roomRect);
         drawnDevices.show(placement.drawnDevices, roomRect);
         schematic.show(placement.schematic, roomRect);
+        lights.place(placement.lights, roomRect);
         placeThePanelButton(placement.panelButton);
         closeTheCardOnceItsAltoLosesTheFocus(focused);
         placeTheCard(placement);
@@ -1001,6 +1004,7 @@
         speed: showTheSpeed,
         speedBars: function(message) { Module.onAltoSpeedBars(message.machine, message.speed); },
         activity: function(message) { Module.onAltoActivity(message.machine, message.json); },
+        lights: function(message) { Module.onAltoLights(message.machine, message.lights); },
         power: function(message) { showThePower(message.machine, message.isOff); },
         halted: showTheHalt,
         pagePrinted: function(message) { Module.onAltoPagePrinted(message.machine, message.pages, message.png); },
@@ -1404,6 +1408,7 @@
       var drawing                = AltoDrawing(document.getElementById("altoDrawing"));
       var drawnDevices           = DrawnDevices(document.getElementById("drawnDevices"));
       var schematic              = RoomSchematic(document.getElementById("roomSchematic"));
+      var lights                 = DeviceLights(document.getElementById("deviceLights"));
       var roomButton             = RoomButton(document.getElementById("roomPage"), document.getElementById("roomButton"), document.getElementById("roomHint"), isThePanelOpen, isOnTheBackground, takeFromTheAlto, moveTheRoomForWhatShows, giveTheAltoTheKeyboard);
       var help                   = HelpPanel(document.getElementById("roomGuide"), typeOn, goToTheTurn);
       var guide                  = null;
@@ -1486,6 +1491,9 @@
         onAltoActivity: function(machine, json) {
           document.getElementById("altoScreen" + machine).classList.remove("splash");
           cards[machine].showActivity(json);
+        },
+        onAltoLights: function(machine, shown) {
+          lights.show(machine, shown);
         },
         onAltoHalted: function(machine, reason, cycles) {
           window.interimHalts.push({ machine: machine, reason: reason, cycles: cycles });

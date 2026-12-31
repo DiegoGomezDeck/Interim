@@ -9,6 +9,7 @@
 #include "files/ROMFolderPROMs.hpp"
 #include "panels/SpeedBars.hpp"
 #include "running/RunSession.hpp"
+#include "room/HeldLights.hpp"
 #include "session/InterimSessionHost.hpp"
 #include "session/MillisClock.hpp"
 #include "session/PrintTray.hpp"
@@ -28,6 +29,9 @@ private:
   RunSession               _runSession;
   PostedDisplay_Emscripten _display;
   SpeedBars                _speedBars;
+  HeldLights               _lights;
+
+  void showLights() const;
 
   void showPrintedPage(const PrintTray& tray, int index) const;
 

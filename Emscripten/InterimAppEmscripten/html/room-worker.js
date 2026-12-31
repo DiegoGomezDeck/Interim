@@ -121,6 +121,9 @@ var Module = {
   onAltoActivity: function(machine, json) {
     postMessage({ kind: "activity", machine: machine, json: json });
   },
+  onAltoLights: function(machine, lights) {
+    postMessage({ kind: "lights", machine: machine, lights: lights });
+  },
   onAltoPower: function(machine, isOff) {
     postMessage({ kind: "power", machine: machine, isOff: isOff });
   },

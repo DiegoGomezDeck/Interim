@@ -30,6 +30,7 @@ void RoomSchematicChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testNamesEachDrawnAltoOnItsMonitor(report); });
   checks.add([this](Report& report) { testOffersNothingWhereThereIsNothingToDraw(report); });
   checks.add([this](Report& report) { testDrawsTheSecondDriveOnceItHasAPackFromTheComputer(report); });
+  checks.add([this](Report& report) { testLightsEachDeviceAtWork(report); });
 }
 
 std::unique_ptr<Room> RoomSchematicChecks::roomOf(const std::string& json, const Device& device) const {
@@ -294,4 +295,44 @@ void RoomSchematicChecks::testDrawsTheSecondDriveOnceItHasAPackFromTheComputer(R
   const JSON after = JSON::array({ room->page().evaluate(offered), room->page().evaluate(SHOWN)["devices"] });
   report.check("room: a pack from the computer put in the empty drive 1 of an Alto draws its second drive, and Cable and devices is offered from then on",
                before == JSON::array({ false, JSON::array({}) }) && after == JSON::array({ true, JSON::array({ "Second Diablo" }) }), JSON::array({ before, after }).stringify());
+}
+
+void RoomSchematicChecks::testLightsEachDeviceAtWork(Report& report) const {
+  const std::string sounding = "{\"name\":\"Sounding\",\"drive0\":null,\"utilityPort\":\"loudspeaker\",\"trident0\":\"blank T-80\"}";
+  const std::string work     = R"js(lit => {
+    const states = Array.from({ length: 12 }, () => ({ isOn: false, color: 0x50555d, brightness: 1 }));
+    lit.forEach(([light, color]) => { states[light] = { isOn: true, color: color, brightness: 1 }; });
+    Module.onAltoLights(0, states);
+  })js";
+  const std::string look     = R"js(() => {
+    const seen = found => found !== null && getComputedStyle(found).visibility === 'visible';
+    const wave = document.querySelector('#deviceLights .wave');
+    return {
+      lamps: document.querySelectorAll('#deviceLights .lamp').length,
+      lit:   Array.from(document.querySelectorAll('#deviceLights .glow')).filter(seen).map(glow => glow.getAttribute('fill')),
+      waves: seen(wave) ? getComputedStyle(wave).animationPlayState : null
+    };
+  })js";
+  const JSON loudspeaker = JSON::array({ JSON::array({ 3, 0x8ab4ff }) });
+  const JSON trident     = JSON::array({ JSON::array({ 4, 0xffb020 }) });
+  const auto room        = roomOf(sounding, Device::window(1440, 900));
+  room->page().showMotion(true);
+  const JSON atRest = room->page().evaluate(look);
+  room->page().evaluate(work, loudspeaker);
+  const JSON sounds = room->page().evaluate(look);
+  room->page().evaluate("() => { document.getElementById('roomPaused').hidden = false; }");
+  const JSON paused = room->page().evaluate(look);
+  room->page().evaluate("() => { document.getElementById('roomPaused').hidden = true; }");
+  room->page().evaluate(work, trident);
+  const JSON writes = room->page().evaluate(look);
+  openTheAppearance(*room);
+  room->page().click("#roomAltos label:has([value='2'])");
+  room->page().waitForTimeout(MOVE_MILLIS);
+  const JSON whole = room->page().evaluate(look);
+  report.check("room: each device has a light, off at rest, light blue with waves for a loudspeaker that sounds, which stop with the room paused, and amber for a drive that writes",
+               atRest == JSON::object({ { "lamps", 2 }, { "lit", JSON::array({}) }, { "waves", JSON() } }) && sounds == JSON::object({ { "lamps", 2 }, { "lit", JSON::array({ "#8ab4ff" }) }, { "waves", "running" } }) &&
+                 paused["waves"] == JSON("paused") && writes == JSON::object({ { "lamps", 2 }, { "lit", JSON::array({ "#ffb020" }) }, { "waves", JSON() } }),
+               JSON::array({ atRest, sounds, paused, writes }).stringify());
+  report.check("room: a whole Alto has the light of its first drive too, and a drawing chosen while a device works shows it lit", whole["lamps"] == JSON(3) && whole["lit"] == JSON::array({ "#ffb020" }), whole.stringify());
+  room->checkNoPageErrors(report);
 }
