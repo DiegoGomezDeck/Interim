@@ -24,6 +24,10 @@ public class SharedConversions {
       return (double) value;
    }
 
+   public static float toFloat(double value) {
+      return (float) value;
+   }
+
    public static boolean isControl(char character) {
       return character >= 0 && character < SharedConversions.FIRST_PRINTABLE;
    }

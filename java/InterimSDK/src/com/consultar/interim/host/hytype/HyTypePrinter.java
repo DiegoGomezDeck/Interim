@@ -1,6 +1,9 @@
 package com.consultar.interim.host.hytype;
 
 import com.consultar.interim.dover.PageSink;
+import com.consultar.interim.host.hardwaresound.HardwareNoise;
+import com.consultar.interim.host.hardwaresound.HardwareNoiseSink;
+import com.consultar.interim.host.hardwaresound.NoHardwareNoiseSink;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.utilityport.UtilityPortDevice;
@@ -18,11 +21,13 @@ public class HyTypePrinter implements UtilityPortDevice {
    private static final int   CHARACTER           = 0000177;
    private static final int   BLACKEST            = 8;
 
-   private HyTypePaper _paper;
-   private short       _utilout;
-   private int         _carriage;
-   private int         _strikes;
-   private HyTypeWork  _work;
+   private HyTypePaper         _paper;
+   private short               _utilout;
+   private int                 _carriage;
+   private int                 _strikes;
+   private HyTypeWork          _work;
+   private NoHardwareNoiseSink _silence;
+   private HardwareNoiseSink   _noises;
 
    private static int displacementIn(short word) {
       final int magnitude = word & 0xFFFF & HyTypePrinter.MAGNITUDE;
@@ -72,6 +77,8 @@ public class HyTypePrinter implements UtilityPortDevice {
       _carriage = 0;
       _strikes  = 0;
       _work     = new HyTypeWork();
+      _silence  = new NoHardwareNoiseSink();
+      _noises   = _silence;
       rest();
    }
 
@@ -83,8 +90,12 @@ public class HyTypePrinter implements UtilityPortDevice {
       _paper.connect(pageSink);
    }
 
+   public final void connectNoises(HardwareNoiseSink noises) {
+      _noises = noises;
+   }
+
    @Override
-   public void outputLatched(long unused1, short word) {
+   public void outputLatched(long cycle, short word) {
       if (isStrobed(word, HyTypePrinter.RESTORE)) {
          restore();
       }
@@ -96,6 +107,7 @@ public class HyTypePrinter implements UtilityPortDevice {
       }
       if (isStrobed(word, HyTypePrinter.DAISY_STROBE) && (word & 0xFFFF & HyTypePrinter.RIBBON_UP) != 0) {
          print(word & 0xFFFF & HyTypePrinter.CHARACTER);
+         _noises.writeNoise(cycle, HardwareNoise.STRIKE, 1);
       }
       _utilout = word;
    }

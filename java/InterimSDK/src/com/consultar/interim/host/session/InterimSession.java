@@ -9,6 +9,10 @@ import com.consultar.interim.disk.DiskUnit;
 import com.consultar.interim.dover.PrintedPage;
 import com.consultar.interim.ethernet.EthernetTransceiver;
 import com.consultar.interim.host.activity.CableActivity;
+import com.consultar.interim.host.hardwaresound.HardwareNoise;
+import com.consultar.interim.host.hardwaresound.HardwareNoiseSink;
+import com.consultar.interim.host.hardwaresound.NoHardwareNoiseSink;
+import com.consultar.interim.host.hardwaresound.SeekNoises;
 import com.consultar.interim.host.hytype.HyTypePrinter;
 import com.consultar.interim.host.hytype.HyTypeWork;
 import com.consultar.interim.host.input.HostPointer;
@@ -17,6 +21,7 @@ import com.consultar.interim.host.room.FocusableMachine;
 import com.consultar.interim.host.room.SteppedMachine;
 import com.consultar.interim.host.screen.AltoScreen;
 import com.consultar.interim.input.PacedInput;
+import com.consultar.interim.shared.SharedConversions;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.system.AltoBoards;
@@ -40,6 +45,9 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
    private AudioSink                        _audioSink;
    private boolean                          _hasAudioDAC;
    private boolean                          _hasLoudspeaker;
+   private NoHardwareNoiseSink              _noNoises;
+   private HardwareNoiseSink                _noises;
+   private SeekNoises                       _seekNoises;
    private HyTypePrinter                    _hyTypePrinter;
    private final HyTypeWork                 _noTyping;
    private NoEthernetCable                  _noCable;
@@ -79,6 +87,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
          powered.loadTridentPack(drive, pack);
       }
       connectSoundOf(powered);
+      powered.alto().connectSeekObserver(_seekNoises);
       if (_hasLoudspeaker) {
          powered.plugLoudspeaker();
       }
@@ -102,6 +111,16 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
    private void plugHyTypePrinterInto(PoweredAlto powered) {
       _hyTypePrinter.outputLatched(powered.alto().cycles(), GlobalMembersInterimSession.NO_CURRENT);
       powered.alto().plugIntoUtilityPort(_hyTypePrinter);
+   }
+
+   private void tellThatItRuns() {
+      if (!_isOff) {
+         _noises.writeNoise(cycles(), HardwareNoise.RUNNING, SharedConversions.toInt(_packs.size()));
+      }
+   }
+
+   private void tellThatItIsOff() {
+      _noises.writeNoise(cycles(), HardwareNoise.SWITCHED_OFF, 0);
    }
 
    private void measureSpeed(double startMillis) {
@@ -131,6 +150,9 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
       _audioSink          = _noAudioSink;
       _hasAudioDAC        = false;
       _hasLoudspeaker     = false;
+      _noNoises           = new NoHardwareNoiseSink();
+      _noises             = _noNoises;
+      _seekNoises         = new SeekNoises(_noNoises);
       _hyTypePrinter      = null;
       _noTyping           = new HyTypeWork();
       _noCable            = new NoEthernetCable();
@@ -166,6 +188,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
       if (_transceiver != null) {
          _transceiver.powerOff();
       }
+      tellThatItIsOff();
       startCold();
       _isOff = true;
    }
@@ -200,6 +223,17 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
       connectSoundOf(_powered);
    }
 
+   public final void connectNoises(HardwareNoiseSink noises) {
+      _noises = noises;
+      _seekNoises.connect(noises);
+      if (_hyTypePrinter != null) {
+         _hyTypePrinter.connectNoises(noises);
+      }
+      if (_isOff) {
+         tellThatItIsOff();
+      }
+   }
+
    public final void plugAudioDAC() {
       _hasAudioDAC = true;
       _powered.connectAudioDAC(_audioSink);
@@ -216,6 +250,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
       }
       _hyTypePrinter = new HyTypePrinter();
       _hyTypePrinter.connect(_printedPages);
+      _hyTypePrinter.connectNoises(_noises);
       plugHyTypePrinterInto(_powered);
    }
 
@@ -297,6 +332,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
    @Override
    public void endFrame() {
       deliverPrintedPages();
+      tellThatItRuns();
       _host.showFrame();
       measureSpeed(_frameStartMillis);
       _host.showActivity(_powered.activity(), _powered.alto().isHalted());

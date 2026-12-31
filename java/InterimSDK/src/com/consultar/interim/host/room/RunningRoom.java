@@ -19,6 +19,7 @@ public class RunningRoom {
    private final RoomRunner                _runner;
    private RoomFocus                       _focus;
    private LockedMachineFocus              _lockedFocus;
+   private MachineFocuses                  _focuses;
    private RoomStage                       _stage;
    private LockedRoomPointer               _pointer;
    private RoomInput                       _input;
@@ -40,7 +41,8 @@ public class RunningRoom {
       _runner      = runner;
       _focus       = new RoomFocus(_sessions.focusable(), speaker);
       _lockedFocus = new LockedMachineFocus(_focus, lock);
-      _stage       = new RoomStage(_lockedFocus, room.size(), GlobalMembersRunningRoom.ALTO_SCREEN);
+      _focuses     = new MachineFocuses(_lockedFocus);
+      _stage       = new RoomStage(_focuses, room.size(), GlobalMembersRunningRoom.ALTO_SCREEN);
       _pointer     = new LockedRoomPointer(_focus, lock);
       _input       = new RoomInput(_focus, lock);
       if (_stage.focused() != null) {
@@ -124,6 +126,13 @@ public class RunningRoom {
       }
       finally {
          locked.unlock();
+      }
+   }
+
+   public final void followFocus(MachineFocus follower) {
+      _focuses.add(follower);
+      if (_stage.focused() != null) {
+         follower.focus(_stage.focused());
       }
    }
 

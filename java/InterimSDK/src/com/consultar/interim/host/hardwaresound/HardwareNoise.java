@@ -1,0 +1,20 @@
+package com.consultar.interim.host.hardwaresound;
+
+public enum HardwareNoise {
+
+   RUNNING,
+   SWITCHED_OFF,
+   SEEK,
+   STRIKE;
+
+   public int getValue() {
+      return ordinal();
+   }
+
+   public static HardwareNoise forValue(final int value) {
+      return VALUES[value];
+   }
+
+   private static final HardwareNoise[] VALUES = values();
+
+}

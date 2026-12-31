@@ -1,0 +1,160 @@
+package com.consultar.interim.host.hardwaresound;
+
+import com.consultar.interim.host.audio.SoundSource;
+import com.consultar.interim.shared.SharedConversions;
+import java.util.ArrayList;
+import java.util.Arrays;
+
+public class AltoHardwareSound implements SoundSource, HardwareNoiseSink {
+
+   public static final double  VOLUME              = 10;
+   private static final double STRIKE_VOLUME       = -4;
+   private static final double STRIKE_SECONDS      = 0.016;
+   private static final double STRIKE_RING_SECONDS = 0.011;
+   private static final double LOAD_VOLUME         = 5;
+   private static final double LOAD_RING_SECONDS   = 0.035;
+   private static final double STOPPED_SECONDS     = 0.25;
+   private static final double FADE_SECONDS        = 0.05;
+
+   private final int     _framesPerSecond;
+   private NoiseSchedule _schedule;
+   private FanSound      _fans;
+   private DiskSound     _disk;
+   private NoiseBursts   _seeks;
+   private NoiseBursts   _headLoads;
+   private NoiseBursts   _strikes;
+   private boolean       _isPowered;
+   private boolean       _wasEverHeard;
+   private int           _disks;
+   private double        _disksLoudness;
+   private long          _lastRunningFrame;
+   private long          _nextStrikeFrame;
+   private double        _presence;
+
+   private long framesIn(double seconds) {
+      return SharedConversions.truncated(seconds * _framesPerSecond);
+   }
+
+   private void forgetWhatNobodyHeard(long cycle) {
+      if (_schedule.isTooFarAhead(cycle)) {
+         _seeks.forgetAll();
+         _strikes.forgetAll();
+         _nextStrikeFrame = _schedule.frame();
+      }
+   }
+
+   private void running(int disks) {
+      if (!_wasEverHeard) {
+         _fans.startAtFullSpeed();
+         if (disks > 0) {
+            _disk.startAtFullSpeed();
+         }
+      }
+      if (disks > 0) {
+         _disksLoudness = Math.sqrt((double) disks);
+      }
+      _wasEverHeard     = true;
+      _isPowered        = true;
+      _disks            = disks;
+      _lastRunningFrame = _schedule.frame();
+   }
+
+   private void switchOff() {
+      _wasEverHeard = true;
+      _isPowered    = false;
+      _disks        = 0;
+   }
+
+   private void strike(long frame) {
+      if (frame >= _nextStrikeFrame) {
+         _strikes.add(new StrikeBurst(AltoHardwareSound.STRIKE_VOLUME, AltoHardwareSound.STRIKE_RING_SECONDS, frame, _framesPerSecond));
+         _nextStrikeFrame = frame + framesIn(AltoHardwareSound.STRIKE_SECONDS);
+      }
+   }
+
+   private void loadHeads() {
+      final long frame = _schedule.frame();
+      _headLoads.add(new StrikeBurst(AltoHardwareSound.LOAD_VOLUME - 4, AltoHardwareSound.LOAD_RING_SECONDS, frame, _framesPerSecond));
+      _headLoads.add(new StrikeBurst(AltoHardwareSound.LOAD_VOLUME, AltoHardwareSound.LOAD_RING_SECONDS, frame + framesIn(0.09), _framesPerSecond));
+      _headLoads
+            .add(new StrikeBurst(AltoHardwareSound.LOAD_VOLUME - 6, AltoHardwareSound.LOAD_RING_SECONDS, frame + framesIn(0.342), _framesPerSecond));
+   }
+
+   private boolean isPresent() {
+      return !_isPowered || _schedule.frame() - _lastRunningFrame < framesIn(AltoHardwareSound.STOPPED_SECONDS);
+   }
+
+   private double nextOfDisk() {
+      final boolean wasAtFullSpeed = _disk.isAtFullSpeed();
+      final double  level          = _disk.next(_disks > 0) * _disksLoudness;
+      if (!wasAtFullSpeed && _disk.isAtFullSpeed()) {
+         loadHeads();
+      }
+      return level;
+   }
+
+   public AltoHardwareSound(HardwareWaveforms waveforms, int framesPerSecond) {
+      _framesPerSecond  = framesPerSecond;
+      _schedule         = new NoiseSchedule(framesPerSecond);
+      _fans             = new FanSound(waveforms.fans(), framesPerSecond);
+      _disk             = new DiskSound(waveforms.disk(), framesPerSecond);
+      _seeks            = new NoiseBursts(new ArrayList<>(Arrays.asList(-46.0, -35.0, -33.0, -33.0, -36.0, -41.0, -50.0)), 2, framesPerSecond);
+      _headLoads        = new NoiseBursts(new ArrayList<>(Arrays.asList(-46.0, -34.0, -30.0, -33.0, -28.0, -25.0, -29.0)), 3, framesPerSecond);
+      _strikes          = new NoiseBursts(new ArrayList<>(Arrays.asList(-33.0, -28.0, -23.0, -24.0, -25.0, -31.0, -45.0)), 2000, framesPerSecond);
+      _isPowered        = false;
+      _wasEverHeard     = false;
+      _disks            = 0;
+      _disksLoudness    = 1;
+      _lastRunningFrame = 0;
+      _nextStrikeFrame  = 0;
+      _presence         = 0;
+   }
+
+   // public AltoHardwareSound(final AltoHardwareSound unused1) { /* no implementation */ }
+
+   // public final AltoHardwareSound operator=(final AltoHardwareSound unused1) { /* no implementation */ }
+
+   @Override
+   public void writeNoise(long cycle, HardwareNoise noise, int size) {
+      forgetWhatNobodyHeard(cycle);
+      final long frame = _schedule.frameOf(cycle);
+      switch (noise) {
+      case RUNNING:
+         running(size);
+         break;
+      case SWITCHED_OFF:
+         switchOff();
+         break;
+      case SEEK:
+         if (size > 0) {
+            _seeks.add(new SeekBurst(size, frame, _framesPerSecond));
+         }
+         break;
+      case STRIKE:
+         strike(frame);
+         break;
+      }
+   }
+
+   @Override
+   public float nextLevel() {
+      _schedule.advance();
+      _presence += ((isPresent() ? 1 : 0) - _presence) / (AltoHardwareSound.FADE_SECONDS * _framesPerSecond);
+      if (_presence < GlobalMembersAltoHardwareSound.SILENCE) {
+         return 0;
+      }
+      final long frame = _schedule.frame();
+      double     level = _seeks.next(frame) + _headLoads.next(frame) + _strikes.next(frame);
+      if (_isPowered || !_fans.isStill()) {
+         level += _fans.next(_isPowered);
+      }
+      if (_disks > 0 || !_disk.isStill()) {
+         level += nextOfDisk();
+      }
+      return SharedConversions.toFloat(level * _presence * SoundMath.decibels(AltoHardwareSound.VOLUME));
+   }
+
+   public void dispose() {
+   }
+
+}

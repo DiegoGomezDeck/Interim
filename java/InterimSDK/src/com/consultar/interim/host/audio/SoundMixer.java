@@ -9,7 +9,7 @@ public class SoundMixer implements SoundSource {
 
    private final ArrayList<SoundSource> _sources;
 
-   private static float playable(float level) {
+   public static float playable(float level) {
       return Math.max(-SoundMixer.LOUDEST, Math.min(SoundMixer.LOUDEST, level));
    }
 
