@@ -464,6 +464,7 @@ static const char* const VERSION_FILE = "shared/version.html";
   NSMutableArray<AltoTitleView*>*    titles      = [NSMutableArray array];
   NSMutableArray<AltoCardView*>*     cards       = [NSMutableArray array];
   NSMutableArray<DeviceLightsView*>* lights      = [NSMutableArray array];
+  NSMutableArray<HyTypePaperView*>*  papers      = [NSMutableArray array];
   for (int machine = 0; machine < _interim->size(); machine++) {
     [screenViews addObject:_interim->machine(machine)->screenView()];
     [titles addObject:_interim->machine(machine)->titleView()];
@@ -471,10 +472,12 @@ static const char* const VERSION_FILE = "shared/version.html";
     [cards addObject:_interim->machine(machine)->cardView()];
     [cards.lastObject nameTheSnapshot:stringOf(_snapshotName)];
     [lights addObject:_interim->machine(machine)->lightsView()];
+    [papers addObject:_interim->machine(machine)->paperView()];
   }
   _roomScreens             = [[RoomScreensView alloc] initWithScreenViews:screenViews titles:titles cards:cards stage:std::shared_ptr<RoomStage>(_interim, _interim->stage())];
   _roomScreens.delegate    = self;
   _roomScreens.lightsViews = lights;
+  _roomScreens.paperViews  = papers;
   [_alto showRoomScreens:_roomScreens];
   [self roomScreensDidChangeFocus:_roomScreens];
 }

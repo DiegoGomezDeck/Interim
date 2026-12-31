@@ -4,6 +4,7 @@
 #import "AltoScreenView.h"
 #import "AltoTitleView.h"
 #import "DeviceLightsView.h"
+#import "HyTypePaperView.h"
 #import "PrintTrayView.h"
 #import "PrintedPageImage.hpp"
 
@@ -31,6 +32,7 @@ InterimMachine_iOS::InterimMachine_iOS(const InstalledPROMs& proms, const Room& 
   _titleView([[AltoTitleView alloc] initWithLabel:[NSString stringWithUTF8String:room.machine(machine).label().c_str()]]),
   _cardView([[AltoCardView alloc] initWithLabel:[NSString stringWithUTF8String:room.machine(machine).label().c_str()] run:_run alone:room.size() == 1 fromScratch:start.isFromScratch()]),
   _lightsView([[DeviceLightsView alloc] initWithFrame:CGRectZero]),
+  _paperView([[HyTypePaperView alloc] initWithFrame:CGRectZero]),
   _lights(),
   _frameOnItsWay(std::make_shared<std::atomic<bool>>(false))
 {
@@ -139,6 +141,10 @@ DeviceLightsView* InterimMachine_iOS::lightsView() const {
   return _lightsView;
 }
 
+HyTypePaperView* InterimMachine_iOS::paperView() const {
+  return _paperView;
+}
+
 const AltoScreen* InterimMachine_iOS::screen() const {
   return _runSession.session()->screen();
 }
@@ -189,6 +195,14 @@ void InterimMachine_iOS::showActivity(const AltoHardwareActivity& activity, bool
   onTheMainThread(^{
     [card showActivity:report];
   });
+  if (_runSession.session()->typing().isAtWork()) {
+    HyTypePaperView* paper  = _paperView;
+    const HyTypeWork typing = _runSession.session()->typing();
+    _lights.typed();
+    onTheMainThread(^{
+      [paper showWork:typing];
+    });
+  }
   if (_lights.ran(activity)) {
     DeviceLightsView* lights = _lightsView;
     const AltoLights  work   = _lights.lights();

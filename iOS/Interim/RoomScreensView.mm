@@ -5,6 +5,7 @@
 #import "DeviceLightsView.h"
 #import "DoverSheetsView.h"
 #import "DrawnDevicesView.h"
+#import "HyTypePaperView.h"
 #import "AltoScreenView.h"
 #import "AltoSpeedView.h"
 #import "AltoTitleView.h"
@@ -187,6 +188,7 @@ static const CGFloat        CARD_MARGINS = 8;
   [_devicesView showDevices:_stage->drawnDevices()];
   [self placeTheLights];
   [self placeTheSheets];
+  [self placeThePapers];
   [self placeTheCardBy:placement];
 }
 
@@ -199,6 +201,30 @@ static const CGFloat        CARD_MARGINS = 8;
     [self insertSubview:view aboveSubview:_devicesView];
   }
   [self setNeedsLayout];
+}
+
+- (void)setPaperViews:(NSArray<HyTypePaperView*>*)paperViews {
+  for (HyTypePaperView* view in _paperViews) {
+    [view removeFromSuperview];
+  }
+  _paperViews = [paperViews copy];
+  for (HyTypePaperView* view in _paperViews) {
+    [self insertSubview:view aboveSubview:_devicesView];
+  }
+  [self setNeedsLayout];
+}
+
+- (void)placeThePapers {
+  std::vector<std::optional<TypingPlace>> places(_paperViews.count);
+  for (const TypingPlace& place : _stage->typingPlaces()) {
+    if ((NSUInteger) place.machine() < _paperViews.count) {
+      places[(size_t) place.machine()] = place;
+    }
+  }
+  for (NSUInteger machine = 0; machine < _paperViews.count; machine++) {
+    _paperViews[machine].frame = self.bounds;
+    [_paperViews[machine] placeAt:places[machine]];
+  }
 }
 
 - (void)placeTheLights {

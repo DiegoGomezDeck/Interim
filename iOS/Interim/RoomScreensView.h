@@ -10,6 +10,7 @@
 @class AltoScreenView;
 @class AltoTitleView;
 @class DeviceLightsView;
+@class HyTypePaperView;
 @class RoomScreensView;
 
 class RoomStage;
@@ -30,6 +31,7 @@ class RoomStage;
 @property(nonatomic, readonly) NSArray<AltoTitleView*>* titleViews;
 @property(nonatomic, readonly) AltoCardView*            openCard;
 @property(nonatomic, copy) NSArray<DeviceLightsView*>*  lightsViews;
+@property(nonatomic, copy) NSArray<HyTypePaperView*>*   paperViews;
 @property(nonatomic, readonly) BOOL                     hasOverview;
 @property(nonatomic, readonly) UIButton*                panelButton;
 @property(nonatomic, readonly) BOOL                     offersWiring;

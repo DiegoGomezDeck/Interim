@@ -27,6 +27,7 @@
 @class AltoScreenView;
 @class AltoTitleView;
 @class DeviceLightsView;
+@class HyTypePaperView;
 
 
 class InterimMachine_iOS : public InterimSessionHost, public RunningMachine {
@@ -44,6 +45,7 @@ private:
   AltoTitleView* const                     _titleView;
   AltoCardView* const                      _cardView;
   DeviceLightsView* const                  _lightsView;
+  HyTypePaperView* const                   _paperView;
   HeldLights                               _lights;
   const std::shared_ptr<std::atomic<bool>> _frameOnItsWay;
 
@@ -87,6 +89,8 @@ public:
   AltoCardView* cardView() const;
 
   DeviceLightsView* lightsView() const;
+
+  HyTypePaperView* paperView() const;
 
   const AltoScreen* screen() const;
 
