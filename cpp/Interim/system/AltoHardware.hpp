@@ -90,6 +90,8 @@ public:
 
   void connectPageSink(PageSink* pageSink);
 
+  void connectSeekObserver(SeekObserver* observer);
+
   void jumperROSCable();
 
   TaskSpecificFunctions* taskSpecificFunctions(Task task) const;

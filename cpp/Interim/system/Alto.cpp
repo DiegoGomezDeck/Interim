@@ -60,6 +60,10 @@ void Alto::connectPageSink(PageSink* pageSink) {
   _machine.connectPageSink(pageSink);
 }
 
+void Alto::connectSeekObserver(SeekObserver* observer) {
+  _machine.connectSeekObserver(observer);
+}
+
 void Alto::loadPack(DiskUnit unit, DiskPack* pack) {
   _machine.loadPack(unit, pack);
 }

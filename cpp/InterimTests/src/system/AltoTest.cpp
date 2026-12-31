@@ -20,6 +20,7 @@
 #include "fakes/PacketEncapsulationSpy.hpp"
 #include "fakes/PageSinkSpy.hpp"
 #include "fakes/RefusingFunctionsFake.hpp"
+#include "fakes/SeekObserverSpy.hpp"
 #include "fakes/TridentMicroInstructionMemoryFake.hpp"
 #include "fakes/TridentPackFake.hpp"
 #include "fakes/UTILOUTMicrocodeFake.hpp"
@@ -247,6 +248,39 @@ TEST_CASE("Alto prints the sheets of its Orbit's Dover to the page sink it is gi
   alto.run(sheet);
   CHECK(sink.pages() == 1);
   CHECK(alto.haltReason() == "");
+}
+
+TEST_CASE("Alto tells the observer of its seeks that KSEC's STROBE moves the heads of drive 0 to the cylinder in KDATA[4-12] (manual 6.1)") {
+  const unsigned int         fromR5     = MicroWords::rsel(5);
+  const unsigned int         fromR6     = MicroWords::rsel(6);
+  const unsigned int         loadKDATA  = MicroWords::f1(DiskFunctions::LOAD_KDATA);
+  const unsigned int         loadKCOMM  = MicroWords::f1(DiskFunctions::LOAD_KCOMM);
+  const unsigned int         strobe     = MicroWords::f1(DiskFunctions::STROBE);
+  const unsigned short       cylinder4  = 4 << 3;
+  const unsigned short       sendadr    = 02000;
+  const int                  commandAt  = 041;
+  const int                  strobeAt   = 042;
+  const int                  ksecTaskAt = 043;
+  const int                  cycles     = 100;
+  MicroInstructionMemoryFake microcode;
+  DiskPackFake               pack;
+  SeekObserverSpy            observer;
+  microcode.store(0, F1_TASK);
+  microcode.store(KSEC_START_AT, fromR5 | loadKDATA | commandAt);
+  microcode.store(commandAt, fromR6 | loadKCOMM | strobeAt);
+  microcode.store(strobeAt, strobe | ksecTaskAt);
+  microcode.store(ksecTaskAt, F1_BLOCK | ksecTaskAt);
+  const AltoRig rig(microcode);
+  Alto          alto = rig.alto();
+  alto.connectSeekObserver(&observer);
+  alto.loadPack(DiskUnit::DP0, &pack);
+  alto.machine()->loadableRegisters().loadR(5, cylinder4);
+  alto.machine()->loadableRegisters().loadR(6, sendadr);
+  alto.run(cycles);
+  REQUIRE(observer.seeks.size() == 1);
+  CHECK(observer.seeks[0].unit == DiskUnit::DP0);
+  CHECK(observer.seeks[0].from == 0);
+  CHECK(observer.seeks[0].to   == 4);
 }
 
 TEST_CASE("Alto loads a pack in a drive: KSTAT, which KSEC reads after CLRSTAT, shows drive 0 not ready, bit 10, only without the pack (manual 6.1)") {

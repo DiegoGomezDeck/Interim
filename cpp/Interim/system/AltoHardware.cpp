@@ -92,6 +92,10 @@ void AltoHardware::connectPageSink(PageSink* pageSink) {
   _orbitBoard.connectPageSink(pageSink);
 }
 
+void AltoHardware::connectSeekObserver(SeekObserver* observer) {
+  _diskController.connect(observer);
+}
+
 void AltoHardware::jumperROSCable() {
   _orbitBoard.jumperROSCable();
 }

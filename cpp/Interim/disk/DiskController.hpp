@@ -15,6 +15,8 @@
 #include "disk/DiskUnit.hpp"
 #include "disk/DiskWordTime.hpp"
 #include "disk/KADR.hpp"
+#include "disk/NoSeekObserver.hpp"
+#include "disk/SeekObserver.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "timing/AltoTiming.hpp"
@@ -85,6 +87,8 @@ private:
   KADR                   _kadr;
   bool                   _strobon;
   bool                   _restore;
+  NoSeekObserver         _noSeekObserver;
+  SeekObserver*          _seekObserver;
 
   void setKSTAT(unsigned short bits);
 
@@ -130,6 +134,8 @@ private:
 
   DiskSeekEnd* seekEndOf(const DiabloDrive* seekingDrive);
 
+  DiskUnit selectedUnit() const;
+
   bool isReady() const;
 
   long long wordNanoseconds() const;
@@ -138,6 +144,8 @@ private:
 
 public:
   DiskController(Scheduler* scheduler, PriorityEncoder* wakeups);
+
+  void connect(SeekObserver* seekObserver);
 
   void loadPack(DiskUnit unit, DiskPack* pack);
 

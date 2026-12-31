@@ -50,8 +50,14 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _kdata(0),
   _kadr(),
   _strobon(false),
-  _restore(false)
+  _restore(false),
+  _noSeekObserver(),
+  _seekObserver(&_noSeekObserver)
 {
+}
+
+void DiskController::connect(SeekObserver* seekObserver) {
+  _seekObserver = seekObserver;
 }
 
 void DiskController::loadPack(DiskUnit unit, DiskPack* pack) {
@@ -251,6 +257,7 @@ void DiskController::seek(int cylinder) {
     return;
   }
   _scheduler->schedule(seekEndOf(_selectedDrive), AltoTiming::schedulerNanoseconds(DiabloDrive::seekNanoseconds(abs(cylinder - _selectedDrive->cylinder()))));
+  _seekObserver->seekStarted(_scheduler->cycles(), selectedUnit(), _selectedDrive->cylinder(), cylinder);
   _selectedDrive->startSeek(cylinder);
 }
 
@@ -324,6 +331,10 @@ void DiskController::wordTime(long long skew) {
 
 DiabloDrive* DiskController::drive(DiskUnit unit) {
   return unit == DiskUnit::DP0 ? &_drive0 : &_drive1;
+}
+
+DiskUnit DiskController::selectedUnit() const {
+  return _selectedDrive == &_drive0 ? DiskUnit::DP0 : DiskUnit::DP1;
 }
 
 DiskSeekEnd* DiskController::seekEndOf(const DiabloDrive* seekingDrive) {

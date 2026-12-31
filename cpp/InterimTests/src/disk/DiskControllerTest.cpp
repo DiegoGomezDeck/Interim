@@ -5,6 +5,7 @@
 #include "disk/DiskUnit.hpp"
 #include "disk/KSECFunctions.hpp"
 #include "fakes/DiskPackFake.hpp"
+#include "fakes/SeekObserverSpy.hpp"
 #include "microcode/Task.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 #include "snapshot/SnapshotReader.hpp"
@@ -759,6 +760,49 @@ TEST_CASE("DiskController STROBE seeks to the cylinder in KDATA[4-12] in the Dia
   scheduler.cycle();
   CHECK((controller.kstat() & seek) == 0);
   CHECK_FALSE(controller.swrnrdy());
+}
+
+TEST_CASE("DiskController tells its observer each seek as it starts, with its cycle, its drive and the cylinders it leaves and goes to, and nothing for a STROBE to the cylinder the arm is on") {
+  const unsigned short cylinder4    = 4 << 3;
+  const unsigned short sendadr      = 02000;
+  const int            arrivalCycle = 189336;
+  const int            idleCycles   = 10;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  SeekObserverSpy      observer;
+  controller.connect(&observer);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  run(scheduler, idleCycles);
+  controller.loadKDATA(cylinder4);
+  controller.loadKCOMM(sendadr);
+  controller.strobe();
+  CHECK(observer.seeks == std::vector<SeenSeek>{{idleCycles, DiskUnit::DP0, 0, 4}});
+  run(scheduler, arrivalCycle);
+  controller.loadKDATA(cylinder4);
+  controller.strobe();
+  CHECK(observer.seeks.size() == 1);
+}
+
+TEST_CASE("DiskController tells its observer the seeks of drive 1, with drive 1's own cylinders") {
+  const unsigned short cylinder4 = 4 << 3;
+  const unsigned short drive1    = 2;
+  const unsigned short sendadr   = 02000;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  SeekObserverSpy      observer;
+  controller.connect(&observer);
+  controller.loadPack(DiskUnit::DP1, &pack);
+  controller.reset();
+  controller.loadKDATA(cylinder4 | drive1);
+  controller.loadKADR(0);
+  controller.loadKCOMM(sendadr);
+  controller.strobe();
+  CHECK(observer.seeks == std::vector<SeenSeek>{{0, DiskUnit::DP1, 0, 4}});
 }
 
 TEST_CASE("DiskController restores in the time of a seek to cylinder 0, as no Alto document gives the restore a time of its own: 32.2 ms from cylinder 4 (Alto Hardware Manual Fig. 7)") {
