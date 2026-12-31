@@ -1,4 +1,5 @@
 #import "ActivityView.h"
+#import "FoldButton.h"
 
 #import <XCTest/XCTest.h>
 

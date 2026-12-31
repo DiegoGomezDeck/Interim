@@ -1,7 +1,7 @@
 #import "ActivityView.h"
 
+#import "FoldButton.h"
 #import "PageGeometry.hpp"
-#import "PressedLook.h"
 #import "RoomPalette.h"
 
 #include "activity/ActivityReport.hpp"
@@ -11,15 +11,13 @@
 #include <optional>
 #include <string>
 
-static const CGFloat   TEXT_SIZE    = 13;
-static const CGFloat   LAMP_SIZE    = 12;
-static const CGFloat   NOTE_SIZE    = 12;
-static const CGFloat   BAR_RADIUS   = 3;
-static const CGFloat   LAMP_RADIUS  = 5;
-static const CGFloat   CHEVRON_SIZE = 11;
-static const CGFloat   CHEVRON_GAP  = 6;
-static NSString* const ETHERNET     = @"Ether";
-static NSString* const DETAILS      = @"Details";
+static const CGFloat   TEXT_SIZE   = 13;
+static const CGFloat   LAMP_SIZE   = 12;
+static const CGFloat   NOTE_SIZE   = 12;
+static const CGFloat   BAR_RADIUS  = 3;
+static const CGFloat   LAMP_RADIUS = 5;
+static NSString* const ETHERNET    = @"Ether";
+static NSString* const DETAILS     = @"Details";
 
 static NSString* stringOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
@@ -159,7 +157,7 @@ static NSString* stringOf(const std::string& text) {
   if (self) {
     _activity               = [[ActivityChart alloc] initWithFrame:CGRectZero];
     _offLabel               = [[UILabel alloc] initWithFrame:CGRectZero];
-    _detailsButton          = [UIButton buttonWithType:UIButtonTypeCustom];
+    _detailsButton          = [FoldButton foldButtonTitled:DETAILS size:TEXT_SIZE];
     _offLabel.text          = stringOf(ActivityText::off());
     _offLabel.font          = [UIFont systemFontOfSize:TEXT_SIZE];
     _offLabel.textColor     = RoomPalette.secondaryText;
@@ -167,8 +165,6 @@ static NSString* stringOf(const std::string& text) {
     _offLabel.hidden        = YES;
     _detailsButton.hidden   = YES;
     [_detailsButton addTarget:self action:@selector(foldOrUnfoldDetails) forControlEvents:UIControlEventPrimaryActionTriggered];
-    [PressedLook follow:_detailsButton];
-    [self showTheChevron];
     for (UIView* piece in @[_activity, _offLabel, _detailsButton]) {
       [self addSubview:piece];
     }
@@ -197,9 +193,9 @@ static NSString* stringOf(const std::string& text) {
 
 - (void)foldOrUnfoldDetails {
   const CGFloat before = [self height];
-  _activity.detailsOpen = !_activity.detailsOpen;
+  _detailsButton.open   = !_detailsButton.open;
+  _activity.detailsOpen = _detailsButton.open;
   [_activity setNeedsDisplay];
-  [self showTheChevron];
   [self tellTheChangeOfHeightFrom:before];
 }
 
@@ -213,19 +209,6 @@ static NSString* stringOf(const std::string& text) {
 
 - (CGFloat)height {
   return [self sizeThatFits:self.bounds.size].height;
-}
-
-- (void)showTheChevron {
-  UIButtonConfiguration* configuration = [UIButtonConfiguration plainButtonConfiguration];
-  configuration.attributedTitle                      = [[NSAttributedString alloc] initWithString:DETAILS attributes:@{ NSFontAttributeName : [UIFont systemFontOfSize:TEXT_SIZE], NSForegroundColorAttributeName : RoomPalette.secondaryText }];
-  configuration.image                                = [UIImage systemImageNamed:_activity.detailsOpen ? @"chevron.down" : @"chevron.right"];
-  configuration.imagePadding                         = CHEVRON_GAP;
-  configuration.preferredSymbolConfigurationForImage = [UIImageSymbolConfiguration configurationWithPointSize:CHEVRON_SIZE];
-  configuration.baseForegroundColor                  = RoomPalette.secondaryText;
-  configuration.contentInsets                        = NSDirectionalEdgeInsetsZero;
-  _detailsButton.configuration                       = configuration;
-  _detailsButton.contentHorizontalAlignment          = UIControlContentHorizontalAlignmentLeading;
-  _detailsButton.accessibilityValue                  = _activity.detailsOpen ? @"Unfolded" : @"Folded";
 }
 
 - (CGSize)sizeThatFits:(CGSize)size {

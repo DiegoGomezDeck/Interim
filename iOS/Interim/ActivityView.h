@@ -1,6 +1,7 @@
 #import <UIKit/UIKit.h>
 
 @class ActivityView;
+@class FoldButton;
 
 class ActivityReport;
 
@@ -12,7 +13,7 @@ class ActivityReport;
 
 @interface ActivityView : UIView
 
-@property(nonatomic, readonly) UIButton*            detailsButton;
+@property(nonatomic, readonly) FoldButton*          detailsButton;
 @property(nonatomic, readonly) UIView*              chart;
 @property(nonatomic, weak) id<ActivityViewDelegate> delegate;
 
