@@ -382,11 +382,33 @@ static std::vector<std::string> insidesOf(const std::string& start, const std::s
   return insides;
 }
 
-TEST_CASE("The list of the Encyclopedia tells the programs from the people, each under its title") {
+static std::vector<std::string> entriesUnder(const std::string& title, const std::string& list) {
+  const size_t start = list.find("<h2 class=\"kind\">" + title + "</h2>");
+  return startedBy(ENTRY, list.substr(start, list.find("<h2 class=\"kind\">", start + 1) - start));
+}
+
+TEST_CASE("The list of the Encyclopedia tells the programs, the hardware and the people apart, each under its title") {
   const std::string list = folder(HELP).text("encyclopedia.html");
-  CHECK(insidesOf("<h2 class=\"kind\">", "</h2>", list) == std::vector<std::string>{ "Programs", "People" });
-  const size_t people = list.find("<h2 class=\"kind\">People</h2>");
-  CHECK(startedBy(ENTRY, list.substr(people)) == std::vector<std::string>{ "people", "kay", "thacker", "lampson", "tesler", "ingalls", "goldberg", "warnock" });
+  CHECK(insidesOf("<h2 class=\"kind\">", "</h2>", list) == std::vector<std::string>{ "Programs", "Hardware", "People" });
+  CHECK(entriesUnder("Hardware", list) == std::vector<std::string>{ "mouse" });
+  CHECK(entriesUnder("People", list) == std::vector<std::string>{ "people", "kay", "thacker", "lampson", "tesler", "ingalls", "goldberg", "warnock" });
+}
+
+TEST_CASE("The general help leads to the entry of each piece of hardware that has one, in the web and in the iOS app, in another tab, as the room keeps running") {
+  const std::string                                      text     = folder(HELP).text("using-interim.html");
+  const std::vector<std::pair<std::string, std::string>> sections = { { "mouse", "mouse" } };
+  for (const std::pair<std::string, std::string>& entryOfSection : sections) {
+    const std::string& section = entryOfSection.first;
+    const std::string& entry   = entryOfSection.second;
+    for (const std::string& host : { "onlyWeb", "onlyIOS" }) {
+      INFO(section, " ", host);
+      const std::string own  = "<details class=\"" + host + "\" data-section=\"" + section + "\"";
+      const std::string both = "<details data-section=\"" + section + "\"";
+      const size_t      from = std::min(text.find(own), text.find(both));
+      REQUIRE(from != std::string::npos);
+      CHECK(text.substr(from, text.find("</details>", from) - from).find("<" + ENTRY + entry + "\" target=\"_blank\"") != std::string::npos);
+    }
+  }
 }
 
 TEST_CASE("The page of the people has each one once, with a name of its own to link to, and what they did, and leads to where it is told or can be tried") {

@@ -94,7 +94,7 @@ A help says how to do a demo, and its history says in a few sentences where the 
 long story of a program, to read with or without an Alto at hand: what it was, what was new in it, what came of it, how it was lost and found.
 Not every program has one: only those that brought something new, had descendants or have a story of their own.
 
-The list has a part for each kind of entry, under an `<h2 class="kind">`: Programs and People. `people.html` is one page for the people whom our texts
+The list has a part for each kind of entry, under an `<h2 class="kind">`: Programs, Hardware and People. The entry of a piece of hardware is also linked at the end of its part of `using-interim.html`, the one that touching it opens. `people.html` is one page for the people whom our texts
 name, in `<ul class="people">`: an `<li>` each, with an id, the name in an `<h3>` and two or three sentences on what they did, with a link to where it is told or can
 be tried. What we are not sure of is asked, or marked as a guess of ours (“here we speculate”), after the facts and apart from them. Who has a story that goes across several programs has an entry too, listed after it (`kay.html`): what a program's entry
 tells is linked, not told again, and its pictures can be those of the demos, in `screenshots/`.
