@@ -142,7 +142,7 @@ the C++ tests, nor the Java desktop, which compiles the Java SDK as it is commit
 | [`cpp/InterimPlatform`](cpp/InterimPlatform/README.md) | File Adapters and platform code the hosts and tests share |
 | [`cpp/InterimHost`](cpp/InterimHost/README.md) | Native C++ every host shares: sessions, rooms, input pacing, activity, panel layout; Babel converts most of it |
 | [`cpp/InterimTests`](cpp/InterimTests/README.md) | doctest unit and acceptance tests, from the command line or Xcode |
-| `cpp/InterimTools` | Native tools (`dsk-ls`, `assemble-microcode`, `alto-run`, `room-operator`, `splash-picture`) |
+| `cpp/InterimTools` | Native tools (`dsk-ls`, `assemble-microcode`, `alto-run`, `room-operator`, `splash-picture`, `icon-pictures`) |
 | [`Emscripten`](Emscripten/README.md) | The web host |
 | [`iOS`](iOS/README.md) | The iPad and iPhone app |
 | `java/InterimSDK` | The core, the shared runs and the host code converted to Java by Babel (`com.consultar.interim`, its `shared`, its `host` and the snapshots of its `platform`) |

@@ -22,6 +22,11 @@ paintSplash() {
    "${TOOLS_BUILD}/splash-picture" "${ROOT}/tools/splash/motto.png" "$1" "$2"
 }
 
+buildIcons() {
+   buildTools || return
+   "${TOOLS_BUILD}/icon-pictures" "${ROOT}"
+}
+
 assembleMicrocode() {
    buildTools || return
    "${TOOLS_BUILD}/assemble-microcode" "$@"

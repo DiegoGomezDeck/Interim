@@ -90,6 +90,8 @@ assertEquals "1" "$(roomOperatorLinkCommand | grep -c -e 'screen/ScreenText.o' |
    "room-operator links what finds a text on the screen"
 assertEquals "1" "$(grep -c -e ' -o [^ ]*/build/InterimTools/splash-picture *$' "${FAKES}/plan" || true)" \
    "the tools link splash-picture into build/InterimTools"
+assertEquals "1" "$(grep -c -e ' -o [^ ]*/build/InterimTools/icon-pictures *$' "${FAKES}/plan" || true)" \
+   "the tools link icon-pictures into build/InterimTools"
 assertEquals "1" "$(assembleMicrocodeLinkCommand | wc -l | tr -d ' ')" \
    "the tools link assemble-microcode into build/InterimTools"
 assertEquals "1" "$(assembleMicrocodeLinkCommand | grep -c -e 'microassembler/MicroAssembler.o' || true)" \

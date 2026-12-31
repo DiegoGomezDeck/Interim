@@ -26,14 +26,17 @@ library (files, exceptions).
 - `hashing/`: `FNV1a`, the hash that compares a run with ContrAlto 2's (memory, frames); `CRC32` (ISO 3309) and
   `Adler32` (RFC 1950), the checksums of PNG chunks and zlib streams.
 - `images/`: `PNGEncoder` writes a 1-bit grayscale PNG with stored deflate blocks, no compression library needed.
-  `FrameBufferPNGFile` writes the Alto's screen with it. It writes RGB pictures too, compressed with `Deflater`, and
-  `PNGPicture` reads both kinds, with no filtered rows.
+  `FrameBufferPNGFile` writes the Alto's screen with it. It writes RGB and RGBA pictures too, compressed with `Deflater`, and
+  `PNGPicture` reads all three kinds, with no filtered rows. `ICOEncoder` puts several PNGs in a `.ico`.
 - `splash/`: `SplashDrawing` is the splash of the web and iOS: the whole Alto that `AltoDrawing` (`cpp/InterimHost/room/`)
   draws in the rooms, with Smalltalk's windows on its screen, over Interim and its motto. `SplashPainter` paints its boxes and
   shadows at any scale and `SplashFile` is the `splash-picture` command. `./build-splash.sh` makes the pictures of the
   repository again after a change of the drawing, which a unit test asks for. The motto is a picture,
   `tools/splash/motto.png`, 12 times as large as in the splash, so nothing needs its font. A new launch screen for iOS needs
   new names, of the image and the storyboard.
+- `icon/`: `IconDrawing` is the icon of the web and iOS: the Alto with its keyboard and mouse that `AltoDrawing` draws in the
+  rooms, and at 16 and 32 pixels its monitor alone, dot by dot. `IconFiles` lists every picture and is the `icon-pictures`
+  command. `./build-icons.sh` makes them again after a change of the drawing, which a unit test asks for.
 - `screen/`: `ScreenText` finds a text on the Alto's screen by drawing it with an `ALFont`, a font in the .AL format of the
   Hardware Manual's CONVERT instruction, as a `TextImage`. `SwatTitle`
   tells whether the title of Swat, the debugger, is on it.
