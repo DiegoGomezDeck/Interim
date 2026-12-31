@@ -24,7 +24,7 @@ ROOM_OPERATOR      := $(BUILD_DIR)/room-operator
 SPLASH             := $(BUILD_DIR)/splash-picture
 ICONS              := $(BUILD_DIR)/icon-pictures
 
-CXXFLAGS := $(EMULATOR_FLAGS) -O2 -flto $(STDLIB)
+CXXFLAGS := $(EMULATOR_FLAGS) -O2 -flto -ffp-contract=off $(STDLIB)
 LDFLAGS  := $(STDLIB) -O2 -flto
 
 FLAGS_STAMP := $(BUILD_DIR)/flags
