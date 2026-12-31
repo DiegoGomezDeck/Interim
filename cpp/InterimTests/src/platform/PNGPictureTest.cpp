@@ -26,6 +26,15 @@ TEST_CASE("PNGPicture reads a black and white picture, eight pixels in a byte") 
   CHECK(picture.colorAt(9, 0) == 0x000000);
 }
 
+TEST_CASE("PNGPicture reads the colors and the opacity of the pixels of a translucent picture, and a picture with no opacity is opaque") {
+  const PNGPicture translucent = PNGPicture(PNGEncoder::encodeTranslucentColors(2, 1, { 0xff, 0, 0, 0x40, 0x12, 0x14, 0x17, 0xff }));
+  CHECK(translucent.colorAt(0, 0) == 0xff0000);
+  CHECK(translucent.opacityAt(0, 0) == 0x40);
+  CHECK(translucent.colorAt(1, 0) == 0x121417);
+  CHECK(translucent.opacityAt(1, 0) == 0xff);
+  CHECK(PNGPicture(PNGEncoder::encodeColors(1, 1, { 1, 2, 3 })).opacityAt(0, 0) == 0xff);
+}
+
 TEST_CASE("PNGPicture refuses a picture cut short, and a file that is not there") {
   std::vector<unsigned char> png = PNGEncoder::encodeColors(1, 1, { 1, 2, 3 });
   png.resize(png.size() / 2);

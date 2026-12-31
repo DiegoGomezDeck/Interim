@@ -11,6 +11,7 @@ private:
   static const size_t AROUND_THE_DATA = 12;
   static const int    GRAYSCALE       = 0;
   static const int    RGB             = 2;
+  static const int    RGBA            = 6;
   static const int    NO_FILTER       = 0;
 
   int                        _width;
@@ -21,6 +22,8 @@ private:
   static unsigned int bigEndian(const std::vector<unsigned char>& bytes, size_t at);
 
   size_t rowBytes() const;
+
+  size_t startOf(int x, int y) const;
 
   void readHeader(const std::vector<unsigned char>& png, size_t data);
 
@@ -36,6 +39,8 @@ public:
   int height() const;
 
   int colorAt(int x, int y) const;
+
+  int opacityAt(int x, int y) const;
 
 };
 

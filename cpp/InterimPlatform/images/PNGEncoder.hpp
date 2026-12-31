@@ -11,6 +11,7 @@ private:
   static const int           BITS_OF_A_COLOR    = 8;
   static const int           GRAYSCALE          = 0;
   static const int           RGB                = 2;
+  static const int           RGBA               = 6;
   static const int           DEFLATE            = 0;
   static const int           ADAPTIVE_FILTERING = 0;
   static const int           NO_INTERLACE       = 0;
@@ -38,6 +39,8 @@ private:
 
   static std::vector<unsigned char> scanlines(size_t rowBytes, int height, const std::vector<unsigned char>& rows);
 
+  static std::vector<unsigned char> encodeCompressed(int width, int height, int colorType, int channels, const std::vector<unsigned char>& rows);
+
   static std::vector<unsigned char> zlibStream(const std::vector<unsigned char>& data);
 
   void appendChunk(const std::string& type, const std::vector<unsigned char>& data);
@@ -50,6 +53,8 @@ public:
   static std::vector<unsigned char> encode(int width, int height, int pixelsPerMetre, const std::vector<unsigned char>& rows);
 
   static std::vector<unsigned char> encodeColors(int width, int height, const std::vector<unsigned char>& rows);
+
+  static std::vector<unsigned char> encodeTranslucentColors(int width, int height, const std::vector<unsigned char>& rows);
 
 };
 

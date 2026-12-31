@@ -25,10 +25,18 @@ std::vector<unsigned char> PNGEncoder::encode(int width, int height, int pixelsP
 }
 
 std::vector<unsigned char> PNGEncoder::encodeColors(int width, int height, const std::vector<unsigned char>& rows) {
+  return encodeCompressed(width, height, RGB, 3, rows);
+}
+
+std::vector<unsigned char> PNGEncoder::encodeTranslucentColors(int width, int height, const std::vector<unsigned char>& rows) {
+  return encodeCompressed(width, height, RGBA, 4, rows);
+}
+
+std::vector<unsigned char> PNGEncoder::encodeCompressed(int width, int height, int colorType, int channels, const std::vector<unsigned char>& rows) {
   PNGEncoder encoder;
   encoder._png.assign(SIGNATURE, SIGNATURE + SIGNATURE_BYTES);
-  encoder.appendChunk("IHDR", header(width, height, BITS_OF_A_COLOR, RGB));
-  encoder.appendChunk("IDAT", Deflater::compressed(scanlines((size_t) width * 3, height, rows)));
+  encoder.appendChunk("IHDR", header(width, height, BITS_OF_A_COLOR, colorType));
+  encoder.appendChunk("IDAT", Deflater::compressed(scanlines((size_t) width * (size_t) channels, height, rows)));
   encoder.appendChunk("IEND", std::vector<unsigned char>());
   return encoder._png;
 }

@@ -7,8 +7,9 @@
 #include <stdexcept>
 
 
-static const int WHITE = 0xffffff;
-static const int BLACK = 0x000000;
+static const int WHITE  = 0xffffff;
+static const int BLACK  = 0x000000;
+static const int OPAQUE = 0xff;
 
 PNGPicture::PNGPicture(const std::vector<unsigned char>& png) :
   _width(0),
@@ -60,8 +61,11 @@ void PNGPicture::readHeader(const std::vector<unsigned char>& png, size_t data) 
   else if (bitDepth == 8 && colorType == RGB) {
     _bitsOfAPixel = 24;
   }
+  else if (bitDepth == 8 && colorType == RGBA) {
+    _bitsOfAPixel = 32;
+  }
   else {
-    throw std::runtime_error("the PNG is neither black and white nor RGB");
+    throw std::runtime_error("the PNG is neither black and white, nor RGB, nor RGBA");
   }
 }
 
@@ -88,11 +92,18 @@ int PNGPicture::height() const {
   return _height;
 }
 
+size_t PNGPicture::startOf(int x, int y) const {
+  return (rowBytes() + 1) * (size_t) y + 1 + (size_t) x * (size_t) _bitsOfAPixel / 8;
+}
+
+int PNGPicture::opacityAt(int x, int y) const {
+  return _bitsOfAPixel == 32 ? _scanlines[startOf(x, y) + 3] : OPAQUE;
+}
+
 int PNGPicture::colorAt(int x, int y) const {
-  const size_t row = (rowBytes() + 1) * (size_t) y + 1;
+  const size_t pixel = startOf(x, y);
   if (_bitsOfAPixel == 1) {
-    return (_scanlines[row + (size_t) x / 8] >> (7 - x % 8)) & 1 ? WHITE : BLACK;
+    return (_scanlines[pixel] >> (7 - x % 8)) & 1 ? WHITE : BLACK;
   }
-  const size_t pixel = row + (size_t) x * 3;
   return (_scanlines[pixel] << 16) | (_scanlines[pixel + 1] << 8) | _scanlines[pixel + 2];
 }
