@@ -7,8 +7,16 @@ HyTypePrinter::HyTypePrinter() :
   _paper(),
   _utilout(0),
   _carriage(0),
-  _strikes(0)
+  _strikes(0),
+  _work()
 {
+  rest();
+}
+
+void HyTypePrinter::rest() {
+  _work.carriageAt(HyTypePaper::partAcross(_carriage));
+  _work.paperAt(_paper.partFed());
+  _work.startFrame();
 }
 
 void HyTypePrinter::connect(PageSink* pageSink) {
@@ -43,25 +51,40 @@ void HyTypePrinter::outputLatched(long long, unsigned short word) {
 void HyTypePrinter::restore() {
   _carriage = 0;
   _strikes  = 0;
+  _work.carriageAt(HyTypePaper::partAcross(_carriage));
 }
 
 void HyTypePrinter::moveCarriage(int displacement) {
   _carriage += displacement;
   _strikes   = 0;
+  _work.carriageAt(HyTypePaper::partAcross(_carriage));
 }
 
 void HyTypePrinter::feedPaper(int displacement) {
+  if (_paper.isOutAfter(displacement)) {
+    _work.takeNewSheet();
+  }
   _paper.feed(displacement);
   _strikes = 0;
+  _work.paperAt(_paper.partFed());
 }
 
 void HyTypePrinter::print(int character) {
   _paper.strike(character, _carriage, std::min(_strikes, BLACKEST));
   _strikes++;
+  _work.struck();
 }
 
 unsigned short HyTypePrinter::inputLines() const {
   return READY_WITHOUT_CHECK;
+}
+
+const HyTypeWork& HyTypePrinter::work() const {
+  return _work;
+}
+
+void HyTypePrinter::startFrame() {
+  _work.startFrame();
 }
 
 void HyTypePrinter::saveTo(SnapshotWriter* writer) const {
@@ -76,4 +99,5 @@ void HyTypePrinter::restoreFrom(SnapshotReader* reader) {
   _utilout  = reader->readWord("UTILOUT", _utilout);
   _carriage = reader->readInt("carriage", _carriage);
   _strikes  = reader->readInt("strikes", _strikes);
+  rest();
 }

@@ -30,6 +30,18 @@ void HyTypePaper::feed(int displacement) {
   }
 }
 
+bool HyTypePaper::isOutAfter(int displacement) const {
+  return _line + displacement >= SHEET_UNITS;
+}
+
+double HyTypePaper::partFed() const {
+  return (double) _line / SHEET_UNITS;
+}
+
+double HyTypePaper::partAcross(int carriage) {
+  return (carriage - LEFT_EDGE) / (CARRIAGE_PER_INCH * SHEET_WIDTH_INCHES);
+}
+
 void HyTypePaper::ejectSheet() {
   _pageSink->pagePrinted(*_sheet);
   _sheet->clear();

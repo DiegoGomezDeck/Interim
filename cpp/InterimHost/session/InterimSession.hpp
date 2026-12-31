@@ -49,6 +49,7 @@ private:
   bool                                    _hasAudioDAC;
   bool                                    _hasLoudspeaker;
   HyTypePrinter*                          _hyTypePrinter;
+  const HyTypeWork                        _noTyping;
   NoEthernetCable                         _noCable;
   EthernetCable*                          _cable;
   PoweredTransceiver*                     _transceiver;
@@ -106,6 +107,8 @@ public:
   void missPackets();
 
   const PrintTray& printTray() const;
+
+  const HyTypeWork& typing() const;
 
   void putBackInPrintTray(const PrintedPage& page);
 

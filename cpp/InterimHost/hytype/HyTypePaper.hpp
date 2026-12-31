@@ -10,18 +10,19 @@
 
 class HyTypePaper {
 private:
-  static constexpr int DOTS_PER_INCH     = 350;
-  static constexpr int UNITS_PER_INCH    = 48;
-  static constexpr int SHEET_INCHES      = 11;
-  static constexpr int SHEET_UNITS       = SHEET_INCHES * UNITS_PER_INCH;
-  static constexpr int FIRST_LINE        = UNITS_PER_INCH;
-  static constexpr int CARRIAGE_PER_INCH = 60;
-  static constexpr int LEFT_EDGE         = CARRIAGE_PER_INCH;
-  static constexpr int WORD_BITS         = 16;
-  static constexpr int LEFTMOST_BIT      = 0100000;
-  static constexpr int ROWS              = PrintedPage::SCANLINE_WORDS * WORD_BITS;
-  static constexpr int TOP_EDGE          = (ROWS - SHEET_INCHES * DOTS_PER_INCH) / 2;
-  static constexpr int SPREAD_DOTS       = 3;
+  static constexpr int    DOTS_PER_INCH      = 350;
+  static constexpr int    UNITS_PER_INCH     = 48;
+  static constexpr int    SHEET_INCHES       = 11;
+  static constexpr double SHEET_WIDTH_INCHES = 8.5;
+  static constexpr int    SHEET_UNITS        = SHEET_INCHES * UNITS_PER_INCH;
+  static constexpr int    FIRST_LINE         = UNITS_PER_INCH;
+  static constexpr int    CARRIAGE_PER_INCH  = 60;
+  static constexpr int    LEFT_EDGE          = CARRIAGE_PER_INCH;
+  static constexpr int    WORD_BITS          = 16;
+  static constexpr int    LEFTMOST_BIT       = 0100000;
+  static constexpr int    ROWS               = PrintedPage::SCANLINE_WORDS * WORD_BITS;
+  static constexpr int    TOP_EDGE           = (ROWS - SHEET_INCHES * DOTS_PER_INCH) / 2;
+  static constexpr int    SPREAD_DOTS        = 3;
 
   NoPageSink         _noPageSink;
   PageSink*          _pageSink;
@@ -46,6 +47,12 @@ public:
   void connect(PageSink* pageSink);
 
   void feed(int displacement);
+
+  bool isOutAfter(int displacement) const;
+
+  double partFed() const;
+
+  static double partAcross(int carriage);
 
   void strike(int character, int carriage, int spread);
 

@@ -3,6 +3,7 @@
 
 #include "dover/PageSink.hpp"
 #include "hytype/HyTypePaper.hpp"
+#include "hytype/HyTypeWork.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "utilityport/UtilityPortDevice.hpp"
@@ -25,10 +26,13 @@ private:
   unsigned short _utilout;
   int            _carriage;
   int            _strikes;
+  HyTypeWork     _work;
 
   static int displacementIn(unsigned short word);
 
   bool isStrobed(unsigned short word, int strobe) const;
+
+  void rest();
 
   void restore();
 
@@ -50,6 +54,10 @@ public:
   void outputLatched(long long cycle, unsigned short word) override;
 
   unsigned short inputLines() const override;
+
+  const HyTypeWork& work() const;
+
+  void startFrame();
 
   void saveTo(SnapshotWriter* writer) const;
 

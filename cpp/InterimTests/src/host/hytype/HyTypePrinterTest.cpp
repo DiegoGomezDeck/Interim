@@ -190,3 +190,35 @@ TEST_CASE("HyTypePrinter restored from a snapshot goes on with the sheet, the ca
   REQUIRE(restored.count() == 1);
   CHECK(restored.rows(0) == saved.rows(0));
 }
+
+TEST_CASE("HyTypePrinter tells the work of a frame: where its carriage and its line are, as parts of the sheet, and where it struck") {
+  HyTypePrinter printer;
+  CHECK_FALSE(printer.work().isAtWork());
+  CHECK(printer.work().down() == doctest::Approx(1.0 / 11));
+  moveCarriage(&printer, INCH_OF_CARRIAGE);
+  CHECK(printer.work().isAtWork());
+  CHECK(printer.work().across() == doctest::Approx(0));
+  moveCarriage(&printer, 4 * INCH_OF_CARRIAGE);
+  print(&printer, 'A');
+  feedPaper(&printer, INCH_OF_PAPER);
+  CHECK(printer.work().down() == doctest::Approx(2.0 / 11));
+  CHECK(printer.work().strikes().size() == 1);
+  CHECK(printer.work().strikes()[0].across() == doctest::Approx(4 / 8.5));
+  CHECK(printer.work().strikes()[0].down() == doctest::Approx(1.0 / 11));
+  printer.startFrame();
+  CHECK_FALSE(printer.work().isAtWork());
+  CHECK(printer.work().strikes().empty());
+  CHECK(printer.work().across() == doctest::Approx(4 / 8.5));
+}
+
+TEST_CASE("HyTypePrinter tells when a new sheet comes in, and forgets what it struck on the one before, but not when the paper only goes back") {
+  HyTypePrinter printer;
+  print(&printer, 'A');
+  feedPaper(&printer, -INCH_OF_PAPER / 2);
+  CHECK_FALSE(printer.work().hasNewSheet());
+  feedPaper(&printer, SHEET);
+  CHECK(printer.work().hasNewSheet());
+  CHECK(printer.work().strikes().empty());
+  printer.startFrame();
+  CHECK_FALSE(printer.work().hasNewSheet());
+}
