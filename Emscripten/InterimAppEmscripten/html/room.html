@@ -218,6 +218,7 @@
           <svg id="altoDrawing" aria-hidden="true"></svg>
           <div id="drawnDevices"></div>
           <div id="doverSheets"></div>
+          <div id="typedPaper" aria-hidden="true"></div>
           <svg id="deviceLights" aria-hidden="true"></svg>
           <div id="roomBackdrop"></div>
           <ul id="roomChoice" aria-label="Where to start" hidden></ul>
@@ -373,6 +374,7 @@
     <script src="drawn-devices.js"></script>
     <script src="device-lights.js"></script>
     <script src="dover-sheets.js"></script>
+    <script src="hytype-paper.js"></script>
     <script src="alto-off.js"></script>
     <script src="alto-activity.js"></script>
     <script src="alto-drives.js"></script>
@@ -699,6 +701,7 @@
         schematic.show(placement.schematic, roomRect);
         lights.place(placement.lights, roomRect);
         doverSheets.place(placement.printedSheets, roomRect);
+        typedPaper.place(placement.typingPlaces, roomRect);
         placeThePanelButton(placement.panelButton);
         closeTheCardOnceItsAltoLosesTheFocus(focused);
         placeTheCard(placement);
@@ -889,7 +892,7 @@
         fetchTheFilesOf(lanes[lane]).then(function(fetched) {
           workers[lane].terminate();
           started.delete(workers[lane]);
-          lanes[lane].forEach(function(machine) { cards[machine].clearSheets(); doverSheets.clear(machine); });
+          lanes[lane].forEach(function(machine) { cards[machine].clearSheets(); doverSheets.clear(machine); typedPaper.clear(machine); });
           startTheLane(lane, Object.assign({ powers: powersOf(lanes[lane]) }, fetched));
         }).catch(showThatItIsNotStarted);
       }
@@ -1008,6 +1011,7 @@
         speedBars: function(message) { Module.onAltoSpeedBars(message.machine, message.speed); },
         activity: function(message) { Module.onAltoActivity(message.machine, message.json); },
         lights: function(message) { Module.onAltoLights(message.machine, message.lights); },
+        typing: function(message) { Module.onAltoTyping(message.machine, message.work); },
         power: function(message) { showThePower(message.machine, message.isOff); },
         halted: showTheHalt,
         pagePrinted: function(message) { Module.onAltoPagePrinted(message.machine, message.pages, message.png); },
@@ -1412,6 +1416,7 @@
       var drawnDevices           = DrawnDevices(document.getElementById("drawnDevices"));
       var schematic              = RoomSchematic(document.getElementById("roomSchematic"));
       var lights                 = DeviceLights(document.getElementById("deviceLights"));
+      var typedPaper             = HyTypePaper(document.getElementById("typedPaper"));
       var doverSheets            = DoverSheets(document.getElementById("doverSheets"), function(machine) { return labels[machine]; }, function(machine) { cards[machine].openSheets(); });
       var roomButton             = RoomButton(document.getElementById("roomPage"), document.getElementById("roomButton"), document.getElementById("roomHint"), isThePanelOpen, isOnTheBackground, takeFromTheAlto, moveTheRoomForWhatShows, giveTheAltoTheKeyboard);
       var help                   = HelpPanel(document.getElementById("roomGuide"), typeOn, goToTheTurn);
@@ -1498,6 +1503,9 @@
         },
         onAltoLights: function(machine, shown) {
           lights.show(machine, shown);
+        },
+        onAltoTyping: function(machine, work) {
+          typedPaper.type(machine, work);
         },
         onAltoHalted: function(machine, reason, cycles) {
           window.interimHalts.push({ machine: machine, reason: reason, cycles: cycles });

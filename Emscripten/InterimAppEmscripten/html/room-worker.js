@@ -124,6 +124,9 @@ var Module = {
   onAltoLights: function(machine, lights) {
     postMessage({ kind: "lights", machine: machine, lights: lights });
   },
+  onAltoTyping: function(machine, work) {
+    postMessage({ kind: "typing", machine: machine, work: work });
+  },
   onAltoPower: function(machine, isOff) {
     postMessage({ kind: "power", machine: machine, isOff: isOff });
   },

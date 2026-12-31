@@ -89,6 +89,12 @@ html:not([data-border="none"]) .altoTitle.turned { box-shadow: 0 0 0 2px var(--b
 #doverSheets .fold { fill: #cfd3d9; }
 #doverSheets text { fill: #121417; font-weight: 700; text-anchor: middle; }
 #doverSheets button { border: 0; padding: 0; background: none; cursor: pointer; pointer-events: auto; }
+#typedPaper { position: absolute; inset: 0; pointer-events: none; }
+#typedPaper > div * { position: absolute; box-sizing: border-box; }
+#typedPaper .opening { overflow: hidden; }
+#typedPaper .sheet { border: 1px solid #121417; background: #fffef9; }
+#typedPaper .slot { border: 1px solid #121417; border-radius: 3px; background: #2b2d31; }
+#typedPaper .carriage { border: 1px solid #121417; border-radius: 2px; background: #e9e9e6; }
 #roomSchematic { position: absolute; inset: 0; pointer-events: none; }
 #roomSchematic > * { position: absolute; box-sizing: border-box; }
 #roomSchematic .boxes { inset: 0; width: 100%; height: 100%; }

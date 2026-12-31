@@ -2,6 +2,7 @@
 
 #include "DeviceLightsObject_Emscripten.hpp"
 #include "SpeedBarsObject_Emscripten.hpp"
+#include "TypingObject_Emscripten.hpp"
 #include "activity/ActivityJSON.hpp"
 #include "files/InstalledPROMs.hpp"
 #include "printing/PrintedPagePNG.hpp"
@@ -97,8 +98,19 @@ void InterimMachine_Emscripten::showActivity(const AltoHardwareActivity& activit
   if (!onActivity.isUndefined()) {
     onActivity(_index, ActivityJSON::of(activity, halted));
   }
+  if (_runSession.session()->typing().isAtWork()) {
+    _lights.typed();
+    showTyping();
+  }
   if (_lights.ran(activity)) {
     showLights();
+  }
+}
+
+void InterimMachine_Emscripten::showTyping() const {
+  val onTyping = val::module_property("onAltoTyping");
+  if (!onTyping.isUndefined()) {
+    onTyping(_index, TypingObject_Emscripten::of(_runSession.session()->typing()));
   }
 }
 

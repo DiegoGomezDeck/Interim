@@ -32,6 +32,7 @@ void RoomSchematicChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testDrawsTheSecondDriveOnceItHasAPackFromTheComputer(report); });
   checks.add([this](Report& report) { testLightsEachDeviceAtWork(report); });
   checks.add([this](Report& report) { testShowsTheSheetsOfTheDover(report); });
+  checks.add([this](Report& report) { testShowsTheHyTypeTyping(report); });
 }
 
 std::unique_ptr<Room> RoomSchematicChecks::roomOf(const std::string& json, const Device& device) const {
@@ -330,6 +331,38 @@ void RoomSchematicChecks::testShowsTheSheetsOfTheDover(Report& report) const {
                none == JSON::object({ { "mark", JSON() }, { "piled", 0 }, { "button", JSON() } }) && iconic == JSON::object({ { "mark", "2" }, { "piled", 0 }, { "button", "Open the 2 sheets printed by Dover" } }) &&
                  drawn == JSON::object({ { "mark", "2" }, { "piled", 2 }, { "button", "Open the 2 sheets printed by Dover" } }) && inHand == JSON(true) && many["mark"] == JSON("12") && many["piled"] == JSON(8),
                JSON::array({ none, iconic, drawn, inHand, many }).stringify());
+  room->checkNoPageErrors(report);
+}
+
+void RoomSchematicChecks::testShowsTheHyTypeTyping(Report& report) const {
+  const std::string hyType = "{\"name\":\"HyType\",\"drive0\":null,\"utilityPort\":\"hytype\"}";
+  const std::string type   = "work => Module.onAltoTyping(0, work)";
+  const std::string look   = R"js(() => {
+    const paper    = document.querySelector('#typedPaper canvas');
+    const carriage = document.querySelector('#typedPaper .carriage');
+    if (paper === null || carriage.offsetParent === null) {
+      return null;
+    }
+    const pixels = paper.getContext('2d').getImageData(0, 0, paper.width, paper.height).data;
+    return { inked: pixels.some(value => value !== 0), top: paper.getBoundingClientRect().top, left: carriage.getBoundingClientRect().left };
+  })js";
+  const JSON letter = JSON::object({ { "hasNewSheet", false }, { "across", 0.2 }, { "down", 0.1 }, { "strikes", JSON::array({ JSON::object({ { "across", 0.2 }, { "down", 0.1 } }) }) } });
+  const JSON line   = JSON::object({ { "hasNewSheet", false }, { "across", 0.7 }, { "down", 0.3 }, { "strikes", JSON::array({}) } });
+  const JSON sheet  = JSON::object({ { "hasNewSheet", true }, { "across", 0 }, { "down", 0.1 }, { "strikes", JSON::array({}) } });
+  const auto room   = roomOf(hyType, Device::window(1440, 900));
+  openTheAppearance(*room);
+  room->page().click("#roomAltos label:has([value='2'])");
+  room->page().waitForTimeout(MOVE_MILLIS);
+  const JSON atRest = room->page().evaluate(look);
+  room->page().evaluate(type, letter);
+  const JSON typed = room->page().evaluate(look);
+  room->page().evaluate(type, line);
+  const JSON fed = room->page().evaluate(look);
+  room->page().evaluate(type, sheet);
+  const JSON blank = room->page().evaluate(look);
+  report.check("room: the HyType types on its paper, which rises line by line as its carriage goes along it, and takes a blank sheet after the last line",
+               atRest == JSON() && typed["inked"] == JSON(true) && fed["inked"] == JSON(true) && fed["top"].asNumber() < typed["top"].asNumber() && fed["left"].asNumber() > typed["left"].asNumber() && blank["inked"] == JSON(false),
+               JSON::array({ atRest, typed, fed, blank }).stringify());
   room->checkNoPageErrors(report);
 }
 

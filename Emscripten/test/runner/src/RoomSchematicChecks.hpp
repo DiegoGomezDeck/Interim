@@ -51,6 +51,8 @@ private:
 
   void testShowsTheSheetsOfTheDover(Report& report) const;
 
+  void testShowsTheHyTypeTyping(Report& report) const;
+
 public:
   explicit RoomSchematicChecks(const BrowserTests& tests);
 

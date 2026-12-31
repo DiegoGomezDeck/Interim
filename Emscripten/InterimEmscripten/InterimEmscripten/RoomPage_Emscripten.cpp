@@ -6,6 +6,7 @@
 #include "PrintedSheetsObject_Emscripten.hpp"
 #include "RectObject_Emscripten.hpp"
 #include "RoomSchematicObject_Emscripten.hpp"
+#include "TypingObject_Emscripten.hpp"
 #include "room/NameSticker.hpp"
 #include "room/ScreenPlacement.hpp"
 
@@ -77,6 +78,7 @@ val RoomPage_Emscripten::placement() const {
   object.set("drawnDevices", DrawnDevicesObject_Emscripten::of(_stage.drawnDevices()));
   object.set("lights", DeviceLightsObject_Emscripten::of(_stage.lights()));
   object.set("printedSheets", PrintedSheetsObject_Emscripten::of(_stage.printedSheets()));
+  object.set("typingPlaces", TypingObject_Emscripten::of(_stage.typingPlaces()));
   object.set("panelButton", RectObject_Emscripten::of(_stage.panelButton()));
   return object;
 }

@@ -33,6 +33,8 @@ private:
 
   void showLights() const;
 
+  void showTyping() const;
+
   void showPrintedPage(const PrintTray& tray, int index) const;
 
 public:
