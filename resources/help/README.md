@@ -94,10 +94,14 @@ A help says how to do a demo, and its history says in a few sentences where the 
 long story of a program, to read with or without an Alto at hand: what it was, what was new in it, what came of it, how it was lost and found.
 Not every program has one: only those that brought something new, had descendants or have a story of their own.
 
+The list has a part for each kind of entry, under an `<h2 class="kind">`: Programs and People. `people.html` is one page for the people whom our texts
+name, in `<ul class="people">`: an `<li>` each, with an id, the name in an `<h3>` and two or three sentences on what they did, with a link to where it is told or can
+be tried. What we are not sure of is asked, not said.
+
 An entry is `encyclopedia/<name>.html`, a fragment as the other texts, in the look of `encyclopedia.css`, which the web and the iOS app
 share. To write one:
 
-1. Write the text, with a `<h1>`, sections, and the demo of what it tells. It includes no shared section. The web repeats its first demo link in the header.
+1. Write the text, with a `<h1>`, sections, and the demo of what it tells. It includes no shared section. The web repeats in the header the demo link of its `.hero`, if it has one.
 2. Put its pictures in `encyclopedia/pictures/`, PNG or JPEG, and show each with
    `<img src="encyclopedia/pictures/x.png" width="998" height="746" alt="..."/>`: its size, so that the text does not jump, and what it shows. Under it, say where it comes from.
 3. Add it to `encyclopedia.html`, the list.
@@ -128,6 +132,7 @@ The general texts are part of the change that makes them old. Look at them when 
 | A control, a gesture or something that the apps do | `using-interim.html`, under the class of the app that has it |
 | A program that shows something first made, or grown, on the Alto | `about.html`, in one piece of its section, with its source, its demo and its picture |
 | A program with a long story to tell | An entry of the Encyclopedia, once it is written |
+| A name that our texts did not have | Its lines in `encyclopedia/people.html` |
 | A program that is not as it was kept | Its history. `about.html` says it of all of them |
 | A demo of a program that has a recipe in [`recoveries`](../../recoveries/README.md) | A link to the recipe, at the end of its history or, when others share the history, above it. The recipe names the demo |
 | A pack | `Origins.cpp`. `Credits.cpp` changes only with a new site |

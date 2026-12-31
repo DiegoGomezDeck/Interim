@@ -351,6 +351,42 @@ TEST_CASE("The Encyclopedia leads to every entry that is written, and to no othe
   CHECK(asSet(startedBy(ENTRY, folder(HELP).text("encyclopedia.html"))) == stemsIn(HELP / "encyclopedia"));
 }
 
+static std::vector<std::string> insidesOf(const std::string& start, const std::string& end, const std::string& text) {
+  std::vector<std::string> insides;
+  for (size_t from = text.find(start); from != std::string::npos; from = text.find(start, from + 1)) {
+    const size_t inside = from + start.size();
+    insides.push_back(text.substr(inside, text.find(end, inside) - inside));
+  }
+  return insides;
+}
+
+TEST_CASE("The list of the Encyclopedia tells the programs from the people, each under its title") {
+  const std::string list = folder(HELP).text("encyclopedia.html");
+  CHECK(insidesOf("<h2 class=\"kind\">", "</h2>", list) == std::vector<std::string>{ "Programs", "People" });
+  const size_t people = list.find("<h2 class=\"kind\">People</h2>");
+  CHECK(startedBy(ENTRY, list.substr(people)) == std::vector<std::string>{ "people" });
+}
+
+TEST_CASE("The page of the people has each one once, with a name of its own to link to, and what they did, and leads to where it is told or can be tried") {
+  const std::string              page   = folder(HELP / "encyclopedia").text("people.html");
+  const std::vector<std::string> people = insidesOf("<li id=\"", "</li>", page);
+  std::set<std::string>          names;
+  CHECK_FALSE(people.empty());
+  for (const std::string& person : people) {
+    INFO(person);
+    names.insert(person.substr(0, person.find('"')));
+    CHECK(insidesOf("<h3>", "</h3>", person).size() == 1);
+    CHECK(insidesOf("<p>", "</p>", person).size() == 1);
+    CHECK(person.find("<a ") != std::string::npos);
+  }
+  CHECK(names.size() == people.size());
+}
+
+TEST_CASE("The parts that the page of the people offers at its top are all its sections, in their order") {
+  const std::string page = folder(HELP / "encyclopedia").text("people.html");
+  CHECK(insidesOf("<a href=\"#", "\"", page) == insidesOf("<section id=\"", "\"", page));
+}
+
 TEST_CASE("Every entry has the demo of what it tells") {
   for (const std::string& stem : stemsIn(HELP / "encyclopedia")) {
     INFO(stem);

@@ -53,6 +53,7 @@ const std::string EncyclopediaChecks::LOOK = R"js(() => {
 const std::string EncyclopediaChecks::EXPECTED_LOOK = R"json({"ground":"rgb(230, 219, 192)","groundPicture":"none","page":"rgb(255, 255, 255)","tab":"rgb(138, 180, 255) rgb(18, 20, 23)","link":"rgb(18, 20, 23) underline","visitedAsOther":false})json";
 const std::string EncyclopediaChecks::LIST = "/app/encyclopedia.html";
 const std::string EncyclopediaChecks::PYGMALION = "/app/encyclopedia.html?entry=pygmalion";
+const std::string EncyclopediaChecks::PEOPLE = "/app/encyclopedia.html?entry=people";
 
 EncyclopediaChecks::EncyclopediaChecks(const BrowserTests& tests) :
   _tests(tests)
@@ -63,6 +64,7 @@ void EncyclopediaChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testTheLobbyLeadsToTheEncyclopediaAndBack(report); });
   checks.add([this](Report& report) { testAPhoneHasTheEncyclopediaInTheHeaderOfTheLobby(report); });
   checks.add([this](Report& report) { testAnEntryShowsItsStoryWithItsPictures(report); });
+  checks.add([this](Report& report) { testThePageOfThePeopleOffersNoDemoInItsHeader(report); });
   checks.add([this](Report& report) { testThePagesAreBlackAndWhiteOnBeigeWithALightBlueTab(report); });
   checks.add([this](Report& report) { testAnEntryNobodyWroteIsTheList(report); });
   checks.add([this](Report& report) { testTheCardOfADemoWithAnEntryLeadsToItsStory(report); });
@@ -124,6 +126,16 @@ void EncyclopediaChecks::testAnEntryShowsItsStoryWithItsPictures(Report& report)
                  drawn && shown["heading"] == JSON("Pygmalion") && shown["title"] == JSON("Pygmalion - Encyclopedia") && shown["overflows"] == JSON(false), shown.stringify());
     report.check("encyclopedia: the header of an entry opens its demo in another tab, so that the reading keeps its place",
                  shown["tryIt"] == JSON::array({ JSON("Try Pygmalion room.html?room=runs/pygmalion.json _blank") }), shown.stringify());
+    checkNoPageErrors(report, *page);
+  }
+}
+
+void EncyclopediaChecks::testThePageOfThePeopleOffersNoDemoInItsHeader(Report& report) const {
+  for (const Device& device : { Device::window(1280, 800), Device::window(375, 667) }) {
+    const auto page  = open(PEOPLE, device);
+    const JSON shown = page->evaluate(SHOWN);
+    report.check("encyclopedia: the page of the people, which has the demos of many, offers none in its header, and has no sideways scrolling",
+                 shown["title"] == JSON("People - Encyclopedia") && shown["tryIt"] == JSON::array({}) && shown["overflows"] == JSON(false), shown.stringify());
     checkNoPageErrors(report, *page);
   }
 }

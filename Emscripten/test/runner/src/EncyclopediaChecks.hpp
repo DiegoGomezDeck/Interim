@@ -25,6 +25,7 @@ private:
   static const std::string EXPECTED_LOOK;
   static const std::string LIST;
   static const std::string PYGMALION;
+  static const std::string PEOPLE;
 
   const BrowserTests& _tests;
 
@@ -37,6 +38,8 @@ private:
   void testAPhoneHasTheEncyclopediaInTheHeaderOfTheLobby(Report& report) const;
 
   void testAnEntryShowsItsStoryWithItsPictures(Report& report) const;
+
+  void testThePageOfThePeopleOffersNoDemoInItsHeader(Report& report) const;
 
   void testThePagesAreBlackAndWhiteOnBeigeWithALightBlueTab(Report& report) const;
 
