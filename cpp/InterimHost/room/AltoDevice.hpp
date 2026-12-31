@@ -10,13 +10,18 @@ class AltoDevice {
 private:
   DeviceKind  _kind;
   std::string _name;
+  int         _drive;
 
 public:
   AltoDevice(DeviceKind kind, const std::string& name);
 
+  AltoDevice(DeviceKind kind, const std::string& name, int drive);
+
   DeviceKind kind() const;
 
   const std::string& name() const;
+
+  int drive() const;
 
   bool fitsOnARack() const;
 

@@ -57,7 +57,7 @@ void PoweredAlto::connectAudioDAC(AudioSink* sink) {
 }
 
 void PoweredAlto::connectLoudspeaker(AudioSink* sink) {
-  _loudspeaker.connect(sink);
+  _loudspeaker.connect(_activity.countingLoudspeaker(sink));
 }
 
 void PoweredAlto::plugLoudspeaker() {

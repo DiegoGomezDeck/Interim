@@ -10,7 +10,7 @@
 
 class AltoDevices {
 private:
-  static AltoDevice tridentWith(const std::string& pack);
+  static AltoDevice tridentWith(const std::string& pack, int drive);
 
 public:
   static std::vector<AltoDevice> of(const Run& run);

@@ -7,6 +7,7 @@
 #include "room/AltoDrawing.hpp"
 #include "room/AltoPage.hpp"
 #include "room/AltoPortrait.hpp"
+#include "room/DeviceLight.hpp"
 #include "room/DoverPlace.hpp"
 #include "room/DrawnBox.hpp"
 #include "room/DrawnDevice.hpp"
@@ -73,6 +74,12 @@ private:
   DoverPlace doverPlaceOf(const AltoFrames& alto) const;
 
   AltoDrawing drawingAt(RoomStop stop) const;
+
+  std::vector<PageRect> coversOfTheWaves() const;
+
+  static void addLightOf(const AltoDevice& device, int machine, const PageRect& frame, const std::vector<PageRect>& covers, std::vector<DeviceLight>* lights);
+
+  std::vector<DeviceLight> lightsOfTheDrawing() const;
 
   bool showsTheWholeRoom(RoomStop stop) const;
 
@@ -142,6 +149,8 @@ public:
   std::vector<DrawnBox> drawing() const;
 
   std::vector<DrawnDevice> drawnDevices() const;
+
+  std::vector<DeviceLight> lights() const;
 
   RoomSchematic schematic() const;
 

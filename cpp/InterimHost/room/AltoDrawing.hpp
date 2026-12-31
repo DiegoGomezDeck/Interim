@@ -29,6 +29,8 @@ private:
 
   static PageRect placed(const PageRect& rect, const PageRect& body, double zoom);
 
+  static PageRect driveIn(const PageRect& cabinet, const PageRect& drive);
+
   bool isEmpty() const;
 
   void add(const PageRect& rect, double corner, int color, double edge);
@@ -57,6 +59,8 @@ public:
   static AltoDrawing of(AltoPortrait portrait, const PageSize& alto, bool hasSecondDrive);
 
   static double unitOf(const AltoFrames& alto);
+
+  static PageRect firstDriveIn(const PageRect& cabinet, bool hasSecondDrive);
 
   static PageRect secondDriveIn(const PageRect& cabinet);
 

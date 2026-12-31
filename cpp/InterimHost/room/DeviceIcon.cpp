@@ -28,17 +28,17 @@ std::vector<std::vector<PagePoint>> DeviceIcon::of(DeviceKind kind) {
 }
 
 std::vector<std::vector<PagePoint>> DeviceIcon::audioDAC() {
-  return withSoundWaves({
-    { PagePoint(2, 17), PagePoint(4.5, 17), PagePoint(4.5, 12), PagePoint(7.2, 12), PagePoint(7.2, 6), PagePoint(10.5, 6), PagePoint(10.5, 11), PagePoint(12.8, 11), PagePoint(12.8, 17), PagePoint(15, 17) }
-  });
+  return {
+    { PagePoint(5.5, 17), PagePoint(8, 17), PagePoint(8, 12), PagePoint(10.7, 12), PagePoint(10.7, 6), PagePoint(14, 6), PagePoint(14, 11), PagePoint(16.3, 11), PagePoint(16.3, 17), PagePoint(18.5, 17) }
+  };
 }
 
 std::vector<std::vector<PagePoint>> DeviceIcon::loudspeaker() {
-  return withSoundWaves({
-    box(3, 3, 14.5, 21),
-    oval(PagePoint(8.75, 14.5), 3.6, 3.6),
-    oval(PagePoint(8.75, 6.8), 1.4, 1.4)
-  });
+  return {
+    box(6.25, 3, 17.75, 21),
+    oval(PagePoint(12, 14.5), 3.6, 3.6),
+    oval(PagePoint(12, 6.8), 1.4, 1.4)
+  };
 }
 
 std::vector<std::vector<PagePoint>> DeviceIcon::dover() {
@@ -79,12 +79,6 @@ std::vector<std::vector<PagePoint>> DeviceIcon::trident() {
     oval(PagePoint(12, 6), 2, 0.8),
     { PagePoint(8, 17), PagePoint(16, 17) }
   };
-}
-
-std::vector<std::vector<PagePoint>> DeviceIcon::withSoundWaves(std::vector<std::vector<PagePoint>> lines) {
-  lines.push_back(arc(PagePoint(15.5, 12), 3.6, 3.6, -50, 50));
-  lines.push_back(arc(PagePoint(15.5, 12), 7, 7, -50, 50));
-  return lines;
 }
 
 std::vector<PagePoint> DeviceIcon::box(double left, double top, double right, double bottom) {

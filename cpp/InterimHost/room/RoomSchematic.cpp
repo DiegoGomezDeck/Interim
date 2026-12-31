@@ -1,6 +1,7 @@
 #include "RoomSchematic.hpp"
 
 #include "SharedConversions.hpp"
+#include "room/AltoLights.hpp"
 
 #include <algorithm>
 
@@ -110,18 +111,57 @@ std::vector<PageRect> RoomSchematic::terminators() const {
   return route().terminators(TERMINATOR);
 }
 
-std::vector<PlacedDevice> RoomSchematic::devices() const {
+std::vector<PlacedDevice> RoomSchematic::devicesOf(int machine) const {
   std::vector<PlacedDevice> placed;
   if (_wiring.hasDrawnDevices()) {
     return placed;
   }
-  for (int machine = 0; machine < _wiring.machines(); machine++) {
-    const std::vector<AltoDevice>& devices = _wiring.devicesOf(machine);
-    for (size_t place = 0; place < devices.size(); place++) {
-      placed.push_back(PlacedDevice(devices[place], _placement.framesOf(machine), SharedConversions::toInt(place), SharedConversions::toInt(devices.size()), _wiring.hasDevicesBeside()));
-    }
+  const std::vector<AltoDevice>& devices = _wiring.devicesOf(machine);
+  for (size_t place = 0; place < devices.size(); place++) {
+    placed.push_back(PlacedDevice(devices[place], _placement.framesOf(machine), SharedConversions::toInt(place), SharedConversions::toInt(devices.size()), _wiring.hasDevicesBeside()));
   }
   return placed;
+}
+
+std::vector<PlacedDevice> RoomSchematic::devices() const {
+  std::vector<PlacedDevice> placed;
+  for (int machine = 0; machine < _wiring.machines(); machine++) {
+    const std::vector<PlacedDevice> devices = devicesOf(machine);
+    placed.insert(placed.end(), devices.begin(), devices.end());
+  }
+  return placed;
+}
+
+std::vector<PageRect> RoomSchematic::coversOfTheWaves() const {
+  std::vector<PageRect> covers;
+  for (const PlacedDevice& device : devices()) {
+    covers.push_back(device.icon());
+    if (device.hasName()) {
+      covers.push_back(device.plate());
+    }
+  }
+  for (int machine = 0; machine < _wiring.machines(); machine++) {
+    covers.push_back(_placement.framesOf(machine).screen());
+  }
+  return covers;
+}
+
+std::vector<DeviceLight> RoomSchematic::lights() const {
+  std::vector<DeviceLight>    lights;
+  const std::vector<PageRect> covers = coversOfTheWaves();
+  for (int machine = 0; machine < _wiring.machines(); machine++) {
+    for (const PlacedDevice& device : devicesOf(machine)) {
+      const int      light = AltoLights::indexOf(device.device());
+      const PageRect icon  = device.icon();
+      if (AltoLights::isSound(light)) {
+        lights.push_back(DeviceLight(machine, light, device.lamp(), SoundWaves(icon, PagePoint(icon.midX(), icon.midY()), covers)));
+      }
+      else if (light != AltoLights::NONE) {
+        lights.push_back(DeviceLight(machine, light, device.lamp()));
+      }
+    }
+  }
+  return lights;
 }
 
 std::vector<PageRect> RoomSchematic::cableWithItsTerminators() const {

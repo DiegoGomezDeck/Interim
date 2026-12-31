@@ -2,8 +2,14 @@
 
 
 AltoDevice::AltoDevice(DeviceKind kind, const std::string& name) :
+  AltoDevice(kind, name, 0)
+{
+}
+
+AltoDevice::AltoDevice(DeviceKind kind, const std::string& name, int drive) :
   _kind(kind),
-  _name(name)
+  _name(name),
+  _drive(drive)
 {
 }
 
@@ -15,10 +21,14 @@ const std::string& AltoDevice::name() const {
   return _name;
 }
 
+int AltoDevice::drive() const {
+  return _drive;
+}
+
 bool AltoDevice::fitsOnARack() const {
   return _kind != DeviceKind::DOVER;
 }
 
 bool AltoDevice::operator==(const AltoDevice& other) const {
-  return _kind == other._kind && _name == other._name;
+  return _kind == other._kind && _name == other._name && _drive == other._drive;
 }

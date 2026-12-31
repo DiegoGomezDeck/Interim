@@ -2,6 +2,7 @@
 
 #include "room/DeviceIcon.hpp"
 
+#include <algorithm>
 #include <vector>
 
 
@@ -26,9 +27,19 @@ TEST_CASE("DeviceIcon draws each kind of device its own way, with lines that sta
   }
 }
 
-TEST_CASE("DeviceIcon draws the same sound waves beside the two sound devices") {
-  const std::vector<std::vector<PagePoint>> converter   = DeviceIcon::of(DeviceKind::AUDIO_DAC);
-  const std::vector<std::vector<PagePoint>> loudspeaker = DeviceIcon::of(DeviceKind::LOUDSPEAKER);
-  CHECK(converter[converter.size() - 1] == loudspeaker[loudspeaker.size() - 1]);
-  CHECK(converter[converter.size() - 2] == loudspeaker[loudspeaker.size() - 2]);
+static double middleOf(const std::vector<std::vector<PagePoint>>& lines) {
+  double left  = DeviceIcon::SIDE;
+  double right = 0;
+  for (const std::vector<PagePoint>& line : lines) {
+    for (const PagePoint& point : line) {
+      left  = std::min(left, point.x());
+      right = std::max(right, point.x());
+    }
+  }
+  return (left + right) / 2;
+}
+
+TEST_CASE("DeviceIcon draws the two sound devices silent, alone in the middle of their square: their waves show only while they sound") {
+  CHECK(middleOf(DeviceIcon::of(DeviceKind::AUDIO_DAC)) == doctest::Approx(DeviceIcon::SIDE / 2));
+  CHECK(middleOf(DeviceIcon::of(DeviceKind::LOUDSPEAKER)) == doctest::Approx(DeviceIcon::SIDE / 2));
 }

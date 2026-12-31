@@ -21,8 +21,6 @@ private:
 
   static std::vector<std::vector<PagePoint>> trident();
 
-  static std::vector<std::vector<PagePoint>> withSoundWaves(std::vector<std::vector<PagePoint>> lines);
-
   static std::vector<PagePoint> box(double left, double top, double right, double bottom);
 
   static std::vector<PagePoint> arc(const PagePoint& centre, double across, double down, double fromDegrees, double toDegrees);

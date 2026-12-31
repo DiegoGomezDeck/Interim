@@ -1,0 +1,116 @@
+#include "doctest.h"
+
+#include "RoomJSON.hpp"
+#include "fakes/MachineFocusSpy.hpp"
+#include "host/room/ArrangementPages.hpp"
+#include "room/AltoLights.hpp"
+#include "room/RoomStage.hpp"
+
+#include <algorithm>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+
+static const double      ROUNDS = 1e-6;
+static const std::string FULL   = "{\"label\": \"Full\", \"drive0\": null, \"drive1\": \"blank\", \"trident0\": \"blank T-80\", \"trident1\": \"blank T-300\", \"printer\": \"dover\", \"playsAudioDAC\": true, \"utilityPort\": \"loudspeaker\"}";
+static const std::string PLAIN  = "{\"label\": \"Plain\", \"drive0\": null}";
+
+static void open(const std::string& machines, AltoPortrait portrait, RoomStage* stage) {
+  stage->resize(IPAD_LANDSCAPE.rect(), IPAD_LANDSCAPE.rect(), 2);
+  stage->wire(RoomWiring::of(RoomJSON::read("x.json", "{\"machines\": [" + machines + "]}")));
+  stage->showWiring(true);
+  stage->drawAltosAs(portrait);
+}
+
+static std::vector<int> lightsOf(int machine, const RoomStage& stage) {
+  std::vector<int> lights;
+  for (const DeviceLight& light : stage.lights()) {
+    if (light.machine() == machine) {
+      lights.push_back(light.light());
+    }
+  }
+  std::sort(lights.begin(), lights.end());
+  return lights;
+}
+
+static DeviceLight lightOf(int index, const RoomStage& stage) {
+  for (const DeviceLight& light : stage.lights()) {
+    if (light.light() == index) {
+      return light;
+    }
+  }
+  throw std::logic_error("no such light");
+}
+
+static const std::vector<int> OF_THE_DEVICES = { AltoLights::SECOND_DIABLO, AltoLights::AUDIO_DAC, AltoLights::LOUDSPEAKER, AltoLights::FIRST_TRIDENT, AltoLights::FIRST_TRIDENT + 1 };
+static const std::vector<int> OF_THE_WHOLE   = { AltoLights::FIRST_DIABLO, AltoLights::SECOND_DIABLO, AltoLights::AUDIO_DAC, AltoLights::LOUDSPEAKER, AltoLights::FIRST_TRIDENT, AltoLights::FIRST_TRIDENT + 1 };
+
+TEST_CASE("RoomStage gives a light to each device with its icon or its drawing, and to the first drive where the cabinet is drawn") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 2, ALTO);
+  open(PLAIN + ", " + FULL, AltoPortrait::SCREEN, &stage);
+  CHECK(lightsOf(0, stage).empty());
+  CHECK(lightsOf(1, stage) == OF_THE_DEVICES);
+  stage.drawAltosAs(AltoPortrait::WITH_KEYBOARD);
+  CHECK(lightsOf(0, stage).empty());
+  CHECK(lightsOf(1, stage) == OF_THE_DEVICES);
+  stage.drawAltosAs(AltoPortrait::WHOLE);
+  CHECK(lightsOf(0, stage) == std::vector<int>({ AltoLights::FIRST_DIABLO }));
+  CHECK(lightsOf(1, stage) == OF_THE_WHOLE);
+}
+
+TEST_CASE("RoomStage keeps the light of the first drive with the cable and the devices hidden, and has none with an Alto focused among others") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 2, ALTO);
+  open(PLAIN + ", " + FULL, AltoPortrait::WHOLE, &stage);
+  stage.showWiring(false);
+  CHECK(lightsOf(1, stage) == std::vector<int>({ AltoLights::FIRST_DIABLO }));
+  stage.showWiring(true);
+  stage.focus(1);
+  CHECK(stage.lights().empty());
+}
+
+TEST_CASE("RoomStage puts each light on its icon's corner, or inside its drawn device") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 1, ALTO);
+  open(FULL, AltoPortrait::SCREEN, &stage);
+  for (const PlacedDevice& device : stage.schematic().devices()) {
+    const int index = AltoLights::indexOf(device.device());
+    if (index != AltoLights::NONE) {
+      CHECK(lightOf(index, stage).lamp().midX() == doctest::Approx(device.icon().maxX()));
+      CHECK(lightOf(index, stage).lamp().midY() == doctest::Approx(device.icon().minY()));
+    }
+  }
+  for (const AltoPortrait portrait : { AltoPortrait::WITH_KEYBOARD, AltoPortrait::WHOLE }) {
+    stage.drawAltosAs(portrait);
+    for (const DrawnDevice& device : stage.drawnDevices()) {
+      const int index = AltoLights::indexOf(device.device());
+      if (index != AltoLights::NONE) {
+        CHECK(device.frame().contains(PagePoint(lightOf(index, stage).lamp().midX(), lightOf(index, stage).lamp().midY())));
+      }
+    }
+  }
+  CHECK(lightOf(AltoLights::FIRST_DIABLO, stage).lamp().minY() > lightOf(AltoLights::SECOND_DIABLO, stage).lamp().maxY() - ROUNDS);
+}
+
+TEST_CASE("RoomStage gives waves to the sound devices only, that start at the device and pass under the devices, their names and the screens") {
+  for (const AltoPortrait portrait : { AltoPortrait::SCREEN, AltoPortrait::WITH_KEYBOARD, AltoPortrait::WHOLE }) {
+    MachineFocusSpy focus;
+    RoomStage       stage(&focus, 1, ALTO);
+    open(FULL, portrait, &stage);
+    for (const DeviceLight& light : stage.lights()) {
+      CHECK(light.hasWaves() == AltoLights::isSound(light.light()));
+      if (light.hasWaves()) {
+        const SoundWaves& waves     = light.waves();
+        bool              isCovered = false;
+        for (const PageRect& cover : waves.covers()) {
+          isCovered = isCovered || cover.contains(waves.centre());
+        }
+        CHECK(isCovered);
+        CHECK(waves.nearest() > 0);
+        CHECK(waves.farthest() > waves.nearest());
+      }
+    }
+  }
+}

@@ -5,13 +5,17 @@
 class AudioActivity {
 private:
   int _samples;
+  int _lowest;
+  int _highest;
 
 public:
   AudioActivity();
 
   int samples() const;
 
-  void countSample();
+  int swing() const;
+
+  void countSample(unsigned short sample);
 
   void clear();
 

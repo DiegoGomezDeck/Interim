@@ -2,6 +2,8 @@
 
 #include "room/DrawingColors.hpp"
 
+#include <algorithm>
+
 
 static const int    INK      = DrawingColors::INK;
 static const int    CREAM    = DrawingColors::CREAM;
@@ -19,7 +21,9 @@ static const double THIN     = 0.5;
 
 DeviceDrawing::DeviceDrawing(const PageSize& size) :
   _size(size),
-  _boxes()
+  _boxes(),
+  _lamp(0, 0, 0, 0),
+  _soundSource(size.width() / 2, size.height() / 2)
 {
 }
 
@@ -47,8 +51,7 @@ DeviceDrawing DeviceDrawing::audioDAC() {
   DeviceDrawing drawing(PageSize(150, 62));
   drawing.add(PageRect(0, 0, 150, 62), 5, CHARCOAL, OUTLINE);
   drawing.addKnobs(PageRect(12, 14, 34, 34), 48, 2, CREAM);
-  drawing.add(PageRect(108, 18, 28, 10), 2, YELLOW, THIN);
-  drawing.add(PageRect(108, 36, 28, 10), 2, KEY, THIN);
+  drawing.addLamp(PagePoint(123, 31), 9);
   return drawing;
 }
 
@@ -59,6 +62,8 @@ DeviceDrawing DeviceDrawing::loudspeaker() {
   drawing.addKnobs(PageRect(25, 24, 80, 80), 0, 1, GREY);
   drawing.add(PageRect(47, 46, 36, 36), 18, INK, 0);
   drawing.addKnobs(PageRect(45, 122, 40, 40), 0, 1, GREY);
+  drawing.addLamp(PagePoint(100, 160), 7);
+  drawing._soundSource = PagePoint(65, 64);
   return drawing;
 }
 
@@ -126,6 +131,7 @@ DeviceDrawing DeviceDrawing::diablo() {
   drawing.add(PageRect(352, 107, 20, 18), 2, YELLOW, THIN);
   drawing.add(PageRect(380, 107, 20, 18), 2, RED, THIN);
   drawing.add(PageRect(408, 107, 20, 18), 2, RED, THIN);
+  drawing.addLamp(PagePoint(243, 117), 9);
   return drawing;
 }
 
@@ -138,6 +144,7 @@ DeviceDrawing DeviceDrawing::tridentT80() {
   drawing.addButtons(PageRect(50, 18, 20, 20), 24);
   drawing.add(PageRect(350, 18, 20, 20), 1, INK, THIN);
   drawing.add(PageRect(390, 18, 20, 20), 1, INK, THIN);
+  drawing.addLamp(PagePoint(250, 29), 11);
   return drawing;
 }
 
@@ -151,11 +158,16 @@ DeviceDrawing DeviceDrawing::tridentT300() {
   for (int vent = 0; vent < 8; vent++) {
     drawing.add(PageRect(66, 500 + vent * 40, 375, 14), 0, INK, 0);
   }
+  drawing.addLamp(PagePoint(440, 62), 22);
   return drawing;
 }
 
 void DeviceDrawing::add(const PageRect& rect, double corner, int color, double edge) {
   _boxes.push_back(DrawnBox(rect, corner, color, edge));
+}
+
+void DeviceDrawing::addLamp(const PagePoint& centre, double radius) {
+  _lamp = PageRect(centre.x() - radius, centre.y() - radius, 2 * radius, 2 * radius);
 }
 
 void DeviceDrawing::addKnobs(const PageRect& first, double pitch, int count, int color) {
@@ -186,4 +198,15 @@ std::vector<DrawnBox> DeviceDrawing::boxesIn(const PageRect& frame) const {
     boxes.push_back(DrawnBox(PageRect(frame.minX() + rect.minX() * scale, frame.minY() + rect.minY() * scale, rect.width() * scale, rect.height() * scale), box.corner() * scale, box.color(), box.edge()));
   }
   return boxes;
+}
+
+PageRect DeviceDrawing::lampIn(const PageRect& frame) const {
+  const double scale = frame.width() / _size.width();
+  const double side  = std::max(LEAST_LAMP, _lamp.width() * scale);
+  return PageRect(frame.minX() + _lamp.midX() * scale - side / 2, frame.minY() + _lamp.midY() * scale - side / 2, side, side);
+}
+
+PagePoint DeviceDrawing::soundSourceIn(const PageRect& frame) const {
+  const double scale = frame.width() / _size.width();
+  return PagePoint(frame.minX() + _soundSource.x() * scale, frame.minY() + _soundSource.y() * scale);
 }

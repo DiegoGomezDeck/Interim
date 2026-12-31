@@ -1,0 +1,68 @@
+#include "doctest.h"
+
+#include "room/DrawingColors.hpp"
+#include "room/HeldLights.hpp"
+
+
+static const int FRAME = 98000;
+
+static bool areOff(const AltoLights& lights) {
+  for (int light = 0; light < AltoLights::COUNT; light++) {
+    if (lights.work(light) != DeviceWork::IDLE) {
+      return false;
+    }
+  }
+  return true;
+}
+
+static AltoLights showing(int light, DeviceWork work) {
+  AltoLights lights;
+  lights.show(light, work);
+  return lights;
+}
+
+static int framesUntilOff(int light) {
+  HeldLights held;
+  held.ran(showing(light, DeviceWork::TAKING_IN), FRAME);
+  int frames = 0;
+  while (held.lights().work(light) != DeviceWork::IDLE) {
+    held.ran(AltoLights(), FRAME);
+    frames++;
+  }
+  return frames;
+}
+
+TEST_CASE("HeldLights starts with every light off and tells when a light changes, and only then") {
+  HeldLights held;
+  CHECK(areOff(held.lights()));
+  CHECK_FALSE(held.ran(AltoLights(), FRAME));
+  CHECK(held.ran(showing(AltoLights::FIRST_DIABLO, DeviceWork::TAKING_IN), FRAME));
+  CHECK_FALSE(held.ran(showing(AltoLights::FIRST_DIABLO, DeviceWork::TAKING_IN), FRAME));
+  CHECK(held.ran(showing(AltoLights::FIRST_DIABLO, DeviceWork::GIVING_OUT), FRAME));
+  CHECK(held.lights().color(AltoLights::FIRST_DIABLO) == DrawingColors::OUTGOING);
+}
+
+TEST_CASE("HeldLights keeps the light of a drive on for a few frames after its last word, and that of a sound for longer, so its waves do not stop between two notes") {
+  CHECK(framesUntilOff(AltoLights::FIRST_DIABLO) == 4);
+  CHECK(framesUntilOff(AltoLights::FIRST_TRIDENT) == 4);
+  CHECK(framesUntilOff(AltoLights::AUDIO_DAC) == 16);
+  CHECK(framesUntilOff(AltoLights::LOUDSPEAKER) == 16);
+}
+
+TEST_CASE("HeldLights shows the volume of the last sound, not that of the silence after it") {
+  HeldLights held;
+  AltoLights soft = showing(AltoLights::AUDIO_DAC, DeviceWork::TAKING_IN);
+  soft.showVolume(0.6);
+  held.ran(soft, FRAME);
+  held.ran(AltoLights(), FRAME);
+  CHECK(held.lights().brightness(AltoLights::AUDIO_DAC) == 0.6);
+  CHECK(held.lights().brightness(AltoLights::LOUDSPEAKER) == 1);
+}
+
+TEST_CASE("HeldLights turns every light off at once with the power of its Alto") {
+  HeldLights held;
+  held.ran(showing(AltoLights::LOUDSPEAKER, DeviceWork::TAKING_IN), FRAME);
+  held.turnOff();
+  CHECK(areOff(held.lights()));
+  CHECK_FALSE(held.ran(AltoLights(), FRAME));
+}

@@ -33,6 +33,7 @@ private:
   DiskActivity*                               _disks[DRIVES];
   DiskActivity*                               _tridents[TRIDENT_DRIVES];
   AudioActivity                               _audio;
+  AudioActivity                               _loudspeaker;
   std::vector<CountingTaskSpecificFunctions*> _countingFunctions;
   std::vector<CountingDiskPack*>              _countingPacks;
   DiabloLights*                               _lights[DRIVES];
@@ -46,6 +47,8 @@ private:
   void count(Task task);
 
   DiskPack* counting(DiskPack* pack, DiskActivity* activity);
+
+  AudioSink* counting(AudioSink* sink, AudioActivity* activity);
 
   bool hasBoardFor(Task task) const;
 
@@ -63,6 +66,8 @@ public:
   DiskPack* countingTrident(int drive, DiskPack* pack);
 
   AudioSink* counting(AudioSink* sink);
+
+  AudioSink* countingLoudspeaker(AudioSink* sink);
 
   int frameCycles() const;
 
@@ -85,6 +90,10 @@ public:
   const TridentLights& tridentLights(int drive) const;
 
   int dacSamples() const;
+
+  int dacSwing() const;
+
+  bool isLoudspeakerSounding() const;
 
   void startFrame();
 

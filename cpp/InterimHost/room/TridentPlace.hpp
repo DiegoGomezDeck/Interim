@@ -30,14 +30,14 @@ private:
   double     _right;
   double     _unit;
 
-  PageRect frame() const;
-
 public:
   explicit TridentPlace(const AltoFrames& alto);
 
   static PageSize sizeWithPartOf(const PageSize& alto);
 
   static AltoGroup beside(const PageSize& alto);
+
+  PageRect frame() const;
 
   DrawnDevice drawn(const AltoDevice& trident) const;
 

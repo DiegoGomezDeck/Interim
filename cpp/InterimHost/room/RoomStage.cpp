@@ -1,6 +1,8 @@
 #include "RoomStage.hpp"
 
 #include "room/AloneArrangement.hpp"
+#include "room/AltoLights.hpp"
+#include "room/DeviceDrawing.hpp"
 #include "room/DeviceRack.hpp"
 #include "room/DrawnShadows.hpp"
 #include "room/FocusArrangement.hpp"
@@ -249,6 +251,61 @@ std::vector<DrawnDevice> RoomStage::drawnDevices() const {
     }
   }
   return devices;
+}
+
+std::vector<DeviceLight> RoomStage::lights() const {
+  return drawsAltosAt(_stop) ? lightsOfTheDrawing() : schematic().lights();
+}
+
+std::vector<PageRect> RoomStage::coversOfTheWaves() const {
+  std::vector<PageRect> covers;
+  const ScreenPlacement placed = placement();
+  for (int machine = 0; machine < _machines; machine++) {
+    covers.push_back(placed.framesOf(machine).monitor());
+  }
+  for (const DrawnDevice& device : drawnDevices()) {
+    if (device.device().fitsOnARack()) {
+      covers.push_back(device.frame());
+    }
+    covers.push_back(device.name());
+  }
+  return covers;
+}
+
+void RoomStage::addLightOf(const AltoDevice& device, int machine, const PageRect& frame, const std::vector<PageRect>& covers, std::vector<DeviceLight>* lights) {
+  const int           light   = AltoLights::indexOf(device);
+  const DeviceDrawing drawing = DeviceDrawing::of(device.kind());
+  if (AltoLights::isSound(light)) {
+    lights->push_back(DeviceLight(machine, light, drawing.lampIn(frame), SoundWaves(frame, drawing.soundSourceIn(frame), covers)));
+  }
+  else if (light != AltoLights::NONE) {
+    lights->push_back(DeviceLight(machine, light, drawing.lampIn(frame)));
+  }
+}
+
+std::vector<DeviceLight> RoomStage::lightsOfTheDrawing() const {
+  std::vector<DeviceLight>    lights;
+  const RoomWiring            wiring  = wiringAt(_stop);
+  const bool                  isWired = wiring.hasDrawnDevices();
+  const std::vector<PageRect> covers  = coversOfTheWaves();
+  const ScreenPlacement       placed  = placement();
+  for (int machine = 0; machine < _machines; machine++) {
+    const AltoFrames&             frames  = placed.framesOf(machine);
+    const std::vector<AltoDevice> cabinet = isWired ? devicesInTheCabinetOf(machine) : std::vector<AltoDevice>();
+    if (_portrait == AltoPortrait::WHOLE) {
+      lights.push_back(DeviceLight(machine, AltoLights::FIRST_DIABLO, DeviceDrawing::of(DeviceKind::SECOND_DIABLO).lampIn(AltoDrawing::firstDriveIn(frames.base(), !cabinet.empty()))));
+    }
+    for (const AltoDevice& device : cabinet) {
+      addLightOf(device, machine, AltoDrawing::secondDriveIn(frames.base()), covers, &lights);
+    }
+    for (const AltoDevice& device : devicesOnTheFloorOf(wiring, machine)) {
+      addLightOf(device, machine, TridentPlace(frames).frame(), covers, &lights);
+    }
+    for (const DrawnDevice& device : DeviceRack(frames.monitor(), isWired ? devicesOnTheRackOf(machine) : std::vector<AltoDevice>(), _page.rect()).devices()) {
+      addLightOf(device.device(), machine, device.frame(), covers, &lights);
+    }
+  }
+  return lights;
 }
 
 bool RoomStage::showsTheWholeRoom(RoomStop stop) const {

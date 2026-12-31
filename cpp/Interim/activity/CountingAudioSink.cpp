@@ -9,5 +9,5 @@ CountingAudioSink::CountingAudioSink(AudioSink* sink, AudioActivity* activity) :
 
 void CountingAudioSink::writeSample(long long cycle, unsigned short sample) {
   _sink->writeSample(cycle, sample);
-  _activity->countSample();
+  _activity->countSample(sample);
 }

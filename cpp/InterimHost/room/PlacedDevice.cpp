@@ -1,5 +1,7 @@
 #include "PlacedDevice.hpp"
 
+#include "room/DeviceLetters.hpp"
+
 #include <algorithm>
 
 
@@ -32,6 +34,15 @@ PageRect PlacedDevice::icon() const {
 
 PageRect PlacedDevice::name() const {
   return PageRect(_plug.x() - _slot / 2, icon().maxY() + NAME_GAP, _slot, NAME_HEIGHT);
+}
+
+PageRect PlacedDevice::lamp() const {
+  return PageRect(icon().maxX() - LAMP / 2, icon().minY() - LAMP / 2, LAMP, LAMP);
+}
+
+PageRect PlacedDevice::plate() const {
+  const double width = DeviceLetters(NAME_SIZE).widthOf(_device.name());
+  return PageRect(name().midX() - width / 2, name().minY(), width, name().height());
 }
 
 PageRect PlacedDevice::frame() const {

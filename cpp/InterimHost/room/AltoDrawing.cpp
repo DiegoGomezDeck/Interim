@@ -141,9 +141,17 @@ double AltoDrawing::unitOf(const AltoFrames& alto) {
   return alto.monitor().width() / MONITOR.width();
 }
 
+PageRect AltoDrawing::firstDriveIn(const PageRect& cabinet, bool hasSecondDrive) {
+  return driveIn(cabinet, hasSecondDrive ? LOWER_DRIVE : ONLY_DRIVE);
+}
+
 PageRect AltoDrawing::secondDriveIn(const PageRect& cabinet) {
+  return driveIn(cabinet, SECOND_DRIVE);
+}
+
+PageRect AltoDrawing::driveIn(const PageRect& cabinet, const PageRect& drive) {
   const double scale = cabinet.width() / CABINET.width();
-  return PageRect(cabinet.minX() + (SECOND_DRIVE.minX() - CABINET.minX()) * scale, cabinet.minY() + (SECOND_DRIVE.minY() - CABINET.minY()) * scale, SECOND_DRIVE.width() * scale, SECOND_DRIVE.height() * scale);
+  return PageRect(cabinet.minX() + (drive.minX() - CABINET.minX()) * scale, cabinet.minY() + (drive.minY() - CABINET.minY()) * scale, drive.width() * scale, drive.height() * scale);
 }
 
 void AltoDrawing::addDesk() {

@@ -20,6 +20,9 @@ public:
   static constexpr int YELLOW   = 0xe8c53a;
   static constexpr int GREEN    = 0x6fd36a;
   static constexpr int RED      = 0xd8573c;
+  static constexpr int LIGHT    = 0x50555d;
+  static constexpr int INCOMING = 0x8ab4ff;
+  static constexpr int OUTGOING = 0xffb020;
 
 };
 

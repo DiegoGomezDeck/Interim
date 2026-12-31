@@ -3,6 +3,7 @@
 
 #include "panels/PageRect.hpp"
 #include "room/CableRoute.hpp"
+#include "room/DeviceLight.hpp"
 #include "room/DrawnBox.hpp"
 #include "room/PlacedDevice.hpp"
 #include "room/RoomWiring.hpp"
@@ -54,6 +55,10 @@ private:
 
   std::vector<PageRect> cableWithItsTerminators() const;
 
+  std::vector<PlacedDevice> devicesOf(int machine) const;
+
+  std::vector<PageRect> coversOfTheWaves() const;
+
   static DrawnBox haloOf(const PageRect& rect, double corner);
 
   static void addLines(const std::vector<PageRect>& lines, std::vector<DrawnBox>* boxes);
@@ -76,6 +81,8 @@ public:
   std::vector<PlacedDevice> devices() const;
 
   std::vector<DrawnBox> boxes() const;
+
+  std::vector<DeviceLight> lights() const;
 
   bool reaches(const PageRect& place) const;
 

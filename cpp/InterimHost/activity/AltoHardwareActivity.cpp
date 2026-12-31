@@ -12,6 +12,7 @@ AltoHardwareActivity::AltoHardwareActivity(AltoHardware* alto) :
   _alto(alto),
   _tasks(),
   _audio(),
+  _loudspeaker(),
   _countingFunctions(),
   _countingPacks(),
   _countingSinks(),
@@ -82,7 +83,15 @@ DiskPack* AltoHardwareActivity::counting(DiskPack* pack, DiskActivity* activity)
 }
 
 AudioSink* AltoHardwareActivity::counting(AudioSink* sink) {
-  _countingSinks.push_back(new CountingAudioSink(sink, &_audio));
+  return counting(sink, &_audio);
+}
+
+AudioSink* AltoHardwareActivity::countingLoudspeaker(AudioSink* sink) {
+  return counting(sink, &_loudspeaker);
+}
+
+AudioSink* AltoHardwareActivity::counting(AudioSink* sink, AudioActivity* activity) {
+  _countingSinks.push_back(new CountingAudioSink(sink, activity));
   return _countingSinks.back();
 }
 
@@ -142,6 +151,14 @@ int AltoHardwareActivity::dacSamples() const {
   return _audio.samples();
 }
 
+int AltoHardwareActivity::dacSwing() const {
+  return _audio.swing();
+}
+
+bool AltoHardwareActivity::isLoudspeakerSounding() const {
+  return _loudspeaker.samples() > 0;
+}
+
 void AltoHardwareActivity::startFrame() {
   _tasks.clear();
   for (DiskActivity* const disk : _disks) {
@@ -151,6 +168,7 @@ void AltoHardwareActivity::startFrame() {
     trident->clear();
   }
   _audio.clear();
+  _loudspeaker.clear();
   _frameStartCycles = _alto->clock()->cycles();
   _frameStartNovaPC = novaPC();
 }

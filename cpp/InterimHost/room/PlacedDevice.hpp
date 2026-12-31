@@ -13,6 +13,8 @@ private:
   static constexpr double ICON        = 36;
   static constexpr double NAME_HEIGHT = 16;
   static constexpr double NAME_GAP    = 2;
+  static constexpr double NAME_SIZE   = 12;
+  static constexpr double LAMP        = 12;
   static constexpr double WIDEST_SLOT = 112;
   static constexpr double LEAST_SLOT  = 92;
   static constexpr double SLOT_BESIDE = 48;
@@ -35,6 +37,10 @@ public:
   PageRect icon() const;
 
   PageRect name() const;
+
+  PageRect lamp() const;
+
+  PageRect plate() const;
 
   PageRect frame() const;
 

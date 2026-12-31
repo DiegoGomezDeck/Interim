@@ -73,7 +73,7 @@ TEST_CASE("DeviceDrawing draws each device inside its size, and every device its
   for (const AltoDevice& device : ALL) {
     const DeviceDrawing drawing = DeviceDrawing::of(device.kind());
     const PageRect      whole(0, 0, drawing.size().width(), drawing.size().height());
-    CHECK(drawing.boxesIn(whole).size() > 3);
+    CHECK(drawing.boxesIn(whole).size() > 2);
     for (const DrawnBox& box : drawing.boxesIn(whole)) {
       CHECK(isInside(box.rect(), whole));
     }
