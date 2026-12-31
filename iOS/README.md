@@ -208,6 +208,7 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
 - Lights of the devices, with Cable and devices, as on the web: `DeviceLightsView`, one for each Alto, paints with `DeviceLampLayer` the lights that `RoomStage::lights` places, and the circles that leave a loudspeaker or a DAC that sounds. `InterimMachine_iOS` shows them the `HeldLights` of its Alto when one changes, and they stop while the room is paused.
 - Sheets of a Dover, as on the web: `DoverSheetsView`, one for each Alto, takes them from the `PrintTrayView` of its card, and opens the same PDF.
 - Paper of a HyType, as on the web: `HyTypePaperView`, one for each Alto, takes the `HyTypeWork` of each frame that typed from `InterimMachine_iOS`.
+- Lights of the cable, as on the web: `DeviceLightsView` paints that of the transceiver of its Alto with the others.
 - Overview, beside Lobby at the top of the right panel of a room, goes back to the overview.
 - Pause, at the top of the right panel, stops every Alto of the room, its sound and its cable (`Interim_iOS::pause`), and a `PausedView` says so
   in the middle of what the open panels leave (`PausedSignLayout`), and waits for one to close where it does not fit, as on an iPhone. Its Resume, or the one that takes the place of Pause in the panel, goes on from the same cycle: the `RoomClock`

@@ -203,6 +203,7 @@ void InterimMachine_iOS::showActivity(const AltoHardwareActivity& activity, bool
       [paper showWork:typing];
     });
   }
+  _lights.communicated(_runSession.session()->cableActivity());
   if (_lights.ran(activity)) {
     DeviceLightsView* lights = _lightsView;
     const AltoLights  work   = _lights.lights();
