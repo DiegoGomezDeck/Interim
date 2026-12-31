@@ -30,6 +30,36 @@ TEST_CASE("EthernetStations plugs each station into a port of its own on one Eth
   CHECK_FALSE(first.transceiver()->carrier());
 }
 
+class EthernetTurnsSpy : public EthernetTurns {
+public:
+  std::vector<int> cycles;
+
+  void take(EthernetStations* stations, int turnCycles) override {
+    cycles.push_back(turnCycles);
+    for (int station = stations->size() - 1; station >= 0; station--) {
+      stations->takeTurn(station, turnCycles);
+    }
+  }
+
+};
+
+TEST_CASE("EthernetStations leaves each turn to the EthernetTurns it is given, which may run the stations in any order or at once") {
+  std::vector<std::string> turns;
+  EthernetStationSpy       first("first", &turns, NEVER);
+  EthernetStationSpy       second("second", &turns, NEVER);
+  EthernetTurnsSpy         lastFirst;
+  EthernetStations         stations;
+  stations.add(&first);
+  stations.add(&second);
+  stations.giveTurnsWith(&lastFirst);
+  stations.run(LONGEST_TURN + 1);
+  CHECK(lastFirst.cycles == std::vector<int>({ LONGEST_TURN, 1 }));
+  REQUIRE(turns.size() == 2 * (LONGEST_TURN + 1));
+  CHECK(turns[0] == "second");
+  CHECK(turns[LONGEST_TURN] == "first");
+  CHECK(stations.cycles() == LONGEST_TURN + 1);
+}
+
 TEST_CASE("EthernetStations gives each station, in the order they were added, a turn of the cycles a signal takes to cross the cable, so that nothing sent in a turn is due in it, and a last turn of the cycles left") {
   const int                cyclesLeft = 2;
   std::vector<std::string> turns;

@@ -2,6 +2,7 @@
 #define LaneTurns_hpp
 
 #include "RoomLane.hpp"
+#include "ethernet/EthernetTurns.hpp"
 #include "room/CableLane.hpp"
 #include "room/CycledMachine.hpp"
 #include "room/MachineTurns.hpp"
@@ -30,6 +31,8 @@ public:
   LaneTurns& operator=(const LaneTurns&) = delete;
 
   ~LaneTurns();
+
+  void giveTurnsWith(EthernetTurns* turns);
 
   void step();
 

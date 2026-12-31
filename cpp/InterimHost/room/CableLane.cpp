@@ -14,6 +14,10 @@ CableLane::CableLane(const std::vector<CycledMachine*>& machines, MillisClock* c
   }
 }
 
+void CableLane::giveTurnsWith(EthernetTurns* turns) {
+  _stations.giveTurnsWith(turns);
+}
+
 void CableLane::step() {
   const double                      startMillis = _clock->nowMillis();
   const std::vector<CycledMachine*> running     = runningMachines();

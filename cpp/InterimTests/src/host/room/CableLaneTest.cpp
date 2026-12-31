@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "fakes/CycledMachineSpy.hpp"
+#include "fakes/EthernetTurnsCounter.hpp"
 #include "fakes/MillisClockFake.hpp"
 #include "room/CableLane.hpp"
 
@@ -60,6 +61,19 @@ TEST_CASE("CableLane starts the frame of each machine at its clock's time, runs 
   CHECK(events[events.size() - 2] == "first ends");
   CHECK(events[events.size() - 1] == "second ends");
   CHECK(lane.cycles() == CYCLES_IN_ONE_MILLI);
+}
+
+TEST_CASE("CableLane gives the turns of its machines with the EthernetTurns the host gives it, as one that runs each on a thread") {
+  std::vector<std::string> events;
+  MillisClockFake          clock;
+  CycledMachineSpy         only("only", &events, NEVER);
+  EthernetTurnsCounter     counter;
+  CableLane                lane({ &only }, &clock);
+  lane.giveTurnsWith(&counter);
+  lane.step();
+  clock.setNowMillis(ONE_MILLI);
+  lane.step();
+  CHECK(counter.turns() == CYCLES_IN_ONE_MILLI / TURN_CYCLES + 1);
 }
 
 TEST_CASE("CableLane leaves out of a frame a machine halted at its start, and the others take their turns on; it is halted once every machine is") {

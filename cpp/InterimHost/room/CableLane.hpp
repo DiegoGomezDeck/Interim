@@ -2,6 +2,7 @@
 #define CableLane_hpp
 
 #include "ethernet/EthernetStations.hpp"
+#include "ethernet/EthernetTurns.hpp"
 #include "room/CycledMachine.hpp"
 #include "room/SteppedMachine.hpp"
 #include "session/MillisClock.hpp"
@@ -31,6 +32,8 @@ public:
   CableLane(const CableLane&) = delete;
 
   CableLane& operator=(const CableLane&) = delete;
+
+  void giveTurnsWith(EthernetTurns* turns);
 
   void step() override;
 

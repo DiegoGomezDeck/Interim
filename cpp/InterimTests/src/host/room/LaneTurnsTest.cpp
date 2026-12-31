@@ -2,6 +2,7 @@
 
 #include "RoomLane.hpp"
 #include "fakes/CycledMachineSpy.hpp"
+#include "fakes/EthernetTurnsCounter.hpp"
 #include "fakes/MillisClockFake.hpp"
 #include "fakes/SteppedMachineSpy.hpp"
 #include "room/LaneTurns.hpp"
@@ -58,6 +59,29 @@ TEST_CASE("LaneTurns runs the machines of the lane of the room's cable as one Ca
   CHECK(events[6] == "first cycles");
   CHECK(events[5 + TURN_CYCLES] == "first cycles");
   CHECK(events[6 + TURN_CYCLES] == "second cycles");
+}
+
+static int turnsGivenIn(bool onTheRoomCable) {
+  std::vector<std::string> steps;
+  std::vector<std::string> events;
+  MillisClockFake          host;
+  RoomClock                clock(&host);
+  SteppedMachineSpy        first("first", &steps, NEVER_HALTS);
+  SteppedMachineSpy        second("second", &steps, NEVER_HALTS);
+  CycledMachineSpy         firstCycled("first", &events, NEVER_HALTS);
+  CycledMachineSpy         secondCycled("second", &events, NEVER_HALTS);
+  EthernetTurnsCounter     counter;
+  LaneTurns                turns(laneOfTwo(onTheRoomCable), { &first, &second }, { &firstCycled, &secondCycled }, &clock);
+  turns.giveTurnsWith(&counter);
+  turns.step();
+  host.setNowMillis(ONE_MILLI);
+  turns.step();
+  return counter.turns();
+}
+
+TEST_CASE("LaneTurns gives the turns of the room's cable with the EthernetTurns of the host, and has none to give off the cable") {
+  CHECK(turnsGivenIn(ON_THE_CABLE) > 0);
+  CHECK(turnsGivenIn(OFF_THE_CABLE) == 0);
 }
 
 TEST_CASE("LaneTurns awaits the silence of its lane's cable for a snapshot, and runs no cycle of a lane off the cable, which has none to wait for") {

@@ -3,7 +3,9 @@
 
 EthernetStations::EthernetStations() :
   _hub(),
-  _count(0)
+  _count(0),
+  _ordered(),
+  _turns(&_ordered)
 {
 }
 
@@ -22,12 +24,21 @@ void EthernetStations::add(EthernetStation* station) {
   station->plugInto(port);
 }
 
+void EthernetStations::giveTurnsWith(EthernetTurns* turns) {
+  _turns = turns;
+}
+
+int EthernetStations::size() const {
+  return _count;
+}
+
 void EthernetStations::run(int cycles) {
   int left = cycles;
   findRunning();
   while (left > 0) {
     const int turn = left < EthernetHub::PROPAGATION_CYCLES ? left : EthernetHub::PROPAGATION_CYCLES;
-    takeTurns(turn);
+    _turns->take(this, turn);
+    _hub.endTurn(turn);
     left -= turn;
   }
 }
@@ -36,13 +47,6 @@ void EthernetStations::findRunning() {
   for (int station = 0; station < _count; station++) {
     _running[station] = !_stations[station]->isHalted();
   }
-}
-
-void EthernetStations::takeTurns(int cycles) {
-  for (int station = 0; station < _count; station++) {
-    takeTurn(station, cycles);
-  }
-  _hub.endTurn(cycles);
 }
 
 void EthernetStations::takeTurn(int station, int cycles) {

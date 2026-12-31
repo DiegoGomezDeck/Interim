@@ -26,6 +26,12 @@ std::vector<SteppedMachine*> LaneTurns::turnTakersOf(CableLane* cableLane, const
   return { cableLane };
 }
 
+void LaneTurns::giveTurnsWith(EthernetTurns* turns) {
+  if (_cableLane != nullptr) {
+    _cableLane->giveTurnsWith(turns);
+  }
+}
+
 void LaneTurns::step() {
   if (!_clock->isPaused()) {
     _turns.step();
