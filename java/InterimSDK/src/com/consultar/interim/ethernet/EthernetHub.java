@@ -4,118 +4,122 @@ import com.consultar.interim.timing.CycleClock;
 
 public class EthernetHub implements CycleClock {
 
-   public static final int MAX_PORTS          = 256;
-   public static final int PROPAGATION_CYCLES = 1;
+   public static final int    MAX_PORTS          = 256;
+   public static final int    PROPAGATION_CYCLES = 1000;
+   private static final int   NO_PORT            = -1;
+   private static final short NO_WORD            = (short) 0;
 
    private EthernetHubPort[] _ports = new EthernetHubPort[256];
    private int               _portCount;
    private long              _cycles;
-   private EthernetHubPort   _heard;
+   private int               _signalling;
+   private int               _heard;
    private boolean           _garbled;
-   private boolean           _busy;
 
-   private void carryWords() {
+   private void carrySent() {
+      final long unknown = _cycles + EthernetHub.PROPAGATION_CYCLES;
+      for (long cycle = nextArrival(); cycle < unknown; cycle = nextArrival()) {
+         carryArrivalsAt(cycle);
+      }
+   }
+
+   private long nextArrival() {
+      long next = EthernetCableQueue.NEVER;
       for (int port = 0; port < _portCount; port++) {
-         if (_ports[port].hasWordAt(_cycles)) {
-            final short word = _ports[port].takeWord();
-            if (_ports[port] == _heard && !_garbled) {
-               carryWordToReceivers(word);
+         final long arrival = _ports[port].sent().nextCycle();
+         if (arrival < next) {
+            next = arrival;
+         }
+      }
+      return next;
+   }
+
+   private void carryArrivalsAt(long cycle) {
+      carryWords(cycle);
+      endSignals(cycle);
+      startSignals(cycle);
+      endGarbledSignals(cycle);
+   }
+
+   private void carryWords(long cycle) {
+      for (int port = 0; port < _portCount; port++) {
+         if (hasSent(port, EthernetCableEvent.PACKET_WORD, cycle)) {
+            final short word = _ports[port].sent().nextWord();
+            _ports[port].sent().removeNext();
+            if (port == _heard && !_garbled) {
+               tellOthers(port, cycle, EthernetCableEvent.PACKET_WORD, word);
             }
          }
       }
    }
 
-   private void endHeardSignal() {
-      if (_heard != null && !_garbled && _heard.endsSignalAt(_cycles)) {
-         endCarrierAtReceivers();
-         _heard = null;
+   private void endSignals(long cycle) {
+      for (int port = 0; port < _portCount; port++) {
+         if (hasSent(port, EthernetCableEvent.SIGNAL_ENDED, cycle)) {
+            _ports[port].sent().removeNext();
+            _signalling--;
+            tellOthers(port, cycle, EthernetCableEvent.SIGNAL_ENDED, EthernetHub.NO_WORD);
+            if (port == _heard && !_garbled) {
+               endPacket(cycle);
+            }
+         }
       }
    }
 
-   private void hearNewSignals() {
-      int             starting = 0;
-      EthernetHubPort starter  = null;
+   private void startSignals(long cycle) {
+      int starting = 0;
+      int starter  = EthernetHub.NO_PORT;
       for (int port = 0; port < _portCount; port++) {
-         if (_ports[port].startsSignalAt(_cycles)) {
+         if (hasSent(port, EthernetCableEvent.SIGNAL_STARTED, cycle)) {
+            _ports[port].sent().removeNext();
+            tellOthers(port, cycle, EthernetCableEvent.SIGNAL_STARTED, EthernetHub.NO_WORD);
             starting++;
-            starter = _ports[port];
+            starter = port;
          }
       }
-      if (starting == 1 && _heard == null && !_garbled) {
+      _signalling += starting;
+      if (starting == 1 && _heard == EthernetHub.NO_PORT && !_garbled) {
          _heard = starter;
-         startCarrierAtReceivers();
+         tellOthers(starter, cycle, EthernetCableEvent.PACKET_STARTED, EthernetHub.NO_WORD);
       }
       else if (starting > 0) {
          _garbled = true;
       }
    }
 
-   private void endGarbledSignals() {
-      if (_garbled && !isAnyPortSignalling()) {
+   private void endGarbledSignals(long cycle) {
+      if (_garbled && _signalling == 0) {
          _garbled = false;
-         if (_heard != null) {
-            endCarrierAtReceivers();
-            _heard = null;
+         if (_heard != EthernetHub.NO_PORT) {
+            endPacket(cycle);
          }
       }
    }
 
-   private void detectCollisions() {
-      for (int port = 0; port < _portCount; port++) {
-         if (_ports[port].isTransmitting() && carrierAt(_ports[port])) {
-            _ports[port].collisionDetected();
-         }
-      }
+   private void endPacket(long cycle) {
+      tellOthers(_heard, cycle, EthernetCableEvent.PACKET_ENDED, EthernetHub.NO_WORD);
+      _heard = EthernetHub.NO_PORT;
    }
 
-   private boolean isAnyPortSignalling() {
-      for (int port = 0; port < _portCount; port++) {
-         if (_ports[port].isSignallingAt(_cycles)) {
-            return true;
-         }
-      }
-      return false;
+   private boolean hasSent(int port, EthernetCableEvent event, long cycle) {
+      final EthernetCableQueue sent = _ports[port].sent();
+      return sent.isDueAt(cycle) && sent.nextEvent() == event;
    }
 
-   private boolean isAnyPortBusy() {
+   private void tellOthers(int sender, long cycle, EthernetCableEvent event, short word) {
       for (int port = 0; port < _portCount; port++) {
-         if (_ports[port].isBusyAt(_cycles)) {
-            return true;
-         }
-      }
-      return false;
-   }
-
-   private void startCarrierAtReceivers() {
-      for (int port = 0; port < _portCount; port++) {
-         if (_ports[port] != _heard) {
-            _ports[port].carrierStarted();
-         }
-      }
-   }
-
-   private void carryWordToReceivers(short word) {
-      for (int port = 0; port < _portCount; port++) {
-         if (_ports[port] != _heard) {
-            _ports[port].wordReceived(word);
-         }
-      }
-   }
-
-   private void endCarrierAtReceivers() {
-      for (int port = 0; port < _portCount; port++) {
-         if (_ports[port] != _heard) {
-            _ports[port].carrierEnded();
+         if (port != sender) {
+            _ports[port].arriving().add(cycle, event, word);
          }
       }
    }
 
    public EthernetHub() {
-      _portCount = 0;
-      _cycles    = 0;
-      _heard     = null;
-      _garbled   = false;
-      _busy      = false;
+      _portCount  = 0;
+      _cycles     = 0;
+      _signalling = 0;
+      _heard      = EthernetHub.NO_PORT;
+      _garbled    = false;
       for (int port = 0; port < EthernetHub.MAX_PORTS; port++) {
          _ports[port] = null;
       }
@@ -125,6 +129,10 @@ public class EthernetHub implements CycleClock {
       if (_portCount == EthernetHub.MAX_PORTS) {
          throw new RuntimeException("no free port on the hub");
       }
+      if (!isSilent()) {
+         throw new RuntimeException("a port is plugged into the hub while a packet is on the cable");
+      }
+      port.pluggedAt(_cycles);
       _ports[_portCount] = port;
       _portCount++;
    }
@@ -134,34 +142,21 @@ public class EthernetHub implements CycleClock {
       return _cycles;
    }
 
-   public final void cycle() {
-      _cycles++;
-      if (!_busy) {
-         return;
+   public final void endTurn(int cycles) {
+      _cycles += cycles;
+      carrySent();
+      for (int port = 0; port < _portCount; port++) {
+         _ports[port].hearArrived();
       }
-      carryWords();
-      endHeardSignal();
-      hearNewSignals();
-      endGarbledSignals();
-      detectCollisions();
-      _busy = isAnyPortBusy();
    }
 
-   public final void transmissionStarted() {
-      _busy = true;
-   }
-
-   public final boolean isBusy() {
-      return _busy;
-   }
-
-   public final boolean carrierAt(EthernetHubPort port) {
-      for (int other = 0; other < _portCount; other++) {
-         if (_ports[other] != port && _ports[other].isSignallingAt(_cycles)) {
-            return true;
+   public final boolean isSilent() {
+      for (int port = 0; port < _portCount; port++) {
+         if (!_ports[port].isSilent()) {
+            return false;
          }
       }
-      return false;
+      return true;
    }
 
    public void dispose() {

@@ -14,13 +14,20 @@ public class EthernetStations {
       }
    }
 
-   private void cycle() {
+   private void takeTurns(int cycles) {
       for (int station = 0; station < _count; station++) {
+         takeTurn(station, cycles);
+      }
+      _hub.endTurn(cycles);
+   }
+
+   private void takeTurn(int station, int cycles) {
+      for (int cycle = 0; cycle < cycles; cycle++) {
          if (_running[station]) {
             _stations[station].cycle();
          }
+         _ports[station].cycle();
       }
-      _hub.cycle();
    }
 
    public EthernetStations() {
@@ -37,7 +44,7 @@ public class EthernetStations {
    }
 
    public final void add(EthernetStation station) {
-      final EthernetHubPort port = new EthernetHubPort(_hub);
+      final EthernetHubPort port = new EthernetHubPort();
       _hub.plug(port);
       _stations[_count] = station;
       _ports[_count]    = port;
@@ -46,9 +53,12 @@ public class EthernetStations {
    }
 
    public final void run(int cycles) {
+      int left = cycles;
       findRunning();
-      for (int ran = 0; ran < cycles; ran++) {
-         cycle();
+      while (left > 0) {
+         final int turn = left < EthernetHub.PROPAGATION_CYCLES ? left : EthernetHub.PROPAGATION_CYCLES;
+         takeTurns(turn);
+         left -= turn;
       }
    }
 
@@ -62,12 +72,7 @@ public class EthernetStations {
    }
 
    public final boolean isCableSilent() {
-      for (int station = 0; station < _count; station++) {
-         if (_ports[station].isTransmitting() || _ports[station].isSignallingAt(_hub.cycles())) {
-            return false;
-         }
-      }
-      return true;
+      return _hub.isSilent();
    }
 
    public final long cycles() {

@@ -1,48 +1,70 @@
 package com.consultar.interim.ethernet;
 
-import com.consultar.interim.words.RingIndex;
+import com.consultar.interim.timing.CycleClock;
 
-public class EthernetHubPort implements EthernetTransceiver {
+public class EthernetHubPort implements EthernetTransceiver, CycleClock {
 
-   private static final int  WORDS_ON_CABLE = 4;
-   private static final long NO_CYCLE       = -1;
+   private static final short NO_WORD = (short) 0;
 
-   private final EthernetHub             _hub;
    private NoEthernetTransceiverObserver _noObserver;
    private EthernetTransceiverObserver   _observer;
+   private long                          _cycles;
    private boolean                       _transmitting;
    private boolean                       _collisionDetected;
-   private long                          _signalStart;
-   private long                          _signalEnd;
-   private short[]                       _words        = new short[4];
-   private long[]                        _wordArrivals = new long[4];
-   private RingIndex                     _ring;
+   private int                           _signalsHeard;
+   private EthernetCableQueue            _sent;
+   private EthernetCableQueue            _arriving;
 
    private void stopTransmitting() {
-      _transmitting = false;
-      _signalEnd    = _hub.cycles() + EthernetHub.PROPAGATION_CYCLES + EthernetTiming.BIT_CYCLES;
-      forgetWordsAfter(_signalEnd);
-   }
-
-   private void forgetWordsAfter(long cycle) {
-      while (!_ring.isEmpty() && _wordArrivals[_ring.lastSlot()] > cycle) {
-         _ring.removeLast();
+      if (_transmitting) {
+         final long arrival = _cycles + EthernetHub.PROPAGATION_CYCLES + EthernetTiming.BIT_CYCLES;
+         _transmitting = false;
+         _sent.forgetAfter(arrival);
+         _sent.add(arrival, EthernetCableEvent.SIGNAL_ENDED, EthernetHubPort.NO_WORD);
       }
    }
 
-   public EthernetHubPort(EthernetHub hub) {
-      _hub               = hub;
+   private void hearNext() {
+      final EthernetCableEvent event = _arriving.nextEvent();
+      final short              word  = _arriving.nextWord();
+      _arriving.removeNext();
+      if (event == EthernetCableEvent.SIGNAL_STARTED) {
+         _signalsHeard++;
+      }
+      else if (event == EthernetCableEvent.SIGNAL_ENDED) {
+         _signalsHeard--;
+      }
+      else if (event == EthernetCableEvent.PACKET_STARTED) {
+         _observer.carrierStarted();
+      }
+      else if (event == EthernetCableEvent.PACKET_WORD) {
+         _observer.wordReceived(word);
+      }
+      else {
+         _observer.carrierEnded();
+      }
+   }
+
+   private void detectCollision() {
+      if (_transmitting && !_collisionDetected && carrier()) {
+         _observer.collisionDetected();
+         _collisionDetected = true;
+      }
+   }
+
+   public EthernetHubPort() {
       _noObserver        = new NoEthernetTransceiverObserver();
       _observer          = _noObserver;
+      _cycles            = 0;
       _transmitting      = false;
       _collisionDetected = false;
-      _signalStart       = EthernetHubPort.NO_CYCLE;
-      _signalEnd         = EthernetHubPort.NO_CYCLE;
-      _ring              = new RingIndex(EthernetHubPort.WORDS_ON_CABLE);
-      for (int word = 0; word < EthernetHubPort.WORDS_ON_CABLE; word++) {
-         _words[word]        = (short) 0;
-         _wordArrivals[word] = EthernetHubPort.NO_CYCLE;
-      }
+      _signalsHeard      = 0;
+      _sent              = new EthernetCableQueue();
+      _arriving          = new EthernetCableQueue();
+   }
+
+   public final void pluggedAt(long cycle) {
+      _cycles = cycle;
    }
 
    @Override
@@ -52,22 +74,18 @@ public class EthernetHubPort implements EthernetTransceiver {
 
    @Override
    public boolean carrier() {
-      return _hub.carrierAt(this);
+      return _signalsHeard > 0;
    }
 
    @Override
    public void transmit(short word) {
-      final long cycle = _hub.cycles() + EthernetHub.PROPAGATION_CYCLES;
+      final long arrival = _cycles + EthernetHub.PROPAGATION_CYCLES;
       if (!_transmitting) {
          _transmitting      = true;
          _collisionDetected = false;
-         _signalStart       = cycle;
-         _signalEnd         = EthernetHubPort.NO_CYCLE;
-         _hub.transmissionStarted();
+         _sent.add(arrival, EthernetCableEvent.SIGNAL_STARTED, EthernetHubPort.NO_WORD);
       }
-      final int last = _ring.addSlot();
-      _words[last]        = word;
-      _wordArrivals[last] = cycle + EthernetTiming.FIRST_WORD_CYCLES;
+      _sent.add(arrival + EthernetTiming.FIRST_WORD_CYCLES, EthernetCableEvent.PACKET_WORD, word);
    }
 
    @Override
@@ -80,53 +98,33 @@ public class EthernetHubPort implements EthernetTransceiver {
       stopTransmitting();
    }
 
-   public final boolean startsSignalAt(long cycle) {
-      return _signalStart == cycle;
+   @Override
+   public long cycles() {
+      return _cycles;
    }
 
-   public final boolean endsSignalAt(long cycle) {
-      return _signalEnd == cycle;
+   public final void cycle() {
+      _cycles++;
+      hearArrived();
    }
 
-   public final boolean isSignallingAt(long cycle) {
-      return _signalStart != EthernetHubPort.NO_CYCLE && _signalStart <= cycle && (_signalEnd == EthernetHubPort.NO_CYCLE || cycle < _signalEnd);
-   }
-
-   public final boolean hasWordAt(long cycle) {
-      return !_ring.isEmpty() && _wordArrivals[_ring.firstSlot()] <= cycle;
-   }
-
-   public final boolean isTransmitting() {
-      return _transmitting;
-   }
-
-   public final boolean isBusyAt(long cycle) {
-      return _transmitting || !_ring.isEmpty() || cycle < _signalEnd;
-   }
-
-   public final short takeWord() {
-      final short word = _words[_ring.firstSlot()];
-      _ring.removeFirst();
-      return word;
-   }
-
-   public final void carrierStarted() {
-      _observer.carrierStarted();
-   }
-
-   public final void wordReceived(short word) {
-      _observer.wordReceived(word);
-   }
-
-   public final void carrierEnded() {
-      _observer.carrierEnded();
-   }
-
-   public final void collisionDetected() {
-      if (!_collisionDetected) {
-         _observer.collisionDetected();
+   public final void hearArrived() {
+      while (_arriving.isDueAt(_cycles)) {
+         hearNext();
       }
-      _collisionDetected = true;
+      detectCollision();
+   }
+
+   public final EthernetCableQueue sent() {
+      return _sent;
+   }
+
+   public final EthernetCableQueue arriving() {
+      return _arriving;
+   }
+
+   public final boolean isSilent() {
+      return !_transmitting && !carrier() && _sent.isEmpty() && _arriving.isEmpty();
    }
 
    public void dispose() {
