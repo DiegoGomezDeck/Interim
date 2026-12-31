@@ -212,6 +212,59 @@ public class RoomStage {
       return lights;
    }
 
+   private List<DrawnDevice> drawnDevicesOf(final RoomWiring wiring, final AltoFrames frames, int machine) {
+      List<DrawnDevice> devices = new DeviceRack(frames.monitor(), devicesOnTheRackOf(machine), _page.rect()).devices();
+      for (final AltoDevice device : devicesOnTheFloorOf(wiring, machine)) {
+         devices.add(new TridentPlace(frames).drawn(device));
+      }
+      for (final AltoDevice device : devicesInTheCabinetOf(machine)) {
+         devices.add(DrawnDevice.namedInside(device, AltoDrawing.secondDriveIn(frames.base())));
+      }
+      if (RoomStage.hasDover(wiring, machine)) {
+         devices.add(doverPlaceOf(frames).drawn(GlobalMembersRoomStage.DOVER));
+      }
+      return devices;
+   }
+
+   private List<HelpPlace> helpPlacesOfTheDevices() {
+      ArrayList<HelpPlace> places = new ArrayList<>();
+      final RoomWiring     wiring = wiringAt(_stop);
+      if (!drawsAltosAt(_stop) || !wiring.hasDrawnDevices()) {
+         return places;
+      }
+      final ScreenPlacement placed = placement();
+      for (int machine : placed.machines()) {
+         for (final DrawnDevice device : drawnDevicesOf(wiring, placed.framesOf(machine), machine)) {
+            if (device.device().fitsOnARack()) {
+               places.add(HelpPlace.deviceAt(device.device(), machine, device.withItsName()));
+            }
+         }
+      }
+      return places;
+   }
+
+   private List<HelpPlace> helpPlacesOfTheAltos() {
+      ArrayList<HelpPlace> places = new ArrayList<>();
+      if (!drawsAltosAt(_stop)) {
+         return places;
+      }
+      final RoomWiring      wiring = wiringAt(_stop);
+      final ScreenPlacement placed = placement();
+      for (int machine : placed.machines()) {
+         final AltoFrames frames = placed.framesOf(machine);
+         if (RoomStage.hasDover(wiring, machine)) {
+            places.add(HelpPlace.deviceAt(GlobalMembersRoomStage.DOVER, machine, doverPlaceOf(frames).besideTheAlto()));
+         }
+         if (_portrait == AltoPortrait.WHOLE) {
+            places.add(HelpPlace
+                  .firstDriveAt(AltoDrawing.firstDriveIn(frames.base(), wiring.hasDrawnDevices() && !devicesInTheCabinetOf(machine).isEmpty())));
+         }
+         places.add(HelpPlace.mouseIn(frames.body()));
+         places.add(HelpPlace.keyboardIn(frames.body()));
+      }
+      return places;
+   }
+
    private static boolean showsTheHardware(RoomStop stop) {
       return stop != RoomStop.ALONE;
    }
@@ -449,19 +502,8 @@ public class RoomStage {
       }
       final ScreenPlacement placed = placement();
       for (int machine : placed.machines()) {
-         final AltoFrames frames = placed.framesOf(machine);
-         for (final DrawnDevice device : new DeviceRack(frames.monitor(), devicesOnTheRackOf(machine), _page.rect()).devices()) {
-            devices.add(device);
-         }
-         for (final AltoDevice device : devicesOnTheFloorOf(wiring, machine)) {
-            devices.add(new TridentPlace(frames).drawn(device));
-         }
-         for (final AltoDevice device : devicesInTheCabinetOf(machine)) {
-            devices.add(DrawnDevice.namedInside(device, AltoDrawing.secondDriveIn(frames.base())));
-         }
-         if (RoomStage.hasDover(wiring, machine)) {
-            devices.add(doverPlaceOf(frames).drawn(GlobalMembersRoomStage.DOVER));
-         }
+         final List<DrawnDevice> ofIt = drawnDevicesOf(wiring, placed.framesOf(machine), machine);
+         devices.addAll(ofIt);
       }
       return devices;
    }
@@ -506,6 +548,15 @@ public class RoomStage {
             ceiling = device.name().maxY();
          }
       }
+      return places;
+   }
+
+   public final List<HelpPlace> helpPlaces() {
+      List<HelpPlace>       places    = schematic().helpPlaces();
+      final List<HelpPlace> ofDevices = helpPlacesOfTheDevices();
+      final List<HelpPlace> ofAltos   = helpPlacesOfTheAltos();
+      places.addAll(ofDevices);
+      places.addAll(ofAltos);
       return places;
    }
 

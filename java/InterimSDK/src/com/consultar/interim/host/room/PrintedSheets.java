@@ -1,5 +1,6 @@
 package com.consultar.interim.host.room;
 
+import com.consultar.interim.host.panels.FingerPlace;
 import com.consultar.interim.host.panels.PageRect;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +24,6 @@ public class PrintedSheets {
    private static final double MARK_SHAPE   = 1.3;
    private static final double BEFORE_ICON  = 12;
    private static final double OVER_ICON    = 8;
-   private static final double FINGER       = 44;
 
    private int      _machine;
    private PageRect _mark;
@@ -39,12 +39,6 @@ public class PrintedSheets {
       _box       = box;
       _lastSheet = lastSheet;
       _step      = step;
-   }
-
-   private static PageRect withRoomForAFinger(final PageRect rect) {
-      final double width  = Math.max(PrintedSheets.FINGER, rect.width());
-      final double height = Math.max(PrintedSheets.FINGER, rect.height());
-      return new PageRect(rect.midX() - width / 2, rect.midY() - height / 2, width, height);
    }
 
    public static final int    MOST_PILED = 8;
@@ -98,8 +92,7 @@ public class PrintedSheets {
    public final PageRect button() {
       final double left = Math.min(_mark.minX(), _box.minX());
       final double top  = Math.min(_mark.minY(), _box.minY());
-      return PrintedSheets
-            .withRoomForAFinger(new PageRect(left, top, Math.max(_mark.maxX(), _box.maxX()) - left, Math.max(_mark.maxY(), _box.maxY()) - top));
+      return FingerPlace.around(new PageRect(left, top, Math.max(_mark.maxX(), _box.maxX()) - left, Math.max(_mark.maxY(), _box.maxY()) - top));
    }
 
    @Override

@@ -39,6 +39,12 @@ public class DrawnDevice {
       return _name;
    }
 
+   public final PageRect withItsName() {
+      final double left = Math.min(_frame.minX(), _name.minX());
+      final double top  = Math.min(_frame.minY(), _name.minY());
+      return new PageRect(left, top, Math.max(_frame.maxX(), _name.maxX()) - left, Math.max(_frame.maxY(), _name.maxY()) - top);
+   }
+
    public final double nameSize() {
       return _name.height() - DrawnDevice.NAME_PADDING;
    }

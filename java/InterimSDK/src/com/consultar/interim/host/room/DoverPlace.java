@@ -120,6 +120,12 @@ public class DoverPlace {
       return new PageRect(_alto.body().minX(), _alto.group().maxY() - height, width, height);
    }
 
+   public final PageRect besideTheAlto() {
+      final PageRect place = frame();
+      final double   end   = isUnder() ? place.maxX() : Math.min(place.maxX(), _alto.body().minX());
+      return new PageRect(place.minX(), place.minY(), end - place.minX(), place.height());
+   }
+
    public final DrawnDevice drawn(final AltoDevice dover) {
       final PageRect place = frame();
       return new DrawnDevice(dover, new PageRect(place.minX(), place.minY(), Math.min(place.maxX(), lastShown()) - place.minX(), place.height()),

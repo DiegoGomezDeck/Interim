@@ -191,6 +191,14 @@ public class AltoDrawing {
       return AltoDrawing.driveIn(cabinet, GlobalMembersAltoDrawing.SECOND_DRIVE);
    }
 
+   public static PageRect keyboardIn(final PageRect body) {
+      return AltoDrawing.placed(GlobalMembersAltoDrawing.KEYBOARD, body, body.width() / GlobalMembersAltoDrawing.WIDTH);
+   }
+
+   public static PageRect mouseIn(final PageRect body) {
+      return AltoDrawing.placed(GlobalMembersAltoDrawing.MOUSE, body, body.width() / GlobalMembersAltoDrawing.WIDTH);
+   }
+
    public final PageSize size() {
       return _frames.body().size();
    }

@@ -9,6 +9,10 @@ public class SheetCountText {
       return sheets == 1 ? "1 sheet" : String.valueOf(sheets) + " sheets";
    }
 
+   public static String seeThem(int sheets) {
+      return "See the " + (sheets == 1 ? "sheet" : SheetCountText.of(sheets));
+   }
+
    public void dispose() {
    }
 

@@ -332,6 +332,19 @@ public class RoomSchematic {
       return lights;
    }
 
+   public final List<HelpPlace> helpPlaces() {
+      ArrayList<HelpPlace> places = new ArrayList<>();
+      for (final PageRect name : cableName()) {
+         places.add(HelpPlace.ethernetAt(name));
+      }
+      for (int machine : machinesShown()) {
+         for (final PlacedDevice device : devicesOf(machine)) {
+            places.add(HelpPlace.deviceAt(device.device(), machine, device.frame()));
+         }
+      }
+      return places;
+   }
+
    public final List<PrintedSheets> printedSheets() {
       ArrayList<PrintedSheets> sheets = new ArrayList<>();
       for (int machine : machinesShown()) {
