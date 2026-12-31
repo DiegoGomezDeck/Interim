@@ -1,4 +1,5 @@
 #import "AppearanceView.h"
+#import "FoldButton.h"
 #import "HelpView.h"
 #import "InfoView.h"
 #import "LookChoice.h"
@@ -47,6 +48,7 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
 - (void)testUnfoldsUsingInterimInPlaceOfTheOthersForTheHelpOfAThing {
   [self showTheHelp];
   [_view showUsingInterimOn:@"mouse"];
+  XCTAssertTrue(_view.appearancePart.folded);
   XCTAssertTrue(_view.infoPart.folded);
   XCTAssertTrue(_view.helpPart.folded);
   XCTAssertFalse(_view.usingInterimPart.folded);
@@ -70,13 +72,13 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
   XCTAssertEqualObjects(_view.roundButton.accessibilityLabel, @"Close the panel");
   XCTAssertEqual(_view.subviews.lastObject, _view.roundButton);
   XCTAssertLessThanOrEqual([self bottomOfTheLastPartOnceScrolled], CGRectGetMinY(button));
-  [self tapTheTitleOf:_view.appearancePart];
+  [self tapTheTitleOf:_view.usingInterimPart];
   XCTAssertLessThanOrEqual([self bottomOfTheLastPartOnceScrolled], CGRectGetMinY(button));
 }
 
 - (CGFloat)bottomOfTheLastPartOnceScrolled {
-  UIScrollView* pieces = (UIScrollView*) _view.appearancePart.superview;
-  return CGRectGetMinY(pieces.frame) + CGRectGetMaxY(_view.appearancePart.frame) - (pieces.contentSize.height - CGRectGetHeight(pieces.bounds));
+  UIScrollView* pieces = (UIScrollView*) _view.usingInterimPart.superview;
+  return CGRectGetMinY(pieces.frame) + CGRectGetMaxY(_view.usingInterimPart.frame) - (pieces.contentSize.height - CGRectGetHeight(pieces.bounds));
 }
 
 - (void)testHasNoRoundButtonWhereItWouldCoverTheTiles {
@@ -141,18 +143,18 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
   }
 }
 
-- (void)testShowsTheInfoAndTheHelpUnfoldedAndUsingInterimAndTheAppearanceFoldedAtTheBottom {
+- (void)testShowsTheAppearanceTheInfoAndTheHelpUnfoldedAndUsingInterimFoldedAtTheBottom {
   [self showTheHelp];
   XCTAssertEqual(_view.infoPart.body, _infoView);
   XCTAssertEqual(_view.helpPart.body, _help);
   XCTAssertFalse(_view.infoPart.folded);
   XCTAssertFalse(_view.helpPart.folded);
   XCTAssertTrue(_view.usingInterimPart.folded);
-  XCTAssertTrue(_view.appearancePart.folded);
+  XCTAssertFalse(_view.appearancePart.folded);
+  XCTAssertGreaterThan(CGRectGetMinY(_view.infoPart.frame), CGRectGetMaxY(_view.appearancePart.frame));
   XCTAssertGreaterThan(CGRectGetMinY(_view.helpPart.frame), CGRectGetMaxY(_view.infoPart.frame));
   XCTAssertGreaterThan(CGRectGetMinY(_view.usingInterimPart.frame), CGRectGetMaxY(_view.helpPart.frame));
-  XCTAssertGreaterThan(CGRectGetMinY(_view.appearancePart.frame), CGRectGetMaxY(_view.usingInterimPart.frame));
-  XCTAssertLessThanOrEqual(CGRectGetMaxY(_view.appearancePart.frame), CGRectGetMaxY(RIGHT_PANEL));
+  XCTAssertLessThanOrEqual(CGRectGetMaxY(_view.usingInterimPart.frame), CGRectGetMaxY(RIGHT_PANEL));
 }
 
 - (void)testUnfoldsTheGeneralHelpInThePlaceOfTheHelpAndBack {
@@ -223,9 +225,29 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
   XCTAssertEqualObjects(appearance.border.chosen.name, @"Black");
 }
 
-- (void)testShowsTheWholeAppearanceUnfolded {
+- (void)testKeepsTheBackgroundAndTheBorderFoldedAtTheEndOfTheAppearanceUntilTheirTitleIsTapped {
+  AppearanceView* appearance = _view.appearanceView;
   [self showTheHelp];
-  [self tapTheTitleOf:_view.appearancePart];
+  XCTAssertFalse(appearance.altos.hidden);
+  XCTAssertTrue(appearance.background.hidden);
+  XCTAssertTrue(appearance.border.hidden);
+  [self checkThatTheWholeAppearanceShows];
+  [self tapTheTitleOfTheBackgroundAndTheBorder];
+  XCTAssertFalse(appearance.background.hidden);
+  XCTAssertFalse(appearance.border.hidden);
+  XCTAssertGreaterThan(CGRectGetMinY(appearance.background.frame), CGRectGetMinY(appearance.backgroundAndBorderButton.frame));
+  [self checkThatTheWholeAppearanceShows];
+  [self tapTheTitleOfTheBackgroundAndTheBorder];
+  XCTAssertTrue(appearance.background.hidden);
+  [self checkThatTheWholeAppearanceShows];
+}
+
+- (void)tapTheTitleOfTheBackgroundAndTheBorder {
+  [_view.appearanceView.backgroundAndBorderButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [_view layoutIfNeeded];
+}
+
+- (void)checkThatTheWholeAppearanceShows {
   XCTAssertEqualWithAccuracy(CGRectGetHeight(_view.appearanceView.frame), [_view.appearanceView sizeThatFits:_view.appearanceView.bounds.size].height, PLACE_ACCURACY);
 }
 

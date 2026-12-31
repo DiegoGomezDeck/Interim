@@ -61,7 +61,7 @@ std::unique_ptr<Room> RoomLookChecks::roomOf(const std::string& json) const {
                                      App::withoutPROMs({ { "**/rooms/looked.json", Route::fulfill(200, "application/json", json) },
                                                          { "**/" + PICTURE_PATH, Route::fulfill(200, "image/png", TestSite::readFile(_tests.build().app("splash.png"))) } }));
   room->statusOnceSettled();
-  room->page().click("#roomAppearance summary");
+  room->page().click("#roomBackgroundAndBorder > summary");
   return room;
 }
 

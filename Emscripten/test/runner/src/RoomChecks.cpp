@@ -968,8 +968,8 @@ void RoomChecks::testRoomPageShowsTheHelpOfTheRoom(Report& report) const {
   const Room room(_tests, Room::TWO_STATIONS_ROOM);
   room.statusOnceSettled();
   const JSON shown = room.page().evaluate(SHOWN_ROOM_PANEL);
-  report.check("room: the panel has the name of the room and four parts, Info with its description, Help, Using Interim and Appearance",
-               shown["shown"] == JSON(true) && shown["parts"] == JSON::array({ "Info", "Help", "Using Interim", "Appearance" }) && shown["name"] == given["name"] && shown["description"] == JSON(withoutBackquotes(given["description"].asString())), shown.stringify());
+  report.check("room: the panel has the name of the room and four parts, Appearance, Info with its description, Help and Using Interim",
+               shown["shown"] == JSON(true) && shown["parts"] == JSON::array({ "Appearance", "Info", "Help", "Using Interim" }) && shown["name"] == given["name"] && shown["description"] == JSON(withoutBackquotes(given["description"].asString())), shown.stringify());
   report.check("room: the panel shows the turns of help/rooms/two-stations.html, each with a button that names its Alto", shown["turns"] == JSON::array({ labels[0], labels[1], labels[0] }), shown.stringify());
   room.page().click("#roomGuide > ol > li:nth-child(3) button.turn");
   const JSON typed = room.page().evaluate("() => Array.from(document.querySelectorAll('#altoCard0 .steps button.type:enabled')).map(button => button.dataset.typed)");

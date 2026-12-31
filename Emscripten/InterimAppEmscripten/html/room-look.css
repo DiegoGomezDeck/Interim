@@ -114,6 +114,9 @@ html:not([data-border="none"]) .altoTitle.turned { box-shadow: 0 0 0 2px var(--b
 #roomSchematic .deviceName { justify-content: center; }
 #roomSchematic :is(.cableName, .deviceName) > span { padding: 0 5px; border-radius: 4px; background: #3a3f4a; }
 
+#roomBackgroundAndBorder { border-top: 1px solid var(--veil-line); }
+#roomBackgroundAndBorder > summary { min-height: 44px; padding: 0 14px; }
+
 .look { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; padding: 4px 8px 4px 14px; border-top: 1px solid var(--veil-line); }
 .look .lookName { flex: none; width: 88px; line-height: 18px; }
 .look .chosen { display: block; color: var(--veil-muted); font-size: 12px; line-height: 15px; }

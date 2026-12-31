@@ -14,10 +14,10 @@ private:
   static constexpr int    PARTS                 = 4;
 
   const PageRect  _area;
+  const PanelPart _appearance;
   const PanelPart _info;
   const PanelPart _help;
   const PanelPart _usingInterim;
-  const PanelPart _appearance;
 
   bool hasAHelpOpen() const;
 
@@ -34,15 +34,15 @@ private:
   PageRect frame(size_t part) const;
 
 public:
-  PanelPartsLayout(const PageRect& area, const PanelPart& info, const PanelPart& help, const PanelPart& usingInterim, const PanelPart& appearance);
+  PanelPartsLayout(const PageRect& area, const PanelPart& appearance, const PanelPart& info, const PanelPart& help, const PanelPart& usingInterim);
+
+  PageRect appearanceFrame() const;
 
   PageRect infoFrame() const;
 
   PageRect helpFrame() const;
 
   PageRect usingInterimFrame() const;
-
-  PageRect appearanceFrame() const;
 
   double bottom() const;
 

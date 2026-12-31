@@ -5,12 +5,12 @@
 #include <algorithm>
 
 
-PanelPartsLayout::PanelPartsLayout(const PageRect& area, const PanelPart& info, const PanelPart& help, const PanelPart& usingInterim, const PanelPart& appearance) :
+PanelPartsLayout::PanelPartsLayout(const PageRect& area, const PanelPart& appearance, const PanelPart& info, const PanelPart& help, const PanelPart& usingInterim) :
   _area(area),
+  _appearance(appearance),
   _info(info),
   _help(help),
-  _usingInterim(usingInterim),
-  _appearance(appearance)
+  _usingInterim(usingInterim)
 {
 }
 
@@ -43,28 +43,28 @@ PanelPart PanelPartsLayout::shownHelp(const PanelPart& help) const {
 }
 
 PageRect PanelPartsLayout::frame(size_t part) const {
-  const PageRect frame = PartsStack(_area.width(), { shownInfo(), shownHelp(_help), shownHelp(_usingInterim), _appearance }).frame(part);
+  const PageRect frame = PartsStack(_area.width(), { _appearance, shownInfo(), shownHelp(_help), shownHelp(_usingInterim) }).frame(part);
   return PageRect(_area.minX(), _area.minY() + frame.minY(), frame.width(), frame.height());
 }
 
-PageRect PanelPartsLayout::infoFrame() const {
+PageRect PanelPartsLayout::appearanceFrame() const {
   return frame(0);
 }
 
-PageRect PanelPartsLayout::helpFrame() const {
+PageRect PanelPartsLayout::infoFrame() const {
   return frame(1);
 }
 
-PageRect PanelPartsLayout::usingInterimFrame() const {
+PageRect PanelPartsLayout::helpFrame() const {
   return frame(2);
 }
 
-PageRect PanelPartsLayout::appearanceFrame() const {
+PageRect PanelPartsLayout::usingInterimFrame() const {
   return frame(3);
 }
 
 double PanelPartsLayout::bottom() const {
-  return appearanceFrame().maxY();
+  return usingInterimFrame().maxY();
 }
 
 bool PanelPartsLayout::isLongerThanItsArea() const {

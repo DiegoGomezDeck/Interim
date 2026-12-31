@@ -55,9 +55,9 @@ static const CGFloat NAME_SIZE = 17;
     _overviewButton.hidden   = YES;
     _storyButton.hidden      = YES;
     _usingInterimPart.folded = YES;
-    _appearancePart.folded   = YES;
     [self styleThePanel];
     [self addThePieces];
+    [self followTheHeightOfTheAppearance];
   }
   return self;
 }
@@ -81,8 +81,15 @@ static const CGFloat NAME_SIZE = 17;
   [self addSubview:_roundButton];
 }
 
+- (void)followTheHeightOfTheAppearance {
+  __weak RightPanelView* weakSelf = self;
+  _appearanceView.heightListener = ^{
+    [weakSelf setNeedsLayout];
+  };
+}
+
 - (NSArray<PanelPartView*>*)parts {
-  return @[_infoPart, _helpPart, _usingInterimPart, _appearancePart];
+  return @[_appearancePart, _infoPart, _helpPart, _usingInterimPart];
 }
 
 - (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView {
@@ -142,6 +149,7 @@ static const CGFloat NAME_SIZE = 17;
 
 - (void)showUsingInterimOn:(NSString*)section {
   [self foldInfo];
+  _appearancePart.folded   = YES;
   _helpPart.folded         = YES;
   _usingInterimPart.folded = NO;
   _pieces.contentOffset    = CGPointZero;
@@ -195,15 +203,15 @@ static const CGFloat NAME_SIZE = 17;
 - (void)placeThePartsIn:(const PageRect&)area {
   const CGSize           width = CGSizeMake(area.width(), CGFLOAT_MAX);
   const PanelPartsLayout parts(area,
+                               [_appearancePart partWithBodyOf:[_appearanceView sizeThatFits:width].height],
                                [_infoPart partWithBodyOf:[_infoView sizeThatFits:width].height],
                                [_helpPart partWithBodyOf:_helpView.contentHeight],
-                               [_usingInterimPart partWithBodyOf:_usingInterimView.contentHeight],
-                               [_appearancePart partWithBodyOf:[_appearanceView sizeThatFits:width].height]);
+                               [_usingInterimPart partWithBodyOf:_usingInterimView.contentHeight]);
   const CGFloat below = _pieces.bounds.size.height - area.maxY();
+  _appearancePart.frame     = PageGeometry::cgRectOf(parts.appearanceFrame());
   _infoPart.frame           = PageGeometry::cgRectOf(parts.infoFrame());
   _helpPart.frame           = PageGeometry::cgRectOf(parts.helpFrame());
   _usingInterimPart.frame   = PageGeometry::cgRectOf(parts.usingInterimFrame());
-  _appearancePart.frame     = PageGeometry::cgRectOf(parts.appearanceFrame());
   _helpView.scrolls         = !parts.isLongerThanItsArea();
   _usingInterimView.scrolls = !parts.isLongerThanItsArea();
   _pieces.contentSize       = CGSizeMake(self.bounds.size.width, parts.isLongerThanItsArea() ? parts.bottom() + below : _pieces.bounds.size.height);

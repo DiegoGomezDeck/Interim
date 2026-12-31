@@ -33,10 +33,10 @@ its size and shows through the panel's black background at 0.65 alpha, so readin
 smaller. With the keyboard and the keyset open on an 11-inch iPad in portrait (834 by 1194 points) the antialiased
 screen is 528 points wide, in the 544 that the keyset leaves, with the right panel open or not; docked, the right panel would take
 417 of those 544. The right edge, half the short side of the iPad wide, 417 points on an 11-inch one, in landscape too, has the × that closes it, the name of the room and Lobby, Overview, Pause, Snapshot, Its story, Keyboard and Keyset, up to five in a row, at its top, and below them, down to the bottom,
-Info, Help, Using Interim and Appearance, which fold (`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard with
+Appearance, Info, Help and Using Interim, which fold (`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard with
 the ×, Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset, under its ×. The right panel opens by itself,
 with the help in it, each time a run, a room or a snapshot starts, and covers part of the screen, or nearly all of it on an iPhone, until it is closed or swiped away. On a
-small page (`LobbyPage::isCompact`), as an iPhone's or a small window's, Info starts folded, so the help is what shows. When an Alto halts, its card
+small page (`LobbyPage::isCompact`), as an iPhone's or a small window's, Info starts folded, so the help is near, under Appearance. When an Alto halts, its card
 opens by itself to show why.
 
 The panels fit the page at each layout (`PanelThicknesses`): on every iPad, from the iPad mini (744 points wide) up,
@@ -70,7 +70,7 @@ its printed pages; the other Altos go on. A room with an Alto off can be saved, 
 
 ## Help
 
-Under the buttons, which stay in sight and are lower in a panel under 500 points high, the right panel has four parts, Info, Help, Using Interim and Appearance, each with its own scroll, or all with one where they do not fit; a tap on its title, whose chevron turns, folds
+Under the buttons, which stay in sight and are lower in a panel under 500 points high, the right panel has four parts, Appearance, Info, Help and Using Interim, each with its own scroll, or all with one where they do not fit; a tap on its title, whose chevron turns, folds
 or unfolds it, and the others take its space (`PanelPartsLayout` of `cpp/InterimHost`). The parts of the panel, and those of the card of an Alto, move to their new places in a quarter of a second, each body staying still while the part uncovers or covers it (`PartsMotion`); with Reduce Motion they change at once. Using Interim starts folded, and it and Help
 fold each other. It is the general help of the apps, `resources/help/using-interim.html`: the drawing of the Alto's keyboard with the key of today for each
 one, the fingers, the mouse, the keyset, the Altos on the screen, the printed sheets and how to keep the work. Using Interim in the bar of the lobby shows it too, on a page of its own
@@ -191,10 +191,10 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
   It is above the screen, or turned on its left, whichever leaves larger screens (in the overview, turned titles
   change the rows of the screens only when they are at least 1.1 times as large: four Altos stay in a row on an iPad in landscape); with focus, first the title of the focused Alto and then those of the others, all alike,
   each where it leaves larger screens; with no room for the speed, up to 350 points long, it has the name in up to two lines of 12 points, without that of the snapshot; 38 points tall, down to the screen it touches, black on light blue on the focused Alto and white on gray on the others.
-- Title bars, Cable and devices, Sound of the hardware, Fans and motors and Room button, switches in Appearance, the last part of the right panel, folded at first (`AppearanceView`, `SwitchRowView`), show each its thing or not, whatever the others say, but Fans and motors, which counts only while Sound of the hardware is on. Title bars hides the names on the monitors of the drawn Altos too (`AltoTitleView stickOn:`). Title bars, Sound of the hardware, Fans and motors and Room button are on at first, and Cable and devices is there only in a room with something to draw.
+- Title bars, Cable and devices, Sound of the hardware, Fans and motors and Room button, switches in Appearance, the first part of the right panel, open at first, so that a new user sees where the sound is turned off (`AppearanceView`, `SwitchRowView`), show each its thing or not, whatever the others say, but Fans and motors, which counts only while Sound of the hardware is on. Title bars hides the names on the monitors of the drawn Altos too (`AltoTitleView stickOn:`). Title bars, Sound of the hardware, Fans and motors and Room button are on at first, and Cable and devices is there only in a room with something to draw.
   With the three off only the Altos are left on their background, for a picture, with no room kept for anything else. Room button hides with the round button the Power on of an Alto, the sign of a paused room and the home indicator. Once the panel is closed, a line (`PassingNotice`) says for two seconds how to bring the button back:
   a finger held still for two seconds, anywhere, or a button of the mouse on the background, which no Alto gets (`RoomButton` in `cpp/InterimHost` has the texts and the times). Command with Return hides it and brings it back too. Pinching two fingers together still brings the room back from an Alto alone.
-- Background and Border, rows of swatches under it (the choices of `LookChoice`), are for pictures too: they show where the display of each Alto ends. Background paints the page black, gray, white, beige
+- Background and Border, rows of swatches (the choices of `LookChoice`) at the end of Appearance, folded under the title Background and border (`FoldButton`), are for pictures too: they show where the display of each Alto ends. Background paints the page black, gray, white, beige
   or with `DesktopDither`, also behind an Alto alone; Original, the choice at first, is the background of the room, or gray when it says none. The Alto has no gray, so its screen always stands out on it. Border draws a line of 2 points, black, the choice at first, or white, outside
   the screen of every Alto and round its title, one piece (`AltoScreenView`'s `borderLayer`, `AltoTitleView`'s `borderView`); None leaves no line around them. The screens do not move, so a screen as wide as the page shows no border at its sides.
   Neither choice is kept: a room opens on its background, with the black border, ready for a picture.

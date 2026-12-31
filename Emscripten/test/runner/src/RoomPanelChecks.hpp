@@ -18,6 +18,7 @@ private:
   static const std::string ONE_ALTO;
   static const std::string COVERED_BY_THE_BUTTON;
   static const std::string PANEL;
+  static const std::string HELP_ONCE_SCROLLED;
   static const std::string BUTTON;
   static const std::string TOGGLE;
   static const std::string END_OF_THE_PANEL;
@@ -34,6 +35,10 @@ private:
   void testPanelHasTheNameTheButtonsAndTheParts(Report& report) const;
 
   void testInfoStartsFoldedOnASmallPage(Report& report) const;
+
+  void testBackgroundAndBorderUnfoldAtTheEndOfTheAppearance(Report& report) const;
+
+  void testHelpIsReachedUnderTheAppearanceOnAPhone(Report& report) const;
 
   void testHeaderStaysInSightInALowPanel(Report& report) const;
 

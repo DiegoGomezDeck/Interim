@@ -56,7 +56,7 @@ image, which each platform has its own way for.
   `MouseButtonsLayout` puts RED, YELLOW and BLUE side by side in an area, apart by the gaps of the keyboard's keys, and
   finds the button under a point; `MouseButtonTouches` holds the button each finger touches and tells its
   `MouseButtonListener`. `RightPanelLayout` puts the button that closes the panel and the name of the room across its top, the buttons Lobby, Overview, Pause, Snapshot, Its story, Keyboard and Keyset under them, up to five in a row and more in two, lower in a low panel,
-  and the parts that fold under all, down to the bottom, or to the top of the round button where it shows over the panel. `AppearanceLayout` puts the switches of Appearance over its rows, and `RoomButton` has the texts of the switch that hides the room button, its times and how far a finger held still may move.
+  and the parts that fold under all, down to the bottom, or to the top of the round button where it shows over the panel. `AppearanceLayout` puts the switches of Appearance over its rows, the background and the border last, under a title that folds them, and `RoomButton` has the texts of the switch that hides the room button, its times and how far a finger held still may move.
   `AltoKeyboardLayout` lays the 61 `AltoKeyCap`s of the Alto's Microswitch keyboard out in its five rows,
   each key where Xerox's KeyTest draws it for the Alto I (`KeyTestAlto1.asm` of `Indigo/AltoSource/KEYTEST.DM!1` in the CHM archive), the bottom blank key labelled SWAT, frames Abort right of the space bar and tells the keys a
   point holds: the key under it, or left shift and SWAT together on Abort, the chord the Alto OS reads as an abort.
