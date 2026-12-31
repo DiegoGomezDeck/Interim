@@ -63,6 +63,12 @@ listSnapshots() {
    "${root}/tools/list-restricted.sh" "${site}/restricted" 'snapshots/*.snapshot' > "${site}/snapshots.json"
 }
 
+listFiles() {
+   local list="${site}.sha256"
+   (cd "${site}" && find . -type f | sed 's|^\./||' | LC_ALL=C sort | tr '\n' '\0' | xargs -0 shasum -a 256) > "${list}"
+   mv "${list}" "${site}/files.sha256"
+}
+
 prepareSite() {
    copyPage
    markPagesAsPublic
@@ -72,6 +78,7 @@ prepareSite() {
    namedPaths 'trident[0-7]' | compressRestricted
    savedSnapshots | copyRestricted
    listSnapshots
+   listFiles
    chmod -R a+rX "${site}"
 }
 

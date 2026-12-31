@@ -79,7 +79,8 @@ makeBuild new
 touch -t 202601020304 "${APP}/room.html"
 before="$(contentOf "${BUILD}")"
 assertEquals "published" "$(publish "")" "publish-page asks nothing when it deletes nothing"
-assertEquals "help/games.html
+assertEquals "files.sha256
+help/games.html
 index.html
 restricted/backgrounds/byte.jpg
 restricted/contralto2/ROM/AltoII/U55
@@ -105,6 +106,8 @@ assertEquals "<p>games" "$(published help/games.html)" "publish-page leaves the 
 assertEquals "$(modified "${APP}/room.html")" "$(modified "${SITE}/room.html")" "publish-page keeps the date of a page it marks, so that rsync sends it again only when it changes"
 assertEquals "trident" "$(gzip -dc "${SITE}/restricted/disks/trident/spruce.dsk300.gz")" "publish-page compresses the Trident packs, as the page fetches them"
 assertEquals '["snapshots/ready.snapshot"]' "$(published snapshots.json)" "publish-page lists the snapshots it sent, not those named and never saved"
+assertEquals "$(filesOf "${SITE}" | grep -vxF files.sha256)" "$(cut -c67- "${SITE}/files.sha256" 2> /dev/null || true)" "publish-page lists every other file of the site, so that it can be copied"
+assertEquals "checked" "$( (cd "${SITE}" && shasum -a 256 -c files.sha256) > /dev/null 2>&1 && echo checked || echo different)" "publish-page lists each file with its SHA-256"
 assertNothingFound "$(find "${SITE}" ! -perm -o+r)" "publish-page lets the web server read every file"
 assertEquals "${before}" "$(contentOf "${BUILD}")" "publish-page leaves the build and the resources as they were"
 
