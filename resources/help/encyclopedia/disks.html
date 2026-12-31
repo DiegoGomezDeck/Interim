@@ -1,0 +1,72 @@
+<p class="tab">The disks</p>
+<article>
+  <header class="hero">
+    <div>
+      <h1>The disks</h1>
+      <p class="lede">The 1970s. An Alto belonged to nobody. The disk was yours: with your name on it, you put it in any Alto, and that was your computer.</p>
+      <p><a class="demo" href="room.html?room=runs/bcpl.json" target="_blank">A disk of a programmer</a></p>
+    </div>
+    <figure><img src="encyclopedia/pictures/disk-model.png" width="800" height="650" alt="The top of an Alto with its drive drawn out, a round white pack inside it, and a white switch and the name Diablo on its front"/><figcaption>The Diablo 31 of an Alto, drawn out, with its pack, in our model in 3D. To change the pack its door was enough.</figcaption></figure>
+  </header>
+  <dl class="facts">
+    <div><dt>The drive of each Alto</dt><dd>Diablo 31, by Diablo Systems</dd></div>
+    <div><dt>A pack holds</dt><dd>Two and a half megabytes</dd></div>
+    <div><dt>It turns</dt><dd>25 times a second</dd></div>
+    <div><dt>With twice as much</dt><dd>Diablo 44: one disk that comes out and one that does not</dd></div>
+    <div><dt>For the servers</dt><dd>Tridents of 80 and 300 megabytes, by CalComp</dd></div>
+  </dl>
+  <nav class="parts" aria-label="Parts of this entry"><a href="#yours">Yours</a><a href="#fingerprint">A fingerprint</a><a href="#ear">By ear</a><a href="#page">I am page 17</a><a href="#large">The large ones</a><a href="#saved">The ones that were saved</a><a href="#try">To try</a><a href="#read">To read</a></nav>
+  <section id="yours">
+    <h2>Yours</h2>
+    <p>“To do anything with an Alto, you must have a disk pack”, says the guide for those who do not program. It was yellow or white, round, some 15 inches wide and 2 high, and you asked a secretary for one. You copied on it the programs that you needed, in two minutes, from the disk of another. Then you put a paper with your name under the plastic of its edge.</p>
+    <p>From that day you could take it to any Alto. If one broke down, you took your disk to the next. So the boys and girls who came to PARC to learn Smalltalk, and might be away for days, found their work as it was:</p>
+    <blockquote><p>From the time your session ended, everything, including the bits on the screen, was saved onto a removable disk pack. When you returned and reloaded your disk into an Alto, everything was restored, allowing students to resume their plans with minimal cognitive disruption.</p><footer>Dan Ingalls, The Evolution of Smalltalk, 2020, section 2.10</footer></blockquote>
+  </section>
+  <section id="fingerprint">
+    <h2>A fingerprint</h2>
+    <p>Inside the pack there is one plate of aluminum, with something like rust on both sides. The heads that read it do not touch it: they fly on the air that the plate drags along, at 70 millionths of an inch. The manual of the drive asks to keep it clean, and says why: that is less than the thickness of a fingerprint.</p>
+    <p>So there was a small ceremony. You pushed the pack in, closed the door and moved a white switch to RUN. The plate took 50 seconds to come up to its speed, and only then the heads came down and the yellow light went on.</p>
+  </section>
+  <section id="ear">
+    <h2>By ear</h2>
+    <p>The drive has four square lights, and none of them says that it is working. For that there was the ear. “You should hear the disk rattle”, says a primer for beginners on how to start an Alto. The rattle is the arm of the heads, that jumps from track to track: 15 thousandths of a second to the next one, 135 from one end to the other.</p>
+    <p>The ear told also when things went badly. In the list of the signs of a sick disk there is this one: “You hear a funny buzzing noise from the disk for a couple of seconds, after which the service you are using breaks in some way.”</p>
+  </section>
+  <section id="page">
+    <h2>I am page 17</h2>
+    <p>A disk with a few bad points could lose everything, if they fell on the list of the files. On an Alto that list can be lost. Each piece of the disk, 512 letters, has beside it a label that says what it is:</p>
+    <blockquote><p>I am now serving as page 17 of file number 34152.</p><footer>Thacker, McCreight, Lampson, Sproull and Boggs, Alto: A Personal Computer, CSL 79-11, page 25</footer></blockquote>
+    <p>So a program can walk over the whole disk, read each label, and put the files together again. It is the Scavenger. It took about a minute, and the guide advises it once a month. What it could not place it left in a file called Garbage.$, and if it had nothing to say, it told you that you had a beautiful disk.</p>
+  </section>
+  <section id="large">
+    <h2>The large ones</h2>
+    <p>Two and a half megabytes “sounds like a lot”, says an introduction of 1978, but with the system and the programs “it starts to dwindle rapidly”. For what did not fit there was a server on the <a class="entry" href="encyclopedia.html?entry=ethernet">Ethernet</a>: an Alto too, with one to eight Tridents, and hundreds of times the space of a pack. The one of PARC was called Ivy. The program was the Interim File System, “as improved facilities are under development”. In 1984 it still had versions.</p>
+    <p>At most sites the files were copied each night on a second disk. And the Tridents were loud: in 1978 the newsletter of the Altos asks who wants a box that hushes them, in the color of an Alto. By then Xerox had some 500 of the T-80.</p>
+  </section>
+  <section id="saved">
+    <h2>The ones that were saved</h2>
+    <p>When the people of the Altos left PARC, the machines and the packs were thrown away. Somebody there heard of it at the last hour, and took some out of the dumpsters. Others turned up in a shop of old electronics. Ingalls counts 121. Only one had Smalltalk-74, with its screen as it was left. It runs in Interim.</p>
+    <blockquote><p>How could we be so lucky?</p><footer>Dan Ingalls, The Evolution of Smalltalk, appendix A</footer></blockquote>
+  </section>
+  <section id="try">
+    <h2>To try</h2>
+    <ul>
+      <li><b>The Scavenger</b> is on the disk of the programmers in BCPL. Type <code>Scavenger</code>: it asks first whether you want to change disks, and whether it may alter yours.</li>
+      <li><b>A blank Trident</b>: with <code>tfu certify 1</code> an Alto writes and reads all of it, which takes about 13 minutes, as then.</li>
+      <li>Ivy, with its Trident, is in a room of the Lobby, Mail with Laurel and an IFS server.</li>
+      <li>In the card of an Alto, each drive says which pack it has. In the web you can put in one of yours.</li>
+    </ul>
+    <p><a class="demo" href="room.html?room=runs/bcpl.json" target="_blank">The disk with the Scavenger</a> <a class="demo" href="room.html?room=runs/trident-blank.json" target="_blank">The blank Trident</a></p>
+  </section>
+  <section id="read">
+    <h2>To read</h2>
+    <ul>
+      <li><a href="https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/xerox/alto/Alto_Users_Handbook_Sep79.pdf" target="_blank" rel="noopener">Alto User's Handbook</a>, September 1979: a new disk, on pages 3 and 4, and a sick one, on 9 and 10 of the guide for those who do not program (PDF)</li>
+      <li><a href="https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/diablo/disk/model_30/81502A_Series_30_Disk_Drives_Product_Description_Sep75.pdf" target="_blank" rel="noopener">Diablo Series 30 Disk Drives</a>, September 1975: the fingerprint and the switch (PDF)</li>
+      <li><a href="https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/xerox/parc/techReports/CSL-79-11_Alto_A_Personal_Computer.pdf" target="_blank" rel="noopener">Alto: A Personal Computer</a>, 1979: the labels (PDF)</li>
+      <li><a href="https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/xerox/alto/Whole_ALTO_World_Newsletter_1977-1980.pdf" target="_blank" rel="noopener">The Whole Alto World Newsletter</a>, 1977 to 1980: the boxes, in March and April of 1978 (PDF)</li>
+      <li><a href="https://doi.org/10.1145/3386335" target="_blank" rel="noopener">The Evolution of Smalltalk</a>, by Dan Ingalls, 2020: the packs that were saved, in appendix A</li>
+    </ul>
+    <p class="small">The model in 3D is ours. The people named here are in <a class="entry" href="encyclopedia.html?entry=people">People</a>.</p>
+  </section>
+</article>
