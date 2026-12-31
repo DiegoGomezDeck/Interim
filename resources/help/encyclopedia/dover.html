@@ -1,0 +1,76 @@
+<p class="tab">The Dover</p>
+<article>
+  <header class="hero">
+    <div>
+      <h1>The Dover</h1>
+      <p class="lede">The late 1970s. A laser printer made from an old copier, that printed a page each second. An Alto drew each page while the paper was already on its way.</p>
+      <p><a class="demo" href="room.html?room=runs/spruce-print.json" target="_blank">Print a page</a></p>
+    </div>
+    <figure><img src="encyclopedia/pictures/dover-model.png" width="860" height="700" alt="A large gray box on wheels with two blue doors, a small panel on top, and at its right end a feeder with a pile of paper"/><figcaption>The Dover, in our model in 3D. The paper goes in at this end.</figcaption></figure>
+  </header>
+  <dl class="facts">
+    <div><dt>Made by</dt><dd>A team of PARC and other groups of Xerox, led by John Ellenby</dd></div>
+    <div><dt>Out of</dt><dd>A Xerox 7000, a copier of 1,250 pounds</dd></div>
+    <div><dt>Speed</dt><dd>One page each second</dd></div>
+    <div><dt>Points</dt><dd>384 to the inch</dd></div>
+    <div><dt>How many</dt><dd>35</dd></div>
+  </dl>
+  <nav class="parts" aria-label="Parts of this entry"><a href="#mistake">A lucky mistake</a><a href="#roof">Over the roofs</a><a href="#many">One for everyone</a><a href="#second">A second for a page</a><a href="#names">Clover and Turkey</a><a href="#scrap">For scrap</a><a href="#try">To try</a><a href="#read">To read</a></nav>
+  <section id="mistake">
+    <h2>A lucky mistake</h2>
+    <p>A copier has a drum that light can write on. Gary Starkweather's idea was to write on it with a laser, moved by a computer, in place of the light of a page. But the laser that could be trusted was red, and the drums of the copiers did not see red.</p>
+    <p>One did. In the Xerox 7000 the optics that made a copy smaller were so poor that they needed a drum with more sense for light. Xerox was making such a drum for another copier, and put it in, in a hurry, to save the project. That drum saw red.</p>
+  </section>
+  <section id="roof">
+    <h2>Over the roofs</h2>
+    <p>Around 1973 the printer was in one building of PARC and the computers in another, a kilometer away, with an expressway between them where no cable could go. Starkweather bought four telescopes for astronomers and put two on each roof. The pages went to the printer as flashes of a red laser. When it rained, the flat roofs moved, and he and a colleague went up at night with walkie-talkies to find the light again. Fog stopped it only one day in a year.</p>
+    <p>The printer that came next, EARS, was the one that all of PARC used. Ron Rider made for it a machine of thousands of chips that turned letters into points. There was only one.</p>
+  </section>
+  <section id="many">
+    <h2>One for everyone</h2>
+    <p>The Dover had to be simpler, so that there could be many. It was Ellenby who gave it its name. By then nobody wanted the 7000 any more, and its price in the warehouse was low:</p>
+    <blockquote><p>We could buy these things out of the warehouse for $700. […] It was made like a Sherman tank, it would just never break down.</p><footer>Gary Starkweather, talk of March 25, 1997, page 15</footer></blockquote>
+    <p>They took out the optics, the electronics and the relays, and put in a laser. In place of the thousands of chips of EARS, there was an Alto with a board of four cards more, called Orbit. The idea was of <a class="entry" href="encyclopedia.html?entry=lampson">Butler Lampson</a>, and Severo Ornstein, Jim Leung and Bob Sproull designed it.</p>
+    <figure><img src="encyclopedia/pictures/dover-model-tray.png" width="820" height="730" alt="The other end of the same gray box: a tray hangs from it, and a sheet of paper comes out of a slot"/><figcaption>The other end, where the pages come out. How high the tray hangs is by eye: we have found no picture of it on a Dover.</figcaption></figure>
+  </section>
+  <section id="second">
+    <h2>A second for a page</h2>
+    <p>A page has more than eleven million points. To keep them all, an Alto would need more than ten times the memory it was made with. And the paper does not wait: once the machine is moving, there is a page to write each second.</p>
+    <p>So the page never exists whole. Orbit has room for a strip of 16 lines, twice. While the laser writes one strip, the Alto puts the pieces of the letters into the other, and then they change places, about 200 times for each page. The guide for programmers said it so:</p>
+    <blockquote><p>Orbit's task is to prepare the raster describing each band faster than the ROS yanks band rasters away in order to print them!</p><footer>Programmer's Guide to Orbit, the ROS Adapter, and the Dover Printer, April 1978, page 3. The ROS is the laser and what moves it</footer></blockquote>
+    <p>That is why it was good with text and poor with photographs. Large black areas came out badly too.</p>
+  </section>
+  <section id="names">
+    <h2>Clover and Turkey</h2>
+    <p>A program sent its pages over the Ethernet to the Alto of the printer, where Spruce, by Sproull and Dan Swinehart, kept them and printed them in turn. Each printer had a name. In 1979 the handbook of the Alto gave four of Palo Alto: Clover, Menlo, Daisy and Turkey. And the last page came out first, so that the pile was in order.</p>
+    <p>The fonts of Clover were found on one of its disks, and Interim prints with them.</p>
+  </section>
+  <section id="scrap">
+    <h2>For scrap</h2>
+    <p>There were 25,000 of those copiers that nobody rented any more, says Starkweather, and he and others proposed to sell them as printers. For one or two thousand dollars each would be as new. Xerox did not do it.</p>
+    <blockquote><p>These machines ended being cut up for scrap in the Los Angeles warehouse and never saw the light of day as a product. Too bad.</p><footer>Gary Starkweather, on the same page</footer></blockquote>
+    <p>Some Dovers left PARC. MIT had one, and there was one in the Capitol, as the entry of <a class="entry" href="encyclopedia.html?entry=bravo">Bravo</a> tells.</p>
+  </section>
+  <section id="try">
+    <h2>To try</h2>
+    <ul>
+      <li><b>Spruce</b> prints one page with a cross, made to put the machine straight.</li>
+      <li><b>OrbitTest</b> tries the board, with the tests that Sproull wrote.</li>
+      <li><b>A Font Sampler</b> prints the fonts of Clover.</li>
+      <li>To print a document of yours, open in the Lobby the room where Bravo prints on the laser printer: two Altos, the Ethernet, and a Dover.</li>
+    </ul>
+    <p><a class="demo" href="room.html?room=runs/spruce-print.json" target="_blank">Spruce</a> <a class="demo" href="room.html?room=runs/orbittest.json" target="_blank">OrbitTest</a> <a class="demo" href="room.html?room=runs/font-sampler.json" target="_blank">A Font Sampler</a></p>
+  </section>
+  <section id="read">
+    <h2>To read</h2>
+    <ul>
+      <li><a href="https://archive.computerhistory.org/resources/access/text/2017/10/102738575-05-01-acc.pdf" target="_blank" rel="noopener">Birth of the laser print</a>, a talk by Gary Starkweather, 1997: the drum, the roofs, the Dover and the scrap (PDF)</li>
+      <li><a href="https://xeroxparcarchive.computerhistory.org/indigo/spruce/documents/.orbitguide.press!1.pdf" target="_blank" rel="noopener">Programmer's Guide to Orbit, the ROS Adapter, and the Dover Printer</a>, by Bob Sproull and Dan Swinehart, April 14, 1978 (PDF)</li>
+      <li><a href="https://archive.computerhistory.org/resources/access/text/2023/09/102792878-05-01-acc.pdf" target="_blank" rel="noopener">Oral history of Ronald Rider</a>, by Bob Sproull, 2023: EARS, and why it had to be a 7000 (PDF)</li>
+      <li><a href="https://xeroxalto.computerhistory.org/Indigo/Spruce/documents/PrintingAtParc.dm!1_/.printing.bravo.html" target="_blank" rel="noopener">Printing at Palo Alto</a>, May 11, 1978: all the printers they had</li>
+      <li><a href="https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/xerox/dover/dover.pdf" target="_blank" rel="noopener">The papers of the technicians</a>: what was taken out and put in, and the manuals of the 7000 (PDF, 32 MB)</li>
+      <li><a href="https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/xerox/alto/Alto_Users_Handbook_Sep79.pdf" target="_blank" rel="noopener">Alto User's Handbook</a>, September 1979, section 7.2 of the Non-programmer's Guide (PDF)</li>
+    </ul>
+    <p class="small">The model in 3D is ours. The people named here are in <a class="entry" href="encyclopedia.html?entry=people">People</a>.</p>
+  </section>
+</article>
