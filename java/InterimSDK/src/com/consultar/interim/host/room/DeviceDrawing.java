@@ -68,6 +68,7 @@ public class DeviceDrawing {
       drawing.add(new PageRect(280, 136, 40, 30), 4, GlobalMembersDeviceDrawing.PACK, GlobalMembersDeviceDrawing.THIN);
       drawing.add(new PageRect(470, 230, 60, 22), 4, GlobalMembersDeviceDrawing.CHARCOAL, 0);
       drawing.add(new PageRect(540, 232, 18, 18), 3, GlobalMembersDeviceDrawing.RED, GlobalMembersDeviceDrawing.THIN);
+      drawing.addLamp(new PagePoint(440, 241), 10);
       return drawing;
    }
 

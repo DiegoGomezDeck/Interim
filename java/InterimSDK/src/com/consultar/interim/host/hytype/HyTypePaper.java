@@ -9,18 +9,19 @@ import com.consultar.interim.words.Conversions;
 
 public class HyTypePaper {
 
-   private static final int DOTS_PER_INCH     = 350;
-   private static final int UNITS_PER_INCH    = 48;
-   private static final int SHEET_INCHES      = 11;
-   private static final int SHEET_UNITS       = HyTypePaper.SHEET_INCHES * HyTypePaper.UNITS_PER_INCH;
-   private static final int FIRST_LINE        = HyTypePaper.UNITS_PER_INCH;
-   private static final int CARRIAGE_PER_INCH = 60;
-   private static final int LEFT_EDGE         = HyTypePaper.CARRIAGE_PER_INCH;
-   private static final int WORD_BITS         = 16;
-   private static final int LEFTMOST_BIT      = 0100000;
-   private static final int ROWS              = PrintedPage.SCANLINE_WORDS * HyTypePaper.WORD_BITS;
-   private static final int TOP_EDGE          = (HyTypePaper.ROWS - HyTypePaper.SHEET_INCHES * HyTypePaper.DOTS_PER_INCH) / 2;
-   private static final int SPREAD_DOTS       = 3;
+   private static final int    DOTS_PER_INCH      = 350;
+   private static final int    UNITS_PER_INCH     = 48;
+   private static final int    SHEET_INCHES       = 11;
+   private static final double SHEET_WIDTH_INCHES = 8.5;
+   private static final int    SHEET_UNITS        = HyTypePaper.SHEET_INCHES * HyTypePaper.UNITS_PER_INCH;
+   private static final int    FIRST_LINE         = HyTypePaper.UNITS_PER_INCH;
+   private static final int    CARRIAGE_PER_INCH  = 60;
+   private static final int    LEFT_EDGE          = HyTypePaper.CARRIAGE_PER_INCH;
+   private static final int    WORD_BITS          = 16;
+   private static final int    LEFTMOST_BIT       = 0100000;
+   private static final int    ROWS               = PrintedPage.SCANLINE_WORDS * HyTypePaper.WORD_BITS;
+   private static final int    TOP_EDGE           = (HyTypePaper.ROWS - HyTypePaper.SHEET_INCHES * HyTypePaper.DOTS_PER_INCH) / 2;
+   private static final int    SPREAD_DOTS        = 3;
 
    private NoPageSink        _noPageSink;
    private PageSink          _pageSink;
@@ -74,6 +75,18 @@ public class HyTypePaper {
       while (_line >= HyTypePaper.SHEET_UNITS) {
          ejectSheet();
       }
+   }
+
+   public final boolean isOutAfter(int displacement) {
+      return _line + displacement >= HyTypePaper.SHEET_UNITS;
+   }
+
+   public final double partFed() {
+      return (double) _line / HyTypePaper.SHEET_UNITS;
+   }
+
+   public static double partAcross(int carriage) {
+      return (carriage - HyTypePaper.LEFT_EDGE) / (HyTypePaper.CARRIAGE_PER_INCH * HyTypePaper.SHEET_WIDTH_INCHES);
    }
 
    public final void strike(int character, int carriage, int spread) {

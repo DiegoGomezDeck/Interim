@@ -490,6 +490,25 @@ public class RoomStage {
       return sheets;
    }
 
+   public final List<TypingPlace> typingPlaces() {
+      ArrayList<TypingPlace> places = new ArrayList<>();
+      if (!drawsAltosAt(_stop) || !wiringAt(_stop).hasDrawnDevices()) {
+         return places;
+      }
+      final ScreenPlacement placed = placement();
+      for (int machine = 0; machine < _machines; machine++) {
+         final PageRect monitor = placed.framesOf(machine).monitor();
+         double         ceiling = monitor.minY();
+         for (final DrawnDevice device : new DeviceRack(monitor, devicesOnTheRackOf(machine), _page.rect()).devices()) {
+            if (device.device().kind() == DeviceKind.HYTYPE) {
+               places.add(new TypingPlace(machine, device.frame(), ceiling));
+            }
+            ceiling = device.name().maxY();
+         }
+      }
+      return places;
+   }
+
    public final RoomSchematic schematic() {
       return schematicOf(wiringAt(_stop), placement(), _stop);
    }

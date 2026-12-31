@@ -12,14 +12,15 @@ public class AltoLights {
    public static final int     LOUDSPEAKER   = 3;
    public static final int     FIRST_TRIDENT = 4;
    public static final int     DOVER         = AltoLights.FIRST_TRIDENT + AltoHardwareActivity.TRIDENT_DRIVES;
-   public static final int     COUNT         = AltoLights.DOVER + 1;
+   public static final int     HYTYPE        = AltoLights.DOVER + 1;
+   public static final int     COUNT         = AltoLights.HYTYPE + 1;
    private static final int    SOFT          = 010000;
    private static final int    LOUD          = 040000;
    private static final double DIM           = 0.6;
    private static final double HALF          = 0.8;
    private static final double WHOLE         = 1;
 
-   private DeviceWork[] _works = new DeviceWork[13];
+   private DeviceWork[] _works = new DeviceWork[14];
    private double       _volume;
 
    private static DeviceWork workOf(boolean isReading, boolean isWriting) {
@@ -71,7 +72,7 @@ public class AltoLights {
       case DOVER:
          return AltoLights.DOVER;
       case HYTYPE:
-         return AltoLights.NONE;
+         return AltoLights.HYTYPE;
       }
       return AltoLights.NONE;
    }

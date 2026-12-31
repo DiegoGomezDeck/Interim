@@ -22,6 +22,7 @@ public class HyTypePrinter implements UtilityPortDevice {
    private short       _utilout;
    private int         _carriage;
    private int         _strikes;
+   private HyTypeWork  _work;
 
    private static int displacementIn(short word) {
       final int magnitude = word & 0xFFFF & HyTypePrinter.MAGNITUDE;
@@ -32,24 +33,37 @@ public class HyTypePrinter implements UtilityPortDevice {
       return (word & 0xFFFF & strobe) != 0 && (_utilout & 0xFFFF & strobe) == 0;
    }
 
+   private void rest() {
+      _work.carriageAt(HyTypePaper.partAcross(_carriage));
+      _work.paperAt(_paper.partFed());
+      _work.startFrame();
+   }
+
    private void restore() {
       _carriage = 0;
       _strikes  = 0;
+      _work.carriageAt(HyTypePaper.partAcross(_carriage));
    }
 
    private void moveCarriage(int displacement) {
       _carriage += displacement;
       _strikes   = 0;
+      _work.carriageAt(HyTypePaper.partAcross(_carriage));
    }
 
    private void feedPaper(int displacement) {
+      if (_paper.isOutAfter(displacement)) {
+         _work.takeNewSheet();
+      }
       _paper.feed(displacement);
       _strikes = 0;
+      _work.paperAt(_paper.partFed());
    }
 
    private void print(int character) {
       _paper.strike(character, _carriage, Math.min(_strikes, HyTypePrinter.BLACKEST));
       _strikes++;
+      _work.struck();
    }
 
    public HyTypePrinter() {
@@ -57,6 +71,8 @@ public class HyTypePrinter implements UtilityPortDevice {
       _utilout  = (short) 0;
       _carriage = 0;
       _strikes  = 0;
+      _work     = new HyTypeWork();
+      rest();
    }
 
    // public HyTypePrinter(final HyTypePrinter unused1) { /* no implementation */ }
@@ -89,6 +105,14 @@ public class HyTypePrinter implements UtilityPortDevice {
       return HyTypePrinter.READY_WITHOUT_CHECK;
    }
 
+   public final HyTypeWork work() {
+      return _work;
+   }
+
+   public final void startFrame() {
+      _work.startFrame();
+   }
+
    public final void saveTo(SnapshotWriter writer) {
       _paper.saveTo(writer);
       writer.writeWord("UTILOUT", _utilout);
@@ -101,6 +125,7 @@ public class HyTypePrinter implements UtilityPortDevice {
       _utilout  = reader.readWord("UTILOUT", _utilout);
       _carriage = reader.readInt("carriage", _carriage);
       _strikes  = reader.readInt("strikes", _strikes);
+      rest();
    }
 
    public void dispose() {

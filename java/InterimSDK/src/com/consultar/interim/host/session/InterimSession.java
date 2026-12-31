@@ -9,6 +9,7 @@ import com.consultar.interim.disk.DiskUnit;
 import com.consultar.interim.dover.PrintedPage;
 import com.consultar.interim.ethernet.EthernetTransceiver;
 import com.consultar.interim.host.hytype.HyTypePrinter;
+import com.consultar.interim.host.hytype.HyTypeWork;
 import com.consultar.interim.host.input.HostPointer;
 import com.consultar.interim.host.room.CycledMachine;
 import com.consultar.interim.host.room.FocusableMachine;
@@ -39,6 +40,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
    private boolean                          _hasAudioDAC;
    private boolean                          _hasLoudspeaker;
    private HyTypePrinter                    _hyTypePrinter;
+   private final HyTypeWork                 _noTyping;
    private NoEthernetCable                  _noCable;
    private EthernetCable                    _cable;
    private PoweredTransceiver               _transceiver;
@@ -127,6 +129,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
       _hasAudioDAC        = false;
       _hasLoudspeaker     = false;
       _hyTypePrinter      = null;
+      _noTyping           = new HyTypeWork();
       _noCable            = new NoEthernetCable();
       _cable              = _noCable;
       _transceiver        = null;
@@ -224,6 +227,10 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
       return _printTray;
    }
 
+   public final HyTypeWork typing() {
+      return _hyTypePrinter != null ? _hyTypePrinter.work() : _noTyping;
+   }
+
    public final void putBackInPrintTray(final PrintedPage page) {
       _printTray.putBack(page);
    }
@@ -280,6 +287,9 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
       measureSpeed(_frameStartMillis);
       _host.showActivity(_powered.activity(), _powered.alto().isHalted());
       _powered.activity().startFrame();
+      if (_hyTypePrinter != null) {
+         _hyTypePrinter.startFrame();
+      }
       showHaltOnce(_haltedAtFrameStart);
    }
 
