@@ -1,0 +1,75 @@
+<p class="tab">Ethernet</p>
+<article>
+  <header class="hero">
+    <div>
+      <h1>Ethernet</h1>
+      <p class="lede">1973. One cable along the hall, that joined all the Altos, with nobody in charge of it. Each one speaks when there is silence. Its name is still on the cables of homes and offices.</p>
+      <p><a class="demo" href="room.html?room=runs/netboot-games.json" target="_blank">Games that came over the cable</a></p>
+    </div>
+    <figure><img src="encyclopedia/pictures/ethernet-cable.png" width="1120" height="320" alt="Three times the same cable, with a small box for each of two Altos: black, then with a light blue line, then with a red one"/><figcaption>The cable of a room of Interim: in silence, with a packet that goes from 102 to 101, and with a collision. The colors are ours.</figcaption></figure>
+  </header>
+  <dl class="facts">
+    <div><dt>Made by</dt><dd>Bob Metcalfe and David Boggs, with Butler Lampson and Chuck Thacker</dd></div>
+    <div><dt>Its name</dt><dd>May 22, 1973</dd></div>
+    <div><dt>Speed</dt><dd>2.94 million bits a second</dd></div>
+    <div><dt>Altos on a cable</dt><dd>Up to 256</dd></div>
+    <div><dt>After</dt><dd>A standard of three companies, and then of everybody</dd></div>
+  </dl>
+  <nav class="parts" aria-label="Parts of this entry"><a href="#couch">On a couch</a><a href="#basement">In the basement</a><a href="#name">What does not exist</a><a href="#talk">How they speak</a><a href="#clock">Why 2.94</a><a href="#hear">Everyone hears</a><a href="#after">After</a><a href="#try">To try</a><a href="#read">To read</a></nav>
+  <section id="couch">
+    <h2>On a couch</h2>
+    <p>In 1972 Bob Metcalfe could not sleep. He was in Washington, on the couch of a friend, and still on the time of California. To fall asleep he took from the shelf the papers of a conference of 1970, and in them he found one by Norm Abramson on ALOHA, a network of the University of Hawaii that worked by radio.</p>
+    <p>There, each terminal sent when it wanted. If two sent at once, both messages were lost, and each waited a while, by chance, before sending again. Metcalfe found that its mathematics supposed too much, made his own, and they became a chapter of the thesis that Harvard then accepted. And he got PARC to send him to Hawaii for a month.</p>
+  </section>
+  <section id="basement">
+    <h2>In the basement</h2>
+    <p>PARC was about to have an Alto on each desk, and began to make its first laser printer, the one before <a class="entry" href="encyclopedia.html?entry=dover">the Dover</a>, which wanted a page each second. Metcalfe took a thousand feet of cable to the basement, to see if bits came out at the other end. He was fighting with the connectors when a student of Stanford, who had put on a lot of them, saw him:</p>
+    <blockquote><p>He saw me trying to put the connectors on the cable and he said, “I know how to do that, let me do it.” […] In that moment we became buds. Boggs and I formed our partnership right there.</p><footer>Bob Metcalfe, oral history of 2006, page 25</footer></blockquote>
+    <p>The cable was that of television, because of David Liddle. He had put in cable television as a student, and knew a clamp that bites through the cable without cutting it. With it a new Alto could join while the others went on working. Tat Lam made the small boxes, the transceivers, that put the bits on the cable.</p>
+  </section>
+  <section id="name">
+    <h2>What does not exist</h2>
+    <p>At first they called it the Alto ALOHA Network. But it was not only for Altos, and it did not have to be a cable. Metcalfe remembered the ether of the old physics: something that was everywhere, did nothing, and carried the light from the Sun. An experiment had shown that there is no such thing, so the name was free. The paper of 1975 says it with a smile:</p>
+    <blockquote><p>Ethernet is named for the historical luminiferous ether through which electromagnetic radiations were once alleged to propagate.</p><footer>Metcalfe and Boggs, Ethernet, CSL 75-7, November 1975</footer></blockquote>
+  </section>
+  <section id="talk">
+    <h2>How they speak</h2>
+    <p>It goes as at a table with friends. If somebody speaks, you wait. If there is silence, you speak. If two begin at once, both stop, and each waits a while, by chance, so that they do not begin together again. If it happens once more, the wait may be twice as long. So the more they have to say, the more patient they are.</p>
+    <p>Nobody gives the turn, so there is nothing in the middle that can break. And nobody promises that a packet arrives: “packets are delivered only with high probability”, says the Hardware Manual. If it matters, it is the programs that ask for it again.</p>
+  </section>
+  <section id="clock">
+    <h2>Why 2.94</h2>
+    <p>It is an odd number, and there is a reason. The board for the Alto was full, and there was no room for a clock. But one of its pins had the clock of the Alto itself, which ticks each 170 billionths of a second. With two ticks for each bit, that gives 2.94 million bits a second.</p>
+    <blockquote><p>I refuse to round.</p><footer>Bob Metcalfe, page 29: the 0.06 that it takes to make it 3 was faster than the lines of the ARPANET, the network between cities</footer></blockquote>
+  </section>
+  <section id="hear">
+    <h2>Everyone hears</h2>
+    <p>Each packet goes past every Alto, and each takes those with its own number. That number was made with wires on the back of the machine. Number 0 is for everybody. An Alto that says that it is 0 takes all the packets, also those for others, and the manual has a word for it: promiscuous. Networks still use it.</p>
+    <figure><img src="encyclopedia/pictures/ethernet-packets.png" width="606" height="202" alt="The screen of EtherWatch, of April 11, 1979: a line for each packet, with columns for To, From, Length and six numbers"/><figcaption>EtherWatch on Alto 103, in Interim. 101 and 102 play Maze War, and it sees each packet.</figcaption></figure>
+    <p>What went over it was new too: a program for an Alto with an empty disk, a letter, a page for the printer, a shot in a maze.</p>
+  </section>
+  <section id="after">
+    <h2>After</h2>
+    <p>In 1975 there were a hundred machines on a kilometer of cable. Later Xerox, with Digital and Intel, made of it a standard for everyone, at 10 million bits a second. Metcalfe had left in 1979 to found 3Com, which sold it for the small computers. The thick cable went away, and then the collisions. The name stayed, and so did the packets with the address first.</p>
+  </section>
+  <section id="try">
+    <h2>To try</h2>
+    <ul>
+      <li>These need several Altos, so they are rooms of the Lobby: Maze War on an Ethernet cable, a silent observer on the cable, and an Alto that loads programs from the network. Each packet lights the cable.</li>
+      <li><b>The games</b> of the demo are files that an Alto asked for over the cable, to start with no disk. Here they come on a pack.</li>
+      <li><b>BOUNCE</b>, a ball that never stops, is by Metcalfe.</li>
+    </ul>
+    <p><a class="demo" href="room.html?room=runs/netboot-games.json" target="_blank">The games</a> <a class="demo" href="room.html?room=runs/bounce.json" target="_blank">BOUNCE</a></p>
+  </section>
+  <section id="read">
+    <h2>To read</h2>
+    <ul>
+      <li><a href="https://archive.computerhistory.org/resources/access/text/2013/05/102657995-05-01-acc.pdf" target="_blank" rel="noopener">Oral history of Robert Metcalfe</a>, by Len Shustek, 2006 and 2007: the couch, the basement, the name and the clock, on pages 22 to 30 (PDF)</li>
+      <li><a href="https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/xerox/parc/techReports/CSL-75-7_Ethernet_Distributed_Packet_Switching_for_Local_Computer_Networks.pdf" target="_blank" rel="noopener">Ethernet: Distributed Packet Switching for Local Computer Networks</a>, by Metcalfe and Boggs, November 1975 (PDF)</li>
+      <li><a href="https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/xerox/parc/techReports/OPD-T8102_Evolution_of_the_Ethernet_Sep81.pdf" target="_blank" rel="noopener">Evolution of the Ethernet Local Computer Network</a>, 1981: from the cable of PARC to the standard (PDF)</li>
+      <li><a href="https://xeroxalto.computerhistory.org/_cd8_/altodocs/.altohardware.press!2.pdf" target="_blank" rel="noopener">Alto Hardware Manual</a>, section 7 (PDF)</li>
+      <li><a href="https://www.righto.com/2018/01/xerox-altos-3-mbs-ethernet-building.html" target="_blank" rel="noopener">A gateway for a real Alto today</a>, by Ken Shirriff, 2018, with photos of the clamp and of a transceiver inside</li>
+    </ul>
+    <p class="small">The people named here are in <a class="entry" href="encyclopedia.html?entry=people">People</a>.</p>
+  </section>
+</article>
