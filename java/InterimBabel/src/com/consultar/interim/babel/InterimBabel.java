@@ -24,7 +24,7 @@ public class InterimBabel {
    private static final String PLATFORM_PACKAGE = CORE_PACKAGE + ".platform";
    private static final Path   SDK_SOURCES      = Paths.get("java", "InterimSDK", "src");
 
-   private static final Set<String> WITH_THREADS_OF_THE_PLATFORM = Set.of("audio/LockedAudioSink", "hardwaresound/LockedHardwareNoises",
+   private static final Set<String> WITH_THREADS_OF_THE_PLATFORM = Set.of("audio/LockedAudioSink", "audio/LockedRoomSpeakers", "audio/LockedSpeaker", "hardwaresound/LockedHardwareNoises",
          "hardwaresound/LockedHardwareSound", "log/RoomLog", "room/AltoThreads", "room/FrameTimers", "room/LaneLock", "room/LaneLocks", "room/LaneThread", "room/LaneThreads", "room/TurnBell");
    private static final Set<String> WITH_RANDOM_OF_THE_PLATFORM  = Set.of("session/DeviceRandomSource");
    private static final Set<String> WITH_BYTES_OF_AN_IMAGE       = Set.of("screen/EightPointsRGBA", "screen/ScreenRGBA");

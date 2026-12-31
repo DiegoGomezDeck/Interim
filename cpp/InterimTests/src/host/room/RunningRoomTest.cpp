@@ -1,16 +1,19 @@
 #include "doctest.h"
 
+#include "audio/Loudspeaker.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/MachineFocusSpy.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/RunningRoomRig.hpp"
+#include "fakes/UTILOUTMicrocodeFake.hpp"
 #include "input/AltoKey.hpp"
 
 #include <string>
 #include <vector>
 
 
-static const double MILLIS_OF_A_CALL = 600000;
+static const double         MILLIS_OF_A_CALL = 600000;
+static const unsigned short UTILOUT_9        = 0000100;
 
 TEST_CASE("RunningRoom steps every Alto of the room at each frame of its host") {
   RunningRoomRig rig(AltoIIPROMImagesFake::running());
@@ -76,6 +79,25 @@ TEST_CASE("RunningRoom of one Alto starts focused on it, so a run plays as it do
   RunningRoom          room(plan, { &only }, &speaker, &clock, &lock, &turns);
   room.input()->altoKeyDown(AltoKey::A);
   CHECK(only.runSession()->session()->input()->pacer()->isAnyKeyDown());
+}
+
+TEST_CASE("RunningRoom with no speaker of its own leaves each Alto the one it has, so the Alto that loses the focus is still heard") {
+  const PROMImagesFake proms = AltoIIPROMImagesFake::holding(UTILOUTMicrocodeFake());
+  const Room           plan  = RoomJSON::read("two.json", R"json({"name": "Two", "machines": [
+    {"label": "Left", "hostAddress": "101", "drive0": null}, {"label": "Right", "hostAddress": "102", "drive0": null}]})json");
+  MillisClockFake      host;
+  RoomClock            clock(&host);
+  RoomLockSpy          lock;
+  HostTurns            turns(plan.lanes());
+  AudioSinkSpy         leftSpeaker;
+  RunningMachineFake   left(plan.machine(0).run(), &proms, &clock, &lock);
+  RunningMachineFake   right(plan.machine(1).run(), &proms, &clock, &lock);
+  left.session()->connectAudioSink(&leftSpeaker);
+  left.session()->plugLoudspeaker();
+  RunningRoom          room(plan, { &left, &right }, &clock, &lock, &turns);
+  room.stage()->focus(1);
+  UTILOUTMicrocodeFake::storeAtUTILOUT(left.session()->machine(), UTILOUT_9);
+  CHECK(leftSpeaker.samples() == std::vector<unsigned short>({ Loudspeaker::PUSHED }));
 }
 
 TEST_CASE("RunningRoom gives the keys of its host to the Alto its stage focuses") {

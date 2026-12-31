@@ -17,6 +17,7 @@ class RoomFocus : public MachineFocus {
 private:
   const std::vector<FocusableMachine*> _machines;
   AudioSink* const                     _speaker;
+  const bool                           _movesTheSpeaker;
   NoAudioSink                          _silence;
   NoMachine                            _noMachine;
   FocusableMachine*                    _focused;
@@ -24,12 +25,16 @@ private:
 
   FocusableMachine* listener();
 
+  void connect(FocusableMachine* machine, AudioSink* sink) const;
+
   void focusOn(FocusableMachine* machine);
 
 protected:
   RoomFocus(const std::vector<FocusableMachine*>& machines, AudioSink* speaker, FocusableMachine* focused);
 
 public:
+  explicit RoomFocus(const std::vector<FocusableMachine*>& machines);
+
   RoomFocus(const std::vector<FocusableMachine*>& machines, AudioSink* speaker);
 
   RoomFocus(const RoomFocus&) = delete;

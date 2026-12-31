@@ -38,7 +38,11 @@ private:
 
   static RoomSessions sessionsOf(const std::vector<RunningMachine*>& machines);
 
+  void start();
+
 public:
+  RunningRoom(const Room& room, const std::vector<RunningMachine*>& machines, RoomClock* clock, RoomLock* lock, RoomRunner* runner);
+
   RunningRoom(const Room& room, const std::vector<RunningMachine*>& machines, AudioSink* speaker, RoomClock* clock, RoomLock* lock, RoomRunner* runner);
 
   ~RunningRoom();

@@ -3,9 +3,21 @@
 #include "SharedConversions.hpp"
 
 
+RoomFocus::RoomFocus(const std::vector<FocusableMachine*>& machines) :
+  _machines(machines),
+  _speaker(&_silence),
+  _movesTheSpeaker(false),
+  _silence(),
+  _noMachine(),
+  _focused(&_noMachine),
+  _isPaused(false)
+{
+}
+
 RoomFocus::RoomFocus(const std::vector<FocusableMachine*>& machines, AudioSink* speaker) :
   _machines(machines),
   _speaker(speaker),
+  _movesTheSpeaker(true),
   _silence(),
   _noMachine(),
   _focused(&_noMachine),
@@ -16,6 +28,7 @@ RoomFocus::RoomFocus(const std::vector<FocusableMachine*>& machines, AudioSink* 
 RoomFocus::RoomFocus(const std::vector<FocusableMachine*>& machines, AudioSink* speaker, FocusableMachine* focused) :
   _machines(machines),
   _speaker(speaker),
+  _movesTheSpeaker(true),
   _silence(),
   _noMachine(),
   _focused(focused),
@@ -34,9 +47,15 @@ void RoomFocus::overview() {
 
 void RoomFocus::focusOn(FocusableMachine* machine) {
   _focused->input()->pacer()->releaseAll();
-  _focused->connectAudioSink(&_silence);
+  connect(_focused, &_silence);
   _focused = machine;
-  _focused->connectAudioSink(_speaker);
+  connect(_focused, _speaker);
+}
+
+void RoomFocus::connect(FocusableMachine* machine, AudioSink* sink) const {
+  if (_movesTheSpeaker) {
+    machine->connectAudioSink(sink);
+  }
 }
 
 void RoomFocus::pause() {

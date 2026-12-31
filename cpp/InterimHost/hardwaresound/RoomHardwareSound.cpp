@@ -1,14 +1,12 @@
 #include "RoomHardwareSound.hpp"
 
 #include "SharedConversions.hpp"
-#include "hardwaresound/SoundMath.hpp"
 
 
 RoomHardwareSound::RoomHardwareSound(int altos, int framesPerSecond) :
   _waveforms(),
   _altos(),
-  _notChosen(SharedConversions::toFloat(SoundMath::decibels(NOT_CHOSEN))),
-  _focused(0),
+  _loudness(),
   _isOn(true),
   _areFansAndMotorsOn(true)
 {
@@ -28,7 +26,7 @@ HardwareNoiseSink* RoomHardwareSound::noisesOf(int alto) const {
 }
 
 void RoomHardwareSound::focus(int alto) {
-  _focused = alto;
+  _loudness.focus(alto);
 }
 
 void RoomHardwareSound::switchTo(bool on) {
@@ -50,14 +48,10 @@ bool RoomHardwareSound::areFansAndMotorsOn() const {
   return _areFansAndMotorsOn;
 }
 
-float RoomHardwareSound::loudnessOf(int alto) const {
-  return alto == _focused ? 1.0f : _notChosen;
-}
-
 float RoomHardwareSound::nextLevel() {
   float sum = 0;
   for (int alto = 0; alto < SharedConversions::toInt(_altos.size()); alto++) {
-    sum += _altos[SharedConversions::toIndex(alto)]->nextLevel() * loudnessOf(alto);
+    sum += _altos[SharedConversions::toIndex(alto)]->nextLevel() * _loudness.of(alto);
   }
   return _isOn ? sum : 0;
 }

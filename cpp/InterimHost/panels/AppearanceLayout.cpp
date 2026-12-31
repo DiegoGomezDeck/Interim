@@ -36,8 +36,12 @@ PageRect AppearanceLayout::hardwareSoundFrame() const {
   return rowUnder(wiringFrame(), HARDWARE_SOUND_HEIGHT);
 }
 
+PageRect AppearanceLayout::fansAndMotorsFrame() const {
+  return rowUnder(hardwareSoundFrame(), FANS_AND_MOTORS_HEIGHT);
+}
+
 PageRect AppearanceLayout::roomButtonFrame() const {
-  return rowUnder(hardwareSoundFrame(), ROOM_BUTTON_HEIGHT);
+  return rowUnder(fansAndMotorsFrame(), ROOM_BUTTON_HEIGHT);
 }
 
 PageRect AppearanceLayout::lookFrame(int look) const {

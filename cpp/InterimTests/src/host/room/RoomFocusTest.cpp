@@ -109,6 +109,23 @@ TEST_CASE("RoomFocus back in the overview from the second Alto of a room of two 
   CHECK_FALSE(second.isHeardThrough(&speaker));
 }
 
+TEST_CASE("RoomFocus with no speaker of its own leaves each Alto of a room of two the one it has, as the focus moves, so both are heard") {
+  FocusableMachineSpy first;
+  FocusableMachineSpy second;
+  AudioSinkSpy        firstSpeaker;
+  AudioSinkSpy        secondSpeaker;
+  RoomFocus           focus({ &first, &second });
+  first.connectAudioSink(&firstSpeaker);
+  second.connectAudioSink(&secondSpeaker);
+  focus.focus(0);
+  focus.focus(1);
+  typeInto(&focus);
+  CHECK(isIdle(&first));
+  CHECK_FALSE(isIdle(&second));
+  CHECK(first.isHeardThrough(&firstSpeaker));
+  CHECK(second.isHeardThrough(&secondSpeaker));
+}
+
 TEST_CASE("RoomFocus of one Alto starts with none focused, as with several: its host says which one is") {
   FocusableMachineSpy only;
   AudioSinkSpy        speaker;

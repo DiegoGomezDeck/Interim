@@ -115,10 +115,10 @@ image, which each platform has its own way for.
   the emulator's thread writes a `ResamplingAudioSink` and an audio device's thread renders it, in the blocks the
   device asks for, one at a time), for a host whose device pulls its frames on a thread of its own, as iOS's
   `AVAudioEngine` does; the web's `ScriptProcessorNode` runs on the page's thread and needs no lock.
-  `AudioSampleBatch` keeps the samples an Alto writes, each with its cycle, until cleared: a Web Worker running a
-  room's focused Alto sends them to the page at the end of each frame, and the page writes them into its
-  `ResamplingAudioSink`.
+  `AudioSampleBatch` keeps the samples an Alto writes, each with its cycle, until cleared: a Web Worker sends those of
+  each of its Altos to the page at the end of each frame, and the page writes them into its `RoomSpeakers`.
   `SoundMixer` adds several `SoundSource`s (Composite), within what a device can play.
+  `RoomSpeakers` has a `ResamplingAudioSink` for each Alto of a room and hears them all, the one with the focus 3 dB louder (`FocusLoudness`, which the hardware uses too). A host that uses it connects each session to its `speakerOf(alto)` once, and gives its `RoomFocus` or its `RunningRoom` no speaker: with one, only the focused Alto is heard. `LockedRoomSpeakers` and its `LockedSpeaker`s (Proxies) put it behind one lock.
 - Sound of the hardware (`hardwaresound/`): an `InterimSession` tells a `HardwareNoiseSink` (Observer, `connectNoises`) each `HardwareNoise` of its Alto with its cycle: that it runs and with how many Diablo packs, that it is
   switched off, a seek and the cylinders it crosses (`SeekNoises`, Adapter of the core's `SeekObserver`) and a strike of its HyType. `AltoHardwareSound` synthesizes from them, one level at a time, what a restored Alto was measured to sound like
   ([`sounds/`](../../sounds/README.md)): `FanSound` and `DiskSound` play their tones from a `Waveform` over a `ShapedNoise`, white noise with the level measured in each octave (`BandLevels`), and `NoiseBursts` the seeks, the heads that come down and the strikes.
@@ -148,7 +148,7 @@ image, which each platform has its own way for.
   input goes to, the `Pointer` that moves its mouse and the `AudioSink` it is heard through; `InterimSession` is one. `RoomFocus` holds which Alto of a room
   is focused: until it is told, none is, and the host's `input()` goes to `NoMachine` (Null Object), whose
   `PacedInput` no Alto reads, its `pointer()` is a `NoPointer`, and no Alto is heard; `focus(machine)`, the Alto's index in the room, gives the host's
-  `input()` and `pointer()` to that Alto only and connects the host's audio sink to it, the only Alto heard; the Alto it focused before
+  `input()` and `pointer()` to that Alto only and, if the host gave it an audio sink, connects it to that Alto, the only one heard; the Alto it focused before
   is connected to a `NoAudioSink`, silent, and its `InputPacer` releases every key, mouse button and keyset key the
   host held down on it (`releaseAll`), as if its keyboard and mouse were unplugged. `pause()` gives the input and the pointer to
   `NoMachine` again, releasing the same, until `resume()`;
