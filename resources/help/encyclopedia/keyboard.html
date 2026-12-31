@@ -1,0 +1,75 @@
+<p class="tab">The keyboard and the keyset</p>
+<article>
+  <header class="hero">
+    <div>
+      <h1>The keyboard and the keyset</h1>
+      <p class="lede">The Alto had two ways to write: one with all the keys, for both hands, and one with only five, for the hand that is not on the mouse. We still have the first.</p>
+      <p><a class="demo" href="room.html?room=runs/keytest.json" target="_blank">Press the keys</a></p>
+    </div>
+    <figure><img src="encyclopedia/pictures/keyboard-model.png" width="990" height="432" alt="A beige keyboard with light keys for the letters and dark ones around them, three of them blank"/><figcaption>The keyboard of an Alto II, in our model in 3D. Three keys have nothing written on them.</figcaption></figure>
+  </header>
+  <dl class="facts">
+    <div><dt>Keyboard</dt><dd>61 or 64 keys, of one of two makers</dd></div>
+    <div><dt>Keyset</dt><dd>Five keys, from the group of Douglas Engelbart</dd></div>
+    <div><dt>Each key</dt><dd>One bit of the memory: held or not</dd></div>
+    <div><dt>On its back</dt><dd>The button that starts the Alto</dd></div>
+    <div><dt>After</dt><dd>The keyboard went on. The keyset did not</dd></div>
+  </dl>
+  <nav class="parts" aria-label="Parts of this entry"><a href="#bits">A bit for each key</a><a href="#start">Keys to start it</a><a href="#blank">Blank keys</a><a href="#five">Five keys</a><a href="#maze">In the hallways</a><a href="#why">Why it went</a><a href="#try">To try</a><a href="#read">To read</a></nav>
+  <section id="bits">
+    <h2>A bit for each key</h2>
+    <p>Many keyboards send a letter when you press a key, and say nothing more. That of the Alto sends no letters. Each key is one bit in four words of the memory, which is 0 while the key is down and 1 while it is up. A program looks there whenever it wants to.</p>
+    <p>So it knows which keys are held, all of them at once, and for how long. It is the program that decides that shift with an <kbd>a</kbd> is a capital, and it could decide something else. In a game a key can mean “go on while I hold it”. KeyTest, the program of the demo, only paints in black each key that is down.</p>
+  </section>
+  <section id="start">
+    <h2>Keys to start it</h2>
+    <p>The button that starts the Alto is on the back of the keyboard. As it starts, it looks at the keys. If you hold none, it reads the first piece of its disk. If you hold some, their bits are the address of another piece, and it starts from there.</p>
+    <p>With <kbd>BS</kbd> held it does not look at the disk: it waits for a program to come over the Ethernet. The handbook for those who were not programmers taught one of these chords:</p>
+    <blockquote><p>Holding down the BS key and the ' (quote) key and then pushing and releasing the boot button. Keep the keys pressed down until you see a fuzzy cursor in the center of the screen.</p><footer>Alto User's Handbook, September 1979, Alto Non-programmer's Guide, page 6</footer></blockquote>
+    <p>What came was the NetExec, with programs that most people would not want to keep on their own disks.</p>
+  </section>
+  <section id="blank">
+    <h2>Blank keys</h2>
+    <p>The keyboard of Microswitch has three keys with nothing written on them. One is SWAT: with the left shift it stops a program that does not want to stop. With control too, it calls the program Swat, to look inside the one that was running. The handbook of 1979 had to say where it was: in the lower right corner on the Alto I, in the upper right one on the Alto II.</p>
+    <p>For a time the Alto II had a keyboard of another maker, ADL. It is somewhat larger, with columns of keys for functions at both sides. KeyTest draws that one too, with a click at the bottom of the screen.</p>
+    <p>There may have been a stranger one. The Hardware Manual keeps sixteen words of the memory for an “organ keyboard”, and says no more. Here we speculate, as no source that we have read says it: at PARC there was somebody who plays the organ, <a class="entry" href="encyclopedia.html?entry=kay">Alan Kay</a>.</p>
+  </section>
+  <section id="five">
+    <h2>Five keys</h2>
+    <p>Engelbart's group had not made the <a class="entry" href="encyclopedia.html?entry=mouse">mouse</a> to be alone. While the right hand moved it, the left one was on the keyset, to give commands and to write short texts with no need of the keyboard. He showed the two together in 1968.</p>
+    <figure><img src="encyclopedia/pictures/keyset-model.png" width="720" height="608" alt="A low beige box with five long black keys side by side, each with a small paper label over it: copy, undelete, move, draw, fine"/><figcaption>The keyset of the Alto, in our model in 3D. The labels are those of one that DigiBarn shows.</figcaption></figure>
+    <p>With five keys you can make 31 chords, and a letter is a chord. The keys are worth 16, 8, 4, 2 and 1, and each letter is its number in the alphabet: <kbd>a</kbd> is ○○○○●, <kbd>b</kbd> is ○○○●○, <kbd>c</kbd> is ○○○●●, and <kbd>z</kbd>, the 26th, ●●○●○. For capitals and numbers, you hold a button of the mouse at the same time.</p>
+    <p>When Bill English and others went from Engelbart's group to PARC, the Alto got a keyset almost the same as his. The manual of UGH, an editor of 1976 for those who missed the old way of working, has the whole table of the chords.</p>
+  </section>
+  <section id="maze">
+    <h2>In the hallways</h2>
+    <p>Programs of the Alto often did not ask for chords, says Ken Shirriff, who helped to restore an Alto: each key did one thing. Where the keyset was most liked was a game. In Maze War, where you walk through a maze to look for the others, the clicks of the keys were heard through the hallways of PARC.</p>
+  </section>
+  <section id="why">
+    <h2>Why it went</h2>
+    <p>Engelbart said that a child of six could learn it in less than a week. David Liddle, who led the work on the Star at Xerox, told what they had found:</p>
+    <blockquote><p>We found that [the keyset] was tending to slow people down, once you got away from really hot [stuff] system programmers. It wasn't quite so good if you were giving it to other engineers, let alone clerical people and so on.</p><footer>David Liddle, as Ken Shirriff quotes him</footer></blockquote>
+    <p>Shirriff tried one in 2025, on a computer of today, and found that some chords are hard for the fingers. The worst is all of them but the ring finger. The mouse stayed, and the other hand went back to the keyboard.</p>
+  </section>
+  <section id="try">
+    <h2>To try</h2>
+    <ul>
+      <li><b>KeyTest</b>: hold several keys at once, and look at the five of the keyset above them.</li>
+      <li><b>UGH</b>: edit an outline with chords in one hand and the mouse in the other. Its help has each chord.</li>
+      <li><b>ALE</b>: draw a plan, also with the two hands.</li>
+    </ul>
+    <p>In Interim the keyset is <kbd>F5</kbd> to <kbd>F9</kbd>, left to right.</p>
+    <p><a class="demo" href="room.html?room=runs/keytest.json" target="_blank">KeyTest</a> <a class="demo" href="room.html?room=runs/ugh.json" target="_blank">UGH</a> <a class="demo" href="room.html?room=runs/ale.json" target="_blank">ALE</a></p>
+  </section>
+  <section id="read">
+    <h2>To read</h2>
+    <ul>
+      <li><a href="https://xeroxalto.computerhistory.org/_cd8_/altodocs/.altohardware.press!2.pdf" target="_blank" rel="noopener">Alto Hardware Manual</a>, sections 3.3, 5.1 and 5.3: the bits, the start and the two keyboards (PDF)</li>
+      <li><a href="https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/xerox/alto/Alto_Users_Handbook_Sep79.pdf" target="_blank" rel="noopener">Alto User's Handbook</a>, September 1979 (PDF)</li>
+      <li><a href="https://www.righto.com/2025/03/mother-of-all-demos-usb-keyset-interface.html" target="_blank" rel="noopener">A USB interface to the “Mother of All Demos” keyset</a>, by Ken Shirriff, 2025: the keyset of Engelbart, Maze War and what Liddle said</li>
+      <li><a href="https://xeroxparcarchive.computerhistory.org/_cd8_/altodocs/.UGHDOC.TTY!2.html" target="_blank" rel="noopener">The manual of UGH</a>, January 1976, with the table of the chords on its page 11</li>
+      <li><a href="https://digibarn.com/collections/devices/alto-keyset/index.html" target="_blank" rel="noopener">The keyset of an Alto</a>, at DigiBarn</li>
+    </ul>
+    <p class="small">The models in 3D are ours. The people named here are in <a class="entry" href="encyclopedia.html?entry=people">People</a>.</p>
+  </section>
+</article>
