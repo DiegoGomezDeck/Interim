@@ -140,6 +140,14 @@ static const CGFloat NAME_SIZE = 17;
   [self setNeedsLayout];
 }
 
+- (void)showUsingInterimOn:(NSString*)section {
+  [self foldInfo];
+  _helpPart.folded         = YES;
+  _usingInterimPart.folded = NO;
+  _pieces.contentOffset    = CGPointZero;
+  [_usingInterimView openSection:section];
+}
+
 - (void)offerOverview {
   _overviewButton.hidden = NO;
   [self setNeedsLayout];

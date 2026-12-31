@@ -2,6 +2,7 @@
 
 #import "AltoScreenView.h"
 #import "AppearanceView.h"
+#import "DeskPartsView.h"
 #import "EdgePanelsController.h"
 #import "HelpView.h"
 #import "InfoView.h"
@@ -255,6 +256,7 @@ static NSString* const RETURN = @"\r";
   _roomScreens             = roomScreens;
   [self offerTheWiringOf:roomScreens];
   [roomScreens.panelButton addTarget:self action:@selector(openThePanel) forControlEvents:UIControlEventPrimaryActionTriggered];
+  [self openTheHelpOfTheDeskOf:roomScreens];
   [self showTheChosenBorder];
   [self showTheChosenPortrait];
   _altos                   = (int) roomScreens.titleViews.count;
@@ -263,6 +265,13 @@ static NSString* const RETURN = @"\r";
     [_rightPanel offerOverview];
     [_rightPanel.overviewButton addTarget:roomScreens action:@selector(showOverview) forControlEvents:UIControlEventPrimaryActionTriggered];
   }
+}
+
+- (void)openTheHelpOfTheDeskOf:(RoomScreensView*)roomScreens {
+  __weak AltoViewController* weakSelf    = self;
+  roomScreens.deskPartsView.helpListener = ^(NSString* section) {
+    [weakSelf openTheHelpOn:section];
+  };
 }
 
 - (void)prepareToBringTheRoomButtonBack {
@@ -454,6 +463,12 @@ static NSString* const RETURN = @"\r";
   if (LobbyPage(PageGeometry::sizeOf(self.view.bounds.size)).isCompact()) {
     [_rightPanel foldInfo];
   }
+  [self.view layoutIfNeeded];
+  [_panels openAtEdge:Edge::RIGHT];
+}
+
+- (void)openTheHelpOn:(NSString*)section {
+  [_rightPanel showUsingInterimOn:section];
   [self.view layoutIfNeeded];
   [_panels openAtEdge:Edge::RIGHT];
 }

@@ -60,6 +60,8 @@ class RunCommand;
 
 - (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView;
 
+- (void)openTheHelpOn:(NSString*)section;
+
 - (void)offerStory;
 
 - (void)showPaused:(BOOL)paused;

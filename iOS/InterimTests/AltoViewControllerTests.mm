@@ -347,6 +347,13 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertFalse([self rightPanelOf:_controller].infoPart.folded);
 }
 
+- (void)testOpensTheRightPanelAtTheHelpOfAThing {
+  [self layOutThePage];
+  [_controller openTheHelpOn:@"keyboard"];
+  XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
+  XCTAssertFalse([self rightPanelOf:_controller].usingInterimPart.folded);
+}
+
 - (void)testHeadsTheRightPanelWithTheNameOfTheRoom {
   [self layOutThePage];
   [_controller nameTheRoom:@"Laurel and Ivy"];

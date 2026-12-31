@@ -44,4 +44,6 @@
 
 - (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView;
 
+- (void)showUsingInterimOn:(NSString*)section;
+
 @end

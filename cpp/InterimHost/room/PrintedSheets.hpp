@@ -24,7 +24,6 @@ private:
   static constexpr double MARK_SHAPE   = 1.3;
   static constexpr double BEFORE_ICON  = 12;
   static constexpr double OVER_ICON    = 8;
-  static constexpr double FINGER       = 44;
 
   int      _machine;
   PageRect _mark;
@@ -34,8 +33,6 @@ private:
   double   _step;
 
   PrintedSheets(int machine, const PageRect& mark, bool hasBox, const PageRect& box, const PageRect& lastSheet, double step);
-
-  static PageRect withRoomForAFinger(const PageRect& rect);
 
 public:
   static constexpr int    MOST_PILED = 8;

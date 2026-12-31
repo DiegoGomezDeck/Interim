@@ -13,6 +13,7 @@
 #include "help/HelpText.hpp"
 #include "help/StepsLeft.hpp"
 #include "help/TextScanner.hpp"
+#include "room/DeskPart.hpp"
 
 #include <algorithm>
 #include <filesystem>
@@ -262,9 +263,21 @@ TEST_CASE("The general help names every button that the room of the web has, so 
 
 TEST_CASE("The general help is parts that fold, with only the first one, the keyboard, open") {
   const std::string text = folder(HELP).text("using-interim.html");
-  CHECK(text.rfind("<details open>\n  <summary>Keyboard</summary>", 0) == 0);
-  CHECK(matchesOf("(<details open>)", text).size() == 1);
+  CHECK(text.rfind("<details data-section=\"keyboard\" open>\n  <summary>Keyboard</summary>", 0) == 0);
+  CHECK(matchesOf("(<details[^>]* open>)", text).size() == 1);
   CHECK(matchesOf("(<details)", text).size() == matchesOf("(<summary>)", text).size());
+}
+
+TEST_CASE("The general help has the part that each thing on the desk of a drawn Alto opens, in the web and in the iOS app") {
+  const std::string text = folder(HELP).text("using-interim.html");
+  const PageRect    body(0, 0, 490, 600);
+  for (const DeskPart& part : { DeskPart::keyboardIn(body), DeskPart::mouseIn(body) }) {
+    const std::string section = " data-section=\"" + part.section() + "\"";
+    for (const std::string& host : { "onlyWeb", "onlyIOS" }) {
+      INFO(part.section() << " " << host);
+      CHECK((text.find("<details" + section) != std::string::npos || text.find("<details class=\"" + host + "\"" + section) != std::string::npos));
+    }
+  }
 }
 
 TEST_CASE("What the general help names in bold is in the web page or in the iOS app, so that a control with another name is told") {

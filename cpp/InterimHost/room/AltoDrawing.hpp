@@ -64,6 +64,10 @@ public:
 
   static PageRect secondDriveIn(const PageRect& cabinet);
 
+  static PageRect keyboardIn(const PageRect& body);
+
+  static PageRect mouseIn(const PageRect& body);
+
   PageSize size() const;
 
   double unitIn(const PageRect& body) const;

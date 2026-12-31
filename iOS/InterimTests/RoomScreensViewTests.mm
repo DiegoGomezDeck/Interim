@@ -12,6 +12,7 @@
 #import "RoomSchematicView.h"
 #import "AltoDrawingView.h"
 #import "CableSignalView.h"
+#import "DeskPartsView.h"
 #import "DeviceLightsView.h"
 #import "DrawnDevicesView.h"
 #import "RoomScreensView.h"
@@ -212,6 +213,38 @@ static const CGFloat  ROUNDING      = 0.01;
   _view.showsWiring = NO;
   [_view layoutIfNeeded];
   XCTAssertEqualObjects(self.devicesView.deviceNames, @[]);
+}
+
+- (void)testAsksForTheHelpOfTheDrawnKeyboardOrMouseTouchedAndLeavesTheFocusWhereItWas {
+  NSMutableArray<NSString*>* asked = [NSMutableArray array];
+  _view.deskPartsView.helpListener = ^(NSString* section) {
+    [asked addObject:section];
+  };
+  XCTAssertEqualObjects(_view.deskPartsView.buttons, @[]);
+  _view.portrait = AltoPortrait::WITH_KEYBOARD;
+  [_view layoutIfNeeded];
+  NSArray<UIButton*>*      buttons = _view.deskPartsView.buttons;
+  const std::optional<int> focused = _stage->focused();
+  XCTAssertEqual(buttons.count, (NSUInteger) 4);
+  XCTAssertEqualObjects(buttons.lastObject.accessibilityLabel, @"How to use the keyboard");
+  [buttons[2] sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [buttons[3] sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertEqualObjects(asked, (@[@"mouse", @"keyboard"]));
+  XCTAssertTrue(_stage->focused() == focused);
+}
+
+- (void)testTakesATouchOnTheDrawnKeyboardFromTheTapOfTheRoomAndOnlyThere {
+  TouchOnAView* touch = [[TouchOnAView alloc] init];
+  _view.portrait      = AltoPortrait::WITH_KEYBOARD;
+  [_view layoutIfNeeded];
+  UIButton* keyboard = _view.deskPartsView.buttons.lastObject;
+  touch.touched      = keyboard;
+  for (UIGestureRecognizer* recognizer in _view.gestureRecognizers) {
+    const BOOL isTap = [recognizer isKindOfClass:UITapGestureRecognizer.class];
+    XCTAssertEqual([recognizer.delegate gestureRecognizer:recognizer shouldReceiveTouch:touch], !isTap);
+  }
+  XCTAssertEqual([_view hitTest:keyboard.center withEvent:nil], keyboard);
+  XCTAssertNotEqual([_view hitTest:CGPointMake(1, 1) withEvent:nil], _view.deskPartsView);
 }
 
 - (CableSignalView*)signalView {

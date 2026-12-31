@@ -53,6 +53,8 @@ private:
 
   void testShowsTheHyTypeTyping(Report& report) const;
 
+  void testOpensTheHelpOfTheDrawnKeyboardAndMouse(Report& report) const;
+
   void testLightsTheTransceivers(Report& report) const;
 
 public:

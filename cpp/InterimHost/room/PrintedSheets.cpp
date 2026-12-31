@@ -1,5 +1,7 @@
 #include "PrintedSheets.hpp"
 
+#include "panels/FingerPlace.hpp"
+
 #include <algorithm>
 
 
@@ -54,16 +56,10 @@ std::vector<PageRect> PrintedSheets::piled(int sheets) const {
   return pile;
 }
 
-PageRect PrintedSheets::withRoomForAFinger(const PageRect& rect) {
-  const double width  = std::max(FINGER, rect.width());
-  const double height = std::max(FINGER, rect.height());
-  return PageRect(rect.midX() - width / 2, rect.midY() - height / 2, width, height);
-}
-
 PageRect PrintedSheets::button() const {
   const double left = std::min(_mark.minX(), _box.minX());
   const double top  = std::min(_mark.minY(), _box.minY());
-  return withRoomForAFinger(PageRect(left, top, std::max(_mark.maxX(), _box.maxX()) - left, std::max(_mark.maxY(), _box.maxY()) - top));
+  return FingerPlace::around(PageRect(left, top, std::max(_mark.maxX(), _box.maxX()) - left, std::max(_mark.maxY(), _box.maxY()) - top));
 }
 
 bool PrintedSheets::operator==(const PrintedSheets& other) const {

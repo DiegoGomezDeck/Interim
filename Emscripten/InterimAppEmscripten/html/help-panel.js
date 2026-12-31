@@ -84,6 +84,12 @@ function HelpPanel(element, typeOnTheAlto, goToTheTurn) {
     }).catch(function() {});
   }
 
+  function openSection(name) {
+    var sections = Array.from(element.querySelectorAll("details[data-section]"));
+    sections.forEach(function(section) { section.open = section.dataset.section === name; });
+    sections.filter(function(section) { return section.open && section.offsetParent !== null; })[0].scrollIntoView();
+  }
+
   function enable(isRunning) {
     running = isRunning;
     enableButtons();
@@ -104,5 +110,5 @@ function HelpPanel(element, typeOnTheAlto, goToTheTurn) {
       goToTheTurn(Number(turn.dataset.turn));
     }
   });
-  return { show: show, showHTML: showHTML, markTheTurn: markTheTurn, offerTurns: offerTurns, showUsingInterim: showUsingInterim, showAboutInterim: showAboutInterim, enable: enable };
+  return { show: show, showHTML: showHTML, markTheTurn: markTheTurn, offerTurns: offerTurns, showUsingInterim: showUsingInterim, showAboutInterim: showAboutInterim, openSection: openSection, enable: enable };
 }

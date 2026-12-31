@@ -44,6 +44,14 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
   [_view layoutIfNeeded];
 }
 
+- (void)testUnfoldsUsingInterimInPlaceOfTheOthersForTheHelpOfAThing {
+  [self showTheHelp];
+  [_view showUsingInterimOn:@"mouse"];
+  XCTAssertTrue(_view.infoPart.folded);
+  XCTAssertTrue(_view.helpPart.folded);
+  XCTAssertFalse(_view.usingInterimPart.folded);
+}
+
 - (void)testOffersTheCableAndTheDevicesOnlyInAWiredRoom {
   const CGFloat height = [_view.appearanceView sizeThatFits:RIGHT_PANEL.size].height;
   XCTAssertTrue(_view.appearanceView.wiringSwitch.hidden);

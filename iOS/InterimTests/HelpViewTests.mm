@@ -197,6 +197,18 @@ static const NSTimeInterval ANSWER_SECONDS   = 10;
   [self waitForExpectations:@[answered] timeout:ANSWER_SECONDS];
 }
 
+- (void)testOpensTheSectionsOfAThingAndFoldsTheOnesOfOthers {
+  HelpView*          view     = [self loadedViewOf:"<details data-section=\"keyboard\" open><summary>Keyboard</summary></details><details data-section=\"mouse\"><summary>Mouse</summary></details><details open><summary>Other</summary></details>"];
+  XCTestExpectation* answered = [self expectationWithDescription:@"answered"];
+  [view openSection:@"mouse"];
+  [view.webView evaluateJavaScript:@"[...document.querySelectorAll('details[open] summary')].map(summary => summary.textContent).join(' ')"
+                 completionHandler:^(id open, NSError* error) {
+                   XCTAssertEqualObjects(open, @"Mouse Other", @"%@", error);
+                   [answered fulfill];
+                 }];
+  [self waitForExpectations:@[answered] timeout:ANSWER_SECONDS];
+}
+
 - (void)testTellsTheHeightOfItsPageOnceItKnowsIt {
   XCTNSPredicateExpectation* measured = [[XCTNSPredicateExpectation alloc] initWithPredicate:[NSPredicate predicateWithFormat:@"contentHeight > 0"] object:[self turns]];
   [self waitForExpectations:@[measured] timeout:ANSWER_SECONDS];

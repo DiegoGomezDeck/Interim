@@ -53,4 +53,6 @@
 
 - (void)markTurn:(NSInteger)turn;
 
+- (void)openSection:(NSString*)section;
+
 @end

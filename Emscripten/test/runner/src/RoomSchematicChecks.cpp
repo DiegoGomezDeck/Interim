@@ -34,6 +34,7 @@ void RoomSchematicChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testShowsTheSheetsOfTheDover(report); });
   checks.add([this](Report& report) { testShowsTheHyTypeTyping(report); });
   checks.add([this](Report& report) { testLightsTheTransceivers(report); });
+  checks.add([this](Report& report) { testOpensTheHelpOfTheDrawnKeyboardAndMouse(report); });
 }
 
 std::unique_ptr<Room> RoomSchematicChecks::roomOf(const std::string& json, const Device& device) const {
@@ -439,4 +440,31 @@ void RoomSchematicChecks::testLightsEachDeviceAtWork(Report& report) const {
                JSON::array({ atRest, sounds, paused, writes }).stringify());
   report.check("room: a whole Alto has the light of its first drive too, and a drawing chosen while a device works shows it lit", whole["lamps"] == JSON(3) && whole["lit"] == JSON::array({ "#ffb020" }), whole.stringify());
   room->checkNoPageErrors(report);
+}
+
+void RoomSchematicChecks::testOpensTheHelpOfTheDrawnKeyboardAndMouse(Report& report) const {
+  const std::string touched = R"js(() => ({
+    panel: document.getElementById('roomPanel').checkVisibility(),
+    using: document.getElementById('roomUse').open,
+    open: Array.from(document.querySelectorAll('#roomUsingInterim details[data-section][open]')).filter(section => section.checkVisibility()).map(section => section.dataset.section + ': ' + section.querySelector('summary').textContent),
+    inSight: Array.from(document.querySelectorAll('#roomUsingInterim details[open] > summary')).some(summary => { const box = summary.getBoundingClientRect(); return document.elementFromPoint(box.x + 20, box.y + box.height / 2) === summary; }),
+    focused: Module.roomFocused(),
+    keyboard: document.activeElement.id
+  }))js";
+  for (const Device& device : { Device::window(1440, 900), Device::IPHONE_15_PORTRAIT }) {
+    const auto room = roomOf(WIRED, device);
+    openTheAppearance(*room);
+    const JSON onlyScreens = room->page().evaluate("() => document.querySelectorAll('#deskParts button').length");
+    room->page().click("#roomAltos label:has([value='1'])");
+    for (const std::string& part : { "mouse", "keyboard" }) {
+      room->page().click("#closeRoomPanel");
+      room->page().waitForTimeout(MOVE_MILLIS);
+      room->page().click("#deskParts button[aria-label='How to use the " + part + "']:nth-last-of-type(-n+2)");
+      const JSON shown = room->page().evaluate(touched);
+      const JSON open  = part == "mouse" ? JSON::array({ "mouse: Mouse", "mouse: With your fingers" }) : JSON::array({ "keyboard: Keyboard" });
+      report.check("room: on the " + device.name() + ", touching the drawn " + part + " of the Alto without the focus opens the panel at its help, and the focus and the keyboard stay where they were",
+                   onlyScreens == JSON(0) && shown == JSON::object({ { "panel", true }, { "using", true }, { "open", open }, { "inSight", true }, { "focused", 0 }, { "keyboard", "roomScreens" } }), JSON::array({ onlyScreens, shown }).stringify());
+    }
+    room->checkNoPageErrors(report);
+  }
 }

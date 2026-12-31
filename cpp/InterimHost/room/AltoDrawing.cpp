@@ -149,6 +149,14 @@ PageRect AltoDrawing::secondDriveIn(const PageRect& cabinet) {
   return driveIn(cabinet, SECOND_DRIVE);
 }
 
+PageRect AltoDrawing::keyboardIn(const PageRect& body) {
+  return placed(KEYBOARD, body, body.width() / WIDTH);
+}
+
+PageRect AltoDrawing::mouseIn(const PageRect& body) {
+  return placed(MOUSE, body, body.width() / WIDTH);
+}
+
 PageRect AltoDrawing::driveIn(const PageRect& cabinet, const PageRect& drive) {
   const double scale = cabinet.width() / CABINET.width();
   return PageRect(cabinet.minX() + (drive.minX() - CABINET.minX()) * scale, cabinet.minY() + (drive.minY() - CABINET.minY()) * scale, drive.width() * scale, drive.height() * scale);

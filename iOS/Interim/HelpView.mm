@@ -9,6 +9,7 @@ static NSString* const TURN_MESSAGE   = @"turn";
 static NSString* const HEIGHT_MESSAGE = @"height";
 static NSString* const TELL_HEIGHT    = @"new ResizeObserver(() => window.webkit.messageHandlers.height.postMessage(Math.ceil(document.body.getBoundingClientRect().height))).observe(document.body)";
 static NSString* const MARK_TURN      = @"document.querySelectorAll('.turns button.turn').forEach(button => button.setAttribute('aria-pressed', button.dataset.turn === '%ld'))";
+static NSString* const OPEN_SECTION   = @"(name => { const sections = [...document.querySelectorAll('details[data-section]')]; sections.forEach(section => { section.open = section.dataset.section === name; }); sections.find(section => section.open && section.offsetParent !== null)?.scrollIntoView(); })('%@')";
 
 @interface HelpMessages : NSObject <WKScriptMessageHandler>
 
@@ -124,6 +125,10 @@ static NSString* const MARK_TURN      = @"document.querySelectorAll('.turns butt
 
 - (void)markTurn:(NSInteger)turn {
   [_webView evaluateJavaScript:[NSString stringWithFormat:MARK_TURN, (long) turn] completionHandler:nil];
+}
+
+- (void)openSection:(NSString*)section {
+  [_webView evaluateJavaScript:[NSString stringWithFormat:OPEN_SECTION, section] completionHandler:nil];
 }
 
 - (BOOL)scrolls {

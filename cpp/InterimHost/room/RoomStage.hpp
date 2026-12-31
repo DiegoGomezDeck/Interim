@@ -7,6 +7,7 @@
 #include "room/AltoDrawing.hpp"
 #include "room/AltoPage.hpp"
 #include "room/AltoPortrait.hpp"
+#include "room/DeskPart.hpp"
 #include "room/DeviceLight.hpp"
 #include "room/DoverPlace.hpp"
 #include "room/DrawnBox.hpp"
@@ -158,6 +159,8 @@ public:
   std::vector<PrintedSheets> printedSheets() const;
 
   std::vector<TypingPlace> typingPlaces() const;
+
+  std::vector<DeskPart> deskParts() const;
 
   RoomSchematic schematic() const;
 
