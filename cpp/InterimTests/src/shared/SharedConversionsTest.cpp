@@ -35,3 +35,8 @@ TEST_CASE("SharedConversions truncates a double to the int nearer to zero") {
 TEST_CASE("SharedConversions gives the double of a count of cycles") {
   CHECK(SharedConversions::toDouble(5882353000LL) == 5882353000.0);
 }
+
+TEST_CASE("SharedConversions narrows a double to the float nearest to it") {
+  CHECK(SharedConversions::toFloat(0.5) == 0.5f);
+  CHECK(SharedConversions::toFloat(0.1) == 0.1f);
+}

@@ -19,6 +19,8 @@ public:
 
   static double toDouble(long long value);
 
+  static float toFloat(double value);
+
   static bool isControl(char character);
 
   static char charOf(int code);

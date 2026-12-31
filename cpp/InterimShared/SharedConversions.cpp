@@ -21,6 +21,10 @@ double SharedConversions::toDouble(long long value) {
   return (double) value;
 }
 
+float SharedConversions::toFloat(double value) {
+  return (float) value;
+}
+
 bool SharedConversions::isControl(char character) {
   return character >= 0 && character < FIRST_PRINTABLE;
 }
