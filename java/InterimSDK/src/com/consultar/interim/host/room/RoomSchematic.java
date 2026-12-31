@@ -232,6 +232,18 @@ public class RoomSchematic {
       return lights;
    }
 
+   public final List<PrintedSheets> printedSheets() {
+      ArrayList<PrintedSheets> sheets = new ArrayList<>();
+      for (int machine = 0; machine < _wiring.machines(); machine++) {
+         for (final PlacedDevice device : devicesOf(machine)) {
+            if (device.device().kind() == DeviceKind.DOVER) {
+               sheets.add(PrintedSheets.ofAnIcon(machine, device.icon()));
+            }
+         }
+      }
+      return sheets;
+   }
+
    public final boolean reaches(final PageRect place) {
       for (final PlacedDevice device : devices()) {
          if (device.frame().meets(place)) {

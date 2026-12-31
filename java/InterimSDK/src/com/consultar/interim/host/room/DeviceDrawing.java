@@ -143,6 +143,7 @@ public class DeviceDrawing {
    private void addBoxOfTheSheets() {
       add(new PageRect(0, 130, 260, 470), 8, GlobalMembersDeviceDrawing.METAL, GlobalMembersDeviceDrawing.OUTLINE);
       add(new PageRect(14, 144, 220, 382), 4, GlobalMembersDeviceDrawing.CHARCOAL, 0);
+      addLamp(new PagePoint(212, 560), 13);
    }
 
    private void addBoxOfTheBlankPaper() {

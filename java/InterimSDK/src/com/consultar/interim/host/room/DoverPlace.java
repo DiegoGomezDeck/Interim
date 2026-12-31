@@ -58,15 +58,6 @@ public class DoverPlace {
       return new PageRect(left, floor - height, width, height);
    }
 
-   private PageRect frame() {
-      if (!isUnder()) {
-         return frameBehind();
-      }
-      final double width  = _alto.body().width();
-      final double height = width * DoverPlace.HEIGHT / DoverPlace.WIDTH;
-      return new PageRect(_alto.body().minX(), _alto.group().maxY() - height, width, height);
-   }
-
    private double lastShown() {
       return isUnder() ? _alto.body().maxX() : _alto.monitor().midX();
    }
@@ -118,6 +109,15 @@ public class DoverPlace {
    public static AltoGroup under(final PageSize alto, final PageSize withDevices) {
       return AltoGroup.withFoot(new PageSize(withDevices.width(), alto.height() + alto.width() * DoverPlace.HEIGHT / DoverPlace.WIDTH),
                                 DoverPlace.FOOT);
+   }
+
+   public final PageRect frame() {
+      if (!isUnder()) {
+         return frameBehind();
+      }
+      final double width  = _alto.body().width();
+      final double height = width * DoverPlace.HEIGHT / DoverPlace.WIDTH;
+      return new PageRect(_alto.body().minX(), _alto.group().maxY() - height, width, height);
    }
 
    public final DrawnDevice drawn(final AltoDevice dover) {

@@ -202,6 +202,9 @@ public class RoomStage {
          for (final AltoDevice device : devicesOnTheFloorOf(wiring, machine)) {
             RoomStage.addLightOf(device, machine, new TridentPlace(frames).frame(), covers, lights);
          }
+         if (RoomStage.hasDover(wiring, machine)) {
+            RoomStage.addLightOf(GlobalMembersRoomStage.DOVER, machine, doverPlaceOf(frames).frame(), covers, lights);
+         }
          for (final DrawnDevice device : new DeviceRack(frames.monitor(), isWired ? devicesOnTheRackOf(machine) : new ArrayList<>(), _page.rect())
                .devices()) {
             RoomStage.addLightOf(device.device(), machine, device.frame(), covers, lights);
@@ -462,7 +465,7 @@ public class RoomStage {
             devices.add(DrawnDevice.namedInside(device, AltoDrawing.secondDriveIn(frames.base())));
          }
          if (RoomStage.hasDover(wiring, machine)) {
-            devices.add(doverPlaceOf(frames).drawn(new AltoDevice(DeviceKind.DOVER, "Dover")));
+            devices.add(doverPlaceOf(frames).drawn(GlobalMembersRoomStage.DOVER));
          }
       }
       return devices;
@@ -470,6 +473,21 @@ public class RoomStage {
 
    public final List<DeviceLight> lights() {
       return drawsAltosAt(_stop) ? lightsOfTheDrawing() : schematic().lights();
+   }
+
+   public final List<PrintedSheets> printedSheets() {
+      if (!drawsAltosAt(_stop)) {
+         return schematic().printedSheets();
+      }
+      ArrayList<PrintedSheets> sheets = new ArrayList<>();
+      final RoomWiring         wiring = wiringAt(_stop);
+      final ScreenPlacement    placed = placement();
+      for (int machine = 0; machine < _machines; machine++) {
+         if (RoomStage.hasDover(wiring, machine)) {
+            sheets.add(PrintedSheets.ofADover(machine, doverPlaceOf(placed.framesOf(machine)).frame()));
+         }
+      }
+      return sheets;
    }
 
    public final RoomSchematic schematic() {
