@@ -1,4 +1,4 @@
-<p><b>Backported from the Dorado.</b> Mockingbird writes music on a score that you change with the mouse. It never ran on an Alto: PARC wrote it for the Dorado, a much faster computer. We adapted it, and here it is slow: after each order, wait for the score to be drawn again.</p>
+<p><b>Backported from the Dorado.</b> A composer played on a synthesizer, Mockingbird showed what they had played as bars, and with the mouse and a few keys they turned it into a score. Here you do that too, with Für Elise. It never ran on an Alto: PARC wrote it for the Dorado, a much faster computer. We adapted it, and here it is slow: after each order, wait for the score to be drawn again.</p>
 <details data-include="disks"></details>
 <details data-include="mockingbird-pack"></details>
 <details data-include="mouse"></details>
@@ -29,11 +29,29 @@
     <p class="see">The new note, already selected, so <kbd>2</kbd>, <kbd>4</kbd> or <kbd>d</kbd> act on it.</p>
   </li>
   <li>
-    <h3>Open another score</h3>
-    <p>Press <b>RED</b> just under <b>FileIn</b>, at the top. When it says <samp>Please enter filename.</samp>:</p>
+    <h3>Open what somebody played</h3>
+    <p>Press <b class="red">RED</b> just under <b>FileIn</b>, at the top. When it says <samp>Please enter filename.</samp>:</p>
+    <p><code class="type">FuerElise</code></p>
+    <p>Then press <b class="red">RED</b> on <b>FileIn</b>. If you changed the other score, it asks you to press <kbd>Return</kbd>, as the changes are lost.</p>
+    <p class="see">In about two minutes, the start of Für Elise as it came from the synthesizer: bars at the height of each note, as long as the key was down. All of it is selected.</p>
+  </li>
+  <li>
+    <h3>Turn it into a score</h3>
+    <p>Mockingbird does not guess what the composer meant: you tell it. Wait after each order until all of it is drawn again, a minute or two.</p>
+    <p>Type <kbd>l</kbd> and then <kbd>n</kbd>, the look of the notes.</p>
+    <p class="see">Each bar is now a note, but all of them are eighths.</p>
+    <p>Type <kbd>6</kbd>: nearly all the notes here are sixteenths.</p>
+    <p class="see">Each note has two flags.</p>
+    <p>Type <kbd>l</kbd>, <kbd>j</kbd> and <kbd>Esc</kbd>, to justify.</p>
+    <p class="see">The notes with the same space between them, as in print, and no longer where the fingers fell.</p>
+    <p class="onlyWeb">While the Alto has your mouse, the browser takes the first <kbd>Esc</kbd> to give it back: press it again.</p>
+  </li>
+  <li>
+    <h3>Open a finished score</h3>
+    <p>Press <b class="red">RED</b> just under <b>FileIn</b>, and type:</p>
     <p><code class="type">demo</code></p>
-    <p>Then press <b>RED</b> on <b>FileIn</b>. If you changed the other score, it asks you to press <kbd>Return</kbd>, as the changes are lost.</p>
-    <p class="see">The score that came with Mockingbird. <code>FuerElise</code> is there too: its notes are bars, as long as they last, the way Mockingbird showed what somebody had played.</p>
+    <p>Press <b class="red">RED</b> on <b>FileIn</b>, and <kbd>Return</kbd> when it asks.</p>
+    <p class="see">The score that came with Mockingbird, with what is missing in yours: the measures, the chords, and the notes joined by beams.</p>
   </li>
   <li>
     <h3>Write the page to print</h3>
@@ -46,6 +64,12 @@
     <p class="see">The Executive again.</p>
   </li>
 </ol>
+<h3>To go further</h3>
+<ul>
+  <li>To move along a score, take the pointer to the left edge, until it is a double arrow. There <b class="red">RED</b> takes the line that you point at to the top, <b class="blue">BLUE</b> goes back, and <b class="yellow">YELLOW</b> jumps to that part of the score. Wait until the page is drawn: a click before that is lost.</li>
+  <li><kbd>l</kbd> and <kbd>o</kbd> show the whole score, very small. <kbd>l</kbd> and <kbd>Shift+O</kbd> go back.</li>
+  <li><kbd>b</kbd> joins the notes chosen with a beam. With all of Für Elise it joins the two hands too: the composer first said which notes were of each hand, with <kbd>v</kbd> and a number. With <kbd>Shift</kbd>, many of these letters undo what they do.</li>
+</ul>
 <details><summary>What does not work here</summary><p>There is no sound. <b>PlayBack</b> and <b>Record</b> worked with a synthesizer connected to the Dorado, and here they answer <samp>Please load microcode!!!</samp>. In the look in which a score opens, <b>Print</b> takes about 17 minutes for the song, and with <code>demo</code> it runs out of memory and stops the program: print in the look of the printed page.</p></details>
 <details data-include="executive"></details>
 <details data-include="history-mockingbird"></details>
