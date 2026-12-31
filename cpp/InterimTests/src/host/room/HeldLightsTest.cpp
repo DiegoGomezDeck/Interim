@@ -42,9 +42,9 @@ TEST_CASE("HeldLights starts with every light off and tells when a light changes
   CHECK(held.lights().color(AltoLights::FIRST_DIABLO) == DrawingColors::OUTGOING);
 }
 
-TEST_CASE("HeldLights keeps the light of a drive on for a few frames after its last word, and that of a sound for longer, so its waves do not stop between two notes") {
-  CHECK(framesUntilOff(AltoLights::FIRST_DIABLO) == 4);
-  CHECK(framesUntilOff(AltoLights::FIRST_TRIDENT) == 4);
+TEST_CASE("HeldLights keeps the light of a drive on long enough after its last word to be seen, a sixth of a second of the Alto, and that of a sound for longer, so its waves do not stop between two notes") {
+  CHECK(framesUntilOff(AltoLights::FIRST_DIABLO) == 10);
+  CHECK(framesUntilOff(AltoLights::FIRST_TRIDENT) == 10);
   CHECK(framesUntilOff(AltoLights::AUDIO_DAC) == 16);
   CHECK(framesUntilOff(AltoLights::LOUDSPEAKER) == 16);
 }
@@ -108,7 +108,7 @@ TEST_CASE("HeldLights shows on the transceiver what its Alto sends, before what 
   held.communicated(cable);
   CHECK(held.ran(AltoLights(), FRAME));
   CHECK(held.lights().color(AltoLights::TRANSCEIVER) == DrawingColors::OUTGOING);
-  CHECK(held.ran(AltoLights(), 4 * FRAME));
+  CHECK(held.ran(AltoLights(), 10 * FRAME));
   CHECK(areOff(held.lights()));
 }
 
