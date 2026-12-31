@@ -365,7 +365,7 @@ TEST_CASE("The list of the Encyclopedia tells the programs from the people, each
   const std::string list = folder(HELP).text("encyclopedia.html");
   CHECK(insidesOf("<h2 class=\"kind\">", "</h2>", list) == std::vector<std::string>{ "Programs", "People" });
   const size_t people = list.find("<h2 class=\"kind\">People</h2>");
-  CHECK(startedBy(ENTRY, list.substr(people)) == std::vector<std::string>{ "people", "kay", "thacker", "lampson", "tesler", "ingalls", "goldberg" });
+  CHECK(startedBy(ENTRY, list.substr(people)) == std::vector<std::string>{ "people", "kay", "thacker", "lampson", "tesler", "ingalls", "goldberg", "warnock" });
 }
 
 TEST_CASE("The page of the people has each one once, with a name of its own to link to, and what they did, and leads to where it is told or can be tried") {

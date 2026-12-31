@@ -54,7 +54,7 @@ const std::string EncyclopediaChecks::EXPECTED_LOOK = R"json({"ground":"rgb(230,
 const std::string EncyclopediaChecks::LIST = "/app/encyclopedia.html";
 const std::string EncyclopediaChecks::PYGMALION = "/app/encyclopedia.html?entry=pygmalion";
 const std::string EncyclopediaChecks::PEOPLE = "/app/encyclopedia.html?entry=people";
-const std::map<std::string, std::string> EncyclopediaChecks::PAGES_OF_PERSONS = { { "kay", "Alan Kay" }, { "thacker", "Chuck Thacker" }, { "lampson", "Butler Lampson" }, { "tesler", "Larry Tesler" }, { "ingalls", "Dan Ingalls" }, { "goldberg", "Adele Goldberg" } };
+const std::map<std::string, std::string> EncyclopediaChecks::PAGES_OF_PERSONS = { { "kay", "Alan Kay" }, { "thacker", "Chuck Thacker" }, { "lampson", "Butler Lampson" }, { "tesler", "Larry Tesler" }, { "ingalls", "Dan Ingalls" }, { "goldberg", "Adele Goldberg" }, { "warnock", "John Warnock" } };
 
 EncyclopediaChecks::EncyclopediaChecks(const BrowserTests& tests) :
   _tests(tests)
