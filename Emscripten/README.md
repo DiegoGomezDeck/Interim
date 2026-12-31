@@ -768,6 +768,10 @@ has cores falls below real time again, each Alto on its own, and its card shows 
   `-pthread`, `InterimAppEmscriptenThreads.js`. `room.html` names `threads` the Worker of a lane of two or more Altos if the page is isolated (`crossOriginIsolated`) and the browser shares memory, and that Worker loads the second one. With no
   headers, or if the second one does not load, it loads the first, and the Altos take their turns one after another. The page itself and the Altos with no cable
   always use the first.
+- A host that cannot send those headers, as GitHub Pages: the public site (`data-public`, see "The entrance of the public site") isolates itself with a service
+  worker, `html/isolation-worker.js`, that adds them to its pages and its Web Workers. `html/isolation.js` registers it in the Lobby and in `room.html`; a room opened from a link, with no
+  worker yet, opens again once by itself. Where the browser takes no worker the Altos take their turns one after another. WebKit, so Safari and every
+  browser of iOS, gets none: behind such a worker WebKitGTK 2.52 did not start the Web Workers of a room about half of the times (see also bug 322883 of WebKit).
 - Input: the page listens on `#roomScreens`, takes (prevents the
   browser's default of) what an Alto takes (`takesKey`, `takesMouseButton`, never the paste shortcut,
   `isPasteShortcut`, nor a key pressed with Command down, as on iOS) and posts each key, button, move and paste to the Worker of the focused Alto, whose

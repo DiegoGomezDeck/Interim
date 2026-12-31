@@ -11,6 +11,7 @@
 #include "EncyclopediaChecks.hpp"
 #include "EntranceChecks.hpp"
 #include "Interruption.hpp"
+#include "IsolationChecks.hpp"
 #include "LauncherChecks.hpp"
 #include "LayoutChecks.hpp"
 #include "LogChecks.hpp"
@@ -79,6 +80,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   const LogChecks           logs(tests);
   const EncyclopediaChecks  encyclopedia(tests);
   const EntranceChecks      entrance(tests);
+  const IsolationChecks     isolation(tests);
   const MuseumChecks        museum(tests);
   const RunChecks           runs(tests);
   const SmalltalkChecks     smalltalk(tests);
@@ -124,6 +126,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   logs.addTo(independent);
   encyclopedia.addTo(independent);
   entrance.addTo(independent);
+  isolation.addTo(independent);
   museum.addTo(independent);
   runs.addTo(independent);
   independent.take(std::move(longOnes));
