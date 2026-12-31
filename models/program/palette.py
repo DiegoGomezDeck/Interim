@@ -66,6 +66,7 @@ PAINTS = {
     'copper': Paint('#a5542f', 0.35, 0.7),
     'platter': Paint('#5b3a2a', 0.18, 0.3),
     'cartridge': Paint('#e9e7e0', 0.4),
+    'paper': Paint('#f1eee6', 0.8),
     'label': Paint('#e7e2d0', 0.6),
     'filter': Paint('#9a9a94', 0.6, 0.5),
 }

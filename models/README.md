@@ -20,13 +20,39 @@ Both open in [Blender](https://www.blender.org) 5.3. To download one, open it he
 The textures are drawn by the program: the paint, the metal, the wear and the boards imitate those of real Altos, and copy no photo. The screen shows Smalltalk-76 running in
 [Interim](../README.md): as the [screenshots](../resources/screenshots/README.md), it belongs to its owners, and Interim's license does not cover it.
 
+## The Diablo HyType I printer
+
+![The HyType I without its cover, with a sheet in its platen, and with its cover](hytype.png)
+
+The daisy wheel printer of the Alto, on which Gypsy printed: Diablo's model 1200, to scale, with and without its cover.
+
+| File | Size | What it is |
+|---|---|---|
+| [`hytype-textures.blend`](hytype-textures.blend) | 1 MB | With textures |
+| [`hytype-colors.blend`](hytype-colors.blend) | 1 MB | One plain color for each part, kept in the vertices |
+
+It moves. With the Blender file open, [`hytype_motion.py`](program/hytype_motion.py) takes the carriage to a column, turns the print wheel one petal at a time, strikes with the hammer and feeds the paper, which turns the platen. The front of the sheet is a picture, `hytype-page`: change it to print on it.
+
+The measures are those of Diablo's *Model 1200 HyType I Printer Maintenance Manual* (82003, November 1974):
+
+| Measure | Inches | Where |
+|---|---|---|
+| Printer: width between its knobs, depth | 23.162, 13.276 | Figure 2-1 |
+| Cover: width, depth, height | 23.220, 15.578, 7.784 | Figure 2-2, the short cover |
+| Line, step of the carriage, step of the paper | 13.2, 1/60, 1/48 | Table 1-1 |
+| Petals of the print wheel | 96 | Table 1-1 |
+
+- **Measured on the drawings of figure 2-1**, with an error of about 1 mm: the side frames, the platen, the knobs, the gears, the pulleys, the paper bail and the size of the wheel.
+- **By eye, on the photos of the manual:** the carriage, the hammer, the ribbon cartridge, the mechanical stops and the motors.
+- **Guessed:** every color, as the manual is in black and white; the chips of the boards; the fins of the heat sink; the way the paper rises behind the bail; and which letter is on which petal, which the model leaves out. That the Alto's printer had this cover is not known either.
+
 ## Building them
 
 The program is the original, and the Blender files come out of it: a change made by hand in them is lost the next time.
 
 | Command | What it does |
 |---|---|
-| `./build-models.sh` | Builds both Blender files, and leaves each one as USDZ (Mac, iPad and iPhone) and as GLB (the web and most 3D programs) in `build/models/` |
+| `./build-models.sh` | Builds the four Blender files, and leaves each one as USDZ (Mac, iPad and iPhone) and as GLB (the web and most 3D programs) in `build/models/` |
 | `./build-alto-viewer.sh` | Makes the page that shows the model in a browser, in `build/sites/alto-3d/`: the Blender files of this folder as GLB, compressed, with [`viewer/index.html`](viewer/index.html) and Google's [model-viewer](https://modelviewer.dev), which it downloads |
 | `./test-models.sh` | Runs the tests of the program |
 

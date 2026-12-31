@@ -237,6 +237,10 @@ def paper(random, height, width, colour='#ddd5c4'):
     return stained(sheet, '#a8926c', edges(height, width, 10) * 0.3)
 
 
+def new_page(random):
+    return lighter(plain(PAINTS['paper'].colour, 1408, 1088), clouds(random, 1408, 1088, 3) * 0.006)
+
+
 def keyset_labels(random):
     picture = drawn(paint_film(random, PAINTS['cream'].colour, 280, 2560))
     for i, word in enumerate(('COPY', 'UNDELETE', 'MOVE', 'DRAW', 'FINE')):
@@ -426,6 +430,7 @@ def make_all(folder, screenshot, layouts):
         'base-rear': base_rear,
         'base-label': base_label,
         'backplane': backplane,
+        'hytype-page': new_page,
     }
     for name, make in made.items():
         save(folder, name, make(chance(name)))

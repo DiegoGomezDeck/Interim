@@ -28,11 +28,11 @@ class BuildTest(unittest.TestCase):
         cls.folder = pathlib.Path(tempfile.mkdtemp())
         cv2.imwrite(str(cls.folder / 'screenshot.png'), np.full((808, 606), 255, np.uint8))
         build.build(cls.folder / 'screenshot.png', cls.folder)
-        for name in ('textures', 'colors'):
-            export.export(cls.folder / f'alto-ii-{name}.blend', cls.folder)
+        for name in ('alto-ii-textures', 'alto-ii-colors', 'hytype-textures', 'hytype-colors'):
+            export.export(cls.folder / f'{name}.blend', cls.folder)
 
-    def open(self, name):
-        bpy.ops.wm.open_mainfile(filepath=str(self.folder / f'alto-ii-{name}.blend'))
+    def open(self, name, model='alto-ii'):
+        bpy.ops.wm.open_mainfile(filepath=str(self.folder / f'{model}-{name}.blend'))
 
     def test_the_textures_travel_inside_the_blender_file_with_no_path_of_this_computer(self):
         self.open('textures')
@@ -73,6 +73,17 @@ class BuildTest(unittest.TestCase):
         for name, pictures in (('textures', True), ('colors', False)):
             names = zipfile.ZipFile(self.folder / f'alto-ii-{name}.usdz').namelist()
             self.assertEqual(pictures, any(file.endswith('.jpg') for file in names), name)
+
+    def test_the_printer_has_a_picture_for_its_page_only_in_the_textured_version(self):
+        self.open('textures', 'hytype')
+        self.assertTrue(bpy.data.images['hytype-page.jpg'].packed_file)
+        self.assertNotIn('images', contents(self.folder / 'hytype-colors.glb'))
+
+    def test_the_printer_keeps_the_parts_that_move(self):
+        moving = {'Carriage', 'Print wheel', 'Hammer', 'Platen', 'Paper feed drive gear', 'Sheet', 'Cover', 'Cover lid'}
+        for name in ('textures', 'colors'):
+            names = {node['name'] for node in contents(self.folder / f'hytype-{name}.glb')['nodes']}
+            self.assertEqual(set(), moving - names, name)
 
     def test_glass_lets_light_through_in_usd(self):
         self.open('textures')

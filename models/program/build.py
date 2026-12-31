@@ -14,6 +14,7 @@ import keyboard
 import look
 import measures as m
 import textures
+from hytype import hytype
 from parts import clear, group
 
 
@@ -36,16 +37,21 @@ def alto_ii(card_layouts):
 
 def build(screenshot, folder):
     card_layouts = json.loads((pathlib.Path(__file__).parent / 'card-layouts.json').read_text())
-    clear()
     bpy.context.preferences.filepaths.save_version = 0
-    alto_ii(card_layouts)
-    look.daylight()
-    look.plain()
-    save(folder, 'alto-ii-colors')
     with tempfile.TemporaryDirectory() as pictures:
         textures.make_all(pictures, screenshot, card_layouts)
-        look.textured(pictures)
-    save(folder, 'alto-ii-textures')
+        build_both_looks('alto-ii', lambda: alto_ii(card_layouts), pictures, folder)
+        build_both_looks('hytype', hytype, pictures, folder)
+
+
+def build_both_looks(name, make, pictures, folder):
+    clear()
+    make()
+    look.daylight()
+    look.plain()
+    save(folder, f'{name}-colors')
+    look.textured(pictures)
+    save(folder, f'{name}-textures')
 
 
 def save(folder, name):
