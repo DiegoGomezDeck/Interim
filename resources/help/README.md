@@ -96,7 +96,8 @@ Not every program has one: only those that brought something new, had descendant
 
 The list has a part for each kind of entry, under an `<h2 class="kind">`: Programs and People. `people.html` is one page for the people whom our texts
 name, in `<ul class="people">`: an `<li>` each, with an id, the name in an `<h3>` and two or three sentences on what they did, with a link to where it is told or can
-be tried. What we are not sure of is asked, not said.
+be tried. What we are not sure of is asked, not said. Who has a story that goes across several programs has an entry too, listed after it (`kay.html`): what a program's entry
+tells is linked, not told again, and its pictures can be those of the demos, in `screenshots/`.
 
 An entry is `encyclopedia/<name>.html`, a fragment as the other texts, in the look of `encyclopedia.css`, which the web and the iOS app
 share. To write one:

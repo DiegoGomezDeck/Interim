@@ -327,6 +327,7 @@ TEST_CASE("Every demo a help text opens is a run that is there, which the web an
 static const std::string ENCYCLOPEDIA = "a class=\"entry\" href=\"encyclopedia.html\"";
 static const std::string ENTRY        = "a class=\"entry\" href=\"encyclopedia.html?entry=";
 static const std::string PICTURE      = "img src=\"encyclopedia/pictures/";
+static const std::string SCREENSHOT   = "img src=\"screenshots/";
 
 static std::string attributeOf(const std::string& tag, const std::string& start) {
   return tag.substr(start.size(), tag.find('"', start.size()) - start.size());
@@ -364,7 +365,7 @@ TEST_CASE("The list of the Encyclopedia tells the programs from the people, each
   const std::string list = folder(HELP).text("encyclopedia.html");
   CHECK(insidesOf("<h2 class=\"kind\">", "</h2>", list) == std::vector<std::string>{ "Programs", "People" });
   const size_t people = list.find("<h2 class=\"kind\">People</h2>");
-  CHECK(startedBy(ENTRY, list.substr(people)) == std::vector<std::string>{ "people" });
+  CHECK(startedBy(ENTRY, list.substr(people)) == std::vector<std::string>{ "people", "kay" });
 }
 
 TEST_CASE("The page of the people has each one once, with a name of its own to link to, and what they did, and leads to where it is told or can be tried") {
@@ -380,6 +381,15 @@ TEST_CASE("The page of the people has each one once, with a name of its own to l
     CHECK(person.find("<a ") != std::string::npos);
   }
   CHECK(names.size() == people.size());
+}
+
+TEST_CASE("The page of the people leads to that of each person who has one") {
+  const std::string           list   = folder(HELP).text("encyclopedia.html");
+  const std::set<std::string> linked = asSet(startedBy(ENTRY, folder(HELP / "encyclopedia").text("people.html")));
+  for (const std::string& person : startedBy(ENTRY, list.substr(list.find("<h2 class=\"kind\">People</h2>")))) {
+    INFO(person);
+    CHECK((person == "people" || linked.count(person) == 1));
+  }
 }
 
 TEST_CASE("The parts that the page of the people offers at its top are all its sections, in their order") {
@@ -407,6 +417,22 @@ TEST_CASE("Every picture the Encyclopedia shows is there and says what it shows,
   }
   const std::vector<std::string> pictures = folder(HELP / "encyclopedia" / "pictures").fileNames();
   CHECK(shown == asSet(pictures));
+}
+
+TEST_CASE("Every screenshot of a demo that an entry shows is there, and says its size and what it shows") {
+  const std::set<std::string> screenshots = asSet(folder(HELP.parent_path() / "screenshots").fileNames());
+  int                         pictures    = 0;
+  for (const std::string& stem : stemsIn(HELP / "encyclopedia")) {
+    for (const std::string& tag : tagsOf(folder(HELP / "encyclopedia").text(stem + ".html"))) {
+      if (tag.rfind(SCREENSHOT, 0) == 0) {
+        INFO(tag);
+        pictures++;
+        CHECK(screenshots.count(attributeOf(tag, SCREENSHOT)) == 1);
+        CHECK(std::regex_search(tag, std::regex(" width=\"[0-9]+\" height=\"[0-9]+\" alt=\"[^\"]+\"")));
+      }
+    }
+  }
+  CHECK(pictures > 0);
 }
 
 TEST_CASE("Every link of a help text to the Encyclopedia leads to it or to an entry that is written, and that of a room or a run in another tab, as the room keeps running") {
@@ -642,7 +668,6 @@ TEST_CASE("The text of the lobby on the Alto links to the published recipes") {
 
 static const std::string INVENTIONS = "<ul class=\"inventions\">";
 static const std::string LEGACY     = "<ul class=\"legacy\">";
-static const std::string SCREENSHOT = "img src=\"screenshots/";
 
 static std::vector<std::string> itemsOf(const std::string& list, const std::string& text) {
   std::vector<std::string> items;
