@@ -5,7 +5,6 @@
 #include "room/DrawnBox.hpp"
 #include "splash/ColorCanvas.hpp"
 
-#include <string>
 #include <vector>
 
 
@@ -18,11 +17,7 @@ private:
 
   void addDesktopIn(const PageRect& screen);
 
-  void addWindow(const PageRect& window, const PagePoint& corner, double cell);
-
-  void addLine(double x, double y, double width, const PagePoint& corner, double cell);
-
-  void addDots(const std::vector<std::string>& dots, const PagePoint& corner, double dot);
+  void add(const std::vector<DrawnBox>& boxes);
 
 public:
   static const int WIDTH  = 768;
