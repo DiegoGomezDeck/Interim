@@ -31,6 +31,8 @@ class RunCommand;
 
 - (void)altoViewController:(AltoViewController*)controller didSwitchTheHardwareSoundTo:(BOOL)on;
 
+- (void)altoViewController:(AltoViewController*)controller didSwitchTheFansAndMotorsTo:(BOOL)on;
+
 @end
 
 @interface AltoViewController : UIViewController <HardwareMouseListener>

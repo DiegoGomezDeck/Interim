@@ -214,6 +214,8 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
   XCTAssertEqualObjects(appearance.titleBarsSwitch.accessibilityLabel, @"Title bars");
   XCTAssertTrue(appearance.hardwareSoundSwitch.on);
   XCTAssertEqualObjects(appearance.hardwareSoundSwitch.accessibilityLabel, @"Sound of the hardware");
+  XCTAssertTrue(appearance.fansAndMotorsSwitch.on);
+  XCTAssertEqualObjects(appearance.fansAndMotorsSwitch.accessibilityLabel, @"Fans and motors");
   XCTAssertTrue(appearance.roomButtonSwitch.on);
   XCTAssertEqualObjects(appearance.roomButtonSwitch.accessibilityLabel, @"Room button");
   XCTAssertEqualObjects(appearance.altos.chosen.name, @"Screen");

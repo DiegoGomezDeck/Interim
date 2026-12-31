@@ -79,7 +79,7 @@ static int startsOnceItsQueueIsDone(SoundEngineFake* engine, const AudioOutput_i
   AudioOutput_iOS    output(ALTOS, _engine, _notifications);
   const int          latencyFrames = output.framesPerSecond() / 10;
   std::vector<float> levels((size_t) latencyFrames + FRAMES, UNTOUCHED);
-  output.sink()->writeSample(ResamplingAudioSink::LATENCY_CYCLES, HALF_UP);
+  output.speakers()->speakerOf(0)->writeSample(ResamplingAudioSink::LATENCY_CYCLES, HALF_UP);
   _engine.render(levels.data(), (int) levels.size());
   XCTAssertEqual(levels.back(), 0.5f);
 }
@@ -93,6 +93,16 @@ static int startsOnceItsQueueIsDone(SoundEngineFake* engine, const AudioOutput_i
   output.hardwareSound()->switchTo(false);
   _engine.render(levels.data(), (int) levels.size());
   XCTAssertEqual(levels.back(), 0.0f);
+}
+
+- (void)testRendersTheSamplesOfAnAltoWithoutTheFocusALittleLower {
+  AudioOutput_iOS    output(ALTOS, _engine, _notifications);
+  const int          latencyFrames = output.framesPerSecond() / 10;
+  std::vector<float> levels((size_t) latencyFrames + FRAMES, UNTOUCHED);
+  output.speakers()->speakerOf(1)->writeSample(ResamplingAudioSink::LATENCY_CYCLES, HALF_UP);
+  _engine.render(levels.data(), (int) levels.size());
+  XCTAssertGreaterThan(levels.back(), 0.3f);
+  XCTAssertLessThan(levels.back(), 0.4f);
 }
 
 @end

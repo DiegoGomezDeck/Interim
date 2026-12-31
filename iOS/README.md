@@ -105,8 +105,8 @@ the last page first; with a HyType, last. An Alto without a printer has no such 
 The app plays what the Alto stores at 177776B when its run has `"playsAudioDAC": true`, the audio DAC, and the loudspeaker in the utility port of an Alto whose run
 has `"utilityPort": "loudspeaker"`, as the web page does: `Interim_iOS` connects an
 `AudioOutput_iOS`, over a `SoundEngine`, to its `InterimSession`, and the Alto writes
-to it, through the counter of the session's `AltoHardwareActivity`, every sample stamped with the cycle it stored it in. Its `ResamplingAudioSink` (`cpp/InterimHost`, the same the
-web plays) runs at the rate of the engine's output, and the engine renders it, through a `LockedAudioSink`,
+to it, through the counter of the session's `AltoHardwareActivity`, every sample stamped with the cycle it stored it in. Each Alto of a room has its `ResamplingAudioSink`, in the `RoomSpeakers` of `cpp/InterimHost` that the web
+plays too, so all of them are heard, the one with the focus 3 dB louder. They run at the rate of the engine's output, and the engine renders them, through `LockedRoomSpeakers`,
 on a thread of its own while the display link's steps write to it. The category of the audio session is playback, mixed with others: the Alto's sound
 mixes with other apps' and the silent switch does not silence it. It starts again when the configuration of the engine changes, as
 when headphones come out, and once an interruption ends, as a call or Siri. The acceptance test `AltoIMusicSessionTest`
@@ -114,7 +114,7 @@ when headphones come out, and once an interruption ends, as a call or Siri. The 
 output and the web's get the same stamped samples and render the same levels.
 
 Every room sounds as the hardware of its Altos too: the fans, the disks and the HyType, as on the web ([`cpp/InterimHost`](../cpp/InterimHost/README.md), `hardwaresound/`). `LockedHardwareSound` (Proxy) takes the noises of each Alto from
-the threads that run them and mixes what its `RoomHardwareSound` synthesizes into each block the engine asks for, after the samples; it follows the focus of the room (`RunningRoom::followFocus`). Sound of the hardware, in Appearance, on at first, switches it off.
+the threads that run them and mixes what its `RoomHardwareSound` synthesizes into each block the engine asks for, after the samples; it follows the focus of the room (`RunningRoom::followFocus`). Sound of the hardware, in Appearance, on at first, switches it off, and Fans and motors, under it, only the noise that does not stop.
 
 The engine of the app is `SpeakerEngine`, an `AVAudioEngine` that plays through an `AVAudioSourceNode`. The tests give
 `Interim_iOS`, and the `soundEngineMaker` of `SceneDelegate`, a `SoundEngineFake`: in the simulator, `AVAudioEngine` ends the
@@ -178,8 +178,8 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
 
 - A room of two or more starts in the overview: every Alto the same size, as large as they all fit, the first one focused.
 - A tap on an Alto focuses it, and nothing moves in the overview: its title turns light blue or, with the title bars off, its border is light blue for a second (`AltoScreenView flashBorderOf:`). With an Alto large, the one tapped takes its place, so the large one always has the focus. The
-  fingers, the iPad's pointer, the keyboard and the speaker follow the focused Alto (`TouchMouse` and `PointerMouse` follow
-  its screen, `RoomFocus` gives it the input, the pointer and the sound), and Type shows its commands. The Alto that loses the
+  fingers, the iPad's pointer and the keyboard follow the focused Alto (`TouchMouse` and `PointerMouse` follow
+  its screen, `RoomFocus` gives it the input and the pointer), and Type shows its commands. The Alto that loses the
   focus has every key and button held on it released.
 - The arrows in the title of an Alto, or Larger and Smaller in its card (`SizeText`), change its size: outward, as large as the page allows, the others in the space it leaves below it or on its right, and then alone; inward, back. `RoomStage::canEnlarge` and `canReduce` say which ones show. They skip whole pixels, and the large Alto of a page that would not show it larger so: it goes straight to alone.
 - Spreading two fingers on an Alto goes one stop on, and pinching them one back: overview, whole pixels, all the free
@@ -191,7 +191,7 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
   It is above the screen, or turned on its left, whichever leaves larger screens (in the overview, turned titles
   change the rows of the screens only when they are at least 1.1 times as large: four Altos stay in a row on an iPad in landscape); with focus, first the title of the focused Alto and then those of the others, all alike,
   each where it leaves larger screens; with no room for the speed, up to 350 points long, it has the name in up to two lines of 12 points, without that of the snapshot; 38 points tall, down to the screen it touches, black on light blue on the focused Alto and white on gray on the others.
-- Title bars, Cable and devices, Sound of the hardware and Room button, switches in Appearance, the last part of the right panel, folded at first (`AppearanceView`, `SwitchRowView`), show each its thing or not, whatever the others say. Title bars hides the names on the monitors of the drawn Altos too (`AltoTitleView stickOn:`). Title bars, Sound of the hardware and Room button are on at first, and Cable and devices is there only in a room with something to draw.
+- Title bars, Cable and devices, Sound of the hardware, Fans and motors and Room button, switches in Appearance, the last part of the right panel, folded at first (`AppearanceView`, `SwitchRowView`), show each its thing or not, whatever the others say, but Fans and motors, which counts only while Sound of the hardware is on. Title bars hides the names on the monitors of the drawn Altos too (`AltoTitleView stickOn:`). Title bars, Sound of the hardware, Fans and motors and Room button are on at first, and Cable and devices is there only in a room with something to draw.
   With the three off only the Altos are left on their background, for a picture, with no room kept for anything else. Room button hides with the round button the Power on of an Alto, the sign of a paused room and the home indicator. Once the panel is closed, a line (`PassingNotice`) says for two seconds how to bring the button back:
   a finger held still for two seconds, anywhere, or a button of the mouse on the background, which no Alto gets (`RoomButton` in `cpp/InterimHost` has the texts and the times). Command with Return hides it and brings it back too. Pinching two fingers together still brings the room back from an Alto alone.
 - Background and Border, rows of swatches under it (the choices of `LookChoice`), are for pictures too: they show where the display of each Alto ends. Background paints the page black, gray, white, beige
@@ -228,7 +228,7 @@ at a time; the lane of the room's cable (`two-stations`'s stations) is one `Cabl
 `EthernetHub`, in turns of 1000 microcycles, with one pacer. They take each turn at once, on up to a thread for each Alto and for each core (`AltoThreads`), all
 with the priority of the lane's queue, user interactive. A run, and the tests' `RoomThreads::HOST`, run with
 `HostTurns`, the `LaneTurns` of every lane in turn at each step of the `CADisplayLink`, with a `NoRoomLock`. The main thread touches an Alto only with the room locked: `LockedMachineFocus`
-moves the focus and the speaker, `LockedRoomPointer` moves the mouse, `RoomInput` hands over the keys, buttons,
+moves the focus, `LockedRoomPointer` moves the mouse, `RoomInput` hands over the keys, buttons,
 motion and pastes, and the print tray's PDF reads the printed pages. An Alto stepped off the main thread paints its
 frame where it steps and sends it to the main queue, one on its way at a time, with its speed, activity, halt and
 printed pages (`InterimMachine_iOS`).

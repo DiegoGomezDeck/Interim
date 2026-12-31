@@ -517,6 +517,10 @@ static const char* const VERSION_FILE = "shared/version.html";
   _interim->switchHardwareSoundTo(on);
 }
 
+- (void)altoViewController:(AltoViewController*)controller didSwitchTheFansAndMotorsTo:(BOOL)on {
+  _interim->switchFansAndMotorsTo(on);
+}
+
 - (void)altoViewControllerDidAskForTheStory:(AltoViewController*)controller {
   [self read:[NSString stringWithUTF8String:_chosen->room().entry().c_str()]];
 }

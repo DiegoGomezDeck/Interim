@@ -30,8 +30,8 @@ AudioOutput_iOS::AudioOutput_iOS(int altos, id<SoundEngine> engine, NSNotificati
   _configurationChanges(nil),
   _interruptions(nil),
   _framesPerSecond([_engine framesPerSecond]),
-  _resampling(_framesPerSecond),
-  _sink(&_resampling),
+  _roomSpeakers(altos, _framesPerSecond),
+  _speakers(altos, &_roomSpeakers),
   _roomHardwareSound(altos, _framesPerSecond),
   _hardwareSound(altos, &_roomHardwareSound)
 {
@@ -48,10 +48,10 @@ AudioOutput_iOS::~AudioOutput_iOS() {
 }
 
 void AudioOutput_iOS::play() {
-  LockedAudioSink*     sink          = &_sink;
+  LockedRoomSpeakers*  speakers      = &_speakers;
   LockedHardwareSound* hardwareSound = &_hardwareSound;
   [_engine playSound:^(float* levels, int frames) {
-    sink->render(levels, frames);
+    speakers->render(levels, frames);
     hardwareSound->mixInto(levels, frames);
   }];
   restartOnConfigurationChange();
@@ -88,8 +88,8 @@ void AudioOutput_iOS::start() {
   });
 }
 
-LockedAudioSink* AudioOutput_iOS::sink() {
-  return &_sink;
+LockedRoomSpeakers* AudioOutput_iOS::speakers() {
+  return &_speakers;
 }
 
 LockedHardwareSound* AudioOutput_iOS::hardwareSound() {

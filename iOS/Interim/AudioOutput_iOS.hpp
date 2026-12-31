@@ -1,8 +1,8 @@
 #ifndef AudioOutput_iOS_hpp
 #define AudioOutput_iOS_hpp
 
-#include "audio/LockedAudioSink.hpp"
-#include "audio/ResamplingAudioSink.hpp"
+#include "audio/LockedRoomSpeakers.hpp"
+#include "audio/RoomSpeakers.hpp"
 #include "hardwaresound/LockedHardwareSound.hpp"
 #include "hardwaresound/RoomHardwareSound.hpp"
 
@@ -20,8 +20,8 @@ private:
   id                          _configurationChanges;
   id                          _interruptions;
   const int                   _framesPerSecond;
-  ResamplingAudioSink         _resampling;
-  LockedAudioSink             _sink;
+  RoomSpeakers                _roomSpeakers;
+  LockedRoomSpeakers          _speakers;
   RoomHardwareSound           _roomHardwareSound;
   LockedHardwareSound         _hardwareSound;
 
@@ -42,7 +42,7 @@ public:
 
   ~AudioOutput_iOS();
 
-  LockedAudioSink* sink();
+  LockedRoomSpeakers* speakers();
 
   LockedHardwareSound* hardwareSound();
 

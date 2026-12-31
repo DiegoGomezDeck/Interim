@@ -90,6 +90,7 @@ static NSString* const RETURN = @"\r";
     [_rightPanel.appearanceView.roomButtonSwitch addTarget:self action:@selector(showOrHideTheRoomButton) forControlEvents:UIControlEventValueChanged];
     [_rightPanel.appearanceView.wiringSwitch addTarget:self action:@selector(showTheChosenWiring) forControlEvents:UIControlEventValueChanged];
     [_rightPanel.appearanceView.hardwareSoundSwitch addTarget:self action:@selector(switchTheHardwareSound) forControlEvents:UIControlEventValueChanged];
+    [_rightPanel.appearanceView.fansAndMotorsSwitch addTarget:self action:@selector(switchTheFansAndMotors) forControlEvents:UIControlEventValueChanged];
     [_rightPanel.keyboardButton addTarget:self action:@selector(openOrCloseTheKeyboard) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.keysetButton addTarget:self action:@selector(openOrCloseTheKeyset) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.appearanceView.altos addTarget:self action:@selector(portraitChosen) forControlEvents:UIControlEventValueChanged];
@@ -420,7 +421,13 @@ static NSString* const RETURN = @"\r";
 }
 
 - (void)switchTheHardwareSound {
-  [self.delegate altoViewController:self didSwitchTheHardwareSoundTo:_rightPanel.appearanceView.hardwareSoundSwitch.on];
+  AppearanceView* appearance = _rightPanel.appearanceView;
+  appearance.fansAndMotorsSwitch.enabled = appearance.hardwareSoundSwitch.on;
+  [self.delegate altoViewController:self didSwitchTheHardwareSoundTo:appearance.hardwareSoundSwitch.on];
+}
+
+- (void)switchTheFansAndMotors {
+  [self.delegate altoViewController:self didSwitchTheFansAndMotorsTo:_rightPanel.appearanceView.fansAndMotorsSwitch.on];
 }
 
 - (void)showInPlaceOfTheScreen:(UIView*)roomScreens {

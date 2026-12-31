@@ -110,6 +110,7 @@ static std::string folderWithTheBackgroundImage() {
 @property(nonatomic) int pauses;
 @property(nonatomic) int readings;
 @property(nonatomic) NSNumber* hardwareSound;
+@property(nonatomic) NSNumber* fansAndMotors;
 @end
 
 @implementation LobbyRequestCounter
@@ -132,6 +133,10 @@ static std::string folderWithTheBackgroundImage() {
 
 - (void)altoViewController:(AltoViewController*)controller didSwitchTheHardwareSoundTo:(BOOL)on {
   self.hardwareSound = @(on);
+}
+
+- (void)altoViewController:(AltoViewController*)controller didSwitchTheFansAndMotorsTo:(BOOL)on {
+  self.fansAndMotors = @(on);
 }
 
 @end
@@ -599,6 +604,19 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertEqualObjects(_lobbyRequests.hardwareSound, @NO);
   [self turn:hardwareSound on:YES];
   XCTAssertEqualObjects(_lobbyRequests.hardwareSound, @YES);
+}
+
+- (void)testTheSwitchOfTheFansAndMotorsTellsTheDelegateAndCountsOnlyWhileTheHardwareSounds {
+  [self showTheRecorder];
+  AppearanceView* appearance = [self rightPanelOf:_recorder].appearanceView;
+  [self turn:appearance.fansAndMotorsSwitch on:NO];
+  XCTAssertEqualObjects(_lobbyRequests.fansAndMotors, @NO);
+  [self turn:appearance.fansAndMotorsSwitch on:YES];
+  XCTAssertEqualObjects(_lobbyRequests.fansAndMotors, @YES);
+  [self turn:appearance.hardwareSoundSwitch on:NO];
+  XCTAssertFalse(appearance.fansAndMotorsSwitch.enabled);
+  [self turn:appearance.hardwareSoundSwitch on:YES];
+  XCTAssertTrue(appearance.fansAndMotorsSwitch.enabled);
 }
 
 - (void)testSaysOverTheMiddleOfTheAltoThatTheRoomIsPausedUntilItGoesOn {

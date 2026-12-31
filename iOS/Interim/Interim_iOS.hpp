@@ -51,7 +51,7 @@ private:
 
   static std::unique_ptr<RoomRunner> runnerOf(const Room& room, RoomThreads threads, FrameTimers* timers);
 
-  static std::vector<std::unique_ptr<InterimMachine_iOS>> machinesOf(const InstalledPROMs& proms, const Room& room, const RoomStart& start, MillisClock* clock, RoomLock* lock, RoomLog* log, LogSink* sink, const LockedHardwareSound& hardwareSound);
+  static std::vector<std::unique_ptr<InterimMachine_iOS>> machinesOf(const InstalledPROMs& proms, const Room& room, const RoomStart& start, MillisClock* clock, RoomLock* lock, RoomLog* log, LogSink* sink, AudioOutput_iOS* audioOutput);
 
   std::vector<RunningMachine*> runningMachines() const;
 
@@ -79,6 +79,8 @@ public:
   void powerOn(int machine);
 
   void switchHardwareSoundTo(bool on);
+
+  void switchFansAndMotorsTo(bool on);
 
   RoomSnapshot snapshot();
 

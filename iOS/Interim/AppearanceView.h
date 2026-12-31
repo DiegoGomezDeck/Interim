@@ -7,6 +7,7 @@
 @property(nonatomic, readonly) UISwitch*           titleBarsSwitch;
 @property(nonatomic, readonly) UISwitch*           wiringSwitch;
 @property(nonatomic, readonly) UISwitch*           hardwareSoundSwitch;
+@property(nonatomic, readonly) UISwitch*           fansAndMotorsSwitch;
 @property(nonatomic, readonly) UISwitch*           roomButtonSwitch;
 @property(nonatomic) BOOL                          offersWiring;
 @property(nonatomic, readonly) LookChoiceSwatches* altos;
