@@ -1040,6 +1040,7 @@ TEST_CASE("The help of each demo has, from each of its snapshots, the steps that
     { { "rooms/network-mail", "network-mail" }, {} },
     { { "rooms/network-netexec", "network-netexec" }, { "Bring the Network Executive", "See what the network offers", "Load one of them" } },
     { { "rooms/network-office", "network-office" }, {} },
+    { { "rooms/network-office", "network-office-at-work" }, {} },
     { { "rooms/network-poppy", "network-poppy" }, { "Open the net of documents", "Add a link", "Share it", "Find the link of Alan", "Add one of hers" } },
     { { "rooms/network-telesil", "network-telesil" }, {} },
     { { "rooms/smalltalks", "four-smalltalks-repaired" }, { "Draw with the turtle", "Draw with its turtle", "Do the first demo of Steve Jobs' visit", "Ask it something", "Ask it for a number of 158 digits" } },

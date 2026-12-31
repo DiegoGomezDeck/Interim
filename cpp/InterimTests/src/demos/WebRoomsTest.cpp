@@ -104,10 +104,11 @@ TEST_CASE("The web's network-mail room can start from a snapshot with its server
   CHECK(room.snapshots()[0].file() == "snapshots/network-mail.snapshot");
 }
 
-TEST_CASE("The web's network-office room can start from a snapshot with its servers in operation, Laurel open for both and Gypsy at its File Cabinet") {
+TEST_CASE("The web's network-office room can start from two snapshots: one with its servers in operation, Laurel open for both and Gypsy at its File Cabinet, and another with its Altos at work, with nothing to type") {
   const Room room = WebRooms::room("network-office.json");
-  REQUIRE(room.snapshots().size() == 1);
+  REQUIRE(room.snapshots().size() == 2);
   CHECK(room.snapshots()[0].file() == "snapshots/network-office.snapshot");
+  CHECK(room.snapshots()[1].file() == "snapshots/network-office-at-work.snapshot");
 }
 
 TEST_CASE("The web's network-netexec room can start from a snapshot with its Gateway in operation (rooms/network-netexec.json)") {

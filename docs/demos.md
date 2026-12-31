@@ -239,7 +239,7 @@ of a run file, so it needs no other file. All of them run at once; a click or a 
 | `network-photos` | An Alto shows with ShowAIS the photographs of an IFS file server. Make the server's disk first, once, as for `network-mail`; if you made it before it had the photographs, run `./build-ivy-pack.sh` again | yes |
 | `network-smalltalk-ftp` | Smalltalk-76 fetches a picture from another Alto and shows it | yes |
 
-`time-server`, `network-netexec`, `network-control`, `network-mail` and `network-poppy` can start from a [snapshot](#snapshots) with their servers ready, `network-telesil` with its two Altos connected, `network-office` with its servers ready, Laurel open for both and Gypsy at its File Cabinet, `network-grapevine` with its two servers running, `network-grapevine-mail` with its server running and Laurel open for both, and `smalltalks` with its four Smalltalks open.
+`time-server`, `network-netexec`, `network-control`, `network-mail` and `network-poppy` can start from a [snapshot](#snapshots) with their servers ready, `network-telesil` with its two Altos connected, `network-office` with its servers ready, Laurel open for both and Gypsy at its File Cabinet, or from another with all of them at work, `network-grapevine` with its two servers running, `network-grapevine-mail` with its server running and Laurel open for both, and `smalltalks` with its four Smalltalks open.
 
 ## Snapshots
 
@@ -279,6 +279,7 @@ script downloads them, as they have the packs inside; without its file a room or
 | `network-grapevine-mail.snapshot` | The room `network-grapevine-mail` with Aurora running, the registry of PARC and two users more, and Laurel open for the visitor and the curator: only the letter is left to write |
 | `network-mail.snapshot` | The room `network-mail` with its mail server and its Gateway in operation, and Laurel open for Alan and Adele: only the letter is left to write |
 | `network-office.snapshot` | The room `network-office` with its mail server, its print server and its Gateway in operation, Laurel open for Alan and Adele, and Gypsy at its File Cabinet |
+| `network-office-at-work.snapshot` | The same room at work, to look at in the Overview with no Alto in use: a command file of Alan copies a file from Ivy and back and prints on the Dover, over and over, a letter is on its way to Adele, and Gypsy types a long document |
 | `xmsmall.snapshot` | The run `xmsmall` with Smalltalk-76 open and the three demos Steve Jobs saw written, the first one selected: only `doit` is left |
 | `griffin-three-altos.snapshot` | The run `griffin` with the three Altos of AltoCover drawn, which takes ten minutes, to draw on top of them |
 | `simmos-ready.snapshot` | The run `simmos` with SimMOS loaded, which takes two and a half minutes, to go straight to the first gate |

@@ -48,8 +48,12 @@ static const ScreenPoint FILE_IT              = { 432, 66 };
 static const ScreenPoint PRINTER              = { 432, 66 };
 static const ScreenPoint START                = { 432, 66 };
 
-static std::string snapshotPath() {
-  return InterimResources::folder() + "/restricted/snapshots/network-office.snapshot";
+static std::string snapshotPath(const std::string& name) {
+  return InterimResources::folder() + "/restricted/snapshots/" + name + ".snapshot";
+}
+
+static bool cannotOpen(const std::string& snapshotName) {
+  return !AltoIIPROMs::present() || !AltoIPROMs::present() || !std::filesystem::exists(snapshotPath(snapshotName)) || !LongAcceptanceTests::requested();
 }
 
 static void type(CabledRoomRun* roomRun, const Room& room, int station, const std::string& command) {
@@ -139,10 +143,23 @@ TEST_CASE("The web's network-office room carries a letter from Alan to Adele, wh
   sendHearAndPrintALetter(&roomRun, room);
 }
 
-TEST_CASE("The network-office room opened from its snapshot, with the servers in operation, Laurel open for Alan and Adele and Gypsy at its File Cabinet, needs only the letter: Alan writes it, Adele hears it come and prints it, and Gypsy prints its page" * doctest::skip(!AltoIIPROMs::present() || !AltoIPROMs::present() || !std::filesystem::exists(snapshotPath()) || !LongAcceptanceTests::requested()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+TEST_CASE("The network-office room opened from its snapshot, with the servers in operation, Laurel open for Alan and Adele and Gypsy at its File Cabinet, needs only the letter: Alan writes it, Adele hears it come and prints it, and Gypsy prints its page" * doctest::skip(cannotOpen("network-office")) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const Room    room = WebRooms::room("network-office.json");
-  CabledRoomRun roomRun(room, RoomSnapshot(snapshotPath()));
+  CabledRoomRun roomRun(room, RoomSnapshot(snapshotPath("network-office")));
   sendHearAndPrintALetter(&roomRun, room);
+}
+
+TEST_CASE("The network-office room opened from its snapshot at work goes on with nobody at the keys: Alan's command file prints on the Dover, Adele's loudspeaker plays when his letter comes, and Gypsy types on its HyType" * doctest::skip(cannotOpen("network-office-at-work")) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+  const Room    room = WebRooms::room("network-office.json");
+  CabledRoomRun roomRun(room, RoomSnapshot(snapshotPath("network-office-at-work")));
+  AudioSinkSpy  loudspeaker;
+  roomRun.station(ADELE).session()->connectAudioSink(&loudspeaker);
+  const int dover  = roomRun.station(SPRUCE).session()->printTray().pages();
+  const int hytype = roomRun.station(GYPSY).session()->printTray().pages();
+  waitForTheTune(&roomRun, loudspeaker);
+  CHECK_FALSE(loudspeaker.samples().empty());
+  CHECK(roomRun.station(SPRUCE).session()->printTray().pages() > dover);
+  CHECK(roomRun.station(GYPSY).session()->printTray().pages() > hytype);
 }
 
 TEST_SUITE_END();

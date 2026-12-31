@@ -11,6 +11,12 @@
       "name": "Office open",
       "file": "snapshots/network-office.snapshot",
       "help": "Ivy serves the mail, Spruce the printer, the Gateway is in operation, Alan and Adele have Laurel open, and Gypsy shows its File Cabinet: only the letter is left. Click or tap an Alto to type on it."
+    },
+    {
+      "label": "Everything is at work: open the Overview and look, with nothing to type",
+      "name": "Office at work",
+      "file": "snapshots/network-office-at-work.snapshot",
+      "help": "Nobody has to type. Alan's command file Office.cm brings a file from Ivy, sends it back, prints a page on the Dover, and starts again, with no end. Adele's loudspeaker plays when his letter comes, about three minutes after the start. Gypsy types 17 pages on its daisy wheel, in about four minutes."
     }
   ],
   "machines": [
