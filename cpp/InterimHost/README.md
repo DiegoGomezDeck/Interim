@@ -129,6 +129,7 @@ image, which each platform has its own way for.
   The manual does not say where the paper sits or how long an operation takes. The choices: the carriage's left margin is an inch to
   the left of the sheet, which centres Gypsy's text; the first line is an inch below its top; and the printer is always ready, so it prints as fast as
   the program asks, faster than the real one.
+  `HyTypeWork` is what it did in a frame, for a host that draws it: the part of the sheet its carriage and its line are at, each `HyTypeStrike` and whether a new sheet came in. `InterimSession::typing` gives it, and a session with no HyType gives one at rest.
 - Printed sheets (`printing/`): `SheetPixels` stands a Dover sheet (`cpp/Interim/dover/PrintedPage`) up as the paper comes out, 1-bit rows with 0 for black: the
   first scan-line is the leftmost column and its first bit the bottom pixel. `SheetsPDF` writes sheets, byte by byte to a `ByteSink`, as a PDF 1.4 of Letter
   pages, each sheet's rows an uncompressed 1-bit image placed at its bits per inch from the bottom left corner, not scaled to fit.
@@ -160,7 +161,7 @@ image, which each platform has its own way for.
   in the one beside it, and the one with larger screens stays. `cardOf` places an Alto's card. `PinchGesture` makes one turn, apart or together, of the scale of a pinch;
   `WheelPinch` does it with the wheel steps a trackpad sends.
 - Lights of the devices (`room/`): `AltoLights` is the work (`DeviceWork`) of the drives, the loudspeaker and the DAC of an Alto in a frame, `HeldLights` keeps each light on long enough to be seen and says whether one changed, and
-  `RoomStage::lights` gives the place of each (`DeviceLight`), with the `SoundWaves` of those that sound. `RoomStage::printedSheets` gives the place of the sheets of each Dover and of the paper that counts them (`PrintedSheets`).
+  `RoomStage::lights` gives the place of each (`DeviceLight`), with the `SoundWaves` of those that sound. `RoomStage::printedSheets` gives the place of the sheets of each Dover and of the paper that counts them (`PrintedSheets`), and `RoomStage::typingPlaces` that of the paper and the carriage of each drawn HyType (`TypingPlace`).
 - Room turns (`room/`): `MachineTurns` advances the machines of one `RoomLane` (`cpp/InterimShared`) on one thread:
   each `step()` steps every `SteppedMachine` of the lane that has not halted, once, in the lane's order, each with
   its own pacer. A host calls it on once every one has halted, as one may be turned off and on again. A host runs one `MachineTurns`

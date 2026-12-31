@@ -567,3 +567,22 @@ std::vector<PrintedSheets> RoomStage::printedSheets() const {
   }
   return sheets;
 }
+
+std::vector<TypingPlace> RoomStage::typingPlaces() const {
+  std::vector<TypingPlace> places;
+  if (!drawsAltosAt(_stop) || !wiringAt(_stop).hasDrawnDevices()) {
+    return places;
+  }
+  const ScreenPlacement placed = placement();
+  for (int machine = 0; machine < _machines; machine++) {
+    const PageRect& monitor = placed.framesOf(machine).monitor();
+    double          ceiling = monitor.minY();
+    for (const DrawnDevice& device : DeviceRack(monitor, devicesOnTheRackOf(machine), _page.rect()).devices()) {
+      if (device.device().kind() == DeviceKind::HYTYPE) {
+        places.push_back(TypingPlace(machine, device.frame(), ceiling));
+      }
+      ceiling = device.name().maxY();
+    }
+  }
+  return places;
+}

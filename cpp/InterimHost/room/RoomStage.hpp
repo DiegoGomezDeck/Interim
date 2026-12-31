@@ -19,6 +19,7 @@
 #include "room/RoomWiring.hpp"
 #include "room/TridentPlace.hpp"
 #include "room/ScreenPlacement.hpp"
+#include "room/TypingPlace.hpp"
 #include "screen/ScreenScaling.hpp"
 
 #include <optional>
@@ -154,6 +155,8 @@ public:
   std::vector<DeviceLight> lights() const;
 
   std::vector<PrintedSheets> printedSheets() const;
+
+  std::vector<TypingPlace> typingPlaces() const;
 
   RoomSchematic schematic() const;
 

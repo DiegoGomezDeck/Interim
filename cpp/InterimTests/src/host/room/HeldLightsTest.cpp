@@ -86,3 +86,13 @@ TEST_CASE("HeldLights forgets a sheet that came out just before the power went o
   held.turnOff();
   CHECK_FALSE(held.ran(AltoLights(), FRAME));
 }
+
+TEST_CASE("HeldLights keeps the light of the HyType on between two letters, and turns it off soon after the last one") {
+  HeldLights held;
+  held.typed();
+  CHECK(held.ran(AltoLights(), FRAME));
+  CHECK(held.lights().color(AltoLights::HYTYPE) == DrawingColors::OUTGOING);
+  CHECK_FALSE(held.ran(AltoLights(), 5 * FRAME));
+  CHECK(held.ran(AltoLights(), 15 * FRAME));
+  CHECK(areOff(held.lights()));
+}

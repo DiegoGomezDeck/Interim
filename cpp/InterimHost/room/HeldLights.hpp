@@ -14,8 +14,11 @@ private:
   AltoLights _lights;
   int        _cyclesLeft[AltoLights::COUNT];
   bool       _hasPrinted;
+  bool       _hasTyped;
 
   static int cyclesHeld(int light);
+
+  static DeviceWork workOf(bool hasWritten);
 
   bool changes(int light, DeviceWork work, int cycles);
 
@@ -23,6 +26,8 @@ public:
   HeldLights();
 
   void printed();
+
+  void typed();
 
   bool ran(const AltoHardwareActivity& activity);
 

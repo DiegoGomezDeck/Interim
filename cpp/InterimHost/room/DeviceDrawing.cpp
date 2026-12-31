@@ -113,6 +113,7 @@ DeviceDrawing DeviceDrawing::hyType() {
   drawing.add(PageRect(280, 136, 40, 30), 4, PACK, THIN);
   drawing.add(PageRect(470, 230, 60, 22), 4, CHARCOAL, 0);
   drawing.add(PageRect(540, 232, 18, 18), 3, RED, THIN);
+  drawing.addLamp(PagePoint(440, 241), 10);
   return drawing;
 }
 

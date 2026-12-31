@@ -52,7 +52,7 @@ int AltoLights::indexOf(const AltoDevice& device) {
     case DeviceKind::DOVER:
       return DOVER;
     case DeviceKind::HYTYPE:
-      return NONE;
+      return HYTYPE;
   }
   return NONE;
 }
