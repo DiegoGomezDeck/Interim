@@ -102,6 +102,7 @@ void InterimMachine_Emscripten::showActivity(const AltoHardwareActivity& activit
     _lights.typed();
     showTyping();
   }
+  _lights.communicated(_runSession.session()->cableActivity());
   if (_lights.ran(activity)) {
     showLights();
   }

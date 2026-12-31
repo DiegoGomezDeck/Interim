@@ -33,6 +33,7 @@ void RoomSchematicChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLightsEachDeviceAtWork(report); });
   checks.add([this](Report& report) { testShowsTheSheetsOfTheDover(report); });
   checks.add([this](Report& report) { testShowsTheHyTypeTyping(report); });
+  checks.add([this](Report& report) { testLightsTheTransceivers(report); });
 }
 
 std::unique_ptr<Room> RoomSchematicChecks::roomOf(const std::string& json, const Device& device) const {
@@ -331,6 +332,23 @@ void RoomSchematicChecks::testShowsTheSheetsOfTheDover(Report& report) const {
                none == JSON::object({ { "mark", JSON() }, { "piled", 0 }, { "button", JSON() } }) && iconic == JSON::object({ { "mark", "2" }, { "piled", 0 }, { "button", "Open the 2 sheets printed by Dover" } }) &&
                  drawn == JSON::object({ { "mark", "2" }, { "piled", 2 }, { "button", "Open the 2 sheets printed by Dover" } }) && inHand == JSON(true) && many["mark"] == JSON("12") && many["piled"] == JSON(8),
                JSON::array({ none, iconic, drawn, inHand, many }).stringify());
+  room->checkNoPageErrors(report);
+}
+
+void RoomSchematicChecks::testLightsTheTransceivers(Report& report) const {
+  const std::string pair  = "{\"name\":\"Pair\",\"machines\":[{\"label\":\"One\",\"drive0\":null,\"hostAddress\":\"101\"},{\"label\":\"Two\",\"drive0\":null,\"hostAddress\":\"102\"}]}";
+  const std::string light = R"js(([machine, color]) => {
+    const states = Array.from({ length: 15 }, () => ({ isOn: false, color: 0x50555d, brightness: 1 }));
+    states[14] = { isOn: true, color: color, brightness: 1 };
+    Module.onAltoLights(machine, states);
+  })js";
+  const std::string look  = R"js(() => Array.from(document.querySelectorAll('#deviceLights .glow')).filter(glow => getComputedStyle(glow).visibility === 'visible').map(glow => glow.getAttribute('fill')))js";
+  const auto room         = roomOf(pair, Device::window(1440, 900));
+  const JSON silent       = room->page().evaluate(look);
+  room->page().evaluate(light, JSON::array({ 0, 0xffb020 }));
+  room->page().evaluate(light, JSON::array({ 1, 0x8ab4ff }));
+  const JSON sent = room->page().evaluate(look);
+  report.check("room: the transceiver of each Alto on the cable has a light, amber when it sends and light blue when it receives", silent == JSON::array({}) && sent == JSON::array({ "#ffb020", "#8ab4ff" }), JSON::array({ silent, sent }).stringify());
   room->checkNoPageErrors(report);
 }
 
