@@ -26,6 +26,7 @@ on:
       - tools/run-files.sh
       - tools/tasks/models.sh
       - tools/tasks/publishing.sh
+      - tools/tasks/python.sh
       - tools/tasks/wasm.sh
   workflow_dispatch:
 

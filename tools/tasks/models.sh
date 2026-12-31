@@ -26,14 +26,9 @@ exportModels() {
 }
 
 testModels() {
-   installModelLibraries &&
-   "${MODELS_PYTHON}" -m unittest discover --start-directory "${MODELS_PROGRAM}" --top-level-directory "${MODELS_PROGRAM}"
+   testPythonProgram "${MODELS_PROGRAM}" "${MODELS_BUILD}"
 }
 
 installModelLibraries() {
-   local installed="${MODELS_BUILD}/python/requirements.txt"
-   cmp -s "${MODELS_PROGRAM}/requirements.txt" "${installed}" && return
-   "${INTERIM_PYTHON:-python3.13}" -m venv "${MODELS_BUILD}/python" &&
-   "${MODELS_PYTHON}" -m pip install --quiet --requirement "${MODELS_PROGRAM}/requirements.txt" &&
-   cp "${MODELS_PROGRAM}/requirements.txt" "${installed}"
+   installPythonLibraries "${MODELS_PROGRAM}" "${MODELS_BUILD}"
 }
