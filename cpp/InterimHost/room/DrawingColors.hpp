@@ -23,6 +23,7 @@ public:
   static constexpr int LIGHT    = 0x50555d;
   static constexpr int INCOMING = 0x8ab4ff;
   static constexpr int OUTGOING = 0xffb020;
+  static constexpr int CLASHING = 0xff5a4d;
 
 };
 

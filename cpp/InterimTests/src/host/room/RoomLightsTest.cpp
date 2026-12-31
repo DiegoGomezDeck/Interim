@@ -134,3 +134,29 @@ TEST_CASE("RoomStage gives the place of the printed sheets of each Dover, in its
   stage.focus(1);
   CHECK(stage.printedSheets().empty());
 }
+
+TEST_CASE("RoomStage gives a light to the transceiver of each Alto on the cable, inside it, in every portrait, and none to an Alto off the cable or with the cable hidden") {
+  const std::string first  = "{\"label\": \"First\", \"drive0\": null, \"hostAddress\": \"101\"}";
+  const std::string second = "{\"label\": \"Second\", \"drive0\": null, \"hostAddress\": \"102\"}";
+  MachineFocusSpy   focus;
+  RoomStage         stage(&focus, 3, ALTO);
+  open(first + ", " + second + ", " + PLAIN, AltoPortrait::SCREEN, &stage);
+  for (const AltoPortrait portrait : { AltoPortrait::SCREEN, AltoPortrait::WITH_KEYBOARD, AltoPortrait::WHOLE }) {
+    stage.drawAltosAs(portrait);
+    const std::vector<PageRect> transceivers = stage.schematic().transceivers();
+    std::vector<int>            lit;
+    for (const DeviceLight& light : stage.lights()) {
+      if (light.light() == AltoLights::TRANSCEIVER) {
+        const PageRect& transceiver = transceivers[lit.size()];
+        CHECK(light.lamp().midX() == doctest::Approx(transceiver.midX()));
+        CHECK(light.lamp().midY() == doctest::Approx(transceiver.midY()));
+        CHECK(light.lamp().width() < transceiver.width());
+        lit.push_back(light.machine());
+      }
+    }
+    CHECK(lit == std::vector<int>({ 0, 1 }));
+  }
+  stage.drawAltosAs(AltoPortrait::SCREEN);
+  stage.showWiring(false);
+  CHECK(stage.lights().empty());
+}

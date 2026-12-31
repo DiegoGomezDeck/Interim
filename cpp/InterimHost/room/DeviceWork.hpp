@@ -5,7 +5,8 @@
 enum class DeviceWork {
   IDLE,
   TAKING_IN,
-  GIVING_OUT
+  GIVING_OUT,
+  COLLIDING
 };
 
 

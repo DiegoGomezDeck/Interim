@@ -255,7 +255,12 @@ std::vector<DrawnDevice> RoomStage::drawnDevices() const {
 }
 
 std::vector<DeviceLight> RoomStage::lights() const {
-  return drawsAltosAt(_stop) ? lightsOfTheDrawing() : schematic().lights();
+  const RoomSchematic      drawn  = schematic();
+  std::vector<DeviceLight> lights = drawsAltosAt(_stop) ? lightsOfTheDrawing() : drawn.lights();
+  for (const DeviceLight& light : drawn.transceiverLights()) {
+    lights.push_back(light);
+  }
+  return lights;
 }
 
 std::vector<PageRect> RoomStage::coversOfTheWaves() const {

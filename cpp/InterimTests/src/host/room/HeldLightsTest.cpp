@@ -96,3 +96,36 @@ TEST_CASE("HeldLights keeps the light of the HyType on between two letters, and 
   CHECK(held.ran(AltoLights(), 15 * FRAME));
   CHECK(areOff(held.lights()));
 }
+
+TEST_CASE("HeldLights shows on the transceiver what its Alto sends, before what it receives, and turns off soon after") {
+  HeldLights    held;
+  CableActivity cable;
+  cable.wordReceived();
+  held.communicated(cable);
+  CHECK(held.ran(AltoLights(), FRAME));
+  CHECK(held.lights().color(AltoLights::TRANSCEIVER) == DrawingColors::INCOMING);
+  cable.wordSent();
+  held.communicated(cable);
+  CHECK(held.ran(AltoLights(), FRAME));
+  CHECK(held.lights().color(AltoLights::TRANSCEIVER) == DrawingColors::OUTGOING);
+  CHECK(held.ran(AltoLights(), 4 * FRAME));
+  CHECK(areOff(held.lights()));
+}
+
+TEST_CASE("HeldLights keeps the light of a collision on long enough to be seen, though the packet is sent again at once") {
+  HeldLights    held;
+  CableActivity clash;
+  CableActivity again;
+  clash.wordSent();
+  clash.collided();
+  again.wordSent();
+  held.communicated(clash);
+  CHECK(held.ran(AltoLights(), FRAME));
+  CHECK(held.lights().color(AltoLights::TRANSCEIVER) == DrawingColors::CLASHING);
+  held.communicated(again);
+  CHECK_FALSE(held.ran(AltoLights(), FRAME));
+  CHECK(held.lights().color(AltoLights::TRANSCEIVER) == DrawingColors::CLASHING);
+  held.communicated(again);
+  CHECK(held.ran(AltoLights(), 15 * FRAME));
+  CHECK(held.lights().color(AltoLights::TRANSCEIVER) == DrawingColors::OUTGOING);
+}

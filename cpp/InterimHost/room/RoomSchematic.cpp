@@ -102,9 +102,22 @@ std::vector<PageRect> RoomSchematic::drops() const {
 std::vector<PageRect> RoomSchematic::transceivers() const {
   std::vector<PageRect> transceivers;
   for (int machine : machinesOnTheCable()) {
-    transceivers.push_back(PageRect(_placement.framesOf(machine).monitor().midX() - TRANSCEIVER / 2, cableOver(machine) + (CABLE - TRANSCEIVER) / 2, TRANSCEIVER, TRANSCEIVER));
+    transceivers.push_back(transceiverOf(machine));
   }
   return transceivers;
+}
+
+PageRect RoomSchematic::transceiverOf(int machine) const {
+  return PageRect(_placement.framesOf(machine).monitor().midX() - TRANSCEIVER / 2, cableOver(machine) + (CABLE - TRANSCEIVER) / 2, TRANSCEIVER, TRANSCEIVER);
+}
+
+std::vector<DeviceLight> RoomSchematic::transceiverLights() const {
+  std::vector<DeviceLight> lights;
+  for (int machine : machinesOnTheCable()) {
+    const PageRect transceiver = transceiverOf(machine);
+    lights.push_back(DeviceLight(machine, AltoLights::TRANSCEIVER, PageRect(transceiver.midX() - TRANSCEIVER_LAMP / 2, transceiver.midY() - TRANSCEIVER_LAMP / 2, TRANSCEIVER_LAMP, TRANSCEIVER_LAMP)));
+  }
+  return lights;
 }
 
 std::vector<PageRect> RoomSchematic::terminators() const {

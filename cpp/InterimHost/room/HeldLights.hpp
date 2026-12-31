@@ -15,8 +15,11 @@ private:
   int        _cyclesLeft[AltoLights::COUNT];
   bool       _hasPrinted;
   bool       _hasTyped;
+  DeviceWork _cable;
 
-  static int cyclesHeld(int light);
+  static int cyclesHeld(int light, DeviceWork work);
+
+  bool stays(int light, DeviceWork work) const;
 
   static DeviceWork workOf(bool hasWritten);
 
@@ -28,6 +31,8 @@ public:
   void printed();
 
   void typed();
+
+  void communicated(const CableActivity& cable);
 
   bool ran(const AltoHardwareActivity& activity);
 

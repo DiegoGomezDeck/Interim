@@ -2,6 +2,7 @@
 #define AltoLights_hpp
 
 #include "activity/AltoHardwareActivity.hpp"
+#include "activity/CableActivity.hpp"
 #include "room/AltoDevice.hpp"
 #include "room/DeviceWork.hpp"
 
@@ -16,7 +17,8 @@ public:
   static constexpr int FIRST_TRIDENT = 4;
   static constexpr int DOVER         = FIRST_TRIDENT + AltoHardwareActivity::TRIDENT_DRIVES;
   static constexpr int HYTYPE        = DOVER + 1;
-  static constexpr int COUNT         = HYTYPE + 1;
+  static constexpr int TRANSCEIVER   = HYTYPE + 1;
+  static constexpr int COUNT         = TRANSCEIVER + 1;
 
 private:
   static const int        SOFT  = 010000;
@@ -34,6 +36,8 @@ private:
 
 public:
   AltoLights();
+
+  static DeviceWork workOf(const CableActivity& cable);
 
   static AltoLights of(const AltoHardwareActivity& activity);
 

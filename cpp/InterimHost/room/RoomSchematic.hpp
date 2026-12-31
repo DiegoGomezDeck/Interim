@@ -22,6 +22,7 @@ private:
   static constexpr double DROP               = 2;
   static constexpr double TRANSCEIVER        = 12;
   static constexpr double TRANSCEIVER_CORNER = 3;
+  static constexpr double TRANSCEIVER_LAMP   = 8;
   static constexpr double TERMINATOR         = 16;
   static constexpr double DEVICE_CORNER      = 8;
   static constexpr double HALO               = 1;
@@ -54,6 +55,8 @@ private:
 
   std::vector<int> machinesOnTheCable() const;
 
+  PageRect transceiverOf(int machine) const;
+
   std::vector<PageRect> cableWithItsTerminators() const;
 
   std::vector<PlacedDevice> devicesOf(int machine) const;
@@ -84,6 +87,8 @@ public:
   std::vector<DrawnBox> boxes() const;
 
   std::vector<DeviceLight> lights() const;
+
+  std::vector<DeviceLight> transceiverLights() const;
 
   std::vector<PrintedSheets> printedSheets() const;
 

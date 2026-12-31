@@ -31,6 +31,10 @@ DeviceWork AltoLights::workOf(bool isReading, bool isWriting) {
   return isReading ? DeviceWork::TAKING_IN : DeviceWork::IDLE;
 }
 
+DeviceWork AltoLights::workOf(const CableActivity& cable) {
+  return cable.hasCollided() ? DeviceWork::COLLIDING : workOf(cable.isReceiving(), cable.isSending());
+}
+
 double AltoLights::volumeOf(int swing) {
   if (swing == 0 || swing >= LOUD) {
     return WHOLE;
@@ -105,6 +109,8 @@ int AltoLights::color(int light) const {
       return DrawingColors::INCOMING;
     case DeviceWork::GIVING_OUT:
       return DrawingColors::OUTGOING;
+    case DeviceWork::COLLIDING:
+      return DrawingColors::CLASHING;
   }
   return DrawingColors::LIGHT;
 }
