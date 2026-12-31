@@ -2,6 +2,7 @@
 
 #import "AltoCardView.h"
 #import "AltoDrawingView.h"
+#import "DeviceLightsView.h"
 #import "DrawnDevicesView.h"
 #import "AltoScreenView.h"
 #import "AltoSpeedView.h"
@@ -173,7 +174,38 @@ static const CGFloat        CARD_MARGINS = 8;
   [_schematicView showSchematic:_stage->schematic()];
   [_drawingView showBoxes:_stage->drawing()];
   [_devicesView showDevices:_stage->drawnDevices()];
+  [self placeTheLights];
   [self placeTheCardBy:placement];
+}
+
+- (void)setLightsViews:(NSArray<DeviceLightsView*>*)lightsViews {
+  for (DeviceLightsView* view in _lightsViews) {
+    [view removeFromSuperview];
+  }
+  _lightsViews = [lightsViews copy];
+  for (DeviceLightsView* view in _lightsViews) {
+    [self insertSubview:view aboveSubview:_devicesView];
+  }
+  [self setNeedsLayout];
+}
+
+- (void)placeTheLights {
+  std::vector<std::vector<DeviceLight>> lights(_lightsViews.count);
+  for (const DeviceLight& light : _stage->lights()) {
+    if ((NSUInteger) light.machine() < _lightsViews.count) {
+      lights[(size_t) light.machine()].push_back(light);
+    }
+  }
+  for (NSUInteger machine = 0; machine < _lightsViews.count; machine++) {
+    _lightsViews[machine].frame = self.bounds;
+    [_lightsViews[machine] placeLights:lights[machine]];
+  }
+}
+
+- (void)showPaused:(BOOL)paused {
+  for (DeviceLightsView* view in _lightsViews) {
+    view.paused = paused;
+  }
 }
 
 - (BOOL)isAlone {

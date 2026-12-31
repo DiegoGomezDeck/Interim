@@ -8,8 +8,10 @@
 #import "InfoView.h"
 #import "PageGeometry.hpp"
 #import "PanelPartView.h"
+#import "RoomPalette.h"
 #import "RoomSchematicView.h"
 #import "AltoDrawingView.h"
+#import "DeviceLightsView.h"
 #import "DrawnDevicesView.h"
 #import "RoomScreensView.h"
 #import "TestRuns.hpp"
@@ -21,6 +23,9 @@
 #include "panels/PageSize.hpp"
 #include "Room.hpp"
 #include "RoomMachine.hpp"
+#include "RunJSON.hpp"
+#include "room/AltoLights.hpp"
+#include "room/DrawingColors.hpp"
 #include "room/RoomFocus.hpp"
 #include "room/RoomStage.hpp"
 #include "room/RoomStop.hpp"
@@ -206,6 +211,32 @@ static const CGFloat  ROUNDING      = 0.01;
   _view.showsWiring = NO;
   [_view layoutIfNeeded];
   XCTAssertEqualObjects(self.devicesView.deviceNames, @[]);
+}
+
+- (void)testLightsTheDevicesOfEachAltoAtWorkUnderItsScreen {
+  const Run               sounding = RunJSON::read("sounding.json", "{\"drive0\": null, \"utilityPort\": \"loudspeaker\"}");
+  DeviceLightsView* const first    = [[DeviceLightsView alloc] initWithFrame:CGRectZero];
+  DeviceLightsView* const second   = [[DeviceLightsView alloc] initWithFrame:CGRectZero];
+  AltoLights              work;
+  work.show(AltoLights::LOUDSPEAKER, DeviceWork::TAKING_IN);
+  _stage->wire(RoomWiring::of(Room("Sounding", "", "", "", false, {}, "", "", { RoomMachine("101", TestRuns::blank(), true), RoomMachine("102", sounding, true) }, {})));
+  _view.lightsViews = @[first, second];
+  [_view layoutIfNeeded];
+  XCTAssertEqual(first.lampCount, (NSUInteger) 0);
+  XCTAssertEqual(second.lampCount, (NSUInteger) 1);
+  XCTAssertEqualObjects(second.litColors, @[]);
+  XCTAssertFalse(second.userInteractionEnabled);
+  XCTAssertLessThan([_view.subviews indexOfObject:second], [_view.subviews indexOfObject:_firstScreen]);
+  [second showWork:work];
+  XCTAssertEqualObjects(second.litColors, @[[RoomPalette colorOf:DrawingColors::INCOMING]]);
+  XCTAssertEqual(second.soundingCount, (NSUInteger) 1);
+  [second showWork:AltoLights()];
+  XCTAssertEqualObjects(second.litColors, @[]);
+  XCTAssertEqual(second.soundingCount, (NSUInteger) 0);
+  _view.portrait = AltoPortrait::WHOLE;
+  [_view layoutIfNeeded];
+  XCTAssertEqual(first.lampCount, (NSUInteger) 1);
+  XCTAssertEqual(second.lampCount, (NSUInteger) 2);
 }
 
 - (void)testLetsTheBackgroundOfThePageShowAroundTheScreens {

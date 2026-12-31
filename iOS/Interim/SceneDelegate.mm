@@ -460,18 +460,21 @@ static const char* const VERSION_FILE = "shared/version.html";
 }
 
 - (void)showTheRoom {
-  NSMutableArray<AltoScreenView*>* screenViews = [NSMutableArray array];
-  NSMutableArray<AltoTitleView*>*  titles      = [NSMutableArray array];
-  NSMutableArray<AltoCardView*>*   cards       = [NSMutableArray array];
+  NSMutableArray<AltoScreenView*>*   screenViews = [NSMutableArray array];
+  NSMutableArray<AltoTitleView*>*    titles      = [NSMutableArray array];
+  NSMutableArray<AltoCardView*>*     cards       = [NSMutableArray array];
+  NSMutableArray<DeviceLightsView*>* lights      = [NSMutableArray array];
   for (int machine = 0; machine < _interim->size(); machine++) {
     [screenViews addObject:_interim->machine(machine)->screenView()];
     [titles addObject:_interim->machine(machine)->titleView()];
     [titles.lastObject nameTheSnapshot:stringOf(_snapshotName)];
     [cards addObject:_interim->machine(machine)->cardView()];
     [cards.lastObject nameTheSnapshot:stringOf(_snapshotName)];
+    [lights addObject:_interim->machine(machine)->lightsView()];
   }
-  _roomScreens          = [[RoomScreensView alloc] initWithScreenViews:screenViews titles:titles cards:cards stage:std::shared_ptr<RoomStage>(_interim, _interim->stage())];
-  _roomScreens.delegate = self;
+  _roomScreens             = [[RoomScreensView alloc] initWithScreenViews:screenViews titles:titles cards:cards stage:std::shared_ptr<RoomStage>(_interim, _interim->stage())];
+  _roomScreens.delegate    = self;
+  _roomScreens.lightsViews = lights;
   [_alto showRoomScreens:_roomScreens];
   [self roomScreensDidChangeFocus:_roomScreens];
 }

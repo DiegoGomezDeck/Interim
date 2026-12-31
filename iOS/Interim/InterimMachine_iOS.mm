@@ -3,6 +3,7 @@
 #import "AltoCardView.h"
 #import "AltoScreenView.h"
 #import "AltoTitleView.h"
+#import "DeviceLightsView.h"
 #import "PrintTrayView.h"
 #import "PrintedPageImage.hpp"
 
@@ -29,6 +30,8 @@ InterimMachine_iOS::InterimMachine_iOS(const InstalledPROMs& proms, const Room& 
   _screenView([[AltoScreenView alloc] initWithScreen:_runSession.session()->screen()]),
   _titleView([[AltoTitleView alloc] initWithLabel:[NSString stringWithUTF8String:room.machine(machine).label().c_str()]]),
   _cardView([[AltoCardView alloc] initWithLabel:[NSString stringWithUTF8String:room.machine(machine).label().c_str()] run:_run alone:room.size() == 1 fromScratch:start.isFromScratch()]),
+  _lightsView([[DeviceLightsView alloc] initWithFrame:CGRectZero]),
+  _lights(),
   _frameOnItsWay(std::make_shared<std::atomic<bool>>(false))
 {
   if (_peerCable != nullptr) {
@@ -92,6 +95,7 @@ InterimSession* InterimMachine_iOS::session() {
 }
 
 void InterimMachine_iOS::showPower(bool on) {
+  _lights.turnOff();
   _log->powered(_index, on);
   dispatch_async(dispatch_get_main_queue(), showingPower(on));
 }
@@ -101,15 +105,17 @@ bool InterimMachine_iOS::isOff() const {
 }
 
 dispatch_block_t InterimMachine_iOS::showingPower(bool on) const {
-  AltoScreenView* screen = _screenView;
-  AltoTitleView*  title  = _titleView;
-  AltoCardView*   card   = _cardView;
-  UIImage*        frame  = [screen paintFrame];
+  AltoScreenView*   screen = _screenView;
+  AltoTitleView*    title  = _titleView;
+  AltoCardView*     card   = _cardView;
+  DeviceLightsView* lights = _lightsView;
+  UIImage*          frame  = [screen paintFrame];
   return ^{
     [screen showPaintedFrame:frame];
     [screen showPower:on];
     [title clearSpeed];
     [card showPower:on];
+    [lights showWork:AltoLights()];
   };
 }
 
@@ -127,6 +133,10 @@ AltoTitleView* InterimMachine_iOS::titleView() const {
 
 AltoCardView* InterimMachine_iOS::cardView() const {
   return _cardView;
+}
+
+DeviceLightsView* InterimMachine_iOS::lightsView() const {
+  return _lightsView;
 }
 
 const AltoScreen* InterimMachine_iOS::screen() const {
@@ -179,6 +189,13 @@ void InterimMachine_iOS::showActivity(const AltoHardwareActivity& activity, bool
   onTheMainThread(^{
     [card showActivity:report];
   });
+  if (_lights.ran(activity)) {
+    DeviceLightsView* lights = _lightsView;
+    const AltoLights  work   = _lights.lights();
+    onTheMainThread(^{
+      [lights showWork:work];
+    });
+  }
 }
 
 void InterimMachine_iOS::showHalt(const std::string& reason, long long cycles) {

@@ -437,6 +437,7 @@ static NSString* const RETURN = @"\r";
 
 - (void)showPaused:(BOOL)paused {
   [_rightPanel showPaused:paused];
+  [_roomScreens showPaused:paused];
   [_pausedView removeFromSuperview];
   if (paused) {
     [self.view insertSubview:_pausedView aboveSubview:_screen];

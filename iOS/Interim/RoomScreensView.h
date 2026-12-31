@@ -9,6 +9,7 @@
 @class AltoCardView;
 @class AltoScreenView;
 @class AltoTitleView;
+@class DeviceLightsView;
 @class RoomScreensView;
 
 class RoomStage;
@@ -28,6 +29,7 @@ class RoomStage;
 @property(nonatomic, weak) id<RoomScreensViewDelegate>  delegate;
 @property(nonatomic, readonly) NSArray<AltoTitleView*>* titleViews;
 @property(nonatomic, readonly) AltoCardView*            openCard;
+@property(nonatomic, copy) NSArray<DeviceLightsView*>*  lightsViews;
 @property(nonatomic, readonly) BOOL                     hasOverview;
 @property(nonatomic, readonly) UIButton*                panelButton;
 @property(nonatomic, readonly) BOOL                     offersWiring;
@@ -57,6 +59,9 @@ class RoomStage;
 - (void)openCardOfMachine:(NSInteger)machine;
 
 - (void)showOverview;
+
+- (void)showPaused:(BOOL)paused;
+
 - (void)choosePortrait:(AltoPortrait)portrait;
 
 @end

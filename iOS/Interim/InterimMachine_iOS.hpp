@@ -10,6 +10,7 @@
 #include "log/RoomLog.hpp"
 #include "network/PeerCable.hpp"
 #include "network/PeerCableLog.hpp"
+#include "room/HeldLights.hpp"
 #include "room/RoomLock.hpp"
 #include "room/RunningMachine.hpp"
 #include "running/RoomStart.hpp"
@@ -25,6 +26,7 @@
 @class AltoCardView;
 @class AltoScreenView;
 @class AltoTitleView;
+@class DeviceLightsView;
 
 
 class InterimMachine_iOS : public InterimSessionHost, public RunningMachine {
@@ -41,6 +43,8 @@ private:
   AltoScreenView* const                    _screenView;
   AltoTitleView* const                     _titleView;
   AltoCardView* const                      _cardView;
+  DeviceLightsView* const                  _lightsView;
+  HeldLights                               _lights;
   const std::shared_ptr<std::atomic<bool>> _frameOnItsWay;
 
   void provideItsScreen();
@@ -81,6 +85,8 @@ public:
   AltoTitleView* titleView() const;
 
   AltoCardView* cardView() const;
+
+  DeviceLightsView* lightsView() const;
 
   const AltoScreen* screen() const;
 
