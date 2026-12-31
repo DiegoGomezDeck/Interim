@@ -16,6 +16,10 @@
       button[aria-pressed="true"] { background: #26241f; color: #fff; }
       [role="group"] { display: flex; flex-wrap: wrap; gap: 8px; }
       a { color: inherit; }
+      @media (max-width: 600px) {
+        footer    { gap: 6px 16px; font-size: 14px; }
+        .gestures { display: none; }
+      }
     </style>
     <script type="module" src="model-viewer.min.js"></script>
   </head>
@@ -26,15 +30,15 @@
     </main>
     <footer>
       <div role="group" aria-label="Machine">
-        <button aria-pressed="true"  data-machine="alto-ii" data-name="The Xerox Alto II" data-shows="A Xerox Alto II with its monitor, keyboard, mouse and keyset">Alto II</button>
-        <button aria-pressed="false" data-machine="hytype"  data-name="The Diablo HyType I, the daisy wheel printer of the Alto" data-shows="A Diablo HyType I printer in its cover, with a sheet of paper">HyType printer</button>
-        <button aria-pressed="false" data-machine="dover"   data-name="The Dover, the laser printer that the Altos shared" data-shows="A Dover laser printer with its paper feeder and its receiving tray">Dover printer</button>
+        <button aria-pressed="true"  data-machine="alto-ii" data-name="The Xerox Alto II" data-shows="A Xerox Alto II with its monitor, keyboard, mouse and keyset" data-doubt="">Alto II</button>
+        <button aria-pressed="false" data-machine="hytype"  data-name="The Diablo HyType I, the daisy wheel printer of the Alto" data-shows="A Diablo HyType I printer in its cover, with a sheet of paper" data-doubt="It is not known whether those of the Altos had this cover.">HyType printer</button>
+        <button aria-pressed="false" data-machine="dover"   data-name="The Dover, the laser printer that the Altos shared" data-shows="A Dover laser printer with its paper feeder and its receiving tray" data-doubt="Its tray hangs at a height set by eye.">Dover printer</button>
       </div>
       <div role="group" aria-label="Look">
         <button aria-pressed="true"  data-look="textures">Textures</button>
         <button aria-pressed="false" data-look="colors">Plain colors</button>
       </div>
-      <span><span data-words></span>, to scale. Drag to turn it, scroll or pinch to zoom.</span>
+      <span><span data-words></span>, to scale. <span data-doubt></span> <span class="gestures">Drag to turn it, scroll or pinch to zoom.</span></span>
       <a href="https://github.com/DiegoGomezDeck/Interim/tree/main/models">About the model</a>
       <a href="https://github.com/DiegoGomezDeck/Interim">Interim, an Alto emulator</a>
     </footer>
@@ -44,6 +48,7 @@
       const machines  = Array.from(document.querySelectorAll("[data-machine]"));
       const looks     = Array.from(document.querySelectorAll("[data-look]"));
       const words     = document.querySelector("[data-words]");
+      const doubt     = document.querySelector("[data-doubt]:not(button)");
       const addresses = new Map();
 
       async function unpack(model) {
@@ -87,6 +92,7 @@
         const model   = chosenModel();
         const machine = pressedOf(machines).dataset;
         words.textContent  = machine.name;
+        doubt.textContent  = machine.doubt;
         status.textContent = "Loading the model…";
         viewer.setAttribute("alt", machine.shows);
         const { address, notice } = await outcomeOf(model);

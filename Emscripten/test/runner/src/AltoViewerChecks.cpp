@@ -6,7 +6,9 @@
 const std::string AltoViewerChecks::ADDRESS  = "/alto-3d/index.html";
 const std::string AltoViewerChecks::TEXTURES = "[data-look=textures]";
 const std::string AltoViewerChecks::COLORS   = "[data-look=colors]";
+const std::string AltoViewerChecks::ALTO     = "[data-machine=alto-ii]";
 const std::string AltoViewerChecks::DOVER    = "[data-machine=dover]";
+const std::string AltoViewerChecks::DOUBT    = "[data-doubt]:not(button)";
 const std::string AltoViewerChecks::SHOWS    = "model => { const source = document.querySelector('model-viewer').getAttribute('src'); return source !== null && fetch(source).then(response => response.text()).then(text => text === model); }";
 const std::string AltoViewerChecks::TELLS    = "status => document.querySelector('[role=status]').textContent === status";
 const std::string AltoViewerChecks::PRESSED  = "() => Array.from(document.querySelectorAll('button[aria-pressed=true]')).map(button => button.dataset.machine || button.dataset.look)";
@@ -26,6 +28,7 @@ void AltoViewerChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testAButtonChangesTheModel(report); });
   checks.add([this](Report& report) { testEachMachineHasItsModel(report); });
   checks.add([this](Report& report) { testAnAddressOpensItsMachine(report); });
+  checks.add([this](Report& report) { testThePageSaysWhatIsNotKnown(report); });
   checks.add([this](Report& report) { testTheLastButtonPressedWins(report); });
   checks.add([this](Report& report) { testAModelThatDoesNotLoadIsTold(report); });
   checks.add([this](Report& report) { testThePageFitsAPhone(report); });
@@ -98,6 +101,17 @@ void AltoViewerChecks::testAnAddressOpensItsMachine(Report& report) const {
   report.check("alto viewer: the address follows the machine shown", shows(*page, "dover-textures") && page->evaluate("() => location.hash") == JSON("#dover"), page->evaluate("() => location.hash").stringify());
 }
 
+void AltoViewerChecks::testThePageSaysWhatIsNotKnown(Report& report) const {
+  const auto page = open(compressed("textures"), compressed("colors"), Device::window(1280, 800), ADDRESS + "#hytype");
+  const std::string cover = page->textContent(DOUBT);
+  report.check("alto viewer: the HyType says that its cover may not be that of the Altos", cover.find("not known whether") != std::string::npos && cover.find("cover") != std::string::npos, cover);
+  page->click(DOVER);
+  const std::string tray = page->textContent(DOUBT);
+  report.check("alto viewer: the Dover says that its tray hangs at a height set by eye", tray.find("tray") != std::string::npos && tray.find("by eye") != std::string::npos && tray.find("cover") == std::string::npos, tray);
+  page->click(ALTO);
+  report.check("alto viewer: the words of a printer go with it", page->textContent(DOUBT).empty(), page->textContent(DOUBT));
+}
+
 void AltoViewerChecks::testTheLastButtonPressedWins(Report& report) const {
   const auto page = open(Route::held(), compressed("colors"));
   report.check("alto viewer: says that it loads the model", tells(*page, "Loading the model…"), page->textContent("[role=status]"));
@@ -117,9 +131,11 @@ void AltoViewerChecks::testAModelThatDoesNotLoadIsTold(Report& report) const {
 
 void AltoViewerChecks::testThePageFitsAPhone(Report& report) const {
   for (const Device& device : { Device::IPHONE_15_PORTRAIT, Device::window(1280, 800) }) {
-    const auto page   = open(compressed("textures"), compressed("colors"), device);
-    const JSON layout = page->evaluate(LAYOUT);
-    report.check("alto viewer: " + device.name() + ": nothing to scroll, most of the page for the model, and buttons as big as a finger",
-                 layout["overflows"] == JSON(false) && layout["model"].asNumber() > 0.6 && layout["button"].asNumber() >= Device::TAP_TARGET_PIXELS, layout.stringify());
+    for (const std::string& machine : { "#alto-ii", "#hytype", "#dover" }) {
+      const auto page   = open(compressed("textures"), compressed("colors"), device, ADDRESS + machine);
+      const JSON layout = page->evaluate(LAYOUT);
+      report.check("alto viewer: " + device.name() + ", " + machine + ": nothing to scroll, most of the page for the model, and buttons as big as a finger",
+                   layout["overflows"] == JSON(false) && layout["model"].asNumber() > 0.6 && layout["button"].asNumber() >= Device::TAP_TARGET_PIXELS, layout.stringify());
+    }
   }
 }

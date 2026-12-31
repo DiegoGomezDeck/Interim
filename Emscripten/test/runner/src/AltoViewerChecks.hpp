@@ -18,7 +18,9 @@ private:
   static const std::string ADDRESS;
   static const std::string TEXTURES;
   static const std::string COLORS;
+  static const std::string ALTO;
   static const std::string DOVER;
+  static const std::string DOUBT;
   static const std::string SHOWS;
   static const std::string TELLS;
   static const std::string PRESSED;
@@ -43,6 +45,8 @@ private:
   void testEachMachineHasItsModel(Report& report) const;
 
   void testAnAddressOpensItsMachine(Report& report) const;
+
+  void testThePageSaysWhatIsNotKnown(Report& report) const;
 
   void testTheLastButtonPressedWins(Report& report) const;
 
