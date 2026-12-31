@@ -37,6 +37,7 @@ val DeviceLightsObject_Emscripten::of(const AltoLights& lights) {
   val list = val::array();
   for (int light = 0; light < AltoLights::COUNT; light++) {
     val object = val::object();
+    object.set("work", static_cast<int>(lights.work(light)));
     object.set("isOn", lights.work(light) != DeviceWork::IDLE);
     object.set("color", lights.color(light));
     object.set("brightness", lights.brightness(light));

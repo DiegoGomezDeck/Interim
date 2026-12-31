@@ -2,6 +2,7 @@
 
 #import "AltoCardView.h"
 #import "AltoDrawingView.h"
+#import "CableSignalView.h"
 #import "DeviceLightsView.h"
 #import "DoverSheetsView.h"
 #import "DrawnDevicesView.h"
@@ -15,6 +16,8 @@
 
 #include "panels/AltoCardLayout.hpp"
 #include "panels/PageAboveKeyboard.hpp"
+#include "room/AltoLights.hpp"
+#include "room/CableLight.hpp"
 #include "room/PinchGesture.hpp"
 #include "room/RoomStage.hpp"
 #include "room/RoomStop.hpp"
@@ -29,15 +32,17 @@ static const CGFloat        CARD_MARGINS = 8;
 @end
 
 @implementation RoomScreensView {
-  NSArray<AltoScreenView*>*  _screenViews;
-  NSArray<AltoCardView*>*    _cards;
-  std::shared_ptr<RoomStage> _stage;
-  PinchGesture               _fingers;
-  std::optional<int>         _toldFocus;
-  RoomSchematicView*         _schematicView;
-  AltoDrawingView*           _drawingView;
-  DrawnDevicesView*          _devicesView;
-  NSArray<DoverSheetsView*>* _sheetsViews;
+  NSArray<AltoScreenView*>*   _screenViews;
+  NSArray<AltoCardView*>*     _cards;
+  std::shared_ptr<RoomStage>  _stage;
+  PinchGesture                _fingers;
+  std::optional<int>          _toldFocus;
+  RoomSchematicView*          _schematicView;
+  CableSignalView*            _signalView;
+  std::unique_ptr<CableLight> _cableLight;
+  AltoDrawingView*            _drawingView;
+  DrawnDevicesView*           _devicesView;
+  NSArray<DoverSheetsView*>*  _sheetsViews;
 }
 
 - (instancetype)initWithScreenViews:(NSArray<AltoScreenView*>*)screenViews titles:(NSArray<AltoTitleView*>*)titles cards:(NSArray<AltoCardView*>*)cards stage:(std::shared_ptr<RoomStage>)stage {
@@ -50,6 +55,8 @@ static const CGFloat        CARD_MARGINS = 8;
     _titleViews          = titles;
     _panelButton         = [PanelButtonView button];
     _schematicView       = [[RoomSchematicView alloc] initWithFrame:CGRectZero];
+    _signalView          = [[CableSignalView alloc] initWithFrame:CGRectZero];
+    _cableLight          = std::make_unique<CableLight>((int) screenViews.count);
     _drawingView         = [[AltoDrawingView alloc] initWithFrame:CGRectZero];
     _devicesView         = [[DrawnDevicesView alloc] initWithFrame:CGRectZero];
     _sheetsViews         = [RoomScreensView sheetsOf:cards titles:titles];
@@ -58,7 +65,7 @@ static const CGFloat        CARD_MARGINS = 8;
     _showsTitles         = YES;
     _showsRoomButton     = YES;
     _stage->showPanelButton(true);
-    for (NSArray<UIView*>* views in @[@[_schematicView, _drawingView, _devicesView], _sheetsViews, screenViews, _titleViews, @[_panelButton], cards]) {
+    for (NSArray<UIView*>* views in @[@[_schematicView, _signalView, _drawingView, _devicesView], _sheetsViews, screenViews, _titleViews, @[_panelButton], cards]) {
       for (UIView* view in views) {
         [self addSubview:view];
       }
@@ -179,11 +186,13 @@ static const CGFloat        CARD_MARGINS = 8;
     [self placeMachine:machine by:placement];
   }
   _schematicView.frame = self.bounds;
+  _signalView.frame    = self.bounds;
   _drawingView.frame   = self.bounds;
   _devicesView.frame   = self.bounds;
   _panelButton.frame   = PageGeometry::cgRectOf(_stage->panelButton());
   _panelButton.alpha   = _showsRoomButton ? 1 : 0;
   [_schematicView showSchematic:_stage->schematic()];
+  [_signalView placeLine:_stage->schematic().signalLine()];
   [_drawingView showBoxes:_stage->drawing()];
   [_devicesView showDevices:_stage->drawnDevices()];
   [self placeTheLights];
@@ -200,7 +209,23 @@ static const CGFloat        CARD_MARGINS = 8;
   for (DeviceLightsView* view in _lightsViews) {
     [self insertSubview:view aboveSubview:_devicesView];
   }
+  [self listenToTheTransceivers];
   [self setNeedsLayout];
+}
+
+- (void)listenToTheTransceivers {
+  __weak RoomScreensView* weakSelf = self;
+  for (DeviceLightsView* view in _lightsViews) {
+    const int machine = (int) [_lightsViews indexOfObject:view];
+    view.workListener = ^(const AltoLights& work) {
+      [weakSelf showTransceiver:work.work(AltoLights::TRANSCEIVER) ofMachine:machine];
+    };
+  }
+}
+
+- (void)showTransceiver:(DeviceWork)work ofMachine:(int)machine {
+  _cableLight->show(machine, work);
+  [_signalView showLight:*_cableLight];
 }
 
 - (void)setPaperViews:(NSArray<HyTypePaperView*>*)paperViews {

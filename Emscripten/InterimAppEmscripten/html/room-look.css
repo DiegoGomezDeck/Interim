@@ -97,7 +97,10 @@ html:not([data-border="none"]) .altoTitle.turned { box-shadow: 0 0 0 2px var(--b
 #typedPaper .carriage { border: 1px solid #121417; border-radius: 2px; background: #e9e9e6; }
 #roomSchematic { position: absolute; inset: 0; pointer-events: none; }
 #roomSchematic > * { position: absolute; box-sizing: border-box; }
-#roomSchematic .boxes { inset: 0; width: 100%; height: 100%; }
+#roomSchematic :is(.boxes, .signal) { inset: 0; width: 100%; height: 100%; }
+#roomSchematic .signal { visibility: hidden; opacity: 0; transition: opacity 0.15s, visibility 0.15s; }
+#roomSchematic .signal.on { visibility: visible; opacity: 1; }
+#roomSchematic .signal rect { fill: var(--signal); }
 #roomSchematic .device { display: flex; align-items: center; justify-content: center; }
 #roomSchematic .device svg { width: 26px; height: 26px; fill: none; stroke: #121417; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #roomSchematic :is(.cableName, .deviceName) { display: flex; color: #fff; font-size: 12px; font-weight: 600; line-height: 16px; white-space: nowrap; }

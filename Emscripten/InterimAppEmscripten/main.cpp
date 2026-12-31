@@ -357,6 +357,10 @@ static void showRoomOverview() {
   }
 }
 
+static val cableLit(int machine, const val& lights) {
+  return roomPage == nullptr ? val::null() : roomPage->cableLit(machine, lights);
+}
+
 static int roomFocused() {
   const std::optional<int> focused = roomPage == nullptr ? std::nullopt : roomPage->stage()->focused();
   return focused.value_or(NOT_FOCUSED);
@@ -609,6 +613,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("turnRoomWheel", &turnRoomWheel);
   emscripten::function("toggleRoomAlone", &toggleRoomAlone);
   emscripten::function("showRoomOverview", &showRoomOverview);
+  emscripten::function("cableLit", &cableLit);
   emscripten::function("roomFocused", &roomFocused);
   emscripten::function("roomLanes", &roomLanes);
   emscripten::function("playRoomSound", &playRoomSound);

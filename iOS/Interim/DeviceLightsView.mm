@@ -58,6 +58,9 @@
 - (void)showWork:(const AltoLights&)work {
   _work = work;
   [self showLamps];
+  if (_workListener != nil) {
+    _workListener(work);
+  }
 }
 
 - (void)showLamps {

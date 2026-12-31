@@ -9,6 +9,7 @@
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
+#include "room/CableLight.hpp"
 #include "room/MachineFocus.hpp"
 #include "room/PinchGesture.hpp"
 #include "room/RoomStage.hpp"
@@ -30,6 +31,7 @@ private:
   RoomStage                                     _stage;
   PinchGesture                                  _fingers;
   WheelPinch                                    _trackpad;
+  CableLight                                    _cableLight;
 
   AudioSink* speaker();
 
@@ -51,6 +53,8 @@ public:
   bool wheelTurned(double delta, double millis, const PagePoint& point);
 
   emscripten::val placement() const;
+
+  emscripten::val cableLit(int machine, const emscripten::val& lights);
 
   emscripten::val lanes() const;
 

@@ -132,6 +132,41 @@ std::vector<PageRect> RoomSchematic::cable() const {
   return route().pieces();
 }
 
+std::vector<PageRect> RoomSchematic::signalLine() const {
+  std::vector<PageRect> lines;
+  for (const PageRect& piece : cable()) {
+    lines.push_back(grown(piece, -INSULATION));
+  }
+  for (const PageRect& terminator : terminators()) {
+    lines = uncovered(lines, terminator);
+  }
+  for (const PageRect& transceiver : transceivers()) {
+    lines = uncovered(lines, grown(transceiver, HALO));
+  }
+  return lines;
+}
+
+std::vector<PageRect> RoomSchematic::uncovered(const std::vector<PageRect>& lines, const PageRect& cover) {
+  std::vector<PageRect> parts;
+  for (const PageRect& line : lines) {
+    if (!line.meets(cover)) {
+      parts.push_back(line);
+      continue;
+    }
+    if (line.minX() < cover.minX()) {
+      parts.push_back(PageRect(line.minX(), line.minY(), cover.minX() - line.minX(), line.height()));
+    }
+    if (line.maxX() > cover.maxX()) {
+      parts.push_back(PageRect(cover.maxX(), line.minY(), line.maxX() - cover.maxX(), line.height()));
+    }
+  }
+  return parts;
+}
+
+PageRect RoomSchematic::grown(const PageRect& rect, double by) {
+  return PageRect(rect.minX() - by, rect.minY() - by, rect.width() + 2 * by, rect.height() + 2 * by);
+}
+
 std::vector<PageRect> RoomSchematic::cableName() const {
   if (!_wiring.hasCable()) {
     return {};
@@ -246,7 +281,7 @@ std::vector<PageRect> RoomSchematic::cableWithItsTerminators() const {
 }
 
 DrawnBox RoomSchematic::haloOf(const PageRect& rect, double corner) {
-  return DrawnBox(PageRect(rect.minX() - HALO, rect.minY() - HALO, rect.width() + 2 * HALO, rect.height() + 2 * HALO), corner, WHITE, 0);
+  return DrawnBox(grown(rect, HALO), corner, WHITE, 0);
 }
 
 void RoomSchematic::addLines(const std::vector<PageRect>& lines, std::vector<DrawnBox>* boxes) {

@@ -57,6 +57,46 @@ TEST_CASE("RoomSchematic runs one cable over a row of Altos and drops from it to
   CHECK(isInside(schematic.cableName()[0], IPAD_LANDSCAPE.rect()));
 }
 
+static bool isBetweenTheEdgesOf(const PageRect& cable, const PageRect& line) {
+  const bool isAlong = line.minY() == cable.minY() + 1 && line.maxY() == cable.maxY() - 1 && line.minX() > cable.minX() && line.maxX() < cable.maxX();
+  const bool isDown  = line.minX() == cable.minX() + 1 && line.maxX() == cable.maxX() - 1 && line.minY() > cable.minY() && line.maxY() < cable.maxY();
+  return isAlong || isDown;
+}
+
+TEST_CASE("RoomSchematic has a thin line inside the black of its whole cable, over no transceiver nor terminator") {
+  for (const AltoPage& page : { IPAD_LANDSCAPE, IPHONE_PORTRAIT }) {
+    MachineFocusSpy focus;
+    RoomStage       stage(&focus, 4, ALTO);
+    show(wiringOf(clientAt("101") + ", " + clientAt("102") + ", " + OFFLINE + ", " + clientAt("103")), page, &stage);
+    const RoomSchematic         schematic = stage.schematic();
+    const std::vector<PageRect> cable     = schematic.cable();
+    double                      length    = 0;
+    CHECK(schematic.signalLine().size() >= cable.size());
+    for (const PageRect& line : schematic.signalLine()) {
+      CHECK(std::any_of(cable.begin(), cable.end(), [&line](const PageRect& piece) { return isBetweenTheEdgesOf(piece, line); }));
+      for (const PageRect& transceiver : schematic.transceivers()) {
+        CHECK_FALSE(line.meets(transceiver));
+      }
+      for (const PageRect& terminator : schematic.terminators()) {
+        CHECK_FALSE(line.meets(terminator));
+      }
+      length += std::max(line.width(), line.height());
+    }
+    double whole = 0;
+    for (const PageRect& piece : cable) {
+      whole += std::max(piece.width(), piece.height()) - 2;
+    }
+    CHECK(length == doctest::Approx(whole - 3 * 14 - 2 * 15));
+  }
+}
+
+TEST_CASE("RoomSchematic has no line of a cable where there is no cable") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 1, ALTO);
+  show(wiringOf(RUN), IPAD_LANDSCAPE, &stage);
+  CHECK(stage.schematic().signalLine().empty());
+}
+
 TEST_CASE("RoomSchematic joins the cable of each row at the left, so it is one cable") {
   MachineFocusSpy focus;
   RoomStage       stage(&focus, 4, ALTO);

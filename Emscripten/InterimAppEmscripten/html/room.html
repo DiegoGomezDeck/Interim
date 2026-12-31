@@ -1509,6 +1509,7 @@
         },
         onAltoLights: function(machine, shown) {
           lights.show(machine, shown);
+          schematic.light(Module.cableLit(machine, shown));
         },
         onAltoTyping: function(machine, work) {
           typedPaper.type(machine, work);

@@ -7,6 +7,8 @@
 #include "RectObject_Emscripten.hpp"
 #include "RoomSchematicObject_Emscripten.hpp"
 #include "TypingObject_Emscripten.hpp"
+#include "room/AltoLights.hpp"
+#include "room/DeviceWork.hpp"
 #include "room/NameSticker.hpp"
 #include "room/ScreenPlacement.hpp"
 
@@ -22,7 +24,8 @@ RoomPage_Emscripten::RoomPage_Emscripten(const Room& room, const PageSize& alto)
   _silence(),
   _stage(this, room.size(), alto),
   _fingers(),
-  _trackpad()
+  _trackpad(),
+  _cableLight(room.size())
 {
   _stage.wire(RoomWiring::of(room));
 }
@@ -80,6 +83,14 @@ val RoomPage_Emscripten::placement() const {
   object.set("printedSheets", PrintedSheetsObject_Emscripten::of(_stage.printedSheets()));
   object.set("typingPlaces", TypingObject_Emscripten::of(_stage.typingPlaces()));
   object.set("panelButton", RectObject_Emscripten::of(_stage.panelButton()));
+  return object;
+}
+
+val RoomPage_Emscripten::cableLit(int machine, const val& lights) {
+  _cableLight.show(machine, static_cast<DeviceWork>(lights[AltoLights::TRANSCEIVER]["work"].as<int>()));
+  val object = val::object();
+  object.set("isOn", _cableLight.isOn());
+  object.set("color", _cableLight.color());
   return object;
 }
 

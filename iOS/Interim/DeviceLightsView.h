@@ -11,6 +11,7 @@
 @property(nonatomic, readonly) NSUInteger         lampCount;
 @property(nonatomic, readonly) NSArray<UIColor*>* litColors;
 @property(nonatomic, readonly) NSUInteger         soundingCount;
+@property(nonatomic, copy) void (^workListener)(const AltoLights& work);
 
 - (void)placeLights:(const std::vector<DeviceLight>&)lights;
 

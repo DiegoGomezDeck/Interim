@@ -334,18 +334,32 @@ void RoomSchematicChecks::testShowsTheSheetsOfTheDover(Report& report) const {
 
 void RoomSchematicChecks::testLightsTheTransceivers(Report& report) const {
   const std::string pair  = "{\"name\":\"Pair\",\"machines\":[{\"label\":\"One\",\"drive0\":null,\"hostAddress\":\"101\"},{\"label\":\"Two\",\"drive0\":null,\"hostAddress\":\"102\"}]}";
-  const std::string light = R"js(([machine, color]) => {
-    const states = Array.from({ length: 15 }, () => ({ isOn: false, color: 0x50555d, brightness: 1 }));
-    states[14] = { isOn: true, color: color, brightness: 1 };
+  const std::string light = R"js(([machine, color, work]) => {
+    const states = Array.from({ length: 15 }, () => ({ work: 0, isOn: false, color: 0x50555d, brightness: 1 }));
+    states[14] = { work: work, isOn: work !== 0, color: color, brightness: 1 };
     Module.onAltoLights(machine, states);
   })js";
   const std::string look  = R"js(() => Array.from(document.querySelectorAll('#deviceLights .glow')).filter(glow => getComputedStyle(glow).visibility === 'visible').map(glow => glow.getAttribute('fill')))js";
   const auto room         = roomOf(pair, Device::window(1440, 900));
   const JSON silent       = room->page().evaluate(look);
-  room->page().evaluate(light, JSON::array({ 0, 0xffb020 }));
-  room->page().evaluate(light, JSON::array({ 1, 0x8ab4ff }));
-  const JSON sent = room->page().evaluate(look);
+  const std::string line  = R"js(() => {
+    const signal = document.querySelector('#roomSchematic .signal');
+    return { isOn: signal.classList.contains('on'), fills: Array.from(new Set(Array.from(signal.querySelectorAll('rect')).map(rect => getComputedStyle(rect).fill))) };
+  })js";
+  const JSON quiet = room->page().evaluate(line);
+  room->page().evaluate(light, JSON::array({ 0, 0xffb020, 2 }));
+  room->page().evaluate(light, JSON::array({ 1, 0x8ab4ff, 1 }));
+  const JSON sent   = room->page().evaluate(look);
+  const JSON packet = room->page().evaluate(line);
+  room->page().evaluate(light, JSON::array({ 0, 0xff5a4d, 3 }));
+  const JSON clash = room->page().evaluate(line);
+  room->page().evaluate(light, JSON::array({ 0, 0x50555d, 0 }));
+  room->page().evaluate(light, JSON::array({ 1, 0x50555d, 0 }));
+  const JSON after = room->page().evaluate(line);
   report.check("room: the transceiver of each Alto on the cable has a light, amber when it sends and light blue when it receives", silent == JSON::array({}) && sent == JSON::array({ "#ffb020", "#8ab4ff" }), JSON::array({ silent, sent }).stringify());
+  report.check("room: a thin line inside the cable lights up with each packet, whoever sends it, in red with a collision, and goes off after it",
+               quiet["isOn"] == JSON(false) && packet == JSON::object({ { "isOn", true }, { "fills", JSON::array({ "rgb(138, 180, 255)" }) } }) && clash == JSON::object({ { "isOn", true }, { "fills", JSON::array({ "rgb(255, 90, 77)" }) } }) && after["isOn"] == JSON(false),
+               JSON::array({ quiet, packet, clash, after }).stringify());
   room->checkNoPageErrors(report);
 }
 
@@ -384,7 +398,7 @@ void RoomSchematicChecks::testShowsTheHyTypeTyping(Report& report) const {
 void RoomSchematicChecks::testLightsEachDeviceAtWork(Report& report) const {
   const std::string sounding = "{\"name\":\"Sounding\",\"drive0\":null,\"utilityPort\":\"loudspeaker\",\"trident0\":\"blank T-80\"}";
   const std::string work     = R"js(lit => {
-    const states = Array.from({ length: 12 }, () => ({ isOn: false, color: 0x50555d, brightness: 1 }));
+    const states = Array.from({ length: 15 }, () => ({ work: 0, isOn: false, color: 0x50555d, brightness: 1 }));
     lit.forEach(([light, color]) => { states[light] = { isOn: true, color: color, brightness: 1 }; });
     Module.onAltoLights(0, states);
   })js";

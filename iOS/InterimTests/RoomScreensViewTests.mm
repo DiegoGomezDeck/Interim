@@ -11,6 +11,7 @@
 #import "RoomPalette.h"
 #import "RoomSchematicView.h"
 #import "AltoDrawingView.h"
+#import "CableSignalView.h"
 #import "DeviceLightsView.h"
 #import "DrawnDevicesView.h"
 #import "RoomScreensView.h"
@@ -211,6 +212,35 @@ static const CGFloat  ROUNDING      = 0.01;
   _view.showsWiring = NO;
   [_view layoutIfNeeded];
   XCTAssertEqualObjects(self.devicesView.deviceNames, @[]);
+}
+
+- (CableSignalView*)signalView {
+  for (UIView* view in _view.subviews) {
+    if ([view isKindOfClass:CableSignalView.class]) {
+      return (CableSignalView*) view;
+    }
+  }
+  return nil;
+}
+
+- (void)testLightsTheLineOfTheCableWhileAPacketGoesByAndInRedWithACollision {
+  DeviceLightsView* const first  = [[DeviceLightsView alloc] initWithFrame:CGRectZero];
+  DeviceLightsView* const second = [[DeviceLightsView alloc] initWithFrame:CGRectZero];
+  AltoLights              sending;
+  AltoLights              colliding;
+  sending.show(AltoLights::TRANSCEIVER, DeviceWork::GIVING_OUT);
+  colliding.show(AltoLights::TRANSCEIVER, DeviceWork::COLLIDING);
+  _view.lightsViews = @[first, second];
+  XCTAssertFalse(self.signalView.lit);
+  [first showWork:sending];
+  XCTAssertTrue(self.signalView.lit);
+  XCTAssertEqualObjects(self.signalView.color, [RoomPalette colorOf:DrawingColors::INCOMING]);
+  [second showWork:colliding];
+  XCTAssertEqualObjects(self.signalView.color, [RoomPalette colorOf:DrawingColors::CLASHING]);
+  [first showWork:AltoLights()];
+  XCTAssertTrue(self.signalView.lit);
+  [second showWork:AltoLights()];
+  XCTAssertFalse(self.signalView.lit);
 }
 
 - (void)testLightsTheDevicesOfEachAltoAtWorkUnderItsScreen {

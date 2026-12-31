@@ -3,8 +3,12 @@ function RoomSchematic(layer) {
   var SIDE    = 24;
   var boxes   = document.createElementNS(SVG, "svg");
   var drawing = AltoDrawing(boxes);
+  var signal  = document.createElementNS(SVG, "svg");
+  var line    = AltoDrawing(signal);
   boxes.setAttribute("class", "boxes");
   boxes.setAttribute("aria-hidden", "true");
+  signal.setAttribute("class", "signal");
+  signal.setAttribute("aria-hidden", "true");
 
   function place(element, rect, origin) {
     element.style.left   = rect.x - origin.x + "px";
@@ -60,11 +64,19 @@ function RoomSchematic(layer) {
     return { rect: { x: left, y: top, width: right - left, height: bottom - top }, corner: box.corner, color: box.color, edge: box.edge };
   }
 
+  function light(cable) {
+    signal.classList.toggle("on", cable.isOn);
+    if (cable.isOn) {
+      signal.style.setProperty("--signal", "#" + cable.color.toString(16).padStart(6, "0"));
+    }
+  }
+
   function show(schematic, origin) {
     var names = schematic.cableName.map(function(rect) { return label("cableName", "Ethernet", rect, origin); });
     drawing.show(schematic.boxes.map(function(box) { return sharp(box, origin); }), { x: 0, y: 0 });
-    layer.replaceChildren.apply(layer, [boxes].concat(names, schematic.devices.flatMap(function(device) { return deviceOf(device, origin); })));
+    line.show(schematic.signalLine.map(function(rect) { return sharp({ rect: rect, corner: 0, color: 0, edge: 0 }, origin); }), { x: 0, y: 0 });
+    layer.replaceChildren.apply(layer, [boxes, signal].concat(names, schematic.devices.flatMap(function(device) { return deviceOf(device, origin); })));
   }
 
-  return { show: show };
+  return { show: show, light: light };
 }

@@ -11,6 +11,7 @@ val RoomSchematicObject_Emscripten::of(const RoomSchematic& schematic) {
   val object = val::object();
   object.set("boxes", AltoDrawingObject_Emscripten::of(schematic.boxes()));
   object.set("cableName", rects(schematic.cableName()));
+  object.set("signalLine", rects(schematic.signalLine()));
   object.set("devices", devices(schematic.devices()));
   return object;
 }

@@ -18,6 +18,7 @@ class RoomSchematic {
 private:
   static constexpr double MARGIN             = 3;
   static constexpr double CABLE              = 4;
+  static constexpr double INSULATION         = 1;
   static constexpr double CABLE_ABOVE        = 10;
   static constexpr double PAST_THE_ALTO      = 8;
   static constexpr double OFF_THE_ONE_BESIDE = 2;
@@ -74,6 +75,10 @@ private:
 
   std::vector<PageRect> coversOfTheWaves() const;
 
+  static PageRect grown(const PageRect& rect, double by);
+
+  static std::vector<PageRect> uncovered(const std::vector<PageRect>& lines, const PageRect& cover);
+
   static DrawnBox haloOf(const PageRect& rect, double corner);
 
   static void addLines(const std::vector<PageRect>& lines, std::vector<DrawnBox>* boxes);
@@ -84,6 +89,8 @@ public:
   RoomSchematic(const PageRect& page, const ScreenPlacement& placement, const RoomWiring& wiring);
 
   std::vector<PageRect> cable() const;
+
+  std::vector<PageRect> signalLine() const;
 
   std::vector<PageRect> cableName() const;
 
