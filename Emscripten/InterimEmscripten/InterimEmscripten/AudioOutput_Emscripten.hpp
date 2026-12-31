@@ -2,7 +2,7 @@
 #define AudioOutput_Emscripten_hpp
 
 #include "audio/AudioSink.hpp"
-#include "audio/ResamplingAudioSink.hpp"
+#include "audio/RoomSpeakers.hpp"
 #include "audio/SoundMixer.hpp"
 #include "hardwaresound/RoomHardwareSound.hpp"
 
@@ -16,13 +16,13 @@ public:
   static constexpr int BLOCK_FRAMES = 2048;
 
 private:
-  emscripten::val     _context;
-  ResamplingAudioSink _sink;
-  RoomHardwareSound   _hardwareSound;
-  SoundMixer          _mixer;
-  std::vector<float>  _block;
-  emscripten::val     _processor;
-  emscripten::val     _resume;
+  emscripten::val    _context;
+  RoomSpeakers       _speakers;
+  RoomHardwareSound  _hardwareSound;
+  SoundMixer         _mixer;
+  std::vector<float> _block;
+  emscripten::val    _processor;
+  emscripten::val    _resume;
 
   void listenForGestures(const char* method) const;
 
@@ -35,9 +35,11 @@ public:
 
   ~AudioOutput_Emscripten();
 
-  AudioSink* sink();
+  AudioSink* speakerOf(int alto) const;
 
   RoomHardwareSound* hardwareSound();
+
+  void focus(int alto);
 
   const float* render(int frames);
 

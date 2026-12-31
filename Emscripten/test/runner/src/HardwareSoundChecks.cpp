@@ -16,6 +16,7 @@ HardwareSoundChecks::HardwareSoundChecks(const BrowserTests& tests) :
 
 void HardwareSoundChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testSoundsUntilItsSwitchSaysOtherwise(report); });
+  checks.add([this](Report& report) { testFansAndMotorsHaveTheirOwnSwitch(report); });
   checks.add([this](Report& report) { testHearsTheHardwareOfEveryAltoButNotInAPause(report); });
 }
 
@@ -30,6 +31,24 @@ void HardwareSoundChecks::testSoundsUntilItsSwitchSaysOtherwise(Report& report) 
   const JSON again = room.page().evaluate(state);
   report.check("room: the hardware of the Altos sounds at first, until Sound of the hardware, in Appearance, says otherwise",
                atFirst == JSON::array({ true, true }) && off == JSON::array({ false, false }) && again == JSON::array({ true, true }), JSON::array({ atFirst, off, again }).stringify());
+  room.checkNoPageErrors(report);
+}
+
+void HardwareSoundChecks::testFansAndMotorsHaveTheirOwnSwitch(Report& report) const {
+  const std::string state = "() => [document.getElementById('roomFansAndMotors').checked, document.getElementById('roomFansAndMotors').disabled, Module.areFansAndMotorsOn(), Module.isHardwareSoundOn()]";
+  const Room        room(_tests, "?room=rooms/one.json", App::withoutPROMs({ { "**/rooms/one.json", Route::fulfill(200, "application/json", ONE_ALTO) } }));
+  room.statusOnceSettled();
+  const JSON atFirst = room.page().evaluate(state);
+  room.page().evaluate("() => document.getElementById('roomFansAndMotors').click()");
+  const JSON off = room.page().evaluate(state);
+  room.page().evaluate("() => document.getElementById('roomHardwareSound').click()");
+  const JSON allOff = room.page().evaluate(state);
+  room.page().evaluate("() => document.getElementById('roomHardwareSound').click()");
+  room.page().evaluate("() => document.getElementById('roomFansAndMotors').click()");
+  const JSON again = room.page().evaluate(state);
+  report.check("room: Fans and motors silences them and leaves the rest of the hardware, and counts only while Sound of the hardware is on",
+               atFirst == JSON::array({ true, false, true, true }) && off == JSON::array({ false, false, false, true }) && allOff == JSON::array({ false, true, false, false }) && again == atFirst,
+               JSON::array({ atFirst, off, allOff, again }).stringify());
   room.checkNoPageErrors(report);
 }
 

@@ -4,6 +4,7 @@
 #include "PostedDisplay_Emscripten.hpp"
 #include "Run.hpp"
 #include "activity/AltoHardwareActivity.hpp"
+#include "audio/AudioSampleBatch.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
@@ -31,6 +32,7 @@ private:
   PostedDisplay_Emscripten _display;
   SpeedBars                _speedBars;
   HeldLights               _lights;
+  AudioSampleBatch         _sound;
   HardwareNoiseBatch       _noises;
 
   void showLights() const;
@@ -57,6 +59,8 @@ public:
   void showPower() const;
 
   void showPrintedPages() const;
+
+  void sendSound();
 
   void sendNoises();
 

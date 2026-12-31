@@ -29,7 +29,7 @@ RoomPage_Emscripten::RoomPage_Emscripten(const Room& room, const PageSize& alto)
 {
   _stage.wire(RoomWiring::of(room));
   if (_stage.focused().has_value()) {
-    _audioOutput.hardwareSound()->focus(*_stage.focused());
+    _audioOutput.focus(*_stage.focused());
   }
 }
 
@@ -121,15 +121,16 @@ val RoomPage_Emscripten::lanes() const {
 }
 
 void RoomPage_Emscripten::focus(int machine) {
-  _audioOutput.hardwareSound()->focus(machine);
+  _audioOutput.focus(machine);
   val::module_property("onRoomFocus")(machine);
 }
 
-void RoomPage_Emscripten::play(const val& cycles, const val& samples) {
-  const std::vector<double>         stamps = emscripten::convertJSArrayToNumberVector<double>(cycles);
-  const std::vector<unsigned short> levels = emscripten::convertJSArrayToNumberVector<unsigned short>(samples);
+void RoomPage_Emscripten::play(int machine, const val& cycles, const val& samples) {
+  const std::vector<double>         stamps  = emscripten::convertJSArrayToNumberVector<double>(cycles);
+  const std::vector<unsigned short> levels  = emscripten::convertJSArrayToNumberVector<unsigned short>(samples);
+  AudioSink* const                  speaker = _audioOutput.speakerOf(machine);
   for (size_t sample = 0; sample < stamps.size() && sample < levels.size(); sample++) {
-    _audioOutput.sink()->writeSample((long long) stamps[sample], levels[sample]);
+    speaker->writeSample((long long) stamps[sample], levels[sample]);
   }
 }
 
@@ -149,4 +150,12 @@ bool RoomPage_Emscripten::isHardwareSoundOn() {
 
 void RoomPage_Emscripten::switchHardwareSoundTo(bool on) {
   _audioOutput.hardwareSound()->switchTo(on);
+}
+
+bool RoomPage_Emscripten::areFansAndMotorsOn() {
+  return _audioOutput.hardwareSound()->areFansAndMotorsOn();
+}
+
+void RoomPage_Emscripten::switchFansAndMotorsTo(bool on) {
+  _audioOutput.hardwareSound()->switchFansAndMotorsTo(on);
 }

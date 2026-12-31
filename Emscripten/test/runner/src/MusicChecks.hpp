@@ -25,7 +25,7 @@ private:
   const BrowserTests& _tests;
   const Resources     _resources;
 
-  void testRoomPageHearsTheFocusedAltoOnly(Report& report) const;
+  void testRoomPageHearsTheAltoThatPlaysWithTheFocusOrWithout(Report& report) const;
 
   static std::vector<Step> musicSteps();
 

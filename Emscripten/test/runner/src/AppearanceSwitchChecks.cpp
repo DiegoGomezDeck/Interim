@@ -217,11 +217,11 @@ void AppearanceSwitchChecks::testTheMouseHeldOnACardIsForTheCard(Report& report)
 }
 
 void AppearanceSwitchChecks::testTheSwitchesWaitForTheRoom(Report& report) const {
-  const std::string disabled = "() => ['roomTitles', 'roomButton', 'roomHardwareSound'].map(id => document.getElementById(id).disabled)";
+  const std::string disabled = "() => ['roomTitles', 'roomButton', 'roomHardwareSound', 'roomFansAndMotors'].map(id => document.getElementById(id).disabled)";
   const Room        none(_tests, "");
   none.statusOnceSettled();
   const JSON before = none.page().evaluate(disabled);
   const JSON after  = roomOfTwo()->page().evaluate(disabled);
-  report.check("room: the switches of Appearance wait for the Altos of the room", before == JSON::array({ true, true, true }) && after == JSON::array({ false, false, false }), JSON::array({ before, after }).stringify());
+  report.check("room: the switches of Appearance wait for the Altos of the room", before == JSON::array({ true, true, true, true }) && after == JSON::array({ false, false, false, false }), JSON::array({ before, after }).stringify());
   none.checkNoPageErrors(report);
 }

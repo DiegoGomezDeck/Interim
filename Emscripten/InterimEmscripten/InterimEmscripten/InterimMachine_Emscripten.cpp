@@ -27,8 +27,10 @@ InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::strin
   _display(index, _runSession.session()->screen()),
   _speedBars(),
   _lights(),
+  _sound(),
   _noises()
 {
+  _runSession.session()->connectAudioSink(&_sound);
   _runSession.session()->connectNoises(&_noises);
 }
 
@@ -41,8 +43,10 @@ InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::strin
   _display(index, _runSession.session()->screen()),
   _speedBars(),
   _lights(),
+  _sound(),
   _noises()
 {
+  _runSession.session()->connectAudioSink(&_sound);
   _runSession.session()->connectNoises(&_noises);
 }
 
@@ -68,6 +72,17 @@ void InterimMachine_Emscripten::showPower() const {
   if (!onPower.isUndefined()) {
     onPower(_index, _runSession.session()->isOff());
   }
+}
+
+void InterimMachine_Emscripten::sendSound() {
+  if (_sound.isEmpty()) {
+    return;
+  }
+  const std::vector<double>          cycles(_sound.cycles().begin(), _sound.cycles().end());
+  const std::vector<unsigned short>& samples = _sound.samples();
+  val::module_property("onAltoSound")(_index, val(typed_memory_view(cycles.size(), cycles.data())).call<val>("slice"),
+                                      val(typed_memory_view(samples.size(), samples.data())).call<val>("slice"));
+  _sound.clear();
 }
 
 void InterimMachine_Emscripten::sendNoises() {

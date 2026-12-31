@@ -36,9 +36,9 @@ EM_JS(EM_VAL, AudioOutput_Emscripten_resumer, (EM_VAL context), {
 
 AudioOutput_Emscripten::AudioOutput_Emscripten(int altos) :
   _context(val::global("AudioContext").new_()),
-  _sink(_context["sampleRate"].as<int>()),
+  _speakers(altos, _context["sampleRate"].as<int>()),
   _hardwareSound(altos, _context["sampleRate"].as<int>()),
-  _mixer({ &_sink, &_hardwareSound }),
+  _mixer({ &_speakers, &_hardwareSound }),
   _block((size_t) BLOCK_FRAMES),
   _processor(_context.call<val>("createScriptProcessor", BLOCK_FRAMES, NO_INPUT, MONO)),
   _resume(val::take_ownership(AudioOutput_Emscripten_resumer(_context.as_handle())))
@@ -61,12 +61,17 @@ void AudioOutput_Emscripten::listenForGestures(const char* method) const {
   }
 }
 
-AudioSink* AudioOutput_Emscripten::sink() {
-  return &_sink;
+AudioSink* AudioOutput_Emscripten::speakerOf(int alto) const {
+  return _speakers.speakerOf(alto);
 }
 
 RoomHardwareSound* AudioOutput_Emscripten::hardwareSound() {
   return &_hardwareSound;
+}
+
+void AudioOutput_Emscripten::focus(int alto) {
+  _speakers.focus(alto);
+  _hardwareSound.focus(alto);
 }
 
 const float* AudioOutput_Emscripten::render(int frames) {

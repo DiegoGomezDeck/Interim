@@ -373,9 +373,9 @@ static int roomFocused() {
   return focused.value_or(NOT_FOCUSED);
 }
 
-static void playRoomSound(const val& cycles, const val& samples) {
+static void playAltoSound(int machine, const val& cycles, const val& samples) {
   if (roomPage != nullptr) {
-    roomPage->play(cycles, samples);
+    roomPage->play(machine, cycles, samples);
   }
 }
 
@@ -392,6 +392,16 @@ static bool isHardwareSoundOn() {
 static void switchHardwareSoundTo(bool on) {
   if (roomPage != nullptr) {
     roomPage->switchHardwareSoundTo(on);
+  }
+}
+
+static bool areFansAndMotorsOn() {
+  return roomPage != nullptr && roomPage->areFansAndMotorsOn();
+}
+
+static void switchFansAndMotorsTo(bool on) {
+  if (roomPage != nullptr) {
+    roomPage->switchFansAndMotorsTo(on);
   }
 }
 
@@ -640,10 +650,12 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("cableLit", &cableLit);
   emscripten::function("roomFocused", &roomFocused);
   emscripten::function("roomLanes", &roomLanes);
-  emscripten::function("playRoomSound", &playRoomSound);
+  emscripten::function("playAltoSound", &playAltoSound);
   emscripten::function("playAltoNoises", &playAltoNoises);
   emscripten::function("isHardwareSoundOn", &isHardwareSoundOn);
   emscripten::function("switchHardwareSoundTo", &switchHardwareSoundTo);
+  emscripten::function("areFansAndMotorsOn", &areFansAndMotorsOn);
+  emscripten::function("switchFansAndMotorsTo", &switchFansAndMotorsTo);
   emscripten::function("takesKey", &takesKey);
   emscripten::function("isPasteShortcut", &isPasteShortcut);
   emscripten::function("takesMouseButton", &takesMouseButton);

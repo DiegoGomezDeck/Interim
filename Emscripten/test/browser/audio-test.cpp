@@ -85,15 +85,15 @@ static void checkSilence() {
 
 static void checkSamples() {
   AudioOutput_Emscripten output(ONE_ALTO);
-  output.sink()->writeSample(0, HALF_UP);
-  output.sink()->writeSample(TEN_MILLISECOND_CYCLES, HALF_DOWN);
+  output.speakerOf(0)->writeSample(0, HALF_UP);
+  output.speakerOf(0)->writeSample(TEN_MILLISECOND_CYCLES, HALF_DOWN);
   val       processor  = lastProcessor();
   const int rate       = processor["context"]["sampleRate"].as<int>();
   const int held       = (int) std::ceil((double) (TEN_MILLISECOND_CYCLES * rate) / AltoTiming::CYCLES_PER_SECOND);
   val       channel    = process(processor);
   const int up         = framesAtLevel(channel, 0.5f);
   const int down       = framesAtLevel(channel, -0.5f);
-  TestReport::check("AudioOutput_Emscripten plays each sample written to its sink from its cycle at its AudioContext's rate, " + std::to_string(rate) + " Hz: the first, 10 ms before the second, for " + std::to_string(held) + " frames", up == held, std::to_string(up));
+  TestReport::check("AudioOutput_Emscripten plays each sample written to the speaker of its Alto from its cycle at its AudioContext's rate, " + std::to_string(rate) + " Hz: the first, 10 ms before the second, for " + std::to_string(held) + " frames", up == held, std::to_string(up));
   TestReport::check("AudioOutput_Emscripten repeats the last sample to the end of the block", down == AudioOutput_Emscripten::BLOCK_FRAMES - held, std::to_string(down));
 }
 
@@ -104,7 +104,7 @@ static void checkHardwareSound() {
   const int silent    = framesAtLevel(process(processor), 0.0f);
   output.hardwareSound()->switchTo(false);
   const int silentWhenOff = framesAtLevel(process(processor), 0.0f);
-  TestReport::check("AudioOutput_Emscripten plays the sound of the hardware of its Altos with the samples of its sink", silent < AudioOutput_Emscripten::BLOCK_FRAMES / 2, std::to_string(silent));
+  TestReport::check("AudioOutput_Emscripten plays the sound of the hardware of its Altos with the samples of its speakers", silent < AudioOutput_Emscripten::BLOCK_FRAMES / 2, std::to_string(silent));
   TestReport::check("AudioOutput_Emscripten plays nothing of the hardware once it is switched off", silentWhenOff == AudioOutput_Emscripten::BLOCK_FRAMES, std::to_string(silentWhenOff));
 }
 

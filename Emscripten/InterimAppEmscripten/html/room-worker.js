@@ -148,7 +148,7 @@ var Module = {
   onAltoPagePrinted: function(machine, pages, png) {
     postMessage({ kind: "pagePrinted", machine: machine, pages: pages, png: png }, [png.buffer]);
   },
-  onRoomSound: function(machine, cycles, samples) {
+  onAltoSound: function(machine, cycles, samples) {
     postMessage({ kind: "sound", machine: machine, cycles: cycles, samples: samples }, [cycles.buffer, samples.buffer]);
   },
   onAltoNoises: function(machine, cycles, noises, sizes) {

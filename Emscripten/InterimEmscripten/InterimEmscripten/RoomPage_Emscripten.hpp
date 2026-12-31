@@ -56,13 +56,17 @@ public:
 
   void focus(int machine) override;
 
-  void play(const emscripten::val& cycles, const emscripten::val& samples);
+  void play(int machine, const emscripten::val& cycles, const emscripten::val& samples);
 
   void playNoises(int machine, const emscripten::val& cycles, const emscripten::val& noises, const emscripten::val& sizes);
 
   bool isHardwareSoundOn();
 
   void switchHardwareSoundTo(bool on);
+
+  bool areFansAndMotorsOn();
+
+  void switchFansAndMotorsTo(bool on);
 
 };
 

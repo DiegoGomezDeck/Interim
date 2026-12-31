@@ -7,7 +7,6 @@
 #include "Room.hpp"
 #include "RoomLane.hpp"
 #include "Run.hpp"
-#include "audio/AudioSampleBatch.hpp"
 #include "disk/DiskUnit.hpp"
 #include "room/AltoThreads.hpp"
 #include "room/LaneTurns.hpp"
@@ -34,12 +33,10 @@ private:
   const std::vector<std::unique_ptr<InterimMachine_Emscripten>> _machines;
   const RunSessions                                             _runSessions;
   const RoomSessions                                            _sessions;
-  AudioSampleBatch                                              _sound;
   RoomFocus                                                     _focus;
   BrowserInput                                                  _input;
   AltoThreads                                                   _altoThreads;
   LaneTurns                                                     _turns;
-  int                                                           _focused;
 
   static std::vector<int> roomMachinesOf(const RoomLane& lane);
 
@@ -57,7 +54,7 @@ private:
 
   void sendCycles() const;
 
-  void sendSound();
+  void sendSound() const;
 
   void sendNoises() const;
 

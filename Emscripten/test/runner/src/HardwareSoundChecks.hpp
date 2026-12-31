@@ -20,6 +20,8 @@ private:
 
   void testSoundsUntilItsSwitchSaysOtherwise(Report& report) const;
 
+  void testFansAndMotorsHaveTheirOwnSwitch(Report& report) const;
+
   void testHearsTheHardwareOfEveryAltoButNotInAPause(Report& report) const;
 
 public:

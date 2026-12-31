@@ -3,7 +3,6 @@
 #include <emscripten/emscripten.h>
 #include <emscripten/val.h>
 
-using emscripten::typed_memory_view;
 using emscripten::val;
 
 
@@ -32,12 +31,10 @@ LaneWorker_Emscripten::LaneWorker_Emscripten(const RoomLane& lane, bool applePla
   _machines(machinesOf(_roomMachines, make, &_clock)),
   _runSessions(runSessionsOf(_machines)),
   _sessions(_runSessions.sessions()),
-  _sound(),
-  _focus(_sessions.focusable(), &_sound),
+  _focus(_sessions.focusable()),
   _input(&_focus, applePlatform),
   _altoThreads(AltoThreads::countFor(lane.size()), keepPriority),
-  _turns(lane, _sessions.stepped(), _sessions.cycled(), &_clock),
-  _focused(NOT_FOCUSED)
+  _turns(lane, _sessions.stepped(), _sessions.cycled(), &_clock)
 {
   _turns.giveTurnsWith(&_altoThreads);
 }
@@ -97,15 +94,10 @@ void LaneWorker_Emscripten::sendCycles() const {
   }
 }
 
-void LaneWorker_Emscripten::sendSound() {
-  if (_sound.isEmpty()) {
-    return;
+void LaneWorker_Emscripten::sendSound() const {
+  for (const std::unique_ptr<InterimMachine_Emscripten>& machine : _machines) {
+    machine->sendSound();
   }
-  const std::vector<double>          cycles(_sound.cycles().begin(), _sound.cycles().end());
-  const std::vector<unsigned short>& samples = _sound.samples();
-  val::module_property("onRoomSound")(_focused, val(typed_memory_view(cycles.size(), cycles.data())).call<val>("slice"),
-                                      val(typed_memory_view(samples.size(), samples.data())).call<val>("slice"));
-  _sound.clear();
 }
 
 void LaneWorker_Emscripten::sendNoises() const {
@@ -125,13 +117,10 @@ int LaneWorker_Emscripten::laneIndexOf(int roomMachine) const {
 
 void LaneWorker_Emscripten::focus(int roomMachine) {
   const int laneIndex = laneIndexOf(roomMachine);
-  _sound.clear();
   if (laneIndex == NOT_FOCUSED) {
-    _focused = NOT_FOCUSED;
     _focus.overview();
     return;
   }
-  _focused = roomMachine;
   _focus.focus(laneIndex);
 }
 
