@@ -109,7 +109,7 @@ TEST_CASE("RoomStage has no desk while an Alto is alone") {
 
 TEST_CASE("HelpPlace gives each kind of device the section of the help about it, and says its name") {
   const PageRect frame(10, 20, 50, 60);
-  const auto     placeOf = [&frame](DeviceKind kind, const std::string& name) { return HelpPlace::deviceAt(AltoDevice(kind, name), frame); };
+  const auto     placeOf = [&frame](DeviceKind kind, const std::string& name) { return HelpPlace::deviceAt(AltoDevice(kind, name), 3, frame); };
   CHECK(placeOf(DeviceKind::AUDIO_DAC, "Audio DAC").section() == "sound");
   CHECK(placeOf(DeviceKind::LOUDSPEAKER, "Loudspeaker").section() == "sound");
   CHECK(placeOf(DeviceKind::DOVER, "Dover").section() == "printers");
@@ -119,6 +119,34 @@ TEST_CASE("HelpPlace gives each kind of device the section of the help about it,
   CHECK(placeOf(DeviceKind::TRIDENT_T300, "Trident T-300").section() == "disks");
   CHECK(placeOf(DeviceKind::DOVER, "Dover").label() == "About the Dover");
   CHECK(placeOf(DeviceKind::DOVER, "Dover").button() == frame);
+}
+
+TEST_CASE("HelpPlace says which Alto a printer prints for, and none for what does not print") {
+  const PageRect frame(10, 20, 50, 60);
+  CHECK(HelpPlace::deviceAt(AltoDevice(DeviceKind::DOVER, "Dover"), 3, frame).printsFor() == 3);
+  CHECK(HelpPlace::deviceAt(AltoDevice(DeviceKind::HYTYPE, "HyType"), 0, frame).printsFor() == 0);
+  CHECK(HelpPlace::deviceAt(AltoDevice(DeviceKind::TRIDENT_T80, "Trident T-80"), 3, frame).printsFor() == HelpPlace::NO_ALTO);
+  CHECK(HelpPlace::keyboardIn(frame).printsFor() == HelpPlace::NO_ALTO);
+  CHECK(HelpPlace::ethernetAt(frame).printsFor() == HelpPlace::NO_ALTO);
+}
+
+TEST_CASE("RoomStage says of each printer, as an icon or as it is drawn, which Alto it prints for") {
+  for (AltoPortrait portrait : { AltoPortrait::SCREEN, AltoPortrait::WITH_KEYBOARD, AltoPortrait::WHOLE }) {
+    MachineFocusSpy focus;
+    RoomStage       stage(&focus, 2, ALTO);
+    stage.resize(IPAD_LANDSCAPE.rect(), IPAD_LANDSCAPE.rect(), 2);
+    stage.wire(RoomWiring::of(RoomJSON::read("x.json", "{\"machines\": [" + FIRST_ALTO + ", \"printer\": \"dover\"}, {\"label\": \"2\", \"drive0\": null, \"hostAddress\": \"2\"" + HYTYPE + "}]}")));
+    stage.showWiring(true);
+    stage.drawAltosAs(portrait);
+    std::vector<int> printsFor;
+    for (const HelpPlace& place : stage.helpPlaces()) {
+      if (place.section() == "printers") {
+        printsFor.push_back(place.printsFor());
+      }
+    }
+    std::sort(printsFor.begin(), printsFor.end());
+    CHECK(printsFor == std::vector<int>({ 0, 1 }));
+  }
 }
 
 TEST_CASE("RoomStage gives a place to the cable and to each device, as an icon by a screen or as it is drawn, and to the first drive where the cabinet shows it") {

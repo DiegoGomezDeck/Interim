@@ -5,6 +5,7 @@
 #include "room/CableLevels.hpp"
 #include "room/CableRoute.hpp"
 #include "room/DeviceLight.hpp"
+#include "room/HelpPlace.hpp"
 #include "room/DrawnBox.hpp"
 #include "room/PlacedDevice.hpp"
 #include "room/PrintedSheets.hpp"
@@ -107,6 +108,8 @@ public:
   std::vector<DeviceLight> lights() const;
 
   std::vector<DeviceLight> transceiverLights() const;
+
+  std::vector<HelpPlace> helpPlaces() const;
 
   std::vector<PrintedSheets> printedSheets() const;
 

@@ -225,6 +225,20 @@ std::vector<DrawnBox> RoomStage::drawing() const {
   return boxes;
 }
 
+std::vector<DrawnDevice> RoomStage::drawnDevicesOf(const RoomWiring& wiring, const AltoFrames& frames, int machine) const {
+  std::vector<DrawnDevice> devices = DeviceRack(frames.monitor(), devicesOnTheRackOf(machine), _page.rect()).devices();
+  for (const AltoDevice& device : devicesOnTheFloorOf(wiring, machine)) {
+    devices.push_back(TridentPlace(frames).drawn(device));
+  }
+  for (const AltoDevice& device : devicesInTheCabinetOf(machine)) {
+    devices.push_back(DrawnDevice::namedInside(device, AltoDrawing::secondDriveIn(frames.base())));
+  }
+  if (hasDover(wiring, machine)) {
+    devices.push_back(doverPlaceOf(frames).drawn(DOVER));
+  }
+  return devices;
+}
+
 std::vector<DrawnDevice> RoomStage::drawnDevices() const {
   std::vector<DrawnDevice> devices;
   const RoomWiring         wiring = wiringAt(_stop);
@@ -233,19 +247,8 @@ std::vector<DrawnDevice> RoomStage::drawnDevices() const {
   }
   const ScreenPlacement placed = placement();
   for (int machine : placed.machines()) {
-    const AltoFrames& frames = placed.framesOf(machine);
-    for (const DrawnDevice& device : DeviceRack(frames.monitor(), devicesOnTheRackOf(machine), _page.rect()).devices()) {
-      devices.push_back(device);
-    }
-    for (const AltoDevice& device : devicesOnTheFloorOf(wiring, machine)) {
-      devices.push_back(TridentPlace(frames).drawn(device));
-    }
-    for (const AltoDevice& device : devicesInTheCabinetOf(machine)) {
-      devices.push_back(DrawnDevice::namedInside(device, AltoDrawing::secondDriveIn(frames.base())));
-    }
-    if (hasDover(wiring, machine)) {
-      devices.push_back(doverPlaceOf(frames).drawn(DOVER));
-    }
+    const std::vector<DrawnDevice> ofIt = drawnDevicesOf(wiring, placed.framesOf(machine), machine);
+    devices.insert(devices.end(), ofIt.begin(), ofIt.end());
   }
   return devices;
 }
@@ -613,18 +616,18 @@ std::vector<TypingPlace> RoomStage::typingPlaces() const {
   return places;
 }
 
-std::vector<HelpPlace> RoomStage::helpPlacesOfTheWiring() const {
+std::vector<HelpPlace> RoomStage::helpPlacesOfTheDevices() const {
   std::vector<HelpPlace> places;
-  const RoomSchematic    wired = schematic();
-  for (const PageRect& name : wired.cableName()) {
-    places.push_back(HelpPlace::ethernetAt(name));
+  const RoomWiring       wiring = wiringAt(_stop);
+  if (!drawsAltosAt(_stop) || !wiring.hasDrawnDevices()) {
+    return places;
   }
-  for (const PlacedDevice& device : wired.devices()) {
-    places.push_back(HelpPlace::deviceAt(device.device(), device.frame()));
-  }
-  for (const DrawnDevice& device : drawnDevices()) {
-    if (device.device().fitsOnARack()) {
-      places.push_back(HelpPlace::deviceAt(device.device(), device.withItsName()));
+  const ScreenPlacement placed = placement();
+  for (int machine : placed.machines()) {
+    for (const DrawnDevice& device : drawnDevicesOf(wiring, placed.framesOf(machine), machine)) {
+      if (device.device().fitsOnARack()) {
+        places.push_back(HelpPlace::deviceAt(device.device(), machine, device.withItsName()));
+      }
     }
   }
   return places;
@@ -640,7 +643,7 @@ std::vector<HelpPlace> RoomStage::helpPlacesOfTheAltos() const {
   for (int machine : placed.machines()) {
     const AltoFrames& frames = placed.framesOf(machine);
     if (hasDover(wiring, machine)) {
-      places.push_back(HelpPlace::deviceAt(DOVER, doverPlaceOf(frames).besideTheAlto()));
+      places.push_back(HelpPlace::deviceAt(DOVER, machine, doverPlaceOf(frames).besideTheAlto()));
     }
     if (_portrait == AltoPortrait::WHOLE) {
       places.push_back(HelpPlace::firstDriveAt(AltoDrawing::firstDriveIn(frames.base(), wiring.hasDrawnDevices() && !devicesInTheCabinetOf(machine).empty())));
@@ -652,8 +655,10 @@ std::vector<HelpPlace> RoomStage::helpPlacesOfTheAltos() const {
 }
 
 std::vector<HelpPlace> RoomStage::helpPlaces() const {
-  std::vector<HelpPlace>       places  = helpPlacesOfTheWiring();
-  const std::vector<HelpPlace> ofAltos = helpPlacesOfTheAltos();
+  std::vector<HelpPlace>       places    = schematic().helpPlaces();
+  const std::vector<HelpPlace> ofDevices = helpPlacesOfTheDevices();
+  const std::vector<HelpPlace> ofAltos   = helpPlacesOfTheAltos();
+  places.insert(places.end(), ofDevices.begin(), ofDevices.end());
   places.insert(places.end(), ofAltos.begin(), ofAltos.end());
   return places;
 }

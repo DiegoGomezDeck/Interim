@@ -35,6 +35,7 @@ void RoomSchematicChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testShowsTheHyTypeTyping(report); });
   checks.add([this](Report& report) { testLightsTheTransceivers(report); });
   checks.add([this](Report& report) { testOpensTheHelpOfWhatIsDrawn(report); });
+  checks.add([this](Report& report) { testOffersTheSheetsOrTheHelpOfAPrinter(report); });
 }
 
 std::unique_ptr<Room> RoomSchematicChecks::roomOf(const std::string& json, const Device& device) const {
@@ -304,14 +305,15 @@ void RoomSchematicChecks::testDrawsTheSecondDriveOnceItHasAPackFromTheComputer(R
                before == JSON::array({ false, JSON::array({}) }) && after == JSON::array({ true, JSON::array({ "Second Diablo" }) }), JSON::array({ before, after }).stringify());
 }
 
+static const std::string PRINT = R"js(sheets => {
+  const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGP4DwABAQEAG7buVgAAAABJRU5ErkJggg=='), letter => letter.charCodeAt(0));
+  for (let sheet = 1; sheet <= sheets; sheet++) {
+    Module.onAltoPagePrinted(0, sheet, png);
+  }
+})js";
+
 void RoomSchematicChecks::testShowsTheSheetsOfTheDover(Report& report) const {
   const std::string dover = "{\"name\":\"Dover\",\"drive0\":null,\"printer\":\"dover\"}";
-  const std::string print = R"js(sheets => {
-    const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGP4DwABAQEAG7buVgAAAABJRU5ErkJggg=='), letter => letter.charCodeAt(0));
-    for (let sheet = 1; sheet <= sheets; sheet++) {
-      Module.onAltoPagePrinted(0, sheet, png);
-    }
-  })js";
   const std::string look  = R"js(() => {
     const mark   = document.querySelector('#doverSheets .sheetsMark text');
     const button = document.querySelector('#doverSheets button');
@@ -323,14 +325,14 @@ void RoomSchematicChecks::testShowsTheSheetsOfTheDover(Report& report) const {
   })js";
   const auto room   = roomOf(dover, Device::window(1440, 900));
   const JSON none   = room->page().evaluate(look);
-  room->page().evaluate(print, JSON(2));
+  room->page().evaluate(PRINT, JSON(2));
   const JSON iconic = room->page().evaluate(look);
   openTheAppearance(*room);
   room->page().click("#roomAltos label:has([value='2'])");
   room->page().waitForTimeout(MOVE_MILLIS);
   const JSON drawn  = room->page().evaluate(look);
   const JSON inHand = room->page().evaluate(reached);
-  room->page().evaluate(print, JSON(10));
+  room->page().evaluate(PRINT, JSON(10));
   const JSON many   = room->page().evaluate(look);
   report.check("room: the sheets of the Dover are counted on a small paper by its icon, and pile up in its box where it is drawn, the last eight of them, with a button that opens them",
                none == JSON::object({ { "mark", JSON() }, { "piled", 0 }, { "button", JSON() } }) && iconic == JSON::object({ { "mark", "2" }, { "piled", 0 }, { "button", "Open the 2 sheets printed by Dover" } }) &&
@@ -481,5 +483,61 @@ void RoomSchematicChecks::testOpensTheHelpOfWhatIsDrawn(Report& report) const {
                    shown == JSON::object({ { "panel", true }, { "using", true }, { "open", touch.open }, { "inSight", true }, { "focused", 0 }, { "keyboard", "roomScreens" } }), shown.stringify());
     }
     room->checkNoPageErrors(report);
+  }
+}
+
+void RoomSchematicChecks::testOffersTheSheetsOrTheHelpOfAPrinter(Report& report) const {
+  const std::string look = R"js(() => {
+    const menu = document.getElementById('printerMenu');
+    const box  = menu.getBoundingClientRect();
+    return {
+      offers: menu.checkVisibility() ? Array.from(menu.querySelectorAll('button')).map(button => button.textContent) : [],
+      inSight: box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight,
+      panel: document.getElementById('roomPanel').checkVisibility(),
+      opened: window.openedTabs
+    };
+  })js";
+  const std::string touch = R"js(place => {
+    const box = document.querySelector(place).getBoundingClientRect();
+    document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2).click();
+  })js";
+  const std::string keepTheTabs = "() => { window.openedTabs = 0; window.open = () => { window.openedTabs++; return null; }; }";
+  const auto        shows       = [](const JSON& offers, bool panel, int opened) { return JSON::object({ { "offers", offers }, { "inSight", true }, { "panel", panel }, { "opened", opened } }); };
+  struct Printer {
+    std::string name;
+    std::string run;
+  };
+  const std::vector<Printer> printers = { { "Dover", R"json({"name":"Laser","drive0":null,"printer":"dover"})json" }, { "HyType", RUN } };
+  for (const Device& device : { Device::window(1440, 900), Device::IPHONE_15_PORTRAIT }) {
+    for (const Printer& printer : printers) {
+      for (const std::string& portrait : { "0", "2" }) {
+        const auto        room  = roomOf(printer.run, device);
+        const std::string place = "#helpPlaces [title='About the " + printer.name + "']";
+        const std::string where = "room: on the " + device.name() + ", with the Altos drawn as " + portrait + ", touching the " + printer.name + " ";
+        room->page().evaluate(keepTheTabs);
+        openTheAppearance(*room);
+        room->page().click("#roomAltos label:has([value='" + portrait + "'])");
+        room->page().waitForTimeout(MOVE_MILLIS);
+        room->page().click("#closeRoomPanel");
+        room->page().waitForTimeout(MOVE_MILLIS);
+        room->page().evaluate(touch, JSON(place));
+        const JSON bare = room->page().evaluate(look);
+        room->page().click("#closeRoomPanel");
+        room->page().waitForTimeout(MOVE_MILLIS);
+        room->page().evaluate(PRINT, JSON(2));
+        room->page().evaluate(touch, JSON(place));
+        JSON offered = room->page().evaluate(look);
+        room->page().click("#printerMenu button:first-child");
+        const JSON sheets   = room->page().evaluate(look);
+        const JSON keyboard = room->page().evaluate("() => document.activeElement.id");
+        room->page().evaluate(touch, JSON(printer.name == "Dover" ? "#doverSheets button" : place));
+        room->page().click("#printerMenu button:last-child");
+        const JSON helped = room->page().evaluate(look);
+        const JSON offers = JSON::array({ "See the 2 sheets", "About the " + printer.name });
+        report.check(where + "opens its help while it has no sheets", bare == shows(JSON::array({}), true, 0), bare.stringify());
+        report.check(where + "offers its sheets or its help once it has printed", offered["offers"] == offers && offered["inSight"] == JSON(true) && offered["panel"] == JSON(false), offered.stringify());
+        report.check(where + "and choosing its sheets opens them, and its help the panel, and the Alto has the keyboard again", sheets == shows(JSON::array({}), false, 1) && helped == shows(JSON::array({}), true, 1) && keyboard == JSON("roomScreens"), JSON::array({ sheets, helped, keyboard }).stringify());
+      }
+    }
   }
 }

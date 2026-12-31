@@ -53,7 +53,7 @@ function DoverSheets(layer, nameOf, open) {
     var button  = document.createElement("button");
     button.type = "button";
     button.setAttribute("aria-label", "Open the " + (sheets === 1 ? "sheet" : sheets + " sheets") + " printed by " + nameOf(place.machine));
-    button.addEventListener("click", function() { open(place.machine); });
+    button.addEventListener("click", function() { open(place.machine, button); });
     return positioned(button, place.button, origin);
   }
 

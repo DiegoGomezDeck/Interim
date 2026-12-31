@@ -6,35 +6,40 @@
 #include <algorithm>
 
 
-HelpPlace::HelpPlace(const std::string& section, const std::string& label, const PageRect& button) :
+HelpPlace::HelpPlace(const std::string& section, const std::string& label, const PageRect& button, int printsFor) :
   _section(section),
   _label(label),
-  _button(button)
+  _button(button),
+  _printsFor(printsFor)
 {
 }
 
 HelpPlace HelpPlace::keyboardIn(const PageRect& body) {
-  return HelpPlace("keyboard", "How to use the keyboard", AltoDrawing::keyboardIn(body));
+  return HelpPlace("keyboard", "How to use the keyboard", AltoDrawing::keyboardIn(body), NO_ALTO);
 }
 
 HelpPlace HelpPlace::mouseIn(const PageRect& body) {
-  return HelpPlace("mouse", "How to use the mouse", fingerWidthAround(AltoDrawing::mouseIn(body), body));
+  return HelpPlace("mouse", "How to use the mouse", fingerWidthAround(AltoDrawing::mouseIn(body), body), NO_ALTO);
 }
 
-HelpPlace HelpPlace::about(const std::string& name, const std::string& section, const PageRect& button) {
-  return HelpPlace(section, "About the " + name, button);
+HelpPlace HelpPlace::about(const std::string& name, const std::string& section, const PageRect& button, int printsFor) {
+  return HelpPlace(section, "About the " + name, button, printsFor);
 }
 
 HelpPlace HelpPlace::firstDriveAt(const PageRect& frame) {
-  return about("Diablo", "disks", frame);
+  return about("Diablo", "disks", frame, NO_ALTO);
 }
 
-HelpPlace HelpPlace::deviceAt(const AltoDevice& device, const PageRect& frame) {
-  return about(device.name(), sectionOf(device.kind()), frame);
+HelpPlace HelpPlace::deviceAt(const AltoDevice& device, int machine, const PageRect& frame) {
+  return about(device.name(), sectionOf(device.kind()), frame, isAPrinter(device.kind()) ? machine : NO_ALTO);
 }
 
 HelpPlace HelpPlace::ethernetAt(const PageRect& name) {
-  return about("Ethernet", "ethernet", FingerPlace::around(name));
+  return about("Ethernet", "ethernet", FingerPlace::around(name), NO_ALTO);
+}
+
+bool HelpPlace::isAPrinter(DeviceKind kind) {
+  return kind == DeviceKind::DOVER || kind == DeviceKind::HYTYPE;
 }
 
 std::string HelpPlace::sectionOf(DeviceKind kind) {
@@ -69,6 +74,10 @@ const PageRect& HelpPlace::button() const {
   return _button;
 }
 
+int HelpPlace::printsFor() const {
+  return _printsFor;
+}
+
 bool HelpPlace::operator==(const HelpPlace& other) const {
-  return _section == other._section && _label == other._label && _button == other._button;
+  return _section == other._section && _label == other._label && _button == other._button && _printsFor == other._printsFor;
 }

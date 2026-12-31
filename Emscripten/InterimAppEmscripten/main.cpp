@@ -36,6 +36,7 @@
 #include "panels/PowerOffQuestion.hpp"
 #include "panels/SizeText.hpp"
 #include "panels/StartText.hpp"
+#include "printing/SheetCountText.hpp"
 #include "room/RoomText.hpp"
 #include "room/AltoPortrait.hpp"
 #include "room/RoomWiring.hpp"
@@ -676,6 +677,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("largerTile", &SizeText::larger);
   emscripten::function("smallerText", &SizeText::smallerWhen);
   emscripten::function("smallerTile", &SizeText::smaller);
+  emscripten::function("seeTheSheetsText", &SheetCountText::seeThem);
   emscripten::function("haltText", &haltText);
   emscripten::function("snapshotProposal", &snapshotProposal);
   emscripten::function("notOnTheServer", &RunText::notOnTheServer);

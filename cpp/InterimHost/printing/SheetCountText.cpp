@@ -7,3 +7,7 @@ std::string SheetCountText::of(int sheets) {
   }
   return sheets == 1 ? "1 sheet" : std::to_string(sheets) + " sheets";
 }
+
+std::string SheetCountText::seeThem(int sheets) {
+  return "See the " + (sheets == 1 ? "sheet" : of(sheets));
+}

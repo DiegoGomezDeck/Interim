@@ -1,6 +1,8 @@
 #import "HelpPlacesView.h"
 
 #import "PageGeometry.hpp"
+#import "PrintTrayView.h"
+#import "PrinterMenu.h"
 
 @implementation HelpPlacesView {
   std::vector<HelpPlace> _places;
@@ -44,8 +46,42 @@
 }
 
 - (void)placeTapped:(UIButton*)button {
+  [self touch:_places[[_buttons indexOfObject:button]] from:button];
+}
+
+- (void)touchPrinterOf:(int)machine from:(UIView*)touched {
+  for (const HelpPlace& place : _places) {
+    if (place.printsFor() == machine) {
+      [self touch:place from:touched];
+      return;
+    }
+  }
+}
+
+- (void)touch:(const HelpPlace&)place from:(UIView*)touched {
+  PrintTrayView* const tray    = [self trayOf:place];
+  const NSUInteger     sheets  = tray.pageImages.count;
+  NSString* const      section = @(place.section().c_str());
+  if (sheets == 0) {
+    [self askForTheHelpOf:section];
+    return;
+  }
+  __weak HelpPlacesView* weakSelf = self;
+  UIAlertController*     menu     = [PrinterMenu menuOf:sheets seeThem:^{
+    [tray openPDF];
+  } help:@(place.label().c_str()) openIt:^{
+    [weakSelf askForTheHelpOf:section];
+  }];
+  [PrinterMenu show:menu from:touched];
+}
+
+- (PrintTrayView*)trayOf:(const HelpPlace&)place {
+  return place.printsFor() == HelpPlace::NO_ALTO || self.trayProvider == nil ? nil : self.trayProvider(place.printsFor());
+}
+
+- (void)askForTheHelpOf:(NSString*)section {
   if (self.helpListener != nil) {
-    self.helpListener(@(_places[[_buttons indexOfObject:button]].section().c_str()));
+    self.helpListener(section);
   }
 }
 

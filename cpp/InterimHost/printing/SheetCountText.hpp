@@ -8,6 +8,8 @@ class SheetCountText {
 public:
   static std::string of(int sheets);
 
+  static std::string seeThem(int sheets);
+
 };
 
 

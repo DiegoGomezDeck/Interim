@@ -272,7 +272,7 @@ static std::vector<HelpPlace> everyHelpPlace() {
   const PageRect         rect(0, 0, 490, 600);
   std::vector<HelpPlace> places = { HelpPlace::keyboardIn(rect), HelpPlace::mouseIn(rect), HelpPlace::firstDriveAt(rect), HelpPlace::ethernetAt(rect) };
   for (DeviceKind kind : { DeviceKind::AUDIO_DAC, DeviceKind::LOUDSPEAKER, DeviceKind::DOVER, DeviceKind::HYTYPE, DeviceKind::SECOND_DIABLO, DeviceKind::TRIDENT_T80, DeviceKind::TRIDENT_T300 }) {
-    places.push_back(HelpPlace::deviceAt(AltoDevice(kind, "device"), rect));
+    places.push_back(HelpPlace::deviceAt(AltoDevice(kind, "device"), 0, rect));
   }
   return places;
 }

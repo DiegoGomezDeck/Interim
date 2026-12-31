@@ -38,7 +38,6 @@ static const CGFloat        FROM_ABOVE    = 0.34;
     _count.textAlignment = NSTextAlignmentCenter;
     _count.textColor     = RoomPalette.schematicInk;
     self.hidden          = YES;
-    [_openButton addTarget:tray action:@selector(openPDF) forControlEvents:UIControlEventPrimaryActionTriggered];
     [self addSubview:_box];
     [self.layer addSublayer:_paper];
     [self.layer addSublayer:_fold];

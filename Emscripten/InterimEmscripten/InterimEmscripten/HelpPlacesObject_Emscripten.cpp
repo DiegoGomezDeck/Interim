@@ -12,6 +12,7 @@ val HelpPlacesObject_Emscripten::of(const std::vector<HelpPlace>& places) {
     object.set("section", place.section());
     object.set("label", place.label());
     object.set("button", RectObject_Emscripten::of(place.button()));
+    object.set("printsFor", place.printsFor());
     list.call<void>("push", object);
   }
   return list;

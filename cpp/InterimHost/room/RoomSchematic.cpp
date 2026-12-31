@@ -320,3 +320,16 @@ bool RoomSchematic::reaches(const PageRect& place) const {
   }
   return false;
 }
+
+std::vector<HelpPlace> RoomSchematic::helpPlaces() const {
+  std::vector<HelpPlace> places;
+  for (const PageRect& name : cableName()) {
+    places.push_back(HelpPlace::ethernetAt(name));
+  }
+  for (int machine : machinesShown()) {
+    for (const PlacedDevice& device : devicesOf(machine)) {
+      places.push_back(HelpPlace::deviceAt(device.device(), machine, device.frame()));
+    }
+  }
+  return places;
+}

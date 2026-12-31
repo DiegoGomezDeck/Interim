@@ -55,6 +55,8 @@ private:
 
   void testOpensTheHelpOfWhatIsDrawn(Report& report) const;
 
+  void testOffersTheSheetsOrTheHelpOfAPrinter(Report& report) const;
+
   void testLightsTheTransceivers(Report& report) const;
 
 public:

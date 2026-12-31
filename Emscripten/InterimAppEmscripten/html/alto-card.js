@@ -172,5 +172,5 @@ function AltoCard(machine, label, run, isInARoom, isFromScratch, snapshotName, c
   showHelp("", false);
   parts.append(turnPart.element, help.element, activity.element, printer.element, thisAlto());
   element.append(header(), parts);
-  return { element: element, show: show, enable: enable, showHelp: showHelp, showTurn: showTurn, showPower: showPower, showSizes: showSizes, showSpeed: showSpeed, showActivity: showActivity, addSheet: printer.addSheet, clearSheets: printer.clear, openSheets: printer.openPDF, takePDF: printer.takePDF, savePack: drives.savePack };
+  return { element: element, show: show, enable: enable, showHelp: showHelp, showTurn: showTurn, showPower: showPower, showSizes: showSizes, showSpeed: showSpeed, showActivity: showActivity, addSheet: printer.addSheet, clearSheets: printer.clear, sheetCount: printer.sheetCount, openSheets: printer.openPDF, takePDF: printer.takePDF, savePack: drives.savePack };
 }

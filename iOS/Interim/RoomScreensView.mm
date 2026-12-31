@@ -78,6 +78,7 @@ static const CGFloat        CARD_MARGINS = 8;
       card.hidden   = YES;
     }
     [self listenToTheTitles];
+    [self listenToThePrinters];
     [self listenToThePowerOnButtons];
     [self listenWith:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(roomTapped:)]];
     [self listenWith:[[UIPinchGestureRecognizer alloc] initWithTarget:self action:@selector(roomPinched:)]];
@@ -109,6 +110,21 @@ static const CGFloat        CARD_MARGINS = 8;
     [title.enlargeButton addTarget:self action:@selector(enlargeTapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
     [title.reduceButton addTarget:self action:@selector(reduce) forControlEvents:UIControlEventPrimaryActionTriggered];
   }
+}
+
+- (void)listenToThePrinters {
+  NSArray<AltoCardView*>* cards = _cards;
+  _helpPlacesView.trayProvider = ^(int machine) {
+    return cards[(NSUInteger) machine].printTrayView;
+  };
+  for (DoverSheetsView* sheets in _sheetsViews) {
+    sheets.openButton.tag = (NSInteger) [_sheetsViews indexOfObject:sheets];
+    [sheets.openButton addTarget:self action:@selector(sheetsTapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
+  }
+}
+
+- (void)sheetsTapped:(UIButton*)button {
+  [_helpPlacesView touchPrinterOf:(int) button.tag from:button];
 }
 
 - (void)listenToThePowerOnButtons {

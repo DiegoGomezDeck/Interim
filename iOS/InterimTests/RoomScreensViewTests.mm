@@ -15,6 +15,7 @@
 #import "DeviceLightsView.h"
 #import "DrawnDevicesView.h"
 #import "HelpPlacesView.h"
+#import "PrintTrayView.h"
 #import "RoomScreensView.h"
 #import "TestRuns.hpp"
 #import "TileButton.h"
@@ -246,6 +247,35 @@ static const CGFloat  ROUNDING      = 0.01;
     [button sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
   }
   XCTAssertEqualObjects(asked, (@[@"ethernet", @"printers", @"printers"]));
+}
+
+- (RoomScreensView*)viewOfTwoPrinters {
+  _firstCard  = [[AltoCardView alloc] initWithLabel:@"101 Alto II XM" run:TestRuns::printing() alone:NO];
+  _secondCard = [[AltoCardView alloc] initWithLabel:@"102 Alto II XM" run:TestRuns::printingOnHyType() alone:NO];
+  _view       = [[RoomScreensView alloc] initWithScreenViews:@[_firstScreen, _secondScreen] titles:@[[[AltoTitleView alloc] initWithLabel:@"101 Alto II XM"], [[AltoTitleView alloc] initWithLabel:@"102 Alto II XM"]] cards:@[_firstCard, _secondCard] stage:_stage];
+  _view.frame = IPAD_11_PAGE;
+  [self wireTheRoom];
+  [_view layoutIfNeeded];
+  return _view;
+}
+
+- (void)testAsksForTheHelpOfAPrinterAtOnceOnlyWhileItHasNoSheets {
+  NSMutableArray<NSString*>* asked    = [NSMutableArray array];
+  HelpPlacesView*            places   = self.viewOfTwoPrinters.helpPlacesView;
+  UIGraphicsImageRenderer*   renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(100, 130)];
+  places.helpListener = ^(NSString* section) {
+    [asked addObject:section];
+  };
+  [places touchPrinterOf:0 from:_view];
+  [places touchPrinterOf:1 from:_view];
+  XCTAssertEqualObjects(asked, (@[@"printers", @"printers"]));
+  for (AltoCardView* card in @[_firstCard, _secondCard]) {
+    [card.printTrayView addPage:[renderer imageWithActions:^(UIGraphicsImageRendererContext* context) {
+    }]];
+  }
+  [places touchPrinterOf:0 from:_view];
+  [places touchPrinterOf:1 from:_view];
+  XCTAssertEqual(asked.count, (NSUInteger) 2);
 }
 
 - (void)testTakesATouchOnTheDrawnKeyboardFromTheTapOfTheRoomAndOnlyThere {

@@ -62,6 +62,10 @@ function AltoPrinter(run, name, ask) {
     tab.location = opened;
   }
 
+  function sheetCount() {
+    return sheets.children.length;
+  }
+
   function openPDF() {
     var tab = window.open("", "_blank");
     askForThePDF(tab ? function(blob) { showIn(tab, blob); } : savePDF);
@@ -76,5 +80,5 @@ function AltoPrinter(run, name, ask) {
   pdf.addEventListener("click", function() { askForThePDF(savePDF); });
   part.element.hidden = !run.prints;
   content.append(empty, sheets, pdf);
-  return { element: part.element, addSheet: addSheet, clear: clear, openPDF: openPDF, takePDF: takePDF };
+  return { element: part.element, addSheet: addSheet, clear: clear, sheetCount: sheetCount, openPDF: openPDF, takePDF: takePDF };
 }

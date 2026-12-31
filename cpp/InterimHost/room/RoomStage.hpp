@@ -83,7 +83,9 @@ private:
 
   std::vector<DeviceLight> lightsOfTheDrawing() const;
 
-  std::vector<HelpPlace> helpPlacesOfTheWiring() const;
+  std::vector<DrawnDevice> drawnDevicesOf(const RoomWiring& wiring, const AltoFrames& frames, int machine) const;
+
+  std::vector<HelpPlace> helpPlacesOfTheDevices() const;
 
   std::vector<HelpPlace> helpPlacesOfTheAltos() const;
 

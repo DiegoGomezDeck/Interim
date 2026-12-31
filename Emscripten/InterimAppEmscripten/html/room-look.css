@@ -91,6 +91,10 @@ html:not([data-border="none"]) .altoTitle.turned { box-shadow: 0 0 0 2px var(--b
 #doverSheets .fold { fill: #cfd3d9; }
 #doverSheets text { fill: #121417; font-weight: 700; text-anchor: middle; }
 #doverSheets button { border: 0; padding: 0; background: none; cursor: pointer; pointer-events: auto; }
+#printerMenu { inset: auto; box-sizing: border-box; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--veil-line); border-radius: 12px; background: var(--veil-label); color: var(--veil-text); }
+#printerMenu button { display: block; width: 100%; min-height: 44px; padding: 0 18px; border: 0; border-radius: 0; background: none; color: var(--veil-text); text-align: left; white-space: nowrap; }
+#printerMenu button + button { border-top: 1px solid var(--veil-line); }
+#printerMenu button:is(:hover, :focus-visible) { background: var(--veil-line); }
 #typedPaper { position: absolute; inset: 0; pointer-events: none; }
 #typedPaper > div * { position: absolute; box-sizing: border-box; }
 #typedPaper .opening { overflow: hidden; }

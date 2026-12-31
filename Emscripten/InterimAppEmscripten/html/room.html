@@ -328,6 +328,7 @@
         </div>
       </aside>
     </div>
+    <div id="printerMenu" popover></div>
     <dialog id="lobbyQuestion" class="question" aria-labelledby="lobbyTitle" aria-describedby="lobbyWarning">
       <h2 id="lobbyTitle"></h2>
       <p id="lobbyWarning"></p>
@@ -382,6 +383,7 @@
     <script src="drawn-devices.js"></script>
     <script src="device-lights.js"></script>
     <script src="help-places.js"></script>
+    <script src="printer-menu.js"></script>
     <script src="dover-sheets.js"></script>
     <script src="hytype-paper.js"></script>
     <script src="alto-off.js"></script>
@@ -408,6 +410,7 @@
       var COMPRESSED    = ".gz";
       var NOT_FOCUSED   = -1;
       var NO_CARD       = -1;
+      var NO_ALTO       = -1;
       var LOCAL_PACKS   = "from-your-computer/";
       var CARD_MARGINS  = 8;
       var LEAST_CARD    = 400;
@@ -604,7 +607,7 @@
       }
 
       function isInTheControls(element) {
-        return element instanceof Element && element.closest(".altoTitle, .altoOff, .altoCard, #helpPlaces") !== null;
+        return element instanceof Element && element.closest(".altoTitle, .altoOff, .altoCard, #helpPlaces, #printerMenu") !== null;
       }
 
       function isOnTheBackground(element) {
@@ -1241,6 +1244,30 @@
         usingInterim.openSection(section);
       }
 
+      function sheetsPrintedFor(help) {
+        return help.printsFor === NO_ALTO ? 0 : cards[help.printsFor].sheetCount();
+      }
+
+      function touchTheHardware(help, touched) {
+        var sheets = sheetsPrintedFor(help);
+        if (sheets === 0) {
+          openTheHelpOn(help.section);
+        } else {
+          printerMenu.show(touched, [
+            { title: Module.seeTheSheetsText(sheets), choose: cards[help.printsFor].openSheets },
+            { title: help.label, choose: function() { openTheHelpOn(help.section); } }
+          ]);
+        }
+      }
+
+      function touchTheSheetsOf(machine, touched) {
+        if (ONLY_DEMO) {
+          cards[machine].openSheets();
+        } else {
+          touchTheHardware(helpPlaces.ofThePrinterOf(machine), touched);
+        }
+      }
+
       function isThePanelOpen() {
         return !document.getElementById("roomPanel").hidden;
       }
@@ -1493,8 +1520,9 @@
       var schematic              = RoomSchematic(document.getElementById("roomSchematic"));
       var lights                 = DeviceLights(document.getElementById("deviceLights"));
       var typedPaper             = HyTypePaper(document.getElementById("typedPaper"));
-      var helpPlaces             = HelpPlaces(document.getElementById("helpPlaces"), openTheHelpOn);
-      var doverSheets            = DoverSheets(document.getElementById("doverSheets"), function(machine) { return labels[machine]; }, function(machine) { cards[machine].openSheets(); });
+      var helpPlaces             = HelpPlaces(document.getElementById("helpPlaces"), touchTheHardware);
+      var printerMenu            = PrinterMenu(document.getElementById("printerMenu"), giveTheAltoTheKeyboard);
+      var doverSheets            = DoverSheets(document.getElementById("doverSheets"), function(machine) { return labels[machine]; }, touchTheSheetsOf);
       var roomButton             = RoomButton(document.getElementById("roomPage"), document.getElementById("roomButton"), document.getElementById("roomHint"), isThePanelOpen, isOnTheBackground, takeFromTheAlto, moveTheRoomForWhatShows, giveTheAltoTheKeyboard);
       var help                   = HelpPanel(document.getElementById("roomGuide"), typeOn, goToTheTurn);
       var usingInterim           = HelpPanel(document.getElementById("roomUsingInterim"), typeOn);
