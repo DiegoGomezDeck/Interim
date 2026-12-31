@@ -15,7 +15,7 @@ public class CountingAudioSink implements AudioSink {
    @Override
    public void writeSample(long cycle, short sample) {
       _sink.writeSample(cycle, sample);
-      _activity.countSample();
+      _activity.countSample(sample);
    }
 
    public void dispose() {

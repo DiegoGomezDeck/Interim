@@ -29,6 +29,7 @@ public class AltoHardwareActivity {
    private DiskActivity[]                           _disks         = new DiskActivity[2];
    private DiskActivity[]                           _tridents      = new DiskActivity[8];
    private AudioActivity                            _audio;
+   private AudioActivity                            _loudspeaker;
    private ArrayList<CountingTaskSpecificFunctions> _countingFunctions;
    private ArrayList<CountingDiskPack>              _countingPacks;
    private DiabloLights[]                           _lights        = new DiabloLights[2];
@@ -53,6 +54,11 @@ public class AltoHardwareActivity {
       return _countingPacks.get(_countingPacks.size() - 1);
    }
 
+   private AudioSink counting(AudioSink sink, AudioActivity activity) {
+      _countingSinks.add(new CountingAudioSink(sink, activity));
+      return _countingSinks.get(_countingSinks.size() - 1);
+   }
+
    private boolean hasBoardFor(Task task) {
       return TaskTitle.isNamed(task) && !_alto.lacksBoardOf(task);
    }
@@ -61,6 +67,7 @@ public class AltoHardwareActivity {
       _alto              = alto;
       _tasks             = new TaskActivity();
       _audio             = new AudioActivity();
+      _loudspeaker       = new AudioActivity();
       _countingFunctions = new ArrayList<>();
       _countingPacks     = new ArrayList<>();
       _countingSinks     = new ArrayList<>();
@@ -132,8 +139,11 @@ public class AltoHardwareActivity {
    }
 
    public final AudioSink counting(AudioSink sink) {
-      _countingSinks.add(new CountingAudioSink(sink, _audio));
-      return _countingSinks.get(_countingSinks.size() - 1);
+      return counting(sink, _audio);
+   }
+
+   public final AudioSink countingLoudspeaker(AudioSink sink) {
+      return counting(sink, _loudspeaker);
    }
 
    public final int frameCycles() {
@@ -188,6 +198,14 @@ public class AltoHardwareActivity {
       return _audio.samples();
    }
 
+   public final int dacSwing() {
+      return _audio.swing();
+   }
+
+   public final boolean isLoudspeakerSounding() {
+      return _loudspeaker.samples() > 0;
+   }
+
    public final void startFrame() {
       _tasks.clear();
       for (final DiskActivity disk : _disks) {
@@ -197,6 +215,7 @@ public class AltoHardwareActivity {
          trident.clear();
       }
       _audio.clear();
+      _loudspeaker.clear();
       _frameStartCycles = _alto.clock().cycles();
       _frameStartNovaPC = novaPC();
    }

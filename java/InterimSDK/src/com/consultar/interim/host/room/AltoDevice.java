@@ -6,10 +6,16 @@ public class AltoDevice {
 
    private DeviceKind _kind;
    private String     _name;
+   private int        _drive;
 
    public AltoDevice(DeviceKind kind, final String name) {
-      _kind = kind;
-      _name = name;
+      this(kind, name, 0);
+   }
+
+   public AltoDevice(DeviceKind kind, final String name, int drive) {
+      _kind  = kind;
+      _name  = name;
+      _drive = drive;
    }
 
    public final DeviceKind kind() {
@@ -18,6 +24,10 @@ public class AltoDevice {
 
    public final String name() {
       return _name;
+   }
+
+   public final int drive() {
+      return _drive;
    }
 
    public final boolean fitsOnARack() {
@@ -30,13 +40,14 @@ public class AltoDevice {
          return false;
       }
       final AltoDevice other = (AltoDevice) object;
-      return _kind == other._kind && Objects.equals(_name, other._name);
+      return _kind == other._kind && Objects.equals(_name, other._name) && _drive == other._drive;
    }
 
    @Override
    public int hashCode() {
       int hash = Objects.hashCode(_kind);
       hash = 31 * hash + Objects.hashCode(_name);
+      hash = 31 * hash + Integer.hashCode(_drive);
       return hash;
    }
 

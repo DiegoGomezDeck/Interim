@@ -10,6 +10,8 @@ public class PlacedDevice {
    private static final double ICON        = 36;
    private static final double NAME_HEIGHT = 16;
    private static final double NAME_GAP    = 2;
+   private static final double NAME_SIZE   = 12;
+   private static final double LAMP        = 12;
    private static final double WIDEST_SLOT = 112;
    private static final double LEAST_SLOT  = 92;
    private static final double SLOT_BESIDE = 48;
@@ -52,6 +54,15 @@ public class PlacedDevice {
 
    public final PageRect name() {
       return new PageRect(_plug.x() - _slot / 2, icon().maxY() + PlacedDevice.NAME_GAP, _slot, PlacedDevice.NAME_HEIGHT);
+   }
+
+   public final PageRect lamp() {
+      return new PageRect(icon().maxX() - PlacedDevice.LAMP / 2, icon().minY() - PlacedDevice.LAMP / 2, PlacedDevice.LAMP, PlacedDevice.LAMP);
+   }
+
+   public final PageRect plate() {
+      final double width = new DeviceLetters(PlacedDevice.NAME_SIZE).widthOf(_device.name());
+      return new PageRect(name().midX() - width / 2, name().minY(), width, name().height());
    }
 
    public final PageRect frame() {

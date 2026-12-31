@@ -84,7 +84,7 @@ public class PoweredAlto {
    }
 
    public final void connectLoudspeaker(AudioSink sink) {
-      _loudspeaker.connect(sink);
+      _loudspeaker.connect(_activity.countingLoudspeaker(sink));
    }
 
    public final void plugLoudspeaker() {

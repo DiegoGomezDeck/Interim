@@ -23,12 +23,6 @@ public class TridentPlace {
    private double     _right;
    private double     _unit;
 
-   private PageRect frame() {
-      final double width  = TridentPlace.WIDTH * _unit;
-      final double height = DeviceDrawing.of(DeviceKind.TRIDENT_T300).heightFor(width);
-      return new PageRect(_right - width, _alto.body().maxY() - height, width, height);
-   }
-
    public TridentPlace(final AltoFrames alto) {
       _alto  = alto;
       _right = alto.group().maxX();
@@ -42,6 +36,12 @@ public class TridentPlace {
    public static AltoGroup beside(final PageSize alto) {
       return AltoGroup.thatSpreads(TridentPlace.sizeWithPartOf(alto),
                                    alto.width() * (TridentPlace.WIDTH - TridentPlace.SHOWN) / TridentPlace.CABINET_WIDTH, TridentPlace.GAP);
+   }
+
+   public final PageRect frame() {
+      final double width  = TridentPlace.WIDTH * _unit;
+      final double height = DeviceDrawing.of(DeviceKind.TRIDENT_T300).heightFor(width);
+      return new PageRect(_right - width, _alto.body().maxY() - height, width, height);
    }
 
    public final DrawnDevice drawn(final AltoDevice trident) {

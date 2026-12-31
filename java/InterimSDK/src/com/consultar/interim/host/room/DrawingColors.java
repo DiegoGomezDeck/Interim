@@ -18,6 +18,9 @@ public interface DrawingColors {
    public static final int YELLOW   = 0xe8c53a;
    public static final int GREEN    = 0x6fd36a;
    public static final int RED      = 0xd8573c;
+   public static final int LIGHT    = 0x50555d;
+   public static final int INCOMING = 0x8ab4ff;
+   public static final int OUTGOING = 0xffb020;
 
    void dispose();
 

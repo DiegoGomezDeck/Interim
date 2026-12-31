@@ -60,6 +60,12 @@ public class AltoDrawing {
       return new PageRect(body.minX() + drawn.minX(), body.minY() + drawn.minY(), drawn.width(), drawn.height());
    }
 
+   private static PageRect driveIn(final PageRect cabinet, final PageRect drive) {
+      final double scale = cabinet.width() / GlobalMembersAltoDrawing.CABINET.width();
+      return new PageRect(cabinet.minX() + (drive.minX() - GlobalMembersAltoDrawing.CABINET.minX()) * scale,
+            cabinet.minY() + (drive.minY() - GlobalMembersAltoDrawing.CABINET.minY()) * scale, drive.width() * scale, drive.height() * scale);
+   }
+
    private boolean isEmpty() {
       return _boxes.isEmpty();
    }
@@ -177,11 +183,12 @@ public class AltoDrawing {
       return alto.monitor().width() / GlobalMembersAltoDrawing.MONITOR.width();
    }
 
+   public static PageRect firstDriveIn(final PageRect cabinet, boolean hasSecondDrive) {
+      return AltoDrawing.driveIn(cabinet, hasSecondDrive ? GlobalMembersAltoDrawing.LOWER_DRIVE : GlobalMembersAltoDrawing.ONLY_DRIVE);
+   }
+
    public static PageRect secondDriveIn(final PageRect cabinet) {
-      final double scale = cabinet.width() / GlobalMembersAltoDrawing.CABINET.width();
-      return new PageRect(cabinet.minX() + (GlobalMembersAltoDrawing.SECOND_DRIVE.minX() - GlobalMembersAltoDrawing.CABINET.minX()) * scale,
-            cabinet.minY() + (GlobalMembersAltoDrawing.SECOND_DRIVE.minY() - GlobalMembersAltoDrawing.CABINET.minY()) * scale,
-            GlobalMembersAltoDrawing.SECOND_DRIVE.width() * scale, GlobalMembersAltoDrawing.SECOND_DRIVE.height() * scale);
+      return AltoDrawing.driveIn(cabinet, GlobalMembersAltoDrawing.SECOND_DRIVE);
    }
 
    public final PageSize size() {

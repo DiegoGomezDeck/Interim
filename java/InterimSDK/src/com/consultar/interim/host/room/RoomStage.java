@@ -157,6 +157,59 @@ public class RoomStage {
       return AltoDrawing.of(showsTheWholeRoom(stop) ? _portrait : AltoPortrait.SCREEN, _page.alto(), false);
    }
 
+   private List<PageRect> coversOfTheWaves() {
+      ArrayList<PageRect>   covers = new ArrayList<>();
+      final ScreenPlacement placed = placement();
+      for (int machine = 0; machine < _machines; machine++) {
+         covers.add(placed.framesOf(machine).monitor());
+      }
+      for (final DrawnDevice device : drawnDevices()) {
+         if (device.device().fitsOnARack()) {
+            covers.add(device.frame());
+         }
+         covers.add(device.name());
+      }
+      return covers;
+   }
+
+   private static void addLightOf(final AltoDevice device, int machine, final PageRect frame, final List<PageRect> covers, List<DeviceLight> lights) {
+      final int           light   = AltoLights.indexOf(device);
+      final DeviceDrawing drawing = DeviceDrawing.of(device.kind());
+      if (AltoLights.isSound(light)) {
+         lights.add(new DeviceLight(machine, light, drawing.lampIn(frame), new SoundWaves(frame, drawing.soundSourceIn(frame), covers)));
+      }
+      else if (light != AltoLights.NONE) {
+         lights.add(new DeviceLight(machine, light, drawing.lampIn(frame)));
+      }
+   }
+
+   private List<DeviceLight> lightsOfTheDrawing() {
+      ArrayList<DeviceLight> lights  = new ArrayList<>();
+      final RoomWiring       wiring  = wiringAt(_stop);
+      final boolean          isWired = wiring.hasDrawnDevices();
+      final List<PageRect>   covers  = coversOfTheWaves();
+      final ScreenPlacement  placed  = placement();
+      for (int machine = 0; machine < _machines; machine++) {
+         final AltoFrames       frames  = placed.framesOf(machine);
+         final List<AltoDevice> cabinet = isWired ? devicesInTheCabinetOf(machine) : new ArrayList<>();
+         if (_portrait == AltoPortrait.WHOLE) {
+            lights.add(new DeviceLight(machine, AltoLights.FIRST_DIABLO,
+                  DeviceDrawing.of(DeviceKind.SECOND_DIABLO).lampIn(AltoDrawing.firstDriveIn(frames.base(), !cabinet.isEmpty()))));
+         }
+         for (final AltoDevice device : cabinet) {
+            RoomStage.addLightOf(device, machine, AltoDrawing.secondDriveIn(frames.base()), covers, lights);
+         }
+         for (final AltoDevice device : devicesOnTheFloorOf(wiring, machine)) {
+            RoomStage.addLightOf(device, machine, new TridentPlace(frames).frame(), covers, lights);
+         }
+         for (final DrawnDevice device : new DeviceRack(frames.monitor(), isWired ? devicesOnTheRackOf(machine) : new ArrayList<>(), _page.rect())
+               .devices()) {
+            RoomStage.addLightOf(device.device(), machine, device.frame(), covers, lights);
+         }
+      }
+      return lights;
+   }
+
    private boolean showsTheWholeRoom(RoomStop stop) {
       return stop == RoomStop.OVERVIEW || (isRoomOfOne() && stop != RoomStop.ALONE);
    }
@@ -413,6 +466,10 @@ public class RoomStage {
          }
       }
       return devices;
+   }
+
+   public final List<DeviceLight> lights() {
+      return drawsAltosAt(_stop) ? lightsOfTheDrawing() : schematic().lights();
    }
 
    public final RoomSchematic schematic() {

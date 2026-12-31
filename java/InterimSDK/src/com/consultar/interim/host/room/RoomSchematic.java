@@ -1,5 +1,6 @@
 package com.consultar.interim.host.room;
 
+import com.consultar.interim.host.panels.PagePoint;
 import com.consultar.interim.host.panels.PageRect;
 import com.consultar.interim.shared.SharedConversions;
 import java.util.ArrayList;
@@ -104,6 +105,33 @@ public class RoomSchematic {
       return pieces;
    }
 
+   private List<PlacedDevice> devicesOf(int machine) {
+      ArrayList<PlacedDevice> placed = new ArrayList<>();
+      if (_wiring.hasDrawnDevices()) {
+         return placed;
+      }
+      final List<AltoDevice> devices = _wiring.devicesOf(machine);
+      for (int place = 0; place < devices.size(); place++) {
+         placed.add(new PlacedDevice(devices.get(place), _placement.framesOf(machine), SharedConversions.toInt(place),
+               SharedConversions.toInt(devices.size()), _wiring.hasDevicesBeside()));
+      }
+      return placed;
+   }
+
+   private List<PageRect> coversOfTheWaves() {
+      ArrayList<PageRect> covers = new ArrayList<>();
+      for (final PlacedDevice device : devices()) {
+         covers.add(device.icon());
+         if (device.hasName()) {
+            covers.add(device.plate());
+         }
+      }
+      for (int machine = 0; machine < _wiring.machines(); machine++) {
+         covers.add(_placement.framesOf(machine).screen());
+      }
+      return covers;
+   }
+
    private static DrawnBox haloOf(final PageRect rect, double corner) {
       return new DrawnBox(new PageRect(rect.minX() - RoomSchematic.HALO, rect.minY() - RoomSchematic.HALO, rect.width() + 2 * RoomSchematic.HALO,
             rect.height() + 2 * RoomSchematic.HALO), corner, RoomSchematic.WHITE, 0);
@@ -165,15 +193,9 @@ public class RoomSchematic {
 
    public final List<PlacedDevice> devices() {
       ArrayList<PlacedDevice> placed = new ArrayList<>();
-      if (_wiring.hasDrawnDevices()) {
-         return placed;
-      }
       for (int machine = 0; machine < _wiring.machines(); machine++) {
-         final List<AltoDevice> devices = _wiring.devicesOf(machine);
-         for (int place = 0; place < devices.size(); place++) {
-            placed.add(new PlacedDevice(devices.get(place), _placement.framesOf(machine), SharedConversions.toInt(place),
-                  SharedConversions.toInt(devices.size()), _wiring.hasDevicesBeside()));
-         }
+         final List<PlacedDevice> devices = devicesOf(machine);
+         placed.addAll(devices);
       }
       return placed;
    }
@@ -190,6 +212,24 @@ public class RoomSchematic {
          RoomSchematic.addEdged(device.icon(), RoomSchematic.DEVICE_CORNER, boxes);
       }
       return boxes;
+   }
+
+   public final List<DeviceLight> lights() {
+      ArrayList<DeviceLight> lights = new ArrayList<>();
+      final List<PageRect>   covers = coversOfTheWaves();
+      for (int machine = 0; machine < _wiring.machines(); machine++) {
+         for (final PlacedDevice device : devicesOf(machine)) {
+            final int      light = AltoLights.indexOf(device.device());
+            final PageRect icon  = device.icon();
+            if (AltoLights.isSound(light)) {
+               lights.add(new DeviceLight(machine, light, device.lamp(), new SoundWaves(icon, new PagePoint(icon.midX(), icon.midY()), covers)));
+            }
+            else if (light != AltoLights.NONE) {
+               lights.add(new DeviceLight(machine, light, device.lamp()));
+            }
+         }
+      }
+      return lights;
    }
 
    public final boolean reaches(final PageRect place) {

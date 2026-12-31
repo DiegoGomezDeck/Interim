@@ -1,5 +1,6 @@
 package com.consultar.interim.host.room;
 
+import com.consultar.interim.host.panels.PagePoint;
 import com.consultar.interim.host.panels.PageRect;
 import com.consultar.interim.host.panels.PageSize;
 import java.util.ArrayList;
@@ -9,18 +10,21 @@ public class DeviceDrawing {
 
    private PageSize            _size;
    private ArrayList<DrawnBox> _boxes;
+   private PageRect            _lamp;
+   private PagePoint           _soundSource;
 
    private DeviceDrawing(final PageSize size) {
-      _size  = size;
-      _boxes = new ArrayList<>();
+      _size        = size;
+      _boxes       = new ArrayList<>();
+      _lamp        = new PageRect(0, 0, 0, 0);
+      _soundSource = new PagePoint(size.width() / 2, size.height() / 2);
    }
 
    private static DeviceDrawing audioDAC() {
       DeviceDrawing drawing = new DeviceDrawing(new PageSize(150, 62));
       drawing.add(new PageRect(0, 0, 150, 62), 5, GlobalMembersDeviceDrawing.CHARCOAL, GlobalMembersDeviceDrawing.OUTLINE);
       drawing.addKnobs(new PageRect(12, 14, 34, 34), 48, 2, GlobalMembersDeviceDrawing.CREAM);
-      drawing.add(new PageRect(108, 18, 28, 10), 2, GlobalMembersDeviceDrawing.YELLOW, GlobalMembersDeviceDrawing.THIN);
-      drawing.add(new PageRect(108, 36, 28, 10), 2, GlobalMembersDeviceDrawing.KEY, GlobalMembersDeviceDrawing.THIN);
+      drawing.addLamp(new PagePoint(123, 31), 9);
       return drawing;
    }
 
@@ -31,6 +35,8 @@ public class DeviceDrawing {
       drawing.addKnobs(new PageRect(25, 24, 80, 80), 0, 1, GlobalMembersDeviceDrawing.GREY);
       drawing.add(new PageRect(47, 46, 36, 36), 18, GlobalMembersDeviceDrawing.INK, 0);
       drawing.addKnobs(new PageRect(45, 122, 40, 40), 0, 1, GlobalMembersDeviceDrawing.GREY);
+      drawing.addLamp(new PagePoint(100, 160), 7);
+      drawing._soundSource = new PagePoint(65, 64);
       return drawing;
    }
 
@@ -81,6 +87,7 @@ public class DeviceDrawing {
       drawing.add(new PageRect(352, 107, 20, 18), 2, GlobalMembersDeviceDrawing.YELLOW, GlobalMembersDeviceDrawing.THIN);
       drawing.add(new PageRect(380, 107, 20, 18), 2, GlobalMembersDeviceDrawing.RED, GlobalMembersDeviceDrawing.THIN);
       drawing.add(new PageRect(408, 107, 20, 18), 2, GlobalMembersDeviceDrawing.RED, GlobalMembersDeviceDrawing.THIN);
+      drawing.addLamp(new PagePoint(243, 117), 9);
       return drawing;
    }
 
@@ -93,6 +100,7 @@ public class DeviceDrawing {
       drawing.addButtons(new PageRect(50, 18, 20, 20), 24);
       drawing.add(new PageRect(350, 18, 20, 20), 1, GlobalMembersDeviceDrawing.INK, GlobalMembersDeviceDrawing.THIN);
       drawing.add(new PageRect(390, 18, 20, 20), 1, GlobalMembersDeviceDrawing.INK, GlobalMembersDeviceDrawing.THIN);
+      drawing.addLamp(new PagePoint(250, 29), 11);
       return drawing;
    }
 
@@ -106,11 +114,16 @@ public class DeviceDrawing {
       for (int vent = 0; vent < 8; vent++) {
          drawing.add(new PageRect(66, 500 + vent * 40, 375, 14), 0, GlobalMembersDeviceDrawing.INK, 0);
       }
+      drawing.addLamp(new PagePoint(440, 62), 22);
       return drawing;
    }
 
    private void add(final PageRect rect, double corner, int color, double edge) {
       _boxes.add(new DrawnBox(rect, corner, color, edge));
+   }
+
+   private void addLamp(final PagePoint centre, double radius) {
+      _lamp = new PageRect(centre.x() - radius, centre.y() - radius, 2 * radius, 2 * radius);
    }
 
    private void addKnobs(final PageRect first, double pitch, int count, int color) {
@@ -143,6 +156,8 @@ public class DeviceDrawing {
       add(new PageRect(1752, 660, 26, 66), 3, GlobalMembersDeviceDrawing.PACK, GlobalMembersDeviceDrawing.THIN);
       add(new PageRect(1868, 660, 26, 66), 3, GlobalMembersDeviceDrawing.PACK, GlobalMembersDeviceDrawing.THIN);
    }
+
+   public static final double LEAST_LAMP = 6.4;
 
    public static DeviceDrawing of(DeviceKind kind) {
       switch (kind) {
@@ -182,6 +197,17 @@ public class DeviceDrawing {
                box.corner() * scale, box.color(), box.edge()));
       }
       return boxes;
+   }
+
+   public final PageRect lampIn(final PageRect frame) {
+      final double scale = frame.width() / _size.width();
+      final double side  = Math.max(DeviceDrawing.LEAST_LAMP, _lamp.width() * scale);
+      return new PageRect(frame.minX() + _lamp.midX() * scale - side / 2, frame.minY() + _lamp.midY() * scale - side / 2, side, side);
+   }
+
+   public final PagePoint soundSourceIn(final PageRect frame) {
+      final double scale = frame.width() / _size.width();
+      return new PagePoint(frame.minX() + _soundSource.x() * scale, frame.minY() + _soundSource.y() * scale);
    }
 
    public void dispose() {

@@ -9,16 +9,14 @@ import java.util.List;
 public class DeviceIcon {
 
    private static List<List<PagePoint>> audioDAC() {
-      return DeviceIcon.withSoundWaves(new ArrayList<>(
-            Arrays.asList(new ArrayList<>(Arrays.asList(new PagePoint(2, 17), new PagePoint(4.5, 17), new PagePoint(4.5, 12), new PagePoint(7.2, 12),
-                                                        new PagePoint(7.2, 6), new PagePoint(10.5, 6), new PagePoint(10.5, 11),
-                                                        new PagePoint(12.8, 11), new PagePoint(12.8, 17), new PagePoint(15, 17))))));
+      return new ArrayList<>(Arrays.asList(new ArrayList<>(
+            Arrays.asList(new PagePoint(5.5, 17), new PagePoint(8, 17), new PagePoint(8, 12), new PagePoint(10.7, 12), new PagePoint(10.7, 6),
+                          new PagePoint(14, 6), new PagePoint(14, 11), new PagePoint(16.3, 11), new PagePoint(16.3, 17), new PagePoint(18.5, 17)))));
    }
 
    private static List<List<PagePoint>> loudspeaker() {
-      return DeviceIcon
-            .withSoundWaves(new ArrayList<>(Arrays.asList(DeviceIcon.box(3, 3, 14.5, 21), DeviceIcon.oval(new PagePoint(8.75, 14.5), 3.6, 3.6),
-                                                          DeviceIcon.oval(new PagePoint(8.75, 6.8), 1.4, 1.4))));
+      return new ArrayList<>(Arrays.asList(DeviceIcon.box(6.25, 3, 17.75, 21), DeviceIcon.oval(new PagePoint(12, 14.5), 3.6, 3.6),
+                                           DeviceIcon.oval(new PagePoint(12, 6.8), 1.4, 1.4)));
    }
 
    private static List<List<PagePoint>> dover() {
@@ -55,12 +53,6 @@ public class DeviceIcon {
             Arrays.asList(new ArrayList<>(Arrays.asList(new PagePoint(5, 6), new PagePoint(5, 21), new PagePoint(19, 21), new PagePoint(19, 6))),
                           DeviceIcon.oval(new PagePoint(12, 6), 7, 3), DeviceIcon.oval(new PagePoint(12, 6), 2, 0.8),
                           new ArrayList<>(Arrays.asList(new PagePoint(8, 17), new PagePoint(16, 17)))));
-   }
-
-   private static List<List<PagePoint>> withSoundWaves(List<List<PagePoint>> lines) {
-      lines.add(DeviceIcon.arc(new PagePoint(15.5, 12), 3.6, 3.6, -50, 50));
-      lines.add(DeviceIcon.arc(new PagePoint(15.5, 12), 7, 7, -50, 50));
-      return lines;
    }
 
    private static List<PagePoint> box(double left, double top, double right, double bottom) {
