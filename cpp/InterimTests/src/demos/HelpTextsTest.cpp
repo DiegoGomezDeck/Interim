@@ -430,6 +430,10 @@ TEST_CASE("The text of the lobby on the Alto leads to the Encyclopedia") {
   CHECK(folder(HELP).text("about.html").find("<" + ENCYCLOPEDIA + ">") != std::string::npos);
 }
 
+TEST_CASE("The text of the lobby on the Alto leads to the people who made it") {
+  CHECK(startedBy(ENTRY, folder(HELP).text("about.html")) == std::vector<std::string>{ "people" });
+}
+
 static std::string helpOf(const Run& run) {
   return folder(HELP / "runs").text(std::filesystem::path(run.file()).stem().string() + ".html");
 }
