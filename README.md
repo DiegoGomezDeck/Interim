@@ -9,6 +9,10 @@ The Alto was built at Xerox PARC from 1973 on. Interim runs its original microco
 editors with fonts and with cut and paste, drawing programs, laser printing, mail and games, and several Altos at once
 on one Ethernet cable.
 
+One of the goals of Interim is to bring back the whole experience of using an Alto, or several of them together, not only their programs. That is why it
+emulates the machine as closely as we can, puts several Altos in a room with their cable and their printers, and has a model to scale of the
+[Alto in 3D](https://diegogomezdeck.github.io/Interim/alto-3d/). Now we are recovering the noises that its disks and printers made. [All the parts of that goal](GOALS.md).
+
 ## Demos
 
 Six to start with. Each one has a help that says step by step what to do and what you will see:
