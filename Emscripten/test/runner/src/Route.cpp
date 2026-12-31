@@ -18,10 +18,26 @@ namespace {
 
   };
 
-  class NotIsolatedRoute : public Route {
+  class ServedRoute : public Route {
   public:
     HTTPResponse respond(const HTTPRequest& request, const Serve& serve, const RouteGate&) const override {
-      return serve(request).embedding("unsafe-none");
+      return serve(request);
+    }
+
+  };
+
+  class NotIsolatedRoute : public Route {
+  private:
+    const std::shared_ptr<Route> _route;
+
+  public:
+    explicit NotIsolatedRoute(const std::shared_ptr<Route>& route) :
+      _route(route)
+    {
+    }
+
+    HTTPResponse respond(const HTTPRequest& request, const Serve& serve, const RouteGate& gate) const override {
+      return _route->respond(request, serve, gate).embedding("unsafe-none");
     }
 
   };
@@ -54,7 +70,11 @@ std::shared_ptr<Route> Route::notFound() {
 }
 
 std::shared_ptr<Route> Route::withoutIsolation() {
-  return std::make_shared<NotIsolatedRoute>();
+  return withoutIsolation(std::make_shared<ServedRoute>());
+}
+
+std::shared_ptr<Route> Route::withoutIsolation(const std::shared_ptr<Route>& route) {
+  return std::make_shared<NotIsolatedRoute>(route);
 }
 
 std::shared_ptr<Route> Route::held() {

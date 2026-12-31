@@ -24,6 +24,8 @@ public:
 
   static std::shared_ptr<Route> withoutIsolation();
 
+  static std::shared_ptr<Route> withoutIsolation(const std::shared_ptr<Route>& route);
+
   static std::shared_ptr<Route> held();
 
   static std::shared_ptr<Route> neverAnswered();
