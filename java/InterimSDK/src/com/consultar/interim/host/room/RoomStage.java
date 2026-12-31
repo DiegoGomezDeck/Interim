@@ -23,7 +23,7 @@ public class RoomStage {
    private Integer            _focused;
    private boolean            _hasPanelButton;
    private RoomWiring         _wiring;
-   private Boolean            _wiringChoice;
+   private boolean            _showsWiring;
    private AltoPortrait       _portrait;
 
    private boolean isRoomOfOne() {
@@ -154,13 +154,13 @@ public class RoomStage {
    }
 
    private AltoDrawing drawingAt(RoomStop stop) {
-      return AltoDrawing.of(showsTheWholeRoom(stop) ? _portrait : AltoPortrait.SCREEN, _page.alto(), false);
+      return AltoDrawing.of(RoomStage.showsTheHardware(stop) ? _portrait : AltoPortrait.SCREEN, _page.alto(), false);
    }
 
    private List<PageRect> coversOfTheWaves() {
       ArrayList<PageRect>   covers = new ArrayList<>();
       final ScreenPlacement placed = placement();
-      for (int machine = 0; machine < _machines; machine++) {
+      for (int machine : placed.machines()) {
          covers.add(placed.framesOf(machine).monitor());
       }
       for (final DrawnDevice device : drawnDevices()) {
@@ -189,7 +189,7 @@ public class RoomStage {
       final boolean          isWired = wiring.hasDrawnDevices();
       final List<PageRect>   covers  = coversOfTheWaves();
       final ScreenPlacement  placed  = placement();
-      for (int machine = 0; machine < _machines; machine++) {
+      for (int machine : placed.machines()) {
          final AltoFrames       frames  = placed.framesOf(machine);
          final List<AltoDevice> cabinet = isWired ? devicesInTheCabinetOf(machine) : new ArrayList<>();
          if (_portrait == AltoPortrait.WHOLE) {
@@ -211,6 +211,10 @@ public class RoomStage {
          }
       }
       return lights;
+   }
+
+   private static boolean showsTheHardware(RoomStop stop) {
+      return stop != RoomStop.ALONE;
    }
 
    private boolean showsTheWholeRoom(RoomStop stop) {
@@ -236,7 +240,7 @@ public class RoomStage {
    }
 
    private boolean drawsAltosAt(RoomStop stop) {
-      return showsTheWholeRoom(stop) && _portrait != AltoPortrait.SCREEN;
+      return RoomStage.showsTheHardware(stop) && _portrait != AltoPortrait.SCREEN;
    }
 
    private boolean isInTheCabinet(final AltoDevice device) {
@@ -265,7 +269,7 @@ public class RoomStage {
    }
 
    private RoomWiring wiringAt(RoomStop stop) {
-      return showsTheWholeRoom(stop) && isWiringShown() ? roomiestWiring() : RoomWiring.none();
+      return RoomStage.showsTheHardware(stop) && isWiringShown() ? roomiestWiring() : RoomWiring.none();
    }
 
    private RoomSchematic schematicOf(final RoomWiring wiring, final ScreenPlacement placement, RoomStop stop) {
@@ -278,8 +282,7 @@ public class RoomStage {
    }
 
    private ScreenPlacement placementIn(final AltoPage page, final List<AltoGroup> groups, final RowLanes lanes, RoomStop stop) {
-      final AltoPage free          = page.withRect(lanes.between(page.rect()));
-      final boolean  isOneInAGroup = isRoomOfOne() && (groups.get(0).isLargerThan(page.alto()) || groups.get(0).spreads());
+      final boolean isOneInAGroup = isRoomOfOne() && (groups.get(0).isLargerThan(page.alto()) || groups.get(0).spreads());
       switch (stop) {
       case OVERVIEW:
          return new OverviewArrangement(page, groups, lanes, GlobalMembersRoomStage.FILLING).placement();
@@ -287,25 +290,25 @@ public class RoomStage {
          if (isOneInAGroup) {
             return new OverviewArrangement(page, groups, lanes, GlobalMembersRoomStage.WHOLE).placement();
          }
-         return new FocusArrangement(free, _machines, _focused, scalingAtWholePixels(page)).placement();
+         return new FocusArrangement(page, groups, _focused, lanes, scalingAtWholePixels(page, groups, lanes)).placement();
       case FILL:
          if (isOneInAGroup) {
             return new OverviewArrangement(page, groups, lanes, GlobalMembersRoomStage.FILLING).placement();
          }
-         return new FocusArrangement(free, _machines, _focused, GlobalMembersRoomStage.FILLING).placement();
+         return new FocusArrangement(page, groups, _focused, lanes, GlobalMembersRoomStage.FILLING).placement();
       case ALONE:
          return new AloneArrangement(page, _focused).placement();
       }
       throw new RuntimeException("unknown stop of the room");
    }
 
-   private boolean growsAtWholePixels(final AltoPage page) {
-      return isRoomOfOne() || new FocusArrangement(page, _machines, _focused, GlobalMembersRoomStage.WHOLE).placement()
-            .zoom() >= RoomStage.LEAST_FOCUS_GROWTH * new OverviewArrangement(page, _machines).placement().zoom();
+   private boolean growsAtWholePixels(final AltoPage page, final List<AltoGroup> groups, final RowLanes lanes) {
+      return isRoomOfOne() || new FocusArrangement(page, groups, _focused, lanes, GlobalMembersRoomStage.WHOLE).placement()
+            .zoom() >= RoomStage.LEAST_FOCUS_GROWTH * new OverviewArrangement(page, groups, lanes, GlobalMembersRoomStage.FILLING).placement().zoom();
    }
 
-   private ScreenScaling scalingAtWholePixels(final AltoPage page) {
-      if (growsAtWholePixels(page)) {
+   private ScreenScaling scalingAtWholePixels(final AltoPage page, final List<AltoGroup> groups, final RowLanes lanes) {
+      if (growsAtWholePixels(page, groups, lanes)) {
          return GlobalMembersRoomStage.WHOLE;
       }
       return GlobalMembersRoomStage.FILLING;
@@ -361,7 +364,7 @@ public class RoomStage {
       _focused         = null;
       _hasPanelButton  = false;
       _wiring          = RoomWiring.none();
-      _wiringChoice    = null;
+      _showsWiring     = true;
       _portrait        = AltoPortrait.SCREEN;
       if (isRoomOfOne()) {
          _focused = 0;
@@ -396,11 +399,11 @@ public class RoomStage {
    }
 
    public final boolean isWiringShown() {
-      return isWired() && (_wiringChoice != null ? _wiringChoice : hasSpaceFor(roomiestWiring()));
+      return isWired() && _showsWiring;
    }
 
    public final void showWiring(boolean shown) {
-      _wiringChoice = shown;
+      _showsWiring = shown;
    }
 
    public final void drawAltosAs(AltoPortrait portrait) {
@@ -426,7 +429,7 @@ public class RoomStage {
       final ScreenPlacement placed  = placement();
       final RoomWiring      wiring  = wiringAt(_stop);
       final boolean         isWired = wiring.hasDrawnDevices();
-      for (int machine = 0; machine < _machines; machine++) {
+      for (int machine : placed.machines()) {
          if (RoomStage.hasDover(wiring, machine)) {
             RoomStage.addWithShadows(doverPlaceOf(placed.framesOf(machine)).boxes(), placed.framesOf(machine), boxes);
          }
@@ -434,7 +437,7 @@ public class RoomStage {
             RoomStage.addWithShadows(new TridentPlace(placed.framesOf(machine)).boxes(), placed.framesOf(machine), boxes);
          }
       }
-      for (int machine = 0; machine < _machines; machine++) {
+      for (int machine : placed.machines()) {
          final AltoFrames     frames = placed.framesOf(machine);
          List<DrawnBox>       pieces = AltoDrawing.of(_portrait, _page.alto(), isWired && !devicesInTheCabinetOf(machine).isEmpty())
                .boxesIn(frames.body());
@@ -453,7 +456,7 @@ public class RoomStage {
          return devices;
       }
       final ScreenPlacement placed = placement();
-      for (int machine = 0; machine < _machines; machine++) {
+      for (int machine : placed.machines()) {
          final AltoFrames frames = placed.framesOf(machine);
          for (final DrawnDevice device : new DeviceRack(frames.monitor(), devicesOnTheRackOf(machine), _page.rect()).devices()) {
             devices.add(device);
@@ -487,7 +490,7 @@ public class RoomStage {
       ArrayList<PrintedSheets> sheets = new ArrayList<>();
       final RoomWiring         wiring = wiringAt(_stop);
       final ScreenPlacement    placed = placement();
-      for (int machine = 0; machine < _machines; machine++) {
+      for (int machine : placed.machines()) {
          if (RoomStage.hasDover(wiring, machine)) {
             sheets.add(PrintedSheets.ofADover(machine, doverPlaceOf(placed.framesOf(machine)).frame()));
          }
@@ -501,7 +504,7 @@ public class RoomStage {
          return places;
       }
       final ScreenPlacement placed = placement();
-      for (int machine = 0; machine < _machines; machine++) {
+      for (int machine : placed.machines()) {
          final PageRect monitor = placed.framesOf(machine).monitor();
          double         ceiling = monitor.minY();
          for (final DrawnDevice device : new DeviceRack(monitor, devicesOnTheRackOf(machine), _page.rect()).devices()) {

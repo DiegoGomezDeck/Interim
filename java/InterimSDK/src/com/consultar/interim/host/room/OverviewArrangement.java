@@ -16,14 +16,6 @@ public class OverviewArrangement extends RoomArrangement {
    private final RowLanes             _lanes;
    private final ScreenScaling        _scaling;
 
-   private static List<AltoGroup> equalGroups(int machines, final AltoGroup group) {
-      ArrayList<AltoGroup> groups = new ArrayList<>();
-      for (int machine = 0; machine < machines; machine++) {
-         groups.add(group);
-      }
-      return groups;
-   }
-
    private GroupRows largestRows(final TitlePlace titles) {
       final List<GroupRows> candidates = GroupRows.of(_groups);
       int                   largest    = 0;
@@ -41,17 +33,9 @@ public class OverviewArrangement extends RoomArrangement {
       final double                   zoom    = _page.zoomFor(_scaling, rows.zoomIn(_page, titles, _lanes));
       TreeMap<Integer, TitledScreen> screens = new TreeMap<>();
       int                            machine = 0;
-      for (final PageRect group : rows.spreadIn(_page, zoom, titles, _lanes)) {
-         final AltoGroup asked   = _groups.get(SharedConversions.toIndex(machine));
-         final double    left    = asked.leftOfTheAltoIn(group, zoom);
-         final PageRect  alto    = _page.placed(left, group.minY(), zoom);
-         final boolean   isAlone = !asked.isLargerThan(_page.alto()) && !asked.spreads();
-         screens.putIfAbsent(machine++,
-                             new TitledScreen(
-                                   AltoFrames.ofTheScreen(alto)
-                                         .withGroup(isAlone ? alto
-                                               : new PageRect(alto.minX() - (left - group.minX()), alto.minY(), group.width(), group.height())),
-                                   titles));
+      for (final PageRect place : rows.spreadIn(_page, zoom, titles, _lanes)) {
+         screens.putIfAbsent(machine, RoomArrangement.screenIn(_page, place, _groups.get(SharedConversions.toIndex(machine)), zoom, titles));
+         machine++;
       }
       return new ScreenPlacement(screens, zoom);
    }
@@ -67,7 +51,7 @@ public class OverviewArrangement extends RoomArrangement {
    }
 
    public OverviewArrangement(final AltoPage page, int machines, final RowLanes lanes) {
-      this(page, OverviewArrangement.equalGroups(machines, AltoGroup.of(page.alto())), lanes, GlobalMembersOverviewArrangement.FILLING);
+      this(page, AltoGroup.equalTo(AltoGroup.of(page.alto()), machines), lanes, GlobalMembersOverviewArrangement.FILLING);
    }
 
    public OverviewArrangement(final AltoPage page, final List<AltoGroup> groups, final RowLanes lanes, final ScreenScaling scaling) {

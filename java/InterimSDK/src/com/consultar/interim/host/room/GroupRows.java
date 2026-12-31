@@ -121,8 +121,40 @@ public class GroupRows {
       return arrangements;
    }
 
+   public static List<GroupRows> evenOf(final List<AltoGroup> groups) {
+      ArrayList<GroupRows> arrangements = new ArrayList<>();
+      for (int rows = 1; rows <= SharedConversions.toInt(groups.size()); rows++) {
+         arrangements.add(GroupRows.evenly(groups, rows));
+      }
+      return arrangements;
+   }
+
    public final int rows() {
       return SharedConversions.toInt(_rows.size());
+   }
+
+   public final int longest() {
+      int longest = 0;
+      for (final List<AltoGroup> row : _rows) {
+         longest = Math.max(longest, SharedConversions.toInt(row.size()));
+      }
+      return longest;
+   }
+
+   public final double widthAt(double zoom, final TitlePlace titles, final RowLanes lanes) {
+      double width = 0;
+      for (final List<AltoGroup> row : _rows) {
+         width = Math.max(width, GroupRows.widthOf(row) * zoom + SharedConversions.toInt(row.size()) * (titles.spaceBeside() + lanes.beside()));
+      }
+      return width;
+   }
+
+   public final double heightAt(double zoom, final TitlePlace titles, final RowLanes lanes) {
+      double height = 0;
+      for (final List<AltoGroup> row : _rows) {
+         height += lanes.above() + titles.spaceAbove() + GroupRows.tallestOf(row).heightAt(zoom) + lanes.below();
+      }
+      return height;
    }
 
    public final double zoomIn(final AltoPage area, final TitlePlace titles, final RowLanes lanes) {
@@ -141,12 +173,8 @@ public class GroupRows {
    }
 
    public final List<PageRect> spreadIn(final AltoPage area, double zoom, final TitlePlace titles, final RowLanes lanes) {
-      final double above     = lanes.above() + titles.spaceAbove();
-      double       rowsAlone = 0;
-      for (final List<AltoGroup> row : _rows) {
-         rowsAlone += above + GroupRows.tallestOf(row).heightAt(zoom) + lanes.below();
-      }
-      final double        gapOfRows = (area.rect().height() - rowsAlone) / (rows() + 1);
+      final double        above     = lanes.above() + titles.spaceAbove();
+      final double        gapOfRows = (area.rect().height() - heightAt(zoom, titles, lanes)) / (rows() + 1);
       ArrayList<PageRect> places    = new ArrayList<>();
       double              top       = area.rect().minY() + gapOfRows;
       for (final List<AltoGroup> row : _rows) {

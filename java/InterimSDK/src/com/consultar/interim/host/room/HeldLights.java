@@ -5,7 +5,7 @@ import com.consultar.interim.host.activity.CableActivity;
 
 public class HeldLights {
 
-   private static final int FLASH_CYCLES = 300000;
+   private static final int FLASH_CYCLES = 900000;
    private static final int SOUND_CYCLES = 1500000;
    private static final int SHEET_CYCLES = 6500000;
 

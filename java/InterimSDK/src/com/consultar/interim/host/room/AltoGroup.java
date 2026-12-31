@@ -35,6 +35,14 @@ public class AltoGroup {
       return new AltoGroup(SpreadingWidth.none(), SpreadingWidth.from(alto.width(), way, gap), alto.height(), 0);
    }
 
+   public static List<AltoGroup> equalTo(final AltoGroup group, int groups) {
+      ArrayList<AltoGroup> equal = new ArrayList<>();
+      for (int index = 0; index < groups; index++) {
+         equal.add(group);
+      }
+      return equal;
+   }
+
    public static List<AltoGroup> withoutSpreading(final List<AltoGroup> groups) {
       ArrayList<AltoGroup> still = new ArrayList<>();
       for (final AltoGroup group : groups) {

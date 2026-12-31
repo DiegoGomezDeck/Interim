@@ -1,7 +1,6 @@
 package com.consultar.interim.host.room;
 
 import com.consultar.interim.host.panels.PageRect;
-import com.consultar.interim.host.panels.PageSize;
 import com.consultar.interim.shared.SharedMath;
 import java.util.Arrays;
 import java.util.List;
@@ -9,35 +8,42 @@ import java.util.List;
 public class ThumbnailRows {
 
    private AltoPage   _page;
+   private GroupRows  _focused;
    private double     _focusedZoom;
    private TitlePlace _focusedTitle;
    private TitlePlace _titles;
-   private ScreenRows _rows;
+   private GroupRows  _rows;
+   private RowLanes   _lanes;
    private boolean    _isBelow;
 
+   private double widthOfTheFocused() {
+      return _focused.widthAt(_focusedZoom, _focusedTitle, _lanes);
+   }
+
+   private double heightOfTheFocused() {
+      return _focused.heightAt(_focusedZoom, _focusedTitle, _lanes);
+   }
+
    private AltoPage areaBeyond(double gap) {
-      final PageRect rect    = _page.rect();
-      final PageSize focused = _page.screenAt(_focusedZoom);
-      final double   right   = _isBelow ? 0 : gap + focused.width();
-      final double   down    = _isBelow ? gap + focused.height() : 0;
+      final PageRect rect  = _page.rect();
+      final double   right = _isBelow ? 0 : gap + widthOfTheFocused();
+      final double   down  = _isBelow ? gap + heightOfTheFocused() : 0;
       return _page.withRect(new PageRect(rect.minX() + right, rect.minY() + down, rect.width() - right, rect.height() - down));
    }
 
-   private double evenGap(double zoom) {
-      final PageSize focused   = _page.screenAt(_focusedZoom);
-      final PageSize thumbnail = _page.screenAt(zoom);
-      if (_isBelow) {
-         return gapOfTheFocused(_page.rect().height() - _focusedTitle.spaceAbove() - focused.height()
-               - _rows.rows() * (_titles.spaceAbove() + thumbnail.height()), _rows.rows() + 1, _focusedTitle.leastMarginAbove(),
-                                _titles.leastMarginAbove());
-      }
-      return gapOfTheFocused(_page.rect().width() - _focusedTitle.spaceBeside() - focused.width()
-            - _rows.widest() * (_titles.spaceBeside() + thumbnail.width()), _rows.widest() + 1, _focusedTitle.leastMarginBeside(),
-                             _titles.leastMarginBeside());
+   private AltoPage areaOfTheFocused(double gap) {
+      final PageRect rect = _page.rect();
+      return _page.withRect(_isBelow ? new PageRect(rect.minX(), rect.minY() + gap, rect.width(), heightOfTheFocused())
+            : new PageRect(rect.minX() + gap, rect.minY(), widthOfTheFocused(), rect.height()));
    }
 
-   private double startOfTheFocused(double zoom) {
-      return evenGap(zoom) + (_isBelow ? _focusedTitle.spaceAbove() : _focusedTitle.spaceBeside());
+   private double evenGap(double zoom) {
+      if (_isBelow) {
+         return gapOfTheFocused(_page.rect().height() - heightOfTheFocused() - _rows.heightAt(zoom, _titles, _lanes), _rows.rows() + 1,
+                                _focusedTitle.leastMarginAbove(), _titles.leastMarginAbove());
+      }
+      return gapOfTheFocused(_page.rect().width() - widthOfTheFocused() - _rows.widthAt(zoom, _titles, _lanes), _rows.longest() + 1,
+                             _focusedTitle.leastMarginBeside(), _titles.leastMarginBeside());
    }
 
    private double gapOfTheFocused(double black, int gapsOfTheThumbnails, double leastOfTheFocused, double leastOfAThumbnail) {
@@ -53,22 +59,25 @@ public class ThumbnailRows {
       return _isBelow == (_page.rect().width() <= _page.rect().height());
    }
 
-   public ThumbnailRows(final AltoPage page, double focusedZoom, final TitlePlace focusedTitle, final TitlePlace titles, final ScreenRows rows,
-                        boolean isBelow) {
+   public ThumbnailRows(final AltoPage page, final GroupRows focused, double focusedZoom, final TitlePlace focusedTitle, final TitlePlace titles,
+                        final GroupRows rows, final RowLanes lanes, boolean isBelow) {
       _page         = page;
+      _focused      = focused;
       _focusedZoom  = focusedZoom;
       _focusedTitle = focusedTitle;
       _titles       = titles;
       _rows         = rows;
+      _lanes        = lanes;
       _isBelow      = isBelow;
    }
 
-   public static ThumbnailRows largest(final AltoPage page, double focusedZoom, final TitlePlace focusedTitle, int thumbnails) {
+   public static ThumbnailRows largest(final AltoPage page, final GroupRows focused, double focusedZoom, final TitlePlace focusedTitle,
+                                       final List<GroupRows> arrangements, final RowLanes lanes) {
       ThumbnailRows largest = null;
-      for (final ScreenRows rows : ScreenRows.of(thumbnails)) {
+      for (final GroupRows rows : arrangements) {
          for (final boolean isBelow : Arrays.asList(true, false)) {
             for (TitlePlace titles : Arrays.asList(page.titleBars().above(), page.titleBars().turned())) {
-               final ThumbnailRows candidate = new ThumbnailRows(page, focusedZoom, focusedTitle, titles, rows, isBelow);
+               final ThumbnailRows candidate = new ThumbnailRows(page, focused, focusedZoom, focusedTitle, titles, rows, lanes, isBelow);
                if (candidate.zoom() > 0 && (largest == null || candidate.isBetterThan(largest))) {
                   largest = candidate;
                }
@@ -79,7 +88,8 @@ public class ThumbnailRows {
    }
 
    public final double zoom() {
-      return _rows.zoomIn(areaBeyond(_isBelow ? _focusedTitle.gapAbove() : _focusedTitle.gapBeside()), _titles, RowLanes.none());
+      return _rows.zoomIn(areaBeyond(_isBelow ? _focusedTitle.gapAbove() - _focusedTitle.spaceAbove()
+            : _focusedTitle.gapBeside() - _focusedTitle.spaceBeside()), _titles, _lanes);
    }
 
    public final TitlePlace titles() {
@@ -99,16 +109,12 @@ public class ThumbnailRows {
       return _rows.rows() < other._rows.rows();
    }
 
-   public final PageRect focusedFrame(double zoom) {
-      final PageRect centred = _page.centredWithTitle(_focusedZoom, _focusedTitle);
-      if (_isBelow) {
-         return _page.placed(centred.minX(), _page.rect().minY() + startOfTheFocused(zoom), _focusedZoom);
-      }
-      return _page.placed(_page.rect().minX() + startOfTheFocused(zoom), centred.minY(), _focusedZoom);
+   public final PageRect focusedGroup(double zoom) {
+      return _focused.spreadIn(areaOfTheFocused(evenGap(zoom)), _focusedZoom, _focusedTitle, _lanes).get(0);
    }
 
-   public final List<PageRect> frames(double zoom) {
-      return _rows.spreadIn(areaBeyond(startOfTheFocused(zoom)), zoom, _titles, RowLanes.none());
+   public final List<PageRect> groups(double zoom) {
+      return _rows.spreadIn(areaBeyond(evenGap(zoom)), zoom, _titles, _lanes);
    }
 
    public void dispose() {

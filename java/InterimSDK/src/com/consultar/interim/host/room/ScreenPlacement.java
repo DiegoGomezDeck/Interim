@@ -2,6 +2,8 @@ package com.consultar.interim.host.room;
 
 import com.consultar.interim.host.panels.PagePoint;
 import com.consultar.interim.host.panels.PageRect;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -27,6 +29,14 @@ public class ScreenPlacement {
 
    public final Map<Integer, TitledScreen> screens() {
       return _screens;
+   }
+
+   public final List<Integer> machines() {
+      ArrayList<Integer> machines = new ArrayList<>();
+      for (final int machine : _screens.keySet()) {
+         machines.add(machine);
+      }
+      return machines;
    }
 
    public final boolean shows(int machine) {

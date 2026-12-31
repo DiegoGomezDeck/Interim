@@ -8,18 +8,19 @@ public class CableRoute {
 
    private final ArrayList<PageRect> _rows;
    private final PageRect            _around;
+   private final boolean             _isJoinedFirstAtTheLeft;
 
    private int last() {
       return _rows.size() - 1;
    }
 
-   private static boolean isJoinedAtTheLeft(int upper) {
-      return upper % 2 == 0;
+   private boolean isJoinedAtTheLeft(int upper) {
+      return (upper % 2 == 0) == _isJoinedFirstAtTheLeft;
    }
 
    private boolean isJoined(int row, boolean atTheLeft) {
-      final boolean isJoinedAbove = row > 0 && CableRoute.isJoinedAtTheLeft(row - 1) == atTheLeft;
-      final boolean isJoinedBelow = row < last() && CableRoute.isJoinedAtTheLeft(row) == atTheLeft;
+      final boolean isJoinedAbove = row > 0 && isJoinedAtTheLeft(row - 1) == atTheLeft;
+      final boolean isJoinedBelow = row < last() && isJoinedAtTheLeft(row) == atTheLeft;
       return isJoinedAbove || isJoinedBelow;
    }
 
@@ -32,13 +33,14 @@ public class CableRoute {
 
    private PageRect downFrom(int upper) {
       final double thickness = _rows.get(upper).height();
-      final double left      = CableRoute.isJoinedAtTheLeft(upper) ? _around.minX() : _around.maxX() - thickness;
+      final double left      = isJoinedAtTheLeft(upper) ? _around.minX() : _around.maxX() - thickness;
       return new PageRect(left, _rows.get(upper).minY(), thickness, _rows.get(upper + 1).maxY() - _rows.get(upper).minY());
    }
 
-   public CableRoute(final List<PageRect> rows, final PageRect around) {
-      _rows   = new ArrayList<>(rows);
-      _around = around;
+   public CableRoute(final List<PageRect> rows, final PageRect around, boolean isJoinedFirstAtTheLeft) {
+      _rows                   = new ArrayList<>(rows);
+      _around                 = around;
+      _isJoinedFirstAtTheLeft = isJoinedFirstAtTheLeft;
    }
 
    public final List<PageRect> pieces() {

@@ -207,19 +207,19 @@ public class AltoDrawing {
       if (isEmpty()) {
          return bodies;
       }
-      final double                   zoom    = bodies.zoom();
       TreeMap<Integer, TitledScreen> screens = new TreeMap<>();
       for (final Map.Entry<Integer, TitledScreen> machineAndTitled : bodies.screens().entrySet()) {
          final int          machine = machineAndTitled.getKey();
          final TitledScreen titled  = machineAndTitled.getValue();
          final PageRect     body    = titled.frames().body();
+         final double       zoom    = body.width() / _frames.body().width();
          final PageRect     screen  = AltoDrawing.placed(_frames.screen(), body, zoom);
          screens.putIfAbsent(machine,
                              titled.withFrames(new AltoFrames(body, AltoDrawing.placed(_frames.monitor(), body, zoom),
                                    AltoDrawing.placed(_frames.base(), body, zoom), AltoDrawing.placed(_frames.side(), body, zoom),
                                    page.placed(screen.minX(), screen.minY(), zoom)).withGroup(titled.frames().group())));
       }
-      return new ScreenPlacement(screens, zoom);
+      return new ScreenPlacement(screens, bodies.zoom());
    }
 
    public final List<DrawnBox> boxesIn(final PageRect body) {
