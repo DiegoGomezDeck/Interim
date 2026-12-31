@@ -14,6 +14,8 @@ public:
 
   virtual std::unique_ptr<FrameTimer> timerOf(const std::function<void()>& frame) = 0;
 
+  virtual void raiseThisThread() = 0;
+
 };
 
 

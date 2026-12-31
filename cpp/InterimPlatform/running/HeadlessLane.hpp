@@ -1,6 +1,7 @@
 #ifndef HeadlessLane_hpp
 #define HeadlessLane_hpp
 
+#include "room/AltoThreads.hpp"
 #include "room/CableLane.hpp"
 #include "room/CycledMachine.hpp"
 #include "running/FrameClock.hpp"
@@ -10,8 +11,11 @@
 
 class HeadlessLane {
 private:
-  FrameClock _clock;
-  CableLane  _lane;
+  AltoThreads _altoThreads;
+  FrameClock  _clock;
+  CableLane   _lane;
+
+  static void keepPriority();
 
 public:
   explicit HeadlessLane(const std::vector<CycledMachine*>& machines);

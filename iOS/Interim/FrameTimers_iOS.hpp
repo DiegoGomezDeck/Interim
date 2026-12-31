@@ -11,6 +11,8 @@ private:
 public:
   std::unique_ptr<FrameTimer> timerOf(const std::function<void()>& frame) override;
 
+  void raiseThisThread() override;
+
 };
 
 

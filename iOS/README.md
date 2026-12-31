@@ -224,7 +224,8 @@ one lane, and `Interim_iOS`, started with `RoomThreads::LANES`, runs a room of t
 (`cpp/InterimHost`), a `LaneThread` for each lane: its `FrameTimer_iOS`, a serial dispatch queue with a timer, steps the lane 60 times a second through
 `LaneTurns`, holding the lane's `LaneLock` of `LaneLocks`. A lane off the cable steps its Alto a frame
 at a time; the lane of the room's cable (`two-stations`'s stations) is one `CableLane`: its Altos plugged into the room's
-`EthernetHub`, in turns of 1000 microcycles, with one pacer. A run, and the tests' `RoomThreads::HOST`, run with
+`EthernetHub`, in turns of 1000 microcycles, with one pacer. They take each turn at once, on up to a thread for each Alto and for each core (`AltoThreads`), all
+with the priority of the lane's queue, user interactive. A run, and the tests' `RoomThreads::HOST`, run with
 `HostTurns`, the `LaneTurns` of every lane in turn at each step of the `CADisplayLink`, with a `NoRoomLock`. The main thread touches an Alto only with the room locked: `LockedMachineFocus`
 moves the focus and the speaker, `LockedRoomPointer` moves the mouse, `RoomInput` hands over the keys, buttons,
 motion and pastes, and the print tray's PDF reads the printed pages. An Alto stepped off the main thread paints its

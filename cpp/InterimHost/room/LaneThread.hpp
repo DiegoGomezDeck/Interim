@@ -2,6 +2,7 @@
 #define LaneThread_hpp
 
 #include "RoomLane.hpp"
+#include "room/AltoThreads.hpp"
 #include "room/CycledMachine.hpp"
 #include "room/FrameTimer.hpp"
 #include "room/FrameTimers.hpp"
@@ -16,6 +17,7 @@
 
 class LaneThread {
 private:
+  AltoThreads                       _altoThreads;
   LaneTurns                         _turns;
   LaneLock* const                   _lock;
   const std::unique_ptr<FrameTimer> _timer;

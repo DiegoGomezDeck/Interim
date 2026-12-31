@@ -1,10 +1,17 @@
 #include "HeadlessLane.hpp"
 
+#include "SharedConversions.hpp"
+
 
 HeadlessLane::HeadlessLane(const std::vector<CycledMachine*>& machines) :
+  _altoThreads(AltoThreads::countFor(SharedConversions::toInt(machines.size())), keepPriority),
   _clock(),
   _lane(machines, &_clock)
 {
+  _lane.giveTurnsWith(&_altoThreads);
+}
+
+void HeadlessLane::keepPriority() {
 }
 
 void HeadlessLane::runFor(long long cycles) {

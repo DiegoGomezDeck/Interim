@@ -166,7 +166,7 @@ image, which each platform has its own way for.
   each `step()` steps every `SteppedMachine` of the lane that has not halted, once, in the lane's order, each with
   its own pacer. A host calls it on once every one has halted, as one may be turned off and on again. A host runs one `MachineTurns`
   for each lane, on its own thread or Web Worker, so Altos with no cable between them run in parallel, while the
-  Altos on the room's cable take turns on one. `RoomClock` (Decorator of the host's `MillisClock`) is the time of a room that can be paused:
+  Altos on the room's cable share one lane, in turns that several threads may give (see below). `RoomClock` (Decorator of the host's `MillisClock`) is the time of a room that can be paused:
   it stands still from `pause()` to `resume()` and goes on from there, so no pacer owes the cycles of a pause, and `LaneTurns` gives no turns meanwhile.
 - Room cable (`room/`): `CableLane` (Composite, a `SteppedMachine` for `MachineTurns`) is the lane of the room's
   cable (`RoomLane::isOnTheRoomCable`). It adds each of its `CycledMachine`s to the core's `EthernetStations`, which
@@ -175,9 +175,15 @@ image, which each platform has its own way for.
   the lane's order and then the hub, and ends every frame. 1000 cycles, 0.17 ms, is what a signal takes to cross the cable (`EthernetHub::PROPAGATION_CYCLES`):
   what an Alto sends in a turn is due after it, so no Alto needs another during its turn, only its own `EthernetHubPort`, which has a clock, what it
   sent and what will arrive. Between two turns the hub carries what was sent (`endTurn`). So the result depends neither on the order of the machines
-  nor on the length of the turns (`AltoIIEthernetTest` and `EthernetStationsTest` check it). It is halted once all its machines are. A snapshot holds the Altos and not what is on
+  nor on the length of the turns (`AltoIIEthernetTest` and `EthernetStationsTest` check it), nor on the threads that give them. It is halted once all its machines are. A snapshot holds the Altos and not what is on
   their cable, so `awaitSilence()` first runs the lane on until no packet is on it, or throws after a second of Alto
   time; `LaneTurns::awaitSilence()` does it for a lane, and nothing for one off the cable.
+- Threads of the cable (`room/`): `EthernetStations` has its Altos take each turn through an `EthernetTurns` (Strategy), `OrderedEthernetTurns`, one after another,
+  unless a host gives another with `giveTurnsWith`. `AltoThreads` has them take it at once: `countFor` says a thread for each Alto and no more than the processors, one
+  of them the lane's own, and each thread takes the next Alto that waits for its turn until none is left. The turn ends when every Alto has had it, and the hub carries what
+  was sent on the lane's own thread, so a room ends in the same state as with `OrderedEthernetTurns`, to the last bit. A `TurnBell` tells the threads that a turn starts, and another that it has ended: who waits for it
+  yields its processor for 50 µs and then sleeps, so between two frames the threads use none. What an Alto throws in its turn, the lane's thread throws once the turn ends. A frame starts and ends on the
+  lane's own thread: an Alto's printed pages wait in a `PageQueue` until its `InterimSession` ends the frame, or until a snapshot, to reach the `PrintTray` and the host.
 - Room locks (`room/`): a host whose lanes run on threads of their own touches a room's Altos from its own thread
   (input, focus, pointer) only with the room locked. `RoomLock` (interface, a `BasicLockable` for `std::lock_guard`):
   `LaneLocks` has a `LaneLock` for each lane, which the lane's thread holds while it steps it, and locks them all, in
@@ -193,8 +199,8 @@ image, which each platform has its own way for.
   which the web's wasm, with no threads, leaves out.
 - Room runners (`room/`): `RoomRunner` (Strategy) gives the lanes of a room their turns, each through its `LaneTurns`:
   `HostTurns` at each frame of the host, on its thread, with a `NoRoomLock`, and `LaneThreads`, a `LaneThread` for each lane, which holds
-  the lane's `LaneLock` while it steps it at the frames of a `FrameTimer` of its own. The host makes those timers, each on a thread of its
-  own (`FrameTimers`, Abstract Factory): it is all a platform has to give.
+  the lane's `LaneLock` while it steps it at the frames of a `FrameTimer` of its own, with the `AltoThreads` of the lane. The host makes those timers, each on a thread of its
+  own, and gives the threads of the lane the priority of that one (`FrameTimers`, Abstract Factory): it is all a platform has to give.
 - Running room (`room/`): `RoomSessions` are the `InterimSession`s of a room, or of one lane of it, in its order: what its focus, its turns and its cable need of
   them, and which one halted, if any, by its label for whoever cannot go on with it. The three hosts run their Altos through it.
   `RunningRoom` is a room a person watches and works at, apart from its platform: it steps the Altos through the `RoomRunner` it is given, holds the

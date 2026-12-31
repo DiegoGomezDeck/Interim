@@ -55,13 +55,14 @@ TEST_CASE("LaneThreads stopped steps no lane again") {
 
 TEST_CASE("LaneThreads awaits the silence of the room's cable for a snapshot") {
   std::vector<std::string> steps;
-  std::vector<std::string> events;
+  std::vector<std::string> firstEvents;
+  std::vector<std::string> secondEvents;
   MillisClockFake          host;
   RoomClock                clock(&host);
   SteppedMachineSpy        first("first", &steps, NEVER_HALTS);
   SteppedMachineSpy        second("second", &steps, NEVER_HALTS);
-  CycledMachineSpy         firstCycled("first", &events, NEVER_HALTS);
-  CycledMachineSpy         secondCycled("second", &events, NEVER_HALTS);
+  CycledMachineSpy         firstCycled("first", &firstEvents, NEVER_HALTS);
+  CycledMachineSpy         secondCycled("second", &secondEvents, NEVER_HALTS);
   const RoomLane           cabled = RoomLane(0, ON_THE_CABLE).with(1);
   FrameTimersFake          timers;
   LaneThreads              threads({ cabled }, &timers);

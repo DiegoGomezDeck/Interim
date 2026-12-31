@@ -51,7 +51,7 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   (`RoomMachine::isOnTheRoomCable`), one that says none, and a run's one machine, are off it. `lanes()` are the
   `RoomLane`s of the room, the machines that advance together: each machine off the cable a lane of its own, which a
   host may run on its own thread or Web Worker, with its own pacer, and the machines on the cable one lane, where the
-  first of them is, that take turns on one thread, the lane that `RoomLane::isOnTheRoomCable`.
+  first of them is, that take their turns together, the lane that `RoomLane::isOnTheRoomCable`.
   The rooms are in `resources/rooms/`, beside the runs. The first,
   `smalltalks.json`, the only one with no cable, puts Smalltalk-72's Animation System on an Alto I, Smalltalk-74 and Smalltalk-76 on an
   Alto II XM each and Smalltalk-80 on an Alto II XM with the 3K control RAM side by side; the second, `two-stations.json`, puts two Alto IIs

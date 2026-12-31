@@ -4,6 +4,7 @@
 #include "room/FrameTimer.hpp"
 #include "room/FrameTimers.hpp"
 
+#include <atomic>
 #include <functional>
 #include <memory>
 #include <vector>
@@ -37,11 +38,21 @@ private:
   };
 
   std::vector<std::shared_ptr<Frames>> _timers;
+  std::atomic<int>                     _raisedThreads;
 
 public:
   FrameTimersFake() :
-    _timers()
+    _timers(),
+    _raisedThreads(0)
   {
+  }
+
+  void raiseThisThread() override {
+    _raisedThreads++;
+  }
+
+  int raisedThreads() const {
+    return _raisedThreads;
   }
 
   std::unique_ptr<FrameTimer> timerOf(const std::function<void()>& frame) override {
