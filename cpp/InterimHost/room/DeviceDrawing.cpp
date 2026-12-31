@@ -86,6 +86,7 @@ DeviceDrawing DeviceDrawing::dover() {
 void DeviceDrawing::addBoxOfTheSheets() {
   add(PageRect(0, 130, 260, 470), 8, METAL, OUTLINE);
   add(PageRect(14, 144, 220, 382), 4, CHARCOAL, 0);
+  addLamp(PagePoint(212, 560), 13);
 }
 
 void DeviceDrawing::addBoxOfTheBlankPaper() {

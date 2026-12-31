@@ -160,7 +160,7 @@ image, which each platform has its own way for.
   in the one beside it, and the one with larger screens stays. `cardOf` places an Alto's card. `PinchGesture` makes one turn, apart or together, of the scale of a pinch;
   `WheelPinch` does it with the wheel steps a trackpad sends.
 - Lights of the devices (`room/`): `AltoLights` is the work (`DeviceWork`) of the drives, the loudspeaker and the DAC of an Alto in a frame, `HeldLights` keeps each light on long enough to be seen and says whether one changed, and
-  `RoomStage::lights` gives the place of each (`DeviceLight`), with the `SoundWaves` of those that sound.
+  `RoomStage::lights` gives the place of each (`DeviceLight`), with the `SoundWaves` of those that sound. `RoomStage::printedSheets` gives the place of the sheets of each Dover and of the paper that counts them (`PrintedSheets`).
 - Room turns (`room/`): `MachineTurns` advances the machines of one `RoomLane` (`cpp/InterimShared`) on one thread:
   each `step()` steps every `SteppedMachine` of the lane that has not halted, once, in the lane's order, each with
   its own pacer. A host calls it on once every one has halted, as one may be turned off and on again. A host runs one `MachineTurns`

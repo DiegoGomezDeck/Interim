@@ -20,6 +20,7 @@ static const PixelPerfectScaling WHOLE;
 static const PageRect            NO_PAGE(0, 0, 0, 0);
 static const int                 APART    = 1;
 static const int                 TOGETHER = -1;
+static const AltoDevice          DOVER(DeviceKind::DOVER, "Dover");
 
 RoomStage::RoomStage(MachineFocus* focus, int machines, const PageSize& alto) :
   _focus(focus),
@@ -247,7 +248,7 @@ std::vector<DrawnDevice> RoomStage::drawnDevices() const {
       devices.push_back(DrawnDevice::namedInside(device, AltoDrawing::secondDriveIn(frames.base())));
     }
     if (hasDover(wiring, machine)) {
-      devices.push_back(doverPlaceOf(frames).drawn(AltoDevice(DeviceKind::DOVER, "Dover")));
+      devices.push_back(doverPlaceOf(frames).drawn(DOVER));
     }
   }
   return devices;
@@ -300,6 +301,9 @@ std::vector<DeviceLight> RoomStage::lightsOfTheDrawing() const {
     }
     for (const AltoDevice& device : devicesOnTheFloorOf(wiring, machine)) {
       addLightOf(device, machine, TridentPlace(frames).frame(), covers, &lights);
+    }
+    if (hasDover(wiring, machine)) {
+      addLightOf(DOVER, machine, doverPlaceOf(frames).frame(), covers, &lights);
     }
     for (const DrawnDevice& device : DeviceRack(frames.monitor(), isWired ? devicesOnTheRackOf(machine) : std::vector<AltoDevice>(), _page.rect()).devices()) {
       addLightOf(device.device(), machine, device.frame(), covers, &lights);
@@ -547,4 +551,19 @@ void RoomStage::showOverview() {
 
 std::optional<int> RoomStage::focused() const {
   return _focused;
+}
+
+std::vector<PrintedSheets> RoomStage::printedSheets() const {
+  if (!drawsAltosAt(_stop)) {
+    return schematic().printedSheets();
+  }
+  std::vector<PrintedSheets> sheets;
+  const RoomWiring           wiring = wiringAt(_stop);
+  const ScreenPlacement      placed = placement();
+  for (int machine = 0; machine < _machines; machine++) {
+    if (hasDover(wiring, machine)) {
+      sheets.push_back(PrintedSheets::ofADover(machine, doverPlaceOf(placed.framesOf(machine)).frame()));
+    }
+  }
+  return sheets;
 }

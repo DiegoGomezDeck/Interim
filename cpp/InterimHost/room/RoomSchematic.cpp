@@ -164,6 +164,18 @@ std::vector<DeviceLight> RoomSchematic::lights() const {
   return lights;
 }
 
+std::vector<PrintedSheets> RoomSchematic::printedSheets() const {
+  std::vector<PrintedSheets> sheets;
+  for (int machine = 0; machine < _wiring.machines(); machine++) {
+    for (const PlacedDevice& device : devicesOf(machine)) {
+      if (device.device().kind() == DeviceKind::DOVER) {
+        sheets.push_back(PrintedSheets::ofAnIcon(machine, device.icon()));
+      }
+    }
+  }
+  return sheets;
+}
+
 std::vector<PageRect> RoomSchematic::cableWithItsTerminators() const {
   std::vector<PageRect> pieces = cable();
   for (const PageRect& terminator : terminators()) {

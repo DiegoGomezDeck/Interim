@@ -43,8 +43,8 @@ static DeviceLight lightOf(int index, const RoomStage& stage) {
   throw std::logic_error("no such light");
 }
 
-static const std::vector<int> OF_THE_DEVICES = { AltoLights::SECOND_DIABLO, AltoLights::AUDIO_DAC, AltoLights::LOUDSPEAKER, AltoLights::FIRST_TRIDENT, AltoLights::FIRST_TRIDENT + 1 };
-static const std::vector<int> OF_THE_WHOLE   = { AltoLights::FIRST_DIABLO, AltoLights::SECOND_DIABLO, AltoLights::AUDIO_DAC, AltoLights::LOUDSPEAKER, AltoLights::FIRST_TRIDENT, AltoLights::FIRST_TRIDENT + 1 };
+static const std::vector<int> OF_THE_DEVICES = { AltoLights::SECOND_DIABLO, AltoLights::AUDIO_DAC, AltoLights::LOUDSPEAKER, AltoLights::FIRST_TRIDENT, AltoLights::FIRST_TRIDENT + 1, AltoLights::DOVER };
+static const std::vector<int> OF_THE_WHOLE   = { AltoLights::FIRST_DIABLO, AltoLights::SECOND_DIABLO, AltoLights::AUDIO_DAC, AltoLights::LOUDSPEAKER, AltoLights::FIRST_TRIDENT, AltoLights::FIRST_TRIDENT + 1, AltoLights::DOVER };
 
 TEST_CASE("RoomStage gives a light to each device with its icon or its drawing, and to the first drive where the cabinet is drawn") {
   MachineFocusSpy focus;
@@ -113,4 +113,24 @@ TEST_CASE("RoomStage gives waves to the sound devices only, that start at the de
       }
     }
   }
+}
+
+TEST_CASE("RoomStage gives the place of the printed sheets of each Dover, in its box where it is drawn and by its icon where it is not, and none where no device shows") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 2, ALTO);
+  open(PLAIN + ", " + FULL, AltoPortrait::SCREEN, &stage);
+  CHECK(stage.printedSheets().size() == 1);
+  CHECK(stage.printedSheets()[0].machine() == 1);
+  CHECK_FALSE(stage.printedSheets()[0].hasBox());
+  for (const AltoPortrait portrait : { AltoPortrait::WITH_KEYBOARD, AltoPortrait::WHOLE }) {
+    stage.drawAltosAs(portrait);
+    CHECK(stage.printedSheets().size() == 1);
+    CHECK(stage.printedSheets()[0].machine() == 1);
+    CHECK(stage.printedSheets()[0].hasBox());
+  }
+  stage.showWiring(false);
+  CHECK(stage.printedSheets().empty());
+  stage.showWiring(true);
+  stage.focus(1);
+  CHECK(stage.printedSheets().empty());
 }

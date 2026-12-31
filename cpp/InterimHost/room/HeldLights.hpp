@@ -9,9 +9,11 @@ class HeldLights {
 private:
   static const int FLASH_CYCLES = 300000;
   static const int SOUND_CYCLES = 1500000;
+  static const int SHEET_CYCLES = 6500000;
 
   AltoLights _lights;
   int        _cyclesLeft[AltoLights::COUNT];
+  bool       _hasPrinted;
 
   static int cyclesHeld(int light);
 
@@ -19,6 +21,8 @@ private:
 
 public:
   HeldLights();
+
+  void printed();
 
   bool ran(const AltoHardwareActivity& activity);
 

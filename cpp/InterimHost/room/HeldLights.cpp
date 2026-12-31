@@ -2,7 +2,8 @@
 
 
 HeldLights::HeldLights() :
-  _lights()
+  _lights(),
+  _hasPrinted(false)
 {
   for (int light = 0; light < AltoLights::COUNT; light++) {
     _cyclesLeft[light] = 0;
@@ -10,7 +11,14 @@ HeldLights::HeldLights() :
 }
 
 int HeldLights::cyclesHeld(int light) {
+  if (light == AltoLights::DOVER) {
+    return SHEET_CYCLES;
+  }
   return AltoLights::isSound(light) ? SOUND_CYCLES : FLASH_CYCLES;
+}
+
+void HeldLights::printed() {
+  _hasPrinted = true;
 }
 
 bool HeldLights::ran(const AltoHardwareActivity& activity) {
@@ -19,11 +27,15 @@ bool HeldLights::ran(const AltoHardwareActivity& activity) {
 
 bool HeldLights::ran(const AltoLights& now, int cycles) {
   bool changed = false;
-  for (int light = 0; light < AltoLights::COUNT; light++) {
+  for (int light = 0; light < AltoLights::DOVER; light++) {
     if (changes(light, now.work(light), cycles)) {
       changed = true;
     }
   }
+  if (changes(AltoLights::DOVER, _hasPrinted ? DeviceWork::GIVING_OUT : DeviceWork::IDLE, cycles)) {
+    changed = true;
+  }
+  _hasPrinted = false;
   if (now.work(AltoLights::AUDIO_DAC) != DeviceWork::IDLE && _lights.changeVolumeTo(now.volume())) {
     changed = true;
   }
@@ -44,6 +56,7 @@ bool HeldLights::changes(int light, DeviceWork work, int cycles) {
 }
 
 void HeldLights::turnOff() {
+  _hasPrinted = false;
   for (int light = 0; light < AltoLights::COUNT; light++) {
     _lights.show(light, DeviceWork::IDLE);
     _cyclesLeft[light] = 0;

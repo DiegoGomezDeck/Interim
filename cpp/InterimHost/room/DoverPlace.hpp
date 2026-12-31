@@ -48,8 +48,6 @@ private:
 
   PageRect frameBehind() const;
 
-  PageRect frame() const;
-
   double lastShown() const;
 
   PageRect nameIn(const PageRect& frame) const;
@@ -64,6 +62,8 @@ public:
   static AltoGroup behind(const PageSize& alto, const PageSize& withDevices, AltoPortrait portrait);
 
   static AltoGroup under(const PageSize& alto, const PageSize& withDevices);
+
+  PageRect frame() const;
 
   DrawnDevice drawn(const AltoDevice& dover) const;
 

@@ -66,3 +66,23 @@ TEST_CASE("HeldLights turns every light off at once with the power of its Alto")
   CHECK(areOff(held.lights()));
   CHECK_FALSE(held.ran(AltoLights(), FRAME));
 }
+
+TEST_CASE("HeldLights keeps the light of the Dover on from one sheet to the next, a second of the Alto later, and turns it off after the last one") {
+  const int  secondOfTheAlto = 5880000;
+  HeldLights held;
+  held.printed();
+  CHECK(held.ran(AltoLights(), FRAME));
+  CHECK(held.lights().color(AltoLights::DOVER) == DrawingColors::OUTGOING);
+  CHECK_FALSE(held.ran(AltoLights(), secondOfTheAlto));
+  held.printed();
+  CHECK_FALSE(held.ran(AltoLights(), FRAME));
+  CHECK(held.ran(AltoLights(), 2 * secondOfTheAlto));
+  CHECK(areOff(held.lights()));
+}
+
+TEST_CASE("HeldLights forgets a sheet that came out just before the power went off") {
+  HeldLights held;
+  held.printed();
+  held.turnOff();
+  CHECK_FALSE(held.ran(AltoLights(), FRAME));
+}

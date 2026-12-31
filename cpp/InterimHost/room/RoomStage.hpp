@@ -13,6 +13,7 @@
 #include "room/DrawnDevice.hpp"
 #include "room/MachineFocus.hpp"
 #include "room/PinchTurn.hpp"
+#include "room/PrintedSheets.hpp"
 #include "room/RoomSchematic.hpp"
 #include "room/RoomStop.hpp"
 #include "room/RoomWiring.hpp"
@@ -151,6 +152,8 @@ public:
   std::vector<DrawnDevice> drawnDevices() const;
 
   std::vector<DeviceLight> lights() const;
+
+  std::vector<PrintedSheets> printedSheets() const;
 
   RoomSchematic schematic() const;
 

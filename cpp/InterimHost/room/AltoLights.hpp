@@ -14,7 +14,8 @@ public:
   static constexpr int AUDIO_DAC     = 2;
   static constexpr int LOUDSPEAKER   = 3;
   static constexpr int FIRST_TRIDENT = 4;
-  static constexpr int COUNT         = FIRST_TRIDENT + AltoHardwareActivity::TRIDENT_DRIVES;
+  static constexpr int DOVER         = FIRST_TRIDENT + AltoHardwareActivity::TRIDENT_DRIVES;
+  static constexpr int COUNT         = DOVER + 1;
 
 private:
   static const int        SOFT  = 010000;

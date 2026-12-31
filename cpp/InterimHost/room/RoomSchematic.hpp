@@ -6,6 +6,7 @@
 #include "room/DeviceLight.hpp"
 #include "room/DrawnBox.hpp"
 #include "room/PlacedDevice.hpp"
+#include "room/PrintedSheets.hpp"
 #include "room/RoomWiring.hpp"
 #include "room/ScreenPlacement.hpp"
 
@@ -83,6 +84,8 @@ public:
   std::vector<DrawnBox> boxes() const;
 
   std::vector<DeviceLight> lights() const;
+
+  std::vector<PrintedSheets> printedSheets() const;
 
   bool reaches(const PageRect& place) const;
 

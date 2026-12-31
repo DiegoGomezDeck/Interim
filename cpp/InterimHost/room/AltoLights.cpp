@@ -50,6 +50,7 @@ int AltoLights::indexOf(const AltoDevice& device) {
     case DeviceKind::TRIDENT_T300:
       return FIRST_TRIDENT + device.drive();
     case DeviceKind::DOVER:
+      return DOVER;
     case DeviceKind::HYTYPE:
       return NONE;
   }

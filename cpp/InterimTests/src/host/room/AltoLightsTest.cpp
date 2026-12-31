@@ -24,7 +24,7 @@ TEST_CASE("AltoLights has a light for each device that shows its work, one for e
   CHECK(AltoLights::indexOf(AltoDevice(DeviceKind::AUDIO_DAC, "Audio DAC")) == AltoLights::AUDIO_DAC);
   CHECK(AltoLights::indexOf(AltoDevice(DeviceKind::LOUDSPEAKER, "Loudspeaker")) == AltoLights::LOUDSPEAKER);
   CHECK(AltoLights::indexOf(AltoDevice(DeviceKind::TRIDENT_T80, "Trident T-80", 3)) == AltoLights::FIRST_TRIDENT + 3);
-  CHECK(AltoLights::indexOf(AltoDevice(DeviceKind::DOVER, "Dover")) == AltoLights::NONE);
+  CHECK(AltoLights::indexOf(AltoDevice(DeviceKind::DOVER, "Dover")) == AltoLights::DOVER);
 }
 
 TEST_CASE("AltoLights is light blue for what comes in, amber for what goes out and gray with nothing to do") {
