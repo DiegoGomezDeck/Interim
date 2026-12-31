@@ -108,7 +108,7 @@ TEST_CASE("The web's network-office room can start from two snapshots: one with 
   const Room room = WebRooms::room("network-office.json");
   REQUIRE(room.snapshots().size() == 2);
   CHECK(room.snapshots()[0].file() == "snapshots/network-office.snapshot");
-  CHECK(room.snapshots()[1].file() == "snapshots/network-office-at-work.snapshot");
+  CHECK(room.snapshots()[1].file() == "snapshots/network-office-working.snapshot");
 }
 
 TEST_CASE("The web's network-netexec room can start from a snapshot with its Gateway in operation (rooms/network-netexec.json)") {

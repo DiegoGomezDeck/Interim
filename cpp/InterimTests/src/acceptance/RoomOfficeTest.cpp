@@ -42,6 +42,8 @@ static const int         CHECKS_IN_6_MINUTES  = 36;
 static const long long   CLICK_CYCLES         = 3000000;
 static const long long   PAGE_CYCLES          = 100000000;
 static const long long   HYTYPE_CYCLES        = 200000000;
+static const long long   TUNE_CYCLES          = 240000000;
+static const long long   REPORT_CYCLES        = 360000000;
 static const ScreenPoint FIND                 = { 34, 224 };
 static const ScreenPoint FETCH                = { 34, 140 };
 static const ScreenPoint FILE_IT              = { 432, 66 };
@@ -149,17 +151,18 @@ TEST_CASE("The network-office room opened from its snapshot, with the servers in
   sendHearAndPrintALetter(&roomRun, room);
 }
 
-TEST_CASE("The network-office room opened from its snapshot at work goes on with nobody at the keys: Alan's command file prints on the Dover, Adele's loudspeaker plays when his letter comes, and Gypsy types on its HyType" * doctest::skip(cannotOpen("network-office-at-work")) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+TEST_CASE("The network-office room opened from its snapshot at work goes on with nobody at the keys: Alan's command file prints on the Dover, Adele's loudspeaker plays within the first 40 seconds, when his letter comes, and Gypsy types on its HyType" * doctest::skip(cannotOpen("network-office-working")) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const Room    room = WebRooms::room("network-office.json");
-  CabledRoomRun roomRun(room, RoomSnapshot(snapshotPath("network-office-at-work")));
+  CabledRoomRun roomRun(room, RoomSnapshot(snapshotPath("network-office-working")));
   AudioSinkSpy  loudspeaker;
   roomRun.station(ADELE).session()->connectAudioSink(&loudspeaker);
   const int dover  = roomRun.station(SPRUCE).session()->printTray().pages();
   const int hytype = roomRun.station(GYPSY).session()->printTray().pages();
-  waitForTheTune(&roomRun, loudspeaker);
+  roomRun.runFor(TUNE_CYCLES);
   CHECK_FALSE(loudspeaker.samples().empty());
-  CHECK(roomRun.station(SPRUCE).session()->printTray().pages() > dover);
   CHECK(roomRun.station(GYPSY).session()->printTray().pages() > hytype);
+  roomRun.runFor(REPORT_CYCLES);
+  CHECK(roomRun.station(SPRUCE).session()->printTray().pages() > dover);
 }
 
 TEST_SUITE_END();

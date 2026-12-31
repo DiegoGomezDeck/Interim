@@ -279,7 +279,7 @@ script downloads them, as they have the packs inside; without its file a room or
 | `network-grapevine-mail.snapshot` | The room `network-grapevine-mail` with Aurora running, the registry of PARC and two users more, and Laurel open for the visitor and the curator: only the letter is left to write |
 | `network-mail.snapshot` | The room `network-mail` with its mail server and its Gateway in operation, and Laurel open for Alan and Adele: only the letter is left to write |
 | `network-office.snapshot` | The room `network-office` with its mail server, its print server and its Gateway in operation, Laurel open for Alan and Adele, and Gypsy at its File Cabinet |
-| `network-office-at-work.snapshot` | The same room at work, to look at in the Overview with no Alto in use: a command file of Alan copies a file from Ivy and back and prints on the Dover, over and over, a letter is on its way to Adele, and Gypsy types a long document |
+| `network-office-working.snapshot` | The same room at work, to look at in the Overview with no Alto in use: a command file of Alan copies a file from Ivy and back and prints on the Dover, over and over, a letter is on its way to Adele, and Gypsy types a long document |
 | `xmsmall.snapshot` | The run `xmsmall` with Smalltalk-76 open and the three demos Steve Jobs saw written, the first one selected: only `doit` is left |
 | `griffin-three-altos.snapshot` | The run `griffin` with the three Altos of AltoCover drawn, which takes ten minutes, to draw on top of them |
 | `simmos-ready.snapshot` | The run `simmos` with SimMOS loaded, which takes two and a half minutes, to go straight to the first gate |

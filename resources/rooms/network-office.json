@@ -15,8 +15,8 @@
     {
       "label": "Everything is at work: open the Overview and look, with nothing to type",
       "name": "Office at work",
-      "file": "snapshots/network-office-at-work.snapshot",
-      "help": "Nobody has to type. Alan's command file Office.cm brings a file from Ivy, sends it back, prints a page on the Dover, and starts again, with no end. Adele's loudspeaker plays when his letter comes, about three minutes after the start. Gypsy types 17 pages on its daisy wheel, in about four minutes."
+      "file": "snapshots/network-office-working.snapshot",
+      "help": "Nobody has to type. Alan's command file Office.cm brings a file from Ivy, sends it back, prints a page on the Dover, and starts again, with no end. Adele's loudspeaker plays when his letter comes, about half a minute after the start. Gypsy types 17 pages on its daisy wheel, in about four minutes."
     }
   ],
   "machines": [
