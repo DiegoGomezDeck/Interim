@@ -1,0 +1,82 @@
+<p class="tab">Butler Lampson</p>
+<article>
+  <header class="hero">
+    <div>
+      <h1>Butler Lampson</h1>
+      <p class="lede">He asked for ten to thirty Altos, to find out whether a computer of one's own was a good idea. Then he designed its operating system and, with Charles Simonyi, its editor.</p>
+      <p><a class="demo" href="room.html?room=runs/bravo.json" target="_blank">Try Bravo</a></p>
+    </div>
+    <figure><img src="screenshots/bravo.png" width="606" height="808" alt="The preface of the manual of Bravo, open in Bravo. Its last paragraph says that Bravo was designed by Butler Lampson and Charles Simonyi"/><figcaption>The manual of Bravo, open in Bravo. The end of the preface says who designed it. On Interim.</figcaption></figure>
+  </header>
+  <dl class="facts">
+    <div><dt>Born</dt><dd>1943, in Washington</dd></div>
+    <div><dt>At PARC</dt><dd>1971 to 1983, in the Computer Science Laboratory</dd></div>
+    <div><dt>Before</dt><dd>Physics, and two large computers in Berkeley</dd></div>
+    <div><dt>After</dt><dd>Digital, and Microsoft since 1995</dd></div>
+    <div><dt>Gave us</dt><dd>The Alto's operating system, and Bravo with Charles Simonyi</dd></div>
+  </dl>
+  <nav class="parts" aria-label="Parts of this entry"><a href="#door">The unmarked door</a><a href="#memo">Why Alto</a><a href="#system">The system</a><a href="#ideas">Two ideas</a><a href="#people">Fast and slow</a><a href="#hints">Hints</a><a href="#after">After</a><a href="#try">To try</a><a href="#read">To read</a></nav>
+  <section id="door">
+    <h2>The unmarked door</h2>
+    <p>Lampson went to Berkeley to study physics. In 1964, at a conference in San Francisco, he met Steve Russell, who asked him what Peter Deutsch was doing. Lampson had never heard of Peter Deutsch. Russell explained: in the corner of a building of the university there was a door with no sign, then a small lobby, then a large room, and behind a third door there was a project with a computer.</p>
+    <p>He went to see. In the large room somebody was reading a paper tape into a tiny computer. The tape ended, he wound it up, and read it in again. Lampson asked what on earth he was doing. It was a program that needed to read its tape twice, and the one who sat there was Peter Deutsch.</p>
+    <p>Shortly after that Lampson gave up physics, “because this was really a lot more interesting”. The project made a computer that many people used at once, each at a keyboard. In it he met <a class="entry" href="encyclopedia.html?entry=thacker">Chuck Thacker</a>, and they went on together to a company of their own, and then to PARC.</p>
+  </section>
+  <section id="memo">
+    <h2>Why Alto</h2>
+    <p>Bob Taylor had asked them for a small computer for one person as soon as they came, in 1971. But he could not explain it well enough, Lampson said, and they made a large one, to share. If they had understood him, they “could have built the Alto in 1971 instead of building it in 1973”.</p>
+    <p>Thacker began to design the Alto in November 1972. On December 19 Lampson wrote to the laboratory a memo with the title Why Alto. It asked for ten to thirty of them. <a class="entry" href="encyclopedia.html?entry=kay">Alan Kay</a> needed 15 or 20 for his work with children, and the memo gave reasons for the rest: to join many computers with a network, to try the office of the future, to draw. Each would cost about 10,500 dollars, cheap enough to buy one for each member of the laboratory.</p>
+    <p>He did not promise that it would go well. If their theories about cheap and powerful personal computers were right, he wrote, the Alto would show it. And then:</p>
+    <blockquote><p>If they are wrong, we can find out why.</p><footer>Butler Lampson, Why Alto, December 19, 1972</footer></blockquote>
+  </section>
+  <section id="system">
+    <h2>The operating system</h2>
+    <figure class="side"><img src="screenshots/bcpl.png" width="606" height="808" alt="The Executive of the Alto. Its second line says OS Version 20/16, and below there is a list of files"/><figcaption>The second line says which operating system runs: version 20/16. On Interim.</figcaption></figure>
+    <p>When you turn on most of the disks of Interim, what starts is a system that Lampson designed. He wrote it with Gene McDaniel, Bob Sproull and David Boggs. It keeps the files, reads the keyboard and writes letters on the screen.</p>
+    <p>It does not protect itself from your program, for on an Alto there is nobody else to protect. It does the opposite: a program can replace any part of it. If it needs the room, it calls a procedure with the name Junta, and the system leaves the memory, piece by piece, as far as the program says. Smalltalk began on many of its pieces, and little by little replaced them with its own.</p>
+    <p>Another of its procedures writes the whole memory to a file of the disk, and brings in another. So one program can stop in the middle, let a second one work, and go on later where it was.</p>
+  </section>
+  <section id="ideas">
+    <h2>Two ideas on yellow paper</h2>
+    <p>For the editor he had two ideas, one on how to keep a text and one on how to draw it again quickly. He wrote them down on yellow paper, and gave them to Charles Simonyi when he came by. The rest is in the entry of <a class="entry" href="encyclopedia.html?entry=bravo">Bravo</a>.</p>
+    <p>There is one use of the first idea that they missed. Bravo keeps a text as a table of pieces, and to undo a change it is enough to keep the old table and put it back. Word does it so. Lampson learned it many years later, from one of its programmers: an idea, he said, that is so obvious, and “we didn't think of it at PARC”. He also thinks that it would not have fitted in the memory of the Alto.</p>
+    <p>He helped Ron Rider with the electronics that drew the letters in EARS, the first laser printer of PARC. And with Bob Metcalfe he wrote a few procedures with which a program does several things at once. They are at work in BOUNCE.</p>
+  </section>
+  <section id="people">
+    <h2>Who is fast</h2>
+    <p>Those who made the large computers that people shared believed that machines are fast and people are slow. That is true, Lampson wrote, only while people have to play on the terms of the machine: little to see, slowly, and clumsy ways to ask for it. When the machine has to show a whole page, and change it at once, it is the other way round.</p>
+    <blockquote><p>People are fast, and machines are slow.</p><footer>Butler Lampson, 1988, in his history of the Alto's programs</footer></blockquote>
+    <p>In the same history he says what they did not see. A spreadsheet would have suited the Alto, and nobody at PARC thought of one. Except for the budget of each year and the orders, the laboratory had no accounts to keep.</p>
+  </section>
+  <section id="hints">
+    <h2>Hints</h2>
+    <p>In 1983 he put what he had learned in an article, Hints for Computer System Design. Each hint is a few words: do one thing well, keep secrets, use a good idea again, plan to throw one away. Between them there are lines of Shakespeare, and the examples come from Bravo, from the Alto and from machines that did not go well. It is still read in the universities.</p>
+    <blockquote><p>I have ignored most of these rules at least once, and nearly always regretted it.</p><footer>Butler Lampson, Hints for Computer System Design, 1983</footer></blockquote>
+  </section>
+  <section id="after">
+    <h2>After PARC</h2>
+    <p>Taylor left Xerox in 1983, and Lampson followed him to Digital. Since 1995 he has been at Microsoft, and he has taught at MIT. He received the <a href="https://en.wikipedia.org/wiki/Turing_Award" target="_blank" rel="noopener">Turing Award</a> of 1992, and shared the <a href="https://en.wikipedia.org/wiki/Charles_Stark_Draper_Prize" target="_blank" rel="noopener">Draper Prize</a> of 2004 with Kay, Taylor and Thacker. That one is for engineers: they give it, he said, to those who invented the jet engine.</p>
+    <blockquote><p>It is a little hard to believe that the Alto is as important as the jet engine, but maybe it is.</p><footer>Butler Lampson to Alan Kay, 2006, page 48 of the interview</footer></blockquote>
+    <p>He also gives a talk on the ideas of computing that failed. The audience gets upset, he says, because many of them work on those ideas. He tells them that he worked on about half of them himself.</p>
+  </section>
+  <section id="try">
+    <h2>To try</h2>
+    <ul>
+      <li><b>Bravo</b>: change its own manual, and undo the last thing you did.</li>
+      <li><b>The operating system</b>: the disk of BCPL, the language in which it is written. Type ? to see its files.</li>
+      <li><b>BOUNCE</b>: a ball that you push with the mouse, by Bob Metcalfe. It runs on the procedures that he and Lampson wrote.</li>
+    </ul>
+    <p><a class="demo" href="room.html?room=runs/bravo.json" target="_blank">Bravo</a> <a class="demo" href="room.html?room=runs/bcpl.json" target="_blank">BCPL</a> <a class="demo" href="room.html?room=runs/bounce.json" target="_blank">BOUNCE</a></p>
+  </section>
+  <section id="read">
+    <h2>To read</h2>
+    <ul>
+      <li><a href="https://archive.computerhistory.org/resources/text/Oral_History/Lampson_Butler/102658024.05.01.pdf" target="_blank" rel="noopener">Oral History of Butler Lampson</a>, with Alan Kay, 2006, of the Computer History Museum. What he says here comes from it, where nothing else is said</li>
+      <li><a href="https://bwlampson.site/38a-WhyAlto/WebPage.html" target="_blank" rel="noopener">Why Alto</a>, the memo of 1972</li>
+      <li><a href="https://bwlampson.site/38-AltoSoftware/WebPage.html" target="_blank" rel="noopener">Personal Distributed Computing: The Alto and Ethernet Software</a>, by Butler Lampson, 1988</li>
+      <li><a href="https://bwlampson.site/33-Hints/WebPage.html" target="_blank" rel="noopener">Hints for Computer System Design</a>, by Butler Lampson, 1983</li>
+      <li><a href="https://en.wikipedia.org/wiki/Butler_Lampson" target="_blank" rel="noopener">Butler Lampson</a> in Wikipedia</li>
+    </ul>
+    <p class="small">The pictures are of Interim's screen. The others who were there are in <a class="entry" href="encyclopedia.html?entry=people">People</a>.</p>
+  </section>
+</article>
