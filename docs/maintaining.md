@@ -32,6 +32,8 @@ where to publish, and remembers it in `~/.config/interim/publish-destination`.
 The pages it sends are marked as public, so each visitor sees the notice about whose the programs are, once, before anything else. Its text is
 `Emscripten/InterimAppEmscripten/html/entrance.html`.
 
+The site has the list of its files with their SHA-256, `files.sha256`, so that another host can copy it and check the copy.
+
 ## A site with one demo
 
 `./build-demo-site.sh prime-sieve` makes `build/sites/prime-sieve/`, a site with that demo alone, for any web server that has HTTPS: its `index.html`
