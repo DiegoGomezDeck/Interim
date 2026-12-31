@@ -117,6 +117,7 @@ void InterimMachine_Emscripten::showHalt(const std::string& reason, long long cy
 }
 
 void InterimMachine_Emscripten::pagePrinted(const PrintTray& tray) {
+  _lights.printed();
   showPrintedPage(tray, tray.pages() - 1);
 }
 

@@ -31,6 +31,7 @@ void RoomSchematicChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testOffersNothingWhereThereIsNothingToDraw(report); });
   checks.add([this](Report& report) { testDrawsTheSecondDriveOnceItHasAPackFromTheComputer(report); });
   checks.add([this](Report& report) { testLightsEachDeviceAtWork(report); });
+  checks.add([this](Report& report) { testShowsTheSheetsOfTheDover(report); });
 }
 
 std::unique_ptr<Room> RoomSchematicChecks::roomOf(const std::string& json, const Device& device) const {
@@ -295,6 +296,41 @@ void RoomSchematicChecks::testDrawsTheSecondDriveOnceItHasAPackFromTheComputer(R
   const JSON after = JSON::array({ room->page().evaluate(offered), room->page().evaluate(SHOWN)["devices"] });
   report.check("room: a pack from the computer put in the empty drive 1 of an Alto draws its second drive, and Cable and devices is offered from then on",
                before == JSON::array({ false, JSON::array({}) }) && after == JSON::array({ true, JSON::array({ "Second Diablo" }) }), JSON::array({ before, after }).stringify());
+}
+
+void RoomSchematicChecks::testShowsTheSheetsOfTheDover(Report& report) const {
+  const std::string dover = "{\"name\":\"Dover\",\"drive0\":null,\"printer\":\"dover\"}";
+  const std::string print = R"js(sheets => {
+    const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGP4DwABAQEAG7buVgAAAABJRU5ErkJggg=='), letter => letter.charCodeAt(0));
+    for (let sheet = 1; sheet <= sheets; sheet++) {
+      Module.onAltoPagePrinted(0, sheet, png);
+    }
+  })js";
+  const std::string look  = R"js(() => {
+    const mark   = document.querySelector('#doverSheets .sheetsMark text');
+    const button = document.querySelector('#doverSheets button');
+    return { mark: mark && mark.textContent, piled: document.querySelectorAll('#doverSheets img').length, button: button && button.getAttribute('aria-label') };
+  })js";
+  const std::string reached = R"js(() => {
+    const place = document.querySelector('#doverSheets button').getBoundingClientRect();
+    return document.elementFromPoint(place.x + place.width / 2, place.y + place.height / 2) === document.querySelector('#doverSheets button');
+  })js";
+  const auto room   = roomOf(dover, Device::window(1440, 900));
+  const JSON none   = room->page().evaluate(look);
+  room->page().evaluate(print, JSON(2));
+  const JSON iconic = room->page().evaluate(look);
+  openTheAppearance(*room);
+  room->page().click("#roomAltos label:has([value='2'])");
+  room->page().waitForTimeout(MOVE_MILLIS);
+  const JSON drawn  = room->page().evaluate(look);
+  const JSON inHand = room->page().evaluate(reached);
+  room->page().evaluate(print, JSON(10));
+  const JSON many   = room->page().evaluate(look);
+  report.check("room: the sheets of the Dover are counted on a small paper by its icon, and pile up in its box where it is drawn, the last eight of them, with a button that opens them",
+               none == JSON::object({ { "mark", JSON() }, { "piled", 0 }, { "button", JSON() } }) && iconic == JSON::object({ { "mark", "2" }, { "piled", 0 }, { "button", "Open the 2 sheets printed by Dover" } }) &&
+                 drawn == JSON::object({ { "mark", "2" }, { "piled", 2 }, { "button", "Open the 2 sheets printed by Dover" } }) && inHand == JSON(true) && many["mark"] == JSON("12") && many["piled"] == JSON(8),
+               JSON::array({ none, iconic, drawn, inHand, many }).stringify());
+  room->checkNoPageErrors(report);
 }
 
 void RoomSchematicChecks::testLightsEachDeviceAtWork(Report& report) const {

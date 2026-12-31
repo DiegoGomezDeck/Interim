@@ -76,6 +76,19 @@ html:not([data-border="none"]) .altoTitle.turned { box-shadow: 0 0 0 2px var(--b
 #roomDesk:has(> #roomPaused:not([hidden])) #deviceLights .wave { animation-play-state: paused; }
 @keyframes soundWave { from { transform: scale(var(--start)); opacity: 1; } to { transform: scale(1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #deviceLights .on .wave { animation-play-state: paused; } }
+#doverSheets { position: absolute; inset: 0; pointer-events: none; }
+#doverSheets > div > * { position: absolute; }
+#doverSheets .sheetsBox { overflow: hidden; }
+#doverSheets img { position: absolute; box-sizing: border-box; border: 1px solid #121417; background: #fffef9; }
+#doverSheets .comesOut { animation: sheetComesOut 0.8s ease-out; }
+@keyframes sheetComesOut { from { transform: translate(115%, -34%); } }
+@media (prefers-reduced-motion: reduce) { #doverSheets .comesOut { animation: none; } }
+#doverSheets .sheetsMark { overflow: visible; }
+#doverSheets .sheetsMark path { stroke: #121417; stroke-width: 1.2; stroke-linejoin: round; }
+#doverSheets .paper { fill: #fffef9; }
+#doverSheets .fold { fill: #cfd3d9; }
+#doverSheets text { fill: #121417; font-weight: 700; text-anchor: middle; }
+#doverSheets button { border: 0; padding: 0; background: none; cursor: pointer; pointer-events: auto; }
 #roomSchematic { position: absolute; inset: 0; pointer-events: none; }
 #roomSchematic > * { position: absolute; box-sizing: border-box; }
 #roomSchematic .boxes { inset: 0; width: 100%; height: 100%; }

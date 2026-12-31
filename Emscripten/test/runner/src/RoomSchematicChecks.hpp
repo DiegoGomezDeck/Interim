@@ -49,6 +49,8 @@ private:
 
   void testLightsEachDeviceAtWork(Report& report) const;
 
+  void testShowsTheSheetsOfTheDover(Report& report) const;
+
 public:
   explicit RoomSchematicChecks(const BrowserTests& tests);
 

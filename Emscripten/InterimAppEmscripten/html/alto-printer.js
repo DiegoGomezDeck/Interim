@@ -76,5 +76,5 @@ function AltoPrinter(run, name, ask) {
   pdf.addEventListener("click", function() { askForThePDF(savePDF); });
   part.element.hidden = !run.prints;
   content.append(empty, sheets, pdf);
-  return { element: part.element, addSheet: addSheet, clear: clear, takePDF: takePDF };
+  return { element: part.element, addSheet: addSheet, clear: clear, openPDF: openPDF, takePDF: takePDF };
 }
