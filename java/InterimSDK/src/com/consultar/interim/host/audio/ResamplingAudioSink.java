@@ -3,7 +3,7 @@ package com.consultar.interim.host.audio;
 import com.consultar.interim.audio.AudioSink;
 import com.consultar.interim.timing.AltoTiming;
 
-public class ResamplingAudioSink implements AudioSink {
+public class ResamplingAudioSink implements AudioSink, SoundSource {
 
    public static final int    QUEUE_SAMPLES   = 1 << 15;
    public static final long   LATENCY_CYCLES  = AltoTiming.CYCLES_PER_SECOND / 10;
@@ -49,7 +49,8 @@ public class ResamplingAudioSink implements AudioSink {
       _queue.add(cycle, sample);
    }
 
-   public final float nextLevel() {
+   @Override
+   public float nextLevel() {
       holdSamplesUntil(_clock.cycle());
       _clock.advance();
       return ResamplingAudioSink.level(_sample);

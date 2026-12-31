@@ -17,6 +17,7 @@ import com.consultar.interim.disk.DiskPack;
 import com.consultar.interim.disk.DiskUnit;
 import com.consultar.interim.disk.KSECFunctions;
 import com.consultar.interim.disk.KWDFunctions;
+import com.consultar.interim.disk.SeekObserver;
 import com.consultar.interim.display.CURTFunctions;
 import com.consultar.interim.display.DHTFunctions;
 import com.consultar.interim.display.DVTFunctions;
@@ -147,6 +148,10 @@ public class AltoHardware {
 
    public final void connectPageSink(PageSink pageSink) {
       _orbitBoard.connectPageSink(pageSink);
+   }
+
+   public final void connectSeekObserver(SeekObserver observer) {
+      _diskController.connect(observer);
    }
 
    public final void jumperROSCable() {

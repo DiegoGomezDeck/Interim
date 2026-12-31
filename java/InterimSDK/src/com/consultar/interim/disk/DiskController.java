@@ -74,6 +74,8 @@ public class DiskController {
    private KADR                  _kadr;
    private boolean               _strobon;
    private boolean               _restore;
+   private NoSeekObserver        _noSeekObserver;
+   private SeekObserver          _seekObserver;
 
    private void setKSTAT(short bits) {
       _kstat = Word16.fromInt(_kstat & 0xFFFF | bits & 0xFFFF);
@@ -208,6 +210,7 @@ public class DiskController {
       }
       _scheduler.schedule(seekEndOf(_selectedDrive),
                           AltoTiming.schedulerNanoseconds(DiabloDrive.seekNanoseconds(Math.abs(cylinder - _selectedDrive.cylinder()))));
+      _seekObserver.seekStarted(_scheduler.cycles(), selectedUnit(), _selectedDrive.cylinder(), cylinder);
       _selectedDrive.startSeek(cylinder);
    }
 
@@ -222,6 +225,10 @@ public class DiskController {
 
    private DiskSeekEnd seekEndOf(DiabloDrive seekingDrive) {
       return seekingDrive == _drive0 ? _drive0SeekEnd : _drive1SeekEnd;
+   }
+
+   private DiskUnit selectedUnit() {
+      return _selectedDrive == _drive0 ? DiskUnit.DP0 : DiskUnit.DP1;
    }
 
    private boolean isReady() {
@@ -272,6 +279,12 @@ public class DiskController {
       _kadr              = new KADR();
       _strobon           = false;
       _restore           = false;
+      _noSeekObserver    = new NoSeekObserver();
+      _seekObserver      = _noSeekObserver;
+   }
+
+   public final void connect(SeekObserver seekObserver) {
+      _seekObserver = seekObserver;
    }
 
    public final void loadPack(DiskUnit unit, DiskPack pack) {

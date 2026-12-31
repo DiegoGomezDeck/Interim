@@ -9,6 +9,7 @@ import com.consultar.interim.cpu.MicroInstructionROM;
 import com.consultar.interim.cpu.PROMImages;
 import com.consultar.interim.disk.DiskPack;
 import com.consultar.interim.disk.DiskUnit;
+import com.consultar.interim.disk.SeekObserver;
 import com.consultar.interim.display.FrameBuffer;
 import com.consultar.interim.dover.PageSink;
 import com.consultar.interim.ethernet.EthernetStation;
@@ -97,6 +98,10 @@ public class Alto implements EthernetStation {
 
    public final void connectPageSink(PageSink pageSink) {
       _machine.connectPageSink(pageSink);
+   }
+
+   public final void connectSeekObserver(SeekObserver observer) {
+      _machine.connectSeekObserver(observer);
    }
 
    public final void loadPack(DiskUnit unit, DiskPack pack) {
