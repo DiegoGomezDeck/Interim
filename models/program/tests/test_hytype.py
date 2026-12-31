@@ -67,6 +67,10 @@ class HyTypeTest(unittest.TestCase):
         covered = sum(high - low for low, high in (plate[1] for plate in plates))
         self.assertGreater(covered, 0.6 * (extent('Main logic board', ASSEMBLIES)[1][1] - 7))
 
+    def test_the_lid_closes_on_the_ledge_of_the_cover(self):
+        lid, ledge = extent('Lid', ASSEMBLIES), extent('Cover ledge', ASSEMBLIES)
+        self.assertLess(lid[2][0] - ledge[2][1], 1)
+
     def test_the_badge_of_diablo_lies_on_the_lid(self):
         lid, badge = extent('Lid', ASSEMBLIES), extent('Cover badge', ASSEMBLIES)
         self.assertLess(badge[1][0], lid[1][0] + 2)

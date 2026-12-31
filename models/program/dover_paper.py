@@ -7,6 +7,7 @@ from shapes import box
 SLOPE = math.radians(d.TRAY_SLOPE)
 TRAY_FOOT = d.TRAY_BOTTOM + d.TRAY_CLEARANCE + 3
 TRAY_HEAD = (-d.HALF_WIDTH - 3, TRAY_FOOT + (d.SHEET_WIDTH + d.TRAY_ROOM) * math.sin(SLOPE))
+INSIDE = (-d.HALF_WIDTH + d.SHEET_WIDTH / 2 + 5, d.EXIT_HEIGHT)
 HALF_LENGTH = d.SHEET_LENGTH / 2
 
 
@@ -29,12 +30,14 @@ def paper_stack(parent):
 def delivered_sheets(parent):
     whole = group('Delivered sheets', parent)
     sloped(whole, down_the_tray(d.SHEET_WIDTH / 2, 0))
-    print_on_top(part(whole, 'Delivered page', page_box(1), 'paper'))
+    pile = part(whole, 'Delivered page', page_box(1), 'paper')
+    print_on_top(pile)
+    pile.scale.z = d.SHEET_THICKNESS
     return whole
 
 
 def moving_sheet(parent):
-    whole = group('Moving sheet', parent)
+    whole = group('Moving sheet', parent, (INSIDE[0], d.PAPER_MIDDLE, INSIDE[1]))
     print_on_top(part(whole, 'Moving page', page_box(0.3), 'paper'))
     return whole
 

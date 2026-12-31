@@ -31,7 +31,7 @@ def cover(parent):
 
 
 def lid(whole):
-    part(whole, 'Lid', skin([(8, 120), (FRONT_EDGE, TOP), (SEAM, TOP)]), 'cream')
+    part(whole, 'Lid', skin([(8, 116.6), (FRONT_EDGE, TOP), (SEAM, TOP)]), 'cream')
     badge(whole)
 
 

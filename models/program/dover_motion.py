@@ -1,9 +1,8 @@
 import bpy
 
 import dover_measures as d
-from dover_paper import SLOPE, down_the_tray
+from dover_paper import INSIDE, SLOPE, down_the_tray
 
-INSIDE = (-d.HALF_WIDTH + d.SHEET_WIDTH / 2 + 5, d.EXIT_HEIGHT)
 OUTSIDE = (-d.HALF_WIDTH - d.SHEET_WIDTH / 2 - 6, d.EXIT_HEIGHT)
 FREE = 0.6
 

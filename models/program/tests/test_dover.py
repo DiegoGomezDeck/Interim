@@ -29,11 +29,17 @@ def ray_meets(name, start, way, reach):
     return item.ray_cast(place @ (Vector(start) / 1000), place.to_3x3() @ Vector(way), distance=reach / 1000)[0]
 
 
+def places():
+    bpy.context.view_layer.update()
+    return {item.name: [round(value, 5) for row in item.matrix_world for value in row] for item in bpy.data.objects}
+
+
 class DoverTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         parts.clear()
         dover.dover()
+        cls.places_as_built = places()
 
     def setUp(self):
         motion.restore()
@@ -46,6 +52,9 @@ class DoverTest(unittest.TestCase):
         for axis, inches in enumerate((68, 31.875, 41.5)):
             size = max(e[axis][1] for e in ends) - min(e[axis][0] for e in ends)
             self.assertAlmostEqual(inches * 25.4, size, delta=8)
+
+    def test_the_printer_is_built_at_rest(self):
+        self.assertEqual(places(), self.places_as_built)
 
     def test_wheels_stand_on_the_floor(self):
         self.assertAlmostEqual(0, extent('Casters', ASSEMBLIES)[2][0], delta=0.5)
