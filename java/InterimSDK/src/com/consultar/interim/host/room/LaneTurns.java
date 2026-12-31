@@ -1,5 +1,6 @@
 package com.consultar.interim.host.room;
 
+import com.consultar.interim.ethernet.EthernetTurns;
 import com.consultar.interim.host.session.MillisClock;
 import com.consultar.interim.shared.RoomLane;
 import java.util.ArrayList;
@@ -39,6 +40,12 @@ public class LaneTurns {
    public void dispose() {
       if (_cableLane != null) {
          _cableLane.dispose();
+      }
+   }
+
+   public final void giveTurnsWith(EthernetTurns turns) {
+      if (_cableLane != null) {
+         _cableLane.giveTurnsWith(turns);
       }
    }
 

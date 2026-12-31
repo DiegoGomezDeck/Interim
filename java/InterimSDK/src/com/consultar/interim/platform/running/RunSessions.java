@@ -29,6 +29,7 @@ public class RunSessions {
    public final RoomSnapshot snapshot() {
       ArrayList<MachineSnapshot> machines = new ArrayList<>();
       for (RunSession runSession : _runSessions) {
+         runSession.session().deliverPrintedPages();
          machines.add(runSession.snapshot());
       }
       return new RoomSnapshot(machines);

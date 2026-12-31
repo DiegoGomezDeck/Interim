@@ -1,6 +1,7 @@
 package com.consultar.interim.host.room;
 
 import com.consultar.interim.ethernet.EthernetStations;
+import com.consultar.interim.ethernet.EthernetTurns;
 import com.consultar.interim.host.session.MillisClock;
 import com.consultar.interim.host.session.RealTimePacer;
 import com.consultar.interim.timing.AltoTiming;
@@ -40,6 +41,10 @@ public class CableLane implements SteppedMachine {
    // public CableLane(final CableLane unused1) { /* no implementation */ }
 
    // public final CableLane operator=(final CableLane unused1) { /* no implementation */ }
+
+   public final void giveTurnsWith(EthernetTurns turns) {
+      _stations.giveTurnsWith(turns);
+   }
 
    @Override
    public void step() {

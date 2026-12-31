@@ -2,11 +2,13 @@ package com.consultar.interim.ethernet;
 
 public class EthernetStations {
 
-   private EthernetHub       _hub;
-   private EthernetStation[] _stations = new EthernetStation[256];
-   private EthernetHubPort[] _ports    = new EthernetHubPort[256];
-   private boolean[]         _running  = new boolean[256];
-   private int               _count;
+   private EthernetHub          _hub;
+   private EthernetStation[]    _stations = new EthernetStation[256];
+   private EthernetHubPort[]    _ports    = new EthernetHubPort[256];
+   private boolean[]            _running  = new boolean[256];
+   private int                  _count;
+   private OrderedEthernetTurns _ordered;
+   private EthernetTurns        _turns;
 
    private void findRunning() {
       for (int station = 0; station < _count; station++) {
@@ -14,25 +16,11 @@ public class EthernetStations {
       }
    }
 
-   private void takeTurns(int cycles) {
-      for (int station = 0; station < _count; station++) {
-         takeTurn(station, cycles);
-      }
-      _hub.endTurn(cycles);
-   }
-
-   private void takeTurn(int station, int cycles) {
-      for (int cycle = 0; cycle < cycles; cycle++) {
-         if (_running[station]) {
-            _stations[station].cycle();
-         }
-         _ports[station].cycle();
-      }
-   }
-
    public EthernetStations() {
-      _hub   = new EthernetHub();
-      _count = 0;
+      _hub     = new EthernetHub();
+      _count   = 0;
+      _ordered = new OrderedEthernetTurns();
+      _turns   = _ordered;
    }
 
    public void dispose() {
@@ -52,13 +40,31 @@ public class EthernetStations {
       station.plugInto(port);
    }
 
+   public final void giveTurnsWith(EthernetTurns turns) {
+      _turns = turns;
+   }
+
+   public final int size() {
+      return _count;
+   }
+
    public final void run(int cycles) {
       int left = cycles;
       findRunning();
       while (left > 0) {
          final int turn = left < EthernetHub.PROPAGATION_CYCLES ? left : EthernetHub.PROPAGATION_CYCLES;
-         takeTurns(turn);
+         _turns.take(this, turn);
+         _hub.endTurn(turn);
          left -= turn;
+      }
+   }
+
+   public final void takeTurn(int station, int cycles) {
+      for (int cycle = 0; cycle < cycles; cycle++) {
+         if (_running[station]) {
+            _stations[station].cycle();
+         }
+         _ports[station].cycle();
       }
    }
 

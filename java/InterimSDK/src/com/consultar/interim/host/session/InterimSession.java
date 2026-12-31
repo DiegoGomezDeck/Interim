@@ -47,6 +47,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
    private EthernetCable                    _cable;
    private PoweredTransceiver               _transceiver;
    private PrintTray                        _printTray;
+   private PageQueue                        _printedPages;
    private final InterimSessionHost         _host;
    private boolean                          _isOff;
    private boolean                          _haltedAtFrameStart;
@@ -84,7 +85,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
       if (_hyTypePrinter != null) {
          plugHyTypePrinterInto(powered);
       }
-      powered.alto().connectPageSink(_printTray);
+      powered.alto().connectPageSink(_printedPages);
       powered.alto().connectHostInterface(_cable);
       if (_transceiver != null) {
          powered.alto().plugInto(_transceiver);
@@ -137,6 +138,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
       _cable              = _noCable;
       _transceiver        = null;
       _printTray          = new PrintTray(host);
+      _printedPages       = new PageQueue();
       _host               = host;
       _isOff              = false;
       _haltedAtFrameStart = false;
@@ -213,7 +215,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
          _hyTypePrinter.dispose();
       }
       _hyTypePrinter = new HyTypePrinter();
-      _hyTypePrinter.connect(_printTray);
+      _hyTypePrinter.connect(_printedPages);
       plugHyTypePrinterInto(_powered);
    }
 
@@ -224,6 +226,10 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
 
    public final void missPackets() {
       _cable.dropPending();
+   }
+
+   public final void deliverPrintedPages() {
+      _printedPages.deliverTo(_printTray);
    }
 
    public final PrintTray printTray() {
@@ -290,6 +296,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
 
    @Override
    public void endFrame() {
+      deliverPrintedPages();
       _host.showFrame();
       measureSpeed(_frameStartMillis);
       _host.showActivity(_powered.activity(), _powered.alto().isHalted());
