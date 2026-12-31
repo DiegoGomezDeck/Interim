@@ -149,14 +149,14 @@ static NSString* const   YOURS        = @"Your snapshots";
   XCTAssertTrue(_soundEngine.render != nil);
 }
 
-- (void)testMakesNoSoundEngineForARunWhoseAltoHasNoSoundDevice {
+- (void)testMakesASoundEngineForARunWhoseAltoHasNoSoundDeviceTooAsItsHardwareSounds {
   __block int makes = 0;
   ((SceneDelegate*) _scene.delegate).soundEngineMaker = ^{
     makes++;
     return (id<SoundEngine>) [[SoundEngineFake alloc] init];
   };
   [self openTheRun:XMSMALL];
-  XCTAssertEqual(makes, 0);
+  XCTAssertEqual(makes, 1);
 }
 
 - (void)testPausesTheRoomAndKeepsItPausedAfterAVisitToTheBackgroundUntilAskedToResume {

@@ -12,9 +12,9 @@ private:
 
   const std::vector<SoundSource*> _sources;
 
+public:
   static float playable(float level);
 
-public:
   explicit SoundMixer(const std::vector<SoundSource*>& sources);
 
   float nextLevel() override;

@@ -3,6 +3,8 @@
 
 #include "audio/LockedAudioSink.hpp"
 #include "audio/ResamplingAudioSink.hpp"
+#include "hardwaresound/LockedHardwareSound.hpp"
+#include "hardwaresound/RoomHardwareSound.hpp"
 
 #include <dispatch/dispatch.h>
 
@@ -20,6 +22,8 @@ private:
   const int                   _framesPerSecond;
   ResamplingAudioSink         _resampling;
   LockedAudioSink             _sink;
+  RoomHardwareSound           _roomHardwareSound;
+  LockedHardwareSound         _hardwareSound;
 
   void play();
 
@@ -30,7 +34,7 @@ private:
   void restartAfterInterruptions();
 
 public:
-  AudioOutput_iOS(id<SoundEngine> engine, NSNotificationCenter* notifications);
+  AudioOutput_iOS(int altos, id<SoundEngine> engine, NSNotificationCenter* notifications);
 
   AudioOutput_iOS(const AudioOutput_iOS&) = delete;
 
@@ -39,6 +43,8 @@ public:
   ~AudioOutput_iOS();
 
   LockedAudioSink* sink();
+
+  LockedHardwareSound* hardwareSound();
 
   int framesPerSecond() const;
 

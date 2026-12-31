@@ -107,14 +107,16 @@ has `"utilityPort": "loudspeaker"`, as the web page does: `Interim_iOS` connects
 `AudioOutput_iOS`, over a `SoundEngine`, to its `InterimSession`, and the Alto writes
 to it, through the counter of the session's `AltoHardwareActivity`, every sample stamped with the cycle it stored it in. Its `ResamplingAudioSink` (`cpp/InterimHost`, the same the
 web plays) runs at the rate of the engine's output, and the engine renders it, through a `LockedAudioSink`,
-on a thread of its own while the display link's steps write to it. The audio session is ambient: the Alto's sound
-mixes with other apps' and the silent switch silences it. It starts again when the configuration of the engine changes, as
+on a thread of its own while the display link's steps write to it. The category of the audio session is playback, mixed with others: the Alto's sound
+mixes with other apps' and the silent switch does not silence it. It starts again when the configuration of the engine changes, as
 when headphones come out, and once an interruption ends, as a call or Siri. The acceptance test `AltoIMusicSessionTest`
 (`cpp/InterimTests`) plays the Smalltalk-72 Music System from music.dsk through a session and checks that the iOS
 output and the web's get the same stamped samples and render the same levels.
 
-The engine of the app is `SpeakerEngine`, an `AVAudioEngine` that plays through an `AVAudioSourceNode`. A room where no Alto has a sound
-device (`Room::hasSound`) gets a `SilentEngine` (Null Object), and the app then leaves the audio of the device alone. The tests give
+Every room sounds as the hardware of its Altos too: the fans, the disks and the HyType, as on the web ([`cpp/InterimHost`](../cpp/InterimHost/README.md), `hardwaresound/`). `LockedHardwareSound` (Proxy) takes the noises of each Alto from
+the threads that run them and mixes what its `RoomHardwareSound` synthesizes into each block the engine asks for, after the samples; it follows the focus of the room (`RunningRoom::followFocus`). Sound of the hardware, in Appearance, on at first, switches it off.
+
+The engine of the app is `SpeakerEngine`, an `AVAudioEngine` that plays through an `AVAudioSourceNode`. The tests give
 `Interim_iOS`, and the `soundEngineMaker` of `SceneDelegate`, a `SoundEngineFake`: in the simulator, `AVAudioEngine` ends the
 app when the sound server of the Mac does not answer. For that reason `SpeakerEngineTests` run on a device only, and are
 skipped in the simulator.
@@ -189,7 +191,7 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
   It is above the screen, or turned on its left, whichever leaves larger screens (in the overview, turned titles
   change the rows of the screens only when they are at least 1.1 times as large: four Altos stay in a row on an iPad in landscape); with focus, first the title of the focused Alto and then those of the others, all alike,
   each where it leaves larger screens; with no room for the speed, up to 350 points long, it has the name in up to two lines of 12 points, without that of the snapshot; 38 points tall, down to the screen it touches, black on light blue on the focused Alto and white on gray on the others.
-- Title bars, Cable and devices and Room button, switches in Appearance, the last part of the right panel, folded at first (`AppearanceView`, `SwitchRowView`), show each its thing or not, whatever the others say. Title bars hides the names on the monitors of the drawn Altos too (`AltoTitleView stickOn:`). Title bars and Room button are on at first, and Cable and devices is there only in a room with something to draw.
+- Title bars, Cable and devices, Sound of the hardware and Room button, switches in Appearance, the last part of the right panel, folded at first (`AppearanceView`, `SwitchRowView`), show each its thing or not, whatever the others say. Title bars hides the names on the monitors of the drawn Altos too (`AltoTitleView stickOn:`). Title bars, Sound of the hardware and Room button are on at first, and Cable and devices is there only in a room with something to draw.
   With the three off only the Altos are left on their background, for a picture, with no room kept for anything else. Room button hides with the round button the Power on of an Alto, the sign of a paused room and the home indicator. Once the panel is closed, a line (`PassingNotice`) says for two seconds how to bring the button back:
   a finger held still for two seconds, anywhere, or a button of the mouse on the background, which no Alto gets (`RoomButton` in `cpp/InterimHost` has the texts and the times). Command with Return hides it and brings it back too. Pinching two fingers together still brings the room back from an Alto alone.
 - Background and Border, rows of swatches under it (the choices of `LookChoice`), are for pictures too: they show where the display of each Alto ends. Background paints the page black, gray, white, beige

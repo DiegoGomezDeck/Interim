@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "fakes/AltoIIPROMImagesFake.hpp"
+#include "fakes/MachineFocusSpy.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/RunningRoomRig.hpp"
 #include "input/AltoKey.hpp"
@@ -83,4 +84,12 @@ TEST_CASE("RunningRoom gives the keys of its host to the Alto its stage focuses"
   rig.room.input()->altoKeyDown(AltoKey::A);
   CHECK(rig.right.runSession()->session()->input()->pacer()->isAnyKeyDown());
   CHECK_FALSE(rig.left.runSession()->session()->input()->pacer()->isAnyKeyDown());
+}
+
+TEST_CASE("RunningRoom tells whoever follows its focus the Alto its stage focuses, from the one with the focus when it starts to follow") {
+  RunningRoomRig  rig(AltoIIPROMImagesFake::running());
+  MachineFocusSpy follower;
+  rig.room.followFocus(&follower);
+  rig.room.stage()->focus(1);
+  CHECK(follower.focuses() == std::vector<int>{ 0, 1 });
 }

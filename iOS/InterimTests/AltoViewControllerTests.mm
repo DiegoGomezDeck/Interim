@@ -109,6 +109,7 @@ static std::string folderWithTheBackgroundImage() {
 @property(nonatomic) int saves;
 @property(nonatomic) int pauses;
 @property(nonatomic) int readings;
+@property(nonatomic) NSNumber* hardwareSound;
 @end
 
 @implementation LobbyRequestCounter
@@ -127,6 +128,10 @@ static std::string folderWithTheBackgroundImage() {
 
 - (void)altoViewControllerDidAskForTheStory:(AltoViewController*)controller {
   self.readings++;
+}
+
+- (void)altoViewController:(AltoViewController*)controller didSwitchTheHardwareSoundTo:(BOOL)on {
+  self.hardwareSound = @(on);
 }
 
 @end
@@ -577,6 +582,16 @@ static std::string folderWithTheBackgroundImage() {
   [_recorder.pausedView.resumeButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
   XCTAssertEqual(_lobbyRequests.pauses, 2);
   XCTAssertNil(_recorder.presented);
+}
+
+- (void)testTheSwitchOfTheSoundOfTheHardwareTellsTheDelegate {
+  [self showTheRecorder];
+  UISwitch* hardwareSound = [self rightPanelOf:_recorder].appearanceView.hardwareSoundSwitch;
+  XCTAssertNil(_lobbyRequests.hardwareSound);
+  [self turn:hardwareSound on:NO];
+  XCTAssertEqualObjects(_lobbyRequests.hardwareSound, @NO);
+  [self turn:hardwareSound on:YES];
+  XCTAssertEqualObjects(_lobbyRequests.hardwareSound, @YES);
 }
 
 - (void)testSaysOverTheMiddleOfTheAltoThatTheRoomIsPausedUntilItGoesOn {

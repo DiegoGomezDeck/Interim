@@ -57,11 +57,13 @@ The view needs `session.screen()`, so it can only be made once the session exist
 
 ## Sound
 
-1. Open a sound device only when `run.hasSound()`. If there is none, or it does not open, use a `NoAudioSink` and tell the user why: the Alto runs the same, silent.
+1. Open a sound device only when `run.hasSound()`, unless you want the sound of the hardware too. If there is none, or it does not open, use a `NoAudioSink` and tell the user why: the Alto runs the same, silent.
 2. Create a `ResamplingAudioSink` with the frames per second of your device, and give it to the `SingleMachineFocus` or the `RoomFocus`, not to the session: the focus connects it to the Alto that is heard.
 3. Call `nextLevel()` once for each frame of the device. The device sets the pace, on its own thread, in blocks.
 4. The Alto writes its samples from the thread that steps the session, so put `writeSample` and the rendering of each block behind one lock. `LockedAudioSink` does it in C++; Babel does not convert it, so in Java you write yours.
 5. A level is the sample of the Alto less 0100000, divided by 32768. In a device of signed 16-bit samples, multiply it by 32768 and you have the exact sample.
+
+For the sound of the hardware, its fans, disks and HyType, create a `RoomHardwareSound` with the number of Altos and the same rate, connect each session to its `noisesOf(alto)` with `connectNoises`, and give your device the levels of a `SoundMixer` over the two. `LockedHardwareSound` is its lock in C++.
 
 When the Alto writes no more, `nextLevel()` repeats its last sample. When the Alto falls behind or gets ahead, `ResamplingAudioSink` catches up by itself.
 

@@ -390,6 +390,19 @@ static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
   XCTAssertGreaterThan(interim.cycles(), 0);
 }
 
+- (void)testSoundsAsTheHardwareOfItsAltosUntilItIsSwitchedOff {
+  LogSinkSpy         logged;
+  SoundEngineFake*   engine = [[SoundEngineFake alloc] init];
+  Interim_iOS        interim(InterimBundle::installedPROMs(), Room(TestRuns::blank()), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST, engine, &logged);
+  std::vector<float> levels((size_t) SOUND_ENGINE_FAKE_FRAMES_PER_SECOND / 10);
+  interim.step();
+  engine.render(levels.data(), (int) levels.size());
+  XCTAssertNotEqual(levels.back(), 0.0f);
+  interim.switchHardwareSoundTo(false);
+  engine.render(levels.data(), (int) levels.size());
+  XCTAssertEqual(levels.back(), 0.0f);
+}
+
 - (void)testPlugsTheAltoOfARunOnTheUDPCableIntoAPeerCableOnAPortOfItsOwn {
   LogSinkSpy  logged;
   Interim_iOS interim(InterimBundle::installedPROMs(), Room(runOnTheCable()), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST, [[SoundEngineFake alloc] init], &logged);

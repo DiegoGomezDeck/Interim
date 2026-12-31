@@ -19,7 +19,8 @@ RunningRoom::RunningRoom(const Room& room, const std::vector<RunningMachine*>& m
   _runner(runner),
   _focus(_sessions.focusable(), speaker),
   _lockedFocus(&_focus, lock),
-  _stage(&_lockedFocus, room.size(), ALTO_SCREEN),
+  _focuses(&_lockedFocus),
+  _stage(&_focuses, room.size(), ALTO_SCREEN),
   _pointer(&_focus, lock),
   _input(&_focus, lock)
 {
@@ -85,6 +86,13 @@ void RunningRoom::powerOn(int machine) {
   RunningMachine* const           on = _machines.at(SharedConversions::toIndex(machine));
   on->session()->powerOn();
   on->showPower(true);
+}
+
+void RunningRoom::followFocus(MachineFocus* follower) {
+  _focuses.add(follower);
+  if (_stage.focused().has_value()) {
+    follower->focus(*_stage.focused());
+  }
 }
 
 RoomStage* RunningRoom::stage() {

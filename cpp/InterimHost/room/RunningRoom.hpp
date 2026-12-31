@@ -7,6 +7,8 @@
 #include "input/Pointer.hpp"
 #include "room/LockedMachineFocus.hpp"
 #include "room/LockedRoomPointer.hpp"
+#include "room/MachineFocus.hpp"
+#include "room/MachineFocuses.hpp"
 #include "room/RoomClock.hpp"
 #include "room/RoomFocus.hpp"
 #include "room/RoomInput.hpp"
@@ -29,6 +31,7 @@ private:
   RoomRunner* const                  _runner;
   RoomFocus                          _focus;
   LockedMachineFocus                 _lockedFocus;
+  MachineFocuses                     _focuses;
   RoomStage                          _stage;
   LockedRoomPointer                  _pointer;
   RoomInput                          _input;
@@ -57,6 +60,8 @@ public:
   void powerOff(int machine);
 
   void powerOn(int machine);
+
+  void followFocus(MachineFocus* follower);
 
   RoomStage* stage();
 

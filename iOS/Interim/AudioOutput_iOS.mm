@@ -23,7 +23,7 @@ static void runAndWait(dispatch_queue_t queue, dispatch_block_t block) {
   dispatch_semaphore_wait(done, DISPATCH_TIME_FOREVER);
 }
 
-AudioOutput_iOS::AudioOutput_iOS(id<SoundEngine> engine, NSNotificationCenter* notifications) :
+AudioOutput_iOS::AudioOutput_iOS(int altos, id<SoundEngine> engine, NSNotificationCenter* notifications) :
   _playback(dispatch_queue_create("com.consultar.interim.audio", DISPATCH_QUEUE_SERIAL)),
   _engine(engine),
   _notifications(notifications),
@@ -31,7 +31,9 @@ AudioOutput_iOS::AudioOutput_iOS(id<SoundEngine> engine, NSNotificationCenter* n
   _interruptions(nil),
   _framesPerSecond([_engine framesPerSecond]),
   _resampling(_framesPerSecond),
-  _sink(&_resampling)
+  _sink(&_resampling),
+  _roomHardwareSound(altos, _framesPerSecond),
+  _hardwareSound(altos, &_roomHardwareSound)
 {
   play();
 }
@@ -46,9 +48,11 @@ AudioOutput_iOS::~AudioOutput_iOS() {
 }
 
 void AudioOutput_iOS::play() {
-  LockedAudioSink* sink = &_sink;
+  LockedAudioSink*     sink          = &_sink;
+  LockedHardwareSound* hardwareSound = &_hardwareSound;
   [_engine playSound:^(float* levels, int frames) {
     sink->render(levels, frames);
+    hardwareSound->mixInto(levels, frames);
   }];
   restartOnConfigurationChange();
   restartAfterInterruptions();
@@ -86,6 +90,10 @@ void AudioOutput_iOS::start() {
 
 LockedAudioSink* AudioOutput_iOS::sink() {
   return &_sink;
+}
+
+LockedHardwareSound* AudioOutput_iOS::hardwareSound() {
+  return &_hardwareSound;
 }
 
 int AudioOutput_iOS::framesPerSecond() const {

@@ -88,6 +88,7 @@ static NSString* const RETURN = @"\r";
     [_rightPanel.appearanceView.titleBarsSwitch addTarget:self action:@selector(showOrHideTheTitles) forControlEvents:UIControlEventValueChanged];
     [_rightPanel.appearanceView.roomButtonSwitch addTarget:self action:@selector(showOrHideTheRoomButton) forControlEvents:UIControlEventValueChanged];
     [_rightPanel.appearanceView.wiringSwitch addTarget:self action:@selector(showTheChosenWiring) forControlEvents:UIControlEventValueChanged];
+    [_rightPanel.appearanceView.hardwareSoundSwitch addTarget:self action:@selector(switchTheHardwareSound) forControlEvents:UIControlEventValueChanged];
     [_rightPanel.keyboardButton addTarget:self action:@selector(openOrCloseTheKeyboard) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.keysetButton addTarget:self action:@selector(openOrCloseTheKeyset) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.appearanceView.altos addTarget:self action:@selector(portraitChosen) forControlEvents:UIControlEventValueChanged];
@@ -407,6 +408,10 @@ static NSString* const RETURN = @"\r";
 
 - (void)showTheChosenWiring {
   _roomScreens.showsWiring = _rightPanel.appearanceView.wiringSwitch.on;
+}
+
+- (void)switchTheHardwareSound {
+  [self.delegate altoViewController:self didSwitchTheHardwareSoundTo:_rightPanel.appearanceView.hardwareSoundSwitch.on];
 }
 
 - (void)showInPlaceOfTheScreen:(UIView*)roomScreens {

@@ -15,7 +15,7 @@ static const double MILLIS_PER_SECOND = 1000;
 
 Interim_iOS::Interim_iOS(const InstalledPROMs& proms, const Room& room, const RoomStart& start, RoomThreads threads, id<SoundEngine> soundEngine, LogSink* sink) :
   _clock(this),
-  _audioOutput(soundEngine, NSNotificationCenter.defaultCenter),
+  _audioOutput(room.size(), soundEngine, NSNotificationCenter.defaultCenter),
   _timers(),
   _runner(runnerOf(room, threads, &_timers)),
   _log(room, &_clock, sink),
@@ -23,11 +23,12 @@ Interim_iOS::Interim_iOS(const InstalledPROMs& proms, const Room& room, const Ro
     sink->write(LogText::of(DeviceConditionsText_iOS::of(thermalState, lowPowerMode)));
   }),
   _lock(_runner->lock(), this, &_log),
-  _machines(machinesOf(proms, room, start, &_clock, &_lock, &_log, sink)),
+  _machines(machinesOf(proms, room, start, &_clock, &_lock, &_log, sink, *_audioOutput.hardwareSound())),
   _panelInfoView([[InfoView alloc] initWithLines:InfoText::of(room)]),
   _room(room, runningMachines(), _audioOutput.sink(), &_clock, &_lock, _runner.get()),
   _snapshots(room, &_lock, _runner.get(), runSessions())
 {
+  _room.followFocus(_audioOutput.hardwareSound());
 }
 
 std::unique_ptr<RoomRunner> Interim_iOS::runnerOf(const Room& room, RoomThreads threads, FrameTimers* timers) {
@@ -37,11 +38,12 @@ std::unique_ptr<RoomRunner> Interim_iOS::runnerOf(const Room& room, RoomThreads 
   return std::make_unique<HostTurns>(room.lanes());
 }
 
-std::vector<std::unique_ptr<InterimMachine_iOS>> Interim_iOS::machinesOf(const InstalledPROMs& proms, const Room& room, const RoomStart& start, MillisClock* clock, RoomLock* lock, RoomLog* log, LogSink* sink) {
+std::vector<std::unique_ptr<InterimMachine_iOS>> Interim_iOS::machinesOf(const InstalledPROMs& proms, const Room& room, const RoomStart& start, MillisClock* clock, RoomLock* lock, RoomLog* log, LogSink* sink, const LockedHardwareSound& hardwareSound) {
   std::vector<std::unique_ptr<InterimMachine_iOS>> machines;
   for (int machine = 0; machine < room.size(); machine++) {
     const double startMillis = clock->nowMillis();
     machines.push_back(std::make_unique<InterimMachine_iOS>(proms, room, machine, start, clock, lock, log, sink));
+    machines.back()->session()->connectNoises(hardwareSound.noisesOf(machine));
     log->ready(machine, clock->nowMillis() - startMillis);
   }
   return machines;
@@ -89,6 +91,10 @@ void Interim_iOS::powerOff(int machine) {
 
 void Interim_iOS::powerOn(int machine) {
   _room.powerOn(machine);
+}
+
+void Interim_iOS::switchHardwareSoundTo(bool on) {
+  _audioOutput.hardwareSound()->switchTo(on);
 }
 
 RoomSnapshot Interim_iOS::snapshot() {

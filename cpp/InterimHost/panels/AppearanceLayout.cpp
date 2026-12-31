@@ -32,8 +32,12 @@ PageRect AppearanceLayout::wiringFrame() const {
   return rowUnder(titleBarsFrame(), _offersWiring ? WIRING_HEIGHT : 0);
 }
 
+PageRect AppearanceLayout::hardwareSoundFrame() const {
+  return rowUnder(wiringFrame(), HARDWARE_SOUND_HEIGHT);
+}
+
 PageRect AppearanceLayout::roomButtonFrame() const {
-  return rowUnder(wiringFrame(), ROOM_BUTTON_HEIGHT);
+  return rowUnder(hardwareSoundFrame(), ROOM_BUTTON_HEIGHT);
 }
 
 PageRect AppearanceLayout::lookFrame(int look) const {

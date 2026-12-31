@@ -10,30 +10,35 @@
 
 static const NSUInteger BLACK_BORDER = 1;
 
-static NSString* const TITLE_BARS    = @"Title bars";
-static NSString* const WIRING        = @"Cable and devices";
-static NSString* const WIRING_DETAIL = @"The Ethernet and what is plugged into each Alto";
+static NSString* const TITLE_BARS            = @"Title bars";
+static NSString* const WIRING                = @"Cable and devices";
+static NSString* const WIRING_DETAIL         = @"The Ethernet and what is plugged into each Alto";
+static NSString* const HARDWARE_SOUND        = @"Sound of the hardware";
+static NSString* const HARDWARE_SOUND_DETAIL = @"The fans, the disks and the HyType of each Alto";
 
 @implementation AppearanceView {
   SwitchRowView* _titleBars;
   SwitchRowView* _wiring;
+  SwitchRowView* _hardwareSound;
   SwitchRowView* _roomButton;
 }
 
 - (instancetype)initWithFrame:(CGRect)frame {
   self = [super initWithFrame:frame];
   if (self) {
-    _titleBars  = [[SwitchRowView alloc] initWithName:TITLE_BARS detail:@""];
-    _wiring     = [[SwitchRowView alloc] initWithName:WIRING detail:WIRING_DETAIL];
-    _roomButton = [[SwitchRowView alloc] initWithName:@(RoomButton::name().c_str()) detail:@(RoomButton::detail().c_str())];
-    _altos      = [[LookChoiceSwatches alloc] initWithTitle:@"Altos" choices:[LookChoice altos]];
-    _background = [[LookChoiceSwatches alloc] initWithTitle:@"Background" choices:[LookChoice backgroundsAtScale:self.traitCollection.displayScale]];
-    _border     = [[LookChoiceSwatches alloc] initWithTitle:@"Border" choices:[LookChoice borders]];
+    _titleBars     = [[SwitchRowView alloc] initWithName:TITLE_BARS detail:@""];
+    _wiring        = [[SwitchRowView alloc] initWithName:WIRING detail:WIRING_DETAIL];
+    _hardwareSound = [[SwitchRowView alloc] initWithName:HARDWARE_SOUND detail:HARDWARE_SOUND_DETAIL];
+    _roomButton    = [[SwitchRowView alloc] initWithName:@(RoomButton::name().c_str()) detail:@(RoomButton::detail().c_str())];
+    _altos         = [[LookChoiceSwatches alloc] initWithTitle:@"Altos" choices:[LookChoice altos]];
+    _background    = [[LookChoiceSwatches alloc] initWithTitle:@"Background" choices:[LookChoice backgroundsAtScale:self.traitCollection.displayScale]];
+    _border        = [[LookChoiceSwatches alloc] initWithTitle:@"Border" choices:[LookChoice borders]];
     [_border chooseAt:BLACK_BORDER];
-    self.titleBarsSwitch.on  = YES;
-    self.roomButtonSwitch.on = YES;
-    self.offersWiring        = NO;
-    for (UIView* piece in @[_titleBars, _wiring, _roomButton, _altos, _background, _border]) {
+    self.titleBarsSwitch.on     = YES;
+    self.hardwareSoundSwitch.on = YES;
+    self.roomButtonSwitch.on    = YES;
+    self.offersWiring           = NO;
+    for (UIView* piece in @[_titleBars, _wiring, _hardwareSound, _roomButton, _altos, _background, _border]) {
       [self addSubview:piece];
     }
   }
@@ -46,6 +51,10 @@ static NSString* const WIRING_DETAIL = @"The Ethernet and what is plugged into e
 
 - (UISwitch*)wiringSwitch {
   return _wiring.control;
+}
+
+- (UISwitch*)hardwareSoundSwitch {
+  return _hardwareSound.control;
 }
 
 - (UISwitch*)roomButtonSwitch {
@@ -65,12 +74,13 @@ static NSString* const WIRING_DETAIL = @"The Ethernet and what is plugged into e
 - (void)layoutSubviews {
   [super layoutSubviews];
   const AppearanceLayout layout(self.bounds.size.width, _offersWiring);
-  _titleBars.frame  = PageGeometry::cgRectOf(layout.titleBarsFrame());
-  _wiring.frame     = PageGeometry::cgRectOf(layout.wiringFrame());
-  _roomButton.frame = PageGeometry::cgRectOf(layout.roomButtonFrame());
-  _altos.frame      = PageGeometry::cgRectOf(layout.lookFrame(0));
-  _background.frame = PageGeometry::cgRectOf(layout.lookFrame(1));
-  _border.frame     = PageGeometry::cgRectOf(layout.lookFrame(2));
+  _titleBars.frame     = PageGeometry::cgRectOf(layout.titleBarsFrame());
+  _wiring.frame        = PageGeometry::cgRectOf(layout.wiringFrame());
+  _hardwareSound.frame = PageGeometry::cgRectOf(layout.hardwareSoundFrame());
+  _roomButton.frame    = PageGeometry::cgRectOf(layout.roomButtonFrame());
+  _altos.frame         = PageGeometry::cgRectOf(layout.lookFrame(0));
+  _background.frame    = PageGeometry::cgRectOf(layout.lookFrame(1));
+  _border.frame        = PageGeometry::cgRectOf(layout.lookFrame(2));
 }
 
 @end
