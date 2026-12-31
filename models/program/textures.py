@@ -106,6 +106,10 @@ def cream_plastic(random):
     return stained(film, '#d8c795', 0.05 + clouds(random, 1024, 1024, 260) * 0.05)
 
 
+def dover_paint(paint):
+    return lambda random: paint_film(random, PAINTS[paint].colour, 512, 512, 0.008, 0.012)
+
+
 def zinc_chromate(random):
     size = 1024
     sheet = lighter(
@@ -431,6 +435,8 @@ def make_all(folder, screenshot, layouts):
         'base-label': base_label,
         'backplane': backplane,
         'hytype-page': new_page,
+        'dover-page': new_page,
+        **{f'dover-{name}': dover_paint(f'dover {name}') for name in ('light', 'grey', 'dark', 'blue')},
     }
     for name, make in made.items():
         save(folder, name, make(chance(name)))

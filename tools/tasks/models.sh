@@ -22,7 +22,7 @@ assembleAltoViewer() {
 }
 
 exportModels() {
-   "${MODELS_PYTHON}" "${MODELS_PROGRAM}/export.py" "${MODELS_BUILD}" "${MODELS}/alto-ii-textures.blend" "${MODELS}/alto-ii-colors.blend" "${MODELS}/hytype-textures.blend" "${MODELS}/hytype-colors.blend"
+   "${MODELS_PYTHON}" "${MODELS_PROGRAM}/export.py" "${MODELS_BUILD}" "${MODELS}/alto-ii-textures.blend" "${MODELS}/alto-ii-colors.blend" "${MODELS}/hytype-textures.blend" "${MODELS}/hytype-colors.blend" "${MODELS}/dover-textures.blend" "${MODELS}/dover-colors.blend"
 }
 
 testModels() {

@@ -155,7 +155,7 @@ the C++ tests, nor the Java desktop, which compiles the Java SDK as it is commit
 | [`microcode/sieve`](microcode/sieve/README.md) | Microcode of our own for the Alto II: the sieve of Eratosthenes, with no disk and no Xerox software |
 | [`resources`](resources/README.md) | The run and room files every host reads; the PROM images of our own microcode; and the ROMs, disks and archives, fetched locally, never in git |
 | [`recoveries`](recoveries/README.md) | The recipes that bring software of Xerox PARC back to life, for any emulator. They use nothing outside their folder |
-| [`models`](models/README.md) | The Alto II in 3D, outside and inside, and its HyType printer, to scale, and the program that builds them. [Turn it in your browser](https://diegogomezdeck.github.io/Interim/alto-3d/) |
+| [`models`](models/README.md) | The Alto II in 3D, outside and inside, and its printers, the HyType and the Dover, to scale, and the program that builds them. [Turn it in your browser](https://diegogomezdeck.github.io/Interim/alto-3d/) |
 | `docs` | The [demos](docs/demos.md), the [reference](docs/reference.md), how to [port](docs/porting.md) Interim and how to [maintain](docs/maintaining.md) it |
 | `tools` | Download, run-list and bundling scripts, and the tests of every script |
 

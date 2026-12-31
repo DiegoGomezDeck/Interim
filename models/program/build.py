@@ -14,6 +14,7 @@ import keyboard
 import look
 import measures as m
 import textures
+from dover import dover
 from hytype import hytype
 from parts import clear, group
 
@@ -42,6 +43,7 @@ def build(screenshot, folder):
         textures.make_all(pictures, screenshot, card_layouts)
         build_both_looks('alto-ii', lambda: alto_ii(card_layouts), pictures, folder)
         build_both_looks('hytype', hytype, pictures, folder)
+        build_both_looks('dover', dover, pictures, folder)
 
 
 def build_both_looks(name, make, pictures, folder):

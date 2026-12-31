@@ -46,7 +46,7 @@ runTask() {
 installFakePython
 SETUP="-m venv ${BUILT}/python
 -m pip install --quiet --requirement ${PROGRAM}/requirements.txt"
-EXPORTING="${PROGRAM}/export.py ${BUILT} ${ROOT}/models/alto-ii-textures.blend ${ROOT}/models/alto-ii-colors.blend ${ROOT}/models/hytype-textures.blend ${ROOT}/models/hytype-colors.blend"
+EXPORTING="${PROGRAM}/export.py ${BUILT} ${ROOT}/models/alto-ii-textures.blend ${ROOT}/models/alto-ii-colors.blend ${ROOT}/models/hytype-textures.blend ${ROOT}/models/hytype-colors.blend ${ROOT}/models/dover-textures.blend ${ROOT}/models/dover-colors.blend"
 BUILDING="${PROGRAM}/build.py ${ROOT}/resources/screenshots/smalltalk-76-dragon-curve.png ${ROOT}/models
 ${EXPORTING}"
 

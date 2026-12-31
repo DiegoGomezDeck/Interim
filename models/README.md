@@ -46,13 +46,33 @@ The measures are those of Diablo's *Model 1200 HyType I Printer Maintenance Manu
 - **By eye, on the photos of the manual:** the carriage, the hammer, the ribbon cartridge, the mechanical stops and the motors.
 - **Guessed:** every color, as the manual is in black and white; the chips of the boards; the fins of the heat sink; the way the paper rises behind the bail; and which letter is on which petal, which the model leaves out. That the Alto's printer had this cover is not known either.
 
+## The Dover printer
+
+![The Dover from its paper feeder, at the right, and from its receiving tray, at the left, with a sheet coming out](dover.png)
+
+The laser printer that the Altos shared over the Ethernet, to scale, from outside: Xerox built it on the mechanism of its 7000 copier.
+
+| File | Size | What it is |
+|---|---|---|
+| [`dover-textures.blend`](dover-textures.blend) | 0.5 MB | With textures |
+| [`dover-colors.blend`](dover-colors.blend) | 0.4 MB | One plain color for each part, kept in the vertices |
+
+It moves. With the Blender file open, [`dover_motion.py`](program/dover_motion.py) takes a sheet out of the left end and drops it in the tray, piles up the delivered ones and lifts the paper of the feeder as it is used. The page is a picture, `dover-page`: change it to print on it.
+
+- **Published:** 68 inches wide, 31 7/8 deep and 41 1/2 high, in the Computer History Museum, catalog number X750.86.
+- **Measured on Xerox's assembly drawing 216600**, on the scale of its one legible dimension: the main cabinet, the plinth, the top covers and the control hood.
+- **From the manual of the Xerox 7000:** the paper enters at the right and comes out at the left, the feeder holds 2,000 sheets, the bottom of the tray slopes and the rear doors have vents.
+- **Worked out on a photo of MIT's Dover** (Computer History Museum, 102803906): the paper feeder, the frame of the doors, the control panel and the colors.
+- **By eye:** the size and the shape of the receiving tray, of which no photo on a Dover was found; the depth at which the wheels stand; the vents; and the lamps of the panel. The model takes the 68 inches to include the feeder and the tray.
+- **Left out:** the inside.
+
 ## Building them
 
 The program is the original, and the Blender files come out of it: a change made by hand in them is lost the next time.
 
 | Command | What it does |
 |---|---|
-| `./build-models.sh` | Builds the four Blender files, and leaves each one as USDZ (Mac, iPad and iPhone) and as GLB (the web and most 3D programs) in `build/models/` |
+| `./build-models.sh` | Builds the six Blender files, and leaves each one as USDZ (Mac, iPad and iPhone) and as GLB (the web and most 3D programs) in `build/models/` |
 | `./build-alto-viewer.sh` | Makes the page that shows the model in a browser, in `build/sites/alto-3d/`: the Blender files of this folder as GLB, compressed, with [`viewer/index.html`](viewer/index.html) and Google's [model-viewer](https://modelviewer.dev), which it downloads |
 | `./test-models.sh` | Runs the tests of the program |
 
