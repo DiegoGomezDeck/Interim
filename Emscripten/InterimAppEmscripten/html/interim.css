@@ -222,3 +222,23 @@ dialog p { margin: 0 0 20px; color: var(--muted); }
 .helpText figure { margin: 0 0 8px; }
 .helpText svg { display: block; width: 100%; }
 html:not(.ios) .onlyIOS, html.ios .onlyWeb { display: none; }
+
+#entrance { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 24px; border: 0; background: var(--beige); color: #2a2620; }
+#entrance[open] { display: grid; place-items: center; align-content: center; }
+#entrance::backdrop { background: var(--beige); }
+#entrance .entranceText { width: min(520px, 100%); max-height: calc(100dvh - 140px); overflow-y: auto; }
+#entrance img { display: block; margin: 0 auto 20px; border-radius: 20px; }
+#entrance h1 { margin: 0 0 18px; font-size: 28px; line-height: 34px; text-align: center; text-wrap: balance; }
+#entrance h2 { margin: 16px 0 4px; color: inherit; font-size: 15px; }
+#entrance p { margin: 0 0 14px; color: inherit; font-size: 17px; line-height: 25px; }
+#entrance details p { margin-bottom: 0; font-size: 15px; line-height: 22px; }
+#entrance summary { min-height: 44px; line-height: 44px; font-size: 15px; text-decoration: underline; cursor: pointer; }
+#entrance a { color: inherit; text-decoration: underline; }
+#entrance form { width: min(520px, 100%); margin-top: 14px; }
+#entrance button { justify-content: center; width: 100%; min-height: 52px; border: 0; border-radius: 12px; background: #121417; color: white; font-size: 18px; font-weight: 600; }
+@media (max-width: 480px) {
+  #entrance { padding: 16px 20px; }
+  #entrance img { width: 72px; height: 72px; margin-bottom: 14px; }
+  #entrance h1 { font-size: 24px; line-height: 30px; }
+  #entrance p { font-size: 16px; line-height: 23px; }
+}

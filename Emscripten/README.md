@@ -444,6 +444,17 @@ Back in the browser asks nothing. The lobby reads `runs/index.json`, the run fil
 `tools/list-runs.sh` from `resources/runs/*.json`: a new run file shows up at the next build, with any server,
 and the runs and rooms that no longer exist leave the built page.
 
+### The entrance of the public site
+
+The pages of the public site ask their visitor to enter first. `html/entrance.js`, the first script of the Lobby, `room.html`, the museum and the
+Encyclopedia, covers the page with a dialog (`#entrance`) that shows `html/entrance.html`: what the programs are, whose they are, and the whole
+notice, folded. Only its button Enter closes it, and the browser remembers it (`interimEntered` in its `localStorage`), so each visitor sees it once, whatever
+page they open first. A browser that keeps nothing asks each time. `room.html` waits for it (`Entrance.entered`) before it fetches a room, its ROMs and
+its disks.
+
+Only a page whose `<html>` has `data-public` asks. The build never writes it: `tools/publish-page.sh` marks the pages of the site it publishes, so a copy that
+somebody builds and serves at home asks nothing.
+
 ### General help
 
 Using Interim in the lobby's header (`#openHelp`) shows and hides a panel (`#lobbyHelp`), which the × at its top left closes too, with `help/using-interim.html`, the general

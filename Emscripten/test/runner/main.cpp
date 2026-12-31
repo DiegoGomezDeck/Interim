@@ -9,6 +9,7 @@
 #include "CableChecks.hpp"
 #include "ChromeDriver.hpp"
 #include "EncyclopediaChecks.hpp"
+#include "EntranceChecks.hpp"
 #include "Interruption.hpp"
 #include "LauncherChecks.hpp"
 #include "LayoutChecks.hpp"
@@ -77,6 +78,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   const LauncherChecks      launcher(tests);
   const LogChecks           logs(tests);
   const EncyclopediaChecks  encyclopedia(tests);
+  const EntranceChecks      entrance(tests);
   const MuseumChecks        museum(tests);
   const RunChecks           runs(tests);
   const SmalltalkChecks     smalltalk(tests);
@@ -121,6 +123,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   launcher.addTo(independent);
   logs.addTo(independent);
   encyclopedia.addTo(independent);
+  entrance.addTo(independent);
   museum.addTo(independent);
   runs.addTo(independent);
   independent.take(std::move(longOnes));

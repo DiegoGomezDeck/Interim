@@ -188,6 +188,7 @@
     </style>
   </head>
   <body>
+    <script src="entrance.js"></script>
     <div id="roomBackground" class="background" aria-hidden="true"></div>
     <div id="roomGround" aria-hidden="true"></div>
     <svg style="display: none">
@@ -1501,7 +1502,7 @@
       document.getElementById("roomInfo").open = !SMALL_PAGE.matches;
       PartsMotion(document.getElementById("roomPage"));
       showThePanel(ROOM_BESIDE_THE_PANEL.matches);
-      openTheRoomAsked();
+      Entrance.entered.then(openTheRoomAsked);
 
       RoomLook(document.getElementById("roomPanel"));
       document.getElementById("roomLobby").addEventListener("click", askToGoBackToTheLobby);
