@@ -404,6 +404,7 @@
       var LEAST_CARD    = 400;
       var NO_ROOM_TEXT  = "No room: choose one in the Lobby, or open one there from your computer.";
       var WORKER_SCRIPT = "room-worker.js";
+      var THREADS       = "threads";
       var NOT_HALTED    = { machine: -1, text: "" };
       var SNAPSHOTS     = "snapshots.json";
       var NO_PROMS      = [];
@@ -864,8 +865,12 @@
         lanes.forEach(function(machines, lane) { startTheLane(lane, fetched); });
       }
 
+      function sharesMemory() {
+        return window.crossOriginIsolated && "SharedArrayBuffer" in window;
+      }
+
       function startTheLane(lane, fetched) {
-        var worker       = new Worker(WORKER_SCRIPT);
+        var worker       = new Worker(WORKER_SCRIPT, { name: lanes[lane].length > 1 && sharesMemory() ? THREADS : "" });
         worker.onmessage = function(event) { WORKER_MESSAGES[event.data.kind](event.data, worker); };
         worker.onerror   = showThatItIsNotStarted;
         lanes[lane].forEach(function(machine) { workerOf[machine] = worker; });

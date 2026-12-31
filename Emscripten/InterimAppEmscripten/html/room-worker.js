@@ -1,4 +1,6 @@
-var FRAME_BUFFERS = 2;
+var FRAME_BUFFERS  = 2;
+var PLAIN_SCRIPT   = "InterimAppEmscripten.js";
+var THREADS_SCRIPT = "InterimAppEmscriptenThreads.js";
 
 var frameBuffers = {};
 var waiting      = [];
@@ -80,6 +82,16 @@ function handle(message) {
   HANDLERS[message.kind](message);
 }
 
+function loadTheWasmWithThreads() {
+  Module.mainScriptUrlOrBlob = THREADS_SCRIPT;
+  try {
+    importScripts(THREADS_SCRIPT);
+  }
+  catch (noSharedMemory) {
+    importScripts(PLAIN_SCRIPT);
+  }
+}
+
 onmessage = function(event) {
   if (ready) {
     handle(event.data);
@@ -141,4 +153,11 @@ var Module = {
   }
 };
 
-importScripts("module-files.js", "InterimAppEmscripten.js");
+importScripts("module-files.js");
+
+if (self.name === "threads") {
+  loadTheWasmWithThreads();
+}
+else {
+  importScripts(PLAIN_SCRIPT);
+}

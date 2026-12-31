@@ -53,6 +53,19 @@ TEST_CASE("TestSite serves the page of the build under /app/, index.html for a f
   CHECK(get(site, "/app/runs").status() == 404);
 }
 
+TEST_CASE("TestSite isolates its pages from other origins, as serve-page.py does, with what a route answers too, but the page that a route serves with no isolation") {
+  const Checkout checkout;
+  TestSite       site(checkout.build.path(), checkout.resources.path());
+  site.route("**/runs/other.json", Route::fulfill(200, "application/json", "{}"));
+  site.route("**/app/", Route::withoutIsolation());
+  for (const std::string target : { "/app/room.html", "/app/runs/other.json", "/display-test.html" }) {
+    CHECK(get(site, target).header("Cross-Origin-Opener-Policy") == "same-origin");
+    CHECK(get(site, target).header("Cross-Origin-Embedder-Policy") == "require-corp");
+  }
+  CHECK(get(site, "/app/").body() == "launcher");
+  CHECK(get(site, "/app/").header("Cross-Origin-Embedder-Policy") == "unsafe-none");
+}
+
 TEST_CASE("TestSite serves no snapshots.json of the build, which serve-wasm.sh leaves there with the snapshots of the computer, so a room starts from scratch unless a test says which snapshots are saved") {
   const Checkout checkout;
   write(checkout.build.path() + "/app/snapshots.json", "[\"snapshots/xmsmall.snapshot\"]");

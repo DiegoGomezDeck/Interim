@@ -9,6 +9,7 @@
 #include "Run.hpp"
 #include "audio/AudioSampleBatch.hpp"
 #include "disk/DiskUnit.hpp"
+#include "room/AltoThreads.hpp"
 #include "room/LaneTurns.hpp"
 #include "room/RoomClock.hpp"
 #include "room/RoomFocus.hpp"
@@ -36,6 +37,7 @@ private:
   AudioSampleBatch                                              _sound;
   RoomFocus                                                     _focus;
   BrowserInput                                                  _input;
+  AltoThreads                                                   _altoThreads;
   LaneTurns                                                     _turns;
   int                                                           _focused;
 
@@ -46,6 +48,8 @@ private:
   static RunSessions runSessionsOf(const std::vector<std::unique_ptr<InterimMachine_Emscripten>>& machines);
 
   LaneWorker_Emscripten(const RoomLane& lane, bool applePlatform, const MachineMaker& make);
+
+  static void keepPriority();
 
   int laneIndexOf(int roomMachine) const;
 

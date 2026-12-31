@@ -35,13 +35,18 @@ LaneWorker_Emscripten::LaneWorker_Emscripten(const RoomLane& lane, bool applePla
   _sound(),
   _focus(_sessions.focusable(), &_sound),
   _input(&_focus, applePlatform),
+  _altoThreads(AltoThreads::countFor(lane.size()), keepPriority),
   _turns(lane, _sessions.stepped(), _sessions.cycled(), &_clock),
   _focused(NOT_FOCUSED)
 {
+  _turns.giveTurnsWith(&_altoThreads);
 }
 
 LaneWorker_Emscripten::~LaneWorker_Emscripten() {
   emscripten_cancel_main_loop();
+}
+
+void LaneWorker_Emscripten::keepPriority() {
 }
 
 std::vector<int> LaneWorker_Emscripten::roomMachinesOf(const RoomLane& lane) {

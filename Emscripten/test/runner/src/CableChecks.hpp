@@ -33,7 +33,13 @@ private:
 
   const BrowserTests& _tests;
 
+  void testRoomPageRunsTheAltosOnItsCableInThreads(Report& report) const;
+
+  void testRoomPageRunsItsCableWithoutThreads(Report& report) const;
+
   void testRoomPageMovesAFileOverTheRoomsCable(Report& report) const;
+
+  static bool runsItsCable(const Room& room, bool inThreads);
 
   static void focus(const Room& room, int machine);
 

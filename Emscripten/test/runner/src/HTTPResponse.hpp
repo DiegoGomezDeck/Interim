@@ -8,6 +8,8 @@
 
 class HTTPResponse {
 private:
+  static const std::string EMBEDDER_POLICY;
+
   int                  _status;
   HTTPMessage::Headers _headers;
   std::string          _body;
@@ -22,6 +24,10 @@ public:
   std::string header(const std::string& name) const;
 
   const std::string& body() const;
+
+  HTTPResponse embedding(const std::string& embedderPolicy) const;
+
+  HTTPResponse isolated() const;
 
   std::string text() const;
 

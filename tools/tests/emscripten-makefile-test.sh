@@ -23,7 +23,11 @@ emCommands() {
 }
 
 compiledSources() {
-   grep -o -E -e ' -c [^ ]+' "${FAKES}/plan" || true
+   grep "$@" -e ' -pthread ' "${FAKES}/plan" | grep -o -E -e ' -c [^ ]+' || true
+}
+
+sourcesOfTheFirstBuildOnly() {
+   diff <(compiledSources -v | grep -v -e 'cpp/InterimTests/' -e ' test/' | sort) <(compiledSources | sort) || true
 }
 
 countMatching() {
@@ -39,8 +43,16 @@ assertPlanned() {
 planMake MODE=release tests
 assertPlanned "-o ${BUILD}/test/InterimEmscriptenUnitTests.js" \
    "tests links the host's doctest suite as a browser test program, for the browser tests"
-assertEquals "" "$(compiledSources | sort | uniq -d)" \
+assertEquals "" "$(compiledSources -v | sort | uniq -d)" \
    "tests compiles each source once: the doctest suite links the library that the page links"
+assertPlanned "-o ${BUILD}/app/InterimAppEmscriptenThreads.js" \
+   "tests links the page a second time, for the Altos of a room's cable to run each on a thread"
+assertEquals "" "$(sourcesOfTheFirstBuildOnly)" \
+   "tests compiles every source of the page a second time with -pthread, and no test"
+assertEquals "1" "$(linkCommands | grep -e 'InterimAppEmscriptenThreads.js' | countMatching ' -pthread ')" \
+   "tests links the page with threads with -pthread"
+assertEquals "0" "$(linkCommands | grep -v -e 'InterimAppEmscriptenThreads.js' | countMatching ' -pthread ')" \
+   "tests links no other program with -pthread: a browser runs it only in a page isolated from other origins"
 assertEquals "0" "$(emCommands | grep -e ' -c [^ ]*cpp/Interim[A-Z]*[a-z]*/' | grep -v -e ' -c [^ ]*cpp/InterimTests/' | countMatching 'InterimTests')" \
    "tests compiles the library that the page links with no folder of the tests to include from"
 assertEquals "0" "$(emCommands | grep -v -E -e '(^| )-fwasm-exceptions( |$)' | wc -l | tr -d ' ')" \

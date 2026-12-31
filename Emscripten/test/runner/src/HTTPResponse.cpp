@@ -1,6 +1,8 @@
 #include "HTTPResponse.hpp"
 
 
+const std::string HTTPResponse::EMBEDDER_POLICY = "Cross-Origin-Embedder-Policy";
+
 HTTPResponse::HTTPResponse(int status, const std::string& contentType, const std::string& body) :
   _status(status),
   _body(body)
@@ -27,6 +29,21 @@ std::string HTTPResponse::header(const std::string& name) const {
 
 const std::string& HTTPResponse::body() const {
   return _body;
+}
+
+HTTPResponse HTTPResponse::embedding(const std::string& embedderPolicy) const {
+  HTTPResponse response(*this);
+  response._headers.emplace_back(EMBEDDER_POLICY, embedderPolicy);
+  return response;
+}
+
+HTTPResponse HTTPResponse::isolated() const {
+  if (!header(EMBEDDER_POLICY).empty()) {
+    return *this;
+  }
+  HTTPResponse response = embedding("require-corp");
+  response._headers.emplace_back("Cross-Origin-Opener-Policy", "same-origin");
+  return response;
 }
 
 std::string HTTPResponse::text() const {

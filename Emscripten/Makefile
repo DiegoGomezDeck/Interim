@@ -3,7 +3,9 @@
 # browser host (InterimEmscripten) and the page.
 #
 #   make MODE=release                              the page, in build/InterimEmscripten/release/app/ (room.html, and
-#                                                  index.html, the launcher, with runs/ and rooms/ and their index.json, and roms/)
+#                                                  index.html, the launcher, with runs/ and rooms/ and their index.json, and roms/),
+#                                                  and the page's wasm with threads (InterimAppEmscriptenThreads.js), for
+#                                                  the Altos of a room's cable where the server isolates the page
 #   make MODE=release tests                        the browser test programs (test/browser/*.cpp) and the host's
 #                                                  doctest suite (test/unit and the tests of the shared host and
 #                                                  runs code, cpp/InterimTests/src/host and src/shared), for
@@ -79,14 +81,21 @@ ifeq ($(PLATFORM),wasm)
   UNIT_TEST_SOURCES := $(filter-out $(THREAD_TEST_SOURCES),$(UNIT_TEST_SOURCES))
 endif
 
-OBJ_DIR := $(BUILD_DIR)/obj
+OBJ_DIR         := $(BUILD_DIR)/obj
+THREADS_OBJ_DIR := $(BUILD_DIR)/threads/obj
 
 WASM_FLAGS   := $(PAGE_FLAGS) -fwasm-exceptions -sUSE_ZLIB=1
 WASM_LDFLAGS := -lembind -sDYNAMIC_EXECUTION=0 -fwasm-exceptions -sUSE_ZLIB=1 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1MB $(BROWSER_FLAGS) $(MODE_FLAGS)
 
-WASM_FLAGS_STAMP := $(BUILD_DIR)/flags
-UNIT_FLAGS_STAMP := $(UNIT_BUILD_DIR)/flags
+THREADS_FLAGS   := -pthread
+THREADS_LDFLAGS := -sDEFAULT_PTHREAD_STACK_SIZE=1MB -Wno-pthreads-mem-growth \
+                   -sINCOMING_MODULE_JS_API=onRuntimeInitialized,mainScriptUrlOrBlob
+
+WASM_FLAGS_STAMP    := $(BUILD_DIR)/flags
+THREADS_FLAGS_STAMP := $(BUILD_DIR)/threads/flags
+UNIT_FLAGS_STAMP    := $(UNIT_BUILD_DIR)/flags
 $(call stampFlags,$(WASM_FLAGS_STAMP),$(CXX) $(WASM_FLAGS) $(TEST_FLAGS) $(WASM_LDFLAGS))
+$(call stampFlags,$(THREADS_FLAGS_STAMP),$(CXX) $(WASM_FLAGS) $(THREADS_FLAGS) $(WASM_LDFLAGS) $(THREADS_LDFLAGS))
 $(call stampFlags,$(UNIT_FLAGS_STAMP),$(UNIT_CXX) $(PAGE_FLAGS) $(TEST_FLAGS) $(UNIT_FLAGS) $(UNIT_LDFLAGS))
 
 BROWSER_TEST_SOURCES := $(wildcard $(BROWSER_TEST_DIR)/*.cpp)
@@ -98,6 +107,8 @@ LIB_OBJECTS          := $(foreach s,$(CORE_SOURCES) $(SHARED_CODE_SOURCES) $(PLA
 BROWSER_TEST_OBJECTS := $(foreach s,$(BROWSER_TEST_SOURCES),$(call wasmObject,$(s)))
 APP_OBJECTS          := $(foreach s,$(APP_SOURCES),$(call wasmObject,$(s)))
 APP_JS               := $(BUILD_DIR)/app/InterimAppEmscripten.js
+THREADS_OBJECTS      := $(patsubst $(OBJ_DIR)/%,$(THREADS_OBJ_DIR)/%,$(LIB_OBJECTS) $(APP_OBJECTS))
+THREADS_APP_JS       := $(BUILD_DIR)/app/InterimAppEmscriptenThreads.js
 APP_FILES            := $(patsubst $(APP_DIR)/html/%,$(BUILD_DIR)/app/%,$(shell find $(APP_DIR)/html -type f))
 RUN_FILES            := $(wildcard $(RUNS_DIR)/*.json)
 APP_RUN_FILES        := $(patsubst $(RUNS_DIR)/%,$(BUILD_DIR)/app/runs/%,$(RUN_FILES))
@@ -145,7 +156,7 @@ UNIT_OBJECTS := $(foreach s,$(UNIT_SOURCES),$(call unitObject,$(s)))
 
 .PHONY: app pictures roms lib tests unit-test $(STALE_FILES)
 
-app: $(APP_JS) $(APP_FILES) $(APP_RUN_FILES) $(APP_ROOM_FILES) $(APP_HELP_FILES) $(APP_ENTRY_PICTURES) $(RUN_LIST) $(ROOM_LIST) pictures roms
+app: $(APP_JS) $(THREADS_APP_JS) $(APP_FILES) $(APP_RUN_FILES) $(APP_ROOM_FILES) $(APP_HELP_FILES) $(APP_ENTRY_PICTURES) $(RUN_LIST) $(ROOM_LIST) pictures roms
 
 pictures: $(APP_SCREENSHOT_FILES) $(SCREENSHOT_LIST) $(APP_BACKGROUND_FILES) $(STALE_BACKGROUNDS)
 
@@ -158,6 +169,10 @@ tests: app $(BROWSER_TESTS) $(UNIT_TESTS)
 $(APP_JS): $(APP_OBJECTS) $(LIB) $(WASM_FLAGS_STAMP) Makefile
 	@mkdir -p $(@D)
 	$(CXX) $(APP_OBJECTS) $(LIB) $(WASM_LDFLAGS) $(APP_LDFLAGS) -o $@
+
+$(THREADS_APP_JS): $(THREADS_OBJECTS) $(THREADS_FLAGS_STAMP) Makefile
+	@mkdir -p $(@D)
+	$(CXX) $(THREADS_OBJECTS) $(THREADS_FLAGS) $(WASM_LDFLAGS) $(THREADS_LDFLAGS) $(APP_LDFLAGS) -o $@
 
 $(BUILD_DIR)/app/%: $(APP_DIR)/html/%
 	@mkdir -p $(@D)
@@ -225,6 +240,14 @@ $(OBJ_DIR)/%.o: %.cpp $(WASM_FLAGS_STAMP)
 	@mkdir -p $(@D)
 	$(CXX) $(WASM_FLAGS) -c $< -o $@
 
+$(THREADS_OBJ_DIR)/cpp/%.o: $(CPP_DIR)/%.cpp $(THREADS_FLAGS_STAMP)
+	@mkdir -p $(@D)
+	$(CXX) $(WASM_FLAGS) $(THREADS_FLAGS) -c $< -o $@
+
+$(THREADS_OBJ_DIR)/%.o: %.cpp $(THREADS_FLAGS_STAMP)
+	@mkdir -p $(@D)
+	$(CXX) $(WASM_FLAGS) $(THREADS_FLAGS) -c $< -o $@
+
 .SECONDARY: $(BROWSER_TEST_OBJECTS)
 
 
@@ -243,4 +266,4 @@ $(UNIT_BUILD_DIR)/obj/%.o: %.cpp $(UNIT_FLAGS_STAMP)
 	@mkdir -p $(@D)
 	$(UNIT_CXX) $(PAGE_FLAGS) $(TEST_FLAGS) $(UNIT_FLAGS) -c $< -o $@
 
--include $(UNIT_OBJECTS:.o=.d) $(LIB_OBJECTS:.o=.d) $(BROWSER_TEST_OBJECTS:.o=.d) $(APP_OBJECTS:.o=.d)
+-include $(UNIT_OBJECTS:.o=.d) $(LIB_OBJECTS:.o=.d) $(BROWSER_TEST_OBJECTS:.o=.d) $(APP_OBJECTS:.o=.d) $(THREADS_OBJECTS:.o=.d)

@@ -18,6 +18,14 @@ namespace {
 
   };
 
+  class NotIsolatedRoute : public Route {
+  public:
+    HTTPResponse respond(const HTTPRequest& request, const Serve& serve, const RouteGate&) const override {
+      return serve(request).embedding("unsafe-none");
+    }
+
+  };
+
   class HeldRoute : public Route {
   public:
     HTTPResponse respond(const HTTPRequest& request, const Serve& serve, const RouteGate& gate) const override {
@@ -43,6 +51,10 @@ std::shared_ptr<Route> Route::fulfill(int status, const std::string& contentType
 
 std::shared_ptr<Route> Route::notFound() {
   return fulfill(404, "", "");
+}
+
+std::shared_ptr<Route> Route::withoutIsolation() {
+  return std::make_shared<NotIsolatedRoute>();
 }
 
 std::shared_ptr<Route> Route::held() {

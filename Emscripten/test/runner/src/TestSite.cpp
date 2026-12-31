@@ -101,7 +101,7 @@ HTTPResponse TestSite::answer(const HTTPRequest& request) {
     _answering++;
     route = routeOf(request);
   }
-  const HTTPResponse response = route == nullptr ? serve(request) : route->respond(request, [this](const HTTPRequest& served) { return serve(served); }, _gate);
+  const HTTPResponse response = (route == nullptr ? serve(request) : route->respond(request, [this](const HTTPRequest& served) { return serve(served); }, _gate)).isolated();
   std::lock_guard<std::mutex> lock(_mutex);
   _answering--;
   _lastAnswered = std::chrono::steady_clock::now();

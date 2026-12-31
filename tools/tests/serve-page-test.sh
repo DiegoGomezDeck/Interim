@@ -52,6 +52,9 @@ assertEquals "200" "$(answerTo "")" "serve-page serves the folder it is given"
 assertEquals "first build" "$(cat "${WORK}/body" 2>&1)" "serve-page serves the page's index.html"
 assertEquals "no-cache" "$(header Cache-Control)" "serve-page makes the browser ask before it uses its copy of a file"
 
+assertEquals "same-origin require-corp" "$(header Cross-Origin-Opener-Policy) $(header Cross-Origin-Embedder-Policy)" \
+   "serve-page isolates the page from other origins, which browsers ask for to let it share memory among its threads"
+
 SERVED_AT="$(header Last-Modified)"
 assertEquals "304" "$(answerTo "" -H "If-Modified-Since: ${SERVED_AT}")" "serve-page sends no file again that has not changed"
 assertEquals "no-cache" "$(header Cache-Control)" "serve-page makes the browser ask again after a file that has not changed"

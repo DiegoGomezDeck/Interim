@@ -213,7 +213,7 @@ and fail on any error a page throws, when they are installed (on Linux `apt-get 
 
 The build copies `resources/roms/`, the ROM images written for Interim, beside `runs/`. The ROMs of Xerox and the disks are never built in: `serve-wasm.sh` links the checkout's `resources/restricted` into the served
 build folder as `restricted/`. `tools/serve-page.py` serves that folder with `Cache-Control: no-cache`: the browser asks
-before it uses its copy of a file, and gets the file again only if it has changed.
+before it uses its copy of a file, and gets the file again only if it has changed. It also isolates the page, for the threads of a room's cable (see "Rooms").
 
 ## Runs
 
@@ -738,7 +738,7 @@ with no cable has a lane, and so a Worker, of its own, with its own pacer, so ea
 Alto runs at real time as long as the device has a core for it; the Altos on the room's cable, when a room says a
 `hostAddress`, share one lane, and one Worker runs them as one `CableLane` (`cpp/InterimHost`, chosen by
 `LaneTurns`): plugged into the room's `EthernetHub`, in turns of 1000 microcycles, with one pacer, so all run at one
-speed. Measured in
+speed. Where the server isolates the page (see "Threads"), that Worker has the help of others, up to one for each Alto and for each core. Measured in
 headless Chrome on 4 cores, over the first 60 s: the runs `music` and `xmsmall` in one room, 1.00× for both
 Altos (0.93× on the page's one thread before), `smalltalks.json`, with three Altos then, 1.00× for each (0.67× before). A room of more Altos than the device
 has cores falls below real time again, each Alto on its own, and its card shows it in red.
@@ -753,8 +753,13 @@ has cores falls below real time again, each Alto on its own, and its card shows 
 - Frames (`PostedDisplay_Emscripten`): at the end of a frame the machine paints
   its screen as RGBA into an `ArrayBuffer` and posts it to the page as a transferable, so no copy crosses threads; the
   page puts it on the machine's canvas and posts the buffer back. Each machine has two buffers: when neither is back,
-  the Worker skips painting that frame, so frames go no faster than the page draws them, at the display's rate. No
-  `SharedArrayBuffer`, so the page needs no COOP/COEP headers.
+  the Worker skips painting that frame, so frames go no faster than the page draws them, at the display's rate.
+- Threads: the Altos of a cable take each turn at once with `AltoThreads` (`cpp/InterimHost`), whose threads are Web Workers that share the memory of the lane's one. A browser
+  shares memory (`SharedArrayBuffer`) only with a page that is isolated from other sites, one served with the headers `Cross-Origin-Opener-Policy: same-origin` and
+  `Cross-Origin-Embedder-Policy: require-corp`, its scripts too: `tools/serve-page.py` sends them, and any other server has to. The build makes the wasm twice, `InterimAppEmscripten.js` and, with
+  `-pthread`, `InterimAppEmscriptenThreads.js`. `room.html` names `threads` the Worker of a lane of two or more Altos if the page is isolated (`crossOriginIsolated`) and the browser shares memory, and that Worker loads the second one. With no
+  headers, or if the second one does not load, it loads the first, and the Altos take their turns one after another. The page itself and the Altos with no cable
+  always use the first.
 - Input: the page listens on `#roomScreens`, takes (prevents the
   browser's default of) what an Alto takes (`takesKey`, `takesMouseButton`, never the paste shortcut,
   `isPasteShortcut`, nor a key pressed with Command down, as on iOS) and posts each key, button, move and paste to the Worker of the focused Alto, whose
