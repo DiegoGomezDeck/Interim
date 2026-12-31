@@ -83,6 +83,10 @@ private:
 
   std::vector<DeviceLight> lightsOfTheDrawing() const;
 
+  std::vector<HelpPlace> helpPlacesOfTheWiring() const;
+
+  std::vector<HelpPlace> helpPlacesOfTheAltos() const;
+
   static bool showsTheHardware(RoomStop stop);
 
   bool showsTheWholeRoom(RoomStop stop) const;

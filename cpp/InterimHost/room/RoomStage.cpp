@@ -613,16 +613,47 @@ std::vector<TypingPlace> RoomStage::typingPlaces() const {
   return places;
 }
 
-std::vector<HelpPlace> RoomStage::helpPlaces() const {
+std::vector<HelpPlace> RoomStage::helpPlacesOfTheWiring() const {
+  std::vector<HelpPlace> places;
+  const RoomSchematic    wired = schematic();
+  for (const PageRect& name : wired.cableName()) {
+    places.push_back(HelpPlace::ethernetAt(name));
+  }
+  for (const PlacedDevice& device : wired.devices()) {
+    places.push_back(HelpPlace::deviceAt(device.device(), device.frame()));
+  }
+  for (const DrawnDevice& device : drawnDevices()) {
+    if (device.device().fitsOnARack()) {
+      places.push_back(HelpPlace::deviceAt(device.device(), device.withItsName()));
+    }
+  }
+  return places;
+}
+
+std::vector<HelpPlace> RoomStage::helpPlacesOfTheAltos() const {
   std::vector<HelpPlace> places;
   if (!drawsAltosAt(_stop)) {
     return places;
   }
+  const RoomWiring      wiring = wiringAt(_stop);
   const ScreenPlacement placed = placement();
   for (int machine : placed.machines()) {
-    const PageRect& body = placed.framesOf(machine).body();
-    places.push_back(HelpPlace::mouseIn(body));
-    places.push_back(HelpPlace::keyboardIn(body));
+    const AltoFrames& frames = placed.framesOf(machine);
+    if (hasDover(wiring, machine)) {
+      places.push_back(HelpPlace::deviceAt(DOVER, doverPlaceOf(frames).besideTheAlto()));
+    }
+    if (_portrait == AltoPortrait::WHOLE) {
+      places.push_back(HelpPlace::firstDriveAt(AltoDrawing::firstDriveIn(frames.base(), wiring.hasDrawnDevices() && !devicesInTheCabinetOf(machine).empty())));
+    }
+    places.push_back(HelpPlace::mouseIn(frames.body()));
+    places.push_back(HelpPlace::keyboardIn(frames.body()));
   }
+  return places;
+}
+
+std::vector<HelpPlace> RoomStage::helpPlaces() const {
+  std::vector<HelpPlace>       places  = helpPlacesOfTheWiring();
+  const std::vector<HelpPlace> ofAltos = helpPlacesOfTheAltos();
+  places.insert(places.end(), ofAltos.begin(), ofAltos.end());
   return places;
 }

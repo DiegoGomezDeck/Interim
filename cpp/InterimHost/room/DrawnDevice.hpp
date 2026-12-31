@@ -27,6 +27,8 @@ public:
 
   const PageRect& name() const;
 
+  PageRect withItsName() const;
+
   double nameSize() const;
 
 };

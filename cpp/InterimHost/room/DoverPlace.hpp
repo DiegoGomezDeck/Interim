@@ -65,6 +65,8 @@ public:
 
   PageRect frame() const;
 
+  PageRect besideTheAlto() const;
+
   DrawnDevice drawn(const AltoDevice& dover) const;
 
   std::vector<DrawnBox> boxes() const;

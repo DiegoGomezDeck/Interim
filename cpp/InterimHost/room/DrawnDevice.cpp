@@ -2,6 +2,8 @@
 
 #include "room/DeviceLetters.hpp"
 
+#include <algorithm>
+
 
 DrawnDevice::DrawnDevice(const AltoDevice& device, const PageRect& frame, const PageRect& name) :
   _device(device),
@@ -30,6 +32,12 @@ const PageRect& DrawnDevice::frame() const {
 
 const PageRect& DrawnDevice::name() const {
   return _name;
+}
+
+PageRect DrawnDevice::withItsName() const {
+  const double left = std::min(_frame.minX(), _name.minX());
+  const double top  = std::min(_frame.minY(), _name.minY());
+  return PageRect(left, top, std::max(_frame.maxX(), _name.maxX()) - left, std::max(_frame.maxY(), _name.maxY()) - top);
 }
 
 double DrawnDevice::nameSize() const {

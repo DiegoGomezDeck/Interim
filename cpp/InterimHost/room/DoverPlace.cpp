@@ -62,6 +62,12 @@ PageRect DoverPlace::frame() const {
   return PageRect(_alto.body().minX(), _alto.group().maxY() - height, width, height);
 }
 
+PageRect DoverPlace::besideTheAlto() const {
+  const PageRect place = frame();
+  const double   end   = isUnder() ? place.maxX() : std::min(place.maxX(), _alto.body().minX());
+  return PageRect(place.minX(), place.minY(), end - place.minX(), place.height());
+}
+
 PageRect DoverPlace::nameIn(const PageRect& frame) const {
   const double scale  = frame.width() / WIDTH;
   const double height = DrawnDevice::nameHeightFor(_unit > LARGE_FROM || isUnder() ? LARGE_NAME : SMALL_NAME);

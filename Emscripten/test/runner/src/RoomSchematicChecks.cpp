@@ -34,7 +34,7 @@ void RoomSchematicChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testShowsTheSheetsOfTheDover(report); });
   checks.add([this](Report& report) { testShowsTheHyTypeTyping(report); });
   checks.add([this](Report& report) { testLightsTheTransceivers(report); });
-  checks.add([this](Report& report) { testOpensTheHelpOfTheDrawnKeyboardAndMouse(report); });
+  checks.add([this](Report& report) { testOpensTheHelpOfWhatIsDrawn(report); });
 }
 
 std::unique_ptr<Room> RoomSchematicChecks::roomOf(const std::string& json, const Device& device) const {
@@ -442,7 +442,7 @@ void RoomSchematicChecks::testLightsEachDeviceAtWork(Report& report) const {
   room->checkNoPageErrors(report);
 }
 
-void RoomSchematicChecks::testOpensTheHelpOfTheDrawnKeyboardAndMouse(Report& report) const {
+void RoomSchematicChecks::testOpensTheHelpOfWhatIsDrawn(Report& report) const {
   const std::string touched = R"js(() => ({
     panel: document.getElementById('roomPanel').checkVisibility(),
     using: document.getElementById('roomUse').open,
@@ -451,19 +451,34 @@ void RoomSchematicChecks::testOpensTheHelpOfTheDrawnKeyboardAndMouse(Report& rep
     focused: Module.roomFocused(),
     keyboard: document.activeElement.id
   }))js";
+  struct Touch {
+    std::string portrait;
+    std::string label;
+    JSON        open;
+  };
+  const std::vector<Touch> touches = {
+    { "0", "About the Ethernet", JSON::array({ "ethernet: Ethernet" }) },
+    { "0", "About the Trident T-300", JSON::array({ "disks: Disks" }) },
+    { "0", "About the Dover", JSON::array({ "printers: Printed sheets" }) },
+    { "1", "How to use the mouse", JSON::array({ "mouse: Mouse", "mouse: With your fingers" }) },
+    { "1", "How to use the keyboard", JSON::array({ "keyboard: Keyboard" }) },
+    { "1", "About the Trident T-300", JSON::array({ "disks: Disks" }) },
+    { "2", "About the Dover", JSON::array({ "printers: Printed sheets" }) },
+    { "2", "About the Diablo", JSON::array({ "disks: Disks" }) },
+  };
   for (const Device& device : { Device::window(1440, 900), Device::IPHONE_15_PORTRAIT }) {
     const auto room = roomOf(WIRED, device);
-    openTheAppearance(*room);
-    const JSON onlyScreens = room->page().evaluate("() => document.querySelectorAll('#helpPlaces button').length");
-    room->page().click("#roomAltos label:has([value='1'])");
-    for (const std::string& part : { "mouse", "keyboard" }) {
+    for (const Touch& touch : touches) {
+      openTheAppearance(*room);
+      room->page().click("#roomAltos label:has([value='" + touch.portrait + "'])");
+      room->page().waitForTimeout(MOVE_MILLIS);
       room->page().click("#closeRoomPanel");
       room->page().waitForTimeout(MOVE_MILLIS);
-      room->page().click("#helpPlaces button[aria-label='How to use the " + part + "']:nth-last-of-type(-n+2)");
+      room->page().evaluate("() => { const buttons = Array.from(document.querySelectorAll('#helpPlaces button')); const last = buttons.filter(button => button.title === '" + touch.label + "').pop(); buttons.forEach(button => button.toggleAttribute('data-touched', button === last)); }");
+      room->page().click("#helpPlaces [data-touched]");
       const JSON shown = room->page().evaluate(touched);
-      const JSON open  = part == "mouse" ? JSON::array({ "mouse: Mouse", "mouse: With your fingers" }) : JSON::array({ "keyboard: Keyboard" });
-      report.check("room: on the " + device.name() + ", touching the drawn " + part + " of the Alto without the focus opens the panel at its help, and the focus and the keyboard stay where they were",
-                   onlyScreens == JSON(0) && shown == JSON::object({ { "panel", true }, { "using", true }, { "open", open }, { "inSight", true }, { "focused", 0 }, { "keyboard", "roomScreens" } }), JSON::array({ onlyScreens, shown }).stringify());
+      report.check("room: on the " + device.name() + ", with the Altos drawn as " + touch.portrait + ", touching " + touch.label + " opens the panel at its help, and the focus and the keyboard stay where they were",
+                   shown == JSON::object({ { "panel", true }, { "using", true }, { "open", touch.open }, { "inSight", true }, { "focused", 0 }, { "keyboard", "roomScreens" } }), shown.stringify());
     }
     room->checkNoPageErrors(report);
   }

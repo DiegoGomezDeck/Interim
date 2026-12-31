@@ -268,13 +268,21 @@ TEST_CASE("The general help is parts that fold, with only the first one, the key
   CHECK(matchesOf("(<details)", text).size() == matchesOf("(<summary>)", text).size());
 }
 
-TEST_CASE("The general help has the part that each thing on the desk of a drawn Alto opens, in the web and in the iOS app") {
+static std::vector<HelpPlace> everyHelpPlace() {
+  const PageRect         rect(0, 0, 490, 600);
+  std::vector<HelpPlace> places = { HelpPlace::keyboardIn(rect), HelpPlace::mouseIn(rect), HelpPlace::firstDriveAt(rect), HelpPlace::ethernetAt(rect) };
+  for (DeviceKind kind : { DeviceKind::AUDIO_DAC, DeviceKind::LOUDSPEAKER, DeviceKind::DOVER, DeviceKind::HYTYPE, DeviceKind::SECOND_DIABLO, DeviceKind::TRIDENT_T80, DeviceKind::TRIDENT_T300 }) {
+    places.push_back(HelpPlace::deviceAt(AltoDevice(kind, "device"), rect));
+  }
+  return places;
+}
+
+TEST_CASE("The general help has the part that each drawn thing opens, in the web and in the iOS app") {
   const std::string text = folder(HELP).text("using-interim.html");
-  const PageRect    body(0, 0, 490, 600);
-  for (const HelpPlace& part : { HelpPlace::keyboardIn(body), HelpPlace::mouseIn(body) }) {
-    const std::string section = " data-section=\"" + part.section() + "\"";
+  for (const HelpPlace& place : everyHelpPlace()) {
+    const std::string section = " data-section=\"" + place.section() + "\"";
     for (const std::string& host : { "onlyWeb", "onlyIOS" }) {
-      INFO(part.section() << " " << host);
+      INFO(place.section() << " " << host);
       CHECK((text.find("<details" + section) != std::string::npos || text.find("<details class=\"" + host + "\"" + section) != std::string::npos));
     }
   }

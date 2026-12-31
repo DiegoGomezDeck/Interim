@@ -233,6 +233,21 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertTrue(_stage->focused() == focused);
 }
 
+- (void)testAsksForTheHelpOfTheCableAndOfTheDeviceTouched {
+  NSMutableArray<NSString*>* asked = [NSMutableArray array];
+  _view.helpPlacesView.helpListener = ^(NSString* section) {
+    [asked addObject:section];
+  };
+  [self wireTheRoom];
+  [_view layoutIfNeeded];
+  NSArray<UIButton*>* buttons = _view.helpPlacesView.buttons;
+  XCTAssertEqualObjects([buttons valueForKey:@"accessibilityLabel"], (@[@"About the Ethernet", @"About the Dover", @"About the HyType"]));
+  for (UIButton* button in buttons) {
+    [button sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  }
+  XCTAssertEqualObjects(asked, (@[@"ethernet", @"printers", @"printers"]));
+}
+
 - (void)testTakesATouchOnTheDrawnKeyboardFromTheTapOfTheRoomAndOnlyThere {
   TouchOnAView* touch = [[TouchOnAView alloc] init];
   _view.portrait      = AltoPortrait::WITH_KEYBOARD;
