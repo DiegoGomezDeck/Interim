@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>The Xerox Alto II in 3D</title>
+    <title>The Xerox Alto and its printers in 3D</title>
     <style>
       html, body { height: 100%; margin: 0; background: #d9d6cf; color: #26241f; font: 16px system-ui, sans-serif; }
       body { display: flex; flex-direction: column; }
@@ -14,26 +14,36 @@
       footer { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 12px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background: #f3f1ec; }
       button { min-height: 44px; padding: 8px 14px; border: 1px solid #8a857a; border-radius: 6px; background: #fff; color: inherit; font: inherit; }
       button[aria-pressed="true"] { background: #26241f; color: #fff; }
+      [role="group"] { display: flex; flex-wrap: wrap; gap: 8px; }
       a { color: inherit; }
     </style>
     <script type="module" src="model-viewer.min.js"></script>
   </head>
   <body>
     <main>
-      <model-viewer alt="A Xerox Alto II with its monitor, keyboard, mouse and keyset" camera-controls auto-rotate camera-orbit="-35deg 72deg auto" shadow-intensity="1" tone-mapping="neutral"></model-viewer>
+      <model-viewer camera-controls auto-rotate camera-orbit="-35deg 72deg auto" shadow-intensity="1" tone-mapping="neutral"></model-viewer>
       <p role="status"></p>
     </main>
     <footer>
-      <button aria-pressed="false" data-model="alto-ii-textures">Textures</button>
-      <button aria-pressed="false" data-model="alto-ii-colors">Plain colors</button>
-      <span>The Xerox Alto II, to scale. Drag to turn it, scroll or pinch to zoom.</span>
+      <div role="group" aria-label="Machine">
+        <button aria-pressed="true"  data-machine="alto-ii" data-name="The Xerox Alto II" data-shows="A Xerox Alto II with its monitor, keyboard, mouse and keyset">Alto II</button>
+        <button aria-pressed="false" data-machine="hytype"  data-name="The Diablo HyType I, the daisy wheel printer of the Alto" data-shows="A Diablo HyType I printer in its cover, with a sheet of paper">HyType printer</button>
+        <button aria-pressed="false" data-machine="dover"   data-name="The Dover, the laser printer that the Altos shared" data-shows="A Dover laser printer with its paper feeder and its receiving tray">Dover printer</button>
+      </div>
+      <div role="group" aria-label="Look">
+        <button aria-pressed="true"  data-look="textures">Textures</button>
+        <button aria-pressed="false" data-look="colors">Plain colors</button>
+      </div>
+      <span><span data-words></span>, to scale. Drag to turn it, scroll or pinch to zoom.</span>
       <a href="https://github.com/DiegoGomezDeck/Interim/tree/main/models">About the model</a>
       <a href="https://github.com/DiegoGomezDeck/Interim">Interim, an Alto emulator</a>
     </footer>
     <script>
       const viewer    = document.querySelector("model-viewer");
       const status    = document.querySelector("[role=status]");
-      const buttons   = document.querySelectorAll("button");
+      const machines  = Array.from(document.querySelectorAll("[data-machine]"));
+      const looks     = Array.from(document.querySelectorAll("[data-look]"));
+      const words     = document.querySelector("[data-words]");
       const addresses = new Map();
 
       async function unpack(model) {
@@ -52,12 +62,16 @@
         return addresses.get(model);
       }
 
-      function press(pressed) {
-        buttons.forEach(button => button.setAttribute("aria-pressed", button === pressed));
+      function press(pressed, group) {
+        group.forEach(button => button.setAttribute("aria-pressed", button === pressed));
       }
 
-      function isPressed(button) {
-        return button.getAttribute("aria-pressed") === "true";
+      function pressedOf(group) {
+        return group.find(button => button.getAttribute("aria-pressed") === "true");
+      }
+
+      function chosenModel() {
+        return pressedOf(machines).dataset.machine + "-" + pressedOf(looks).dataset.look;
       }
 
       async function outcomeOf(model) {
@@ -69,11 +83,14 @@
         }
       }
 
-      async function show(button) {
-        press(button);
+      async function showChosen() {
+        const model   = chosenModel();
+        const machine = pressedOf(machines).dataset;
+        words.textContent  = machine.name;
         status.textContent = "Loading the model…";
-        const { address, notice } = await outcomeOf(button.dataset.model);
-        if (!isPressed(button)) {
+        viewer.setAttribute("alt", machine.shows);
+        const { address, notice } = await outcomeOf(model);
+        if (model !== chosenModel()) {
           return;
         }
         status.textContent = notice;
@@ -82,8 +99,21 @@
         }
       }
 
-      buttons.forEach(button => button.addEventListener("click", () => show(button)));
-      show(buttons[0]);
+      function chooseMachine(button) {
+        press(button, machines);
+        history.replaceState(null, "", "#" + button.dataset.machine);
+        showChosen();
+      }
+
+      function chooseLook(button) {
+        press(button, looks);
+        showChosen();
+      }
+
+      machines.forEach(button => button.addEventListener("click", () => chooseMachine(button)));
+      looks.forEach(button => button.addEventListener("click", () => chooseLook(button)));
+      press(machines.find(button => "#" + button.dataset.machine === location.hash) || machines[0], machines);
+      showChosen();
     </script>
   </body>
 </html>

@@ -22,7 +22,9 @@ The textures are drawn by the program: the paint, the metal, the wear and the bo
 
 ## The Diablo HyType I printer
 
-![The HyType I without its cover, with a sheet in its platen, and with its cover](hytype.png)
+[![The HyType I without its cover, with a sheet in its platen, and with its cover](hytype.png)](https://diegogomezdeck.github.io/Interim/alto-3d/#hytype)
+
+**[Turn it in your browser](https://diegogomezdeck.github.io/Interim/alto-3d/#hytype)**.
 
 The daisy wheel printer of the Alto, on which Gypsy printed: Diablo's model 1200, to scale, with and without its cover.
 
@@ -49,7 +51,9 @@ The measures are those of Diablo's *Model 1200 HyType I Printer Maintenance Manu
 
 ## The Dover printer
 
-![The Dover from its paper feeder, at the right, and from its receiving tray, at the left, with a sheet coming out](dover.png)
+[![The Dover from its paper feeder, at the right, and from its receiving tray, at the left, with a sheet coming out](dover.png)](https://diegogomezdeck.github.io/Interim/alto-3d/#dover)
+
+**[Turn it in your browser](https://diegogomezdeck.github.io/Interim/alto-3d/#dover)**.
 
 The laser printer that the Altos shared over the Ethernet, to scale, from outside: Xerox built it on the mechanism of its 7000 copier.
 
@@ -75,7 +79,7 @@ The program is the original, and the Blender files come out of it: a change made
 | Command | What it does |
 |---|---|
 | `./build-models.sh` | Builds the six Blender files, and leaves each one as USDZ (Mac, iPad and iPhone) and as GLB (the web and most 3D programs) in `build/models/` |
-| `./build-alto-viewer.sh` | Makes the page that shows the model in a browser, in `build/sites/alto-3d/`: the Blender files of this folder as GLB, compressed, with [`viewer/index.html`](viewer/index.html) and Google's [model-viewer](https://modelviewer.dev), which it downloads |
+| `./build-alto-viewer.sh` | Makes the page that shows the models in a browser, in `build/sites/alto-3d/`: the Blender files of this folder as GLB, compressed, with [`viewer/index.html`](viewer/index.html) and Google's [model-viewer](https://modelviewer.dev), which it downloads |
 | `./test-models.sh` | Runs the tests of the program |
 
 They need Python 3.13, and not Blender: the first time they download Blender's library for Python, from 250 to 430 MB. It does not exist for Macs with Intel.

@@ -4,11 +4,12 @@
 #include "TestSite.hpp"
 
 const std::string AltoViewerChecks::ADDRESS  = "/alto-3d/index.html";
-const std::string AltoViewerChecks::TEXTURES = "[data-model='alto-ii-textures']";
-const std::string AltoViewerChecks::COLORS   = "[data-model='alto-ii-colors']";
+const std::string AltoViewerChecks::TEXTURES = "[data-look=textures]";
+const std::string AltoViewerChecks::COLORS   = "[data-look=colors]";
+const std::string AltoViewerChecks::DOVER    = "[data-machine=dover]";
 const std::string AltoViewerChecks::SHOWS    = "model => { const source = document.querySelector('model-viewer').getAttribute('src'); return source !== null && fetch(source).then(response => response.text()).then(text => text === model); }";
 const std::string AltoViewerChecks::TELLS    = "status => document.querySelector('[role=status]').textContent === status";
-const std::string AltoViewerChecks::PRESSED  = "() => Array.from(document.querySelectorAll('button[aria-pressed=true]')).map(button => button.dataset.model)";
+const std::string AltoViewerChecks::PRESSED  = "() => Array.from(document.querySelectorAll('button[aria-pressed=true]')).map(button => button.dataset.machine || button.dataset.look)";
 const std::string AltoViewerChecks::LAYOUT   = R"js(() => ({
   overflows: document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight,
   model:     document.querySelector('model-viewer').getBoundingClientRect().height / innerHeight,
@@ -23,6 +24,8 @@ AltoViewerChecks::AltoViewerChecks(const BrowserTests& tests) :
 void AltoViewerChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testTheModelWithTexturesOpensFirst(report); });
   checks.add([this](Report& report) { testAButtonChangesTheModel(report); });
+  checks.add([this](Report& report) { testEachMachineHasItsModel(report); });
+  checks.add([this](Report& report) { testAnAddressOpensItsMachine(report); });
   checks.add([this](Report& report) { testTheLastButtonPressedWins(report); });
   checks.add([this](Report& report) { testAModelThatDoesNotLoadIsTold(report); });
   checks.add([this](Report& report) { testThePageFitsAPhone(report); });
@@ -32,13 +35,16 @@ std::shared_ptr<Route> AltoViewerChecks::viewerPage() const {
   return Route::fulfill(200, "text/html", TestSite::readFile(_tests.build().build() + "/../../../models/viewer/index.html"));
 }
 
-std::unique_ptr<Page> AltoViewerChecks::open(const std::shared_ptr<Route>& textures, const std::shared_ptr<Route>& colors, const Device& device) const {
+std::unique_ptr<Page> AltoViewerChecks::open(const std::shared_ptr<Route>& textures, const std::shared_ptr<Route>& colors, const Device& device, const std::string& address) const {
   auto page = _tests.newPage(device);
   page->route("**/alto-3d/index.html", viewerPage());
   page->route("**/alto-3d/model-viewer.min.js", Route::fulfill(200, "text/javascript", ""));
   page->route("**/alto-3d/alto-ii-textures.glb.gz", textures);
   page->route("**/alto-3d/alto-ii-colors.glb.gz", colors);
-  page->goTo(ADDRESS);
+  for (const std::string& model : { "hytype-textures", "hytype-colors", "dover-textures", "dover-colors" }) {
+    page->route("**/alto-3d/" + model + ".glb.gz", compressed(model));
+  }
+  page->goTo(address);
   return page;
 }
 
@@ -57,7 +63,7 @@ bool AltoViewerChecks::tells(const Page& page, const std::string& status) {
 void AltoViewerChecks::testTheModelWithTexturesOpensFirst(Report& report) const {
   const auto page = open(compressed("textures"), Route::held());
   report.check("alto viewer: opens the model with textures, unpacked, and its button looks pressed",
-               shows(*page, "textures") && tells(*page, "") && page->evaluate(PRESSED) == JSON::array({ JSON("alto-ii-textures") }), page->evaluate(PRESSED).stringify());
+               shows(*page, "textures") && tells(*page, "") && page->evaluate(PRESSED) == JSON::array({ JSON("alto-ii"), JSON("textures") }), page->evaluate(PRESSED).stringify());
   report.check("alto viewer: no page errors", page->errors().empty(), BrowserTests::json(page->errors()));
 }
 
@@ -66,9 +72,30 @@ void AltoViewerChecks::testAButtonChangesTheModel(Report& report) const {
   shows(*page, "textures");
   page->click(COLORS);
   report.check("alto viewer: Plain colors shows the other model, and only its button looks pressed",
-               shows(*page, "colors") && page->evaluate(PRESSED) == JSON::array({ JSON("alto-ii-colors") }), page->evaluate(PRESSED).stringify());
+               shows(*page, "colors") && page->evaluate(PRESSED) == JSON::array({ JSON("alto-ii"), JSON("colors") }), page->evaluate(PRESSED).stringify());
   page->click(TEXTURES);
   report.check("alto viewer: Textures shows the first model again", shows(*page, "textures"), page->evaluate(PRESSED).stringify());
+}
+
+void AltoViewerChecks::testEachMachineHasItsModel(Report& report) const {
+  const auto page = open(compressed("textures"), compressed("colors"));
+  shows(*page, "textures");
+  page->click(COLORS);
+  page->click(DOVER);
+  report.check("alto viewer: the button of a machine shows it, in the look chosen before",
+               shows(*page, "dover-colors") && page->evaluate(PRESSED) == JSON::array({ JSON("dover"), JSON("colors") }), page->evaluate(PRESSED).stringify());
+  const std::string words = page->textContent("[data-words]");
+  report.check("alto viewer: the words are those of the machine shown", words.find("Dover") != std::string::npos && words.find("Alto II") == std::string::npos, words);
+  page->click(TEXTURES);
+  report.check("alto viewer: Textures keeps the machine", shows(*page, "dover-textures"), page->evaluate(PRESSED).stringify());
+}
+
+void AltoViewerChecks::testAnAddressOpensItsMachine(Report& report) const {
+  const auto page = open(compressed("textures"), compressed("colors"), Device::window(1280, 800), ADDRESS + "#hytype");
+  report.check("alto viewer: an address that ends in a machine opens it",
+               shows(*page, "hytype-textures") && page->evaluate(PRESSED) == JSON::array({ JSON("hytype"), JSON("textures") }), page->evaluate(PRESSED).stringify());
+  page->click(DOVER);
+  report.check("alto viewer: the address follows the machine shown", shows(*page, "dover-textures") && page->evaluate("() => location.hash") == JSON("#dover"), page->evaluate("() => location.hash").stringify());
 }
 
 void AltoViewerChecks::testTheLastButtonPressedWins(Report& report) const {

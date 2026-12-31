@@ -18,6 +18,7 @@ private:
   static const std::string ADDRESS;
   static const std::string TEXTURES;
   static const std::string COLORS;
+  static const std::string DOVER;
   static const std::string SHOWS;
   static const std::string TELLS;
   static const std::string PRESSED;
@@ -27,7 +28,7 @@ private:
 
   std::shared_ptr<Route> viewerPage() const;
 
-  std::unique_ptr<Page> open(const std::shared_ptr<Route>& textures, const std::shared_ptr<Route>& colors, const Device& device = Device::window(1280, 800)) const;
+  std::unique_ptr<Page> open(const std::shared_ptr<Route>& textures, const std::shared_ptr<Route>& colors, const Device& device = Device::window(1280, 800), const std::string& address = ADDRESS) const;
 
   static std::shared_ptr<Route> compressed(const std::string& model);
 
@@ -38,6 +39,10 @@ private:
   void testTheModelWithTexturesOpensFirst(Report& report) const;
 
   void testAButtonChangesTheModel(Report& report) const;
+
+  void testEachMachineHasItsModel(Report& report) const;
+
+  void testAnAddressOpensItsMachine(Report& report) const;
 
   void testTheLastButtonPressedWins(Report& report) const;
 
