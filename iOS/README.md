@@ -60,13 +60,14 @@ A tap on the title of an Alto opens its card (`AltoCardView`, laid out by `AltoC
 room, translucent, 393 points wide on an iPad, without taking the focus; another tap, or the × at its top left, closes it, as does its Alto losing the focus, and one is open at a time, beside the right panel if that is open too. At its top it shows
 its name and the Alto's status: running, at its speed once a second (in red below real time), or where it halted; under them Larger and Smaller, those that its size offers, Screenshot and Power off. Then come the steps of the
 turn, each command with a Type button that focuses the Alto and types it, the button of the next turn and the commands that no step types; the only Alto of a room has the numbered steps of its help, which the right panel has too. Below, in parts that fold, are
-Printed sheets, if it has a printer, This Alto, with its description, its model, its control RAM, its devices (sound, printer, Ethernet, Trident packs) and the packs in its drives (`InfoText::ofAltoOfARoom`, or `ofAltoWithoutItsHelp`), and Hardware activity, the first of them, as the web shows it: a light blue bar for each group of tasks with its part of the frame, the
+Printed sheets, if it has a printer, This Alto, with its description, its model, its control RAM, its devices (sound, printer, Ethernet, Trident packs) and the packs in its drives (`InfoText::ofAltoOfARoom`, or `ofAltoWithoutItsHelp`; `ThisAltoView` puts `DrivesView` under them), and Hardware activity, the first of them, as the web shows it: a light blue bar for each group of tasks with its part of the frame, the
 read, write and seek lights of each drive and where its heads are, and in Details the cycles each task ran, the emulator's MPC and the Nova PC, and the DAC's samples. Screenshot shares the screen of the Alto as a PNG of 606 x 808, a pixel for each of its points, named after its run
 as on the web (`ShareSheet`): Photos, Files, Copy or another app. `InterimMachine_iOS` keeps its card up to date.
 
 Beside Screenshot the card has Power off / Power on, unless the `power` of its run or machine is `"auto"`. An Alto that is off has a black
 screen with Power on in its middle, whatever its `power` says. Power off asks first (`PowerOffQuestion` of `cpp/InterimHost`), Power on does not: powering it off loses its memory and keeps its packs, its host address and
-its printed pages; the other Altos go on. A room with an Alto off can be saved, one with a halted Alto cannot.
+its printed pages; the other Altos go on. Beside the name of each pack, as on the web, Change… puts in the one of a file (the system's picker) while the Alto goes on running, and Download saves the pack as it is now, with what the Alto wrote, where the same picker says; once
+the pack of drive 0 has changed, Start from it turns that Alto off and on (`Interim_iOS::changePack`, `startAgain`). A file that is not a pack is refused, with its reason, and the pack stays. A room with an Alto off can be saved, one with a halted Alto cannot.
 
 ## Help
 

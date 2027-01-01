@@ -64,6 +64,8 @@ class RoomStage;
 
 - (void)showOverview;
 
+- (void)showTheStage;
+
 - (void)showPaused:(BOOL)paused;
 
 - (void)choosePortrait:(AltoPortrait)portrait;

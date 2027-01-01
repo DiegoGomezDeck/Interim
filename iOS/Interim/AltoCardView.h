@@ -4,6 +4,7 @@
 
 @class ActivityView;
 @class AltoCardView;
+@class DrivesView;
 @class HelpView;
 @class InfoView;
 @class PanelPartView;
@@ -47,6 +48,7 @@ class Speed;
 @property(nonatomic, readonly) ActivityView*        activityView;
 @property(nonatomic, readonly) PrintTrayView*       printTrayView;
 @property(nonatomic, readonly) InfoView*            infoView;
+@property(nonatomic, readonly) DrivesView*          drivesView;
 @property(nonatomic, readonly) NSURL*               screenshotFile;
 @property(nonatomic, weak) id<AltoCardViewDelegate> delegate;
 @property(nonatomic, copy) UIImage* (^screenProvider)(void);

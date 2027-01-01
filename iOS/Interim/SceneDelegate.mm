@@ -8,6 +8,7 @@
 #import "AltoTitleView.h"
 #import "AltoViewController.h"
 #import "AppearanceView.h"
+#import "DrivesView.h"
 #import "HelpPageViewController.h"
 #import "HelpView.h"
 #import "HelpViews.h"
@@ -32,6 +33,7 @@
 #include "RunText.hpp"
 #include "SetupSetting.hpp"
 #include "SetupValues.hpp"
+#include "disk/DiskUnit.hpp"
 #include "files/LocalResourceFiles.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "help/HelpPage.hpp"
@@ -65,6 +67,7 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 static NSString* const SNAPSHOT_FOLDER        = @"Snapshots";
 static NSString* const NOT_SAVED              = @"Not saved";
 static NSString* const NOT_OPENED             = @"Not opened";
+static NSString* const NOT_CHANGED            = @"Drive %ld keeps its pack";
 static NSString* const USING_INTERIM          = @"Using Interim";
 static NSString* const ABOUT_INTERIM          = @"About Interim";
 static NSString* const ENCYCLOPEDIA           = @"Encyclopedia";
@@ -79,9 +82,13 @@ static NSString* stringOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
 }
 
+static DiskUnit unitOf(NSInteger drive) {
+  return drive == 0 ? DiskUnit::DP0 : DiskUnit::DP1;
+}
+
 static const char* const VERSION_FILE = "shared/version.html";
 
-@interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate, HostAddressAlertListener, RoomScreensViewDelegate, HelpViewDelegate, UIDocumentPickerDelegate, StartChoiceDelegate, SaveSnapshotViewControllerDelegate>
+@interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate, HostAddressAlertListener, RoomScreensViewDelegate, HelpViewDelegate, UIDocumentPickerDelegate, StartChoiceDelegate, SaveSnapshotViewControllerDelegate, DrivesViewDelegate>
 @end
 
 @implementation SceneDelegate {
@@ -553,6 +560,7 @@ static const char* const VERSION_FILE = "shared/version.html";
     [titles.lastObject nameTheSnapshot:stringOf(_snapshotName)];
     [cards addObject:_interim->machine(machine)->cardView()];
     [cards.lastObject nameTheSnapshot:stringOf(_snapshotName)];
+    cards.lastObject.drivesView.delegate = self;
     [lights addObject:_interim->machine(machine)->lightsView()];
     [papers addObject:_interim->machine(machine)->paperView()];
   }
@@ -586,6 +594,38 @@ static const char* const VERSION_FILE = "shared/version.html";
   if (_interim != nullptr) {
     _interim->powerOff(machine);
   }
+}
+
+- (int)machineOfDrives:(DrivesView*)drives {
+  int machine = 0;
+  while (_interim->machine(machine)->cardView().drivesView != drives) {
+    machine++;
+  }
+  return machine;
+}
+
+- (void)drives:(DrivesView*)drives didChoose:(NSURL*)file forDrive:(NSInteger)drive {
+  const bool isOutside = [file startAccessingSecurityScopedResource];
+  try {
+    _interim->changePack([self machineOfDrives:drives], unitOf(drive), file.fileSystemRepresentation);
+    [drives showPack:file.lastPathComponent fromFilesInDrive:drive];
+    [_roomScreens showTheStage];
+  }
+  catch (const std::exception& refused) {
+    [self tell:[NSString stringWithFormat:NOT_CHANGED, (long) drive] because:refused.what()];
+  }
+  if (isOutside) {
+    [file stopAccessingSecurityScopedResource];
+  }
+}
+
+- (NSData*)drives:(DrivesView*)drives packOfDrive:(NSInteger)drive {
+  const std::vector<unsigned char> image = _interim->packImage([self machineOfDrives:drives], unitOf(drive));
+  return [NSData dataWithBytes:image.data() length:image.size()];
+}
+
+- (void)drivesDidAskToStartFromThePack:(DrivesView*)drives {
+  _interim->startAgain([self machineOfDrives:drives]);
 }
 
 - (void)altoViewControllerDidAskForLobby:(AltoViewController*)controller {

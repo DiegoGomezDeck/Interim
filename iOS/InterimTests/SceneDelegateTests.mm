@@ -1,6 +1,8 @@
+#import "AltoCardView.h"
 #import "AltoViewController.h"
 #import "AppearanceView.h"
 #import "CreditsViewController.h"
+#import "DrivesView.h"
 #import "EdgePanelsController.h"
 #import "HelpPageViewController.h"
 #import "HelpView.h"
@@ -179,6 +181,37 @@ static const std::string ELSEWHERE    = "rooms/elsewhere.json";
   };
   [self openTheRun:XMSMALL];
   XCTAssertEqual(makes, 1);
+}
+
+- (DrivesView*)drivesOfTheFirstAlto {
+  [[self roomScreens] openCardOfMachine:0];
+  return [self roomScreens].openCard.drivesView;
+}
+
+- (NSURL*)fileNamed:(NSString*)name holding:(NSUInteger)bytes {
+  NSURL* file = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:name]];
+  [[NSMutableData dataWithLength:bytes] writeToURL:file atomically:YES];
+  return file;
+}
+
+- (void)testChangesThePackOfARunningAltoForAFileAndGivesItBack {
+  [self openTheRun:XMSMALL];
+  DrivesView* const drives = [self drivesOfTheFirstAlto];
+  [drives.delegate drives:drives didChoose:[self fileNamed:@"blank.dsk" holding:PACK_BYTES] forDrive:0];
+  XCTAssertEqualObjects(drives.packLabels[0].text, @"blank.dsk (from Files)");
+  XCTAssertEqualObjects([drives.delegate drives:drives packOfDrive:0], [NSMutableData dataWithLength:PACK_BYTES]);
+  XCTAssertNil([self shownController].presentedViewController);
+}
+
+- (void)testKeepsThePackAndSaysWhyWhenTheFileIsNotOne {
+  [self openTheRun:XMSMALL];
+  DrivesView* const drives = [self drivesOfTheFirstAlto];
+  [drives.delegate drives:drives didChoose:[self fileNamed:@"letter.dsk" holding:10] forDrive:0];
+  XCTAssertEqualObjects(drives.packLabels[0].text, @"xmsmall.dsk");
+  QuestionViewController* const said = (QuestionViewController*) [self shownController].presentedViewController;
+  XCTAssertEqualObjects(said.titleLabel.text, @"Drive 0 keeps its pack");
+  XCTAssertTrue([said.messageLabel.text containsString:@"letter.dsk holds 10 bytes"], @"%@", said.messageLabel.text);
+  [self dismissWhatIsPresented];
 }
 
 - (void)testPausesTheRoomAndKeepsItPausedAfterAVisitToTheBackgroundUntilAskedToResume {

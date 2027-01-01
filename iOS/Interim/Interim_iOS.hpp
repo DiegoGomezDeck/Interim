@@ -9,6 +9,7 @@
 #include "RoomOpening.hpp"
 #include "RoomThreads.hpp"
 #include "RunCommand.hpp"
+#include "disk/DiskUnit.hpp"
 #include "input/Pointer.hpp"
 #include "log/LogSink.hpp"
 #include "log/RoomLog.hpp"
@@ -86,6 +87,12 @@ public:
   void powerOff(int machine);
 
   void powerOn(int machine);
+
+  void startAgain(int machine);
+
+  void changePack(int machine, DiskUnit unit, const std::string& path);
+
+  std::vector<unsigned char> packImage(int machine, DiskUnit unit);
 
   void switchHardwareSoundTo(bool on);
 

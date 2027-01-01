@@ -1,9 +1,11 @@
 #import "AltoCardView.h"
+#import "DrivesView.h"
 #import "HelpView.h"
 #import "InfoView.h"
 #import "PanelPartView.h"
 #import "PrintTrayView.h"
 #import "TestRuns.hpp"
+#import "ThisAltoView.h"
 #import "TileButton.h"
 
 #import <XCTest/XCTest.h>
@@ -106,7 +108,7 @@ static const CGSize ALTO_SCREEN = { 606, 808 };
   XCTAssertFalse(_card.altoPart.folded);
   XCTAssertTrue([alone.infoView.textView.text hasPrefix:@"Bounce the ball."], @"%@", alone.infoView.textView.text);
   XCTAssertFalse([alone.infoView.textView.text containsString:@"Type Pinball."], @"%@", alone.infoView.textView.text);
-  XCTAssertTrue([_card.infoView.textView.text containsString:@"Drive 0\tnone"], @"%@", _card.infoView.textView.text);
+  XCTAssertEqualObjects(_card.drivesView.packLabels.firstObject.text, @"none");
 }
 
 - (void)testShowsNoTurnNorCommandsUntilItIsGivenThem {
@@ -256,7 +258,13 @@ static const CGSize ALTO_SCREEN = { 606, 808 };
   XCTAssertFalse([_card.infoView.textView.text containsString:@"Snapshot"]);
   [_card nameTheSnapshot:@"Factorial of 3"];
   XCTAssertTrue([_card.infoView.textView.text containsString:@"Snapshot\tFactorial of 3"]);
-  XCTAssertEqual(_card.altoPart.body, _card.infoView);
+  XCTAssertEqual(((ThisAltoView*) _card.altoPart.body).infoView, _card.infoView);
+}
+
+- (void)testShowsTheDrivesOfItsAltoUnderItsDescription {
+  XCTAssertEqual(_card.drivesView.superview, _card.altoPart.body);
+  XCTAssertEqual(CGRectGetMinY(_card.drivesView.frame), CGRectGetMaxY(_card.infoView.frame));
+  XCTAssertEqual(CGRectGetMaxY(_card.drivesView.frame), _card.altoPart.body.bounds.size.height);
 }
 
 - (void)testAsksToClose {

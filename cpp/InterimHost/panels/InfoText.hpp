@@ -26,8 +26,6 @@ private:
 
   static std::string present(bool hasOne, const std::string& one, bool hasOther, const std::string& other);
 
-  static std::string packIn(const std::string& drive);
-
   static InfoLine field(const std::string& name, const std::string& value);
 
 public:
@@ -42,6 +40,8 @@ public:
   static InfoLine snapshot(const std::string& name);
 
   static std::string model(const Run& run);
+
+  static std::string packIn(const std::string& drive);
 
   static std::string off();
 

@@ -41,8 +41,6 @@ void InfoText::addMachine(std::vector<InfoLine>* lines, const Run& run) {
   for (const InfoLine& device : devices(run)) {
     lines->push_back(device);
   }
-  lines->push_back(field("Drive 0", packIn(run.drive0())));
-  lines->push_back(field("Drive 1", packIn(run.drive1())));
 }
 
 InfoLine InfoText::snapshot(const std::string& name) {

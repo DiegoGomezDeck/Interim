@@ -2,6 +2,7 @@
 
 #import "ActivityView.h"
 #import "CloseButton.h"
+#import "DrivesView.h"
 #import "HelpView.h"
 #import "InfoView.h"
 #import "PageGeometry.hpp"
@@ -10,6 +11,7 @@
 #import "PrintTrayView.h"
 #import "RoomPalette.h"
 #import "ShareSheet.h"
+#import "ThisAltoView.h"
 #import "TileButton.h"
 
 #include "Run.hpp"
@@ -41,6 +43,7 @@ static NSString* stringOf(const std::string& text) {
 @implementation AltoCardView {
   UIView*       _header;
   UIScrollView* _parts;
+  ThisAltoView* _thisAltoView;
   AltoStatus    _status;
   BOOL          _isOn;
   NSString*     _screenshotName;
@@ -90,11 +93,13 @@ static NSString* stringOf(const std::string& text) {
   _printTrayView          = [PrintTrayView trayOf:run];
   _lines                  = [self linesOf:run alone:alone fromScratch:fromScratch];
   _infoView               = [[InfoView alloc] initWithLines:_lines];
+  _drivesView             = [[DrivesView alloc] initWithRun:run];
+  _thisAltoView           = [[ThisAltoView alloc] initWithInfo:_infoView drives:_drivesView];
   _turnPart               = [[PanelPartView alloc] initWithTitle:@"" symbol:@"list.bullet" body:nil];
   _moreCommandsPart       = [[PanelPartView alloc] initWithTitle:@"More commands" symbol:@"keyboard" body:nil];
   _activityPart           = [[PanelPartView alloc] initWithTitle:@"Hardware activity" symbol:@"waveform.path.ecg" body:_activityView];
   _sheetsPart             = [[PanelPartView alloc] initWithTitle:@"Printed sheets" symbol:@"printer" body:_printTrayView];
-  _altoPart               = [[PanelPartView alloc] initWithTitle:@"This Alto" symbol:@"cpu" body:_infoView];
+  _altoPart               = [[PanelPartView alloc] initWithTitle:@"This Alto" symbol:@"cpu" body:_thisAltoView];
   _activityView.delegate  = self;
   _printTrayView.delegate = self;
   [self showTheCountOfSheets];
@@ -170,8 +175,8 @@ static NSString* stringOf(const std::string& text) {
   if (name.length > 0) {
     lines.push_back(InfoText::snapshot(name.UTF8String));
   }
-  _infoView      = [[InfoView alloc] initWithLines:lines];
-  _altoPart.body = _infoView;
+  _infoView              = [[InfoView alloc] initWithLines:lines];
+  _thisAltoView.infoView = _infoView;
   [self changeSize];
 }
 

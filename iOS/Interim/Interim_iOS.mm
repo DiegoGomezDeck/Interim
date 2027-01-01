@@ -123,6 +123,23 @@ void Interim_iOS::powerOn(int machine) {
   _room.powerOn(machine);
 }
 
+void Interim_iOS::startAgain(int machine) {
+  _room.startAgain(machine);
+}
+
+void Interim_iOS::changePack(int machine, DiskUnit unit, const std::string& path) {
+  {
+    const std::lock_guard<RoomLock> locked(_lock);
+    _machines.at((size_t) machine)->runSession()->changePack(unit, path);
+  }
+  _room.showPack(machine, unit, path);
+}
+
+std::vector<unsigned char> Interim_iOS::packImage(int machine, DiskUnit unit) {
+  const std::lock_guard<RoomLock> locked(_lock);
+  return _machines.at((size_t) machine)->runSession()->pack(unit)->bytes();
+}
+
 void Interim_iOS::switchHardwareSoundTo(bool on) {
   _audioOutput.hardwareSound()->switchTo(on);
 }

@@ -82,16 +82,19 @@ TEST_CASE("InfoText says each Trident drive with a pack, by its number, and leav
   CHECK(devices[4] == field("Trident 7", "blank T-80"));
 }
 
-TEST_CASE("InfoText of an Alto shows its model, with its control RAM, its devices, and the file of the pack in each drive, or none") {
+TEST_CASE("InfoText of an Alto shows its model, with its control RAM, and its devices") {
   const std::vector<InfoLine> lines = InfoText::ofAltoWithoutItsHelp(PINBALL);
   CHECK(std::vector<InfoLine>(lines.begin() + 1, lines.end()) == std::vector<InfoLine>({
     field("Model", "Alto II XM, 1K control RAM"),
     field("Sound", "none"),
     field("Printer", "none"),
-    field("Ethernet", "host address 42"),
-    field("Drive 0", "games.dsk"),
-    field("Drive 1", "none")
+    field("Ethernet", "host address 42")
   }));
+}
+
+TEST_CASE("InfoText names the file of the pack in a drive, or says that it has none") {
+  CHECK(InfoText::packIn("contralto2/Disks/games.dsk") == "games.dsk");
+  CHECK(InfoText::packIn("") == "none");
 }
 
 TEST_CASE("InfoText names the snapshot that an Alto started from") {
@@ -100,7 +103,7 @@ TEST_CASE("InfoText names the snapshot that an Alto started from") {
 
 TEST_CASE("InfoText of an Alto of several shows first its own description and help, with their commands in code") {
   const std::vector<InfoLine> lines = InfoText::ofAltoOfARoom(PINBALL);
-  REQUIRE(lines.size() == 8);
+  REQUIRE(lines.size() == 6);
   CHECK(lines[0] == InfoLine(InfoStyle::DESCRIPTION, { MarkedRun("Bounce the ball off ", false), MarkedRun("Pinball", true), MarkedRun("'s bumpers.", false) }));
   CHECK(lines[1] == InfoLine(InfoStyle::HELP, { MarkedRun("Type ", false), MarkedRun("Pinball", true), MarkedRun(" and RETURN.", false) }));
   CHECK(lines[2] == field("Model", "Alto II XM, 1K control RAM"));
@@ -108,7 +111,7 @@ TEST_CASE("InfoText of an Alto of several shows first its own description and he
 
 TEST_CASE("InfoText of an Alto shows its description and leaves out its help where the help of the room, or a snapshot, has the place of it") {
   const std::vector<InfoLine> lines = InfoText::ofAltoWithoutItsHelp(PINBALL);
-  REQUIRE(lines.size() == 7);
+  REQUIRE(lines.size() == 5);
   CHECK(lines[0] == InfoLine(InfoStyle::DESCRIPTION, { MarkedRun("Bounce the ball off ", false), MarkedRun("Pinball", true), MarkedRun("'s bumpers.", false) }));
   CHECK(lines[1] == field("Model", "Alto II XM, 1K control RAM"));
 }
