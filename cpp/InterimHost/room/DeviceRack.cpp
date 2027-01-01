@@ -116,10 +116,52 @@ std::vector<DrawnDevice> DeviceRack::devices() const {
   return placed;
 }
 
+double DeviceRack::leftOfTheWire() const {
+  const std::vector<DrawnDevice> placed = devices();
+  return isFurniture() ? left() + WIRE_IN_A_SHELF * _unit : placed.front().frame().minX() + WIRE_IN_A_DEVICE * _unit;
+}
+
+double DeviceRack::topOfTheWire() const {
+  const double top = bottom() - heightOfAll();
+  return std::max(_monitor.minY() + HALO, top - WIRE_ABOVE * _unit);
+}
+
+std::vector<PageRect> DeviceRack::placesOfTheWires() const {
+  const std::vector<DrawnDevice> placed = devices();
+  const double                   from   = _monitor.maxX() - INTO_THE_MONITOR;
+  const double                   wire   = leftOfTheWire();
+  const double                   top    = topOfTheWire();
+  std::vector<PageRect>          places;
+  places.push_back(PageRect(from, top, wire + WIRE - from, WIRE));
+  places.push_back(PageRect(wire, top, WIRE, placed.back().frame().midY() - top));
+  for (const DrawnDevice& device : placed) {
+    places.push_back(PageRect(wire, device.frame().midY(), device.frame().midX() - wire, WIRE));
+  }
+  return places;
+}
+
+std::vector<DrawnBox> DeviceRack::wires() const {
+  std::vector<DrawnBox> wires;
+  if (_devices.empty()) {
+    return wires;
+  }
+  const std::vector<PageRect> places = placesOfTheWires();
+  for (const PageRect& wire : places) {
+    wires.push_back(DrawnBox(PageRect(wire.minX() - HALO, wire.minY() - HALO, wire.width() + 2 * HALO, wire.height() + 2 * HALO), 0, DrawingColors::WHITE, 0));
+  }
+  for (const PageRect& wire : places) {
+    wires.push_back(DrawnBox(wire, 0, DrawingColors::INK, 0));
+  }
+  return wires;
+}
+
 std::vector<DrawnBox> DeviceRack::boxes(DeviceState state) const {
   std::vector<DrawnBox> boxes;
   if (isFurniture()) {
     boxes.push_back(DrawnBox(PageRect(left(), bottom() - heightOfAll(), WIDTH * _unit, heightOfAll()), 3 * _unit, DrawingColors::SHADE, OUTLINE));
+  }
+  for (const DrawnBox& wire : wires()) {
+    boxes.push_back(wire);
   }
   for (const DrawnDevice& device : devices()) {
     if (isFurniture()) {

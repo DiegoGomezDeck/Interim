@@ -24,6 +24,12 @@ private:
   static constexpr double LARGEST_NAME      = 12;
   static constexpr double ABOVE_A_NAME      = 1;
   static constexpr double MOST_FOR_NAMES    = 0.85;
+  static constexpr double WIRE              = 2;
+  static constexpr double HALO              = 1;
+  static constexpr double WIRE_ABOVE        = 14;
+  static constexpr double WIRE_IN_A_DEVICE  = 8;
+  static constexpr double WIRE_IN_A_SHELF   = 2;
+  static constexpr double INTO_THE_MONITOR  = 2;
 
   PageRect                _monitor;
   PageRect                _page;
@@ -56,6 +62,12 @@ private:
 
   double heightOfAll() const;
 
+  double leftOfTheWire() const;
+
+  double topOfTheWire() const;
+
+  std::vector<PageRect> placesOfTheWires() const;
+
   DrawnDevice placedOver(const AltoDevice& device, double floor) const;
 
 public:
@@ -64,6 +76,8 @@ public:
   bool isFurniture() const;
 
   std::vector<DrawnDevice> devices() const;
+
+  std::vector<DrawnBox> wires() const;
 
   std::vector<DrawnBox> boxes(DeviceState state) const;
 

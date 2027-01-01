@@ -143,16 +143,48 @@ TEST_CASE("DeviceRack writes the names of an Alto in letters of one size") {
   CHECK(devices[0].nameSize() == devices[1].nameSize());
 }
 
+static std::vector<DrawnBox> withoutWires(const DeviceRack& rack) {
+  const std::vector<DrawnBox> wires = rack.wires();
+  std::vector<DrawnBox>       rest;
+  for (const DrawnBox& box : rack.boxes(DeviceState::READY)) {
+    if (std::none_of(wires.begin(), wires.end(), [&box](const DrawnBox& wire) { return wire.rect() == box.rect(); })) {
+      rest.push_back(box);
+    }
+  }
+  return rest;
+}
+
+TEST_CASE("DeviceRack has a wire from each device to the monitor, in sight, that goes no higher than the monitor") {
+  for (const double zoom : { 0.25, 0.5, 1.0, 2.0 }) {
+    for (size_t many = 1; many <= ALL.size(); many++) {
+      const PageRect              monitor = monitorAt(zoom);
+      const DeviceRack            rack(monitor, std::vector<AltoDevice>(ALL.begin(), ALL.begin() + (long) many), PAGE);
+      const std::vector<DrawnBox> wires = rack.wires();
+      bool                        reachesTheMonitor = false;
+      for (const DrawnBox& wire : wires) {
+        CHECK(wire.rect().minY() >= monitor.minY());
+        reachesTheMonitor = reachesTheMonitor || wire.rect().minX() <= monitor.maxX();
+      }
+      CHECK(reachesTheMonitor);
+      for (const DrawnDevice& device : rack.devices()) {
+        CHECK(std::any_of(wires.begin(), wires.end(), [&device](const DrawnBox& wire) { return meets(wire.rect(), device.frame()); }));
+        CHECK(std::any_of(wires.begin(), wires.end(), [&device](const DrawnBox& wire) { return !isInside(wire.rect(), device.frame()); }));
+      }
+    }
+  }
+  CHECK(DeviceRack(monitorAt(1), {}, PAGE).wires().empty());
+}
+
 TEST_CASE("DeviceRack is a piece of furniture around two devices or more, and a device by itself stands with none") {
   const DeviceRack rack(monitorAt(1), { SECOND_DIABLO, T80 }, PAGE);
   const DrawnBox   furniture = rack.boxes(DeviceState::READY).front();
   CHECK(rack.isFurniture());
-  for (const DrawnBox& box : rack.boxes(DeviceState::READY)) {
+  for (const DrawnBox& box : withoutWires(rack)) {
     CHECK(isInside(box.rect(), furniture.rect()));
   }
   const DeviceRack alone(monitorAt(1), { T80 }, PAGE);
   CHECK_FALSE(alone.isFurniture());
-  for (const DrawnBox& box : alone.boxes(DeviceState::READY)) {
+  for (const DrawnBox& box : withoutWires(alone)) {
     CHECK(isInside(box.rect(), alone.devices().front().frame()));
   }
   CHECK(DeviceRack(monitorAt(1), {}, PAGE).boxes(DeviceState::READY).empty());
