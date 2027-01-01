@@ -28,6 +28,10 @@ DeviceDrawing::DeviceDrawing(const PageSize& size) :
 }
 
 DeviceDrawing DeviceDrawing::of(DeviceKind kind) {
+  return of(kind, DeviceState::READY);
+}
+
+DeviceDrawing DeviceDrawing::of(DeviceKind kind, DeviceState state) {
   switch (kind) {
     case DeviceKind::AUDIO_DAC:
       return audioDAC();
@@ -37,15 +41,15 @@ DeviceDrawing DeviceDrawing::of(DeviceKind kind) {
       return hyType();
     case DeviceKind::FIRST_DIABLO:
     case DeviceKind::SECOND_DIABLO:
-      return diablo();
+      return diablo(state);
     case DeviceKind::TRIDENT_T80:
-      return tridentT80();
+      return tridentT80(state);
     case DeviceKind::TRIDENT_T300:
-      return tridentT300();
+      return tridentT300(state);
     case DeviceKind::DOVER:
-      return dover();
+      return dover(state);
   }
-  return dover();
+  return dover(state);
 }
 
 DeviceDrawing DeviceDrawing::audioDAC() {
@@ -68,7 +72,7 @@ DeviceDrawing DeviceDrawing::loudspeaker() {
   return drawing;
 }
 
-DeviceDrawing DeviceDrawing::dover() {
+DeviceDrawing DeviceDrawing::dover(DeviceState state) {
   DeviceDrawing drawing(PageSize(1987, 1054));
   drawing.add(PageRect(390, 740, 1180, 300), 4, GREY, OUTLINE);
   drawing.add(PageRect(260, 95, 1400, 665), 8, METAL, OUTLINE);
@@ -77,8 +81,8 @@ DeviceDrawing DeviceDrawing::dover() {
   drawing.add(PageRect(248, 60, 1424, 70), 8, METAL, OUTLINE);
   drawing.add(PageRect(1390, 0, 250, 62), 8, METAL, OUTLINE);
   drawing.add(PageRect(1420, 18, 110, 26), 3, CHARCOAL, 0);
-  drawing.add(PageRect(1550, 20, 22, 22), 3, GREEN, THIN);
-  drawing.add(PageRect(1582, 20, 22, 22), 3, RED, THIN);
+  drawing.addOwnLamp(PageRect(1550, 20, 22, 22), 3, GREEN, state == DeviceState::READY);
+  drawing.addOwnLamp(PageRect(1582, 20, 22, 22), 3, RED, false);
   drawing.addBoxOfTheSheets();
   drawing.addBoxOfTheBlankPaper();
   return drawing;
@@ -118,7 +122,7 @@ DeviceDrawing DeviceDrawing::hyType() {
   return drawing;
 }
 
-DeviceDrawing DeviceDrawing::diablo() {
+DeviceDrawing DeviceDrawing::diablo(DeviceState state) {
   DeviceDrawing drawing(PageSize(474, 134));
   drawing.add(PageRect(0, 0, 474, 134), 3, CHARCOAL, OUTLINE);
   drawing.add(PageRect(0, 0, 20, 134), 2, METAL, THIN);
@@ -130,34 +134,36 @@ DeviceDrawing DeviceDrawing::diablo() {
   drawing.add(PageRect(42, 110, 30, 14), 4, KEY, THIN);
   drawing.add(PageRect(100, 111, 62, 12), 1, DrawingColors::PLATE, THIN);
   drawing.add(PageRect(105, 113, 8, 8), 4, RED, 0);
-  drawing.add(PageRect(324, 107, 20, 18), 2, DrawingColors::WHITE, THIN);
-  drawing.add(PageRect(352, 107, 20, 18), 2, YELLOW, THIN);
-  drawing.add(PageRect(380, 107, 20, 18), 2, RED, THIN);
-  drawing.add(PageRect(408, 107, 20, 18), 2, RED, THIN);
+  drawing.addOwnLamp(PageRect(324, 107, 20, 18), 2, DrawingColors::WHITE, state == DeviceState::EMPTY);
+  drawing.addOwnLamp(PageRect(352, 107, 20, 18), 2, YELLOW, state == DeviceState::READY);
+  drawing.addOwnLamp(PageRect(380, 107, 20, 18), 2, DrawingColors::ORANGE, false);
+  drawing.addOwnLamp(PageRect(408, 107, 20, 18), 2, RED, state != DeviceState::OFF);
   drawing.addLamp(PagePoint(243, 117), 9);
   return drawing;
 }
 
-DeviceDrawing DeviceDrawing::tridentT80() {
+DeviceDrawing DeviceDrawing::tridentT80(DeviceState state) {
   DeviceDrawing drawing(PageSize(452, 267));
   drawing.add(PageRect(0, 0, 452, 267), 6, CHARCOAL, OUTLINE);
   drawing.add(PageRect(8, 8, 436, 42), 3, BLUE, THIN);
   drawing.add(PageRect(16, 64, 420, 192), 5, CREAM, THIN);
   drawing.add(PageRect(28, 76, 396, 168), 3, BLUE, THIN);
   drawing.addButtons(PageRect(50, 18, 20, 20), 24);
+  drawing.addOwnLamp(PageRect(310, 18, 20, 20), 1, GREEN, state == DeviceState::READY);
   drawing.add(PageRect(350, 18, 20, 20), 1, INK, THIN);
   drawing.add(PageRect(390, 18, 20, 20), 1, INK, THIN);
   drawing.addLamp(PagePoint(250, 29), 11);
   return drawing;
 }
 
-DeviceDrawing DeviceDrawing::tridentT300() {
+DeviceDrawing DeviceDrawing::tridentT300(DeviceState state) {
   DeviceDrawing drawing(PageSize(507, 914));
   drawing.add(PageRect(26, 870, 455, 44), 2, CHARCOAL, OUTLINE);
   drawing.add(PageRect(6, 120, 495, 760), 6, CREAM, OUTLINE);
   drawing.add(PageRect(0, 0, 507, 124), 14, BLUE, OUTLINE);
   drawing.add(PageRect(30, 150, 447, 300), 4, BLUE, THIN);
   drawing.addButtons(PageRect(56, 80, 26, 26), 34);
+  drawing.addOwnLamp(PageRect(214, 80, 26, 26), 1, GREEN, state == DeviceState::READY);
   for (int vent = 0; vent < 8; vent++) {
     drawing.add(PageRect(66, 500 + vent * 40, 375, 14), 0, INK, 0);
   }
@@ -167,6 +173,10 @@ DeviceDrawing DeviceDrawing::tridentT300() {
 
 void DeviceDrawing::add(const PageRect& rect, double corner, int color, double edge) {
   _boxes.push_back(DrawnBox(rect, corner, color, edge));
+}
+
+void DeviceDrawing::addOwnLamp(const PageRect& rect, double corner, int color, bool isLit) {
+  add(rect, corner, isLit ? color : DrawingColors::unlit(color), THIN);
 }
 
 void DeviceDrawing::addLamp(const PagePoint& centre, double radius) {

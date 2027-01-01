@@ -8,6 +8,7 @@
 #include "room/AltoPage.hpp"
 #include "room/AltoPortrait.hpp"
 #include "room/DeviceLight.hpp"
+#include "room/DeviceState.hpp"
 #include "room/DoverPlace.hpp"
 #include "room/DrawnBox.hpp"
 #include "room/DrawnDevice.hpp"
@@ -44,8 +45,13 @@ private:
   RoomWiring          _wiring;
   bool                _showsWiring;
   AltoPortrait        _portrait;
+  std::vector<bool>   _power;
 
   bool isRoomOfOne() const;
+
+  DeviceState stateOfTheDevicesOf(int machine) const;
+
+  DeviceState stateOfTheFirstDriveOf(int machine) const;
 
   bool hasMachine(int machine) const;
 
@@ -151,6 +157,8 @@ public:
   bool isWiringShown() const;
 
   void showWiring(bool shown);
+
+  void showPower(int machine, bool isOn);
 
   void drawAltosAs(AltoPortrait portrait);
 

@@ -65,6 +65,13 @@ static NSString* const      FLASH         = @"flash";
 
 - (void)showPower:(BOOL)on {
   _powerOnButton.hidden = on;
+  if (_powerListener != nil) {
+    _powerListener();
+  }
+}
+
+- (BOOL)isOn {
+  return _powerOnButton.hidden;
 }
 
 - (CGFloat)altoPointsPerPoint {

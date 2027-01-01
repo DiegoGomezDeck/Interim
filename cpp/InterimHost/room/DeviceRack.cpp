@@ -116,7 +116,7 @@ std::vector<DrawnDevice> DeviceRack::devices() const {
   return placed;
 }
 
-std::vector<DrawnBox> DeviceRack::boxes() const {
+std::vector<DrawnBox> DeviceRack::boxes(DeviceState state) const {
   std::vector<DrawnBox> boxes;
   if (isFurniture()) {
     boxes.push_back(DrawnBox(PageRect(left(), bottom() - heightOfAll(), WIDTH * _unit, heightOfAll()), 3 * _unit, DrawingColors::SHADE, OUTLINE));
@@ -125,7 +125,7 @@ std::vector<DrawnBox> DeviceRack::boxes() const {
     if (isFurniture()) {
       boxes.push_back(DrawnBox(PageRect(left(), device.frame().maxY(), WIDTH * _unit, SHELF * _unit), 0, DrawingColors::INK, 0));
     }
-    for (const DrawnBox& box : DeviceDrawing::of(device.device().kind()).boxesIn(device.frame())) {
+    for (const DrawnBox& box : DeviceDrawing::of(device.device().kind(), state).boxesIn(device.frame())) {
       boxes.push_back(box);
     }
   }

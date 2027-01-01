@@ -49,6 +49,8 @@ public:
 
   const std::vector<AltoDevice>& devicesOf(int machine) const;
 
+  bool hasFirstPack(int machine) const;
+
   bool hasDover(int machine) const;
 
   bool countsSheetsOn(const AltoDevice& device, int machine) const;

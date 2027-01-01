@@ -84,6 +84,18 @@ const std::vector<AltoDevice>& RoomWiring::devicesOf(int machine) const {
   return _devices[SharedConversions::toIndex(machine)];
 }
 
+bool RoomWiring::hasFirstPack(int machine) const {
+  if (machine >= machines()) {
+    return false;
+  }
+  for (const AltoDevice& device : devicesOf(machine)) {
+    if (device.isOfEveryAlto()) {
+      return true;
+    }
+  }
+  return false;
+}
+
 bool RoomWiring::hasDover(int machine) const {
   for (const AltoDevice& device : devicesOf(machine)) {
     if (device.kind() == DeviceKind::DOVER) {

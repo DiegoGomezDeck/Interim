@@ -1,5 +1,6 @@
 #include "RoomStage.hpp"
 
+#include "SharedConversions.hpp"
 #include "room/AloneArrangement.hpp"
 #include "room/AltoLights.hpp"
 #include "room/DeviceDrawing.hpp"
@@ -34,8 +35,12 @@ RoomStage::RoomStage(MachineFocus* focus, int machines, const PageSize& alto) :
   _hasPanelButton(false),
   _wiring(RoomWiring::none()),
   _showsWiring(true),
-  _portrait(AltoPortrait::SCREEN)
+  _portrait(AltoPortrait::SCREEN),
+  _power()
 {
+  for (int machine = 0; machine < machines; machine++) {
+    _power.push_back(true);
+  }
 }
 
 bool RoomStage::isRoomOfOne() const {
@@ -93,6 +98,19 @@ bool RoomStage::isWired() const {
 
 void RoomStage::showWiring(bool shown) {
   _showsWiring = shown;
+}
+
+void RoomStage::showPower(int machine, bool isOn) {
+  _power[SharedConversions::toIndex(machine)] = isOn;
+}
+
+DeviceState RoomStage::stateOfTheDevicesOf(int machine) const {
+  return _power[SharedConversions::toIndex(machine)] ? DeviceState::READY : DeviceState::OFF;
+}
+
+DeviceState RoomStage::stateOfTheFirstDriveOf(int machine) const {
+  const DeviceState state = stateOfTheDevicesOf(machine);
+  return state == DeviceState::READY && !_wiring.hasFirstPack(machine) ? DeviceState::EMPTY : state;
 }
 
 void RoomStage::drawAltosAs(AltoPortrait portrait) {
@@ -215,16 +233,16 @@ std::vector<DrawnBox> RoomStage::drawing() const {
   const bool            isWired = wiring.hasDrawnDevices();
   for (int machine : placed.machines()) {
     if (hasDover(wiring, machine)) {
-      addWithShadows(doverPlaceOf(placed.framesOf(machine)).boxes(), placed.framesOf(machine), &boxes);
+      addWithShadows(doverPlaceOf(placed.framesOf(machine)).boxes(stateOfTheDevicesOf(machine)), placed.framesOf(machine), &boxes);
     }
     if (!devicesOnTheFloorOf(wiring, machine).empty()) {
-      addWithShadows(TridentPlace(placed.framesOf(machine)).boxes(), placed.framesOf(machine), &boxes);
+      addWithShadows(TridentPlace(placed.framesOf(machine)).boxes(stateOfTheDevicesOf(machine)), placed.framesOf(machine), &boxes);
     }
   }
   for (int machine : placed.machines()) {
     const AltoFrames&           frames = placed.framesOf(machine);
-    std::vector<DrawnBox>       pieces = AltoDrawing::of(_portrait, _page.alto(), isWired && !devicesInTheCabinetOf(machine).empty()).boxesIn(frames.body());
-    const std::vector<DrawnBox> rack   = DeviceRack(frames.monitor(), isWired ? devicesOnTheRackOf(machine) : std::vector<AltoDevice>(), _page.rect()).boxes();
+    std::vector<DrawnBox>       pieces = AltoDrawing::of(_portrait, _page.alto(), isWired && !devicesInTheCabinetOf(machine).empty(), stateOfTheFirstDriveOf(machine)).boxesIn(frames.body());
+    const std::vector<DrawnBox> rack   = DeviceRack(frames.monitor(), isWired ? devicesOnTheRackOf(machine) : std::vector<AltoDevice>(), _page.rect()).boxes(stateOfTheDevicesOf(machine));
     pieces.insert(pieces.end(), rack.begin(), rack.end());
     addWithShadows(pieces, frames, &boxes);
   }

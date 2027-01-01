@@ -3,6 +3,7 @@
 
 #include "panels/PageRect.hpp"
 #include "room/DeviceLetters.hpp"
+#include "room/DeviceState.hpp"
 #include "room/DrawnBox.hpp"
 #include "room/DrawnDevice.hpp"
 
@@ -64,7 +65,7 @@ public:
 
   std::vector<DrawnDevice> devices() const;
 
-  std::vector<DrawnBox> boxes() const;
+  std::vector<DrawnBox> boxes(DeviceState state) const;
 
 };
 

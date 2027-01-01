@@ -47,13 +47,17 @@ AltoDrawing::AltoDrawing(const AltoFrames& frames, double unit) :
 }
 
 AltoDrawing AltoDrawing::of(AltoPortrait portrait, const PageSize& alto, bool hasSecondDrive) {
+  return of(portrait, alto, hasSecondDrive, DeviceState::READY);
+}
+
+AltoDrawing AltoDrawing::of(AltoPortrait portrait, const PageSize& alto, bool hasSecondDrive, DeviceState firstDrive) {
   switch (portrait) {
     case AltoPortrait::SCREEN:
       return AltoDrawing(AltoFrames::ofTheScreen(PageRect(PagePoint(0, 0), alto)), 1);
     case AltoPortrait::WITH_KEYBOARD:
       return withKeyboard(alto);
     case AltoPortrait::WHOLE:
-      return whole(alto, hasSecondDrive);
+      return whole(alto, hasSecondDrive, firstDrive);
   }
   return AltoDrawing(AltoFrames::ofTheScreen(PageRect(PagePoint(0, 0), alto)), 1);
 }
@@ -67,10 +71,10 @@ AltoDrawing AltoDrawing::withKeyboard(const PageSize& alto) {
   return drawing;
 }
 
-AltoDrawing AltoDrawing::whole(const PageSize& alto, bool hasSecondDrive) {
+AltoDrawing AltoDrawing::whole(const PageSize& alto, bool hasSecondDrive, DeviceState firstDrive) {
   AltoDrawing drawing(framesOf(alto, CABINET, CABINET, WHOLE_HEIGHT), alto.width() / SCREEN_WIDTH);
   drawing.addTop();
-  drawing.addCabinet(hasSecondDrive);
+  drawing.addCabinet(hasSecondDrive, firstDrive);
   drawing.addDesk();
   return drawing;
 }
@@ -104,18 +108,18 @@ void AltoDrawing::addTop() {
   add(TOP, 4, DrawingColors::SHADE, OUTLINE);
 }
 
-void AltoDrawing::addCabinet(bool hasSecondDrive) {
+void AltoDrawing::addCabinet(bool hasSecondDrive, DeviceState firstDrive) {
   addWheel(WHEEL);
   addWheel(PageRect(CABINET.maxX() - WHEEL.minX() - WHEEL.width(), WHEEL.minY(), WHEEL.width(), WHEEL.height()));
   add(PLATFORM, 3, CREAM, OUTLINE);
   add(CASE, 4, CREAM, OUTLINE);
   if (hasSecondDrive) {
-    addDrive(SECOND_DRIVE);
-    addDrive(LOWER_DRIVE);
+    addDrive(SECOND_DRIVE, firstDrive == DeviceState::OFF ? DeviceState::OFF : DeviceState::READY);
+    addDrive(LOWER_DRIVE, firstDrive);
     addVents(LOWER_DRIVE.maxY() + VENT_GAP);
     return;
   }
-  addDrive(ONLY_DRIVE);
+  addDrive(ONLY_DRIVE, firstDrive);
   addVents(ONLY_DRIVE.maxY() + VENT_GAP);
 }
 
@@ -123,8 +127,8 @@ void AltoDrawing::addWheel(const PageRect& wheel) {
   add(wheel, 12, DrawingColors::RIM, THIN);
 }
 
-void AltoDrawing::addDrive(const PageRect& front) {
-  for (const DrawnBox& box : DeviceDrawing::of(DeviceKind::SECOND_DIABLO).boxesIn(front)) {
+void AltoDrawing::addDrive(const PageRect& front, DeviceState state) {
+  for (const DrawnBox& box : DeviceDrawing::of(DeviceKind::SECOND_DIABLO, state).boxesIn(front)) {
     add(box.rect(), box.corner(), box.color(), box.edge());
   }
 }

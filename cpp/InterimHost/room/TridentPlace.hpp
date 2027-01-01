@@ -6,6 +6,7 @@
 #include "room/AltoDevice.hpp"
 #include "room/AltoFrames.hpp"
 #include "room/AltoGroup.hpp"
+#include "room/DeviceState.hpp"
 #include "room/DrawnBox.hpp"
 #include "room/DrawnDevice.hpp"
 
@@ -41,7 +42,7 @@ public:
 
   DrawnDevice drawn(const AltoDevice& trident) const;
 
-  std::vector<DrawnBox> boxes() const;
+  std::vector<DrawnBox> boxes(DeviceState state) const;
 
 };
 

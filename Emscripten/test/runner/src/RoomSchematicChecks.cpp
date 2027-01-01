@@ -31,6 +31,7 @@ void RoomSchematicChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testOffersNothingWhereThereIsNothingToDraw(report); });
   checks.add([this](Report& report) { testDrawsEachDriveOnceItHasAPackFromTheComputer(report); });
   checks.add([this](Report& report) { testLightsEachDeviceAtWork(report); });
+  checks.add([this](Report& report) { testLightsTheLampsOfTheDrawnDevicesWhileTheirAltoIsOn(report); });
   checks.add([this](Report& report) { testShowsTheSheetsOfTheDover(report); });
   checks.add([this](Report& report) { testCountsTheSheetsOfTheHyType(report); });
   checks.add([this](Report& report) { testShowsTheHyTypeTyping(report); });
@@ -308,6 +309,20 @@ void RoomSchematicChecks::testDrawsEachDriveOnceItHasAPackFromTheComputer(Report
   const JSON onTheDesk = room->page().evaluate("() => Array.from(document.querySelectorAll('#drawnDevices .deviceName')).map(name => name.textContent)");
   report.check("room: a pack from the computer put in drive 0 draws the first drive too, as an icon by the screen and as its light and its name on the desk of an Alto drawn with its keyboard",
                both == JSON::array({ "Diablo", "Second Diablo" }) && onTheDesk == JSON::array({ "Second Diablo", "Diablo" }), JSON::array({ both, onTheDesk }).stringify());
+}
+
+void RoomSchematicChecks::testLightsTheLampsOfTheDrawnDevicesWhileTheirAltoIsOn(Report& report) const {
+  const std::string waiting = "{\"name\":\"Waiting\",\"drive0\":null,\"printer\":\"dover\",\"power\":\"button\"}";
+  const std::string lit     = "() => ['#6fd36a', '#264925'].map(color => document.querySelectorAll(`#altoDrawing rect[fill='${color}']`).length)";
+  const auto        room    = roomOf(waiting, Device::window(1440, 900));
+  room->openSetup();
+  room->page().click("#roomAltos label:has([value='whole'])");
+  room->page().waitForTimeout(MOVE_MILLIS);
+  const JSON off = room->page().evaluate(lit);
+  room->page().evaluate("() => showThePower(0, false)");
+  const JSON on = room->page().evaluate(lit);
+  report.check("room: an Alto that waits for its button has the green lamp of its Dover dark, and lit once it is on", off == JSON::array({ 0, 1 }) && on == JSON::array({ 1, 0 }), JSON::array({ off, on }).stringify());
+  room->checkNoPageErrors(report);
 }
 
 static const std::string PRINT = R"js(sheets => {

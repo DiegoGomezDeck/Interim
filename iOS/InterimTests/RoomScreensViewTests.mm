@@ -192,6 +192,26 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertEqualWithAccuracy(CGRectGetWidth(_firstScreen.frame), width, 0.01);
 }
 
+- (NSUInteger)lampsOfColor:(int)color {
+  NSUInteger lamps = 0;
+  for (const DrawnBox& box : _stage->drawing()) {
+    lamps += box.color() == color ? 1 : 0;
+  }
+  return lamps;
+}
+
+- (void)testDarkensTheLampsOfTheDrawnDrivesOfAnAltoWhileItIsOff {
+  _view.portrait = AltoPortrait::WHOLE;
+  [_view layoutIfNeeded];
+  XCTAssertEqual([self lampsOfColor:DrawingColors::WHITE], (NSUInteger) 2);
+  [_secondScreen showPower:NO];
+  [_view layoutIfNeeded];
+  XCTAssertEqual([self lampsOfColor:DrawingColors::WHITE], (NSUInteger) 1);
+  [_secondScreen showPower:YES];
+  [_view layoutIfNeeded];
+  XCTAssertEqual([self lampsOfColor:DrawingColors::WHITE], (NSUInteger) 2);
+}
+
 - (DrawnDevicesView*)devicesView {
   for (UIView* view in _view.subviews) {
     if ([view isKindOfClass:DrawnDevicesView.class]) {

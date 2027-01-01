@@ -5,6 +5,7 @@
 #include "room/AltoFrames.hpp"
 #include "room/AltoPage.hpp"
 #include "room/AltoPortrait.hpp"
+#include "room/DeviceState.hpp"
 #include "room/DrawnBox.hpp"
 #include "room/ScreenPlacement.hpp"
 
@@ -21,7 +22,7 @@ private:
 
   static AltoDrawing withKeyboard(const PageSize& alto);
 
-  static AltoDrawing whole(const PageSize& alto, bool hasSecondDrive);
+  static AltoDrawing whole(const PageSize& alto, bool hasSecondDrive, DeviceState firstDrive);
 
   static AltoFrames framesOf(const PageSize& alto, const PageRect& base, const PageRect& side, double height);
 
@@ -39,11 +40,11 @@ private:
 
   void addTop();
 
-  void addCabinet(bool hasSecondDrive);
+  void addCabinet(bool hasSecondDrive, DeviceState firstDrive);
 
   void addWheel(const PageRect& wheel);
 
-  void addDrive(const PageRect& front);
+  void addDrive(const PageRect& front, DeviceState state);
 
   void addVents(double top);
 
@@ -57,6 +58,8 @@ private:
 
 public:
   static AltoDrawing of(AltoPortrait portrait, const PageSize& alto, bool hasSecondDrive);
+
+  static AltoDrawing of(AltoPortrait portrait, const PageSize& alto, bool hasSecondDrive, DeviceState firstDrive);
 
   static double unitOf(const AltoFrames& alto);
 

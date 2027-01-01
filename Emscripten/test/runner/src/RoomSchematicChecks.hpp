@@ -47,6 +47,8 @@ private:
 
   void testLightsEachDeviceAtWork(Report& report) const;
 
+  void testLightsTheLampsOfTheDrawnDevicesWhileTheirAltoIsOn(Report& report) const;
+
   void testShowsTheSheetsOfTheDover(Report& report) const;
 
   void testCountsTheSheetsOfTheHyType(Report& report) const;

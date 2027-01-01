@@ -5,6 +5,7 @@
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
 #include "room/DeviceKind.hpp"
+#include "room/DeviceState.hpp"
 #include "room/DrawnBox.hpp"
 
 #include <vector>
@@ -23,17 +24,19 @@ private:
 
   static DeviceDrawing loudspeaker();
 
-  static DeviceDrawing dover();
+  static DeviceDrawing dover(DeviceState state);
 
   static DeviceDrawing hyType();
 
-  static DeviceDrawing diablo();
+  static DeviceDrawing diablo(DeviceState state);
 
-  static DeviceDrawing tridentT80();
+  static DeviceDrawing tridentT80(DeviceState state);
 
-  static DeviceDrawing tridentT300();
+  static DeviceDrawing tridentT300(DeviceState state);
 
   void add(const PageRect& rect, double corner, int color, double edge);
+
+  void addOwnLamp(const PageRect& rect, double corner, int color, bool isLit);
 
   void addLamp(const PagePoint& centre, double radius);
 
@@ -49,6 +52,8 @@ public:
   static constexpr double LEAST_LAMP = 6.4;
 
   static DeviceDrawing of(DeviceKind kind);
+
+  static DeviceDrawing of(DeviceKind kind, DeviceState state);
 
   const PageSize& size() const;
 

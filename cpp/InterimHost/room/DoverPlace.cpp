@@ -106,12 +106,12 @@ void DoverPlace::addWireTo(const PageRect& frame, std::vector<DrawnBox>* boxes) 
   }
 }
 
-std::vector<DrawnBox> DoverPlace::boxes() const {
+std::vector<DrawnBox> DoverPlace::boxes(DeviceState state) const {
   const PageRect        place = frame();
   const double          cut   = lastShown();
   std::vector<DrawnBox> boxes;
   addWireTo(place, &boxes);
-  for (const DrawnBox& box : DeviceDrawing::of(DeviceKind::DOVER).boxesIn(place)) {
+  for (const DrawnBox& box : DeviceDrawing::of(DeviceKind::DOVER, state).boxesIn(place)) {
     const double right = std::min(cut, box.rect().maxX());
     if (right > box.rect().minX()) {
       boxes.push_back(DrawnBox(PageRect(box.rect().minX(), box.rect().minY(), right - box.rect().minX(), box.rect().height()), box.corner(), box.color(), box.edge()));

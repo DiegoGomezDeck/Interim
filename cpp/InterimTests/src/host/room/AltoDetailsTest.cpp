@@ -106,14 +106,12 @@ TEST_CASE("AltoDrawing stands the cabinet on a platform with two wheels, which r
   CHECK(wheels == 2);
 }
 
-TEST_CASE("DeviceDrawing gives a Diablo metal sides and bands, a dark window, its white LOAD/RUN switch and four lamps") {
-  const DeviceDrawing         diablo = DeviceDrawing::of(DeviceKind::SECOND_DIABLO);
+TEST_CASE("DeviceDrawing gives a Diablo metal sides and bands, a dark window, its white LOAD/RUN switch and the red mark of its name") {
+  const DeviceDrawing         diablo = DeviceDrawing::of(DeviceKind::SECOND_DIABLO, DeviceState::OFF);
   const std::vector<DrawnBox> boxes  = diablo.boxesIn(PageRect(PagePoint(0, 0), diablo.size()));
   CHECK(countOf(DrawingColors::METAL, boxes) == 5);
   CHECK(countOf(DrawingColors::KEY, boxes) == 1);
-  CHECK(countOf(DrawingColors::WHITE, boxes) == 1);
-  CHECK(countOf(DrawingColors::YELLOW, boxes) == 1);
-  CHECK(countOf(DrawingColors::RED, boxes) == 3);
+  CHECK(countOf(DrawingColors::RED, boxes) == 1);
   CHECK(boxes.front().color() == DrawingColors::CHARCOAL);
 }
 

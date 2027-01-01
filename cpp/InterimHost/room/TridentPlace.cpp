@@ -38,7 +38,7 @@ DrawnDevice TridentPlace::drawn(const AltoDevice& trident) const {
   return DrawnDevice(trident, shown, PageRect(nameLeft, place.maxY() - NAME_ABOVE * _unit - letters.height() / 2, nameWidth, letters.height()));
 }
 
-std::vector<DrawnBox> TridentPlace::boxes() const {
+std::vector<DrawnBox> TridentPlace::boxes(DeviceState state) const {
   const PageRect        place = frame();
   const double          from  = _alto.base().maxX();
   std::vector<DrawnBox> boxes;
@@ -47,7 +47,7 @@ std::vector<DrawnBox> TridentPlace::boxes() const {
     boxes.push_back(DrawnBox(PageRect(wire.minX(), wire.minY() - HALO, wire.width(), WIRE + 2 * HALO), 0, DrawingColors::WHITE, 0));
     boxes.push_back(DrawnBox(wire, 0, DrawingColors::INK, 0));
   }
-  for (const DrawnBox& box : DeviceDrawing::of(DeviceKind::TRIDENT_T300).boxesIn(place)) {
+  for (const DrawnBox& box : DeviceDrawing::of(DeviceKind::TRIDENT_T300, state).boxesIn(place)) {
     boxes.push_back(box);
   }
   return boxes;

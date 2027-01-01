@@ -11,6 +11,8 @@ class AltoScreen;
 @property(nonatomic, readonly) CGFloat   altoPointsPerPoint;
 @property(nonatomic, readonly) UIButton* powerOnButton;
 @property(nonatomic, readonly) UIImage*  shownFrame;
+@property(nonatomic, readonly) BOOL      isOn;
+@property(nonatomic, copy) void (^powerListener)(void);
 
 - (instancetype)initWithScreen:(const AltoScreen*)screen NS_DESIGNATED_INITIALIZER;
 

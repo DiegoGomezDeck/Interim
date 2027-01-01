@@ -103,7 +103,7 @@ TEST_CASE("DeviceRack stands the devices of an Alto one over the other on the ba
           CHECK(frame.minY() > devices[place - 1].frame().maxY());
         }
       }
-      CHECK(lowestOf(rack.boxes()) <= monitor.minY() + 322 * zoom + ROUNDS);
+      CHECK(lowestOf(rack.boxes(DeviceState::READY)) <= monitor.minY() + 322 * zoom + ROUNDS);
       CHECK(devices.back().name().maxY() == doctest::Approx(monitor.minY() + 322 * zoom));
     }
   }
@@ -144,17 +144,17 @@ TEST_CASE("DeviceRack writes the names of an Alto in letters of one size") {
 
 TEST_CASE("DeviceRack is a piece of furniture around two devices or more, and a device by itself stands with none") {
   const DeviceRack rack(monitorAt(1), { SECOND_DIABLO, T80 }, PAGE);
-  const DrawnBox   furniture = rack.boxes().front();
+  const DrawnBox   furniture = rack.boxes(DeviceState::READY).front();
   CHECK(rack.isFurniture());
-  for (const DrawnBox& box : rack.boxes()) {
+  for (const DrawnBox& box : rack.boxes(DeviceState::READY)) {
     CHECK(isInside(box.rect(), furniture.rect()));
   }
   const DeviceRack alone(monitorAt(1), { T80 }, PAGE);
   CHECK_FALSE(alone.isFurniture());
-  for (const DrawnBox& box : alone.boxes()) {
+  for (const DrawnBox& box : alone.boxes(DeviceState::READY)) {
     CHECK(isInside(box.rect(), alone.devices().front().frame()));
   }
-  CHECK(DeviceRack(monitorAt(1), {}, PAGE).boxes().empty());
+  CHECK(DeviceRack(monitorAt(1), {}, PAGE).boxes(DeviceState::READY).empty());
 }
 
 TEST_CASE("RoomStage draws the devices of an Alto beside its monitor where it draws the Alto, and as icons where it shows only its screen") {

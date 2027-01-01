@@ -80,6 +80,7 @@ static const CGFloat        CARD_MARGINS = 8;
     [self listenToTheTitles];
     [self listenToThePrinters];
     [self listenToThePowerOnButtons];
+    [self listenToThePower];
     [self listenWith:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(roomTapped:)]];
     [self listenWith:[[UIPinchGestureRecognizer alloc] initWithTarget:self action:@selector(roomPinched:)]];
   }
@@ -133,6 +134,21 @@ static const CGFloat        CARD_MARGINS = 8;
     screen.powerOnButton.tag                = (NSInteger) machine;
     screen.powerOnButton.accessibilityLabel = [NSString stringWithFormat:@"Power on, %@", _titleViews[machine].nameButton.accessibilityLabel];
     [screen.powerOnButton addTarget:self action:@selector(powerOnTapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
+  }
+}
+
+- (void)listenToThePower {
+  __weak RoomScreensView* weakSelf = self;
+  for (AltoScreenView* screen in _screenViews) {
+    screen.powerListener = ^{
+      [weakSelf setNeedsLayout];
+    };
+  }
+}
+
+- (void)tellThePowerToTheStage {
+  for (NSUInteger machine = 0; machine < _screenViews.count; machine++) {
+    _stage->showPower((int) machine, _screenViews[machine].isOn);
   }
 }
 
@@ -200,6 +216,7 @@ static const CGFloat        CARD_MARGINS = 8;
 - (void)layoutSubviews {
   [super layoutSubviews];
   [self fitTheStage];
+  [self tellThePowerToTheStage];
   const ScreenPlacement placement = _stage->placement();
   self.backgroundColor = [self isAlone] ? _aloneColor : UIColor.clearColor;
   for (NSUInteger machine = 0; machine < _screenViews.count; machine++) {

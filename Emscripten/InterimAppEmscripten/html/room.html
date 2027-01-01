@@ -911,6 +911,8 @@
         log.powered(machine, !isOff);
         offs[machine].show(isOff);
         cards[machine].showPower(isOff);
+        Module.showRoomPower(machine, !isOff);
+        placeTheRoom();
         if (isOff) {
           titles[machine].clearSpeed();
           blacken(document.getElementById("altoScreen" + machine));
