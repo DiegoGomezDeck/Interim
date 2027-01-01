@@ -376,6 +376,10 @@ fakePackFile() {
    if [[ "${source}" == without-run-mesa/* ]]; then
       return
    fi
+   if [[ "${source}" == disks/*.dsk:* ]]; then
+      echo "${source#*:}. of ${SANDBOX}/resources/.cache/alto_files/${source%%:*}"
+      return
+   fi
    if [[ "${source}" == *.dsk:* || "${source}" == *.dsk44:* ]]; then
       echo "${source#*:}. of ${SANDBOX}/resources/.cache/converted-disks/${source%%:*}"
       return
@@ -837,6 +841,10 @@ rm -rf "${RESTRICTED}"
 runPlaceDisksWithoutMirrors > /dev/null 2>&1 || true
 assertEquals "document at ${XMST76_URL}" "$(cat "${RESTRICTED}/disks/diablo/good/xmst76.dsk44" 2>&1)" "place_disks places the GitHub disks"
 
+assertEquals "$((203 * 2 * 12 * 267 * 2)) bytes, 0 of them written" \
+   "$(wc -c < "${RESTRICTED}/disks/diablo/good/blank.dsk" | tr -d ' ') bytes, $(tr -d '\0' < "${RESTRICTED}/disks/diablo/good/blank.dsk" 2>&1 | wc -c | tr -d ' ') of them written" \
+   "place_disks places a blank Diablo 31 pack, every word of every sector 0"
+
 mkdir -p "${SANDBOX}/disks-to-place"
 echo "a Diablo 44 disk" > "${SANDBOX}/disks-to-place/Mesa5-DP0.dsk44"
 runPlaceDisksFrom "${SANDBOX}/disks-to-place" > /dev/null 2>&1 || true
@@ -973,6 +981,12 @@ assertEquals "$(grep '^gateway.dsk44 ' "${ROOT}/tools/chm-boot-file-packs" | cut
 assertEquals "$(sed 's/^TURN OFF DISPLAY: FALSE$/TURN OFF DISPLAY: TRUE/' "${ROOT}/tools/gateway-pack/NewGateway.txt")" \
    "$(cat "${ROOT}/tools/gateway-pack/display-off/NewGateway.txt" 2>&1)" \
    "the parameter file of display-off is that of gateway.dsk44 with TURN OFF DISPLAY: TRUE, as in Xerox's own NewGateway.txt"
+assertEquals "$(grep '^gateway-display-off.dsk44 ' "${ROOT}/tools/chm-boot-file-packs" | cut -d ' ' -f 3- | sed 's|tools/gateway-pack/Pup-Network.directory|tools/gateway-pack/indigo/Pup-Network.directory|')" \
+   "$(grep '^gateway-indigo.dsk44 ' "${ROOT}/tools/chm-boot-file-packs" | cut -d ' ' -f 3-)" \
+   "gateway-indigo.dsk44 is gateway-display-off.dsk44 with the directory of names of indigo"
+assertEquals "$(sed 's/^Ivy = /Indigo = /' "${ROOT}/tools/gateway-pack/Pup-Network.txt" | LC_ALL=C sort)" \
+   "$(LC_ALL=C sort "${ROOT}/tools/gateway-pack/indigo/Pup-Network.txt" 2>&1)" \
+   "the names of indigo are those of gateway.dsk44 with Indigo in the place of Ivy, as BuildUnivDirectory takes one name for each address"
 assertEquals "$(grep '^gateway.dsk44 ' "${ROOT}/tools/chm-boot-file-packs" | cut -d ' ' -f 3- | sed 's|tools/gateway-pack/NewGateway.txt|tools/gateway-pack/net-14/NewGateway.txt|')" \
    "$(grep '^gateway-net-14.dsk44 ' "${ROOT}/tools/chm-boot-file-packs" | cut -d ' ' -f 3-)" \
    "gateway-net-14.dsk44 is gateway.dsk44 with the parameter file of net-14"
@@ -1585,6 +1599,7 @@ assertMissing "${INSTALLED}/disks/games.dsk" "fetch-resources removes a disk tha
 
 mkdir -p "${INSTALLED}/disks/trident"
 echo "the pack of Ivy" > "${INSTALLED}/disks/trident/ivy.dsk300"
+echo "the pack of Indigo" > "${INSTALLED}/disks/trident/indigo.dsk300"
 mkdir -p "${INSTALLED}/disks/diablo"
 echo "the pack of TeX" > "${INSTALLED}/disks/diablo/tex.dsk44"
 echo "the pack of Mockingbird" > "${INSTALLED}/disks/diablo/mockingbird.dsk44"
@@ -1597,6 +1612,8 @@ echo "the pack of BOUNCE" > "${INSTALLED}/disks/diablo/bounce.dsk"
 echo "the pack of Ivy, compressed" > "${INSTALLED}/disks/trident/ivy.dsk300.gz"
 OUTPUT="$(runMainWithoutMirrors --write-manifest 2>&1)" || true
 assertEquals "the pack of Ivy" "$(cat "${INSTALLED}/disks/trident/ivy.dsk300" 2>&1)" "fetch-resources keeps the pack of Ivy, which build-ivy-pack builds and nothing fetches"
+assertEquals "the pack of Indigo" "$(cat "${INSTALLED}/disks/trident/indigo.dsk300" 2>&1)" "fetch-resources keeps the pack of Indigo, which build-indigo-pack builds and nothing fetches"
+assertEquals "0" "$(grep -c "indigo.dsk300" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of Indigo, which each computer builds"
 assertEquals "the pack of TeX" "$(cat "${INSTALLED}/disks/diablo/tex.dsk44" 2>&1)" "fetch-resources keeps the pack of TeX, which build-tex-pack builds and nothing fetches"
 assertEquals "0" "$(grep -c "tex.dsk44" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of TeX, which each computer builds"
 assertEquals "the pack of Mockingbird" "$(cat "${INSTALLED}/disks/diablo/mockingbird.dsk44" 2>&1)" "fetch-resources keeps the pack of Mockingbird, which build-mockingbird-pack builds and nothing fetches"

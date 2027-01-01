@@ -16,7 +16,7 @@ readonly PRESERVATION="preservation"
 readonly DOCUMENTS="$PRESERVATION/schematics-manuals"
 readonly BACKGROUNDS="backgrounds"
 readonly SNAPSHOTS="snapshots"
-readonly BUILT_PACKS="disks/trident/ivy.dsk300 disks/diablo/tex.dsk44 disks/diablo/mockingbird.dsk44 disks/diablo/straw.dsk44 disks/diablo/beads.dsk44 disks/diablo/shazam.dsk disks/diablo/poplar.dsk44 disks/diablo/telesil.dsk44 disks/diablo/bounce.dsk"
+readonly BUILT_PACKS="disks/trident/ivy.dsk300 disks/trident/indigo.dsk300 disks/diablo/tex.dsk44 disks/diablo/mockingbird.dsk44 disks/diablo/straw.dsk44 disks/diablo/beads.dsk44 disks/diablo/shazam.dsk disks/diablo/poplar.dsk44 disks/diablo/telesil.dsk44 disks/diablo/bounce.dsk"
 
 readonly ALTO_FILES_URL="https://github.com/hsnaves/alto_files.git"
 readonly ALTO_FILES_COMMIT="04de73a891b9ff0d2f9b8d4824d3349e50c86ca5"
@@ -65,6 +65,7 @@ readonly GYPSY_PACK="$ROOT/tools/gypsy-pack/pack"
 readonly MUSIC_SYSTEM_PACK="$CONTRALTO2/Contralto/Disks/music.dsk"
 readonly FILES_GYPSY_REPLACES="chrisrock.sv2. emusic.sv2. fbrand3.sv2. feasting.sv2. ftest.sv2."
 readonly ANIMATION_PACK="$CONTRALTO2/Contralto/Disks/animation.dsk"
+readonly DIABLO_31_BYTES="$((203 * 2 * 12 * 267 * 2))"
 readonly RUN_MESA_BYTES="$((33 * 512))"
 readonly DOWNLOADS="$CACHE/downloads"
 readonly SOURCES_OS_DISK="$ALTO_FILES/disks/good/os20.16.empty.dsk"
@@ -907,6 +908,7 @@ place_disks() {
   place_disks_from "$unpacked/bitsavers-lcm" good bitsavers-lcm
   place_github_disks
   place_disks_from "$CONVERTED_DISKS" good chm
+  place_blank_disk
   place_disks_from "$ALTO_FILES/disks/fixed" repaired alto-files
   place_disks_from "$ALTO_FILES/disks/other/fixed" repaired alto-files-other
   place_disks_from "$REPAIRED_PACKS" repaired chm
@@ -914,6 +916,10 @@ place_disks() {
   place_disks_from "$ALTO_FILES/disks/other/bad" damaged alto-files-other
   mkdir -p "$RESTRICTED/disks/trident"
   cp "$unpacked/contralto2"/* "$RESTRICTED/disks/trident/"
+}
+
+place_blank_disk() {
+  head -c "$DIABLO_31_BYTES" /dev/zero > "$RESTRICTED/disks/diablo/good/blank.dsk"
 }
 
 note_download() {

@@ -15,12 +15,18 @@
 #include <vector>
 
 
+static const std::string BLANK_DIABLO = "disks/diablo/good/blank.dsk";
+
+static bool isBlank(const std::string& pack) {
+  return pack == BLANK_DIABLO || BlankTridentPack::isNamed(pack);
+}
+
 static void addPacksOf(const Run& run, std::set<std::string>* packs) {
   std::vector<std::string> named = run.tridents();
   named.push_back(run.drive0());
   named.push_back(run.drive1());
   for (const std::string& pack : named) {
-    if (!pack.empty() && !BlankTridentPack::isNamed(pack)) {
+    if (!pack.empty() && !isBlank(pack)) {
       packs->insert(pack);
     }
   }
@@ -57,7 +63,7 @@ static std::vector<std::string> onesNotIn(const std::set<std::string>& others, c
   return left;
 }
 
-TEST_CASE("Origins says where every pack of the runs and rooms comes from, and of no other") {
+TEST_CASE("Origins says where every pack of the runs and rooms comes from, but for the blank ones, and of no other") {
   const std::set<std::string> used = packsOfTheDemos();
   const std::set<std::string> told = packsWithAnOrigin();
   for (const std::string& pack : onesNotIn(told, used)) {
