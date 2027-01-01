@@ -64,7 +64,7 @@ static int inkOf(int character, int strikes) {
 
 TEST_CASE("HyTypePrinter is always ready, with no check, and leaves the lines of the mouse, the keyset and the memory switch alone (manual 5.4.1)") {
   HyTypePrinter printer;
-  CHECK(printer.inputLines() == 0061777);
+  CHECK(printer.inputLines(0) == 0061777);
 }
 
 TEST_CASE("HyTypePrinter prints a character where the carriage and the paper are, and the sheet comes out once 11 inches of paper have gone by: the carriage's first inch is off the sheet and its first line an inch down") {

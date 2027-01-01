@@ -82,7 +82,7 @@ void HyTypePrinter::print(int character) {
   _work.struck();
 }
 
-unsigned short HyTypePrinter::inputLines() const {
+unsigned short HyTypePrinter::inputLines(long long cycle) const {
   return READY_WITHOUT_CHECK;
 }
 

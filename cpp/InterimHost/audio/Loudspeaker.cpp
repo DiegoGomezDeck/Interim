@@ -20,6 +20,6 @@ void Loudspeaker::outputLatched(long long cycle, unsigned short word) {
   }
 }
 
-unsigned short Loudspeaker::inputLines() const {
+unsigned short Loudspeaker::inputLines(long long cycle) const {
   return UNDRIVEN;
 }

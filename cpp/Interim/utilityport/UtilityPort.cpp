@@ -24,7 +24,7 @@ void UtilityPort::plug(UtilityPortDevice* device, const CycleClock* clock) {
 
 unsigned short UtilityPort::read(int address) const {
   const unsigned short word = _devices->read(address);
-  return UTILIN::isUTILIN(address) ? Word16::fromInt(word & _device->inputLines()) : word;
+  return UTILIN::isUTILIN(address) ? Word16::fromInt(word & _device->inputLines(_clock->cycles())) : word;
 }
 
 void UtilityPort::write(int address, unsigned short word) {

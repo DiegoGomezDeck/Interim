@@ -11,12 +11,14 @@ private:
   std::vector<long long>      _cycles;
   std::vector<unsigned short> _words;
   unsigned short              _inputLines;
+  mutable long long           _readCycle;
 
 public:
   UtilityPortDeviceSpy() :
     _cycles(),
     _words(),
-    _inputLines(0177777)
+    _inputLines(0177777),
+    _readCycle(0)
   {
   }
 
@@ -37,7 +39,12 @@ public:
     _words.push_back(word);
   }
 
-  unsigned short inputLines() const override {
+  long long readCycle() const {
+    return _readCycle;
+  }
+
+  unsigned short inputLines(long long cycle) const override {
+    _readCycle = cycle;
     return _inputLines;
   }
 

@@ -59,7 +59,7 @@ public:
 
   void outputLatched(long long cycle, unsigned short word) override;
 
-  unsigned short inputLines() const override;
+  unsigned short inputLines(long long cycle) const override;
 
   const HyTypeWork& work() const;
 

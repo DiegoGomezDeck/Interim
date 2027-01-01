@@ -92,3 +92,16 @@ TEST_CASE("The utility port with nothing plugged into it leaves the lines of UTI
   devices.write(firstUTILIN, mouseDown);
   CHECK(port.read(firstUTILIN) == mouseDown);
 }
+
+TEST_CASE("The utility port asks its device for the lines of UTILIN with the cycle of the read") {
+  const int            firstUTILIN = 0177030;
+  const long long      read        = 7;
+  IOAreaFake           devices;
+  CycleClockFake       clock;
+  UtilityPortDeviceSpy device;
+  UtilityPort          port(&devices);
+  port.plug(&device, &clock);
+  clock.advance(7);
+  port.read(firstUTILIN);
+  CHECK(device.readCycle() == read);
+}

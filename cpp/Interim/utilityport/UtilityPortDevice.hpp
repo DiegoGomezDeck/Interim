@@ -11,7 +11,7 @@ public:
 
   virtual void outputLatched(long long cycle, unsigned short word) = 0;
 
-  virtual unsigned short inputLines() const = 0;
+  virtual unsigned short inputLines(long long cycle) const = 0;
 
 };
 
