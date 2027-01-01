@@ -155,6 +155,19 @@ static const CGPoint RIGHTWARDS       = { 100, 0 };
   [self checkRect:panels.freeRect is:IPAD_11_PRO_PAGE];
 }
 
+- (void)testHoldsAnOverlayPanelBesideTheRoomAgainstTheSwipesUntilItIsReleased {
+  UIView*               page   = [[UIView alloc] initWithFrame:IPAD_11_PRO_PAGE];
+  EdgePanelsController* panels = [[EdgePanelsController alloc] initWithPage:page];
+  [panels addOverlayPanel:[[UIView alloc] initWithFrame:CGRectZero] atEdge:Edge::RIGHT thickness:BUTTONS];
+  [panels holdPanelAtEdge:Edge::RIGHT besideTheRoom:YES];
+  [panels openAtEdge:Edge::RIGHT];
+  [self checkRect:panels.freeRect is:CGRectMake(0, 0, 634, 1194)];
+  XCTAssertFalse([panels swipeFrom:ON_THE_PANEL by:RIGHTWARDS]);
+  [panels releasePanelAtEdge:Edge::RIGHT];
+  [self checkRect:panels.freeRect is:IPAD_11_PRO_PAGE];
+  XCTAssertTrue([panels swipeFrom:ON_THE_PANEL by:RIGHTWARDS]);
+}
+
 - (void)testShowsTheScreenThroughAnOverlayPanel {
   UIView*               page   = [[UIView alloc] initWithFrame:IPAD_11_PRO_PAGE];
   EdgePanelsController* panels = [[EdgePanelsController alloc] initWithPage:page];

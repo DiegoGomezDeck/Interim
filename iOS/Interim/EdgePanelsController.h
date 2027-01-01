@@ -28,6 +28,10 @@ enum class Edge;
 
 - (void)closeAtEdge:(Edge)edge;
 
+- (void)holdPanelAtEdge:(Edge)edge besideTheRoom:(BOOL)besideTheRoom;
+
+- (void)releasePanelAtEdge:(Edge)edge;
+
 - (void)closeAtEdge:(Edge)edge onTapOf:(UIButton*)button;
 
 - (void)makePanelsStandOut;

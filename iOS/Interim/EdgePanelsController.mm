@@ -135,6 +135,14 @@ static const Edge           EDGES[]       = { Edge::BOTTOM, Edge::LEFT, Edge::RI
   [self slide];
 }
 
+- (void)holdPanelAtEdge:(Edge)edge besideTheRoom:(BOOL)besideTheRoom {
+  _panels.hold(edge, besideTheRoom);
+}
+
+- (void)releasePanelAtEdge:(Edge)edge {
+  _panels.release(edge);
+}
+
 - (void)closeAtEdge:(Edge)edge onTapOf:(UIButton*)button {
   __weak EdgePanelsController* weakSelf = self;
   [button addAction:[UIAction actionWithHandler:^(UIAction* action) {
