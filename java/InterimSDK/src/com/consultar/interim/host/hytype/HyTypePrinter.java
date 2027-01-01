@@ -7,6 +7,7 @@ import com.consultar.interim.host.hardwaresound.NoHardwareNoiseSink;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.utilityport.UtilityPortDevice;
+import com.consultar.interim.words.Word16;
 
 public class HyTypePrinter implements UtilityPortDevice {
 
@@ -26,6 +27,8 @@ public class HyTypePrinter implements UtilityPortDevice {
    private int                 _carriage;
    private int                 _strikes;
    private HyTypeWork          _work;
+   private HyTypeTiming        _timing;
+   private boolean             _hasStrikeToSound;
    private NoHardwareNoiseSink _silence;
    private HardwareNoiseSink   _noises;
 
@@ -39,24 +42,28 @@ public class HyTypePrinter implements UtilityPortDevice {
    }
 
    private void rest() {
+      _hasStrikeToSound = false;
       _work.carriageAt(HyTypePaper.partAcross(_carriage));
       _work.paperAt(_paper.partFed());
       _work.startFrame();
    }
 
-   private void restore() {
+   private void restore(long cycle) {
+      _timing.restore(cycle);
       _carriage = 0;
       _strikes  = 0;
       _work.carriageAt(HyTypePaper.partAcross(_carriage));
    }
 
-   private void moveCarriage(int displacement) {
+   private void moveCarriage(long cycle, int displacement) {
+      _timing.moveCarriage(cycle, displacement);
       _carriage += displacement;
       _strikes   = 0;
       _work.carriageAt(HyTypePaper.partAcross(_carriage));
    }
 
-   private void feedPaper(int displacement) {
+   private void feedPaper(long cycle, int displacement) {
+      _timing.feedPaper(cycle, displacement);
       if (_paper.isOutAfter(displacement)) {
          _work.takeNewSheet();
       }
@@ -65,20 +72,48 @@ public class HyTypePrinter implements UtilityPortDevice {
       _work.paperAt(_paper.partFed());
    }
 
+   private void strike(long cycle, short word) {
+      final int character = word & 0xFFFF & HyTypePrinter.CHARACTER;
+      soundStrike();
+      _timing.strike(cycle, character);
+      if ((word & 0xFFFF & HyTypePrinter.RIBBON_UP) != 0) {
+         print(character);
+         _hasStrikeToSound = true;
+      }
+   }
+
    private void print(int character) {
       _paper.strike(character, _carriage, Math.min(_strikes, HyTypePrinter.BLACKEST));
       _strikes++;
       _work.struck();
    }
 
+   private void soundStrike() {
+      if (_hasStrikeToSound) {
+         _noises.writeNoise(_timing.lastStrike(), HardwareNoise.STRIKE, 1);
+         _hasStrikeToSound = false;
+      }
+   }
+
+   private void restoreTimingFrom(SnapshotReader reader) {
+      _timing.rest();
+      if (reader.has(GlobalMembersHyTypePrinter.TIMING)) {
+         reader.openSection(GlobalMembersHyTypePrinter.TIMING);
+         _timing.restoreFrom(reader);
+         reader.closeSection();
+      }
+   }
+
    public HyTypePrinter() {
-      _paper    = new HyTypePaper();
-      _utilout  = (short) 0;
-      _carriage = 0;
-      _strikes  = 0;
-      _work     = new HyTypeWork();
-      _silence  = new NoHardwareNoiseSink();
-      _noises   = _silence;
+      _paper            = new HyTypePaper();
+      _utilout          = (short) 0;
+      _carriage         = 0;
+      _strikes          = 0;
+      _work             = new HyTypeWork();
+      _timing           = new HyTypeTiming();
+      _hasStrikeToSound = false;
+      _silence          = new NoHardwareNoiseSink();
+      _noises           = _silence;
       rest();
    }
 
@@ -94,34 +129,45 @@ public class HyTypePrinter implements UtilityPortDevice {
       _noises = noises;
    }
 
+   public final void plugged() {
+      _timing.rest();
+      _utilout          = GlobalMembersHyTypePrinter.NO_CURRENT;
+      _hasStrikeToSound = false;
+   }
+
    @Override
    public void outputLatched(long cycle, short word) {
       if (isStrobed(word, HyTypePrinter.RESTORE)) {
-         restore();
+         restore(cycle);
       }
       if (isStrobed(word, HyTypePrinter.CARRIAGE_STROBE)) {
-         moveCarriage(HyTypePrinter.displacementIn(word));
+         moveCarriage(cycle, HyTypePrinter.displacementIn(word));
       }
       if (isStrobed(word, HyTypePrinter.PAPER_STROBE)) {
-         feedPaper(HyTypePrinter.displacementIn(word));
+         feedPaper(cycle, HyTypePrinter.displacementIn(word));
       }
-      if (isStrobed(word, HyTypePrinter.DAISY_STROBE) && (word & 0xFFFF & HyTypePrinter.RIBBON_UP) != 0) {
-         print(word & 0xFFFF & HyTypePrinter.CHARACTER);
-         _noises.writeNoise(cycle, HardwareNoise.STRIKE, 1);
+      if (isStrobed(word, HyTypePrinter.DAISY_STROBE)) {
+         strike(cycle, word);
       }
       _utilout = word;
    }
 
    @Override
-   public short inputLines() {
-      return HyTypePrinter.READY_WITHOUT_CHECK;
+   public short inputLines(long cycle) {
+      final int paper    = _timing.isPaperReady(cycle) ? 0 : HyTypePrinter.PAPER_STROBE;
+      final int daisy    = _timing.isWheelReady(cycle) ? 0 : HyTypePrinter.DAISY_STROBE;
+      final int carriage = _timing.isCarriageReady(cycle) ? 0 : HyTypePrinter.CARRIAGE_STROBE;
+      return Word16.fromInt(HyTypePrinter.READY_WITHOUT_CHECK & 0xFFFF | paper | daisy | carriage);
    }
 
    public final HyTypeWork work() {
       return _work;
    }
 
-   public final void startFrame() {
+   public final void startFrame(long cycle) {
+      if (cycle >= _timing.lastStrike()) {
+         soundStrike();
+      }
       _work.startFrame();
    }
 
@@ -130,6 +176,9 @@ public class HyTypePrinter implements UtilityPortDevice {
       writer.writeWord("UTILOUT", _utilout);
       writer.writeInt("carriage", _carriage);
       writer.writeInt("strikes", _strikes);
+      writer.openSection(GlobalMembersHyTypePrinter.TIMING);
+      _timing.saveTo(writer);
+      writer.closeSection();
    }
 
    public final void restoreFrom(SnapshotReader reader) {
@@ -137,6 +186,7 @@ public class HyTypePrinter implements UtilityPortDevice {
       _utilout  = reader.readWord("UTILOUT", _utilout);
       _carriage = reader.readInt("carriage", _carriage);
       _strikes  = reader.readInt("strikes", _strikes);
+      restoreTimingFrom(reader);
       rest();
    }
 

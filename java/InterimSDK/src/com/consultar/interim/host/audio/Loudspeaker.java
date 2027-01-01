@@ -38,7 +38,7 @@ public class Loudspeaker implements UtilityPortDevice {
    }
 
    @Override
-   public short inputLines() {
+   public short inputLines(long cycle) {
       return UtilityPortDevice.UNDRIVEN;
    }
 

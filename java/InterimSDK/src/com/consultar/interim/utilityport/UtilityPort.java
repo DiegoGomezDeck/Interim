@@ -36,7 +36,7 @@ public class UtilityPort implements IOArea {
    @Override
    public short read(int address) {
       final short word = _devices.read(address);
-      return UTILIN.isUTILIN(address) ? Word16.fromInt(word & 0xFFFF & (_device.inputLines() & 0xFFFF)) : word;
+      return UTILIN.isUTILIN(address) ? Word16.fromInt(word & 0xFFFF & (_device.inputLines(_clock.cycles()) & 0xFFFF)) : word;
    }
 
    @Override

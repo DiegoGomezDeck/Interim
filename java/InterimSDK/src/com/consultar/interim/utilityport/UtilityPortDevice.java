@@ -8,6 +8,6 @@ public interface UtilityPortDevice {
 
    void outputLatched(long cycle, short word);
 
-   short inputLines();
+   short inputLines(long cycle);
 
 }

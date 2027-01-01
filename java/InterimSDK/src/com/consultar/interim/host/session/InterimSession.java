@@ -109,7 +109,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
    }
 
    private void plugHyTypePrinterInto(PoweredAlto powered) {
-      _hyTypePrinter.outputLatched(powered.alto().cycles(), GlobalMembersInterimSession.NO_CURRENT);
+      _hyTypePrinter.plugged();
       powered.alto().plugIntoUtilityPort(_hyTypePrinter);
    }
 
@@ -338,7 +338,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
       _host.showActivity(_powered.activity(), _powered.alto().isHalted());
       _powered.activity().startFrame();
       if (_hyTypePrinter != null) {
-         _hyTypePrinter.startFrame();
+         _hyTypePrinter.startFrame(_powered.alto().cycles());
       }
       if (_transceiver != null) {
          _transceiver.startFrame();
