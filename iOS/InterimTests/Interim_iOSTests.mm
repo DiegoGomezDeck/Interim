@@ -562,6 +562,21 @@ static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
   XCTAssertGreaterThan(interim.machine(0)->cycles(), cycles);
 }
 
+- (void)testRunsNothingOfARoomThatWaitsUntilItBeginsThoughItShowsItsScreens {
+  LogSinkSpy  logged;
+  Interim_iOS interim(InterimBundle::installedPROMs(), musicAndXmsmallRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, RoomOpening::WAITING, [[SoundEngineFake alloc] init], &logged);
+  interim.showScreens();
+  interim.step();
+  [NSThread sleepForTimeInterval:SECONDS_OF_SOME_FRAMES];
+  XCTAssertNotNil(interim.machine(0)->screenView().screenLayer.contents);
+  XCTAssertEqual(interim.machine(0)->cycles(), 0);
+  XCTAssertEqual(interim.machine(1)->cycles(), 0);
+  interim.begin();
+  untilTheAltoPasses(interim, 0);
+  XCTAssertFalse(interim.isPaused());
+  XCTAssertGreaterThan(interim.machine(0)->cycles(), 0);
+}
+
 - (void)testStopsTheThreadsOfTheLanesOnceItIsSwitchedOff {
   LogSinkSpy  logged;
   Interim_iOS interim(InterimBundle::installedPROMs(), musicAndXmsmallRoom(), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::LANES, [[SoundEngineFake alloc] init], &logged);

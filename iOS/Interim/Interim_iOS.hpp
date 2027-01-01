@@ -6,6 +6,7 @@
 #include "FrameTimers_iOS.hpp"
 #include "InterimMachine_iOS.hpp"
 #include "Room.hpp"
+#include "RoomOpening.hpp"
 #include "RoomThreads.hpp"
 #include "RunCommand.hpp"
 #include "input/Pointer.hpp"
@@ -55,14 +56,22 @@ private:
 
   std::vector<RunningMachine*> runningMachines() const;
 
+  RoomClock* clockFor(RoomOpening opening);
+
   RunSessions runSessions() const;
 
 public:
   Interim_iOS(const InstalledPROMs& proms, const Room& room, const RoomStart& start, RoomThreads threads, id<SoundEngine> soundEngine, LogSink* sink);
 
+  Interim_iOS(const InstalledPROMs& proms, const Room& room, const RoomStart& start, RoomThreads threads, RoomOpening opening, id<SoundEngine> soundEngine, LogSink* sink);
+
   Interim_iOS(const Interim_iOS&) = delete;
 
   Interim_iOS& operator=(const Interim_iOS&) = delete;
+
+  void begin();
+
+  void showScreens() const;
 
   void step();
 

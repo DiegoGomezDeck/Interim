@@ -1,6 +1,7 @@
 #import "Interim_iOS.hpp"
 
 #import "DeviceConditionsText_iOS.hpp"
+#import "AltoScreenView.h"
 #import "InfoView.h"
 
 #include "log/LogText.hpp"
@@ -10,10 +11,17 @@
 
 #import <QuartzCore/QuartzCore.h>
 
+#include <mutex>
+
 
 static const double MILLIS_PER_SECOND = 1000;
 
 Interim_iOS::Interim_iOS(const InstalledPROMs& proms, const Room& room, const RoomStart& start, RoomThreads threads, id<SoundEngine> soundEngine, LogSink* sink) :
+  Interim_iOS(proms, room, start, threads, RoomOpening::AT_ONCE, soundEngine, sink)
+{
+}
+
+Interim_iOS::Interim_iOS(const InstalledPROMs& proms, const Room& room, const RoomStart& start, RoomThreads threads, RoomOpening opening, id<SoundEngine> soundEngine, LogSink* sink) :
   _clock(this),
   _audioOutput(room.size(), soundEngine, NSNotificationCenter.defaultCenter),
   _timers(),
@@ -25,7 +33,7 @@ Interim_iOS::Interim_iOS(const InstalledPROMs& proms, const Room& room, const Ro
   _lock(_runner->lock(), this, &_log),
   _machines(machinesOf(proms, room, start, &_clock, &_lock, &_log, sink, &_audioOutput)),
   _panelInfoView([[InfoView alloc] initWithLines:InfoText::of(room)]),
-  _room(room, runningMachines(), &_clock, &_lock, _runner.get()),
+  _room(room, runningMachines(), clockFor(opening), &_lock, _runner.get()),
   _snapshots(room, &_lock, _runner.get(), runSessions())
 {
   _room.followFocus(_audioOutput.speakers());
@@ -65,6 +73,26 @@ RunSessions Interim_iOS::runSessions() const {
     sessions.push_back(machine->runSession());
   }
   return RunSessions(sessions);
+}
+
+RoomClock* Interim_iOS::clockFor(RoomOpening opening) {
+  if (opening == RoomOpening::WAITING) {
+    _clock.pause();
+  }
+  return &_clock;
+}
+
+void Interim_iOS::begin() {
+  const std::lock_guard<RoomLock> locked(_lock);
+  _clock.resume();
+}
+
+void Interim_iOS::showScreens() const {
+  for (const std::unique_ptr<InterimMachine_iOS>& machine : _machines) {
+    if (!machine->isOff()) {
+      [machine->screenView() showFrame];
+    }
+  }
 }
 
 void Interim_iOS::step() {
