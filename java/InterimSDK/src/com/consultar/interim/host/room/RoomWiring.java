@@ -96,6 +96,19 @@ public class RoomWiring {
       return _devices.get(SharedConversions.toIndex(machine));
    }
 
+   public final boolean hasDover(int machine) {
+      for (final AltoDevice device : devicesOf(machine)) {
+         if (device.kind() == DeviceKind.DOVER) {
+            return true;
+         }
+      }
+      return false;
+   }
+
+   public final boolean countsSheetsOn(final AltoDevice device, int machine) {
+      return device.kind() == DeviceKind.DOVER || (device.kind() == DeviceKind.HYTYPE && !hasDover(machine));
+   }
+
    public final RowLanes lanes() {
       final double above = hasCable() ? RoomWiring.CABLE_LANE : 0;
       if (_isDrawn || !hasDevices()) {

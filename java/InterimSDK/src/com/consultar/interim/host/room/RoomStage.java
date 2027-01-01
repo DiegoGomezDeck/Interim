@@ -96,15 +96,7 @@ public class RoomStage {
    }
 
    private static boolean hasDover(final RoomWiring wiring, int machine) {
-      if (!wiring.hasDrawnDevices()) {
-         return false;
-      }
-      for (final AltoDevice device : wiring.devicesOf(machine)) {
-         if (device.kind() == DeviceKind.DOVER) {
-            return true;
-         }
-      }
-      return false;
+      return wiring.hasDrawnDevices() && wiring.hasDover(machine);
    }
 
    private boolean isOnTheFloor(final AltoDevice device) {
@@ -523,10 +515,17 @@ public class RoomStage {
       }
       ArrayList<PrintedSheets> sheets = new ArrayList<>();
       final RoomWiring         wiring = wiringAt(_stop);
-      final ScreenPlacement    placed = placement();
+      if (!wiring.hasDrawnDevices()) {
+         return sheets;
+      }
+      final ScreenPlacement placed = placement();
       for (int machine : placed.machines()) {
-         if (RoomStage.hasDover(wiring, machine)) {
-            sheets.add(PrintedSheets.ofADover(machine, doverPlaceOf(placed.framesOf(machine)).frame()));
+         final AltoFrames frames = placed.framesOf(machine);
+         for (final DrawnDevice device : drawnDevicesOf(wiring, frames, machine)) {
+            if (wiring.countsSheetsOn(device.device(), machine)) {
+               sheets.add(RoomStage.hasDover(wiring, machine) ? PrintedSheets.ofADover(machine, doverPlaceOf(frames).frame())
+                     : PrintedSheets.ofAHyType(machine, device.frame()));
+            }
          }
       }
       return sheets;

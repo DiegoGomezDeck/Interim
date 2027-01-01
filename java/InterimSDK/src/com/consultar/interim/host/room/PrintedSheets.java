@@ -1,6 +1,7 @@
 package com.consultar.interim.host.room;
 
 import com.consultar.interim.host.panels.FingerPlace;
+import com.consultar.interim.host.panels.PagePoint;
 import com.consultar.interim.host.panels.PageRect;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +21,10 @@ public class PrintedSheets {
    private static final double MARK_FOOT    = 126;
    private static final double MARK_WIDTH   = 65;
    private static final double LEAST_MARK   = 17.1;
+   private static final double HYTYPE_WIDTH = 597;
+   private static final double HYTYPE_MARK  = 84;
+   private static final double MARK_MIDDLE  = 62;
+   private static final double HYTYPE_FOOT  = 94;
    private static final double ICON_MARK    = 21;
    private static final double MARK_SHAPE   = 1.3;
    private static final double BEFORE_ICON  = 12;
@@ -31,6 +36,12 @@ public class PrintedSheets {
    private PageRect _box;
    private PageRect _lastSheet;
    private double   _step;
+
+   private static PageRect markStandingOn(final PagePoint foot, double width) {
+      final double readable = Math.max(PrintedSheets.LEAST_MARK, width);
+      final double height   = readable * PrintedSheets.MARK_SHAPE;
+      return new PageRect(foot.x() - readable / 2, foot.y() - height, readable, height);
+   }
 
    private PrintedSheets(int machine, final PageRect mark, boolean hasBox, final PageRect box, final PageRect lastSheet, double step) {
       _machine   = machine;
@@ -48,14 +59,19 @@ public class PrintedSheets {
    public static PrintedSheets ofADover(int machine, final PageRect dover) {
       final double   unit      = dover.width() / PrintedSheets.DOVER_WIDTH;
       final double   middle    = dover.minX() + PrintedSheets.MIDDLE * unit;
-      final double   width     = Math.max(PrintedSheets.LEAST_MARK, PrintedSheets.MARK_WIDTH * unit);
-      final double   height    = width * PrintedSheets.MARK_SHAPE;
-      final PageRect mark      = new PageRect(middle - width / 2, dover.minY() + PrintedSheets.MARK_FOOT * unit - height, width, height);
+      final PageRect mark      = PrintedSheets.markStandingOn(new PagePoint(middle, dover.minY() + PrintedSheets.MARK_FOOT * unit),
+                                                              PrintedSheets.MARK_WIDTH * unit);
       final PageRect box       = new PageRect(middle - PrintedSheets.BOX_WIDTH / 2 * unit, dover.minY() + PrintedSheets.BOX_TOP * unit,
             PrintedSheets.BOX_WIDTH * unit, PrintedSheets.BOX_HEIGHT * unit);
       final PageRect lastSheet = new PageRect(middle - PrintedSheets.SHEET_WIDTH / 2 * unit, dover.minY() + PrintedSheets.SHEET_TOP * unit,
             PrintedSheets.SHEET_WIDTH * unit, PrintedSheets.SHEET_HEIGHT * unit);
       return new PrintedSheets(machine, mark, true, box, lastSheet, PrintedSheets.STEP * unit);
+   }
+
+   public static PrintedSheets ofAHyType(int machine, final PageRect hyType) {
+      final double    unit = hyType.width() / PrintedSheets.HYTYPE_WIDTH;
+      final PagePoint foot = new PagePoint(hyType.minX() + PrintedSheets.MARK_MIDDLE * unit, hyType.minY() + PrintedSheets.HYTYPE_FOOT * unit);
+      return new PrintedSheets(machine, PrintedSheets.markStandingOn(foot, PrintedSheets.HYTYPE_MARK * unit), false, hyType, hyType, 0);
    }
 
    public static PrintedSheets ofAnIcon(int machine, final PageRect icon) {

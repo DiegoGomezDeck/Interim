@@ -349,7 +349,7 @@ public class RoomSchematic {
       ArrayList<PrintedSheets> sheets = new ArrayList<>();
       for (int machine : machinesShown()) {
          for (final PlacedDevice device : devicesOf(machine)) {
-            if (device.device().kind() == DeviceKind.DOVER) {
+            if (_wiring.countsSheetsOn(device.device(), machine)) {
                sheets.add(PrintedSheets.ofAnIcon(machine, device.icon()));
             }
          }
