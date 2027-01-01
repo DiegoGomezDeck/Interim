@@ -250,6 +250,9 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
   Two Altos on one cable need different addresses.
 - `power`: optional, how the run's Alto is powered: `"auto+button"`, the default when absent, starts by itself and has a power
   button in its card; `"auto"` starts by itself and has no button; `"button"` stays off until its button is pressed (see "Power").
+- `bootKeys`: optional, the keys held down each time the run's Alto is powered on, until its boot has read them, as `["BS", "QUOTE"]`, which
+  brings NetExec over the cable. None when absent or `[]`. A boot reads only the keys of the first two words of the keyboard, 177034B and 177035B, so any other
+  name is refused, with the list of those: `the run runs/x.json has the boot key "RETURN": a boot reads only "DIGIT_5", ...` (`BootKeyNames`).
 - `ethernet`: optional, the cable the run's Alto's Ethernet is plugged into: `"none"`, the default when absent, or
   `"udp"`, ContrAlto 2's UDP cable (one broadcast datagram per packet on port 42424 of a subnet), which only the
   native `./alto-run.sh` plugs into. A browser has no UDP, so the page refuses a `"udp"` run, saying

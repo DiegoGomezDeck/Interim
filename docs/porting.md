@@ -32,7 +32,8 @@ In this order:
 2. `RunAssembly::sessionOf(run, proms, machine)` builds the Alto that the run describes.
 3. `RunAssembly::loadPacksOf(run, folder, opener, session)` puts each disk that the run names into its drive, Diablo or Trident. Your `PackOpener` opens the files. A Trident image may be compressed with gzip under its own name: look at its first two bytes, 0x1F and 0x8B.
 4. `RunAssembly::plugDevicesOf(run, session)` plugs the sound and the printer.
-5. `RunAssembly::startFromScratch(run, session)` leaves the Alto off when it waits for its power button.
+5. `RunAssembly::holdBootKeysOf(run, session)` holds down the keys with which the run boots.
+6. `RunAssembly::startFromScratch(run, session)` leaves the Alto off when it waits for its power button.
 
 ## Show it
 

@@ -30,6 +30,11 @@ What Interim emulates, the hosts it runs on, its disks and its tools, in detail.
   With `"utilityPort": "hytype"` it has the Diablo HyType daisy-wheel printer, the one Gypsy prints on: its sheets show in the card of the Alto, as the Dover's do
 - Power: a run, or a machine of a room, with `"power": "auto+button"`, the default, starts by itself and can be powered off and on;
   `"auto"` starts by itself and has no button, and `"button"` stays off until its button is pressed
+- Boot keys: a run, or a machine of a room, with `"bootKeys": ["BS", "QUOTE"]` is powered on with those keys held down, and lets go of
+  them, all at once, when its boot has read them. The microcode reads BS, which asks for a boot over the Ethernet, or the disk address to boot
+  from, in its first microcycles; the Ethernet boot loader reads the others, the number of the boot file, only when a Gateway offers to send one, so
+  an Alto waits for its Gateway with its keys down, as its user did. BS and QUOTE bring NetExec, and an Alto needs no pack for it. The keys are held again each time
+  it is powered off and on, not when its software boots it again, and a snapshot opens with the keys it was saved with
 
 A run that names no Trident pack or no printer is an Alto without that board.
 

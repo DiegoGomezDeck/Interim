@@ -22,7 +22,7 @@ image, which each platform has its own way for.
   until then it is plugged into `NoEthernetCable` (Null Object). `powerOff()` and `powerOn()` turn the Alto off and on alone:
   off, `isOff()`, it is halted for whoever steps it, its screen is black, the packet it was sending is cut
   (`PoweredTransceiver`, a Decorator of the cable's) and those sent to it are lost; on, it is a cold start, the
-  way to restart one that hung or halted. What an Alto has only while it is powered, and what follows its cycles, is a
+  way to restart one that hung or halted, with the keys of `holdBootKeys` held down again. What an Alto has only while it is powered, and what follows its cycles, is a
   `PoweredAlto` the session replaces by a new one each time; the session, its `screen()` (`PoweredScreen`), print tray, packs, cable and audio sink stay,
   so a host keeps its pointers to them, but it asks for `machine()`, `input()` and `pointer()` each time it uses them. The session does not
   tell its host it was turned off: the host paints the black screen itself. The session is also a `CycledMachine` (`room/`), the
@@ -88,9 +88,9 @@ image, which each platform has its own way for.
   ALUF, BANKSEL 3, the disk's STROBE without SENDADR or INCRECNO past the last record), and keeps why: running it throws
   nothing.
 - Runs (`session/`): `RunAssembly` (the `InterimSession` of a run with its system, control RAM and boards; then the audio DAC, loudspeaker or
-  HyType printer it plugs in, and whether it waits for its power button: a host loads the packs), `SystemName` (the core's `AltoSystem` a run names, `AltoISystem` or `AltoIIXMSystem`, with its PROMs, system
+  HyType printer it plugs in, the boot keys it holds down, and whether it waits for its power button: a host loads the packs), `SystemName` (the core's `AltoSystem` a run names, `AltoISystem` or `AltoIIXMSystem`, with its PROMs, system
   type and main memory), `ControlRAMSize` (`1K` or `3K`, as a run names it), `BlankTridentGeometry` (the `PackGeometry`
-  of the blank Trident pack a run names, `blank T-80` or `blank T-300`). `HostAddressProposal` proposes the Ethernet host address a host
+  of the blank Trident pack a run names, `blank T-80` or `blank T-300`), `BootKeyName` (the core's `AltoKey` a run names in its `bootKeys`). `HostAddressProposal` proposes the Ethernet host address a host
   asks for when it starts a run on the cable: the one the run names, or one from 1 to 375B that a `RandomSource`
   (Strategy; `DeviceRandomSource` draws from the device's entropy) draws when the run is on the default 42B, so two
   devices that start the same run propose different stations.
@@ -100,7 +100,7 @@ image, which each platform has its own way for.
   in the browser's console. `RoomLog` logs a room: each Alto that is ready or halts, by its label, the waits of the
   host for the room's lock (it is a `RoomLockObserver`), and, by its `RoomPace`, one line when the room turns slow, after an Alto has
   been below real time for 10 seconds, and one when every Alto has been back in real time for 10 seconds.
-- Input (`input/`): the core has the `PacedInput` of an Alto, which `input()` gives (its `InputPacer` and `PastedText`, and a `MouseHand`; its `InputRest` is their `InputObserver`, so that an Alto nobody touches does not ask them every cycle whether they are at rest), `MouseHand` (the hand on the core's
+- Input (`input/`): the core has the `PacedInput` of an Alto, which `input()` gives (its `InputPacer` and `PastedText`, a `MouseHand`, and the `BootKeys` held down since it was powered on, an Observer of the words the Alto reads from its `Keyboard`; its `InputRest` is their `InputObserver`, so that an Alto nobody touches does not ask them every cycle whether they are at rest), `MouseHand` (the hand on the core's
   `AIMMouse`, whose two encoders MADR.A32 decodes on every MOUSE read with no pacing of its own: it turns them count by
   count, a host move spread over half a field, never faster than a count every two MRT wakeups, 448 cycles, so that
   no count is lost, and an encoder no sooner than an MRT wakeup after the other, or those 448 cycles between a count

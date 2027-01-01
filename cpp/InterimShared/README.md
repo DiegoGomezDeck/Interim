@@ -23,7 +23,8 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   none. It refuses `roms` that are not `roms/` and the name of a folder there, of letters, digits, - and _, or null, so none leaves `resources/roms/`. It refuses a `utilityPort` other than `"loudspeaker"` (`hasLoudspeaker()`), `"hytype"`, the HyType printer (`printsOnHyType()`), or null, the default: nothing plugged in
   (`prints()` is true of a run with a HyType or a Dover, and `hasSound()` of one with a loudspeaker or an audio DAC, and of a room with such an Alto), a
   `playsAudioDAC` other than true or false (the default), which plugs an audio DAC into its Alto for its programs to play through, and `topics`
-  that are not a list of the names of `RunTopic::all()` (none by default; `TopicsJSON`), which a room says once, for all its Altos; a new topic is one more line there, with its name and its title, and a drawing by that name in each host. A
+  that are not a list of the names of `RunTopic::all()` (none by default; `TopicsJSON`; `QuotedNames` words the list in this message and the next), which a room says once, for all its Altos; a new topic is one more line there, with its name and its title, and a drawing by that name in each host.
+  It refuses `bootKeys` that are not a list of the 32 `BootKeyNames`, the keys of the two words a boot reads (none by default; `BootKeysJSON`). A
   `RunCommand` is one of them: the text it types, its `typed()`, is the `text` and a carriage return, which `PastedText`
   turns into RETURN, so a host types it with its paste.
 - `RoomJSON` reads a room file, several Altos at once, into a `Room`: its `name` (by default its file name without .json,
