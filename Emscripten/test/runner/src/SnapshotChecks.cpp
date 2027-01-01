@@ -27,7 +27,7 @@ const std::string SnapshotChecks::SHOWN_CHOICE           = R"js(() => {
     status:  document.getElementById('roomStatus').textContent,
     name:    document.getElementById('roomName').textContent,
     help:    document.getElementById('roomGuide').textContent,
-    starts:  choice === null ? [] : Array.from(choice.querySelectorAll('button')).map(button => ({
+    starts:  choice === null ? [] : Array.from(choice.querySelectorAll('li button')).map(button => ({
       label:   button.querySelector('.startLabel').textContent,
       help:    button.querySelector('.startHelp').textContent,
       codes:   Array.from(button.querySelectorAll('code')).map(code => code.textContent),
@@ -81,7 +81,7 @@ const std::string SnapshotChecks::STEPS_LEFT             = R"js(() => {
 })js";
 const std::string SnapshotChecks::LAST_START_SCROLLED_TO = R"js(() => {
   const choice  = document.getElementById('roomChoice');
-  const buttons = Array.from(choice.querySelectorAll('button'));
+  const buttons = Array.from(choice.querySelectorAll('li button'));
   const last    = buttons[buttons.length - 1];
   last.scrollIntoView({ block: 'end' });
   const box  = last.getBoundingClientRect();
@@ -259,7 +259,7 @@ void SnapshotChecks::testRoomPageStartsFromScratchWhenTheUserChoosesIt(Report& r
   }
   const Room room(_tests, PREPARED_ROOM, { { "**/rooms/prepared.json", Route::fulfill(200, "application/json", PREPARED) }, { "**/app/snapshots.json", Route::fulfill(200, "application/json", R"(["snapshots/ready.snapshot"])") }, { "**/snapshots/ready.snapshot", Route::held() } });
   choiceOf(room);
-  room.page().focus("#roomChoice button");
+  room.page().focus("#roomChoice li button");
   room.page().keyDown("Enter");
   room.page().keyUp("Enter");
   const std::string status  = statusOnceNotFetching(room);
@@ -321,7 +321,7 @@ void SnapshotChecks::testRoomPageKeepsTheChoiceWhenASnapshotDoesNotOpen(Report& 
                missing["starts"][2]["enabled"] == JSON(false) && missing["starts"][2]["refusal"] == JSON("Not opened: cannot fetch the snapshot restricted/snapshots/half.snapshot (restricted/snapshots/half.snapshot: 404)") && missing["starts"][1]["enabled"] == JSON(false) && missing["starts"][0]["enabled"] == JSON(true), missing.stringify());
   const std::string fetched = fetchedOf(room).stringify();
   report.check("room: a snapshot that does not open is known before any Worker starts and any PROM is fetched", room.page().workers().empty() && fetched.find("/ROM/") == std::string::npos, fetched);
-  room.page().click("#roomChoice button");
+  room.page().click("#roomChoice li button");
   const std::string status = statusOnceNotFetching(room);
   report.check("room: after a snapshot that did not open the user can start from scratch", status.rfind("Not started: cannot fetch the Alto II XM PROMs", 0) == 0, status);
   room.checkNoPageErrors(report);

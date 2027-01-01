@@ -100,6 +100,16 @@ const std::string Page::PAGE_HOOKS = R"((() => {
   };
 })();)";
 
+const std::string Page::ASK_FOR_THE_SETUP = "() => { window.interimAsksForTheSetup = true; }";
+
+const std::string Page::SKIP_SETUP = R"js((() => {
+  const read = Storage.prototype.getItem;
+  Storage.prototype.getItem = function(key) {
+    const kept = read.call(this, key);
+    return kept === null && !window.interimAsksForTheSetup && key.startsWith('interim.setup.') && key !== 'interim.setup.last' ? '{"setup":{"titleBars":true}}' : kept;
+  };
+})();)js";
+
 Page::Page(const BrowserDriver& chrome, const TestBuild& build, const Device& device, const std::string& pageLoadStrategy) :
   _site(build.build(), build.resources()),
   _downloadCount(0),
@@ -110,6 +120,7 @@ Page::Page(const BrowserDriver& chrome, const TestBuild& build, const Device& de
   devTools("Emulation.setDeviceMetricsOverride", device.metrics());
   devTools("Emulation.setTouchEmulationEnabled", device.touch());
   devTools("Page.addScriptToEvaluateOnNewDocument", JSON::object({ { "source", PAGE_HOOKS } }));
+  devTools("Page.addScriptToEvaluateOnNewDocument", JSON::object({ { "source", SKIP_SETUP } }));
   showMotion(false);
 }
 

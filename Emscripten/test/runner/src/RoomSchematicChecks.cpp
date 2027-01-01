@@ -45,15 +45,8 @@ std::unique_ptr<Room> RoomSchematicChecks::roomOf(const std::string& json, const
   return room;
 }
 
-void RoomSchematicChecks::openTheAppearance(const Room& room) const {
-  if (!room.page().evaluate("() => document.getElementById('roomPanel').checkVisibility()").asBoolean()) {
-    room.page().click("#roomPanelToggle");
-  }
-  room.page().evaluate("() => { document.getElementById('roomAppearance').open = true; }");
-}
-
 void RoomSchematicChecks::toggleTheWiring(const Room& room) const {
-  openTheAppearance(room);
+  room.openSetup();
   room.page().click("#roomWiring");
   room.page().waitForTimeout(MOVE_MILLIS);
 }
@@ -73,7 +66,7 @@ void RoomSchematicChecks::testDrawsTheCableAndTheDevicesOfEachAlto(Report& repor
     const JSON atFirst    = JSON::array({ room->page().evaluate(chosen), room->page().evaluate(SHOWN) });
     toggleTheWiring(*room);
     const JSON onceHidden = JSON::array({ room->page().evaluate(chosen), room->page().evaluate(SHOWN) });
-    report.check("room: on the " + device.name() + " the Ethernet and the devices of each Alto are drawn at first, until Cable and devices, in Appearance, says otherwise",
+    report.check("room: on the " + device.name() + " the Ethernet and the devices of each Alto are drawn at first, until Cable and devices, in Setup, says otherwise",
                  atFirst[0] == JSON(true) && atFirst[1]["boxes"].asNumber() >= WIRED_BOXES && atFirst[1]["cableNames"] == JSON(1) && atFirst[1]["devices"] == JSON::array({ "Dover", "Trident T-300" }) && onceHidden == JSON::array({ false, nothingDrawn() }), JSON::array({ atFirst, onceHidden }).stringify());
     room->checkNoPageErrors(report);
   }
@@ -118,9 +111,10 @@ void RoomSchematicChecks::testDrawsTheDevicesOfTheOnlyAltoOfARun(Report& report)
 
 void RoomSchematicChecks::testDrawsThemWithTheTitleBarsAndTheRoomButtonOffToo(Report& report) const {
   const auto room = roomOf(WIRED, Device::window(1440, 900));
-  openTheAppearance(*room);
+  room->openSetup();
   room->page().click("#roomTitles");
   room->page().click("#roomButton");
+  room->closeSetup();
   room->page().click("#closeRoomPanel");
   room->page().waitForTimeout(MOVE_MILLIS);
   const JSON shown = room->page().evaluate(SHOWN);
@@ -137,19 +131,19 @@ void RoomSchematicChecks::testDrawsEachAltoAroundItsScreenAsChosen(Report& repor
   }))js";
   for (const std::string& json : { WIRED, RUN }) {
     const auto room   = roomOf(json, Device::window(1440, 900));
-    const auto choose = [this, &room](const std::string& value) {
-      openTheAppearance(*room);
+    const auto choose = [&room](const std::string& value) {
+      room->openSetup();
       room->page().click("#roomAltos label:has([value='" + value + "'])");
       room->page().waitForTimeout(MOVE_MILLIS);
     };
     const JSON screen = room->page().evaluate(look);
-    choose("1");
+    choose("keyboard");
     const JSON withKeyboard = room->page().evaluate(look);
-    choose("2");
+    choose("whole");
     const JSON whole = room->page().evaluate(look);
-    choose("0");
+    choose("screen");
     const JSON again = room->page().evaluate(look);
-    report.check("room: Altos, in Appearance, shows the screen of each Alto at first, or draws the Alto around it with its keyboard or whole, the screen smaller each time",
+    report.check("room: Altos, in Setup, shows the screen of each Alto at first, or draws the Alto around it with its keyboard or whole, the screen smaller each time",
                  screen["boxes"] == JSON(0) && screen["chosen"] == JSON("Screen") && again.stringify() == screen.stringify() && withKeyboard["boxes"].asNumber() > 0 && withKeyboard["chosen"] == JSON("With keyboard") && whole["boxes"].asNumber() > withKeyboard["boxes"].asNumber() && whole["chosen"] == JSON("Whole Alto") && screen["width"].asNumber() > withKeyboard["width"].asNumber() && withKeyboard["width"].asNumber() > whole["width"].asNumber(),
                  JSON::array({ screen, withKeyboard, whole, again }).stringify());
     report.check("room: each whole piece of a drawn Alto has a blurred shadow, and an Alto shown as its screen has none",
@@ -170,14 +164,14 @@ void RoomSchematicChecks::testGoesToTheOverviewWhenADrawingIsChosen(Report& repo
     room->page().waitForTimeout(MOVE_MILLIS);
     return room->page().evaluate(look);
   };
-  openTheAppearance(*room);
+  room->openSetup();
   focus();
   const JSON focused = room->page().evaluate(look);
-  const JSON chosen  = choose("2");
+  const JSON chosen  = choose("whole");
   focus();
-  const JSON same = choose("2");
+  const JSON same = choose("whole");
   focus();
-  const JSON screen   = choose("0");
+  const JSON screen   = choose("screen");
   const JSON away     = JSON::object({ { "inOverview", false }, { "isDrawn", false } });
   const JSON overview = JSON::object({ { "inOverview", true }, { "isDrawn", true } });
   report.check("room: choosing a drawing of the Altos with one focused goes to the overview, the drawing already chosen too, and choosing their screens stays where it is",
@@ -198,8 +192,8 @@ void RoomSchematicChecks::testDrawsTheDevicesWithEachDrawnAlto(Report& report) c
   })js";
   const auto room   = roomOf(RUN, Device::window(1440, 900));
   const JSON screen = room->page().evaluate(look);
-  openTheAppearance(*room);
-  room->page().click("#roomAltos label:has([value='1'])");
+  room->openSetup();
+  room->page().click("#roomAltos label:has([value='keyboard'])");
   room->page().waitForTimeout(MOVE_MILLIS);
   const JSON withKeyboard = room->page().evaluate(look);
   toggleTheWiring(*room);
@@ -211,8 +205,8 @@ void RoomSchematicChecks::testDrawsTheDevicesWithEachDrawnAlto(Report& report) c
                JSON::array({ screen, withKeyboard, off }).stringify());
   room->checkNoPageErrors(report);
   const auto wired = roomOf(WIRED, Device::window(1440, 900));
-  openTheAppearance(*wired);
-  wired->page().click("#roomAltos label:has([value='2'])");
+  wired->openSetup();
+  wired->page().click("#roomAltos label:has([value='whole'])");
   wired->page().waitForTimeout(MOVE_MILLIS);
   const JSON whole = wired->page().evaluate(look);
   report.check("room: a Dover is drawn with its Alto too, inside the page and with its name", whole["icons"] == none && whole["drawn"] == JSON::array({ "Trident T-300", "Dover" }) && whole["names"] == whole["drawn"] && whole["inside"] == JSON(true), whole.stringify());
@@ -242,9 +236,10 @@ void RoomSchematicChecks::testNamesEachDrawnAltoOnItsMonitor(Report& report) con
     for (const Device& device : { Device::window(1440, 900), Device::IPHONE_15_PORTRAIT }) {
       const auto room = roomOf(json, device);
       const JSON bar  = room->page().evaluate(look);
-      openTheAppearance(*room);
-      room->page().click("#roomAltos label:has([value='1'])");
+      room->openSetup();
+      room->page().click("#roomAltos label:has([value='keyboard'])");
       room->page().waitForTimeout(MOVE_MILLIS);
+      room->closeSetup();
       room->page().click("#closeRoomPanel");
       room->page().waitForTimeout(MOVE_MILLIS);
       const JSON sticker = room->page().evaluate(look);
@@ -267,8 +262,8 @@ void RoomSchematicChecks::testNamesEachDrawnAltoOnItsMonitor(Report& report) con
     }
   }
   const auto room = roomOf(WIRED, Device::window(1440, 900));
-  openTheAppearance(*room);
-  room->page().click("#roomAltos label:has([value='2'])");
+  room->openSetup();
+  room->page().click("#roomAltos label:has([value='whole'])");
   room->page().waitForTimeout(MOVE_MILLIS);
   const JSON shown = room->page().evaluate(look);
   room->page().click("#roomTitles");
@@ -279,7 +274,7 @@ void RoomSchematicChecks::testNamesEachDrawnAltoOnItsMonitor(Report& report) con
 }
 
 void RoomSchematicChecks::testOffersNothingWhereThereIsNothingToDraw(Report& report) const {
-  const std::string offered = "() => !document.getElementById('roomWiringChoice').hidden";
+  const std::string offered = "() => !document.getElementById('roomSetup').querySelector('[data-setting=cableAndDevices]').hidden";
   const auto        wired   = roomOf(WIRED, Room::WINDOW);
   const auto        unwired = roomOf(UNWIRED, Room::WINDOW);
   const JSON        both    = JSON::array({ wired->page().evaluate(offered), unwired->page().evaluate(offered) });
@@ -296,7 +291,7 @@ void RoomSchematicChecks::testDrawsEachDriveOnceItHasAPackFromTheComputer(Report
     input.files = files.files;
     input.dispatchEvent(new Event('change'));
   })js";
-  const std::string offered    = "() => !document.getElementById('roomWiringChoice').hidden";
+  const std::string offered    = "() => !document.getElementById('roomSetup').querySelector('[data-setting=cableAndDevices]').hidden";
   const auto        room       = roomOf(BARE_RUN, Device::window(1440, 900));
   const JSON        before     = JSON::array({ room->page().evaluate(offered), room->page().evaluate(SHOWN)["devices"] });
   room->page().evaluate(choosePack, JSON(1));
@@ -307,8 +302,8 @@ void RoomSchematicChecks::testDrawsEachDriveOnceItHasAPackFromTheComputer(Report
   room->page().evaluate(choosePack, JSON(0));
   room->page().waitForTimeout(MOVE_MILLIS);
   const JSON both = room->page().evaluate(SHOWN)["devices"];
-  openTheAppearance(*room);
-  room->page().click("#roomAltos label:has([value='1'])");
+  room->openSetup();
+  room->page().click("#roomAltos label:has([value='keyboard'])");
   room->page().waitForTimeout(MOVE_MILLIS);
   const JSON onTheDesk = room->page().evaluate("() => Array.from(document.querySelectorAll('#drawnDevices .deviceName')).map(name => name.textContent)");
   report.check("room: a pack from the computer put in drive 0 draws the first drive too, as an icon by the screen and as its light and its name on the desk of an Alto drawn with its keyboard",
@@ -337,8 +332,8 @@ void RoomSchematicChecks::testShowsTheSheetsOfTheDover(Report& report) const {
   const JSON none   = room->page().evaluate(look);
   room->page().evaluate(PRINT, JSON(2));
   const JSON iconic = room->page().evaluate(look);
-  openTheAppearance(*room);
-  room->page().click("#roomAltos label:has([value='2'])");
+  room->openSetup();
+  room->page().click("#roomAltos label:has([value='whole'])");
   room->page().waitForTimeout(MOVE_MILLIS);
   const JSON drawn  = room->page().evaluate(look);
   const JSON inHand = room->page().evaluate(reached);
@@ -367,8 +362,8 @@ void RoomSchematicChecks::testCountsTheSheetsOfTheHyType(Report& report) const {
   const JSON none    = room->page().evaluate(look);
   room->page().evaluate(PRINT, JSON(1));
   const JSON iconic = room->page().evaluate(look);
-  openTheAppearance(*room);
-  room->page().click("#roomAltos label:has([value='2'])");
+  room->openSetup();
+  room->page().click("#roomAltos label:has([value='whole'])");
   room->page().waitForTimeout(MOVE_MILLIS);
   const JSON drawn = room->page().evaluate(look);
   room->page().evaluate(PRINT, JSON(2));
@@ -426,8 +421,8 @@ void RoomSchematicChecks::testShowsTheHyTypeTyping(Report& report) const {
   const JSON line   = JSON::object({ { "hasNewSheet", false }, { "across", 0.7 }, { "down", 0.3 }, { "strikes", JSON::array({}) } });
   const JSON sheet  = JSON::object({ { "hasNewSheet", true }, { "across", 0 }, { "down", 0.1 }, { "strikes", JSON::array({}) } });
   const auto room   = roomOf(hyType, Device::window(1440, 900));
-  openTheAppearance(*room);
-  room->page().click("#roomAltos label:has([value='2'])");
+  room->openSetup();
+  room->page().click("#roomAltos label:has([value='whole'])");
   room->page().waitForTimeout(MOVE_MILLIS);
   const JSON atRest = room->page().evaluate(look);
   room->page().evaluate(type, letter);
@@ -470,8 +465,8 @@ void RoomSchematicChecks::testLightsEachDeviceAtWork(Report& report) const {
   room->page().evaluate("() => { document.getElementById('roomPaused').hidden = true; }");
   room->page().evaluate(work, trident);
   const JSON writes = room->page().evaluate(look);
-  openTheAppearance(*room);
-  room->page().click("#roomAltos label:has([value='2'])");
+  room->openSetup();
+  room->page().click("#roomAltos label:has([value='whole'])");
   room->page().waitForTimeout(MOVE_MILLIS);
   const JSON whole = room->page().evaluate(look);
   report.check("room: each device has a light, off at rest, light blue with waves for a loudspeaker that sounds, which stop with the room paused, and amber for a drive that writes",
@@ -497,21 +492,22 @@ void RoomSchematicChecks::testOpensTheHelpOfWhatIsDrawn(Report& report) const {
     JSON        open;
   };
   const std::vector<Touch> touches = {
-    { "0", "About the Ethernet", JSON::array({ "ethernet: Ethernet" }) },
-    { "0", "About the Trident T-300", JSON::array({ "disks: Disks" }) },
-    { "0", "About the Dover", JSON::array({ "printers: Printed sheets" }) },
-    { "1", "How to use the mouse", JSON::array({ "mouse: Mouse", "mouse: With your fingers" }) },
-    { "1", "How to use the keyboard", JSON::array({ "keyboard: Keyboard" }) },
-    { "1", "About the Trident T-300", JSON::array({ "disks: Disks" }) },
-    { "2", "About the Dover", JSON::array({ "printers: Printed sheets" }) },
-    { "2", "About the Diablo", JSON::array({ "disks: Disks" }) },
+    { "screen", "About the Ethernet", JSON::array({ "ethernet: Ethernet" }) },
+    { "screen", "About the Trident T-300", JSON::array({ "disks: Disks" }) },
+    { "screen", "About the Dover", JSON::array({ "printers: Printed sheets" }) },
+    { "keyboard", "How to use the mouse", JSON::array({ "mouse: Mouse", "mouse: With your fingers" }) },
+    { "keyboard", "How to use the keyboard", JSON::array({ "keyboard: Keyboard" }) },
+    { "keyboard", "About the Trident T-300", JSON::array({ "disks: Disks" }) },
+    { "whole", "About the Dover", JSON::array({ "printers: Printed sheets" }) },
+    { "whole", "About the Diablo", JSON::array({ "disks: Disks" }) },
   };
   for (const Device& device : { Device::window(1440, 900), Device::IPHONE_15_PORTRAIT }) {
     const auto room = roomOf(WIRED, device);
     for (const Touch& touch : touches) {
-      openTheAppearance(*room);
+      room->openSetup();
       room->page().click("#roomAltos label:has([value='" + touch.portrait + "'])");
       room->page().waitForTimeout(MOVE_MILLIS);
+      room->closeSetup();
       room->page().click("#closeRoomPanel");
       room->page().waitForTimeout(MOVE_MILLIS);
       room->page().evaluate("() => { const buttons = Array.from(document.querySelectorAll('#helpPlaces button')); const last = buttons.filter(button => button.title === '" + touch.label + "').pop(); buttons.forEach(button => button.toggleAttribute('data-touched', button === last)); }");
@@ -548,14 +544,15 @@ void RoomSchematicChecks::testOffersTheSheetsOrTheHelpOfAPrinter(Report& report)
   const std::vector<Printer> printers = { { "Dover", R"json({"name":"Laser","drive0":null,"printer":"dover"})json" }, { "HyType", RUN } };
   for (const Device& device : { Device::window(1440, 900), Device::IPHONE_15_PORTRAIT }) {
     for (const Printer& printer : printers) {
-      for (const std::string& portrait : { "0", "2" }) {
+      for (const std::string& portrait : { "screen", "whole" }) {
         const auto        room  = roomOf(printer.run, device);
         const std::string place = "#helpPlaces [title='About the " + printer.name + "']";
         const std::string where = "room: on the " + device.name() + ", with the Altos drawn as " + portrait + ", touching the " + printer.name + " ";
         room->page().evaluate(keepTheTabs);
-        openTheAppearance(*room);
+        room->openSetup();
         room->page().click("#roomAltos label:has([value='" + portrait + "'])");
         room->page().waitForTimeout(MOVE_MILLIS);
+        room->closeSetup();
         room->page().click("#closeRoomPanel");
         room->page().waitForTimeout(MOVE_MILLIS);
         room->page().evaluate(touch, JSON(place));

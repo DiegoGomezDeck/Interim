@@ -35,6 +35,7 @@
 #include "RunChecks.hpp"
 #include "RunFileChecks.hpp"
 #include "SaveSnapshotChecks.hpp"
+#include "SetupChecks.hpp"
 #include "SmalltalkChecks.hpp"
 #include "SnapshotChecks.hpp"
 #include "SpeedChecks.hpp"
@@ -106,6 +107,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   const PressedButtonChecks pressedButtons(tests);
   const SnapshotChecks      snapshots(tests);
   const SaveSnapshotChecks  saveSnapshots(tests);
+  const SetupChecks         setup(tests);
   const WebKitChecks        inWebKit(tests);
   const SpeedChecks         speed(tests);
   CheckList                 longOnes;
@@ -150,6 +152,7 @@ static int runTheBrowserTestsOf(const std::string& build) {
   pressedButtons.addTo(independent);
   snapshots.addTo(independent);
   saveSnapshots.addTo(independent);
+  setup.addTo(independent);
   inWebKit.addTo(independent);
   speed.addTo(speedOnes);
   std::mutex                  writing;

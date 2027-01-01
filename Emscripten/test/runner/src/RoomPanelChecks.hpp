@@ -36,9 +36,7 @@ private:
 
   void testInfoStartsFoldedOnASmallPage(Report& report) const;
 
-  void testBackgroundAndBorderUnfoldAtTheEndOfTheAppearance(Report& report) const;
-
-  void testHelpIsReachedUnderTheAppearanceOnAPhone(Report& report) const;
+  void testHelpIsReachedOnAPhone(Report& report) const;
 
   void testHeaderStaysInSightInALowPanel(Report& report) const;
 

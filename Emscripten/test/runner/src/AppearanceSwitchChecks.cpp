@@ -48,13 +48,11 @@ std::unique_ptr<Room> AppearanceSwitchChecks::roomOfTwo(const Device& device) co
 }
 
 void AppearanceSwitchChecks::turnOff(const Room& room, const std::vector<std::string>& switches) const {
-  if (!room.page().evaluate("() => document.getElementById('roomPanel').checkVisibility()").asBoolean()) {
-    room.page().click("#roomPanelToggle");
-  }
-  room.page().evaluate("() => { document.getElementById('roomAppearance').open = true; }");
+  room.openSetup();
   for (const std::string& each : switches) {
     room.page().click(each);
   }
+  room.closeSetup();
   room.page().click("#closeRoomPanel");
 }
 
@@ -217,11 +215,11 @@ void AppearanceSwitchChecks::testTheMouseHeldOnACardIsForTheCard(Report& report)
 }
 
 void AppearanceSwitchChecks::testTheSwitchesWaitForTheRoom(Report& report) const {
-  const std::string disabled = "() => ['roomTitles', 'roomButton', 'roomHardwareSound', 'roomFansAndMotors'].map(id => document.getElementById(id).disabled)";
+  const std::string disabled = "() => ['roomSetupTile', 'roomButton'].map(id => document.getElementById(id).disabled)";
   const Room        none(_tests, "");
   none.statusOnceSettled();
   const JSON before = none.page().evaluate(disabled);
   const JSON after  = roomOfTwo()->page().evaluate(disabled);
-  report.check("room: the switches of Appearance wait for the Altos of the room", before == JSON::array({ true, true, true, true }) && after == JSON::array({ false, false, false, false }), JSON::array({ before, after }).stringify());
+  report.check("room: Setup and the keys of the room button wait for the Altos of the room", before == JSON::array({ true, true }) && after == JSON::array({ false, false }), JSON::array({ before, after }).stringify());
   none.checkNoPageErrors(report);
 }

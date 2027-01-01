@@ -30,10 +30,12 @@ public:
     std::string accept;
   };
 
-  static const int DEFAULT_TIMEOUT_MILLIS = 30000;
+  static const int         DEFAULT_TIMEOUT_MILLIS = 30000;
+  static const std::string ASK_FOR_THE_SETUP;
 
 private:
   static const std::string PAGE_HOOKS;
+  static const std::string SKIP_SETUP;
   static const std::string CLICK_POINT;
   static const int         POLL_MILLIS         = 100;
   static const int         SLICE_MILLIS        = 2000;

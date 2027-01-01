@@ -38,7 +38,7 @@ changed the computers that came after, or whose story should not be lost, have a
   button in its middle, to start again one that hangs. Under them, in a room of several Altos, are the steps of its turn, whose buttons type each command on it, and
   then, in parts that fold, what its hardware does (tasks, disks, network), the sheets it prints, and its model and its drives, where the web can download a pack with what
   the Alto wrote or change it for a `.dsk` of your computer.
-- **The panel at the right**, which the × at its top left closes, as in every panel and card, has Lobby, Overview, Pause, Snapshot and Its story at its top, and under them Appearance, Info, Help and Using Interim, which fold. Appearance, open at first, turns off the sound of the hardware, hides the title
+- **The panel at the right**, which the × at its top left closes, as in every panel and card, has Lobby, Overview, Pause, Snapshot, Setup and Its story at its top, and under them Info, Help and Using Interim, which fold. Setup, which opens also before a demo runs, turns off the sound of the hardware, hides the title
   bars of all the Altos, for a clean screenshot, and chooses the background, Original, Black, Gray, White, Beige or Dither, and the border.
 - **Using Interim** is the help of the page and the app themselves: which key of today is each key of the Alto, in a drawing, and how the mouse,
   the fingers and the keyset work. Using Interim, in the Lobby, shows it, and so does a part of the panel of a room, folded, on the web and on the

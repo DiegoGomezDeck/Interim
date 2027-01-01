@@ -47,6 +47,7 @@
       #roomScreens.overview > canvas:not(.focused), #roomScreens > canvas.thumbnail { cursor: pointer; }
       #roomScreens .away { visibility: hidden; }
       #roomBackdrop { position: fixed; inset: 0; background: var(--ground, var(--room-color)); image-rendering: pixelated; opacity: 0; pointer-events: none; }
+      #roomPage.waiting #roomScreens > canvas { background: #000; filter: brightness(0.62); }
       #roomScreens.alone { z-index: 5; }
       #roomScreens.alone #roomBackdrop { z-index: 1; opacity: 1; pointer-events: auto; }
       #roomScreens > canvas.focused, .altoOff.focused { z-index: 2; }
@@ -141,10 +142,16 @@
       @media (prefers-reduced-motion: reduce) {
         #roomScreens.moving > canvas, #roomScreens.moving .altoTitle, #roomScreens.moving .altoOff, #roomScreens.moving #roomBackdrop { transition: none; }
       }
-      #roomChoice { position: absolute; inset: 0; width: min(560px, calc(100% - 16px)); height: fit-content; max-height: calc(100% - 112px); margin: auto; padding: 0; overflow-y: auto; list-style: none; }
+      #roomChoice { position: absolute; inset: 0; width: min(560px, calc(100% - 16px)); height: fit-content; max-height: calc(100% - 112px); margin: auto; overflow-y: auto; }
       #roomChoice[hidden] { display: none; }
-      #roomChoice button { display: block; width: 100%; padding: 12px 16px; text-align: start; }
+      #roomChoice li button { display: block; width: 100%; padding: 12px 16px; text-align: start; }
       #roomChoice li + li { margin-top: 8px; }
+      #roomChoice .chooseHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+      #roomChoice .chooseHead h2 { margin: 0; padding: 4px 16px; border-radius: 7px; background: var(--surface); font-size: 17px; line-height: 24px; }
+      #roomChoice .chooseHead button { display: flex; gap: 8px; width: auto; min-height: 44px; padding: 0 16px 0 12px; border-radius: 10px; font-weight: 600; }
+      #roomChoice .chooseHead .icon { width: 20px; height: 20px; color: var(--accent); }
+      #roomChoice .chooseHead button[hidden] { display: none; }
+      #roomChoice ul { margin: 8px 0 0; padding: 0; list-style: none; }
       #roomChoice .scratch button { display: grid; grid-template-columns: 34px 1fr; align-items: center; column-gap: 14px; padding: 16px; }
       #roomChoice .scratch svg { grid-row: span 2; width: 34px; height: 34px; color: var(--accent); }
       #roomChoice .scratch button:enabled .startLabel { color: var(--accent); }
@@ -228,7 +235,13 @@
           <div id="printerSheets"></div>
           <svg id="deviceLights" aria-hidden="true"></svg>
           <div id="roomBackdrop"></div>
-          <ul id="roomChoice" aria-label="Where to start" hidden></ul>
+          <div id="roomChoice" hidden>
+            <div class="chooseHead">
+              <h2>Choose where to start</h2>
+              <button type="button" id="chooseSetup" title="How the room looks and sounds, before it starts"><svg class="icon" aria-hidden="true"><use href="#icon-appearance"/></svg>Setup</button>
+            </div>
+            <ul aria-label="Where to start"></ul>
+          </div>
         </div>
         <div class="mouseButtons" role="group" aria-label="Mouse buttons">
           <button type="button" class="red" data-button="0" disabled>RED</button>
@@ -257,50 +270,11 @@
             <button type="button" id="roomOverview" class="tile" title="Show every Alto of the room" disabled hidden><svg class="icon" aria-hidden="true"><use href="#icon-overview"/></svg><span>Overview</span></button>
             <button type="button" id="roomPause" class="tile" title="Stop every Alto here, and go on later from the same point" disabled><svg class="icon" aria-hidden="true"><use href="#icon-pause"/></svg><span>Pause</span></button>
             <button type="button" id="roomSave" class="tile" title="Save everything here as it is now" disabled><svg class="icon" aria-hidden="true"><use href="#icon-snapshot"/></svg><span>Snapshot</span></button>
+            <button type="button" id="roomSetupTile" class="tile" title="How the room looks and sounds" disabled><svg class="icon" aria-hidden="true"><use href="#icon-appearance"/></svg><span>Setup</span></button>
             <a id="roomStory" class="button tile" target="_blank" title="Its story, in the Encyclopedia" hidden><svg class="icon" aria-hidden="true"><use href="#icon-story"/></svg><span>Its story</span></a>
           </div>
         </header>
         <div class="parts">
-          <details id="roomAppearance" class="part" open>
-            <summary><svg class="icon" aria-hidden="true"><use href="#icon-appearance"/></svg><span class="partName">Appearance</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
-            <div class="partBody">
-              <label class="switch"><span class="switchName">Title bars</span><input type="checkbox" role="switch" id="roomTitles" autocomplete="off" checked disabled></label>
-              <label id="roomWiringChoice" class="switch" hidden><span class="switchName">Cable and devices<span>The Ethernet and what is plugged into each Alto</span></span><input type="checkbox" role="switch" id="roomWiring" autocomplete="off"></label>
-              <label class="switch"><span class="switchName">Sound of the hardware<span>The fans, the disks and the HyType of each Alto</span></span><input type="checkbox" role="switch" id="roomHardwareSound" autocomplete="off" checked disabled></label>
-              <label class="switch"><span class="switchName">Fans and motors<span>The steady noise behind the rest</span></span><input type="checkbox" role="switch" id="roomFansAndMotors" autocomplete="off" checked disabled></label>
-              <label class="switch"><span class="switchName">Room button<span>The round one, and the other buttons and signs over the room</span></span><input type="checkbox" role="switch" id="roomButton" autocomplete="off" checked disabled></label>
-              <div id="roomAltos" class="look" role="radiogroup" aria-labelledby="roomAltosName">
-                <div class="lookName"><span id="roomAltosName">Altos</span><span class="chosen"></span></div>
-                <div class="choices">
-                  <label title="Screen"><input type="radio" name="roomAltos" value="0" aria-label="Screen" autocomplete="off" checked><svg class="swatch portrait" viewBox="0 0 32 28" aria-hidden="true"><rect class="paper" x="9" y="4" width="14" height="19"/></svg></label>
-                  <label title="With keyboard"><input type="radio" name="roomAltos" value="1" aria-label="With keyboard" autocomplete="off"><svg class="swatch portrait" viewBox="0 0 32 28" aria-hidden="true"><rect class="housing" x="10" y="2" width="12" height="15" rx="1.5"/><rect class="paper" x="12" y="4" width="8" height="10.5"/><rect class="housing" x="6" y="18" width="17" height="6" rx="1"/><rect class="housing" x="25" y="20" width="3" height="4" rx="1"/></svg></label>
-                  <label title="Whole Alto"><input type="radio" name="roomAltos" value="2" aria-label="Whole Alto" autocomplete="off"><svg class="swatch portrait" viewBox="0 0 32 28" aria-hidden="true"><rect class="housing" x="11" y="1" width="9" height="11" rx="1"/><rect class="paper" x="12.5" y="2.5" width="6" height="7.5"/><rect class="housing" x="9" y="13" width="13" height="3" rx=".5"/><rect class="housing" x="8" y="17" width="15" height="9.5" rx=".5"/><rect class="housing" x="24" y="13.5" width="2.5" height="3" rx=".5"/></svg></label>
-                </div>
-              </div>
-              <details id="roomBackgroundAndBorder" class="details">
-                <summary><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>Background and border</summary>
-                <div id="roomGrounds" class="look" role="radiogroup" aria-labelledby="roomGroundsName">
-                  <div class="lookName"><span id="roomGroundsName">Background</span><span class="chosen"></span></div>
-                  <div class="choices">
-                    <label title="Original"><input type="radio" name="roomGround" value="room" aria-label="Original" autocomplete="off" checked><span class="swatch"></span></label>
-                    <label title="Black"><input type="radio" name="roomGround" value="black" aria-label="Black" autocomplete="off"><span class="swatch"></span></label>
-                    <label title="Gray"><input type="radio" name="roomGround" value="gray" aria-label="Gray" autocomplete="off"><span class="swatch"></span></label>
-                    <label title="White"><input type="radio" name="roomGround" value="white" aria-label="White" autocomplete="off"><span class="swatch"></span></label>
-                    <label title="Beige"><input type="radio" name="roomGround" value="beige" aria-label="Beige" autocomplete="off"><span class="swatch"></span></label>
-                    <label title="Dither"><input type="radio" name="roomGround" value="dither" aria-label="Dither" autocomplete="off"><span class="swatch"></span></label>
-                  </div>
-                </div>
-                <div id="roomBorders" class="look" role="radiogroup" aria-labelledby="roomBordersName">
-                  <div class="lookName"><span id="roomBordersName">Border</span><span class="chosen"></span></div>
-                  <div class="choices">
-                    <label title="None"><input type="radio" name="roomBorder" value="none" aria-label="None" autocomplete="off"><span class="swatch"></span></label>
-                    <label title="Black"><input type="radio" name="roomBorder" value="black" aria-label="Black" autocomplete="off" checked><span class="swatch"></span></label>
-                    <label title="White"><input type="radio" name="roomBorder" value="white" aria-label="White" autocomplete="off"><span class="swatch"></span></label>
-                  </div>
-                </div>
-              </details>
-            </div>
-          </details>
           <details id="roomInfo" class="part" open hidden>
             <summary><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg><span class="partName">Info</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
             <div class="partBody helpPanelPart">
@@ -330,6 +304,64 @@
             </div>
           </details>
         </div>
+      </aside>
+      <aside id="roomSetup" class="helpPanel" role="dialog" aria-labelledby="setupTitle" tabindex="-1" hidden>
+        <header>
+          <button type="button" id="setupBack"><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg><span>Back</span></button>
+          <div>
+            <h2 id="setupTitle">Setup</h2>
+            <p id="setupRoom"></p>
+            <p id="setupStart"></p>
+          </div>
+        </header>
+        <div class="parts">
+          <div id="setupOffer" hidden>
+            <p><span id="setupComesWith"></span><b id="setupDifferences"></b><span id="setupYoursAreKept"></span></p>
+            <button type="button" id="setupTake"></button>
+          </div>
+          <section class="part" aria-labelledby="setupLookAndSound">
+            <h3><span id="setupLookAndSound">Look and sound</span><span id="setupOrigin"></span></h3>
+          <label class="switch" data-setting="titleBars"><span class="switchName">Title bars</span><input type="checkbox" role="switch" id="roomTitles" autocomplete="off" checked></label>
+          <label class="switch" data-setting="cableAndDevices"><span class="switchName">Cable and devices<span>The Ethernet and what is plugged into each Alto</span></span><input type="checkbox" role="switch" id="roomWiring" autocomplete="off"></label>
+          <label class="switch" data-setting="hardwareSound"><span class="switchName">Sound of the hardware<span>The fans, the disks and the HyType of each Alto</span></span><input type="checkbox" role="switch" id="roomHardwareSound" autocomplete="off" checked></label>
+          <label class="switch" data-setting="fansAndMotors"><span class="switchName">Fans and motors<span>The steady noise behind the rest</span></span><input type="checkbox" role="switch" id="roomFansAndMotors" autocomplete="off" checked></label>
+          <label class="switch" data-setting="roomButton"><span class="switchName">Room button<span>The round one, and the other buttons and signs over the room</span></span><input type="checkbox" role="switch" id="roomButton" autocomplete="off" checked disabled></label>
+          <div id="roomAltos" class="look" data-setting="altos" role="radiogroup" aria-labelledby="roomAltosName">
+            <div class="lookName"><span id="roomAltosName">Altos</span><span class="chosen"></span></div>
+            <div class="choices">
+              <label title="Screen"><input type="radio" name="roomAltos" value="screen" aria-label="Screen" autocomplete="off" checked><svg class="swatch portrait" viewBox="0 0 32 28" aria-hidden="true"><rect class="paper" x="9" y="4" width="14" height="19"/></svg></label>
+              <label title="With keyboard"><input type="radio" name="roomAltos" value="keyboard" aria-label="With keyboard" autocomplete="off"><svg class="swatch portrait" viewBox="0 0 32 28" aria-hidden="true"><rect class="housing" x="10" y="2" width="12" height="15" rx="1.5"/><rect class="paper" x="12" y="4" width="8" height="10.5"/><rect class="housing" x="6" y="18" width="17" height="6" rx="1"/><rect class="housing" x="25" y="20" width="3" height="4" rx="1"/></svg></label>
+              <label title="Whole Alto"><input type="radio" name="roomAltos" value="whole" aria-label="Whole Alto" autocomplete="off"><svg class="swatch portrait" viewBox="0 0 32 28" aria-hidden="true"><rect class="housing" x="11" y="1" width="9" height="11" rx="1"/><rect class="paper" x="12.5" y="2.5" width="6" height="7.5"/><rect class="housing" x="9" y="13" width="13" height="3" rx=".5"/><rect class="housing" x="8" y="17" width="15" height="9.5" rx=".5"/><rect class="housing" x="24" y="13.5" width="2.5" height="3" rx=".5"/></svg></label>
+            </div>
+          </div>
+          <details id="roomBackgroundAndBorder" class="details">
+            <summary><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>Background and border</summary>
+            <div id="roomGrounds" class="look" data-setting="background" role="radiogroup" aria-labelledby="roomGroundsName">
+              <div class="lookName"><span id="roomGroundsName">Background</span><span class="chosen"></span></div>
+              <div class="choices">
+                <label title="Original"><input type="radio" name="roomGround" value="room" aria-label="Original" autocomplete="off" checked><span class="swatch"></span></label>
+                <label title="Black"><input type="radio" name="roomGround" value="black" aria-label="Black" autocomplete="off"><span class="swatch"></span></label>
+                <label title="Gray"><input type="radio" name="roomGround" value="gray" aria-label="Gray" autocomplete="off"><span class="swatch"></span></label>
+                <label title="White"><input type="radio" name="roomGround" value="white" aria-label="White" autocomplete="off"><span class="swatch"></span></label>
+                <label title="Beige"><input type="radio" name="roomGround" value="beige" aria-label="Beige" autocomplete="off"><span class="swatch"></span></label>
+                <label title="Dither"><input type="radio" name="roomGround" value="dither" aria-label="Dither" autocomplete="off"><span class="swatch"></span></label>
+              </div>
+            </div>
+            <div id="roomBorders" class="look" data-setting="border" role="radiogroup" aria-labelledby="roomBordersName">
+              <div class="lookName"><span id="roomBordersName">Border</span><span class="chosen"></span></div>
+              <div class="choices">
+                <label title="None"><input type="radio" name="roomBorder" value="none" aria-label="None" autocomplete="off"><span class="swatch"></span></label>
+                <label title="Black"><input type="radio" name="roomBorder" value="black" aria-label="Black" autocomplete="off" checked><span class="swatch"></span></label>
+                <label title="White"><input type="radio" name="roomBorder" value="white" aria-label="White" autocomplete="off"><span class="swatch"></span></label>
+              </div>
+            </div>
+          </details>
+          </section>
+        </div>
+        <footer>
+          <label class="switch"><span class="switchName">Skip Setup next time<span id="setupSkipping"></span></span><input type="checkbox" role="switch" id="roomSkipSetup" autocomplete="off" checked></label>
+          <button type="button" id="setupGo"><span></span><kbd aria-hidden="true">Return</kbd></button>
+        </footer>
       </aside>
     </div>
     <div id="printerMenu" popover></div>
@@ -375,7 +407,8 @@
     <script src="folding-part.js"></script>
     <script src="parts-motion.js"></script>
     <script src="room-notice.js"></script>
-    <script src="room-look.js"></script>
+    <script src="kept-setups.js"></script>
+    <script src="setup.js"></script>
     <script src="background.js"></script>
     <script src="mouse-buttons.js"></script>
     <script src="alto-speed-bars.js"></script>
@@ -428,6 +461,9 @@
       var FROM_SCRATCH  = { label: "", name: "", file: "" };
       var NONE_SAVED    = [];
       var NOT_HERE      = null;
+      var CHOOSE        = "Choose where to start.";
+
+      var NOTHING_TO_CLOSE = function() {};
 
       var PANEL_OVER_THE_CARD   = window.matchMedia("(max-width: 700px)");
       var ROOM_BESIDE_THE_PANEL = window.matchMedia("(min-width: 1100px) and (min-aspect-ratio: 1/1)");
@@ -638,10 +674,17 @@
         roomRect   = rectOf(document.getElementById("roomScreens"));
         Module.resizeRoom(roomRect, roomWindow, window.devicePixelRatio);
         Module.showRoomTitleBars(document.getElementById("roomTitles").checked);
-        Module.drawRoomAltosAs(Number(document.querySelector("[name=roomAltos]:checked").value));
-        Module.showRoomPanelButton(roomButton.isShown() && !isThePanelBesideTheRoom());
-        document.getElementById("roomWiringChoice").hidden = !Module.isRoomWired();
-        document.getElementById("roomWiring").checked = Module.isRoomWiringShown();
+        Module.drawRoomAltosAs(portraitChosen());
+        Module.showRoomPanelButton(roomButton.isShown() && !isThePanelBesideTheRoom() && !setup.isOpen());
+        document.querySelector("[data-setting=cableAndDevices]").hidden = !Module.isRoomWired();
+      }
+
+      function portraitChosen() {
+        return Array.from(document.querySelectorAll("[name=roomAltos]")).findIndex(function(choice) { return choice.checked; });
+      }
+
+      function hasAltos() {
+        return titles.length > 0;
       }
 
       function isThePanelBesideTheRoom() {
@@ -664,9 +707,28 @@
         moveTheRoom();
       }
 
-      function showOrHideTheTitles(event) {
-        document.getElementById("roomScreens").classList.toggle("withoutTitles", !event.target.checked);
-        moveTheRoomForWhatShows();
+      function showTheSetup(values) {
+        document.documentElement.dataset.ground = values.background;
+        document.documentElement.dataset.border = values.border;
+        document.getElementById("roomScreens").classList.toggle("withoutTitles", !values.titleBars);
+        roomButton.showWhatIsChosen();
+        if (hasAltos()) {
+          Module.showRoomWiring(values.cableAndDevices);
+          Module.switchHardwareSoundTo(values.hardwareSound);
+          Module.switchFansAndMotorsTo(values.fansAndMotors);
+          if (values.altos !== altosShown) {
+            Module.chooseRoomAltos(portraitChosen());
+            altosShown = values.altos;
+          }
+          moveTheRoomForWhatShows();
+        }
+      }
+
+      function chooseTheAltosAgain() {
+        if (hasAltos()) {
+          Module.chooseRoomAltos(portraitChosen());
+          moveTheRoomForWhatShows();
+        }
       }
 
       function putAt(element, place) {
@@ -875,19 +937,75 @@
         document.getElementById("roomScreens").focus({ preventScroll: true });
       }
 
-      function showTheAltos(url, text) {
+      function placeTheAltos(url, text) {
         createScreens(labels.length);
         document.getElementById("roomOverview").hidden = labels.length < 2;
-        var screens = document.getElementById("roomScreens");
         var failure = Module.startRoom(url, text);
         if (failure !== "") {
           return Promise.reject(new Error(failure));
         }
+        altosShown = "screen";
+        resizing.observe(document.getElementById("roomScreens"));
+        return Promise.resolve();
+      }
+
+      function takeTheAltosAway() {
+        resizing.disconnect();
+        document.querySelectorAll("#roomScreens > :is(canvas, .altoTitle, .altoCard, .altoOff)").forEach(function(placed) { placed.remove(); });
+        document.getElementById("roomSnapshot").hidden = true;
+        titles      = [];
+        cards       = [];
+        offs        = [];
+        focusedLast = NOT_FOCUSED;
+        ["altoDrawing", "drawnDevices", "roomSchematic", "deviceLights", "helpPlaces"].forEach(function(id) { document.getElementById(id).replaceChildren(); });
+      }
+
+      function enterSetup(url, start) {
+        var demo = {
+          file: url, text: room.text, name: document.getElementById("roomName").textContent, isASnapshot: startedFrom !== FROM_SCRATCH, hasStarts: start.hasStarts,
+          startedFrom: start.hasStarts || startedFrom !== FROM_SCRATCH ? startedFrom.label || Module.startText().fromScratch : "", neverAsks: ONLY_DEMO !== undefined, toTheLobby: goToTheLobby,
+          back: start.back && function() {
+            showThatItWaits(false);
+            takeTheAltosAway();
+            start.back();
+          }
+        };
+        showThatItWaits(true);
+        var entering = setup.enter(demo);
+        if (setup.isOpen()) {
+          showThePanel(false);
+          showTheScreens(start.screens || []);
+          showStatus(Module.setupWords(false).nothingRuns);
+        }
         resizeTheRoom();
-        document.getElementById("roomTitles").disabled = false;
-        document.getElementById("roomButton").disabled = false;
-        document.getElementById("roomHardwareSound").disabled = false;
-        document.getElementById("roomFansAndMotors").disabled = false;
+        return entering.then(function() {
+          showThatItWaits(false);
+          showThePanel(ROOM_BESIDE_THE_PANEL.matches);
+          resizeTheRoom();
+          listenToTheAltos();
+        });
+      }
+
+      function showThatItWaits(waits) {
+        document.getElementById("roomPage").classList.toggle("waiting", waits);
+        document.getElementById("roomScreens").inert = waits;
+      }
+
+      function showTheScreens(pictures) {
+        pictures.forEach(function(picture, machine) {
+          var canvas = document.getElementById("altoScreen" + machine);
+          canvas.classList.remove("splash");
+          canvas.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(picture.rgba.buffer), picture.width, picture.height), 0, 0);
+        });
+      }
+
+      function goToTheLobby() {
+        location.href = document.getElementById("roomLobby").href;
+      }
+
+      function listenToTheAltos() {
+        var screens = document.getElementById("roomScreens");
+        document.getElementById("roomSetupTile").disabled = false;
         listenToTheTaps(screens);
         listenToTheInput(screens);
         pinch.listen();
@@ -895,8 +1013,35 @@
         if (Module.roomFocused() !== NOT_FOCUSED) {
           giveTheAltoTheKeyboard();
         }
-        new ResizeObserver(resizeTheRoom).observe(screens);
-        return Promise.resolve();
+      }
+
+      function demoShown() {
+        return { file: room.url, text: room.text, name: document.getElementById("roomName").textContent, isASnapshot: false, hasStarts: hasStarts };
+      }
+
+      function openSetup() {
+        releaseAll();
+        showThePanel(false);
+        setup.change(demoShown(), function() {
+          openThePanel();
+          resizeTheRoom();
+        });
+        resizeTheRoom();
+      }
+
+      function changeTheSetupToStartWith() {
+        var wasThePanelOpen = isThePanelOpen();
+        choice.hide();
+        showThePanel(false);
+        setup.change(demoShown(), function() {
+          showThePanel(wasThePanelOpen);
+          choice.show(offersSetup());
+        });
+      }
+
+      function offersSetup() {
+        var kept = Module.roomSetup(keptSetups.of(room.url), keptSetups.last(), room.url, room.text, false);
+        return kept.isKept && kept.skips;
       }
 
       function startTheWorkers(fetched) {
@@ -977,7 +1122,7 @@
 
       function snapshotToSave(taken, notes, withDisks, withROMs) {
         return (withDisks ? Promise.resolve([]) : readOriginalPacks()).then(function(packs) {
-          return bytesOrProblem(withFiles(packs, function() { return Module.snapshotToSave(room.url, room.text, taken, notes, withDisks, withROMs); }));
+          return bytesOrProblem(withFiles(packs, function() { return Module.snapshotToSave(room.url, Module.putSetupIn(room.text, setup.values()), taken, notes, withDisks, withROMs); }));
         });
       }
 
@@ -1244,6 +1389,7 @@
       }
 
       function openTheHelpOn(section) {
+        setup.close();
         document.getElementById("roomUse").open = true;
         showThePanel(true);
         usingInterim.openSection(section);
@@ -1277,6 +1423,10 @@
         return !document.getElementById("roomPanel").hidden;
       }
 
+      function isAPanelOpen() {
+        return isThePanelOpen() || !document.getElementById("roomSetup").hidden;
+      }
+
       function closeThePanel() {
         showThePanel(false);
         giveTheAltoTheKeyboard();
@@ -1308,30 +1458,45 @@
       function offerTheStarts(url, text, snapshots) {
         var fetching = new AbortController();
         var fetched  = new Map(snapshots.map(function(snapshot) { return [snapshot, fetchSnapshot(url, text, snapshot, fetching.signal)]; }));
+
+        function start(screens) {
+          return { hasStarts: true, screens: screens, back: chooseAgain, began: function() {
+            fetching.abort();
+            choice.close();
+          } };
+        }
+
+        function chooseAgain() {
+          introduceTheRoom(url, text, FROM_SCRATCH);
+          showThePanel(ROOM_BESIDE_THE_PANEL.matches);
+          choice.show(offersSetup());
+          showStatus(CHOOSE);
+        }
+
+        hasStarts = true;
         choice.offer(snapshots, labels, function() {
-          fetching.abort();
-          choice.close();
-          startFromScratch(url, text).catch(showThatItIsNotStarted);
+          choice.hide();
+          startFromScratch(url, text, start([])).catch(showThatItIsNotStarted);
         }, function(snapshot, refuse) {
           showStatus("Fetching the snapshot ...");
           fetched.get(snapshot).then(function(opened) {
-            fetching.abort();
-            choice.close();
+            choice.hide();
             showTheHelpOf(snapshot, opened.notes);
-            startFromSnapshot(url, opened, snapshot).catch(showThatItIsNotStarted);
+            startFromSnapshot(url, opened, snapshot, start(opened.screens)).catch(showThatItIsNotStarted);
           }, function(failure) {
             refuse(failure.message);
             log.snapshotRefused(snapshot.label, failure.message);
             showStatus("That snapshot does not open. Choose another start.");
           });
         });
+        choice.show(offersSetup());
         fetched.forEach(function(opening, snapshot) {
           opening.then(function(opened) {
             choice.showNotes(snapshot, opened.notes);
             choice.showScreens(snapshot, opened.screens);
           }, function() {});
         });
-        showStatus("Choose where to start.");
+        showStatus(CHOOSE);
       }
 
       function fetchSnapshot(url, text, snapshot, signal) {
@@ -1348,11 +1513,12 @@
         });
       }
 
-      function startFromSnapshot(url, opened, snapshot) {
+      function startFromSnapshot(url, opened, snapshot, start) {
         introduceTheRoom(url, opened.text, snapshot);
-        log.startsFromSnapshot(url, opened.text, snapshot.label);
-        showStatus("Starting from the snapshot ...");
-        return showTheAltos(url, opened.text).then(function() {
+        return placeTheAltos(url, opened.text).then(function() { return enterSetup(url, start); }).then(function() {
+          start.began();
+          log.startsFromSnapshot(url, opened.text, snapshot.label);
+          showStatus("Starting from the snapshot ...");
           return Promise.all([opened.hasPROMs ? NO_PROMS : fetchPROMsOf(machineRuns), wholeSnapshot(url, opened)]);
         }).then(function(fetched) {
           startTheWorkers({ proms: fetched[0], packs: [], snapshot: fetched[1] });
@@ -1372,9 +1538,13 @@
         machineRuns.forEach(function(run, machine) { showThePower(machine, !run.startsByItself); });
       }
 
-      function startFromScratch(url, text) {
-        log.startsFromScratch(url, text);
-        return showTheAltos(url, text).then(showTheAltosThatWaitForTheirButton).then(function() { return fetchTheFilesOf(Array.from(machineRuns.keys())); }).then(startTheWorkers);
+      function startFromScratch(url, text, start) {
+        return placeTheAltos(url, text).then(function() { return enterSetup(url, start); }).then(function() {
+          start.began();
+          log.startsFromScratch(url, text);
+          showTheAltosThatWaitForTheirButton();
+          return fetchTheFilesOf(Array.from(machineRuns.keys()));
+        }).then(startTheWorkers);
       }
 
       function openTheSnapshot(name, reading) {
@@ -1389,7 +1559,7 @@
           if (carried.notes !== "") {
             showTheHelpOf({ label: label, help: "" }, carried.notes);
           }
-          return startFromSnapshot(carried.file, { bytes: bytes, text: carried.text, hasPROMs: carried.hasPROMs, packs: carried.packs }, { label: label, name: label, file: name });
+          return startFromSnapshot(carried.file, { bytes: bytes, text: carried.text, hasPROMs: carried.hasPROMs, packs: carried.packs }, { label: label, name: label, file: name }, { hasStarts: false, screens: carried.screens, began: NOTHING_TO_CLOSE });
         }).catch(showThatItIsNotStarted);
       }
 
@@ -1431,7 +1601,7 @@
           var text = fetched[0];
           return onlyTheSaved(introduceTheRoom(url, text, FROM_SCRATCH).snapshots).then(function(snapshots) {
             if (snapshots.length === 0) {
-              return startFromScratch(url, text);
+              return startFromScratch(url, text, { hasStarts: false, began: NOTHING_TO_CLOSE });
             }
             offerTheStarts(url, text, snapshots);
           });
@@ -1528,13 +1698,18 @@
       var helpPlaces             = HelpPlaces(document.getElementById("helpPlaces"), touchTheHardware);
       var printerMenu            = PrinterMenu(document.getElementById("printerMenu"), giveTheAltoTheKeyboard);
       var printerSheets          = PrinterSheets(document.getElementById("printerSheets"), function(machine) { return labels[machine]; }, touchTheSheetsOf);
-      var roomButton             = RoomButton(document.getElementById("roomPage"), document.getElementById("roomButton"), document.getElementById("roomHint"), isThePanelOpen, isOnTheBackground, takeFromTheAlto, moveTheRoomForWhatShows, giveTheAltoTheKeyboard);
+      var roomButton             = RoomButton(document.getElementById("roomPage"), document.getElementById("roomButton"), document.getElementById("roomHint"), isAPanelOpen, isOnTheBackground, takeFromTheAlto, giveTheAltoTheKeyboard);
       var help                   = HelpPanel(document.getElementById("roomGuide"), typeOn, goToTheTurn);
+      var altosShown             = "screen";
+      var hasStarts              = false;
+      var resizing               = new ResizeObserver(resizeTheRoom);
+      var keptSetups             = KeptSetups(function() { return window.localStorage; });
+      var setup                  = Setup(document.getElementById("roomSetup"), keptSetups, showTheSetup);
       var usingInterim           = HelpPanel(document.getElementById("roomUsingInterim"), typeOn);
       var guide                  = null;
       var notice                 = RoomNotice(document.getElementById("roomNotice"));
       var openedFiles            = OpenedFiles();
-      var choice                 = StartChoice(document.getElementById("roomChoice"));
+      var choice                 = StartChoice(document.getElementById("roomChoice"), changeTheSetupToStartWith);
       var cycles                 = {};
       var workers                = [];
       var workerOf               = {};
@@ -1558,7 +1733,6 @@
       showThePanel(ROOM_BESIDE_THE_PANEL.matches);
       Promise.all([Isolation.settle(), Entrance.entered]).then(openTheRoomAsked);
 
-      RoomLook(document.getElementById("roomPanel"));
       document.getElementById("roomLobby").addEventListener("click", askToGoBackToTheLobby);
       document.querySelector("#roomNotice .button").addEventListener("click", askToGoBackToTheLobby);
       document.getElementById("lobbyQuestion").addEventListener("close", giveTheAltoTheKeyboard);
@@ -1566,27 +1740,11 @@
       document.getElementById("saveQuestion").addEventListener("close", giveTheAltoTheKeyboard);
       document.getElementById("roomSave").addEventListener("click", askWhatToSave);
       document.getElementById("roomOverview").addEventListener("click", showTheOverview);
-      document.getElementById("roomWiring").addEventListener("change", function(event) {
-        Module.showRoomWiring(event.target.checked);
-        moveTheRoomForWhatShows();
-      });
-      document.getElementById("roomHardwareSound").addEventListener("change", function(event) {
-        Module.switchHardwareSoundTo(event.target.checked);
-        document.getElementById("roomFansAndMotors").disabled = !event.target.checked;
-      });
-      document.getElementById("roomFansAndMotors").addEventListener("change", function(event) {
-        Module.switchFansAndMotorsTo(event.target.checked);
-      });
-      document.querySelectorAll("[name=roomAltos]").forEach(function(choice) {
-        choice.addEventListener("click", function() {
-          Module.chooseRoomAltos(Number(choice.value));
-          moveTheRoomForWhatShows();
-        });
-      });
-      document.getElementById("roomTitles").addEventListener("change", showOrHideTheTitles);
+      document.getElementById("roomSetupTile").addEventListener("click", openSetup);
+      document.querySelectorAll("[name=roomAltos]").forEach(function(choice) { choice.addEventListener("click", chooseTheAltosAgain); });
       document.getElementById("roomPanelToggle").addEventListener("click", openOrCloseThePanel);
       document.getElementById("closeRoomPanel").addEventListener("click", closeThePanel);
-      ROOM_BESIDE_THE_PANEL.addEventListener("change", function(event) { showThePanel(event.matches); });
+      ROOM_BESIDE_THE_PANEL.addEventListener("change", function(event) { showThePanel(event.matches && !setup.isOpen()); });
 
       var Module = {
         onRuntimeInitialized: function() {

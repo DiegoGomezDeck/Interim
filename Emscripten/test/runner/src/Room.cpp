@@ -50,6 +50,20 @@ JSON Room::cycles() const {
   return _page->evaluate(CYCLES);
 }
 
+void Room::openSetup() const {
+  if (_page->evaluate("() => !document.getElementById('roomSetup').hidden").asBoolean()) {
+    return;
+  }
+  if (_page->evaluate("() => document.getElementById('roomPanel').hidden").asBoolean()) {
+    _page->click("#roomPanelToggle");
+  }
+  _page->click("#roomSetupTile");
+}
+
+void Room::closeSetup() const {
+  _page->click("#setupGo");
+}
+
 void Room::clickTheMiddleOf(const JSON& box) const {
   _page->mouseClick(box["x"].asNumber() + box["width"].asNumber() / 2, box["y"].asNumber() + box["height"].asNumber() / 2);
 }

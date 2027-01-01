@@ -1,4 +1,4 @@
-function RoomButton(page, choice, hint, isPanelOpen, isOnTheBackground, takeFromTheAlto, moveTheRoom, giveTheAltoTheKeyboard) {
+function RoomButton(page, choice, hint, isPanelOpen, isOnTheBackground, takeFromTheAlto, giveTheAltoTheKeyboard) {
   var RETURN = "Enter";
   var hiding = 0;
 
@@ -28,12 +28,11 @@ function RoomButton(page, choice, hint, isPanelOpen, isOnTheBackground, takeFrom
   function showWhatIsChosen() {
     page.classList.toggle("withoutRoomButton", !isShown());
     tellWhenItIsMissed();
-    moveTheRoom();
   }
 
   function choose(shown) {
     choice.checked = shown;
-    showWhatIsChosen();
+    choice.dispatchEvent(new Event("change", { bubbles: true }));
     giveTheAltoTheKeyboard();
   }
 
@@ -58,8 +57,7 @@ function RoomButton(page, choice, hint, isPanelOpen, isOnTheBackground, takeFrom
     }
   }
 
-  choice.addEventListener("change", showWhatIsChosen);
   window.addEventListener("keydown", changeWithTheKeyboard, true);
   HoldStill(page, isMissed, isOnTheBackground, bringBackHeld);
-  return { isShown: isShown, tellWhenItIsMissed: tellWhenItIsMissed };
+  return { isShown: isShown, showWhatIsChosen: showWhatIsChosen, tellWhenItIsMissed: tellWhenItIsMissed };
 }

@@ -55,6 +55,9 @@ void WebKitChecks::testRunInWebKit(Report& report) const {
 void WebKitChecks::checkInWebKit(Report& report, const WebDriverSession& webKit, const std::string& origin, const WebKitPage& page) const {
   const bool boots = _resources.bootXMSMALL();
   webKit.command("POST", "/url", JSON::object({ { "url", origin + page.url } }));
+  const bool asked = waitInWebKit(webKit, "document.getElementById('roomSetup') !== null && document.getElementById('roomSetup').checkVisibility()", PROGRAM_TIMEOUT_MILLIS);
+  report.check("webkit: " + page.name + " asks for its Setup first", asked, asked ? "true" : "false");
+  evaluate(webKit, "document.getElementById('setupGo').click()");
   const bool started = waitInWebKit(webKit, "window.interimReady === true", PROGRAM_TIMEOUT_MILLIS);
   report.check("webkit: " + page.name + " starts in WebKit, Safari's engine", started, started ? "true" : "false");
   if (boots && started) {

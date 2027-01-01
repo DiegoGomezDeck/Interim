@@ -23,8 +23,7 @@ const std::string RoomPanelChecks::PANEL                         = R"js(() => {
     buttons:  shown('.tile').map(tile => tile.textContent.trim()),
     drawn:    shown('.tile').every(tile => tile.querySelector('svg.icon').getBoundingClientRect().width === 24),
     parts:    shown('.part > summary').map(summary => summary.textContent.trim()),
-    open:     shown('.part[open] > summary').map(summary => summary.textContent.trim()),
-    looks:    shown('.look .lookName > span:first-child').map(name => name.textContent)
+    open:     shown('.part[open] > summary').map(summary => summary.textContent.trim())
   };
 })js";
 const std::string RoomPanelChecks::HELP_ONCE_SCROLLED            = R"js(() => {
@@ -106,8 +105,7 @@ RoomPanelChecks::RoomPanelChecks(const BrowserTests& tests) :
 void RoomPanelChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testPanelHasTheNameTheButtonsAndTheParts(report); });
   checks.add([this](Report& report) { testInfoStartsFoldedOnASmallPage(report); });
-  checks.add([this](Report& report) { testBackgroundAndBorderUnfoldAtTheEndOfTheAppearance(report); });
-  checks.add([this](Report& report) { testHelpIsReachedUnderTheAppearanceOnAPhone(report); });
+  checks.add([this](Report& report) { testHelpIsReachedOnAPhone(report); });
   checks.add([this](Report& report) { testHeaderStaysInSightInALowPanel(report); });
   checks.add([this](Report& report) { testButtonOpensThePanelAndItsCloseGivesItBack(report); });
   checks.add([this](Report& report) { testButtonStaysOverThePanelAndClosesIt(report); });
@@ -134,8 +132,8 @@ std::unique_ptr<Room> RoomPanelChecks::roomOfTwo(const Device& device) const {
 void RoomPanelChecks::testPanelHasTheNameTheButtonsAndTheParts(Report& report) const {
   const auto room  = roomOfTwo();
   const JSON shown = room->page().evaluate(PANEL);
-  report.check("room: with no bar above it, the panel has the name of the room, its buttons with an icon each, and its parts, with Appearance the first and open, its background and border folded",
-               shown.stringify() == R"json({"masthead":false,"name":["Two"],"buttons":["Lobby","Overview","Pause","Snapshot","Its story"],"drawn":true,"parts":["Appearance","Info","Help","Using Interim"],"open":["Appearance","Info","Help"],"looks":["Altos"]})json", shown.stringify());
+  report.check("room: with no bar above it, the panel has the name of the room, its buttons with an icon each, and its parts, with Setup among the buttons and not among the parts",
+               shown.stringify() == R"json({"masthead":false,"name":["Two"],"buttons":["Lobby","Overview","Pause","Snapshot","Setup","Its story"],"drawn":true,"parts":["Info","Help","Using Interim"],"open":["Info","Help"]})json", shown.stringify());
   room->checkNoPageErrors(report);
 }
 
@@ -144,25 +142,17 @@ void RoomPanelChecks::testInfoStartsFoldedOnASmallPage(Report& report) const {
     const auto room = roomOfTwo(device);
     room->page().click("#roomPanelToggle");
     const JSON open = room->page().evaluate(PANEL)["open"];
-    report.check("room: on the " + device.name() + " the panel starts with Info folded, so the help is near", open == JSON::array({ "Appearance", "Help" }), open.stringify());
+    report.check("room: on the " + device.name() + " the panel starts with Info folded, so the help is near", open == JSON::array({ "Help" }), open.stringify());
     room->checkNoPageErrors(report);
   }
 }
 
-void RoomPanelChecks::testBackgroundAndBorderUnfoldAtTheEndOfTheAppearance(Report& report) const {
-  const auto room = roomOfTwo();
-  room->page().click("#roomBackgroundAndBorder > summary");
-  const JSON looks = room->page().evaluate(PANEL)["looks"];
-  report.check("room: a touch on Background and border, the end of Appearance, unfolds both", looks == JSON::array({ "Altos", "Background", "Border" }), looks.stringify());
-  room->checkNoPageErrors(report);
-}
-
-void RoomPanelChecks::testHelpIsReachedUnderTheAppearanceOnAPhone(Report& report) const {
+void RoomPanelChecks::testHelpIsReachedOnAPhone(Report& report) const {
   for (const Device& device : { Device::IPHONE_15_PORTRAIT, Device::window(874, 402) }) {
     const auto room = roomOfTwo(device);
     room->page().click("#roomPanelToggle");
     const JSON help = room->page().evaluate(HELP_ONCE_SCROLLED);
-    report.check("room: on the " + device.name() + " the panel scrolls from Appearance to the help", help == JSON(true), help.stringify());
+    report.check("room: on the " + device.name() + " the panel scrolls to the help", help == JSON(true), help.stringify());
     room->checkNoPageErrors(report);
   }
 }
@@ -342,7 +332,7 @@ void RoomPanelChecks::testPartsFoldAndUnfoldStepByStep(Report& report) const {
   const auto isSeenTo = [](const JSON& shown, const JSON& expected) {
     return std::all_of(expected.keys().begin(), expected.keys().end(), [&shown, &expected](const std::string& key) { return shown[key] == expected[key]; });
   };
-  for (const std::string part : { "#roomInfo", "#roomHelp", "#roomAppearance", "#altoCard0 .thisAlto", "#altoCard0 .activity" }) {
+  for (const std::string part : { "#roomInfo", "#roomHelp", "#altoCard0 .thisAlto", "#altoCard0 .activity" }) {
     const bool startsOpen = room->page().evaluate("selector => document.querySelector(selector).open", JSON(part)).asBoolean();
     const JSON first      = room->page().evaluate(WHILE_IT_FOLDS, JSON(part));
     const JSON second     = room->page().evaluate(WHILE_IT_FOLDS, JSON(part));
@@ -364,7 +354,7 @@ void RoomPanelChecks::testPartTurnsBackFromWhereItIs(Report& report) const {
   const auto room = roomOfTwo(Device::window(1400, 900));
   room->page().showMotion(true);
   const JSON shown = room->page().evaluate(R"js(async () => {
-    const part   = document.getElementById('roomAppearance');
+    const part   = document.getElementById('roomInfo');
     const title  = part.querySelector('summary');
     const height = () => part.getBoundingClientRect().height;
     part.open    = false;

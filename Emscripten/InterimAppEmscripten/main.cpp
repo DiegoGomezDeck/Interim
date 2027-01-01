@@ -20,6 +20,7 @@
 #include "Run.hpp"
 #include "RunObject_Emscripten.hpp"
 #include "RunText.hpp"
+#include "SetupObject_Emscripten.hpp"
 #include "TurnGuide_Emscripten.hpp"
 #include "activity/ActivityText.hpp"
 #include "activity/TaskGroup.hpp"
@@ -161,6 +162,16 @@ static val pictureOf(const FrameBuffer& frame) {
   return picture;
 }
 
+static val screensOf(const RoomSnapshot& snapshot) {
+  val screens = val::array();
+  for (int machine = 0; machine < snapshot.size(); machine++) {
+    const std::unique_ptr<FrameBuffer> screen = std::make_unique<FrameBuffer>();
+    snapshot.restoreScreen(machine, screen.get());
+    screens.call<void>("push", pictureOf(*screen));
+  }
+  return screens;
+}
+
 static val roomCarriedBy(const val& bytes) {
   val carried = val::object();
   try {
@@ -174,6 +185,7 @@ static val roomCarriedBy(const val& bytes) {
     carried.set("text", file.json());
     carried.set("notes", snapshot.notes().text());
     carried.set("hasPROMs", snapshot.hasPROMs());
+    carried.set("screens", screensOf(snapshot));
     carried.set("packs", val::array(OriginalPacks::neededBy(snapshot, snapshot.roomOr(file.room()))));
   }
   catch (const std::exception& refused) {
@@ -192,11 +204,7 @@ static val readSnapshot(const std::string& roomFile, const std::string& roomText
     read.set("roomText", snapshot.roomFileOr(today).json());
     read.set("hasPROMs", snapshot.hasPROMs());
     read.set("notes", snapshot.notes().text());
-    for (int machine = 0; machine < snapshot.size(); machine++) {
-      const std::unique_ptr<FrameBuffer> screen = std::make_unique<FrameBuffer>();
-      snapshot.restoreScreen(machine, screen.get());
-      screens.call<void>("push", pictureOf(*screen));
-    }
+    screens = screensOf(snapshot);
     read.set("packs", val::array(OriginalPacks::neededBy(snapshot, snapshot.roomOr(today.room()))));
   }
   catch (const std::exception& failure) {
@@ -619,6 +627,11 @@ static std::string snapshotProposal(const std::string& demo) {
 
 EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("readRoom", &roomPlan);
+  emscripten::function("roomSetup", &SetupObject_Emscripten::of);
+  emscripten::function("setupStarted", &SetupObject_Emscripten::started);
+  emscripten::function("setupChanged", &SetupObject_Emscripten::changed);
+  emscripten::function("putSetupIn", &SetupObject_Emscripten::putIn);
+  emscripten::function("setupWords", &SetupObject_Emscripten::words);
   emscripten::function("backToLobby", &backToLobby);
   emscripten::function("roomButton", &roomButton);
   emscripten::function("isStill", &isStill);

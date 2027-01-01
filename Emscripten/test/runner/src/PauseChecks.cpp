@@ -181,7 +181,7 @@ void PauseChecks::testPauseFitsThePhones(Report& report) const {
     room.page().evaluate("() => closeThePanel()");
     const JSON shown = room.page().evaluate(SHOWN);
     room.saveThePage(_tests.build().output("room-paused-" + phone.name() + ".png"));
-    report.check("room: on an " + phone.name() + " the five tiles of the panel show their whole names, Resume in the place of Pause", tiles["tiles"] == JSON(5) && tiles["tooWide"].size() == 0, tiles.stringify());
+    report.check("room: on an " + phone.name() + " the six tiles of the panel show their whole names, Resume in the place of Pause", tiles["tiles"] == JSON(6) && tiles["tooWide"].size() == 0, tiles.stringify());
     report.check("room: on an " + phone.name() + " Paused and its Resume, at least 44 px high, are whole over the Altos", shown["inPage"] == JSON(true) && shown["resume"].asNumber() >= Device::TAP_TARGET_PIXELS, shown.stringify());
   }
 }

@@ -29,7 +29,7 @@ void HardwareSoundChecks::testSoundsUntilItsSwitchSaysOtherwise(Report& report) 
   const JSON off = room.page().evaluate(state);
   room.page().evaluate("() => document.getElementById('roomHardwareSound').click()");
   const JSON again = room.page().evaluate(state);
-  report.check("room: the hardware of the Altos sounds at first, until Sound of the hardware, in Appearance, says otherwise",
+  report.check("room: the hardware of the Altos sounds at first, until Sound of the hardware, in Setup, says otherwise",
                atFirst == JSON::array({ true, true }) && off == JSON::array({ false, false }) && again == JSON::array({ true, true }), JSON::array({ atFirst, off, again }).stringify());
   room.checkNoPageErrors(report);
 }

@@ -1,6 +1,8 @@
-function StartChoice(element) {
-  var items = new Map();
-  var text  = null;
+function StartChoice(element, openSetup) {
+  var starts = element.querySelector("ul");
+  var change = element.querySelector("#chooseSetup");
+  var items  = new Map();
+  var text   = null;
 
   function textOf(className, text) {
     var shown       = document.createElement("span");
@@ -23,7 +25,7 @@ function StartChoice(element) {
       start();
     });
     item.append(button);
-    element.append(item);
+    starts.append(item);
     return item;
   }
 
@@ -37,7 +39,7 @@ function StartChoice(element) {
     var title         = document.createElement("p");
     title.className   = "startOr";
     title.textContent = text.snapshots;
-    element.children[1].prepend(title);
+    starts.children[1].prepend(title);
   }
 
   function showNotes(snapshot, text) {
@@ -87,14 +89,24 @@ function StartChoice(element) {
     offerScratch(startFromScratch);
     snapshots.forEach(function(snapshot) { addSnapshot(snapshot, labels, startFromSnapshot); });
     titleTheSnapshots();
+  }
+
+  function show(offersSetup) {
+    change.hidden  = !offersSetup;
     element.hidden = false;
+    enableButtons(true);
+  }
+
+  function hide() {
+    element.hidden = true;
   }
 
   function close() {
     element.hidden = true;
-    element.replaceChildren();
+    starts.replaceChildren();
     items.clear();
   }
 
-  return { offer: offer, showNotes: showNotes, showScreens: showScreens, close: close };
+  change.addEventListener("click", openSetup);
+  return { offer: offer, showNotes: showNotes, showScreens: showScreens, show: show, hide: hide, close: close };
 }

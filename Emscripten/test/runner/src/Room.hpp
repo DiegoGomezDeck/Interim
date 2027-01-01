@@ -43,6 +43,10 @@ public:
 
   JSON cycles() const;
 
+  void openSetup() const;
+
+  void closeSetup() const;
+
   void clickTheMiddleOf(const JSON& box) const;
 
   void saveTheScreenOf(int machine, const std::string& file) const;
