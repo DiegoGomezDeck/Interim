@@ -43,8 +43,6 @@ public class InfoText {
       for (final InfoLine device : InfoText.devices(run)) {
          lines.add(device);
       }
-      lines.add(InfoText.field("Drive 0", InfoText.packIn(run.drive0())));
-      lines.add(InfoText.field("Drive 1", InfoText.packIn(run.drive1())));
    }
 
    private static void addTridents(List<InfoLine> devices, final List<String> tridents) {
@@ -63,10 +61,6 @@ public class InfoText {
          return one;
       }
       return hasOther ? other : GlobalMembersInfoText.NONE;
-   }
-
-   private static String packIn(final String drive) {
-      return drive.isEmpty() ? GlobalMembersInfoText.NONE : drive.substring(drive.lastIndexOf('/') + 1);
    }
 
    private static InfoLine field(final String name, final String value) {
@@ -115,6 +109,10 @@ public class InfoText {
 
    public static String model(final Run run) {
       return run.systemName() + ", " + run.controlRAM() + " control RAM";
+   }
+
+   public static String packIn(final String drive) {
+      return drive.isEmpty() ? GlobalMembersInfoText.NONE : drive.substring(drive.lastIndexOf('/') + 1);
    }
 
    public static String off() {

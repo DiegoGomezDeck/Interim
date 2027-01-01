@@ -10,9 +10,11 @@ public class Keyboard {
    public static final int  KEY_COUNT = 61;
    private static final int KBDAD     = 0177034;
 
-   private int[]   _wordOf    = new int[61];
-   private int[]   _bitOf     = new int[61];
-   private short[] _depressed = new short[4];
+   private int[]                  _wordOf    = new int[61];
+   private int[]                  _bitOf     = new int[61];
+   private short[]                _depressed = new short[4];
+   private NoKeyboardReadObserver _noObserver;
+   private KeyboardReadObserver   _observer;
 
    private void place(AltoKey key, int word, int bit) {
       _wordOf[key.getValue()] = word;
@@ -24,6 +26,8 @@ public class Keyboard {
    }
 
    public Keyboard() {
+      _noObserver = new NoKeyboardReadObserver();
+      _observer   = _noObserver;
       for (int word = 0; word < Keyboard.WORDS; word++) {
          _depressed[word] = (short) 0;
       }
@@ -90,21 +94,35 @@ public class Keyboard {
       place(AltoKey.BLANK_BOTTOM, 3, 13);
    }
 
+   // public Keyboard(final Keyboard unused1) { /* no implementation */ }
+
+   // public final Keyboard operator=(final Keyboard unused1) { /* no implementation */ }
+
+   public final void connect(KeyboardReadObserver observer) {
+      _observer = observer;
+   }
+
+   public final int wordOf(AltoKey key) {
+      return _wordOf[key.getValue()];
+   }
+
    public static boolean isKBDAD(int address) {
       return address >= Keyboard.KBDAD && address < Keyboard.KBDAD + Keyboard.WORDS;
    }
 
    public final short read(int address) {
-      return Word16.complement(_depressed[address - Keyboard.KBDAD]);
+      final int word = address - Keyboard.KBDAD;
+      _observer.keyboardWordRead(word);
+      return Word16.complement(_depressed[word]);
    }
 
    public final void press(AltoKey key) {
-      final int word = _wordOf[key.getValue()];
+      final int word = wordOf(key);
       _depressed[word] = Word16.fromInt(_depressed[word] & 0xFFFF | maskOf(key) & 0xFFFF);
    }
 
    public final void release(AltoKey key) {
-      final int word = _wordOf[key.getValue()];
+      final int word = wordOf(key);
       _depressed[word] = Word16.fromInt(_depressed[word] & 0xFFFF & ~(maskOf(key) & 0xFFFF));
    }
 

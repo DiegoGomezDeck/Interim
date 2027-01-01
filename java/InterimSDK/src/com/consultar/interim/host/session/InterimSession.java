@@ -21,6 +21,7 @@ import com.consultar.interim.host.room.CycledMachine;
 import com.consultar.interim.host.room.FocusableMachine;
 import com.consultar.interim.host.room.SteppedMachine;
 import com.consultar.interim.host.screen.AltoScreen;
+import com.consultar.interim.input.AltoKey;
 import com.consultar.interim.input.PacedInput;
 import com.consultar.interim.shared.SharedConversions;
 import com.consultar.interim.snapshot.SnapshotReader;
@@ -28,6 +29,8 @@ import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.system.AltoBoards;
 import com.consultar.interim.system.AltoHardware;
 import com.consultar.interim.system.AltoSystem;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -40,6 +43,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
    private final AltoBoards                 _boards;
    private PoweredAlto                      _powered;
    private PoweredScreen                    _screen;
+   private ArrayList<AltoKey>               _bootKeys;
    private TreeMap<DiskUnit, DiskPack>      _packs;
    private TreeMap<Integer, DiskPack>       _tridentPacks;
    private NoAudioSink                      _noAudioSink;
@@ -150,6 +154,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
       _boards             = boards;
       _powered            = coldAlto();
       _screen             = new PoweredScreen(_powered.screen());
+      _bootKeys           = new ArrayList<>();
       _packs              = new TreeMap<>();
       _tridentPacks       = new TreeMap<>();
       _noAudioSink        = new NoAudioSink();
@@ -191,6 +196,11 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
       }
    }
 
+   public final void holdBootKeys(final List<AltoKey> keys) {
+      _bootKeys = new ArrayList<>(keys);
+      input().holdToBoot(_bootKeys);
+   }
+
    public final void powerOff() {
       if (_transceiver != null) {
          _transceiver.powerOff();
@@ -203,6 +213,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
    public final void powerOn() {
       _cable.receivePending();
       startCold();
+      input().holdToBoot(_bootKeys);
       _isOff = false;
    }
 

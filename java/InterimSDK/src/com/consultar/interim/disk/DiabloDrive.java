@@ -143,12 +143,13 @@ public class DiabloDrive {
 
    public final void loadPack(DiskPack pack) {
       commitSector();
-      _pack      = pack;
-      _cylinders = DiabloDrive.cylindersOf(pack);
-      _model     = DiabloDrive.modelOf(_cylinders);
-      _cylinder  = 0;
-      _head      = 0;
-      _sector    = 0;
+      _pack                = pack;
+      _cylinders           = DiabloDrive.cylindersOf(pack);
+      _model               = DiabloDrive.modelOf(_cylinders);
+      _cylinder            = 0;
+      _destinationCylinder = 0;
+      _head                = 0;
+      _sector              = 0;
       loadSector();
    }
 

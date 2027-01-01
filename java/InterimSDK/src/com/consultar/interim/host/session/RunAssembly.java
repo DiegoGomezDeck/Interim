@@ -4,10 +4,12 @@ import com.consultar.interim.cpu.PROMImages;
 import com.consultar.interim.disk.DiskPack;
 import com.consultar.interim.disk.DiskUnit;
 import com.consultar.interim.disk.PackGeometry;
+import com.consultar.interim.input.AltoKey;
 import com.consultar.interim.shared.BlankTridentPack;
 import com.consultar.interim.shared.Run;
 import com.consultar.interim.shared.SharedConversions;
 import com.consultar.interim.system.AltoBoards;
+import java.util.ArrayList;
 import java.util.List;
 
 public class RunAssembly {
@@ -52,6 +54,14 @@ public class RunAssembly {
       if (run.printsOnHyType()) {
          session.plugHyTypePrinter();
       }
+   }
+
+   public static void holdBootKeysOf(final Run run, InterimSession session) {
+      ArrayList<AltoKey> keys = new ArrayList<>();
+      for (final String name : run.bootKeys()) {
+         keys.add(BootKeyName.named(name));
+      }
+      session.holdBootKeys(keys);
    }
 
    public static void startFromScratch(final Run run, InterimSession session) {

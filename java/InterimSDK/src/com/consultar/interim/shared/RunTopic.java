@@ -9,13 +9,6 @@ public class RunTopic {
    private String _name;
    private String _title;
 
-   private static String separatorBefore(int index, int size) {
-      if (index == 0) {
-         return "";
-      }
-      return index == size - 1 ? " or " : ", ";
-   }
-
    public RunTopic(final String name, final String title) {
       _name  = name;
       _title = title;
@@ -47,12 +40,11 @@ public class RunTopic {
 
    public static String namesQuoted() {
       final List<RunTopic> topics = RunTopic.all();
-      final int            size   = SharedConversions.toInt(topics.size());
-      String               names  = "";
-      for (int index = 0; index < size; index++) {
-         names += RunTopic.separatorBefore(index, size) + "\"" + topics.get(SharedConversions.toIndex(index)).name() + "\"";
+      ArrayList<String>    names  = new ArrayList<>();
+      for (int index = 0; index < SharedConversions.toInt(topics.size()); index++) {
+         names.add(topics.get(SharedConversions.toIndex(index)).name());
       }
-      return names;
+      return QuotedNames.listed(names);
    }
 
    public final String name() {

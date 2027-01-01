@@ -51,6 +51,10 @@ public class InputDevices implements IOArea {
    public void write(int address, short word) {
    }
 
+   public final Keyboard keyboard() {
+      return _keyboard;
+   }
+
    public final AIMMouse mouse() {
       return _mouse;
    }

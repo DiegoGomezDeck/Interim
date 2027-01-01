@@ -81,6 +81,21 @@ public class RunPacks {
       loadTridentPacksInto(session);
    }
 
+   public final void change(DiskUnit unit, final String path, InterimSession session) {
+      final DiskPackFile inserted = new DiskPackFile(path);
+      final DiskPackFile removed  = pack(unit);
+      RunPacks.load(session, unit, inserted);
+      if (unit == DiskUnit.DP0) {
+         _pack0 = inserted;
+      }
+      else {
+         _pack1 = inserted;
+      }
+      if (removed != null) {
+         removed.dispose();
+      }
+   }
+
    public final void saveIn(MachineSnapshot snapshot) {
       RunPacks.save(DiskUnit.DP0, _pack0, snapshot);
       RunPacks.save(DiskUnit.DP1, _pack1, snapshot);

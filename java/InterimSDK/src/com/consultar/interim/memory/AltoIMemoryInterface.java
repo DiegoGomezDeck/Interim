@@ -17,6 +17,7 @@ public class AltoIMemoryInterface implements MemoryInterface {
    private static final int   ODD_WORD_MD        = 6;
    private static final int   NEXT_REFERENCE     = 6;
    private static final int   REFERENCE_ENDED    = 7;
+   private static final short NOT_FETCHED        = (short) 0;
 
    private final MainMemory _mainMemory;
    private short            _mar;
@@ -33,6 +34,10 @@ public class AltoIMemoryInterface implements MemoryInterface {
 
    private boolean isIOReference() {
       return MemoryMap.isIOAddress(_mar & 0xFFFF);
+   }
+
+   private short fetchedWord(int address) {
+      return isIOReference() ? AltoIMemoryInterface.NOT_FETCHED : _mainMemory.read(address, _task, _extended);
    }
 
    private MemoryOperation ready() {
@@ -85,10 +90,10 @@ public class AltoIMemoryInterface implements MemoryInterface {
       }
       _cycle++;
       if (_cycle == AltoIMemoryInterface.FIRST_WORD_FETCHED) {
-         _firstWord = _mainMemory.read(_mar & 0xFFFF, _task, _extended);
+         _firstWord = fetchedWord(_mar & 0xFFFF);
       }
       else if (_cycle == AltoIMemoryInterface.ODD_WORD_FETCHED) {
-         _oddWord = _mainMemory.read(oddAddress() & 0xFFFF, _task, _extended);
+         _oddWord = fetchedWord(oddAddress() & 0xFFFF);
       }
       else if (_cycle == AltoIMemoryInterface.REFERENCE_ENDED) {
          _referencing = false;

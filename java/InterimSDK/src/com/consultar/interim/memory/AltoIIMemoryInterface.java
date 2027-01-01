@@ -15,6 +15,7 @@ public class AltoIIMemoryInterface implements MemoryInterface {
    private static final int   OTHER_WORD_FETCHED = 4;
    private static final int   FIRST_READ_MD      = 5;
    private static final int   REFERENCE_ENDED    = 6;
+   private static final short NOT_FETCHED        = (short) 0;
 
    private final MainMemory  _mainMemory;
    private short             _mar;
@@ -49,6 +50,10 @@ public class AltoIIMemoryInterface implements MemoryInterface {
 
    private boolean isIOReference() {
       return MemoryMap.isIOAddress(_mar & 0xFFFF);
+   }
+
+   private short fetchedWord(int address) {
+      return isIOReference() ? AltoIIMemoryInterface.NOT_FETCHED : _mainMemory.read(address, _task, _extended);
    }
 
    private boolean isReferencing() {
@@ -107,10 +112,10 @@ public class AltoIIMemoryInterface implements MemoryInterface {
       _cycle                      += Word16.bitOf(isReferencing());
       if (_cycle == AltoIIMemoryInterface.FIRST_WORD_FETCHED) {
          _mainMemory.reference(_mar & 0xFFFF, _task, _extended, _refresh);
-         _firstWord = _mainMemory.read(_mar & 0xFFFF, _task, _extended);
+         _firstWord = fetchedWord(_mar & 0xFFFF);
       }
       else if (_cycle == AltoIIMemoryInterface.OTHER_WORD_FETCHED) {
-         _otherWord = _mainMemory.read(otherAddress() & 0xFFFF, _task, _extended);
+         _otherWord = fetchedWord(otherAddress() & 0xFFFF);
          _mainMemory.clockWAKEPART();
       }
       return _ready[_cycle];

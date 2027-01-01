@@ -4,9 +4,11 @@ import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.system.AltoHardware;
 import com.consultar.interim.words.Conversions;
+import java.util.List;
 
 public class PacedInput {
 
+   private BootKeys   _bootKeys;
    private InputPacer _pacer;
    private PastedText _pastedText;
    private MouseHand  _mouseHand;
@@ -20,10 +22,12 @@ public class PacedInput {
    }
 
    public PacedInput(InputDevices devices) {
+      _bootKeys   = new BootKeys(devices.keyboard());
       _pacer      = new InputPacer(devices);
       _pastedText = new PastedText();
       _mouseHand  = new MouseHand(devices.mouse());
       _rest       = new InputRest();
+      devices.keyboard().connect(_bootKeys);
       _pacer.connect(_rest);
       _mouseHand.connect(_rest);
    }
@@ -34,6 +38,11 @@ public class PacedInput {
 
    public final MouseHand mouseHand() {
       return _mouseHand;
+   }
+
+   public final void holdToBoot(final List<AltoKey> keys) {
+      _rest.inputArrived();
+      _bootKeys.hold(keys);
    }
 
    public final void mouseMoved(int dx, int dy) {
@@ -48,10 +57,11 @@ public class PacedInput {
    }
 
    public final boolean isAtRest() {
-      return _pastedText.isEmpty() && _pacer.isAtRest() && _mouseHand.isAtRest();
+      return !_bootKeys.areHeld() && _pastedText.isEmpty() && _pacer.isAtRest() && _mouseHand.isAtRest();
    }
 
    public final void elapse(int cycles) {
+      _bootKeys.releaseOnceRead();
       _pacer.elapse(cycles);
       _pastedText.typeOn(_pacer);
    }
@@ -66,6 +76,9 @@ public class PacedInput {
    }
 
    public final void saveTo(SnapshotWriter writer) {
+      writer.openSection("boot keys");
+      _bootKeys.saveTo(writer);
+      writer.closeSection();
       writer.openSection("pacer");
       _pacer.saveTo(writer);
       writer.closeSection();
@@ -79,6 +92,9 @@ public class PacedInput {
 
    public final void restoreFrom(SnapshotReader reader) {
       _rest.inputArrived();
+      reader.openSection("boot keys");
+      _bootKeys.restoreFrom(reader);
+      reader.closeSection();
       reader.openSection("pacer");
       _pacer.restoreFrom(reader);
       reader.closeSection();

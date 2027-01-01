@@ -1,6 +1,7 @@
 package com.consultar.interim.host.room;
 
 import com.consultar.interim.audio.AudioSink;
+import com.consultar.interim.disk.DiskUnit;
 import com.consultar.interim.host.input.Pointer;
 import com.consultar.interim.host.session.InterimSession;
 import com.consultar.interim.shared.Room;
@@ -20,6 +21,7 @@ public class RunningRoom {
    private RoomFocus                       _focus;
    private LockedMachineFocus              _lockedFocus;
    private MachineFocuses                  _focuses;
+   private RoomPacks                       _packs;
    private RoomStage                       _stage;
    private LockedRoomPointer               _pointer;
    private RoomInput                       _input;
@@ -36,7 +38,7 @@ public class RunningRoom {
       if (_stage.focused() != null) {
          _focus.focus(_stage.focused());
       }
-      _stage.wire(RoomWiring.of(_room));
+      _stage.wire(_packs.wiring());
       _runner.start(_sessions.stepped(), _sessions.cycled(), _clock);
    }
 
@@ -50,6 +52,7 @@ public class RunningRoom {
       _focus       = new RoomFocus(_sessions.focusable());
       _lockedFocus = new LockedMachineFocus(_focus, lock);
       _focuses     = new MachineFocuses(_lockedFocus);
+      _packs       = new RoomPacks(room);
       _stage       = new RoomStage(_focuses, room.size(), GlobalMembersRunningRoom.ALTO_SCREEN);
       _pointer     = new LockedRoomPointer(_focus, lock);
       _input       = new RoomInput(_focus, lock);
@@ -66,6 +69,7 @@ public class RunningRoom {
       _focus       = new RoomFocus(_sessions.focusable(), speaker);
       _lockedFocus = new LockedMachineFocus(_focus, lock);
       _focuses     = new MachineFocuses(_lockedFocus);
+      _packs       = new RoomPacks(room);
       _stage       = new RoomStage(_focuses, room.size(), GlobalMembersRunningRoom.ALTO_SCREEN);
       _pointer     = new LockedRoomPointer(_focus, lock);
       _input       = new RoomInput(_focus, lock);
@@ -147,6 +151,18 @@ public class RunningRoom {
       finally {
          locked.unlock();
       }
+   }
+
+   public final void startAgain(int machine) {
+      if (!_machines.get(SharedConversions.toIndex(machine)).session().isOff()) {
+         powerOff(machine);
+      }
+      powerOn(machine);
+   }
+
+   public final void showPack(int machine, DiskUnit unit, final String pack) {
+      _packs.change(machine, unit, pack);
+      _stage.wire(_packs.wiring());
    }
 
    public final void followFocus(MachineFocus follower) {

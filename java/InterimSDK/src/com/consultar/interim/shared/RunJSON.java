@@ -173,7 +173,7 @@ public class RunJSON {
             RunJSON.pack(owner, run, "drive0", "the pack of drive 0"), RunJSON.pack(owner, run, "drive1", "the pack of drive 1"),
             FlagJSON.read(owner, run, "featured"), RunJSON.printsOnDover(owner, run), RunJSON.utilityPort(owner, run),
             FlagJSON.read(owner, run, "playsAudioDAC"), TopicsJSON.read(owner, run), RunCommandsJSON.read(owner, run), RunJSON.tridents(owner, run),
-            BackgroundJSON.read(owner, run), RunJSON.power(owner, run), RunJSON.roms(owner, run));
+            BackgroundJSON.read(owner, run), RunJSON.power(owner, run), RunJSON.roms(owner, run)).withBootKeys(BootKeysJSON.read(owner, run));
    }
 
    public void dispose() {
