@@ -2,6 +2,8 @@
 
 #include "SharedConversions.hpp"
 
+#include <stdexcept>
+
 
 const std::string SetupSetting::ON                = "true";
 const std::string SetupSetting::OFF               = "false";
@@ -38,6 +40,15 @@ std::vector<SetupSetting> SetupSetting::all() {
   return settings;
 }
 
+SetupSetting SetupSetting::named(const std::string& name) {
+  for (const SetupSetting& setting : all()) {
+    if (setting.name() == name) {
+      return setting;
+    }
+  }
+  throw std::invalid_argument("Setup has no " + name);
+}
+
 const std::string& SetupSetting::name() const {
   return _name;
 }
@@ -54,11 +65,15 @@ bool SetupSetting::isSwitch() const {
   return _words.back() == ON;
 }
 
-bool SetupSetting::accepts(const std::string& word) const {
+int SetupSetting::indexOf(const std::string& word) const {
   for (int index = 0; index < SharedConversions::toInt(_words.size()); index++) {
     if (_words[SharedConversions::toIndex(index)] == word) {
-      return true;
+      return index;
     }
   }
-  return false;
+  return NOT_A_WORD;
+}
+
+bool SetupSetting::accepts(const std::string& word) const {
+  return indexOf(word) != NOT_A_WORD;
 }

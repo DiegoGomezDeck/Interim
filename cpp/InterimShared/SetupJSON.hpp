@@ -23,6 +23,8 @@ private:
 public:
   static SetupValues read(const FlatJSONObject& object);
 
+  static SetupValues readText(const std::string& text);
+
   static SetupValues proposedIn(const FlatJSONObject& room);
 
   static std::string textOf(const SetupValues& values);

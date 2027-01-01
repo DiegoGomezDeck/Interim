@@ -1,5 +1,7 @@
 #include "SetupJSON.hpp"
 
+#include <stdexcept>
+
 
 const std::string SetupJSON::NONE      = "";
 const std::string SetupJSON::SETUP     = "setup";
@@ -21,6 +23,15 @@ std::string SetupJSON::wordIn(const FlatJSONObject& object, const SetupSetting& 
     return object.isBoolean(setting.name()) ? object.said(setting.name()) : NONE;
   }
   return object.textOr(setting.name(), NONE);
+}
+
+SetupValues SetupJSON::readText(const std::string& text) {
+  try {
+    return read(FlatJSONObject(text));
+  }
+  catch (const std::invalid_argument& unreadable) {
+    return SetupValues();
+  }
 }
 
 SetupValues SetupJSON::proposedIn(const FlatJSONObject& room) {

@@ -7,6 +7,8 @@
 
 class SetupSetting {
 private:
+  static const int NOT_A_WORD = -1;
+
   std::string              _name;
   std::vector<std::string> _words;
   std::string              _standard;
@@ -29,6 +31,8 @@ public:
 
   static std::vector<SetupSetting> all();
 
+  static SetupSetting named(const std::string& name);
+
   const std::string& name() const;
 
   const std::vector<std::string>& words() const;
@@ -36,6 +40,8 @@ public:
   const std::string& standard() const;
 
   bool isSwitch() const;
+
+  int indexOf(const std::string& word) const;
 
   bool accepts(const std::string& word) const;
 

@@ -49,3 +49,9 @@ TEST_CASE("SetupJSON puts the values in the text of a room, in place of those it
   CHECK(SetupJSON::putIn(R"json({"name": "Games", "setup": {"altos": "whole"}, "drive0": null})json", values) == R"json({"name": "Games", "setup": {"titleBars": false}, "drive0": null})json");
   CHECK(SetupJSON::putIn("{}", values) == R"json({"setup": {"titleBars": false}})json");
 }
+
+TEST_CASE("SetupJSON reads no values in a text that is not JSON") {
+  CHECK(SetupJSON::readText("").isEmpty());
+  CHECK(SetupJSON::readText("[").isEmpty());
+  CHECK(SetupJSON::readText(R"json({"altos": "whole"})json").word(SetupSetting::ALTOS) == "whole");
+}
