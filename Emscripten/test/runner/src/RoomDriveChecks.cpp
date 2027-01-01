@@ -74,6 +74,7 @@ void RoomDriveChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testCardDownloadsThePackOfADrive(report); });
   checks.add([this](Report& report) { testCardChangesAPackAndStartsFromIt(report); });
   checks.add([this](Report& report) { testCardStartsOnlyItsAltoAgain(report); });
+  checks.add([this](Report& report) { testCardTakesAPackOfADiablo44(report); });
   checks.add([this](Report& report) { testCardKeepsItsPackWhenTheNewOneIsNotAPack(report); });
   checks.add([this](Report& report) { testCardShowsTheSheetsItsAltoPrints(report); });
 }
@@ -125,7 +126,7 @@ void RoomDriveChecks::testCardChangesAPackAndStartsFromIt(Report& report) const 
   room.page().click("#altoTitle0 .name");
   const JSON              offeredBefore = room.page().evaluate(OFFERS_TO_START);
   const Page::FileChooser chooser       = room.page().chooseFile("#altoCard0 .drive .choosePack", _resources.file(Resources::GAMES));
-  report.check("room: Change… opens a file chooser for one .dsk", !chooser.multiple && chooser.accept == ".dsk", chooser.accept);
+  report.check("room: Change… opens a file chooser for one pack of a Diablo 31 or 44", !chooser.multiple && chooser.accept == ".dsk,.dsk44", chooser.accept);
   room.page().waitedForFunction(HAS_GAMES, JSON(0), App::STATUS_TIMEOUT_MILLIS);
   const JSON drives = room.page().evaluate(DRIVES_OF, JSON(0));
   report.check("room: the card shows that the pack of the drive is from the computer", drives[0]["pack"] == JSON("games.dsk (from your computer)"), drives.stringify());
@@ -171,6 +172,21 @@ void RoomDriveChecks::testCardStartsOnlyItsAltoAgain(Report& report) const {
   const JSON lowest    = seen["lowest"];
   report.check("room: Start from it starts only that Alto again, and the one on its cable goes on",
                restarted && lowest[0].asNumber() >= RUNNING_CYCLES && lowest[1].asNumber() >= RUNNING_CYCLES && lowest[2].asNumber() < RUNNING_CYCLES, seen.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomDriveChecks::testCardTakesAPackOfADiablo44(Report& report) const {
+  if (Room::skipsWithoutItsResources(report, _resources, "a pack of a Diablo 44 from the computer keeps its name")) {
+    return;
+  }
+  const TemporaryFolder folder;
+  const Room            room(_tests, Room::XMSMALL_RUN);
+  room.statusOnceSettled();
+  room.page().click("#altoTitle0 .name");
+  room.page().chooseFile("#altoCard0 .drive .choosePack", folder.write("blank.dsk44", std::string(DIABLO_44_BYTES, '\0')));
+  room.page().waitedForFunction("() => document.querySelector('#altoCard0 .pack').textContent.startsWith('blank')", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON drives = room.page().evaluate(DRIVES_OF, JSON(0));
+  report.check("room: a pack of a Diablo 44 from the computer keeps its name, which tells the model of its drive", drives[0]["pack"] == JSON("blank.dsk44 (from your computer)"), drives.stringify());
   room.checkNoPageErrors(report);
 }
 

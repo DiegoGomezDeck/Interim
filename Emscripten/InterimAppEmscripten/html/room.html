@@ -1072,12 +1072,8 @@
 
       function changePack(machine, unit, file) {
         file.arrayBuffer().then(function(buffer) {
-          askTheAlto(machine, { kind: "changePack", unit: unit, label: labelOf(file), pack: { path: LOCAL_PACKS + file.name, buffer: buffer } });
+          askTheAlto(machine, { kind: "changePack", unit: unit, label: file.name, pack: { path: LOCAL_PACKS + file.name, buffer: buffer } });
         }).catch(function(failure) { showThatThePackStays(unit, failure.message); });
-      }
-
-      function labelOf(file) {
-        return file.name.replace(/\.[^.]*$/, "") + ".dsk";
       }
 
       function takeThePackChanged(message) {

@@ -23,7 +23,7 @@ function AltoDrives(run, ask, changePack, startFromThePack) {
   function chooserOf(unit) {
     var input    = made("input", "", "");
     input.type   = "file";
-    input.accept = ".dsk";
+    input.accept = ".dsk,.dsk44";
     input.hidden = true;
     input.addEventListener("change", function() {
       var file    = input.files[0];
