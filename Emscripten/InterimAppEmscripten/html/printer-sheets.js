@@ -97,11 +97,5 @@ function PrinterSheets(layer, nameOf, open) {
     showThoseOf(machine, true);
   }
 
-  function clear(machine) {
-    printedBy(machine).forEach(function(url) { URL.revokeObjectURL(url); });
-    printed[machine] = [];
-    showThoseOf(machine, false);
-  }
-
-  return { place: placeSheets, add: add, clear: clear };
+  return { place: placeSheets, add: add };
 }

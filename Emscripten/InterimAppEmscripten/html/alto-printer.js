@@ -35,14 +35,6 @@ function AltoPrinter(run, name, ask) {
     return name + "-page-" + pageOf(sheet) + ".png";
   }
 
-  function clear() {
-    sheets.replaceChildren();
-    part.rename(NO_SHEETS);
-    empty.hidden = false;
-    pdf.disabled = true;
-    readers      = [];
-  }
-
   function askForThePDF(reader) {
     readers.push(reader);
     ask({ kind: "printedPagesPDF" });
@@ -80,5 +72,5 @@ function AltoPrinter(run, name, ask) {
   pdf.addEventListener("click", function() { askForThePDF(savePDF); });
   part.element.hidden = !run.prints;
   content.append(empty, sheets, pdf);
-  return { element: part.element, addSheet: addSheet, clear: clear, sheetCount: sheetCount, openPDF: openPDF, takePDF: takePDF };
+  return { element: part.element, addSheet: addSheet, sheetCount: sheetCount, openPDF: openPDF, takePDF: takePDF };
 }

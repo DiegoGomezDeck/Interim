@@ -95,13 +95,5 @@ function HyTypePaper(layer) {
     });
   }
 
-  function clear(machine) {
-    delete papers[machine];
-    groupsOf(machine).forEach(function(group) {
-      blank(group);
-      group.element.hidden = true;
-    });
-  }
-
-  return { place: placePapers, type: type, clear: clear };
+  return { place: placePapers, type: type };
 }
