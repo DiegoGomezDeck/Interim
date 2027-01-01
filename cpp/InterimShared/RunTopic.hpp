@@ -10,8 +10,6 @@ private:
   std::string _name;
   std::string _title;
 
-  static std::string separatorBefore(int index, int size);
-
 public:
   RunTopic(const std::string& name, const std::string& title);
 

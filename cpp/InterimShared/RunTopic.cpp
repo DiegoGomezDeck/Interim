@@ -1,5 +1,6 @@
 #include "RunTopic.hpp"
 
+#include "QuotedNames.hpp"
 #include "SharedConversions.hpp"
 
 
@@ -35,19 +36,11 @@ bool RunTopic::isNamed(const std::string& name) {
 
 std::string RunTopic::namesQuoted() {
   const std::vector<RunTopic> topics = all();
-  const int                   size   = SharedConversions::toInt(topics.size());
-  std::string                 names  = "";
-  for (int index = 0; index < size; index++) {
-    names += separatorBefore(index, size) + "\"" + topics[SharedConversions::toIndex(index)].name() + "\"";
+  std::vector<std::string>    names;
+  for (int index = 0; index < SharedConversions::toInt(topics.size()); index++) {
+    names.push_back(topics[SharedConversions::toIndex(index)].name());
   }
-  return names;
-}
-
-std::string RunTopic::separatorBefore(int index, int size) {
-  if (index == 0) {
-    return "";
-  }
-  return index == size - 1 ? " or " : ", ";
+  return QuotedNames::listed(names);
 }
 
 const std::string& RunTopic::name() const {
