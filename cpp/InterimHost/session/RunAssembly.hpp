@@ -24,6 +24,8 @@ public:
 
   static void plugDevicesOf(const Run& run, InterimSession* session);
 
+  static void holdBootKeysOf(const Run& run, InterimSession* session);
+
   static void startFromScratch(const Run& run, InterimSession* session);
 
 };

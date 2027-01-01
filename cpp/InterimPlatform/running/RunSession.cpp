@@ -27,6 +27,7 @@ RunSession::RunSession(const Run& run, const PROMImages* proms, const MachineSna
 void RunSession::fit(const Run& run) {
   _packs.loadInto(&_session);
   RunAssembly::plugDevicesOf(run, &_session);
+  RunAssembly::holdBootKeysOf(run, &_session);
 }
 
 InterimSession* RunSession::session() {

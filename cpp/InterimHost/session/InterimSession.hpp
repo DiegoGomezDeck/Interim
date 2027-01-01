@@ -14,6 +14,7 @@
 #include "hardwaresound/SeekNoises.hpp"
 #include "hardwaresound/SheetNoises.hpp"
 #include "hytype/HyTypePrinter.hpp"
+#include "input/AltoKey.hpp"
 #include "input/HostPointer.hpp"
 #include "input/PacedInput.hpp"
 #include "room/CycledMachine.hpp"
@@ -36,6 +37,7 @@
 
 #include <map>
 #include <string>
+#include <vector>
 
 
 class InterimSession : public FocusableMachine, public SteppedMachine, public CycledMachine {
@@ -47,6 +49,7 @@ private:
   const AltoBoards                        _boards;
   PoweredAlto*                            _powered;
   PoweredScreen                           _screen;
+  std::vector<AltoKey>                    _bootKeys;
   std::map<DiskUnit, DiskPack*>           _packs;
   std::map<int, DiskPack*>                _tridentPacks;
   NoAudioSink                             _noAudioSink;
@@ -96,6 +99,8 @@ public:
   InterimSession& operator=(const InterimSession&) = delete;
 
   ~InterimSession();
+
+  void holdBootKeys(const std::vector<AltoKey>& keys);
 
   void powerOff();
 

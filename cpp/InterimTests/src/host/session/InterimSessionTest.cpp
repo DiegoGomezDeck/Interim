@@ -500,6 +500,77 @@ TEST_CASE("InterimSession opened from a snapshot types the rest of a text half p
   CHECK_FALSE(shows(typed, &saved));
 }
 
+static std::vector<unsigned short> inputWordsWith(const std::vector<AltoKey>& keys) {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  session.holdBootKeys(keys);
+  return inputWordsOf(&session);
+}
+
+TEST_CASE("InterimSession holds down the keys its Alto boots with until they are read, and again each time it is powered on") {
+  const std::vector<AltoKey>        netExec = { AltoKey::BS, AltoKey::QUOTE };
+  const std::vector<unsigned short> held    = inputWordsWith(netExec);
+  const std::vector<unsigned short> idle    = inputWordsWith({});
+  const PROMImagesFake              proms   = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem              system;
+  const OneKRAMConfiguration        controlRAM;
+  InterimSessionHostSpy             host;
+  InterimSession                    session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
+  REQUIRE(held != idle);
+  session.holdBootKeys(netExec);
+  session.cycle();
+  CHECK(inputWordsOf(&session) == held);
+  session.cycle();
+  CHECK(inputWordsOf(&session) == idle);
+  session.powerOff();
+  CHECK(inputWordsOf(&session) == idle);
+  session.powerOn();
+  CHECK(inputWordsOf(&session) == held);
+  session.cycle();
+  CHECK(inputWordsOf(&session) == idle);
+}
+
+TEST_CASE("InterimSession opened from a snapshot of an Alto that had read the keys it booted with holds none, and holds them when it is powered off and on") {
+  const std::vector<AltoKey>        netExec = { AltoKey::BS, AltoKey::QUOTE };
+  const std::vector<unsigned short> held    = inputWordsWith(netExec);
+  const std::vector<unsigned short> idle    = inputWordsWith({});
+  const PROMImagesFake              proms   = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem              system;
+  const OneKRAMConfiguration        controlRAM;
+  InterimSessionHostSpy             savedHost;
+  InterimSessionHostSpy             restoredHost;
+  InterimSession                    saved(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &savedHost);
+  InterimSession                    restored(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &restoredHost);
+  saved.holdBootKeys(netExec);
+  restored.holdBootKeys(netExec);
+  inputWordsOf(&saved);
+  saved.cycle();
+  SnapshotCopy::restore(saved, &restored);
+  CHECK(inputWordsOf(&restored) == idle);
+  restored.powerOff();
+  restored.powerOn();
+  CHECK(inputWordsOf(&restored) == held);
+}
+
+TEST_CASE("InterimSession opened from a snapshot of an Alto that still waits for the Ethernet with its keys down goes on holding them") {
+  const std::vector<AltoKey>        netExec = { AltoKey::BS, AltoKey::QUOTE };
+  const std::vector<unsigned short> held    = inputWordsWith(netExec);
+  const PROMImagesFake              proms   = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem              system;
+  const OneKRAMConfiguration        controlRAM;
+  InterimSessionHostSpy             savedHost;
+  InterimSessionHostSpy             restoredHost;
+  InterimSession                    saved(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &savedHost);
+  InterimSession                    restored(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &restoredHost);
+  saved.holdBootKeys(netExec);
+  SnapshotCopy::restore(saved, &restored);
+  restored.cycle();
+  CHECK(inputWordsOf(&restored) == held);
+}
+
 static const int R5 = 5;
 
 static unsigned short readFromMemory(InterimSession* session, int address) {

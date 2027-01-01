@@ -2,6 +2,7 @@
 
 #include "BlankTridentPack.hpp"
 #include "SharedConversions.hpp"
+#include "session/BootKeyName.hpp"
 #include "session/ControlRAMSize.hpp"
 #include "session/SystemName.hpp"
 #include "session/TridentPackGeometry.hpp"
@@ -48,6 +49,14 @@ void RunAssembly::plugDevicesOf(const Run& run, InterimSession* session) {
   if (run.printsOnHyType()) {
     session->plugHyTypePrinter();
   }
+}
+
+void RunAssembly::holdBootKeysOf(const Run& run, InterimSession* session) {
+  std::vector<AltoKey> keys;
+  for (const std::string& name : run.bootKeys()) {
+    keys.push_back(BootKeyName::named(name));
+  }
+  session->holdBootKeys(keys);
 }
 
 void RunAssembly::startFromScratch(const Run& run, InterimSession* session) {

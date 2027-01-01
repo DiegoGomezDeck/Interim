@@ -23,8 +23,11 @@
 
 
 static const int            AUDIO_DAC = 0177776;
+static const int            KBDAD     = 0177034;
 static const unsigned short UTILOUT_9 = 0000100;
 static const unsigned short FEED_1023 = 0101777;
+static const unsigned short NO_KEYS   = 0177777;
+static const unsigned short WITH_BS   = 0177776;
 
 static Run runOf(const std::string& json) {
   return RunJSON::read("run.json", json);
@@ -74,6 +77,7 @@ public:
     sink()
   {
     RunAssembly::plugDevicesOf(_run, &session);
+    RunAssembly::holdBootKeysOf(_run, &session);
     session.connectAudioSink(&sink);
   }
 
@@ -126,6 +130,24 @@ TEST_CASE("RunAssembly plugs an audio DAC only into the Alto of a run that plays
   const_cast<MainMemory&>(silent.session.machine()->mainMemory()).write(AUDIO_DAC, 0123, Task::EMULATOR, false);
   CHECK(music.sink.samples() == std::vector<unsigned short>({ 0123 }));
   CHECK(silent.sink.samples().empty());
+}
+
+static unsigned short firstKeyboardWordOf(InterimSession* session) {
+  return session->machine()->mainMemory().read(KBDAD, Task::EMULATOR, false);
+}
+
+TEST_CASE("RunAssembly holds down the boot keys of a run that starts by itself, and those of one that waits for its power button once it is powered on") {
+  RunAssemblyRig ready("{\"drive0\": null, \"bootKeys\": [\"BS\"]}");
+  RunAssemblyRig waiting("{\"drive0\": null, \"bootKeys\": [\"BS\"], \"power\": \"button\"}");
+  RunAssemblyRig plain("{\"drive0\": null}");
+  ready.startFromScratch();
+  waiting.startFromScratch();
+  plain.startFromScratch();
+  CHECK(firstKeyboardWordOf(&ready.session)   == WITH_BS);
+  CHECK(firstKeyboardWordOf(&waiting.session) == NO_KEYS);
+  CHECK(firstKeyboardWordOf(&plain.session)   == NO_KEYS);
+  waiting.session.powerOn();
+  CHECK(firstKeyboardWordOf(&waiting.session) == WITH_BS);
 }
 
 TEST_CASE("RunAssembly starts a run from scratch with its Alto off when it waits for its power button, on otherwise") {

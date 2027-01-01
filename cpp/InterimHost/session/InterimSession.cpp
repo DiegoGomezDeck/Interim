@@ -14,6 +14,7 @@ InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system
   _boards(boards),
   _powered(coldAlto()),
   _screen(_powered->screen()),
+  _bootKeys(),
   _packs(),
   _tridentPacks(),
   _noAudioSink(),
@@ -81,6 +82,11 @@ void InterimSession::connect(PoweredAlto* powered) {
   }
 }
 
+void InterimSession::holdBootKeys(const std::vector<AltoKey>& keys) {
+  _bootKeys = keys;
+  input()->holdToBoot(_bootKeys);
+}
+
 void InterimSession::powerOff() {
   if (_transceiver != nullptr) {
     _transceiver->powerOff();
@@ -93,6 +99,7 @@ void InterimSession::powerOff() {
 void InterimSession::powerOn() {
   _cable->receivePending();
   startCold();
+  input()->holdToBoot(_bootKeys);
   _isOff = false;
 }
 
