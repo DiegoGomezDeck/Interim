@@ -4,8 +4,11 @@
 #include "dover/NoPageSink.hpp"
 #include "dover/PageSink.hpp"
 #include "dover/PrintedPage.hpp"
+#include "hytype/HyTypeStrike.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
+
+#include <vector>
 
 
 class HyTypePaper {
@@ -15,6 +18,7 @@ private:
   static constexpr int    SHEET_INCHES       = 11;
   static constexpr double SHEET_WIDTH_INCHES = 8.5;
   static constexpr int    SHEET_UNITS        = SHEET_INCHES * UNITS_PER_INCH;
+  static constexpr int    LINE_UNITS         = UNITS_PER_INCH / 6;
   static constexpr int    FIRST_LINE         = UNITS_PER_INCH;
   static constexpr int    CARRIAGE_PER_INCH  = 60;
   static constexpr int    LEFT_EDGE          = CARRIAGE_PER_INCH;
@@ -34,6 +38,12 @@ private:
   void ink(int row, int column);
 
   static int dots(int units, int unitsPerInch);
+
+  static int topOf(int line);
+
+  bool hasInkAt(int top, int column) const;
+
+  void addLettersOf(int line, std::vector<HyTypeStrike>* letters) const;
 
 public:
   HyTypePaper();
@@ -55,6 +65,8 @@ public:
   static double partAcross(int carriage);
 
   void strike(int character, int carriage, int spread);
+
+  std::vector<HyTypeStrike> letters() const;
 
   void saveTo(SnapshotWriter* writer) const;
 

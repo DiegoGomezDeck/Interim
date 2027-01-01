@@ -110,9 +110,6 @@ void DeviceDrawing::addBoxOfTheBlankPaper() {
 DeviceDrawing DeviceDrawing::hyType() {
   DeviceDrawing drawing(PageSize(597, 302));
   drawing.add(PageRect(150, 0, 300, 150), 2, KEY, THIN);
-  for (int line = 0; line < 3; line++) {
-    drawing.add(PageRect(190, 24 + line * 24, line == 1 ? 170 : 220, 6), 0, GREY, 0);
-  }
   drawing.add(PageRect(20, 96, 560, 34), 14, CHARCOAL, OUTLINE);
   drawing.add(PageRect(0, 112, 597, 190), 18, CREAM, OUTLINE);
   drawing.add(PageRect(60, 128, 477, 46), 6, CHARCOAL, THIN);

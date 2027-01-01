@@ -196,9 +196,11 @@ void InterimMachine_iOS::showActivity(const AltoHardwareActivity& activity, bool
     [card showActivity:report];
   });
   if (_runSession.session()->typing().isAtWork()) {
+    _lights.typed();
+  }
+  if (_runSession.session()->typing().isToShow()) {
     HyTypePaperView* paper  = _paperView;
     const HyTypeWork typing = _runSession.session()->typing();
-    _lights.typed();
     onTheMainThread(^{
       [paper showWork:typing];
     });

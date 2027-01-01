@@ -8,6 +8,7 @@
 #include "snapshot/SnapshotWriter.hpp"
 #include "timing/AltoTiming.hpp"
 
+#include <cmath>
 #include <memory>
 #include <vector>
 
@@ -305,4 +306,48 @@ TEST_CASE("HyTypePrinter restored from a snapshot is as busy as the one that was
   CHECK(restored.inputLines(1) == (READY_WITHOUT_CHECK | PAPER_STROBE));
   restored.restoreFrom(&oldReader);
   CHECK(restored.inputLines(1) == READY_WITHOUT_CHECK);
+}
+
+static void saveAndRestore(const HyTypePrinter& saved, HyTypePrinter* restored) {
+  const std::unique_ptr<Snapshot> snapshot = std::make_unique<Snapshot>();
+  SnapshotWriter                  writer(snapshot.get());
+  saved.saveTo(&writer);
+  SnapshotReader reader(snapshot.get());
+  restored->restoreFrom(&reader);
+}
+
+TEST_CASE("HyTypePrinter restored from a snapshot shows once the letters that its sheet has, each where it was struck, without being at work") {
+  const double  oneLetter = 0.1 / 8.5;
+  HyTypePrinter saved;
+  HyTypePrinter restored;
+  moveCarriage(&saved, 2 * INCH_OF_CARRIAGE);
+  print(&saved, 'H');
+  moveCarriage(&saved, INCH_OF_CARRIAGE / 10);
+  print(&saved, 'i');
+  feedPaper(&saved, INCH_OF_PAPER / 6);
+  moveCarriage(&saved, 3 * INCH_OF_CARRIAGE);
+  print(&saved, 'H');
+  saveAndRestore(saved, &restored);
+  CHECK_FALSE(restored.work().isAtWork());
+  CHECK(restored.work().isToShow());
+  CHECK(restored.work().hasNewSheet());
+  CHECK(restored.work().down() == doctest::Approx((1 + 1.0 / 6) / 11));
+  const std::vector<HyTypeStrike>& strikes = restored.work().strikes();
+  REQUIRE(strikes.size() == 3);
+  CHECK(strikes[0].down() == doctest::Approx(1.0 / 11));
+  CHECK(strikes[1].down() == doctest::Approx(1.0 / 11));
+  CHECK(strikes[2].down() == doctest::Approx((1 + 1.0 / 6) / 11));
+  CHECK(std::abs(strikes[0].across() - 1 / 8.5) < oneLetter / 2);
+  CHECK(std::abs(strikes[1].across() - 1.1 / 8.5) < oneLetter / 2);
+  CHECK(std::abs(strikes[2].across() - 4.1 / 8.5) < oneLetter / 2);
+  restored.startFrame(SECOND);
+  CHECK_FALSE(restored.work().isToShow());
+}
+
+TEST_CASE("HyTypePrinter restored with a blank sheet has nothing to show") {
+  HyTypePrinter saved;
+  HyTypePrinter restored;
+  feedPaper(&saved, INCH_OF_PAPER);
+  saveAndRestore(saved, &restored);
+  CHECK_FALSE(restored.work().isToShow());
 }

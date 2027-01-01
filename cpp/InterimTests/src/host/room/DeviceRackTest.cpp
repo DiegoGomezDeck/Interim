@@ -158,6 +158,10 @@ TEST_CASE("DeviceRack is a piece of furniture around two devices or more, and a 
   CHECK(DeviceRack(monitorAt(1), {}, PAGE).boxes(DeviceState::READY).empty());
 }
 
+TEST_CASE("DeviceDrawing draws the paper of a HyType at rest blank") {
+  CHECK_FALSE(hasColor(DrawingColors::GREY, DeviceDrawing::of(DeviceKind::HYTYPE).boxesIn(PageRect(0, 0, 597, 302))));
+}
+
 TEST_CASE("RoomStage draws the devices of an Alto beside its monitor where it draws the Alto, and as icons where it shows only its screen") {
   MachineFocusSpy focus;
   RoomStage       stage(&focus, 1, ALTO);

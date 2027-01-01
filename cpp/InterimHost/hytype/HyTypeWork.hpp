@@ -25,11 +25,15 @@ public:
 
   void struck();
 
+  void recover(const std::vector<HyTypeStrike>& strikes);
+
   void startFrame();
 
   bool isAtWork() const;
 
   bool hasNewSheet() const;
+
+  bool isToShow() const;
 
   double across() const;
 

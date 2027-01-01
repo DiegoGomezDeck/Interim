@@ -26,6 +26,15 @@ static const PageRect HYTYPE(100, 500, 298.5, 151);
   XCTAssertEqual(_view.strikeCount, (NSUInteger) 1);
 }
 
+- (void)testShowsTheLettersOfASheetRestoredFromASnapshot {
+  HyTypeWork work;
+  [_view placeAt:TypingPlace(0, HYTYPE, 0)];
+  work.recover({ HyTypeStrike(0.1, 0.1), HyTypeStrike(0.2, 0.1) });
+  [_view showWork:work];
+  XCTAssertFalse(_view.hidden);
+  XCTAssertEqual(_view.strikeCount, (NSUInteger) 2);
+}
+
 - (void)testRaisesThePaperAndMovesTheCarriageAlongIt {
   HyTypeWork work;
   [_view placeAt:TypingPlace(0, HYTYPE, 0)];

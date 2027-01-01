@@ -31,6 +31,13 @@ void HyTypeWork::struck() {
   _isAtWork = true;
 }
 
+void HyTypeWork::recover(const std::vector<HyTypeStrike>& strikes) {
+  for (const HyTypeStrike& strike : strikes) {
+    _strikes.push_back(strike);
+  }
+  _hasNewSheet = !strikes.empty();
+}
+
 void HyTypeWork::startFrame() {
   _strikes.clear();
   _hasNewSheet = false;
@@ -43,6 +50,10 @@ bool HyTypeWork::isAtWork() const {
 
 bool HyTypeWork::hasNewSheet() const {
   return _hasNewSheet;
+}
+
+bool HyTypeWork::isToShow() const {
+  return _isAtWork || _hasNewSheet;
 }
 
 double HyTypeWork::across() const {

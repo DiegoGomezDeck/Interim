@@ -151,6 +151,7 @@ void HyTypePrinter::restoreFrom(SnapshotReader* reader) {
   _strikes  = reader->readInt("strikes", _strikes);
   restoreTimingFrom(reader);
   rest();
+  _work.recover(_paper.letters());
 }
 
 void HyTypePrinter::restoreTimingFrom(SnapshotReader* reader) {
