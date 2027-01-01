@@ -10,8 +10,8 @@
 #include "trident/TridentDrive.hpp"
 
 
-static const int ONE_TRACK_SEEK_CYCLES  = 35634;
-static const int TEN_TRACKS_SEEK_CYCLES = 38820;
+static const int ONE_TRACK_SEEK_CYCLES  = 35280;
+static const int TEN_TRACKS_SEEK_CYCLES = 50685;
 
 static void run(Scheduler& scheduler, int cycles) {
   for (int cycle = 0; cycle < cycles; cycle++) {
@@ -25,10 +25,22 @@ TEST_CASE("TridentDrive gives every Trident sector a header of 2 words, a label 
   CHECK(TridentDrive::wordsOf(DiskRecord::DATA)   == 1024);
 }
 
-TEST_CASE("TridentDrive seeks in 6 ms and 49 ms more spread over the 814 tracks of a full stroke, as the Trident memo gives the T-80's seek: 6060196 ns for 1 track, 55 ms for 814, not ContrAlto 2's 496 ms") {
-  CHECK(TridentDrive::seekNanoseconds(1)   == 6060196);
-  CHECK(TridentDrive::seekNanoseconds(10)  == 6601965);
-  CHECK(TridentDrive::seekNanoseconds(814) == 55000000);
+static long long cyclesToSeekAThirdOfTheWay(const PackGeometry& geometry) {
+  Scheduler       scheduler;
+  TridentPackFake pack(geometry);
+  TridentDrive    drive(&scheduler);
+  drive.connectEvents();
+  drive.loadPack(&pack);
+  drive.setCylinder(271);
+  while (drive.isNotReady()) {
+    scheduler.cycle();
+  }
+  return scheduler.cycles();
+}
+
+TEST_CASE("TridentDrive seeks in the time of its model, the T-80's or the T-300's, which its pack tells: a third of the way takes 29.3 ms on a T-80 and 31.8 ms on a T-300") {
+  CHECK(cyclesToSeekAThirdOfTheWay(PackGeometry::T80)  == 172520);
+  CHECK(cyclesToSeekAThirdOfTheWay(PackGeometry::T300) == 187186);
 }
 
 TEST_CASE("TridentDrive without a pack is neither on line nor ready") {

@@ -11,6 +11,7 @@
 #include "timing/AltoTiming.hpp"
 #include "timing/Scheduler.hpp"
 #include "trident/TridentController.hpp"
+#include "trident/TridentModel.hpp"
 #include "words/Word16.hpp"
 
 
@@ -293,7 +294,7 @@ TEST_CASE("TridentController's Set Cylinder tag seeks the cylinder in its low 10
   controller.loadTag(SET_CYLINDER | 814);
   run(scheduler, WORD_CYCLES);
   CHECK(controller.drive(0)->isNotReady());
-  run(scheduler, (int) (AltoTiming::schedulerNanoseconds(TridentDrive::seekNanoseconds(814)) / CYCLE_NS) + 1);
+  run(scheduler, (int) (AltoTiming::schedulerNanoseconds(TridentModel::T80.seekNanoseconds(814)) / CYCLE_NS) + 1);
   CHECK(controller.drive(0)->cylinder() == 814);
 }
 

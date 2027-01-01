@@ -1,6 +1,7 @@
 #include "TridentDrive.hpp"
 
 #include "timing/AltoTiming.hpp"
+#include "trident/TridentModel.hpp"
 #include "words/Octal.hpp"
 
 #include <stddef.h>
@@ -28,10 +29,6 @@ int TridentDrive::wordsOf(DiskRecord record) {
     return LABEL_WORDS;
   }
   return DATA_WORDS;
-}
-
-long long TridentDrive::seekNanoseconds(int tracks) {
-  return TRACK_SEEK_NANOSECONDS + tracks * (FULL_STROKE_SEEK_NANOSECONDS - TRACK_SEEK_NANOSECONDS) / FULL_STROKE_TRACKS;
 }
 
 void TridentDrive::loadPack(DiskPack* pack) {
@@ -84,7 +81,8 @@ void TridentDrive::seek(int cylinder) {
   if (cylinder == _cylinder && !_seeking) {
     return;
   }
-  _scheduler->reschedule(&_seekEnd, AltoTiming::schedulerNanoseconds(seekNanoseconds(abs(cylinder - _cylinder))));
+  const TridentModel* model = TridentModel::of(_pack->geometry());
+  _scheduler->reschedule(&_seekEnd, AltoTiming::schedulerNanoseconds(model->seekNanoseconds(abs(cylinder - _cylinder))));
   _destinationCylinder = cylinder;
   _seeking             = true;
 }

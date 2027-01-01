@@ -16,10 +16,6 @@ public:
   static const int DATA_WORDS   = 1024;
 
 private:
-  static const long long TRACK_SEEK_NANOSECONDS       = 6000000;
-  static const long long FULL_STROKE_SEEK_NANOSECONDS = 55000000;
-  static const int       FULL_STROKE_TRACKS           = 814;
-
   Scheduler*     _scheduler;
   TridentSeekEnd _seekEnd;
   DiskPack*      _pack;
@@ -34,8 +30,6 @@ private:
 
 public:
   explicit TridentDrive(Scheduler* scheduler);
-
-  static long long seekNanoseconds(int tracks);
 
   static int wordsOf(DiskRecord record);
 
