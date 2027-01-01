@@ -2,6 +2,7 @@
 #define AltoHardwareSound_hpp
 
 #include "audio/SoundSource.hpp"
+#include "disk/DiabloModel.hpp"
 #include "hardwaresound/AltoVoice.hpp"
 #include "hardwaresound/DiskSound.hpp"
 #include "hardwaresound/DoverSound.hpp"
@@ -59,6 +60,8 @@ private:
   void running(int disks);
 
   void switchOff();
+
+  void seek(long long frame, const DiabloModel& model, int tracks);
 
   void strike(long long frame);
 

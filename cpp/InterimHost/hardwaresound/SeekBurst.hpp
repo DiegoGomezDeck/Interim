@@ -14,15 +14,13 @@ private:
   const double _travelSeconds;
   const double _loudness;
 
-  static double travelSecondsOf(int tracks);
-
 protected:
   double loudnessAt(double second) const override;
 
   double seconds() const override;
 
 public:
-  SeekBurst(int tracks, long long firstFrame, int framesPerSecond);
+  SeekBurst(int tracks, double travelSeconds, long long firstFrame, int framesPerSecond);
 
 };
 

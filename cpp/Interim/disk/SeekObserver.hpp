@@ -1,6 +1,7 @@
 #ifndef SeekObserver_hpp
 #define SeekObserver_hpp
 
+#include "disk/DiabloModel.hpp"
 #include "disk/DiskUnit.hpp"
 
 
@@ -9,7 +10,7 @@ public:
   virtual ~SeekObserver() {
   }
 
-  virtual void seekStarted(long long cycle, DiskUnit unit, int from, int to) = 0;
+  virtual void seekStarted(long long cycle, DiskUnit unit, const DiabloModel& model, int from, int to) = 0;
 
 };
 

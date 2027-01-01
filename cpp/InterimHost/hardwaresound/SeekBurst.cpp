@@ -6,16 +6,12 @@
 #include <cmath>
 
 
-SeekBurst::SeekBurst(int tracks, long long firstFrame, int framesPerSecond) :
+SeekBurst::SeekBurst(int tracks, double travelSeconds, long long firstFrame, int framesPerSecond) :
   NoiseBurst(firstFrame, framesPerSecond),
-  _risingSeconds(travelSecondsOf(tracks) * 0.6),
-  _travelSeconds(travelSecondsOf(tracks)),
+  _risingSeconds(travelSeconds * 0.6),
+  _travelSeconds(travelSeconds),
   _loudness(1.1 * std::min(LOUDEST, std::sqrt(tracks / LOUDEST_MEASURED_TRACKS)))
 {
-}
-
-double SeekBurst::travelSecondsOf(int tracks) {
-  return 0.015 + 0.0086 * std::sqrt((double) tracks);
 }
 
 double SeekBurst::loudnessAt(double second) const {

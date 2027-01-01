@@ -6,6 +6,7 @@ enum class HardwareNoise {
   RUNNING,
   SWITCHED_OFF,
   SEEK,
+  DIABLO_44_SEEK,
   STRIKE,
   PRINTING,
   SHEET

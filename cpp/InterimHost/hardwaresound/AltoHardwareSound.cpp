@@ -4,6 +4,7 @@
 #include "hardwaresound/SeekBurst.hpp"
 #include "hardwaresound/SoundMath.hpp"
 #include "hardwaresound/StrikeBurst.hpp"
+#include "timing/AltoTiming.hpp"
 
 #include <cmath>
 
@@ -49,9 +50,10 @@ void AltoHardwareSound::writeNoise(long long cycle, HardwareNoise noise, int siz
       switchOff();
       break;
     case HardwareNoise::SEEK:
-      if (size > 0) {
-        _seeks.add(new SeekBurst(size, frame, _framesPerSecond));
-      }
+      seek(frame, DiabloModel::MODEL_31, size);
+      break;
+    case HardwareNoise::DIABLO_44_SEEK:
+      seek(frame, DiabloModel::MODEL_44, size);
       break;
     case HardwareNoise::STRIKE:
       strike(frame);
@@ -94,6 +96,13 @@ void AltoHardwareSound::switchOff() {
   _wasEverHeard = true;
   _isPowered    = false;
   _disks        = 0;
+}
+
+void AltoHardwareSound::seek(long long frame, const DiabloModel& model, int tracks) {
+  if (tracks > 0) {
+    const double travelSeconds = SharedConversions::toDouble(model.seekNanoseconds(tracks)) / SharedConversions::toDouble(AltoTiming::NANOSECONDS_PER_SECOND);
+    _seeks.add(new SeekBurst(tracks, travelSeconds, frame, _framesPerSecond));
+  }
 }
 
 void AltoHardwareSound::strike(long long frame) {

@@ -800,7 +800,7 @@ TEST_CASE("DiskController tells its observer each seek as it starts, with its cy
   controller.loadKDATA(cylinder4);
   controller.loadKCOMM(sendadr);
   controller.strobe();
-  CHECK(observer.seeks == std::vector<SeenSeek>{{idleCycles, DiskUnit::DP0, 0, 4}});
+  CHECK(observer.seeks == std::vector<SeenSeek>{{idleCycles, DiskUnit::DP0, 203, 0, 4}});
   run(scheduler, arrivalCycle);
   controller.loadKDATA(cylinder4);
   controller.strobe();
@@ -823,7 +823,7 @@ TEST_CASE("DiskController tells its observer the seeks of drive 1, with drive 1'
   controller.loadKADR(0);
   controller.loadKCOMM(sendadr);
   controller.strobe();
-  CHECK(observer.seeks == std::vector<SeenSeek>{{0, DiskUnit::DP1, 0, 4}});
+  CHECK(observer.seeks == std::vector<SeenSeek>{{0, DiskUnit::DP1, 203, 0, 4}});
 }
 
 TEST_CASE("DiskController restores in the time of a seek to cylinder 0, as no Alto document gives the restore a time of its own: 32.2 ms from cylinder 4 (Alto Hardware Manual Fig. 7)") {

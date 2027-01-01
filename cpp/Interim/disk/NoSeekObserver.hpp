@@ -6,7 +6,7 @@
 
 class NoSeekObserver : public SeekObserver {
 public:
-  void seekStarted(long long cycle, DiskUnit unit, int from, int to) override;
+  void seekStarted(long long cycle, DiskUnit unit, const DiabloModel& model, int from, int to) override;
 
 };
 

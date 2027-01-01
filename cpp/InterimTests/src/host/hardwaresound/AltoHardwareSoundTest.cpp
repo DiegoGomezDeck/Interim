@@ -153,6 +153,21 @@ TEST_CASE("AltoHardwareSound rattles as the heads move, and the more the further
   CHECK(far.listener.loudness(1, 1.3) > near.listener.loudness(1, 1.3) + 1.5);
 }
 
+TEST_CASE("AltoHardwareSound rattles in a seek for as long as its drive takes: 100 cylinders are 101 ms in a Diablo 31 and 38 in a Diablo 44, which falls silent sooner") {
+  PlayedAlto diablo31;
+  PlayedAlto diablo44;
+  diablo31.sound.hearFansAndMotors(false);
+  diablo44.sound.hearFansAndMotors(false);
+  diablo31.run(1, ONE_DISK);
+  diablo44.run(1, ONE_DISK);
+  diablo31.sound.writeNoise(cycleAt(1), HardwareNoise::SEEK, 100);
+  diablo44.sound.writeNoise(cycleAt(1), HardwareNoise::DIABLO_44_SEEK, 100);
+  diablo31.run(0.3, ONE_DISK);
+  diablo44.run(0.3, ONE_DISK);
+  CHECK(diablo44.listener.loudness(1, 1.05) > -50);
+  CHECK(diablo44.listener.loudness(1.09, 1.15) < diablo31.listener.loudness(1.09, 1.15) - 10);
+}
+
 TEST_CASE("AltoHardwareSound makes no rattle of a seek to the cylinder where the heads already are") {
   PlayedAlto still;
   PlayedAlto seeking;

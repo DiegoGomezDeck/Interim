@@ -104,22 +104,34 @@ TEST_CASE("InterimSession of an Alto that waits to be switched on says so to who
   CHECK(alto.noises.cyclesOf(HardwareNoise::SWITCHED_OFF).size() == 1);
 }
 
-TEST_CASE("InterimSession tells how many cylinders the heads cross in each seek, and its cycle, after its Alto is switched off and on too") {
-  const int              cycles    = 100;
-  const unsigned short   cylinder4 = 4 << 3;
-  const unsigned short   sendadr   = 02000;
-  NoisySession           alto(seekingToCylinder4());
-  alto.session.connectNoises(&alto.noises);
-  alto.session.loadPack(DiskUnit::DP0, &alto.pack);
-  alto.session.powerOff();
-  alto.session.powerOn();
-  alto.session.machine()->loadableRegisters().loadR(5, cylinder4);
-  alto.session.machine()->loadableRegisters().loadR(6, sendadr);
+static void seekToCylinder4(NoisySession* alto, DiskPackFake* pack) {
+  const int            cycles    = 100;
+  const unsigned short cylinder4 = 4 << 3;
+  const unsigned short sendadr   = 02000;
+  alto->session.connectNoises(&alto->noises);
+  alto->session.loadPack(DiskUnit::DP0, pack);
+  alto->session.powerOff();
+  alto->session.powerOn();
+  alto->session.machine()->loadableRegisters().loadR(5, cylinder4);
+  alto->session.machine()->loadableRegisters().loadR(6, sendadr);
   for (int cycle = 0; cycle < cycles; cycle++) {
-    alto.session.cycle();
+    alto->session.cycle();
   }
+}
+
+TEST_CASE("InterimSession tells how many cylinders the heads cross in each seek, and its cycle, after its Alto is switched off and on too") {
+  NoisySession alto(seekingToCylinder4());
+  seekToCylinder4(&alto, &alto.pack);
   CHECK(alto.noises.sizesOf(HardwareNoise::SEEK) == std::vector<int>({ 4 }));
-  CHECK(alto.noises.cyclesOf(HardwareNoise::SEEK)[0] <= cycles);
+  CHECK(alto.noises.cyclesOf(HardwareNoise::SEEK)[0] <= 100);
+}
+
+TEST_CASE("InterimSession tells the seek of a Diablo 44 apart from the one of a Diablo 31, as it takes less time") {
+  DiskPackFake pack44(DiabloModel::MODEL_44.cylinders());
+  NoisySession alto(seekingToCylinder4());
+  seekToCylinder4(&alto, &pack44);
+  CHECK(alto.noises.sizesOf(HardwareNoise::DIABLO_44_SEEK) == std::vector<int>({ 4 }));
+  CHECK(alto.noises.sizesOf(HardwareNoise::SEEK).empty());
 }
 
 TEST_CASE("InterimSession tells each strike of the HyType printer plugged into its Alto, whichever of the two is connected first") {
