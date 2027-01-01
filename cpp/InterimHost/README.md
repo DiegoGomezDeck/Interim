@@ -67,6 +67,11 @@ image, which each platform has its own way for.
   `KeysetLayout` puts the five keyset keys side by side, 0 at the left to 4 at the right, under the button that closes the panel, or at its right in an area more than twice as wide as tall, and finds the key under a
   point; `KeysetTouches` holds the key each finger touches, several at once for a chord, and tells its
   `KeysetListener`.
+- Setup (`setup/`): `KeptSetup` is what the device keeps of a room, as the text of a JSON object: the user's `SetupValues`,
+  whether they skip Setup, and the proposals they have answered. `RoomSetup` decides with it, the values of the last demo and those that
+  the room or the snapshot proposes: which values Setup shows (the user's; else the proposed, the last, Interim's, in that order, but no sound that
+  the last demo had off comes back on), whether it asks (the first time, where it is not skipped, and once for each proposal that is not the
+  user's) and which settings differ. `SetupText` has its words, web and iOS.
 - Info (`panels/`): `InfoText` says the `model` of an Alto, its system and its control RAM, for its card, web and iOS, and gives the `InfoLine`s the iOS app shows: of a room (`of`), for its right panel, its description, the credit of its background and where its packs and PROMs come from
   (`MarkedText` splits them into `MarkedRun`s, plain or code, the commands between backticks, which the web pages
   show through `MarkedTextElement_Emscripten`); of one Alto (`ofAltoOfARoom`, or `ofAltoWithoutItsHelp`, where the help of the room or a snapshot has the place of its own), for its card,
