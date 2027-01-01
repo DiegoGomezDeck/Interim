@@ -42,6 +42,8 @@ input devices/UTILIN/depressed
 input devices/mouse/xPhase
 input devices/mouse/yPhase
 input devices/mouse/previousLines
+paced input/boot keys/held
+paced input/boot keys/unread
 paced input/pacer/changes/count
 paced input/pacer/changes/changes
 paced input/pacer/key settling/settlingCycles

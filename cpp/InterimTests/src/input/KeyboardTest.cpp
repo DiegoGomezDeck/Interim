@@ -1,8 +1,11 @@
 #include "doctest.h"
 
+#include "fakes/KeyboardReadObserverSpy.hpp"
 #include "input/AltoKey.hpp"
 #include "input/Keyboard.hpp"
 #include "snapshot/SnapshotCopy.hpp"
+
+#include <vector>
 
 
 static const int            KBDAD     = 0177034;
@@ -105,4 +108,13 @@ TEST_CASE("Keyboard restored from a snapshot has the keys depressed that it was 
     depressedWords += restored.read(KBDAD + word) != IDLE_WORD ? 1 : 0;
   }
   CHECK(depressedWords > 0);
+}
+
+TEST_CASE("Keyboard tells its KeyboardReadObserver each word that is read, 0 to 3") {
+  Keyboard                keyboard;
+  KeyboardReadObserverSpy observer;
+  keyboard.connect(&observer);
+  keyboard.read(KBDAD + 1);
+  keyboard.read(KBDAD);
+  CHECK(observer.wordsRead() == std::vector<int>({ 1, 0 }));
 }

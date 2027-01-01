@@ -3,7 +3,10 @@
 #include "words/Word16.hpp"
 
 
-Keyboard::Keyboard() {
+Keyboard::Keyboard() :
+  _noObserver(),
+  _observer(&_noObserver)
+{
   for (int word = 0; word < WORDS; word++) {
     _depressed[word] = 0;
   }
@@ -70,6 +73,14 @@ Keyboard::Keyboard() {
   place(AltoKey::BLANK_BOTTOM,  3, 13);
 }
 
+void Keyboard::connect(KeyboardReadObserver* observer) {
+  _observer = observer;
+}
+
+int Keyboard::wordOf(AltoKey key) const {
+  return _wordOf[(int) key];
+}
+
 void Keyboard::place(AltoKey key, int word, int bit) {
   _wordOf[(int) key] = word;
   _bitOf[(int) key]  = bit;
@@ -84,16 +95,18 @@ bool Keyboard::isKBDAD(int address) {
 }
 
 unsigned short Keyboard::read(int address) const {
-  return Word16::complement(_depressed[address - KBDAD]);
+  const int word = address - KBDAD;
+  _observer->keyboardWordRead(word);
+  return Word16::complement(_depressed[word]);
 }
 
 void Keyboard::press(AltoKey key) {
-  const int word   = _wordOf[(int) key];
+  const int word   = wordOf(key);
   _depressed[word] = Word16::fromInt(_depressed[word] | maskOf(key));
 }
 
 void Keyboard::release(AltoKey key) {
-  const int word   = _wordOf[(int) key];
+  const int word   = wordOf(key);
   _depressed[word] = Word16::fromInt(_depressed[word] & ~maskOf(key));
 }
 

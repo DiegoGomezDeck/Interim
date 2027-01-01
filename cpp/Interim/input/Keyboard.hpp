@@ -2,6 +2,8 @@
 #define Keyboard_hpp
 
 #include "input/AltoKey.hpp"
+#include "input/KeyboardReadObserver.hpp"
+#include "input/NoKeyboardReadObserver.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 
@@ -14,9 +16,11 @@ public:
 private:
   static const int KBDAD = 0177034;
 
-  int            _wordOf[KEY_COUNT];
-  int            _bitOf[KEY_COUNT];
-  unsigned short _depressed[WORDS];
+  int                    _wordOf[KEY_COUNT];
+  int                    _bitOf[KEY_COUNT];
+  unsigned short         _depressed[WORDS];
+  NoKeyboardReadObserver _noObserver;
+  KeyboardReadObserver*  _observer;
 
   void place(AltoKey key, int word, int bit);
 
@@ -24,6 +28,14 @@ private:
 
 public:
   Keyboard();
+
+  Keyboard(const Keyboard&) = delete;
+
+  Keyboard& operator=(const Keyboard&) = delete;
+
+  void connect(KeyboardReadObserver* observer);
+
+  int wordOf(AltoKey key) const;
 
   static bool isKBDAD(int address);
 

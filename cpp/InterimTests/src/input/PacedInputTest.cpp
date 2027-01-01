@@ -148,3 +148,46 @@ TEST_CASE("PacedInput, run at rest, goes on with the change that the snapshot it
   restored.run(&machine, HOLD);
   CHECK(restored.isAtRest());
 }
+
+TEST_CASE("PacedInput holds down the keys of a boot from the first microcycle, all at once, and is not at rest until the Alto has read them and they are let go") {
+  InputDevices devices;
+  PacedInput   input(&devices);
+  InputDevices idle;
+  InputDevices expected;
+  CHECK(input.isAtRest());
+  input.holdToBoot({ AltoKey::BS, AltoKey::QUOTE });
+  expected.keyDown(AltoKey::BS);
+  expected.keyDown(AltoKey::QUOTE);
+  CHECK_FALSE(input.isAtRest());
+  input.elapse(HOLD);
+  CHECK_FALSE(input.isAtRest());
+  CHECK(keyboardOf(devices) == keyboardOf(expected));
+  input.elapse(1);
+  CHECK(input.isAtRest());
+  CHECK(keyboardOf(devices) == keyboardOf(idle));
+}
+
+TEST_CASE("PacedInput goes on holding the keys of a boot when the host releases all its keys, as it does when the page loses the keyboard") {
+  InputDevices devices;
+  PacedInput   input(&devices);
+  InputDevices expected;
+  input.holdToBoot({ AltoKey::BS });
+  expected.keyDown(AltoKey::BS);
+  input.pacer()->releaseAll();
+  input.elapse(HOLD);
+  CHECK(keyboardOf(devices) == keyboardOf(expected));
+}
+
+TEST_CASE("PacedInput at rest lets go of the keys of a boot too, once the Alto it runs has read them") {
+  const NOPMicroInstructionMemoryFake microcode;
+  InputDevices                        devices;
+  PacedInput                          input(&devices);
+  InputDevices                        idle;
+  AltoHardwareRig                     rig(&microcode);
+  AltoHardware                        machine = rig.alto();
+  input.run(&machine, 1);
+  input.holdToBoot({ AltoKey::BS });
+  keyboardOf(devices);
+  input.run(&machine, 1);
+  CHECK(keyboardOf(devices) == keyboardOf(idle));
+}

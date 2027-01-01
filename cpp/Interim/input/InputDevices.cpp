@@ -38,6 +38,10 @@ unsigned short InputDevices::read(int address) const {
 void InputDevices::write(int address, unsigned short word) {
 }
 
+Keyboard* InputDevices::keyboard() {
+  return &_keyboard;
+}
+
 AIMMouse* InputDevices::mouse() {
   return &_mouse;
 }

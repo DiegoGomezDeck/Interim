@@ -1,6 +1,8 @@
 #ifndef PacedInput_hpp
 #define PacedInput_hpp
 
+#include "input/AltoKey.hpp"
+#include "input/BootKeys.hpp"
 #include "input/InputDevices.hpp"
 #include "input/InputPacer.hpp"
 #include "input/InputRest.hpp"
@@ -11,10 +13,12 @@
 #include "system/AltoHardware.hpp"
 
 #include <string>
+#include <vector>
 
 
 class PacedInput {
 private:
+  BootKeys   _bootKeys;
   InputPacer _pacer;
   PastedText _pastedText;
   MouseHand  _mouseHand;
@@ -28,6 +32,8 @@ public:
   InputPacer* pacer();
 
   MouseHand* mouseHand();
+
+  void holdToBoot(const std::vector<AltoKey>& keys);
 
   void mouseMoved(int dx, int dy);
 

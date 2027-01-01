@@ -34,6 +34,8 @@ public:
 
   void write(int address, unsigned short word);
 
+  Keyboard* keyboard();
+
   AIMMouse* mouse();
 
   void keyDown(AltoKey key);
