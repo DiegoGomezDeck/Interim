@@ -1,0 +1,76 @@
+{
+  "name": "A new Alto installs itself over the cable (network-new-alto)",
+  "description": "An Alto II with an empty disk, as it came from the factory, starts over the Ethernet cable, erases its disk, installs its system on it and fetches its programs, in less than eight minutes: the Mesa Alto Gateway starts it, and Indigo, an IFS file server of 1984, has the programs and Xerox's own list of what goes on a new disk",
+  "help": "The Alto at station 101 has an empty disk. It was switched on with Backspace and the quote held, so it starts over the cable. Before the first time, make Indigo's disk in the repository, as no archive has it: run `./fetch-resources.sh` and then `./build-indigo-pack.sh`, once; the second one takes from 5 to 20 minutes. Click or tap an Alto to type on it. 1. On the Gateway type `Install`, press `n`, type your name and a name for the disk, and press `n`; once it has booted again type `RunMesa Gateway` and wait about two minutes. 2. On Indigo type `SetTime/mz`, `22-Dec-84 12:00` and `-1`, and then `IFS`. 3. When the Gateway is ready the new Alto shows NetExec: type `NewOs` and answer its questions, which erase the disk and install the system. 4. Then `Ftp Indigo Ret/c <Alto>NpDisk.cm` fetches Xerox's list, and `@NpDisk.cm@` all the programs in it.",
+  "screenshot": "screenshots/network-new-alto.png",
+  "topics": ["network", "system"],
+  "snapshots": [
+    {
+      "label": "The servers are ready, and the new Alto has NetExec: only its installation is left",
+      "name": "Servers ready",
+      "file": "snapshots/network-new-alto.snapshot",
+      "help": "The Gateway and Indigo are in operation, and the new Alto, with its disk still empty, has started over the cable. Click or tap it to type on it."
+    }
+  ],
+  "machines": [
+    {
+      "label": "Host 1: Gateway",
+      "name": "Mesa Alto Gateway of 21-Jun-82 (gateway)",
+      "description": "The Mesa Alto Gateway of 21 June 1982 by Murray and HGM, on the Diablo 44 that NewGatewayDisk.cm describes: host 1 on net 1, a boot server for the 43 Alto boot files that Brio served, Breath of Life, gateway information and a time server for Madrid (needs the 3K control RAM). Its parameter file turns the display off, as Xerox's did: to draw and read the disk at once leaves the Ethernet without time, and it sends packets cut short",
+      "help": "The Gateway starts the new Alto, which has nothing on its disk: it gives its boot files, NetExec and NewOs among them, to the net, and tells it that Indigo is host 3. The Alto OS of this pack is not installed: type `Install`, answer `n` to the long installation dialog, give your name, as `museum`, and a disk name, as `Gateway`, and answer `n` to the password, and the Alto boots again. Then `RunMesa Gateway` starts the Gateway: in less than a minute its screen goes dark, and after about two its cursor is a G that slides down: it is ready. It reads NewGateway.txt, its parameter file, which says it is host 1, the hostAddress of this run, and gives each boot file its number. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Install the OS", "text": "Install"},
+        {"label": "Your name", "text": "museum"},
+        {"label": "Name of the disk", "text": "Gateway"},
+        {"label": "Start the Gateway", "text": "RunMesa Gateway"}
+      ],
+      "screenshot": "screenshots/gateway.png",
+      "controlRAM": "3K",
+      "hostAddress": "1",
+      "drive0": "disks/diablo/good/gateway-indigo.dsk44",
+      "drive1": null
+    },
+    {
+      "label": "Host 3: Indigo, the file server",
+      "name": "IFS file server Indigo",
+      "description": "The Interim File System 1.38.1 of 1984, a file server on a Trident T-300, as host 3, with the programs of a new disk in the directories Alto, Fonts, Laurel, Forms and AltoFonts",
+      "help": "Indigo keeps the programs that the new Alto asks for. Type `SetTime/mz`, the date `22-Dec-84 12:00` and the zone `-1`: IFS runs only with a clock near its own year, 1984. Then type `IFS`: the screen goes black, with IFS in the cursor, and it serves its files with nothing to show here. Its users are System, with the password IFS, and Alan, with the password alto. No archive has its pack: before the first time run `./fetch-resources.sh` and then `./build-indigo-pack.sh` in the repository, once, from 5 to 20 minutes, where the original TFU and IFS certify a blank T-300 and make its file system. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Set the date", "text": "SetTime/mz"},
+        {"label": "A date near 1984", "text": "22-Dec-84 12:00"},
+        {"label": "Time zone", "text": "-1"},
+        {"label": "Start IFS", "text": "IFS"}
+      ],
+      "screenshot": "screenshots/ivy.png",
+      "controlRAM": "1K",
+      "hostAddress": "3",
+      "drive0": "disks/diablo/good/IFS.dsk",
+      "drive1": null,
+      "trident0": "disks/trident/indigo.dsk300"
+    },
+    {
+      "label": "101: the new Alto",
+      "name": "An empty disk",
+      "description": "An Alto II with an empty Diablo 31 pack, as new, switched on with Backspace and the quote held, which starts it over the cable",
+      "help": "The new Alto has nothing on its disk. Backspace and the quote, held as it was switched on, make it start over the cable, and it waits for the Gateway with its screen white. Once NetExec is there, `NewOs` and Return brings the program that installs the system. It asks: press `y` to install, `y` for the long dialog and `y` to erase the disk; type `Indigo`, where its files are, and the directory `Alto`; press `n` for no big SysDir, and type `OK`, without Return. In a minute it asks again: `n` three times, your name, `Alan`, a name for the disk, `New disk`, and `n` for no password. When the program Ftp says `Login user Alan`, type `Alan alto`, the name and the password. Then the Alto starts from its own disk. `Ftp Indigo Ret/c <Alto>NpDisk.cm` fetches Xerox's list of what a disk needs, and `@NpDisk.cm@` does what it says, in five minutes: it asks for the name, `Alan`, and the password, `alto`. At the end `Bravo/e` opens the manual of Bravo. Power off and Power on starts it over the cable again; there `BootDP0` starts its disk. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Bring the installer", "text": "NewOs"},
+        {"label": "The server of the files", "text": "Indigo"},
+        {"label": "Its directory", "text": "Alto"},
+        {"label": "Your name", "text": "Alan"},
+        {"label": "Name of the disk", "text": "New disk"},
+        {"label": "Name and password", "text": "Alan alto"},
+        {"label": "Fetch Xerox's list", "text": "Ftp Indigo Ret/c <Alto>NpDisk.cm"},
+        {"label": "Fetch all in the list", "text": "@NpDisk.cm@"},
+        {"label": "Password", "text": "alto"},
+        {"label": "Open the manual of Bravo", "text": "Bravo/e"}
+      ],
+      "screenshot": "screenshots/network-new-alto.png",
+      "controlRAM": "1K",
+      "hostAddress": "101",
+      "bootKeys": ["BS", "QUOTE"],
+      "drive0": "disks/diablo/good/blank.dsk",
+      "drive1": null
+    }
+  ]
+}

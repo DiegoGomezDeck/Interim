@@ -69,7 +69,9 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   `NetExec` to load the boot files that the Gateway serves; `network-etherwatch.json` puts two Alto IIs on the games disk
   and one on the diagnostics disk on the cable as hosts 101, 102 and 103, for `EtherWatch` on 103 to watch the packets of
   the Maze War of the other two; `network-control.json` puts the Gateway and two Alto IIs on `network-watch.dsk` on the cable
-  as hosts 1, 101 and 102, for `GateControl` to ask the Gateway and `PupWatch` to show the packets.
+  as hosts 1, 101 and 102, for `GateControl` to ask the Gateway and `PupWatch` to show the packets;
+  `network-new-alto.json` puts the Gateway, the file server Indigo and an Alto II with an empty disk on the cable as hosts 1, 3
+  and 101, for `NewOs` to install the last one over the cable.
 - `Run::romFolderIn` is the folder of the ROM images of its Alto: its own (`hasOwnROMs()`), which its `roms` name in `resources/roms/`, or the one of Xerox's images that the host gives.
 - A `Run` finds its packs and screenshot in the restricted resources folder (`drive0In`, `tridentsIn`, `screenshotIn`;
   a blank Trident pack needs no file; `RestrictedPath` puts a path the run gives in that folder and tells whether it is there) and asks `ResourceFiles` (Strategy; `LocalResourceFiles` looks at the device)

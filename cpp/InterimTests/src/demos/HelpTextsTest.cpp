@@ -155,13 +155,14 @@ static bool needsRestrictedFiles(const std::filesystem::path& file) {
   return !usesPack(file, "\"roms\": \"roms/");
 }
 
-TEST_CASE("Every help text says how to get the disks it needs, which are not in git, but for a demo with ROMs of its own and no pack, and the one that uses the pack of Ivy, that of TeX, that of Mockingbird, that of Straw, that of Beads, that of SHAZAM, that of Poplar, that of BOUNCE or that of TeleSil how to build it") {
+TEST_CASE("Every help text says how to get the disks it needs, which are not in git, but for a demo with ROMs of its own and no pack, and the one that uses the pack of Ivy, that of Indigo, that of TeX, that of Mockingbird, that of Straw, that of Beads, that of SHAZAM, that of Poplar, that of BOUNCE or that of TeleSil how to build it") {
   for (const char* kind : { "rooms", "runs" }) {
     for (const std::string& stem : stemsIn(HELP / kind)) {
       INFO(stem);
       const std::string text = folder(HELP / kind).text(stem + ".html");
       CHECK(includes(text, "disks") == needsRestrictedFiles(RESOURCES / kind / (stem + ".json")));
       CHECK(includes(text, "ivy-pack") == usesPack(RESOURCES / kind / (stem + ".json"), "ivy.dsk300"));
+      CHECK(includes(text, "indigo-pack") == usesPack(RESOURCES / kind / (stem + ".json"), "indigo.dsk300"));
       CHECK(includes(text, "tex-pack") == usesPack(RESOURCES / kind / (stem + ".json"), "disks/diablo/tex.dsk44"));
       CHECK(includes(text, "mockingbird-pack") == usesPack(RESOURCES / kind / (stem + ".json"), "disks/diablo/mockingbird.dsk44"));
       CHECK(includes(text, "straw-pack") == usesPack(RESOURCES / kind / (stem + ".json"), "disks/diablo/straw.dsk44"));
@@ -1026,6 +1027,16 @@ TEST_CASE("The help of a demo knows each of its snapshots, so it leaves the step
   }
 }
 
+TEST_CASE("The steps of a help say first in which snapshots they are, before their Alto and the sentence of their turn") {
+  const std::regex markAfterTheAlto("<li data-(machine|turn)[^>]* data-(only|skipped)=[^>]*>");
+  for (const char* kind : { "rooms", "runs" }) {
+    for (const std::string& stem : stemsIn(HELP / kind)) {
+      INFO(stem);
+      CHECK_FALSE(std::regex_search(folder(HELP / kind).text(stem + ".html"), markAfterTheAlto));
+    }
+  }
+}
+
 TEST_CASE("The help of a demo with snapshots names no step by its number, which changes with the snapshot, nor do the shared sections it includes") {
   for (const DemoWithSnapshots& demo : demosWithSnapshots()) {
     INFO(demo.room.name());
@@ -1072,6 +1083,7 @@ static std::vector<std::string> stepsLeftOf(const std::string& demo, const std::
   const std::filesystem::path path(demo);
   TextScanner                 steps(TextScanner(StepsLeft(folder(HELP / path.parent_path()).text(path.filename().string() + ".html"), snapshot).fragment()).upTo("<details class=\"skipped\">"));
   std::vector<std::string>    titles;
+  steps.through("<ol>");
   steps.through("  <li");
   while (!steps.atEnd()) {
     steps.through("<h3>");
@@ -1088,6 +1100,7 @@ TEST_CASE("The help of each demo has, from each of its snapshots, the steps that
     { { "rooms/network-grapevine-mail", "network-grapevine-mail" }, {} },
     { { "rooms/network-mail", "network-mail" }, {} },
     { { "rooms/network-netexec", "network-netexec" }, { "Bring the Network Executive", "See what the network offers", "Load one of them" } },
+    { { "rooms/network-new-alto", "network-new-alto" }, { "See what it is", "Bring the installer", "Erase the disk", "Give it an owner", "Say who you are", "Fetch the list of a new disk", "Fetch all in it", "Open a program that was not there" } },
     { { "rooms/network-office", "network-office" }, {} },
     { { "rooms/network-office", "network-office-busy" }, {} },
     { { "rooms/network-poppy", "network-poppy" }, { "Open the net of documents", "Add a link", "Share it", "Find the link of Alan", "Add one of hers" } },

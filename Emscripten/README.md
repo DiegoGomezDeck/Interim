@@ -628,6 +628,9 @@ Gateway in operation, `NetExec` brings the Network Executive over the cable, `?`
 the parameter file `tools/gateway-pack/display-off/NewGateway.txt`, which turns the display off as Xerox's own
 `NewGateway.txt` does: with the display on, reading a boot file from the Diablo 44 leaves the Ethernet's microcode without
 time, some packets go out cut short, and NetExec, which does not check them, loads a broken program.
+`network-new-alto.json` puts a Gateway that knows the name Indigo (`gateway-indigo.dsk44`), the IFS file server Indigo, host 3, on `indigo.dsk300`, and an Alto II with the empty pack
+`blank.dsk`, station 101, on the cable. Its `bootKeys` hold Backspace and the quote as it is switched on, so it starts NetExec from the Gateway; `NewOs`, which comes the same way, erases
+its pack and installs the system, and `NpDisk.cm`, Xerox's list, fetches the programs from Indigo.
 `network-messenger.json` puts the Gateway of `network-netexec.json`, an Alto II on the diagnostics disk, station 101, Alan, and one on
 `messenger.dsk`, station 102, Adele, on the cable: Adele's Alto runs DMT, the memory test, and when Alan calls it with `Messenger`, which
 NetExec loads from the Gateway, its disk starts, and the `eventRFC` of its user.cm starts Messenger there too, which shows the message.
@@ -649,7 +652,7 @@ pack and waits for the commands of its run's help, typed on it once it is focuse
 `tools/gateway-pack/Pup-Network.txt`, a line for each machine: its name and its address, `Alan = 1#101#`. To compile it
 again after changing a name, put both files on a copy of `os20.16.empty.dsk`, on the cable of a Gateway in operation
 that already has a directory: the compiler asks the net for the current version, gives the file the next one, and
-without an answer writes nothing.
+without an answer writes nothing. It refuses two names for one address, so `tools/gateway-pack/indigo/` has Indigo in the place of Ivy.
 
 `./build-ivy-pack.sh` builds `ivy.dsk300`, Ivy's Trident T-300, which no archive has: four scripts in `tools/ivy-pack/`
 type at emulated Altos with no screen what an operator of 1984 typed. TFU certifies a blank pack and IFS makes its file
@@ -657,6 +660,10 @@ system on it; then, from another Alto's Chat, the user System enrols Alan and Ad
 servers; then System creates the directory `<Poppy>`, which anyone may read and write, and Ftp stores there the documents of
 `poppy-net.dsk`; last, and in the same way, the directory `<AIS>` with the photographs of `photos-net.dsk`. Run it once, after `./fetch-resources.sh`; it takes from 7 to 25 minutes. A pack that lacks only the
 documents or the photographs gets only them.
+
+`./build-indigo-pack.sh` builds `indigo.dsk300`, Indigo's Trident T-300, with the two scripts in `tools/indigo-pack/`: TFU and IFS make it as Ivy's, and then, from another Alto's Chat, the
+user System enrols Alan and creates the directories `<Alto>`, `<Fonts>`, `<Laurel>`, `<Forms>` and `<AltoFonts>`, where Ftp stores the files of `library.dsk44`. Run it once, after
+`./fetch-resources.sh`; it takes from 5 to 20 minutes.
 
 A run file is a room of one Alto too: `room.html` starts it focused and with the keyboard, under the run's name, with
 no Overview button, and its description and its help, with the steps and the commands, in the panel. What is wrong with it is

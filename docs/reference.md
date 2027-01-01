@@ -76,6 +76,7 @@ None are in git (see [resources/README.md](../resources/README.md)).
   `network-mail`, `network-office`, `network-poppy` and `network-photos` use (see [Tools](#tools)). Run it once, if you want those rooms: it takes from 7 to
   25 minutes. To a pack made before it had the documents of `network-poppy` or the photographs of `network-photos` it adds only
   what it lacks, in about 5 minutes each.
+- `./build-indigo-pack.sh`, after `./fetch-resources.sh`, builds the disk of the server Indigo, which the room `network-new-alto` uses, in 5 to 20 minutes, once.
 - `./fetch-documentation.sh` downloads the schematics and manuals, about 400 MB, into
   `resources/restricted/preservation/schematics-manuals/`. Using Interim does not need them; working on its hardware does.
 - `./build-tex-pack.sh`, after `./fetch-resources.sh`, has an emulated Alto with no screen compile TeX, in 10 to 20 minutes, and leaves
@@ -129,6 +130,8 @@ None are in git (see [resources/README.md](../resources/README.md)).
   start. Run it once, after `./fetch-resources.sh`; it takes from 7 to 25 minutes, depending on the computer. Run again, it
   leaves a complete pack as it is, and adds the documents of Poppy and the photographs, in about 5 minutes each, to one that lacks them. To make the
   pack again from nothing, delete it first.
+- `./build-indigo-pack.sh` builds `disks/trident/indigo.dsk300` in the same way, with the scripts of `tools/indigo-pack/`: the file server of the room `network-new-alto`, with the
+  files that Xerox's list for a new disk asks for, which an operator stores from `library.dsk44`. It takes from 5 to 20 minutes. To make the pack again, delete it first.
 - `build/InterimTools/room-operator resources/ restricted/ room.json script [snapshot]`, built by `make -C cpp/InterimTools`,
   runs a room with no screen, as fast as the computer can, while a script works at it, a step on each line:
   `run 60000000` cycles, `type 0 Trek/B\r` at the first Alto, `save 0 file`, its Trident pack, or without one that of its drive 0, `picture 0 file.png`, its

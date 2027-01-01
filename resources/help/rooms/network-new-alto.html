@@ -1,0 +1,116 @@
+<p>In this room you put an Alto into service, as in an office that had just received it. Its disk is empty: no system, no programs, nothing to start from. In about eight minutes it has a system, an editor, a drawing program and mail, and nobody has brought it a disk: everything comes over the Ethernet cable, with the programs that Xerox used for this.</p>
+<h3>Who is in the room</h3>
+<ul>
+  <li><b>The Gateway</b> starts computers over the cable. It keeps small programs that an Alto can load with no disk, and it knows the names of the machines on the net.</li>
+  <li><b>Indigo</b> is the file server: a large disk that the whole building shares, with the programs that go on a new disk.</li>
+  <li><b>The new Alto</b> is the one you work on. The other two only answer it.</li>
+</ul>
+<h3>What happens</h3>
+<ul>
+  <li>The new Alto starts with no disk: the Gateway sends it the Network Executive, which takes commands.</li>
+  <li>You ask there for the installer, <samp>NewOs</samp>. It erases the disk, writes the system on it and fetches from Indigo what it lacks. From then on the Alto starts by itself.</li>
+  <li>You give it a list that Xerox wrote for new disks, <samp>NpDisk.cm</samp>, and it fetches from Indigo the forty files that the list names.</li>
+</ul>
+<p>You answer a few questions; the rest it does alone. From the snapshot Servers ready, the two servers are already at work and you start at the new Alto. From scratch you start them first, in about four minutes.</p>
+<details data-include="disks"></details>
+<details data-include="indigo-pack"></details>
+<ol>
+  <li data-skipped="network-new-alto" data-machine="0" data-turn="Install it and start it.">
+    <h3>Install the Alto system</h3>
+    <p>This disk is as new, and asks for its owner once.</p>
+    <p><code class="type">Install</code></p>
+    <p>To <samp>Do you want the long installation dialog?</samp> press <kbd>N</kbd>, without Return. At <samp>What is your name:</samp></p>
+    <p><code class="type">museum</code></p>
+    <p>At <samp>Please give your disk a name:</samp></p>
+    <p><code class="type">Gateway</code></p>
+    <p>To <samp>Do you wish to give the disk a password?</samp> press <kbd>N</kbd>.</p>
+    <p class="see">The Alto starts again, in about 20 seconds, with both names in its header.</p>
+  </li>
+  <li data-skipped="network-new-alto" data-machine="0">
+    <h3>Start the Gateway</h3>
+    <p><code class="type">RunMesa Gateway</code></p>
+    <p class="see">In less than a minute the screen goes dark, as Xerox left its Gateways. In about two minutes the arrow becomes a <samp>G</samp> that slides down: the Gateway is ready.</p>
+  </li>
+  <li data-skipped="network-new-alto" data-machine="1" data-turn="Give it a date near 1984 and start the server.">
+    <h3>Give Indigo a date</h3>
+    <p><code class="type">SetTime/mz</code></p>
+    <p>At <samp>Enter date and time</samp></p>
+    <p><code class="type">22-Dec-84 12:00</code></p>
+    <p>At <samp>Enter local time zone</samp></p>
+    <p><code class="type">-1</code></p>
+    <p>The server, IFS, refuses a clock far from its own year, 1984.</p>
+  </li>
+  <li data-skipped="network-new-alto" data-machine="1">
+    <h3>Start the server</h3>
+    <p><code class="type">IFS</code></p>
+    <p class="see">The screen goes black, with a small moving cursor. Indigo works with nothing else to show.</p>
+  </li>
+  <li data-skipped="network-new-alto" data-machine="2" data-turn="Wait for the Network Executive.">
+    <h3>Wait for the Network Executive</h3>
+    <p>Its disk is empty. Somebody held <kbd>Backspace</kbd> and <kbd>'</kbd> as it was switched on, which makes an Alto ask the cable, and not its disk, for a program. Here the room holds them.</p>
+    <p class="see">A white screen until the Gateway is ready. Then a small square with dots, the program on its way, and <samp>BCPL Net Executive/13</samp> in the header.</p>
+  </li>
+  <li data-only="network-new-alto" data-machine="2" data-turn="Install its system.">
+    <h3>See what it is</h3>
+    <p>Its disk is empty. It was switched on with <kbd>Backspace</kbd> and <kbd>'</kbd> held, which makes an Alto ask the cable, and not its disk, for a program, and the Gateway sent it this one, the Network Executive. It is in the memory of the Alto: nothing is written on the disk yet.</p>
+    <p>Press <kbd>?</kbd>, without Return.</p>
+    <p class="see">The programs that the Gateway has for everybody, which end in <samp>.boot</samp>.</p>
+  </li>
+  <li data-machine="2">
+    <h3>Bring the installer</h3>
+    <p>NewOs is the installer of the Alto's operating system. It comes from the Gateway, as the Network Executive did.</p>
+    <p><code class="type">NewOs</code></p>
+    <p class="see">In about 15 seconds, <samp>Do you want to install this Operating System?</samp></p>
+  </li>
+  <li data-machine="2">
+    <h3>Erase the disk</h3>
+    <p>The installer asks first what to do, and where the files are that it does not carry: on Indigo, in the directory Alto.</p>
+    <p>Press <kbd>Y</kbd> to install, <kbd>Y</kbd> for the long installation dialog and <kbd>Y</kbd> to <samp>ERASE</samp> the disk, without Return. At the name of a host</p>
+    <p><code class="type">Indigo</code></p>
+    <p>And at the directory</p>
+    <p><code class="type">Alto</code></p>
+    <p>To <samp>Do you want a big SysDir?</samp> press <kbd>N</kbd>. Then type <kbd>O</kbd> <kbd>K</kbd>, without Return.</p>
+    <p>Now it goes over the whole disk, and leaves it ready to hold files.</p>
+    <p class="see">In about a minute, <samp>Do you want to disable error logging through the net?</samp></p>
+  </li>
+  <li data-machine="2">
+    <h3>Give it an owner</h3>
+    <p>The system goes on the disk, with the name of its owner and its own.</p>
+    <p>Press <kbd>N</kbd> three times, one for each question. At <samp>What is your name:</samp></p>
+    <p><code class="type">Alan</code></p>
+    <p>At <samp>Please give your disk a name:</samp></p>
+    <p><code class="type">New disk</code></p>
+    <p>To <samp>Do you wish to give the disk a password?</samp> press <kbd>N</kbd>.</p>
+    <p class="see">The program Ftp, which came with the installer and copies files between machines, calls Indigo for the Executive, the program that takes your commands. It stops at <samp>Login user Alan</samp>: Indigo wants a password.</p>
+  </li>
+  <li data-machine="2">
+    <h3>Say who you are</h3>
+    <p>The name, a space and the password:</p>
+    <p><code class="type">Alan alto</code></p>
+    <p class="see">In about half a minute, <samp>Alto Executive/12</samp>, with both names in its header. The Alto started from its own disk, and no longer needs the Gateway to start. It can do little yet: it has the system, the Executive and Ftp.</p>
+  </li>
+  <li data-machine="2">
+    <h3>Fetch the list of a new disk</h3>
+    <p>Xerox kept on its server a file of commands for the disk of somebody who did not program. This brings it, and it alone:</p>
+    <p><code class="type">Ftp Indigo Ret/c &lt;Alto&gt;NpDisk.cm</code></p>
+    <p class="see">A few seconds later, the Executive again.</p>
+  </li>
+  <li data-machine="2">
+    <h3>Fetch all in it</h3>
+    <p>A name between two <kbd>@</kbd> makes the Executive type for you what the file says: a long command of Ftp, and a few more after it.</p>
+    <p><code class="type">@NpDisk.cm@</code></p>
+    <p>At <samp>User Name:</samp> type <code>Alan</code>, and at <samp>Password:</samp></p>
+    <p><code class="type">alto</code></p>
+    <p class="see">Forty files go by: Bravo, the editor; Draw and Markup, for drawings; Laurel, for mail; forms for letters, and fonts. Then the screen stays white for about two minutes, while Bravo gets ready. At the end the list changes the font of the system and starts the Alto again, so its letters look different. In all, about five minutes.</p>
+  </li>
+  <li data-machine="2">
+    <h3>Open a program that was not there</h3>
+    <p><code class="type">Bravo/e</code></p>
+    <p class="see">The manual of Bravo, in Bravo, both from the disk that was empty.</p>
+  </li>
+</ol>
+<h3>Now it is an Alto like the others</h3>
+<p>On the new Alto press <kbd>Q</kbd> and Return to leave Bravo. <kbd>?</kbd> lists its files, and <code>Draw</code> and <code>Laurel</code> are there too. Download its disk from the card of the Alto to keep it.</p>
+<p>Power off and Power on holds the two keys again, so it starts over the cable, as the first time. There <code>BootDP0</code> starts its disk.</p>
+<details data-include="history-new-alto"></details>
+<details data-include="history-network"></details>

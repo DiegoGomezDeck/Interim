@@ -98,6 +98,28 @@ TEST_CASE("The web's network-netexec room puts the Mesa Alto Gateway, the boot s
   CHECK(room.machine(1).run().hostAddress() == 0101);
 }
 
+TEST_CASE("The web's network-new-alto room puts the Mesa Alto Gateway, on its pack that knows the name Indigo, the IFS file server Indigo, host 3, and an Alto II with an empty disk, station 101, switched on with Backspace and the quote held, on the room's cable") {
+  const Room room = WebRooms::room("network-new-alto.json");
+  REQUIRE(room.size() == 3);
+  REQUIRE(room.lanes().size() == 1);
+  CHECK(room.lanes()[0].isOnTheRoomCable());
+  CHECK(room.machine(0).run().drive0() == "disks/diablo/good/gateway-indigo.dsk44");
+  CHECK(room.machine(0).run().controlRAM() == "3K");
+  CHECK(room.machine(0).run().hostAddress() == 1);
+  CHECK(room.machine(1).run().drive0() == "disks/diablo/good/IFS.dsk");
+  CHECK(room.machine(1).run().tridents()[0] == "disks/trident/indigo.dsk300");
+  CHECK(room.machine(1).run().hostAddress() == 3);
+  CHECK(room.machine(2).run().drive0() == "disks/diablo/good/blank.dsk");
+  CHECK(room.machine(2).run().hostAddress() == 0101);
+  CHECK(room.machine(2).run().bootKeys() == std::vector<std::string>{ "BS", "QUOTE" });
+}
+
+TEST_CASE("The web's network-new-alto room can start from a snapshot with its servers in operation and the new Alto at NetExec") {
+  const Room room = WebRooms::room("network-new-alto.json");
+  REQUIRE(room.snapshots().size() == 1);
+  CHECK(room.snapshots()[0].file() == "snapshots/network-new-alto.snapshot");
+}
+
 TEST_CASE("The web's network-mail room can start from a snapshot with its servers in operation and Laurel open for both") {
   const Room room = WebRooms::room("network-mail.json");
   REQUIRE(room.snapshots().size() == 1);
@@ -240,11 +262,11 @@ static const std::map<std::string, std::set<std::string>> ROOMS_ABOUT = {
   {"games", {"network-battleship.json", "network-chess.json", "network-etherwatch.json", "network-go.json", "network-maze-war.json", "network-trek.json"}},
   {"demos", {}},
   {"office", {"network-bravo-print.json", "network-grapevine-mail.json", "network-ledger.json", "network-mail.json", "network-office.json", "network-poppy.json", "network-print.json", "network-telesil.json", "network-tex.json"}},
-  {"network", {"network-battleship.json", "network-bravo-print.json", "network-chat.json", "network-chess.json", "network-control.json", "network-etherwatch.json", "network-go.json", "network-grapevine.json", "network-grapevine-mail.json", "network-ledger.json", "network-mail.json", "network-maze-war.json", "network-messenger.json", "network-names.json", "network-netexec.json", "network-office.json", "network-photos.json", "network-poppy.json", "network-print.json", "network-smalltalk-ftp.json", "network-telesil.json", "network-teleswat.json", "network-tex.json", "network-trek.json", "time-server.json", "two-stations.json"}},
+  {"network", {"network-battleship.json", "network-bravo-print.json", "network-chat.json", "network-chess.json", "network-control.json", "network-etherwatch.json", "network-go.json", "network-grapevine.json", "network-grapevine-mail.json", "network-ledger.json", "network-mail.json", "network-maze-war.json", "network-messenger.json", "network-names.json", "network-netexec.json", "network-new-alto.json", "network-office.json", "network-photos.json", "network-poppy.json", "network-print.json", "network-smalltalk-ftp.json", "network-telesil.json", "network-teleswat.json", "network-tex.json", "network-trek.json", "time-server.json", "two-stations.json"}},
   {"programming", {"network-smalltalk-ftp.json", "network-teleswat.json", "smalltalks.json"}},
   {"chips", {}},
   {"tests", {}},
-  {"system", {}}
+  {"system", {"network-new-alto.json"}}
 };
 
 static std::set<std::string> roomsAbout(const std::string& topic) {
