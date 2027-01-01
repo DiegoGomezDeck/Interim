@@ -762,6 +762,27 @@ TEST_CASE("DiskController STROBE seeks to the cylinder in KDATA[4-12] in the Dia
   CHECK_FALSE(controller.swrnrdy());
 }
 
+TEST_CASE("DiskController with a Diablo 44 pack in the selected drive seeks in the Diablo 44's seek time, 8 + 3 * sqrt(dt) ms (Alto Hardware Manual Fig. 7): seek in progress (S[9]) for the 14 ms of 4 tracks, until the arm arrives at the end of cycle 82320") {
+  const int            diablo44Cylinders = 406;
+  const unsigned short cylinder4         = 4 << 3;
+  const unsigned short sendadr           = 02000;
+  const unsigned short seek              = 0100;
+  const int            arrivalCycle      = 82320;
+  DiskPackFake         pack(diablo44Cylinders);
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  controller.loadKDATA(cylinder4);
+  controller.loadKCOMM(sendadr);
+  controller.strobe();
+  run(scheduler, arrivalCycle - 1);
+  CHECK((controller.kstat() & seek) == seek);
+  scheduler.cycle();
+  CHECK((controller.kstat() & seek) == 0);
+}
+
 TEST_CASE("DiskController tells its observer each seek as it starts, with its cycle, its drive and the cylinders it leaves and goes to, and nothing for a STROBE to the cylinder the arm is on") {
   const unsigned short cylinder4    = 4 << 3;
   const unsigned short sendadr      = 02000;
