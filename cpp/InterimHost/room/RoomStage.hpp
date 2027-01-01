@@ -69,7 +69,7 @@ private:
 
   static bool hasDover(const RoomWiring& wiring, int machine);
 
-  std::vector<AltoDevice> devicesUnderTheDeskOf(const RoomWiring& wiring, int machine) const;
+  std::vector<AltoDevice> firstDrivesDrawnIn(AltoPortrait portrait, const RoomWiring& wiring, int machine) const;
 
   bool isOnTheFloor(const AltoDevice& device) const;
 

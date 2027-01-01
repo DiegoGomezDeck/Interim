@@ -299,7 +299,7 @@ void RoomSchematicChecks::testDrawsEachDriveOnceItHasAPackFromTheComputer(Report
   room->page().waitForTimeout(MOVE_MILLIS);
   const JSON after = JSON::array({ room->page().evaluate(offered), room->page().evaluate(SHOWN)["devices"] });
   report.check("room: a pack from the computer put in the empty drive 1 of an Alto draws its second drive, and Cable and devices is offered from then on",
-               before == JSON::array({ false, JSON::array({}) }) && after == JSON::array({ true, JSON::array({ "Second Diablo" }) }), JSON::array({ before, after }).stringify());
+               before == JSON::array({ false, JSON::array({}) }) && after == JSON::array({ true, JSON::array({ "Diablo 31" }) }), JSON::array({ before, after }).stringify());
   room->page().evaluate(choosePack, JSON(0));
   room->page().waitForTimeout(MOVE_MILLIS);
   const JSON both = room->page().evaluate(SHOWN)["devices"];
@@ -308,7 +308,7 @@ void RoomSchematicChecks::testDrawsEachDriveOnceItHasAPackFromTheComputer(Report
   room->page().waitForTimeout(MOVE_MILLIS);
   const JSON onTheDesk = room->page().evaluate("() => Array.from(document.querySelectorAll('#drawnDevices .deviceName')).map(name => name.textContent)");
   report.check("room: a pack from the computer put in drive 0 draws the first drive too, as an icon by the screen and as its light and its name on the desk of an Alto drawn with its keyboard",
-               both == JSON::array({ "Diablo", "Second Diablo" }) && onTheDesk == JSON::array({ "Second Diablo", "Diablo" }), JSON::array({ both, onTheDesk }).stringify());
+               both == JSON::array({ "Diablo 31", "Diablo 31" }) && onTheDesk == JSON::array({ "Diablo 31", "Diablo 31" }), JSON::array({ both, onTheDesk }).stringify());
 }
 
 void RoomSchematicChecks::testLightsTheLampsOfTheDrawnDevicesWhileTheirAltoIsOn(Report& report) const {

@@ -5,6 +5,7 @@
 #include "host/room/ArrangementPages.hpp"
 #include "host/room/LargeAlto.hpp"
 #include "room/DeviceDrawing.hpp"
+#include "room/AltoDrawing.hpp"
 #include "room/DeviceRack.hpp"
 #include "room/DrawingColors.hpp"
 #include "room/RoomStage.hpp"
@@ -14,7 +15,7 @@
 
 
 static const double                  ROUNDS        = 1e-6;
-static const AltoDevice              SECOND_DIABLO = AltoDevice(DeviceKind::SECOND_DIABLO, "Second Diablo");
+static const AltoDevice              SECOND_DIABLO = AltoDevice(DeviceKind::SECOND_DIABLO, "Diablo 31");
 static const AltoDevice              DAC           = AltoDevice(DeviceKind::AUDIO_DAC, "Audio DAC");
 static const AltoDevice              LOUDSPEAKER   = AltoDevice(DeviceKind::LOUDSPEAKER, "Loudspeaker");
 static const AltoDevice              T80           = AltoDevice(DeviceKind::TRIDENT_T80, "Trident T-80");
@@ -164,7 +165,7 @@ TEST_CASE("RoomStage draws the devices of an Alto beside its monitor where it dr
   CHECK(stage.drawnDevices().empty());
   CHECK(stage.schematic().devices().size() == 4);
   stage.drawAltosAs(AltoPortrait::WITH_KEYBOARD);
-  CHECK(namesOf(stage.drawnDevices()) == std::vector<std::string>({ "Audio DAC", "Loudspeaker", "Second Diablo", "Trident T-80" }));
+  CHECK(namesOf(stage.drawnDevices()) == std::vector<std::string>({ "Audio DAC", "Loudspeaker", "Diablo 31", "Trident T-80" }));
   CHECK(stage.schematic().devices().empty());
   for (const DrawnDevice& device : stage.drawnDevices()) {
     CHECK(isInside(device.frame(), stage.placement().framesOf(0).body()));
@@ -176,9 +177,24 @@ TEST_CASE("RoomStage draws the second drive in the cabinet of the whole Alto, ov
   RoomStage       stage(&focus, 1, ALTO);
   open(FULL, AltoPortrait::WHOLE, &stage);
   const std::vector<DrawnDevice> devices = stage.drawnDevices();
-  REQUIRE(namesOf(devices) == std::vector<std::string>({ "Audio DAC", "Loudspeaker", "Trident T-80", "Second Diablo" }));
+  REQUIRE(namesOf(devices) == std::vector<std::string>({ "Audio DAC", "Loudspeaker", "Trident T-80", "Diablo 31" }));
   CHECK(isInside(devices[3].frame(), stage.placement().framesOf(0).base()));
   CHECK(isInside(devices[3].name(), devices[3].frame()));
+}
+
+TEST_CASE("RoomStage writes the model of the first drive on it in the cabinet of the whole Alto, with one drive and with two") {
+  for (const std::string& second : { "", ", \"drive1\": \"disks/diablo/two.dsk\"" }) {
+    MachineFocusSpy focus;
+    RoomStage       stage(&focus, 1, ALTO);
+    open("{\"label\": \"1\", \"drive0\": \"disks/diablo/tex.dsk44\"" + second + "}", AltoPortrait::WHOLE, &stage);
+    const std::vector<DrawnDevice> devices = stage.drawnDevices();
+    REQUIRE(devices.size() == (second.empty() ? 1 : 2));
+    CHECK(devices.front().device().name() == "Diablo 44");
+    CHECK(devices.front().frame() == AltoDrawing::firstDriveIn(stage.placement().framesOf(0).base(), !second.empty()));
+    CHECK(isInside(devices.front().name(), devices.front().frame()));
+    stage.showWiring(false);
+    CHECK(stage.drawnDevices().empty());
+  }
 }
 
 TEST_CASE("RoomStage draws no devices with their switch off, nor with an Alto alone") {

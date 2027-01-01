@@ -96,6 +96,17 @@ bool RoomWiring::hasFirstPack(int machine) const {
   return false;
 }
 
+AltoDevice RoomWiring::firstDriveOf(int machine) const {
+  if (machine < machines()) {
+    for (const AltoDevice& device : devicesOf(machine)) {
+      if (device.isOfEveryAlto()) {
+        return device;
+      }
+    }
+  }
+  return AltoDevice(DeviceKind::FIRST_DIABLO, "Diablo");
+}
+
 bool RoomWiring::hasDover(int machine) const {
   for (const AltoDevice& device : devicesOf(machine)) {
     if (device.kind() == DeviceKind::DOVER) {

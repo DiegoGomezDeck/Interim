@@ -3,7 +3,8 @@
 #include "SharedConversions.hpp"
 
 
-static const std::string T300 = "300";
+static const std::string DIABLO_44 = "44";
+static const std::string T300      = "300";
 
 std::vector<AltoDevice> AltoDevices::of(const Run& run) {
   std::vector<AltoDevice> devices;
@@ -20,10 +21,10 @@ std::vector<AltoDevice> AltoDevices::of(const Run& run) {
     devices.push_back(AltoDevice(DeviceKind::HYTYPE, "HyType"));
   }
   if (run.hasDrive0()) {
-    devices.push_back(AltoDevice(DeviceKind::FIRST_DIABLO, "Diablo"));
+    devices.push_back(diabloWith(run.drive0(), DeviceKind::FIRST_DIABLO));
   }
   if (run.hasDrive1()) {
-    devices.push_back(AltoDevice(DeviceKind::SECOND_DIABLO, "Second Diablo"));
+    devices.push_back(diabloWith(run.drive1(), DeviceKind::SECOND_DIABLO));
   }
   const std::vector<std::string>& tridents = run.tridents();
   for (size_t drive = 0; drive < tridents.size(); drive++) {
@@ -34,7 +35,14 @@ std::vector<AltoDevice> AltoDevices::of(const Run& run) {
   return devices;
 }
 
+bool AltoDevices::endsWith(const std::string& model, const std::string& pack) {
+  return pack.size() >= model.size() && pack.compare(pack.size() - model.size(), model.size(), model) == 0;
+}
+
+AltoDevice AltoDevices::diabloWith(const std::string& pack, DeviceKind kind) {
+  return AltoDevice(kind, endsWith(DIABLO_44, pack) ? "Diablo 44" : "Diablo 31");
+}
+
 AltoDevice AltoDevices::tridentWith(const std::string& pack, int drive) {
-  const bool isT300 = pack.size() >= T300.size() && pack.compare(pack.size() - T300.size(), T300.size(), T300) == 0;
-  return isT300 ? AltoDevice(DeviceKind::TRIDENT_T300, "Trident T-300", drive) : AltoDevice(DeviceKind::TRIDENT_T80, "Trident T-80", drive);
+  return endsWith(T300, pack) ? AltoDevice(DeviceKind::TRIDENT_T300, "Trident T-300", drive) : AltoDevice(DeviceKind::TRIDENT_T80, "Trident T-80", drive);
 }

@@ -98,7 +98,7 @@ TEST_CASE("RoomStage puts the light of the first drive, with its name, on the fr
       const PageRect lamp = lightOf(AltoLights::FIRST_DIABLO, stage).lamp();
       REQUIRE(stage.drawnDevices().size() == 1);
       const PageRect name = stage.drawnDevices()[0].name();
-      CHECK(stage.drawnDevices()[0].device().name() == "Diablo");
+      CHECK(stage.drawnDevices()[0].device().name() == "Diablo 31");
       CHECK(name.minX() >= lamp.maxX());
       for (const PageRect& place : { lamp, name }) {
         CHECK(place.minX() >= body.minX());

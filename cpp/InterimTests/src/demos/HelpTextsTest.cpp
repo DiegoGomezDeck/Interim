@@ -270,7 +270,7 @@ TEST_CASE("The general help is parts that fold, with only the first one, the key
 
 static std::vector<HelpPlace> everyHelpPlace() {
   const PageRect         rect(0, 0, 490, 600);
-  std::vector<HelpPlace> places = { HelpPlace::keyboardIn(rect), HelpPlace::mouseIn(rect), HelpPlace::firstDriveAt(rect), HelpPlace::ethernetAt(rect) };
+  std::vector<HelpPlace> places = { HelpPlace::keyboardIn(rect), HelpPlace::mouseIn(rect), HelpPlace::ethernetAt(rect) };
   for (DeviceKind kind : { DeviceKind::AUDIO_DAC, DeviceKind::LOUDSPEAKER, DeviceKind::DOVER, DeviceKind::HYTYPE, DeviceKind::FIRST_DIABLO, DeviceKind::SECOND_DIABLO, DeviceKind::TRIDENT_T80, DeviceKind::TRIDENT_T300 }) {
     places.push_back(HelpPlace::deviceAt(AltoDevice(kind, "device"), 0, rect));
   }

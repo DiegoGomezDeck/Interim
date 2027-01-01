@@ -10,6 +10,10 @@
 
 class AltoDevices {
 private:
+  static bool endsWith(const std::string& model, const std::string& pack);
+
+  static AltoDevice diabloWith(const std::string& pack, DeviceKind kind);
+
   static AltoDevice tridentWith(const std::string& pack, int drive);
 
 public:

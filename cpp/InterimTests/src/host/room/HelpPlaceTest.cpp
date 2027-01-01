@@ -114,7 +114,7 @@ TEST_CASE("HelpPlace gives each kind of device the section of the help about it,
   CHECK(placeOf(DeviceKind::LOUDSPEAKER, "Loudspeaker").section() == "sound");
   CHECK(placeOf(DeviceKind::DOVER, "Dover").section() == "printers");
   CHECK(placeOf(DeviceKind::HYTYPE, "HyType").section() == "printers");
-  CHECK(placeOf(DeviceKind::SECOND_DIABLO, "Second Diablo").section() == "disks");
+  CHECK(placeOf(DeviceKind::SECOND_DIABLO, "Diablo 31").section() == "disks");
   CHECK(placeOf(DeviceKind::TRIDENT_T80, "Trident T-80").section() == "disks");
   CHECK(placeOf(DeviceKind::TRIDENT_T300, "Trident T-300").section() == "disks");
   CHECK(placeOf(DeviceKind::DOVER, "Dover").label() == "About the Dover");
@@ -150,7 +150,7 @@ TEST_CASE("RoomStage says of each printer, as an icon or as it is drawn, which A
 }
 
 TEST_CASE("RoomStage gives a place to the cable and to each device, as an icon by a screen or as it is drawn, and to the first drive where the cabinet shows it") {
-  const std::vector<std::string> devices = { "About the Audio DAC", "About the Dover", "About the Ethernet", "About the Loudspeaker", "About the Second Diablo", "About the Trident T-300", "About the Trident T-80" };
+  const std::vector<std::string> devices = { "About the Audio DAC", "About the Dover", "About the Ethernet", "About the Loudspeaker", "About the Diablo 31", "About the Trident T-300", "About the Trident T-80" };
   for (const AltoPage& page : { IPAD_LANDSCAPE, IPHONE_PORTRAIT, WEB_RETINA }) {
     for (AltoPortrait portrait : { AltoPortrait::SCREEN, AltoPortrait::WITH_KEYBOARD, AltoPortrait::WHOLE }) {
       MachineFocusSpy focus;
@@ -180,13 +180,23 @@ TEST_CASE("RoomStage gives the first drive with a pack one place, its icon, its 
     const std::vector<PageRect>  drives = buttonsOf("disks", places);
     REQUIRE(drives.size() == 1);
     CHECK(places.front().section() == "disks");
-    CHECK(places.front().label() == "About the Diablo");
+    CHECK(places.front().label() == "About the Diablo 31");
     if (portrait == AltoPortrait::WITH_KEYBOARD) {
       CHECK(drives[0].width() >= 44);
       CHECK(isInside(drives[0], stage.placement().framesOf(0).body()));
       CHECK(isInside(stage.drawnDevices()[0].name(), drives[0]));
     }
   }
+}
+
+TEST_CASE("RoomStage says the model of the first drive of a whole Alto with its devices hidden too") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 1, ALTO);
+  stage.resize(IPAD_LANDSCAPE.rect(), IPAD_LANDSCAPE.rect(), 2);
+  stage.wire(RoomWiring::of(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"1\", \"drive0\": \"disks/diablo/tex.dsk44\"}]}")));
+  stage.drawAltosAs(AltoPortrait::WHOLE);
+  stage.showWiring(false);
+  CHECK(stage.helpPlaces().front().label() == "About the Diablo 44");
 }
 
 TEST_CASE("RoomStage gives each drawn device a place with its name in it") {

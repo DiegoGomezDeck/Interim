@@ -20,8 +20,8 @@ static bool areOff(const AltoLights& lights) {
 }
 
 TEST_CASE("AltoLights has a light for each device that shows its work, one for each Trident drive") {
-  CHECK(AltoLights::indexOf(AltoDevice(DeviceKind::FIRST_DIABLO, "Diablo")) == AltoLights::FIRST_DIABLO);
-  CHECK(AltoLights::indexOf(AltoDevice(DeviceKind::SECOND_DIABLO, "Second Diablo")) == AltoLights::SECOND_DIABLO);
+  CHECK(AltoLights::indexOf(AltoDevice(DeviceKind::FIRST_DIABLO, "Diablo 31")) == AltoLights::FIRST_DIABLO);
+  CHECK(AltoLights::indexOf(AltoDevice(DeviceKind::SECOND_DIABLO, "Diablo 31")) == AltoLights::SECOND_DIABLO);
   CHECK(AltoLights::indexOf(AltoDevice(DeviceKind::AUDIO_DAC, "Audio DAC")) == AltoLights::AUDIO_DAC);
   CHECK(AltoLights::indexOf(AltoDevice(DeviceKind::LOUDSPEAKER, "Loudspeaker")) == AltoLights::LOUDSPEAKER);
   CHECK(AltoLights::indexOf(AltoDevice(DeviceKind::TRIDENT_T80, "Trident T-80", 3)) == AltoLights::FIRST_TRIDENT + 3);

@@ -26,10 +26,6 @@ HelpPlace HelpPlace::about(const std::string& name, const std::string& section, 
   return HelpPlace(section, "About the " + name, button, printsFor);
 }
 
-HelpPlace HelpPlace::firstDriveAt(const PageRect& frame) {
-  return about("Diablo", "disks", frame, NO_ALTO);
-}
-
 HelpPlace HelpPlace::driveUnderTheDesk(const DrawnDevice& drive, const PageRect& body) {
   return about(drive.device().name(), sectionOf(drive.device().kind()), fingerWidthAround(drive.withItsName(), body), NO_ALTO);
 }

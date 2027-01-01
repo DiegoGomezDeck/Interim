@@ -51,6 +51,8 @@ public:
 
   bool hasFirstPack(int machine) const;
 
+  AltoDevice firstDriveOf(int machine) const;
+
   bool hasDover(int machine) const;
 
   bool countsSheetsOn(const AltoDevice& device, int machine) const;

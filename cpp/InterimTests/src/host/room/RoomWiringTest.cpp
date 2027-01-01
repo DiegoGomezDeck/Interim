@@ -26,7 +26,7 @@ TEST_CASE("RoomWiring counts the sheets of an Alto on its printer, and on its Do
   CHECK(wiring.countsSheetsOn(hyType, 1));
   CHECK(wiring.countsSheetsOn(dover, 2));
   CHECK_FALSE(wiring.countsSheetsOn(hyType, 2));
-  CHECK_FALSE(wiring.countsSheetsOn(AltoDevice(DeviceKind::SECOND_DIABLO, "Second Diablo"), 1));
+  CHECK_FALSE(wiring.countsSheetsOn(AltoDevice(DeviceKind::SECOND_DIABLO, "Diablo 31"), 1));
 }
 
 TEST_CASE("RoomWiring leaves no lane for a cable no Alto is on, nor for devices no Alto has") {
@@ -46,6 +46,6 @@ TEST_CASE("RoomWiring of a room whose Altos have other packs than its file says 
   const RoomWiring wiring = RoomWiring::of(room, runs);
   CHECK(wiring.isOnTheCable(0));
   CHECK_FALSE(wiring.isOnTheCable(1));
-  CHECK(wiring.devicesOf(0) == std::vector<AltoDevice>({ AltoDevice(DeviceKind::SECOND_DIABLO, "Second Diablo") }));
+  CHECK(wiring.devicesOf(0) == std::vector<AltoDevice>({ AltoDevice(DeviceKind::SECOND_DIABLO, "Diablo 31") }));
   CHECK(wiring.devicesOf(1).empty());
 }
