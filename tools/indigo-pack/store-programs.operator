@@ -1,0 +1,125 @@
+run 60000000
+type 1 Install\r
+run 60000000
+type 1 n
+run 20000000
+type 1 museum\r
+run 20000000
+type 1 Library\r
+run 20000000
+type 1 n
+type 0 SetTime/mz\r
+run 30000000
+type 0 22-Dec-84 12:00\r
+run 15000000
+type 0 -1\r
+run 60000000
+type 0 IFS\r
+run 700000000
+type 1 Chat\r
+run 60000000
+type 1 3#\r
+run 80000000
+type 1 System\r
+run 20000000
+type 1 IFS\r
+run 100000000
+type 1 Enable\r
+run 30000000
+type 1 Create Alan\r
+run 30000000
+type 1 alto\r
+run 30000000
+type 1 \r
+run 15000000
+type 1 \r
+run 30000000
+type 1 Create Alto\r
+run 30000000
+type 1 alto\r
+run 30000000
+type 1 Files-only System\r
+run 25000000
+type 1 Read World Owner\r
+run 25000000
+type 1 \r
+run 15000000
+type 1 \r
+run 30000000
+type 1 Create Fonts\r
+run 30000000
+type 1 fonts\r
+run 30000000
+type 1 Files-only System\r
+run 25000000
+type 1 Read World Owner\r
+run 25000000
+type 1 \r
+run 15000000
+type 1 \r
+run 30000000
+type 1 Create Laurel\r
+run 30000000
+type 1 laurel\r
+run 30000000
+type 1 Files-only System\r
+run 25000000
+type 1 Read World Owner\r
+run 25000000
+type 1 \r
+run 15000000
+type 1 \r
+run 30000000
+type 1 Create Forms\r
+run 30000000
+type 1 forms\r
+run 30000000
+type 1 Files-only System\r
+run 25000000
+type 1 Read World Owner\r
+run 25000000
+type 1 \r
+run 15000000
+type 1 \r
+run 30000000
+type 1 Create AltoFonts\r
+run 30000000
+type 1 altofonts\r
+run 30000000
+type 1 Files-only System\r
+run 25000000
+type 1 Read World Owner\r
+run 25000000
+type 1 \r
+run 15000000
+type 1 \r
+run 30000000
+type 1 Quit\r
+run 60000000
+type 1 Ftp 3'# Login/c System IFS Connect/c Alto alto Store/c NpDisk.cm Ftp.run Bravo.run Bravo.messages Bravo.error SampleDoc.bravo Draw.run Manual1.Draw Markup.run PressEdit.run EmPress.run NProg-User.cm Store/s Exec.new Executive.Run\r
+await 1 1500000000 Alto Executive/
+type 1 Ftp 3'# Login/c System IFS Connect/c Fonts fonts Store/c Fonts.Widths Connect/c Laurel laurel Store/c Laurel.run Laurel.Profile Tutorial.mail\r
+await 1 1500000000 Alto Executive/
+type 1 Ftp 3'# Login/c System IFS Connect/c Forms forms Store/c Form.Memo Form.InformalNote Form.Letter Form.WindowLetter Form.PersonalWLetter Form.Report Form.TableOfContents Form.TitlePage Form.DiskLabels Form.SeminarNotice Form.Performance Form.CSLpublication\r
+await 1 1500000000 Alto Executive/
+type 1 Ftp 3'# Login/c System IFS Connect/c AltoFonts altofonts Store/c TimesRoman8.al TimesRoman10.al TimesRoman12.al TimesRoman14.al Helvetica8.al Helvetica10.al Helvetica12.al Helvetica18.al Gacha10.al Gacha12.al Hippo10.al Logo24.al Math10.al Arrows10.al\r
+await 1 1500000000 Alto Executive/
+type 1 Chat\r
+run 60000000
+type 1 3#\r
+run 80000000
+type 1 System\r
+run 20000000
+type 1 IFS\r
+run 100000000
+type 1 Enable\r
+run 30000000
+type 1 Halt\r
+run 20000000
+type 1 \r
+run 40000000
+type 1 Quit\r
+run 20000000
+type 1 \r
+run 250000000
+save 0 disks/trident/indigo-in-progress.dsk300

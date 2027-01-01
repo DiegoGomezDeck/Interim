@@ -4,6 +4,7 @@
 
 
 const std::string RunText::IVY_PACK               = "ivy.dsk300";
+const std::string RunText::INDIGO_PACK            = "indigo.dsk300";
 const std::string RunText::TEX_PACK               = "tex.dsk44";
 const std::string RunText::MOCKINGBIRD_PACK       = "mockingbird.dsk44";
 const std::string RunText::STRAW_PACK             = "straw.dsk44";
@@ -13,6 +14,7 @@ const std::string RunText::POPLAR_PACK            = "poplar.dsk44";
 const std::string RunText::BOUNCE_PACK            = "bounce.dsk";
 const std::string RunText::FETCH_RESOURCES        = "./fetch-resources.sh";
 const std::string RunText::BUILD_IVY_PACK         = "./build-ivy-pack.sh";
+const std::string RunText::BUILD_INDIGO_PACK      = "./build-indigo-pack.sh";
 const std::string RunText::BUILD_TEX_PACK         = "./build-tex-pack.sh";
 const std::string RunText::BUILD_MOCKINGBIRD_PACK = "./build-mockingbird-pack.sh";
 const std::string RunText::BUILD_STRAW_PACK       = "./build-straw-pack.sh";
@@ -28,6 +30,9 @@ std::string RunText::fileOf(const std::string& path) {
 std::string RunText::scriptFor(const std::string& pack) {
   if (fileOf(pack) == IVY_PACK) {
     return BUILD_IVY_PACK;
+  }
+  if (fileOf(pack) == INDIGO_PACK) {
+    return BUILD_INDIGO_PACK;
   }
   if (fileOf(pack) == TEX_PACK) {
     return BUILD_TEX_PACK;
@@ -69,7 +74,8 @@ std::string RunText::withScript(const std::string& scripts, const std::string& s
 std::string RunText::scriptsFor(const std::vector<std::string>& packs) {
   const std::string fetch       = withScript("", FETCH_RESOURCES, packs);
   const std::string ivy         = withScript(fetch, BUILD_IVY_PACK, packs);
-  const std::string tex         = withScript(ivy, BUILD_TEX_PACK, packs);
+  const std::string indigo      = withScript(ivy, BUILD_INDIGO_PACK, packs);
+  const std::string tex         = withScript(indigo, BUILD_TEX_PACK, packs);
   const std::string mockingbird = withScript(tex, BUILD_MOCKINGBIRD_PACK, packs);
   const std::string straw       = withScript(mockingbird, BUILD_STRAW_PACK, packs);
   const std::string beads       = withScript(straw, BUILD_BEADS_PACK, packs);

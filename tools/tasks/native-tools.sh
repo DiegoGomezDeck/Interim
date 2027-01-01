@@ -80,10 +80,41 @@ holds() {
 }
 
 operateIvyRoom() {
-   if ! "${TOOLS_BUILD}/room-operator" "${ROOT}/resources" "${RESOURCES}/restricted" "${IVY_PACK}/$1.room.json" "${IVY_PACK}/$1.operator"; then
-      rm -f "${IVY_IN_PROGRESS}"
+   operateServerRoom "${IVY_PACK}/$1" "${IVY_IN_PROGRESS}"
+}
+
+operateServerRoom() {
+   local script="$1" inProgress="$2"
+   if ! "${TOOLS_BUILD}/room-operator" "${ROOT}/resources" "${RESOURCES}/restricted" "${script}.room.json" "${script}.operator"; then
+      rm -f "${inProgress}"
       return 1
    fi
+}
+
+buildIndigoPack() {
+   if [ ! -e "${INDIGO}" ]; then
+      buildIndigoWithItsPrograms || return
+   fi
+   echo "- resources/restricted/disks/trident/indigo.dsk300 is ready"
+}
+
+buildIndigoWithItsPrograms() {
+   echo "- Building the pack of Indigo takes from 5 to 20 minutes, once"
+   buildTools || return
+   echo "- 1 of 2: TFU certifies a blank T-300 and IFS makes its file system"
+   operateIndigoRoom initialise || return
+   echo "- 2 of 2: an operator stores the programs of a new disk"
+   operateIndigoRoom store-programs || return
+   if ! holds "${LAST_PROGRAM_ON_INDIGO}" "${INDIGO_IN_PROGRESS}"; then
+      echo "- Indigo did not take the programs of a new disk"
+      rm -f "${INDIGO_IN_PROGRESS}"
+      return 1
+   fi
+   mv "${INDIGO_IN_PROGRESS}" "${INDIGO}"
+}
+
+operateIndigoRoom() {
+   operateServerRoom "${INDIGO_PACK}/$1" "${INDIGO_IN_PROGRESS}"
 }
 
 buildTexPack() {
@@ -121,6 +152,7 @@ buildBouncePack() {
 buildPacks() {
    local failed=""
    buildIvyPack || failed="${failed} ivy"
+   buildIndigoPack || failed="${failed} indigo"
    buildTexPack || failed="${failed} tex"
    buildMockingbirdPack || failed="${failed} mockingbird"
    buildStrawPack || failed="${failed} straw"

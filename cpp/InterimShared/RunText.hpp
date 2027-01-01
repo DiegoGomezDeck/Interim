@@ -8,6 +8,7 @@
 class RunText {
 private:
   static const std::string IVY_PACK;
+  static const std::string INDIGO_PACK;
   static const std::string TEX_PACK;
   static const std::string MOCKINGBIRD_PACK;
   static const std::string STRAW_PACK;
@@ -17,6 +18,7 @@ private:
   static const std::string BOUNCE_PACK;
   static const std::string FETCH_RESOURCES;
   static const std::string BUILD_IVY_PACK;
+  static const std::string BUILD_INDIGO_PACK;
   static const std::string BUILD_TEX_PACK;
   static const std::string BUILD_MOCKINGBIRD_PACK;
   static const std::string BUILD_STRAW_PACK;

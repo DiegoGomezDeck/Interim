@@ -65,7 +65,9 @@ Every source is pinned, by commit or by digest, so every run produces the same f
    - `tools/chm-boot-file-packs`: Diablo 44 packs, one per row: name, sha256, disk the OS comes from, and the files to add.
      Each file is a path in `restricted/chm/`, or `disk.dsk:file` in a pack built above, or `file.zip:path` in a zip of
      `restricted/`, or a path in `tools/`, whose `.txt` files get the line ends of the Alto (CR). `=name` after any of them
-     gives the file another name in the pack;
+     gives the file another name in the pack.
+     `gateway-indigo.dsk44` is the Gateway with `tools/gateway-pack/indigo/Pup-Network.directory`, which has the name Indigo in the place of Ivy. `library.dsk44` has the
+     files that `NpDisk.cm`, Xerox's list for a new disk, asks for, and `Chat.run`: `./build-indigo-pack.sh` stores them on Indigo from it;
    - `tools/chm-program-packs`: Diablo 31 packs made by adding programs to a copy of an OS disk, one per row: name, sha256, disk
      and the files to add, named as in `tools/chm-boot-file-packs`. A file inside a CHM dump is `dump.dm!version:file`, and
      `tools/extract-from-dump` takes it out. `fred.dsk` has FRED, PrePress and Bravo, with our `tools/fred-pack/user.txt`, which gives
@@ -173,7 +175,7 @@ Every source is pinned, by commit or by digest, so every run produces the same f
    What could not be downloaded, or is no longer the pinned file, is left out, with the packs that need it, unless the file
    installed before is still good. `--write-manifest` needs every file.
 8. Replaces `restricted/` and `gpl/` with the next ones, except `restricted/screenshots/`, `restricted/preservation/`,
-   `restricted/backgrounds/`, `restricted/snapshots/` and the packs of Ivy, TeX, Mockingbird, Straw, Beads, SHAZAM, Poplar, BOUNCE and TeleSil, and says what it downloaded and which files are new, changed or removed.
+   `restricted/backgrounds/`, `restricted/snapshots/` and the packs of Ivy, Indigo, TeX, Mockingbird, Straw, Beads, SHAZAM, Poplar, BOUNCE and TeleSil, and says what it downloaded and which files are new, changed or removed.
    Schematics and manuals that an earlier version placed in `restricted/bitsavers/` move to where `./fetch-documentation.sh` keeps them.
    If it left anything out, it ends with status 1 and a list of what: every other run and room works. Run it again later to get the rest:
    it downloads only what is missing. A site that does not answer is asked once each time.
@@ -188,10 +190,12 @@ iOS app show. A new pack that a run or a room names means a new `Origin` in `cpp
 `restricted/disks/diablo/` holds every distinct Diablo image once (by sha256), `.dsk` for Diablo 31 and `.dsk44` for
 Diablo 44, in `good/`, `repaired/` and `damaged/` as alto_files classifies them; the downloaded and the CHM-built packs
 are in `good/`, and those of `tools/pack-repairs` in `repaired/`, with the original still in `good/`.
+`blank.dsk`, an empty Diablo 31 pack, all zeros, is made by `fetch-resources.sh`.
 An image whose name is taken by a different one gets its origin as a suffix (`xmsmall-alto-files.dsk`);
 `.cache/placed-disks.log` lists the copies left out as duplicates. `restricted/disks/trident/` holds the Trident packs.
 `ivy.dsk300`, comes in no archive: `./build-ivy-pack.sh` builds it, once, after `./fetch-resources.sh`,
 and completes one made before it had the documents of Poppy or the photographs.
+`indigo.dsk300`, of the room `network-new-alto`, comes in none either: `./build-indigo-pack.sh` builds it, once, in the same way.
 Each build is a new pack, with its own dates, so `MANIFEST.sha256` does not list it, and `./fetch-resources.sh` keeps it.
 
 `restricted/disks/diablo/tex.dsk44`, with TeX (1980) compiled, comes in no archive either. `./build-tex-pack.sh` makes it, once,
