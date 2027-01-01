@@ -256,7 +256,7 @@ void DiskController::seek(int cylinder) {
   if (cylinder == _selectedDrive->cylinder()) {
     return;
   }
-  _scheduler->schedule(seekEndOf(_selectedDrive), AltoTiming::schedulerNanoseconds(DiabloDrive::seekNanoseconds(abs(cylinder - _selectedDrive->cylinder()))));
+  _scheduler->schedule(seekEndOf(_selectedDrive), AltoTiming::schedulerNanoseconds(_selectedDrive->model().seekNanoseconds(abs(cylinder - _selectedDrive->cylinder()))));
   _seekObserver->seekStarted(_scheduler->cycles(), selectedUnit(), _selectedDrive->cylinder(), cylinder);
   _selectedDrive->startSeek(cylinder);
 }
