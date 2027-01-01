@@ -34,9 +34,9 @@ MemoryOperation AltoIMemoryInterface::cycle() {
   }
   _cycle++;
   if (_cycle == FIRST_WORD_FETCHED) {
-    _firstWord = _mainMemory->read(_mar, _task, _extended);
+    _firstWord = fetchedWord(_mar);
   } else if (_cycle == ODD_WORD_FETCHED) {
-    _oddWord = _mainMemory->read(oddAddress(), _task, _extended);
+    _oddWord = fetchedWord(oddAddress());
   } else if (_cycle == REFERENCE_ENDED) {
     _referencing = false;
   }
@@ -56,6 +56,10 @@ unsigned short AltoIMemoryInterface::oddAddress() const {
 
 bool AltoIMemoryInterface::isIOReference() const {
   return MemoryMap::isIOAddress(_mar);
+}
+
+unsigned short AltoIMemoryInterface::fetchedWord(int address) const {
+  return isIOReference() ? NOT_FETCHED : _mainMemory->read(address, _task, _extended);
 }
 
 bool AltoIMemoryInterface::isOddMAR() const {

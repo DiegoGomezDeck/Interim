@@ -39,9 +39,9 @@ MemoryOperation AltoIIMemoryInterface::cycle() {
   _cycle += Word16::bitOf(isReferencing());
   if (_cycle == FIRST_WORD_FETCHED) {
     _mainMemory->reference(_mar, _task, _extended, _refresh);
-    _firstWord = _mainMemory->read(_mar, _task, _extended);
+    _firstWord = fetchedWord(_mar);
   } else if (_cycle == OTHER_WORD_FETCHED) {
-    _otherWord = _mainMemory->read(otherAddress(), _task, _extended);
+    _otherWord = fetchedWord(otherAddress());
     _mainMemory->clockWAKEPART();
   }
   return _ready[_cycle];
@@ -67,6 +67,10 @@ unsigned short AltoIIMemoryInterface::otherAddress() const {
 
 bool AltoIIMemoryInterface::isIOReference() const {
   return MemoryMap::isIOAddress(_mar);
+}
+
+unsigned short AltoIIMemoryInterface::fetchedWord(int address) const {
+  return isIOReference() ? NOT_FETCHED : _mainMemory->read(address, _task, _extended);
 }
 
 unsigned short AltoIIMemoryInterface::selectedAddress() const {

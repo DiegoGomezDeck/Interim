@@ -18,6 +18,7 @@ private:
   static const int            OTHER_WORD_FETCHED = 4;
   static const int            FIRST_READ_MD      = 5;
   static const int            REFERENCE_ENDED    = 6;
+  static const unsigned short NOT_FETCHED        = 0;
 
   MainMemory* const _mainMemory;
   unsigned short    _mar;
@@ -40,6 +41,8 @@ private:
   void toggleWordSelect();
 
   bool isIOReference() const;
+
+  unsigned short fetchedWord(int address) const;
 
   bool isReferencing() const;
 

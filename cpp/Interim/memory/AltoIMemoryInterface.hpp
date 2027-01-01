@@ -20,6 +20,7 @@ private:
   static const int            ODD_WORD_MD        = 6;
   static const int            NEXT_REFERENCE     = 6;
   static const int            REFERENCE_ENDED    = 7;
+  static const unsigned short NOT_FETCHED        = 0;
 
   MainMemory* const _mainMemory;
   unsigned short    _mar;
@@ -33,6 +34,8 @@ private:
   unsigned short oddAddress() const;
 
   bool isIOReference() const;
+
+  unsigned short fetchedWord(int address) const;
 
   MemoryOperation ready() const;
 

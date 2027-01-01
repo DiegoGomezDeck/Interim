@@ -1,12 +1,15 @@
 #include "doctest.h"
 
 #include "fakes/IOAreaFake.hpp"
+#include "fakes/IOAreaSpy.hpp"
 #include "fakes/PARTWakeupSpy.hpp"
 #include "memory/AltoIIMemoryInterface.hpp"
 #include "memory/MemoryOperations.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
 #include "snapshot/SnapshotCopy.hpp"
+
+#include <vector>
 
 
 static IOAreaFake NO_DEVICES;
@@ -450,4 +453,20 @@ TEST_CASE("AltoIIMemoryInterface _MD of a bank register delivers it as loaded at
   memory.write(ksecBank, loaded);
   advance(memoryInterface, fetch - changed);
   CHECK(memoryInterface.readMD() == (fill | loaded));
+}
+
+TEST_CASE("AltoIIMemoryInterface reads from the I/O area only the word of each _MD, at the time of the _MD, and not the other word of the double word (217173G sh.8 ENINTIO)") {
+  const unsigned short  keyboardWord = 0177034;
+  const int             fetch        = 5;
+  const int             ended        = 6;
+  std::vector<int>      addressesRead;
+  IOAreaSpy             devices(&addressesRead);
+  XMMainMemory          memory(&devices);
+  AltoIIMemoryInterface memoryInterface(&memory);
+  memoryInterface.loadMAR(keyboardWord, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  cycleTo(memoryInterface, fetch);
+  CHECK(addressesRead.empty());
+  memoryInterface.readMD();
+  advance(memoryInterface, ended);
+  CHECK(addressesRead == std::vector<int>({ keyboardWord }));
 }
