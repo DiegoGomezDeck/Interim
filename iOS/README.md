@@ -24,7 +24,7 @@ of each panel, always in sight, closes it too, as the × of the card of an Alto 
 (`CloseButton`) whatever the appearance of the device in the right panel and the card, which are always dark, and white on a black disc in the keyboard and the keyset, which are beige, grip included. The ground of a panel goes on to the edges of the
 screen, under the home indicator too (`PanelGround`), but its keys stay in the safe area, away from the gestures of the system. The bottom and
 left panels are docked: the screen, with its title, sits in the middle of the page they leave free, below the Dynamic
-Island (the app hides the status bar), with the background of the room or the one chosen in Appearance around it, and moves up into the middle of what the
+Island (the app hides the status bar), with the background of the room or the one chosen in Setup around it, and moves up into the middle of what the
 keyboard leaves when it opens; the antialiased screen shrinks, in its proportions, when the page left free is smaller
 than it, and the pixel perfect one goes to the largest whole number of pixels that fits there. On an iPhone 15 (393 by 852 points, 59 above the page and 34 below) the antialiased screen of a run
 is 377 by 502.7 points, 223.3 points down, and moves up to 116 points down, 335.4 by 447.2, when the 235.8 point keyboard
@@ -32,11 +32,11 @@ opens; on an 11-inch iPad the pixel perfect screen is 606 by 808 points, with th
 its size and shows through the panel's black background at 0.65 alpha, so reading the info never makes the display
 smaller. With the keyboard and the keyset open on an 11-inch iPad in portrait (834 by 1194 points) the antialiased
 screen is 528 points wide, in the 544 that the keyset leaves, with the right panel open or not; docked, the right panel would take
-417 of those 544. The right edge, half the short side of the iPad wide, 417 points on an 11-inch one, in landscape too, has the × that closes it, the name of the room and Lobby, Overview, Pause, Snapshot, Its story, Keyboard and Keyset, up to five in a row, at its top, and below them, down to the bottom,
-Appearance, Info, Help and Using Interim, which fold (`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard with
+417 of those 544. Only Setup takes it beside the room on an iPad, so that what it changes is in sight (`EdgePanels::hold`); no swipe hides it then. The right edge, half the short side of the iPad wide, 417 points on an 11-inch one, in landscape too, has the × that closes it, the name of the room and Lobby, Overview, Pause, Snapshot, Setup, Its story, Keyboard and Keyset, up to five in a row, at its top, and below them, down to the bottom,
+Info, Help and Using Interim, which fold (`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard with
 the ×, Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset, under its ×. The right panel opens by itself,
 with the help in it, each time a run, a room or a snapshot starts, and covers part of the screen, or nearly all of it on an iPhone, until it is closed or swiped away. On a
-small page (`LobbyPage::isCompact`), as an iPhone's or a small window's, Info starts folded, so the help is near, under Appearance. When an Alto halts, its card
+small page (`LobbyPage::isCompact`), as an iPhone's or a small window's, Info starts folded, so the help is near. When an Alto halts, its card
 opens by itself to show why.
 
 The panels fit the page at each layout (`PanelThicknesses`): on every iPad, from the iPad mini (744 points wide) up,
@@ -70,7 +70,7 @@ its printed pages; the other Altos go on. A room with an Alto off can be saved, 
 
 ## Help
 
-Under the buttons, which stay in sight and are lower in a panel under 500 points high, the right panel has four parts, Appearance, Info, Help and Using Interim, each with its own scroll, or all with one where they do not fit; a tap on its title, whose chevron turns, folds
+Under the buttons, which stay in sight and are lower in a panel under 500 points high, the right panel has three parts, Info, Help and Using Interim, each with its own scroll, or all with one where they do not fit; a tap on its title, whose chevron turns, folds
 or unfolds it, and the others take its space (`PanelPartsLayout` of `cpp/InterimHost`). The parts of the panel, and those of the card of an Alto, move to their new places in a quarter of a second, each body staying still while the part uncovers or covers it (`PartsMotion`); with Reduce Motion they change at once. Using Interim starts folded, and it and Help
 fold each other. It is the general help of the apps, `resources/help/using-interim.html`: the drawing of the Alto's keyboard with the key of today for each
 one, the fingers, the mouse, the keyset, the Altos on the screen, the printed sheets and how to keep the work. Using Interim in the bar of the lobby shows it too, on a page of its own
@@ -114,7 +114,7 @@ when headphones come out, and once an interruption ends, as a call or Siri. The 
 output and the web's get the same stamped samples and render the same levels.
 
 Every room sounds as the hardware of its Altos too: the fans, the disks and the HyType, as on the web ([`cpp/InterimHost`](../cpp/InterimHost/README.md), `hardwaresound/`). `LockedHardwareSound` (Proxy) takes the noises of each Alto from
-the threads that run them and mixes what its `RoomHardwareSound` synthesizes into each block the engine asks for, after the samples; it follows the focus of the room (`RunningRoom::followFocus`). Sound of the hardware, in Appearance, on at first, switches it off, and Fans and motors, under it, only the noise that does not stop.
+the threads that run them and mixes what its `RoomHardwareSound` synthesizes into each block the engine asks for, after the samples; it follows the focus of the room (`RunningRoom::followFocus`). Sound of the hardware, in Setup, on at first, switches it off, and Fans and motors, under it, only the noise that does not stop.
 
 The engine of the app is `SpeakerEngine`, an `AVAudioEngine` that plays through an `AVAudioSourceNode`. The tests give
 `Interim_iOS`, and the `soundEngineMaker` of `SceneDelegate`, a `SoundEngineFake`: in the simulator, `AVAudioEngine` ends the
@@ -183,7 +183,7 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
   focus has every key and button held on it released.
 - The arrows in the title of an Alto, or Larger and Smaller in its card (`SizeText`), change its size: outward, as large as the page allows, the others in the space it leaves below it or on its right, and then alone; inward, back. `RoomStage::canEnlarge` and `canReduce` say which ones show. They skip whole pixels, and the large Alto of a page that would not show it larger so: it goes straight to alone.
 - Spreading two fingers on an Alto goes one stop on, and pinching them one back: overview, whole pixels, all the free
-  space, and that Alto alone, on the color of the room or the Background chosen in Appearance. A stop that looks the same as the one before is skipped,
+  space, and that Alto alone, on the color of the room or the Background chosen in Setup. A stop that looks the same as the one before is skipped,
   and so are whole pixels when they do not show the focused Alto at least 1.2 times as large as the overview does, as on an iPhone.
 - Each Alto has a title (`AltoTitleView`) with its `label` and, under it, the name of the snapshot it started from, which opens its card, and at its end the arrows of its size. Between them it shows the speed of the Alto (`AltoSpeedView`), focused or not: a bar for each second, as many as fit up to the last 40, light blue at real
   time and red below it, dots at their average, and the speed now, alone where the title has no room for a bar. A tap on it opens the card too.
@@ -191,20 +191,19 @@ Choosing a room starts every Alto in it, each with its own screen, placed by a `
   It is above the screen, or turned on its left, whichever leaves larger screens (in the overview, turned titles
   change the rows of the screens only when they are at least 1.1 times as large: four Altos stay in a row on an iPad in landscape); with focus, first the title of the focused Alto and then those of the others, all alike,
   each where it leaves larger screens; with no room for the speed, up to 350 points long, it has the name in up to two lines of 12 points, without that of the snapshot; 38 points tall, down to the screen it touches, black on light blue on the focused Alto and white on gray on the others.
-- Title bars, Cable and devices, Sound of the hardware, Fans and motors and Room button, switches in Appearance, the first part of the right panel, open at first, so that a new user sees where the sound is turned off (`AppearanceView`, `SwitchRowView`), show each its thing or not, whatever the others say, but Fans and motors, which counts only while Sound of the hardware is on. Title bars hides the names on the monitors of the drawn Altos too (`AltoTitleView stickOn:`). Title bars, Sound of the hardware, Fans and motors and Room button are on at first, and Cable and devices is there only in a room with something to draw.
+- Title bars, Cable and devices, Sound of the hardware, Fans and motors and Room button, switches in Setup (`AppearanceView`, `SwitchRowView`), show each its thing or not, whatever the others say, but Fans and motors, which counts only while Sound of the hardware is on. Title bars hides the names on the monitors of the drawn Altos too (`AltoTitleView stickOn:`). Title bars, Sound of the hardware, Fans and motors and Room button are on at first, and Cable and devices is there only in a room with something to draw.
   With the three off only the Altos are left on their background, for a picture, with no room kept for anything else. Room button hides with the round button the Power on of an Alto, the sign of a paused room and the home indicator. Once the panel is closed, a line (`PassingNotice`) says for two seconds how to bring the button back:
   a finger held still for two seconds, anywhere, or a button of the mouse on the background, which no Alto gets (`RoomButton` in `cpp/InterimHost` has the texts and the times). Command with Return hides it and brings it back too. Pinching two fingers together still brings the room back from an Alto alone.
-- Background and Border, rows of swatches (the choices of `LookChoice`) at the end of Appearance, folded under the title Background and border (`FoldButton`), are for pictures too: they show where the display of each Alto ends. Background paints the page black, gray, white, beige
+- Background and Border, rows of swatches (the choices of `LookChoice`) at the end of Setup, folded under the title Background and border (`FoldButton`), are for pictures too: they show where the display of each Alto ends. Background paints the page black, gray, white, beige
   or with `DesktopDither`, also behind an Alto alone; Original, the choice at first, is the background of the room, or gray when it says none. The Alto has no gray, so its screen always stands out on it. Border draws a line of 2 points, black, the choice at first, or white, outside
   the screen of every Alto and round its title, one piece (`AltoScreenView`'s `borderLayer`, `AltoTitleView`'s `borderView`); None leaves no line around them. The screens do not move, so a screen as wide as the page shows no border at its sides.
-  Neither choice is kept: a room opens on its background, with the black border, ready for a picture.
 - The Altos move to their places in 0.3 s, unless Reduce Motion is on in Settings > Accessibility.
 - With the keyboard open the room shrinks into the page above it (`PageAboveKeyboard`), unless that is under 40 % of
   the page or 250 points, as on an iPhone in landscape: there the keyboard covers the room.
 - Its story, at the top of the right panel of a room or a run with an `entry`, opens it over the whole screen.
-- Altos, in Appearance, chooses what is drawn of each Alto, in the overview and with the focus (`AltoPortrait`): only its screen, at first, or the Alto around its real screen, with its keyboard and mouse or whole, with its cabinet. `AltoDrawing` has the measures and the boxes, once for the web (`html/alto-drawing.js`) and iOS (`AltoDrawingView`); the pages place the drawings as they place the screens. An Alto alone has no drawing. Choosing one goes to the overview (`RoomStage::choosePortrait`).
+- Altos, in Setup, chooses what is drawn of each Alto, in the overview and with the focus (`AltoPortrait`): only its screen, at first, or the Alto around its real screen, with its keyboard and mouse or whole, with its cabinet. `AltoDrawing` has the measures and the boxes, once for the web (`html/alto-drawing.js`) and iOS (`AltoDrawingView`); the pages place the drawings as they place the screens. An Alto alone has no drawing. Choosing one goes to the overview (`RoomStage::choosePortrait`).
 - The keyboard, the mouse and the first drive of a drawn Alto, each device, drawn or as an icon, and the name of the cable are buttons that open the panel at their part of Using Interim, whichever Alto has the focus, which stays where it is. `RoomStage::helpPlaces` places them (`HelpPlace`: the mouse and the name of the cable get the width of a finger, a drawn device takes its name in, and what an Alto covers of its Dover is the Alto's), `HelpPlacesView` makes them, and `HelpView openSection:` opens the parts of `using-interim.html` with their name in `data-section`. A printer that has sheets, touched anywhere, its tray too, opens a menu with two lines instead, its sheets or its help (`HelpPlace::printsFor`, `PrinterMenu`).
-- Cable and devices, in Appearance, only in a room with something to draw, and on at first, until someone chooses, on any page (`RoomStage::isWiringShown`). The devices go under each Alto with their names or, where that would not leave the Altos at least 85% of their size and their whole pixels, beside it without them. It draws the Ethernet cable and the devices of each Alto
+- Cable and devices, in Setup, only in a room with something to draw, and on at first, until someone chooses, on any page (`RoomStage::isWiringShown`). The devices go under each Alto with their names or, where that would not leave the Altos at least 85% of their size and their whole pixels, beside it without them. It draws the Ethernet cable and the devices of each Alto
   around the Altos, in the overview and with the focus, unless one is alone (`RoomSchematicView`, from the boxes, icons and names of the `RoomSchematic` of the stage, as on the web), and draws with each drawn Alto its devices (`DrawnDevicesView`), the Dover behind it, coming out by the left, or whole beside or under it where there is space. With the whole Alto, a Trident T-300 stands on the floor, partly behind the cabinet or whole beside it where there is width to spare (`TridentPlace`).
 - Lights of the devices, with Cable and devices, as on the web: `DeviceLightsView`, one for each Alto, paints with `DeviceLampLayer` the lights that `RoomStage::lights` places, and the circles that leave a loudspeaker or a DAC that sounds. `InterimMachine_iOS` shows them the `HeldLights` of its Alto when one changes, and they stop while the room is paused. With keyboard, the light of the first drive and its name are on the front of the desk (`DriveUnderTheDesk`).
 - Sheets of a printer, as on the web: `PrinterSheetsView`, one for each Alto, takes them from the `PrintTrayView` of its card, and opens the menu of its printer.
@@ -255,6 +254,17 @@ list, dim, with the reason in red under it, and the others can still be chosen; 
 a snapshot, every Alto goes on where it was, with the packs and the PROMs of the snapshot, and Help shows the help of the snapshot above
 the room's. The app types nothing for the user. A run on the cable asks for its station number before.
 
+### Setup
+
+Before a room or run starts, Setup shows over it, at the right (`SetupView`, in the right panel, laid out by `SetupLayout`), what the room looks and sounds like. The room is there already, dimmed, with the screens of the snapshot or black (`VeiledRoomView`), and what is
+changed in Setup changes in it, but nothing runs nor sounds until START, which Return presses too: `Interim_iOS` opens `RoomOpening::WAITING`, with its clock paused, and `begin` starts it. On an upright iPhone Setup covers the whole page. Back, or Lobby where there was no start to choose, loses what was touched.
+
+It shows the first time, where Skip Setup next time is off, and once for each setup proposed that is not the user's (`RoomSetup::asks`); otherwise the room starts at once. The values are the user's, else the proposed, those of the last demo or Interim's. What a
+snapshot proposes and is not the user's is told at the top and marked under each setting (`ProposalMark`), and one button takes it or gives the user's back.
+
+START keeps the values for that room, and as those of the last demo, in the `NSUserDefaults` (`KeptSetups_iOS`), and a snapshot saved carries those of its room. While the room runs, Setup, beside Snapshot at the top of the right panel, opens it again: each change is kept at once and Done returns to the panel. Where the user skips Setup, choosing where
+to start has a Setup button too (`SetupViewController`). A snapshot opened as a file follows the same rules, with what is kept of the room it was saved in.
+
 ### Your snapshots
 
 Snapshot, at the top of the right panel, takes a snapshot of every Alto of the room at the moment of the tap and then asks for its name in a
@@ -274,7 +284,7 @@ open any `.snapshot` file (`com.consultar.interim.snapshot`, declared in `Info.p
 With a room open the app asks before it leaves it. A file that is damaged, or saved before snapshots carried their room, is not opened, and a `QuestionViewController` says why.
 
 They are listed under Your snapshots in `StartChoiceViewController`, which then asks where to start also in a room or run with no
-snapshots of its own. Swipe one to the left to delete it, with no more questions, or to export it with the share sheet (AirDrop, Files).
+snapshots of its own. The ••• menu of each exports it with the share sheet (AirDrop, Files) or deletes it, with no more questions.
 A snapshot carries the JSON of its room or run (`RoomFile`), so it goes on in the room it was saved in though a later version of
 the app changes it, and a run on the UDP cable at the station number it was saved with, whichever is chosen. One saved before
 snapshots carried it opens in today's room, and such a run only with its station number chosen again. The packs are compressed as the snapshot is taken, on the main thread, so a room with a
@@ -375,7 +385,7 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
   (`cpp/InterimShared`) and room a `LobbySelection` shows, on beige under an opaque bar, and, when one is chosen,
   starts it, after a `HostAddressAlert` asks for the station number of a run on the cable; as the `AltoViewControllerDelegate`
   it switches it off and shows the lobby again when Lobby is confirmed, and saves the room in its `UserSnapshots` (`cpp/InterimPlatform`) under the name, and with the contents, a `SaveSnapshotViewController` asks for. Of a room or run with snapshots, its own or the user's (a run is a `RunRoom` of `cpp/InterimHost`) it pushes `StartChoiceViewController`, which shows the `OfferedSnapshots`
-  (`cpp/InterimPlatform`) of the room, and starts `Interim_iOS` with the `RoomStart` (Strategy) chosen, `StartFromScratch` or `StartFromSnapshot`; the controller, the `PointerMouse` and the `RoomScreensView`
+  (`cpp/InterimPlatform`) of the room, and starts `Interim_iOS` with the `RoomStart` (Strategy) chosen, `StartFromScratch` or `StartFromSnapshot`, waiting for the START of Setup where its `RoomSetup` asks; the controller, the `PointerMouse` and the `RoomScreensView`
   share the `Interim_iOS` whose input, pointer and `RoomStage` they use (Counted Pointer), so it goes with the last of them. The lobby shows the rooms of a `RoomCatalogue`
   (`cpp/InterimHost`) first, and Credits in its bar pushes `CreditsViewController`, the `Credits` of `cpp/InterimHost` and under them its `Origins`, where each pack and PROM comes from: each
   opens its site in the browser. The app icon at the left of its bar opens `resources/help/about-interim.html`,

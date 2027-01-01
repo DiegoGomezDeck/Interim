@@ -44,10 +44,11 @@ image, which each platform has its own way for.
 - Panels (`panels/`): `EdgePanels`, the panels a host slides in from the bottom, left or right `Edge` of its page (`PagePoint`,
   `PageSize`, `PageRect`), which are open, where each one and its grip are and the page they leave free, which an
   overlay panel, laid over the page, leaves as it is and a docked one takes from, and resizes them to fit the page;
+  `hold` keeps a panel open against the swipes, beside the room though it is an overlay, or over it, until `release`;
   `uncoveredIn` is what no open panel is over, overlays included, where `PausedSignLayout` puts the sign of a paused room, if it fits;
   `PanelThicknesses` gives the keyboard and keyset panels the thicknesses they have on every iPad, 270 and 290
   points, or 0.6 and 0.45 of the width of the page when that is less, as on an iPhone, the keyset as a row of 94 points along the bottom (`keysetSide`, laid there by `EdgePanels::lay`) when such a page is upright, the keyboard at most 200 points on a page under 500 points high, and the right panel half the short side of the page,
-  at least 360 points, or 0.9 of it when it is under 500 points, as an iPhone's; `PanelEdge`
+  at least 360 points, or 0.9 of it when it is under 500 points, as an iPhone's, and Setup the same but to enter an upright iPhone, where it covers the page (`setupPanel`); `PanelEdge`
   (Strategy, one per edge) does the geometry. `EdgeSwipe` tells the `PanelChange` (Command) a swipe makes: one from an
   edge towards the middle shows its panel, one on an open panel back towards its edge hides it.
   `ButtonRowLayout` puts equal buttons side by side in an area, spacing apart, and finds the column under a point;
@@ -55,8 +56,8 @@ image, which each platform has its own way for.
   button and when the last lifts.
   `MouseButtonsLayout` puts RED, YELLOW and BLUE side by side in an area, apart by the gaps of the keyboard's keys, and
   finds the button under a point; `MouseButtonTouches` holds the button each finger touches and tells its
-  `MouseButtonListener`. `RightPanelLayout` puts the button that closes the panel and the name of the room across its top, the buttons Lobby, Overview, Pause, Snapshot, Its story, Keyboard and Keyset under them, up to five in a row and more in two, lower in a low panel,
-  and the parts that fold under all, down to the bottom, or to the top of the round button where it shows over the panel. `AppearanceLayout` puts the switches of Appearance over its rows, the background and the border last, under a title that folds them, and `RoomButton` has the texts of the switch that hides the room button, its times and how far a finger held still may move.
+  `MouseButtonListener`. `RightPanelLayout` puts the button that closes the panel and the name of the room across its top, the buttons Lobby, Overview, Pause, Snapshot, Setup, Its story, Keyboard and Keyset under them, up to five in a row and more in two, lower in a low panel,
+  and the parts that fold under all, down to the bottom, or to the top of the round button where it shows over the panel. `AppearanceLayout` puts the switches of Setup over its rows, the background and the border last, under a title that folds them, with a line under each setting marked as not the user's, and `RoomButton` has the texts of the switch that hides the room button, its times and how far a finger held still may move.
   `AltoKeyboardLayout` lays the 61 `AltoKeyCap`s of the Alto's Microswitch keyboard out in its five rows,
   each key where Xerox's KeyTest draws it for the Alto I (`KeyTestAlto1.asm` of `Indigo/AltoSource/KEYTEST.DM!1` in the CHM archive), the bottom blank key labelled SWAT, frames Abort right of the space bar and tells the keys a
   point holds: the key under it, or left shift and SWAT together on Abort, the chord the Alto OS reads as an abort.
@@ -71,7 +72,8 @@ image, which each platform has its own way for.
   whether they skip Setup, and the proposals they have answered. `RoomSetup` decides with it, the values of the last demo and those that
   the room or the snapshot proposes: which values Setup shows (the user's; else the proposed, the last, Interim's, in that order, but no sound that
   the last demo had off comes back on), whether it asks (the first time, where it is not skipped, and once for each proposal that is not the
-  user's) and which settings differ. `SetupText` has its words, web and iOS.
+  user's) and which settings differ. `SetupText` has its words, web and iOS. `SetupLayout` places the Setup of iOS:
+  its header and its foot, with the switch that skips it and START or Done, stay in sight, and what is proposed and the settings scroll between them.
 - Info (`panels/`): `InfoText` says the `model` of an Alto, its system and its control RAM, for its card, web and iOS, and gives the `InfoLine`s the iOS app shows: of a room (`of`), for its right panel, its description, the credit of its background and where its packs and PROMs come from
   (`MarkedText` splits them into `MarkedRun`s, plain or code, the commands between backticks, which the web pages
   show through `MarkedTextElement_Emscripten`); of one Alto (`ofAltoOfARoom`, or `ofAltoWithoutItsHelp`, where the help of the room or a snapshot has the place of its own), for its card,
