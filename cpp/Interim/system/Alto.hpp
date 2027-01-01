@@ -12,6 +12,7 @@
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
 #include "dover/PageSink.hpp"
+#include "dover/SheetObserver.hpp"
 #include "ethernet/EthernetStation.hpp"
 #include "ethernet/EthernetTransceiver.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
@@ -69,6 +70,10 @@ public:
   void connectPageSink(PageSink* pageSink);
 
   void connectSeekObserver(SeekObserver* observer);
+
+  void connectSheetObserver(SheetObserver* observer);
+
+  bool isPrinting() const;
 
   void loadPack(DiskUnit unit, DiskPack* pack);
 

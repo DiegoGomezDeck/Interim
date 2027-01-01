@@ -12,6 +12,7 @@
 #include "hardwaresound/HardwareNoiseSink.hpp"
 #include "hardwaresound/NoHardwareNoiseSink.hpp"
 #include "hardwaresound/SeekNoises.hpp"
+#include "hardwaresound/SheetNoises.hpp"
 #include "hytype/HyTypePrinter.hpp"
 #include "input/HostPointer.hpp"
 #include "input/PacedInput.hpp"
@@ -55,6 +56,7 @@ private:
   NoHardwareNoiseSink                     _noNoises;
   HardwareNoiseSink*                      _noises;
   SeekNoises                              _seekNoises;
+  SheetNoises                             _sheetNoises;
   HyTypePrinter*                          _hyTypePrinter;
   const HyTypeWork                        _noTyping;
   NoEthernetCable                         _noCable;

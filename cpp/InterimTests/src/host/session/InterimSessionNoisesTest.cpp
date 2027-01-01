@@ -10,6 +10,7 @@
 #include "fakes/MicroInstructionMemoryFake.hpp"
 #include "fakes/MicroWords.hpp"
 #include "fakes/PROMImagesFake.hpp"
+#include "fakes/PrintingMicrocodeFake.hpp"
 #include "fakes/QuietSessionHost.hpp"
 #include "fakes/UTILOUTMicrocodeFake.hpp"
 #include "session/InterimSession.hpp"
@@ -36,12 +37,12 @@ public:
   HardwareNoiseSinkSpy noises;
   DiskPackFake         pack;
 
-  explicit NoisySession(const PROMImagesFake& proms) :
+  explicit NoisySession(const PROMImagesFake& proms, const AltoBoards& boards = AltoBoards::none()) :
     _proms(proms),
     _system(),
     _controlRAM(),
     _host(),
-    session(&_proms, &_system, &_controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &_host),
+    session(&_proms, &_system, &_controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, boards, &_host),
     noises(),
     pack()
   {
@@ -144,4 +145,20 @@ TEST_CASE("InterimSession switched off and on does not wait for what the HyType 
   strikeAnA(&alto.session);
   REQUIRE(alto.noises.cyclesOf(HardwareNoise::STRIKE).size() == 1);
   CHECK(alto.noises.cyclesOf(HardwareNoise::STRIKE)[0] < SECOND);
+}
+
+TEST_CASE("InterimSession tells in each frame that its Alto's Dover prints, and each sheet at its cycle, after its Alto is switched off and on too") {
+  NoisySession alto(AltoIIPROMImagesFake::holding(PrintingMicrocodeFake()), AltoBoards::withOrbit());
+  alto.session.connectNoises(&alto.noises);
+  alto.session.powerOff();
+  alto.session.powerOn();
+  alto.session.endFrame();
+  CHECK(alto.noises.cyclesOf(HardwareNoise::PRINTING).empty());
+  PrintingMicrocodeFake::requestSheetsIn(alto.session.machine());
+  alto.session.machine()->run(Conversions::lowIntOf(2 * SECOND));
+  alto.session.endFrame();
+  CHECK(alto.noises.cyclesOf(HardwareNoise::PRINTING).size() == 1);
+  REQUIRE(alto.noises.cyclesOf(HardwareNoise::SHEET).size() == 1);
+  CHECK(alto.noises.cyclesOf(HardwareNoise::SHEET)[0] > SECOND);
+  CHECK(alto.noises.cyclesOf(HardwareNoise::SHEET)[0] < 2 * SECOND);
 }

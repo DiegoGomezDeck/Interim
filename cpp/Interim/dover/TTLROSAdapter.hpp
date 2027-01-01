@@ -2,9 +2,11 @@
 #define TTLROSAdapter_hpp
 
 #include "dover/NoEIP.hpp"
+#include "dover/NoSheetObserver.hpp"
 #include "dover/PrintingEngine.hpp"
 #include "dover/ROSLineSync.hpp"
 #include "dover/ScanLineTiming.hpp"
+#include "dover/SheetObserver.hpp"
 #include "orbit/BandBuffer.hpp"
 #include "orbit/EIPInterface.hpp"
 #include "orbit/ROSStatusWords.hpp"
@@ -65,6 +67,8 @@ private:
   ROSLineSync                 _lineSync;
   NoEIP                       _noEIP;
   EIPInterface*               _eip;
+  NoSheetObserver             _noSheetObserver;
+  SheetObserver*              _sheetObserver;
   unsigned short              _lastCommand;
   bool                        _bufferUnderflow;
   bool                        _packetsOK;
@@ -94,6 +98,8 @@ private:
 
   int videoGateLines() const;
 
+  void startEngineCycle();
+
   void countVideoLine();
 
   void video();
@@ -106,6 +112,10 @@ public:
   void reset();
 
   void connect(EIPInterface* eip);
+
+  void connect(SheetObserver* sheetObserver);
+
+  bool isPrinting() const;
 
   void command(unsigned short word);
 

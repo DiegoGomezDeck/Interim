@@ -81,6 +81,8 @@ public:
 
   bool scanLine();
 
+  bool feedsSheet() const;
+
   void videoOn(int bitClock);
 
   void video(int scanLine, int word, unsigned short data);

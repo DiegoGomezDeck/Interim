@@ -26,6 +26,7 @@
 #include "display/FrameBuffer.hpp"
 #include "display/MRTFunctions.hpp"
 #include "dover/PageSink.hpp"
+#include "dover/SheetObserver.hpp"
 #include "ethernet/EthernetController.hpp"
 #include "ethernet/EthernetFunctions.hpp"
 #include "ethernet/EthernetTransceiver.hpp"
@@ -91,6 +92,10 @@ public:
   void connectPageSink(PageSink* pageSink);
 
   void connectSeekObserver(SeekObserver* observer);
+
+  void connectSheetObserver(SheetObserver* observer);
+
+  bool isPrinting() const;
 
   void jumperROSCable();
 

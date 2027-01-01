@@ -17,6 +17,8 @@ TTLROSAdapter::TTLROSAdapter(PrintingEngine* engine, Scheduler* scheduler, const
   _lineSync(),
   _noEIP(),
   _eip(&_noEIP),
+  _noSheetObserver(),
+  _sheetObserver(&_noSheetObserver),
   _lastCommand(0),
   _bufferUnderflow(false),
   _packetsOK(false),
@@ -34,6 +36,14 @@ TTLROSAdapter::TTLROSAdapter(PrintingEngine* engine, Scheduler* scheduler, const
 
 void TTLROSAdapter::reset() {
   connectEvents();
+}
+
+void TTLROSAdapter::connect(SheetObserver* sheetObserver) {
+  _sheetObserver = sheetObserver;
+}
+
+bool TTLROSAdapter::isPrinting() const {
+  return _engine->printMode();
 }
 
 void TTLROSAdapter::connectEvents() {
@@ -118,7 +128,7 @@ void TTLROSAdapter::externalCommand1(int argument) {
 
 void TTLROSAdapter::lineSync() {
   if (_engine->scanLine()) {
-    _scanLine = 0;
+    startEngineCycle();
   } else if (_scanLine != NO_PAGE_SYNC) {
     _scanLine++;
   }
@@ -131,6 +141,13 @@ void TTLROSAdapter::lineSync() {
   } else {
     _scanLine  = NO_PAGE_SYNC;
     _videoLine = NO_VIDEO;
+  }
+}
+
+void TTLROSAdapter::startEngineCycle() {
+  _scanLine = 0;
+  if (_engine->feedsSheet()) {
+    _sheetObserver->sheetFed(_scheduler->cycles());
   }
 }
 

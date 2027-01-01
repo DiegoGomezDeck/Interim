@@ -96,6 +96,14 @@ void AltoHardware::connectSeekObserver(SeekObserver* observer) {
   _diskController.connect(observer);
 }
 
+void AltoHardware::connectSheetObserver(SheetObserver* observer) {
+  _orbitBoard.connectSheetObserver(observer);
+}
+
+bool AltoHardware::isPrinting() const {
+  return _orbitBoard.isPrinting();
+}
+
 void AltoHardware::jumperROSCable() {
   _orbitBoard.jumperROSCable();
 }

@@ -13,6 +13,8 @@ public:
 
   virtual bool scanLine() = 0;
 
+  virtual bool feedsSheet() const = 0;
+
   virtual void videoOn(int bitClock) = 0;
 
   virtual void video(int scanLine, int word, unsigned short data) = 0;

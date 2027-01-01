@@ -23,6 +23,7 @@ InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system
   _noNoises(),
   _noises(&_noNoises),
   _seekNoises(&_noNoises),
+  _sheetNoises(&_noNoises),
   _hyTypePrinter(nullptr),
   _noTyping(),
   _noCable(),
@@ -66,6 +67,7 @@ void InterimSession::connect(PoweredAlto* powered) {
   }
   connectSoundOf(powered);
   powered->alto()->connectSeekObserver(&_seekNoises);
+  powered->alto()->connectSheetObserver(&_sheetNoises);
   if (_hasLoudspeaker) {
     powered->plugLoudspeaker();
   }
@@ -127,6 +129,7 @@ void InterimSession::connectSoundOf(PoweredAlto* powered) {
 void InterimSession::connectNoises(HardwareNoiseSink* noises) {
   _noises = noises;
   _seekNoises.connect(noises);
+  _sheetNoises.connect(noises);
   if (_hyTypePrinter != nullptr) {
     _hyTypePrinter->connectNoises(noises);
   }
@@ -138,6 +141,9 @@ void InterimSession::connectNoises(HardwareNoiseSink* noises) {
 void InterimSession::tellThatItRuns() {
   if (!_isOff) {
     _noises->writeNoise(cycles(), HardwareNoise::RUNNING, SharedConversions::toInt(_packs.size()));
+    if (_powered->alto()->isPrinting()) {
+      _noises->writeNoise(cycles(), HardwareNoise::PRINTING, 1);
+    }
   }
 }
 

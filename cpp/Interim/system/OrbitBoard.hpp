@@ -6,6 +6,7 @@
 #include "dover/ContrAltoScanLineTiming.hpp"
 #include "dover/DoverEngine.hpp"
 #include "dover/PageSink.hpp"
+#include "dover/SheetObserver.hpp"
 #include "dover/TTLROSAdapter.hpp"
 #include "microcode/Task.hpp"
 #include "orbit/JumperedROSCable.hpp"
@@ -34,6 +35,10 @@ public:
   void connectTo(Processor* processor);
 
   void connectPageSink(PageSink* pageSink);
+
+  void connectSheetObserver(SheetObserver* observer);
+
+  bool isPrinting() const;
 
   void jumperROSCable();
 

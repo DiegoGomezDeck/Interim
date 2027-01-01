@@ -105,6 +105,10 @@ bool DoverEngine::scanLine() {
   return _scanLine == 0;
 }
 
+bool DoverEngine::feedsSheet() const {
+  return _state->feedsSheet();
+}
+
 void DoverEngine::videoOn(int bitClock) {
   if (_printMode) {
     _videoOn = true;

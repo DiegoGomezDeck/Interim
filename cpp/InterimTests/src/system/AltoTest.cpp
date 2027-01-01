@@ -19,8 +19,10 @@
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/PacketEncapsulationSpy.hpp"
 #include "fakes/PageSinkSpy.hpp"
+#include "fakes/PrintingMicrocodeFake.hpp"
 #include "fakes/RefusingFunctionsFake.hpp"
 #include "fakes/SeekObserverSpy.hpp"
+#include "fakes/SheetObserverSpy.hpp"
 #include "fakes/TridentMicroInstructionMemoryFake.hpp"
 #include "fakes/TridentPackFake.hpp"
 #include "fakes/UTILOUTMicrocodeFake.hpp"
@@ -36,6 +38,7 @@
 #include "system/Alto.hpp"
 #include "trident/TridentFunctions.hpp"
 
+#include <cstdlib>
 #include <vector>
 
 
@@ -210,44 +213,41 @@ TEST_CASE("Alto runs with the Orbit board only when it is given one") {
 static const unsigned int F1_TASK       = MicroWords::f1(SpecialFunction1::TASK);
 static const unsigned int F1_BLOCK      = MicroWords::f1(SpecialFunction1::BLOCK);
 static const int          KSEC_START_AT = 4;
+static const int          ENGINE_CYCLE  = 5883500;
 
 TEST_CASE("Alto prints the sheets of its Orbit's Dover to the page sink it is given: with task 1 raising and lowering PrintRequest over and over with OrbitROSCommand, the cycle after the cold start feeds a sheet, which the sink gets when the cycle ends (Orbit guide 1.9, 3.2)") {
-  const unsigned int         f1Clrstat      = MicroWords::f1(DiskFunctions::CLRSTAT);
-  const unsigned int         f1Startf       = MicroWords::f1(EmulatorFunctions::STARTF);
-  const unsigned int         f2ROSCommand   = MicroWords::f2(OrbitFunctions::ORBITROSCMD);
-  const unsigned int         fromR5         = MicroWords::rsel(5);
-  const unsigned int         fromR6         = MicroWords::rsel(6);
-  const unsigned int         fromR7         = MicroWords::rsel(7);
-  const unsigned short       printers       = 4;
-  const unsigned short       printRequest   = 060001;
-  const unsigned short       noPrintRequest = 060000;
-  const int                  emulatorTaskAt = 2;
-  const int                  orbitStartAt   = 1;
-  const int                  orbitLowerAt   = 060;
-  const int                  ksecBlockAt    = 041;
-  const int                  ksecTaskAt     = 040;
-  const int                  coldStart      = 7000000;
-  const int                  sheet          = 6000000;
-  MicroInstructionMemoryFake microcode;
-  PageSinkSpy                sink;
-  microcode.store(0, fromR5 | f1Startf | emulatorTaskAt);
-  microcode.store(emulatorTaskAt, F1_TASK | emulatorTaskAt);
-  microcode.store(orbitStartAt, fromR6 | f2ROSCommand | orbitLowerAt);
-  microcode.store(orbitLowerAt, fromR7 | f2ROSCommand | orbitStartAt);
-  microcode.store(KSEC_START_AT, f1Clrstat | ksecBlockAt);
-  microcode.store(ksecBlockAt, F1_BLOCK | ksecTaskAt);
-  microcode.store(ksecTaskAt, F1_TASK | ksecTaskAt);
-  const AltoRig rig(microcode);
-  Alto          alto = rig.altoWithOrbit();
+  const int                   coldStart = 7000000;
+  const int                   sheet     = 6000000;
+  const PrintingMicrocodeFake microcode;
+  PageSinkSpy                 sink;
+  const AltoRig               rig(microcode);
+  Alto                        alto = rig.altoWithOrbit();
   alto.connectPageSink(&sink);
-  alto.machine()->loadableRegisters().loadR(5, printers);
-  alto.machine()->loadableRegisters().loadR(6, printRequest);
-  alto.machine()->loadableRegisters().loadR(7, noPrintRequest);
+  PrintingMicrocodeFake::requestSheetsIn(alto.machine());
   alto.run(coldStart);
   CHECK(sink.pages() == 0);
   alto.run(sheet);
   CHECK(sink.pages() == 1);
   CHECK(alto.haltReason() == "");
+}
+
+TEST_CASE("Alto tells the observer of its sheets when the Dover feeds each, a cycle of the engine apart, and that it prints from the first PrintRequest on (Orbit guide 3.2)") {
+  const int                   beforeTheFirst = 600000;
+  const int                   firstSheets    = 13000000;
+  const int                   tolerance      = 2000;
+  const PrintingMicrocodeFake microcode;
+  SheetObserverSpy            observer;
+  const AltoRig               rig(microcode);
+  Alto                        alto = rig.altoWithOrbit();
+  alto.connectSheetObserver(&observer);
+  CHECK_FALSE(alto.isPrinting());
+  PrintingMicrocodeFake::requestSheetsIn(alto.machine());
+  alto.run(beforeTheFirst);
+  CHECK(alto.isPrinting());
+  CHECK(observer.cycles.empty());
+  alto.run(firstSheets);
+  REQUIRE(observer.cycles.size() == 2);
+  CHECK(std::abs(observer.cycles[1] - observer.cycles[0] - ENGINE_CYCLE) < tolerance);
 }
 
 TEST_CASE("Alto tells the observer of its seeks that KSEC's STROBE moves the heads of drive 0 to the cylinder in KDATA[4-12] (manual 6.1)") {

@@ -38,6 +38,10 @@ public:
     return _scanLines == 1;
   }
 
+  bool feedsSheet() const override {
+    return true;
+  }
+
   void videoOn(int bitClock) override {
   }
 

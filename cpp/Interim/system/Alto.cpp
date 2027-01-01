@@ -64,6 +64,14 @@ void Alto::connectSeekObserver(SeekObserver* observer) {
   _machine.connectSeekObserver(observer);
 }
 
+void Alto::connectSheetObserver(SheetObserver* observer) {
+  _machine.connectSheetObserver(observer);
+}
+
+bool Alto::isPrinting() const {
+  return _machine.isPrinting();
+}
+
 void Alto::loadPack(DiskUnit unit, DiskPack* pack) {
   _machine.loadPack(unit, pack);
 }

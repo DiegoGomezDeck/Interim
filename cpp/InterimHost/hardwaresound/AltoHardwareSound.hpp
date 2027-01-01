@@ -4,6 +4,7 @@
 #include "audio/SoundSource.hpp"
 #include "hardwaresound/AltoVoice.hpp"
 #include "hardwaresound/DiskSound.hpp"
+#include "hardwaresound/DoverSound.hpp"
 #include "hardwaresound/Fade.hpp"
 #include "hardwaresound/FanSound.hpp"
 #include "hardwaresound/HardwareNoiseSink.hpp"
@@ -23,6 +24,9 @@ private:
   static constexpr double STRIKE_RING_SECONDS = 0.011;
   static constexpr double LOAD_VOLUME         = 5;
   static constexpr double LOAD_RING_SECONDS   = 0.035;
+  static constexpr double KNOCK_VOLUME        = 0;
+  static constexpr double KNOCK_RING_SECONDS  = 0.045;
+  static constexpr double KNOCK_SECONDS       = 0.09;
   static constexpr double STOPPED_SECONDS     = 0.25;
   static constexpr double PRESENCE_SECONDS    = 0.05;
   static constexpr double BACKGROUND_SECONDS  = 0.1;
@@ -31,14 +35,17 @@ private:
   NoiseSchedule _schedule;
   FanSound      _fans;
   DiskSound     _disk;
+  DoverSound    _dover;
   NoiseBursts   _seeks;
   NoiseBursts   _headLoads;
   NoiseBursts   _strikes;
+  NoiseBursts   _knocks;
   bool          _isPowered;
   bool          _wasEverHeard;
   int           _disks;
   double        _disksLoudness;
   long long     _lastRunningFrame;
+  long long     _lastPrintingFrame;
   long long     _nextStrikeFrame;
   bool          _hearsFansAndMotors;
   Fade          _presence;
@@ -55,13 +62,17 @@ private:
 
   void strike(long long frame);
 
+  void feedSheet(long long frame);
+
   void loadHeads();
 
   bool isPresent() const;
 
+  bool isPrinting() const;
+
   bool areMotorsHeard() const;
 
-  double nextOfFans();
+  double nextOfFansAndDover();
 
   double nextOfDisk();
 

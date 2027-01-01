@@ -49,6 +49,16 @@ public:
     }
   }
 
+  void print(double seconds) {
+    const double end = _second + seconds;
+    while (_second < end - FRAME / 2) {
+      _second += FRAME;
+      sound.writeNoise(cycleAt(_second), HardwareNoise::RUNNING, NO_DISK);
+      sound.writeNoise(cycleAt(_second), HardwareNoise::PRINTING, 1);
+      listener.hear(&sound, FRAME);
+    }
+  }
+
   void waitWithoutRunning(double seconds) {
     listener.hear(&sound, seconds);
   }
@@ -246,4 +256,35 @@ TEST_CASE("AltoHardwareSound hears a strike every 16 ms at most, as the HyType, 
   real.run(0.5, NO_DISK);
   fast.run(0.5, NO_DISK);
   CHECK(fast.listener.loudness(1, 1.4) == doctest::Approx(real.listener.loudness(1, 1.4)).epsilon(0.05));
+}
+
+TEST_CASE("AltoHardwareSound has the motors and the air of the Dover while it prints, and not once it has finished (Xerox 7000 manual: the machine reverts to standby)") {
+  PlayedAlto alto;
+  alto.run(1, NO_DISK);
+  alto.print(3);
+  alto.run(6, NO_DISK);
+  CHECK(alto.listener.loudness(2.5, 4) > alto.listener.loudness(0.5, 1) + 6);
+  CHECK(alto.listener.loudness(8, 10) == doctest::Approx(alto.listener.loudness(0.5, 1)).epsilon(0.05));
+}
+
+TEST_CASE("AltoHardwareSound knocks twice for each sheet of the Dover, 90 ms apart, as the laser printer of PARC filmed in 1975") {
+  PlayedAlto alto;
+  alto.print(1);
+  alto.sound.writeNoise(cycleAt(1), HardwareNoise::SHEET, 1);
+  alto.print(1);
+  const double between = alto.listener.loudness(1.07, 1.09);
+  CHECK(alto.listener.loudness(1.00, 1.02) > between + 2);
+  CHECK(alto.listener.loudness(1.09, 1.11) > between + 2);
+  CHECK(alto.listener.loudness(1.09, 1.11) > alto.listener.loudness(0.7, 0.9) + 6);
+}
+
+TEST_CASE("AltoHardwareSound without its fans and motors still hears the knocks of the Dover's sheets, over silence") {
+  PlayedAlto alto;
+  alto.sound.hearFansAndMotors(false);
+  alto.print(2);
+  alto.sound.writeNoise(cycleAt(2), HardwareNoise::SHEET, 1);
+  alto.print(2);
+  CHECK(alto.listener.loudness(1.5, 2) < SILENT);
+  CHECK(alto.listener.loudness(2, 2.2) > -40);
+  CHECK(alto.listener.loudness(3, 4) < SILENT);
 }

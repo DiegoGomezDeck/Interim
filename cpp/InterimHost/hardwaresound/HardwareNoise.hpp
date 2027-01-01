@@ -6,7 +6,9 @@ enum class HardwareNoise {
   RUNNING,
   SWITCHED_OFF,
   SEEK,
-  STRIKE
+  STRIKE,
+  PRINTING,
+  SHEET
 };
 
 

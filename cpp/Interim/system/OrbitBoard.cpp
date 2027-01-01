@@ -27,6 +27,14 @@ void OrbitBoard::connectPageSink(PageSink* pageSink) {
   _doverEngine.connect(pageSink);
 }
 
+void OrbitBoard::connectSheetObserver(SheetObserver* observer) {
+  _rosAdapter.connect(observer);
+}
+
+bool OrbitBoard::isPrinting() const {
+  return _rosAdapter.isPrinting();
+}
+
 void OrbitBoard::jumperROSCable() {
   _controller.connectROS(&_jumperedROSCable);
 }
