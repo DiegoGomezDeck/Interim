@@ -1,5 +1,7 @@
 #include "AppearanceLayout.hpp"
 
+#include "SetupSetting.hpp"
+
 
 AppearanceLayout::AppearanceLayout(double width) :
   AppearanceLayout(width, false, false)
@@ -7,10 +9,60 @@ AppearanceLayout::AppearanceLayout(double width) :
 }
 
 AppearanceLayout::AppearanceLayout(double width, bool offersWiring, bool showsBackgroundAndBorder) :
+  AppearanceLayout(width, offersWiring, showsBackgroundAndBorder, std::vector<std::string>())
+{
+}
+
+AppearanceLayout::AppearanceLayout(double width, bool offersWiring, bool showsBackgroundAndBorder, const std::vector<std::string>& marked) :
   _width(width),
   _offersWiring(offersWiring),
-  _showsBackgroundAndBorder(showsBackgroundAndBorder)
+  _showsBackgroundAndBorder(showsBackgroundAndBorder),
+  _marked(marked)
 {
+}
+
+bool AppearanceLayout::isMarked(const std::string& setting) const {
+  for (const std::string& marked : _marked) {
+    if (marked == setting) {
+      return true;
+    }
+  }
+  return false;
+}
+
+double AppearanceLayout::bottomOf(const std::string& setting) const {
+  return rowOf(setting).maxY() + (isMarked(setting) ? MARK_HEIGHT : 0);
+}
+
+PageRect AppearanceLayout::rowOf(const std::string& setting) const {
+  if (setting == SetupSetting::TITLE_BARS) {
+    return titleBarsFrame();
+  }
+  if (setting == SetupSetting::CABLE_AND_DEVICES) {
+    return wiringFrame();
+  }
+  if (setting == SetupSetting::HARDWARE_SOUND) {
+    return hardwareSoundFrame();
+  }
+  if (setting == SetupSetting::FANS_AND_MOTORS) {
+    return fansAndMotorsFrame();
+  }
+  if (setting == SetupSetting::ROOM_BUTTON) {
+    return roomButtonFrame();
+  }
+  if (setting == SetupSetting::ALTOS) {
+    return altosFrame();
+  }
+  return setting == SetupSetting::BACKGROUND ? backgroundFrame() : borderFrame();
+}
+
+PageRect AppearanceLayout::markFrame(const std::string& setting) const {
+  return PageRect(LEFT, bottomOf(setting) - UNDER_THE_MARK - MARK_HEIGHT, _width - 2 * LEFT, MARK_HEIGHT);
+}
+
+PageRect AppearanceLayout::groundFrame(const std::string& setting) const {
+  const double top = rowOf(setting).minY();
+  return PageRect(0, top, _width, bottomOf(setting) - top);
 }
 
 double AppearanceLayout::besideTheName() const {
@@ -21,12 +73,12 @@ bool AppearanceLayout::fitsBesideTheName() const {
   return _width - RIGHT - besideTheName() >= LEAST_SWATCHES;
 }
 
-PageRect AppearanceLayout::rowUnder(const PageRect& row, double height) const {
-  return PageRect(LEFT, row.maxY(), _width - 2 * LEFT, height);
+PageRect AppearanceLayout::rowUnder(const std::string& setting, double height) const {
+  return PageRect(LEFT, bottomOf(setting), _width - 2 * LEFT, height);
 }
 
-PageRect AppearanceLayout::fullRowUnder(const PageRect& row, double height) const {
-  return PageRect(0, row.maxY(), _width, height);
+PageRect AppearanceLayout::fullRowUnder(double top, double height) const {
+  return PageRect(0, top, _width, height);
 }
 
 double AppearanceLayout::lookHeight() const {
@@ -38,35 +90,35 @@ PageRect AppearanceLayout::titleBarsFrame() const {
 }
 
 PageRect AppearanceLayout::wiringFrame() const {
-  return rowUnder(titleBarsFrame(), _offersWiring ? WIRING_HEIGHT : 0);
+  return rowUnder(SetupSetting::TITLE_BARS, _offersWiring ? WIRING_HEIGHT : 0);
 }
 
 PageRect AppearanceLayout::hardwareSoundFrame() const {
-  return rowUnder(wiringFrame(), HARDWARE_SOUND_HEIGHT);
+  return rowUnder(SetupSetting::CABLE_AND_DEVICES, HARDWARE_SOUND_HEIGHT);
 }
 
 PageRect AppearanceLayout::fansAndMotorsFrame() const {
-  return rowUnder(hardwareSoundFrame(), FANS_AND_MOTORS_HEIGHT);
+  return rowUnder(SetupSetting::HARDWARE_SOUND, FANS_AND_MOTORS_HEIGHT);
 }
 
 PageRect AppearanceLayout::roomButtonFrame() const {
-  return rowUnder(fansAndMotorsFrame(), ROOM_BUTTON_HEIGHT);
+  return rowUnder(SetupSetting::FANS_AND_MOTORS, ROOM_BUTTON_HEIGHT);
 }
 
 PageRect AppearanceLayout::altosFrame() const {
-  return fullRowUnder(roomButtonFrame(), lookHeight());
+  return fullRowUnder(bottomOf(SetupSetting::ROOM_BUTTON), lookHeight());
 }
 
 PageRect AppearanceLayout::backgroundAndBorderFrame() const {
-  return rowUnder(altosFrame(), BACKGROUND_AND_BORDER_HEIGHT);
+  return rowUnder(SetupSetting::ALTOS, BACKGROUND_AND_BORDER_HEIGHT);
 }
 
 PageRect AppearanceLayout::backgroundFrame() const {
-  return fullRowUnder(backgroundAndBorderFrame(), lookHeight());
+  return fullRowUnder(backgroundAndBorderFrame().maxY(), lookHeight());
 }
 
 PageRect AppearanceLayout::borderFrame() const {
-  return fullRowUnder(backgroundFrame(), lookHeight());
+  return fullRowUnder(bottomOf(SetupSetting::BACKGROUND), lookHeight());
 }
 
 PageRect AppearanceLayout::lookNameFrame() const {
@@ -87,5 +139,5 @@ PageRect AppearanceLayout::swatchFrame(int swatch, int swatches) const {
 }
 
 double AppearanceLayout::height() const {
-  return (_showsBackgroundAndBorder ? borderFrame() : backgroundAndBorderFrame()).maxY();
+  return _showsBackgroundAndBorder ? bottomOf(SetupSetting::BORDER) : backgroundAndBorderFrame().maxY();
 }

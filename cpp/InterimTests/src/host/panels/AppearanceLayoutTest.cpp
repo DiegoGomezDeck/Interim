@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "GeometryPrinting.hpp"
+#include "SetupSetting.hpp"
 #include "panels/AppearanceLayout.hpp"
 
 
@@ -49,4 +50,27 @@ TEST_CASE("AppearanceLayout gives the choice of the cable and the devices a row 
   CHECK(wired.altosFrame() == PageRect(0, 256, 391, 53));
   CHECK(wired.height() == IPAD.height() + 52);
   CHECK(IPAD.wiringFrame().height() == 0);
+}
+
+TEST_CASE("AppearanceLayout gives each setting that it marks a line under its row, and a ground as wide as the panel") {
+  const AppearanceLayout marked(391, true, true, { SetupSetting::TITLE_BARS, SetupSetting::BACKGROUND });
+  CHECK(marked.titleBarsFrame() == PageRect(14, 0, 363, 48));
+  CHECK(marked.markFrame(SetupSetting::TITLE_BARS) == PageRect(14, 42, 363, 18));
+  CHECK(marked.groundFrame(SetupSetting::TITLE_BARS) == PageRect(0, 0, 391, 66));
+  CHECK(marked.wiringFrame() == PageRect(14, 66, 363, 52));
+  CHECK(marked.markFrame(SetupSetting::BACKGROUND).maxY() < marked.borderFrame().minY());
+  CHECK(marked.groundFrame(SetupSetting::BACKGROUND).maxY() == marked.borderFrame().minY());
+  CHECK(marked.height() == AppearanceLayout(391, true, true).height() + 2 * 18);
+}
+
+TEST_CASE("AppearanceLayout knows the row of every setting") {
+  const AppearanceLayout layout(391, true, true);
+  CHECK(layout.rowOf(SetupSetting::TITLE_BARS) == layout.titleBarsFrame());
+  CHECK(layout.rowOf(SetupSetting::CABLE_AND_DEVICES) == layout.wiringFrame());
+  CHECK(layout.rowOf(SetupSetting::HARDWARE_SOUND) == layout.hardwareSoundFrame());
+  CHECK(layout.rowOf(SetupSetting::FANS_AND_MOTORS) == layout.fansAndMotorsFrame());
+  CHECK(layout.rowOf(SetupSetting::ROOM_BUTTON) == layout.roomButtonFrame());
+  CHECK(layout.rowOf(SetupSetting::ALTOS) == layout.altosFrame());
+  CHECK(layout.rowOf(SetupSetting::BACKGROUND) == layout.backgroundFrame());
+  CHECK(layout.rowOf(SetupSetting::BORDER) == layout.borderFrame());
 }

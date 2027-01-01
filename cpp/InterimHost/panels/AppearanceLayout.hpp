@@ -3,6 +3,9 @@
 
 #include "panels/PageRect.hpp"
 
+#include <string>
+#include <vector>
+
 
 class AppearanceLayout {
 private:
@@ -21,14 +24,21 @@ private:
   static constexpr double NAME_GAP                     = 8;
   static constexpr double SWATCHES_HEIGHT              = 44;
   static constexpr double LEAST_SWATCHES               = 270;
+  static constexpr double MARK_HEIGHT                  = 18;
+  static constexpr double UNDER_THE_MARK               = 6;
 
-  const double _width;
-  const bool   _offersWiring;
-  const bool   _showsBackgroundAndBorder;
+  const double                   _width;
+  const bool                     _offersWiring;
+  const bool                     _showsBackgroundAndBorder;
+  const std::vector<std::string> _marked;
 
-  PageRect rowUnder(const PageRect& row, double height) const;
+  bool isMarked(const std::string& setting) const;
 
-  PageRect fullRowUnder(const PageRect& row, double height) const;
+  double bottomOf(const std::string& setting) const;
+
+  PageRect rowUnder(const std::string& setting, double height) const;
+
+  PageRect fullRowUnder(double top, double height) const;
 
   double lookHeight() const;
 
@@ -42,6 +52,14 @@ public:
   explicit AppearanceLayout(double width);
 
   AppearanceLayout(double width, bool offersWiring, bool showsBackgroundAndBorder);
+
+  AppearanceLayout(double width, bool offersWiring, bool showsBackgroundAndBorder, const std::vector<std::string>& marked);
+
+  PageRect rowOf(const std::string& setting) const;
+
+  PageRect markFrame(const std::string& setting) const;
+
+  PageRect groundFrame(const std::string& setting) const;
 
   PageRect titleBarsFrame() const;
 
