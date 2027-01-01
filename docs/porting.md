@@ -63,7 +63,7 @@ The view needs `session.screen()`, so it can only be made once the session exist
 4. The Alto writes its samples from the thread that steps the session, so put `writeSample` and the rendering of each block behind one lock. `LockedAudioSink` does it in C++; Babel does not convert it, so in Java you write yours.
 5. A level is the sample of the Alto less 0100000, divided by 32768. In a device of signed 16-bit samples, multiply it by 32768 and you have the exact sample.
 
-For the sound of the hardware, its fans, disks and HyType, create a `RoomHardwareSound` with the number of Altos and the same rate, connect each session to its `noisesOf(alto)` with `connectNoises`, and give your device the levels of a `SoundMixer` over the two. `LockedHardwareSound` is its lock in C++. Tell both which Alto has the focus, as it sounds a little louder.
+For the sound of the hardware, its fans, disks, HyType and Dover, create a `RoomHardwareSound` with the number of Altos and the same rate, connect each session to its `noisesOf(alto)` with `connectNoises`, and give your device the levels of a `SoundMixer` over the two. `LockedHardwareSound` is its lock in C++. Tell both which Alto has the focus, as it sounds a little louder.
 
 When the Alto writes no more, `nextLevel()` repeats its last sample. When the Alto falls behind or gets ahead, `ResamplingAudioSink` catches up by itself.
 

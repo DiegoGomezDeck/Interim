@@ -113,7 +113,7 @@ when headphones come out, and once an interruption ends, as a call or Siri. The 
 (`cpp/InterimTests`) plays the Smalltalk-72 Music System from music.dsk through a session and checks that the iOS
 output and the web's get the same stamped samples and render the same levels.
 
-Every room sounds as the hardware of its Altos too: the fans, the disks and the HyType, as on the web ([`cpp/InterimHost`](../cpp/InterimHost/README.md), `hardwaresound/`). `LockedHardwareSound` (Proxy) takes the noises of each Alto from
+Every room sounds as the hardware of its Altos too: the fans, the disks, the HyType and the Dover, as on the web ([`cpp/InterimHost`](../cpp/InterimHost/README.md), `hardwaresound/`). `LockedHardwareSound` (Proxy) takes the noises of each Alto from
 the threads that run them and mixes what its `RoomHardwareSound` synthesizes into each block the engine asks for, after the samples; it follows the focus of the room (`RunningRoom::followFocus`). Sound of the hardware, in Setup, on at first, switches it off, and Fans and motors, under it, only the noise that does not stop.
 
 The engine of the app is `SpeakerEngine`, an `AVAudioEngine` that plays through an `AVAudioSourceNode`. The tests give

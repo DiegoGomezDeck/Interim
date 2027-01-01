@@ -209,7 +209,7 @@ static const CGFloat PLACE_ACCURACY = 0.01;
   XCTAssertFalse(_appearance.hardwareSoundSwitch.on);
   XCTAssertEqualObjects(_appearance.hardwareSoundSwitch.accessibilityHint, @"Off, as in your last demo. This one proposes it on.");
   [_view showRunning];
-  XCTAssertEqualObjects(_appearance.hardwareSoundSwitch.accessibilityHint, @"The fans, the disks and the HyType of each Alto");
+  XCTAssertEqualObjects(_appearance.hardwareSoundSwitch.accessibilityHint, @"The fans, the disks and the printers of each Alto");
 }
 
 - (void)testKeepsStartInSightOnALowPanelWhileTheSettingsScroll {
