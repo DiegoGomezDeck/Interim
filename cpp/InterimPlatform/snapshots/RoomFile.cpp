@@ -1,6 +1,7 @@
 #include "RoomFile.hpp"
 
 #include "RoomJSON.hpp"
+#include "SetupJSON.hpp"
 
 #include <stdexcept>
 
@@ -57,4 +58,8 @@ bool RoomFile::isReadable() const {
 
 Room RoomFile::room() const {
   return RoomJSON::read(nameIn(_demo), _json);
+}
+
+RoomFile RoomFile::withSetup(const SetupValues& setup) const {
+  return RoomFile(_demo, SetupJSON::putIn(_json, setup));
 }

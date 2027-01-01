@@ -11,15 +11,21 @@ const std::string FlatJSONObject::FALSE_WORD                   = "false";
 const std::string FlatJSONObject::LOWERCASE_HEXADECIMAL_DIGITS = "0123456789abcdef";
 const std::string FlatJSONObject::UPPERCASE_HEXADECIMAL_DIGITS = "0123456789ABCDEF";
 const std::string FlatJSONObject::A_LIST                       = "a list";
+const std::string FlatJSONObject::AN_OBJECT                    = "an object";
+const std::string FlatJSONObject::MEMBER_SEPARATOR             = ",";
 
 FlatJSONObject::FlatJSONObject(const std::string& json) :
   _json(json),
   _at(0),
+  _firstMember(0),
   _texts(),
   _nulls(),
   _booleans(),
   _lists(),
-  _textLists()
+  _textLists(),
+  _objects(),
+  _starts(),
+  _ends()
 {
   readObject();
   expectTheEnd();
@@ -28,11 +34,15 @@ FlatJSONObject::FlatJSONObject(const std::string& json) :
 FlatJSONObject::FlatJSONObject(const std::string& json, int at) :
   _json(json),
   _at(at),
+  _firstMember(at),
   _texts(),
   _nulls(),
   _booleans(),
   _lists(),
-  _textLists()
+  _textLists(),
+  _objects(),
+  _starts(),
+  _ends()
 {
   readObject();
 }
@@ -40,6 +50,7 @@ FlatJSONObject::FlatJSONObject(const std::string& json, int at) :
 void FlatJSONObject::readObject() {
   skipWhitespace();
   expect('{');
+  _firstMember = _at;
   skipWhitespace();
   if (isAt('}')) {
     _at++;
@@ -62,7 +73,9 @@ void FlatJSONObject::readMember() {
   skipWhitespace();
   expect(':');
   skipWhitespace();
+  _starts[key] = _at;
   readValue(key);
+  _ends[key] = _at;
   skipWhitespace();
   if (isAt(',')) {
     _at++;
@@ -96,8 +109,11 @@ void FlatJSONObject::readValue(const std::string& key) {
   else if (isAt('[')) {
     readList(key);
   }
+  else if (isAt('{')) {
+    _objects[key].push_back(readElement());
+  }
   else {
-    refuse("expected a string, true, false, null or a list");
+    refuse("expected a string, true, false, null, an object or a list");
   }
 }
 
@@ -121,11 +137,16 @@ std::vector<FlatJSONObject> FlatJSONObject::readElements() {
   bool                        more = true;
   while (more) {
     skipWhitespace();
-    elements.push_back(FlatJSONObject(_json, _at));
-    _at  = elements.back()._at;
+    elements.push_back(readElement());
     more = readsAnotherElement();
   }
   return elements;
+}
+
+FlatJSONObject FlatJSONObject::readElement() {
+  const FlatJSONObject element(_json, _at);
+  _at = element._at;
+  return element;
 }
 
 std::vector<std::string> FlatJSONObject::readTexts() {
@@ -155,6 +176,7 @@ void FlatJSONObject::forget(const std::string& key) {
   _booleans.erase(key);
   _lists.erase(key);
   _textLists.erase(key);
+  _objects.erase(key);
 }
 
 std::string FlatJSONObject::readString() {
@@ -304,7 +326,7 @@ void FlatJSONObject::refuseAt(const std::string& reason, int at) const {
 }
 
 bool FlatJSONObject::has(const std::string& key) const {
-  return _texts.count(key) > 0 || isNull(key) || isBoolean(key) || isList(key) || isTextList(key);
+  return _texts.count(key) > 0 || isNull(key) || isBoolean(key) || isList(key) || isTextList(key) || isObject(key);
 }
 
 bool FlatJSONObject::isNull(const std::string& key) const {
@@ -346,6 +368,14 @@ const std::vector<std::string>& FlatJSONObject::textList(const std::string& key)
   return _textLists.at(key);
 }
 
+bool FlatJSONObject::isObject(const std::string& key) const {
+  return _objects.count(key) > 0;
+}
+
+const FlatJSONObject& FlatJSONObject::object(const std::string& key) const {
+  return _objects.at(key)[0];
+}
+
 bool FlatJSONObject::hasText(const std::string& key) const {
   return _texts.count(key) > 0 && !_texts.at(key).empty();
 }
@@ -353,6 +383,9 @@ bool FlatJSONObject::hasText(const std::string& key) const {
 std::string FlatJSONObject::said(const std::string& key) const {
   if (isList(key) || isTextList(key)) {
     return A_LIST;
+  }
+  if (isObject(key)) {
+    return AN_OBJECT;
   }
   if (isNull(key)) {
     return NULL_WORD;
@@ -365,4 +398,12 @@ std::string FlatJSONObject::said(const std::string& key) const {
 
 std::string FlatJSONObject::quoted(const std::string& text) {
   return "\"" + text + "\"";
+}
+
+std::string FlatJSONObject::with(const std::string& key, const std::string& value) const {
+  const int start = has(key) ? _starts.at(key) : _firstMember;
+  const int end   = has(key) ? _ends.at(key) : _firstMember;
+  const std::string member    = has(key) ? value : quoted(key) + ": " + value;
+  const std::string separator = has(key) || _starts.empty() ? "" : MEMBER_SEPARATOR;
+  return _json.substr(0, SharedConversions::toIndex(start)) + member + separator + _json.substr(SharedConversions::toIndex(end));
 }

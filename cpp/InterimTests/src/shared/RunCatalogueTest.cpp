@@ -103,7 +103,7 @@ TEST_CASE("RunCatalogue leaves out a run it cannot read and tells why") {
   REQUIRE(catalogue.size() == 1);
   CHECK(catalogue.run(0).file() == "games.json");
   REQUIRE(catalogue.problems().size() == 3);
-  CHECK(catalogue.problems()[0] == "the run broken.json is not JSON (expected a string, true, false, null or a list at character 10)");
+  CHECK(catalogue.problems()[0] == "the run broken.json is not JSON (expected a string, true, false, null, an object or a list at character 10)");
   CHECK(catalogue.problems()[1] == "the run empty.json has no drive0: it names the pack of drive 0, or null");
   CHECK(catalogue.problems()[2] == "no run file gone.json");
 }

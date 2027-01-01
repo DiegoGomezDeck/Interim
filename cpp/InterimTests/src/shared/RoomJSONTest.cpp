@@ -162,7 +162,7 @@ TEST_CASE("RoomJSON names a machine by its place in the room, and the one of a r
 
 TEST_CASE("RoomJSON refuses a room that is not JSON, as RunJSON refuses a run") {
   CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": "),
-                       "the room x.json is not JSON (expected a string, true, false, null or a list at character 14)", std::invalid_argument);
+                       "the room x.json is not JSON (expected a string, true, false, null, an object or a list at character 14)", std::invalid_argument);
 }
 
 TEST_CASE("RoomJSON refuses a room with no machine") {

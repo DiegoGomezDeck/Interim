@@ -266,6 +266,11 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
   Any other value is refused. An image that is missing leaves the color. A room shows its own, not those of its runs.
 - `backgroundFit`: optional, how the image takes the page: `"fill"`, the default, covers it and may cut the image;
   `"fit"` shows it whole; `"tile"` repeats it at its own size. Any other value is refused.
+- `setup`: optional, what the demo proposes in Setup, an object with any of `"titleBars"`, `"cableAndDevices"`,
+  `"hardwareSound"`, `"fansAndMotors"` and `"roomButton"`, each true or false, `"altos"`, which is `"screen"`,
+  `"keyboard"` or `"whole"`, `"background"`, `"room"` (its own), `"black"`, `"gray"`, `"white"`, `"beige"` or `"dither"`, and
+  `"border"`, `"none"`, `"black"` or `"white"`: `"setup": { "hardwareSound": false, "altos": "whole" }`. Names and values that
+  Interim does not know are passed over. A snapshot carries the values of whoever saved it in the same key of its room.
 - `backgroundCredit`: optional, whose the image is and its licence, a text the side panel shows.
 - `snapshots`: optional, read when the file is opened as a room of one Alto: see [Rooms](#rooms).
 - `drive0`, `drive1`: the packs of DP0 and DP1, paths relative to `restricted/` (the folder `serve-wasm.sh` links next

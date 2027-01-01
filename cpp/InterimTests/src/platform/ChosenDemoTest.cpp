@@ -3,6 +3,8 @@
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/MillisClockFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
+#include "SetupSetting.hpp"
+#include "SetupValues.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
 #include "snapshots/ChosenDemo.hpp"
@@ -56,4 +58,12 @@ TEST_CASE("ChosenDemo carried by a snapshot is the demo it was saved in, its sto
   CHECK(carried.room().name() == "Paint as it was");
   CHECK(carried.room().entry() == "old-story");
   CHECK_THROWS_AS(ChosenDemo::carriedBy(snapshotWithNoRoom()), std::runtime_error);
+}
+
+TEST_CASE("ChosenDemo opened with a snapshot proposes the setup that travels in it, and the rest of its room stays as it was saved") {
+  const SetupValues setup  = SetupValues().withSwitch(SetupSetting::HARDWARE_SOUND, false);
+  const ChosenDemo  opened = ChosenDemo(TODAY, TODAY.room()).openedWith(snapshotWithNoRoom().withRoomFile(SAVED.withSetup(setup)));
+  CHECK(opened.room().setup().areThoseOf(setup));
+  CHECK(opened.room().name() == "Paint as it was");
+  CHECK(SAVED.withSetup(setup).demo() == SAVED.demo());
 }

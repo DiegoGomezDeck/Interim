@@ -30,6 +30,8 @@ public:
 
   Room room() const;
 
+  RoomFile withSetup(const SetupValues& setup) const;
+
 };
 
 

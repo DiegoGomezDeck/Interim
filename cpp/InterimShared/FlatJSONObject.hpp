@@ -14,16 +14,22 @@ private:
   static const std::string LOWERCASE_HEXADECIMAL_DIGITS;
   static const std::string UPPERCASE_HEXADECIMAL_DIGITS;
   static const std::string A_LIST;
+  static const std::string AN_OBJECT;
+  static const std::string MEMBER_SEPARATOR;
   static const int         NOT_HEXADECIMAL = -1;
   static const int         UNICODE_DIGITS  = 4;
 
   const std::string                                  _json;
   int                                                _at;
+  int                                                _firstMember;
   std::map<std::string, std::string>                 _texts;
   std::map<std::string, bool>                        _nulls;
   std::map<std::string, bool>                        _booleans;
   std::map<std::string, std::vector<FlatJSONObject>> _lists;
   std::map<std::string, std::vector<std::string>>    _textLists;
+  std::map<std::string, std::vector<FlatJSONObject>> _objects;
+  std::map<std::string, int>                         _starts;
+  std::map<std::string, int>                         _ends;
 
   FlatJSONObject(const std::string& json, int at);
 
@@ -36,6 +42,8 @@ private:
   void readValue(const std::string& key);
 
   void readList(const std::string& key);
+
+  FlatJSONObject readElement();
 
   std::vector<FlatJSONObject> readElements();
 
@@ -100,9 +108,15 @@ public:
 
   const std::vector<std::string>& textList(const std::string& key) const;
 
+  bool isObject(const std::string& key) const;
+
+  const FlatJSONObject& object(const std::string& key) const;
+
   bool hasText(const std::string& key) const;
 
   std::string said(const std::string& key) const;
+
+  std::string with(const std::string& key, const std::string& value) const;
 
 };
 

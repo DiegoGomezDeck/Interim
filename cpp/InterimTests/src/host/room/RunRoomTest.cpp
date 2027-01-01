@@ -3,6 +3,8 @@
 #include "Room.hpp"
 #include "Run.hpp"
 #include "RunJSON.hpp"
+#include "SetupSetting.hpp"
+#include "SetupValues.hpp"
 #include "fakes/RunFolderFake.hpp"
 #include "room/RunRoom.hpp"
 
@@ -33,4 +35,9 @@ TEST_CASE("RunRoom of a run whose file names no snapshots has none") {
 TEST_CASE("RunRoom has the entry of the Encyclopedia that the file of its run names, if any") {
   CHECK(roomOf(R"json({"name": "Pygmalion", "entry": "pygmalion", "drive0": null})json").entry() == "pygmalion");
   CHECK(roomOf(R"json({"name": "Diagnostics", "drive0": null})json").entry().empty());
+}
+
+TEST_CASE("RunRoom proposes the setup that the file of its run has") {
+  const Room room = roomOf(R"json({"name": "Diagnostics", "drive0": null, "setup": {"fansAndMotors": false}})json");
+  CHECK(room.setup().areThoseOf(SetupValues().withSwitch(SetupSetting::FANS_AND_MOTORS, false)));
 }

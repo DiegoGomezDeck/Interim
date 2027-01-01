@@ -9,6 +9,13 @@ const std::string Room::NONE = "";
 Room::Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, bool featured,
            const std::vector<std::string>& topics, const std::string& backportLabel, const std::string& entry, const std::vector<RoomMachine>& machines,
            const std::vector<NamedSnapshot>& snapshots) :
+  Room(name, description, help, screenshot, featured, topics, backportLabel, entry, machines, snapshots, SetupValues())
+{
+}
+
+Room::Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, bool featured,
+           const std::vector<std::string>& topics, const std::string& backportLabel, const std::string& entry, const std::vector<RoomMachine>& machines,
+           const std::vector<NamedSnapshot>& snapshots, const SetupValues& setup) :
   _name(name),
   _description(description),
   _help(help),
@@ -19,7 +26,8 @@ Room::Room(const std::string& name, const std::string& description, const std::s
   _entry(entry),
   _machines(machines),
   _lanes(lanesOf(machines)),
-  _snapshots(snapshots)
+  _snapshots(snapshots),
+  _setup(setup)
 {
 }
 
@@ -34,7 +42,8 @@ Room::Room(const Run& run) :
   _entry(NONE),
   _machines(oneMachineOn(run)),
   _lanes(lanesOf(_machines)),
-  _snapshots()
+  _snapshots(),
+  _setup()
 {
 }
 
@@ -114,7 +123,7 @@ const std::string& Room::backportLabel() const {
 }
 
 Room Room::withBackportLabel(const std::string& backportLabel) const {
-  return Room(_name, _description, _help, _screenshot, _featured, _topics, backportLabel, _entry, _machines, _snapshots);
+  return Room(_name, _description, _help, _screenshot, _featured, _topics, backportLabel, _entry, _machines, _snapshots, _setup);
 }
 
 const std::string& Room::entry() const {
@@ -122,7 +131,7 @@ const std::string& Room::entry() const {
 }
 
 Room Room::withEntry(const std::string& entry) const {
-  return Room(_name, _description, _help, _screenshot, _featured, _topics, _backportLabel, entry, _machines, _snapshots);
+  return Room(_name, _description, _help, _screenshot, _featured, _topics, _backportLabel, entry, _machines, _snapshots, _setup);
 }
 
 int Room::size() const {
@@ -151,7 +160,15 @@ const std::vector<NamedSnapshot>& Room::snapshots() const {
 }
 
 Room Room::withSnapshots(const std::vector<NamedSnapshot>& snapshots) const {
-  return Room(_name, _description, _help, _screenshot, _featured, _topics, _backportLabel, _entry, _machines, snapshots);
+  return Room(_name, _description, _help, _screenshot, _featured, _topics, _backportLabel, _entry, _machines, snapshots, _setup);
+}
+
+const SetupValues& Room::setup() const {
+  return _setup;
+}
+
+Room Room::withSetup(const SetupValues& setup) const {
+  return Room(_name, _description, _help, _screenshot, _featured, _topics, _backportLabel, _entry, _machines, _snapshots, setup);
 }
 
 std::vector<std::string> Room::missingPacksIn(const std::string& restricted, const ResourceFiles* files) const {

@@ -274,7 +274,7 @@ TEST_CASE("RunJSON ignores the keys it does not know") {
 
 TEST_CASE("RunJSON refuses a run that is not JSON, saying why") {
   CHECK_THROWS_WITH_AS(RunJSON::read("broken.json", "{\"drive0\": "),
-                       "the run broken.json is not JSON (expected a string, true, false, null or a list at character 12)", std::invalid_argument);
+                       "the run broken.json is not JSON (expected a string, true, false, null, an object or a list at character 12)", std::invalid_argument);
 }
 
 TEST_CASE("RunJSON refuses a run with no drive0") {

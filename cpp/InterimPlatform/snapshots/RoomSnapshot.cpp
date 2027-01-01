@@ -144,7 +144,7 @@ Room RoomSnapshot::atTheSavedAddress(const Room& room) const {
   if (!run.isOnUDPCable() || room.size() != 1 || _machines.size() != 1) {
     return room;
   }
-  return Room(run.onHostAddress(HostAddress::of(_machines[0].hardware().hostAddress()))).withSnapshots(room.snapshots());
+  return Room(run.onHostAddress(HostAddress::of(_machines[0].hardware().hostAddress()))).withSnapshots(room.snapshots()).withSetup(room.setup());
 }
 
 std::string RoomSnapshot::nameOf(size_t machine) {

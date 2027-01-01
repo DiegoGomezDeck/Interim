@@ -7,6 +7,7 @@
 #include "JSONFileName.hpp"
 #include "NamedSnapshotsJSON.hpp"
 #include "RunJSON.hpp"
+#include "SetupJSON.hpp"
 #include "SharedConversions.hpp"
 #include "TopicsJSON.hpp"
 
@@ -23,7 +24,7 @@ const std::string RoomJSON::LIST_OF_MACHINES = "it is a list of machines, each a
 
 Room RoomJSON::ofRun(const Run& run, const FlatJSONObject& json) {
   const std::string owner = RunJSON::nameOf(run.file());
-  return Room(run).withBackportLabel(BackportJSON::readLabel(owner, json)).withEntry(json.textOr(ENTRY, NONE)).withSnapshots(NamedSnapshotsJSON::read(owner, json));
+  return Room(run).withBackportLabel(BackportJSON::readLabel(owner, json)).withEntry(json.textOr(ENTRY, NONE)).withSnapshots(NamedSnapshotsJSON::read(owner, json)).withSetup(SetupJSON::proposedIn(json));
 }
 
 Room RoomJSON::read(const std::string& file, const std::string& json) {
@@ -42,7 +43,7 @@ Room RoomJSON::read(const std::string& file, const std::string& json) {
               BackportJSON::readLabel("the room " + file, room),
               room.textOr(ENTRY, NONE),
               placed,
-              NamedSnapshotsJSON::read("the room " + file, room));
+              NamedSnapshotsJSON::read("the room " + file, room)).withSetup(SetupJSON::proposedIn(room));
 }
 
 FlatJSONObject RoomJSON::objectOf(const std::string& file, const std::string& json) {

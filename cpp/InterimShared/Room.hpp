@@ -6,6 +6,7 @@
 #include "RoomLane.hpp"
 #include "RoomMachine.hpp"
 #include "ResourceFiles.hpp"
+#include "SetupValues.hpp"
 
 #include <string>
 #include <vector>
@@ -29,6 +30,11 @@ private:
   const std::vector<RoomMachine>   _machines;
   const std::vector<RoomLane>      _lanes;
   const std::vector<NamedSnapshot> _snapshots;
+  const SetupValues                _setup;
+
+  Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, bool featured,
+       const std::vector<std::string>& topics, const std::string& backportLabel, const std::string& entry, const std::vector<RoomMachine>& machines,
+       const std::vector<NamedSnapshot>& snapshots, const SetupValues& setup);
 
   static std::string screenshotOf(const std::string& screenshot, const std::vector<RoomMachine>& machines);
 
@@ -84,6 +90,10 @@ public:
   const std::vector<NamedSnapshot>& snapshots() const;
 
   Room withSnapshots(const std::vector<NamedSnapshot>& snapshots) const;
+
+  const SetupValues& setup() const;
+
+  Room withSetup(const SetupValues& setup) const;
 
   std::vector<std::string> missingPacksIn(const std::string& restricted, const ResourceFiles* files) const;
 
