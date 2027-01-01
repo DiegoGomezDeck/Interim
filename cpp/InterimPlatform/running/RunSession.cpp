@@ -2,10 +2,13 @@
 
 #include "session/RunAssembly.hpp"
 #include "session/SystemName.hpp"
+#include "snapshots/MachineHardware.hpp"
 
 
 RunSession::RunSession(const Run& run, const PROMImages* proms, const std::string& restricted, InterimSessionHost* host) :
-  _hardware(run),
+  _run(run),
+  _drive0(run.drive0()),
+  _drive1(run.drive1()),
   _proms(SystemName::named(run.systemName()), *proms),
   _packs(run, restricted),
   _session(RunAssembly::sessionOf(run, &_proms, host))
@@ -15,7 +18,9 @@ RunSession::RunSession(const Run& run, const PROMImages* proms, const std::strin
 }
 
 RunSession::RunSession(const Run& run, const PROMImages* proms, const MachineSnapshot& snapshot, InterimSessionHost* host) :
-  _hardware(run),
+  _run(run),
+  _drive0(run.drive0()),
+  _drive1(run.drive1()),
   _proms(snapshot.promsOr(*proms)),
   _packs(snapshot),
   _session(RunAssembly::sessionOf(run, &_proms, host))
@@ -40,6 +45,16 @@ const InterimSession* RunSession::session() const {
 }
 #endif
 
+void RunSession::changePack(DiskUnit unit, const std::string& path) {
+  _packs.change(unit, path, &_session);
+  if (unit == DiskUnit::DP0) {
+    _drive0 = path;
+  }
+  else {
+    _drive1 = path;
+  }
+}
+
 const DiskPackFile* RunSession::pack(DiskUnit unit) const {
   return _packs.pack(unit);
 }
@@ -49,7 +64,7 @@ const TridentPackFile* RunSession::tridentPack(int drive) const {
 }
 
 MachineSnapshot RunSession::snapshot() const {
-  MachineSnapshot snapshot(_hardware, _session);
+  MachineSnapshot snapshot(MachineHardware(_run.withPacks(_drive0, _drive1)), _session);
   _packs.saveIn(&snapshot);
   snapshot.addPROMs(_proms);
   return snapshot;

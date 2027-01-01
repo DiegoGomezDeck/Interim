@@ -9,7 +9,6 @@
 #include "session/InterimSession.hpp"
 #include "session/InterimSessionHost.hpp"
 #include "snapshots/KeptPROMs.hpp"
-#include "snapshots/MachineHardware.hpp"
 #include "snapshots/MachineSnapshot.hpp"
 
 #include <string>
@@ -17,10 +16,12 @@
 
 class RunSession {
 private:
-  const MachineHardware _hardware;
-  const KeptPROMs       _proms;
-  const RunPacks        _packs;
-  InterimSession        _session;
+  const Run       _run;
+  std::string     _drive0;
+  std::string     _drive1;
+  const KeptPROMs _proms;
+  RunPacks        _packs;
+  InterimSession  _session;
 
   void fit(const Run& run);
 
@@ -38,6 +39,8 @@ public:
 #ifdef C_CODE
   const InterimSession* session() const;
 #endif
+
+  void changePack(DiskUnit unit, const std::string& path);
 
   const DiskPackFile* pack(DiskUnit unit) const;
 

@@ -42,6 +42,18 @@ void RunPacks::loadInto(InterimSession* session) const {
   loadTridentPacksInto(session);
 }
 
+void RunPacks::change(DiskUnit unit, const std::string& path, InterimSession* session) {
+  DiskPackFile* const       inserted = new DiskPackFile(path);
+  const DiskPackFile* const removed  = pack(unit);
+  load(session, unit, inserted);
+  if (unit == DiskUnit::DP0) {
+    _pack0 = inserted;
+  } else {
+    _pack1 = inserted;
+  }
+  delete removed;
+}
+
 const DiskPackFile* RunPacks::pack(DiskUnit unit) const {
   return unit == DiskUnit::DP0 ? _pack0 : _pack1;
 }

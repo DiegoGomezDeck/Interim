@@ -39,6 +39,8 @@ public:
 
   void loadInto(InterimSession* session) const;
 
+  void change(DiskUnit unit, const std::string& path, InterimSession* session);
+
   void saveIn(MachineSnapshot* snapshot) const;
 
   const DiskPackFile* pack(DiskUnit unit) const;

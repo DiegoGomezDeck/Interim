@@ -15,14 +15,17 @@
 #include "fakes/UTILOUTMicrocodeFake.hpp"
 #include "memory/MainMemory.hpp"
 #include "microcode/Task.hpp"
+#include "platform/TemporaryFolder.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
 #include "snapshot/SnapshotCopy.hpp"
+#include "snapshots/MachineHardware.hpp"
 #include "snapshots/MachineSnapshot.hpp"
 #include "trident/TridentFunctions.hpp"
 
 #include <filesystem>
 #include <fstream>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -183,6 +186,90 @@ TEST_CASE("RunSession gives the pack in each Diablo drive of its run, and none f
   const RunSession running(RunJSON::read("second.json", "{\"drive0\": null, \"drive1\": \"one-cylinder.dsk\"}"), &proms, folder.string(), &host);
   CHECK((running.pack(DiskUnit::DP0) == NULL));
   CHECK(running.pack(DiskUnit::DP1)->bytes() == std::vector<unsigned char>(ONE_CYLINDER_BYTES, 0x11));
+}
+
+class ChangedPackRig {
+private:
+  const PROMImagesFake _proms;
+  std::ostringstream   _out;
+  MillisClockFake      _clock;
+  ConsoleSessionHost   _host;
+
+public:
+  const TemporaryFolder folder;
+  const Run             run;
+  RunSession            running;
+
+  ChangedPackRig() :
+    _proms(AltoIIPROMImagesFake::running()),
+    _out(),
+    _clock(),
+    _host(&_clock, _out),
+    folder(),
+    run(RunJSON::read("changed.json", "{\"drive0\": \"first.dsk\"}")),
+    running(run, &_proms, withItsPacks(folder), &_host)
+  {
+  }
+
+  static std::string withItsPacks(const TemporaryFolder& folder) {
+    folder.write("first.dsk", std::string(ONE_CYLINDER_BYTES, '\x11'));
+    folder.write("second.dsk", std::string(ONE_CYLINDER_BYTES, '\x22'));
+    folder.write("broken.dsk", std::string(3, '\x33'));
+    return folder.path();
+  }
+
+  void change(DiskUnit unit, const std::string& pack) {
+    running.changePack(unit, folder.file(pack));
+  }
+
+  int firstByteIn(DiskUnit unit) const {
+    return running.pack(unit)->bytes()[0];
+  }
+};
+
+TEST_CASE("RunSession changes the pack of a drive while its Alto runs: the Alto goes on from its cycle, and its snapshot carries the new pack") {
+  const int      cycles = 150000;
+  ChangedPackRig rig;
+  rig.running.session()->machine()->run(cycles);
+  rig.change(DiskUnit::DP0, "second.dsk");
+  CHECK(rig.running.session()->cycles() == cycles);
+  CHECK(rig.firstByteIn(DiskUnit::DP0) == 0x22);
+  rig.running.session()->machine()->run(cycles);
+  CHECK(rig.running.session()->cycles() == 2 * cycles);
+  const std::unique_ptr<DiskPackFile> saved(rig.running.snapshot().createPack(DiskUnit::DP0));
+  CHECK(saved->bytes()[0] == 0x22);
+}
+
+TEST_CASE("RunSession puts a pack in a drive that was empty") {
+  ChangedPackRig rig;
+  rig.change(DiskUnit::DP1, "second.dsk");
+  CHECK(rig.firstByteIn(DiskUnit::DP0) == 0x11);
+  CHECK(rig.firstByteIn(DiskUnit::DP1) == 0x22);
+}
+
+TEST_CASE("RunSession powers its Alto on with the pack that was changed") {
+  ChangedPackRig rig;
+  rig.change(DiskUnit::DP0, "second.dsk");
+  rig.running.session()->powerOff();
+  rig.running.session()->powerOn();
+  CHECK(rig.running.session()->cycles() == 0);
+  CHECK(rig.firstByteIn(DiskUnit::DP0) == 0x22);
+}
+
+TEST_CASE("RunSession tells in its snapshots the packs that its drives hold now, so that a room without them says so before it opens one") {
+  ChangedPackRig        rig;
+  const MachineHardware room(rig.run);
+  CHECK(rig.running.snapshot().hardware().differenceFrom(room) == "");
+  rig.change(DiskUnit::DP0, "second.dsk");
+  CHECK(rig.running.snapshot().hardware().differenceFrom(room) == "");
+  rig.change(DiskUnit::DP1, "second.dsk");
+  CHECK(rig.running.snapshot().hardware().differenceFrom(room) == "has a Diablo 31 pack in drive 1, and the room's has no pack in drive 1");
+}
+
+TEST_CASE("RunSession leaves its pack in the drive when the new one is not a pack, and says why") {
+  ChangedPackRig rig;
+  CHECK_THROWS_AS(rig.change(DiskUnit::DP0, "broken.dsk"), std::runtime_error);
+  CHECK(rig.firstByteIn(DiskUnit::DP0) == 0x11);
 }
 
 TEST_CASE("RunSession opened from the snapshot of another, by its bytes, runs on as the one saved, with the packs as they were at that moment and no need of the files they were read from: Diablo and Trident") {
