@@ -43,6 +43,8 @@ public:
 
   JSON cycles() const;
 
+  bool runsAtOnePaceAfter(const JSON& cycles) const;
+
   void openSetup() const;
 
   void closeSetup() const;

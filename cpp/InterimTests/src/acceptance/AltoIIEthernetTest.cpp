@@ -95,6 +95,10 @@ public:
     _alto.cycle();
   }
 
+  long long cycles() const override {
+    return _alto.cycles();
+  }
+
   void run(int cycles) {
     _alto.run(cycles);
   }

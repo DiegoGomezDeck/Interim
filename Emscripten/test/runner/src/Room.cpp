@@ -50,6 +50,10 @@ JSON Room::cycles() const {
   return _page->evaluate(CYCLES);
 }
 
+bool Room::runsAtOnePaceAfter(const JSON& cycles) const {
+  return _page->waitedForFunction("cycles => Module.roomCycles(0) > cycles && Math.abs(Module.roomCycles(0) - Module.roomCycles(1)) < Module.roomCycles(0) / 1000", cycles[0], App::STATUS_TIMEOUT_MILLIS);
+}
+
 void Room::openSetup() const {
   if (_page->evaluate("() => !document.getElementById('roomSetup').hidden").asBoolean()) {
     return;

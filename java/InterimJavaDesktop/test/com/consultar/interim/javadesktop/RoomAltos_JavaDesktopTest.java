@@ -97,8 +97,9 @@ class RoomAltos_JavaDesktopTest {
    void theAltosOnTheRoomsCableRunTogetherInTheThreadOfTheirOneLane() {
       assertEquals(1, timers.size());
       runFrames(2);
-      assertTrue(altos.machine(FIRST).session().cycles() > 0);
-      assertEquals(altos.machine(FIRST).session().cycles(), altos.machine(SECOND).session().cycles());
+      final long cycles = altos.machine(FIRST).session().cycles();
+      assertTrue(cycles > 0);
+      assertEquals(cycles, altos.machine(SECOND).session().cycles(), cycles / 1000.0);
    }
 
    @Test

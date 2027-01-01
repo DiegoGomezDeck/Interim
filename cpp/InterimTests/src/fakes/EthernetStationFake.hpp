@@ -20,6 +20,7 @@ private:
   bool                                     _transmitting;
   std::vector<unsigned short>              _incoming;
   std::vector<std::vector<unsigned short>> _received;
+  long long                                _cycles;
 
 public:
   EthernetStationFake() :
@@ -29,7 +30,8 @@ public:
     _cyclesToNextWord(0),
     _transmitting(false),
     _incoming(),
-    _received()
+    _received(),
+    _cycles(0)
   {
   }
 
@@ -51,7 +53,12 @@ public:
     _transmitting     = true;
   }
 
+  long long cycles() const override {
+    return _cycles;
+  }
+
   void cycle() override {
+    _cycles++;
     if (!_transmitting || (_nextWord == 0 && _transceiver->carrier())) {
       return;
     }

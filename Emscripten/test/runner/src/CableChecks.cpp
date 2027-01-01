@@ -48,11 +48,11 @@ std::string CableChecks::inkOf(const Room& room, int machine, const Line& line) 
 
 bool CableChecks::runsItsCable(const Room& room, bool inThreads) {
   room.statusOnceSettled();
-  const JSON                     before   = room.cycles();
-  const bool                     inStep   = room.page().waitedForFunction("cycles => Module.roomCycles(0) > cycles && Module.roomCycles(0) === Module.roomCycles(1)", before[0], App::STATUS_TIMEOUT_MILLIS);
-  const std::vector<std::string> requests = room.page().requests();
-  const bool                     threaded = std::find(requests.begin(), requests.end(), "/app/InterimAppEmscriptenThreads.js") != requests.end();
-  return inStep && threaded == inThreads;
+  const JSON                     before    = room.cycles();
+  const bool                     atOnePace = room.runsAtOnePaceAfter(before);
+  const std::vector<std::string> requests  = room.page().requests();
+  const bool                     threaded  = std::find(requests.begin(), requests.end(), "/app/InterimAppEmscriptenThreads.js") != requests.end();
+  return atOnePace && threaded == inThreads;
 }
 
 void CableChecks::testRoomPageRunsTheAltosOnItsCableInThreads(Report& report) const {
@@ -61,7 +61,7 @@ void CableChecks::testRoomPageRunsTheAltosOnItsCableInThreads(Report& report) co
     return;
   }
   const Room room(_tests, Room::TWO_STATIONS_ROOM);
-  report.check("room: a page isolated from other origins runs the Altos on the room's cable with the wasm that has threads, in step", runsItsCable(room, true), BrowserTests::json(room.page().requests()));
+  report.check("room: a page isolated from other origins runs the Altos on the room's cable with the wasm that has threads, at one pace", runsItsCable(room, true), BrowserTests::json(room.page().requests()));
   room.checkNoPageErrors(report);
 }
 

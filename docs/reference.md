@@ -19,7 +19,7 @@ What Interim emulates, the hosts it runs on, its disks and its tools, in detail.
   and without the key what a program stores there is not heard
 - Ethernet controller, word by word at the cable's rate: an in-process `EthernetHub`, a timed cable that takes 1000 microcycles
   (0.17 ms) to carry a signal, so its Altos take turns of as many, with carrier, deferral and collisions the microcode backs off from. What a collision cuts reaches the others as a
-  packet with a bad CRC or incomplete. ContrAlto's UDP encapsulation
+  packet with a bad CRC or incomplete. Each Alto runs at the pace of its own crystal, up to 0.02 % apart. ContrAlto's UDP encapsulation
   carries whole packets, without collisions. The Altos of a room share an `EthernetHub`, on the web and on iOS.
   Between computers, `./alto-run.sh` plugs a run's Alto into ContrAlto 2's UDP cable (broadcasts on port 42424) and
   the iOS app into a cable of unicast links to the other Interims on its local network, found by Bonjour (see

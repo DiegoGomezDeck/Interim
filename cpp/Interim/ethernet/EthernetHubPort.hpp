@@ -18,11 +18,14 @@ private:
   long long                     _cycles;
   bool                          _transmitting;
   bool                          _collisionDetected;
+  long long                     _lastWordArrival;
   int                           _signalsHeard;
   EthernetCableQueue            _sent;
   EthernetCableQueue            _arriving;
 
-  void stopTransmitting(EthernetCableEvent event);
+  long long lastBitArrival() const;
+
+  void stopTransmitting(long long arrival, EthernetCableEvent event);
 
   void hearNext();
 

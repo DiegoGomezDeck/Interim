@@ -10,6 +10,7 @@ EthernetHubPort::EthernetHubPort() :
   _cycles(0),
   _transmitting(false),
   _collisionDetected(false),
+  _lastWordArrival(0),
   _signalsHeard(0),
   _sent(),
   _arriving()
@@ -35,21 +36,26 @@ void EthernetHubPort::transmit(unsigned short word) {
     _collisionDetected = false;
     _sent.add(arrival, EthernetCableEvent::SIGNAL_STARTED, NO_WORD);
   }
-  _sent.add(arrival + EthernetTiming::FIRST_WORD_CYCLES, EthernetCableEvent::PACKET_WORD, word);
+  _lastWordArrival = arrival + EthernetTiming::FIRST_WORD_CYCLES;
+  _sent.add(_lastWordArrival, EthernetCableEvent::PACKET_WORD, word);
 }
 
 void EthernetHubPort::endTransmission() {
-  stopTransmitting(EthernetCableEvent::SIGNAL_ENDED);
+  const long long arrival = lastBitArrival();
+  stopTransmitting(arrival > _lastWordArrival ? arrival : _lastWordArrival, EthernetCableEvent::SIGNAL_ENDED);
 }
 
 void EthernetHubPort::abortTransmission() {
-  stopTransmitting(EthernetCableEvent::SIGNAL_CUT);
+  stopTransmitting(lastBitArrival(), EthernetCableEvent::SIGNAL_CUT);
 }
 
-void EthernetHubPort::stopTransmitting(EthernetCableEvent event) {
+long long EthernetHubPort::lastBitArrival() const {
+  return _cycles + EthernetHub::PROPAGATION_CYCLES + EthernetTiming::BIT_CYCLES;
+}
+
+void EthernetHubPort::stopTransmitting(long long arrival, EthernetCableEvent event) {
   if (_transmitting) {
-    const long long arrival = _cycles + EthernetHub::PROPAGATION_CYCLES + EthernetTiming::BIT_CYCLES;
-    _transmitting           = false;
+    _transmitting = false;
     _sent.forgetAfter(arrival);
     _sent.add(arrival, event, NO_WORD);
   }

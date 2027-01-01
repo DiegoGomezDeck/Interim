@@ -53,6 +53,10 @@ static void clickRed(CabledRoomRun* roomRun, CabledStation* station, const Scree
   roomRun->runFor(MENU_CYCLES);
 }
 
+static bool comesBackAlmostWhole(const ScreenText& screen) {
+  return screen.shows("100%") || screen.shows("99%") || screen.shows("98%");
+}
+
 static void watchAndControlTheGateway(CabledRoomRun* roomRun, const Room& room) {
   const ALFont   gacha10    = ALFontFile::read(AltoFonts::gacha10());
   const ALFont   helvetica8 = ALFontFile::read(AltoFonts::originalHelvetica8());
@@ -100,10 +104,11 @@ static void watchAndControlTheGateway(CabledRoomRun* roomRun, const Room& room) 
   control.writeScreen("network-control-echo-101.png");
   watch.writeScreen("network-control-echo-102.png");
   control.type(" ");
-  roomRun->runUntilShown(&control, gacha10, "100%", ANSWER_CYCLES);
+  roomRun->runUntilShown(&control, gacha10, "Out: ", ANSWER_CYCLES);
+  CHECK(comesBackAlmostWhole(ScreenText(control.frameBuffer(), gacha10)));
 }
 
-TEST_CASE("The web's network-control room, with the commands it gives each Alto: once the Gateway is in operation, GateControl on 101 shows its state, finds Adele, lists its boot files and gets back all its echoes, and PupWatch on 102 shows the packets of each question and its answer; written to build/InterimTests/network-control-1.png, network-control-101.png and network-control-102.png (gatecontrol.bravo!1, Pupwatch.bravo!4)" * doctest::skip(LONG_SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+TEST_CASE("The web's network-control room, with the commands it gives each Alto: once the Gateway is in operation, GateControl on 101 shows its state, finds Adele, lists its boot files and gets back its echoes, all or but for one or two that the cable loses in a collision, and PupWatch on 102 shows the packets of each question and its answer; written to build/InterimTests/network-control-1.png, network-control-101.png and network-control-102.png (gatecontrol.bravo!1, Pupwatch.bravo!4)" * doctest::skip(LONG_SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const Room      room = WebRooms::room("network-control.json");
   CabledRoomRun   roomRun(room);
   GatewayOperator gatewayOperator(&roomRun, &roomRun.station(0));

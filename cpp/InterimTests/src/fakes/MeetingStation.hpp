@@ -43,7 +43,7 @@ public:
     return false;
   }
 
-  int cycles() const {
+  long long cycles() const override {
     return _cycles;
   }
 

@@ -15,13 +15,15 @@ private:
   std::vector<std::string>* _events;
   int                       _cyclesBeforeHalting;
   EthernetTransceiver*      _transceiver;
+  long long                 _cycles;
 
 public:
   CycledMachineSpy(const std::string& name, std::vector<std::string>* events, int cyclesBeforeHalting) :
     _name(name),
     _events(events),
     _cyclesBeforeHalting(cyclesBeforeHalting),
-    _transceiver(NULL)
+    _transceiver(NULL),
+    _cycles(0)
   {
   }
 
@@ -43,11 +45,16 @@ public:
 
   void cycle() override {
     _events->push_back(_name + " cycles");
+    _cycles++;
     _cyclesBeforeHalting--;
   }
 
   void endFrame() override {
     _events->push_back(_name + " ends");
+  }
+
+  long long cycles() const override {
+    return _cycles;
   }
 
   bool isHalted() const override {

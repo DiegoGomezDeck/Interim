@@ -1,5 +1,7 @@
 #include "EthernetStations.hpp"
 
+#include "ethernet/StationCrystal.hpp"
+
 
 EthernetStations::EthernetStations() :
   _hub(),
@@ -50,9 +52,13 @@ void EthernetStations::findRunning() {
 }
 
 void EthernetStations::takeTurn(int station, int cycles) {
+  const int cyclesToNextGain = StationCrystal(station).cyclesToNextGain(_stations[station]->cycles());
   for (int cycle = 0; cycle < cycles; cycle++) {
     if (_running[station]) {
       _stations[station]->cycle();
+      if (cycle == cyclesToNextGain) {
+        _stations[station]->cycle();
+      }
     }
     _ports[station]->cycle();
   }

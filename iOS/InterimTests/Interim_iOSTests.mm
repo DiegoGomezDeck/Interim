@@ -596,7 +596,7 @@ static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
   interim.stepAfter(STEP_MILLIS);
   interim.stepAfter(STEP_MILLIS);
   XCTAssertGreaterThan(interim.machine(0)->cycles(), 0);
-  XCTAssertEqual(interim.machine(0)->cycles(), interim.machine(1)->cycles());
+  XCTAssertEqualWithAccuracy(interim.machine(0)->cycles(), interim.machine(1)->cycles(), interim.machine(0)->cycles() / 1000);
 }
 
 - (void)testStepsARoomOfOneOnTheHostThreadThoughAskedForLaneThreads {

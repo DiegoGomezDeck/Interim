@@ -56,22 +56,29 @@ TEST_CASE("AltoThreads runs the turns of the Altos of a cable at the same time, 
   CHECK(third.cycles() == ONE_TURN);
 }
 
-TEST_CASE("AltoThreads gives each Alto all its turns when there are more Altos than threads") {
-  static const int                             ALTOS = 7;
-  std::vector<std::vector<std::string>>        turns(ALTOS);
+static std::vector<long long> cyclesOfSevenAltosOn(int threadCount) {
+  static const int                                 ALTOS = 7;
+  std::vector<std::string>                         turns[ALTOS];
   std::vector<std::unique_ptr<EthernetStationSpy>> altos;
-  AltoThreads                                  threads(3, nothing);
-  EthernetStations                             stations;
+  std::vector<long long>                           cycles;
+  AltoThreads                                      threads(threadCount, nothing);
+  EthernetStations                                 stations;
   stations.giveTurnsWith(&threads);
   for (std::vector<std::string>& of : turns) {
     altos.push_back(std::make_unique<EthernetStationSpy>("alto", &of, NEVER));
     stations.add(altos.back().get());
   }
   stations.run(MANY_TURNS);
-  for (const std::vector<std::string>& of : turns) {
-    CHECK(of.size() == MANY_TURNS);
-  }
   CHECK(stations.cycles() == MANY_TURNS);
+  for (const std::unique_ptr<EthernetStationSpy>& alto : altos) {
+    cycles.push_back(alto->cycles());
+  }
+  return cycles;
+}
+
+TEST_CASE("AltoThreads gives each Alto all its turns when there are more Altos than threads, each at the pace of its crystal as on one thread") {
+  CHECK(cyclesOfSevenAltosOn(3)    == cyclesOfSevenAltosOn(1));
+  CHECK(cyclesOfSevenAltosOn(3)[0] == MANY_TURNS);
 }
 
 TEST_CASE("AltoThreads with one thread gives the turns in order on the thread that asks for them, with no helper") {

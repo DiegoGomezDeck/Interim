@@ -133,6 +133,41 @@ TEST_CASE("EthernetStations runs two Altos and their cable to the same cycle") {
   CHECK(stations.cycles() == cycles);
 }
 
+static std::vector<long long> cyclesRunInTurnsOf(int cycles) {
+  const int           aSecond = 5882000;
+  EthernetStationFake first;
+  EthernetStationFake second;
+  EthernetStationFake third;
+  EthernetStations    stations;
+  stations.add(&first);
+  stations.add(&second);
+  stations.add(&third);
+  for (int ran = 0; ran < aSecond; ran += cycles) {
+    stations.run(cycles);
+  }
+  return { first.cycles() - aSecond, second.cycles() - aSecond, third.cycles() - aSecond };
+}
+
+TEST_CASE("EthernetStations runs each station at the pace of its own crystal, so that two never stay in step: in a second of the first, the nominal one, the second runs 358 cycles more, 61 in a million, and the third 717, whatever the length of the turns") {
+  CHECK(cyclesRunInTurnsOf(1000) == std::vector<long long>({ 0, 358, 717 }));
+  CHECK(cyclesRunInTurnsOf(40)   == std::vector<long long>({ 0, 358, 717 }));
+}
+
+TEST_CASE("EthernetStations carries whole every packet of a station that runs faster than the cable's clock") {
+  const int           packets      = 200;
+  const int           packetCycles = 5000;
+  EthernetStationFake first;
+  EthernetStationFake second;
+  EthernetStations    stations;
+  stations.add(&first);
+  stations.add(&second);
+  for (int packet = 0; packet < packets; packet++) {
+    second.send(std::vector<unsigned short>(100, 0000042));
+    stations.run(packetCycles);
+  }
+  CHECK(first.received() == std::vector<std::vector<unsigned short>>(packets, std::vector<unsigned short>(100, 0000042)));
+}
+
 TEST_CASE("EthernetStations has a silent cable but while a packet is on it: from the packet's first word until its last bit has reached the others") {
   std::vector<std::string> turns;
   EthernetStationSpy       first("first", &turns, NEVER);

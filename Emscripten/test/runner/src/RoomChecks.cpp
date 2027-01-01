@@ -888,14 +888,14 @@ void RoomChecks::testRoomPageRunsTheAltosOnItsCableInOneWorker(Report& report) c
     return;
   }
   const Room                     room(_tests, Room::TWO_STATIONS_ROOM);
-  const JSON                     status  = room.statusOnceSettled();
-  const std::vector<std::string> workers = room.page().workers();
-  const JSON                     before  = room.cycles();
-  const bool                     inStep  = room.page().waitedForFunction("cycles => Module.roomCycles(0) > cycles && Module.roomCycles(0) === Module.roomCycles(1)", before[0], App::STATUS_TIMEOUT_MILLIS);
-  const JSON                     after   = room.cycles();
-  const JSON                     shown   = JSON::object({ { "status", status }, { "workers", JSON::parse(BrowserTests::json(workers)) }, { "before", before }, { "after", after }, { "inStep", inStep } });
-  report.check("room: the page runs the two Altos on the cable of the two-stations room in one Web Worker, their lane, which steps them in turns of one cycle: the Worker posts the same cycles for both",
-               status == JSON("Running.") && workers.size() == 1 && inStep && after[0].asNumber() > before[0].asNumber(), shown.stringify());
+  const JSON                     status    = room.statusOnceSettled();
+  const std::vector<std::string> workers   = room.page().workers();
+  const JSON                     before    = room.cycles();
+  const bool                     atOnePace = room.runsAtOnePaceAfter(before);
+  const JSON                     after     = room.cycles();
+  const JSON                     shown     = JSON::object({ { "status", status }, { "workers", JSON::parse(BrowserTests::json(workers)) }, { "before", before }, { "after", after }, { "atOnePace", atOnePace } });
+  report.check("room: the page runs the two Altos on the cable of the two-stations room in one Web Worker, their lane, which steps them at one pace",
+               status == JSON("Running.") && workers.size() == 1 && atOnePace && after[0].asNumber() > before[0].asNumber(), shown.stringify());
   room.checkNoPageErrors(report);
 }
 

@@ -154,7 +154,7 @@ public:
 
   void endFrame() override;
 
-  long long cycles() const;
+  long long cycles() const override;
 
   bool isHalted() const override;
 

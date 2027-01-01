@@ -794,7 +794,12 @@ TEST_CASE("InterimSession powered off cuts the packet it was sending: the cable 
   CHECK(hasReceived(&first));
 }
 
-TEST_CASE("InterimSession powered on again on a cable runs the cycles of its lane from then on, and no more for the time it was off") {
+static void checkRunsWithTheLane(long long cycles, long long laneCycles) {
+  CHECK(cycles >= laneCycles);
+  CHECK(cycles <= (double) laneCycles * 1.0001);
+}
+
+TEST_CASE("InterimSession powered on again on a cable runs the cycles of its lane from then on, at the pace of its crystal, and no more for the time it was off") {
   const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
@@ -809,12 +814,12 @@ TEST_CASE("InterimSession powered on again on a cable runs the cycles of its lan
   clock.setNowMillis(FRAME_MILLIS);
   lane.step();
   const long long laneCycles = lane.cycles();
-  CHECK(second.cycles() == laneCycles);
+  checkRunsWithTheLane(second.cycles(), laneCycles);
   first.powerOn();
   clock.setNowMillis(2 * FRAME_MILLIS);
   lane.step();
   CHECK(first.cycles() == lane.cycles() - laneCycles);
-  CHECK(second.cycles() == lane.cycles());
+  checkRunsWithTheLane(second.cycles(), lane.cycles());
 }
 
 TEST_CASE("InterimSession powered on on a cable whose Altos were all off runs at once, and catches up no more than a paused frame") {

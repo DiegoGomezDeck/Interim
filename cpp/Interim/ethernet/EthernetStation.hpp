@@ -13,6 +13,8 @@ public:
 
   virtual void cycle() = 0;
 
+  virtual long long cycles() const = 0;
+
   virtual bool isHalted() const = 0;
 
 };
