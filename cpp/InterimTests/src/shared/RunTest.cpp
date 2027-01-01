@@ -64,6 +64,17 @@ TEST_CASE("Run keeps how its Alto is powered on another host address, on another
   CHECK_FALSE(waiting.withPacks("disks/one.dsk", "").startsByItself());
 }
 
+TEST_CASE("Run keeps the keys its Alto boots with on another host address, on another background and with other packs") {
+  const std::vector<std::string> netExec = { "BS", "QUOTE" };
+  const Run                      run     = noPacks().withBootKeys(netExec);
+  CHECK(noPacks().bootKeys().empty());
+  CHECK(run.bootKeys() == netExec);
+  CHECK(run.file() == "blank.json");
+  CHECK(run.onHostAddress(0102).bootKeys() == netExec);
+  CHECK(run.onBackground(Background("#24483e")).bootKeys() == netExec);
+  CHECK(run.withPacks("disks/one.dsk", "").bootKeys() == netExec);
+}
+
 TEST_CASE("Run on another background is the same run on that background, as a room puts its machines on its own") {
   const Run green("green.json", "Green", "", "", "", "Alto II XM", "1K", 0101, "none", "disks/green.dsk", "", false, false, "loudspeaker", true, {"games"}, {}, {}, Background("#24483e"), Run::AUTO_AND_BUTTON, "");
   const Run paper = green.onBackground(Background("#f3ead2"));

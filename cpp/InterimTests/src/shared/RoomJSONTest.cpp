@@ -5,6 +5,7 @@
 
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 
 static const std::string MUSIC_AND_SMALLTALK = "{\"name\": \"Alto I Music and Alto II Smalltalk-76\", \"description\": \"Two Altos side by side\", "
@@ -86,6 +87,14 @@ TEST_CASE("RoomJSON reads the help and the commands of a machine as a run's") {
   REQUIRE(room.machine(0).run().commands().size() == 2);
   CHECK(room.machine(0).run().commands()[0].label() == "Start FTP");
   CHECK(room.machine(0).run().commands()[1].typed() == "102#\r");
+}
+
+TEST_CASE("RoomJSON reads the keys that each machine of a room boots with held down, as a run's") {
+  const Room room = RoomJSON::read("two.json", "{\"machines\": [{\"label\": \"Server\", \"drive0\": null}, {\"label\": \"New\", \"bootKeys\": [\"BS\", \"QUOTE\"], \"drive0\": null}]}");
+  CHECK(room.machine(0).run().bootKeys().empty());
+  CHECK(room.machine(1).run().bootKeys() == std::vector<std::string>({ "BS", "QUOTE" }));
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"One\", \"bootKeys\": true, \"drive0\": null}]}"),
+                       "machine 1 of the room x.json says bootKeys true: it is a list of keys", std::invalid_argument);
 }
 
 TEST_CASE("RoomJSON reads how each machine of a room is powered, as a run's") {

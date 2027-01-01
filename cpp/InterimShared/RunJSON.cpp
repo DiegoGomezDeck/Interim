@@ -1,6 +1,7 @@
 #include "RunJSON.hpp"
 
 #include "BackgroundJSON.hpp"
+#include "BootKeysJSON.hpp"
 #include "FlagJSON.hpp"
 #include "HostAddress.hpp"
 #include "JSONFileName.hpp"
@@ -61,7 +62,7 @@ Run RunJSON::runOf(const std::string& owner, const std::string& file, const Flat
              tridents(owner, run),
              BackgroundJSON::read(owner, run),
              power(owner, run),
-             roms(owner, run));
+             roms(owner, run)).withBootKeys(BootKeysJSON::read(owner, run));
 }
 
 FlatJSONObject RunJSON::objectOf(const std::string& file, const std::string& json) {

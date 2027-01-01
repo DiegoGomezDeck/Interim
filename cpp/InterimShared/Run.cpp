@@ -16,6 +16,15 @@ Run::Run(const std::string& file, const std::string& name, const std::string& de
          const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,
          const std::string& drive1, bool featured, bool printsOnDover, const std::string& utilityPort, bool playsAudioDAC, const std::vector<std::string>& topics,
          const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents, const Background& background, const std::string& power, const std::string& roms) :
+  Run(file, name, description, help, screenshot, systemName, controlRAM, hostAddress, ethernet, drive0, drive1, featured, printsOnDover, utilityPort, playsAudioDAC, topics, commands, tridents, background, power, roms, std::vector<std::string>())
+{
+}
+
+Run::Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
+         const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,
+         const std::string& drive1, bool featured, bool printsOnDover, const std::string& utilityPort, bool playsAudioDAC, const std::vector<std::string>& topics,
+         const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents, const Background& background, const std::string& power, const std::string& roms,
+         const std::vector<std::string>& bootKeys) :
   _file(file),
   _name(name),
   _description(description),
@@ -36,7 +45,8 @@ Run::Run(const std::string& file, const std::string& name, const std::string& de
   _tridents(tridents),
   _background(background),
   _power(power),
-  _roms(roms)
+  _roms(roms),
+  _bootKeys(bootKeys)
 {
 }
 
@@ -77,11 +87,11 @@ int Run::hostAddress() const {
 }
 
 Run Run::onHostAddress(int hostAddress) const {
-  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, _background, _power, _roms);
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, _background, _power, _roms, _bootKeys);
 }
 
 Run Run::onBackground(const Background& background) const {
-  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, background, _power, _roms);
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, background, _power, _roms, _bootKeys);
 }
 
 const std::string& Run::ethernet() const {
@@ -109,7 +119,7 @@ bool Run::hasDrive1() const {
 }
 
 Run Run::withPacks(const std::string& drive0, const std::string& drive1) const {
-  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, drive0, drive1, _featured, _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, _background, _power, _roms);
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, drive0, drive1, _featured, _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, _background, _power, _roms, _bootKeys);
 }
 
 bool Run::featured() const {
@@ -162,6 +172,14 @@ bool Run::startsByItself() const {
 
 bool Run::hasPowerButton() const {
   return _power != AUTO;
+}
+
+const std::vector<std::string>& Run::bootKeys() const {
+  return _bootKeys;
+}
+
+Run Run::withBootKeys(const std::vector<std::string>& bootKeys) const {
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _utilityPort, _playsAudioDAC, _topics, _commands, _tridents, _background, _power, _roms, bootKeys);
 }
 
 const std::string& Run::roms() const {

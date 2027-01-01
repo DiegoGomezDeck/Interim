@@ -1,5 +1,7 @@
 #include "doctest.h"
 
+#include "BootKeyNames.hpp"
+#include "QuotedNames.hpp"
 #include "Run.hpp"
 #include "RunJSON.hpp"
 #include "RunTopic.hpp"
@@ -181,6 +183,21 @@ TEST_CASE("RunJSON refuses a power it does not know: an Alto that neither starts
     CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"power\": " + said + ", \"drive0\": null}"),
                          ("the run x.json says power " + said + ": it is \"auto+button\", \"auto\" or \"button\"").c_str(), std::invalid_argument);
   }
+}
+
+TEST_CASE("RunJSON reads the keys that a run's Alto boots with held down; a run without them, or with an empty list, has none") {
+  CHECK(RunJSON::read("netexec.json", "{\"bootKeys\": [\"BS\", \"QUOTE\"], \"drive0\": null}").bootKeys() == std::vector<std::string>({ "BS", "QUOTE" }));
+  CHECK(RunJSON::read("bare.json", BARE_RUN).bootKeys().empty());
+  CHECK(RunJSON::read("bare.json", "{\"bootKeys\": [], \"drive0\": null}").bootKeys().empty());
+}
+
+TEST_CASE("RunJSON refuses bootKeys that are not a list of the keys that a boot reads") {
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"bootKeys\": [\"BS\", \"CTRL\"], \"drive0\": null}"),
+                       ("the run x.json has the boot key \"CTRL\": a boot reads only " + QuotedNames::listed(BootKeyNames::all())).c_str(), std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"bootKeys\": \"BS\", \"drive0\": null}"),
+                       "the run x.json says bootKeys \"BS\": it is a list of keys", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"bootKeys\": [{}], \"drive0\": null}"),
+                       "the run x.json says bootKeys a list: it is a list of keys", std::invalid_argument);
 }
 
 TEST_CASE("RunJSON reads the color of the page around a run's Alto") {
