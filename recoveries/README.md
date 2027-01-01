@@ -68,6 +68,7 @@ Take the whole folder, not one recipe: they share scripts, and some build on oth
 | <a href="alto/telesil/README.md"><img src="alto/telesil/images/thumbnail.png" width="160" alt="TeleSil"></a> | Xerox Alto II with 3K of control RAM, two of them | [TeleSil](alto/telesil/README.md) | 1977 | Two people draw on one page through the Ethernet: our adaptation of it to a later Mesa. Builds on [Mesa 6](alto/mesa-6/README.md) |
 | <a href="alto/bounce/README.md"><img src="alto/bounce/images/thumbnail.png" width="160" alt="BOUNCE"></a> | Xerox Alto II | [BOUNCE](alto/bounce/README.md) | 1975 | A ball that you shove with the mouse, by Bob Metcalfe, co-inventor of Ethernet, typed in from its paper listing and compiled again |
 | <a href="alto/blackjack/README.md"><img src="alto/blackjack/images/thumbnail.png" width="160" alt="BlackJack"></a> | Xerox Alto II | [BlackJack](alto/blackjack/README.md) | 1980 | A game that teaches you to count cards. Its file of card pictures is lost: the program is the original, and the cards are ours |
+| <a href="alto/scavenger/README.md"><img src="alto/scavenger/images/thumbnail.png" width="160" alt="The Scavenger"></a> | Xerox Alto II | [The Scavenger](alto/scavenger/README.md) | 1982 | The program that repaired the disks of the Alto, at work on one that lost its directory: how to use it. Builds on [Boot files](alto/boot-files/README.md) and [The disk of Stanford](alto/stanford-disk/README.md) |
 
 There is one folder per platform and, inside it, one per recovery. The Alto comes first; other machines of PARC can follow.
 
