@@ -7,6 +7,7 @@
 #include "fakes/RunningRoomRig.hpp"
 #include "fakes/UTILOUTMicrocodeFake.hpp"
 #include "input/AltoKey.hpp"
+#include "panels/PageRect.hpp"
 
 #include <string>
 #include <vector>
@@ -14,6 +15,7 @@
 
 static const double         MILLIS_OF_A_CALL = 600000;
 static const unsigned short UTILOUT_9        = 0000100;
+static const PageRect       PAGE(0, 0, 1400, 1000);
 
 TEST_CASE("RunningRoom steps every Alto of the room at each frame of its host") {
   RunningRoomRig rig(AltoIIPROMImagesFake::running());
@@ -54,6 +56,28 @@ TEST_CASE("RunningRoom turns one Alto off and on while the other goes on, and ha
   CHECK(rig.left.cycles() > 0);
   CHECK(rig.left.powersShown() == std::vector<std::string>{ "off with the room locked", "on with the room locked" });
   CHECK(rig.right.powersShown().empty());
+}
+
+TEST_CASE("RunningRoom starts one Alto again, off and on, while the other goes on, and only turns on one that is off") {
+  RunningRoomRig rig(AltoIIPROMImagesFake::running());
+  rig.runAFrame();
+  const long long left  = rig.left.cycles();
+  const long long right = rig.right.cycles();
+  rig.room.startAgain(0);
+  CHECK(rig.left.cycles() < left);
+  CHECK(rig.right.cycles() == right);
+  rig.room.powerOff(0);
+  rig.room.startAgain(0);
+  CHECK(rig.left.powersShown() == std::vector<std::string>{ "off with the room locked", "on with the room locked", "off with the room locked", "on with the room locked" });
+  CHECK(rig.right.powersShown().empty());
+}
+
+TEST_CASE("RunningRoom draws the drive of an Alto once it holds a pack") {
+  RunningRoomRig rig(AltoIIPROMImagesFake::running());
+  rig.room.stage()->resize(PAGE, PAGE, 1);
+  CHECK(rig.room.stage()->schematic().devices().empty());
+  rig.room.showPack(1, DiskUnit::DP1, "blank.dsk");
+  CHECK(rig.room.stage()->schematic().devices().size() == 1);
 }
 
 TEST_CASE("RunningRoom shows the Alto its stage focuses, the first from the start, and offers the commands of the focused one only") {

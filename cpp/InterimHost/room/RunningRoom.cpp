@@ -20,6 +20,7 @@ RunningRoom::RunningRoom(const Room& room, const std::vector<RunningMachine*>& m
   _focus(_sessions.focusable()),
   _lockedFocus(&_focus, lock),
   _focuses(&_lockedFocus),
+  _packs(room),
   _stage(&_focuses, room.size(), ALTO_SCREEN),
   _pointer(&_focus, lock),
   _input(&_focus, lock)
@@ -37,6 +38,7 @@ RunningRoom::RunningRoom(const Room& room, const std::vector<RunningMachine*>& m
   _focus(_sessions.focusable(), speaker),
   _lockedFocus(&_focus, lock),
   _focuses(&_lockedFocus),
+  _packs(room),
   _stage(&_focuses, room.size(), ALTO_SCREEN),
   _pointer(&_focus, lock),
   _input(&_focus, lock)
@@ -48,7 +50,7 @@ void RunningRoom::start() {
   if (_stage.focused().has_value()) {
     _focus.focus(*_stage.focused());
   }
-  _stage.wire(RoomWiring::of(_room));
+  _stage.wire(_packs.wiring());
   _runner->start(_sessions.stepped(), _sessions.cycled(), _clock);
 }
 
@@ -107,6 +109,18 @@ void RunningRoom::powerOn(int machine) {
   RunningMachine* const           on = _machines.at(SharedConversions::toIndex(machine));
   on->session()->powerOn();
   on->showPower(true);
+}
+
+void RunningRoom::startAgain(int machine) {
+  if (!_machines.at(SharedConversions::toIndex(machine))->session()->isOff()) {
+    powerOff(machine);
+  }
+  powerOn(machine);
+}
+
+void RunningRoom::showPack(int machine, DiskUnit unit, const std::string& pack) {
+  _packs.change(machine, unit, pack);
+  _stage.wire(_packs.wiring());
 }
 
 void RunningRoom::followFocus(MachineFocus* follower) {

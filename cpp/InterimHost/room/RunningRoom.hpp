@@ -4,6 +4,7 @@
 #include "Room.hpp"
 #include "RunCommand.hpp"
 #include "audio/AudioSink.hpp"
+#include "disk/DiskUnit.hpp"
 #include "input/Pointer.hpp"
 #include "room/LockedMachineFocus.hpp"
 #include "room/LockedRoomPointer.hpp"
@@ -13,11 +14,13 @@
 #include "room/RoomFocus.hpp"
 #include "room/RoomInput.hpp"
 #include "room/RoomLock.hpp"
+#include "room/RoomPacks.hpp"
 #include "room/RoomRunner.hpp"
 #include "room/RoomSessions.hpp"
 #include "room/RoomStage.hpp"
 #include "room/RunningMachine.hpp"
 
+#include <string>
 #include <vector>
 
 
@@ -32,6 +35,7 @@ private:
   RoomFocus                          _focus;
   LockedMachineFocus                 _lockedFocus;
   MachineFocuses                     _focuses;
+  RoomPacks                          _packs;
   RoomStage                          _stage;
   LockedRoomPointer                  _pointer;
   RoomInput                          _input;
@@ -64,6 +68,10 @@ public:
   void powerOff(int machine);
 
   void powerOn(int machine);
+
+  void startAgain(int machine);
+
+  void showPack(int machine, DiskUnit unit, const std::string& pack);
 
   void followFocus(MachineFocus* follower);
 
