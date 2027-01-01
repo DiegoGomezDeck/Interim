@@ -3,9 +3,8 @@
 #include "SharedConversions.hpp"
 
 
-static const std::string    OFF         = "off";
-static const std::string    HYTYPE      = "HyType";
-static const unsigned short NO_CURRENT  = 0;
+static const std::string OFF    = "off";
+static const std::string HYTYPE = "HyType";
 
 InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress, const AltoBoards& boards, InterimSessionHost* host) :
   _proms(proms),
@@ -173,7 +172,7 @@ const CableActivity& InterimSession::cableActivity() const {
 }
 
 void InterimSession::plugHyTypePrinterInto(PoweredAlto* powered) {
-  _hyTypePrinter->outputLatched(powered->alto()->cycles(), NO_CURRENT);
+  _hyTypePrinter->plugged();
   powered->alto()->plugIntoUtilityPort(_hyTypePrinter);
 }
 
@@ -244,7 +243,7 @@ void InterimSession::endFrame() {
   _host->showActivity(*_powered->activity(), _powered->alto()->isHalted());
   _powered->activity()->startFrame();
   if (_hyTypePrinter != nullptr) {
-    _hyTypePrinter->startFrame();
+    _hyTypePrinter->startFrame(_powered->alto()->cycles());
   }
   if (_transceiver != nullptr) {
     _transceiver->startFrame();

@@ -1,12 +1,15 @@
 #include "doctest.h"
 
+#include "fakes/HardwareNoiseSinkSpy.hpp"
 #include "fakes/InkedSheets.hpp"
 #include "hytype/HyTypePrinter.hpp"
 #include "snapshot/Snapshot.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
+#include "timing/AltoTiming.hpp"
 
 #include <memory>
+#include <vector>
 
 
 static const int PAPER_STROBE    = 0100000;
@@ -16,6 +19,8 @@ static const int DAISY_STROBE    = 0010000;
 static const int CARRIAGE_STROBE = 0004000;
 static const int NEGATIVE        = 0002000;
 
+static const int READY_WITHOUT_CHECK = 0061777;
+
 static const int INCH_OF_CARRIAGE = 60;
 static const int INCH_OF_PAPER    = 48;
 static const int SHEET            = 11 * INCH_OF_PAPER;
@@ -23,6 +28,8 @@ static const int DOTS_PER_INCH    = 350;
 static const int CELL_WIDTH       = 35;
 static const int CELL_HEIGHT      = 58;
 static const int FIRST_CELL       = 431;
+
+static const long long SECOND = AltoTiming::CYCLES_PER_SECOND;
 
 static void latch(HyTypePrinter* printer, int word) {
   printer->outputLatched(0, (unsigned short) word);
@@ -62,9 +69,64 @@ static int inkOf(int character, int strikes) {
   return sheets.ink(0);
 }
 
-TEST_CASE("HyTypePrinter is always ready, with no check, and leaves the lines of the mouse, the keyset and the memory switch alone (manual 5.4.1)") {
+TEST_CASE("HyTypePrinter is ready at rest, with no check, and leaves the lines of the mouse, the keyset and the memory switch alone (manual 5.4.1)") {
   HyTypePrinter printer;
-  CHECK(printer.inputLines(0) == 0061777);
+  CHECK(printer.inputLines(0) == READY_WITHOUT_CHECK);
+}
+
+TEST_CASE("HyTypePrinter pulls up the ready line of what it is doing, and only that one, until it is done (manual 5.4.1)") {
+  HyTypePrinter wheel;
+  HyTypePrinter carriage;
+  HyTypePrinter paper;
+  print(&wheel, 'A');
+  moveCarriage(&carriage, INCH_OF_CARRIAGE);
+  feedPaper(&paper, INCH_OF_PAPER);
+  CHECK(wheel.inputLines(1) == (READY_WITHOUT_CHECK | DAISY_STROBE));
+  CHECK(carriage.inputLines(1) == (READY_WITHOUT_CHECK | CARRIAGE_STROBE));
+  CHECK(paper.inputLines(1) == (READY_WITHOUT_CHECK | PAPER_STROBE));
+  for (const HyTypePrinter* printer : { &wheel, &carriage, &paper }) {
+    CHECK(printer->inputLines(SECOND) == READY_WITHOUT_CHECK);
+  }
+}
+
+TEST_CASE("HyTypePrinter pulls up its three ready lines while it is restored") {
+  HyTypePrinter printer;
+  toggle(&printer, 0, RESTORE);
+  CHECK(printer.inputLines(3 * SECOND) == (READY_WITHOUT_CHECK | PAPER_STROBE | DAISY_STROBE | CARRIAGE_STROBE));
+  CHECK(printer.inputLines(5 * SECOND) == READY_WITHOUT_CHECK);
+}
+
+TEST_CASE("HyTypePrinter plugged into another Alto, whose cycles start again, is ready") {
+  HyTypePrinter printer;
+  toggle(&printer, 0, RESTORE);
+  printer.plugged();
+  CHECK(printer.inputLines(0) == READY_WITHOUT_CHECK);
+}
+
+TEST_CASE("HyTypePrinter sounds when its hammer strikes, not when it is told to") {
+  HardwareNoiseSinkSpy noises;
+  HyTypePrinter        printer;
+  printer.connectNoises(&noises);
+  print(&printer, 'A');
+  print(&printer, 'A');
+  printer.startFrame(SECOND);
+  const std::vector<long long> strikes = noises.cyclesOf(HardwareNoise::STRIKE);
+  REQUIRE(strikes.size() == 2);
+  CHECK(strikes[0] > SECOND / 250);
+  CHECK(strikes[1] - strikes[0] == doctest::Approx(0.016 * SECOND).epsilon(0.001));
+}
+
+TEST_CASE("HyTypePrinter sounds in the frame in which its hammer strikes, not in the one that asks for it while the carriage still goes back to the margin") {
+  HardwareNoiseSinkSpy noises;
+  HyTypePrinter        printer;
+  printer.connectNoises(&noises);
+  moveCarriage(&printer, 8 * INCH_OF_CARRIAGE);
+  print(&printer, 'A');
+  printer.startFrame(SECOND / 10);
+  CHECK(noises.cyclesOf(HardwareNoise::STRIKE).empty());
+  printer.startFrame(SECOND / 2);
+  printer.startFrame(SECOND);
+  CHECK(noises.cyclesOf(HardwareNoise::STRIKE).size() == 1);
 }
 
 TEST_CASE("HyTypePrinter prints a character where the carriage and the paper are, and the sheet comes out once 11 inches of paper have gone by: the carriage's first inch is off the sheet and its first line an inch down") {
@@ -205,7 +267,7 @@ TEST_CASE("HyTypePrinter tells the work of a frame: where its carriage and its l
   CHECK(printer.work().strikes().size() == 1);
   CHECK(printer.work().strikes()[0].across() == doctest::Approx(4 / 8.5));
   CHECK(printer.work().strikes()[0].down() == doctest::Approx(1.0 / 11));
-  printer.startFrame();
+  printer.startFrame(SECOND);
   CHECK_FALSE(printer.work().isAtWork());
   CHECK(printer.work().strikes().empty());
   CHECK(printer.work().across() == doctest::Approx(4 / 8.5));
@@ -219,6 +281,28 @@ TEST_CASE("HyTypePrinter tells when a new sheet comes in, and forgets what it st
   feedPaper(&printer, SHEET);
   CHECK(printer.work().hasNewSheet());
   CHECK(printer.work().strikes().empty());
-  printer.startFrame();
+  printer.startFrame(SECOND);
   CHECK_FALSE(printer.work().hasNewSheet());
+}
+
+TEST_CASE("HyTypePrinter restored from a snapshot is as busy as the one that was saved, and ready if the snapshot is older than its speed") {
+  const std::unique_ptr<Snapshot> busy = std::make_unique<Snapshot>();
+  const std::unique_ptr<Snapshot> old  = std::make_unique<Snapshot>();
+  SnapshotWriter                  busyWriter(busy.get());
+  SnapshotWriter                  oldWriter(old.get());
+  HyTypePrinter                   saved;
+  HyTypePrinter                   restored;
+  HyTypePaper                     paper;
+  feedPaper(&saved, INCH_OF_PAPER);
+  saved.saveTo(&busyWriter);
+  paper.saveTo(&oldWriter);
+  oldWriter.writeWord("UTILOUT", 0);
+  oldWriter.writeInt("carriage", 0);
+  oldWriter.writeInt("strikes", 0);
+  SnapshotReader busyReader(busy.get());
+  SnapshotReader oldReader(old.get());
+  restored.restoreFrom(&busyReader);
+  CHECK(restored.inputLines(1) == (READY_WITHOUT_CHECK | PAPER_STROBE));
+  restored.restoreFrom(&oldReader);
+  CHECK(restored.inputLines(1) == READY_WITHOUT_CHECK);
 }

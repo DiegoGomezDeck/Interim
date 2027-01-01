@@ -14,6 +14,7 @@
 #include "acceptance/UprightSheet.hpp"
 #include "demos/WebRooms.hpp"
 #include "fakes/AudioSinkSpy.hpp"
+#include "fakes/HardwareNoiseSinkSpy.hpp"
 #include "files/PackFileWords.hpp"
 #include "input/MouseButton.hpp"
 #include "session/PrintTray.hpp"
@@ -152,15 +153,16 @@ TEST_CASE("The network-office room opened from its snapshot, with the servers in
 }
 
 TEST_CASE("The network-office room opened from its snapshot at work goes on with nobody at the keys: Alan's command file prints on the Dover, Adele's loudspeaker plays within the first 40 seconds, when his letter comes, and Gypsy types on its HyType" * doctest::skip(cannotOpen("network-office-working")) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
-  const Room    room = WebRooms::room("network-office.json");
-  CabledRoomRun roomRun(room, RoomSnapshot(snapshotPath("network-office-working")));
-  AudioSinkSpy  loudspeaker;
+  const Room           room = WebRooms::room("network-office.json");
+  CabledRoomRun        roomRun(room, RoomSnapshot(snapshotPath("network-office-working")));
+  AudioSinkSpy         loudspeaker;
+  HardwareNoiseSinkSpy hytype;
   roomRun.station(ADELE).session()->connectAudioSink(&loudspeaker);
-  const int dover  = roomRun.station(SPRUCE).session()->printTray().pages();
-  const int hytype = roomRun.station(GYPSY).session()->printTray().pages();
+  roomRun.station(GYPSY).session()->connectNoises(&hytype);
+  const int dover = roomRun.station(SPRUCE).session()->printTray().pages();
   roomRun.runFor(TUNE_CYCLES);
   CHECK_FALSE(loudspeaker.samples().empty());
-  CHECK(roomRun.station(GYPSY).session()->printTray().pages() > hytype);
+  CHECK_FALSE(hytype.cyclesOf(HardwareNoise::STRIKE).empty());
   roomRun.runFor(REPORT_CYCLES);
   CHECK(roomRun.station(SPRUCE).session()->printTray().pages() > dover);
 }

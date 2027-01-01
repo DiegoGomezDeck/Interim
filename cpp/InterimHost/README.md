@@ -132,9 +132,12 @@ image, which each platform has its own way for.
   paper: it draws on a `PrintedPage` at 350 dots an inch, gives a sheet to a `PageSink` each time 11 inches have gone by, and a
   character struck again in the same place spreads by a dot, so what Gypsy strikes eight times comes out bold. `DaisyWheel` has
   the characters, 10 to the inch, from Courier 10 Pitch, under the notice in `COURIER-NOTICE.txt`.
-  The manual does not say where the paper sits or how long an operation takes. The choices: the carriage's left margin is an inch to
-  the left of the sheet, which centres Gypsy's text; the first line is an inch below its top; and the printer is always ready, so it prints as fast as
-  the program asks, faster than the real one.
+  The manual does not say where the paper sits. The choices: the carriage's left margin is an inch to
+  the left of the sheet, which centres Gypsy's text, and the first line is an inch below its top.
+  `HyTypeTiming` keeps the program waiting as the real one did, some 30 characters a second: it says at which cycle the hammer strikes, and when the wheel, the carriage
+  and the paper are ready again, which the printer answers on the lines of UTILIN. Its times are those of the [maintenance manual of the HyType I](https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/diablo/printer/82003_Hytype1Maint_Nov74.pdf)
+  (82003, sections 4.4.2, 5.6.2, 5.7.2 and 5.9.2, figure 5-34G and table 1-1), and the place of each character on the wheel is that of its table 5-2. The manual does not give how long the wheel takes to turn nor the carriage to take a short step:
+  they are fitted to the 400 ms of a whole line and to the film of Gypsy of 1975 ([`sounds/`](../../sounds/README.md)), a bold letter every 141 ms. The lift of the ribbon and the shorter stroke of a few characters are left out.
   `HyTypeWork` is what it did in a frame, for a host that draws it: the part of the sheet its carriage and its line are at, each `HyTypeStrike` and whether a new sheet came in. `InterimSession::typing` gives it, and a session with no HyType gives one at rest.
 - Printed sheets (`printing/`): `SheetPixels` stands a Dover sheet (`cpp/Interim/dover/PrintedPage`) up as the paper comes out, 1-bit rows with 0 for black: the
   first scan-line is the leftmost column and its first bit the bottom pixel. `SheetsPDF` writes sheets, byte by byte to a `ByteSink`, as a PDF 1.4 of Letter

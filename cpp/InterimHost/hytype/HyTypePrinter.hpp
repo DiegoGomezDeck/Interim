@@ -5,6 +5,7 @@
 #include "hardwaresound/HardwareNoiseSink.hpp"
 #include "hardwaresound/NoHardwareNoiseSink.hpp"
 #include "hytype/HyTypePaper.hpp"
+#include "hytype/HyTypeTiming.hpp"
 #include "hytype/HyTypeWork.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
@@ -29,6 +30,8 @@ private:
   int                 _carriage;
   int                 _strikes;
   HyTypeWork          _work;
+  HyTypeTiming        _timing;
+  bool                _hasStrikeToSound;
   NoHardwareNoiseSink _silence;
   HardwareNoiseSink*  _noises;
 
@@ -38,13 +41,19 @@ private:
 
   void rest();
 
-  void restore();
+  void restore(long long cycle);
 
-  void moveCarriage(int displacement);
+  void moveCarriage(long long cycle, int displacement);
 
-  void feedPaper(int displacement);
+  void feedPaper(long long cycle, int displacement);
+
+  void strike(long long cycle, unsigned short word);
 
   void print(int character);
+
+  void soundStrike();
+
+  void restoreTimingFrom(SnapshotReader* reader);
 
 public:
   HyTypePrinter();
@@ -57,13 +66,15 @@ public:
 
   void connectNoises(HardwareNoiseSink* noises);
 
+  void plugged();
+
   void outputLatched(long long cycle, unsigned short word) override;
 
   unsigned short inputLines(long long cycle) const override;
 
   const HyTypeWork& work() const;
 
-  void startFrame();
+  void startFrame(long long cycle);
 
   void saveTo(SnapshotWriter* writer) const;
 

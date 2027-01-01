@@ -14,11 +14,15 @@
 #include "fakes/UTILOUTMicrocodeFake.hpp"
 #include "session/InterimSession.hpp"
 #include "system/AltoIIXMSystem.hpp"
+#include "timing/AltoTiming.hpp"
+#include "words/Conversions.hpp"
 
 #include <vector>
 
 
 static const unsigned short STRUCK_A = 0030101;
+static const unsigned short RESTORED = 0040000;
+static const long long      SECOND   = AltoTiming::CYCLES_PER_SECOND;
 
 class NoisySession {
 private:
@@ -44,6 +48,12 @@ public:
   }
 
 };
+
+static void strikeAnA(InterimSession* session) {
+  UTILOUTMicrocodeFake::storeAtUTILOUT(session->machine(), STRUCK_A);
+  session->machine()->run(Conversions::lowIntOf(SECOND / 20));
+  session->endFrame();
+}
 
 static PROMImagesFake seekingToCylinder4() {
   const unsigned int         loadKDATA  = MicroWords::rsel(5) | MicroWords::f1(DiskFunctions::LOAD_KDATA);
@@ -118,8 +128,20 @@ TEST_CASE("InterimSession tells each strike of the HyType printer plugged into i
   before.session.plugHyTypePrinter();
   after.session.plugHyTypePrinter();
   after.session.connectNoises(&after.noises);
-  UTILOUTMicrocodeFake::storeAtUTILOUT(before.session.machine(), STRUCK_A);
-  UTILOUTMicrocodeFake::storeAtUTILOUT(after.session.machine(), STRUCK_A);
+  strikeAnA(&before.session);
+  strikeAnA(&after.session);
   CHECK(before.noises.cyclesOf(HardwareNoise::STRIKE).size() == 1);
   CHECK(after.noises.cyclesOf(HardwareNoise::STRIKE).size() == 1);
+}
+
+TEST_CASE("InterimSession switched off and on does not wait for what the HyType printer was doing before") {
+  NoisySession alto(AltoIIPROMImagesFake::holding(UTILOUTMicrocodeFake()));
+  alto.session.connectNoises(&alto.noises);
+  alto.session.plugHyTypePrinter();
+  UTILOUTMicrocodeFake::storeAtUTILOUT(alto.session.machine(), RESTORED);
+  alto.session.powerOff();
+  alto.session.powerOn();
+  strikeAnA(&alto.session);
+  REQUIRE(alto.noises.cyclesOf(HardwareNoise::STRIKE).size() == 1);
+  CHECK(alto.noises.cyclesOf(HardwareNoise::STRIKE)[0] < SECOND);
 }
