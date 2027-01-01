@@ -173,6 +173,11 @@ public class DoverEngine implements PrintingEngine {
    }
 
    @Override
+   public boolean feedsSheet() {
+      return _state.feedsSheet();
+   }
+
+   @Override
    public void videoOn(int bitClock) {
       if (_printMode) {
          _videoOn = true;

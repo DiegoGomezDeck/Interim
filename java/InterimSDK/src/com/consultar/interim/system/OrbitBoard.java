@@ -5,6 +5,7 @@ import com.consultar.interim.cpu.Processor;
 import com.consultar.interim.dover.ContrAltoScanLineTiming;
 import com.consultar.interim.dover.DoverEngine;
 import com.consultar.interim.dover.PageSink;
+import com.consultar.interim.dover.SheetObserver;
 import com.consultar.interim.dover.TTLROSAdapter;
 import com.consultar.interim.microcode.Task;
 import com.consultar.interim.orbit.JumperedROSCable;
@@ -46,6 +47,14 @@ public class OrbitBoard {
 
    public final void connectPageSink(PageSink pageSink) {
       _doverEngine.connect(pageSink);
+   }
+
+   public final void connectSheetObserver(SheetObserver observer) {
+      _rosAdapter.connect(observer);
+   }
+
+   public final boolean isPrinting() {
+      return _rosAdapter.isPrinting();
    }
 
    public final void jumperROSCable() {

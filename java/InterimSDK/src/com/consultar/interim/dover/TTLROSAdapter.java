@@ -61,6 +61,8 @@ public class TTLROSAdapter extends ROSStatusWords {
    private ROSLineSync          _lineSync;
    private NoEIP                _noEIP;
    private EIPInterface         _eip;
+   private NoSheetObserver      _noSheetObserver;
+   private SheetObserver        _sheetObserver;
    private short                _lastCommand;
    private boolean              _bufferUnderflow;
    private boolean              _packetsOK;
@@ -111,6 +113,13 @@ public class TTLROSAdapter extends ROSStatusWords {
       return TTLROSAdapter.DOVER_I_LINES * (TTLROSAdapter.DELAY_BASE - _videoGate);
    }
 
+   private void startEngineCycle() {
+      _scanLine = 0;
+      if (_engine.feedsSheet()) {
+         _sheetObserver.sheetFed(_scheduler.cycles());
+      }
+   }
+
    private void countVideoLine() {
       if (_scanLine == videoStart()) {
          _videoLine = 0;
@@ -149,6 +158,8 @@ public class TTLROSAdapter extends ROSStatusWords {
       _lineSync        = new ROSLineSync();
       _noEIP           = new NoEIP();
       _eip             = _noEIP;
+      _noSheetObserver = new NoSheetObserver();
+      _sheetObserver   = _noSheetObserver;
       _lastCommand     = (short) 0;
       _bufferUnderflow = false;
       _packetsOK       = false;
@@ -169,6 +180,14 @@ public class TTLROSAdapter extends ROSStatusWords {
 
    public final void connect(EIPInterface eip) {
       _eip = eip;
+   }
+
+   public final void connect(SheetObserver sheetObserver) {
+      _sheetObserver = sheetObserver;
+   }
+
+   public final boolean isPrinting() {
+      return _engine.printMode();
    }
 
    @Override
@@ -238,7 +257,7 @@ public class TTLROSAdapter extends ROSStatusWords {
 
    public final void lineSync() {
       if (_engine.scanLine()) {
-         _scanLine = 0;
+         startEngineCycle();
       }
       else if (_scanLine != TTLROSAdapter.NO_PAGE_SYNC) {
          _scanLine++;

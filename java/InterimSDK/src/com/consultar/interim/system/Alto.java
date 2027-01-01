@@ -12,6 +12,7 @@ import com.consultar.interim.disk.DiskUnit;
 import com.consultar.interim.disk.SeekObserver;
 import com.consultar.interim.display.FrameBuffer;
 import com.consultar.interim.dover.PageSink;
+import com.consultar.interim.dover.SheetObserver;
 import com.consultar.interim.ethernet.EthernetStation;
 import com.consultar.interim.ethernet.EthernetTransceiver;
 import com.consultar.interim.ethernet.PacketEncapsulation;
@@ -102,6 +103,14 @@ public class Alto implements EthernetStation {
 
    public final void connectSeekObserver(SeekObserver observer) {
       _machine.connectSeekObserver(observer);
+   }
+
+   public final void connectSheetObserver(SheetObserver observer) {
+      _machine.connectSheetObserver(observer);
+   }
+
+   public final boolean isPrinting() {
+      return _machine.isPrinting();
    }
 
    public final void loadPack(DiskUnit unit, DiskPack pack) {

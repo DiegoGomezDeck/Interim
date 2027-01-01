@@ -26,6 +26,7 @@ import com.consultar.interim.display.DisplayController;
 import com.consultar.interim.display.FrameBuffer;
 import com.consultar.interim.display.MRTFunctions;
 import com.consultar.interim.dover.PageSink;
+import com.consultar.interim.dover.SheetObserver;
 import com.consultar.interim.ethernet.EthernetController;
 import com.consultar.interim.ethernet.EthernetFunctions;
 import com.consultar.interim.ethernet.EthernetTransceiver;
@@ -152,6 +153,14 @@ public class AltoHardware {
 
    public final void connectSeekObserver(SeekObserver observer) {
       _diskController.connect(observer);
+   }
+
+   public final void connectSheetObserver(SheetObserver observer) {
+      _orbitBoard.connectSheetObserver(observer);
+   }
+
+   public final boolean isPrinting() {
+      return _orbitBoard.isPrinting();
    }
 
    public final void jumperROSCable() {

@@ -10,6 +10,8 @@ public interface PrintingEngine {
 
    boolean scanLine();
 
+   boolean feedsSheet();
+
    void videoOn(int bitClock);
 
    void video(int scanLine, int word, short data);

@@ -13,6 +13,7 @@ import com.consultar.interim.host.hardwaresound.HardwareNoise;
 import com.consultar.interim.host.hardwaresound.HardwareNoiseSink;
 import com.consultar.interim.host.hardwaresound.NoHardwareNoiseSink;
 import com.consultar.interim.host.hardwaresound.SeekNoises;
+import com.consultar.interim.host.hardwaresound.SheetNoises;
 import com.consultar.interim.host.hytype.HyTypePrinter;
 import com.consultar.interim.host.hytype.HyTypeWork;
 import com.consultar.interim.host.input.HostPointer;
@@ -48,6 +49,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
    private NoHardwareNoiseSink              _noNoises;
    private HardwareNoiseSink                _noises;
    private SeekNoises                       _seekNoises;
+   private SheetNoises                      _sheetNoises;
    private HyTypePrinter                    _hyTypePrinter;
    private final HyTypeWork                 _noTyping;
    private NoEthernetCable                  _noCable;
@@ -88,6 +90,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
       }
       connectSoundOf(powered);
       powered.alto().connectSeekObserver(_seekNoises);
+      powered.alto().connectSheetObserver(_sheetNoises);
       if (_hasLoudspeaker) {
          powered.plugLoudspeaker();
       }
@@ -116,6 +119,9 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
    private void tellThatItRuns() {
       if (!_isOff) {
          _noises.writeNoise(cycles(), HardwareNoise.RUNNING, SharedConversions.toInt(_packs.size()));
+         if (_powered.alto().isPrinting()) {
+            _noises.writeNoise(cycles(), HardwareNoise.PRINTING, 1);
+         }
       }
    }
 
@@ -153,6 +159,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
       _noNoises           = new NoHardwareNoiseSink();
       _noises             = _noNoises;
       _seekNoises         = new SeekNoises(_noNoises);
+      _sheetNoises        = new SheetNoises(_noNoises);
       _hyTypePrinter      = null;
       _noTyping           = new HyTypeWork();
       _noCable            = new NoEthernetCable();
@@ -226,6 +233,7 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
    public final void connectNoises(HardwareNoiseSink noises) {
       _noises = noises;
       _seekNoises.connect(noises);
+      _sheetNoises.connect(noises);
       if (_hyTypePrinter != null) {
          _hyTypePrinter.connectNoises(noises);
       }

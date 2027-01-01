@@ -14,6 +14,9 @@ public class AltoHardwareSound implements SoundSource, HardwareNoiseSink {
    private static final double STRIKE_RING_SECONDS = 0.011;
    private static final double LOAD_VOLUME         = 5;
    private static final double LOAD_RING_SECONDS   = 0.035;
+   private static final double KNOCK_VOLUME        = 0;
+   private static final double KNOCK_RING_SECONDS  = 0.045;
+   private static final double KNOCK_SECONDS       = 0.09;
    private static final double STOPPED_SECONDS     = 0.25;
    private static final double PRESENCE_SECONDS    = 0.05;
    private static final double BACKGROUND_SECONDS  = 0.1;
@@ -22,14 +25,17 @@ public class AltoHardwareSound implements SoundSource, HardwareNoiseSink {
    private NoiseSchedule _schedule;
    private FanSound      _fans;
    private DiskSound     _disk;
+   private DoverSound    _dover;
    private NoiseBursts   _seeks;
    private NoiseBursts   _headLoads;
    private NoiseBursts   _strikes;
+   private NoiseBursts   _knocks;
    private boolean       _isPowered;
    private boolean       _wasEverHeard;
    private int           _disks;
    private double        _disksLoudness;
    private long          _lastRunningFrame;
+   private long          _lastPrintingFrame;
    private long          _nextStrikeFrame;
    private boolean       _hearsFansAndMotors;
    private Fade          _presence;
@@ -44,6 +50,7 @@ public class AltoHardwareSound implements SoundSource, HardwareNoiseSink {
       if (_schedule.isTooFarAhead(cycle)) {
          _seeks.forgetAll();
          _strikes.forgetAll();
+         _knocks.forgetAll();
          _nextStrikeFrame = _schedule.frame();
       }
    }
@@ -77,6 +84,12 @@ public class AltoHardwareSound implements SoundSource, HardwareNoiseSink {
       }
    }
 
+   private void feedSheet(long frame) {
+      _knocks.add(new StrikeBurst(AltoHardwareSound.KNOCK_VOLUME, AltoHardwareSound.KNOCK_RING_SECONDS, frame, _framesPerSecond));
+      _knocks.add(new StrikeBurst(AltoHardwareSound.KNOCK_VOLUME, AltoHardwareSound.KNOCK_RING_SECONDS,
+            frame + framesIn(AltoHardwareSound.KNOCK_SECONDS), _framesPerSecond));
+   }
+
    private void loadHeads() {
       final long frame = _schedule.frame();
       _headLoads.add(new StrikeBurst(AltoHardwareSound.LOAD_VOLUME - 4, AltoHardwareSound.LOAD_RING_SECONDS, frame, _framesPerSecond));
@@ -89,13 +102,24 @@ public class AltoHardwareSound implements SoundSource, HardwareNoiseSink {
       return !_isPowered || _schedule.frame() - _lastRunningFrame < framesIn(AltoHardwareSound.STOPPED_SECONDS);
    }
 
+   private boolean isPrinting() {
+      return _schedule.frame() - _lastPrintingFrame < framesIn(AltoHardwareSound.STOPPED_SECONDS);
+   }
+
    private boolean areMotorsHeard() {
       final boolean justSpins = _disks > 0 && _disk.isAtFullSpeed();
       return _hearsFansAndMotors || !justSpins;
    }
 
-   private double nextOfFans() {
-      return _fans.next(_isPowered) * _fansLoudness.next(_hearsFansAndMotors);
+   private double nextOfFansAndDover() {
+      double level = 0;
+      if (_isPowered || !_fans.isStill()) {
+         level += _fans.next(_isPowered);
+      }
+      if (isPrinting() || !_dover.isStill()) {
+         level += _dover.next(isPrinting());
+      }
+      return level * _fansLoudness.next(_hearsFansAndMotors);
    }
 
    private double nextOfDisk() {
@@ -112,14 +136,17 @@ public class AltoHardwareSound implements SoundSource, HardwareNoiseSink {
       _schedule           = new NoiseSchedule(framesPerSecond);
       _fans               = new FanSound(waveforms.fans(), voice, framesPerSecond);
       _disk               = new DiskSound(waveforms.disk(), voice, framesPerSecond);
+      _dover              = new DoverSound(voice, framesPerSecond);
       _seeks              = new NoiseBursts(new ArrayList<>(Arrays.asList(-46.0, -35.0, -33.0, -33.0, -36.0, -41.0, -50.0)), 2, framesPerSecond);
       _headLoads          = new NoiseBursts(new ArrayList<>(Arrays.asList(-46.0, -34.0, -30.0, -33.0, -28.0, -25.0, -29.0)), 3, framesPerSecond);
       _strikes            = new NoiseBursts(new ArrayList<>(Arrays.asList(-33.0, -28.0, -23.0, -24.0, -25.0, -31.0, -45.0)), 2000, framesPerSecond);
+      _knocks             = new NoiseBursts(new ArrayList<>(Arrays.asList(-35.0, -28.5, -26.5, -30.5, -28.0, -40.0, -62.0)), 4000, framesPerSecond);
       _isPowered          = false;
       _wasEverHeard       = false;
       _disks              = 0;
       _disksLoudness      = 1;
       _lastRunningFrame   = 0;
+      _lastPrintingFrame  = -framesPerSecond;
       _nextStrikeFrame    = 0;
       _hearsFansAndMotors = true;
       _presence           = new Fade(0, AltoHardwareSound.PRESENCE_SECONDS, framesPerSecond);
@@ -150,6 +177,12 @@ public class AltoHardwareSound implements SoundSource, HardwareNoiseSink {
       case STRIKE:
          strike(frame);
          break;
+      case PRINTING:
+         _lastPrintingFrame = _schedule.frame();
+         break;
+      case SHEET:
+         feedSheet(frame);
+         break;
       }
    }
 
@@ -164,15 +197,12 @@ public class AltoHardwareSound implements SoundSource, HardwareNoiseSink {
       if (presence < GlobalMembersAltoHardwareSound.SILENCE) {
          return 0;
       }
-      double background = 0;
-      if (_isPowered || !_fans.isStill()) {
-         background += nextOfFans();
-      }
+      double background = nextOfFansAndDover();
       if (_disks > 0 || !_disk.isStill()) {
          background += nextOfDisk();
       }
       final long   frame = _schedule.frame();
-      final double level = _seeks.next(frame) + _headLoads.next(frame) + _strikes.next(frame)
+      final double level = _seeks.next(frame) + _headLoads.next(frame) + _strikes.next(frame) + _knocks.next(frame)
             + background * SoundMath.decibels(AltoHardwareSound.BACKGROUND);
       return SharedConversions.toFloat(level * presence * SoundMath.decibels(AltoHardwareSound.VOLUME));
    }

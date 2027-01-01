@@ -5,7 +5,9 @@ public enum HardwareNoise {
    RUNNING,
    SWITCHED_OFF,
    SEEK,
-   STRIKE;
+   STRIKE,
+   PRINTING,
+   SHEET;
 
    public int getValue() {
       return ordinal();
