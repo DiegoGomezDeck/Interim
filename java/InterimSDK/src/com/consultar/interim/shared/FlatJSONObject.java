@@ -12,31 +12,42 @@ public class FlatJSONObject {
    private static final String LOWERCASE_HEXADECIMAL_DIGITS = "0123456789abcdef";
    private static final String UPPERCASE_HEXADECIMAL_DIGITS = "0123456789ABCDEF";
    private static final String A_LIST                       = "a list";
+   private static final String AN_OBJECT                    = "an object";
+   private static final String MEMBER_SEPARATOR             = ",";
    private static final int    NOT_HEXADECIMAL              = -1;
    private static final int    UNICODE_DIGITS               = 4;
 
    private final String                          _json;
    private int                                   _at;
+   private int                                   _firstMember;
    private TreeMap<String, String>               _texts;
    private TreeMap<String, Boolean>              _nulls;
    private TreeMap<String, Boolean>              _booleans;
    private TreeMap<String, List<FlatJSONObject>> _lists;
    private TreeMap<String, List<String>>         _textLists;
+   private TreeMap<String, List<FlatJSONObject>> _objects;
+   private TreeMap<String, Integer>              _starts;
+   private TreeMap<String, Integer>              _ends;
 
    private FlatJSONObject(final String json, int at) {
-      _json      = json;
-      _at        = at;
-      _texts     = new TreeMap<>();
-      _nulls     = new TreeMap<>();
-      _booleans  = new TreeMap<>();
-      _lists     = new TreeMap<>();
-      _textLists = new TreeMap<>();
+      _json        = json;
+      _at          = at;
+      _firstMember = at;
+      _texts       = new TreeMap<>();
+      _nulls       = new TreeMap<>();
+      _booleans    = new TreeMap<>();
+      _lists       = new TreeMap<>();
+      _textLists   = new TreeMap<>();
+      _objects     = new TreeMap<>();
+      _starts      = new TreeMap<>();
+      _ends        = new TreeMap<>();
       readObject();
    }
 
    private void readObject() {
       skipWhitespace();
       expect('{');
+      _firstMember = _at;
       skipWhitespace();
       if (isAt('}')) {
          _at++;
@@ -59,7 +70,9 @@ public class FlatJSONObject {
       skipWhitespace();
       expect(':');
       skipWhitespace();
+      _starts.put(key, _at);
       readValue(key);
+      _ends.put(key, _at);
       skipWhitespace();
       if (isAt(',')) {
          _at++;
@@ -93,8 +106,11 @@ public class FlatJSONObject {
       else if (isAt('[')) {
          readList(key);
       }
+      else if (isAt('{')) {
+         _objects.get(key).add(readElement());
+      }
       else {
-         refuse("expected a string, true, false, null or a list");
+         refuse("expected a string, true, false, null, an object or a list");
       }
    }
 
@@ -113,13 +129,18 @@ public class FlatJSONObject {
       }
    }
 
+   private FlatJSONObject readElement() {
+      final FlatJSONObject element = new FlatJSONObject(_json, _at);
+      _at = element._at;
+      return element;
+   }
+
    private List<FlatJSONObject> readElements() {
       ArrayList<FlatJSONObject> elements = new ArrayList<>();
       boolean                   more     = true;
       while (more) {
          skipWhitespace();
-         elements.add(new FlatJSONObject(_json, _at));
-         _at  = elements.get(elements.size() - 1)._at;
+         elements.add(readElement());
          more = readsAnotherElement();
       }
       return elements;
@@ -152,6 +173,7 @@ public class FlatJSONObject {
       _booleans.remove(key);
       _lists.remove(key);
       _textLists.remove(key);
+      _objects.remove(key);
    }
 
    private String readString() {
@@ -305,19 +327,23 @@ public class FlatJSONObject {
    }
 
    public FlatJSONObject(final String json) {
-      _json      = json;
-      _at        = 0;
-      _texts     = new TreeMap<>();
-      _nulls     = new TreeMap<>();
-      _booleans  = new TreeMap<>();
-      _lists     = new TreeMap<>();
-      _textLists = new TreeMap<>();
+      _json        = json;
+      _at          = 0;
+      _firstMember = 0;
+      _texts       = new TreeMap<>();
+      _nulls       = new TreeMap<>();
+      _booleans    = new TreeMap<>();
+      _lists       = new TreeMap<>();
+      _textLists   = new TreeMap<>();
+      _objects     = new TreeMap<>();
+      _starts      = new TreeMap<>();
+      _ends        = new TreeMap<>();
       readObject();
       expectTheEnd();
    }
 
    public final boolean has(final String key) {
-      return _texts.containsKey(key) || isNull(key) || isBoolean(key) || isList(key) || isTextList(key);
+      return _texts.containsKey(key) || isNull(key) || isBoolean(key) || isList(key) || isTextList(key) || isObject(key);
    }
 
    public final boolean isNull(final String key) {
@@ -359,6 +385,14 @@ public class FlatJSONObject {
       return _textLists.get(key);
    }
 
+   public final boolean isObject(final String key) {
+      return _objects.containsKey(key);
+   }
+
+   public final FlatJSONObject object(final String key) {
+      return _objects.get(key).get(0);
+   }
+
    public final boolean hasText(final String key) {
       return _texts.containsKey(key) && !_texts.get(key).isEmpty();
    }
@@ -367,6 +401,9 @@ public class FlatJSONObject {
       if (isList(key) || isTextList(key)) {
          return FlatJSONObject.A_LIST;
       }
+      if (isObject(key)) {
+         return FlatJSONObject.AN_OBJECT;
+      }
       if (isNull(key)) {
          return FlatJSONObject.NULL_WORD;
       }
@@ -374,6 +411,14 @@ public class FlatJSONObject {
          return flag(key) ? FlatJSONObject.TRUE_WORD : FlatJSONObject.FALSE_WORD;
       }
       return FlatJSONObject.quoted(text(key));
+   }
+
+   public final String with(final String key, final String value) {
+      final int    start     = has(key) ? _starts.get(key) : _firstMember;
+      final int    end       = has(key) ? _ends.get(key) : _firstMember;
+      final String member    = has(key) ? value : FlatJSONObject.quoted(key) + ": " + value;
+      final String separator = has(key) || _starts.isEmpty() ? "" : FlatJSONObject.MEMBER_SEPARATOR;
+      return _json.substring(0, 0 + SharedConversions.toIndex(start)) + member + separator + _json.substring(SharedConversions.toIndex(end));
    }
 
    public void dispose() {

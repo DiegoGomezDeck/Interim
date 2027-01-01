@@ -6,19 +6,17 @@ import com.consultar.interim.words.Word16;
 
 public class DiabloDrive {
 
-   public static final int    WORD_TIMES                      = DiabloModel.MODEL_44_WORD_TIMES;
-   public static final int    HEADER_WORDS                    = 2;
-   public static final int    LABEL_WORDS                     = 8;
-   public static final int    DATA_WORDS                      = 256;
-   public static final short  SYNC_WORD                       = (short) 1;
-   private static final int   HEADER_SYNC                     = 44;
-   private static final int   LABEL_SYNC                      = 58;
-   private static final int   DATA_SYNC                       = 78;
-   private static final short CHECKSUM_SEED                   = (short) 0521;
-   private static final short NO_WORD                         = (short) 0;
-   private static final long  SEEK_SETTLING_NANOSECONDS       = 15000000;
-   private static final long  SEEK_NANOSECONDS_PER_ROOT_TRACK = 8600000;
-   private static final int   RECORDS                         = 3;
+   public static final int    WORD_TIMES    = DiabloModel.MODEL_44_WORD_TIMES;
+   public static final int    HEADER_WORDS  = 2;
+   public static final int    LABEL_WORDS   = 8;
+   public static final int    DATA_WORDS    = 256;
+   public static final short  SYNC_WORD     = (short) 1;
+   private static final int   HEADER_SYNC   = 44;
+   private static final int   LABEL_SYNC    = 58;
+   private static final int   DATA_SYNC     = 78;
+   private static final short CHECKSUM_SEED = (short) 0521;
+   private static final short NO_WORD       = (short) 0;
+   private static final int   RECORDS       = 3;
 
    private DiabloModel _model;
    private DiskPack    _pack;
@@ -107,16 +105,6 @@ public class DiabloDrive {
       return wordTime > sync && wordTime <= sync + 1 + DiabloDrive.wordsOf(record);
    }
 
-   private static long squareRoot(long number) {
-      long root = number;
-      long next = (root + 1) / 2;
-      while (next < root) {
-         root = next;
-         next = (root + number / root) / 2;
-      }
-      return root;
-   }
-
    public DiabloDrive() {
       _model               = DiabloModel.MODEL_31;
       _pack                = null;
@@ -151,11 +139,6 @@ public class DiabloDrive {
          return DiabloDrive.LABEL_WORDS;
       }
       return DiabloDrive.DATA_WORDS;
-   }
-
-   public static long seekNanoseconds(int tracks) {
-      return DiabloDrive.SEEK_SETTLING_NANOSECONDS
-            + DiabloDrive.squareRoot(DiabloDrive.SEEK_NANOSECONDS_PER_ROOT_TRACK * DiabloDrive.SEEK_NANOSECONDS_PER_ROOT_TRACK * tracks);
    }
 
    public final void loadPack(DiskPack pack) {

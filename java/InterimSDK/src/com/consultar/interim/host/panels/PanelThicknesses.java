@@ -14,6 +14,7 @@ public class PanelThicknesses {
    private static final double LEAST_ON_AN_IPAD         = 360;
    private static final double RIGHT_PANEL_ON_AN_IPHONE = 0.9;
    private static final double MOST_OF_THE_ROOM         = 0.6;
+   private static final double SETUP_MARGIN             = 8;
 
    private final PageSize _page;
 
@@ -50,6 +51,10 @@ public class PanelThicknesses {
       final double shortSide = Math.min(_page.width(), _page.height());
       return shortSide < PanelThicknesses.NARROWEST_IPAD ? PanelThicknesses.RIGHT_PANEL_ON_AN_IPHONE * shortSide
             : Math.max(PanelThicknesses.LEAST_ON_AN_IPAD, PanelThicknesses.RIGHT_PANEL_ON_AN_IPAD * shortSide);
+   }
+
+   public final double setupPanel(boolean isEntering) {
+      return isEntering && rightPanelCoversTheRoom() ? _page.width() + EdgePanels.OVERLAY_GRIP - PanelThicknesses.SETUP_MARGIN : rightPanel();
    }
 
    public final boolean rightPanelCoversTheRoom() {

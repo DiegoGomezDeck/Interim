@@ -9,7 +9,7 @@ public class RunRoom {
 
    public static Room of(RunFolder folder, final Run run) {
       final Room written = RoomJSON.read(run.file(), folder.text(run.file()));
-      return new Room(run).withEntry(written.entry()).withSnapshots(written.snapshots());
+      return new Room(run).withEntry(written.entry()).withSnapshots(written.snapshots()).withSetup(written.setup());
    }
 
    public void dispose() {

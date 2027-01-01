@@ -209,7 +209,7 @@ public class DiskController {
          return;
       }
       _scheduler.schedule(seekEndOf(_selectedDrive),
-                          AltoTiming.schedulerNanoseconds(DiabloDrive.seekNanoseconds(Math.abs(cylinder - _selectedDrive.cylinder()))));
+                          AltoTiming.schedulerNanoseconds(_selectedDrive.model().seekNanoseconds(Math.abs(cylinder - _selectedDrive.cylinder()))));
       _seekObserver.seekStarted(_scheduler.cycles(), selectedUnit(), _selectedDrive.cylinder(), cylinder);
       _selectedDrive.startSeek(cylinder);
    }

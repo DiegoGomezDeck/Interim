@@ -48,14 +48,18 @@ public class TridentPlace {
       final PageRect      place     = frame();
       final double        left      = Math.max(place.minX(), _alto.base().maxX());
       final PageRect      shown     = new PageRect(left, place.minY(), place.maxX() - left, place.height());
+      final PageRect      glass     = DeviceDrawing.of(DeviceKind.TRIDENT_T300).glassIn(place);
+      final double        glassLeft = Math.max(glass.minX(), left);
+      final PageRect      inSight   = new PageRect(glassLeft, glass.minY(), glass.maxX() - glassLeft, glass.height());
       final DeviceLetters letters   = DeviceLetters.fitting(trident.name(), TridentPlace.WIDEST_NAME * _unit, TridentPlace.NAME_SIZE);
       final double        nameWidth = letters.widthOf(trident.name());
       final double        nameLeft  = Math.min(shown.midX() - nameWidth / 2, _right - nameWidth);
       return new DrawnDevice(trident, shown,
-            new PageRect(nameLeft, place.maxY() - TridentPlace.NAME_ABOVE * _unit - letters.height() / 2, nameWidth, letters.height()));
+            new PageRect(nameLeft, place.maxY() - TridentPlace.NAME_ABOVE * _unit - letters.height() / 2, nameWidth, letters.height()),
+            PackLabel.on(inSight, trident.pack()));
    }
 
-   public final List<DrawnBox> boxes() {
+   public final List<DrawnBox> boxes(DeviceState state) {
       final PageRect      place = frame();
       final double        from  = _alto.base().maxX();
       ArrayList<DrawnBox> boxes = new ArrayList<>();
@@ -65,7 +69,7 @@ public class TridentPlace {
                0, DrawingColors.WHITE, 0));
          boxes.add(new DrawnBox(wire, 0, DrawingColors.INK, 0));
       }
-      for (final DrawnBox box : DeviceDrawing.of(DeviceKind.TRIDENT_T300).boxesIn(place)) {
+      for (final DrawnBox box : DeviceDrawing.of(DeviceKind.TRIDENT_T300, state).boxesIn(place)) {
          boxes.add(box);
       }
       return boxes;

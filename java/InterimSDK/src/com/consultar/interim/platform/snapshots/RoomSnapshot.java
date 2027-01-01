@@ -99,7 +99,8 @@ public class RoomSnapshot {
       if (!run.isOnUDPCable() || room.size() != 1 || _machines.size() != 1) {
          return room;
       }
-      return new Room(run.onHostAddress(HostAddress.of(_machines.get(0).hardware().hostAddress()))).withSnapshots(room.snapshots());
+      return new Room(run.onHostAddress(HostAddress.of(_machines.get(0).hardware().hostAddress()))).withSnapshots(room.snapshots())
+            .withSetup(room.setup());
    }
 
    private boolean isOnlyOneOnItsAddress(int machine) {

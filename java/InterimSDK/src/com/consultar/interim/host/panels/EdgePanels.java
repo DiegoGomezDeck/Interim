@@ -5,13 +5,13 @@ import java.util.TreeMap;
 
 public class EdgePanels {
 
-   private static final double OVERLAY_GRIP    = 18;
    private static final double GAP_BEFORE_KEYS = 4;
 
    private TreeMap<Edge, Double>  _thickness = new TreeMap<>();
    private TreeMap<Edge, Edge>    _sides     = new TreeMap<>();
    private TreeMap<Edge, Boolean> _open      = new TreeMap<>();
    private TreeMap<Edge, Boolean> _overlays  = new TreeMap<>();
+   private TreeMap<Edge, Boolean> _held      = new TreeMap<>();
 
    private PageRect roomFor(Edge edge, final PageRect page) {
       if (!isOpen(edge) && sideOf(edge) == Edge.BOTTOM) {
@@ -31,6 +31,10 @@ public class EdgePanels {
       return room;
    }
 
+   private boolean takesRoom(Edge edge) {
+      return !isOverlay(edge) || (_held.containsKey(edge) && _held.get(edge));
+   }
+
    private double gripOf(Edge edge) {
       return isOverlay(edge) ? EdgePanels.OVERLAY_GRIP : EdgePanels.GRIP;
    }
@@ -39,7 +43,8 @@ public class EdgePanels {
       return isOverlay(edge) ? 0 : EdgePanels.GAP_BEFORE_KEYS;
    }
 
-   public static final double GRIP = 14;
+   public static final double GRIP         = 14;
+   public static final double OVERLAY_GRIP = 18;
 
    public final void add(Edge edge, double thickness) {
       _thickness.put(edge, thickness);
@@ -86,6 +91,18 @@ public class EdgePanels {
       _open.remove(edge);
    }
 
+   public final void hold(Edge edge, boolean besideTheRoom) {
+      _held.put(edge, besideTheRoom);
+   }
+
+   public final void release(Edge edge) {
+      _held.remove(edge);
+   }
+
+   public final boolean holdsAny() {
+      return !_held.isEmpty();
+   }
+
    public final PageRect frameIn(Edge edge, final PageRect page) {
       final PanelEdge panelEdge = PanelEdge.of(sideOf(edge));
       final PageRect  room      = roomFor(edge, page);
@@ -98,7 +115,7 @@ public class EdgePanels {
       for (final Map.Entry<Edge, Double> edgeAndThickness : _thickness.entrySet()) {
          final Edge   edge      = edgeAndThickness.getKey();
          final double thickness = edgeAndThickness.getValue();
-         if (isOpen(edge) && !isOverlay(edge)) {
+         if (isOpen(edge) && takesRoom(edge)) {
             free = PanelEdge.of(sideOf(edge)).remainderOf(free, thickness);
          }
       }

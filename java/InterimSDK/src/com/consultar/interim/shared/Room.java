@@ -22,6 +22,24 @@ public class Room {
    private final ArrayList<RoomMachine>   _machines;
    private final ArrayList<RoomLane>      _lanes;
    private final ArrayList<NamedSnapshot> _snapshots;
+   private final SetupValues              _setup;
+
+   private Room(final String name, final String description, final String help, final String screenshot, boolean featured, final List<String> topics,
+                final String backportLabel, final String entry, final List<RoomMachine> machines, final List<NamedSnapshot> snapshots,
+                final SetupValues setup) {
+      _name          = name;
+      _description   = description;
+      _help          = help;
+      _screenshot    = Room.screenshotOf(screenshot, machines);
+      _featured      = featured;
+      _topics        = new ArrayList<>(topics);
+      _backportLabel = backportLabel;
+      _entry         = entry;
+      _machines      = new ArrayList<>(machines);
+      _lanes         = new ArrayList<>(Room.lanesOf(machines));
+      _snapshots     = new ArrayList<>(snapshots);
+      _setup         = setup;
+   }
 
    private static String screenshotOf(final String screenshot, final List<RoomMachine> machines) {
       if (!screenshot.isEmpty()) {
@@ -65,17 +83,7 @@ public class Room {
 
    public Room(final String name, final String description, final String help, final String screenshot, boolean featured, final List<String> topics,
                final String backportLabel, final String entry, final List<RoomMachine> machines, final List<NamedSnapshot> snapshots) {
-      _name          = name;
-      _description   = description;
-      _help          = help;
-      _screenshot    = Room.screenshotOf(screenshot, machines);
-      _featured      = featured;
-      _topics        = new ArrayList<>(topics);
-      _backportLabel = backportLabel;
-      _entry         = entry;
-      _machines      = new ArrayList<>(machines);
-      _lanes         = new ArrayList<>(Room.lanesOf(machines));
-      _snapshots     = new ArrayList<>(snapshots);
+      this(name, description, help, screenshot, featured, topics, backportLabel, entry, machines, snapshots, new SetupValues());
    }
 
    public Room(final Run run) {
@@ -90,6 +98,7 @@ public class Room {
       _machines      = new ArrayList<>(Room.oneMachineOn(run));
       _lanes         = new ArrayList<>(Room.lanesOf(_machines));
       _snapshots     = new ArrayList<>();
+      _setup         = new SetupValues();
    }
 
    public final String name() {
@@ -142,7 +151,7 @@ public class Room {
    }
 
    public final Room withBackportLabel(final String backportLabel) {
-      return new Room(_name, _description, _help, _screenshot, _featured, _topics, backportLabel, _entry, _machines, _snapshots);
+      return new Room(_name, _description, _help, _screenshot, _featured, _topics, backportLabel, _entry, _machines, _snapshots, _setup);
    }
 
    public final String entry() {
@@ -150,7 +159,7 @@ public class Room {
    }
 
    public final Room withEntry(final String entry) {
-      return new Room(_name, _description, _help, _screenshot, _featured, _topics, _backportLabel, entry, _machines, _snapshots);
+      return new Room(_name, _description, _help, _screenshot, _featured, _topics, _backportLabel, entry, _machines, _snapshots, _setup);
    }
 
    public final int size() {
@@ -179,7 +188,15 @@ public class Room {
    }
 
    public final Room withSnapshots(final List<NamedSnapshot> snapshots) {
-      return new Room(_name, _description, _help, _screenshot, _featured, _topics, _backportLabel, _entry, _machines, snapshots);
+      return new Room(_name, _description, _help, _screenshot, _featured, _topics, _backportLabel, _entry, _machines, snapshots, _setup);
+   }
+
+   public final SetupValues setup() {
+      return _setup;
+   }
+
+   public final Room withSetup(final SetupValues setup) {
+      return new Room(_name, _description, _help, _screenshot, _featured, _topics, _backportLabel, _entry, _machines, _snapshots, setup);
    }
 
    public final List<String> missingPacksIn(final String restricted, ResourceFiles files) {

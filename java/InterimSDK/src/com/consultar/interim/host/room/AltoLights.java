@@ -70,6 +70,8 @@ public class AltoLights {
          return AltoLights.AUDIO_DAC;
       case LOUDSPEAKER:
          return AltoLights.LOUDSPEAKER;
+      case FIRST_DIABLO:
+         return AltoLights.FIRST_DIABLO;
       case SECOND_DIABLO:
          return AltoLights.SECOND_DIABLO;
       case TRIDENT_T80:

@@ -96,6 +96,29 @@ public class RoomWiring {
       return _devices.get(SharedConversions.toIndex(machine));
    }
 
+   public final boolean hasFirstPack(int machine) {
+      if (machine >= machines()) {
+         return false;
+      }
+      for (final AltoDevice device : devicesOf(machine)) {
+         if (device.isOfEveryAlto()) {
+            return true;
+         }
+      }
+      return false;
+   }
+
+   public final AltoDevice firstDriveOf(int machine) {
+      if (machine < machines()) {
+         for (final AltoDevice device : devicesOf(machine)) {
+            if (device.isOfEveryAlto()) {
+               return device;
+            }
+         }
+      }
+      return new AltoDevice(DeviceKind.FIRST_DIABLO, "Diablo");
+   }
+
    public final boolean hasDover(int machine) {
       for (final AltoDevice device : devicesOf(machine)) {
          if (device.kind() == DeviceKind.DOVER) {

@@ -35,6 +35,9 @@ public class EdgeSwipe {
    }
 
    public final PanelChange changeOf(final EdgePanels panels, final PageRect page) {
+      if (panels.holdsAny()) {
+         return PanelChange.none();
+      }
       for (final Edge edge : GlobalMembersEdgeSwipe.EDGES) {
          if (showsPanelOf(edge, panels, page)) {
             return PanelChange.show(edge);

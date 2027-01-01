@@ -12,12 +12,14 @@ public class DeviceDrawing {
    private ArrayList<DrawnBox> _boxes;
    private PageRect            _lamp;
    private PagePoint           _soundSource;
+   private PageRect            _glass;
 
    private DeviceDrawing(final PageSize size) {
       _size        = size;
       _boxes       = new ArrayList<>();
       _lamp        = new PageRect(0, 0, 0, 0);
       _soundSource = new PagePoint(size.width() / 2, size.height() / 2);
+      _glass       = new PageRect(0, 0, 0, 0);
    }
 
    private static DeviceDrawing audioDAC() {
@@ -40,7 +42,7 @@ public class DeviceDrawing {
       return drawing;
    }
 
-   private static DeviceDrawing dover() {
+   private static DeviceDrawing dover(DeviceState state) {
       DeviceDrawing drawing = new DeviceDrawing(new PageSize(1987, 1054));
       drawing.add(new PageRect(390, 740, 1180, 300), 4, GlobalMembersDeviceDrawing.GREY, GlobalMembersDeviceDrawing.OUTLINE);
       drawing.add(new PageRect(260, 95, 1400, 665), 8, GlobalMembersDeviceDrawing.METAL, GlobalMembersDeviceDrawing.OUTLINE);
@@ -49,8 +51,8 @@ public class DeviceDrawing {
       drawing.add(new PageRect(248, 60, 1424, 70), 8, GlobalMembersDeviceDrawing.METAL, GlobalMembersDeviceDrawing.OUTLINE);
       drawing.add(new PageRect(1390, 0, 250, 62), 8, GlobalMembersDeviceDrawing.METAL, GlobalMembersDeviceDrawing.OUTLINE);
       drawing.add(new PageRect(1420, 18, 110, 26), 3, GlobalMembersDeviceDrawing.CHARCOAL, 0);
-      drawing.add(new PageRect(1550, 20, 22, 22), 3, GlobalMembersDeviceDrawing.GREEN, GlobalMembersDeviceDrawing.THIN);
-      drawing.add(new PageRect(1582, 20, 22, 22), 3, GlobalMembersDeviceDrawing.RED, GlobalMembersDeviceDrawing.THIN);
+      drawing.addOwnLamp(new PageRect(1550, 20, 22, 22), 3, GlobalMembersDeviceDrawing.GREEN, state == DeviceState.READY);
+      drawing.addOwnLamp(new PageRect(1582, 20, 22, 22), 3, GlobalMembersDeviceDrawing.RED, false);
       drawing.addBoxOfTheSheets();
       drawing.addBoxOfTheBlankPaper();
       return drawing;
@@ -59,9 +61,6 @@ public class DeviceDrawing {
    private static DeviceDrawing hyType() {
       DeviceDrawing drawing = new DeviceDrawing(new PageSize(597, 302));
       drawing.add(new PageRect(150, 0, 300, 150), 2, GlobalMembersDeviceDrawing.KEY, GlobalMembersDeviceDrawing.THIN);
-      for (int line = 0; line < 3; line++) {
-         drawing.add(new PageRect(190, 24 + line * 24, line == 1 ? 170 : 220, 6), 0, GlobalMembersDeviceDrawing.GREY, 0);
-      }
       drawing.add(new PageRect(20, 96, 560, 34), 14, GlobalMembersDeviceDrawing.CHARCOAL, GlobalMembersDeviceDrawing.OUTLINE);
       drawing.add(new PageRect(0, 112, 597, 190), 18, GlobalMembersDeviceDrawing.CREAM, GlobalMembersDeviceDrawing.OUTLINE);
       drawing.add(new PageRect(60, 128, 477, 46), 6, GlobalMembersDeviceDrawing.CHARCOAL, GlobalMembersDeviceDrawing.THIN);
@@ -72,7 +71,7 @@ public class DeviceDrawing {
       return drawing;
    }
 
-   private static DeviceDrawing diablo() {
+   private static DeviceDrawing diablo(DeviceState state) {
       DeviceDrawing drawing = new DeviceDrawing(new PageSize(474, 134));
       drawing.add(new PageRect(0, 0, 474, 134), 3, GlobalMembersDeviceDrawing.CHARCOAL, GlobalMembersDeviceDrawing.OUTLINE);
       drawing.add(new PageRect(0, 0, 20, 134), 2, GlobalMembersDeviceDrawing.METAL, GlobalMembersDeviceDrawing.THIN);
@@ -84,38 +83,43 @@ public class DeviceDrawing {
       drawing.add(new PageRect(42, 110, 30, 14), 4, GlobalMembersDeviceDrawing.KEY, GlobalMembersDeviceDrawing.THIN);
       drawing.add(new PageRect(100, 111, 62, 12), 1, DrawingColors.PLATE, GlobalMembersDeviceDrawing.THIN);
       drawing.add(new PageRect(105, 113, 8, 8), 4, GlobalMembersDeviceDrawing.RED, 0);
-      drawing.add(new PageRect(324, 107, 20, 18), 2, DrawingColors.WHITE, GlobalMembersDeviceDrawing.THIN);
-      drawing.add(new PageRect(352, 107, 20, 18), 2, GlobalMembersDeviceDrawing.YELLOW, GlobalMembersDeviceDrawing.THIN);
-      drawing.add(new PageRect(380, 107, 20, 18), 2, GlobalMembersDeviceDrawing.RED, GlobalMembersDeviceDrawing.THIN);
-      drawing.add(new PageRect(408, 107, 20, 18), 2, GlobalMembersDeviceDrawing.RED, GlobalMembersDeviceDrawing.THIN);
+      drawing.addOwnLamp(new PageRect(324, 107, 20, 18), 2, DrawingColors.WHITE, state == DeviceState.EMPTY);
+      drawing.addOwnLamp(new PageRect(352, 107, 20, 18), 2, GlobalMembersDeviceDrawing.YELLOW, state == DeviceState.READY);
+      drawing.addOwnLamp(new PageRect(380, 107, 20, 18), 2, DrawingColors.ORANGE, false);
+      drawing.addOwnLamp(new PageRect(408, 107, 20, 18), 2, GlobalMembersDeviceDrawing.RED, state != DeviceState.OFF);
       drawing.addLamp(new PagePoint(243, 117), 9);
+      drawing.addGlass(new PageRect(20, 45, 434, 45));
       return drawing;
    }
 
-   private static DeviceDrawing tridentT80() {
+   private static DeviceDrawing tridentT80(DeviceState state) {
       DeviceDrawing drawing = new DeviceDrawing(new PageSize(452, 267));
       drawing.add(new PageRect(0, 0, 452, 267), 6, GlobalMembersDeviceDrawing.CHARCOAL, GlobalMembersDeviceDrawing.OUTLINE);
       drawing.add(new PageRect(8, 8, 436, 42), 3, GlobalMembersDeviceDrawing.BLUE, GlobalMembersDeviceDrawing.THIN);
       drawing.add(new PageRect(16, 64, 420, 192), 5, GlobalMembersDeviceDrawing.CREAM, GlobalMembersDeviceDrawing.THIN);
       drawing.add(new PageRect(28, 76, 396, 168), 3, GlobalMembersDeviceDrawing.BLUE, GlobalMembersDeviceDrawing.THIN);
       drawing.addButtons(new PageRect(50, 18, 20, 20), 24);
+      drawing.addOwnLamp(new PageRect(310, 18, 20, 20), 1, GlobalMembersDeviceDrawing.GREEN, state == DeviceState.READY);
       drawing.add(new PageRect(350, 18, 20, 20), 1, GlobalMembersDeviceDrawing.INK, GlobalMembersDeviceDrawing.THIN);
       drawing.add(new PageRect(390, 18, 20, 20), 1, GlobalMembersDeviceDrawing.INK, GlobalMembersDeviceDrawing.THIN);
       drawing.addLamp(new PagePoint(250, 29), 11);
+      drawing.addGlass(new PageRect(28, 76, 396, 168));
       return drawing;
    }
 
-   private static DeviceDrawing tridentT300() {
+   private static DeviceDrawing tridentT300(DeviceState state) {
       DeviceDrawing drawing = new DeviceDrawing(new PageSize(507, 914));
       drawing.add(new PageRect(26, 870, 455, 44), 2, GlobalMembersDeviceDrawing.CHARCOAL, GlobalMembersDeviceDrawing.OUTLINE);
       drawing.add(new PageRect(6, 120, 495, 760), 6, GlobalMembersDeviceDrawing.CREAM, GlobalMembersDeviceDrawing.OUTLINE);
       drawing.add(new PageRect(0, 0, 507, 124), 14, GlobalMembersDeviceDrawing.BLUE, GlobalMembersDeviceDrawing.OUTLINE);
       drawing.add(new PageRect(30, 150, 447, 300), 4, GlobalMembersDeviceDrawing.BLUE, GlobalMembersDeviceDrawing.THIN);
       drawing.addButtons(new PageRect(56, 80, 26, 26), 34);
+      drawing.addOwnLamp(new PageRect(214, 80, 26, 26), 1, GlobalMembersDeviceDrawing.GREEN, state == DeviceState.READY);
       for (int vent = 0; vent < 8; vent++) {
          drawing.add(new PageRect(66, 500 + vent * 40, 375, 14), 0, GlobalMembersDeviceDrawing.INK, 0);
       }
       drawing.addLamp(new PagePoint(440, 62), 22);
+      drawing.addGlass(new PageRect(30, 150, 447, 300));
       return drawing;
    }
 
@@ -123,8 +127,16 @@ public class DeviceDrawing {
       _boxes.add(new DrawnBox(rect, corner, color, edge));
    }
 
+   private void addOwnLamp(final PageRect rect, double corner, int color, boolean isLit) {
+      add(rect, corner, isLit ? color : DrawingColors.unlit(color), GlobalMembersDeviceDrawing.THIN);
+   }
+
    private void addLamp(final PagePoint centre, double radius) {
       _lamp = new PageRect(centre.x() - radius, centre.y() - radius, 2 * radius, 2 * radius);
+   }
+
+   private void addGlass(final PageRect glass) {
+      _glass = glass;
    }
 
    private void addKnobs(final PageRect first, double pitch, int count, int color) {
@@ -162,6 +174,10 @@ public class DeviceDrawing {
    public static final double LEAST_LAMP = 6.4;
 
    public static DeviceDrawing of(DeviceKind kind) {
+      return DeviceDrawing.of(kind, DeviceState.READY);
+   }
+
+   public static DeviceDrawing of(DeviceKind kind, DeviceState state) {
       switch (kind) {
       case AUDIO_DAC:
          return DeviceDrawing.audioDAC();
@@ -169,16 +185,17 @@ public class DeviceDrawing {
          return DeviceDrawing.loudspeaker();
       case HYTYPE:
          return DeviceDrawing.hyType();
+      case FIRST_DIABLO:
       case SECOND_DIABLO:
-         return DeviceDrawing.diablo();
+         return DeviceDrawing.diablo(state);
       case TRIDENT_T80:
-         return DeviceDrawing.tridentT80();
+         return DeviceDrawing.tridentT80(state);
       case TRIDENT_T300:
-         return DeviceDrawing.tridentT300();
+         return DeviceDrawing.tridentT300(state);
       case DOVER:
-         return DeviceDrawing.dover();
+         return DeviceDrawing.dover(state);
       }
-      return DeviceDrawing.dover();
+      return DeviceDrawing.dover(state);
    }
 
    public final PageSize size() {
@@ -205,6 +222,12 @@ public class DeviceDrawing {
       final double scale = frame.width() / _size.width();
       final double side  = Math.max(DeviceDrawing.LEAST_LAMP, _lamp.width() * scale);
       return new PageRect(frame.minX() + _lamp.midX() * scale - side / 2, frame.minY() + _lamp.midY() * scale - side / 2, side, side);
+   }
+
+   public final PageRect glassIn(final PageRect frame) {
+      final double scale = frame.width() / _size.width();
+      return new PageRect(frame.minX() + _glass.minX() * scale, frame.minY() + _glass.minY() * scale, _glass.width() * scale,
+            _glass.height() * scale);
    }
 
    public final PagePoint soundSourceIn(final PageRect frame) {

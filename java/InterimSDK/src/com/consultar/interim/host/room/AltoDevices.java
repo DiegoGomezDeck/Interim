@@ -7,10 +7,24 @@ import java.util.List;
 
 public class AltoDevices {
 
+   private static boolean endsWith(final String model, final String pack) {
+      return pack.length() >= model.length() && pack.startsWith(model, pack.length() - model.length());
+   }
+
+   private static String nameOf(final String pack) {
+      final String file = pack.substring(pack.lastIndexOf('/') + 1);
+      return file.substring(0, 0 + file.lastIndexOf('.'));
+   }
+
+   private static AltoDevice diabloWith(final String pack, DeviceKind kind) {
+      return new AltoDevice(kind, AltoDevices.endsWith(GlobalMembersAltoDevices.DIABLO_44, pack) ? "Diablo 44" : "Diablo 31", 0,
+            AltoDevices.nameOf(pack));
+   }
+
    private static AltoDevice tridentWith(final String pack, int drive) {
-      final boolean isT300 = pack.length() >= GlobalMembersAltoDevices.T300.length()
-            && pack.startsWith(GlobalMembersAltoDevices.T300, pack.length() - GlobalMembersAltoDevices.T300.length());
-      return isT300 ? new AltoDevice(DeviceKind.TRIDENT_T300, "Trident T-300", drive) : new AltoDevice(DeviceKind.TRIDENT_T80, "Trident T-80", drive);
+      return AltoDevices.endsWith(GlobalMembersAltoDevices.T300, pack)
+            ? new AltoDevice(DeviceKind.TRIDENT_T300, "Trident T-300", drive, AltoDevices.nameOf(pack))
+            : new AltoDevice(DeviceKind.TRIDENT_T80, "Trident T-80", drive, AltoDevices.nameOf(pack));
    }
 
    public static List<AltoDevice> of(final Run run) {
@@ -27,8 +41,11 @@ public class AltoDevices {
       if (run.printsOnHyType()) {
          devices.add(new AltoDevice(DeviceKind.HYTYPE, "HyType"));
       }
+      if (run.hasDrive0()) {
+         devices.add(AltoDevices.diabloWith(run.drive0(), DeviceKind.FIRST_DIABLO));
+      }
       if (run.hasDrive1()) {
-         devices.add(new AltoDevice(DeviceKind.SECOND_DIABLO, "Second Diablo"));
+         devices.add(AltoDevices.diabloWith(run.drive1(), DeviceKind.SECOND_DIABLO));
       }
       final List<String> tridents = run.tridents();
       for (int drive = 0; drive < tridents.size(); drive++) {

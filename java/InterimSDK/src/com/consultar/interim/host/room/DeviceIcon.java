@@ -86,6 +86,7 @@ public class DeviceIcon {
          return DeviceIcon.dover();
       case HYTYPE:
          return DeviceIcon.hyType();
+      case FIRST_DIABLO:
       case SECOND_DIABLO:
          return DeviceIcon.diablo();
       case TRIDENT_T80:

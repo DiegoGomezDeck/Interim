@@ -40,6 +40,13 @@ public class HyTypeWork {
       _isAtWork = true;
    }
 
+   public final void recover(final List<HyTypeStrike> strikes) {
+      for (final HyTypeStrike strike : strikes) {
+         _strikes.add(strike);
+      }
+      _hasNewSheet = !strikes.isEmpty();
+   }
+
    public final void startFrame() {
       _strikes.clear();
       _hasNewSheet = false;
@@ -52,6 +59,10 @@ public class HyTypeWork {
 
    public final boolean hasNewSheet() {
       return _hasNewSheet;
+   }
+
+   public final boolean isToShow() {
+      return _isAtWork || _hasNewSheet;
    }
 
    public final double across() {

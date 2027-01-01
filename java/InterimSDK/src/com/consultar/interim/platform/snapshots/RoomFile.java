@@ -2,6 +2,8 @@ package com.consultar.interim.platform.snapshots;
 
 import com.consultar.interim.shared.Room;
 import com.consultar.interim.shared.RoomJSON;
+import com.consultar.interim.shared.SetupJSON;
+import com.consultar.interim.shared.SetupValues;
 import java.util.Objects;
 
 public class RoomFile {
@@ -57,6 +59,10 @@ public class RoomFile {
 
    public final Room room() {
       return RoomJSON.read(RoomFile.nameIn(_demo), _json);
+   }
+
+   public final RoomFile withSetup(final SetupValues setup) {
+      return new RoomFile(_demo, SetupJSON.putIn(_json, setup));
    }
 
    public void dispose() {

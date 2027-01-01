@@ -4,6 +4,7 @@ import com.consultar.interim.host.panels.PagePoint;
 import com.consultar.interim.host.panels.PageRect;
 import com.consultar.interim.host.panels.PageSize;
 import com.consultar.interim.host.screen.ScreenScaling;
+import com.consultar.interim.shared.SharedConversions;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,9 +25,19 @@ public class RoomStage {
    private RoomWiring         _wiring;
    private boolean            _showsWiring;
    private AltoPortrait       _portrait;
+   private ArrayList<Boolean> _power;
 
    private boolean isRoomOfOne() {
       return _machines == 1;
+   }
+
+   private DeviceState stateOfTheDevicesOf(int machine) {
+      return _power.get(SharedConversions.toIndex(machine)) ? DeviceState.READY : DeviceState.OFF;
+   }
+
+   private DeviceState stateOfTheFirstDriveOf(int machine) {
+      final DeviceState state = stateOfTheDevicesOf(machine);
+      return state == DeviceState.READY && !_wiring.hasFirstPack(machine) ? DeviceState.EMPTY : state;
    }
 
    private boolean hasMachine(int machine) {
@@ -97,6 +108,19 @@ public class RoomStage {
 
    private static boolean hasDover(final RoomWiring wiring, int machine) {
       return wiring.hasDrawnDevices() && wiring.hasDover(machine);
+   }
+
+   private List<AltoDevice> firstDrivesDrawnIn(AltoPortrait portrait, final RoomWiring wiring, int machine) {
+      ArrayList<AltoDevice> devices = new ArrayList<>();
+      if (_portrait != portrait || !wiring.hasDrawnDevices()) {
+         return devices;
+      }
+      for (final AltoDevice device : wiring.devicesOf(machine)) {
+         if (device.isOfEveryAlto()) {
+            devices.add(device);
+         }
+      }
+      return devices;
    }
 
    private boolean isOnTheFloor(final AltoDevice device) {
@@ -187,6 +211,9 @@ public class RoomStage {
             lights.add(new DeviceLight(machine, AltoLights.FIRST_DIABLO,
                   DeviceDrawing.of(DeviceKind.SECOND_DIABLO).lampIn(AltoDrawing.firstDriveIn(frames.base(), !cabinet.isEmpty()))));
          }
+         for (final AltoDevice device : firstDrivesDrawnIn(AltoPortrait.WITH_KEYBOARD, wiring, machine)) {
+            lights.add(new DeviceLight(machine, AltoLights.indexOf(device), new DriveUnderTheDesk(frames, device).lamp()));
+         }
          for (final AltoDevice device : cabinet) {
             RoomStage.addLightOf(device, machine, AltoDrawing.secondDriveIn(frames.base()), covers, lights);
          }
@@ -209,8 +236,14 @@ public class RoomStage {
       for (final AltoDevice device : devicesOnTheFloorOf(wiring, machine)) {
          devices.add(new TridentPlace(frames).drawn(device));
       }
+      for (final AltoDevice device : firstDrivesDrawnIn(AltoPortrait.WHOLE, wiring, machine)) {
+         devices.add(DrawnDevice.namedInside(device, AltoDrawing.firstDriveIn(frames.base(), !devicesInTheCabinetOf(machine).isEmpty())));
+      }
       for (final AltoDevice device : devicesInTheCabinetOf(machine)) {
          devices.add(DrawnDevice.namedInside(device, AltoDrawing.secondDriveIn(frames.base())));
+      }
+      for (final AltoDevice device : firstDrivesDrawnIn(AltoPortrait.WITH_KEYBOARD, wiring, machine)) {
+         devices.add(new DriveUnderTheDesk(frames, device).drawn());
       }
       if (RoomStage.hasDover(wiring, machine)) {
          devices.add(doverPlaceOf(frames).drawn(GlobalMembersRoomStage.DOVER));
@@ -249,7 +282,11 @@ public class RoomStage {
          }
          if (_portrait == AltoPortrait.WHOLE) {
             places.add(HelpPlace
-                  .firstDriveAt(AltoDrawing.firstDriveIn(frames.base(), wiring.hasDrawnDevices() && !devicesInTheCabinetOf(machine).isEmpty())));
+                  .deviceAt(_wiring.firstDriveOf(machine), machine,
+                            AltoDrawing.firstDriveIn(frames.base(), wiring.hasDrawnDevices() && !devicesInTheCabinetOf(machine).isEmpty())));
+         }
+         for (final AltoDevice device : firstDrivesDrawnIn(AltoPortrait.WITH_KEYBOARD, wiring, machine)) {
+            places.add(HelpPlace.driveUnderTheDesk(new DriveUnderTheDesk(frames, device).drawn(), frames.body()));
          }
          places.add(HelpPlace.mouseIn(frames.body()));
          places.add(HelpPlace.keyboardIn(frames.body()));
@@ -406,6 +443,10 @@ public class RoomStage {
       _wiring          = RoomWiring.none();
       _showsWiring     = true;
       _portrait        = AltoPortrait.SCREEN;
+      _power           = new ArrayList<>();
+      for (int machine = 0; machine < machines; machine++) {
+         _power.add(true);
+      }
    }
 
    // public RoomStage(final RoomStage unused1) { /* no implementation */ }
@@ -443,6 +484,10 @@ public class RoomStage {
       _showsWiring = shown;
    }
 
+   public final void showPower(int machine, boolean isOn) {
+      _power.set(SharedConversions.toIndex(machine), isOn);
+   }
+
    public final void drawAltosAs(AltoPortrait portrait) {
       _portrait = portrait;
    }
@@ -468,18 +513,19 @@ public class RoomStage {
       final boolean         isWired = wiring.hasDrawnDevices();
       for (int machine : placed.machines()) {
          if (RoomStage.hasDover(wiring, machine)) {
-            RoomStage.addWithShadows(doverPlaceOf(placed.framesOf(machine)).boxes(), placed.framesOf(machine), boxes);
+            RoomStage.addWithShadows(doverPlaceOf(placed.framesOf(machine)).boxes(stateOfTheDevicesOf(machine)), placed.framesOf(machine), boxes);
          }
          if (!devicesOnTheFloorOf(wiring, machine).isEmpty()) {
-            RoomStage.addWithShadows(new TridentPlace(placed.framesOf(machine)).boxes(), placed.framesOf(machine), boxes);
+            RoomStage.addWithShadows(new TridentPlace(placed.framesOf(machine)).boxes(stateOfTheDevicesOf(machine)), placed.framesOf(machine), boxes);
          }
       }
       for (int machine : placed.machines()) {
          final AltoFrames     frames = placed.framesOf(machine);
-         List<DrawnBox>       pieces = AltoDrawing.of(_portrait, _page.alto(), isWired && !devicesInTheCabinetOf(machine).isEmpty())
+         List<DrawnBox>       pieces = AltoDrawing
+               .of(_portrait, _page.alto(), isWired && !devicesInTheCabinetOf(machine).isEmpty(), stateOfTheFirstDriveOf(machine))
                .boxesIn(frames.body());
          final List<DrawnBox> rack   = new DeviceRack(frames.monitor(), isWired ? devicesOnTheRackOf(machine) : new ArrayList<>(), _page.rect())
-               .boxes();
+               .boxes(stateOfTheDevicesOf(machine));
          pieces.addAll(rack);
          RoomStage.addWithShadows(pieces, frames, boxes);
       }

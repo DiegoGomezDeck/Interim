@@ -18,6 +18,12 @@ public class DeviceRack {
    private static final double LARGEST_NAME      = 12;
    private static final double ABOVE_A_NAME      = 1;
    private static final double MOST_FOR_NAMES    = 0.85;
+   private static final double WIRE              = 2;
+   private static final double HALO              = 1;
+   private static final double WIRE_ABOVE        = 14;
+   private static final double WIRE_IN_A_DEVICE  = 8;
+   private static final double WIRE_IN_A_SHELF   = 2;
+   private static final double INTO_THE_MONITOR  = 2;
 
    private PageRect              _monitor;
    private PageRect              _page;
@@ -100,11 +106,36 @@ public class DeviceRack {
       return height;
    }
 
+   private double leftOfTheWire() {
+      final List<DrawnDevice> placed = devices();
+      return isFurniture() ? left() + DeviceRack.WIRE_IN_A_SHELF * _unit : placed.get(0).frame().minX() + DeviceRack.WIRE_IN_A_DEVICE * _unit;
+   }
+
+   private double topOfTheWire() {
+      final double top = bottom() - heightOfAll();
+      return Math.max(_monitor.minY() + DeviceRack.HALO, top - DeviceRack.WIRE_ABOVE * _unit);
+   }
+
+   private List<PageRect> placesOfTheWires() {
+      final List<DrawnDevice> placed = devices();
+      final double            from   = _monitor.maxX() - DeviceRack.INTO_THE_MONITOR;
+      final double            wire   = leftOfTheWire();
+      final double            top    = topOfTheWire();
+      ArrayList<PageRect>     places = new ArrayList<>();
+      places.add(new PageRect(from, top, wire + DeviceRack.WIRE - from, DeviceRack.WIRE));
+      places.add(new PageRect(wire, top, DeviceRack.WIRE, placed.get(placed.size() - 1).frame().midY() - top));
+      for (final DrawnDevice device : placed) {
+         places.add(new PageRect(wire, device.frame().midY(), device.frame().midX() - wire, DeviceRack.WIRE));
+      }
+      return places;
+   }
+
    private DrawnDevice placedOver(final AltoDevice device, double floor) {
       final double   width  = widthOf(device) * _scale;
       final double   height = heightOf(device) * _scale;
       final PageRect frame  = new PageRect(left() + (DeviceRack.WIDTH * _unit - width) / 2, floor - height, width, height);
-      return new DrawnDevice(device, frame, nameUnder(frame, device.name()));
+      return new DrawnDevice(device, frame, nameUnder(frame, device.name()),
+            PackLabel.on(DeviceDrawing.of(device.kind()).glassIn(frame), device.pack()));
    }
 
    public DeviceRack(final PageRect monitor, final List<AltoDevice> devices, final PageRect page) {
@@ -132,18 +163,37 @@ public class DeviceRack {
       return placed;
    }
 
-   public final List<DrawnBox> boxes() {
+   public final List<DrawnBox> wires() {
+      ArrayList<DrawnBox> wires = new ArrayList<>();
+      if (_devices.isEmpty()) {
+         return wires;
+      }
+      final List<PageRect> places = placesOfTheWires();
+      for (final PageRect wire : places) {
+         wires.add(new DrawnBox(new PageRect(wire.minX() - DeviceRack.HALO, wire.minY() - DeviceRack.HALO, wire.width() + 2 * DeviceRack.HALO,
+               wire.height() + 2 * DeviceRack.HALO), 0, DrawingColors.WHITE, 0));
+      }
+      for (final PageRect wire : places) {
+         wires.add(new DrawnBox(wire, 0, DrawingColors.INK, 0));
+      }
+      return wires;
+   }
+
+   public final List<DrawnBox> boxes(DeviceState state) {
       ArrayList<DrawnBox> boxes = new ArrayList<>();
       if (isFurniture()) {
          boxes.add(new DrawnBox(new PageRect(left(), bottom() - heightOfAll(), DeviceRack.WIDTH * _unit, heightOfAll()), 3 * _unit,
                DrawingColors.SHADE, GlobalMembersDeviceRack.OUTLINE));
+      }
+      for (final DrawnBox wire : wires()) {
+         boxes.add(wire);
       }
       for (final DrawnDevice device : devices()) {
          if (isFurniture()) {
             boxes.add(new DrawnBox(new PageRect(left(), device.frame().maxY(), DeviceRack.WIDTH * _unit, DeviceRack.SHELF * _unit), 0,
                   DrawingColors.INK, 0));
          }
-         for (final DrawnBox box : DeviceDrawing.of(device.device().kind()).boxesIn(device.frame())) {
+         for (final DrawnBox box : DeviceDrawing.of(device.device().kind(), state).boxesIn(device.frame())) {
             boxes.add(box);
          }
       }

@@ -132,12 +132,12 @@ public class DoverPlace {
             nameIn(place));
    }
 
-   public final List<DrawnBox> boxes() {
+   public final List<DrawnBox> boxes(DeviceState state) {
       final PageRect      place = frame();
       final double        cut   = lastShown();
       ArrayList<DrawnBox> boxes = new ArrayList<>();
       addWireTo(place, boxes);
-      for (final DrawnBox box : DeviceDrawing.of(DeviceKind.DOVER).boxesIn(place)) {
+      for (final DrawnBox box : DeviceDrawing.of(DeviceKind.DOVER, state).boxesIn(place)) {
          final double right = Math.min(cut, box.rect().maxX());
          if (right > box.rect().minX()) {
             boxes.add(new DrawnBox(new PageRect(box.rect().minX(), box.rect().minY(), right - box.rect().minX(), box.rect().height()), box.corner(),

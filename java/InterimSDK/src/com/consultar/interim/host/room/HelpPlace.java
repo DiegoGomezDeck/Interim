@@ -56,8 +56,9 @@ public class HelpPlace {
       return new HelpPlace("mouse", "How to use the mouse", HelpPlace.fingerWidthAround(AltoDrawing.mouseIn(body), body), HelpPlace.NO_ALTO);
    }
 
-   public static HelpPlace firstDriveAt(final PageRect frame) {
-      return HelpPlace.about("Diablo", "disks", frame, HelpPlace.NO_ALTO);
+   public static HelpPlace driveUnderTheDesk(final DrawnDevice drive, final PageRect body) {
+      return HelpPlace.about(drive.device().name(), HelpPlace.sectionOf(drive.device().kind()),
+                             HelpPlace.fingerWidthAround(drive.withItsName(), body), HelpPlace.NO_ALTO);
    }
 
    public static HelpPlace deviceAt(final AltoDevice device, int machine, final PageRect frame) {

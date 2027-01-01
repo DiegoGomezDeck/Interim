@@ -6,15 +6,22 @@ public class DrawnDevice {
 
    private static final double NAME_PADDING = 4;
    private static final double LARGEST_NAME = 12;
+   private static final double HALF_MARGIN  = 4;
 
    private AltoDevice _device;
    private PageRect   _frame;
    private PageRect   _name;
+   private PackLabel  _pack;
 
    public DrawnDevice(final AltoDevice device, final PageRect frame, final PageRect name) {
+      this(device, frame, name, PackLabel.none());
+   }
+
+   public DrawnDevice(final AltoDevice device, final PageRect frame, final PageRect name, final PackLabel pack) {
       _device = device;
       _frame  = frame;
       _name   = name;
+      _pack   = pack;
    }
 
    public static double nameHeightFor(double nameSize) {
@@ -22,9 +29,13 @@ public class DrawnDevice {
    }
 
    public static DrawnDevice namedInside(final AltoDevice device, final PageRect frame) {
-      final DeviceLetters letters = DeviceLetters.fitting(device.name(), frame.width() / 2, DrawnDevice.LARGEST_NAME);
+      final PageRect      glass   = DeviceDrawing.of(device.kind()).glassIn(frame);
+      final PackLabel     pack    = PackLabel
+            .on(new PageRect(glass.minX(), glass.minY(), glass.width() / 2 - DrawnDevice.HALF_MARGIN, glass.height()), device.pack());
+      final DeviceLetters letters = DeviceLetters.fitting(device.name(), glass.width() / 2 - DrawnDevice.HALF_MARGIN, DrawnDevice.LARGEST_NAME);
       final double        width   = letters.widthOf(device.name());
-      return new DrawnDevice(device, frame, new PageRect(frame.midX() - width / 2, frame.midY() - letters.height() / 2, width, letters.height()));
+      final double        middle  = pack.isShown() ? glass.midX() + glass.width() / 4 : frame.midX();
+      return new DrawnDevice(device, frame, new PageRect(middle - width / 2, frame.midY() - letters.height() / 2, width, letters.height()), pack);
    }
 
    public final AltoDevice device() {
@@ -37,6 +48,10 @@ public class DrawnDevice {
 
    public final PageRect name() {
       return _name;
+   }
+
+   public final PackLabel pack() {
+      return _pack;
    }
 
    public final PageRect withItsName() {

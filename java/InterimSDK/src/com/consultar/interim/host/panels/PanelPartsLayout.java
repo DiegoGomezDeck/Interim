@@ -7,10 +7,9 @@ public class PanelPartsLayout {
 
    private static final double LEAST_HELP            = 200;
    private static final double PANEL_HEIGHTS_OF_INFO = 2.5;
-   private static final int    PARTS                 = 4;
+   private static final int    PARTS                 = 3;
 
    private final PageRect  _area;
-   private final PanelPart _appearance;
    private final PanelPart _info;
    private final PanelPart _help;
    private final PanelPart _usingInterim;
@@ -20,8 +19,7 @@ public class PanelPartsLayout {
    }
 
    private double heightForInfoAndHelp() {
-      return _area.height() - (PanelPartsLayout.PARTS - 1) * PartsStack.GAP - PanelPartsLayout.PARTS * PanelPart.titleHeight()
-            - _appearance.shownHeight();
+      return _area.height() - (PanelPartsLayout.PARTS - 1) * PartsStack.GAP - PanelPartsLayout.PARTS * PanelPart.titleHeight();
    }
 
    private double mostInfo() {
@@ -46,34 +44,28 @@ public class PanelPartsLayout {
    }
 
    private PageRect frame(int part) {
-      final PageRect frame = new PartsStack(_area.width(),
-            new ArrayList<>(Arrays.asList(_appearance, shownInfo(), shownHelp(_help), shownHelp(_usingInterim)))).frame(part);
+      final PageRect frame = new PartsStack(_area.width(), new ArrayList<>(Arrays.asList(shownInfo(), shownHelp(_help), shownHelp(_usingInterim))))
+            .frame(part);
       return new PageRect(_area.minX(), _area.minY() + frame.minY(), frame.width(), frame.height());
    }
 
-   public PanelPartsLayout(final PageRect area, final PanelPart appearance, final PanelPart info, final PanelPart help,
-                           final PanelPart usingInterim) {
+   public PanelPartsLayout(final PageRect area, final PanelPart info, final PanelPart help, final PanelPart usingInterim) {
       _area         = area;
-      _appearance   = appearance;
       _info         = info;
       _help         = help;
       _usingInterim = usingInterim;
    }
 
-   public final PageRect appearanceFrame() {
+   public final PageRect infoFrame() {
       return frame(0);
    }
 
-   public final PageRect infoFrame() {
+   public final PageRect helpFrame() {
       return frame(1);
    }
 
-   public final PageRect helpFrame() {
-      return frame(2);
-   }
-
    public final PageRect usingInterimFrame() {
-      return frame(3);
+      return frame(2);
    }
 
    public final double bottom() {

@@ -32,12 +32,12 @@ public class AltoDrawing {
       return drawing;
    }
 
-   private static AltoDrawing whole(final PageSize alto, boolean hasSecondDrive) {
+   private static AltoDrawing whole(final PageSize alto, boolean hasSecondDrive, DeviceState firstDrive) {
       AltoDrawing drawing = new AltoDrawing(
             AltoDrawing.framesOf(alto, GlobalMembersAltoDrawing.CABINET, GlobalMembersAltoDrawing.CABINET, GlobalMembersAltoDrawing.WHOLE_HEIGHT),
             alto.width() / GlobalMembersAltoDrawing.SCREEN_WIDTH);
       drawing.addTop();
-      drawing.addCabinet(hasSecondDrive);
+      drawing.addCabinet(hasSecondDrive, firstDrive);
       drawing.addDesk();
       return drawing;
    }
@@ -83,19 +83,19 @@ public class AltoDrawing {
       add(GlobalMembersAltoDrawing.TOP, 4, DrawingColors.SHADE, GlobalMembersAltoDrawing.OUTLINE);
    }
 
-   private void addCabinet(boolean hasSecondDrive) {
+   private void addCabinet(boolean hasSecondDrive, DeviceState firstDrive) {
       addWheel(GlobalMembersAltoDrawing.WHEEL);
       addWheel(new PageRect(GlobalMembersAltoDrawing.CABINET.maxX() - GlobalMembersAltoDrawing.WHEEL.minX() - GlobalMembersAltoDrawing.WHEEL.width(),
             GlobalMembersAltoDrawing.WHEEL.minY(), GlobalMembersAltoDrawing.WHEEL.width(), GlobalMembersAltoDrawing.WHEEL.height()));
       add(GlobalMembersAltoDrawing.PLATFORM, 3, GlobalMembersAltoDrawing.CREAM, GlobalMembersAltoDrawing.OUTLINE);
       add(GlobalMembersAltoDrawing.CASE, 4, GlobalMembersAltoDrawing.CREAM, GlobalMembersAltoDrawing.OUTLINE);
       if (hasSecondDrive) {
-         addDrive(GlobalMembersAltoDrawing.SECOND_DRIVE);
-         addDrive(GlobalMembersAltoDrawing.LOWER_DRIVE);
+         addDrive(GlobalMembersAltoDrawing.SECOND_DRIVE, firstDrive == DeviceState.OFF ? DeviceState.OFF : DeviceState.READY);
+         addDrive(GlobalMembersAltoDrawing.LOWER_DRIVE, firstDrive);
          addVents(GlobalMembersAltoDrawing.LOWER_DRIVE.maxY() + GlobalMembersAltoDrawing.VENT_GAP);
          return;
       }
-      addDrive(GlobalMembersAltoDrawing.ONLY_DRIVE);
+      addDrive(GlobalMembersAltoDrawing.ONLY_DRIVE, firstDrive);
       addVents(GlobalMembersAltoDrawing.ONLY_DRIVE.maxY() + GlobalMembersAltoDrawing.VENT_GAP);
    }
 
@@ -103,8 +103,8 @@ public class AltoDrawing {
       add(wheel, 12, DrawingColors.RIM, GlobalMembersAltoDrawing.THIN);
    }
 
-   private void addDrive(final PageRect front) {
-      for (final DrawnBox box : DeviceDrawing.of(DeviceKind.SECOND_DIABLO).boxesIn(front)) {
+   private void addDrive(final PageRect front, DeviceState state) {
+      for (final DrawnBox box : DeviceDrawing.of(DeviceKind.SECOND_DIABLO, state).boxesIn(front)) {
          add(box.rect(), box.corner(), box.color(), box.edge());
       }
    }
@@ -168,13 +168,17 @@ public class AltoDrawing {
    }
 
    public static AltoDrawing of(AltoPortrait portrait, final PageSize alto, boolean hasSecondDrive) {
+      return AltoDrawing.of(portrait, alto, hasSecondDrive, DeviceState.READY);
+   }
+
+   public static AltoDrawing of(AltoPortrait portrait, final PageSize alto, boolean hasSecondDrive, DeviceState firstDrive) {
       switch (portrait) {
       case SCREEN:
          return new AltoDrawing(AltoFrames.ofTheScreen(new PageRect(new PagePoint(0, 0), alto)), 1);
       case WITH_KEYBOARD:
          return AltoDrawing.withKeyboard(alto);
       case WHOLE:
-         return AltoDrawing.whole(alto, hasSecondDrive);
+         return AltoDrawing.whole(alto, hasSecondDrive, firstDrive);
       }
       return new AltoDrawing(AltoFrames.ofTheScreen(new PageRect(new PagePoint(0, 0), alto)), 1);
    }

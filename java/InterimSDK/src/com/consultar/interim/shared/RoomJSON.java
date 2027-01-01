@@ -86,7 +86,8 @@ public class RoomJSON {
       final String owner = RunJSON.nameOf(run.file());
       return new Room(run).withBackportLabel(BackportJSON.readLabel(owner, json))
             .withEntry(json.textOr(RoomJSON.ENTRY, RoomJSON.NONE))
-            .withSnapshots(NamedSnapshotsJSON.read(owner, json));
+            .withSnapshots(NamedSnapshotsJSON.read(owner, json))
+            .withSetup(SetupJSON.proposedIn(json));
    }
 
    public static Room read(final String file, final String json) {
@@ -99,7 +100,7 @@ public class RoomJSON {
       return new Room(room.textOr("name", JSONFileName.nameOf(file)), room.textOr("description", RoomJSON.NONE), room.textOr("help", RoomJSON.NONE),
             room.textOr("screenshot", RoomJSON.NONE), FlagJSON.read("the room " + file, room, "featured"), TopicsJSON.read("the room " + file, room),
             BackportJSON.readLabel("the room " + file, room), room.textOr(RoomJSON.ENTRY, RoomJSON.NONE), placed,
-            NamedSnapshotsJSON.read("the room " + file, room));
+            NamedSnapshotsJSON.read("the room " + file, room)).withSetup(SetupJSON.proposedIn(room));
    }
 
    public static String nameOfMachine(final String file, final Room room, int index) {

@@ -188,6 +188,7 @@ public class HyTypePrinter implements UtilityPortDevice {
       _strikes  = reader.readInt("strikes", _strikes);
       restoreTimingFrom(reader);
       rest();
+      _work.recover(_paper.letters());
    }
 
    public void dispose() {
