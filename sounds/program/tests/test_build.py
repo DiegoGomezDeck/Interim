@@ -34,7 +34,7 @@ class READMETest(unittest.TestCase):
     def test_lists_every_sound(self):
         text = (SOUNDS / 'README.md').read_text()
         sounds = sorted(SOUNDS.glob('*.m4a'))
-        self.assertEqual(len(sounds), 8)
+        self.assertEqual(len(sounds), 9)
         for sound in sounds:
             self.assertIn(f']({sound.name})', text)
 

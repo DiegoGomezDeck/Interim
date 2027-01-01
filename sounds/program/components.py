@@ -3,6 +3,7 @@ import pathlib
 import numpy
 
 from diablo_sound import AltoFans, HeadLoad, Seek, SpinDown, Spindle, SpinUp, mix
+from dover_sound import Dover
 from hytype_sound import HyType
 
 CYCLES_PER_SECOND = 5882353
@@ -24,6 +25,7 @@ def components(boot_seeks):
         'heads-seek': mix(7.5, [(second, Seek(tracks).samples()) for second, tracks in boot_seeks]),
         'disk-stop': mix(11.3, [(0, Spindle().samples(2)), (2, SpinDown().samples())]),
         'hytype': mix(4.4, [(0.2, HyType(bold=True).samples('COMPUTER AIDED EDITING'))]),
+        'dover': Dover().samples(sheets=5),
     }
 
 

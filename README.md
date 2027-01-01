@@ -158,7 +158,7 @@ the C++ tests, nor the Java desktop, which compiles the Java SDK as it is commit
 | [`resources`](resources/README.md) | The run and room files every host reads; the PROM images of our own microcode; and the ROMs, disks and archives, fetched locally, never in git |
 | [`recoveries`](recoveries/README.md) | The recipes that bring software of Xerox PARC back to life, for any emulator. They use nothing outside their folder |
 | [`models`](models/README.md) | The Alto II in 3D, outside and inside, and its printers, the HyType and the Dover, to scale, and the program that builds them. [Turn it in your browser](https://diegogomezdeck.github.io/Interim/alto-3d/) |
-| [`sounds`](sounds/README.md) | The sound of the Alto's fans, of its Diablo drive and of the HyType, one file for each, and the program that synthesizes them |
+| [`sounds`](sounds/README.md) | The sound of the Alto's fans, of its Diablo drive, of the HyType and of the Dover, one file for each, and the program that synthesizes them |
 | `docs` | The [demos](docs/demos.md), the [reference](docs/reference.md), how to [port](docs/porting.md) Interim and how to [maintain](docs/maintaining.md) it |
 | `tools` | Download, run-list and bundling scripts, and the tests of every script |
 

@@ -11,7 +11,7 @@ BOOT_SEEKS = pathlib.Path(__file__).parents[1] / 'boot-seeks.txt'
 class ComponentsTest(unittest.TestCase):
     def test_every_component_sounds_alone_at_the_same_peak(self):
         sounds = components([(0.1, 20), (0.5, 5)])
-        self.assertEqual(list(sounds), ['alto-fans', 'disk-air', 'disk-note', 'disk-start', 'heads-load', 'heads-seek', 'disk-stop', 'hytype'])
+        self.assertEqual(list(sounds), ['alto-fans', 'disk-air', 'disk-note', 'disk-start', 'heads-load', 'heads-seek', 'disk-stop', 'hytype', 'dover'])
         for samples in sounds.values():
             self.assertAlmostEqual(numpy.abs(at_listening_level(samples)).max(), 0.5)
 
