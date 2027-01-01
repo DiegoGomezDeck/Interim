@@ -43,7 +43,8 @@ static const int         CHECKS_IN_6_MINUTES  = 36;
 static const long long   CLICK_CYCLES         = 3000000;
 static const long long   PAGE_CYCLES          = 100000000;
 static const long long   HYTYPE_CYCLES        = 200000000;
-static const long long   TUNE_CYCLES          = 240000000;
+static const long long   GYPSY_PAGE_CYCLES    = 180000000;
+static const long long   TUNE_CYCLES          = 60000000;
 static const long long   REPORT_CYCLES        = 360000000;
 static const ScreenPoint FIND                 = { 34, 224 };
 static const ScreenPoint FETCH                = { 34, 140 };
@@ -152,19 +153,23 @@ TEST_CASE("The network-office room opened from its snapshot, with the servers in
   sendHearAndPrintALetter(&roomRun, room);
 }
 
-TEST_CASE("The network-office room opened from its snapshot at work goes on with nobody at the keys: Alan's command file prints on the Dover, Adele's loudspeaker plays within the first 40 seconds, when his letter comes, and Gypsy types on its HyType" * doctest::skip(cannotOpen("network-office-working")) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+TEST_CASE("The network-office room opened from its snapshot at work goes on with nobody at the keys: Alan's command file prints on the Dover, Adele's loudspeaker plays within the first 40 seconds, when his letter comes, and Gypsy types a page on its HyType before the tune and rests" * doctest::skip(cannotOpen("network-office-busy")) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const Room           room = WebRooms::room("network-office.json");
-  CabledRoomRun        roomRun(room, RoomSnapshot(snapshotPath("network-office-working")));
+  CabledRoomRun        roomRun(room, RoomSnapshot(snapshotPath("network-office-busy")));
   AudioSinkSpy         loudspeaker;
   HardwareNoiseSinkSpy hytype;
   roomRun.station(ADELE).session()->connectAudioSink(&loudspeaker);
   roomRun.station(GYPSY).session()->connectNoises(&hytype);
   const int dover = roomRun.station(SPRUCE).session()->printTray().pages();
+  roomRun.runFor(GYPSY_PAGE_CYCLES);
+  const size_t strikes = hytype.cyclesOf(HardwareNoise::STRIKE).size();
+  CHECK(strikes > 0);
+  CHECK(loudspeaker.samples().empty());
   roomRun.runFor(TUNE_CYCLES);
   CHECK_FALSE(loudspeaker.samples().empty());
-  CHECK_FALSE(hytype.cyclesOf(HardwareNoise::STRIKE).empty());
   roomRun.runFor(REPORT_CYCLES);
   CHECK(roomRun.station(SPRUCE).session()->printTray().pages() > dover);
+  CHECK(hytype.cyclesOf(HardwareNoise::STRIKE).size() == strikes);
 }
 
 TEST_SUITE_END();

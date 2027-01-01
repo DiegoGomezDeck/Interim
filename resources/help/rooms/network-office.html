@@ -2,7 +2,7 @@
 <details data-include="disks"></details>
 <details data-include="ivy-pack"></details>
 <ol>
-  <li data-skipped="network-office network-office-working" data-machine="0" data-turn="Install it and start it.">
+  <li data-skipped="network-office network-office-busy" data-machine="0" data-turn="Install it and start it.">
     <h3>Install the Alto system</h3>
     <p>This disk is as new, and asks for its owner once.</p>
     <p><code class="type">Install</code></p>
@@ -13,12 +13,12 @@
     <p>To <samp>Do you wish to give the disk a password?</samp> press <kbd>N</kbd>.</p>
     <p class="see">The Alto starts again, in about 20 seconds, with both names in its header.</p>
   </li>
-  <li data-skipped="network-office network-office-working" data-machine="0">
+  <li data-skipped="network-office network-office-busy" data-machine="0">
     <h3>Start the Gateway</h3>
     <p><code class="type">RunMesa Gateway</code></p>
     <p class="see">A window lists what it starts. In about two minutes its last lines are those of <samp>HostWatcher</samp> and <samp>TimeChecker</samp>.</p>
   </li>
-  <li data-skipped="network-office network-office-working" data-machine="1" data-turn="Give it a date near 1984 and start the server.">
+  <li data-skipped="network-office network-office-busy" data-machine="1" data-turn="Give it a date near 1984 and start the server.">
     <h3>Give Ivy a date</h3>
     <p><code class="type">SetTime/mz</code></p>
     <p>At <samp>Enter date and time</samp></p>
@@ -27,17 +27,17 @@
     <p><code class="type">-1</code></p>
     <p>IFS refuses a clock far from its own year, 1984.</p>
   </li>
-  <li data-skipped="network-office network-office-working" data-machine="1">
+  <li data-skipped="network-office network-office-busy" data-machine="1">
     <h3>Start the server</h3>
     <p><code class="type">IFS</code></p>
     <p class="see">The screen goes black, with a small moving cursor. Ivy works with nothing else to show.</p>
   </li>
-  <li data-skipped="network-office network-office-working" data-machine="4" data-turn="Start the print server.">
+  <li data-skipped="network-office network-office-busy" data-machine="4" data-turn="Start the print server.">
     <h3>Start the print server</h3>
     <p><code class="type">Spruce Server</code></p>
     <p class="see"><samp>Spooling and Printing</samp> and <samp>0 files received</samp>.</p>
   </li>
-  <li data-skipped="network-office network-office-working" data-machine="2" data-turn="Sign in.">
+  <li data-skipped="network-office network-office-busy" data-machine="2" data-turn="Sign in.">
     <h3>Sign in as Alan</h3>
     <p><code class="type">Login</code></p>
     <p>At <samp>User Name:</samp></p>
@@ -45,7 +45,7 @@
     <p>At <samp>Password:</samp></p>
     <p><code class="type">alto</code></p>
   </li>
-  <li data-skipped="network-office network-office-working" data-machine="3" data-turn="Sign in.">
+  <li data-skipped="network-office network-office-busy" data-machine="3" data-turn="Sign in.">
     <h3>Sign in as Adele</h3>
     <p><code class="type">Login</code></p>
     <p>At <samp>User Name:</samp></p>
@@ -53,18 +53,18 @@
     <p>At <samp>Password:</samp></p>
     <p><code class="type">alto</code></p>
   </li>
-  <li data-skipped="network-office network-office-working" data-machine="2" data-turn="Open Laurel, when the Gateway shows its last lines.">
+  <li data-skipped="network-office network-office-busy" data-machine="2" data-turn="Open Laurel, when the Gateway shows its last lines.">
     <h3>Open Laurel for Alan</h3>
     <p>Wait for the Gateway's last lines.</p>
     <p><code class="type">Laurel</code></p>
     <p class="see">In about a minute and a half, the first time, <samp>Mailbox empty</samp>: Ivy knows Alan.</p>
   </li>
-  <li data-skipped="network-office network-office-working" data-machine="3" data-turn="Open Laurel too.">
+  <li data-skipped="network-office network-office-busy" data-machine="3" data-turn="Open Laurel too.">
     <h3>Open Laurel for Adele</h3>
     <p><code class="type">Laurel</code></p>
     <p class="see"><samp>Mailbox empty</samp> for her too.</p>
   </li>
-  <li data-skipped="network-office network-office-working" data-machine="5" data-turn="Answer the date and start Gypsy.">
+  <li data-skipped="network-office network-office-busy" data-machine="5" data-turn="Answer the date and start Gypsy.">
     <h3>Start Gypsy</h3>
     <p><code class="type">12/18 1200</code></p>
     <p><code class="type">gypsy</code></p>
@@ -73,7 +73,7 @@
 </ol>
 <details>
   <summary>See the office work alone</summary>
-  <p>Open the snapshot <samp>Office at work</samp> and stay in the Overview: nobody has to type. Alan's Alto runs a command file of ours, <samp>Office.cm</samp>, whose last line calls it again: <samp>Ftp</samp> brings a file from Ivy and sends it back, <samp>Bravo</samp> prints a page on the Dover, and it starts over. His letter to Adele is on its way, and her loudspeaker plays when it comes. Gypsy types a long document.</p>
+  <p>Open the snapshot <samp>Office at work</samp> and stay in the Overview: nobody has to type. Alan's Alto runs a command file of ours, <samp>Office.cm</samp>, whose last line calls it again: <samp>Ftp</samp> brings a file from Ivy and sends it back, <samp>Bravo</samp> prints a page on the Dover, and it starts over. His letter to Adele is on its way, and her loudspeaker plays when it comes. Gypsy types one page, and then rests.</p>
 </details>
 <h3>Now write to Adele</h3>
 <p>On Alan's Alto, click <b class="red">RED</b> on <samp>New form</samp>, with the tip of the arrow at the foot of the letters. The form has four blanks between small triangles, and <samp>Topic</samp> is already underlined, which means selected: press <kbd>R</kbd>, to replace it, type the subject and press <kbd>Esc</kbd>. Click <b class="yellow">YELLOW</b> on <samp>Recipients</samp>, a normal click, not a long one, which underlines the whole blank, and then <kbd>R</kbd>, <code>Adele</code> and <kbd>Esc</kbd>. Do the same on <samp>Message</samp>, with your letter. Then click <b class="yellow">YELLOW</b> on <samp>CopiesTo</samp> and press <kbd>D</kbd>, which deletes it: Laurel does not deliver a letter with a blank left.</p>
