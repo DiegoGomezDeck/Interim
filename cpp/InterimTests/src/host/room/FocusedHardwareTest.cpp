@@ -129,7 +129,7 @@ TEST_CASE("RoomStage shows the Alto with the focus larger than the others, drawn
   }
 }
 
-TEST_CASE("RoomStage draws the devices, their lights, the sheets of the Dovers and what the HyTypes type with an Alto focused, and nothing around one alone") {
+TEST_CASE("RoomStage draws the devices, their lights, the sheets of the printers and what the HyTypes type with an Alto focused, and nothing around one alone") {
   for (const AltoPortrait portrait : { AltoPortrait::WITH_KEYBOARD, AltoPortrait::WHOLE }) {
     MachineFocusSpy focus;
     RoomStage       stage(&focus, 3, ALTO);
@@ -142,7 +142,7 @@ TEST_CASE("RoomStage draws the devices, their lights, the sheets of the Dovers a
     CHECK_FALSE(stage.drawing().empty());
     CHECK(stage.drawnDevices().size() == devices);
     CHECK(stage.lights().size() == lights);
-    CHECK(stage.printedSheets().size() == 1);
+    CHECK(stage.printedSheets().size() == 2);
     CHECK(stage.typingPlaces().size() == 1);
     stage.toggleAlone(1);
     CHECK_FALSE(stage.hasNamesOnTheMonitors());

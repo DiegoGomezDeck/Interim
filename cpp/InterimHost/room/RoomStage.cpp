@@ -169,15 +169,7 @@ bool RoomStage::hasDevicesOnTheFloor(const RoomWiring& wiring) const {
 }
 
 bool RoomStage::hasDover(const RoomWiring& wiring, int machine) {
-  if (!wiring.hasDrawnDevices()) {
-    return false;
-  }
-  for (const AltoDevice& device : wiring.devicesOf(machine)) {
-    if (device.kind() == DeviceKind::DOVER) {
-      return true;
-    }
-  }
-  return false;
+  return wiring.hasDrawnDevices() && wiring.hasDover(machine);
 }
 
 bool RoomStage::hasDrawnDover(const RoomWiring& wiring) {
@@ -588,10 +580,16 @@ std::vector<PrintedSheets> RoomStage::printedSheets() const {
   }
   std::vector<PrintedSheets> sheets;
   const RoomWiring           wiring = wiringAt(_stop);
-  const ScreenPlacement      placed = placement();
+  if (!wiring.hasDrawnDevices()) {
+    return sheets;
+  }
+  const ScreenPlacement placed = placement();
   for (int machine : placed.machines()) {
-    if (hasDover(wiring, machine)) {
-      sheets.push_back(PrintedSheets::ofADover(machine, doverPlaceOf(placed.framesOf(machine)).frame()));
+    const AltoFrames& frames = placed.framesOf(machine);
+    for (const DrawnDevice& device : drawnDevicesOf(wiring, frames, machine)) {
+      if (wiring.countsSheetsOn(device.device(), machine)) {
+        sheets.push_back(hasDover(wiring, machine) ? PrintedSheets::ofADover(machine, doverPlaceOf(frames).frame()) : PrintedSheets::ofAHyType(machine, device.frame()));
+      }
     }
   }
   return sheets;

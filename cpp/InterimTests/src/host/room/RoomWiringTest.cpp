@@ -18,6 +18,17 @@ TEST_CASE("RoomWiring says which Altos of a room are on its cable and which devi
   CHECK(wiring.lanes().below() > 0);
 }
 
+TEST_CASE("RoomWiring counts the sheets of an Alto on its printer, and on its Dover where it has a HyType too, as its sheets are all together") {
+  const AltoDevice dover(DeviceKind::DOVER, "Dover");
+  const AltoDevice hyType(DeviceKind::HYTYPE, "HyType");
+  const RoomWiring wiring = RoomWiring::of(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"One\", \"drive0\": null, \"printer\": \"dover\"}, {\"label\": \"Two\", \"drive0\": null, \"utilityPort\": \"hytype\"}, {\"label\": \"Three\", \"drive0\": null, \"printer\": \"dover\", \"utilityPort\": \"hytype\"}]}"));
+  CHECK(wiring.countsSheetsOn(dover, 0));
+  CHECK(wiring.countsSheetsOn(hyType, 1));
+  CHECK(wiring.countsSheetsOn(dover, 2));
+  CHECK_FALSE(wiring.countsSheetsOn(hyType, 2));
+  CHECK_FALSE(wiring.countsSheetsOn(AltoDevice(DeviceKind::SECOND_DIABLO, "Second Diablo"), 1));
+}
+
 TEST_CASE("RoomWiring leaves no lane for a cable no Alto is on, nor for devices no Alto has") {
   const RoomWiring wiring = RoomWiring::of(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"One\", \"drive0\": null}, {\"label\": \"Two\", \"drive0\": null}]}"));
   CHECK(wiring.isEmpty());

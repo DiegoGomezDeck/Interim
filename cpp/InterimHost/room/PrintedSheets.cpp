@@ -15,15 +15,25 @@ PrintedSheets::PrintedSheets(int machine, const PageRect& mark, bool hasBox, con
 {
 }
 
+PageRect PrintedSheets::markStandingOn(const PagePoint& foot, double width) {
+  const double readable = std::max(LEAST_MARK, width);
+  const double height   = readable * MARK_SHAPE;
+  return PageRect(foot.x() - readable / 2, foot.y() - height, readable, height);
+}
+
 PrintedSheets PrintedSheets::ofADover(int machine, const PageRect& dover) {
   const double   unit   = dover.width() / DOVER_WIDTH;
   const double   middle = dover.minX() + MIDDLE * unit;
-  const double   width  = std::max(LEAST_MARK, MARK_WIDTH * unit);
-  const double   height = width * MARK_SHAPE;
-  const PageRect mark(middle - width / 2, dover.minY() + MARK_FOOT * unit - height, width, height);
+  const PageRect mark   = markStandingOn(PagePoint(middle, dover.minY() + MARK_FOOT * unit), MARK_WIDTH * unit);
   const PageRect box(middle - BOX_WIDTH / 2 * unit, dover.minY() + BOX_TOP * unit, BOX_WIDTH * unit, BOX_HEIGHT * unit);
   const PageRect lastSheet(middle - SHEET_WIDTH / 2 * unit, dover.minY() + SHEET_TOP * unit, SHEET_WIDTH * unit, SHEET_HEIGHT * unit);
   return PrintedSheets(machine, mark, true, box, lastSheet, STEP * unit);
+}
+
+PrintedSheets PrintedSheets::ofAHyType(int machine, const PageRect& hyType) {
+  const double    unit = hyType.width() / HYTYPE_WIDTH;
+  const PagePoint foot(hyType.minX() + MARK_MIDDLE * unit, hyType.minY() + HYTYPE_FOOT * unit);
+  return PrintedSheets(machine, markStandingOn(foot, HYTYPE_MARK * unit), false, hyType, hyType, 0);
 }
 
 PrintedSheets PrintedSheets::ofAnIcon(int machine, const PageRect& icon) {

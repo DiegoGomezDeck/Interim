@@ -1,12 +1,14 @@
 #include "doctest.h"
 
 #include "room/PrintedSheets.hpp"
+#include "room/TypingPlace.hpp"
 
 #include <vector>
 
 
-static const PageRect DOVER = PageRect(100, 200, 1987, 1054);
-static const PageRect ICON  = PageRect(300, 400, 36, 36);
+static const PageRect DOVER  = PageRect(100, 200, 1987, 1054);
+static const PageRect ICON   = PageRect(300, 400, 36, 36);
+static const PageRect HYTYPE = PageRect(1000, 500, 597, 302);
 
 static bool isInside(const PageRect& inner, const PageRect& outer) {
   return inner.minX() >= outer.minX() && inner.maxX() <= outer.maxX() && inner.minY() >= outer.minY() && inner.maxY() <= outer.maxY();
@@ -52,4 +54,28 @@ TEST_CASE("PrintedSheets keeps its mark readable and its button large enough for
   CHECK(sheets.button().height() >= 44);
   CHECK(sheets.button().contains(PagePoint(sheets.mark().midX(), sheets.mark().midY())));
   CHECK(sheets.button().contains(PagePoint(sheets.box().midX(), sheets.box().midY())));
+}
+
+TEST_CASE("PrintedSheets has its mark standing on the HyType, at the left of its paper and clear of its carriage, and no box, as the HyType has none") {
+  const PrintedSheets sheets = PrintedSheets::ofAHyType(2, HYTYPE);
+  const TypingPlace   typing(2, HYTYPE, 0);
+  CHECK(sheets.machine() == 2);
+  CHECK_FALSE(sheets.hasBox());
+  CHECK(sheets.piled(3).empty());
+  CHECK(sheets.mark().minX() > HYTYPE.minX());
+  CHECK(sheets.mark().minY() < HYTYPE.minY());
+  CHECK(sheets.mark().maxY() == doctest::Approx(typing.opening().maxY()).epsilon(0.01));
+  CHECK(sheets.mark().height() > sheets.mark().width());
+  CHECK(sheets.mark().maxX() < typing.sheet().minX());
+  CHECK(sheets.mark().maxY() < typing.slot().minY());
+  CHECK(isInside(HYTYPE, sheets.button()));
+}
+
+TEST_CASE("PrintedSheets keeps the mark of a small HyType readable, and off its paper") {
+  const PageRect      small  = PageRect(1000, 500, 59.7, 30.2);
+  const PrintedSheets sheets = PrintedSheets::ofAHyType(0, small);
+  CHECK(sheets.mark().width() > 17);
+  CHECK(sheets.mark().maxY() < TypingPlace(0, small, 0).slot().minY());
+  CHECK(sheets.mark().maxX() <= TypingPlace(0, small, 0).sheet().minX());
+  CHECK(sheets.button().contains(PagePoint(sheets.mark().midX(), sheets.mark().midY())));
 }

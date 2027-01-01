@@ -20,6 +20,10 @@ private:
   static constexpr double MARK_FOOT    = 126;
   static constexpr double MARK_WIDTH   = 65;
   static constexpr double LEAST_MARK   = 17.1;
+  static constexpr double HYTYPE_WIDTH = 597;
+  static constexpr double HYTYPE_MARK  = 84;
+  static constexpr double MARK_MIDDLE  = 62;
+  static constexpr double HYTYPE_FOOT  = 94;
   static constexpr double ICON_MARK    = 21;
   static constexpr double MARK_SHAPE   = 1.3;
   static constexpr double BEFORE_ICON  = 12;
@@ -32,6 +36,8 @@ private:
   PageRect _lastSheet;
   double   _step;
 
+  static PageRect markStandingOn(const PagePoint& foot, double width);
+
   PrintedSheets(int machine, const PageRect& mark, bool hasBox, const PageRect& box, const PageRect& lastSheet, double step);
 
 public:
@@ -40,6 +46,8 @@ public:
   static constexpr double DIGITS     = 0.63;
 
   static PrintedSheets ofADover(int machine, const PageRect& dover);
+
+  static PrintedSheets ofAHyType(int machine, const PageRect& hyType);
 
   static PrintedSheets ofAnIcon(int machine, const PageRect& icon);
 

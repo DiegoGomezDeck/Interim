@@ -51,6 +51,8 @@ private:
 
   void testShowsTheSheetsOfTheDover(Report& report) const;
 
+  void testCountsTheSheetsOfTheHyType(Report& report) const;
+
   void testShowsTheHyTypeTyping(Report& report) const;
 
   void testOpensTheHelpOfWhatIsDrawn(Report& report) const;

@@ -84,6 +84,19 @@ const std::vector<AltoDevice>& RoomWiring::devicesOf(int machine) const {
   return _devices[SharedConversions::toIndex(machine)];
 }
 
+bool RoomWiring::hasDover(int machine) const {
+  for (const AltoDevice& device : devicesOf(machine)) {
+    if (device.kind() == DeviceKind::DOVER) {
+      return true;
+    }
+  }
+  return false;
+}
+
+bool RoomWiring::countsSheetsOn(const AltoDevice& device, int machine) const {
+  return device.kind() == DeviceKind::DOVER || (device.kind() == DeviceKind::HYTYPE && !hasDover(machine));
+}
+
 RowLanes RoomWiring::lanes() const {
   const double above = hasCable() ? CABLE_LANE : 0;
   if (_isDrawn || !hasDevices()) {

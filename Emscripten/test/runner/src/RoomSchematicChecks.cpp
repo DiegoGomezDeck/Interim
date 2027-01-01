@@ -32,6 +32,7 @@ void RoomSchematicChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testDrawsTheSecondDriveOnceItHasAPackFromTheComputer(report); });
   checks.add([this](Report& report) { testLightsEachDeviceAtWork(report); });
   checks.add([this](Report& report) { testShowsTheSheetsOfTheDover(report); });
+  checks.add([this](Report& report) { testCountsTheSheetsOfTheHyType(report); });
   checks.add([this](Report& report) { testShowsTheHyTypeTyping(report); });
   checks.add([this](Report& report) { testLightsTheTransceivers(report); });
   checks.add([this](Report& report) { testOpensTheHelpOfWhatIsDrawn(report); });
@@ -341,6 +342,34 @@ void RoomSchematicChecks::testShowsTheSheetsOfTheDover(Report& report) const {
   room->checkNoPageErrors(report);
 }
 
+void RoomSchematicChecks::testCountsTheSheetsOfTheHyType(Report& report) const {
+  const std::string hyType = "{\"name\":\"Gypsy\",\"drive0\":null,\"utilityPort\":\"hytype\"}";
+  const std::string look   = R"js(() => {
+    const mark   = document.querySelector('#printerSheets .sheetsMark');
+    const button = document.querySelector('#printerSheets button');
+    if (mark === null) {
+      return null;
+    }
+    const isOverThePaper = (mark.compareDocumentPosition(document.getElementById('typedPaper')) & Node.DOCUMENT_POSITION_PRECEDING) !== 0;
+    return { mark: mark.textContent, piled: document.querySelectorAll('#printerSheets img').length, button: button.getAttribute('aria-label'), isOverThePaper: isOverThePaper };
+  })js";
+  const auto counted = [](const std::string& sheets, const std::string& button) { return JSON::object({ { "mark", sheets }, { "piled", 0 }, { "button", button }, { "isOverThePaper", true } }); };
+  const auto room    = roomOf(hyType, Device::window(1440, 900));
+  const JSON none    = room->page().evaluate(look);
+  room->page().evaluate(PRINT, JSON(1));
+  const JSON iconic = room->page().evaluate(look);
+  openTheAppearance(*room);
+  room->page().click("#roomAltos label:has([value='2'])");
+  room->page().waitForTimeout(MOVE_MILLIS);
+  const JSON drawn = room->page().evaluate(look);
+  room->page().evaluate(PRINT, JSON(2));
+  const JSON more = room->page().evaluate(look);
+  report.check("room: the sheets of the HyType are counted on a small paper, by its icon and on its drawing, over what it types, with no pile",
+               none == JSON() && iconic == counted("1", "Open the sheet printed by Gypsy") && drawn == iconic && more == counted("3", "Open the 3 sheets printed by Gypsy"),
+               JSON::array({ none, iconic, drawn, more }).stringify());
+  room->checkNoPageErrors(report);
+}
+
 void RoomSchematicChecks::testLightsTheTransceivers(Report& report) const {
   const std::string pair  = "{\"name\":\"Pair\",\"machines\":[{\"label\":\"One\",\"drive0\":null,\"hostAddress\":\"101\"},{\"label\":\"Two\",\"drive0\":null,\"hostAddress\":\"102\"}]}";
   const std::string light = R"js(([machine, color, work]) => {
@@ -530,7 +559,7 @@ void RoomSchematicChecks::testOffersTheSheetsOrTheHelpOfAPrinter(Report& report)
         room->page().click("#printerMenu button:first-child");
         const JSON sheets   = room->page().evaluate(look);
         const JSON keyboard = room->page().evaluate("() => document.activeElement.id");
-        room->page().evaluate(touch, JSON(printer.name == "Dover" ? "#printerSheets button" : place));
+        room->page().evaluate(touch, JSON("#printerSheets button"));
         room->page().click("#printerMenu button:last-child");
         const JSON helped = room->page().evaluate(look);
         const JSON offers = JSON::array({ "See the 2 sheets", "About the " + printer.name });

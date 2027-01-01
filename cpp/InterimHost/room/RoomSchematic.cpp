@@ -264,7 +264,7 @@ std::vector<PrintedSheets> RoomSchematic::printedSheets() const {
   std::vector<PrintedSheets> sheets;
   for (int machine : machinesShown()) {
     for (const PlacedDevice& device : devicesOf(machine)) {
-      if (device.device().kind() == DeviceKind::DOVER) {
+      if (_wiring.countsSheetsOn(device.device(), machine)) {
         sheets.push_back(PrintedSheets::ofAnIcon(machine, device.icon()));
       }
     }

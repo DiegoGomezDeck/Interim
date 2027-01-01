@@ -135,6 +135,21 @@ TEST_CASE("RoomStage gives the place of the printed sheets of each Dover, in its
   CHECK(stage.printedSheets().empty());
 }
 
+TEST_CASE("RoomStage gives the place of the count of sheets of each HyType too, by its icon and on its drawing, and none where no device shows") {
+  const std::string gypsy = "{\"label\": \"Gypsy\", \"drive0\": null, \"utilityPort\": \"hytype\"}";
+  for (const AltoPortrait portrait : { AltoPortrait::SCREEN, AltoPortrait::WITH_KEYBOARD, AltoPortrait::WHOLE }) {
+    MachineFocusSpy focus;
+    RoomStage       stage(&focus, 3, ALTO);
+    open(PLAIN + ", " + FULL + ", " + gypsy, portrait, &stage);
+    REQUIRE(stage.printedSheets().size() == 2);
+    CHECK(stage.printedSheets()[0].machine() == 1);
+    CHECK(stage.printedSheets()[1].machine() == 2);
+    CHECK_FALSE(stage.printedSheets()[1].hasBox());
+    stage.showWiring(false);
+    CHECK(stage.printedSheets().empty());
+  }
+}
+
 TEST_CASE("RoomStage gives a light to the transceiver of each Alto on the cable, inside it, in every portrait, and none to an Alto off the cable or with the cable hidden") {
   const std::string first  = "{\"label\": \"First\", \"drive0\": null, \"hostAddress\": \"101\"}";
   const std::string second = "{\"label\": \"Second\", \"drive0\": null, \"hostAddress\": \"102\"}";

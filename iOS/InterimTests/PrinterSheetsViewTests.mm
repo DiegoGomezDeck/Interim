@@ -4,6 +4,7 @@
 #import <XCTest/XCTest.h>
 
 static const PageRect DOVER(100, 200, 794.8, 421.6);
+static const PageRect HYTYPE(700, 200, 150, 76);
 static const PageRect ICON(300, 400, 36, 36);
 
 @interface PrinterSheetsViewTests : XCTestCase
@@ -43,6 +44,14 @@ static const PageRect ICON(300, 400, 36, 36);
 - (void)testCountsTheSheetsByAnIconToo {
   [self printSheets:1];
   [_sheets placeSheets:PrintedSheets::ofAnIcon(0, ICON)];
+  XCTAssertEqual(_sheets.piledCount, (NSUInteger) 0);
+  XCTAssertEqualObjects(_sheets.markText, @"1");
+}
+
+- (void)testCountsTheSheetsOfAHyTypeWithNoPile {
+  [_sheets placeSheets:PrintedSheets::ofAHyType(0, HYTYPE)];
+  XCTAssertTrue(_sheets.hidden);
+  [self printSheets:1];
   XCTAssertEqual(_sheets.piledCount, (NSUInteger) 0);
   XCTAssertEqualObjects(_sheets.markText, @"1");
 }
