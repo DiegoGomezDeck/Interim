@@ -75,6 +75,10 @@ std::string SetupText::origin(SetupOrigin origin) const {
   return origin == SetupOrigin::LAST_DEMO ? "As in your last demo" : "";
 }
 
+std::string SetupText::comesWith() const {
+  return "This " + _proposer + " comes with ";
+}
+
 std::string SetupText::differences(int differences) const {
   return differences == 1 ? "1 setting that is not yours" : std::to_string(differences) + " settings that are not yours";
 }
@@ -85,6 +89,10 @@ std::string SetupText::yoursAreKept() const {
 
 std::string SetupText::take() const {
   return "Use the " + _proposer + "’s";
+}
+
+std::string SetupText::takeYoursBack() {
+  return "Back to yours";
 }
 
 std::string SetupText::proposed(const RoomSetup& setup, const std::string& setting) const {

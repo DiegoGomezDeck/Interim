@@ -18,6 +18,8 @@ TEST_CASE("SetupText says where the values come from") {
 TEST_CASE("SetupText counts what is not yours and names who proposes it") {
   CHECK(SetupText::ofASnapshot().differences(1) == "1 setting that is not yours");
   CHECK(SetupText::ofASnapshot().differences(4) == "4 settings that are not yours");
+  CHECK(SetupText::ofASnapshot().comesWith() == "This snapshot comes with ");
+  CHECK(SetupText::takeYoursBack() == "Back to yours");
   CHECK(SetupText::ofASnapshot().take() == "Use the snapshot’s");
   CHECK(SetupText::ofADemo().take() == "Use the demo’s");
 }

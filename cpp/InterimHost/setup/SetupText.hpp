@@ -41,11 +41,15 @@ public:
 
   std::string origin(SetupOrigin origin) const;
 
+  std::string comesWith() const;
+
   std::string differences(int differences) const;
 
   std::string yoursAreKept() const;
 
   std::string take() const;
+
+  static std::string takeYoursBack();
 
   std::string proposed(const RoomSetup& setup, const std::string& setting) const;
 
