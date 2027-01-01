@@ -1,9 +1,11 @@
 #import "AltoViewController.h"
+#import "AppearanceView.h"
 #import "CreditsViewController.h"
 #import "EdgePanelsController.h"
 #import "HelpPageViewController.h"
 #import "HelpView.h"
 #import "InterimBundle.hpp"
+#import "KeptSetups_iOS.hpp"
 #import "KeyboardPanelView.h"
 #import "LobbyPalette.h"
 #import "LoggedLines.h"
@@ -14,6 +16,8 @@
 #import "RunListViewController.h"
 #import "SaveSnapshotViewController.h"
 #import "SceneDelegate.h"
+#import "SetupView.h"
+#import "SetupViewController.h"
 #import "SoundEngineFake.h"
 #import "StartChoiceViewController.h"
 #import "TileButton.h"
@@ -22,6 +26,8 @@
 #import <XCTest/XCTest.h>
 
 #include "RunCatalogue.hpp"
+#include "SetupSetting.hpp"
+#include "SetupValues.hpp"
 #include "fakes/MillisClockFake.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "files/RunFolderFiles.hpp"
@@ -30,6 +36,7 @@
 #include "room/RoomCatalogue.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
+#include "setup/KeptSetup.hpp"
 #include "snapshots/OriginalPacks.hpp"
 #include "snapshots/RoomFile.hpp"
 #include "snapshots/RoomSnapshot.hpp"
@@ -48,6 +55,8 @@ static const double      LIMIT        = 10;
 static const double      TRY_SECONDS  = 0.01;
 static NSString* const   SAVED_HERE   = @"Saved by SceneDelegateTests";
 static NSString* const   YOURS        = @"Your snapshots";
+static NSString* const   SUITE        = @"SceneDelegateTests";
+static const std::string ELSEWHERE    = "rooms/elsewhere.json";
 
 @interface SceneDelegateTests : XCTestCase
 @end
@@ -55,6 +64,7 @@ static NSString* const   YOURS        = @"Your snapshots";
 @implementation SceneDelegateTests {
   UIWindowScene*   _scene;
   SoundEngineFake* _soundEngine;
+  NSUserDefaults*  _defaults;
 }
 
 - (void)setUp {
@@ -64,12 +74,24 @@ static NSString* const   YOURS        = @"Your snapshots";
   ((SceneDelegate*) _scene.delegate).soundEngineMaker = ^{
     return (id<SoundEngine>) soundEngine;
   };
+  _defaults = [[NSUserDefaults alloc] initWithSuiteName:SUITE];
+  [_defaults removePersistentDomainForName:SUITE];
+  ((SceneDelegate*) _scene.delegate).setupDefaults = _defaults;
+  for (const std::string& demo : { "runs/" + XMSMALL, "runs/" + KEYTEST, "runs/" + PYGMALION, "runs/" + MUSIC, "rooms/" + TWO_STATIONS, ELSEWHERE }) {
+    KeptSetups_iOS(_defaults).keep(demo, KeptSetup::none().with(SetupValues::ofInterim(), true));
+  }
+}
+
+- (void)forgetEverySetup {
+  [_defaults removePersistentDomainForName:SUITE];
 }
 
 - (void)tearDown {
   if ([[self shownController] isKindOfClass:AltoViewController.class]) {
     [(id<AltoViewControllerDelegate>) _scene.delegate altoViewControllerDidAskForLobby:[self alto]];
   }
+  [_defaults removePersistentDomainForName:SUITE];
+  ((SceneDelegate*) _scene.delegate).setupDefaults = NSUserDefaults.standardUserDefaults;
 }
 
 - (UIViewController*)shownController {
@@ -540,10 +562,74 @@ static NSString* const   YOURS        = @"Your snapshots";
   XCTAssertNotEqual(row, NOT_THERE);
   const RoomFile     today("runs/" + XMSMALL, "{}");
   const RoomSnapshot saved([choice fileOfSnapshotAt:row].fileSystemRepresentation);
-  XCTAssertEqual(saved.roomFileOr(today).json(), RunFolderFiles(InterimBundle::runFolder()).text(XMSMALL));
+  XCTAssertEqual(saved.roomFileOr(today).json(), RoomFile("runs/" + XMSMALL, RunFolderFiles(InterimBundle::runFolder()).text(XMSMALL)).withSetup(SetupValues::ofInterim()).json());
   XCTAssertEqual(saved.notes().text(), "One Alto\nBy Ada");
   [choice deleteSnapshotAt:row];
   XCTAssertEqual([self rowOfWhatIsSavedHereIn:choice], NOT_THERE);
+}
+
+- (id<AltoViewControllerDelegate>)roomDelegate {
+  return (id<AltoViewControllerDelegate>) _scene.delegate;
+}
+
+- (void)testShowsSetupBeforeARoomNeverStartedRunsAndKeepsItAtStart {
+  [self forgetEverySetup];
+  [self openTheRun:XMSMALL];
+  XCTAssertTrue([self alto].isWaiting);
+  XCTAssertTrue(KeptSetups_iOS(_defaults).of("runs/" + XMSMALL).isEmpty());
+  [self alto].setupView.appearanceView.titleBarsSwitch.on = NO;
+  [[self alto].setupView.goButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertFalse([self alto].isWaiting);
+  XCTAssertFalse(KeptSetups_iOS(_defaults).of("runs/" + XMSMALL).values().isOn(SetupSetting::TITLE_BARS));
+  XCTAssertTrue(KeptSetups_iOS(_defaults).of("runs/" + XMSMALL).skips());
+  XCTAssertTrue(KeptSetups_iOS(_defaults).last().areThoseOf(KeptSetups_iOS(_defaults).of("runs/" + XMSMALL).values()));
+}
+
+- (void)testStartsAtOnceTheRoomThatSkipsSetupWithWhatIsKeptOfIt {
+  KeptSetups_iOS(_defaults).keep("rooms/" + TWO_STATIONS, KeptSetup::none().with(SetupValues::ofInterim().withSwitch(SetupSetting::TITLE_BARS, false), true));
+  [self openTheRoom:TWO_STATIONS];
+  XCTAssertFalse([self alto].isWaiting);
+  XCTAssertFalse([self roomScreens].showsTitles);
+}
+
+- (void)testGoesBackFromSetupAndKeepsNothingOfWhatWasTouched {
+  [self forgetEverySetup];
+  [self openTheRun:XMSMALL];
+  [[self alto].setupView.backButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertTrue([[self shownController] isKindOfClass:UINavigationController.class]);
+  XCTAssertTrue(KeptSetups_iOS(_defaults).of("runs/" + XMSMALL).isEmpty());
+}
+
+- (void)testKeepsAtOnceEachChangeWhileTheRoomRuns {
+  [self openTheRun:XMSMALL];
+  UISwitch* hardwareSound = [self alto].setupView.appearanceView.hardwareSoundSwitch;
+  hardwareSound.on        = NO;
+  [hardwareSound sendActionsForControlEvents:UIControlEventValueChanged];
+  XCTAssertFalse(KeptSetups_iOS(_defaults).of("runs/" + XMSMALL).values().isOn(SetupSetting::HARDWARE_SOUND));
+}
+
+- (void)testAsksAboutWhatASnapshotFromAFileProposesAndYoursIsKeptWhereItIsNotTaken {
+  const RoomFile file(ELSEWHERE, "{\"name\": \"Elsewhere\", \"setup\": {\"titleBars\": false}, \"machines\": [{\"label\": \"Alone\", \"drive0\": null}]}");
+  NSURL* const   snapshot = [self writeASnapshot:file];
+  [self pick:snapshot];
+  XCTAssertTrue([self alto].isWaiting);
+  XCTAssertEqualObjects([self alto].setupView.backButton.accessibilityLabel, @"Lobby");
+  XCTAssertEqualObjects([self alto].setupView.startLabel.text, @"SceneDelegateTests");
+  XCTAssertTrue([self alto].setupView.appearanceView.titleBarsSwitch.on);
+  [[self roomDelegate] altoViewControllerDidAskToStart:[self alto]];
+  [[self roomDelegate] altoViewControllerDidAskForLobby:[self alto]];
+  [self pick:snapshot];
+  XCTAssertFalse([self alto].isWaiting);
+}
+
+- (void)testSavesASnapshotWithTheSetupOfTheRoomThatRuns {
+  KeptSetups_iOS(_defaults).keep("runs/" + XMSMALL, KeptSetup::none().with(SetupValues::ofInterim().withSwitch(SetupSetting::TITLE_BARS, false), true));
+  StartChoiceViewController* choice = [self choiceAfterSavingWithDisks:NO withROMs:NO];
+  const int                  row    = [self rowOfWhatIsSavedHereIn:choice];
+  XCTAssertNotEqual(row, NOT_THERE);
+  XCTAssertTrue(choice.offersSetup);
+  XCTAssertFalse(RoomSnapshot([choice fileOfSnapshotAt:row].fileSystemRepresentation).roomFile().room().setup().isOn(SetupSetting::TITLE_BARS));
+  [choice deleteSnapshotAt:row];
 }
 
 @end

@@ -24,8 +24,10 @@
 #import "RightPanelView.h"
 #import "RoomOfOneFake.hpp"
 #import "RoomScreensView.h"
+#import "SetupView.h"
 #import "TestRuns.hpp"
 #import "TileButton.h"
+#import "VeiledRoomView.h"
 
 #import <XCTest/XCTest.h>
 
@@ -33,6 +35,8 @@
 #include "Room.hpp"
 #include "RoomMachine.hpp"
 #include "Run.hpp"
+#include "SetupSetting.hpp"
+#include "SetupValues.hpp"
 #include "display/FrameBuffer.hpp"
 #include "input/InputDevices.hpp"
 #include "input/MouseButton.hpp"
@@ -46,6 +50,9 @@
 #include "room/RoomStage.hpp"
 #include "room/RoomWiring.hpp"
 #include "screen/FrameBufferScreen.hpp"
+#include "setup/KeptSetup.hpp"
+#include "setup/RoomSetup.hpp"
+#include "setup/SetupText.hpp"
 
 #include <memory>
 #include <vector>
@@ -109,8 +116,9 @@ static std::string folderWithTheBackgroundImage() {
 @property(nonatomic) int saves;
 @property(nonatomic) int pauses;
 @property(nonatomic) int readings;
-@property(nonatomic) NSNumber* hardwareSound;
-@property(nonatomic) NSNumber* fansAndMotors;
+@property(nonatomic) int changes;
+@property(nonatomic) int starts;
+@property(nonatomic) int returns;
 @end
 
 @implementation LobbyRequestCounter
@@ -131,12 +139,16 @@ static std::string folderWithTheBackgroundImage() {
   self.readings++;
 }
 
-- (void)altoViewController:(AltoViewController*)controller didSwitchTheHardwareSoundTo:(BOOL)on {
-  self.hardwareSound = @(on);
+- (void)altoViewControllerDidChangeSetup:(AltoViewController*)controller {
+  self.changes++;
 }
 
-- (void)altoViewController:(AltoViewController*)controller didSwitchTheFansAndMotorsTo:(BOOL)on {
-  self.fansAndMotors = @(on);
+- (void)altoViewControllerDidAskToStart:(AltoViewController*)controller {
+  self.starts++;
+}
+
+- (void)altoViewControllerDidAskToGoBack:(AltoViewController*)controller {
+  self.returns++;
 }
 
 @end
@@ -596,27 +608,120 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertNil(_recorder.presented);
 }
 
-- (void)testTheSwitchOfTheSoundOfTheHardwareTellsTheDelegate {
+- (void)testEachChangeOfSetupWhileTheRoomRunsTellsTheDelegateAndThatOfTheRoomButtonByTheKeyboardToo {
   [self showTheRecorder];
-  UISwitch* hardwareSound = [self rightPanelOf:_recorder].appearanceView.hardwareSoundSwitch;
-  XCTAssertNil(_lobbyRequests.hardwareSound);
-  [self turn:hardwareSound on:NO];
-  XCTAssertEqualObjects(_lobbyRequests.hardwareSound, @NO);
-  [self turn:hardwareSound on:YES];
-  XCTAssertEqualObjects(_lobbyRequests.hardwareSound, @YES);
+  [self turn:_recorder.setupView.appearanceView.hardwareSoundSwitch on:NO];
+  XCTAssertEqual(_lobbyRequests.changes, 1);
+  [self turn:_recorder.setupView.skipSwitch on:NO];
+  XCTAssertEqual(_lobbyRequests.changes, 2);
+  [_recorder hideTheRoomButtonOrBringItBack];
+  XCTAssertEqual(_lobbyRequests.changes, 3);
 }
 
-- (void)testTheSwitchOfTheFansAndMotorsTellsTheDelegateAndCountsOnlyWhileTheHardwareSounds {
+- (void)waitForStart:(AltoViewController*)controller {
+  const RoomSetup setup(KeptSetup::none(), SetupValues(), SetupValues().withSwitch(SetupSetting::TITLE_BARS, false));
+  [controller showSetup:setup.values() skips:setup.skips() choosesAStart:YES];
+  [controller waitForStartWith:setup text:SetupText::ofASnapshot() start:@"Ready" back:@"Back"];
+  [controller.view layoutIfNeeded];
+}
+
+- (VeiledRoomView*)veilOf:(AltoViewController*)controller {
+  for (UIView* view in controller.view.subviews) {
+    if ([view isKindOfClass:VeiledRoomView.class]) {
+      return (VeiledRoomView*) view;
+    }
+  }
+  return nil;
+}
+
+- (void)testWaitsForStartWithSetupBesideTheVeiledRoomOnAnIPad {
+  RoomScreensView* roomScreens = [self showARoom];
+  [self waitForStart:_controller];
+  const CGRect panel = [_controller.panels panelAtEdge:Edge::RIGHT].frame;
+  XCTAssertTrue(_controller.isWaiting);
+  XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
+  XCTAssertTrue([self rightPanelOf:_controller].showsSetup);
+  XCTAssertFalse(roomScreens.showsTitles);
+  XCTAssertEqual(CGRectGetWidth(panel), 417);
+  XCTAssertLessThanOrEqual(CGRectGetMaxX(roomScreens.frame), CGRectGetMinX(panel));
+  XCTAssertEqualObjects([self veilOf:_controller].noticeLabel.text, @"Nothing runs until START.");
+  XCTAssertFalse([self veilOf:_controller].noticeLabel.hidden);
+  XCTAssertTrue([[_controller.view hitTest:CGPointMake(200, 600) withEvent:nil] isDescendantOfView:[self veilOf:_controller]]);
+}
+
+- (void)testCoversThePageOfAnUprightIPhoneWithSetupOnlyUntilTheRoomStarts {
+  [self showARoom];
+  [self layOutThePage:IPHONE_SE_PAGE];
+  [self waitForStart:_controller];
+  XCTAssertLessThanOrEqual(CGRectGetMinX([_controller.panels panelAtEdge:Edge::RIGHT].frame), 0);
+  [_controller start];
+  [_controller openSetup];
+  [_controller.view layoutIfNeeded];
+  XCTAssertEqual(CGRectGetMinX([_controller.panels panelAtEdge:Edge::RIGHT].frame), 37.5);
+}
+
+- (void)testStartsWithStartOrReturnAndShowsThePanelAgain {
   [self showTheRecorder];
-  AppearanceView* appearance = [self rightPanelOf:_recorder].appearanceView;
-  [self turn:appearance.fansAndMotorsSwitch on:NO];
-  XCTAssertEqualObjects(_lobbyRequests.fansAndMotors, @NO);
-  [self turn:appearance.fansAndMotorsSwitch on:YES];
-  XCTAssertEqualObjects(_lobbyRequests.fansAndMotors, @YES);
-  [self turn:appearance.hardwareSoundSwitch on:NO];
-  XCTAssertFalse(appearance.fansAndMotorsSwitch.enabled);
-  [self turn:appearance.hardwareSoundSwitch on:YES];
-  XCTAssertTrue(appearance.fansAndMotorsSwitch.enabled);
+  [self waitForStart:_recorder];
+  XCTAssertEqual(_recorder.keyCommands.count, 1u);
+  XCTAssertEqualObjects(_recorder.keyCommands.firstObject.input, @"\r");
+  XCTAssertEqual((NSInteger) _recorder.keyCommands.firstObject.modifierFlags, 0);
+  [UIApplication.sharedApplication sendAction:_recorder.keyCommands.firstObject.action to:_recorder from:nil forEvent:nil];
+  [_recorder.setupView.goButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertEqual(_lobbyRequests.starts, 2);
+  [_recorder start];
+  XCTAssertFalse(_recorder.isWaiting);
+  XCTAssertNil([self veilOf:_recorder]);
+  XCTAssertFalse([self rightPanelOf:_recorder].showsSetup);
+  XCTAssertTrue([_recorder.panels isOpenAtEdge:Edge::RIGHT]);
+  XCTAssertEqual(_recorder.keyCommands.count, 2u);
+}
+
+- (void)testGivesNothingToTheAltoAndKeepsNothingWhileItWaitsAndLeavesWithNoQuestion {
+  __block int  left = 0;
+  InputDevices untouched;
+  [self showTheRecorder];
+  [self waitForStart:_recorder];
+  [_recorder pressesBegan:_pressesOfA withEvent:nil];
+  [_recorder mouseLeftButtonPressed:YES];
+  [_recorder mouseRightButtonPressed:YES];
+  XCTAssertFalse(_paced->pacer()->isAnyKeyDown());
+  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, untouched));
+  [self turn:_recorder.setupView.appearanceView.roomButtonSwitch on:NO];
+  XCTAssertEqual(_lobbyRequests.changes, 0);
+  [_recorder.setupView.backButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertEqual(_lobbyRequests.returns, 1);
+  [_recorder askToLeaveAndThen:^{
+    left++;
+  }];
+  XCTAssertEqual(left, 1);
+  XCTAssertNil(_recorder.presented);
+}
+
+- (void)testItsTileOpensSetupWhileTheRoomRunsAndDoneReturnsToThePanel {
+  RoomScreensView* roomScreens = [self showARoom];
+  const CGFloat    wide        = CGRectGetWidth(roomScreens.frame);
+  [_controller.panels openAtEdge:Edge::RIGHT];
+  [[self rightPanelOf:_controller].setupButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [_controller.view layoutIfNeeded];
+  XCTAssertTrue([self rightPanelOf:_controller].showsSetup);
+  XCTAssertNil([self veilOf:_controller]);
+  XCTAssertLessThan(CGRectGetWidth(roomScreens.frame), wide);
+  [_controller.panels swipeFrom:CGPointMake(600, 600) by:RIGHTWARDS];
+  XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
+  [_controller.setupView.goButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [_controller.view layoutIfNeeded];
+  XCTAssertFalse([self rightPanelOf:_controller].showsSetup);
+  XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
+  XCTAssertEqual(CGRectGetWidth(roomScreens.frame), wide);
+}
+
+- (void)testTheHelpOfAThingTakesThePlaceOfSetup {
+  [self showARoom];
+  [_controller openSetup];
+  [_controller openTheHelpOn:@"keyboard"];
+  XCTAssertFalse([self rightPanelOf:_controller].showsSetup);
+  XCTAssertFalse([self rightPanelOf:_controller].usingInterimPart.folded);
 }
 
 - (void)testSaysOverTheMiddleOfTheAltoThatTheRoomIsPausedUntilItGoesOn {
@@ -764,9 +869,9 @@ static std::string folderWithTheBackgroundImage() {
   [self showARoom];
   RightPanelView* panel = [self rightPanelOf:_controller];
   [_controller.panels openAtEdge:Edge::RIGHT];
-  [self turn:panel.appearanceView.roomButtonSwitch on:NO];
+  [self turn:panel.setupView.appearanceView.roomButtonSwitch on:NO];
   XCTAssertTrue(panel.roundButton.hidden);
-  [self turn:panel.appearanceView.roomButtonSwitch on:YES];
+  [self turn:panel.setupView.appearanceView.roomButtonSwitch on:YES];
   XCTAssertFalse(panel.roundButton.hidden);
 }
 
@@ -791,7 +896,7 @@ static std::string folderWithTheBackgroundImage() {
 
 - (void)testTheSwitchOfTheTitleBarsHidesOnlyTheTitles {
   RoomScreensView* roomScreens = [self showARoom];
-  UISwitch*        titleBars   = [self rightPanelOf:_controller].appearanceView.titleBarsSwitch;
+  UISwitch*        titleBars   = [self rightPanelOf:_controller].setupView.appearanceView.titleBarsSwitch;
   XCTAssertTrue(titleBars.on);
   [self turn:titleBars on:NO];
   XCTAssertFalse(roomScreens.showsTitles);
@@ -802,7 +907,7 @@ static std::string folderWithTheBackgroundImage() {
 
 - (void)testTheSwitchOfTheRoomButtonHidesItAndTheHomeIndicatorAndLeavesThePanelOpen {
   RoomScreensView* roomScreens = [self showARoom];
-  UISwitch*        roomButton  = [self rightPanelOf:_controller].appearanceView.roomButtonSwitch;
+  UISwitch*        roomButton  = [self rightPanelOf:_controller].setupView.appearanceView.roomButtonSwitch;
   XCTAssertTrue(roomButton.on);
   [_controller.panels openAtEdge:Edge::RIGHT];
   [self turn:roomButton on:NO];
@@ -814,7 +919,7 @@ static std::string folderWithTheBackgroundImage() {
 
 - (void)testTheSwitchOfTheAppearanceShowsTheCableAndTheDevices {
   RoomScreensView* roomScreens = [self showAWiredRoom];
-  UISwitch*        wiring      = [self rightPanelOf:_controller].appearanceView.wiringSwitch;
+  UISwitch*        wiring      = [self rightPanelOf:_controller].setupView.appearanceView.wiringSwitch;
   XCTAssertTrue(roomScreens.showsWiring);
   XCTAssertTrue(wiring.on);
   wiring.on = NO;
@@ -825,13 +930,13 @@ static std::string folderWithTheBackgroundImage() {
 - (void)testTheAltosOfTheAppearanceChooseHowEachAltoIsDrawn {
   RoomScreensView* roomScreens = [self showAWiredRoom];
   XCTAssertTrue(roomScreens.portrait == AltoPortrait::SCREEN);
-  [[self rightPanelOf:_controller].appearanceView.altos chooseAt:2];
+  [[self rightPanelOf:_controller].setupView.appearanceView.altos chooseAt:2];
   XCTAssertTrue(roomScreens.portrait == AltoPortrait::WHOLE);
   XCTAssertFalse(_stage->drawing().empty());
 }
 
 - (void)testADrawingOfTheAltosChosenInTheAppearanceGoesToTheOverviewTheOneAlreadyChosenToo {
-  LookChoiceSwatches* altos = [self rightPanelOf:_controller].appearanceView.altos;
+  LookChoiceSwatches* altos = [self rightPanelOf:_controller].setupView.appearanceView.altos;
   [self showAWiredRoom];
   _stage->enlarge(1);
   for (int time = 0; time < 2; time++) {
@@ -845,7 +950,7 @@ static std::string folderWithTheBackgroundImage() {
 
 - (void)testTheSwitchOfTheAppearanceStaysAsChosenOnASmallPageToo {
   RoomScreensView* roomScreens = [self showAWiredRoom];
-  UISwitch*        wiring      = [self rightPanelOf:_controller].appearanceView.wiringSwitch;
+  UISwitch*        wiring      = [self rightPanelOf:_controller].setupView.appearanceView.wiringSwitch;
   [self layOutThePage:CGRectMake(0, 0, 280, 280)];
   XCTAssertTrue(wiring.on);
   wiring.on = NO;
@@ -859,7 +964,7 @@ static std::string folderWithTheBackgroundImage() {
   [self showARoom];
   PassingNotice* notice = [self hint];
   [_controller.panels openAtEdge:Edge::RIGHT];
-  [self turn:[self rightPanelOf:_controller].appearanceView.roomButtonSwitch on:NO];
+  [self turn:[self rightPanelOf:_controller].setupView.appearanceView.roomButtonSwitch on:NO];
   XCTAssertTrue(notice.hidden);
   XCTAssertFalse(_controller.hold.enabled);
   [_controller.panels closeAtEdge:Edge::RIGHT];
@@ -879,8 +984,8 @@ static std::string folderWithTheBackgroundImage() {
 
 - (void)testTheMarginsOfTheRoomTakeTheHoldWithABackgroundChosenToo {
   RoomScreensView* roomScreens = [self showARoom];
-  [[self rightPanelOf:_controller].appearanceView.background chooseAt:2];
-  [[self rightPanelOf:_controller].appearanceView.background sendActionsForControlEvents:UIControlEventValueChanged];
+  [[self rightPanelOf:_controller].setupView.appearanceView.background chooseAt:2];
+  [[self rightPanelOf:_controller].setupView.appearanceView.background sendActionsForControlEvents:UIControlEventValueChanged];
   [_controller.panels closeAtEdge:Edge::RIGHT];
   roomScreens.frame = CGRectInset(_controller.view.bounds, 60, 60);
   XCTAssertEqual([_controller.view hitTest:CGPointMake(30, 300) withEvent:nil], _controller.view);
@@ -896,7 +1001,7 @@ static std::string folderWithTheBackgroundImage() {
   [_controller heldStill:hold];
   [_controller.view layoutIfNeeded];
   XCTAssertTrue(roomScreens.showsRoomButton);
-  XCTAssertTrue([self rightPanelOf:_controller].appearanceView.roomButtonSwitch.on);
+  XCTAssertTrue([self rightPanelOf:_controller].setupView.appearanceView.roomButtonSwitch.on);
   XCTAssertFalse(_controller.hold.enabled);
 }
 
@@ -943,7 +1048,7 @@ static std::string folderWithTheBackgroundImage() {
   [self layOutThePage];
   [_controller showRoomScreens:roomScreens];
   [_controller showBackgroundOf:runOnBackgroundImageThat("fill") inFolder:folderWithTheBackgroundImage()];
-  LookChoiceSwatches* background = [self rightPanelOf:_controller].appearanceView.background;
+  LookChoiceSwatches* background = [self rightPanelOf:_controller].setupView.appearanceView.background;
   [background chooseAt:2];
   NSArray<UIView*>* shown = _controller.view.subviews;
   XCTAssertEqualObjects(shown[1].backgroundColor, ([UIColor colorWithRed:0x80 / 255.0 green:0x80 / 255.0 blue:0x80 / 255.0 alpha:1]));
@@ -967,7 +1072,7 @@ static std::string folderWithTheBackgroundImage() {
   RoomScreensView* roomScreens = [self roomScreens];
   [self layOutThePage];
   [_controller showRoomScreens:roomScreens];
-  LookChoiceSwatches* border = [self rightPanelOf:_controller].appearanceView.border;
+  LookChoiceSwatches* border = [self rightPanelOf:_controller].setupView.appearanceView.border;
   XCTAssertEqualObjects(roomScreens.borderColor, UIColor.blackColor);
   [border chooseAt:2];
   XCTAssertEqualObjects(roomScreens.borderColor, UIColor.whiteColor);

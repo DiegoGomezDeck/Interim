@@ -1,9 +1,9 @@
 #import <UIKit/UIKit.h>
 
-@class AppearanceView;
 @class HelpView;
 @class InfoView;
 @class PanelPartView;
+@class SetupView;
 @class TileButton;
 
 @interface RightPanelView : UIView
@@ -15,14 +15,15 @@
 @property(nonatomic, readonly) TileButton*     overviewButton;
 @property(nonatomic, readonly) TileButton*     pauseButton;
 @property(nonatomic, readonly) TileButton*     snapshotButton;
+@property(nonatomic, readonly) TileButton*     setupButton;
 @property(nonatomic, readonly) TileButton*     storyButton;
 @property(nonatomic, readonly) TileButton*     keyboardButton;
 @property(nonatomic, readonly) TileButton*     keysetButton;
 @property(nonatomic, readonly) PanelPartView*  infoPart;
 @property(nonatomic, readonly) PanelPartView*  helpPart;
 @property(nonatomic, readonly) PanelPartView*  usingInterimPart;
-@property(nonatomic, readonly) PanelPartView*  appearancePart;
-@property(nonatomic, readonly) AppearanceView* appearanceView;
+@property(nonatomic, readonly) SetupView*      setupView;
+@property(nonatomic) BOOL                      showsSetup;
 
 - (instancetype)initWithInfoView:(InfoView*)infoView NS_DESIGNATED_INITIALIZER;
 

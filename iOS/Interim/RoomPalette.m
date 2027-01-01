@@ -56,6 +56,10 @@ static const CGFloat LINE_ALPHA          = 0.28;
   return [UIColor colorWithWhite:1 alpha:BUTTON_BORDER_ALPHA];
 }
 
++ (UIColor*)warning {
+  return [self red:0xff green:0xd9 blue:0xa0];
+}
+
 + (UIColor*)line {
   return [UIColor colorWithWhite:1 alpha:LINE_ALPHA];
 }

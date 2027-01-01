@@ -5,9 +5,8 @@
 #include <algorithm>
 
 
-PanelPartsLayout::PanelPartsLayout(const PageRect& area, const PanelPart& appearance, const PanelPart& info, const PanelPart& help, const PanelPart& usingInterim) :
+PanelPartsLayout::PanelPartsLayout(const PageRect& area, const PanelPart& info, const PanelPart& help, const PanelPart& usingInterim) :
   _area(area),
-  _appearance(appearance),
   _info(info),
   _help(help),
   _usingInterim(usingInterim)
@@ -19,7 +18,7 @@ bool PanelPartsLayout::hasAHelpOpen() const {
 }
 
 double PanelPartsLayout::heightForInfoAndHelp() const {
-  return _area.height() - (PARTS - 1) * PartsStack::GAP - PARTS * PanelPart::titleHeight() - _appearance.shownHeight();
+  return _area.height() - (PARTS - 1) * PartsStack::GAP - PARTS * PanelPart::titleHeight();
 }
 
 double PanelPartsLayout::mostInfo() const {
@@ -43,24 +42,20 @@ PanelPart PanelPartsLayout::shownHelp(const PanelPart& help) const {
 }
 
 PageRect PanelPartsLayout::frame(size_t part) const {
-  const PageRect frame = PartsStack(_area.width(), { _appearance, shownInfo(), shownHelp(_help), shownHelp(_usingInterim) }).frame(part);
+  const PageRect frame = PartsStack(_area.width(), { shownInfo(), shownHelp(_help), shownHelp(_usingInterim) }).frame(part);
   return PageRect(_area.minX(), _area.minY() + frame.minY(), frame.width(), frame.height());
 }
 
-PageRect PanelPartsLayout::appearanceFrame() const {
+PageRect PanelPartsLayout::infoFrame() const {
   return frame(0);
 }
 
-PageRect PanelPartsLayout::infoFrame() const {
+PageRect PanelPartsLayout::helpFrame() const {
   return frame(1);
 }
 
-PageRect PanelPartsLayout::helpFrame() const {
-  return frame(2);
-}
-
 PageRect PanelPartsLayout::usingInterimFrame() const {
-  return frame(3);
+  return frame(2);
 }
 
 double PanelPartsLayout::bottom() const {

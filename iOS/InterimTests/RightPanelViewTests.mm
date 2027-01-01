@@ -1,11 +1,8 @@
-#import "AppearanceView.h"
-#import "FoldButton.h"
 #import "HelpView.h"
 #import "InfoView.h"
-#import "LookChoice.h"
-#import "LookChoiceSwatches.h"
 #import "PanelPartView.h"
 #import "RightPanelView.h"
+#import "SetupView.h"
 #import "TestRuns.hpp"
 #import "TileButton.h"
 
@@ -48,19 +45,9 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
 - (void)testUnfoldsUsingInterimInPlaceOfTheOthersForTheHelpOfAThing {
   [self showTheHelp];
   [_view showUsingInterimOn:@"mouse"];
-  XCTAssertTrue(_view.appearancePart.folded);
   XCTAssertTrue(_view.infoPart.folded);
   XCTAssertTrue(_view.helpPart.folded);
   XCTAssertFalse(_view.usingInterimPart.folded);
-}
-
-- (void)testOffersTheCableAndTheDevicesOnlyInAWiredRoom {
-  const CGFloat height = [_view.appearanceView sizeThatFits:RIGHT_PANEL.size].height;
-  XCTAssertTrue(_view.appearanceView.wiringSwitch.hidden);
-  XCTAssertFalse(_view.appearanceView.wiringSwitch.on);
-  _view.appearanceView.offersWiring = YES;
-  XCTAssertFalse(_view.appearanceView.wiringSwitch.hidden);
-  XCTAssertGreaterThan([_view.appearanceView sizeThatFits:RIGHT_PANEL.size].height, height);
 }
 
 - (void)testRaisesItsLastPartOverTheRoundButton {
@@ -117,21 +104,23 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
   XCTAssertEqualObjects(_view.pauseButton.configuration.image, pause);
 }
 
-- (void)testSharesTheRowAmongTheFiveTilesOfARunWithNoStory {
+- (void)testPutsTheSixTilesOfARunWithNoStoryInTwoRows {
   XCTAssertEqualObjects(_view.keyboardButton.tileTitle, @"Keyboard");
   XCTAssertEqualObjects(_view.keysetButton.tileTitle, @"Keyset");
-  [self checkRow:@[ _view.lobbyButton, _view.pauseButton, _view.snapshotButton, _view.keyboardButton, _view.keysetButton ]];
+  XCTAssertEqualObjects(_view.setupButton.tileTitle, @"Setup");
+  [self checkRow:@[ _view.lobbyButton, _view.pauseButton, _view.snapshotButton ]];
+  [self checkRow:@[ _view.setupButton, _view.keyboardButton, _view.keysetButton ]];
 }
 
-- (void)testPutsTheSevenTilesOfARoomWithAStoryInTwoRows {
+- (void)testPutsTheEightTilesOfARoomWithAStoryInTwoRows {
   [_view offerOverview];
   [_view offerStory];
   [_view layoutIfNeeded];
   XCTAssertEqualObjects(_view.overviewButton.tileTitle, @"Overview");
   XCTAssertEqualObjects(_view.storyButton.tileTitle, @"Its story");
   [self checkRow:@[ _view.lobbyButton, _view.overviewButton, _view.pauseButton, _view.snapshotButton ]];
-  [self checkRow:@[ _view.storyButton, _view.keyboardButton, _view.keysetButton ]];
-  XCTAssertGreaterThan(CGRectGetMinY(_view.storyButton.frame), CGRectGetMaxY(_view.lobbyButton.frame));
+  [self checkRow:@[ _view.setupButton, _view.storyButton, _view.keyboardButton, _view.keysetButton ]];
+  XCTAssertGreaterThan(CGRectGetMinY(_view.setupButton.frame), CGRectGetMaxY(_view.lobbyButton.frame));
 }
 
 - (void)checkRow:(NSArray<TileButton*>*)tiles {
@@ -143,15 +132,13 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
   }
 }
 
-- (void)testShowsTheAppearanceTheInfoAndTheHelpUnfoldedAndUsingInterimFoldedAtTheBottom {
+- (void)testShowsTheInfoAndTheHelpUnfoldedAndUsingInterimFoldedAtTheBottom {
   [self showTheHelp];
   XCTAssertEqual(_view.infoPart.body, _infoView);
   XCTAssertEqual(_view.helpPart.body, _help);
   XCTAssertFalse(_view.infoPart.folded);
   XCTAssertFalse(_view.helpPart.folded);
   XCTAssertTrue(_view.usingInterimPart.folded);
-  XCTAssertFalse(_view.appearancePart.folded);
-  XCTAssertGreaterThan(CGRectGetMinY(_view.infoPart.frame), CGRectGetMaxY(_view.appearancePart.frame));
   XCTAssertGreaterThan(CGRectGetMinY(_view.helpPart.frame), CGRectGetMaxY(_view.infoPart.frame));
   XCTAssertGreaterThan(CGRectGetMinY(_view.usingInterimPart.frame), CGRectGetMaxY(_view.helpPart.frame));
   XCTAssertLessThanOrEqual(CGRectGetMaxY(_view.usingInterimPart.frame), CGRectGetMaxY(RIGHT_PANEL));
@@ -209,46 +196,19 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
   XCTAssertGreaterThan(CGRectGetHeight(_view.helpPart.frame), before);
 }
 
-- (void)testOffersTheLooksOfTheRoomInTheAppearance {
-  AppearanceView* appearance = _view.appearanceView;
-  XCTAssertEqual(_view.appearancePart.body, appearance);
-  XCTAssertTrue(appearance.titleBarsSwitch.on);
-  XCTAssertEqualObjects(appearance.titleBarsSwitch.accessibilityLabel, @"Title bars");
-  XCTAssertTrue(appearance.hardwareSoundSwitch.on);
-  XCTAssertEqualObjects(appearance.hardwareSoundSwitch.accessibilityLabel, @"Sound of the hardware");
-  XCTAssertTrue(appearance.fansAndMotorsSwitch.on);
-  XCTAssertEqualObjects(appearance.fansAndMotorsSwitch.accessibilityLabel, @"Fans and motors");
-  XCTAssertTrue(appearance.roomButtonSwitch.on);
-  XCTAssertEqualObjects(appearance.roomButtonSwitch.accessibilityLabel, @"Room button");
-  XCTAssertEqualObjects(appearance.altos.chosen.name, @"Screen");
-  XCTAssertEqualObjects(appearance.background.chosen.name, @"Original");
-  XCTAssertEqualObjects(appearance.border.chosen.name, @"Black");
-}
-
-- (void)testKeepsTheBackgroundAndTheBorderFoldedAtTheEndOfTheAppearanceUntilTheirTitleIsTapped {
-  AppearanceView* appearance = _view.appearanceView;
-  [self showTheHelp];
-  XCTAssertFalse(appearance.altos.hidden);
-  XCTAssertTrue(appearance.background.hidden);
-  XCTAssertTrue(appearance.border.hidden);
-  [self checkThatTheWholeAppearanceShows];
-  [self tapTheTitleOfTheBackgroundAndTheBorder];
-  XCTAssertFalse(appearance.background.hidden);
-  XCTAssertFalse(appearance.border.hidden);
-  XCTAssertGreaterThan(CGRectGetMinY(appearance.background.frame), CGRectGetMinY(appearance.backgroundAndBorderButton.frame));
-  [self checkThatTheWholeAppearanceShows];
-  [self tapTheTitleOfTheBackgroundAndTheBorder];
-  XCTAssertTrue(appearance.background.hidden);
-  [self checkThatTheWholeAppearanceShows];
-}
-
-- (void)tapTheTitleOfTheBackgroundAndTheBorder {
-  [_view.appearanceView.backgroundAndBorderButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+- (void)testShowsSetupInThePlaceOfAllTheRestUntilItIsDone {
+  XCTAssertFalse(_view.showsSetup);
+  XCTAssertEqual(_view.setupView.alpha, 0);
+  _view.showsSetup = YES;
   [_view layoutIfNeeded];
-}
-
-- (void)checkThatTheWholeAppearanceShows {
-  XCTAssertEqualWithAccuracy(CGRectGetHeight(_view.appearanceView.frame), [_view.appearanceView sizeThatFits:_view.appearanceView.bounds.size].height, PLACE_ACCURACY);
+  XCTAssertEqual(_view.setupView.alpha, 1);
+  XCTAssertTrue(CGRectEqualToRect(_view.setupView.frame, _view.bounds));
+  for (UIView* piece in @[ _view.subviews.firstObject, _view.closeButton, _view.nameLabel, _view.lobbyButton, _view.setupButton, _view.roundButton ]) {
+    XCTAssertEqual(piece.alpha, 0);
+  }
+  _view.showsSetup = NO;
+  XCTAssertEqual(_view.setupView.alpha, 0);
+  XCTAssertEqual(_view.lobbyButton.alpha, 1);
 }
 
 @end

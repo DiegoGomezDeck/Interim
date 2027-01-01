@@ -2,10 +2,12 @@
 
 #import "InterimBundle.hpp"
 #import "Interim_iOS.hpp"
+#import "KeptSetups_iOS.hpp"
 #import "AltoCardView.h"
 #import "AltoScreenView.h"
 #import "AltoTitleView.h"
 #import "AltoViewController.h"
+#import "AppearanceView.h"
 #import "HelpPageViewController.h"
 #import "HelpView.h"
 #import "HelpViews.h"
@@ -18,6 +20,8 @@
 #import "RoomScreensView.h"
 #import "RunListViewController.h"
 #import "SaveSnapshotViewController.h"
+#import "SetupView.h"
+#import "SetupViewController.h"
 #import "SpeakerEngine.h"
 #import "StartChoiceViewController.h"
 
@@ -26,18 +30,25 @@
 #include "Room.hpp"
 #include "RunCatalogue.hpp"
 #include "RunText.hpp"
+#include "SetupSetting.hpp"
+#include "SetupValues.hpp"
 #include "files/LocalResourceFiles.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "help/HelpPage.hpp"
 #include "log/LogText.hpp"
+#include "panels/StartText.hpp"
 #include "panels/TurnGuide.hpp"
 #include "room/RoomCatalogue.hpp"
 #include "room/RoomStage.hpp"
+#include "room/RoomWiring.hpp"
 #include "room/RunRoom.hpp"
 #include "running/StartFromScratch.hpp"
 #include "running/StartFromSnapshot.hpp"
 #include "session/DeviceRandomSource.hpp"
 #include "session/HostAddressProposal.hpp"
+#include "setup/KeptSetup.hpp"
+#include "setup/RoomSetup.hpp"
+#include "setup/SetupText.hpp"
 #include "snapshots/ChosenDemo.hpp"
 #include "snapshots/OriginalPacks.hpp"
 #include "snapshots/RoomFile.hpp"
@@ -61,6 +72,8 @@ static NSString* const MUSEUM_DOOR            = @"museum.html";
 static NSString* const HELP_DOOR              = @"#lobbyHelp";
 static NSString* const CREDITS_DOOR           = @"#credits";
 static NSString* const THE_ALTO               = @"The Xerox Alto";
+static NSString* const LOBBY                  = @"Lobby";
+static NSString* const BACK                   = @"Back";
 
 static NSString* stringOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
@@ -89,7 +102,9 @@ static const char* const VERSION_FILE = "shared/version.html";
   DeviceRandomSource              _random;
   HostAddressAlert*               _hostAddressAlert;
   int                             _cabledRun;
+  std::unique_ptr<ChosenDemo>     _entered;
   std::unique_ptr<ChosenDemo>     _chosen;
+  std::unique_ptr<RoomSetup>      _setup;
   std::string                     _snapshotName;
   std::unique_ptr<RoomSnapshot>   _taken;
   std::unique_ptr<TurnGuide>      _guide;
@@ -103,6 +118,7 @@ static const char* const VERSION_FILE = "shared/version.html";
     _soundEngineMaker = ^{
       return (id<SoundEngine>) [SpeakerEngine engineOverOtherSounds];
     };
+    _setupDefaults = NSUserDefaults.standardUserDefaults;
   }
   return self;
 }
@@ -246,7 +262,8 @@ static const char* const VERSION_FILE = "shared/version.html";
 }
 
 - (void)startTheRoomOf:(const RoomSnapshot&)opened named:(NSString*)name {
-  _chosen = std::make_unique<ChosenDemo>(ChosenDemo::carriedBy(opened));
+  _entered = nullptr;
+  _chosen  = std::make_unique<ChosenDemo>(ChosenDemo::carriedBy(opened));
   _log.write(LogText::startsFromSnapshot(_chosen->room(), name.UTF8String));
   [self start:StartFromSnapshot(opened) from:name.UTF8String called:name.UTF8String help:[self helpOf:opened named:name]];
 }
@@ -269,13 +286,40 @@ static const char* const VERSION_FILE = "shared/version.html";
 }
 
 - (void)enter:(const Room&)room file:(const RoomFile&)file {
-  _chosen = std::make_unique<ChosenDemo>(file, room);
-  if (room.snapshotsIn(InterimBundle::restrictedFolder(), &_files).empty() && [self userSnapshots].all().empty()) {
+  _entered = std::make_unique<ChosenDemo>(file, room);
+  _chosen  = std::make_unique<ChosenDemo>(file, room);
+  if (![self choosesAStart]) {
     [self startFromScratch];
     return;
   }
-  StartChoiceViewController* choice = [[StartChoiceViewController alloc] initWithRoom:room restricted:InterimBundle::restrictedFolder() proms:InterimBundle::installedPROMs() user:[self userSnapshots] files:&_files delegate:self];
-  [(UINavigationController*) self.window.rootViewController pushViewController:choice animated:YES];
+  [self askWhereToStart:YES];
+}
+
+- (BOOL)choosesAStart {
+  return _entered != nullptr && !(_entered->room().snapshotsIn(InterimBundle::restrictedFolder(), &_files).empty() && [self userSnapshots].all().empty());
+}
+
+- (void)askWhereToStart:(BOOL)animated {
+  const KeptSetup            kept   = [self keptSetups].of(_entered->name());
+  StartChoiceViewController* choice = [[StartChoiceViewController alloc] initWithRoom:_entered->room() restricted:InterimBundle::restrictedFolder() proms:InterimBundle::installedPROMs() user:[self userSnapshots] files:&_files delegate:self];
+  choice.offersSetup                = !kept.isEmpty() && kept.skips();
+  [(UINavigationController*) self.window.rootViewController pushViewController:choice animated:animated];
+}
+
+- (KeptSetups_iOS)keptSetups {
+  return KeptSetups_iOS(_setupDefaults);
+}
+
+- (void)startChoiceDidAskForSetup:(StartChoiceViewController*)choice {
+  const std::string    demo    = _entered->name();
+  const KeptSetups_iOS setups  = [self keptSetups];
+  const KeptSetup      kept    = setups.of(demo);
+  const BOOL           isWired = !RoomWiring::of(_entered->room()).isEmpty();
+  SetupViewController* setup   = [[SetupViewController alloc] initWithRoom:stringOf(_entered->room().name()) values:kept.values() skips:kept.skips() offersWiring:isWired keep:^(const SetupValues& values, BOOL skips) {
+    setups.keep(demo, kept.with(values, skips));
+    choice.offersSetup = skips;
+  }];
+  [choice presentViewController:setup animated:YES completion:nil];
 }
 
 - (UserSnapshots)userSnapshots {
@@ -284,11 +328,12 @@ static const char* const VERSION_FILE = "shared/version.html";
 }
 
 - (void)startChoiceDidChooseScratch:(StartChoiceViewController*)choice {
+  _chosen = std::make_unique<ChosenDemo>(*_entered);
   [self startFromScratch];
 }
 
 - (void)startChoice:(StartChoiceViewController*)choice didOpen:(const RoomSnapshot&)opened of:(const NamedSnapshot&)snapshot {
-  _chosen = std::make_unique<ChosenDemo>(_chosen->openedWith(opened));
+  _chosen = std::make_unique<ChosenDemo>(_entered->openedWith(opened));
   _log.write(LogText::startsFromSnapshot(_chosen->room(), snapshot.label()));
   [self start:StartFromSnapshot(opened) from:snapshot.file() called:snapshot.name() help:HelpPage(_helpFolder.get(), snapshot.file()).of(_chosen->room(), _chosen->name(), snapshot, opened.notes())];
 }
@@ -299,24 +344,66 @@ static const char* const VERSION_FILE = "shared/version.html";
 }
 
 - (void)start:(const RoomStart&)start from:(const std::string&)snapshotFile called:(const std::string&)snapshotName help:(const std::string&)help {
-  _snapshotName                  = snapshotName;
-  _interim                       = std::make_shared<Interim_iOS>(InterimBundle::installedPROMs(), _chosen->room(), start, RoomThreads::LANES, _soundEngineMaker(), &_log);
-  _alto                          = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView() input:[self input]];
-  _alto.delegate                 = self;
-  _guide                         = std::make_unique<TurnGuide>(_helpFolder.get(), _chosen->room(), _chosen->name(), snapshotFile);
+  [self prepare:start from:snapshotFile called:snapshotName help:help];
+  _setup = std::make_unique<RoomSetup>([self setupOfTheRoom]);
+  [_alto showSetup:_setup->values() skips:_setup->skips() choosesAStart:[self choosesAStart]];
+  if (_setup->asks()) {
+    [_alto waitForStartWith:*_setup text:snapshotName.empty() ? SetupText::ofADemo() : SetupText::ofASnapshot() start:[self nameOfTheStart] back:[self choosesAStart] ? BACK : LOBBY];
+  }
+  else {
+    [self begin];
+  }
+}
+
+- (void)prepare:(const RoomStart&)start from:(const std::string&)snapshotFile called:(const std::string&)snapshotName help:(const std::string&)help {
+  _snapshotName  = snapshotName;
+  _interim       = std::make_shared<Interim_iOS>(InterimBundle::installedPROMs(), _chosen->room(), start, RoomThreads::LANES, RoomOpening::WAITING, _soundEngineMaker(), &_log);
+  _alto          = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView() input:[self input]];
+  _alto.delegate = self;
+  _guide         = std::make_unique<TurnGuide>(_helpFolder.get(), _chosen->room(), _chosen->name(), snapshotFile);
   [_alto nameTheRoom:stringOf(_chosen->room().name())];
   [self showHelp:help];
   if (!_chosen->room().entry().empty()) {
     [_alto offerStory];
   }
   self.window.rootViewController = _alto;
-  _pointerMouse                  = [[PointerMouse alloc] initWithPage:_alto.view screenView:_interim->screenView() pointer:[self pointer]];
   [self showTheRoom];
   [_alto showBackgroundOf:_interim->shownMachine()->run() inFolder:InterimBundle::rootFolder()];
+  _interim->showScreens();
+}
+
+- (RoomSetup)setupOfTheRoom {
+  const SetupValues& proposal = _chosen->room().setup();
+  return RoomSetup([self keptSetups].of(_chosen->name()), [self keptSetups].last(), _interim->stage()->isWired() ? proposal : proposal.without(SetupSetting::CABLE_AND_DEVICES));
+}
+
+- (NSString*)nameOfTheStart {
+  if (!_snapshotName.empty()) {
+    return stringOf(_snapshotName);
+  }
+  return [self choosesAStart] ? stringOf(StartText::fromScratch()) : @"";
+}
+
+- (void)begin {
+  [self keepTheSetup];
+  _interim->begin();
+  _pointerMouse = [[PointerMouse alloc] initWithPage:_alto.view screenView:_interim->screenView() pointer:[self pointer]];
+  [self roomScreensDidChangeFocus:_roomScreens];
   [_alto openTheHelp];
-  _displayLink                   = [CADisplayLink displayLinkWithTarget:self selector:@selector(step)];
+  _displayLink                          = [CADisplayLink displayLinkWithTarget:self selector:@selector(step)];
   _displayLink.preferredFramesPerSecond = ALTO_FRAMES_PER_SECOND;
   [_displayLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
+}
+
+- (SetupValues)chosenSetup {
+  return [_alto.setupView.appearanceView values];
+}
+
+- (void)keepTheSetup {
+  const SetupValues values = [self chosenSetup];
+  [self keptSetups].keep(_chosen->name(), _setup->started(values, _alto.setupView.skipSwitch.on));
+  _interim->switchHardwareSoundTo(values.isOn(SetupSetting::HARDWARE_SOUND));
+  _interim->switchFansAndMotorsTo(values.isOn(SetupSetting::FANS_AND_MOTORS));
 }
 
 - (void)showHelp:(const std::string&)page {
@@ -513,12 +600,21 @@ static const char* const VERSION_FILE = "shared/version.html";
   _interim = nullptr;
 }
 
-- (void)altoViewController:(AltoViewController*)controller didSwitchTheHardwareSoundTo:(BOOL)on {
-  _interim->switchHardwareSoundTo(on);
+- (void)altoViewControllerDidChangeSetup:(AltoViewController*)controller {
+  [self keepTheSetup];
 }
 
-- (void)altoViewController:(AltoViewController*)controller didSwitchTheFansAndMotorsTo:(BOOL)on {
-  _interim->switchFansAndMotorsTo(on);
+- (void)altoViewControllerDidAskToStart:(AltoViewController*)controller {
+  [_alto start];
+  [self begin];
+}
+
+- (void)altoViewControllerDidAskToGoBack:(AltoViewController*)controller {
+  const BOOL choosesAStart = [self choosesAStart];
+  [self altoViewControllerDidAskForLobby:controller];
+  if (choosesAStart) {
+    [self askWhereToStart:NO];
+  }
 }
 
 - (void)altoViewControllerDidAskForTheStory:(AltoViewController*)controller {
@@ -527,7 +623,7 @@ static const char* const VERSION_FILE = "shared/version.html";
 
 - (void)altoViewControllerDidAskToSave:(AltoViewController*)controller {
   try {
-    _taken = std::make_unique<RoomSnapshot>(_interim->snapshot().withRoomFile(_chosen->file()));
+    _taken = std::make_unique<RoomSnapshot>(_interim->snapshot().withRoomFile(_chosen->file().withSetup([self chosenSetup])));
   }
   catch (const std::exception& refused) {
     _log.write(LogText::snapshotNotSaved(refused.what()));

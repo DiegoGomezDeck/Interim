@@ -12,6 +12,7 @@
 #include "log/LogText.hpp"
 #include "panels/MarkedText.hpp"
 #include "panels/StartText.hpp"
+#include "setup/SetupText.hpp"
 #include "snapshots/OfferedSnapshots.hpp"
 #include "snapshots/OriginalPacks.hpp"
 #include "snapshots/UserSnapshots.hpp"
@@ -24,9 +25,12 @@ static NSString* const   CELL            = @"Start";
 static NSString* const   QUESTION        = @"Choose where to start";
 static NSString* const   POWER           = @"power";
 static NSString* const   YOURS           = @"Your snapshots";
-static NSString* const   HOW_TO_CARE     = @"Swipe one to the left to export or delete it.";
+static NSString* const   MORE            = @"ellipsis.circle";
+static NSString* const   CARE_OF         = @"Export or delete ";
 static NSString* const   EXPORT          = @"Export";
 static NSString* const   DELETE          = @"Delete";
+static NSString* const   SHARE           = @"square.and.arrow.up";
+static NSString* const   TRASH           = @"trash";
 static NSString* const   NOT_OPENED      = @"Not opened: ";
 static NSString* const   SCREEN_OF       = @"Screen of ";
 static NSString* const   ALTO            = @"Alto ";
@@ -36,6 +40,7 @@ static const char* const QUEUE           = "Interim.snapshotScreens";
 static const NSInteger   SCRATCH_SECTION = 0;
 static const NSInteger   NAMED_SECTION   = 1;
 static const CGFloat     ICON_POINTS     = 28;
+static const CGFloat     MORE_SIDE       = 44;
 
 static NSString* textOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
@@ -119,6 +124,15 @@ static NSString* textOf(const std::string& text) {
   [self.tableView reconfigureRowsAtIndexPaths:self.tableView.indexPathsForVisibleRows ?: @[]];
 }
 
+- (void)setOffersSetup:(BOOL)offersSetup {
+  _offersSetup = offersSetup;
+  self.navigationItem.rightBarButtonItem = offersSetup ? [[UIBarButtonItem alloc] initWithTitle:textOf(SetupText::title()) style:UIBarButtonItemStylePlain target:self action:@selector(askForSetup)] : nil;
+}
+
+- (void)askForSetup {
+  [_delegate startChoiceDidAskForSetup:self];
+}
+
 - (void)listTheUsers {
   _saved = std::make_unique<OfferedSnapshots>(_room->withSnapshots(_user->all()), _user->folder(), *_packs, *_proms, _files);
 }
@@ -142,10 +156,6 @@ static NSString* textOf(const std::string& text) {
   return [self isOfTheUser:section] ? YOURS : textOf(StartText::snapshots());
 }
 
-- (NSString*)tableView:(UITableView*)tableView titleForFooterInSection:(NSInteger)section {
-  return [self isOfTheUser:section] ? HOW_TO_CARE : nil;
-}
-
 - (NSInteger)tableView:(UITableView*)tableView numberOfRowsInSection:(NSInteger)section {
   return section == SCRATCH_SECTION ? 1 : [self offeredIn:section]->size();
 }
@@ -165,7 +175,32 @@ static NSString* textOf(const std::string& text) {
     [self show:(int) indexPath.row of:*[self offeredIn:indexPath.section] in:content cell:cell];
   }
   cell.contentConfiguration = content;
+  cell.accessoryView        = [self isOfTheUser:indexPath.section] ? [self moreButtonOfSnapshotAt:(int) indexPath.row] : nil;
   return cell;
+}
+
+- (UIButton*)moreButtonOfSnapshotAt:(int)index {
+  UIButton* more = [UIButton buttonWithType:UIButtonTypeSystem];
+  [more setImage:[UIImage systemImageNamed:MORE] forState:UIControlStateNormal];
+  more.frame                    = CGRectMake(0, 0, MORE_SIDE, MORE_SIDE);
+  more.tintColor                = LobbyPalette.accent;
+  more.accessibilityLabel       = [CARE_OF stringByAppendingString:textOf(_saved->snapshot(index).label())];
+  more.menu                     = [self menuOfSnapshotAt:index from:more];
+  more.showsMenuAsPrimaryAction = YES;
+  return more;
+}
+
+- (UIMenu*)menuOfSnapshotAt:(int)index from:(UIView*)view {
+  __weak StartChoiceViewController* const weakSelf = self;
+  __weak UIView* const                    weakView = view;
+  UIAction* share = [UIAction actionWithTitle:EXPORT image:[UIImage systemImageNamed:SHARE] identifier:nil handler:^(UIAction* action) {
+    [weakSelf exportSnapshotAt:index from:weakView];
+  }];
+  UIAction* remove = [UIAction actionWithTitle:DELETE image:[UIImage systemImageNamed:TRASH] identifier:nil handler:^(UIAction* action) {
+    [weakSelf deleteSnapshotAt:index];
+  }];
+  remove.attributes = UIMenuElementAttributesDestructive;
+  return [UIMenu menuWithChildren:@[ share, remove ]];
 }
 
 - (void)showScratchIn:(UIListContentConfiguration*)content {
@@ -253,25 +288,6 @@ static NSString* textOf(const std::string& text) {
     return;
   }
   [_delegate startChoice:self didOpen:*opened of:offered->snapshot(index)];
-}
-
-- (UISwipeActionsConfiguration*)tableView:(UITableView*)tableView trailingSwipeActionsConfigurationForRowAtIndexPath:(NSIndexPath*)indexPath {
-  if (![self isOfTheUser:indexPath.section]) {
-    return [UISwipeActionsConfiguration configurationWithActions:@[]];
-  }
-  const int                               index    = (int) indexPath.row;
-  __weak StartChoiceViewController* const weakSelf = self;
-  UIContextualAction* remove = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleDestructive title:DELETE handler:^(UIContextualAction* action, UIView* view, void (^done)(BOOL)) {
-    done(YES);
-    [weakSelf deleteSnapshotAt:index];
-  }];
-  UIContextualAction* share = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleNormal title:EXPORT handler:^(UIContextualAction* action, UIView* view, void (^done)(BOOL)) {
-    done(YES);
-    [weakSelf exportSnapshotAt:index from:view];
-  }];
-  UISwipeActionsConfiguration* actions = [UISwipeActionsConfiguration configurationWithActions:@[ remove, share ]];
-  actions.performsFirstActionWithFullSwipe = NO;
-  return actions;
 }
 
 - (void)deleteSnapshotAt:(int)index {

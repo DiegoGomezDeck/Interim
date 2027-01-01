@@ -19,8 +19,10 @@
 #import "RoomScreensView.h"
 #import "RunBackground.h"
 #import "RunCommandsMenu.h"
+#import "SetupView.h"
 #import "TileButton.h"
 #import "TouchMouse.h"
+#import "VeiledRoomView.h"
 
 #include "Run.hpp"
 #include "RunCommand.hpp"
@@ -34,6 +36,8 @@
 #include "panels/RoomButton.hpp"
 #include "panels/RunCommandsCaption.hpp"
 #include "room/RoomInput.hpp"
+#include "setup/RoomSetup.hpp"
+#include "setup/SetupText.hpp"
 
 #include <vector>
 
@@ -43,7 +47,7 @@ static NSString* stringOf(const std::string& text) {
 
 static NSString* const RETURN = @"\r";
 
-@interface AltoViewController () <UIGestureRecognizerDelegate>
+@interface AltoViewController () <UIGestureRecognizerDelegate, SetupViewDelegate>
 @end
 
 @implementation AltoViewController {
@@ -61,6 +65,7 @@ static NSString* const RETURN = @"\r";
   UIColor*                   _roomColor;
   int                        _altos;
   PassingNotice*             _hint;
+  VeiledRoomView*            _veil;
   BOOL                       _pointerIsOnAScreen;
 }
 
@@ -78,6 +83,7 @@ static NSString* const RETURN = @"\r";
     _clipboard    = [[PasteboardTextSource alloc] init];
     _pausedView   = [[PausedView alloc] initWithFrame:CGRectZero];
     _ground       = [[UIView alloc] initWithFrame:CGRectZero];
+    _veil         = [[VeiledRoomView alloc] initWithNotice:stringOf(SetupText::nothingRuns())];
     _ground.userInteractionEnabled = NO;
     _ground.autoresizingMask       = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [self prepareToBringTheRoomButtonBack];
@@ -86,20 +92,23 @@ static NSString* const RETURN = @"\r";
     [_rightPanel.pauseButton addTarget:self action:@selector(askToPauseOrResume) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_pausedView.resumeButton addTarget:self action:@selector(askToPauseOrResume) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.storyButton addTarget:self action:@selector(askForTheStory) forControlEvents:UIControlEventPrimaryActionTriggered];
-    [_rightPanel.appearanceView.titleBarsSwitch addTarget:self action:@selector(showOrHideTheTitles) forControlEvents:UIControlEventValueChanged];
-    [_rightPanel.appearanceView.roomButtonSwitch addTarget:self action:@selector(showOrHideTheRoomButton) forControlEvents:UIControlEventValueChanged];
-    [_rightPanel.appearanceView.wiringSwitch addTarget:self action:@selector(showTheChosenWiring) forControlEvents:UIControlEventValueChanged];
-    [_rightPanel.appearanceView.hardwareSoundSwitch addTarget:self action:@selector(switchTheHardwareSound) forControlEvents:UIControlEventValueChanged];
-    [_rightPanel.appearanceView.fansAndMotorsSwitch addTarget:self action:@selector(switchTheFansAndMotors) forControlEvents:UIControlEventValueChanged];
+    [_rightPanel.setupButton addTarget:self action:@selector(openSetup) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.keyboardButton addTarget:self action:@selector(openOrCloseTheKeyboard) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_rightPanel.keysetButton addTarget:self action:@selector(openOrCloseTheKeyset) forControlEvents:UIControlEventPrimaryActionTriggered];
-    [_rightPanel.appearanceView.altos addTarget:self action:@selector(portraitChosen) forControlEvents:UIControlEventValueChanged];
-    [_rightPanel.appearanceView.background addTarget:self action:@selector(showTheChosenBackground) forControlEvents:UIControlEventValueChanged];
-    [_rightPanel.appearanceView.border addTarget:self action:@selector(showTheChosenBorder) forControlEvents:UIControlEventValueChanged];
+    [self.appearanceView.altos addTarget:self action:@selector(portraitChosen) forControlEvents:UIControlEventValueChanged];
     [_keyboard.pasteButton addTarget:self action:@selector(pasteFromClipboard) forControlEvents:UIControlEventPrimaryActionTriggered];
+    self.setupView.delegate = self;
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(releaseTheInput) name:UIApplicationWillResignActiveNotification object:nil];
   }
   return self;
+}
+
+- (SetupView*)setupView {
+  return _rightPanel.setupView;
+}
+
+- (AppearanceView*)appearanceView {
+  return self.setupView.appearanceView;
 }
 
 - (void)viewDidLoad {
@@ -132,7 +141,7 @@ static NSString* const RETURN = @"\r";
   [super viewDidLayoutSubviews];
   [self fitThePanelsToThePage];
   _screen.frame = [_screen frameInPage:[self overTheHomeIndicator:_panels.pageRect] free:[self overTheHomeIndicator:_panels.freeRect]];
-  _rightPanel.appearanceView.wiringSwitch.on = _roomScreens.showsWiring;
+  [_veil placeIn:self.view.bounds free:_panels.uncoveredRect];
   [self placeTheRoundButtonOverThePanel];
   [self placeThePausedView];
   [self tellHowToBringTheRoomButtonBackOnceItIsMissed];
@@ -164,10 +173,96 @@ static NSString* const RETURN = @"\r";
 
 - (void)fitThePanelsToThePage {
   const PanelThicknesses thicknesses = [self panelThicknesses];
-  [_panels resizePanelAtEdge:Edge::RIGHT thickness:[self panelThicknessesInTheWholeView].rightPanel()];
+  if (_rightPanel.showsSetup) {
+    [self holdSetup];
+  }
+  [_panels resizePanelAtEdge:Edge::RIGHT thickness:[self rightPanelThickness]];
   [_panels resizePanelAtEdge:Edge::BOTTOM thickness:thicknesses.keyboardPanel()];
   [_panels layPanelAtEdge:Edge::LEFT along:thicknesses.keysetSide()];
   [_panels resizePanelAtEdge:Edge::LEFT thickness:thicknesses.keysetPanel()];
+}
+
+- (CGFloat)rightPanelThickness {
+  const PanelThicknesses thicknesses = [self panelThicknessesInTheWholeView];
+  return _rightPanel.showsSetup ? thicknesses.setupPanel(_isWaiting) : thicknesses.rightPanel();
+}
+
+- (void)holdSetup {
+  [_panels holdPanelAtEdge:Edge::RIGHT besideTheRoom:![self panelThicknessesInTheWholeView].rightPanelCoversTheRoom()];
+}
+
+- (void)showSetup:(const SetupValues&)values skips:(BOOL)skips choosesAStart:(BOOL)choosesAStart {
+  [self.setupView showValues:values skips:skips choosesAStart:choosesAStart];
+  [self showTheChosenLook];
+}
+
+- (void)waitForStartWith:(const RoomSetup&)setup text:(const SetupText&)text start:(NSString*)start back:(NSString*)back {
+  _isWaiting = YES;
+  [self.setupView proposeStartWith:setup text:text start:start back:back];
+  [self.view insertSubview:_veil aboveSubview:_screen];
+  [self slideSetupIn];
+}
+
+- (void)start {
+  _isWaiting = NO;
+  [_veil removeFromSuperview];
+  [self closeSetup];
+}
+
+- (void)openSetup {
+  [self.setupView showRunning];
+  [self slideSetupIn];
+}
+
+- (void)slideSetupIn {
+  [self.view layoutIfNeeded];
+  _rightPanel.showsSetup = YES;
+  [self holdSetup];
+  [self.view setNeedsLayout];
+  [_panels openAtEdge:Edge::RIGHT];
+}
+
+- (void)closeSetup {
+  _rightPanel.showsSetup = NO;
+  [_panels releasePanelAtEdge:Edge::RIGHT];
+  [self.view setNeedsLayout];
+  [_panels openAtEdge:Edge::RIGHT];
+}
+
+- (void)setupViewDidChange:(SetupView*)setupView {
+  [self showTheChosenLook];
+  [self tellTheChange];
+}
+
+- (void)tellTheChange {
+  if (!_isWaiting) {
+    [self.delegate altoViewControllerDidChangeSetup:self];
+  }
+}
+
+- (void)setupViewDidAskToGo:(SetupView*)setupView {
+  if (_isWaiting) {
+    [self askToStart];
+  }
+  else {
+    [self closeSetup];
+  }
+}
+
+- (void)askToStart {
+  [self.delegate altoViewControllerDidAskToStart:self];
+}
+
+- (void)setupViewDidAskToGoBack:(SetupView*)setupView {
+  [self.delegate altoViewControllerDidAskToGoBack:self];
+}
+
+- (void)showTheChosenLook {
+  _roomScreens.showsTitles = self.appearanceView.titleBarsSwitch.on;
+  _roomScreens.showsWiring = self.appearanceView.wiringSwitch.on;
+  [self showTheChosenBackground];
+  [self showTheChosenBorder];
+  [self showOrHideTheRoomButton];
 }
 
 - (void)viewDidAppear:(BOOL)animated {
@@ -184,7 +279,7 @@ static NSString* const RETURN = @"\r";
 }
 
 - (void)pressesBegan:(NSSet<UIPress*>*)presses withEvent:(UIPressesEvent*)event {
-  if (self.presentedViewController != nil) {
+  if (self.presentedViewController != nil || _isWaiting) {
     [super pressesBegan:presses withEvent:event];
     return;
   }
@@ -226,12 +321,17 @@ static NSString* const RETURN = @"\r";
 }
 
 - (NSArray<UIKeyCommand*>*)keyCommands {
+  if (_isWaiting) {
+    UIKeyCommand* start = [UIKeyCommand keyCommandWithInput:RETURN modifierFlags:0 action:@selector(askToStart)];
+    start.wantsPriorityOverSystemBehavior = YES;
+    return @[ start ];
+  }
   return @[[UIKeyCommand keyCommandWithInput:@"v" modifierFlags:UIKeyModifierCommand action:@selector(paste:)],
            [UIKeyCommand keyCommandWithInput:RETURN modifierFlags:UIKeyModifierCommand action:@selector(hideTheRoomButtonOrBringItBack)]];
 }
 
 - (BOOL)canPerformAction:(SEL)action withSender:(id)sender {
-  return action == @selector(paste:) || action == @selector(hideTheRoomButtonOrBringItBack) || [super canPerformAction:action withSender:sender];
+  return action == @selector(askToStart) || action == @selector(paste:) || action == @selector(hideTheRoomButtonOrBringItBack) || [super canPerformAction:action withSender:sender];
 }
 
 - (void)paste:(id)sender {
@@ -246,7 +346,8 @@ static NSString* const RETURN = @"\r";
 }
 
 - (void)nameTheRoom:(NSString*)name {
-  _rightPanel.nameLabel.text = name;
+  _rightPanel.nameLabel.text    = name;
+  self.setupView.roomLabel.text = name;
 }
 
 - (void)showRoomScreens:(RoomScreensView*)roomScreens {
@@ -313,10 +414,6 @@ static NSString* const RETURN = @"\r";
   }
 }
 
-- (void)showOrHideTheTitles {
-  _roomScreens.showsTitles = _rightPanel.appearanceView.titleBarsSwitch.on;
-}
-
 - (BOOL)hidesTheRoomButton {
   return _roomScreens != nil && !_roomScreens.showsRoomButton;
 }
@@ -326,14 +423,15 @@ static NSString* const RETURN = @"\r";
 }
 
 - (void)showOrHideTheRoomButton {
-  _roomScreens.showsRoomButton = _rightPanel.appearanceView.roomButtonSwitch.on;
+  _roomScreens.showsRoomButton = self.appearanceView.roomButtonSwitch.on;
   [self.view setNeedsLayout];
   [self setNeedsUpdateOfHomeIndicatorAutoHidden];
 }
 
 - (void)chooseTheRoomButton:(BOOL)shown {
-  _rightPanel.appearanceView.roomButtonSwitch.on = shown;
+  self.appearanceView.roomButtonSwitch.on = shown;
   [self showOrHideTheRoomButton];
+  [self tellTheChange];
 }
 
 - (void)hideTheRoomButtonOrBringItBack {
@@ -385,7 +483,7 @@ static NSString* const RETURN = @"\r";
 }
 
 - (void)showTheChosenBackground {
-  UIColor* color          = _rightPanel.appearanceView.background.chosen.color;
+  UIColor* color          = self.appearanceView.background.chosen.color;
   _roomScreens.aloneColor = color == nil ? _roomColor : UIColor.clearColor;
   [_ground removeFromSuperview];
   if (color != nil) {
@@ -396,7 +494,7 @@ static NSString* const RETURN = @"\r";
 }
 
 - (AltoPortrait)chosenPortrait {
-  return static_cast<AltoPortrait>(_rightPanel.appearanceView.altos.chosenIndex);
+  return static_cast<AltoPortrait>(self.appearanceView.altos.chosenIndex);
 }
 
 - (void)portraitChosen {
@@ -408,26 +506,12 @@ static NSString* const RETURN = @"\r";
 }
 
 - (void)showTheChosenBorder {
-  _roomScreens.borderColor = _rightPanel.appearanceView.border.chosen.color;
+  _roomScreens.borderColor = self.appearanceView.border.chosen.color;
 }
 
 - (void)offerTheWiringOf:(RoomScreensView*)roomScreens {
-  _rightPanel.appearanceView.offersWiring = roomScreens.offersWiring;
-  [_rightPanel setNeedsLayout];
-}
-
-- (void)showTheChosenWiring {
-  _roomScreens.showsWiring = _rightPanel.appearanceView.wiringSwitch.on;
-}
-
-- (void)switchTheHardwareSound {
-  AppearanceView* appearance = _rightPanel.appearanceView;
-  appearance.fansAndMotorsSwitch.enabled = appearance.hardwareSoundSwitch.on;
-  [self.delegate altoViewController:self didSwitchTheHardwareSoundTo:appearance.hardwareSoundSwitch.on];
-}
-
-- (void)switchTheFansAndMotors {
-  [self.delegate altoViewController:self didSwitchTheFansAndMotorsTo:_rightPanel.appearanceView.fansAndMotorsSwitch.on];
+  self.appearanceView.offersWiring = roomScreens.offersWiring;
+  [self.setupView setNeedsLayout];
 }
 
 - (void)showInPlaceOfTheScreen:(UIView*)roomScreens {
@@ -475,6 +559,9 @@ static NSString* const RETURN = @"\r";
 }
 
 - (void)openTheHelpOn:(NSString*)section {
+  if (_rightPanel.showsSetup) {
+    [self closeSetup];
+  }
   [_rightPanel showUsingInterimOn:section];
   [self.view layoutIfNeeded];
   [_panels openAtEdge:Edge::RIGHT];
@@ -538,7 +625,7 @@ static NSString* const RETURN = @"\r";
 }
 
 - (void)mouseLeftButtonPressed:(BOOL)pressed {
-  if ([self isHeldForTheRoomButton:pressed]) {
+  if (_isWaiting || [self isHeldForTheRoomButton:pressed]) {
     return;
   }
   if (pressed) {
@@ -558,7 +645,7 @@ static NSString* const RETURN = @"\r";
 }
 
 - (void)mouseButton:(MouseButton)button pressed:(BOOL)pressed {
-  if ([self isHeldForTheRoomButton:pressed]) {
+  if (_isWaiting || [self isHeldForTheRoomButton:pressed]) {
     return;
   }
   if (pressed) {
@@ -577,6 +664,10 @@ static NSString* const RETURN = @"\r";
 }
 
 - (void)askToLeaveAndThen:(void (^)(void))leave {
+  if (_isWaiting) {
+    leave();
+    return;
+  }
   [self ask:BackToLobby::question() warning:BackToLobby::warning(_altos) confirmation:BackToLobby::confirmation() andThen:leave];
 }
 

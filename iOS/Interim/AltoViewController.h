@@ -3,6 +3,8 @@
 
 #import <UIKit/UIKit.h>
 
+#include "SetupValues.hpp"
+
 #include <memory>
 #include <string>
 #include <vector>
@@ -14,10 +16,13 @@
 @class InfoView;
 @class PausedView;
 @class RoomScreensView;
+@class SetupView;
 
 class RoomInput;
+class RoomSetup;
 class Run;
 class RunCommand;
+class SetupText;
 
 @protocol AltoViewControllerDelegate <NSObject>
 
@@ -29,9 +34,11 @@ class RunCommand;
 
 - (void)altoViewControllerDidAskForTheStory:(AltoViewController*)controller;
 
-- (void)altoViewController:(AltoViewController*)controller didSwitchTheHardwareSoundTo:(BOOL)on;
+- (void)altoViewControllerDidChangeSetup:(AltoViewController*)controller;
 
-- (void)altoViewController:(AltoViewController*)controller didSwitchTheFansAndMotorsTo:(BOOL)on;
+- (void)altoViewControllerDidAskToStart:(AltoViewController*)controller;
+
+- (void)altoViewControllerDidAskToGoBack:(AltoViewController*)controller;
 
 @end
 
@@ -41,6 +48,8 @@ class RunCommand;
 @property(nonatomic, readonly) PausedView*                   pausedView;
 @property(nonatomic, readonly) UILongPressGestureRecognizer* hold;
 @property(nonatomic, readonly) BOOL                          hidesTheRoomButton;
+@property(nonatomic, readonly) SetupView*                    setupView;
+@property(nonatomic, readonly) BOOL                          isWaiting;
 @property(nonatomic, weak) id<AltoViewControllerDelegate>    delegate;
 @property(nonatomic) id<TextSource>                          clipboard;
 
@@ -53,6 +62,16 @@ class RunCommand;
 - (void)pasteFromClipboard;
 
 - (void)nameTheRoom:(NSString*)name;
+
+- (void)showSetup:(const SetupValues&)values skips:(BOOL)skips choosesAStart:(BOOL)choosesAStart;
+
+- (void)waitForStartWith:(const RoomSetup&)setup text:(const SetupText&)text start:(NSString*)start back:(NSString*)back;
+
+- (void)start;
+
+- (void)openSetup;
+
+- (void)closeSetup;
 
 - (void)showTurn:(NSInteger)turn;
 

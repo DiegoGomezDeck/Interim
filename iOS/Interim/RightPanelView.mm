@@ -1,6 +1,5 @@
 #import "RightPanelView.h"
 
-#import "AppearanceView.h"
 #import "CloseButton.h"
 #import "FloppyIcon.h"
 #import "HelpView.h"
@@ -10,13 +9,21 @@
 #import "PanelPartView.h"
 #import "PartsMotion.h"
 #import "RoomPalette.h"
+#import "SetupView.h"
 #import "TileButton.h"
 
 #include "panels/PanelPart.hpp"
 #include "panels/PanelPartsLayout.hpp"
 #include "panels/RightPanelLayout.hpp"
+#include "setup/SetupText.hpp"
+
+#include <string>
 
 static const CGFloat NAME_SIZE = 17;
+
+static NSString* textOf(const std::string& text) {
+  return [NSString stringWithUTF8String:text.c_str()];
+}
 
 @interface RightPanelView () <PanelPartViewDelegate>
 @end
@@ -44,20 +51,20 @@ static const CGFloat NAME_SIZE = 17;
     _overviewButton          = [TileButton tileTitled:@"Overview" symbol:@"rectangle.split.2x1"];
     _pauseButton             = [TileButton tileTitled:@"Pause" symbol:@"pause.fill"];
     _snapshotButton          = [TileButton tileTitled:@"Snapshot" image:[FloppyIcon image]];
+    _setupButton             = [TileButton tileTitled:textOf(SetupText::title()) symbol:@"slider.horizontal.3"];
     _storyButton             = [TileButton tileTitled:@"Its story" symbol:@"book"];
     _keyboardButton          = [TileButton tileTitled:@"Keyboard" symbol:@"keyboard"];
     _keysetButton            = [TileButton tileTitled:@"Keyset" symbol:@"pianokeys"];
-    _appearanceView          = [[AppearanceView alloc] initWithFrame:CGRectZero];
+    _setupView               = [[SetupView alloc] initWithFrame:CGRectZero];
     _infoPart                = [[PanelPartView alloc] initWithTitle:@"Info" symbol:@"info.circle" body:infoView];
     _helpPart                = [[PanelPartView alloc] initWithTitle:@"Help" symbol:@"list.bullet" body:nil];
     _usingInterimPart        = [[PanelPartView alloc] initWithTitle:@"Using Interim" symbol:@"keyboard" body:nil];
-    _appearancePart          = [[PanelPartView alloc] initWithTitle:@"Appearance" symbol:@"slider.horizontal.3" body:_appearanceView];
     _overviewButton.hidden   = YES;
     _storyButton.hidden      = YES;
     _usingInterimPart.folded = YES;
     [self styleThePanel];
     [self addThePieces];
-    [self followTheHeightOfTheAppearance];
+    self.showsSetup = NO;
   }
   return self;
 }
@@ -71,25 +78,26 @@ static const CGFloat NAME_SIZE = 17;
 
 - (void)addThePieces {
   [self addSubview:_pieces];
-  for (UIView* piece in @[_header, _closeButton, _nameLabel, _lobbyButton, _overviewButton, _pauseButton, _snapshotButton, _storyButton, _keyboardButton, _keysetButton]) {
+  for (UIView* piece in @[_header, _closeButton, _nameLabel, _lobbyButton, _overviewButton, _pauseButton, _snapshotButton, _setupButton, _storyButton, _keyboardButton, _keysetButton]) {
     [self addSubview:piece];
   }
   for (PanelPartView* part in self.parts) {
     part.delegate = self;
     [_pieces addSubview:part];
   }
+  [self addSubview:_setupView];
   [self addSubview:_roundButton];
 }
 
-- (void)followTheHeightOfTheAppearance {
-  __weak RightPanelView* weakSelf = self;
-  _appearanceView.heightListener = ^{
-    [weakSelf setNeedsLayout];
-  };
+- (void)setShowsSetup:(BOOL)showsSetup {
+  _showsSetup = showsSetup;
+  for (UIView* piece in self.subviews) {
+    piece.alpha = (piece == _setupView) == showsSetup ? 1 : 0;
+  }
 }
 
 - (NSArray<PanelPartView*>*)parts {
-  return @[_appearancePart, _infoPart, _helpPart, _usingInterimPart];
+  return @[_infoPart, _helpPart, _usingInterimPart];
 }
 
 - (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView {
@@ -149,7 +157,6 @@ static const CGFloat NAME_SIZE = 17;
 
 - (void)showUsingInterimOn:(NSString*)section {
   [self foldInfo];
-  _appearancePart.folded   = YES;
   _helpPart.folded         = YES;
   _usingInterimPart.folded = NO;
   _pieces.contentOffset    = CGPointZero;
@@ -177,7 +184,7 @@ static const CGFloat NAME_SIZE = 17;
 
 - (NSArray<TileButton*>*)shownTiles {
   NSMutableArray<TileButton*>* shown = [NSMutableArray array];
-  for (TileButton* tile in @[_lobbyButton, _overviewButton, _pauseButton, _snapshotButton, _storyButton, _keyboardButton, _keysetButton]) {
+  for (TileButton* tile in @[_lobbyButton, _overviewButton, _pauseButton, _snapshotButton, _setupButton, _storyButton, _keyboardButton, _keysetButton]) {
     if (!tile.hidden) {
       [shown addObject:tile];
     }
@@ -189,6 +196,7 @@ static const CGFloat NAME_SIZE = 17;
   [super layoutSubviews];
   NSArray<TileButton*>*  tiles = [self shownTiles];
   const RightPanelLayout layout(PageGeometry::sizeOf(self.bounds.size), (int) tiles.count, _buttonReach);
+  _setupView.frame   = self.bounds;
   _pieces.frame      = PageGeometry::cgRectOf(layout.scrollFrame());
   _header.frame      = PageGeometry::cgRectOf(layout.headerFrame());
   _closeButton.frame = PageGeometry::cgRectOf(layout.closeFrame());
@@ -203,12 +211,10 @@ static const CGFloat NAME_SIZE = 17;
 - (void)placeThePartsIn:(const PageRect&)area {
   const CGSize           width = CGSizeMake(area.width(), CGFLOAT_MAX);
   const PanelPartsLayout parts(area,
-                               [_appearancePart partWithBodyOf:[_appearanceView sizeThatFits:width].height],
                                [_infoPart partWithBodyOf:[_infoView sizeThatFits:width].height],
                                [_helpPart partWithBodyOf:_helpView.contentHeight],
                                [_usingInterimPart partWithBodyOf:_usingInterimView.contentHeight]);
   const CGFloat below = _pieces.bounds.size.height - area.maxY();
-  _appearancePart.frame     = PageGeometry::cgRectOf(parts.appearanceFrame());
   _infoPart.frame           = PageGeometry::cgRectOf(parts.infoFrame());
   _helpPart.frame           = PageGeometry::cgRectOf(parts.helpFrame());
   _usingInterimPart.frame   = PageGeometry::cgRectOf(parts.usingInterimFrame());

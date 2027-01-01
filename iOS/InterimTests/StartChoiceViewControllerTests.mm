@@ -35,6 +35,7 @@ static const char* const ONE = "{\"name\": \"One\", \"drive0\": null, \"snapshot
 @property(nonatomic, readonly) int       fromScratch;
 @property(nonatomic, readonly) NSString* opened;
 @property(nonatomic, readonly) size_t    altos;
+@property(nonatomic, readonly) int       setups;
 
 @end
 
@@ -42,6 +43,10 @@ static const char* const ONE = "{\"name\": \"One\", \"drive0\": null, \"snapshot
 
 - (void)startChoiceDidChooseScratch:(StartChoiceViewController*)choice {
   _fromScratch++;
+}
+
+- (void)startChoiceDidAskForSetup:(StartChoiceViewController*)choice {
+  _setups++;
 }
 
 - (void)startChoice:(StartChoiceViewController*)choice didOpen:(const RoomSnapshot&)opened of:(const NamedSnapshot&)snapshot {
@@ -253,13 +258,28 @@ static const char* const ONE = "{\"name\": \"One\", \"drive0\": null, \"snapshot
   XCTAssertEqual(_delegate.fromScratch, 0);
 }
 
-- (void)testOffersToDeleteOrExportOnlyTheSnapshotsOfTheUserAndNotWithAFullSwipe {
+- (void)testOffersToExportOrDeleteOnlyTheSnapshotsOfTheUserInTheMenuOfEach {
   [self saveAsTheUser:{ "First" }];
-  UISwipeActionsConfiguration* own  = [_controller tableView:_controller.tableView trailingSwipeActionsConfigurationForRowAtIndexPath:[self userRow:0]];
-  UISwipeActionsConfiguration* room = [_controller tableView:_controller.tableView trailingSwipeActionsConfigurationForRowAtIndexPath:[self row:1]];
-  XCTAssertEqualObjects([own.actions valueForKey:@"title"], (@[ @"Delete", @"Export" ]));
-  XCTAssertFalse(own.performsFirstActionWithFullSwipe);
-  XCTAssertEqual(room.actions.count, 0u);
+  UITableViewCell* const own  = [_controller tableView:_controller.tableView cellForRowAtIndexPath:[self userRow:0]];
+  UIButton* const        more = (UIButton*) own.accessoryView;
+  XCTAssertTrue([more isKindOfClass:UIButton.class]);
+  XCTAssertTrue(more.showsMenuAsPrimaryAction);
+  XCTAssertEqualObjects(more.accessibilityLabel, @"Export or delete First");
+  XCTAssertEqualObjects([more.menu.children valueForKey:@"title"], (@[ @"Export", @"Delete" ]));
+  XCTAssertTrue(((UIAction*) more.menu.children.lastObject).attributes & UIMenuElementAttributesDestructive);
+  XCTAssertNil([self cellOfRow:0].accessoryView);
+  XCTAssertNil([self cellOfRow:1].accessoryView);
+}
+
+- (void)testOffersSetupOnlyWhereTheRoomSkipsIt {
+  XCTAssertNil(_controller.navigationItem.rightBarButtonItem);
+  _controller.offersSetup = YES;
+  UIBarButtonItem* setup = _controller.navigationItem.rightBarButtonItem;
+  XCTAssertEqualObjects(setup.title, @"Setup");
+  [UIApplication.sharedApplication sendAction:setup.action to:setup.target from:nil forEvent:nil];
+  XCTAssertEqual(_delegate.setups, 1);
+  _controller.offersSetup = NO;
+  XCTAssertNil(_controller.navigationItem.rightBarButtonItem);
 }
 
 - (void)testDeletesASnapshotOfTheUserAndKeepsTheOthers {

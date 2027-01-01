@@ -1,5 +1,10 @@
 #import <UIKit/UIKit.h>
 
+#include "SetupValues.hpp"
+
+class RoomSetup;
+class SetupText;
+
 @class FoldButton;
 @class LookChoiceSwatches;
 
@@ -16,5 +21,14 @@
 @property(nonatomic, readonly) LookChoiceSwatches* background;
 @property(nonatomic, readonly) LookChoiceSwatches* border;
 @property(nonatomic, copy) void (^heightListener)(void);
+@property(nonatomic, copy) void (^changeListener)(void);
+
+- (SetupValues)values;
+
+- (void)showValues:(const SetupValues&)values;
+
+- (void)markWhatDiffersIn:(const RoomSetup&)setup text:(const SetupText&)text;
+
+- (void)withdrawTheMarks;
 
 @end
