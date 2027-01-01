@@ -48,6 +48,22 @@ void EdgePanels::close(Edge edge) {
   _open.erase(edge);
 }
 
+void EdgePanels::hold(Edge edge, bool besideTheRoom) {
+  _held[edge] = besideTheRoom;
+}
+
+void EdgePanels::release(Edge edge) {
+  _held.erase(edge);
+}
+
+bool EdgePanels::holdsAny() const {
+  return !_held.empty();
+}
+
+bool EdgePanels::takesRoom(Edge edge) const {
+  return !isOverlay(edge) || (_held.count(edge) > 0 && _held.at(edge));
+}
+
 PageRect EdgePanels::frameIn(Edge edge, const PageRect& page) const {
   const PanelEdge& panelEdge = PanelEdge::of(sideOf(edge));
   const PageRect   room      = roomFor(edge, page);
@@ -74,7 +90,7 @@ PageRect EdgePanels::roomFor(Edge edge, const PageRect& page) const {
 PageRect EdgePanels::freeIn(const PageRect& page) const {
   PageRect free = page;
   for (const auto& [edge, thickness] : _thickness) {
-    if (isOpen(edge) && !isOverlay(edge)) {
+    if (isOpen(edge) && takesRoom(edge)) {
       free = PanelEdge::of(sideOf(edge)).remainderOf(free, thickness);
     }
   }

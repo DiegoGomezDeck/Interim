@@ -9,22 +9,25 @@
 
 class EdgePanels {
 private:
-  static constexpr double OVERLAY_GRIP    = 18;
   static constexpr double GAP_BEFORE_KEYS = 4;
 
   std::map<Edge, double> _thickness;
   std::map<Edge, Edge>   _sides;
   std::map<Edge, bool>   _open;
   std::map<Edge, bool>   _overlays;
+  std::map<Edge, bool>   _held;
 
   PageRect roomFor(Edge edge, const PageRect& page) const;
+
+  bool takesRoom(Edge edge) const;
 
   double gripOf(Edge edge) const;
 
   double reachOf(Edge edge) const;
 
 public:
-  static constexpr double GRIP = 14;
+  static constexpr double GRIP         = 14;
+  static constexpr double OVERLAY_GRIP = 18;
 
   void add(Edge edge, double thickness);
 
@@ -45,6 +48,12 @@ public:
   void open(Edge edge);
 
   void close(Edge edge);
+
+  void hold(Edge edge, bool besideTheRoom);
+
+  void release(Edge edge);
+
+  bool holdsAny() const;
 
   PageRect frameIn(Edge edge, const PageRect& page) const;
 

@@ -27,6 +27,23 @@ TEST_CASE("EdgePanels opens and closes the panels it has, all closed at first") 
   CHECK_FALSE(panels.isOpen(Edge::RIGHT));
 }
 
+TEST_CASE("EdgePanels holds an overlay beside the room, which then leaves it its page, or over it, until it lets it go") {
+  EdgePanels panels;
+  panels.addOverlay(Edge::RIGHT, BUTTONS);
+  panels.open(Edge::RIGHT);
+  CHECK_FALSE(panels.holdsAny());
+  CHECK(panels.freeIn(PAGE) == PAGE);
+  panels.hold(Edge::RIGHT, true);
+  CHECK(panels.holdsAny());
+  CHECK(panels.freeIn(PAGE) == PageRect(0, 0, 600, 1000));
+  panels.hold(Edge::RIGHT, false);
+  CHECK(panels.holdsAny());
+  CHECK(panels.freeIn(PAGE) == PAGE);
+  panels.release(Edge::RIGHT);
+  CHECK_FALSE(panels.holdsAny());
+  CHECK(panels.isOpen(Edge::RIGHT));
+}
+
 TEST_CASE("EdgePanels has only the panels added to it, and never opens another") {
   EdgePanels panels;
   panels.add(Edge::RIGHT, BUTTONS);

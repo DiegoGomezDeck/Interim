@@ -69,3 +69,15 @@ TEST_CASE("EdgeSwipe shows a panel laid along another edge from its own edge, an
   CHECK(changeOf(EdgeSwipe(PagePoint(400, 890), PagePoint(0, 60)), panels) == PanelChange::hide(Edge::LEFT));
   CHECK(changeOf(EdgeSwipe(PagePoint(400, 890), PagePoint(-60, 0)), panels).isNone());
 }
+
+TEST_CASE("EdgeSwipe changes nothing while a panel is held") {
+  EdgePanels panels;
+  panels.addOverlay(Edge::RIGHT, 200);
+  panels.add(Edge::BOTTOM, 300);
+  panels.open(Edge::RIGHT);
+  panels.hold(Edge::RIGHT, true);
+  CHECK(EdgeSwipe(PagePoint(700, 500), PagePoint(90, 0)).changeOf(panels, PageRect(0, 0, 800, 1000)).isNone());
+  CHECK(EdgeSwipe(PagePoint(400, 999), PagePoint(0, -90)).changeOf(panels, PageRect(0, 0, 800, 1000)).isNone());
+  panels.release(Edge::RIGHT);
+  CHECK_FALSE(EdgeSwipe(PagePoint(700, 500), PagePoint(90, 0)).changeOf(panels, PageRect(0, 0, 800, 1000)).isNone());
+}

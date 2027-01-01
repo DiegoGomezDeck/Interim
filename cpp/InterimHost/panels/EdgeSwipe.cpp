@@ -12,6 +12,9 @@ EdgeSwipe::EdgeSwipe(const PagePoint& start, const PagePoint& move) :
 }
 
 PanelChange EdgeSwipe::changeOf(const EdgePanels& panels, const PageRect& page) const {
+  if (panels.holdsAny()) {
+    return PanelChange::none();
+  }
   for (const Edge edge : EDGES) {
     if (showsPanelOf(edge, panels, page)) {
       return PanelChange::show(edge);
