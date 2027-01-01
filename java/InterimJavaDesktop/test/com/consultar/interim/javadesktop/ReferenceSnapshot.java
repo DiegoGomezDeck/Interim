@@ -10,7 +10,7 @@ import com.consultar.interim.platform.snapshots.*;
 
 class ReferenceSnapshot {
 
-   static final String CONTENT = "hardware 518 b8c84778\nstate 891864 7d3615b6\ndrive 0 2601648 c6df0ee9\nPROMs 9620 6c9b809d\n";
+   static final String CONTENT = "hardware 518 b8c84778\nstate 892050 9b1576f3\ndrive 0 2601648 c6df0ee9\nPROMs 9620 6c9b809d\n";
 
    private static final int SAVED_CYCLES = 150000;
    private static final int LATER_CYCLES = 120000;
