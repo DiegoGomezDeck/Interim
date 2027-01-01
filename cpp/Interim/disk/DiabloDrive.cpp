@@ -44,12 +44,13 @@ int DiabloDrive::wordsOf(DiskRecord record) {
 
 void DiabloDrive::loadPack(DiskPack* pack) {
   commitSector();
-  _pack      = pack;
-  _cylinders = cylindersOf(pack);
-  _model     = modelOf(_cylinders);
-  _cylinder  = 0;
-  _head      = 0;
-  _sector    = 0;
+  _pack                = pack;
+  _cylinders           = cylindersOf(pack);
+  _model               = modelOf(_cylinders);
+  _cylinder            = 0;
+  _destinationCylinder = 0;
+  _head                = 0;
+  _sector              = 0;
   loadSector();
 }
 

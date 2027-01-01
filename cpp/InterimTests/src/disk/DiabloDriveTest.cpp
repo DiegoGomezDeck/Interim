@@ -241,6 +241,20 @@ TEST_CASE("DiabloDrive loading another pack brings the arm home: cylinder 0, hea
   CHECK(drive.read(headerSync + 2) == DiskPackFake::word(0, 0, 0, DiskRecord::HEADER, 0));
 }
 
+TEST_CASE("DiabloDrive whose pack changes during a seek leaves its arm at cylinder 0 with the new pack, as the heads retract before the cartridge comes out (Diablo 81503-03, 2.3.2)") {
+  const int    destination = 5;
+  const int    home        = 0;
+  DiskPackFake pack;
+  DiskPackFake otherPack;
+  DiabloDrive  drive;
+  drive.loadPack(&pack);
+  drive.startSeek(destination);
+  drive.loadPack(&otherPack);
+  drive.endSeek();
+  CHECK(drive.cylinder() == home);
+  CHECK_FALSE(drive.isSeeking());
+}
+
 TEST_CASE("DiabloDrive loading another pack commits the sector written on the pack it unloads, and never writes it on the new pack") {
   const int            labelSync = 58;
   const unsigned short word      = 0123456;
