@@ -1,5 +1,7 @@
 #include "PanelThicknesses.hpp"
 
+#include "panels/EdgePanels.hpp"
+
 #include <algorithm>
 
 
@@ -31,6 +33,10 @@ bool PanelThicknesses::isNarrowAndUpright() const {
 double PanelThicknesses::rightPanel() const {
   const double shortSide = std::min(_page.width(), _page.height());
   return shortSide < NARROWEST_IPAD ? RIGHT_PANEL_ON_AN_IPHONE * shortSide : std::max(LEAST_ON_AN_IPAD, RIGHT_PANEL_ON_AN_IPAD * shortSide);
+}
+
+double PanelThicknesses::setupPanel(bool isEntering) const {
+  return isEntering && rightPanelCoversTheRoom() ? _page.width() + EdgePanels::OVERLAY_GRIP - SETUP_MARGIN : rightPanel();
 }
 
 bool PanelThicknesses::rightPanelCoversTheRoom() const {

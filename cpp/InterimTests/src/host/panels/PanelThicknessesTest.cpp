@@ -83,3 +83,10 @@ TEST_CASE("PanelThicknesses leaves the antialiased screen of an iPhone SE most o
   CHECK(screen.width() == doctest::Approx(303));
   CHECK(screen.height() == doctest::Approx(404));
 }
+
+TEST_CASE("PanelThicknesses gives Setup the right panel, and the whole page, but its left margin and the grip, to enter an upright iPhone") {
+  CHECK(PanelThicknesses(IPAD_11).setupPanel(true) == 417);
+  CHECK(PanelThicknesses(PageSize(844, 390)).setupPanel(true) == doctest::Approx(351));
+  CHECK(PanelThicknesses(IPHONE_15).setupPanel(true) == 393 + 10);
+  CHECK(PanelThicknesses(IPHONE_15).setupPanel(false) == doctest::Approx(353.7));
+}

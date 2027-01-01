@@ -19,6 +19,7 @@ private:
   static constexpr double LEAST_ON_AN_IPAD         = 360;
   static constexpr double RIGHT_PANEL_ON_AN_IPHONE = 0.9;
   static constexpr double MOST_OF_THE_ROOM         = 0.6;
+  static constexpr double SETUP_MARGIN             = 8;
 
   const PageSize _page;
 
@@ -38,6 +39,8 @@ public:
   Edge keysetSide() const;
 
   double rightPanel() const;
+
+  double setupPanel(bool isEntering) const;
 
   bool rightPanelCoversTheRoom() const;
 
