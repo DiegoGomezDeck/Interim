@@ -799,6 +799,12 @@ TEST_CASE("The help of every run that has the menus of Bravo X starts with a let
   }
 }
 
+TEST_CASE("The help of the Executive says how * finds files, with no button, as its RETURN would run the first one found, and what FileStat shows") {
+  const std::string text = folder(HELP / "shared").text("executive.html");
+  CHECK(text.find("<code>*.run?</code>") != std::string::npos);
+  CHECK(text.find("<code>FileStat file</code>") != std::string::npos);
+}
+
 TEST_CASE("The help of Gypsy says which of its two folders opens the document that takes bold, and that Ctrl+F lets a text of the other one take it") {
   const std::string help = folder(HELP / "runs").text("gypsy.html");
   CHECK(help.find("Miscellaneous programs, files, etc.") != std::string::npos);
