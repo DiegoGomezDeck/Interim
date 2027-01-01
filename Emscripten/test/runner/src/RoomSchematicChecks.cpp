@@ -315,13 +315,13 @@ static const std::string PRINT = R"js(sheets => {
 void RoomSchematicChecks::testShowsTheSheetsOfTheDover(Report& report) const {
   const std::string dover = "{\"name\":\"Dover\",\"drive0\":null,\"printer\":\"dover\"}";
   const std::string look  = R"js(() => {
-    const mark   = document.querySelector('#doverSheets .sheetsMark text');
-    const button = document.querySelector('#doverSheets button');
-    return { mark: mark && mark.textContent, piled: document.querySelectorAll('#doverSheets img').length, button: button && button.getAttribute('aria-label') };
+    const mark   = document.querySelector('#printerSheets .sheetsMark text');
+    const button = document.querySelector('#printerSheets button');
+    return { mark: mark && mark.textContent, piled: document.querySelectorAll('#printerSheets img').length, button: button && button.getAttribute('aria-label') };
   })js";
   const std::string reached = R"js(() => {
-    const place = document.querySelector('#doverSheets button').getBoundingClientRect();
-    return document.elementFromPoint(place.x + place.width / 2, place.y + place.height / 2) === document.querySelector('#doverSheets button');
+    const place = document.querySelector('#printerSheets button').getBoundingClientRect();
+    return document.elementFromPoint(place.x + place.width / 2, place.y + place.height / 2) === document.querySelector('#printerSheets button');
   })js";
   const auto room   = roomOf(dover, Device::window(1440, 900));
   const JSON none   = room->page().evaluate(look);
@@ -530,7 +530,7 @@ void RoomSchematicChecks::testOffersTheSheetsOrTheHelpOfAPrinter(Report& report)
         room->page().click("#printerMenu button:first-child");
         const JSON sheets   = room->page().evaluate(look);
         const JSON keyboard = room->page().evaluate("() => document.activeElement.id");
-        room->page().evaluate(touch, JSON(printer.name == "Dover" ? "#doverSheets button" : place));
+        room->page().evaluate(touch, JSON(printer.name == "Dover" ? "#printerSheets button" : place));
         room->page().click("#printerMenu button:last-child");
         const JSON helped = room->page().evaluate(look);
         const JSON offers = JSON::array({ "See the 2 sheets", "About the " + printer.name });

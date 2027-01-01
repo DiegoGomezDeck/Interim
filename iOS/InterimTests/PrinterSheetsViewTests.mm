@@ -1,4 +1,4 @@
-#import "DoverSheetsView.h"
+#import "PrinterSheetsView.h"
 #import "PrintTrayView.h"
 
 #import <XCTest/XCTest.h>
@@ -6,17 +6,17 @@
 static const PageRect DOVER(100, 200, 794.8, 421.6);
 static const PageRect ICON(300, 400, 36, 36);
 
-@interface DoverSheetsViewTests : XCTestCase
+@interface PrinterSheetsViewTests : XCTestCase
 @end
 
-@implementation DoverSheetsViewTests {
-  PrintTrayView*   _tray;
-  DoverSheetsView* _sheets;
+@implementation PrinterSheetsViewTests {
+  PrintTrayView*     _tray;
+  PrinterSheetsView* _sheets;
 }
 
 - (void)setUp {
   _tray   = [[PrintTrayView alloc] initWithPDFName:@"spruce.pdf" lastSheetOnTop:YES];
-  _sheets = [[DoverSheetsView alloc] initWithTray:_tray name:@"Spruce"];
+  _sheets = [[PrinterSheetsView alloc] initWithTray:_tray name:@"Spruce"];
 }
 
 - (void)printSheets:(int)sheets {

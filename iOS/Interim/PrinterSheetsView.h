@@ -6,7 +6,7 @@
 
 @class PrintTrayView;
 
-@interface DoverSheetsView : UIView
+@interface PrinterSheetsView : UIView
 
 @property(nonatomic, readonly) NSUInteger piledCount;
 @property(nonatomic, readonly) NSString*  markText;

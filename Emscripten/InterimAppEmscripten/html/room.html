@@ -224,7 +224,7 @@
           <svg id="altoDrawing" aria-hidden="true"></svg>
           <div id="drawnDevices"></div>
           <div id="helpPlaces"></div>
-          <div id="doverSheets"></div>
+          <div id="printerSheets"></div>
           <div id="typedPaper" aria-hidden="true"></div>
           <svg id="deviceLights" aria-hidden="true"></svg>
           <div id="roomBackdrop"></div>
@@ -388,7 +388,7 @@
     <script src="device-lights.js"></script>
     <script src="help-places.js"></script>
     <script src="printer-menu.js"></script>
-    <script src="dover-sheets.js"></script>
+    <script src="printer-sheets.js"></script>
     <script src="hytype-paper.js"></script>
     <script src="alto-off.js"></script>
     <script src="alto-activity.js"></script>
@@ -726,7 +726,7 @@
         schematic.show(placement.schematic, roomRect);
         lights.place(placement.lights, roomRect);
         helpPlaces.place(placement.helpPlaces, roomRect);
-        doverSheets.place(placement.printedSheets, roomRect);
+        printerSheets.place(placement.printedSheets, roomRect);
         typedPaper.place(placement.typingPlaces, roomRect);
         placeThePanelButton(placement.panelButton);
         showWhereTheFocusGoes(focused);
@@ -936,7 +936,7 @@
         fetchTheFilesOf(lanes[lane]).then(function(fetched) {
           workers[lane].terminate();
           started.delete(workers[lane]);
-          lanes[lane].forEach(function(machine) { cards[machine].clearSheets(); doverSheets.clear(machine); typedPaper.clear(machine); });
+          lanes[lane].forEach(function(machine) { cards[machine].clearSheets(); printerSheets.clear(machine); typedPaper.clear(machine); });
           startTheLane(lane, Object.assign({ powers: powersOf(lanes[lane]) }, fetched));
         }).catch(showThatItIsNotStarted);
       }
@@ -1527,7 +1527,7 @@
       var typedPaper             = HyTypePaper(document.getElementById("typedPaper"));
       var helpPlaces             = HelpPlaces(document.getElementById("helpPlaces"), touchTheHardware);
       var printerMenu            = PrinterMenu(document.getElementById("printerMenu"), giveTheAltoTheKeyboard);
-      var doverSheets            = DoverSheets(document.getElementById("doverSheets"), function(machine) { return labels[machine]; }, touchTheSheetsOf);
+      var printerSheets          = PrinterSheets(document.getElementById("printerSheets"), function(machine) { return labels[machine]; }, touchTheSheetsOf);
       var roomButton             = RoomButton(document.getElementById("roomPage"), document.getElementById("roomButton"), document.getElementById("roomHint"), isThePanelOpen, isOnTheBackground, takeFromTheAlto, moveTheRoomForWhatShows, giveTheAltoTheKeyboard);
       var help                   = HelpPanel(document.getElementById("roomGuide"), typeOn, goToTheTurn);
       var usingInterim           = HelpPanel(document.getElementById("roomUsingInterim"), typeOn);
@@ -1621,7 +1621,7 @@
         },
         onAltoPagePrinted: function(machine, pages, png) {
           cards[machine].addSheet(png);
-          doverSheets.add(machine, png);
+          printerSheets.add(machine, png);
           notice.pass("Sheet " + pages + " is in the card of " + labels[machine] + ".");
         },
         onRoomFocus: function(machine) {

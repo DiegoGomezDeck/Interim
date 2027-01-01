@@ -79,19 +79,19 @@ html:not([data-border="none"]) .altoTitle.turned { box-shadow: 0 0 0 2px var(--b
 @media (prefers-reduced-motion: reduce) { #deviceLights .on .wave { animation-play-state: paused; } }
 #helpPlaces { position: absolute; inset: 0; pointer-events: none; }
 #helpPlaces button { position: absolute; border: 0; padding: 0; background: none; cursor: pointer; pointer-events: auto; }
-#doverSheets { position: absolute; inset: 0; pointer-events: none; }
-#doverSheets > div > * { position: absolute; }
-#doverSheets .sheetsBox { overflow: hidden; }
-#doverSheets img { position: absolute; box-sizing: border-box; border: 1px solid #121417; background: #fffef9; }
-#doverSheets .comesOut { animation: sheetComesOut 0.8s ease-out; }
+#printerSheets { position: absolute; inset: 0; pointer-events: none; }
+#printerSheets > div > * { position: absolute; }
+#printerSheets .sheetsBox { overflow: hidden; }
+#printerSheets img { position: absolute; box-sizing: border-box; border: 1px solid #121417; background: #fffef9; }
+#printerSheets .comesOut { animation: sheetComesOut 0.8s ease-out; }
 @keyframes sheetComesOut { from { transform: translate(115%, -34%); } }
-@media (prefers-reduced-motion: reduce) { #doverSheets .comesOut { animation: none; } }
-#doverSheets .sheetsMark { overflow: visible; }
-#doverSheets .sheetsMark path { stroke: #121417; stroke-width: 1.2; stroke-linejoin: round; }
-#doverSheets .paper { fill: #fffef9; }
-#doverSheets .fold { fill: #cfd3d9; }
-#doverSheets text { fill: #121417; font-weight: 700; text-anchor: middle; }
-#doverSheets button { border: 0; padding: 0; background: none; cursor: pointer; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { #printerSheets .comesOut { animation: none; } }
+#printerSheets .sheetsMark { overflow: visible; }
+#printerSheets .sheetsMark path { stroke: #121417; stroke-width: 1.2; stroke-linejoin: round; }
+#printerSheets .paper { fill: #fffef9; }
+#printerSheets .fold { fill: #cfd3d9; }
+#printerSheets text { fill: #121417; font-weight: 700; text-anchor: middle; }
+#printerSheets button { border: 0; padding: 0; background: none; cursor: pointer; pointer-events: auto; }
 #printerMenu { inset: auto; box-sizing: border-box; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--veil-line); border-radius: 12px; background: var(--veil-label); color: var(--veil-text); }
 #printerMenu button { display: block; width: 100%; min-height: 44px; padding: 0 18px; border: 0; border-radius: 0; background: none; color: var(--veil-text); text-align: left; white-space: nowrap; }
 #printerMenu button + button { border-top: 1px solid var(--veil-line); }

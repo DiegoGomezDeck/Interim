@@ -1,4 +1,4 @@
-#import "DoverSheetsView.h"
+#import "PrinterSheetsView.h"
 
 #import "PageGeometry.hpp"
 #import "PrintTrayView.h"
@@ -14,7 +14,7 @@ static const NSTimeInterval COMING_OUT    = 0.8;
 static const CGFloat        FROM_RIGHT    = 1.15;
 static const CGFloat        FROM_ABOVE    = 0.34;
 
-@implementation DoverSheetsView {
+@implementation PrinterSheetsView {
   PrintTrayView*               _tray;
   NSString*                    _name;
   std::optional<PrintedSheets> _place;
@@ -30,8 +30,8 @@ static const CGFloat        FROM_ABOVE    = 0.34;
     _tray                = tray;
     _name                = [name copy];
     _box                 = [[UIView alloc] initWithFrame:CGRectZero];
-    _paper               = [DoverSheetsView pieceOf:PAPER];
-    _fold                = [DoverSheetsView pieceOf:FOLDED];
+    _paper               = [PrinterSheetsView pieceOf:PAPER];
+    _fold                = [PrinterSheetsView pieceOf:FOLDED];
     _count               = [[UILabel alloc] initWithFrame:CGRectZero];
     _openButton          = [UIButton buttonWithType:UIButtonTypeCustom];
     _box.clipsToBounds   = YES;
@@ -43,8 +43,8 @@ static const CGFloat        FROM_ABOVE    = 0.34;
     [self.layer addSublayer:_fold];
     [self addSubview:_count];
     [self addSubview:_openButton];
-    __weak DoverSheetsView* sheets = self;
-    tray.sheetCameOut              = ^{
+    __weak PrinterSheetsView* sheets = self;
+    tray.sheetCameOut                = ^{
       [sheets sheetCameOut];
     };
   }

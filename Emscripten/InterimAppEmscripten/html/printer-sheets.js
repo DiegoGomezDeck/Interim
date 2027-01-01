@@ -1,4 +1,4 @@
-function DoverSheets(layer, nameOf, open) {
+function PrinterSheets(layer, nameOf, open) {
   var SVG     = "http://www.w3.org/2000/svg";
   var printed = {};
   var places  = [];

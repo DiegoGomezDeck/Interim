@@ -4,7 +4,6 @@
 #import "AltoDrawingView.h"
 #import "CableSignalView.h"
 #import "DeviceLightsView.h"
-#import "DoverSheetsView.h"
 #import "DrawnDevicesView.h"
 #import "HelpPlacesView.h"
 #import "HyTypePaperView.h"
@@ -13,6 +12,7 @@
 #import "AltoTitleView.h"
 #import "PageGeometry.hpp"
 #import "PanelButtonView.h"
+#import "PrinterSheetsView.h"
 #import "RoomPalette.h"
 #import "RoomSchematicView.h"
 
@@ -34,17 +34,17 @@ static const CGFloat        CARD_MARGINS = 8;
 @end
 
 @implementation RoomScreensView {
-  NSArray<AltoScreenView*>*   _screenViews;
-  NSArray<AltoCardView*>*     _cards;
-  std::shared_ptr<RoomStage>  _stage;
-  PinchGesture                _fingers;
-  std::optional<int>          _toldFocus;
-  RoomSchematicView*          _schematicView;
-  CableSignalView*            _signalView;
-  std::unique_ptr<CableLight> _cableLight;
-  AltoDrawingView*            _drawingView;
-  DrawnDevicesView*           _devicesView;
-  NSArray<DoverSheetsView*>*  _sheetsViews;
+  NSArray<AltoScreenView*>*    _screenViews;
+  NSArray<AltoCardView*>*      _cards;
+  std::shared_ptr<RoomStage>   _stage;
+  PinchGesture                 _fingers;
+  std::optional<int>           _toldFocus;
+  RoomSchematicView*           _schematicView;
+  CableSignalView*             _signalView;
+  std::unique_ptr<CableLight>  _cableLight;
+  AltoDrawingView*             _drawingView;
+  DrawnDevicesView*            _devicesView;
+  NSArray<PrinterSheetsView*>* _sheetsViews;
 }
 
 - (instancetype)initWithScreenViews:(NSArray<AltoScreenView*>*)screenViews titles:(NSArray<AltoTitleView*>*)titles cards:(NSArray<AltoCardView*>*)cards stage:(std::shared_ptr<RoomStage>)stage {
@@ -86,10 +86,10 @@ static const CGFloat        CARD_MARGINS = 8;
   return self;
 }
 
-+ (NSArray<DoverSheetsView*>*)sheetsOf:(NSArray<AltoCardView*>*)cards titles:(NSArray<AltoTitleView*>*)titles {
-  NSMutableArray<DoverSheetsView*>* sheets = [NSMutableArray array];
++ (NSArray<PrinterSheetsView*>*)sheetsOf:(NSArray<AltoCardView*>*)cards titles:(NSArray<AltoTitleView*>*)titles {
+  NSMutableArray<PrinterSheetsView*>* sheets = [NSMutableArray array];
   for (NSUInteger machine = 0; machine < cards.count; machine++) {
-    [sheets addObject:[[DoverSheetsView alloc] initWithTray:cards[machine].printTrayView name:titles[machine].nameButton.accessibilityLabel]];
+    [sheets addObject:[[PrinterSheetsView alloc] initWithTray:cards[machine].printTrayView name:titles[machine].nameButton.accessibilityLabel]];
   }
   return sheets;
 }
@@ -117,7 +117,7 @@ static const CGFloat        CARD_MARGINS = 8;
   _helpPlacesView.trayProvider = ^(int machine) {
     return cards[(NSUInteger) machine].printTrayView;
   };
-  for (DoverSheetsView* sheets in _sheetsViews) {
+  for (PrinterSheetsView* sheets in _sheetsViews) {
     sheets.openButton.tag = (NSInteger) [_sheetsViews indexOfObject:sheets];
     [sheets.openButton addTarget:self action:@selector(sheetsTapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
   }
