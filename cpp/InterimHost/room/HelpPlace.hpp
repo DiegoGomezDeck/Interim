@@ -4,6 +4,7 @@
 #include "panels/PageRect.hpp"
 #include "room/AltoDevice.hpp"
 #include "room/DeviceKind.hpp"
+#include "room/DrawnDevice.hpp"
 
 #include <string>
 
@@ -33,6 +34,8 @@ public:
   static HelpPlace mouseIn(const PageRect& body);
 
   static HelpPlace firstDriveAt(const PageRect& frame);
+
+  static HelpPlace driveUnderTheDesk(const DrawnDevice& drive, const PageRect& body);
 
   static HelpPlace deviceAt(const AltoDevice& device, int machine, const PageRect& frame);
 

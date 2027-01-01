@@ -25,8 +25,12 @@ int AltoDevice::drive() const {
   return _drive;
 }
 
+bool AltoDevice::isOfEveryAlto() const {
+  return _kind == DeviceKind::FIRST_DIABLO;
+}
+
 bool AltoDevice::fitsOnARack() const {
-  return _kind != DeviceKind::DOVER;
+  return _kind != DeviceKind::DOVER && !isOfEveryAlto();
 }
 
 bool AltoDevice::operator==(const AltoDevice& other) const {

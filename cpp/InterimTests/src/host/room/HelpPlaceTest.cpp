@@ -169,6 +169,26 @@ TEST_CASE("RoomStage gives a place to the cable and to each device, as an icon b
   }
 }
 
+TEST_CASE("RoomStage gives the first drive with a pack one place, its icon, its light on the desk or its drawing, the desk's as wide as a finger and under the mouse's") {
+  for (AltoPortrait portrait : { AltoPortrait::SCREEN, AltoPortrait::WITH_KEYBOARD, AltoPortrait::WHOLE }) {
+    MachineFocusSpy focus;
+    RoomStage       stage(&focus, 1, ALTO);
+    stage.resize(IPHONE_PORTRAIT.rect(), IPHONE_PORTRAIT.rect(), 2);
+    stage.wire(RoomWiring::of(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"1\", \"drive0\": \"disks/diablo/games.dsk\"}]}")));
+    stage.drawAltosAs(portrait);
+    const std::vector<HelpPlace> places = stage.helpPlaces();
+    const std::vector<PageRect>  drives = buttonsOf("disks", places);
+    REQUIRE(drives.size() == 1);
+    CHECK(places.front().section() == "disks");
+    CHECK(places.front().label() == "About the Diablo");
+    if (portrait == AltoPortrait::WITH_KEYBOARD) {
+      CHECK(drives[0].width() >= 44);
+      CHECK(isInside(drives[0], stage.placement().framesOf(0).body()));
+      CHECK(isInside(stage.drawnDevices()[0].name(), drives[0]));
+    }
+  }
+}
+
 TEST_CASE("RoomStage gives each drawn device a place with its name in it") {
   MachineFocusSpy focus;
   RoomStage       stage(&focus, 2, ALTO);

@@ -5,6 +5,7 @@
 #include "room/DeviceDrawing.hpp"
 #include "room/DeviceRack.hpp"
 #include "room/DrawnShadows.hpp"
+#include "room/DriveUnderTheDesk.hpp"
 #include "room/FocusArrangement.hpp"
 #include "room/OverviewArrangement.hpp"
 #include "room/PanelButton.hpp"
@@ -142,6 +143,19 @@ std::vector<AltoDevice> RoomStage::devicesOnTheRackOf(int machine) const {
   return devicesDrawnWith(machine, false);
 }
 
+std::vector<AltoDevice> RoomStage::devicesUnderTheDeskOf(const RoomWiring& wiring, int machine) const {
+  std::vector<AltoDevice> devices;
+  if (_portrait != AltoPortrait::WITH_KEYBOARD || !wiring.hasDrawnDevices()) {
+    return devices;
+  }
+  for (const AltoDevice& device : wiring.devicesOf(machine)) {
+    if (device.isOfEveryAlto()) {
+      devices.push_back(device);
+    }
+  }
+  return devices;
+}
+
 bool RoomStage::isOnTheFloor(const AltoDevice& device) const {
   return _portrait == AltoPortrait::WHOLE && device.kind() == DeviceKind::TRIDENT_T300;
 }
@@ -225,6 +239,9 @@ std::vector<DrawnDevice> RoomStage::drawnDevicesOf(const RoomWiring& wiring, con
   for (const AltoDevice& device : devicesInTheCabinetOf(machine)) {
     devices.push_back(DrawnDevice::namedInside(device, AltoDrawing::secondDriveIn(frames.base())));
   }
+  for (const AltoDevice& device : devicesUnderTheDeskOf(wiring, machine)) {
+    devices.push_back(DriveUnderTheDesk(frames, device).drawn());
+  }
   if (hasDover(wiring, machine)) {
     devices.push_back(doverPlaceOf(frames).drawn(DOVER));
   }
@@ -291,6 +308,9 @@ std::vector<DeviceLight> RoomStage::lightsOfTheDrawing() const {
     const std::vector<AltoDevice> cabinet = isWired ? devicesInTheCabinetOf(machine) : std::vector<AltoDevice>();
     if (_portrait == AltoPortrait::WHOLE) {
       lights.push_back(DeviceLight(machine, AltoLights::FIRST_DIABLO, DeviceDrawing::of(DeviceKind::SECOND_DIABLO).lampIn(AltoDrawing::firstDriveIn(frames.base(), !cabinet.empty()))));
+    }
+    for (const AltoDevice& device : devicesUnderTheDeskOf(wiring, machine)) {
+      lights.push_back(DeviceLight(machine, AltoLights::indexOf(device), DriveUnderTheDesk(frames, device).lamp()));
     }
     for (const AltoDevice& device : cabinet) {
       addLightOf(device, machine, AltoDrawing::secondDriveIn(frames.base()), covers, &lights);
@@ -645,6 +665,9 @@ std::vector<HelpPlace> RoomStage::helpPlacesOfTheAltos() const {
     }
     if (_portrait == AltoPortrait::WHOLE) {
       places.push_back(HelpPlace::firstDriveAt(AltoDrawing::firstDriveIn(frames.base(), wiring.hasDrawnDevices() && !devicesInTheCabinetOf(machine).empty())));
+    }
+    for (const AltoDevice& device : devicesUnderTheDeskOf(wiring, machine)) {
+      places.push_back(HelpPlace::driveUnderTheDesk(DriveUnderTheDesk(frames, device).drawn(), frames.body()));
     }
     places.push_back(HelpPlace::mouseIn(frames.body()));
     places.push_back(HelpPlace::keyboardIn(frames.body()));

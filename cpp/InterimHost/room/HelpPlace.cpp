@@ -30,6 +30,10 @@ HelpPlace HelpPlace::firstDriveAt(const PageRect& frame) {
   return about("Diablo", "disks", frame, NO_ALTO);
 }
 
+HelpPlace HelpPlace::driveUnderTheDesk(const DrawnDevice& drive, const PageRect& body) {
+  return about(drive.device().name(), sectionOf(drive.device().kind()), fingerWidthAround(drive.withItsName(), body), NO_ALTO);
+}
+
 HelpPlace HelpPlace::deviceAt(const AltoDevice& device, int machine, const PageRect& frame) {
   return about(device.name(), sectionOf(device.kind()), frame, isAPrinter(device.kind()) ? machine : NO_ALTO);
 }

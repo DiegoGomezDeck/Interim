@@ -35,6 +35,7 @@ DeviceDrawing DeviceDrawing::of(DeviceKind kind) {
       return loudspeaker();
     case DeviceKind::HYTYPE:
       return hyType();
+    case DeviceKind::FIRST_DIABLO:
     case DeviceKind::SECOND_DIABLO:
       return diablo();
     case DeviceKind::TRIDENT_T80:

@@ -23,6 +23,8 @@ public:
 
   int drive() const;
 
+  bool isOfEveryAlto() const;
+
   bool fitsOnARack() const;
 
   bool operator==(const AltoDevice& other) const;

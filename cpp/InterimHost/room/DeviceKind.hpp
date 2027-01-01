@@ -6,6 +6,7 @@ enum class DeviceKind {
   LOUDSPEAKER,
   DOVER,
   HYTYPE,
+  FIRST_DIABLO,
   SECOND_DIABLO,
   TRIDENT_T80,
   TRIDENT_T300

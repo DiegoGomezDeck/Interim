@@ -18,6 +18,7 @@ std::vector<std::vector<PagePoint>> DeviceIcon::of(DeviceKind kind) {
       return dover();
     case DeviceKind::HYTYPE:
       return hyType();
+    case DeviceKind::FIRST_DIABLO:
     case DeviceKind::SECOND_DIABLO:
       return diablo();
     case DeviceKind::TRIDENT_T80:

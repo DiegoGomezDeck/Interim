@@ -10,8 +10,16 @@ static std::vector<AltoDevice> devicesOf(const std::string& json) {
   return AltoDevices::of(RunJSON::read("some.json", json));
 }
 
-TEST_CASE("AltoDevices leaves out what every Alto has: with nothing else plugged in there is none") {
-  CHECK(devicesOf("{\"drive0\": \"disks/diablo/games.dsk\", \"hostAddress\": \"101\"}").empty());
+TEST_CASE("AltoDevices has the first Diablo once it has a pack, and none of its own in an Alto with nothing in it") {
+  CHECK(devicesOf("{\"drive0\": \"disks/diablo/games.dsk\", \"hostAddress\": \"101\"}") == std::vector<AltoDevice>({ AltoDevice(DeviceKind::FIRST_DIABLO, "Diablo") }));
+  CHECK(devicesOf("{\"drive0\": null, \"hostAddress\": \"101\"}").empty());
+}
+
+TEST_CASE("AltoDevices puts the first Diablo before the second one") {
+  CHECK(devicesOf("{\"drive0\": \"disks/diablo/one.dsk\", \"drive1\": \"disks/diablo/two.dsk\"}") == std::vector<AltoDevice>({
+    AltoDevice(DeviceKind::FIRST_DIABLO, "Diablo"),
+    AltoDevice(DeviceKind::SECOND_DIABLO, "Second Diablo")
+  }));
 }
 
 TEST_CASE("AltoDevices tells the two sound devices and the two printers apart, each by its kind and its name") {

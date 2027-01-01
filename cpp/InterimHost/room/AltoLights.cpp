@@ -48,6 +48,8 @@ int AltoLights::indexOf(const AltoDevice& device) {
       return AUDIO_DAC;
     case DeviceKind::LOUDSPEAKER:
       return LOUDSPEAKER;
+    case DeviceKind::FIRST_DIABLO:
+      return FIRST_DIABLO;
     case DeviceKind::SECOND_DIABLO:
       return SECOND_DIABLO;
     case DeviceKind::TRIDENT_T80:

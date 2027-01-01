@@ -19,6 +19,9 @@ std::vector<AltoDevice> AltoDevices::of(const Run& run) {
   if (run.printsOnHyType()) {
     devices.push_back(AltoDevice(DeviceKind::HYTYPE, "HyType"));
   }
+  if (run.hasDrive0()) {
+    devices.push_back(AltoDevice(DeviceKind::FIRST_DIABLO, "Diablo"));
+  }
   if (run.hasDrive1()) {
     devices.push_back(AltoDevice(DeviceKind::SECOND_DIABLO, "Second Diablo"));
   }

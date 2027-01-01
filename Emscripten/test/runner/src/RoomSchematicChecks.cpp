@@ -29,7 +29,7 @@ void RoomSchematicChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testDrawsTheDevicesWithEachDrawnAlto(report); });
   checks.add([this](Report& report) { testNamesEachDrawnAltoOnItsMonitor(report); });
   checks.add([this](Report& report) { testOffersNothingWhereThereIsNothingToDraw(report); });
-  checks.add([this](Report& report) { testDrawsTheSecondDriveOnceItHasAPackFromTheComputer(report); });
+  checks.add([this](Report& report) { testDrawsEachDriveOnceItHasAPackFromTheComputer(report); });
   checks.add([this](Report& report) { testLightsEachDeviceAtWork(report); });
   checks.add([this](Report& report) { testShowsTheSheetsOfTheDover(report); });
   checks.add([this](Report& report) { testCountsTheSheetsOfTheHyType(report); });
@@ -288,9 +288,9 @@ void RoomSchematicChecks::testOffersNothingWhereThereIsNothingToDraw(Report& rep
   unwired->checkNoPageErrors(report);
 }
 
-void RoomSchematicChecks::testDrawsTheSecondDriveOnceItHasAPackFromTheComputer(Report& report) const {
-  const std::string choosePack = R"js(() => {
-    const input = document.querySelectorAll('#altoCard0 .drive input')[1];
+void RoomSchematicChecks::testDrawsEachDriveOnceItHasAPackFromTheComputer(Report& report) const {
+  const std::string choosePack = R"js(drive => {
+    const input = document.querySelectorAll('#altoCard0 .drive input')[drive];
     const files = new DataTransfer();
     files.items.add(new File([new Uint8Array(1)], 'chosen.dsk'));
     input.files = files.files;
@@ -299,11 +299,20 @@ void RoomSchematicChecks::testDrawsTheSecondDriveOnceItHasAPackFromTheComputer(R
   const std::string offered    = "() => !document.getElementById('roomWiringChoice').hidden";
   const auto        room       = roomOf(BARE_RUN, Device::window(1440, 900));
   const JSON        before     = JSON::array({ room->page().evaluate(offered), room->page().evaluate(SHOWN)["devices"] });
-  room->page().evaluate(choosePack);
+  room->page().evaluate(choosePack, JSON(1));
   room->page().waitForTimeout(MOVE_MILLIS);
   const JSON after = JSON::array({ room->page().evaluate(offered), room->page().evaluate(SHOWN)["devices"] });
   report.check("room: a pack from the computer put in the empty drive 1 of an Alto draws its second drive, and Cable and devices is offered from then on",
                before == JSON::array({ false, JSON::array({}) }) && after == JSON::array({ true, JSON::array({ "Second Diablo" }) }), JSON::array({ before, after }).stringify());
+  room->page().evaluate(choosePack, JSON(0));
+  room->page().waitForTimeout(MOVE_MILLIS);
+  const JSON both = room->page().evaluate(SHOWN)["devices"];
+  openTheAppearance(*room);
+  room->page().click("#roomAltos label:has([value='1'])");
+  room->page().waitForTimeout(MOVE_MILLIS);
+  const JSON onTheDesk = room->page().evaluate("() => Array.from(document.querySelectorAll('#drawnDevices .deviceName')).map(name => name.textContent)");
+  report.check("room: a pack from the computer put in drive 0 draws the first drive too, as an icon by the screen and as its light and its name on the desk of an Alto drawn with its keyboard",
+               both == JSON::array({ "Diablo", "Second Diablo" }) && onTheDesk == JSON::array({ "Second Diablo", "Diablo" }), JSON::array({ both, onTheDesk }).stringify());
 }
 
 static const std::string PRINT = R"js(sheets => {

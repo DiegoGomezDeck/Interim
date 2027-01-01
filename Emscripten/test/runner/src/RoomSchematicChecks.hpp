@@ -45,7 +45,7 @@ private:
 
   void testOffersNothingWhereThereIsNothingToDraw(Report& report) const;
 
-  void testDrawsTheSecondDriveOnceItHasAPackFromTheComputer(Report& report) const;
+  void testDrawsEachDriveOnceItHasAPackFromTheComputer(Report& report) const;
 
   void testLightsEachDeviceAtWork(Report& report) const;
 

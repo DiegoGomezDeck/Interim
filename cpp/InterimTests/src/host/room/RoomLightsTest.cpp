@@ -16,6 +16,8 @@ static const double      ROUNDS = 1e-6;
 static const std::string FULL   = "{\"label\": \"Full\", \"drive0\": null, \"drive1\": \"blank\", \"trident0\": \"blank T-80\", \"trident1\": \"blank T-300\", \"printer\": \"dover\", \"playsAudioDAC\": true, \"utilityPort\": \"loudspeaker\"}";
 static const std::string PLAIN  = "{\"label\": \"Plain\", \"drive0\": null}";
 
+static const std::string WITH_A_PACK = "{\"label\": \"Disk\", \"drive0\": \"disks/diablo/games.dsk\"}";
+
 static void open(const std::string& machines, AltoPortrait portrait, RoomStage* stage) {
   stage->resize(IPAD_LANDSCAPE.rect(), IPAD_LANDSCAPE.rect(), 2);
   stage->wire(RoomWiring::of(RoomJSON::read("x.json", "{\"machines\": [" + machines + "]}")));
@@ -69,6 +71,47 @@ TEST_CASE("RoomStage keeps the light of the first drive with the cable and the d
   stage.showWiring(true);
   stage.toggleAlone(1);
   CHECK(stage.lights().empty());
+}
+
+TEST_CASE("RoomStage gives the first drive with a pack one light in every portrait, and none to an Alto with no pack while its cabinet is not drawn") {
+  for (const AltoPortrait portrait : { AltoPortrait::SCREEN, AltoPortrait::WITH_KEYBOARD, AltoPortrait::WHOLE }) {
+    MachineFocusSpy focus;
+    RoomStage       stage(&focus, 2, ALTO);
+    open(WITH_A_PACK + ", " + PLAIN, portrait, &stage);
+    CHECK(lightsOf(0, stage) == std::vector<int>({ AltoLights::FIRST_DIABLO }));
+    CHECK(lightsOf(1, stage).size() == (portrait == AltoPortrait::WHOLE ? 1 : 0));
+  }
+}
+
+TEST_CASE("RoomStage puts the light of the first drive, with its name, on the front of the desk that hides it, off the keyboard and the mouse") {
+  for (const AltoPage& page : { IPAD_LANDSCAPE, IPHONE_PORTRAIT, WEB_RETINA }) {
+    for (const int machines : { 1, 4 }) {
+      MachineFocusSpy focus;
+      RoomStage       stage(&focus, machines, ALTO);
+      std::string     altos = WITH_A_PACK;
+      for (int machine = 1; machine < machines; machine++) {
+        altos += ", " + PLAIN;
+      }
+      open(altos, AltoPortrait::WITH_KEYBOARD, &stage);
+      stage.resize(page.rect(), page.rect(), 2);
+      const PageRect body = stage.placement().framesOf(0).body();
+      const PageRect lamp = lightOf(AltoLights::FIRST_DIABLO, stage).lamp();
+      REQUIRE(stage.drawnDevices().size() == 1);
+      const PageRect name = stage.drawnDevices()[0].name();
+      CHECK(stage.drawnDevices()[0].device().name() == "Diablo");
+      CHECK(name.minX() >= lamp.maxX());
+      for (const PageRect& place : { lamp, name }) {
+        CHECK(place.minX() >= body.minX());
+        CHECK(place.maxX() <= body.maxX());
+        CHECK(place.maxY() <= body.maxY() + ROUNDS);
+        CHECK(place.minY() >= AltoDrawing::keyboardIn(body).maxY());
+        CHECK_FALSE(place.meets(AltoDrawing::mouseIn(body)));
+      }
+      stage.showWiring(false);
+      CHECK(stage.lights().empty());
+      CHECK(stage.drawnDevices().empty());
+    }
+  }
 }
 
 TEST_CASE("RoomStage puts each light on its icon's corner, or inside its drawn device") {
