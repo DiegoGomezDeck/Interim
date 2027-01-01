@@ -16,6 +16,8 @@ private:
   static const std::string DRIVES_OF;
   static const std::string HARDWARE_OF;
   static const std::string PRINTER_OF;
+  static const std::string OFFERS_TO_START;
+  static const std::string HAS_GAMES;
   static const std::string RECORD_LOWEST_CYCLES;
   static const std::string CYCLES_NOW_AND_LATER;
   static const std::string PRINT_TWO_SHEETS;
@@ -32,9 +34,11 @@ private:
 
   void testCardDownloadsThePackOfADrive(Report& report) const;
 
-  void testCardBootsAPackFromTheComputer(Report& report) const;
+  void testCardChangesAPackAndStartsFromIt(Report& report) const;
 
-  void testCardRestartsOnlyTheAltosOnTheCableOfItsAlto(Report& report) const;
+  void testCardStartsOnlyItsAltoAgain(Report& report) const;
+
+  void testCardKeepsItsPackWhenTheNewOneIsNotAPack(Report& report) const;
 
   void testCardShowsTheSheetsItsAltoPrints(Report& report) const;
 

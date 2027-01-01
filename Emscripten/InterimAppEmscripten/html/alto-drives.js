@@ -1,5 +1,6 @@
-function AltoDrives(run, ask, changePack) {
+function AltoDrives(run, ask, changePack, startFromThePack) {
   var NO_PACK            = "none";
+  var BOOT_DRIVE         = 0;
   var FROM_YOUR_COMPUTER = " (from your computer)";
   var element            = made("div", "drives", "");
   var drives             = [run.drive0, run.drive1].map(driveOf);
@@ -28,7 +29,6 @@ function AltoDrives(run, ask, changePack) {
       var file    = input.files[0];
       input.value = "";
       if (file) {
-        showPackFromTheComputer(unit, file.name);
         changePack(unit, file);
       }
     });
@@ -41,25 +41,30 @@ function AltoDrives(run, ask, changePack) {
     var input    = chooserOf(unit);
     var choose   = buttonOf("choosePack", "Change…", function() { input.click(); });
     var download = buttonOf("downloadPack", "Download", function() { ask({ kind: "pack", unit: unit }); });
+    var start    = buttonOf("startFromPack", "Start from it", startFromThePack);
     var buttons  = made("div", "driveButtons", "");
     choose.setAttribute("aria-label", "Change the pack of drive " + unit + " for one of my computer…");
     download.setAttribute("aria-label", "Download the pack of drive " + unit);
     download.hidden = !pack;
-    buttons.append(choose, download, input);
+    start.hidden    = true;
+    buttons.append(choose, download, start, input);
     row.append(made("span", "label", "Drive " + unit), shown, buttons);
-    return { row: row, pack: pack, shown: shown, choose: choose, download: download };
+    return { row: row, pack: pack, shown: shown, choose: choose, download: download, start: start };
   }
 
   function showPackFromTheComputer(unit, name) {
     drives[unit].pack              = name;
     drives[unit].shown.textContent = name + FROM_YOUR_COMPUTER;
     drives[unit].download.hidden   = false;
+    drives[unit].download.disabled = false;
+    drives[unit].start.hidden      = unit !== BOOT_DRIVE;
   }
 
   function enable(isRunning) {
     drives.forEach(function(drive) {
       drive.choose.disabled   = !isRunning;
       drive.download.disabled = !isRunning || !drive.pack;
+      drive.start.disabled    = !isRunning;
     });
   }
 
@@ -68,6 +73,6 @@ function AltoDrives(run, ask, changePack) {
   }
 
   element.append.apply(element, drives.map(function(drive) { return drive.row; }));
-  element.append(made("p", "note", "A pack from your computer starts the Alto again, with the others on its cable. The page's address does not keep it."));
-  return { element: element, enable: enable, savePack: savePack };
+  element.append(made("p", "note", "The Alto goes on running when a pack changes. What it wrote on the one that comes out is lost, unless you download it first. The page's address does not keep a pack from your computer."));
+  return { element: element, enable: enable, showPackFromTheComputer: showPackFromTheComputer, savePack: savePack };
 }

@@ -143,16 +143,15 @@ void PauseChecks::testPackChangedKeepsThePause(Report& report) const {
   const auto room = twoAltos();
   waitUntilBothRunPast(*room, 0);
   room->page().click("#roomPause");
-  room->page().evaluate("() => { window.interimWorkers = workers.slice(); }");
   room->page().click("#altoTitle0 .name");
   room->page().chooseFile("#altoCard0 .drive .choosePack", _resources.file(Resources::GAMES));
-  room->page().waitForFunction("() => window.interimWorkers.some((worker, lane) => worker !== workers[lane]) && !document.querySelector('#altoCard0 .choosePack').disabled", JSON(), App::EXECUTIVE_TIMEOUT_MILLIS);
+  room->page().waitForFunction("() => document.querySelector('#altoCard0 .pack').textContent.startsWith('games.dsk')", JSON(), App::EXECUTIVE_TIMEOUT_MILLIS);
   const JSON before = cyclesOnceStill(*room);
   room->page().waitForTimeout(PAUSED_MILLIS);
   const JSON after  = room->cycles();
-  report.check("room: an Alto that starts again with a pack from the computer waits, as the room is paused", before.stringify() == after.stringify(), JSON::array({ before, after }).stringify());
+  report.check("room: a pack changed while the room is paused leaves it paused", before.stringify() == after.stringify(), JSON::array({ before, after }).stringify());
   room->page().click("#roomResume");
-  report.check("room: Resume starts it with its new pack", runsOnFrom(*room, before), room->cycles().stringify());
+  report.check("room: Resume goes on with the new pack", runsOnFrom(*room, before), room->cycles().stringify());
   room->checkNoPageErrors(report);
 }
 

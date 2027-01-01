@@ -52,6 +52,8 @@ public:
 
   RunSession* runSession();
 
+  void changePack(DiskUnit unit, const std::string& path);
+
   void powerOff();
 
   void powerOn();

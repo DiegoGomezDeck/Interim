@@ -70,6 +70,8 @@ public:
 
   void chooseThePack(int unit, const std::string& file) const;
 
+  void startFromThePackOfDrive0() const;
+
   JSON scrolledAndFocused() const;
 
   int inkOnTheScreen() const;

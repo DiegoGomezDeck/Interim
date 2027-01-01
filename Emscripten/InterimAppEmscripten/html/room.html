@@ -448,7 +448,7 @@
       var NOT_FOCUSED   = -1;
       var NO_CARD       = -1;
       var NO_ALTO       = -1;
-      var LOCAL_PACKS   = "from-your-computer/";
+      var LOCAL_PACKS   = "/from-your-computer/";
       var CARD_MARGINS  = 8;
       var LEAST_CARD    = 400;
       var FOCUS_MILLIS  = 1000;
@@ -545,10 +545,6 @@
         };
       }
 
-      function localPack(file, machine, unit) {
-        return { path: LOCAL_PACKS + machine + "-" + unit + ".dsk", label: file.name.replace(/\.[^.]*$/, "") + ".dsk", read: function() { return file.arrayBuffer(); } };
-      }
-
       function drivesOf(run) {
         return [run.drive0, run.drive1].map(function(path) { return path ? serverPack(path, RESTRICTED + path) : null; });
       }
@@ -604,7 +600,7 @@
           canvas.width     = 606;
           canvas.height    = 808;
           titles[machine]  = AltoTitle(machine, labels[machine], startedFrom.name, toggleCard, enlarge, reduce);
-          cards[machine]   = AltoCard(machine, labels[machine], machineRuns[machine], count > 1, startedFrom === FROM_SCRATCH, startedFrom.name, { type: typeOn, enlarge: enlargeFromTheCard, reduce: reduceFromTheCard, goToTheTurn: goToTheTurn, power: powerOnOrAsk, ask: askTheAlto, changePack: changePack, saveTheScreen: saveTheScreen, close: closeTheCard });
+          cards[machine]   = AltoCard(machine, labels[machine], machineRuns[machine], count > 1, startedFrom === FROM_SCRATCH, startedFrom.name, { type: typeOn, enlarge: enlargeFromTheCard, reduce: reduceFromTheCard, goToTheTurn: goToTheTurn, power: powerOnOrAsk, ask: askTheAlto, changePack: changePack, startFromThePack: startAgain, saveTheScreen: saveTheScreen, close: closeTheCard });
           offs[machine]    = AltoOff(machine, labels[machine], powerOn);
           screens.append(canvas, offs[machine].element, titles[machine].element, cards[machine].element);
         }
@@ -1063,7 +1059,7 @@
         lanes[lane].forEach(function(machine) { workerOf[machine] = worker; });
         workers[lane] = worker;
         worker.postMessage({ kind: "start", promFolder: PROM_FOLDER, url: room.url, text: room.text, lane: lane, focused: Module.roomFocused(), drives: drives.map(pathsOf),
-                             proms: fetched.proms, packs: fetched.packs, snapshot: fetched.snapshot, powers: fetched.powers, paused: pausing.isPaused() });
+                             proms: fetched.proms, packs: fetched.packs, snapshot: fetched.snapshot, paused: pausing.isPaused() });
       }
 
       function pathsOf(packs) {
@@ -1075,26 +1071,36 @@
       }
 
       function changePack(machine, unit, file) {
-        drives[machine][unit] = localPack(file, machine, unit);
+        file.arrayBuffer().then(function(buffer) {
+          askTheAlto(machine, { kind: "changePack", unit: unit, label: labelOf(file), pack: { path: LOCAL_PACKS + file.name, buffer: buffer } });
+        }).catch(function(failure) { showThatThePackStays(unit, failure.message); });
+      }
+
+      function labelOf(file) {
+        return file.name.replace(/\.[^.]*$/, "") + ".dsk";
+      }
+
+      function takeThePackChanged(message) {
+        if (message.problem !== "") {
+          showThatThePackStays(message.unit, message.problem);
+          return;
+        }
+        drives[message.machine][message.unit] = { label: message.label };
+        cards[message.machine].showPack(message.unit, message.label);
         Module.wireRoom(room.url, room.text, drives.map(labelsOf));
         measureTheRoom();
         moveTheRoom();
-        restartTheLane(lanes.findIndex(function(machines) { return machines.includes(machine); }));
       }
 
-      function restartTheLane(lane) {
-        log.startsAgain();
-        lanes[lane].forEach(function(machine) { enableTheAlto(machine, false); });
-        fetchTheFilesOf(lanes[lane]).then(function(fetched) {
-          workers[lane].terminate();
-          started.delete(workers[lane]);
-          lanes[lane].forEach(function(machine) { cards[machine].clearSheets(); printerSheets.clear(machine); typedPaper.clear(machine); });
-          startTheLane(lane, Object.assign({ powers: powersOf(lanes[lane]) }, fetched));
-        }).catch(showThatItIsNotStarted);
+      function showThatThePackStays(unit, problem) {
+        notice.warn("Drive " + unit + " keeps its pack: " + problem);
       }
 
-      function powersOf(machines) {
-        return machines.map(function(machine) { return { machine: machine, isOff: isAltoOff[machine] }; });
+      function startAgain(machine) {
+        if (!isAltoOff[machine]) {
+          powerOff(machine);
+        }
+        powerOn(machine);
       }
 
       function enableTheAlto(machine, isStarted) {
@@ -1217,6 +1223,7 @@
         halted: showTheHalt,
         pagePrinted: function(message) { Module.onAltoPagePrinted(message.machine, message.pages, message.png); },
         printedPagesPDF: function(message) { cards[message.machine].takePDF(message.bytes); },
+        packChanged: takeThePackChanged,
         pack: function(message) { cards[message.machine].savePack(message.unit, message.bytes); },
         snapshot: function(message, worker) { snapshotTakers.get(worker)(message); },
         sound: playSound,

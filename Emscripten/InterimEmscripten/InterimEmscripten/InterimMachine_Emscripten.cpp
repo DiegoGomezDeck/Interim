@@ -54,6 +54,10 @@ RunSession* InterimMachine_Emscripten::runSession() {
   return &_runSession;
 }
 
+void InterimMachine_Emscripten::changePack(DiskUnit unit, const std::string& path) {
+  _runSession.changePack(unit, path);
+}
+
 void InterimMachine_Emscripten::powerOff() {
   _runSession.session()->powerOff();
   _lights.turnOff();

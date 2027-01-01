@@ -59,9 +59,10 @@ void SmalltalkChecks::testAppRunsSmalltalk80WithThe3KControlRAM(Report& report) 
     const std::string run = app.run();
     report.check("app: ?room=runs/st80-maststlk.json shows Smalltalk-80 with the 3K control RAM", run == "Smalltalk-80, Alto II XM, 3K control RAM", JSON(run).stringify());
     app.chooseThePack(0, maststlk);
+    app.startFromThePackOfDrive0();
     const JSON loaded = loadSmalltalk80(app, MASTSTLK_COMMAND, ST80_CYCLE);
     app.saveTheScreen(_tests.build().output("smalltalk-80-screen.png"));
-    report.check("app: after a reset with maststlk.dsk from the computer, the 3K control RAM of the run runs Smalltalk-80 at cycle " + std::to_string(ST80_CYCLE) + " with \"altost80 altost80feb8.im\" typed at the Executive: its screen ends in black from row " + std::to_string(BELOW_SMALLTALK_80.top) + ", with no halt",
+    report.check("app: started again from maststlk.dsk of the computer, the 3K control RAM of the run runs Smalltalk-80 at cycle " + std::to_string(ST80_CYCLE) + " with \"altost80 altost80feb8.im\" typed at the Executive: its screen ends in black from row " + std::to_string(BELOW_SMALLTALK_80.top) + ", with no halt",
                  loaded["smalltalk80"].asBoolean() && loaded["halt"].isNull(), loaded.stringify());
     app.checkNoPageErrors(report);
   }

@@ -80,10 +80,18 @@ void App::closeTheCard() const {
 }
 
 void App::chooseThePack(int unit, const std::string& file) const {
+  const std::string drive = "#altoCard0 .drive:nth-of-type(" + std::to_string(unit + 1) + ")";
   _page->waitedForFunction("cycles => Module.roomCycles(0) > cycles", JSON(RESET_CYCLE), EXECUTIVE_TIMEOUT_MILLIS);
   openTheCard();
   _page->evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(null))))");
-  _page->chooseFile("#altoCard0 .drive:nth-of-type(" + std::to_string(unit + 1) + ") .choosePack", file);
+  _page->chooseFile(drive + " .choosePack", file);
+  _page->waitedForFunction("drive => document.querySelector(drive + ' .pack').textContent.endsWith('(from your computer)')", JSON(drive), STATUS_TIMEOUT_MILLIS);
+  closeTheCard();
+}
+
+void App::startFromThePackOfDrive0() const {
+  openTheCard();
+  _page->click("#altoCard0 .startFromPack");
   _page->waitedForFunction("cycles => Module.roomCycles(0) < cycles", JSON(RESET_CYCLE), STATUS_TIMEOUT_MILLIS);
   closeTheCard();
 }

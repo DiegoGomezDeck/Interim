@@ -7,7 +7,7 @@
 const std::string RoomSchematicChecks::WIRED    = R"json({"name":"Wired","machines":[{"label":"Client","drive0":null,"hostAddress":"101"},{"label":"Server","drive0":null,"hostAddress":"3","printer":"dover","trident0":"blank T-300"}]})json";
 const std::string RoomSchematicChecks::UNWIRED  = R"json({"name":"Unwired","machines":[{"label":"One","drive0":null},{"label":"Two","drive0":null}]})json";
 const std::string RoomSchematicChecks::RUN      = R"json({"name":"Run","drive0":null,"playsAudioDAC":true,"utilityPort":"hytype"})json";
-const std::string RoomSchematicChecks::BARE_RUN = R"json({"name":"Bare","drive0":null})json";
+const std::string RoomSchematicChecks::BARE_RUN = R"json({"name":"Bare","drive0":null,"roms":"roms/sieve"})json";
 const std::string RoomSchematicChecks::SHOWN    = R"js(() => {
   const shown = selector => Array.from(document.querySelectorAll('#roomSchematic ' + selector)).filter(found => found.checkVisibility()).length;
   return { boxes: shown('.boxes rect'), cableNames: shown('.cableName'), devices: Array.from(document.querySelectorAll('#roomSchematic .device')).filter(found => found.checkVisibility()).map(found => found.getAttribute('aria-label')) };
@@ -288,19 +288,24 @@ void RoomSchematicChecks::testDrawsEachDriveOnceItHasAPackFromTheComputer(Report
   const std::string choosePack = R"js(drive => {
     const input = document.querySelectorAll('#altoCard0 .drive input')[drive];
     const files = new DataTransfer();
-    files.items.add(new File([new Uint8Array(1)], 'chosen.dsk'));
+    files.items.add(new File([new Uint8Array(2 * 12 * 534)], 'chosen.dsk'));
     input.files = files.files;
     input.dispatchEvent(new Event('change'));
   })js";
+  const std::string canChoose  = "() => Array.from(document.querySelectorAll('#altoCard0 .choosePack')).every(button => !button.disabled)";
+  const std::string hasChosen  = "drive => document.querySelectorAll('#altoCard0 .pack')[drive].textContent.startsWith('chosen.dsk')";
   const std::string offered    = "() => !document.getElementById('roomSetup').querySelector('[data-setting=cableAndDevices]').hidden";
   const auto        room       = roomOf(BARE_RUN, Device::window(1440, 900));
+  room->page().waitedForFunction(canChoose, JSON(), App::STATUS_TIMEOUT_MILLIS);
   const JSON        before     = JSON::array({ room->page().evaluate(offered), room->page().evaluate(SHOWN)["devices"] });
   room->page().evaluate(choosePack, JSON(1));
+  room->page().waitedForFunction(hasChosen, JSON(1), App::STATUS_TIMEOUT_MILLIS);
   room->page().waitForTimeout(MOVE_MILLIS);
   const JSON after = JSON::array({ room->page().evaluate(offered), room->page().evaluate(SHOWN)["devices"] });
   report.check("room: a pack from the computer put in the empty drive 1 of an Alto draws its second drive, and Cable and devices is offered from then on",
                before == JSON::array({ false, JSON::array({}) }) && after == JSON::array({ true, JSON::array({ "Diablo 31" }) }), JSON::array({ before, after }).stringify());
   room->page().evaluate(choosePack, JSON(0));
+  room->page().waitedForFunction(hasChosen, JSON(0), App::STATUS_TIMEOUT_MILLIS);
   room->page().waitForTimeout(MOVE_MILLIS);
   const JSON both = room->page().evaluate(SHOWN)["devices"];
   room->openSetup();

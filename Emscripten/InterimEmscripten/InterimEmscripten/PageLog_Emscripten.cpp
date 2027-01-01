@@ -23,7 +23,7 @@ void PageLog_Emscripten::version(const std::string& version) {
 
 void PageLog_Emscripten::enter(const Room& room) {
   _room = std::make_unique<RoomLog>(room, &_clock, &_sink);
-  startsAgain();
+  _startMillis = _browser.nowMillis();
 }
 
 void PageLog_Emscripten::startsFromScratch(const std::string& roomFile, const std::string& roomText) {
@@ -36,10 +36,6 @@ void PageLog_Emscripten::startsFromSnapshot(const std::string& roomFile, const s
   const Room room = RoomJSON::read(roomFile, roomText);
   _sink.write(LogText::startsFromSnapshot(room, snapshot));
   enter(room);
-}
-
-void PageLog_Emscripten::startsAgain() {
-  _startMillis = _browser.nowMillis();
 }
 
 void PageLog_Emscripten::notStarted(const std::string& reason) {

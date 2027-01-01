@@ -13,22 +13,10 @@ function startLane(message) {
   return Module.startLane(message.promFolder, message.url, message.text, message.lane, message.focused, message.drives);
 }
 
-function setPower(power) {
-  if (power.isOff) {
-    Module.lanePowerOff(power.machine);
-  }
-  else {
-    Module.lanePowerOn(power.machine);
-  }
-}
-
 function start(message) {
   Module.FS.mkdirTree(message.promFolder);
   message.proms.forEach(function(prom) { writeFile(prom.path, prom.buffer); });
   var failure = withFiles(message.packs, function() { return startLane(message); });
-  if (failure === "" && message.powers) {
-    message.powers.forEach(setPower);
-  }
   if (failure === "" && message.paused) {
     Module.lanePause();
   }
@@ -37,6 +25,11 @@ function start(message) {
 
 function answer(message, bytes) {
   postMessage({ kind: message.kind, machine: message.machine, unit: message.unit, bytes: bytes }, [bytes.buffer]);
+}
+
+function changePack(message) {
+  var problem = withFiles([message.pack], function() { return Module.laneChangePack(message.machine, message.unit, message.pack.path); });
+  postMessage({ kind: "packChanged", machine: message.machine, unit: message.unit, label: message.label, problem: problem });
 }
 
 function freeBuffersOf(machine) {
@@ -71,6 +64,7 @@ var HANDLERS = {
   touchCancelled: function(message) { Module.laneTouchCancelled(message.finger); },
   paste: function(message) { Module.lanePaste(message.text); },
   snapshot: takeSnapshot,
+  changePack: changePack,
   pack: function(message) { answer(message, Module.lanePackImage(message.machine, message.unit)); },
   printedPagesPDF: function(message) { answer(message, Module.lanePrintedPagesPDF(message.machine)); }
 };

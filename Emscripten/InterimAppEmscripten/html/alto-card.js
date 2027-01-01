@@ -2,7 +2,7 @@ function AltoCard(machine, label, run, isInARoom, isFromScratch, snapshotName, c
   var element  = document.createElement("section");
   var speed    = part("p", "speed", "");
   var activity = AltoActivity(run.tridents);
-  var drives   = AltoDrives(run, ask, function(unit, file) { controls.changePack(machine, unit, file); });
+  var drives   = AltoDrives(run, ask, function(unit, file) { controls.changePack(machine, unit, file); }, function() { controls.startFromThePack(machine); });
   var ownHelp  = isInARoom && isFromScratch ? run.help : "";
   var fileName = run.file.split("/").pop().replace(/\.json$/, "");
   var printer  = AltoPrinter(run, fileName, ask);
@@ -172,5 +172,5 @@ function AltoCard(machine, label, run, isInARoom, isFromScratch, snapshotName, c
   showHelp("", false);
   parts.append(turnPart.element, help.element, activity.element, printer.element, thisAlto());
   element.append(header(), parts);
-  return { element: element, show: show, enable: enable, showHelp: showHelp, showTurn: showTurn, showPower: showPower, showSizes: showSizes, showSpeed: showSpeed, showActivity: showActivity, addSheet: printer.addSheet, clearSheets: printer.clear, sheetCount: printer.sheetCount, openSheets: printer.openPDF, takePDF: printer.takePDF, savePack: drives.savePack };
+  return { element: element, show: show, enable: enable, showHelp: showHelp, showTurn: showTurn, showPower: showPower, showSizes: showSizes, showSpeed: showSpeed, showActivity: showActivity, addSheet: printer.addSheet, sheetCount: printer.sheetCount, openSheets: printer.openPDF, takePDF: printer.takePDF, savePack: drives.savePack, showPack: drives.showPackFromTheComputer };
 }

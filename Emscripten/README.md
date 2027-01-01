@@ -715,13 +715,14 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStag
 - The page asks `Module.TurnGuide` (`TurnGuide_Emscripten`) which turn each Alto has, with its title and its steps, and tells it when another turn is chosen; `CurrentTurn` keeps it on iOS too: the current one, or the next of that Alto, or its last one when none is left. `folding-part.js` makes the parts that fold, of the card and of the panel, each with its icon (`icon.js`), its name and a note. `parts-motion.js` moves the parts to their new heights in a quarter of a second when one is folded or unfolded by its title, its body in sight until it is covered; with reduced motion asked of the browser, or in one with no `::details-content`, they change at once. `room-notice.js` shows the status at the bottom left of the room; a message in passing goes after 5 seconds.
 - Power off, in the card of an Alto whose run has a power button, turns that Alto off, as its switch did: it loses its memory and keeps its packs, so it asks first. See "Power".
 - This Alto, in the card, shows the pack of each Diablo drive. Download asks its Worker for the pack as the Alto has it now, with what it wrote
-  (`lanePackImage`). Change… puts a `.dsk` of the computer in the drive and starts the Alto's lane again in a new Worker: that Alto,
-  and those on its cable. The other Altos go on. The page's address does not keep that pack.
+  (`lanePackImage`). Change… puts a `.dsk` of the computer in the drive while the Alto runs (`laneChangePack`), as on a real one: the
+  drive passes through not ready, and the program sees it. A file that is not a pack leaves the one that was there. What the Alto wrote on the pack that comes out is lost, unless it was downloaded first.
+  Start from it, offered once the pack of drive 0 has changed, turns that Alto off and on; the others go on. The page's address does not keep that pack.
 - Screenshot, in the card, saves the Alto's screen as a PNG named after its run (`<run>.png`, `<room>-<n>.png` in a room).
 - Pause, at the top of the panel (`#roomPause`, `html/room-pause.js`), stops every Alto of the room, its sound and its cable, and `#roomPaused` says so in
   the middle of what the panel leaves, and waits for the panel to close where it does not fit, as on a phone. Its Resume, or the one that takes the place of Pause in the panel, goes on from the same cycle: the `RoomClock` of each lane leaves out
   the time it was paused, so no Alto runs to catch up. Nothing held stays pressed, what the keyboard and the mouse do while it is paused goes to no Alto,
-  and a command or a pasted text is typed once it goes on. A lane started again, as when a pack changes, starts paused.
+  and a command or a pasted text is typed once it goes on. A pack can be changed while it is paused.
 - Snapshot, at the top of the panel (`html/save-snapshot.js`), takes the room as it is at that moment and asks its name and what it carries, its disks and its ROMs, all by default, and a description and an author, which may stay empty. Each Worker
   gives the Altos of its lane (`laneSnapshot`), once its cable is silent, and the page joins them with the JSON of the room (`snapshotToSave`). Without the disks it fetches the original packs, to
   keep only what changed; a pack that the server does not have stays whole. The browser downloads the file, `<room>-<date> <time>.snapshot`, and neither the page nor the server keeps it. It says why
@@ -828,7 +829,7 @@ page made by the test, not a Xerox sheet.
   removes the message of an Alto that halted.
 - `room-worker.js` passes `powerOff` and `powerOn` to `lanePowerOff` and `lanePowerOn`; the other Altos of the lane go on. `Module.onAltoPower` tells the page each Alto's power as
   its lane starts and at each change.
-- A pack changed in This Alto starts the lane in a new Worker, where each Alto keeps its power: one that was off is still off, with the new pack.
+- A pack changed in This Alto leaves each Alto with its power: one that is off stays off, with the new pack, until Power on or Start from it.
 
 ## Hardware activity
 

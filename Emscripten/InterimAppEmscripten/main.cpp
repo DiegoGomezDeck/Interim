@@ -567,6 +567,16 @@ static DiskUnit diskUnit(int unit) {
   return unit == 0 ? DiskUnit::DP0 : DiskUnit::DP1;
 }
 
+static std::string laneChangePack(int machine, int unit, const std::string& path) {
+  try {
+    laneWorker->changePack(machine, diskUnit(unit), path);
+  }
+  catch (const std::exception& refused) {
+    return refused.what();
+  }
+  return "";
+}
+
 static val lanePackImage(int machine, int unit) {
   return laneWorker == nullptr ? val::null() : bytesOf(laneWorker->packImage(machine, diskUnit(unit)));
 }
@@ -699,6 +709,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("laneTouchCancelled", &laneTouchCancelled);
   emscripten::function("lanePaste", &lanePaste);
   emscripten::function("laneSnapshot", &laneSnapshot);
+  emscripten::function("laneChangePack", &laneChangePack);
   emscripten::function("lanePackImage", &lanePackImage);
   emscripten::function("lanePrintedPagesPDF", &lanePrintedPagesPDF);
   emscripten::function("systemPROMs", &systemPROMs);
@@ -723,7 +734,6 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
     .function("version", &PageLog_Emscripten::version)
     .function("startsFromScratch", &PageLog_Emscripten::startsFromScratch)
     .function("startsFromSnapshot", &PageLog_Emscripten::startsFromSnapshot)
-    .function("startsAgain", &PageLog_Emscripten::startsAgain)
     .function("notStarted", &PageLog_Emscripten::notStarted)
     .function("ready", &PageLog_Emscripten::ready)
     .function("ran", &PageLog_Emscripten::ran)

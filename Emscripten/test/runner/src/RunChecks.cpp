@@ -176,19 +176,20 @@ void RunChecks::testAppAnswersTheKeysAfterAPackIsChosenInDrive1(Report& report) 
     return;
   }
   const App app(_tests);
+  app.runsPastTheExecutive();
   app.chooseThePack(1, _resources.file(Resources::GAMES));
-  const bool executive = app.runsPastTheExecutive();
+  const bool goesOn = app.page().evaluate("() => Module.roomCycles(0)").asNumber() > App::EXECUTIVE_CYCLE;
   app.openTheCard();
-  const JSON card      = app.page().evaluate("() => ({ packs: Array.from(document.querySelectorAll('#altoCard0 .drive .pack')).map(pack => pack.textContent), activity: document.querySelector('#altoCard0 .activity').textContent.includes('no pack') })");
-  report.check("app: a pack from the computer in drive 1 starts the Alto again from cycle 0, with its pack still in drive 0, and its activity shows a pack in DP1",
-               executive && card.stringify() == R"json({"packs":["contralto2/Disks/xmsmall.dsk","games.dsk (from your computer)"],"activity":false})json", card.stringify());
+  const JSON card      = app.page().evaluate("() => ({ packs: Array.from(document.querySelectorAll('#altoCard0 .drive .pack')).map(pack => pack.textContent), activity: document.querySelector('#altoCard0 .activity').textContent.includes('no pack'), startsFrom: Array.from(document.querySelectorAll('#altoCard0 .startFromPack')).some(button => button.checkVisibility()) })");
+  report.check("app: a pack from the computer put in drive 1 leaves the Alto running, with its pack still in drive 0, its activity shows a pack in DP1, and there is no Start from it, as an Alto starts from drive 0",
+               goesOn && card.stringify() == R"json({"packs":["contralto2/Disks/xmsmall.dsk","games.dsk (from your computer)"],"activity":false,"startsFrom":false})json", card.stringify());
   app.closeTheCard();
   const int before = app.blackPoints(App::ABOVE_PROMPT);
   app.page().click("#altoScreen0");
   app.typeShifted("Slash");
   App::waitForTheAnswerOf(app.page(), 0);
   const int after = app.blackPoints(App::ABOVE_PROMPT);
-  report.check("app: the Alto started again takes the keys: its Executive answers a ? typed on the canvas", before == 0 && after > 0, JSON::object({ { "before", before }, { "after", after } }).stringify());
+  report.check("app: the Alto with a new pack in drive 1 takes the keys: its Executive answers a ? typed on the canvas", before == 0 && after > 0, JSON::object({ { "before", before }, { "after", after } }).stringify());
   app.checkNoPageErrors(report);
 }
 

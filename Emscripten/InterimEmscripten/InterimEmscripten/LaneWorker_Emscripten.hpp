@@ -81,6 +81,8 @@ public:
 
   void resume();
 
+  void changePack(int roomMachine, DiskUnit unit, const std::string& path);
+
   void powerOff(int roomMachine);
 
   void powerOn(int roomMachine);

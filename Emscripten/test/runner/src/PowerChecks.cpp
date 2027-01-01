@@ -338,14 +338,13 @@ void PowerChecks::testPackChangedKeepsThePowerOfTheAltosOnTheCable(Report& repor
   waitUntilTheyRun(*room, JSON::array({ BY_ITSELF, WITH_BUTTON }));
   room->page().click("#altoTitle0 .name");
   powerOffFromTheCardOf(*room, BY_ITSELF);
-  room->page().evaluate("() => { window.interimWorkers = workers.slice(); }");
   room->page().chooseFile("#altoCard0 .drive .choosePack", _resources.file(Resources::GAMES));
-  room->page().waitForFunction("() => window.interimWorkers.some((worker, lane) => worker !== workers[lane]) && !document.querySelector('#altoCard0 .choosePack').disabled", JSON(), App::EXECUTIVE_TIMEOUT_MILLIS);
+  room->page().waitForFunction("() => document.querySelector('#altoCard0 .pack').textContent.startsWith('games.dsk')", JSON(), App::EXECUTIVE_TIMEOUT_MILLIS);
   waitUntilTheyRun(*room, JSON::array({ WITH_BUTTON }));
   const JSON alan   = powerOf(*room, BY_ITSELF);
   const JSON adele  = powerOf(*room, WITH_BUTTON);
   const JSON cycles = room->cycles();
-  report.check("room: a pack from the computer starts the Altos of its cable again as their power was: the one that was off stays off, the one that was on goes on",
+  report.check("room: a pack from the computer put in an Alto that is off leaves it off, and the other on its cable goes on",
                alan["off"] == JSON(true) && cycles[BY_ITSELF] == JSON(0) && adele["off"] == JSON(false), JSON::array({ alan, adele, cycles }).stringify());
   room->page().click(powerButtonInTheCardOf(BY_ITSELF));
   waitUntilTheyRun(*room, JSON::array({ BY_ITSELF }));

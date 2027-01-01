@@ -34,8 +34,6 @@ public:
 
   void startsFromSnapshot(const std::string& roomFile, const std::string& roomText, const std::string& snapshot);
 
-  void startsAgain();
-
   void notStarted(const std::string& reason);
 
   void ready(int machine);

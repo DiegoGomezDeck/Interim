@@ -134,6 +134,10 @@ void LaneWorker_Emscripten::resume() {
   _clock.resume();
 }
 
+void LaneWorker_Emscripten::changePack(int roomMachine, DiskUnit unit, const std::string& path) {
+  machine(roomMachine).changePack(unit, path);
+}
+
 void LaneWorker_Emscripten::powerOff(int roomMachine) {
   machine(roomMachine).powerOff();
 }
