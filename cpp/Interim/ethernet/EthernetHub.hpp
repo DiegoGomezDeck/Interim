@@ -3,6 +3,7 @@
 
 #include "ethernet/EthernetCableEvent.hpp"
 #include "ethernet/EthernetCableQueue.hpp"
+#include "ethernet/EthernetPacketEnd.hpp"
 #include "timing/CycleClock.hpp"
 
 class EthernetHubPort;
@@ -23,6 +24,8 @@ private:
   int              _signalling;
   int              _heard;
   bool             _garbled;
+  bool             _cut;
+  long long        _wordBoundary;
 
   void carrySent();
 
@@ -34,11 +37,15 @@ private:
 
   void endSignals(long long cycle);
 
+  void endSignal(int port, long long cycle);
+
   void startSignals(long long cycle);
 
   void endGarbledSignals(long long cycle);
 
   void endPacket(long long cycle);
+
+  EthernetPacketEnd packetEndAt(long long cycle) const;
 
   bool hasSent(int port, EthernetCableEvent event, long long cycle) const;
 

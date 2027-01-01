@@ -7,7 +7,8 @@ enum class EthernetCableEvent {
   SIGNAL_ENDED   = 1,
   PACKET_STARTED = 2,
   PACKET_WORD    = 3,
-  PACKET_ENDED   = 4
+  PACKET_ENDED   = 4,
+  SIGNAL_CUT     = 5
 };
 
 

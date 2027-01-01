@@ -96,6 +96,42 @@ TEST_CASE("EthernetController's status clears bit 11, low true, while the collis
   CHECK(controller.status() == noCommand);
 }
 
+TEST_CASE("EthernetController's status clears bit 12, low true, after a packet with a bad CRC, and bit 15 too after one that did not end on a word boundary, so EPFCT gates 367B and 366B onto the BUS, and all ones again once EPFCT has reset the interface (manual 7.1 EPLOC[12], EPLOC[15]; Ethernet schematic 216323E sheets 14 and 16)") {
+  const unsigned short   badCRC     = 0177767;
+  const unsigned short   incomplete = 0177766;
+  const unsigned short   whole      = 0177777;
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetTransceiverSpy transceiver(&scheduler);
+  controller.reset();
+  controller.connectTransceiver(&transceiver);
+  controller.startInput();
+  transceiver.deliver({0042001, 0000602}, EthernetPacketEnd::BAD_CRC);
+  CHECK(controller.status() == badCRC);
+  controller.resetInterface();
+  CHECK(controller.status() == whole);
+  controller.startInput();
+  transceiver.deliver({0042001, 0000602}, EthernetPacketEnd::INCOMPLETE);
+  CHECK(controller.status() == incomplete);
+  controller.resetInterface();
+  controller.startInput();
+  transceiver.deliver({0042001, 0000602}, EthernetPacketEnd::WHOLE);
+  CHECK(controller.status() == whole);
+}
+
+TEST_CASE("EthernetController with its receiver off keeps no status of a packet passing by cut") {
+  const unsigned short   whole = 0177777;
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetTransceiverSpy transceiver(&scheduler);
+  controller.reset();
+  controller.connectTransceiver(&transceiver);
+  transceiver.deliver({0042001}, EthernetPacketEnd::INCOMPLETE);
+  CHECK(controller.status() == whole);
+}
+
 TEST_CASE("EthernetController resetInterface (EPFCT) clears the I/O command, the busy and gone flip flops and the FIFO, so no operation is done, and removes the Ethernet task's wakeup (manual Ethernet microcode, ContrAlto 2)") {
   Scheduler          scheduler;
   PriorityEncoder    wakeups;
@@ -905,6 +941,20 @@ TEST_CASE("EthernetController restored from a snapshot of an output that collide
   CHECK(restored.controller.status() == collidedOutput);
   restored.controller.resetInterface();
   CHECK(restored.controller.status() == noCommand);
+}
+
+TEST_CASE("EthernetController restored from a snapshot of an input that ended incomplete keeps its status: EPFCT reads 366B until it resets the interface (manual 7.1 EPLOC[12], EPLOC[15])") {
+  const unsigned short incomplete = 0177766;
+  const unsigned short whole      = 0177777;
+  EthernetRig          saved;
+  EthernetRig          restored;
+  saved.controller.startInput();
+  saved.controller.carrierStarted();
+  saved.controller.carrierEnded(EthernetPacketEnd::INCOMPLETE);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.controller.status() == incomplete);
+  restored.controller.resetInterface();
+  CHECK(restored.controller.status() == whole);
 }
 
 TEST_CASE("EthernetController restored from a snapshot in the middle of a reception receives the rest of the packet the one saved receives: the packet, the next word and its arrival waiting, and the FIFO") {

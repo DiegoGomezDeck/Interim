@@ -47,7 +47,7 @@ private:
   }
 
 public:
-  static constexpr const char* CONTENT = "hardware 518 b8c84778\nstate 892050 9b1576f3\ndrive 0 2601648 c6df0ee9\nPROMs 9620 6c9b809d\n";
+  static constexpr const char* CONTENT = "hardware 518 b8c84778\nstate 892082 bc8a038f\ndrive 0 2601648 c6df0ee9\nPROMs 9620 6c9b809d\n";
 
   static RoomFile file() {
     return RoomFile("rooms/reference.json", R"json({"name": "Reference", "machines": [{"label": "Alto", "hostAddress": "123", "controlRAM": "1K", "drive0": "reference.dsk"}]})json");

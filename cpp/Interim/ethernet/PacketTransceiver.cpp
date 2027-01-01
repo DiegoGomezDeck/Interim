@@ -74,7 +74,7 @@ void PacketTransceiver::wordArrived() {
     _scheduler->schedule(&_wordArrival, EthernetTiming::WORD_NANOSECONDS);
   } else {
     _carrier = false;
-    _observer->carrierEnded();
+    _observer->carrierEnded(EthernetPacketEnd::WHOLE);
   }
 }
 

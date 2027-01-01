@@ -22,8 +22,8 @@ void EthernetTransceiverSignals::wordReceived(unsigned short word) {
   _controller->wordReceived(word);
 }
 
-void EthernetTransceiverSignals::carrierEnded() {
-  _controller->carrierEnded();
+void EthernetTransceiverSignals::carrierEnded(EthernetPacketEnd end) {
+  _controller->carrierEnded(end);
 }
 
 void EthernetTransceiverSignals::collisionDetected() {

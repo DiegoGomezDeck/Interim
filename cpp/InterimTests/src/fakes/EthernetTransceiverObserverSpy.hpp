@@ -9,12 +9,13 @@
 
 class EthernetTransceiverObserverSpy : public EthernetTransceiverObserver {
 private:
-  const CycleClock*           _clock;
-  std::vector<long long>      _carrierStarts;
-  std::vector<unsigned short> _words;
-  std::vector<long long>      _wordCycles;
-  std::vector<long long>      _carrierEnds;
-  std::vector<long long>      _collisions;
+  const CycleClock*              _clock;
+  std::vector<long long>         _carrierStarts;
+  std::vector<unsigned short>    _words;
+  std::vector<long long>         _wordCycles;
+  std::vector<long long>         _carrierEnds;
+  std::vector<EthernetPacketEnd> _packetEnds;
+  std::vector<long long>         _collisions;
 
 public:
   explicit EthernetTransceiverObserverSpy(const CycleClock* clock) :
@@ -23,6 +24,7 @@ public:
   _words(),
   _wordCycles(),
   _carrierEnds(),
+  _packetEnds(),
   _collisions()
   {
   }
@@ -36,7 +38,8 @@ public:
     _wordCycles.push_back(_clock->cycles());
   }
 
-  void carrierEnded() override {
+  void carrierEnded(EthernetPacketEnd end) override {
+    _packetEnds.push_back(end);
     _carrierEnds.push_back(_clock->cycles());
   }
 
@@ -62,6 +65,10 @@ public:
 
   const std::vector<long long>& carrierEnds() const {
     return _carrierEnds;
+  }
+
+  const std::vector<EthernetPacketEnd>& packetEnds() const {
+    return _packetEnds;
   }
 };
 

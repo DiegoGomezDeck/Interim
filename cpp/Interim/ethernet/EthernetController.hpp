@@ -10,6 +10,7 @@
 #include "ethernet/EthernetInputState.hpp"
 #include "ethernet/EthernetOutputState.hpp"
 #include "ethernet/EthernetPacket.hpp"
+#include "ethernet/EthernetPacketEnd.hpp"
 #include "ethernet/EthernetTiming.hpp"
 #include "ethernet/EthernetTransceiver.hpp"
 #include "ethernet/EthernetTransceiverSignals.hpp"
@@ -49,6 +50,7 @@ private:
   EthernetCountdownWakeup       _countdownWakeupObserver;
   EthernetInputState            _inputState;
   EthernetOutputState           _outputState;
+  EthernetPacketEnd             _packetEnd;
   bool                          _inGone;
   bool                          _outGone;
   int                           _iocmd;
@@ -80,7 +82,7 @@ private:
 
   void writeLatchToFIFO();
 
-  void endInput();
+  void endInput(EthernetPacketEnd end);
 
   void goInputGone();
 
@@ -103,7 +105,7 @@ public:
 
   void wordReceived(unsigned short word);
 
-  void carrierEnded();
+  void carrierEnded(EthernetPacketEnd end);
 
   void collisionDetected();
 

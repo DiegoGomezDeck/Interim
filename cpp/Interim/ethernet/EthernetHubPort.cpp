@@ -39,19 +39,19 @@ void EthernetHubPort::transmit(unsigned short word) {
 }
 
 void EthernetHubPort::endTransmission() {
-  stopTransmitting();
+  stopTransmitting(EthernetCableEvent::SIGNAL_ENDED);
 }
 
 void EthernetHubPort::abortTransmission() {
-  stopTransmitting();
+  stopTransmitting(EthernetCableEvent::SIGNAL_CUT);
 }
 
-void EthernetHubPort::stopTransmitting() {
+void EthernetHubPort::stopTransmitting(EthernetCableEvent event) {
   if (_transmitting) {
     const long long arrival = _cycles + EthernetHub::PROPAGATION_CYCLES + EthernetTiming::BIT_CYCLES;
     _transmitting           = false;
     _sent.forgetAfter(arrival);
-    _sent.add(arrival, EthernetCableEvent::SIGNAL_ENDED, NO_WORD);
+    _sent.add(arrival, event, NO_WORD);
   }
 }
 
@@ -84,7 +84,7 @@ void EthernetHubPort::hearNext() {
   } else if (event == EthernetCableEvent::PACKET_WORD) {
     _observer->wordReceived(word);
   } else {
-    _observer->carrierEnded();
+    _observer->carrierEnded((EthernetPacketEnd) word);
   }
 }
 

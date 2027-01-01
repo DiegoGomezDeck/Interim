@@ -18,6 +18,7 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
   _countdownWakeupObserver(),
   _inputState(EthernetInputState::RECEIVER_OFF),
   _outputState(EthernetOutputState::TRANSMITTER_OFF),
+  _packetEnd(EthernetPacketEnd::WHOLE),
   _inGone(false),
   _outGone(false),
   _iocmd(0),
@@ -77,9 +78,9 @@ void EthernetController::wordReceived(unsigned short word) {
   }
 }
 
-void EthernetController::carrierEnded() {
+void EthernetController::carrierEnded(EthernetPacketEnd end) {
   if (_inputState == EthernetInputState::RECEIVING) {
-    endInput();
+    endInput(end);
   }
 }
 
@@ -108,7 +109,9 @@ unsigned short EthernetController::status() const {
   const int commandsIssued = IOCMD_STATUS & ~(_iocmd << IOCMD_STATUS_SHIFT);
   const int noDataLate     = _dataLate ? 0 : NO_DATA_LATE;
   const int noCollision    = _collision ? 0 : NO_COLLISION;
-  return Word16::fromInt(STATUS_ALWAYS_SET | noDataLate | noCollision | NO_BAD_CRC | commandsIssued | COMPLETE);
+  const int noBadCRC       = _packetEnd == EthernetPacketEnd::WHOLE ? NO_BAD_CRC : 0;
+  const int complete       = _packetEnd == EthernetPacketEnd::INCOMPLETE ? 0 : COMPLETE;
+  return Word16::fromInt(STATUS_ALWAYS_SET | noDataLate | noCollision | noBadCRC | commandsIssued | complete);
 }
 
 bool EthernetController::dataLate() const {
@@ -142,6 +145,7 @@ void EthernetController::resetInterface() {
   _iocmd             = 0;
   _outputBusy        = false;
   _inputBusy         = false;
+  _packetEnd         = EthernetPacketEnd::WHOLE;
   _inGone            = false;
   _outGone           = false;
   _endOfTransmission = false;
@@ -274,7 +278,8 @@ void EthernetController::writeLatchToFIFO() {
   }
 }
 
-void EthernetController::endInput() {
+void EthernetController::endInput(EthernetPacketEnd end) {
+  _packetEnd  = end;
   _inGone     = true;
   _inputState = EthernetInputState::RECEIVER_DONE;
   if (_fifo.count() < FIFO_WAKEUP_WORDS) {
@@ -335,6 +340,7 @@ void EthernetController::saveTo(SnapshotWriter* writer) const {
   writer->closeSection();
   writer->writeInt("inputState", (int) _inputState);
   writer->writeInt("outputState", (int) _outputState);
+  writer->writeInt("packetEnd", (int) _packetEnd);
   writer->writeBool("INGONE", _inGone);
   writer->writeBool("OUTGONE", _outGone);
   writer->writeInt("IOCMD", _iocmd);
@@ -358,6 +364,7 @@ void EthernetController::restoreFrom(SnapshotReader* reader) {
   reader->closeSection();
   _inputState        = (EthernetInputState) reader->readInt("inputState", (int) _inputState);
   _outputState       = (EthernetOutputState) reader->readInt("outputState", (int) _outputState);
+  _packetEnd         = (EthernetPacketEnd) reader->readInt("packetEnd", (int) _packetEnd);
   _inGone            = reader->readBool("INGONE", _inGone);
   _outGone           = reader->readBool("OUTGONE", _outGone);
   _iocmd             = reader->readInt("IOCMD", _iocmd);

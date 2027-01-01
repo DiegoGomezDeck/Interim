@@ -77,7 +77,7 @@ public:
     _incoming.push_back(word);
   }
 
-  void carrierEnded() override {
+  void carrierEnded(EthernetPacketEnd) override {
     if (!_incoming.empty()) {
       _incoming.pop_back();
       _received.push_back(_incoming);

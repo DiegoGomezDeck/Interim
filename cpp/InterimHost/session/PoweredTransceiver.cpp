@@ -44,8 +44,8 @@ void PoweredTransceiver::wordReceived(unsigned short word) {
   _observer->wordReceived(word);
 }
 
-void PoweredTransceiver::carrierEnded() {
-  _observer->carrierEnded();
+void PoweredTransceiver::carrierEnded(EthernetPacketEnd end) {
+  _observer->carrierEnded(end);
 }
 
 void PoweredTransceiver::collisionDetected() {

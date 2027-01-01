@@ -62,10 +62,10 @@ TEST_CASE("PoweredTransceiver passes on to the Alto's Ethernet board what the ca
   transceiver.carrierStarted();
   CHECK_FALSE(transceiver.activity().isReceiving());
   transceiver.wordReceived(0123);
-  transceiver.carrierEnded();
+  transceiver.carrierEnded(EthernetPacketEnd::BAD_CRC);
   CHECK(board.carrierStarts().size() == 1);
   CHECK(board.words() == std::vector<unsigned short>({ 0123 }));
-  CHECK(board.carrierEnds().size() == 1);
+  CHECK(board.packetEnds() == std::vector<EthernetPacketEnd>({ EthernetPacketEnd::BAD_CRC }));
   CHECK(transceiver.activity().isReceiving());
   CHECK_FALSE(transceiver.activity().isSending());
   transceiver.startFrame();

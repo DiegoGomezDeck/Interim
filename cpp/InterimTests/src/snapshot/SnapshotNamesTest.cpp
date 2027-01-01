@@ -201,6 +201,7 @@ Ethernet/inputBusy
 Ethernet/countdownWakeup
 Ethernet/endOfTransmission
 Ethernet/collision
+Ethernet/packetEnd
 Ethernet/dataLate
 Ethernet/writeLatchFull
 Ethernet/writeLatch

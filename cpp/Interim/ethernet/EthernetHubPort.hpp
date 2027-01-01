@@ -22,7 +22,7 @@ private:
   EthernetCableQueue            _sent;
   EthernetCableQueue            _arriving;
 
-  void stopTransmitting();
+  void stopTransmitting(EthernetCableEvent event);
 
   void hearNext();
 

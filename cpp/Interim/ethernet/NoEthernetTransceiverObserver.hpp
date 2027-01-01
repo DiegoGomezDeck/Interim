@@ -10,7 +10,7 @@ public:
 
   void wordReceived(unsigned short word);
 
-  void carrierEnded();
+  void carrierEnded(EthernetPacketEnd end);
 
   void collisionDetected();
 

@@ -40,6 +40,14 @@ public:
     _observer->collisionDetected();
   }
 
+  void deliver(const std::vector<unsigned short>& words, EthernetPacketEnd end) {
+    _observer->carrierStarted();
+    for (unsigned short word : words) {
+      _observer->wordReceived(word);
+    }
+    _observer->carrierEnded(end);
+  }
+
   bool hasObserver() const {
     return _observer != NULL;
   }

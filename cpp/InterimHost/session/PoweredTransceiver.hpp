@@ -32,7 +32,7 @@ public:
 
   void wordReceived(unsigned short word) override;
 
-  void carrierEnded() override;
+  void carrierEnded(EthernetPacketEnd end) override;
 
   void collisionDetected() override;
 

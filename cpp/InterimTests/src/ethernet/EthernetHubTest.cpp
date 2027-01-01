@@ -196,6 +196,61 @@ TEST_CASE("EthernetHub ends the carrier of an aborted transmission a bit after t
   CHECK(observer.carrierEnds() == std::vector<long long>({abort + PROPAGATION_CYCLES + BIT_CYCLES}));
 }
 
+static EthernetPacketEnd endOfPacketCutAfter(int cycles) {
+  PluggedCable                   cable;
+  EthernetHubPort                sender;
+  EthernetHubPort                receiver;
+  EthernetTransceiverObserverSpy observer(&receiver);
+  cable.plug(&sender);
+  cable.plug(&receiver);
+  receiver.attach(&observer);
+  sender.transmit(0000042);
+  cable.run(WORD_CYCLES);
+  sender.transmit(0000602);
+  cable.run(cycles);
+  sender.abortTransmission();
+  cable.run(PROPAGATION_CYCLES + FIRST_WORD_CYCLES);
+  REQUIRE(observer.packetEnds().size() == 1);
+  return observer.packetEnds()[0];
+}
+
+TEST_CASE("EthernetHub ends a packet cut in the middle of a word as incomplete, one cut between two words, whose last word is no checksum of the others, with a bad CRC, and one sent to its end as whole (manual 7.1 EPLOC[12] 'Input CRC bad', EPLOC[15] 'The received packet did not end on a word boundary')") {
+  PluggedCable                   cable;
+  EthernetHubPort                sender;
+  EthernetHubPort                receiver;
+  EthernetTransceiverObserverSpy observer(&receiver);
+  cable.plug(&sender);
+  cable.plug(&receiver);
+  receiver.attach(&observer);
+  CHECK(endOfPacketCutAfter(10) == EthernetPacketEnd::INCOMPLETE);
+  CHECK(endOfPacketCutAfter(WORD_CYCLES) == EthernetPacketEnd::BAD_CRC);
+  cable.transmitEveryWordTime(&sender, {0000042, CHECKSUM});
+  cable.run(PROPAGATION_CYCLES + FIRST_WORD_CYCLES);
+  CHECK(observer.packetEnds() == std::vector<EthernetPacketEnd>({EthernetPacketEnd::WHOLE}));
+}
+
+TEST_CASE("EthernetHub ends a packet that another garbles with a bad CRC or incomplete, though its sender ends it whole, and the next packet is whole again (manual 7.2)") {
+  PluggedCable                   cable;
+  EthernetHubPort                first;
+  EthernetHubPort                second;
+  EthernetHubPort                listener;
+  EthernetTransceiverObserverSpy observer(&listener);
+  cable.plug(&first);
+  cable.plug(&second);
+  cable.plug(&listener);
+  listener.attach(&observer);
+  first.transmit(0000042);
+  cable.run(WORD_CYCLES);
+  second.transmit(0000043);
+  first.endTransmission();
+  cable.run(10);
+  second.abortTransmission();
+  cable.run(PROPAGATION_CYCLES + FIRST_WORD_CYCLES);
+  cable.transmitEveryWordTime(&first, {0000044, CHECKSUM});
+  cable.run(PROPAGATION_CYCLES + FIRST_WORD_CYCLES);
+  CHECK(observer.packetEnds() == std::vector<EthernetPacketEnd>({EthernetPacketEnd::INCOMPLETE, EthernetPacketEnd::WHOLE}));
+}
+
 TEST_CASE("EthernetHub, advanced a cycle after each EthernetController's cycle, carries the packet one controller sends into the input FIFO of another's started receiver, then the checksum word") {
   const std::vector<unsigned short> words       = {0000042, 0000602, 0123456};
   const int                         hostAddress = 042;
