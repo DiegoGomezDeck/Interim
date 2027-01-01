@@ -1,6 +1,8 @@
 #ifndef DiabloModel_hpp
 #define DiabloModel_hpp
 
+#include "disk/SeekCurve.hpp"
+
 
 class DiabloModel {
 public:
@@ -20,17 +22,15 @@ private:
   static const long long MODEL_44_SEEK_SETTLING_NANOSECONDS       = 8000000;
   static const long long MODEL_31_SEEK_NANOSECONDS_PER_ROOT_TRACK = 8600000;
   static const long long MODEL_44_SEEK_NANOSECONDS_PER_ROOT_TRACK = 3000000;
+  static const long long SEEK_NANOSECONDS_PER_TRACK               = 0;
 
   const int       _cylinders;
   const long long _sectorNanoseconds;
   const long long _wordNanoseconds;
-  const long long _seekSettlingNanoseconds;
-  const long long _seekNanosecondsPerRootTrack;
-
-  static long long squareRoot(long long number);
+  const SeekCurve _seekCurve;
 
 public:
-  DiabloModel(int cylinders, long long sectorNanoseconds, long long wordNanoseconds, long long seekSettlingNanoseconds, long long seekNanosecondsPerRootTrack);
+  DiabloModel(int cylinders, long long sectorNanoseconds, long long wordNanoseconds, const SeekCurve& seekCurve);
 
   int cylinders() const;
 
