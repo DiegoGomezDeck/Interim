@@ -23,7 +23,8 @@ DeviceDrawing::DeviceDrawing(const PageSize& size) :
   _size(size),
   _boxes(),
   _lamp(0, 0, 0, 0),
-  _soundSource(size.width() / 2, size.height() / 2)
+  _soundSource(size.width() / 2, size.height() / 2),
+  _glass(0, 0, 0, 0)
 {
 }
 
@@ -139,6 +140,7 @@ DeviceDrawing DeviceDrawing::diablo(DeviceState state) {
   drawing.addOwnLamp(PageRect(380, 107, 20, 18), 2, DrawingColors::ORANGE, false);
   drawing.addOwnLamp(PageRect(408, 107, 20, 18), 2, RED, state != DeviceState::OFF);
   drawing.addLamp(PagePoint(243, 117), 9);
+  drawing.addGlass(PageRect(20, 45, 434, 45));
   return drawing;
 }
 
@@ -153,6 +155,7 @@ DeviceDrawing DeviceDrawing::tridentT80(DeviceState state) {
   drawing.add(PageRect(350, 18, 20, 20), 1, INK, THIN);
   drawing.add(PageRect(390, 18, 20, 20), 1, INK, THIN);
   drawing.addLamp(PagePoint(250, 29), 11);
+  drawing.addGlass(PageRect(28, 76, 396, 168));
   return drawing;
 }
 
@@ -168,6 +171,7 @@ DeviceDrawing DeviceDrawing::tridentT300(DeviceState state) {
     drawing.add(PageRect(66, 500 + vent * 40, 375, 14), 0, INK, 0);
   }
   drawing.addLamp(PagePoint(440, 62), 22);
+  drawing.addGlass(PageRect(30, 150, 447, 300));
   return drawing;
 }
 
@@ -181,6 +185,10 @@ void DeviceDrawing::addOwnLamp(const PageRect& rect, double corner, int color, b
 
 void DeviceDrawing::addLamp(const PagePoint& centre, double radius) {
   _lamp = PageRect(centre.x() - radius, centre.y() - radius, 2 * radius, 2 * radius);
+}
+
+void DeviceDrawing::addGlass(const PageRect& glass) {
+  _glass = glass;
 }
 
 void DeviceDrawing::addKnobs(const PageRect& first, double pitch, int count, int color) {
@@ -217,6 +225,11 @@ PageRect DeviceDrawing::lampIn(const PageRect& frame) const {
   const double scale = frame.width() / _size.width();
   const double side  = std::max(LEAST_LAMP, _lamp.width() * scale);
   return PageRect(frame.minX() + _lamp.midX() * scale - side / 2, frame.minY() + _lamp.midY() * scale - side / 2, side, side);
+}
+
+PageRect DeviceDrawing::glassIn(const PageRect& frame) const {
+  const double scale = frame.width() / _size.width();
+  return PageRect(frame.minX() + _glass.minX() * scale, frame.minY() + _glass.minY() * scale, _glass.width() * scale, _glass.height() * scale);
 }
 
 PagePoint DeviceDrawing::soundSourceIn(const PageRect& frame) const {

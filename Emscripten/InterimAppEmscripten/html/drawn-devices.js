@@ -16,20 +16,28 @@ function DrawnDevices(layer) {
     return picture;
   }
 
-  function labelOf(device, origin) {
-    var label              = place("deviceName", device.label, origin);
+  function wordIn(name, rect, text, letterSize, origin) {
+    var label              = place(name, rect, origin);
     var word               = document.createElement("span");
-    word.textContent       = device.name;
-    label.style.fontSize   = device.nameSize + "px";
-    label.style.lineHeight = device.label.height + "px";
+    word.textContent       = text;
+    label.style.fontSize   = letterSize + "px";
+    label.style.lineHeight = rect.height + "px";
     label.setAttribute("aria-hidden", "true");
     label.append(word);
     return label;
   }
 
+  function labelOf(device, origin) {
+    return wordIn("deviceName", device.label, device.name, device.nameSize, origin);
+  }
+
+  function packOf(device, origin) {
+    return device.pack ? [wordIn("packLabel", device.pack.place, device.pack.text, device.pack.letterSize, origin)] : [];
+  }
+
   function show(devices, origin) {
     layer.replaceChildren.apply(layer, devices.flatMap(function(device) {
-      return [pictureOf(device, origin), labelOf(device, origin)];
+      return [pictureOf(device, origin), labelOf(device, origin)].concat(packOf(device, origin));
     }));
   }
 

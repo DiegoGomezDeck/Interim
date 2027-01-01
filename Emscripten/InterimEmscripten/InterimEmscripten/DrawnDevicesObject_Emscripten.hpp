@@ -8,6 +8,9 @@
 
 
 class DrawnDevicesObject_Emscripten {
+private:
+  static emscripten::val packOf(const PackLabel& pack);
+
 public:
   static emscripten::val of(const std::vector<DrawnDevice>& devices);
 

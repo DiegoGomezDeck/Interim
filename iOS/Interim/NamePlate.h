@@ -6,4 +6,6 @@
 
 + (void)drawName:(NSString*)name size:(CGFloat)size centredIn:(CGRect)place;
 
++ (void)drawPack:(NSString*)pack size:(CGFloat)size centredIn:(CGRect)place;
+
 @end

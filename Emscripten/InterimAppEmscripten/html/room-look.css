@@ -68,6 +68,8 @@ html:not([data-border="none"]) .altoTitle.turned { box-shadow: 0 0 0 2px var(--b
 #drawnDevices { position: absolute; inset: 0; pointer-events: none; }
 #drawnDevices > * { position: absolute; box-sizing: border-box; }
 #drawnDevices .deviceName { display: flex; justify-content: center; color: #fff; font-weight: 600; white-space: nowrap; }
+#drawnDevices .packLabel { display: flex; justify-content: center; color: #121417; font-weight: 600; white-space: nowrap; }
+#drawnDevices .packLabel > span { padding: 0 4px; border-radius: 1px; background: #fff; }
 #drawnDevices .deviceName > span { padding: 0 5px; border-radius: 4px; background: #3a3f4a; }
 #deviceLights { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #deviceLights .lamp { fill: #50555d; stroke: #121417; }

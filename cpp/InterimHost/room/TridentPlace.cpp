@@ -32,10 +32,13 @@ DrawnDevice TridentPlace::drawn(const AltoDevice& trident) const {
   const PageRect place = frame();
   const double   left  = std::max(place.minX(), _alto.base().maxX());
   const PageRect shown(left, place.minY(), place.maxX() - left, place.height());
+  const PageRect      glass     = DeviceDrawing::of(DeviceKind::TRIDENT_T300).glassIn(place);
+  const double        glassLeft = std::max(glass.minX(), left);
+  const PageRect      inSight(glassLeft, glass.minY(), glass.maxX() - glassLeft, glass.height());
   const DeviceLetters letters   = DeviceLetters::fitting(trident.name(), WIDEST_NAME * _unit, NAME_SIZE);
   const double        nameWidth = letters.widthOf(trident.name());
   const double        nameLeft  = std::min(shown.midX() - nameWidth / 2, _right - nameWidth);
-  return DrawnDevice(trident, shown, PageRect(nameLeft, place.maxY() - NAME_ABOVE * _unit - letters.height() / 2, nameWidth, letters.height()));
+  return DrawnDevice(trident, shown, PageRect(nameLeft, place.maxY() - NAME_ABOVE * _unit - letters.height() / 2, nameWidth, letters.height()), PackLabel::on(inSight, trident.pack()));
 }
 
 std::vector<DrawnBox> TridentPlace::boxes(DeviceState state) const {

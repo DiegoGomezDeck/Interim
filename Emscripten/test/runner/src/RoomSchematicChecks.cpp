@@ -309,6 +309,10 @@ void RoomSchematicChecks::testDrawsEachDriveOnceItHasAPackFromTheComputer(Report
   const JSON onTheDesk = room->page().evaluate("() => Array.from(document.querySelectorAll('#drawnDevices .deviceName')).map(name => name.textContent)");
   report.check("room: a pack from the computer put in drive 0 draws the first drive too, as an icon by the screen and as its light and its name on the desk of an Alto drawn with its keyboard",
                both == JSON::array({ "Diablo 31", "Diablo 31" }) && onTheDesk == JSON::array({ "Diablo 31", "Diablo 31" }), JSON::array({ both, onTheDesk }).stringify());
+  room->page().click("#roomAltos label:has([value='whole'])");
+  room->page().waitForTimeout(MOVE_MILLIS);
+  const JSON packs = room->page().evaluate("() => Array.from(document.querySelectorAll('#drawnDevices .packLabel')).map(pack => pack.textContent)");
+  report.check("room: the label on the glass of each drive of a whole Alto names its pack", packs == JSON::array({ "chosen", "chosen" }), packs.stringify());
 }
 
 void RoomSchematicChecks::testLightsTheLampsOfTheDrawnDevicesWhileTheirAltoIsOn(Report& report) const {

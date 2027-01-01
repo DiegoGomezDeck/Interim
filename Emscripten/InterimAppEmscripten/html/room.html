@@ -536,6 +536,7 @@
       function serverPack(path, url) {
         return {
           path: path,
+          label: path,
           read: function() {
             return fetchBuffer(url).catch(function(failure) {
               throw new Error("cannot fetch the pack " + url + " (" + failure.message + "). " + Module.notOnTheServer(path));
@@ -545,7 +546,7 @@
       }
 
       function localPack(file, machine, unit) {
-        return { path: LOCAL_PACKS + machine + "-" + unit + ".dsk", read: function() { return file.arrayBuffer(); } };
+        return { path: LOCAL_PACKS + machine + "-" + unit + ".dsk", label: file.name.replace(/\.[^.]*$/, "") + ".dsk", read: function() { return file.arrayBuffer(); } };
       }
 
       function drivesOf(run) {
@@ -1069,9 +1070,13 @@
         return packs.map(function(pack) { return pack ? pack.path : ""; });
       }
 
+      function labelsOf(packs) {
+        return packs.map(function(pack) { return pack ? pack.label : ""; });
+      }
+
       function changePack(machine, unit, file) {
         drives[machine][unit] = localPack(file, machine, unit);
-        Module.wireRoom(room.url, room.text, drives.map(pathsOf));
+        Module.wireRoom(room.url, room.text, drives.map(labelsOf));
         measureTheRoom();
         moveTheRoom();
         restartTheLane(lanes.findIndex(function(machines) { return machines.includes(machine); }));

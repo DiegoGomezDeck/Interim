@@ -17,6 +17,7 @@ private:
   std::vector<DrawnBox> _boxes;
   PageRect              _lamp;
   PagePoint             _soundSource;
+  PageRect              _glass;
 
   explicit DeviceDrawing(const PageSize& size);
 
@@ -40,6 +41,8 @@ private:
 
   void addLamp(const PagePoint& centre, double radius);
 
+  void addGlass(const PageRect& glass);
+
   void addKnobs(const PageRect& first, double pitch, int count, int color);
 
   void addButtons(const PageRect& first, double pitch);
@@ -62,6 +65,8 @@ public:
   std::vector<DrawnBox> boxesIn(const PageRect& frame) const;
 
   PageRect lampIn(const PageRect& frame) const;
+
+  PageRect glassIn(const PageRect& frame) const;
 
   PagePoint soundSourceIn(const PageRect& frame) const;
 

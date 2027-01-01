@@ -1,14 +1,21 @@
 #include "DrawnDevice.hpp"
 
+#include "room/DeviceDrawing.hpp"
 #include "room/DeviceLetters.hpp"
 
 #include <algorithm>
 
 
 DrawnDevice::DrawnDevice(const AltoDevice& device, const PageRect& frame, const PageRect& name) :
+  DrawnDevice(device, frame, name, PackLabel::none())
+{
+}
+
+DrawnDevice::DrawnDevice(const AltoDevice& device, const PageRect& frame, const PageRect& name, const PackLabel& pack) :
   _device(device),
   _frame(frame),
-  _name(name)
+  _name(name),
+  _pack(pack)
 {
 }
 
@@ -17,9 +24,12 @@ double DrawnDevice::nameHeightFor(double nameSize) {
 }
 
 DrawnDevice DrawnDevice::namedInside(const AltoDevice& device, const PageRect& frame) {
-  const DeviceLetters letters = DeviceLetters::fitting(device.name(), frame.width() / 2, LARGEST_NAME);
+  const PageRect      glass   = DeviceDrawing::of(device.kind()).glassIn(frame);
+  const PackLabel     pack    = PackLabel::on(PageRect(glass.minX(), glass.minY(), glass.width() / 2 - HALF_MARGIN, glass.height()), device.pack());
+  const DeviceLetters letters = DeviceLetters::fitting(device.name(), glass.width() / 2 - HALF_MARGIN, LARGEST_NAME);
   const double        width   = letters.widthOf(device.name());
-  return DrawnDevice(device, frame, PageRect(frame.midX() - width / 2, frame.midY() - letters.height() / 2, width, letters.height()));
+  const double        middle  = pack.isShown() ? glass.midX() + glass.width() / 4 : frame.midX();
+  return DrawnDevice(device, frame, PageRect(middle - width / 2, frame.midY() - letters.height() / 2, width, letters.height()), pack);
 }
 
 const AltoDevice& DrawnDevice::device() const {
@@ -32,6 +42,10 @@ const PageRect& DrawnDevice::frame() const {
 
 const PageRect& DrawnDevice::name() const {
   return _name;
+}
+
+const PackLabel& DrawnDevice::pack() const {
+  return _pack;
 }
 
 PageRect DrawnDevice::withItsName() const {

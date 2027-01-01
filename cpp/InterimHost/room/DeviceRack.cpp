@@ -102,7 +102,7 @@ DrawnDevice DeviceRack::placedOver(const AltoDevice& device, double floor) const
   const double width  = widthOf(device) * _scale;
   const double height = heightOf(device) * _scale;
   const PageRect frame(left() + (WIDTH * _unit - width) / 2, floor - height, width, height);
-  return DrawnDevice(device, frame, nameUnder(frame, device.name()));
+  return DrawnDevice(device, frame, nameUnder(frame, device.name()), PackLabel::on(DeviceDrawing::of(device.kind()).glassIn(frame), device.pack()));
 }
 
 std::vector<DrawnDevice> DeviceRack::devices() const {
