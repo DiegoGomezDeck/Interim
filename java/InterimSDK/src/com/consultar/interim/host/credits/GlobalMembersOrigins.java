@@ -21,6 +21,7 @@ class GlobalMembersOrigins {
    static final String PYGMALION         = "https://github.com/DiegoGomezDeck/Interim/tree/main/recoveries/alto/pygmalion";
    static final String BLACKJACK         = "https://github.com/DiegoGomezDeck/Interim/tree/main/recoveries/alto/blackjack";
    static final String BOUNCE            = "https://github.com/DiegoGomezDeck/Interim/tree/main/recoveries/alto/bounce";
+   static final String WOPR              = "https://github.com/DiegoGomezDeck/Interim/tree/main/bcpl/wopr";
    static final String POPLAR            = "https://github.com/DiegoGomezDeck/Interim/tree/main/recoveries/alto/poplar";
    static final String SIMPULAFNS        = "https://archive.computerhistory.org/resources/access/text/2024/02/102805414-05-01-acc.pdf";
    static final String SPRUCE_SERVER     = "https://github.com/jdersch/Contralto2/blob/158729572672b2c39f45021a352ae6a5a37c71a2/Contralto/Disks/spruce-server.dsk";

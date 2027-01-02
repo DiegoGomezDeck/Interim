@@ -303,6 +303,10 @@ public class Origins {
                           .pack(GlobalMembersOrigins.DIABLO_PACKS + "bounce.dsk", Origins.PARC_ARCHIVE,
                                 "Made by Interim: the listing of BOUNCE, printed at PARC in June 1975 and copied from the pictures of its pages, with the process primitives in the sources of Gypsy and small pieces of ours in the place of the lost ones, compiled and joined on an Alto by Xerox's own BCPL, from bcpl.dsk.",
                                 GlobalMembersOrigins.BOUNCE),
+                    Origins
+                          .pack(GlobalMembersOrigins.DIABLO_PACKS + "wopr.dsk", Origins.PARC_ARCHIVE,
+                                "Made by Interim: WOPR, a new program of ours of 2027 that learns tic-tac-toe, compiled and joined on an Alto by Xerox's own BCPL, from bcpl.dsk.",
+                                GlobalMembersOrigins.WOPR),
                     Origins.good("gypsy.dsk", Origins.PARC_ARCHIVE,
                                  "Assembled by Interim: the files of Gypsy, on a copy of ContrAlto 2's music.dsk, whose OS is of 1975.",
                                  GlobalMembersOrigins.PARC_ARCHIVE_SITE + "ivy/fiala/bitblt/mott/.index.html")));

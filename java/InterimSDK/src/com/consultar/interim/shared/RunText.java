@@ -15,6 +15,7 @@ public class RunText {
    private static final String SHAZAM_PACK            = "shazam.dsk";
    private static final String POPLAR_PACK            = "poplar.dsk44";
    private static final String BOUNCE_PACK            = "bounce.dsk";
+   private static final String WOPR_PACK              = "wopr.dsk";
    private static final String FETCH_RESOURCES        = "./fetch-resources.sh";
    private static final String BUILD_IVY_PACK         = "./build-ivy-pack.sh";
    private static final String BUILD_INDIGO_PACK      = "./build-indigo-pack.sh";
@@ -25,6 +26,7 @@ public class RunText {
    private static final String BUILD_SHAZAM_PACK      = "./build-shazam-pack.sh";
    private static final String BUILD_POPLAR_PACK      = "./build-poplar-pack.sh";
    private static final String BUILD_BOUNCE_PACK      = "./build-bounce-pack.sh";
+   private static final String BUILD_WOPR_PACK        = "./build-wopr-pack.sh";
 
    private static String fileOf(final String path) {
       return path.substring(path.lastIndexOf('/') + 1);
@@ -63,7 +65,10 @@ public class RunText {
       if (Objects.equals(RunText.fileOf(pack), RunText.POPLAR_PACK)) {
          return RunText.BUILD_POPLAR_PACK;
       }
-      return Objects.equals(RunText.fileOf(pack), RunText.BOUNCE_PACK) ? RunText.BUILD_BOUNCE_PACK : RunText.FETCH_RESOURCES;
+      if (Objects.equals(RunText.fileOf(pack), RunText.BOUNCE_PACK)) {
+         return RunText.BUILD_BOUNCE_PACK;
+      }
+      return Objects.equals(RunText.fileOf(pack), RunText.WOPR_PACK) ? RunText.BUILD_WOPR_PACK : RunText.FETCH_RESOURCES;
    }
 
    private static boolean makesOneOf(final String script, final List<String> packs) {
@@ -92,7 +97,8 @@ public class RunText {
       final String beads       = RunText.withScript(straw, RunText.BUILD_BEADS_PACK, packs);
       final String shazam      = RunText.withScript(beads, RunText.BUILD_SHAZAM_PACK, packs);
       final String poplar      = RunText.withScript(shazam, RunText.BUILD_POPLAR_PACK, packs);
-      return RunText.withScript(poplar, RunText.BUILD_BOUNCE_PACK, packs);
+      final String bounce      = RunText.withScript(poplar, RunText.BUILD_BOUNCE_PACK, packs);
+      return RunText.withScript(bounce, RunText.BUILD_WOPR_PACK, packs);
    }
 
    public static String builtWithout(final List<String> packs) {
