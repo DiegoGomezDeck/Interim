@@ -27,18 +27,18 @@ public class Room {
    private Room(final String name, final String description, final String help, final String screenshot, boolean featured, final List<String> topics,
                 final String cardLabel, final String entry, final List<RoomMachine> machines, final List<NamedSnapshot> snapshots,
                 final SetupValues setup) {
-      _name          = name;
-      _description   = description;
-      _help          = help;
-      _screenshot    = Room.screenshotOf(screenshot, machines);
-      _featured      = featured;
-      _topics        = new ArrayList<>(topics);
-      _cardLabel = cardLabel;
-      _entry         = entry;
-      _machines      = new ArrayList<>(machines);
-      _lanes         = new ArrayList<>(Room.lanesOf(machines));
-      _snapshots     = new ArrayList<>(snapshots);
-      _setup         = setup;
+      _name        = name;
+      _description = description;
+      _help        = help;
+      _screenshot  = Room.screenshotOf(screenshot, machines);
+      _featured    = featured;
+      _topics      = new ArrayList<>(topics);
+      _cardLabel   = cardLabel;
+      _entry       = entry;
+      _machines    = new ArrayList<>(machines);
+      _lanes       = new ArrayList<>(Room.lanesOf(machines));
+      _snapshots   = new ArrayList<>(snapshots);
+      _setup       = setup;
    }
 
    private static String screenshotOf(final String screenshot, final List<RoomMachine> machines) {
@@ -87,18 +87,18 @@ public class Room {
    }
 
    public Room(final Run run) {
-      _name          = run.name();
-      _description   = run.description();
-      _help          = Room.NONE;
-      _screenshot    = run.screenshot();
-      _featured      = run.featured();
-      _topics        = new ArrayList<>(run.topics());
-      _cardLabel = Room.NONE;
-      _entry         = Room.NONE;
-      _machines      = new ArrayList<>(Room.oneMachineOn(run));
-      _lanes         = new ArrayList<>(Room.lanesOf(_machines));
-      _snapshots     = new ArrayList<>();
-      _setup         = new SetupValues();
+      _name        = run.name();
+      _description = run.description();
+      _help        = Room.NONE;
+      _screenshot  = run.screenshot();
+      _featured    = run.featured();
+      _topics      = new ArrayList<>(run.topics());
+      _cardLabel   = Room.NONE;
+      _entry       = Room.NONE;
+      _machines    = new ArrayList<>(Room.oneMachineOn(run));
+      _lanes       = new ArrayList<>(Room.lanesOf(_machines));
+      _snapshots   = new ArrayList<>();
+      _setup       = new SetupValues();
    }
 
    public final String name() {

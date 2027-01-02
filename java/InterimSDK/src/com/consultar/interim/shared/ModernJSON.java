@@ -22,8 +22,8 @@ public class ModernJSON {
          return ModernJSON.NO_LABEL;
       }
       if (!object.hasText(ModernJSON.MODERN) || !ModernJSON.isAYear(object.text(ModernJSON.MODERN))) {
-         throw new IllegalArgumentException(owner + " says " + ModernJSON.MODERN + " " + object.said(ModernJSON.MODERN)
-               + ": it is the year its program was written, as \"2026\"");
+         throw new IllegalArgumentException(
+               owner + " says " + ModernJSON.MODERN + " " + object.said(ModernJSON.MODERN) + ": it is the year its program was written, as \"2026\"");
       }
       return ModernJSON.LABEL_START + object.text(ModernJSON.MODERN);
    }
