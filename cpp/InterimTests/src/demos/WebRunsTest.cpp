@@ -27,8 +27,8 @@ TEST_CASE("RunCatalogue reads every run the web launcher offers, with no problem
 
 static const std::string EXECUTIVE_HELP = "Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.";
 
-TEST_CASE("Every web run that boots into the Alto Executive ends its help with the Executive's commands (Executive User's Guide, version 11), and the runs that boot elsewhere do not: bravox boots straight into Bravo X, animation, animbkup, chrisrock, fbrand3, feasting, gypsy, music, pygmalion, sampling-music, score-editor, shazam, simpulafns and twang boot the 1975 OS, whose command processor is the file command, with no Name.~ commands, and prime-sieve boots no disk") {
-  const std::set<std::string> elsewhere = {"bravox.json", "animation.json", "animbkup.json", "chrisrock.json", "fbrand3.json", "feasting.json", "gypsy.json", "music.json", "prime-sieve.json", "pygmalion.json", "sampling-music.json", "score-editor.json", "shazam.json", "simpulafns.json", "twang.json"};
+TEST_CASE("Every web run that boots into the Alto Executive ends its help with the Executive's commands (Executive User's Guide, version 11), and the runs that boot elsewhere do not: bravox boots straight into Bravo X, animation, animbkup, chrisrock, fbrand3, feasting, gypsy, music, pygmalion, sampling-music, score-editor, shazam, simpulafns and twang boot the 1975 OS, whose command processor is the file command, with no Name.~ commands, and pi and prime-sieve boot no disk") {
+  const std::set<std::string> elsewhere = {"bravox.json", "animation.json", "animbkup.json", "chrisrock.json", "fbrand3.json", "feasting.json", "gypsy.json", "music.json", "pi.json", "prime-sieve.json", "pygmalion.json", "sampling-music.json", "score-editor.json", "shazam.json", "simpulafns.json", "twang.json"};
   const RunFolderFiles        folder(CommittedRuns::runFolder());
   const RunCatalogue          catalogue(&folder);
   size_t                      found     = 0;
@@ -169,10 +169,10 @@ TEST_CASE("Of the web runs only Mockingbird, a program of the Dorado, says that 
 static const std::map<std::string, std::set<std::string>> RUNS_ABOUT = {
   {"smalltalk", {"animation.json", "animbkup.json", "chrisrock.json", "diablo44-blank.json", "fbrand3.json", "feasting.json", "music.json", "pygmalion.json", "sampling-music.json", "score-editor.json", "shazam.json", "simpulafns.json", "smalltalk-74.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "twang.json", "xmsmall.json", "xmst76.json"}},
   {"games", {"astro-roids.json", "blackjack.json", "breakout.json", "clark-games.json", "cutie.json", "galaxian.json", "games.json", "gamesb.json", "invaders.json", "iran-wars.json", "kids.json", "life.json", "mastermind.json", "maze.json", "missile-command.json", "mugshot.json", "netboot-games.json", "othello.json", "pac-man-6.json", "pac-man.json", "pinball.json", "polish-pong.json", "pool.json", "reversi.json", "rubic.json", "star-wars.json", "trek-79.json", "turkey.json"}},
-  {"demos", {"alto-clock.json", "bounce.json", "dali-clock.json", "dancing-cube.json", "globe.json", "kal.json", "kaleidoscope.json", "kinetic.json", "petal.json", "polygons.json", "prime-sieve.json", "shazam.json", "simpulafns.json"}},
+  {"demos", {"alto-clock.json", "bounce.json", "dali-clock.json", "dancing-cube.json", "globe.json", "kal.json", "kaleidoscope.json", "kinetic.json", "petal.json", "pi.json", "polygons.json", "prime-sieve.json", "shazam.json", "simpulafns.json"}},
   {"office", {"ale.json", "bravo.json", "bravox.json", "bravox-bfs.json", "bravox54.json", "calculator.json", "cholla.json", "crumple.json", "dds.json", "draw.json", "fog.json", "font-sampler.json", "fred.json", "griffin.json", "gsl.json", "gypsy.json", "icarus.json", "laurel-jam.json", "loom.json", "markup.json", "mockingbird.json", "nonprog.json", "nonprog-bfs.json", "optical-mouse.json", "poppy.json", "proofreader.json", "sil.json", "speech-chip.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json", "straw.json", "symmetry.json", "tex.json", "ti-55.json", "ugh.json", "viewdata.json"}},
   {"network", {"cable-diag.json", "gateway.json", "ifs.json", "ivy.json", "onedisklily.json"}},
-  {"programming", {"animation.json", "animbkup.json", "basic.json", "bcpl.json", "bcplprog.json", "beads.json", "boggsifsscavdisk.json", "bounce.json", "chrisrock.json", "diablo44-blank.json", "fbrand3.json", "feasting.json", "jam.json", "johnsson-3kramtest.json", "josh.json", "laurel-jam.json", "menuedit.json", "mesa5.json", "mesa6.json", "mesaprog.json", "music.json", "poplar.json", "prime-sieve.json", "pygmalion.json", "sampling-music.json", "score-editor.json", "simmos.json", "smalltalk-74.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "tajo.json", "twang.json", "xmsmall.json", "xmst76.json"}},
+  {"programming", {"animation.json", "animbkup.json", "basic.json", "bcpl.json", "bcplprog.json", "beads.json", "boggsifsscavdisk.json", "bounce.json", "chrisrock.json", "diablo44-blank.json", "fbrand3.json", "feasting.json", "jam.json", "johnsson-3kramtest.json", "josh.json", "laurel-jam.json", "menuedit.json", "mesa5.json", "mesa6.json", "mesaprog.json", "music.json", "pi.json", "poplar.json", "prime-sieve.json", "pygmalion.json", "sampling-music.json", "score-editor.json", "simmos.json", "smalltalk-74.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "tajo.json", "twang.json", "xmsmall.json", "xmst76.json"}},
   {"chips", {"beads.json", "icarus.json", "optical-mouse.json", "simmos.json", "speech-chip.json"}},
   {"tests", {"crttest.json", "diag.json", "diags.json", "dmt.json", "keytest.json", "madtest.json", "orbittest.json", "tdisk4.json", "tdisk8.json"}},
   {"system", {"alto-boots.json", "experimental.json", "ifs-trident.json", "neptune.json", "os12.5.empty.json", "os20.16.empty.json", "stancsl.json", "trident-blank.json"}}
@@ -614,10 +614,14 @@ TEST_CASE("The web run speech-chip can start from a snapshot with the whole chip
   CHECK(room.snapshots()[0].file() == "snapshots/speech-chip.snapshot");
 }
 
-TEST_CASE("The web's prime-sieve run needs nothing of Xerox's: it names the ROM images of our own microcode and has no pack (runs/prime-sieve.json)") {
-  const RunFolderFiles folder(CommittedRuns::runFolder());
-  const Run            run = RunJSON::read("prime-sieve.json", folder.text("prime-sieve.json"));
-  CHECK(run.roms() == "roms/sieve");
-  CHECK_FALSE(run.hasDrive0());
-  CHECK_FALSE(run.hasDrive1());
+TEST_CASE("The web's runs pi and prime-sieve need nothing of Xerox's: they name the ROM images of our own microcode and have no pack") {
+  const std::map<std::string, std::string> romsOf = {{"pi.json", "roms/pi"}, {"prime-sieve.json", "roms/sieve"}};
+  const RunFolderFiles                     folder(CommittedRuns::runFolder());
+  for (const std::pair<const std::string, std::string>& roms : romsOf) {
+    CAPTURE(roms.first);
+    const Run run = RunJSON::read(roms.first, folder.text(roms.first));
+    CHECK(run.roms() == roms.second);
+    CHECK_FALSE(run.hasDrive0());
+    CHECK_FALSE(run.hasDrive1());
+  }
 }
