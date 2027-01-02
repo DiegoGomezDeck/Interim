@@ -1,11 +1,12 @@
 #include "AssembledMicrocode.hpp"
 
 
-AssembledMicrocode::AssembledMicrocode(const std::vector<unsigned int>& words, const std::vector<unsigned short>& constants, int instructionCount, int constantCount) :
+AssembledMicrocode::AssembledMicrocode(const std::vector<unsigned int>& words, const std::vector<unsigned short>& constants, int instructionCount, int constantCount, int constantRoom) :
   _words(words),
   _constants(constants),
   _instructionCount(instructionCount),
-  _constantCount(constantCount)
+  _constantCount(constantCount),
+  _constantRoom(constantRoom)
 {
 }
 
@@ -23,4 +24,8 @@ int AssembledMicrocode::instructionCount() const {
 
 int AssembledMicrocode::constantCount() const {
   return _constantCount;
+}
+
+int AssembledMicrocode::constantRoom() const {
+  return _constantRoom;
 }

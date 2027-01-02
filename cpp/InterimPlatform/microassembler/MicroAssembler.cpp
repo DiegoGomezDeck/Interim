@@ -1,6 +1,5 @@
 #include "MicroAssembler.hpp"
 
-#include "cpu/MicroInstruction.hpp"
 #include "microassembler/MicroAddresses.hpp"
 #include "microassembler/MicroFlowRules.hpp"
 #include "microassembler/RepeatedLines.hpp"
@@ -15,7 +14,7 @@ AssembledMicrocode MicroAssembler::assemble(const std::string& source) {
     program.read(line);
   }
   MicroFlowRules::check(program);
-  return AssembledMicrocode(wordsOf(program), program.constants().memory(), (int) program.steps().size(), program.constants().count());
+  return AssembledMicrocode(wordsOf(program), program.constants().memory(), (int) program.steps().size(), program.constants().count(), ConstantLayout::USABLE);
 }
 
 std::vector<SourceLine> MicroAssembler::linesOf(const std::string& source) {
@@ -34,7 +33,7 @@ std::vector<SourceLine> MicroAssembler::linesOf(const std::string& source) {
 
 std::vector<unsigned int> MicroAssembler::wordsOf(const Microprogram& program) {
   const MicroAddresses      addresses(program);
-  std::vector<unsigned int> words((size_t) MicroAddresses::COUNT, ~MicroInstruction::INVERTED_BITS);
+  std::vector<unsigned int> words((size_t) MicroAddresses::COUNT, AssembledMicrocode::UNUSED_WORD);
   for (int step = 0; step < (int) program.steps().size(); step++) {
     const int next = addresses.addressOf(program.successorsOf(step)[0]);
     words[(size_t) addresses.addressOf(step)] = program.steps()[(size_t) step].draft().word(next);

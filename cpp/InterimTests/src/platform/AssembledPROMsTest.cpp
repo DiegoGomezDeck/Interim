@@ -22,7 +22,7 @@ static AssembledMicrocode scrambledMicrocode() {
   for (unsigned int address = 0; address < CONSTANTS; address++) {
     constants.push_back((unsigned short) (address * stride >> 16));
   }
-  return AssembledMicrocode(words, constants, MICROINSTRUCTIONS, CONSTANTS);
+  return AssembledMicrocode(words, constants, MICROINSTRUCTIONS, CONSTANTS, CONSTANTS);
 }
 
 TEST_CASE("AssembledPROMs are the images from which an Alto II reads back every microinstruction") {
