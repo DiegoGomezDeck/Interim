@@ -43,6 +43,10 @@ public:
 
   bool performs(SpecialFunction2 f2) const;
 
+  bool readsConstant() const;
+
+  bool selectsR(int rsel) const;
+
   bool readsMD() const;
 
   unsigned int word(int next) const;

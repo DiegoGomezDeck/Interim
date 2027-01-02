@@ -90,8 +90,16 @@ bool MicroInstructionDraft::performs(SpecialFunction2 f2) const {
   return valueOf(F2, 0) == (int) f2;
 }
 
+bool MicroInstructionDraft::readsConstant() const {
+  return performs(SpecialFunction1::CONSTANT) || performs(SpecialFunction2::CONSTANT);
+}
+
+bool MicroInstructionDraft::selectsR(int rsel) const {
+  return valueOf(RSELECT, 0) == rsel;
+}
+
 bool MicroInstructionDraft::readsMD() const {
-  return valueOf(BS, (int) BusSource::NONE) == (int) BusSource::READ_MD;
+  return !readsConstant() && valueOf(BS, (int) BusSource::NONE) == (int) BusSource::READ_MD;
 }
 
 unsigned int MicroInstructionDraft::word(int next) const {

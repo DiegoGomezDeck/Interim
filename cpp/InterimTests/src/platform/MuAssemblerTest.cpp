@@ -79,5 +79,5 @@ TEST_CASE("MuAssembler makes the .MB file of Mu: the memories, what is used of t
   expected.name(2, 1, "B");
   expected.name(2, 3, "D");
   expected.name(2, 2, "C");
-  CHECK(MuAssembler::binary(source).bytes() == expected.bytes());
+  CHECK(MuAssembler::read(source).binary().bytes() == expected.bytes());
 }

@@ -1,10 +1,9 @@
 #include "MuAssembler.hpp"
 
-#include "microassembler/mu/MuProgram.hpp"
 #include "microassembler/mu/MuSource.hpp"
 
 
-static MuProgram programOf(const std::string& path) {
+MuProgram MuAssembler::read(const std::string& path) {
   const MuSource source(path);
   MuProgram      program;
   for (const MuStatement& statement : source.statements()) {
@@ -14,9 +13,5 @@ static MuProgram programOf(const std::string& path) {
 }
 
 AssembledMicrocode MuAssembler::assemble(const std::string& path) {
-  return programOf(path).assembled();
-}
-
-MicroBinary MuAssembler::binary(const std::string& path) {
-  return programOf(path).binary();
+  return read(path).assembled();
 }

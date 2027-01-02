@@ -59,14 +59,25 @@ TEST_CASE("AssembleMicrocode writes the .MB file of Mu with --mu when that is wh
   const TemporaryFolder folder;
   std::ostringstream    out;
   std::ostringstream    err;
-  const std::string     source = folder.write("loop.mu", "$F$L016002,0,0;\nLOOP: F, :LOOP;\n");
+  const std::string     source = folder.write("loop.mu", "$F$L016003,0,0;\nLOOP: F, :LOOP;\n");
   for (const std::string& name : {"binaries/loop.mb", "LOOP.MB"}) {
     CHECK(AssembleMicrocode::run({"--mu", source, folder.file(name)}, out, err) == 0);
     std::ifstream file(folder.file(name), std::ios::binary);
-    CHECK(std::string(std::istreambuf_iterator<char>(file), {}) == MuAssembler::binary(source).bytes());
+    CHECK(std::string(std::istreambuf_iterator<char>(file), {}) == MuAssembler::read(source).binary().bytes());
   }
   CHECK(err.str() == "");
   CHECK(out.str() == "1 microinstructions of 1024, 1 constants of 256\n1 microinstructions of 1024, 1 constants of 256\n");
+}
+
+TEST_CASE("AssembleMicrocode warns with --mu of what the hardware cannot do, and writes the same") {
+  const TemporaryFolder folder;
+  std::ostringstream    out;
+  std::ostringstream    err;
+  const std::string     source = folder.write("loop.mu", "$TASK$L016002,0,0;\n$BLOCK$L016003,0,0;\nLOOP: TASK;\n TASK;\n BLOCK, :LOOP;\n");
+  CHECK(AssembleMicrocode::run({"--mu", source, folder.file("loop.mb")}, out, err) == 0);
+  CHECK(err.str() == "assemble-microcode: " + source + ", warning, line 3: the microinstruction after a TASK cannot have another\n");
+  CHECK(out.str() == "3 microinstructions of 1024, 1 constants of 256\n");
+  CHECK(std::filesystem::file_size(folder.file("loop.mb")) == MuAssembler::read(source).binary().bytes().size());
 }
 
 TEST_CASE("AssembleMicrocode tells the line that it cannot assemble, fails and writes nothing") {

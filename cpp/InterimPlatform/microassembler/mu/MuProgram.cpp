@@ -87,24 +87,24 @@ int MuProgram::addressOf(const std::string& target) const {
   return symbol != nullptr && symbol->meaning().type() == MuSymbolType::ADDRESS ? symbol->meaning().value() : _addresses.addressOf(target);
 }
 
-std::map<int, unsigned int> MuProgram::wordsByAddress() const {
-  std::map<int, unsigned int> words;
+std::map<int, MuFlowRules::Step> MuProgram::stepsByAddress() const {
+  std::map<int, MuFlowRules::Step> steps;
   for (size_t instruction = 0; instruction < _instructions.size(); instruction++) {
     const PlacedInstruction& placed = _instructions[instruction];
     try {
-      words[placed.address] = placed.draft.word(next(instruction));
+      steps.insert({placed.address, {placed.place, placed.draft, next(instruction)}});
     }
     catch (const std::logic_error& refusal) {
       throw MicrocodeError(placed.place, refusal.what());
     }
   }
-  return words;
+  return steps;
 }
 
 AssembledMicrocode MuProgram::assembled() const {
   std::vector<unsigned int> words((size_t) MuAddresses::COUNT, AssembledMicrocode::UNUSED_WORD);
-  for (const std::pair<const int, unsigned int>& word : wordsByAddress()) {
-    words[(size_t) word.first] = word.second;
+  for (const std::pair<const int, MuFlowRules::Step>& step : stepsByAddress()) {
+    words[(size_t) step.first] = step.second.draft.word(step.second.next);
   }
   return AssembledMicrocode(words, _symbols.constants().memory(), (int) _instructions.size(), _symbols.constants().count(), MuConstants::COUNT);
 }
@@ -117,13 +117,18 @@ MicroBinary MuProgram::binary() const {
     binary.writeConstant(constant.first, constant.second);
   }
   binary.defineMemory(MicroBinary::MICROINSTRUCTIONS, MICROINSTRUCTION_BITS, "INSTRUCTION");
-  for (const std::pair<const int, unsigned int>& word : wordsByAddress()) {
-    binary.writeMicroInstruction(word.first, word.second);
+  for (const std::pair<const int, MuFlowRules::Step>& step : stepsByAddress()) {
+    binary.writeMicroInstruction(step.first, step.second.draft.word(step.second.next));
   }
   for (const std::string& name : _names.inOrder()) {
     writeName(name, &binary);
   }
   return binary;
+}
+
+std::vector<std::string> MuProgram::warnings() const {
+  const std::map<int, MuFlowRules::Step> steps = stepsByAddress();
+  return MuFlowRules(steps).warnings();
 }
 
 void MuProgram::writeName(const std::string& name, MicroBinary* binary) const {

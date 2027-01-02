@@ -30,15 +30,14 @@ int AssembleMicrocode::run(const std::vector<std::string>& arguments, std::ostre
   const std::string& path        = arguments[source];
   const std::string& destination = arguments[source + 1];
   try {
-    const AssembledMicrocode microcode = inMu ? MuAssembler::assemble(path) : MicroAssembler::assemble(MicrocodeFile::read(path));
-    if (inMu && isMicroBinary(destination)) {
-      write(MuAssembler::binary(path), destination);
+    if (inMu) {
+      assembleMu(path, destination, out, err);
     }
     else {
+      const AssembledMicrocode microcode = MicroAssembler::assemble(MicrocodeFile::read(path));
       write(AssembledPROMs(microcode), destination);
+      tellSize(microcode, out);
     }
-    out << microcode.instructionCount() << " microinstructions of " << (int) MicroAddresses::COUNT << ", "
-        << microcode.constantCount() << " constants of " << microcode.constantRoom() << "\n";
     return SUCCESS;
   }
   catch (const MicrocodeError& refusal) {
@@ -48,6 +47,26 @@ int AssembleMicrocode::run(const std::vector<std::string>& arguments, std::ostre
     err << "assemble-microcode: " << exception.what() << "\n";
   }
   return FAILURE;
+}
+
+void AssembleMicrocode::assembleMu(const std::string& path, const std::string& destination, std::ostream& out, std::ostream& err) {
+  const MuProgram          program   = MuAssembler::read(path);
+  const AssembledMicrocode microcode = program.assembled();
+  for (const std::string& warning : program.warnings()) {
+    err << "assemble-microcode: " << path << ", warning, " << warning << "\n";
+  }
+  if (isMicroBinary(destination)) {
+    write(program.binary(), destination);
+  }
+  else {
+    write(AssembledPROMs(microcode), destination);
+  }
+  tellSize(microcode, out);
+}
+
+void AssembleMicrocode::tellSize(const AssembledMicrocode& microcode, std::ostream& out) {
+  out << microcode.instructionCount() << " microinstructions of " << (int) MicroAddresses::COUNT << ", "
+      << microcode.constantCount() << " constants of " << microcode.constantRoom() << "\n";
 }
 
 void AssembleMicrocode::write(const AssembledPROMs& proms, const std::string& folder) {

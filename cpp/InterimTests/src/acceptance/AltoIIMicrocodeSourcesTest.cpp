@@ -46,7 +46,7 @@ TEST_CASE("MuAssembler makes of Xerox's own sources, AltoIICode3.mu with the mem
 TEST_CASE("MuAssembler makes of the same sources, byte for byte, the file AltoIICode3XM.MB that Xerox's Mu left on diag.dsk" * doctest::skip(WITHOUT_SOURCES || !AltoIIDisks::present("diag.dsk"))) {
   const TemporaryFolder folder;
   const DiskPackFile    pack(AltoIIDisks::path("diag.dsk"));
-  const std::string     ours    = MuAssembler::binary(sourceFor16KChipsIn(folder)).bytes();
+  const std::string     ours    = MuAssembler::read(sourceFor16KChipsIn(folder)).binary().bytes();
   const std::string     ofXerox = PackFileWords::bytesOf(pack, "ALTOIICODE3XM.MB");
   CHECK(ours.size() == 26854);
   CHECK((ours == ofXerox));

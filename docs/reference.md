@@ -174,7 +174,9 @@ the Alto's functions.
 - It accepts everything in the manual's section on the source language: `#file;`, `$name$Ln1,n2,n3;`, `$name$n;`, `$name$Mn:v;`, `$name$Rn;`, `!n,k,names;`, `%mask2,mask1,init,names;` and
   `label: clause, clause;`. The lines may end as on an Alto, in a carriage return, and the formatting of Bravo is ignored. An included file is looked for in the folder of the source, with its name as it is written.
 - Mu knows no name by itself, not even `L` or `TASK`. Xerox's programs take them from `AltoConsts23.mu`, which `./fetch-resources.sh` leaves in `microcode/` of the restricted resources: copy it beside the source.
-- As Mu, it takes the last definition of a name, and it does not check the rules of tasks, memory and branches that our own language refuses to break.
+- As Mu, it takes the last definition of a name. Mu does not check what the hardware cannot do; this warns of it, with the line, and writes the same: MD in the microinstruction after `MAR_` or with it, a
+  `TASK` or a branch in the microinstruction after a `TASK`, a branch to an address with no microinstruction, and a reference to a constant that would be a refresh. It knows the branches that every task has, not
+  those of each task, nor where `BUS` or a `SWMODE` lead. Of Xerox's `AltoIICode3.mu` it tells one: `NOVEM`, which stores in memory right after `MAR_`.
 - It does not stop where Mu did for lack of room: it has no limit of names nor of characters in a statement.
 - `./assemble-microcode.sh --mu source.mu file.mb` writes, in place of the PROM images, the `.MB` file that Mu writes, byte for byte. It is the one to load microcode in the control RAM with Xerox's own programs:
   `RAMLOAD`, or `PACKMU` for a program that loads it by itself. With `AltoIICode3XM.mb` in the pack, `Ramload/N AltoIICode3XM.mb/F 0/V` starts the Alto again with all its tasks in the RAM.

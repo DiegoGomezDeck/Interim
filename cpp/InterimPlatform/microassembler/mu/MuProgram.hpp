@@ -4,6 +4,7 @@
 #include "microassembler/AssembledMicrocode.hpp"
 #include "microassembler/MicroBinary.hpp"
 #include "microassembler/mu/MuAddresses.hpp"
+#include "microassembler/mu/MuFlowRules.hpp"
 #include "microassembler/mu/MuMicroInstruction.hpp"
 #include "microassembler/mu/MuNames.hpp"
 #include "microassembler/mu/MuStatement.hpp"
@@ -36,7 +37,7 @@ private:
 
   int addressOf(const std::string& target) const;
 
-  std::map<int, unsigned int> wordsByAddress() const;
+  std::map<int, MuFlowRules::Step> stepsByAddress() const;
 
   void writeName(const std::string& name, MicroBinary* binary) const;
 
@@ -48,6 +49,8 @@ public:
   AssembledMicrocode assembled() const;
 
   MicroBinary binary() const;
+
+  std::vector<std::string> warnings() const;
 
 };
 
