@@ -103,6 +103,9 @@ changed the computers that came after, or whose story should not be lost, have a
   multiples turn black. It needs no disk and no download: its ROM is in `resources/roms/sieve/`, made of [`microcode/sieve`](../microcode/sieve/README.md).
 - Modern, as many decimals of pi as ENIAC: in `pi` microcode of our own, of 2027, finds 2,035 of them in 15.6 seconds, where ENIAC took 70 hours in 1949 with the same formula. The
   screen shows the memory of the sum, and then the decimals. It needs no disk and no download either: its ROM is made of [`microcode/pi`](../microcode/pi/README.md).
+- Modern, a machine that learns: in `wopr`, a new program of ours of 2027, an Alto knows only the rules of tic-tac-toe and plays against itself, 2,048 times in about 4 minutes, while a graph shows how the
+  wins turn into draws. The idea is that of MENACE, which Donald Michie made of matchboxes in 1961. It is in BCPL, in [`bcpl/wopr`](../bcpl/wopr/README.md): `./build-wopr-pack.sh`,
+  after `./fetch-resources.sh`, has an Alto compile it, once, in 1 to 5 minutes.
 - A language for texts: `poplar`, of 1978 and 1979, by Jim Morris, Eric Schmidt and Philip Wadler, cuts a phrase into words, reads a date, puts a file in order, and has a list with
   no end, as it works out nothing until it is needed. No disk with it is known: `./build-poplar-pack.sh`, after `./fetch-resources.sh`, has an Alto compile the copy of its printed
   listing, once, in 4 to 15 minutes, as the recipe [poplar](../recoveries/alto/poplar/README.md) tells. How it reads files is ours,

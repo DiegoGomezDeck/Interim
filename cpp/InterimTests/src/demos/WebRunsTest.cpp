@@ -142,6 +142,11 @@ TEST_CASE("The web runs with a command that starts Pinball, at least one, have a
   CHECK(pinballs > 0);
 }
 
+TEST_CASE("The web run wopr has a loudspeaker plugged into its Alto's utility port, as it sounds while it learns") {
+  const RunFolderFiles folder(CommittedRuns::runFolder());
+  CHECK(RunJSON::read("wopr.json", folder.text("wopr.json")).hasLoudspeaker());
+}
+
 TEST_CASE("Of the web runs only the seven of the music of Smalltalk-72 say that they play through the audio DAC") {
   const RunFolderFiles  folder(CommittedRuns::runFolder());
   const RunCatalogue    catalogue(&folder);
@@ -154,7 +159,7 @@ TEST_CASE("Of the web runs only the seven of the music of Smalltalk-72 say that 
   CHECK(playing == std::set<std::string>{"chrisrock.json", "fbrand3.json", "feasting.json", "music.json", "sampling-music.json", "score-editor.json", "twang.json"});
 }
 
-TEST_CASE("Of the web runs only Mockingbird, a program of the Dorado, says that it is a backport, TeX, whose surviving sources cannot show a page on an Alto, that it is one in part, and pi and the prime sieve, our own, that they are modern") {
+TEST_CASE("Of the web runs only Mockingbird, a program of the Dorado, says that it is a backport, TeX, whose surviving sources cannot show a page on an Alto, that it is one in part, and WOPR, pi and the prime sieve, our own, that they are modern") {
   const RunFolderFiles               folder(CommittedRuns::runFolder());
   const RunCatalogue                 catalogue(&folder);
   std::map<std::string, std::string> labels;
@@ -163,7 +168,7 @@ TEST_CASE("Of the web runs only Mockingbird, a program of the Dorado, says that 
       labels[catalogue.run(index).file()] = catalogue.room(index).cardLabel();
     }
   }
-  CHECK(labels == std::map<std::string, std::string>{{"mockingbird.json", "Backport"}, {"pi.json", "Modern, 2027"}, {"prime-sieve.json", "Modern, 2026"}, {"tex.json", "Partial backport"}});
+  CHECK(labels == std::map<std::string, std::string>{{"wopr.json", "Modern, 2027"}, {"mockingbird.json", "Backport"}, {"pi.json", "Modern, 2027"}, {"prime-sieve.json", "Modern, 2026"}, {"tex.json", "Partial backport"}});
 }
 
 static const std::map<std::string, std::set<std::string>> RUNS_ABOUT = {
@@ -176,7 +181,7 @@ static const std::map<std::string, std::set<std::string>> RUNS_ABOUT = {
   {"chips", {"beads.json", "icarus.json", "optical-mouse.json", "simmos.json", "speech-chip.json"}},
   {"tests", {"crttest.json", "diag.json", "diags.json", "dmt.json", "keytest.json", "madtest.json", "orbittest.json", "tdisk4.json", "tdisk8.json"}},
   {"system", {"alto-boots.json", "experimental.json", "ifs-trident.json", "neptune.json", "os12.5.empty.json", "os20.16.empty.json", "stancsl.json", "trident-blank.json"}},
-  {"modern", {"pi.json", "prime-sieve.json"}}
+  {"modern", {"wopr.json", "pi.json", "prime-sieve.json"}}
 };
 
 static bool includes(const std::vector<std::string>& texts, const std::string& text) {
@@ -301,6 +306,7 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"pygmalion.json", {"12/18 1200", "smalltalk", "junta", "mem 109 _ 0 - 512`", "expand 200`", "filin 'start.st'`", "init`", "filin 'factorial.st'`", "constant 3`", "store (6) value`", "Eval (6)`", "constant 6`"}},
   {"blackjack.json", {"BlackJack"}},
   {"bounce.json", {"Bounce", "Type bounce.c"}},
+  {"wopr.json", {"WOPR", "Type wopr.c"}},
   {"poplar.json", {"Mesa Poplar", "\"The quick brown fox\"/{(word \" \"?*),!}", "/sort", "Date _ {[integer, \"-\"* word, \"-\"* integer]/([d,m,y]: m \" \" d \", 19\" y)}", "\"23-Jan-78\"/Date", "\"fox\"/Date | \"not a date\"", "\"programs.txt\"/file", "/lines/length", "YearFirst _ (x: x/{[(... \", \"*), integer, ...]/([n,y,u]: y \" \" n)})", "\"programs.txt\"/file/lines//YearFirst/sort", "From _ (n: [n],,(n+1/From))", "1/From", "1/From/10", "quit"}},
   {"shazam.json", {"12/18 1200", "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V", "RESUME ASMALL.SV", "init`", "movie 1`", "ball`", "60`", "movieout 'ball.mov' ball`", "reset`", "moviein 'ball.mov'`", "display stop. \"f _ file 'basketball.movie'. \"s _ string 110. f next into s. f next. f next.`", "\"newpix _ vector 20. \"oldnos _ vector 20. \"nnewp _ 0. \"M _ (read of s) eval.`", "basketball`", "for i to nnewp (readpic f newpix[i] celpic). f close. display run`"}},
   {"simpulafns.json", {"12/18 1200", "smalltalk", "junta", "filin 'simpulafns.st'`", "filin 'manual.st'`", "Simpula schedule blob`", "PUT USER \"DO \"(kbck ? (ev) Simpula activate)`", "do 6 (Simpula schedule blob)`", "done`"}},

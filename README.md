@@ -69,8 +69,8 @@ All three need them. The repository has no Alto ROMs and no disks, as they are X
 serves it at `http://127.0.0.1:8000/`. For the iPad and iPhone, `./fetch-resources.sh pinball` gets the same files and Xcode builds the app with them. The other cards of the Lobby stay there without their disks. In Java, after the same script, `./run-java-desktop.sh pinball` opens it.
 `./fetch-resources.sh list` shows the demos, and which of them can be fetched alone: more than half. The rest need disks that are built from whole archives or on an emulated Alto, and come with `./fetch-resources.sh`.
 
-The whole download is enough for nearly every demo. Ten more disks are on no site, and an emulated Alto makes them on your computer: they are for the mail and file server Ivy, the file server Indigo, TeX,
-Mockingbird, Straw, Beads, SHAZAM, Poplar, BOUNCE and TeleSil. `./build-packs.sh` makes those you lack, in one to two hours, now or any other day. A demo without its disk says which
+The whole download is enough for nearly every demo. Eleven more disks are on no site, and an emulated Alto makes them on your computer: they are for the mail and file server Ivy, the file server Indigo, TeX,
+Mockingbird, Straw, Beads, SHAZAM, Poplar, BOUNCE, TeleSil and our own WOPR. `./build-packs.sh` makes those you lack, in one to two hours, now or any other day. A demo without its disk says which
 script makes only that one.
 
 ### Run it on the web
@@ -156,6 +156,7 @@ the C++ tests, nor the Java desktop, which compiles the Java SDK as it is commit
 | `java/InterimBabel` | The Babel conversion for Interim |
 | [`microcode/sieve`](microcode/sieve/README.md) | Microcode of our own for the Alto II: the sieve of Eratosthenes, with no disk and no Xerox software |
 | [`microcode/pi`](microcode/pi/README.md) | The same, for 2,035 decimals of pi |
+| [`bcpl/wopr`](bcpl/wopr/README.md) | A program of our own for the Alto, in BCPL: it teaches itself tic-tac-toe |
 | [`resources`](resources/README.md) | The run and room files every host reads; the PROM images of our own microcode; and the ROMs, disks and archives, fetched locally, never in git |
 | [`recoveries`](recoveries/README.md) | The recipes that bring software of Xerox PARC back to life, for any emulator. They use nothing outside their folder |
 | [`models`](models/README.md) | The Alto II in 3D, outside and inside, and its printers, the HyType and the Dover, to scale, and the program that builds them. [Turn it in your browser](https://diegogomezdeck.github.io/Interim/alto-3d/) |

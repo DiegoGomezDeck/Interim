@@ -371,6 +371,7 @@ A run file only names files, so the runs are committed in `resources/runs/`:
 | `shazam.json` | Alto I | 1K | `disks/diablo/shazam.dsk`, built by `./build-shazam-pack.sh` | the date `12/18 1200`, `RAMLOAD/N NLRGCODE.MB/F 20/S 0/V`, `RESUME ASMALL.SV`, and SHAZAM with `init` and `movie 1` |
 | `poplar.json` | Alto II XM | 1K | `disks/diablo/poplar.dsk44`, built by `./build-poplar-pack.sh` | `Mesa Poplar`, then a phrase cut into words and put in order, a date, a file and a list with no end |
 | `bounce.json` | Alto II XM | 1K | `disks/diablo/bounce.dsk`, built by `./build-bounce-pack.sh` | `Bounce`, then shoves of the mouse, left Shift and F3 to leave, and `Type bounce.c` |
+| `wopr.json` | Alto II XM | 1K | `disks/diablo/wopr.dsk`, built by `./build-wopr-pack.sh` | `WOPR`, N and Q, and `Type wopr.c`; with a loudspeaker |
 | `animation.json` | Alto I | 1K | `contralto2/Disks/animation.dsk` | the date `12/18 1200`, `@a`, then `resume asmall.sv` for Smalltalk-72 |
 | `music.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@hh`, `resume hh.sv2`, then `hh p` and LF (Down arrow) in Smalltalk-72 |
 | `twang.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@f`, `resume ftest.sv2`, then the fugue with `filin 'fuga10.mu'` and `fuga10 p`, and the curves of its sound with `cello edit` |

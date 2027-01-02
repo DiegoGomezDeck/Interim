@@ -1,0 +1,43 @@
+<section class="description">
+<p>It plays against itself 2,048 times. At first it loses and wins by chance, and in the end almost every game is a draw.</p>
+<details><summary>How it learns</summary>
+<p>It keeps a number for every position that a move can leave: its beads. All begin with 32. It chooses a move at random, but one with more beads comes out more often.</p>
+<ul>
+  <li>At the end of a game each move of the winner gains a bead, and each move of the loser loses one. In a draw all gain one.</li>
+  <li>The move that won gets 255 beads, and the one that let it win is left with 1.</li>
+  <li>When every answer to a move is left with 1, that move was a good one, and the mistake was the move before it. So what it learns goes back from the end of the games to their beginning.</li>
+  <li>A board and the same board turned or in a mirror are one lesson.</li>
+</ul>
+<p>It never looks ahead.</p>
+</details>
+<details data-include="history-wopr"></details>
+</section>
+<details data-include="disks"></details>
+<details data-include="wopr-pack"></details>
+<ol>
+  <li>
+    <h3>Start WOPR</h3>
+    <p><code class="type">WOPR</code></p>
+    <p class="see">It plays both sides. The first ten games are slow, and it plays at random: one tone for X, a lower and longer one for O.</p>
+  </li>
+  <li>
+    <h3>Watch it learn</h3>
+    <p class="see">The games go faster than you can follow. Each column of the graph is 32 games: white for the draws, gray where X wins, dark where O wins. The white grows.</p>
+    <p>It trills and a missile crosses the map at some of the draws, more and more often. It takes about 4 minutes.</p>
+  </li>
+  <li>
+    <h3>See what it has learned</h3>
+    <p class="see">It stops after the last game, and the whole graph stays on the screen: on the right, almost all is white.</p>
+  </li>
+  <li>
+    <h3>Start again, or leave</h3>
+    <p>Press <kbd>N</kbd>, and it forgets everything and learns again. Press <kbd>Q</kbd> to leave. Both work at any time.</p>
+    <p class="see">After <kbd>Q</kbd>, the Executive again.</p>
+  </li>
+  <li>
+    <h3>Read the program</h3>
+    <p><code class="type">Type wopr.c</code></p>
+    <p class="see">The main part of the program, in BCPL. The space bar goes on.</p>
+  </li>
+</ol>
+<details data-include="executive"></details>

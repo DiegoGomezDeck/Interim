@@ -155,7 +155,7 @@ static bool needsRestrictedFiles(const std::filesystem::path& file) {
   return !usesPack(file, "\"roms\": \"roms/");
 }
 
-TEST_CASE("Every help text says how to get the disks it needs, which are not in git, but for a demo with ROMs of its own and no pack, and the one that uses the pack of Ivy, that of Indigo, that of TeX, that of Mockingbird, that of Straw, that of Beads, that of SHAZAM, that of Poplar, that of BOUNCE or that of TeleSil how to build it") {
+TEST_CASE("Every help text says how to get the disks it needs, which are not in git, but for a demo with ROMs of its own and no pack, and the one that uses the pack of Ivy, that of Indigo, that of TeX, that of Mockingbird, that of Straw, that of Beads, that of SHAZAM, that of Poplar, that of BOUNCE, that of WOPR or that of TeleSil how to build it") {
   for (const char* kind : { "rooms", "runs" }) {
     for (const std::string& stem : stemsIn(HELP / kind)) {
       INFO(stem);
@@ -170,6 +170,7 @@ TEST_CASE("Every help text says how to get the disks it needs, which are not in 
       CHECK(includes(text, "shazam-pack") == usesPack(RESOURCES / kind / (stem + ".json"), "disks/diablo/shazam.dsk"));
       CHECK(includes(text, "poplar-pack") == usesPack(RESOURCES / kind / (stem + ".json"), "disks/diablo/poplar.dsk44"));
       CHECK(includes(text, "bounce-pack") == usesPack(RESOURCES / kind / (stem + ".json"), "disks/diablo/bounce.dsk"));
+      CHECK(includes(text, "wopr-pack") == usesPack(RESOURCES / kind / (stem + ".json"), "disks/diablo/wopr.dsk"));
       CHECK(includes(text, "telesil-pack") == usesPack(RESOURCES / kind / (stem + ".json"), "disks/diablo/telesil.dsk44"));
     }
   }
