@@ -8,6 +8,21 @@ Alto and what was made with it that the lobby opens. `encyclopedia.html` is the 
 the doors to the rest. `shared/` has the sections that several texts
 include. We write them, so they are in git.
 
+A text has two parts, in this order, which the panel of a room shows apart:
+
+```
+<section class="description">
+  <p>…</p>
+  <details data-include="history-bravo"></details>
+</section>
+<details data-include="disks"></details>
+<ol>…</ol>
+```
+
+- **Description**, in the `<section class="description">` that every text starts with: what the demo is, who is in the room, what will happen, the link to its entry of
+  the Encyclopedia and to the recipe of its disks, and, folded, its history and the rest to read.
+- **Help**, all that follows: how to use it. The disks, the steps, what to do once it runs and the traps of each.
+
 A text is a fragment of HTML with every tag closed. `HelpText` (`cpp/InterimHost/help/`) turns it into what the web page and
 the iOS app show.
 
@@ -32,11 +47,11 @@ the iOS app show.
 | `<a class="door" href="#credits">` | Leads to another part of the lobby, only in `about-interim.html`: `museum.html`, `#lobbyHelp` or `#credits` |
 | `<a href="https://..." target="_blank" rel="noopener">` | Opens a site: the web in another tab, the iOS app in the browser. Only https |
 
-The page shows the `description` of the JSON above the text, so the text does not repeat it. Every text includes `disks`,
-how to fetch the disks, before its steps. A demo that needs a disk no script fetches
+Description starts with the `description` of the JSON, the short sentence of the card in the lobby, so the text does not repeat it. Help starts with `disks`,
+how to fetch the disks, and the sections that the steps need, and goes straight to the steps. A demo that needs a disk no script fetches
 includes a section that says how to make it, as `ivy-pack` does.
 
-Interim is also a museum of the Alto's software: every text ends with the history of what it shows, one or more of
+Interim is also a museum of the Alto's software: every description ends with the history of what it shows, one or more of
 `shared/history-*.html`, folded. Each is a few sentences and its links: Wikipedia first, then who made it, a video of the time or
 the manual. Say only what the sources linked say.
 
@@ -106,7 +121,7 @@ share. To write one:
 2. Put its pictures in `encyclopedia/pictures/`, PNG or JPEG, and show each with
    `<img src="encyclopedia/pictures/x.png" width="998" height="746" alt="..."/>`: its size, so that the text does not jump, and what it shows. Under it, say where it comes from.
 3. Add it to `encyclopedia.html`, the list.
-4. Say `"entry": "<name>"` in the JSON of each run and room it is about, so that their cards lead to it, and link it at the start of their helps.
+4. Say `"entry": "<name>"` in the JSON of each run and room it is about, so that their cards lead to it, and link it in their descriptions.
 5. Leave in the history the years, what of the program is ours and a couple of sentences: the story is told once, in the entry.
 
 Say only what a source says, and link it. A quote is word for word, with its page. `HelpTextsTest` checks that the list, the entries, the
@@ -135,7 +150,7 @@ The general texts are part of the change that makes them old. Look at them when 
 | A program with a long story to tell | An entry of the Encyclopedia, once it is written |
 | A name that our texts did not have | Its lines in `encyclopedia/people.html` |
 | A program that is not as it was kept | Its history. `about.html` says it of all of them |
-| A demo of a program that has a recipe in [`recoveries`](../../recoveries/README.md) | A link to the recipe, at the end of its history or, when others share the history, above it. The recipe names the demo |
+| A demo of a program that has a recipe in [`recoveries`](../../recoveries/README.md) | A link to the recipe in its description, at the end of its history or, when others share the history, above it. The recipe names the demo |
 | A pack | `Origins.cpp`. `Credits.cpp` changes only with a new site |
 | A part of the lobby that `about-interim.html` should lead to | `about-interim.html` |
 

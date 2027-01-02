@@ -1,4 +1,11 @@
-<p>An Alto finds the prime numbers below 1,000,000, and you see its memory while it works. It has no disk and no operating system, and its ROM is ours: nothing in it is of Xerox.</p>
+<section class="description">
+<p>It has no operating system either, and its ROM is ours too.</p>
+<details><summary>How it works</summary>
+<p>This is the sieve of Eratosthenes: take the next number that is still white, which is a prime, and mark all its multiples, from its square on. When the square is past a million, what is left is prime.</p>
+<p>The program is microcode, the instructions of the Alto below those of its programs. Here they are all there is: 662 of the 1,024 that fit in the ROM. They also refresh the memory, keep the time and draw the screen, which takes almost half of the Alto's time.</p>
+</details>
+<details data-include="history-prime-sieve"></details>
+</section>
 <ol>
   <li>
     <h3>Watch it start</h3>
@@ -15,8 +22,3 @@
     <p>Turn the Alto off and on.</p>
   </li>
 </ol>
-<details><summary>How it works</summary>
-<p>This is the sieve of Eratosthenes: take the next number that is still white, which is a prime, and mark all its multiples, from its square on. When the square is past a million, what is left is prime.</p>
-<p>The program is microcode, the instructions of the Alto below those of its programs. Here they are all there is: 662 of the 1,024 that fit in the ROM. They also refresh the memory, keep the time and draw the screen, which takes almost half of the Alto's time.</p>
-</details>
-<details data-include="history-prime-sieve"></details>

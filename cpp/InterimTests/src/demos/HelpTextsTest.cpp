@@ -552,6 +552,26 @@ static bool tellsHistory(const std::string& text) {
   return std::any_of(sections.begin(), sections.end(), [](const std::string& section) { return section.rfind("history-", 0) == 0; });
 }
 
+TEST_CASE("Every help text of a room and of a run starts with its description, and all that says what the demo is, its history, its entry of the Encyclopedia and the recipe of its disks, is there and not in the help") {
+  const std::regex whatItIs("data-include=\"history-|class=\"entry\"|(made|repaired)</a>: our recipe|<h3>What it is</h3>");
+  for (const char* kind : { "rooms", "runs" }) {
+    for (const std::string& stem : stemsIn(HELP / kind)) {
+      INFO(stem);
+      const HelpText text(folder(HELP / kind).text(stem + ".html"));
+      CHECK(text.description().html({}).find("data-include=\"history-") != std::string::npos);
+      CHECK_FALSE(std::regex_search(text.withoutDescription().html({}), whatItIs));
+    }
+  }
+}
+
+TEST_CASE("The help of a room goes straight to the sections that its steps need and to its steps, as what the room shows is in its description") {
+  const std::regex sectionsAndSteps("^(<details data-include=\"[^\"]+\"></details>\n)*<ol>");
+  for (const std::string& stem : stemsIn(HELP / "rooms")) {
+    INFO(stem);
+    CHECK(std::regex_search(HelpText(folder(HELP / "rooms").text(stem + ".html")).withoutDescription().html({}), sectionsAndSteps));
+  }
+}
+
 TEST_CASE("Every help text of a room and of a run tells the history of what it shows") {
   for (const char* kind : { "rooms", "runs" }) {
     for (const std::string& stem : stemsIn(HELP / kind)) {

@@ -28,7 +28,7 @@ const std::string EncyclopediaChecks::FILTERED = R"js(() => {
     names:  Array.from(document.querySelectorAll('.cards h2')).map(title => title.textContent)
   };
 })js";
-const std::string EncyclopediaChecks::STORY_IN_THE_HELP = "() => { const link = document.querySelector('#roomGuide a.entry'); return link === null ? null : link.getAttribute('href') + ' ' + link.target; }";
+const std::string EncyclopediaChecks::STORY_IN_THE_DESCRIPTION = "() => { const link = document.querySelector('#roomDescriptionText a.entry'); return link === null ? null : link.getAttribute('href') + ' ' + link.target; }";
 const std::string EncyclopediaChecks::STORY_IN_THE_HEADER = R"js(() => {
   const story = document.getElementById('roomStory');
   return story === null ? { seen: false, overflows: false } : {
@@ -204,9 +204,9 @@ void EncyclopediaChecks::testTheHelpOfADemoWithAnEntryLeadsToItsStory(Report& re
     page->route(glob, route);
   }
   page->goTo("/app/room.html?room=runs/pygmalion.json");
-  page->waitedForFunction("() => document.querySelector('#roomGuide a.entry') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
-  const JSON story = page->evaluate(STORY_IN_THE_HELP);
-  report.check("encyclopedia: the help of a demo with an entry leads to it in another tab, so the Alto keeps running", story == JSON("encyclopedia.html?entry=pygmalion _blank"), story.stringify());
+  page->waitedForFunction("() => document.querySelector('#roomDescriptionText a.entry') !== null", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON story = page->evaluate(STORY_IN_THE_DESCRIPTION);
+  report.check("encyclopedia: the description of a demo with an entry leads to it in another tab, so the Alto keeps running", story == JSON("encyclopedia.html?entry=pygmalion _blank"), story.stringify());
   page->evaluate("() => openThePanel()");
   const JSON button = page->evaluate(STORY_IN_THE_HEADER);
   report.check("encyclopedia: the header of the panel of that demo leads to its entry too, in another tab",

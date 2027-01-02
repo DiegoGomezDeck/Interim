@@ -20,7 +20,7 @@ private:
   static const std::string PICTURES_ARE_LOADED;
   static const std::string STORIES_ON_THE_CARDS;
   static const std::string FILTERED;
-  static const std::string STORY_IN_THE_HELP;
+  static const std::string STORY_IN_THE_DESCRIPTION;
   static const std::string STORY_IN_THE_HEADER;
   static const std::string LOOK;
   static const std::string EXPECTED_LOOK;

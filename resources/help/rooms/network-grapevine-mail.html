@@ -1,5 +1,14 @@
+<section class="description">
 <p>A visitor of the museum writes to its curator. Between them there is Grapevine, the service that carried the mail of Xerox: it knows who each one is, checks their passwords and keeps the letter until its reader comes for it. Both use Laurel 6.1, of 1983.</p>
 <p>From scratch you make a Grapevine of your own, with one server that starts knowing nobody, in about half an hour of the Alto. In the snapshot of the room the server is Aurora, one of those of PARC, with the names that Xerox had in December 1983.</p>
+<details><summary>What is of 1983 here, and what is not?</summary>
+  <p>The programs are those of Xerox. In the snapshot, so are the registry of Aurora, its names and its passwords, to which we added a registry, Museum, with the visitor and the curator. From scratch only the names that the program itself gives to a first server are of Xerox: FirstRS, FirstMS and Wizard.</p>
+</details>
+<details data-include="history-grapevine-mail"></details>
+<details data-include="history-grapevine"></details>
+<details data-include="history-mail"></details>
+<details data-include="history-network"></details>
+</section>
 <details data-include="disks"></details>
 <ol>
   <li data-skipped="network-grapevine-mail" data-machine="1" data-turn="Start it before any other Alto.">
@@ -144,10 +153,3 @@
 <h3>Read the mail from another Alto</h3>
 <p>The curator goes home and leaves the mail open. On the curator's Alto, click <b class="red">RED</b> on <samp>Run</samp>, type <code>RemoteTTY</code> and press <kbd>Return</kbd>: the screen clears and a telephone wanders over it.</p>
 <p>On the visitor's Alto, click <b class="red">RED</b> on <samp>Quit</samp>, at the right of the top bar, and press <kbd>Return</kbd>. In the Executive type <code>Chat</code>, and when it asks <samp>Connect to:</samp>, <code>14#102#</code>, the address of the curator's Alto. Type the curator's password, <code>alto</code>, and end it with <kbd>Esc</kbd>, not with Return. At each <samp>#</samp>, <kbd>I</kbd> looks for new mail, <kbd>H</kbd>, <code>1</code> and <kbd>Return</kbd> show the line of the first letter, <kbd>T</kbd>, <code>1</code> and <kbd>Return</kbd> show the letter, and <kbd>?</kbd> lists the rest. <kbd>Q</kbd> closes the connection.</p>
-<details><summary>What is of 1983 here, and what is not?</summary>
-  <p>The programs are those of Xerox. In the snapshot, so are the registry of Aurora, its names and its passwords, to which we added a registry, Museum, with the visitor and the curator. From scratch only the names that the program itself gives to a first server are of Xerox: FirstRS, FirstMS and Wizard.</p>
-</details>
-<details data-include="history-grapevine-mail"></details>
-<details data-include="history-grapevine"></details>
-<details data-include="history-mail"></details>
-<details data-include="history-network"></details>
