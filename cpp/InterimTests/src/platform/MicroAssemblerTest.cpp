@@ -69,6 +69,12 @@ TEST_CASE("MicroAssembler loads T, and only with a function whose result T takes
   CHECK(refusalOfInstruction("T<- X + T") == "line 4: T takes the bus, not the ALU's result, with X + T");
 }
 
+TEST_CASE("MicroAssembler has the AND whose result T takes from the ALU, BUS.T in the manual") {
+  const MicroInstruction instruction = instructionOf("T<- X . T");
+  CHECK(instruction.aluf() == ALUFunction::BUS_DOT_T);
+  CHECK(instruction.loadT());
+}
+
 TEST_CASE("MicroAssembler loads an R register from the shifter and an S register from M") {
   const MicroInstruction shifted = instructionOf("X<- L RSH 1");
   CHECK(shifted.rsel() == 5);
@@ -160,8 +166,14 @@ TEST_CASE("MicroAssembler knows the functions of each task, and gives them to no
   CHECK(ofTask("DHT", "T<- SETMODE<- 38").f2() == SpecialFunction2::TASK_SPECIFIC_11);
   CHECK(refusalOf(".task CURT\nLOOP: DDR<- MD, :LOOP") == "line 2: unknown destination DDR");
   CHECK(refusalOf(".task DWT\nLOOP: CLRSTAT, :LOOP") == "line 2: unknown function CLRSTAT");
-  CHECK(refusalOf(".task DHT\nLOOP: SETMODE<- 100000B, :LOOP") == "line 2: SETMODE is only for a constant whose bit 0 is 0, as it branches on that bit");
+  CHECK(refusalOf(".register R 1\n.task DHT\nLOOP: SETMODE<- R, :LOOP") == "line 3: SETMODE is only for a constant, as it branches on its bit 0");
   CHECK(refusalOf(".register S 41B\n.task DWT\nLOOP: T<- S, :LOOP") == "line 3: only the emulator task has S registers and M");
+}
+
+TEST_CASE("MicroAssembler takes SETMODE for a branch when it sets the low resolution, bit 0 of its constant") {
+  const std::string lowResolution = ".task DHT\nLOOP: SETMODE<- 100000B\n";
+  CHECK(MicroInstruction(MicroAssembler::assemble(lowResolution + "NOP, :HIGH|LOW\nHIGH: NOP, :LOOP\nLOW: NOP, :LOOP\n").word((int) Task::DHT)).f2() == SpecialFunction2::TASK_SPECIFIC_11);
+  CHECK(refusalOf(lowResolution + "NOP, :LOOP\n") == "line 2: a branch, but the next microinstruction names one target");
 }
 
 static int nextOf(const AssembledMicrocode& microcode, int address) {

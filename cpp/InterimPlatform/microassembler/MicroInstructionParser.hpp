@@ -43,6 +43,8 @@ private:
 
   void loadFromBus(const std::string& destination, ALUFunction aluf);
 
+  void setMode();
+
   void refuseMemoryTwice() const;
 
   void requireDestination(const std::string& name) const;

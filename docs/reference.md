@@ -159,9 +159,10 @@ the Alto's functions.
 - A microinstruction is a list of clauses, with commas between them, maybe with a label before and the next one after: `LOOP: L<- COUNT - 1, TASK, :LOOP`. With no next one
   it goes on to the line below. `:FALSE|TRUE` are the two targets of the branch of the microinstruction before it: the second is where it goes when the condition holds.
 - A clause is a load, with `<-`, or a function. A load can have several destinations, `MAR<- L<- ADDRESS + 1`, and its source is a register, a constant, `MD`, `M`,
-  or what the ALU makes of one of them and `T` or 1 (`+`, `-`, `AND`, `OR`...). Destinations: `L`, `T`, `MAR`, `MD` and an R register, from `L`, `L LSH 1`, `L RSH 1` or `L LCY 8`, or an S register, from `M`.
+  or what the ALU makes of one of them and `T` or 1 (`+`, `-`, `AND`, `OR`...). `X . T` is an `AND` that `T` can load. Destinations: `L`, `T`, `MAR`, `MD` and an R register, from `L`, `L LSH 1`, `L RSH 1` or `L LCY 8`, or an S register, from `M`.
   Functions: `NOP`, `TASK`, `BLOCK`, `BUS=0`, `SH<0`, `SH=0` and `ALUCY`.
 - Only for one task: `EVENFIELD` (DVT), `SETMODE<-` (DHT), `DDR<-` (DWT), `XPREG<-` and `CSR<-` (CURT), `KCOMM<-` and `CLRSTAT` (KSEC).
+  `SETMODE<-` takes a constant, and is a branch when the bit 0 of the constant, the low resolution, is 1.
 - `.constant NAME expression` names a number, and `.register NAME number` an R register, 0 to 37B, or an S register, 41B to 77B. The tool places the constants in their PROM.
 - `.task NAME`, or its number, says of which task are the microinstructions below; the first one goes to the address where that task starts.
 - `.repeat times` to `.end` writes the lines between them so many times. `#` in them is the number of the copy, from 0, and `##` that of the next copy, 0 in the last.

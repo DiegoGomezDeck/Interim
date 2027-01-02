@@ -21,7 +21,8 @@ static const std::map<std::string, ALUFunction> ALU_FUNCTIONS = {
   {"- T",       ALUFunction::BUS_MINUS_T},
   {"- T - 1",   ALUFunction::BUS_MINUS_T_MINUS_1},
   {"+ T + 1",   ALUFunction::BUS_PLUS_T_PLUS_1},
-  {"AND NOT T", ALUFunction::BUS_AND_NOT_T}
+  {"AND NOT T", ALUFunction::BUS_AND_NOT_T},
+  {". T",       ALUFunction::BUS_DOT_T}
 };
 
 static const std::map<std::string, SpecialFunction1> SHIFTS = {
@@ -156,9 +157,16 @@ void MicroInstructionParser::loadFromBus(const std::string& destination, ALUFunc
   if (aluf != ALUFunction::BUS) {
     throw std::invalid_argument(destination + " takes the bus, not the ALU's result");
   }
-  if (destination == "SETMODE" && (_constant.empty() || Word16::isNegative(_symbols->constant(_constant)))) {
-    throw std::invalid_argument("SETMODE is only for a constant whose bit 0 is 0, as it branches on that bit");
+  if (destination == "SETMODE") {
+    setMode();
   }
+}
+
+void MicroInstructionParser::setMode() {
+  if (_constant.empty()) {
+    throw std::invalid_argument("SETMODE is only for a constant, as it branches on its bit 0");
+  }
+  _branches = _branches || Word16::isNegative(_symbols->constant(_constant));
 }
 
 void MicroInstructionParser::drive(const std::string& operand) {
