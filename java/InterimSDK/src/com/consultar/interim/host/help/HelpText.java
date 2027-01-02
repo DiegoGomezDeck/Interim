@@ -7,8 +7,10 @@ import java.util.Objects;
 
 public class HelpText {
 
-   private static final String INCLUDE     = " data-include=\"";
-   private static final String INCLUDE_END = "\">";
+   private static final String INCLUDE         = " data-include=\"";
+   private static final String INCLUDE_END     = "\">";
+   private static final String DESCRIPTION     = "<section class=\"description\">\n";
+   private static final String DESCRIPTION_END = "</section>\n";
 
    private final String _fragment;
 
@@ -48,6 +50,17 @@ public class HelpText {
          whole += scanner.upTo(HelpText.INCLUDE);
       }
       return new HelpText(whole);
+   }
+
+   public final HelpText description() {
+      TextScanner scanner = new TextScanner(_fragment);
+      return new HelpText(scanner.skip(HelpText.DESCRIPTION) ? scanner.upTo(HelpText.DESCRIPTION_END) : "");
+   }
+
+   public final HelpText withoutDescription() {
+      final boolean isDescribed = new TextScanner(_fragment).skip(HelpText.DESCRIPTION);
+      final int     help        = isDescribed ? _fragment.indexOf(HelpText.DESCRIPTION_END) + HelpText.DESCRIPTION_END.length() : 0;
+      return new HelpText(_fragment.substring(help));
    }
 
    public final HelpText startedFrom(final String snapshotFile) {

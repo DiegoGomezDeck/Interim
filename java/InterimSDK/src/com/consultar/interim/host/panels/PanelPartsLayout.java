@@ -5,12 +5,12 @@ import java.util.Arrays;
 
 public class PanelPartsLayout {
 
-   private static final double LEAST_HELP            = 200;
-   private static final double PANEL_HEIGHTS_OF_INFO = 2.5;
-   private static final int    PARTS                 = 3;
+   private static final double LEAST_HELP                   = 200;
+   private static final double PANEL_HEIGHTS_OF_DESCRIPTION = 2.5;
+   private static final int    PARTS                        = 3;
 
    private final PageRect  _area;
-   private final PanelPart _info;
+   private final PanelPart _description;
    private final PanelPart _help;
    private final PanelPart _usingInterim;
 
@@ -18,21 +18,21 @@ public class PanelPartsLayout {
       return _help.isOpen() || _usingInterim.isOpen();
    }
 
-   private double heightForInfoAndHelp() {
+   private double heightForDescriptionAndHelp() {
       return _area.height() - (PanelPartsLayout.PARTS - 1) * PartsStack.GAP - PanelPartsLayout.PARTS * PanelPart.titleHeight();
    }
 
-   private double mostInfo() {
-      return _area.height() / PanelPartsLayout.PANEL_HEIGHTS_OF_INFO - PanelPart.titleHeight();
+   private double mostDescription() {
+      return _area.height() / PanelPartsLayout.PANEL_HEIGHTS_OF_DESCRIPTION - PanelPart.titleHeight();
    }
 
    private boolean leavesTooLittleHelp() {
-      return heightForInfoAndHelp() - Math.min(_info.shownHeight(), mostInfo()) < PanelPartsLayout.LEAST_HELP;
+      return heightForDescriptionAndHelp() - Math.min(_description.shownHeight(), mostDescription()) < PanelPartsLayout.LEAST_HELP;
    }
 
-   private PanelPart shownInfo() {
-      final boolean isWhole = !_info.isOpen() || !hasAHelpOpen() || leavesTooLittleHelp();
-      return isWhole ? _info : PanelPart.open(Math.min(_info.shownHeight(), mostInfo()));
+   private PanelPart shownDescription() {
+      final boolean isWhole = !_description.isOpen() || !hasAHelpOpen() || leavesTooLittleHelp();
+      return isWhole ? _description : PanelPart.open(Math.min(_description.shownHeight(), mostDescription()));
    }
 
    private PanelPart shownHelp(final PanelPart help) {
@@ -40,23 +40,23 @@ public class PanelPartsLayout {
          return help;
       }
       return PanelPart.open(leavesTooLittleHelp() ? Math.max(help.shownHeight(), PanelPartsLayout.LEAST_HELP)
-            : heightForInfoAndHelp() - shownInfo().shownHeight());
+            : heightForDescriptionAndHelp() - shownDescription().shownHeight());
    }
 
    private PageRect frame(int part) {
-      final PageRect frame = new PartsStack(_area.width(), new ArrayList<>(Arrays.asList(shownInfo(), shownHelp(_help), shownHelp(_usingInterim))))
-            .frame(part);
+      final PageRect frame = new PartsStack(_area.width(),
+            new ArrayList<>(Arrays.asList(shownDescription(), shownHelp(_help), shownHelp(_usingInterim)))).frame(part);
       return new PageRect(_area.minX(), _area.minY() + frame.minY(), frame.width(), frame.height());
    }
 
-   public PanelPartsLayout(final PageRect area, final PanelPart info, final PanelPart help, final PanelPart usingInterim) {
+   public PanelPartsLayout(final PageRect area, final PanelPart description, final PanelPart help, final PanelPart usingInterim) {
       _area         = area;
-      _info         = info;
+      _description  = description;
       _help         = help;
       _usingInterim = usingInterim;
    }
 
-   public final PageRect infoFrame() {
+   public final PageRect descriptionFrame() {
       return frame(0);
    }
 

@@ -4,8 +4,6 @@ public enum InfoStyle {
 
    DESCRIPTION,
    HELP,
-   HEADING,
-   TEXT,
    FIELD;
 
    public int getValue() {

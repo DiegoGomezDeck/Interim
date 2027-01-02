@@ -1,5 +1,7 @@
 package com.consultar.interim.host.help;
 
+import com.consultar.interim.host.credits.Origin;
+import com.consultar.interim.host.credits.Origins;
 import com.consultar.interim.host.panels.MarkedRun;
 import com.consultar.interim.host.panels.MarkedText;
 import com.consultar.interim.host.room.RoomText;
@@ -35,6 +37,19 @@ public class HelpPage {
       catch (final IllegalStateException ignored1) {
          return HelpPage.helpOfItsJSON(room);
       }
+   }
+
+   private String descriptionIn(final String demo) {
+      try {
+         return wholeTextOf(fileOf(demo)).description().html(new ArrayList<>());
+      }
+      catch (final IllegalStateException ignored1) {
+         return "";
+      }
+   }
+
+   private String fileOf(final String demo) {
+      return _help.text(TextPrefix.upTo(demo, demo.lastIndexOf('.')) + HelpPage.TEXT_EXTENSION);
    }
 
    private String pageOf(final String name) {
@@ -79,6 +94,19 @@ public class HelpPage {
       return html + "</p>";
    }
 
+   private static String originsOf(final Room room) {
+      String items = "";
+      for (final Origin origin : Origins.of(room)) {
+         items += HelpPage.itemOf(origin);
+      }
+      return items.isEmpty() ? "" : "<details><summary>Packs and PROMs</summary><ul class=\"origins\">" + items + "</ul></details>";
+   }
+
+   private static String itemOf(final Origin origin) {
+      return "<li><div class=\"name\">" + HelpHTML.escaped(origin.name()) + "</div><a class=\"site\" href=\"" + HelpHTML.escaped(origin.link())
+            + "\">" + HelpHTML.escaped(origin.site()) + "</a><div class=\"account\">" + HelpHTML.escaped(origin.account()) + "</div></li>";
+   }
+
    private static List<String> labelsOf(final Room room) {
       ArrayList<String> labels = new ArrayList<>();
       for (int machine = 0; machine < room.size(); machine++) {
@@ -104,9 +132,13 @@ public class HelpPage {
       return HelpPage.HEAD + HelpPage.helpOf(snapshot) + HelpPage.paragraphOf(notes) + "<hr>" + fragmentOf(room, demo) + HelpPage.TAIL;
    }
 
+   public final String descriptionOf(final Room room, final String demo) {
+      return HelpPage.HEAD + HelpPage.paragraphOf(room.description()) + descriptionIn(demo) + "<p>" + HelpHTML.escaped(room.background().credit())
+            + "</p>" + HelpPage.originsOf(room) + HelpPage.TAIL;
+   }
+
    public final HelpTurns turnsOf(final Room room, final String demo) {
-      return wholeTextOf(_help.text(TextPrefix.upTo(demo, demo.lastIndexOf('.')) + HelpPage.TEXT_EXTENSION)).startedFrom(_snapshotFile)
-            .turns(HelpPage.labelsOf(room));
+      return wholeTextOf(fileOf(demo)).withoutDescription().startedFrom(_snapshotFile).turns(HelpPage.labelsOf(room));
    }
 
    public final String stepsOf(final Room room, final String demo, int turn) {

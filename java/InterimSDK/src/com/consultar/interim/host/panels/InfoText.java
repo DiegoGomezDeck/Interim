@@ -1,9 +1,6 @@
 package com.consultar.interim.host.panels;
 
-import com.consultar.interim.host.credits.Origin;
-import com.consultar.interim.host.credits.Origins;
 import com.consultar.interim.shared.HostAddress;
-import com.consultar.interim.shared.Room;
 import com.consultar.interim.shared.Run;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -11,30 +8,9 @@ import java.util.List;
 
 public class InfoText {
 
-   private static InfoLine plain(InfoStyle style, final String text) {
-      return new InfoLine(style, new ArrayList<>(Arrays.asList(new MarkedRun(text, false))));
-   }
-
    private static void addMarked(List<InfoLine> lines, InfoStyle style, final String text) {
       if (!text.isEmpty()) {
          lines.add(new InfoLine(style, MarkedText.runsOf(text)));
-      }
-   }
-
-   private static void addCredit(List<InfoLine> lines, final String credit) {
-      if (!credit.isEmpty()) {
-         lines.add(InfoText.plain(InfoStyle.HEADING, "Background"));
-         lines.add(InfoText.plain(InfoStyle.TEXT, credit));
-      }
-   }
-
-   private static void addOrigins(List<InfoLine> lines, final List<Origin> origins) {
-      if (origins.isEmpty()) {
-         return;
-      }
-      lines.add(InfoText.plain(InfoStyle.HEADING, "Packs and PROMs"));
-      for (final Origin origin : origins) {
-         lines.add(InfoText.plain(InfoStyle.TEXT, origin.name() + ": " + origin.site() + ". " + origin.account()));
       }
    }
 
@@ -65,14 +41,6 @@ public class InfoText {
 
    private static InfoLine field(final String name, final String value) {
       return new InfoLine(InfoStyle.FIELD, new ArrayList<>(Arrays.asList(new MarkedRun(name, false), new MarkedRun(value, false))));
-   }
-
-   public static List<InfoLine> of(final Room room) {
-      ArrayList<InfoLine> lines = new ArrayList<>();
-      InfoText.addMarked(lines, InfoStyle.DESCRIPTION, room.description());
-      InfoText.addCredit(lines, room.background().credit());
-      InfoText.addOrigins(lines, Origins.of(room));
-      return lines;
    }
 
    public static List<InfoLine> ofAltoOfARoom(final Run run) {
