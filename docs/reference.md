@@ -115,7 +115,7 @@ None are in git (see [resources/README.md](../resources/README.md)).
 - `./assemble-microcode.sh source.mu folder` makes the PROM images of an Alto II from [microcode of our own](#microcode-of-our-own), and says how many microinstructions
   and constants it has. It writes them into the folder, with the names of the chips: U53, U55 and U60 to U65 of the microcode, C0 to C3 of the constants, and ACSOURCE.OLD,
   all 0, as it has no dispatch of Nova instructions. What the hardware cannot do it refuses, with the number of the line.
-  With `--mu` before the source, it reads the [language of Mu](#microcode-in-mus-language), Xerox's own microassembler.
+  With `--mu` before the source, it reads the [language of Mu](#microcode-in-mus-language), Xerox's own microassembler, and also writes its `.MB` files.
 - `./alto-run.sh run.json seconds [interface] [host address]` runs the Alto of a run file with no screen, at real time, for the seconds
   given, on the Ethernet host address given in octal or else the run's (an empty interface, `""`, is the first that broadcasts), its packs, Diablo and Trident, and its PROMs from the restricted resources (`INTERIM_RESOURCES`), or its PROMs from the folder of `resources/roms/` that its `roms` name ([Runs](../Emscripten/README.md#runs)), and says how many cycles it ran or
   where it halted, and a line for each sheet its Dover prints (`printed sheet 1`), which it does not keep. A run with `"ethernet": "udp"` is plugged into ContrAlto 2's UDP cable: the Alto's packets go out as
@@ -176,7 +176,9 @@ the Alto's functions.
 - Mu knows no name by itself, not even `L` or `TASK`. Xerox's programs take them from `AltoConsts23.mu`, which `./fetch-resources.sh` leaves in `microcode/` of the restricted resources: copy it beside the source.
 - As Mu, it takes the last definition of a name, and it does not check the rules of tasks, memory and branches that our own language refuses to break.
 - It does not stop where Mu did for lack of room: it has no limit of names nor of characters in a statement.
-- What it writes are PROM images, never Mu's `.MB` file nor its listing. The `ACSOURCE.OLD` is all 0 too: microcode that runs Nova instructions needs the real one in its place.
+- `./assemble-microcode.sh --mu source.mu file.mb` writes, in place of the PROM images, the `.MB` file that Mu writes, byte for byte. It is the one to load microcode in the control RAM with Xerox's own programs:
+  `RAMLOAD`, or `PACKMU` for a program that loads it by itself. With `AltoIICode3XM.mb` in the pack, `Ramload/N AltoIICode3XM.mb/F 0/V` starts the Alto again with all its tasks in the RAM.
+- It writes no listing. The `ACSOURCE.OLD` of the PROM images is all 0: microcode that runs Nova instructions needs the real one in its place.
 
 ## Sources
 

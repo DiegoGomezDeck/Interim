@@ -26,6 +26,8 @@ public:
 
   int count() const;
 
+  const std::map<int, unsigned short>& places() const;
+
   std::vector<unsigned short> memory() const;
 
 };

@@ -1,6 +1,6 @@
 #include "AssembleMicrocode.hpp"
 
-#include "microassembler/AssembledPROMs.hpp"
+#include "microassembler/AssembledMicrocode.hpp"
 #include "microassembler/MicroAddresses.hpp"
 #include "microassembler/MicroAssembler.hpp"
 #include "microassembler/MicrocodeError.hpp"
@@ -14,16 +14,31 @@
 
 static const std::string MU_SWITCH = "--mu";
 
+static bool isMicroBinary(const std::string& path) {
+  const std::string extension = std::filesystem::path(path).extension().string();
+  return extension == ".mb" || extension == ".MB";
+}
+
 int AssembleMicrocode::run(const std::vector<std::string>& arguments, std::ostream& out, std::ostream& err) {
   const bool   inMu   = !arguments.empty() && arguments[0] == MU_SWITCH;
   const size_t source = inMu ? 1 : 0;
-  if (arguments.size() != source + 2) {
-    err << "Usage: ./assemble-microcode.sh [--mu] <source.mu> <folder>\n";
+  if (arguments.size() != source + 2 || (!inMu && isMicroBinary(arguments.back()))) {
+    err << "Usage: ./assemble-microcode.sh [--mu] <source.mu> <folder>\n"
+           "       ./assemble-microcode.sh --mu <source.mu> <file.mb>\n";
     return FAILURE;
   }
-  const std::string& path = arguments[source];
+  const std::string& path        = arguments[source];
+  const std::string& destination = arguments[source + 1];
   try {
-    write(inMu ? MuAssembler::assemble(path) : MicroAssembler::assemble(MicrocodeFile::read(path)), arguments[source + 1], out);
+    const AssembledMicrocode microcode = inMu ? MuAssembler::assemble(path) : MicroAssembler::assemble(MicrocodeFile::read(path));
+    if (inMu && isMicroBinary(destination)) {
+      write(MuAssembler::binary(path), destination);
+    }
+    else {
+      write(AssembledPROMs(microcode), destination);
+    }
+    out << microcode.instructionCount() << " microinstructions of " << (int) MicroAddresses::COUNT << ", "
+        << microcode.constantCount() << " constants of " << microcode.constantRoom() << "\n";
     return SUCCESS;
   }
   catch (const MicrocodeError& refusal) {
@@ -35,8 +50,7 @@ int AssembleMicrocode::run(const std::vector<std::string>& arguments, std::ostre
   return FAILURE;
 }
 
-void AssembleMicrocode::write(const AssembledMicrocode& microcode, const std::string& folder, std::ostream& out) {
-  const AssembledPROMs proms(microcode);
+void AssembleMicrocode::write(const AssembledPROMs& proms, const std::string& folder) {
   std::filesystem::create_directories(folder);
   for (const std::string& prom : proms.names()) {
     std::ofstream file(std::filesystem::path(folder) / prom, std::ios::binary);
@@ -47,6 +61,16 @@ void AssembleMicrocode::write(const AssembledMicrocode& microcode, const std::st
       throw std::runtime_error("cannot write " + prom + " in " + folder);
     }
   }
-  out << microcode.instructionCount() << " microinstructions of " << (int) MicroAddresses::COUNT << ", "
-      << microcode.constantCount() << " constants of " << microcode.constantRoom() << "\n";
+}
+
+void AssembleMicrocode::write(const MicroBinary& binary, const std::string& path) {
+  const std::filesystem::path folder = std::filesystem::path(path).parent_path();
+  if (!folder.empty()) {
+    std::filesystem::create_directories(folder);
+  }
+  std::ofstream file(path, std::ios::binary);
+  file << binary.bytes();
+  if (!file.flush()) {
+    throw std::runtime_error("cannot write " + path);
+  }
 }

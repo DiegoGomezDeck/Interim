@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "cpu/MicroInstruction.hpp"
+#include "microassembler/MicroBinary.hpp"
 #include "microassembler/mu/MuAssembler.hpp"
 #include "platform/MuDefinitions.hpp"
 #include "platform/TemporaryFolder.hpp"
@@ -56,4 +57,27 @@ TEST_CASE("MuAssembler tells the line of what it refuses") {
   CHECK(refusalOf("A: TASK;\n") == "line 2: nothing comes after the last microinstruction");
   CHECK(refusalOf("A: TASK, :B;\n!1,2,B,C;\n") == "line 3: B is named before its predefinition");
   CHECK(refusalOf("#More.mu;\n").find("line 2: no microcode source ") == 0);
+}
+
+TEST_CASE("MuAssembler makes the .MB file of Mu: the memories, what is used of them, and the names of registers, constants and addresses as the source brings them") {
+  const TemporaryFolder    folder;
+  const std::string        source    = folder.write("main.mu", "$X$R5;\n$ROM$L004124,0,0;\n$F$L016002,0,0;\n$5$5;\n$X$R6;\n!1,2,A,B;\nB: F, :D;\nC: F, :A;\nA: F;\nD: F, :C;\n");
+  const AssembledMicrocode microcode = MuAssembler::assemble(source);
+  MicroBinary              expected;
+  expected.defineMemory(3, 16, "R");
+  expected.defineMemory(1, 16, "CONSTANT");
+  expected.writeConstant(0, 0);
+  expected.writeConstant(1, 5);
+  expected.defineMemory(2, 32, "INSTRUCTION");
+  for (int address = 0; address < 4; address++) {
+    expected.writeMicroInstruction(address, microcode.word(address));
+  }
+  expected.name(3, 6, "X");
+  expected.name(2, 0124, "ROM");
+  expected.name(1, 1, "5");
+  expected.name(2, 0, "A");
+  expected.name(2, 1, "B");
+  expected.name(2, 3, "D");
+  expected.name(2, 2, "C");
+  CHECK(MuAssembler::binary(source).bytes() == expected.bytes());
 }

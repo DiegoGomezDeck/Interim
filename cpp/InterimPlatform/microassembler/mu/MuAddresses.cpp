@@ -69,6 +69,14 @@ MuAddresses::MuAddresses() :
 {
 }
 
+std::vector<std::string> MuAddresses::namesInBlock(const std::string& declaration) {
+  return namesAfter(BLOCK_NUMBERS, partsOf(declaration, BLOCK_NUMBERS));
+}
+
+std::vector<std::string> MuAddresses::namesUnderMasks(const std::string& declaration) {
+  return namesAfter(MASK_NUMBERS, partsOf(declaration, MASK_NUMBERS));
+}
+
 void MuAddresses::predefine(const std::string& declaration) {
   const std::vector<std::string> parts = partsOf(declaration, BLOCK_NUMBERS);
   const int                      mask  = MuNumber::valueOf(parts[0]);

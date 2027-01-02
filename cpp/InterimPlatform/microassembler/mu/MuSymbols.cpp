@@ -15,9 +15,13 @@ MuSymbols::MuSymbols() :
 {
 }
 
+std::string MuSymbols::nameIn(const std::string& declaration) {
+  return declaration.substr(1, declaration.find('$', 1) - 1);
+}
+
 void MuSymbols::define(const std::string& declaration) {
   const size_t      second = declaration.find('$', 1);
-  const std::string name   = declaration.substr(1, second - 1);
+  const std::string name   = nameIn(declaration);
   if (second == std::string::npos || second + 1 == declaration.size() || name.empty()) {
     throw std::invalid_argument("a declaration is $name$definition");
   }

@@ -34,6 +34,10 @@ int MuConstants::count() const {
   return (int) _memory.size();
 }
 
+const std::map<int, unsigned short>& MuConstants::places() const {
+  return _memory;
+}
+
 std::vector<unsigned short> MuConstants::memory() const {
   std::vector<unsigned short> memory((size_t) COUNT, Word16::fromInt(~0));
   for (const std::pair<const int, unsigned short>& constant : _memory) {

@@ -27,6 +27,10 @@ public:
 
   MuAddresses();
 
+  static std::vector<std::string> namesInBlock(const std::string& declaration);
+
+  static std::vector<std::string> namesUnderMasks(const std::string& declaration);
+
   void predefine(const std::string& declaration);
 
   void predefineUnderMasks(const std::string& declaration);

@@ -2,11 +2,14 @@
 #define MuProgram_hpp
 
 #include "microassembler/AssembledMicrocode.hpp"
+#include "microassembler/MicroBinary.hpp"
 #include "microassembler/mu/MuAddresses.hpp"
 #include "microassembler/mu/MuMicroInstruction.hpp"
+#include "microassembler/mu/MuNames.hpp"
 #include "microassembler/mu/MuStatement.hpp"
 #include "microassembler/mu/MuSymbols.hpp"
 
+#include <map>
 #include <string>
 #include <vector>
 
@@ -22,6 +25,7 @@ private:
 
   MuSymbols                      _symbols;
   MuAddresses                    _addresses;
+  MuNames                        _names;
   std::vector<PlacedInstruction> _instructions;
 
   void readStatement(const MuStatement& statement);
@@ -32,12 +36,18 @@ private:
 
   int addressOf(const std::string& target) const;
 
+  std::map<int, unsigned int> wordsByAddress() const;
+
+  void writeName(const std::string& name, MicroBinary* binary) const;
+
 public:
   MuProgram();
 
   void read(const MuStatement& statement);
 
   AssembledMicrocode assembled() const;
+
+  MicroBinary binary() const;
 
 };
 

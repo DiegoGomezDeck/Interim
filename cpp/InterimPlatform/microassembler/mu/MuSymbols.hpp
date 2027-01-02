@@ -26,6 +26,8 @@ private:
 public:
   MuSymbols();
 
+  static std::string nameIn(const std::string& declaration);
+
   void define(const std::string& declaration);
 
   const MuSymbol* find(const std::string& name) const;
