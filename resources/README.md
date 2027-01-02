@@ -35,7 +35,7 @@ on each machine and stays out of git, so the repository can be made public at an
 | `restricted/preservation/` | `tools/fetch-preservation.sh` | as each origin states: private use |
 | `screenshots/` | Taken with Interim, one PNG per run or room, and four of Altos inside rooms | in git; they show historical software, which Interim's license does not cover |
 | `help/encyclopedia/pictures/` | Taken with Interim, and pages and figures of a thesis and a manual of 1975, as `help/README.md` says | in git; Interim's license does not cover them |
-| `backgrounds/` | Two drawings with balloons, made for Interim, and published pictures prepared by hand, each credited in `backgrounds/README.md` | in git; Interim's license covers the two drawings; the others belong to their authors and publishers |
+| `backgrounds/` | Two drawings with balloons, made for Interim, a photograph of ENIAC in the public domain and published pictures prepared by hand, each credited in `backgrounds/README.md` | in git; Interim's license covers the two drawings; that of ENIAC is free; the others belong to their authors and publishers |
 | `restricted/backgrounds/` | Images prepared by hand that stay out of git; the scripts download none | as each image's source states: private use |
 | `restricted/snapshots/` | Made by hand on the developer's machine: a room as it was at one moment, its packs included, which the `snapshots` of its room or run file name | they hold Xerox software: private use, never redistributed |
 | `gpl/salto/` | SALTO simulator | GPL: reading only; no code from it goes into Interim |
