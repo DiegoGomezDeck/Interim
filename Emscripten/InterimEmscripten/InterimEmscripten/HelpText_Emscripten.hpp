@@ -14,6 +14,8 @@ public:
 
   static HelpText whole(const std::string& fragment, const emscripten::val& sections);
 
+  static std::string description(const std::string& fragment, const emscripten::val& sections);
+
   static std::string html(const std::string& fragment, const emscripten::val& sections, const emscripten::val& labels);
 
 };

@@ -133,7 +133,7 @@ void RoomPanelChecks::testPanelHasTheNameTheButtonsAndTheParts(Report& report) c
   const auto room  = roomOfTwo();
   const JSON shown = room->page().evaluate(PANEL);
   report.check("room: with no bar above it, the panel has the name of the room, its buttons with an icon each, and its parts, with Setup among the buttons and not among the parts",
-               shown.stringify() == R"json({"masthead":false,"name":["Two"],"buttons":["Lobby","Overview","Pause","Snapshot","Setup","Its story"],"drawn":true,"parts":["Info","Help","Using Interim"],"open":["Info","Help"]})json", shown.stringify());
+               shown.stringify() == R"json({"masthead":false,"name":["Two"],"buttons":["Lobby","Overview","Pause","Snapshot","Setup","Its story"],"drawn":true,"parts":["Description","Help","Using Interim"],"open":["Description","Help"]})json", shown.stringify());
   room->checkNoPageErrors(report);
 }
 
@@ -142,7 +142,7 @@ void RoomPanelChecks::testInfoStartsFoldedOnASmallPage(Report& report) const {
     const auto room = roomOfTwo(device);
     room->page().click("#roomPanelToggle");
     const JSON open = room->page().evaluate(PANEL)["open"];
-    report.check("room: on the " + device.name() + " the panel starts with Info folded, so the help is near", open == JSON::array({ "Help" }), open.stringify());
+    report.check("room: on the " + device.name() + " the panel starts with Description folded, so the help is near", open == JSON::array({ "Help" }), open.stringify());
     room->checkNoPageErrors(report);
   }
 }
@@ -332,7 +332,7 @@ void RoomPanelChecks::testPartsFoldAndUnfoldStepByStep(Report& report) const {
   const auto isSeenTo = [](const JSON& shown, const JSON& expected) {
     return std::all_of(expected.keys().begin(), expected.keys().end(), [&shown, &expected](const std::string& key) { return shown[key] == expected[key]; });
   };
-  for (const std::string part : { "#roomInfo", "#roomHelp", "#altoCard0 .thisAlto", "#altoCard0 .activity" }) {
+  for (const std::string part : { "#roomDescription", "#roomHelp", "#altoCard0 .thisAlto", "#altoCard0 .activity" }) {
     const bool startsOpen = room->page().evaluate("selector => document.querySelector(selector).open", JSON(part)).asBoolean();
     const JSON first      = room->page().evaluate(WHILE_IT_FOLDS, JSON(part));
     const JSON second     = room->page().evaluate(WHILE_IT_FOLDS, JSON(part));
@@ -354,7 +354,7 @@ void RoomPanelChecks::testPartTurnsBackFromWhereItIs(Report& report) const {
   const auto room = roomOfTwo(Device::window(1400, 900));
   room->page().showMotion(true);
   const JSON shown = room->page().evaluate(R"js(async () => {
-    const part   = document.getElementById('roomInfo');
+    const part   = document.getElementById('roomDescription');
     const title  = part.querySelector('summary');
     const height = () => part.getBoundingClientRect().height;
     part.open    = false;

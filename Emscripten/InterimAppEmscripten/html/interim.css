@@ -211,12 +211,12 @@ dialog p { margin: 0 0 20px; color: var(--muted); }
 .helpText ul button.type { display: inline-flex; }
 .helpText details { margin-bottom: 8px; }
 .helpText summary { cursor: pointer; }
-.helpPanelPart.helpText > details { margin: 0 -14px; padding: 0 14px; border-top: 1px solid var(--border); }
-.helpPanelPart.helpText > details[open] { padding-bottom: 6px; }
-.helpPanelPart.helpText > details > summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; list-style: none; }
-.helpPanelPart.helpText > details > summary::-webkit-details-marker { display: none; }
-.helpPanelPart.helpText > details > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 6px 0 auto; border: solid var(--muted); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
-.helpPanelPart.helpText > details[open] > summary::after { transform: rotate(135deg); }
+:is(.helpPanelPart.helpText, .descriptionText) > details { margin: 0 -14px; padding: 0 14px; border-top: 1px solid var(--border); }
+:is(.helpPanelPart.helpText, .descriptionText) > details[open] { padding-bottom: 6px; }
+:is(.helpPanelPart.helpText, .descriptionText) > details > summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; list-style: none; }
+:is(.helpPanelPart.helpText, .descriptionText) > details > summary::-webkit-details-marker { display: none; }
+:is(.helpPanelPart.helpText, .descriptionText) > details > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 6px 0 auto; border: solid var(--muted); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+:is(.helpPanelPart.helpText, .descriptionText) > details[open] > summary::after { transform: rotate(135deg); }
 .helpPanelPart.helpText > details:first-child { margin-top: -14px; border-top: 0; }
 .helpPanelPart.helpText > details:last-child { margin-bottom: -14px; }
 .helpText figure { margin: 0 0 8px; }

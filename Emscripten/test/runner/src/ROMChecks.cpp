@@ -47,7 +47,7 @@ void ROMChecks::testRoomPageSaysWhichROMsItCannotFetch(Report& report) const {
 void ROMChecks::testRoomPageHidesWherePacksAndPROMsComeFromWhenThereAreNone(Report& report) const {
   const Room room(_tests, RoomWithOwnROMs::QUERY, RoomWithOwnROMs::served());
   room.statusOnceSettled();
-  const JSON shown = room.page().evaluate("() => ({ info: document.getElementById('roomInfo').checkVisibility(), origins: document.getElementById('roomOrigins').checkVisibility() })");
+  const JSON shown = room.page().evaluate("() => ({ info: document.getElementById('roomDescription').checkVisibility(), origins: document.getElementById('roomOrigins').checkVisibility() })");
   report.check("room: the panel says nothing of where packs and PROMs come from when the Altos have none of them", shown == JSON::object({ { "info", true }, { "origins", false } }), shown.stringify());
 }
 
@@ -55,8 +55,8 @@ void ROMChecks::testRoomPageOfOneDemoOpensItAndOffersNothingElse(Report& report)
   const Room room(_tests, "", RoomWithOwnROMs::servedAsTheOnlyDemo(_tests.build()));
   const JSON status = room.statusOnceSettled();
   report.check("room: a page that names its only demo opens it, with no room in the address", status == JSON("Running."), status.stringify());
-  const JSON shown = room.page().evaluate("() => ['roomLobby', 'roomSave', 'roomStory', 'roomUse', 'roomPause', 'roomInfo'].filter(id => { const part = document.getElementById(id); part.hidden = false; return part.checkVisibility(); })");
-  report.check("room: a page of only one demo offers no Lobby, no snapshot to open there, no Encyclopedia and no help on the other demos", shown == JSON::parse(R"json(["roomPause", "roomInfo"])json"), shown.stringify());
+  const JSON shown = room.page().evaluate("() => ['roomLobby', 'roomSave', 'roomStory', 'roomUse', 'roomPause', 'roomDescription'].filter(id => { const part = document.getElementById(id); part.hidden = false; return part.checkVisibility(); })");
+  report.check("room: a page of only one demo offers no Lobby, no snapshot to open there, no Encyclopedia and no help on the other demos", shown == JSON::parse(R"json(["roomPause", "roomDescription"])json"), shown.stringify());
   const std::vector<std::string> requests = room.page().requests();
   const bool asked = std::any_of(requests.begin(), requests.end(), [](const std::string& request) { return request.find("using-interim") != std::string::npos; });
   report.check("room: a page of only one demo does not fetch the help on the other demos", !asked, BrowserTests::json(requests));

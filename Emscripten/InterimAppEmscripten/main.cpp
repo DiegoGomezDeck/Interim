@@ -727,6 +727,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("credits", &Credits_Emscripten::credits);
   emscripten::function("origins", &Origins_Emscripten::origins);
   emscripten::function("helpSections", &HelpText_Emscripten::sections);
+  emscripten::function("helpDescription", &HelpText_Emscripten::description);
   emscripten::function("helpHTML", &HelpText_Emscripten::html);
   emscripten::function("showMarkedText", &MarkedTextElement_Emscripten::show);
   emscripten::class_<PageLog_Emscripten>("PageLog")

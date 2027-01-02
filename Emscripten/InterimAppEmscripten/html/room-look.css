@@ -44,11 +44,9 @@ html:not([data-border="none"]) .altoTitle.turned { box-shadow: 0 0 0 2px var(--b
 .part.grows[open] { flex: 1 0 200px; }
 .part.grows > .partBody { position: absolute; inset: 44px 0 0; overflow-y: auto; scrollbar-width: thin; }
 
-#roomInfo > .partBody { max-height: 40vh; overflow-y: auto; }
-#roomInfo p:last-of-type { margin-bottom: 0; }
+#roomDescription > .partBody { max-height: 40vh; overflow-y: auto; }
+#roomDescription > .partBody > p:last-of-type { margin-bottom: 0; }
 #roomBackgroundCredit { margin-top: 8px; color: var(--veil-muted); font-size: 13px; }
-#roomOrigins { color: var(--veil-muted); font-size: 13px; line-height: 18px; }
-#roomOrigins > summary { min-height: 28px; line-height: 28px; font-weight: 600; cursor: pointer; }
 #roomSnapshot { border-bottom: 1px solid var(--veil-line); background: var(--veil-title); }
 
 .switch { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; cursor: pointer; }
@@ -189,5 +187,5 @@ html:not([data-border="none"]) .altoTitle.turned { box-shadow: 0 0 0 2px var(--b
   .altoCard .parts { flex: none; overflow: visible; }
   .part.grows[open] { flex: none; }
   .part.grows > .partBody { position: static; }
-  #roomInfo > .partBody { max-height: none; }
+  #roomDescription > .partBody { max-height: none; }
 }

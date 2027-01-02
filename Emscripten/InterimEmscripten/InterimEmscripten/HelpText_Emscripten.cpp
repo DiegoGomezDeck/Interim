@@ -19,6 +19,10 @@ HelpText HelpText_Emscripten::whole(const std::string& fragment, const val& sect
   return text.with(contents);
 }
 
+std::string HelpText_Emscripten::description(const std::string& fragment, const val& sections) {
+  return whole(fragment, sections).description().html({});
+}
+
 std::string HelpText_Emscripten::html(const std::string& fragment, const val& sections, const val& labels) {
   return whole(fragment, sections).html(emscripten::vecFromJSArray<std::string>(labels));
 }

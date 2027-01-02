@@ -24,7 +24,7 @@ TurnGuide_Emscripten::TurnGuide_Emscripten() :
 }
 
 TurnGuide_Emscripten::TurnGuide_Emscripten(const std::string& fragment, const val& sections, const val& labels, const val& commands, const std::string& snapshotFile) :
-  _turns(HelpText_Emscripten::whole(fragment, sections).startedFrom(snapshotFile).turns(emscripten::vecFromJSArray<std::string>(labels))),
+  _turns(HelpText_Emscripten::whole(fragment, sections).withoutDescription().startedFrom(snapshotFile).turns(emscripten::vecFromJSArray<std::string>(labels))),
   _moreCommands(moreCommandsOf(_turns.whole(), commands)),
   _cardCommands(moreCommandsOf(_turns.inTheCards(), commands)),
   _current(_turns.order())

@@ -275,10 +275,11 @@
           </div>
         </header>
         <div class="parts">
-          <details id="roomInfo" class="part" open hidden>
-            <summary><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg><span class="partName">Info</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
-            <div class="partBody helpPanelPart">
+          <details id="roomDescription" class="part" open hidden>
+            <summary><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg><span class="partName">Description</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
+            <div class="partBody helpPanelPart helpText">
               <p id="roomPanelDescription"></p>
+              <div id="roomDescriptionText" class="descriptionText"></div>
               <p id="roomBackgroundCredit"></p>
               <details id="roomOrigins">
                 <summary>Packs and PROMs</summary>
@@ -1358,11 +1359,11 @@
 
       function showTheRoom(url, plan) {
         Module.showMarkedText(document.getElementById("roomPanelDescription"), plan.description);
-        document.getElementById("roomInfo").hidden = false;
+        document.getElementById("roomDescription").hidden = false;
         document.getElementById("roomHelp").hidden = false;
         document.getElementById("roomOrigins").hidden = plan.origins.length === 0;
         OriginsList(document.getElementById("roomOriginsList")).show(plan.origins);
-        help.show(url, plan.labels, plan.help, machineRuns.map(function(run) { return run.commands; }), startedFrom.file).then(takeTheHelp);
+        help.show(url, plan.labels, plan.help, machineRuns.map(function(run) { return run.commands; }), startedFrom.file, document.getElementById("roomDescriptionText")).then(takeTheHelp);
       }
 
       function offerTheStoryOf(plan) {
@@ -1738,7 +1739,7 @@
       window.interimSoundSamples = {};
       window.interimHardwareNoises = {};
 
-      document.getElementById("roomInfo").open = !SMALL_PAGE.matches;
+      document.getElementById("roomDescription").open = !SMALL_PAGE.matches;
       PartsMotion(document.getElementById("roomPage"));
       showThePanel(ROOM_BESIDE_THE_PANEL.matches);
       Promise.all([Isolation.settle(), Entrance.entered]).then(openTheRoomAsked);

@@ -52,10 +52,13 @@ function HelpPanel(element, typeOnTheAlto, goToTheTurn) {
     return guide;
   }
 
-  function show(url, labels, ownHelp, commands, snapshotFile) {
+  function show(url, labels, ownHelp, commands, snapshotFile, description) {
     Module.showMarkedText(element, ownHelp);
     return fetchHelpOf(DEMO_FILE.exec(url)).then(function(fragment) {
-      return fetchSections(Module.helpSections(fragment)).then(function(sections) { return showTurns(fragment, sections, labels, commands, snapshotFile); });
+      return fetchSections(Module.helpSections(fragment)).then(function(sections) {
+        description.innerHTML = Module.helpDescription(fragment, sections);
+        return showTurns(fragment, sections, labels, commands, snapshotFile);
+      });
     }).catch(function() { return new Module.TurnGuide(); });
   }
 

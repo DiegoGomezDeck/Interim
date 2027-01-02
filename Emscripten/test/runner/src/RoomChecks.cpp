@@ -671,7 +671,7 @@ void RoomChecks::testRoomPanelSaysWhereThePacksAndPROMsOfTheRoomComeFrom(Report&
                shown == JSON::parse(R"json({"summary":"Packs and PROMs","folded":true,"origins":[["gypsy.dsk","Computer History Museum: PARC archive","_blank"],["games.dsk","ContrAlto 2","_blank"],["PROMs of the Alto I","ContrAlto 2","_blank"],["PROMs of the Alto II XM","ContrAlto 2","_blank"]]})json"), shown.stringify());
   page.page().click("#roomOrigins summary");
   const JSON open = page.page().evaluate("() => ({ help: document.getElementById('roomHelp').open, account: document.querySelector('#roomOriginsList .account, #roomOriginsList li').checkVisibility() })");
-  report.check("room: where the packs come from unfolds inside Info, with Help still open", open == JSON::object({ { "help", true }, { "account", true } }), open.stringify());
+  report.check("room: where the packs come from unfolds inside Description, with Help still open", open == JSON::object({ { "help", true }, { "account", true } }), open.stringify());
   page.checkNoPageErrors(report);
 }
 
@@ -968,8 +968,8 @@ void RoomChecks::testRoomPageShowsTheHelpOfTheRoom(Report& report) const {
   const Room room(_tests, Room::TWO_STATIONS_ROOM);
   room.statusOnceSettled();
   const JSON shown = room.page().evaluate(SHOWN_ROOM_PANEL);
-  report.check("room: the panel has the name of the room and three parts, Info with its description, Help and Using Interim",
-               shown["shown"] == JSON(true) && shown["parts"] == JSON::array({ "Info", "Help", "Using Interim" }) && shown["name"] == given["name"] && shown["description"] == JSON(withoutBackquotes(given["description"].asString())), shown.stringify());
+  report.check("room: the panel has the name of the room and three parts, Description, Help and Using Interim",
+               shown["shown"] == JSON(true) && shown["parts"] == JSON::array({ "Description", "Help", "Using Interim" }) && shown["name"] == given["name"] && shown["description"] == JSON(withoutBackquotes(given["description"].asString())), shown.stringify());
   report.check("room: the panel shows the turns of help/rooms/two-stations.html, each with a button that names its Alto", shown["turns"] == JSON::array({ labels[0], labels[1], labels[0] }), shown.stringify());
   room.page().click("#roomGuide > ol > li:nth-child(3) button.turn");
   const JSON typed = room.page().evaluate("() => Array.from(document.querySelectorAll('#altoCard0 .steps button.type:enabled')).map(button => button.dataset.typed)");
