@@ -70,6 +70,8 @@ C++ unit tests of Interim (`cpp/Interim`), of the runs every host shares (`cpp/I
   And `MicrocodeMemoryRefreshTest`, which runs each of them for 512 ticks and checks that no row of the memory chips waits more than 2 milliseconds for its refresh.
 - `src/acceptance/AltoIISieveTest.cpp`: runs our microcode of the sieve of Eratosthenes, from `resources/roms/sieve/`, with no disk and no Xerox material, so it always runs. The sieve must be
   that of a reference in C++, with 78,498 primes, the screen must show it, also while it works, and the ticks it counts must be the emulator's cycles.
+- `src/acceptance/AltoIIPiTest.cpp`: runs our microcode of pi, from `resources/roms/pi/`, with no disk and no Xerox material, so it always runs. Its 2,035 decimals, in memory and on the screen, must be
+  those of a reference in C++ that uses another formula, and while it sums no dot may be out of the picture.
 - `src/acceptance/AltoIIMicrocodeSourcesTest.cpp`: assembles Xerox's own sources of the Alto II's microcode with `MuAssembler`, and compares every bit with the PROM images. Skipped when the sources or the images are absent.
 - `src/acceptance/AltoFileListingDisksTest.cpp`: lists the files of xmsmall.dsk and games.dsk as `./dsk-ls.sh` does
   (`AltoFileListing` over `cpp/Interim/filesystem/`), skipped when the packs are absent.

@@ -155,6 +155,7 @@ the C++ tests, nor the Java desktop, which compiles the Java SDK as it is commit
 | `java/InterimJavaDesktop` | The Java desktop: a window in Swing on the Java SDK, with the Lobby, the rooms, their sound, the printed sheets and the snapshots, and its JUnit tests |
 | `java/InterimBabel` | The Babel conversion for Interim |
 | [`microcode/sieve`](microcode/sieve/README.md) | Microcode of our own for the Alto II: the sieve of Eratosthenes, with no disk and no Xerox software |
+| [`microcode/pi`](microcode/pi/README.md) | The same, for 2,035 decimals of pi |
 | [`resources`](resources/README.md) | The run and room files every host reads; the PROM images of our own microcode; and the ROMs, disks and archives, fetched locally, never in git |
 | [`recoveries`](recoveries/README.md) | The recipes that bring software of Xerox PARC back to life, for any emulator. They use nothing outside their folder |
 | [`models`](models/README.md) | The Alto II in 3D, outside and inside, and its printers, the HyType and the Dover, to scale, and the program that builds them. [Turn it in your browser](https://diegogomezdeck.github.io/Interim/alto-3d/) |

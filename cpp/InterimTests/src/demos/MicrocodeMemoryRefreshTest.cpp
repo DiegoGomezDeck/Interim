@@ -114,7 +114,7 @@ static long long longestTicksWithoutRefresh(const std::vector<Refresh>& refreshe
 }
 
 TEST_CASE("The microcode of our own refreshes each of the 128 rows within 2 milliseconds, be the row bits 8-14 or bits 1-7 of the address, also when the address wraps") {
-  for (const std::string microcode : { "sieve" }) {
+  for (const std::string microcode : { "pi", "sieve" }) {
     CAPTURE(microcode);
     const std::vector<Refresh> refreshes = refreshesOf(microcode);
     REQUIRE(!refreshes.empty());

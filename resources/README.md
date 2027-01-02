@@ -2,7 +2,7 @@
 
 The run files (`runs/`) and the room files (`rooms/`), which the web and the iOS app share, are ours and are in git: see
 "Runs" and "Rooms" in `Emscripten/README.md`. So are their help texts (`help/`), which say how to do each demo, and the ROM images written for Interim (`roms/`), a
-folder for each, with nothing of Xerox, which a run or a machine of a room names with its `roms`: `./assemble-microcode.sh` makes those of `roms/sieve/` of [`microcode/sieve`](../microcode/sieve/README.md). In git too, but
+folder for each, with nothing of Xerox, which a run or a machine of a room names with its `roms`: `./assemble-microcode.sh` makes those of `roms/sieve/` of [`microcode/sieve`](../microcode/sieve/README.md) and those of `roms/pi/` of [`microcode/pi`](../microcode/pi/README.md). In git too, but
 not ours to license, are the pictures of the lobby (`screenshots/`), those of the Encyclopedia (`help/encyclopedia/pictures/`) and two of the images behind the Altos (`backgrounds/`).
 
 The rest is historical Alto material: microcode PROMs, disk images, microcode sources, documents and the CHM and

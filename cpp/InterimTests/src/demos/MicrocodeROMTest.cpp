@@ -29,7 +29,7 @@ static std::string bytesOf(const PROMImages& proms, const std::string& prom) {
 }
 
 TEST_CASE("The PROM images of resources/roms/ are those that ./assemble-microcode.sh makes of the sources of microcode/") {
-  for (const std::string microcode : { "sieve" }) {
+  for (const std::string microcode : { "pi", "sieve" }) {
     CAPTURE(microcode);
     const AssembledPROMs assembled(MicroAssembler::assemble(CommittedMicrocode::source(microcode)));
     const PROMImageFiles committed(CommittedMicrocode::romFolder(microcode));
