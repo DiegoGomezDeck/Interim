@@ -94,6 +94,48 @@ TEST_CASE("HelpPage of a room started from a snapshot shows the label and the he
   CHECK(contains(html, "<h3>Ready &amp; waiting</h3><p>Only <code>&lt;Ftp></code> is left.</p><hr><p>Type <code>"));
 }
 
+static const std::string DESCRIBED = "<section class=\"description\">\n<p>A game.</p>\n<details data-include=\"history\"></details>\n</section>\n<p>Press Start.</p>";
+
+static std::string descriptionOf(const std::string& demo, const std::string& json) {
+  RunFolderFake help;
+  help.add("rooms/game.html", DESCRIBED);
+  help.add("shared/history.html", "<summary>History</summary>");
+  return HelpPage(&help).descriptionOf(RoomJSON::read(demo, json), "rooms/" + demo);
+}
+
+TEST_CASE("HelpPage has the description of a room as a page of its own: that of its JSON, its commands in code, and that of its help text, with its shared sections") {
+  const std::string html = descriptionOf("game.json", R"json({"name": "Game", "description": "With `Ftp` & more", "machines": [{"label": "101", "drive0": null}]})json");
+  CHECK(html.find("<!DOCTYPE html>") == 0);
+  CHECK(contains(html, "<p>With <code>Ftp</code> &amp; more</p><p>A game.</p>\n<details><summary>History</summary></details>"));
+  CHECK_FALSE(contains(html, "Press Start."));
+}
+
+TEST_CASE("HelpPage of a room leaves its description to the page of its own, also from a snapshot that its help does not know") {
+  RunFolderFake help;
+  help.add("rooms/two.html", DESCRIBED);
+  help.add("shared/history.html", "<summary>History</summary>");
+  const Room room = RoomJSON::read("two.json", TWO);
+  for (const char* snapshot : { "", "mine.snapshot" }) {
+    const std::string html = HelpPage(&help, snapshot).of(room, "rooms/two.json");
+    CHECK(contains(html, "Press Start."));
+    CHECK_FALSE(contains(html, "A game."));
+  }
+}
+
+TEST_CASE("HelpPage describes a room without a help text with the description of its JSON alone") {
+  CHECK(contains(descriptionOf("other.json", R"json({"name": "Other", "description": "Two Altos", "machines": [{"label": "101", "drive0": null}]})json"), "<p>Two Altos</p>"));
+}
+
+TEST_CASE("HelpPage ends the description with whose the image of the background is and, folded, where the packs and the PROMs come from, each with its site") {
+  const std::string html = descriptionOf("game.json", R"json({"name": "Game", "backgroundImage": "backgrounds/parc.jpg", "backgroundCredit": "PARC & co, 2006", "machines": [{"label": "101", "drive0": "contralto2/Disks/games.dsk"}]})json");
+  CHECK(contains(html, "<p>PARC &amp; co, 2006</p><details><summary>Packs and PROMs</summary><ul class=\"origins\"><li><div class=\"name\">games.dsk</div><a class=\"site\" href=\"https://"));
+  CHECK(contains(html, ">ContrAlto 2</a><div class=\"account\">The disk image, as it is there.</div></li>"));
+}
+
+TEST_CASE("HelpPage describes a room with no pack, no image and ROMs of its own with no origins") {
+  CHECK_FALSE(contains(descriptionOf("sieve.json", R"json({"roms": "roms/sieve", "drive0": null})json"), "Packs and PROMs"));
+}
+
 static std::string usingInterim() {
   RunFolderFake help;
   help.add("using-interim.html", "<div data-include=\"keyboard\"></div><p class=\"onlyIOS\">Swipe</p>");

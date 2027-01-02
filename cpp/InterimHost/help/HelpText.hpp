@@ -12,6 +12,8 @@ class HelpText {
 private:
   static const std::string INCLUDE;
   static const std::string INCLUDE_END;
+  static const std::string DESCRIPTION;
+  static const std::string DESCRIPTION_END;
 
   const std::string _fragment;
 
@@ -23,6 +25,10 @@ public:
   std::vector<std::string> sections() const;
 
   HelpText with(const std::map<std::string, std::string>& sections) const;
+
+  HelpText description() const;
+
+  HelpText withoutDescription() const;
 
   HelpText startedFrom(const std::string& snapshotFile) const;
 

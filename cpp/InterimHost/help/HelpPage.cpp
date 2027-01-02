@@ -2,6 +2,7 @@
 
 #include "SharedConversions.hpp"
 #include "TextPrefix.hpp"
+#include "credits/Origins.hpp"
 #include "help/HelpHTML.hpp"
 #include "help/MoreCommands.hpp"
 #include "panels/MarkedText.hpp"
@@ -94,6 +95,35 @@ std::string HelpPage::of(const Room& room, const std::string& demo, const NamedS
   return HEAD + helpOf(snapshot) + paragraphOf(notes) + "<hr>" + fragmentOf(room, demo) + TAIL;
 }
 
+std::string HelpPage::descriptionOf(const Room& room, const std::string& demo) const {
+  return HEAD + paragraphOf(room.description()) + descriptionIn(demo) + "<p>" + HelpHTML::escaped(room.background().credit()) + "</p>" + originsOf(room) + TAIL;
+}
+
+std::string HelpPage::descriptionIn(const std::string& demo) const {
+  try {
+    return wholeTextOf(fileOf(demo)).description().html({});
+  }
+  catch (const std::runtime_error&) {
+    return "";
+  }
+}
+
+std::string HelpPage::fileOf(const std::string& demo) const {
+  return _help->text(TextPrefix::upTo(demo, demo.rfind('.')) + TEXT_EXTENSION);
+}
+
+std::string HelpPage::originsOf(const Room& room) {
+  std::string items = "";
+  for (const Origin& origin : Origins::of(room)) {
+    items += itemOf(origin);
+  }
+  return items.empty() ? "" : "<details><summary>Packs and PROMs</summary><ul class=\"origins\">" + items + "</ul></details>";
+}
+
+std::string HelpPage::itemOf(const Origin& origin) {
+  return "<li><div class=\"name\">" + HelpHTML::escaped(origin.name()) + "</div><a class=\"site\" href=\"" + HelpHTML::escaped(origin.link()) + "\">" + HelpHTML::escaped(origin.site()) + "</a><div class=\"account\">" + HelpHTML::escaped(origin.account()) + "</div></li>";
+}
+
 std::string HelpPage::usingInterim() const {
   return pageOf(USING_INTERIM);
 }
@@ -134,7 +164,7 @@ std::string HelpPage::fragmentOf(const Room& room, const std::string& demo) cons
 }
 
 HelpTurns HelpPage::turnsOf(const Room& room, const std::string& demo) const {
-  return wholeTextOf(_help->text(TextPrefix::upTo(demo, demo.rfind('.')) + TEXT_EXTENSION)).startedFrom(_snapshotFile).turns(labelsOf(room));
+  return wholeTextOf(fileOf(demo)).withoutDescription().startedFrom(_snapshotFile).turns(labelsOf(room));
 }
 
 std::string HelpPage::stepsOf(const Room& room, const std::string& demo, int turn) const {

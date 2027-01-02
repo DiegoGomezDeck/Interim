@@ -4,6 +4,7 @@
 #include "NamedSnapshot.hpp"
 #include "Room.hpp"
 #include "RunFolder.hpp"
+#include "credits/Origin.hpp"
 #include "help/HelpText.hpp"
 #include "help/HelpTurns.hpp"
 #include "help/SnapshotNotes.hpp"
@@ -29,6 +30,10 @@ private:
 
   std::string fragmentOf(const Room& room, const std::string& demo) const;
 
+  std::string descriptionIn(const std::string& demo) const;
+
+  std::string fileOf(const std::string& demo) const;
+
   std::string pageOf(const std::string& name) const;
 
   static std::string missingCommandsOf(const Room& room, int machine, const std::string& told);
@@ -45,6 +50,10 @@ private:
 
   static std::string paragraphOf(const std::string& marked);
 
+  static std::string originsOf(const Room& room);
+
+  static std::string itemOf(const Origin& origin);
+
   static std::vector<std::string> labelsOf(const Room& room);
 
 public:
@@ -55,6 +64,8 @@ public:
   std::string of(const Room& room, const std::string& demo) const;
 
   std::string of(const Room& room, const std::string& demo, const NamedSnapshot& snapshot, const SnapshotNotes& notes) const;
+
+  std::string descriptionOf(const Room& room, const std::string& demo) const;
 
   HelpTurns turnsOf(const Room& room, const std::string& demo) const;
 

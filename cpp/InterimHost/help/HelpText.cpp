@@ -5,8 +5,10 @@
 #include "help/TextScanner.hpp"
 
 
-const std::string HelpText::INCLUDE     = " data-include=\"";
-const std::string HelpText::INCLUDE_END = "\">";
+const std::string HelpText::INCLUDE         = " data-include=\"";
+const std::string HelpText::INCLUDE_END     = "\">";
+const std::string HelpText::DESCRIPTION     = "<section class=\"description\">\n";
+const std::string HelpText::DESCRIPTION_END = "</section>\n";
 
 HelpText::HelpText(const std::string& fragment) :
   _fragment(fragment)
@@ -45,6 +47,17 @@ HelpText HelpText::with(const std::map<std::string, std::string>& sections) cons
     whole += scanner.upTo(INCLUDE);
   }
   return HelpText(whole);
+}
+
+HelpText HelpText::description() const {
+  TextScanner scanner(_fragment);
+  return HelpText(scanner.skip(DESCRIPTION) ? scanner.upTo(DESCRIPTION_END) : "");
+}
+
+HelpText HelpText::withoutDescription() const {
+  const bool   isDescribed = TextScanner(_fragment).skip(DESCRIPTION);
+  const size_t help        = isDescribed ? _fragment.find(DESCRIPTION_END) + DESCRIPTION_END.size() : 0;
+  return HelpText(_fragment.substr(help));
 }
 
 HelpText HelpText::startedFrom(const std::string& snapshotFile) const {

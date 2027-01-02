@@ -72,3 +72,15 @@ TEST_CASE("HelpText of a snapshot has only the steps left in it, and one of no s
   CHECK(text.startedFrom("ready").html(ONE_ALTO).find("<ol>\n  <li>\n  </li>\n</ol>") == 0);
   CHECK(text.startedFrom("").html(ONE_ALTO) == "<ol>\n  <li>\n  </li>\n  <li>\n  </li>\n</ol>");
 }
+
+static const std::string DESCRIBED = "<section class=\"description\">\n<p>A game.</p>\n<details data-include=\"history\"></details>\n</section>\n<ol>\n  <li>\n  </li>\n</ol>";
+
+TEST_CASE("HelpText tells its description, which says what the demo is, apart from the help, which says how to use it") {
+  CHECK(HelpText(DESCRIBED).description().html(ONE_ALTO) == "<p>A game.</p>\n<details data-include=\"history\"></details>\n");
+  CHECK(HelpText(DESCRIBED).withoutDescription().html(ONE_ALTO) == "<ol>\n  <li>\n  </li>\n</ol>");
+}
+
+TEST_CASE("HelpText with no description is all help") {
+  CHECK(HelpText("<p>Press <kbd>Esc</kbd>.</p>").description().html(ONE_ALTO).empty());
+  CHECK(HelpText("<p>Press <kbd>Esc</kbd>.</p>").withoutDescription().html(ONE_ALTO) == "<p>Press <kbd>Esc</kbd>.</p>");
+}
