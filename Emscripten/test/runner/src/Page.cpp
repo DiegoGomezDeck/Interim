@@ -91,14 +91,31 @@ const std::string Page::PAGE_HOOKS = R"((() => {
     };
   };
   window.interimWorkers = [];
+  window.interimLanes   = [];
   const NativeWorker = window.Worker;
   window.Worker = class extends NativeWorker {
     constructor(url, ...options) {
       super(url, ...options);
       window.interimWorkers.push(new URL(url, location.href).pathname);
+      const lane = { sent: [], heard: {} };
+      window.interimLanes.push(lane);
+      this.interimLane = lane;
+      this.addEventListener('message', ({ data }) => { lane.heard[data.kind] = (lane.heard[data.kind] || 0) + 1; });
+    }
+    postMessage(message, ...transfer) {
+      if (!['frame', 'mouseMoved'].includes(message.kind)) {
+        this.interimLane.sent.push(message.kind);
+      }
+      return super.postMessage(message, ...transfer);
     }
   };
 })();)";
+
+const std::string Page::LANES = R"js(() => ({
+  millis: Math.round(performance.now()),
+  cycles: typeof Module === 'undefined' || !Module.roomCycles ? [] : Array.from(document.querySelectorAll('#roomScreens canvas')).map((canvas, machine) => Module.roomCycles(machine)),
+  lanes:  window.interimLanes
+}))js";
 
 const std::string Page::ASK_FOR_THE_SETUP = "() => { window.interimAsksForTheSetup = true; }";
 
@@ -167,7 +184,7 @@ JSON Page::evaluate(const std::string& function, const JSON& argument) const {
   return value.isNull() ? value : JSON::parse(value.asString());
 }
 
-JSON Page::waitForFunction(const std::string& function, const JSON& argument, int timeoutMillis) const {
+JSON Page::poll(const std::string& function, const JSON& argument, int timeoutMillis) const {
   const std::string script = "const predicate = (" + function + R"();
 const argument  = arguments[0];
 const until     = performance.now() + arguments[1];
@@ -199,7 +216,7 @@ return new Promise((resolve, reject) => {
     try {
       const JSON polled = execute(script, JSON::array({ argument, static_cast<long long>(std::min<long long>(left, SLICE_MILLIS)) }));
       if (!polled.isNull()) {
-        return polled["value"];
+        return polled;
       }
     }
     catch (const std::exception& error) {
@@ -209,13 +226,31 @@ return new Promise((resolve, reject) => {
       std::this_thread::sleep_for(std::chrono::milliseconds(POLL_MILLIS));
     }
   }
-  throw std::runtime_error("page.waitForFunction: Timeout " + std::to_string(timeoutMillis) + "ms exceeded.");
+  return JSON();
+}
+
+JSON Page::waitForFunction(const std::string& function, const JSON& argument, int timeoutMillis) const {
+  const JSON answer = poll(function, argument, timeoutMillis);
+  if (answer.isNull()) {
+    throw std::runtime_error("page.waitForFunction: Timeout " + std::to_string(timeoutMillis) + "ms exceeded. It waited for " + function + "; then the page had " + twoLooksAtTheLanes());
+  }
+  return answer["value"];
+}
+
+std::string Page::twoLooksAtTheLanes() const {
+  try {
+    const std::string first = evaluate(LANES).stringify();
+    waitForTimeout(BETWEEN_LOOKS_MILLIS);
+    return first + ", and later " + evaluate(LANES).stringify();
+  }
+  catch (const std::exception& error) {
+    return std::string("no answer: ") + error.what();
+  }
 }
 
 bool Page::waitedForFunction(const std::string& function, const JSON& argument, int timeoutMillis) const {
   try {
-    waitForFunction(function, argument, timeoutMillis);
-    return true;
+    return !poll(function, argument, timeoutMillis).isNull();
   }
   catch (const std::exception&) {
     return false;

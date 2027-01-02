@@ -36,13 +36,15 @@ public:
 private:
   static const std::string PAGE_HOOKS;
   static const std::string SKIP_SETUP;
+  static const std::string LANES;
   static const std::string CLICK_POINT;
-  static const int         POLL_MILLIS         = 100;
-  static const int         SLICE_MILLIS        = 2000;
-  static const int         NETWORK_IDLE_MILLIS = 500;
-  static const int         FILE_CHOOSER_MILLIS = 5000;
-  static const int         DOWNLOAD_MILLIS     = 5000;
-  static const int         PAGE_LOAD_MILLIS    = 300000;
+  static const int         POLL_MILLIS          = 100;
+  static const int         SLICE_MILLIS         = 2000;
+  static const int         NETWORK_IDLE_MILLIS  = 500;
+  static const int         FILE_CHOOSER_MILLIS  = 5000;
+  static const int         DOWNLOAD_MILLIS      = 5000;
+  static const int         PAGE_LOAD_MILLIS     = 300000;
+  static const int         BETWEEN_LOOKS_MILLIS = 1000;
 
   TestSite                          _site;
   TemporaryFolder                   _downloads;
@@ -54,6 +56,10 @@ private:
   JSON devTools(const std::string& command, const JSON& parameters) const;
 
   JSON execute(const std::string& script, const JSON& arguments) const;
+
+  JSON poll(const std::string& function, const JSON& argument, int timeoutMillis) const;
+
+  std::string twoLooksAtTheLanes() const;
 
   void waitUntilActionable(const std::string& selector) const;
 

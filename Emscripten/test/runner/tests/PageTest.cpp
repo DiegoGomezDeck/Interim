@@ -10,11 +10,24 @@
 #include <algorithm>
 #include <filesystem>
 #include <mutex>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
 
 namespace {
+  const std::string LANES = R"json({"cycles":[7,0],"lanes":[{"sent":["start","powerOn"],"heard":{"started":1}}]})json";
+
+  std::string failureOfWaitingFor(const Page& page, const std::string& function) {
+    try {
+      page.waitForFunction(function, JSON(), 1);
+      return "";
+    }
+    catch (const std::runtime_error& failure) {
+      return failure.what();
+    }
+  }
+
   class FakeChrome : public BrowserDriver {
   private:
     std::mutex               _mutex;
@@ -32,6 +45,12 @@ namespace {
       }
       if (expression.find("interimClick.end()") != std::string::npos) {
         return JSON::object({ { "value", "true" } });
+      }
+      if (expression.find("interimLanes") != std::string::npos) {
+        return JSON::object({ { "value", LANES } });
+      }
+      if (expression.find("const predicate = (() => false)") != std::string::npos) {
+        return JSON::object({ { "value", JSON() } });
       }
       if (expression.find("JSON.stringify(value)") != std::string::npos) {
         return JSON::object({ { "value", R"json({"x":1,"y":1,"ready":true,"multiple":false,"accept":".dsk"})json" } });
@@ -118,4 +137,19 @@ TEST_CASE("Page hands the browser a copy of each file chosen, with its name and 
   CHECK(chrome.filesThereAtTheEnd());
   CHECK_FALSE(std::filesystem::exists(chosen[0]));
   CHECK_FALSE(std::filesystem::exists(chosen[1]));
+}
+
+TEST_CASE("Page tells, when a wait ends in vain, what it waited for and two looks at the cycles of each Alto and at the messages that its lanes were sent and sent back") {
+  const TemporaryFolder computer;
+  FakeChrome            chrome;
+  const Page            page(chrome, TestBuild(computer.path(), computer.path()), Device::window(100, 100));
+  const std::string     failure = failureOfWaitingFor(page, "() => false");
+  CHECK(failure == "page.waitForFunction: Timeout 1ms exceeded. It waited for () => false; then the page had " + LANES + ", and later " + LANES);
+}
+
+TEST_CASE("Page says nothing of a wait that may end in vain") {
+  const TemporaryFolder computer;
+  FakeChrome            chrome;
+  const Page            page(chrome, TestBuild(computer.path(), computer.path()), Device::window(100, 100));
+  CHECK_FALSE(page.waitedForFunction("() => false", JSON(), 1));
 }
