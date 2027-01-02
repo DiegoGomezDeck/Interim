@@ -26,7 +26,7 @@ void ROMChecks::testRoomPageRunsEachAltoWithTheROMsItNames(Report& report) const
   JSON                           shown   = JSON::object({ { "status", status } });
   shown.set("fetched", JSON::parse(BrowserTests::json(fetched)));
   report.check("room: a room whose Altos name ROMs of their own starts with nothing of restricted/ on the server, and fetches the images of each folder of roms/ once", status == JSON("Running.") && fetched == RoomWithOwnROMs::files(), shown.stringify());
-  const bool run = room.page().waitedForFunction("() => [0, 1, 2].every(machine => Module.roomCycles(machine) > 0)", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const bool run = room.page().waitedForFunction("() => [0, 1, 2].every(machine => Module.roomCycles(machine) > 0)", JSON(), App::CYCLES_TIMEOUT_MILLIS);
   report.check("room: every Alto with ROMs of its own runs", run, room.cycles().stringify());
   room.checkNoPageErrors(report);
 }

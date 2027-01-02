@@ -47,7 +47,7 @@ App::Routes IsolationChecks::staticHost(const std::string& attribute) const {
 }
 
 bool IsolationChecks::runs(const Page& page) {
-  return page.waitedForFunction("() => window.interimReady === true && [0, 1, 2].every(machine => Module.roomCycles(machine) > 0)", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  return page.waitedForFunction("() => window.interimReady === true && [0, 1, 2].every(machine => Module.roomCycles(machine) > 0)", JSON(), App::CYCLES_TIMEOUT_MILLIS);
 }
 
 long IsolationChecks::timesFetched(const Page& page, const std::string& file) {
@@ -66,7 +66,7 @@ JSON IsolationChecks::expected(bool isIsolated, bool hasThreads, int timesOpened
 
 void IsolationChecks::checkRoom(Report& report, const std::string& name, const Page& page, const JSON& expected) {
   const JSON room = seen(page);
-  report.check("isolation: " + name, room == expected, room.stringify());
+  report.check("isolation: " + name, room == expected, App::withCycles(room.stringify(), page));
   report.check("isolation: no page errors", page.errors().empty(), BrowserTests::json(page.errors()));
 }
 

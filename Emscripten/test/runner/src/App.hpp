@@ -40,6 +40,7 @@ public:
   static const long long   EXECUTIVE_CYCLE          = 60000000;
   static const int         EXECUTIVE_TIMEOUT_MILLIS = 180000;
   static const int         STATUS_TIMEOUT_MILLIS    = 5000;
+  static const int         CYCLES_TIMEOUT_MILLIS    = 60000;
   static const int         SPEED_TIMEOUT_MILLIS     = 3000;
 
 private:
@@ -105,6 +106,10 @@ public:
   JSON halt() const;
 
   static void waitForTheAnswerOf(const Page& page, int machine);
+
+  static JSON cyclesOf(const Page& page);
+
+  static std::string withCycles(const std::string& got, const Page& page);
 
   static void waitForCycles(const Page& page, int machine, long long cycles, int timeoutMillis);
 

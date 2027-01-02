@@ -92,7 +92,7 @@ void App::chooseThePack(int unit, const std::string& file) const {
 void App::startFromThePackOfDrive0() const {
   openTheCard();
   _page->click("#altoCard0 .startFromPack");
-  _page->waitedForFunction("cycles => Module.roomCycles(0) < cycles", JSON(RESET_CYCLE), STATUS_TIMEOUT_MILLIS);
+  _page->waitedForFunction("cycles => Module.roomCycles(0) < cycles", JSON(RESET_CYCLE), CYCLES_TIMEOUT_MILLIS);
   closeTheCard();
 }
 
@@ -246,6 +246,14 @@ JSON App::halt() const {
 
 void App::waitForTheAnswerOf(const Page& page, int machine) {
   waitForCycles(page, machine, ANSWER_CYCLES, EXECUTIVE_TIMEOUT_MILLIS);
+}
+
+JSON App::cyclesOf(const Page& page) {
+  return page.evaluate("() => Array.from(document.querySelectorAll('#roomScreens canvas')).map((canvas, machine) => Module.roomCycles(machine))");
+}
+
+std::string App::withCycles(const std::string& got, const Page& page) {
+  return got + ", at cycles " + cyclesOf(page).stringify();
 }
 
 void App::waitForCycles(const Page& page, int machine, long long cycles, int timeoutMillis) {

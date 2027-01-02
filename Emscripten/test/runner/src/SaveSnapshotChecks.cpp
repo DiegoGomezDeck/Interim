@@ -74,7 +74,7 @@ JSON SaveSnapshotChecks::openedFromTheLobby(const Page& page, const Page::Downlo
 }
 
 bool SaveSnapshotChecks::isRunningFrom(const Page& page, const JSON& cycles) {
-  return page.waitedForFunction("saved => saved.every((cycles, machine) => Module.roomCycles(machine) > cycles)", cycles, App::STATUS_TIMEOUT_MILLIS);
+  return page.waitedForFunction("saved => saved.every((cycles, machine) => Module.roomCycles(machine) > cycles)", cycles, App::CYCLES_TIMEOUT_MILLIS);
 }
 
 Room SaveSnapshotChecks::threeAltosRunning() const {
@@ -100,14 +100,15 @@ void SaveSnapshotChecks::testRoomPageDownloadsASnapshotThatOpensWithNothingOnThe
   const Page::Download snapshot = room.page().download("#saveDownload");
   const bool           goesOn   = isRunningFrom(room.page(), room.cycles());
   report.check("room: Download gives the snapshot to the browser under the name asked, closes the question, and the Altos go on",
-               snapshot.name == asked["name"].asString() + ".snapshot" && question(room)["shown"] == JSON(false) && goesOn, snapshot.name);
+               snapshot.name == asked["name"].asString() + ".snapshot" && question(room)["shown"] == JSON(false) && goesOn, App::withCycles(snapshot.name, room.page()));
   room.checkNoPageErrors(report);
   const auto page = _tests.newPage();
   page->route("**/restricted/**", Route::notFound());
   page->route("**/rooms/three.json", Route::notFound());
   const JSON opened = openedFromTheLobby(*page, snapshot);
+  const bool runs   = isRunningFrom(*page, cycles);
   report.check("lobby: a snapshot the web saved, of Altos on two lanes, starts every Alto where it was, with neither its room, nor its packs, nor any PROM on the server",
-               opened.stringify() == R"({"status":"Running.","name":"Three"})" && isRunningFrom(*page, cycles), opened.stringify());
+               opened.stringify() == R"({"status":"Running.","name":"Three"})" && runs, App::withCycles(opened.stringify(), *page));
 }
 
 void SaveSnapshotChecks::testRoomPageShowsTheNotesOfWhoeverSavedASnapshot(Report& report) const {
@@ -169,8 +170,9 @@ void SaveSnapshotChecks::testRoomPageLeavesOutOfASnapshotTheDisksAndTheROMs(Repo
   report.check("room: a snapshot saved without its disks and its ROMs is less than half of the whole one", light.bytes.size() * 2 < whole.bytes.size(), JSON::array({ static_cast<int>(light.bytes.size()), static_cast<int>(whole.bytes.size()) }).stringify());
   const auto page   = _tests.newPage();
   const JSON opened = openedFromTheLobby(*page, light);
+  const bool runs   = isRunningFrom(*page, cycles);
   report.check("lobby: a snapshot saved without its disks and its ROMs starts where it was with those of the server",
-               opened.stringify() == R"({"status":"Running.","name":"Three"})" && isRunningFrom(*page, cycles), opened.stringify());
+               opened.stringify() == R"({"status":"Running.","name":"Three"})" && runs, App::withCycles(opened.stringify(), *page));
   const auto without = _tests.newPage();
   without->route("**/restricted/**", Route::notFound());
   const JSON refused = openedFromTheLobby(*without, light);
@@ -192,8 +194,9 @@ void SaveSnapshotChecks::testSnapshotOfAltosWithROMsOfTheirOwnOpensWithThem(Repo
   const auto           bare   = _tests.newPage();
   bare->route("**/roms/**", Route::notFound());
   const JSON opened = openedFromTheLobby(*bare, whole);
+  const bool runs   = isRunningFrom(*bare, cycles);
   report.check("lobby: a snapshot of Altos with ROMs of their own carries them, and opens where the server has none of them",
-               opened.stringify() == R"({"status":"Running.","name":"Own ROMs"})" && RoomWithOwnROMs::romsFetchedBy(*bare).empty() && isRunningFrom(*bare, cycles), opened.stringify());
+               opened.stringify() == R"({"status":"Running.","name":"Own ROMs"})" && RoomWithOwnROMs::romsFetchedBy(*bare).empty() && runs, App::withCycles(opened.stringify(), *bare));
   const auto served = _tests.newPage();
   for (const auto& [glob, route] : RoomWithOwnROMs::servedROMs()) {
     served->route(glob, route);

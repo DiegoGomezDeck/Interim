@@ -139,10 +139,10 @@ void RoomDriveChecks::testCardChangesAPackAndStartsFromIt(Report& report) const 
   report.check("room: Download gives the pack from the computer under its own name", pack.name == "games.dsk" && pack.bytes.size() == games.size() && PackText::of(pack.bytes) != PackText::of(TestSite::readFile(_resources.file(Resources::XMSMALL))), JSON(pack.name).stringify());
   room.saveThePage(_tests.build().output("room-pack-from-the-computer.png"));
   room.page().click("#altoCard0 .startFromPack");
-  const bool restarted = room.page().waitedForFunction("cycles => Module.roomCycles(0) < cycles", JSON(RUNNING_CYCLES), App::STATUS_TIMEOUT_MILLIS);
+  const bool restarted = room.page().waitedForFunction("cycles => Module.roomCycles(0) < cycles", JSON(RUNNING_CYCLES), App::CYCLES_TIMEOUT_MILLIS);
   const bool executive = room.page().waitedForFunction("cycles => Module.roomCycles(0) > cycles || window.interimHalts.length > 0", JSON(App::EXECUTIVE_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
   const JSON halts     = room.page().evaluate("() => window.interimHalts");
-  report.check("room: Start from it starts the Alto again with the pack from the computer, and it runs past its Executive with no halt", restarted && executive && halts.size() == 0, halts.stringify());
+  report.check("room: Start from it starts the Alto again with the pack from the computer, and it runs past its Executive with no halt", restarted && executive && halts.size() == 0, App::withCycles(halts.stringify(), room.page()));
   room.checkNoPageErrors(report);
 }
 
@@ -205,8 +205,8 @@ void RoomDriveChecks::testCardKeepsItsPackWhenTheNewOneIsNotAPack(Report& report
   const JSON drives = room.page().evaluate(DRIVES_OF, JSON(0));
   report.check("room: the card still shows the pack that stayed in the drive", drives[0]["pack"] == JSON("contralto2/Disks/xmsmall.dsk"), drives.stringify());
   const JSON cycles = room.page().evaluate("() => Module.roomCycles(0)");
-  room.page().waitedForFunction("cycles => Module.roomCycles(0) > cycles", cycles, App::STATUS_TIMEOUT_MILLIS);
-  report.check("room: the Alto goes on running with it", room.page().evaluate("() => Module.roomCycles(0)").asNumber() > cycles.asNumber(), cycles.stringify());
+  room.page().waitedForFunction("cycles => Module.roomCycles(0) > cycles", cycles, App::CYCLES_TIMEOUT_MILLIS);
+  report.check("room: the Alto goes on running with it", room.page().evaluate("() => Module.roomCycles(0)").asNumber() > cycles.asNumber(), App::withCycles(cycles.stringify(), room.page()));
   room.checkNoPageErrors(report);
 }
 

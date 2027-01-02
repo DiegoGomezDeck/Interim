@@ -263,10 +263,10 @@ void SnapshotChecks::testRoomPageStartsFromScratchWhenTheUserChoosesIt(Report& r
   room.page().keyDown("Enter");
   room.page().keyUp("Enter");
   const std::string status  = statusOnceNotFetching(room);
-  const bool        running = room.page().waitedForFunction("() => Module.roomCycles(0) > 0 && Module.roomCycles(1) > 0", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const bool        running = room.page().waitedForFunction("() => Module.roomCycles(0) > 0 && Module.roomCycles(1) > 0", JSON(), App::CYCLES_TIMEOUT_MILLIS);
   const JSON        shown   = room.page().evaluate(SHOWN_CHOICE);
   report.check("room: Start from scratch, chosen with the keyboard while a snapshot is still being fetched, starts every Alto of the room in the place of the choice",
-               status == "Running. No pack in drive 0 of Here, There: nothing boots, so the screen stays blank." && running && shown["shown"] == JSON(false) && room.screenBoxes().size() == 2, shown.stringify());
+               status == "Running. No pack in drive 0 of Here, There: nothing boots, so the screen stays blank." && running && shown["shown"] == JSON(false) && room.screenBoxes().size() == 2, App::withCycles(shown.stringify(), room.page()));
   room.page().site().release();
   room.checkNoPageErrors(report);
 }
@@ -279,7 +279,7 @@ void SnapshotChecks::testRoomPageOpensTheSnapshotTheUserChooses(Report& report) 
   choiceOf(room);
   room.page().click(SECOND_START);
   const std::string status = statusOnceNotFetching(room);
-  room.page().waitedForFunction("() => Module.roomCycles(0) > 0 && Module.roomCycles(1) > 0", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  room.page().waitedForFunction("() => Module.roomCycles(0) > 0 && Module.roomCycles(1) > 0", JSON(), App::CYCLES_TIMEOUT_MILLIS);
   const JSON cycles = room.cycles();
   const JSON drawn  = room.page().evaluate("() => document.querySelectorAll('#roomScreens canvas:not(.splash)').length");
   report.check("room: the snapshot chosen starts every Alto of the room where it was saved, not at cycle 0, on the lane it runs in from scratch",
@@ -360,10 +360,10 @@ void SnapshotChecks::testRoomPageOpensASnapshotInTheRoomItCarries(Report& report
                offered["name"] == JSON("Today") && names == JSON::array({ "Alone", "Alto 2" }), names.stringify());
   room.page().click(SECOND_START);
   const std::string status = statusOnceNotFetching(room);
-  const bool        runs   = room.page().waitedForFunction("() => Module.roomCycles(0) > 0 && Module.roomCycles(1) > 0", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const bool        runs   = room.page().waitedForFunction("() => Module.roomCycles(0) > 0 && Module.roomCycles(1) > 0", JSON(), App::CYCLES_TIMEOUT_MILLIS);
   const JSON        shown  = room.page().evaluate(SHOWN_CHOICE);
   report.check("room: a snapshot that carries its room opens in it, with its name and its Altos, though today's room has other hardware",
-               status == "Running." && runs && shown["name"] == JSON("Carried") && room.screenBoxes().size() == 2, status + shown.stringify());
+               status == "Running." && runs && shown["name"] == JSON("Carried") && room.screenBoxes().size() == 2, App::withCycles(status + shown.stringify(), room.page()));
   room.checkNoPageErrors(report);
 }
 
@@ -388,9 +388,9 @@ void SnapshotChecks::testLobbyOpensASnapshotFromTheComputerWithNothingOfItsOnThe
   page->route("**/*.dsk*", Route::notFound());
   page->goTo("/app/index.html");
   const JSON opened = openedFromTheLobby(*page, folder.write("my gateway.snapshot", image.bytes()));
-  const bool runs   = page->waitedForFunction("() => Module.roomCycles(0) > 60000000 && Module.roomCycles(1) > 60000000", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const bool runs   = page->waitedForFunction("() => Module.roomCycles(0) > 60000000 && Module.roomCycles(1) > 60000000", JSON(), App::CYCLES_TIMEOUT_MILLIS);
   report.check("lobby: Open… starts a snapshot of the computer where it was saved, in the room it carries, with neither the room, nor its packs, nor any PROM on the server",
-               opened == JSON::object({ { "status", "Running." }, { "name", "Mine" }, { "address", "?snapshot=my+gateway.snapshot" }, { "screens", 2 } }) && runs, opened.stringify());
+               opened == JSON::object({ { "status", "Running." }, { "name", "Mine" }, { "address", "?snapshot=my+gateway.snapshot" }, { "screens", 2 } }) && runs, App::withCycles(opened.stringify(), *page));
   page->evaluate("() => { document.getElementById('roomStatus').textContent = ''; location.reload(); }");
   page->waitedForFunction("() => document.getElementById('roomStatus') !== null && document.getElementById('roomStatus').textContent === 'Running.'", JSON(), App::STATUS_TIMEOUT_MILLIS);
   report.check("room: a page with a snapshot of the computer, loaded again, starts from it again", page->textContent("#roomStatus") == "Running." && page->textContent("#roomName") == "Mine", page->textContent("#roomStatus"));
@@ -408,10 +408,10 @@ void SnapshotChecks::testRoomPageTakesFromTheServerTheDisksASnapshotDoesNotCarry
   choiceOf(room);
   room.page().click(SECOND_START);
   const std::string status = statusOnceNotFetching(room);
-  const bool        runs   = room.page().waitedForFunction("() => Module.roomCycles(0) > 60000000 && Module.roomCycles(1) > 60000000", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const bool        runs   = room.page().waitedForFunction("() => Module.roomCycles(0) > 60000000 && Module.roomCycles(1) > 60000000", JSON(), App::CYCLES_TIMEOUT_MILLIS);
   const std::string packs  = fetchedOf(room).stringify();
   report.check("room: a snapshot that has only what changed in a disk takes that disk from the server, and no other",
-               status == "Running." && runs && packs.find(GATEWAY_PACK) != std::string::npos && packs.find("diag.dsk") == std::string::npos, status + packs);
+               status == "Running." && runs && packs.find(GATEWAY_PACK) != std::string::npos && packs.find("diag.dsk") == std::string::npos, App::withCycles(status + packs, room.page()));
   room.checkNoPageErrors(report);
   App::Routes changed = served;
   changed.push_back({ "**/" + GATEWAY_PACK, Route::fulfill(200, "application/octet-stream", "x" + gateway.substr(1)) });

@@ -74,7 +74,7 @@ JSON PauseChecks::cyclesOnceStill(const Room& room) {
 }
 
 bool PauseChecks::runsOnFrom(const Room& room, const JSON& before) {
-  return room.page().waitedForFunction("before => before.every((cycles, machine) => Module.roomCycles(machine) > cycles)", before, App::STATUS_TIMEOUT_MILLIS);
+  return room.page().waitedForFunction("before => before.every((cycles, machine) => Module.roomCycles(machine) > cycles)", before, App::CYCLES_TIMEOUT_MILLIS);
 }
 
 void PauseChecks::testPauseStopsEveryAltoAndResumeGoesOn(Report& report) const {
@@ -96,11 +96,12 @@ void PauseChecks::testPauseStopsEveryAltoAndResumeGoesOn(Report& report) const {
   room->page().click("#roomResume");
   const bool goesOn  = runsOnFrom(*room, before);
   const JSON resumed = room->page().evaluate(SHOWN);
-  report.check("room: Resume over the Altos goes on, takes the sign away and gives the keyboard back to them", goesOn && resumed["tile"] == JSON("Pause") && resumed["sign"].isNull() && resumed["keyboard"] == JSON("roomScreens"), resumed.stringify());
+  report.check("room: Resume over the Altos goes on, takes the sign away and gives the keyboard back to them", goesOn && resumed["tile"] == JSON("Pause") && resumed["sign"].isNull() && resumed["keyboard"] == JSON("roomScreens"), App::withCycles(resumed.stringify(), room->page()));
   room->page().click("#roomPause");
   const JSON again   = cyclesOnceStill(*room);
   room->page().click("#roomPause");
-  report.check("room: the tile of the panel resumes a paused room too", runsOnFrom(*room, again) && room->page().evaluate(SHOWN)["sign"].isNull(), again.stringify());
+  const bool onward  = runsOnFrom(*room, again);
+  report.check("room: the tile of the panel resumes a paused room too", onward && room->page().evaluate(SHOWN)["sign"].isNull(), App::withCycles(again.stringify(), room->page()));
   room->checkNoPageErrors(report);
 }
 

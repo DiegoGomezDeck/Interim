@@ -123,8 +123,8 @@ void EntranceChecks::testARoomFetchesNothingToRunBeforeTheVisitorEnters(Report& 
   if (asked) {
     enter(*page);
   }
-  const bool runs = page->waitedForFunction("() => [0, 1, 2].every(machine => Module.roomCycles(machine) > 0)", JSON(), App::STATUS_TIMEOUT_MILLIS);
-  report.check("entrance: the room of the link runs once the visitor enters", asked && runs, page->textContent("#roomStatus"));
+  const bool runs = page->waitedForFunction("() => [0, 1, 2].every(machine => Module.roomCycles(machine) > 0)", JSON(), App::CYCLES_TIMEOUT_MILLIS);
+  report.check("entrance: the room of the link runs once the visitor enters", asked && runs, App::withCycles(page->textContent("#roomStatus"), *page));
   checkNoPageErrors(report, *page);
 }
 

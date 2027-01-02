@@ -16,7 +16,6 @@ const std::string Room::SCREEN_BOXES       = R"js(() => Array.from(document.quer
   const box = canvas.getBoundingClientRect();
   return { id: canvas.id, size: canvas.width + 'x' + canvas.height, x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) };
 }))js";
-const std::string Room::CYCLES             = "() => Array.from(document.querySelectorAll('#roomScreens canvas')).map((canvas, machine) => Module.roomCycles(machine))";
 const std::string Room::MUSIC_XMSMALL_FILE = "**/rooms/music-xmsmall.json";
 
 Room::Room(const BrowserTests& tests, const std::string& query, const App::Routes& routes, const App::InitScripts& initScripts, const Device& device) :
@@ -47,11 +46,11 @@ JSON Room::screenBoxes() const {
 }
 
 JSON Room::cycles() const {
-  return _page->evaluate(CYCLES);
+  return App::cyclesOf(*_page);
 }
 
 bool Room::runsAtOnePaceAfter(const JSON& cycles) const {
-  return _page->waitedForFunction("cycles => Module.roomCycles(0) > cycles && Math.abs(Module.roomCycles(0) - Module.roomCycles(1)) < Module.roomCycles(0) / 1000", cycles[0], App::STATUS_TIMEOUT_MILLIS);
+  return _page->waitedForFunction("cycles => Module.roomCycles(0) > cycles && Math.abs(Module.roomCycles(0) - Module.roomCycles(1)) < Module.roomCycles(0) / 1000", cycles[0], App::CYCLES_TIMEOUT_MILLIS);
 }
 
 void Room::openSetup() const {

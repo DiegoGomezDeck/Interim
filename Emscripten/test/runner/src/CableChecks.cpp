@@ -61,7 +61,7 @@ void CableChecks::testRoomPageRunsTheAltosOnItsCableInThreads(Report& report) co
     return;
   }
   const Room room(_tests, Room::TWO_STATIONS_ROOM);
-  report.check("room: a page isolated from other origins runs the Altos on the room's cable with the wasm that has threads, at one pace", runsItsCable(room, true), BrowserTests::json(room.page().requests()));
+  report.check("room: a page isolated from other origins runs the Altos on the room's cable with the wasm that has threads, at one pace", runsItsCable(room, true), App::withCycles(BrowserTests::json(room.page().requests()), room.page()));
   room.checkNoPageErrors(report);
 }
 
@@ -71,14 +71,14 @@ void CableChecks::testRoomPageRunsItsCableWithoutThreads(Report& report) const {
     return;
   }
   const Room notIsolated(_tests, Room::TWO_STATIONS_ROOM, { { "**/room.html**", Route::withoutIsolation() } });
-  report.check("room: a page that its server does not isolate from other origins runs the Altos on the room's cable in turns, with the wasm that has no threads", runsItsCable(notIsolated, false), BrowserTests::json(notIsolated.page().requests()));
+  report.check("room: a page that its server does not isolate from other origins runs the Altos on the room's cable in turns, with the wasm that has no threads", runsItsCable(notIsolated, false), App::withCycles(BrowserTests::json(notIsolated.page().requests()), notIsolated.page()));
   notIsolated.checkNoPageErrors(report);
   const Room noSharing(_tests, Room::TWO_STATIONS_ROOM, {}, { { "() => { delete window.SharedArrayBuffer; }", JSON() } });
-  report.check("room: a browser that isolates the page but shares no memory, as WebKitGTK, runs the Altos on the room's cable in turns, with the wasm that has no threads", runsItsCable(noSharing, false), BrowserTests::json(noSharing.page().requests()));
+  report.check("room: a browser that isolates the page but shares no memory, as WebKitGTK, runs the Altos on the room's cable in turns, with the wasm that has no threads", runsItsCable(noSharing, false), App::withCycles(BrowserTests::json(noSharing.page().requests()), noSharing.page()));
   noSharing.checkNoPageErrors(report);
   const Room noMemory(_tests, Room::TWO_STATIONS_ROOM, { { "**/InterimAppEmscriptenThreads.js", Route::fulfill(200, "text/javascript", "throw new RangeError('no shared memory');") } });
   noMemory.statusOnceSettled();
-  const bool runs = noMemory.page().waitedForFunction("() => Module.roomCycles(0) > 0", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const bool runs = noMemory.page().waitedForFunction("() => Module.roomCycles(0) > 0", JSON(), App::CYCLES_TIMEOUT_MILLIS);
   report.check("room: where the wasm with threads does not start, as in a browser short of shared memory, the Altos on the cable run in turns with the other", runs, noMemory.cycles().stringify());
   noMemory.checkNoPageErrors(report);
 }

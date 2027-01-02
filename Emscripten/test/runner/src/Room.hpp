@@ -25,7 +25,6 @@ public:
 
 private:
   static const std::string SCREEN_BOXES;
-  static const std::string CYCLES;
   static const std::string MUSIC_XMSMALL_FILE;
 
   std::unique_ptr<Page> _page;

@@ -313,8 +313,8 @@ void SetupChecks::testSnapshotShowsItsScreensBehindSetup(Report& report) const {
   room.saveThePage(_tests.build().output("setup-snapshot.png"));
   report.check("setup: a snapshot shows its screens, dimmed, behind Setup, and nothing runs", screens == JSON::array({ true, true }) && !shown["start"].asString().empty() && hasStartedNothing(room), JSON::array({ screens, shown }).stringify());
   room.page().click("#setupGo");
-  const bool runs = room.page().waitedForFunction("() => Module.roomCycles(0) > 0 && Module.roomCycles(1) > 0 && document.querySelector('#roomScreens > canvas').checkVisibility() && getComputedStyle(document.querySelector('#roomScreens > canvas')).filter === 'none'", JSON(), FILL_MILLIS);
-  report.check("setup: START runs the snapshot, no longer dimmed", runs, setupOf(room).stringify());
+  const bool runs = room.page().waitedForFunction("() => Module.roomCycles(0) > 0 && Module.roomCycles(1) > 0 && document.querySelector('#roomScreens > canvas').checkVisibility() && getComputedStyle(document.querySelector('#roomScreens > canvas')).filter === 'none'", JSON(), App::CYCLES_TIMEOUT_MILLIS);
+  report.check("setup: START runs the snapshot, no longer dimmed", runs, App::withCycles(setupOf(room).stringify(), room.page()));
   room.checkNoPageErrors(report);
 }
 

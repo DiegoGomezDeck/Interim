@@ -590,11 +590,11 @@ void RoomChecks::testRoomPageStartsTheAltosWithNoOtherFileThanTheRoom(Report& re
   const auto& requests = room.page().requests();
   const auto  packs    = std::count_if(requests.begin(), requests.end(), [](const std::string& request) { return App::endsWith(request, "restricted/contralto2/Disks/xmsmall.dsk"); });
   const bool  noRun    = std::none_of(requests.begin(), requests.end(), [](const std::string& request) { return request.find("/runs/") != std::string::npos; });
-  const bool  running  = room.page().waitedForFunction("() => Module.roomCycles(0) > 0 && Module.roomCycles(1) > 0", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const bool  running  = room.page().waitedForFunction("() => Module.roomCycles(0) > 0 && Module.roomCycles(1) > 0", JSON(), App::CYCLES_TIMEOUT_MILLIS);
   JSON        got      = JSON::object({ { "status", status }, { "running", running }, { "noRun", noRun } });
   got.set("packs", JSON((int) packs));
   report.check("room: the page starts its Altos with no other file than the room, fetching no run file, and fetches once the pack both name",
-               status == JSON("Running.") && running && noRun && packs == 1, got.stringify());
+               status == JSON("Running.") && running && noRun && packs == 1, App::withCycles(got.stringify(), room.page()));
   room.clickTheMiddleOf(room.screenBoxes()[1]);
   room.page().click("#altoTitle1 .name");
   const JSON shown = openCards(room);
