@@ -4,6 +4,6 @@ public interface SeekObserver {
 
    void dispose();
 
-   void seekStarted(long cycle, DiskUnit unit, int from, int to);
+   void seekStarted(long cycle, DiskUnit unit, final DiabloModel model, int from, int to);
 
 }

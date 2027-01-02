@@ -1,5 +1,6 @@
 package com.consultar.interim.host.session;
 
+import com.consultar.interim.ethernet.EthernetPacketEnd;
 import com.consultar.interim.ethernet.EthernetTransceiver;
 import com.consultar.interim.ethernet.EthernetTransceiverObserver;
 import com.consultar.interim.ethernet.NoEthernetTransceiverObserver;
@@ -63,8 +64,8 @@ public class PoweredTransceiver implements EthernetTransceiver, EthernetTranscei
    }
 
    @Override
-   public void carrierEnded() {
-      _observer.carrierEnded();
+   public void carrierEnded(EthernetPacketEnd end) {
+      _observer.carrierEnded(end);
    }
 
    @Override

@@ -6,7 +6,8 @@ public enum EthernetCableEvent {
    SIGNAL_ENDED,
    PACKET_STARTED,
    PACKET_WORD,
-   PACKET_ENDED;
+   PACKET_ENDED,
+   SIGNAL_CUT;
 
    public int getValue() {
       return ordinal();

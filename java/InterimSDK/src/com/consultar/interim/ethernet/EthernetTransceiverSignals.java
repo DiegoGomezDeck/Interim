@@ -23,8 +23,8 @@ public class EthernetTransceiverSignals implements EthernetTransceiverObserver {
    }
 
    @Override
-   public void carrierEnded() {
-      _controller.carrierEnded();
+   public void carrierEnded(EthernetPacketEnd end) {
+      _controller.carrierEnded(end);
    }
 
    @Override

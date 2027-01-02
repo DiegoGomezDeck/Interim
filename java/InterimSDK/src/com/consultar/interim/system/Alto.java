@@ -130,7 +130,8 @@ public class Alto implements EthernetStation {
       _input.run(_machine, cycles);
    }
 
-   public final long cycles() {
+   @Override
+   public long cycles() {
       return _machine.clock().cycles();
    }
 

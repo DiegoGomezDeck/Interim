@@ -10,12 +10,9 @@ import com.consultar.interim.words.Octal;
 
 public class TridentDrive {
 
-   public static final int   HEADER_WORDS                 = 2;
-   public static final int   LABEL_WORDS                  = 10;
-   public static final int   DATA_WORDS                   = 1024;
-   private static final long TRACK_SEEK_NANOSECONDS       = 6000000;
-   private static final long FULL_STROKE_SEEK_NANOSECONDS = 55000000;
-   private static final int  FULL_STROKE_TRACKS           = 814;
+   public static final int HEADER_WORDS = 2;
+   public static final int LABEL_WORDS  = 10;
+   public static final int DATA_WORDS   = 1024;
 
    private Scheduler      _scheduler;
    private TridentSeekEnd _seekEnd;
@@ -35,7 +32,8 @@ public class TridentDrive {
       if (cylinder == _cylinder && !_seeking) {
          return;
       }
-      _scheduler.reschedule(_seekEnd, AltoTiming.schedulerNanoseconds(TridentDrive.seekNanoseconds(Math.abs(cylinder - _cylinder))));
+      TridentModel model = TridentModel.of(_pack.geometry());
+      _scheduler.reschedule(_seekEnd, AltoTiming.schedulerNanoseconds(model.seekNanoseconds(Math.abs(cylinder - _cylinder))));
       _destinationCylinder = cylinder;
       _seeking             = true;
    }
@@ -50,11 +48,6 @@ public class TridentDrive {
       _head                = 0;
       _deviceCheck         = false;
       _headOverflow        = false;
-   }
-
-   public static long seekNanoseconds(int tracks) {
-      return TridentDrive.TRACK_SEEK_NANOSECONDS
-            + tracks * (TridentDrive.FULL_STROKE_SEEK_NANOSECONDS - TridentDrive.TRACK_SEEK_NANOSECONDS) / TridentDrive.FULL_STROKE_TRACKS;
    }
 
    public static int wordsOf(DiskRecord record) {

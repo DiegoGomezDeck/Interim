@@ -8,7 +8,7 @@ public interface EthernetTransceiverObserver {
 
    void wordReceived(short word);
 
-   void carrierEnded();
+   void carrierEnded(EthernetPacketEnd end);
 
    void collisionDetected();
 

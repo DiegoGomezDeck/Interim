@@ -11,16 +11,20 @@ public class EthernetHubPort implements EthernetTransceiver, CycleClock {
    private long                          _cycles;
    private boolean                       _transmitting;
    private boolean                       _collisionDetected;
+   private long                          _lastWordArrival;
    private int                           _signalsHeard;
    private EthernetCableQueue            _sent;
    private EthernetCableQueue            _arriving;
 
-   private void stopTransmitting() {
+   private long lastBitArrival() {
+      return _cycles + EthernetHub.PROPAGATION_CYCLES + EthernetTiming.BIT_CYCLES;
+   }
+
+   private void stopTransmitting(long arrival, EthernetCableEvent event) {
       if (_transmitting) {
-         final long arrival = _cycles + EthernetHub.PROPAGATION_CYCLES + EthernetTiming.BIT_CYCLES;
          _transmitting = false;
          _sent.forgetAfter(arrival);
-         _sent.add(arrival, EthernetCableEvent.SIGNAL_ENDED, EthernetHubPort.NO_WORD);
+         _sent.add(arrival, event, EthernetHubPort.NO_WORD);
       }
    }
 
@@ -41,7 +45,7 @@ public class EthernetHubPort implements EthernetTransceiver, CycleClock {
          _observer.wordReceived(word);
       }
       else {
-         _observer.carrierEnded();
+         _observer.carrierEnded(EthernetPacketEnd.forValue(word));
       }
    }
 
@@ -58,6 +62,7 @@ public class EthernetHubPort implements EthernetTransceiver, CycleClock {
       _cycles            = 0;
       _transmitting      = false;
       _collisionDetected = false;
+      _lastWordArrival   = 0;
       _signalsHeard      = 0;
       _sent              = new EthernetCableQueue();
       _arriving          = new EthernetCableQueue();
@@ -85,17 +90,19 @@ public class EthernetHubPort implements EthernetTransceiver, CycleClock {
          _collisionDetected = false;
          _sent.add(arrival, EthernetCableEvent.SIGNAL_STARTED, EthernetHubPort.NO_WORD);
       }
-      _sent.add(arrival + EthernetTiming.FIRST_WORD_CYCLES, EthernetCableEvent.PACKET_WORD, word);
+      _lastWordArrival = arrival + EthernetTiming.FIRST_WORD_CYCLES;
+      _sent.add(_lastWordArrival, EthernetCableEvent.PACKET_WORD, word);
    }
 
    @Override
    public void endTransmission() {
-      stopTransmitting();
+      final long arrival = lastBitArrival();
+      stopTransmitting(arrival > _lastWordArrival ? arrival : _lastWordArrival, EthernetCableEvent.SIGNAL_ENDED);
    }
 
    @Override
    public void abortTransmission() {
-      stopTransmitting();
+      stopTransmitting(lastBitArrival(), EthernetCableEvent.SIGNAL_CUT);
    }
 
    @Override

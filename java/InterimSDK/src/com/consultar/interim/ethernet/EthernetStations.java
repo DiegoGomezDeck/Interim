@@ -60,9 +60,13 @@ public class EthernetStations {
    }
 
    public final void takeTurn(int station, int cycles) {
+      final int cyclesToNextGain = new StationCrystal(station).cyclesToNextGain(_stations[station].cycles());
       for (int cycle = 0; cycle < cycles; cycle++) {
          if (_running[station]) {
             _stations[station].cycle();
+            if (cycle == cyclesToNextGain) {
+               _stations[station].cycle();
+            }
          }
          _ports[station].cycle();
       }

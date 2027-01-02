@@ -365,7 +365,8 @@ public class InterimSession implements FocusableMachine, SteppedMachine, CycledM
       showHaltOnce(_haltedAtFrameStart);
    }
 
-   public final long cycles() {
+   @Override
+   public long cycles() {
       return _powered.alto().cycles();
    }
 

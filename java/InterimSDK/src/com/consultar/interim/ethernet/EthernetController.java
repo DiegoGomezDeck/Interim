@@ -38,6 +38,7 @@ public class EthernetController implements EthernetInterface {
    private EthernetCountdownWakeup       _countdownWakeupObserver;
    private EthernetInputState            _inputState;
    private EthernetOutputState           _outputState;
+   private EthernetPacketEnd             _packetEnd;
    private boolean                       _inGone;
    private boolean                       _outGone;
    private int                           _iocmd;
@@ -110,7 +111,8 @@ public class EthernetController implements EthernetInterface {
       }
    }
 
-   private void endInput() {
+   private void endInput(EthernetPacketEnd end) {
+      _packetEnd  = end;
       _inGone     = true;
       _inputState = EthernetInputState.RECEIVER_DONE;
       if (_fifo.count() < EthernetController.FIFO_WAKEUP_WORDS) {
@@ -149,6 +151,7 @@ public class EthernetController implements EthernetInterface {
       _countdownWakeupObserver = new EthernetCountdownWakeup();
       _inputState              = EthernetInputState.RECEIVER_OFF;
       _outputState             = EthernetOutputState.TRANSMITTER_OFF;
+      _packetEnd               = EthernetPacketEnd.WHOLE;
       _inGone                  = false;
       _outGone                 = false;
       _iocmd                   = 0;
@@ -207,9 +210,9 @@ public class EthernetController implements EthernetInterface {
       }
    }
 
-   public final void carrierEnded() {
+   public final void carrierEnded(EthernetPacketEnd end) {
       if (_inputState == EthernetInputState.RECEIVING) {
-         endInput();
+         endInput(end);
       }
    }
 
@@ -240,8 +243,9 @@ public class EthernetController implements EthernetInterface {
       final int commandsIssued = EthernetController.IOCMD_STATUS & 0xFFFF & ~(_iocmd << EthernetController.IOCMD_STATUS_SHIFT);
       final int noDataLate     = _dataLate ? 0 : EthernetController.NO_DATA_LATE & 0xFFFF;
       final int noCollision    = _collision ? 0 : EthernetController.NO_COLLISION & 0xFFFF;
-      return Word16.fromInt(EthernetController.STATUS_ALWAYS_SET & 0xFFFF | noDataLate | noCollision | EthernetController.NO_BAD_CRC & 0xFFFF
-            | commandsIssued | EthernetController.COMPLETE & 0xFFFF);
+      final int noBadCRC       = _packetEnd == EthernetPacketEnd.WHOLE ? EthernetController.NO_BAD_CRC & 0xFFFF : 0;
+      final int complete       = _packetEnd == EthernetPacketEnd.INCOMPLETE ? 0 : EthernetController.COMPLETE & 0xFFFF;
+      return Word16.fromInt(EthernetController.STATUS_ALWAYS_SET & 0xFFFF | noDataLate | noCollision | noBadCRC | commandsIssued | complete);
    }
 
    public final boolean dataLate() {
@@ -271,6 +275,7 @@ public class EthernetController implements EthernetInterface {
       _iocmd             = 0;
       _outputBusy        = false;
       _inputBusy         = false;
+      _packetEnd         = EthernetPacketEnd.WHOLE;
       _inGone            = false;
       _outGone           = false;
       _endOfTransmission = false;
@@ -388,6 +393,7 @@ public class EthernetController implements EthernetInterface {
       writer.closeSection();
       writer.writeInt("inputState", _inputState.getValue());
       writer.writeInt("outputState", _outputState.getValue());
+      writer.writeInt("packetEnd", _packetEnd.getValue());
       writer.writeBool("INGONE", _inGone);
       writer.writeBool("OUTGONE", _outGone);
       writer.writeInt("IOCMD", _iocmd);
@@ -411,6 +417,7 @@ public class EthernetController implements EthernetInterface {
       reader.closeSection();
       _inputState        = EthernetInputState.forValue(reader.readInt("inputState", _inputState.getValue()));
       _outputState       = EthernetOutputState.forValue(reader.readInt("outputState", _outputState.getValue()));
+      _packetEnd         = EthernetPacketEnd.forValue(reader.readInt("packetEnd", _packetEnd.getValue()));
       _inGone            = reader.readBool("INGONE", _inGone);
       _outGone           = reader.readBool("OUTGONE", _outGone);
       _iocmd             = reader.readInt("IOCMD", _iocmd);

@@ -10,10 +10,6 @@ public class SeekBurst extends NoiseBurst {
    private final double _travelSeconds;
    private final double _loudness;
 
-   private static double travelSecondsOf(int tracks) {
-      return 0.015 + 0.0086 * Math.sqrt((double) tracks);
-   }
-
    @Override
    protected double loudnessAt(double second) {
       final double moving = Math.sin(SoundMath.TURN / 4 * Math.min(second / _risingSeconds, 1.0));
@@ -25,10 +21,10 @@ public class SeekBurst extends NoiseBurst {
       return _travelSeconds + 5 * SeekBurst.ECHO_SECONDS;
    }
 
-   public SeekBurst(int tracks, long firstFrame, int framesPerSecond) {
+   public SeekBurst(int tracks, double travelSeconds, long firstFrame, int framesPerSecond) {
       super(firstFrame, framesPerSecond);
-      _risingSeconds = SeekBurst.travelSecondsOf(tracks) * 0.6;
-      _travelSeconds = SeekBurst.travelSecondsOf(tracks);
+      _risingSeconds = travelSeconds * 0.6;
+      _travelSeconds = travelSeconds;
       _loudness      = 1.1 * Math.min(SeekBurst.LOUDEST, Math.sqrt(tracks / SeekBurst.LOUDEST_MEASURED_TRACKS));
    }
 

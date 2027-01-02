@@ -1,7 +1,9 @@
 package com.consultar.interim.host.hardwaresound;
 
+import com.consultar.interim.disk.DiabloModel;
 import com.consultar.interim.host.audio.SoundSource;
 import com.consultar.interim.shared.SharedConversions;
+import com.consultar.interim.timing.AltoTiming;
 import java.util.ArrayList;
 import java.util.Arrays;
 
@@ -75,6 +77,14 @@ public class AltoHardwareSound implements SoundSource, HardwareNoiseSink {
       _wasEverHeard = true;
       _isPowered    = false;
       _disks        = 0;
+   }
+
+   private void seek(long frame, final DiabloModel model, int tracks) {
+      if (tracks > 0) {
+         final double travelSeconds = SharedConversions.toDouble(model.seekNanoseconds(tracks))
+               / SharedConversions.toDouble(AltoTiming.NANOSECONDS_PER_SECOND);
+         _seeks.add(new SeekBurst(tracks, travelSeconds, frame, _framesPerSecond));
+      }
    }
 
    private void strike(long frame) {
@@ -170,9 +180,10 @@ public class AltoHardwareSound implements SoundSource, HardwareNoiseSink {
          switchOff();
          break;
       case SEEK:
-         if (size > 0) {
-            _seeks.add(new SeekBurst(size, frame, _framesPerSecond));
-         }
+         seek(frame, DiabloModel.MODEL_31, size);
+         break;
+      case DIABLO_44_SEEK:
+         seek(frame, DiabloModel.MODEL_44, size);
          break;
       case STRIKE:
          strike(frame);

@@ -1,6 +1,7 @@
 package com.consultar.interim.ethernet;
 
 import com.consultar.interim.timing.CycleClock;
+import com.consultar.interim.words.Word16;
 
 public class EthernetHub implements CycleClock {
 
@@ -15,6 +16,8 @@ public class EthernetHub implements CycleClock {
    private int               _signalling;
    private int               _heard;
    private boolean           _garbled;
+   private boolean           _cut;
+   private long              _wordBoundary;
 
    private void carrySent() {
       final long unknown = _cycles + EthernetHub.PROPAGATION_CYCLES;
@@ -47,6 +50,7 @@ public class EthernetHub implements CycleClock {
             final short word = _ports[port].sent().nextWord();
             _ports[port].sent().removeNext();
             if (port == _heard && !_garbled) {
+               _wordBoundary = cycle;
                tellOthers(port, cycle, EthernetCableEvent.PACKET_WORD, word);
             }
          }
@@ -56,13 +60,21 @@ public class EthernetHub implements CycleClock {
    private void endSignals(long cycle) {
       for (int port = 0; port < _portCount; port++) {
          if (hasSent(port, EthernetCableEvent.SIGNAL_ENDED, cycle)) {
-            _ports[port].sent().removeNext();
-            _signalling--;
-            tellOthers(port, cycle, EthernetCableEvent.SIGNAL_ENDED, EthernetHub.NO_WORD);
-            if (port == _heard && !_garbled) {
-               endPacket(cycle);
-            }
+            endSignal(port, cycle);
          }
+         else if (hasSent(port, EthernetCableEvent.SIGNAL_CUT, cycle)) {
+            _cut = port == _heard;
+            endSignal(port, cycle);
+         }
+      }
+   }
+
+   private void endSignal(int port, long cycle) {
+      _ports[port].sent().removeNext();
+      _signalling--;
+      tellOthers(port, cycle, EthernetCableEvent.SIGNAL_ENDED, EthernetHub.NO_WORD);
+      if (port == _heard && !_garbled) {
+         endPacket(cycle);
       }
    }
 
@@ -79,7 +91,9 @@ public class EthernetHub implements CycleClock {
       }
       _signalling += starting;
       if (starting == 1 && _heard == EthernetHub.NO_PORT && !_garbled) {
-         _heard = starter;
+         _heard        = starter;
+         _cut          = false;
+         _wordBoundary = cycle + EthernetTiming.BIT_CYCLES;
          tellOthers(starter, cycle, EthernetCableEvent.PACKET_STARTED, EthernetHub.NO_WORD);
       }
       else if (starting > 0) {
@@ -89,16 +103,24 @@ public class EthernetHub implements CycleClock {
 
    private void endGarbledSignals(long cycle) {
       if (_garbled && _signalling == 0) {
-         _garbled = false;
          if (_heard != EthernetHub.NO_PORT) {
             endPacket(cycle);
          }
+         _garbled = false;
       }
    }
 
    private void endPacket(long cycle) {
-      tellOthers(_heard, cycle, EthernetCableEvent.PACKET_ENDED, EthernetHub.NO_WORD);
+      tellOthers(_heard, cycle, EthernetCableEvent.PACKET_ENDED, Word16.fromInt(packetEndAt(cycle).getValue()));
       _heard = EthernetHub.NO_PORT;
+   }
+
+   private EthernetPacketEnd packetEndAt(long cycle) {
+      if (!_cut && !_garbled) {
+         return EthernetPacketEnd.WHOLE;
+      }
+      final boolean onWordBoundary = (cycle - _wordBoundary) % EthernetTiming.WORD_CYCLES == 0;
+      return onWordBoundary ? EthernetPacketEnd.BAD_CRC : EthernetPacketEnd.INCOMPLETE;
    }
 
    private boolean hasSent(int port, EthernetCableEvent event, long cycle) {
@@ -115,11 +137,13 @@ public class EthernetHub implements CycleClock {
    }
 
    public EthernetHub() {
-      _portCount  = 0;
-      _cycles     = 0;
-      _signalling = 0;
-      _heard      = EthernetHub.NO_PORT;
-      _garbled    = false;
+      _portCount    = 0;
+      _cycles       = 0;
+      _signalling   = 0;
+      _heard        = EthernetHub.NO_PORT;
+      _garbled      = false;
+      _cut          = false;
+      _wordBoundary = 0;
       for (int port = 0; port < EthernetHub.MAX_PORTS; port++) {
          _ports[port] = null;
       }

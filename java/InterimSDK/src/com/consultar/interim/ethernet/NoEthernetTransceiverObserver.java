@@ -11,7 +11,7 @@ public class NoEthernetTransceiverObserver implements EthernetTransceiverObserve
    }
 
    @Override
-   public void carrierEnded() {
+   public void carrierEnded(EthernetPacketEnd end) {
    }
 
    @Override

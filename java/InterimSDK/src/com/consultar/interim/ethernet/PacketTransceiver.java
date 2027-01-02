@@ -91,7 +91,7 @@ public class PacketTransceiver implements EthernetTransceiver {
       }
       else {
          _carrier = false;
-         _observer.carrierEnded();
+         _observer.carrierEnded(EthernetPacketEnd.WHOLE);
       }
    }
 

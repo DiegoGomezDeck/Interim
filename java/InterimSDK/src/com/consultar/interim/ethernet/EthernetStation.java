@@ -8,6 +8,8 @@ public interface EthernetStation {
 
    void cycle();
 
+   long cycles();
+
    boolean isHalted();
 
 }
