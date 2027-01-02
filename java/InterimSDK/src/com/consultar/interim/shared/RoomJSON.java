@@ -84,7 +84,7 @@ public class RoomJSON {
 
    public static Room ofRun(final Run run, final FlatJSONObject json) {
       final String owner = RunJSON.nameOf(run.file());
-      return new Room(run).withCardLabel(BackportJSON.readLabel(owner, json))
+      return new Room(run).withCardLabel(CardLabelJSON.read(owner, json))
             .withEntry(json.textOr(RoomJSON.ENTRY, RoomJSON.NONE))
             .withSnapshots(NamedSnapshotsJSON.read(owner, json))
             .withSetup(SetupJSON.proposedIn(json));
@@ -99,7 +99,7 @@ public class RoomJSON {
       RoomJSON.refuseSharedHostAddresses(file, placed);
       return new Room(room.textOr("name", JSONFileName.nameOf(file)), room.textOr("description", RoomJSON.NONE), room.textOr("help", RoomJSON.NONE),
             room.textOr("screenshot", RoomJSON.NONE), FlagJSON.read("the room " + file, room, "featured"), TopicsJSON.read("the room " + file, room),
-            BackportJSON.readLabel("the room " + file, room), room.textOr(RoomJSON.ENTRY, RoomJSON.NONE), placed,
+            CardLabelJSON.read("the room " + file, room), room.textOr(RoomJSON.ENTRY, RoomJSON.NONE), placed,
             NamedSnapshotsJSON.read("the room " + file, room)).withSetup(SetupJSON.proposedIn(room));
    }
 

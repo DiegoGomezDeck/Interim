@@ -51,6 +51,25 @@ TEST_CASE("RoomJSON refuses a backport other than full or partial, naming the ro
                        "the run x.json says backport \"half\": it is \"full\" or \"partial\"", std::invalid_argument);
 }
 
+TEST_CASE("RoomJSON reads the label of a room or of a run whose program was written in our time: Modern, and the year it was written") {
+  CHECK(RoomJSON::read("x.json", "{\"modern\": \"2026\", \"drive0\": null}").cardLabel() == "Modern, 2026");
+  CHECK(RoomJSON::read("x.json", "{\"modern\": \"2027\", \"machines\": [{\"label\": \"One\", \"drive0\": null}]}").cardLabel() == "Modern, 2027");
+}
+
+TEST_CASE("RoomJSON refuses a modern that is not a year of four digits, naming the room or the run") {
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"modern\": true, \"machines\": [{\"label\": \"One\", \"drive0\": null}]}"),
+                       "the room x.json says modern true: it is the year its program was written, as \"2026\"", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"modern\": \"202\", \"drive0\": null}"),
+                       "the run x.json says modern \"202\": it is the year its program was written, as \"2026\"", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"modern\": \"20x6\", \"drive0\": null}"),
+                       "the run x.json says modern \"20x6\": it is the year its program was written, as \"2026\"", std::invalid_argument);
+}
+
+TEST_CASE("RoomJSON refuses a room or a run that says both a backport and modern, as its card has one label") {
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"modern\": \"2026\", \"backport\": \"full\", \"drive0\": null}"),
+                       "the run x.json says both backport and modern: a program is one or the other", std::invalid_argument);
+}
+
 TEST_CASE("RoomJSON refuses the topics that RunJSON refuses, naming the room") {
   CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"topics\": \"games\", \"machines\": [{\"label\": \"One\", \"drive0\": null}]}"),
                        "the room x.json says topics \"games\": it is a list of topics", std::invalid_argument);

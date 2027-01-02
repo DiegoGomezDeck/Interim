@@ -299,6 +299,9 @@ iOS app does: `room.html` with `RoomJSON`, which reads a run as a room of one Al
 - `backport`: optional, also in a room, for a program written for another machine and changed by us to run on the Alto: `"full"`, or
   `"partial"` when only a part of it was. The card in the lobby and in the iOS app is labelled Backport or Partial backport. It is no topic
   and has no filter. Any other value is a problem: `the run runs/x.json says backport true: it is "full" or "partial"`.
+- `modern`: optional, also in a room, for a program written in our time and not in that of the Alto, by us or by others: the year it was
+  written, `"2026"`. The card is labelled Modern, 2026. Such a demo has the topic `modern` and no other, so that the other filters show only
+  what is of the time of the Alto. What is not a year is a problem: `the run runs/x.json says modern true: it is the year its program was written, as "2026"`.
 - `entry`: optional, also in a room, the name of the entry of the Encyclopedia that tells the story of the program, `"pygmalion"` for
   `resources/help/encyclopedia/pygmalion.html`. The card in the lobby and in the iOS app leads to it with Its story, and so does the page of the demo.
 - `commands`: optional, a list of alternatives the user may type, each `{"label": "Start Smalltalk-76", "text":

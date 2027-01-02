@@ -42,6 +42,8 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   (`withSnapshots`), and what `RunJSON` refuses in it is refused. `nameOfMachine` is what a message calls a machine: its place in the room, or the run when the file is a run.
 - `BackportJSON` reads the `backport` of a run or a room, `"full"` or `"partial"`, into the label of its card (`Room::cardLabel()`), Backport or Partial backport,
   empty when it says none, and refuses any other value.
+- `ModernJSON` reads the `modern` of a run or a room, the year in which its program was written in our time (`"2026"`), into the same label, Modern, 2026, and refuses what is not a
+  year. `CardLabelJSON` gives the label that either of them reads, and refuses a file that says both.
 - `NamedSnapshot` is a snapshot of a room, its Altos as they were at one moment: the `label` a host offers it with, its
   `name`, a short one that the titles of its Altos show (its label by default), its `file`, a path in the restricted resources as a pack's, and its `help`, what to do once it is open (none by default).
   `NamedSnapshotsJSON` refuses, in the words `RunCommandsJSON` has for commands, `snapshots` that are not a list and one
