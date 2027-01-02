@@ -1,7 +1,6 @@
 #import <UIKit/UIKit.h>
 
 @class HelpView;
-@class InfoView;
 @class PanelPartView;
 @class SetupView;
 @class TileButton;
@@ -19,13 +18,13 @@
 @property(nonatomic, readonly) TileButton*     storyButton;
 @property(nonatomic, readonly) TileButton*     keyboardButton;
 @property(nonatomic, readonly) TileButton*     keysetButton;
-@property(nonatomic, readonly) PanelPartView*  infoPart;
+@property(nonatomic, readonly) PanelPartView*  descriptionPart;
 @property(nonatomic, readonly) PanelPartView*  helpPart;
 @property(nonatomic, readonly) PanelPartView*  usingInterimPart;
 @property(nonatomic, readonly) SetupView*      setupView;
 @property(nonatomic) BOOL                      showsSetup;
 
-- (instancetype)initWithInfoView:(InfoView*)infoView NS_DESIGNATED_INITIALIZER;
+- (instancetype)init NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 
@@ -35,7 +34,7 @@
 
 - (void)placeNoRoundButton;
 
-- (void)foldInfo;
+- (void)foldDescription;
 
 - (void)offerOverview;
 
@@ -43,7 +42,7 @@
 
 - (void)showPaused:(BOOL)paused;
 
-- (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView;
+- (void)showDescriptionView:(HelpView*)descriptionView helpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView;
 
 - (void)showUsingInterimOn:(NSString*)section;
 

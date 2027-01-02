@@ -18,11 +18,6 @@ class InfoHTML_JavaDesktopTest {
    }
 
    @Test
-   void aHeadingIsInCapitalsAsOnIOS() {
-      assertEquals("<html><body><h4>PACKS AND PROMS</h4></body></html>", InfoHTML_JavaDesktop.of(List.of(lineOf(InfoStyle.HEADING, new MarkedRun("Packs and PROMs", false)))));
-   }
-
-   @Test
    void aFieldShowsItsNameMutedBeforeItsValue() {
       assertEquals("<html><body><p><font color=\"#9aa1ab\">Model</font>&nbsp;&nbsp;Alto II XM</p></body></html>", InfoHTML_JavaDesktop.of(List.of(lineOf(InfoStyle.FIELD, new MarkedRun("Model", false), new MarkedRun("Alto II XM", false)))));
    }

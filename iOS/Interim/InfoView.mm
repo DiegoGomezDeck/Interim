@@ -2,16 +2,10 @@
 
 #import "RoomPalette.h"
 
-#include "Room.hpp"
-#include "Run.hpp"
-#include "panels/InfoText.hpp"
-
 static const CGFloat PADDING       = 14;
 static const CGFloat TEXT_SIZE     = 14;
-static const CGFloat HEADING_SIZE  = 12;
 static const CGFloat CODE_SCALE    = 0.92;
 static const CGFloat LINE_SPACING  = 4;
-static const CGFloat HEADING_SPACE = 12;
 static const CGFloat VALUES_LEFT   = 68;
 
 static NSString* stringOf(const std::string& text) {
@@ -19,10 +13,6 @@ static NSString* stringOf(const std::string& text) {
 }
 
 @implementation InfoView
-
-- (instancetype)initWithRun:(const Run&)run {
-  return [self initWithLines:InfoText::of(Room(run))];
-}
 
 - (instancetype)initWithLines:(const std::vector<InfoLine>&)lines {
   self = [super initWithFrame:CGRectZero];
@@ -74,8 +64,7 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (NSAttributedString*)run:(const MarkedRun&)run of:(InfoStyle)style {
-  NSString* text = style == InfoStyle::HEADING ? stringOf(run.text()).uppercaseString : stringOf(run.text());
-  return [[NSAttributedString alloc] initWithString:text attributes:run.isCode() ? [self attributesOfCodeIn:style] : [self attributesWith:[self fontOf:style] color:[self colorOf:style] of:style]];
+  return [[NSAttributedString alloc] initWithString:stringOf(run.text()) attributes:run.isCode() ? [self attributesOfCodeIn:style] : [self attributesWith:[UIFont systemFontOfSize:TEXT_SIZE] color:[self colorOf:style] of:style]];
 }
 
 - (NSDictionary<NSAttributedStringKey, id>*)attributesWith:(UIFont*)font color:(UIColor*)color of:(InfoStyle)style {
@@ -88,7 +77,7 @@ static NSString* stringOf(const std::string& text) {
 
 - (NSDictionary<NSAttributedStringKey, id>*)attributesOfCodeIn:(InfoStyle)style {
   return @{
-    NSFontAttributeName: [UIFont monospacedSystemFontOfSize:[self fontOf:style].pointSize * CODE_SCALE weight:UIFontWeightRegular],
+    NSFontAttributeName: [UIFont monospacedSystemFontOfSize:TEXT_SIZE * CODE_SCALE weight:UIFontWeightRegular],
     NSForegroundColorAttributeName: UIColor.whiteColor,
     NSBackgroundColorAttributeName: RoomPalette.highSurface,
     NSParagraphStyleAttributeName: [self paragraphOf:style]
@@ -97,8 +86,7 @@ static NSString* stringOf(const std::string& text) {
 
 - (NSParagraphStyle*)paragraphOf:(InfoStyle)style {
   NSMutableParagraphStyle* paragraph = [[NSMutableParagraphStyle alloc] init];
-  paragraph.paragraphSpacing       = LINE_SPACING;
-  paragraph.paragraphSpacingBefore = style == InfoStyle::HEADING ? HEADING_SPACE : 0;
+  paragraph.paragraphSpacing         = LINE_SPACING;
   if (style == InfoStyle::FIELD) {
     paragraph.tabStops   = @[ [[NSTextTab alloc] initWithTextAlignment:NSTextAlignmentLeft location:VALUES_LEFT options:@{}] ];
     paragraph.headIndent = VALUES_LEFT;
@@ -106,18 +94,12 @@ static NSString* stringOf(const std::string& text) {
   return paragraph;
 }
 
-- (UIFont*)fontOf:(InfoStyle)style {
-  return style == InfoStyle::HEADING ? [UIFont systemFontOfSize:HEADING_SIZE weight:UIFontWeightSemibold] : [UIFont systemFontOfSize:TEXT_SIZE];
-}
-
 - (UIColor*)colorOf:(InfoStyle)style {
   switch (style) {
     case InfoStyle::DESCRIPTION:
-    case InfoStyle::TEXT:
     case InfoStyle::FIELD:
       return UIColor.whiteColor;
     case InfoStyle::HELP:
-    case InfoStyle::HEADING:
       return RoomPalette.secondaryText;
   }
   return UIColor.whiteColor;

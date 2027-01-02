@@ -2,10 +2,8 @@
 
 #import "DeviceConditionsText_iOS.hpp"
 #import "AltoScreenView.h"
-#import "InfoView.h"
 
 #include "log/LogText.hpp"
-#include "panels/InfoText.hpp"
 #include "room/HostTurns.hpp"
 #include "room/LaneThreads.hpp"
 
@@ -32,7 +30,6 @@ Interim_iOS::Interim_iOS(const InstalledPROMs& proms, const Room& room, const Ro
   }),
   _lock(_runner->lock(), this, &_log),
   _machines(machinesOf(proms, room, start, &_clock, &_lock, &_log, sink, &_audioOutput)),
-  _panelInfoView([[InfoView alloc] initWithLines:InfoText::of(room)]),
   _room(room, runningMachines(), clockFor(opening), &_lock, _runner.get()),
   _snapshots(room, &_lock, _runner.get(), runSessions())
 {
@@ -174,10 +171,6 @@ std::vector<RunCommand> Interim_iOS::offeredCommands() const {
 
 AltoScreenView* Interim_iOS::screenView() const {
   return shownMachine()->screenView();
-}
-
-InfoView* Interim_iOS::panelInfoView() const {
-  return _panelInfoView;
 }
 
 RoomInput* Interim_iOS::input() {

@@ -13,7 +13,6 @@
 @class AltoViewController;
 @class EdgePanelsController;
 @class HelpView;
-@class InfoView;
 @class PausedView;
 @class RoomScreensView;
 @class SetupView;
@@ -53,7 +52,7 @@ class SetupText;
 @property(nonatomic, weak) id<AltoViewControllerDelegate>    delegate;
 @property(nonatomic) id<TextSource>                          clipboard;
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(std::shared_ptr<RoomInput>)input NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(std::shared_ptr<RoomInput>)input NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithNibName:(NSString*)nibName bundle:(NSBundle*)bundle NS_UNAVAILABLE;
 
@@ -79,7 +78,7 @@ class SetupText;
 
 - (void)followScreenView:(AltoScreenView*)screenView;
 
-- (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView;
+- (void)showDescriptionView:(HelpView*)descriptionView helpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView;
 
 - (void)openTheHelpOn:(NSString*)section;
 

@@ -10,32 +10,32 @@
 class PanelPartsLayout {
 private:
   static constexpr double LEAST_HELP            = 200;
-  static constexpr double PANEL_HEIGHTS_OF_INFO = 2.5;
+  static constexpr double PANEL_HEIGHTS_OF_DESCRIPTION = 2.5;
   static constexpr int    PARTS                 = 3;
 
   const PageRect  _area;
-  const PanelPart _info;
+  const PanelPart _description;
   const PanelPart _help;
   const PanelPart _usingInterim;
 
   bool hasAHelpOpen() const;
 
-  double heightForInfoAndHelp() const;
+  double heightForDescriptionAndHelp() const;
 
-  double mostInfo() const;
+  double mostDescription() const;
 
   bool leavesTooLittleHelp() const;
 
-  PanelPart shownInfo() const;
+  PanelPart shownDescription() const;
 
   PanelPart shownHelp(const PanelPart& help) const;
 
   PageRect frame(size_t part) const;
 
 public:
-  PanelPartsLayout(const PageRect& area, const PanelPart& info, const PanelPart& help, const PanelPart& usingInterim);
+  PanelPartsLayout(const PageRect& area, const PanelPart& description, const PanelPart& help, const PanelPart& usingInterim);
 
-  PageRect infoFrame() const;
+  PageRect descriptionFrame() const;
 
   PageRect helpFrame() const;
 

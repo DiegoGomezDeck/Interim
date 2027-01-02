@@ -10,8 +10,6 @@
 enum class InfoStyle {
   DESCRIPTION,
   HELP,
-  HEADING,
-  TEXT,
   FIELD
 };
 

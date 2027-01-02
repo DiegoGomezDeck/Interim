@@ -33,7 +33,6 @@
 #include <vector>
 
 @class AltoScreenView;
-@class InfoView;
 @protocol SoundEngine;
 
 
@@ -47,7 +46,6 @@ private:
   DeviceConditions_iOS                                   _deviceConditions;
   TimedRoomLock                                          _lock;
   const std::vector<std::unique_ptr<InterimMachine_iOS>> _machines;
-  InfoView* const                                        _panelInfoView;
   RunningRoom                                            _room;
   RoomSnapshots                                          _snapshots;
 
@@ -111,8 +109,6 @@ public:
   std::vector<RunCommand> offeredCommands() const;
 
   AltoScreenView* screenView() const;
-
-  InfoView* panelInfoView() const;
 
   RoomInput* input();
 

@@ -51,9 +51,9 @@ class RoomHelp_JavaDesktopTest {
    }
 
    @Test
-   void itHasThePageOnUsingInterimAndTheInfoOfTheRoom() {
+   void itHasThePageOnUsingInterimAndTheDescriptionOfTheRoom() {
       assertTrue(helpOf("network-chat").usingInterim().length() > 100);
-      assertTrue(helpOf("network-chat").info().contains("PACKS AND PROMS"));
+      assertTrue(helpOf("network-chat").description().contains("Packs and PROMs"));
    }
 
    @Test

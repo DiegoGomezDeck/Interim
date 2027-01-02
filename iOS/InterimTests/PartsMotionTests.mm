@@ -15,7 +15,7 @@ static const NSTimeInterval LONGEST_WAIT = 5;
 
 - (void)setUp {
   _body       = [[UIView alloc] initWithFrame:CGRectZero];
-  _part       = [[PanelPartView alloc] initWithTitle:@"Info" symbol:@"info.circle" body:_body];
+  _part       = [[PanelPartView alloc] initWithTitle:@"Description" symbol:@"info.circle" body:_body];
   _part.frame = CGRectMake(0, 0, 377, 144);
   [_part layoutIfNeeded];
 }

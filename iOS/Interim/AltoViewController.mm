@@ -5,7 +5,6 @@
 #import "EdgePanelsController.h"
 #import "HelpPlacesView.h"
 #import "HelpView.h"
-#import "InfoView.h"
 #import "KeyboardPanelView.h"
 #import "KeysetView.h"
 #import "LookChoice.h"
@@ -69,7 +68,7 @@ static NSString* const RETURN = @"\r";
   BOOL                       _pointerIsOnAScreen;
 }
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(std::shared_ptr<RoomInput>)input {
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(std::shared_ptr<RoomInput>)input {
   self = [super initWithNibName:nil bundle:nil];
   if (self) {
     _screen       = screenView;
@@ -77,7 +76,7 @@ static NSString* const RETURN = @"\r";
     _input        = input;
     _mouse        = [[HardwareMouse alloc] initWithListener:self];
     _touchMouse   = [[TouchMouse alloc] initWithScreenView:screenView input:input];
-    _rightPanel   = [[RightPanelView alloc] initWithInfoView:panelInfoView];
+    _rightPanel   = [[RightPanelView alloc] init];
     _keyboard     = [[KeyboardPanelView alloc] initWithKeyListener:input mouseButtonListener:input];
     _keyset       = [[KeysetView alloc] initWithListener:input];
     _clipboard    = [[PasteboardTextSource alloc] init];
@@ -526,9 +525,9 @@ static NSString* const RETURN = @"\r";
   [_touchMouse followScreenView:screenView];
 }
 
-- (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView {
+- (void)showDescriptionView:(HelpView*)descriptionView helpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView {
   _helpView = helpView;
-  [_rightPanel showHelpView:helpView usingInterimView:usingInterimView];
+  [_rightPanel showDescriptionView:descriptionView helpView:helpView usingInterimView:usingInterimView];
 }
 
 - (void)showTurn:(NSInteger)turn {
@@ -552,7 +551,7 @@ static NSString* const RETURN = @"\r";
 
 - (void)openTheHelp {
   if (LobbyPage(PageGeometry::sizeOf(self.view.bounds.size)).isCompact()) {
-    [_rightPanel foldInfo];
+    [_rightPanel foldDescription];
   }
   [self.view layoutIfNeeded];
   [_panels openAtEdge:Edge::RIGHT];

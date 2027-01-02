@@ -34,8 +34,8 @@ public class RoomHelp_JavaDesktop {
       return HelpLinks_JavaDesktop.of(_page.usingInterim());
    }
 
-   public String info() {
-      return InfoHTML_JavaDesktop.of(InfoText.of(_argument.room()));
+   public String description() {
+      return HelpLinks_JavaDesktop.of(_page.descriptionOf(_argument.room(), _argument.demo()));
    }
 
    public TurnGuide guide() {

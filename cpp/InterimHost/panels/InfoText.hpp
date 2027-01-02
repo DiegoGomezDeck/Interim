@@ -1,9 +1,7 @@
 #ifndef InfoText_hpp
 #define InfoText_hpp
 
-#include "Room.hpp"
 #include "Run.hpp"
-#include "credits/Origin.hpp"
 #include "panels/InfoLine.hpp"
 
 #include <string>
@@ -12,13 +10,7 @@
 
 class InfoText {
 private:
-  static InfoLine plain(InfoStyle style, const std::string& text);
-
   static void addMarked(std::vector<InfoLine>* lines, InfoStyle style, const std::string& text);
-
-  static void addCredit(std::vector<InfoLine>* lines, const std::string& credit);
-
-  static void addOrigins(std::vector<InfoLine>* lines, const std::vector<Origin>& origins);
 
   static void addMachine(std::vector<InfoLine>* lines, const Run& run);
 
@@ -29,8 +21,6 @@ private:
   static InfoLine field(const std::string& name, const std::string& value);
 
 public:
-  static std::vector<InfoLine> of(const Room& room);
-
   static std::vector<InfoLine> ofAltoOfARoom(const Run& run);
 
   static std::vector<InfoLine> ofAltoWithoutItsHelp(const Run& run);

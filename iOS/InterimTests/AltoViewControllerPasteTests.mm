@@ -1,13 +1,11 @@
 #import "AltoScreenFake.hpp"
 #import "AltoScreenView.h"
 #import "AltoViewController.h"
-#import "InfoView.h"
 #import "EdgePanelsController.h"
 #import "InputDevicesComparison.hpp"
 #import "KeyboardPanelView.h"
 #import "PasteboardTextSource.h"
 #import "RoomOfOneFake.hpp"
-#import "TestRuns.hpp"
 #import "TextSourceFake.h"
 
 #import <XCTest/XCTest.h>
@@ -49,7 +47,7 @@ static const int HOLD = (int) InputPacer::HOLD_CYCLES;
 }
 
 - (AltoViewController*)makeController {
-  return [[AltoViewController alloc] initWithScreenView:[[AltoScreenView alloc] initWithScreen:&_screen] panelInfoView:[[InfoView alloc] initWithRun:TestRuns::blank()] input:_input];
+  return [[AltoViewController alloc] initWithScreenView:[[AltoScreenView alloc] initWithScreen:&_screen] input:_input];
 }
 
 - (void)testReadsTheGeneralPasteboardOfIPadOSUnlessToldOtherwise {

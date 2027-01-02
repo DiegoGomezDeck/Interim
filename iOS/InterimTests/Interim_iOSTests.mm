@@ -5,7 +5,6 @@
 #import "AltoScreenView.h"
 #import "AltoSpeedView.h"
 #import "AltoTitleView.h"
-#import "InfoView.h"
 #import "MillisClockFake.hpp"
 #import "PanelPartView.h"
 #import "PrintTrayView.h"
@@ -256,9 +255,8 @@ static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
   XCTAssertTrue([interim.shownMachine()->cardView().statusLabel.text hasPrefix:@"Halted at cycle 1234"], @"%@", interim.shownMachine()->cardView().statusLabel.text);
 }
 
-- (void)testShowsWhereItsPacksComeFromInTheInfoViewOfThePanelAndTheStatusInTheCard {
+- (void)testShowsTheStatusOfTheAltoInItsCard {
   SteppedInterim_iOS interim(xmsmallRun());
-  XCTAssertTrue([interim.panelInfoView().textView.text containsString:@"PACKS AND PROMS"]);
   XCTAssertEqualObjects(interim.shownMachine()->cardView().statusLabel.text, @"Running");
 }
 
@@ -503,14 +501,12 @@ static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
   XCTAssertEqual(idleFrames.count(frameHash(interim.screen())), 0u);
 }
 
-- (void)testShowsTheScreenOfTheAltoATapFocusesAndKeepsTheRoomInThePanel {
+- (void)testShowsTheScreenOfTheAltoATapFocuses {
   SteppedInterim_iOS interim(musicAndXmsmallRoom());
-  InfoView* const    panel = interim.panelInfoView();
   interim.stage()->resize(IPAD_LANDSCAPE, IPAD_LANDSCAPE, PIXELS_PER_POINT);
   XCTAssertTrue(interim.stage()->tap(middleOf(interim.stage()->placement().frameOf(1))));
   XCTAssertEqual(interim.shownMachine(), interim.machine(1));
   XCTAssertEqual(interim.screenView(), interim.machine(1)->screenView());
-  XCTAssertEqual(interim.panelInfoView(), panel);
   interim.stage()->showOverview();
   XCTAssertEqual(interim.shownMachine(), interim.machine(1));
 }
@@ -640,11 +636,9 @@ static void untilTheAltoPasses(const Interim_iOS& interim, long long cycles) {
   XCTAssertEqual(interim.offeredCommands().size(), given.size());
 }
 
-- (void)testShowsTheDescriptionOfTheRoomInThePanelAndEachAltoInACardOfItsOwn {
+- (void)testShowsEachAltoOfARoomInACardOfItsOwn {
   const Room         room = twoStationsRoom();
   SteppedInterim_iOS interim(twoStationsRoom());
-  NSString*          text = interim.panelInfoView().textView.text;
-  XCTAssertTrue([text containsString:[NSString stringWithUTF8String:room.description().substr(0, room.description().find('.')).c_str()]], @"%@", text);
   for (int machine = 0; machine < room.size(); machine++) {
     AltoCardView* card = interim.machine(machine)->cardView();
     XCTAssertEqualObjects(card.nameLabel.text, [NSString stringWithUTF8String:room.machine(machine).label().c_str()]);

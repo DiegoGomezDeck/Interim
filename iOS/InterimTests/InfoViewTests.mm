@@ -4,9 +4,7 @@
 
 #include "Background.hpp"
 #include "Run.hpp"
-#include "panels/InfoLine.hpp"
 #include "panels/InfoText.hpp"
-#include "panels/MarkedRun.hpp"
 
 static const CGRect INFO_AREA = { { 0, 0 }, { 300, 600 } };
 
@@ -22,23 +20,18 @@ static Run pinballRun() {
 }
 
 - (void)setUp {
-  _view       = [[InfoView alloc] initWithRun:pinballRun()];
+  _view       = [[InfoView alloc] initWithLines:InfoText::ofAltoWithoutItsHelp(pinballRun())];
   _view.frame = INFO_AREA;
   [_view layoutIfNeeded];
 }
 
-- (void)testStartsWithTheDescriptionOfTheRunWhoseNameHeadsThePanel {
+- (void)testStartsWithTheDescriptionOfTheAlto {
   XCTAssertTrue([_view.textView.text hasPrefix:@"Bounce the ball off the bumpers. Type Bravo and RETURN.\n"], @"%@", _view.textView.text);
 }
 
-- (void)testSaysWhereThePacksAndThePROMsOfTheRunComeFrom {
-  XCTAssertTrue([_view.textView.text containsString:@"\nPACKS AND PROMS\ngames.dsk: ContrAlto 2. The disk image, as it is there.\nPROMs of the Alto II XM: ContrAlto 2. "], @"%@", _view.textView.text);
-}
-
 - (void)testShowsTheMachineOfAnAltoAsNamesWithTheirValuesInAColumn {
-  InfoView* alto = [[InfoView alloc] initWithLines:InfoText::ofAltoWithoutItsHelp(pinballRun())];
-  XCTAssertEqualObjects(alto.textView.text, @"Bounce the ball off the bumpers. Type Bravo and RETURN.\nModel\tAlto II XM, 1K control RAM\nSound\tnone\nPrinter\tnone\nEthernet\thost address 42\nDrive 0\tgames.dsk\nDrive 1\tnone");
-  XCTAssertEqual(((NSParagraphStyle*) [alto.textView.attributedText attribute:NSParagraphStyleAttributeName atIndex:[alto.textView.text rangeOfString:@"Model"].location effectiveRange:nil]).tabStops.count, 1u);
+  XCTAssertEqualObjects(_view.textView.text, @"Bounce the ball off the bumpers. Type Bravo and RETURN.\nModel\tAlto II XM, 1K control RAM\nSound\tnone\nPrinter\tnone\nEthernet\thost address 42\nDrive 0\tgames.dsk\nDrive 1\tnone");
+  XCTAssertEqual(((NSParagraphStyle*) [_view.textView.attributedText attribute:NSParagraphStyleAttributeName atIndex:[_view.textView.text rangeOfString:@"Model"].location effectiveRange:nil]).tabStops.count, 1u);
 }
 
 - (void)testAsksForTheHeightItsTextTakesAtAWidth {
@@ -49,11 +42,6 @@ static Run pinballRun() {
 - (void)testShowsTheCommandsOfTheDescriptionInAMonospacedFont {
   XCTAssertTrue([self isMonospacedAt:@"Bravo"]);
   XCTAssertFalse([self isMonospacedAt:@"Type"]);
-}
-
-- (void)testShowsTheHeadingsInCapitals {
-  InfoView* view = [[InfoView alloc] initWithLines:{ InfoLine(InfoStyle::TEXT, { MarkedRun("Pinball", false) }), InfoLine(InfoStyle::HEADING, { MarkedRun("Drives", false) }) }];
-  XCTAssertEqualObjects(view.textView.text, @"Pinball\nDRIVES");
 }
 
 - (void)testOnlyShowsItsTextAndScrollsItWhenItIsLongerThanItsRoom {

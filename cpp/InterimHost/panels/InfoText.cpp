@@ -1,7 +1,6 @@
 #include "InfoText.hpp"
 
 #include "HostAddress.hpp"
-#include "credits/Origins.hpp"
 #include "panels/MarkedText.hpp"
 
 
@@ -12,14 +11,6 @@ static const std::string DOVER        = "Dover laser printer, with its Orbit boa
 static const std::string HYTYPE       = "HyType daisy wheel printer on the utility port";
 static const std::string HOST_ADDRESS = "host address ";
 static const std::string AND_ANOTHER  = ", ";
-
-std::vector<InfoLine> InfoText::of(const Room& room) {
-  std::vector<InfoLine> lines;
-  addMarked(&lines, InfoStyle::DESCRIPTION, room.description());
-  addCredit(&lines, room.background().credit());
-  addOrigins(&lines, Origins::of(room));
-  return lines;
-}
 
 std::vector<InfoLine> InfoText::ofAltoOfARoom(const Run& run) {
   std::vector<InfoLine> lines;
@@ -98,30 +89,9 @@ std::string InfoText::halted(const std::string& reason, long long cycles) {
   return halted() + " at cycle " + std::to_string(cycles) + ": " + reason;
 }
 
-InfoLine InfoText::plain(InfoStyle style, const std::string& text) {
-  return InfoLine(style, { MarkedRun(text, false) });
-}
-
 void InfoText::addMarked(std::vector<InfoLine>* lines, InfoStyle style, const std::string& text) {
   if (!text.empty()) {
     lines->push_back(InfoLine(style, MarkedText::runsOf(text)));
-  }
-}
-
-void InfoText::addCredit(std::vector<InfoLine>* lines, const std::string& credit) {
-  if (!credit.empty()) {
-    lines->push_back(plain(InfoStyle::HEADING, "Background"));
-    lines->push_back(plain(InfoStyle::TEXT, credit));
-  }
-}
-
-void InfoText::addOrigins(std::vector<InfoLine>* lines, const std::vector<Origin>& origins) {
-  if (origins.empty()) {
-    return;
-  }
-  lines->push_back(plain(InfoStyle::HEADING, "Packs and PROMs"));
-  for (const Origin& origin : origins) {
-    lines->push_back(plain(InfoStyle::TEXT, origin.name() + ": " + origin.site() + ". " + origin.account()));
   }
 }
 

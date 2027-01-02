@@ -115,7 +115,7 @@ class RoomSidePanel_JavaDesktopTest {
    @Test
    void underTheCardItHasTheInfoAndTheHelpOfTheRoomAndUsingInterimFolded() {
       final RoomSidePanel_JavaDesktop panel = panelOf("network-chat");
-      assertEquals(List.of("▾ Info", "▾ Help", "▸ Using Interim"), panel.roomParts());
+      assertEquals(List.of("▾ Description", "▾ Help", "▸ Using Interim"), panel.roomParts());
    }
 
    @Test

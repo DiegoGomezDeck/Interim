@@ -12,7 +12,7 @@ public final class RoomSidePanel_JavaDesktop extends JPanel implements Scrollabl
    private static final long   serialVersionUID = 1L;
    private static final String CLOSE            = "×";
    private static final String CLOSE_TIP        = "Close";
-   private static final String INFO             = "Info";
+   private static final String DESCRIPTION      = "Description";
    private static final String HELP             = "Help";
    private static final String USING_INTERIM    = "Using Interim";
    private static final Color  GROUND           = new Color(0x1B1E23);
@@ -36,7 +36,7 @@ public final class RoomSidePanel_JavaDesktop extends JPanel implements Scrollabl
          card.setVisible(false);
          _cards.add(card);
       }
-      _roomParts.add(new PanelPart_JavaDesktop(INFO, paneOf(help.info(), listener), true));
+      _roomParts.add(new PanelPart_JavaDesktop(DESCRIPTION, paneOf(help.description(), listener), true));
       _roomParts.add(new PanelPart_JavaDesktop(HELP, paneOf(help.ofTheRoom(), listener), true));
       _roomParts.add(new PanelPart_JavaDesktop(USING_INTERIM, paneOf(help.usingInterim(), listener), false));
       _closeButton.setToolTipText(CLOSE_TIP);

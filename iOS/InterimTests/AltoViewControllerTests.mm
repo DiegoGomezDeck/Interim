@@ -9,7 +9,7 @@
 #import "EdgePanelView.h"
 #import "EdgePanelsController.h"
 #import "FocusableMachineSpy.hpp"
-#import "InfoView.h"
+#import "HelpView.h"
 #import "InputDevicesComparison.hpp"
 #import "KeyPressFake.h"
 #import "KeyboardPanelView.h"
@@ -174,7 +174,6 @@ static std::string folderWithTheBackgroundImage() {
   std::unique_ptr<RoomOfOneFake> _room;
   std::shared_ptr<RoomInput>     _input;
   AltoScreenView*                _screenView;
-  InfoView*                      _panelInfoView;
   AltoViewController*            _controller;
   NSSet<UIPress*>*               _pressesOfA;
   PresentationRecorder*          _recorder;
@@ -192,8 +191,7 @@ static std::string folderWithTheBackgroundImage() {
   _room          = std::make_unique<RoomOfOneFake>(_paced.get());
   _input         = std::make_shared<RoomInput>(_room->focus(), _room->lock());
   _screenView    = [[AltoScreenView alloc] initWithScreen:&_screen];
-  _panelInfoView = [[InfoView alloc] initWithRun:TestRuns::blank()];
-  _controller    = [[AltoViewController alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input];
+  _controller    = [[AltoViewController alloc] initWithScreenView:_screenView input:_input];
   _pressesOfA    = [NSSet setWithObject:[[KeyPressFake alloc] initWithKeyCode:UIKeyboardHIDUsageKeyboardA]];
 }
 
@@ -259,7 +257,7 @@ static std::string folderWithTheBackgroundImage() {
   std::shared_ptr<RoomInput>     input  = std::make_shared<RoomInput>(_room->focus(), _room->lock());
   const std::weak_ptr<RoomInput> shared = input;
   @autoreleasepool {
-    AltoViewController* controller = [[AltoViewController alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:input];
+    AltoViewController* controller = [[AltoViewController alloc] initWithScreenView:_screenView input:input];
     [controller loadViewIfNeeded];
     input.reset();
     XCTAssertFalse(shared.expired());
@@ -328,17 +326,25 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertTrue(CGRectEqualToRect(_screenView.frame, IPAD_11_PRO_PAGE), @"%@", NSStringFromCGRect(_screenView.frame));
 }
 
-- (void)testShowsTheInfoOfTheRunInThePanelOfTheRightEdge {
-  [self layOutThePage];
-  XCTAssertEqual([self rightPanelOf:_controller].infoPart.body, _panelInfoView);
+- (HelpView*)showTheDescription {
+  HelpView* description = [[HelpView alloc] initWithPage:"<p>Description</p>" folder:"/"];
+  [_controller showDescriptionView:description helpView:[[HelpView alloc] initWithPage:"<p>Help</p>" folder:"/"] usingInterimView:[[HelpView alloc] initWithPage:"<p>Using Interim</p>" folder:"/"]];
+  return description;
 }
 
-- (void)testGivesTheRightPanelRoomToReadTheInfoOfTheRun {
+- (void)testShowsTheDescriptionOfTheRunInThePanelOfTheRightEdge {
   [self layOutThePage];
+  HelpView* description = [self showTheDescription];
+  XCTAssertEqual([self rightPanelOf:_controller].descriptionPart.body, description);
+}
+
+- (void)testGivesTheRightPanelRoomToReadTheDescriptionOfTheRun {
+  [self layOutThePage];
+  HelpView* description = [self showTheDescription];
   [_controller.panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
   [_controller.view layoutIfNeeded];
   XCTAssertEqual(CGRectGetWidth([self rightPanelOf:_controller].frame), 417 - 18);
-  XCTAssertEqual(CGRectGetWidth(_panelInfoView.frame), CGRectGetWidth([self rightPanelOf:_controller].infoPart.frame));
+  XCTAssertEqual(CGRectGetWidth(description.frame), CGRectGetWidth([self rightPanelOf:_controller].descriptionPart.frame));
 }
 
 - (void)testNarrowsTheRightPanelOnAnIPhoneAndLeavesTheScreenShowingBesideIt {
@@ -349,19 +355,19 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertEqual(CGRectGetWidth([self rightPanelOf:_controller].frame), 337.5 - 18);
 }
 
-- (void)testOpensTheHelpInTheRightPanelWithInfoFoldedOnASmallPage {
+- (void)testOpensTheHelpInTheRightPanelWithTheDescriptionFoldedOnASmallPage {
   [self layOutThePage:IPHONE_SE_PAGE];
   [_controller openTheHelp];
   XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
-  XCTAssertTrue([self rightPanelOf:_controller].infoPart.folded);
+  XCTAssertTrue([self rightPanelOf:_controller].descriptionPart.folded);
   XCTAssertFalse([self rightPanelOf:_controller].helpPart.folded);
 }
 
-- (void)testOpensTheHelpInTheRightPanelUnderInfoOnAnIPad {
+- (void)testOpensTheHelpInTheRightPanelUnderTheDescriptionOnAnIPad {
   [self layOutThePage];
   [_controller openTheHelp];
   XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
-  XCTAssertFalse([self rightPanelOf:_controller].infoPart.folded);
+  XCTAssertFalse([self rightPanelOf:_controller].descriptionPart.folded);
 }
 
 - (void)testOpensTheRightPanelAtTheHelpOfAThing {
@@ -421,7 +427,7 @@ static std::string folderWithTheBackgroundImage() {
   const FrameBuffer       frame;
   const FrameBufferScreen altoScreen(&frame);
   _screenView = [[AltoScreenView alloc] initWithScreen:&altoScreen];
-  _controller = [[AltoViewController alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input];
+  _controller = [[AltoViewController alloc] initWithScreenView:_screenView input:_input];
   [self layOutThePage];
   [_screenView showPixelPerfect];
   [_controller.panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
@@ -518,7 +524,7 @@ static std::string folderWithTheBackgroundImage() {
 }
 
 - (void)testTellsTheSystemToAskForTheDeferredEdgesAgainWhenItsWindowIsResized {
-  DeferredEdgesRecorder* recorder = [[DeferredEdgesRecorder alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input];
+  DeferredEdgesRecorder* recorder = [[DeferredEdgesRecorder alloc] initWithScreenView:_screenView input:_input];
   UIWindow*              window   = [self windowOfTheWholeScreen];
   [self showTheController:recorder in:window];
   recorder.updates = 0;
@@ -1093,7 +1099,6 @@ static std::string folderWithTheBackgroundImage() {
   [_controller showRoomScreens:[self roomScreens]];
   [_controller followScreenView:_otherScreenView];
   XCTAssertEqual(_otherScreenView.gestureRecognizers.count, 4u);
-  XCTAssertEqual([self rightPanelOf:_controller].infoPart.body, _panelInfoView);
 }
 
 - (void)testTakesTheFingersOffEveryScreenBackInTheOverview {
@@ -1120,7 +1125,7 @@ static std::string folderWithTheBackgroundImage() {
 }
 
 - (void)showTheRecorder {
-  _recorder            = [[PresentationRecorder alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input];
+  _recorder            = [[PresentationRecorder alloc] initWithScreenView:_screenView input:_input];
   _lobbyRequests       = [[LobbyRequestCounter alloc] init];
   _recorder.delegate   = _lobbyRequests;
   _recorder.view.frame = IPAD_11_PRO_PAGE;

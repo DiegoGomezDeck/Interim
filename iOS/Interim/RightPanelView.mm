@@ -3,7 +3,6 @@
 #import "CloseButton.h"
 #import "FloppyIcon.h"
 #import "HelpView.h"
-#import "InfoView.h"
 #import "PageGeometry.hpp"
 #import "PanelButtonView.h"
 #import "PanelPartView.h"
@@ -31,19 +30,18 @@ static NSString* textOf(const std::string& text) {
 @implementation RightPanelView {
   UIScrollView* _pieces;
   UIView*       _header;
-  InfoView*     _infoView;
+  HelpView*     _descriptionView;
   HelpView*     _helpView;
   HelpView*     _usingInterimView;
   CGFloat       _buttonReach;
   BOOL          _showsRoundButton;
 }
 
-- (instancetype)initWithInfoView:(InfoView*)infoView {
+- (instancetype)init {
   self = [super initWithFrame:CGRectZero];
   if (self) {
     _pieces                  = [[UIScrollView alloc] initWithFrame:CGRectZero];
     _header                  = [[UIView alloc] initWithFrame:CGRectZero];
-    _infoView                = infoView;
     _closeButton             = [CloseButton onDark];
     _roundButton             = [PanelButtonView litButton];
     _nameLabel               = [[UILabel alloc] initWithFrame:CGRectZero];
@@ -56,7 +54,7 @@ static NSString* textOf(const std::string& text) {
     _keyboardButton          = [TileButton tileTitled:@"Keyboard" symbol:@"keyboard"];
     _keysetButton            = [TileButton tileTitled:@"Keyset" symbol:@"pianokeys"];
     _setupView               = [[SetupView alloc] initWithFrame:CGRectZero];
-    _infoPart                = [[PanelPartView alloc] initWithTitle:@"Info" symbol:@"info.circle" body:infoView];
+    _descriptionPart         = [[PanelPartView alloc] initWithTitle:@"Description" symbol:@"info.circle" body:nil];
     _helpPart                = [[PanelPartView alloc] initWithTitle:@"Help" symbol:@"list.bullet" body:nil];
     _usingInterimPart        = [[PanelPartView alloc] initWithTitle:@"Using Interim" symbol:@"keyboard" body:nil];
     _overviewButton.hidden   = YES;
@@ -97,12 +95,14 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (NSArray<PanelPartView*>*)parts {
-  return @[_infoPart, _helpPart, _usingInterimPart];
+  return @[_descriptionPart, _helpPart, _usingInterimPart];
 }
 
-- (void)showHelpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView {
+- (void)showDescriptionView:(HelpView*)descriptionView helpView:(HelpView*)helpView usingInterimView:(HelpView*)usingInterimView {
+  _descriptionView  = descriptionView;
   _helpView         = helpView;
   _usingInterimView = usingInterimView;
+  [self show:descriptionView in:_descriptionPart];
   [self show:helpView in:_helpPart];
   [self show:usingInterimView in:_usingInterimPart];
   [self setNeedsLayout];
@@ -150,13 +150,13 @@ static NSString* textOf(const std::string& text) {
   [self setNeedsLayout];
 }
 
-- (void)foldInfo {
-  _infoPart.folded = YES;
+- (void)foldDescription {
+  _descriptionPart.folded = YES;
   [self setNeedsLayout];
 }
 
 - (void)showUsingInterimOn:(NSString*)section {
-  [self foldInfo];
+  [self foldDescription];
   _helpPart.folded         = YES;
   _usingInterimPart.folded = NO;
   _pieces.contentOffset    = CGPointZero;
@@ -209,15 +209,15 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (void)placeThePartsIn:(const PageRect&)area {
-  const CGSize           width = CGSizeMake(area.width(), CGFLOAT_MAX);
   const PanelPartsLayout parts(area,
-                               [_infoPart partWithBodyOf:[_infoView sizeThatFits:width].height],
+                               [_descriptionPart partWithBodyOf:_descriptionView.contentHeight],
                                [_helpPart partWithBodyOf:_helpView.contentHeight],
                                [_usingInterimPart partWithBodyOf:_usingInterimView.contentHeight]);
   const CGFloat below = _pieces.bounds.size.height - area.maxY();
-  _infoPart.frame           = PageGeometry::cgRectOf(parts.infoFrame());
+  _descriptionPart.frame    = PageGeometry::cgRectOf(parts.descriptionFrame());
   _helpPart.frame           = PageGeometry::cgRectOf(parts.helpFrame());
   _usingInterimPart.frame   = PageGeometry::cgRectOf(parts.usingInterimFrame());
+  _descriptionView.scrolls  = !parts.isLongerThanItsArea();
   _helpView.scrolls         = !parts.isLongerThanItsArea();
   _usingInterimView.scrolls = !parts.isLongerThanItsArea();
   _pieces.contentSize       = CGSizeMake(self.bounds.size.width, parts.isLongerThanItsArea() ? parts.bottom() + below : _pieces.bounds.size.height);

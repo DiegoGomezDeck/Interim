@@ -30,7 +30,7 @@
 
 - (void)setUp {
   _body          = [[UIView alloc] initWithFrame:CGRectZero];
-  _part          = [[PanelPartView alloc] initWithTitle:@"Info" symbol:@"info.circle" body:_body];
+  _part          = [[PanelPartView alloc] initWithTitle:@"Description" symbol:@"info.circle" body:_body];
   _counter       = [[FoldCounter alloc] init];
   _part.delegate = _counter;
   _part.frame    = CGRectMake(0, 0, 377, 144);
@@ -38,7 +38,7 @@
 }
 
 - (void)testShowsItsBodyUnderItsTitle {
-  XCTAssertEqualObjects(_part.titleButton.accessibilityLabel, @"Info");
+  XCTAssertEqualObjects(_part.titleButton.accessibilityLabel, @"Description");
   XCTAssertTrue(CGRectEqualToRect(_part.titleButton.frame, CGRectMake(0, 0, 377, 44)), @"%@", NSStringFromCGRect(_part.titleButton.frame));
   XCTAssertTrue(CGRectEqualToRect(_body.frame, CGRectMake(0, 44, 377, 100)), @"%@", NSStringFromCGRect(_body.frame));
 }

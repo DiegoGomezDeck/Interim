@@ -1,9 +1,7 @@
 #import "AltoScreenView.h"
 #import "AltoViewController.h"
 #import "EdgePanelsController.h"
-#import "InfoView.h"
 #import "RoomOfOneFake.hpp"
-#import "TestRuns.hpp"
 
 #import <XCTest/XCTest.h>
 
@@ -33,7 +31,6 @@ static const CGRect  IPHONE_SE_WIDE   = { { 0, 0 }, { 667, 375 } };
   std::unique_ptr<RoomOfOneFake>     _room;
   std::shared_ptr<RoomInput>         _input;
   AltoScreenView*                    _screenView;
-  InfoView*                          _panelInfoView;
   AltoViewController*                _controller;
 }
 
@@ -43,8 +40,7 @@ static const CGRect  IPHONE_SE_WIDE   = { { 0, 0 }, { 667, 375 } };
   _room          = std::make_unique<RoomOfOneFake>(_paced.get());
   _input         = std::make_shared<RoomInput>(_room->focus(), _room->lock());
   _screenView    = [[AltoScreenView alloc] initWithScreen:_screen.get()];
-  _panelInfoView = [[InfoView alloc] initWithRun:TestRuns::blank()];
-  _controller    = [[AltoViewController alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input];
+  _controller    = [[AltoViewController alloc] initWithScreenView:_screenView input:_input];
 }
 
 - (void)testLeavesTheScreenTheWholePageInLandscapeWithTheRightPanelClosedOrOverIt {

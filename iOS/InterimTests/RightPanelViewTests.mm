@@ -1,9 +1,7 @@
 #import "HelpView.h"
-#import "InfoView.h"
 #import "PanelPartView.h"
 #import "RightPanelView.h"
 #import "SetupView.h"
-#import "TestRuns.hpp"
 #import "TileButton.h"
 
 #import <XCTest/XCTest.h>
@@ -17,23 +15,24 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
 @end
 
 @implementation RightPanelViewTests {
-  InfoView*       _infoView;
   RightPanelView* _view;
+  HelpView*       _description;
   HelpView*       _help;
   HelpView*       _usingInterim;
 }
 
 - (void)setUp {
-  _infoView   = [[InfoView alloc] initWithRun:TestRuns::blank()];
-  _view       = [[RightPanelView alloc] initWithInfoView:_infoView];
+  _view       = [[RightPanelView alloc] init];
   _view.frame = RIGHT_PANEL;
   [_view layoutIfNeeded];
 }
 
 - (void)showTheHelp {
+  _description  = [[HelpView alloc] initWithPage:"<p>Description</p>" folder:"/"];
   _help         = [[HelpView alloc] initWithPage:"<p>Help</p>" folder:"/"];
   _usingInterim = [[HelpView alloc] initWithPage:"<p>Using Interim</p>" folder:"/"];
-  [_view showHelpView:_help usingInterimView:_usingInterim];
+  [_view showDescriptionView:_description helpView:_help usingInterimView:_usingInterim];
+  [_description takeHeight:@100];
   [_view layoutIfNeeded];
 }
 
@@ -45,7 +44,7 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
 - (void)testUnfoldsUsingInterimInPlaceOfTheOthersForTheHelpOfAThing {
   [self showTheHelp];
   [_view showUsingInterimOn:@"mouse"];
-  XCTAssertTrue(_view.infoPart.folded);
+  XCTAssertTrue(_view.descriptionPart.folded);
   XCTAssertTrue(_view.helpPart.folded);
   XCTAssertFalse(_view.usingInterimPart.folded);
 }
@@ -132,14 +131,15 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
   }
 }
 
-- (void)testShowsTheInfoAndTheHelpUnfoldedAndUsingInterimFoldedAtTheBottom {
+- (void)testShowsTheDescriptionAndTheHelpUnfoldedAndUsingInterimFoldedAtTheBottom {
   [self showTheHelp];
-  XCTAssertEqual(_view.infoPart.body, _infoView);
+  XCTAssertEqual(_view.descriptionPart.body, _description);
   XCTAssertEqual(_view.helpPart.body, _help);
-  XCTAssertFalse(_view.infoPart.folded);
+  XCTAssertFalse(_view.descriptionPart.folded);
+  XCTAssertEqualObjects(_view.descriptionPart.titleButton.accessibilityLabel, @"Description");
   XCTAssertFalse(_view.helpPart.folded);
   XCTAssertTrue(_view.usingInterimPart.folded);
-  XCTAssertGreaterThan(CGRectGetMinY(_view.helpPart.frame), CGRectGetMaxY(_view.infoPart.frame));
+  XCTAssertGreaterThan(CGRectGetMinY(_view.helpPart.frame), CGRectGetMaxY(_view.descriptionPart.frame));
   XCTAssertGreaterThan(CGRectGetMinY(_view.usingInterimPart.frame), CGRectGetMaxY(_view.helpPart.frame));
   XCTAssertLessThanOrEqual(CGRectGetMaxY(_view.usingInterimPart.frame), CGRectGetMaxY(RIGHT_PANEL));
 }
@@ -155,20 +155,22 @@ static const CGFloat LEAST_TOUCH_SIDE = 44;
   XCTAssertTrue(_view.usingInterimPart.folded);
 }
 
-- (void)testFoldsTheInfoAndGivesItsRoomToTheHelp {
+- (void)testFoldsTheDescriptionAndGivesItsRoomToTheHelp {
   [self showTheHelp];
   const CGFloat before = CGRectGetHeight(_view.helpPart.frame);
-  [self tapTheTitleOf:_view.infoPart];
-  XCTAssertTrue(_infoView.hidden);
+  [self tapTheTitleOf:_view.descriptionPart];
+  XCTAssertTrue(_description.hidden);
   XCTAssertGreaterThan(CGRectGetHeight(_view.helpPart.frame), before);
 }
 
 - (void)testScrollsTheHelpInItsPartWhereThePanelIsTallAndWithThePanelWhereItIsShort {
   [self showTheHelp];
+  XCTAssertTrue(_description.scrolls);
   XCTAssertTrue(_help.scrolls);
   _view.frame = SHORT_PANEL;
   [_view setNeedsLayout];
   [_view layoutIfNeeded];
+  XCTAssertFalse(_description.scrolls);
   XCTAssertFalse(_help.scrolls);
   XCTAssertGreaterThan(((UIScrollView*) _view.subviews.firstObject).contentSize.height, CGRectGetHeight(SHORT_PANEL));
 }

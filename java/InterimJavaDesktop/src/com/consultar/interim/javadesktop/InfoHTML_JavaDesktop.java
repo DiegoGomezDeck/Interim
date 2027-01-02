@@ -22,8 +22,6 @@ public final class InfoHTML_JavaDesktop {
 
    private static String htmlOf(final InfoLine line) {
       switch (line.style()) {
-         case HEADING:
-            return "<h4>" + HelpHTML.escaped(line.text().toUpperCase(Locale.ROOT)) + "</h4>";
          case FIELD:
             return "<p><font color=\"" + MUTED + "\">" + HelpHTML.escaped(line.runs().get(0).text()) + "</font>" + BETWEEN + HelpHTML.escaped(line.runs().get(line.runs().size() - 1).text()) + "</p>";
          default:

@@ -365,7 +365,7 @@ static const char* const VERSION_FILE = "shared/version.html";
 - (void)prepare:(const RoomStart&)start from:(const std::string&)snapshotFile called:(const std::string&)snapshotName help:(const std::string&)help {
   _snapshotName  = snapshotName;
   _interim       = std::make_shared<Interim_iOS>(InterimBundle::installedPROMs(), _chosen->room(), start, RoomThreads::LANES, RoomOpening::WAITING, _soundEngineMaker(), &_log);
-  _alto          = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView() input:[self input]];
+  _alto          = [[AltoViewController alloc] initWithScreenView:_interim->screenView() input:[self input]];
   _alto.delegate = self;
   _guide         = std::make_unique<TurnGuide>(_helpFolder.get(), _chosen->room(), _chosen->name(), snapshotFile);
   [_alto nameTheRoom:stringOf(_chosen->room().name())];
@@ -414,7 +414,9 @@ static const char* const VERSION_FILE = "shared/version.html";
 }
 
 - (void)showHelp:(const std::string&)page {
-  [_alto showHelpView:[self helpViewOf:page] usingInterimView:[self helpViewOf:HelpPage(_helpFolder.get()).usingInterim()]];
+  const HelpPage pages(_helpFolder.get());
+  HelpView*      helpView = [self helpViewOf:page];
+  [_alto showDescriptionView:[self helpViewOf:pages.descriptionOf(_chosen->room(), _chosen->name())] helpView:helpView usingInterimView:[self helpViewOf:pages.usingInterim()]];
 }
 
 - (HelpView*)helpViewOf:(const std::string&)page {
