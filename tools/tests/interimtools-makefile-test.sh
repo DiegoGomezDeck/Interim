@@ -98,6 +98,8 @@ assertEquals "1" "$(assembleMicrocodeLinkCommand | wc -l | tr -d ' ')" \
    "the tools link assemble-microcode into build/InterimTools"
 assertEquals "1" "$(assembleMicrocodeLinkCommand | grep -c -e 'microassembler/MicroAssembler.o' || true)" \
    "assemble-microcode links the platform's microassembler"
+assertEquals "1" "$(assembleMicrocodeLinkCommand | grep -c -e 'microassembler/mu/MuAssembler.o' || true)" \
+   "assemble-microcode links the microassembler that reads Mu's language"
 assertEquals "0" "$(assembleMicrocodeLinkCommand | grep -c -e 'Processor.o' || true)" \
    "assemble-microcode links no emulator code it does not need"
 

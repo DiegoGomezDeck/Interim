@@ -4,6 +4,8 @@
 #include "microassembler/AssembleMicrocode.hpp"
 #include "microassembler/AssembledPROMs.hpp"
 #include "microassembler/MicroAssembler.hpp"
+#include "microassembler/mu/MuAssembler.hpp"
+#include "platform/MuDefinitions.hpp"
 #include "platform/TemporaryFolder.hpp"
 
 #include <filesystem>
@@ -31,6 +33,26 @@ TEST_CASE("AssembleMicrocode writes the PROM images of a source in a folder that
   }
 }
 
+TEST_CASE("AssembleMicrocode reads the language of Xerox's Mu with --mu") {
+  const TemporaryFolder folder;
+  const std::string     proms = folder.file("loop");
+  std::ostringstream    out;
+  std::ostringstream    err;
+  folder.write("Definitions.mu", MuDefinitions::text());
+  const std::string source = folder.write("loop.mu", "#Definitions.mu;\nLOOP: T_5;\n L_T, :LOOP;\n");
+  CHECK(AssembleMicrocode::run({"--mu", source, proms}, out, err) == 0);
+  CHECK(err.str() == "");
+  CHECK(out.str() == "2 microinstructions of 1024, 3 constants of 256\n");
+  const AssembledPROMs expected(MuAssembler::assemble(source));
+  const PROMImageFiles written(proms);
+  for (const std::string& prom : expected.names()) {
+    REQUIRE(written.size(prom) == expected.size(prom));
+    for (int address = 0; address < expected.size(prom); address++) {
+      CHECK(written.read(prom, address) == expected.read(prom, address));
+    }
+  }
+}
+
 TEST_CASE("AssembleMicrocode tells the line that it cannot assemble, fails and writes nothing") {
   const TemporaryFolder folder;
   const std::string     source = folder.write("wrong.mu", ".task EMULATOR\nLOOP: JUMP, :LOOP\n");
@@ -45,7 +67,7 @@ TEST_CASE("AssembleMicrocode tells how to use it, and that it cannot read a sour
   std::ostringstream out;
   std::ostringstream err;
   CHECK(AssembleMicrocode::run({"alone.mu"}, out, err) != 0);
-  CHECK(err.str() == "Usage: ./assemble-microcode.sh <source.mu> <folder>\n");
+  CHECK(err.str() == "Usage: ./assemble-microcode.sh [--mu] <source.mu> <folder>\n");
   std::ostringstream missing;
   CHECK(AssembleMicrocode::run({"/nonexistent/Interim/a.mu", "/nonexistent/Interim"}, out, missing) != 0);
   CHECK(missing.str() == "assemble-microcode: no microcode source /nonexistent/Interim/a.mu\n");

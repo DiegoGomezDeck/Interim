@@ -33,7 +33,7 @@ $(call stampFlags,$(FLAGS_STAMP),$(CXX) $(CXXFLAGS) $(LDFLAGS))
 DSK_LS_SOURCES             := $(CPP_DIR)/InterimTools/dsk-ls.cpp \
                               $(wildcard $(CORE_DIR)/filesystem/*.cpp $(CORE_DIR)/words/*.cpp) $(CORE_DIR)/disk/DiabloPackLayout.cpp $(CORE_DIR)/disk/DiskAddress.cpp $(CORE_DIR)/disk/PackGeometry.cpp \
                               $(PLATFORM_CODE_DIR)/files/DiskPackFile.cpp $(wildcard $(PLATFORM_CODE_DIR)/listing/*.cpp)
-ASSEMBLE_MICROCODE_SOURCES := $(CPP_DIR)/InterimTools/assemble-microcode.cpp $(wildcard $(PLATFORM_CODE_DIR)/microassembler/*.cpp $(CORE_DIR)/words/*.cpp) \
+ASSEMBLE_MICROCODE_SOURCES := $(CPP_DIR)/InterimTools/assemble-microcode.cpp $(wildcard $(PLATFORM_CODE_DIR)/microassembler/*.cpp $(PLATFORM_CODE_DIR)/microassembler/mu/*.cpp $(CORE_DIR)/words/*.cpp) \
                               $(CORE_DIR)/cpu/MicroInstruction.cpp $(CORE_DIR)/cpu/MicroInstructionField.cpp $(CORE_DIR)/cpu/AltoIIMicrocodePROMs.cpp \
                               $(CORE_DIR)/cpu/AltoIIConstantPROMs.cpp $(CORE_DIR)/cpu/OldDispatchPROMChip.cpp
 RUNNING_SOURCES            := $(CORE_SOURCES) $(SHARED_CODE_SOURCES) $(HOST_CODE_SOURCES) \

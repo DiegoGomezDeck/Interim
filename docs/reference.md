@@ -115,6 +115,7 @@ None are in git (see [resources/README.md](../resources/README.md)).
 - `./assemble-microcode.sh source.mu folder` makes the PROM images of an Alto II from [microcode of our own](#microcode-of-our-own), and says how many microinstructions
   and constants it has. It writes them into the folder, with the names of the chips: U53, U55 and U60 to U65 of the microcode, C0 to C3 of the constants, and ACSOURCE.OLD,
   all 0, as it has no dispatch of Nova instructions. What the hardware cannot do it refuses, with the number of the line.
+  With `--mu` before the source, it reads the [language of Mu](#microcode-in-mus-language), Xerox's own microassembler.
 - `./alto-run.sh run.json seconds [interface] [host address]` runs the Alto of a run file with no screen, at real time, for the seconds
   given, on the Ethernet host address given in octal or else the run's (an empty interface, `""`, is the first that broadcasts), its packs, Diablo and Trident, and its PROMs from the restricted resources (`INTERIM_RESOURCES`), or its PROMs from the folder of `resources/roms/` that its `roms` name ([Runs](../Emscripten/README.md#runs)), and says how many cycles it ran or
   where it halted, and a line for each sheet its Dover prints (`printed sheet 1`), which it does not keep. A run with `"ethernet": "udp"` is plugged into ContrAlto 2's UDP cable: the Alto's packets go out as
@@ -164,6 +165,18 @@ the Alto's functions.
 - `.constant NAME expression` names a number, and `.register NAME number` an R register, 0 to 37B, or an S register, 41B to 77B. The tool places the constants in their PROM.
 - `.task NAME`, or its number, says of which task are the microinstructions below; the first one goes to the address where that task starts.
 - `.repeat times` to `.end` writes the lines between them so many times. `#` in them is the number of the copy, from 0, and `##` that of the next copy, 0 in the last.
+
+## Microcode in Mu's language
+
+`./assemble-microcode.sh --mu source.mu folder` reads the language of Mu, the microassembler of Xerox PARC, as its manual of March 25, 1978 describes it (*Mu: Alto Microassembler*, in
+*Alto Subsystems*), and chooses the addresses of the microinstructions and the constants as Mu does. Of `AltoIICode3.mu`, Xerox's source, it makes the PROMs of the Alto II, bit for bit.
+
+- It accepts everything in the manual's section on the source language: `#file;`, `$name$Ln1,n2,n3;`, `$name$n;`, `$name$Mn:v;`, `$name$Rn;`, `!n,k,names;`, `%mask2,mask1,init,names;` and
+  `label: clause, clause;`. The lines may end as on an Alto, in a carriage return, and the formatting of Bravo is ignored. An included file is looked for in the folder of the source, with its name as it is written.
+- Mu knows no name by itself, not even `L` or `TASK`. Xerox's programs take them from `AltoConsts23.mu`, which `./fetch-resources.sh` leaves in `microcode/` of the restricted resources: copy it beside the source.
+- As Mu, it takes the last definition of a name, and it does not check the rules of tasks, memory and branches that our own language refuses to break.
+- It does not stop where Mu did for lack of room: it has no limit of names nor of characters in a statement.
+- What it writes are PROM images, never Mu's `.MB` file nor its listing. The `ACSOURCE.OLD` is all 0 too: microcode that runs Nova instructions needs the real one in its place.
 
 ## Sources
 

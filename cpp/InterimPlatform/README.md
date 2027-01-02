@@ -23,6 +23,9 @@ library (files, exceptions).
   with the number of the line. `Microprogram` parses it (`MicroText`, `RepeatedLines`, `MicroSymbols`, `MicroInstructionParser`), `ConstantLayout` gives each constant its place in the constant
   memory, `MicroFlowRules` refuses what the hardware cannot do with tasks and branches, and `MicroAddresses` places the microinstructions. `AssembledPROMs` is the `PROMImages` of the result,
   and `AssembleMicrocode` the `assemble-microcode` command, which writes them.
+  `mu/`: `MuAssembler` makes the same `AssembledMicrocode` of a source in [Mu's language](../../docs/reference.md#microcode-in-mus-language). `MuSource` puts the included files in their place and `MuText` splits
+  a file into `MuStatement`s; `MuSymbols` has the definitions, each a `MuSymbol` with the types of the manual's appendix (`MuSymbolType`), and `MuConstants` their place in the constant memory; `MuAddresses`
+  places the microinstructions, and `MuMicroInstruction` reads the clauses of one.
 - `hashing/`: `FNV1a`, the hash that compares a run with ContrAlto 2's (memory, frames); `CRC32` (ISO 3309) and
   `Adler32` (RFC 1950), the checksums of PNG chunks and zlib streams.
 - `images/`: `PNGEncoder` writes a 1-bit grayscale PNG with stored deflate blocks, no compression library needed.
