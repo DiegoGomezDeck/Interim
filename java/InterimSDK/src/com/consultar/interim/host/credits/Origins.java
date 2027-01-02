@@ -174,6 +174,9 @@ public class Origins {
                     Origins.assembledFrom("gateway-display-off.dsk44", Origins.CHM,
                                           "the files of gateway.dsk44, with a configuration of Interim that turns the display off",
                                           GlobalMembersOrigins.CHM_SITE + "Ibis/AltoGateway/.index.html"),
+                    Origins.assembledFrom("gateway-indigo.dsk44", Origins.CHM,
+                                          "the files of gateway-display-off.dsk44, with a directory of names of Interim that has Indigo",
+                                          GlobalMembersOrigins.CHM_SITE + "Ibis/AltoGateway/.index.html"),
                     Origins.assembledFrom("gateway-net-14.dsk44", Origins.CHM,
                                           "the files of gateway.dsk44, with a configuration of Interim that puts it on net 14",
                                           GlobalMembersOrigins.CHM_SITE + "Ibis/AltoGateway/.index.html"),
@@ -197,6 +200,10 @@ public class Origins {
                           .pack(GlobalMembersOrigins.TRIDENT_PACKS + "ivy.dsk300", Origins.CHM,
                                 "Made by Interim: a blank pack that Xerox's own TFU and IFS, on IFS.dsk, certified and initialized, where the users of the demos were created and the documents of Poppy and the photographs, from the PARC archive, were stored.",
                                 GlobalMembersOrigins.CHM_SITE + "Indigo/BasicDisks/IFS.BFS!3" + GlobalMembersOrigins.FILES_OF_A_PACK),
+                    Origins
+                          .pack(GlobalMembersOrigins.TRIDENT_PACKS + "indigo.dsk300", Origins.CHM,
+                                "Made by Interim: a blank pack that Xerox's own TFU and IFS, on IFS.dsk, certified and initialized, where the files that NpDisk.cm, Xerox's list for a new disk, asks for were stored: from the museum's Alto archive, and from alto_files' nonprog.dsk the forms and the widths of the fonts.",
+                                GlobalMembersOrigins.CHM_SITE + "_cd8_/alto/.index.html"),
                     Origins
                           .assembledFrom("font-sampler.dsk", Origins.PARC_ARCHIVE,
                                          "PARC's font sampler and the widths of its fonts, with Bravo and ten fonts from the museum's Alto archive, and a page and a user.cm of Interim, on a copy of spruce-server.dsk without two of its documents",

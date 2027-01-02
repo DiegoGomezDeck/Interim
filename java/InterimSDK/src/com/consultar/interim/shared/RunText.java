@@ -7,6 +7,7 @@ import java.util.Objects;
 public class RunText {
 
    private static final String IVY_PACK               = "ivy.dsk300";
+   private static final String INDIGO_PACK            = "indigo.dsk300";
    private static final String TEX_PACK               = "tex.dsk44";
    private static final String MOCKINGBIRD_PACK       = "mockingbird.dsk44";
    private static final String STRAW_PACK             = "straw.dsk44";
@@ -16,6 +17,7 @@ public class RunText {
    private static final String BOUNCE_PACK            = "bounce.dsk";
    private static final String FETCH_RESOURCES        = "./fetch-resources.sh";
    private static final String BUILD_IVY_PACK         = "./build-ivy-pack.sh";
+   private static final String BUILD_INDIGO_PACK      = "./build-indigo-pack.sh";
    private static final String BUILD_TEX_PACK         = "./build-tex-pack.sh";
    private static final String BUILD_MOCKINGBIRD_PACK = "./build-mockingbird-pack.sh";
    private static final String BUILD_STRAW_PACK       = "./build-straw-pack.sh";
@@ -39,6 +41,9 @@ public class RunText {
    private static String scriptFor(final String pack) {
       if (Objects.equals(RunText.fileOf(pack), RunText.IVY_PACK)) {
          return RunText.BUILD_IVY_PACK;
+      }
+      if (Objects.equals(RunText.fileOf(pack), RunText.INDIGO_PACK)) {
+         return RunText.BUILD_INDIGO_PACK;
       }
       if (Objects.equals(RunText.fileOf(pack), RunText.TEX_PACK)) {
          return RunText.BUILD_TEX_PACK;
@@ -80,7 +85,8 @@ public class RunText {
    private static String scriptsFor(final List<String> packs) {
       final String fetch       = RunText.withScript("", RunText.FETCH_RESOURCES, packs);
       final String ivy         = RunText.withScript(fetch, RunText.BUILD_IVY_PACK, packs);
-      final String tex         = RunText.withScript(ivy, RunText.BUILD_TEX_PACK, packs);
+      final String indigo      = RunText.withScript(ivy, RunText.BUILD_INDIGO_PACK, packs);
+      final String tex         = RunText.withScript(indigo, RunText.BUILD_TEX_PACK, packs);
       final String mockingbird = RunText.withScript(tex, RunText.BUILD_MOCKINGBIRD_PACK, packs);
       final String straw       = RunText.withScript(mockingbird, RunText.BUILD_STRAW_PACK, packs);
       final String beads       = RunText.withScript(straw, RunText.BUILD_BEADS_PACK, packs);
