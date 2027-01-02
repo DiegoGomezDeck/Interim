@@ -17,7 +17,7 @@ public class Room {
    private final String                   _screenshot;
    private final boolean                  _featured;
    private final ArrayList<String>        _topics;
-   private final String                   _backportLabel;
+   private final String                   _cardLabel;
    private final String                   _entry;
    private final ArrayList<RoomMachine>   _machines;
    private final ArrayList<RoomLane>      _lanes;
@@ -25,7 +25,7 @@ public class Room {
    private final SetupValues              _setup;
 
    private Room(final String name, final String description, final String help, final String screenshot, boolean featured, final List<String> topics,
-                final String backportLabel, final String entry, final List<RoomMachine> machines, final List<NamedSnapshot> snapshots,
+                final String cardLabel, final String entry, final List<RoomMachine> machines, final List<NamedSnapshot> snapshots,
                 final SetupValues setup) {
       _name          = name;
       _description   = description;
@@ -33,7 +33,7 @@ public class Room {
       _screenshot    = Room.screenshotOf(screenshot, machines);
       _featured      = featured;
       _topics        = new ArrayList<>(topics);
-      _backportLabel = backportLabel;
+      _cardLabel = cardLabel;
       _entry         = entry;
       _machines      = new ArrayList<>(machines);
       _lanes         = new ArrayList<>(Room.lanesOf(machines));
@@ -82,8 +82,8 @@ public class Room {
    }
 
    public Room(final String name, final String description, final String help, final String screenshot, boolean featured, final List<String> topics,
-               final String backportLabel, final String entry, final List<RoomMachine> machines, final List<NamedSnapshot> snapshots) {
-      this(name, description, help, screenshot, featured, topics, backportLabel, entry, machines, snapshots, new SetupValues());
+               final String cardLabel, final String entry, final List<RoomMachine> machines, final List<NamedSnapshot> snapshots) {
+      this(name, description, help, screenshot, featured, topics, cardLabel, entry, machines, snapshots, new SetupValues());
    }
 
    public Room(final Run run) {
@@ -93,7 +93,7 @@ public class Room {
       _screenshot    = run.screenshot();
       _featured      = run.featured();
       _topics        = new ArrayList<>(run.topics());
-      _backportLabel = Room.NONE;
+      _cardLabel = Room.NONE;
       _entry         = Room.NONE;
       _machines      = new ArrayList<>(Room.oneMachineOn(run));
       _lanes         = new ArrayList<>(Room.lanesOf(_machines));
@@ -146,12 +146,12 @@ public class Room {
       return Room.includes(_topics, topic);
    }
 
-   public final String backportLabel() {
-      return _backportLabel;
+   public final String cardLabel() {
+      return _cardLabel;
    }
 
-   public final Room withBackportLabel(final String backportLabel) {
-      return new Room(_name, _description, _help, _screenshot, _featured, _topics, backportLabel, _entry, _machines, _snapshots, _setup);
+   public final Room withCardLabel(final String cardLabel) {
+      return new Room(_name, _description, _help, _screenshot, _featured, _topics, cardLabel, _entry, _machines, _snapshots, _setup);
    }
 
    public final String entry() {
@@ -159,7 +159,7 @@ public class Room {
    }
 
    public final Room withEntry(final String entry) {
-      return new Room(_name, _description, _help, _screenshot, _featured, _topics, _backportLabel, entry, _machines, _snapshots, _setup);
+      return new Room(_name, _description, _help, _screenshot, _featured, _topics, _cardLabel, entry, _machines, _snapshots, _setup);
    }
 
    public final int size() {
@@ -188,7 +188,7 @@ public class Room {
    }
 
    public final Room withSnapshots(final List<NamedSnapshot> snapshots) {
-      return new Room(_name, _description, _help, _screenshot, _featured, _topics, _backportLabel, _entry, _machines, snapshots, _setup);
+      return new Room(_name, _description, _help, _screenshot, _featured, _topics, _cardLabel, _entry, _machines, snapshots, _setup);
    }
 
    public final SetupValues setup() {
@@ -196,7 +196,7 @@ public class Room {
    }
 
    public final Room withSetup(final SetupValues setup) {
-      return new Room(_name, _description, _help, _screenshot, _featured, _topics, _backportLabel, _entry, _machines, _snapshots, setup);
+      return new Room(_name, _description, _help, _screenshot, _featured, _topics, _cardLabel, _entry, _machines, _snapshots, setup);
    }
 
    public final List<String> missingPacksIn(final String restricted, ResourceFiles files) {

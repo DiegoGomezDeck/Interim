@@ -84,7 +84,7 @@ private:
   static const std::string              CARD_COLORS;
   static const std::string              CARD_ICONS;
   static const std::string              CARD_ICON_DRAWINGS;
-  static const std::string              CARD_BACKPORT_LABELS;
+  static const std::string              CARD_LABELS;
   static const JSON                     DESKTOP_CORNER;
   static const int                      PLAIN_GRAY = 0x80;
 

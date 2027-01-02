@@ -36,7 +36,7 @@ public:
 
   const std::vector<LobbyIcon>& icons() const;
 
-  const std::string& backportLabel() const;
+  const std::string& cardLabel() const;
 
   const std::string& entry() const;
 

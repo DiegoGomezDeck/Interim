@@ -44,8 +44,8 @@ const std::vector<LobbyIcon>& LobbyCard::icons() const {
   return _icons;
 }
 
-const std::string& LobbyCard::backportLabel() const {
-  return _room.backportLabel();
+const std::string& LobbyCard::cardLabel() const {
+  return _room.cardLabel();
 }
 
 const std::string& LobbyCard::entry() const {

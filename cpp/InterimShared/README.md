@@ -40,7 +40,7 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   drive0: ...`), and two machines that say one `hostAddress`, as each Alto on the room's cable has its own.
   A run file, which says a `drive0` and no `machines`, is read as `Room(run)` with the snapshots the file names
   (`withSnapshots`), and what `RunJSON` refuses in it is refused. `nameOfMachine` is what a message calls a machine: its place in the room, or the run when the file is a run.
-- `BackportJSON` reads the `backport` of a run or a room, `"full"` or `"partial"`, into the label of its card (`Room::backportLabel()`), Backport or Partial backport,
+- `BackportJSON` reads the `backport` of a run or a room, `"full"` or `"partial"`, into the label of its card (`Room::cardLabel()`), Backport or Partial backport,
   empty when it says none, and refuses any other value.
 - `NamedSnapshot` is a snapshot of a room, its Altos as they were at one moment: the `label` a host offers it with, its
   `name`, a short one that the titles of its Altos show (its label by default), its `file`, a path in the restricted resources as a pack's, and its `help`, what to do once it is open (none by default).

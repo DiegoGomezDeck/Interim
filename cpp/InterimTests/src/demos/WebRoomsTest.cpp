@@ -250,8 +250,8 @@ TEST_CASE("Of the web rooms only the one of TeX says that it is a backport, in p
   const RoomCatalogue                catalogue(&folder);
   std::map<std::string, std::string> labels;
   for (int index = 0; index < catalogue.size(); index++) {
-    if (!catalogue.room(index).backportLabel().empty()) {
-      labels[catalogue.file(index)] = catalogue.room(index).backportLabel();
+    if (!catalogue.room(index).cardLabel().empty()) {
+      labels[catalogue.file(index)] = catalogue.room(index).cardLabel();
     }
   }
   CHECK(labels == std::map<std::string, std::string>{{"network-tex.json", "Partial backport"}});

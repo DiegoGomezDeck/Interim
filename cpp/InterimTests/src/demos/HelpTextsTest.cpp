@@ -303,7 +303,7 @@ static bool hasABackport() {
   const RunFolderFiles runs(CommittedRuns::runFolder());
   const RunCatalogue   catalogue(&runs);
   for (int index = 0; index < catalogue.size(); index++) {
-    if (!catalogue.room(index).backportLabel().empty()) {
+    if (!catalogue.room(index).cardLabel().empty()) {
       return true;
     }
   }

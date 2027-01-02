@@ -9,7 +9,7 @@
 
 @property(nonatomic, readonly) UIButton* storyButton;
 
-- (void)showStory:(BOOL)hasStory backportLabel:(const std::string&)backportLabel altoCount:(int)altoCount named:(const std::string&)altos icons:(const std::vector<LobbyIcon>&)icons;
+- (void)showStory:(BOOL)hasStory cardLabel:(const std::string&)cardLabel altoCount:(int)altoCount named:(const std::string&)altos icons:(const std::vector<LobbyIcon>&)icons;
 
 - (CGFloat)heightForWidth:(CGFloat)width;
 

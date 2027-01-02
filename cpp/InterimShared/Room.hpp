@@ -25,7 +25,7 @@ private:
   const std::string                _screenshot;
   const bool                       _featured;
   const std::vector<std::string>   _topics;
-  const std::string                _backportLabel;
+  const std::string                _cardLabel;
   const std::string                _entry;
   const std::vector<RoomMachine>   _machines;
   const std::vector<RoomLane>      _lanes;
@@ -33,7 +33,7 @@ private:
   const SetupValues                _setup;
 
   Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, bool featured,
-       const std::vector<std::string>& topics, const std::string& backportLabel, const std::string& entry, const std::vector<RoomMachine>& machines,
+       const std::vector<std::string>& topics, const std::string& cardLabel, const std::string& entry, const std::vector<RoomMachine>& machines,
        const std::vector<NamedSnapshot>& snapshots, const SetupValues& setup);
 
   static std::string screenshotOf(const std::string& screenshot, const std::vector<RoomMachine>& machines);
@@ -46,7 +46,7 @@ private:
 
 public:
   Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, bool featured,
-       const std::vector<std::string>& topics, const std::string& backportLabel, const std::string& entry, const std::vector<RoomMachine>& machines,
+       const std::vector<std::string>& topics, const std::string& cardLabel, const std::string& entry, const std::vector<RoomMachine>& machines,
        const std::vector<NamedSnapshot>& snapshots);
 
   explicit Room(const Run& run);
@@ -71,9 +71,9 @@ public:
 
   bool isAbout(const std::string& topic) const;
 
-  const std::string& backportLabel() const;
+  const std::string& cardLabel() const;
 
-  Room withBackportLabel(const std::string& backportLabel) const;
+  Room withCardLabel(const std::string& cardLabel) const;
 
   const std::string& entry() const;
 

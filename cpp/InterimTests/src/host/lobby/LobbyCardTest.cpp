@@ -60,10 +60,10 @@ TEST_CASE("LobbyCard of a run is ready to use when the snapshot its file names i
   CHECK(titlesOf(LobbyCard::ofRun(drawn, ROOT, RESTRICTED, &files)) == std::vector<std::string>{"Ready to use"});
 }
 
-TEST_CASE("LobbyCard has the backport label of its run or its room, and none when the program was written for the Alto") {
+TEST_CASE("LobbyCard has the label of its run or its room, and none when the program was written for the Alto") {
   const Room tex = RoomJSON::read("tex.json", "{\"backport\": \"partial\", \"drive0\": null}");
-  CHECK(LobbyCard::ofRun(tex, ROOT, RESTRICTED, &NOTHING).backportLabel() == "Partial backport");
-  CHECK(twoWith(NOTHING).backportLabel().empty());
+  CHECK(LobbyCard::ofRun(tex, ROOT, RESTRICTED, &NOTHING).cardLabel() == "Partial backport");
+  CHECK(twoWith(NOTHING).cardLabel().empty());
 }
 
 TEST_CASE("LobbyCard has the entry of the Encyclopedia of its run or its room, and none when nobody wrote one") {

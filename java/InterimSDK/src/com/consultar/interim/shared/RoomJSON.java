@@ -84,7 +84,7 @@ public class RoomJSON {
 
    public static Room ofRun(final Run run, final FlatJSONObject json) {
       final String owner = RunJSON.nameOf(run.file());
-      return new Room(run).withBackportLabel(BackportJSON.readLabel(owner, json))
+      return new Room(run).withCardLabel(BackportJSON.readLabel(owner, json))
             .withEntry(json.textOr(RoomJSON.ENTRY, RoomJSON.NONE))
             .withSnapshots(NamedSnapshotsJSON.read(owner, json))
             .withSetup(SetupJSON.proposedIn(json));

@@ -59,8 +59,8 @@ public class LobbyCard {
       return _icons;
    }
 
-   public final String backportLabel() {
-      return _room.backportLabel();
+   public final String cardLabel() {
+      return _room.cardLabel();
    }
 
    public final String entry() {

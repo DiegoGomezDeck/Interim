@@ -7,14 +7,14 @@
 const std::string Room::NONE = "";
 
 Room::Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, bool featured,
-           const std::vector<std::string>& topics, const std::string& backportLabel, const std::string& entry, const std::vector<RoomMachine>& machines,
+           const std::vector<std::string>& topics, const std::string& cardLabel, const std::string& entry, const std::vector<RoomMachine>& machines,
            const std::vector<NamedSnapshot>& snapshots) :
-  Room(name, description, help, screenshot, featured, topics, backportLabel, entry, machines, snapshots, SetupValues())
+  Room(name, description, help, screenshot, featured, topics, cardLabel, entry, machines, snapshots, SetupValues())
 {
 }
 
 Room::Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, bool featured,
-           const std::vector<std::string>& topics, const std::string& backportLabel, const std::string& entry, const std::vector<RoomMachine>& machines,
+           const std::vector<std::string>& topics, const std::string& cardLabel, const std::string& entry, const std::vector<RoomMachine>& machines,
            const std::vector<NamedSnapshot>& snapshots, const SetupValues& setup) :
   _name(name),
   _description(description),
@@ -22,7 +22,7 @@ Room::Room(const std::string& name, const std::string& description, const std::s
   _screenshot(screenshotOf(screenshot, machines)),
   _featured(featured),
   _topics(topics),
-  _backportLabel(backportLabel),
+  _cardLabel(cardLabel),
   _entry(entry),
   _machines(machines),
   _lanes(lanesOf(machines)),
@@ -38,7 +38,7 @@ Room::Room(const Run& run) :
   _screenshot(run.screenshot()),
   _featured(run.featured()),
   _topics(run.topics()),
-  _backportLabel(NONE),
+  _cardLabel(NONE),
   _entry(NONE),
   _machines(oneMachineOn(run)),
   _lanes(lanesOf(_machines)),
@@ -118,12 +118,12 @@ bool Room::isAbout(const std::string& topic) const {
   return includes(_topics, topic);
 }
 
-const std::string& Room::backportLabel() const {
-  return _backportLabel;
+const std::string& Room::cardLabel() const {
+  return _cardLabel;
 }
 
-Room Room::withBackportLabel(const std::string& backportLabel) const {
-  return Room(_name, _description, _help, _screenshot, _featured, _topics, backportLabel, _entry, _machines, _snapshots, _setup);
+Room Room::withCardLabel(const std::string& cardLabel) const {
+  return Room(_name, _description, _help, _screenshot, _featured, _topics, cardLabel, _entry, _machines, _snapshots, _setup);
 }
 
 const std::string& Room::entry() const {
@@ -131,7 +131,7 @@ const std::string& Room::entry() const {
 }
 
 Room Room::withEntry(const std::string& entry) const {
-  return Room(_name, _description, _help, _screenshot, _featured, _topics, _backportLabel, entry, _machines, _snapshots, _setup);
+  return Room(_name, _description, _help, _screenshot, _featured, _topics, _cardLabel, entry, _machines, _snapshots, _setup);
 }
 
 int Room::size() const {
@@ -160,7 +160,7 @@ const std::vector<NamedSnapshot>& Room::snapshots() const {
 }
 
 Room Room::withSnapshots(const std::vector<NamedSnapshot>& snapshots) const {
-  return Room(_name, _description, _help, _screenshot, _featured, _topics, _backportLabel, _entry, _machines, snapshots, _setup);
+  return Room(_name, _description, _help, _screenshot, _featured, _topics, _cardLabel, _entry, _machines, snapshots, _setup);
 }
 
 const SetupValues& Room::setup() const {
@@ -168,7 +168,7 @@ const SetupValues& Room::setup() const {
 }
 
 Room Room::withSetup(const SetupValues& setup) const {
-  return Room(_name, _description, _help, _screenshot, _featured, _topics, _backportLabel, _entry, _machines, _snapshots, setup);
+  return Room(_name, _description, _help, _screenshot, _featured, _topics, _cardLabel, _entry, _machines, _snapshots, setup);
 }
 
 std::vector<std::string> Room::missingPacksIn(const std::string& restricted, const ResourceFiles* files) const {

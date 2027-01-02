@@ -40,7 +40,7 @@ static NSString* textOf(const std::string& text) {
   return self;
 }
 
-- (void)showStory:(BOOL)hasStory backportLabel:(const std::string&)backportLabel altoCount:(int)altoCount named:(const std::string&)altos icons:(const std::vector<LobbyIcon>&)icons {
+- (void)showStory:(BOOL)hasStory cardLabel:(const std::string&)cardLabel altoCount:(int)altoCount named:(const std::string&)altos icons:(const std::vector<LobbyIcon>&)icons {
   for (UIView* shown in self.subviews) {
     [shown removeFromSuperview];
   }
@@ -48,8 +48,8 @@ static NSString* textOf(const std::string& text) {
   if (hasStory) {
     [self addTrait:_storyButton saying:ITS_STORY];
   }
-  if (!backportLabel.empty()) {
-    [self addBackportPillSaying:textOf(backportLabel)];
+  if (!cardLabel.empty()) {
+    [self addLabelPillSaying:textOf(cardLabel)];
   }
   if (altoCount > 0) {
     [self addTrait:[self circleOf:altoCount] saying:textOf(altos)];
@@ -68,7 +68,7 @@ static NSString* textOf(const std::string& text) {
   _sizes.push_back(PageGeometry::sizeOf(trait.bounds.size));
 }
 
-- (void)addBackportPillSaying:(NSString*)text {
+- (void)addLabelPillSaying:(NSString*)text {
   UILabel* pill = [self pillOf:text];
   [self addTrait:pill saying:text];
   pill.backgroundColor = LobbyPalette.accent;

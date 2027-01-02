@@ -53,7 +53,7 @@
       .icons .system::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.5 5.6L10.6 2.9L13.4 2.9L13.5 5.6L15.4 6.4L17.5 4.6L19.4 6.5L17.6 8.6L18.4 10.5L21.1 10.6L21.1 13.4L18.4 13.5L17.6 15.4L19.4 17.5L17.5 19.4L15.4 17.6L13.5 18.4L13.4 21.1L10.6 21.1L10.5 18.4L8.6 17.6L6.5 19.4L4.6 17.5L6.4 15.4L5.6 13.5L2.9 13.4L2.9 10.6L5.6 10.5L6.4 8.6L4.6 6.5L6.5 4.6L8.6 6.4zM12 9a3 3 0 1 0 .01 0z'/%3E%3C/svg%3E"); }
       .icons .sound::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15 9a4.5 4.5 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11'/%3E%3C/svg%3E"); }
       .icons .printer::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z'/%3E%3C/svg%3E"); }
-      .cards .backport { padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--background); font-size: 12px; font-weight: 600; }
+      .cards .cardLabel { padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--background); font-size: 12px; font-weight: 600; }
       .cards .story { position: relative; z-index: 1; padding: 3px 12px; border: 1px solid var(--accent); border-radius: 999px; background: var(--background); font-size: 13px; font-weight: 600; }
       .section { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; width: auto; max-width: none; margin: 0 0 12px; padding: 10px 16px; border-radius: 0; font-size: 20px; font-weight: 600; }
       .section .help { color: var(--muted); font-size: 15px; font-weight: 400; }
@@ -236,7 +236,7 @@
         var description = appendLine(body, "description", shown.description);
         link.title      = description ? shown.name + "\n" + description.textContent : shown.name;
         body.append(foundLine());
-        traits.append.apply(traits, storyOf(shown).concat(backportLabelOf(shown), altoCountOf(shown), iconsOf(shown)));
+        traits.append.apply(traits, storyOf(shown).concat(cardLabelOf(shown), altoCountOf(shown), iconsOf(shown)));
         body.append(traits);
         card.append(thumbnail(saved.includes(shown.screenshot) ? shown.screenshot : null), body);
         paint(card, shown);
@@ -265,12 +265,12 @@
         return [story];
       }
 
-      function backportLabelOf(shown) {
-        if (!shown.backportLabel) {
+      function cardLabelOf(shown) {
+        if (!shown.cardLabel) {
           return [];
         }
-        var label         = element("div", "backport");
-        label.textContent = shown.backportLabel;
+        var label         = element("div", "cardLabel");
+        label.textContent = shown.cardLabel;
         return [label];
       }
 

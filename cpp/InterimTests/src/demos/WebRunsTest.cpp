@@ -159,8 +159,8 @@ TEST_CASE("Of the web runs only Mockingbird, a program of the Dorado, says that 
   const RunCatalogue                 catalogue(&folder);
   std::map<std::string, std::string> labels;
   for (int index = 0; index < catalogue.size(); index++) {
-    if (!catalogue.room(index).backportLabel().empty()) {
-      labels[catalogue.run(index).file()] = catalogue.room(index).backportLabel();
+    if (!catalogue.room(index).cardLabel().empty()) {
+      labels[catalogue.run(index).file()] = catalogue.room(index).cardLabel();
     }
   }
   CHECK(labels == std::map<std::string, std::string>{{"mockingbird.json", "Backport"}, {"tex.json", "Partial backport"}});

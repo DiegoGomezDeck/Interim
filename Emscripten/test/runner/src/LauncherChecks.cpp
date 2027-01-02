@@ -309,8 +309,8 @@ const std::string LauncherChecks::CARD_ICONS = R"js(cards => Array.from(document
 })))js";
 const std::string LauncherChecks::CARD_ICON_DRAWINGS = R"js(card =>
   new Set(Array.from(document.querySelectorAll(card + ' .icons [role=img]')).map(icon => getComputedStyle(icon, '::before').maskImage)).size)js";
-const std::string LauncherChecks::CARD_BACKPORT_LABELS = R"js(() => Array.from(document.querySelectorAll('#rooms > li, #runs > li')).map(card =>
-  Array.from(card.querySelectorAll('.traits > .backport:first-child')).map(label => label.textContent)))js";
+const std::string LauncherChecks::CARD_LABELS = R"js(() => Array.from(document.querySelectorAll('#rooms > li, #runs > li')).map(card =>
+  Array.from(card.querySelectorAll('.traits > .cardLabel:first-child')).map(label => label.textContent)))js";
 
 LauncherChecks::LauncherChecks(const BrowserTests& tests) :
   _tests(tests),
@@ -710,7 +710,7 @@ void LauncherChecks::testLauncherLabelsTheBackports(Report& report) const {
     { "**/rooms/room.json", servedJSON(R"json({"name":"Room","backport":"partial","machines":[{"label":"One","drive0":null}]})json") }
   }));
   page->waitedForFunction("() => document.querySelectorAll('#rooms > li').length >= 1 && document.querySelectorAll('#runs > li').length >= 3", JSON(), App::STATUS_TIMEOUT_MILLIS);
-  const JSON labels = page->evaluate(CARD_BACKPORT_LABELS);
+  const JSON labels = page->evaluate(CARD_LABELS);
   report.check("app: the launcher labels first, before the icons, the card of a room or of a run that says a backport, Backport or Partial backport, and no other card",
                labels.stringify() == R"json([["Partial backport"],["Backport"],[],["Partial backport"]])json", labels.stringify());
   checkNoPageErrors(report, page->errors());

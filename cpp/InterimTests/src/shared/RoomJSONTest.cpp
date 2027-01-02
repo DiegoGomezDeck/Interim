@@ -27,14 +27,14 @@ TEST_CASE("RoomJSON reads whether a room is featured, as RunJSON does of a run: 
 }
 
 TEST_CASE("RoomJSON reads the label of a room or of a run whose program was written for another machine and changed to run on the Alto: Backport, or Partial backport when only a part of it was") {
-  CHECK(RoomJSON::read("x.json", "{\"backport\": \"full\", \"drive0\": null}").backportLabel() == "Backport");
-  CHECK(RoomJSON::read("x.json", "{\"backport\": \"partial\", \"drive0\": null, \"snapshots\": []}").backportLabel() == "Partial backport");
-  CHECK(RoomJSON::read("x.json", "{\"backport\": \"partial\", \"machines\": [{\"label\": \"One\", \"drive0\": null}]}").backportLabel() == "Partial backport");
+  CHECK(RoomJSON::read("x.json", "{\"backport\": \"full\", \"drive0\": null}").cardLabel() == "Backport");
+  CHECK(RoomJSON::read("x.json", "{\"backport\": \"partial\", \"drive0\": null, \"snapshots\": []}").cardLabel() == "Partial backport");
+  CHECK(RoomJSON::read("x.json", "{\"backport\": \"partial\", \"machines\": [{\"label\": \"One\", \"drive0\": null}]}").cardLabel() == "Partial backport");
 }
 
 TEST_CASE("RoomJSON gives no backport label to a room or a run that does not say one, as most programs were written for the Alto") {
-  CHECK(RoomJSON::read("x.json", "{\"drive0\": null}").backportLabel().empty());
-  CHECK(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"One\", \"drive0\": null}]}").backportLabel().empty());
+  CHECK(RoomJSON::read("x.json", "{\"drive0\": null}").cardLabel().empty());
+  CHECK(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"One\", \"drive0\": null}]}").cardLabel().empty());
 }
 
 TEST_CASE("RoomJSON reads the entry of the Encyclopedia that tells the story of a room or of a run, and none when it does not say one") {

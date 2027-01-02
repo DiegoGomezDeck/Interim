@@ -74,7 +74,7 @@ public class Lobby_JavaDesktop {
 
    public String traitsOf(final int demo) {
       final Stream<String> icons = card(demo).icons().stream().map(LobbyIcon::title);
-      return Stream.concat(Stream.of(card(demo).backportLabel(), card(demo).altos()), icons).filter(trait -> !trait.isEmpty()).collect(Collectors.joining(BETWEEN));
+      return Stream.concat(Stream.of(card(demo).cardLabel(), card(demo).altos()), icons).filter(trait -> !trait.isEmpty()).collect(Collectors.joining(BETWEEN));
    }
 
    public List<LobbyIcon> filters() {

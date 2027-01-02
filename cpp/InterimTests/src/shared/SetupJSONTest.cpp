@@ -38,7 +38,7 @@ TEST_CASE("SetupJSON reads the setup that a room or a run proposes, none by defa
   const Room run  = RoomJSON::read("x.json", R"json({"setup": {"altos": "whole"}, "drive0": null})json");
   CHECK_FALSE(room.setup().isOn(SetupSetting::HARDWARE_SOUND));
   CHECK(run.setup().word(SetupSetting::ALTOS) == "whole");
-  CHECK(run.withEntry("story").withSnapshots({}).withBackportLabel("Port").setup().areThoseOf(run.setup()));
+  CHECK(run.withEntry("story").withSnapshots({}).withCardLabel("Port").setup().areThoseOf(run.setup()));
   CHECK(RoomJSON::read("x.json", R"json({"drive0": null})json").setup().isEmpty());
   CHECK(RoomJSON::read("x.json", R"json({"setup": true, "drive0": null})json").setup().isEmpty());
 }
