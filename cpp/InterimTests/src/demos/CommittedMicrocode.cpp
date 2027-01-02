@@ -9,11 +9,11 @@ static std::filesystem::path repository() {
   return std::filesystem::path(__FILE__).parent_path() / ".." / ".." / ".." / "..";
 }
 
-std::string CommittedMicrocode::sieveSource() {
-  std::ifstream file(repository() / "microcode" / "sieve" / "sieve.mu");
+std::string CommittedMicrocode::source(const std::string& name) {
+  std::ifstream file(repository() / "microcode" / name / (name + ".mu"));
   return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
 }
 
-std::string CommittedMicrocode::sieveROMFolder() {
-  return (repository() / "resources" / "roms" / "sieve").string();
+std::string CommittedMicrocode::romFolder(const std::string& name) {
+  return (repository() / "resources" / "roms" / name).string();
 }

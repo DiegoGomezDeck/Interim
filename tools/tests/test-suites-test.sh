@@ -26,9 +26,9 @@ assertEquals "" "$(grep -rl --exclude-dir=acceptance -e 'TEST_SUITE' "${TESTS_SO
    "the unit test files declare no suite, so they are what the acceptance suite excludes"
 
 assertEquals "HelpTextsTest.cpp
+MicrocodeMemoryRefreshTest.cpp
+MicrocodeROMTest.cpp
 PackOriginsTest.cpp
-SieveMemoryRefreshTest.cpp
-SieveROMTest.cpp
 WebRoomsTest.cpp
 WebRunsTest.cpp" "$(cd "${TESTS_SOURCES}/demos" 2> /dev/null && ls *Test.cpp)" \
    "the tests of the committed runs, rooms, help texts and PROM images of our own, which need no Xerox ROM nor disk, are unit tests, so GitHub runs them too"

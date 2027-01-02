@@ -6,9 +6,9 @@
 
 class CommittedMicrocode {
 public:
-  static std::string sieveSource();
+  static std::string source(const std::string& name);
 
-  static std::string sieveROMFolder();
+  static std::string romFolder(const std::string& name);
 
 };
 

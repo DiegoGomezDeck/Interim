@@ -66,8 +66,8 @@ C++ unit tests of Interim (`cpp/Interim`), of the runs every host shares (`cpp/I
   save the same bytes for the same Alto; `SnapshotPortsTests` does it on iOS. A name added to the state changes
   `ReferenceSnapshot::CONTENT`, never the reference snapshot, which stands for the files people already have.
 - `src/demos/`: the runs, rooms and help texts of `resources/`, read as they are in git. They need no ROM nor disk, so they are unit tests.
-  So is `SieveROMTest`, which fails when the PROM images of `resources/roms/sieve/` are not those of `microcode/sieve/sieve.mu`.
-  And `SieveMemoryRefreshTest`, which runs that microcode for 512 ticks and checks that no row of the memory chips waits more than 2 milliseconds for its refresh.
+  So is `MicrocodeROMTest`, which fails when the PROM images of a folder of `resources/roms/` are not those of its source in `microcode/`.
+  And `MicrocodeMemoryRefreshTest`, which runs each of them for 512 ticks and checks that no row of the memory chips waits more than 2 milliseconds for its refresh.
 - `src/acceptance/AltoIISieveTest.cpp`: runs our microcode of the sieve of Eratosthenes, from `resources/roms/sieve/`, with no disk and no Xerox material, so it always runs. The sieve must be
   that of a reference in C++, with 78,498 primes, the screen must show it, also while it works, and the ticks it counts must be the emulator's cycles.
 - `src/acceptance/AltoIIMicrocodeSourcesTest.cpp`: assembles Xerox's own sources of the Alto II's microcode with `MuAssembler`, and compares every bit with the PROM images. Skipped when the sources or the images are absent.

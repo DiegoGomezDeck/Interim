@@ -20,7 +20,7 @@ static const long long ONE_MILLISECOND_CYCLES = AltoTiming::CYCLES_PER_SECOND / 
 
 TEST_CASE("The sieve microcode of Interim finds the primes below 1,000,000 on an Alto II with no disk, shows its sieve while it works, and stops after 5 seconds of whole passes") {
   const std::vector<unsigned short> reference = SieveRun::referenceSieve();
-  const PROMImageFiles              proms(CommittedMicrocode::sieveROMFolder());
+  const PROMImageFiles              proms(CommittedMicrocode::romFolder("sieve"));
   SieveRun                          run(&proms);
   CHECK(SieveRun::primesIn(reference) == PRIMES_BELOW_A_MILLION);
 
@@ -54,7 +54,7 @@ static void replace(std::string* text, const std::string& some, const std::strin
 }
 
 TEST_CASE("The sieve microcode stops after one pass when a pass takes long enough, also when the low word of the ticks is less than that of the least time") {
-  std::string source = CommittedMicrocode::sieveSource();
+  std::string source = CommittedMicrocode::source("sieve");
   replace(&source, "ENOUGH.HIGH     2", "ENOUGH.HIGH     0");
   replace(&source, "ENOUGH.LOW      231", "ENOUGH.LOW      50000");
   const AssembledPROMs proms(MicroAssembler::assemble(source));

@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <string>
 #include <vector>
 
 
@@ -73,12 +74,12 @@ public:
   }
 };
 
-static std::vector<Refresh> refreshesOfTheSieve() {
+static std::vector<Refresh> refreshesOf(const std::string& microcode) {
   std::vector<int>           addresses;
   std::vector<Refresh>       refreshes;
   const RefreshSpySystem     system(&addresses);
   const OneKRAMConfiguration oneKRAM;
-  const PROMImageFiles       proms(CommittedMicrocode::sieveROMFolder());
+  const PROMImageFiles       proms(CommittedMicrocode::romFolder(microcode));
   Alto                       alto(&proms, &system, &oneKRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   while (alto.cycles() < TICKS * AltoTiming::MRT_WAKEUP_CYCLES) {
     alto.cycle();
@@ -112,10 +113,13 @@ static long long longestTicksWithoutRefresh(const std::vector<Refresh>& refreshe
   return (longest + AltoTiming::MRT_WAKEUP_CYCLES - 1) / AltoTiming::MRT_WAKEUP_CYCLES;
 }
 
-TEST_CASE("The sieve microcode refreshes each of the 128 rows within 2 milliseconds, be the row bits 8-14 or bits 1-7 of the address, also when the address wraps") {
-  const std::vector<Refresh> refreshes = refreshesOfTheSieve();
-  REQUIRE(!refreshes.empty());
-  CHECK(wrapsOf(refreshes) >= LEAST_WRAPS);
-  CHECK(longestTicksWithoutRefresh(refreshes, LOW_HALF_UNIT) <= MOST_TICKS_OF_A_ROW);
-  CHECK(longestTicksWithoutRefresh(refreshes, HIGH_HALF_UNIT) <= MOST_TICKS_OF_A_ROW);
+TEST_CASE("The microcode of our own refreshes each of the 128 rows within 2 milliseconds, be the row bits 8-14 or bits 1-7 of the address, also when the address wraps") {
+  for (const std::string microcode : { "sieve" }) {
+    CAPTURE(microcode);
+    const std::vector<Refresh> refreshes = refreshesOf(microcode);
+    REQUIRE(!refreshes.empty());
+    CHECK(wrapsOf(refreshes) >= LEAST_WRAPS);
+    CHECK(longestTicksWithoutRefresh(refreshes, LOW_HALF_UNIT) <= MOST_TICKS_OF_A_ROW);
+    CHECK(longestTicksWithoutRefresh(refreshes, HIGH_HALF_UNIT) <= MOST_TICKS_OF_A_ROW);
+  }
 }

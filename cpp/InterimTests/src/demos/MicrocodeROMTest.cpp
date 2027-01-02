@@ -28,12 +28,15 @@ static std::string bytesOf(const PROMImages& proms, const std::string& prom) {
   return bytes;
 }
 
-TEST_CASE("The PROM images of resources/roms/sieve are those that ./assemble-microcode.sh makes of microcode/sieve/sieve.mu") {
-  const AssembledPROMs assembled(MicroAssembler::assemble(CommittedMicrocode::sieveSource()));
-  const PROMImageFiles committed(CommittedMicrocode::sieveROMFolder());
-  CHECK(filesIn(CommittedMicrocode::sieveROMFolder()) == assembled.names());
-  for (const std::string& prom : assembled.names()) {
-    CAPTURE(prom);
-    CHECK(bytesOf(committed, prom) == bytesOf(assembled, prom));
+TEST_CASE("The PROM images of resources/roms/ are those that ./assemble-microcode.sh makes of the sources of microcode/") {
+  for (const std::string microcode : { "sieve" }) {
+    CAPTURE(microcode);
+    const AssembledPROMs assembled(MicroAssembler::assemble(CommittedMicrocode::source(microcode)));
+    const PROMImageFiles committed(CommittedMicrocode::romFolder(microcode));
+    CHECK(filesIn(CommittedMicrocode::romFolder(microcode)) == assembled.names());
+    for (const std::string& prom : assembled.names()) {
+      CAPTURE(prom);
+      CHECK(bytesOf(committed, prom) == bytesOf(assembled, prom));
+    }
   }
 }
