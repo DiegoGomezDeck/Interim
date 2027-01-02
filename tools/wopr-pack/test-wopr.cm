@@ -1,0 +1,19 @@
+Bcpl rules.c
+Bcpl beads.c
+Bcpl tally.c
+Bcpl screen.c
+Bcpl bitblt.c
+Bcpl map.c
+Bcpl missiles.c
+Bcpl checks.c
+Bcpl rulestest.c
+Bcpl beadstest.c
+Bcpl tallytest.c
+Bcpl screentest.c
+Bcpl maptest.c
+Bldr rulestest rules checks
+Bldr beadstest beads rules checks
+Bldr tallytest tally screen bitblt map rules checks
+Bldr screentest screen bitblt map rules checks
+Bldr maptest map missiles checks
+// The tests are compiled

@@ -131,6 +131,9 @@ Every source is pinned, by commit or by digest, so every run produces the same f
    - `tools/bounce-pack/`: `bounce-sources.dsk`, with all that an Alto needs to compile BOUNCE (1975). No disk with it is known: its recipe,
      [bounce](../recoveries/alto/bounce/README.md), makes it from the printed listing, sources of Gypsy and the BCPL compiler, and says what in it is not PARC's.
      `pack` has the name of the pack and its sha256.
+   - `tools/wopr-pack/`: `wopr-sources.dsk`, with all that an Alto needs to compile WOPR, our own program in [`bcpl/wopr`](../bcpl/wopr/README.md), and its tests: a copy of
+     alto_files' `bcpl.dsk`, the symbols of the operating system that `files` names, and what `our-files` lists. `pack` has the name of the pack and its sha256: change it, and the manifest, when
+     a source changes.
    - `tools/blackjack-pack/`: `blackjack.dsk`, with BlackJack (1980) and all that it needs to play. The file with its cards is lost: its recipe,
      [blackjack](../recoveries/alto/blackjack/README.md), makes another with our drawings, and adds it to alto_files' `games.dsk`. It needs `python3`.
      `pack` has the name of the pack and its sha256.
@@ -175,7 +178,7 @@ Every source is pinned, by commit or by digest, so every run produces the same f
    What could not be downloaded, or is no longer the pinned file, is left out, with the packs that need it, unless the file
    installed before is still good. `--write-manifest` needs every file.
 8. Replaces `restricted/` and `gpl/` with the next ones, except `restricted/screenshots/`, `restricted/preservation/`,
-   `restricted/backgrounds/`, `restricted/snapshots/` and the packs of Ivy, Indigo, TeX, Mockingbird, Straw, Beads, SHAZAM, Poplar, BOUNCE and TeleSil, and says what it downloaded and which files are new, changed or removed.
+   `restricted/backgrounds/`, `restricted/snapshots/` and the packs of Ivy, Indigo, TeX, Mockingbird, Straw, Beads, SHAZAM, Poplar, BOUNCE, WOPR and TeleSil, and says what it downloaded and which files are new, changed or removed.
    Schematics and manuals that an earlier version placed in `restricted/bitsavers/` move to where `./fetch-documentation.sh` keeps them.
    If it left anything out, it ends with status 1 and a list of what: every other run and room works. Run it again later to get the rest:
    it downloads only what is missing. A site that does not answer is asked once each time.
@@ -207,7 +210,8 @@ once, by `./build-mockingbird-pack.sh`, in 15 to 30 minutes, and is kept too. So
 `./build-straw-pack.sh`, in 5 to 15 minutes, and `restricted/disks/diablo/beads.dsk44`, with Beads, made from `beads-sources.dsk44` by `./build-beads-pack.sh`, in 3 to 10 minutes. `restricted/disks/diablo/shazam.dsk`, with SHAZAM, is made from
 `shazam-sources.dsk` by `./build-shazam-pack.sh`, in 4 to 15 minutes, and `restricted/disks/diablo/poplar.dsk44`, with Poplar, from
 `poplar-sources.dsk44` by `./build-poplar-pack.sh`, in 4 to 15 minutes, `restricted/disks/diablo/bounce.dsk`, with BOUNCE, from
-`bounce-sources.dsk` by `./build-bounce-pack.sh`, in 1 to 5 minutes, and `restricted/disks/diablo/telesil.dsk44`, with TeleSil, from
+`bounce-sources.dsk` by `./build-bounce-pack.sh`, in 1 to 5 minutes, `restricted/disks/diablo/wopr.dsk`, with WOPR, from
+`wopr-sources.dsk` by `./build-wopr-pack.sh`, in 1 to 5 minutes, and `restricted/disks/diablo/telesil.dsk44`, with TeleSil, from
 `telesil-sources.dsk44` by `./build-telesil-pack.sh`, in 3 to 15 minutes.
 
 ## Preservation

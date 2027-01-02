@@ -149,6 +149,10 @@ buildBouncePack() {
    buildCompiledPack bounce.dsk BOUNCE bounce.RUN "1 to 5"
 }
 
+buildWOPRPack() {
+   buildCompiledPack wopr.dsk WOPR wopr.RUN "1 to 5"
+}
+
 buildPacks() {
    local failed=""
    buildIvyPack || failed="${failed} ivy"
@@ -161,6 +165,7 @@ buildPacks() {
    buildPoplarPack || failed="${failed} poplar"
    buildTeleSilPack || failed="${failed} telesil"
    buildBouncePack || failed="${failed} bounce"
+   buildWOPRPack || failed="${failed} wopr"
    if [ -n "${failed}" ]; then
       echo "- These packs failed:${failed}. Run ./build-packs.sh again to make only those"
       return 1

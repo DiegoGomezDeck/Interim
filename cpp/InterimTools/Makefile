@@ -7,8 +7,8 @@
 #                  runs it), alto-run, which runs a run file's Alto with no screen, maybe on the UDP cable (./alto-run.sh runs it), and
 #                  room-operator, which runs a room's Altos with no screen and types on them what a script says
 #                  (./build-ivy-pack.sh, ./build-tex-pack.sh, ./build-mockingbird-pack.sh, ./build-straw-pack.sh,
-#                  ./build-beads-pack.sh, ./build-shazam-pack.sh, ./build-poplar-pack.sh, ./build-bounce-pack.sh and
-#                  ./build-telesil-pack.sh run it)
+#                  ./build-beads-pack.sh, ./build-shazam-pack.sh, ./build-poplar-pack.sh, ./build-bounce-pack.sh,
+#                  ./build-wopr-pack.sh and ./build-telesil-pack.sh run it)
 #
 # Linux needs clang with libc++ (Ubuntu: libc++-dev libc++abi-dev), as cpp/InterimTests.
 

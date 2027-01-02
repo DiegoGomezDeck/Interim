@@ -16,7 +16,7 @@ readonly PRESERVATION="preservation"
 readonly DOCUMENTS="$PRESERVATION/schematics-manuals"
 readonly BACKGROUNDS="backgrounds"
 readonly SNAPSHOTS="snapshots"
-readonly BUILT_PACKS="disks/trident/ivy.dsk300 disks/trident/indigo.dsk300 disks/diablo/tex.dsk44 disks/diablo/mockingbird.dsk44 disks/diablo/straw.dsk44 disks/diablo/beads.dsk44 disks/diablo/shazam.dsk disks/diablo/poplar.dsk44 disks/diablo/telesil.dsk44 disks/diablo/bounce.dsk"
+readonly BUILT_PACKS="disks/trident/ivy.dsk300 disks/trident/indigo.dsk300 disks/diablo/tex.dsk44 disks/diablo/mockingbird.dsk44 disks/diablo/straw.dsk44 disks/diablo/beads.dsk44 disks/diablo/shazam.dsk disks/diablo/poplar.dsk44 disks/diablo/telesil.dsk44 disks/diablo/bounce.dsk disks/diablo/wopr.dsk"
 
 readonly ALTO_FILES_URL="https://github.com/hsnaves/alto_files.git"
 readonly ALTO_FILES_COMMIT="04de73a891b9ff0d2f9b8d4824d3349e50c86ca5"
@@ -68,6 +68,7 @@ readonly ANIMATION_PACK="$CONTRALTO2/Contralto/Disks/animation.dsk"
 readonly DIABLO_31_BYTES="$((203 * 2 * 12 * 267 * 2))"
 readonly RUN_MESA_BYTES="$((33 * 512))"
 readonly DOWNLOADS="$CACHE/downloads"
+readonly BCPL_PACK="$ALTO_FILES/disks/good/bcpl.dsk"
 readonly SOURCES_OS_DISK="$ALTO_FILES/disks/good/os20.16.empty.dsk"
 readonly TEX_METRICS="$ROOT/tools/tex-metrics"
 readonly SMALLTALK_72_SOURCE="$ROOT/tools/smalltalk-72-source"
@@ -757,6 +758,27 @@ write_simpulafns_sources() {
   "$SMALLTALK_72_SOURCE" "$folder/manual.txt" "$files/manual.st."
 }
 
+build_wopr_pack() {
+  local image="$(sources_image wopr)" folder="$(sources_folder wopr)" files="$(sources_files wopr)"
+  local url name sha256 file
+  if ! download_files_of wopr; then
+    log "leaving out $(basename "$image"), which lacks a file that could not be downloaded" >&2
+    return
+  fi
+  cp "$BCPL_PACK" "$image"
+  : > "$image.log"
+  mkdir -p "$files"
+  while read -r url name sha256; do
+    "$PAR" -1 "$image" -i "$(sources_downloads wopr)/$name" "$name." -rw >> "$image.log"
+  done < "$folder/files"
+  while read -r file; do
+    name="$(basename "$file")"
+    tr '\n' '\r' < "$ROOT/$file" > "$files/$name"
+    "$PAR" -1 "$image" -i "$files/$name" "$name." -rw >> "$image.log"
+  done < "$folder/our-files"
+  verify_sources_pack wopr
+}
+
 start_pack_of_1975() {
   local program="$1"
   local image="$(sources_image "$program")"
@@ -1160,6 +1182,7 @@ main() {
   build_grapevine_packs
   build_pack_once shazam
   build_pack_once simpulafns
+  build_pack_once wopr
   place_disks
   remove_finder_files "$RESTRICTED"
   remove_finder_files "$GPL"

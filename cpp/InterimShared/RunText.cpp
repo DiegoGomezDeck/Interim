@@ -12,6 +12,7 @@ const std::string RunText::BEADS_PACK             = "beads.dsk44";
 const std::string RunText::SHAZAM_PACK            = "shazam.dsk";
 const std::string RunText::POPLAR_PACK            = "poplar.dsk44";
 const std::string RunText::BOUNCE_PACK            = "bounce.dsk";
+const std::string RunText::WOPR_PACK              = "wopr.dsk";
 const std::string RunText::FETCH_RESOURCES        = "./fetch-resources.sh";
 const std::string RunText::BUILD_IVY_PACK         = "./build-ivy-pack.sh";
 const std::string RunText::BUILD_INDIGO_PACK      = "./build-indigo-pack.sh";
@@ -22,6 +23,7 @@ const std::string RunText::BUILD_BEADS_PACK       = "./build-beads-pack.sh";
 const std::string RunText::BUILD_SHAZAM_PACK      = "./build-shazam-pack.sh";
 const std::string RunText::BUILD_POPLAR_PACK      = "./build-poplar-pack.sh";
 const std::string RunText::BUILD_BOUNCE_PACK      = "./build-bounce-pack.sh";
+const std::string RunText::BUILD_WOPR_PACK        = "./build-wopr-pack.sh";
 
 std::string RunText::fileOf(const std::string& path) {
   return path.substr(path.rfind('/') + 1);
@@ -52,7 +54,10 @@ std::string RunText::scriptFor(const std::string& pack) {
   if (fileOf(pack) == POPLAR_PACK) {
     return BUILD_POPLAR_PACK;
   }
-  return fileOf(pack) == BOUNCE_PACK ? BUILD_BOUNCE_PACK : FETCH_RESOURCES;
+  if (fileOf(pack) == BOUNCE_PACK) {
+    return BUILD_BOUNCE_PACK;
+  }
+  return fileOf(pack) == WOPR_PACK ? BUILD_WOPR_PACK : FETCH_RESOURCES;
 }
 
 bool RunText::makesOneOf(const std::string& script, const std::vector<std::string>& packs) {
@@ -81,7 +86,8 @@ std::string RunText::scriptsFor(const std::vector<std::string>& packs) {
   const std::string beads       = withScript(straw, BUILD_BEADS_PACK, packs);
   const std::string shazam      = withScript(beads, BUILD_SHAZAM_PACK, packs);
   const std::string poplar      = withScript(shazam, BUILD_POPLAR_PACK, packs);
-  return withScript(poplar, BUILD_BOUNCE_PACK, packs);
+  const std::string bounce      = withScript(poplar, BUILD_BOUNCE_PACK, packs);
+  return withScript(bounce, BUILD_WOPR_PACK, packs);
 }
 
 std::string RunText::namesOf(const std::vector<std::string>& packs) {

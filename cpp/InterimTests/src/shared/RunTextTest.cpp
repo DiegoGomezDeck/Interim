@@ -71,6 +71,13 @@ TEST_CASE("RunText sends who lacks the pack of BOUNCE, which no archive has, to 
         "Not in the app: ./build-poplar-pack.sh, then ./build-bounce-pack.sh, then build again");
 }
 
+TEST_CASE("RunText sends who lacks the pack of WOPR, which is ours and no archive has, to the script that compiles it, after those of the other packs") {
+  CHECK(RunText::missingPacks({"disks/diablo/wopr.dsk"}) ==
+        "The app was built without wopr.dsk.\n\nRun ./build-wopr-pack.sh and, when it ends, build the app again.");
+  CHECK(RunText::notInTheApp({"disks/diablo/wopr.dsk", "disks/diablo/bounce.dsk"}) ==
+        "Not in the app: ./build-bounce-pack.sh, then ./build-wopr-pack.sh, then build again");
+}
+
 TEST_CASE("RunText sends who lacks the pack of Mockingbird, which no archive has, to the script that compiles it, after those of the other packs") {
   CHECK(RunText::missingPacks({"disks/diablo/mockingbird.dsk44"}) ==
         "The app was built without mockingbird.dsk44.\n\nRun ./build-mockingbird-pack.sh and, when it ends, build the app again.");

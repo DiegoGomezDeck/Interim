@@ -1,0 +1,10 @@
+{
+  "machines": [
+    {
+      "label": "WOPR",
+      "controlRAM": "1K",
+      "drive0": "disks/diablo/good/wopr-sources.dsk",
+      "drive1": null
+    }
+  ]
+}

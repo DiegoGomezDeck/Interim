@@ -1,0 +1,19 @@
+await 0 300000000 Alto Executive/
+run 10000000
+type 0 @test-wopr.cm@\r
+await 0 3000000000 // The tests are compiled
+run 20000000
+type 0 rulestest\r
+await 0 900000000 8 checks, 0 failures
+run 20000000
+type 0 beadstest\r
+await 0 900000000 13 checks, 0 failures
+run 20000000
+type 0 tallytest\r
+await 0 900000000 8 checks, 0 failures
+run 20000000
+type 0 screentest\r
+await 0 900000000 11 checks, 0 failures
+run 20000000
+type 0 maptest\r
+await 0 900000000 9 checks, 0 failures

@@ -1,0 +1,52 @@
+	.bext Tone
+
+	.srel
+Tone:	.Tone
+
+	.nrel
+
+HalfPeriod:	0
+HalvesLeft:	0
+Moment:		0
+Level:		0
+Push:		100
+ClockMask:	7774
+UtilityOut:	177016
+
+.Tone:	sta 3 1,2
+	addzl 0 0
+	sta 0 HalfPeriod
+	sta 1 HalvesLeft
+	sub 0 0
+	sta 0 Level
+	rclk
+	sta 1 Moment
+
+Turn:	dsz HalvesLeft
+	jmp .+2
+	jmp Silence
+	lda 1 Push
+	lda 0 Level
+	sub 0 1
+	sta 1 Level
+	sta 1 @UtilityOut
+
+Wait:	rclk
+	lda 0 Moment
+	sub 0 1
+	lda 0 ClockMask
+	and 0 1
+	lda 0 HalfPeriod
+	subz# 0 1 snc
+	jmp Wait
+	lda 1 Moment
+	add 0 1
+	sta 1 Moment
+	jmp Turn
+
+Silence:	sub 0 0
+	sta 0 @UtilityOut
+	lda 3 1,2
+	jmp 1,3
+
+	.end

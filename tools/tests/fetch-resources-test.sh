@@ -129,6 +129,12 @@ SCRIPT
    echo "shazam-sources.dsk $(fakeShazamPack | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/shazam-pack/pack"
    cp -R "${ROOT}/tools/simpulafns-pack" "${SANDBOX}/tools/"
    echo "simpulafns.dsk $(fakeSimpulafnsPack | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/simpulafns-pack/pack"
+   mkdir -p "${SANDBOX}/bcpl"
+   cp -R "${ROOT}/bcpl/wopr" "${SANDBOX}/bcpl/"
+   while read -r url name sha256; do
+      echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
+   done < "${ROOT}/tools/wopr-pack/files" > "${SANDBOX}/tools/wopr-pack/files"
+   echo "wopr-sources.dsk $(fakeWOPRPack | shasum -a 256 | cut -d ' ' -f 1)" > "${SANDBOX}/tools/wopr-pack/pack"
    cat > "${SANDBOX}/tools/smalltalk-72-source" <<'SCRIPT'
 #!/bin/bash
 echo "Smalltalk-72 of $(cat "$1")" > "$2"
@@ -250,6 +256,17 @@ fakeShazamPack() {
    done < "${ROOT}/tools/shazam-pack/pack-files"
    echo converted
    echo "prepared for the OS of 1975"
+}
+
+fakeWOPRPack() {
+   local url name sha256 file
+   echo "the pack with BCPL"
+   while read -r url name sha256; do
+      echo "${name}. from document at ${url}"
+   done < "${ROOT}/tools/wopr-pack/files"
+   while read -r file; do
+      echo "$(basename "${file}"). from $(tr '\n' '\r' < "${ROOT}/${file}")"
+   done < "${ROOT}/tools/wopr-pack/our-files"
 }
 
 fakeSimpulafnsPack() {
@@ -608,6 +625,10 @@ runBuildShazamPack() {
 
 runBuildSimpulafnsPack() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS"; build_simpulafns_pack' runBuildSimpulafnsPack "${SANDBOX}/tools/fetch-resources.sh"
+}
+
+runBuildWOPRPack() {
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CONVERTED_DISKS" "$(dirname "$BCPL_PACK")"; echo "the pack with BCPL" > "$BCPL_PACK"; build_wopr_pack' runBuildWOPRPack "${SANDBOX}/tools/fetch-resources.sh"
 }
 
 runBuildRecipePack() {
@@ -1478,6 +1499,25 @@ assertEquals "$(fakeSimpulafnsPack)" "$(cat "${PACK}" 2>&1)" "build_simpulafns_p
 assertEquals "0" "${STATUS}" "build_simpulafns_pack builds the pack of SIMPULAFNS to its pinned sha256"
 assertEquals "the pack of the animation Smalltalk" "$(cat "${ANIMATION_PACK}")" "build_simpulafns_pack leaves the animation pack as it is"
 
+assertNoRepeated "wopr-pack/our-files" 1 "tools/wopr-pack/our-files names nothing twice"
+assertEachRow "wopr-pack/pack" "wopr-sources\.dsk ${SHA256}" "tools/wopr-pack/pack pins the pack of the sources of WOPR to a sha256"
+assertEquals "$(cd "${ROOT}" && find bcpl/wopr -name '*.[acd]' | LC_ALL=C sort)" "$(grep '^bcpl/' "${ROOT}/tools/wopr-pack/our-files" | LC_ALL=C sort)" "tools/wopr-pack/our-files names every source of WOPR and of its tests"
+
+PACK="${CACHE}/converted-disks/wopr-sources.dsk"
+STATUS=0
+runBuildWOPRPack > /dev/null 2>&1 || STATUS=$?
+assertEquals "$(fakeWOPRPack)" "$(cat "${PACK}" 2>&1)" "build_wopr_pack puts on a copy of the pack with BCPL the symbols that its loader needs, the sources of WOPR and of its tests, and our command files, with the line ends of the Alto"
+assertEquals "0" "${STATUS}" "build_wopr_pack builds the pack of the sources of WOPR to its pinned sha256"
+
+rm -f "${PACK}" "${DOWNLOADS}/wopr/Sys.bk"
+cut -d ' ' -f 1 "${ROOT}/tools/wopr-pack/files" > "${FAILING_URLS}"
+STATUS=0
+OUTPUT="$(runBuildWOPRPack 2>&1)" || STATUS=$?
+rm -f "${FAILING_URLS}"
+assertEquals "0" "${STATUS}" "build_wopr_pack goes on when it could not download a file"
+assertMissing "${PACK}" "build_wopr_pack leaves out the pack of WOPR when it could not download the symbols"
+assertContains "${OUTPUT}" "fetch-resources: leaving out wopr-sources.dsk, which lacks a file that could not be downloaded" "build_wopr_pack says that it leaves out the pack"
+
 echo "${XMST76_URL}" > "${DIFFERENT_URLS}"
 rm -rf "${RESTRICTED}/disks" "${CACHE}/placed-disks"
 rm -f "${DOWNLOADS}/github/xmst76.dsk44"
@@ -1502,7 +1542,7 @@ echo "a screenshot the user saved" > "${INSTALLED}/screenshots/games.png"
 runMainWithoutMirrors --write-manifest > /dev/null 2>&1 || true
 assertEquals "repair_packs
 assemble_program_packs" "$(cat "${SANDBOX}/pack-steps" 2>&1)" "main repairs the packs before it assembles the ones that start from them"
-assertEquals "gypsy tex mockingbird straw telesil beads shazam simpulafns" "$(head -8 "${SANDBOX}/packs-built-once" 2>&1 | tr '\n' ' ' | sed 's/ $//')" "main builds only once each pack that takes long to build"
+assertEquals "gypsy tex mockingbird straw telesil beads shazam simpulafns wopr" "$(head -9 "${SANDBOX}/packs-built-once" 2>&1 | tr '\n' ' ' | sed 's/ $//')" "main builds only once each pack that takes long to build"
 assertEquals "a screenshot the user saved" "$(cat "${INSTALLED}/screenshots/games.png" 2>&1)" "fetch-resources keeps the run screenshots in restricted/screenshots/: it does not fetch them, the user saves them"
 assertEquals "0" "$(grep -c " restricted/screenshots/" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the run screenshots, which differ on each computer"
 
@@ -1609,6 +1649,7 @@ echo "the pack of SHAZAM" > "${INSTALLED}/disks/diablo/shazam.dsk"
 echo "the pack of Poplar" > "${INSTALLED}/disks/diablo/poplar.dsk44"
 echo "the pack of TeleSil" > "${INSTALLED}/disks/diablo/telesil.dsk44"
 echo "the pack of BOUNCE" > "${INSTALLED}/disks/diablo/bounce.dsk"
+echo "the pack of WOPR" > "${INSTALLED}/disks/diablo/wopr.dsk"
 echo "the pack of Ivy, compressed" > "${INSTALLED}/disks/trident/ivy.dsk300.gz"
 OUTPUT="$(runMainWithoutMirrors --write-manifest 2>&1)" || true
 assertEquals "the pack of Ivy" "$(cat "${INSTALLED}/disks/trident/ivy.dsk300" 2>&1)" "fetch-resources keeps the pack of Ivy, which build-ivy-pack builds and nothing fetches"
@@ -1630,6 +1671,8 @@ assertEquals "the pack of TeleSil" "$(cat "${INSTALLED}/disks/diablo/telesil.dsk
 assertEquals "0" "$(grep -c "telesil.dsk44" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of TeleSil, which each computer builds"
 assertEquals "the pack of BOUNCE" "$(cat "${INSTALLED}/disks/diablo/bounce.dsk" 2>&1)" "fetch-resources keeps the pack of BOUNCE, which build-bounce-pack builds and nothing fetches"
 assertEquals "0" "$(grep -c "bounce.dsk" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of BOUNCE, which each computer builds"
+assertEquals "the pack of WOPR" "$(cat "${INSTALLED}/disks/diablo/wopr.dsk" 2>&1)" "fetch-resources keeps the pack of WOPR, which build-wopr-pack builds and nothing fetches"
+assertEquals "0" "$(grep -c "wopr.dsk" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of WOPR, which each computer builds"
 assertMissing "${INSTALLED}/disks/trident/ivy.dsk300.gz" "fetch-resources removes the compressed copy of the pack of Ivy that serve-wasm used to write"
 assertEquals "0" "$(grep -c "ivy.dsk300" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of Ivy, which each computer builds"
 assertEquals "fetch-resources: removed restricted/disks/trident/ivy.dsk300.gz" "$(grep "ivy.dsk300" <<< "${OUTPUT}")" "fetch-resources says that it removed that copy, and not the pack of Ivy"

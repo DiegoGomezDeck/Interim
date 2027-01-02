@@ -1,0 +1,12 @@
+Bcpl rules.c
+Bcpl beads.c
+Bcpl tally.c
+Bcpl screen.c
+Bcpl bitblt.c
+Bcpl map.c
+Bcpl missiles.c
+Bcpl sound.c
+Bcpl wopr.c
+Asm tone.a
+Bldr wopr rules beads tally screen bitblt map missiles sound tone
+// WOPR is compiled
