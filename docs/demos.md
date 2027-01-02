@@ -29,7 +29,8 @@ changed the computers that came after, or whose story should not be lost, have a
 ## Find your way around
 
 - **The Lobby** draws on each demo what it has: Ready to use (a prepared snapshot), its topics (Smalltalk, Games, Demos, Office,
-  Network, Programming, Chips, Tests and System), Sound and Printer.
+  Network, Programming, Chips, Tests, System and Modern), Sound and Printer. Modern has the programs written in our time, each
+  with its year on its card; every other topic has only what is of the time of the Alto.
 - **Focus:** in a room a click or a tap on an Alto focuses it: it takes the keyboard and the mouse, sounds a little louder than the others, and nothing moves. The arrows of its title make it larger and smaller. Pinching on a trackpad or a
   touch screen goes, a stop at a time, from the overview to whole pixels, to all the free space and to one Alto alone, and back.
 - **The title of each Alto** shows its speed, a bar for each second, up to the last 40, light blue at real time and red below it, with dots at their
@@ -98,7 +99,7 @@ changed the computers that came after, or whose story should not be lost, have a
 - Processes and the mouse: in `bounce` you shove a ball, and it bounces from the edges for ever. It is BOUNCE, the example that Bob Metcalfe, co-inventor of Ethernet, wrote
   for the process primitives of the Alto, printed in June 1975. No disk with it is known: `./build-bounce-pack.sh`, after `./fetch-resources.sh`, has an Alto compile the copy of
   its listing, once, in 1 to 5 minutes, as the recipe [bounce](../recoveries/alto/bounce/README.md) tells. A small file is ours.
-- An Alto with nothing of Xerox's: in `prime-sieve` microcode of our own, of 2026, finds the primes below 1,000,000 in the memory that the screen shows, so you see the
+- Modern, an Alto with nothing of Xerox's: in `prime-sieve` microcode of our own, of 2026, finds the primes below 1,000,000 in the memory that the screen shows, so you see the
   multiples turn black. It needs no disk and no download: its ROM is in `resources/roms/sieve/`, made of [`microcode/sieve`](../microcode/sieve/README.md).
 - As many decimals of pi as ENIAC: in `pi` microcode of our own, of 2027, finds 2,035 of them in 15.6 seconds, where ENIAC took 70 hours in 1949 with the same formula. The
   screen shows the memory of the sum, and then the decimals. It needs no disk and no download either: its ROM is made of [`microcode/pi`](../microcode/pi/README.md).

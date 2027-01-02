@@ -19,6 +19,7 @@ static const CGFloat POINT_SIZE = 13;
     @"chips" : @"cpu",
     @"tests" : @"checklist",
     @"system" : @"gearshape",
+    @"modern" : @"calendar",
     @"sound" : @"speaker.wave.2",
     @"printer" : @"printer",
   };

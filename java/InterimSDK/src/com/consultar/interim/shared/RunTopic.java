@@ -25,6 +25,7 @@ public class RunTopic {
       topics.add(new RunTopic("chips", "Chips"));
       topics.add(new RunTopic("tests", "Tests"));
       topics.add(new RunTopic("system", "System"));
+      topics.add(new RunTopic("modern", "Modern"));
       return topics;
    }
 

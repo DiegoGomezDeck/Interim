@@ -445,8 +445,8 @@ false is left out and its problem shown under the grid (`#runsStatus`), one line
 (`"ethernet": "udp"`, which `room.html` refuses) is left out with nothing said (`LauncherRuns`):
 the iOS app runs it. Each card shows its screenshot
 (No screenshot until one is saved), its name and, except on a phone or in a narrow or low window, its description. A click
-anywhere on a card opens `room.html?room=runs/<file>`. The card of a backport (`backport` in its JSON) says so in a label of the accent color, before everything else but Its story, the link of a card with an `entry` to the Encyclopedia. Each card, a run's or a room's, draws what the demo has (`LobbyIcons` of `cpp/InterimHost`), with its name
-on hover: Ready to use, a room or a run with a snapshot that `snapshots.json` lists as saved; its topics, one or several of Smalltalk, Games, Demos, Office, Network, Programming, Chips, Tests and System,
+anywhere on a card opens `room.html?room=runs/<file>`. The card of a backport (`backport` in its JSON) or of a program of our time (`modern`, with its year) says so in a label of the accent color, before everything else but Its story, the link of a card with an `entry` to the Encyclopedia. Each card, a run's or a room's, draws what the demo has (`LobbyIcons` of `cpp/InterimHost`), with its name
+on hover: Ready to use, a room or a run with a snapshot that `snapshots.json` lists as saved; its topics, one or several of Smalltalk, Games, Demos, Office, Network, Programming, Chips, Tests, System and Modern,
 the `"topics"` of the JSON of the run or of the room (`["smalltalk", "programming"]`); Sound, a run with
 `"playsAudioDAC": true` (its Alto has an audio DAC, which its programs play through) or `"utilityPort": "loudspeaker"`; and Printer, one with `"printer": "dover"` or `"utilityPort": "hytype"`. A new run or room says its own in its JSON. Open… in its header opens a file of the computer;
 `room.html` links back to it as Lobby; once its Altos run, the button first asks in a dialog (`#lobbyQuestion`), as the iOS app does and with the

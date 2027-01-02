@@ -154,7 +154,7 @@ TEST_CASE("Of the web runs only the seven of the music of Smalltalk-72 say that 
   CHECK(playing == std::set<std::string>{"chrisrock.json", "fbrand3.json", "feasting.json", "music.json", "sampling-music.json", "score-editor.json", "twang.json"});
 }
 
-TEST_CASE("Of the web runs only Mockingbird, a program of the Dorado, says that it is a backport, and TeX, whose surviving sources cannot show a page on an Alto, that it is one in part") {
+TEST_CASE("Of the web runs only Mockingbird, a program of the Dorado, says that it is a backport, TeX, whose surviving sources cannot show a page on an Alto, that it is one in part, and the prime sieve, our own, that it is modern") {
   const RunFolderFiles               folder(CommittedRuns::runFolder());
   const RunCatalogue                 catalogue(&folder);
   std::map<std::string, std::string> labels;
@@ -163,19 +163,20 @@ TEST_CASE("Of the web runs only Mockingbird, a program of the Dorado, says that 
       labels[catalogue.run(index).file()] = catalogue.room(index).cardLabel();
     }
   }
-  CHECK(labels == std::map<std::string, std::string>{{"mockingbird.json", "Backport"}, {"tex.json", "Partial backport"}});
+  CHECK(labels == std::map<std::string, std::string>{{"mockingbird.json", "Backport"}, {"prime-sieve.json", "Modern, 2026"}, {"tex.json", "Partial backport"}});
 }
 
 static const std::map<std::string, std::set<std::string>> RUNS_ABOUT = {
   {"smalltalk", {"animation.json", "animbkup.json", "chrisrock.json", "diablo44-blank.json", "fbrand3.json", "feasting.json", "music.json", "pygmalion.json", "sampling-music.json", "score-editor.json", "shazam.json", "simpulafns.json", "smalltalk-74.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "twang.json", "xmsmall.json", "xmst76.json"}},
   {"games", {"astro-roids.json", "blackjack.json", "breakout.json", "clark-games.json", "cutie.json", "galaxian.json", "games.json", "gamesb.json", "invaders.json", "iran-wars.json", "kids.json", "life.json", "mastermind.json", "maze.json", "missile-command.json", "mugshot.json", "netboot-games.json", "othello.json", "pac-man-6.json", "pac-man.json", "pinball.json", "polish-pong.json", "pool.json", "reversi.json", "rubic.json", "star-wars.json", "trek-79.json", "turkey.json"}},
-  {"demos", {"alto-clock.json", "bounce.json", "dali-clock.json", "dancing-cube.json", "globe.json", "kal.json", "kaleidoscope.json", "kinetic.json", "petal.json", "pi.json", "polygons.json", "prime-sieve.json", "shazam.json", "simpulafns.json"}},
+  {"demos", {"alto-clock.json", "bounce.json", "dali-clock.json", "dancing-cube.json", "globe.json", "kal.json", "kaleidoscope.json", "kinetic.json", "petal.json", "pi.json", "polygons.json", "shazam.json", "simpulafns.json"}},
   {"office", {"ale.json", "bravo.json", "bravox.json", "bravox-bfs.json", "bravox54.json", "calculator.json", "cholla.json", "crumple.json", "dds.json", "draw.json", "fog.json", "font-sampler.json", "fred.json", "griffin.json", "gsl.json", "gypsy.json", "icarus.json", "laurel-jam.json", "loom.json", "markup.json", "mockingbird.json", "nonprog.json", "nonprog-bfs.json", "optical-mouse.json", "poppy.json", "proofreader.json", "sil.json", "speech-chip.json", "spruce-print.json", "spruce-server.json", "spruce-server-trident.json", "spruce-server-two-packs.json", "stancsl.json", "straw.json", "symmetry.json", "tex.json", "ti-55.json", "ugh.json", "viewdata.json"}},
   {"network", {"cable-diag.json", "gateway.json", "ifs.json", "ivy.json", "onedisklily.json"}},
-  {"programming", {"animation.json", "animbkup.json", "basic.json", "bcpl.json", "bcplprog.json", "beads.json", "boggsifsscavdisk.json", "bounce.json", "chrisrock.json", "diablo44-blank.json", "fbrand3.json", "feasting.json", "jam.json", "johnsson-3kramtest.json", "josh.json", "laurel-jam.json", "menuedit.json", "mesa5.json", "mesa6.json", "mesaprog.json", "music.json", "pi.json", "poplar.json", "prime-sieve.json", "pygmalion.json", "sampling-music.json", "score-editor.json", "simmos.json", "smalltalk-74.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "tajo.json", "twang.json", "xmsmall.json", "xmst76.json"}},
+  {"programming", {"animation.json", "animbkup.json", "basic.json", "bcpl.json", "bcplprog.json", "beads.json", "boggsifsscavdisk.json", "bounce.json", "chrisrock.json", "diablo44-blank.json", "fbrand3.json", "feasting.json", "jam.json", "johnsson-3kramtest.json", "josh.json", "laurel-jam.json", "menuedit.json", "mesa5.json", "mesa6.json", "mesaprog.json", "music.json", "pi.json", "poplar.json", "pygmalion.json", "sampling-music.json", "score-editor.json", "simmos.json", "smalltalk-74.json", "st76.json", "st76-boots.json", "st76boot.json", "st76experiment.json", "st80.json", "st80-asprstlk.json", "st80-dec80.json", "st80-maststlk.json", "st80-st80src.json", "tajo.json", "twang.json", "xmsmall.json", "xmst76.json"}},
   {"chips", {"beads.json", "icarus.json", "optical-mouse.json", "simmos.json", "speech-chip.json"}},
   {"tests", {"crttest.json", "diag.json", "diags.json", "dmt.json", "keytest.json", "madtest.json", "orbittest.json", "tdisk4.json", "tdisk8.json"}},
-  {"system", {"alto-boots.json", "experimental.json", "ifs-trident.json", "neptune.json", "os12.5.empty.json", "os20.16.empty.json", "stancsl.json", "trident-blank.json"}}
+  {"system", {"alto-boots.json", "experimental.json", "ifs-trident.json", "neptune.json", "os12.5.empty.json", "os20.16.empty.json", "stancsl.json", "trident-blank.json"}},
+  {"modern", {"prime-sieve.json"}}
 };
 
 static bool includes(const std::vector<std::string>& texts, const std::string& text) {
@@ -206,6 +207,17 @@ TEST_CASE("Each web run says its topics, at least one: several when it is about 
   for (int index = 0; index < catalogue.size(); index++) {
     INFO(catalogue.run(index).file());
     CHECK_FALSE(catalogue.run(index).topics().empty());
+  }
+}
+
+TEST_CASE("A web run is about what is modern, and about nothing else, exactly when its label says so: the other topics keep what is of the time of the Alto") {
+  const RunFolderFiles folder(CommittedRuns::runFolder());
+  const RunCatalogue   catalogue(&folder);
+  for (int index = 0; index < catalogue.size(); index++) {
+    INFO(catalogue.run(index).file());
+    const bool isLabelledModern = catalogue.room(index).cardLabel().rfind("Modern", 0) == 0;
+    CHECK(includes(catalogue.run(index).topics(), "modern") == isLabelledModern);
+    CHECK((!isLabelledModern || catalogue.run(index).topics().size() == 1));
   }
 }
 

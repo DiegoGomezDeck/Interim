@@ -155,7 +155,7 @@ other edges, and all those of a smaller window, are the system's, which resizes 
 ## Runs
 
 The app starts on the Interim Alto Lobby, the runs sorted by file name as the web lobby sorts them, each on a card with the
-look of the web's (`LobbyCardCell`, `LobbyPalette`): its screenshot (or "No screenshot"), its name, its description, Its story when it has an entry in the Encyclopedia, the label of a backport, the icons of what the
+look of the web's (`LobbyCardCell`, `LobbyPalette`): its screenshot (or "No screenshot"), its name, its description, Its story when it has an entry in the Encyclopedia, the label of a backport or of a modern program, the icons of what the
 demo has, the web's (`LobbyIcons`), drawn with SF Symbols (`LobbyIconImages`), Ready to use, its topics, Sound and
 Printer. The cards have the widths of the web lobby's (`LobbyPage`): on an iPad as many as fit side by side, three in portrait on an 11-inch one and four in landscape, each with the
 proportion of the Alto screen, 606 by 808, the screenshot on the whole card, or a wide one, as a room's, whole across its top, and the texts on a dark translucent panel over the bottom, under which the screenshot is softly blurred (`LobbyThumbnails`), as tall as the longest texts of its row need, without the Alto, control RAM and packs, to leave the screen in sight (`LobbyCardShape`); on an iPhone, or in a small window, the

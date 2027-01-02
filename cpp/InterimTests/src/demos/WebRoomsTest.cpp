@@ -266,7 +266,8 @@ static const std::map<std::string, std::set<std::string>> ROOMS_ABOUT = {
   {"programming", {"network-smalltalk-ftp.json", "network-teleswat.json", "smalltalks.json"}},
   {"chips", {}},
   {"tests", {}},
-  {"system", {"network-new-alto.json"}}
+  {"system", {"network-new-alto.json"}},
+  {"modern", {}}
 };
 
 static std::set<std::string> roomsAbout(const std::string& topic) {
@@ -293,6 +294,17 @@ TEST_CASE("Each web room says its topics, at least one: several when it is about
   for (int index = 0; index < catalogue.size(); index++) {
     INFO(catalogue.file(index));
     CHECK_FALSE(catalogue.room(index).topics().empty());
+  }
+}
+
+TEST_CASE("A web room is about what is modern, and about nothing else, exactly when its label says so, as a run") {
+  const RunFolderFiles folder(CommittedRuns::roomFolder());
+  const RoomCatalogue  catalogue(&folder);
+  for (int index = 0; index < catalogue.size(); index++) {
+    INFO(catalogue.file(index));
+    const bool isLabelledModern = catalogue.room(index).cardLabel().rfind("Modern", 0) == 0;
+    CHECK(catalogue.room(index).isAbout("modern") == isLabelledModern);
+    CHECK((!isLabelledModern || catalogue.room(index).topics().size() == 1));
   }
 }
 

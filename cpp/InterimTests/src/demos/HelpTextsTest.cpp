@@ -299,11 +299,11 @@ TEST_CASE("What the general help names in bold is in the web page or in the iOS 
   }
 }
 
-static bool hasABackport() {
+static bool hasARunLabelled(const std::string& labelStart) {
   const RunFolderFiles runs(CommittedRuns::runFolder());
   const RunCatalogue   catalogue(&runs);
   for (int index = 0; index < catalogue.size(); index++) {
-    if (!catalogue.room(index).cardLabel().empty()) {
+    if (catalogue.room(index).cardLabel().rfind(labelStart, 0) == 0) {
       return true;
     }
   }
@@ -311,8 +311,13 @@ static bool hasABackport() {
 }
 
 TEST_CASE("The text of the lobby does not say that every program is as it was kept, while a run is labelled a backport") {
-  REQUIRE(hasABackport());
+  REQUIRE(hasARunLabelled("Backport"));
   CHECK(folder(HELP).text("about.html").find("<b>Backport</b>") != std::string::npos);
+}
+
+TEST_CASE("The text of the lobby says that some programs are of our time, while a run is labelled modern") {
+  REQUIRE(hasARunLabelled("Modern"));
+  CHECK(folder(HELP).text("about.html").find("<b>Modern</b>") != std::string::npos);
 }
 
 TEST_CASE("The text about Interim has its icon, its version and the doors to the museum, the general help and the credits, which both apps open") {

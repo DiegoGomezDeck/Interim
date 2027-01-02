@@ -21,6 +21,7 @@ std::vector<RunTopic> RunTopic::all() {
   topics.push_back(RunTopic("chips", "Chips"));
   topics.push_back(RunTopic("tests", "Tests"));
   topics.push_back(RunTopic("system", "System"));
+  topics.push_back(RunTopic("modern", "Modern"));
   return topics;
 }
 

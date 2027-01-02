@@ -25,5 +25,5 @@ TEST_CASE("RunTopic tells the names a run may say from the others, and lists the
   CHECK(RunTopic::isNamed("demos"));
   CHECK_FALSE(RunTopic::isNamed("chess"));
   CHECK_FALSE(RunTopic::isNamed(""));
-  CHECK(RunTopic::namesQuoted() == "\"smalltalk\", \"games\", \"demos\", \"office\", \"network\", \"programming\", \"chips\", \"tests\" or \"system\"");
+  CHECK(RunTopic::namesQuoted() == "\"smalltalk\", \"games\", \"demos\", \"office\", \"network\", \"programming\", \"chips\", \"tests\", \"system\" or \"modern\"");
 }
