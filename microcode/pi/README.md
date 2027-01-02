@@ -41,5 +41,8 @@ Addresses in octal.
 
 ## Sources
 
+The calculation of ENIAC is in George W. Reitwiesner, "An ENIAC Determination of pi and e to more than 2000 Decimal Places", Mathematical Tables and Other Aids to Computation, volume 4, 1950: 2,035 decimals
+with Machin's formula, in about 70 hours with the handling of the cards.
+
 It is written from the Alto Hardware Manual, and tried on Interim. It takes nothing from Xerox's microcode. ContrAlto 2, another simulator, finds the same decimals with these PROM images. It has not run on a
 real Alto.

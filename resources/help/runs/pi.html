@@ -9,8 +9,10 @@
 <ol>
   <li>
     <h3>Watch it sum</h3>
-    <p>There is nothing to type. Each dot of the screen is a bit of the Alto's memory.</p>
-    <p class="see">The band above is the sum: it settles from the top down, as its first decimals are right first. The band below is the term that it adds, which empties from the top as the terms get smaller. It fills again when the second arctangent starts.</p>
+    <p>There is nothing to type. What moves is not a drawing: it is the memory where the Alto works, one dot for each bit, black for 1. Each row has 18 bytes of a number, some 43 decimals.</p>
+    <p class="see">The band above is the sum, which will be pi. The band below is the term that is being added to it. Each term is at least 25 times smaller than the one before, so the band below empties row by row, from the top.</p>
+    <p class="see">When a row below is empty, the same row above stops changing. Once all are empty the second arctangent starts: the band below fills again, and empties much faster.</p>
+    <p>The white stripes below are there because each byte has a word of 16 bits for itself, and half of it is empty. In the sum that half keeps what is still to be carried.</p>
   </li>
   <li>
     <h3>Read the decimals</h3>
